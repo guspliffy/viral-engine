@@ -3,7 +3,7 @@
 //   node tools/svg2d/scenes/malloy-room-sheet.mjs --build   -> <OUT>/malloy-room-sheet.png (stair + room cameras), malloy-props-p1..p5.png,
 //        malloy-E4-compare.jpg (E4 beside Sol 5), malloy-hand-strip.jpg (S60-S62 at 12 fps), measures.json; all with the oldcel finish.
 import * as R from "../lib/crime-malloy-room.mjs";
-import { DEPTH_DEFS } from "../lib/oldcel.mjs";
+import { DEPTH_DEFS, setInk } from "../lib/oldcel.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -16,7 +16,7 @@ export const SHOTS = [
   { id: "B0f", name: "B0 flicker 70 % (S55)", night: 1, ts: [0.5], f: (t) => R.stair(R.cam3("B0"), t, { carry: 0.5 }) },
   { id: "A9", name: "A9 through the doorway (S16)", night: 1, ts: [0.5], f: THROUGH("A9") },
   { id: "A2L", name: "A2 swung left (S51)", night: 1, ts: [0.5], f: THROUGH("A2L") },
-  ...["E0", "E1", "E2", "E3", "E4", "E5"].map((c) => ({ id: c, name: c + " Murphy's room", night: 1, ts: [0.5], f: (t) => R.room(R.cam3(c), t, { strip: c === "E3" ? 0.6 : 1, lever: c === "E2" ? 45 : 0, hand: { thumb: 0, glass: [0, 0], tilt: 25 } }) })),
+  ...["E0", "E1", "E2", "E3", "E4", "E5"].map((c) => ({ id: c, name: c + " Murphy's room", night: 1, ts: [0.5], f: (t) => c === "E4" ? R.e4Flat(t, { hand: { thumb: 0, glass: [0, 0], tilt: 12 } }) : c === "E5" ? R.e4Flat(t, { hand: { thumb: 12 }, e5: R.e5Pose(1.2) }) : R.room(R.cam3(c), t, { strip: c === "E3" ? 0.6 : 1, lever: c === "E2" ? 45 : 0, hand: { thumb: 0, glass: [0, 0], tilt: 25 } }) })),
   ...[0, 1, 2, 3, 4].map((p) => ({ id: "props" + (p + 1), name: "props page " + (p + 1), ts: [0.5], f: (t) => propsPage(p, t), props: 1 })),
 ];
 const NAMES = Object.keys(R.PROP_INFO);
@@ -27,7 +27,7 @@ export const propsPage = (pg, t) => {
     const inf = R.PROP_INFO[nm], cx = (i % 2) * CELL.w + CELL.w / 2, cy = Math.floor(i / 2) * CELL.h, k = Math.min(inf.hero / Math.max(inf.w, inf.h), 0.92 * CELL.w / inf.w, 0.8 * CELL.h / inf.h), by = inf.anchor === "top" ? cy + 70 : inf.anchor === "wall" ? cy + CELL.h / 2 : cy + CELL.h - 70;
     s += `<rect x="${(i % 2) * CELL.w}" y="${cy}" width="${CELL.w}" height="${CELL.h}" fill="${(i + Math.floor(i / 2)) % 2 ? "#3a2f29" : "#443730"}"/>`;
     if (inf.anchor === "base") s += `<ellipse cx="${cx}" cy="${by + 4}" rx="${inf.w * k * 0.5}" ry="${Math.max(6, inf.w * k * 0.08)}" fill="#150f0c" opacity="0.6"/>`;
-    s += `<g transform="translate(${cx} ${by}) scale(${k})">${R[nm]({ t })}</g>`;
+    setInk(1 / k); s += `<g transform="translate(${cx} ${by}) scale(${k})">${R[nm]({ t })}</g>`; setInk(1);   // ink 4 px ON SCREEN at the hero size
   });
   return s;
 };
