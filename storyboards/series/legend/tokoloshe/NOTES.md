@@ -1,5 +1,12 @@
 # NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
 
+## STATE part 8 (thread "Ship Tokoloshe folklore video", 4 Dec 15:41-16:25 UTC) DELIVERED
+- openingcheck PASS on a --live render (part 7's FAIL = snapshot placeholders: board-render snapshot misses part files loaded by variable import).
+- X-P1b (Sonnet) PASS 4/4: 7 eyes vis .9 (spec .5, departure so both read), 6b leaves 0.40 s crossfade (WINDOW has no swing t), 6b elbows flipped (face clear), 4b marks underBed colour.
+- X-P2a (Sonnet): 13a mitten +12 px PASS; 18 PARTIAL: girl u 25.2, shoulder y ~163 not 60-120 (bigger u pushes face off at 49.40 = FACE_EDGE). DIRECTOR: face in frame wins, kept.
+- Farm run 47370390837 (render/tokoloshe-e6a51a1, 21 chunks) -> board.mp4; muxed B-SND mix (33 new tl-* sounds, -13.9 LUFS); precheck whole film 0 FAIL; armcheck 0 FAIL; timeline no gaps.
+- Final: /mnt/project-files/videos/folklore-legend/tokoloshe/final/tokoloshe-final-1.08x.mp4 (89.1 s) + POST-PACK.md + frames sheet. Ledger row added. Cover = separate thread.
+
 ## STATE part 7 (thread "Render and deliver Tokoloshe video", 4 Dec from ~15:53 Berlin; builders append B-P3a/B-MIX bullets here)
 - DIRECTOR part 7: cloud-setup ran, voices copied to out/legend-tokoloshe/voice (part 7 container). Launched B-P3 (Sonnet) then narrowed it to
   shots 25-30 = tk-p3a.mjs + wip-p3/FINDINGS.md (bullet "B-P3a"); B-MIX (Sonnet, tk-mix.mjs + tk-cues.json + SOUND.md -> out/.../mix.wav).
