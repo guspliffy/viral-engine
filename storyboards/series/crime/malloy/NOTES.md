@@ -1,5 +1,16 @@
 # NOTES: crime malloy (Iron Mike Malloy, Bronx 1933). Director working memory
 
+## STATE (build thread 5 report, 4 Dec 2026 ~16:10 Berlin; read this first)
+- Thread 5 "Write Malloy board parts" hit the 150k report line early (base context is big again); this block is the hand-off source.
+- Board is now built from SLICES: malloy-p1a/p1b/p2a/p2b/p3b.mjs each assemble malloy-<part>-1..3.mjs (guarded imports); malloy-p3a.mjs keeps S41-S45 (fixed S41-S43 eeeb6a8) and imports malloy-p3a-2 (S46-S48) + malloy-p3a-3 (S49-S51a, one take with S50); malloy-p3b-1 starts at S51b. Brief = BRIEF-BUILD5.md.
+- Slices DONE + committed: p1a-1 (S01-03), p1a-3 (S08-10), p1b-2 (S15-18, sheet unseen), p2a-1 (S22-24), p2b-3 (S39-40), p3a-fix (S41-43). Others were running in thread 5's container (p1a-2, p1b-1, p1b-3, p2a-2, p2a-3, p2b-1, p2b-2, p3a-2, p3a-3, p3b-1, p3b-2, p3b-3); thread 5 commits + pushes each as it lands.
+- Open items per slice for the Sol fix round: BOARD-OPEN-B5.md (append only).
+- Sheets: /mnt/project-files/videos/old-cartoon/crime-malloy/board/<slice>-sheet-r1.jpg.
+- Mix: SOUND.md plan (d697ebb); thread 4 generates music+sfx, then ONE lean mix builder writes malloy-mix.mjs + cues.
+- Jonny GO SOL = cmsg_01YCKTvBCTSRKePBnonvhTQZJbUzuLSyRtaJBETWTtS1XH (covers all Malloy part checks).
+- NEXT: all slices in -> whole-board stills sheet (MAL_PARTIAL off) -> Sol per part via Remote Control on the PC (docs/templates/SOL-PROMPT.md + strips; workflow.md "The Sol check") -> one fix builder per part from BOARD-OPEN-B5 + Sol list -> farm render (node tools/svg2d/farm.mjs storyboards/series/crime/malloy/malloy.mjs --name malloy --extra out/malloy/vo) -> oldcel-finish --kit -> mux mix -> speed.mjs 1.08x -> delivery (crime post pack per posting.md, ledger row, loop). Cover in its own short thread.
+- LOOP CANDIDATE: directors now hit 150k at ~25 tool calls (base context ~100k+: memory index + project instructions + hooks); builders with exact slices + a working example finished in 75-110k, 4-6 min each.
+
 ## STATE (build thread 4 report, 4 Dec 2026 ~16:05 Berlin; read this first)
 - Thread 4 "Build Malloy board and deliver" hit the 150k report line at the start (base context is large); this block is the hand-off source.
 - BOARD-CONTRACT.md (5b65da5) = the law: malloy.mjs infra + six part files malloy-p1a (S01-S10), p1b (S11-S21), p2a (S22-S31), p2b (S32-S40), p3a (S41-S50), p3b (S51a-S62); mal-still.mjs / mal-strip.mjs; MAL_PARTIAL=1 renders missing parts flat grey. Pattern = Changeling cg.mjs.
