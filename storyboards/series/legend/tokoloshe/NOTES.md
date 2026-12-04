@@ -7,6 +7,9 @@
   Opus launch refused by the agent-model hook, needs opus-ok in Jonny's words or Sonnet), B-P3b (shots 31-36).
   PAUSE ~15:56 Berlin (Jonny: fix the builder brief first; let running builders finish so nothing is lost): no new builders until the
   builder-brief fix is merged. After it: launch B-P3b + R2-C on the fixed brief, then checks, farm render 1x, mix mux, speed 1.08x, delivery.
+  RESUMED ~15:57 Berlin on the fix = BUILDER-RULES.md (write first, slice reads, commit own files, NEVER push: director pushes; at 120k write
+  + report). B-P1 capped after shot 2 -> part 7 owns P1: tk-p1.mjs glue (p1a 1-6 / p1b 7-12), PART7-BRIEFS.md. RUNNING: B-P3a, B-MIX, B-P1a,
+  B-P1b (4 cores). QUEUED: B-P3b (31-36, PART7-BRIEFS), R2-C (Sonnet, FIX-ROUND-2). Builders do not edit NOTES; director writes their bullets.
 
 ## STATE part 6 (thread "Finish Tokoloshe board and render", 4 Dec from 15:43 Berlin; builders append R2-*/B-* bullets here)
 - R2-P people PASS (people lib): P1 asleep_foot curl 1 = hanging R leg (thigh toward head + viewer, shin straight down; page hip 349,793 knee 484,868 ankle 484,1129 toe 532,1270 at FRAME0 x -228 y 745 u 9.3). P2 caught/held legs hip 150 / knee 165 / foot 45 (o.lh/lk/lf) so shin + foot sit on the mattress line, gogo catch hands = px round the girl's ribs (pair), gogo asleep hand on the chest. P3 moon/dark limbs: one 1 u crescent rim on the lit side (mask, dimmer on far limbs), girl legW 8/7/5.8, armW 7/6/5. armcheck + handcheck 0 FAIL (poses, gogo).
