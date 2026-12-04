@@ -9,8 +9,12 @@
 - DONE: T1 look module tools/svg2d/lib/legend-tokoloshe-look.mjs + look-sheet.mjs (abeb7f3): 193 M keys, names in the lib header
   (section 0 had none), sheet out/legend-tokoloshe/sheets/look.png L 41-54 %, reads warm relief -> drained threat. Director looked: OK.
 - T3 round 1 BLOCKED at the context cap (read the 80 KB adze people lib whole), nothing committed -> T3a relaunched (cp + edit in place).
-- RUNNING at hand-off time (results land as commits on legend-tokoloshe if pushed): T2a props + interior views 1, T3a people port + girl
-  bed poses, T4 creature. NOT STARTED: T2b (gogo views, window, yard), T2c (morning + nest), T3b (girl actions, gogo, pairs).
+- ROUND 1 of T2a + T4 also hit the 160k builder cap (reading big libs + full-size refs): T2a WIP 749e120 (props + beds code, unrendered),
+  T4 nothing. Briefs now carry ROUND 2 sections with strict context rules (cp + edit, preview.mjs half-size refs, grep sections).
+- RUNNING (~15:15 Berlin): T2a round 2a (views FRAME0/UNDER/LEGS/MOUTH + sets-sheets.mjs), T3a (people port + girl bed poses),
+  T4 round 2 (creature body + close parts, 2D like adze; pushes itself). Director answer for T4: arms ~11+15+12 u, legs 13+16 u
+  (24 u arms cannot plant on a 44 u hump): goes to the Fable check. Then: T2a round 2b (WIDE/BUCKET/FLOOR/BEDTOP/PILLOW), T4 round 3
+  (items 3-5; a 3rd failure -> Opus senior builder needs Jonny's words, cost.md), T2b, T2c, T3b.
 - NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
   (people IN the room per light state, frame 0, hero 17, gogo-bed 25-27, nest 35) -> ONE Fable check (creative-director, Fable 5.2)
   -> one fix round -> shot spec by part (helper per part: 1-12, 13-24, 25-36, from STORY.md shot lines) -> board by part -> checks
