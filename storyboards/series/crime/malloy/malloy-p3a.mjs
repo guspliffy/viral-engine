@@ -130,3 +130,7 @@ shots.push({
   },
   cam: (u) => ({ z: 1 + 0.03 * (u / 0.8), cx: 560, cy: 1180 }),
 });
+
+// Build thread 5: S46-S48 and S49-S51a (one take; S51a moves here so the take has one owner) come from slice files.
+import { existsSync as _ex } from "node:fs";
+for (const f of ["./malloy-p3a-2.mjs", "./malloy-p3a-3.mjs"]) if (_ex(new URL(f, import.meta.url))) shots.push(...((await import(f)).shots || []));
