@@ -17,6 +17,9 @@
 //   light "fire" (lit from screen left, warm facet) | "moon" (lit from the right, rim) | "iron" (hard red patch on the cheek, o.ironSide -1|1)
 //   jig keys (from CC.jig): liftL liftR toeL toeR hem (deg) | crawl/lunge keys: dx dy (model px) bodyRot | limp: armSwing deg | cackle: tip shake
 //   flip -1 mirrors the figure | owner id for logArm/logHand (default "changeling")
+// 4 Dec Fable fix (13-16): ears +-118, eyes +-55 (heavy straight lid, round pupil), nose = two slits, grin = thin flat line; frill + cap band stop at the ears; seated gown 460 wide, sleeves = teardrop puffs,
+//   hands 125 long (hand len scales every part); jig (pose stand): knee-length gown (hem y 420), legs + shoes, dancer's left leg = screen RIGHT (liftL), both fists on a cream chanter, bag in front;
+//   crawl = SIDE view (ground y 452, head right at (40,110)); jaw face = arch mouth 7 + 7 teeth, chin drops x1.3. (Look-module colour stops for iron-light skin and cream teeth: see report.)
 // MOTIONS (local t seconds, 30 fps; return a partial o to spread into changeling(o)):
 //   CC.jig(t) 12-frame heel-toe loop (Sol keys) | CC.crawl(t) 4-frame bursts then still | CC.lunge(t) jaw 0-5 f, arc 5-13 f | CC.limpBlink(t) snap 2 f,
 //   hold 6 f, then limp in the cradle with a swinging arm | CC.cackle(t) head tips back, shoulders shake
@@ -49,13 +52,13 @@ const painted = (pts, fill, shade, side, off, iw, seed, extra = "", ten = 0.5) =
 const lightSide = (o) => (o.light === "moon" ? 1 : o.light === "iron" ? (o.ironSide ?? 1) : -1);
 
 // ================================================================ HEAD (one skull, model px, origin = face centre)
-const FRX = 112, FTOP = 100, FBOT = 100;
-function faceOutline(jaw) { // round old face, jowls a touch wide, chin drops with the jaw
-  return Array.from({ length: 28 }, (_, i) => { const a = i / 28 * TAU, s = Math.sin(a), c = Math.cos(a);
-    return [c * FRX * (1 + 0.05 * Math.max(0, s) - 0.1 * jaw * Math.max(0, s) ** 3), s < 0 ? s * FTOP : s * FBOT * (1 + 0.62 * jaw)]; });
+const FRX = 104, FTOP = 97, FBOT = 97, JDROP = 0.65;   // frame-0 head 207 x 194 model px (310 x 290 at k 1.5): wider than tall, flat chin; the jaw face drops the chin (head 1.3x taller)
+function faceOutline(jaw) { // round old face, flat chin (squarer lower half), jowls a touch wide, chin drops with the jaw
+  return Array.from({ length: 32 }, (_, i) => { const a = i / 32 * TAU, s = Math.sin(a), c = Math.cos(a), n = s < 0 ? 2 : 2.5, sp = Math.abs(s) ** (2 / n) * Math.sign(s), cp = Math.abs(c) ** (2 / n) * Math.sign(c);
+    return [cp * FRX * (1 + 0.04 * Math.max(0, s) - 0.1 * jaw * Math.max(0, s) ** 3), sp < 0 ? sp * FTOP : sp * FBOT * (1 + JDROP * jaw)]; });
 }
-// bonnet frill: 11 scallops round the face from lower left (155 deg) over the top to lower right (25 deg), one eyelet each
-const FR0 = 155, FR1 = 385, FC = [0, -5];
+// bonnet frill: 11 scallops (about 52 model px = 75 px at k 1.5) from the left ear (168 deg) over the top to the right ear (12 deg), one eyelet each
+const FR0 = 168, FR1 = 372, FC = [0, -5];   // the frill and the cap band stop at the ears (ear level y 28): jaw and chin are free
 function frill(iw, op = {}) {
   const N = 11, base = [160, 163], peak = 21, inner = [139, 144], out = [], eyes = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < 8; j++) {
@@ -70,18 +73,21 @@ function frill(iw, op = {}) {
   eyes.forEach((p) => { s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4.2" fill="${INK}"/>`; });
   return s;
 }
-function cap(iw, side) { // close linen cap: band with flower-and-dot lace between frill and face, a dotted stitch line
-  const pts = ell(FC, 141, 146, 30);
+function cap(iw, side) { // linen cap band from ear to ear over the top (NOT under the chin): 5 five-petal flowers, dots, a dotted stitch line
+  const A = (a, rx, ry) => [FC[0] + Math.cos(a * D2R) * rx, FC[1] + Math.sin(a * D2R) * ry], pts = [];
+  for (let i = 0; i <= 26; i++) pts.push(A(FR0 + (FR1 - FR0) * i / 26, 141, 146));
+  for (let i = 0; i <= 12; i++) pts.push(A(FR1 - (FR1 - FR0) * i / 12, 100, 98));
   let ex = "";
-  for (let i = 0; i <= 26; i++) { const a = (FR0 + 12 + (FR1 - FR0 - 24) * i / 26) * D2R; ex += `<circle cx="${f1(Math.cos(a) * 133)}" cy="${f1(-5 + Math.sin(a) * 138)}" r="1.9" fill="${INK}"/>`; }
-  for (let i = 0; i < 7; i++) { const a = (205 + 130 * i / 6) * D2R, c = [Math.cos(a) * 120, -5 + Math.sin(a) * 124];
-    if (i % 2 === 0) { for (let q = 0; q < 4; q++) { const b = q * 90 + 45; ex += `<circle cx="${f1(c[0] + Math.cos(b * D2R) * 6)}" cy="${f1(c[1] + Math.sin(b * D2R) * 6)}" r="4.4" fill="${INK}"/>`; } ex += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="1.6" fill="${M.lace}"/>`; }
-    else ex += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="3" fill="${INK}"/>`; }
+  for (let i = 0; i <= 24; i++) { const c = A(FR0 + 8 + (FR1 - FR0 - 16) * i / 24, 133, 138); ex += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="1.9" fill="${INK}"/>`; }
+  for (let i = 0; i < 5; i++) { const c = A(188 + 41 * i, 118, 122);
+    for (let q = 0; q < 5; q++) { const b = (q * 72 - 90) * D2R; ex += `<circle cx="${f1(c[0] + Math.cos(b) * 6.2)}" cy="${f1(c[1] + Math.sin(b) * 6.2)}" r="4.1" fill="${INK}"/>`; }
+    ex += `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="1.8" fill="${M.lace}"/>`;
+    if (i < 4) { const d = A(188 + 41 * i + 20.5, 118, 122); ex += `<circle cx="${f1(d[0])}" cy="${f1(d[1])}" r="2.6" fill="${INK}"/>`; } }
   return painted(pts, M.linen, M.linenS, side, 7, iw, 41, ex);
 }
 function ear(sx, iw, sc = 1) {
-  const c = [sx * 130, 28], pts = ell(c, 22 * sc, 31, 14);
-  return painted(pts, M.chSkin, M.chSkinS, -sx, 5, iw, 51 + sx) + line(`M${P2(add(c, [sx * 8 * sc, -16]))} Q${P2(add(c, [-sx * 10 * sc, -4]))} ${P2(add(c, [sx * 2 * sc, 16]))}`, M.chWrinkle, iw * 0.6, 0.8);
+  const c = [sx * 118, 28], pts = ell(c, 18 * sc, 24, 14);   // 47 px tall at k 1.5, eye-to-mouth level, drawn over the frill
+  return painted(pts, M.chSkin, M.chSkinS, -sx, 5, iw, 51 + sx) + line(`M${P2(add(c, [sx * 6 * sc, -13]))} Q${P2(add(c, [-sx * 9 * sc, -3]))} ${P2(add(c, [sx * 2 * sc, 13]))}`, M.chWrinkle, iw * 0.6, 0.8);
 }
 function bow(iw, dy = 0) {
   const k = [0, 135 + dy], L = (sx) => sm([k, add(k, [sx * 22, -16]), add(k, [sx * 46, -8]), add(k, [sx * 40, 10]), add(k, [sx * 14, 6])], true, 0.5);
@@ -90,43 +96,59 @@ function bow(iw, dy = 0) {
     + line(`M${P2(add(k, [-12, 0]))} Q${P2(add(k, [-26, -6]))} ${P2(add(k, [-34, 2]))} M${P2(add(k, [12, 0]))} Q${P2(add(k, [26, -6]))} ${P2(add(k, [34, 2]))}`, M.linenS, iw * 0.45, 0.8);
 }
 function eye(c, st, o, iw, seed) {
-  const { face } = o, look = o.eyeLook || [0, 0], id = nid(), W = st.w, Hh = st.h;
+  const look = o.eyeLook || [0, 0], id = nid(), W = st.w, Hh = st.h;
   if (st.closed) return line(`M${P2(add(c, [-W / 2, -2]))} Q${P2(add(c, [0, st.closed * 9]))} ${P2(add(c, [W / 2, -2]))}`, INK, iw * 0.8);
   if (st.slit) return line(`M${P2(add(c, [-W / 2, 3]))} Q${P2(add(c, [0, -9]))} ${P2(add(c, [W / 2, 3]))}`, INK, iw * 0.9) + line(`M${P2(add(c, [-W / 2 + 6, 1]))} Q${P2(add(c, [0, -5]))} ${P2(add(c, [W / 2 - 6, 1]))}`, M.chEye, iw * 0.5);
+  if (st.lid) { // Sol's heavy-lidded almond: straight upper lid (7 px at k 1.5) cutting the top third, ALL the visible eye yellow, ROUND pupil tucked under the lid toward the nose
+    const O = add(c, [seed * W / 2, -3]), I = add(c, [-seed * W / 2, 2.5]), d = `M${P2(O)} L${P2(I)} Q${P2(add(c, [-seed * 2, Hh * 1.9]))} ${P2(O)}Z`;
+    const pc = add(c, [-seed * W * 0.17 + look[0] * W * 0.1, 3.6 + look[1] * 3]);
+    return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chEye) + `<g clip-path="url(#${id})"><circle cx="${f1(pc[0])}" cy="${f1(pc[1])}" r="${st.pr}" fill="${M.chPupil}"/></g>`
+      + line(d, INK, iw * 0.55) + line(`M${P2(add(O, [seed * 3, -0.6]))} L${P2(add(I, [-seed * 2, 0.4]))}`, INK, iw * 0.95);
+  }
   const d = st.round ? `M${P2(add(c, [-W / 2, 0]))} A${f1(W / 2)},${f1(Hh / 2)} 0 1 1 ${P2(add(c, [W / 2, 0]))} A${f1(W / 2)},${f1(Hh / 2)} 0 1 1 ${P2(add(c, [-W / 2, 0]))}Z`
     : `M${P2(add(c, [-W / 2, 1]))} Q${P2(add(c, [-2, -Hh * 0.95]))} ${P2(add(c, [W / 2, -2]))} Q${P2(add(c, [2, Hh * 0.75]))} ${P2(add(c, [-W / 2, 1]))}Z`;
   const pc = add(c, [look[0] * W * 0.22, (st.round ? 0 : 1.5) + look[1] * Hh * 0.2]);
-  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chEye) + `<g clip-path="url(#${id})">`;
-  if (!st.round) s += path(`M${P2(add(c, [-W / 2 - 2, 2]))} Q${P2(add(c, [-2, -Hh * 1.05]))} ${P2(add(c, [W / 2 + 2, -1]))} L${P2(add(c, [W / 2 + 2, -Hh]))} L${P2(add(c, [-W / 2 - 2, -Hh]))}Z`, M.chLid, { op: 0.0 });
+  let s = (st.socket ? path(sm(ell(c, W * 0.72, Hh * 0.7, 14)), M.chWrinkle, { op: 0.4 }) : "") + `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chEye) + `<g clip-path="url(#${id})">`;
   s += `<ellipse cx="${f1(pc[0])}" cy="${f1(pc[1])}" rx="${f1(st.pr)}" ry="${f1(st.pr * (st.round ? 1 : 1.3))}" fill="${M.chPupil}"/>`;
   if (!st.round) s += line(`M${P2(add(c, [-W / 2, -Hh * 0.18]))} Q${P2(add(c, [0, -Hh * 0.6]))} ${P2(add(c, [W / 2, -Hh * 0.28]))}`, M.chLid, Hh * 0.55, 0.85);
   if (st.wet) s += `<circle cx="${f1(pc[0] - st.pr * 0.35)}" cy="${f1(pc[1] - st.pr * 0.4)}" r="${f1(st.pr * 0.3)}" fill="${M.lace}"/>`;
-  s += `</g>` + line(d, INK, iw * 0.65);
+  s += `</g>` + line(d, INK, iw * (st.socket ? 1.0 : 0.65));
   if (!st.round) s += line(`M${P2(add(c, [-W / 2 - 3, 1]))} Q${P2(add(c, [-2, -Hh * 0.95]))} ${P2(add(c, [W / 2 + 3, -2]))}`, INK, iw * 1.05);
   return s;
 }
-const EYES = { stare: { w: 62, h: 22, pr: 3.6 }, grin: { w: 62, h: 21, pr: 3.4 }, sleep: { w: 46, closed: 1 }, cackle: { w: 50, slit: 1 },
-  jaw: { w: 34, h: 34, pr: 2.4, round: 1 }, cower: { w: 38, h: 38, pr: 9.5, round: 1, wet: 1 }, wide_eyes_flash: { w: 36, h: 36, pr: 2.4, round: 1 } };
-function wrinkles(face, fx, iw) {
+const EYES = { stare: { w: 63, h: 16, pr: 5.3, lid: 1 }, grin: { w: 63, h: 16, pr: 5.3, lid: 1 }, sleep: { w: 46, closed: 1 }, cackle: { w: 50, slit: 1 },
+  jaw: { w: 36, h: 36, pr: 3.4, round: 1, socket: 1 }, cower: { w: 38, h: 38, pr: 9.5, round: 1, wet: 1 }, wide_eyes_flash: { w: 36, h: 36, pr: 2.4, round: 1 } };
+const EYE_DX = 55;   // eye centres +-55: inner corners 47 model px = 70 px apart at k 1.5
+function wrinkles(face, fx, iw, jaw = 0) {
   const W = M.chWrinkle, w = iw * 0.55; let s = "";
+  if (face === "grin") { // Sol frame 0: 4 forehead lines (the lowest dips between the eyes), a pouch under each eye, 4 curved cheek lines from the nostril to the chin
+    for (let i = 0; i < 4; i++) { const y = -80 + i * 11, hw = [38, 44, 46, 40][i];
+      s += i === 3 ? line(`M${f1(fx - hw)},${f1(y - 2)} Q${f1(fx - hw / 2)},${f1(y - 6)} ${f1(fx)},${f1(y + 6)} Q${f1(fx + hw / 2)},${f1(y - 6)} ${f1(fx + hw)},${f1(y - 2)}`, W, w, 0.85)
+        : line(`M${f1(fx - hw)},${f1(y + 2)} Q${f1(fx - hw / 2)},${f1(y - 4)} ${f1(fx)},${f1(y + 1)} T${f1(fx + hw)},${f1(y)}`, W, w, 0.85); }
+    for (const sx of [-1, 1]) {
+      s += line(`M${f1(fx + sx * (EYE_DX - 22))},${f1(8)} Q${f1(fx + sx * EYE_DX)},${f1(17)} ${f1(fx + sx * (EYE_DX + 22))},${f1(7)}`, W, w, 0.8);
+      for (let j = 0; j < 4; j++) s += line(`M${f1(fx + sx * (13 + 4 * j))},${f1(34 + 3 * j)} Q${f1(fx + sx * (76 + 8 * j))},${f1(42 + 4 * j)} ${f1(fx + sx * (56 + 9 * j))},${f1(80 - 9 * j)}`, W, w * 0.75, 0.7);
+    }
+    return s;
+  }
   const nf = face === "sleep" ? 0 : face === "cower" ? 2 : 4;
-  for (let i = 0; i < nf; i++) { const y = -84 + i * 11, hw = 46 - i * 4; s += line(`M${f1(fx - hw)},${f1(y + 2)} Q${f1(fx - hw / 2)},${f1(y - 4)} ${f1(fx)},${f1(y + 1)} T${f1(fx + hw)},${f1(y)}`, W, w, 0.85); }
-  if (face === "sleep") return s + [-1, 1].map((sx) => line(`M${f1(fx + sx * 40)},${f1(5)} Q${f1(fx + sx * 57)},${f1(12)} ${f1(fx + sx * 74)},${f1(4)}`, W, w * 0.8, 0.5)).join("");
+  for (let i = 0; i < nf; i++) { const y = -80 + i * 11, hw = 44 - i * 4; s += line(`M${f1(fx - hw)},${f1(y + 2)} Q${f1(fx - hw / 2)},${f1(y - 4)} ${f1(fx)},${f1(y + 1)} T${f1(fx + hw)},${f1(y)}`, W, w, 0.85); }
+  if (face === "sleep") return s + [-1, 1].map((sx) => line(`M${f1(fx + sx * 36)},${f1(5)} Q${f1(fx + sx * 52)},${f1(12)} ${f1(fx + sx * 68)},${f1(4)}`, W, w * 0.8, 0.5)).join("");
   for (const sx of [-1, 1]) {
-    const ex = fx + sx * 57;
-    if (face !== "cower") for (let j = 0; j < 3; j++) s += line(`M${f1(ex + sx * 34)},${f1(-14 + j * 8)} l${f1(sx * 13)},${f1(-5 + j * 5)}`, W, w, 0.85);       // crow's feet
+    const ex = fx + sx * EYE_DX;
+    if (face !== "cower") for (let j = 0; j < 3; j++) s += line(`M${f1(ex + sx * 34)},${f1(-14 + j * 8)} l${f1(sx * 11)},${f1(-5 + j * 5)}`, W, w, 0.85);       // crow's feet
     s += line(`M${f1(ex - sx * 20)},${f1(8)} Q${f1(ex)},${f1(17)} ${f1(ex + sx * 22)},${f1(7)}`, W, w, 0.8);                                                    // pouch
     s += line(`M${f1(ex - sx * 14)},${f1(16)} Q${f1(ex)},${f1(24)} ${f1(ex + sx * 16)},${f1(16)}`, W, w * 0.8, 0.55);
-    if (face !== "jaw") s += line(`M${f1(fx + sx * 22)},${f1(30)} Q${f1(fx + sx * 38)},${f1(52)} ${f1(fx + sx * (face === "grin" ? 52 : 38))},${f1(face === "grin" ? 62 : 78)}`, W, w * 1.1, 0.9); // nose-to-mouth
-    for (let j = 0; j < 4; j++) s += line(`M${f1(fx + sx * (62 + j * 7))},${f1(24 + j * 9)} q${f1(sx * 10)},${f1(8)} ${f1(sx * 6)},${f1(20)}`, W, w * 0.7, 0.55);   // cheek lines
+    if (face === "jaw") { const hw = 57; for (let j = 0; j < 3; j++) s += line(`M${f1(fx + sx * (hw + 10 + j * 9))},${f1(8 + j * 6)} Q${f1(fx + sx * (hw + 17 + j * 9))},${f1(60)} ${f1(fx + sx * (hw + 6 + j * 8))},${f1(40 + 118 * (1 - j * 0.12))}`, W, w * 0.9, 0.8); }   // cheek lines follow the mouth edge
+    else s += line(`M${f1(fx + sx * 22)},${f1(30)} Q${f1(fx + sx * 38)},${f1(52)} ${f1(fx + sx * 38)},${f1(78)}`, W, w * 1.1, 0.9);                             // nose-to-mouth
+    if (face !== "jaw") for (let j = 0; j < 4; j++) s += line(`M${f1(fx + sx * (58 + j * 7))},${f1(24 + j * 9)} q${f1(sx * 10)},${f1(8)} ${f1(sx * 6)},${f1(20)}`, W, w * 0.7, 0.55);   // cheek lines
   }
   if (face === "stare" || face === "cower") s += line(`M${f1(fx - 14)},${f1(88)} Q${f1(fx)},${f1(84)} ${f1(fx + 14)},${f1(88)}`, W, w * 0.8, 0.6);
   return s;
 }
-function nose(fx, iw) {
-  return path(`M${f1(fx - 15)},${f1(29)} Q${f1(fx - 10)},${f1(10)} ${f1(fx)},${f1(9)} Q${f1(fx + 10)},${f1(10)} ${f1(fx + 15)},${f1(29)} Q${f1(fx)},${f1(36)} ${f1(fx - 15)},${f1(29)}Z`, M.chSkinS, { op: 0.45 })
-    + line(`M${f1(fx - 15)},${f1(29)} Q${f1(fx)},${f1(36)} ${f1(fx + 15)},${f1(29)}`, M.chWrinkle, iw * 0.5, 0.8)
-    + `<ellipse cx="${f1(fx - 6)}" cy="${f1(28)}" rx="2.6" ry="4" fill="${INK}"/><ellipse cx="${f1(fx + 6)}" cy="${f1(28)}" rx="2.6" ry="4" fill="${INK}"/>`;
+function nose(fx, iw) { // two teardrop slits, 6.7 x 14.7 model px (10 x 22 px at k 1.5), 9 apart, no bump
+  return [-1, 1].map((sx) => { const x = fx + sx * 8, y = 27;
+    return `<path d="M${f1(x)},${f1(y - 7.4)} C${f1(x + 3.6)},${f1(y - 1)} ${f1(x + 3.4)},${f1(y + 7.2)} ${f1(x)},${f1(y + 7.4)} C${f1(x - 3.4)},${f1(y + 7.2)} ${f1(x - 3.6)},${f1(y - 1)} ${f1(x)},${f1(y - 7.4)}Z" fill="${INK}"/>`; }).join("");
 }
 function teethRow(x0, x1, y, n, w, h, dir, iw) { // blunt flat teeth, gaps between
   let s = ""; const pitch = (x1 - x0) / n;
@@ -135,16 +157,21 @@ function teethRow(x0, x1, y, n, w, h, dir, iw) { // blunt flat teeth, gaps betwe
 }
 function mouth(face, fx, o, iw) {
   const jaw = o.jaw ?? (face === "jaw" ? 1 : 0), gr = o.grinUp ?? 0;
-  if (face === "jaw" || jaw > 0.01) {
-    const hw = lerp(18, 64, jaw), top = 44, h = lerp(8, 142, jaw), d = `M${f1(fx - hw)},${top} Q${f1(fx)},${top - 6} ${f1(fx + hw)},${top} Q${f1(fx + hw + 4)},${f1(top + h * 0.7)} ${f1(fx + hw * 0.7)},${f1(top + h)} Q${f1(fx)},${f1(top + h + 8)} ${f1(fx - hw * 0.7)},${f1(top + h)} Q${f1(fx - hw - 4)},${f1(top + h * 0.7)} ${f1(fx - hw)},${top}Z`;
-    const id = nid();
-    return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + path(`M${f1(fx - hw)},${top} H${f1(fx + hw)} V${top + 6} H${f1(fx - hw)}Z`, M.chGum)
-      + teethRow(fx - hw * 0.92, fx + hw * 0.92, top - 2, 9, hw * 0.15, lerp(4, 17, jaw), 1, iw) + teethRow(fx - hw * 0.66, fx + hw * 0.66, top + h + 3, 9, hw * 0.11, lerp(3, 14, jaw), -1, iw) + `</g>` + line(d, INK, iw);
+  if (face === "jaw" || jaw > 0.01) { // a tall rounded ARCH inside the stretched head: 0.6 head high, 0.55 head wide, 7 blunt teeth above and 7 below, lower lip chGum
+    const hw = lerp(18, 57, jaw), top = lerp(44, 34, jaw), h = lerp(8, 116, jaw);
+    const arch = sm([[fx, top - 1], [fx + hw * 0.62, top + 3], [fx + hw, top + h * 0.38], [fx + hw * 0.93, top + h * 0.78], [fx + hw * 0.5, top + h * 0.97], [fx, top + h], [fx - hw * 0.5, top + h * 0.97], [fx - hw * 0.93, top + h * 0.78], [fx - hw, top + h * 0.38], [fx - hw * 0.62, top + 3]], true, 0.5);
+    const id = nid(), tw = hw * 2 / 8, th = lerp(4, 21, jaw);
+    return `<clipPath id="${id}"><path d="${arch}"/></clipPath>` + path(arch, M.chMouth) + `<g clip-path="url(#${id})">` + path(`M${f1(fx - hw)},${f1(top - 4)} H${f1(fx + hw)} V${f1(top + 5)} H${f1(fx - hw)}Z`, M.chGum)
+      + path(`M${f1(fx - hw)},${f1(top + h - 9 * jaw - 1)} H${f1(fx + hw)} V${f1(top + h + 4)} H${f1(fx - hw)}Z`, M.chGum, { op: jaw })
+      + teethRow(fx - tw * 3.5 - 3, fx + tw * 3.5 + 3, top + 4, 7, tw * 0.88, th, 1, iw) + teethRow(fx - tw * 3.5 - 3, fx + tw * 3.5 + 3, top + h - 9 * jaw + 1, 7, tw * 0.88, lerp(3, 19, jaw), -1, iw) + `</g>` + line(arch, INK, iw);
   }
   if (face === "cackle") { const d = `M${f1(fx - 46)},50 Q${f1(fx)},44 ${f1(fx + 46)},50 Q${f1(fx + 40)},104 ${f1(fx)},106 Q${f1(fx - 40)},104 ${f1(fx - 46)},50Z`, id = nid();
     return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + path(d, M.chMouth) + `<g clip-path="url(#${id})">` + teethRow(fx - 40, fx + 40, 46, 6, 9, 12, 1, iw) + teethRow(fx - 30, fx + 30, 108, 5, 8, 10, -1, iw) + `</g>` + line(d, INK, iw); }
-  if (face === "grin" || face === "wide_eyes_flash") return line(`M${f1(fx - 52)},${f1(54 - gr)} Q${f1(fx - 30)},${f1(76)} ${f1(fx)},${f1(77)} Q${f1(fx + 30)},${f1(76)} ${f1(fx + 52)},${f1(54 - gr)}`, INK, iw * 0.9)
-    + line(`M${f1(fx - 30)},${f1(84)} Q${f1(fx)},${f1(90)} ${f1(fx + 30)},${f1(84)}`, M.chWrinkle, iw * 0.45, 0.6);
+  if (face === "grin") { // Sol frame 0: a thin line 127 model px (190 px) wide, nearly flat, corners up 8 (12 px), each ending in a short crease
+    let s = line(`M${f1(fx - 63)},${f1(59 - gr)} Q${f1(fx)},${f1(75)} ${f1(fx + 63)},${f1(59 - gr)}`, INK, iw * 0.8);
+    for (const sx of [-1, 1]) s += line(`M${f1(fx + sx * 63)},${f1(59 - gr)} q${f1(sx * 5)},${f1(-1)} ${f1(sx * 7)},${f1(-8)}`, INK, iw * 0.55);
+    return s; }
+  if (face === "wide_eyes_flash") return line(`M${f1(fx - 52)},${f1(54 - gr)} Q${f1(fx - 30)},${f1(76)} ${f1(fx)},${f1(77)} Q${f1(fx + 30)},${f1(76)} ${f1(fx + 52)},${f1(54 - gr)}`, INK, iw * 0.9);
   if (face === "sleep") return line(`M${f1(fx - 18)},${f1(69)} Q${f1(fx)},${f1(66)} ${f1(fx + 18)},${f1(69)}`, INK, iw * 0.6);
   if (face === "cower") return line(`M${f1(fx - 16)},${f1(74)} Q${f1(fx)},${f1(62)} ${f1(fx + 16)},${f1(74)}`, INK, iw * 0.75);
   return line(`M${f1(fx - 27)},${f1(69)} Q${f1(fx)},${f1(62)} ${f1(fx + 27)},${f1(69)}`, INK, iw * 0.8) + line(`M${f1(fx - 17)},${f1(80)} Q${f1(fx)},${f1(77)} ${f1(fx + 17)},${f1(80)}`, M.chWrinkle, iw * 0.45, 0.6);
@@ -155,14 +182,14 @@ function face(o, iw) {
   let ex = "";
   if (o.light === "fire" || !o.light) ex += path(poly([[-130, -120], [-40, -120], [-62, 30], [-30, 140], [-130, 140]]), M.fireGlow, { op: 0.22 });
   if (o.light === "moon") ex += path(poly([[60, -120], [130, -120], [130, 140], [70, 140], [92, 20]]), M.moonRim, { op: 0.16 });
-  if (o.light === "iron") { const sx = o.ironSide ?? 1; ex += path(poly([[sx * 60, -10], [sx * 105, -30], [sx * 112, 50], [sx * 70, 70]]), M.ironGlow, { op: 0.85 }); }
+  if (o.light === "iron") { const sx = o.ironSide ?? 1; ex += path(sm([[sx * 74, -52], [sx * 98, -34], [sx * 106, 22], [sx * 92, 60], [sx * 80, 26]], true, 0.35), M.chCheek, { op: 1 }); }   // the iron-red cheek patch on the side toward the scissors
   if (fc === "cower") ex += path(poly([[78, 10], [104, -6], [110, 46], [86, 66], [70, 40]]), M.chCheek, { op: 0.9 });
   if (o.porridge) ex += path(sm(ell([fx - 18, 96 + jaw * 60], 16, 6, 8)), M.porridge, { op: 0.9 });
   let s = ear(-1, iw, turn > 0 ? 1 - turn * 0.4 : 1) + ear(1, iw, turn < 0 ? 1 + turn * 0.4 : 1);
-  s += painted(faceOutline(jaw), M.chSkin, M.chSkinS, side, 24, iw, 61, ex);
-  s += wrinkles(fc, fx, iw) + nose(fx, iw);
-  const ey = -9 + (fc === "jaw" ? -10 * jaw : 0) + (fc === "cackle" ? -4 : 0), blink = o.blink ?? 0;
-  for (const sx of [-1, 1]) s += eye([fx + sx * 57, ey], blink > 0.5 ? EYES.sleep : st, o, iw, sx);
+  s += painted(faceOutline(jaw), M.chSkin, M.chSkinS, side, 18, iw, 61, ex);
+  s += wrinkles(fc, fx, iw, jaw) + `<g transform="translate(0 ${f1(-5 * jaw)})">${nose(fx, iw)}</g>`;
+  const ey = -9 + (fc === "jaw" ? -14 * jaw : 0) + (fc === "cackle" ? -4 : 0), blink = o.blink ?? 0;
+  for (const sx of [-1, 1]) s += eye([fx + sx * EYE_DX, ey], blink > 0.5 ? EYES.sleep : st, o, iw, sx);
   s += mouth(fc, fx, o, iw);
   return s;
 }
@@ -170,100 +197,138 @@ function head(o, iw, parts = { back: 1, face: 1, front: 1 }) {
   const side = lightSide(o); let s = "";
   if (parts.back) s += frill(iw, { side }) + cap(iw, side);
   if (parts.face) s += face(o, iw);
-  if (parts.front) s += bow(iw, (o.face === "jaw" ? 1 : 0) * 50 * (o.jaw ?? 1));
+  if (parts.front) s += bow(iw, Math.max(0, FBOT * (1 + JDROP * (o.face === "jaw" ? (o.jaw ?? 1) : (o.jaw ?? 0))) + 26 - 135));
   return s;
 }
 
-// ================================================================ HANDS (thumb + 3 tapering lobes, one soft bend; one silhouette)
-// wrist w (model px), ang deg (0 = fingers down, + = toward screen right... i.e. rotated clockwise), sx +-1 (thumb side), mode open|fist|fan, len wrist->tip
+// ================================================================ HANDS (thumb + 3 blunt lobes, one soft bend; one silhouette; every size scales with len)
+// wrist w (model px), ang deg (0 = fingers down; positive swings the fingers toward screen left), sx +-1 (thumb side), mode open|fist|fan, len wrist->tip
+// Sol: each lobe is 0.16 of the hand's length thick at the root, blunt, gaps narrower than a lobe (24 px lobes for a 150 px hand)
 function hand(w, ang, sx, o, len = 152, iw = 5, lace = true, owner = "changeling", X = null) {
   const mode = o.fingers || "open", fan = o.fan ?? (mode === "fan" ? 1 : 0), curl = mode === "fist" ? 1 : (o.curl ?? 0), tw = o.t != null ? Math.sin(o.t * 2.1 + sx) * 2.5 : 0;
-  const palmL = len * 0.37, fl = palmL * 1.7, R = (p) => add(w, rot2(p, ang)), parts = [];
-  parts.push(sm([R([-21, 4]), R([-25, palmL * 0.6]), R([-22, palmL + 2]), R([22, palmL + 2]), R([25, palmL * 0.6]), R([21, 4])], true, 0.5));
+  const q = len / 152, palmL = len * 0.37, fl = palmL * 1.7, R = (p) => add(w, rot2(p, ang)), parts = [];
+  parts.push(sm([R([-21 * q, 4]), R([-25 * q, palmL * 0.6]), R([-22 * q, palmL + 2]), R([22 * q, palmL + 2]), R([25 * q, palmL * 0.6]), R([21 * q, 4])], true, 0.5));
   [-1, 0, 1].forEach((j, i) => {
-    const a0 = -j * (8 + fan * 16) + (i === 1 ? tw : 0), base = [j * 16, palmL - 6], L = fl * (j === 0 ? 1 : 0.9), pts = [];
-    for (let q = 0; q <= 4; q++) { const u = q / 4, prev = pts.length ? pts[pts.length - 1] : base;   // one soft bend from 30 % of the lobe (fist: rolls under)
-      pts.push(q === 0 ? base : add(prev, rot2([0, L / 4], a0 + (curl * 150 + 12) * Math.max(0, u - 0.3) * (sx > 0 ? 1 : -1) * 0.9))); }
-    parts.push(LK.taper(pts.map(R), 15, 10.5, 1.5, 70 + i));
+    const a0 = -j * (8 + fan * 16) + (i === 1 ? tw : 0), base = [j * 23 * q, palmL - 6], L = fl * (j === 0 ? 1 : 0.9), pts = [];
+    for (let k = 0; k <= 4; k++) { const prev = pts.length ? pts[pts.length - 1] : base;   // one soft bend from 30 % of the lobe (fist: rolls under)
+      pts.push(k === 0 ? base : add(prev, rot2([0, L / 4], a0 + (curl * 150 + 12) * Math.max(0, k / 4 - 0.3) * (sx > 0 ? 1 : -1) * 0.9))); }
+    parts.push(LK.taper(pts.map(R), 24 * q, 14 * q, 1.5, 70 + i));
   });
-  { const tb = [sx * 22, palmL * 0.35], ta = sx * (40 + fan * 25) - curl * sx * 30, pts = [tb, add(tb, rot2([0, 22], -ta)), add(tb, rot2([0, 44], -ta * 0.8))];
-    parts.push(LK.taper(pts.map(R), 16, 11, 1, 77)); }
+  { const tb = [sx * 22 * q, palmL * 0.35], ta = sx * (40 + fan * 25) - curl * sx * 30, pts = [tb, add(tb, rot2([0, 22 * q], -ta)), add(tb, rot2([0, 44 * q], -ta * 0.8))];
+    parts.push(LK.taper(pts.map(R), 22 * q, 14 * q, 1, 77)); }
   let s = sil(parts, M.chSkin, iw * 0.5);
-  s += path(LK.taper([R([sx * -14, 10]), R([sx * -18, palmL]), R([sx * -10, palmL + fl * 0.6])], 9, 3, 2, 5), M.chSkinS, { op: 0.5 });
-  if (lace) { const c = []; for (let i = 0; i <= 6; i++) c.push(R([-30 + i * 10, -4 + (i % 2) * -6])); s += path(sm([R([-30, -20]), R([30, -20]), R([31, -2]), ...c.reverse()], true, 0.3), M.lace, { s: INK, w: iw * 0.5 }); }
+  s += path(LK.taper([R([sx * -14 * q, 10]), R([sx * -18 * q, palmL]), R([sx * -10 * q, palmL + fl * 0.6])], 9 * q, 3 * q, 2, 5), M.chSkinS, { op: 0.5 });
+  if (lace) { const c = []; for (let i = 0; i <= 6; i++) c.push(R([(-30 + i * 10) * q, -4 + (i % 2) * -6])); s += path(sm([R([-30 * q, -20]), R([30 * q, -20]), R([31 * q, -2]), ...c.reverse()], true, 0.3), M.lace, { s: INK, w: iw * 0.5 }); }
   const tip = R([0, palmL + fl * (1 - curl * 0.6)]);
   if (X) logHand({ owner: owner + (sx > 0 ? ".L" : ".R"), wrist: X(w), tip: X(tip), pose: mode === "fist" ? "grip" : "open", arm: true, big: true });
   return s;
 }
 
 // ================================================================ BODY
-function gownPts(o, wide = 245, hemY = 566, top = 105) {
-  const L = [[-42, top], [-96, top + 30], [-142, 250], [-196, 380], [-232, 480], [-wide, hemY - 20], [-wide + 4, hemY]];
+// gown size: seated bell 460 model px (690 px at k 1.5) wide at the hem; the jig gown ends at the KNEE (hem y 420, 266 model px = 245 px at k .92)
+const gd = (o) => (o.pose === "stand" ? { stand: 1, wide: 133, hem: 420 } : { stand: 0, wide: 230, hem: 566 });
+function gownPts(o, top = 105) {
+  const { stand, wide, hem } = gd(o), hemY = hem;
+  const L = stand ? [[-42, top], [-96, top + 30], [-118, 230], [-wide + 6, hemY - 74], [-wide, hemY - 20], [-wide + 4, hemY]]
+    : [[-42, top], [-100, top + 24], [-146, 250], [-192, 380], [-220, 480], [-wide, hemY - 20], [-wide + 4, hemY]];
   const pts = [...L]; const n = Math.round((2 * wide - 8) / 33), sw = o.hem ?? 0;
-  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const u = j / 4, x = -wide + 4 + (2 * wide - 8) * (i + u) / n; pts.push([x + sw * (hemY - top) * 0.004 * 0, hemY + Math.sin(Math.PI * u) * 11]); }
+  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const u = j / 4, x = -wide + 4 + (2 * wide - 8) * (i + u) / n; pts.push([x, hemY + Math.sin(Math.PI * u) * 11]); }
   return pts.concat(L.slice().reverse().map(([x, y]) => [-x, y])).map(([x, y]) => (sw && y > 250 ? rot2([x, y - 105], sw * ((y - 250) / (hemY - 250))).map((v, i) => v + (i ? 105 : 0)) : [x, y]));
 }
-function gown(o, iw, side) {
-  const pts = gownPts(o), hemY = 566; let ex = "";
-  const lat = (y0, x0, x1, n) => { let s = ""; const pw = (x1 - x0) / n; for (let i = 0; i < n; i++) { const a = x0 + i * pw;
+function latRow(y0, x0, x1, n, iw) { let s = ""; const pw = (x1 - x0) / n;   // one smocking row: crossed diamonds with a dot at every node
+  for (let i = 0; i < n; i++) { const a = x0 + i * pw;
     s += line(`M${f1(a)},${y0} L${f1(a + pw)},${y0 + 44} M${f1(a + pw)},${y0} L${f1(a)},${y0 + 44} M${f1(a)},${y0 + 22} L${f1(a + pw / 2)},${y0} L${f1(a + pw)},${y0 + 22} L${f1(a + pw / 2)},${y0 + 44}Z`, M.chWrinkle, iw * 0.35, 0.75); }
-    for (let i = 0; i <= n; i++) { const a = x0 + i * pw; s += `<circle cx="${f1(a)}" cy="${y0}" r="3.6" fill="${M.chWrinkle}"/><circle cx="${f1(a)}" cy="${y0 + 44}" r="3.6" fill="${M.chWrinkle}"/>`; }
-    return s; };
-  ex += lat(244, -96, 96, 6) + lat(336, -96, 96, 6) + lat(428, -165, 165, 10);
-  for (let i = 0; i < 7; i++) { const x = -150 + i * 50 + hash(i) * 8; ex += line(`M${f1(x)},${f1(140 + hash(i + 3) * 40)} Q${f1(x * 1.05)},${f1(380)} ${f1(x * 1.22)},${f1(hemY - 30)}`, M.linenS, iw * 0.35, 0.5); }
-  const n = 14; for (let i = 0; i < n; i++) ex += `<circle cx="${f1(-241 + 482 * (i + 0.5) / n)}" cy="${hemY - 6}" r="4.6" fill="${INK}"/>`;
-  ex += line(`M-244,${hemY - 22} H244`, M.chWrinkle, iw * 0.3, 0.35);
-  // the repair: red linen patch on the left side, eight dark stitch bars over its edges
-  { const c = [-196, 410], pp = [[-34, -54], [30, -48], [34, 52], [-30, 56]].map((p) => add(c, rot2(p, -8)));
-    ex += path(poly(pp), M.patchRed, { s: INK, w: iw * 0.4 });
-    for (let i = 0; i < 8; i++) { const e = i < 4 ? [pp[1], pp[2]] : [pp[0], pp[1]], u = ((i % 4) + 0.5) / 4, p = add(e[0], mul(sub(e[1], e[0]), u)), nn = i < 4 ? [1, 0] : [0, 1];
-      ex += line(`M${P2(add(p, mul(nn, -9)))} L${P2(add(p, mul(nn, 9)))}`, INK, iw * 0.45); } }
+  for (let i = 0; i <= n; i++) { const a = x0 + i * pw; s += `<circle cx="${f1(a)}" cy="${y0}" r="3.6" fill="${M.chWrinkle}"/><circle cx="${f1(a)}" cy="${y0 + 44}" r="3.6" fill="${M.chWrinkle}"/>`; }
+  return s; }
+// the repair: red linen patch 53 x 61 model px (80 x 92 px), SIX stitch ticks (3 on the right edge, 3 on the top edge)
+function patch(c, rotD, iw) {
+  const pp = [[-26.5, -30.5], [26.5, -30.5], [26.5, 30.5], [-26.5, 30.5]].map((p) => add(c, rot2(p, rotD))); let ex = path(poly(pp), M.patchRed, { s: INK, w: iw * 0.4 });
+  for (let i = 0; i < 6; i++) { const e = i < 3 ? [pp[1], pp[2]] : [pp[0], pp[1]], u = ((i % 3) + 0.5) / 3, p = add(e[0], mul(sub(e[1], e[0]), u)), a = rot2(i < 3 ? [1, 0] : [0, 1], rotD);
+    ex += line(`M${P2(add(p, mul(a, -8)))} L${P2(add(p, mul(a, 8)))}`, INK, iw * 0.45); }
+  return ex;
+}
+function gown(o, iw, side) {
+  const { stand, wide, hem } = gd(o), pts = gownPts(o); let ex = "";
+  if (stand) ex += latRow(236, -80, 80, 5, iw) + latRow(318, -80, 80, 5, iw);
+  else ex += latRow(244, -96, 96, 6, iw) + latRow(336, -96, 96, 6, iw) + latRow(428, -165, 165, 10, iw);
+  for (let i = 0; i < 7; i++) { const x = (-150 + i * 50 + hash(i) * 8) * wide / 245; ex += line(`M${f1(x)},${f1(140 + hash(i + 3) * 40)} Q${f1(x * 1.05)},${f1(hem * 0.68)} ${f1(x * 1.22)},${f1(hem - 30)}`, M.linenS, iw * 0.35, 0.5); }
+  const n = Math.round((2 * wide - 8) / 33); for (let i = 0; i < n; i++) ex += `<circle cx="${f1(-wide + 4 + (2 * wide - 8) * (i + 0.5) / n)}" cy="${hem + 1}" r="4.6" fill="${INK}"/>`;   // one eyelet per scallop
+  ex += line(`M${-wide + 2},${hem - 22} H${wide - 2}`, M.chWrinkle, iw * 0.3, 0.35);
+  ex += stand ? patch([-88, 332], -8, iw) : patch([-176, 418], -8, iw);
   if (o.porridge) ex += path(sm(ell([20, 205], 34, 13, 10)), M.porridge, { op: 0.92 }) + path(sm(ell([-40, 300], 18, 9, 8)), M.porridge, { op: 0.9 });
   // collar gathers + neckline frill
   ex += line(`M-40,108 Q0,124 40,108`, M.linenS, iw * 0.5, 0.7);
   for (let i = 0; i < 6; i++) ex += line(`M${-35 + i * 14},${115} l${(i - 2.5) * 3},${26}`, M.linenS, iw * 0.35, 0.6);
-  return painted(pts, M.linen, M.linenS, side, 30, iw, 81, ex, 0.4);
+  // shade: the jig gown is cream on the screen-right 60 %, a moon-blue shade patch on the left 40 %
+  return painted(pts, M.linen, M.linenS, side, stand && side > 0 ? 100 : 30, iw, 81, ex, 0.4);
 }
+// sloped teardrop puff from the wide yoke (shoulders 383 model px = 574 px at k 1.5): c = the old shoulder centre, sx +-1 (screen side)
 function sleeve(c, sx, iw, side, rot = 0) {
-  const pts = ell(c, 52, 48, 16).map((p) => add(c, rot2(sub(p, c), rot)));
-  let ex = ""; for (let i = 0; i < 3; i++) ex += line(`M${P2(add(c, rot2([sx * (-20 + i * 16), -38], rot)))} Q${P2(add(c, rot2([sx * (-10 + i * 18), 0], rot)))} ${P2(add(c, rot2([sx * (-16 + i * 16), 36], rot)))}`, M.linenS, iw * 0.35, 0.6);
+  const R = [[-68, -62], [-12, -50], [38, -30], [66, 2], [60, 36], [30, 56], [-8, 58], [-32, 46], [-29, 14], [-46, -20]];
+  const pts = R.map(([x, y]) => add(c, rot2([x * sx, y], rot)));
+  let ex = ""; for (let i = 0; i < 3; i++) ex += line(`M${P2(add(c, rot2([sx * (-22 + i * 22), -44 + i * 6], rot)))} Q${P2(add(c, rot2([sx * (-12 + i * 24), 0], rot)))} ${P2(add(c, rot2([sx * (-22 + i * 20), 50], rot)))}`, M.linenS, iw * 0.35, 0.6);
   return painted(pts, M.linen, M.linenS, side, 12, iw, 90 + sx, ex);
 }
-function forearm(a, b, iw) { return sil([LK.taper([a, b], 50, 38, 4, 9)], M.linen, iw * 0.5) + line(`M${P2(a)} L${P2(b)}`, M.linenS, iw * 0.3, 0.4); }
-function leg(hip, lift, toe, sx, iw) { // short bowed leg, one head long, soft bootee
-  const ft = [hip[0] + sx * 14, hip[1] + 160 - lift], knee = [hip[0] + sx * 30 + (lift ? sx * 26 : 0), hip[1] + 82 - lift * 0.6];
+function forearm(a, b, iw, w0 = 50, w1 = 38) { return sil([LK.taper([a, b], w0, w1, 4, 9)], M.linen, iw * 0.5) + line(`M${P2(a)} L${P2(b)}`, M.linenS, iw * 0.3, 0.4); }
+// the jig legs: white stockings (M.linen) from under the knee-length hem, mustard shoes; sx -1 = screen left. lift (px, Sol's key) kicks the foot out and up x3, the knee bends out
+function leg(sx, lift, toe, iw) {
+  const hip = [sx * 34, 396], ft = [sx * 40 + sx * lift * 1.4, 612 - lift * 3], knee = [(hip[0] + ft[0]) / 2 + sx * (9 + lift * 1.0), (hip[1] + ft[1]) / 2 + lift * 0.1];
   const toeP = add(ft, rot2([sx * 40, 0], -sx * toe));
-  return sil([LK.taper([hip, knee, ft], 50, 34, 6, 11 + sx)], M.chSkin, iw * 0.5) + sil([sm([add(ft, [-sx * 18, -14]), add(ft, [-sx * 20, 8]), add(toeP, [0, 8]), add(toeP, [sx * 6, -4]), add(ft, [sx * 10, -18])])], M.wicker, iw * 0.5)
+  return sil([LK.taper([hip, knee, ft], 30, 23, 0, 11 + sx)], M.linen, iw * 0.5) + sil([sm([add(ft, [-sx * 18, -14]), add(ft, [-sx * 20, 8]), add(toeP, [0, 8]), add(toeP, [sx * 6, -4]), add(ft, [sx * 10, -18])])], M.shutterBand, iw * 0.5)
     + [0, 1, 2].map((i) => `<circle cx="${f1(lerp(ft[0], toeP[0], 0.25 + i * 0.22))}" cy="${f1(lerp(ft[1], toeP[1], 0.25 + i * 0.22) - 3)}" r="2.2" fill="${M.wickerS}"/>`).join("");
 }
-// the tiny uilleann set: bag under the left elbow (screen right), 3 drones across the forearm, chanter 6 holes; pipe ~ Sol's jig figure
-function pipes(iw, bagScale = 1) {
-  const bc = [168, 236]; let s = "";
-  const drones = [[[136, 196], [214, -104]], [[150, 214], [252, -26]], [[164, 232], [266, 54]]];
-  drones.forEach(([a, b], i) => { s += sil([LK.taper([a, b], 15, 12, 0, 20 + i)], M.reed, iw * 0.5);
-    for (const u of [0.55, 0.86]) { const p = add(a, mul(sub(b, a), u)); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="9.5" fill="${M.ring}" stroke="${INK}" stroke-width="${f1(iw * 0.4)}"/>`; }
-    s += `<circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="11" fill="${M.ring}" stroke="${INK}" stroke-width="${f1(iw * 0.5)}"/>`; });
-  s += `<g transform="translate(${bc[0]} ${bc[1]}) scale(${f1(bagScale * 100) / 100} 1) translate(${-bc[0]} ${-bc[1]})">` + painted(ell(bc, 82, 96, 18), M.bag, M.bag, 1, 0, iw * 0.9, 31,
-    path(sm(ell([bc[0] + 30, bc[1] + 30], 60, 70, 12)), INK, { op: 0.18 })) + `</g>`;
-  const ca = [12, 92], cb = [-80, 372]; s += sil([LK.taper([ca, cb], 20, 26, 0, 24)], M.reed, iw * 0.5) + sil([sm(ell(cb, 18, 12, 10))], M.ring, iw * 0.5);
-  for (let i = 0; i < 6; i++) { const p = add(ca, mul(sub(cb, ca), 0.28 + i * 0.1)); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="3.6" fill="${INK}"/>`; }
-  s += `<circle cx="${f1(ca[0])}" cy="${f1(ca[1])}" r="9" fill="${M.ring}" stroke="${INK}" stroke-width="${f1(iw * 0.4)}"/>`;
+// the tiny uilleann set (jig): dark-green bag 217 x 185 under the screen-right elbow IN FRONT of the gown, cream chanter 235 long 20 deg off vertical with both fists on it,
+// 3 dark-wood drones (283 / 239 / 196 long, 17 thick, 3 cream rings each) fanning up-right 25 / 32 / 40 deg past the bonnet
+const CHA = [66, 246], CHB = [-14, 467];
+function pipesBack(iw, bagScale = 1) {
+  const bc = [135, 335]; let s = "";
+  [[[105, 258], 25, 283], [[140, 252], 32, 239], [[172, 258], 40, 196]].forEach(([a, deg, L], i) => {
+    const b = add(a, [Math.sin(deg * D2R) * L, -Math.cos(deg * D2R) * L]); s += sil([LK.taper([a, b], 17, 14, 0, 20 + i)], M.woodS, iw * 0.5);
+    for (const u of [0.5, 0.72, 0.92]) { const p = add(a, mul(sub(b, a), u)); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="10" fill="${M.ring}" stroke="${INK}" stroke-width="${f1(iw * 0.4)}"/>`; } });
+  s += `<g transform="translate(${bc[0]} ${bc[1]}) scale(${f1(bagScale * 100) / 100} 1) translate(${-bc[0]} ${-bc[1]})">` + painted(ell(bc, 108, 92, 20), M.bag, M.bag, 1, 0, iw * 0.9, 31,
+    path(sm(ell([bc[0] + 36, bc[1] + 30], 70, 62, 12)), INK, { op: 0.18 })) + `</g>`;
   return s;
+}
+function pipesChanter(iw) {
+  let s = sil([LK.taper([CHA, CHB], 26, 32, 0, 24)], M.ring, iw * 0.5) + sil([sm(ell(CHB, 20, 12, 10))], M.ring, iw * 0.5);
+  for (let i = 0; i < 6; i++) { const p = add(CHA, mul(sub(CHB, CHA), 0.12 + i * 0.07)); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="3.6" fill="${INK}"/>`; }
+  return s;
+}
+const chP = (u) => add(CHA, mul(sub(CHB, CHA), u)), chD = (() => { const d = sub(CHB, CHA), l = Math.hypot(d[0], d[1]); return [d[0] / l, d[1] / l]; })(), chAng = Math.atan2(-chD[0], chD[1]) / D2R;
+
+// ---- the crawl body, SIDE view (model px, ground y 452, head at the right): a bunched bell low and level, the back an arch, smocking in curved rows round the back,
+// the patch on the flank, the scalloped hem at the left end with one eyelet per scallop
+const CG = 452, hemX = (y) => -336 - 12 * Math.sin(Math.PI * clamp((y - 262) / 190, 0, 1)), backY = (x) => 186 + 0.00172 * (x + 130) ** 2;
+function crawlBody(o, iw, side) {
+  const pts = [[58, 236], [20, 214], [-40, 196], [-120, 186], [-210, 192], [-290, 214]], N = 6; let ex = "", eye = "";
+  for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) { const u = j / 4, y = 262 + 190 * (i + u) / N; pts.push([hemX(y) - 9 * Math.sin(Math.PI * u), y]); }
+  for (let i = 0; i < N; i++) eye += `<circle cx="${f1(hemX(262 + 190 * (i + 0.5) / N) + 8)}" cy="${f1(262 + 190 * (i + 0.5) / N)}" r="3.8" fill="${INK}"/>`;
+  pts.push([-300, 456], [-200, 460], [-100, 462], [0, 460], [56, 444], [84, 396], [88, 320]);
+  const rows = [20, 44, 68], xs = []; for (let x = -312; x <= -8; x += 27) xs.push(x);
+  rows.forEach((d, r) => { ex += line("M" + xs.map((x) => `${f1(x)},${f1(backY(x) + d)}`).join("L"), M.chWrinkle, iw * 0.3, 0.45);
+    xs.forEach((x, i) => { const x2 = xs[i + 1]; if (r < 2 && x2 != null) ex += line(`M${f1(x)},${f1(backY(x) + d)} L${f1((x + x2) / 2 + 0)},${f1(backY((x + x2) / 2) + rows[r + 1])} L${f1(x2)},${f1(backY(x2) + d)}`, M.chWrinkle, iw * 0.3, 0.7);
+      ex += `<circle cx="${f1(x)}" cy="${f1(backY(x) + d)}" r="3.3" fill="${M.chWrinkle}"/>`; }); });
+  for (let i = 0; i < 5; i++) { const x = -270 + i * 56; ex += line(`M${f1(x)},${f1(backY(x) + 96)} Q${f1(x + 14)},${f1(330)} ${f1(x - 6)},${f1(440)}`, M.linenS, iw * 0.35, 0.5); }
+  ex += eye + line(`M-326,${CG - 24} Q-150,${CG - 12} 50,${CG - 20}`, M.chWrinkle, iw * 0.3, 0.35) + patch([-274, 386], -6, iw)
+    + line(`M40,236 Q22,300 36,372`, M.linenS, iw * 0.4, 0.55) + line(`M-44,${f1(backY(-44) + 90)} Q-20,330 -34,${CG - 30}`, M.linenS, iw * 0.4, 0.5);
+  return painted(pts, M.linen, M.linenS, side, 30, iw, 81, ex, 0.42);
 }
 
 // ================================================================ POSES -> arms, legs, transforms (model px)
 function poseSpec(o) {
   const p = o.pose || "sit_up", br = (o.t ?? 0) * 0.55, breath = Math.sin(br * TAU) * 2;
-  const S = { headAt: [0, 0], headRot: o.headRot ?? 0, bodyRot: 0, legs: false, breath, arms: [
-    { sh: [-125, 190], wr: [-118, 232], ang: 6, sx: 1 }, { sh: [125, 190], wr: [118, 232], ang: -4, sx: -1 }] };
-  if (p === "lie") { S.arms[0].wr = [-122, 236]; S.arms[0].ang = 12; S.arms[1].ang = -10; }
-  if (p === "limp") { S.arms[1] = { sh: [125, 190], wr: [150, 238], ang: -18 + (o.armSwing ?? 0), sx: -1 }; S.arms[0].ang = 14; S.headRot = (o.headRot ?? 0) + 10; S.headAt = [8, 6]; }
-  if (p === "cower") { S.arms = [{ sh: [-125, 190], fore: [-80, 200], wr: [-66, 178], ang: 170, sx: -1, front: 1 }, { sh: [125, 190], fore: [80, 200], wr: [66, 178], ang: -170, sx: 1, front: 1 }]; S.headAt = [0, 12]; }
-  if (p === "stand") { S.legs = true; S.arms = o.pipes ? [{ sh: [-128, 196], fore: [-150, 280], wr: [-112, 300], ang: -95, sx: -1, fist: 1, front: 1 }, { sh: [128, 196], fore: [96, 214], wr: [44, 168], ang: 92, sx: 1, fist: 1, front: 1 }]
-      : [{ sh: [-128, 196], wr: [-150, 250], ang: 20, sx: 1 }, { sh: [128, 196], wr: [150, 250], ang: -20, sx: -1 }]; }
-  if (p === "crawl" || p === "lunge_air") { S.bodyRot = p === "crawl" ? 78 : 62; S.headAt = p === "crawl" ? [40, 120] : [30, 60];
-    const reach = p === "crawl" ? [[60, 330], [190, 300]] : [[150, 180], [250, 150]], ph = o.armPhase ?? 0;
-    S.arms = [{ sh: [-30, 200], wr: add(reach[0], [ph * 30, 0]), ang: p === "crawl" ? -70 : -95, sx: -1, front: 0, world: 1 }, { sh: [40, 200], wr: add(reach[1], [-ph * 30, 0]), ang: p === "crawl" ? -80 : -100, sx: 1, front: 1, world: 1 }]; }
+  const S = { headAt: [0, 0], headRot: o.headRot ?? 0, bodyRot: 0, legs: false, crawl: false, breath, arms: [
+    { sh: [-125, 190], wr: [-100, 236], ang: -8, sx: 1 }, { sh: [125, 190], wr: [100, 236], ang: 8, sx: -1 }] };
+  if (p === "lie") { S.arms[0].wr = [-112, 240]; S.arms[0].ang = -12; S.arms[1].ang = 12; }
+  if (p === "limp") { S.arms[1] = { sh: [125, 190], wr: [150, 238], ang: -18 + (o.armSwing ?? 0), sx: -1 }; S.arms[0].ang = -10; S.headRot = (o.headRot ?? 0) + 10; S.headAt = [8, 6]; }
+  if (p === "cower") { S.arms = [{ sh: [-125, 190], fore: [-80, 200], wr: [-66, 178], ang: 170, sx: -1, front: 1, len: 140 }, { sh: [125, 190], fore: [80, 200], wr: [66, 178], ang: -170, sx: 1, front: 1, len: 140 }]; S.headAt = [0, 12]; }
+  if (p === "stand") { S.legs = true; const w1 = add(chP(0.3), mul(chD, -38)), w2 = add(chP(0.68), mul(chD, -38));
+    S.arms = o.pipes ? [{ sh: [-128, 196], fore: [-96, 322], wr: w2, ang: chAng, sx: 1, fist: 1, front: 1, len: 112 }, { sh: [128, 196], fore: [160, 330], wr: w1, ang: chAng, sx: 1, fist: 1, front: 1, len: 112 }]
+      : [{ sh: [-128, 196], wr: [-132, 250], ang: -14, sx: 1 }, { sh: [128, 196], wr: [132, 250], ang: 14, sx: -1 }]; }
+  if (p === "crawl") { S.crawl = true; S.headAt = [40, 110]; S.headRot = o.headRot ?? -3; const ph = o.armPhase ?? 0;   // near arm screen left, far arm screen right: elbows out, hands flat on the floor ahead of the chest
+    S.arms = [{ sh: [-12, 266], el: [-96, 350], wr: add([-78, 376], [ph * 30, 0]), ang: -48, sx: 1, front: 1, len: 110 }, { sh: [56, 262], el: [150, 346], wr: add([148, 382], [-ph * 30, 0]), ang: -66, sx: -1, front: 0, len: 110 }]; }
+  if (p === "lunge_air") { S.bodyRot = 62; S.headAt = [30, 60]; const reach = [[150, 180], [250, 150]], ph = o.armPhase ?? 0;
+    S.arms = [{ sh: [-30, 200], wr: add(reach[0], [ph * 30, 0]), ang: -95, sx: -1, front: 0, world: 1, len: 152 }, { sh: [40, 200], wr: add(reach[1], [-ph * 30, 0]), ang: -100, sx: 1, front: 1, world: 1, len: 152 }]; }
   return S;
 }
 
@@ -274,33 +339,36 @@ export function changeling(o = {}) {
   const NECK = [0, 105], bodyR = (p) => add(NECK, rot2(sub(p, NECK), sp.bodyRot));       // body-frame point after the body rotation
   const headC = add(sp.headAt, [0, -tip * 14 + sp.breath * 0.4]), hRot = sp.headRot - tip * 14 * fl;
   const hu = sm1 < 0.5 ? 0 : clamp((sm1 - 0.5) / 0.35, 0, 1);                              // body fade-out in phase B
-  let body = "", front = "";
-  // body group (rotated for crawl / lunge), breathing scale on the gown
+  const oh = sp.crawl ? { ...o, headTurn: o.headTurn ?? 1 } : o;                           // the crawler's head is 3/4 toward its target
+  let body = "";
   let g = "";
-  if (sp.legs) { const hipY = 470; g += leg([-48, hipY], o.liftL ?? 0, o.toeL ?? 0, -1, iw) + leg([48, hipY], o.liftR ?? 0, o.toeR ?? 0, 1, iw); }
-  g += `<g transform="translate(0 105) scale(${f1(1000 + sp.breath * 4) / 1000} ${f1(1000 + sp.breath * 5) / 1000}) translate(0 -105)">` + gown({ ...o, hem: o.hem ?? 0 }, iw, side) + `</g>`;
+  if (sp.legs) { g += (o.shadow === false ? "" : path(sm(ell([14, 624], 150, 20, 18)), M.cradleSh, { op: 0.75 })) + leg(1, o.liftL ?? 0, o.toeL ?? 0, iw) + leg(-1, o.liftR ?? 0, o.toeR ?? 0, iw); }   // dancer's left leg = screen right
+  g += sp.crawl ? crawlBody(o, iw, side) : `<g transform="translate(0 105) scale(${f1(1000 + sp.breath * 4) / 1000} ${f1(1000 + sp.breath * 5) / 1000}) translate(0 -105)">` + gown({ ...o, hem: o.hem ?? 0 }, iw, side) + `</g>`;
   // arms: sleeves in the body frame; forearms + hands in model space (hands are logged)
   const armSvg = sp.arms.map((a, i) => {
     const sh = a.world ? bodyR(a.sh) : a.sh, sx = fl * (i ? 1 : -1);
-    let s = sleeve(sh, i ? 1 : -1, iw, side, a.world ? sp.bodyRot : 0);
-    const elbow = a.fore ? a.fore : null;
-    if (a.fore) s += forearm(add(sh, mul(sub(a.fore, sh), 0.55)), a.fore, iw) + forearm(a.fore, a.wr, iw);
-    else if (a.world) s += forearm(add(sh, mul(sub(a.wr, sh), 0.3)), a.wr, iw);
+    let s = "", elbow = null;
+    if (a.el) { elbow = a.el; s += forearm(sh, a.el, iw, 54, 50) + painted(ell(a.el, 50, 44, 14), M.linen, M.linenS, side, 9, iw, 95 + i) + forearm(a.el, a.wr, iw, 44, 32); }
+    else {
+      s += sleeve(sh, i ? 1 : -1, iw, side, a.world ? sp.bodyRot : 0);
+      if (a.fore) { elbow = a.fore; s += forearm(add(sh, mul(sub(a.fore, sh), 0.55)), a.fore, iw) + forearm(a.fore, a.wr, iw, 52, 42); }
+      else if (a.world) s += forearm(add(sh, mul(sub(a.wr, sh), 0.3)), a.wr, iw);
+    }
     const fing = a.fist ? { ...o, fingers: "fist" } : o;
-    s += hand(a.wr, a.ang, a.sx, fing, 152, iw, true, owner, X);
-    logArm({ owner: owner + (i ? ".L" : ".R"), shoulder: X(sh), elbow: elbow ? X(elbow) : null, wrist: X(a.wr), k: 1, headH: 200 * k, headW: 230 * k, handLen: 152 * k, sleeveW: 100 * k, cuff: X(a.wr), glove: X(a.wr), midX: X(NECK)[0] });
+    s += hand(a.wr, a.ang, a.sx, fing, a.len ?? 125, iw, true, owner, X);
+    logArm({ owner: owner + (i ? ".L" : ".R"), shoulder: X(sh), elbow: elbow ? X(elbow) : null, wrist: X(a.wr), k: 1, headH: 200 * k, headW: 230 * k, handLen: (a.len ?? 125) * k, sleeveW: 100 * k, cuff: X(a.wr), glove: X(a.wr), midX: X(NECK)[0] });
     return { s, front: a.front };
   });
   const backArms = armSvg.filter((a) => !a.front).map((a) => a.s).join(""), frontArms = armSvg.filter((a) => a.front).map((a) => a.s).join("");
   body += `<g transform="rotate(${f1(sp.bodyRot)} ${NECK[0]} ${NECK[1]})">${g}</g>`;
   // shoulder shake (cackle) moves the arms and the gown together
-  const shk = shake ? Math.sin((o.t ?? 0) * 40) * 3 * shake : 0;
-  body = `<g transform="translate(0 ${f1(shk)})">${body}${backArms}${o.pipes && !(o.pose === "limp") ? pipes(iw, o.bagScale ?? 1) : ""}${frontArms}</g>`;
+  const shk = shake ? Math.sin((o.t ?? 0) * 40) * 3 * shake : 0, pp = o.pipes && o.pose !== "limp";
+  body = `<g transform="translate(0 ${f1(shk)})">${body}${backArms}${pp ? pipesBack(iw, o.bagScale ?? 1) + pipesChanter(iw) : ""}${frontArms}</g>`;
   // smoke phase A: the colour drains from the hem up (desaturate the body below a rising line)
   if (sm1 > 0) { const cut = lerp(600, -110, clamp(sm1 / 0.5, 0, 1)), id = nid();
     body += `<clipPath id="${id}"><rect x="-700" y="${f1(cut)}" width="1400" height="1400"/></clipPath><g clip-path="url(#${id})" style="mix-blend-mode:color"><g transform="rotate(${f1(sp.bodyRot)} 0 105)">${path(sm(gownPts(o), true, 0.4), M.chTeeth)}</g>${sp.arms.map((a) => path(sm(ell(a.world ? bodyR(a.sh) : a.sh, 60, 56, 12)), M.chTeeth) + path(sm(ell(a.wr, 50, 90, 12).map((p) => add(a.wr, rot2(sub(p, a.wr), a.ang)).map((v, j) => v + (j ? 70 : 0)))), M.chTeeth)).join("")}</g>`; }
   // head group
-  const hg = (parts, extraY = 0) => `<g transform="translate(${f1(headC[0])} ${f1(headC[1] + extraY)}) rotate(${f1(hRot)})">${head(o, iw, parts)}</g>`;
+  const hg = (parts, extraY = 0) => `<g transform="translate(${f1(headC[0])} ${f1(headC[1] + extraY)}) rotate(${f1(hRot)})">${head(oh, iw, parts)}</g>`;
   let fig = "";
   if (hu < 1) { fig += `<g opacity="${f1((1 - hu) * 100) / 100}">${body}${hg({ back: 1, face: 1, front: 0 })}${sm1 < 0.5 ? hg({ back: 0, face: 0, front: 1 }) : ""}</g>`;
     if (sm1 > 0.15) { const id = nid(), cut = lerp(600, -110, clamp(sm1 / 0.5, 0, 1)); fig += `<clipPath id="${id}"><rect x="-700" y="${f1(cut)}" width="1400" height="1400"/></clipPath>`; } }
@@ -342,7 +410,7 @@ export function jig(t) { // Sol: 12-frame heel-toe loop, hem swing, bag pump; he
 export function crawl(t) { // bursts of 4 frames, then dead still 4; Sol's iron keys for the first 12 frames, then continues; head level
   const f = fr(t), cyc = Math.floor(f / 8), ph = f % 8, step = 37;
   const dx = -71 + cyc * step + (ph < 4 ? ease(ph / 4) * step : step);
-  return { pose: "crawl", face: "jaw", jaw: 1, fingers: "fan", fan: 1, dx, armPhase: ph < 4 ? Math.sin(ph / 4 * Math.PI) * (cyc % 2 ? 1 : -1) : 0 };
+  return { pose: "crawl", face: "jaw", jaw: 1, fingers: "open", fan: 0.3, dx, armPhase: ph < 4 ? Math.sin(ph / 4 * Math.PI) * (cyc % 2 ? 1 : -1) : 0 };
 }
 export function lunge(t) { // jaw drops first (0-5 f), no wind-up, then one arc hands first (5-13 f), fingers fan 5-8
   const f = fr(t), jaw = tr([[0, 0], [5, 1]], f);
@@ -408,5 +476,5 @@ export function shadowHands(o = {}) {
 // ================================================================ MEASURE (key points, screen px) for the compare overlay
 export function measure(o = {}) {
   const k = o.k ?? 1, X0 = o.x ?? 540, Y0 = o.y ?? 960, X = (p) => [f1(X0 + p[0] * k), f1(Y0 + p[1] * k)];
-  return { eyeL: X([-57, -9]), eyeR: X([57, -9]), mouth: X([0, 67]), bow: X([0, 135]), bonnetTop: X([0, -188]), hem: X([0, 577]), tipL: X([-118 + 10, 232 + 150]), tipR: X([118 - 10, 232 + 150]) };
+  return { eyeL: X([-57, -9]), eyeR: X([57, -9]), mouth: X([0, 67]), bow: X([0, 135]), bonnetTop: X([0, -188]), hem: X([0, 577]), tipL: X([-108 + 10, 238 + 125]), tipR: X([108 - 10, 238 + 125]) };
 }

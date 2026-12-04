@@ -86,6 +86,27 @@ async function compare() {
   await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="2160" height="3120" viewBox="0 0 2160 3120">${LK.defs()}${s}</svg></body>`);
   await p.screenshot({ path: `${OUT}/creature-compare.png` }); await b.close(); console.log("wrote", `${OUT}/creature-compare.png`);
 }
+// fix sheet (Fable items 13-16): ours (left) beside the Sol ref crop (right): frame 0 at k 1.5, jig at k .92, crawl + jaw in iron light
+async function fix() {
+  CC.resetIds();
+  const b64 = (p) => "data:image/jpeg;base64," + readFileSync(p).toString("base64");
+  const W = 540, H = 960, H2 = 700, cell = (col, row, crop, bodyFn, th, h = H) => { LK.mood(th); const body = bodyFn();
+    return `<svg x="${col * W}" y="${row * H}" width="${W}" height="${h}" viewBox="${crop.join(" ")}" overflow="hidden"><rect x="-100" y="-100" width="1400" height="2200" fill="${M.wall}"/>${body}</svg>`; };
+  const refc = (col, row, file, crop, h = H) => `<svg x="${col * W}" y="${row * H}" width="${W}" height="${h}" viewBox="${crop.join(" ")}" overflow="hidden"><image href="${b64(REF + file)}" x="0" y="0" width="1080" height="1920" preserveAspectRatio="none"/></svg>`;
+  let s = `<rect width="${W * 4}" height="${H + H2}" fill="#17142E"/>`;
+  s += cell(0, 0, [140, 600, 800, 1422], () => `<rect x="0" y="1730" width="1080" height="300" fill="${M.wicker}"/>` + CC.changeling({ x: 540, y: 919 + 9 * 1.5, k: 1.5, pose: "sit_up", face: "grin", light: "fire", t: 0.9 }), 0.1);
+  s += refc(1, 0, "changeling-2-frame0.jpg", [140, 600, 800, 1422]);
+  s += cell(2, 0, [400, 640, 800, 1422], () => CC.changeling({ x: 700, y: 878, k: 0.92, light: "moon", t: 0.9, ...CC.jig(0.9) }), LK.STATE.MK);
+  s += refc(3, 0, "changeling-3-jig.jpg", [400, 640, 800, 1422]);
+  s += cell(0, 1, [0, 900, 700, 907], () => CC.changeling({ x: 330, y: 1150, k: 0.9, pose: "crawl", face: "jaw", jaw: 1, light: "iron", ironSide: 1, t: 0.9, ...CC.crawl(0.4) }), LK.STATE.IR, H2).replace(`y="${1 * H}"`, `y="${H}"`);
+  s += refc(1, 1, "changeling-4-iron.jpg", [0, 900, 700, 907], H2).replace(`y="${1 * H}"`, `y="${H}"`);
+  s += cell(2, 1, [0, 900, 420, 544], () => CC.head1({ x: 225, y: 1100, k: 0.92, face: "jaw", jaw: 1, light: "iron", ironSide: 1 }), LK.STATE.IR, H2).replace(`y="${1 * H}"`, `y="${H}"`);
+  s += refc(3, 1, "changeling-4-iron.jpg", [0, 900, 420, 544], H2).replace(`y="${1 * H}"`, `y="${H}"`);
+  const bb = await chromium.launch(), p = await bb.newPage({ viewport: { width: W * 4, height: H + H2 } });
+  await p.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${W * 4}" height="${H + H2}" viewBox="0 0 ${W * 4} ${H + H2}">${LK.defs()}${s}</svg></body>`);
+  await p.screenshot({ path: `${OUT}/creature-fix.png` }); await bb.close(); console.log("wrote", `${OUT}/creature-fix.png`);
+}
+if (which === "fix") await fix();
 if (which === "model" || which === "all") await model();
 if (which === "motion" || which === "all") await motion();
 if (which === "compare" || which === "all") await compare();
