@@ -21,6 +21,7 @@
 //   propOysterPlate({ n: 6, stack: 0 })  stack = empties heaped beside the plate    propWoodAlcohol({ pour: 0 })
 //   propSardine({ flies: 3, t: 0 })             propDropper({ drops: 3 })          propTacks({})
 //   propHandMirror({ fog: 0 })  0..1            propBriefcase({ open: 0, pen: 0 })  open 0 = shut (snaps)
+//   propTapeMeasure({ lay: 1, curl: 0.35 })  cloth tape 400 x 80, lay < 1 = rolled shorter, curl lifts the right end
 //   propBills({})                               propRearMirror({})                 propBowler({ crumple: 0 })
 //   propPoliceLantern({})                       propHandLantern({ flame: 1, flick: 0 })
 //   propBucket({ water: 0.7 })                  propIce({ spread: 1 })  spread 0.5 -> 1 grows the star
@@ -249,6 +250,17 @@ export function propHandMirror(o = {}) {
   let s = tubeTwo(pp(0, 0, 0, -120, 0, -150), [26, 22, 22], "#8a6a3a", "#5e4626", { w: 4, seed: 1, side: 1 }) + sh(ell(0, -224, 82, 82, 18), "#8a6a3a", { w: 5, seed: 2 }) + sh(ell(0, -224, 66, 66, 18), "#b9c9db", { w: 4, seed: 3 });
   if (o.fog) s += sh(pp(-36, -246, -12, -266, 20, -262, 44, -240, 36, -206, 4, -196, -26, -206), "#e8eef2", { w: 4, line: false }).replace("<path", `<path opacity='${n(0.6 * o.fog)}'`).replace(/<path /, "<path ");
   return s + `<path d="M${n(30)},${n(-262)}L${n(-14)},${n(-186)}" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.7"/>`;
+}
+reg("propTapeMeasure", 420, 80, 400, "base", [-120, -20], "cloth tailor's tape, yellow-cream, tick marks, brass end tab at left (S22); lying on the bar, o.curl lifts the right end");
+export function propTapeMeasure(o = {}) {
+  const lay = o.lay ?? 1, curl = o.curl ?? 0.35, N = 16, top = [], bot = [], mid = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, x = -200 + 400 * u * lay, y = -18 - 8 * Math.sin(u * Math.PI * 1.3) - curl * 46 * Math.max(0, u - 0.7) ** 2 * 10, sl = (-8 * Math.cos(u * Math.PI * 1.3) * Math.PI * 1.3 / 400 * 400 / N) * 0; top.push([x, y - 15]); bot.push([x + 4, y + 15]); mid.push([x + 2, y]); }
+  let s = pl(top.concat(bot.slice().reverse()), "#efdca0", { w: 5, seed: 1 });
+  s += pl(mid.concat(bot.slice().reverse()), "#d4be7c", { w: 3, seed: 2, line: false });
+  for (let i = 1; i < N * 2; i++) { const u = i / (N * 2), k = u * N, a = Math.floor(k), f = k - a, t0 = top[a], t1 = top[Math.min(N, a + 1)], b0 = bot[a], b1 = bot[Math.min(N, a + 1)], tp = [t0[0] + (t1[0] - t0[0]) * f, t0[1] + (t1[1] - t0[1]) * f], bt = [b0[0] + (b1[0] - b0[0]) * f, b0[1] + (b1[1] - b0[1]) * f], L = i % 5 === 0 ? 1 : i % 2 === 0 ? 0.6 : 0.35; s += `<path d="M${n(tp[0])},${n(tp[1] + 2)}L${n(tp[0] + (bt[0] - tp[0]) * L)},${n(tp[1] + (bt[1] - tp[1]) * L)}" stroke="#2d241f" stroke-width="${i % 5 === 0 ? 5 : 3.5}" stroke-linecap="round" fill="none"/>`; }
+  s += ln(top, { w: 3.5, seed: 4, taper: 0 }) + ln(bot, { w: 3.5, seed: 5, taper: 0 });
+  s += sh(rr(-214, -40, -190, -6, 5), "#b98a3a", { w: 5, seed: 6 }) + sh(ell(-202, -23, 4, 4, 6), "#6a4a1c", { w: 3, seed: 7 }) + glint(-205, -34, 4);
+  return s;
 }
 reg("propBriefcase", 546, 460, 300, "base", [0, -200], "clasp #d4a45c, snaps shut; pen beside");
 export function propBriefcase(o = {}) {
