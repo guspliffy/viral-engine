@@ -11,7 +11,7 @@
 - T3 round 1 BLOCKED at the context cap (read the 80 KB adze people lib whole), nothing committed -> T3a relaunched (cp + edit in place).
 - ROUND 1 of T2a + T4 also hit the 160k builder cap (reading big libs + full-size refs): T2a WIP 749e120 (props + beds code, unrendered),
   T4 nothing. Briefs now carry ROUND 2 sections with strict context rules (cp + edit, preview.mjs half-size refs, grep sections).
-- RUNNING (~15:15 Berlin): T2a round 2a (views FRAME0/UNDER/LEGS/MOUTH + sets-sheets.mjs), T3a (people port + girl bed poses),
+- T3a round 1 also capped: chunks + SPLICE-PLAN in wip-people/ (pushed). RUNNING (~15:25 Berlin): T2a round 2a (views FRAME0/UNDER/LEGS/MOUTH + sets-sheets.mjs), T3a round 2 (splice from wip-people/),
   T4 round 2 (creature body + close parts, 2D like adze; pushes itself). Director answer for T4: arms ~11+15+12 u, legs 13+16 u
   (24 u arms cannot plant on a 44 u hump): goes to the Fable check. Then: T2a round 2b (WIDE/BUCKET/FLOOR/BEDTOP/PILLOW), T4 round 3
   (items 3-5; a 3rd failure -> Opus senior builder needs Jonny's words, cost.md), T2b, T2c, T3b.
