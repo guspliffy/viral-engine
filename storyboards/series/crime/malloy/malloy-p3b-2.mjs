@@ -128,13 +128,13 @@ function hosePts(o = {}) {
   if (o.sway) { P[1][2] += o.sway * 0.9; P[2][2] += o.sway * 1.0; P[3][2] += o.sway * 0.6; P[1][0] -= o.sway * 0.3; P[2][0] -= o.sway * 0.4; }
   return P;
 }
-function roomWith(K, t, ro, hp) {
+function roomWith(K, t, ro, hp, near = 0.7) {
   // the lib's hose pieces that this camera shows (rod() drops a piece with a point behind the lens): cut them out, put mine in the first one's slot
   const orig = [R.hoseSvg(K, HOSE), R.hoseSvg(K, HOSE_UNDER), R.hoseSvg(K, HOSE_RISE, { per: 6 })].filter((q) => q && q.length > 0);
   let s = R.room(K, t, ro);
   const P = hosePts(hp); let mine = "", run = [];
   const flush = () => { if (run.length > 1) mine += R.hoseSvg(K, run, { per: 8 }); run = []; };
-  for (const p of P) { const c = toCam(K, p); if (c[2] >= 0.7) run.push(p); else flush(); }
+  for (const p of P) { const c = toCam(K, p); if (c[2] >= near) run.push(p); else flush(); }
   flush();
   let slot = -1; for (const q of orig) if (s.includes(q)) { if (slot < 0) { slot = 1; s = s.replace(q, mine); } else s = s.replace(q, ""); }
   if (slot < 0) s += mine;
@@ -177,14 +177,24 @@ shots.push({
   },
 });
 
-// ---------------------------------------------------------------- S57 109.90-111.35 the hose is drawn across the boards to the pillow
+// ---------------------------------------------------------------- S57 109.90-111.35 the hose is drawn across the boards to the pillow, then into his mouth
+// the mouth: on the camera side of the head under the hat brim (the lib's head is a back-of-head blob, no face); the hose end is drawn over the head into it (FIX-B6 p3b-2 #2)
+const MOUTH = [-0.84, 0.70, 2.94], PILLOW = [-0.7, 0.64, 3.22];
+function mouthHose(K, reach) {
+  const m = W(K, MOUTH); if (!m) return "";
+  const r = 0.04 * K.f3 / m.d, lip = `<ellipse cx="${n(m.x)}" cy="${n(m.y)}" rx="${n(r * 1.6)}" ry="${n(r * 0.8)}" fill="#2a120e" stroke="${INK}" stroke-width="4" transform="rotate(-8 ${n(m.x)} ${n(m.y)})"/>`;
+  const mid = [lerp(PILLOW[0], MOUTH[0], 0.55) + 0.05, lerp(PILLOW[1], MOUTH[1], 0.55) + 0.05, lerp(PILLOW[2], MOUTH[2], 0.55) + 0.1];
+  const tip = [lerp(PILLOW[0], MOUTH[0] - 0.015, reach), lerp(PILLOW[1], MOUTH[1], reach), lerp(PILLOW[2], MOUTH[2], reach)];
+  const pts = [PILLOW, mid, tip].filter((p) => toCam(K, p)[2] >= 0.7);
+  return lip + (reach > 0.02 && pts.length > 1 ? R.hoseSvg(K, pts, { per: 8 }) : "");
+}
 shots.push({
   id: "57", at: 109.90, end: 111.35,
   fn: (u, x) => {
-    const a = u / 1.45, C = [lerp(0.9, 0.4, a), 0.40, lerp(1.0, 1.4, a)], T = [lerp(-0.7, -0.95, a), lerp(0.55, 0.62, a), 3.0];
-    const K = R.cam3("E1", { C, T });
-    const pull = ramp(u, 0.30, 1.00);
-    return roomWith(K, u, { strip: 1, lever: 0, mike: true, hand: { thumb: 0, glass: [0, 0], tilt: 12 } }, { pull }).s;
+    const a = u / 1.45, C = [lerp(0.9, 0.35, a), lerp(0.40, 0.58, a), lerp(1.0, 1.9, a)], T = [lerp(-0.7, -0.86, a), lerp(0.55, 0.72, a), 3.0];
+    const K = R.cam3("E1", { C, T, f3: lerp(900, 1050, E(a)) });
+    const pull = ramp(u, 0.30, 0.80), reach = ramp(u, 0.80, 1.25);
+    return roomWith(K, u, { strip: 1, lever: 0, mike: true, hand: { thumb: 0, glass: [0, 0], tilt: 12 } }, { pull }).s + mouthHose(K, reach);
   },
 });
 
@@ -196,7 +206,7 @@ shots.push({
     const turn = ramp(u, 0.30, 0.60), L = 90 * turn, a = L * Math.PI / 180;
     const fr = Math.round((111.35 + u) * 30), bump = 8 * ramp(u, 0.65, 0.75) * (1 - ramp(u, 0.75, 1.25));
     const lean = flameLean(fr) + bump;
-    let s = roomWith(K, u, { strip: 1, lever: L, lean, mike: true, hand: { thumb: 0, glass: [0, 0], tilt: 12 } }, { pull: 1 }).s;
+    let s = roomWith(K, u, { strip: 1, lever: L, lean, mike: true, hand: { thumb: 0, glass: [0, 0], tilt: 12 } }, { pull: 1 }, 0.12).s;   // near 0.12: the close-up's lens is 0.4 m from the nozzle, the hose must still be drawn on it
     const tip = W(K, [1.4, 0.97 + 0.13 * Math.cos(a), 2.6 - 0.13 * Math.sin(a)]);
     if (tip) {
       const come = 1 - ramp(u, 0.0, 0.30), away = ramp(u, 1.05, 1.35);
