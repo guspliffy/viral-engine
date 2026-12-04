@@ -77,7 +77,7 @@ shots.push({
     const gx = po.x + 20, gy = po.y - 60 + 8 * tap - (u < 0.3 ? 110 * (1 - ramp(u, 0.1, 0.3)) : 0);
     const base = stand(u, { contra: 0 }, "tony"), sh0 = joints(TONY, base, { x: 0, y: 0, k: tk, yaw: 180 }).Jp.shoulderR;
     const hit = { x: 120 - sh0[0], y: 2000 - sh0[1], k: tk, yaw: 180, owner: "tonyS28" };
-    const tp = reach(u, { hand: "R", grip: { px: [gx, gy], at: hit }, t0: 0, dur: 0.01, pose: "open", base, lean: 0 }, "tony");
+    const tp = reach(u, { hand: "R", grip: { px: [gx, gy], at: hit }, t0: -1, dur: 0.01, pose: "open", base, lean: 0 }, "tony");
     tp.expr = "grim";
     if (u > 1.7) tp.hands.R = { ...tp.hands.R, pose: "point" };
     s += drawFigure(TONY, tp, hit);
@@ -104,11 +104,11 @@ shots.push({
     let s = barSet(K, u, { light: "N", actors });
     s += snowFall(u, "mid", { n: Math.round(lerp(12, 30, ramp(u, 1.0, 1.5))) });
     // Tony foreground right, 3/4 back: head 330 px at (880, 800); eyes clock -> Mike (off right) -> window; lids down 25 % at 59.30 (u 1.6)
-    const look = u < 0.4 ? [0.5, 0.1] : u < 0.75 ? [0.8, 0.2] : [-0.8, 0.1], nod = ramp(u, 0.75, 0.9) * 20;
+    const look = u < 0.4 ? [0.5, 0.1] : u < 0.75 ? [0.8, 0.2] : [-0.8, 0.1], nod = ramp(u, 0.55, 1.3) * 20;   // eased body turn (was 0.15 s, which snapped the whole figure and its feet)
     const lid = ramp(u, 1.6, 1.7);
     const pose = { ...stand(u, { contra: 0 }, "tony"), expr: lid > 0.5 ? "narrow" : { s: "grim", look } };
     pose.head = { ...(pose.head || {}), yaw: nod * 0.0 + (u > 0.75 ? 0 : 0) };
-    const tk = 330, at = headAt(TONY, pose, tk, 125 + nod, 880, 800, "tonyS29");
+    const tk = 330, at = { ...headAt(TONY, pose, tk, 125, 880, 800, "tonyS29"), yaw: 125 + nod };   // anchored once at yaw 125: the feet stay planted while the turn eases
     x.K.face(880, 800, 165);
     s += drawFigure(TONY, pose, at);
     return s;
@@ -130,6 +130,7 @@ shots.push({
     s += drawFigure(MA, mp, mat);
     const carrier = (ch, prop, hx, hy, k, yaw, owner, side) => {
       const p = { ...walk(u, { gait: "quiet" }, prop), expr: owner.startsWith("red") ? "off" : "dull" };
+      p.feet = stand(0, { contra: 0 }, prop).feet;   // the carriers' feet stay put (they stepped in place while the torso hung beside Mike)
       return drawFigure(ch, p, headAt(ch, p, k, yaw, hx, hy + walkOff * 0.3, owner));
     };
     s += carrier(RED, "red", 330, 830, 200, 165, "redS30");
@@ -145,9 +146,11 @@ shots.push({
     // bucket man: foreground right, back to us, bucket in his right grip at (900, 1500); water slops over the rim at 61.45 (u 1.40)
     const bp = { ...stand(u, { contra: 0 }, "plain"), expr: "dull" };
     const bat = headAt(BUCK, bp, 210, 180, 880, 1090, "bucketS30");
+    // water slop over the rim (61.45): a small drop leaves the rim to the right and falls, drawn BEHIND the coat (no flat oval, no flash over the grey coat)
+    const slop = u > 1.4 ? (() => { const q = cl((u - 1.4) / 0.4); return `<ellipse cx="${n(985 + 30 * q)}" cy="${n(1470 + 150 * q * q)}" rx="9" ry="13" fill="#9fc4e0" stroke="#2A1B16" stroke-width="3" opacity="${n(1 - 0.6 * q)}"/>`; })() : "";
     s += pr("propBucket", { water: 0.9 }, 900, 1560, 190, 0, 1);
+    s += slop;
     s += drawFigure(BUCK, bp, bat);
-    if (u > 1.4) { const q = cl((u - 1.4) / 0.35); const px = 900 + 80 * q, py = 1350 - 80 * Math.sin(Math.PI * q) * 1; s += `<ellipse cx="${n(px)}" cy="${n(py)}" rx="12" ry="18" fill="#9fc4e0" stroke="#2A1B16" stroke-width="3"/>`; if (q >= 1) s += `<ellipse cx="985" cy="1620" rx="46" ry="12" fill="#9fc4e0" stroke="#2A1B16" stroke-width="3"/>`; }
     return s;
   },
 });
