@@ -12,7 +12,8 @@ section 3 (4.9 KB) and 5 (1.7 KB); `docs/templates/SHOT-SPEC.md` (2.6 KB), `BRIE
 2. Three slice builders of 2-4 shots each, briefed from `BRIEF.md` (READ: findings file + its spec lines + one
    example), spawned in ONE message as ONE foreground batch. Inside the builders: the computed checks (armcheck,
    handcheck, contactcheck, cutcheck, precheck: luminance, sizes, frame 0, caption on a face, CUT_POP, length), their
-   own sheet once, the strips incl. the cut into the next part (`tools/svg2d/strips.mjs`).
+   own sheet once, the strips incl. the cut into the next part (`tools/svg2d/strips.mjs`). Builders find a shot's
+   code with `node tools/svg2d/shot.mjs <board> <id> --calls --print`, not by reading libs.
 3. The director reads the reports and ONE 1200 px sheet of the part; a BLOCKED builder gets a numbered answer from
    the spec, never a takeover.
 4. Sol: one run per part (`SOL-PROMPT.md`), or all parts in one PC batch; covered by Jonny's one Sol go.
