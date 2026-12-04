@@ -7,7 +7,7 @@ import { barSet, mkCam } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs"
 import { camFor } from "../../../../tools/svg2d/lib/crime-malloy-barcams.mjs";
 import * as O from "../../../../tools/svg2d/lib/crime-malloy-out.mjs";
 import * as R from "../../../../tools/svg2d/lib/crime-malloy-room.mjs";
-import { drawFigure, stand, sitToStand, lieInBed, joints, handOf } from "../../../../tools/svg2d/lib/kit.mjs";
+import { drawFigure, stand, sitToStand, lieInBed, kneel, joints, handOf } from "../../../../tools/svg2d/lib/kit.mjs";
 import { mikeCh } from "../../../../tools/svg2d/lib/crime-malloy-mike.mjs";
 import { tonyCh, redCh, undertakerCh, fruitCh, CAST } from "../../../../tools/svg2d/lib/crime-malloy-cast.mjs";
 
@@ -133,15 +133,9 @@ shots.push({
 // ---------------------------------------------------------------- S20 40.75-42.55: the four over Mike on the boards (A11s20 high 3/4)
 const KA11 = camFor("A11s20");
 const MIK = [520, 1250];   // Mike's head, page px
-function heads(t, specs) {
-  let s = "";
-  for (const q of specs) {
-    const k = q.k ?? 175, dy = q.dy ?? 0, x = q.x, y = q.y + dy;
-    s += `<ellipse cx="${n(x)}" cy="${n(y + 1.05 * k)}" rx="${n(0.95 * k)}" ry="${n(0.62 * k)}" fill="${q.coat}" stroke="${INK}" stroke-width="7"/>`;
-    s += q.ch.skin.head({ x, y, k, yaw: 0, tilt: q.tilt ?? 0, nod: q.nod ?? 18, expr: q.expr, owner: q.owner });
-  }
-  return s;
-}
+// the four as kit bodies with feet (3/4 high view: they stand behind / beside Mike on the boards). k from the man's height (m) at 330 px/m.
+const ST = (ch, prop, hm) => { const hh = joints(ch, stand(0, {}, prop), { x: 0, y: 0, k: 100, yaw: 0 }).Jp.head[1]; return { k: 330 * hm * 100 / (-hh + 50) }; };
+const KS = { red: ST(RED, "red", 1.85).k, undertaker: ST(UT, "undertaker", 1.95).k, tony: ST(TONY, "tony", 1.70).k, fruit: ST(FRUIT, "fruit", 1.66).k };
 shots.push({
   id: "20", at: 40.75, end: 42.55, cap: cap(420, "Every night|Mike passed out."),
   fn: (u, x) => {
@@ -150,32 +144,30 @@ shots.push({
     // Mike's glass rolled to the stool leg: empty, on its side
     const st = O.proj(KA11, [2.2, 0, 2.15]);
     if (st) s += `<g transform="translate(${n(st[0] + 40)} ${n(st[1] + 70)}) rotate(78) scale(0.55)">${R.propTumbler({ level: 0 })}</g>`;
-    // hat beside him
-    s += `<g transform="translate(250 1330) rotate(-14) scale(0.62 0.5)">${R.propBowler({})}</g>`;
-    // Mike: the slide ends at 41.20 (legs land, head settles), thump 41.05; front view of the lying kit pose (head toward the bar = up screen)
-    const sl = 1 - ramp(t, 40.85, 41.20), thump = t > 41.05 && t < 41.25 ? Math.sin((t - 41.05) / 0.2 * Math.PI) : 0;
+    // Mike (hat ON, same as S19 and S21): a slump onto the boards 40.75-41.25: the head drops first (nod, roll), then the shoulders (bend), then the whole body sinks; thump 41.15
+    const hS = 1 - ramp(t, 40.75, 41.02), sS = 1 - ramp(t, 40.92, 41.22), sl = 1 - ramp(t, 41.0, 41.28), thump = t > 41.15 && t < 41.35 ? Math.sin((t - 41.15) / 0.2 * Math.PI) : 0;
     const snore = ramp(t, 42.2, 42.45);
-    const pose = lieInBed(t, { roll: 24 }, "mike"); pose.expr = { s: "sleep", bubble: snore, bar: false };
-    const kM = 300, ySq = 0.8, mx = MIK[0] - 70 * sl, my = MIK[1] - 150 * sl + 6 * thump;
-    s += `<g transform="translate(${n(mx)} ${n(my)}) rotate(${n(-12 * sl)}) scale(1 ${ySq}) translate(${-n(mx)} ${-n(my)})">${drawFigure(MAH, pose, { x: mx, y: my + 2.95 * kM * 1.0, k: kM, yaw: 0, owner: "mikeLie" })}</g>`;
+    const pose = lieInBed(t, { roll: 24 }, "mike"), pk = lieInBed(t, { roll: 24, peek: 1, peekAt: -99 }, "mike");
+    pose.bend = (pk.bend ?? 0) * sS; pose.head = { ...pose.head, nod: pose.head.nod + 26 * hS, yaw: (pose.head.yaw ?? 24) + 22 * hS };
+    pose.expr = { s: "sleep", bubble: snore, bar: false };
+    const kM = 300, ySq = 0.8, mx = MIK[0] - 24 * sl, my = MIK[1] - 90 * sl + 6 * thump;
+    s += `<g transform="translate(${n(mx)} ${n(my)}) scale(1 ${ySq}) translate(${-n(mx)} ${-n(my)})">${drawFigure(MA, pose, { x: mx, y: my + 2.95 * kM * 1.0, k: kM, yaw: 0, owner: "mikeLie" })}</g>`;
     x.K.face(MIK[0], MIK[1], 150);
-    // the four, bending in from the cut (y 700-950 arc); Red NW, Undertaker N, Fruit Man NE, Tony S (kept at the right end of the arc)
+    // the four: kit bodies, feet on the boards behind / beside him, leaning in as they bend over (40.75-41.15); Red kneels at Mike's head and holds the glass to his mouth from the shoulder
     const bend = 1 - ramp(t, 40.75, 41.15), shr = ramp(t, 42.20, 42.45);
-    const redExpr = { s: "cold", look: [0.1, 0.6] };
-    s += heads(t, [
-      { x: 140, y: 930, ch: UT, coat: CAST.utCoat, expr: { s: "mourn" }, owner: "utS20", dy: 60 * bend + 16 * shr, nod: 20 + 10 * shr },
-      { x: 960, y: 900, ch: FRUIT, coat: CAST.frCoat, expr: { s: "dull" }, owner: "frS20", dy: 60 * bend, nod: 18 },
-      { x: 700, y: 735, ch: TONY, coat: CAST.vest, expr: { s: "grim", look: [-0.1, 0.5] }, owner: "toS20", dy: 60 * bend, nod: 18 },
-      { x: 380, y: 760, ch: RED, coat: CAST.jacket, expr: redExpr, owner: "reS20", dy: 60 * bend, nod: 22 },
-    ]);
-    // Red's arm and the hand mirror at Mike's mouth (41.20-41.55), fog 41.90 -> 42.20
-    const hm = ramp(t, 41.2, 41.55), mouth = [MIK[0] - 12, MIK[1] + 82], rest = [410, 1000], hand = mixv(rest, mouth, hm);
-    const sh0 = [400, 900 + 60 * bend], mid = [(sh0[0] + hand[0]) / 2 - 50, (sh0[1] + hand[1]) / 2 + 20];
-    const arm = `M${n(sh0[0])},${n(sh0[1])} Q${n(mid[0])},${n(mid[1])} ${n(hand[0])},${n(hand[1])}`;
-    s += `<path d="${arm}" stroke="${INK}" stroke-width="96" stroke-linecap="round" fill="none"/><path d="${arm}" stroke="${CAST.jacket}" stroke-width="84" stroke-linecap="round" fill="none"/>`;
-    const fog = ramp(t, 41.90, 42.20);
-    s += `<g transform="translate(${n(hand[0])} ${n(hand[1])}) rotate(${n(-28 * hm)}) scale(0.95) translate(0 80)">${R.propHandMirror({ fog })}</g>`;
-    s += `<ellipse cx="${n(hand[0] + 4)}" cy="${n(hand[1] + 2)}" rx="44" ry="38" fill="${CAST.skin}" stroke="${INK}" stroke-width="6"/>`;
+    const man = (ch, prop, bx, by, ex, extra = {}) => drawFigure(ch, { ...stand(t, { contra: extra.contra ?? 1 }, prop), pitch: extra.pitch, expr: ex, head: { yaw: 0, tilt: 0, nod: extra.nod ?? 12 } }, { x: bx, y: by, k: KS[prop], yaw: 0, owner: extra.owner });
+    s += man(UT, "undertaker", 120, 1170, { s: "mourn" }, { pitch: 8 + 14 * (1 - bend) + 6 * shr, nod: 14 + 12 * shr, owner: "utS20", contra: -1 });
+    s += man(FRUIT, "fruit", 940, 1180, { s: "dull" }, { pitch: 8 + 12 * (1 - bend), owner: "frS20" });
+    s += man(TONY, "tony", 730, 1140, { s: "grim", look: [-0.1, 0.5] }, { pitch: 8 + 14 * (1 - bend), owner: "toS20", contra: -1 });
+    const hm = ramp(t, 41.2, 41.55), mouth = [MIK[0] - 12, MIK[1] + 82], RB = [350, 1450];
+    const kn = kneel(t, { t0: 40.75, dur: 0.6, dir: "down", knees: "both" }, "red"), kR = KS.red * 1.3;
+    const toF = (q) => [(q[0] - RB[0]) / kR, (RB[1] - q[1]) / kR, 0.25];
+    const rest = kn.hands.L, tgt = toF(mouth);
+    const rp = { ...kn, expr: { s: "cold", look: [0.1, 0.6] }, head: { ...kn.head, nod: 16 } };
+    rp.hands = { ...kn.hands, L: { at: mixv(rest.at, tgt, hm), elbow: mixv(rest.elbow, [(tgt[0] + rest.elbow[0]) / 2, tgt[1] + 0.7, 0.4], hm), pose: "grip" } };
+    const wr = handOf(RED, rp, { x: RB[0], y: RB[1], k: kR, yaw: 0 }, "L").wrist, fog = ramp(t, 41.90, 42.20);
+    s += `<g transform="translate(${n(wr.x)} ${n(wr.y)}) rotate(${n(-28 * hm)}) scale(0.95) translate(0 80)">${R.propHandMirror({ fog })}</g>`;
+    s += drawFigure(RED, rp, { x: RB[0], y: RB[1], k: kR, yaw: 0, owner: "reS20" });
     return s;
   },
   cam: (u) => pushAbout(1 + 0.08 * E(u / 1.8), 505, 1310),
