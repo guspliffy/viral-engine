@@ -1,0 +1,19 @@
+# Fix round 3 = the board's ONE fix round (director part 7, 4 Dec 2026). BUILDER-RULES.md wins. One owner per file. Items are decided:
+apply as written, no new staging. Clamp rule: any spec camera move the clamp kills runs at z >= 1.06. Render with --cache <own dir>.
+Each builder: fix its items in order, commit after each, then ONE half-size sheet of its window + draft + precheck (0 FAIL). Never push.
+Context per item: NOTES.md "STATE part 7" bullet of the part builder (grep -n "B-P1a\|B-P1b\|B-P2d\|B-P3a" NOTES.md) + the shot's spec block.
+
+## X-P1: owns tk-p1a.mjs + tk-p1b.mjs (0.00-36.00)
+1 shot 3: the 600->1100 tilt at z 1.06. 2 shot 4b: 6 marks spaced to stop at 12.04 (spec wins over 0.45 s). 3 shot 6a: z >= 1.06 framing
+forearms/hands/knee only (spec), moved brick visible (clip-hole trick of tk-p2b shot 22: clip the painted brick, fill from 170-190 px aside).
+4 shot 6b: check the four unknowns B-P1a listed, fix what fails. 5 shot 7: eyes behind the rail is fine if both read; eyes vis >= .5.
+6 shots 11/12a/12c: legs under the blanket (not up-right). + any F-CHECK FAIL in 0-36 (listed below by the director).
+## X-P2: owns tk-p2b.mjs (51.30-65.30)
+1 shot 24: creature claw tip ends within 30 px of gogo's hand_edge fingertip (514,1287): "climb" pose or bigger k. 2 shot 24: girl eyes to
+the creature's hand. 3 shot 19: PROP_POP stone 51.32-52.07. + any F-CHECK FAIL in 36-65.30 (below).
+## X-P3: owns tk-p3a.mjs (+ tk-p3b.mjs if listed below) (65.30-96.20)
+1 shot 30a slam_shutter: arms aim LEFT at yaw 180 (pose aims are screen angles: mirror them), no T-pose. 2 shot 26a: gogo hand readable
+(claws/lobes 1.5x). 3 register faces for captions in 27, 29a, 30a and move captions off faces (probe(t)). 4 shot 30b: corner lift visible
+(translate the bed corner, not only r.front). 5 shot 26b: scream + stone in the R fist read at half size. + any F-CHECK FAIL below.
+
+## F-CHECK FAILs to add (director appends here)
