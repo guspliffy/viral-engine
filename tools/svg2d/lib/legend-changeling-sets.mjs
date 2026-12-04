@@ -25,9 +25,12 @@ import * as CSH from "./legend-changeling-sets-hearth.mjs";   // kitchenSlit hea
 // ironState(step, tl)   the glow ladder for shots 22-33 {body, tip, facet, halo, patches, hot}; tl = seconds in the shot (30 cools in 1.5 s).  Used by prop("scissors").
 // PROPS: CS.prop(kind, x, y, k, st, t) -> svg.  x, y = ORIGIN in screen px, k = px per u (W 5, M 9.5, J 10.5, C 20, X 16), +y down, local units u, y up is negative.
 //   kind       origin (0, 0)                  size (u)                            st (default)                                              where a hand holds it
-//   cradle     bottom centre of the rockers   52 wide x 86 tall (hood 70, rockers 12) part "all"|"back"|"front" (all), rock deg 0, warm 0..1 (fire cut on its hearth side),
-//                                                                                    thread true, turn 0, heat 0, hood true                   hand: rim at (+-26, -40); hinge (0, -84)
-//   scissors   the pivot screw                16 long, open 38 deg                 turn deg 0 (about the vertical axis), open 38, heat 0 | step 22..33, hang true (rings up), rot deg 0, tl 0    grip: the near ring at (+-3, -6) (hang false: rings down-left)
+//   cradle     bottom centre of the rockers   52 wide x 86 tall (hood to -86, rockers 6; rim top edge at -19 = 22 % of 86; the front wall is the band under it) part "all"|"back"|"front" (all), rock deg 0, warm 0..1 (fire glow on the left rim),
+//                                                                                    thread true (red thread + scissors OPEN 60, hollow rings, hung by the right ring), turn 0, heat 0, hood true, bind 6.9 (u between rim bindings), weave 3.2,
+//                                                                                    CLOSE view (frame 0 / morning, set by the view; k 16): close true, H 98, hw 27.3, tw 3.5, rim 10.6, ryl 19.1, lean 3.9 (apex 3.9 u right), rockers false, threadLen 8.2
+//                                                                                    hand: side rim at (+-26, -40); hinge (lean, -(H-2)) = at.hood.  CS.cradleOutlineD(x, y, k, st) = the silhouette as a path d (clips).
+//                                                                                    Frame 0 / morning (cradleNight, morning): cradle origin (503.5, 1900) k 16: hood top y 331, sides x 67-940, front rim top edge y 1730, band y 1750-1900.
+//   scissors   the pivot screw                16 long, open 38 deg (cradle: 60), hollow ring handles                 turn deg 0 (about the vertical axis), open 38, heat 0 | step 22..33, hang true (rings up), rot deg 0, tl 0    grip: the near ring at (+-3, -6) (hang false: rings down-left)
 //   thread     the hinge (top of the hood)    .4 thick, len 12                     len 12, knot 0..2, sway 0                                  -
 //   eggshells  centre of the griddle          55 x 18 iron plate, 12 shells        count 12, rows 2, t                                        plate handle at (+30, 0); shell 5.2 x 3.6
 //   eggshell   bottom centre                  5.2 x 3.6                            -                                                          -
@@ -115,45 +118,73 @@ export function ironState(step = 0, tl = 0) {
 // ------------------------------------------------------------------ PROPS (local u, origin per header; strokes in px)
 const PR = {};
 const P2 = (x, y, k) => (a, b) => [x + a * k, y + b * k];
-// ---- the WICKER HOODED cradle on rockers (ONE design in every shot): ref 2. Tall egg hood, dark diamond-lattice inner back, thick orange rim tube with binding bands every 4.4 u,
-//      bedding in the bowl, herringbone front panel, two rockers. Origin = bottom centre of the rockers, 52 wide x 86 tall.
+// ---- the WICKER HOODED cradle on rockers (ONE design in every shot): ref 2 + ref 1. ONE egg outline: the hood's side rims run unbroken down into a LOW front wall (herringbone band) under the front rim;
+//      honey rim tube with a wrapped binding every 6.9 u, dark diamond lattice inside, bedding in the bowl, two curved wooden rockers (medium views). Origin = bottom centre of the rockers.
+//      Geometry (cradleGeom): tube centreline = an egg: tall upper half-ellipse, flattened lower half-ellipse (the front rim seen from above); rim top edge at st.rim u above the origin (default 19 = 22 % of 86).
+const cradleGeom = (st = {}) => {
+  const H = st.H ?? 86, hw = st.hw ?? 26, tw = st.tw ?? 4, rim = st.rim ?? 19, ryl = st.ryl ?? 14, lean = st.lean ?? 0, R = st.rockers === false ? 0 : 6;
+  const hwc = hw - tw / 2, yTop = -H + tw / 2, yRim = -rim + tw / 2, cyW = yRim - ryl, ryU = cyW - yTop, dWall = -R - yRim;
+  // centreline point at angle a (0 = right widest, PI/2 = front-bottom, PI = left widest, 3PI/2 = apex); d = inset toward the inside
+  const sp = (v, e) => Math.sign(v) * Math.abs(v) ** (2 / e);   // superellipse: the hood is boxier than an ellipse near the top (ref 2: 490 px wide 170 px below the apex)
+  const pt = (a, d = 0) => { const sn = Math.sin(a), cs = Math.cos(a), up = sn < 0;
+    return [(hwc - d) * sp(cs, up ? 2.5 : 2.4) + (up ? lean * sn * sn : 0), cyW + ((up ? ryU : ryl) - d) * sp(sn, up ? 2.5 : 2.4)]; };
+  const arc = (a0, a1, N, d = 0) => Array.from({ length: N + 1 }, (_, i) => pt(a0 + (a1 - a0) * i / N, d));
+  return { H, hw, tw, rim, ryl, lean, R, hwc, yTop, yRim, cyW, ryU, dWall, pt, arc, hinge: [lean, yTop] };
+};
+// the silhouette (outer egg + the wall) as a screen path d: for clips (dogCorner dark mask, callers)
+export const cradleOutlineD = (x, y, k, st = {}) => { const G = cradleGeom(st), q = (p) => [x + p[0] * k, y + p[1] * k];
+  const up = G.arc(Math.PI, Math.PI * 2, 40, -G.tw / 2), lo = G.arc(0, Math.PI, 30).map(([a, b]) => [a * 0.97, b + G.dWall]);
+  return D([...up, ...lo].map(q)); };
 PR.cradle = (x, y, k, st = {}, t = 0) => {
   const part = st.part ?? "all", seed = st.seed ?? 3, rock = (st.rock ?? 0) * Math.PI / 180, ink = inkW(6, k), hoodOn = st.hood !== false;
+  const G = cradleGeom(st), { tw, pt, arc, R, cyW, dWall } = G, PI = Math.PI, bind = st.bind ?? 6.9;
   const rot = (a, b) => { const c = Math.cos(rock), s = Math.sin(rock); return [x + (a * c - b * s) * k, y + (a * s + b * c) * k]; };   // rock about the rocker contact
   const PL = (arr) => arr.map(([a, b]) => rot(a, b));
-  const egg = (sx, sy, N = 40) => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, sn = Math.sin(a), wf = 1 - 0.2 * Math.max(0, -sn) + 0.05 * Math.max(0, sn); return [26 * sx * Math.cos(a) * wf, -49 + 37 * sy * sn]; });
-  const outer = egg(1, 1), inner = egg(0.83, 0.9), tube = (pts, w, col, a = 1) => `<path d="${smooth(PL(pts), 0.5)}" fill="none" stroke="${col}" stroke-width="${n(w * k)}" stroke-linejoin="round" opacity="${a}"/>`;
+  const tube = (pts, w, col, a = 1, cap = "round") => `<path d="${LK.smoothPath(PL(pts), false, 0.5)}" fill="none" stroke="${col}" stroke-width="${n(w * k)}" stroke-linejoin="round" stroke-linecap="${cap}" opacity="${a}"/>`;
+  // wrapped bindings every `bind` u of arc length, from the apex both ways (symmetric); each is a short bar across the tube
+  const loop = Array.from({ length: 481 }, (_, i) => { const a = 1.5 * PI + i / 480 * 2 * PI; return { a, p: pt(a) }; }); let acc = 0; loop[0].s = 0;
+  for (let i = 1; i < loop.length; i++) { acc += Math.hypot(loop[i].p[0] - loop[i - 1].p[0], loop[i].p[1] - loop[i - 1].p[1]); loop[i].s = acc; }
+  const total = acc, binds = []; for (let j = 0; j * bind <= total / 2 + 0.01; j++) { binds.push(j * bind); if (j > 0 && j * bind < total / 2 - 0.01) binds.push(total - j * bind); }
+  const bindSvg = (front) => { let o = ""; for (const sv of binds) { let i = loop.findIndex((q) => q.s >= sv); if (i < 0) i = loop.length - 1; const q = loop[i], sn = Math.sin(q.a), isFront = sn > 0.0001; if (isFront !== front) continue;
+      const q0 = loop[Math.max(0, i - 2)].p, q1 = loop[Math.min(loop.length - 1, i + 2)].p, tx = q1[0] - q0[0], ty = q1[1] - q0[1], tl = Math.hypot(tx, ty) || 1, nx = ty / tl, ny = -tx / tl, w = tw / 2 + 0.55;
+      const p0 = rot(q.p[0] + nx * w, q.p[1] + ny * w), p1 = rot(q.p[0] - nx * w, q.p[1] - ny * w), bw = Math.max(1.4, 1.75 * k);
+      o += `<path d="M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}" stroke="${INK}" stroke-width="${n(bw + 3)}" stroke-linecap="round"/><path d="M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}" stroke="${M.wicker}" stroke-width="${n(bw)}" stroke-linecap="round"/>`
+        + `<path d="M${n(p0[0] + nx * 0.1 * k + tx / tl * bw * 0.3)},${n(p0[1] + ny * 0.1 * k + ty / tl * bw * 0.3)}L${n(p1[0] + tx / tl * bw * 0.3)},${n(p1[1] + ty / tl * bw * 0.3)}" stroke="${M.wickerS}" stroke-width="${n(Math.max(0.8, bw * 0.28))}" opacity=".7"/>`; } return o; };
+  const warmSvg = (a0, a1) => { if (!st.warm) return ""; return tube(arc(a0, a1, 14), tw * 0.8, M.fire, 0.3 * st.warm) + tube(arc(a0, a1, 14, -tw * 0.25), 0.9, M.fireCore, 0.5 * st.warm); };
   let s = "";
   if (part !== "front") {
-    // rockers: two curved feet under the bowl, swept bottom
-    s += shape(PL([[-26, -9], [26, -9], [27, -4], [20, 0], [-20, 0], [-27, -4]]), M.wickerS, M.wickerBack, INK, seed, { raw: true, smooth: true, ink: inkW(4, k), np: 1 });
-    // the hood: shell, then the inner back = dark cane with the diamond lattice (23 px weave at X)
-    const cl = uid("cl"); let lat = "";
-    const step = 3.2; for (let i = -14; i <= 14; i++) { const a = rot(i * step - 30, -10), b = rot(i * step + 30, -90), c = rot(i * step + 30, -10), d = rot(i * step - 30, -90);
-      lat += `<path d="M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}M${n(c[0])},${n(c[1])}L${n(d[0])},${n(d[1])}" stroke="${M.wickerS}" stroke-width="${n(Math.max(0.9, 0.34 * k))}" opacity=".85"/>`; }
-    lat += LK.dabs(bbox(PL(inner)), 26, seed + 11, [M.wickerBack, M.wickerS], 5 * k, 1.2 * k, 0.4);
-    s += tube(outer, 3.2, M.wickerS) + `<clipPath id="${cl}"><path d="${smooth(PL(inner), 0.5)}"/></clipPath><path d="${smooth(PL(inner), 0.5)}" fill="${M.wickerBack}"/><g clip-path="url(#${cl})">${lat}<path d="${smooth(PL(inner.map(([a, b]) => [a + 5, b - 2])), 0.5)}" fill="none" stroke="${INK}" stroke-width="${n(4 * k)}" opacity=".28"/></g>`;
-    // bedding in the bowl
-    s += shape(PL([[-21, -20], [-22, -29], [-19, -40], [-8, -45], [8, -45], [19, -40], [22, -29], [21, -20], [0, -17]]), M.pad, M.cradleSh, INK, seed + 5, { raw: true, smooth: true, ink: inkW(3, k), np: 2 });
-    // the rim tube round the whole hood: ink edge, orange body, lit stripe, binding bands every 4.4 u
-    s += tube(outer.map(([a, b]) => [a * 0.915, -49 + (b + 49) * 0.95]), 4.7, INK) + tube(outer.map(([a, b]) => [a * 0.915, -49 + (b + 49) * 0.95]), 4.0, M.wicker);
-    s += tube(outer.map(([a, b]) => [a * 0.915 - 0.9, -49 + (b + 49) * 0.95 - 0.5]), 1.0, M.wickerS, 0.55);
-    const N = 22; for (let i = 0; i < N; i++) { const a = (i + 0.5) / N * Math.PI * 2, sn = Math.sin(a), wf = 1 - 0.2 * Math.max(0, -sn) + 0.05 * Math.max(0, sn), px = 26 * 0.915 * Math.cos(a) * wf, py = -49 + 37 * 0.95 * sn;
-      if (py > -28) continue; const c = rot(px, py), tx = -Math.sin(a) * 26 * 0.915, ty = Math.cos(a) * 37 * 0.95, tl = Math.hypot(tx, ty), nx = ty / tl, ny = -tx / tl, w = 2.9, p0 = rot(px + nx * w, py + ny * w), p1 = rot(px - nx * w, py - ny * w);
-      s += `<path d="M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}" stroke="${INK}" stroke-width="${n(2 * k * 0.9 + 1.5)}" stroke-linecap="round"/><path d="M${n(p0[0])},${n(p0[1])}L${n(p1[0])},${n(p1[1])}" stroke="${M.wicker}" stroke-width="${n(1.9 * k * 0.9)}" stroke-linecap="round"/><path d="M${n(c[0] - 0.4 * k)},${n(c[1])}l${n(0.3 * k)},${n(0.3 * k)}" stroke="${M.wickerS}" stroke-width="${n(0.7 * k)}"/>`; }
-    // thread + scissors (hinge at the top of the hood)
-    if (st.thread !== false && hoodOn) { const h = rot(0, -86); s += PR.thread(h[0], h[1], k, { len: st.threadLen ?? 5.5, knot: st.knot ?? 0, sway: st.turn ?? 0 }, t); const hr = (st.threadLen ?? 5.5); s += PR.scissors(h[0], h[1] + (hr + 6) * k, k, { turn: st.turn ?? 0, heat: st.heat ?? 0, hang: true, open: 38, tl: st.tl ?? 0 }, t); }
+    // rockers: two curved wooden runners under the bowl (medium views; the close view has them below the frame)
+    if (R > 0) { const rk = (sx, dy, col, tn, sd) => shape(PL([[-20 * sx, -R - 0.6 + dy], [-10 * sx, -R + 0.9 + dy], [0, -R + 1.3 + dy], [10 * sx, -R + 0.9 + dy], [20 * sx, -R - 0.6 + dy], [20.4 * sx, -R + 0.6 + dy], [13 * sx, -0.5 + dy], [0, 0.5 + dy], [-13 * sx, -0.5 + dy], [-20.4 * sx, -R + 0.6 + dy]]), col, tn, INK, sd, { raw: true, smooth: true, ink: inkW(4, k), np: 1, pa: 0.4 });
+      s += rk(0.8, -1.8, M.woodS, M.wood, seed) + rk(1, 0, M.wood, M.woodS, seed + 1); }
+    // the hood: inner back = dark cane with the diamond lattice (the cane pairs repeat every 1.8 u in the close view)
+    const inner = LK.smoothPath(PL(arc(0, 2 * PI, 48, tw / 2)).slice(0, 48), true, 0.5), cl = uid("cl"), wv = st.weave ?? (st.close ? 1.8 : 3.2); let lat = "";
+    for (let i = -Math.ceil(40 / wv); i <= Math.ceil(40 / wv); i++) { const a = rot(i * wv - 45, 0), b = rot(i * wv + 45, -G.H), c = rot(i * wv + 45, 0), d = rot(i * wv - 45, -G.H);
+      lat += `<path d="M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}M${n(c[0])},${n(c[1])}L${n(d[0])},${n(d[1])}" stroke="${M.wickerS}" stroke-width="${n(Math.max(0.9, 0.36 * k))}" opacity="1"/>`; }
+    lat += LK.dabs(bbox(PL(arc(0, 2 * PI, 24, tw / 2))), 26, seed + 11, [M.wickerBack, M.wickerS], 5 * k, 1.2 * k, 0.4);
+    const bed = D(PL([[-30, cyW - 2.5], [-14, cyW - 5], [0, cyW - 3.6], [14, cyW - 5.4], [30, cyW - 2.5], [30, 4], [-30, 4]]));
+    s += `<clipPath id="${cl}"><path d="${inner}"/></clipPath><path d="${inner}" fill="${M.wickerBack}"/><g clip-path="url(#${cl})">${lat}<path d="${bed}" fill="${M.pad}"/><path d="${bed}" fill="${M.cradleSh}" opacity=".35"/><path d="${inner}" fill="none" stroke="${INK}" stroke-width="${n(4 * k)}" opacity=".28"/></g>`;
+    // the upper rim (sides + apex): ink edge, honey body, shade on the inner edge, binding bands
+    const up = arc(PI, 2 * PI, 56);
+    s += tube(up, tw + 0.8, INK) + tube(up, tw, M.wicker) + tube(arc(PI, 2 * PI, 56, tw * 0.3), 0.9, M.wickerS, 0.6) + tube(arc(PI, 2 * PI, 56, -tw * 0.3), 0.8, M.fireCore, 0.2) + bindSvg(false) + warmSvg(PI, PI + 1.5);
+    // thread + scissors (hinge at the apex), OPEN 60 deg
+    if (st.thread !== false && hoodOn) { const h = rot(G.hinge[0], G.hinge[1]), len = st.threadLen ?? 7, sc = st.sci ?? 0.58, ks = k * sc, op = (st.open ?? 60) / 2 * PI / 180, ro = (st.sciRot ?? -27) * PI / 180;
+      // the thread ends at the top of the right ring and the iron hangs from that one ring: the pivot sits down-left of it (ref 2), turned so the ring is straight above the centre of weight
+      const rt = [Math.sin(op * 0.9) * 5.5, -Math.cos(op * 0.9) * 5.6 - 3.4], tx = rt[0] * Math.cos(ro) - rt[1] * Math.sin(ro), ty = rt[0] * Math.sin(ro) + rt[1] * Math.cos(ro);
+      const sway = Math.sin(t * 0.8) * ((st.turn ?? 0) ? 0.5 : 0.25) * k, ex = h[0] + sway * 0.3, ey = h[1] + len * k;
+      s += PR.thread(h[0], h[1], k, { len, knot: st.knot ?? 0, sway: st.turn ?? 0 }, t);
+      s += PR.scissors(ex - tx * ks, ey - ty * ks, ks, { turn: st.turn ?? 0, heat: st.heat ?? 0, hang: true, open: st.open ?? 60, tl: st.tl ?? 0, rot: st.sciRot ?? -27 }, t); }
   }
   if (part !== "back") {
-    // front of the bowl: the sloping front panel with the herringbone strip (ref 2 foot), over the baby's lower edge
-    const front = PL([[-24, -22], [-25.5, -27], [-18, -31], [0, -33], [18, -31], [25.5, -27], [24, -22], [22, -12], [14, -10], [0, -9.4], [-14, -10], [-22, -12]]);
-    let w = ""; for (let r = 0; r < 2; r++) for (let i = -12; i <= 12; i++) { const c = [i * 1.95, -16.5 - r * 4.6], dir = (i + r) % 2 ? 1 : -1, a = rot(c[0] - 0.8, c[1] + 2 * dir), b = rot(c[0] + 0.8, c[1] - 2 * dir);
-      w += `<path d="M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}" stroke="${M.wickerS}" stroke-width="${n(Math.max(0.9, 0.5 * k))}" stroke-linecap="round" opacity=".85"/>`; }
-    s += shape(front, M.wicker, M.wickerS, INK, seed + 20, { raw: true, smooth: true, ink, np: 3, pa: 0.5, in: w });
-    const lip = [[-25.5, -27], [-16, -31.2], [0, -33], [16, -31.2], [25.5, -27]];
-    s += tube(lip, 4.6, INK) + tube(lip, 3.9, M.wicker) + tube(lip.map(([a, b]) => [a, b - 1]), 1.0, M.wickerS, 0.5);
-    for (const a of [-18, -6, 6, 18]) { const c = rot(a, -30.5 + Math.abs(a) * 0.1); s += `<path d="M${n(c[0])},${n(c[1] - 2.8 * k)}v${n(5.6 * k)}" stroke="${INK}" stroke-width="${n(2.1 * k + 1.5)}" stroke-linecap="round"/><path d="M${n(c[0])},${n(c[1] - 2.8 * k)}v${n(5.6 * k)}" stroke="${M.wicker}" stroke-width="${n(2.0 * k)}" stroke-linecap="round"/>`; }
-    if (st.warm) { const q = PL([[-26, -27], [-23, -33], [-17, -31], [-18, -14]]); s += `<path d="${D(q)}" fill="${M.wallWarm}" opacity="${n(0.4 * st.warm)}"/>`; }   // the fire cut on the hearth side
+    // the LOW front wall: herringbone band hanging under the front rim, its sides running on from the hood's side rims
+    const A = Array.from({ length: 41 }, (_, i) => i / 40 * PI), top = A.map((a) => pt(a)), bot = A.map((a) => { const p = pt(a); return [p[0] * 0.97, p[1] + dWall]; });
+    let w = ""; const NC = 26; for (let i = 0; i < NC; i++) { const a = (i + 0.5) / NC * PI, p = pt(a), b = [p[0] * 0.97, p[1] + dWall], m = i % 2 ? 1 : -1;
+      for (const o of [0, 1.15]) { const a0 = rot(p[0] + (o - 0.6) - m * 0.9, p[1] + dWall * 0.15), a1 = rot(b[0] + (o - 0.6) + m * 0.9, b[1] - dWall * 0.1);
+        w += `<path d="M${n(a0[0])},${n(a0[1])}L${n(a1[0])},${n(a1[1])}" stroke="${M.wickerS}" stroke-width="${n(Math.max(1.2, 0.34 * k))}" stroke-linecap="round" opacity=".9"/>`; } }
+    w += tube(bot.map(([a, b]) => [a, b - 0.5]), 1.1, M.wickerS, 0.75);
+    s += shape(PL([...top, ...bot.slice().reverse()]), M.wicker, M.wickerS, INK, seed + 20, { raw: true, ink, np: 3, pa: 0.5, in: w });
+    // the front rim (the lower half of the same tube)
+    const lo = arc(-0.03, PI + 0.03, 44);
+    s += tube(arc(0, PI, 44), tw + 0.8, INK, 1, "butt") + tube(lo, tw, M.wicker) + tube(arc(0, PI, 44, tw * 0.3), 0.9, M.wickerS, 0.6) + tube(arc(0, PI, 44, -tw * 0.3), 0.8, M.fireCore, 0.2) + bindSvg(true) + warmSvg(PI * 0.62, PI);
   }
   return s;
 };
@@ -179,8 +210,10 @@ PR.scissors = (x, y, k, st = {}, t = 0) => {
     const rx = -sg * Math.sin(open * 0.9) * 5.5, ry = -Math.cos(open * 0.9) * 5.6, ring = ell(0, 0, 2.5, 3.2, 3 + i, 14, 0.03, -sg * 0.4).map(([a2, b2]) => T(rx + a2 * 1 + 0, ry + b2));
     const sh = [[0, 0], [-sg * 0.7, 0], [rx - sg * 0.7, ry + 2.8], [rx + sg * 0.7, ry + 2.8], [sg * 0.8, 0.2]].map(([a2, b2]) => T(a2, b2));
     const col = i === 0 ? heat.body : mix(heat.body, M.ironColdS, heat.hot > 0.1 ? 0 : 0.4);
-    s += shape(ring, col, null, INK, 5 + i, { raw: true, smooth: true, ink: inkW(3, k), np: 0 });
-    s += `<path d="${smooth(ell(0, 0, 1.2, 1.8, 3, 12, 0.02, 0).map(([a2, b2]) => T(rx + a2, ry + b2 + 0.1)), 0.5)}" fill="${M.pad}" opacity=".0"/>`;
+    // hollow ring handle: a 9 px stroke (less on tiny scissors), the hole shows what is behind
+    const rsw = Math.max(2.4, Math.min(9, 0.9 * k)), rg = ell(0, 0, 2.1, 2.9, 3 + i, 14, 0.02, -sg * 0.4).map(([a2, b2]) => T(rx + a2, ry + b2)), rd = smooth(rg);
+    s += `<path d="${rd}" fill="none" stroke="${INK}" stroke-width="${n(rsw + 3.2)}" stroke-linejoin="round"/><path d="${rd}" fill="none" stroke="${col}" stroke-width="${n(rsw)}" stroke-linejoin="round"/>`;
+    if (!heat.hot) s += `<path d="${LK.smoothPath(rg.slice(8, 12), false, 0.5)}" fill="none" stroke="${M.ironFacet}" stroke-width="${n(Math.max(1, rsw * 0.28))}" stroke-linecap="round" opacity=".75"/>`;
     s += shape(sh, col, null, INK, 7 + i, { raw: true, ink: inkW(2.4, k), np: 0 });
     s += shape(blade, col, heat.tip, INK, 9 + i, { raw: true, ink: inkW(3, k), np: heat.hot ? 0 : 1, pa: 0.5 });
     // tip facet: the tip third of the blade in the tip colour, flat step (no gradient)
@@ -279,11 +312,14 @@ PR.crock = (x, y, k, st = {}) => {   // porridge crock: mouth 8.7, ears, scallop
 };
 PR.jug = (x, y, k, st = {}) => {   // 10 x 8, tipped with a flat cream spill, or upright
   const P = P2(x, y, k); let s = "";
-  if (st.tipped) {
-    if (st.spill !== false) s += shape([P(-9, 0.4), P(-4, -0.9), P(3, -0.4), P(9.4, 0.6), P(6, 1.8), P(-1, 2.2), P(-8, 1.6)], M.porridge, M.shellS, INK, 93, { raw: true, smooth: true, ink: inkW(2, k), np: 0, alpha: 0.95 });
-    const pts = [P(-12.5, -3.4), P(-11, -6), P(-4, -7.4), P(2, -6), P(2.5, -1.6), P(-4, 0), P(-11, -0.4)];
-    s += shape(pts, M.jug, M.plateB, INK, 94, { raw: true, smooth: true, ink: inkW(3.5, k), np: 1, pa: 0.3, in: `<path d="${D([P(-3, -7), P(-1.4, -7), P(-1.6, 0), P(-3.2, 0)])}" fill="${M.plateB}" opacity=".8"/>` });
-    s += shape(ell(x - 12.4 * k, y - 3.7 * k, 1.4 * k, 3.2 * k, 95, 10, 0.02), M.hearthS, null, INK, 95, { raw: true, smooth: true, ink: inkW(2.5, k), np: 0 });
+  if (st.tipped) {   // ref 3: the jug lies on its side, round body ~15.6 x 11.5 u (150 x 110 px at k 9.6), a neck, an open mouth to the left, leaf pattern, cream spilling out
+    if (st.spill !== false) s += shape([P(-9.6, -1.4), P(-14, 0.2), P(-20, 0.1), P(-22, 1.4), P(-15, 2.4), P(-6, 2.2), P(2, 1.6), P(1, 0.2), P(-5, -0.2)], M.porridge, M.shellS, INK, 93, { raw: true, smooth: true, ink: inkW(2, k), np: 0, alpha: 0.95 });
+    const body = ell(x + 3.4 * k, y - 5.8 * k, 7.8 * k, 5.8 * k, 94, 20, 0.015), neck = [P(-2.6, -10.2), P(-6, -9.4), P(-9.4, -8.6), P(-10.2, -4.6), P(-6.2, -2.8), P(-2.6, -1.6)];
+    const leaf = (cx, cy, a2, sd) => `<path d="${smooth(ell(x + cx * k, y + cy * k, 1.3 * k, 2.9 * k, sd, 10, 0.02, a2), 0.5)}" fill="${M.plateB}" opacity=".9"/>`;
+    s += shape(neck, M.jug, M.plateB, INK, 95, { raw: true, smooth: true, ink: inkW(3.2, k), np: 0 });
+    s += shape(body, M.jug, M.plateB, INK, 94, { raw: true, smooth: true, ink: inkW(3.5, k), np: 1, pa: 0.3, in: leaf(1.4, -6.2, 0.5, 1) + leaf(5, -4.4, -0.4, 2) + leaf(4.6, -8.2, 0.9, 3) + leaf(8.2, -6.6, 0.1, 4) });
+    s += shape(ell(x - 10.1 * k, y - 6.4 * k, 1.5 * k, 2.4 * k, 96, 12, 0.02), M.hearthS, null, INK, 96, { raw: true, smooth: true, ink: inkW(2.5, k), np: 0 });   // the open mouth
+    s += shape([P(-10.4, -5.6), P(-12.5, -3), P(-11, -1), P(-9, -2.6)], M.porridge, M.shellS, INK, 97, { raw: true, smooth: true, ink: inkW(2, k), np: 0 });   // cream out of the mouth
   } else {
     const pts = [P(-2.4, -8.2), P(-4.3, -6.6), P(-4.8, -2.4), P(-3.4, 0), P(3.4, 0), P(4.8, -2.4), P(4.3, -6.6), P(2.4, -8.2)];
     s += shape(pts, M.jug, M.plateB, INK, 94, { raw: true, smooth: true, ink: inkW(3.5, k), np: 1, pa: 0.3 }) + `<path d="${D([P(-4.7, -4.6), P(4.7, -4.6), P(4.8, -3), P(-4.8, -3)])}" fill="${M.plateB}" opacity=".85"/>`;
@@ -656,16 +692,20 @@ function windowAsset(seed, o = {}) {
   return s;
 }
 function windowFrost(seed, fingerXs = []) {
-  let s = ""; const gaps = fingerXs.map((x) => [x - 4, x + 40]); let x = 574;
+  let s = ""; const gaps = fingerXs.length ? [[fingerXs[0] - 20, fingerXs[fingerXs.length - 1] + 60]] : []; let x = 574;
   while (x < 930) { const w = 20 + 16 * hash(seed + x), hit = gaps.some(([a, b]) => x + w > a && x < b); if (!hit) s += fillP([[x, 234], [x + w, 232], [x + w - 3, 244], [x + 2, 246]], M.frost, 0.95); x += w + 5 + 6 * hash(seed + x + 1); }
   return s;
 }
+// four sill fingers (Fable 4 Dec): 40 px thick at the sill tapering to a 26 px blunt tip (ref px: 35 -> 22.6), about 125 px long, leaning 12-15 deg to the right with one soft bend; moon rim on the upper edge.
+// xs = base centre x (ref px, 31 apart so they touch), tips = tip y; the finger starts at y 190 (over the sill top) and hangs to its tip. Box (final px) x 735-915, y 215-390.
 function fingersP(seed, xs, tips, a = 1) {
-  let s = ""; xs.forEach((x, i) => { const tip = tips[i], sp = [[x + 34, 244], [x + 36, 220], [x + 20, 206], [x + 3, 226], [x - 1, 284], [x + 3, tip]];
-    const wB = 16 + (i % 3), wT = 12;
-    s += `<path d="${LK.taper(sp, wB, wT, 2, seed + i)}" fill="${M.fingers}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`
-      + `<path d="${LK.taper(sp.map(([p, q]) => [p + 5.5, q + 1]), 4, 3, 0, seed + 9 + i)}" fill="${M.fingersS}" opacity=".75"/>`
-      + `<path d="${LK.taper(sp.slice(0, 4).map(([p, q]) => [p - 4.5, q - 1.5]), 3, 2, 0, seed + 19 + i)}" fill="${M.moonRim}" opacity=".9"/>`; });
+  const WID = [12, 28, 34, 35.5, 34, 31, 28, 25.5, 22.6, 17, 8];   // thick at the sill, 22.6 (26 px) at the blunt tip, then a round cap
+  const outline = (sp, off = 0) => { const L = [], Rr = []; sp.forEach((p, i) => { const q = sp[Math.max(0, i - 1)], r = sp[Math.min(sp.length - 1, i + 1)], dx = r[0] - q[0], dy = r[1] - q[1], l = Math.hypot(dx, dy) || 1, w = WID[i] / 2 + off; L.push([p[0] - dy / l * w, p[1] + dx / l * w]); Rr.push([p[0] + dy / l * w, p[1] - dx / l * w]); }); return LK.smoothPath(L.concat(Rr.reverse()), true, 0.4); };
+  let s = ""; xs.forEach((x, i) => { const ty = tips[i], L = ty - 190, ln = [0, 0.045, 0.11, 0.2, 0.31, 0.43, 0.57, 0.72, 0.9, 1].map(() => 0);
+    const sp = [[-0.012, -0.05], [-0.004, -0.02], [0, 0.01], [0.04, 0.12], [0.07, 0.3], [0.11, 0.48], [0.17, 0.65], [0.22, 0.8], [0.255, 0.93], [0.275, 1.0], [0.285, 1.04]].map(([dx, f]) => [x + dx * L, 190 + f * L]);
+    s += `<path d="${outline(sp)}" fill="${M.fingers}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>`
+      + `<path d="${LK.smoothPath(sp.slice(2, 9).map(([p, q], j) => [p + WID[j + 2] * 0.27, q]).concat(sp.slice(2, 9).reverse().map(([p, q], j) => [p + WID[8 - j] * 0.5 - 1, q])), true, 0.4)}" fill="${M.fingersS}" opacity=".8"/>`
+      + `<path d="${LK.smoothPath(sp.slice(2, 9).map(([p, q], j) => [p - WID[j + 2] * 0.5 + 4.5, q + 4]).concat(sp.slice(2, 9).reverse().map(([p, q], j) => [p - WID[8 - j] * 0.5 + 8.5, q + 4])), true, 0.4)}" fill="${M.moonRim}" opacity=".9"/>`; });
   return a < 1 ? `<g opacity="${n(a)}">${s}</g>` : s;
 }
 // ---- the hearth (ref 2, x 0-275, y 108-870): mantel slab, turf stack of 9 sods, ashlar pillar, the fire opening with logs + flames, the hob step
@@ -674,16 +714,29 @@ function hearthAsset(seed, o = {}) {
   // the opening: dark soot behind the fire
   s += shape([[-30, 428], [152, 432], [160, 700], [-30, 700]], M.hearthS, INK, INK, seed, { raw: true, ink: 0, np: 2, pa: 0.5, in: `<rect x="-30" y="430" width="190" height="270" fill="${INK}" opacity=".5"/>` });
   for (let i = 0; i < 6; i++) s += line([[10 + i * 24, 470 + hash(i) * 40], [14 + i * 24, 440 + hash(i + 3) * 30]], INK, 3, 0.35);
-  // fire: broad orange mass, tongues, core, logs, coals
-  const fh = 240 * fire + 30, by = 690;
-  s += fillP([[-30, by], [-30, by - fh * 0.5], [20, by - fh * 0.78], [38, by - fh * 0.52], [72, by - fh * 0.9], [104, by - fh * 0.56], [128, by - fh * 0.62], [154, by - fh * 0.3], [158, by]], M.ember, 0.9);
-  for (let i = 0; i < 7; i++) { const fx = -8 + i * 26, hh = fh * (0.5 + 0.5 * hash(seed + i * 3)) * (i === 0 || i === 6 ? 0.6 : 1) * (1 + 0.08 * Math.sin(t * 9 + i * 1.7)), w = hh * 0.2 + 12, lean = Math.sin(t * 7 + i * 2.3) * hh * 0.07 + (i - 3) * 3;
-    for (const [col, sc] of [[M.fire, 1], [M.fireGlow, 0.7], [M.fireCore, 0.4]]) s += `<path d="M${n(fx - w * sc)},${n(by - 12)} C${n(fx - w * sc * 1.25)},${n(by - hh * sc * 0.5)} ${n(fx + lean * sc - w * 0.2 * sc)},${n(by - hh * sc * 0.78)} ${n(fx + lean * sc)},${n(by - hh * sc)} C${n(fx + w * 0.4 * sc)},${n(by - hh * sc * 0.65)} ${n(fx + w * 1.3 * sc)},${n(by - hh * sc * 0.4)} ${n(fx + w * sc)},${n(by - 12)}Z" fill="${col}"/>`; }
-  s += fillP([[-30, by], [-30, by - fh * 0.2], [30, by - fh * 0.32], [70, by - fh * 0.26], [120, by - fh * 0.3], [158, by - fh * 0.16], [158, by]], M.fireCore, 0.9);
-  for (const [lx, ly, lw, lh, a] of [[-24, 628, 150, 36, -0.04], [-10, 655, 164, 34, 0.03], [16, 604, 118, 32, 0.09]]) {
-    const lg = [[lx, ly + 6], [lx + 10, ly], [lx + lw - 10, ly + lw * 0.0 + a * lw * 0.5], [lx + lw, ly + 12 + a * lw * 0.5], [lx + lw - 6, ly + lh + a * lw * 0.5], [lx + 12, ly + lh]];
-    s += shape(lg, M.turfS, M.ember, INK, seed + lx, { raw: true, smooth: true, ink: 3.4, np: 1, pa: 0.5, in: `<path d="${D([[lx + 6, ly + lh - 8], [lx + lw * 0.5, ly + lh - 14], [lx + lw - 8, ly + lh - 8 + a * lw * 0.5]])}" stroke="${M.ember}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>` }); }
-  s += LK.dabs([-20, 640, 150, 690], 14, seed + 5, [M.ember, M.fireCore, M.fire], 12, 3, 0.9);
+  // the fire (ref 2): 4 courses of stacked turf sods (rounded loaves 131 x 52 ref px = 150 x 60 px) over glowing lumps; the glow shows in the gaps. No flame tongues. ash = morning: grey ash, 2 embers
+  const ash = o.ash, glow = ash ? 0 : clamp(0.5 + 0.5 * fire, 0, 1), fl = 1 + 0.05 * Math.sin(t * 9) + 0.03 * Math.sin(t * 13 + 1);
+  const sup = (cx, cy, rx, ry, sd, e = 3, N = 24) => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), j = 1 + jit(sd + i * 5, 0.03); return [cx + Math.sign(c) * Math.abs(c) ** (2 / e) * rx * j, cy + Math.sign(sn) * Math.abs(sn) ** (2 / e) * ry * j]; });
+  const fcl = uid("fo"); s += `<clipPath id="${fcl}"><rect x="-30" y="430" width="190" height="272"/></clipPath><g clip-path="url(#${fcl})">`;
+  if (!ash) { s += `<rect x="-30" y="436" width="190" height="270" fill="${M.ember}" opacity="${n(0.85 * glow)}"/><rect x="-30" y="560" width="190" height="142" fill="${M.fire}" opacity="${n(0.9 * glow * fl)}"/>`; }
+  let sodN = 0;
+  for (let c = 0; c < 4; c++) { const y0 = 440 + c * 50, xs = c % 2 ? [-107, 26, 159] : [-40, 93, 226];
+    for (const x0 of xs) { let fb = ""; for (let j = 0; j < 7; j++) fb += `<path d="M${n(x0 + 12 + hash(seed + sodN * 9 + j) * 106)},${n(y0 + 8 + hash(seed + sodN * 7 + j) * 22)} q${n(jit(j + sodN, 5))},${n(7)} ${n(jit(j + sodN * 3, 8))},${n(15)}" stroke="${M.turfS}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>`;
+      const rim = !ash && c >= 2 ? `<path d="M${n(x0 + 14)},${n(y0 + 51)} q${n(52)},${n(5)} ${n(103)},${n(0)}" stroke="${M.fireCore}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity="${n(0.55 * glow * fl)}"/>` : "";
+      s += shape(sup(x0 + 65.5, y0 + 26, 65.5, 26, seed + 60 + sodN), M.turf, M.turfS, INK, seed + 60 + sodN, { raw: true, smooth: true, ink: 3.6, np: 2, pa: 0.5, in: fb + rim }); sodN++; } }
+  // the lumps under the stack (glowing coals) / the ash heap
+  if (ash) {
+    const ac = mix(M.ironColdS, M.hearthS, 0.35);
+    s += shape([[-30, 668], [10, 650], [60, 640], [110, 650], [160, 672], [160, 702], [-30, 702]], ac, M.ironColdS, INK, seed + 70, { raw: true, smooth: true, ink: 3, np: 2, pa: 0.5 });
+    for (const [lx, ly, sd] of [[34, 664, 1], [92, 660, 2]]) { s += shape(sup(lx, ly, 17, 10, seed + sd, 3, 16), M.ember, M.fire, INK, seed + 70 + sd, { raw: true, smooth: true, ink: 2.4, np: 0 }) + `<path d="M${lx - 9},${ly - 5} q9,-4 18,0" stroke="${M.fireCore}" stroke-width="3" fill="none" stroke-linecap="round" opacity="${n(0.55 + 0.25 * Math.sin(t * 5 + sd))}"/>`; }
+  } else {
+    const lumpC = mix(M.ember, M.fire, glow);
+    [[-4, 656, 0], [58, 652, 1], [120, 656, 2], [26, 684, 3], [90, 686, 4], [148, 682, 5]].forEach(([lx, ly, i]) => {
+      s += shape(sup(lx, ly, 34 + 4 * hash(seed + i), 19 + 3 * hash(seed + i + 9), seed + 80 + i, 3, 20), lumpC, M.ember, INK, seed + 80 + i, { raw: true, smooth: true, ink: 2.8, np: 1, pa: 0.5 });
+      s += `<path d="M${n(lx - 22)},${n(ly - 11)} q${n(22)},${n(-7)} ${n(44)},${n(0)}" stroke="${M.fireCore}" stroke-width="4" fill="none" stroke-linecap="round" opacity="${n((0.75 + 0.2 * Math.sin(t * 8 + i * 1.9)) * glow)}"/>`; });
+    s += LK.dabs([-20, 640, 150, 698], 12, seed + 5, [M.fireCore, M.fire], 10, 3, 0.8);
+  }
+  s += `</g>`;
   // ashlar pillar right of the opening + the hob below
   const st = [[140, 248, 84, 62], [146, 312, 78, 58], [140, 372, 84, 60], [150, 434, 74, 76], [144, 512, 80, 90], [150, 604, 74, 92]];
   st.forEach(([x, y, w, h], i) => { s += blk(x, y, w, h, M.hearth, M.hearthS, seed + 20 + i, { ink: 3.4, np: 2, pa: 0.4, in: `<path d="M${x + 5},${y + 6} l${w * 0.5},-1" stroke="${M.wallWarm}" stroke-width="3" opacity=".5"/>` }); });
@@ -739,17 +792,18 @@ export function view(name, t = 0, opts = {}) {
   const seed = opts.seed ?? 1, day = light === "MO" || light === "WW" || light === "DS", fire = opts.fire ?? ({ NF: 1, EM: lerp(0.6, 0.35, opts.ember ?? 0), MO: 0.8, IR: 0.15, FH: 0.45, MK: 0.4 }[light] ?? 0.6);
   const c = { name, seed, t, opts, light, day, fire, thr, at: {} };
   const R = { cradleNight: roomOne, morning: roomOne, latch: roomLatch, chairWide: roomChair, dogCorner: roomDog, bedroom: roomBed }[name](c);
-  const at = c.at, cr = R.cr; let items = R.room;
-  if (cr) { at.cradle = { x: cr.x, y: cr.y, k: cr.k }; at.hood = { x: cr.x, y: cr.y - 84 * cr.k, k: cr.k };
-    const cst = { rock: Math.sin(t * 2.1) * (opts.rock ?? 0), turn: opts.turn ?? 0, heat: opts.heat ?? 0, thread: opts.thread ?? (name === "cradleNight" || name === "morning" || name === "chairWide"), warm: cr.warm ?? (light === "NF" ? 0.6 : light === "EM" ? 0.35 : 0.2), hood: opts.hood !== 0, tl: opts.tl ?? 0, knot: opts.knot ?? 0 };
+  const at = c.at, cr = R.cr; let items = R.room + (R.behind ?? "");
+  const Lb = cr ? ((R.Lback ?? "") + (R.Lback == null ? (R.L ?? "") : "")) : "", Lt = cr ? (R.Lback == null ? "" : (R.L ?? "")) : (R.L ?? "");
+  if (cr) { const cg = cradleGeom(cr.st ?? {}); at.cradle = { x: cr.x, y: cr.y, k: cr.k }; at.hood = { x: cr.x + cg.hinge[0] * cr.k, y: cr.y + cg.hinge[1] * cr.k, k: cr.k };
+    const cst = { rock: Math.sin(t * 2.1) * (opts.rock ?? 0), turn: opts.turn ?? 0, heat: opts.heat ?? 0, thread: opts.thread ?? (name === "cradleNight" || name === "morning" || name === "chairWide"), warm: cr.warm ?? (light === "NF" ? 0.6 : light === "EM" ? 0.35 : 0.2), hood: opts.hood !== 0, tl: opts.tl ?? 0, knot: opts.knot ?? 0, ...(cr.st ?? {}) };
     const dark = cr.dark ? (b) => `<g>${b}<rect x="0" y="0" width="${W}" height="${H}" fill="${M.cradleSh}" opacity="${cr.dark}" style="mix-blend-mode:multiply" clip-path="url(#${c.darkClip})"/></g>` : (b) => b;
-    if (cr.dark) { c.darkClip = uid("dk"); items += `<clipPath id="${c.darkClip}"><ellipse cx="${n(cr.x)}" cy="${n(cr.y - 49 * cr.k)}" rx="${n(27.5 * cr.k)}" ry="${n(38.5 * cr.k)}"/><path d="${D([[cr.x - 26 * cr.k, cr.y - 36 * cr.k], [cr.x + 26 * cr.k, cr.y - 36 * cr.k], [cr.x + 21 * cr.k, cr.y - 11 * cr.k], [cr.x - 21 * cr.k, cr.y - 11 * cr.k]])}"/></clipPath>`; }
-    items += dark(PR.cradle(cr.x, cr.y, cr.k, { ...cst, part: "back" }, t));
+    if (cr.dark) { c.darkClip = uid("dk"); items += `<clipPath id="${c.darkClip}"><path d="${cradleOutlineD(cr.x, cr.y, cr.k, cr.st ?? {})}"/></clipPath>`; }
+    items += dark(PR.cradle(cr.x, cr.y, cr.k, { ...cst, part: "back" }, t)) + Lb;   // light goes UNDER the cradle's figure and the people: no light edge can cut a face or a bonnet (Fable 4 Dec, item 3b)
     if (opts.cradleIn) items += opts.cradleIn(at, c.cam, M);
     items += dark(PR.cradle(cr.x, cr.y, cr.k, { ...cst, part: "front" }, t)); }
   const cam = { flat: true, project: ([x, y]) => ({ x, y, s: 1, z: 1 }), depth: () => 1 }; c.cam = cam;
   const body = items + (R.after ?? "") + (R.fg ?? "") + (opts.behind ? opts.behind(at, cam, M) : "") + (opts.people ? opts.people(at, cam, M) : "") + (opts.over ? opts.over(at, cam, M) : "");
-  const svg = body + (R.L ?? "") + (R.extra ?? "");
+  const svg = body + Lt + (R.extra ?? "");
   const page = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}${svg}${LK.grade()}${LK.vignette()}${LK.grain(seed + 5)}</svg>`;
   return { svg: page, back: items, light: (R.L ?? "") + (R.extra ?? ""), cam, at, k: at.cradle?.k, name };
 }
@@ -763,7 +817,7 @@ function roomOne(c) {
   r += crackP(850, 470, 120, seed + 4, 0.3, 3);
   r += dado(222, 941, 352, seed + 6, { off: 8 });
   // W1 (sky, moon, sill, frost, ferns) and the fingers
-  const fingers = opts.fingers ?? (name === "cradleNight" ? 1 : 0), fxs = [640, 686, 730, 774], tips = [322, 308, 332, 312];
+  const fingers = opts.fingers ?? (name === "cradleNight" ? 1 : 0), fxs = [657.5, 688.5, 719.5, 750.5], tips = [332, 340, 330, 336];
   r += windowAsset(seed + 10, { day });
   r += windowFrost(seed + 11, fingers > 0 ? fxs : []);
   r += fernP(584, 236, 84, -0.32, seed + 12) + fernP(918, 226, 92, 0.32, seed + 13) + fernP(896, 384, 112, 0.34, seed + 14) + fernP(838, 370, 60, 0.3, seed + 15, 2.6);
@@ -773,17 +827,25 @@ function roomOne(c) {
     for (const [a, b] of [[-5, 74], [-9, 64], [2, 70], [9, 66], [14, 58], [20, 54], [-1, 60], [6, 78], [12, 72]]) rs += `<circle cx="${nx + a}" cy="${ny + b}" r="5" fill="${M.rowan}" stroke="${INK}" stroke-width="1.8"/>`; r += rs; }
   // floor, rug, skirting, hearth
   r += flags(0, 700, 941, 1700, seed + 8, 470, { depth: 700 }) + skirt(222, 941, 700);
-  if (day) { let sl = ""; for (let i = 0; i < 3; i++) { const x0 = 520 + i * 105; sl += fillP([[x0, 700], [x0 + 78, 700], [x0 - 260, 1672], [x0 - 338, 1672]], M.skyDawn1, 0.35); } r += sl; }
   r += XF(668, 1396, 1, rugAsset(seed + 30));
-  r += hearthAsset(seed + 40, { fire, t });
+  r += hearthAsset(seed + 40, { fire, t, ash: day });
   const fx = (x, y, k) => ({ x: x * FS, y: y * FS, k });
   at.w1 = fx(748, 80, 6.4); at.sill = fx(748, 240, 6.4); at.latch = fx(872, 120, 10); at.hearth = fx(58, 640, 9.5); at.hob1 = fx(100, 700, 9.5); at.fingers = fxs.map((x, i) => fx(x + 20, tips[i], 8));
   at.shadow = null;
-  const hr = at.hearth; let L = "", extra = "";
+  const hr = at.hearth; let Lback = "", L = "", extra = "";
   const wob = 1 + Math.sin(t * 7 + 1) * 0.015 + Math.sin(t * 11) * 0.01, RR = (a) => a.map((q) => q * wob);
-  L += LK.lightBlobs(hr.x + 40, hr.y - 30, RR(day ? [250, 170, 100] : light === "EM" ? [300, 220, 130] : [420, 300, 180]), M.fireGlow, [0.1, 0.14, 0.2], 5, 0.9);
-  L += day ? LK.lightBlobs(820 * FS, 80 * FS, [260, 150], M.skyDawn1, [0.1, 0.14], 9, 1) : LK.lightBlobs(800 * FS, 90 * FS, [190, 110], M.moonsq, [0.07, 0.12], 9, 1);
-  return { room: XF(0, 0, FS, r), L, extra, cr: { x: 508, y: 1862, k: 17.4 } };
+  // all light sits UNDER the figure in the cradle (Lback): centred on the fire and the moon, outer ring alpha .10 at most; nothing crosses a face or a bonnet
+  const fc = { x: 70 * FS, y: 660 * FS };
+  if (!day) {
+    Lback += LK.lightBlobs(fc.x, fc.y, RR(light === "EM" ? [300, 220, 130] : [420, 300, 180]), M.fireGlow, [0.1, 0.14, 0.2], 5, 0.9);
+    Lback += LK.lightBlobs(fc.x + 150, 1560, RR([330, 170]), M.fireGlow, [0.1, 0.16], 6, 0.35);   // the fire's glow on the floor in front of the hearth
+    Lback += LK.lightBlobs(822 * FS, 80 * FS, [190, 110], M.moonsq, [0.07, 0.12], 9, 1);
+  } else {
+    // morning: a warm trapezoid from the window over the hood top and the floor (M.spill, .22, screen); the fire is grey ash + 2 embers
+    const sp = [[676, 96], [832, 304], [-194, 1436], [-698, 764]].map(([a, b]) => [a * FS, b * FS]);
+    Lback += `<path d="${D(sp)}" fill="${M.spill}" opacity=".22" style="mix-blend-mode:screen"/>` + LK.lightBlobs(fc.x, fc.y + 60, [170, 90], M.fire, [0.07, 0.1], 5, 0.8);
+  }
+  return { room: XF(0, 0, FS, r), L, Lback, extra, cr: { x: 503.5, y: 1900, k: 16, st: { close: true, H: 98, hw: 27.3, tw: 3.5, rim: 10.6, ryl: 19.1, lean: 3.9, rockers: false, bind: 6.9, threadLen: 8.2 } } };
 }
 // ---- dresser (front elevation, 120 x 200 u, origin bottom centre): dark rack with plates 3 over 2, cupboard doors, knobs, a stapled plate
 function dresserP(x, y, k, seed = 1) {
@@ -823,7 +885,7 @@ function roomLatch(c) {
   r += shape(ell(740, 640, 88, 88, 33, 26, 0.01), M.moon, M.moonS, INK, 33, { raw: true, smooth: true, ink: 4, np: 0, in: [[704, 676, 22], [770, 600, 16], [756, 680, 12], [690, 610, 12]].map(([a, b, rr]) => `<path d="${smooth(ell(a, b, rr, rr * 0.9, a, 9, 0.1))}" fill="${M.moonS}" opacity=".5"/>`).join("") });
   // outer sill and the fingers hooked over it
   r += blk(150, 1330, 780, 80, M.sill, M.revealS, seed + 7, { ink: 4, np: 2 });
-  const fxs = [640, 686, 730, 774], tips = [326, 312, 336, 316];
+  const fxs = [657.5, 688.5, 719.5, 750.5], tips = [332, 340, 330, 336];
   r += `<clipPath id="${cid}f"><rect x="190" y="1100" width="700" height="300"/></clipPath><g clip-path="url(#${cid}f)">` + XF(-1212, 754, 2.4, fingersP(seed + 20, fxs, tips, opts.fingers ?? 1)) + `</g>`;
   r += XF(-1212, 754, 2.4, windowFrost(seed + 11, fxs).replace(/<path/g, "<path"));
   r += `</g>`;
@@ -859,7 +921,7 @@ function roomChair(c) {
   c.chairSvg = contact(300, 1745, 190, 30) + PR.chair(300, 1745, 11, {});
   at.chair = { x: 300, y: 1745 - 42 * 11, k: 11 }; at.hearth = { x: (58 + 0) * S + tx + 30, y: 640 * S + ty, k: 8 }; at.hob1 = { x: 100 * S + tx, y: 700 * S + ty, k: 8 };
   const L = finishLight(c, at.hearth.x + 40, at.hearth.y - 30, c.light === "EM" ? [300 - 120 * (opts.ember ?? 0), 220 - 90 * (opts.ember ?? 0), 130 - 50 * (opts.ember ?? 0)] : [420, 300, 180]);
-  return { room: r, fg: "", chairOver: true, L, extra, cr: { x: 790, y: 1430, k: 9.5, warm: 0.35 }, after: c.chairSvg };
+  return { room: r + extra, fg: "", chairOver: true, L, extra: "", cr: { x: 790, y: 1430, k: 9.5, warm: 0.35 }, after: c.chairSvg };   // the moon patch + fairy shadows are ON the wall, behind the cradle and people
 }
 // ------------------------------------------------------------------ dogCorner: dresser end + straw bed at right, the cradle hood dark far left by the ember
 function roomDog(c) {
