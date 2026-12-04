@@ -16,6 +16,10 @@
   delivery (folklore post pack, one subtitled version, SOUND.md timestamps for Jonny's ear, L24 listen once, snout note: Fable kept the snout ~2x the
   locked r2 length so the creature does not read as a face = departure from Jonny's "Use these"), improvement loop. Covers: separate short thread.
   Infra notes for part builders: spec blocks have no CAP line (caption >= 30 px clear of every K.face); K.lay gives r.moon; print view anchors from r.A.
+  UPDATE ~16:15 Berlin: R2-S S3 + D2 DONE (frame 0: head 900,680, shin x 484-532, sole 1270, claw tip 45 px under the toe; hHero = F1 hero yaw 62
+  pitch 9 persp 70, 940 px; all 12 combined frames L 23-42 %). OPEN from R2-S: hanging foot dark on the dark NIGHT floor (people lib, give R2-P's
+  successor or B-P1 a skin-lift). B-P1 LAUNCHED (tk-p1.mjs + owns the tk.mjs K.hero fix to the hHero opts + re-copy hFrame0). So RUNNING at
+  hand-off: R2-P, B-P2, B-P1. PART 7 launches B-P3, R2-C, B-MIX as these finish (max 3 at once).
   Lesson: a PreToolUse hook refuses any bash command containing the text "sleep N", even inside a heredoc brief: write briefs with Write.
 
 ## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
