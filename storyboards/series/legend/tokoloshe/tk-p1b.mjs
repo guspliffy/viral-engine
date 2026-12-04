@@ -32,7 +32,7 @@ const s7 = (u, x) => {
   const ch = K.TP.girl({ light: "MOON", t: T }), up = 1 - E((T - 23.80) / 0.80), p = footPose(K, up, T);
   const a0 = { u: 20, owner: "girl-asleep_foot", flip: true, rot: -90 }, at = putFoot(K, ch, footPose(K, 0, 0), a0, FOOT7);
   const bl = T < 24.90 ? 1 : 1 - K.lin((T - 24.90) / 0.10), pu = 0.6 * (1 - K.lin((T - 24.90) / 0.40));   // blink 1 -> 0 in 3 frames; the pupils narrow by 25.30
-  const eyes = eyesLid(K, { x: 760, y: 1000 }, { gap: 300, disc: 40, socket: 80, vis: 0.15, halo: 0.25, look: [-10, -20], pupil: pu }, bl);
+  const eyes = eyesLid(K, { x: 760, y: 1000 }, { gap: 300, disc: 40, socket: 80, vis: 0.5, halo: 0.25, look: [-10, -20], pupil: pu }, bl);
   return K.page(r.back + r.moon + r.front + eyes + K.TP.drawFigure(ch, p, at) + r.light + K.fin());   // foot + eyes in front of the rail: the foot hangs over the near side of the mattress edge, so both eyes stay readable
 };
 push({ id: "7", at: 21.40, end: 25.40, fn: s7, cap: cap(430, "Now one corner stood low...|and her foot slid over the edge."),
@@ -95,19 +95,28 @@ const bedtop = (x, o) => {
   const a0 = { x: 0, y: 0, u: 6, yaw: o.yaw, owner: "girl-whisper" }, pv = K.TP.joints(ch, p, a0).Jp.pelvis, at = { ...a0, x: o.gx - pv[0], y: o.gy - 87 * 6 - pv[1] };
   faceOf(K, ch, p, at);
   const rock = o.rock ?? 0;
-  return K.page(`<g transform="translate(0 ${rock.toFixed(2)})">${r.back + r.moon}<g opacity="${(o.dentA ?? 1).toFixed(3)}">${K.TC.dent({ x: o.dx, y: o.dy, k: 11, squash: 0.55, t0: 31.95, fists: o.fists !== false, tail: false }, T)}</g>${K.TP.drawFigure(ch, p, at)}${r.front}</g>` + r.light + K.fin());
+  // the legs go UNDER the blanket: a convex mound around hem -> knees -> ankles -> toes (from the pose's own joints), filled with the bed's own back layer lifted 26 px, outlined on top
+  const J = K.TP.joints(ch, p, at).Jp, ext = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  const pts = []; for (const s of ["L", "R"]) { const kn = J["knee" + s], an = J["ankle" + s], hp = J["hip" + s]; for (const q of [ext(hp, kn, 0.55), kn, an, ext(kn, an, 1.55)]) pts.push([q[0], q[1] - 48], [q[0], q[1] + 38], [q[0] + 30, q[1] - 10]); }
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o2, a, b) => (a[0] - o2[0]) * (b[1] - o2[1]) - (a[1] - o2[1]) * (b[0] - o2[0]), lo = [], up = [];
+  for (const q of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  const hull = [...lo.slice(0, -1), ...up.slice(0, -1)], hd = "M" + hull.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + "Z";
+  const Mc = K.LK.M, mound = `<path d="${hd}" fill="${Mc.blanketG}" stroke="${Mc.ink}" stroke-width="4" stroke-linejoin="round" opacity=".97"/><path d="${hd}" fill="none" stroke="${Mc.blanketGT}" stroke-width="22" stroke-linejoin="round" opacity=".5" transform="translate(0 14)" clip-path="url(#mound${o.id})"/><defs><clipPath id="mound${o.id}"><path d="${hd}"/></clipPath></defs>`;
+  return K.page(`<g transform="translate(0 ${rock.toFixed(2)})">${r.back + r.moon}<g opacity="${(o.dentA ?? 1).toFixed(3)}">${K.TC.dent({ x: o.dx, y: o.dy, k: 11, squash: 0.55, t0: 31.95, fists: o.fists !== false, tail: false }, T)}</g>${K.TP.drawFigure(ch, p, at)}${mound}${r.front}</g>` + r.light + K.fin());
 };
 const s11 = (u, x) => {
   const { K } = x, T = x.t, E = K.E;
   const sink = E((T - 31.95) / 0.35), op = E((T - 32.60) / 0.20);   // the dent sinks 31.95-32.30; the eyes snap open 32.60-32.80 (open 0 -> 1.2), head lifts 8 px
   const rock = T >= 31.95 && T < 32.30 ? 6 * Math.sin(Math.PI * (T - 31.95) / 0.35) * (1 - (T - 31.95) / 0.35) : 0;   // the bed rocks 6 px
-  return bedtop(x, { expr: { open: 1.2 * op, brow: 0.8 }, gx: 476, gy: 1810 - 8 * op, yaw: 0, dx: 273, dy: 1398, dentA: sink, rock });
+  return bedtop(x, { id: "11", expr: { open: 1.2 * op, brow: 0.8 }, gx: 476, gy: 1810 - 8 * op, yaw: 0, dx: 273, dy: 1398, dentA: sink, rock });
 };
 push({ id: "11", at: 31.90, end: 33.10, fn: s11, cap: null, cam: (u, x) => ({ z: 1.00 + 0.03 * x.K.E((u - 0.70) / 0.50), cx: 420, cy: 1300 }) });
 const GOGO_LOOK = [2700, 1649];   // A.gogoHead, off-frame right
 const s12a = (u, x) => {
   const { K } = x, T = x.t, E = K.E, w = E(u / 1.10);
-  return bedtop(x, { expr: { open: 1.2, brow: 0.9, talk: T >= 33.20 && T < 33.51 ? 0.6 : 0 }, lookAt: GOGO_LOOK, gx: 476 + 6 * E((T - 33.20) / 0.30), gy: 1802, yaw: 40,
+  return bedtop(x, { id: "12a", expr: { open: 1.2, brow: 0.9, talk: T >= 33.20 && T < 33.51 ? 0.6 : 0 }, lookAt: GOGO_LOOK, gx: 476 + 6 * E((T - 33.20) / 0.30), gy: 1802, yaw: 40,
     dx: K.lerp(273, 360, w), dy: K.lerp(1398, 1340, w) });
 };
 push({ id: "12a", at: 33.10, end: 34.20, fn: s12a, cap: cap(430, "Gogo..."), cam: (u) => ({ z: 1.10 + 0.022 * u / 1.1, cx: 450, cy: 1320 }) });
@@ -126,7 +135,7 @@ push({ id: "12b", at: 34.20, end: 35.20, fn: s12b, cap: cap(430, "Her gogo|didn'
     return { z: c.z * (1 + 0.06 * w), cx: c.cx + (h[0] - c.cx) * 0.4 * w, cy: c.cy + (h[1] - c.cy) * 0.4 * w }; } });
 const s12c = (u, x) => {
   const { K } = x, T = x.t, E = K.E, w = E(u / 0.80);
-  return bedtop(x, { expr: { open: 1.2, brow: 0.9, talk: T >= 35.30 && T < 35.70 ? 0.3 : 0 }, lookAt: GOGO_LOOK, gx: 482, gy: 1802, yaw: 40, dx: K.lerp(360, 430, w), dy: K.lerp(1340, 1290, w) });
+  return bedtop(x, { id: "12c", expr: { open: 1.2, brow: 0.9, talk: T >= 35.30 && T < 35.70 ? 0.3 : 0 }, lookAt: GOGO_LOOK, gx: 482, gy: 1802, yaw: 40, dx: K.lerp(360, 430, w), dy: K.lerp(1340, 1290, w) });
 };
 push({ id: "12c", at: 35.20, end: 36.00, fn: s12c, cap: cap(430), cam: () => ({ z: 1.00, cx: 440, cy: 1300 }) });
 // shot 12
