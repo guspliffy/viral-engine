@@ -1,5 +1,13 @@
 # NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
 
+## STATE part 7 (thread "Render and deliver Tokoloshe video", 4 Dec from ~15:53 Berlin; builders append B-P3a/B-MIX bullets here)
+- DIRECTOR part 7: cloud-setup ran, voices copied to out/legend-tokoloshe/voice (part 7 container). Launched B-P3 (Sonnet) then narrowed it to
+  shots 25-30 = tk-p3a.mjs + wip-p3/FINDINGS.md (bullet "B-P3a"); B-MIX (Sonnet, tk-mix.mjs + tk-cues.json + SOUND.md -> out/.../mix.wav).
+  tk-p3.mjs = director glue (p3a 65.30-80.90 + p3b 80.90-96.20, placeholders for a missing half). NOT launched: R2-C (creature items 4 + 10;
+  Opus launch refused by the agent-model hook, needs opus-ok in Jonny's words or Sonnet), B-P3b (shots 31-36).
+  PAUSE ~15:56 Berlin (Jonny: fix the builder brief first; let running builders finish so nothing is lost): no new builders until the
+  builder-brief fix is merged. After it: launch B-P3b + R2-C on the fixed brief, then checks, farm render 1x, mix mux, speed 1.08x, delivery.
+
 ## STATE part 6 (thread "Finish Tokoloshe board and render", 4 Dec from 15:43 Berlin; builders append R2-*/B-* bullets here)
 - R2-P people PASS (people lib): P1 asleep_foot curl 1 = hanging R leg (thigh toward head + viewer, shin straight down; page hip 349,793 knee 484,868 ankle 484,1129 toe 532,1270 at FRAME0 x -228 y 745 u 9.3). P2 caught/held legs hip 150 / knee 165 / foot 45 (o.lh/lk/lf) so shin + foot sit on the mattress line, gogo catch hands = px round the girl's ribs (pair), gogo asleep hand on the chest. P3 moon/dark limbs: one 1 u crescent rim on the lit side (mask, dimmer on far limbs), girl legW 8/7/5.8, armW 7/6/5. armcheck + handcheck 0 FAIL (poses, gogo).
 - R2-S S3 + D2 PASS (combined-sheets.mjs): frame 0 hFrame0 numbers (printed by the generator, from P1 asleep_foot curl 1): head 900,680; shin x 484-532 (ankle 484,1129, toe 532,1270); sole y 1270; arm0 claw tip 532,1315 = 45 px under the toe, same x; the hanging leg is redrawn over the hem, nothing else under it. NOTE the foot is dark on the dark floor in NIGHT (people lib colour, not mine). hHero now = the F1 hero (view front, yaw 62, pitch 9, persp 70, rim lamp, hiss pose), width 940 px, centred x 540, low at y 1560. Full combined-sheets run: all 12 frames L 23-42 %.
