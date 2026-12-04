@@ -36,6 +36,10 @@
   (node tools/svg2d/farm.mjs storyboards/series/legend/adze/board.mjs --name adze) -> speed.mjs (1.08x default) ->
   deliver ONE subtitled mp4 to /mnt/project-files/videos/folklore-legend/adze/final/ + post pack (#folklore #animation
   #adze) -> improvement loop (ledger row, verdict, one fix PR: read-lines.py length guard).
+- SOL FIXES: P1 294c2e7 (13/16; open 5 elbow, 15 hand pop 36.11, 16 clip edge), P3 next commit (open: 15 door hinge
+  side 32->33 = yard door leaf on the right in the lib: mirror the yard view or move the leaf; 16 mother's eye bulge
+  in 34; 8 legs per step; 17 partial), P2 fixer still running at hand-off time if not committed. strips.mjs crashed on
+  the p3 window render (Node error): check before the whole-film strips.
 - Loop candidate: read-lines.py has no length guard (L29 24 s for 7 words passed Whisper): retry when a take runs > 2x
   its words' end.
 
