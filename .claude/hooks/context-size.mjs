@@ -42,8 +42,7 @@ try {
       `CONTEXT ${k}k (report line ${Math.round(LINE / 1000)}k, docs/rules/cost.md "The report"): every step now re-reads ${k}k. ` +
       `Before more work: write the report (NOTES.md STATE block: decisions, open items, files + line ranges, cost so far ` +
       `from get_session), then run the rest of the phase from the report as cost.md says, not from this conversation. ` +
-      `Autocompact (CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40) summarises this thread at ~192k, so anything not in NOTES.md ` +
-      `by then is lost.`
+      `At 200k this thread may not start new agents (agent-context.mjs), so write the report before then.`
     );
   }
 } catch { /* never block a turn */ }
