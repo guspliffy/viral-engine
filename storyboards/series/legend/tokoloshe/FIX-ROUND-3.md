@@ -20,3 +20,4 @@ the creature's hand. 3 shot 19: PROP_POP stone 51.32-52.07. + any F-CHECK FAIL i
 - X-P3 now also owns tk-p3b.mjs (B-P3b done): shot 36 move the crop/camera DOWN (smallest move) so the drop, runoff and puddle are in frame and the drop is visible at u 1.25 (spec CHECK). Shot 31: bed post across the girl's face = move her or the crop slightly so the face is clear.
 - X-P1: FACE_EDGE FAIL in shot 4b (precheck).
 - X-P3: FACE_EDGE FAIL in shot 29a; PROP_POP in 28a.
+- X-P2a (PART 8, owns tk-p2a.mjs; B-P2c done): 13a mitten hand target +12 px x to clear the lamp glass; shot 18 shoulder at the hem line y 60-120 (spec u 20 check) via arm length / placement.
