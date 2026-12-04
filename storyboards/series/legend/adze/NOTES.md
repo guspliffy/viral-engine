@@ -1,5 +1,18 @@
 # NOTES: legend-adze (The Adze, Ewe folklore, Ghana)
 
+## STATE delivery (thread "Deliver Adze folklore video", 4 Dec ~03:00 Berlin; read this first)
+- DELIVERED: /mnt/project-files/videos/folklore-legend/adze/final/adze-final.mp4 (one subtitled file, 86.3 s at 1.08x,
+  timeline 93.24 s). Farm renders: run 47244481440 (9ba8033's parent 3a244ec) and 47246324206 (9ba8033), 7.6 min each.
+- 9ba8033: adze-mix.mjs SFX2 + SFX3 (P2 spec SOUND rows re-based on real shot starts; SOUND-P3.md rows; stand-ins
+  ad-clay-smash = hs-cup-break, ad-slurp = sip pitched down; 130 inputs, all present); shots 15-16 jar hands at u 30,
+  one figure + its mirror (were two u 46 fists and an arm over the jar).
+- Precheck on the final: 0 FAIL (armcheck 167, handcheck 44, motioncheck 44, cutcheck 23 WARN; LOOK FIRST 1 = the red
+  flash on "drinks", intended). Known, left: shot 11 boy's lying pose reads twisted at phone size.
+- Cover: A (true shape over the children) + B (face in the jar) painted on 6JGB9 in
+  D:\viral engine\codex-image-trial\out\cover-adze\ (pack: orphan branch tmp-cover-adze); NOT fetched yet (folder
+  card waits for Jonny), then letter THE / ADZE with tools/cover-title.py into /mnt/project-files/covers/legend/adze/.
+- Loop: ledger row 99 + fix PR #482 (read-lines.py voice length guard) waits for "add them".
+
 ## STATE part 2 (thread "Finish Adze folklore video", 4 Dec ~01:30 Berlin; read this first)
 - Done: FIX-PEOPLE-1 12/12 (6d914b5), FIX-SETS-1 8/8 (79d9c41), voices (lines.json; out/legend-adze/vo L01-L29 + words.json,
   74.0 s speech at x1.15; copies /mnt/project-files/videos/folklore-legend/adze/vo/; L29 first take ran 24 s of junk after the
