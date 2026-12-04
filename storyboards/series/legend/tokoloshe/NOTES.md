@@ -1,0 +1,161 @@
+# NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
+
+## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
+- ROOT BUG found + fixed: LK.clamp takes ONE argument (0..1). The r3 creature lib called clamp(v, lo, hi), so every secAt() collapsed to the neck
+  (mane, ribs, blotches, rotted patch all piled on the shoulders) and the ink width was capped at 1 px. A local 3-argument clamp now sits in TC.
+- Item 1 PASS, ba140ce: Catmull-Rom tube torso (no straight planes), belly sags, spine arches to the hips, slim tail root; 7 rib arcs; 11 seeded
+  bruise blotches; pink rotted patch with 4 dark holes; black spike mane from the skull crown to the hips with 7 wavy weed strands; pink 6-ray
+  fin frill behind the hinge (folded at rest, fanned on flare); long slender snout 17.8 u with an overbite; needle teeth along the whole mouth
+  line (shut too); small eyes = pale ring + pinpoint pupil; brow ridge removed (care rule); jaw + belly + tail drips.
+- Item 2 PASS, ef9deae: each limb = one curved muscular outline (thick upper arm / thigh, bony point on the outside of the bend, crease inside,
+  thin wrist), no caps, no sticks; crocodile poles (elbows out + back, knees out + forward); feet = flat splayed webbed fans, 8 u.
+- Item 3 OPEN (not started): pose cells not walked after the new body. creature-poses.png renders but is unreviewed. armcheck: 39 findings,
+  ELBOW_UP warns on the poses sheet (the new out-turned elbows sit above the shoulder in some poses); hero 55 % not re-measured; handcheck
+  and contactcheck not run. Hiss arm targets moved to [-3, 2.4, 13] / [-1, 2.4, -13]; other pose targets unchanged.
+- Still off: front view, the snout points at the lens and reads as a long face with two eyes; the head close-ups are dark (shade wedge);
+  limb root ends show as round shoulder masses over the torso.
+
+## STATE part 4 (thread "Finish Tokoloshe sets and board", 4 Dec ~15:00-15:40 Berlin; report at 150k; PART 5 starts HERE)
+- Jonny 15:02 Berlin, card "Who should rebuild the Tokoloshe creature after two weak Sonnet rounds?" -> "Opus senior builder".
+  Director's read of T4 r2 vs ref/tokoloshe-look-1-creature-r2.jpg: tube limbs with round joint caps, small flat head + pink tongue
+  (front view reads cute/bug), crude tail fin, no mane / ribs / needle-teeth row / drips. T4 r3 ON OPUS (builder, model opus,
+  `opus-ok:` line with Jonny's words) RUNNING at hand-off: redraws body side/q3/front/back to Sol's silhouette (long low eel body,
+  head below shoulders, black spike mane + weed + reed, ribs, needle teeth shut too, hooked black claws), then head gape, arm0
+  measured, hands 26, hero 55 %, items 3-5. Same API. Its report lands in "STATE part 3" above the PART 4 line (pull first).
+  It works uncommitted in /home/user/viral-engine of the part-4 container: its pushes are the source of truth.
+- DONE this thread (reports in STATE part 3): T2b 3d21f9e (gogo views, sets-b), T3b 38f97cd (people action poses + pairs),
+  T6 combined 2402fac (combined-heroes/-states; RE-RUN after T4 r3), T2c 117c73a (morning + nest, sets-c).
+- Director glance (half size): sets-b painterly + Sol colours, OK for the Fable check; people poses fine standing, lying poses
+  (asleep_foot, fan, snatch) stiff; T6 flags a SCALE CONFLICT: FRAME0 bed only 91.6 u long at k 9.3 so a 138 u girl drew at u 5.4:
+  the Fable check must settle bed length vs girl (DESIGN-SETS floor plan) before any board.
+- T4 r3 (Opus) ENDED at 172k WITHOUT a report; its local WIP commit a3434dc ("creature rig rewrite, WIP unrendered") was pushed by
+  the director (d6c9fe1). Sheets render. Director glance: silhouette now long + low with head below shoulders, mane, weed, reed, needle
+  teeth shut / hiss / gape (much closer to Sol); still boxy flat body planes, stick limbs with joint caps, no ribs/blotches/drips, front
+  view reads robotic; arm0 + brick hand drawn. PART 5: one more Opus creature round (2-3 items: body skin + ribs + blotches + drips,
+  organic limbs, then poses 3-5) BEFORE the Fable check, or let Fable judge this pass first (director's pick: one Opus round first).
+- PART 5 THREAD starts with: git pull; wait for / read the T4 r3 report; re-run combined-sheets.mjs; ONE Fable check
+  (creative-director, Fable 5.2) on combined-heroes + combined-states + creature-turn/poses + people-poses/gogo + sets-a/b/c
+  (half-size previews, judged against ref/*-r2.jpg + look-5; output FABLE-CHECK.md numbered); then ONE fix round as small builders
+  (2-3 items each, max 3 at once): Fable items + the OPEN lists above (T2a items 3-5 tilt/ladle/shoes, T2b 3 dark cells,
+  T2c stone mushroom/nest fullness/NEST-X L, T3b pairs + lying poses). Then shot spec by part (2 helpers, ~18 shots each,
+  docs/templates/SHOT-SPEC.md, cost.md "locked story is the skeleton") -> board by part -> farm render 1.08x -> delivery.
+- Cost note: Sonnet builders this thread used 124-129k each for 4-5 items; keep briefs to 2-3 items.
+
+## STATE part 3 (thread "Build Tokoloshe sets and board", 4 Dec ~14:25-15:10 Berlin; next thread starts HERE)
+- Look LOCKED (Jonny 14:21 Berlin, r2 images 1-4 + round-1 nest 5). Nothing new from Jonny in this thread.
+- DONE: DESIGN-SETS.md (Opus helper, 126f137): palette from Sol (section 0), floor plan, light states NIGHT/MOON/LAMP/DARK/
+  YARD/RELIEF/MORNING/NEST, props px, 20 flat views by shot (section 3), grade, NOT list, 4 open questions (broom follows Sol:
+  long handle; shots 6 + 30 need LEGS + WINDOW framings; shot 28 = YARD; size conflicts resolved).
+- DONE: builder briefs TASK-T1-LOOK, T2A/T2B/T2C-SETS, T3-PEOPLE (split T3a/T3b note at top), T4-CREATURE (5d8ee52).
+- DONE: T1 look module tools/svg2d/lib/legend-tokoloshe-look.mjs + look-sheet.mjs (abeb7f3): 193 M keys, names in the lib header
+  (section 0 had none), sheet out/legend-tokoloshe/sheets/look.png L 41-54 %, reads warm relief -> drained threat. Director looked: OK.
+- T3 round 1 BLOCKED at the context cap (read the 80 KB adze people lib whole), nothing committed -> T3a relaunched (cp + edit in place).
+- ROUND 1 of T2a + T4 also hit the 160k builder cap (reading big libs + full-size refs): T2a WIP 749e120 (props + beds code, unrendered),
+  T4 nothing. Briefs now carry ROUND 2 sections with strict context rules (cp + edit, preview.mjs half-size refs, grep sections).
+- T3a round 1 also capped: chunks + SPLICE-PLAN in wip-people/ (pushed). RUNNING (~15:25 Berlin): T2a round 2a (views FRAME0/UNDER/LEGS/MOUTH + sets-sheets.mjs), T3a round 2 (splice from wip-people/),
+  T4 round 2 (creature body + close parts, 2D like adze; pushes itself). Director answer for T4: arms ~11+15+12 u, legs 13+16 u
+  (24 u arms cannot plant on a 44 u hump): goes to the Fable check. Then: T2a round 2b (WIDE/BUCKET/FLOOR/BEDTOP/PILLOW), T4 round 3
+  (items 3-5; a 3rd failure -> Opus senior builder needs Jonny's words, cost.md), T2b, T2c, T3b.
+- T2a round 2a DONE 45663ca: FRAME0, UNDER, LEGS, MOUTH + props cell (sets-a.png, every cell L >= 22 %, near-black <= 5.5 %).
+  Director looked: painterly, Sol colours, reads as the room; Fable check judges detail. RUNNING at hand-off (~15:35 Berlin), each
+  commits AND pushes itself: T2a round 2b (WIDE/BUCKET/FLOOR/BEDTOP/PILLOW + tilt/ladle/shoes fixes), T3a round 2 (people splice),
+  T4 round 2 (creature items 1-2). The part-3 thread relays their reports into this block when they land.
+- T3a round 2 DONE (pushed): people lib spliced (flip, free legs, arm aim, wet streaks), stone/brick/broom props, girl 9 poses
+  (stand, bare_feet, asleep_foot, fan, whisper, wick, blanket_fling, sees_dent, kick) + gogo stand; sheets people-turn.png +
+  people-poses.png. armcheck 8 WARN ARM_SHORT (girl arms 1.67 head heights from DESIGN-PEOPLE proportions: Fable check decides);
+  handcheck 0. OPEN: seated poses sit at root y 22 (builder says a mattress ~17 u up: CHECK against the 84 u bed top on the board);
+  asleep_foot foot and fan knee not looked at. NEXT: T3b (items 3-4 + pair poses).
+- T4 round 2 PARTIAL a9aab36 (pushed): TC.body(pose,{view q3|side|front|back,k,facing,vis,wet},t) 2D, TC.hand/arm0/eyes/head/hands/
+  measure; sheets creature-turn.png + creature-poses.png (shots 1, 2, 4, 25, 26). Its own OPEN list: (1) open-mouth/gape teeth missing,
+  lower jaw reads as a blade; (2) side/3/4 body reads as a LIZARD, not Sol's hook: head small vs hump, near arm + hind leg thin sticks,
+  crude tail fin; (3) frame-0 arm thin + stiff, not measured (480 px arm, 252 px hand); (4) shot-26 gogo fingers brown blobs, claws not
+  resting on them; hero 55 % cell + items 3-5 not done; (5) arm/hand/contact checks not run.
+  THAT IS 2 SONNET ROUNDS on the creature. Playbook: next = Opus senior builder, but agent-model.mjs blocks a builder on Opus without
+  `opus-ok: <Jonny's words>`. PART 4: ask Jonny once with a decision card ("Opus senior builder for the creature" recommended: it is the
+  scary hero he asked to be scarier / a 3rd Sonnet round from a numbered fix list / Fable redraws the proportions first), and run a
+  3rd Sonnet round on the numbered list above meanwhile only if he is away long.
+- T2a round 2b PARTIAL (589f0d6, 1fc4125 pushed): views WIDE, BUCKET, FLOOR, BEDTOP, PILLOW (all cells L 29-38 %, pass). WATCH: it
+  added a pinhole camera mkCam + boxed beds bed3 (DESIGN-SETS says flat paintings; Changeling lesson): fine only if it stays cheap;
+  BEDTOP + PILLOW read boxy, half of BEDTOP is thatch, gogo's bed head off-frame. OPEN items 3-5 with the builder's exact plan:
+  (3) bedSide tiltU option, ang -atan(10.5/90) = 6.7 deg pivot on the far leg + iron extension on the dropped post down to the one-course
+  brick; UNDER passes tiltU 90. (4) ladle in PR.bucket: hung = handle hooked over the rim at (+12..16,-28), down the outside wall to
+  x +16.5, bowl ~y -6; pour = handle end (+16,-76), 30 u handle down-left 60 deg, bowl ~(1,-50), stream from the lip ending 38 u above
+  the floor; update the header pour hand-hold (+14,-52). (5) school shoes toes to the wall: FRAME0 ~(260-340,1440), LEGS ~(800-900,1325).
+- ALL part-3 builders finished; nothing is running. Cost note: every Sonnet builder this thread stopped at 106-150k with work half done;
+  briefs of 5 items are still too big for these libs: give 2-3 items per builder.
+- T2b PARTIAL 3d21f9e (pushed): tools/svg2d/lib/legend-tokoloshe-sets-gogo.mjs (TG: HERO, GAP, GOGO, GOGO-LOW, GOGO-X, WINDOW shut/open/slammed, YARD + TG.stoneArc(t); usage header on top)
+  + sets-gogo-sheets.mjs -> out/legend-tokoloshe/sheets/sets-b.png (15 cells). Items 1-4 built, all render; no hex outside LK.M; near-black <= 8.5 % everywhere.
+  Mean L >= 22 %: PASS hero, gap, gogo, gogo-relief, window, yard; FAIL (still dark) gogo crop 27 (21.6), GOGO-LOW (20.6), GOGO-X (19.2): lift lamp pool / floor patches.
+  OPEN (not looked at full size, one sheet glance only): hero moon polys read as flat glass (Sol's do too, alpha .42-.5), gogo blanket is thin (bedSide 'flat'; people lib adds the body),
+  YARD wall is a dark column, window only 190 px, stone arc not seen at t other than .55; WINDOW slammed brick on the floor not checked. GAP lowers the whole far end for bricksOut (not one corner).
+  armcheck/handcheck/contactcheck n/a (sets only). Next: fix the 3 dark cells, Fable look at sets-b.png.
+- T3b PARTIAL 38f97cd: people lib + sheets (people-poses.png girl 25 cells, people-gogo.png gogo 13 + 4 pairs). DONE: seatY (87 girl / 99 gogo, o.seatY) fixes the seated-on-mattress OPEN; asleep_foot foot/arm/L leg fixed (foot was a spike: lying feet now use the profile shape), fan arm; girl items 3 (brick_slide, brick_sill, snatch, leap_crouch, leap, eyes_stone, stone_up, throw, yank_brick, slam_shutter, shove_brick, understands, held, shake_gogo); gogo item 4 (asleep, jolt, catch, hold, hand_edge, limp, gasp, sweep + broom, at_nest); TP.pair("catch"|"hold"|"shake"|"hug"). armcheck/handcheck: 0 FAIL, 56+9 / 11+9 WARN (ARM_SHORT girl proportions, CROSS, ELBOW_UP, HAND_IN_FACE in pairs). OPEN: pairs are first pass (hold: girl's head beside gogo's, gogo sleeve crosses her; catch girl cropped in the cell; shake/hug crowded), asleep_foot k1 foot hides under the skirt, snatch/yank/slam have no props drawn, gogo limp/asleep need a look at full size, no in-hand proof run for stone/broom.
+- T6 combined DONE 2402fac: storyboards/series/legend/tokoloshe/combined-sheets.mjs -> out/legend-tokoloshe/sheets/combined-heroes.png + combined-states.png (12 cells, 0 placeholders; TM existed). Unsure placements: (1) FRAME0 girl u 5.4 not 9.3 (bed is only 91.6 u long at k 9.3, a 138 u girl does not fit), y 815 (body line lifted 80 px so she lies ON the mattress), head right via at.flip; (2) HERO: no girl drawn (camera is her POV), creature front view k 24 = 55 %, looks washed by the set's big moon wedges; (3) GOGO 25-27: creature side crouch at k 4.4 (tiny, honest scale), gogo under the blanket; (4) YARD girl throw ground 55 (84 puts her head above the window; the sill is 105 u); (5) pairs hold/hug sit on the mattress but gogo's legs dangle oddly; creature crouch in shot 20/22 is only standing by the bricks (no slap, no jump); (6) NIGHT cell = shot 2 UNDER (eyes + hand, no person); MOON = shot 6 WINDOW; NEST state = shot 34b NEST view (feet at (374,942), gogo hem (934,960) guessed from the A gaps); MORNING gogo sweep at x 900 flip, broom rot 35. Creature art will change: re-run the script.
+- T2c PARTIAL (builder, 4 Dec): tools/svg2d/lib/legend-tokoloshe-sets-morning.mjs (TM: views MORNING, NEST, FACE-M, NEST-X; PR.nest/stoneWet/broom, opts pull/drop/broom/stoneScale) + sets-morning-sheets.mjs -> out/legend-tokoloshe/sheets/sets-c.png. All 8 cells L 21-41 %, near-black <= 3.7 %, no hex literals; ONLY nest-x2 (threat .5) L 21.2 FAILS (<22).
+  OPEN for a fresh builder (items 2-4 look): (1) the stone reads as a mushroom (dome + cap + straight ribbon): reshape the boulder + curve the runoff from its right foot; (2) the nest ring is sparse vs Sol look-5 (hollow too empty/dark; more/fuller reeds over the hollow rim, hollow tail more body-shaped); (3) Sol's stone is ~23 u wide vs design 7 u: opts.stoneScale exists (default 1), director decides; (4) NEST-X lift L >= 22 at .5; (5) no in-hand proof needed (nothing held except the broom: board draws it, default off).
+- PART 4 THREAD starts with: git pull; launch T2a items 3-5 (plan above), T2b, T2c (2-3 items per builder); T3b; the creature decision card (above). Max 3 builders at once.
+- NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
+  (people IN the room per light state, frame 0, hero 17, gogo-bed 25-27, nest 35) -> ONE Fable check (creative-director, Fable 5.2)
+  -> one fix round -> shot spec by part (helper per part: 1-12, 13-24, 25-36, from STORY.md shot lines) -> board by part -> checks
+  -> Sol per part on 6JGB9 (RC) -> farm render (farm.mjs, voices via out/legend-tokoloshe/voice from project files tokoloshe/voice/)
+  -> 1.08x -> deliver + post pack (#folklore #animation #tokoloshe) -> loop. Covers in a separate short thread.
+- Voices: copy /mnt/project-files/videos/folklore-legend/tokoloshe/voice/* to out/legend-tokoloshe/voice/ in a new container.
+- Cost lesson for the loop: briefs must tell builders to cp + edit big libs, never read them whole (T3 burned 149k for nothing).
+
+## STATE (build thread "Build Tokoloshe folklore video", 4 Dec 2026 ~13:20 Berlin; builders + helpers read THIS first)
+- Story LOCKED 4 Dec 13:11 Berlin (Jonny): hook O3, ending E1, rest OK; 22 swipe-review fixes in STORY.md. Posted 1.08x.
+- Look: folklore painterly only (Erlking / La Lechuza / Night Marchers), never the crime look, no kit skins.
+- Care: living belief. No witch, no human summoner, no mockery; creature = river creature, never a caricature of a person.
+- Route = Changeling/Adze route: Sol look lock (creature sheet + 4 hero frames + build prompts) -> Jonny OKs once ->
+  look module from legend-erlking/changeling look, people = PORT of the approved Erlking/Changeling people rig, creature
+  by an OPUS senior builder from Sol's prompt, sets as FLAT screen-space paintings from Sol refs (Changeling lesson:
+  3D room projection burned 120k) -> combined sheets -> ONE Fable check -> shot spec by part -> builders -> Sol per part
+  -> farm render (draft = final) -> 1.08x -> deliver + post pack (#folklore #animation #tokoloshe) + loop.
+- COLOURS: every colour from Sol (build-prompt hex, gaps sampled from ref/*.jpg); Fable palette yields to Sol.
+- Files: STORY.md, SWIPE-REVIEW-1.md, lines.json (33 lines; N reaper-ref, G legend-grandma-ref, K zoe-girl-D3),
+  SOL-LOOK-PROMPT.md (@@CREATURE@@/@@PEOPLE@@ filled from Fable), CREATURE-BRIEF.md + DESIGN-PEOPLE.md (Fable).
+- hookcheck: 1 WARN PLACE L02 "In South Africa..." at ~2.7 s: intended, said OVER the threat in the same place (shot 2,
+  eyes under the bed), no cut away. Length est. ~93 s posted.
+- Voices: read in the container (VoxCPM) -> out/legend-tokoloshe/voice (not in git; farm takes them via --extra).
+
+## HAND-OFF (build thread part 1, 4 Dec ~13:45 Berlin, context 175k: next thread starts from HERE)
+- DONE: hookcheck; voices read (33 takes, EXIT 0) -> copied to /mnt/project-files/videos/folklore-legend/tokoloshe/voice/
+  (+ READ-LOG.txt); a new container copies them to out/legend-tokoloshe/voice (no re-read). OPEN voices: Whisper misheard
+  short "Gogo" lines (L10 "Coco", L11, L24 garbage; L02 "Tokoloche"): Jonny's ear decides; if bad, re-read with a "say"
+  map ("Go-go") for L10/L11/L24 only.
+- DONE: Fable CREATURE-BRIEF.md (frog/otter/fish animal; STORY's "old wrinkled face" = toad folds under the jaw, never a
+  human face; reach 62 u toes / 72 u hop -> mattress edge 84 u on full bricks, 73 u with one brick out; beds <=110 u apart)
+  + DESIGN-PEOPLE.md (girl 138 u 1:5 cream nightdress, indigo dot pocket; gogo 158 u stooped, indigo dot doek, rose
+  nightdress, limp = greyer + one slow breath). Fable defaults: no tail, cropped hair.
+- DONE: Sol look lock round 1 on 6JGB9 (RC from this thread, pack orphan tmp-sol-tokoloshe c44a3f1) ->
+  D:\viral engine\out\sol-tokoloshe\ 5 PNG + tokoloshe-build-prompts.md. Re-run asked for images 3 + 4 in 9:16 (4 staged
+  wrong: creature mid-bed, girl at foot) -> RC may still be running; its report lands in the thread.
+- NEXT 1: fetch the 6 files (from a thread that did NOT start RC = coordinator, device_stage_files) into
+  /mnt/project-files/videos/folklore-legend/tokoloshe/design/ + storyboards/series/legend/tokoloshe/ref/ (jpg) ->
+  look card to Jonny (1* use these / 2 repaint one / 3 more). Stop RC after the fetch.
+
+## PART 2 (build thread part 2 "Finish Tokoloshe folklore video", 4 Dec ~13:40 Berlin)
+- NEXT 1 DONE: 5 PNG + build prompts fetched -> /mnt/project-files/videos/folklore-legend/tokoloshe/design/, ref/*.jpg,
+  SOL-BUILD-PROMPTS.md; voices copied to out/legend-tokoloshe/voice; cost hooks installed (cloud-setup.sh).
+- Look card posted (1* use these). Watch-outs: ref 4 bed tilts like a ramp -> build gogo's bed FLAT on its bricks,
+  tip only when the bricks are pulled; creature reads as toad (webbed feet, reed mane, jaw folds).
+- Jonny 13:41 Berlin on round 1: "the tokoloshe could look even scarier and more dangerous" -> Fable creature v2
+  (CREATURE-BRIEF.md v2 + SOL-ROUND2-CREATURE.md: gaunt drowned eel-otter on all fours, head below shoulders, slate-grey
+  corpse skin #66777a, ribs, pinpoint glowing eyes, jaw hinged behind the eyes, needle teeth, black gums, red gills,
+  hooked black claws (3 lobes + thumb), flat eel tail 36 u, rotted flank patch; reach numbers unchanged).
+- Sol round 2 (SOL-LOOK-PROMPT-R2.md, RC on 6JGB9, 13:47-13:59 PC time) -> images 1-4 *-r2.png + SOL-BUILD-PROMPTS-R2.md
+  (ref/*-r2.jpg; project design/). Image 5 (nest) stays round 1. Bed in r2 image 4 is level (fixed).
+  Sol's own misses: sheet hands show 4 claws (spec: 3 lobes + thumb), frame 0 arm short of 1/4 height + lamp brighter
+  than the hand, hero creature 42 % of height (spec 55 %): BUILD from the spec numbers, not the image sizes.
+- LOOK CARD r2 posted 4 Dec ~14:05 Berlin. LOOK LOCKED: Jonny tapped "Use these" 4 Dec 14:21 Berlin (r2 images 1-4 + round-1
+  nest 5). NO sets/builders started yet. HANDED OVER at 165k to a part-3 thread: start at NEXT 2 below.
+- COST so far this thread: Fable creature v2 ~78k subagent tokens; thread at ~160k at card time.
+- ON LOOK OK (same turn, from THIS report, not the conversation): if this thread is past ~170k, hand off to a fresh
+  part-3 thread at once; else NEXT 2 below (sets helper) + NEXT 3 builders. T4 creature builder works from
+  CREATURE-BRIEF v2 + SOL-BUILD-PROMPTS-R2.md + ref/*-r2.jpg (round-1 creature refs are OUT).
+
+## NEXT (in order)
+2. On look OK (same turn): DESIGN-SETS.md (Opus helper): round thatched house interior (two iron beds on bricks, enamel
+   bucket + ladle, paraffin lamp, wooden shutter window, grass mat), moonlit yard + river reeds, morning light state.
+3. Builders: T1 look module, T2 sets, T3 people port (girl ~10, gogo), T4 creature (Opus senior). Max 3 at once.
+4. Combined sheets -> ONE Fable check -> one fix round -> shot spec by part (3 parts: 1-12, 13-24, 25-36).
