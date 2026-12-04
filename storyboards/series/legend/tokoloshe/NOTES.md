@@ -41,6 +41,13 @@
   ELBOW_UP, PROP_POP stone 51.32-52.07) not fixed. Learned: board-render --cache <own dir> (shared .shotcache ENOENT); probe(t) lists faces.
   DIRECTOR: 23 face wins (fist where it lands, in frame). 24 the creature must reach her hand: use the "climb" pose / bigger k so its claw tip
   ends within 30 px of gogo's hand_edge fingertip where that lands (514,1287).
+- DIRECTOR part 7 HAND-OFF PLAN (~16:30 Berlin, 184k; this thread cannot start agents past 200k): RUNNING in the part-7 container (part 7
+  pushes their commits + writes their bullets as they report): B-P2c (tk-p2a 13-18), B-P3b (tk-p3b 31-36), F-CHECK1 (checks P1 + P3a, edits
+  nothing), fix round FIX-ROUND-3.md X-P1 / X-P2 / X-P3, B-SND (sa3 servers up, recipes-tokoloshe.json committed, 33 takes generating
+  ~150 s each under load into scratchpad raw-tl, then pick.py + tk-mix.mjs). PART 8 (short, starts on part 7's "fixes pushed" note): FINISH.md
+  F-CHECK on the whole board (any FAIL in tk-p2a/tk-p3b = one small builder each), then F-RENDER (farm 1x, mux, 1.08x, one subtitled
+  version) + F-DELIVER (post pack, SOUND.md times, L24, snout note, ledger + improvement loop). If B-SND has not landed by render time, ship
+  the stand-in mix and say so; covers = separate short thread.
 - DIRECTOR part 7 REPORT (~16:08 Berlin, at 153k): RUNNING: B-P1a (tk-p1a 1-6), B-P1b (tk-p1b 7-12), B-P2c (tk-p2a 13-18 + decisions),
   B-P2d (tk-p2b 22 fix, 23, 24), B-P3b (tk-p3b 31-36), R2-C (creature 4+10, Sonnet), R2-P2 (asleep_foot k). Builders commit locally, NEVER
   push: director pushes (git fetch; git rebase --autostash origin/legend-tokoloshe; push HEAD:legend-tokoloshe). Glue files tk-p1/p2/p3.mjs.
