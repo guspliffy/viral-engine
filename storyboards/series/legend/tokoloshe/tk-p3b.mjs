@@ -59,10 +59,19 @@ push({ id: "33", at: 85.10, end: 87.90, cap: cap(540, 430, 940, "Her broom pulle
 // ====================================================================== SHOT 34
 push({ id: "34a", at: 87.90, end: 89.60, cap: cap(540, 430, 940, "It had been living|under her bed,|all along."),
   cam: (u, x) => ({ z: 1 + 0.06 * x.K.lin(u / 1.7), cx: 540, cy: 960 }),
-  fn: (u, x) => x.K.hold("34a TODO") });
+  fn: (u, x) => {
+    const { K } = x, T = x.t, { E, lin } = K, { TP } = K;
+    return K.tmView("FACE-M", { state: "MORNING", threat: 0.1 * lin(u / 1.7) }, () => {
+      const hch = TP.girl({ light: "MORNING", lampSide: -1, t: T }), hp = TP.pose("girl", "understands", T, { k: E((u - 0.2) / 1.2), at: { yaw: -30 } });
+      hp.expr = { ...hp.expr, look: -0.7, lookY: 0.8 };   // eyes down-left toward the nest, u 0-1.7
+      const c0 = TP.faceAt(hch, hp, { x: 0, y: 0, u: 24, owner: "girl" }).cheek, at = { x: 470 - c0[0], y: 900 - c0[1], u: 24, owner: "girl" };   // x / y solved so the face lands at (470, 900)
+      K.face(470, 900, 150);
+      return TP.drawFigure(hch, hp, at);
+    });
+  } });
 push({ id: "34b", at: 89.60, end: 91.30, cap: cap(540, 430, 940),
   cam: (u, x) => box(FULL, [222, 731, 862, 1869], x.K.E(u / 1.7)),
-  fn: (u, x) => x.K.hold("34b TODO") });
+  fn: (u, x) => nestView(x, 0.1, 1, 0, 1, false) });
 
 // ====================================================================== SHOT 35
 push({ id: "35", at: 91.30, end: 94.10, cap: cap(540, 430, 940, "And in the nest|lay the stone|she threw."),
