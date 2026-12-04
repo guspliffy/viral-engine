@@ -13,6 +13,11 @@
 - Director glance (half size): sets-b painterly + Sol colours, OK for the Fable check; people poses fine standing, lying poses
   (asleep_foot, fan, snatch) stiff; T6 flags a SCALE CONFLICT: FRAME0 bed only 91.6 u long at k 9.3 so a 138 u girl drew at u 5.4:
   the Fable check must settle bed length vs girl (DESIGN-SETS floor plan) before any board.
+- T4 r3 (Opus) ENDED at 172k WITHOUT a report; its local WIP commit a3434dc ("creature rig rewrite, WIP unrendered") was pushed by
+  the director (d6c9fe1). Sheets render. Director glance: silhouette now long + low with head below shoulders, mane, weed, reed, needle
+  teeth shut / hiss / gape (much closer to Sol); still boxy flat body planes, stick limbs with joint caps, no ribs/blotches/drips, front
+  view reads robotic; arm0 + brick hand drawn. PART 5: one more Opus creature round (2-3 items: body skin + ribs + blotches + drips,
+  organic limbs, then poses 3-5) BEFORE the Fable check, or let Fable judge this pass first (director's pick: one Opus round first).
 - PART 5 THREAD starts with: git pull; wait for / read the T4 r3 report; re-run combined-sheets.mjs; ONE Fable check
   (creative-director, Fable 5.2) on combined-heroes + combined-states + creature-turn/poses + people-poses/gogo + sets-a/b/c
   (half-size previews, judged against ref/*-r2.jpg + look-5; output FABLE-CHECK.md numbered); then ONE fix round as small builders
