@@ -37,11 +37,40 @@ const s7 = (u, x) => {
 };
 push({ id: "7", at: 21.40, end: 25.40, fn: s7, cap: cap(430, "Now one corner stood low...|and her foot slid over the edge."),
   cam: (u, x) => { const w = x.K.lin(u / 4.0); return { z: 1.00 + 0.25 * w, cx: 540 + 120 * w, cy: 700 }; } });
-// shot 8
-push({ id: "8a", at: 25.40, end: 26.90, fn: ph("8a"), cap: null, cam: (u) => ({ z: 1.15 + 0.02 * u / 1.5, cx: 600, cy: 1000 }) });
-push({ id: "8b", at: 26.90, end: 28.00, fn: ph("8b"), cap: null, cam: (u, x) => { const w = x.K.lin(u / 1.1); return { z: 1.00 + 0.06 * w, cx: 500 + 120 * w, cy: 1280 }; } });
-// shot 9
-push({ id: "9", at: 28.00, end: 30.10, fn: ph("9"), cap: cap(430, "First,|it drank."),
+// prints that are born by T: TC.prints draws every pt it gets, so the pts / born lists are cut to the ones already born
+const printsAt = (K, st, T) => { const n = st.born.filter((b) => T >= b).length; return n ? K.TC.prints({ ...st, pts: st.pts.slice(0, n), born: st.born.slice(0, n) }, T) : ""; };
+
+// ====================================================================== SHOT 8a / 8b   25.40-26.90 / 26.90-28.00
+const P8A = { pts: [[560, 1180, 95], [600, 1260, 95], [565, 1340, 95], [605, 1420, 95], [590, 1500, 95]], k: 14, squash: 0.5, born: [25.50, 25.80, 26.10, 26.40, 26.40] };
+const s8a = (u, x) => {
+  const { K } = x, T = x.t;
+  const r = K.lay(K.TS, "UNDER", { state: "MOON", threat: 0.45, bricksOut: 1, t: K.clamp((T - 21.40) / 4) });
+  const ch = K.TP.girl({ light: "MOON", t: T }), tw = T < 26.40 ? 0 : T < 26.60 ? 0.08 * K.lin((T - 26.40) / 0.20) : T < 26.80 ? 0.08 * (1 - K.lin((T - 26.60) / 0.20)) : 0;   // 26.40-26.80 the toes twitch k 0 -> .08 -> 0
+  const p = footPose(K, tw, T), a0 = { u: 20, owner: "girl-asleep_foot", flip: true, rot: -90 }, at = putFoot(K, ch, footPose(K, 0, 0), a0, FOOT7);
+  return K.page(r.back + r.moon + printsAt(K, P8A, T) + r.front + K.TP.drawFigure(ch, p, at) + r.light + K.fin());
+};
+push({ id: "8a", at: 25.40, end: 26.90, fn: s8a, cap: null, cam: (u) => ({ z: 1.15 + 0.0230 * u / 1.5, cx: 600, cy: 1000 }) });
+const P8B = { pts: [[230, 1300, 0], [380, 1290, 0], [530, 1305, 0], [680, 1290, 0]], k: 14, squash: 0.5, born: [26.95, 27.20, 27.45, 27.70], drag: true };
+const s8b = (u, x) => {
+  const { K } = x, T = x.t;
+  const r = K.lay(K.TS, "FLOOR", { state: "MOON", threat: 0.45, prints: 0 });
+  return K.page(r.back + r.moon + printsAt(K, P8B, T) + r.front + r.light + K.fin());
+};
+push({ id: "8b", at: 26.90, end: 28.00, fn: s8b, cap: null, cam: (u, x) => { const w = x.K.lin(u / 1.1); return { z: 1.00 + 0.06 * w, cx: 500 + 120 * w, cy: 1280 }; } });
+
+// ====================================================================== SHOT 9   28.00-30.10  (TS BUCKET MOON .5, rings 1; M3 fallback: the hung ladle crossfades into the poured one)
+const s9 = (u, x) => {
+  const { K } = x, T = x.t, E = K.E, TC = K.TC;
+  const r0 = K.lay(K.TS, "BUCKET", { state: "MOON", threat: 0.5, rings: 1, pour: 0 }), r1 = K.lay(K.TS, "BUCKET", { state: "MOON", threat: 0.5, rings: 1, pour: 1 });
+  const g = E((T - 28.50) / 0.40), stream = T >= 28.90 && T < 29.70;   // 28.50-28.90 the ladle tips (crossfade); 28.90-29.70 the stream; 29.70 it stops, the ladle hangs tipped
+  // pour layer: the whole layer while the stream runs; else two clips that leave out the stream column (x 922-942)
+  const pour = stream ? r1.back : K.clip("c9a", [0, 0, 922, 1920], r1.back) + K.clip("c9b", [942, 0, 1080, 1920], r1.back);
+  // the stream end bulges on each gulp (29.20, 29.55): a bead swells at the stream's end (932.6, 838)
+  const gu = [29.20, 29.55].reduce((m, t0) => Math.max(m, T >= t0 && T < t0 + 0.2 ? Math.sin(Math.PI * (T - t0) / 0.2) : 0), 0);
+  const bulge = stream && gu > 0 ? `<ellipse cx="932.5" cy="840" rx="${(4 + 5 * gu).toFixed(1)}" ry="${(5 + 6 * gu).toFixed(1)}" fill="${K.LK.M.bead}" opacity=".85"/>` : "";
+  return K.page(r0.back + r0.moon + (g > 0 ? `<g opacity="${g.toFixed(3)}">${pour}</g>` : "") + printsAt(K, { pts: [[300, 1600, 0], [470, 1585, 0]], k: 19, squash: 0.5, born: [0, 0] }, T) + bulge + r0.front + r0.light + K.fin());
+};
+push({ id: "9", at: 28.00, end: 30.10, fn: s9, cap: cap(430, "First,|it drank."),
   cam: (u, x) => { const w = x.K.lin(u / 2.1); return { z: 1.00 + 0.10 * w, cx: 640 + 40 * w, cy: 1000 - 140 * w }; } });
 // shot 10
 push({ id: "10", at: 30.10, end: 31.90, fn: ph("10"), cap: cap(430, "Then it came|back for her."),
