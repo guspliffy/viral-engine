@@ -55,6 +55,8 @@
   30b bed corner tilts 30 px (modest), 26b scream + stone 2x glow, 31 pair slides 90 px left (post off her face), 36 camera to the page bottom
   (drop/runoff/puddle in frame at 95.30), 28a stone logged free ('thrown': DIRECTOR OK). Precheck 65.30-96.20: 0 FAIL.
   FIX ROUND DONE + PUSHED ~16:55 Berlin. Whole board: only NO_AUDIO (silent drafts) + openingcheck FAIL left -> part 8 F-CHECK reads openingcheck first.
+- B-SND (Sonnet, 0a1b9ec): all 33 NEW tl-* cues generated (sa3, assets/*/ai), recipes engine/soundgen/recipes-tokoloshe.json; re-mixed
+  mix.wav I -13.9 LUFS, peak -1.6. PART 8: copy /mnt/project-files/videos/folklore-legend/tokoloshe/sound/mix.wav to out/legend-tokoloshe/mix.wav (unheard: Jonny judges at SOUND.md times).
 - DIRECTOR part 7 HAND-OFF PLAN (~16:30 Berlin, 184k; this thread cannot start agents past 200k): RUNNING in the part-7 container (part 7
   pushes their commits + writes their bullets as they report): B-P2c (tk-p2a 13-18), B-P3b (tk-p3b 31-36), F-CHECK1 (checks P1 + P3a, edits
   nothing), fix round FIX-ROUND-3.md X-P1 / X-P2 / X-P3, B-SND (sa3 servers up, recipes-tokoloshe.json committed, 33 takes generating
