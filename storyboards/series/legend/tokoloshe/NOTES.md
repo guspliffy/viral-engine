@@ -21,6 +21,10 @@
   pitch 9 persp 70, 940 px; all 12 combined frames L 23-42 %). OPEN from R2-S: hanging foot dark on the dark NIGHT floor (people lib, give R2-P's
   successor or B-P1 a skin-lift). B-P1 LAUNCHED (tk-p1.mjs + owns the tk.mjs K.hero fix to the hHero opts + re-copy hFrame0). So RUNNING at
   hand-off: R2-P, B-P2, B-P1. PART 7 runs on its own machine: launch B-P3, R2-C, B-MIX right away (max 3 there), pull often.
+  UPDATE ~16:25 Berlin: R2-P DONE (cc5f512: items 7 + 8 + leg). B-P2 CAPPED exploring (nothing built): part 2 SPLIT into tk-p2a.mjs (13-18) +
+  tk-p2b.mjs (19-24), glued by director-owned tk-p2.mjs (placeholders for a missing half); findings + anchor scripts in wip-p2/FINDINGS.md.
+  RUNNING here now: B-P1, B-P2a, B-P2b (each commits every ~3 framings). Part 7 does NOT build part 2 or part 1 unless these bullets say capped.
+  Lesson: part builders cap at ~130k on 12 shots; give ~6 shots per builder with a findings file.
   Lesson: a PreToolUse hook refuses any bash command containing the text "sleep N", even inside a heredoc brief: write briefs with Write.
 
 ## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
