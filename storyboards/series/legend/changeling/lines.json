@@ -1,0 +1,192 @@
+{
+ "_about": "Legend: The Changeling (Ireland; Croker 1825 'The Brewery of Egg-Shells'). STORY.md v3 LOCKED (Jonny 3 Dec 23:31 Berlin). Speakers: N narrator (calm older Irish storyteller, all lines but one), C the changeling (old man's voice, L20 only). IDs follow STORY.md; L10 + L28 cut; L30 'Asleep.' (shot 11) and L31 'Her real baby.' (shot 32) are the unnumbered story lines. Order = story order. Tempo x1.15.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "calm older Irish storyteller, intrigued, low and close, steady pace"
+  },
+  "C": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a tiny ancient creature with a cracked, wheezy old man's Irish voice",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Fairies were never cute. In Ireland, they took your baby... and left this. A changeling.",
+   "low, close, a warning; slow on 'and left this'"
+  ],
+  [
+   "L02",
+   "N",
+   "Never take the iron scissors off a cradle.",
+   "firm, quiet warning"
+  ],
+  [
+   "L03",
+   "N",
+   "And if it stays... the real baby stays with the fairies. Forever.",
+   "quiet, heavy, final"
+  ],
+  [
+   "L04",
+   "N",
+   "That night, a mother was so tired...",
+   "calm, gentle, tired"
+  ],
+  [
+   "L05",
+   "N",
+   "she took the scissors down. Just to cut one thread.",
+   "calm, small, a mistake"
+  ],
+  [
+   "L06",
+   "N",
+   "The fire burned low. Her eyes closed.",
+   "slow, drowsy, hushed"
+  ],
+  [
+   "L07",
+   "N",
+   "The cradle rocked. Nobody touched it.",
+   "hushed, eerie"
+  ],
+  [
+   "L08",
+   "N",
+   "She woke. Her baby was right there.",
+   "quick, then relieved"
+  ],
+  [
+   "L30",
+   "N",
+   "Asleep.",
+   "soft, relieved, warm"
+  ],
+  [
+   "L09",
+   "N",
+   "But by morning, it would not stop screaming.",
+   "darker, a turn"
+  ],
+  [
+   "L11",
+   "N",
+   "And out there, on the fairy hill... was her real baby.",
+   "low, aching"
+  ],
+  [
+   "L12",
+   "N",
+   "The dog would not go near the cradle.",
+   "low, uneasy"
+  ],
+  [
+   "L13",
+   "N",
+   "Then one night she heard music in the kitchen.",
+   "curious, quiet"
+  ],
+  [
+   "L14",
+   "N",
+   "Her baby stood on the table, playing the pipes... and dancing.",
+   "amazed, eerie, building"
+  ],
+  [
+   "L15",
+   "N",
+   "It saw her. And went limp in a blink.",
+   "sharp, then flat"
+  ],
+  [
+   "L16",
+   "N",
+   "The wise woman said: you can't be sure. Make it talk.",
+   "steady, knowing"
+  ],
+  [
+   "L17",
+   "N",
+   "Boil water in eggshells. A changeling can't hold its tongue.",
+   "knowing, a plan"
+  ],
+  [
+   "L18",
+   "N",
+   "She set twelve eggshells on the fire... and the open scissors in the coals.",
+   "steady, tense"
+  ],
+  [
+   "L19",
+   "N",
+   "The baby sat up.",
+   "whispered dread, very quiet"
+  ],
+  [
+   "L20",
+   "C",
+   "Fifteen hundred years I've been in this world... and I never saw a brewery of eggshells!",
+   "cackling, delighted, sly"
+  ],
+  [
+   "L21",
+   "N",
+   "Now she knew. And it knew she knew.",
+   "slow, tense, low"
+  ],
+  [
+   "L22",
+   "N",
+   "Its mouth opened wider than a baby's ever could.",
+   "fast, frightened"
+  ],
+  [
+   "L23",
+   "N",
+   "She wrapped her apron round her hand... and grabbed the scissors from the coals.",
+   "urgent, fast"
+  ],
+  [
+   "L24",
+   "N",
+   "Cold iron keeps them out. Red-hot iron drives them out.",
+   "strong, rising"
+  ],
+  [
+   "L25",
+   "N",
+   "It shrieked... and went up the chimney like smoke.",
+   "fast, then fading"
+  ],
+  [
+   "L26",
+   "N",
+   "The cradle was empty.",
+   "quiet, shocked"
+  ],
+  [
+   "L27",
+   "N",
+   "Then, from the door... a cry.",
+   "hushed, hopeful"
+  ],
+  [
+   "L31",
+   "N",
+   "Her real baby.",
+   "warm, tender, almost crying"
+  ],
+  [
+   "L29",
+   "N",
+   "But some nights her baby hums a tune... nobody ever taught it.",
+   "soft, slow, eerie at the end"
+  ]
+ ]
+}
