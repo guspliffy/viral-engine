@@ -27802,6 +27802,867 @@
      "loudnessLUFS": -25.4
     }
    ]
+  },
+  {
+   "id": "tl-motif",
+   "kind": "sfx",
+   "files": [
+    "tl-motif/tl-motif-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "drip",
+    "bow",
+    "motif"
+   ],
+   "durationSec": 4.049,
+   "prompt": [
+    "one single slow water drip falling into a stone basin with a clear ring, then a moment later one low warm bowed note of an African umakhweyana musical bow, long and ringing, nothing else, realistic, no music, no speech"
+   ],
+   "seed": [
+    9401
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-motif/tl-motif-01.wav",
+     "take": "p0-s9401",
+     "prompt": "one single slow water drip falling into a stone basin with a clear ring, then a moment later one low warm bowed note of an African umakhweyana musical bow, long and ringing, nothing else, realistic, no music, no speech",
+     "seed": 9401,
+     "startSec": 0.131,
+     "durationSec": 4.049,
+     "clap": -0.145,
+     "snrDb": 39.0,
+     "loudnessLUFS": -16.2
+    }
+   ]
+  },
+  {
+   "id": "tl-claw-brick",
+   "kind": "sfx",
+   "files": [
+    "tl-claw-brick/tl-claw-brick-01.wav",
+    "tl-claw-brick/tl-claw-brick-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "claw",
+    "brick",
+    "scrape"
+   ],
+   "durationSec": 0.316,
+   "prompt": [
+    "sharp dry animal claws scraping across rough brick, one short quick scrape, dry, close, realistic, no music, no speech"
+   ],
+   "seed": [
+    9402,
+    9402
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-claw-brick/tl-claw-brick-01.wav",
+     "take": "p0-s9402",
+     "prompt": "sharp dry animal claws scraping across rough brick, one short quick scrape, dry, close, realistic, no music, no speech",
+     "seed": 9402,
+     "startSec": 0.08,
+     "durationSec": 0.431,
+     "clap": 0.134,
+     "snrDb": 70.8,
+     "loudnessLUFS": -16.2
+    },
+    {
+     "file": "tl-claw-brick/tl-claw-brick-02.wav",
+     "take": "p0-s9402",
+     "prompt": "sharp dry animal claws scraping across rough brick, one short quick scrape, dry, close, realistic, no music, no speech",
+     "seed": 9402,
+     "startSec": 2.019,
+     "durationSec": 0.201,
+     "clap": 0.066,
+     "snrDb": 69.4,
+     "loudnessLUFS": -18.3
+    }
+   ]
+  },
+  {
+   "id": "tl-gulp",
+   "kind": "sfx",
+   "files": [
+    "tl-gulp/tl-gulp-01.wav",
+    "tl-gulp/tl-gulp-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gulp",
+    "throat",
+    "wet"
+   ],
+   "durationSec": 0.38,
+   "prompt": [
+    "a single wet animal gulp deep in a throat, close, one swallow, wet and low, realistic, no music, no speech"
+   ],
+   "seed": [
+    9403,
+    9403
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -18.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-gulp/tl-gulp-01.wav",
+     "take": "p0-s9403",
+     "prompt": "a single wet animal gulp deep in a throat, close, one swallow, wet and low, realistic, no music, no speech",
+     "seed": 9403,
+     "startSec": 6.516,
+     "durationSec": 0.223,
+     "clap": -0.14,
+     "snrDb": 41.2,
+     "loudnessLUFS": -19.4
+    },
+    {
+     "file": "tl-gulp/tl-gulp-02.wav",
+     "take": "p0-s9403",
+     "prompt": "a single wet animal gulp deep in a throat, close, one swallow, wet and low, realistic, no music, no speech",
+     "seed": 9403,
+     "startSec": 0.67,
+     "durationSec": 0.537,
+     "clap": -0.163,
+     "snrDb": 38.1,
+     "loudnessLUFS": -17.9
+    }
+   ]
+  },
+  {
+   "id": "tl-brick-scrape-soft",
+   "kind": "sfx",
+   "files": [
+    "tl-brick-scrape-soft/tl-brick-scrape-soft-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brick",
+    "scrape",
+    "soft"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a brick being slid slowly across packed earth floor, quiet, gritty, a long soft drag, realistic, no music, no speech"
+   ],
+   "seed": [
+    9404
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -19.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-brick-scrape-soft/tl-brick-scrape-soft-01.wav",
+     "take": "p0-s9404",
+     "prompt": "a brick being slid slowly across packed earth floor, quiet, gritty, a long soft drag, realistic, no music, no speech",
+     "seed": 9404,
+     "startSec": 0.369,
+     "durationSec": 3.0,
+     "clap": -0.134,
+     "snrDb": 27.9,
+     "loudnessLUFS": -19.4
+    }
+   ]
+  },
+  {
+   "id": "tl-ladle-pour",
+   "kind": "sfx",
+   "files": [
+    "tl-ladle-pour/tl-ladle-pour-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ladle",
+    "pour",
+    "water"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a thin stream of water poured from a ladle into a clay pot, about one second, trickling, realistic, no music, no speech"
+   ],
+   "seed": [
+    9405
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-ladle-pour/tl-ladle-pour-01.wav",
+     "take": "p0-s9405",
+     "prompt": "a thin stream of water poured from a ladle into a clay pot, about one second, trickling, realistic, no music, no speech",
+     "seed": 9405,
+     "startSec": 0.258,
+     "durationSec": 3.0,
+     "clap": 0.037,
+     "snrDb": 42.8,
+     "loudnessLUFS": -22.3
+    }
+   ]
+  },
+  {
+   "id": "tl-hiss",
+   "kind": "sfx",
+   "files": [
+    "tl-hiss/tl-hiss-01.wav",
+    "tl-hiss/tl-hiss-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hiss",
+    "animal",
+    "wet"
+   ],
+   "durationSec": 0.455,
+   "prompt": [
+    "a wet low hiss of a small angry animal, one short hiss, throaty and close, realistic, no music, no speech"
+   ],
+   "seed": [
+    9406,
+    9406
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -12.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-hiss/tl-hiss-01.wav",
+     "take": "p0-s9406",
+     "prompt": "a wet low hiss of a small angry animal, one short hiss, throaty and close, realistic, no music, no speech",
+     "seed": 9406,
+     "startSec": 3.033,
+     "durationSec": 0.354,
+     "clap": 0.167,
+     "snrDb": 35.7,
+     "loudnessLUFS": -12.8
+    },
+    {
+     "file": "tl-hiss/tl-hiss-02.wav",
+     "take": "p0-s9406",
+     "prompt": "a wet low hiss of a small angry animal, one short hiss, throaty and close, realistic, no music, no speech",
+     "seed": 9406,
+     "startSec": 3.563,
+     "durationSec": 0.556,
+     "clap": 0.12,
+     "snrDb": 49.9,
+     "loudnessLUFS": -11.2
+    }
+   ]
+  },
+  {
+   "id": "tl-gogo-gasp-small",
+   "kind": "sfx",
+   "files": [
+    "tl-gogo-gasp-small/tl-gogo-gasp-small-01.wav",
+    "tl-gogo-gasp-small/tl-gogo-gasp-small-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gasp",
+    "old woman",
+    "breath"
+   ],
+   "durationSec": 0.516,
+   "prompt": [
+    "an old woman's small sharp breath in, a tiny gasp of fright, no word, close, realistic, no music, no speech"
+   ],
+   "seed": [
+    9407,
+    9407
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-gogo-gasp-small/tl-gogo-gasp-small-01.wav",
+     "take": "p0-s9407",
+     "prompt": "an old woman's small sharp breath in, a tiny gasp of fright, no word, close, realistic, no music, no speech",
+     "seed": 9407,
+     "startSec": 3.413,
+     "durationSec": 0.647,
+     "clap": 0.062,
+     "snrDb": 66.0,
+     "loudnessLUFS": -16.5
+    },
+    {
+     "file": "tl-gogo-gasp-small/tl-gogo-gasp-small-02.wav",
+     "take": "p0-s9407",
+     "prompt": "an old woman's small sharp breath in, a tiny gasp of fright, no word, close, realistic, no music, no speech",
+     "seed": 9407,
+     "startSec": 5.135,
+     "durationSec": 0.385,
+     "clap": 0.06,
+     "snrDb": 62.4,
+     "loudnessLUFS": -16.5
+    }
+   ]
+  },
+  {
+   "id": "tl-stone-skitter",
+   "kind": "sfx",
+   "files": [
+    "tl-stone-skitter/tl-stone-skitter-01.wav",
+    "tl-stone-skitter/tl-stone-skitter-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "stone",
+    "skitter",
+    "floor"
+   ],
+   "durationSec": 0.564,
+   "prompt": [
+    "one small stone skittering and rolling across a hard packed earth floor, short, dry, realistic, no music, no speech"
+   ],
+   "seed": [
+    9408,
+    9408
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -24.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-stone-skitter/tl-stone-skitter-01.wav",
+     "take": "p0-s9408",
+     "prompt": "one small stone skittering and rolling across a hard packed earth floor, short, dry, realistic, no music, no speech",
+     "seed": 9408,
+     "startSec": 3.562,
+     "durationSec": 0.559,
+     "clap": -0.08,
+     "snrDb": 46.5,
+     "loudnessLUFS": -24.2
+    },
+    {
+     "file": "tl-stone-skitter/tl-stone-skitter-02.wav",
+     "take": "p0-s9408",
+     "prompt": "one small stone skittering and rolling across a hard packed earth floor, short, dry, realistic, no music, no speech",
+     "seed": 9408,
+     "startSec": 5.878,
+     "durationSec": 0.568,
+     "clap": -0.108,
+     "snrDb": 37.2,
+     "loudnessLUFS": -24.2
+    }
+   ]
+  },
+  {
+   "id": "tl-slap",
+   "kind": "sfx",
+   "files": [
+    "tl-slap/tl-slap-01.wav",
+    "tl-slap/tl-slap-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "slap",
+    "hand",
+    "cloth"
+   ],
+   "durationSec": 0.11,
+   "prompt": [
+    "a wet open hand slapping hard on wet cloth, one single slap, close, 0.3 seconds, realistic, no music, no speech"
+   ],
+   "seed": [
+    9409,
+    9409
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-slap/tl-slap-01.wav",
+     "take": "p0-s9409",
+     "prompt": "a wet open hand slapping hard on wet cloth, one single slap, close, 0.3 seconds, realistic, no music, no speech",
+     "seed": 9409,
+     "startSec": 1.029,
+     "durationSec": 0.112,
+     "clap": -0.081,
+     "snrDb": 76.7,
+     "loudnessLUFS": -26.2
+    },
+    {
+     "file": "tl-slap/tl-slap-02.wav",
+     "take": "p0-s9409",
+     "prompt": "a wet open hand slapping hard on wet cloth, one single slap, close, 0.3 seconds, realistic, no music, no speech",
+     "seed": 9409,
+     "startSec": 5.926,
+     "durationSec": 0.108,
+     "clap": -0.116,
+     "snrDb": 78.5,
+     "loudnessLUFS": -24.7
+    }
+   ]
+  },
+  {
+   "id": "tl-brick-scrape",
+   "kind": "sfx",
+   "files": [
+    "tl-brick-scrape/tl-brick-scrape-01.wav",
+    "tl-brick-scrape/tl-brick-scrape-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brick",
+    "scrape",
+    "drag"
+   ],
+   "durationSec": 1.822,
+   "prompt": [
+    "a heavy brick dragged across packed earth ground, one single drag lasting about one second, gritty, realistic, no music, no speech"
+   ],
+   "seed": [
+    9410,
+    9410
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-brick-scrape/tl-brick-scrape-01.wav",
+     "take": "p0-s9410",
+     "prompt": "a heavy brick dragged across packed earth ground, one single drag lasting about one second, gritty, realistic, no music, no speech",
+     "seed": 9410,
+     "startSec": 1.002,
+     "durationSec": 3.0,
+     "clap": 0.07,
+     "snrDb": 85.1,
+     "loudnessLUFS": -21.1
+    },
+    {
+     "file": "tl-brick-scrape/tl-brick-scrape-02.wav",
+     "take": "p0-s9410",
+     "prompt": "a heavy brick dragged across packed earth ground, one single drag lasting about one second, gritty, realistic, no music, no speech",
+     "seed": 9410,
+     "startSec": 7.884,
+     "durationSec": 0.644,
+     "clap": -0.157,
+     "snrDb": 77.3,
+     "loudnessLUFS": -21.2
+    }
+   ]
+  },
+  {
+   "id": "tl-ngoma-hit",
+   "kind": "sfx",
+   "files": [
+    "tl-ngoma-hit/tl-ngoma-hit-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "ngoma",
+    "drum",
+    "hit"
+   ],
+   "durationSec": 5.0,
+   "prompt": [
+    "one single deep hit on a large African ngoma drum, low and booming, rings out and decays, close mic, no other hits, realistic, no music, no speech"
+   ],
+   "seed": [
+    9411
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -27.7,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-ngoma-hit/tl-ngoma-hit-01.wav",
+     "take": "p0-s9411",
+     "prompt": "one single deep hit on a large African ngoma drum, low and booming, rings out and decays, close mic, no other hits, realistic, no music, no speech",
+     "seed": 9411,
+     "startSec": 0.084,
+     "durationSec": 5.0,
+     "clap": 0.282,
+     "snrDb": 51.4,
+     "loudnessLUFS": -27.7
+    }
+   ]
+  },
+  {
+   "id": "tl-bow",
+   "kind": "sfx",
+   "files": [
+    "tl-bow/tl-bow-01.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bow",
+    "umakhweyana",
+    "note"
+   ],
+   "durationSec": 6.0,
+   "prompt": [
+    "one single low warm note of an African umakhweyana musical bow, plucked and bowed, rings and slowly decays, 2.5 seconds, nothing else, realistic, no music, no speech"
+   ],
+   "seed": [
+    9412
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.3,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-bow/tl-bow-01.wav",
+     "take": "p0-s9412",
+     "prompt": "one single low warm note of an African umakhweyana musical bow, plucked and bowed, rings and slowly decays, 2.5 seconds, nothing else, realistic, no music, no speech",
+     "seed": 9412,
+     "startSec": 0.061,
+     "durationSec": 6.0,
+     "clap": 0.118,
+     "snrDb": 40.4,
+     "loudnessLUFS": -13.3
+    }
+   ]
+  },
+  {
+   "id": "tl-brick-thunk",
+   "kind": "sfx",
+   "files": [
+    "tl-brick-thunk/tl-brick-thunk-01.wav",
+    "tl-brick-thunk/tl-brick-thunk-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brick",
+    "thunk",
+    "impact"
+   ],
+   "durationSec": 0.304,
+   "prompt": [
+    "a heavy brick seating down under an iron bed leg on a packed earth floor, one dull thunk, realistic, no music, no speech"
+   ],
+   "seed": [
+    9414,
+    9414
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -22.9,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-brick-thunk/tl-brick-thunk-01.wav",
+     "take": "p0-s9414",
+     "prompt": "a heavy brick seating down under an iron bed leg on a packed earth floor, one dull thunk, realistic, no music, no speech",
+     "seed": 9414,
+     "startSec": 5.994,
+     "durationSec": 0.244,
+     "clap": -0.063,
+     "snrDb": 61.0,
+     "loudnessLUFS": -22.9
+    },
+    {
+     "file": "tl-brick-thunk/tl-brick-thunk-02.wav",
+     "take": "p0-s9414",
+     "prompt": "a heavy brick seating down under an iron bed leg on a packed earth floor, one dull thunk, realistic, no music, no speech",
+     "seed": 9414,
+     "startSec": 0.883,
+     "durationSec": 0.365,
+     "clap": -0.167,
+     "snrDb": 64.1,
+     "loudnessLUFS": -23.0
+    }
+   ]
+  },
+  {
+   "id": "tl-gogo-gasp",
+   "kind": "sfx",
+   "files": [
+    "tl-gogo-gasp/tl-gogo-gasp-01.wav",
+    "tl-gogo-gasp/tl-gogo-gasp-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "gasp",
+    "old woman",
+    "relief"
+   ],
+   "durationSec": 1.424,
+   "prompt": [
+    "an old woman's long breath out and gasp of relief, no word, close, soft, no splash, realistic, no music, no speech"
+   ],
+   "seed": [
+    9415,
+    9415
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.5,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-gogo-gasp/tl-gogo-gasp-01.wav",
+     "take": "p0-s9415",
+     "prompt": "an old woman's long breath out and gasp of relief, no word, close, soft, no splash, realistic, no music, no speech",
+     "seed": 9415,
+     "startSec": 3.394,
+     "durationSec": 1.482,
+     "clap": -0.05,
+     "snrDb": 60.1,
+     "loudnessLUFS": -18.9
+    },
+    {
+     "file": "tl-gogo-gasp/tl-gogo-gasp-02.wav",
+     "take": "p0-s9415",
+     "prompt": "an old woman's long breath out and gasp of relief, no word, close, soft, no splash, realistic, no music, no speech",
+     "seed": 9415,
+     "startSec": 5.324,
+     "durationSec": 1.366,
+     "clap": -0.065,
+     "snrDb": 58.6,
+     "loudnessLUFS": -16.1
+    }
+   ]
+  },
+  {
+   "id": "tl-snag",
+   "kind": "sfx",
+   "files": [
+    "tl-snag/tl-snag-01.wav",
+    "tl-snag/tl-snag-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "snag",
+    "straw",
+    "reeds"
+   ],
+   "durationSec": 0.985,
+   "prompt": [
+    "straw bristles catching and snagging on wet reeds, one short rustle, dry and wet, realistic, no music, no speech"
+   ],
+   "seed": [
+    9416,
+    9416
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.0,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-snag/tl-snag-01.wav",
+     "take": "p0-s9416",
+     "prompt": "straw bristles catching and snagging on wet reeds, one short rustle, dry and wet, realistic, no music, no speech",
+     "seed": 9416,
+     "startSec": 6.323,
+     "durationSec": 0.77,
+     "clap": 0.049,
+     "snrDb": 59.6,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "tl-snag/tl-snag-02.wav",
+     "take": "p0-s9416",
+     "prompt": "straw bristles catching and snagging on wet reeds, one short rustle, dry and wet, realistic, no music, no speech",
+     "seed": 9416,
+     "startSec": 0.538,
+     "durationSec": 1.2,
+     "clap": -0.013,
+     "snrDb": 58.9,
+     "loudnessLUFS": -25.2
+    }
+   ]
+  },
+  {
+   "id": "tl-wet-drag",
+   "kind": "sfx",
+   "files": [
+    "tl-wet-drag/tl-wet-drag-01.wav",
+    "tl-wet-drag/tl-wet-drag-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "drag",
+    "reeds",
+    "mud"
+   ],
+   "durationSec": 2.308,
+   "prompt": [
+    "wet reeds and mud dragged across packed earth, one drag about one second, soggy and gritty, realistic, no music, no speech"
+   ],
+   "seed": [
+    9417,
+    9417
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-wet-drag/tl-wet-drag-01.wav",
+     "take": "p0-s9417",
+     "prompt": "wet reeds and mud dragged across packed earth, one drag about one second, soggy and gritty, realistic, no music, no speech",
+     "seed": 9417,
+     "startSec": 0.662,
+     "durationSec": 2.159,
+     "clap": -0.021,
+     "snrDb": 23.4,
+     "loudnessLUFS": -20.0
+    },
+    {
+     "file": "tl-wet-drag/tl-wet-drag-02.wav",
+     "take": "p0-s9417",
+     "prompt": "wet reeds and mud dragged across packed earth, one drag about one second, soggy and gritty, realistic, no music, no speech",
+     "seed": 9417,
+     "startSec": 5.988,
+     "durationSec": 2.458,
+     "clap": -0.054,
+     "snrDb": 29.2,
+     "loudnessLUFS": -22.5
+    }
+   ]
+  },
+  {
+   "id": "tl-drip-last",
+   "kind": "sfx",
+   "files": [
+    "tl-drip-last/tl-drip-last-01.wav",
+    "tl-drip-last/tl-drip-last-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "drip",
+    "water",
+    "stone"
+   ],
+   "durationSec": 1.473,
+   "prompt": [
+    "one single slow water drip falling into a stone basin with a clear ring and a short tail, nothing else, realistic, no music, no speech"
+   ],
+   "seed": [
+    9418,
+    9418
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -26.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-drip-last/tl-drip-last-01.wav",
+     "take": "p0-s9418",
+     "prompt": "one single slow water drip falling into a stone basin with a clear ring and a short tail, nothing else, realistic, no music, no speech",
+     "seed": 9418,
+     "startSec": 4.116,
+     "durationSec": 2.5,
+     "clap": 0.015,
+     "snrDb": 49.3,
+     "loudnessLUFS": -29.0
+    },
+    {
+     "file": "tl-drip-last/tl-drip-last-02.wav",
+     "take": "p0-s9418",
+     "prompt": "one single slow water drip falling into a stone basin with a clear ring and a short tail, nothing else, realistic, no music, no speech",
+     "seed": 9418,
+     "startSec": 2.424,
+     "durationSec": 0.446,
+     "clap": -0.066,
+     "snrDb": 52.2,
+     "loudnessLUFS": -23.5
+    }
+   ]
+  },
+  {
+   "id": "tl-whoosh",
+   "kind": "sfx",
+   "files": [
+    "tl-whoosh/tl-whoosh-01.wav",
+    "tl-whoosh/tl-whoosh-02.wav",
+    "tl-whoosh/tl-whoosh-03.wav",
+    "tl-whoosh/tl-whoosh-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whoosh",
+    "throw",
+    "air"
+   ],
+   "durationSec": 0.14,
+   "prompt": [
+    "a whoosh of air, a fast swish as something small is thrown past the microphone, several quick air swishes, realistic, no music, no speech"
+   ],
+   "seed": [
+    9441,
+    9441,
+    9413,
+    9413
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "tl-whoosh/tl-whoosh-01.wav",
+     "take": "p0-s9441",
+     "prompt": "a whoosh of air, a fast swish as something small is thrown past the microphone, several quick air swishes, realistic, no music, no speech",
+     "seed": 9441,
+     "startSec": 1.246,
+     "durationSec": 0.278,
+     "clap": 0.054,
+     "snrDb": 69.6,
+     "loudnessLUFS": -23.7
+    },
+    {
+     "file": "tl-whoosh/tl-whoosh-02.wav",
+     "take": "p0-s9441",
+     "prompt": "a whoosh of air, a fast swish as something small is thrown past the microphone, several quick air swishes, realistic, no music, no speech",
+     "seed": 9441,
+     "startSec": 2.838,
+     "durationSec": 0.139,
+     "clap": 0.033,
+     "snrDb": 74.2,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "tl-whoosh/tl-whoosh-03.wav",
+     "take": "p0-s9413",
+     "prompt": "a whoosh of air, a fast swish as something small is thrown past the microphone, several quick air swishes, realistic, no music, no speech",
+     "seed": 9413,
+     "startSec": 0.068,
+     "durationSec": 0.132,
+     "clap": -0.085,
+     "snrDb": 56.3,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "tl-whoosh/tl-whoosh-04.wav",
+     "take": "p0-s9413",
+     "prompt": "a whoosh of air, a fast swish as something small is thrown past the microphone, several quick air swishes, realistic, no music, no speech",
+     "seed": 9413,
+     "startSec": 5.067,
+     "durationSec": 0.14,
+     "clap": -0.085,
+     "snrDb": 57.4,
+     "loudnessLUFS": -17.7
+    }
+   ]
   }
  ]
 }

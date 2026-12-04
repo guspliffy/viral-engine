@@ -1,0 +1,43 @@
+{
+ "_about": "Legend: the Tokoloshe (Nguni / Zulu, South Africa). STORY.md v2 LOCKED 4 Dec 2026 13:11 Berlin (hook O3, ending E1). Speakers: N narrator (calm older South African storyteller), G gogo (old Zulu grandmother, L19 only), K the girl (~10, L10 whisper + L24). Order = story order. Tempo x1.15. Care: tell it as a tale, never mock the belief.",
+ "voices": {
+  "N": { "ref": "engine/voice/targets/reaper-ref.wav", "style": "calm older South African storyteller, low and close, intrigued, steady pace" },
+  "G": { "ref": "engine/voice/targets/legend-grandma-ref.wav", "style": "an old Zulu grandmother, low, firm, urgent whisper, holding a child close at night" },
+  "K": { "ref": "engine/voice/targets/zoe-girl-D3.wav", "style": "a scared girl of ten, small voice" }
+ },
+ "lines": [
+  ["L01", "N", "Never let your foot hang off the bed.", "low, close, a warning"],
+  ["L02", "N", "In South Africa... the Tokoloshe is under it.", "the name slow and quiet"],
+  ["L03", "N", "That's why they put their beds on bricks.", "matter of fact, quiet"],
+  ["L04", "N", "It swallows a stone and vanishes. Whoever it reaches... never wakes up.", "cold, quiet, heavy on 'never wakes up'"],
+  ["L05", "N", "One hot night, a girl could not sleep.", "calm, warm, a story begins"],
+  ["L06", "N", "So she took one brick from under her bed... to hold the window open.", "calm, a small mistake"],
+  ["L07", "N", "Now one corner stood low... and her foot slid over the edge.", "hushed, uneasy"],
+  ["L08", "N", "First, it drank.", "whispered, eerie"],
+  ["L09", "N", "Then it came back for her.", "low, dread"],
+  ["L10", "K", "Gogo...", "a frightened whisper across the room"],
+  ["L11", "N", "Her gogo didn't move.", "quiet, worried"],
+  ["L12", "N", "She turned up the lamp. Nothing.", "quick, then relieved"],
+  ["L13", "N", "But none of the footprints led away.", "slow, cold, a turn"],
+  ["L14", "N", "She kicked as hard as she could.", "fast, fierce"],
+  ["L15", "N", "It hit the floor... and spat out its stone.", "sharp, building"],
+  ["L16", "N", "Now she could see it.", "low, awed, afraid"],
+  ["L17", "N", "And she grabbed the one thing it wanted.", "quick, a spark of hope"],
+  ["L18", "N", "She jumped to gogo's bed. The one it couldn't climb.", "fast, then relieved"],
+  ["L19", "G", "Hold that stone, child. It will do anything to get it back.", "urgent low whisper, firm"],
+  ["L20", "N", "Then it stopped jumping.", "quiet, uneasy"],
+  ["L21", "N", "And started pulling out the bricks.", "cold, a twist"],
+  ["L22", "N", "One... then another.", "tense, counting"],
+  ["L23", "N", "It was on the bed.", "low, dread"],
+  ["L24", "K", "Gogo!", "a terrified cry"],
+  ["L25", "N", "She held up its stone.", "steady, brave"],
+  ["L26", "N", "And threw it as far as she could.", "strong, rising"],
+  ["L27", "N", "It went after it... into the dark.", "hushed, fading"],
+  ["L28", "N", "She slammed the window... and put the brick back where it belonged.", "firm, relief"],
+  ["L29", "N", "In the morning, gogo swept under the bed.", "calm, gentle"],
+  ["L30", "N", "Her broom pulled out a nest of river reeds.", "quiet, uneasy"],
+  ["L31", "N", "It had been living under her bed... all along.", "slow, chilling"],
+  ["L32", "N", "And in the nest lay the stone she threw.", "very quiet"],
+  ["L33", "N", "Still wet.", "a whisper, final"]
+ ]
+}

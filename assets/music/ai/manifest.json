@@ -15944,6 +15944,591 @@
      "loudnessLUFS": -15.9
     }
    ]
+  },
+  {
+   "id": "tl-m01-hook",
+   "kind": "music",
+   "files": [
+    "tl-m01-hook/tl-m01-hook-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "Close-recorded low bowed double bass and cello, playing at mp from the very first instant (no fade in, no silent start): one slow low bowed D2 held on beat one, a dark low drone. From 2.4 seconds a soft low male choir chord (ooh, no words) joins on top, quiet but present. Folk horror, an African township at night, unease, cold, dry. No melody, no rhythm. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9419
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m01-hook/tl-m01-hook-01.ogg",
+     "seed": 9419,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.071,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m02-heat",
+   "kind": "music",
+   "files": [
+    "tl-m02-heat/tl-m02-heat-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "One single warm note of an African umakhweyana musical bow, plucked and bowed, held and ringing, warm hot night, soft, from the first instant, alone, nothing else. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9420
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m02-heat/tl-m02-heat-01.ogg",
+     "seed": 9420,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.132,
+     "loudnessLUFS": -18.8
+    }
+   ]
+  },
+  {
+   "id": "tl-m03-pulse",
+   "kind": "music",
+   "files": [
+    "tl-m03-pulse/tl-m03-pulse-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "A slow deep ngoma drum pulse, one low hit every second, on the first beat, with a low male choir humming a held low note under it, building slowly in volume, tense, folk horror, from the first instant. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9421
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m03-pulse/tl-m03-pulse-01.ogg",
+     "seed": 9421,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.012,
+     "loudnessLUFS": -17.9
+    }
+   ]
+  },
+  {
+   "id": "tl-m04-hope",
+   "kind": "music",
+   "files": [
+    "tl-m04-hope/tl-m04-hope-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A short warm chord of soft strings and a low choir, hopeful, held for about two seconds from the first instant, then the last half second one string slides to a flat sour bowed note, uneasy. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9422
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m04-hope/tl-m04-hope-01.ogg",
+     "seed": 9422,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.008,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m05-reveal",
+   "kind": "music",
+   "files": [
+    "tl-m05-reveal/tl-m05-reveal-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A sudden single hit of a dark low male choir stab together with one brass hit (low horns), loud at the first instant, short, then rings out and decays, horror reveal. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9423
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m05-reveal/tl-m05-reveal-01.ogg",
+     "seed": 9423,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.013,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m06-hope",
+   "kind": "music",
+   "files": [
+    "tl-m06-hope/tl-m06-hope-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "Strings rising gently and hopefully, a warm legato violin and viola line climbing for two seconds from the first instant, tender, hopeful, building. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9424
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m06-hope/tl-m06-hope-01.ogg",
+     "seed": 9424,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.299,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-hope",
+   "kind": "music",
+   "files": [
+    "tl-m-hope/tl-m-hope-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "Warm strings continuing to rise, hopeful legato climb from the first instant, then a low male choir (ooh) enters underneath after two seconds, tender and building. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9425
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-hope/tl-m-hope-01.ogg",
+     "seed": 9425,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.108,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-choir",
+   "kind": "music",
+   "files": [
+    "tl-m-choir/tl-m-choir-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A low male choir holding one long low chord, ooh vowel, no words, solemn, steady, sustained from the first instant, close recorded, dark and warm. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9426
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-choir/tl-m-choir-01.ogg",
+     "seed": 9426,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.226,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-hit",
+   "kind": "music",
+   "files": [
+    "tl-m-hit/tl-m-hit-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A dark hit of low brass and a low male choir together, loud on the first instant, short, then rings out, horror sting. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9427
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-hit/tl-m-hit-01.ogg",
+     "seed": 9427,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.002,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-string",
+   "kind": "music",
+   "files": [
+    "tl-m-string/tl-m-string-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "One thin high bowed violin note, held, fragile and tense, trembling slightly, quiet, from the first instant, alone. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9428
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-string/tl-m-string-01.ogg",
+     "seed": 9428,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.018,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-hold",
+   "kind": "music",
+   "files": [
+    "tl-m-hold/tl-m-hold-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "One held orchestral chord, strings and low choir, dark and suspended, sustained for two seconds from the first instant, no movement, tense. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9429
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-hold/tl-m-hold-01.ogg",
+     "seed": 9429,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.149,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-hope2",
+   "kind": "music",
+   "files": [
+    "tl-m-hope2/tl-m-hope2-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "Strings rising, a hopeful tender legato climb from the first instant, warm violins and violas, growing for two and a half seconds. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9430
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-hope2/tl-m-hope2-01.ogg",
+     "seed": 9430,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.05,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-release",
+   "kind": "music",
+   "files": [
+    "tl-m-release/tl-m-release-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "Strings releasing and settling, a long warm exhale of cellos and violins, tension letting go over three seconds, relief, from the first instant. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9431
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-release/tl-m-release-01.ogg",
+     "seed": 9431,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.265,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "tl-m-warm",
+   "kind": "music",
+   "files": [
+    "tl-m-warm/tl-m-warm-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "A first warm major chord of soft strings and a gentle low choir, held for one and a half seconds from the first instant, hopeful and tender, dawn. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9432
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-warm/tl-m-warm-01.ogg",
+     "seed": 9432,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.078,
+     "loudnessLUFS": -15.9
+    }
+   ]
+  },
+  {
+   "id": "tl-m-rise",
+   "kind": "music",
+   "files": [
+    "tl-m-rise/tl-m-rise-01.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 14.0,
+   "prompt": [
+    "Strings rising slowly and warmly, a long hopeful legato climb of violins, violas and cellos with a soft low choir joining, growing over four and a half seconds from the first instant, comforting, resolving. No synth, no pad, no hum, no beeps, no electronics. Recorded acoustic, close mic, dry small room. No voices with words."
+   ],
+   "seed": [
+    9433
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "tl-m-rise/tl-m-rise-01.ogg",
+     "seed": 9433,
+     "durationSec": 14.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.115,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
