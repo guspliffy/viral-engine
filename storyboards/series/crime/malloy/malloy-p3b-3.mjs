@@ -150,20 +150,22 @@ shots.push({
     let s = R.room(K, x.t, { strip: 0, mike: false });
     // bottom of frame: the near plane leaves a black band under the floor; a dark floor tone covers it
     s += `<defs><linearGradient id="e5fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C1F18" stop-opacity="0"/><stop offset="0.35" stop-color="#2C1F18"/></linearGradient></defs><rect x="-10" y="1700" width="1100" height="260" fill="url(#e5fl)"/>`;
-    // the gas hose crossing the frame low-right (the glass comes to rest against it at ~ (690, 1320))
-    const HP = "M960,1120 C820,1190 712,1250 706,1320 S690,1500 662,1960";
-    s += `<path d="${HP}" stroke="${INK}" stroke-width="44" fill="none" stroke-linecap="round"/><path d="${HP}" stroke="#713F34" stroke-width="32" fill="none" stroke-linecap="round"/><path d="M958,1112 C818,1182 704,1244 698,1320 S682,1500 654,1960" stroke="#9A5A4A" stroke-width="6" fill="none" opacity="0.8"/><path d="M976,1134 C832,1204 722,1262 716,1320 S700,1500 672,1960" stroke="#4E302A" stroke-width="8" fill="none" opacity="0.7"/>`;
-    const L = [420, 1180], Rp = [600, 1320], land = 0.03, r0 = 0.30, r1 = 1.20;
-    if (u >= land) {
-      const v = cl((u - r0) / (r1 - r0)), e = 1 - (1 - v) ** 2, cx = lerp(L[0], Rp[0], e), cy = lerp(L[1], Rp[1], e);
+    // the glass drops in from the top at u 0 (continuing the S61 fall, rot from the S61 tilt 52) and lands on its side at 119.08, then ROLLS at once (half a turn, no pause) to the hose
+    const L = [420, 1180], Rp = [598, 1292], land = 0.033, r1 = 1.20;
+    let gx, gy, rot;
+    if (u < land) { const q = u / land; gx = lerp(L[0] - 14, L[0], q); gy = lerp(-30, L[1], q * q); rot = lerp(56, 90, q); }
+    else {
+      const v = cl((u - land) / (r1 - land)), e = 1 - (1 - v) ** 2, cx = lerp(L[0], Rp[0], e), cy = lerp(L[1], Rp[1], e);
       const bounce = u < 0.3 ? -4 * Math.abs(Math.sin((u - land) * 14)) * (1 - (u - land) / 0.27) : 0;
       const rock = u > r1 ? 2 * Math.sin((u - r1) * 31) * (1 - (u - r1) / 0.2) * (u < r1 + 0.2 ? 1 : 0) : 0;
-      const gx = cx + rock, gy = cy + bounce;
-      s += `<ellipse cx="${n(gx)}" cy="${n(gy + 34)}" rx="95" ry="16" fill="#150f0c" opacity="0.5"/>`;
+      gx = cx + rock; gy = cy + bounce; rot = 90 + 180 * e + rock * 1.5;
       // thin whiskey trail behind the glass
       if (e > 0.01) s += `<path d="M${L[0]},${L[1] + 10} L${n(cx - 10)},${n(cy + 12)}" stroke="#8A4A16" stroke-width="5" stroke-linecap="round" opacity="0.75"/><path d="M${L[0] + 6},${L[1] + 8} L${n(cx - 30)},${n(cy + 10)}" stroke="#F4B053" stroke-width="2" stroke-linecap="round" opacity="0.5"/>`;
-      s += glass2d(gx, gy, 90, 0.89);
     }
+    if (u >= land) s += `<ellipse cx="${n(gx)}" cy="${n(gy + 34)}" rx="95" ry="16" fill="#150f0c" opacity="0.5"/>`;
+    s += glass2d(gx, gy, rot, 0.89);
+    // ONE gas hose: the room's 3D floor run from the far wall to (-0.7, 2.5), where the room's own under-bed piece takes over (room() drops its tap run from this eye, so it is redone here from the floor)
+    s += R.hoseSvg(K, [[0.2, 0.0125, 3.05], [0.15, 0.0125, 2.7], [-0.15, 0.0125, 2.45], [-0.45, 0.0125, 2.42], [-0.7, 0.0125, 2.5], [-0.9, 0.0125, 2.9]]);
     return s;
   },
 });
