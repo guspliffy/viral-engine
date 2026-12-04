@@ -25,6 +25,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Length 90-120 s at posted speed, only if every beat is interesting; never padding, long holds or filler lines [m:length-90-120s-2026-12-01; only an aside in C; IN FORCE since 1 Dec]
 - A retention drop is a story problem; never propose "shorter" as the fix [S1; m:story-not-length; IN FORCE]
 - True crime: never a case involving child abuse, not even as an option; a child's death in a murder case is allowed, no gore; folklore child-punishers are fine [m:no-child-abuse-cases-2026-12-01 (memory only); IN FORCE since 1 Dec]
+- True crime case cards: mostly cases from the Weird Crimes podcast list (de.wikipedia.org/wiki/Weird_Crimes, not yet done), plus weird crimes we find ourselves; 3-4 options, one starred [m:crime-cases-weird-crimes-2026-12-04 (memory only); IN FORCE since 4 Dec]
 - Crime videos make clear early when the criminal killed [IDX line (memory only); IN FORCE since 1 Dec]
 - Show the threat's presence, never the violence; cartoon impacts only [O Publishing; m:true-crime-tension; IN FORCE]
 - Clean, never glitchy; preflight-clean is not glitch-free [S5; IN FORCE]
