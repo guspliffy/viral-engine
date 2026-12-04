@@ -1,11 +1,13 @@
 // The Changeling board, PART 2: shots 14-24 (36.74-76.32 at 1x; posted 34.02-70.67; shot 13 is CUT). Typed from SHOT-SPEC.md part 2; numbers are the spec's, nothing chosen here.
 // Shot object contract + the kit K: header of cg.mjs. Every shot fn gets (u, x), u = seconds into the framing, x.K = kit, x.t = T (1x time).
+// 22c creak: sfx `sit` 0.4 at 22c u 0.1 (T 67.62) = the cradle creak on the one rock swing (CSH hearthCradle ignores hoodOpen; rock kept).
 // Real lib APIs used (M1-M10 landed): CP bed_lie (M8), CS.prop("egg") (M5), CC droneTip (M3), CC talk (M2), at.coals (M10). Hands go to px targets (the rig solves the arm to the grip),
 // held things hang from the grip via contacts.heldProp (logged). Open points: see the report (shot 17 eye target vs X, 22 egg halves, 22c hoodOpen).
 import * as CS from "../../../../tools/svg2d/lib/legend-changeling-sets.mjs";
 import * as CSO from "../../../../tools/svg2d/lib/legend-changeling-sets-out.mjs";
 import * as CP from "../../../../tools/svg2d/lib/legend-changeling-people.mjs";
 import * as CC from "../../../../tools/svg2d/lib/legend-changeling-creature.mjs";
+import * as LK from "../../../../tools/svg2d/lib/legend-changeling-look.mjs";
 import { heldProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const cap = (x, y, width, ph) => ({ x, y, width, ...(ph ? { ph } : {}) });
@@ -49,26 +51,35 @@ push({ id: "15", at: 40.79, end: 43.53, cap: cap(540, 420, 900, "The dog|would n
 
 // ====================================================================== SHOT 16 (L13): bedroom, she wakes to the music
 const BED = { x: 230, y: 800, u: 6.0 };
+const PLIE = 650;   // pelvis x while lying: the head (61 u = 366 px left of it) lands in the bed at x ~ 284; she sits up to the spec pelvis x 230
 push({ id: "16", at: 43.53, end: 46.50, cap: cap(680, 170, 680, "Then one night|she heard music|in the kitchen."),
   cam: (u) => { const w = u / 2.97; return { z: 1 + 0.12 * w, cx: 540 - 58 * w, cy: 960 - 60 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, w = E((u - 1.5) / 0.7);
+    const { K } = x, T = x.t, E = K.E, w = E((u - 1.5) / 0.7), M = LK.M, ink = LK.INK;
     const lie = CP.pose("mother", "bed_lie", T), sit = CP.pose("mother", "bed_sit_up", T), p = K.mixPose(lie, sit, w);
     p.expr = { ...p.expr, open: E((u - 1.9) / 0.1) };
     p.head = { ...p.head, yaw: (p.head?.yaw ?? 0) + 40 * E((u - 2.1) / 0.5) };
-    const a0 = { ...BED }, X = seatX("mother", "MK", p, a0, T), jj = headOf("mother", "MK", p, { ...a0, x: X, owner: "probe" }, T);
+    const Xp = PLIE + (BED.x - PLIE) * w, a0 = { x: Xp, y: BED.y, u: BED.u }, X = seatX("mother", "MK", p, a0, T), jj = headOf("mother", "MK", p, { ...a0, x: X, owner: "probe" }, T);
     const a = { ...a0, x: X, y: BED.y + (BED.y - jj.pelvis[1]) };   // pelvis ON the quilt top y 800 (spec contacts line)
-    setPx(p, "L", [jj.pelvis[0] + 60, BED.y], { pose: "palm" }); setPx(p, "R", [jj.pelvis[0] - 60, BED.y], { pose: "palm" });
-    // legs under the quilt: only the part above the quilt line y 800 is drawn; right of the pelvis (+40 px) the legs' top edge is cut at y 740
-    const px0 = jj.pelvis[0] + 40;
-    return CS.view("bedroom", T, { people: () => `<clipPath id="cl16"><rect x="-300" y="-100" width="${px0 + 300}" height="${BED.y + 100}"/><rect x="${px0}" y="-100" width="1400" height="${BED.y - 60 + 100}"/></clipPath><g clip-path="url(#cl16)">${person(K, "mother", "bed_sit_up", "MK", a, { pose: p })}</g>` }).svg;
+    const J = headOf("mother", "MK", p, { ...a, owner: "probe" }, T), top = BED.y - 36;
+    setPx(p, "L", [J.pelvis[0] + 60, top], { pose: "palm" }); setPx(p, "R", [J.pelvis[0] - 60, top], { pose: "palm" });
+    // the board draws the bolster (head) and the quilt (legs) in the view's keys
+    const bol = `<g><ellipse cx="${(PLIE - 366 + 30).toFixed(0)}" cy="690" rx="135" ry="62" fill="${M.linenS}" stroke="${ink}" stroke-width="5"/><ellipse cx="${(PLIE - 366 + 20).toFixed(0)}" cy="676" rx="118" ry="46" fill="${M.linen}"/></g>`;
+    const kx = J.kneeL[0], ky = J.kneeL[1], ax = J.ankleL[0], ay = J.ankleL[1], x0 = J.pelvis[0] + 14;
+    const qd = `M${x0},900 L${x0},${top + 22} Q${x0 + 20},${top - 4} ${x0 + 70},${top} L${kx},${ky - 52} L${ax},${ay - 46} Q${ax + 70},${ay - 40} ${ax + 70},${ay + 10} L${ax + 70},900 Z`;
+    const quilt = `<path d="${qd}" fill="${M.blanket}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${x0},${top + 60} L${ax + 70},${ay + 6}" stroke="${M.blanketStripe}" stroke-width="14" opacity=".8"/><path d="M${x0},900 L${x0},${top + 90} L${ax + 70},${ay + 40} L${ax + 70},900 Z" fill="${M.blanketS}" opacity=".55"/>`;
+    const fg = person(K, "mother", "bed_sit_up", "MK", a, { pose: p, face: true });
+    // the hands stay on top of the quilt: a second copy of the figure shows only through two discs at the grips
+    const hc = ["L", "R"].map((sd, i) => { const g = [J.pelvis[0] + (i ? -60 : 60), top]; return `<circle cx="${g[0].toFixed(0)}" cy="${g[1].toFixed(0)}" r="50"/>`; }).join("");
+    const again = K.fig("mother", "bed_sit_up", "MK", { x: a.x, y: a.y, u: a.u, pose: p, held: false });
+    return CS.view("bedroom", T, { people: () => bol + fg + quilt + `<clipPath id="cl16h">${hc}</clipPath><g clip-path="url(#cl16h)">${again}</g>` }).svg;
   } });
 
 // ====================================================================== SHOT 17 (silent): she creeps to the door crack
 push({ id: "17", at: 46.50, end: 48.00, cap: null,
   cam: (u, x) => { const w = x.K.E(u / 1.5); return { z: 1 + 0.35 * w, cx: 540 + 110 * w, cy: 960 - 160 * w }; },
   fn: (u, x) => {
-    const { K } = x, T = x.t, E = K.E, X = 450 + 160 * E(u / 1.0), lean = 6 * E((u - 1.0) / 0.5);
+    const { K } = x, T = x.t, E = K.E, X = 314 + 160 * E(u / 1.0), lean = 6 * E((u - 1.0) / 0.5);
     const a = { x: X, y: 1250, u: 4.6, yaw: 82 };
     return CS.view("bedroom", T, { people: () => person(K, "mother", "creep", "MK", a, { edit: (p) => {
       p.pitch = (p.pitch ?? 0) + lean; if (u >= 0.8) setPx(p, "R", [690, 820], { pose: "palm" }); } }) }).svg;
@@ -123,15 +134,15 @@ const s21 = (u, x) => {
     people: () => CS.prop("egg", 470, 972, 8.5, {}, T),
     opts: { cradle: () => CS.prop("cradle", 210, 1900, 8.5, {}, T) } });
 };
-push({ id: "21a", at: 59.56, end: 61.97, fn: s21, cap: cap(540, 170, 900, "Boil water|in eggshells.|A changeling|can't hold its tongue."),
+push({ id: "21a", at: 59.56, end: 61.97, fn: s21, cap: cap(540, 1480, 900, "Boil water|in eggshells.|A changeling|can't hold its tongue."),
   cam: (u) => { const w = u / 2.41; return { z: 1.80 + 0.05 * w, cx: 470, cy: 1060 - 10 * w }; } });
 push({ id: "21b", at: 61.97, end: 63.82, fn: s21, cap: cap(540, 330, 900),
   cam: (u) => { const w = u / 1.85; return { z: 1.35 + 0.07 * w, cx: 420, cy: 760 - 20 * w }; } });
 
 // ====================================================================== SHOT 22a / 22b / 22c (L18): the shells and the scissors in the coals
 const HI = { threat: 0.6, shells: false, candle: 0.3, cradle: false };
-const GRID = [666, 473], GRID2 = [700, 473];
-const shells22 = (n, T) => CS.prop("eggshells", GRID[0], GRID[1], 9.5, { count: n }, T);
+const HOB = CS.view("hearthIron", 0, {}).at.hob1, PLATE = [HOB.x, HOB.y - 9 * 9.5], GRID = [HOB.x - 60, PLATE[1]], GRID2 = [HOB.x + 60, PLATE[1]];   // the plate sits ON the front hob slab, at her waist
+const shells22 = (n, T) => CS.prop("eggshells", PLATE[0], PLATE[1], 9.5, { count: n }, T);
 // an eggshell half: its centre on a hand grip (rot 180 = the upper half, rim to rim)
 const half = (g, k, rot, T) => `<g transform="translate(${g[0].toFixed(1)} ${g[1].toFixed(1)}) rotate(${rot})">${CS.prop("eggshell", 0, 1.8 * k, k, {}, T)}</g>`;
 push({ id: "22a", at: 63.82, end: 65.94, cap: cap(540, 170, 900, "She set|twelve eggshells|on the fire...|and the open scissors|in the coals."),
@@ -143,7 +154,7 @@ push({ id: "22a", at: 63.82, end: 65.94, cap: cap(540, 170, 900, "She set|twelve
     const to = (p0, p1, s) => [p0[0] + (p1[0] - p0[0]) * s, p0[1] + (p1[1] - p0[1]) * s];
     const R = u >= 1.0 && u < 1.6 ? to(R0, GRID, tri((u - 1.0) / 0.6)) : R0, L = u >= 1.6 && u < 2.0 ? to(L0, GRID2, tri((u - 1.6) / 0.4)) : L0;
     const rHalf = u < 1.3, lHalf = u < 1.8;   // each half is let go at the turning point of its hand
-    const pose = CP.pose("mother", "crack_egg", T); setPx(pose, "L", L); setPx(pose, "R", R);
+    const pose = CP.pose("mother", "crack_egg", T); setPx(pose, "L", L); setPx(pose, "R", R); pose.head = { ...pose.head, nod: (pose.head?.nod ?? 0) + 20 * E((u - 0.2) / 0.4) };   // head turned down to her hands
     const body = person(K, "mother", "crack_egg", "IR", a, { pose, held: false });
     let hold = "";
     if (u < 0.3) { const q = heldProp({ id: "egg", hand: { grip: [(L[0] + R[0]) / 2, (L[1] + R[1]) / 2], ang: 0 }, by: ["mother-crack_egg.L", "mother-crack_egg.R"], grip: [0, -2.15], k, turn: false }); hold = CS.prop("egg", q.x, q.y, k, {}, T); }
@@ -158,13 +169,13 @@ push({ id: "22b", at: 65.94, end: 67.52, cap: cap(540, 420, 900),
     const { K } = x, T = x.t, E = K.E, at = CS.view("hearthIron", T, {}).at, C0 = [at.coals.x, at.coals.y], a = { x: 820, y: 1452, u: 6.6, yaw: -80 };
     const kk = E(u / 1.2), p = CP.pose("mother", "lay_in_coals", T, { k: kk }), j0 = headOf("mother", "IR", p, { ...a, owner: "probe" }, T).gripR, w = E((u - 0.6) / 0.6);
     setPx(p, "R", [j0[0] + (C0[0] - j0[0]) * w, j0[1] + (C0[1] - j0[1]) * w]);
-    return CS.view("hearthIron", T, { ...HI, people: () => person(K, "mother", "lay_in_coals", "IR", a, { pose: p, held: false, holds: [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] }), over: () => shells22(12, T) }).svg;
+    return CS.view("hearthIron", T, { ...HI, people: () => person(K, "mother", "lay_in_coals", "IR", a, { pose: p, held: false, holds: [{ kind: "scissors", hand: "R", open: 39, rot: -90, hot: 0 }] }), behind: () => shells22(12, T) }).svg;   // plate behind her (her head must not be crossed)
   } });
 
 push({ id: "22c", at: 67.52, end: 68.25, cap: cap(540, 420, 900), cam: () => ({ z: 1.25, cx: 640, cy: 1100 }),
   fn: (u, x) => {
     const { K } = x, T = x.t, rock = u < 0.6 ? 3 * Math.sin(Math.PI * u / 0.6) : 0;
-    return CS.view("hearthCradle", T, { threat: 0.7, candle: 0.3, thread: false, rock, hoodOpen: rock / 3,
+    return CS.view("hearthCradle", T, { threat: 0.7, candle: 0.3, thread: false, rock,
       cradleIn: () => K.clipY("cl22", 1247, CC.changeling({ x: 640, y: 1408 - 40 * 11.5, k: 1.20, pose: "lie", face: "sleep", headTurn: -0.8, light: "fire", t: T })) }).svg;
   } });
 
