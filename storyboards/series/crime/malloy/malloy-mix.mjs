@@ -4,11 +4,11 @@
 // Standalone on purpose: the voice starts come from SHOT-SPEC-P1.md's AT table (below), so the mix does not depend on the board files. DUR 120.85 (1x), 48 kHz stereo 16 bit.
 // Levels: music unit g 1.0 = -18 dBFS rms (peak cap -6 dB), 6 dB less under speech (k 0.5, keyed from the voice: attack 20 ms, hold 90 ms, release 180 ms);
 // sfx g 1.0 = file peak at -1 dBFS; beds (wind, room, hiss, ticks): g = level in a gap, gv = level under a voice (spec value ~0.06), unit -17 dBFS rms.
-// Cue fields: id (library / generated sound id; k = take number) or file, src [from, to] inside the file, at (timeline s; align "onset": first attack on `at`,
+// Cue fields: id (resolved: catalog plain id, else ai/<id>, kenney/<id>, ai-package/<id>, else assets/{sfx,music}/ai/<id>/<id>-NN; take = take number, default 1) or file, src [from, to] inside the file, at (timeline s; align "onset": first attack on `at`,
 // align "peak": loudest point on `at`, `pre`/`post` = seconds kept before/after that peak), from/to + loop (beds), g, k (factor under speech), fi / fo (fade s),
 // lp / hp (Hz), rev (reverse the slice), rate (speed factor, pitch follows), ramps [[t, factor]...], dips [[t0, t1, factor]], note.
 // Deterministic: no random, no clock; everything is mixed in float here (ffmpeg only decodes, filters, measures loudness). Master: -14 LUFS, true peak <= -1.4.
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname } from "node:path";
 const OUT = "out/malloy", mixPath = process.argv[2] || `${OUT}/mix.wav`;
@@ -62,13 +62,26 @@ const dKey = keyEnv(0.09, 0.18), dBed = keyEnv(0.25, 0.6);
 const interp = (pts, t) => { if (!pts) return 1; if (t <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [a, x] = pts[i - 1], [b, y] = pts[i]; return x + (y - x) * (t - a) / (b - a); } return pts[pts.length - 1][1]; };
 const filterOf = (c, defHp) => [(c.hp ?? defHp) ? `highpass=f=${c.hp ?? defHp}` : "", c.lp ? `lowpass=f=${c.lp}` : ""].filter(Boolean).join(",");
 function onsetOf(ch, thr, from, to) { const [L, R] = ch; let mx = 0; for (let i = from; i < to; i++) mx = Math.max(mx, Math.abs(L[i]), Math.abs(R[i])); for (let i = from; i < to; i++) if (Math.max(Math.abs(L[i]), Math.abs(R[i])) >= thr * mx) return i; return from; }
+const CAT = JSON.parse(readFileSync("assets/sfx/catalog.json", "utf8")).sounds;
+function resolveId(c, kind) { // -> file path or null
+  const take = Math.max(1, c.take ?? 1);
+  const dir = (root) => { const d = `${root}/ai/${c.id}`; if (!existsSync(d)) return null; const fs = readdirSync(d).filter((f) => f.startsWith(c.id + "-")).sort(); return fs.length ? `${d}/${fs[(take - 1) % fs.length]}` : null; };
+  if (kind === "music") { const m = dir("assets/music"); if (m) return m; }
+  for (const k of [c.id, "ai/" + c.id, "kenney/" + c.id, "ai-package/" + c.id]) { const e = CAT[k]; if (e?.files?.length) return `assets/sfx/${e.files[(take - 1) % e.files.length]}`; }
+  return dir("assets/sfx");
+}
 const placed = [];
 function place(B, c, kind) {
-  const file = c.file ?? null;
+  const file = c.file ?? (c.id ? resolveId(c, kind) : null);
   if (!file || !existsSync(file)) { missing.push(`${kind} ${c.id} ${c.at ?? c.from}${c.to ? "-" + c.to : ""} (${file})`); return; }
   const defHp = kind === "music" ? 95 : kind === "bed" ? 80 : 0, src = decode(file, filterOf(c, defHp));
   const a = Math.round((c.src?.[0] ?? 0) * SR), b = Math.min(src[0].length, Math.round((c.src?.[1] ?? src[0].length / SR) * SR));
   let at = c.at ?? c.from, seg = [src[0].slice(a, b), src[1].slice(a, b)];
+  if (c.rev) seg = [seg[0].slice().reverse(), seg[1].slice().reverse()];
+  if (c.rate && c.rate !== 1) { const m = Math.floor((seg[0].length - 1) / c.rate); seg = seg.map((x) => { const o = new Float32Array(m); for (let i = 0; i < m; i++) { const q = i * c.rate, j = Math.floor(q), f = q - j; o[i] = x[j] * (1 - f) + x[Math.min(j + 1, x.length - 1)] * f; } return o; }); }
+  let peakLead = 0;
+  if (c.align === "peak") { let pi = 0, pv = 0; for (let i = 0; i < seg[0].length; i++) { const v = Math.max(Math.abs(seg[0][i]), Math.abs(seg[1][i])); if (v > pv) { pv = v; pi = i; } }
+    const a2 = Math.max(0, pi - Math.round((c.pre ?? 99) * SR)), b2 = Math.min(seg[0].length, pi + Math.round((c.post ?? 99) * SR)); seg = [seg[0].slice(a2, b2), seg[1].slice(a2, b2)]; peakLead = pi - a2; }
   if (kind === "bed" || c.loop) { // loop with a 0.5 s equal-power crossfade up to the span
     const span = Math.round((c.to - at) * SR);
     if (seg[0].length < span) {
@@ -80,7 +93,7 @@ function place(B, c, kind) {
   const unit = kind === "music" ? { rms: -18, cap: -6 } : kind === "bed" ? { rms: -17, cap: -6 } : { peak: -1 };
   const pk = peakOf(seg, 0, seg[0].length) || 1e-6;
   const sc = unit.peak !== undefined ? lin(unit.peak) / pk : Math.min(lin(unit.rms) / (gatedRms(seg, 0, seg[0].length) || 1e-6), lin(unit.cap) / pk);
-  const lead = c.align === "onset" ? onsetOf(seg, c.thr ?? 0.15, 0, Math.min(seg[0].length, Math.round(2.0 * SR))) : 0;
+  const lead = c.align === "peak" ? peakLead : c.align === "onset" ? onsetOf(seg, c.thr ?? 0.15, 0, Math.min(seg[0].length, Math.round(2.0 * SR))) : 0;
   const start = Math.round(at * SR) - lead, n = seg[0].length, fi = Math.round((c.fi ?? 0.01) * SR), fo = Math.round((c.fo ?? 0.05) * SR);
   const gain = kind === "bed" ? c.g : c.g, k = kind === "bed" ? (c.gv ?? c.g) / c.g : (c.k ?? (kind === "music" ? 0.5 : 1)), key = kind === "bed" ? dBed : dKey;
   for (let i = 0; i < n; i++) {
