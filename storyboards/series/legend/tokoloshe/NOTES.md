@@ -1,5 +1,24 @@
 # NOTES: legend-tokoloshe (The Tokoloshe, Nguni / Zulu folklore, South Africa)
 
+## STATE part 3 (thread "Build Tokoloshe sets and board", 4 Dec ~14:25-15:10 Berlin; next thread starts HERE)
+- Look LOCKED (Jonny 14:21 Berlin, r2 images 1-4 + round-1 nest 5). Nothing new from Jonny in this thread.
+- DONE: DESIGN-SETS.md (Opus helper, 126f137): palette from Sol (section 0), floor plan, light states NIGHT/MOON/LAMP/DARK/
+  YARD/RELIEF/MORNING/NEST, props px, 20 flat views by shot (section 3), grade, NOT list, 4 open questions (broom follows Sol:
+  long handle; shots 6 + 30 need LEGS + WINDOW framings; shot 28 = YARD; size conflicts resolved).
+- DONE: builder briefs TASK-T1-LOOK, T2A/T2B/T2C-SETS, T3-PEOPLE (split T3a/T3b note at top), T4-CREATURE (5d8ee52).
+- DONE: T1 look module tools/svg2d/lib/legend-tokoloshe-look.mjs + look-sheet.mjs (abeb7f3): 193 M keys, names in the lib header
+  (section 0 had none), sheet out/legend-tokoloshe/sheets/look.png L 41-54 %, reads warm relief -> drained threat. Director looked: OK.
+- T3 round 1 BLOCKED at the context cap (read the 80 KB adze people lib whole), nothing committed -> T3a relaunched (cp + edit in place).
+- RUNNING at hand-off time (results land as commits on legend-tokoloshe if pushed): T2a props + interior views 1, T3a people port + girl
+  bed poses, T4 creature. NOT STARTED: T2b (gogo views, window, yard), T2c (morning + nest), T3b (girl actions, gogo, pairs).
+- NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
+  (people IN the room per light state, frame 0, hero 17, gogo-bed 25-27, nest 35) -> ONE Fable check (creative-director, Fable 5.2)
+  -> one fix round -> shot spec by part (helper per part: 1-12, 13-24, 25-36, from STORY.md shot lines) -> board by part -> checks
+  -> Sol per part on 6JGB9 (RC) -> farm render (farm.mjs, voices via out/legend-tokoloshe/voice from project files tokoloshe/voice/)
+  -> 1.08x -> deliver + post pack (#folklore #animation #tokoloshe) -> loop. Covers in a separate short thread.
+- Voices: copy /mnt/project-files/videos/folklore-legend/tokoloshe/voice/* to out/legend-tokoloshe/voice/ in a new container.
+- Cost lesson for the loop: briefs must tell builders to cp + edit big libs, never read them whole (T3 burned 149k for nothing).
+
 ## STATE (build thread "Build Tokoloshe folklore video", 4 Dec 2026 ~13:20 Berlin; builders + helpers read THIS first)
 - Story LOCKED 4 Dec 13:11 Berlin (Jonny): hook O3, ending E1, rest OK; 22 swipe-review fixes in STORY.md. Posted 1.08x.
 - Look: folklore painterly only (Erlking / La Lechuza / Night Marchers), never the crime look, no kit skins.
