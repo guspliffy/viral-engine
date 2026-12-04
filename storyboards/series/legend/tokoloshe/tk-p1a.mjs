@@ -118,7 +118,7 @@ const s4b = (u, x) => {
   K.LK.mood(0.6); TC.resetIds();
   const G = K.TP.drawFigure(f.ch, p, f.at);
   const drops = TC.body("crouch", { x: 330, y: 1700, k: 9.3, view: "side", facing: 1, vis: 0, wet: 1 }, T);
-  const born = [0, 1, 2, 3, 4, 5].map((i) => 10.80 + 0.248 * i)   // 6 marks: the last one is born at 12.04 (spec: stop at 12.04; 5 gaps of 0.248 s), n = born.filter((b) => b <= T).length;
+  const born = [0, 1, 2, 3, 4, 5].map((i) => 10.80 + 0.248 * i), n = born.filter((b) => b <= T).length;   // 6 marks, the last born at 12.04 (spec: stop at 12.04; 5 gaps of 0.248 s)
   const pts = born.map((_, i) => [K.lerp(MARK0[0], MARK1[0], i / 5), K.lerp(MARK0[1], MARK1[1], i / 5), -90]);
   const marks = n ? TC.prints({ pts: pts.slice(0, n), k: 9.3, squash: 1, born: born.slice(0, n), drag: false }, T) : "";
   faceOf(K, f.ch, p, f.at);
@@ -167,6 +167,9 @@ const s6a = (u, x) => {
   const out = T >= 18.85 ? 1 : 0;
   const r = K.lay(K.TS, "LEGS", { state: "NIGHT", threat: 0.2, bricksOut: out });
   K.LK.mood(0.2); TP.resetIds();
+  // before the corner drops the view's painted lower brick under the leg is cut out of r.back (clip hole, as tk-p2b shot 22) and filled with the plain wall/floor 440 px to the right: the slid brick is the moved prop
+  const hd = "M327 1594H753V1806H327Z", rb = r.back;
+  if (!out) r.back = `<defs><clipPath id="hole6ao"><path clip-rule="evenodd" d="M-3000 -3000H5000V5000H-3000Z ${hd}"/></clipPath><clipPath id="hole6ai"><path d="${hd}"/></clipPath></defs><g clip-path="url(#hole6ao)">${rb}</g><g clip-path="url(#hole6ai)"><g transform="translate(-440 0)">${rb}</g></g>`;
   const slide = 300 * eo((T - 17.10) / 0.85);   // 17.10-17.95 the brick slides out to screen-right 0 -> 300 px (ease-out, under "brick")
   const bx = 540 + slide, by = 1800;
   const brick = K.TS.prop("brick", bx, by, 19, { pose: "edge" });
@@ -174,10 +177,10 @@ const s6a = (u, x) => {
   // hands hold the long sides: L (400,1700), R (720,1700) at the stack, riding with the brick
   p.hands = { L: { px: [400 + slide, 1700], pose: "grip", elbow: -1 }, R: { px: [720 + slide, 1700], pose: "grip", elbow: -1 } };
   const a = { x: 1180, y: 1800, u: 19, yaw: -90, owner: "girl-brick_slide" };
-  return K.page(r.back + r.moon + r.front + (slide > 0 || out ? brick : "") + TP.drawFigure(ch, p, a) + r.light + K.fin());
+  return K.page(r.back + r.moon + r.front + brick + TP.drawFigure(ch, p, a) + r.light + K.fin());
 };
 push({ id: "6a", at: 17.10, end: 19.30, fn: s6a, cap: cap(1690, "So she took one brick|from under her bed...|to hold the window open."),
-  cam: (u, x) => ({ z: 1.00 + 0.03 * u / 2.20, cx: 540, cy: 1500 - jolt(u, 1.75, 14) }) });
+  cam: (u, x) => ({ z: 1.70 + 0.05 * u / 2.20, cx: 700, cy: 1500 - jolt(u, 1.75, 14) }) });   // spec {1.00, 540, 1500} + 3 % push: the clamp needs z >= 2.29 for cy 1500; z 1.7 keeps knee + hands + brick, so z 1.7 (cy pulled to 1320) frames forearms, hands, knee, brick
 
 // ====================================================================== SHOT 6b   19.30-21.40  (TG WINDOW MOON 0: tiptoe, the leaves swing in at 19.83, brick wedged 20.19-20.40, smile 20.80)   FIRST PASS, NOT LOOKED AT
 const s6b = (u, x) => {
