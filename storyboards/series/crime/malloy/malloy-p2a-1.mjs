@@ -68,12 +68,21 @@ shots.push({
     mp.head = { ...(mp.head || {}), yaw: -10 };
     // the plate: carried in the undertaker's R hand until 44.16, slides 0.4 s ease-out to Mike's elbow (560, 1090), hand lets go and lifts off
     const slide = ramp(u, 0.6, 1.0), sl = 1 - (1 - slide) * (1 - slide), px = lerp(385, 560, sl), py = 1090;
-    const upose = { ...stand(u, { contra: 1 }, "undertaker"), pitch: 6 };
-    const at = { x: UH[0], y: UH[1], k: kU, yaw: 90 };
-    const rim = [px - 150, py - 18];
-    const up = layerReach(u, rim, at, upose);
+    // the undertaker stands on FIXED feet (placed once, from the rest pose's head); the plate carry leans him by an eased lean
+    // (the reach's own lean jumps in whole degrees when the rim leaves arm length: Sol r1 44.5 snap, shoes slid because the head was pinned)
+    const mkBase = (v) => ({ ...stand(v, { contra: 1 }, "undertaker"), pitch: 6 });
+    const hj0 = joints(UT, mkBase(0.5), { x: 0, y: 0, k: kU, yaw: 90 }).Jp.head;
+    const at = { x: UH[0] - hj0[0], y: UH[1] - hj0[1], k: kU, yaw: 90 };
+    const plateX = (v) => lerp(385, 560, 1 - (1 - ramp(v, 0.6, 1.0)) ** 2);
+    const dl = (v) => { const b = mkBase(v), r = layerReach(v, [plateX(v) - 150, py - 18], at, b); return [r.pitch - b.pitch, r.side - b.side]; };
+    const smp = []; for (let k = -5; k <= 5; k++) smp.push(dl(u + 0.05 * k));
+    const lean = [0, 1].map((i) => { let sum = 0; for (let j = -2; j <= 2; j++) { let best = 0; for (let k = j - 3; k <= j + 3; k++) { const q = smp[k + 5][i]; if (Math.abs(q) > Math.abs(best)) best = q; } sum += best; } return sum / 5; });
+    const upose = mkBase(u);
+    const up = layerReach(u, [px - 150, py - 18], at, upose);
+    up.pitch = upose.pitch + lean[0]; up.side = upose.side + lean[1];
     if (u < 1.0) up.expr = { s: "mourn", look: [0.9, 0.1] };
     else up.expr = { s: "measure", a: u < 1.1 ? 0 : u < 1.35 ? ramp(u, 1.1, 1.35) : 1 - ramp(u, 1.35, 1.64) };
+    const pelv = joints(UT, up, at).Jp.pelvis;   // the tape hangs from the coat pocket, so it leans with the body
     x.K.face(MH[0], MH[1], 125); x.K.face(UH[0], UH[1], 110);
     const crown = [MH[0] + 18, MH[1] - 0.62 * kM];
     return barSet(K, u, {
@@ -82,7 +91,7 @@ shots.push({
         act(() => stoolAt(MH[0] + 10, MH[1] + 1.55 * kM * 0.0 + 2.95 * kM - 1.55 * kM, kM * 0.9) + glassAt(612, 1096, 98), -0.1),
         act(() => propPx("propOysterPlate", { n: 6 }, px, py, 360), -0.15),
         act(() => figAt(MA, mp, MH[0], MH[1], kM, -45, "mikeS22") + snowCap(crown[0], crown[1], 1 - 0.35 * u, u) + (u > 1.44 ? `<path d="M${n(crown[0] - 40)},${n(crown[1] + 38 + 150 * (u - 1.44) ** 1.5 * 3)} q4,-12 8,0 q-4,6 -8,0Z" fill="#DDE8F8" stroke="${INK}" stroke-width="2" opacity="${n(cl(1 - (u - 1.44) / 0.28))}"/>` : ""), -0.3),
-        act(() => figAt(UT, up, UH[0], UH[1], kU, 90, "utS22") + tapeStub(290, 1240, 4 * Math.sin(u * 3)), -0.3),
+        act(() => drawFigure(UT, up, { ...at, owner: "utS22" }) + tapeStub(pelv[0] + 71, pelv[1] - 24, 4 * Math.sin(u * 3)), -0.3),
       ],
     });
   },
@@ -108,7 +117,7 @@ shots.push({
     const pour = u >= 0.3 && u <= 1.6, sweep = ramp(u, 0.3, 1.6);
     const sx0 = lerp(395, 690, sweep), arrive = ramp(u, 0, 0.2), leave = ramp(u, 1.65, 2.0);
     const spx = lerp(lerp(200, sx0, arrive), 150, leave), spy = lerp(lerp(560, 760, arrive), 330, leave);
-    const th = lerp(100, 150, ramp(u, 0.2, 0.4)) - 30 * leave, ts = 300 / 208;
+    const th = lerp(80, 115, ramp(u, 0.2, 0.4)) - 25 * leave, ts = 300 / 208;
     // wet glints: each oyster in turn as the stream's x passes it
     const sxNow = sx0;
     // stream first (under the tin)
@@ -120,11 +129,11 @@ shots.push({
     for (const o of oy) { const g = u >= 0.3 && sxNow >= o.x - 20; if (g && !(u > 2.0 && o === oy[oy.length - 1])) s_ += `<ellipse cx="${n(o.x)}" cy="${n(o.y - 14)}" rx="62" ry="22" fill="#FFF8E2" opacity="0.42"/><ellipse cx="${n(o.x - 14)}" cy="${n(o.y - 22)}" rx="20" ry="6" fill="#fff" opacity="0.95"/><circle cx="${n(o.x + 26)}" cy="${n(o.y - 10)}" r="4" fill="#fff"/>`; }
     // glass at the right edge, cut by the frame
     s_ += glassAt(975, 1085, 190);
-    // the tin + the undertaker's grip (a long pale mitten on the tin, sleeve out to the upper-left edge)
+    // the tin + the undertaker's grip (a long pale mitten on the tin, the sleeve runs on past the top-left frame edge so the arm has a body behind it)
     const tg = `translate(${n(spx)} ${n(spy)}) rotate(${n(th)}) scale(${n(ts)}) translate(0 216)`;
     const gl = (() => { const r = th * Math.PI / 180, vx = 0, vy = 116 * ts; return [spx - vy * Math.sin(r), spy + vy * Math.cos(r)]; })();
     const hand = [gl[0] - 20, gl[1] - 130];
-    s_ += `<path d="M${n(hand[0] - 70)},${n(hand[1] - 10)} L${n(hand[0] - 260)},${n(hand[1] - 330)} L${n(hand[0] - 90)},${n(hand[1] - 390)} L${n(hand[0] + 80)},${n(hand[1] - 40)}Z" fill="#2A2630" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+    s_ += `<path d="M${n(hand[0] - 70)},${n(hand[1] - 10)} L${n(hand[0] - 640)},${n(hand[1] - 970)} L${n(hand[0] - 430)},${n(hand[1] - 1090)} L${n(hand[0] + 80)},${n(hand[1] - 40)}Z" fill="#2A2630" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
     s_ += `<g transform="${tg}">${R.propWoodAlcohol({})}</g>`;
     s_ += mitten({ x: hand[0] + 10, y: hand[1] + 70, ang: 110, scale: 0.8, pose: "grip", skin: "#D8C4B0", owner: "utS23.R", line: INK, w: 6 });
     // Mike's right mitten: enters from the lower right at 46.70 (u 1.4), fingers wiggle once, pinches the first oyster (the nearest, x 632) at 47.30 (u 2.0), lifts out by 47.70 (u 2.4)
@@ -133,7 +142,11 @@ shots.push({
       const wig = u > 1.7 && u < 1.95 ? 7 * Math.sin((u - 1.7) / 0.25 * Math.PI * 2) : 0;
       const tx = lerp(1180, o1.x + 40, eIn), ty = lerp(1560, o1.y + 120, eIn);
       const fx = lerp(tx, 1000, eTake), fy = lerp(ty, 1900, eTake);
-      s_ += `<path d="M${n(fx + 40)},${n(fy + 40)} L${n(fx + 330)},${n(fy + 480)} L${n(fx + 520)},${n(fy + 480)} L${n(fx + 150)},${n(fy + 30)}Z" fill="#754C31" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+      // the sleeve is built FROM the wrist along the hand's own axis (the cuff sits on the wrist), then runs off the bottom-right edge
+      const aa = (-18 + wig) * Math.PI / 180, dx = -Math.sin(aa), dy = Math.cos(aa), qx = dy, qy = -dx, hw = 60;
+      const P4 = [[fx - qx * hw, fy - qy * hw], [fx + qx * hw, fy + qy * hw], [fx + qx * hw * 2 + dx * 1300, fy + qy * hw * 2 + dy * 1300], [fx - qx * hw * 2 + dx * 1300, fy - qy * hw * 2 + dy * 1300]];
+      s_ += `<path d="M${P4.map((p) => n(p[0]) + "," + n(p[1])).join(" L")}Z" fill="#754C31" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+      s_ += `<path d="M${n(fx - qx * hw)},${n(fy - qy * hw)} L${n(fx + qx * hw)},${n(fy + qy * hw)}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${n(fx - qx * (hw - 8) + dx * 22)},${n(fy - qy * (hw - 8) + dy * 22)} L${n(fx + qx * (hw - 8) + dx * 22)},${n(fy + qy * (hw - 8) + dy * 22)}" stroke="#4E2E1B" stroke-width="5" stroke-linecap="round"/>`;
       s_ += mitten({ x: fx, y: fy, ang: -18 + wig, scale: 0.8, pose: u > 2.0 ? "pinch" : "open", skin: "#E78772", owner: "mikeS23.R", line: INK, w: 6 });
       if (u > 2.0) s_ += `<ellipse cx="${n(fx - 20)}" cy="${n(fy - 190)}" rx="38" ry="18" fill="#E6DCC4" stroke="${INK}" stroke-width="5"/><ellipse cx="${n(fx - 26)}" cy="${n(fy - 198)}" rx="20" ry="6" fill="#fff"/>`;
     }
