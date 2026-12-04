@@ -15944,6 +15944,429 @@
      "loudnessLUFS": -15.9
     }
    ]
+  },
+  {
+   "id": "mal-swing-a",
+   "kind": "music",
+   "files": [
+    "mal-swing-a/mal-swing-a-01.ogg",
+    "mal-swing-a/mal-swing-a-02.ogg",
+    "mal-swing-a/mal-swing-a-03.ogg",
+    "mal-swing-a/mal-swing-a-04.ogg"
+   ],
+   "tags": [
+    "happy"
+   ],
+   "mood": "happy",
+   "bpm": 120.2,
+   "bars": 8,
+   "key": null,
+   "askedBpm": 120,
+   "loopable": true,
+   "durationSec": 15.97,
+   "prompt": [
+    "Prohibition-era speakeasy small band, 1930s, medium swing at 120 BPM, a muted trumpet plays a sly strutting melody with a clarinet answering, walking upright bass, brushed snare and a light felt piano, old acoustic jazz recording, sly and mischievous, a steady swing feel from the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A 1930s New York speakeasy jazz quartet, muted trumpet lead, clarinet, upright bass walking quarter notes and brushed snare, a sneaky swinging tune at 120 BPM, playful and a little wicked, starts on the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    7101,
+    7102,
+    7101,
+    7102
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "mal-swing-a/mal-swing-a-01.ogg",
+     "seed": 7101,
+     "durationSec": 15.987,
+     "bars": 8,
+     "bpm": 120.1,
+     "beatSpread": 0.019,
+     "steadyBeat": true,
+     "clap": -0.227,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-swing-a/mal-swing-a-02.ogg",
+     "seed": 7102,
+     "durationSec": 16.022,
+     "bars": 8,
+     "bpm": 119.8,
+     "beatSpread": 0.032,
+     "steadyBeat": true,
+     "clap": -0.254,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-swing-a/mal-swing-a-03.ogg",
+     "seed": 7101,
+     "durationSec": 15.952,
+     "bars": 8,
+     "bpm": 120.4,
+     "beatSpread": 0.041,
+     "steadyBeat": true,
+     "clap": -0.031,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-swing-a/mal-swing-a-04.ogg",
+     "seed": 7102,
+     "durationSec": 15.882,
+     "bars": 8,
+     "bpm": 120.9,
+     "beatSpread": 0.059,
+     "steadyBeat": true,
+     "clap": -0.086,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "mal-swing-b",
+   "kind": "music",
+   "files": [
+    "mal-swing-b/mal-swing-b-01.ogg",
+    "mal-swing-b/mal-swing-b-02.ogg",
+    "mal-swing-b/mal-swing-b-03.ogg",
+    "mal-swing-b/mal-swing-b-04.ogg"
+   ],
+   "tags": [
+    "happy"
+   ],
+   "mood": "happy",
+   "bpm": 104.1,
+   "bars": 6,
+   "key": null,
+   "askedBpm": 104,
+   "loopable": true,
+   "durationSec": 13.833,
+   "prompt": [
+    "Prohibition speakeasy small band at 104 BPM, a slow sly strut, plunger-muted trumpet with a lazy clarinet, upright bass and brushed snare, soft piano chords, a scheming comic mood, old acoustic jazz recording, steady swing from the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A slow sneaky 1930s jazz walk, muted trumpet and low clarinet, upright bass and brushes on a snare, cheeky and unhurried, 104 BPM, starts on the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    7111,
+    7112,
+    7111,
+    7112
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "mal-swing-b/mal-swing-b-01.ogg",
+     "seed": 7111,
+     "durationSec": 13.851,
+     "bars": 6,
+     "bpm": 104.0,
+     "beatSpread": 0.02,
+     "steadyBeat": true,
+     "clap": 0.172,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-swing-b/mal-swing-b-02.ogg",
+     "seed": 7112,
+     "durationSec": 13.827,
+     "bars": 6,
+     "bpm": 104.1,
+     "beatSpread": 0.027,
+     "steadyBeat": true,
+     "clap": 0.105,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-swing-b/mal-swing-b-03.ogg",
+     "seed": 7111,
+     "durationSec": 13.839,
+     "bars": 6,
+     "bpm": 104.1,
+     "beatSpread": 0.037,
+     "steadyBeat": true,
+     "clap": 0.291,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-swing-b/mal-swing-b-04.ogg",
+     "seed": 7112,
+     "durationSec": 13.688,
+     "bars": 6,
+     "bpm": 105.2,
+     "beatSpread": 0.037,
+     "steadyBeat": true,
+     "clap": 0.237,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "mal-wah",
+   "kind": "music",
+   "files": [
+    "mal-wah/mal-wah-01.ogg",
+    "mal-wah/mal-wah-02.ogg"
+   ],
+   "tags": [
+    "happy"
+   ],
+   "mood": "happy",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 12.0,
+   "prompt": [
+    "A single plunger-muted trumpet wah-wah sting from a 1930s jazz band: two quick falling notes and a last note that wobbles wah-wah-waaah, then stops. Starts on the first beat, nothing else plays, then silence. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "One cheeky muted trumpet wah wah wah wah comic sting, a falling slurred phrase ending in a wobbling note, close, played once and then silence. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    7122,
+    7121
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "mal-wah/mal-wah-01.ogg",
+     "seed": 7122,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.045,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-wah/mal-wah-02.ogg",
+     "seed": 7121,
+     "durationSec": 12.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.192,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "mal-whistle-a",
+   "kind": "music",
+   "files": [
+    "mal-whistle-a/mal-whistle-a-01.ogg",
+    "mal-whistle-a/mal-whistle-a-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 70.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 70,
+   "loopable": false,
+   "durationSec": 23.143,
+   "prompt": [
+    "Solo Irish tin whistle alone, a thin tender slow air in D major, 3/4, quarter = 70, p. A simple four-note rising and falling phrase beginning at about 0.5 s, played once, a little breath in the tone, then the last note fades. Nothing else plays. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A lone tin whistle plays a gentle old Irish air, slow and thin, a few soft notes with small grace notes, in a quiet room, sparse, tender, one phrase then it fades out. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    7132,
+    7131
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "mal-whistle-a/mal-whistle-a-01.ogg",
+     "seed": 7132,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 70.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-whistle-a/mal-whistle-a-02.ogg",
+     "seed": 7131,
+     "durationSec": 23.143,
+     "bars": 0,
+     "bpm": 70.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.042,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "mal-whistle-b",
+   "kind": "music",
+   "files": [
+    "mal-whistle-b/mal-whistle-b-01.ogg",
+    "mal-whistle-b/mal-whistle-b-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 70.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 70,
+   "loopable": false,
+   "durationSec": 16.286,
+   "prompt": [
+    "Solo Irish tin whistle, a short warm rising two-bar phrase in D major that resolves on a long soft note and fades, mezzo-piano, starting at about 0.3 s, hopeful and touching. Nothing else plays. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A tin whistle and one soft low upright bass note underneath, a tender rising phrase that lands on a held warm note, then fades, Irish, small and moving. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    7142,
+    7142
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "mal-whistle-b/mal-whistle-b-01.ogg",
+     "seed": 7142,
+     "durationSec": 16.286,
+     "bars": 0,
+     "bpm": 70.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.015,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-whistle-b/mal-whistle-b-02.ogg",
+     "seed": 7142,
+     "durationSec": 16.286,
+     "bars": 0,
+     "bpm": 70.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.04,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "mal-snow",
+   "kind": "music",
+   "files": [
+    "mal-snow/mal-snow-01.ogg",
+    "mal-snow/mal-snow-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 30.0,
+   "prompt": [
+    "Close-recorded low cello and double bass, slow and bare, ppp, a few widely spaced low bowed notes in D minor with a single high celesta note now and then like falling snow, cold, hushed and sad, dry small room. No melody, no pulse. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A very slow quiet piece for low strings and celesta, cello and bass hold dark long notes, a celesta plays two soft high notes far apart, winter night, sorrowful, tender, still. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    7151,
+    7152
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "mal-snow/mal-snow-01.ogg",
+     "seed": 7151,
+     "durationSec": 30.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.003,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-snow/mal-snow-02.ogg",
+     "seed": 7152,
+     "durationSec": 30.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.072,
+     "loudnessLUFS": -17.2
+    }
+   ]
+  },
+  {
+   "id": "mal-night",
+   "kind": "music",
+   "files": [
+    "mal-night/mal-night-01.ogg",
+    "mal-night/mal-night-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 26.0,
+   "prompt": [
+    "Close-recorded string quartet playing low and slow in D minor, ppp, viola and cello long soft notes, a celesta plays a slow four-note lullaby figure over them, one soft gentle swell then it thins out, a last night, tender and heavy. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "Low cello and double bass with a quiet celesta, a slow sad lullaby, very soft, the strings rise gently for two bars then fall to almost nothing, acoustic, dry room. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seed": [
+    7162,
+    7161
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "mal-night/mal-night-01.ogg",
+     "seed": 7162,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.077,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "mal-night/mal-night-02.ogg",
+     "seed": 7161,
+     "durationSec": 26.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": -0.106,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
