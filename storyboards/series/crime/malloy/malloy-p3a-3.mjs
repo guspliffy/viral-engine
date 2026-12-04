@@ -68,7 +68,7 @@ shots.push({
     let p = { ...sit };
     const hh = HM.mike * (K.f3 / toCam(K, STOOL)[2]);
     const at0 = { x: proj(K, STOOL)[0], y: proj(K, STOOL)[1], k: hh, yaw: yawOf(K, [0, -1]), owner: "mikeS49" };
-    const gBar = proj(K, [2.15, 1.115, 1.5]), gUp = proj(K, [2.55, 1.28, 1.78]);
+    const gBar = proj(K, [2.15, 1.115, 1.5]), gUp = proj(K, [2.42, 1.40, 1.90]);
     const lift = ramp(u, 0.47, 0.98), grab = u > 0.62;
     const gpx = [lerp(gBar[0], gUp[0], E((u - 0.62) / 0.36)), lerp(gBar[1], gUp[1], E((u - 0.62) / 0.36))];
     if (u > 0.40 && !withCrutch) p = reach(u, { hand: "L", grip: { px: u < 0.62 ? gBar : gpx, at: at0 }, t0: 0.47, dur: 0.30, pose: "grip", prop: "glass", hold: grab, base: sit, lean: 10 }, "mike");
@@ -78,23 +78,27 @@ shots.push({
     p.expr = "tired"; p.talk = u < 1.37 ? 0.5 + 0.5 * Math.abs(Math.sin(u * 11)) : 0;
     p.head = { ...(p.head || {}), yaw: -14, tilt: 6 };            // looks at Tony, camera-left of the lens
     const mk = barFig(withCrutch ? MCc : MCn, p, STOOL, [0, -1], "mikeS49", -0.05);
+    const acts = [mk];
+    if (!withCrutch) { const q = E((u - 0.14) / 0.16), pos = [lerp(2.55, 2.62, q), 0, lerp(2.15, 1.93, q)]; acts.push({ at: pos, sort: [pos[0], 0, 2.3], draw: (ctx) => prop3(ctx.K, "propCrutch", {}, pos, 0.00075, { r: lerp(0, -9, q) }) }); }
     const hide = grab ? ["barprops"] : [];
-    let s = barSet(K, u, { light: "N", exposure: 1.06, hide: ["barprops"], actors: [mk] });
+    let s = barSet(K, u, { light: "N", exposure: 1.06, hide: ["barprops"], actors: acts });
     // props the barprops hide would have drawn: the waiting glass on the bar until the hand takes it
     if (!grab) s += prop3(K, "propTumbler", { level: 0.5 }, [2.15, 1.0725, 1.5], 0.0006);
     void hide;
     // the crutch: Mike's own (figure) until 94.02, then it slides to lean on the bar fascia (customer side)
-    if (!withCrutch) { const q = E((u - 0.14) / 0.16), pos = [lerp(2.55, 2.62, q), 0, lerp(2.15, 1.93, q)]; s += prop3(K, "propCrutch", {}, pos, 0.00075, { r: lerp(0, -9, q) }); }
+    // (the crutch is a barSet actor below, depth-sorted behind the bar)
     // faces
     const hp = proj(K, [2.2, 1.45, 2.0]); x.K.face(hp[0], hp[1] + 20, hh * 0.55);
     // Tony's cuff + hand (screen space, lower left foreground), sinking into the under-bar shelf 94.80-95.70; fingers close on the can 95.40
     const tt = u + 93.88, sink = ramp(tt, 94.80, 95.40), dr = 6 * Math.sin(fs * 1.2);
-    const hx = 300 - 22 * sink - 40 * fs * 0 + dr, hy = lerp(1060, 1500, sink);
+    const hx = 300 - 22 * sink + dr, hy = lerp(1040, 1250, sink);
     s += `<defs><linearGradient id="ubs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0706" stop-opacity="0"/><stop offset="0.35" stop-color="#0b0706" stop-opacity="0.8"/><stop offset="1" stop-color="#050303" stop-opacity="0.95"/></linearGradient></defs>`;
-    s += `<rect x="0" y="1380" width="640" height="540" fill="url(#ubs)"/><rect x="0" y="1560" width="620" height="26" fill="#2A1A12" stroke="#120a07" stroke-width="5"/>`;
-    s += `<g transform="translate(260 1590) scale(0.8)" opacity="0.8">${R.propAntifreezeCan({})}</g><path d="M213,1448 l22,-4" stroke="#BFD6F0" stroke-width="4" stroke-linecap="round" opacity="${n(0.8)}"/>`;
-    const sl = `M${n(hx - 72)},${n(hy - 90)} L${n(hx - 210)},-60 L${n(hx - 60)},-60 L${n(hx + 70)},${n(hy - 90)}Z`;
-    s += `<path d="${sl}" fill="#3A2A2C" stroke="#1B1113" stroke-width="7" stroke-linejoin="round"/><path d="M${n(hx - 74)},${n(hy - 90)} L${n(hx + 72)},${n(hy - 90)} L${n(hx + 68)},${n(hy - 62)} L${n(hx - 70)},${n(hy - 62)}Z" fill="#E8E0D0" stroke="#1B1113" stroke-width="5" stroke-linejoin="round"/>`;
+    s += `<rect x="0" y="1200" width="640" height="720" fill="url(#ubs)"/><rect x="0" y="1405" width="620" height="24" fill="#2A1A12" stroke="#120a07" stroke-width="5"/>`;
+    s += `<g transform="translate(262 1405) scale(0.6)" opacity="0.85">${R.propAntifreezeCan({})}</g>`;
+    // Tony's arm: shoulder off the left edge, bent at the elbow, forearm down to the cuff (kit sleeve, not a rigid pole)
+    const sh = [-90, 760], el = [hx - 150, hy - 330], wr = [hx, hy - 90], arm = `M${sh[0]},${sh[1]} L${n(el[0])},${n(el[1])} L${n(wr[0])},${n(wr[1])}`;
+    s += `<path d="${arm}" fill="none" stroke="#1B1113" stroke-width="150" stroke-linecap="round" stroke-linejoin="round"/><path d="${arm}" fill="none" stroke="#3A2A2C" stroke-width="136" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<path d="M${n(hx - 74)},${n(hy - 90)} L${n(hx + 72)},${n(hy - 90)} L${n(hx + 68)},${n(hy - 62)} L${n(hx - 70)},${n(hy - 62)}Z" fill="#E8E0D0" stroke="#1B1113" stroke-width="5" stroke-linejoin="round"/>`;
     s += mitten({ x: hx, y: hy - 62, ang: 180 + 3 * sink, scale: 0.62, pose: tt >= 95.40 ? "grip" : "relax", skin: "#D9A27E", skinS: "#A8745A", line: "#1B1113", w: 6, owner: "tonyS49.R" });
     s += `<rect x="0" y="${n(hy + 60)}" width="640" height="${n(1920 - hy - 60)}" fill="#0b0706" opacity="${n(0.25 * sink)}"/>`;
     return s;
