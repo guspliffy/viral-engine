@@ -8,7 +8,7 @@ On a fork, "Jonny" in every rule means that fork's producer: read `START-HERE.md
 
 | Task | Read |
 |---|---|
-| Any video: START HERE, all rules in one place by phase (trial); then the phase card | `docs/rules/playbook.md`, `docs/rules/cost.md`; detail in `docs/rules/workflow.md` |
+| Any video: START HERE, the clip's `HANDOFF.md` + the run card of your thread (4 threads a video); nothing else at the start | `docs/rules/cards/README.md` + the card; the sections it names in `docs/rules/playbook.md`; caps `docs/rules/cost.md` |
 | What the video must be: story, opening, narrator, captions, music, cast (every clip) | `docs/rules/story.md` |
 | Before staging: what cost draft rounds before (holds, sets, moves, process) | `docs/rules/clip-lessons.md` |
 | Panel sheets, reference images, design order; a new design: who designs what (the brief) and the how-to guide; each series' format | `docs/rules/images.md`, `docs/rules/design-brief.md`, `docs/rules/design-guide.md`, `docs/series/README.md` |

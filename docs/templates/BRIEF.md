@@ -5,8 +5,14 @@ TASK T<id>: <one-line goal>
 WHY: <what the viewer should get from this shot / prop / set>
 DESIGN: BOARD §<n> (<path to BOARD.md>); panels <n> (<board.png>); Jonny's brief <path>
 RULES: docs/rules/<file>.md (only the ones this task needs)
-READ: <files>; nothing else unless blocked
-OWN: <files to create or change>; touch nothing else
+READ: storyboards/series/<series>/FINDINGS-<series>.md; <spec file lines a-b>; <one working example lines a-b>; the
+  files named here may be read whole, nothing else. Code files over 300 lines only as grep -n + <= 60-line slices;
+  no images unless named here (long edge <= 1200 px)
+WRITE FIRST: first Write/Edit of an OWN file within ~10 tool calls; after 12 reads of files not named on READ with
+  no write to an OWN path and no commit, reads stop until you write
+OWN: <files to create or change>; touch nothing else; never HANDOFF.md or NOTES.md (you report, the director writes)
+COMMIT: after the first write and each item: `git add <own>` then `git commit -m "wip T<id>" -- <own>`; on
+  .git/index.lock wait 2 s, retry once; never push
 CONTRACT: <prop/env ids, sizes from the staging proof, their API; what the director wires into the generator>
 MACHINE: <"yours for layout/preflight/render" or "no layout or render: benches only">
 DONE WHEN:
@@ -23,4 +29,9 @@ DONE WHEN:
 OUT OF SCOPE: <tempting extras to skip: new moves, engine changes, renders>
 ```
 
-Report back: STATUS / FILES / CHECKS / ASSUMPTIONS / NOTES, at most 150 words (`.claude/agents/builder.md`).
+Size: 2-4 shots or at most 5 items, so the job fits under 80k. Send 3 briefs in ONE message as one foreground batch
+(`run_in_background: false`; the hook refuses a background builder). Fix items are grouped by file, one fresh builder
+per file. Before the next batch the director pastes every LEARNED bullet into the series findings file, which the
+next briefs READ instead of the libs.
+
+Report back: STATUS / FILES / CHECKS / ASSUMPTIONS / NOTES / COMMITS / LEARNED, at most 150 words (`.claude/agents/builder.md`).

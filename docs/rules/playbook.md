@@ -1,13 +1,13 @@
 # Video playbook
 
 **How to use**
-1. A video thread reads this file plus the phase card for its current phase (`docs/rules/cost.md`, "Phase cards"); nothing else at the start.
-2. Read section 0 always, then only your phase's section.
+1. A thread reads the clip's `HANDOFF.md` and its run card (`docs/rules/cards/README.md`: 4 threads a video, one card each), nothing else at the start; the card names the sections of this file a step needs (grep -n, then that range). Whole reads over 12 KB are refused (`cost.md` "Write first, read slices, small images").
+2. Section 0 holds for every thread; read it and your phase's section where your card names them.
 3. The detailed rule files stay as reference: open one only at the section a line names, when a step needs the detail.
 4. Brackets: source; status (IN FORCE, or ON TRIAL since <date>: what judges it). "(memory only)" = Jonny decided it, no repo file has it.
 5. When two lines disagree, Jonny's latest decision wins; open cases are listed at the end.
 
-Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB design-brief.md · DG design-guide.md · O output.md · P posting.md · CL clip-lessons.md · I images.md · WC writing-clips.md · CG characters-grips.md · M movement.md · CK character-kit.md (all `docs/rules/`) · SR `docs/series/README.md` · SPEC, SOL, BRIEF, NOTES = `docs/templates/` · m: memory file (`feedback-` dropped) · IDX memory index. Draft 2 Dec 2026, main 35e8f81.
+Sources: W workflow.md · C cost.md (a quoted section title older than 4 Dec 16:25 lives in cost-history.md) · CARD docs/rules/cards/ · S story.md (S1-S6 its sections) · DB design-brief.md · DG design-guide.md · O output.md · P posting.md · CL clip-lessons.md · I images.md · WC writing-clips.md · CG characters-grips.md · M movement.md · CK character-kit.md (all `docs/rules/`) · SR `docs/series/README.md` · SPEC, SOL, BRIEF, NOTES, HANDOFF = `docs/templates/` · m: memory file (`feedback-` dropped) · IDX memory index. Draft 2 Dec 2026, main 35e8f81.
 
 ## 0. Every video
 
@@ -17,11 +17,11 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Zero paid AI: free CPU tools in the repo; Codex/Sol on his ChatGPT plan is allowed; never ask for API keys [CLAUDE.md; m:zero-cost-no-gpu; IN FORCE]
 - Deterministic: no Math.random, no clock, hash() seeds only [CLAUDE.md; DB; IN FORCE]
 - A check FAIL blocks the render (`--force` needs a written reason); max 3 check-fix rounds, then stop and report [CLAUDE.md; IN FORCE]
-- Look lock before build: Sol paints only the main scary character + 3-5 strongest images and writes a build prompt for each; builders code from them (no Sol plates per shot, no tracing); Jonny OKs once in the story thread before any design code; a new look rule during a build goes to the next video unless Jonny asks, with $ and hours on the card [C "Lock the look"; ON TRIAL since 3 Dec]
+- Look lock before build: Sol paints only the main scary character + 3-5 strongest images and writes a build prompt for each; builders code from them (no Sol plates per shot, no tracing); Jonny OKs once in the story thread (T1) before any design code and gives ONE Sol go for every Sol run of the video; a new look rule during a build goes to the next video unless Jonny asks, with $ and hours on the card [C "Lock the look"; CARD story-look; ON TRIAL since 3 Dec]
 - Every Sol image prompt carries our own style-ref sheet (8 frames of approved videos: `style-ref-lechuza-nm.png` folklore, `style-ref-hk.png` crime, in the video's project-files design folder); without it Sol paints realistic (Erlking round 2 thrown away, round 3 with the sheet hit the look) [m:legend-erlking-build-log; IN FORCE since 3 Dec]
-- Hand over at 200k at the latest; full board and final renders on the GitHub board-render farm once proven [C "Lock the look" rule 3; ON TRIAL since 3 Dec]
+- 4 threads a video: T1 story + look lock, T2 design, T3 board + draft by part, T4 delivery + covers + loop; one extra split only at a T3 part end past ~170k with nothing running; the hand-off is `HANDOFF.md` (overwritten, max 8 KB); Jonny's OK is recorded there and the next thread asked for in the same turn; full board and final renders on the GitHub board-render farm [CARD README; C "Threads and hand-offs"; ON TRIAL since 4 Dec 16:25: cost.md "Judge on the next video"]
 - Sol results reach the cloud by device_stage_files from a thread that did not start the Remote Control session; Jonny drags nothing [C "Lock the look" rule 4; ON TRIAL since 3 Dec]
-- Look freeze: design once before the board; after the rough draft no restyle, redesign or redraw, only fixes of real breakage; new look ideas wait for the next video [C rule 2; ON TRIAL since 2 Dec: no redesign after the draft on the next new video]
+- Look freeze: design once before the board; after the rough draft no restyle, redesign or redraw, only fixes of real breakage; new look ideas wait for the next video [C "The four rules" 2; ON TRIAL since 2 Dec: no redesign after the draft on the next new video]
 - Length 90-120 s at posted speed, only if every beat is interesting; never padding, long holds or filler lines [m:length-90-120s-2026-12-01; only an aside in C; IN FORCE since 1 Dec]
 - A retention drop is a story problem; never propose "shorter" as the fix [S1; m:story-not-length; IN FORCE]
 - True crime: never a case involving child abuse, not even as an option; a child's death in a murder case is allowed, no gore; folklore child-punishers are fine [m:no-child-abuse-cases-2026-12-01 (memory only); IN FORCE since 1 Dec]
@@ -35,8 +35,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Agent text in English; talk to Jonny in his language; one owner per file across threads [CLAUDE.md; IN FORCE]
 - Models: director Opus 5.5 xhigh; Fable 5.2 xhigh only for people/creature design and its check; Sonnet 5.5 high builders, max 3 at once; never spawn an agent without a model [W Roles; IN FORCE]
 - Builders write all the code (board, rigs, sets, sound, fixes) from a filled spec; the director decides and reviews; a builder that would guess asks [C; SPEC; ON TRIAL since 2 Dec: the next new video]
-- A fresh small context per phase; the director keeps decisions and reads sheets, not code; NOTES.md is the hand-over [C rule 1; ON TRIAL since 2 Dec: thread mostly under ~180k per step]
-- Agents hand back at 120k (hook), never wait over 270 s in the foreground (hook), are not resumed after 5 min idle; phase helpers are `helper`, Fable `creative-director` (1-hour cache), Opus specs and Sonnet codes; foreground spawn when the next step waits on the agent [C "Common waste"; ON TRIAL since 3 Dec: the next new video]
+- The director keeps decisions and reads sheets, not code; `NOTES.md` is the log (never read at a start), `HANDOFF.md` the hand-off; builders and helpers write neither, they report [C; CARD README; ON TRIAL since 4 Dec]
+- Builders write first and commit their own files (hooks), report LEARNED bullets for the series findings file, run in foreground batches of 3 (hook), never wait over 270 s in the foreground (hook), are not resumed after 5 min idle; phase helpers are `helper`, Fable `creative-director` (1-hour cache), Opus specs and Sonnet codes [C "Write first, read slices, small images"; ON TRIAL since 4 Dec: the next new video]
 - No fixed budget; trial mark ~$40 per posted minute with Sol round 1 and Jonny's verdict no worse [C; ON TRIAL since 2 Dec]
 - Four videos may run side by side; one heavy job at a time inside a thread and on Jonny's PC; Sol sessions run in parallel [W "Several videos overnight"; m:sol-runs-parallel; IN FORCE]
 - Never trade quality for a count or skip a check to improve one [W loop; IN FORCE]
@@ -110,7 +110,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - The main scary character: from Sol's reference + build prompt (look lock); Fable reads that prompt instead of writing a new spec and designs the other people. A monster is either kept in shadow (silhouette, eyes, hands, traces) or built from Sol's design, never a code-only design [C "Lock the look" rule 1; Jonny 3 Dec 17:18, was PR #474; IN FORCE]
 - Opus designs sets, props and light, places the people at true scale and frames the shots [DB 2; IN FORCE]
 - Self-check: sheets of every character (+3 acting poses), every set per light state, frame 0 and held moment full size, three named details of love per sheet, the DB checklist, a 360x640 phone sheet and the measuring pass; judge every still WITH the finish on (oldcel finish, grade, grain): bare code stills mislead (Bodom) [DB; DG A12; IN FORCE]
-- One early Fable check: ≤15 items tagged with a guide section or NEW, last line `DESIGN: PASS`/`FIX <n>`; no second round; the director confirms each fix on its still + a 12 fps strip of held poses [DB 3; IN FORCE]
+- One early Fable check: ≤15 items tagged with a guide section or NEW, last line `DESIGN: PASS`/`FIX <n>`; no second round (a second check only when Jonny asks: `fable-ok:`); the director confirms each fix on its still + a 12 fps strip of held poses; design ends at one fix round and every left-over gets an owner: a named fix in one board slice, a staging workaround, or a named departure on Jonny's draft card, never a silent known glitch [DB 3; CARD design; IN FORCE, owners ON TRIAL since 4 Dec]
 - Design is a gate: no shot, board or builder task before it passes; then NEW kinds go into the guide + scoreboard, people and set items apart [DB 4-5; DG C; IN FORCE]
 - Reuse rooms, props, side characters where they fit, never instead of a needed design [W "Reuse"; IN FORCE]
 - Bar: Tiger at the Door, Sandman, Baba Yaga sheets; never again long bony fingers, boxy bodies, heads off necks, flat light [DB; IN FORCE]
@@ -137,8 +137,8 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - The director writes the SPEC shot spec per shot (story, must-see before next beat, where, looks and why, acting with times, props and grips, camera numbers, light, sound, ref, NOT, check), sent with BRIEF, no empty line [C; SPEC; ON TRIAL since 2 Dec]
 - The builder types it in, never chooses; an empty or contradicting line = BLOCKED; report ≤30 lines [C; builder.md; ON TRIAL since 2 Dec]
 - Fixes as numbered lists (FIX, WRONG, DO with a number, DONE WHEN, DON'T TOUCH); 2 builder rounds, then the Opus senior builder, then the director [SPEC; ON TRIAL since 2 Dec]
-- Builder size: 3-4 build items per builder from a big spec (Bodom: Sonnet builders hit 120k after ~3 items of a 30 KB spec), up to ~12 small fix items; then a fresh builder from the report [C "More cuts"; m:crime-bodom-build-log; ON TRIAL since 3 Dec]
-- NOTES.md beside the board, <80 lines, updated each step, read first after a compaction [W; NOTES; IN FORCE]
+- Builder size: 2-4 shots or at most 5 items per brief, so a job fits under 80k; a builder that stopped with items left gives its LEARNED bullets to the series findings file and a fresh builder READs that [C; BRIEF; ON TRIAL since 4 Dec]
+- `NOTES.md` beside the board is the director's log (<80 lines, numbers), never read at a thread start; `HANDOFF.md` beside it is read first by a new thread and after a compaction [W; NOTES; HANDOFF; IN FORCE, HANDOFF ON TRIAL since 4 Dec]
 - First step: `node tools/ledger.mjs`, note the count the fix on test should lower, pick the comparison video [W loop 1-2; ON TRIAL since 25 Nov]
 - The third repeat of a step for the same reason: stop, note it, change route [W loop 3; IN FORCE]
 - Every shot a picture worth looking at, real set behind; characters act in every shot (head, breath, hands, cloth, blinks, weight); a push over a fixed pose is a held drawing [S5; m:loving-detail-character-motion; DG B9; IN FORCE]
@@ -165,20 +165,20 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## 5. Sol round(s)
 
-- **Sol checks each part (~15 shots) right after it is built, the same builder fixes it, and the draft (board-render crf 17, final mix, posted speed 1.08x) is the final; details `workflow.md` "The Sol check" top box.** Videos started before 3 Dec: `workflow.md` "The Sol check" as written there. [W Sol; ON TRIAL since 3 Dec]
+- **Sol checks each part right after it is built (one run per part, or all parts in one PC batch), one fresh fix batch fixes it (items grouped by slice file), and the draft (board-render crf 17, final mix, posted speed 1.08x) is the final; details `docs/rules/cards/board.md`.** [W Sol; CARD board; ON TRIAL since 3 Dec / 4 Dec]
 
 - Sol = GPT-6.2 Sol xhigh in Codex on Jonny's PC, own Remote Control session, never the video file [W Sol 3; IN FORCE]
 - The prompt is SOL filled: story chain with times, his notes, KNOWN AND INTENDED from PRECHECK.md, sheet and strip paths, his watch list (movement; arms, feet, heads, necks; contacts; unnatural scenes; glitches; logic), last line VERDICT [SOL; IN FORCE since 2 Dec]
 - Sol on medium/high for images and design help, xhigh only for glitch checks [m:design-questions-to-sol (memory only); IN FORCE]
-- The director decides every fix (acting, camera, story too) and sends a builder a numbered list with the how [C rule 3; ON TRIAL since 2 Dec]
+- The director decides every fix (acting, camera, story too) and sends a builder a numbered list with the how [C "The four rules" 3; ON TRIAL since 2 Dec]
 - A builder's FIXED is a claim: each fix names its strip frame, which the director opens; no frame = not fixed [CL; IN FORCE]
-- One Sol check per part; the same builder fixes it in ONE pass, the rest goes into the report as OPEN; no Sol round after the draft unless Jonny asks [W Sol top box; ON TRIAL since 3 Dec]
+- One Sol check per part; one fresh fix batch, ONE pass, a second only for blocking glitches by a fresh builder with LEARNED; the rest OPEN with an owner, taste items on the draft card; no Sol round after the draft unless Jonny asks [W Sol top box; CARD board; ON TRIAL since 3 Dec]
 - After round 1, sort items into DG B1-B12 or NEW; round-1 count into the ledger row [W; DG C; IN FORCE]
 - A movement or body bug on a kit figure (Sol, a check, Fable or Jonny) is fixed in the kit, never in the board, with a selftest or sheet guard and a MOVES.md fix-log row; a design cause any character could share becomes a line in kit/SKIN-RULES.md [CK 7; IN FORCE since 3 Dec]
 
 ## 6. Final render, cover, post pack, delivery
 
-- New videos: his OK on the draft is the delivery, no separate full render; full renders run on the board-render farm (`node tools/svg2d/farm.mjs <board.mjs> --name <video>`, ~10 min), never in a container (Erlking 3 Dec: 10 min instead of ~2.5 h) [W rule 7; C rule 3; IN FORCE]
+- New videos: his OK on the draft is the delivery, no separate full render; full renders run on the board-render farm (`node tools/svg2d/farm.mjs <board.mjs> --name <video>`, ~10 min), never in a container (Erlking 3 Dec: 10 min instead of ~2.5 h) [W rule 7; C "Lock the look" 3; IN FORCE]
 - Look at the final's contact and phone sheets yourself; no review B unless the cut changed [W 7; IN FORCE]
 - Posted speed 1.08x (`tools/svg2d/posted-speed.mjs`): `node tools/svg2d/speed.mjs <final-1x.mp4>` [P; 1.05x from 1 Dec, 1.08x ON TRIAL since 3 Dec]
 - Covers painted in Codex from a prompt + 2-3 clean frames, never a render frame; deliver lettered + clean [P; IN FORCE since 28 Nov]
@@ -190,7 +190,7 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 - Same file to TikTok, Reels, Shorts [P; IN FORCE, see end #20]
 - Titles, merges and post packs in a short thread; open the PR when the final passed [W 7; IN FORCE]
 - The PotatoBrawl account carries the potato cast only [IDX (memory only); IN FORCE]
-- **Covers in their own short thread (4 Dec 2026, ON TRIAL):** the delivery thread asks the coordinator for "Paint and letter <video> covers" at delivery and ends; covers, fetch and lettering never wake the delivery thread [C "Make the caps real" 3; ON TRIAL since 4 Dec]
+- **Covers in the small T4 thread (4 Dec 2026 16:25, ON TRIAL):** T4 does delivery, covers and the loop and stays small; a late question about a delivered video goes to it or a new thread, never to a big earlier thread [CARD delivery]
 - **Chores go to the clerk (Jonny, 3 Dec 2026, ON TRIAL):** cover lettering, the post pack draft, the ledger row, covers/INDEX.md, merge prep and NOTES/memory notes run in a `clerk` subagent (`.claude/agents/clerk.md`, Sonnet, medium) from a short checklist with the exact titles, numbers and paths, not in the director's thread. The director checks the post pack and posts the delivery message. [C; ON TRIAL since 3 Dec]
 
 ## 7. Improvement loop and ledger
@@ -205,10 +205,9 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 
 ## Conflicts and stale rules
 
-1. **Third Sol round.** RESOLVED 3 Dec (Sol per part, no round after the draft). W order step 6, W "Sol gate" and START-HERE step 6: "third only on his OK" vs W Sol 5 (1 Dec): none. Win: none (later); also put the 2 Dec one-round default into the Sol gate.
-2. **Review B.** RESOLVED 3 Dec (draft = final, no review B for new videos). W rule 2: his draft OK replaces it; W order step 5 still schedules it. Win: rule 2. Ask whether review A survives for svg2d (C's cards skip it).
+Numbers kept; the RESOLVED items were removed 4 Dec 2026.
+
 3. **Who writes the board.** W "Why the director writes the clip", Roles and m:builders-not-creative (8 Nov) vs C (2 Dec). Win: C for the trial (latest); mark the 8 Nov text suspended.
-4. **Sol go.** RESOLVED 3 Dec (Sol per part runs inside the build). W one go for both rounds (1 Dec ~13:40) vs memory: the codex allow rule was verified ~13:45, "no go needed any more". Win: the allow rule; the ask is only a fallback and its trial is moot. Confirm with Jonny.
 5. **Length.** S1 "about 80 s", IDX "80 s", O "12-20 s", m:short-attention, m:growth-rules vs 90-120 s (1 Dec). Win: 90-120 s. Note for Jonny: the 2 Dec read had all top 8 at 63-82 s and no good curve above ~85 s.
 6. **Caption reveal.** CL "never word by word" and WC kinetic pop vs S3 word by word, fixed layout (his card, 27 Nov). Win: S3.
 7. **Burned-in text.** S2 "hook caption from frame 0", "Stake first" on-screen words, part-hook number text, O `act.emote` words, m:captions-hook, m:hook-caption vs no lettering (25 Nov) and no banner (28 Nov). Win: no lettering; delete the old lines, mark the memory files superseded.
@@ -222,7 +221,6 @@ Sources: W workflow.md · C cost.md · S story.md (S1-S6 its sections) · DB des
 15. **Speed.** S1 "sped up 10-25 %", S5 "other series not decided", m:true-crime 1.15x, m:voices-faster 20 % vs 1.05x posted + voices x1.15. Win: the latter; delete the rest.
 16. **Music default.** O `puppet/beat.mjs` bed and signature sounds vs S4 recorded orchestra, realistic sounds. Win: S4; label O's defaults 3D-potato only.
 17. **Depth of field, impact frames.** WC lab picks (`set.focus`, `act.impact` stars) vs S5 "no depth of field", m:clean-render "no impact frames". Win: S5.
-18. **Panel sheet.** RESOLVED 3 Dec (the look lock in section 0 replaces it for folklore and crime; panel sheet stays for 3D potato clips). I, START-HERE, m:sheets-before-designs require it; C's cards and DB's steps skip it. Ask; keep it for anything new meanwhile.
 19. **Codex model.** I: cheap driver on low vs memory: Sol medium for covers and design. Win: Sol medium for covers (28 Nov); write both into I.
 20. **Shorts.** P "post every video on Shorts" vs IDX (20 Nov): only videos with a good TikTok curve. Win: memory (his later practice); update P.
 21. **Known glitches.** IDX "fix known glitches before showing" vs W rule 2 (only beat-hiding faults before the story check). Win: W (the memory file's own update agrees); fix IDX.

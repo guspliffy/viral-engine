@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// No foreground waits over ~4.5 min inside an agent (3 Dec 2026, docs/rules/cost.md "Common waste"). Agents run on a
+// No foreground waits over ~4.5 min inside an agent (3 Dec 2026, docs/rules/cost-history.md "Common waste"). Agents run on a
 // 5-minute prompt cache: a Bash call that keeps the agent waiting longer (a render in the foreground, or
 // `timeout 590 bash -c 'while pgrep ...; do sleep 15; done'`) lets it expire, and the next step writes the agent's
 // whole context again (6 videos measured: 85 such rewrites, ~$0.3-0.6 each for a builder at 200-380k, $2-3 for Fable
@@ -36,7 +36,7 @@ export function verdict(input) {
   if (!long) return null;
   return (
     "Refused: this call would keep the agent waiting over ~4.5 min, the agent's 5-min prompt cache expires and the next " +
-    "step re-writes the whole context (docs/rules/cost.md \"Common waste\"). Start the job with run_in_background: true " +
+    "step re-writes the whole context (docs/rules/cost.md \"Waits and renders\"). Start the job with run_in_background: true " +
     "(renders, soundgen, voices, npm), then check it in steps of at most 270 s: " +
     "`timeout 270 bash -c 'until <done test>; do sleep 15; done'` with a Bash timeout of at most 280000."
   );
