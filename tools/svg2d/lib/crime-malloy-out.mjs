@@ -426,24 +426,45 @@ export function breath(t, lips, o = {}) {
   const f = (t * 30) % 60, off = keyed([[0, [0, 0]], [16, [10, -9]], [33, [24, -36]], [47, [40, -64]], [60, [40, -64]]], f), op = keyed([[0, 0], [16, 0.3], [33, 0.18], [47, 0], [60, 0]], f) * (o.k ?? 1), r = 16 + f * 0.45; if (op < 0.01) return "";
   const cx = lips[0] + off[0], cy = lips[1] + off[1]; return `<g opacity="${n(op * 2.2)}">` + [[0, 0, 1], [-r * 0.7, r * 0.2, 0.75], [r * 0.6, -r * 0.35, 0.8]].map(([a, b, k], i) => shape(ell(cx + a, cy + b, r * k, r * k * 0.85, 10), "#eef3f9", { seed: 3600 + i, w: 2.2, col: PM.snowS })).join("") + `</g>`;
 }
-export function headBeams(f, o = {}) {
-  const sw = keyed([[0, -8], [11, -3], [21, 3], [34, 8], [54, 13]], f), op = keyed([[0, 0.55], [17, 0.8], [23, 0.88], [38, 0.31], [54, 0]], f) * (o.k ?? 0.42), polys = []; let s = "";
-  for (const [ox, oy, a0, w0, wd] of [[-229, -152, 40.2, 40, 0.115], [82, -399, 50.2, 35, 0.095]]) { const a = (a0 + sw) * D2R, L = 3200, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx, P = [[ox + nx * w0 / 2, oy + ny * w0 / 2], [ox + dx * L + nx * (w0 + wd * L) / 2, oy + dy * L + ny * (w0 + wd * L) / 2], [ox + dx * L - nx * (w0 + wd * L) / 2, oy + dy * L - ny * (w0 + wd * L) / 2], [ox - nx * w0 / 2, oy - ny * w0 / 2]];
-    polys.push({ poly: P, col: "#fff1cf" }); s += `<path d="${pth(P)}Z" fill="${PM.lamp}" opacity="${n(op * 0.62)}" style="mix-blend-mode:screen"/>`; }
+export function headBeams(f, o = {}) {   // r2: warm cream-yellow shafts, normal blend, soft edges from 4 nested quads, light fades with length
+  const sw = keyed([[0, -8], [11, -3], [21, 3], [34, 8], [54, 13]], f), raw = keyed([[0, 0.55], [17, 0.8], [23, 0.88], [38, 0.31], [54, 0]], f), m = raw / 0.88 * (o.k ?? 1), polys = []; let s = "";
+  for (const [ox, oy, a0, w0, wd] of [[-229, -152, 40.2, 40, 0.115], [82, -399, 50.2, 35, 0.095]]) { const a = (a0 + sw) * D2R, L = 3200, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx, Q = (k) => { const w1 = w0 * k, wk = wd * k; return [[ox + nx * w1 / 2, oy + ny * w1 / 2], [ox + dx * L + nx * (w1 + wk * L) / 2, oy + dy * L + ny * (w1 + wk * L) / 2], [ox + dx * L - nx * (w1 + wk * L) / 2, oy + dy * L - ny * (w1 + wk * L) / 2], [ox - nx * w1 / 2, oy - ny * w1 / 2]]; };
+    polys.push({ poly: Q(1), col: "#fff1cf" }); const id = uid("hb");
+    s += `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(ox)}" y1="${n(oy)}" x2="${n(ox + dx * 1900)}" y2="${n(oy + dy * 1900)}"><stop offset="0" stop-color="#f6d28e"/><stop offset="0.5" stop-color="#f0c47e"/><stop offset="1" stop-color="#d9a860"/></linearGradient></defs>`;
+    for (const [k, al] of [[1.24, 0.12], [1.13, 0.15], [1.03, 0.18], [0.93, 0.22], [0.82, 0.26], [0.7, 0.3]]) s += `<path d="${pth(Q(k))}Z" fill="url(#${id})" opacity="${n(al * m)}"/>`; }
   return { svg: s, polys };
 }
 export const hatPath = (f) => { const [x, y] = keyed([[0, [420, 645]], [10, [516, 473]], [21, [590, 440]], [34, [681, 510]], [54, [790, 790]]], f); return { x, y, roll: keyed([[0, -30], [11, 50], [21, 147], [34, 252], [54, 339]], f), squash: keyed([[0, 0.8], [11, 0.34], [21, 1], [34, 0.3], [54, 0.76]], f) }; };
-function bowlerFlat(c = {}) {   // placeholder bowler, design px: crown 141 x 115, brim 205 x 55 (x = squash scale of the brim), (0,0) = brim centre
-  const sq = c.squash ?? 1; if (c.lying) return shape(ell(0, -14, 105, 30, 12), PM.hat, { seed: 3700, w: 5 }) + shape(pp(-70, -20, -60, -78, 0, -96, 60, -78, 70, -20), PM.hat, { seed: 3701, w: 5 }) + shape(pp(-70, -22, 70, -22, 66, -36, -66, -36), PM.band, { seed: 3702, w: 3 }) + shape(pp(-86, -94, -10, -118, 70, -100, 20, -86, -40, -86), PM.snowL, { seed: 3703, w: 3 });
-  const ry = 27.5 * sq; return shape(ell(0, 0, 102, Math.max(8, ry), 14), mix(PM.hat, PM.hatS, 0.35), { seed: 3710, w: 6 }) + shape(pp(-70, -4, -64, -62 * (0.55 + 0.45 * sq), -20, -95 * (0.5 + 0.5 * sq), 20, -95 * (0.5 + 0.5 * sq), 64, -62 * (0.55 + 0.45 * sq), 70, -4), PM.hat, { seed: 3711, w: 6 }) + shape(pp(-69, -14, 69, -14, 66, -30, -66, -30), PM.band, { seed: 3712, w: 3 }) + shadowPoly(pp(20, -95 * (0.5 + 0.5 * sq), 64, -62 * (0.55 + 0.45 * sq), 70, -4, 10, -4), PM.hatS) + glint(-56, -48, 11, PM.hatG) + ink(ell(0, 0, 102, Math.max(8, ry), 14), { w: 3, seed: 3713, col: "#ffe0a0", closed: true, op: 0.8 });
+// the airborne / lying hat is a FEDORA now (r2): heart-shaped pinched crown (two lobes + front dent), wide band that follows the brim curve,
+// curled brim seen from slightly below (dark underside, warm lit rim). Local px, (0,0) = brim centre, brim 205 wide, ry 27.5 at squash 1 (the Sol 4 key pose).
+export function bowlerFlat(c = {}) {
+  const sq = c.squash ?? 1, UND = "#33201a", RIM = "#efc07a";
+  if (c.lying) {   // resting on its brim in the snow (park hero): flat brim, pinched crown, band, snow fleck on the brim
+    return shape(ell(0, -12, 108, 28, 16), mix(PM.hat, PM.hatS, 0.4), { seed: 3700, w: 5 }) + shape(pp(-62, -18, -66, -52, -50, -84, -30, -104, -12, -102, 2, -86, 14, -98, 38, -102, 54, -84, 64, -56, 62, -18), PM.hat, { seed: 3701, w: 5 })
+      + shape(pp(-62, -18, -64, -38, 0, -34, 64, -38, 62, -18, 0, -6), PM.band, { seed: 3702, w: 3 }) + shadowPoly(pp(14, -98, 38, -102, 54, -84, 64, -56, 62, -18, 10, -12), PM.hatS) + shape(pp(-96, -26, -60, -42, -20, -34, -50, -16, -90, -14), PM.snowL, { seed: 3703, w: 3, jit: 1 }) + shape(pp(40, -30, 90, -22, 100, -14, 60, -10), PM.snowL, { seed: 3704, w: 3, jit: 1 });
+  }
+  const ry = Math.max(7, 27.5 * sq), ryc = ry * 0.647, arc = (x) => ryc * Math.sqrt(Math.max(0, 1 - (x / 66) ** 2)), xs = Array.from({ length: 11 }, (_, i) => -55 + i * 11);
+  const brim = Array.from({ length: 18 }, (_, i) => { const a = i / 18 * Math.PI * 2, cx = Math.cos(a); return [102 * cx, ry * Math.sin(a) - 8 * Math.abs(cx) ** 3]; });
+  const crown = [[-66, 0], [-70, -40], [-60, -82], [-40, -108], [-20, -112], [-6, -98], [4, -88], [18, -100], [38, -108], [56, -92], [66, -70], [69, -36], [66, 0]].concat(xs.slice().reverse().map((x) => [x, arc(x)]));
+  const bandF = [[-66, -30], ...xs.map((x) => [x, arc(x) - 30]), [66, -30], [66, 0], ...xs.slice().reverse().map((x) => [x, arc(x)]), [-66, 0]];
+  const front = Array.from({ length: 11 }, (_, i) => { const a = i / 10 * Math.PI, cx = Math.cos(a); return [97 * cx, ry * 0.9 * Math.sin(a) - 8 * Math.abs(cx) ** 3]; });
+  return shape(brim, UND, { seed: 3710, w: 6 })
+    + shape(crown, PM.hat, { seed: 3711, w: 6 })
+    + shadowPoly(pp(6, -90, 18, -100, 38, -108, 56, -92, 66, -70, 69, -36, 66, 0, 20, ryc * 0.7, 10, -30), "#b98f7c")
+    + shape(pp(-6, -98, 4, -88, 12, -60, 8, -34, -2, -44, -4, -70), PM.hatS, { seed: 3714, line: false })
+    + shape(bandF, PM.band, { seed: 3712, w: 3 })
+    + ink(front, { w: 4.5, seed: 3715, col: RIM, taper: 0.12, op: 0.95 })
+    + ink([[-62, -34], [-66, -66], [-58, -88], [-42, -106], [-22, -110]], { w: 4, seed: 3716, col: PM.hatG, taper: 0.2, op: 0.9 })
+    + ink([[-68, -8], [-98, -2], [-108, -12]], { w: 4, seed: 3717, col: RIM, taper: 0.2, op: 0.8 })
+    + glint(-52, -80, 10, PM.hatG);
 }
-export function drawHat(f, o = {}) { const h = hatPath(f); return INK(PM.inkS, () => `<g transform="translate(${n(h.x)} ${n(h.y)}) rotate(${n(h.roll)})">${(o.drawBowler || bowlerFlat)({ roll: h.roll, squash: h.squash, k: 1 })}</g>`); }
+export function drawHat(f, o = {}) { const h = hatPath(f), tilt = -20 + 45 * Math.sin((h.roll - 147) * D2R); return INK(PM.inkS, () => `<g transform="translate(${n(h.x)} ${n(h.y)}) rotate(${n(tilt)})">${(o.drawBowler || bowlerFlat)({ roll: h.roll, squash: h.squash, k: 1 })}</g>`); }
 // travel streaks + flare flecks near the escaping tail (S44)
 export function travelStreaks(f) { return [[820, 1120, 36], [880, 1190, 28], [770, 1250, 22]].map(([x, y, L], i) => ink([[x, y], [x + L, y + 2]], { w: 5, seed: 3800 + i, col: "#dfe8f6", op: 0.8 * clamp(1 - f / 40) })).join(""); }
 
 // ================================================================ SOL HERO STILLS (4 Dec fix r1): S34 park + S44 street as FLAT screen-space layers at Sol's pixel coordinates
 // (director route change: no 3D camera fit for these two frames; every number below is a Sol design px, 1080 x 1920).
-//   parkSol(t, o)    o.push 0..0.03 (uniform scale about the focus (330,1300)) o.glow 1 o.drawMikeAt(ctx)->svg (ctx = {head:[245,1090], boots:[840,1760], hat:[160,1745], t}; default flat placeholder)
+//   parkSol(t, o)    o.push 0..0.03 (uniform scale about the focus (330,1300)) o.glow 1 o.mike = svg string (1080 x 1920 design px, drawn as is) | function(ctx)->svg, ctx = {head:[245,1090], boots:[840,1760], hat:[160,1745], t}; default flat placeholder. o.drawMikeAt = same function hook (older name)
 //                    o.bucket {tip 0..1 (default 1 = tipped), ice 0..1}.  PARKLIPS = the lips (352,1108) for breath().
 //   streetSol(f, o)  o.dx px shift of the cab tail (S44, default 0 = Sol pose), o.push 0..0.03 (scale about the hat apex (590,440)). Beams, hat, flakes and streaks stay separate movers.
 //   Shared: solTree(spec, band) draws a bare tree (thick trunk, tapering forking limbs, one continuous snow ridge riding each limb with a hard #8EA4C8 underside).
@@ -487,14 +508,14 @@ const PTREES = {
   big: { seed: 21, trunk: [[85, 890], [80, 700], [75, 540], [80, 400], [112, 300]], w: [200, 125], depth: 2, tlen: 46,
     limbs: [{ p: [[120, 305], [190, 245], [290, 200], [410, 158], [540, 137], [640, 152], [700, 187]], w: [112, 20], cap: 40, u0: 0.12, u1: 0.98 }, { p: [[640, 152], [700, 122], [750, 108], [800, 100]], w: [20, 7], cap: 16 }, { p: [[700, 187], [770, 192], [832, 172]], w: [17, 6], cap: 15 },
       { p: [[540, 137], [562, 80], [590, 28], [602, 0]], w: [30, 9], cap: 16, u0: 0.4 }, { p: [[190, 250], [250, 190], [310, 112], [350, 42], [382, 0]], w: [64, 22], cap: 18, u0: 0.5 }, { p: [[330, 250], [370, 220], [410, 190]], w: [20, 6], cap: 10 }, { p: [[100, 340], [66, 262], [34, 190], [0, 150]], w: [42, 12], cap: 12, u0: 0.35 }, { p: [[70, 200], [40, 128], [14, 84]], w: [20, 7], cap: 10 }] },
-  A: { seed: 41, trunk: [[432, 650], [430, 560], [428, 470], [432, 425]], w: [72, 44], depth: 2, tlen: 34,
+  A: { seed: 41, trunk: [[432, 650], [430, 560], [428, 470], [432, 425]], w: [72, 44], depth: 3, tlen: 34,
     limbs: [{ p: [[432, 440], [380, 385], [330, 350], [285, 330], [245, 315]], w: [32, 7], cap: 14 }, { p: [[436, 435], [480, 390], [530, 350], [565, 325], [600, 308]], w: [30, 7], cap: 14 }, { p: [[434, 430], [450, 360], [470, 300], [485, 245]], w: [26, 6], cap: 7, u0: 0.4 }, { p: [[500, 372], [514, 332], [506, 300]], w: [9, 4], cap: 0 }] },
-  B: { seed: 51, trunk: [[580, 650], [582, 560], [584, 490], [585, 466]], w: [42, 26], depth: 2, tlen: 30,
+  B: { seed: 51, trunk: [[580, 650], [582, 560], [584, 490], [585, 466]], w: [42, 26], depth: 3, tlen: 30,
     limbs: [{ p: [[585, 476], [545, 450], [510, 432], [490, 425]], w: [20, 5], cap: 9 }, { p: [[588, 472], [625, 446], [655, 432], [670, 430]], w: [18, 5], cap: 9 }, { p: [[586, 470], [580, 420], [578, 386], [582, 368]], w: [15, 5], cap: 5, u0: 0.4 }] },
-  C: { seed: 61, trunk: [[985, 652], [985, 560], [988, 470], [990, 400], [985, 332]], w: [58, 28], depth: 2, tlen: 34,
+  C: { seed: 61, trunk: [[985, 652], [985, 560], [988, 470], [990, 400], [985, 332]], w: [58, 28], depth: 3, tlen: 34,
     limbs: [{ p: [[988, 412], [950, 386], [915, 370], [880, 360]], w: [24, 6], cap: 13 }, { p: [[990, 372], [1030, 352], [1070, 332], [1090, 320]], w: [22, 6], cap: 13 }, { p: [[985, 338], [955, 302], [935, 272], [925, 264]], w: [17, 5], cap: 7 }, { p: [[987, 322], [995, 272], [1002, 240]], w: [17, 5], cap: 6, u0: 0.3 }, { p: [[990, 304], [1040, 286], [1076, 266]], w: [13, 5], cap: 8 }] },
-  D: { seed: 71, trunk: [[245, 566], [245, 500], [246, 452]], w: [18, 10], depth: 1, tlen: 22, limbs: [{ p: [[246, 458], [216, 432], [194, 432]], w: [9, 3], cap: 5 }, { p: [[246, 458], [280, 436], [330, 440]], w: [9, 3], cap: 6 }, { p: [[246, 452], [241, 412], [236, 400]], w: [8, 3], cap: 0 }] },
-  E: { seed: 81, trunk: [[520, 596], [520, 540], [522, 504]], w: [15, 8], depth: 1, tlen: 20, limbs: [{ p: [[522, 508], [496, 492], [480, 492]], w: [8, 3], cap: 5 }, { p: [[522, 508], [550, 496], [562, 506]], w: [8, 3], cap: 5 }, { p: [[522, 504], [520, 472]], w: [7, 3], cap: 0 }] },
+  D: { seed: 71, trunk: [[245, 566], [245, 500], [246, 452]], w: [18, 10], depth: 2, tlen: 22, limbs: [{ p: [[246, 458], [216, 432], [194, 432]], w: [9, 3], cap: 5 }, { p: [[246, 458], [280, 436], [330, 440]], w: [9, 3], cap: 6 }, { p: [[246, 452], [241, 412], [236, 400]], w: [8, 3], cap: 0 }] },
+  E: { seed: 81, trunk: [[520, 596], [520, 540], [522, 504]], w: [15, 8], depth: 2, tlen: 20, limbs: [{ p: [[522, 508], [496, 492], [480, 492]], w: [8, 3], cap: 5 }, { p: [[522, 508], [550, 496], [562, 506]], w: [8, 3], cap: 5 }, { p: [[522, 504], [520, 472]], w: [7, 3], cap: 0 }] },
 };
 // a snow bank as ONE flat shape: lit snow + one clean #8EA4C8 crescent on the lower-right, inked
 function bankSol(cx, cy, rx, ry, seed, o = {}) {
@@ -509,34 +530,38 @@ function skylineSol() {
     for (let k = 0; k < 4; k++) { const wx = x + 12 + (k % 2) * (w * 0.42) + h2(i, k) * 6, wy = y + 18 + Math.floor(k / 2) * 30 + h2(i, k, 4) * 6; if (wy > y + h - 20) continue; s += poly(pp(wx, wy, wx + 14, wy, wx + 14, wy + 20, wx, wy + 20), h2(i, k, 9) < 0.5 ? PM.winLit : PM.blueWin, { seed: 4030 + i * 5 + k, w: 1.6, over: 0 }); } });
   return s;
 }
-function benchSol() {
-  const W = PM.bench, Ws = shade(PM.bench, 0.4), IR = PM.iron; let s = "";
-  s += `<path d="${pth(pp(205, 790, 300, 770, 520, 762, 560, 780, 400, 800, 270, 806))}Z" fill="${PM.snowS}" opacity="0.85"/>`;
-  const leg = (pts, w) => ink(pts, { w, seed: pts[0][0], col: IR, taper: 0.1 });
-  s += leg([[212, 705], [206, 760], [214, 792]], 13) + leg([[292, 725], [292, 765], [298, 792]], 12) + leg([[392, 745], [384, 770], [388, 782]], 11) + leg([[444, 722], [436, 758], [440, 768]], 10);
-  s += ink([[160, 688], [158, 706], [172, 720], [190, 716], [194, 700], [182, 692]], { w: 9, seed: 4101, col: IR, taper: 0.05 }) + ink([[170, 600], [160, 640], [166, 690]], { w: 11, seed: 4102, col: IR, taper: 0.05 });
-  s += poly(pp(186, 626, 388, 622, 391, 650, 190, 654), W, { seed: 4103, w: 4 }) + poly(pp(190, 657, 391, 653, 392, 682, 196, 686), W, { seed: 4104, w: 4 }) + shadowPoly(pp(300, 626, 388, 622, 392, 682, 300, 685), Ws);
-  s += poly(pp(206, 722, 462, 726, 460, 750, 210, 748), shade(W, 0.15), { seed: 4105, w: 4 }) + poly(pp(210, 722, 460, 728, 458, 740, 212, 738), Ws, { seed: 4106, w: 2, line: false });
-  s += shape(pp(215, 702, 248, 686, 400, 690, 458, 706, 462, 726, 380, 730, 290, 728, 228, 724), PM.snowL, { seed: 4107, w: 4, jit: 1 }) + shape(pp(232, 716, 290, 722, 380, 722, 450, 716, 460, 726, 380, 730, 290, 728, 228, 724), PM.snowS, { seed: 4108, line: false });
-  s += shape(pp(386, 668, 400, 650, 440, 650, 458, 664, 456, 686, 396, 690), PM.snowL, { seed: 4109, w: 4, jit: 1 }) + shape(pp(398, 682, 440, 680, 456, 674, 456, 686, 396, 690), PM.snowS, { seed: 4110, line: false });
-  s += shape(pp(150, 604, 156, 580, 230, 570, 330, 574, 376, 590, 378, 616, 300, 624, 206, 632, 160, 628), PM.snowL, { seed: 4111, w: 4, jit: 1 }) + shape(pp(206, 626, 300, 618, 378, 612, 376, 590, 378, 616, 300, 624, 206, 632, 160, 628), PM.snowS, { seed: 4112, line: false });
+function benchSol() {   // r2: drawn from the Sol 3 bench (3/4 view): slatted back with snow cap, cast-iron scroll arms, snowy seat on a plank, four curved legs, blue cast shadow
+  const T = (cx, cy) => [(100 + cx / 3) * 1.1477, (480 + cy / 3) * 1.1477], P = (...a) => { const o = []; for (let i = 0; i < a.length; i += 2) o.push(T(a[i], a[i + 1])); return o; }, IR = "#4a3030", IRs = "#35242a", WD = "#8b5e3c", WDs = "#6a452f";
+  let s = shape(P(200, 610, 480, 545, 700, 540, 1020, 556, 900, 572, 500, 632, 380, 628), PM.snowS, { seed: 4100, line: false, jit: 0.6 });
+  const leg = (pts, w, sd) => ink(pts.map((q) => T(...q)), { w, seed: sd, col: PM.inkP, taper: 0.05 }) + ink(pts.map((q) => T(...q)), { w: w - 5, seed: sd + 1, col: IR, taper: 0.05 });
+  s += leg([[690, 480], [660, 525], [640, 545]], 17, 4101) + leg([[830, 468], [850, 520], [905, 565]], 17, 4103) + leg([[425, 495], [440, 575], [500, 630]], 22, 4105) + leg([[270, 500], [225, 530], [190, 600], [150, 618]], 22, 4107);
+  s += poly(P(215, 192, 705, 198, 712, 268, 212, 278), WD, { seed: 4109, w: 3.5 }) + poly(P(215, 282, 712, 272, 716, 342, 415, 356, 215, 345), WD, { seed: 4110, w: 3.5 }) + shadowPoly(P(215, 192, 705, 198, 712, 268, 212, 278), "#b49a8c") + ink([[T(215, 276)[0], T(215, 276)[1]], T(710, 270)], { w: 3, seed: 4111, col: IRs, taper: 0.02 });
+  s += ink([T(150, 175), T(180, 250), T(200, 330), T(230, 430)], { w: 22, seed: 4112, col: PM.inkP, taper: 0.04 }) + ink([T(150, 175), T(180, 250), T(200, 330), T(230, 430)], { w: 14, seed: 4113, col: IR, taper: 0.04 }) + ink([T(140, 150), T(110, 165), T(110, 200), T(140, 215), T(160, 195)], { w: 15, seed: 4114, col: PM.inkP, taper: 0.03 }) + ink([T(140, 150), T(110, 165), T(110, 200), T(140, 215), T(160, 195)], { w: 8, seed: 4115, col: IR, taper: 0.03 });
+  s += ink([T(215, 380), T(300, 395), T(375, 405), T(380, 440), T(345, 450), T(325, 432), T(342, 415)], { w: 15, seed: 4116, col: PM.inkP, taper: 0.03 }) + ink([T(215, 380), T(300, 395), T(375, 405), T(380, 440), T(345, 450), T(325, 432), T(342, 415)], { w: 8, seed: 4117, col: IR, taper: 0.03 });
+  s += poly(P(205, 450, 905, 428, 905, 470, 470, 492, 205, 492), "#6b4a3a", { seed: 4118, w: 4 }) + shadowPoly(P(470, 460, 905, 440, 905, 470, 470, 492), IRs);
+  s += ink([T(720, 335), T(800, 345), T(860, 350), T(885, 378)], { w: 14, seed: 4119, col: PM.inkP, taper: 0.04 }) + ink([T(720, 335), T(800, 345), T(860, 350), T(885, 378)], { w: 7, seed: 4120, col: IR, taper: 0.04 });
+  s += shape(P(215, 292, 250, 285, 340, 292, 400, 320, 415, 355, 405, 385, 330, 352, 235, 362, 210, 340), PM.snowL, { seed: 4121, w: 4, jit: 1 }) + shape(P(212, 340, 235, 362, 330, 352, 405, 385, 412, 360, 330, 335, 250, 350), PM.snowS, { seed: 4122, line: false });
+  s += shape(P(385, 425, 440, 375, 560, 352, 700, 348, 830, 358, 898, 395, 900, 428, 800, 440, 650, 436, 520, 452, 440, 460), PM.snowL, { seed: 4123, w: 4, jit: 1 }) + shape(P(392, 432, 440, 462, 520, 454, 650, 438, 800, 442, 900, 430, 880, 418, 650, 420, 520, 430), PM.snowS, { seed: 4124, line: false });
+  s += shape(P(715, 268, 760, 226, 840, 232, 870, 262, 900, 300, 892, 338, 850, 346, 760, 322, 712, 306), PM.snowL, { seed: 4125, w: 4, jit: 1 }) + shape(P(720, 304, 760, 322, 850, 346, 892, 338, 898, 312, 850, 322, 770, 296), PM.snowS, { seed: 4126, line: false });
+  s += shape(P(92, 130, 110, 80, 200, 52, 300, 60, 420, 80, 540, 72, 640, 96, 684, 150, 690, 205, 668, 192, 650, 168, 600, 165, 500, 168, 420, 158, 330, 172, 260, 186, 238, 216, 220, 170, 160, 160, 100, 152), PM.snowL, { seed: 4127, w: 4.5, jit: 1 }) + shape(P(100, 150, 160, 162, 218, 172, 238, 218, 262, 186, 330, 172, 420, 160, 500, 170, 600, 166, 650, 170, 672, 196, 668, 178, 600, 150, 500, 150, 400, 140, 300, 150, 200, 150), PM.snowS, { seed: 4128, line: false });
   return s;
 }
 function lampSol(glow) {
   const x = 825; let s = halo(x, 424, 160 * glow, PM.lamp, 0.8 * glow) + halo(x, 424, 80, "#fff3c4", 0.5 * glow);
-  s += `<path d="${pth(pp(x - 30, 644, x + 80, 636, x + 190, 646, x + 60, 668))}Z" fill="${PM.lamp}" opacity="${n(0.42 * glow)}" style="mix-blend-mode:screen"/>` + `<ellipse cx="${x - 40}" cy="648" rx="130" ry="17" fill="${PM.lamp}" opacity="${n(0.4 * glow)}" style="mix-blend-mode:screen"/>`;
-  s += shape(pp(808, 641, 812, 626, 838, 626, 842, 641), "#3a3342", { seed: 4200, w: 4 }) + ink([[825, 630], [825, 452]], { w: 9, seed: 4201, col: PM.inkP, taper: 0.02 }) + ink([[825, 630], [825, 452]], { w: 5, seed: 4202, col: "#3a3342", taper: 0.02 });
-  s += shape(ell(825, 580, 9, 5, 7), "#3a3342", { seed: 4203, w: 3 }) + shape(ell(825, 575, 8, 4, 7), PM.snowL, { seed: 4204, w: 2 });
+  s += `<path d="${pth(pp(x - 30, 644, x + 80, 636, x + 190, 646, x + 60, 668))}Z" fill="${PM.lamp}" opacity="${n(0.42 * glow)}" style="mix-blend-mode:screen"/>` + `<defs><radialGradient id="lpool"><stop offset="0" stop-color="#f8e4a8" stop-opacity="${n(0.85 * glow)}"/><stop offset="0.55" stop-color="#f3dc9c" stop-opacity="${n(0.5 * glow)}"/><stop offset="1" stop-color="#f3dc9c" stop-opacity="0"/></radialGradient></defs><ellipse cx="${x}" cy="648" rx="190" ry="34" fill="url(#lpool)"/>`;
+  s += shape(pp(796, 641, 806, 631, 812, 612, 815, 584, 835, 584, 838, 612, 844, 631, 854, 641), "#4a3830", { seed: 4200, w: 4 }) + ink([[825, 590], [825, 452]], { w: 9, seed: 4201, col: PM.inkP, taper: 0.02 }) + ink([[825, 590], [825, 452]], { w: 5, seed: 4202, col: "#3a3342", taper: 0.02 });
+  s += shape(ell(825, 586, 12, 5, 8), "#4a3830", { seed: 4203, w: 3 }) + shape(ell(825, 581, 9, 4, 7), PM.snowL, { seed: 4204, w: 2 });
   s += shape(pp(806, 414, 814, 400, 825, 394, 836, 400, 844, 414), "#3d3646", { seed: 4205, w: 4 }) + shape(pp(809, 414, 842, 414, 838, 446, 812, 446), PM.lamp, { seed: 4206, w: 4 }) + shape(ell(825, 430, 8, 11, 8), "#fff3c4", { seed: 4207, line: false }) + shape(pp(816, 448, 834, 448, 825, 458), "#3d3646", { seed: 4208, w: 3 })
     + shape(pp(812, 400, 818, 392, 832, 392, 838, 400, 825, 396), PM.snowL, { seed: 4209, w: 2 });
   return s;
 }
-function trailsSol() {
-  const TR = [[[485, 940], [545, 845], [580, 785], [598, 738], [605, 698], [604, 668]], [[762, 910], [752, 832], [728, 792], [705, 752], [690, 716], [688, 684]], [[778, 668], [792, 690], [808, 712], [834, 736], [870, 752], [905, 768], [935, 792], [975, 828], [1045, 878]]];
+function trailsSol() {   // r2: three walking lines toward the lamp, each stepped by stride (print length x 1.2) from the near end, alternate feet either side of the line, no bunching
+  const TR = [[[470, 950], [545, 845], [580, 785], [598, 738], [605, 698], [604, 668]], [[770, 925], [752, 832], [728, 792], [705, 752], [690, 716], [688, 684]], [[1060, 890], [975, 828], [935, 792], [905, 768], [870, 752], [834, 736], [808, 712], [792, 690], [778, 668]]];
   let s = "";
-  TR.forEach((tr, ti) => { const S = limbS(tr, 1, 1, 6), tot = S.length - 1; for (let i = 0; i < 10; i++) { const xx = (i + 0.5) / 10, u = ti === 2 ? Math.pow(xx, 1.5) : 1 - Math.pow(1 - xx, 1.5), p = S[Math.min(tot, Math.round(u * tot))]; if (ti === 2 && false) continue;
-    const ty = ti === 2 ? 1 - u : u, yv = ti === 2 ? lerp(668, 878, u) : p.y, k = clamp((yv - 650) / 310), len = lerp(12, 84, Math.pow(k, 1.1)), wid = len * 0.46, side = i % 2 ? 1 : -1, off = side * len * 0.33, ang = Math.atan2(p.nx === undefined ? 1 : p.ny * -1, p.nx) ; const dx = -p.ny, dy = p.nx;
-    const cx = p.x + p.nx * off, cy = p.y + p.ny * off, a = Math.atan2(dy, dx) * 57.3; s += `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(a)})">` + shape(ell(0, 0, len * 0.5, wid * 0.5, 9), PM.snowS, { seed: 4300 + ti * 20 + i, w: len > 50 ? 3.5 : len > 25 ? 2.4 : 1.6, col: PM.snowR, jit: 0.4 }) + shape(ell(-len * 0.04, -wid * 0.12, len * 0.38, wid * 0.3, 8), mix(PM.snowS, PM.snowR, 0.5), { seed: 4400 + ti * 20 + i, line: false }) + `</g>`; } });
+  TR.forEach((tr, ti) => { const S = limbS(tr, 1, 1, 5), C = [0]; for (let i = 1; i < S.length; i++) C[i] = C[i - 1] + Math.hypot(S[i].x - S[i - 1].x, S[i].y - S[i - 1].y); const tot = C[C.length - 1], at = (d) => { let i = 1; while (i < S.length - 1 && C[i] < d) i++; const u = clamp((d - C[i - 1]) / ((C[i] - C[i - 1]) || 1)); return { x: lerp(S[i - 1].x, S[i].x, u), y: lerp(S[i - 1].y, S[i].y, u), dx: S[i].x - S[i - 1].x, dy: S[i].y - S[i - 1].y }; };
+    const lenAt = (y) => lerp(11, 96, Math.pow(clamp((y - 650) / 300), 1.15)); let d = lenAt(tr[0][1]) * 0.5, idx = 0;
+    while (d < tot - 4 && idx < 12) { const p = at(d), len = lenAt(p.y), wid = len * 0.44, m = Math.hypot(p.dx, p.dy) || 1, tx = p.dx / m, ty = p.dy / m, side = idx % 2 ? 1 : -1, off = side * len * 0.3, cx = p.x - ty * off, cy = p.y + tx * off, a = Math.atan2(ty, tx) * 57.3;
+      s += `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(a)})">` + shape(ell(0, 0, len * 0.5, wid * 0.5, 9), PM.snowS, { seed: 4300 + ti * 20 + idx, w: len > 50 ? 3.5 : len > 25 ? 2.4 : 1.6, col: PM.snowR, jit: 0.3 }) + shape(ell(-len * 0.03, -wid * 0.1, len * 0.4, wid * 0.3, 8), mix(PM.snowS, PM.snowR, 0.5), { seed: 4400 + ti * 20 + idx, line: false }) + `</g>`; d += len * 1.2 + 6; idx++; } });
   return s;
 }
 function mikeSol(c) {
@@ -576,7 +601,7 @@ export function parkSol(t, o = {}) {
     s += benchSol();
     s += solTree(PTREES.big, 0);
     s += bankSol(120, 880, 215, 62, 4830, { w: 4 }) + bankSol(150, 826, 120, 34, 4832, { w: 3 }) + bankSol(30, 1330, 62, 130, 4831, { w: 4 });
-    s += (o.drawMikeAt || mikeSol)({ head: [245, 1090], boots: [840, 1760], hat: [160, 1745], t });
+    { const mk = o.mike ?? o.drawMikeAt ?? mikeSol; s += typeof mk === "string" ? mk : mk({ head: [245, 1090], boots: [840, 1760], hat: [160, 1745], t }); }   // r2 hook: o.mike = svg string (design px, drawn as is) or function(ctx)
     s += bucketSol(bk.tip ?? 1) + iceSol(bk.ice ?? 1);
     s += g((o.drawBowlerGround || bowlerFlat)({ lying: 1 }), { x: 165, y: 1782, sx: 1.2 });
     s += bankSol(150, 1860, 330, 80, 4840, { w: 5 }) + bankSol(600, 1915, 300, 70, 4841, { w: 5 }) + bankSol(940, 1890, 260, 74, 4842, { w: 5 }) + bankSol(40, 1560, 100, 62, 4843, { w: 5 }) + bankSol(1000, 1100, 140, 22, 4844, { w: 3 });
@@ -605,22 +630,41 @@ function lampStreetSol() {
   return s;
 }
 function cobblesSol() {
-  const vx = 940, yh = 1318, Y1 = 1925, W0 = 135, tones = ["#69759a", "#58648c", "#626e94"], P = [[], [], []]; let y = 1340, row = 0, ys = [];
+  const vx = 940, yh = 1318, Y1 = 1925, W0 = 135, tones = ["#69759a", "#58648c", "#626e94"], P = [[], [], []], SH = [], TL = []; let y = 1340, row = 0, ys = [];
   while (y < Y1) { ys.push(y); y += 9 + 46 * ((y - 1340) / 585) ** 1.05; } ys.push(Y1);
   for (let i = 0; i < ys.length - 1; i++) { const ya = ys[i], yb = ys[i + 1], ka = (ya - yh) / (1920 - yh), kb = (yb - yh) / (1920 - yh), r = rr(i + 5), off = (i % 2) * 0.5 * W0;
     for (let k = -14; k < 40; k++) { const bx = (k * W0 + off), j = (r() - 0.5) * 0.15 * W0; const xa0 = vx + (bx - vx + 0 + j) * ka + (vx - vx), xa1 = vx + (bx + W0 - vx + j) * ka, xb0 = vx + (bx - vx + j) * kb, xb1 = vx + (bx + W0 - vx + j) * kb;
-      if (Math.max(xa1, xb1) < -20 || Math.min(xa0, xb0) > 1100) continue; const g_ = 1.0; P[Math.floor(r() * 3)].push(`M${n(xa0 + g_)},${n(ya + 1)}L${n(xa1 - g_)},${n(ya + 1)}L${n(xb1 - g_)},${n(yb - 1)}L${n(xb0 + g_)},${n(yb - 1)}Z`); } }
-  return P.map((d, i) => `<path d="${d.join("")}" fill="${tones[i]}" stroke="#2e3656" stroke-width="2.4" stroke-linejoin="round"/>`).join("");
+      if (Math.max(xa1, xb1) < -20 || Math.min(xa0, xb0) > 1100) continue; const g_ = 1.0; const rw = h2(i, k, 77); if (rw < 0.3) SH.push(`M${n(xa0 + 2)},${n(ya + 2)}L${n(xa1 - 2)},${n(ya + 2)}L${n((xa1 + xb1) / 2 - 3)},${n((ya + yb) / 2)}L${n((xa0 + xb0) / 2 + 3)},${n((ya + yb) / 2)}Z`); if (rw > 0.55 && rw < 0.85) TL.push(`M${n(xa0 + 3)},${n(ya + 2.5)}L${n(xa1 - 3)},${n(ya + 2.5)}`); P[Math.floor(r() * 3)].push(`M${n(xa0 + g_)},${n(ya + 1)}L${n(xa1 - g_)},${n(ya + 1)}L${n(xb1 - g_)},${n(yb - 1)}L${n(xb0 + g_)},${n(yb - 1)}Z`); } }
+  return P.map((d, i) => `<path d="${d.join("")}" fill="${tones[i]}" stroke="#2e3656" stroke-width="2.4" stroke-linejoin="round"/>`).join("") + `<path d="${SH.join("")}" fill="#a9b8e0" opacity="0.17"/><path d="${TL.join("")}" stroke="#b4c0e6" stroke-width="1.8" opacity="0.4" fill="none"/>`;
 }
+// a long ragged slush ridge along a centreline (pts near -> far, width w0 -> w1 full): jagged edges, breaks into dashes, one hard #8EA4C8 shade side, inked
+function slushRidge(pts, w0, w1, seed, o = {}) {
+  const S = limbS(pts, w0, w1, o.step ?? 8), r = rr(seed), ph = [r() * 6.3, r() * 6.3, r() * 6.3], L = [], R = [];
+  S.forEach((p, i) => { const gap = o.cont ? 1 : clamp(0.7 + 1.0 * Math.sin(i * (o.gapf ?? 0.19) + ph[2]), 0.1, 1), rag = (k) => clamp(0.46 + 0.3 * Math.sin(i * 0.9 + ph[k]) * Math.cos(i * 0.37 + ph[(k + 1) % 3]) + (r() - 0.5) * 0.75, 0.1, 1.15), wl = p.w * 0.5 * rag(0) * gap, wr = p.w * 0.5 * rag(1) * gap;
+    L.push([p.x - p.nx * wl, p.y - p.ny * wl]); R.push([p.x + p.nx * wr, p.y + p.ny * wr]); });
+  const m = S[S.length >> 1], sg = Math.sign(m.nx * 0.4 + m.ny) || 1, E = sg > 0 ? R : L, shade_ = E.concat(S.map((p, i) => [lerp(p.x, E[i][0], 0.3), lerp(p.y, E[i][1], 0.3)]).reverse()), all = L.concat(R.slice().reverse());
+  return fillP2(all, o.fill ?? "#d3dcee") + fillP2(shade_, PM.snowS, 'opacity="0.95"') + ink(all, { closed: true, raw: true, w: 2.2, seed: seed + 1, col: PM.inkS });
+}
+const wetPool = (x, y, r, op) => { const id = uid("wp"); return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#f6c46a" stop-opacity="${op}"/><stop offset="0.5" stop-color="#e8a652" stop-opacity="${n(op * 0.45)}"/><stop offset="1" stop-color="#e8a652" stop-opacity="0"/></radialGradient></defs><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.5}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
+// a wobbling vertical reflection streak of a lit window / lamp on the wet cobbles
+function reflStreak(x, y0, y1, w, seed, op) { const r = rr(seed), L = [], R = []; for (let y = y0, i = 0; y <= y1; y += 14, i++) { const k = (y - y0) / (y1 - y0), wob = Math.sin(i * 1.3 + seed) * 4 + (r() - 0.5) * 3, ww = w * (1 - 0.7 * k) * (0.7 + 0.5 * r()); L.push([x + wob - ww / 2, y]); R.push([x + wob + ww / 2, y]); } return fillP2(L.concat(R.reverse()), "#f4be62", `opacity="${op}" style="mix-blend-mode:screen"`); }
 function streetGroundSol(dxs) {
   let s = ""; const T = [[-10, 1514], [330, 1440], [600, 1380], [962, 1326], [1100, 1318]], hc = [64, 36, 17, 6, 4];
   s += `<clipPath id="stclip"><path d="${pth(T.map((p, i) => [p[0], p[1] + hc[i]]))}L1100,1930L-20,1930Z"/></clipPath><g clip-path="url(#stclip)"><path d="M-20,1310L1100,1310L1100,1930L-20,1930Z" fill="#59648a"/>` + cobblesSol();
-  const ch = [[[900, 1372], [700, 1470], [540, 1590], [390, 1740], [262, 1925]], [[1048, 1376], [985, 1470], [900, 1640], [842, 1790], [805, 1925]]];
-  ch.forEach((c, ci) => { const S = limbS(c, 7, ci ? 78 : 92, 10); s += fillP2(bandP(S, -0.5, 0.5), "#232b4a", 'opacity="0.72"');
-    for (const [a, b] of [[-0.3, -0.2], [0.18, 0.28]]) s += ink(S.map((p) => [p.x + p.nx * p.w * (a + b) / 2, p.y + p.ny * p.w * (a + b) / 2]), { w: 3, seed: 5100 + ci * 4 + Math.round(a * 10), col: "#1f2640", taper: 0.1, op: 0.8 });
-    const r = rr(5200 + ci); for (let i = 0; i < 16; i++) { const p = S[Math.floor((0.08 + 0.9 * i / 16) * (S.length - 1))], sd = i % 2 ? 1 : -1, o2 = sd * p.w * (0.5 + r() * 0.12); s += bankSol(p.x + p.nx * o2, p.y + p.ny * o2, 16 + p.w * 0.5 * (0.6 + r() * 0.6), 7 + p.w * 0.16, 5300 + ci * 40 + i, { w: 2.4, lit: "#c9d5ea" }); } });
-  [[165, 1595, 95, 20], [262, 1548, 90, 14], [372, 1606, 56, 12], [440, 1690, 110, 26], [150, 1860, 120, 36], [470, 1812, 80, 22], [742, 1642, 80, 20], [945, 1750, 70, 24], [1020, 1560, 70, 14], [700, 1425, 130, 12], [560, 1480, 150, 16], [830, 1880, 70, 30]].forEach(([x, y, rx, ry], i) => { s += bankSol(x, y, rx, ry, 5400 + i, { w: 3, lit: "#c9d5ea" }); });
-  [[500, 1488, 66, 8], [462, 1522, 50, 6], [322, 1603, 44, 7], [600, 1708, 68, 10], [592, 1744, 46, 6], [394, 1772, 16, 5], [300, 1822, 18, 6], [555, 1768, 16, 5], [930, 1585, 9, 11], [912, 1690, 7, 12], [866, 1626, 9, 11], [250, 1470, 60, 7], [130, 1456, 80, 8]].forEach(([x, y, rx, ry]) => { s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#f0b858" opacity="0.88"/>`; });
+  // r2: long ragged slush ridges (not pancakes): along the curb, flanking both dark wet tyre tracks, a few ragged islands between; wet warm reflections
+  const ch = [[[900, 1372], [700, 1470], [540, 1590], [390, 1740], [262, 1925]], [[1048, 1376], [985, 1470], [900, 1640], [842, 1790], [805, 1925]]], tw = [92, 78];
+  ch.forEach((c, ci) => { const S = limbS(c, 7, tw[ci], 10); s += fillP2(bandP(S, -0.5, 0.5), "#1c2342", 'opacity="0.8"');
+    s += fillP2(bandP(S, -0.5, -0.38).concat([]), "#3a4670", 'opacity="0.55"') + fillP2(bandP(S, 0.3, 0.42), "#3a4670", 'opacity="0.5"');
+    for (const [a_, b_] of [[-0.3, -0.2], [0.18, 0.28]]) s += ink(S.map((p) => [p.x + p.nx * p.w * (a_ + b_) / 2, p.y + p.ny * p.w * (a_ + b_) / 2]), { w: 3, seed: 5100 + ci * 4 + Math.round(a_ * 10), col: "#1b2140", taper: 0.1, op: 0.85 });
+    s += ink(S.map((p) => [p.x + p.nx * p.w * 0.04, p.y + p.ny * p.w * 0.04]), { w: 2.4, seed: 5120 + ci, col: "#8d9bc6", taper: 0.2, op: 0.4 });   // wet sheen down the middle of the track
+    const km = (y) => clamp((y - 1372) / 553);
+    for (const sd of [-1, 1]) { const fl = c.map(([x, y]) => [x + sd * (lerp(3.5, tw[ci] / 2, km(y)) + 4 + lerp(4, 24, km(y))), y + (sd > 0 ? 6 : 0)]); s += slushRidge(fl, 8, lerp(30, 64, ci * 0.2), 5300 + ci * 20 + (sd > 0 ? 1 : 0), { gapf: 0.16 + 0.03 * ci }); } });
+  s += slushRidge([[1100, 1346], [962, 1338], [600, 1412], [330, 1498], [-30, 1606]].reverse().reverse(), 6, 52, 5400, { gapf: 0.12 });
+  [[560, 1472, 650, 1450, 30], [440, 1706, 540, 1664, 46], [700, 1646, 792, 1612, 34], [262, 1564, 342, 1538, 30], [620, 1826, 722, 1784, 46], [958, 1766, 1010, 1736, 34], [150, 1856, 262, 1812, 50], [1034, 1566, 1074, 1548, 20]].forEach(([x0, y0, x1, y1, w], i) => { s += slushRidge([[x0, y0], [(x0 + x1) / 2 + 4, (y0 + y1) / 2 - 3], [x1, y1]], w * 0.7, w, 5500 + i, { step: 7, gapf: 0.05 }); });
+  // wet warm reflections: lamp glow on the cobbles under the lamp, shop window reflected below the curb, plus the old puddles
+  s += wetPool(470, 1540, 190, 0.34) + wetPool(160, 1560, 210, 0.3);
+  for (const [x, y0, y1, w, i] of [[462, 1450, 1610, 20, 0], [508, 1470, 1570, 12, 1], [418, 1480, 1580, 11, 2], [90, 1500, 1690, 24, 3], [150, 1500, 1720, 22, 4], [220, 1500, 1660, 22, 5], [275, 1510, 1630, 14, 6]]) s += reflStreak(x, y0, y1, w, 5600 + i, i < 3 ? 0.5 : 0.36);
+  [[500, 1488, 66, 8], [462, 1522, 50, 6], [322, 1603, 44, 7], [600, 1708, 68, 10], [592, 1744, 46, 6], [394, 1772, 16, 5], [300, 1822, 18, 6], [555, 1768, 16, 5], [930, 1585, 9, 11], [912, 1690, 7, 12], [866, 1626, 9, 11], [250, 1470, 60, 7], [130, 1456, 80, 8]].forEach(([x, y, rx, ry]) => { s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#f0b858" opacity="0.88"/><ellipse cx="${x - rx * 0.15}" cy="${y - ry * 0.25}" rx="${rx * 0.55}" ry="${ry * 0.4}" fill="#ffe3a0" opacity="0.7"/>`; });
   s += `</g>`;
   // sidewalk (snow-covered), curb face + top, in front of the cobbles
   s += `<path d="${pth(pp(-20, 1396, 345, 1400, 560, 1372, 962, 1320, 962, 1326, 600, 1380, 330, 1440, -20, 1514))}Z" fill="#a9b8d6"/>`;
@@ -645,9 +689,10 @@ function storeSol() {
   let s = poly(pp(-10, 940, 280, 940, 280, 1400, -10, 1400), "#2b2230", { seed: 5800, w: 3 }) + poly(pp(30, 990, 268, 990, 268, 1296, 30, 1296), "#3b2a28", { seed: 5801, w: 4 });
   s += litWin(42, 1004, 258, 1286, 5810, 0) ; for (const x of [100, 150, 204]) s += ink([[x, 1004], [x, 1286]], { w: 7, seed: 5820 + x, col: "#3b2a28", taper: 0.02 }); for (const y of [1060, 1244]) s += ink([[42, y], [258, y]], { w: 7, seed: 5830 + y, col: "#3b2a28", taper: 0.02 });
   s += `<path d="${pth(pp(42, 1004, 258, 1004, 258, 1286, 42, 1286))}Z" fill="#fbd98c" opacity="0.18" style="mix-blend-mode:screen"/>` + poly(pp(-10, 1286, 280, 1286, 280, 1400, -10, 1400), "#4a3430", { seed: 5840, w: 4 });
-  s += poly(pp(-10, 826, 368, 950, 368, 1016, -10, 905), PM.awning, { seed: 5850, w: 5 }) + shadowPoly(pp(-10, 860, 368, 984, 368, 1016, -10, 905), "#2c3523") + `<path d="M0,846L368,970" stroke="#2c3523" stroke-width="3" opacity="0.7"/>`;
-  s += snowBand(pp(-10, 756, 120, 812, 262, 868, 372, 912, 376, 952, 330, 936, 200, 884, 70, 846, -10, 818), 5851, 5) + shape(pp(-8, 806, 70, 836, 200, 876, 330, 930, 374, 950, 370, 934, 200, 870, 70, 826, -8, 800), PM.snowS, { seed: 5852, line: false });
-  [[190, 884, 36], [130, 940, 30], [215, 976, 34], [246, 992, 30], [326, 952, 32]].forEach(([x, y, L], i) => { s += poly(pp(x - 6, y, x + 6, y, x, y + L), PM.ice, { seed: 5860 + i, w: 2.6, over: 1 }); });
+  { const yb = (x) => 905 + (x + 10) * 0.2937, Nn = 18, bot = Array.from({ length: Nn + 1 }, (_, i) => { const x = lerp(-10, 368, i / Nn); return [x, yb(x) + (i % 2 ? 0 : 9)]; });   // r2: clean awning: straight top lip, scalloped valance, snow ridge on the lip, icicles hang from the real edge
+    s += shape([[-10, 826], [368, 950], ...bot.slice().reverse()], PM.awning, { seed: 5850, w: 5 }) + shadowPoly(pp(-10, 862, 368, 988, 368, 1016, -10, 905), "#3e4a30") + ink([[-10, 846], [368, 970]], { w: 3, seed: 5849, col: "#2c3523", taper: 0.02, op: 0.7 });
+    s += slushRidge([[-10, 814], [110, 856], [250, 903], [374, 944]], 34, 34, 5851, { cont: 1, fill: PM.snowL, step: 12 });
+    [[28, 30], [92, 24], [150, 38], [214, 26], [272, 34], [336, 28]].forEach(([x, L], i) => { const y = yb(x) + 6; s += poly(pp(x - 5, y, x + 5, y + 2, x + 1, y + L), PM.ice, { seed: 5860 + i, w: 2.4, over: 1 }); }); }
   s += `<path d="${pth(pp(-20, 1396, 345, 1400, 345, 1420, -20, 1420))}Z" fill="#3b2a28"/>`;
   [[55, 1285, 160, 1397, 0], [160, 1290, 228, 1397, 1], [230, 1302, 346, 1400, 2], [190, 1216, 322, 1306, 3], [65, 1166, 170, 1272, 4]].forEach(([a, b, c, d, i]) => { s += crateSol(a, b, c, d, 5900 + i * 10); });
   s += shape(pp(410, 1262, 500, 1262, 504, 1370, 496, 1380, 416, 1380, 406, 1370), "#7a5638", { seed: 5950, w: 4 }) + shadowPoly(pp(460, 1262, 500, 1262, 504, 1370, 496, 1380, 460, 1380), PM.crateS) + [1292, 1328, 1362].map((y, i) => ink([[408, y], [455, y + 5], [502, y]], { w: 5, seed: 5951 + i, col: "#2f2528", taper: 0.05 })).join("")
@@ -661,12 +706,13 @@ function farStreetSol() {
     for (let k = 0; k < 3; k++) { const wx = x + 14 + (k % 2) * (w * 0.4), wy = y + 36 + Math.floor(k / 1.5) * 70 + h2(i, k) * 10; if (wy > 1250 || wx + 24 > x + w) continue; s += poly(pp(wx, wy, wx + 22, wy, wx + 22, wy + 44, wx, wy + 44), h2(i, k, 7) < 0.55 ? "#e4a850" : "#46384a", { seed: 6020 + i * 7 + k, w: 2 }) + snowBand(pp(wx - 4, wy + 46, wx + 26, wy + 46, wx + 24, wy + 54, wx - 2, wy + 54), 6060 + i * 7 + k, 2); } });
   return s + solTree({ seed: 91, trunk: [[612, 1308], [612, 1210], [616, 1110], [626, 1030]], w: [38, 14], depth: 2, tlen: 36, limbs: [{ p: [[618, 1110], [575, 1066], [535, 1040], [505, 1044]], w: [16, 5], cap: 9 }, { p: [[626, 1040], [662, 1012], [704, 992], [748, 988]], w: [14, 5], cap: 9 }, { p: [[622, 1070], [600, 1000], [588, 940], [596, 870]], w: [14, 4], cap: 6, u0: 0.5 }, { p: [[624, 1034], [650, 960], [672, 910], [690, 872]], w: [12, 4], cap: 6, u0: 0.4 }, { p: [[618, 1150], [664, 1120], [700, 1090]], w: [11, 4], cap: 8 }] }, 1);
 }
-function cabTailSol(dx) {
+function cabTailSol(dx) {   // r2: clean tail: chamfered body, snow cap, cropped rear window, checker band, dark lamp band, bumper
   if (dx > 160) return ""; let s = `<ellipse cx="${n(1030 + dx)}" cy="1368" rx="90" ry="12" fill="#1c2240" opacity="0.5"/>`;
-  s += g(shape(pp(970, 1180, 1086, 1176, 1100, 1180, 1100, 1342, 972, 1346), "#cfa13c", { seed: 6200, w: 5 }) + shadowPoly(pp(1040, 1180, 1100, 1180, 1100, 1342, 1040, 1344), "#604733")
-    + shape(pp(994, 1186, 1092, 1182, 1096, 1230, 996, 1232), "#2a3350", { seed: 6201, w: 4 }) + shape(pp(986, 1130, 1004, 1118, 1090, 1116, 1102, 1130, 1100, 1174, 984, 1176), PM.snowL, { seed: 6202, w: 4, jit: 1 }) + shape(pp(990, 1160, 1096, 1160, 1100, 1176, 984, 1178), PM.snowS, { seed: 6203, line: false })
-    + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${974 + i * 16}" y="${1240 + (i % 2) * 12}" width="16" height="12" fill="#2a2420"/>`).join("") + `<path d="M972,1240H1100M972,1264H1100" stroke="${PM.inkS}" stroke-width="3"/>`
-    + shape(pp(962, 1344, 1100, 1344, 1100, 1372, 964, 1372), "#3a3040", { seed: 6204, w: 4 }) + [990, 1066].map((x, i) => `<circle cx="${x}" cy="1306" r="14" fill="#dc4736" stroke="${PM.inkS}" stroke-width="3.5"/><circle cx="${x}" cy="1306" r="5" fill="#f57850"/><circle cx="${x}" cy="1306" r="34" fill="#dc4736" opacity="0.28" style="mix-blend-mode:screen"/>`).join(""), { x: dx });
+  s += g(poly(pp(972, 1346, 970, 1196, 986, 1170, 1100, 1166, 1100, 1346), "#d3a43d", { seed: 6200, w: 5 }) + shadowPoly(pp(1050, 1168, 1100, 1166, 1100, 1346, 1050, 1346), "#7d5a33")
+    + poly(pp(1010, 1186, 1100, 1182, 1100, 1232, 1010, 1234), "#2a3350", { seed: 6201, w: 4 }) + `<path d="M1018,1192L1040,1192L1024,1226L1018,1226Z" fill="#6c7ca8" opacity="0.4"/>`
+    + shape(pp(980, 1168, 984, 1138, 1004, 1124, 1100, 1120, 1100, 1168, 1040, 1174), PM.snowL, { seed: 6202, w: 4, jit: 0.6 }) + shape(pp(986, 1160, 1040, 1172, 1100, 1164, 1100, 1170, 1040, 1178, 984, 1170), PM.snowS, { seed: 6203, line: false })
+    + `<path d="${pth(pp(971, 1240, 1100, 1240, 1100, 1264, 971, 1264))}Z" fill="#f2e6bd"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${971 + i * 17}" y="${1240 + (i % 2) * 12}" width="17" height="12" fill="#2a2420"/>`).join("") + `<path d="M971,1240H1100M971,1264H1100" stroke="${PM.inkS}" stroke-width="3"/>`
+    + poly(pp(972, 1278, 1100, 1278, 1100, 1344, 972, 1344), "#4b3a32", { seed: 6205, w: 3 }) + poly(pp(960, 1344, 1100, 1344, 1100, 1374, 962, 1374), "#8a7a66", { seed: 6204, w: 4 }) + shadowPoly(pp(960, 1362, 1100, 1362, 1100, 1374, 962, 1374), "#4b4038") + [990, 1066].map((x, i) => `<circle cx="${x}" cy="1310" r="16" fill="#dc4736" stroke="${PM.inkS}" stroke-width="3.5"/><circle cx="${x}" cy="1310" r="6" fill="#f57850"/><circle cx="${x}" cy="1310" r="36" fill="#dc4736" opacity="0.26" style="mix-blend-mode:screen"/>`).join(""), { x: dx });
   return s;
 }
 export function streetSol(f, o = {}) {
