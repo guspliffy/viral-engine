@@ -73,7 +73,7 @@ const findW = (ln, w, k) => { const a = nw(w); let xs = ln.words.filter((q) => n
 export const ORDER = Object.keys(LINE).sort();
 // s after the previous line's end. L07 1.7 = the silent shot 7 (1.2 s) + 0.3 + 0.2; L11 0.95 = the 0.8 s silence after L10 + 0.15. Lines from L12 on are PROVISIONAL (P2 / P3 specs confirm).
 const GAP = { L01: 0.2, L02: 0.8, L03: 0.4, L04: 0.4, L05: 0.45, L06: 0.5, L07: 1.7, L08: 0.5, L09: 0.5, L10: 0.6, L11: 0.95, L12: 0.35, L13: 0.4, L14: 0.6, L15: 0.6, L16: 1.6, L17: 0.9, L18: 0.6, L19: 0.5,
-  L20: 1.3, L21: 0.5, L22: 0.5, L23: 0.5, L24: 0.4, L25: 0.5, L26: 2.4, L27: 0.6, L28: 0.6, L29: 3.0 };
+  L20: 1.3, L21: 0.5, L22: 0.5, L23: 0.5, L24: 0.4, L25: 0.5, L26: 3.5, L27: 0.6, L28: 0.6, L29: 3.0 };
 { let prev = null; for (const id of ORDER) { const ln = LINE[id]; ln.at = prev ? prev.end + GAP[id] : GAP[id]; ln.end = ln.at + ln.len; prev = ln; } }
 for (let i = 1; i < ORDER.length; i++) if (LINE[ORDER[i]].at < LINE[ORDER[i - 1]].end) throw new Error("voices overlap at " + ORDER[i]);
 export const DUR = +(LINE.L29.end + 1.6).toFixed(2);
@@ -91,6 +91,12 @@ const after = (A, B) => ({ z: B.z * A.z, tx: B.z * A.tx + B.tx, ty: B.z * A.ty +
 const gStr = (T) => `translate(${n(T.tx)},${n(T.ty)}) scale(${L.ns(T.z)})`;
 // K.push(k0, k1, u, d, about) -> { zoom, dx, dy } (the lib's c form) eased from k0 to k1 over d, about the screen px `about`
 function push(k0, k1, u, d, about = [540, 1000]) { const z = lerp(k0, k1, ease(clamp(u / d))); return { zoom: z, dx: (1 - z) * (about[0] - 540), dy: (1 - z) * (about[1] - 1000), about, ez: z }; }
+// FIX-P1-1 item 3 (4 Dec): net3d draws its fills at .26 (.13 inside the net) and seams at .34: every shot under the net went milky. Rewrite only those opacities: fills (net, netT) x .385 capped .10, seams x .59 (.34 -> .20).
+function thinNet(svg) {
+  if (!svg) return svg; const { net, netT, netFold } = LK.M, fill = new Set([net, netT]), seam = new Set([net, netT, netFold]), f = (v) => (+v).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  return svg.replace(/<g opacity="([\d.]+)">(<path d="[^"]*" fill="(#[0-9a-fA-F]{6})")/g, (m, a, rest, col) => fill.has(col) ? `<g opacity="${f(Math.min(0.1, a * 0.385))}">${rest}` : m)
+    .replace(/(stroke="(#[0-9a-fA-F]{6})" stroke-width="[\d.]+" opacity=")([\d.]+)(" stroke-linecap="round" stroke-linejoin="round")/g, (m, a, col, v, z) => seam.has(col) ? `${a}${f(v * 0.59)}${z}` : m);
+}
 function room(name, tt, opts = {}, c = null) {
   const cv = c ?? { zoom: 1, dx: 0, dy: 0 };
   let base = { z: 1, tx: 0, ty: 0 }, view = name, o = { ...opts }; const vo = o.vo; delete o.vo;
@@ -106,6 +112,7 @@ function room(name, tt, opts = {}, c = null) {
   if (o.glow && base.z !== 1) { const q = inv([o.glow.x, o.glow.y]); o.glow = { x: q[0], y: q[1], r: o.glow.r / base.z }; }
   AS.resetIds();
   const r = AS.room(toC(T), tt, { ...o, view });
+  if (o.netThin !== false) r.front = thinNet(r.front);   // FIX-P1-1 item 3: the veil at <= .10 (fills), the seams at .20; nothing else in r.front is touched
   r.T = T; r.base = base; r.px = inv; r.sz = (s) => s / base.z; r.wrap = (svg) => svg ? `<g transform="${gStr(T)}">${svg}</g>` : "";
   r.scr = (p) => [T.z * p[0] + T.tx, T.z * p[1] + T.ty];   // room-space px -> final screen px
   return r;
@@ -127,8 +134,9 @@ function lie(ch, pose, r, head3, soles3, o = {}) {
 // the REAL prop at a hand's grip (AP.joints R.arms[hand].ang), hung by heldProp (logged, contactcheck)
 function hold(kind, ch, pose, at, hand = "R", st = {}) {
   const { Jp, R } = quiet(() => AP.joints(ch, pose, at)), A = R.arms[hand], g = Jp["grip" + hand], k = st.k ?? at.u ?? at.k, grip = st.grip ?? { jar: [0, -9], lamp: [-7, -8], torch: [0, 0], broom: [0, -36], basket: [-14, -11] }[kind] ?? [0, 0];
-  const p = heldProp({ id: kind, hand: { grip: g, ang: (at.rot ?? 0) + A.ang }, by: `${at.owner ?? ch.name}.${hand}`, grip, k, turn: false, rot0: st.rot ?? 0 });
-  const svg = AS.prop(kind, p.x, p.y, k, st, TT), rot = p.rot ?? st.rot ?? 0;
+  const pk = kind === "basket" ? "ashBasket" : kind;   // alias (part-3 request, 4 Dec): a held "basket" is the real ashBasket prop
+  const p = heldProp({ id: pk, hand: { grip: g, ang: (at.rot ?? 0) + A.ang }, by: `${at.owner ?? ch.name}.${hand}`, grip, k, turn: false, rot0: st.rot ?? 0 });
+  const svg = AS.prop(pk, p.x, p.y, k, st, TT), rot = p.rot ?? st.rot ?? 0;
   return rot ? `<g transform="rotate(${n(rot)} ${n(p.x)} ${n(p.y)})">${svg}</g>` : svg;
 }
 const face = (r, p, rad) => { const q = r ? r.scr(p) : p; FACES.push({ x: q[0], y: q[1], r: rad * (r ? r.T.z : 1) }); };

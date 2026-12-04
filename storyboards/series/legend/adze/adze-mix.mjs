@@ -36,7 +36,9 @@ M("orchestra-suspense", 0, Es("L10") + 0.05, 0.05, 0.2, 0.7);
 add(find(MUS, "music", "yo-turn", 0), Ls("L11") - 0.1, 0.55, "atrim=0:6,afade=t=out:st=5.5:d=0.5,");
 add(find(MUS, "music", "st-build-pulse", 0), dr(), 0.55, "atrim=0:2,");
 function dr() { return WD("L03", "drinks"); }
-const one = (id, t, g = 0.8, len = 3, k = 0, extra = "") => add(find(SFX, "sfx", id, k), t, g, `atrim=0:${len},afade=t=out:st=${Math.max(0, len - 0.3)}:d=0.3,${extra}`);
+// FIX-P1-1 item 10 (4 Dec): ad-bell / ad-drum were never generated (sa3: missing). Library stand-ins found with tools/sound/find.mjs: the bell tick = `clock-strike` (a wall clock's single chime, 1.0 s), the low drum = `cl-pulse` (a soft low taiko heartbeat, music bed, first 1.2 s). Same call sites, same times.
+const ALIAS = { "ad-bell": [SFX, "sfx", "clock-strike"], "ad-drum": [MUS, "music", "cl-pulse"] };
+const one = (id, t, g = 0.8, len = 3, k = 0, extra = "") => { const al = ALIAS[id]; add(al ? find(al[0], al[1], al[2], k) : find(SFX, "sfx", id, k), t, id === "ad-bell" ? g * 0.7 : g, `atrim=0:${len},afade=t=out:st=${Math.max(0, len - 0.3)}:d=0.3,${extra}`); };
 const lp = (id, a, b, g, k = 0, extra = "") => add(find(SFX, "sfx", id, k), a, g, `aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=0.2,afade=t=out:st=${Math.max(0, b - a - 0.2).toFixed(2)}:d=0.2,${extra}`);
 const s2 = Ls("L02") - 0.2, s5 = Ls("L05") - 0.25, s6 = Ls("L06") - 0.2, s8 = Ls("L07") - 0.2, s10 = Ls("L09") - 0.2, s11 = Ls("L10") - 0.2;
 // shot 1: bell every 0.85 s to the cut, fly buzz muffled
