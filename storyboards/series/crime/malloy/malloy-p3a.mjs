@@ -28,11 +28,16 @@ function mikeOnStreet(pose, yaw = 0, ex = {}) {
   return (ctx) => { const k = HM.mikeBig * ctx.k; return `<g>${drawFigure(MB, pose, { x: ctx.S[0] + (ctx.sway || 0) * ctx.k, y: ctx.S[1], k, yaw, owner: "mikeB" + (ex.id ?? "") })}</g>`; };
 }
 // Green's gloved hand (S41): a dark mitt rising from inside the cab, fingers closed on the bills. (x, y) = wrist, s = size px.
-function gloveHand(x, y, s, grip = 1) {
-  const ink = "#24181A", fill = "#35272A", hi = "#5A4448";
-  return `<g transform="translate(${n(x)} ${n(y)})"><path d="M${n(-0.3 * s)},${n(0.5 * s)} L${n(-0.34 * s)},${n(-0.05 * s)} Q${n(-0.36 * s)},${n(-0.42 * s)} ${n(-0.1 * s)},${n(-0.46 * s)} Q${n(0.2 * s)},${n(-0.5 * s)} ${n(0.34 * s)},${n(-0.2 * s)} L${n(0.3 * s)},${n(0.5 * s)} Z" fill="${fill}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`
-    + [-0.2, -0.04, 0.12, 0.26].map((fx) => `<path d="M${n(fx * s)},${n(-0.34 * s)} L${n(fx * s + 2)},${n(-0.1 * s - 0.1 * s * grip)}" stroke="${ink}" stroke-width="4" stroke-linecap="round" fill="none"/>`).join("")
-    + `<path d="M${n(-0.22 * s)},${n(-0.3 * s)} Q${n(-0.05 * s)},${n(-0.42 * s)} ${n(0.15 * s)},${n(-0.36 * s)}" stroke="${hi}" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+function gloveHand(x, y, s, grip = 1) {   // grip 0 = fingers open and stretched, 1 = fist closed over the bills; sleeve runs down out of frame
+  const ink = "#1E1519", fill = "#33262B", hi = "#5A4448", sl = "#2A2430", cu = "#4A3D44", fy = 0.09 + 0.1 * (1 - grip);
+  let g = `<g transform="translate(${n(x)} ${n(y)})">`;
+  g += `<path d="M${n(-0.3 * s)},${n(0.3 * s)} L${n(-0.4 * s)},${n(1.3 * s)} L${n(0.4 * s)},${n(1.3 * s)} L${n(0.3 * s)},${n(0.3 * s)} Z" fill="${sl}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`;
+  g += `<rect x="${n(-0.36 * s)}" y="${n(0.18 * s)}" width="${n(0.72 * s)}" height="${n(0.16 * s)}" rx="${n(0.05 * s)}" fill="${cu}" stroke="${ink}" stroke-width="5"/>`;
+  g += `<path d="M${n(-0.32 * s)},${n(0.2 * s)} L${n(-0.34 * s)},${n(-0.2 * s)} Q${n(-0.34 * s)},${n(-0.4 * s)} ${n(-0.1 * s)},${n(-0.42 * s)} L${n(0.2 * s)},${n(-0.42 * s)} Q${n(0.38 * s)},${n(-0.4 * s)} ${n(0.36 * s)},${n(-0.2 * s)} L${n(0.32 * s)},${n(0.2 * s)} Z" fill="${fill}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>`;
+  g += [-0.24, -0.08, 0.08, 0.24].map((fx) => `<rect x="${n((fx - 0.075) * s)}" y="${n((-0.42 - fy * 2) * s)}" width="${n(0.15 * s)}" height="${n((fy * 2 + 0.14) * s)}" rx="${n(0.075 * s)}" fill="${fill}" stroke="${ink}" stroke-width="5"/>`).join("");
+  g += `<ellipse cx="${n(-0.38 * s)}" cy="${n((-0.05 - 0.1 * (1 - grip)) * s)}" rx="${n(0.09 * s)}" ry="${n(0.17 * s)}" transform="rotate(${n(-20 - 25 * (1 - grip))} ${n(-0.38 * s)} ${n(-0.05 * s)})" fill="${fill}" stroke="${ink}" stroke-width="5"/>`;
+  g += `<path d="M${n(-0.22 * s)},${n(-0.1 * s)} Q${n(0)},${n(-0.2 * s)} ${n(0.22 * s)},${n(-0.12 * s)}" stroke="${hi}" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+  return g;
 }
 const billsAt = (x, y, s, rot = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${n(s)})">${R.propBills({})}</g>`;
 const glowDisc = (x, y, r, op, col = "#FFE7A0") => `<defs><radialGradient id="gd${Math.round(x)}${Math.round(y)}"><stop offset="0" stop-color="#FFF6D2" stop-opacity="${op}"/><stop offset="0.35" stop-color="${col}" stop-opacity="${n(op * 0.8)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 2.4)}" fill="url(#gd${Math.round(x)}${Math.round(y)})"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#FFF3C8" stroke="#3A2C22" stroke-width="3"/>`;
@@ -46,20 +51,30 @@ shots.push({
   fn: (u, x) => {
     const K = dolly(CAM.C1, 0.10 * E(u / 1.74), [-2.9, 1.30, 13.3]);
     const mpose = { ...stand(u, { contra: 0 }, "mikeBig"), expr: "sing" };
-    let s = street(K, u, { mike: { at: [0.4, 0, 34], pose: "stand", sway: swayX(u, 1.2, 0.15) }, cab: { at: [-2.4, 0, 11], lamps: 0, exhaust: 1 }, drawMikeAt: mikeOnStreet(mpose, 20) }) + snowAll(u, { drift: [-45, 165], period: 1.8 });
-    // Tony at the passenger window: head + shoulder 3/4 back, frame left (head ~250 px)
-    const k = 250, at = { x: 230, y: 760 + 2.95 * k, k, yaw: 125, owner: "tonyS41" }, gap = [590, 1030];
-    const eyes = u < 1.34 ? "scheme" : "narrow";
-    const out = ramp(u, 0.19, 0.49) * (1 - ramp(u, 0.95, 1.25)), gl = ramp(u, 0.89, 1.1) * (1 - ramp(u, 1.1, 1.24));
+    // street() WITHOUT its Mike (the cab window is opaque and would hide him): he is drawn after it, in the window at (720, 940), figure ~95 px (k 27.6), over a warm L2 pool
+    let s = street(K, u, { mike: null, cab: { at: [-2.4, 0, 11], lamps: 0, exhaust: 1 } }) + snowAll(u, { drift: [-45, 165], period: 1.8 });
+    const mk = 27.6, mx = 720 + swayX(u, 1.2, 0.15) * 58.6, my = 985;
+    s += `<defs><radialGradient id="p41"><stop offset="0" stop-color="#FFE7A0" stop-opacity="0.8"/><stop offset="0.6" stop-color="#FFD27A" stop-opacity="0.35"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs><ellipse cx="720" cy="${my - 8}" rx="120" ry="40" fill="url(#p41)"/>`;
+    s += drawFigure(MB, mpose, { x: mx, y: my, k: mk, yaw: 20, owner: "mikeB41" });
+    // Tony at the passenger window: head + shoulder 3/4 back, frame left (head ~155 px, k 155)
+    const k = 155, at = { x: 230, y: 760 + 2.95 * k, k, yaw: 125, owner: "tonyS41" }, gap = [590, 1030];
+    // gaze: into the cab (right, level) until 81.15, then 81.15-81.40 the eyes slide down the street toward Mike (right, low); lids narrow at 81.40
+    const sl = ramp(u, 1.09, 1.34), look = [0.7 + 0.25 * sl, -0.1 + 0.8 * sl];
+    const eyes = { s: u < 1.34 ? "scheme" : "narrow", look };
+    const out = ramp(u, 0.19, 0.49) * (1 - ramp(u, 0.95, 1.25));
     const base = { ...stand(u, { contra: 1 }, "tony"), expr: eyes };
     const pose = layer(base, reach(u, { hand: "R", grip: { px: gap, at }, t0: 0.19, dur: 0.3, back: 0.95, pose: "pinch", prop: "bills", hold: out > 0.01 }, "tony"), 1);
     pose.expr = eyes;
-    x.K.face(230, 760, 125);
+    x.K.face(230, 760, 78);
     s += drawFigure(TONY, pose, at);
     // the bills: in Tony's pinch until Green's glove takes them, then withdrawn with the glove
     const hx = 230 + (gap[0] - 230) * out, hy = 960 + (gap[1] - 960) * out;
     if (u < 0.95 && out > 0.02) s += billsAt(hx + 18, hy - 6, 0.34, -80);
-    if (u >= 0.89) { const w = ramp(u, 1.0, 1.24); const gx = gap[0] + 18 + 90 * w, gy = gap[1] + 40 + 80 * w, vis = 1 - ramp(u, 1.2, 1.26); if (vis > 0.02) s += `<g opacity="${n(vis)}">${gloveHand(gx, gy, 130, gl)}${billsAt(gx - 20, gy - 40, 0.3, -80)}</g>`; }
+    // Green's glove rises from inside the cab 80.68-80.95, closes on the bills (fist by 81.0), withdraws with them 81.00-81.30
+    if (u > 0.6) {
+      const rise = ramp(u, 0.62, 0.89), wd = ramp(u, 0.95, 1.24), gx = gap[0] + 30 - 15 * rise + 95 * wd, gy = gap[1] + 330 - 250 * rise + 180 * wd, vis = 1 - ramp(u, 1.2, 1.26);
+      if (vis > 0.02) s += `<g opacity="${n(vis)}">${u >= 0.95 ? billsAt(gx - 6, gy - 62, 0.3, -80) : ""}${gloveHand(gx, gy, 130, ramp(u, 0.8, 0.95))}</g>`;
+    }
     // exhaust is in street(); Tony's breath at 80.6 (u 0.54)
     if (u > 0.54 && u < 1.3) s += O.breath(u - 0.54, [330, 800], { k: 0.5 });
     return s;
@@ -70,11 +85,17 @@ shots.push({
 shots.push({
   id: "42", at: 81.80, end: 83.20,
   fn: (u, x) => {
-    const K = dolly(CAM.C2, 0.12 * E(u / 1.4), [-2.12, 1.66, 14.25]);
+    const K0 = CAM.C2, K = dolly(K0, 0.12 * E(u / 1.4), [-2.12, 1.66, 14.25]);
     const beam = u < 0.97 ? 0 : cl((u - 0.97) / 0.07);
     const a = ramp(u, 0.15, 0.45), sh = (u > 1.2 && u < 1.55) ? 2 * Math.sin((u - 1.2) * 60) * (1 - (u - 1.2) / 0.35) : 0;
     const mpose = { ...walk(u, { gait: "quiet" }, "mikeBig"), expr: "sing" };
-    const s = cabInside(K, u, { beam, mike: { at: [0.4, 0, 33.5], pose: "walk", sway: swayX(u, 1.2, 0.15) }, drawMikeAt: mikeOnStreet(mpose, 20, { id: "c" }), drawMirrorEyes: ({ x: mx, y: my, W }) => mirrorCard(mx, my, W + 40, { a }) });
+    // cabInside WITHOUT its Mike (C2 lands him at x 771, the right edge): he is drawn after it as an overlay at the spec point (600, 1150), ~110 px, carried along by the dolly
+    let s = cabInside(K, u, { beam, mike: null, drawMirrorEyes: ({ x: mx, y: my, W }) => mirrorCard(mx, my, W + 40, { a }) });
+    const W3 = [0.4, 0, 33.5], p0 = O.proj(K0, W3), p1 = O.proj(K, W3), r = O.toCam(K0, W3)[2] / O.toCam(K, W3)[2];
+    const mx = 600 + (p1[0] - p0[0]) + swayX(u, 1.2, 0.15) * 68 * r, my = 1205 + (p1[1] - p0[1]), mk = 110 / 3.45 * r;
+    const pool = 0.3 + 0.5 * beam;
+    s += `<defs><radialGradient id="p42"><stop offset="0" stop-color="#FFE7A0" stop-opacity="${n(pool)}"/><stop offset="0.6" stop-color="#FFD27A" stop-opacity="${n(pool * 0.45)}"/><stop offset="1" stop-color="#FFD27A" stop-opacity="0"/></radialGradient></defs><ellipse cx="${n(mx)}" cy="${n(my - 6)}" rx="${n(150 * r)}" ry="${n(34 * r)}" fill="url(#p42)"/>`;
+    s += drawFigure(MB, mpose, { x: mx, y: my, k: mk, yaw: 20, owner: "mikeB42" });
     return `<g transform="translate(${n(sh)} ${n(sh * 0.6)})">${s}${snowFall(u, "mid", { drift: [-24, 90], period: 1.8 })}</g>`;
   },
 });
@@ -85,17 +106,21 @@ shots.push({
   fn: (u, x) => {
     const K = dolly(CAM.C3, 0.15 * E(u / 1.3), [0.4, 1.30, 36.0]);
     const sw = u < 0.5 ? -0.12 * Math.sin(u / 0.4 * Math.PI / 2 * 2) : 0.12 * Math.sin((u - 0.5) / 0.8 * Math.PI * 2 + 0.3);
-    const mz = 36 + 1.2 * u / 1.3, mpose = { ...walk(u, { gait: "quiet" }, "mikeBig"), expr: "sing" };
+    const mpose = { ...walk(u, { gait: "quiet" }, "mikeBig"), expr: "sing" };
     const gl = ramp(u, 1.1, 1.3), g = 0.6 + 0.35 * gl, grow = E(u / 1.3);
     const cz = 12 + 14 * grow;
-    let s = street(K, u, { mike: { at: [0.4, 0, mz], pose: "walk", sway: sw }, cab: { at: [-2.2, 0, cz], lamps: 1, shafts: 0.5 + 0.5 * grow }, noCabBody: true, drawMikeAt: mikeOnStreet(mpose, 0, { id: "d" }) });
+    // street() without its Mike (the lib puts him at y 924 and tiny): Mike is a screen overlay, head ~190 px at (540, 860), feet y 1330 growing, drawn AFTER the beam discs so he stands in front of them
+    let s = street(K, u, { mike: null, cab: { at: [-2.2, 0, cz], lamps: 1, shafts: 0.5 + 0.5 * grow }, noCabBody: true });
+    const mk = 160 * (1 + 0.1 * grow), mx = 540 + sw * 340 * (1 + 0.1 * grow), my = 1330 + 60 * grow;
     // his shadow runs toward camera, longer and darker as the beams grow (0.83-1.2 s into the shot = 83.5-84.4)
-    const sd = ramp(u, 0.3, 1.2), foot = O.proj(K, [0.4, 0, mz]);
-    if (foot) s += `<path d="M${n(foot[0] - 34)},${n(foot[1])} L${n(foot[0] - 120 * sd - 20)},1900 L${n(foot[0] + 130 * sd + 20)},1900 L${n(foot[0] + 34)},${n(foot[1])}Z" fill="#1C2640" opacity="${n(0.22 + 0.4 * sd)}"/>`;
-    const r = 18 + 52 * grow; s += glowDisc(505 - 10 * grow, 1010, r, 0.95) + glowDisc(590 + 10 * grow, 1010, r, 0.95);
+    const sd = ramp(u, 0.3, 1.2);
+    s += `<path d="M${n(mx - 60)},${n(my)} L${n(mx - 150 * sd - 40)},1900 L${n(mx + 160 * sd + 40)},1900 L${n(mx + 60)},${n(my)}Z" fill="#1C2640" opacity="${n(0.22 + 0.4 * sd)}"/>`;
+    const r = 18 + 52 * grow; s += glowDisc(mx - 95 - 110 * grow, 1010, r, 0.95) + glowDisc(mx + 95 + 110 * grow, 1010, r, 0.95);   // spec (505, 590) sits wholly behind his 400 px coat: spread so the lamps peek out at his shoulders
     s += `<defs><radialGradient id="fl43" cx="0.5" cy="1" r="0.75"><stop offset="0" stop-color="#FFE7A0" stop-opacity="${n(g)}"/><stop offset="1" stop-color="#FFE7A0" stop-opacity="0"/></radialGradient></defs><rect x="0" y="1000" width="1080" height="920" fill="url(#fl43)" opacity="${n(gl)}"/>`;
+    s += drawFigure(MB, mpose, { x: mx, y: my, k: mk, yaw: 0, owner: "mikeB43" });
+    s += `<rect x="0" y="1000" width="1080" height="920" fill="url(#fl43)" opacity="${n(0.35 * gl)}"/>`;
     s += snowAll(u, { drift: [-45, 165], period: 1.8 });
-    x.K.face(540, 860, 95);
+    x.K.face(mx, my - 470 * (mk / 160), 95);
     return s;
   },
 });
