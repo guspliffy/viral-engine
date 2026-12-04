@@ -263,6 +263,28 @@ Opus $258 (62 %), Sonnet $122 (29 %), Fable $35 (8 %). Opus alone: cache re-read
 Expected per video (estimate): ~$8-10 from typed agents starting at 8-10k instead of 40-48k, ~$6 from no Opus
 builders, ~$3-5 from no polls and half-size overviews. Judged on the next new video: no "Agent type not found", no Opus builder in the cost lines.
 
+## Make the caps real (4 Dec 2026 read of Adze + Changeling, Jonny picked the bundle; ON TRIAL)
+
+Measured (get_session cost per thread, subagents included): **Adze $91.3** (86.3 s, $63 per posted minute, ~4 h) and
+**Changeling $93.6** (101.7 s, $55/min, ~5.5 h), against Bodom $212 and Erlking $206. Typed Sonnet builders (#479),
+the board farm and the look lock all worked. Two caps never switched on: every thread still autocompacted at 384k
+(the environment had `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=80`) and ended at 262-338k, and builders read the 120k note
+and ran on to 194-220k. Waking a finished 260-300k delivery thread for a cover cost $2.8-3.9 per wake. Report:
+`/mnt/project-files/cost/report-2026-12-04-adze-changeling.md`.
+
+1. **Threads compact at ~192k.** The environment sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` (40 % of the 480k
+   window). Only Jonny can change it (Project settings, environment, gear; a session may not set this name); every
+   session shows the live line in get_session `autocompact_state.threshold` (192000 = right, 384000 = still 80). Write the NOTES.md STATE block at the 150k note: whatever is not in it is lost when the thread compacts.
+2. **Builders stop for real at 160k.** `agent-context.mjs` also runs as PreToolUse: inside a subagent past
+   `AGENT_STOP_AT` (160k) every tool call is denied except a plain `git add`/`git commit`, so the agent answers with
+   its report. The 120k note stays (finish the item you are on). Brief a builder with at most 5 items (#485).
+3. **Covers never wake the delivery thread.** The delivery thread delivers the video, post pack and PRs and ends.
+   At delivery it asks the coordinator for a short thread "Paint and letter <video> covers": it starts the Codex
+   covers, fetches them (it did not start Remote Control), letters them with the clerk and adds the INDEX line.
+   A late question for a delivered video goes to that small thread or a new one, never to the 260k+ delivery thread.
+
+Judge on the next video: thread end sizes (target under 200k), builder end sizes (under 165k), cost per thread.
+
 ## The trial
 
 - Starts with the next new video; the five running on 2 Dec (Mano Peluda, Bloody Mary, Aufhocker, Villisca, Setagaya)

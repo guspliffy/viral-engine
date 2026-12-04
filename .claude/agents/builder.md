@@ -48,6 +48,8 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   `no-long-wait` hook refuses it.
 - Context cap: when the agent-context note says you passed 120k, finish the item you are on and report (each item
   PASS or OPEN, how far you got). The director gives the rest to a fresh builder with your report.
+  At 160k every tool call is denied except a plain `git add`/`git commit` (cost.md "Make the caps real"): commit,
+  then answer with the report.
 - Images: open each sheet or strip once per batch; after a fix, open only the sheet of the item that changed.
 - Never add or widen an `allowClip` window: report the check fail in NOTES and let the director decide.
 - Don't refactor, rename or "improve" anything outside the brief. Don't commit or push.
