@@ -164,7 +164,7 @@ shots.push({
     const seat = sitToStand(10, { seat: 1.55, dir: "down", t0: 0, dur: 1 }, "mike");
     // the hand lifts only to chin height (tm), flicks the oyster at 48.05 (u 0.1) in ONE arc into the mouth (arrives 48.25, u 0.3 = the slurp), then drops
     const tm = (v) => ramp(v, 0, 0.1) * (1 - ramp(v, 0.3, 0.55)), belly = ramp(u, 1.4, 1.6);
-    const mpAt = (v) => v < 0.9 ? reach(v, { hand: "R", target: [-0.2, lerp(2.2, 2.55, tm(v)), 0.7], t0: 0, dur: 0.2, base: seat, pose: "pinch", lean: 6 }, "mike")
+    const mpAt = (v) => v < 0.9 ? reach(v, { hand: "R", target: [-0.2, lerp(2.2, 2.4, tm(v)), 0.7], t0: 0, dur: 0.2, base: seat, pose: "pinch", lean: 6 }, "mike")
       : reach(v, { hand: "R", target: [-0.45, lerp(2.45, 1.7, ramp(v, 1.4, 1.6)), 0.9], t0: 0.55, dur: 0.3, base: seat, pose: ramp(v, 1.4, 1.6) > 0.5 ? "open" : "pinch", lean: 6 }, "mike");
     const mp = mpAt(u);
     const bump = Math.sin(Math.PI * cl((u - 0.3) / 0.35));
@@ -188,8 +188,8 @@ shots.push({
     else { const q = (u - 0.9) / 0.9, f = cl(q / 0.22), hop = q < 0.22 ? 0 : 38 * Math.abs(Math.sin((q - 0.22) / 0.78 * Math.PI * 2)) * (1 - (q - 0.22) / 0.78); shell = shellG(lerp(gpt[0], land[0], E(f)), lerp(gpt[1], land[1], f * f) - 150 * Math.sin(Math.PI * f) - hop, 20 + 40 * q); }
     // the oyster itself: leaves the hand at u 0.1, one arc (rise, then fall) into the open mouth at u 0.3, gone on arrival
     let oy = "";
-    if (u >= 0.1 && u < 0.3) { const q = (u - 0.1) / 0.2, g0 = gptAt(0.1), M = [MH[0] - 45, MH[1] + 80];
-      oy = `<g transform="translate(${n(lerp(g0[0], M[0], q))} ${n(lerp(g0[1], M[1], q) - 150 * Math.sin(Math.PI * q))}) rotate(${n(260 * q)})"><ellipse rx="26" ry="15" fill="#B7B09E" stroke="${INK}" stroke-width="4"/><ellipse cx="-4" cy="-4" rx="14" ry="6" fill="#E9E2CC"/></g>`; }
+    if (u >= 0.1 && u < 0.3) { const q = (u - 0.1) / 0.2, g0 = gptAt(0.1), M = [MH[0] - 62, MH[1] + 108];
+      oy = `<g transform="translate(${n(lerp(g0[0], M[0], q))} ${n(lerp(g0[1], M[1], q) - 70 * Math.sin(Math.PI * q))}) rotate(${n(260 * q)})"><ellipse rx="26" ry="15" fill="#B7B09E" stroke="${INK}" stroke-width="4"/><ellipse cx="-4" cy="-4" rx="14" ry="6" fill="#E9E2CC"/></g>`; }
     // the heap of empties: six shells, own drawing (the lib's stack read as a white glove)
     const heap = [[620, 1228, -8, "back"], [672, 1232, 6, "cup"], [724, 1228, 12, "back"], [646, 1190, -14, "cup"], [698, 1192, 10, "back"], [672, 1152, 4, "cup"]].map(([x_, y_, r_, m_]) => shellG(x_, y_, r_, m_)).join("");
     const stack = propPx("propOysterPlate", { n: 0, stack: 0 }, 300, 1262, 437) + heap;
