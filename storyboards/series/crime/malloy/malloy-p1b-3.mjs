@@ -1,0 +1,208 @@
+// Iron Mike Malloy board, PART 1b slice 3: S19a, S19b, S19c, S20, S21 (36.52-43.56 s at 1x). Builder p1b-3, 4 Dec 2026.
+// Spec: SHOT-SPEC-P1.md lines 428-502 (S19a/b/c three poisons, S20 four faces over Mike, S21 the step). Contract: BOARD-CONTRACT.md. One owner: this file.
+// Local helpers (lib gaps, no lib edits): seatMike (Mike on the end stool as a barSet actor, camera = local mkCam lens 1300 aimed at his head),
+// tonyArm (Tony's forearm + fist + a held prop, a screen overlay: Tony's body is out of frame), heads (a head + shoulder block for the four, S20), pushAbout.
+// Captions: the P1 blocks carry no CAP line, so DIRECTOR DEFAULT y 420 (faces stay below 640), phrases from the line text.
+import { barSet, mkCam } from "../../../../tools/svg2d/lib/crime-malloy-bar.mjs";
+import { camFor } from "../../../../tools/svg2d/lib/crime-malloy-barcams.mjs";
+import * as O from "../../../../tools/svg2d/lib/crime-malloy-out.mjs";
+import * as R from "../../../../tools/svg2d/lib/crime-malloy-room.mjs";
+import { drawFigure, stand, sitToStand, lieInBed, joints, handOf } from "../../../../tools/svg2d/lib/kit.mjs";
+import { mikeCh } from "../../../../tools/svg2d/lib/crime-malloy-mike.mjs";
+import { tonyCh, redCh, undertakerCh, fruitCh, CAST } from "../../../../tools/svg2d/lib/crime-malloy-cast.mjs";
+
+const E = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); };
+const ramp = (t, a, b) => E((t - a) / (b - a));
+const outQ = (v) => { v = Math.min(1, Math.max(0, v)); return 1 - (1 - v) * (1 - v); };
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const n = (v) => Math.round(v * 100) / 100;
+const mixv = (a, b, w) => a.map((v, i) => v + (b[i] - v) * w);
+const cap = (y, ph) => ({ x: 540, y, width: 940, ph });
+const MA = mikeCh("A"), MAH = mikeCh("A", { hat: false }), TONY = tonyCh(), RED = redCh(), UT = undertakerCh(), FRUIT = fruitCh();
+const INK = "#2A1B16", HM_MIKE = 0.47;
+// "push s0->s1 about (x, y)" as a board cam: (px, py) stays where it is
+const pushAbout = (z, px, py) => ({ z, cx: px - (px - 540) / z, cy: py - (py - 960) / z });
+const snapZ = (c) => 1 + 0.10 * outQ(c / 0.4) + 0.03 * c;   // each cut: snap push 1.00 -> 1.10 over 0.4 s (ease-out), then creep
+
+// ---------------------------------------------------------------- S19: Mike on the END stool behind the bar (A1 eye, lens 1300 aimed at his head)
+const A1C = [1.6, 1.40, 0.45], MIKE_AT = [2.2, 0.2, 2.18];   // feet on the rung 0.2 m: the hips (1.18 hh = 0.55 m) land on the 0.76 m seat
+const KA1 = mkCam(A1C, [2.17, 1.63, 2.30], 1300);
+const SEAT = 1.58;
+const BAR_HAND = [-0.55, 1.95, 0.8], MOUTH_HAND = [-0.2, 2.6, 0.45];   // figure space hh: glass on the bar top / at the mouth
+function mikePose(t, o) {
+  const p = sitToStand(10 + t, { seat: SEAT, dir: "down", t0: 0, dur: 1 }, "mike"), h = o.hand ?? 0;
+  p.hands = {
+    L: { at: [0.55, 1.9, 0.5], elbow: [0.8, 1.6, 0.05], pose: "relax" },
+    R: { at: mixv(BAR_HAND, MOUTH_HAND, h), elbow: mixv([-0.85, 1.75, 0.3], [-0.8, 2.25, 0.15], h), pose: "grip", glass: { w: 130, h: 170, fill: o.fill ?? "#ba651f" } },
+  };
+  p.head = { ...(p.head || {}), nod: (p.head?.nod ?? 0) - 14 * h };
+  p.expr = o.expr ?? "calm"; if (o.talk) p.talk = o.talk;
+  return p;
+}
+function seatMike(t, pose, jit = [0, 0]) {
+  let ctx = null;
+  const svg = barSet(KA1, t, { light: "N", exposure: 1.06, hide: ["barprops"], actors: [{ at: MIKE_AT, draw: (c) => { ctx = c; return `<g transform="translate(${n(jit[0])} ${n(jit[1])})">${drawFigure(MA, pose, { x: c.S[0], y: c.S[1], k: HM_MIKE * c.k, yaw: 0, owner: "mikeA" })}</g>`; } }] });
+  const at = { x: ctx.S[0], y: ctx.S[1], k: HM_MIKE * ctx.k, yaw: 0 }, wr = handOf(MA, pose, at, "R").wrist;
+  return { svg, hk: at.k, wr, head: joints(MA, pose, at).Jp.head };
+}
+// Tony's forearm from `from` (a screen point off the frame) to the fist at G; a held prop turned by `rot` about its grip; sleeve cream, fist skin
+function tonyArm(G, from, rot, prop, info, scale, opts = {}) {
+  const bend = opts.bend ?? 0.25, mx = (G[0] + from[0]) / 2 + (G[1] - from[1]) * bend * 0.3, my = (G[1] + from[1]) / 2 - (G[0] - from[0]) * bend * 0.3;
+  const sleeve = `M${n(from[0])},${n(from[1])} Q${n(mx)},${n(my)} ${n(G[0])},${n(G[1])}`;
+  let s = `<path d="${sleeve}" stroke="${INK}" stroke-width="150" stroke-linecap="round" fill="none"/><path d="${sleeve}" stroke="${CAST.sleeveT}" stroke-width="138" stroke-linecap="round" fill="none"/>`;
+  s += `<path d="${sleeve}" stroke="${CAST.sleeveTS}" stroke-width="10" stroke-linecap="round" fill="none" transform="translate(40 -6)" opacity="0.55"/>`;
+  s += `<g transform="translate(${n(G[0])} ${n(G[1])}) rotate(${n(rot)}) scale(${n(scale)}) translate(${-info.grip[0]} ${-info.grip[1]})">${prop}</g>`;
+  s += `<g transform="translate(${n(G[0])} ${n(G[1])}) rotate(${n(rot)})"><ellipse cx="0" cy="0" rx="74" ry="62" fill="${CAST.skin}" stroke="${INK}" stroke-width="7"/><path d="M-30,-40 Q-6,-62 24,-46" stroke="${CAST.skinS}" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="-8" cy="26" rx="46" ry="22" fill="${CAST.skinS}" opacity="0.5"/><path d="M-56,-4 Q0,-22 56,-4 M-52,22 Q0,6 52,24" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+  return s;
+}
+const dirOf = (deg) => [Math.sin(deg * Math.PI / 180), -Math.cos(deg * Math.PI / 180)];
+// one bottle pours into Mike's glass: appear (t, a..b), stream (c..d), leave (d..e)
+function pourOverlay(t, m, P, kindFn, info, fill) {
+  const a = P.in[0], b = P.in[1], c = P.pour[0], d = P.pour[1], e = P.out;
+  const app = ramp(t, a, b) * (1 - ramp(t, d, e)); if (app < 0.01) return "";
+  const sc = (info.hero / info.h) * (P.k ?? 1), th = 55 + 52 * ramp(t, a, c) + 6 * Math.sin((t - c) * 9) * (t > c && t < d ? 1 : 0), dir = dirOf(th);
+  const GT = [m.wr[0] - 6, m.wr[1] - 0.62 * m.hk], L = (info.h * 0.93 + info.grip[1]) * sc;   // neck tip over the glass top
+  const tip = [GT[0] - 22 + (-480) * (1 - app), GT[1] - 70 + (-560) * (1 - app)], G = [tip[0] - dir[0] * L, tip[1] - dir[1] * L];
+  let s = "";
+  if (t > c && t < d) { const w = ramp(t, c, c + 0.08) * (1 - ramp(t, d - 0.06, d)); s += `<path d="M${n(tip[0])},${n(tip[1])} Q${n(tip[0] + 6)},${n((tip[1] + GT[1] + 30) / 2)} ${n(GT[0] + 4)},${n(GT[1] + 34)}" stroke="${INK}" stroke-width="${n(18 * w + 2)}" stroke-linecap="round" fill="none"/><path d="M${n(tip[0])},${n(tip[1])} Q${n(tip[0] + 6)},${n((tip[1] + GT[1] + 30) / 2)} ${n(GT[0] + 4)},${n(GT[1] + 34)}" stroke="${fill}" stroke-width="${n(11 * w + 1)}" stroke-linecap="round" fill="none"/>`; }
+  return s + tonyArm(G, [G[0] - 620, G[1] + 160], th, kindFn({}), info, sc);
+}
+const FIL = { turp: "#CBD79A", horse: "#A8602E", rat: "#BFA67A" };
+
+// Mike's hand/face script per S19 cut. h = hand to mouth 0..1
+const SC = {
+  a: (t) => {   // 36.52-38.02
+    const h = ramp(t, 36.98, 37.12) * (1 - ramp(t, 37.30, 37.45));
+    let expr = "calm", jit = [0, 0];
+    if (t >= 37.05 && t < 37.35) expr = { s: "gulp", a: (t - 37.05) / 0.3 };
+    else if (t >= 37.40 && t < 37.80) { expr = { s: "shiver", a: (t - 37.40) / 0.4, dx: 4 * Math.sin(t * 90), dy: 0 }; jit = [2 * Math.sin(t * 90), 0]; }
+    else if (t >= 37.80) expr = "beam";
+    return { h, expr, jit, fill: FIL.turp };
+  },
+  b: (t) => {   // 38.02-39.47
+    const h = ramp(t, 38.45, 38.58) * (1 - ramp(t, 38.85, 38.95));
+    let expr = "calm", talk = 0;
+    if (t >= 38.55 && t < 38.88) expr = { s: "gulp", a: (t - 38.55) / 0.33 };
+    else if (t >= 38.88) { expr = "beam"; if (t < 39.5 && ((t - 38.9) / 0.2) % 1 < 0.5) talk = 0.9; }
+    return { h, expr, talk, jit: [0, 0], fill: FIL.horse };
+  },
+  c: (t) => {   // 40.15-40.75 (the A1 cut of S19c)
+    const h = ramp(t, 40.15, 40.28) * (1 - ramp(t, 40.50, 40.60));
+    let expr = "calm"; if (t >= 40.28 && t < 40.5) expr = { s: "gulp", a: (t - 40.28) / 0.22 }; else if (t >= 40.5) expr = "beam";
+    return { h, expr, jit: [0, 0], fill: FIL.rat };
+  },
+};
+function s19(t, key, P, kindFn, info) {
+  const sc = SC[key](t), pose = mikePose(t, { hand: sc.h, expr: sc.expr, talk: sc.talk, fill: sc.fill }), m = seatMike(t, pose, sc.jit);
+  return m.svg + (P ? pourOverlay(t, m, P, kindFn, info, sc.fill) : "");
+}
+
+export const shots = [];
+shots.push({
+  id: "19a", at: 36.52, end: 38.02, cap: cap(420, "Turpentine.|Horse liniment.|Rat poison."),
+  fn: (u, x) => { x.K.face(560, 1000, 190); return s19(x.t, "a", { in: [36.52, 36.62], pour: [36.62, 37.0], out: 37.2 }, R.propTurpentine, R.PROP_INFO.propTurpentine); },
+  cam: (u) => pushAbout(snapZ(u), 560, 1000),
+});
+shots.push({
+  id: "19b", at: 38.02, end: 39.47,
+  fn: (u, x) => { x.K.face(560, 1000, 190); return s19(x.t, "b", { in: [38.02, 38.12], pour: [38.12, 38.45], out: 38.62 }, R.propLiniment, R.PROP_INFO.propLiniment); },
+  cam: (u) => pushAbout(snapZ(u), 560, 1000),
+});
+// S19c: A3 at the shelf end (rat tin in Tony's hand at (420,900), the live rat at (820,860)), internal cut at 40.15 to A1 for Mike's gulp
+const RT = R.PROP_INFO.propRatTin, RAT = R.PROP_INFO.propRat;
+shots.push({
+  id: "19c", at: 39.47, end: 40.75,
+  fn: (u, x) => {
+    const t = x.t;
+    if (t >= 40.15) { x.K.face(560, 1000, 190); return s19(t, "c", null); }
+    let s = barSet(camFor("A3"), t, { light: "N" });
+    // the rat: sniffs toward the tin (faces left), 39.70 it stretches (run 0 -> 1) and bolts right off the shelf edge
+    const run = ramp(t, 39.70, 39.88), bolt = ramp(t, 39.88, 40.12), turn = ramp(t, 39.70, 39.78);
+    const rx = 820 + 700 * bolt * bolt, ry = 860 - 6 * bolt, sx = (t < 39.70 ? -1 : 1) * (t >= 39.70 && t < 39.78 ? Math.abs(1 - 2 * turn) + 0.15 : 1);
+    const nose = t < 39.70 ? 5 * Math.sin((t - 39.47) * 38) : 0;
+    s += `<g transform="translate(${n(rx)} ${n(ry)}) rotate(${n(nose * 0.6)}) scale(${n(0.85 * sx)} 0.85)">${R.propRat({ run })}</g>`;
+    // the tin: three shakes 39.55-40.0
+    const sh = t > 39.55 && t < 40.0 ? Math.sin((t - 39.55) / 0.15 * Math.PI * 2) * (1 - ramp(t, 39.9, 40.0)) : 0, arr = ramp(t, 39.47, 39.55);
+    const G = [420 - 60 * (1 - arr), 900 + 26 * sh], rot = 14 * sh - 10;
+    s += tonyArm(G, [-160, 1320], rot, R.propRatTin({}), RT, 1.5, { bend: -0.1 });
+    return s;
+  },
+  cam: (u) => (u < 0.68 ? pushAbout(snapZ(u), 600, 900) : pushAbout(snapZ(u - 0.68), 560, 1000)),
+});
+
+// ---------------------------------------------------------------- S20 40.75-42.55: the four over Mike on the boards (A11s20 high 3/4)
+const KA11 = camFor("A11s20");
+const MIK = [520, 1250];   // Mike's head, page px
+function heads(t, specs) {
+  let s = "";
+  for (const q of specs) {
+    const k = q.k ?? 175, dy = q.dy ?? 0, x = q.x, y = q.y + dy;
+    s += `<ellipse cx="${n(x)}" cy="${n(y + 1.05 * k)}" rx="${n(0.95 * k)}" ry="${n(0.62 * k)}" fill="${q.coat}" stroke="${INK}" stroke-width="7"/>`;
+    s += q.ch.skin.head({ x, y, k, yaw: 0, tilt: q.tilt ?? 0, nod: q.nod ?? 18, expr: q.expr, owner: q.owner });
+  }
+  return s;
+}
+shots.push({
+  id: "20", at: 40.75, end: 42.55, cap: cap(420, "Every night|Mike passed out."),
+  fn: (u, x) => {
+    const t = x.t;
+    let s = barSet(KA11, t, { light: "N", exposure: 1.1 });
+    // Mike's glass rolled to the stool leg: empty, on its side
+    const st = O.proj(KA11, [2.2, 0, 2.15]);
+    if (st) s += `<g transform="translate(${n(st[0] + 40)} ${n(st[1] + 70)}) rotate(78) scale(0.55)">${R.propTumbler({ level: 0 })}</g>`;
+    // hat beside him
+    s += `<g transform="translate(250 1330) rotate(-14) scale(0.62 0.5)">${R.propBowler({})}</g>`;
+    // Mike: the slide ends at 41.20 (legs land, head settles), thump 41.05; front view of the lying kit pose (head toward the bar = up screen)
+    const sl = 1 - ramp(t, 40.85, 41.20), thump = t > 41.05 && t < 41.25 ? Math.sin((t - 41.05) / 0.2 * Math.PI) : 0;
+    const snore = ramp(t, 42.2, 42.45);
+    const pose = lieInBed(t, { roll: 24 }, "mike"); pose.expr = { s: "sleep", bubble: snore, bar: false };
+    const kM = 300, ySq = 0.8, mx = MIK[0] - 70 * sl, my = MIK[1] - 150 * sl + 6 * thump;
+    s += `<g transform="translate(${n(mx)} ${n(my)}) rotate(${n(-12 * sl)}) scale(1 ${ySq}) translate(${-n(mx)} ${-n(my)})">${drawFigure(MAH, pose, { x: mx, y: my + 2.95 * kM * 1.0, k: kM, yaw: 0, owner: "mikeLie" })}</g>`;
+    x.K.face(MIK[0], MIK[1], 150);
+    // the four, bending in from the cut (y 700-950 arc); Red NW, Undertaker N, Fruit Man NE, Tony S (kept at the right end of the arc)
+    const bend = 1 - ramp(t, 40.75, 41.15), shr = ramp(t, 42.20, 42.45);
+    const redExpr = { s: "cold", look: [0.1, 0.6] };
+    s += heads(t, [
+      { x: 140, y: 930, ch: UT, coat: CAST.utCoat, expr: { s: "mourn" }, owner: "utS20", dy: 60 * bend + 16 * shr, nod: 20 + 10 * shr },
+      { x: 960, y: 900, ch: FRUIT, coat: CAST.frCoat, expr: { s: "dull" }, owner: "frS20", dy: 60 * bend, nod: 18 },
+      { x: 700, y: 735, ch: TONY, coat: CAST.vest, expr: { s: "grim", look: [-0.1, 0.5] }, owner: "toS20", dy: 60 * bend, nod: 18 },
+      { x: 380, y: 760, ch: RED, coat: CAST.jacket, expr: redExpr, owner: "reS20", dy: 60 * bend, nod: 22 },
+    ]);
+    // Red's arm and the hand mirror at Mike's mouth (41.20-41.55), fog 41.90 -> 42.20
+    const hm = ramp(t, 41.2, 41.55), mouth = [MIK[0] - 12, MIK[1] + 82], rest = [410, 1000], hand = mixv(rest, mouth, hm);
+    const sh0 = [400, 900 + 60 * bend], mid = [(sh0[0] + hand[0]) / 2 - 50, (sh0[1] + hand[1]) / 2 + 20];
+    const arm = `M${n(sh0[0])},${n(sh0[1])} Q${n(mid[0])},${n(mid[1])} ${n(hand[0])},${n(hand[1])}`;
+    s += `<path d="${arm}" stroke="${INK}" stroke-width="96" stroke-linecap="round" fill="none"/><path d="${arm}" stroke="${CAST.jacket}" stroke-width="84" stroke-linecap="round" fill="none"/>`;
+    const fog = ramp(t, 41.90, 42.20);
+    s += `<g transform="translate(${n(hand[0])} ${n(hand[1])}) rotate(${n(-28 * hm)}) scale(0.95) translate(0 80)">${R.propHandMirror({ fog })}</g>`;
+    s += `<ellipse cx="${n(hand[0] + 4)}" cy="${n(hand[1] + 2)}" rx="44" ry="38" fill="${CAST.skin}" stroke="${INK}" stroke-width="6"/>`;
+    return s;
+  },
+  cam: (u) => pushAbout(1 + 0.08 * E(u / 1.8), 505, 1310),
+});
+
+// ---------------------------------------------------------------- S21 42.55-43.56: dragged out onto the step, the door shuts (set C, C0)
+const KC0 = O.CAM.C0;
+shots.push({
+  id: "21", at: 42.55, end: 43.56,
+  fn: (u, x) => {
+    const t = x.t, shut = ramp(t, 42.95, 43.15), dr = 1 - shut;
+    let s = O.street(KC0, t, { cab: null, door: dr, slab: dr }) + O.snowAll(t, { drift: [-45, 165], period: 1.8 });
+    // Mike: carried (heels dragging) from the threshold, set down at 42.90 at (500, 1350)
+    const mv = ramp(t, 42.55, 42.90), lift = 46 * (1 - ramp(t, 42.78, 42.92));
+    const pose = lieInBed(t, { roll: 10 }, "mike"); pose.expr = { s: "sleep", bubble: ramp(t, 43.2, 43.5), bar: false };
+    const kM = 138, px = 540 + 60 * mv + 0, py = 1350 - lift;   // pelvis; the head lies to the left, toward the door
+    const at = { x: px, y: py, k: kM, yaw: 0, rot: -90, owner: "mikeS21" };
+    s += drawFigure(MA, pose, at);
+    const hd = joints(MA, pose, at).Jp.head;
+    x.K.face(hd[0], hd[1], 80);
+    const snow = ramp(t, 43.15, 43.55); if (snow > 0.02) s += `<ellipse cx="${n(hd[0] - 18)}" cy="${n(hd[1] - 70)}" rx="${n(26 * snow)}" ry="${n(9 * snow)}" fill="#EAF1FF" opacity="0.9"/>`;
+    // Red (his left arm) and Fruit Man (right arm): lean over him, set him down, look down, then step back into the doorway and fade with the shut
+    const back = ramp(t, 42.92, 43.14), a = 1 - ramp(t, 43.0, 43.15);
+    const rP = { ...stand(t, { contra: 1 }, "red"), pitch: 18, expr: { s: "cold", look: [0, 0.5] } }, fP = { ...stand(t, { contra: -1 }, "fruit"), pitch: 18, expr: { s: "dull" } };
+    const kR = 294 * (1.85 / 4.6), kF = 294 * (1.66 / 3.5), dxm = 40 * mv - 50 * back;
+    if (a > 0.02) s += `<g opacity="${n(a)}">${drawFigure(FRUIT, fP, { x: 560 + dxm, y: 1300, k: kF, yaw: 0, owner: "frS21" })}${drawFigure(RED, rP, { x: 400 + dxm, y: 1285, k: kR, yaw: 0, owner: "reS21" })}</g>`;
+    return s;
+  },
+  cam: (u) => pushAbout(1 + 0.04 * (u / 1.01), 500, 1350),
+});

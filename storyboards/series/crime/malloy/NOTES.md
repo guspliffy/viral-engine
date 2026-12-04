@@ -3,7 +3,10 @@
 ## STATE (build thread 5 report, 4 Dec 2026 ~16:10 Berlin; read this first)
 - Thread 5 "Write Malloy board parts" hit the 150k report line early (base context is big again); this block is the hand-off source.
 - Board is now built from SLICES: malloy-p1a/p1b/p2a/p2b/p3b.mjs each assemble malloy-<part>-1..3.mjs (guarded imports); malloy-p3a.mjs keeps S41-S45 (fixed S41-S43 eeeb6a8) and imports malloy-p3a-2 (S46-S48) + malloy-p3a-3 (S49-S51a, one take with S50); malloy-p3b-1 starts at S51b. Brief = BRIEF-BUILD5.md.
-- Slices DONE + committed: p1a-1 (S01-03), p1a-3 (S08-10), p1b-2 (S15-18, sheet unseen), p2a-1 (S22-24), p2b-3 (S39-40), p3a-fix (S41-43). Others were running in thread 5's container (p1a-2, p1b-1, p1b-3, p2a-2, p2a-3, p2b-1, p2b-2, p3a-2, p3a-3, p3b-1, p3b-2, p3b-3); thread 5 commits + pushes each as it lands.
+- 17:00 Berlin UPDATE: ALL 15 slices + p3a-fix written and pushed except p3b-1 (S51b-S54, still running in thread 5's container; thread 5 pushes it when it lands). Every slice has OPEN items: BOARD-OPEN-B5.md is the fix list (one block per slice). Most builders ended at 110-130k, 4-7 min each.
+- BRIEF-BUILD5.md now starts with the fix thread's 5 HARD RULES (write within 10 calls, slice reads only, path-limited wip commits, at 120k write+commit+report, fix builders 1-2 shots). Use it for every fix builder; director previews at half size only (tools/preview.mjs --scale 0.5).
+- Director calls still open: S55 Mike hidden behind the carriers (reframe stair or lift Mike over them); S11-S13 Mike nearly invisible (overlay at spec px 820,660); S31 lying Mike is a pink ball (needs real kit Mike).
+- Old line kept: Slices DONE + committed: p1a-1 (S01-03), p1a-3 (S08-10), p1b-2 (S15-18, sheet unseen), p2a-1 (S22-24), p2b-3 (S39-40), p3a-fix (S41-43). Others were running in thread 5's container (p1a-2, p1b-1, p1b-3, p2a-2, p2a-3, p2b-1, p2b-2, p3a-2, p3a-3, p3b-1, p3b-2, p3b-3); thread 5 commits + pushes each as it lands.
 - Open items per slice for the Sol fix round: BOARD-OPEN-B5.md (append only).
 - Sheets: /mnt/project-files/videos/old-cartoon/crime-malloy/board/<slice>-sheet-r1.jpg.
 - Mix: SOUND.md plan (d697ebb); thread 4 generates music+sfx, then ONE lean mix builder writes malloy-mix.mjs + cues.
