@@ -1,0 +1,43 @@
+// The Tokoloshe board, PART 3b: shots 31-36 (80.90-96.20 at 1x). Typed from SHOT-SPEC.md (31-36); numbers are the spec's, nothing chosen here except the caption split.
+// The spec's `crop` boxes are done by the board camera (z = 1080 / box width, centre = box centre); views are drawn UNCROPPED so figures in page px stay aligned. Contract: header of tk.mjs.
+export const shots = [];
+const push = (s) => shots.push(s);
+const cap = (x, y, width, ph) => ({ x, y, width, ...(ph ? { ph } : {}) });
+const box = (a, b = a, w = 0) => { const q = a.map((v, i) => v + (b[i] - v) * w); return { z: 1080 / (q[2] - q[0]), cx: (q[0] + q[2]) / 2, cy: (q[1] + q[3]) / 2 }; };
+const FULL = [0, 0, 1080, 1920];
+const GO = { x: 800, y: 1580, u: 4.4 };   // shot 31 seat point at the head end (pillow x 721-870)
+
+// ====================================================================== SHOT 31 (gogo's gasp, 1.6 s, no line)
+push({ id: "31", at: 80.90, end: 82.50, cap: null,
+  cam: (u, x) => { const c = box([400, 600, 1000, 1667]); return { ...c, z: c.z * (1 + 0.06 * x.K.lin(u / 1.6)) }; },
+  fn: (u, x) => x.K.hold("31 TODO") });
+
+// ====================================================================== SHOT 32
+push({ id: "32", at: 82.50, end: 85.10, cap: cap(540, 430, 940, "In the morning,|gogo swept|under the bed."),
+  cam: (u, x) => box(FULL, [80, 200, 1000, 1836], x.K.lin(u / 2.6)),
+  fn: (u, x) => x.K.hold("32 TODO") });
+
+// ====================================================================== SHOT 33
+push({ id: "33", at: 85.10, end: 87.90, cap: cap(540, 430, 940, "Her broom pulled|out a nest|of river reeds."),
+  cam: (u, x) => box(FULL, [100, 356, 980, 1920], x.K.E((u - 0.3) / 2.5)),
+  fn: (u, x) => x.K.hold("33 TODO") });
+
+// ====================================================================== SHOT 34
+push({ id: "34a", at: 87.90, end: 89.60, cap: cap(540, 430, 940, "It had been living|under her bed,|all along."),
+  cam: (u, x) => ({ z: 1 + 0.06 * x.K.lin(u / 1.7), cx: 540, cy: 960 }),
+  fn: (u, x) => x.K.hold("34a TODO") });
+push({ id: "34b", at: 89.60, end: 91.30, cap: cap(540, 430, 940),
+  cam: (u, x) => box(FULL, [222, 731, 862, 1869], x.K.E(u / 1.7)),
+  fn: (u, x) => x.K.hold("34b TODO") });
+
+// ====================================================================== SHOT 35
+push({ id: "35", at: 91.30, end: 94.10, cap: cap(540, 430, 940, "And in the nest|lay the stone|she threw."),
+  cam: (u, x) => box(FULL, [140, 250, 940, 1672], x.K.E(u / 2.8)),
+  fn: (u, x) => x.K.hold("35 TODO") });
+
+// ====================================================================== SHOT 36 (+ black tail 95.40-96.20)
+push({ id: "36", at: 94.10, end: 95.40, cap: cap(540, 430, 940, "Still wet."),
+  cam: (u, x) => box([140, 250, 940, 1672], [190, 339, 890, 1583], x.K.lin(u / 1.3)),
+  fn: (u, x) => x.K.hold("36 TODO") });
+push({ id: "36k", at: 95.40, end: 96.20, cap: null,
+  fn: (u, x) => x.K.page(`<rect width="1080" height="1920" fill="#000"/>`) });
