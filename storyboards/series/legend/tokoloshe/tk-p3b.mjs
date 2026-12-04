@@ -19,6 +19,20 @@ function nestView(x, threat, pull, drop = 0, _p = pull, who = true) {
 }
 const pull33 = (u) => u < 0.3 ? 0 : u < 1.0 ? 0.55 * K0.E((u - 0.3) / 0.7) : u < 1.2 ? 0.55 : 0.55 + 0.45 * K0.E((u - 1.2) / 0.8);   // two tugs: 0 -> .55 by 1.0, hold 0.2 s, -> 1 by 2.0
 
+// NEST-X stone shots (35, 36): the view + a falling satellite drop with a ripple at the puddle (puddle centre ~(433,1893); the view draws only the stone's own runoff)
+function stoneView(x, threat, drop, extra, glow = "") {
+  const { K } = x, T = x.t, { TM, LK } = K;
+  TM.resetIds(); const r = TM.layers("NEST-X", { state: "NEST", threat, drop, t: T });
+  return K.page(r.back + extra + r.light + glow + K.fin());
+}
+const satDrop = (u, t0, M) => {   // a drop falls from a reed tip (480,1780) to the puddle (433,1893) in 0.15 s before t0, then a ripple grows 0.5 s
+  const f = (u - (t0 - 0.15)) / 0.15; let s = "";
+  if (f >= 0 && f < 1) { const y = 1780 + 113 * f * f, x = 480 - 47 * f * f; s += `<path d="M${x},${y - 16} Q${x + 8},${y + 2} ${x},${y + 7} Q${x - 8},${y + 2} ${x},${y - 16}Z" fill="${M.stoneMRunoff}"/><circle cx="${x - 2}" cy="${y}" r="2.5" fill="${M.stoneMGlint}"/>`; }
+  const w = (u - t0) / 0.5; if (w >= 0 && w < 1) s += `<ellipse cx="433" cy="1893" rx="${10 + 70 * w}" ry="${3 + 17 * w}" fill="none" stroke="${M.moonCut}" stroke-width="4" opacity="${0.8 * (1 - w)}"/>`;
+  return s;
+};
+const pulse = (u, M, cx, cy) => { const p = 0.9 + 0.1 * Math.sin(2 * Math.PI * 0.7 * u); return `<ellipse cx="${cx}" cy="${cy}" rx="38" ry="10" fill="${M.stoneMGlint}" opacity="${(0.6 * (p - 0.8) / 0.2).toFixed(2)}" style="mix-blend-mode:screen"/>`; };   // glint 0.8 -> 1 at 0.7 Hz (extra on the view's own)
+
 // ====================================================================== SHOT 31 (gogo's gasp, 1.6 s, no line)
 push({ id: "31", at: 80.90, end: 82.50, cap: null,
   cam: (u, x) => { const c = box([400, 600, 1000, 1667]); return { ...c, z: c.z * (1 + 0.06 * x.K.lin(u / 1.6)) }; },
@@ -76,11 +90,15 @@ push({ id: "34b", at: 89.60, end: 91.30, cap: cap(540, 430, 940),
 // ====================================================================== SHOT 35
 push({ id: "35", at: 91.30, end: 94.10, cap: cap(540, 430, 940, "And in the nest|lay the stone|she threw."),
   cam: (u, x) => box(FULL, [140, 250, 940, 1672], x.K.E(u / 2.8)),
-  fn: (u, x) => x.K.hold("35 TODO") });
+  fn: (u, x) => { const M = x.K.LK.M; x.K.LK.mood(0.4); return stoneView(x, 0.4, 0, satDrop(u, 0.6, M) + satDrop(u, 1.9, M), pulse(u, M, 540 - 0.8 * 48, 1150 - 4.3 * 48)); } });
 
 // ====================================================================== SHOT 36 (+ black tail 95.40-96.20)
 push({ id: "36", at: 94.10, end: 95.40, cap: cap(540, 430, 940, "Still wet."),
   cam: (u, x) => box([140, 250, 940, 1672], [190, 339, 890, 1583], x.K.lin(u / 1.3)),
-  fn: (u, x) => x.K.hold("36 TODO") });
+  fn: (u, x) => {
+    // drop 0 -> .2 u 0-0.45, .2 -> .85 u 0.45-1.05, .85 -> 1 u 1.05-1.25 (E each); cut at u 1.30 (the next framing is black)
+    const d = u < 0.45 ? 0.2 * x.K.E(u / 0.45) : u < 1.05 ? 0.2 + 0.65 * x.K.E((u - 0.45) / 0.6) : 0.85 + 0.15 * x.K.E((u - 1.05) / 0.2);
+    x.K.LK.mood(0.5); return stoneView(x, 0.5, d, "", "");
+  } });
 push({ id: "36k", at: 95.40, end: 96.20, cap: null,
   fn: (u, x) => x.K.page(`<rect width="1080" height="1920" fill="#000"/>`) });
