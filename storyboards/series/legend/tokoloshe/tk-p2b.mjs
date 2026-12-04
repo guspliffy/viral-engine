@@ -36,7 +36,8 @@ const s19 = (u, x) => {
   K.LK.mood(th);
   const po = { light: "LAMP", lampSide: -1, t: T }, gOpt = { x: GX19, y: 1521, u: 6.2, light: "LAMP", lampSide: -1, bedY: 96, slip: 1, t: T, flip: true };
   const gch = TP.girl(po), gogoCh = TP.gogo({ ...po, slip: 1 });
-  const info = pairStone(K, "catch", gOpt);   // the catch anchors (lap = the girl's pelvis in gogo's arms)
+  const nLog = globalThis.__PROPLOG?.length, info = pairStone(K, "catch", gOpt);   // the catch anchors (lap = the girl's pelvis in gogo's arms)
+  if (nLog != null) globalThis.__PROPLOG.length = nLog;   // item 3: this anchor-only stone is not drawn: drop its contact log (it paired with the flying stone in popJudge)
   const base = { u: 6.2, owner: "girl-leap" }, crouch = TP.pose("girl", "leap_crouch", T, { ground: 84 }), leapP = TP.pose("girl", "leap", T, {});
   const aCr = { ...G19, ...base }, P0 = TP.joints(gch, crouch, aCr).Jp.pelvis, P1 = info.lap;
   let girl = "", fist = [0, 0], pairOn = u >= 0.95;
@@ -46,14 +47,16 @@ const s19 = (u, x) => {
     const pe = [K.lerp(P0[0], P1[0], E(s)), K.lerp(P0[1], P1[1], E(s)) - 120 * 4 * s * (1 - s)], p = K.mixPose(crouch, leapP, E(s / 0.35));
     const a = byPelvis(K, gch, p, { ...base, rot: p.at?.rot ?? 0 }, pe), fade = pairOn ? 0 : u > 0.87 ? 1 - (u - 0.87) / 0.08 : 1;
     fist = TP.joints(gch, p, a).Jp.gripR;
-    if (fade > 0) girl = `<g opacity="${fade.toFixed(2)}">` + TP.drawFigure(gch, p, a) + TP.held(gch, p, a, { kind: "stone", hand: "R" }) + `</g>`;
+    if (fade > 0) { const st = TP.held(gch, p, a, { kind: "stone", hand: "R" }), lg = globalThis.__PROPLOG;
+      if (lg?.length) lg[lg.length - 1].free = "thrown: the stone flies with the girl's leap (~960 px/s)";   // item 3: contactcheck PROP_POP exempts a flying prop
+      girl = `<g opacity="${fade.toFixed(2)}">` + TP.drawFigure(gch, p, a) + st + `</g>`; }
   }
   let people;
   if (pairOn) { const q = pairStone(K, "catch", gOpt); fist = q.fist; people = q.svg + q.stone; }
   else {
     const gp = TP.pose("gogo", "catch", T, { seatY: 99 }), gogoSvg = TP.drawFigure(gogoCh, gp, { ...info.gogoAt, owner: "gogo" });
     people = gogoSvg + girl;
-    if (u > 0.87) { const q = pairStone(K, "catch", gOpt), w = (u - 0.87) / 0.08; people += `<g opacity="${w.toFixed(2)}">` + q.svg + q.stone + `</g>`; }
+    if (u > 0.87) { const n2 = globalThis.__PROPLOG?.length, q = pairStone(K, "catch", gOpt), w = (u - 0.87) / 0.08; if (n2 != null) globalThis.__PROPLOG.length = n2; people += `<g opacity="${w.toFixed(2)}">` + q.svg + q.stone + `</g>`; }
   }
   // the creature: climbs her bed u 0-1.6, rakes u 1.6-1.9, drops u 1.9-2.05, then "stareup" (cross-faded in u 2.05-2.35)
   const cb = { view: "back", facing: -1, wet: 1, rim: "lamp", lamp: 0.6, light: -1, owner: "tok" }, ob = { x: CR19.x, y: CR19.y, k: CR19.k, ...cb };
