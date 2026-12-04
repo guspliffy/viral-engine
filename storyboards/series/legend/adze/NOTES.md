@@ -30,6 +30,12 @@
   fixer builders running (board.mjs+board-p1 / board-p2). RC stopped; Changeling told the PC is free; my part-3 Sol run
   still to do (pack: add p3/ strips + prompt.md to a new orphan branch tmp-sol-adze-p3 the same way; RC instructions as
   for p1/p2: clone to D:\viral engine\out\sol-adze-p3, one codex command per part with full paths and -C, report answer).
+- SOL P3 DONE (~03:10 Berlin): SOL-P3.md 17 items (1 BLOCKING: 30b sister's face cropped); fixer builder running on board-p3.
+  RC stopped; Changeling told PC is free. ALL THREE Sol fixers running: when they land -> commit -> whole-film precheck
+  (node tools/svg2d/precheck.mjs --scene board.mjs ...) -> mix (adze-mix.mjs + SOUND-P3.md rows) -> farm render
+  (node tools/svg2d/farm.mjs storyboards/series/legend/adze/board.mjs --name adze) -> speed.mjs (1.08x default) ->
+  deliver ONE subtitled mp4 to /mnt/project-files/videos/folklore-legend/adze/final/ + post pack (#folklore #animation
+  #adze) -> improvement loop (ledger row, verdict, one fix PR: read-lines.py length guard).
 - Loop candidate: read-lines.py has no length guard (L29 24 s for 7 words passed Whisper): retry when a take runs > 2x
   its words' end.
 
