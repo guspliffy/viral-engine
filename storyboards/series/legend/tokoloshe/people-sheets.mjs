@@ -39,9 +39,10 @@ function poses() {
   const L = (light, label, fn) => { s += cell(i++, 6, light, label, fn); };
   const G = (light, name, o = {}, at = at3(), lab = name) => L(light, `${lab}`, () => draw1("girl", light, name, o, at));
   L("MOON", "bare_feet (33)", () => draw1("girl", "MOON", "bare_feet"));
-  L("MOON", "asleep_foot k0 (1, 7)", () => bed() + draw1("girl", "MOON", "asleep_foot", { k: 0 }, lying));
-  L("MOON", "asleep_foot k1 eyes (2, 11)", () => bed() + draw1("girl", "MOON", "asleep_foot", { k: 1, eyes: true }, lying));
-  L("MOON", "fan (5)", () => bed() + draw1("girl", "MOON", "fan", {}, lying));
+  // lying cells: the mattress top (front edge) sits under the body: asleep_foot seen from above = 20 u under the body line, fan (side view) 14 u; only the hanging leg (k0) goes past the front edge
+  L("MOON", "asleep_foot k0 curl 1 (1, 7)", () => bed(420 + 20 * lying.u) + draw1("girl", "MOON", "asleep_foot", { k: 0, curl: 1 }, lying));
+  L("MOON", "asleep_foot k1 curl 1 eyes (2, 11)", () => bed(420 + 20 * lying.u) + draw1("girl", "MOON", "asleep_foot", { k: 1, curl: 1, eyes: true }, lying));
+  L("MOON", "fan (5)", () => bed(420 + 14 * lying.u) + draw1("girl", "MOON", "fan", {}, lying));
   L("MOON", "whisper (12)", () => mat(430) + draw1("girl", "MOON", "whisper", {}, { x: 230, y: 520, u: 2.9 }));
   L("LAMP", "wick (13)", () => mg + draw1("girl", "LAMP", "wick", {}, at3()));
   L("LAMP", "blanket_fling k1 (13)", () => mg + draw1("girl", "LAMP", "blanket_fling", { k: 1 }, at3()));
@@ -50,7 +51,7 @@ function poses() {
   L("MOON", "kick k1 (15)", () => mg + draw1("girl", "MOON", "kick", { k: 1 }, at3()));
   L("MOON", "brick_slide (6)", () => draw1("girl", "MOON", "brick_slide", {}, at3()) + `<g transform="translate(${180 + 34 * U3},${GB - 5.25 * U3})">${TP.prop("brick", 0, 0, U3)}</g>`);
   L("MOON", "brick_sill (6)", () => draw1("girl", "MOON", "brick_sill", {}, at3({ x: 150 })) + `<rect x="170" y="${GB - 105 * U3}" width="190" height="8" fill="${LK.M.earthT}"/>`);
-  L("MOON", "snatch (18)", () => mg + draw1("girl", "MOON", "snatch", {}, { x: 10, y: GB - 84 * U3 - 22 * U3 + 0, u: 2.3 }));
+  L("MOON", "snatch (18)", () => { const at = { x: 10, y: 300, u: 2.3 }, g = TP.joints(F.girl({ light: "MOON" }), TP.pose("girl", "snatch", T0, {}), { ...at, rot: 90, yaw: 90 }).Jp.gripL; return `<rect x="0" y="${at.y + 10 * at.u}" width="${f1(g[0] + 6)}" height="${CH}" fill="${LK.M.earthT}" opacity="0.9"/><path d="M0,${at.y + 10 * at.u} L${f1(g[0] + 6)},${at.y + 10 * at.u}" stroke="${LK.INK}" stroke-width="2"/>` + draw1("girl", "MOON", "snatch", {}, at); });
   L("LAMP", "leap_crouch (19)", () => mg + draw1("girl", "LAMP", "leap_crouch", { ground: 84 }, at3({ y: GB })));
   L("LAMP", "leap (19)", () => draw1("girl", "LAMP", "leap", {}, at3({ y: GB - 70 * U3 })));
   L("LAMP", "eyes_stone k0 (23)", () => mgo + draw1("girl", "LAMP", "eyes_stone", { k: 0, seatY: 99 }, at3()));
@@ -88,9 +89,9 @@ function gogos() {
 }
 // SHEET=one WHO=girl POSE=asleep_foot K=0.5 LIGHT=MOON U=5 ROT=-90 YAW=-15 : one big look at one pose 
 function one() {
-  const who = process.env.WHO || "girl", u = Number(process.env.U || 5), o = { k: Number(process.env.K ?? 0) }, at = { x: Number(process.env.X || 540), y: Number(process.env.Y || 640), u };
+  const who = process.env.WHO || "girl", u = Number(process.env.U || 5), o = { k: Number(process.env.K ?? 0), ...JSON.parse(process.env.O || "{}") }, at = { x: Number(process.env.X || 540), y: Number(process.env.Y || 640), u };
   if (process.env.ROT) at.rot = Number(process.env.ROT); if (process.env.YAW) at.yaw = Number(process.env.YAW);
   LK.mood(LK.STATE[process.env.LIGHT || "MOON"] ?? 0);
-  return `<rect width="${W}" height="${H}" fill="${LK.M.wall}"/><rect y="640" width="${W}" height="360" fill="${LK.M.earthT}"/>` + draw1(who, process.env.LIGHT || "MOON", process.env.POSE, o, at)
+  return `<rect width="${W}" height="${H}" fill="${LK.M.wall}"/><rect y="${process.env.BED || 640}" width="${W}" height="360" fill="${LK.M.earthT}"/>` + draw1(who, process.env.LIGHT || "MOON", process.env.POSE, o, at)
 }
 export function draw(t) { TP.resetIds(); return wrap(SHEET === "turn" ? turn() : SHEET === "one" ? one() : SHEET === "gogo" ? gogos() : poses()); }
