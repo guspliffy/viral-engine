@@ -185,7 +185,9 @@ push({ id: "6a", at: 17.10, end: 19.30, fn: s6a, cap: cap(1690, "So she took one
 // ====================================================================== SHOT 6b   19.30-21.40  (TG WINDOW MOON 0: tiptoe, the leaves swing in at 19.83, brick wedged 20.19-20.40, smile 20.80)   FIRST PASS, NOT LOOKED AT
 const s6b = (u, x) => {
   const { K } = x, T = x.t, TP = K.TP;
-  const r = K.lay(K.TG, "WINDOW", { state: "MOON", threat: 0, shutter: T >= 19.83 ? "open" : "shut", t: K.lin((T - 19.83) / 0.40), slotA: K.lerp(0.35, 0.57, K.lin((T - 20.43) / 0.30)) });   // the moon slot .35 -> .57 over 0.3 s from 20.43 (spec)
+  const sw = K.lin((T - 19.83) / 0.40), lo = (m) => K.lay(K.TG, "WINDOW", { state: "MOON", threat: 0, shutter: m, t: sw, slotA: K.lerp(0.35, 0.57, K.lin((T - 20.43) / 0.30)) });
+  const r = lo(sw > 0 ? "open" : "shut");   // the set's WINDOW view has no leaf-swing time (open is a 0/1 switch): the swing is a 0.40 s cross-fade shut -> open, so the leaves never pop
+  if (sw > 0 && sw < 1) { const rs = lo("shut"); r.back = `<g>${rs.back}</g><g opacity="${sw.toFixed(3)}">${r.back}</g>`; r.light = `<g opacity="${(1 - sw).toFixed(3)}">${rs.light}</g><g opacity="${sw.toFixed(3)}">${r.light}</g>`; }   // the moon slot .35 -> .57 over 0.3 s from 20.43 (spec)
   // the set draws its wedge brick on the sill the moment the leaves are open; she still holds hers until 20.19: cut the set's brick out (clip hole) and fill with the sky 110 px above
   if (T >= 19.83 && T < 20.19) { const hd = "M440 900H640V1000H440Z", rb = r.back;
     r.back = `<defs><clipPath id="hole6bo"><path clip-rule="evenodd" d="M-3000 -3000H5000V5000H-3000Z ${hd}"/></clipPath><clipPath id="hole6bi"><path d="${hd}"/></clipPath></defs><g clip-path="url(#hole6bo)">${rb}</g><g clip-path="url(#hole6bi)"><g transform="translate(0 110)">${rb}</g></g>`; }
