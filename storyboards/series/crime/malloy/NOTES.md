@@ -15,3 +15,10 @@
 - Order: Opus half-page look brief -> Sol: Mike (main figure) + 3-5 strongest images (frame 0 antifreeze pour, snow park, cab headlights + spinning hat, crutch return, gas hose + glass) + build prompts -> Jonny look OK once -> Fable DESIGN-PEOPLE.md once to the picked sheets -> Opus sets spec -> Sonnet builders (max 3, brief carries the 160k stop: hooks not installed in this thread) -> one Fable check -> shot spec by part -> board by part, Sol per part before the draft -> farm render -> draft = final at 1.08x.
 - Voices after lock (Sonnet). Music mood in OPTIONS.md. Cover in its own short clerk thread. Delivery: post pack (#truecrime #animation + 1 case tag per crime pack) + improvement loop.
 - Story thread cost: $8.97 at hand-off (incl. agents; thread at 204k context, over the 200k hand-off line).
+
+## Voices (4 Dec 2026, read-lines.py VoxCPM2, tempo x1.15)
+- Folder: out/malloy/vo (gitignored, L01-L34 .wav + .words.json); copy + all-lines.mp3 (0.3 s gaps, 118.4 s) in /mnt/project-files/videos/old-cartoon/crime-malloy/vo/.
+- Total spoken: 108.2 s at x1.15 (34 lines, 1.27 s L16 to 5.53 s L08); per-line lengths: out/malloy/vo/lengths.txt (the tool writes none; made after the read).
+- Checks: no MUFFLED, no LONG run-on, voiceedges --tails-only clean (no tail cut). Whisper misses are numeral/spelling forms only (L04 ahh, L08 Insure/Ensure, L23 evenin', L25 and L29 numbers), audible text matches.
+- Open for the listen: L33 (22.5 % above 3 kHz, quiet bitter line, brightest take); L07, L12, L30 end ~0.8 s after the last word (breath/tail, under the 1.5 s guard).
+- No line failed its retries; no text was rewritten.
