@@ -15,6 +15,12 @@
   T4 round 2 (creature body + close parts, 2D like adze; pushes itself). Director answer for T4: arms ~11+15+12 u, legs 13+16 u
   (24 u arms cannot plant on a 44 u hump): goes to the Fable check. Then: T2a round 2b (WIDE/BUCKET/FLOOR/BEDTOP/PILLOW), T4 round 3
   (items 3-5; a 3rd failure -> Opus senior builder needs Jonny's words, cost.md), T2b, T2c, T3b.
+- T2a round 2a DONE 45663ca: FRAME0, UNDER, LEGS, MOUTH + props cell (sets-a.png, every cell L >= 22 %, near-black <= 5.5 %).
+  Director looked: painterly, Sol colours, reads as the room; Fable check judges detail. RUNNING at hand-off (~15:35 Berlin), each
+  commits AND pushes itself: T2a round 2b (WIDE/BUCKET/FLOOR/BEDTOP/PILLOW + tilt/ladle/shoes fixes), T3a round 2 (people splice),
+  T4 round 2 (creature items 1-2). The part-3 thread relays their reports into this block when they land.
+- PART 4 THREAD starts with: git pull; launch T2b + T2c now (they import T2a props, which exist); when T3a lands -> T3b; when T4 r2
+  lands -> T4 round 3 (items 3-5, same ROUND 2 context rules). Max 3 builders at once (3 already running at hand-off).
 - NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
   (people IN the room per light state, frame 0, hero 17, gogo-bed 25-27, nest 35) -> ONE Fable check (creative-director, Fable 5.2)
   -> one fix round -> shot spec by part (helper per part: 1-12, 13-24, 25-36, from STORY.md shot lines) -> board by part -> checks
