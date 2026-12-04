@@ -1,0 +1,20 @@
+# Fix round thread 6: builder results (one line per slice; append)
+- p3a 960d345: items 1-4 PASS (S41 cash arm, S43 cab front + impact, S44 beams fade); 5 S42 mirror OPEN (lib).
+- p2b-2 c1f516a: items 1-5 PASS (S36 stool + door 0.12, S37 entry 11 frames, S37->S38 match, S38 feet planted). armcheck threw in malloy.mjs bodyAt:136 (shared board, maybe another slice mid-edit): re-run in thread 7.
+- p1a-1 1de57aa + 401cba7: items 1-3, 5 PASS (S03 reframe 1.3x + Mike on stool, spill under glass, stream retracts); 4 caption cap.y 220 PASS, MINOR OPEN 2.3-2.55 touches top card players.
+- p2a-2 b0374a5 + 01d84d1: items 1-5 PASS (S25 cuffs + sleeves, S26/S27 bitten sandwich, S27 Tony seated, Mike clipped at bar far edge). Director: S27 sandwich set down at 54.40 accepted.
+- p2b-1 cc35a8c: items 1-5 PASS (S33 arms hold release pose, one bucket, shirt V matches S32, splash fades + wet patch, S35 neck/collar).
+- p1a-3 302dfc9: items 1-5 PASS (S09 Tony 290 px behind counter, S10 Mike 835,800 + Tony in frame, seam = barSet 1080 vignette widened, Fruit Man standing, S08 coins slide from box). armcheck 82 findings in 32 shots (board-wide; thread 7 reads).
+- p2a-3 807e3a0: items 1-5 PASS (S31 real mikeLyingSol, no snap at cut; S31 throw with wind-up; S30 carriers' feet fixed; S29 turn 0.75 s; S30 fleck/oval gone; S28 arm present from 55.35). S28 NOW strip not re-read.
+- p3b-1 25c0aca + cd1199e: items 1-5 PASS (S54 slump onto bar + whole dark men, S53 back view 215 px, S52 Mike in the gap, S53 shadows sway). armcheck not run.
+- p2b-3 74163c9 + 0eb932e: items 1-5 PASS (S40 no spin, arms-out sway; boots on floor; bottle in grip; S39 camera panned 13 deg, door behind Mike, light crossfade 76.60-76.90; trail from puddle). OPEN: armcheck WARN ARM_SHORT mikeB40.R 78.97; small dark rectangle at bar edge ~79.8.
+- p3b-3 6ed5e7a: items 1-5 PASS (S59 whole men back out, tap stays turned, S60-S61 glass in mitten till 118.6, S61->S62 continuous fall + roll, S62 one hose). armcheck not run.
+- p1b-2 cd20fd2: items 1-5 PASS (S18 Mike from screen right sits on end stool, back view; S15 one glass; S17 Tony + bottle left of stovepipe, stream into glass; rigid pipe; case hack removed).
+- p2a-1 b5712fe: items 1-5 PASS (S23 sleeve past frame edge, Mike sleeve from wrist, S24 one arc into mouth, S22 feet fixed + eased lean, tin 80-115 deg, shell heap). S22 after 44.9 not re-shot.
+- p1b-3 72749a1: items 1-5 PASS (S21 carry + drop, men solid; S20 kit bodies, Red kneels; slump head->shoulders->body; S19a-c cup over mouth + Tony pour visible (handOf().wrist is {x,y}); hat stays on). OPEN armcheck WARNs S20 mikeLie ARM_RATIO, S21 fruitS21.R 2.64 / redS21.R CROSS. Director: amber sip glass OK (poison is in the whiskey).
+- p3a-3 69f774d: items 1,2,4,5 PASS (S49 bent arm + small tin, crutch behind bar, S50 chair behind apron, glass clears bar); 3 S51a PARTLY: no face slice, clock ~190 px, but Mike leaves frame by 98.9 + policy off left edge (OPEN for thread 7 to judge).
+- p3a-2 90ebb12: items 1-5 PASS (S47 towel off -> one sleeve; tumbler fixed overlay 654,1240 + S46 glass 700,1520; S48 3-step walk; mitten stays on crutch, hat tap -> nod (director: accepted); S46 eased exit + door 0.35 s). S48 judged from crops, not a strip.
+- p1b-1 5e58528: items 1-5 PASS (S11-S13 Mike overlay 820,660; S14 Mike + stool on top of set, Undertaker hat clear; policy/bottle on table via zoom; S12 rim clip + elbow; S13 Red elbow). OPEN armcheck S14 mikeA ARM_POP/ARM_RATIO 26.37.
+- p3b-2 da648fd: items 1-5 PASS (S55 Mike overlay above carriers, camera tracks climb, cap y 1700; S57 hose into mouth; S58 hose on nozzle; S56 bed + Mike in frame, OPEN Murphy's hand at tap barely shows; S55 feet by construction).
+- p1a-2 f2746dd: items 1-5 PASS (S06 kit Tony from behind with elbow; S07 Mike seated on end stool; glass at mouth; S05 Fruit Man on stool + table, apple rolls; S04/S05 arm blend, no snap); debug exports removed. OPEN: S04 5.9-6.1 slumped glass at cheek/eye; S07 extras E1/E3 off-screen.
+- ALL 18 SLICES DONE (4 Dec ~16:40 Berlin).

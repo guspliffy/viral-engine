@@ -1,0 +1,836 @@
+{
+ "_note": "Malloy (4 Dec 2026): sounds with no library fit (see storyboards/series/crime/malloy/SOUND.md). Prohibition speakeasy small band, tin whistle, low strings + celesta, recorded acoustic, never synth.",
+ "sfx": [
+  {
+   "id": "mal-card-riffle",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.2
+   ],
+   "duration": 8,
+   "tags": [
+    "cards",
+    "riffle"
+   ],
+   "prompts": [
+    "a deck of playing cards riffled and shuffled quickly with a flutter, close, quiet bar table, realistic, no music",
+    "a gambler shuffling a deck of cards, a fast riffle and a soft slap on felt, realistic, no music"
+   ],
+   "seeds": [
+    8010
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-glug",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    3.5
+   ],
+   "duration": 8,
+   "tags": [
+    "pour",
+    "glug"
+   ],
+   "prompts": [
+    "whiskey glugging slowly out of a bottle into a glass, gurgling glug glug, close, realistic, no music",
+    "a bottle tipped and pouring liquor into a tumbler in slow glugs, close, realistic, no music"
+   ],
+   "seeds": [
+    8020
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-trickle",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    3.5
+   ],
+   "duration": 8,
+   "tags": [
+    "pour",
+    "trickle"
+   ],
+   "prompts": [
+    "a thin clear trickle of liquid pouring from a bottle into a glass, soft splashing, close, realistic, no music",
+    "a thin steady stream of water poured into a glass, quiet, realistic, no music"
+   ],
+   "seeds": [
+    8030
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-gulp",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.9
+   ],
+   "duration": 8,
+   "tags": [
+    "gulp",
+    "swallow"
+   ],
+   "prompts": [
+    "a man swallowing a big loud gulp of drink, a single throat gulp, close, realistic, no music",
+    "a single big gulp of liquid swallowed, close, bar, realistic, no music"
+   ],
+   "seeds": [
+    8040
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-hum",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3.5
+   ],
+   "duration": 8,
+   "tags": [
+    "hum",
+    "voice"
+   ],
+   "prompts": [
+    "an old drunk man humming three slow slurred low notes to himself, close, realistic, no music",
+    "a tipsy man hums a lazy slow tune, a few low notes, close, realistic, no music"
+   ],
+   "seeds": [
+    8050
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-song-far",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "song",
+    "drunk",
+    "far"
+   ],
+   "prompts": [
+    "an old drunk man singing two slurred wavering notes far away outdoors at night, muffled, faint, realistic, no music",
+    "a distant tipsy man humming a slow song in a car, muffled, faint, two notes, realistic, no music"
+   ],
+   "seeds": [
+    8060
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-bubble-pop",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "bubble",
+    "pop"
+   ],
+   "prompts": [
+    "one soft bubble popping in a glass of liquid, a tiny wet pop, realistic, no music",
+    "a small bubble burst on the surface of a drink, soft, realistic, no music"
+   ],
+   "seeds": [
+    8070
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-glass-scrape",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    1.8
+   ],
+   "duration": 8,
+   "tags": [
+    "glass",
+    "scrape"
+   ],
+   "prompts": [
+    "a thick glass tumbler slid and scraped slowly across a wooden bar top, close, realistic, no music",
+    "a glass dragged over a rough wooden counter, short scrape, realistic, no music"
+   ],
+   "seeds": [
+    8080
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-tin-rattle",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "tin",
+    "rattle"
+   ],
+   "prompts": [
+    "an old tin can shaken with small loose pieces rattling inside, close, realistic, no music",
+    "a metal tin shaken, a dry rattle of loose bits, close, realistic, no music"
+   ],
+   "seeds": [
+    8090
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-tin-wood",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2.0
+   ],
+   "duration": 8,
+   "tags": [
+    "tin",
+    "scrape",
+    "wood"
+   ],
+   "prompts": [
+    "a tin can scraped along a wooden shelf and set down with a small metal knock, close, realistic, no music",
+    "a tin can dragged across a wooden shelf then set down, short, realistic, no music"
+   ],
+   "seeds": [
+    8100
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-fish-flop",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.9
+   ],
+   "duration": 8,
+   "tags": [
+    "fish",
+    "wet",
+    "flop"
+   ],
+   "prompts": [
+    "a wet slimy piece of fish slapped down on a plate, a wet flop, close, realistic, no music",
+    "wet sardines flopped onto a table one by one, soft wet slaps, realistic, no music"
+   ],
+   "seeds": [
+    8110
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-slurp",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    1.8
+   ],
+   "duration": 8,
+   "tags": [
+    "slurp",
+    "wet"
+   ],
+   "prompts": [
+    "a man slurping a raw oyster out of its shell, a wet slurp, close, realistic, no music",
+    "a loud wet slurp of food from a shell, realistic, no music"
+   ],
+   "seeds": [
+    8120
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-chew",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "chew",
+    "wet"
+   ],
+   "prompts": [
+    "a man chewing wet food with his mouth open, contented wet chewing, close, realistic, no music",
+    "a happy man chewing slowly, wet chewing and swallowing, close, realistic, no music"
+   ],
+   "seeds": [
+    8130
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-smack",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    0.9
+   ],
+   "duration": 8,
+   "tags": [
+    "smack",
+    "lips"
+   ],
+   "prompts": [
+    "lips smacking softly after eating, a small wet lip smack, close, realistic, no music",
+    "a satisfied lip smack and a soft sigh, close, realistic, no music"
+   ],
+   "seeds": [
+    8140
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-paper-slap",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    1.0
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "slap"
+   ],
+   "prompts": [
+    "a folded paper document slapped flat down on a wooden table, a dry slap, close, realistic, no music",
+    "a thick sheaf of paper slapped on a wooden bar top, one dry smack, realistic, no music"
+   ],
+   "seeds": [
+    8150
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-slosh",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "slosh",
+    "water",
+    "bucket"
+   ],
+   "prompts": [
+    "water sloshing in a metal bucket as it is carried, slow slosh, close, realistic, no music",
+    "a bucket of water swung and sloshing, splashes against the tin sides, close, realistic, no music"
+   ],
+   "seeds": [
+    8160
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-snow-thump",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.6
+   ],
+   "duration": 8,
+   "tags": [
+    "snow",
+    "thump"
+   ],
+   "prompts": [
+    "a body dropped heavily onto deep soft snow, a muffled whump, close, realistic, no music",
+    "a soft heavy bundle dropped in a snowdrift, a dull muffled thump with a crunch, realistic, no music"
+   ],
+   "seeds": [
+    8170
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-ice",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "ice",
+    "crackle"
+   ],
+   "prompts": [
+    "thin ice cracking and crackling quickly across a frozen puddle, tiny tinkling crackles spreading, close, realistic, no music",
+    "water freezing and ice crackling and ticking, small sharp cracks, close, quiet, realistic, no music"
+   ],
+   "seeds": [
+    8180
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-tumbler-clink",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.9
+   ],
+   "duration": 8,
+   "tags": [
+    "glass",
+    "clink"
+   ],
+   "prompts": [
+    "two heavy thick-bottomed whiskey tumblers clinked together once, a dull thick glass clink, close, realistic, no music",
+    "one dull glass clink of two short bar tumblers touching, close, realistic, no music"
+   ],
+   "seeds": [
+    8190
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-crutch",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "crutch",
+    "wood",
+    "tap"
+   ],
+   "prompts": [
+    "a wooden crutch with a rubber tip tapping on wooden floorboards, a single dull tap, close, realistic, no music",
+    "slow crutch taps on old wooden boards, one tap at a time, close, realistic, no music"
+   ],
+   "seeds": [
+    8200
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-gas-hiss",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "gas",
+    "hiss"
+   ],
+   "prompts": [
+    "steady low hissing of gas escaping from an open pipe in a small closed room, soft constant hiss, close, realistic, no music",
+    "a quiet steady gas leak hiss, soft and even, in a still small room, realistic, no music"
+   ],
+   "seeds": [
+    8210
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-lamp-hiss",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "lamp",
+    "hiss"
+   ],
+   "prompts": [
+    "an old gas lamp on a wall hissing very softly, a faint steady hiss with a tiny flutter, close, realistic, no music",
+    "a faint hiss of a gas wall lamp burning in a quiet room, realistic, no music"
+   ],
+   "seeds": [
+    8220
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-hose-push",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "hose",
+    "rubber",
+    "squeak"
+   ],
+   "prompts": [
+    "a rubber hose pushed onto a brass pipe nozzle with a short rubber squeak, close, realistic, no music",
+    "rubber squeaking on a brass fitting, a short twisting squeak, close, realistic, no music"
+   ],
+   "seeds": [
+    8230
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-hose-drag",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "hose",
+    "drag"
+   ],
+   "prompts": [
+    "a rubber hose dragged slowly along wooden floorboards, a dull scraping slide, close, realistic, no music",
+    "a long rubber tube pulled over a wooden floor, soft slithering drag, realistic, no music"
+   ],
+   "seeds": [
+    8240
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-hose-slap",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    1.0
+   ],
+   "duration": 8,
+   "tags": [
+    "hose",
+    "slap"
+   ],
+   "prompts": [
+    "a rubber hose dropped on wooden boards with a soft slap, close, realistic, no music",
+    "a rubber tube flopping onto a wooden floor, one soft slap, realistic, no music"
+   ],
+   "seeds": [
+    8250
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-tap-turn",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "brass",
+    "tap",
+    "squeak"
+   ],
+   "prompts": [
+    "an old brass gas tap turned with a short dry metallic squeak, close, realistic, no music",
+    "a stiff brass valve handle turned a quarter turn, one small squeak and a click, realistic, no music"
+   ],
+   "seeds": [
+    8260
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-glass-roll",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "glass",
+    "roll",
+    "wood"
+   ],
+   "prompts": [
+    "a heavy glass tumbler dropping onto wooden planks with a clunk, then rolling a short way and stopping, close, realistic, no music",
+    "a thick glass tumbler set down hard on a wooden floor, a clunk and a slow roll, realistic, no music"
+   ],
+   "seeds": [
+    8270
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-rubber-bump",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    1.0
+   ],
+   "duration": 8,
+   "tags": [
+    "rubber",
+    "bump"
+   ],
+   "prompts": [
+    "a glass rolling gently into a rubber hose, one soft dull bump, close, realistic, no music",
+    "a soft dull bump of glass on rubber, quiet, realistic, no music"
+   ],
+   "seeds": [
+    8280
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-hat-spin",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    2.0
+   ],
+   "duration": 8,
+   "tags": [
+    "hat",
+    "felt",
+    "spin"
+   ],
+   "prompts": [
+    "a felt hat scraping and spinning on snow, a soft brushing rotation, close, realistic, no music",
+    "a bowler hat rolling and spinning slowly on crunchy snow, soft brush and crunch, realistic, no music"
+   ],
+   "seeds": [
+    8290
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-car-idle",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "car",
+    "idle",
+    "1930s"
+   ],
+   "prompts": [
+    "an old 1930s car engine idling roughly, a low steady chugging putter of a flathead engine, outdoors on a winter night, close, realistic, no music",
+    "a vintage car engine idling, low rough chug, slight vibration rattle, outside, realistic, no music"
+   ],
+   "seeds": [
+    8300
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-car-pass",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "car",
+    "pass",
+    "1930s"
+   ],
+   "prompts": [
+    "an old 1930s car passing by fast on a street, the engine roar rising, passing and fading away with doppler, outdoors at night, realistic, no music",
+    "a vintage car speeding past close, loud engine whoosh then fading into the distance, realistic, no music"
+   ],
+   "seeds": [
+    8310
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-stove",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "stove",
+    "crackle"
+   ],
+   "prompts": [
+    "a cast-iron coal stove crackling softly, small pops and ticks of embers, quiet room, realistic, no music",
+    "a pot-belly stove with a low fire, soft crackles and ticks, close, realistic, no music"
+   ],
+   "seeds": [
+    8320
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-rat",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "rat",
+    "squeak"
+   ],
+   "prompts": [
+    "a small rat squeaking twice and scurrying away across a wooden floor, close, realistic, no music",
+    "a mouse squeaking and scampering on wood, tiny claws, close, realistic, no music"
+   ],
+   "seeds": [
+    8330
+   ],
+   "gain": 0.5
+  },
+  {
+   "id": "mal-bar-room",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "bar",
+    "room",
+    "tone"
+   ],
+   "prompts": [
+    "the low room tone of a basement bar at night, faint muffled glass clinks and a very soft distant murmur, no clear words, realistic, no music",
+    "a quiet cellar tavern ambience, soft glasses and low far-off hum of people, no speech, realistic, no music"
+   ],
+   "seeds": [
+    8340
+   ],
+   "gain": 0.5
+  }
+ ],
+ "music": [
+  {
+   "id": "mal-swing-a",
+   "bpm": 120,
+   "bars": 8,
+   "mood": "happy",
+   "prompts": [
+    "Prohibition-era speakeasy small band, 1930s, medium swing at 120 BPM, a muted trumpet plays a sly strutting melody with a clarinet answering, walking upright bass, brushed snare and a light felt piano, old acoustic jazz recording, sly and mischievous, a steady swing feel from the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A 1930s New York speakeasy jazz quartet, muted trumpet lead, clarinet, upright bass walking quarter notes and brushed snare, a sneaky swinging tune at 120 BPM, playful and a little wicked, starts on the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    7101,
+    7102
+   ]
+  },
+  {
+   "id": "mal-swing-b",
+   "bpm": 104,
+   "bars": 6,
+   "mood": "happy",
+   "prompts": [
+    "Prohibition speakeasy small band at 104 BPM, a slow sly strut, plunger-muted trumpet with a lazy clarinet, upright bass and brushed snare, soft piano chords, a scheming comic mood, old acoustic jazz recording, steady swing from the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A slow sneaky 1930s jazz walk, muted trumpet and low clarinet, upright bass and brushes on a snare, cheeky and unhurried, 104 BPM, starts on the first beat. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    7111,
+    7112
+   ]
+  },
+  {
+   "id": "mal-wah",
+   "bpm": 60,
+   "bars": 1.5,
+   "mood": "happy",
+   "free": true,
+   "prompts": [
+    "A single plunger-muted trumpet wah-wah sting from a 1930s jazz band: two quick falling notes and a last note that wobbles wah-wah-waaah, then stops. Starts on the first beat, nothing else plays, then silence. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "One cheeky muted trumpet wah wah wah wah comic sting, a falling slurred phrase ending in a wobbling note, close, played once and then silence. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    7121,
+    7122
+   ]
+  },
+  {
+   "id": "mal-whistle-a",
+   "bpm": 70,
+   "bars": 5,
+   "mood": "warm",
+   "free": true,
+   "prompts": [
+    "Solo Irish tin whistle alone, a thin tender slow air in D major, 3/4, quarter = 70, p. A simple four-note rising and falling phrase beginning at about 0.5 s, played once, a little breath in the tone, then the last note fades. Nothing else plays. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A lone tin whistle plays a gentle old Irish air, slow and thin, a few soft notes with small grace notes, in a quiet room, sparse, tender, one phrase then it fades out. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    7131,
+    7132
+   ]
+  },
+  {
+   "id": "mal-whistle-b",
+   "bpm": 70,
+   "bars": 3,
+   "mood": "warm",
+   "free": true,
+   "prompts": [
+    "Solo Irish tin whistle, a short warm rising two-bar phrase in D major that resolves on a long soft note and fades, mezzo-piano, starting at about 0.3 s, hopeful and touching. Nothing else plays. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A tin whistle and one soft low upright bass note underneath, a tender rising phrase that lands on a held warm note, then fades, Irish, small and moving. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    7141,
+    7142
+   ]
+  },
+  {
+   "id": "mal-snow",
+   "bpm": 60,
+   "bars": 6,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Close-recorded low cello and double bass, slow and bare, ppp, a few widely spaced low bowed notes in D minor with a single high celesta note now and then like falling snow, cold, hushed and sad, dry small room. No melody, no pulse. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "A very slow quiet piece for low strings and celesta, cello and bass hold dark long notes, a celesta plays two soft high notes far apart, winter night, sorrowful, tender, still. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    7151,
+    7152
+   ]
+  },
+  {
+   "id": "mal-night",
+   "bpm": 60,
+   "bars": 5,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Close-recorded string quartet playing low and slow in D minor, ppp, viola and cello long soft notes, a celesta plays a slow four-note lullaby figure over them, one soft gentle swell then it thins out, a last night, tender and heavy. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics.",
+    "Low cello and double bass with a quiet celesta, a slow sad lullaby, very soft, the strings rise gently for two bars then fall to almost nothing, acoustic, dry room. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic small band, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    7161,
+    7162
+   ]
+  }
+ ]
+}

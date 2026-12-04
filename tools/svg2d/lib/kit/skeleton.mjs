@@ -22,9 +22,23 @@ export const PROPS = {
   slimChild: mk(6.4, 3.2, 1.75, 0.26, 5.15, 5.28, 5.9, 0.72, 0.5, 1.2, 1.08, 0.62, 0.85, 0),
 };
 for (const k of ["slim", "slimWoman", "slimChild"]) Object.assign(PROPS[k], { armW: 0.3, legW: 0.42, neckW: 0.28, pelvisBack: 0.27 });
+// the crime look (4 Dec 2026, storyboards/series/crime/malloy/DESIGN-PEOPLE.md s1): 3.5 to 5 head people, one k for everyone. mk args + hunch, then the drawing widths armW, legW, neckW, torsoDepth.
+// mikeBig = the charity coat (shoulders 0.78 half-w, armW 0.48, torsoDepth 0.85). Feet and hands are the sets' own (hand = wrist to fingertip in hh).
+const mkc = (a, w) => ({ ...mk(...a), armW: w[0], legW: w[1], neckW: w[2], torsoDepth: w[3] });
+PROPS.mike = mkc([3.45, 1.2, 0.68, 0.16, 2.14, 2.35, 2.95, 0.48, 0.42, 0.46, 0.42, 0.36, 0.52, 10], [0.33, 0.44, 0.42, 0.78]);   // r2 4 Dec: shoulders sloped (joint 0.21 hh under the neck), narrower, deeper belly
+PROPS.mikeBig = { ...PROPS.mike, sw: 0.78, armW: 0.48, torsoDepth: 0.85 };
+PROPS.tony = mkc([3.7, 1.3, 0.72, 0.16, 2.52, 2.6, 3.2, 0.8, 0.58, 0.52, 0.48, 0.44, 0.55, 0], [0.46, 0.48, 0.52, 0.9]);
+PROPS.red = mkc([4.6, 1.95, 1.05, 0.18, 3.28, 3.35, 4.1, 0.5, 0.36, 0.75, 0.7, 0.38, 0.62, 6], [0.26, 0.32, 0.26, 0.45]);
+PROPS.undertaker = mkc([5.0, 2.1, 1.12, 0.18, 3.72, 3.8, 4.45, 0.42, 0.36, 0.8, 0.75, 0.4, 0.6, 12], [0.24, 0.3, 0.24, 0.4]);
+PROPS.fruit = mkc([3.5, 1.1, 0.6, 0.15, 2.34, 2.4, 3.0, 0.5, 0.72, 0.44, 0.4, 0.38, 0.5, 0], [0.34, 0.5, 0.46, 0.95]);
+PROPS.plain = mkc([3.9, 1.5, 0.82, 0.16, 2.72, 2.8, 3.4, 0.45, 0.38, 0.55, 0.5, 0.34, 0.48, 0], [0.28, 0.34, 0.3, 0.5]);
+export const CRIME_SETS = ["mike", "mikeBig", "tony", "red", "undertaker", "fruit", "plain"];
 const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55, pelvisFront: 0.28, pelvisBack: 0.31 };
 // the hips (Fable 5.2 design, 3 Dec 2026, Jonny "the hips look weird"): each thigh is DRAWN from hipX, inside the hip joint, so the hips are no wider than the waist + 0.03 hh (the joints and moves keep hw), and the pelvis is one rounded
 // bean in the bottom garment colour (body.mjs pelvisShape): front pelvisFront, seat pelvisBack behind the joint, half width hipX + legW * 0.44 + 0.03
+// the waist rule (4 Dec 2026): the waist sits 0.7 hh above the hip, but never higher than 0.45 of the hip-to-shoulder run, so a 3.5-head set (Mike: hip 1.2, shoulder 2.28) keeps 0.54 hh of chest
+// instead of 0.38; every 7-head set has run >= 1.6 hh, so they all keep exactly 0.7. A set may name its own `waistUp`.
+export const waistUp = (P) => P.waistUp ?? Math.min(0.7, 0.45 * (P.shoulder - P.hip));
 // a set by name, or a board's own object with the same fields; defaults for the drawing widths; derived bones
 export function propOf(prop = "adult") {
   const P = typeof prop === "string" ? PROPS[prop] : prop;
@@ -32,7 +46,7 @@ export function propOf(prop = "adult") {
   if (P._d) return P;
   const Q = { ...DEF, ...P };
   Q.hipX = Q.hipX ?? Q.hw * 0.95 - Q.legW * 0.44;   // Jonny 3 Dec: the hips are never wider than the body: bean half width hipX + legW * 0.44 + 0.03 = the waist (hw * 0.95) + 0.03, the torso meets it flush
-  Q.thigh = Q.hip - Q.knee; Q.shin = Q.knee - Q.ankle; Q.waistH = Q.hip + 0.7; Q.upper = Q.shoulder - Q.waistH;
+  Q.thigh = Q.hip - Q.knee; Q.shin = Q.knee - Q.ankle; Q.waistUp = Q.waistUp ?? waistUp(Q); Q.waistH = Q.hip + Q.waistUp; Q.upper = Q.shoulder - Q.waistH;
   Object.defineProperty(Q, "_d", { value: true });
   return Q;
 }
@@ -92,7 +106,7 @@ export function torso(pose, prop) {
   const P = propOf(prop), root = pose.root ?? [0, P.hip, 0], ba = pose.breathAmp ?? 0.03, br = (pose.breath ?? 0) * ba, brS = (pose.breath ?? 0) * (pose.breathSh ?? ba);   // breathAmp: how far the chest rises (hh, default 0.03); breathSh: the shoulders (default the same)
   const bend = (pose.bend ?? 0) + P.hunch, Rl = mm(Rz(-(pose.side ?? 0)), Rx(pose.pitch ?? 0));
   const Ru = mm(mm(Rl, Rx(bend)), Ry(pose.twist ?? 0));
-  const waist = add(root, mv(Rl, [0, 0.7, 0])), chest = add(add(waist, mv(Ru, [0, P.upper, 0])), [0, br, 0]);
+  const waist = add(root, mv(Rl, [0, P.waistUp, 0])), chest = add(add(waist, mv(Ru, [0, P.upper, 0])), [0, br, 0]);
   const neck = add(chest, mv(Ru, [0, P.neck - P.shoulder, 0]));
   const hd = pose.head ?? {}, hy = clamp(hd.yaw ?? 0, -80, 80), hn = clamp(hd.nod ?? 0, -40, 50);
   const Rh = mm(mm(mm(Ru, Rx(-0.6 * bend)), Ry(hy)), mm(Rz(-(hd.tilt ?? 0)), Rx(hn)));
