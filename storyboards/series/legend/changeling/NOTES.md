@@ -22,4 +22,10 @@
   legend-changeling-people.mjs (CP), legend-changeling-creature.mjs (CC). Sheets: storyboards/series/legend/changeling/*-sheets.mjs
   -> out/legend-changeling/sheets/. Base files copied from legend-erlking (look, people) for porting.
 - 4 Dec ~01:05 Berlin: T1 look DONE (1152bf3, pushed). DESIGN-SETS.md (Opus) DONE a4442db with director decisions at top. RUNNING: T3 people port (Sonnet), T4 creature (Opus senior), T2a interior sets (Sonnet, owns look module now). NEXT: T2b outside (rath, ratWindow, halfDoor, doorstep; NO sillOut) + T5 real baby + dog when a slot frees (max 3 builders) -> combined sheets -> one Fable check -> voices -> shot spec by part (captions LOW in I1, I9; shot 12 threat 0.3).
+- 4 Dec ~01:25 Berlin: T3 people DONE ff0cd00 (mother 18 poses + wise woman 3; OPEN: shawl blocky/straps, skirt wedges in
+  sit/run/lunge, apron too big, lean_cradle/window_look/open_door arms, IR cheek patch round; armcheck 39 WARN, handcheck 36,
+  mostly sheet overlap). T4 creature DONE f495f4b (key points within 2-18 px of Sol; OPEN: jig legs/kick weak, crawl/lunge gown
+  flat, smoke rope thin, drones should be dark wood; LK lacks smoke + finger keys). RUNNING: T2a interior, T2b outside, T5 baby+dog.
+  NEXT: combined sheets (people IN the room per light state, frame 0, I7 jig, I9 iron, I10 step) -> ONE Fable check -> one fix
+  round per lib -> voices (lines.json; Adze/Erlking route) -> shot spec by part (helper) -> board by part -> checks -> Sol per part.
 - Builder rule (Adze lesson): hand back at 120k with a report; 3-4 build items per builder.
