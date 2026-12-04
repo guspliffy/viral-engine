@@ -20,7 +20,7 @@ const CELLS = [
   ["gap-out", "GAP", { state: "MOON", threat: 0.6, bricksOut: 2 }, "GAP brick 2 out .6 (29)"],
   ["gogo-dark", "GOGO", { state: "DARK" }, "GOGO DARK level (25)"],
   ["gogo-out1", "GOGO", { state: "DARK", bricksOut: 1 }, "GOGO brick 1 out 3deg (22)"],
-  ["gogo-out2", "GOGO", { state: "DARK", bricksOut: 2, threat: 1 }, "GOGO brick 2 out 6deg 1.0 (26)"],
+  ["gogo-out2", "GOGO", { state: "DARK", bricksOut: 2, threat: 0.85 }, "GOGO brick 2 out 6deg .85 (26)"],
   ["gogo-relief", "GOGO", { state: "RELIEF" }, "GOGO RELIEF (31)"],
   ["gogo-27", "GOGO", { state: "DARK", threat: 0.7, bricksOut: 2, crop: [0, 700, 720, 1660] }, "GOGO crop (27)"],
   ["low-1", "GOGO-LOW", { state: "DARK", bricksOut: 1 }, "GOGO-LOW brick 1 (20-22)"],

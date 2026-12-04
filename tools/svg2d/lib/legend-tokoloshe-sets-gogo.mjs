@@ -98,8 +98,8 @@ VIEWS.HERO = (o) => {
   back += blanketBox(bed, 5.6, 317, { rowAt: 0.38, tassels: 12, tasselY: (x) => 806 + (x - 752) * 0.0 });
   back += `<path d="${D([[742, 640], [900, 585], [1100, 548], [1100, 574], [900, 612], [746, 668]])}" fill="${M.blanketOT}" opacity=".7"/>`;
   back += puddle(560, 1500, 520, 118, 321) + puddle(240, 1700, 170, 30, 325) + puddle(870, 1640, 190, 36, 329);
-  light += lampBlobs(1, 779, 0.9, pa(st, o) + 0.08, 331, 1.2);
-  light += moonPoly([[540, 468], [615, 438], [950, 815], [405, 1110]], 0.35, 335) + moonPoly([[624, 1050], [1080, 1270], [1080, 1767], [287, 1519]], 0.35, 337);
+  light += lampBlobs(1, 779, 1.1, pa(st, o) + 0.16, 331, 1.2) + lampBlobs(120, 1420, 0.9, 0.18, 332, 0.8);
+  light += moonPoly([[540, 468], [615, 438], [950, 815], [405, 1110]], 0.42, 335) + moonPoly([[624, 1050], [1080, 1270], [1080, 1767], [287, 1519]], 0.5, 337);
   return { back, front: "", light, A: { creature: [0, 440, 1080, 1500], lampFlame: [39, 360], window: [236, 329, 725, 671], puddle: [40, 1370, 1080, 1625], bedHead: [742, 548, 1100, 1080] } };
 };
 // ---------------------------------------------------------------- GAP (one-point from the S end of the gap)
@@ -151,19 +151,21 @@ VIEWS.GAP = (o) => {
 VIEWS.GOGO = (o) => {
   const k = 4.4, fy = 1580, X0 = 30, st = o.state, t = o.t ?? 0, out = o.bricksOut ?? 0, wick = o.wick ?? (st === "RELIEF" || st === "LAMP" ? "up" : "low"); let back = "", light = "";
   back += roomWall(330, [0, 345, W, 430], 1430, 501, { cracks: [[1030, 640, 120], [40, 1000, 100]] });
+  back += `<circle cx="1000" cy="1130" r="480" fill="${M.wallWarm}" opacity="0.6"/><circle cx="1000" cy="1130" r="294" fill="${M.wallWarm}" opacity="0.3"/>`;
   back += PR.plate(1011, 524, k, {}) + PR.cobs(764, 475, k, {});
   back += PR.window(230, 790, 5.2, { open: 1, seed: 33 });
   back += earth([0, 1430, W, H], 507, { arcs: 11, seams: 4 });
   back += `<path d="${D(cut([[-10, 1426], [W + 10, 1422], [W + 10, 1442], [-10, 1446]], 5, 2, 120))}" fill="${M.underBedT}" opacity=".6"/>`;
+  back += `<path d="${D([[330, 1450], [1080, 1450], [1080, 1640], [560, 1640]])}" fill="${lite(M.earth, M.moon, 0.35)}" opacity=".55"/>`;
   back += PR.mat(0, 0, 1, { quad: [[0, 1900], [880, 1660], [1250, 1760], [400, 2120]], seed: 17 });
   if (o.wet !== false) back += sheetPuddles([[70, 1640, 70, 13], [330, 1700, 120, 18], [150, 1790, 90, 14]], 511);
   const bed = bedSide({ who: "gogo", x: X0, fy, k, legs: [0, 195], bricksOut: out, blanket: "flat", blanketU: [-4, 162], moon: 0.6, seed: 9, looseAt: 40 });
   back += bed.back;
   if (out) back += [0, 1, 2, 3, 4].map((i) => line([[X0 + (36 + i * 9) * k - 10, fy + 14 + i * 3], [X0 + (36 + i * 9) * k + 10 + hash(i + 77) * 26, fy + 16 + i * 3]], M.ink, 2, 0.6)).join("");   // scrape marks
   back += PR.crate(1010, fy + 2, k, { lamp: wick, t, close: false });
-  const lampA = pa(st, o) + (wick === "up" ? 0.1 : 0);
-  light += lampBlobs(1020, fy - 340, 0.95, lampA, 521, 1.35);
-  light += moonPoly([[120, 790], [400, 790], [613, 1120], [337, 1058]], st === "RELIEF" ? 0.3 : 0.34, 525);
+  const lampA = pa(st, o) + (wick === "up" ? 0.1 : 0.14);
+  light += lampBlobs(1020, fy - 340, 1.15, lampA, 521, 1.35) + lampBlobs(520, 1650, 1.0, 0.12, 523, 0.5);
+  light += moonPoly([[120, 790], [400, 790], [613, 1120], [337, 1058]], st === "RELIEF" ? 0.3 : 0.45, 525);
   const X = (u) => X0 + u * k;
   return { back, front: bed.front, light, A: { top: bed.A.top, hem: bed.A.hem, railTop: bed.A.railTop, floor: fy, footX: X0, headX: X(195), pillow: [X(157), X(191)], dropPx: bed.A.dropPx, window: [230, 790], crate: [1010, fy], k } };
 };
@@ -171,6 +173,7 @@ VIEWS.GOGO = (o) => {
 VIEWS.GOGO_LOW = (o) => {
   const k = 7, fy = 1800, X0 = 170, st = o.state, out = o.bricksOut ?? 0; let back = "", light = "";
   back += roomWall(230, [0, 242, W, 330], 1700, 601, { n: 40, rings: [60, 150], poles: [[150, 0, 90, 230], [610, 0, 590, 230], [W, 0, W - 90, 230]] });
+  back += `<circle cx="1250" cy="1100" r="640" fill="${M.wallWarm}" opacity="0.7"/><circle cx="1250" cy="1100" r="364" fill="${M.wallWarm}" opacity="0.27"/>`;
   if (o.window !== false) back += PR.window(60, 560, 5, { open: 1, seed: 33 });
   back += PR.cobs(850, 360, 5, {});
   back += earth([0, 1690, W, H], 607, { arcs: 8, seams: 4 });
@@ -179,7 +182,7 @@ VIEWS.GOGO_LOW = (o) => {
   const bed = bedSide({ who: "gogo", x: X0, fy, k, legs: [0, 195], bricksOut: out, blanket: "flat", blanketU: [-4, 200], pillow: null, moon: 0.6, seed: 9, looseAt: 50, mattTo: 1500 });
   back += bed.back + bed.front;
   if (out) back += [0, 1, 2, 3, 4].map((i) => line([[X0 + (46 + i * 12) * k - 14, fy + 20 + i * 4], [X0 + (46 + i * 12) * k + 12 + hash(i + 77) * 34, fy + 22 + i * 4]], M.ink, 2.5, 0.6)).join("");
-  light += lampBlobs(1180, 1250, 1.1, pa(st, o), 621, 1.1) + moonPoly([[60, 560], [320, 560], [560, 1120], [230, 1090]], 0.3, 625);
+  light += lampBlobs(1180, 1250, 1.3, pa(st, o) + 0.14, 621, 1.1) + lampBlobs(300, 1500, 1.0, 0.12, 623, 0.8) + moonPoly([[60, 560], [320, 560], [560, 1120], [230, 1090]], 0.42, 625);
   return { back, front: "", light, A: { top: bed.A.top, hem: bed.A.hem, floor: fy, footX: X0, dropPx: bed.A.dropPx, k, head: [0, 0, W, bed.A.top] } };
 };
 // ---------------------------------------------------------------- GOGO-X (macro)
@@ -188,11 +191,12 @@ VIEWS.GOGO_X = (o) => {
   back += plaster([0, 0, W, H], 701, { n: 50, cracks: [[960, 300, 110]] });
   back += band([0, 250, W, 330], 703);
   back += PR.window(o.windowX ?? 540, wy, 7, { open: 1, seed: 33 });
+  back += `<circle cx="1150" cy="1150" r="700" fill="${M.wallWarm}" opacity="0.65"/><circle cx="1150" cy="1150" r="364" fill="${M.wallWarm}" opacity="0.22"/>`;
   back += `<circle cx="1180" cy="1300" r="420" fill="${M.wallWarm}" opacity="${st === "RELIEF" ? 0.4 : 0.3}"/>`;
   const field = [[-20, 1400], [380, 1372], [W + 20, 1340], [W + 20, H + 20], [-20, H + 20]];
   back += blanketBox(field, 20, 707, { rowAt: 0.3, tassels: 0, tasselY: () => 0 });
   back += `<path d="${D(cut([[-20, 1392], [380, 1364], [W + 20, 1332], [W + 20, 1380], [-20, 1428]], 9, 3, 90))}" fill="${M.blanketOT}" opacity=".55"/>`;
-  light += lampBlobs(1190, 1250, 1.0, pa(st, o), 711, 1.1) + moonPoly([[300, wy], [790, wy], [1000, 1350], [160, 1350]], 0.3, 715);
+  light += lampBlobs(1190, 1250, 1.3, pa(st, o) + 0.16, 711, 1.1) + lampBlobs(300, 600, 1.0, 0.1, 713, 0.8) + moonPoly([[300, wy], [790, wy], [1000, 1350], [160, 1350]], 0.42, 715);
   return { back, front: "", light, A: { blanketTop: 1340, window: [(o.windowX ?? 540) - 210, wy - 420, (o.windowX ?? 540) + 210, wy], k: 25 } };
 };
 // ---------------------------------------------------------------- WINDOW (from inside, k 8)
@@ -264,7 +268,7 @@ VIEWS.YARD = (o) => {
   for (let i = 0; i < 9; i++) { const a = -1.2 + i * 0.3; back += `<path d="M500,1495 q${n(Math.sin(a) * 40)},${n(-50 - 30 * hash(990 + i))} ${n(Math.sin(a) * 80)},${n(-80 - 40 * hash(1000 + i))}" fill="none" stroke="${M.reedsNight}" stroke-width="11" stroke-linecap="round"/>`; }
   if (o.trail) for (let i = 0; i <= 24; i++) { const p = stoneArc(i / 24); back += dot(p.x, p.y, 3, M.moonCut, 0.35); }
   if (o.stone != null) { const p = stoneArc(o.stone); back += PR.stone(p.x, p.y + p.r * 0.8, 4.9 * p.r / 17, { state: "night", glint: 1, wet: 1 }); }
-  light += LK.lightBlobs(mx, my, [330, 190, 90], M.moon, [0.1, 0.1, 0.1], 995, 1) + LK.lightBlobs(150, 1000, [150, 90], M.lampPool, [0.12, 0.12], 997, 1.1);
+  light += LK.lightBlobs(mx, my, [420, 260, 120], M.moon, [0.16, 0.16, 0.16], 995, 1) + LK.lightBlobs(150, 600, [300, 180], M.moon, [0.14, 0.14], 996, 1.4) + LK.lightBlobs(150, 1000, [150, 90], M.lampPool, [0.12, 0.12], 997, 1.1);
   light += moonPoly([[560, hz + 56], [720, hz + 56], [820, 1500], [620, 1500]], 0.14, 999);
   return { back, front: "", light, A: { window: [wx0, wy0, wx1, wy1], sill: [150, 1104], moon: [mx, my, 47], horizon: hz, river: [0, hz, W, hz + 56], reeds: [560, 880, W, hz + 80], stoneArc: stoneArc } };
 };
