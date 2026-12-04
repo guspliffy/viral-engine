@@ -23,7 +23,7 @@ const THUMB = {
   grip: [[-84, -30], [-130, -70], [-120, -128], [-70, -142], [-24, -138], [-30, -104], [-64, -90], [-70, -50]],
   thumbup: [[-96, -120], [-110, -200], [-96, -296], [-56, -304], [-34, -270], [-44, -190], [-40, -130]],
 };
-const THUMB_SEP = { relax: [[-92, -50], [-150, -66], [-206, -116], [-214, -176], [-178, -198], [-146, -154], [-106, -108]] };
+const THUMB_SEP = { relax: [[-88, -50], [-126, -62], [-156, -104], [-156, -154], [-126, -166], [-108, -122], [-92, -86]] };
 export function mitten(o = {}) {
   const pose = MITT_TIP[o.pose] ? o.pose : o.pose === "palm" ? "open" : "relax", k = o.scale ?? 1, skin = o.skin ?? o.skinCol ?? "#E78772", skinS = o.skinS ?? mixc(skin, "#3a1a10", 0.25);
   const line = o.line ?? PAL.ink, w = o.w ?? 4.2, owner = o.owner ?? "mitt", flip = (o.flip ?? /\.R$/.test(String(owner))) ? -1 : 1, a = (o.ang ?? 0) * D2R, ca = Math.cos(a), sa = Math.sin(a);

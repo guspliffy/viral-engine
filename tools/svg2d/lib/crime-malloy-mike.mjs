@@ -183,11 +183,11 @@ function head(c, st) {
   if (!st.big && !E.noCollar) {
     const cw = Math.sqrt(C * C + 0.8 * S * S), cp = (x, v) => [X + x * cw * k, Y - v * k], coatC = MIKE.coat;
     // grey shirt under the chin (no bare neck), then two coat collar flaps whose inner ends overlap the chin 0.06 fw
-    s += shape([cp(-0.17, -0.485), cp(0.17, -0.485), cp(0.22, -0.7), cp(-0.22, -0.7)], MIKE.shirt, { line: false });
+    s += shape([cp(-0.15, -0.48), cp(0.15, -0.48), cp(0.19, -0.6), cp(-0.19, -0.6)], MIKE.shirt, { line: false });
     for (const sd of [-1, 1]) {
-      const fl = [[0.41, -0.33], [0.31, -0.395], [0.19, -0.43], [0.085, -0.445], [0.08, -0.56], [0.12, -0.665], [0.36, -0.66], [0.38, -0.5]].map(([x, v]) => cp(sd * x, v));
-      s += shape(fl, coatC, { seed: seed0 + 90 + sd, w: ow * 0.9, col: INK }) + clipped(id + "col" + sd, fl, shape([cp(sd * 0.2, -0.3), cp(sd * 0.5, -0.3), cp(sd * 0.5, -0.72), cp(sd * 0.1, -0.72)], sd > 0 ? MIKE.coatS : coatC, { line: false }));
-      s += ln([cp(sd * 0.33, -0.42), cp(sd * 0.2, -0.5), cp(sd * 0.13, -0.6)], iw * 0.8);
+      const fl = [[0.36, -0.44], [0.28, -0.465], [0.18, -0.475], [0.09, -0.47], [0.09, -0.54], [0.13, -0.595], [0.33, -0.59], [0.35, -0.5]].map(([x, v]) => cp(sd * x, v));
+      s += shape(fl, coatC, { seed: seed0 + 90 + sd, w: ow * 0.9, col: INK }) + clipped(id + "col" + sd, fl, shape([cp(sd * 0.2, -0.4), cp(sd * 0.5, -0.4), cp(sd * 0.5, -0.65), cp(sd * 0.1, -0.65)], sd > 0 ? MIKE.coatS : coatC, { line: false }));
+      s += ln([cp(sd * 0.3, -0.48), cp(sd * 0.2, -0.53), cp(sd * 0.14, -0.58)], iw * 0.8);
     }
   }
   // ---- the hat (r3): brim 1.35 fw wide AT the brows, edges curled up 0.06 fw at the sides and dipped 0.04 fw at the front centre; crown 0.85 fw at the band narrowing to 0.70 fw, 0.45 fw high,
@@ -373,7 +373,7 @@ export function mikeSkin(o = {}) {
     shoe: { col: MIKE.boot, kind: "boot" },
     over: (c) => over(c, st),
     head: (c) => (big ? scarf(c) : "") + head(c, st),
-    hand: (c) => mitten({ ...c, thumbSep: true, flip: (/\.R$/.test(String(c.owner))) !== (Math.cos((c.ang ?? 0) * D2R) < -0.3), skin: MIKE.skin, skinS: MIKE.skinS, line: MIKE.ink, w: Math.max(2, 5 * c.k / 164), glass: c.hand?.glass, bar: c.hand?.bar, k: c.k, holds: c.hand?.holds, reach: c.hand?.reach, touch: c.hand?.touch }),
+    hand: (c) => mitten({ ...c, scale: c.scale * 1.55, thumbSep: true, flip: (/\.R$/.test(String(c.owner))) !== (Math.cos((c.ang ?? 0) * D2R) < -0.3), skin: MIKE.skin, skinS: MIKE.skinS, line: MIKE.ink, w: Math.max(2, 5 * c.k / 164), glass: c.hand?.glass, bar: c.hand?.bar, k: c.k, holds: c.hand?.holds, reach: c.hand?.reach, touch: c.hand?.touch }),
   };
 }
 export function mikeCh(costume = "A", o = {}) { return { name: "mike", prop: costume === "B" ? "mikeBig" : "mike", skin: mikeSkin({ ...o, costume }), look: "oldcel" }; }
