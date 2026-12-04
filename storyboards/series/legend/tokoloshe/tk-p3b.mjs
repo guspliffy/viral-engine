@@ -4,8 +4,20 @@ export const shots = [];
 const push = (s) => shots.push(s);
 const cap = (x, y, width, ph) => ({ x, y, width, ...(ph ? { ph } : {}) });
 const box = (a, b = a, w = 0) => { const q = a.map((v, i) => v + (b[i] - v) * w); return { z: 1080 / (q[2] - q[0]), cx: (q[0] + q[2]) / 2, cy: (q[1] + q[3]) / 2 }; };
+const K0 = { E: (v) => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); } };
 const FULL = [0, 0, 1080, 1920];
 const GO = { x: 800, y: 1580, u: 4.4 };   // shot 31 seat point at the head end (pillow x 721-870)
+
+// NEST view with gogo's hem + feet only (girl left out: SHOT-SPEC MISSING 2 fallback); gogo "sweep" k 1 at the nest scale, clipped to the gap (same clip as K.nest)
+function nestView(x, threat, pull, drop = 0, _p = pull, who = true) {
+  const { K } = x, T = x.t, { TP } = K;
+  return K.tmView("NEST", { state: "MORNING", threat, pull: _p, broom: true, stoneScale: 1 }, () => {
+    if (!who) return "";
+    const h = TP.gogo({ light: "MORNING", waist: 1, t: T }), hp = TP.pose("gogo", "sweep", T, { k: 1, flip: true });
+    return K.clip("cln2", [700, 0, 1080, 1000], TP.drawFigure(h, hp, { x: 1092, y: 960, u: 22, flip: true, owner: "gogo-nest" }));
+  });
+}
+const pull33 = (u) => u < 0.3 ? 0 : u < 1.0 ? 0.55 * K0.E((u - 0.3) / 0.7) : u < 1.2 ? 0.55 : 0.55 + 0.45 * K0.E((u - 1.2) / 0.8);   // two tugs: 0 -> .55 by 1.0, hold 0.2 s, -> 1 by 2.0
 
 // ====================================================================== SHOT 31 (gogo's gasp, 1.6 s, no line)
 push({ id: "31", at: 80.90, end: 82.50, cap: null,
@@ -42,7 +54,7 @@ push({ id: "32", at: 82.50, end: 85.10, cap: cap(540, 430, 940, "In the morning,
 // ====================================================================== SHOT 33
 push({ id: "33", at: 85.10, end: 87.90, cap: cap(540, 430, 940, "Her broom pulled|out a nest|of river reeds."),
   cam: (u, x) => box(FULL, [100, 356, 980, 1920], x.K.E((u - 0.3) / 2.5)),
-  fn: (u, x) => x.K.hold("33 TODO") });
+  fn: (u, x) => nestView(x, 0, 0, 0, pull33(u)) });
 
 // ====================================================================== SHOT 34
 push({ id: "34a", at: 87.90, end: 89.60, cap: cap(540, 430, 940, "It had been living|under her bed,|all along."),
