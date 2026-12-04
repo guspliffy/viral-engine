@@ -51,3 +51,8 @@ Next builders: read BOARD-CONTRACT.md, this file, your spec slice, then WRITE. L
 - barSet's first argument is the camera: barSet(camFor("A4"), T, {light: "N", actors}); actor bias ~ -0.05 for Mike to draw after his stool. Stool x -1.3, -0.4, 0.5, 1.35 (stool 4), 2.2 (end). 3D dolly = mkCam(C + frac*d0*F, T, f3).
 - Seated: sitToStand(1+T, {seat: 1.55, dir: "down", t0: 0, dur: 1}, "mike"). Yaw 0 faces camera, 90 screen right, 180 back. Mike head+hat ~ 1.22 hh.
 - Spec px win over projection: S03 (Mike 646,904 vs spec 560,880; Tony 821,873 vs 430,840), S08 (Tony head ~140 px vs spec ~300: explicit k at spec px), S10 (Mike 497,968 vs 760,820; Tony x 200): place men by inverse projection / screen overlays. S03 Red + Undertaker = screen-space foreground overlays after the set; Fruit Man mitten ~ (910,1520) with propApple.
+
+## P3a status (p3a2, commit 41e0a93): S41-S45 BUILT, S46-S50 TO DO (spec SHOT-SPEC-P3.md 173-280)
+- Sheet: /mnt/project-files/videos/old-cartoon/crime-malloy/board/p3a-sheet-r0.jpg. mal-still ids are lowercase (s41, s41@0.9). Captions y 330 (no CAP lines in P3), phrases from P3 section 0.
+- OPEN: S41 Mike hidden behind the opaque cab window (omit street()'s mike, draw him at (720,940) k ~27 over a warm pool); Tony head 1.6x too big (k ~155); gaze slide at 81.40 not done; glove = local helper. S42 Mike lands at the right edge (C2: x 0.4 -> px 771): needs a local camera/aim for (600,1150). S43 Mike invisible (check drawMikeAt with noCabBody: true; spec head (540,860), lib gives y 924). S44, S45 look right.
+- S46-S50: barSet + camFor("A12b46"|"A1D"|"A1E"|"A1s49"|"A2p"), O.dolly(K, frac, CAM_INFO[id].T), HM hh-to-metres table in malloy-p3a.mjs.
