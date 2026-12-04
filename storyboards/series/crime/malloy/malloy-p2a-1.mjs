@@ -162,10 +162,11 @@ shots.push({
     const K = camFor("A1m"), kM = 300, kU = 290, MH = [720, 860], UH = [190, 700];
     // Mike: slurps the last oyster at 48.25 (u 0.3, head back 10 deg, gulp), tosses the shell at 48.85 (u 0.9), pats his belly at 49.40 (u 1.45), beam
     const seat = sitToStand(10, { seat: 1.55, dir: "down", t0: 0, dur: 1 }, "mike");
-    const toMouth = ramp(u, 0.0, 0.25) * (1 - ramp(u, 0.45, 0.7)), belly = ramp(u, 1.4, 1.6);
-    let mp;
-    if (u < 0.9) mp = reach(u, { hand: "R", target: [-0.2, lerp(2.2, 2.85, toMouth), 0.7], t0: 0, dur: 0.2, base: seat, pose: "pinch", lean: 6 }, "mike");
-    else mp = reach(u, { hand: "R", target: [-0.45, lerp(2.45, 1.7, belly), 0.9], t0: 0.55, dur: 0.3, base: seat, pose: belly > 0.5 ? "open" : "pinch", lean: 6 }, "mike");
+    // the hand lifts only to chin height (tm), flicks the oyster at 48.05 (u 0.1) in ONE arc into the mouth (arrives 48.25, u 0.3 = the slurp), then drops
+    const tm = (v) => ramp(v, 0, 0.1) * (1 - ramp(v, 0.3, 0.55)), belly = ramp(u, 1.4, 1.6);
+    const mpAt = (v) => v < 0.9 ? reach(v, { hand: "R", target: [-0.2, lerp(2.2, 2.55, tm(v)), 0.7], t0: 0, dur: 0.2, base: seat, pose: "pinch", lean: 6 }, "mike")
+      : reach(v, { hand: "R", target: [-0.45, lerp(2.45, 1.7, ramp(v, 1.4, 1.6)), 0.9], t0: 0.55, dur: 0.3, base: seat, pose: ramp(v, 1.4, 1.6) > 0.5 ? "open" : "pinch", lean: 6 }, "mike");
+    const mp = mpAt(u);
     const bump = Math.sin(Math.PI * cl((u - 0.3) / 0.35));
     mp.head = { ...(mp.head || {}), nod: -10 * bump, yaw: -22 * ramp(u, 0.7, 0.95) };
     mp.expr = u < 0.3 ? { s: "calm", look: [0.0, 0.8] } : u < 0.7 ? { s: "gulp", a: (u - 0.3) / 0.4 } : { s: "beam", look: [-0.7, 0] };
@@ -176,20 +177,29 @@ shots.push({
     x.K.face(MH[0], MH[1], 150); x.K.face(UH[0], UH[1], 130);
     // the shell: in Mike's pinch to 0.9, then a hop onto the stack (610, 1150) with two bounces
     const mAt = { x: 0, y: 0, k: kM, yaw: 0 }, hj = joints(MA, mp, mAt).Jp.head;
-    const mAt2 = { x: MH[0] - hj[0], y: MH[1] - hj[1], k: kM, yaw: 0 };
-    const hd = handOf(MA, mp, mAt2, "R"), a = hd.ang * Math.PI / 180, gs = 120 * hd.scale, gpt = [hd.wrist.x + gs * Math.sin(a), hd.wrist.y - gs * Math.cos(a)];
-    const land = [610, 1150], shellSvg = (cx, cy, r) => `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(r)})"><path d="M-44,6 Q-30,-26 6,-30 Q46,-20 52,2 Q20,18 -30,14Z" fill="#CFC6B4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,4 Q-8,-14 24,-10 Q40,-4 34,4 Q6,10 -26,10Z" fill="#E6DCC4"/></g>`;
+    const gptAt = (v) => { const m = mpAt(v), h0 = joints(MA, m, mAt).Jp.head, at2 = { x: MH[0] - h0[0], y: MH[1] - h0[1], k: kM, yaw: 0 }, hd = handOf(MA, m, at2, "R"), a = hd.ang * Math.PI / 180, gs = 120 * hd.scale; return [hd.wrist.x + gs * Math.sin(a), hd.wrist.y - gs * Math.cos(a)]; };
+    const gpt = gptAt(u);
+    // an emptied shell: "cup" = hollow side up (cream inside), "back" = the grey ridged back up; tossed shells keep the cup look
+    const shellG = (cx, cy, r, mode = "cup") => `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(r)})"><path d="M-46,8 Q-34,-28 4,-32 Q46,-24 54,4 Q22,22 -32,16Z" fill="${mode === "cup" ? "#A89E88" : "#8A806C"}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
+      (mode === "cup" ? `<path d="M-30,6 Q-10,-16 24,-12 Q40,-4 34,6 Q6,12 -26,12Z" fill="#E6DCC4" stroke="${INK}" stroke-width="2.5"/><path d="M-18,8 Q4,0 26,2" stroke="#BFB297" stroke-width="3" fill="none"/>` : `<path d="M-30,6 Q-12,-18 8,-22 M-12,10 Q6,-8 30,-12 M8,12 Q22,0 42,-2" stroke="#5C5444" stroke-width="3.5" fill="none" stroke-linecap="round"/>`) + `</g>`;
+    const HX = 670, land = [HX, 1138];
     let shell = "";
-    if (u < 0.9) shell = shellSvg(gpt[0], gpt[1], 20);
-    else { const q = (u - 0.9) / 0.9, f = cl(q / 0.22), hop = q < 0.22 ? 0 : 38 * Math.abs(Math.sin((q - 0.22) / 0.78 * Math.PI * 2)) * (1 - (q - 0.22) / 0.78); shell = shellSvg(lerp(gpt[0], land[0], E(f)), lerp(gpt[1], land[1], f * f) - 150 * Math.sin(Math.PI * f) - hop, 20 + 40 * q); }
-    const stack = propPx("propOysterPlate", { n: 0, stack: 6 }, 300, 1262, 437);
+    if (u < 0.9) shell = shellG(gpt[0], gpt[1], 20);
+    else { const q = (u - 0.9) / 0.9, f = cl(q / 0.22), hop = q < 0.22 ? 0 : 38 * Math.abs(Math.sin((q - 0.22) / 0.78 * Math.PI * 2)) * (1 - (q - 0.22) / 0.78); shell = shellG(lerp(gpt[0], land[0], E(f)), lerp(gpt[1], land[1], f * f) - 150 * Math.sin(Math.PI * f) - hop, 20 + 40 * q); }
+    // the oyster itself: leaves the hand at u 0.1, one arc (rise, then fall) into the open mouth at u 0.3, gone on arrival
+    let oy = "";
+    if (u >= 0.1 && u < 0.3) { const q = (u - 0.1) / 0.2, g0 = gptAt(0.1), M = [MH[0] - 45, MH[1] + 80];
+      oy = `<g transform="translate(${n(lerp(g0[0], M[0], q))} ${n(lerp(g0[1], M[1], q) - 150 * Math.sin(Math.PI * q))}) rotate(${n(260 * q)})"><ellipse rx="26" ry="15" fill="#B7B09E" stroke="${INK}" stroke-width="4"/><ellipse cx="-4" cy="-4" rx="14" ry="6" fill="#E9E2CC"/></g>`; }
+    // the heap of empties: six shells, own drawing (the lib's stack read as a white glove)
+    const heap = [[620, 1228, -8, "back"], [672, 1232, 6, "cup"], [724, 1228, 12, "back"], [646, 1190, -14, "cup"], [698, 1192, 10, "back"], [672, 1152, 4, "cup"]].map(([x_, y_, r_, m_]) => shellG(x_, y_, r_, m_)).join("");
+    const stack = propPx("propOysterPlate", { n: 0, stack: 0 }, 300, 1262, 437) + heap;
     return barSet(K, u, {
       light: "N", exposure: 1.0, hide: [],
       actors: [
         act(() => stoolAt(MH[0], MH[1] + 2.95 * kM - 1.55 * kM, kM * 0.9) + figAt(MA, mp, MH[0], MH[1], kM, 0, "mikeS24"), 0.4),
         act(() => figAt(UT, upose, UH[0], UH[1], kU, 55, "utS24"), 0.45),
         act(() => stack + glassAt(515, 1235, 108) + (u >= 0.9 ? shell : ""), -0.05),
-        act(() => (u < 0.9 ? shell : ""), -0.3),
+        act(() => (u < 0.9 ? shell + oy : ""), -0.3),
       ],
     });
   },
