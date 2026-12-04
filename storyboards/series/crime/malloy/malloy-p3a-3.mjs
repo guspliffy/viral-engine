@@ -120,7 +120,7 @@ function fourAndMike(K, T, a) {
     const at = [c[0] + (away[0] / m) * sl, 0, c[1] + (away[1] / m) * sl];
     // the four look at Mike's back: Tony stands back to camera (faces +z), the others face the stool
     const fd = who === "tony" ? [0, 1] : [STOOL[0] - at[0], STOOL[2] - at[2]];
-    act.push(barFig(ch, p, at, fd, who + "S50", who === "tony" ? 0.14 : -0.12));
+    act.push(barFig(ch, p, at, fd, who + "S50", who === "tony" ? 0.14 : who === "fruit" ? -0.4 : -0.12));
   }
   // Mike: faces the lens (his back to the four), looks down into his glass, head dips once at 98.10 (nod) and comes up
   const sit = sitToStand(1, { seat: SEATHH.mike, dir: "down", t0: 0, dur: 1 }, "mike"), dip = Math.sin(Math.PI * cl((tm - 98.10) / 0.55));
