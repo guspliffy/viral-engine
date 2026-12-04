@@ -33,8 +33,16 @@
   `opus-ok: <Jonny's words>`. PART 4: ask Jonny once with a decision card ("Opus senior builder for the creature" recommended: it is the
   scary hero he asked to be scarier / a 3rd Sonnet round from a numbered fix list / Fable redraws the proportions first), and run a
   3rd Sonnet round on the numbered list above meanwhile only if he is away long.
-- PART 4 THREAD starts with: git pull; launch T2b + T2c now (they import T2a props, which exist); when T3a lands -> T3b; when T4 r2
-  lands -> T4 round 3 (items 3-5, same ROUND 2 context rules). Max 3 builders at once (3 already running at hand-off).
+- T2a round 2b PARTIAL (589f0d6, 1fc4125 pushed): views WIDE, BUCKET, FLOOR, BEDTOP, PILLOW (all cells L 29-38 %, pass). WATCH: it
+  added a pinhole camera mkCam + boxed beds bed3 (DESIGN-SETS says flat paintings; Changeling lesson): fine only if it stays cheap;
+  BEDTOP + PILLOW read boxy, half of BEDTOP is thatch, gogo's bed head off-frame. OPEN items 3-5 with the builder's exact plan:
+  (3) bedSide tiltU option, ang -atan(10.5/90) = 6.7 deg pivot on the far leg + iron extension on the dropped post down to the one-course
+  brick; UNDER passes tiltU 90. (4) ladle in PR.bucket: hung = handle hooked over the rim at (+12..16,-28), down the outside wall to
+  x +16.5, bowl ~y -6; pour = handle end (+16,-76), 30 u handle down-left 60 deg, bowl ~(1,-50), stream from the lip ending 38 u above
+  the floor; update the header pour hand-hold (+14,-52). (5) school shoes toes to the wall: FRAME0 ~(260-340,1440), LEGS ~(800-900,1325).
+- ALL part-3 builders finished; nothing is running. Cost note: every Sonnet builder this thread stopped at 106-150k with work half done;
+  briefs of 5 items are still too big for these libs: give 2-3 items per builder.
+- PART 4 THREAD starts with: git pull; launch T2a items 3-5 (plan above), T2b, T2c (2-3 items per builder); T3b; the creature decision card (above). Max 3 builders at once.
 - NEXT (in order): T2b + T2c + T3b (max 3 at once; T2b/T2c import T2a's props) -> fix rounds from the sheets -> combined sheets
   (people IN the room per light state, frame 0, hero 17, gogo-bed 25-27, nest 35) -> ONE Fable check (creative-director, Fable 5.2)
   -> one fix round -> shot spec by part (helper per part: 1-12, 13-24, 25-36, from STORY.md shot lines) -> board by part -> checks
