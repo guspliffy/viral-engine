@@ -1,0 +1,75 @@
+// The Tokoloshe board, PART 1: shots 1-12 (0.00-36.00 at 1x; posted 0.00-33.33). Typed from SHOT-SPEC.md lines 64-383 (+ MISSING M1-M4); D1-D7 win.
+// Shot object contract + the kit K: header of tk.mjs. Every shot fn gets (u, x), u = seconds into the framing, x.K = kit, x.t = T (1x time).
+// MISSING fallbacks used here: M1 (4b marks) = TC.prints rotated, M2 (lying seen along the bed) = the specced seated fallbacks, M3 (ladle tween) = crossfade, M4 = the 12a/12b/12c split.
+// Own helpers only: nothing is chosen here that the spec did not decide (caption splits + caption y are the one free thing: the spec blocks have no CAP line).
+export const shots = [];
+const push = (s) => shots.push(s);
+const PI = Math.PI;
+const eo = (v) => 1 - (1 - Math.max(0, Math.min(1, v))) ** 2;   // ease-out
+const ei = (v) => Math.max(0, Math.min(1, v)) ** 2;               // ease-in
+const cap = (y, ph, o = {}) => ({ x: 540, y, width: 940, ph, ...o });
+// a TP figure whose head is registered as a face (page px) for the caption check
+const faceOf = (K, ch, p, at, r) => { const j = K.TP.joints(ch, p, at).Jp; K.face(j.head[0], j.head[1], r ?? 13.8 * at.u); };
+// the eye pair with a closing lid (TC.eyes blinks by itself on the clock only): bl 1 closed .. 0 open
+const eyesLid = (K, c, st, bl) => {
+  const gap = st.gap ?? 330, disc = st.disc ?? 44, M = K.LK.M;
+  let s = K.TC.eyes(c, { ...st, blink: false }, K.T);
+  if (bl > 0) [-1, 1].forEach((sd, i) => { const ex = c.x + sd * gap / 2, ey = c.y + (i ? 3 : 0);
+    s += `<ellipse cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" rx="${(disc * 0.62).toFixed(1)}" ry="${Math.max(1.5, disc * 0.62 * bl).toFixed(1)}" fill="${M.socket}"/>`; });
+  return s;
+};
+// the hanging foot of the UNDER views: asleep_foot {k, curl 1}; the lib's curl 1 ignores k, so "foot pulled up" = the R leg lerped to the L leg's curled tuck (k 0 hang -> k 1 up)
+const footPose = (K, k, t) => {
+  const hang = K.TP.pose("girl", "asleep_foot", t, { k: 0, curl: 1 }), up = { ...hang, legs: { ...hang.legs, R: hang.legs.L } };
+  return K.mixPose(hang, up, k);
+};
+// place the figure so a joint lands on a page point (D3's method: from the pose's own joints, never by eye)
+const putFoot = (K, ch, p, a0, where) => {
+  const j0 = K.TP.joints(ch, p, { ...a0, x: 0, y: 0 }), LG = j0.R.legs.R, q = where.toe ? j0.R.px(LG.toe) : j0.Jp[where.joint ?? "ankleR"];
+  return { ...a0, x: where.x - q[0], y: where.y - q[1] };
+};
+
+// ====================================================================== SHOT 1   0.00-2.30  (D3: frame 0 = hFrame0; the arm unfolds to the same final pose, claws CG under the toes)
+const ARM_END = { e: [81, -166], w: [253, -296] }, ARM_ST = { k: 21, rot: -62, th: 1 };
+const s1 = (u, x) => {
+  const { K } = x, E = K.E, lin = K.lin;
+  const f = K.frame0Parts({ threat: 0.45, quiet: true });
+  // end spread .7 / curl .15: the final wrist is shifted so the middle claw tip lands exactly CG under the toe (D3), as the frame-0 arm does
+  const tipEnd = K.TC.handTip({ x: f.ac.x + ARM_END.w[0], y: f.ac.y + ARM_END.w[1] }, { ...ARM_ST, spread: 0.7, curl: 0.15 }), d = [f.toe[0] - tipEnd[0], f.toe[1] + 45 - tipEnd[1]];
+  const e = E((u - 0.4) / 1.5);   // 0.40-1.90 the arm unfolds
+  const W0 = [40, -120], E0 = [ARM_END.e[0] * 40 / ARM_END.w[0], ARM_END.e[1] * -120 / ARM_END.w[1]];   // 0.00-0.40 only the claw tips show above the black: wrist = emergence + (40,-120); elbow scaled with it
+  const pts = [[K.lerp(E0[0], ARM_END.e[0] + d[0] * 0.5, e), K.lerp(E0[1], ARM_END.e[1] + d[1] * 0.5, e)], [K.lerp(W0[0], ARM_END.w[0] + d[0], e), K.lerp(W0[1], ARM_END.w[1] + d[1], e)]];
+  const spread = K.lerp(0.3, 0.7, e);
+  const curl = u < 1.9 ? K.lerp(0.3, 0.1, e) : u < 2.1 ? K.lerp(0.1, 0.35, E((u - 1.9) / 0.2)) : K.lerp(0.35, 0.15, E((u - 2.1) / 0.2));   // 1.90-2.30 one flex, 0.1 -> .35 -> .15
+  const arm = K.TC.arm0(f.ac, { ...f.st, pts, spread, curl, glint: 1, owner: "tok" }, x.t);
+  faceOf(K, f.ch, f.p, f.at);
+  return K.page(f.r.back + f.r.moon + arm + f.G() + f.r.front + f.hang() + f.r.light + K.fin());
+};
+push({ id: "1", at: 0.00, end: 2.30, fn: s1, cap: cap(1690, "Never let your foot|hang off the bed.", { x: 700, width: 700 }),
+  cam: (u, x) => { const w = x.K.lin(u / 2.30); return { z: 1.0 + 0.10 * w, cx: 400 - 70 * w, cy: 1100 + 50 * w }; } });
+
+// ====================================================================== SHOT 2a / 2b   2.30-4.00 / 4.00-5.60   (TS UNDER NIGHT .45; eyes + hand; the foot hangs from the hem)
+const FOOT2 = { x: 600, y: 380 };   // spec: the hanging ankle at ~(600,380), below the hem; placed from the pose's own joints
+const s2 = (u, x) => {
+  const { K } = x, E = K.E, T = x.t, TC = K.TC;
+  const r = K.lay(K.TS, "UNDER", { state: "NIGHT", threat: 0.45, bricksOut: 0 });
+  const ch = K.TP.girl({ light: "NIGHT", t: T }), up = E((T - 4.90) / 0.40), p = footPose(K, up, T);
+  const a0 = { u: 20, owner: "girl-asleep_foot", flip: true, rot: -90 }, at = putFoot(K, ch, footPose(K, 0, 0), a0, FOOT2);
+  const j = K.TP.joints(ch, p, at), LG = j.R.legs.R, toe = j.R.px(LG.toe);
+  // eyes: closed (lid 1) until 2.70, then open in 3 frames; pupils track up 12 px over 2.70-4.00; the hand rises 900 -> 820 in 2a
+  const bl = T < 2.70 ? 1 : 1 - K.lin((T - 2.70) / 0.1), look = [0, -12 * K.lin((T - 2.70) / 1.30)];
+  const eyes = eyesLid(K, { x: 540, y: 1150 }, { gap: 330, disc: 44, socket: 88, vis: 1, halo: 0.25, look }, bl);
+  // hand: 2a wrist y 900 -> 820 (E); 2b 4.00-4.90 fingers stretch spread .4 -> .8, claw tip to 30 px under her toe; 5.30-5.60 the claws snap shut on air
+  const st0 = { k: 20, rot: -90, hk: 1, glint: 1, vis: 1, owner: "tok" };
+  const w2a = [640, K.lerp(900, 820, E((T - 2.30) / 1.70))], se = E((T - 4.00) / 0.90), spread = K.lerp(0.4, 0.8, se);
+  const curl = T < 5.30 ? K.lerp(0.3, 0.1, se) : K.lerp(0.1, 0.9, K.lin((T - 5.30) / 0.10));
+  const tip820 = TC.handTip({ x: 640, y: 820 }, { ...st0, spread: 0.8, curl: 0.1 }), wEnd = [640 + (toe[0] - tip820[0]) * 0, 820 + (toe[1] + 30 - tip820[1])];
+  const w = T < 4.00 ? w2a : [K.lerp(640, wEnd[0], se), K.lerp(820, wEnd[1], se)];
+  const hand = TC.hand({ x: w[0], y: w[1] }, { ...st0, spread, curl }, T);
+  faceOf(K, ch, p, at);
+  return K.page(r.back + r.moon + eyes + K.TP.drawFigure(ch, p, at) + hand + r.front + r.light + K.fin());
+};
+push({ id: "2a", at: 2.30, end: 4.00, fn: s2, cap: cap(1690, "In South Africa...|the Tokoloshe|is under it."),
+  cam: (u) => ({ z: 1.00 + 0.08 * u / 1.70, cx: 540 + 20 * u / 1.70, cy: 900 - 40 * u / 1.70 }) });
+push({ id: "2b", at: 4.00, end: 5.60, fn: s2, cap: cap(1690),
+  cam: (u) => ({ z: 1.30 + 0.08 * u / 1.60, cx: 620, cy: 700 - 40 * u / 1.60 }) });
