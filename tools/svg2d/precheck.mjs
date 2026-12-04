@@ -32,7 +32,7 @@ const speed = +(o.speed || 1), POSTED = POSTED_SPEED;
 const run = (name, cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20 });
   const text = ((r.stdout || "") + (r.stderr || "")).trim();
-  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|headcheck|handcheck|contactcheck|cutcheck|soundcheck)\b/.test(l)).length };
+  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|legcheck|headcheck|handcheck|contactcheck|cutcheck|soundcheck)\b/.test(l)).length };
 };
 // sound: an audio stream that is not silent (ffprobe + ffmpeg volumedetect; no audio = FAIL)
 function soundcheck(video) {
@@ -54,6 +54,8 @@ const steps = [
   run("headcheck", "node", [join(here, "headcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   // hands (3 Dec 2026, Sol's most common kind, 36 %): a hand with no arm, fingers at the frame edge, size, wrist bend, hand in a face, pops
   run("handcheck", "node", [join(here, "handcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
+  // legs and feet (4 Dec 2026, Tokoloshe): knee bent backwards, toes up, foot backwards, body not over its feet, leg ratio / length, pops
+  run("legcheck", "node", [join(here, "legcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   // contacts (3 Dec 2026, 33 % of Sol items + sliding feet 13 %): grip gaps, floating / sinking / sliding props, planted feet that float or slide
   run("contactcheck", "node", [join(here, "contactcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   // continuity across cuts (3 Dec 2026, pops at cuts 25 %: CUT_POP only sees one-frame spikes): holder, state, gone / new props, hand pose and reach, head tilt
