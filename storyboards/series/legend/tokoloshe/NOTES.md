@@ -3,6 +3,19 @@
 ## STATE part 6 (thread "Finish Tokoloshe board and render", 4 Dec from 15:43 Berlin; builders append R2-*/B-* bullets here)
 - R2-S S12 PASS (combined-sheets.mjs hGogo): creature crouch side k 7.8, look dy -35 (head thrown up), tilt -7 + dy 60 so the feet sit on the tilted blanket; jaw gap 189 px (TC.measure), body 562 px on screen (tail off-frame left), snout over her chest; gogo drawn LAMP-lit, rot 85, 25 px up so her face clears the blanket flap (face region L 33 %, cell 26.8 %). Env knobs GK GX GDY GL GT GY GR GLI. S3 (frame 0) waits for "S3 go" after R2-P P1.
 - DIRECTOR part 6: SHOT-SPEC.md joined (A+B, decisions D1-D7 on top, no trims: 96.20 s 1x = 89.07 posted). Fix round 2 = FIX-ROUND-2.md (R2-P people leg curl + items 7/8, R2-S item 12 then S3 frame 0 on go, R2-C items 4/10). Board = BOARD-BRIEF.md (tk.mjs infra + P2, P1, P3, mix). Max 3 builders at once.
+- DIRECTOR part 6 HAND-OFF (~16:05 Berlin, report at 165k; PART 7 starts HERE): DONE: B-INFRA tk.mjs + tk-render/still/strip (fcd0e48: farm --dry
+  3 chunks, no gaps, 33 lines load, kit frame0/hero/gogoBed/nest render; missing parts = grey placeholders); R2-P P1 hanging-leg curl (8d0cca4);
+  R2-S S12 gogo cell (7c8d4e8: jaw gap 189 px, body 562 px, gogo face L 33 %).
+  RUNNING in the part-6 container at hand-off (each commits + pushes + appends its own bullet here): R2-P (people items 7, 8), R2-S (S3 frame 0 after
+  "S3 go" + switch hHero to the off-front q3 pose per D2: hHero in combined-sheets still used view "front"), B-P2 (tk-p2.mjs shots 13-24).
+  PART 7: git pull; read the R2-P / R2-S / B-P2 bullets (if one is missing after ~30 min, check git log for its commits and relaunch the rest from
+  FIX-ROUND-2.md / BOARD-BRIEF.md). Launch as slots free (max 3 at once, count part-6 ones still pushing): B-P3 (shots 25-36), R2-C (creature items
+  4 + 10), B-P1 (shots 1-12, AFTER R2-S S3 lands: frame 0 copies hFrame0), B-MIX. Then precheck per part, one half-size still sheet per part,
+  numbered fixes (max 1 round), farm render 1x (farm.mjs tk.mjs --name tokoloshe --extra out/legend-tokoloshe/voice), mux mix, speed.mjs 1.08x,
+  delivery (folklore post pack, one subtitled version, SOUND.md timestamps for Jonny's ear, L24 listen once, snout note: Fable kept the snout ~2x the
+  locked r2 length so the creature does not read as a face = departure from Jonny's "Use these"), improvement loop. Covers: separate short thread.
+  Infra notes for part builders: spec blocks have no CAP line (caption >= 30 px clear of every K.face); K.lay gives r.moon; print view anchors from r.A.
+  Lesson: a PreToolUse hook refuses any bash command containing the text "sleep N", even inside a heredoc brief: write briefs with Write.
 
 ## STATE part 5 (T4 round 4, Opus senior builder, 4 Dec; stopped at the 120k context cap after item 2)
 - F2 people (Sonnet, stopped at the 120k cap): f20db46 item 6 PASS (asleep_foot curl: spine 22 in plane via `side`, forearm under cheek, default curl 0 unchanged; fan bend 22 + R leg hip 55/knee 80; snatch head up, eyes open, open spread hand, L hand on mattress corner; sheet mattress edges under the body). Item 7 PARTIAL (next commit): new girl pose `caught` (torso 35 deg back in gogo's lap), held/shake_gogo knees tucked; pair shake reads tucked, but catch/hold/hug still show the girl's shin + foot ~7 u below the mattress line (raise hip 128 -> 140 / knee, or move the lap point), gogo `catch` hands still aim forward (give px like `hold`), gogo `asleep` hand-on-chest NOT done. Item 8 NOT started (DARK/MOON limbs keep skin fill, rim 1 u, shin 6-7 u, forearm 5 u: rimSvg/limbPts/tube in the people lib). people-sheets.mjs `one` takes O='{json}' + BED for debug.
