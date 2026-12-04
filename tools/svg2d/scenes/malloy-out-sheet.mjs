@@ -9,11 +9,11 @@ import { mkdirSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
 export const FPS = 30, DUR = 60, W = 1080, H = 1920;
-const { CAM, street, cabInside, snowPark, snowFall, snowAll, breath, headBeams, drawHat, hatPath, dolly, keyed, travelStreaks, CABS44, PM } = M;
+const { CAM, parkSol, PARKLIPS, streetSol, street, cabInside, snowPark, snowFall, snowAll, breath, headBeams, drawHat, hatPath, dolly, keyed, travelStreaks, CABS44, PM } = M;
 const f30 = (t) => Math.round(t * 30);
-const C4 = (t) => {
-  const f = f30(t), K0 = CAM.C4, K = dolly(K0, keyed([[0, 0], [27, 0.012], [54, 0.028]], f), vadd(K0.C, K0.f, 3.5)), dx = keyed([[0, 0], [7, 49], [14, 145]], f), bm = headBeams(f);
-  return street(K, t, { cab: { at: CABS44, lamps: 0, dx }, smoke: 1 }) + snowFall(t, "far", { drift: [-45, 165], period: 1.8 }) + snowFall(t, "mid", { drift: [-45, 165], period: 1.8, lit: bm.polys }) + bm.svg + drawHat(f) + travelStreaks(f) + snowFall(t, "near", { drift: [-45, 165], period: 1.8, lit: bm.polys });
+const C4 = (t, dxs) => {
+  const f = f30(t), dx = dxs ?? keyed([[0, 0], [7, 49], [14, 145]], f), bm = headBeams(f);
+  return streetSol(f, { dx, push: keyed([[0, 0], [27, 0.012], [54, 0.028]], f) }) + snowFall(t, "far", { drift: [-45, 165], period: 1.8 }) + snowFall(t, "mid", { drift: [-45, 165], period: 1.8, lit: bm.polys }) + bm.svg + drawHat(f) + travelStreaks(f) + snowFall(t, "near", { drift: [-45, 165], period: 1.8, lit: bm.polys });
 };
 const vadd = (a, b, k) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const MIKE = { at: [0.4, 0, 38], pose: "walk", sway: 0.1 };
@@ -25,11 +25,12 @@ export const SHOTS = [
   { id: "C2", name: "C2 mirror (S42)", ts: [0.2, 1.2], f: (t) => cabInside(CAM.C2, t, { beam: keyed([[0, 0], [1, 1]], t) }) + snowFall(t, "mid", { drift: [-24, 90], period: 1.8 }) },
   { id: "C3", name: "C3 ahead of Mike (S43)", ts: [0.5, 1.5], f: (t) => street(CAM.C3, t, { mike: { at: [0.4, 0, 38], pose: "walk", sway: 0.15 * Math.sin(t * 2.4) }, cab: { at: [-2.2, 0, 11], lamps: 1, shafts: 1 } }) + snowAll(t, { drift: [-45, 165], period: 1.8 }) },
   { id: "C4", name: "C4 hat (S44)", ts: [0, 0.23, 0.7, 1.13, 1.8], f: C4 },
+  { id: "C4S", name: "C4S Sol key pose (S44 reference: hat key frame 21, tail unshifted)", ts: [0.7], f: (t) => C4(t, 0) },
   { id: "C5", name: "C5 hat down (S45)", ts: [0.5], f: (t) => street(CAM.C5, t, { cab: null, extra: [{ at: [1.2, 0, 42.6], svg: "" }] }) + snowAll(t, { drift: [-45, 165], period: 1.8 }) },
   { id: "D0", name: "D0 drop (S31)", ts: [0.5], f: (t) => park(CAM.D0, t, breath(t, lipsD3(CAM.D0))) },
   { id: "D1", name: "D1 chest (S32)", ts: [0.5], f: (t) => park(CAM.D1, t) },
   { id: "D2", name: "D2 low bucket (S33)", ts: [0.3, 1.6], f: (t) => park(CAM.D2, t, "", { bucket: { tip: keyed([[0, 0.2], [0.8, 1]], t), ice: keyed([[0.8, 0.05], [1.6, 1]], t) } }) },
-  { id: "D3", name: "D3 Sol 3 (S34)", ts: [0, 0.6, 1.2, 1.9], f: (t) => { const K = dolly(CAM.D3, keyed([[0, 0], [45, 0.012], [90, 0.026]], f30(t)), [-0.7, 0.35, 2.4]); return park(K, t, breath(t, lipsD3(K), { k: 0.7 })); } },
+  { id: "D3", name: "D3 Sol 3 (S34, flat Sol composition)", ts: [0, 0.6, 1.2, 1.9], f: (t) => parkSol(t, { push: keyed([[0, 0], [45, 0.012], [90, 0.026]], f30(t)) }) + snowAll(t) + breath(t, PARKLIPS, { k: 0.7 }) },
   { id: "D4", name: "D4 lashes (S35)", ts: [0.5], f: (t) => park(CAM.D4, t, breath(t, lipsD3(CAM.D4), { k: 0.45 })) },
 ];
 export const draw = (t) => { const i = Math.floor(t / 100 + 1e-6), sh = SHOTS[i]; return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#25304f"/>${sh.f(t - i * 100)}</svg>`; };
@@ -43,7 +44,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &
   mkdirSync(`${OUT}/raw`, { recursive: true }); mkdirSync(`${OUT}/fin`, { recursive: true });
   // 1. the list of frames: [name, t]
   const jobs = []; SHOTS.forEach((s, i) => { if (only && !only.includes(s.id)) return; s.ts.forEach((t, k) => jobs.push([`${s.id}-${k}`, i * 100 + t])); });
-  const strips = [["hat", 4, 1.8, 12], ["snow", 9, 2.0, 12]]; for (const [nm, idx, dur, fps] of strips) if (!only || only.includes(SHOTS[idx].id)) for (let k = 0; k <= Math.floor(dur * fps); k++) jobs.push([`strip-${nm}-${String(k).padStart(2, "0")}`, idx * 100 + k / fps]);
+  const noStrip = process.argv.includes("--nostrip"), strips = noStrip ? [] : [["hat", 4, 1.8, 12], ["snow", 10, 2.0, 12]]; for (const [nm, idx, dur, fps] of strips) if (!only || only.includes(SHOTS[idx].id)) for (let k = 0; k <= Math.floor(dur * fps); k++) jobs.push([`strip-${nm}-${String(k).padStart(2, "0")}`, idx * 100 + k / fps]);
   const finish = (names, tag) => {   // names: array of raw png paths -> finished pngs (oldcel-finish over a frame sequence)
     const seq = `${OUT}/seq-${tag}`; mkdirSync(seq, { recursive: true }); names.forEach((p, i) => copyFileSync(p, `${seq}/s${String(i).padStart(3, "0")}.png`));
     sh("ffmpeg", ["-v", "error", "-y", "-framerate", "12", "-i", `${seq}/s%03d.png`, "-c:v", "libx264", "-crf", "10", "-pix_fmt", "yuv420p", `${OUT}/raw-${tag}.mp4`]);
@@ -64,6 +65,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href &
   sheet(sheetKeys(["C"]), `${OUT}/street-sheet.png`, 6, ""); sheet(sheetKeys(["D"]), `${OUT}/park-sheet.png`, 6, "");
   for (const [nm] of strips) { const ks = Object.keys(fin).filter((k) => k.startsWith(`strip-${nm}`)); if (ks.length) py("import sys;from PIL import Image as I;o=sys.argv[1];ks=sys.argv[2:];w,h=180,320;c=9;rows=(len(ks)+c-1)//c;S=I.new('RGB',(c*w,rows*h))\nfor i,k in enumerate(ks):\n S.paste(I.open(k).convert('RGB').resize((w,h)),((i%c)*w,(i//c)*h))\nS.save(o)", `${OUT}/${nm}-strip.png`, ...ks.map((k) => fin[k])); }
   const sol = `${root}/storyboards/series/crime/malloy/design/sol`, cmp = (mine, theirs, out) => py("import sys;from PIL import Image as I;a=I.open(sys.argv[1]).convert('RGB');b=I.open(sys.argv[2]).convert('RGB');H=1100;a=a.resize((round(a.width*H/a.height),H));b=b.resize((round(b.width*H/b.height),H));S=I.new('RGB',(a.width+b.width+20,H),'#101420');S.paste(a,(0,0));S.paste(b,(a.width+20,0));S.save(sys.argv[3],quality=88)", mine, theirs, out);
-  if (fin["D3-0"]) cmp(fin["D3-0"], `${sol}/malloy-3-snow.png`, `${OUT}/compare-S34.jpg`); if (fin["C4-1"]) cmp(fin["C4-1"], `${sol}/malloy-4-hat.png`, `${OUT}/compare-S44.jpg`);
+  const ov = (mine, theirs, out) => py("import sys;from PIL import Image as I;a=I.open(sys.argv[1]).convert('RGB').resize((1080,1920));b=I.open(sys.argv[2]).convert('RGB').resize((1080,1920));I.blend(a,b,0.5).resize((540,960)).save(sys.argv[3],quality=88)", mine, theirs, out);
+  if (fin["D3-0"]) ov(fin["D3-0"], `${sol}/malloy-3-snow.png`, `${OUT}/overlay-S34.jpg`); if (fin["C4S-0"]) ov(fin["C4S-0"], `${sol}/malloy-4-hat.png`, `${OUT}/overlay-S44.jpg`);
+  if (fin["D3-0"]) cmp(fin["D3-0"], `${sol}/malloy-3-snow.png`, `${OUT}/compare-S34.jpg`); if (fin["C4S-0"]) cmp(fin["C4S-0"], `${sol}/malloy-4-hat.png`, `${OUT}/compare-S44.jpg`);
   console.log(JSON.stringify(meas)); console.log("wrote", OUT);
 }

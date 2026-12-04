@@ -24,7 +24,7 @@
 //   Everything with a ground contact gets a castShadow-style flat shadow at the contact.
 // Ink: figure 6 / near props 4-5 / inner 3 / far set 2 (BUILD-PROMPTS). Ink colour is set per call and restored (PAL.ink is
 // never left changed): #29314A street, #26314D park.
-import { PAL, n, lerp, clamp, mix, shade, rng, pp, ell, g, ink, shape, poly, ticks, dots, dashRow, glint, shadowPoly, setInk } from "./oldcel.mjs";
+import { PAL, n, lerp, clamp, mix, shade, rng, pp, ell, g, ink, shape, poly, ticks, dots, dashRow, glint, shadowPoly, setInk, smooth } from "./oldcel.mjs";
 import { mkCam, toCam, scrK, proj, P3, L3, onScr, pth, h2, cen, vsub, vdot, vnorm, vadd, face3, line3, card } from "./oldcel3d.mjs";
 export { mkCam, proj, P3, toCam };
 const D2R = Math.PI / 180;
@@ -440,3 +440,239 @@ function bowlerFlat(c = {}) {   // placeholder bowler, design px: crown 141 x 11
 export function drawHat(f, o = {}) { const h = hatPath(f); return INK(PM.inkS, () => `<g transform="translate(${n(h.x)} ${n(h.y)}) rotate(${n(h.roll)})">${(o.drawBowler || bowlerFlat)({ roll: h.roll, squash: h.squash, k: 1 })}</g>`); }
 // travel streaks + flare flecks near the escaping tail (S44)
 export function travelStreaks(f) { return [[820, 1120, 36], [880, 1190, 28], [770, 1250, 22]].map(([x, y, L], i) => ink([[x, y], [x + L, y + 2]], { w: 5, seed: 3800 + i, col: "#dfe8f6", op: 0.8 * clamp(1 - f / 40) })).join(""); }
+
+// ================================================================ SOL HERO STILLS (4 Dec fix r1): S34 park + S44 street as FLAT screen-space layers at Sol's pixel coordinates
+// (director route change: no 3D camera fit for these two frames; every number below is a Sol design px, 1080 x 1920).
+//   parkSol(t, o)    o.push 0..0.03 (uniform scale about the focus (330,1300)) o.glow 1 o.drawMikeAt(ctx)->svg (ctx = {head:[245,1090], boots:[840,1760], hat:[160,1745], t}; default flat placeholder)
+//                    o.bucket {tip 0..1 (default 1 = tipped), ice 0..1}.  PARKLIPS = the lips (352,1108) for breath().
+//   streetSol(f, o)  o.dx px shift of the cab tail (S44, default 0 = Sol pose), o.push 0..0.03 (scale about the hat apex (590,440)). Beams, hat, flakes and streaks stay separate movers.
+//   Shared: solTree(spec, band) draws a bare tree (thick trunk, tapering forking limbs, one continuous snow ridge riding each limb with a hard #8EA4C8 underside).
+export const PARKLIPS = [352, 1108];
+const rr = (seed) => rng(seed * 17 + 3);
+const pushG = (s, k, fx, fy) => (k ? `<g transform="translate(${n(fx)} ${n(fy)}) scale(${(1 + k).toFixed(4)}) translate(${n(-fx)} ${n(-fy)})">${s}</g>` : s);
+function limbS(pts, w0, w1, step = 8) {
+  const d = smooth(pts, false, step), N = d.length, L = [0], out = []; for (let i = 1; i < N; i++) L[i] = L[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]);
+  for (let i = 0; i < N; i++) { const a = d[Math.max(0, i - 1)], b = d[Math.min(N - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m; const u = L[i] / (L[N - 1] || 1); out.push({ x: d[i][0], y: d[i][1], u, nx: -ty, ny: tx, w: lerp(w0, w1, Math.pow(u, w0 > 14 ? 1.25 : 0.85)) }); }
+  return out;
+}
+const bandP = (S, a, b, pad = 0) => S.map((p) => [p.x + p.nx * (p.w * a - pad), p.y + p.ny * (p.w * a - pad)]).concat(S.slice().reverse().map((p) => [p.x + p.nx * (p.w * b + pad), p.y + p.ny * (p.w * b + pad)]));
+const fillP2 = (pts, fill, extra = "") => `<path d="${pth(pts)}Z" fill="${fill}" ${extra}/>`;
+// snow ridge riding on top of a limb: continuous cap along the branch, hard #8EA4C8 underside band, inked
+function capRidge(S, h, u0, u1, seed, w = 3) {
+  const r = rr(seed), P = S.filter((p) => p.u >= u0 && p.u <= u1); if (P.length < 3 || h < 2) return "";
+  const top = [], bot = [], sh = [];
+  P.forEach((p) => { const v = (p.u - u0) / (u1 - u0), env = Math.pow(Math.sin(Math.PI * clamp(v)), 0.55), lump = 0.82 + 0.22 * Math.sin(v * 15 + seed) + 0.1 * (r() - 0.5), c = Math.max(1.6, h * env * lump), vt = p.w * 0.5 / Math.max(0.4, Math.abs(p.ny));
+    top.push([p.x, p.y - vt - c]); bot.push([p.x, p.y - vt * 0.55]); sh.push([p.x, p.y - vt * 0.55 - (0.3 * c + 0.3 * vt + 1.5)]); });
+  const full = top.concat(bot.slice().reverse()), under = sh.concat(bot.slice().reverse());
+  return fillP2(full, PM.snowL) + fillP2(under, PM.snowS) + ink(full, { closed: true, raw: true, w, seed: seed + 1 });
+}
+function addTwigs(out, x, y, ang, len, w, depth, seed, cap) {
+  const r = rr(seed), ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+  out.push({ p: [[x, y], [(x + ex) / 2 + (r() - 0.5) * len * 0.2, (y + ey) / 2 + (r() - 0.5) * len * 0.2], [ex, ey]], w: [w, Math.max(2.4, w * 0.6)], cap: cap && len > 16 ? Math.max(4, len * 0.2) : 0, tw: 1 });
+  if (depth > 0) for (const sd of [-1, 1]) addTwigs(out, ex, ey, ang + sd * (0.5 + 0.3 * r()), len * (0.6 + 0.12 * r()), w * 0.58, depth - 1, seed * 3 + sd + depth, cap);
+}
+// spec: { trunk:[pts], w:[w0,w1], limbs:[{p,w:[a,b],cap,u0,u1,tw}], depth, tlen, seed, ink }  band 0 near / 1 mid / 2 far
+function solTree(T, band) {
+  const col = mix(PM.branch, PM.sky, [0, 0.1, 0.3][band]), colS = mix(PM.branchS, PM.sky, [0, 0.1, 0.25][band]), lw = [4, 3, 2][band], all = [{ p: T.trunk, w: T.w, cap: 0 }, ...T.limbs], tw = [];
+  T.limbs.forEach((l, i) => { if (l.tw === false) return; const e = l.p[l.p.length - 1], q = l.p[l.p.length - 2], a = Math.atan2(e[1] - q[1], e[0] - q[0]), r = rr(T.seed + i * 5);
+    for (const sd of [-1, 1]) addTwigs(tw, e[0], e[1], a + sd * (0.45 + 0.3 * r()), (T.tlen ?? 34) * (0.9 + 0.5 * r()), Math.max(4, l.w[1] * 1.15), T.depth ?? 1, T.seed * 7 + i * 3 + sd, band < 2); });
+  const items = all.concat(tw).map((l, i) => ({ ...l, S: limbS(l.p, l.w[0], l.w[1], 8), i })), pad = lw * 0.6; let s = "";
+  for (const l of items) s += fillP2(bandP(l.S, -0.5, 0.5, pad), PM.inkP);
+  for (const l of items) { s += fillP2(bandP(l.S, -0.5, 0.5), col); if (l.w[0] > 14) s += fillP2(bandP(l.S, 0.1, 0.5), colS); }
+  const tr = items[0]; if (T.w[0] > 30) { const r = rr(T.seed + 99); for (let k = 0; k < Math.round(T.w[0] / 14); k++) { const p = tr.S[Math.floor((0.08 + 0.8 * r()) * (tr.S.length - 1))], o = (r() - 0.45) * p.w * 0.8, len = 24 + r() * 40; s += ink([[p.x + p.nx * o, p.y + p.ny * o], [p.x + p.nx * o + (r() - 0.5) * 6, p.y + p.ny * o - len]], { w: 3 + r() * 2, seed: T.seed * 50 + k, col: colS, taper: 0.4 }); } }
+  for (const l of items) if (l.cap) s += capRidge(l.S, l.cap * [1, 1.5, 1.3][band], l.u0 ?? 0.05, l.u1 ?? 0.97, T.seed * 11 + l.i, lw);
+  return s;
+}
+const PTREES = {
+  big: { seed: 21, trunk: [[85, 890], [80, 700], [75, 540], [80, 400], [112, 300]], w: [200, 125], depth: 2, tlen: 46,
+    limbs: [{ p: [[120, 305], [190, 245], [290, 200], [410, 158], [540, 137], [640, 152], [700, 187]], w: [112, 20], cap: 40, u0: 0.12, u1: 0.98 }, { p: [[640, 152], [700, 122], [750, 108], [800, 100]], w: [20, 7], cap: 16 }, { p: [[700, 187], [770, 192], [832, 172]], w: [17, 6], cap: 15 },
+      { p: [[540, 137], [562, 80], [590, 28], [602, 0]], w: [30, 9], cap: 16, u0: 0.4 }, { p: [[190, 250], [250, 190], [310, 112], [350, 42], [382, 0]], w: [64, 22], cap: 18, u0: 0.5 }, { p: [[330, 250], [370, 220], [410, 190]], w: [20, 6], cap: 10 }, { p: [[100, 340], [66, 262], [34, 190], [0, 150]], w: [42, 12], cap: 12, u0: 0.35 }, { p: [[70, 200], [40, 128], [14, 84]], w: [20, 7], cap: 10 }] },
+  A: { seed: 41, trunk: [[432, 650], [430, 560], [428, 470], [432, 425]], w: [72, 44], depth: 2, tlen: 34,
+    limbs: [{ p: [[432, 440], [380, 385], [330, 350], [285, 330], [245, 315]], w: [32, 7], cap: 14 }, { p: [[436, 435], [480, 390], [530, 350], [565, 325], [600, 308]], w: [30, 7], cap: 14 }, { p: [[434, 430], [450, 360], [470, 300], [485, 245]], w: [26, 6], cap: 7, u0: 0.4 }, { p: [[500, 372], [514, 332], [506, 300]], w: [9, 4], cap: 0 }] },
+  B: { seed: 51, trunk: [[580, 650], [582, 560], [584, 490], [585, 466]], w: [42, 26], depth: 2, tlen: 30,
+    limbs: [{ p: [[585, 476], [545, 450], [510, 432], [490, 425]], w: [20, 5], cap: 9 }, { p: [[588, 472], [625, 446], [655, 432], [670, 430]], w: [18, 5], cap: 9 }, { p: [[586, 470], [580, 420], [578, 386], [582, 368]], w: [15, 5], cap: 5, u0: 0.4 }] },
+  C: { seed: 61, trunk: [[985, 652], [985, 560], [988, 470], [990, 400], [985, 332]], w: [58, 28], depth: 2, tlen: 34,
+    limbs: [{ p: [[988, 412], [950, 386], [915, 370], [880, 360]], w: [24, 6], cap: 13 }, { p: [[990, 372], [1030, 352], [1070, 332], [1090, 320]], w: [22, 6], cap: 13 }, { p: [[985, 338], [955, 302], [935, 272], [925, 264]], w: [17, 5], cap: 7 }, { p: [[987, 322], [995, 272], [1002, 240]], w: [17, 5], cap: 6, u0: 0.3 }, { p: [[990, 304], [1040, 286], [1076, 266]], w: [13, 5], cap: 8 }] },
+  D: { seed: 71, trunk: [[245, 566], [245, 500], [246, 452]], w: [18, 10], depth: 1, tlen: 22, limbs: [{ p: [[246, 458], [216, 432], [194, 432]], w: [9, 3], cap: 5 }, { p: [[246, 458], [280, 436], [330, 440]], w: [9, 3], cap: 6 }, { p: [[246, 452], [241, 412], [236, 400]], w: [8, 3], cap: 0 }] },
+  E: { seed: 81, trunk: [[520, 596], [520, 540], [522, 504]], w: [15, 8], depth: 1, tlen: 20, limbs: [{ p: [[522, 508], [496, 492], [480, 492]], w: [8, 3], cap: 5 }, { p: [[522, 508], [550, 496], [562, 506]], w: [8, 3], cap: 5 }, { p: [[522, 504], [520, 472]], w: [7, 3], cap: 0 }] },
+};
+// a snow bank as ONE flat shape: lit snow + one clean #8EA4C8 crescent on the lower-right, inked
+function bankSol(cx, cy, rx, ry, seed, o = {}) {
+  const r = rr(seed), N = 14, pt = (k, dx = 0, dy = 0) => Array.from({ length: N }, (_, i) => { const a = i / N * 6.2832, j = 1 + (r() - 0.5) * 0.16; return [cx + dx + Math.cos(a) * rx * k * j, cy + dy + Math.sin(a) * ry * k * (0.5 + 0.5 * (Math.sin(a) < 0 ? 1 : 1.0)) * j]; }), outer = pt(1), id = uid("bk");
+  const inner = outer.map(([x, y]) => [x - rx * 0.16 * (o.sh ?? 1) - 0, y - ry * 0.34]); const d = smooth(outer, true, 12);
+  return `<clipPath id="${id}"><path d="${pth(d)}Z"/></clipPath><path d="${pth(d)}Z" fill="${o.lit || PM.snowL}"/><path d="${pth(d)}Z${pth(smooth(inner, true, 12))}Z" fill="${PM.snowS}" fill-rule="evenodd" clip-path="url(#${id})"/>` + ink(d, { closed: true, raw: true, w: o.w ?? 3, seed, col: o.col });
+}
+function skylineSol() {
+  let s = ""; const B = [[290, 522, 118, 86, 0], [372, 508, 128, 100, 1], [590, 520, 120, 92, 2], [650, 514, 118, 98, 3], [878, 498, 112, 118, 4], [1000, 478, 100, 140, 5], [150, 548, 70, 62, 6]];
+  B.forEach(([x, y, w, h, i]) => { const col = mix(i % 2 ? PM.brickS : "#4c3a4a", PM.sky, 0.4); s += shape(pp(x, y + h, x, y, x + w, y, x + w, y + h), col, { seed: 4000 + i, w: 2 }) + (i % 2 ? shape(pp(x + w * 0.62, y, x + w * 0.62, y - 22, x + w * 0.62 + 18, y - 22, x + w * 0.62 + 18, y), col, { seed: 4010 + i, w: 2 }) : "")
+    + shape(pp(x - 4, y + 2, x + 6, y - 9, x + w - 6, y - 9, x + w + 4, y + 2, x + w * 0.5, y + 7), PM.snowL, { seed: 4020 + i, w: 2 });
+    for (let k = 0; k < 4; k++) { const wx = x + 12 + (k % 2) * (w * 0.42) + h2(i, k) * 6, wy = y + 18 + Math.floor(k / 2) * 30 + h2(i, k, 4) * 6; if (wy > y + h - 20) continue; s += poly(pp(wx, wy, wx + 14, wy, wx + 14, wy + 20, wx, wy + 20), h2(i, k, 9) < 0.5 ? PM.winLit : PM.blueWin, { seed: 4030 + i * 5 + k, w: 1.6, over: 0 }); } });
+  return s;
+}
+function benchSol() {
+  const W = PM.bench, Ws = shade(PM.bench, 0.4), IR = PM.iron; let s = "";
+  s += `<path d="${pth(pp(205, 790, 300, 770, 520, 762, 560, 780, 400, 800, 270, 806))}Z" fill="${PM.snowS}" opacity="0.85"/>`;
+  const leg = (pts, w) => ink(pts, { w, seed: pts[0][0], col: IR, taper: 0.1 });
+  s += leg([[212, 705], [206, 760], [214, 792]], 13) + leg([[292, 725], [292, 765], [298, 792]], 12) + leg([[392, 745], [384, 770], [388, 782]], 11) + leg([[444, 722], [436, 758], [440, 768]], 10);
+  s += ink([[160, 688], [158, 706], [172, 720], [190, 716], [194, 700], [182, 692]], { w: 9, seed: 4101, col: IR, taper: 0.05 }) + ink([[170, 600], [160, 640], [166, 690]], { w: 11, seed: 4102, col: IR, taper: 0.05 });
+  s += poly(pp(186, 626, 388, 622, 391, 650, 190, 654), W, { seed: 4103, w: 4 }) + poly(pp(190, 657, 391, 653, 392, 682, 196, 686), W, { seed: 4104, w: 4 }) + shadowPoly(pp(300, 626, 388, 622, 392, 682, 300, 685), Ws);
+  s += poly(pp(206, 722, 462, 726, 460, 750, 210, 748), shade(W, 0.15), { seed: 4105, w: 4 }) + poly(pp(210, 722, 460, 728, 458, 740, 212, 738), Ws, { seed: 4106, w: 2, line: false });
+  s += shape(pp(215, 702, 248, 686, 400, 690, 458, 706, 462, 726, 380, 730, 290, 728, 228, 724), PM.snowL, { seed: 4107, w: 4, jit: 1 }) + shape(pp(232, 716, 290, 722, 380, 722, 450, 716, 460, 726, 380, 730, 290, 728, 228, 724), PM.snowS, { seed: 4108, line: false });
+  s += shape(pp(386, 668, 400, 650, 440, 650, 458, 664, 456, 686, 396, 690), PM.snowL, { seed: 4109, w: 4, jit: 1 }) + shape(pp(398, 682, 440, 680, 456, 674, 456, 686, 396, 690), PM.snowS, { seed: 4110, line: false });
+  s += shape(pp(150, 604, 156, 580, 230, 570, 330, 574, 376, 590, 378, 616, 300, 624, 206, 632, 160, 628), PM.snowL, { seed: 4111, w: 4, jit: 1 }) + shape(pp(206, 626, 300, 618, 378, 612, 376, 590, 378, 616, 300, 624, 206, 632, 160, 628), PM.snowS, { seed: 4112, line: false });
+  return s;
+}
+function lampSol(glow) {
+  const x = 825; let s = halo(x, 424, 160 * glow, PM.lamp, 0.8 * glow) + halo(x, 424, 80, "#fff3c4", 0.5 * glow);
+  s += `<path d="${pth(pp(x - 30, 644, x + 80, 636, x + 190, 646, x + 60, 668))}Z" fill="${PM.lamp}" opacity="${n(0.42 * glow)}" style="mix-blend-mode:screen"/>` + `<ellipse cx="${x - 40}" cy="648" rx="130" ry="17" fill="${PM.lamp}" opacity="${n(0.4 * glow)}" style="mix-blend-mode:screen"/>`;
+  s += shape(pp(808, 641, 812, 626, 838, 626, 842, 641), "#3a3342", { seed: 4200, w: 4 }) + ink([[825, 630], [825, 452]], { w: 9, seed: 4201, col: PM.inkP, taper: 0.02 }) + ink([[825, 630], [825, 452]], { w: 5, seed: 4202, col: "#3a3342", taper: 0.02 });
+  s += shape(ell(825, 580, 9, 5, 7), "#3a3342", { seed: 4203, w: 3 }) + shape(ell(825, 575, 8, 4, 7), PM.snowL, { seed: 4204, w: 2 });
+  s += shape(pp(806, 414, 814, 400, 825, 394, 836, 400, 844, 414), "#3d3646", { seed: 4205, w: 4 }) + shape(pp(809, 414, 842, 414, 838, 446, 812, 446), PM.lamp, { seed: 4206, w: 4 }) + shape(ell(825, 430, 8, 11, 8), "#fff3c4", { seed: 4207, line: false }) + shape(pp(816, 448, 834, 448, 825, 458), "#3d3646", { seed: 4208, w: 3 })
+    + shape(pp(812, 400, 818, 392, 832, 392, 838, 400, 825, 396), PM.snowL, { seed: 4209, w: 2 });
+  return s;
+}
+function trailsSol() {
+  const TR = [[[485, 940], [545, 845], [580, 785], [598, 738], [605, 698], [604, 668]], [[762, 910], [752, 832], [728, 792], [705, 752], [690, 716], [688, 684]], [[778, 668], [792, 690], [808, 712], [834, 736], [870, 752], [905, 768], [935, 792], [975, 828], [1045, 878]]];
+  let s = "";
+  TR.forEach((tr, ti) => { const S = limbS(tr, 1, 1, 6), tot = S.length - 1; for (let i = 0; i < 10; i++) { const xx = (i + 0.5) / 10, u = ti === 2 ? Math.pow(xx, 1.5) : 1 - Math.pow(1 - xx, 1.5), p = S[Math.min(tot, Math.round(u * tot))]; if (ti === 2 && false) continue;
+    const ty = ti === 2 ? 1 - u : u, yv = ti === 2 ? lerp(668, 878, u) : p.y, k = clamp((yv - 650) / 310), len = lerp(12, 84, Math.pow(k, 1.1)), wid = len * 0.46, side = i % 2 ? 1 : -1, off = side * len * 0.33, ang = Math.atan2(p.nx === undefined ? 1 : p.ny * -1, p.nx) ; const dx = -p.ny, dy = p.nx;
+    const cx = p.x + p.nx * off, cy = p.y + p.ny * off, a = Math.atan2(dy, dx) * 57.3; s += `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(a)})">` + shape(ell(0, 0, len * 0.5, wid * 0.5, 9), PM.snowS, { seed: 4300 + ti * 20 + i, w: len > 50 ? 3.5 : len > 25 ? 2.4 : 1.6, col: PM.snowR, jit: 0.4 }) + shape(ell(-len * 0.04, -wid * 0.12, len * 0.38, wid * 0.3, 8), mix(PM.snowS, PM.snowR, 0.5), { seed: 4400 + ti * 20 + i, line: false }) + `</g>`; } });
+  return s;
+}
+function mikeSol(c) {
+  let s = ""; const C = PM.mike, Cs = PM.mikeS, Hh = c.head;
+  s += `<path d="${pth(pp(10, 1700, 330, 1790, 420, 1840, 380, 1890, 40, 1880))}Z" fill="${PM.snowS}" opacity="0.8"/><path d="${pth(pp(520, 1900, 760, 1860, 1000, 1850, 1000, 1912, 560, 1912))}Z" fill="${PM.snowS}" opacity="0.8"/>`;
+  s += shape(pp(60, 1300, 110, 1236, 220, 1214, 330, 1214, 405, 1186, 500, 1214, 566, 1262, 700, 1372, 770, 1470, 790, 1560, 862, 1634, 902, 1704, 960, 1764, 940, 1832, 880, 1842, 790, 1812, 740, 1836, 650, 1882, 560, 1872, 500, 1812, 400, 1742, 300, 1692, 200, 1602, 120, 1522, 56, 1424), C, { seed: 4500, w: 6, jit: 1.5 })
+    + shape(pp(580, 1430, 680, 1410, 750, 1480, 772, 1556, 842, 1626, 872, 1690, 800, 1690, 700, 1610, 630, 1520), Cs, { seed: 4513, line: false })
+    + shape(pp(300, 1215, 400, 1190, 420, 1280, 360, 1340, 300, 1290), "#d9c2a0", { seed: 4501, w: 4 });
+  s += shape(ell(650, 1800, 82, 70, 10), PM.boot, { seed: 4502, w: 6 }) + shape(ell(892, 1752, 70, 92, 10), PM.boot, { seed: 4503, w: 6 }) + shape(pp(572, 1770, 600, 1744, 700, 1742, 722, 1770, 640, 1778), PM.snowL, { seed: 4504, w: 3 }) + shape(pp(830, 1700, 860, 1678, 940, 1690, 960, 1720, 890, 1724), PM.snowL, { seed: 4505, w: 3 });
+  s += shape(ell(292, 1560, 56, 48, 9), PM.pink, { seed: 4506, w: 6 }) + shape(ell(716, 1452, 52, 46, 9), PM.pink, { seed: 4507, w: 6 });
+  s += shape(pp(60, 1010, 120, 970, 200, 960, 270, 975, 350, 1010, 392, 1090, 388, 1170, 340, 1236, 250, 1244, 160, 1230, 100, 1180, 86, 1100), PM.pink, { seed: 4508, w: 6 }) + shape(ell(292, 1075, 46, 42, 9), "#c46155", { seed: 4509, w: 5 }) + shape(pp(60, 1030, 100, 985, 160, 975, 120, 1060, 90, 1150, 60, 1130), "#6a4a38", { seed: 4510, w: 5 });
+  s += ink([[160, 1100], [200, 1112], [240, 1104]], { w: 5, seed: 4511 }) + ink([[250, 1180], [276, 1200], [310, 1190]], { w: 5, seed: 4512 });
+  return s;
+}
+function bucketSol(tip) {
+  const body = shape(pp(-95, -90, 95, -90, 78, 80, -78, 80), PM.bucket, { seed: 4600, w: 4 }) + shadowPoly(pp(20, -90, 95, -90, 78, 80, 40, 80), PM.bucketS) + shape(ell(0, -90, 95, 22, 12), PM.bucketS, { seed: 4601, w: 4 }) + shape(ell(0, -88, 78, 14, 12), "#3c4058", { seed: 4602, w: 2.4 })
+    + ink([[-86, -30], [86, -30]], { w: 3, seed: 4603, col: PM.bucketS }) + ink([[-82, 36], [82, 36]], { w: 3, seed: 4604, col: PM.bucketS }) + shape(pp(-95, -92, -60, -112, 40, -116, 94, -94, 60, -84, -10, -88), PM.snowL, { seed: 4605, w: 3, jit: 1 });
+  return g(body, { x: 814, y: 1268, r: -74 + (1 - tip) * 74, px: 0, py: 0 });
+}
+function iceSol(spread) {
+  let s = ""; const sp = clamp(spread, 0.05, 1); for (let i = 0; i < 7; i++) { const a = (-78 + i * 26) * D2R, L = (150 + 62 * ((i * 3) % 4) / 3) * sp, w = 22 * sp, bx = 930, by = 1470, tx = bx + Math.sin(a) * L, ty = by - Math.cos(a) * L * 0.7;
+    s += poly(pp(bx - Math.cos(a) * w, by - Math.sin(a) * w * 0.4, tx, ty, bx + Math.cos(a) * w, by + Math.sin(a) * w * 0.4), i % 2 ? PM.ice : mix(PM.ice, "#ffffff", 0.3), { seed: 4700 + i, w: 3.5, over: 1 }) + shadowPoly(pp(bx, by, tx, ty, bx + Math.cos(a) * w, by + Math.sin(a) * w * 0.4), PM.iceS); }
+  return s;
+}
+export function parkSol(t, o = {}) {
+  UID = 0; return INK(PM.inkP, () => {
+    const glow = o.glow ?? 1, bk = o.bucket || {}; let s = `<defs><linearGradient id="psky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="620"><stop offset="0" stop-color="#1f2a48"/><stop offset="1" stop-color="#34416a"/></linearGradient><linearGradient id="pgr" gradientUnits="userSpaceOnUse" x1="0" y1="612" x2="0" y2="1920"><stop offset="0" stop-color="#d3deef"/><stop offset="0.5" stop-color="#c4d1e6"/><stop offset="1" stop-color="#b3c3de"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#psky)"/>`;
+    s += skylineSol();
+    s += `<path d="${pth(pp(-20, 1920, -20, 614, 160, 606, 420, 612, 700, 604, 1000, 610, 1100, 606, 1100, 1920))}Z" fill="url(#pgr)"/>`;
+    s += [[470, 600, 70, 16], [385, 606, 46, 12], [905, 606, 60, 14], [1045, 604, 60, 18], [150, 612, 50, 10], [700, 614, 120, 8]].map(([x, y, rx, ry], i) => bankSol(x, y, rx, ry, 4800 + i, { w: 2 })).join("");
+    s += solTree(PTREES.D, 2) + solTree(PTREES.E, 2);
+    s += bankSol(245, 566, 30, 10, 4810, { w: 2 }) + bankSol(520, 596, 28, 9, 4811, { w: 2 });
+    s += lampSol(glow);
+    s += solTree(PTREES.A, 1) + solTree(PTREES.B, 1) + solTree(PTREES.C, 1);
+    s += [[432, 648, 56, 17], [582, 648, 44, 13], [986, 656, 74, 20]].map(([x, y, rx, ry], i) => bankSol(x, y, rx, ry, 4820 + i, { w: 3 })).join("");
+    s += trailsSol();
+    s += benchSol();
+    s += solTree(PTREES.big, 0);
+    s += bankSol(120, 880, 215, 62, 4830, { w: 4 }) + bankSol(150, 826, 120, 34, 4832, { w: 3 }) + bankSol(30, 1330, 62, 130, 4831, { w: 4 });
+    s += (o.drawMikeAt || mikeSol)({ head: [245, 1090], boots: [840, 1760], hat: [160, 1745], t });
+    s += bucketSol(bk.tip ?? 1) + iceSol(bk.ice ?? 1);
+    s += g((o.drawBowlerGround || bowlerFlat)({ lying: 1 }), { x: 165, y: 1782, sx: 1.2 });
+    s += bankSol(150, 1860, 330, 80, 4840, { w: 5 }) + bankSol(600, 1915, 300, 70, 4841, { w: 5 }) + bankSol(940, 1890, 260, 74, 4842, { w: 5 }) + bankSol(40, 1560, 100, 62, 4843, { w: 5 }) + bankSol(1000, 1100, 140, 22, 4844, { w: 3 });
+    return pushG(s, o.push || 0, 330, 1300);
+  });
+}
+// ---------------------------------------------------------------- S44 street, flat Sol composition
+const bricksP = (x0, y0, x1, y1, ch, cw, col, op = 0.5, sw = 1.6) => { let d = ""; for (let y = y0, r = 0; y < y1; y += ch, r++) { d += `M${n(x0)},${n(y)}L${n(x1)},${n(y)}`; for (let x = x0 + (r % 2) * cw / 2; x < x1; x += cw) d += `M${n(x)},${n(y)}L${n(x)},${n(Math.min(y1, y + ch))}`; } return `<path d="${d}" stroke="${col}" stroke-width="${sw}" fill="none" opacity="${op}"/>`; };
+const snowBand = (pts, seed, w = 3) => shape(pts, PM.snowL, { seed, w, jit: 0.8 });
+const litWin = (x0, y0, x1, y1, seed, mull = 1) => { let s = `<defs><linearGradient id="${"wg" + seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c36a"/><stop offset="1" stop-color="#c58d45"/></linearGradient></defs>` + poly(pp(x0, y0, x1, y0, x1, y1, x0, y1), `url(#wg${seed})`, { seed, w: 4 });
+  if (mull) s += ink([[(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]], { w: 4, seed: seed + 1, col: "#3b2a28", taper: 0.02 }) + ink([[x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]], { w: 4, seed: seed + 2, col: "#3b2a28", taper: 0.02 }); return s; };
+function crateSol(x0, y0, x1, y1, seed, snow = true) {
+  let s = poly(pp(x0, y0, x1, y0, x1, y1, x0, y1), PM.crateL, { seed, w: 4 }) + `<path d="M${x0 + 6},${y0 + 6}H${x1 - 6}V${y1 - 6}H${x0 + 6}Z" fill="none" stroke="${PM.crateS}" stroke-width="3" opacity="0.8"/>`;
+  for (let y = y0 + 16; y < y1 - 8; y += 16) s += `<path d="M${x0 + 6},${y}H${x1 - 6}" stroke="${PM.crateS}" stroke-width="2" opacity="0.7"/>`;
+  s += ink([[x0 + 8, y1 - 8], [x1 - 8, y0 + 8]], { w: 6, seed: seed + 3, col: PM.crateS, taper: 0.05 }) + shadowPoly(pp(x1 - (x1 - x0) * 0.25, y0, x1, y0, x1, y1, x1 - (x1 - x0) * 0.25, y1), PM.crateS);
+  if (snow) s += shape(pp(x0 - 4, y0 + 2, x0 + 4, y0 - 12, x0 + (x1 - x0) * 0.5, y0 - 16, x1 - 4, y0 - 12, x1 + 4, y0 + 2, x1 - 10, y0 + 6, x0 + 10, y0 + 6), PM.snowL, { seed: seed + 4, w: 3, jit: 1 }) + shape(pp(x0 + 8, y0 + 4, x1 - 10, y0 + 4, x1 + 3, y0 + 1, x1 - 10, y0 + 10, x0 + 10, y0 + 10), PM.snowS, { seed: seed + 5, line: false });
+  return s;
+}
+function lampStreetSol() {
+  let s = `<path d="${pth(pp(426, 724, 482, 724, 700, 1070, 330, 840))}Z" fill="${PM.lamp}" opacity="0.2" style="mix-blend-mode:screen"/>` + halo(455, 705, 130, PM.lamp, 0.5);
+  s += shape(pp(348, 1392, 358, 1340, 398, 1340, 408, 1392), "#3a3342", { seed: 5000, w: 4 }) + ink([[385, 1385], [377, 1050], [373, 730]], { w: 28, seed: 5001, col: PM.inkP, taper: 0.02 }) + ink([[385, 1385], [377, 1050], [373, 730]], { w: 19, seed: 5002, col: "#4a3d44", taper: 0.02 });
+  for (const y of [1180, 1218]) s += shape(pp(354, y, 362, y - 12, 396, y - 12, 404, y, 396, y + 10, 362, y + 10), "#3a3342", { seed: 5003 + y, w: 3 }) + shape(pp(358, y - 8, 366, y - 18, 392, y - 18, 400, y - 8, 380, y - 5), PM.snowL, { seed: 5010 + y, w: 2 });
+  s += ink([[373, 730], [372, 640], [388, 592], [424, 574], [452, 592], [457, 640]], { w: 15, seed: 5004, col: PM.inkP, taper: 0.02 }) + ink([[373, 730], [372, 640], [388, 592], [424, 574], [452, 592], [457, 640]], { w: 8, seed: 5005, col: "#4a3d44", taper: 0.02 });
+  s += shape(pp(404, 672, 436, 652, 470, 650, 512, 672, 508, 692, 404, 694), "#3d3646", { seed: 5006, w: 4 }) + shape(ell(456, 708, 34, 25, 10), PM.lamp, { seed: 5007, w: 4 }) + shape(ell(456, 712, 16, 12, 8), "#fff3c4", { seed: 5008, line: false });
+  s += shape(pp(400, 674, 412, 650, 440, 636, 480, 640, 506, 662, 510, 680, 440, 668), PM.snowL, { seed: 5009, w: 3, jit: 1 }) + shape(pp(412, 674, 440, 664, 500, 680, 508, 684, 440, 670), PM.snowS, { seed: 5011, line: false }) + shape(ell(455, 632, 14, 10, 8), PM.snowL, { seed: 5012, w: 3 });
+  return s;
+}
+function cobblesSol() {
+  const vx = 940, yh = 1318, Y1 = 1925, W0 = 135, tones = ["#69759a", "#58648c", "#626e94"], P = [[], [], []]; let y = 1340, row = 0, ys = [];
+  while (y < Y1) { ys.push(y); y += 9 + 46 * ((y - 1340) / 585) ** 1.05; } ys.push(Y1);
+  for (let i = 0; i < ys.length - 1; i++) { const ya = ys[i], yb = ys[i + 1], ka = (ya - yh) / (1920 - yh), kb = (yb - yh) / (1920 - yh), r = rr(i + 5), off = (i % 2) * 0.5 * W0;
+    for (let k = -14; k < 40; k++) { const bx = (k * W0 + off), j = (r() - 0.5) * 0.15 * W0; const xa0 = vx + (bx - vx + 0 + j) * ka + (vx - vx), xa1 = vx + (bx + W0 - vx + j) * ka, xb0 = vx + (bx - vx + j) * kb, xb1 = vx + (bx + W0 - vx + j) * kb;
+      if (Math.max(xa1, xb1) < -20 || Math.min(xa0, xb0) > 1100) continue; const g_ = 1.0; P[Math.floor(r() * 3)].push(`M${n(xa0 + g_)},${n(ya + 1)}L${n(xa1 - g_)},${n(ya + 1)}L${n(xb1 - g_)},${n(yb - 1)}L${n(xb0 + g_)},${n(yb - 1)}Z`); } }
+  return P.map((d, i) => `<path d="${d.join("")}" fill="${tones[i]}" stroke="#2e3656" stroke-width="2.4" stroke-linejoin="round"/>`).join("");
+}
+function streetGroundSol(dxs) {
+  let s = ""; const T = [[-10, 1514], [330, 1440], [600, 1380], [962, 1326], [1100, 1318]], hc = [64, 36, 17, 6, 4];
+  s += `<clipPath id="stclip"><path d="${pth(T.map((p, i) => [p[0], p[1] + hc[i]]))}L1100,1930L-20,1930Z"/></clipPath><g clip-path="url(#stclip)"><path d="M-20,1310L1100,1310L1100,1930L-20,1930Z" fill="#59648a"/>` + cobblesSol();
+  const ch = [[[900, 1372], [700, 1470], [540, 1590], [390, 1740], [262, 1925]], [[1048, 1376], [985, 1470], [900, 1640], [842, 1790], [805, 1925]]];
+  ch.forEach((c, ci) => { const S = limbS(c, 7, ci ? 78 : 92, 10); s += fillP2(bandP(S, -0.5, 0.5), "#232b4a", 'opacity="0.72"');
+    for (const [a, b] of [[-0.3, -0.2], [0.18, 0.28]]) s += ink(S.map((p) => [p.x + p.nx * p.w * (a + b) / 2, p.y + p.ny * p.w * (a + b) / 2]), { w: 3, seed: 5100 + ci * 4 + Math.round(a * 10), col: "#1f2640", taper: 0.1, op: 0.8 });
+    const r = rr(5200 + ci); for (let i = 0; i < 16; i++) { const p = S[Math.floor((0.08 + 0.9 * i / 16) * (S.length - 1))], sd = i % 2 ? 1 : -1, o2 = sd * p.w * (0.5 + r() * 0.12); s += bankSol(p.x + p.nx * o2, p.y + p.ny * o2, 16 + p.w * 0.5 * (0.6 + r() * 0.6), 7 + p.w * 0.16, 5300 + ci * 40 + i, { w: 2.4, lit: "#c9d5ea" }); } });
+  [[165, 1595, 95, 20], [262, 1548, 90, 14], [372, 1606, 56, 12], [440, 1690, 110, 26], [150, 1860, 120, 36], [470, 1812, 80, 22], [742, 1642, 80, 20], [945, 1750, 70, 24], [1020, 1560, 70, 14], [700, 1425, 130, 12], [560, 1480, 150, 16], [830, 1880, 70, 30]].forEach(([x, y, rx, ry], i) => { s += bankSol(x, y, rx, ry, 5400 + i, { w: 3, lit: "#c9d5ea" }); });
+  [[500, 1488, 66, 8], [462, 1522, 50, 6], [322, 1603, 44, 7], [600, 1708, 68, 10], [592, 1744, 46, 6], [394, 1772, 16, 5], [300, 1822, 18, 6], [555, 1768, 16, 5], [930, 1585, 9, 11], [912, 1690, 7, 12], [866, 1626, 9, 11], [250, 1470, 60, 7], [130, 1456, 80, 8]].forEach(([x, y, rx, ry]) => { s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#f0b858" opacity="0.88"/>`; });
+  s += `</g>`;
+  // sidewalk (snow-covered), curb face + top, in front of the cobbles
+  s += `<path d="${pth(pp(-20, 1396, 345, 1400, 560, 1372, 962, 1320, 962, 1326, 600, 1380, 330, 1440, -20, 1514))}Z" fill="#a9b8d6"/>`;
+  s += `<path d="${pth(pp(-20, 1396, 345, 1400, 560, 1372, 962, 1320, 962, 1326, 600, 1380, 330, 1440, -20, 1514))}Z" fill="#dbe4f2" opacity="0.7"/>`;
+  s += `<path d="${pth(T.map((p, i) => [p[0], p[1] + hc[i]]).reverse().concat(T))}Z" fill="#59627f"/>` + ink(T.map((p, i) => [p[0], p[1] + hc[i]]), { w: 3.5, seed: 5500, col: PM.inkS, taper: 0.02 }) + ink(T, { w: 4, seed: 5501, col: PM.inkS, taper: 0.02 });
+  for (const x of [60, 150, 255, 380, 520, 700, 860]) { const k = clamp((x - 0) / 960), yt = T[0][1] + (962 - 0 > 0 ? 0 : 0); const i = x < 330 ? 0 : x < 600 ? 1 : 2, a = T[i], b = T[i + 1], u = (x - a[0]) / (b[0] - a[0]), y = lerp(a[1], b[1], u), h = lerp(hc[i], hc[i + 1], u); s += `<path d="M${x},${n(y)}L${x},${n(y + h)}" stroke="${PM.inkS}" stroke-width="2.4"/>`; }
+  s += `<path d="${pth(pp(-20, 1396, 345, 1400, 520, 1376, 520, 1384, 330, 1440, 120, 1478, -20, 1514))}Z" fill="#e4ecf5" opacity="0.9"/>` + bankSol(100, 1470, 150, 28, 5600, { w: 3 }) + bankSol(280, 1432, 90, 14, 5601, { w: 3 }) + bankSol(30, 1440, 70, 22, 5602, { w: 3 }) + bankSol(470, 1390, 120, 12, 5603, { w: 3 });
+  return s;
+}
+function brickWalls() {
+  let s = poly(pp(-10, 120, 130, 235, 132, 1010, -10, 1010), "#6e3f38", { seed: 5700, w: 4 }) + bricksP(0, 250, 130, 1000, 18, 36, PM.inkS, 0.55)
+    + poly(pp(-10, 96, 168, 210, 150, 272, -10, 172), "#5a3a38", { seed: 5690, w: 4 }) + [0, 1, 2, 3, 4, 5].map((i) => ink([[-4 + i * 30, 150 + i * 22], [8 + i * 30, 188 + i * 22]], { w: 5, seed: 5691 + i, col: PM.inkS, taper: 0.1 })).join("")
+    + snowBand(pp(-10, 40, 60, 74, 112, 110, 166, 176, 174, 206, 120, 172, 60, 130, -10, 100), 5692, 4) + shape(pp(100, 120, 166, 178, 174, 206, 120, 172, 60, 130, 70, 118), PM.snowS, { seed: 5693, line: false });
+  s += poly(pp(130, 350, 332, 570, 332, 840, 130, 840), "#8e5142", { seed: 5701, w: 4 }) + bricksP(132, 380, 330, 830, 18, 34, "#4a2a2a", 0.6) + shadowPoly(pp(300, 560, 332, 570, 332, 840, 300, 840), "#543c42");
+  s += snowBand(pp(122, 340, 182, 372, 250, 428, 336, 508, 342, 562, 320, 580, 244, 506, 170, 450, 128, 422), 5702, 4) + shape(pp(236, 470, 320, 546, 340, 560, 316, 580, 244, 506), PM.snowS, { seed: 5703, line: false });
+  s += litWin(22, 394, 75, 568, 5710) + snowBand(pp(12, 570, 30, 556, 90, 566, 108, 580, 104, 604, 40, 592, 12, 590), 5711, 3) + snowBand(pp(14, 328, 24, 308, 80, 312, 100, 328, 96, 366, 28, 360), 5712, 3);
+  s += litWin(176, 608, 222, 748, 5720) + snowBand(pp(166, 742, 176, 726, 232, 744, 242, 764, 236, 778, 176, 764), 5721, 3);
+  s += snowBand(pp(-10, 690, 20, 676, 90, 712, 138, 748, 136, 774, 60, 748, -10, 722), 5730, 4);
+  return s;
+}
+function storeSol() {
+  let s = poly(pp(-10, 940, 280, 940, 280, 1400, -10, 1400), "#2b2230", { seed: 5800, w: 3 }) + poly(pp(30, 990, 268, 990, 268, 1296, 30, 1296), "#3b2a28", { seed: 5801, w: 4 });
+  s += litWin(42, 1004, 258, 1286, 5810, 0) ; for (const x of [100, 150, 204]) s += ink([[x, 1004], [x, 1286]], { w: 7, seed: 5820 + x, col: "#3b2a28", taper: 0.02 }); for (const y of [1060, 1244]) s += ink([[42, y], [258, y]], { w: 7, seed: 5830 + y, col: "#3b2a28", taper: 0.02 });
+  s += `<path d="${pth(pp(42, 1004, 258, 1004, 258, 1286, 42, 1286))}Z" fill="#fbd98c" opacity="0.18" style="mix-blend-mode:screen"/>` + poly(pp(-10, 1286, 280, 1286, 280, 1400, -10, 1400), "#4a3430", { seed: 5840, w: 4 });
+  s += poly(pp(-10, 826, 368, 950, 368, 1016, -10, 905), PM.awning, { seed: 5850, w: 5 }) + shadowPoly(pp(-10, 860, 368, 984, 368, 1016, -10, 905), "#2c3523") + `<path d="M0,846L368,970" stroke="#2c3523" stroke-width="3" opacity="0.7"/>`;
+  s += snowBand(pp(-10, 756, 120, 812, 262, 868, 372, 912, 376, 952, 330, 936, 200, 884, 70, 846, -10, 818), 5851, 5) + shape(pp(-8, 806, 70, 836, 200, 876, 330, 930, 374, 950, 370, 934, 200, 870, 70, 826, -8, 800), PM.snowS, { seed: 5852, line: false });
+  [[190, 884, 36], [130, 940, 30], [215, 976, 34], [246, 992, 30], [326, 952, 32]].forEach(([x, y, L], i) => { s += poly(pp(x - 6, y, x + 6, y, x, y + L), PM.ice, { seed: 5860 + i, w: 2.6, over: 1 }); });
+  s += `<path d="${pth(pp(-20, 1396, 345, 1400, 345, 1420, -20, 1420))}Z" fill="#3b2a28"/>`;
+  [[55, 1285, 160, 1397, 0], [160, 1290, 228, 1397, 1], [230, 1302, 346, 1400, 2], [190, 1216, 322, 1306, 3], [65, 1166, 170, 1272, 4]].forEach(([a, b, c, d, i]) => { s += crateSol(a, b, c, d, 5900 + i * 10); });
+  s += shape(pp(410, 1262, 500, 1262, 504, 1370, 496, 1380, 416, 1380, 406, 1370), "#7a5638", { seed: 5950, w: 4 }) + shadowPoly(pp(460, 1262, 500, 1262, 504, 1370, 496, 1380, 460, 1380), PM.crateS) + [1292, 1328, 1362].map((y, i) => ink([[408, y], [455, y + 5], [502, y]], { w: 5, seed: 5951 + i, col: "#2f2528", taper: 0.05 })).join("")
+    + shape(pp(406, 1262, 414, 1244, 452, 1236, 496, 1244, 504, 1262, 470, 1268, 440, 1270), PM.snowL, { seed: 5955, w: 3, jit: 1 });
+  return s;
+}
+function farStreetSol() {
+  let s = ""; const B = [[285, 906, 216, 0], [500, 1090, 82, 1], [620, 1084, 106, 2], [735, 1128, 88, 3], [822, 1176, 80, 4], [884, 1228, 56, 5]];
+  B.forEach(([x, y, w, i]) => { const col = mix(i % 2 ? PM.brickS : "#5a4150", PM.sky, 0.38); s += poly(pp(x, y, x + w, y, x + w, 1305, x, 1305), col, { seed: 6000 + i, w: 2 }) + bricksP(x, y + 6, x + w, 1300, 20, 30, PM.inkS, 0.25, 1.2)
+    + snowBand(pp(x - 3, y + 2, x + 6, y - 6, x + w - 6, y - 6, x + w + 3, y + 2, x + w * 0.5, y + 5), 6010 + i, 2.5);
+    for (let k = 0; k < 3; k++) { const wx = x + 14 + (k % 2) * (w * 0.4), wy = y + 36 + Math.floor(k / 1.5) * 70 + h2(i, k) * 10; if (wy > 1250 || wx + 24 > x + w) continue; s += poly(pp(wx, wy, wx + 22, wy, wx + 22, wy + 44, wx, wy + 44), h2(i, k, 7) < 0.55 ? "#e4a850" : "#46384a", { seed: 6020 + i * 7 + k, w: 2 }) + snowBand(pp(wx - 4, wy + 46, wx + 26, wy + 46, wx + 24, wy + 54, wx - 2, wy + 54), 6060 + i * 7 + k, 2); } });
+  return s + solTree({ seed: 91, trunk: [[612, 1308], [612, 1210], [616, 1110], [626, 1030]], w: [38, 14], depth: 2, tlen: 36, limbs: [{ p: [[618, 1110], [575, 1066], [535, 1040], [505, 1044]], w: [16, 5], cap: 9 }, { p: [[626, 1040], [662, 1012], [704, 992], [748, 988]], w: [14, 5], cap: 9 }, { p: [[622, 1070], [600, 1000], [588, 940], [596, 870]], w: [14, 4], cap: 6, u0: 0.5 }, { p: [[624, 1034], [650, 960], [672, 910], [690, 872]], w: [12, 4], cap: 6, u0: 0.4 }, { p: [[618, 1150], [664, 1120], [700, 1090]], w: [11, 4], cap: 8 }] }, 1);
+}
+function cabTailSol(dx) {
+  if (dx > 160) return ""; let s = `<ellipse cx="${n(1030 + dx)}" cy="1368" rx="90" ry="12" fill="#1c2240" opacity="0.5"/>`;
+  s += g(shape(pp(970, 1180, 1086, 1176, 1100, 1180, 1100, 1342, 972, 1346), "#cfa13c", { seed: 6200, w: 5 }) + shadowPoly(pp(1040, 1180, 1100, 1180, 1100, 1342, 1040, 1344), "#604733")
+    + shape(pp(994, 1186, 1092, 1182, 1096, 1230, 996, 1232), "#2a3350", { seed: 6201, w: 4 }) + shape(pp(986, 1130, 1004, 1118, 1090, 1116, 1102, 1130, 1100, 1174, 984, 1176), PM.snowL, { seed: 6202, w: 4, jit: 1 }) + shape(pp(990, 1160, 1096, 1160, 1100, 1176, 984, 1178), PM.snowS, { seed: 6203, line: false })
+    + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${974 + i * 16}" y="${1240 + (i % 2) * 12}" width="16" height="12" fill="#2a2420"/>`).join("") + `<path d="M972,1240H1100M972,1264H1100" stroke="${PM.inkS}" stroke-width="3"/>`
+    + shape(pp(962, 1344, 1100, 1344, 1100, 1372, 964, 1372), "#3a3040", { seed: 6204, w: 4 }) + [990, 1066].map((x, i) => `<circle cx="${x}" cy="1306" r="14" fill="#dc4736" stroke="${PM.inkS}" stroke-width="3.5"/><circle cx="${x}" cy="1306" r="5" fill="#f57850"/><circle cx="${x}" cy="1306" r="34" fill="#dc4736" opacity="0.28" style="mix-blend-mode:screen"/>`).join(""), { x: dx });
+  return s;
+}
+export function streetSol(f, o = {}) {
+  UID = 0; return INK(PM.inkS, () => {
+    let s = `<defs><linearGradient id="ssky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1320"><stop offset="0" stop-color="#202a4a"/><stop offset="1" stop-color="#34416a"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#ssky)"/>`;
+    s += farStreetSol() + brickWalls() + storeSol() + streetGroundSol() + lampStreetSol() + cabTailSol(o.dx || 0);
+    return pushG(s, o.push || 0, 590, 440);
+  });
+}
