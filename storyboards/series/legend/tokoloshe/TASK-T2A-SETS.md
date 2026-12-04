@@ -29,3 +29,10 @@ Round 2a: add plaster/thatch/band/earth-floor/moon-polygon helpers, layers/view,
 legs [0, 91.6] -> mattress top y 895, rail 1062-1127 like Sol), UNDER (k 20, floor y 1560, stacks x 130 + 970), LEGS (k 19, floor
 y 1800, leg x 540), MOUTH; sets-sheets.mjs (template look-sheet.mjs) with a props cell + those 4 views + per-cell mean L / near-black.
 Round 2b (next builder): WIDE, BUCKET, FLOOR, BEDTOP, PILLOW added to the same sheet. Commit after each view.
+Round 2a DONE 45663ca (FRAME0, UNDER, LEGS, MOUTH + props cell; sets-a.png, all cells pass L).
+Round 2b items (same context rules; add cells to CELLS in sets-sheets.mjs):
+1. Views WIDE, BUCKET, FLOOR (section 3).  2. Views BEDTOP, PILLOW (section 3).
+3. FIX UNDER bricksOut 1 tilt: 14° is wrong; the corner drops 10.5 u (one brick) across the bed's 90 u width -> ~6.7°, only the low
+   side drops, the far stack stays. 4. FIX ladle: the bowl floats in 'hung' and 'pour'; it hangs by its handle hooked on the rim (hung)
+   and is held in empty air tipped 60° with the stream from the bowl lip (pour, shot 9). 5. Girl's school shoes (detail of love 2)
+   in FRAME0 / LEGS by the bed leg (DESIGN-SETS 1a). Commit + push (git -c push.negotiate=true push origin legend-tokoloshe) after each.
