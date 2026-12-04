@@ -490,10 +490,10 @@ const plainSkin = (o) => makeSkin({ pal: { skin: o.skin ?? CAST.skin, skinS: o.s
 export const HERSHEY_FACES = ["mirror", "road"];
 function hersheyHead(c) {
   return headOf(c, {
-    pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, seed: 420, eye: { w: 0.21, h: 0.12, u: 0.2, v: 0.095 },
-    state: (E) => { const s = E.s === "road" ? "road" : "mirror", a = E.a ?? 0; return { lid: 0.72, pupil: 0.28, look: E.look ?? (s === "mirror" ? [0.8, -0.6] : [-0.7, 0.4]), a }; },
-    features: (f) => bar(f, { u0: -0.38, u1: 0.38, v: 0.185, th: 0.024, col: INK, tilt: (u) => -0.02 * Math.abs(u) }),   // the brow line over both eyes (C3: a skin band 0.2 hh tall between the brim (v 0.22) and the scarf (v 0.02))
-    hair: (f, p) => wrapLow(f, { v: 0.02, w: 0.56, w2: 0.5, col: "#3F5A48" }) + cap(f, { col: "#2F2A2C", colS: "#1F1B1C", top: 0.24, lift: 0.09 - 0.12 * clamp(p.a ?? 0), flat: true }),
+    pal: { skin: CAST.skin, skinS: CAST.skinS, ink: INK }, seed: 420, eye: { w: 0.21, h: 0.14, u: 0.2, v: 0.07 },
+    state: (E) => { const s = E.s === "road" ? "road" : "mirror", a = E.a ?? 0; return { lid: 0.6, pupil: 0.34, look: E.look ?? (s === "mirror" ? [0.8, 0.15] : [-0.7, 0.4]), a }; },
+    features: (f) => bar(f, { u0: -0.38, u1: 0.38, v: 0.2, th: 0.024, col: INK, tilt: (u) => -0.02 * Math.abs(u) }),   // the brow line over both eyes (C3: a skin band 0.2 hh tall between the brim (v 0.22) and the scarf (v 0.02))
+    hair: (f, p) => wrapLow(f, { v: -0.24, w: 0.56, w2: 0.5, col: "#3F5A48" }) + cap(f, { col: "#2F2A2C", colS: "#1F1B1C", top: 0.24, lift: 0.14 - 0.12 * clamp(p.a ?? 0), flat: true }),
   });
 }
 // the mirror card (S42): the rear-view mirror seen from the rear seat, Green's eyes only: o { h (px, default 0.34 w), a 0..1 = pupils slide mirror -> road AND the brim drops 0.12 hh over the brows (lerp, a hard 0.2 s / 0.3 s is the board's), glint }
