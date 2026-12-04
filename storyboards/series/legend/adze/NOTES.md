@@ -40,6 +40,15 @@
   side 32->33 = yard door leaf on the right in the lib: mirror the yard view or move the leaf; 16 mother's eye bulge
   in 34; 8 legs per step; 17 partial), P2 fixer still running at hand-off time if not committed. strips.mjs crashed on
   the p3 window render (Node error): check before the whole-film strips.
+- HAND-OFF (part 2 thread, ~04:00 Berlin 4 Dec, context limit): ALL Sol fixes committed (P1 294c2e7, P2 next commit 13/13
+  with 3-4 weak: hands on the jar in 15-16 read as fists, print 0.5 s; P3 4962c9e 14/17). NEXT THREAD: (1) copy the voices
+  back: mkdir -p out/legend-adze/vo && cp /mnt/project-files/videos/folklore-legend/adze/vo/* out/legend-adze/vo/ (out/ is
+  not in git); (2) whole-film precheck + mix (adze-mix.mjs; add SOUND-P3.md rows; bell/drum stand-ins) ; (3) farm render
+  (farm.mjs, ~10 min), speed.mjs 1.08x; (4) look at a phone sheet of the whole film once; open small items above only if
+  they show at phone size; (5) deliver ONE subtitled mp4 + post pack (#folklore #animation #adze; title/caption per
+  posting.md) + say the preview speed; (6) improvement loop: ledger row, verdict on the fix on test, one fix PR
+  (read-lines.py length guard). Nothing waits on Jonny until delivery. Cost: Sonnet builders again ran past 120k
+  (150-306k) on board parts.
 - Loop candidate: read-lines.py has no length guard (L29 24 s for 7 words passed Whisper): retry when a take runs > 2x
   its words' end.
 
