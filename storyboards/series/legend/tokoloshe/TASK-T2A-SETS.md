@@ -19,3 +19,13 @@ Every view: TS.view(name, opts) returns SVG for the full 1080x1920 frame; opts =
 DON'T TOUCH: other libs, the look module (ask the director if a colour key is missing). No people, no creature (other builders).
 NOT (section 5): no witch/ritual object, no ramp bed, no second warm source at night, no lettering. Deterministic: hash seeds only.
 Report under 20 lines: views done, per-cell L, anything you could not stage.
+
+## ROUND 2 (round 1 hit the context cap; WIP 749e120 = item 1 props code in legend-tokoloshe-sets.mjs, ~330 lines, never rendered)
+Context rules: do NOT read legend-adze-sets.mjs (130 KB); look at refs only via `node tools/preview.mjs <img>` (half size); read
+DESIGN-SETS.md sections 1a, 1b, 3 only (grep -n). Read your own lib's header first: it plans `resetIds`, `layers(name, opts)` ->
+{back, front, light, A}, `view`, the opts list. Props exist: PR.*, prop(kind,x,y,k,st), bedSide(o), PR.girlBed/gogoBed (check the
+dropped-corner rotation sign). Under-bed colours sit ~9 % L: lift with plaster patches (near-black = luma < 10 %).
+Round 2a: add plaster/thatch/band/earth-floor/moon-polygon helpers, layers/view, views FRAME0 (k 9.3, floor y 1676, foot post x 125,
+legs [0, 91.6] -> mattress top y 895, rail 1062-1127 like Sol), UNDER (k 20, floor y 1560, stacks x 130 + 970), LEGS (k 19, floor
+y 1800, leg x 540), MOUTH; sets-sheets.mjs (template look-sheet.mjs) with a props cell + those 4 views + per-cell mean L / near-black.
+Round 2b (next builder): WIDE, BUCKET, FLOOR, BEDTOP, PILLOW added to the same sheet. Commit after each view.
