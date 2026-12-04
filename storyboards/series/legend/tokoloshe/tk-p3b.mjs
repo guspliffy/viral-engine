@@ -10,7 +10,14 @@ const GO = { x: 800, y: 1580, u: 4.4 };   // shot 31 seat point at the head end 
 // ====================================================================== SHOT 31 (gogo's gasp, 1.6 s, no line)
 push({ id: "31", at: 80.90, end: 82.50, cap: null,
   cam: (u, x) => { const c = box([400, 600, 1000, 1667]); return { ...c, z: c.z * (1 + 0.06 * x.K.lin(u / 1.6)) }; },
-  fn: (u, x) => x.K.hold("31 TODO") });
+  fn: (u, x) => {
+    const { K } = x, T = x.t, { E } = K, { TG, TP } = K;
+    const r = K.lay(TG, "GOGO", { state: "RELIEF", threat: -0.6, bricksOut: 2 });
+    const k = E((u - 0.35) / 0.85), grey = 1 - E(u / 0.8);   // k 0 gasp u 0-0.35, 0 -> 1 u 0.35-1.2; grey 1 -> 0 u 0-0.8
+    const sh = u >= 0.5 && u < 1.6 ? 3 * Math.sin(u * 3 * 2 * Math.PI) : 0;   // both shake 3 Hz, 3 px
+    const pair = TP.pair("hug", { x: GO.x, y: GO.y, u: 4.4, light: "RELIEF", lampSide: 1, bedY: 96, slip: 1, k, grey, t: T });
+    return K.page(K.compose(r, `<g transform="translate(${sh.toFixed(2)} 0)">${pair}</g>`, ""));
+  } });
 
 // ====================================================================== SHOT 32
 push({ id: "32", at: 82.50, end: 85.10, cap: cap(540, 430, 940, "In the morning,|gogo swept|under the bed."),
