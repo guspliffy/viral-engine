@@ -495,14 +495,14 @@ function capRidge(S, h, u0, u1, seed, w = 3) {
 }
 function addTwigs(out, x, y, ang, len, w, depth, seed, cap) {
   const r = rr(seed), ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
-  out.push({ p: [[x, y], [(x + ex) / 2 + (r() - 0.5) * len * 0.2, (y + ey) / 2 + (r() - 0.5) * len * 0.2], [ex, ey]], w: [w, Math.max(2.4, w * 0.6)], cap: cap && len > 16 ? Math.max(4, len * 0.2) : 0, tw: 1 });
-  if (depth > 0) for (const sd of [-1, 1]) addTwigs(out, ex, ey, ang + sd * (0.5 + 0.3 * r()), len * (0.6 + 0.12 * r()), w * 0.58, depth - 1, seed * 3 + sd + depth, cap);
+  out.push({ p: [[x, y], [(x + ex) / 2 + (r() - 0.5) * len * 0.2, (y + ey) / 2 + (r() - 0.5) * len * 0.2], [ex, ey]], w: [w, Math.max(3, w * 0.6)], cap: cap && len > 16 ? Math.max(4, len * 0.2) : 0, tw: 1 });
+  if (depth > 0) for (const sd of [-1, 1]) addTwigs(out, ex, ey, ang + sd * (0.38 + 0.3 * r()), len * (0.68 + 0.12 * r()), w * 0.66, depth - 1, seed * 3 + sd + depth, cap);
 }
 // spec: { trunk:[pts], w:[w0,w1], limbs:[{p,w:[a,b],cap,u0,u1,tw}], depth, tlen, seed, ink }  band 0 near / 1 mid / 2 far
 function solTree(T, band) {
   const col = mix(PM.branch, PM.sky, [0, 0.1, 0.3][band]), colS = mix(PM.branchS, PM.sky, [0, 0.1, 0.25][band]), lw = [4, 3, 2][band], all = [{ p: T.trunk, w: T.w, cap: 0 }, ...T.limbs], tw = [];
   T.limbs.forEach((l, i) => { if (l.tw === false) return; const e = l.p[l.p.length - 1], q = l.p[l.p.length - 2], a = Math.atan2(e[1] - q[1], e[0] - q[0]), r = rr(T.seed + i * 5);
-    for (const sd of [-1, 1]) addTwigs(tw, e[0], e[1], a + sd * (0.45 + 0.3 * r()), (T.tlen ?? 34) * (0.9 + 0.5 * r()), Math.max(4, l.w[1] * 1.15), T.depth ?? 1, T.seed * 7 + i * 3 + sd, band < 2); });
+    for (const sd of [-1, 1]) addTwigs(tw, e[0], e[1], a + sd * (0.45 + 0.3 * r()), (T.tlen ?? 34) * (0.9 + 0.5 * r()), Math.max(4, l.w[1] * 1.15), T.depth ?? 1, T.seed * 7 + i * 3 + sd, true); });
   const items = all.concat(tw).map((l, i) => ({ ...l, S: limbS(l.p, l.w[0], l.w[1], 8), i })), pad = lw * 0.6; let s = "";
   for (const l of items) s += fillP2(bandP(l.S, -0.5, 0.5, pad), PM.inkP);
   for (const l of items) { s += fillP2(bandP(l.S, -0.5, 0.5), col); if (l.w[0] > 14) s += fillP2(bandP(l.S, 0.1, 0.5), colS); }
@@ -511,17 +511,20 @@ function solTree(T, band) {
   return s;
 }
 const PTREES = {
-  big: { seed: 21, trunk: [[85, 890], [80, 700], [75, 540], [80, 400], [112, 300]], w: [200, 125], depth: 2, tlen: 46,
+  big: { seed: 21, trunk: [[85, 890], [80, 700], [75, 540], [80, 400], [112, 300]], w: [200, 125], depth: 3, tlen: 46,
     limbs: [{ p: [[120, 305], [190, 245], [290, 200], [410, 158], [540, 137], [640, 152], [700, 187]], w: [112, 20], cap: 40, u0: 0.12, u1: 0.98 }, { p: [[640, 152], [700, 122], [750, 108], [800, 100]], w: [20, 7], cap: 16 }, { p: [[700, 187], [770, 192], [832, 172]], w: [17, 6], cap: 15 },
       { p: [[540, 137], [562, 80], [590, 28], [602, 0]], w: [30, 9], cap: 16, u0: 0.4 }, { p: [[190, 250], [250, 190], [310, 112], [350, 42], [382, 0]], w: [64, 22], cap: 18, u0: 0.5 }, { p: [[330, 250], [370, 220], [410, 190]], w: [20, 6], cap: 10 }, { p: [[100, 340], [66, 262], [34, 190], [0, 150]], w: [42, 12], cap: 12, u0: 0.35 }, { p: [[70, 200], [40, 128], [14, 84]], w: [20, 7], cap: 10 }] },
-  A: { seed: 41, trunk: [[432, 650], [430, 560], [428, 470], [432, 425]], w: [72, 44], depth: 3, tlen: 34,
+  A: { seed: 41, trunk: [[432, 650], [430, 560], [428, 470], [432, 425]], w: [72, 44], depth: 3, tlen: 44,
     limbs: [{ p: [[432, 440], [380, 385], [330, 350], [285, 330], [245, 315]], w: [32, 7], cap: 14 }, { p: [[436, 435], [480, 390], [530, 350], [565, 325], [600, 308]], w: [30, 7], cap: 14 }, { p: [[434, 430], [450, 360], [470, 300], [485, 245]], w: [26, 6], cap: 7, u0: 0.4 }, { p: [[500, 372], [514, 332], [506, 300]], w: [9, 4], cap: 0 }] },
-  B: { seed: 51, trunk: [[580, 650], [582, 560], [584, 490], [585, 466]], w: [42, 26], depth: 3, tlen: 30,
+  B: { seed: 51, trunk: [[580, 650], [582, 560], [584, 490], [585, 466]], w: [42, 26], depth: 3, tlen: 40,
     limbs: [{ p: [[585, 476], [545, 450], [510, 432], [490, 425]], w: [20, 5], cap: 9 }, { p: [[588, 472], [625, 446], [655, 432], [670, 430]], w: [18, 5], cap: 9 }, { p: [[586, 470], [580, 420], [578, 386], [582, 368]], w: [15, 5], cap: 5, u0: 0.4 }] },
-  C: { seed: 61, trunk: [[985, 652], [985, 560], [988, 470], [990, 400], [985, 332]], w: [58, 28], depth: 3, tlen: 34,
+  C: { seed: 61, trunk: [[985, 652], [985, 560], [988, 470], [990, 400], [985, 332]], w: [58, 28], depth: 3, tlen: 44,
     limbs: [{ p: [[988, 412], [950, 386], [915, 370], [880, 360]], w: [24, 6], cap: 13 }, { p: [[990, 372], [1030, 352], [1070, 332], [1090, 320]], w: [22, 6], cap: 13 }, { p: [[985, 338], [955, 302], [935, 272], [925, 264]], w: [17, 5], cap: 7 }, { p: [[987, 322], [995, 272], [1002, 240]], w: [17, 5], cap: 6, u0: 0.3 }, { p: [[990, 304], [1040, 286], [1076, 266]], w: [13, 5], cap: 8 }] },
-  D: { seed: 71, trunk: [[245, 566], [245, 500], [246, 452]], w: [18, 10], depth: 2, tlen: 22, limbs: [{ p: [[246, 458], [216, 432], [194, 432]], w: [9, 3], cap: 5 }, { p: [[246, 458], [280, 436], [330, 440]], w: [9, 3], cap: 6 }, { p: [[246, 452], [241, 412], [236, 400]], w: [8, 3], cap: 0 }] },
-  E: { seed: 81, trunk: [[520, 596], [520, 540], [522, 504]], w: [15, 8], depth: 2, tlen: 20, limbs: [{ p: [[522, 508], [496, 492], [480, 492]], w: [8, 3], cap: 5 }, { p: [[522, 508], [550, 496], [562, 506]], w: [8, 3], cap: 5 }, { p: [[522, 504], [520, 472]], w: [7, 3], cap: 0 }] },
+  D: { seed: 71, trunk: [[245, 566], [245, 500], [246, 452]], w: [20, 10], depth: 4, tlen: 26, limbs: [{ p: [[246, 458], [216, 432], [186, 428]], w: [10, 3], cap: 6 }, { p: [[246, 458], [280, 436], [334, 438]], w: [10, 3], cap: 7 }, { p: [[246, 452], [241, 412], [236, 380]], w: [9, 3], cap: 4 }, { p: [[246, 470], [214, 462], [160, 470]], w: [7, 3], cap: 4 }] },
+  E: { seed: 81, trunk: [[520, 596], [520, 540], [522, 504]], w: [16, 8], depth: 4, tlen: 24, limbs: [{ p: [[522, 508], [492, 490], [470, 490]], w: [9, 3], cap: 5 }, { p: [[522, 508], [552, 494], [574, 504]], w: [9, 3], cap: 5 }, { p: [[522, 504], [520, 470], [524, 446]], w: [8, 3], cap: 4 }] },
+  F: { seed: 101, trunk: [[24, 596], [22, 530], [26, 470]], w: [18, 9], depth: 4, tlen: 26, limbs: [{ p: [[26, 478], [4, 446], [-18, 440]], w: [9, 3], cap: 5 }, { p: [[26, 472], [62, 442], [96, 444]], w: [9, 3], cap: 6 }, { p: [[26, 470], [30, 420], [24, 380]], w: [8, 3], cap: 4 }] },
+  G: { seed: 111, trunk: [[1052, 604], [1050, 540], [1048, 488]], w: [18, 9], depth: 4, tlen: 26, limbs: [{ p: [[1048, 496], [1020, 464], [996, 462]], w: [9, 3], cap: 6 }, { p: [[1048, 496], [1080, 470], [1108, 468]], w: [9, 3], cap: 6 }, { p: [[1048, 490], [1052, 440], [1046, 400]], w: [8, 3], cap: 4 }] },
+  H: { seed: 121, trunk: [[172, 592], [172, 540], [174, 500]], w: [11, 6], depth: 4, tlen: 22, limbs: [{ p: [[174, 506], [150, 482], [128, 484]], w: [7, 3], cap: 4 }, { p: [[174, 506], [202, 484], [224, 490]], w: [7, 3], cap: 4 }, { p: [[174, 500], [172, 466], [168, 440]], w: [6, 2.5], cap: 3 }] },
 };
 // a snow bank as ONE flat shape: lit snow + one clean #8EA4C8 crescent on the lower-right, inked
 function bankSol(cx, cy, rx, ry, seed, o = {}) {
@@ -555,8 +558,8 @@ function benchSol() {   // r2: drawn from the Sol 3 bench (3/4 view): slatted ba
 function lampSol(glow) {
   const x = 825; let s = halo(x, 424, 160 * glow, PM.lamp, 0.8 * glow) + halo(x, 424, 80, "#fff3c4", 0.5 * glow);
   s += `<path d="${pth(pp(x - 30, 644, x + 80, 636, x + 190, 646, x + 60, 668))}Z" fill="${PM.lamp}" opacity="${n(0.42 * glow)}" style="mix-blend-mode:screen"/>` + `<defs><radialGradient id="lpool"><stop offset="0" stop-color="#f8e4a8" stop-opacity="${n(0.85 * glow)}"/><stop offset="0.55" stop-color="#f3dc9c" stop-opacity="${n(0.5 * glow)}"/><stop offset="1" stop-color="#f3dc9c" stop-opacity="0"/></radialGradient></defs><ellipse cx="${x}" cy="648" rx="190" ry="34" fill="url(#lpool)"/>`;
-  s += shape(pp(796, 641, 806, 631, 812, 612, 815, 584, 835, 584, 838, 612, 844, 631, 854, 641), "#4a3830", { seed: 4200, w: 4 }) + ink([[825, 590], [825, 452]], { w: 9, seed: 4201, col: PM.inkP, taper: 0.02 }) + ink([[825, 590], [825, 452]], { w: 5, seed: 4202, col: "#3a3342", taper: 0.02 });
-  s += shape(ell(825, 586, 12, 5, 8), "#4a3830", { seed: 4203, w: 3 }) + shape(ell(825, 581, 9, 4, 7), PM.snowL, { seed: 4204, w: 2 });
+  s += shape(pp(808, 643, 814, 634, 817, 622, 819, 606, 831, 606, 833, 622, 836, 634, 842, 643), "#4a3830", { seed: 4200, w: 4 }) + ink([[825, 590], [825, 452]], { w: 9, seed: 4201, col: PM.inkP, taper: 0.02 }) + ink([[825, 590], [825, 452]], { w: 5, seed: 4202, col: "#3a3342", taper: 0.02 });
+  s += shape(ell(825, 606, 10, 4, 8), "#4a3830", { seed: 4203, w: 3 }) + shape(ell(825, 602, 8, 3.5, 7), PM.snowL, { seed: 4204, w: 2 });
   s += shape(pp(806, 414, 814, 400, 825, 394, 836, 400, 844, 414), "#3d3646", { seed: 4205, w: 4 }) + shape(pp(809, 414, 842, 414, 838, 446, 812, 446), PM.lamp, { seed: 4206, w: 4 }) + shape(ell(825, 430, 8, 11, 8), "#fff3c4", { seed: 4207, line: false }) + shape(pp(816, 448, 834, 448, 825, 458), "#3d3646", { seed: 4208, w: 3 })
     + shape(pp(812, 400, 818, 392, 832, 392, 838, 400, 825, 396), PM.snowL, { seed: 4209, w: 2 });
   return s;
@@ -598,10 +601,11 @@ export function parkSol(t, o = {}) {
     s += skylineSol();
     s += `<path d="${pth(pp(-20, 1920, -20, 614, 160, 606, 420, 612, 700, 604, 1000, 610, 1100, 606, 1100, 1920))}Z" fill="url(#pgr)"/>`;
     s += [[470, 600, 70, 16], [385, 606, 46, 12], [905, 606, 60, 14], [1045, 604, 60, 18], [150, 612, 50, 10], [700, 614, 120, 8]].map(([x, y, rx, ry], i) => bankSol(x, y, rx, ry, 4800 + i, { w: 2 })).join("");
-    s += solTree(PTREES.D, 2) + solTree(PTREES.E, 2);
-    s += bankSol(245, 566, 30, 10, 4810, { w: 2 }) + bankSol(520, 596, 28, 9, 4811, { w: 2 });
-    s += lampSol(glow);
+    s += solTree(PTREES.F, 2) + solTree(PTREES.G, 2) + solTree(PTREES.H, 2) + solTree(PTREES.D, 2) + solTree(PTREES.E, 2);
+    s += bankSol(245, 566, 30, 10, 4810, { w: 2 }) + bankSol(520, 596, 28, 9, 4811, { w: 2 }) + bankSol(24, 596, 26, 9, 4812, { w: 2 }) + bankSol(1052, 604, 28, 9, 4813, { w: 2 }) + bankSol(172, 592, 24, 8, 4814, { w: 2 });
     s += solTree(PTREES.A, 1) + solTree(PTREES.B, 1) + solTree(PTREES.C, 1);
+    s += lampSol(glow);
+    s += bankSol(825, 646, 38, 9, 4815, { w: 3 });   // r4: snow mound over the lamp foot
     s += [[432, 648, 56, 17], [582, 648, 44, 13], [986, 656, 74, 20]].map(([x, y, rx, ry], i) => bankSol(x, y, rx, ry, 4820 + i, { w: 3 })).join("");
     s += trailsSol();
     s += benchSol();
@@ -636,12 +640,12 @@ function lampStreetSol() {
   return s;
 }
 function cobblesSol() {
-  const vx = 940, yh = 1318, Y1 = 1925, W0 = 135, tones = ["#8591b6", "#7783ad", "#808cb2"], P = [[], [], []], SH = [], TL = []; let y = 1340, row = 0, ys = [];
+  const vx = 940, yh = 1318, Y1 = 1925, W0 = 135, tones = ["#9593b8", "#8889ae", "#8f8fb3"], P = [[], [], []], SH = [], TL = []; let y = 1340, row = 0, ys = [];
   while (y < Y1) { ys.push(y); y += 9 + 46 * ((y - 1340) / 585) ** 1.05; } ys.push(Y1);
   for (let i = 0; i < ys.length - 1; i++) { const ya = ys[i], yb = ys[i + 1], ka = (ya - yh) / (1920 - yh), kb = (yb - yh) / (1920 - yh), r = rr(i + 5), off = (i % 2) * 0.5 * W0;
     for (let k = -14; k < 40; k++) { const bx = (k * W0 + off), j = (r() - 0.5) * 0.15 * W0; const xa0 = vx + (bx - vx + 0 + j) * ka + (vx - vx), xa1 = vx + (bx + W0 - vx + j) * ka, xb0 = vx + (bx - vx + j) * kb, xb1 = vx + (bx + W0 - vx + j) * kb;
       if (Math.max(xa1, xb1) < -20 || Math.min(xa0, xb0) > 1100) continue; const g_ = 1.0; const rw = h2(i, k, 77); if (rw < 0.3) SH.push(`M${n(xa0 + 2)},${n(ya + 2)}L${n(xa1 - 2)},${n(ya + 2)}L${n((xa1 + xb1) / 2 - 3)},${n((ya + yb) / 2)}L${n((xa0 + xb0) / 2 + 3)},${n((ya + yb) / 2)}Z`); if (rw > 0.55 && rw < 0.85) TL.push(`M${n(xa0 + 3)},${n(ya + 2.5)}L${n(xa1 - 3)},${n(ya + 2.5)}`); P[Math.floor(r() * 3)].push(`M${n(xa0 + g_)},${n(ya + 1)}L${n(xa1 - g_)},${n(ya + 1)}L${n(xb1 - g_)},${n(yb - 1)}L${n(xb0 + g_)},${n(yb - 1)}Z`); } }
-  return P.map((d, i) => `<path d="${d.join("")}" fill="${tones[i]}" stroke="#2e3656" stroke-width="2.4" stroke-linejoin="round"/>`).join("") + `<path d="${SH.join("")}" fill="#a9b8e0" opacity="0.17"/><path d="${TL.join("")}" stroke="#b4c0e6" stroke-width="1.8" opacity="0.4" fill="none"/>`;
+  return P.map((d, i) => `<path d="${d.join("")}" fill="${tones[i]}" stroke="#37344f" stroke-width="2.4" stroke-linejoin="round"/>`).join("") + `<path d="${SH.join("")}" fill="#a9b8e0" opacity="0.17"/><path d="${TL.join("")}" stroke="#b4c0e6" stroke-width="1.8" opacity="0.4" fill="none"/>`;
 }
 // a long ragged slush ridge along a centreline (pts near -> far, width w0 -> w1 full): jagged edges, breaks into dashes, one hard #8EA4C8 shade side, inked
 function slushRidge(pts, w0, w1, seed, o = {}) {
@@ -650,6 +654,30 @@ function slushRidge(pts, w0, w1, seed, o = {}) {
     L.push([p.x - p.nx * wl, p.y - p.ny * wl]); R.push([p.x + p.nx * wr, p.y + p.ny * wr]); });
   const m = S[S.length >> 1], sg = Math.sign(m.nx * 0.4 + m.ny) || 1, E = sg > 0 ? R : L, shade_ = E.concat(S.map((p, i) => [lerp(p.x, E[i][0], o.shf ?? 0.3), lerp(p.y, E[i][1], o.shf ?? 0.3)]).reverse()), all = L.concat(R.slice().reverse());
   return fillP2(all, o.fill ?? "#d3dcee") + fillP2(shade_, PM.snowS, 'opacity="0.95"') + ink(all, { closed: true, raw: true, w: 2.2, seed: seed + 1, col: PM.inkS });
+}
+// r4: slush as soft lumpy snow banks (Sol 4): a chain of round lobes (r 10-30 px) along a centreline, drawn as a UNION of discs:
+// ink pass (fat stroke under), #8EA4C8 shade base, then cream lobes shifted up-left and clipped to the union, so one shade crescent stays on the lower-right of every bank
+function slushBank(pts, w0, w1, seed, o = {}) {
+  const S = limbS(pts, w0, w1, 4), r = rr(seed), ph = [r() * 6.3, r() * 6.3, r() * 6.3], L = [0];
+  for (let i = 1; i < S.length; i++) L[i] = L[i - 1] + Math.hypot(S[i].x - S[i - 1].x, S[i].y - S[i - 1].y);
+  const tot = L[L.length - 1], at = (d) => { let i = 1; while (i < S.length - 1 && L[i] < d) i++; const u = clamp((d - L[i - 1]) / ((L[i] - L[i - 1]) || 1)); return { x: lerp(S[i - 1].x, S[i].x, u), y: lerp(S[i - 1].y, S[i].y, u), nx: lerp(S[i - 1].nx, S[i].nx, u), ny: lerp(S[i - 1].ny, S[i].ny, u), w: lerp(S[i - 1].w, S[i].w, u) }; };
+  const D = []; let d = 0;
+  while (d < tot) {
+    const p = at(d), gf = o.rare ? Math.sin(d * (o.gapf ?? 0.012) + ph[2]) : -1, gap = o.rare ? clamp((0.9 - gf) / 0.12) : 1;
+    if (gap < 0.08) { d += 12; continue; }
+    const hw = p.w * 0.5 * (0.72 + 0.28 * Math.sin(d * 0.021 + ph[0]) + 0.12 * Math.sin(d * 0.07 + ph[1])) * (0.55 + 0.45 * gap), rmax = o.rmax ?? 30;
+    let step = 30;
+    for (let lat = -hw; lat <= hw + 1;) {
+      const rd = clamp(hw * (0.5 + 0.9 * r() * r()) + 6 * r(), Math.min(10, Math.max(2.5, hw)), rmax), edge = lat === -hw || lat + rd * 1.2 > hw, rad = edge ? clamp(rd * (1 + 0.15 * r()), 3, rmax) : rd;
+      const c = lat + rad * (edge && lat === -hw ? 1 : 0.9); if (c + rad * 0.2 > hw * 1.02 && !edge) break;
+      D.push([p.x + p.nx * Math.min(c, hw - rad * 0.45), p.y + p.ny * Math.min(c, hw - rad * 0.45), rad]); step = Math.min(step, rad * 1.25);
+      lat = c + rad * 0.9; if (lat >= hw - 2) break;
+    }
+    d += clamp(step * (0.8 + 0.5 * r()), 5, 36);
+  }
+  if (!D.length) return "";
+  const id = uid("sb"), cir = (f, dx = 0, dy = 0, k = 1) => D.map(([x, y, rad]) => `<circle cx="${n(x + dx * rad)}" cy="${n(y + dy * rad)}" r="${n(rad * k)}" ${f}/>`).join(""), iw = o.ink ?? clamp(1.6 + w1 / 90, 2.2, 3.8);
+  return `<clipPath id="${id}">${cir("")}</clipPath>` + cir(`fill="${PM.inkS}" stroke="${PM.inkS}" stroke-width="${n(iw * 2)}" stroke-linejoin="round"`) + cir(`fill="${PM.snowS}"`) + `<g clip-path="url(#${id})">` + cir(`fill="${o.fill ?? "#e8e4dc"}"`, -0.34, -0.72, 0.8) + `</g>`;
 }
 const wetPool = (x, y, r, op) => { const id = uid("wp"); return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#f6c46a" stop-opacity="${op}"/><stop offset="0.5" stop-color="#e8a652" stop-opacity="${n(op * 0.45)}"/><stop offset="1" stop-color="#e8a652" stop-opacity="0"/></radialGradient></defs><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.5}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
 // a wobbling vertical reflection streak of a lit window / lamp on the wet cobbles
@@ -664,9 +692,9 @@ function streetGroundSol(dxs) {
     for (const [a_, b_] of [[-0.3, -0.2], [0.18, 0.28]]) s += ink(S.map((p) => [p.x + p.nx * p.w * (a_ + b_) / 2, p.y + p.ny * p.w * (a_ + b_) / 2]), { w: 3, seed: 5100 + ci * 4 + Math.round(a_ * 10), col: "#1b2140", taper: 0.1, op: 0.85 });
     s += ink(S.map((p) => [p.x + p.nx * p.w * 0.04, p.y + p.ny * p.w * 0.04]), { w: 2.4, seed: 5120 + ci, col: "#8d9bc6", taper: 0.2, op: 0.4 });   // wet sheen down the middle of the track
     const km = (y) => clamp((y - 1372) / 553);
-    for (const sd of [-1, 1]) { const fl = c.map(([x, y]) => [x + sd * (lerp(3.5, tw[ci] / 2, km(y)) + 4 + lerp(5, 92, km(y))), y + (sd > 0 ? 6 : 0)]); s += slushRidge(fl, 8, 190 - 18 * ci, 5300 + ci * 20 + (sd > 0 ? 1 : 0), { gapf: 0.16 + 0.03 * ci, rare: 1, rag: 0.62, step: 5, lobe: 1, shf: 0.6, fill: "#eceaee" }); } });
-  s += slushRidge([[1100, 1346], [962, 1338], [600, 1412], [330, 1498], [-30, 1606]], 6, 170, 5400, { rare: 1, rag: 0.62, step: 5, gapf: 0.12, lobe: 1, shf: 0.6, fill: "#eceaee" });
-  [[560, 1472, 650, 1450, 30], [440, 1706, 540, 1664, 46], [700, 1646, 792, 1612, 34], [262, 1564, 342, 1538, 30], [620, 1826, 722, 1784, 46], [958, 1766, 1010, 1736, 34], [150, 1856, 262, 1812, 50], [1034, 1566, 1074, 1548, 20]].forEach(([x0, y0, x1, y1, w], i) => { s += slushRidge([[x0, y0], [(x0 + x1) / 2 + 4, (y0 + y1) / 2 - 3], [x1, y1]], w * 0.7, w, 5500 + i, { step: 7, gapf: 0.05 }); });
+    for (const sd of [-1, 1]) { const fl = c.map(([x, y]) => [x + sd * (lerp(3.5, tw[ci] / 2, km(y)) + 4 + lerp(5, 92, km(y))), y + (sd > 0 ? 6 : 0)]); s += slushBank(fl, 8, 160 - 14 * ci, 5300 + ci * 20 + (sd > 0 ? 1 : 0), { gapf: 0.012 + 0.003 * ci, rare: 1 }); } });
+  s += slushBank([[1100, 1346], [962, 1338], [600, 1412], [330, 1498], [-30, 1606]], 6, 135, 5400, { rare: 1, gapf: 0.01 });
+  [[540, 1472, 670, 1446, 44], [420, 1706, 560, 1660, 66], [680, 1646, 820, 1606, 52], [250, 1564, 370, 1534, 46], [590, 1826, 740, 1778, 68], [940, 1766, 1030, 1730, 50], [120, 1856, 280, 1806, 74], [1020, 1566, 1086, 1546, 30], [770, 1540, 860, 1520, 36], [340, 1630, 430, 1606, 40]].forEach(([x0, y0, x1, y1, w], i) => { s += slushBank([[x0, y0], [(x0 + x1) / 2 + 4, (y0 + y1) / 2 - 3], [x1, y1]], w * 0.8, w * 1.0, 5500 + i); });
   // wet warm reflections: lamp glow on the cobbles under the lamp, shop window reflected below the curb, plus the old puddles
   s += wetPool(470, 1540, 190, 0.34) + wetPool(160, 1560, 210, 0.3);
   for (const [x, y0, y1, w, i] of [[462, 1450, 1610, 20, 0], [508, 1470, 1570, 12, 1], [418, 1480, 1580, 11, 2], [90, 1500, 1690, 24, 3], [150, 1500, 1720, 22, 4], [220, 1500, 1660, 22, 5], [275, 1510, 1630, 14, 6]]) s += reflStreak(x, y0, y1, w, 5600 + i, i < 3 ? 0.5 : 0.36);
