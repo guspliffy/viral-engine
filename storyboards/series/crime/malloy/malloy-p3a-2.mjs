@@ -29,6 +29,7 @@ const yawFor = (K, fx, fz) => Math.atan2(dot([fx, 0, fz], K.r), -dot([fx, 0, fz]
 const GLASS = { w: 100, h: 130, fill: "#E9B676" };
 const CAM46 = mkCam([2.102, 1.572, 0.558], [1.76, 0.879, 7.401], 1666);
 const T46 = [1.76, 0.879, 7.401];
+const G46 = 0.001 * CAM46.f3 / toCam(CAM46, [2.15, 1.0725, 1.5])[2];   // the tumbler card's px scale at S46's start camera
 
 // a kit figure as a barSet actor; ex(K, S, kf, at) returns extra svg drawn after it (held props)
 function barFig(ch, hm, pose, at3, face, yawOf, owner, ex, bias = 0) {
@@ -92,9 +93,9 @@ export const shots = [];
     fn: (u, x) => {
       const K = O.dolly(CAM46, 0.065 * E(u / 3.35), T46);
       const up = ramp(u, 0.30, 0.60), turn = ramp(u, 0.95, 1.2);          // 87.10 glasses up, 87.75 turn to the agent
-      const slam = u >= 2.75, doorOpen = u >= 2.30 && !slam;
-      const dv = u < 2.30 ? 0 : slam ? 0 : lerp(0, 0.85, ramp(u, 2.30, 2.50));
-      const light = doorOpen ? "O" : "N";
+      const slam = u >= 2.75;   // the door swings shut 2.75-3.10 (eased, no jump)
+      const dv = u < 2.30 ? 0 : lerp(0.85, 0, ramp(u, 2.75, 3.10)) * ramp(u, 2.30, 2.50);
+      const light = u >= 2.30 && dv > 0.03 ? "O" : "N";
       const frz = u >= 2.75;
       const actors = gang.map((g) => {
         const fx = lerp(0.6, 1.0, turn), fz = lerp(-3.1, -0.25, turn);
@@ -107,21 +108,23 @@ export const shots = [];
         if (g.id === "t") pose.hands.L = { at: [0.62, 1.95, 0.55], elbow: [0.95, 1.4, 0], pose: "grip" };
         const ex = g.id === "t" ? (K2, S2, kf, at2) => {
           const fist = ramp(u, 2.7, 3.0);
-          return `<g transform="translate(${n(S2[0])} ${n(S2[1])}) rotate(${n(-4 * fist)}) translate(${n(-S2[0])} ${n(-S2[1])})">` + holdProp(TONY, pose, at2, "L", "propPolicy", { crumple: fist }, 0.0015 * (kf / HM.tony) * (1 - 0.22 * fist), 0, "policy") + `</g>`;
+          return `<g transform="translate(${n(S2[0])} ${n(S2[1])}) rotate(${n(-4 * fist)}) translate(${n(-S2[0])} ${n(-S2[1])})">` + holdProp(TONY, pose, at2, "L", "propPolicy", { crumple: fist }, 0.0015 * (kf / HM.tony) * 1, 0, "policy") + `</g>`;
         } : null;
         return barFig(g.ch, g.hm, pose, g.at, (a, b, r) => x.K.face(a, b, r), (K2) => yawFor(K2, fx, fz), g.id + "46", ex);
       });
       // the agent at the door: faces the gang, shakes his head twice 87.75-88.35, case shut 88.95, turns out 89.10, gone through the door by 89.35
-      const walkQ = ramp(u, 2.30, 2.55), az = lerp(7.0, 7.52, walkQ), ax = lerp(2.62, 2.7, walkQ);
-      const aturn = ramp(u, 2.28, 2.45), shake = (u > 0.95 && u < 1.55) ? 22 * Math.sin((u - 0.95) / 0.6 * Math.PI * 4) : 0;
+      const walkQ = ramp(u, 2.35, 2.90), az = lerp(7.0, 7.62, walkQ), ax = lerp(2.62, 2.7, walkQ);
+      const aturn = ramp(u, 2.10, 2.65), shake = (u > 0.95 && u < 1.55) ? 22 * Math.sin((u - 0.95) / 0.6 * Math.PI * 4) : 0;
       const apose = { ...(walkQ > 0 && walkQ < 1 ? walk(u, { gait: "quiet" }, "plain") : stand(u, { contra: 0 }, "plain")), expr: "calm" };
       apose.head = { yaw: shake };
       apose.hands = { ...apose.hands, R: { at: [-0.62, 1.55, 0.4], elbow: [-0.9, 1.5, 0], pose: "grip" } };
       const shut = 0;
-      if (az < 7.34) actors.push(barFig(INS, HM.plain, apose, [ax, 0, az], (a, b, r) => x.K.face(a, b, r), (K2) => yawFor(K2, lerp(-1, 0.1, aturn), lerp(-0.45, 1, aturn)), "ins46",
-        (K2, S2, kf, at2) => holdProp(INS, apose, at2, "R", "propBriefcase", { open: 0 }, 0.0011 * (kf / HM.plain), 0, "case")));
-      actors.push({ at: [2.15, 1.07, 1.5], draw: ({ K: K2 }) => card(K2, [2.15, 1.0725, 1.5], 0.001, () => R.propTumbler({ level: 0.5, glint: 1 }), { ay: 0 }) || "" });   // Mike's glass, half full (the set's bottle is hidden)
+      if (u < 2.95) { const ag = barFig(INS, HM.plain, apose, [ax, 0, az], (a, b, r) => x.K.face(a, b, r), (K2) => yawFor(K2, lerp(-1, 0.1, aturn), lerp(-0.45, 1, aturn)), "ins46",
+        (K2, S2, kf, at2) => holdProp(INS, apose, at2, "R", "propBriefcase", { open: 0 }, 0.0011 * (kf / HM.plain), 0, "case"));
+        const d0 = ag.draw, fade = 1 - ramp(u, 2.70, 2.92); ag.draw = (c) => `<g opacity="${n(fade)}">${d0(c)}</g>`; actors.push(ag); }
       let s = barSet(K, x.t, { light, door: dv, actors, hide: ["barprops"], exposure: 1.5 });
+      // Mike's glass, half full: a screen overlay at (700,1520) (director call), fixed so the dolly cannot move or clip it
+      s += `<ellipse cx="700" cy="1526" rx="${n(0.8 * G46)}" ry="${n(0.16 * G46)}" fill="#0C0806" opacity="0.4"/><g transform="translate(700 1520) scale(${n(G46)})">${R.propTumbler({ level: 0.5, glint: 1 })}</g>`;
       s += doorSnow(K, u >= 2.30 ? (u < 2.75 ? 1 : 1 - ramp(u, 2.75, 3.3)) : 0, (u - 2.3) * 1.6);
       return s;
     },
