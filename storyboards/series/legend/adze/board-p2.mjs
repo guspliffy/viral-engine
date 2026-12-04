@@ -109,11 +109,12 @@ export function shots(K) {
   // SOL-P2 item 3: both of his hands on the jar in the close-ups (shot 24's trick: the boy stands far off-frame, one figure per hand, only the forearm + hand show; the hand is the figure's "hold" hand on the jar's lower sides)
   const jarHands = (tt, jx, jy, k) => {
     const bo = AP.boy({ light: "GLOW", lampSide: 1, t: tt });
-    return [[-1, "R"], [1, "L"]].map(([sd, h]) => {
-      const pose = P("boy", "stand", tt, { noBlink: true }), o = h === "R" ? "L" : "R";
-      pose.hands = { [o]: { hide: true }, [h]: { px: [jx + sd * 280, jy - 150], pose: "hold" } };
-      return AP.drawFigure(bo, pose, { x: jx + sd * 1450, y: 4500, u: k, yaw: 90, owner: "boy" });
-    }).join("");
+    // delivery thread 4 Dec (phone sheet: the hands read as two big fists, the R arm came down over the jar from above): hands at u 30
+    // (was 46), and ONE figure draws the screen-left hand (arm in from the left edge, low); the screen-right hand is its mirror about the jar
+    const pose = P("boy", "stand", tt, { noBlink: true });
+    pose.hands = { L: { hide: true }, R: { px: [jx - 280, jy - 150], pose: "hold" } };
+    const one = AP.drawFigure(bo, pose, { x: jx - 1450 * k / 46, y: jy + (4500 - jy) * k / 46, u: k, yaw: 90, owner: "boy" });
+    return one + `<g transform="translate(${(2 * jx).toFixed(1)},0) scale(-1,1)">${one}</g>`;
   };
   const jarX15 = (r, tt, o = {}) => { const jx = 1 * Math.sin(TAU * 8 * tt) + (o.jx ?? 0), jy = 2 * Math.sin(TAU * 0.45 * tt) + (o.jy ?? 0); return [540 + jx, 1620 + jy]; };
   add("15", () => LN("L14").at - 0.2, (u, x) => {
@@ -125,7 +126,7 @@ export function shots(K) {
     const jar = (part) => AS.prop("jar", jp[0], jp[1], 46, { state: "clear", glow: 1, grass: true, cord: true, part }, tt);
     let f = K.fly(r, fc, { size: 395, face: sm ? "smile" : "watch", wing: 0, halo: 0.9, look: lk < 1 ? [200, 900] : undefined, drift: [[x.at, 0, 0, -9], [tL + 0.1, 0, 0, 0]] });
     if (yaw > 0.3) { const c = r.px(fc); f = `<g transform="translate(${c[0].toFixed(1)},${c[1].toFixed(1)}) scale(${Math.cos(yaw * Math.PI / 180).toFixed(3)},1) translate(${(-c[0]).toFixed(1)},${(-c[1]).toFixed(1)})">${f}</g>`; }   // item 2: the head starts turned 60 deg away (squeezed profile), turns to the camera on "looked"
-    return r.back + r.wrap(jar("back") + f + jar("front") + jarHands(tt, jp[0], jp[1], 46)) + r.front + r.light;
+    return r.back + r.wrap(jar("back") + f + jar("front") + jarHands(tt, jp[0], jp[1], 30)) + r.front + r.light;
   }, { capY: 250 });
 
   // ================================================================ 16  the glass fogs from inside, a root print presses into the fog, then a crack runs up
@@ -149,7 +150,7 @@ export function shots(K) {
     const nP = Math.max(2, Math.ceil(pts.length * c) + 1), vis = pts.slice(0, Math.min(pts.length, nP)); let crack = "";
     if (c > 0.01) { const d = "M" + vis.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L"); crack = `<path d="${d}" fill="none" stroke="${M.jarL}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${M.chestTongue}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><g style="mix-blend-mode:screen">${vis.map((q, i) => LK.lightBlobs(q[0], q[1], [36, 16], M.chest, [0.22, 0.45], 21 + i, 1.2)).join("")}</g>`; }
     const f = K.fly(r, [jp[0], jp[1] - 440], { size: tt >= tCr ? lerp(399, 440, grow) + (tt >= tCr + 0.02 ? 0 : 0) : 395, face: tt >= tCr ? "smile" : "press", wing: 0, halo: 1, look: undefined });
-    return r.back + r.wrap(jar("back") + f + jar("front") + fogged + print + crack + jarHands(tt, jp[0], jp[1], 46)) + r.front + r.light;
+    return r.back + r.wrap(jar("back") + f + jar("front") + fogged + print + crack + jarHands(tt, jp[0], jp[1], 30)) + r.front + r.light;
   }, { capY: 250 });
 
   // ================================================================ 17  silent: he drops it; the jar bursts on the floor
