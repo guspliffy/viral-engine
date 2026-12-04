@@ -1,0 +1,55 @@
+{
+ "_about": "SomeOnesCrime: Michael 'Iron Mike' Malloy, the Murder Trust (the Bronx, New York, winter 1933), story v1 4 Dec 2026. Shot list, ladders and checks: STORY.md; sources: FACTS.md; options: OPTIONS.md. M lines are dramatised (no source quotes him).",
+ "tempo": 1.15,
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow; a dry, darkly amused edge on each failed try"
+  },
+  "M": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "an old Irish drunk around sixty, warm, cheerful and a little slurred, raspy, friendly to everyone"
+  }
+ },
+ "lines": [
+  ["L01", "N", "Never trust a free drink.", "low, close, a warning with a half smile"],
+  ["L02", "N", "That's antifreeze. Mike Malloy's friends want him dead.", "plain and cold, the name lands"],
+  ["L03", "N", "They'll get him. But not with this.", "low, sure, a promise; 'not with this' quicker"],
+  ["L04", "M", "ahh. another one, tony!", "happy, smacking his lips, glass held out"],
+  ["L05", "N", "Not with poison. Not with ice. Not even with a taxi.", "three beats, each 'not' harder, a dry edge on 'taxi'"],
+  ["L06", "N", "The Bronx, 1933. Tony Marino's bar was going broke.", "steady, a little grim"],
+  ["L07", "N", "So the gang eyed the old drunk on the end stool.", "slow, sly, the turn of the heads"],
+  ["L08", "N", "Insure him. Then drink him to death. It had to look like an accident.", "cold, flat, a plan said out loud"],
+  ["L09", "N", "For free whiskey, Mike even played Red Murphy's brother. Murphy would collect.", "matter of fact, a sting on 'collect'"],
+  ["L10", "N", "A homeless old firefighter. All he wanted was one more drink.", "soft, warm, a little sad"],
+  ["L11", "N", "So Tony poured turpentine. Then horse liniment. Then rat poison.", "brisk, each bottle a beat, dry"],
+  ["L12", "N", "Every night Mike passed out. Every morning he came back.", "the rhythm of it, amused disbelief"],
+  ["L13", "M", "mornin'! the usual, tony!", "bright, cheerful, hoarse"],
+  ["L14", "N", "Their undertaker's idea: oysters soaked in wood alcohol.", "low, sly, slow on 'undertaker's'"],
+  ["L15", "N", "He ate them all.", "deadpan"],
+  ["L16", "N", "Then a sandwich of rotten sardines, poison and carpet tacks.", "building, disgusted"],
+  ["L17", "N", "He loved it.", "deadpan, tiny pause before 'loved'"],
+  ["L18", "N", "But the policy would run out. They needed him dead fast.", "tighter, urgent"],
+  ["L19", "N", "So one freezing night, they dumped him, passed out, in a park.", "quiet, cold"],
+  ["L20", "N", "Opened his shirt. And poured five gallons of water on his chest.", "very low, slow, dread"],
+  ["L21", "N", "He didn't even wake up.", "hushed"],
+  ["L22", "N", "The next night, the door opened.", "quiet, then a lift on 'opened'"],
+  ["L23", "N", "Police had found him. A charity gave him new clothes.", "gentle, almost tender"],
+  ["L24", "M", "evenin', lads! the usual!", "proud, delighted, showing off his coat"],
+  ["L25", "N", "So they paid a cab driver, Hershey Green.", "cold, quick"],
+  ["L26", "N", "His cab hit Mike at forty-five miles an hour.", "fast, hard stop on 'hour'"],
+  ["L27", "N", "Mike vanished. They were sure he was dead.", "slow, a held breath"],
+  ["L28", "N", "But no death certificate, no money.", "dry, clipped"],
+  ["L29", "N", "Three weeks later, the door opened again. Broken bones and all.", "disbelief, rising"],
+  ["L30", "M", "...the usual, tony.", "tired, hoarse, still friendly"],
+  ["L31", "N", "February 22nd, 1933. The night that sent four of them to the electric chair.", "grave, slow, no humour now"],
+  ["L32", "N", "Mike passed out at the bar. They carried him to Murphy's room.", "low, close, quiet steps in the voice"],
+  ["L33", "N", "A hose from the gas pipe. Into his mouth. They turned the tap.", "very quiet, each part a beat"],
+  ["L34", "N", "Gas. The one thing Mike couldn't drink.", "soft, final, a breath before 'couldn't'"]
+ ],
+ "say": {
+  "L06": "The Bronx, nineteen thirty-three. Tony Marino's bar was going broke.",
+  "L26": "His cab hit Mike at forty-five miles an hour.",
+  "L31": "February the twenty-second, nineteen thirty-three. The night that sent four of them to the electric chair."
+ }
+}
