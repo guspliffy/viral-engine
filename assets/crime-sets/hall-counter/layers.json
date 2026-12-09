@@ -1,0 +1,41 @@
+{
+ "layers": {
+  "wall": {
+   "file": "wall.webp",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1080.0,
+   "h": 866.0,
+   "depth": 0.9
+  },
+  "pendant": {
+   "file": "pendant.webp",
+   "x": 474.5,
+   "y": 0.0,
+   "w": 148.0,
+   "h": 376.5,
+   "depth": 0.95
+  },
+  "floor": {
+   "file": "floor.webp",
+   "x": 0.0,
+   "y": 1255.5,
+   "w": 1080.0,
+   "h": 664.5,
+   "depth": 1.0
+  },
+  "counter": {
+   "file": "counter.webp",
+   "x": 0.0,
+   "y": 623.0,
+   "w": 1080.0,
+   "h": 654.5,
+   "depth": 1.0
+  }
+ },
+ "scale": 1.0,
+ "plate": [
+  941,
+  1672
+ ]
+}
