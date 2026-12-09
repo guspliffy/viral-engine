@@ -48,7 +48,7 @@ export const RIG = {
     alias: { legN: "leg", bootN: "boot", sleeveN: "sleeve" }, clones: { legF: ["leg", 0], bootF: ["boot", 0] },
     follow: { armF: "armN", foreF: "foreN", thighF: "thighN", shinF: "shinN", footF: "footN" },
     bind: { ...HEAD([...HEADP, "ear"]), ...TORSO(["collar"]), coat: SK(), ...LIMBS },
-    order: ["backing", "legF", "bootF", "legN", "bootN", "coat", "collar", "sleeveN", "ear", "face", "hair", "hat"] },
+    order: ["legF", "bootF", "legN", "bootN", "backing", "coat", "collar", "sleeveN", "ear", "face", "hair", "hat"] },
 };
 export const EXPR = { eager: "p1", shout: "p2", strain: "p3", fear: "p4" };   // C1's four close-up heads, in the sheet's row order (expr names: POSES.md shot 16 / 29 / 31 / 33 moods)
 

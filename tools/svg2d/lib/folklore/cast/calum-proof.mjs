@@ -1,5 +1,5 @@
 // Calum proof sheet: each traced view (C1) with its sheet crop above, then the poses the shots need, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v4.png (1800 px wide) + calum-proof-v4.small.jpg (1200 px)
+//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v5.png (1800 px wide) + calum-proof-v5.small.jpg (1200 px)
 // Limb gate: every pose of ACTS is drawn with the arm / leg logs on and judged with armcheck's and legcheck's judge() (the same code limbgate.mjs runs);
 // a pose with a finding is NOT drawn and is named in the console. Key drawings (sit, clutch, jump, heads) are shown only when their trace file exists
 // and their seeds name a sheet box. The same ACTS feed the real limbgate through a scratch board (see the report).
@@ -61,7 +61,7 @@ export function gatePose(view, pose, H = 90) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v4.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v5.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/C1-x4.png`;   // 6144 x 4096, linked
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
@@ -101,12 +101,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   poseRow("Poses from the rig, continued", ACTS.slice(7), 100, 240);
   poseRow("Bend limits: the biggest the drawing allows cleanly", LIMITS, 100, 240);
   poseRow("Key drawings posed (static: head nods / turns on the neck, blink; limbs not rigged)", KEYPOSES, 100, 240);
-  { g += label("Close-up heads posed (head / neck turn)", 20, Y + 28); Y += 40; const HH = 100, CELL = 190; let n = 0, fy = Y + HH * 1.55;
+  { g += label("Close-up heads posed (head / neck turn), 300 px per head", 20, Y + 28); Y += 40; const HH = 300, CELL = 430, PER = 4, TOP = HH * 1.3; let n = 0, fy = Y + TOP;   // origin = the chin, crown 1 H up, shoulders ~0.3 H below
     for (const [v, e] of HEADS) for (const [p, t] of [[{}, "rest"], [{ head: 10, neck: 5 }, "turn +"], [{ head: -10, neck: -5 }, "turn -"]]) { if (!have(v)) continue;
-      if (n && n % 9 === 0) { Y = fy + 34; fy = Y + HH * 1.55; }
-      const X = 100 + (n % 9) * CELL; n++;
-      g += drawCalum({ view: "close", expr: e, x: X, y: fy, H: HH, pose: p, id: "h" + e + n }) + label(e + " " + t, X - 70, fy + 22, 13); }
-    Y = fy + 40; }
+      if (n && n % PER === 0) { Y = fy + 150; fy = Y + TOP; }
+      const X = 55 + CELL / 2 + (n % PER) * CELL; n++;
+      g += label(e + " " + t, X - CELL / 2 + 6, fy - TOP + 22, 16) + drawCalum({ view: "close", expr: e, x: X, y: fy, H: HH, pose: p, id: "h" + e + n }); }
+    Y = fy + 130; }
   const Ht = Math.ceil(Y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

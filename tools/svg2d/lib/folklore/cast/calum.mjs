@@ -52,6 +52,13 @@ for (const v of ["front", "tq", "profile", "back"]) { const T = loadTraced(DIR, 
     for (const p of sp.paths) { if (lumC(p.fill) < 45) continue; const d = [];
       for (const poly of flatten(p.d)) { const q = clipConvex(poly, hull); if (q.length > 2) d.push(["M", ...q[0]], ...q.slice(1).map((r) => ["L", ...r]), ["Z"]); }
       if (d.length) bp.push({ fill: p.fill, d }); } }
+  // tq: the near sleeve carries the torso's near outline; lifting the arm leaves the hull's near (left) edge bare, so an ink ribbon runs along it (hidden under the sleeve when the arm hangs)
+  if (v === "tq") for (let i = 0; i < hull.length; i++) { const a = hull[i], b = hull[(i + 1) % hull.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l;
+    if (nx > -0.6 || Math.min(a[1], b[1]) < 1.1 || Math.max(a[1], b[1]) > 2.15) continue; const w = 0.011;
+    bp.push({ fill: "#382110", d: [["M", a[0] - nx * w, a[1] - ny * w], ["L", b[0] - nx * w, b[1] - ny * w], ["L", b[0] + nx * w, b[1] + ny * w], ["L", a[0] + nx * w, a[1] + ny * w], ["Z"]] }); }
+  // tq, head turned / looking up: paper showed between the collar's far end and the neck patch at the far shoulder (about x 0.29, y 2.55): a collar-coloured patch under everything
+  if (v === "tq" && T.parts.collar) { const ar = {}; for (const p of T.parts.collar.paths) { let a = 0; for (const q of p.d) a += q.length; if (lumC(p.fill) > 150) ar[p.fill] = (ar[p.fill] ?? 0) + a; }
+    const cf = Object.entries(ar).sort((a, b) => b[1] - a[1])[0]?.[0]; if (cf) bp.splice(1, 0, { fill: cf, d: [["M", ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => [0.29 + 0.13 * Math.cos(k * Math.PI / 4), 2.52 + 0.16 * Math.sin(k * Math.PI / 4)])[0]], ...[1, 2, 3, 4, 5, 6, 7].map((k) => ["L", 0.29 + 0.13 * Math.cos(k * Math.PI / 4), 2.52 + 0.16 * Math.sin(k * Math.PI / 4)]), ["Z"]] }); }
   T.parts.backing = { paths: bp }; }
 // Close-up heads (fix 8): the traced coat has tiny holes (paper shows as white specks in eager / shout / strain), and in fear a brown shade patch (#c18c65, lower right)
 // the sheet does not have. The patch is dropped; a backing in the coat's main colour (hull of the coat's points, inset 0.012 H) goes under the coat.
@@ -64,13 +71,22 @@ for (const v of ["p1", "p2", "p3", "p4"]) { if (!existsSync(new URL(`${v}.json.g
   for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
   const hull = inset([...lo.slice(0, -1), ...up.slice(0, -1)], 0.012);
   T.parts.backing = { paths: [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((q) => ["L", ...q]), ["Z"]] }] }; T.order = ["backing", ...T.order]; }
-// Front breeches (fix 7): the tracer gave the hem's shadow band under the coat (dark brown, y 0.83-0.95, over both breeches) and a pale speck between the legs to the coat part;
-// the sheet's breeches are plain brown there. Coat paths of the front view wholly below y 0.95: the dark ones take the breeches brown, the pale speck is dropped
-// (dropping the band left paper beside the leg tops).
-{ const T = loadTraced(DIR, "front"), c = T.parts.coat; if (c && !c.__f7) { c.__f7 = true; const keep = [];
-  for (const p of c.paths) { let y1 = -9, y0 = 9; for (const q of p.d) for (let i = 1; i < q.length; i += 2) { y1 = Math.max(y1, q[i + 1]); y0 = Math.min(y0, q[i + 1]); }
-    if (y1 < 0.95 && y0 > 0.8) { if (p.fill === "#f5c897") continue; if (lumC(p.fill) < 100) p.fill = "#704429"; } keep.push(p); }
-  c.paths = keep; } }
+// Breeches under the hem (fix 7, all four views): the tracer gave the hem's shadow band (dark brown, just under the coat's hem, over both breeches) and in the front a pale speck
+// between the legs to the coat part; the sheet's breeches are plain brown there. Coat paths wholly below the hem line: the dark ones take the breeches brown, the pale speck is dropped
+// (dropping the band left paper beside the leg tops). Hem line / window per view: BAND = [y0 min, y1 max]; the breeches brown is read from the leg part's main fill.
+const BAND = { front: [0.8, 0.95], tq: [0.9, 1.0], profile: [0.7, 1.06], back: [0.9, 1.0] };
+for (const [v, [lo, hi]] of Object.entries(BAND)) { const T = loadTraced(DIR, v), c = T.parts.coat; if (!c || c.__f7) continue; c.__f7 = true; const keep = [];
+  const area = {}; for (const n of ["legN", "legF"]) for (const p of T.parts[n]?.paths ?? []) { let a = 0; for (const q of p.d) a += q.length; if (lumC(p.fill) > 60 && lumC(p.fill) < 110) area[p.fill] = (area[p.fill] ?? 0) + a; }
+  const brown = v === "front" ? "#704429" : (Object.entries(area).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "#704429");
+  for (const p of c.paths) { let y1 = -9, y0 = 9, x0 = 9, x1 = -9; for (const q of p.d) for (let i = 1; i < q.length; i += 2) { y1 = Math.max(y1, q[i + 1]); y0 = Math.min(y0, q[i + 1]); x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); }
+    if (y1 < hi + 0.0001 && y0 > lo && x1 - x0 > 0.1 && lumC(p.fill) < 110 && lumC(p.fill) > 30) { if (process.env.CALUM_DBG) p.fill = "#ff00ff"; else p.fill = brown; }
+    else if (v === "front" && y1 < 0.95 && y0 > 0.8 && p.fill === "#f5c897") continue;
+    keep.push(p); }
+  c.paths = keep;
+  // the same shade sits in the leg parts of the turnaround views (leg path #56341e / #51301b, top of the breeches): it takes the main breeches brown
+  if (v !== "front") for (const n of ["leg", "legN", "legF"]) for (const p of T.parts[n]?.paths ?? []) { let y0 = 9, y1 = -9; for (const q of p.d) for (let i = 1; i < q.length; i += 2) { y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); }
+    const m = parseInt(p.fill.slice(1), 16), r = m >> 16, b = m & 255, l = lumC(p.fill);
+    if (y0 > 0.68 && y1 < 1.0 && l > 40 && l < 72 && r - b >= 25) p.fill = process.env.CALUM_DBG ? "#00ff00" : brown; } }
 // Neck: a skin patch added behind the traced neck, from its base up into the head, so a nod / look up (the chin leaves the collar) shows skin, not paper.
 for (const v of ["front", "tq", "back", "profile"]) { const T = loadTraced(DIR, v), n = T.parts.neck; if (!n || n.__ext) continue; n.__ext = true;
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const area = {};
@@ -88,6 +104,11 @@ const inkFix = (f) => { const n = parseInt(f.slice(1), 16), r = n >> 16, g = (n 
 for (const v of ["front", "tq", "profile", "back", "sit", "clutch", "jump", "p1", "p2", "p3", "p4"]) { if (!existsSync(new URL(`${v}.json.gz`, DIR))) continue; const T = loadTraced(DIR, v); if (T.__ink) continue; T.__ink = true;
   T.line = "#" + INK.map((x) => x.toString(16).padStart(2, "0")).join("");
   for (const P of Object.values(T.parts)) for (const p of P.paths) p.fill = inkFix(p.fill); }
+// Profile (fix 7b): the box the sleeve's cuff drew into the coat (ink arc at the pocket / cuff: coat paths 2, 196, 198-202 of the profile trace, found by lum < 125 inside x -0.2..0.35, y 1.05-1.3)
+// stays behind as a ghost when the arm swings; the sleeve now owns its own cuff (sleeve seeds), so these are dropped.
+{ const T = loadTraced(DIR, "profile"), c = T.parts.coat; if (c && !c.__f7b) { c.__f7b = true;
+  c.paths = c.paths.filter((p) => { let y0 = 9, y1 = -9, x0 = 9, x1 = -9; for (const q of p.d) for (let i = 1; i < q.length; i += 2) { y0 = Math.min(y0, q[i + 1]); y1 = Math.max(y1, q[i + 1]); x0 = Math.min(x0, q[i]); x1 = Math.max(x1, q[i]); }
+    return !(lumC(p.fill) < 125 && lumC(p.fill) > 20 && y0 > 1.03 && y1 < 1.3 && x0 > -0.2 && x1 < 0.35 && x1 - x0 > 0.03); }); } }
 const cache = {};
 // RIG: the measured turnaround rigs, plus a key rig for any other view that has a trace file
 const RIG = new Proxy(RIG0, {
