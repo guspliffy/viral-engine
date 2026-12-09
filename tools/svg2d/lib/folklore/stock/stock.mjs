@@ -48,25 +48,36 @@ const lastOf = (L, owner) => { if (!Array.isArray(L)) return null; for (let i = 
 
 // a folded hand points up, but never more than 70 deg off its forearm (handcheck WRIST_BEND 80: a broad man's elbow lands wide)
 const foldAng = (el, wr) => { const af = Math.atan2(wr[1] - el[1], wr[0] - el[0]), d = Math.atan2(Math.sin(-Math.PI / 2 - af), Math.cos(-Math.PI / 2 - af)), lim = 70 * Math.PI / 180; return Math.abs(d) <= lim ? -Math.PI / 2 : af + Math.sign(d) * lim; };
+// a fold blending in (w < 1) turns its hand from along the forearm to the fold angle
+const foldHand = (el, wr, w = 1) => { const fa = foldAng(el, wr); if (w >= 1) return fa; const af = Math.atan2(wr[1] - el[1], wr[0] - el[0]); return af + Math.atan2(Math.sin(fa - af), Math.cos(fa - af)) * w; };
 // the fold layout (DESIGN 3.3, decision 2): wrist on the jaw corner, forearm 0.97 fa, upper arm drawn 0.7..1 ua (toward the camera)
 function foldArm(ctx, S, spec) {
   const { R, k, P, F } = ctx, sh = R.P["shoulder" + S], sd = sgn(sh[0] - R.torso.neck[0]) || (S === "L" ? 1 : -1);
   const o = typeof spec === "object" ? spec : {}, side = F.as > 0.55 ? F.f * (sd === F.f ? 1 : 0.6) : sd;
-  const W = F.p(F.fcx + sd * 0.2 * F.cf + (o.dx ?? 0) * sd, F.chin * F.ry + (o.dy ?? 0));
+  const Wat = (dy0) => F.p(F.fcx + sd * 0.2 * F.cf + (o.dx ?? 0) * sd, F.chin * F.ry + dy0), W = Wat(o.dy ?? 0);
   const Lf = 0.97 * P.fa * k, dx = W[0] - sh[0], dy = W[1] - sh[1], D = Math.hypot(dx, dy) || 1;
+  // the two circle points (c[0] on the +normal side of the shoulder-wrist line, c[1] on the other); upper arm 0.7..1 ua
+  const circ = (Q) => {
+    const qx = Q[0] - sh[0], qy = Q[1] - sh[1], Dq = Math.hypot(qx, qy) || 1;
+    const L = Math.min(P.ua * k, Math.max(0.7 * P.ua * k, Dq - 0.8 * Lf));   // continuous in the reach (was the first of 0.7, 0.73 .. 1 ua that reached: h jumped)
+    if (Dq > L + Lf || Dq < Math.abs(L - Lf)) return null;
+    const a = (L * L - Lf * Lf + Dq * Dq) / (2 * Dq), h = Math.sqrt(Math.max(0, L * L - a * a)), ux = qx / Dq, uy = qy / Dq;
+    return { Lu: L, c: [[sh[0] + ux * a - uy * h, sh[1] + uy * a + ux * h], [sh[0] + ux * a + uy * h, sh[1] + uy * a - ux * h]] };
+  };
+  // the elbow is solved once, at the full fold (wrist on the jaw): the low circle point, then the screen side. A fold that is lower (dy,
+  // the rise, the peek) keeps that elbow and swings the forearm toward its target (round 5a: solved per frame, the elbow flipped 90-140
+  // px as the far wrist passed its shoulder, and the px / hh score mix chose elbows 60-76 px over the shoulder)
+  const score = (c) => 0.3 * (c[0] - sh[0]) * side + (c[1] - sh[1]), full = circ(Wat(-0.06));
   let el = null, Lu = 0.7 * P.ua * k;
-  for (let i = 0; i <= 10 && !el; i++) {
-    Lu = (0.7 + 0.03 * i) * P.ua * k;
-    if (D > Lu + Lf || D < Math.abs(Lu - Lf)) continue;
-    const a = (Lu * Lu - Lf * Lf + D * D) / (2 * D), h = Math.sqrt(Math.max(0, Lu * Lu - a * a)), ux = dx / D, uy = dy / D;
-    const c1 = [sh[0] + ux * a - uy * h, sh[1] + uy * a + ux * h], c2 = [sh[0] + ux * a + uy * h, sh[1] + uy * a - ux * h];
-    const score = (c) => (c[0] - sh[0]) * side + 0.5 * (c[1] - sh[1]) / k;
-    el = score(c1) >= score(c2) ? c1 : c2;
-  }
+  if (full) { Lu = full.Lu; el = full.c[score(full.c[0]) >= score(full.c[1]) ? 0 : 1]; }
   if (!el) { const u = [dx / D, dy / D]; el = [sh[0] + u[0] * Lu, sh[1] + u[1] * Lu]; }
-  const wr = [el[0] + (W[0] - el[0]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf, el[1] + (W[1] - el[1]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf];
+  let wr = [el[0] + (W[0] - el[0]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf, el[1] + (W[1] - el[1]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf];
+  // spec.w (0..1, default 1): the layout blends in from the arm the pose solved (elbow and wrist on screen), so the fold starts where the
+  // hands are (round 5a: the switch at t 0.45 popped the elbows 140-185 px)
+  const w = o.w ?? 1;
+  if (w < 1) { el = lerp2(P2(R.P["elbow" + S]), el, w); wr = lerp2(P2(R.P["wrist" + S]), wr, w); Lu = Math.hypot(el[0] - sh[0], el[1] - sh[1]); }
   R.P["elbow" + S] = [el[0], el[1], 1]; R.P["wrist" + S] = [wr[0], wr[1], 1];
-  const m = mitten(el, wr, P.hand * k, "open", 1, foldAng(el, wr)), own = `${ctx.owner}.${S}`;
+  const m = mitten(el, wr, P.hand * k, "open", 1, foldHand(el, wr, w)), own = `${ctx.owner}.${S}`;
   const a = lastOf(globalThis.__ARMLOG, own);
   if (a) Object.assign(a, { shoulder: P2(sh), elbow: el, wrist: wr, cuff: wr, glove: wr, fore: +(Lu / (P.ua * k)).toFixed(3), under: false });
   const hd = lastOf(globalThis.__HANDLOG, own);
@@ -79,7 +90,7 @@ function armSvg(ctx, S, fit) {
   const { R, k, P, c, pose } = ctx, sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k;
   const folded = !!ctx.fold[S], hp = folded ? "open" : pose.hands?.[S]?.pose ?? "open";
   const ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);
-  const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldAng(el, wr) : null);
+  const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : null);
   const sl = fit.sleeve, to = sl?.to ?? 0.85, se = lerp2(el, wr, to);
   const sleeve = sl ? { axis: [sh, el, se], widths: [aw * 1.15, aw * 1.12, aw * 1.1], fill: c[sl.fill], shade: c[sl.shade] } : null;
   const fore = { axis: sl ? [lerp2(el, wr, to - 0.2), wr] : [sh, el, wr], widths: sl ? [aw * 0.8, aw * 0.62] : [aw, aw * 0.8, aw * 0.62], fill: c.skin, shade: c.skinS };

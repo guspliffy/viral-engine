@@ -11,12 +11,15 @@ import { stand, walk, turn, reach, kneel, sitToStand, layer } from "../../kit/mo
 import { Ry, mv, torso, solve, add, sub, mul, unit, len, lerp, clamp, smooth, D2R } from "../../kit/skeleton.mjs";
 
 const ease = smooth, wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
+const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+const capReach = (sh, at, La, f = 0.97) => { const dd = sub(at, sh), l = len(dd); return l > f * La ? add(sh, mul(dd, f * La / l)) : at; };
 const clone = (o) => JSON.parse(JSON.stringify(o));
-// per person (DESIGN 4): walk / run cycle T (s), step (fraction of the leg = P.hip), blink times; the elder hobbles instead of running
+// per person (DESIGN 4): walk / run cycle T (s), step (fraction of the leg = P.hip), blink times; the elder hobbles instead of running.
+// Round 5a: run arm swing about half (was [22, -28] / [16, -20]): swing plus body speed moved the wrists 80-90 px per 1/12 s
 const KIND = {
-  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 14 / 30, step: 0.38, stance: 0.12, arm: [22, -28], hand: "open" }, turn: 0.4 },
-  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 16 / 30, step: 0.38, arm: [22, -28], hand: "open" }, turn: 0.4 },
-  man:   { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 18 / 30, step: 0.38, arm: [16, -20], hand: "open" }, turn: 0.4 },
+  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 14 / 30, step: 0.38, stance: 0.12, arm: [12, -15], hand: "open" }, turn: 0.4 },
+  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 16 / 30, step: 0.38, arm: [12, -15], hand: "open" }, turn: 0.4 },
+  man:   { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 18 / 30, step: 0.38, arm: [10, -12], hand: "open" }, turn: 0.4 },
   elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01, stance: 18 / 30 + 0.15 }, run: null, hobble: { T: 24 / 30, step: 0.25, lean: 14, bob: 0.015, stance: 12 / 30 + 0.12 }, turn: 0.6 },
 };
 export const REST_YAW = 35;   // sit and kneel need |yaw| >= 35 (DESIGN 3.7); every action starts and ends here
@@ -90,6 +93,23 @@ export function actor(person, o = {}) {
   const restPose = (t, extra = {}) => ({ ...stand(t, { contra, blinks }, P), expr: "calm", cloth: { run: 0, kneel: 0, sit: 0 }, sway: 0, ...extra });
   const rest = (t, extra) => ({ pose: restPose(t, extra), Y: Yr, x: 0 });
   const A = { person, P, dir: d, rest };
+  // a pole that puts the elbow on the body side of the shoulder-wrist line ON SCREEN (forward for the near arm, back for the far one
+  // at the 3/4 rest yaw): the flat arm (folklimbs flatArm) takes its side from the projected 3D elbow, and an elbow swinging back on
+  // the near arm projected outward, then flipped 130-185 px to the inside as the hand rose (armcheck ARM_POP, round 5a)
+  const inPole = (S, sh, down = 1, b = 0.6, out = 0.1) => add(sh, [sdOf(S) * out, -down, -sdOf(S) * d * b]);
+  // flatPole(sh, at, side): a pole in the picture plane off the shoulder-wrist line on screen, to the side `side` (+1: the screen left
+  // of a hanging arm; d = toward the back): the flat arm takes its side from the projected elbow, and one near the line flips
+  const flatPole = (sh, at, side) => {
+    const c = Math.cos(Yr * D2R), s = Math.sin(Yr * D2R), scr = (q) => [q[0] * c + q[2] * s, -q[1]], a = scr(sh), b = scr(at);
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -((b[1] - a[1]) / L) * side, ny = ((b[0] - a[0]) / L) * side;
+    return add(lerp3(sh, at, 0.5), [2 * nx * c, -2 * ny, 2 * nx * s]);
+  };
+  // viaStraight(S, sh, hang, fin, w): a hand from the hang (w 0) to fin (w 1) by way of the straight arm hanging a little out (w = u1):
+  // the rest arm, foreshortened, bends 40 px on screen to the outside, a raised one to the inside; the side changes while it is straight
+  const viaStraight = (S, sh, hang, fin, w, u1 = 0.25) => {
+    const st = add(sh, mul(unit([sdOf(S) * 0.12, -1, 0.02]), 0.99 * (P.ua + P.fa)));
+    return w < u1 ? { at: lerp3(hang.at, st, w / u1), elbow: hang.elbow } : { at: lerp3(st, fin.at, (w - u1) / (1 - u1)), elbow: fin.elbow };
+  };
 
   // stand: idle breath + blinks
   A.stand = (dur = 2.4) => seq("stand", [{ dur, f: (t) => rest(t) }]);
@@ -102,13 +122,24 @@ export function actor(person, o = {}) {
     const tEnd = tn + 0.9, D = G(tEnd).root[2], Yw = 90 * d, x1 = d * D;
     return { G, tEnd, Yw, x1 };
   };
+  // round 5a: through the front view of the turnaround the arms hang straight (full at u 0.33..0.67): a bent flat arm changes its
+  // elbow side as the facing reverses, and a straight one does it in place (elbows popped 85-140 px)
+  const straight = (r, u) => {
+    const g = ease(clamp(1.15 * Math.sin(Math.PI * u))), T = torso(r.pose, P);
+    for (const S of ["L", "R"]) {
+      const sh = S === "L" ? T.sL : T.sR, h = r.pose.hands?.[S]; if (!h?.at) continue;
+      const at = add(sh, [sdOf(S) * 0.05, -(P.ua + P.fa) * 0.985, 0]), el = add(sh, [sdOf(S) * 0.4, -1, -0.6]);
+      r.pose.hands[S] = { ...h, at: lerp3(h.at, at, g), elbow: lerp3(h.elbow ?? el, el, g) };
+    }
+    return r;
+  };
   const goAndBack = (name, gait, tune, steps, extra, expr) => {
     const { G, tEnd, Yw, x1 } = travel(gait, tune, steps, extra);
     const s = (t, Y, x) => { const g = G(t); return { pose: { ...g, expr }, Y, x }; };
     return seq(name, [
       brSeg(0.55, (t) => rest(t), s(0, Yw, 0)),
       { dur: tEnd, f: (t) => s(t, Yw, 0) },
-      brSeg(K.turn * 2, s(tEnd, Yw, 0), s(0, -Yw, x1), { first: far }),
+      { dur: K.turn * 2, f: (t) => straight(bridge(s(tEnd, Yw, 0), s(0, -Yw, x1), t / (K.turn * 2), { first: far }), t / (K.turn * 2)) },
       { dur: tEnd, f: (t) => s(t, -Yw, x1) },
       brSeg(0.55, s(tEnd, -Yw, x1), (t) => rest(t + 3), { first: near }),
     ]);
@@ -137,12 +168,12 @@ export function actor(person, o = {}) {
   };
 
   // point: the target-side (screen-side, far) arm out to the screen side, 20 above horizontal, elbow ~165, hand well outside the head
-  A.point = (dur = 2.6) => {
+  A.point = (dur = 3.0) => {
     const p0 = stand(0, { contra }, P), sh = torso(p0, P)[far === "L" ? "sL" : "sR"], Lr = 0.97 * (P.ua + P.fa);
     const dirW = unit([d * Math.cos(20 * D2R), Math.sin(20 * D2R), 0.25]), dirF = mv(Ry(-Yr), dirW), tgt = add(sh, mul(dirF, Lr));
     const elb = add(sh, add(mul(dirF, 0.5 * Lr), [0, -0.5, -0.3]));
     return seq("point", [{ dur, f: (t) => {
-      const w = ramp(t, 0.25, dur - 0.2, 0.45), p = restPose(t, { expr: { state: "talk", talk: 0.5 * w } });
+      const w = ramp(t, 0.25, dur - 0.2, 0.75), p = restPose(t, { expr: { state: "talk", talk: 0.5 * w } });
       const T = torso(p, P), hang = p.hands[far], aim = { at: add(T[far === "L" ? "sL" : "sR"], sub(tgt, sh)), elbow: add(T[far === "L" ? "sL" : "sR"], sub(elb, sh)), pose: "point" };
       p.hands = { ...p.hands, [far]: layer(hang, aim, w) }; p.hands[far].pose = w > 0.3 ? "point" : "open";
       p.head = { ...p.head, yaw: 25 * d * w };
@@ -165,16 +196,21 @@ export function actor(person, o = {}) {
   };
 
   // stand-based expressions with a weight ramp: lookUp, scream
-  const overStand = (name, dur, over) => seq(name, [{ dur, f: (t) => { const w = ramp(t, 0.15, dur - 0.1, 0.4), p = restPose(t); return { pose: layer(p, over(p, t), w), Y: Yr, x: 0 }; } }]);
+  // o.straight: the over pose's hands go via the straight arm (viaStraight), so the flat arm's elbow changes side where it costs a few px
+  const overStand = (name, dur, over, o = {}) => seq(name, [{ dur, f: (t) => {
+    const w = ramp(t, 0.15, dur - 0.1, o.a ?? 0.4), p = restPose(t), ov = over(p, t), q = layer(p, ov, w);
+    if (o.straight) { const T = torso(q, P); for (const S of ["L", "R"]) if (ov.hands?.[S]) q.hands[S] = { ...q.hands[S], ...viaStraight(S, S === "L" ? T.sL : T.sR, p.hands[S], ov.hands[S], w) }; }
+    return { pose: q, Y: Yr, x: 0 };
+  } }]);
   A.lookUp = (dur = 2.4) => overStand("lookUp", dur, (p) => ({ head: { ...p.head, nod: -18 }, pitch: -4, expr: { state: "lookUp", up: 1 } }));
   A.scream = (dur = 2.6) => overStand("scream", dur, (p) => {
     const q = { ...p, breath: 1, breathAmp: 0.03, breathSh: 0.09 }, T = torso(q, P), hands = {};
     for (const S of ["L", "R"]) {
       const sd = sdOf(S), sh = S === "L" ? T.sL : T.sR, el = add(sh, mul([sd * Math.sin(10 * D2R), -Math.cos(10 * D2R), 0.1], P.ua));
-      hands[S] = { at: add(el, mul(unit([sd * Math.cos(60 * D2R), Math.sin(60 * D2R), 0.15]), P.fa * 0.98)), elbow: add(sh, [sd * 0.5, -0.8, -0.3]), pose: "open" };
+      hands[S] = { at: add(el, mul(unit([sd * Math.cos(60 * D2R), Math.sin(60 * D2R), 0.15]), P.fa * 0.98)), elbow: inPole(S, sh), pose: "open" };
     }
     return { head: { ...p.head, nod: -12 }, breath: 1, breathAmp: 0.03, breathSh: 0.09, hands, expr: "scream" };
-  });
+  }, { straight: true, a: 0.6 });
 
   // sit: down onto a seat at knee height (1.2 s), wrists on mid thigh, hold, up again. Seat: A.seat() (figure point, world via seatW)
   const seatH = P.knee;
@@ -186,7 +222,7 @@ export function actor(person, o = {}) {
       // feet 0.15 hh nearer the seat than the kit puts them: seen at 3/4 the pelvis stays over the feet (legcheck FOOT_OFF 0.35)
       for (const s of ["L", "R"]) if (p.feet?.[s]) p.feet[s] = { ...p.feet[s], ball: [p.feet[s].ball[0], p.feet[s].ball[1], p.feet[s].ball[2] - 0.15] };
       const J = solve(p, P).J;
-      const w = dir === "down" ? ease((t - down + 0.3) / 0.3) : 1 - ease(t / 0.3);
+      const w = dir === "down" ? ease((t - down + 0.45) / 0.45) : 1 - ease(t / 0.45);   // round 5a: 0.3 s moved the elbows 60-68 px per 1/12 s
       for (const s of ["L", "R"]) {
         const sd = sdOf(s), th = add(mul(add(J["hip" + s], J["knee" + s]), 0.5), [sd * 0.05, 0.16, 0.05]);
         p.hands[s] = layer(p.hands[s], { at: th, elbow: add(J["shoulder" + s], [sd * 0.4, -0.6, -0.8]) }, w);
@@ -199,23 +235,38 @@ export function actor(person, o = {}) {
   };
 
   // kneel: man, child one knee (rear knee down); woman both knees on her heels; elder both, sinking over 24 f. Hold, then up.
-  A.kneel = (dur = 4.4) => {
-    const knees = kind === "woman" || kind === "elder" ? "both" : "one", kd = kind === "elder" ? 0.8 : 1.2, hold = dur - 2 * kd - 0.9;
-    const Kp = (t, dir) => { const p = kneel(t, { t0: 0, dur: kd, dir, knees, near }, P), v = dir === "down" ? ease(t / kd) : 1 - ease(t / kd); return { pose: { ...p, expr: "fear", cloth: { run: 0, kneel: v, sit: 0 }, sway: 0 }, Y: Yr, x: 0 }; };
+  // round 5a: woman and elder go down over 1.6 / 1.2 s (their long thighs: the knee moved 77-80 px per 1/12 s at 1.2 / 0.8 s); the
+  // hands on the thighs bend their elbows back on screen (flatPole) and leave the thigh by way of the straight arm (viaStraight)
+  A.kneel = (dur) => {
+    const knees = kind === "woman" || kind === "elder" ? "both" : "one", kd = { woman: 1.6, elder: 1.2 }[kind] ?? 1.2;
+    dur = dur ?? 2 * kd + 2.0; const hold = dur - 2 * kd - 0.9;
+    const Kp = (t, dir) => {
+      const p = kneel(t, { t0: 0, dur: kd, dir, knees, near }, P), v = dir === "down" ? ease(t / kd) : 1 - ease(t / kd), uR = ease(v / 0.3), J = solve(p, P).J, T = torso(p, P);
+      for (const S of ["L", "R"]) {
+        const sh = S === "L" ? T.sL : T.sR, on = capReach(sh, add(add(J["hip" + S], mul(sub(J["knee" + S], J["hip" + S]), 0.6)), [0, 0.22, 0]), P.ua + P.fa);
+        const fin = { at: on, elbow: flatPole(sh, on, d) };
+        p.hands[S] = { ...p.hands[S], ...(uR >= 1 ? fin : viaStraight(S, sh, armFK(P, sh, sdOf(S), 0, 14), fin, uR)) };
+      }
+      return { pose: { ...p, expr: "fear", cloth: { run: 0, kneel: v, sit: 0 }, sway: 0 }, Y: Yr, x: 0 };
+    };
     return seq("kneel", [brSeg(0.45, (t) => rest(t), Kp(0, "down")), { dur: kd + hold, f: (t) => Kp(t, "down") }, { dur: kd, f: (t) => Kp(t, "up") }, brSeg(0.45, Kp(kd + 1, "up"), (t) => rest(t + 2))]);
   };
 
-  // hide face: hands come up in front of the chest, then the fold layout (both arms) rises to the face: mittens over both eyes,
-  // nod forward 10, shoulders up 0.05; peek: the near mitten drops 0.12 for a moment
-  A.hideFace = (dur = 3.4) => seq("hideFace", [{ dur, f: (t) => {
-    const p = restPose(t), up = ramp(t, 0.1, dur - 0.1, 0.35), T = torso(p, P);
-    const fold = ease((t - 0.45) / 0.5) * (1 - ease((t - (dur - 0.95)) / 0.5)), on = t > 0.45 && t < dur - 0.45;
+  // hide face: hands come up in front of the chest, then the fold layout (both arms) blends in there (fold w) and rises to the face:
+  // mittens over both eyes, nod forward 10, shoulders up 0.05; peek: the near mitten drops 0.12 for a moment. Round 5a: the fold is
+  // blended in from the chest hands (was a switch at 0.45: elbows popped 140-185 px), the chest hands bend their elbows out on screen
+  A.hideFace = (dur = 3.8) => seq("hideFace", [{ dur, f: (t) => {
+    const p = restPose(t), up = ramp(t, 0.05, dur - 0.05, 0.4), T = torso(p, P);
+    const mixW = ease((t - 0.3) / 0.35) * (1 - ease((t - (dur - 0.7)) / 0.35));
+    const fold = ease((t - 0.6) / 0.6) * (1 - ease((t - (dur - 1.3)) / 0.6));
     const peek = 0.12 * ramp(t, 1.7, 2.5, 0.25);
-    if (on) {
-      const dy = 0.75 * (1 - fold), f = (S) => ({ dx: -0.1, dy: dy - 0.06 + (S === near ? peek : 0) });
+    for (const S of ["L", "R"]) {
+      const sd = sdOf(S), sh = S === "L" ? T.sL : T.sR, at = add(sh, [-sd * 0.25, -0.75, 0.45]);
+      p.hands[S] = layer(p.hands[S], { at, elbow: flatPole(sh, at, S === far ? sd : -sd) }, up);
+    }
+    if (mixW > 0) {
+      const dy = 0.75 * (1 - fold), f = (S) => ({ dx: -0.1, dy: dy - 0.06 + (S === near ? peek : 0), w: mixW });
       p.fold = { L: f("L"), R: f("R") };
-    } else {
-      for (const S of ["L", "R"]) { const sd = sdOf(S), sh = S === "L" ? T.sL : T.sR; p.hands[S] = layer(p.hands[S], { at: add(sh, [-sd * 0.25, -0.75, 0.45]), elbow: add(sh, [sd * 0.4, -0.8, -0.2]) }, up); }
     }
     p.head = { ...p.head, nod: 10 * fold }; p.breath = lerp(p.breath, 1, fold); p.breathSh = lerp(p.breathSh ?? 0.05, 0.08, fold); p.breathAmp = lerp(p.breathAmp ?? 0.05, 0.03, fold);
     p.expr = "fear";
