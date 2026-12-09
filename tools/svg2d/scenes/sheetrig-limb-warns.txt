@@ -1,8 +1,12 @@
-sheetrig lean poses: limb check triage (9 Dec 2026). Run: armcheck / handcheck / contactcheck on scenes/sheetrig-lean-turn.mjs --lib lib/kit/sheetrig.mjs. legcheck / limbgate NOT run (out of budget): OPEN.
-armcheck CROSS yaw247.5 / 270 / 292.5 (L arm 0.48 head widths over the midline): projection artefact. A profile-m view has no torso midline; the arm hangs at the body centre.
-armcheck ARM_RATIO walk-3q-contact / down (1.35 / 1.34 vs limit 1.33): projection artefact. The near forearm is foreshortened in the 3/4 swing; the 3D bones are the sheet's fixed lengths.
-armcheck ARM_RATIO carryBox 1.71: projection artefact. The forearms come toward the camera (front view, elbows out), so they foreshorten.
-armcheck ARM_RATIO umbrellaWalk 1.52: projection artefact (forearm foreshortened, 3/4). The hand is still too near the chest: TRUE, OPEN (arm angles to retune so the grip sits ahead of the body).
-armcheck CROSS kneelReach.R 2.58: TRUE. The torso bend of 22 deg breaks the jacket blend at the waist (the upper body detaches); the arm itself is attached. OPEN: needs a rig change (bend over the waist zone).
-armcheck CROSS stairStep.L 0.73: projection artefact. The far arm swings back past the body in profile.
-handcheck: 0 findings. contactcheck SURFACE_MISSING (64): the poses log feet on "floor" and only some scenes log the surface (logSurface): check artefact, not a drawing fault.
+# sheetrig lean poses: limb triage (9 Dec 2026, after the waist-bend / base-pose fixes). Run from the repo root:
+#   node tools/svg2d/limbgate.mjs tools/svg2d/scenes/sheetrig-lean-turn.mjs --lib tools/svg2d/lib/kit/sheetrig.mjs --warns tools/svg2d/scenes/sheetrig-limb-warns.txt
+# armcheck, handcheck, legcheck, limbgate all run (they judge 210 arms / hands / legs in 102 samples).
+intended yaw247.5 CROSS t2475.L  projection: the profile-m node has no torso midline; the arm hangs at the body centre
+intended yaw270 CROSS t2700.L  projection: the profile-m node has no torso midline; the arm hangs at the body centre
+intended yaw292.5 CROSS t2925.L  projection: the profile-m node has no torso midline; the arm hangs at the body centre
+intended walk-3q-contact ARM_RATIO walk-3q-contact.R  projection: the near forearm is foreshortened in the 3/4 swing (1.35 vs 1.33); the 3D bones are the sheet's fixed lengths
+intended walk-3q-down ARM_RATIO walk-3q-down.R  projection: the near forearm is foreshortened in the 3/4 swing (1.34 vs 1.33); the 3D bones are the sheet's fixed lengths
+intended pose-kneelReach CROSS pose-kneelReach.R  the reach to the low shelf in profile: the arm is meant to go 2.4 head widths ahead of the chest joint (the panel); the jacket now bends at the waist as one shape, the arm is attached at the shoulder
+intended pose-stairStep CROSS pose-stairStep.L  projection: the far arm swings back past the body in profile
+intended pose-carryBox ARM_RATIO pose-carryBox.L  projection: the forearms come toward the camera (front view, elbows out) and foreshorten
+intended pose-carryBox ARM_RATIO pose-carryBox.R  projection: the forearms come toward the camera (front view, elbows out) and foreshorten

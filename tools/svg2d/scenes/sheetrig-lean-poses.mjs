@@ -28,7 +28,7 @@ const poly = (pts, fill, sw = 3) => `<path d="M${pts.map((q) => q.slice(0, 2).ma
 const line = (a, b, w, col) => `<path d="M${a.join(",")}L${b.join(",")}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
 const slab = (pr, y0, y1, z0, z1, fill, x = 0, hx = 0.0) => poly([pr([x, y0, z0]), pr([x, y0, z1]), pr([x, y1, z1]), pr([x, y1, z0])], fill);   // a profile-view rectangle in the (z, y) plane
 const gripOf = (sheet, p, S, f = 0.33) => { const J = solve(p, sheet.prop).J, P = propOf(sheet.prop), d = unit(sub(J["wrist" + S], J["elbow" + S])); return add(J["wrist" + S], mul(d, f * P.hand / 0.65 * 0.65)); };
-const VIEWK = { deskRest: [0.66, -1.7], kneelReach: [0.64, -1.9], stairStep: [0.72, -0.9], carryBox: [0.8, 0], umbrellaWalk: [0.8, -0.3], handoffGive: [0.7, 0], handoffTake: [0.7, 0] }, TOPHH = { deskRest: 7.2, kneelReach: 6.4, stairStep: 8.0, carryBox: 8.0, umbrellaWalk: 10.6, handoffGive: 8.0 };   // pose -> [scale on k, shift of the pelvis (hh, + = right)]
+const VIEWK = { deskRest: [0.66, -1.7], kneelReach: [0.64, -1.9], stairStep: [0.72, -0.9], carryBox: [0.8, 0], umbrellaWalk: [0.8, -0.3], handoffGive: [0.54, 0], handoffTake: [0.54, 0] }, TOPHH = { deskRest: 7.2, kneelReach: 6.4, stairStep: 8.0, carryBox: 8.0, umbrellaWalk: 12.4, handoffGive: 7.8 };   // pose -> [scale on k, shift of the pelvis (hh, + = right)]
 const figOf = (name, id, sheet, at, o = {}) => {
   const p = poseOf(name, sheet, walk), Y = p.extra.yaw, a0 = at({ owner: id, yaw: Y, ...o.at }), [ks, sx] = VIEWK[name], a = { ...a0, k: a0.k * ks, x: a0.x + sx * a0.k * ks - (p.extra.umbrella ? (p.root[0] * Math.cos(Y * Math.PI / 180) + p.root[2] * Math.sin(Y * Math.PI / 180)) * a0.k * ks + 0.5 * a0.k * ks : 0) }, pr = (q) => project(q, a, Y);
   return { p, Y, a, pr, J: solve(p, sheet.prop).J };
@@ -38,25 +38,27 @@ const SCENES = {
   deskRest: (sheet, at, shadow, id) => {
     const f = figOf("deskRest", id, sheet, at), { pr, p } = f, E = p.extra, W = "#a2673f", D = "#7d4b2d", C = "#8a5636";
     let b = shadow;
-    // chair: rear legs + back, seat, front legs (all behind the figure, the thigh lies over the seat)
-    b += slab(pr, 0, 1.5, -0.62, -0.5, C) + slab(pr, 1.5, 4.0, -0.7, -0.55, C) + slab(pr, 0, 1.45, 0.42, 0.54, C) + slab(pr, E.seat - 0.1, E.seat + 0.02, -0.65, 0.58, D);
+    // chair with a back (the interior sheet): rear post raked back to 4.1 hh with a ladder back (two slats, a top rail), the seat with its apron, front legs and a stretcher; all behind the figure, the thigh lies over the seat
+    const rk = (y, z) => pr([0, y, z - 0.065 * Math.max(0, y - 1.5)]), post = (z0, z1, y0, y1, fill) => poly([rk(y0, z0), rk(y0, z1), rk(y1, z1), rk(y1, z0)], fill);
+    b += post(-0.66, -0.5, 0, 1.5, C) + post(-0.72, -0.5, 1.5, 4.1, C) + post(-0.74, -0.46, 3.72, 4.12, D) + post(-0.72, -0.5, 3.1, 3.38, D) + post(-0.72, -0.5, 2.5, 2.78, D);
+    b += slab(pr, 0, 1.45, 0.42, 0.54, C) + slab(pr, 0.55, 0.7, -0.5, 0.45, D) + slab(pr, E.seat - 0.1, E.seat + 0.02, -0.65, 0.58, D) + slab(pr, E.seat - 0.28, E.seat - 0.1, -0.5, 0.5, C);
     b += slab(pr, 0, E.desk.top - 0.15, 2.45, 4.6, D) + slab(pr, E.desk.top - 0.15, E.desk.top, E.desk.edge, 4.7, W);
     const out = drawSheetFigure(sheet, p, f.a, undefined);
     finish(id, sheet, f, "R");
     return b + out;
   },
-  kneelReach: (sheet, at, shadow, id) => {
-    const f = figOf("kneelReach", id, sheet, at), { pr, p } = f, sh = p.extra.shelf;
-    let b = shadow + slab(pr, 0, 4.4, sh.z + 0.15, 4.6, "#7d8a86") + slab(pr, sh.y - 0.1, sh.y, sh.z - 0.05, 4.6, "#5d6866");
-    for (const [y0, w] of [[0, 0.8], [1.0, 0.0]]) void y0, w;
-    b += slab(pr, 0.05, 0.85, sh.z + 0.3, 3.7, "#d1ac7e") + slab(pr, sh.y, sh.y + 0.14, sh.z - 0.7, sh.z + 0.9, "#e0bf93");   // a box below and the folder on the shelf, sticking out
+  kneelReach: (sheet, at, shadow, id) => {   // the shelf unit stands where the near hand reaches: its front is 0.85 hh short of the hand, the folder (held at its front edge) sticks out of the shelf
+    const f = figOf("kneelReach", id, sheet, at), { pr, p } = f, g = gripOf(sheet, p, "R", 0.5), zf = g[2] - 0.85, sy = g[1] - 0.2;
+    let b = shadow + slab(pr, 0, sy + 2.2, zf, zf + 1.6, "#7d8a86") + slab(pr, sy - 0.1, sy, zf - 0.05, zf + 1.6, "#5d6866") + slab(pr, sy - 2.0, sy - 1.9, zf - 0.05, zf + 1.6, "#5d6866");
+    b += slab(pr, 0.05, 0.85, zf + 0.3, zf + 1.4, "#d1ac7e") + slab(pr, sy, sy + 0.12, zf - 0.55, g[2] + 0.05, "#e0bf93");
     const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
     return b + out;
   },
   stairStep: (sheet, at, shadow, id) => {
     const f = figOf("stairStep", id, sheet, at), { pr, p } = f, S = p.extra.step, bz = p.feet.R.ball[2], by = p.feet.R.ball[1], z1 = bz - 0.75, top = Math.max(0.3, by);
-    let b = shadow + slab(pr, -0.0, top, z1, z1 + 3, "#cdb596") + slab(pr, top, top * 2, z1 + 1.1, z1 + 3.2, "#c3aa8a") + slab(pr, top * 2, top * 3, z1 + 2.2, z1 + 3.4, "#b9a082");
-    const g = gripOf(sheet, p, "R"), ang = Math.atan2(top, 1.1), dir = [0, Math.sin(ang), Math.cos(ang)], r0 = sub(g, mul(dir, 0.9)), r1 = add(g, mul(dir, 2.2));
+    const run = 1.5;   // tread depth (the sheet's stairs: rise about 0.6 of the run); the lower floor runs under the trailing foot
+    let b = shadow + slab(pr, -0.12, 0, -4, z1 + 0.2, "#cdb596") + slab(pr, -0.0, top, z1, z1 + 3.2, "#cdb596") + slab(pr, top, top * 2, z1 + run, z1 + 3.4, "#c3aa8a") + slab(pr, top * 2, top * 3, z1 + 2 * run, z1 + 3.6, "#b9a082");
+    const g = gripOf(sheet, p, "R"), ang = Math.atan2(top, run), dir = [0, Math.sin(ang), Math.cos(ang)], r0 = sub(g, mul(dir, 0.9)), r1 = add(g, mul(dir, 2.2));
     for (const t of [-1.5, 0.2, 1.8]) { const q = add(g, mul(dir, t)); b += line(pr(q).slice(0, 2), pr([q[0], q[1] - 1.9, q[2]]).slice(0, 2), f.a.k * 0.07, "#a07a3c"); }
     b += line(pr(r0).slice(0, 2), pr(r1).slice(0, 2), f.a.k * 0.15, "#6b3f26");
     p.hands.R.shaft = dir;
@@ -74,21 +76,21 @@ const SCENES = {
     void B;
     return b;
   },
-  umbrellaWalk: (sheet, at, shadow, id) => {
+  umbrellaWalk: (sheet, at, shadow, id) => {   // the shaft is drawn BEHIND the body when the hand is behind the chest on screen depth, in FRONT of it (hands redrawn over it) when the hand is nearer the camera than the pelvis
     const f = figOf("umbrellaWalk", id, sheet, at), { pr, p } = f, g = gripOf(sheet, p, "R"), k = f.a.k;
-    const t2 = pr([g[0], g[1] + 4.6, g[2]]), b2 = pr([g[0], g[1] - 1.1, g[2]]), c = t2;
+    const t2 = pr([g[0], g[1] + 4.6, g[2]]), b2 = pr([g[0], g[1] - 1.1, g[2]]), c = t2, front = pr(g)[2] > pr(f.J.pelvis)[2] + 0.05;
     p.hands.R.shaft = [0, 1, 0];
-    let b = shadow + line(b2.slice(0, 2), t2.slice(0, 2), k * 0.06, "#3b2a24");
+    const shaft = line(b2.slice(0, 2), t2.slice(0, 2), k * 0.06, "#3b2a24");
     const dome = `<path d="M${c[0] - k * 2.0},${c[1] + k * 0.45}Q${c[0] - k * 1.6},${c[1] - k * 0.8} ${c[0]},${c[1] - k * 0.9}Q${c[0] + k * 1.6},${c[1] - k * 0.8} ${c[0] + k * 2.0},${c[1] + k * 0.45}Q${c[0] + k},${c[1] + k * 0.25} ${c[0]},${c[1] + k * 0.45}Q${c[0] - k},${c[1] + k * 0.25} ${c[0] - k * 2.0},${c[1] + k * 0.45}Z" fill="#4a4546" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
     const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
-    return b + dome + out;
+    return front ? shadow + out + shaft + dome + drawSheetFigure(sheet, p, { ...f.a, only: /^(hand|cuff)R/, nolog: true }, undefined) : shadow + shaft + dome + out;
   },
 };
 const handoff = (id, sheet, at, shadow) => {
-  const K = at().k * VIEWK.handoffGive[0], X = at().x, base = (o) => ({ ...at(o), k: K }), g = figOf("handoffGive", id + "g", sheet, (o) => ({ ...base(o), x: X - K * 2.15 })), t = figOf("handoffTake", id + "t", sheet, (o) => ({ ...base(o), x: X + K * 2.15 }));
-  const pg = g.pr(gripOf(sheet, g.p, "R", 0.78)), pt = t.pr(gripOf(sheet, t.p, "L", 0.78)), y = (pg[1] + pt[1]) / 2 - K * 0.02;
+  const K = at().k * VIEWK.handoffGive[0], X = at().x, base = (o) => at(o), g = figOf("handoffGive", id + "g", sheet, (o) => ({ ...base(o), x: X - K * 3.0 })), t = figOf("handoffTake", id + "t", sheet, (o) => ({ ...base(o), x: X + K * 3.0 }));
+  const pg = g.pr(gripOf(sheet, g.p, "R", 0.6)), pt = t.pr(gripOf(sheet, t.p, "L", 0.6)), y = (pg[1] + pt[1]) / 2 - K * 0.02;
   const env = `<rect x="${pg[0] - K * 0.0}" y="${y - K * 0.14}" width="${pt[0] - pg[0]}" height="${K * 0.28}" rx="3" fill="#f1e5cf" stroke="${INK}" stroke-width="2.5"/>`;
-  const sh = `<ellipse cx="${X - K * 2.15}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/><ellipse cx="${X + K * 2.15}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/>`;
+  const sh = `<ellipse cx="${X - K * 3.0}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/><ellipse cx="${X + K * 3.0}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/>`;
   HANDPX[id] = { wrist: g.pr(g.J.wristR).slice(0, 2), grip: pg.slice(0, 2), k: K };
   return sh + env + drawSheetFigure(sheet, g.p, g.a, undefined) + drawSheetFigure(sheet, t.p, t.a, undefined);
 };

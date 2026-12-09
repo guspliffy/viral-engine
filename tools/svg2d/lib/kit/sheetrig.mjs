@@ -113,8 +113,8 @@ const CHAINS = (J, nm) => {
   const S = nm.slice(-1), y = (q) => q[1];
   switch (baseOf(nm)) {
     case "head": case "ear": return [["head"], []];
-    case "neck": return [["neck", "head"], [[y(J.neck), 0.14]]];
-    case "shirt": case "jacket": return [["pelvis", "spine"], [[y(J.waist), 0.45]]];
+    case "neck": return [["head", "neck"], [[y(J.neck), 0.14]]];   // bones are listed UPPER first: weightsAt gives bone 0 to the points above the zone
+    case "shirt": case "jacket": return [["spine", "pelvis"], [[y(J.waist), 0.45]]];   // upper jacket / shirt on the chest, the skirt on the pelvis, one blend across the waist band
     case "shoe": return [["foot" + S], []];   // the whole shoe follows the foot bone (the trouser hem covers the ankle; a shin turned past the foot used to drag the shoe top into a tangle in a kneel)
     default: throw new Error("sheetrig: no chain for part " + nm);
   }
