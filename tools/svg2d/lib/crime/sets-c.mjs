@@ -33,9 +33,14 @@ const finish = (K, t, o, L, B, extra = "") => {
 const lights = (o) => ({ day: 1, sconce: 1, desk: 1, globe: 1, lamp: 1, windows: 1, ...(o.light && typeof o.light === "object" ? o.light : {}) });
 
 // ------------------------------------------------------------------------------------------------------------------ HALL
-const STAIR = { x0: -6.0, x1: -4.7, z0: 4.5, n: 8, rise: 0.17, run: 0.3 };
-const railY = (z) => (z <= 6.75 ? 0.17 + (z - 4.5) * 0.17 / 0.3 + 0.76 : z <= 6.9 ? 2.205 - (z - 6.75) * (0.085 / 0.15) : 2.12);
-const railPts = [[-4.7, 0.93, 4.5], [-4.7, railY(6.75), 6.75], [-4.7, 2.12, 6.9], [-4.7, 2.12, 8.6]];
+// ALIGNED TO THE KEYS (base proof, 9 Dec 2026; cast/traced/teller.mjs stair key, head 0.27 m): the front shoe stands on tread 2 (top 1.175 H over the rear shoe's floor = 0.317 m = 2 risers of 0.159),
+// the rear shoe on the floor, the far hand's grip is 4.587 H = 1.238 m up, 0.688 m over the nosing line. Run 0.25 (the sole is 0.265): 9 treads, landing at 1.431.
+const STAIR = { x0: -6.0, x1: -4.7, z0: 4.5, n: 9, rise: 0.159, run: 0.25 };
+STAIR.top = STAIR.n * STAIR.rise; STAIR.zL = STAIR.z0 + STAIR.n * STAIR.run;   // landing level and where it starts
+const RAIL_OVER = 0.6555;   // rail tube axis over the nosing line (the rail TOP, tube radius 0.0325, is 0.688 over it: where the key's far hand grips)
+const zA = STAIR.zL - STAIR.run + 0.15, zB = zA + 0.15;   // the rail climbs to the top nosing + 0.15, then dips to its landing height
+const railY = (z) => (z <= zA ? STAIR.rise + (z - STAIR.z0) * STAIR.rise / STAIR.run + RAIL_OVER : z <= zB ? STAIR.rise + (zA - STAIR.z0) * STAIR.rise / STAIR.run + RAIL_OVER - (z - zA) * ((STAIR.rise * 0.15 / STAIR.run) / 0.15) : STAIR.top + RAIL_OVER);
+const railPts = [[-4.7, railY(4.5), 4.5], [-4.7, railY(zA), zA], [-4.7, railY(zB), zB], [-4.7, railY(zB), 8.6]];
 const railAt = (s) => { const L = [0, 1, 2].map((i) => railPts.slice(1).reduce((a, p, j) => a + Math.hypot(...[0, 1, 2].map((q) => p[q] - railPts[j][q])), 0)), tot = L[0]; let d = clamp(s, 0, 1) * tot;
   for (let j = 1; j < railPts.length; j++) { const a = railPts[j - 1], b = railPts[j], ln = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (d <= ln || j === railPts.length - 1) return lerp3(a, b, clamp(d / ln, 0, 1)); d -= ln; } };
 
@@ -142,11 +147,11 @@ function stairs(L, B, lv) {
     s += L.seg([S.x0, top - 0.02, z0 - 0.02], [xr, top - 0.02, z0 - 0.02], "stone", "room");   // the line under the nosing
     B.put(D, s);
   }
-  B.put(L.depth([-5.4, 1.2, 7.5]) + 0.4, L.box([S.x0, 0, 6.9], [S.x1, 1.36, 9], { base: st.tread, shade: st.riser, light: st.tread, mat: "stone", faces: (nm) => (nm[1] > 0 ? st.tread : nm[2] < 0 ? st.riser : st.side) }) + L.ashlar((u, v) => [S.x1 + 0.002, v, u], 6.9, 9, 0.0, 1.36, 0.34, 0.8, 11, "stone", { op: 0.55 }) + L.ashlar((u, v) => [u, v, 6.898], S.x0, S.x1, 0.0, 1.36, 0.34, 0.65, 12, "stone", { op: 0.55 }));
+  B.put(L.depth([-5.4, 1.2, 7.5]) + 0.4, L.box([S.x0, 0, S.zL], [S.x1, S.top, 9], { base: st.tread, shade: st.riser, light: st.tread, mat: "stone", faces: (nm) => (nm[1] > 0 ? st.tread : nm[2] < 0 ? st.riser : st.side) }) + L.ashlar((u, v) => [S.x1 + 0.002, v, u], S.zL, 9, 0.0, S.top, 0.34, 0.8, 11, "stone", { op: 0.55 }) + L.ashlar((u, v) => [u, v, S.zL - 0.002], S.x0, S.x1, 0.0, S.top, 0.34, 0.65, 12, "stone", { op: 0.55 }));
   // rail: wood tube 0.065 on turned brass balusters (one per tread), a light streak 15 % of the rail width
   const D = (p) => L.depth(p), rp = railPts.map((p) => [p[0], p[1], p[2]]);
   for (let i = 0; i < S.n + 5; i++) {
-    const z = i < S.n ? S.z0 + i * S.run + 0.15 : 7.2 + (i - S.n) * 0.3, y0 = i < S.n ? S.rise * (i + 1) : 1.36, y1 = railY(z) - 0.0325, p = [-4.7, 0, z];
+    const z = i < S.n ? S.z0 + i * S.run + 0.15 : S.zL + 0.3 + (i - S.n) * 0.3, y0 = i < S.n ? S.rise * (i + 1) : S.top, y1 = railY(z) - 0.0325, p = [-4.7, 0, z];
     let s = L.tube([-4.7, y0, z], [-4.7, y1, z], 0.017, PAL.brass.base, "brass", { cap: "butt", streak: PAL.brass.light });
     for (const f of [0.28, 0.62]) s += L.ell([-4.7, y0 + (y1 - y0) * f, z], 0.03, 0.026, PAL.brass.base, "brass", { w: "prop" });
     s += L.ell([-4.7, y0 + 0.02, z], 0.03, 0.014, PAL.brass.shade, "brass");
@@ -156,7 +161,7 @@ function stairs(L, B, lv) {
     const a = rp[j - 1], b = rp[j], n = Math.max(1, Math.round(Math.hypot(b[2] - a[2]) / 0.6));
     for (let q = 0; q < n; q++) { const p0 = lerp3(a, b, q / n), p1 = lerp3(a, b, (q + 1) / n); B.put(D(lerp3(p0, p1, 0.5)) - 0.1, L.tube(p0, p1, 0.0325, PAL.wood.shade, "wood", { streak: PAL.wood.light, w: "prop" })); }
   }
-  for (const p of [[-4.7, 0, 4.5], [-4.7, 1.36, 8.6]]) { const y1 = p[1] === 0 ? 1.05 : 2.2; B.put(D(p) - 0.1, L.tube([p[0], p[1], p[2]], [p[0], y1, p[2]], 0.04, PAL.wood.base, "wood", { streak: PAL.wood.light, cap: "butt" }) + L.ell([p[0], y1 + 0.02, p[2]], 0.05, 0.04, PAL.wood.base, "wood")); }
+  for (const p of [[-4.7, 0, 4.5], [-4.7, S.top, 8.6]]) { const y1 = p[1] === 0 ? railY(4.5) + 0.12 : S.top + 0.84; B.put(D(p) - 0.1, L.tube([p[0], p[1], p[2]], [p[0], y1, p[2]], 0.04, PAL.wood.base, "wood", { streak: PAL.wood.light, cap: "butt" }) + L.ell([p[0], y1 + 0.02, p[2]], 0.05, 0.04, PAL.wood.base, "wood")); }
   // sconce (-5.95, 2.05, 4.15): brass plate, arm and cup under a glass globe r 0.10; halo r 3x, wall wash r 7x (CHECK 6)
   const g = [-5.82, 2.14, 4.15], lit = lv.sconce, rg = 0.1;
   let sc = L.ell([-5.97, 2.0, 4.15], 0.018, 0.05, PAL.brass.base, "brass") + L.tube([-5.97, 2.0, 4.15], [-5.84, 2.0, 4.15], 0.012, PAL.brass.base, "brass", { streak: PAL.brass.light });
@@ -168,23 +173,25 @@ function stairs(L, B, lv) {
 
 function deskCorner(L, B, lv) {
   const W = PAL.wood, wd = { base: W.base, shade: W.shade, light: W.light, mat: "wood", w: "prop" }, Dd = (p) => L.depth(p);
-  // desk (-1.2, 8.0): 1.4 x 0.75, top 0.76, long side along x, front panel
+  // ALIGNED TO THE KEYS (Teller desk key, head 0.27 m, heights over the key's floor line): desk top 2.888 H = 0.78 m at her resting hand, seat 1.659 H = 0.448 m, seat depth 1.363 H = 0.368 m, the desk's near end 0.178 m ahead of her origin (x -2.108).
+  const DT = 0.78, CS = 0.448;
+  // desk (-1.2, 8.0): 1.4 x 0.75, top DT, long side along x, front panel
   const x0 = -1.9, x1 = -0.5, z0 = 7.625, z1 = 8.375;
-  let s = L.box([x0, 0, z0], [x1, 0.73, z1], { ...wd, light: W.base });
+  let s = L.box([x0, 0, z0], [x1, DT - 0.03, z1], { ...wd, light: W.base });
   s += L.rect((u, v) => [u, v, z0 - 0.002], x0 + 0.1, 0.1, x1 - 0.1, 0.62, W.shade, { mat: "wood", w: "room" }) + L.rect((u, v) => [u, v, z0 - 0.004], x0 + 0.16, 0.16, x1 - 0.16, 0.56, W.base, { mat: "wood", w: 1.2 });
-  s += L.box([x0 - 0.03, 0.73, z0 - 0.03], [x1 + 0.03, 0.76, z1 + 0.03], { ...wd, light: W.top });
-  s += L.poly([[x0 - 0.03, 0.7605, z0 - 0.02], [x1 + 0.03, 0.7605, z0 - 0.02], [x1 + 0.03, 0.7605, z0 + 0.1], [x0 - 0.03, 0.7605, z0 + 0.1]], W.top, { w: 0 });   // hard light streak on the top
-  for (let i = 0; i < 3; i++) s += L.seg([x0 + 0.1, 0.7608, z0 + 0.12 + i * 0.2], [x1 - 0.2 - i * 0.1, 0.7608, z0 + 0.12 + i * 0.2], W.light, 1.2, { op: 0.8 });   // grain
+  s += L.box([x0 - 0.03, DT - 0.03, z0 - 0.03], [x1 + 0.03, DT, z1 + 0.03], { ...wd, light: W.top });
+  s += L.poly([[x0 - 0.03, DT + 0.0005, z0 - 0.02], [x1 + 0.03, DT + 0.0005, z0 - 0.02], [x1 + 0.03, DT + 0.0005, z0 + 0.1], [x0 - 0.03, DT + 0.0005, z0 + 0.1]], W.top, { w: 0 });   // hard light streak on the top
+  for (let i = 0; i < 3; i++) s += L.seg([x0 + 0.1, DT + 0.0008, z0 + 0.12 + i * 0.2], [x1 - 0.2 - i * 0.1, DT + 0.0008, z0 + 0.12 + i * 0.2], W.light, 1.2, { op: 0.8 });   // grain
   B.put(Dd([-1.2, 0.4, 8.0]), s);
   // ink well + files on the desk
-  B.put(Dd([-1.2, 0.8, 8.0]) - 0.2, L.box([-0.95, 0.76, 7.9], [-0.75, 0.78, 8.1], { base: PAL.folder, shade: PAL.box.shade, light: PAL.folder, mat: "box", w: 1.2 }) + L.ell([-0.62, 0.795, 8.2], 0.03, 0.03, PAL.steel.shade, "steel"));
-  // chair (-2.3, 0, 8.0) facing +x: seat 0.46, slat back to 0.98 on the -x side
-  const cx = -2.3, cw = { base: PAL.chair, shade: W.shade, light: W.light, mat: "wood", w: "prop" };
+  B.put(Dd([-1.2, 0.8, 8.0]) - 0.2, L.box([-0.95, DT, 7.9], [-0.75, DT + 0.02, 8.1], { base: PAL.folder, shade: PAL.box.shade, light: PAL.folder, mat: "box", w: 1.2 }) + L.ell([-0.62, DT + 0.035, 8.2], 0.03, 0.03, PAL.steel.shade, "steel"));
+  // chair (-2.139, 0, 8.0) facing +x: seat CS, 0.368 deep (x) x 0.46 wide, slat back to CS + 0.52 on the -x side
+  const cx = -2.139, cw = { base: PAL.chair, shade: W.shade, light: W.light, mat: "wood", w: "prop" };
   let c = "";
-  for (const [dx, dz] of [[-0.2, -0.2], [-0.2, 0.2], [0.2, -0.2], [0.2, 0.2]]) c += L.box([cx + dx - 0.022, 0, 8 + dz - 0.022], [cx + dx + 0.022, 0.44, 8 + dz + 0.022], cw);
-  c += L.box([cx - 0.23, 0.44, 7.77], [cx + 0.23, 0.48, 8.23], cw);
-  for (const dz of [-0.2, 0.2]) c += L.box([cx - 0.23, 0.48, 8 + dz - 0.022], [cx - 0.19, 0.98, 8 + dz + 0.022], cw);
-  for (let i = 0; i < 4; i++) c += L.box([cx - 0.23, 0.58 + i * 0.1, 7.8], [cx - 0.2, 0.64 + i * 0.1, 8.2], cw);
+  for (const [dx, dz] of [[-0.15, -0.2], [-0.15, 0.2], [0.15, -0.2], [0.15, 0.2]]) c += L.box([cx + dx - 0.022, 0, 8 + dz - 0.022], [cx + dx + 0.022, CS - 0.04, 8 + dz + 0.022], cw);
+  c += L.box([cx - 0.184, CS - 0.04, 7.77], [cx + 0.184, CS, 8.23], cw);
+  for (const dz of [-0.2, 0.2]) c += L.box([cx - 0.184, CS, 8 + dz - 0.022], [cx - 0.144, CS + 0.52, 8 + dz + 0.022], cw);
+  for (let i = 0; i < 4; i++) c += L.box([cx - 0.184, CS + 0.1 + i * 0.1, 7.8], [cx - 0.154, CS + 0.16 + i * 0.1, 8.2], cw);
   B.put(Dd([cx, 0.5, 8.0]), c);
   // banker's lamp (-0.7, 0.76, 8.25): brass base + stem, dull green dome; day level 0.3 = pool r 0.35 on the top, no halo
   const lampAt = (p, key) => {
@@ -195,7 +202,7 @@ function deskCorner(L, B, lv) {
     const lit = lv.desk * (0.3 + 0.7 * L.night);
     if (lit > 0.01) B.put(Dd(p) - 0.12, L.wash(circ3([p[0], p[1] + 0.004, p[2]], [1, 0, 0], [0, 0, 1], 0.35, 14), "#f3d9a6", 0.5 * lit, 0.2) + (L.night > 0.1 ? L.halo([p[0], p[1] + 0.22, p[2]], 0.3, "#fff1cc", 0.5 * lit * L.night, 1.5) : ""));
   };
-  lampAt([-0.7, 0.76, 8.25], 1);
+  lampAt([-0.7, DT, 8.25], 1);
   // framed map on the back wall (-3.0, 1.85), 0.45 x 0.60; side table (1.5, 8.55) 1.1 x 0.5 top 0.74, lamp left, lidded box right
   const mw = (u, v) => [u, v, 8.995];
   B.put(9990, L.rect(mw, -3.225, 1.55, -2.775, 2.15, W.base, { mat: "wood", w: "prop" }) + L.rect(mw, -3.19, 1.59, -2.81, 2.11, PAL.map, { mat: "box", w: 1.2 }) + L.pl([[-3.15, 1.8, 8.99], [-3.05, 1.95, 8.99], [-2.95, 1.85, 8.99], [-2.85, 2.0, 8.99]], "box", 1.2) + L.pl([[-3.12, 1.7, 8.99], [-3.0, 1.75, 8.99], [-2.9, 1.65, 8.99]], "box", 1.2));
@@ -278,7 +285,7 @@ function shell(L, B, lv) {
   windowOn(L, B, ml, 6.0, 1.8, 2.0, 3.1, 7, 9991, {});
   // door 0.9 x 2.05 on the back wall at the landing x -5.75..-4.85
   const dm = (u, v) => [u, v, 8.99];
-  let d = L.rect(dm, -5.82, 1.36, -4.78, 3.48, PAL.wood.shade, { mat: "wood", w: "room", back: "back" }) + L.rect(dm, -5.75, 1.36, -4.85, 3.41, PAL.wood.base, { mat: "wood", w: "room", back: "back" });
+  let d = L.rect(dm, -5.82, STAIR.top, -4.78, STAIR.top + 2.12, PAL.wood.shade, { mat: "wood", w: "room", back: "back" }) + L.rect(dm, -5.75, STAIR.top, -4.85, STAIR.top + 2.05, PAL.wood.base, { mat: "wood", w: "room", back: "back" });
   for (const [a, c] of [[1.5, 2.3], [2.45, 3.3]]) d += L.rect(dm, -5.65, a, -4.95, c, mix(PAL.wood.base, PAL.wood.shade, 0.4), { mat: "wood", w: 1.2, back: "back" });
   d += L.ell([-5.0, 2.4, 8.98], 0.025, 0.025, PAL.brass.base, "brass");
   B.put(9992, d);
@@ -490,8 +497,8 @@ export const SETS = {
     },
     anchors: {
       rail: (s) => railAt(s), "stair.sconce": [-5.95, 2.05, 4.15], "shelf.2.front": [3.35, 0.54, 6.3], "files.low": [3.5, 0.56, 6.3], "kneel.spot": [2.75, 0, 6.3],
-      "desk.top": [-1.2, 0.76, 8.0], "chair.seat": [-2.3, 0.46, 8.0], "counter.top": [1.5, 1.05, 2.2], "carry.start": [4.5, 0, 3.8], "handoff.a": [0.9, 0, 1.5], "handoff.b": [2.15, 0, 1.5],
-      globe: [1.5, 2.15, 2.4], window1: [-1.5, 1.2, 9], window2: [1.5, 1.2, 9], window3: [4.5, 1.2, 9], door: [-5.3, 1.36, 9],
+      "desk.top": [-1.2, 0.78, 8.0], "chair.seat": [-2.139, 0.448, 8.0], "counter.top": [1.5, 1.05, 2.2], "carry.start": [4.5, 0, 3.8], "handoff.a": [0.9, 0, 1.5], "handoff.b": [2.15, 0, 1.5],
+      globe: [1.5, 2.15, 2.4], window1: [-1.5, 1.2, 9], window2: [1.5, 1.2, 9], window3: [4.5, 1.2, 9], door: [-5.3, STAIR.top, 9],
     },
     propAnchors: {   // prop frame: origin = base centre, +x right of the carrier. Props are drawn by the actor rig
       "box.gripL": [-0.25, 0.1, 0], "box.gripR": [0.25, 0.1, 0],   // carry box 0.50 x 0.30 x 0.36 (lid 0.08, label 0.16 x 0.06): lower side edges
@@ -516,3 +523,9 @@ export const SETS = {
 };
 export const camOf = (set, id) => { const c = SETS[set].cams[id]; if (!c) throw new Error(`sets-c: ${set} has no cam ${id}`); return { ...mkCam(c.C, c.T, c.f3), ...(c.d0 ? { d0: c.d0 } : {}), ...(c.insert ? { insert: true } : {}) }; };
 { const { lamp, ZC, XW, trees } = streetLayout(), r = (v) => Math.round(v * 100) / 100; Object.assign(SETS["rain-street"].anchors, { lamp: [r(lamp[0]), 2.3, r(lamp[2])], tree1: [r(trees[0][0]), 0, r(trees[0][2])], tree2: [r(trees[1][0]), 0, r(trees[1][2])], "facade.corner": [XW, 0, ZC] }); }
+// GEOM: the set's measured geometry for staging (lib/crime/stage-c.mjs), metres. Aligned to the traced keys (head 0.27 m): see the notes at STAIR, deskCorner and the shelf.
+export const GEOM = {
+  stair: STAIR, railY, railTopOver: 0.688, railTubeR: 0.0325, railX: -4.7,
+  desk: { top: 0.78, nearEdge: -1.93, z: 8.0 }, chair: { seat: 0.448, x: -2.139, z: 8.0, depth: 0.368 },
+  shelf: { x: 3.35, board2: 0.54, z: 6.3 }, counter: { top: 1.05, z0: 1.9, z1: 2.5 }, aisleX: 4.5,
+};

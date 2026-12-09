@@ -1,0 +1,10 @@
+# crime base proof board: limb triage (9 Dec 2026). Run from the repo root:
+#   node tools/svg2d/limbgate.mjs tools/svg2d/scenes/crime-base-actions.mjs --lib tools/svg2d/lib/crime/stage-c.mjs
+# Strips of every line below were looked at (base-actions-strip-1-wide.jpg, -4-counter, -5-stair).
+intended 1-wide ARM_SHORT extraB.armF  compact walk drawing as traced (1.88 head heights, limit 1.9); a 1.12-wide look.body extra, the drawing's own arm length
+intended 1-wide ARM_POP extraB.armN  the compact walk2 -> walk3 drawing change (limited animation, one drawing per phase); 61 px vs 60 at this scale, the planted shoe holds (contactcheck clean)
+intended 1-wide ARM_RATIO extraB.armN  compact walk drawing as traced: upper/forearm 1.35 (limit 1.33) on one drawing
+intended 4-counter ARM_SHORT talker.armF  Talker give key: shoulderF joint is traced at the chest front (0.96 H from the wrist); the drawn arm is full length. Actor fix listed in the report
+intended 4-counter ARM_SHORT teller.armN  Teller take key as traced: 1.86 head heights (limit 1.9); reachTo bends it a few degrees only
+intended 5-stair ARM_SHORT teller.armN  Teller stair key as traced: the near arm hangs, 1.76 head heights (limit 1.9)
+intended 1-wide LEG_POP extraB.legF  compact walk2 -> walk3 passing drawing change (limited animation); the planted shoe does not move
