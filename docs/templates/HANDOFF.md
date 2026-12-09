@@ -4,7 +4,7 @@ Copy beside the clip's `NOTES.md`. A new thread reads this file + its card (`doc
 `NOTES.md` is the log: never read at a start. Builders and helpers report; the director writes both files.
 
 ## Where
-- Thread: <T1 story+look | T2 design | T3 board part <n> | T4 delivery>, written <date, HH:MM Berlin>
+- Thread: <T1 story+look | T2 build + delivery>, written <date, HH:MM Berlin>
 - Branch / last pushed commit: <branch> <sha>
 - Sol go: <Jonny's words, HH:MM Berlin, message id>
 - Cost so far: <$ per thread (get_session cost_usd)>, total <$>; this thread's end size <k>

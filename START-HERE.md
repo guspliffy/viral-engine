@@ -14,27 +14,21 @@ made with the cast or giving the repo to someone else.
 - **"Jonny" means you, the producer.** Every rule that says "Jonny's go", "Jonny's panels", "Jonny judges" means
   the person you work for on this fork. The producer approves the outline, the panel sheet, the rough draft and the
   merge. Nothing is posted by Claude.
-- The three files that make the videos ours, beyond the engine: `docs/rules/story.md` (what a video must be),
-  `docs/rules/clip-lessons.md` (what cost draft rounds before), `docs/rules/posting.md` (the post pack on every
-  delivery). Series formats: `docs/series/README.md`. Panel sheets and references: `docs/rules/images.md`.
+- The files that make the videos ours, beyond the engine: the two building papers, `docs/series/folklore-paper.md`
+  and `docs/series/crime-paper.md` (everything a folklore or crime video must be), and `docs/rules/posting.md` (the
+  post pack on every delivery). 3D potato clips: `docs/rules/story.md`, `docs/rules/clip-lessons.md`, the series
+  formats in `docs/series/README.md`, panel sheets in `docs/rules/images.md`.
 - Paths like `/mnt/project-files/...` are Jonny's shared project folder. If you work in a Claude project, its shared
   folder takes their place; otherwise deliver to `out/deliver/<clip>/` (not committed) and tell the producer the path.
 - Models: the director (the session itself) runs on Opus 5.5; Fable 5.2 only for new designs; Sonnet builders only
-  build (`docs/rules/workflow.md`, Roles).
+  build (`docs/rules/cards/README.md`, Models).
 
-## One video, start to finish (the order in `docs/rules/workflow.md`)
+## One video, start to finish
 
-1. `node tools/ledger.mjs` (the fix on test), read `docs/rules/story.md` and `docs/rules/clip-lessons.md`.
-2. Outline: six lines "X, so Y, so Z" with the stake line, opener type A/B, music mood -> producer's OK.
-3. Panel sheet drawn (`docs/rules/images.md`) -> producer's OK. New designs from the sheet (Fable 5.2).
-4. Generator from `storyboards/templates/clip-template.mjs` (copy the series' last episode when one exists), PANELS.md,
-   staging proof, review A.
-5. Rough draft (`--draft`) -> producer's story check and OK (no polish before it).
-6. Polish, checks on the draft, strips, then the Sol check (GPT-6.2 Sol xhigh in Codex, on trial): fix what it lists,
-   check again; at most two Sol rounds, a third only on the producer's own OK (`docs/rules/workflow.md`, "The Sol check").
-7. One full render (render farm), `qa/check.mjs --ears`.
-8. Delivery: the gate report + post pack (`docs/rules/posting.md`), a pull request on the fork, merge on "merge it"
-   with every check green, then one ledger row (`docs/LEDGER.md`) and one next fix offered.
+Folklore and crime: the run cards, `docs/rules/cards/README.md` (2 threads a video: T1 story + look, T2 build +
+delivery), each thread starting from the clip's `HANDOFF.md`
+and its card, the rules in the channel's paper, caps in `docs/rules/cost.md`. The producer OKs the story, the look and the draft (= the final), and
+says "merge it". 3D potato clips: `docs/archive/workflow-3d.md`.
 
 ## Setup (once)
 

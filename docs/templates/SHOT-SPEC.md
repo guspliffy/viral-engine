@@ -36,5 +36,5 @@ DONE WHEN: <how it is checked, e.g. "12 fps strip 3.0-3.6 s: palm on the table e
 DON'T TOUCH: <what must stay as is: acting, camera, other shots>
 ```
 
-Builder report: per FIX number DONE / OPEN (why) / ASKED (question), the strip paths, precheck result; at most 30 lines.
+Builder report: per FIX number DONE / OPEN (why) / ASKED (question), the strip paths, precheck result; at most 150 words.
 Two builder rounds on one item, then the Opus senior builder takes it; a third, the director.

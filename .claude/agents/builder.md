@@ -56,7 +56,7 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   `run_in_background: true`; check it in steps of at most 270 s (`timeout 270 bash -c 'until <done>; do sleep 15; done'`).
   A longer foreground wait lets your 5-min cache expire and the next step re-writes your whole context; the
   `no-long-wait` hook refuses it.
-- Context lines: at 80k commit what you have (nothing written yet: write now). At 120k no more reads: write the item
+- Context lines: commit as you go. At 120k no more reads: write the item
   you are on from what you know, commit, then report with 3-6 LEARNED bullets (names, line numbers, numbers) that
   the director pastes into the findings file, so the next builder writes at once. Never stop with nothing written.
   At 160k every tool call is denied except a plain `git add`/`git commit` (`docs/rules/cost.md` "Hooks").

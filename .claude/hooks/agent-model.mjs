@@ -6,7 +6,11 @@
 //   - a builder or clerk with model opus or fable (they are Sonnet in .claude/agents),
 //   - a general-purpose or claude agent without a model (it would inherit the thread's Opus),
 //   - a general-purpose or claude agent on opus/fable whose prompt hands it the builder or clerk role.
-// Escape only when Jonny asked for it: put `opus-ok: <Jonny's words>` in the prompt.
+// Escape only when Jonny asked for it: put `jonny-ok: <Jonny's words>` in the prompt (the one escape word of all hooks).
+// A builder may also run on opus by rule (docs/rules/cost.md Roles, 4 Dec 2026): `opus-rule: hero` (the main scary
+// character / criminal from round 1), `opus-rule: lib-root` (a fault in 2+ slices fixed once in the shared lib),
+// `opus-rule: failed-twice` (an item a Sonnet builder failed twice). Clerks never.
+const OPUS_RULE = /opus-rule:\s*(hero|lib-root|failed-twice)\b/i;
 const BIG = /opus|fable/i;
 const CHEAP_ROLE = /\.claude\/agents\/(builder|clerk)\.md|\b(builder|clerk) role\b/i;
 
@@ -16,10 +20,11 @@ export function verdict(input) {
   const type = String(t.subagent_type || "general-purpose");
   const model = String(t.model || "");
   const prompt = String(t.prompt || "");
-  if (/opus-ok:/i.test(prompt)) return null;
+  if (/jonny-ok:/i.test(prompt)) return null;
+  if (type === "builder" && /opus/i.test(model) && OPUS_RULE.test(prompt)) return null;
   const tail =
     " (docs/rules/cost.md \"Typed agents and the model per role\"). If Jonny asked for a bigger model here, add " +
-    "`opus-ok: <his words>` to the prompt.";
+    "`jonny-ok: <his words>` to the prompt; a builder by rule: `opus-rule: hero|lib-root|failed-twice`.";
   if ((type === "builder" || type === "clerk") && BIG.test(model)) {
     return `Refused: ${type} runs on Sonnet (Jonny's model split); drop model "${model}"` + tail;
   }

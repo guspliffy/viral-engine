@@ -1,6 +1,6 @@
 # BOARD: <clip id> (<series, episode>)
 
-Written after the staging proof (docs/rules/workflow.md), never before. One BOARD per clip, next to its generator (`storyboards/<topic>/<clip>/BOARD.md`). A spec, not a story: numbers, not
+Written after the staging proof (docs/archive/workflow-3d.md, 3D potato clips only), never before. One BOARD per clip, next to its generator (`storyboards/<topic>/<clip>/BOARD.md`). A spec, not a story: numbers, not
 adjectives. Jonny's brief and panels win; BOARD only makes them exact. Briefs cite sections as BOARD §n. Replace
 superseded sections instead of appending.
 

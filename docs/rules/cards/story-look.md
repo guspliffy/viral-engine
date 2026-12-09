@@ -1,37 +1,28 @@
-# T1 story + look lock (card)
+# T1 story + look (card)
 
-**Read at start:** the clip's `HANDOFF.md` (if any) + this card. Then only at the step that needs it:
-`docs/rules/playbook.md` section 1 (9.7 KB, the story checklist), `docs/rules/story.md` 1 (17 KB) and 2 (15 KB) by
-grep -n + the lines a step names, `docs/rules/workflow.md` "First 10 seconds" (1 KB), `docs/templates/SWIPE-REVIEW.md`
-(1.8 KB). Look lock: `docs/rules/design-guide.md` the series' look section (folklore 3 KB, crime 2.8 KB).
+**Read at start:** the clip's `HANDOFF.md` (if any) + this card. At the step that needs it, from the channel's paper:
+1-3 story and opening, 4 look, 6 voices; `docs/templates/SWIPE-REVIEW.md`. Effort high.
+
+**Story and art run in parallel** (Jonny, 9 Dec 2026): Codex paints while the story is written, so T2 starts with
+the art in hand. Ask Jonny for this thread's Sol go together with the topic options.
 
 **Steps**
-1. Topic: 3-4 options, one starred (crime: the Weird Crimes list first). Jonny picks.
-2. Options for hook, anchor and ending (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
-3. Full story shot by shot in `STORY.md` (story, must-see, beat times), the image ladder (STRONG IMAGES: strongest
-   images in the first 10 s and before every point viewers could get bored), voices read.
-4. Swipe-risk pass by a fresh `reviewer` (it may read `STORY.md` whole). Fix, then Jonny's story lock.
-5. Look lock (the thread's work, no build yet): Sol paints only (a) the main scary character (one sheet: full figure,
-   face states, hands) and (b) the 3-5 strongest images of the ladder, each prompt with the series' style-ref sheet.
-   For each Sol also writes a build prompt for our builders: shapes and proportions, palette as hex, line weight,
-   layer order, what moves and how, in svg2d terms (`tools/svg2d/API.md` section names). No Sol set plates per shot,
-   no puppet parts, no tracing. MONSTER: in shadow or from Sol's design, never code-only.
-6. Fetch: Sol results come into the cloud with `device_stage_files` from a thread that did not start the Remote
-   Control session (usually the coordinator). Jonny drags nothing. A failed fetch: say so once, ask the coordinator.
-7. One card to Jonny: the refs, the look OK, and ONE Sol go for every Sol run of this video (design compares and
-   every part check). Record his words, Berlin time and the message id in `HANDOFF.md`.
-8. Write `HANDOFF.md`; in the same turn ask the coordinator for T2 (design).
+1. Topic: 3-4 options, one starred (crime: the Weird Crimes list first). Jonny picks, and with his pick gives the Sol go.
+2. **Same turn: Codex job 1, the monster** (crime: the criminal or central threat): one sheet (full figure, face
+   states, hands) + its build prompt in svg2d terms (shapes, proportions, hex palette, line weight, layer order, what
+   moves), style-ref sheet attached (paper 4). Runs in the background; the thread writes on.
+3. Hook, anchor and ending options (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
+4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
+   3-5 strongest images of the ladder, each with its build prompt. Voices read.
+5. One fresh `reviewer` runs the swipe-risk pass once; the thread fixes what it found.
+6. Fetch the Codex results (`device_stage_files`, from a thread that did not start the Remote Control session, else
+   the coordinator); Jonny drags nothing.
+7. ONE card to Jonny: the story to lock + the art for the look OK. A changed story line re-runs only the image it
+   touches.
+8. Write `HANDOFF.md` (his words, Berlin time, message id) and in the same turn ask the coordinator for T2.
 
-**Who:** the thread writes the story and the cards; a `reviewer` does the swipe pass; Sol (free, PC) paints; the
-`clerk` for file chores. No builders, no Fable in T1.
+**Who:** the thread writes; one `reviewer` pass; Codex/Sol (free, PC) paints; the `clerk` for file chores. No
+builders, no Fable in T1.
 
-**Done when:** `STORY.md` locked (his words + time); refs and build prompts in the clip's project-files design
-folder; look OK and the Sol go id in `HANDOFF.md`; nothing running; T2 asked for.
-
-**Hooks that apply** (`docs/rules/cost.md` "Hooks"): h1 `HANDOFF.md` max 8 KB; h2 the mid-turn context note (150k)
-and no new agent past 200k; h5 slice reads (whole reads over 12 KB refused except files on the prompt's READ line and
-the `reviewer` / `creative-director` agents) and images over 1200 px refused (`node tools/preview.mjs <img> --max
-1200`); h6 the cost log.
-
-A story change after the lock goes back to `STORY.md` first. A new look rule during a build goes to the next video
-unless Jonny asks for it on this one (the card then shows extra $ and hours; "next video" starred).
+**Done when:** `STORY.md` locked; refs + build prompts in the clip's project-files design folder; look OK recorded;
+nothing running; T2 asked for. A new look idea waits for the next video (paper 4).

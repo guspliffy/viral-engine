@@ -13,7 +13,7 @@ with the official Codex CLI (image model always `gpt-image-2`) or by hand in Cha
    the characters and creatures, Opus designs the sets, props and light, and Fable checks the combined sheets once
    before anything is built, by the checklist in `docs/rules/design-brief.md`. How to draw it so the sheet passes
    (and which glitches to design out before Sol): `docs/rules/design-guide.md`.
-4. Kit build, then staging and the first animatic (workflow.md).
+4. Kit build, then staging and the first animatic (3D clips: workflow-3d.md; folklore and crime: docs/rules/cards/).
 Without the sheet first, a kit built from panel TEXT did not look like the drawn sheet.
 
 ## Cast references (attach them, never describe the cast from memory)

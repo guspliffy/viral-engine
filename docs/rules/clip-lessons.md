@@ -1,8 +1,8 @@
-# Clip lessons: what cost a draft round before (read before staging)
+# Clip lessons: what cost a draft round before (3D potato clips; folklore and crime use their paper)
 
 Each line below cost at least one draft round or one notes round from the producer, Oct-Nov 2026. A director reads
 this file before staging a clip; lessons that became a check or an engine default are marked with the check's name.
-Grip rules by number: `docs/rules/characters-grips.md`. Hands and timing: "Hands" in `docs/rules/workflow.md`.
+Grip rules by number: `docs/rules/characters-grips.md`. Hands and timing: "Hands" in `docs/archive/workflow-3d.md` (3D clips).
 
 ## Look before you send (the gate does not see what the producer sees)
 

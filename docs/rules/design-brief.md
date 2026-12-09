@@ -41,11 +41,8 @@ and every video's review rounds update it (step 5).
    the measuring pass and a 12 fps strip of every held pose (guide A13). No second Fable round.
 4. **Design is its own gate:** no shot, board or builder task starts until the sheet has passed (Fable PASS, or every
    item of the check fixed and confirmed by the director).
-5. **The guide learns from the round** (Jonny, 1 Dec: "updated from video to video so old mistakes dosnt get
-   repeated"): right after Fable's check the director adds each `NEW` kind to the guide as one how-to line, tallies
-   the known kinds that came back, and fills the video's scoreboard row (guide, Part C), counting people items and
-   set items apart so the split can be judged on numbers. Sol's round 1 does the same for Part B. The edit travels in
-   the video's own pull request.
+5. **No guide edit per video** (Jonny, 4 Dec): the item counts (people and sets apart, `NEW` kinds named) go into
+   the ledger row's notes; the guide and the paper change only at the channel's review (`docs/rules/workflow.md`).
 
 ## The bar to beat
 

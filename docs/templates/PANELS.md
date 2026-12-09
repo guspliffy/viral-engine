@@ -1,6 +1,6 @@
 # PANELS: <clip id> (<series, episode>)
 
-Next to the generator. Written at the staging proof (docs/rules/workflow.md), before the first line of the generator:
+Next to the generator. Written at the staging proof (docs/archive/workflow-3d.md, 3D potato clips only), before the first line of the generator:
 Jonny's panels are the target, and this file is how the clip is held to them by line and by number, not from memory.
 Board: <path> (<C>x<R> grid, 9:16 panels; `qa/panels.mjs --grid <C>x<R>`). Brief: <path>.
 

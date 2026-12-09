@@ -1,42 +1,26 @@
 #!/usr/bin/env node
-// Agent context cap (3 Dec 2026, docs/rules/cost-history.md "Common waste"). The thread's own guard (context-size.mjs) only
-// runs on the thread's turns; builders, helpers and Fable never see it and ran on to 300-385k (6 videos measured:
-// ~$19 a video is subagents re-reading the part of their context above 120k, every step). PostToolUse, fires inside
-// subagents only (agent_id is set there): reads the agent's own transcript and, when its context crosses
-// AGENT_REPORT_AT (default 120000) and again every 40k above it, tells the agent to finish the item it is on and hand
-// back its report, so the director starts a fresh agent from that report. Silent otherwise; never fails a tool call.
+// Context and read guards for the thread and its agents (docs/rules/cost.md "Hooks"; history in
+// docs/archive/cost-history.md). Few limits, one escape word (`jonny-ok: <his words>`, only for a step Jonny asked for):
+//   agents: one note at the cap (builders/helpers 120k, Fable/reviewer 160k), every call refused from the hard stop
+//           (160k / 200k) except a plain git add/commit; a builder writes before its 13th read of files its brief
+//           does not name.
+//   reads:  no whole read of a code file over 300 lines or a text file over 12 KB (builders and the thread);
+//           images over 1200 px refused (Fable/reviewer 1600).
+//   files:  HANDOFF.md max 8 KB; builders never write HANDOFF.md or NOTES.md.
+//   spawns: builders in foreground waves; one Fable check per video (jonny-ok lifts it). No thread context limit
+//           (Jonny 9 Dec 2026: one thread per task, worked through to the end; auto-compact handles size).
+// PreToolUse + PostToolUse; never fails a tool call.
 import { openSync, readSync, fstatSync, closeSync, existsSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, basename, join, resolve, relative } from "node:path";
 import { tmpdir } from "node:os";
 
-const LINE = Number(process.env.AGENT_REPORT_AT || 120000), STEP = 40000;
-// Hard stop (4 Dec 2026 read, cost-history.md "Make the caps real"): the note above only advises, and Adze builders read it and
-// ran on to 194-220k (Sonnet re-reads ~56 % of builder cost). PreToolUse, subagents only: from AGENT_STOP_AT (default
-// 160000, the 40k after the note is room to finish the item) every tool call is denied except `git` in Bash (so the
-// agent can commit what it built), and the agent's only move left is to answer with its report.
+const LINE = Number(process.env.AGENT_REPORT_AT || 120000);
 const STOP = Number(process.env.AGENT_STOP_AT || 160000);
-
-// Write first (4 Dec 2026, cost.md "Write first, read slices, small images"): five Malloy board builders, the Malloy
-// mix builder and four Tokoloshe builders hit the 120k note after 20+ reads of whole libs with no code written, and
-// the note told them to stop: paid for, nothing kept. Now (a) a builder that has made AGENT_READ_BUDGET (12) read calls
-// and no write may not read more until it writes (escape `read-ok:` in its prompt), (b) no agent Reads a whole code
-// file over WHOLE_LINES (300) lines: grep -n, then a slice, (c) at AGENT_WRITE_AT (80k) the agent is told to commit
-// its own files now, and to write at once if it has nothing yet, (d) the 120k note says write + commit, never stop empty.
-// (b) holds for the thread too, and also for any text file over WHOLE_BYTES (12 KB, .md included): new threads were
-// at 97-140k after 4-6 minutes from reading playbook.md, cost.md and a 26-32 KB NOTES.md whole, so a 200k hand-off
-// left them ~60-100k of work and Malloy took 7 threads, Tokoloshe 8 (Adze and Changeling 4).
-const WRITE_AT = Number(process.env.AGENT_WRITE_AT || 80000);
 const READ_BUDGET = Number(process.env.AGENT_READ_BUDGET || 12);
 const WHOLE_LINES = 300, WHOLE_BYTES = 12000;
-// Image size (4 Dec 2026): an image in a context is re-read on every later step; directors filled up on full-size
-// compare sheets and Sol refs (Malloy thread 3 hit its 150k report line early, 5-10k a compare). Thread and agents:
-// an image whose long edge is over IMAGE_MAX_EDGE (1200 px) is refused with the preview command that shrinks it.
+export const ESCAPE = "jonny-ok:";
 const IMG_MAX = Number(process.env.IMAGE_MAX_EDGE || 1200);
-
-// Roles (4 Dec 2026, process redesign B2/C9): by agent_type. creative-director (Fable) and reviewer read whole docs and
-// many sheets by design: no write note, the context note at FABLE_REPORT_AT (160k), hard stop at FABLE_STOP_AT (200k),
-// images up to 1600 px, never the whole-read guard. helper: the notes as before, no write-first. builder: as before.
-// Untyped agents (agents not installed) are builders only when the prompt starts with "TASK T".
+// roles by agent_type: creative-director and reviewer read whole docs and many sheets by design
 const FABLE_LINE = Number(process.env.FABLE_REPORT_AT || 160000), FABLE_STOP = Number(process.env.FABLE_STOP_AT || 200000);
 const IMG_MAX_FABLE = Number(process.env.IMAGE_MAX_EDGE_FABLE || 1600);
 export function roleOf(agentType = "", prompt = "") {
@@ -137,12 +121,13 @@ export function isBuilder(agentType = "", prompt = "") {
 }
 // deny reason for a read before the first write, or ""
 export function writeFirst(t, builder, name, input = {}) {
-  if (!builder || t.wrote || t.reads < READ_BUDGET || !isRead(name, input, t.prompt) || t.prompt.includes("read-ok:")) return "";
+  if (!builder || t.wrote || t.reads < READ_BUDGET || !isRead(name, input, t.prompt)) return "";
   return (
     `WRITE FIRST (docs/rules/cost.md "Write first, read slices, small images"): ${t.reads} read calls and nothing written. ` +
     `Builders that kept reading hit the cap with no code and were paid for nothing. Write the first version of your ` +
     `first item NOW in your OWN file from what you know (a gap = a local helper + a line in your report), commit it ` +
-    `(\`git add <own files>\` then \`git commit -m "wip <task>" -- <own files>\`), then read only what the run shows is missing.`
+    `(\`git add <own files>\` then \`git commit -m "wip <task>" -- <own files>\`), then read only what the run shows is missing. ` +
+    `(The director names files a builder must read on the brief's READ line; those never count.)`
   );
 }
 function lineCount(file) {
@@ -202,23 +187,7 @@ export function bigImage(name, input = {}, cap = IMG_MAX) {
   );
 }
 
-// Thread hand-off (4 Dec 2026): the cloud runtime keeps autocompact at 384k whatever the environment saves, and
-// threads read the 200k note and ran on to 262-338k. PreToolUse on the thread itself (no agent_id): past
-// CONTEXT_HANDOFF_AT (200k) it may not spawn a new agent, so it writes the report and asks for a fresh thread.
-// Escape `handoff-ok:` in the agent prompt, only for a step Jonny asked for in this turn.
-const HAND = Number(process.env.CONTEXT_HANDOFF_AT || 200000);
-export function threadStop(ctx, toolName = "", prompt = "") {
-  if (ctx < HAND || !/^(Agent|Task)$/.test(toolName) || prompt.includes("handoff-ok:")) return "";
-  const k = Math.round(ctx / 1000);
-  return (
-    `CONTEXT ${k}k, PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Hooks"). ` +
-    `No new agents from this thread: every step here re-reads ${k}k. Let running agents land, push, write HANDOFF.md ` +
-    `(docs/templates/HANDOFF.md, max 8 KB, overwrite) and ask the coordinator for the next thread (docs/rules/cards/README.md).`
-  );
-}
-
-// HANDOFF.md (4 Dec 2026, process redesign h1): the hand-off is capped at 8 KB and written by the thread, never by a
-// builder (a builder that wrote NOTES.md / HANDOFF.md raced the thread's own). PreToolUse on Write/Edit/MultiEdit.
+// HANDOFF.md: max 8 KB, written by the thread only (PreToolUse on Write/Edit/MultiEdit).
 const HAND_MAX = 8000;
 export function handoffGuard(name, input = {}, cwd = "", builder = false) {
   if (!/^(Write|Edit|MultiEdit)$/.test(name)) return "";
@@ -244,16 +213,13 @@ export function handoffGuard(name, input = {}, cwd = "", builder = false) {
   return n > HAND_MAX ? over(n) : "";
 }
 
-// Foreground builders (process redesign h3): the part's builders go out in ONE message and the thread waits for the
-// batch; a background builder wakes the thread once per builder. Escape `bg-ok:` in the prompt.
+// Foreground builders: one message, one wake for the wave.
 export function bgGuard(toolName = "", input = {}) {
   if (!/^(Agent|Task)$/.test(toolName) || input.subagent_type !== "builder" || input.run_in_background !== true) return "";
-  if (String(input.prompt || "").includes("bg-ok:")) return "";
   return "launch the part's builders in ONE message, run_in_background false: one wake for the batch (docs/rules/cards/board.md)";
 }
 
-// One Fable check per video (process redesign h4): a creative-director "check" on a series folder that already has
-// FABLE-CHECK.md is a second check. Escape `fable-ok:` followed by Jonny's words.
+// One Fable check per video: a creative-director "check" on a folder that already has FABLE-CHECK.md.
 function gitRoot(dir) {
   for (let d = resolve(dir || "."), i = 0; i < 12; i++, d = dirname(d)) {
     if (existsSync(join(d, ".git"))) return d;
@@ -264,7 +230,7 @@ function gitRoot(dir) {
 export function fableCheck(toolName = "", input = {}, cwd = "") {
   const prompt = String(input.prompt || "");
   if (!/^(Agent|Task)$/.test(toolName) || input.subagent_type !== "creative-director") return "";
-  if (!/\bcheck\b/i.test(prompt) || prompt.includes("fable-ok:")) return "";
+  if (!/\bcheck\b/i.test(prompt) || prompt.includes(ESCAPE)) return "";
   const bases = [resolve(cwd || ".")];
   const root = gitRoot(cwd);
   if (root && !bases.includes(root)) bases.push(root);
@@ -273,27 +239,10 @@ export function fableCheck(toolName = "", input = {}, cwd = "") {
     if (!tok.includes("storyboards/series/")) continue;
     for (const b of bases) {
       const p = resolve(b, tok.replace(/^\.\//, ""));
-      for (const d of [p, dirname(p)]) if (existsSync(join(d, "FABLE-CHECK.md"))) return "one Fable check per video; a second needs Jonny's words after fable-ok:";
+      for (const d of [p, dirname(p)]) if (existsSync(join(d, "FABLE-CHECK.md"))) return `one Fable check per video; a second needs Jonny's words after ${ESCAPE}`;
     }
   }
   return "";
-}
-
-// Mid-turn thread note (process redesign h2): context-size.mjs only speaks at turn start and a long turn runs on to
-// 300k+. PostToolUse on the thread: once per level (150k, 175k, 200k, state per session) say the same thing.
-const THREAD_LEVELS = [150000, 175000, 200000];
-export function threadNote(ctx, sessionId, stateDir = tmpdir()) {
-  const level = THREAD_LEVELS.filter((l) => ctx >= l).pop();
-  if (!level) return "";
-  const state = join(stateDir, `thread-context-${String(sessionId || "x").replace(/[^\w.-]/g, "_")}`);
-  const told = existsSync(state) ? Number(readFileSync(state, "utf8")) || 0 : 0;
-  if (level <= told) return "";
-  writeFileSync(state, String(level));
-  return (
-    `CONTEXT ${Math.round(ctx / 1000)}k: finish the batch that is running, launch nothing new, push, write HANDOFF.md ` +
-    `(docs/templates/HANDOFF.md, max 8 KB, overwrite) and ask the coordinator for the next thread at this part or phase ` +
-    `boundary (docs/rules/cards/README.md).`
-  );
 }
 
 // the deny reason for a tool call at this context size, or "" when the call may run
@@ -332,37 +281,22 @@ export function lastContext(path, main = false) {
   return 0;
 }
 
-// the note for a context size, or "" when nothing new is to be said (each level once per agent)
+// the note at the cap, once per agent ("" below it or when already given)
 export function note(ctx, agentId, stateDir = tmpdir(), role = "builder") {
-  const fable = isFable(role), line = fable ? FABLE_LINE : LINE;
-  if (ctx < (fable ? line : WRITE_AT)) return "";
-  const level = ctx < line ? WRITE_AT : line + Math.floor((ctx - line) / STEP) * STEP;
+  const fable = isFable(role), line = fable ? FABLE_LINE : LINE, lim = fable ? FABLE_STOP : STOP;
+  if (ctx < line) return "";
   const state = join(stateDir, `agent-context-${agentId}`);
-  const told = existsSync(state) ? Number(readFileSync(state, "utf8")) || 0 : 0;
-  if (level <= told) return "";
-  writeFileSync(state, String(level));
+  if (existsSync(state)) return "";
+  writeFileSync(state, String(line));
   const k = Math.round(ctx / 1000);
+  const head = `AGENT CONTEXT ${k}k (cap ${Math.round(line / 1000)}k, hard stop ${Math.round(lim / 1000)}k; docs/rules/cost.md "Hooks"): every step now re-reads ${k}k. `;
   if (fable)
-    return (
-      `AGENT CONTEXT ${k}k (cap ${Math.round(line / 1000)}k, hard stop ${Math.round(FABLE_STOP / 1000)}k; docs/rules/cost.md): ` +
-      `every step now re-reads ${k}k. Open no new sheets or files. Finish the file you are writing, then hand back your ` +
-      `report (items PASS or OPEN, files with line ranges, what is left) with 3-6 LEARNED bullets; the director gives the ` +
-      `rest to a fresh agent.`
-    );
-  const commit = `\`git add <own files>\` then \`git commit -m "wip <task>" -- <own files>\` (two plain calls, never push)`;
-  if (level === WRITE_AT)
-    return (
-      `AGENT CONTEXT ${k}k (write line ${Math.round(WRITE_AT / 1000)}k, cap ${Math.round(line / 1000)}k; docs/rules/cost.md ` +
-      `"Write first, read slices, small images"): commit what you have now: ${commit}. Nothing written yet? Stop reading ` +
-      `and write your first item now from what you know. Read only slices (<= 60 lines) from here on.`
-    );
-  return (
-    `AGENT CONTEXT ${k}k (cap ${Math.round(line / 1000)}k, docs/rules/cost.md "Write first, read slices, small images"): ` +
-    `every step now re-reads ${k}k. No more reads. If the item you are on is unwritten, write it now from what you know; ` +
-    `then commit: ${commit}. Then hand back your report (each item PASS or OPEN, files with line ranges, what is left) ` +
-    `with 3-6 LEARNED bullets (names, line numbers, numbers) so the next builder writes at once. Never stop with nothing ` +
-    `written: work on disk is kept, reading is not. Do not start a new item in this context.`
-  );
+    return head + `Open no new sheets or files. Finish the file you are writing, then hand back your report (items PASS or ` +
+      `OPEN, files with line ranges, what is left) with 3-6 LEARNED bullets; the director gives the rest to a fresh agent.`;
+  return head + `No more reads. If the item you are on is unwritten, write it now from what you know; then commit: ` +
+    `\`git add <own files>\` then \`git commit -m "wip <task>" -- <own files>\` (two plain calls, never push). Then hand back ` +
+    `your report (each item PASS or OPEN, files with line ranges, what is left) with 3-6 LEARNED bullets. Never stop with ` +
+    `nothing written: work on disk is kept, reading is not. Do not start a new item in this context.`;
 }
 
 async function main() {
@@ -385,20 +319,11 @@ async function main() {
     if (why) return deny(why);
   }
   if (thread) {
-    // the thread itself: context-size.mjs speaks at turn start; here the mid-turn note and the guards on new agents
+    // the thread itself: only the guards on new agents (no context limit, Jonny 9 Dec 2026)
     if (pre) {
       const why = bgGuard(name, ti) || fableCheck(name, ti, input.cwd);
       if (why) return deny(why);
     }
-    if (!input.transcript_path || !existsSync(input.transcript_path)) return;
-    if (pre) {
-      if (!/^(Agent|Task)$/.test(name)) return;
-      const why = threadStop(lastContext(input.transcript_path, true), name, ti.prompt || "");
-      if (why) deny(why);
-      return;
-    }
-    const text = threadNote(lastContext(input.transcript_path, true), input.session_id);
-    if (text) out("PostToolUse", { additionalContext: text });
     return;
   }
   if (!have) return;
