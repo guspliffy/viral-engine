@@ -622,7 +622,8 @@ export function recoil(t, o = {}, prop = "adult") {
   p.root = [lerp(p.root[0], 0, back), p.root[1], -0.3 * uOf(P) * back]; p.roll = lerp(p.roll ?? 0, 0, back); p.side = lerp(p.side ?? 0, 0, back); fitRoot(P, p, 0.985);
   const Tt = torso(p, P), w = ease((tau - 0.05) / 0.5) * (1 - clamp((tau - 0.52) / 0.6));   // the hands come down at a constant speed (an ease would pop at k 150)
   for (const Sx of ["L", "R"]) {
-    const sd = sdOf(Sx), shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sd, 0, 14), tg = add(Tt.chest, [sd * 0.8 * uOf(P), -0.25 * uOf(P), 0.7 * uOf(P)]);
+    const sd = sdOf(Sx), shj = Sx === "L" ? Tt.sL : Tt.sR, hang = armFK(P, shj, sd, 0, 14), tg = add(Tt.chest, [sd * 0.8 * uOf(P), -0.25 * uOf(P) - Math.max(0, 1 - uOf(P)) * P.hand, 0.7 * uOf(P)]);   // 9 Dec: a hand is a face long at any height (it does not scale with u): on a short body the raised palm sits lower by the hand length it does not shrink by, so the fingertips stay under the chin (folkChild: HAND_IN_FACE)
+   
     p.hands[Sx] = { at: mix3(hang.at, tg, w), elbow: mix3(hang.elbow, add(shj, [sd * 0.8 * uOf(P), -0.8 * uOf(P), -0.1 * uOf(P)]), w), pose: w > 0.5 ? "palm" : "open" };
   }
   return p;

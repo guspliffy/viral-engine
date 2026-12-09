@@ -70,9 +70,15 @@ export function propOf(prop = "adult") {
 // Joint heights derive from H and the shares: hip = legs H, knee = ankle + shin (thigh/shin = legSplit, default the base's ratio), shoulder = torso H (never closer than 1.05 hh + neckLen under the top:
 // head - neck >= 0.55), neck = shoulder + neckLen, head = H - 0.5 (the base's offset). Same spec -> the same frozen object (memo by a key of the clamped, rounded inputs). bodyOf({}) = the lean base.
 export const BODY_RANGE = {
-  heads: [6.0, 8.0], legs: [0.48, 0.54], torso: [0.8, 0.86], shoulders: [0.82, 1.1], waist: [0.55, 0.82], hips: [0.9, 1.0], arms: [0.9, 1.05], hands: [0.95, 1.15], feet: [0.8, 1.1],
-  belly: [0.4, 1.2], chest: [0.4, 1.2], posture: [-3, 3], shoulderRoll: [0, 4], limbs: [0.85, 1.2], armW: [0.28, 0.5], legW: [0.5, 0.7], neck: [0.28, 0.42], neckLen: [0.12, 0.3], armSplit: [1.1, 1.2], legSplit: [1.0, 1.12], headSize: [0.97, 1.1],
-};   // 9 Dec 2026: UNCHANGED from the first sweep; the goal ranges (heads 4.2-8.5 ... headSize .9-1.25) are NOT proven: see the sweep notes in the commit / report
+  heads: [7.0, 7.5], legs: [0.48, 0.51], torso: [0.84, 0.86], shoulders: [0.88, 0.98], waist: [0.55, 0.68], hips: [0.97, 1.0], arms: [0.97, 1.0], hands: [0.97, 1.03], feet: [0.8, 1.1],
+  belly: [0.4, 1.2], chest: [0.4, 1.2], posture: [-3, 1.5], shoulderRoll: [0, 4], limbs: [0.85, 1.05], armW: [0.28, 0.5], legW: [0.5, 0.7], neck: [0.28, 0.42], neckLen: [0.12, 0.3], armSplit: [1.17, 1.2], legSplit: [1.04, 1.08], headSize: [1.0, 1.005],
+};
+// 9 Dec 2026 (partly proven): GOAL ranges asked for = heads 4.2-8.5 (folklore 4.2-6.0), legs .44-.56, shoulders .7-1.15, waist .5-.85, hips .85-1.1, arms .9-1.1, limbs .8-1.35, armSplit 1.0-1.3, legSplit .95-1.2, headSize .9-1.25,
+// posture 0-20, shoulderRoll 0-12. At the goal the sweep found 989 new findings in 85 of 156 bodies; the ranges above are the 3rd shrink, 80 findings left in 26 bodies. Open, by (kind, move, bodies that show it):
+//   HAND_SNAP kneel-over-up (palm -> open while the fingertip moves 36-51 px; folkBroad, folkHeavySet, folkShortRound, folkSlim, longLegs, shortHeavy: example presets, clamped near the base)
+//   ARM_POP/LEG_POP/HAND_POP/KNEE_BACK kneel-one + walk-run + stumble at compact heads=max (7.5), corners 2/5/6 (heads max + legs max); KNEE_BACK turn-180 at compact hips=min, limbs=max, folkHeavySet;
+//   WRIST_BEND kneel-over folkLankyTeen @90; FOOT_SLIDE kneel-over lean/rand05; HAND_POP recoil and sit-up/down at heads <= 6 (the hand does not scale with the body: a fingertip turns with the forearm as it passes the view axis).
+//   Causes found: crawl/fall/kneel-over palm flat on the floor vs a steep forearm of a short arm (3D bend 68-77 deg, > 80 deg on screen at yaw 45); recoil's raised palm hit the face on short bodies (FIXED, moves.mjs recoil).
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const BODY_MEMO = new Map();
 export function bodyOf(spec = {}) {

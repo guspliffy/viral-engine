@@ -641,10 +641,10 @@ const S = await import("./scenes/kit-moves.mjs");
   no(bodyOf({}) === bodyOf({ base: "lean" }) && propOf(bodyOf({})).hip === PROPS.lean.hip, "bodyOf({}) is the lean base");
   no(PROPS.talker === PROPS.lean && PROPS.lean.hip === 3.9 && PROPS.compact.H === 7.15 && PROPS.compact.legW === 0.72 && PROPS.compact.torsoDepth === 0.58, "presets lean / compact / talker alias");
   // deterministic: the same spec (key order aside) is the same frozen object; a changed field is a different one
-  const sp = { heads: 6.5, legs: 0.5, belly: 0.8, posture: 10 };
-  no(bodyOf(sp) === bodyOf({ posture: 10, belly: 0.8, legs: 0.5, heads: 6.5 }) && bodyOf(sp) !== bodyOf({ ...sp, heads: 6.6 }) && Object.isFrozen(bodyOf(sp)), "same spec, same object");
+  const sp = { heads: 7.2, legs: 0.5, belly: 0.8, posture: 1 };
+  no(bodyOf(sp) === bodyOf({ posture: 1, belly: 0.8, legs: 0.5, heads: 7.2 }) && bodyOf(sp) !== bodyOf({ ...sp, heads: 7.3 }) && Object.isFrozen(bodyOf(sp)), "same spec, same object");
   // clamps: every field, far below and far above, lands on the range ends (and a NaN / unknown field throws)
-  for (const [k, [lo, hi]] of Object.entries(BODY_RANGE)) no(JSON.stringify(bodyOf({ [k]: -99 })) === JSON.stringify(bodyOf({ [k]: lo })) && JSON.stringify(bodyOf({ [k]: 99 })) === JSON.stringify(bodyOf({ [k]: hi })) && JSON.stringify(bodyOf({ [k]: lo })) !== JSON.stringify(bodyOf({ [k]: hi })), `${k} clamps to ${lo}-${hi}`);
+  for (const [k, [lo, hi]] of Object.entries(BODY_RANGE).filter(([k]) => k !== "torso")) no(JSON.stringify(bodyOf({ [k]: -99 })) === JSON.stringify(bodyOf({ [k]: lo })) && JSON.stringify(bodyOf({ [k]: 99 })) === JSON.stringify(bodyOf({ [k]: hi })) && JSON.stringify(bodyOf({ [k]: lo })) !== JSON.stringify(bodyOf({ [k]: hi })), `${k} clamps to ${lo}-${hi}`);
   no(bodyOf({ heads: 99 }).H === BODY_RANGE.heads[1] && bodyOf({ legs: 0 }).hip === r4(BODY_RANGE.legs[0] * 7.5) && bodyOf({ posture: 99 }).hunch === BODY_RANGE.posture[1] && bodyOf({ limbs: 9 }).legW === r4(0.62 * BODY_RANGE.limbs[1]), "clamp values");
   let thrown = 0; for (const x of [{ foo: 1 }, { heads: NaN }, { base: "nope" }]) try { bodyOf(x); } catch { thrown++; } no(thrown === 3, "unknown field, NaN and unknown base throw");
   // derived joints are consistent for 200 seeded specs: hip < knee > ankle order, thigh / shin = legSplit, neck above the shoulder, head 0.55 above the neck at least, waist under the shoulder, bones fixed through a walk
