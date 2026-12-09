@@ -28,9 +28,6 @@ lock, 6 for voices; `docs/templates/SWIPE-REVIEW.md` (1.8 KB). Effort high.
 **Done when:** `STORY.md` locked (his words + time); refs and build prompts in the clip's project-files design
 folder; look OK in `HANDOFF.md`; nothing running; T2 asked for.
 
-**Hooks that apply** (`docs/rules/cost.md` "Hooks"): h1 `HANDOFF.md` max 8 KB; h2 the mid-turn context note (150k)
-and no new agent past 200k; h5 slice reads (whole reads over 12 KB refused except files on the prompt's READ line and
-the `reviewer` / `creative-director` agents) and images over 1200 px refused (`node tools/preview.mjs <img> --max
-1200`); h6 the cost log.
+**Hooks** (`docs/rules/cost.md` "Hooks"): h1, h2, h5 slice reads and images 1200 px, h6.
 
 A story change after the lock goes back to `STORY.md` first. A new look idea waits for the next video (paper 4).

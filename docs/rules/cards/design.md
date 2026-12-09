@@ -22,7 +22,7 @@
 4. One Sol compare per reference: the coded frame next to the Sol image (covered by T2's Sol go).
 5. ONE Fable check of the combined sheets (design-brief "Fable's check prompt"): at most 15 items, last line
    `DESIGN: PASS` or `FIX <n>`, written to `FABLE-CHECK.md`. Fable judges full detail. A second check only when Jonny
-   asks: the spawn needs `fable-ok: <Jonny's words>`.
+   asks: the spawn needs `jonny-ok: <Jonny's words>`.
 6. ONE fix round: fresh builders, items grouped by subject file, one foreground wave (up to 6); each item PASS or OPEN with
    its `tools/svg2d/solcheck.mjs` WAS/NOW sheet. A second pass only for blocking glitches, by a fresh builder that
    gets the first one's LEARNED bullets. Taste items go on Jonny's draft card.
@@ -42,5 +42,5 @@ and only the cells a decision needs; Fable full detail.
 **Done when:** `FABLE-CHECK.md` exists; one fix round done; every left-over has an owner in `HANDOFF.md`; the
 findings file updated; everything committed and pushed; nothing running.
 
-**Hooks** (`docs/rules/cost.md` "Hooks"): h1, h2, h3 builders only in foreground waves (escape `bg-ok:`), h4 the
-second Fable check needs `fable-ok:`, h5 write-first and slice reads for builders, images 1200 px (Fable 1600), h6.
+**Hooks** (`docs/rules/cost.md` "Hooks"): h1, h2, h3 foreground waves + one Fable check, h5 write-first, slice
+reads, images 1200 px (Fable 1600), h6.
