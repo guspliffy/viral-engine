@@ -9,7 +9,7 @@
 //     pose  { bone: deg } relative to the drawing (y up, + = counter-clockwise): pelvis torso neck head, thighN shinN footN,
 //           thighF shinF footF, armN foreN handN, armF foreF handF (N = near / screen-left limb, F = far / screen-right);
 //           thighNS etc. = foreshorten 0..1; at: [dx, dy] H; ground: true = lowest boot point on y; over: [parts] drawn over the
-//           body (raised arms); blink 0..1 (talk: mouth is not drawn, it sits under his mustache)
+//           body (raised arms); blink 0..1; mouth 0..1 (talk: opens under the mustache, over the beard)
 //     expr  close-up only: "smile" | "content" (eyes closed) | "worried" | "surprised" (the sheet's four heads, in the sheet's order)
 //     flip  -1 mirrors (faces screen-left)
 //   walkPose(t) -> pose for the walk key at cycle phase t (0..1, t = 0 is the sheet drawing); WALK.stride = H per half cycle

@@ -17,16 +17,49 @@ function source(T, R, name) {
 }
 const ALIAS = { full: "tq", head: "p1" };
 // one character traced from its sheet: dir = its trace folder (URL), RIG = its rig per view, EXPR = expression -> close-up view
-export function makeActor({ dir, RIG, EXPR = {}, name = "actor" }) {
-  return (opts = {}) => drawActor(dir, RIG, EXPR, { id: name, ...opts });
+// look = the identity layer on a traced body (a new villager from a finished body, in all of its poses and keys):
+//   colors: { partPrefix: "#rrggbb" }  recolour, shading kept ("sleeve" = sleeveN/sleeveF/sleeve; "skin" = face, ear*, neck, hand*)
+//   body:   { w, h }  body width / height 0.85..1.15 (the head keeps its size and rides on the scaled neck)
+//   head:   another actor (e.g. drawResi), or { actor, views: { walk: "profile", ... } }: that character's traced head
+//           (every part bound to its head bone) on this body's neck; views maps a view this body has to the donor's
+export function makeActor({ dir, RIG, EXPR = {}, name = "actor", look = {} }) {
+  const fn = (opts = {}) => drawActor(dir, RIG, EXPR, { id: name, ...opts, look: { ...look, ...(opts.look ?? {}) } });
+  return Object.assign(fn, { dir, RIG, EXPR });
 }
-function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pose = {}, flip = 1, id, expr = "smile" } = {}) {
-  const v = v0 === "close" ? EXPR[expr] ?? Object.values(EXPR)[0] : ALIAS[v0] ?? v0;
+function prep(dir, RIG, v) {
   const T = loadTraced(dir, v), R = RIG[v];
-  LINE = T.line ?? "#1e1512";
   if (!R) throw new Error(`no rig for view ${v}`);
   // key drawings give joints in their x4 crop px (read off the sheet): converted once to head units
   if (R.jointsPx && !R.joints) R.joints = Object.fromEntries(Object.entries(R.jointsPx).map(([k, [X, Y]]) => [k, [(X - T.origin[0]) / T.Hpx, (T.origin[1] - Y) / T.Hpx]]));
+  return { T, R };
+}
+// parts that ride on the head bone (rigid, or hanging from it: braids)
+const headParts = (R) => R.order.filter((n) => R.bind[n] === "head" || R.bind[n]?.dangle?.[0] === "head");
+const toHsl = (c) => { const [r, g, b] = hex(c).map((u) => u / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)), h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, s, l]; };
+const fromHsl = ([h, s, l]) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2, k = Math.floor(h / 60) % 6;
+  const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][k]; return "#" + [r, g, b].map((u) => Math.round(Math.min(1, Math.max(0, u + m)) * 255).toString(16).padStart(2, "0")).join(""); };
+const SKIN = /^(face|ear|neck|hand)/;
+// recolour one part: its main fill goes to the target, every other fill keeps its offset from the main (shading, trims
+// in the part's own hue); the outline and near-black ink stay
+function recolorer(T, colors) {
+  const keys = Object.keys(colors ?? {}); if (!keys.length) return (n, c) => c;
+  const cache = {};
+  return (n, c) => {
+    const key = keys.find((k) => (k === "skin" ? SKIN.test(n) : n.startsWith(k))); if (!key || lum(c) < 45) return c;
+    if (!(n in cache)) { const P = T.parts[n]?.paths ?? [], fills = P.filter((p) => lum(p.fill) > 60);
+      cache[n] = fills.length ? toHsl(fills.reduce((a, p) => (area(p.d) > area(a.d) ? p : a)).fill) : null; }
+    const m = cache[n]; if (!m) return c;
+    const t = toHsl(colors[key]), q = toHsl(c);
+    if (Math.abs(((q[0] - m[0] + 540) % 360) - 180) > 40 && q[1] > 0.25) return c;   // a trim in another colour (orange hem band) stays
+    return fromHsl([(t[0] + q[0] - m[0] + 360) % 360, Math.min(1, Math.max(0, m[1] ? q[1] * t[1] / m[1] : t[1])), Math.min(1, Math.max(0, q[2] + t[2] - m[2]))]);
+  };
+}
+function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pose = {}, flip = 1, id, expr = "smile", look = {} } = {}) {
+  const v = v0 === "close" ? EXPR[expr] ?? Object.values(EXPR)[0] : ALIAS[v0] ?? v0;
+  const { T, R } = prep(dir, RIG, v);
+  LINE = T.line ?? "#1e1512";
+  const recol = recolorer(T, look.colors);
   // follow: a far limb the sheet hides behind the near one (profile) moves with it unless the pose names it
   if (R.follow) { pose = { ...pose }; for (const [f, n] of Object.entries(R.follow)) if (pose[f] === undefined && pose[n] !== undefined) pose[f] = pose[n]; }
   // ground: shift the figure so its lowest boot point stands on y = 0 (no floating or sunken feet in any pose)
@@ -42,7 +75,10 @@ function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pos
   let order = R.order;
   if (pose.under?.length) { const rest = order.filter((n) => !pose.under.includes(n)), at = rest.indexOf(pose.underOf ?? "tunic"); if (at >= 0) order = [...rest.slice(0, at), ...pose.under, ...rest.slice(at)]; }
   if (pose.over?.length) { const rest = order.filter((n) => !pose.over.includes(n)), at = rest.findIndex((n) => /^(braid|hair)/.test(n)); order = [...rest.slice(0, at), ...pose.over, ...rest.slice(at)]; }
-  const scr = (p) => [x + flip * p[0] * H, y - p[1] * H];
+  const bw = look.body?.w ?? 1, bh = look.body?.h ?? 1;
+  const scr = (p) => [x + flip * p[0] * bw * H, y - p[1] * bh * H];
+  const HP = headParts(R), hj = R.bones.head ? S.joint(R.bones.head[1], "head") : null;
+  const scrHead = hj && (bw !== 1 || bh !== 1) ? (p) => { const a = scr(hj); return [a[0] + flip * (p[0] - hj[0]) * H, a[1] - (p[1] - hj[1]) * H]; } : scr;
   // hidden limb tops: a tube in the limb's own colour from its highest traced row up to the joint, under everything
   const hidden = {};
   const hiddenOver = {};
@@ -57,7 +93,7 @@ function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pos
     const end = Number(tk) + (up ? -0.05 - cover : 0.05), ek = ks.reduce((a, k) => (Math.abs(k - end) < Math.abs(a - end) ? k : a), tk);
     const c = rows[cover ? ek : tk], we = cover ? c[1] : w;
     const fills = sc.P.paths.filter((p) => lum(p.fill) > 60);   // the outline path is the biggest; the main fill is not dark
-    const main = mix((fills.length ? fills : sc.P.paths).reduce((a, p) => (area(p.d) > area(a.d) ? p : a)).fill, LINE, sc.dark);
+    const main = mix(recol(sc.src, (fills.length ? fills : sc.P.paths).reduce((a, p) => (area(p.d) > area(a.d) ? p : a)).fill), LINE, sc.dark);
     const cx = c[0] + sc.dx;
     const wj = up ? 0.6 * w : w;   // tapers toward a shoulder / hip so its corners stay inside the cape or tunic
     // a covering tube follows the part's own traced edges up to its top row, then tapers to the joint: its side lines
@@ -74,15 +110,44 @@ function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pos
       `<path d="${line(qL)}${line(qR)}" stroke="${LINE}" stroke-width="${sw}" fill="none"/>`;
     if (cover) hiddenOver[part] = (hiddenOver[part] ?? "") + svg; else hidden[part] = (hidden[part] ?? "") + svg;
   }
-  const o = [];
+  // tubesUnder: these limbs' hidden tubes go under the whole body (after the backing), not just under their own part;
+  // a front sleeve drawn after the vest would otherwise show its tube as a sliver over the vest's armhole
+  const o = [], under = (R.tubesUnder ?? []).map((p) => { const t = hidden[p] ?? ""; delete hidden[p]; return t; }).join("");
+  if (under && !order.includes("backing")) o.push(under);
+  const donor = look.head ? (look.head.actor ?? look.head) : null;
+  let donorDone = false;
   for (const name of order) {
+    if (donor && HP.includes(name)) { if (!donorDone) { o.push(donorHead(donor, look.head.views?.[v] ?? v, R, S, scrHead, H, id, pose, look)); donorDone = true; } continue; }
     const sc = source(T, R, name); if (!sc) continue;
-    const mv = S.parts[name] ?? ((p) => p), P = (q) => scr(mv(sc.dx ? [q[0] + sc.dx, q[1]] : q));
-    o.push((hidden[name] ?? "") + `<g data-part="${name}">` + sc.P.paths.map((p) => `<path d="${pathD(p.d, P)}" fill="${sc.dark ? mix(p.fill, LINE, sc.dark) : p.fill}"/>`).join("") + "</g>" + (hiddenOver[name] ?? ""));
-    if (name === "face") o.push(blushSvg(T, P, H, id) + faceFx(T, P, H, id, { blink: pose.blink, mouth: pose.mouth }));
+    const S2 = HP.includes(name) ? scrHead : scr;
+    const mv = S.parts[name] ?? ((p) => p), P = (q) => S2(mv(sc.dx ? [q[0] + sc.dx, q[1]] : q));
+    // outline: a part traced behind another lost its edge line to it (the far arm behind the skirt); a stroked copy under
+    // its fills gives it back wherever it comes out from behind
+    const ol = R.outline?.includes(name) ? `<g fill="${LINE}" stroke="${LINE}" stroke-width="${f(Math.max(1, 0.022 * H))}" stroke-linejoin="round">` + sc.P.paths.map((p) => `<path d="${pathD(p.d, P)}"/>`).join("") + "</g>" : "";
+    o.push((hidden[name] ?? "") + ol + `<g data-part="${name}">` + sc.P.paths.map((p) => { const c = recol(sc.src, p.fill); return `<path d="${pathD(p.d, P)}" fill="${sc.dark ? mix(c, LINE, sc.dark) : c}"/>`; }).join("") + "</g>" + (hiddenOver[name] ?? ""));
+    if (name === "backing" && under) o.push(under);
+    if (name === "face") o.push(blushSvg(T, P, H, id) + faceFx(T, P, H, id, { blink: pose.blink, mouth: R.mouthOn ? 0 : pose.mouth }));
+    // mouthOn: the mouth sits under another part (Papa's mustache): talk opens it over that part and the face
+    if (name === R.mouthOn && T.parts.face) o.push(faceFx(T, P, H, id, { mouth: pose.mouth, over: [...T.parts.face.paths, ...sc.P.paths] }));
   }
   logLimbs(T, R, S, scr, H, id, v, flip);
   return `<g id="${id}">${o.join("")}</g>`;
+}
+// another character's traced head on this body: its head parts, moved from its own head pivot to this body's, turned
+// with this body's head bone; its blink / talk / blush come along (they belong to its face)
+function donorHead(D, dv, R, S, scr, H, id, pose, look) {
+  const views = Object.keys(D.RIG); const w = D.RIG[dv] ? dv : views.includes("tq") ? "tq" : views[0];
+  const { T: T2, R: R2 } = prep(D.dir, D.RIG, w);
+  const pv2 = R2.joints[R2.bones.head[1]], pv = R.joints[R.bones.head[1]], hb = S.bone.head;
+  const recol = recolorer(T2, look.colors);
+  const P = (q) => scr(hb([q[0] - pv2[0] + pv[0], q[1] - pv2[1] + pv[1]]));
+  let o = "";
+  for (const n of headParts(R2)) {
+    const part = T2.parts[n]; if (!part) continue;
+    o += `<g data-part="${n}">` + part.paths.map((p) => `<path d="${pathD(p.d, P)}" fill="${recol(n, p.fill)}"/>`).join("") + "</g>";
+    if (n === "face") o += blushSvg(T2, P, H, id + "d") + faceFx(T2, P, H, id + "d", { blink: pose.blink, mouth: pose.mouth });
+  }
+  return o;
 }
 // arms and legs to the limb checks, in screen px (as every rig does). creature: true = lengths measured on the sheet (a
 // 4.8-head child), so the adult length limits are off; bends, ratios, feet and pops are still judged

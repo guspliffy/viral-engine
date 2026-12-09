@@ -25,6 +25,6 @@ export function walkPose(t, extra = {}) {
   // arms swing through the vertical to the mirror of the key (the key's near arm is about 25 deg back, the far arm 27 forward)
   const u = (1 - cyc(t)) / 2;
   return { ground: true, thighN: sw + 40 * liftN, shinN: -88 * liftN, footN: 12 * liftN, thighF: -sw + 40 * liftF, shinF: -88 * liftF, footF: 12 * liftF,
-    armN: 50 * u, foreN: 12 * u, armF: -40 * u, foreF: -14 * u, torso: 1.5 * syc(2 * t), sashT: 6 * syc(2 * t), ...extra };
+    armN: 50 * u, foreN: 12 * u, armF: -62 * u, foreF: -16 * u, torso: 1.5 * syc(2 * t), sashT: 6 * syc(2 * t), ...extra };
 }
 export const WALK = { stride: 1.9, cycle: 3.8 };   // feet 1.9 H apart in the key; one cycle moves her 3.8 H

@@ -45,11 +45,14 @@ export function blushSvg(T, S, H, id) {
 // mouth 0..1 open (the drawn mouth is covered by skin, an open mouth drawn in its place). Clipped to the face.
 const LINE = "#1e1512";
 const lumOf = (c) => 0.299 * parseInt(c.slice(1, 3), 16) + 0.587 * parseInt(c.slice(3, 5), 16) + 0.114 * parseInt(c.slice(5, 7), 16);
-export function faceFx(T, S, H, id, { blink = 0, mouth = 0 } = {}) {
+// over: [paths] = draw only the mouth, over those parts (a mouth under a mustache opens over the beard): clipped to them,
+// with no skin patch over the closed lips (the sheet draws none there)
+export function faceFx(T, S, H, id, { blink = 0, mouth = 0, over } = {}) {
   if (!(blink >= 0.5 || mouth > 0.05) || !T.parts.face) return "";
-  const P = T.parts.face.paths, skin = P.filter((p) => lumOf(p.fill) > 150).sort((a, b) => b.d.length - a.d.length)[0]?.fill ?? "#f6ad7b";
+  if (over) blink = 0;
+  const P = over ?? T.parts.face.paths, skin = P.filter((p) => lumOf(p.fill) > 150).sort((a, b) => b.d.length - a.d.length)[0]?.fill ?? "#f6ad7b";
   const pt = (x, y) => S([x, y]).map((v) => Math.round(v * 10) / 10).join(",");
-  let o = `<clipPath id="${id}-fc">${P.map((p) => `<path d="${pathD(p.d, S)}"/>`).join("")}</clipPath><g clip-path="url(#${id}-fc)">`;
+  let o = `<clipPath id="${id}-fc${over ? "o" : ""}">${P.map((p) => `<path d="${pathD(p.d, S)}"/>`).join("")}</clipPath><g clip-path="url(#${id}-fc${over ? "o" : ""})">`;
   const lw = Math.max(1.6, 0.032 * H);
   if (blink >= 0.5) for (const [x, y, w, h] of T.eyes ?? []) {
     o += `<path d="M${pt(x - w * 0.62, y + h * 0.62)}L${pt(x + w * 0.62, y + h * 0.62)}L${pt(x + w * 0.62, y - h * 0.62)}L${pt(x - w * 0.62, y - h * 0.62)}Z" fill="${skin}"/>`;
@@ -57,7 +60,7 @@ export function faceFx(T, S, H, id, { blink = 0, mouth = 0 } = {}) {
   }
   if (mouth > 0.05 && T.mouth) {
     const [x, y, w, h] = T.mouth, m = Math.min(1, mouth);
-    o += `<path d="M${pt(x - w * 0.6, y + h * 0.9 + 0.01)}L${pt(x + w * 0.6, y + h * 0.9 + 0.01)}L${pt(x + w * 0.6, y - h * 0.9 - 0.01)}L${pt(x - w * 0.6, y - h * 0.9 - 0.01)}Z" fill="${skin}"/>`;
+    if (!over) o += `<path d="M${pt(x - w * 0.6, y + h * 0.9 + 0.01)}L${pt(x + w * 0.6, y + h * 0.9 + 0.01)}L${pt(x + w * 0.6, y - h * 0.9 - 0.01)}L${pt(x - w * 0.6, y - h * 0.9 - 0.01)}Z" fill="${skin}"/>`;
     const rx = Math.max(0.035, w * 0.32) * (0.75 + 0.25 * m), ry = 0.018 + 0.05 * m, cy = y - ry * 0.4;
     const k = 0.5523, e = (cx, cy2, a, b) => `M${pt(cx - a, cy2)}C${pt(cx - a, cy2 + b * k)} ${pt(cx - a * k, cy2 + b)} ${pt(cx, cy2 + b)}C${pt(cx + a * k, cy2 + b)} ${pt(cx + a, cy2 + b * k)} ${pt(cx + a, cy2)}C${pt(cx + a, cy2 - b * k)} ${pt(cx + a * k, cy2 - b)} ${pt(cx, cy2 - b)}C${pt(cx - a * k, cy2 - b)} ${pt(cx - a, cy2 - b * k)} ${pt(cx - a, cy2)}Z`;
     o += `<path d="${e(x, cy, rx, ry)}" fill="#6e2a22" stroke="${LINE}" stroke-width="${lw * 0.8}"/>`;

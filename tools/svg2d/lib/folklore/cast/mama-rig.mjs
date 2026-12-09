@@ -23,7 +23,7 @@ export const RIG = {
   front: {
     joints: FRONT_J, bones: BT,
     bind: { ...HEAD(["hair", "headband", "face", "earN", "earF"]), neck: "neck", ...TORSO(["collar", "vest", "sash"]), sashTail: TAIL(), skirt: SK(), ...BIND },
-    hidden: HID,
+    hidden: HID, tubesUnder: ["sleeveN", "sleeveF"],
     order: ["backing", "bootN", "bootF", "skirt", "vest", "sash", "sashTail", "handN", "handF", "sleeveN", "sleeveF", "neck", "collar", "hair", "headband", "earN", "earF", "face"],
   },
   tq: {
@@ -44,7 +44,7 @@ export const RIG = {
     joints: { ...FRONT_J, shoulderN: [-0.52, 4.13], shoulderF: [0.48, 4.13], wristN: [-0.72, 2.68], wristF: [0.72, 2.68] },
     bones: B0,
     bind: { hair: "head", neck: "neck", ...TORSO(["vest", "sash"]), skirt: SK(), ...BIND },
-    hidden: HID,
+    hidden: HID, tubesUnder: ["sleeveN", "sleeveF"],
     order: ["backing", "bootN", "bootF", "skirt", "vest", "sash", "handN", "handF", "sleeveN", "sleeveF", "neck", "hair"],
   },
   profile: {
@@ -77,6 +77,7 @@ export const RIG = {
     bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sash"]), skirt: SKIRT(2.875, 2.275, 0.5), ...BIND },
     hidden: HID,
     order: ["backing", "bootN", "bootF", "handF", "sleeveF", "skirt", "vest", "sash", "handN", "sleeveN", "neck", "collar", "hair", "headband", "ear", "face"],
+    outline: ["handF", "sleeveF"],
   },
   sit: {
     jointsPx: { root: [310, 640], chest: [320, 470], neck: [340, 300], head: [350, 275] },

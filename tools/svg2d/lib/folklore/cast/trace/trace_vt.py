@@ -120,7 +120,11 @@ if bootIds:
 else:
     sole = chin; cx = float(fx[fy >= chin - 2].mean())
 cx = V.get("cx", cx)
-if bootIds: ws[sole + 1:, :] = 1           # the floor line under the soles is not part of the boots
+# the floor line under the soles is not part of the boots; the soles' own bottom line is (sole is measured on the fills,
+# so it sits just above that line): keep the boots' ink down to one line width below it
+if bootIds:
+    bi_ = np.nonzero(np.isin(ws, bootIds) & ink)[0]; bi_ = bi_[(bi_ > sole) & (bi_ <= sole + int(0.035 * Hpx))]
+    ws[(bi_.max() if len(bi_) else sole) + 1:, :] = 1
 T = lambda X, Y: (round((X - cx) / Hpx, 5), round((sole - Y) / Hpx, 5))
 tok = re.compile(r"[MmLlCcSsQqHhVvZz]|-?(?:\d+\.?\d*|\.\d+)(?:[eE]-?\d+)?")
 def parse(d, tx, ty):
@@ -193,7 +197,14 @@ def cleanPart(one, m, n, ext=None):
     cols = cen[srt].astype(np.uint8)
     isLine = lum[srt[0]] < V.get("lineLum", 70)
     if isLine: cols[0] = LINEC
-    out = np.zeros_like(one); inside = m & (lab_ < K)
+    # keepCol: a dark fill the clusters fold into the line (the purple lining under a sitting hem): sheet pixels of the
+    # part within a LAB tolerance of its RGB keep that colour as a fill of their own (shrunk, so the outline stays)
+    if n in V.get("keepCol", {}):
+        kc = V["keepCol"][n]; kl = cv2.cvtColor(np.uint8([[kc["rgb"][::-1]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
+        xm = ((np.linalg.norm(lab - kl, axis=2) < kc.get("tol", 14)) & m).astype(np.uint8)
+        xm = cv2.erode(cv2.medianBlur(xm * 255, 5), np.ones((3, 3), np.uint8), iterations=2) > 0
+        lab_[xm & (lab_ < K)] = K; cols = np.vstack([cols, np.uint8([kc["rgb"][::-1]])])
+    out = np.zeros_like(one); inside = m & (lab_ < len(cols))
     out[..., :3][inside] = cols[lab_[inside]]
     keep = inside & ~(bgNear & (lab_ != 0)) if isLine else inside
     out[..., 3] = keep * 255
