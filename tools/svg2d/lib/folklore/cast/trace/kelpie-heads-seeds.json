@@ -1,0 +1,613 @@
+{
+"sheet": "/mnt/project-files/base-folklore/sheets/kelpie/K2-x4.png",
+"src": "/mnt/project-files/base-folklore/kelpie-cast/K2-heads-x4-prep.png",
+"srcScale": 4,
+"views": {
+"soft": {
+"box": [
+10,
+25,
+510,
+463
+],
+"seedScale": 4,
+"inkL": 12,
+"Hpx": 452,
+"cx": 0,
+"freckles": false,
+"lineGrow": 1,
+"seeds": {
+"head": [
+[
+984,
+1180
+],
+[
+1460,
+700
+],
+[
+1760,
+900
+],
+[
+1260,
+1400
+]
+],
+"earN": [
+[
+1367,
+233
+]
+],
+"earF": [
+[
+1505,
+230
+]
+],
+"mane1": [
+[
+1270,
+251
+],
+[
+1448,
+129
+]
+],
+"mane2": [
+[
+602,
+347
+]
+],
+"mane3": [
+[
+990,
+413
+]
+],
+"mane4": [
+[
+868,
+552
+]
+],
+"mane5": [
+[
+578,
+860
+]
+],
+"mane6": [
+[
+606,
+968
+]
+],
+"mane7": [
+[
+598,
+1151
+]
+]
+},
+"order": [
+"mane1",
+"mane2",
+"mane3",
+"mane4",
+"mane5",
+"mane6",
+"mane7",
+"earF",
+"head",
+"earN"
+],
+"Kdef": 5,
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4,
+"mane6": 4,
+"mane7": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"mane6": 9,
+"mane7": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"mane6": 40,
+"mane7": 40,
+"head": 30
+}
+},
+"flat": {
+"box": [
+511,
+50,
+1018,
+463
+],
+"seedScale": 4,
+"inkL": 12,
+"Hpx": 452,
+"cx": 0,
+"freckles": false,
+"lineGrow": 1,
+"seeds": {
+"head": [
+[
+1256,
+500
+],
+[
+826,
+1330
+],
+[
+1656,
+800
+]
+],
+"earN": [
+[
+1256,
+340
+]
+],
+"earF": [
+[
+1255,
+236
+]
+],
+"mane1": [
+[
+658,
+334
+]
+],
+"mane2": [
+[
+909,
+368
+]
+],
+"mane3": [
+[
+516,
+648
+]
+],
+"mane4": [
+[
+491,
+813
+]
+],
+"mane5": [
+[
+564,
+920
+]
+],
+"mane6": [
+[
+492,
+1111
+]
+],
+"mane0": [
+[
+553,
+92
+]
+]
+},
+"order": [
+"mane0",
+"mane1",
+"mane2",
+"mane3",
+"mane4",
+"mane5",
+"mane6",
+"earF",
+"head",
+"earN"
+],
+"Kdef": 5,
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4,
+"mane6": 4,
+"mane0": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"mane6": 9,
+"mane0": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"mane6": 40,
+"mane0": 40,
+"head": 30
+}
+},
+"low": {
+"box": [
+1018,
+37,
+1498,
+463
+],
+"seedScale": 4,
+"inkL": 12,
+"Hpx": 520,
+"cx": 0,
+"freckles": false,
+"lineGrow": 1,
+"seeds": {
+"head": [
+[
+1428,
+602
+],
+[
+678,
+1302
+],
+[
+1560,
+1132
+]
+],
+"earN": [
+[
+1541,
+385
+]
+],
+"earF": [
+[
+1741,
+452
+]
+],
+"mane1": [
+[
+1429,
+377
+]
+],
+"mane2": [
+[
+741,
+298
+]
+],
+"mane3": [
+[
+607,
+429
+]
+],
+"mane4": [
+[
+668,
+555
+]
+],
+"mane5": [
+[
+392,
+914
+]
+]
+},
+"order": [
+"mane1",
+"mane2",
+"mane3",
+"mane4",
+"mane5",
+"earF",
+"head",
+"earN"
+],
+"Kdef": 5,
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"head": 30
+}
+},
+"front": {
+"box": [
+15,
+497,
+430,
+990
+],
+"seedScale": 4,
+"inkL": 12,
+"Hpx": 560,
+"cx": 0,
+"freckles": false,
+"lineGrow": 1,
+"seeds": {
+"head": [
+[
+1194,
+1084
+],
+[
+1140,
+1412
+],
+[
+1190,
+1712
+]
+],
+"mane1": [
+[
+1021,
+162
+],
+[
+1305,
+247
+]
+],
+"mane2": [
+[
+1000,
+313
+]
+],
+"mane3": [
+[
+638,
+465
+]
+],
+"mane4": [
+[
+599,
+706
+]
+],
+"mane5": [
+[
+609,
+919
+]
+],
+"mane6": [
+[
+949,
+793
+]
+],
+"mane7": [
+[
+869,
+1162
+]
+]
+},
+"order": [
+"mane1",
+"mane2",
+"mane3",
+"mane4",
+"mane5",
+"mane6",
+"mane7",
+"head"
+],
+"Kdef": 5,
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4,
+"mane6": 4,
+"mane7": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"mane6": 9,
+"mane7": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"mane6": 40,
+"mane7": 40,
+"head": 30
+}
+},
+"eye": {
+"box": [
+515,
+527,
+950,
+963
+],
+"seedScale": 4,
+"inkL": 12,
+"Hpx": 3650,
+"cx": 0,
+"freckles": false,
+"lineGrow": 1,
+"seeds": {
+"head": [
+[
+193,
+196
+],
+[
+940,
+1392
+],
+[
+1540,
+1492
+]
+],
+"eyeball": [
+[
+1012,
+932
+]
+]
+},
+"order": [
+"head",
+"eyeball"
+],
+"Kdef": 5,
+"clipTop": 0,
+"K": {
+"head": 8,
+"eyeball": 6
+},
+"smoothP": {
+"eyeball": 15
+},
+"speckle": {
+"eyeball": 40
+}
+},
+"muzzle": {
+"box": [
+1032,
+522,
+1463,
+973
+],
+"seedScale": 4,
+"inkL": 12,
+"Hpx": 3000,
+"cx": 0,
+"freckles": false,
+"lineGrow": 1,
+"seeds": {
+"head": [
+[
+480,
+472
+],
+[
+1272,
+912
+],
+[
+872,
+1312
+]
+],
+"whisk": [
+[
+684,
+1481
+],
+[
+789,
+1554
+],
+[
+903,
+1615
+],
+[
+1043,
+1555
+],
+[
+1258,
+1567
+],
+[
+1169,
+1609
+]
+]
+},
+"order": [
+"head",
+"whisk"
+],
+"Kdef": 5,
+"clipTop": 0,
+"smoothP": {
+"head": 7
+},
+"speckle": {
+"head": 30
+}
+}
+}
+}
