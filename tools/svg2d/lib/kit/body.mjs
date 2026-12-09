@@ -2,7 +2,7 @@
 // `ch`, and logs arms, hands, the head and the planted feet, so armcheck / handcheck / headcheck / contactcheck judge a kit figure with no extra code.
 //   ch = { name, prop: "adult" | { ... }, skin, look: "legend" | "oldcel" }     at = { x, y, k, yaw, rot, dz, floor, owner }   (SPEC.md)
 import { propOf, solve, project, n, clamp, smooth as smoothstep, D2R, mv, add } from "./skeleton.mjs";
-import { LOOKS } from "./looks.mjs";
+import { LOOKS, cleanLook } from "./looks.mjs";
 import { MANNEQUIN } from "./skins.mjs";
 import { mittHand, attachedNeck, logArm, logLeg } from "../limbs.mjs";
 import { logFoot } from "../contacts.mjs";
@@ -62,22 +62,23 @@ export function handOf(ch, pose, at, S) {
 }
 
 // 4 Dec (Mike): skin.line = ink colour, skin.lineW = outer line width in hh (e.g. 6 / 164); a call that names its own col / w keeps it. Inner lines are 0.5 of it, never under 2 px.
+// 9 Dec (DESIGN-TALKER 2.6, A3): skin.lineCap [min, max] px clamps the outer width (lineW * k) instead of the 2 px floor; skin.innerW (a share of k, with skin.innerCap [min, max], default [2, 4.5] px) sets the inner / default line width (look.lw) instead of 0.5 of the outer. All default off.
 function inked(look, sk, k) {
-  if (!sk.line && !sk.lineW) return look;
-  const w = sk.lineW ? Math.max(2, sk.lineW * k) : null, col = sk.line;
+  if (!sk.line && !sk.lineW && !sk.innerW) return look;
+  const lc = sk.lineCap, ic = sk.innerCap ?? [2, 4.5], w = sk.lineW ? (lc ? clamp(sk.lineW * k, lc[0], lc[1]) : Math.max(2, sk.lineW * k)) : null, col = sk.line, lwIn = sk.innerW ? clamp(sk.innerW * k, ic[0], ic[1]) : null;
   const o = (q = {}, f = 1) => ({ ...(col ? { col } : {}), ...(w ? { w: Math.max(2, w * f) } : {}), ...q });
-  return { ...look, ink: col ?? look.ink, lw: w ? w * 0.5 : look.lw, tube: (a, ws, f, q) => look.tube(a, ws, f, o(q)), shape: (p, f, q) => look.shape(p, f, o(q)), line: (p, lw, c, q) => look.line(p, lw, c ?? col, q) };
+  return { ...look, ink: col ?? look.ink, lw: lwIn ?? (w ? w * 0.5 : look.lw), tube: (a, ws, f, q) => look.tube(a, ws, f, o(q)), shape: (p, f, q) => look.shape(p, f, o(q)), line: (p, lw, c, q) => look.line(p, lw, c ?? col, q) };
 }
 export function drawFigure(ch, pose, at) {
   SHOULDERS.length = 0; JOINTS.hips.length = 0; JOINTS.elbows.length = 0; JOINTS.pelvis.length = 0;
-  const { J, Jp, T, Y, P } = joints(ch, pose, at), sk = ch.skin ?? MANNEQUIN, k = at.k, rot = at.rot ?? 0, look = inked(LOOKS[ch.look ?? "legend"], sk, k);
+  const { J, Jp, T, Y, P } = joints(ch, pose, at), sk = ch.skin ?? MANNEQUIN, k = at.k, rot = at.rot ?? 0, look = inked(sk.cleanInk && ch.look === "oldcel" ? cleanLook(LOOKS.oldcel) : LOOKS[ch.look ?? "legend"], sk, k);   // skin.cleanInk (A2): even outlines, no wobble / pressure, 0.10 end taper on every kit-drawn part (oldcel only)
   const owner = at.owner ?? ch.name ?? "fig", sd0 = 100 + hashStr(owner), skin = sk.skinCol ?? "#c48a5e", skinS = mixHex(skin, "#3a1a10", 0.38);
   const top = sk.top ?? { col: "#8a2e3a", sleeve: 1 }, bot = sk.bottom ?? { kind: "trousers", col: "#4a4a6a" }, shoeS = sk.shoe ?? { col: "#2a2020", kind: "shoe" };
   const sY = Math.sin(Y * D2R), cY = Math.cos(Y * D2R), xy = (p) => [p[0], p[1]], parts = []; let order = 0;
   const put = (depth, svg) => { if (svg) parts.push({ d: depth, o: order++, s: svg }); };
   const rotv = (dx, dy) => { const r = rot * D2R; return [dx * Math.cos(r) - dy * Math.sin(r), dx * Math.sin(r) + dy * Math.cos(r)]; };
   // 4 Dec: hookCtx also carries at, pose and proj(p) (a figure-space point -> [sx, sy, depth]) so a skin can hang a prop (crutch, sling) on figure-space points
-  const hookCtx = { J: Jp, k, yaw: Y, owner, look, P, depth: Jp.pelvis[2], at, pose, proj: (p) => project(p, at, Y, J.pelvis) };
+  const hookCtx = { J: Jp, k, yaw: Y, owner, look, P, depth: Jp.pelvis[2], at, pose, proj: (p) => project(p, at, Y, J.pelvis), ...(sk.cleanInk ? { clean: true } : {}) };   // clean: true reaches skin.hand -> mitten({ ...c }) (A2)
   // a hook returns a string, { svg, depth } or (4 Dec) an array of them: a skin puts a cuff AFTER the arm and a patch before it from one hook
   const hook = (name, c, depth) => { const r = sk[name]?.(c); if (!r) return; if (typeof r === "string") put(depth, r); else if (Array.isArray(r)) for (const q of r) { if (typeof q === "string") put(depth, q); else if (q) put(q.depth ?? depth, q.svg); } else put(r.depth ?? depth, r.svg); };
 
@@ -113,14 +114,15 @@ export function drawFigure(ch, pose, at) {
   const pelInset = pelv.pts.map((q) => { const dx = q[0] - pcx, dy = q[1] - pcy, m = Math.hypot(dx, dy) || 1; return [q[0] - dx / m * 2, q[1] - dy / m * 2]; });
   JOINTS.pelvis.push({ owner, poly: pelv.poly, pelvis: pel, fw: pelv.fw, half: pelv.half, sit: pelv.sit, hem: [hl, hr], waist: [wl, wr], k });
   const frontish = Math.abs(sY) < 0.5;
+  const lt = bot.kind === "trousers" && bot.taper ? bot.taper : [0.88, 0.8, 0.55];   // A1: bottom.taper [hip, knee, ankle] leg widths as shares of legW (trousers only; default 0.88, 0.8, 0.55)
   // a body held up by a seat, knees or hands is not judged as standing over its feet (legcheck FOOT_OFF)
   const supported = pelv.sit > 0.5 || Object.values(pose.contacts ?? {}).some((c) => c && c.planted !== false);
   for (const S of ["R", "L"]) {
     const hip = xy(project(add(J.pelvis, sub3(J["hip" + S], J.pelvis).map((v) => v * P.hipX / P.hw)), at, Y, J.pelvis)), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false, keepFlat = planted || ft.flat;
     // Sol r2 #35-#48 (dome replaced by the pelvis bean, 3 Dec): the thigh root never shows a square top, and the part of the leg that lies inside the torso outline (grown 1.5 px) within one thigh length of the hip is clipped away: the thigh comes out from under the hem at any leg angle, yaw or lean
     // the thigh is DRAWN from hipX (inside the hip joint, so the hips stay as narrow as the waist + 0.03 hh; the joint and every move stay as they are) so the pelvis bean stays narrow; the hip discs are gone (they bulged past the hem as two knobs): the leg tube, then the pelvis bean fill-only (inset 2 px) over its root, so pelvis + near thigh read as one silhouette
-    const tdir = upv(hip, kn), sh = P.legW * 0.88 * k / 2, corners = [[hip[0] - tdir[1] * sh, hip[1] + tdir[0] * sh], [hip[0] + tdir[1] * sh, hip[1] - tdir[0] * sh]];
-    let s = look.tube([hip, kn, an], [P.legW * 0.88 * k, P.legW * 0.8 * k, P.legW * 0.55 * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) }) + look.shape(pelInset, pelCol, { seed: sd0 + 23, line: false });
+    const tdir = upv(hip, kn), sh = P.legW * lt[0] * k / 2, corners = [[hip[0] - tdir[1] * sh, hip[1] + tdir[0] * sh], [hip[0] + tdir[1] * sh, hip[1] - tdir[0] * sh]];
+    let s = look.tube([hip, kn, an], [P.legW * lt[0] * k, P.legW * lt[1] * k, P.legW * lt[2] * k], legCol, { seed: sd0 + (S === "L" ? 1 : 2) }) + look.shape(pelInset, pelCol, { seed: sd0 + 23, line: false });
     JOINTS.hips.push({ owner: `${owner}.${S}`, hip, corners, startHalf: sh, R: P.thigh * k * 0.95, cover: coverPts, pelvis: pel, pelvisPoly: pelv.poly, k });
     const cid = `kj-${String(owner).replace(/[^A-Za-z0-9]/g, "_")}-${S}`, R_ = P.thigh * k * 0.95, BIG = "M-9999,-9999H9999V9999H-9999Z";
     s = `<clipPath id="${cid}"><path clip-rule="evenodd" d="${BIG}${hipCover}"/><path clip-rule="evenodd" d="${BIG}M${n(hip[0] + R_)},${n(hip[1])}A${n(R_)},${n(R_)} 0 1 0 ${n(hip[0] - R_)},${n(hip[1])}A${n(R_)},${n(R_)} 0 1 0 ${n(hip[0] + R_)},${n(hip[1])}Z"/></clipPath><g clip-path="url(#${cid})">${s}</g>`;
@@ -211,7 +213,12 @@ export function drawFigure(ch, pose, at) {
   const hx = xy(Jp.head), nb = xy(Jp.neck), hj = T.Rh ? project(add(J.head, mv(T.Rh, [0, 1, 0])), at, Y, J.pelvis) : null;
   const rotH = hj ? ang(hx, hj) : 0, hd = pose.head ?? {}, yawH = Y + (pose.twist ?? 0) + clamp(hd.yaw ?? 0, -80, 80), cH = Math.cos(yawH * D2R);
   const view = cH > 0.5 ? "front" : cH < -0.5 ? "back" : "side";
-  svg += attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hx[0], y: hx[1] }, rot: rotH, scale: 1, jaw: 0.5 * k, owner, headH: k, headW: 0.78 * k, k: 1, view, wTop: P.neckW * k / 2, wBot: P.neckW * k / 2 * 1.1, skin, skinS, lw: look.lw * 0.8 });
+  let neck = attachedNeck({ base: { x: nb[0], y: nb[1] }, head: { x: hx[0], y: hx[1] }, rot: rotH, scale: 1, jaw: 0.5 * k, owner, headH: k, headW: 0.78 * k, k: 1, view, wTop: P.neckW * k / 2, wBot: P.neckW * k / 2 * 1.1, skin, skinS: sk.neckInk && sk.skinShade ? sk.skinShade : skinS, lw: look.lw * 0.8 });
+  if (sk.neckInk) {   // A4: the neck takes skin.line (default: the neck's own dark ink) and skin.skinShade; skin.neckShade = the shade patch opacity (default 0.55, 0 = none)
+    if (sk.line) neck = neck.replace('stroke="#14100c"', `stroke="${sk.line}"`);
+    if (sk.neckShade != null) neck = sk.neckShade <= 0 ? neck.replace(/<path d="[^"]*" fill="[^"]*" opacity="0\.55"\/>/, "") : neck.replace('opacity="0.55"', `opacity="${sk.neckShade}"`);
+  }
+  svg += neck;
   const ctx = { x: hx[0], y: hx[1], k, yaw: yawH, tilt: rotH, nod: hd.nod ?? 0, expr: pose.expr ?? "calm", blink: pose.blink ?? 0, talk: pose.talk ?? 0, owner, look };
   const hh = sk.head?.(ctx);
   svg += typeof hh === "string" ? hh : hh?.svg ?? "";

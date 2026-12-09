@@ -120,6 +120,13 @@ rises about the ball.
    it must still call logHand). ctx for back / over also has J (projected joints, px) and depth.
 7. Skin fields: `{ skinCol, top: { col, sleeve: 1 }, bottom: { kind: "trousers" | "skirt" | "robe", col, hem, legCol },
    shoe: { col, kind: "shoe" | "bare" | "boot" }, line }`.
+   Talker options (9 Dec 2026, DESIGN-TALKER A1-A5, all default off, output unchanged without them):
+   - `skin.cleanInk: true` (A2, oldcel only): every kit part (torso, limbs, pelvis, shoes, neck) gets an even outline, no wobble, no pressure, end taper 0.10; `ctx.clean` reaches `skin.hand` for `mitten({ ...c })`.
+   - `skin.lineCap: [min, max]` px (A3): outer width = clamp(lineW * k, min, max) instead of max(2, lineW * k); `skin.innerW` (share of k) with `skin.innerCap` (default [2, 4.5] px) sets `look.lw`, the inner / default line.
+   - `bottom.taper: [hip, knee, ankle]` (A1, trousers only): leg widths as shares of legW (default 0.88, 0.8, 0.55; the Talker 0.88, 0.82, 0.74).
+   - `skin.neckInk: true` (A4): the neck stroke takes `skin.line` and its shade `skin.skinShade` (default the kit shade); `skin.neckShade` = shade patch opacity (default 0.55, 0 = none).
+   - mitten options (A5, mitten.mjs header): `handW` (every local x times it), `fingerLines` (0 default; 1 = the middle line only; 2+ = three; open / relax / point, k >= 130) with `fingerCol`, `clean`; `thumbSep` was already there.
+   - proportion set `talker` (7.5 heads, armW 0.34, legW 0.54, neckW 0.34, torsoDepth 0.5).
 
 **Logs (every draw, so every check works with no extra code):** `logArm` per arm (owner `${owner}.L` / `.R`, shoulder,
 elbow, wrist in px, headH = k, handLen = hand x k, sleeveW, cuff, glove, midX, side = true when |sin yaw| > 0.85,

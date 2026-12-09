@@ -32,6 +32,8 @@ PROPS.red = mkc([4.6, 1.95, 1.05, 0.18, 3.28, 3.35, 4.1, 0.5, 0.36, 0.75, 0.7, 0
 PROPS.undertaker = mkc([5.0, 2.1, 1.12, 0.18, 3.72, 3.8, 4.45, 0.42, 0.36, 0.8, 0.75, 0.4, 0.6, 12], [0.24, 0.3, 0.24, 0.4]);
 PROPS.fruit = mkc([3.5, 1.1, 0.6, 0.15, 2.34, 2.4, 3.0, 0.5, 0.72, 0.44, 0.4, 0.38, 0.5, 0], [0.34, 0.5, 0.46, 0.95]);
 PROPS.plain = mkc([3.9, 1.5, 0.82, 0.16, 2.72, 2.8, 3.4, 0.45, 0.38, 0.55, 0.5, 0.34, 0.48, 0], [0.28, 0.34, 0.3, 0.5]);
+// the Talker (9 Dec 2026, DESIGN-TALKER 1): 7.5 heads, long leg, suit-cloth widths (not `slim`)
+PROPS.talker = mkc([7.5, 4.0, 2.1, 0.3, 6.2, 6.38, 7.0, 0.82, 0.62, 1.38, 1.2, 0.70, 1.0, 0], [0.34, 0.54, 0.34, 0.5]);
 export const CRIME_SETS = ["mike", "mikeBig", "tony", "red", "undertaker", "fruit", "plain"];
 const DEF = { armW: 0.36, legW: 0.5, neckW: 0.32, torsoDepth: 0.55, pelvisFront: 0.28, pelvisBack: 0.31 };
 // the hips (Fable 5.2 design, 3 Dec 2026, Jonny "the hips look weird"): each thigh is DRAWN from hipX, inside the hip joint, so the hips are no wider than the waist + 0.03 hh (the joints and moves keep hw), and the pelvis is one rounded

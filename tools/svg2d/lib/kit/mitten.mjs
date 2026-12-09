@@ -7,8 +7,13 @@
 //          | "hold" (fist round a bar or peg at local 0,-120; bar = { d, fill }) | "thumbup" (the hold fist, the thumb lobe straight up) | "point" (relax + one short index lobe)
 //          | "pinch" (relax, thumb tip meets a finger nub)      anything else = "relax"
 //   Local frame: wrist at 0,0, fingers up (-y), 280 units = P.hand; the thumb is on local -x for the L hand and mirrored for the R hand (both thumbs toward the body when hanging).
+//   9 Dec 2026 (DESIGN-TALKER 3.3, A2 / A5, all default off): handW (every local x times it; 0.72 = the slim Talker mitten; the wrist, tip and grip stay on x 0, logHand unchanged) | clean (true: even outlines, no wobble / pressure,
+//   end taper 0.10; body.mjs puts clean: true in the hook ctx when skin.cleanInk is set) | fingerLines (0 = none; 1 = ONE short separation line, the middle one at local x -2 (before handW) from the fingertip edge down to y -165,
+//   tapering, colour fingerCol, width 0.009 k clamped 2..3.5 px; 2 or more = the design's three, x -50, -2, +46; only relax / open / point, never a fist or grip; not drawn under k 130; needs k = px per hh)
+//   thumbSep (above) is the free thumb: the relax thumb stands off the palm.
 //   It logs itself for handcheck (logHand): tip = the far end, grip = local (0,-120).
-import { shape, ink, smooth, PAL } from "../oldcel.mjs";
+import { shape as ocShape, ink as ocInk, smooth, PAL } from "../oldcel.mjs";
+import { cleanShape, cleanInk } from "./looks.mjs";
 import { logHand } from "../limbs.mjs";
 
 const D2R = Math.PI / 180, r1 = (v) => Math.round(v * 10) / 10;
@@ -27,7 +32,8 @@ const THUMB_SEP = { relax: [[-88, -50], [-126, -62], [-156, -104], [-156, -154],
 export function mitten(o = {}) {
   const pose = MITT_TIP[o.pose] ? o.pose : o.pose === "palm" ? "open" : "relax", k = o.scale ?? 1, skin = o.skin ?? o.skinCol ?? "#E78772", skinS = o.skinS ?? mixc(skin, "#3a1a10", 0.25);
   const line = o.line ?? PAL.ink, w = o.w ?? 4.2, owner = o.owner ?? "mitt", flip = (o.flip ?? /\.R$/.test(String(owner))) ? -1 : 1, a = (o.ang ?? 0) * D2R, ca = Math.cos(a), sa = Math.sin(a);
-  const T = ([x, y]) => { const X = x * flip * k, Y = y * k; return [(o.x ?? 0) + X * ca - Y * sa, (o.y ?? 0) + X * sa + Y * ca]; };
+  const hw = o.handW ?? 1, shape = o.clean ? cleanShape : ocShape, ink = o.clean ? cleanInk : ocInk;
+  const T = ([x, y]) => { const X = x * hw * flip * k, Y = y * k; return [(o.x ?? 0) + X * ca - Y * sa, (o.y ?? 0) + X * sa + Y * ca]; };
   const P = (pts) => pts.map(T), seed = 7 + (owner.length * 13) % 50;
   const sh = (pts, fill, ww = w, e = {}) => shape(P(pts), fill, { seed, w: ww, col: line, ...e });
   const iw = Math.max(2, w * 0.55);
@@ -51,6 +57,12 @@ export function mitten(o = {}) {
   }
   const thumb = o.thumbSep && THUMB_SEP[pose] ? THUMB_SEP[pose] : THUMB[pose];
   if (thumb) s += sh(thumb, skin, iw);
+  // A5: finger separation lines (skin-line colour, open / relax / point only, not under k 130)
+  if (o.fingerLines > 0 && (o.k ?? 0) >= 130 && (pose === "open" || pose === "relax" || pose === "point")) {
+    const edge = (x) => { let y = 1e9; for (const poly of pose === "point" ? [palm, [[-30, -200], [-34, -300], [-6, -330], [26, -310], [24, -200]]] : [palm]) for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) y = Math.min(y, a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])); } return y; };
+    const fw = Math.min(3.5, Math.max(2, 0.009 * o.k)), fcol = o.fingerCol ?? mixc(skin, "#3a1a10", 0.45);
+    for (const x of o.fingerLines >= 2 ? [-50, -2, 46] : [-2]) { const y0 = edge(x); if (y0 < 1e8) s += ocInk(P([[x, y0 + 4], [x, (y0 + 4 - 165) / 2], [x, -165]]), { w: fw, seed, col: fcol, wob: 0, press: 0, taper: 0.4 }); }
+  }
   const tip = T([0, -(MITT_TIP[pose])]), gp = T([0, -120]);
   logHand({ owner, wrist: [o.x ?? 0, o.y ?? 0], tip, grip: gp, pose: o.pose ?? "open", headH: o.k ?? null, holds: o.holds, reach: o.reach, touch: o.touch, cover: o.cover });
   return s;

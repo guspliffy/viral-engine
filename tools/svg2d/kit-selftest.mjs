@@ -585,6 +585,50 @@ const S = await import("./scenes/kit-moves.mjs");
   console.log(`5 crime kit: 7 sets vs the DESIGN-PEOPLE table, waist rule, bones on 3 moves, mitten (6 poses), kitEye, ${drew} Mike draws ${bad ? "FAIL" : "ok"}`); ok(bad === 0, "crime kit guards");
 }
 
+// ---- 6. Talker kit options (9 Dec 2026, DESIGN-TALKER A1-A5), every one default off: the numbers each option must give
+{
+  const { cleanRing, cleanLine, cleanLook } = await import("./lib/kit/looks.mjs"), { LOOKS } = await import("./lib/kit/looks.mjs"), { mitten } = await import("./lib/kit/mitten.mjs");
+  let bad = 0; const no = (c, m) => { if (!c) { bad++; console.log("  " + m); } };
+  const sq = [[0, 0], [60, 0], [60, 60], [0, 60]], nums = (svg) => [...svg.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)].map((m) => [+m[1], +m[2]]);
+  // the outline width of a clean shape = distance from the first point of the outer path to the last point of the inner one
+  const outerW = (svg) => { const d = [...svg.matchAll(/ d="([^"]*)"/g)].map((m) => m[1]).pop(), parts = d.split("Z").filter(Boolean).map((q) => nums(q)); return Math.hypot(parts[0][0][0] - parts[1][parts[1].length - 1][0], parts[0][0][1] - parts[1][parts[1].length - 1][1]); };
+  // A2 clean ink: the ring has the constant width asked for, an open line is w wide in the middle with 0 wobble, and the look keeps oldcel's names
+  no(Math.abs(outerW(cleanRing([[0, 0], [50, 0], [50, 50], [0, 50]], 5)) - 5) < 0.2, "A2 cleanRing width");
+  const ln = nums(cleanLine([[0, 0], [100, 0], [200, 0]], 4, "#000")), ys = ln.map((q) => q[1]);
+  no(Math.max(...ys) - Math.min(...ys) <= 4.3 && Math.max(...ys) >= 1.6 && Math.min(...ys) <= -1.6, "A2 cleanLine: no wobble, 0.86 w across (ink() base)");
+  const clr = { name: "t", prop: "talker", look: "oldcel", skin: { ...DEMO, line: "#3A2A22", lineW: 0.018, lineCap: [2.5, 6.5], innerW: 0.011, cleanInk: true } };
+  const seen = {}; clr.skin.over = (c) => { seen[c.k] = { w: outerW(c.look.shape(sq, "#fff")), lw: c.look.lw, clean: c.clean }; return ""; };
+  const at0 = (k) => ({ x: 400, y: 900, k, yaw: 0 }), pose0 = stand(0.3, {}, "talker");
+  const plain = drawFigure({ ...clr, skin: { ...clr.skin, cleanInk: false } }, pose0, at0(164)), a = drawFigure(clr, pose0, at0(164)), a2 = drawFigure(clr, pose0, at0(164));
+  no(a === a2 && a !== plain && !a.includes("NaN") && seen[164].clean === true, "A2 skin.cleanInk: stable, differs from the oldcel ink, hook ctx.clean");
+  // A3 px cap: outer 0.018 k within 2.5..6.5 px, inner 0.011 k within 2..4.5 px
+  for (const [k, w, lw] of [[100, 2.5, 2], [300, 5.4, 3.3], [560, 6.5, 4.5]]) { drawFigure(clr, pose0, at0(k)); no(Math.abs(seen[k].w - w) < 0.2 && Math.abs(seen[k].lw - lw) < 0.01, `A3 k ${k}: outer ${seen[k].w.toFixed(2)} (want ${w}), inner ${seen[k].lw} (want ${lw})`); }
+  // A1 trouser taper: the thigh root is legW * taper[0] wide (0.88 without the option)
+  const hipHalf = (bt) => { drawFigure({ name: "t", prop: "talker", look: "oldcel", skin: { ...DEMO, over: undefined, bottom: bt } }, pose0, at0(200)); return JOINTS.hips[0].startHalf / 200; };
+  no(Math.abs(hipHalf({ kind: "trousers", col: "#555" }) - 0.54 * 0.88 / 2) < 1e-9 && Math.abs(hipHalf({ kind: "trousers", col: "#555", taper: [0.7, 0.6, 0.5] }) - 0.54 * 0.7 / 2) < 1e-9, "A1 bottom.taper hip width");
+  const legSvg = (bt) => drawFigure({ name: "t", prop: "talker", look: "oldcel", skin: { ...DEMO, over: undefined, bottom: bt } }, pose0, at0(200));
+  no(legSvg({ kind: "trousers", col: "#555", taper: [0.88, 0.8, 0.55] }) === legSvg({ kind: "trousers", col: "#555" }) && legSvg({ kind: "trousers", col: "#555", taper: [0.88, 0.82, 0.74] }) !== legSvg({ kind: "trousers", col: "#555" }), "A1 taper: the default values reproduce the old leg, other values change it");
+  // A4 neck line colour + shade tone + shade opacity
+  const neckOf = (sk) => drawFigure({ name: "t", prop: "talker", look: "oldcel", skin: { ...DEMO, over: undefined, ...sk } }, pose0, at0(200)).match(/<g class="neck">.*?<\/g>/)[0];
+  const n0 = neckOf({}), n1 = neckOf({ neckInk: true, line: "#3A2A22", skinShade: "#D5A07B" }), n2 = neckOf({ neckInk: true, line: "#3A2A22", skinShade: "#D5A07B", neckShade: 0 });
+  no(n0.includes("#14100c") && !n1.includes("#14100c") && n1.includes('stroke="#3A2A22"') && n1.includes("#D5A07B") && n1.includes('opacity="0.55"') && !n2.includes("opacity") && neckOf({ line: "#3A2A22" }) === neckOf({ line: "#3A2A22", neckInk: false }) && neckOf({ line: "#3A2A22" }).includes("#14100c"), "A4 neck takes skin.line / skinShade only with neckInk");
+  // A5 mitten: handW scales every local x, the wrist / tip / grip log is unchanged; fingerLines draws one short line (relax / open / point, k >= 130)
+  const ext = (svg) => { const xs = nums(svg).map((q) => q[0]); return Math.max(...xs) - Math.min(...xs); };
+  globalThis.__HANDLOG = [];
+  const mm_ = (o) => mitten({ x: 100, y: 100, ang: 0, scale: 0.5, pose: "open", skin: "#E8B690", owner: "t.L", w: 4, k: 164, ...o });
+  const w1 = mm_({}), w72 = mm_({ handW: 0.72 }), L = globalThis.__HANDLOG; globalThis.__HANDLOG = undefined;
+  no(L.length === 2 && L[0].tip.join() === L[1].tip.join() && L[0].grip.join() === L[1].grip.join() && L[0].wrist.join() === L[1].wrist.join(), "A5 handW keeps the hand log");
+  no(Math.abs(ext(w72) / ext(w1) - 0.72) < 0.03 && w1 === mm_({}), "A5 handW 0.72: width " + (ext(w72) / ext(w1)).toFixed(3));
+  const pc = (o) => (mm_(o).match(/<path/g) || []).length;
+  for (const p of ["open", "relax", "point"]) no(pc({ pose: p, fingerLines: 1, fingerCol: "#8C5B45" }) === pc({ pose: p }) + 1 && pc({ pose: p, fingerLines: 1, k: 120 }) === pc({ pose: p, k: 120 }) && pc({ pose: p, fingerLines: 3 }) === pc({ pose: p }) + 3, "A5 fingerLines " + p);
+  for (const p of ["grip", "hold", "thumbup", "pinch"]) no(pc({ pose: p, fingerLines: 1 }) === pc({ pose: p }), "A5 no finger line on " + p);
+  no(mm_({ clean: true }) !== w1 && mm_({ clean: true }) === mm_({ clean: true }), "A2 mitten clean");
+  // the Talker set
+  const T = propOf("talker"); no(T.H === 7.5 && T.hip === 4.0 && T.neck === 6.38 && T.hand === 0.7 && T.armW === 0.34 && T.legW === 0.54 && T.neckW === 0.34 && T.torsoDepth === 0.5 && Math.abs(T.waistUp - 0.7) < 1e-9, "talker set");
+  no(!drawFigure({ name: "t", prop: "talker", look: "oldcel", skin: MANNEQUIN }, walk(0.4, { gait: "quiet", steps: 3 }, "talker"), at0(176)).includes("NaN"), "talker walks");
+  console.log(`6 talker kit options (A1 taper, A2 clean ink, A3 px cap, A4 neck, A5 mitten + finger line, talker set) ${bad ? "FAIL" : "ok"}`); ok(bad === 0, "talker kit options");
+}
+
 // ---- 4. the checks: 0 WARN, except what is right on purpose (shot id: why)
 const EXPECTED = {
   "reach-short-side": { REACH_SHORT: "the cup is out of reach on purpose: the arm stops short (0.995 of its length) and the hand never fakes a grip" },
