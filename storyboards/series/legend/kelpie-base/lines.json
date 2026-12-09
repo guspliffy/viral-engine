@@ -1,0 +1,219 @@
+{
+ "_about": "Kelpie on the folklore base (9 Dec 2026), lines v2 for STORY.md (swipe review 1 applied): opening O3 + short O1 as L04, ending E1 kept open to the last word. Speakers: N narrator, C Calum (8), M Mama, I Isla (big girl, 12), B big boy.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious, slow storyteller"
+  },
+  "C": {
+   "ref": "NEW",
+   "style": "a small boy of eight, clean clear child voice (NOT legend-kid-ref.wav, rejected 2 Dec), bright, not cute"
+  },
+  "M": {
+   "ref": "NEW",
+   "style": "Highland mother in her thirties, warm, firm, soft Scottish lilt"
+  },
+  "I": {
+   "ref": "NEW",
+   "style": "a twelve-year-old girl, bold, loud"
+  },
+  "B": {
+   "ref": "NEW",
+   "style": "a twelve-year-old boy, panicked"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never touch a horse that kneels for you.",
+   "low, close, certain; a warning, not a whisper"
+  ],
+  [
+   "L02",
+   "N",
+   "Not even with one finger.",
+   "slower, the last word lands on the touch"
+  ],
+  [
+   "L03",
+   "N",
+   "It's a kelpie.",
+   "flat, cold"
+  ],
+  [
+   "L04",
+   "N",
+   "It kneels so you can't get off.",
+   "quiet, the strange part last"
+  ],
+  [
+   "L05",
+   "N",
+   "Minutes earlier, little Calum only wanted one thing.",
+   "storyteller, warm with a shadow"
+  ],
+  [
+   "L06",
+   "N",
+   "To play with the big kids.",
+   "warm, a little sad"
+  ],
+  [
+   "L07",
+   "C",
+   "Wait for me!",
+   "eager, out of breath, small"
+  ],
+  [
+   "L08",
+   "M",
+   "If a horse kneels for you, don't touch it. Not even with one finger. It takes children into the loch.",
+   "firm, loving, buttoning his coat; the last sentence quiet"
+  ],
+  [
+   "L09",
+   "N",
+   "He ran straight to the water.",
+   "quick"
+  ],
+  [
+   "L10",
+   "N",
+   "The big kids had found a horse.",
+   "hushed wonder"
+  ],
+  [
+   "L11",
+   "I",
+   "It's kneeling! It wants us to ride!",
+   "thrilled big girl, 12"
+  ],
+  [
+   "L12",
+   "N",
+   "One climbed on.",
+   "counting, calm"
+  ],
+  [
+   "L13",
+   "N",
+   "Then two.",
+   "counting"
+  ],
+  [
+   "L14",
+   "N",
+   "Then five.",
+   "counting, faster"
+  ],
+  [
+   "L15",
+   "N",
+   "Then nine.",
+   "counting, the number sits"
+  ],
+  [
+   "L16",
+   "N",
+   "And its back just kept getting longer.",
+   "slow, uneasy"
+  ],
+  [
+   "L17",
+   "C",
+   "Me too! Make room!",
+   "eager, jumping"
+  ],
+  [
+   "L18",
+   "I",
+   "You're too small, Calum!",
+   "laughing, not cruel"
+  ],
+  [
+   "L19",
+   "N",
+   "So he did the only thing he could reach.",
+   "gentle, close"
+  ],
+  [
+   "L20",
+   "N",
+   "He stroked its nose. With one finger.",
+   "soft; 'one finger' slow"
+  ],
+  [
+   "L21",
+   "C",
+   "It's sticky... I can't let go!",
+   "puzzled, then scared"
+  ],
+  [
+   "L23",
+   "B",
+   "I can't get off!",
+   "big boy, panic, shouting"
+  ],
+  [
+   "L24",
+   "N",
+   "Then the kelpie stood up.",
+   "low"
+  ],
+  [
+   "L25",
+   "N",
+   "And walked into the loch.",
+   "low, slow"
+  ],
+  [
+   "L26",
+   "I",
+   "Pull, Calum! Pull!",
+   "screaming from the horse's back"
+  ],
+  [
+   "L27",
+   "N",
+   "He braced his boot on a rock. The rock rolled.",
+   "tight; the last word drops"
+  ],
+  [
+   "L28",
+   "N",
+   "The water reached his chest. Then his chin.",
+   "faster"
+  ],
+  [
+   "L30",
+   "C",
+   "Not even with one finger...",
+   "whisper, shaking, water at his mouth"
+  ],
+  [
+   "L31",
+   "N",
+   "The kelpie went under. With all nine.",
+   "very quiet, no music"
+  ],
+  [
+   "L32",
+   "M",
+   "Calum? Where are the others?",
+   "worried, then afraid"
+  ],
+  [
+   "L34",
+   "N",
+   "Nine children went into the loch.",
+   "slow, close"
+  ],
+  [
+   "L35",
+   "N",
+   "Calum came home with nine fingers.",
+   "slow, the last word cut"
+  ]
+ ]
+}
