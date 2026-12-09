@@ -1,0 +1,402 @@
+// Crime sets in look C (Jonny's pose sheets "Movement and grips" + "Interior poses"): records-hall, rain-street.
+// Built from DESIGN-SET-B.md parts 1-3 and CHECK-SETS.md (CHECK wins); drawing language in look-c.mjs. One bank entry each (BANK-BRIEF.md).
+// USAGE
+//   import { SETS, camOf } from "./sets-c.mjs";
+//   const K = camOf("records-hall", "desk");        // mkCam object + d0 (metres to the action) + insert flag
+//   svg = SETS["records-hall"].draw(K, t, { light: { day: 1, sconce: 1, desk: 1, globe: 1 }, actors: [{ at: [x,0,z], sort, bias, draw(ctx) }] });
+//   ctx = { K, pos, S, k, scale: k, t, night (0..1), tint ("#rrggbb" half-strength night multiply for people) }
+//   Every svg is 1080 x 1920 user units. World: metres, y up, +x screen right looking +z (never flip K.r). Actors are depth-sorted into the set.
+// records-hall   world: hall x -6..6, z 0..9 (floor runs on to z -14 for the camera), ceiling 4.2. Left to right: stair (x -6..-4.7, rising along +z from 4.5,
+//   8 treads 0.17 x 0.3, landing y 1.36 to the back wall, door at the landing), desk + chair + map (back wall, x -1.2 / z 8), counter (x -0.3..3, z 2.2) with
+//   pendant globe, side table with lamp + lidded box (1.5, 8.55), two shelf runs (x 3.35-3.8 and 5.2-5.65, z 3.2-8, six shelves) with the aisle on window 3.
+//   Back wall: three arched windows x -1.5, 1.5, 4.5; left wall: arched window z 6. Carry box, envelope, umbrella are ACTOR props (not drawn here).
+//   lights (o.light, 0..1, default 1): day (window light; 1 = day, 0.35 = evening: cool multiply #b3b9c6, practicals stronger), sconce, desk (the three
+//   banker's lamps), globe. opts: none. cams: wide stair aisle desk carry counter + hand-stair hand-reach hand-desk hand-carry hand-counter.
+// rain-street    world: walk line z = 0 along +x, wet flagstones 0.8 x 0.5, pale stone facade z = 2.5 (rusticated base to 0.9, arched amber windows 0.9 x 2.2,
+//   sill 1.0, every 1.9 m) ending at a corner x = 6.0 onto a square; street lamp 3.4 m at (8.5, 6), trees at 7 and 9 m, far buildings as haze. Rain is on.
+//   lights: lamp (street lamp glow), windows (warm panes + reflections). opts: rain 0..1 (default 1). cams: street, hand-umbrella.
+// anchors: world points (metres); functions where a parameter is named. propAnchors: contact points in the PROP's own frame (origin = base centre).
+import { mkCam, toCam, proj, vadd, P3 } from "../oldcel3d.mjs";
+import { aimAt, placeAt } from "./cam.mjs";
+import { kit, PAL, LN, h1, mulc, AIR_IN, DUSK_SKY, DUSK_FACADE, NIGHT_MUL } from "./look-c.mjs";
+import { bin, resetIds, mix, clamp, lerp3, circ3 } from "./util.mjs";
+
+const mk = (C, P, px, f3, extra = {}) => { const K = aimAt(C, P, px, f3); return { C, T: vadd(K.C, K.f, 10).map((v) => Math.round(v * 1e4) / 1e4), f3, ...extra }; };
+const ARCH = (cu, w, v0, vs, k = 14) => [[cu - w / 2, v0], [cu + w / 2, v0], [cu + w / 2, vs], ...Array.from({ length: k - 1 }, (_, i) => { const a = (i + 1) / k * Math.PI; return [cu + Math.cos(a) * w / 2, vs + Math.sin(a) * w / 2]; }), [cu - w / 2, vs]];
+const finish = (K, t, o, L, B, extra = "") => {
+  const night = L.night, tint = mulc("#ffffff", NIGHT_MUL, night * 0.5);
+  for (const a of o.actors || []) { const S = proj(K, a.at); if (!S) continue; const k = K.f3 / toCam(K, a.at)[2]; B.add(a.sort || a.at, a.draw({ K, pos: a.at, S, k, scale: k, t, night, tint }), a.bias || 0); }
+  return `<defs>${L.defs}</defs>${B.out()}${extra}`;
+};
+const lights = (o) => ({ day: 1, sconce: 1, desk: 1, globe: 1, lamp: 1, windows: 1, ...(o.light && typeof o.light === "object" ? o.light : {}) });
+
+// ------------------------------------------------------------------------------------------------------------------ HALL
+const STAIR = { x0: -6.0, x1: -4.7, z0: 4.5, n: 8, rise: 0.17, run: 0.3 };
+const railY = (z) => (z <= 6.75 ? 0.17 + (z - 4.5) * 0.17 / 0.3 + 0.76 : z <= 6.9 ? 2.205 - (z - 6.75) * (0.085 / 0.15) : 2.12);
+const railPts = [[-4.7, 0.93, 4.5], [-4.7, railY(6.75), 6.75], [-4.7, 2.12, 6.9], [-4.7, 2.12, 8.6]];
+const railAt = (s) => { const L = [0, 1, 2].map((i) => railPts.slice(1).reduce((a, p, j) => a + Math.hypot(...[0, 1, 2].map((q) => p[q] - railPts[j][q])), 0)), tot = L[0]; let d = clamp(s, 0, 1) * tot;
+  for (let j = 1; j < railPts.length; j++) { const a = railPts[j - 1], b = railPts[j], ln = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (d <= ln || j === railPts.length - 1) return lerp3(a, b, clamp(d / ln, 0, 1)); d -= ln; } };
+
+// a window on a wall plane m(u, v): grey-green frame, 3 x 3 panes + transom, fanlight with 3 radial bars, outside = pale sky + facade with faint line detail
+function windowOn(L, B, m, cu, w, sill, spr, key, depthKey, o = {}) {
+  const night = L.night, day = o.day ?? 1, shp = ARCH(cu, w, sill, spr), outer = ARCH(cu, w + 0.2, sill - 0.1, spr), g = PAL.wainscot, mat = "green";
+  let s = L.shape(m, outer, g.base, { mat, w: "room", back: "back" });
+  const glass = shp.map(([u, v]) => m(u, v)), cid = L.clipOf(glass);
+  if (cid) {
+    const sky = mix(PAL.skyIn, DUSK_SKY, night), fac = mix(PAL.facadeIn, DUSK_FACADE, night), op = mix("#cdd3d6", "#8d96a2", night);
+    let out = L.shape(m, [[cu - w, sill - 0.3], [cu + w, sill - 0.3], [cu + w, spr + w], [cu - w, spr + w]], L.grad(sky, mix(sky, "#fff6e6", 0.35 * (1 - night)), m(cu, spr + w / 2), m(cu, sill)), { back: "out", w: 0, emit: false });
+    const off = (h1(key, 2) - 0.5) * 0.5, fx0 = cu - w - off, v1 = sill + 1.75;
+    out += L.shape(m, [[cu - w, sill - 0.3], [cu + w, sill - 0.3], [cu + w, v1], [cu - w, v1]], fac, { mat: "facade", back: "out", w: 1 });
+    out += L.shape(m, [[cu - w, v1], [cu + w, v1], [cu + w, v1 + 0.12], [cu - w, v1 + 0.12]], mix(fac, "#fff6e6", 0.25), { mat: "facade", back: "out", w: 1 });   // cornice
+    for (const r of [0, 1]) for (let i = -1; i <= 1; i++) {   // 3 arched openings a storey
+      const ou = cu + i * 0.62 + off * 0.3, ov = sill + 0.12 + r * 0.82, lit = night > 0.3 && h1(key, i + 3, r) > 0.45;
+      out += L.shape(m, ARCH(ou, 0.34, ov, ov + 0.36, 8), lit ? PAL.amber : op, { mat: "facade", back: "out", w: 1, emit: lit });
+    }
+    for (const i of [-1.5, -0.31, 0.31, 1.5]) out += L.seg(m(cu + i * 0.62 + off * 0.3, sill - 0.3), m(cu + i * 0.62 + off * 0.3, v1), "facade", 1, { back: "out" });   // pilasters
+    out += L.seg(m(cu - w, sill + 0.88), m(cu + w, sill + 0.88), "facade", 1, { back: "out" });
+    s += `<g clip-path="url(#${cid})">${out}</g>`;
+  }
+  const bar = (a, b) => L.tube(m(...a), m(...b), 0.03, g.base, mat, { w: "room", cap: "butt", back: "back" });
+  for (const i of [-1, 1]) s += bar([cu + i * w / 6 * 1, sill], [cu + i * w / 6 * 1, spr]);
+  s += bar([cu, sill], [cu, spr + w / 2]);
+  for (let r = 1; r <= 2; r++) s += bar([cu - w / 2, sill + r * 0.5], [cu + w / 2, sill + r * 0.5]);
+  s += bar([cu - w / 2, spr], [cu + w / 2, spr]);
+  for (const a of [45, 90, 135]) { const A = a * Math.PI / 180; s += bar([cu, spr], [cu + Math.cos(A) * w / 2, spr + Math.sin(A) * w / 2]); }
+  s += L.shape(m, ARCH(cu, 0.6, spr, spr, 8).slice(2).concat([]), null, { mat, w: "room", back: "back" });
+  const sl = m(cu - w / 2 - 0.15, sill - 0.1), sr = m(cu + w / 2 + 0.15, sill - 0.1);
+  s += L.poly([sl, sr, [sr[0], sr[1] - 0.05, sr[2]], [sl[0], sl[1] - 0.05, sl[2]]], g.light, { mat, w: "room", back: "back" });
+  B.put(depthKey, s);
+  // window light on the floor: feathered, stretched toward the camera, never a hard cool rectangle (CHECK 7); the window is the brightest area
+  if (o.wash) B.put(9995, L.wash([[cu - 0.9, 0.003, 8.8], [cu + 0.9, 0.003, 8.8], [cu + 1.6, 0.003, 2.6], [cu - 0.4, 0.003, 2.6]], "#fff6e6", 0.2 * day, 0.3));
+}
+
+// one archive box (CHECK 5): lid 25 % down with 0.01 overhang, cream blank label, finger hole on 1 in 3; face plane x = xf, box goes +dir into the shelf
+function archBox(L, B, xf, dir, y, z, wd, idx, ledger) {
+  const dx = 0.2, x0 = dir > 0 ? xf : xf - dx, x1 = dir > 0 ? xf + dx : xf, h = 0.3, P = PAL.box, c = [(x0 + x1) / 2, y + h / 2, z + wd / 2];
+  const q = L.pj(c); if (!q || q[0] < -300 || q[0] > 1380 || q[1] < -300 || q[1] > 2220) return;
+  let s = "";
+  if (ledger) {   // a bay of ledgers: upright spines in muted covers
+    const cols = [PAL.wood.shade, PAL.wainscot.base, PAL.box.shade, PAL.steel.base, "#8a593a"];
+    for (let i = 0; i < 5; i++) { const u0 = z + i * wd / 5; s += L.rect((u, v) => [xf, v, u], u0, y, u0 + wd / 5 - 0.004, y + 0.26 + h1(idx, i) * 0.03, cols[(idx + i) % 5], { mat: "box", w: 1.2 }); }
+    B.put(L.depth(c), s); return;
+  }
+  s += L.box([x0, y, z], [x1, y + h * 0.75, z + wd], { base: P.base, shade: P.shade, light: P.light, mat: "box" });
+  s += L.box([x0 - (dir > 0 ? 0.0 : 0.01), y + h * 0.75, z - 0.01], [x1 + (dir > 0 ? 0.01 : 0.0), y + h + 0.0, z + wd + 0.01], { base: P.lid, shade: mix(P.lid, P.shade, 0.5), light: mix(P.lid, "#fff6e6", 0.25), mat: "box" });
+  const m = (u, v) => [dir > 0 ? x0 - 0.002 : x1 + 0.002, v, u], cx = z + wd / 2;
+  if (L.K.C[0] * dir > xf * dir) s += L.rect(m, cx - 0.08, y + 0.1, cx + 0.08, y + 0.16, P.label, { mat: "box", w: 1.2 });
+  if (idx % 3 === 0 && L.K.C[0] * dir > xf * dir) s += L.ell([m(0, 0)[0], y + 0.045, cx], 0.015, 0.011, P.hole, "box", { w: 1 });
+  B.put(L.depth(c), s);
+}
+function shelving(L, B, lv) {
+  const runs = [[3.35, 3.8], [5.2, 5.65]], tops = [0.12, 0.54, 0.96, 1.38, 1.8, 2.22], Z0 = 3.2, Z1 = 8.0, bays = 4, bw = (Z1 - Z0) / bays;
+  runs.forEach(([xa, xb], ri) => {
+    const xm = (xa + xb) / 2;
+    for (let b = 0; b < bays; b++) {
+      const za = Z0 + b * bw, zb = za + bw, zc = (za + zb) / 2;
+      const D = L.depth([xm, 1.3, zc]);
+      if (D < 0.3) continue;
+      // bay back panel (behind the boxes) and the boards with their shadow bands
+      let s = L.poly([[xm, 0.1, za], [xm, 2.3, za], [xm, 2.3, zb], [xm, 0.1, zb]], PAL.steel.bay, { w: 0 });
+      B.put(D + 0.22, s);
+      tops.forEach((ty, si) => {
+        const bd = L.box([xa, ty - 0.03, za], [xb, ty, zb], { base: PAL.steel.base, shade: PAL.steel.shade, light: PAL.steel.light, mat: "steel" });
+        const shd = L.poly([[xa, ty - 0.03, za], [xb, ty - 0.03, za], [xb, ty - 0.08, za], [xa, ty - 0.08, za]], PAL.shadow, { w: 0, op: 0 });
+        void shd;
+        let sh = "";
+        for (const [xf, dir] of [[xa, -1], [xb, 1]]) if (L.K.C[0] * dir > xf * dir) {   // a 0.05 shadow band under each board on the face the camera sees
+          sh += L.poly([[xf, ty - 0.03, za], [xf, ty - 0.08, za], [xf, ty - 0.08, zb], [xf, ty - 0.03, zb]], PAL.shadow, { w: 0, op: 0.25 });
+          sh += L.poly([[xf, ty - 0.03, za], [xf, ty - 0.012, za], [xf, ty - 0.012, zb], [xf, ty - 0.03, zb]], PAL.steel.light, { w: 0 });   // light streak: shelf front edge
+        }
+        B.put(D, bd + sh);
+        if (si >= 5) return;
+        const upper = ty, id = ri * 100 + b * 10 + si, ledger = (ri * 24 + b * 6 + si) % 6 === 1, folders = (ri * 24 + b * 6 + si) % 6 === 4;
+        for (const [xf, dir] of [[xa, -1], [xb, 1]]) {
+          if (!(L.K.C[0] * dir > xf * dir)) continue;
+          if (ledger) { archBox(L, B, xf, dir, upper, za + 0.05, bw - 0.1, id, true); continue; }
+          if (folders) { for (let f = 0; f < 5; f++) B.put(D - 0.1, L.box([xf + (dir > 0 ? 0 : -0.25), upper + f * 0.02, za + 0.3], [xf + (dir > 0 ? 0.25 : 0), upper + (f + 1) * 0.02, za + 0.65], { base: PAL.folder, shade: mix(PAL.folder, PAL.box.shade, 0.4), light: mix(PAL.folder, "#fff6e6", 0.3), mat: "box", w: 1.2 })); continue; }
+          let z = za + 0.04, j = 0;
+          while (z < zb - 0.3) {
+            const wd = [0.3, 0.34, 0.38][Math.floor(h1(id, j, ri) * 3)];
+            if (z + wd > zb - 0.02) break;
+            if (h1(id, j, 9) > 0.15) archBox(L, B, xf, dir, upper, z, wd, id + j, false);
+            z += wd + 0.03; j++;
+          }
+        }
+      });
+      // steel uprights at the bay edges
+      for (const zz of [za, zb]) B.put(L.depth([xm, 1.3, zz]) - 0.05, L.box([xa, 0, zz - 0.025], [xb, 2.3, zz + 0.025], { base: PAL.steel.base, shade: PAL.steel.shade, light: PAL.steel.light, mat: "steel" }));
+    }
+  });
+}
+
+function stairs(L, B, lv) {
+  const S = STAIR, st = PAL.step;
+  for (let i = 0; i < S.n; i++) {
+    const z0 = S.z0 + i * S.run, z1 = z0 + S.run, top = S.rise * (i + 1), xr = i === 0 ? S.x1 + 0.25 : S.x1;
+    const D = L.depth([-5.4, top / 2, (z0 + z1) / 2]) + 0.4;
+    let s = L.box([S.x0, 0, z0], [xr, top, z1], { base: st.tread, shade: st.riser, light: st.tread, mat: "stone", w: "room", faces: (nm) => (nm[1] > 0 ? st.tread : nm[2] < 0 ? st.riser : st.side) });
+    s += L.poly([[S.x0, top + 0.001, z0 - 0.02], [xr, top + 0.001, z0 - 0.02], [xr, top + 0.001, z0 + 0.05], [S.x0, top + 0.001, z0 + 0.05]], mix(st.tread, "#fff6e6", 0.3), { w: 0 });   // 0.02 nosing, lit
+    s += L.seg([S.x0, top - 0.02, z0 - 0.02], [xr, top - 0.02, z0 - 0.02], "stone", "room");   // the line under the nosing
+    B.put(D, s);
+  }
+  B.put(L.depth([-5.4, 1.2, 7.5]) + 0.4, L.box([S.x0, 0, 6.9], [S.x1, 1.36, 9], { base: st.tread, shade: st.riser, light: st.tread, mat: "stone", faces: (nm) => (nm[1] > 0 ? st.tread : nm[2] < 0 ? st.riser : st.side) }));
+  // rail: wood tube 0.065 on turned brass balusters (one per tread), a light streak 15 % of the rail width
+  const D = (p) => L.depth(p), rp = railPts.map((p) => [p[0], p[1], p[2]]);
+  for (let i = 0; i < S.n + 5; i++) {
+    const z = i < S.n ? S.z0 + i * S.run + 0.15 : 7.2 + (i - S.n) * 0.3, y0 = i < S.n ? S.rise * (i + 1) : 1.36, y1 = railY(z) - 0.0325, p = [-4.7, 0, z];
+    let s = L.tube([-4.7, y0, z], [-4.7, y1, z], 0.017, PAL.brass.base, "brass", { cap: "butt", streak: PAL.brass.light });
+    for (const f of [0.28, 0.62]) s += L.ell([-4.7, y0 + (y1 - y0) * f, z], 0.03, 0.026, PAL.brass.base, "brass", { w: "prop" });
+    s += L.ell([-4.7, y0 + 0.02, z], 0.03, 0.014, PAL.brass.shade, "brass");
+    B.put(D(p) - 0.05, s);
+  }
+  for (let j = 1; j < rp.length; j++) {   // rail in pieces so actors sort into it
+    const a = rp[j - 1], b = rp[j], n = Math.max(1, Math.round(Math.hypot(b[2] - a[2]) / 0.6));
+    for (let q = 0; q < n; q++) { const p0 = lerp3(a, b, q / n), p1 = lerp3(a, b, (q + 1) / n); B.put(D(lerp3(p0, p1, 0.5)) - 0.1, L.tube(p0, p1, 0.0325, PAL.wood.shade, "wood", { streak: PAL.wood.light, w: "prop" })); }
+  }
+  for (const p of [[-4.7, 0, 4.5], [-4.7, 1.36, 8.6]]) { const y1 = p[1] === 0 ? 1.05 : 2.2; B.put(D(p) - 0.1, L.tube([p[0], p[1], p[2]], [p[0], y1, p[2]], 0.04, PAL.wood.base, "wood", { streak: PAL.wood.light, cap: "butt" }) + L.ell([p[0], y1 + 0.02, p[2]], 0.05, 0.04, PAL.wood.base, "wood")); }
+  // sconce (-5.95, 2.05, 4.15): brass plate, arm and cup under a glass globe r 0.10; halo r 3x, wall wash r 7x (CHECK 6)
+  const g = [-5.82, 2.14, 4.15], lit = lv.sconce, rg = 0.1;
+  let sc = L.ell([-5.97, 2.0, 4.15], 0.018, 0.05, PAL.brass.base, "brass") + L.tube([-5.97, 2.0, 4.15], [-5.84, 2.0, 4.15], 0.012, PAL.brass.base, "brass", { streak: PAL.brass.light });
+  sc += L.tube([-5.84, 2.0, 4.15], [-5.82, 2.04, 4.15], 0.016, PAL.brass.shade, "brass") + L.ell([-5.82, 2.04, 4.15], 0.045, 0.02, PAL.brass.base, "brass");
+  sc += L.ball(g, rg, mix(PAL.glass.core, PAL.shadow, 0.35 * (1 - lit)), mix(PAL.glass.rim, "#f8dc9c", 0.3), PAL.glass.ln, { emit: true });
+  B.put(D(g), sc);
+  if (lit > 0.01) { const k = 1 + L.night * 0.5; B.put(D(g) - 0.02, L.halo([-5.9, 2.14, 4.15], 0.7, "#f3d9a6", 0.25 * lit * (1 + L.night * 0.3), 1) + L.halo(g, rg * 3, "#fff1cc", 0.55 * lit * (1 + L.night * 0.3), k)); }
+}
+
+function deskCorner(L, B, lv) {
+  const W = PAL.wood, wd = { base: W.base, shade: W.shade, light: W.light, mat: "wood", w: "prop" }, Dd = (p) => L.depth(p);
+  // desk (-1.2, 8.0): 1.4 x 0.75, top 0.76, long side along x, front panel
+  const x0 = -1.9, x1 = -0.5, z0 = 7.625, z1 = 8.375;
+  let s = L.box([x0, 0, z0], [x1, 0.73, z1], { ...wd, light: W.base });
+  s += L.rect((u, v) => [u, v, z0 - 0.002], x0 + 0.1, 0.1, x1 - 0.1, 0.62, W.shade, { mat: "wood", w: "room" }) + L.rect((u, v) => [u, v, z0 - 0.004], x0 + 0.16, 0.16, x1 - 0.16, 0.56, W.base, { mat: "wood", w: 1.2 });
+  s += L.box([x0 - 0.03, 0.73, z0 - 0.03], [x1 + 0.03, 0.76, z1 + 0.03], { ...wd, light: W.top });
+  s += L.poly([[x0 - 0.03, 0.7605, z0 - 0.02], [x1 + 0.03, 0.7605, z0 - 0.02], [x1 + 0.03, 0.7605, z0 + 0.1], [x0 - 0.03, 0.7605, z0 + 0.1]], W.top, { w: 0 });   // hard light streak on the top
+  for (let i = 0; i < 3; i++) s += L.seg([x0 + 0.1, 0.7608, z0 + 0.12 + i * 0.2], [x1 - 0.2 - i * 0.1, 0.7608, z0 + 0.12 + i * 0.2], W.light, 1.2, { op: 0.8 });   // grain
+  B.put(Dd([-1.2, 0.4, 8.0]), s);
+  // ink well + files on the desk
+  B.put(Dd([-1.2, 0.8, 8.0]) - 0.2, L.box([-1.35, 0.76, 7.9], [-1.15, 0.78, 8.1], { base: PAL.folder, shade: PAL.box.shade, light: PAL.folder, mat: "box", w: 1.2 }) + L.ell([-0.95, 0.795, 7.95], 0.03, 0.03, PAL.steel.shade, "steel"));
+  // chair (-2.3, 0, 8.0) facing +x: seat 0.46, slat back to 0.98 on the -x side
+  const cx = -2.3, cw = { base: PAL.chair, shade: W.shade, light: W.light, mat: "wood", w: "prop" };
+  let c = "";
+  for (const [dx, dz] of [[-0.2, -0.2], [-0.2, 0.2], [0.2, -0.2], [0.2, 0.2]]) c += L.box([cx + dx - 0.022, 0, 8 + dz - 0.022], [cx + dx + 0.022, 0.44, 8 + dz + 0.022], cw);
+  c += L.box([cx - 0.23, 0.44, 7.77], [cx + 0.23, 0.48, 8.23], cw);
+  for (const dz of [-0.2, 0.2]) c += L.box([cx - 0.23, 0.48, 8 + dz - 0.022], [cx - 0.19, 0.98, 8 + dz + 0.022], cw);
+  for (let i = 0; i < 4; i++) c += L.box([cx - 0.23, 0.58 + i * 0.1, 7.8], [cx - 0.2, 0.64 + i * 0.1, 8.2], cw);
+  B.put(Dd([cx, 0.5, 8.0]), c);
+  // banker's lamp (-0.7, 0.76, 8.25): brass base + stem, dull green dome; day level 0.3 = pool r 0.35 on the top, no halo
+  const lampAt = (p, key) => {
+    let l = L.ell([p[0], p[1] + 0.012, p[2]], 0.07, 0.018, PAL.brass.base, "brass") + L.tube([p[0], p[1] + 0.02, p[2]], [p[0], p[1] + 0.2, p[2]], 0.012, PAL.brass.base, "brass", { streak: PAL.brass.light });
+    l += L.shape((u, v) => [p[0] + u, p[1] + 0.2 + v, p[2]], [[-0.13, 0], [-0.1, 0.07], [-0.04, 0.11], [0.04, 0.11], [0.1, 0.07], [0.13, 0]], PAL.lampshade.base, { mat: "green", w: "prop" });
+    l += L.shape((u, v) => [p[0] + u, p[1] + 0.2 + v, p[2]], [[-0.12, 0.004], [-0.08, 0.06], [-0.03, 0.095], [-0.03, 0.04], [-0.1, 0.0]], PAL.lampshade.light, { w: 0, op: 0.7 });
+    B.put(Dd(p) - 0.1, l);
+    const lit = lv.desk * (0.3 + 0.7 * L.night);
+    if (lit > 0.01) B.put(Dd(p) - 0.12, L.wash(circ3([p[0], p[1] + 0.004, p[2]], [1, 0, 0], [0, 0, 1], 0.35, 14), "#f3d9a6", 0.5 * lit, 0.2) + (L.night > 0.1 ? L.halo([p[0], p[1] + 0.22, p[2]], 0.3, "#fff1cc", 0.5 * lit * L.night, 1.5) : ""));
+  };
+  lampAt([-0.7, 0.76, 8.25], 1);
+  // framed map on the back wall (-3.0, 1.85), 0.45 x 0.60; side table (1.5, 8.55) 1.1 x 0.5 top 0.74, lamp left, lidded box right
+  const mw = (u, v) => [u, v, 8.995];
+  B.put(9990, L.rect(mw, -3.225, 1.55, -2.775, 2.15, W.base, { mat: "wood", w: "prop" }) + L.rect(mw, -3.19, 1.59, -2.81, 2.11, PAL.map, { mat: "box", w: 1.2 }) + L.pl([[-3.15, 1.8, 8.99], [-3.05, 1.95, 8.99], [-2.95, 1.85, 8.99], [-2.85, 2.0, 8.99]], "box", 1.2) + L.pl([[-3.12, 1.7, 8.99], [-3.0, 1.75, 8.99], [-2.9, 1.65, 8.99]], "box", 1.2));
+  let tb = "";
+  for (const [dx, dz] of [[-0.5, -0.2], [-0.5, 0.2], [0.5, -0.2], [0.5, 0.2]]) tb += L.box([1.5 + dx - 0.03, 0, 8.55 + dz - 0.03], [1.5 + dx + 0.03, 0.71, 8.55 + dz + 0.03], wd);
+  tb += L.box([0.95, 0.71, 8.3], [2.05, 0.74, 8.8], { ...wd, light: W.top });
+  B.put(Dd([1.5, 0.4, 8.55]), tb);
+  B.put(Dd([1.9, 0.8, 8.55]) - 0.1, L.box([1.75, 0.74, 8.42], [2.05, 0.9, 8.68], { base: PAL.box.base, shade: PAL.box.shade, light: PAL.box.light, mat: "box" }) + L.box([1.74, 0.89, 8.41], [2.06, 0.95, 8.69], { base: PAL.box.lid, shade: mix(PAL.box.lid, PAL.box.shade, 0.5), light: mix(PAL.box.lid, "#fff6e6", 0.25), mat: "box" }));
+  lampAt([1.15, 0.74, 8.55], 2);
+}
+
+function counterGroup(L, B, lv) {
+  const G = PAL.wainscot, W = PAL.wood, cg = { base: G.base, shade: G.shade, light: G.light, mat: "green", w: "prop" };
+  const xs = [-0.3, 0.8, 1.9, 3.0], z0 = 1.9, z1 = 2.5;
+  for (let i = 0; i < 3; i++) {
+    let s = L.box([xs[i], 0, z0], [xs[i + 1], 1.0, z1], { ...cg, light: G.base });
+    const m = (u, v) => [u, v, z0 - 0.002];
+    s += L.rect(m, xs[i] + 0.1, 0.12, xs[i + 1] - 0.1, 0.88, G.shade, { mat: "green", w: "room" }) + L.rect(m, xs[i] + 0.16, 0.18, xs[i + 1] - 0.16, 0.82, mix(G.base, G.shade, 0.35), { mat: "green", w: 1.2 });
+    s += L.box([xs[i] - (i === 0 ? 0.04 : 0), 1.0, z0 - 0.04], [xs[i + 1] + (i === 2 ? 0.04 : 0), 1.05, z1 + 0.04], { base: W.base, shade: W.shade, light: W.top, mat: "wood", w: "prop" });
+    s += L.poly([[xs[i] - (i === 0 ? 0.04 : 0), 1.0505, z0 - 0.03], [xs[i + 1] + (i === 2 ? 0.04 : 0), 1.0505, z0 - 0.03], [xs[i + 1] + (i === 2 ? 0.04 : 0), 1.0505, z0 + 0.09], [xs[i] - (i === 0 ? 0.04 : 0), 1.0505, z0 + 0.09]], W.top, { w: 0 });
+    B.put(L.depth([(xs[i] + xs[i + 1]) / 2, 0.5, 2.2]), s);
+  }
+  // pendant globe 0.30 on a brass rod (1.5, 2.15, 2.4); day level 0.6 = lit glass only (no halo against the window)
+  const g = [1.5, 2.15, 2.4], lit = lv.globe * (0.6 + 0.4 * L.night);
+  let p = L.tube([1.5, 2.3, 2.4], [1.5, 4.2, 2.4], 0.012, PAL.brass.base, "brass", { streak: PAL.brass.light, cap: "butt" }) + L.ell([1.5, 2.33, 2.4], 0.05, 0.03, PAL.brass.shade, "brass");
+  p += L.ball(g, 0.15, mix(PAL.glass.core, PAL.shadow, 0.3 * (1 - lit)), mix(PAL.glass.rim, "#f8dc9c", 0.5), PAL.glass.ln, { emit: true });
+  B.put(L.depth(g), p);
+  if (L.night > 0.1) B.put(L.depth(g) - 0.02, L.halo(g, 0.45, "#fff1cc", 0.55 * lit * L.night, 1.5) + L.halo([1.5, 2.15, 2.8], 1.05, "#f3d9a6", 0.25 * lit * L.night, 1));
+  // banker's lamp on the counter (0.2, 1.05, 2.2) + a stack of files
+  let l = L.ell([0.2, 1.062, 2.2], 0.07, 0.018, PAL.brass.base, "brass") + L.tube([0.2, 1.07, 2.2], [0.2, 1.25, 2.2], 0.012, PAL.brass.base, "brass", { streak: PAL.brass.light });
+  l += L.shape((u, v) => [0.2 + u, 1.25 + v, 2.2], [[-0.13, 0], [-0.1, 0.07], [-0.04, 0.11], [0.04, 0.11], [0.1, 0.07], [0.13, 0]], PAL.lampshade.base, { mat: "green", w: "prop" });
+  B.put(L.depth([0.2, 1.1, 2.2]) - 0.1, l);
+  const ll = lv.desk * (0.3 + 0.7 * L.night);
+  if (ll > 0.01) B.put(L.depth([0.2, 1.1, 2.2]) - 0.12, L.wash(circ3([0.2, 1.054, 2.2], [1, 0, 0], [0, 0, 1], 0.35, 14), "#f3d9a6", 0.5 * ll, 0.2));
+  for (let f = 0; f < 4; f++) B.put(L.depth([2.6, 1.1, 2.2]) - 0.1, L.box([2.45, 1.05 + f * 0.02, 2.1], [2.8, 1.07 + f * 0.02, 2.35], { base: PAL.folder, shade: mix(PAL.folder, PAL.box.shade, 0.4), light: PAL.folder, mat: "box", w: 1.2 }));
+}
+
+function lowFiles(L, B) {   // five flat folders 0.35 x 0.25 x 0.02 on shelf 2 at z 6.3 (the low reach pulls these)
+  for (let f = 0; f < 5; f++) B.put(L.depth([3.2, 0.6, 6.3]) - 0.3, L.box([3.35 - 0.0, 0.54 + f * 0.02, 6.15], [3.7, 0.56 + f * 0.02, 6.4], { base: PAL.folder, shade: mix(PAL.folder, PAL.box.shade, 0.4), light: mix(PAL.folder, "#fff6e6", 0.3), mat: "box", w: 1.2 }));
+}
+
+function shell(L, B, lv) {
+  const G = PAL.wainscot, st = PAL.stone, pl = PAL.plaster, fl = PAL.floor;
+  // floor: ONE soft gradient, base under the windows, shade toward the camera; tile joints 0.6 m (1.2 px)
+  let f = L.poly([[-6, 0, -14], [6, 0, -14], [6, 0, 9], [-6, 0, 9]], L.grad(fl.base, fl.shade, [0, 0, 9], [0, 0, -2]), { w: 0 });
+  for (let x = -6; x <= 6.001; x += 0.6) f += L.seg([x, 0, -14], [x, 0, 9], "tile", "floor", { op: 0.8 });
+  for (let z = 9; z >= -14; z -= 0.6) f += L.seg([-6, 0, z], [6, 0, z], "tile", "floor", { op: 0.8 });
+  B.put(1e4, f);
+  // back wall: plaster gradient (base at 1.5 m, shade at the ceiling) over a grey-green framed wainscot 1.1 m
+  const mb = (u, v) => [u, v, 9];
+  let b = L.rect(mb, -6, 1.1, 6, 4.2, L.grad(pl.base, pl.shade, [0, 1.5, 9], [0, 4.2, 9]), { w: 0, back: "back" });
+  b += L.rect(mb, -6, 0, 6, 1.1, G.base, { w: 0, back: "back" });
+  for (let x = -6; x < 6; x += 1.2) b += L.rect(mb, x + 0.14, 0.2, x + 1.06, 0.95, mix(G.base, G.shade, 0.4), { mat: "green", w: "room", back: "back" }) + L.seg([x + 0.14, 0.95, 9], [x + 1.06, 0.95, 9], G.light, 1.2, { back: "back" });
+  b += L.rect(mb, -6, 1.08, 6, 1.14, G.light, { mat: "green", w: "room", back: "back" }) + L.rect(mb, -6, 0, 6, 0.12, G.shade, { mat: "green", w: "room", back: "back" });
+  b += L.seg([-6, 4.0, 9], [6, 4.0, 9], "wall", 1.2, { back: "back" });
+  B.put(9999, b);
+  // left wall at the stair: ashlar stone, no wainscot, blocks 0.9 x 0.45, plinth 0.5
+  const ml = (u, v) => [-6, v, u];
+  let w = L.rect(ml, -14, 0.5, 9, 4.2, L.grad(st.base, st.shade, [-6, 1.5, 5], [-6, 4.2, 5]), { w: 0, back: "back" }) + L.rect(ml, -14, 0, 9, 0.5, mix(st.base, st.shade, 0.5), { mat: "stone", w: "room", back: "back" });
+  for (let r = 0; r < 8; r++) { const v = 0.5 + r * 0.45; w += L.seg([-6, v, 0], [-6, v, 9], "stone", "floor", { back: "back", op: 0.55 }); for (let u = 0.45 * (r % 2) + 0.2; u < 9; u += 0.9) w += L.seg([-6, v, u], [-6, v + 0.45, u], "stone", "floor", { back: "back", op: 0.55 }); }
+  w += L.seg([-6, 4.0, 0], [-6, 4.0, 9], "stone", 1.2, { back: "back" }) + L.wash([[-6, 0, 7.8], [-6, 4.2, 7.8], [-6, 4.2, 9], [-6, 0, 9]], PAL.shadow, 0.12, 0.5, "multiply");
+  B.put(9998, w);
+  // right wall + a soft corner shade on the back wall's ends
+  B.put(9997, L.poly([[-6, 4.2, -14], [6, 4.2, -14], [6, 4.2, 9], [-6, 4.2, 9]], L.grad(mix(pl.base, pl.shade, 0.5), mix(pl.base, pl.shade, 0.9), [0, 4.2, 9], [0, 4.2, -6]), { w: 0, back: "back" }) + L.poly([[6, 0, -14], [6, 0, 9], [6, 4.2, 9], [6, 4.2, -14]], PAL.plaster.base, { w: 0, back: "back" }) + L.poly([[6, 0, -14], [6, 0, 9], [6, 1.1, 9], [6, 1.1, -14]], G.base, { w: 0, back: "back" }));
+  B.put(9996, L.wash([[5, 0, 9], [6, 0, 9], [6, 4.2, 9], [5, 4.2, 9]], PAL.shadow, 0.1, 0.5, "multiply") + L.wash([[-6, 0, 9], [-5.0, 0, 9], [-5.0, 4.2, 9], [-6, 4.2, 9]], PAL.shadow, 0.1, 0.5, "multiply"));
+  // arched windows: back wall x -1.5, 1.5, 4.5 (sill 1.2, springing 2.7, w 1.8); left wall z 6.0 (sill 2.0, top 4.0 -> springing 3.1)
+  [-1.5, 1.5, 4.5].forEach((cu, i) => windowOn(L, B, mb, cu, 1.8, 1.2, 2.7, i + 1, 9990, { wash: true, day: lv.day }));
+  windowOn(L, B, ml, 6.0, 1.8, 2.0, 3.1, 7, 9991, {});
+  // door 0.9 x 2.05 on the back wall at the landing x -5.75..-4.85
+  const dm = (u, v) => [u, v, 8.99];
+  let d = L.rect(dm, -5.82, 1.36, -4.78, 3.48, PAL.wood.shade, { mat: "wood", w: "room", back: "back" }) + L.rect(dm, -5.75, 1.36, -4.85, 3.41, PAL.wood.base, { mat: "wood", w: "room", back: "back" });
+  for (const [a, c] of [[1.5, 2.3], [2.45, 3.3]]) d += L.rect(dm, -5.65, a, -4.95, c, mix(PAL.wood.base, PAL.wood.shade, 0.4), { mat: "wood", w: 1.2, back: "back" });
+  d += L.ell([-5.0, 2.4, 8.98], 0.025, 0.025, PAL.brass.base, "brass");
+  B.put(9992, d);
+}
+
+function hallDraw(K, t, o = {}) {
+  resetIds(); const lv = lights(o), night = clamp((1 - lv.day) / 0.65), L = kit(K, { night }), B = bin(K);
+  shell(L, B, lv); stairs(L, B, lv); deskCorner(L, B, lv); counterGroup(L, B, lv); shelving(L, B, lv); lowFiles(L, B);
+  return finish(K, t, o, L, B);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ STREET
+// street layout: lamp and trees stand where the sheet has them on screen from the street cam (lamp 6 m behind the walker, trees 7 and 9 m); the corner of the facade beside them
+function streetLayout() {
+  const KS = camOf("rain-street", "street"), ZF = 2.5, pl = (sx, d) => placeAt(KS, sx, d, 0);
+  const rayX = (sx) => { const dx = KS.f[0] + KS.r[0] * (sx - 540) / KS.f3, dz = KS.f[2] + KS.r[2] * (sx - 540) / KS.f3; return KS.C[0] + (ZF - KS.C[2]) / dz * dx; };
+  const LP = pl(870, 11.7);
+  return { ZF, COR: rayX(600), LX: LP[0], LZ: LP[2], trees: [[...pl(690, 12.7), 1.0], [...pl(985, 14.7), 1.15]].map(([x, , z, sc]) => [x, z, sc]) };
+}
+function streetDraw(K, t, o = {}) {
+  resetIds(); const lv = lights(o), night = clamp((1 - lv.day) / 0.65), L = kit(K, { night, haze: PAL.haze }), B = bin(K), F = PAL.facade, rain = o.rain ?? 1;
+  const { ZF, COR, LX, LZ, trees } = streetLayout(), windows = [];
+  for (let x = -22.8; x < COR - 1.2; x += 1.9) windows.push(x + 0.95);
+  // everything that stands on the ground (mirrored in the wet street): facade, windows, lamp, trees
+  const verticals = (Lk, refl) => {
+    const mf = (u, v) => [u, v, ZF], lit = lv.windows;
+    let s = Lk.rect(mf, -26, 0, COR, 7.2, Lk.grad(mix(F.base, F.lit, 0.45), mix(F.base, "#8a7566", 0.4), [0, 2.5, ZF], [0, 7.2, ZF]), { w: 0 });
+    s += Lk.rect(mf, -26, 0, COR, 0.9, F.foot, { mat: "stone", w: "room" });
+    for (let y = 0.1; y < 0.9; y += 0.3) s += Lk.seg([-26, y + 0.05, ZF], [COR, y + 0.05, ZF], "stone", "floor", { op: 0.5 });
+    for (let x = -26; x < COR; x += 0.9) for (let r = 0; r < 3; r++) s += Lk.seg([x + (r % 2) * 0.45, 0.1 + r * 0.3, ZF], [x + (r % 2) * 0.45, 0.4 + r * 0.3, ZF], "stone", "floor", { op: 0.5 });
+    s += Lk.rect(mf, -26, 4.1, COR, 4.3, mix(F.lit, F.base, 0.3), { mat: "stone", w: "room" }) + Lk.rect(mf, -26, 7.0, COR, 7.2, mix(F.lit, F.base, 0.3), { mat: "stone", w: "room" });
+    for (const cu of windows) {
+      const pane = mix(PAL.amber, PAL.amberGlow, 0.5);
+      s += Lk.shape(mf, ARCH(cu, 1.1, 0.95, 2.9, 10), mix(F.lit, F.base, 0.2), { mat: "stone", w: "room" });
+      s += Lk.shape(mf, ARCH(cu, 0.9, 1.0, 2.75, 10), Lk.grad(mix(PAL.amber, DUSK_SKY, 0.5 * (1 - lit)), mix(PAL.amber, PAL.amberGlow, 0.7), mf(cu, 1.0), mf(cu, 2.9)), { mat: "facade", w: "room", back: "mid", emit: true });
+      for (const [a, b] of [[[cu, 1.0], [cu, 3.2]], [[cu - 0.45, 2.1], [cu + 0.45, 2.1]]]) s += Lk.seg(mf(...a), mf(...b), "stone", 1.2);
+      if (!refl) { s += Lk.rect(mf, cu - 0.65, 0.95, cu + 0.65, 1.05, F.lit, { mat: "stone", w: "room" }); void pane; }
+      s += Lk.shape(mf, ARCH(cu, 0.5, 4.7, 5.5, 8), mix(F.base, DUSK_SKY, 0.35), { mat: "facade", w: 1.2, back: "mid" });
+    }
+    // lamp: 3.4 m cast iron, tapered post, bracket, glass lantern with halo; trees: trunk + soft leaf clusters
+    let lm = Lk.tube([LX, 0, LZ], [LX, 2.9, LZ], 0.045, PAL.iron.base, "iron", { cap: "butt", back: "mid" }) + Lk.ell([LX, 0.12, LZ], 0.1, 0.06, PAL.iron.base, "iron", { back: "mid" }) + Lk.ell([LX, 2.9, LZ], 0.06, 0.03, PAL.iron.shade, "iron", { back: "mid" });
+    lm += Lk.shape((u, v) => [LX + u, 2.95 + v, LZ], [[-0.14, 0], [0.14, 0], [0.2, 0.34], [-0.2, 0.34]], mix(PAL.glass.core, PAL.amber, 0.25 * (1 - lv.lamp)), { mat: "iron", w: "prop", back: "mid", emit: true });
+    lm += Lk.shape((u, v) => [LX + u, 3.29 + v, LZ], [[-0.24, 0], [0.24, 0], [0.04, 0.12], [-0.04, 0.12]], PAL.iron.base, { mat: "iron", w: "prop", back: "mid" });
+    s += lm;
+    trees.forEach(([tx, tz, sc], i) => {
+      s += Lk.tube([tx, 0, tz], [tx, 2.6 * sc, tz], 0.07 * sc, mix(PAL.leaf.shade, "#a29c9d", 0.5), "leaf", { cap: "butt", back: "mid", w: 1.2 });
+      for (const a of [-0.5, 0.45]) s += Lk.seg([tx, 2.0 * sc, tz], [tx + a * sc, 2.9 * sc, tz], mix(PAL.leaf.shade, "#a29c9d", 0.5), 1.2, { back: "mid" });
+      for (let j = 0; j < 40; j++) { const a = h1(i, j, 1) * 6.28, r = Math.sqrt(h1(i, j, 2)); s += Lk.ell([tx + Math.cos(a) * r * 1.2 * sc, 3.3 * sc + Math.sin(a) * r * 1.0 * sc, tz], 0.26 * sc * (0.7 + h1(i, j, 3) * 0.6), 0.2 * sc * (0.7 + h1(i, j, 4) * 0.6), h1(i, j, 5) > 0.5 ? PAL.leaf.base : PAL.leaf.shade, null, { back: "mid" }); }
+    });
+
+    return s;
+  };
+  const lit = lv.windows;
+  // sky (gradient) and far buildings as haze with window dots
+  const skyTop = mix(PAL.skyTop, DUSK_SKY, night * 0.7), skyLow = mix(PAL.skyLow, DUSK_SKY, night * 0.7), horizon = [K.C[0], 0, K.C[2]].map((v, i) => v + K.f[i] * 60);
+  const hz = L.pj([K.C[0] + K.f[0] * 500, K.C[1], K.C[2] + K.f[2] * 500]), hy = hz ? hz[1] : 900, sid = "skyg";
+  L.defs += `<linearGradient id="${sid}" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.round(hy)}" x2="0" y2="${Math.round(Math.max(-400, hy - 1500))}"><stop offset="0" stop-color="${L.c(skyLow, 0, 0, true)}"/><stop offset="1" stop-color="${L.c(skyTop, 0, 0, true)}"/></linearGradient>`;
+  let bg = `<rect x="0" y="-100" width="1080" height="2100" fill="url(#${sid})"/>`;
+  const fb = (lat, d) => { const p = L.view(d, lat, 0); return [p[0], p[2]]; };
+  for (let i = 0; i < 9; i++) { const lat = -26 + i * 6.5 + h1(i, 1) * 2, wd = 5 + h1(i, 3) * 3, h = 7 + h1(i, 2) * 8, [x0, z0] = fb(lat, 34), [x1, z1] = fb(lat + wd, 34); bg += L.poly([[x0, 0, z0], [x1, 0, z1], [x1, h, z1], [x0, h, z0]], mix(PAL.haveFar, PAL.haze, 0.35), { w: 0, back: "far" });
+    for (let q = 0; q < 8; q++) { const u = lat + 0.8 + (q % 4) * (wd - 1.2) / 4, v = 2 + Math.floor(q / 4) * 3 + h1(i, q) * 1.5, [a0, b0] = fb(u, 33.9), [a1, b1] = fb(u + 0.5, 33.9); bg += L.poly([[a0, v, b0], [a1, v, b1], [a1, v + 0.45, b1], [a0, v + 0.45, b0]], mix(PAL.amber, PAL.haze, 0.5), { w: 0, emit: true, op: 0.55 * lit }); } }
+  B.put(1e5, bg);
+  // ground: wet flagstones 0.8 x 0.5, one gradient (near darker to far lighter), joints in the stone's own line colour, light puddle sheen
+  let gr = L.poly([[-40, 0, -14], [40, 0, -14], [40, 0, 40], [-40, 0, 40]], L.grad(PAL.flagNear, PAL.flagFar, [0, 0, -3], [0, 0, 14]), { w: 0 });
+  for (let z = -14; z < 40; z += 0.5) { gr += L.seg([-40, 0, z], [40, 0, z], mix(PAL.flagNear, "#3a2c26", 0.18), "floor", { op: 0.7 }); }
+  for (let z = -14; z < 14; z += 0.5) { const ri = Math.round((z + 14) / 0.5); for (let x = -12; x < 20; x += 0.8) gr += L.seg([x + (ri % 2) * 0.4, 0, z], [x + (ri % 2) * 0.4, 0, z + 0.5], mix(PAL.flagNear, "#3a2c26", 0.18), "floor", { op: 0.7 }); }
+  gr += L.wash([[-12, 0.002, -3], [12, 0.002, -3], [12, 0.002, 6], [-12, 0.002, 6]], "#fff6e6", 0.08, 1.5);
+  B.put(9999, gr);
+  // wet reflection: a mirrored, blurred, faded copy of the verticals, clipped to the ground (CHECK 12: warm streak under each amber window)
+  const LR = kit(K, { night, haze: PAL.haze, flipY: true }), refl = verticals(LR, true), gid = L.clipOf([[-40, 0, -14], [40, 0, -14], [40, 0, 40], [-40, 0, 40]]);
+  L.defs += LR.defs + `<filter id="rf" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${3.2}"/></filter>`;
+  let streaks = ""; for (const cu of windows) streaks += LR.wash([[cu - 0.4, 0.002, ZF - 0.1], [cu + 0.4, 0.002, ZF - 0.1], [cu + 0.7, 0.002, 0.3], [cu - 0.7, 0.002, 0.3]], PAL.amber, 0.28 * lit, 0.4);
+  B.put(9998, `<g clip-path="url(#${gid})"><g opacity="0.35" filter="url(#rf)">${refl}</g>${streaks}</g>`);
+  B.put(9990, verticals(L, false));
+  // lamp glow + pool on the wet ground (lamp level), windows warm wash on the wall
+  const lg = [LX, 3.1, LZ];
+  B.put(L.depth(lg) - 0.01, L.halo(lg, 1.2, "#fff1cc", 0.5 * lv.lamp * (0.7 + night * 0.5), 1) + L.halo([LX, 0.01, LZ - 0.4], 1.6, "#f3d9a6", 0.18 * lv.lamp, 1));
+  for (const cu of windows) B.put(9989, L.halo([cu, 1.9, ZF - 0.05], 1.6, PAL.amber, 0.22 * lit, 1));
+  // a leafy branch in the top 0.4 m of the frame, swaying a little (foreground, full contrast)
+  let br = ""; const sw = Math.sin(t * 0.9) * 0.02;
+  br += L.tube(L.view(1.8, -1.0, 2.05), L.view(1.8, -0.1 + sw, 1.88), 0.012, PAL.leaf.dark, "leaf", { back: 0 });
+  for (let j = 0; j < 12; j++) { const u = j / 11, p = L.view(1.8, -1.0 + u * 0.9 + sw * u, 2.05 - u * 0.17 + (j % 2 ? 0.07 : -0.05)), sc = Math.sin(t * 0.9 + j) * 0.01; br += L.ell([p[0] + sc, p[1], p[2]], 0.06, 0.035, j % 3 ? PAL.leaf.olive : PAL.leaf.dark, "leaf"); }
+  B.put(0.5, br);
+  // ripple rings and a soft contact shadow list (actors get their own) + rain
+  B.put(L.depth([0, 0, 0]) + 0.5, L.ripples(t, { x0: -3, x1: 5, z0: -2.5, z1: 2 }));
+  const rn = rain > 0 ? L.rain(t, { nNear: Math.round(70 * rain), nFar: Math.round(150 * rain) }) : "";
+  return finish(K, t, o, L, B, rn);
+}
+
+// ------------------------------------------------------------------------------------------------------------------ BANK
+export const SETS = {
+  "records-hall": {
+    from: "Opus design DESIGN-SET-B.md + CHECK-SETS.md, look C (Jonny's pose sheets)",
+    what: "1930s city records hall: stone stair with brass rail + sconce, desk, counter with globe, shelf aisle of archive boxes, 3 arched windows",
+    draw: hallDraw,
+    cams: {
+      wide: mk([4.6, 2.0, -2.8], [-2.3, 1.5, 6.5], [540, 900], 1500, { d0: 10 }),
+      stair: mk([-1.0, 1.3, 5.2], [-5.82, 2.14, 4.15], [120, 330], 2500, { d0: 4.5 }),
+      aisle: mk([-2.5, 1.5, 0.0], [2.9, 0.8, 6.3], [560, 1000], 5600, { d0: 8.2 }),
+      desk: mk([-1.6, 1.25, 3.6], [-1.9, 1.0, 8.0], [540, 980], 3000, { d0: 4.4 }),
+      carry: mk([4.5, 1.3, -0.2], [4.5, 1.2, 3.8], [540, 900], 2800, { d0: 4.0 }),
+      counter: mk([1.52, 1.4, -7.5], [1.52, 1.1, 1.5], [540, 960], 6000, { d0: 9.0 }),
+      "hand-stair": mk([-3.4, 1.7, 4.9], [-4.7, 1.44, 5.4], [560, 1000], 3600, { d0: 1.4, insert: true }),
+      "hand-reach": mk([2.4, 0.9, 5.5], [3.3, 0.55, 6.3], [560, 1000], 3600, { d0: 1.3, insert: true }),
+      "hand-desk": mk([-2.2, 1.2, 6.9], [-1.7, 0.78, 8.0], [560, 1000], 3600, { d0: 1.4, insert: true }),
+      "hand-carry": mk([4.5, 1.2, 2.4], [4.5, 0.95, 3.8], [540, 1000], 3600, { d0: 1.4, insert: true }),
+      "hand-counter": mk([1.5, 1.3, 0.3], [1.5, 1.25, 1.5], [540, 1000], 3200, { d0: 1.2, insert: true }),
+    },
+    anchors: {
+      rail: (s) => railAt(s), "stair.sconce": [-5.95, 2.05, 4.15], "shelf.2.front": [3.35, 0.54, 6.3], "files.low": [3.5, 0.56, 6.3], "kneel.spot": [2.75, 0, 6.3],
+      "desk.top": [-1.2, 0.76, 8.0], "chair.seat": [-2.3, 0.46, 8.0], "counter.top": [1.5, 1.05, 2.2], "carry.start": [4.5, 0, 3.8], "handoff.a": [0.9, 0, 1.5], "handoff.b": [2.15, 0, 1.5],
+      globe: [1.5, 2.15, 2.4], window1: [-1.5, 1.2, 9], window2: [1.5, 1.2, 9], window3: [4.5, 1.2, 9], door: [-5.3, 1.36, 9],
+    },
+    propAnchors: {   // prop frame: origin = base centre, +x right of the carrier. Props are drawn by the actor rig
+      "box.gripL": [-0.25, 0.1, 0], "box.gripR": [0.25, 0.1, 0],   // carry box 0.50 x 0.30 x 0.36 (lid 0.08, label 0.16 x 0.06): lower side edges
+      "envelope.endA": [-0.11, 0.0, 0], "envelope.endB": [0.11, 0.0, 0],   // 0.22 x 0.10 m, pinch-fingers at the two short ends
+      "umbrella.handle": [0, -0.68, 0],   // straight shaft: lower end 0.68 m under the apex, a 0.08 m stub below the fist, no crook, dome 0.28 m
+    },
+    lights: { day: "1 day .. 0.35 evening (cool multiply #b3b9c6, practicals brighter)", sconce: "stair sconce 0..1", desk: "the three banker's lamps 0..1 (day 0.3 pool, evening halo)", globe: "counter globe 0..1 (day 0.6 glass only)" },
+    opts: "actors (depth-sorted); ctx.night / ctx.tint give people half the evening tint",
+  },
+  "rain-street": {
+    from: "Opus design DESIGN-SET-B.md part 2 + CHECK-SETS.md F, look C",
+    what: "rainy 1930s street: wet flagstones, stone facade with lit arched windows, iron street lamp, two soft trees, far haze, rain, ripples",
+    draw: streetDraw,
+    cams: {
+      street: mk([-5.0, 1.5, -2.6], [0.0, 1.3, 0], [500, 900], 3300, { d0: 5.7 }),
+      "hand-umbrella": mk([-1.0, 1.3, -0.9], [0, 1.25, 0], [540, 960], 3600, { d0: 1.4, insert: true }),
+    },
+    anchors: { "facade.z": 2.5, "walk.start": [-2.0, 0, 0], "walk.end": [3.0, 0, 0], window: [-0.95, 1.9, 2.5] },
+    lights: { lamp: "street lamp glow 0..1", windows: "warm panes, wall wash and reflections 0..1", day: "evening dusk if < 1" },
+    opts: "rain 0..1 (default 1); actors (depth-sorted)",
+  },
+};
+export const camOf = (set, id) => { const c = SETS[set].cams[id]; if (!c) throw new Error(`sets-c: ${set} has no cam ${id}`); return { ...mkCam(c.C, c.T, c.f3), ...(c.d0 ? { d0: c.d0 } : {}), ...(c.insert ? { insert: true } : {}) }; };
+{ const { LX, LZ, COR, trees } = streetLayout(), r = (v) => Math.round(v * 100) / 100; Object.assign(SETS["rain-street"].anchors, { lamp: [r(LX), 3.1, r(LZ)], tree1: [r(trees[0][0]), 0, r(trees[0][1])], tree2: [r(trees[1][0]), 0, r(trees[1][1])], "facade.corner": [r(COR), 0, 2.5] }); }
