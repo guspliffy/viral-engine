@@ -18,7 +18,9 @@
 import { makeActor } from "./actor.mjs";
 import { RIG, EXPR } from "./papa-rig.mjs";
 export { EXPR };
-export const drawPapa = makeActor({ dir: new URL("./trace/papa/", import.meta.url), RIG, EXPR, name: "papa" });
+// Jonny 9 Dec 20:35 Berlin: swap the parents' heights. Papa now ~5.54 H tall (sheet 5.08), Mama ~5.08 H.
+const drawPapaRaw = makeActor({ dir: new URL("./trace/papa/", import.meta.url), RIG, EXPR, name: "papa" });
+export const drawPapa = Object.assign((o = {}) => drawPapaRaw({ ...o, H: o.H * (5.54 / 5.08) }), { dir: drawPapaRaw.dir, RIG: drawPapaRaw.RIG, EXPR: drawPapaRaw.EXPR });
 // walk cycle = limited animation from the four drawn poses of trace/papa-walk-seeds.json (papa-walk-panel.png): contact, down, passing, up.
 // 8 phases = the four drawings twice (the second step shows the drawings again with the legs swapped, they are drawn alike); legs, coat and head are
 // the drawings. The arms are rigged and counter-swing over the whole cycle: the drawings show the near (screen-left) arm back and the far arm forward,

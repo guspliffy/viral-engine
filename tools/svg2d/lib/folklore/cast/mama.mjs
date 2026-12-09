@@ -16,7 +16,9 @@
 import { makeActor } from "./actor.mjs";
 import { RIG, EXPR } from "./mama-rig.mjs";
 export { EXPR };
-export const drawMama = makeActor({ dir: new URL("./trace/mama/", import.meta.url), RIG, EXPR, name: "mama" });
+// Jonny 9 Dec 20:35 Berlin: swap the parents' heights. Mama now ~5.08 H tall (sheet 5.54), Papa ~5.54 H.
+const drawMamaRaw = makeActor({ dir: new URL("./trace/mama/", import.meta.url), RIG, EXPR, name: "mama" });
+export const drawMama = Object.assign((o = {}) => drawMamaRaw({ ...o, H: o.H * (5.08 / 5.54) }), { dir: drawMamaRaw.dir, RIG: drawMamaRaw.RIG, EXPR: drawMamaRaw.EXPR });
 // walk cycle on the sheet's walk key: legs swap, the forward-swinging leg bends its knee, arms swing against the legs,
 // the sash end sways twice per cycle; ground keeps the lower boot on the floor (the body bobs by itself)
 const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
