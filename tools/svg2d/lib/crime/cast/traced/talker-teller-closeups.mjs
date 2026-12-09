@@ -27,24 +27,26 @@ const DIM = {};
 const dims = (href) => (DIM[href] ??= JSON.parse(execFileSync("python3", ["-I", "-c", "import cv2,sys,json; h,w=cv2.imread(sys.argv[1]).shape[:2]; print(json.dumps([w,h]))", href.replace("file://", "")]).toString()));
 function srcOf(who, v) { const c = CFG[who], V = c.views[v]; return { href: "file://" + (V.src ?? c.src), ox: V.src ? 0 : V.box[0] * 4, oy: V.src ? 0 : V.box[1] * 4 }; }
 // a window of w x h px centred on the figure's point (px, py) in the view's crop px, drawn at scale s: sheet above (at x, y), coded below (at x, y + h + 10)
-function tile(who, v, px, py, w, h, s, x, y, pose, id, view) {
+function tile(who, v, px, py, w, h, s, x, y, pose, id, view, opts = {}) {
   const F = A[who], T = loadTraced(F.dir, v), S = srcOf(who, v), id1 = "t" + clipN++;
   const wx = (px - w / 2 / s) , wy = (py - h / 2 / s);   // window origin in crop px
   G += `<clipPath id="${id1}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id1})"><image href="${S.href}" x="${x - (wx + S.ox) * s}" y="${y - (wy + S.oy) * s}" width="${dims(S.href)[0] * s}" height="${dims(S.href)[1] * s}"/></g>`;
   const id2 = "t" + clipN++, ty = y + h + 10;
   G += `<rect x="${x}" y="${ty}" width="${w}" height="${h}" fill="${PAPER}" stroke="#e6cdb4"/><clipPath id="${id2}"><rect x="${x}" y="${ty}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id2})">`
-    + F.draw({ view: view ?? v, x: x + (T.origin[0] - wx) * s, y: ty + (T.origin[1] - wy) * s, H: T.Hpx * s, pose, id }) + `</g>`;
+    + F.draw({ view: view ?? v, x: x + (T.origin[0] - wx) * s, y: ty + (T.origin[1] - wy) * s, H: T.Hpx * s, pose, id, ...opts }) + `</g>`;
 }
 // ---- 1. head tiles (600 px tall = 2 H) ----
-const HEADS = [["blink", "tq", { blink: 1 }], ["talk", "tq", { mouth: 0.8, head: 3 }], ["look down", "tq", { neck: -8, head: -12, torso: -3 }], ["tilt", "front", { head: 7, neck: 3 }]];
+const HEADS = [["blink", "tq", { blink: 1 }], ["talk 0.35", "tq", { mouth: 0.35 }], ["talk 0.7", "tq", { mouth: 0.7 }], ["talk 1", "tq", { mouth: 1 }],
+  ["look down (head -12, neck -4)", "tq", { neck: -4, head: -12 }], ["tilt (front, head 7)", "front", { head: 7 }], ["turn: head from the front view on the 3/4 body", "tq", {}, (F) => ({ look: { head: { actor: F.draw, views: { tq: "front" } } } })],
+  ["blink + talk (front)", "front", { blink: 1, mouth: 0.6 }]];
 for (const who of ["talker", "teller"]) {
-  const F = A[who]; G += lab(`${F.name}: head tiles, 600 px tall. The sheet's own drawing above (not acted), the coded head below with the acting pose`, 30, Y + 30); Y += 50;
-  HEADS.forEach(([nm, v, pose], i) => {
-    const T = loadTraced(F.dir, v), s = 300 / T.Hpx, chinY = T.origin[1] - T.chinH * T.Hpx;
-    tile(who, v, T.origin[0], chinY - 0.2 * T.Hpx, 560, 600, s, 30 + i * 590, Y, { ground: false, ...pose }, `h${who}${i}`);
-    G += lab(nm, 30 + i * 590 + 8, Y + 24, 22);
+  const F = A[who]; G += lab(`${F.name}: head tiles, 600 px tall. The sheet's own drawing above (not acted), the coded head below with the acting pose. Supported head angles: tq / profile / walk-type views head -16..+14 deg, front tilt +-10 deg (see face-fx.mjs)`, 30, Y + 30); Y += 50;
+  HEADS.forEach(([nm, v, pose, opt], i) => {
+    const T = loadTraced(F.dir, v), s = 300 / T.Hpx, chinY = T.origin[1] - T.chinH * T.Hpx, col = i % 4, row = Math.floor(i / 4);
+    tile(who, v, T.origin[0], chinY - 0.2 * T.Hpx, 560, 600, s, 30 + col * 590, Y + row * 1240, { ground: false, ...pose }, `h${who}${i}`, undefined, opt ? opt(F) : {});
+    G += lab(nm, 30 + col * 590 + 8, Y + row * 1240 + 24, 22);
   });
-  Y += 1240;
+  Y += 2480;
 }
 // ---- 2. necks, wrists, hands, hems ----
 for (const who of ["talker", "teller"]) {

@@ -6,7 +6,7 @@
 import { BONES, LIMBS as L0, HEAD, TORSO } from "../../../folklore/cast/rig.mjs";
 const LIMBS = { ...L0, legN: ["thighN", "shinN", 0.3], legF: ["thighF", "shinF", 0.3], sleeveN: ["armN", "foreN", 0.22], sleeveF: ["armF", "foreF", 0.22] };
 const { braidN, braidF, capeN, capeF, ...B0 } = BONES;
-const HID = [["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]];
+const HID = [["handN", "wristN", 0.16, 0.03], ["handF", "wristF", 0.16, 0.03]];   // hand tubes 0.16 wide, dy 0.03: at 0.2 / 0.1 their side line showed as a 40 px tick beside the cuff (walk1)
 const HEADP = ["hair", "face"];
 const TORSO_P = ["collar", "band", "vest"];
 export const RIG = {
@@ -85,7 +85,7 @@ export const RIG = {
 // Held props are parts drawn with the figure: umbrella (stays with the torso, the far hand grips its shaft), box (carry), envelope (kneel, take).
 const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const HJ = (nx, chin, H, root, cx = nx) => ({ head: [nx + 0.03 * H, chin + 0.05 * H], neck: [nx, chin + 0.25 * H], chest: [cx, chin + 1.2 * H], root });
-const WHID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]];
+const WHID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["handN", "wristN", 0.16, 0.03], ["handF", "wristF", 0.16, 0.03]];   // hand tubes 0.16 wide, dy 0.03: at 0.2 / 0.1 their side line showed as a 40 px tick beside the cuff (walk1)
 const PH = {   // per phase: head joints, shoulders / wrists (elbow = the middle), hips (at the waist) / knees / ankles, heel + toe of each shoe
   walk1: { ...HJ(780, 425, 365, [750, 1100], 780), shoulderN: [630, 640], wristN: [385, 1270], shoulderF: [900, 720], wristF: [1135, 1150],
     hipN: [720, 1100], kneeN: [480, 1700], ankleN: [240, 2250], hipF: [800, 1100], kneeF: [990, 1700], ankleF: [1170, 2290],
@@ -116,23 +116,23 @@ function oneKey(J, order, { arm, alias } = {}) {
   if (arm) {   // the free arm: sleeve skinned over arm + forearm, hand (and a held envelope) on the wrist bone
     Object.assign(bones, { ["arm" + arm]: ["torso", "shoulder" + arm], ["fore" + arm]: ["arm" + arm, "elbow" + arm], ["hand" + arm]: ["fore" + arm, "wrist" + arm] });
     Object.assign(bind, { ["sleeve" + arm]: ["arm" + arm, "fore" + arm, 0.22], ["hand" + arm]: "hand" + arm });
-    if (order.includes("envelope") && arm === "N") bind.envelope = "handN";
+    if (order.includes("envelope")) bind.envelope = "hand" + arm;   // the held envelope rides on the reaching hand (kneel: handF, take: handN)
     joints["elbow" + arm] ??= mid(J["shoulder" + arm], J["wrist" + arm]);
     hidden.push(["sleeve" + arm, "shoulder" + arm, 0.3, -0.1], ["hand" + arm, "wrist" + arm, 0.2, 0.1]);
   }
   return { jointsPx: joints, bones, bind, hidden, order, ...(alias ? { alias: { legN: "leg", bootN: "boot" }, clones: { legF: ["leg", 0], bootF: ["boot", 0] } } : {}), colorGroups: {} };
 }
-RIG.stair = oneKey({ ...HJ(770, 425, 400, [600, 1150], 650), shoulderN: [500, 700], elbowN: [350, 1060], wristN: [300, 1370] },
+RIG.stair = oneKey({ ...HJ(770, 425, 400, [600, 1150], 650), shoulderN: [545, 700], elbowN: [350, 1060], wristN: [310, 1375] },   // joints re-read on the panel (5c: the shoulder is the top of the sleeve cap, arm 1.95 H)
   ["legN", "bootN", "legF", "bootF", "handN", "sleeveN", "handF", "sleeveF", "band", "vest", "neck", "collar", "hair", "ear", "earring", "face"], { arm: "N" });
-RIG.kneel = oneKey(HJ(950, 440, 425, [450, 1400], 800),
-  ["legN", "bootN", "legF", "bootF", "envelope", "handF", "sleeveF", "band", "vest", "sleeveN", "handN", "neck", "collar", "hair", "ear", "earring", "face"]);
+RIG.kneel = oneKey({ ...HJ(950, 440, 425, [450, 1400], 800), shoulderF: [1040, 625], elbowF: [1180, 960], wristF: [1400, 1140] },   // the reaching (far) arm, read off the panel: a pull-back rotates it about the shoulder
+  ["legN", "bootN", "legF", "bootF", "envelope", "handF", "sleeveF", "band", "vest", "sleeveN", "handN", "neck", "collar", "hair", "ear", "earring", "face"], { arm: "F" });
 RIG.umbrella = oneKey({ ...HJ(700, 770, 365, [520, 1450], 600), shoulderN: [400, 950], elbowN: [300, 1330], wristN: [235, 1740] },
   ["umbrella", "legN", "bootN", "legF", "bootF", "handN", "sleeveN", "handF", "sleeveF", "band", "vest", "neck", "collar", "hair", "ear", "earring", "face"], { arm: "N" });
 RIG.desk = oneKey(HJ(520, 470, 440, [450, 1600], 450),
   ["bootF", "bootN", "legN", "handF", "sleeveF", "band", "vest", "sleeveN", "handN", "neck", "collar", "hair", "ear", "earring", "face"]);
 RIG.carry = oneKey(HJ(520, 457, 425, [450, 1500], 450),
   ["legN", "bootN", "legF", "bootF", "sleeveF", "vest", "sleeveN", "box", "handN", "handF", "neck", "collar", "hair", "ear", "earring", "face"]);
-RIG.take = oneKey({ ...HJ(375, 445, 415, [280, 1150], 250), shoulderN: [260, 720], elbowN: [450, 1100], wristN: [790, 1040] },
+RIG.take = oneKey({ ...HJ(375, 445, 415, [280, 1150], 250), shoulderN: [245, 705], elbowN: [450, 1100], wristN: [775, 1015] },   // re-read on the panel (5c: arm 2.0 H, was 1.8)
   ["legF", "bootF", "legN", "bootN", "handF", "sleeveF", "band", "vest", "sleeveN", "envelope", "handN", "neck", "collar", "hair", "ear", "earring", "face"], { arm: "N", alias: true });
 // anchorsPx (x4 crop px of the key, read as H from the figure origin by keyInfo(drawTeller, view).anchors): same names as lean / compact.
 //   stair: rail (line, the top of the hand rail), grip (the far hand on it), treadN (the floor under the rear = N shoe), treadF (the step under the front = F shoe), step2, step3, balusters (axes)

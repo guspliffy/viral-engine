@@ -28,11 +28,11 @@
 //   WALK = { stride, cycle } in H; armSwing(t) = the arms' counter-swing to spread into the pose; walkKeyPose(t) = the old single sheet walk key ("walk").
 // Parts: legN/legF (trousers), bootN/bootF (flat shoes with the bare ankle; trace_vt and actor.mjs call the shoe part "boot"), vest, band (waist band), sleeveN/F (blouse
 // sleeve with the cuff), handN/F, collar (blouse), neck, hair, ear (earN/earF front), earring (earringN/F front), face. Hips pivot at the waist. Limbs are logged for armcheck / legcheck.
-import { makeActor } from "../../../folklore/cast/actor.mjs";
+import { actingActor } from "./face-fx.mjs";   // makeActor (folklore actor.mjs) + this cast's blink / speaking mouth / neck under-fill (face-fx.mjs)
 import { keyInfo, makeWalk } from "./lean.mjs";
 import { RIG, EXPR } from "./teller-rig.mjs";
 export { EXPR, keyInfo };
-export const drawTeller = makeActor({ dir: new URL("../trace/teller-body/", import.meta.url), RIG, EXPR, name: "teller" });
+export const drawTeller = actingActor({ dir: new URL("../trace/teller-body/", import.meta.url), RIG, EXPR, name: "teller", who: "teller" });
 export const keyAnchors = (view) => keyInfo(drawTeller, view);
 const syc = (t) => Math.sin(2 * Math.PI * t);
 // 4-key walk = limited animation from the panel's drawings walk1..walk4 (contact, down, passing, up; profile facing right): one drawing per phase (pose.view), `at` keeps the planted

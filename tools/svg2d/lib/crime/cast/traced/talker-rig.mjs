@@ -127,11 +127,13 @@ function oneKey(J, order, { arm, alias } = {}) {
   }
   return { jointsPx: joints, bones, bind, hidden, order, ...(alias ? { alias: { legN: "leg", bootN: "boot" }, clones: { legF: ["leg", 0], bootF: ["boot", 0] } } : {}), colorGroups: {} };
 }
-RIG.kneel = oneKey(HJ(930, 495, 440, [550, 1500], 800), ["legN", "bootN", "legF", "bootF", "folder", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"]);
+RIG.kneel = oneKey({ ...HJ(930, 495, 440, [550, 1500], 800), shoulderF: [1130, 650], elbowF: [1310, 950], wristF: [1570, 1110] },   // the reaching (far) arm with the folder, read off the panel: a pull-back rotates it about the shoulder
+  ["legN", "bootN", "legF", "bootF", "folder", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"], { arm: "F" });
 RIG.desk = oneKey(HJ(590, 437, 385, [520, 1450], 540), ["legF", "bootF", "legN", "bootN", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"]);
 RIG.carry = oneKey(HJ(640, 405, 375, [600, 1450], 650), ["legN", "bootN", "legF", "bootF", "jacket", "sleeveN", "box", "handN", "handF", "neck", "collar", "tie", "hair", "ear", "face"]);
-RIG.give = oneKey({ ...HJ(290, 400, 375, [200, 1450], 220), shoulderF: [440, 830], elbowF: [620, 845], wristF: [800, 850] },
+RIG.give = oneKey({ ...HJ(290, 400, 375, [200, 1450], 220), shoulderF: [190, 600], elbowF: [460, 865], wristF: [790, 850] },
   ["legN", "bootN", "legF", "bootF", "envelope", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"], { arm: "F", alias: true });
+RIG.give.hidden = RIG.give.hidden.filter((h) => h[0] !== "sleeveF");   // the shoulder is up in the body: a tube from the sleeve up to it would show beside the chest
 // anchorsPx: where the key meets the SET (not traced: desk, chair are the scene's) or a held prop, points [x, y] in x4 crop px of that key; read them as H from the figure origin with
 // keyInfo(drawTalker, view).anchors (same names as lean / compact): kneel: floor, grip + folderEnd (the folder), handRest (hand on his knee); desk: deskTop (line), handRest (far hand on the desk),
 // seatTop, chairBack, floor; carry: gripN, gripF, boxBottom, boxTop, floor; give: grip + freeEnd + envelope (line; the Teller's take envelope meets freeEnd), floor.

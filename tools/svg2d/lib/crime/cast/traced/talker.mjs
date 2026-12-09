@@ -26,11 +26,11 @@
 //   walkPose(t) -> pose for the walk key (held, small bob: see the note at the function); WALK.stride = H per half cycle
 // Parts: legN/legF (trousers), bootN/bootF (shoes; trace_vt and actor.mjs call the shoe part "boot"), jacket (hem follows the thighs), sleeveN/F (with the
 // shirt cuff), handN/F, collar (shirt), tie, neck, hair, ear (earN/earF front and back), face (skin, eyes, brows, mouth). Limbs are logged for armcheck / legcheck.
-import { makeActor } from "../../../folklore/cast/actor.mjs";
+import { actingActor } from "./face-fx.mjs";   // makeActor (folklore actor.mjs) + this cast's blink / speaking mouth / neck under-fill (face-fx.mjs)
 import { keyInfo, makeWalk } from "./lean.mjs";
 import { RIG, EXPR } from "./talker-rig.mjs";
 export { EXPR, keyInfo };
-export const drawTalker = makeActor({ dir: new URL("../trace/talker-body/", import.meta.url), RIG, EXPR, name: "talker" });
+export const drawTalker = actingActor({ dir: new URL("../trace/talker-body/", import.meta.url), RIG, EXPR, name: "talker", who: "talker" });
 // a key's origin, Hpx, joints and set / prop anchors in H from the figure origin (x right, y up): keyAnchors("give").anchors.freeEnd ...
 export const keyAnchors = (view) => keyInfo(drawTalker, view);
 const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
