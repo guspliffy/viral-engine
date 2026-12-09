@@ -54,6 +54,7 @@ const LEG_F = { b: R([[0.07, 1.72], [0.09, 1.15], [0.02, 0.30]]), w: [0.37, 0.34
 
 // ---- small geometry -------------------------------------------------------------------------------------------------------------------
 const f = (v) => Math.round(v * 10) / 10;
+const mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
 const P2 = (p) => `${f(p[0])},${f(p[1])}`;
 const poly = (pts, close = true) => "M" + pts.map(P2).join("L") + (close ? "Z" : "");
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
@@ -124,20 +125,24 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
   const uid = id ?? `rs${view[0]}${Math.round(x)}_${Math.round(y)}`;
   let cn = 0; const cid = () => `${uid}c${cn++}`;
   const u = H / 100;
-  const OW = Math.max(1.6, 0.0165 * H), IW = Math.max(1, 0.0075 * H), FW = IW, C = PAL.line;
+  // soft line (Jonny 9 Dec: "lines look still very hard"): thinner, tinted toward the colour it bounds, and a soft falloff
+  // (a wide faint pass under a narrow solid one), like the sheet's warm brushed contour
+  const OW = Math.max(1.2, 0.011 * H), IW = Math.max(0.8, 0.0052 * H), FW = IW, C = PAL.line;
+  const tint = (col) => (col && col[0] === "#" && col.length === 7 ? mixHex(col, C, 0.62) : C);
   const m = (p) => [ox + p[0] * H, oy - p[1] * H];
   const hb = (p) => m([HX0 + p[0] / 100, S - p[1] / 100]);
   const M = (pts) => pts.map(m), HB = (pts) => pts.map(hb);
-  const stroke = (d, w, extra = "") => `<path d="${d}" fill="none" stroke="${C}" stroke-width="${f(w)}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+  const stroke = (d, w, extra = "", col = C) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w * 1.7)}" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${extra}/>` +
+    `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-opacity="0.92" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
   const fill = (d, col, extra = "") => `<path d="${d}" fill="${col}"${extra}/>`;
   // a part: fill, hard shadow shapes and "inside" marks clipped to its shape, then the outline; "over" marks after the outline
   const part = (d, col, { shades = [], tone, inside = "", over = "", w = OW } = {}) => {
     const k = cid();
     return `<clipPath id="${k}"><path d="${d}"/></clipPath>` + fill(d, col) +
-      `<g clip-path="url(#${k})">${shades.map((s) => fill(s, tone)).join("")}${inside}</g>` + stroke(d, w) + over;
+      `<g clip-path="url(#${k})">${shades.map((s) => fill(s, tone)).join("")}${inside}</g>` + stroke(d, w, "", tint(tone ?? col)) + over;
   };
   // several pieces drawn as one silhouette (outline only round the union, none between the pieces)
-  const union = (ds, col, w = OW) => ds.map((d) => `<path d="${d}" fill="${C}" stroke="${C}" stroke-width="${f(2 * w)}" stroke-linejoin="round"/>`).join("") + ds.map((d) => fill(d, col)).join("");
+  const union = (ds, col, w = OW) => ds.map((d) => `<path d="${d}" fill="${tint(col)}" stroke="${tint(col)}" stroke-width="${f(2 * w)}" stroke-opacity="0.9" stroke-linejoin="round"/>`).join("") + ds.map((d) => fill(d, col)).join("");
   const o = [];
 
   // ---- floor shadow
