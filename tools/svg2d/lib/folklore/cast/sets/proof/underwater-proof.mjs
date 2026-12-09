@@ -1,5 +1,5 @@
 // Underwater proof: Mama and Resi sinking (S.sink) at three depths, camera push + pan over 4 s.
-//   node tools/svg2d/lib/folklore/cast/sets/proof/underwater-proof.mjs     writes /mnt/project-files/base-folklore/sets/kelpie-proof/underwater-sheet.png (6 frames over 4 s)
+//   node tools/svg2d/lib/folklore/cast/sets/proof/underwater-proof.mjs [--clip]     writes /mnt/project-files/base-folklore/sets/kelpie-proof/underwater-sheet.png (6 frames over 4 s); --clip also underwater-test.mp4 (4 s, 720x1280 draft)
 import { createRequire } from "node:module";
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
@@ -40,6 +40,11 @@ const page = await browser.newPage({ viewport: { width: W, height: H } });
 await page.goto("file://" + TMP + "/p.html");
 const shot = async (svg) => { await page.evaluate((v) => window.setFrame(v), svg); return page.screenshot({ type: "png" }); };
 const times = [0, 0.8, 1.6, 2.4, 3.2, 4.0];
+if (process.argv.includes("--clip")) {
+  const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "png", "-i", "-", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${TMP}/clip.mp4`], { stdio: ["pipe", "inherit", "inherit"] });
+  for (let i = 0; i < FPS * DUR; i++) { const png = await shot(frame(i / FPS)); if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once("drain", r)); }
+  ff.stdin.end(); await new Promise((r) => ff.on("close", r)); execFileSync("cp", [`${TMP}/clip.mp4`, `${OUTD}/underwater-test.mp4`]); console.log("clip", `${OUTD}/underwater-test.mp4`);
+}
 for (let i = 0; i < 6; i++) writeFileSync(`${TMP}/s-${i}.png`, await shot(frame(times[i])));
 await browser.close();
 execFileSync("python3", ["-I", "-c", `from PIL import Image

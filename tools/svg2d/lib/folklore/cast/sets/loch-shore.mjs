@@ -10,6 +10,9 @@
 //            front  reeds (1.08, over the actors, bend and sway) + the near-beach shade
 //            light  screen / multiply light over everything: moon wash (cool), dusk glow (warm), beach grade, vignette
 //            wade   S.wade({ svg, x, surfaceY, depth, height, t, id? }) -> svg string, see WADE below
+//            haze   S.haze({ x, y, w, h, t, kind: "mist" | "glint" }) -> svg string for the ACTOR GROUP, drawn BEFORE (behind) a dark figure so it reads against night water (frame px, centre x y, camera applied by the group):
+//                   mist = soft ellipse w x h, #7f86b8 at 45 %, drifting ~10 px/s side to side (use e.g. w 1080 h 300 behind the kelpie; keep it behind the figure only)
+//                   glint = a w px wide (default 420) x h tall (default 44) horizontal moon-glint streak of 7 bars that flicker and slide (screen blend), for a figure standing in the water
 //            sink   (not here: the underwater set has S.sink)
 //            shadow S.shadow(x, y, head) -> contact shadow under feet at (x, y): an ellipse stretched toward the viewer (the moon is behind them), in the actor plane
 //            A      world anchors (frame px, camera 0)
@@ -26,7 +29,9 @@
 //            Place a figure in the water at its surface y: further out = smaller y = smaller (A.water.scaleAt(y) = adult head px; a child multiplies by its ratio).
 // Light      lightAt(x, y, t, night) -> { moon, amber } 0..1 (moon = cool light from behind, amber = dusk horizon glow); figureFilter(x, y, t, night) -> a CSS filter string for an actor group
 // Layers     WebP in assets/folklore-sets/loch-shore/ (in git): sets/prep-loch-shore.sh builds them (deterministic; layers.json holds every box). The page must be allowed file:// images.
-// Living     travelling wave crests (150 seeded strokes drift with the wind, swell and fade; warm on the moon track), moon glints twinkle and drift on the track, 9 slow ring ripples, the water strips shift sideways, reeds bend (two clumps), the rowan sways a pixel or two, 5 clouds drift, stars
+// Foam      the shoreline is a lapping foam line in `mid`: 5 px #c9d2f2 at 70 %, laps up to 24 px up the stones and back every 2.6 s (phase travels along the shore), seeded breaks,
+//            over a 40 px wet band #2b2440. Water crests: 18 big ones (4 px x 60-140 px near the beach, #aab4e6, 60 % near / 30 % far, drift 14-20 px/s, fade 1.6 s) + 130 fine ones.
+// Living     travelling wave crests (148 seeded strokes drift with the wind, swell and fade; warm on the moon track), moon glints twinkle and drift on the track, 9 slow ring ripples, the water strips shift sideways, reeds bend (two clumps), the rowan sways a pixel or two, 5 clouds drift, stars
 //            are in the plate. All pure functions of t, seeded (mulberry32).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -88,18 +93,41 @@ function strips(name, cam, y0, y1, step, depth, off) {
 }
 const waterOff = (t) => (y) => { const u = uAtY(y), A_ = 1.2 + 4.2 * u; return A_ * (0.6 * Math.sin(2 * Math.PI * (y / (40 + 50 * u) - 0.45 * t)) + 0.4 * Math.sin(2 * Math.PI * (y / (22 + 26 * u) + 0.32 * t) + 1.3)); };
 // travelling wave crests (water must always visibly move, Jonny 9 Dec): seeded short light strokes that drift with the wind, swell and fade;
-// faster + bigger near the beach (perspective), warm on the moon track
-const WV = (() => { const r = rng(29); return Array.from({ length: 230 }, () => { const u = Math.pow(r(), 0.75); return { u, x0: r() * 1400, len: (16 + 80 * u) * (0.5 + r()), v: (6 + 30 * u) * (0.7 + 0.6 * r()), per: 2.4 + 3.2 * r(), ph: r(), o: 0.4 + 0.4 * r() }; }); })();
+// faster + bigger near the beach (perspective), warm on the moon track. 130 fine strokes + 18 BIG crests (Fable 9 Dec: 4 px x 60-140 px near the beach, #aab4e6, 60 % near .. 30 % far,
+// drift 14-20 px/s, fade in and out over ~1.6 s), spread over the rows so about 16 are on screen at any time.
+const WV = (() => { const r = rng(29); const fine = Array.from({ length: 130 }, () => { const u = Math.pow(r(), 0.75); return { big: 0, u, x0: r() * 1400, len: (16 + 70 * u) * (0.5 + r()), v: (6 + 22 * u) * (0.7 + 0.6 * r()), per: 2.4 + 3.2 * r(), ph: r(), o: 0.25 + 0.3 * r() }; });
+  const q = rng(61); const big = Array.from({ length: 18 }, (_, i) => { const u = 0.12 + 0.88 * (i + 0.2 + 0.6 * q()) / 18; return { big: 1, u, x0: q() * 1400, len: (28 + 112 * u) * (0.85 + 0.3 * q()), v: 14 + 6 * q(), per: 4.2 + 2.2 * q(), ph: q(), o: 0.3 + 0.3 * u }; });
+  return fine.concat(big); })();
 function waveCrests(t, n, cx) {
   let s = "";
   for (const w of WV) {
-    const y = lerp(WT + 4, SHORE - 6, w.u), x = ((w.x0 + w.v * t) % 1400) - 160, ph = frac(t / w.per + w.ph), a = Math.sin(Math.PI * ph) ** 1.5;
+    const y = lerp(WT + 4, SHORE - 6, w.u), x = ((w.x0 + w.v * t) % 1400) - 160, ph = frac(t / w.per + w.ph);
+    const a = w.big ? Math.min(1, ph * w.per / 1.6, (1 - ph) * w.per / 1.6) : Math.sin(Math.PI * ph) ** 1.5;
     if (a < 0.02) continue;
-    const onTrack = Math.exp(-(((x + w.len / 2 - A.water.track.x) / (60 + 260 * w.u)) ** 2)), L_ = w.len * (0.6 + 0.4 * a), hgt = (0.6 + 2.6 * w.u) * a;
-    const col = onTrack > 0.35 ? "#ffe9b8" : "#b4c8f4", o = w.o * a * (0.6 + 0.5 * onTrack + 0.2 * n);
-    s += `<g transform="${cx(dAtY(y))}"><path d="M${f1(x + 0.15 * L_)} ${f1(y + 1 + 1.6 * w.u)} q${f1(L_ * 0.35)} ${f1(hgt * 0.6)} ${f1(L_ * 0.7)} 0" fill="none" stroke="#0b1130" stroke-width="${f1(1 + 2.2 * w.u)}" stroke-linecap="round" opacity="${f3(Math.min(0.6, 0.8 * o))}"/><path d="M${f1(x)} ${f1(y)} q${f1(L_ / 2)} ${f1(-hgt)} ${f1(L_)} 0" fill="none" stroke="${col}" stroke-width="${f1(0.8 + 1.8 * w.u)}" stroke-linecap="round" opacity="${f3(Math.min(0.85, o))}" style="mix-blend-mode:screen"/></g>`;
+    const onTrack = Math.exp(-(((x + w.len / 2 - A.water.track.x) / (60 + 260 * w.u)) ** 2)), L_ = w.len * (0.6 + 0.4 * a), hgt = (0.6 + 2.6 * w.u) * a, sw = w.big ? 1.2 + 2.8 * w.u : 0.8 + 1.8 * w.u;
+    const col = onTrack > 0.35 ? "#ffe9b8" : "#aab4e6", o = w.big ? w.o * a * (0.85 + 0.15 * n) : w.o * a * (0.6 + 0.5 * onTrack + 0.2 * n);
+    s += `<g transform="${cx(dAtY(y))}"><path d="M${f1(x + 0.15 * L_)} ${f1(y + 1 + 1.6 * w.u)} q${f1(L_ * 0.35)} ${f1(hgt * 0.6)} ${f1(L_ * 0.7)} 0" fill="none" stroke="#0b1130" stroke-width="${f1(sw + 1.2 * w.u)}" stroke-linecap="round" opacity="${f3(Math.min(0.6, 0.8 * o))}"/><path d="M${f1(x)} ${f1(y)} q${f1(L_ / 2)} ${f1(-hgt)} ${f1(L_)} 0" fill="none" stroke="${col}" stroke-width="${f1(sw)}" stroke-linecap="round" opacity="${f3(Math.min(0.85, o))}" style="mix-blend-mode:screen"/></g>`;
   }
   return s;
+}
+// lapping foam along the shoreline (frame px, actor plane): 5 px #c9d2f2 at 70 %, up to 24 px up the stones and back in 2.6 s, the phase travels along the shore, seeded breaks (a segment of ~36 px is
+// missing on some laps), plus a 40 px wet band #2b2440 that breathes with the lap. Pure function of t.
+const FOAM_PER = 2.6, SEG = 36, hash01 = (i, c) => { let h = Math.imul(i * 374761393 + c * 668265263 + 12345, 1274126177); h ^= h >>> 13; h = Math.imul(h, 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const lapAt = (x, t) => { const ph = t / FOAM_PER + 0.0009 * x + 0.07 * Math.sin(x / 130); return { ph, lap: 0.5 - 0.5 * Math.cos(2 * Math.PI * ph) }; };
+const lapAmp = (x) => 24 * (0.86 + 0.14 * Math.sin(x / 120 + 1));
+function foam(t) {
+  let line = "", wet = "";
+  const x0 = -60, x1 = W + 60;
+  const pts = []; for (let x = x0; x <= x1; x += 18) { const { lap } = lapAt(x, t); pts.push([x, A.water.shoreY(x) + 16 + 24 * (0.55 + 0.45 * lap)]); }
+  wet = `<path d="M${x0} ${SHORE - 2} L${x1} ${SHORE - 2} ${pts.slice().reverse().map(([x, y]) => `L${x} ${f1(y)}`).join(" ")}Z" fill="url(#lw-wet)"/>`;
+  for (let x = x0; x < x1; x += SEG) {
+    const xm = x + SEG / 2, { ph: pm } = lapAt(xm, t), cyc = Math.floor(pm), i = Math.round((x - x0) / SEG);
+    if (hash01(i, cyc) < 0.24) continue;
+    let d = "", env = 0;
+    for (let k = 0; k <= 3; k++) { const xp = x + k * SEG / 3, { ph, lap } = lapAt(xp, t), y = A.water.shoreY(xp) + lapAmp(xp) * lap + 1.5 * Math.sin(xp / 17 + 3 * t); d += `${k ? "L" : "M"}${f1(xp)} ${f1(y)} `; env += Math.sin(Math.PI * Math.min(1, Math.max(0, ph - cyc))) ** 0.5 / 4; }
+    line += `<path d="${d}" fill="none" stroke="#c9d2f2" stroke-width="5" stroke-linecap="round" opacity="${f3(0.7 * env)}"/>`;
+  }
+  return wet + line;
 }
 // reeds / tree bend: 0 at the root y, grows to the tip like a bending stalk
 const bendOff = (rootY, topY, amp, t, ph, f1_ = 0.23) => (y) => { const u = clamp((rootY - y) / (rootY - topY)); return amp * Math.pow(u, 1.6) * (Math.sin(2 * Math.PI * f1_ * t + ph) + 0.35 * Math.sin(2 * Math.PI * f1_ * 2.3 * t + ph * 2.1)); };
@@ -109,6 +137,8 @@ export const defs = `<defs>
 <radialGradient id="lw-shad"><stop offset="0" stop-color="#04081a" stop-opacity="0.78"/><stop offset="0.6" stop-color="#04081a" stop-opacity="0.42"/><stop offset="1" stop-color="#04081a" stop-opacity="0"/></radialGradient>
 <radialGradient id="lw-amber" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff9a3c" stop-opacity="1"/><stop offset="0.45" stop-color="#ff7a30" stop-opacity="0.5"/><stop offset="1" stop-color="#ff6a28" stop-opacity="0"/></radialGradient>
 <radialGradient id="lw-moon" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#a9c2ff" stop-opacity="1"/><stop offset="0.5" stop-color="#7f9cf0" stop-opacity="0.4"/><stop offset="1" stop-color="#6a88e0" stop-opacity="0"/></radialGradient>
+<radialGradient id="lw-mistg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#7f86b8" stop-opacity="1"/><stop offset="0.55" stop-color="#7f86b8" stop-opacity="0.7"/><stop offset="1" stop-color="#7f86b8" stop-opacity="0"/></radialGradient>
+<linearGradient id="lw-wet" gradientUnits="userSpaceOnUse" x1="0" y1="${SHORE - 2}" x2="0" y2="${SHORE + 44}"><stop offset="0" stop-color="#2b2440" stop-opacity="0.75"/><stop offset="0.6" stop-color="#2b2440" stop-opacity="0.45"/><stop offset="1" stop-color="#2b2440" stop-opacity="0"/></linearGradient>
 <radialGradient id="lw-glint"><stop offset="0" stop-color="#fff3c8" stop-opacity="1"/><stop offset="0.5" stop-color="#ffe6a0" stop-opacity="0.6"/><stop offset="1" stop-color="#ffdc90" stop-opacity="0"/></radialGradient>
 <radialGradient id="lw-vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.55" stop-color="#02040c" stop-opacity="0"/><stop offset="1" stop-color="#02040c" stop-opacity="0.55"/></radialGradient>
 <linearGradient id="lw-nearshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05081a" stop-opacity="0"/><stop offset="1" stop-color="#05081a" stop-opacity="0.38"/></linearGradient>
@@ -142,7 +172,7 @@ export function lochShoreSet({ t = 0, cam = {}, night = 1 } = {}) {
    <rect x="-40" y="0" width="${W + 80}" height="${SHORE}" fill="#8da0d8" opacity="${f3(0.34 * n)}" style="mix-blend-mode:multiply"/></g>`;
   back += gl + waveCrests(t, n, cx) + rp + grade;
   // beach = the actor plane
-  const mid = `<g transform="${cx(DEPTH.beach)}">${img("beach")}</g>`;
+  const mid = `<g transform="${cx(DEPTH.beach)}">${img("beach")}${foam(t)}</g>`;
   // front: reeds (two clumps bend with their own phase) + near shade
   const ra = L.reedsA, rb = L.reedsB;
   let front = strips("reedsA", cam, ra.y, ra.y + ra.h, 14, () => DEPTH.reeds, bendOff(ra.baseY, ra.y, 7, t, 0.5, 0.21))
@@ -184,5 +214,12 @@ export function lochShoreSet({ t = 0, cam = {}, night = 1 } = {}) {
     const under = `<g mask="url(#${ID}m)"><g filter="url(#${ID}f)">${Array.from({ length: bands }, (_, k) => `<g clip-path="url(#${ID}b${k})"><use href="#${ID}" transform="translate(${f1(wob(k))} 0)"/></g>`).join("")}</g></g>`;
     return `<g>${defsW}${dark}${back_}<use href="#${ID}" clip-path="url(#${ID}a)"/>${under}${front_}</g>`;
   }
-  return { back, mid, front, light, A, wade, wadeDepth, wadeFeet, shadow };
+  // haze: see the header. Pure function of t.
+  const haze = ({ x, y, w = 420, h = 44, t: tt = t, kind = "mist" } = {}) => {
+    if (kind === "glint") return `<g style="mix-blend-mode:screen">${Array.from({ length: 7 }, (_, i) => { const r = rng(2200 + i), u = (i - 3) / 3.5, ww = w * (1 - 0.45 * Math.abs(u)) * (0.7 + 0.3 * r()), fl = 0.5 + 0.5 * Math.sin(2 * Math.PI * (tt / (0.8 + 0.6 * r()) + r()));
+      return `<ellipse cx="${f1(x + (r() - 0.5) * 0.12 * w + 5 * Math.sin(2 * Math.PI * tt / (2.4 + 2 * r()) + 6 * r()))}" cy="${f1(y + u * h / 2)}" rx="${f1(ww / 2)}" ry="${f1(Math.max(2.5, h / 14))}" fill="url(#lw-glint)" opacity="${f3((0.45 + 0.4 * fl) * (0.5 + 0.5 * n))}"/>`; }).join("")}</g>`;
+    const dx = 18 * Math.sin(2 * Math.PI * 0.09 * tt + x * 0.01), br = 0.9 + 0.1 * Math.sin(2 * Math.PI * 0.13 * tt + 1.3);
+    return `<ellipse cx="${f1(x + dx)}" cy="${f1(y)}" rx="${f1(w / 2)}" ry="${f1(h / 2)}" fill="url(#lw-mistg)" opacity="${f3(0.45 * br)}"/>`;
+  };
+  return { back, mid, front, light, haze, A, wade, wadeDepth, wadeFeet, shadow };
 }

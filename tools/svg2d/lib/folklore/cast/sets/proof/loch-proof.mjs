@@ -20,7 +20,7 @@ const LJ = JSON.parse(readFileSync(ASSET + "layers.json"));
 // the cast: Resi on the beach, kids = Resi's drawing in three colourways (look variants), each placed so the feet are at surfaceY + depth
 const KID = [
   { name: "knee", x: 760, surf: 1226, depth: "knee", filt: "hue-rotate(14deg) brightness(1.08)", view: "front" },
-  { name: "waist", x: 300, surf: 1120, depth: "waist", filt: "hue-rotate(-16deg) saturate(1.1)", view: "front" },
+  { name: "waist", x: 450, surf: 1120, depth: "waist", filt: "hue-rotate(-16deg) saturate(1.1)", view: "front" },
   { name: "chest", x: 860, surf: 1050, depth: "chest", filt: "hue-rotate(28deg) saturate(0.85) brightness(0.92)", view: "front" },
   { name: "chin", x: 600, surf: 960, depth: "chin", filt: "sepia(0.3) hue-rotate(-8deg)", view: "front" },
 ];
@@ -30,6 +30,7 @@ function frame(t, night, camT) {
   const rY = 1600, rH = 0.86 * A.ground.scaleAt(rY), rX = 250;
   const resi = drawResi({ view: "tq", x: rX, y: rY, H: rH, flip: -1, pose: { ground: true, blink: 0 }, id: "resi" });
   let act = `<g style="filter:${figureFilter(rX, rY, t, night)}">${S.shadow(rX, rY, rH)}${resi}</g>`;
+  act += S.haze({ x: 600, y: 975, w: 420, h: 44, t, kind: "glint" }) + S.haze({ x: 560, y: 1060, w: 700, h: 200, t, kind: "mist" });   // haze demo: a glint streak behind the chin child, a mist band behind the far waders
   for (const k of KID) {
     const H_ = 0.86 * A.water.scaleAt(k.surf), height = 4.8 * H_, dp = S.wadeDepth(k.depth, height), feet = S.wadeFeet(k.surf, k.depth, height);
     const fig = drawResi({ view: k.view, x: k.x, y: feet, H: H_, pose: { ground: true, blink: 0 }, id: "k" + k.name });

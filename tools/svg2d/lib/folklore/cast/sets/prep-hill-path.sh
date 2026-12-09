@@ -11,3 +11,4 @@ from PIL import Image
 Image.open('$WORK/x4.png').convert('RGB').resize((2160,3840),Image.LANCZOS).save('$WORK/plate-2160x3840.png')"
 }
 WORK="$WORK" python3 -I "$(dirname "$0")/prep-hill-path-layers.py"
+python3 -I "$(dirname "$0")/fix-hill-moon.py" "$(dirname "$0")/../../../../../../assets/folklore-sets/hill-path"   # moon moved over the water streak
