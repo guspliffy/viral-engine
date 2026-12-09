@@ -104,6 +104,11 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 - Reuse sets, props, side people and light from earlier folklore videos when they fit the story; the creature and
   what the story needs new are designed new (Fable designs people and creatures, Opus sets and light).
 
+- Stock cast (recipe A, Jonny 9 Dec 2026): every person is drawn in code from the stock cast in
+  `tools/svg2d/lib/folklore/stock/` (child, woman, man, elder on folkFigure, Lechuza look). A video makes its people with
+  `makeStock(kind, { owner, head, hair, face, garment, palette })` (new identity only, never a new body or redraw) and moves
+  them only with the approved actions in `stock/ACTIONS.md`. A new action or slot joins the stock with its own proof board.
+
 ## 6. Sound, voice, captions
 
 - Music from 0.0, one score per film levelled once: a recorded-sounding orchestra that fits the legend's country and the mood; never synth
@@ -135,6 +140,10 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   fixed or marked "intended: <why>"; preflight-clean is not glitch-free, and a known glitch is never shown silently.
   A builder's FIXED names its strip frame; a glitch Jonny reports is described back (time, what, why), fixed, and
   shown in a before/after strip.
+- Recipe A per video (Jonny 9 Dec 2026, target 2-3 % of his week): the legend's look module (Lechuza way: one lib, beat
+  colour moods); people = stock cast + new identity only; the monster from a Codex sheet coded by one Opus builder on a
+  creatures skeleton, one Fable check; limbgate + armcheck/legcheck `--every 0.1` + facecheck at 0 before the render;
+  one check pass, one fix pass, 2 threads.
 - Fable checks the combined design sheets once, side by side with the reference sheets; "below Lechuza" is a FIX.
 
 ## 8. Delivery

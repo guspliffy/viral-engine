@@ -15,7 +15,7 @@ const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 const capReach = (sh, at, La, f = 0.97) => { const dd = sub(at, sh), l = len(dd); return l > f * La ? add(sh, mul(dd, f * La / l)) : at; };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 // per person (DESIGN 4): walk / run cycle T (s), step (fraction of the leg = P.hip), blink times; the elder hobbles instead of running.
-// Round 5a: run arm swing about half (was [22, -28] / [16, -20]): swing plus body speed moved the wrists 80-90 px per 1/12 s
+// Fix pass (9 Dec): runs pump their own arms (pump, elbow 95) at T 22-26 f; slower cycles keep ARM_POP under 60 px at k 84-95
 const KIND = {
   child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 22 / 30, step: 0.45, stance: 0.15, ahead: 0.08, arm: [0, 0], pump: [-13, 32], elbow: 95, lean: 12, clear: 0.24, hand: "open" }, turn: 0.4 },
   woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 24 / 30, step: 0.45, stance: 0.16, ahead: 0.08, arm: [0, 0], pump: [-13, 32], elbow: 95, lean: 12, clear: 0.24, hand: "open" }, turn: 0.45 },
