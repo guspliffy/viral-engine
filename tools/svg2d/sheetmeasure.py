@@ -36,12 +36,59 @@ CFG = {
   }),
 }
 
+
+# ---- the other three views (SHEET-RIG-PLAN step 2b): same part names and point counts as the front; hidden parts = a collapsed placeholder.
+# parts: name -> (draw z, None, [seed polylines in crop px]);  hidden: name -> z;  barriers: polylines drawn as walls in the watershed (skin/skin joins that have no line on the sheet)
+CFG["lean-3q"] = dict(view="threeQuarter", yaw_hint=None, box=(597, 266, 730, 610), shadow_y=300, vapex=None, ears=(), flip=False, ear_at={"earR": (53, 36), "earL": (84, 36)},
+  parts={
+   "shoeR": (0, None, [[45, 328], [60, 330]]), "shoeL": (0, None, [[85, 326], [100, 330]]),
+   "trouserR": (1, None, [[45, 215], [44, 270], [52, 300]]), "trouserL": (2, None, [[86, 200], [80, 270], [84, 300], [84, 148]]),
+   "handR": (9, None, [[35, 190], [38, 198]]), "handL": (9, None, [[100, 190], [100, 196]]),
+   "cuffR": (8, None, [[28, 176], [36, 176]]), "cuffL": (8, None, [[102, 176], [106, 175]]),
+   "neck": (4, None, [[70, 56], [70, 64]]),
+   "shirt": (5, None, [[78, 110], [82, 130], [58, 66], [88, 76]]),
+   "jacketR": (6, None, [[56, 120], [52, 140], [50, 100], [48, 85]]), "jacketR#b": (6, None, [[58, 80], [63, 90], [67, 102], [71, 116], [74, 128]]), "jacketR#c": (6, None, [[48, 168], [66, 172]]), "jacketL": (6, None, [[88, 120], [88, 150], [86, 80]]),
+   "sleeveR": (7, None, [[30, 110], [30, 150], [34, 95]]), "sleeveL": (5.5, None, [[100, 100], [102, 130], [100, 160]]),
+   "head": (10, None, [[68, 28], [70, 40]]),
+  }, hidden={"earL": 9.5, "earR": 9.5}, barriers=[])
+
+CFG["lean-profile"] = dict(view="profile", box=(872, 266, 996, 610), shadow_y=300, vapex=None, ears=(), flip=False, ear_at={"earR": (55, 37), "earL": (55, 37)},
+  parts={
+   "shoeR": (0, None, [[50, 325], [75, 328]]), "shoeL": (-1, None, [[86, 326]]),
+   "trouserR": (1, None, [[45, 230], [50, 280], [60, 200], [70, 300]]),
+   "handR": (9, None, [[58, 190], [58, 198]]), "cuffR": (8, None, [[52, 175], [62, 175]]),
+   "neck": (4, None, [[56, 52], [58, 60]]),
+   "shirt": (5, None, [[55, 64], [66, 70], [74, 80]]),
+   "jacketR": (6, None, [[72, 110], [74, 130], [72, 150]]), "jacketR#b": (6, None, [[33, 165]]), "jacketR#c": (6, None, [[75, 165]]),
+   "sleeveR": (7, None, [[48, 110], [50, 140], [45, 160], [50, 85]]),
+   "head": (10, None, [[62, 25], [65, 38]]),
+  }, hidden={"trouserL": 2, "handL": 9, "cuffL": 8, "jacketL": 6, "sleeveL": 5.5, "earL": 9.5, "earR": 9.5}, barriers=[[[48, 47], [58, 52], [67, 57]]])
+CFG["lean-back"] = dict(view="back", box=(1137, 266, 1270, 610), shadow_y=300, vapex=None, ears=(), flip=True, ear_at={"earL": (48, 38), "earR": (84, 38)},
+  parts={
+   "shoeL": (0, None, [[40, 328], [48, 326]]), "shoeR": (0, None, [[85, 328], [92, 326]]),
+   "trouserL": (1, None, [[45, 220], [45, 280], [45, 310], [45, 190]]), "trouserR": (1, None, [[85, 220], [85, 280], [85, 310], [85, 190]]),
+   "handL": (9, None, [[22, 190], [23, 198]]), "handR": (9, None, [[108, 190], [107, 198]]),
+   "cuffL": (8, None, [[15, 176], [25, 176]]), "cuffR": (8, None, [[100, 176], [112, 176]]),
+   "neck": (4, None, [[65, 50], [65, 56]]), "shirt": (5, None, [[60, 58.5], [70, 58.5]]),
+   "jacketL": (6, None, [[55, 100], [52, 140], [55, 170]]), "jacketR": (6, None, [[75, 100], [78, 140], [75, 170]]),
+   "sleeveL": (7, None, [[17, 100], [18, 125], [14, 150]]), "sleeveR": (7, None, [[113, 100], [112, 125], [116, 150]]),
+   "head": (10, None, [[65, 25], [65, 35]]),
+  }, hidden={"earL": 9.5, "earR": 9.5}, barriers=[[[47, 46], [65, 50], [83, 46]], [[65, 56], [65, 180]]])
+
 SMOOTH = {'head': (9.0, 999), 'neck': (8.0, 999)}   # part: (gaussian sigma in 4x px, corner threshold deg): the head and neck are one smooth curve, no corners (the ears are bumps, not corners)
+
+def flipcfg(cfg):
+    """the back view is measured mirrored (so the character's right is on the left, like the front, and a clockwise walk visits the same body places): seeds/barriers/vapex mirrored."""
+    if not cfg.get("flip"): return cfg
+    W = cfg["box"][2] - cfg["box"][0]; f = lambda pl: [[W - 1 - x, y] for x, y in pl]
+    c2 = dict(cfg); c2["parts"] = {k: (v[0], v[1], f(v[2])) for k, v in cfg["parts"].items()}; c2["barriers"] = [f(b) for b in cfg.get("barriers", [])]
+    return c2
 
 def load(cfg):
     im = cv2.imread(SHEET)
     x0, y0, x1, y1 = cfg["box"]
     c = im[y0:y1, x0:x1]
+    if cfg.get("flip"): c = cv2.flip(c, 1)
     c4 = cv2.resize(c, None, fx=S4, fy=S4, interpolation=cv2.INTER_CUBIC)
     lab = cv2.cvtColor(c4, cv2.COLOR_BGR2LAB).astype(np.float32)
     return c, c4, lab
@@ -77,6 +124,9 @@ def watershed_parts(lab, fg, cfg):
             cv2.line(markers, tuple(int(v) for v in a), tuple(int(v) for v in b), i + 1, S4 * 2)
         for p in pts: cv2.circle(markers, tuple(int(v) for v in p), S4 * 2, i + 1, -1)
     markers[~fg] = 0
+    for pl in cfg.get("barriers", []):   # walls for joins that have no line on the sheet (skin on skin): a ridge the flood cannot cross cheaply
+        wall = np.zeros(L.shape, np.uint8); pp = (np.array(pl, np.float32) * S4 + S4 / 2).astype(np.int32)
+        cv2.polylines(wall, [pp.reshape(-1, 1, 2)], False, 1, S4 * 2); elev = elev + 1500.0 * wall; markers[wall > 0] = 0
     ws = segmentation.watershed(elev, markers, mask=fg)
     return ws, names, elev
 
@@ -450,9 +500,475 @@ def fit_prop(o):
                 shoulderJ={S: [round(sj[S][0], 3), round(sj[S][1], 3)] for S in "LR"}, elbowRatio=round(ratio, 3), hemY={S: round(float(hemy[S]), 3) for S in "LR"})
     return P, rest
 
+# ======================================================================================================================================
+# step 2b: the other views. Every part keeps the FRONT's name and point count; point i is the same body place in every view (matched by landmarks):
+#   anchors per part (in walk order): 'top' = the top-most point (flat tops: the left corner), then the outermost point at fixed fractions of the part's height on the
+#   screen-right chain (top -> bottom), 'bot' = the lowest point (flat bottoms: the right corner), then the outermost points on the left chain going back up. The front's own
+#   points give the count of points between two anchors; the new view is resampled with the same counts between ITS anchors (corners found in the view are kept as points).
+#   The walk is clockwise on screen for the front, 3/4 and profile (all face right); the back is measured mirrored so the same walk visits the same body places (stored counter-clockwise on screen).
+LEVELS = {"shoe": [0.5], "trouser": [0.2, 0.4, 0.6, 0.8], "hand": [0.3, 0.6], "cuff": [0.5], "neck": [0.3, 0.6], "shirt": [0.25, 0.5, 0.75], "jacket": [0.2, 0.4, 0.6, 0.8],
+          "sleeve": [0.2, 0.4, 0.6, 0.8], "head": [0.25, 0.5, 0.75], "ear": [0.5]}
+def levels_of(nm): return LEVELS[nm.rstrip("LR")] if nm.rstrip("LR") in LEVELS else LEVELS[[k for k in LEVELS if nm.startswith(k)][0]]
+
+def anchors_on(P, levels):
+    """P: closed clockwise polyline (screen coords, y down, any spacing). -> (names, index list) in walk order starting at 'top'. Indices are into P and increase."""
+    n = len(P); t = int(np.argmin(P[:, 1] + 1e-3 * P[:, 0])); Q = np.roll(P, -t, 0)
+    b = int(np.argmax(Q[:, 1] - 1e-3 * Q[:, 0])); ymin, ymax = Q[0, 1], Q[b, 1]; ext = ymax - ymin; band = max(0.012 * ext, 1e-6)
+    names, idx = ["top"], [0]; prev = 0
+    for f in levels:
+        yl = ymin + f * ext; cand = [i for i in range(prev + 1, b) if abs(Q[i, 1] - yl) <= band]
+        i = max(cand, key=lambda i: Q[i, 0]) if cand else min(prev + 1, b - 1)
+        names.append("R%.2f" % f); idx.append(i); prev = i
+    names.append("bot"); idx.append(b); prev = b
+    for f in levels[::-1]:
+        yl = ymin + f * ext; cand = [i for i in range(prev + 1, n) if abs(Q[i, 1] - yl) <= band]
+        i = min(cand, key=lambda i: Q[i, 0]) if cand else min(prev + 1, n - 1)
+        names.append("L%.2f" % f); idx.append(i); prev = i
+    return names, [(i + t) % n for i in idx], t
+
+def front_counts(fpts, levels):
+    """the front's anchors on its own vertices -> (names kept, run counts). fpts: hh coords (y up) of the front part, as stored."""
+    P = np.array(fpts, float) * [1, -1]; n = len(P)
+    sub = 8; dense = np.vstack([P[i] + (P[(i + 1) % n] - P[i]) * np.arange(sub)[:, None] / sub for i in range(n)])
+    names, di, t = anchors_on(dense, levels)
+    v = [int(round(i / sub)) % n for i in di]; v[0] = 0     # the stored walk starts at its top-most point
+    keep = [0]
+    for k in range(1, len(v)):
+        if v[k] > v[keep[-1]] and v[k] < n: keep.append(k)
+    names = [names[k] for k in keep]; v = [v[k] for k in keep]
+    cnt = [(v[k + 1] if k + 1 < len(v) else n) - v[k] for k in range(len(v))]
+    return names, v, cnt
+
+def smooth_dense(raw, sigma, win, thr):
+    """raw contour -> (dense 1-px clockwise polyline smoothed per corner run, corner indices into it)"""
+    p = uniform(raw, 1.0)
+    if signed_area(p) < 0: p = p[::-1]
+    cidx, ang = corners_of(gsmooth(p, 2.0), win, thr); n = len(p); ps = gsmooth(p, sigma)
+    if cidx:
+        ps = p.copy()
+        for j, c in enumerate(cidx):
+            d = cidx[(j + 1) % len(cidx)]; idx = [(c + t) % n for t in range(((d - c) % n or n) + 1)]; seg = p[idx]
+            if len(seg) > 6:
+                sm = gsmooth(seg, sigma, closed=False); sm[0] = seg[0]; sm[-1] = seg[-1]; ps[idx] = sm
+    return ps, cidx, ang
+
+def fit_matched(raw, fpts, levels, sigma, thr, hh4f, win=10):
+    """raw contour (4x px, y down) -> (pts Nx2 in 4x px, corner flags, anchor names). N and the run counts come from the front's stored points."""
+    ps, cidx, ang = smooth_dense(raw, sigma, win, thr); n = len(ps)
+    names, vf, cnt = front_counts(fpts, levels)
+    nm2, ia, t = anchors_on(ps / hh4f, levels); amap = dict(zip(nm2, ia)); ia = [amap[k] for k in names]
+    top = ia[0]; ps = np.roll(ps, -top, 0); cidx = sorted([(c - top) % n for c in cidx]); ang = np.roll(ang, -top)
+    ia = [(i - top) % n for i in ia]
+    for k in range(1, len(ia)):   # anchors strictly increasing along the walk
+        if ia[k] <= ia[k - 1] + 1: ia[k] = ia[k - 1] + 2
+    ia = [min(i, n - 2 * (len(ia) - k)) for k, i in enumerate(ia)]
+    pp = np.vstack([ps, ps[:1]]); s = np.arange(n + 1, dtype=float); out, fl = [], []
+    for k, c in enumerate(cnt):
+        a = float(ia[k]); b = float(ia[k + 1]) if k + 1 < len(ia) else float(n)
+        inner = [q for q in cidx if a + 3 < q < b - 3]
+        inner = sorted(sorted(inner, key=lambda q: -ang[q])[:max(0, c - 1)])
+        bnd = [a] + [float(q) for q in inner] + [b]; ln = np.diff(bnd); m = np.ones(len(ln), int); extra = c - len(ln)
+        if extra > 0:
+            share = extra * ln / ln.sum(); add = np.floor(share).astype(int); rem = extra - add.sum()
+            for j in np.argsort(-(share - add))[:rem]: add[j] += 1
+            m = m + add
+        for j in range(len(ln)):
+            for i in range(m[j]):
+                tt = bnd[j] + ln[j] * i / m[j]
+                out.append([np.interp(tt, s, pp[:, 0]), np.interp(tt, s, pp[:, 1])])
+                isc = i == 0 and (j > 0 or any(abs(bnd[j] - q) <= 4 for q in cidx) or any(abs(bnd[j] + n - q) <= 4 for q in cidx))
+                fl.append(bool(isc))
+    return np.array(out), fl, names
+
+def rowfill(m, y0, y1):
+    for y in range(y0, y1):
+        xs = np.nonzero(m[y])[0]
+        if len(xs): m[y, xs.min():xs.max() + 1] = True
+    return m
+
+def measure_x(name, doc):
+    """measure one of the other views (CFG[name]); returns the view dict (+ private masks). Same part names / point counts as doc['views']['front']."""
+    cfg0 = CFG[name]; cfg = flipcfg(cfg0); fr = doc["views"]["front"]; K = fr["landmarks"]["hh4"]; flip = bool(cfg.get("flip"))
+    c, c4, lab = load(cfg); fg, paper, d = foreground(lab, cfg); H4, W4 = fg.shape
+    r, lw4, dt, minL = ridge_offset(lab, fg)
+    ws, keys, elev = watershed_parts(lab, fg, cfg); core = dt > r; L = lab[..., 0]
+    base = lambda k: k.split("#")[0]
+    names = []
+    for k in keys:
+        if base(k) not in names: names.append(base(k))
+    M = {}; wsb = np.zeros(ws.shape, np.int32)
+    for i, k in enumerate(keys):
+        m = largest((ws == i + 1) & core, 2); m = morphology.closing(m, morphology.disk(2)) & core
+        M[base(k)] = M.get(base(k), np.zeros_like(m)) | m; wsb[ws == i + 1] = names.index(base(k)) + 1
+    if name != "lean-back":   # the dark lapel edge / jacket pixels the flood gave to the shirt go back to the nearest jacket piece (the shirt is cream; anything much darker is jacket)
+        Lsm_ = cv2.GaussianBlur(L, (0, 0), 2.5); mv = M["shirt"] & (Lsm_ < np.median(Lsm_[M["shirt"]]) - 60)
+        mv = morphology.opening(mv, morphology.disk(1)); js = [q for q in ("jacketR", "jacketL") if q in M]
+        dd = [cv2.distanceTransform((~M[q]).astype(np.uint8), cv2.DIST_L2, 5) for q in js]
+        for i_, q in enumerate(js): M[q] = M[q] | (mv & (dd[i_] <= np.min(dd, axis=0)))
+        M["shirt"] = largest(M["shirt"] & ~mv, 2) & core
+    # ---- head / ears
+    hd0 = M["head"]; ears = {}; sides = cfg.get("ears", ())
+    hy0 = np.nonzero(hd0)[0]; crown0, chin0 = hy0.min(), hy0.max()
+    if sides and cfg.get("ear_open"):   # small ears flush with the skull (back): the skull = the head mask opened with a disk wider than the ear's bump, outside the ear band the mask is kept
+        hd1 = morphology.opening(hd0, morphology.disk(cfg["ear_open"])); rr_ = np.arange(hd0.shape[0]); fr_ = (rr_ - crown0) / float(chin0 - crown0)
+        keep_ = ((fr_ < 0.36) | (fr_ > 0.86))[:, None]; hd1 = np.where(keep_, hd0, hd1)
+        lb_ = measure.label(hd0 & ~morphology.opening(hd1, morphology.disk(2)), connectivity=1)
+        for j in sorted(range(1, lb_.max() + 1), key=lambda j: -(lb_ == j).sum())[:len(sides)]:
+            e_ = lb_ == j
+            if e_.sum() < 150: continue
+            ex = np.nonzero(e_)[1].mean(); ears["earL" if ex > np.nonzero(hd1)[1].mean() else "earR"] = morphology.dilation(e_, morphology.disk(9)) & hd0 | e_
+        M["head"] = hd1
+    elif sides:
+        rows = np.arange(crown0 + 4, chin0 - 4); hd1 = np.zeros_like(hd0); fit = {}
+        for sd in sides:
+            ext = np.array([(np.nonzero(hd0[rr])[0].max() if sd > 0 else np.nonzero(hd0[rr])[0].min()) for rr in rows], float)
+            frac = (rows - crown0) / float(chin0 - crown0); use = (frac < 0.40) | (frac > 0.86)
+            for _ in range(4):
+                k_ = np.polyfit(rows[use], ext[use], 5); use = use | (np.abs(np.polyval(k_, rows) - ext) < 2.5) & ((frac < 0.40) | (frac > 0.86))
+            fit[sd] = np.polyval(k_, rows)
+        for i_, rw in enumerate(rows):
+            xs_ = np.nonzero(hd0[rw])[0]; lo, hi = xs_.min(), xs_.max()
+            if -1 in sides: lo = max(lo, int(round(fit[-1][i_])))
+            if 1 in sides: hi = min(hi, int(round(fit[1][i_])))
+            hd1[rw, lo:hi + 1] = True
+        hd1[:crown0 + 4] = hd0[:crown0 + 4]; hd1[chin0 - 4:] = hd0[chin0 - 4:]
+        lb_ = measure.label(hd0 & ~morphology.opening(hd1, morphology.disk(3)), connectivity=1)
+        for j in sorted(range(1, lb_.max() + 1), key=lambda j: -(lb_ == j).sum())[:len(sides)]:
+            e_ = lb_ == j
+            if e_.sum() < 150: continue
+            ex = np.nonzero(e_)[1].mean(); ears["earL" if ex > np.nonzero(hd1)[1].mean() else "earR"] = morphology.dilation(e_, morphology.disk(9)) & hd0 | e_
+        M["head"] = hd1
+    ys, xs = np.nonzero(M["head"]); crown, chin = ys.min(), ys.max()
+    hh4 = float(K); sole = float(crown + fr["landmarks"]["crown"] * hh4)   # the y origin: the front's head-top height (the sheet draws all four at one height; the soles differ by a pixel with the foot pose)
+    # ---- neck: hidden extension under the chin (like the front)
+    ny, nx = np.nonzero(M["neck"]); top = ny.min(); bot = ny.max(); wd = lambda y0, y1: (nx[(ny >= y0) & (ny <= y1)].min(), nx[(ny >= y0) & (ny <= y1)].max())
+    wide = [y_ for y_ in range(top, bot) if (ny == y_).sum() > 30]; top = wide[0]
+    dip = int(top + 0.16 * hh4); a = max(wd(y_, y_)[0] for y_ in range(top, dip, 3)); b = min(wd(y_, y_)[1] for y_ in range(top, dip, 3))
+    M["neck"][int(top - 0.3 * hh4):dip, int(a):int(b) + 1] = True
+    # ---- jacket / trousers
+    if name == "lean-profile": M["jacketR"] = M["jacketR"] | M["sleeveR"]; M["jacketR"] = morphology.closing(M["jacketR"], morphology.disk(6)) & core
+    jk = (M.get("jacketL", np.zeros_like(core)) | M["jacketR"]); hem = np.nonzero(jk)[0].max()
+    ywaist = int(round(sole - fr["parts"]["trouserR"]["pts"][0][1] * hh4)); yref = int(hem + 14)
+    legs = [s for s in ("trouserR", "trouserL") if s in M]
+    hy_ = np.concatenate([np.nonzero(M["hand" + q])[0] for q in "LR" if "hand" + q in M]); y1_ = int(hy_.max()) + 95
+    yy_ = np.arange(y1_ + 10, y1_ + 260, 6); lines_ = {}
+    for nm_ in legs:   # the outer (and in profile both) leg edges as straight lines fitted to the leg below the hands: they continue up under the hands and the jacket to the waist (front's waist height)
+        lines_[nm_] = (np.polyfit(yy_, [np.nonzero(M[nm_][y_])[0].min() for y_ in yy_], 1), np.polyfit(yy_, [np.nonzero(M[nm_][y_])[0].max() for y_ in yy_], 1))
+    cxm = None
+    if len(legs) == 2:
+        rows_ = [y for y in range(ywaist, y1_) if M["trouserR"][y].any() and M["trouserL"][y].any()]
+        cxm = float(np.median([(np.nonzero(M["trouserR"][y])[0].max() + np.nonzero(M["trouserL"][y])[0].min()) / 2 for y in rows_[:30]]))
+    for nm_ in legs:
+        fmin, fmax = np.polyval(lines_[nm_][0], np.arange(H4)), np.polyval(lines_[nm_][1], np.arange(H4)); m_ = M[nm_]
+        for y_ in range(ywaist, y1_):
+            xs_ = np.nonzero(m_[y_])[0]
+            if len(legs) == 1: lo, hi = int(round(fmin[y_])), int(round(fmax[y_]))
+            elif nm_ == "trouserR": lo, hi = int(round(fmin[y_])), int(round(cxm))
+            else: lo, hi = int(round(cxm)), int(round(fmax[y_]))
+            if len(xs_):
+                if nm_ == "trouserR" or len(legs) == 1: m_[y_, lo:xs_.min() + 1] = True if lo < xs_.min() else m_[y_, lo:xs_.min() + 1]
+                if nm_ == "trouserL" or len(legs) == 1: m_[y_, xs_.max():hi + 1] = True if hi > xs_.max() else m_[y_, xs_.max():hi + 1]
+                if y_ < xs_.size and False: pass
+            else: m_[y_, lo:hi + 1] = True
+    if name == "lean-profile": M["trouserR"] = rowfill(M["trouserR"], ywaist, int(hy_.max()) + 3)
+    shoes = M["shoeR"] | M.get("shoeL", False)
+    for nm_ in legs: M[nm_] = morphology.closing(M[nm_], morphology.disk(16)) & ~shoes
+    for nm_ in legs: M[nm_] = largest(M[nm_], 2)
+    # ---- no figure pixel may be left without a part (slivers the flood lost): each goes to the nearest part
+    from scipy.ndimage import distance_transform_edt
+    lbl = np.zeros(core.shape, np.int32); cand = [n_ for n_ in names if n_ in M]
+    for i_, n_ in enumerate(cand): lbl[M[n_]] = i_ + 1
+    free = core & (lbl == 0)
+    if free.any():
+        _, (iy, ix) = distance_transform_edt(lbl == 0, return_indices=True); near = lbl[iy, ix]
+        for i_, n_ in enumerate(cand):
+            add_ = free & (near == i_ + 1)
+            if n_ not in ("head", "neck"): M[n_] = M[n_] | add_
+            else: lbl2 = None
+        rest_ = free & np.isin(near, [cand.index(q) + 1 for q in ("head", "neck")])
+        if rest_.any():   # slivers nearest the head/neck: to the neck (below the chin) or the head
+            M["neck"] = M["neck"] | (rest_ & (np.arange(core.shape[0])[:, None] > np.nonzero(M["head"])[0].max() - 10)); M["head"] = M["head"] | (rest_ & (np.arange(core.shape[0])[:, None] <= np.nonzero(M["head"])[0].max() - 10))
+    # ---- the x origin: the leg axes at hip height (below the crossing of the legs), z origin none
+    crotch = fr["landmarks"]["crotch"]
+    def axis(m, y0, y1, step=0.05):
+        res = []
+        for yy in np.arange(y0, y1, step):
+            r_ = int(round(sole - yy * hh4)); xs_ = np.nonzero(m[r_])[0]
+            if len(xs_): res.append((yy, (xs_.min() + xs_.max()) / 2, xs_.max() - xs_.min()))
+        return np.array(res)
+    ylow = 2.05 if name == "lean-3q" else crotch - 0.2; hipH = doc["prop"]["hip"]
+    ax_ = {s: axis(M[s], 0.7, ylow) for s in legs}; kk = {s: np.polyfit(ax_[s][:, 0], ax_[s][:, 1], 1) for s in legs}
+    cxo = float(np.mean([np.polyval(kk[s], hipH) for s in legs]))
+    sgn = -1.0 if flip else 1.0
+    hh = lambda p: (lambda q: np.stack([sgn * (q[..., 0] - cxo) / hh4, (sole - q[..., 1]) / hh4], -1))(np.asarray(p, float))
+    # ---- contours (matched to the front)
+    contours = {}
+    allnames = list(names)
+    for nm in names:
+        mpts = fr["parts"][nm]["pts"]; sg, th = SMOOTH.get(nm, (6.0, 60))
+        pts, fl, an = fit_matched(mask_contour(M[nm], 2.0), mpts, levels_of(nm), sg, th, hh4); contours[nm] = (pts, fl)
+    for en, em in ears.items():
+        pts, fl, an = fit_matched(mask_contour(em, 2.0), fr["parts"][en]["pts"], levels_of(en), 5.0, 999, hh4); contours[en] = (pts, fl); M[en] = em; allnames.append(en)
+    out = {"view": cfg["view"], "walk": "counter-clockwise on screen (measured mirrored, same body places as the front's clockwise walk)" if flip else "clockwise on screen",
+           "line": {}, "parts": {}, "lines": [], "landmarks": {}}
+    Lb = cv2.GaussianBlur(L, (0, 0), 7); linepx = (Lb - L) > 14
+    for nm in allnames:
+        z = (cfg["parts"][nm][0] if nm in cfg["parts"] else 9.5); m = M[nm]
+        inside = morphology.erosion(m, morphology.disk(9)) & ~linepx
+        if inside.sum() < 80: inside = m & ~linepx
+        if inside.sum() < 20: inside = m
+        Lsm = cv2.GaussianBlur(L, (0, 0), 2.5); v = Lsm[inside]; c0, c1 = np.percentile(v, 20), np.percentile(v, 80)
+        for _ in range(15):
+            lb_ = np.abs(v - c0) > np.abs(v - c1)
+            if (~lb_).any(): c0 = v[~lb_].mean()
+            if lb_.any(): c1 = v[lb_].mean()
+        dark = np.zeros(L.shape, bool); dark[inside] = ~lb_; lite = np.zeros(L.shape, bool); lite[inside] = lb_
+        nd, nl = dark.sum(), lite.sum(); labm = lambda mk: lab[mk].mean(0)
+        fill = labm(dark) if nd >= nl else labm(lite)
+        if nm in ears: shade = []
+        else: shade = measure_shade(nm, wsb, names, core, L, lab, fill, hh)
+        pts, fl = contours[nm]
+        out["parts"][nm] = {"z": z, "n": len(pts), "fill": lab2hex(fill), "pts": np.round(hh(pts), 4).tolist(), "corners": fl, "shade": shade}
+    out["_M"] = M; out["_core"] = core; out["_hh"] = hh; out["_c4"] = c4; out["_cxo"] = cxo; out["_sole"] = sole; out["_hh4"] = hh4; out["_names"] = names; out["_wsb"] = wsb; out["_flip"] = flip
+    out["_lab"] = lab; out["_L"] = L; out["_fg"] = fg; out["_ears"] = ears; out["_kk"] = kk; out["_legs"] = legs; out["_axis"] = axis
+    lc = lab[(dt > r - 1) & (dt < r + 1) & fg]; out["line"] = {"col": lab2hex(np.median(lc, 0)), "outer": round(lw4 / hh4, 4), "ridge_px": round(r / S4, 2)}
+    out["landmarks"] = {"crown": round(float((sole - crown) / hh4), 4), "chin": round(float((sole - chin) / hh4), 4), "crotch": None,
+                        "x0_px": float((W4 - cxo) if flip else cxo), "sole_px": sole, "hh4": hh4}
+    return out
+
+def spline(pts, fl, per=6):
+    """closed Catmull-Rom through pts (corner points are sharp: the curve is split there). -> dense polyline"""
+    P = np.asarray(pts, float); n = len(P); out = []
+    cor = [i for i in range(n) if fl[i]]
+    for i in range(n):
+        p0, p1, p2, p3 = P[(i - 1) % n], P[i], P[(i + 1) % n], P[(i + 2) % n]
+        if fl[i]: p0 = p1
+        if fl[(i + 1) % n]: p3 = p2
+        for t in np.arange(per) / per:
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    return np.array(out)
+
+def to_px(o, p):
+    """hh -> 4x px of the view's crop in the (possibly mirrored) measuring frame"""
+    q = np.asarray(p, float); sg = -1.0 if o["_flip"] else 1.0
+    return np.stack([sg * q[..., 0] * o["_hh4"] + o["_cxo"], o["_sole"] - q[..., 1] * o["_hh4"]], -1)
+
+def silhouette_error(o, parts):
+    """rig silhouette (union of the visible parts' spline curves, filled) vs the sheet's stroke-centre figure mask; boundary distances in % of figure height."""
+    H4, W4 = o["_core"].shape; rig = np.zeros((H4, W4), np.uint8)
+    for nm, v in parts.items():
+        if v.get("hidden"): continue
+        sp = spline(to_px(o, v["pts"]), v["corners"]); cv2.fillPoly(rig, [np.round(sp).astype(np.int32).reshape(-1, 1, 2)], 1)
+    from scipy.ndimage import binary_fill_holes
+    rig = binary_fill_holes(rig.astype(bool)); ref = binary_fill_holes(o["_core"])   # the OUTER silhouette: slits / enclosed gaps between parts don't count
+    Hf = o["_sole"] - np.nonzero(o["_M"]["head"])[0].min()
+    edge = lambda m: segmentation.find_boundaries(m, mode="inner")
+    er, eg = edge(ref), edge(rig)
+    d_ref = cv2.distanceTransform((~er).astype(np.uint8), cv2.DIST_L2, 5); d_rig = cv2.distanceTransform((~eg).astype(np.uint8), cv2.DIST_L2, 5)
+    a = d_ref[eg] / Hf * 100; b = d_rig[er] / Hf * 100; allv = np.concatenate([a, b])
+    return dict(max=float(allv.max()), mean=float(allv.mean()), p99=float(np.percentile(allv, 99)), rig_to_sheet_max=float(a.max()), sheet_to_rig_max=float(b.max())), rig, d_ref, eg
+
+def overlay(o, parts, lines, alpha=0.5):
+    """the view's sheet crop (real orientation) with the measured parts' fills at 50 % and their spline outlines + inner lines + shade outlines on top."""
+    c4 = o["_c4"].copy(); flip = o["_flip"]
+    if flip: c4 = cv2.flip(c4, 1)
+    W4 = c4.shape[1]; fx = (lambda p: np.stack([W4 - 1 - p[:, 0], p[:, 1]], 1)) if flip else (lambda p: p)
+    lay = c4.copy(); order = sorted(parts.items(), key=lambda kv: kv[1]["z"])
+    for nm, v in order:
+        if v.get("hidden"): continue
+        sp = fx(spline(to_px(o, v["pts"]), v["corners"])); col = tuple(int(v["fill"][i:i + 2], 16) for i in (5, 3, 1))
+        cv2.fillPoly(lay, [np.round(sp).astype(np.int32).reshape(-1, 1, 2)], col)
+    img = cv2.addWeighted(c4, 1 - alpha, lay, alpha, 0)
+    for nm, v in order:
+        if v.get("hidden"): continue
+        sp = fx(spline(to_px(o, v["pts"]), v["corners"])); cv2.polylines(img, [np.round(sp).astype(np.int32).reshape(-1, 1, 2)], True, (30, 30, 230), 1, cv2.LINE_AA)
+        for s_ in v.get("shade", []):
+            sp = fx(spline(to_px(o, s_["pts"]), [False] * len(s_["pts"]))); cv2.polylines(img, [np.round(sp).astype(np.int32).reshape(-1, 1, 2)], True, (255, 140, 0), 1, cv2.LINE_AA)
+        for p, f in zip(fx(to_px(o, v["pts"])), v["corners"]):
+            if f: cv2.circle(img, (int(p[0]), int(p[1])), 2, (0, 200, 0), -1)
+    for l in lines:
+        sp = fx(to_px(o, l["pts"])) if len(l["pts"]) < 3 else fx(spline(to_px(o, l["pts"]), [l.get("closed", False) and True] * len(l["pts"]) if l.get("closed") else [False] * len(l["pts"]))) if l.get("closed") else fx(to_px(o, l["pts"]))
+        cv2.polylines(img, [np.round(sp).astype(np.int32).reshape(-1, 1, 2)], bool(l.get("closed")), (200, 0, 200), 1, cv2.LINE_AA)
+    return img
+
+def lines_x(o):
+    """inner lines of a view: dark ridges well inside a part (lapel edges, pocket flaps, creases, centre seam, vent): the same ridge detector as the front, owner = the part under the line's middle.
+    -> list of {part, pts (hh)} (open curves; closed 4-corner shapes for pocket flaps are found separately in curate_lines)"""
+    from skimage.feature import hessian_matrix, hessian_matrix_eigvals
+    lab, L, M, core, hh = o["_lab"], o["_L"], o["_M"], o["_core"], o["_hh"]; names = o["_names"]
+    Ls = cv2.GaussianBlur(L, (0, 0), 1.0); Hm = hessian_matrix(Ls, sigma=2.4, order="rc", use_gaussian_derivatives=True); ev = hessian_matrix_eigvals(Hm)[0]
+    bg = cv2.GaussianBlur(L, (0, 0), 7)
+    allm = np.zeros(L.shape, np.int32)
+    for i, nm in enumerate(names): allm[M[nm]] = i + 1
+    bnd = segmentation.find_boundaries(allm, mode="thick") | ~core
+    dbn = cv2.distanceTransform((~bnd).astype(np.uint8), cv2.DIST_L2, 5)
+    o["_allm"] = allm; o["_dbn"] = dbn; o["_ev"] = ev; o["_bg"] = bg; o["_Ls"] = Ls
+    rid = (ev > 0.8) & (bg - Ls > 5) & (dbn > 8) & (allm > 0)
+    sk = morphology.skeletonize(morphology.closing(rid, morphology.disk(2))); res = []
+    for pth in trace_skeleton(sk, 22):
+        sm = gsmooth(pth, 6.0, closed=False); dd = np.diff(sm, axis=0); an = np.unwrap(np.arctan2(dd[:, 1], dd[:, 0]))
+        if len(sm) < 30 or abs(an[-1] - an[0]) > np.radians(110) or np.abs(np.diff(an)).sum() > np.radians(160): continue
+        nn = max(3, int(len(sm) / 12)); idx = np.linspace(0, len(sm) - 1, nn)
+        q = np.stack([np.interp(idx, np.arange(len(sm)), sm[:, 0]), np.interp(idx, np.arange(len(sm)), sm[:, 1])], 1)
+        mid = q[len(q) // 2]; owner = names[allm[int(mid[1]), int(mid[0])] - 1]
+        if owner == "head": continue
+        res.append({"part": owner, "pts": np.round(hh(q), 4).tolist()})
+    return res
+
+def ridge_line(o, win, part, thr=(0.35, 2.5), minpx=20, nmax=8, edge=4, fitdeg=None):
+    """one inner line measured inside a window (crop px at 1x: x0, x1, y0, y1) of one part from a looser ridge map: the skeleton's longest path, smoothed, <= nmax points. -> hh points or None"""
+    x0, x1, y0, y1 = [int(v * S4) for v in win]; L = o["_L"]; allm = o["_allm"]; names = o["_names"]
+    w = np.zeros(L.shape, bool); w[y0:y1, x0:x1] = True
+    r = (o["_ev"] > thr[0]) & (o["_bg"] - o["_Ls"] > thr[1]) & w & (allm == names.index(part) + 1) & (o["_dbn"] > edge)
+    sk = morphology.skeletonize(morphology.closing(r, morphology.disk(2))); paths = trace_skeleton(sk, minpx)
+    if not paths: return None
+    pth = max(paths, key=len); sm = gsmooth(pth, 5.0, closed=False)
+    if sm[0, 1] > sm[-1, 1] and abs(sm[0, 1] - sm[-1, 1]) > abs(sm[0, 0] - sm[-1, 0]): sm = sm[::-1]
+    nn = int(min(nmax, max(3, len(sm) / 14))); idx = np.linspace(0, len(sm) - 1, nn)
+    q = np.stack([np.interp(idx, np.arange(len(sm)), sm[:, 0]), np.interp(idx, np.arange(len(sm)), sm[:, 1])], 1)
+    return np.round(o["_hh"](q), 4).tolist()
+
+def collapse_point(nm, fr, parts, cfg, o):
+    """where a hidden part disappears to (hh): behind its near-side twin / the torso's front edge / the ear spot; y = the part's own mid height in the front."""
+    ym = float(np.mean(np.array(fr["parts"][nm]["pts"])[:, 1])); band = lambda P, y, w=0.15: P[np.abs(P[:, 1] - y) < w]
+    if nm.startswith("ear"):
+        x, y = cfg["ear_at"][nm]; W4 = o["_c4"].shape[1]; xm = (W4 - 1 - x * S4) if o["_flip"] else x * S4
+        return np.round(o["_hh"](np.array([xm, y * S4 + S4 / 2])), 4).tolist()
+    if nm == "jacketL":   # the far half of the jacket goes behind the torso's front edge
+        P = np.array(parts["jacketR"]["pts"]); b = band(P, ym); return [round(float(b[:, 0].max()), 4), round(ym, 4)]
+    twin = {"sleeveL": "sleeveR", "handL": "handR", "cuffL": "cuffR", "trouserL": "trouserR"}[nm]
+    P = np.array(parts[twin]["pts"]); b = band(P, ym); return [round(float(b[:, 0].mean()), 4), round(ym, 4)]
+
+def joints_x(o, doc, parts):
+    """joints measured in this view (hh, origin x = leg axes at the hip): shoulder (sleeve centre line 0.17 below the cap top), wrist (cuff centre), leg axes at hip / knee / ankle height, neck."""
+    M, hh, hh4, sole = o["_M"], o["_hh"], o["_hh4"], o["_sole"]; P = doc["prop"]; J = {}
+    sg = -1.0 if o["_flip"] else 1.0
+    for S_ in "LR":
+        if "sleeve" + S_ not in M or parts["sleeve" + S_].get("hidden"): continue
+        ys, xs = np.nonzero(M["sleeve" + S_]); yc = (sole - ys.min()) / hh4
+        cuff = np.array(np.nonzero(M["cuff" + S_])).mean(1)[::-1]; cy = (sole - cuff[1]) / hh4
+        ax = o["_axis"](M["sleeve" + S_], cy + 0.5, yc - 0.6); k = np.polyfit(ax[:, 0], ax[:, 1], 1); ysh = yc - 0.17
+        J["shoulder" + S_] = hh(np.array([np.polyval(k, ysh), sole - ysh * hh4])).tolist()
+        J["wrist" + S_] = hh(cuff).tolist()
+    for S_ in o["_legs"]:
+        k = o["_kk"][S_]; q = S_[-1]
+        for nm_, yv in (("hip", P["hip"]), ("knee", P["knee"]), ("ankle", P["ankle"])):
+            J[nm_ + q] = hh(np.array([np.polyval(k, yv), sole - yv * hh4])).tolist()
+    yn = o["landmarks"]["chin"] - 0.2
+    for dy in (0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2):
+        r_ = int(round(sole - (yn + dy) * hh4)); xs_ = np.nonzero(M["neck"][r_])[0]
+        if len(xs_): break
+    J["neck"] = hh(np.array([(xs_.min() + xs_.max()) / 2, sole - yn * hh4])).tolist()
+    return {k: [round(v[0], 4), round(v[1], 4)] for k, v in J.items()}
+
+def rest_projection(doc, yaw):
+    """the prop's rest joints (all at depth 0) projected at this yaw: x' = x cos(yaw)"""
+    P = doc["prop"]; R = doc["views"]["front"]["rest"]; c = math.cos(math.radians(yaw)); J = {}
+    for S_, sd in (("L", 1), ("R", -1)):
+        J["shoulder" + S_] = [R["shoulderJ"][S_][0] * c, P["shoulder"]]; J["wrist" + S_] = [R["hands"][S_]["at"][0] * c, R["hands"][S_]["at"][1]]
+        J["hip" + S_] = [sd * P["hw"] * c, P["hip"]]; J["knee" + S_] = [(sd * P["hw"] + R["ankleX"][S_]) / 2 * c, P["knee"]]; J["ankle" + S_] = [R["ankleX"][S_] * c, P["ankle"]]
+    J["neck"] = [0.0, P["neck"]]
+    return J
+
+def fit_error(doc, meas, yaw, ykeys=("shoulder", "wrist", "neck")):
+    """measured joints vs the prop's projected rest joints: distance in % of the prop height (x always; y only where the joint's height is measured, not set by the prop)."""
+    pr = rest_projection(doc, yaw); H = doc["prop"]["H"]; per = {}
+    for k, v in meas.items():
+        dx = v[0] - pr[k][0]; dy = (v[1] - pr[k][1]) if k.rstrip("LR") in ykeys else 0.0; per[k] = round(math.hypot(dx, dy) / H * 100, 2)
+    return per
+
+def silhouette_width(parts, y, w=0.06):
+    P = np.vstack([np.array(v["pts"]) for k, v in parts.items() if (k.startswith("jacket") or k.startswith("sleeve")) and not v.get("hidden")]); b = P[np.abs(P[:, 1] - y) < w]
+    return float(b[:, 0].max() - b[:, 0].min())
+
+def build_view(name, doc, with_lines=True):
+    cfg = CFG[name]; fr = doc["views"]["front"]; o = measure_x(name, doc); parts = o["parts"]
+    for nm, z in cfg.get("hidden", {}).items():
+        n = fr["parts"][nm]["n"]; cp = collapse_point(nm, fr, parts, cfg, o)
+        parts[nm] = {"z": z, "n": n, "fill": fr["parts"][nm]["fill"], "pts": [cp] * n, "corners": [False] * n, "shade": [], "hidden": True}
+    o["parts"] = {nm: parts[nm] for nm in fr["parts"] if nm in parts}   # the front's part order
+    lines = curate_lines(o, name, doc) if with_lines else []
+    meas = joints_x(o, doc, o["parts"]); o["_meas"] = meas
+    return o, lines
+
+def yaw_of(name, doc, views):
+    """front 0, profile 90, back 180; 3/4 from the shoulder-line width ratio (elliptical torso section: w^2 = (W cos)^2 + (D sin)^2, W from the front, D from the profile)."""
+    if name == "lean-profile": return 90.0
+    if name == "lean-back": return 180.0
+    ysh = doc["prop"]["shoulder"] - 0.3; W = silhouette_width(doc["views"]["front"]["parts"], ysh); D = silhouette_width(views["lean-profile"]["parts"], ysh); w = silhouette_width(views[name]["parts"], ysh)
+    return round(math.degrees(math.acos(math.sqrt(max(0.0, (w * w - D * D) / (W * W - D * D))))), 1), dict(W=round(W, 3), D=round(D, 3), w=round(w, 3))
+
+LINE_WIN = {   # hand-set WHICH inner lines each view has (windows in crop px at 1x: x0, x1, y0, y1); where they run is measured
+ "lean-3q": dict(flap=[("jacketR", (40, 62, 143, 153))], ear=(46, 62, 26, 46)),
+ "lean-profile": dict(flap=[("jacketR", (62, 80, 143, 153))], ear=(46, 64, 26, 48)),
+ "lean-back": dict(seam=((60, 70), (84, 180))),
+}
+def curate_lines(o, name, doc):
+    ls = lines_x(o); hh = o["_hh"]; spec = LINE_WIN[name]; out = [l for l in ls if len(l["pts"]) >= 3]
+    for part, win in spec.get("flap", []):   # pocket flap: closed 4-corner shape from the ridge pixels in a window (min-area rectangle), as in the front
+        x0, x1, y0, y1 = [int(v * S4) for v in win]; w = np.zeros(o["_L"].shape, bool); w[y0:y1, x0:x1] = True
+        r = (o["_ev"] > 0.35) & (o["_bg"] - o["_Ls"] > 2.5) & w & (o["_allm"] == o["_names"].index(part) + 1) & (o["_dbn"] > 4)
+        ys_, xs_ = np.nonzero(r)
+        if len(xs_) > 60:
+            box = cv2.boxPoints(cv2.minAreaRect(np.stack([xs_, ys_], 1).astype(np.float32))); box = box[np.argsort(np.arctan2(box[:, 1] - box[:, 1].mean(), box[:, 0] - box[:, 0].mean()))]
+            if o["_flip"]: box = box[::-1]
+            out = [l for l in out if not (l["part"] == part and 560 < ((np.array(l["pts"]) * [o["_hh4"], -o["_hh4"]] + [o["_cxo"], o["_sole"]])[:, 1].mean()) < 620 and len(l["pts"]) <= 4)]
+            out.append({"part": part, "closed": True, "corners": [True] * 4, "pts": np.round(hh(box), 4).tolist()})
+    if "ear" in spec:   # the ear's rim: an open curve on the head (the ears are not separate shapes in this view)
+        q = ridge_line(o, spec["ear"], "head", thr=(0.3, 2.0), minpx=18, nmax=7, edge=3)
+        if q: out.append({"part": "head", "pts": q, "kind": "ear"})
+    if "seam" in spec:   # centre seam: per row the darkest column near the seam, smoothed
+        (xa, xb), (ya, yb) = spec["seam"]; L = o["_Ls"]; flipx = (lambda x: (o["_c4"].shape[1] - 1 - x)) if o["_flip"] else (lambda x: x)
+        rows = np.arange(int(ya * S4), int(yb * S4), 4); xs_ = []
+        for r_ in rows:
+            c0, c1 = sorted([int(flipx(xa * S4)), int(flipx(xb * S4))]); xs_.append(c0 + int(np.argmin(L[r_, c0:c1])))
+        xs_ = gsmooth(np.stack([np.array(xs_, float), rows.astype(float)], 1), 4.0, closed=False)[:, 0]; idx = np.linspace(0, len(rows) - 1, 8).astype(int)
+        out.append({"part": "jacketR", "kind": "seam", "pts": np.round(hh(np.stack([xs_[idx], rows[idx].astype(float)], 1)), 4).tolist()})
+    return out
+
+def run_views(doc, outdir_img=None):
+    views = {}; lines = {}; res = {}
+    for nm in ("lean-profile", "lean-3q", "lean-back"):
+        o, ln = build_view(nm, doc); views[nm] = o; lines[nm] = ln
+    for nm in ("lean-3q", "lean-profile", "lean-back"):
+        o = views[nm]; y = yaw_of(nm, doc, views); info = None
+        if isinstance(y, tuple): y, info = y
+        pe = fit_error(doc, o["_meas"], y); err, rig, dref, eg = silhouette_error(o, o["parts"])
+        res[nm] = dict(yaw=y, yaw_info=info, fit=pe, fit_mean=round(float(np.mean(list(pe.values()))), 2), fit_max=round(float(max(pe.values())), 2), outline={k: round(v, 2) for k, v in err.items()})
+    return views, lines, res
+
+
+VIEWKEY = {"lean-3q": "threeQuarter", "lean-profile": "profile", "lean-back": "back"}
+OVERLAY_JPG = "/mnt/project-files/videos/old-cartoon/crime-base/sheetmeasure-lean-4views.jpg"
+
+def main_views(out_path, jpg=OVERLAY_JPG):
+    """measure the 3/4, profile and back views (SHEET-RIG-PLAN step 2b) into the existing lean.json (front untouched), write the 4-view overlay."""
+    doc = json.load(open(out_path)); fr = doc["views"]["front"]
+    views, lines, res = run_views(doc)
+    doc["matching"] = {"rule": "each part's point 0 = its top-most point (flat top: left corner); then the outermost point on the screen-right chain at fixed height fractions, the lowest point (flat bottom: right corner), the outermost points on the screen-left chain back up; the front's own vertex counts between those anchors fix the counts in every view, corners found in a view are kept as points; the back view is measured mirrored so the walk visits the same body places (stored counter-clockwise on screen); hidden parts: hidden=true, all points at one place",
+                       "anchors": {nm: dict(zip(*front_counts(fr["parts"][nm]["pts"], levels_of(nm))[::2])) for nm in fr["parts"]}}
+    for nm, o in views.items():
+        r = res[nm]; meas = o["_meas"]
+        rest = dict(yaw=r["yaw"], yawFrom=r["yaw_info"] or ("set (profile 90, back 180)"), joints=meas, fit=dict(perJoint=r["fit"], mean=r["fit_mean"], max=r["fit_max"], unit="% of prop height H", projection="prop rest joints at depth 0, x' = x cos(yaw)"),
+                    hands={S_: {"at": [meas["wrist" + S_][0], meas["wrist" + S_][1], 0.0]} for S_ in "LR" if "wrist" + S_ in meas},
+                    shoulderJ={S_: meas["shoulder" + S_] for S_ in "LR" if "shoulder" + S_ in meas}, ankleX={S_: meas["ankle" + S_][0] for S_ in "LR" if "ankle" + S_ in meas}, outlineError=r["outline"])
+        parts = {k: v for k, v in o["parts"].items()}
+        doc["views"][VIEWKEY[nm]] = {"hh_px": fr["hh_px"], "scale": S4, "walk": o["walk"], "paper": fr["paper"], "line": o["line"], "parts": parts, "lines": lines[nm], "landmarks": o["landmarks"], "rest": rest,
+                                     "hidden": [k for k, v in parts.items() if v.get("hidden")]}
+    json.dump(doc, open(out_path, "w"), separators=(",", ":")); print("wrote", out_path, os.path.getsize(out_path), "bytes")
+    # overlay: front (from the stored parts) + the three measured views, 50 %
+    fo = dict(_c4=load(CFG["lean-front"])[1], _flip=False, _cxo=fr["landmarks"]["x0_px"], _sole=fr["landmarks"]["sole_px"], _hh4=fr["landmarks"]["hh4"])
+    panels = [overlay(fo, fr["parts"], fr["lines"])] + [overlay(views[n], views[n]["parts"], lines[n]) for n in ("lean-3q", "lean-profile", "lean-back")]
+    h = max(p.shape[0] for p in panels); pan = [cv2.copyMakeBorder(p, 0, h - p.shape[0], 0, 6, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for p in panels]
+    img = cv2.resize(np.hstack(pan), None, fx=0.75, fy=0.75, interpolation=cv2.INTER_AREA)
+    for i, (t, w) in enumerate(zip(("front (step 1)", "three-quarter", "profile", "back"), [p.shape[1] for p in pan])): cv2.putText(img, t, (int(sum(q.shape[1] for q in pan[:i]) * 0.75) + 6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1, cv2.LINE_AA)
+    os.makedirs(os.path.dirname(jpg), exist_ok=True); cv2.imwrite(jpg, img, [cv2.IMWRITE_JPEG_QUALITY, 90]); print("overlay", jpg)
+    for nm in views: print(VIEWKEY[nm], json.dumps({k: res[nm][k] for k in ("yaw", "yaw_info", "fit_mean", "fit_max", "outline")}))
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--cfg", default="lean-front"); ap.add_argument("--out", default=os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets/lean.json")); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None)
+    ap = argparse.ArgumentParser(); ap.add_argument("--cfg", default="lean-front"); ap.add_argument("--out", default=os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets/lean.json")); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--views", action="store_true", help="measure 3/4, profile, back into --out (front kept)")
     a = ap.parse_args()
+    if a.views: main_views(a.out); return
     if a.compare: compare(a.compare, a.cfg); return
     cfg = CFG[a.cfg]; o = measure_view(cfg, a.cfg.split("-")[0])
     prop, rest = fit_prop(o)
