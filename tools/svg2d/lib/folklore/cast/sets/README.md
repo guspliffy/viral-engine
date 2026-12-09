@@ -12,5 +12,6 @@ One file per set: `cast/sets/<name>.mjs`. A set draws a room as depth layers cut
 - Layers are PNGs in `/mnt/project-files/base-folklore/sets/cabin/` (not in git). Rebuild: `sh tools/svg2d/lib/folklore/cast/sets/prep-cabin.sh` (ESRGAN x4 once, then `prep-cabin-layers.py`: deterministic cuts with the wall filled 30 px behind every cut piece, plus a hole test over shifts of +-20 px).
 - Draw order: `back + mid + <g transform=camXform(cam)> actors </g> + front + light`. Actors stand in the 1.0 plane (the floor), so their feet never slide on a camera move.
 - Proof: `testclip/make.mjs` (Mama + Resi, pan + push) -> `/mnt/project-files/base-folklore/testclip/cabin-test-v4*`.
+- NIGHT LOOK (night.mjs, Fable check 9 Dec): wrap a composed outdoor night frame in `gradeNight(svg, k)` (royal blue -> I7 indigo-violet, lamps kept); outdoor figureFilters start with `moonTint` (people ~25 % darker + bluer in moonlight).
 - RULE (Jonny 9 Dec): water is ALWAYS visibly moving (travelling crests, shimmering reflections, ripples), in every set and shot; a still water plate is a bug.
 - New set = a plate + polygons + a `<name>.mjs` with the same return shape (`back, mid, front, light, A`).

@@ -26,6 +26,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { camXform, camMatrix } from "./cabin.mjs";
+import { NIGHT_DEFS, moonTint, gradeNight } from "./night.mjs";
+export { gradeNight };
 export { camXform, camMatrix };
 const DIR = fileURLToPath(new URL("../../../../../../assets/folklore-sets/croft-outside/", import.meta.url));
 const LJ = JSON.parse(readFileSync(`${DIR}layers.json`)), LY = LJ.layers, NDOOR = LJ.door.n;
@@ -55,7 +57,7 @@ export function lightAt(x, y, t = 0, door = 0) {
   const warm = clamp(wedge * (0.85 + 0.15 * flicker(t) / 0.62) + lamp * 0.6);
   return { warm, cool: clamp(1 - warm) };
 }
-export const figureFilter = (x, y, t = 0, door = 0) => { const { warm, cool } = lightAt(x, y, t, door); return `sepia(${f1(0.04 + 0.2 * warm)}) saturate(${f3(0.9 + 0.12 * warm)}) hue-rotate(${f1(-5 * cool)}deg) brightness(${f3(0.74 + 0.26 * warm)})`; };
+export const figureFilter = (x, y, t = 0, door = 0) => { const { warm, cool } = lightAt(x, y, t, door); return `${moonTint(cool * (1 - warm))}sepia(${f1(0.04 + 0.2 * warm)}) saturate(${f3(0.9 + 0.12 * warm)}) hue-rotate(${f1(-5 * cool)}deg) brightness(${f3(0.74 + 0.26 * warm)})`; };
 
 // ---- helpers
 const href = (n) => `file://${DIR}${LY[n].file}`;
@@ -98,7 +100,7 @@ export function croftOutsideSet({ t = 0, cam = {}, door = 0 } = {}) {
   const interior = `<g transform="${PL}"><rect x="488" y="573" width="121" height="218" fill="url(#ko-int)"/><rect x="488" y="573" width="121" height="218" fill="url(#ko-intv)"/>
     <rect x="488" y="573" width="121" height="218" fill="#ffd8a0" opacity="${f3(0.1 * (I - 0.8))}"/></g>`;
   const windowGlow = `<g transform="${PL}"><rect x="255" y="577" width="118" height="100" fill="#ff9a30" opacity="${f3(0.14 * I)}" style="mix-blend-mode:screen"/></g>`;
-  const back = defs + g(DEPTH.sky, img("sky")) + g(DEPTH.hills, img("hills")) + g(DEPTH.house, img("house") + interior + leaf + windowGlow + `<g transform="${PL}">${smoke(t)}</g>`.replace("<g ", '<g filter="url(#ko-smoke)" '));
+  const back = defs + NIGHT_DEFS + g(DEPTH.sky, img("sky")) + g(DEPTH.hills, img("hills")) + g(DEPTH.house, img("house") + interior + leaf + windowGlow + `<g transform="${PL}">${smoke(t)}</g>`.replace("<g ", '<g filter="url(#ko-smoke)" '));
   const mid = g(DEPTH.mid, img("wall") + swayed("field", t, 1.6, 0.3));
   const motes = MOTES.map((m) => `<circle cx="${f1((m.x + m.a * Math.sin(TAU * m.f * t + m.p) + W) % W)}" cy="${f1(((m.y - m.v * t) % H + H) % H)}" r="${f1(m.r)}" fill="#c9d6ff" opacity="0.13"/>`).join("");
   const front = g(DEPTH.front, `<rect x="-80" y="1560" width="${W + 160}" height="${H - 1560 + 80}" fill="url(#ko-near)"/>${motes}`);

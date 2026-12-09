@@ -21,6 +21,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { camXform, camMatrix } from "./cabin.mjs";
+import { NIGHT_DEFS, moonTint, gradeNight } from "./night.mjs";
+export { gradeNight };
 export { camXform, camMatrix };
 const DIR = fileURLToPath(new URL("../../../../../../assets/folklore-sets/hill-path/", import.meta.url));
 const LJ = JSON.parse(readFileSync(`${DIR}layers.json`)), LY = LJ.layers;
@@ -48,7 +50,7 @@ export function lightAt(x, y, t = 0) {
   const warm = clamp(Math.exp(-(((x - A.lamp.x) / 620) ** 2 + ((y - A.lamp.y) / 700) ** 2)) * lampPulse(t) / 0.62 * 1.1);
   return { warm, cool: clamp(1 - warm) };
 }
-export const figureFilter = (x, y, t = 0) => { const { warm, cool } = lightAt(x, y, t); return `sepia(${f1(0.04 + 0.22 * warm)}) saturate(${f3(0.9 + 0.14 * warm)}) hue-rotate(${f1(-5 * cool)}deg) brightness(${f3(0.76 + 0.2 * warm)})`; };
+export const figureFilter = (x, y, t = 0) => { const { warm, cool } = lightAt(x, y, t); return `${moonTint(cool * (1 - warm))}sepia(${f1(0.04 + 0.22 * warm)}) saturate(${f3(0.9 + 0.14 * warm)}) hue-rotate(${f1(-5 * cool)}deg) brightness(${f3(0.76 + 0.2 * warm)})`; };
 
 // ---- helpers
 const href = (n) => `file://${DIR}${LY[n].file}`;
@@ -81,7 +83,7 @@ export function hillPathSet({ t = 0, cam = {} } = {}) {
   const g = (d, s) => `<g transform="${camXform(cam, d)}">${s}</g>`, PL = `scale(${f3(PX)} ${f3(PY)})`;
   const ang = 0.5 * Math.sin(TAU * 0.17 * t) + 0.22 * Math.sin(TAU * 0.43 * t + 1.0);
   const tree = g(DEPTH.tree, `<g transform="rotate(${f3(ang)} ${f1(A.tree.x)} ${f1(A.tree.y)})">${img("tree")}</g>`);
-  const back = defs + g(DEPTH.sky, img("sky")) + g(DEPTH.hills, img("hills")) + g(DEPTH.loch, img("loch") + `<g transform="${PL}" style="mix-blend-mode:screen">${glint(t)}</g>`) + tree;
+  const back = defs + NIGHT_DEFS + g(DEPTH.sky, img("sky")) + g(DEPTH.hills, img("hills")) + g(DEPTH.loch, img("loch") + `<g transform="${PL}" style="mix-blend-mode:screen">${glint(t)}</g>`) + tree;
   const mid = g(DEPTH.mid, swayed("ground", t, 1.3, 0.28));
   const motes = MOTES.map((m) => `<circle cx="${f1((m.x + m.a * Math.sin(TAU * m.f * t + m.p) + W) % W)}" cy="${f1(((m.y - m.v * t) % H + H) % H)}" r="${f1(m.r)}" fill="#c9d6ff" opacity="0.13"/>`).join("");
   const front = g(DEPTH.front, `<rect x="-80" y="1600" width="${W + 160}" height="${H - 1600 + 80}" fill="url(#kh-near)"/>${motes}`);

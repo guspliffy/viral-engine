@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, readFileSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { drawMama } from "../../mama.mjs";
 import { drawResi } from "../../resi.mjs";
-import { hillPathSet, camXform, figureFilter, A, defs } from "../hill-path.mjs";
+import { hillPathSet, camXform, figureFilter, A, defs, gradeNight } from "../hill-path.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"); const { chromium } = require("playwright");
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg("out", "/mnt/project-files/base-folklore/sets/kelpie-proof"), TMP = "/tmp/kelpie-work/proof-hill-path", W = 1080, H = 1920;
@@ -25,7 +25,7 @@ for (let i = 0; i < 6; i++) {
   const fig = (view, uu, k, id, fl = 1, dx = 0) => { const p = { ...A.path.at(uu) }; p.x += dx; p.y += dx ? 40 : 0; p.scale = A.ground.scaleAt(p.y); const H = p.scale * k; const ox = view === "mama" ? 0 : 0; return `<g style="filter:${figureFilter(p.x, p.y, t)}">${S.shadow(p.x, p.y - 1, H * 0.9, H * 0.2)}${(view === "mama" ? drawMama : drawResi)({ view: "tq", x: p.x, y: p.y, H, flip: fl, pose: { ground: true }, id })}</g>`; };
   // Resi runs UP the path toward the camera (u 0.75 -> 0.12 over the sheet), Mama waits near the lamp, a dark shape climbs behind Resi
   const ur = 0.75 - 0.63 * u, uh = 0.9 - 0.35 * u, ph = A.path.at(uh);
-  frames.push(S.back + S.mid + `<g transform="${S.xf.ground}">${fig("mama", 0.12, 1.0, "m", -1, -300)}${S.shadow(ph.x, ph.y, ph.scale * 3, ph.scale * 0.5)}${horse(ph.x, ph.y, ph.scale * 4.6, 1, false)}${fig("resi", ur, 0.86, "r", -1)}</g>` + S.front + S.light);
+  frames.push(gradeNight(S.back + S.mid + `<g transform="${S.xf.ground}">${fig("mama", 0.12, 1.0, "m", -1, -300)}${S.shadow(ph.x, ph.y, ph.scale * 3, ph.scale * 0.5)}${horse(ph.x, ph.y, ph.scale * 4.6, 1, false)}${fig("resi", ur, 0.86, "r", -1)}</g>` + S.front + S.light));
 }
 const layers = Object.values(JSON.parse(readFileSync(new URL("../../../../../../../assets/folklore-sets/hill-path/layers.json", import.meta.url))).layers);
 const base = new URL("../../../../../../../assets/folklore-sets/hill-path/", import.meta.url).pathname;

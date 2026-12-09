@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, readFileSync, copyFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { drawMama } from "../../mama.mjs";
 import { drawResi } from "../../resi.mjs";
-import { croftOutsideSet, camXform, figureFilter, A, defs } from "../croft-outside.mjs";
+import { croftOutsideSet, camXform, figureFilter, A, defs, gradeNight } from "../croft-outside.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"); const { chromium } = require("playwright");
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg("out", "/mnt/project-files/base-folklore/sets/kelpie-proof"), TMP = "/tmp/kelpie-work/proof-croft-outside", W = 1080, H = 1920;
@@ -26,7 +26,7 @@ for (let i = 0; i < 6; i++) {
   const mama = `<g style="filter:${figureFilter(dw.x, dw.y, t, door)}">${S.shadow(dw.x, dw.y - 1, 40, 8)}${drawMama({ view: "front", x: dw.x, y: dw.y, H: Hm, pose: { ground: true, blink: i === 3 ? 1 : 0 }, id: "m" })}</g>`;
   const resi = `<g style="filter:${figureFilter(gf.x - 190, gf.y + 90, t, door)}">${S.shadow(gf.x - 190, gf.y + 89, Hr * 0.9, Hr * 0.2)}${drawResi({ view: "tq", x: gf.x - 190, y: gf.y + 90, H: Hr, pose: { ground: true }, id: "r" })}</g>`;
   const hs = `<g style="filter:${figureFilter(gf.x + 40, gf.y + 10, t, door)}">${S.shadow(gf.x + 40, gf.y + 8, 130, 16)}${horse(gf.x + 40, gf.y + 10, 250, 1, true)}</g>`;
-  frames.push(S.back + `<g transform="${S.xf.house}">${mama}</g>` + S.mid + `<g transform="${S.xf.ground}">${resi}${hs}</g>` + S.front + S.light);
+  frames.push(gradeNight(S.back + `<g transform="${S.xf.house}">${mama}</g>` + S.mid + `<g transform="${S.xf.ground}">${resi}${hs}</g>` + S.front + S.light));
 }
 const layers = Object.values(JSON.parse(readFileSync(new URL("../../../../../../../assets/folklore-sets/croft-outside/layers.json", import.meta.url))).layers);
 const base = new URL("../../../../../../../assets/folklore-sets/croft-outside/", import.meta.url).pathname;

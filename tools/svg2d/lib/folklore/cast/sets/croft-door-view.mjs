@@ -25,6 +25,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { camXform, camMatrix } from "./cabin.mjs";
+import { NIGHT_DEFS, moonTint, gradeNight } from "./night.mjs";
+export { gradeNight };
 export { camXform, camMatrix };
 const DIR = fileURLToPath(new URL("../../../../../../assets/folklore-sets/croft-door-view/", import.meta.url));
 const LJ = JSON.parse(readFileSync(`${DIR}layers.json`)), LY = LJ.layers;
@@ -52,7 +54,7 @@ export function lightAt(x, y, t = 0) {
   const room = clamp((y - GATE_Y) / (SILL_Y - GATE_Y)), fl = lanternFlicker(t) / 0.62;
   return { warm: clamp((0.25 + 0.75 * room) * (0.85 + 0.15 * fl)), cool: clamp(1 - room * 0.9) };
 }
-export const figureFilter = (x, y, t = 0) => { const { warm, cool } = lightAt(x, y, t); return `sepia(${f1(0.04 + 0.16 * warm)}) saturate(${f3(0.92 + 0.1 * warm)}) hue-rotate(${f1(-4 * cool)}deg) brightness(${f3(0.78 + 0.18 * warm)})`; };
+export const figureFilter = (x, y, t = 0) => { const { warm, cool } = lightAt(x, y, t); return `${moonTint(cool * (1 - warm))}sepia(${f1(0.04 + 0.16 * warm)}) saturate(${f3(0.92 + 0.1 * warm)}) hue-rotate(${f1(-4 * cool)}deg) brightness(${f3(0.78 + 0.18 * warm)})`; };
 
 // ---- helpers
 const href = (n) => `file://${DIR}${LY[n].file}`;
@@ -86,7 +88,7 @@ export function croftDoorViewSet({ t = 0, cam = {} } = {}) {
   const g = (d, s) => `<g transform="${camXform(cam, d)}">${s}</g>`;
   const PL = `scale(${f3(PX)} ${f3(PY)})`;
   const sway = (n, d, amp, f) => g(d, swayed(n, t, amp, f));
-  const far = defs + g(DEPTH.sky, img("sky")) + g(DEPTH.far, img("far") + `<g transform="${PL}" style="mix-blend-mode:screen">${glint(t)}</g>`);
+  const far = defs + NIGHT_DEFS + g(DEPTH.sky, img("sky")) + g(DEPTH.far, img("far") + `<g transform="${PL}" style="mix-blend-mode:screen">${glint(t)}</g>`);
   const near = sway("slope", DEPTH.slope, 0.9, 0.23) + g(DEPTH.gate, img("gate")) + sway("ground", DEPTH.gate, 1.5, 0.31);
   const back = far + near;
   const mid = g(DEPTH.mid, img("mid"));

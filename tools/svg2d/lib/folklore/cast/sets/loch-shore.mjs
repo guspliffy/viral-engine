@@ -31,6 +31,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { camXform, camMatrix } from "./cabin.mjs";
+import { NIGHT_DEFS, moonTint, gradeNight } from "./night.mjs";
+export { gradeNight };
 export { camXform, camMatrix };
 const D = fileURLToPath(new URL("../../../../../../assets/folklore-sets/loch-shore/", import.meta.url));
 const LJ = JSON.parse(readFileSync(`${D}layers.json`)), L = LJ.layers;
@@ -61,7 +63,7 @@ export function lightAt(x, y, t = 0, night = 1) {
   return { moon, amber };
 }
 export const figureFilter = (x, y, t = 0, night = 1) => { const { moon, amber } = lightAt(x, y, t, night), n = clamp(night);
-  return `sepia(${f1(0.04 + 0.2 * amber)}) saturate(${f3(1 - 0.12 * n)}) hue-rotate(${f1(7 * moon - 12 * amber)}deg) brightness(${f3(0.93 - 0.14 * n + 0.07 * amber)})`; };
+  return `${moonTint(n * (0.6 + 0.4 * moon) * (1 - 0.6 * amber))}sepia(${f1(0.04 + 0.2 * amber)}) saturate(${f3(1 - 0.12 * n)}) hue-rotate(${f1(7 * moon - 12 * amber)}deg) brightness(${f3(0.93 - 0.14 * n + 0.07 * amber)})`; };
 
 // ---- seeded
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -118,7 +120,7 @@ export const defs = `<defs>
 export function lochShoreSet({ t = 0, cam = {}, night = 1 } = {}) {
   const n = clamp(night), dusk = 1 - n, cx = (d) => camXform(cam, d);
   // sky + drifting clouds
-  let back = defs + `<g transform="${cx(DEPTH.sky)}">${img("sky")}</g>`;
+  let back = defs + NIGHT_DEFS + `<g transform="${cx(DEPTH.sky)}">${img("sky")}</g>`;
   LJ.clouds.forEach((nm, i) => { const dx = 13 * Math.sin(2 * Math.PI * t / (44 + 9 * i) + 1.9 * i) + 0.0; back += `<g transform="${cx(DEPTH.cloud)}"><g transform="translate(${f1(dx)} 0)">${img(nm)}</g></g>`; });
   // hills, island (crown sways a little around the trunk)
   back += `<g transform="${cx(DEPTH.hills)}">${img("hills")}</g>`;
