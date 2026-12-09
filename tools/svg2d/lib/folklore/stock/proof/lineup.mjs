@@ -1,5 +1,5 @@
 // Folklore stock cast: the line-up sheet (round 5b). Rows 1-4 child / woman / man / elder, each front (yaw 0), 3/4 (35), profile (90), back (180),
-// standing calm (kit stand(0)); row 5 = identity swap (second value of every SLOT, 3/4). One head height k for everybody, so sizes compare.
+// standing calm (actor(person).rest(0), as the board); row 5 = identity swap (second value of every SLOT, 3/4). One head height k for everybody, so sizes compare.
 //   node tools/svg2d/lib/folklore/stock/proof/lineup.mjs [tag]  -> /mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof/lineup-<tag>.png
 import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
@@ -11,7 +11,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), LIB = resolve(HERE, ".."),
 const OUT = "/mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof";
 process.argv[1] = "/tmp/x.mjs";   // armcheck / legcheck run their CLI only when they are the main script
 const { makeStock, drawStock, resetIds, SLOTS } = await import(`${LIB}/stock.mjs`);
-const { stand } = await import(resolve(LIB, "../../kit/moves.mjs"));
+const { actor } = await import(`${LIB}/actions.mjs`);
 const ac = await import(resolve(LIB, "../../../armcheck.mjs")), lc = await import(resolve(LIB, "../../../legcheck.mjs"));
 
 const WALL = "#efe3d0", FLOOR = "#cdbba2", GREY = "#7a7068";
@@ -27,7 +27,7 @@ function draw(person, pose, at, tag) {
 }
 const label = (t, x, y, sz = 18) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="${sz}" fill="${GREY}">${t}</text>`;
 const second = (kind) => Object.fromEntries(Object.entries(SLOTS[kind]).map(([s, v]) => [s, v[1] ?? v[0]]));
-const pose = (p) => ({ ...stand(0, {}, p.def.prop), expr: "calm" });
+const pose = (p) => actor(p).rest(0).pose;   // F2 #5: the same rest stand as the board (actions.mjs upright)
 
 let g = `<rect width="${W}" height="${H}" fill="${WALL}"/>`;
 for (let r = 0; r < ROWS; r++) g += `<line x1="0" x2="${W}" y1="${r * RH + FY}" y2="${r * RH + FY}" stroke="${FLOOR}" stroke-width="3"/>`;

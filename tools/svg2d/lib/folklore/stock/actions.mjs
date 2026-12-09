@@ -17,10 +17,10 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 // per person (DESIGN 4): walk / run cycle T (s), step (fraction of the leg = P.hip), blink times; the elder hobbles instead of running.
 // Round 5a: run arm swing about half (was [22, -28] / [16, -20]): swing plus body speed moved the wrists 80-90 px per 1/12 s
 const KIND = {
-  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 14 / 30, step: 0.34, stance: 0.12, arm: [12, -15], hand: "open" }, turn: 0.4 },
-  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 16 / 30, step: 0.32, arm: [12, -15], hand: "open" }, turn: 0.45 },
-  man:   { walk: { T: 28 / 30, step: 0.42, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 18 / 30, step: 0.32, arm: [10, -12], hand: "open" }, turn: 0.5 },
-  elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01, stance: 18 / 30 + 0.15 }, run: null, hobble: { T: 24 / 30, step: 0.25, lean: 14, bob: 0.015, stance: 12 / 30 + 0.12 }, turn: 0.6 },
+  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 22 / 30, step: 0.45, stance: 0.15, ahead: 0.08, arm: [0, 0], pump: [-13, 32], elbow: 95, lean: 12, clear: 0.24, hand: "open" }, turn: 0.4 },
+  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 24 / 30, step: 0.45, stance: 0.16, ahead: 0.08, arm: [0, 0], pump: [-13, 32], elbow: 95, lean: 12, clear: 0.24, hand: "open" }, turn: 0.45 },
+  man:   { walk: { T: 28 / 30, step: 0.42, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 26 / 30, step: 0.39, stance: 0.17, arm: [0, 0], pump: [-13, 32], elbow: 95, lean: 12, clear: 0.24, hand: "open" }, turn: 0.5 },
+  elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01, stance: 18 / 30 + 0.15 }, run: null, hobble: { T: 24 / 30, step: 0.25, lean: 2, bob: 0.015, stance: 12 / 30 + 0.12 }, turn: 0.6 },
 };
 export const REST_YAW = 35;   // sit and kneel need |yaw| >= 35 (DESIGN 3.7); every action starts and ends here
 
@@ -34,7 +34,7 @@ const toL = (Y, x, w) => mv(Ry(-Y), [w[0] - x, w[1], w[2]]);
 export function bridge(A, B, u, o = {}) {
   A = norm(A); B = norm(B);
   const e = ease(u), pose = layer(clone(A.pose), clone(B.pose), e);
-  const first = o.first ?? "L", win = { [first]: [0.02, 0.38], [first === "L" ? "R" : "L"]: [0.62, 0.98] };
+  const first = o.first ?? "L", win = o.win ?? { [first]: [0.02, 0.38], [first === "L" ? "R" : "L"]: [0.62, 0.98] };   // o.win: own step windows
   // per foot: does it step, and how far along its step it is
   const F = {};
   for (const S of ["L", "R"]) {
@@ -97,10 +97,26 @@ function armFK(P, sh, sd, swing, bend, out = 6) {
   return { at: add(E, mul(dv(swing + bend), P.fa)), elbow: add(sh, [sd * 0.4, -0.6, -0.6]) };
 }
 
+// F2 #5: the kit stand bends both knees ~20 deg (legs at 0.985) and puts the free foot 0.2 hh forward: in profile a slouch. The rest
+// stand brings the free foot to 0.06 hh forward and raises the pelvis until the longer leg is at 0.994 (the IK cap is 0.995, knees
+// ~12 deg); the hanging hands rise with it. Every clip starts and ends here, and the kit moves layered on it (reach) get the same.
+const UPRIGHT = { fwd: 0.06, leg: 0.994, nod: 8 };
+function upright(p, P) {
+  const fz = (S) => p.feet[S].ball[2], free = fz("L") > fz("R") ? "L" : "R", z0 = Math.min(fz("L"), fz("R"));
+  p.feet = { ...p.feet, [free]: { ...p.feet[free], ball: [p.feet[free].ball[0], p.feet[free].ball[1], z0 + UPRIGHT.fwd] } };
+  const J = solve(p, P).J, L = UPRIGHT.leg * (P.thigh + P.shin);
+  let dy = Infinity;
+  for (const S of ["L", "R"]) { const h = J["hip" + S], a = J["ankle" + S], dx = h[0] - a[0], dz = h[2] - a[2], q = L * L - dx * dx - dz * dz; if (q > 0) dy = Math.min(dy, a[1] + Math.sqrt(q) - h[1]); }
+  if (!(dy > 0) || !Number.isFinite(dy)) return p;
+  p.root = [p.root[0], p.root[1] + dy, p.root[2]]; p.head = { ...p.head, nod: (p.head?.nod ?? 0) + UPRIGHT.nod };
+  for (const S of ["L", "R"]) { const h = p.hands?.[S]; if (h?.at) p.hands[S] = { ...h, at: add(h.at, [0, dy, 0]), elbow: h.elbow ? add(h.elbow, [0, dy, 0]) : h.elbow }; }
+  return p;
+}
+
 export function actor(person, o = {}) {
   const P = person.fig.P, kind = person.kind, K = KIND[kind], d = o.dir ?? 1, Yr = REST_YAW * d, contra = d, blinks = o.blinks ?? [1.1, 3.6];
   const near = d > 0 ? "R" : "L", far = d > 0 ? "L" : "R", sdOf = (S) => (S === "L" ? 1 : -1);
-  const restPose = (t, extra = {}) => ({ ...stand(t, { contra, blinks }, P), expr: "calm", cloth: { run: 0, kneel: 0, sit: 0 }, sway: 0, ...extra });
+  const restPose = (t, extra = {}) => ({ ...upright(stand(t, { contra, blinks }, P), P), expr: "calm", cloth: { run: 0, kneel: 0, sit: 0 }, sway: 0, ...extra });
   const rest = (t, extra) => ({ pose: restPose(t, extra), Y: Yr, x: 0 });
   const A = { person, P, dir: d, rest };
   // a pole that puts the elbow on the body side of the shoulder-wrist line ON SCREEN (forward for the near arm, back for the far one
@@ -149,7 +165,7 @@ export function actor(person, o = {}) {
     const { G, tEnd, Yw, x1 } = travel(gait, tune, steps, extra);
     const s = (t, Y, x) => { const g = G(t); return { pose: { ...g, expr }, Y, x }; };
     return seq(name, [
-      brSeg(0.55, (t) => rest(t), s(0, Yw, 0)),
+      brSeg(0.7, (t) => rest(t), s(0, Yw, 0)),
       { dur: tEnd + WA / 2, f: (t) => s(tw(t), Yw, 0) },
       { dur: K.turn * 3, f: (t) => straight(bridge(s(tEnd, Yw, 0), s(0, -Yw, x1), t / (K.turn * 3), { first: far }), t / (K.turn * 3)) },
       { dur: tEnd + WA / 2, f: (t) => s(tw(t), -Yw, x1) },
@@ -159,23 +175,42 @@ export function actor(person, o = {}) {
   const sway = (T) => (t) => (kind === "elder" ? { sway: 0.06 * Math.sin((2 * Math.PI * t) / T) * d } : {});
   A.walk = (steps = 2) => goAndBack("walk", "quiet", { ...K.walk, lean: 3 }, steps, sway(K.walk.T), "calm");
   A.run = (steps = 2) => {
-    if (!K.run) {   // elder: hobbles (24 f, stride 0.5, lean 14), the free (far) arm bent 100 at her side, never faster
+    if (!K.run) {   // elder: hobbles (24 f, stride 0.5, lean 2 + her hunch 12 = 14 on screen), the free (far) arm bent 100 at her side (upper arm 12 back), never faster
       const H = K.hobble, ex = (t) => {
         const w = walk(t, { gait: "quiet", steps, tune: H, view: 90 }, P), T = torso(w, P);
-        return { ...sway(H.T)(t), hands: { ...w.hands, [far]: { ...armFK(P, far === "L" ? T.sL : T.sR, sdOf(far), 10, 100), pose: "open" } } };
+        return { ...sway(H.T)(t), hands: { ...w.hands, [far]: { ...armFK(P, far === "L" ? T.sL : T.sR, sdOf(far), -12, 100), pose: "open" } } };
       };
       return goAndBack("run", "quiet", H, steps, ex, "fear");
     }
-    return goAndBack("run", "run", K.run, steps, () => ({}), "fear");
+    // F2 #3: own arm pump (kit arms swung both hands forward): each arm opposite its leg (L forward at phase 0, as the kit), elbow
+    // ~95, upper arm +17 .. -33; the back swing takes 0.4 of the cycle, the forward one 0.6 (the forward swing adds the body speed,
+    // so it is the slow one: ARM_POP 60 px per 1/12 s). Starts with the kit's speed ramp and its own 0.6 s ramp (the turnaround lands on t 0); eases into the kit's own settle at the end.
+    const R = K.run, tn = steps * R.T / 2, sw = R.T - R.stance, tl = R.T / 2 - sw, rin = Math.min(0.3, R.T / 2);
+    const pump = (t) => {
+      const w = walk(t, { gait: "run", steps, tune: R, view: 90 }, P), T = torso(w, P), sp = ease((t - tl) / rin) * ease(t / 0.6), e = ease((t - tn) / 0.45), hands = {};
+      for (const S of ["L", "R"]) {
+        const fb = 0.36, u = ((((t / R.T + (S === "L" ? 0 : 0.5) - (0.25 - fb / 2)) % 1) + 1) % 1), c = u < fb ? Math.cos(Math.PI * u / fb) : -Math.cos(Math.PI * (u - fb) / (1 - fb));
+        const a = sp * (R.pump[0] + R.pump[1] * c), sd = sdOf(S), sh = S === "L" ? T.sL : T.sR;
+        const dv = (g) => unit([sd * Math.sin(4 * D2R), -Math.cos(g * D2R), Math.sin(g * D2R)]), E = add(sh, mul(dv(a), P.ua));
+        hands[S] = layer(w.hands[S], { at: add(E, mul(dv(a + R.elbow), P.fa)), elbow: E, pose: "open" }, 1 - e);
+      }
+      return { hands };
+    };
+    return goAndBack("run", "run", R, steps, pump, "fear");
   };
 
-  // reach: the near-side arm forward to a point 0.9 (ua + fa) from the shoulder, chest height (elbow ~155), torso lean <= 15
+  // reach (F2 #8): the screen-side (far) arm out toward a target in front of the face direction, chest height (10 below the shoulder
+  // line), hand open, the arm at 0.97 of its length IN the picture plane (elbow ~155 on screen; the old forward reach was foreshortened
+  // at the 3/4 rest yaw and the flat arm drew it bent 80, the hand at the own chest). Lower and slower than point; head turns 15 to it.
   A.reach = (dur = 2.6) => {
-    const sh = torso(stand(0, { contra }, P), P)[near === "L" ? "sL" : "sR"], Lr = 0.9 * (P.ua + P.fa);
-    const tgt = add(sh, mul(unit([sdOf(near) * 0.15, -0.25, 1]), Lr));
+    const fk = far === "L" ? "sL" : "sR", sh = torso(restPose(0), P)[fk], Lr = 0.97 * (P.ua + P.fa);
+    const dirF = mv(Ry(-Yr), unit([d * Math.cos(10 * D2R), -Math.sin(10 * D2R), 0.2])), tgt = add(sh, mul(dirF, Lr));
+    const elb = add(sh, add(mul(dirF, 0.5 * Lr), [0, -0.5, -0.3]));
     return seq("reach", [{ dur, f: (t) => {
-      const p = reach(t, { hand: near, target: tgt, t0: 0.3, dur: 0.6, back: dur - 0.9, lean: 12, contra, pose: "open" }, P);
-      return { pose: { ...restPose(t), ...p, hands: { ...p.hands, [near]: { ...p.hands[near], pose: "open" } }, expr: { state: "talk", talk: 0.3 * ramp(t, 0.3, dur - 0.3) } }, Y: Yr, x: 0 };
+      const w = ramp(t, 0.25, dur - 0.2, 0.75), p = restPose(t, { expr: { state: "talk", talk: 0.3 * w } }), T = torso(p, P), hang = p.hands[far];
+      p.hands = { ...p.hands, [far]: { ...layer(hang, { at: add(T[fk], sub(tgt, sh)), elbow: add(T[fk], sub(elb, sh)) }, w), pose: "open" } };
+      p.head = { ...p.head, yaw: 15 * d * w };
+      return { pose: p, Y: Yr, x: 0 };
     } }]);
   };
 
@@ -261,7 +296,30 @@ export function actor(person, o = {}) {
       }
       return { pose: { ...p, expr: "fear", cloth: { run: 0, kneel: v, sit: 0 }, sway: 0 }, Y: Yr, x: 0 };
     };
-    return seq("kneel", [brSeg(0.45, (t) => rest(t), Kp(0, "down")), { dur: kd + hold, f: (t) => Kp(t, "down") }, { dur: kd, f: (t) => Kp(t, "up") }, brSeg(0.45, Kp(kd + 1, "up"), (t) => rest(t + 2))]);
+    const down = [brSeg(0.45, (t) => rest(t), Kp(0, "down")), { dur: kd + hold, f: (t) => Kp(t, "down") }];
+    if (knees === "both") return seq("kneel", [...down, { dur: kd, f: (t) => Kp(t, "up") }, brSeg(0.45, Kp(kd + 1, "up"), (t) => rest(t + 2))]);
+    // F2 #9, one knee: no split lunge on the way up. U1 (1.05 s): the hips stay low (57 % of the stand) and move over the front foot while
+    // the rear foot steps up to 0.3 hh behind it; U2 (0.75 s): up from that crouch, the rear foot steps beside, the hands leave the thighs
+    const Kb = Kp(0, "up"), fb = Kb.pose.feet, rear = fb.L.ball[2] < fb.R.ball[2] ? "L" : "R", front = rear === "L" ? "R" : "L", r0 = restPose(0);
+    const C = clone(r0), cz = fb[front].ball[2] - 0.3;
+    C.feet = { [front]: { ...fb[front], pitch: 0, planted: true }, [rear]: { ball: [r0.feet[rear].ball[0], 0, cz], pitch: 0, planted: true, yaw: 0 } };
+    C.root = [0.5 * r0.root[0], 0.57 * r0.root[1], 0.5 * (fb[front].ball[2] + cz) - 0.47 * P.foot]; C.pitch = 25;
+    C.expr = "fear"; C.cloth = { run: 0, kneel: 0.6, sit: 0 }; C.sway = 0;
+    const Cs = { pose: C, Y: Yr, x: 0 };
+    const thighs = (q, w = 1) => {
+      const J = solve(q.pose, P).J, T = torso(q.pose, P);
+      for (const S of ["L", "R"]) {
+        const sh = S === "L" ? T.sL : T.sR, on = capReach(sh, add(add(J["hip" + S], mul(sub(J["knee" + S], J["hip" + S]), 0.6)), [0, 0.22, 0]), P.ua + P.fa), fin = { at: on, elbow: flatPole(sh, on, d) };
+        const hang = layer(armFK(P, sh, sdOf(S), 0, 14), q.pose.hands[S], 1 - w);
+        q.pose.hands[S] = { ...q.pose.hands[S], ...(w >= 1 ? fin : viaStraight(S, sh, hang, fin, w)) };
+      }
+      return q;
+    };
+    const U1 = 1.05, U2 = 0.95, hold1 = dur - 0.45 - kd - U1 - U2;
+    down[1].dur = kd + hold1;
+    return seq("kneel", [...down,
+      { dur: U1, f: (t) => thighs(bridge(Kb, Cs, t / U1, { first: rear, win: { [rear]: [0.1, 0.9], [front]: [0.9, 0.98] } })) },
+      { dur: U2, f: (t) => thighs(bridge(Cs, rest(t + 2), t / U2, { first: rear }), 1 - ease(t / U2 / 0.85)) }]);
   };
 
   // hide face: hands come up in front of the chest, then the fold layout (both arms) blends in there (fold w) and rises to the face:
@@ -280,13 +338,13 @@ export function actor(person, o = {}) {
       const dy = 0.75 * (1 - fold), f = (S) => ({ dx: -0.1, dy: dy - 0.06 + (S === near ? peek : 0), w: mixW });
       p.fold = { L: f("L"), R: f("R") };
     }
-    p.head = { ...p.head, nod: 10 * fold }; p.breath = lerp(p.breath, 1, fold); p.breathSh = lerp(p.breathSh ?? 0.05, 0.08, fold); p.breathAmp = lerp(p.breathAmp ?? 0.05, 0.03, fold);
+    p.head = { ...p.head, nod: lerp(p.head.nod ?? 0, 10, fold) }; p.breath = lerp(p.breath, 1, fold); p.breathSh = lerp(p.breathSh ?? 0.05, 0.08, fold); p.breathAmp = lerp(p.breathAmp ?? 0.05, 0.03, fold);
     p.expr = "fear";
     return { pose: p, Y: Yr, x: 0 };
   } }]);
 
   // identity-swap / lineup: stand at 3/4 with blinks every ~1.1 s
-  A.idle = (dur = 3, bl = [0.6, 1.7, 2.7]) => seq("stand", [{ dur, f: (t) => ({ pose: { ...stand(t, { contra, blinks: bl }, P), expr: "calm", cloth: {} }, Y: Yr, x: 0 }) }]);
+  A.idle = (dur = 3, bl = [0.6, 1.7, 2.7]) => seq("stand", [{ dur, f: (t) => ({ pose: { ...upright(stand(t, { contra, blinks: bl }, P), P), expr: "calm", cloth: {} }, Y: Yr, x: 0 }) }]);
   return A;
 }
 export const ACTIONS = ["stand", "walk", "run", "reach", "point", "turn", "lookUp", "scream", "sit", "kneel", "hideFace"];
