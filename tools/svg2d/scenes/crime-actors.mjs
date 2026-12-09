@@ -1,0 +1,83 @@
+// Proof scene: the crime actors on the sheet rig (SHEET-RIG-PLAN step 3). TALKER = lean base + identity, TELLER = compact base (hip/knee refit) + identity, next to their model sheets.
+//   node tools/svg2d/scenes/crime-actors.mjs <outdir>   -> per actor: turnaround 4 views vs the sheet (+ 50 % overlay, outline error), four expressions vs the sheet's heads, walk 3/4, seated (deskRest),
+//                                                          gesture (open hand); montage env ACTORS_JPG (default <outdir>/actors-vs-sheets.jpg). env ONLY = "turn,heads,poses".
+// Board interface (armcheck / legcheck / handcheck / limbgate): TIMELINE, draw(t), probe(); one 2 s shot per frame.
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { execFileSync } from "node:child_process";
+import { TALKER, TELLER, drawActor, layersOf } from "../lib/crime/cast/actors.mjs";
+import { restPose } from "../lib/kit/sheetrig.mjs";
+import { POSES } from "./sheetrig-lean-poses.mjs";
+import { POSE_ANGLES, poseOf } from "./sheetrig-lean-poses-lib.mjs";
+import { walk } from "../lib/kit/moves.mjs";
+import { surface } from "../lib/contacts.mjs";
+
+export const W = 760, H = 1376, FPS = 30;
+const PAPER = "#FCF1E4", Y0 = 1330, X0 = 380, floor = surface("floor", [0, Y0], [3000, Y0]);
+const KOF = { talker: 173, teller: 168 }, SHEETS = { talker: "tools/svg2d/lib/crime/design/ref-C-talker-sheet.png", teller: "tools/svg2d/lib/crime/design/ref-C-teller-sheet.png" };
+const ACT = { talker: TALKER, teller: TELLER };
+// a standing, open-handed gesture (the sheets' gesture panel: profile, the near arm forward with the palm up, the far arm down)
+POSE_ANGLES.gesture = { yaw: 90, root: [0, 3.6, 0], bend: 2, head: { nod: 0 }, legs: { R: { h: 4, k: 5, a: 3 }, L: { h: -4, k: 8, a: 3 } }, arms: { R: { f: 70, a: 6, e: 50 }, L: { f: 4, a: 6, e: 14 } }, shape: { R: "flat", L: "relaxed" } };
+const at = (name) => (o = {}) => ({ x: X0, y: Y0, k: KOF[name], floor, ...o });
+const shadow = (name) => `<ellipse cx="${X0}" cy="${Y0 - 6}" rx="${KOF[name] * 1.25}" ry="${KOF[name] * 0.17}" fill="#C9A894" opacity="0.55"/>`;
+const frame = (inner, w = W, h = H, bg = PAPER) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${inner}</svg>`;
+const YAW = { talker: 40.2, teller: 34.8 };
+export const EXPR = ["neutral", "amused", "concerned", "speaking"];
+export const SHOTS = {};
+for (const n of ["talker", "teller"]) {
+  const A = ACT[n];
+  for (const [vn, y] of [["front", 0], ["3q", YAW[n]], ["profile", 90], ["back", 180]]) SHOTS[`${n}-${vn}`] = () => shadow(n) + drawActor(A, restPose(A.sheet), at(n)({ owner: `${n}${vn}`, yaw: y }), { expr: "neutral" });
+  for (const e of EXPR) SHOTS[`${n}-head-${e}`] = () => {   // close-up: the 3/4 head centred, blink / gaze defaults
+    const k = 420, a = at(n)({ owner: `${n}h${e}`, yaw: YAW[n], k, y: H / 2 + 6.95 * k, x: W / 2 + 0.2 * k });
+    return drawActor(A, restPose(A.sheet), a, { expr: e });
+  };
+}
+// the lean pose scenes (walk, deskRest) draw through `at`: the actor's identity layers ride in `at.layers`
+export const poseShot = (n, id, ex = {}) => POSES[id].scene(ACT[n].sheet, (o = {}) => ({ ...at(n)(o), layers: layersOf(ACT[n], ex) }), shadow(n));
+for (const n of ["talker", "teller"]) {
+  SHOTS[`${n}-walk3q`] = () => poseShot(n, "walk-3q-contact");
+  SHOTS[`${n}-walk3q-passing`] = () => poseShot(n, "walk-3q-passing");
+  SHOTS[`${n}-seated`] = () => poseShot(n, "pose-deskRest");
+  SHOTS[`${n}-gesture`] = () => { const A = ACT[n], p = poseOf("gesture", A.sheet, walk), a = at(n)({ owner: `${n}g`, yaw: 90 }); return shadow(n) + drawActor(A, p, a, { expr: "speaking", speak: 0.5 }); };
+}
+const IDS = Object.keys(SHOTS);
+export const TIMELINE = IDS.map((id, i) => ({ id, at: i * 2, end: i * 2 + 2, cut: "time" }));
+export const DUR = IDS.length * 2;
+export const draw = (t) => frame(SHOTS[IDS[Math.min(IDS.length - 1, Math.floor(t / 2))]]());
+export const probe = () => ({ faces: [], captions: [] });
+
+// ---- runner: node tools/svg2d/scenes/crime-actors.mjs <outdir>: the four neutral views of each actor 4x next to the sheet with a 50 % overlay and the outline error; env ACTORS_JPG = the montage
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const dir = process.argv[2] ?? "out/crime-actors", require = createRequire(resolve("tools/svg2d/render.mjs")), { chromium } = require("playwright");
+  mkdirSync(dir, { recursive: true });
+  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: W, height: H } }), tiles = [], errs = {};
+  const reg = { talker: { hh: 55.508, sole: 482 }, teller: { hh: 53.877, sole: 463 } };
+  for (const n of ["talker", "teller"]) {
+    const A = ACT[n], idj = A.identity.views, R0 = reg[n];
+    for (const [vn, key, yaw, flip] of [["front", "front", 0, false], ["3q", "threeQuarter", YAW[n], false], ["profile", "profile", 90, false], ["back", "back", 180, true]]) {
+      const r = idj[key].reg, hh4 = R0.hh * 4, cw = 220, bx = Math.round(r.xa - r.xb * R0.hh - cw / 2), by = 30, bw = cw, bh = Math.round(R0.sole - 30 + 6), W4 = bw * 4, H4 = bh * 4;
+      const cx = (r.xa - r.xb * R0.hh - bx) * 4, vat = { x: flip ? W4 - 1 - cx : cx, y: (R0.sole - by) * 4, k: hh4, yaw };
+      const sv = (inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W4}" height="${H4}">${bg ? `<rect width="${W4}" height="${H4}" fill="${bg}"/>` : ""}${inner}</svg>`, id = `${n}-${vn}`;
+      await page.setViewportSize({ width: W4, height: H4 });
+      await page.setContent(`<html><body style="margin:0">${sv(drawActor(A, restPose(A.sheet), { ...vat, silhouette: true, owner: "s" + id }, { expr: "neutral" }), "#fff")}</body></html>`); await page.screenshot({ path: `${dir}/${id}-sil.png` });
+      await page.setContent(`<html><body style="margin:0;background:transparent">${sv(drawActor(A, restPose(A.sheet), { ...vat, owner: "r" + id }, { expr: "neutral" }), "")}</body></html>`); await page.screenshot({ path: `${dir}/${id}-rig.png`, omitBackground: true });
+      execFileSync("convert", [SHEETS[n], "-crop", `${bw}x${bh}+${bx}+${by}`, "+repage", "-filter", "Cubic", "-resize", "400%", `${dir}/${id}-sheet.png`]);
+      if (flip) for (const s of ["sil", "rig"]) execFileSync("convert", [`${dir}/${id}-${s}.png`, "-flop", `${dir}/${id}-${s}.png`]);
+      execFileSync("convert", [`${dir}/${id}-sheet.png`, `${dir}/${id}-rig.png`, "-compose", "dissolve", "-define", "compose:args=50", "-composite", `${dir}/${id}-ov.png`]);
+      let o = ""; try { o = execFileSync("python3", ["tools/svg2d/scenes/sheetrig-overlay-error.py", `${dir}/${id}-sheet.png`, `${dir}/${id}-sil.png`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); } catch (e) { o = "failed " + (e.stderr ?? "").toString().slice(-200); }
+      const m = o.match(/max ([0-9.]+)\s+mean ([0-9.]+)/); errs[id] = m ? { max: +m[1], mean: +m[2] } : o.slice(0, 100); console.log(id, JSON.stringify(errs[id]));
+      tiles.push("-label", `${id} sheet`, `${dir}/${id}-sheet.png`, "-label", `rig`, `${dir}/${id}-rig.png`, "-label", `overlay max ${m?.[1] ?? "?"}% mean ${m?.[2] ?? "?"}%`, `${dir}/${id}-ov.png`);
+    }
+  }
+  writeFileSync(`${dir}/errors.json`, JSON.stringify(errs, null, 1));
+  await page.setViewportSize({ width: W, height: H });
+  const shot = async (id) => { await page.setContent(`<html><body style="margin:0">${frame(SHOTS[id]())}</body></html>`); await page.screenshot({ path: `${dir}/${id}.png` }); };
+  const row = [];
+  for (const n of ["talker", "teller"]) for (const id of ["head-neutral", "head-amused", "head-concerned", "head-speaking", "walk3q", "seated", "gesture"]) { await shot(`${n}-${id}`); row.push("-label", `${n}-${id}`, `${dir}/${n}-${id}.png`); }
+  await browser.close();
+  execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "26", "-geometry", "300x+3+3", "-tile", "6x", ...tiles, "-quality", "88", `${dir}/views.jpg`]);
+  execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "22", "-geometry", "300x540+3+3", "-tile", "7x", ...row, "-quality", "88", `${dir}/poses.jpg`]);
+  execFileSync("convert", [`${dir}/views.jpg`, `${dir}/poses.jpg`, "-background", "#16141c", "-gravity", "center", "-append", "-quality", "90", process.env.ACTORS_JPG ?? `${dir}/actors-vs-sheets.jpg`]);
+}

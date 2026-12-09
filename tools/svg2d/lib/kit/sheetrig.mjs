@@ -32,6 +32,18 @@ import { logFoot } from "../contacts.mjs";
 export function loadSheet(path) {
   const sh = JSON.parse(readFileSync(path, "utf8"));
   for (const V of Object.values(sh.views)) { repairTrousers(V); repairFlaps(V); repairShoes(V); }
+  const fv = sh.views.front?.parts?.vest;   // the compact's profile vest was measured with the shirt's colour (the arm covers it): the vest is the front view's colour in every view
+  if (fv) for (const V of Object.values(sh.views)) if (V.parts.vest) V.parts.vest.fill = fv.fill;
+  return sh;
+}
+// refitSheet(sheet, over): the same measured sheet with its kit proportions overridden (e.g. { hip, knee }): a copy (the measured json is never changed). The nodes' rest joints that only repeat the old
+// prop (hip / knee heights of the 3/4, profile and back nodes) move with the override, so the bound legs hang from the NEW hip and knee (compact rig: the sheet's trousers hide the crotch gap).
+export function refitSheet(sheet, over) {
+  const sh = structuredClone({ ...sheet, _nodes: undefined }); delete sh._nodes; Object.assign(sh.prop, over);
+  for (const V of Object.values(sh.views)) for (const [key, y] of [["hip", over.hip], ["knee", over.knee]]) {
+    if (y == null) continue; const J = V.rest?.joints; if (!J) continue;
+    for (const S of ["L", "R"]) if (J[key + S]) J[key + S][1] = y;
+  }
   return sh;
 }
 const inPoly = (q, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -107,14 +119,14 @@ const BONES = (J) => {
   return b;
 };
 const baseOf = (nm) => nm.replace(/[LR]$/, "");
-const KIND = { head: "lbs", ear: "lbs", neck: "lbs", shirt: "lbs", jacket: "lbs", sleeve: "limb", trouser: "limb", hand: "rigid", cuff: "rigid", shoe: "lbs" };
+const KIND = { head: "lbs", ear: "lbs", neck: "lbs", shirt: "lbs", jacket: "lbs", vest: "lbs", waistband: "lbs", sleeve: "limb", trouser: "limb", hand: "rigid", cuff: "rigid", shoe: "lbs" };
 // the chain of bones of each bound part and the blend zones (heights in the rest pose, hh): [bones, [[y centre, half width], ...]]
 const CHAINS = (J, nm) => {
   const S = nm.slice(-1), y = (q) => q[1];
   switch (baseOf(nm)) {
     case "head": case "ear": return [["head"], []];
     case "neck": return [["head", "neck"], [[y(J.neck), 0.14]]];   // bones are listed UPPER first: weightsAt gives bone 0 to the points above the zone
-    case "shirt": case "jacket": return [["spine", "pelvis"], [[y(J.waist), 0.45]]];   // upper jacket / shirt on the chest, the skirt on the pelvis, one blend across the waist band
+    case "shirt": case "jacket": case "vest": case "waistband": return [["spine", "pelvis"], [[y(J.waist), 0.45]]];   // upper jacket / shirt on the chest, the skirt on the pelvis, one blend across the waist band
     case "shoe": return [["foot" + S], []];   // the whole shoe follows the foot bone (the trouser hem covers the ankle; a shin turned past the foot used to drag the shoe top into a tangle in a kneel)
     default: throw new Error("sheetrig: no chain for part " + nm);
   }
@@ -252,7 +264,7 @@ function boneT(a0, b0, a1, b1, lim = [0.35, 1.15]) {
 }
 
 // ---- path: nodes { x, y, corner?, T? } -> closed / open smooth path. Catmull-Rom tangents (T = (next - prev) / 2) unless a node names its tangent or is a corner.
-function pathOfNodes(nd, closed) {
+export function pathOfNodes(nd, closed) {
   const n = nd.length, g = (i) => (closed ? nd[(i + n) % n] : nd[Math.min(n - 1, Math.max(0, i))]);
   const tan = (i) => { const q = g(i); if (q.T) return q.T; if (q.corner) return [0, 0]; const a = g(i - 1), b = g(i + 1); return [(b.x - a.x) / 2, (b.y - a.y) / 2]; };
   let d = `M${f1(nd[0].x)},${f1(nd[0].y)}`;
@@ -262,7 +274,7 @@ function pathOfNodes(nd, closed) {
   }
   return d + (closed ? "Z" : "");
 }
-const toNodes = (pts, corners) => pts.map((p, i) => ({ x: p[0], y: p[1], corner: !!corners?.[i] }));
+export const toNodes = (pts, corners) => pts.map((p, i) => ({ x: p[0], y: p[1], corner: !!corners?.[i] }));
 
 // ---- simple outlines: every swept outline is flattened (the same Catmull-Rom curve pathOfNodes draws), tested for self-intersection and, if it crosses itself, cut back to its
 // main loop (the loop with the bigger area survives). Exported for the sphere test (sheetrig-lean-front.mjs --sphere).
@@ -425,7 +437,7 @@ function kitOf(bd, ctx) {
     }
     return { nodes: guard(sweepMitre(nm, p, b)) };
   };
-  return { move, sweep, LF, Ppx, dep };
+  return { move, sweep, LF, Ppx, dep, tf, rest };
 }
 function outlineSheet(kit, N, bd, ctx) {   // the posed outline nodes of every part of a (blended) view
   const { J, at } = ctx, parts = {}, dep = kit.dep;
@@ -501,7 +513,9 @@ export function poseSheet(sheet, pose, at, view) {
   for (const [nm, sh] of Object.entries(ex.shade)) if (parts[nm]) parts[nm].shade.push(...sh);
   const lines = ex.lines.slice();
   for (const S of ["L", "R"]) { const h = pose.hands?.[S]; if (h?.shape && h.shape !== "relaxed") applyHand(parts, lines, S, h, kit, N, at, pose, P, pj); }
-  return { parts, lines, J, P, node: N.name, line: N.line, pj, sc: (q) => { const r = pj(q); return [r[0], r[1]]; } };
+  const headT = (pts) => pts.map((q) => kit.tf.head(kit.rest(q)));   // points in the node's head frame (hh, y up) -> screen px, turned with the head bone (identity layers: hair, face, accessories)
+  const lbsT = (pts, nm = "shirt") => { const [bones, zones] = CHAINS(bd.R, nm), b = { kind: "lbs", bones, w: pts.map((q) => weightsAt(q[1], zones, bones.length)) }; return kit.move(pts, b, nm); };   // points at rest (hh) -> screen px with the torso (spine / pelvis blend)
+  return { parts, lines, J, P, node: N.name, line: N.line, pj, headT, lbsT, N, kit, sc: (q) => { const r = pj(q); return [r[0], r[1]]; } };
 }
 const unit2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 
@@ -510,14 +524,19 @@ export function drawSheetFigure(sheet, pose, at, view) {
   const V = R.line, lw = Math.max(1.2, V.outer * k), liw = lw * 0.75, ink = V.col, sig = Math.max(0.6, 0.029 * k), fid = `sb-${owner}`;
   const order = Object.entries(parts).sort((a, b) => a[1].z - b[1].z);
   let svg = sil ? "" : `<defs><filter id="${fid}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${f1(sig * 10) / 10}"/></filter></defs>`;
+  const segs = [];   // [z, svg]: the parts, and the identity layers (at.layers(R) -> [{ z, svg }]: hair, face, accessories) merged by z
   for (const [nm, p] of order) {
     const ds = (p.lobes ?? [p.nodes]).map((nd) => pathOfNodes(nd, true)), xs = p.nodes.map((q) => q.x), ys = p.nodes.map((q) => q.y);
     if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 3 * lw) continue;   // a collapsed (hidden) part: nothing to draw, not a dot
-    if (sil) { svg += ds.map((x) => `<path d="${x}" fill="#000"/>`).join(""); continue; }
-    svg += ds.map((x) => `<path d="${x}" fill="${p.fill}" stroke="${ink}" stroke-width="${f1(lw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
-    if (p.shade.length) { const cid = `cp-${owner}-${nm}`; svg += `<clipPath id="${cid}">${ds.map((x) => `<path d="${x}"/>`).join("")}</clipPath><g clip-path="url(#${cid})" filter="url(#${fid})">` + p.shade.map((s) => `<path d="${pathOfNodes(s.nodes, true)}" fill="${s.col}"/>`).join("") + `</g>`; }
-    for (const l of lines) if (l.part === nm) svg += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    let sv = "";
+    if (sil) { segs.push([p.z, ds.map((x) => `<path d="${x}" fill="#000"/>`).join("")]); continue; }
+    sv += ds.map((x) => `<path d="${x}" fill="${p.fill}" stroke="${ink}" stroke-width="${f1(lw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+    if (p.shade.length) { const cid = `cp-${owner}-${nm}`; sv += `<clipPath id="${cid}">${ds.map((x) => `<path d="${x}"/>`).join("")}</clipPath><g clip-path="url(#${cid})" filter="url(#${fid})">` + p.shade.map((s) => `<path d="${pathOfNodes(s.nodes, true)}" fill="${s.col}"/>`).join("") + `</g>`; }
+    for (const l of lines) if (l.part === nm) sv += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    segs.push([p.z, sv]);
   }
+  if (at.layers) for (const l of at.layers(R, { lw, liw, ink, sil, k, owner })) segs.push([l.z, l.svg]);   // sil: the layer returns fills in black only
+  segs.sort((a, b) => a[0] - b[0]); for (const [, sv] of segs) svg += sv;
   // ---- logs (armcheck / legcheck / handcheck / contactcheck see the figure through the same helpers body.mjs uses)
   if (at.nolog) return `<g class="sheetrig-${owner}">${svg}</g>`;   // a second pass that only repaints parts (hands over a prop) logs nothing
   const Jp = {}; for (const key of Object.keys(J)) Jp[key] = pj(J[key]);
