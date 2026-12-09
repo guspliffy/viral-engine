@@ -14,9 +14,10 @@ made with the cast or giving the repo to someone else.
 - **"Jonny" means you, the producer.** Every rule that says "Jonny's go", "Jonny's panels", "Jonny judges" means
   the person you work for on this fork. The producer approves the outline, the panel sheet, the rough draft and the
   merge. Nothing is posted by Claude.
-- The three files that make the videos ours, beyond the engine: `docs/rules/story.md` (what a video must be),
-  `docs/rules/clip-lessons.md` (what cost draft rounds before), `docs/rules/posting.md` (the post pack on every
-  delivery). Series formats: `docs/series/README.md`. Panel sheets and references: `docs/rules/images.md`.
+- The files that make the videos ours, beyond the engine: the two building papers, `docs/series/folklore-paper.md`
+  and `docs/series/crime-paper.md` (everything a folklore or crime video must be), and `docs/rules/posting.md` (the
+  post pack on every delivery). 3D potato clips: `docs/rules/story.md`, `docs/rules/clip-lessons.md`, the series
+  formats in `docs/series/README.md`, panel sheets in `docs/rules/images.md`.
 - Paths like `/mnt/project-files/...` are Jonny's shared project folder. If you work in a Claude project, its shared
   folder takes their place; otherwise deliver to `out/deliver/<clip>/` (not committed) and tell the producer the path.
 - Models: the director (the session itself) runs on Opus 5.5; Fable 5.2 only for new designs; Sonnet builders only
@@ -25,9 +26,9 @@ made with the cast or giving the repo to someone else.
 ## One video, start to finish
 
 Folklore and crime: the run cards, `docs/rules/cards/README.md` (4 threads a video: T1 story + look lock, T2 design,
-T3 board + draft by part, T4 delivery + covers + improvement loop), each thread starting from the clip's `HANDOFF.md`
-and its card, caps in `docs/rules/cost.md`. The producer OKs the story, the look and the draft (= the final), and
-says "merge it". 3D potato clips: `docs/rules/workflow-3d.md`.
+T3 board + draft by part, T4 delivery + covers + ledger row), each thread starting from the clip's `HANDOFF.md`
+and its card, the rules in the channel's paper, caps in `docs/rules/cost.md`. The producer OKs the story, the look and the draft (= the final), and
+says "merge it". 3D potato clips: `docs/archive/workflow-3d.md`.
 
 ## Setup (once)
 

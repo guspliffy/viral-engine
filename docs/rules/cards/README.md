@@ -1,13 +1,14 @@
-# Run cards: 4 threads a video (Jonny's pick, 4 Dec 2026 16:25 Berlin, ON TRIAL)
+# Run cards: 4 threads a video (Jonny's pick, 4 Dec 2026 16:25 Berlin)
 
-A thread starts with the clip's `HANDOFF.md` and its card, nothing else; the card names the sections a step needs.
+A thread starts with the clip's `HANDOFF.md` and its card, nothing else. The rules are the channel's building
+paper (`docs/series/folklore-paper.md` or `docs/series/crime-paper.md`): read the section a step names, when it needs it.
 
 | Thread | Card | Ends at |
 |---|---|---|
 | T1 story + look lock | `story-look.md` | Jonny's story lock, look OK (and T1's Sol go) |
 | T2 design | `design.md` | one Fable check, one fix round, every left-over has an owner |
 | T3 board + draft, by part | `board.md` | the draft (= the final) on Jonny's card |
-| T4 delivery, covers, loop | `delivery.md` | delivered; small thread, the clerk does the chores |
+| T4 delivery, covers, ledger row | `delivery.md` | delivered; small thread, the clerk does the chores |
 
 - **One extra split** each in T2 (only after the Fable check, step 5) and T3 (at a part end), past ~170k with
   nothing running. No other mid-phase hand-off.
@@ -19,6 +20,6 @@ A thread starts with the clip's `HANDOFF.md` and its card, nothing else; the car
 - **Models:** the thread is Opus (decides, writes Jonny's cards); Fable designs people and creatures and does the one
   check; Opus `helper` agents write specs; Sonnet `builder` agents only build; one Opus builder only by rule
   (`opus-rule:` hero, lib-root, failed-twice; `docs/rules/cost.md` Roles); the `clerk` does chores.
-- **Quality is fixed, never a cost lever:** `docs/rules/playbook.md` 0-3 and the memory index lines STRONG IMAGES,
-  FOLKLORE STYLE, CRIME STYLE, MONSTER, STORY LOCKED, OPENINGS, FIX KNOWN GLITCHES, Posting.
+- **Quality is fixed, never a cost lever:** the paper is the bar; it changes only at the review after every 3
+  videos of its channel (`docs/rules/workflow.md`). Nothing is added to a paper or card between reviews.
 - Caps, hooks and the why: `docs/rules/cost.md`.

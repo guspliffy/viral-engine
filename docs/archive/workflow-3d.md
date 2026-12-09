@@ -1,5 +1,21 @@
 # Workflow for 3D potato clips (Three.js engine) only
 
+## Commands (moved from CLAUDE.md, 4 Dec 2026)
+```bash
+node storyboards/<topic>/make-<clip>.mjs                       # generator -> storyboard JSON
+node qa/preflight.mjs <sb>                                     # one verdict before any render; FAIL blocks
+node qa/clear.mjs <sb>                                         # floor plan: bodies in each other or furniture (1-2 s)
+node engine/render.mjs <sb> --layout [--from 3 --to 4.5]      # layout + contact gate (~2 min); fix round: a window (~30 s)
+node qa/camfit.mjs <sb> --at <s> [--pos x,y,z --look x,y,z --fov f]   # faces + free subtitle spots for a camera (1 s)
+node engine/render.mjs <sb> --stills beats --draft --safe      # draft stills (~1 min); sheet: node qa/contact.mjs <dir>/<id>-*.png --out <sheet.png>
+node engine/render.mjs <sb> --draft                            # draft render (~2 min) = the animatic; prints its one-frame pops line
+node qa/check.mjs out/<id>.mp4 --sb <sb> --layout out/<id>.layout.json   # checks on a render
+node qa/panelfit.mjs <sb> --panels <PANELS.md>                 # Jonny's panels by number: size, eye line, faces
+gh workflow run render.yml -f storyboard=<sb>                  # full render on the free render farm
+node qa/golden.mjs; node qa/regress.mjs; node qa/selftest.mjs   # after engine/characters/assets; after a rig/grip/contact change; any engine fix (seconds)
+```
+
+
 Moved out of `docs/rules/workflow.md` on 4 Dec 2026. **Folklore and crime videos never follow this file:** they run on
 `docs/rules/cards/README.md` and `docs/rules/cost.md`. Where anything here disagrees with them, they win. The original
 "Reuse before you build" section stays in `workflow.md` as "Reuse when it fits"; its 3D notes: start from the

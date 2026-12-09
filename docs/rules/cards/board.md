@@ -1,9 +1,9 @@
 # T3 board + draft, by part (card)
 
-**Read at start:** the clip's `HANDOFF.md` + this card. At the step that needs it: `docs/rules/playbook.md`
-section 3 (4.9 KB) and 5 (1.7 KB); `docs/templates/SHOT-SPEC.md` (2.6 KB), `BRIEF.md` (2.4 KB), `SOL-PROMPT.md`
-(2.6 KB); `docs/rules/design-guide.md` Part B (5 KB, goes to every builder); the findings file
-`storyboards/series/<series>/FINDINGS-<series>.md` (max 8 KB).
+**Read at start:** the clip's `HANDOFF.md` + this card. At the step that needs it: the channel's paper 5 and 7
+(`docs/series/<channel>-paper.md`); `docs/templates/SHOT-SPEC.md`, `BRIEF.md`, `SOL-PROMPT.md`;
+`docs/rules/design-guide.md` Part B (goes to every builder); the findings file
+`storyboards/series/<series>/FINDINGS-<series>.md` (max 8 KB). Effort medium (thread, builders, renders).
 
 **The PART is the unit** (~6-12 shots). Per part, in this order:
 1. An Opus `helper` writes the part's spec file `SHOT-SPEC-P<n>.md` (max 40 KB; no joined copy of all parts) from the

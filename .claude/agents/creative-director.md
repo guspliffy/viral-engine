@@ -5,7 +5,7 @@ model: claude-fable-5-2
 effort: high
 tools: Read, Write, Edit, Glob, Grep
 # Fable's long turns (thinking, a long spec) often pass 5 min, so its 5-min cache expired and whole contexts were
-# written again (~$9 a video, 3 Dec 2026 read); the 1-hour cache keeps them (docs/rules/cost-history.md "Common waste").
+# written again (~$9 a video, 3 Dec 2026 read); the 1-hour cache keeps them (docs/archive/cost-history.md "Common waste").
 experimental:
   cacheTtl: 1h
 ---

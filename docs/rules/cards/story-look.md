@@ -1,9 +1,8 @@
 # T1 story + look lock (card)
 
-**Read at start:** the clip's `HANDOFF.md` (if any) + this card. Then only at the step that needs it:
-`docs/rules/playbook.md` section 1 (9.7 KB, the story checklist), `docs/rules/story.md` 1 (17 KB) and 2 (15 KB) by
-grep -n + the lines a step names, `docs/rules/workflow.md` "First 10 seconds" (1 KB), `docs/templates/SWIPE-REVIEW.md`
-(1.8 KB). Look lock: `docs/rules/design-guide.md` the series' look section (folklore 3 KB, crime 2.8 KB).
+**Read at start:** the clip's `HANDOFF.md` (if any) + this card. Then only at the step that needs it, from the
+channel's paper (`docs/series/folklore-paper.md` / `crime-paper.md`): 1-3 for the story and opening, 4 for the look
+lock, 6 for voices; `docs/templates/SWIPE-REVIEW.md` (1.8 KB). Effort high.
 
 **Steps**
 1. Topic: 3-4 options, one starred (crime: the Weird Crimes list first). Jonny picks.
@@ -34,5 +33,4 @@ and no new agent past 200k; h5 slice reads (whole reads over 12 KB refused excep
 the `reviewer` / `creative-director` agents) and images over 1200 px refused (`node tools/preview.mjs <img> --max
 1200`); h6 the cost log.
 
-A story change after the lock goes back to `STORY.md` first. A new look rule during a build goes to the next video
-unless Jonny asks for it on this one (the card then shows extra $ and hours; "next video" starred).
+A story change after the lock goes back to `STORY.md` first. A new look idea waits for the next video (paper 4).

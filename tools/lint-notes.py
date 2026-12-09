@@ -83,6 +83,7 @@ def docs():
     errs = []
     paths = ["CLAUDE.md", "qa/REVIEW.md", *sorted(glob.glob("docs/rules/*.md", root_dir=ROOT)),
              *sorted(glob.glob("docs/rules/cards/*.md", root_dir=ROOT)),
+             *sorted(glob.glob("docs/series/*-paper.md", root_dir=ROOT)),
              *sorted(glob.glob("docs/templates/*.md", root_dir=ROOT)), *sorted(glob.glob(".claude/agents/*.md", root_dir=ROOT))]
     ref = re.compile(r"(?<![\w/.-])((?:qa|engine|storyboards|tools|docs|assets|characters|puppet)/[A-Za-z0-9_./-]+\.(?:json|mjs|js|py|md|sh|yml))(?![A-Za-z0-9])")
     for f in paths:

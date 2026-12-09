@@ -20,6 +20,9 @@ ok("thread: sleep 600 refused", !!verdict(tbash("sleep 600", { timeout: 600000 }
 ok("thread: until-sleep poll refused", !!verdict(tbash("until [ -s out/x ]; do sleep 15; done")));
 ok("thread: short sleep passes", verdict(tbash("sleep 5; ls out")) === null);
 ok("thread: background wait passes", verdict(tbash("sleep 600", { run_in_background: true })) === null);
+ok("thread: a heredoc brief that says sleep passes", verdict(tbash("cat > brief.md <<'EOF'\nWhile the child sleeps, the thing waits. sleep 600\nEOF\ngit add brief.md")) === null);
+ok("thread: a commit message that says sleep passes", verdict(tbash('git commit -m "while she sleeps: sleep 90"')) === null);
+ok("thread: a multi-line while/sleep loop refused", !!verdict(tbash("while true; do\n  sleep 30\ndone")));
 ok("thread: long render in foreground passes", verdict(tbash("node tools/svg2d/board-render.mjs b", { timeout: 600000 })) === null);
 ok("short command passes", verdict(bash("node qa/precheck.mjs x")) === null);
 ok("590 s wait loop refused", !!verdict(bash("timeout 590 bash -c 'while pgrep -f generate.py; do sleep 15; done'", { timeout: 600000 })));
@@ -37,13 +40,10 @@ const tr = join(dir, "agent.jsonl");
 const line = (cr) => JSON.stringify({ type: "assistant", isSidechain: true, message: { usage: { input_tokens: 2, cache_read_input_tokens: cr, cache_creation_input_tokens: 500 } } });
 writeFileSync(tr, [line(90000), JSON.stringify({ type: "user" }), line(131000), JSON.stringify({ type: "user", x: "no usage" })].join("\n") + "\n");
 ok("context read from the last assistant usage", lastContext(tr) === 131502);
-ok("silent under the write line", note(79000, "t1", dir) === "");
-ok("80k: commit now", note(81000, "t1", dir).includes("commit what you have now"));
-ok("80k said once", note(100000, "t1", dir) === "");
+ok("silent under the cap (no 80k note any more)", note(81000, "t1", dir) === "" && note(119000, "t1", dir) === "");
 ok("speaks at the cap", note(131502, "t1", dir).startsWith("AGENT CONTEXT 132k"));
 ok("120k: write + commit, never stop empty", note(170000, "t9", dir).includes("Never stop with nothing"));
-ok("once per level", note(140000, "t1", dir) === "");
-ok("again 40k higher", note(161000, "t1", dir).startsWith("AGENT CONTEXT 161k"));
+ok("one note per agent (no repeats every 40k)", note(140000, "t1", dir) === "" && note(161000, "t1", dir) === "");
 ok("hard stop: runs under 160k", stop(159000, "Bash", "node board.mjs") === "");
 ok("hard stop: denies a tool at 160k", stop(160500, "Read").startsWith("AGENT CONTEXT 161k, PAST THE HARD STOP"));
 ok("hard stop: denies Bash work", stop(200000, "Bash", "node board.mjs") !== "");
@@ -51,7 +51,7 @@ ok("hard stop: lets git commit through", stop(200000, "Bash", "git commit -am 'p
 ok("thread hand-off: spawns under 200k", threadStop(199000, "Agent", "build shot 3") === "");
 ok("thread hand-off: no new agent past 200k", threadStop(230000, "Agent", "build shot 3").startsWith("CONTEXT 230k, PAST THE 200k"));
 ok("thread hand-off: other tools still run", threadStop(230000, "Write") === "");
-ok("thread hand-off: handoff-ok escape", threadStop(230000, "Task", "handoff-ok: Jonny asked") === "");
+ok("thread hand-off: jonny-ok escape (old handoff-ok no longer)", threadStop(230000, "Task", "jonny-ok: Jonny asked") === "" && threadStop(230000, "Task", "handoff-ok: x") !== "");
 ok("hard stop: no chained work behind git", stop(200000, "Bash", "git add -A && node board.mjs") !== "");
 
 // write first, slice reads, image size (4 Dec 2026)
@@ -65,7 +65,7 @@ ok("builder found from its brief", isBuilder("", t.prompt) && isBuilder("builder
 ok("write first: 13th read refused", writeFirst(t, true, "Read", { file_path: "/y.mjs" }).startsWith("WRITE FIRST"));
 ok("write first: running a check passes", writeFirst(t, true, "Bash", { command: "node mal-still.mjs /tmp/a s05" }) === "");
 ok("write first: a helper may read on", writeFirst(t, false, "Read", { file_path: "/y.mjs" }) === "");
-ok("write first: read-ok escape", writeFirst({ ...t, prompt: "read-ok: measured read" }, true, "Grep", {}) === "");
+ok("write first: no escape word (files on the READ line never count)", writeFirst({ ...t, prompt: "read-ok: measured read" }, true, "Grep", {}) !== "");
 writeFileSync(btr, [JSON.stringify({ type: "user", message: { content: "TASK T3" } }), ...reads, use("Write", { file_path: "/o.mjs" })].join("\n") + "\n");
 ok("write first: reads free again after a write", writeFirst(tally(btr), true, "Read", { file_path: "/y.mjs" }) === "");
 ok("git commit counts as a write, grep does not", isWrite("Bash", { command: "git commit -m wip -- a.mjs" }) && !isWrite("Bash", { command: "grep -n x a.mjs 2>/dev/null" }));
@@ -93,10 +93,11 @@ ok("1 roleOf", roleOf("reviewer") === "reviewer" && roleOf("creative-director") 
 const rd = mkdtempSync(join(tmpdir(), "hooks-role-"));
 ok("2 fable: silent at 100k (no 80k write note)", note(100000, "f1", rd, "creative-director") === "" && note(150000, "f1", rd, "creative-director") === "");
 ok("2 fable: note starts at 160k", note(165000, "f1", rd, "reviewer").startsWith("AGENT CONTEXT 165k (cap 160k, hard stop 200k"));
+ok("2 builder note names its hard stop", note(121000, "b9", rd, "builder").startsWith("AGENT CONTEXT 121k (cap 120k, hard stop 160k"));
 ok("2 fable: 120k note not given, builder still gets it", note(125000, "f2", rd, "reviewer") === "" && note(125000, "b2", rd, "builder").startsWith("AGENT CONTEXT 125k (cap 120k"));
 ok("2 fable: no stop at 180k, stop at 200k", stop(180000, "Read", "", "creative-director") === "" && stop(200500, "Read", "", "reviewer").includes("HARD STOP (200k"));
 ok("2 builder stop still 160k", stop(165000, "Read", "", "builder") !== "" && stop(165000, "Read", "", "helper") !== "");
-ok("2 helper: 80k note as today", note(85000, "h1", rd, "helper").includes("commit what you have now"));
+ok("2 helper: silent at 85k, note at 120k", note(85000, "h1", rd, "helper") === "" && note(121000, "h1", rd, "helper").includes("commit"));
 ok("2 image cap 1600 for fable, 1200 for the rest", imageCap("creative-director") === 1600 && imageCap("reviewer") === 1600 && imageCap("builder") === 1200 && imageCap("thread") === 1200);
 const png15 = join(dir, "sheet15.png");
 execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=red:s=1500x900", "-frames:v", "1", "-y", png15]);
@@ -136,7 +137,7 @@ ok("5 builder may not write HANDOFF.md or NOTES.md", handoffGuard("Write", { fil
 const sd = mkdtempSync(join(tmpdir(), "hooks-th-"));
 ok("6 thread note: silent under 150k", threadNote(149000, "s1", sd) === "");
 ok("6 thread note: 150k text", threadNote(152000, "s1", sd).startsWith("CONTEXT 152k: finish the batch that is running, launch nothing new, push, write HANDOFF.md (docs/templates/HANDOFF.md, max 8 KB, overwrite)"));
-ok("6 thread note: once per level, again at 175k and 200k", threadNote(160000, "s1", sd) === "" && threadNote(176000, "s1", sd).startsWith("CONTEXT 176k") && threadNote(180000, "s1", sd) === "" && threadNote(201000, "s1", sd).startsWith("CONTEXT 201k") && threadNote(260000, "s1", sd) === "");
+ok("6 thread note: once at 150k, once at 200k (no 175k)", threadNote(160000, "s1", sd) === "" && threadNote(176000, "s1", sd) === "" && threadNote(201000, "s1", sd).startsWith("CONTEXT 201k") && threadNote(260000, "s1", sd) === "");
 ok("6 thread note: state is per session", threadNote(152000, "s2", sd) !== "");
 const mtr = join(dir, "main.jsonl");
 writeFileSync(mtr, [JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 1, cache_read_input_tokens: 155000 } } }), JSON.stringify({ type: "assistant", isSidechain: true, message: { usage: { input_tokens: 1, cache_read_input_tokens: 9000 } } })].join("\n") + "\n");
@@ -144,16 +145,16 @@ ok("6 lastContext skips sidechain lines for the thread", lastContext(mtr, true) 
 // 7. foreground builders
 const sp = (subagent_type, extra = {}, prompt = "TASK T1") => ({ subagent_type, prompt, ...extra });
 ok("7 background builder denied", bgGuard("Agent", sp("builder", { run_in_background: true })).includes("ONE message, run_in_background false"));
-ok("7 foreground builder, other types, bg-ok pass", bgGuard("Agent", sp("builder")) === "" && bgGuard("Agent", sp("helper", { run_in_background: true })) === "" && bgGuard("Task", sp("builder", { run_in_background: true }, "bg-ok: Jonny asked")) === "" && bgGuard("Bash", sp("builder", { run_in_background: true })) === "");
+ok("7 foreground builder and other types pass", bgGuard("Agent", sp("builder")) === "" && bgGuard("Agent", sp("helper", { run_in_background: true })) === "" && bgGuard("Bash", sp("builder", { run_in_background: true })) === "");
 // 8. one Fable check
 const fr = mkdtempSync(join(tmpdir(), "hooks-fable-"));
 mkdirSync(join(fr, ".git")); mkdirSync(join(fr, "storyboards/series/vid1"), { recursive: true }); mkdirSync(join(fr, "storyboards/series/vid2"), { recursive: true });
 writeFileSync(join(fr, "storyboards/series/vid1/FABLE-CHECK.md"), "done");
 const cd = (prompt) => sp("creative-director", {}, prompt);
-ok("8 second Fable check denied", fableCheck("Agent", cd("Check the video in storyboards/series/vid1/ and write FABLE-CHECK.md"), fr).includes("fable-ok:"));
+ok("8 second Fable check denied", fableCheck("Agent", cd("Check the video in storyboards/series/vid1/ and write FABLE-CHECK.md"), fr).includes("jonny-ok:"));
 ok("8 found from a subfolder cwd (git root) and from a file path", fableCheck("Task", cd("check storyboards/series/vid1/shots.md"), join(fr, "storyboards")) !== "");
 ok("8 first check passes (no FABLE-CHECK.md yet)", fableCheck("Agent", cd("Check the video in storyboards/series/vid2/"), fr) === "");
-ok("8 fable-ok escape, non-check prompt, other types pass", fableCheck("Agent", cd("check storyboards/series/vid1/ fable-ok: Jonny said so"), fr) === "" && fableCheck("Agent", cd("design the people for storyboards/series/vid1/"), fr) === "" && fableCheck("Agent", sp("reviewer", {}, "check storyboards/series/vid1/"), fr) === "");
+ok("8 jonny-ok escape, non-check prompt, other types pass", fableCheck("Agent", cd("check storyboards/series/vid1/ jonny-ok: Jonny said so"), fr) === "" && fableCheck("Agent", cd("design the people for storyboards/series/vid1/"), fr) === "" && fableCheck("Agent", sp("reviewer", {}, "check storyboards/series/vid1/"), fr) === "");
 // the hook binary, end to end (items 5, 7, 8)
 const hook = new URL("../../.claude/hooks/agent-context.mjs", import.meta.url).pathname;
 const runHook = (obj) => execFileSync("node", [hook], { input: JSON.stringify(obj), encoding: "utf8" });
@@ -195,7 +196,7 @@ ok("claude without model refused (Task name too)", !!modelVerdict({ tool_name: "
 ok("claude + sonnet builder fallback passes", modelVerdict(spawn("claude", "sonnet", "Read .claude/agents/builder.md first")) === null);
 ok("claude + opus with builder role refused", !!modelVerdict(spawn("claude", "opus", "Read .claude/agents/builder.md first")));
 ok("claude + opus helper fallback passes", modelVerdict(spawn("claude", "opus", "Read .claude/agents/helper.md first")) === null);
-ok("opus-ok escape passes", modelVerdict(spawn("builder", "opus", "opus-ok: Jonny 3 Dec 'use opus for the king'")) === null);
+ok("jonny-ok escape passes, old opus-ok no longer", modelVerdict(spawn("builder", "opus", "jonny-ok: Jonny 3 Dec 'use opus for the king'")) === null && !!modelVerdict(spawn("builder", "opus", "opus-ok: x")));
 ok("builder opus-rule hero passes", modelVerdict(spawn("builder", "opus", "opus-rule: hero\nTASK T4 creature")) === null);
 ok("builder opus-rule lib-root passes", modelVerdict(spawn("builder", "opus", "opus-rule: lib-root mkCam")) === null);
 ok("builder opus-rule unknown reason refused", !!modelVerdict(spawn("builder", "opus", "opus-rule: faster")));

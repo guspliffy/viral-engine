@@ -1,14 +1,14 @@
 # T2 design (card)
 
-**Read at start:** the clip's `HANDOFF.md` + this card. At the step that needs it: `docs/rules/design-brief.md`
-"The process" (2.9 KB), "Checklist" (3 KB), "Fable's check prompt" (0.9 KB); `docs/rules/design-guide.md` the
-series' look section (3 KB), A0 (1.3 KB), A12 (1.4 KB), A13 (1.9 KB); `docs/rules/playbook.md` section 2 (4.9 KB);
-`storyboards/series/<series>/FINDINGS-<series>.md` (max 8 KB). Sol's build prompts by path, never pasted.
+**Read at start:** the clip's `HANDOFF.md` + this card. At the step that needs it: the channel's paper 4-5
+(`docs/series/<channel>-paper.md`); `docs/rules/design-brief.md` "The process", "Checklist", "Fable's check prompt";
+`docs/rules/design-guide.md` A0, A12, A13 (how to draw and measure); the findings file
+`storyboards/series/<series>/FINDINGS-<series>.md` (max 8 KB). Sol's build prompts by path, never pasted. Effort high
+(thread and its builders).
 
 **Steps**
 0. At the start: one card to Jonny for T2's Sol go (all compares of this thread), then keep working. Check the
-   series' earlier libs for sets, props, side cast and light that fit (`docs/rules/workflow.md` "Reuse when it
-   fits"); reuse when it fits, never as top priority; the hero is always new.
+   channel's base and earlier libs for sets, props, side cast and light that fit (paper 5); reuse when it fits, never as top priority; the hero is always new.
 1. Fable (`creative-director`) writes `DESIGN-PEOPLE.md` once, to Sol's picked sheets: the main scary character from
    Sol's build prompt, the other people and creatures from the story (turnaround, the film's poses, face, hands,
    acting params). Fable reads whole files and images up to 1600 px; it writes no code.
