@@ -74,8 +74,8 @@ const J = (a, f = {}) => {
   const n = ["root", "chest", "neck", "head", "hipN", "kneeN", "ankleN", "hipF", "kneeF", "ankleF", "shoulderN", "elbowN", "wristN", "shoulderF", "elbowF", "wristF"];
   return { ...Object.fromEntries(n.map((k, i) => [k, a[i]])), ...f };
 };
-function KEY(jointsPx, order, { anchorsPx, hidden = HK, extra = {}, bones = B0 } = {}) {
-  return { jointsPx, anchorsPx, bones, bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar", "vest", "belt"]), ...LIMBS, ...extra }, hidden, order, colorGroups: CG };
+function KEY(jointsPx, order, { anchorsPx, hidden = HK, extra = {}, bones = B0, facing = 1 } = {}) {
+  return { jointsPx, anchorsPx, bones, facing, bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar", "vest", "belt"]), ...LIMBS, ...extra }, hidden, order, colorGroups: CG };
 }
 const WALK_ORDER = ["legF", "bootF", "legN", "bootN", "sleeveF", "handF", "belt", "vest", "sleeveN", "handN", "neck", "collar", "ear", "face"];
 const HK = HID.filter((h) => !h[0].startsWith("leg")), WHID = HK;   // no leg-top tubes on a key: the traced trousers already run up under the vest / belt
@@ -95,7 +95,7 @@ RIG.desk = KEY(J([[330, 1650], [520, 1100], [500, 740], [490, 690], [340, 1650],
 RIG.take = KEY(J([[1340, 1080], [1350, 800], [1370, 480], [1370, 420], [1450, 1110], [1480, 1700], [1480, 2230], [1260, 1110], [1250, 1700], [1290, 2230], [1540, 620], [1620, 950], [1560, 1260], [1280, 620], [1120, 930], [850, 810]],
   { heelN: [1560, 2330], toeN: [1250, 2330], heelF: [1380, 2300], toeF: [1070, 2310] }),
   ["legF", "bootF", "legN", "bootN", "sleeveF", "envelope", "handF", "belt", "vest", "sleeveN", "handN", "neck", "collar", "ear", "face"], {
-    extra: { envelope: "handF" },
+    extra: { envelope: "handF" }, facing: -1,   // drawn facing screen-left (actor.mjs flips logLeg fwd)
     // grip = our fingers on the envelope's near end; freeEnd = the end the giver holds (lean "give" envelope meets it)
     anchorsPx: { grip: [680, 745], freeEnd: [335, 710], envelope: [[330, 630], [670, 790]] },
   });
