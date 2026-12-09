@@ -61,7 +61,7 @@ function blades(T, R, view) {
 export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, flip = 1, id = "kelpie", palette = "film" } = {}) {
   const V = VIEWS[view]; if (!V) throw new Error("no kelpie view " + view);
   const T = loadTraced(DIR, view), R = { joints: joints(V), bones: BONES, bind: BIND() }, BL = blades(T, R, view); R.bones = BL.bones; R.bind = BL.bind;
-  const drift = (p) => { const o = { ...p }; for (const [bn, ph] of Object.entries(BL.ph)) o[bn] = (o[bn] ?? 0) + 4.6 * Math.sin(2 * Math.PI * ((p.t ?? 0) / 3 + ph)); return o; };
+  const drift = (p) => { const o = { ...p }; for (const [bn, ph] of Object.entries(BL.ph)) o[bn] = (o[bn] ?? 0) + 4.6 * (Math.sin(2 * Math.PI * ((p.t ?? 0) / 3 + ph)) - Math.sin(2 * Math.PI * ph)); return o; };
   const col = palette === "sheet" ? (c) => c : film;
   const line = palette === "sheet" ? T.line ?? "#1e1512" : "#06070b";
   // ground: the lowest hoof point on y = 0
