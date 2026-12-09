@@ -1,0 +1,22 @@
+{
+ "talker": {
+  "amused": 0.0089,
+  "back": 0.0204,
+  "concerned": 0.01,
+  "front": 0.0184,
+  "neutral": 0.0089,
+  "profile": 0.0179,
+  "speaking": 0.0089,
+  "tq": 0.0447
+ },
+ "teller": {
+  "amused": 0.01,
+  "back": 0.018,
+  "concerned": 0.01,
+  "front": 0.02,
+  "neutral": 0.0089,
+  "profile": 0.0184,
+  "speaking": 0.0089,
+  "tq": 0.0189
+ }
+}
