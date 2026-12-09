@@ -66,7 +66,10 @@ const steps = [
   // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
   run("openingcheck", "python3", [join(here, "openingcheck.py"), o.video, "--speed", String(+(POSTED / speed).toFixed(4)), ...(cuts ? ["--cuts", cuts] : [])]),
 ];
-const fail = steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);
+// a check that could not run (exit 2 = no probe / bad args, a crash, a spawn failure: status null) is a FAIL, never a pass (audit 6 Dec);
+// motioncheck's exit 1 stays advisory, its exit 2 does not
+const broken = steps.filter((s) => s.code !== 0 && s.code !== 1);
+const fail = broken.length > 0 || steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);
 const md = [`# Pre-Sol check: ${o.video}`, "", `${total} findings (${steps.map((s) => `${s.name} ${s.n}`).join(", ")}). Fix each, or add "intended: <why>" to its line; the intended ones go into the Sol prompt as known.`, ""];
 for (const s of steps) md.push(`## ${s.name} (exit ${s.code})`, "", "```", s.text || "(no output)", "```", "");
 const out = resolve(o.out || dirname(resolve(o.video)), "PRECHECK.md");
@@ -85,4 +88,5 @@ if (snaps.length) {
 writeFileSync(out, md.join("\n"));
 for (const s of steps) console.log(`${s.name.padEnd(12)} exit ${s.code}  ${s.n} findings`);
 console.log(`precheck: ${total} findings -> ${out}${fail ? "  (FAIL: fix before the Sol pack)" : ""}`);
+if (broken.length) console.log(`FAIL: ${broken.map((s) => `${s.name} did not run (exit ${s.code})`).join("; ")}: a check that cannot run is not a pass`);
 process.exit(fail ? 1 : 0);
