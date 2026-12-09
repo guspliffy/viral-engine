@@ -14,7 +14,7 @@ const T1 = { x: 540, y: 130, w: 160, h: 345 }, T2 = { x: 200, y: 770, w: 200, h:
 const th1 = 860, tw1 = Math.round(th1 * T1.w / T1.h), s1 = th1 / T1.h;                   // 3/4 target: 860 px tall
 const th2 = 500, tw2 = Math.round(th2 * T2.w / T2.h), s2 = th2 / T2.h;                   // portrait target: 560 px tall
 const crop = (T, s, x, y, id) => `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${T.w * s}" height="${T.h * s}"/></clipPath><g clip-path="url(#${id})"><image href="data:image/png;base64,${sheet}" x="${x - T.x * s}" y="${y - T.y * s}" width="${1536 * s}" height="${1024 * s}"/></g>`;
-const Hf = 820 / 5.4, fx = 575, fy = 930;                                       // full figure: 820 px tall
+const Hf = 820 / 4.8, fx = 575, fy = 930;                                       // full figure: 820 px tall
 const Hh = 270, px0 = 715;                                                      // head close-up at H 260, crop Y 4.77 ... 2.6
 const hOx = 1120 + 0.95 * Hh, hx0 = hOx - 0.6 * Hh, hTop = 130;
 const full = drawResi({ view: "full", x: fx, y: fy, H: Hf, id: "pf" });

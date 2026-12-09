@@ -19,7 +19,7 @@ export const PAL = {
 };
 
 // landmarks (H): S = crown to sole, HX0 = head box left
-const S = 5.4, HX0 = -0.6;
+const S = 4.8, HX0 = -0.6;   // v13: 4.8 heads, measured on the sheet three-quarter view
 
 // head box (u, y down)
 // v10: round full child face (110 u wide, short round jaw, soft chin) from the sheet portrait; hair cap (top, left, crown) as v5. Skin = vertices 3..11.
@@ -35,23 +35,23 @@ const PART = [[68, 11], [60, 1]], FLOW = [[60, 15], [40, 30], [26, 54]];
 const SHEEN = [[12, 34], [26, 12], [48, 6]], HAIRSHADE = [[4, 60], [8, 70], [14, 78]];
 
 // figure (H)
-const BRAID_N = { pts: [[-0.40, 4.62], [-0.37, 4.20], [-0.34, 3.80]], w0: 0.21, w1: 0.18, n: 6, pitch: 0.137 };
-const BRAID_F = { pts: [[0.30, 4.42], [0.35, 4.10], [0.38, 3.80]], w0: 0.19, w1: 0.16, n: 5, pitch: 0.124 };
-const CAPE_OL = [[-0.20, 4.27], [-0.64, 3.98], [-0.87, 3.50], [-0.92, 3.10]];
-const CAPE_NEAR = [[-0.92, 3.10], [-0.45, 3.22], [-0.14, 3.58], [0.05, 3.97]];
-const CAPE_FAR = [[0.05, 3.97], [0.20, 3.62], [0.44, 3.28], [0.76, 3.15]];
-const CAPE_OR = [[0.76, 3.15], [0.74, 3.52], [0.62, 3.97], [0.22, 4.27]];
-const CAPE_NECK = [[0.22, 4.275], [0.07, 4.155], [-0.20, 4.26]];
-const COLLAR = [[-0.21, 4.325], [0.07, 4.185], [0.20, 4.285], [0.225, 4.26], [0.07, 4.13], [-0.21, 4.235]];
-const TUNIC_R = [[0.48, 4.05], [0.50, 3.00], [0.58, 2.45], [0.70, 2.02]], TUNIC_HEM = [[0.70, 2.02], [0.05, 1.95], [-0.63, 2.02]];
-const TUNIC_L = [[-0.63, 2.02], [-0.56, 2.45], [-0.52, 3.00], [-0.52, 4.05]];
-const ARM_N = { b: [[-0.60, 3.88], [-0.68, 3.20], [-0.71, 2.56]], w: [0.28, 0.27, 0.25] };
-const ARM_F = { b: [[0.54, 3.88], [0.62, 3.20], [0.66, 2.58]], w: [0.28 * 0.93, 0.27 * 0.93, 0.25 * 0.93] };
-const LEG_N = { b: [[-0.22, 2.20], [-0.22, 1.30], [-0.22, 0.45]], w: [0.36, 0.33, 0.30] };
-const LEG_F = { b: [[0.22, 2.20], [0.22, 1.30], [0.22, 0.45]], w: [0.36, 0.33, 0.30] };
-const BOOT_N = [[-0.45, 0.55], [0.00, 0.57], [-0.01, 0.27], [0.12, 0.15], [0.13, 0.03], [0.08, 0], [-0.42, 0], [-0.46, 0.05]];
-const BOOT_F = [[0.03, 0.57], [0.45, 0.55], [0.45, 0.28], [0.67, 0.16], [0.72, 0.05], [0.67, 0], [0.05, 0], [0.02, 0.05]];
-const BOOT_R = [0.05, 0.05, 0.09, 0.08, 0.10, 0.10, 0.07, 0.06];
+const BRAID_N = { pts: [[-0.40, 4.02], [-0.36, 3.60], [-0.32, 3.20]], w0: 0.21, w1: 0.18, n: 6, pitch: 0.137 };
+const BRAID_F = { pts: [[0.30, 3.82], [0.35, 3.50], [0.38, 3.20]], w0: 0.19, w1: 0.16, n: 5, pitch: 0.124 };
+const CAPE_OL = [[-0.20, 3.67], [-0.54, 3.46], [-0.73, 3.16], [-0.85, 2.78]];
+const CAPE_NEAR = [[-0.85, 2.78], [-0.45, 2.90], [-0.10, 3.10], [0.06, 3.40]];
+const CAPE_FAR = [[0.06, 3.40], [0.22, 3.16], [0.45, 2.92], [0.67, 2.80]];
+const CAPE_OR = [[0.67, 2.80], [0.64, 3.08], [0.52, 3.40], [0.22, 3.67]];
+const CAPE_NECK = [[0.22, 3.675], [0.07, 3.555], [-0.20, 3.66]];
+const COLLAR = [[-0.21, 3.725], [0.07, 3.585], [0.20, 3.685], [0.225, 3.66], [0.07, 3.53], [-0.21, 3.635]];
+const TUNIC_R = [[0.46, 3.45], [0.47, 2.75], [0.52, 2.15], [0.59, 1.70]], TUNIC_HEM = [[0.59, 1.70], [0.07, 1.655], [-0.47, 1.70]];
+const TUNIC_L = [[-0.47, 1.70], [-0.42, 2.15], [-0.38, 2.75], [-0.38, 3.45]];
+const ARM_N = { b: [[-0.44, 3.40], [-0.52, 2.75], [-0.54, 2.13]], w: [0.34, 0.33, 0.31] };
+const ARM_F = { b: [[0.46, 3.40], [0.54, 2.75], [0.57, 2.13]], w: [0.27, 0.26, 0.24] };
+const LEG_N = { b: [[-0.22, 1.85], [-0.265, 1.10], [-0.29, 0.45]], w: [0.38, 0.36, 0.33] };
+const LEG_F = { b: [[0.20, 1.85], [0.19, 1.10], [0.16, 0.45]], w: [0.37, 0.33, 0.29] };
+const BOOT_N = [[-0.49, 0.56], [-0.11, 0.56], [-0.10, 0.30], [-0.02, 0.21], [0.03, 0.10], [0.03, 0.02], [-0.01, 0], [-0.47, 0], [-0.51, 0.04]];
+const BOOT_F = [[-0.03, 0.57], [0.33, 0.57], [0.34, 0.30], [0.50, 0.21], [0.62, 0.13], [0.65, 0.04], [0.61, 0], [-0.01, 0], [-0.05, 0.04]];
+const BOOT_R = [0.04, 0.04, 0.10, 0.10, 0.08, 0.04, 0.04, 0.04, 0.04];
 
 // ---- small geometry -------------------------------------------------------------------------------------------------------------------
 const f = (v) => Math.round(v * 10) / 10;
@@ -150,12 +150,14 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
     // hand: wrist tube (starts under the sleeve), mitten egg, thumb lobe: one skin silhouette
     const loc = (v, t) => add(add(wr, d2, -t * 0.38), r2, v);   // d2 points down the arm (toward the wrist), so the hand is "t" further along
     const tube = poly(M([add(add(e, d2, -0.025), r2, -0.08), add(wr, r2, -0.08), add(wr, r2, 0.08), add(add(e, d2, -0.025), r2, 0.08)]));
-    const egg = smoothPath(M([[0.08, 0], [0.12, 0.2], [0.13, 0.4], [0.11, 0.65], [0.065, 0.88], [0, 1], [-0.065, 0.88], [-0.11, 0.65], [-0.13, 0.4], [-0.12, 0.2], [-0.08, 0]].map(([v, t]) => loc(v, -t))), true, 0.5);
-    // thumb: 0.15 x 0.09 lobe rooted 0.08 below the wrist on the screen-right side, 20 deg off the palm, tip down
-    const root = loc(0.115, -0.08 / 0.38), ang = 20 * Math.PI / 180, ax = nrm(add(d2, r2, Math.tan(ang)));
-    const tc = add(root, ax, 0.075), tn = [-ax[1], ax[0]];
-    const th = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; th.push(add(add(tc, ax, Math.cos(a) * 0.075), tn, Math.sin(a) * 0.045)); }
+    // v13: the sheet's relaxed hand: back of the hand toward camera, fingers curled under (two finger lines), thumb lying along the front
+    const egg = smoothPath(M([[0.085, 0], [0.115, 0.18], [0.125, 0.45], [0.115, 0.72], [0.085, 0.92], [0.04, 1.0], [-0.02, 0.99], [-0.075, 0.93], [-0.115, 0.78], [-0.125, 0.5], [-0.115, 0.2], [-0.085, 0]].map(([v, t]) => loc(v, -t))), true, 0.5);
+    const root = loc(0.10, -0.25), ang = 10 * Math.PI / 180, ax = nrm(add(d2, r2, Math.tan(ang)));
+    const tc = add(root, ax, 0.065), tn = [-ax[1], ax[0]];
+    const th = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; th.push(add(add(tc, ax, Math.cos(a) * 0.07), tn, Math.sin(a) * 0.038)); }
     drawn.push(union([tube, egg, poly(M(th))], PAL.skin, OW));
+    const fl = (pts) => stroke(openD(M(pts.map(([v, t]) => loc(v, -t)))), IW, "", mixHex(PAL.skinT, C, 0.6), 0.9);
+    drawn.push(fl([[-0.04, 0.70], [-0.045, 0.84], [-0.035, 0.96]]) + fl([[0.025, 0.70], [0.03, 0.84], [0.025, 0.97]]) + fl([[0.075, 0.28], [0.065, 0.45], [0.075, 0.58]]));
     // sleeve with the screen-right 30 % in shadow and a gold cuff line
     const cuffC = add(e, d2, -0.07);
     const cuff = poly(M([add(add(cuffC, d2, -0.015), r2, -0.4), add(add(cuffC, d2, 0.015), r2, -0.4), add(add(cuffC, d2, 0.015), r2, 0.4), add(add(cuffC, d2, -0.015), r2, 0.4)]));
@@ -170,24 +172,25 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
   const hem = sample(TUNIC_HEM, 20);
   const leg = (L, B, bootShade, cuffY) => {
     const pl = limbPoly(L.b, L.w), k = pl.R;
-    const hemBand = poly(M(band([[0.9, 2.02], ...hem, [-0.9, 2.02]], 0, -0.10)));
-    o.push(part(poly(M(pl.pts)), PAL.legs, { shades: [poly(M(pl.R.concat(pl.inner.slice().reverse()))), hemBand], tone: PAL.legsT }));
+    const hemBand = poly(M(band([[0.9, 1.70], ...hem, [-0.9, 1.70]], 0, -0.10)));
+    o.push(part(smoothPath(M(pl.pts), true, 0.35), PAL.legs, { shades: [hemBand], tone: PAL.legsT }));
     const bd = roundPoly(M(B), BOOT_R.map((r) => r * H));
     const topY = B[0][1], cuffL = [[B[0][0] - 0.06, B[0][1] - 0.09], [B[1][0] + 0.06, B[1][1] - 0.09]];
-    o.push(part(bd, PAL.boot, { shades: [poly(M(bootShade))], tone: PAL.bootT, over: "" }).replace("</g>", `${stroke(poly(M(cuffL), false), IW, "", tint(PAL.bootT))}</g>`));
+    const sole = poly(M([[-1, 0.045], [1, 0.045], [1, -0.1], [-1, -0.1]]));
+    o.push(part(bd, PAL.boot, { shades: [sole, poly(M(bootShade))], tone: PAL.bootT, over: "" }).replace("</g>", `${stroke(poly(M(cuffL), false), IW, "", tint(PAL.bootT))}${stroke(openD(M([add(B[2], [-0.02, -0.02]), add(B[2], [-0.07, -0.08]), add(B[2], [-0.15, -0.10])])), IW, "", tint(PAL.bootT), 0.8)}</g>`));
   };
-  leg(LEG_F, BOOT_F, [[0.315, 0.62], [0.5, 0.62], [0.5, 0.28], [0.315, 0.28]]);
-  leg(LEG_N, BOOT_N, [[-0.135, 0.62], [0.02, 0.62], [0.02, 0.27], [-0.135, 0.27]]);
+  leg(LEG_F, BOOT_F, [[0, 0], [0, 0], [0, 0]]);
+  leg(LEG_N, BOOT_N, [[0, 0], [0, 0], [0, 0]]);
 
   // ---- tunic (under the cape): gold hem band, shadow under each cape hem run and down the screen-right side, placket and buttons
   { const run = (pts) => sample(pts, 14);
     const dTun = "M" + P2(m(TUNIC_R[0])) + openD(M(TUNIC_R), false) + openD(M(TUNIC_HEM), false) + openD(M(TUNIC_L), false) + "Z";
-    const trimBand = band([[0.95, 2.135], ...shift(hem, 0, 0.12), [-0.95, 2.135]], 0, -0.045);
+    const trimBand = band([[0.95, 1.82], ...shift(hem, 0, 0.12), [-0.95, 1.82]], 0, -0.05), trimBand2 = band([[0.95, 1.90], ...shift(hem, 0, 0.20), [-0.95, 1.90]], 0, -0.035);
     const near = band(run(CAPE_NEAR), 0, -0.10), far = band(run(CAPE_FAR), 0, -0.10);
     const side = band(sample(TUNIC_R, 14), -0.12, 0);
-    const btns = [[0.13, 3.70], [0.14, 3.40], [0.15, 3.10]].map((p) => { const c = m(p); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(0.03 * H)}" fill="${PAL.gold}" stroke="${tint(PAL.gold)}" stroke-width="${f(IW)}"/>`; }).join("");
-    o.push(part(dTun, PAL.tunic, { shades: [poly(M(near)), poly(M(far)), poly(M(side))], tone: PAL.tunicT, inside: fill(poly(M(trimBand)), PAL.gold),
-      over: stroke(poly(M([[0.09, 3.95], [0.15, 3.05]]), false), IW, "", tint(PAL.tunicT)) + btns }));
+    const btns = [[0.13, 3.22], [0.14, 3.05], [0.15, 2.90]].map((p) => { const c = m(p); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(0.03 * H)}" fill="${PAL.gold}" stroke="${tint(PAL.gold)}" stroke-width="${f(IW)}"/>`; }).join("");
+    o.push(part(dTun, PAL.tunic, { shades: [poly(M(near)), poly(M(far)), poly(M(side))], tone: PAL.tunicT, inside: fill(poly(M(trimBand)), PAL.gold) + fill(poly(M(trimBand2)), PAL.gold),
+      over: stroke(poly(M([[0.11, 3.36], [0.15, 2.82]]), false), IW, "", tint(PAL.tunicT)) + btns }));
   }
   o.push(...nearArm);
 
@@ -196,7 +199,7 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
     const jaw = sample([[33, 82], [48, 92], [66, 99], [84, 101]], 14).filter((p) => p[0] > 40 && p[0] < 78);
     o.push(part(nd, PAL.skin, { shades: [poly(HB(band(jaw, 0, 6)))], tone: PAL.skinT }));
     const cd = roundPoly(M(COLLAR), 0.015 * H);
-    o.push(part(cd, PAL.tunic, { over: stroke(poly(M([[0.07, 4.185], [0.07, 4.13]]), false), IW, "", tint(PAL.tunic)) }));
+    o.push(part(cd, PAL.tunic, { over: stroke(poly(M([[0.07, 3.585], [0.07, 3.53]]), false), IW, "", tint(PAL.tunic)) }));
   }
 
   // ---- braids (geometry now, drawn after the cape)
@@ -278,12 +281,12 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
     const dash = `stroke-dasharray="${f(0.07 * H)} ${f(0.05 * H)}"`;
     const stitch = [stitchRun(CAPE_NEAR, false), stitchRun(CAPE_FAR, true)].map((s) => `<path d="${poly(M(s), false)}" fill="none" stroke="${PAL.gold}" stroke-width="${f(0.022 * H)}" stroke-linecap="round" ${dash}/>`).join("");
     const strip = band(sample(CAPE_OR, 14), -0.10, 0);
-    const collarCres = band(sample([[0.22, 4.26], [0.07, 4.14], [-0.20, 4.25]], 10), 0, -0.06);
+    const collarCres = band(sample([[0.22, 3.66], [0.07, 3.54], [-0.20, 3.65]], 10), 0, -0.06);
     const sh = [poly(M(strip)), poly(M(collarCres))];
     // braid silhouettes shifted [+0.04,-0.03] fall on the cape in shadow
     const fold = (a, b, out) => { const c = lerp(a, b, 0.5); return stroke(`M${P2(m(a))}Q${P2(m([c[0] + out, c[1]]))} ${P2(m(b))}`, IW, "", tint(PAL.capeT)); };
     o.push(part(dCape, PAL.cape, { shades: sh, tone: PAL.capeT, inside: `<g transform="translate(${f(0.04 * H)},${f(0.03 * H)})">${fill(braidPoly(BRAID_N), PAL.capeT)}${fill(braidPoly(BRAID_F), PAL.capeT)}</g>${stitch}`,
-      over: fold([-0.50, 3.95], [-0.64, 3.38], -0.03) + fold([0.42, 3.95], [0.56, 3.42], 0.03) }));
+      over: fold([-0.42, 3.42], [-0.58, 2.98], -0.03) + fold([0.36, 3.42], [0.50, 3.02], 0.03) }));
   }
   function braidPoly(B) { return braidParts(B).d; }
   o.push(bF.tuft, bF.body, bF.tie, bN.tuft, bN.body, bN.tie);
@@ -340,7 +343,7 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
   }
 
   // ---- brooch
-  { const c = m([0.07, 4.04]);
+  { const c = m([0.07, 3.44]);
     o.push(`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(0.09 * H)}" fill="${PAL.gold}" stroke="${tint(PAL.gold)}" stroke-width="${f(IW)}"/>` +
       `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(0.055 * H)}" fill="none" stroke="${PAL.ring}" stroke-width="${f(0.02 * H)}"/>`);
   }
