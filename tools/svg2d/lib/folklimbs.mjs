@@ -16,13 +16,20 @@
 // (heel, arch, ball, toes) seen from any yaw, never a wedge; hands are the simple mitten (Jonny's simple-hands rule).
 // Logs (so no rig is silent to the checks): logArm + logHand (armcheck, handcheck), logLeg (legcheck), logFoot when at.on names the
 // floor's surface id (contactcheck). The limb gate (tools/svg2d/limbgate.mjs) reads them before any full render.
-import { propOf, solve, footFrame, ik2, project, unproject, mm, mv, Rx, Rz, add, sub, mul, len, unit, dist3, clamp, D2R } from "./kit/skeleton.mjs";
+import { PROPS, propOf, solve, footFrame, ik2, project, unproject, mm, mv, Rx, Rz, add, sub, mul, len, unit, dist3, clamp, D2R } from "./kit/skeleton.mjs";
 import { smooth } from "./oldcel.mjs";
 import { logArm, logHand, logLeg } from "./limbs.mjs";
 import { logFoot } from "./contacts.mjs";
 
 export const KNEE = [0, 160], ANKLE = [-25, 60], HIP = [-45, 140], SPLAY = [-15, 70];
 
+// folklore people sets: the kit's slim sets with narrower shoulders (a slim folklore body is about 2.2 head widths across the shoulders;
+// the kit's 0.92 hh shoulder joint read as a broad box on the first base sheet). Pass these names or objects to folkFigure.
+export const FOLK = {
+  // hw: the hip joints sit inside the waist so the thighs start under it (no hip wider than the waist)
+  slim: { ...PROPS.slim, sw: 0.66, hw: 0.36 }, slimWoman: { ...PROPS.slimWoman, sw: 0.6, hw: 0.38 }, slimChild: { ...PROPS.slimChild, sw: 0.56, hw: 0.3 },
+  elder: { ...PROPS.elder, sw: 0.64, hw: 0.36, armW: 0.3, legW: 0.42 }, hag: { ...PROPS.hag, sw: 0.6, hw: 0.34, armW: 0.28, legW: 0.38 },
+};
 // creature sets, in head heights like the kit's PROPS (fields: see skeleton.mjs mk). creature: true = no human length limits in
 // legcheck; arms and legs are still measured, fixed and guarded. The skin (horns, fur, claws drawn over the mitten) stays new per video.
 const mk = (H, hip, knee, ankle, shoulder, neck, head, sw, hw, ua, fa, hand, foot, x = {}) => ({ H, hip, knee, ankle, shoulder, neck, head, sw, hw, ua, fa, hand, foot, hunch: 0, creature: true, ...x });
@@ -46,17 +53,23 @@ const hull = (pts) => {   // convex hull (monotone chain) of screen points
   for (const q of p.reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
   return lo.slice(0, -1).concat(up.slice(0, -1));
 };
-// a tapered limb outline from a screen axis and widths (px) along it; the bend is rounded by smoothing the axis first
+// a tapered limb outline from a screen axis and widths (px) along it: straight bones (no rubber curve), the joint rounded by a short fillet
 export function tubeOutline(axis, widths) {
-  const d = smooth(axis.map((p) => [p[0], p[1]]), false, 10), N = d.length, A = [], B = [];
+  const d = [];
+  for (let i = 0; i < axis.length - 1; i++) { const a = axis[i], b = axis[i + 1], m = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12)); for (let j = 0; j < m; j++) d.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m]); }
+  d.push([axis[axis.length - 1][0], axis[axis.length - 1][1]]);
+  const N = d.length, A = [], B = [], cum = [0];
+  for (let i = 1; i < N; i++) cum.push(cum[i - 1] + Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]));
+  const tot = cum[N - 1] || 1, seg = [0]; { let acc = 0; for (let i = 0; i < axis.length - 1; i++) { acc += Math.hypot(axis[i + 1][0] - axis[i][0], axis[i + 1][1] - axis[i][1]); seg.push(acc / tot); } }
+  const wAt = (u) => { for (let i = 0; i < seg.length - 1; i++) if (u <= seg[i + 1] + 1e-9) { const v = (u - seg[i]) / ((seg[i + 1] - seg[i]) || 1); return widths[Math.min(i, widths.length - 1)] + (widths[Math.min(i + 1, widths.length - 1)] - widths[Math.min(i, widths.length - 1)]) * v; } return widths[widths.length - 1]; };
   for (let i = 0; i < N; i++) {
-    const a = d[Math.max(0, i - 1)], b = d[Math.min(N - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
-    const x = (i / Math.max(1, N - 1)) * (widths.length - 1), k = Math.min(widths.length - 2, Math.floor(x)), hw = (widths[k] + (widths[k + 1] - widths[k]) * (x - k)) / 2;
+    const a = d[Math.max(0, i - 3)], b = d[Math.min(N - 1, i + 3)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
+    const hw = wAt(cum[i] / tot) / 2;
     A.push([d[i][0] - ty * hw, d[i][1] + tx * hw]); B.push([d[i][0] + ty * hw, d[i][1] - tx * hw]);
   }
   const e = d[N - 1], s = d[0], w1 = widths[widths.length - 1] / 2, w0 = widths[0] / 2, cap = (c, r, from, to) => Array.from({ length: 5 }, (_, i) => { const a = from + (to - from) * (i + 1) / 6; return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]; });
   const angE = Math.atan2(e[1] - d[Math.max(0, N - 2)][1], e[0] - d[Math.max(0, N - 2)][0]), angS = Math.atan2(s[1] - d[Math.min(N - 1, 1)][1], s[0] - d[Math.min(N - 1, 1)][0]);
-  return smooth(A.concat(cap(e, w1, angE + Math.PI / 2, angE - Math.PI / 2), B.reverse(), cap(s, w0, angS + Math.PI / 2, angS - Math.PI / 2)), true, 8).map(P2);
+  return smooth(A.concat(cap(e, w1, angE + Math.PI / 2, angE - Math.PI / 2), B.reverse(), cap(s, w0, angS + Math.PI / 2, angS - Math.PI / 2)), true, 6).map(P2);
 }
 
 // the 3D foot: a profile in the foot's own plane (heel, back of the heel, ankle, instep, ball, toe tip, sole) widened sideways,
@@ -72,9 +85,9 @@ function footOutline(J, S, P, proj) {
 }
 // the mitten hand (simple-hands rule): palm + joined fingers + a thumb lobe, along the forearm, in screen px
 function handOutline(el, wr, size, pose = "open", thumbSide = 1) {
-  const a = Math.atan2(wr[1] - el[1], wr[0] - el[0]), c = Math.cos(a), s = Math.sin(a), L = size * (pose === "grip" || pose === "hold" ? 0.78 : 0.95), W = size * 0.42;
+  const a = Math.atan2(wr[1] - el[1], wr[0] - el[0]), c = Math.cos(a), s = Math.sin(a), L = size * (pose === "grip" || pose === "hold" ? 0.78 : 0.88), W = size * 0.36;
   const loc = (u, v) => [wr[0] + c * u - s * v * thumbSide, wr[1] + s * u + c * v * thumbSide];
-  const pts = [loc(-0.05 * L, -0.42 * W), loc(0.45 * L, -0.5 * W), loc(0.85 * L, -0.4 * W), loc(1.0 * L, -0.05 * W), loc(0.95 * L, 0.3 * W), loc(0.62 * L, 0.48 * W), loc(0.55 * L, 0.9 * W), loc(0.32 * L, 0.95 * W), loc(0.2 * L, 0.55 * W), loc(-0.05 * L, 0.42 * W)];
+  const pts = [loc(-0.05 * L, -0.42 * W), loc(0.45 * L, -0.5 * W), loc(0.85 * L, -0.4 * W), loc(1.0 * L, -0.05 * W), loc(0.95 * L, 0.3 * W), loc(0.62 * L, 0.48 * W), loc(0.5 * L, 0.78 * W), loc(0.32 * L, 0.82 * W), loc(0.2 * L, 0.5 * W), loc(-0.05 * L, 0.42 * W)];
   return { outline: smooth(pts, true, 6).map(P2), tip: P2(loc(L, 0)), grip: P2(loc(0.5 * L, 0)) };
 }
 
@@ -104,7 +117,7 @@ export function flatArm(S, E3, W, L1, L2, headH) {
 }
 
 export function folkFigure({ owner = "fig", prop = "slim", creature = null } = {}) {
-  const P = propOf(prop), isCreature = creature ?? !!P.creature;
+  const P = propOf(typeof prop === "string" && FOLK[prop] ? FOLK[prop] : prop), isCreature = creature ?? !!P.creature;
   return {
     owner, P,
     solve(pose = {}, at = { x: 540, y: 1600, k: 100 }) {
@@ -154,13 +167,13 @@ export function folkFigure({ owner = "fig", prop = "slim", creature = null } = {
         const h = ps.hands[S] ?? {}, armW = P.armW * k, legW = P.legW * k, o = `${owner}.${S}`;
         // arm + hand
         const el = Pp["elbow" + S], wr = Pp["wrist" + S], shp = Pp["shoulder" + S], hand = handOutline(el, wr, P.hand * k, h.pose, (S === "L" ? 1 : -1) * (cy >= 0 ? 1 : -1));
-        parts.push({ name: "arm" + S, side: S, depth: (shp[2] + el[2] + wr[2]) / 3, outline: tubeOutline([shp, el, wr], [armW, armW * 0.85, armW * 0.62]) });
+        parts.push({ name: "arm" + S, side: S, depth: (shp[2] + el[2] + wr[2]) / 3, outline: tubeOutline([shp, el, wr], [armW * 1.05, armW * 0.8, armW * 0.6]) });
         parts.push({ name: "hand" + S, side: S, depth: wr[2] + 0.01, outline: hand.outline });
         const ea = logArm({ owner: o, shoulder: P2(shp), elbow: P2(el), wrist: P2(wr), k: 1, headH: k, headW: 0.8 * k, handLen: P.hand * k, sleeveW: armW, cuff: P2(wr), glove: P2(wr), midX: Pp.neck[0], side: Math.abs(sy) >= 0.45, creature: isCreature, holding: h.pose === "grip" || h.pose === "hold" || h.pose === "pinch" || !!h.holds });
         logHand({ owner: o, wrist: P2(wr), tip: hand.tip, grip: hand.grip, pose: h.pose ?? "open", headH: k, holds: h.holds, reach: h.reach, touch: h.touch });
         // leg + foot
         const hp = Pp["hip" + S], kn = Pp["knee" + S], an = Pp["ankle" + S], foreL = Math.min(fore("hip" + S, "knee" + S, P.thigh), fore("knee" + S, "ankle" + S, P.shin));
-        parts.push({ name: "leg" + S, side: S, depth: (hp[2] + kn[2] + an[2]) / 3, outline: tubeOutline([hp, kn, an], [legW, legW * 0.78, legW * 0.5]) });
+        parts.push({ name: "leg" + S, side: S, depth: (hp[2] + kn[2] + an[2]) / 3, outline: tubeOutline([hp, kn, an], [legW * 1.15, legW * 0.72, legW * 0.5]) });
         parts.push({ name: "foot" + S, side: S, depth: an[2] + 0.005, outline: footOutline(J, S, P, proj) });
         const planted = !fk[S] && (ps.feet[S]?.planted ?? true);
         logLeg({ owner: o, fig: owner, hip: P2(hp), knee: P2(kn), ankle: P2(an), heel: P2(Pp["heel" + S]), toe: P2(Pp["toe" + S]), k: 1, headH: k, fwd: [+fwd[0].toFixed(3), +fwd[1].toFixed(3)], fore: foreL < 0.97 ? foreL : 1, planted, pelvis: P2(Pp.pelvis), creature: isCreature });
