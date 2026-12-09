@@ -22,7 +22,9 @@ export const drawMama = makeActor({ dir: new URL("./trace/mama/", import.meta.ur
 const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
 export function walkPose(t, extra = {}) {
   const sw = 23 * (1 - cyc(t)), liftN = Math.max(0, syc(t)), liftF = Math.max(0, -syc(t));
-  return { ground: true, thighN: sw + 15 * liftN, shinN: -35 * liftN, footN: 10 * liftN, thighF: -sw + 15 * liftF, shinF: -35 * liftF, footF: 10 * liftF,
-    armN: 18 * (1 - cyc(t)), foreN: 5 * (1 - cyc(t)), armF: -18 * (1 - cyc(t)), foreF: -10 * (1 - cyc(t)), torso: 1.5 * syc(2 * t), ...extra };
+  // arms swing through the vertical to the mirror of the key (the key's near arm is about 25 deg back, the far arm 27 forward)
+  const u = (1 - cyc(t)) / 2;
+  return { ground: true, thighN: sw + 40 * liftN, shinN: -88 * liftN, footN: 12 * liftN, thighF: -sw + 40 * liftF, shinF: -88 * liftF, footF: 12 * liftF,
+    armN: 50 * u, foreN: 12 * u, armF: -40 * u, foreF: -14 * u, torso: 1.5 * syc(2 * t), sashT: 6 * syc(2 * t), ...extra };
 }
 export const WALK = { stride: 1.9, cycle: 3.8 };   // feet 1.9 H apart in the key; one cycle moves her 3.8 H

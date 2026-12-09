@@ -51,6 +51,7 @@ function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pos
     const rows = T.limbs[sc.src]; if (!rows) continue;
     const J = [R.joints[j][0], R.joints[j][1] + dy], ks = Object.keys(rows).sort((a, b) => b - a);
     const up = J[1] > Number(ks[0]);   // joint above the part: tube from its top up; else from its bottom down
+    if (!up && J[1] > Number(ks[ks.length - 1])) continue;   // joint inside the part's own rows (a sleeve drawn up to the shoulder): nothing hidden to fill
     const tk = (up ? ks : [...ks].reverse()).find((k) => rows[k][1] > w * 0.6) ?? ks[0];
     // cover > 0: the tube reaches that far into the part and is drawn over it (hides a ragged traced top under a hem)
     const end = Number(tk) + (up ? -0.05 - cover : 0.05), ek = ks.reduce((a, k) => (Math.abs(k - end) < Math.abs(a - end) ? k : a), tk);

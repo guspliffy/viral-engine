@@ -36,7 +36,8 @@ export const RIG = {
     },
     bones: BT,
     bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sash"]), sashTail: TAIL(), skirt: SK(), ...BIND },
-    hidden: HID,
+    // the far sleeve is drawn up to the shoulder behind the vest edge: a tube there only shows its side line beside it
+    hidden: HID.filter(([p]) => p !== "sleeveF"),
     order: ["backing", "bootF", "bootN", "skirt", "vest", "sash", "sashTail", "handF", "sleeveF", "handN", "sleeveN", "neck", "collar", "hair", "headband", "ear", "face"],
   },
   back: {
@@ -50,14 +51,15 @@ export const RIG = {
     joints: {
       root: [0.02, 2.5], chest: [0.0, 3.3], neck: [0.12, 4.3], head: [0.15, 4.5], knot: [0.54, 3.2],
       hipN: [0.03, 2.5], kneeN: [0.02, 1.45], ankleN: [-0.01, 0.3],
-      hipF: [0.0, 2.5], kneeF: [-0.01, 1.45], ankleF: [-0.04, 0.3],
+      hipF: [0.03, 2.5], kneeF: [0.02, 1.45], ankleF: [-0.01, 0.3],
       shoulderN: [-0.08, 4.13], elbowN: [-0.03, 3.4], wristN: [0.1, 2.64],
-      shoulderF: [-0.11, 4.13], elbowF: [-0.06, 3.4], wristF: [0.07, 2.64],
+      shoulderF: [-0.08, 4.13], elbowF: [-0.03, 3.4], wristF: [0.1, 2.64],
     },
     bones: BT,
     // the sheet's one arm / leg = the near limbs; far limbs are clones (src part, x shift H) drawn behind, a little darker
     alias: { bootN: "boot", sleeveN: "sleeve", handN: "hand" },
-    clones: { bootF: ["boot", -0.03], sleeveF: ["sleeve", -0.03], handF: ["hand", -0.03] },
+    clones: { bootF: ["boot", 0], sleeveF: ["sleeve", 0], handF: ["hand", 0] },
+    follow: { armF: "armN", foreF: "foreN", handF: "handN", thighF: "thighN", shinF: "shinN", footF: "footN" },
     follow: { armF: "armN", foreF: "foreN", handF: "handN", thighF: "thighN", shinF: "shinN", footF: "footN" },
     bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sash"]), sashTail: TAIL(), skirt: SK(), ...BIND },
     hidden: [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["bootN", "kneeN", 0.28, 0.0], ["bootF", "kneeF", 0.28, 0.0]],
@@ -72,7 +74,7 @@ export const RIG = {
       heelN: [150, 950], toeN: [270, 1018], heelF: [570, 1020], toeF: [710, 955],
     },
     bones: B0,
-    bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sash"]), skirt: SKIRT(2.7, 2.1, 0.5), ...BIND },
+    bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sash"]), skirt: SKIRT(2.875, 2.275, 0.5), ...BIND },
     hidden: HID,
     order: ["backing", "bootN", "bootF", "handF", "sleeveF", "skirt", "vest", "sash", "handN", "sleeveN", "neck", "collar", "hair", "headband", "ear", "face"],
   },
@@ -86,7 +88,7 @@ export const RIG = {
   cup: {
     jointsPx: { root: [260, 520], chest: [285, 340], neck: [285, 235], head: [300, 210], knot: [352, 485] },
     bones: { pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"], sashT: ["torso", "knot"] },
-    bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sleeveN", "sleeveF", "handN", "handF", "cup"]), sashTail: DANGLE("sashT", 3.0, 2.55, "torso"), skirt: "pelvis", bootN: "pelvis", bootF: "pelvis" },
+    bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sleeveN", "sleeveF", "handN", "handF", "cup"]), sashTail: DANGLE("sashT", 3.17, 2.72, "torso"), skirt: "pelvis", bootN: "pelvis", bootF: "pelvis" },
     hidden: [],
     order: ["backing", "bootN", "bootF", "skirt", "sashTail", "vest", "handF", "sleeveF", "neck", "collar", "sleeveN", "handN", "hair", "headband", "ear", "face", "cup"],
   },

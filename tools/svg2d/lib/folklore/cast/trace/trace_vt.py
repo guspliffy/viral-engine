@@ -16,6 +16,12 @@ bgc = cv2.cvtColor(np.uint8([[[0xe0, 0xed, 0xfa]]]), cv2.COLOR_BGR2LAB)[0, 0].as
 bg = np.linalg.norm(lab - bgc, axis=2) < V.get("bgTol", 16)
 if "clipTop" in V: bg[:V["clipTop"], :] = True   # sheet lettering above the figure
 names = list(V["seeds"].keys())
+# a soft floor shadow under the boots (sheet RGB, LAB tolerance, from that crop height down) is paper, by colour, so
+# the soles it overlaps survive; then the floor-row rule below finds no full rows
+if "floorShadow" in V:
+    fs = V["floorShadow"]; sc_ = cv2.cvtColor(np.uint8([[fs["rgb"][::-1]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
+    rows_ = np.arange(h)[:, None] >= fs.get("below", 0.85) * h
+    bg |= rows_ & (np.linalg.norm(lab - sc_, axis=2) < fs.get("tol", 14))
 # the sheet's floor line under a standing figure: rows near the bottom that run across the whole crop
 if any(n.startswith("boot") for n in names):
     full = np.nonzero((~bg).mean(1) > V.get("floorFill", 0.85))[0]; full = full[full > 0.8 * len(bg)]
@@ -199,6 +205,9 @@ HULLEDGE = {}
 for k, n in enumerate(names):
     m = (ws == k + 2).astype(np.uint8)
     if m.sum() < 30: continue
+    if n in V.get("solid", []) or (n.startswith("boot") and V.get("solidBoots", True)):   # one piece: drop stray specks (floor-shadow
+        nc_, cc_, st_, _ = cv2.connectedComponentsWithStats(m, connectivity=8)             # fringe) that would drag pose.ground
+        if nc_ > 2: big_ = st_[1:, 4].max(); m = np.isin(cc_, [i for i in range(1, nc_) if st_[i, 4] >= 0.05 * big_]).astype(np.uint8)
     ext = np.zeros_like(m, bool)
     if n in V.get("under", {}):   # what the parts in front hide (the tunic behind the arm): part colour + its outline
         occ = np.isin(ws, [names.index(q) + 2 for q in V["under"][n] if q in names])
