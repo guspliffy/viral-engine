@@ -13,10 +13,12 @@ import { POSES } from "./sheetrig-lean-poses.mjs";
 import { surface } from "../lib/contacts.mjs";
 
 export const W = 760, H = 1376, FPS = 30;
-const PAPER = "#FCF1E4", sheet = loadSheet("tools/svg2d/lib/crime/cast/sheets/lean.json"), K = sheet.views.front.landmarks.hh4, Y0 = 1330, X0 = 380;
+const FIG = process.env.SHEET ?? "lean";   // env SHEET=compact: the same proof for the compact base (row 2 of the bases sheet)
+const PAPER = "#FCF1E4", sheet = loadSheet(`tools/svg2d/lib/crime/cast/sheets/${FIG}.json`), K = sheet.views.front.landmarks.hh4, Y0 = 1330, X0 = 380;
 const floor = surface("floor", [0, Y0], [3000, Y0]);
 const at = (o = {}) => ({ x: X0, y: Y0, k: K, floor, ...o });
 const shadow = `<ellipse cx="${X0}" cy="${Y0 - 6}" rx="${K * 1.25}" ry="${K * 0.17}" fill="#C9A894" opacity="0.55"/>`;
+const sheetPose = (sh) => { const p = restPose(sh); for (const S of ["L", "R"]) p.hands[S].hand = "sheet"; return p; };   // the four-view overlay compares the sheet's own measured hands
 const frame = (inner, bg = PAPER) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${bg}"/>${inner}</svg>`;
 export const turnFig = (yaw, o = {}) => drawSheetFigure(sheet, restPose(sheet), at({ owner: "t" + Math.round(yaw * 10), yaw, ...o }));
 export const YAWS = Array.from({ length: 16 }, (_, i) => i * 22.5);
@@ -39,17 +41,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   if (only.includes("turn")) {
     for (const y of YAWS) await shot("yaw" + String(Math.round(y * 10)).padStart(4, "0"), frame(shadow + turnFig(y)));
     // the four sheet views: crop of the sheet (4x), the rig's silhouette at the view's yaw, 50 % overlay, error numbers
-    const views = [["front", 0, "lean-front", [330, 266, 132, 344], false], ["threeQuarter", sheet.views.threeQuarter.yaw, "lean-3q", [597, 266, 133, 344], false], ["profile", 90, "lean-profile", [872, 266, 124, 344], false], ["back", 180, "lean-back", [1137, 266, 133, 344], true]];
+    const BOX = { lean: { front: [330, 266, 132, 344], threeQuarter: [597, 266, 133, 344], profile: [872, 266, 124, 344], back: [1137, 266, 133, 344] }, compact: { front: [327, 648, 139, 330], threeQuarter: [594, 648, 138, 330], profile: [869, 648, 129, 330], back: [1134, 648, 138, 330] } }[FIG];
+    const views = [["front", 0, FIG + "-front", BOX.front, false], ["threeQuarter", sheet.views.threeQuarter.yaw, FIG + "-3q", BOX.threeQuarter, false], ["profile", 90, FIG + "-profile", BOX.profile, false], ["back", 180, FIG + "-back", BOX.back, true]];
     const errs = {};
     for (const [vn, yaw, cfg, [bx, by, bw, bh], flip] of views) {
       const L = sheet.views[vn].landmarks, W4 = bw * 4, cx = flip ? W4 - 1 - L.x0_px : L.x0_px, vat = { x: cx, y: L.sole_px, k: L.hh4, yaw };
       const sv = (inner, bg) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W4}" height="${H}"><rect width="${W4}" height="${H}" fill="${bg}"/>${inner}</svg>`;
-      await shot(`v-${vn}-sil`, sv(drawSheetFigure(sheet, restPose(sheet), { ...vat, silhouette: true, owner: "s" + vn }), "#fff"), W4);
-      await page.setContent(`<html><body style="margin:0;background:transparent">${sv(drawSheetFigure(sheet, restPose(sheet), { ...vat, owner: "r" + vn }), "none").replace(/<rect[^>]*\/>/, "")}</body></html>`);
-      await page.screenshot({ path: `${dir}/v-${vn}-rig.png`, clip: { x: 0, y: 0, width: W4, height: H }, omitBackground: true });
+      await shot(`v-${vn}-sil`, sv(drawSheetFigure(sheet, sheetPose(sheet), { ...vat, silhouette: true, owner: "s" + vn }, vn), "#fff"), W4, { x: 0, y: 0, width: W4, height: bh * 4 });
+      await page.setContent(`<html><body style="margin:0;background:transparent">${sv(drawSheetFigure(sheet, sheetPose(sheet), { ...vat, owner: "r" + vn }, vn), "none").replace(/<rect[^>]*\/>/, "")}</body></html>`);
+      await page.screenshot({ path: `${dir}/v-${vn}-rig.png`, clip: { x: 0, y: 0, width: W4, height: bh * 4 }, omitBackground: true });
       execFileSync("convert", [sh, "-crop", `${bw}x${bh}+${bx}+${by}`, "+repage", "-filter", "Cubic", "-resize", "400%", `${dir}/v-${vn}-sheet.png`]);
       execFileSync("convert", [`${dir}/v-${vn}-sheet.png`, `${dir}/v-${vn}-rig.png`, "-compose", "dissolve", "-define", "compose:args=50", "-composite", `${dir}/v-${vn}-overlay.png`]);
-      if (flip) execFileSync("convert", [`${dir}/v-${vn}-sil.png`, "-flop", `${dir}/v-${vn}-silf.png`]);
+
+      if (flip) execFileSync("convert", [`${dir}/v-${vn}-sil.png`, "-flop", `${dir}/v-${vn}-silf.png`]);   // the back view is measured on the mirrored crop
       let out = ""; try { out = execFileSync("python3", ["tools/svg2d/scenes/sheetrig-overlay-error.py", `${dir}/v-${vn}-sheet.png`, `${dir}/v-${vn}-${flip ? "silf" : "sil"}.png`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); } catch (e) { out = "compare failed: " + (e.stderr ?? e.message).toString().slice(-300); }
       errs[vn] = out.split("\n").filter((l) => /outline error|failed/.test(l)).join(" | "); console.log(vn, errs[vn]);
     }

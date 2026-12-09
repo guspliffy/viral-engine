@@ -40,7 +40,7 @@ const finish = (id, H) => { HANDPX[id] = { wrist: H.w, grip: H.contact ?? H.tip 
 const up = (v) => (v[1] > 0 ? [-v[0], -v[1]] : v);   // a screen direction pointing up
 const SCENES = {
   deskRest: (sheet, at, shadow, id) => {
-    const f = figOf("deskRest", id, sheet, at), { pr, p } = f, E = p.extra, W = "#a2673f", D = "#7d4b2d", C = "#8a5636", H = (p.hands.R.shaft = [0, 0, 1], handsOf(sheet, f).R);
+    const f = figOf("deskRest", id, sheet, at), { pr, p } = f, E = p.extra, W = "#a2673f", D = "#7d4b2d", C = "#8a5636", H = (p.hands.R.shaft = [0, 0, 1], p.hands.L.shaft = [0, 0, 1], handsOf(sheet, f).R);
     const top = E.desk.top + (pr([0, E.desk.top, 0])[1] - H.contact[1]) / f.a.k;   // the desk top is where the flat hand's contact point lies (the surface the hand rests on)
     let b = shadow;
     // chair with a back (the interior sheet): rear post raked back to 4.1 hh with a ladder back (two slats, a top rail), the seat with its apron, front legs and a stretcher; all behind the figure, the thigh lies over the seat
@@ -77,7 +77,7 @@ const SCENES = {
     const f = figOf("carryBox", id, sheet, at), { p } = f, k = f.a.k;
     p.hands.L.shaft = [1, 0, 0]; p.hands.R.shaft = [1, 0, 0];
     const Hs = handsOf(sheet, f), R = Hs.R, L = Hs.L, cl = R.corner ?? R.contact, cr = L.corner ?? L.contact;   // the box's bottom corners: the near-side hand's corner is its left, the other's its right
-    const x0 = Math.min(cl[0], cr[0]), x1 = Math.max(cl[0], cr[0]), yb = (cl[1] + cr[1]) / 2, w = x1 - x0, h = k * 0.95;
+    const x0 = Math.min(cl[0], cr[0]), x1 = Math.max(cl[0], cr[0]), yb = (cl[1] + cr[1]) / 2, w = x1 - x0, h = k * 1.05;
     const box = `<rect x="${x0}" y="${yb - h}" width="${w}" height="${h}" fill="#caa57a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="${x0 - 6}" y="${yb - h - 6}" width="${w + 12}" height="${h * 0.2}" fill="#d9b88f" stroke="${INK}" stroke-width="3"/><rect x="${x0 + w * 0.33}" y="${yb - h * 0.62}" width="${w * 0.34}" height="${h * 0.26}" fill="#ecdcc0" stroke="${INK}" stroke-width="1.6"/>`;
     const out = drawSheetFigure(sheet, p, { ...f.a, held: [{ svg: box, sides: ["L", "R"] }] }, undefined); finish(id, R);
     return shadow + out;
@@ -112,13 +112,13 @@ Object.assign(POSES, Object.fromEntries([
   mp("pose-handoff", "handoffGive / Take", { box: "480x500+1010+170", src: INT }, SCENES.handoffGive),
 ]));
 
-// ---- runner: node tools/svg2d/scenes/sheetrig-lean-poses.mjs <outdir> [id regex]  (env ONLY = a part-name regex drawn alone, SCALE = device scale)
+// ---- runner: node tools/svg2d/scenes/sheetrig-lean-poses.mjs <outdir> [id regex]  (env SHEET = lean | compact, ONLY = a part-name regex drawn alone, SCALE = device scale)
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const { createRequire } = await import("node:module"), { mkdirSync } = await import("node:fs"), { execFileSync } = await import("node:child_process"), { surface } = await import("../lib/contacts.mjs");
   const { loadSheet } = await import("../lib/kit/sheetrig.mjs"), { chromium } = createRequire(resolve("tools/svg2d/render.mjs"))("playwright");
-  const dir = process.argv[2], re = new RegExp(process.argv[3] ?? "."), W = 760, H = 1376, Y0 = 1330, X0 = 380, sheet = loadSheet("tools/svg2d/lib/crime/cast/sheets/lean.json"), K = sheet.views.front.landmarks.hh4;
+  const dir = process.argv[2], re = new RegExp(process.argv[3] ?? "."), W = 760, H = 1376, Y0 = 1330, X0 = 380, sheet = loadSheet(`tools/svg2d/lib/crime/cast/sheets/${process.env.SHEET ?? "lean"}.json`), K = sheet.views.front.landmarks.hh4;   // env SHEET=compact: the same poses on the compact base
   const floor = surface("floor", [0, Y0], [3000, Y0]), only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined;
   const at = (o = {}) => ({ x: X0, y: Y0, k: K, floor, only, ...o }), shadow = `<ellipse cx="${X0}" cy="${Y0 - 6}" rx="${K * 1.25}" ry="${K * 0.17}" fill="#C9A894" opacity="0.55"/>`;
   mkdirSync(dir, { recursive: true });

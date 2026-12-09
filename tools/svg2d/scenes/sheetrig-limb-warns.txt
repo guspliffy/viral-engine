@@ -1,4 +1,4 @@
-# sheetrig lean poses: limb triage (9 Dec 2026, after the waist-bend / base-pose fixes). Run from the repo root:
+# sheetrig poses: limb triage (9 Dec 2026, lean AND compact: env SHEET=compact runs the same board on the compact base). Run from the repo root:
 #   node tools/svg2d/limbgate.mjs tools/svg2d/scenes/sheetrig-lean-turn.mjs --lib tools/svg2d/lib/kit/sheetrig.mjs --warns tools/svg2d/scenes/sheetrig-limb-warns.txt
 # armcheck, handcheck, legcheck, limbgate all run (they judge 210 arms / hands / legs in 102 samples).
 intended yaw247.5 CROSS t2475.L  projection: the profile-m node has no torso midline; the arm hangs at the body centre
@@ -6,14 +6,21 @@ intended yaw270 CROSS t2700.L  projection: the profile-m node has no torso midli
 intended yaw292.5 CROSS t2925.L  projection: the profile-m node has no torso midline; the arm hangs at the body centre
 intended walk-3q-contact ARM_RATIO walk-3q-contact.R  projection: the near forearm is foreshortened in the 3/4 swing (1.35 vs 1.33); the 3D bones are the sheet's fixed lengths
 intended walk-3q-down ARM_RATIO walk-3q-down.R  projection: the near forearm is foreshortened in the 3/4 swing (1.34 vs 1.33); the 3D bones are the sheet's fixed lengths
-intended pose-kneelReach CROSS pose-kneelReach.R  the reach to the low shelf in profile: the arm is meant to go 2.4 head widths ahead of the chest joint (the panel); the jacket now bends at the waist as one shape, the arm is attached at the shoulder
 intended pose-stairStep CROSS pose-stairStep.L  projection: the far arm swings back past the body in profile
 intended pose-carryBox ARM_RATIO pose-carryBox.L  projection: the forearms come toward the camera (front view, elbows out) and foreshorten
 intended pose-carryBox ARM_RATIO pose-carryBox.R  projection: the forearms come toward the camera (front view, elbows out) and foreshorten
 intended talker-walk3q ARM_RATIO walk-3q-contact.R  projection (checked 9 Dec): the 3D bones are the sheet's fixed 1.164 (1.176 / 1.010); the near arm swings back with the forearm folded forward, and at the 3/4 yaw (40.2) the upper arm is foreshortened less than the forearm: 1.35 projected
 intended teller-walk3q ARM_RATIO walk-3q-contact.R  projection: the same walk, the compact's longer upper arm (1.39 projected, 3D ratio unchanged)
-intended talker-seated WRIST_BEND pose-deskRest.L  the far hand lies flat on the thigh (measured flatRest, axis along the thigh) while the upright torso lets the arm hang almost vertically: the shoulder is 2.4 hh above the lap, the arm 2.2 hh long (OPEN: needs a forward lean or a different rest)
-intended teller-seated WRIST_BEND pose-deskRest.L  the same lap hand (compact base)
-intended teller-seated HAND_SIZE pose-deskRest.L  the logged tip of a hand lying flat is the fingertip; the hand is 0.49 hh by the measured library, 0.45 after the foreshortening of the logged arm
 intended pose-carryBox HAND_SIZE pose-carryBox.R  logHand's tip is the grip point (the box corner) for a gripping hand, 0.78 of the measured hand length; the hand is the library's 0.49 hh
 intended pose-umbrellaWalk HAND_SIZE pose-umbrellaWalk.R  the same: tip = the grip point of the fist round the shaft
+intended pose-stairStep HAND_SIZE pose-stairStep.R  the logged tip of a gripping hand is the grip point (the rail axis), 0.78 of the measured hand length; the hand is the library's 0.49 hh
+intended pose-carryBox HAND_SIZE pose-carryBox.L  the same: the far hand's grip point is the box corner under the fingers; the 3/4 view foreshortens it (the hand is the library's 0.49 hh)
+intended pose-carryBox WRIST_BEND pose-carryBox.L  projection: the far forearm comes at the camera (3/4, foreshortened to a stub) while the hand lies under the box corner; the wrist is straight in 3D
+intended yaw22.5 HAND_SIZE t225.R  the compact's relaxed library hand (0.49 hh, curled fingers) reads 0.45 in the logged tip distance at this yaw: the measured hand, not a shrink
+intended yaw45 HAND_SIZE t450.R  the same (0.45)
+intended yaw315 HAND_SIZE t3150.L  the same (0.44)
+intended yaw337.5 HAND_SIZE t3375.L  the same (0.44)
+intended walk-3q-passing HAND_SIZE walk-3q-passing.R  the same (0.43): the curled relaxed hand swinging back
+intended walk-3q-up HAND_SIZE walk-3q-up.R  the same (0.42)
+intended walk-3q-m-passing ARM_RATIO walk-3q-m-passing.L  projection: the swinging arm in the mirrored 3/4 (1.34 vs 1.33); the 3D bones are the sheet's fixed lengths
+intended walk-3q-m-passing LEG_RATIO walk-3q-m-passing.R  projection: the compact's thigh comes forward in the mirrored 3/4 (1.41); the 3D bones are the refit hip / knee (1.45 / 1.34)

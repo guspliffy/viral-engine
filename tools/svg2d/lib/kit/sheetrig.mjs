@@ -31,7 +31,8 @@ import { logFoot } from "../contacts.mjs";
 //   (a slightly curved top, short sides, a rounded lower edge); ears -> a touch bigger (the sheet's ears reach 0.52 hh tall).
 export function loadSheet(path) {
   const sh = JSON.parse(readFileSync(path, "utf8"));
-  for (const V of Object.values(sh.views)) { repairTrousers(V); repairFlaps(V); repairShoes(V); }
+  for (const [vn, V] of Object.entries(sh.views)) { repairTrousers(V); repairFlaps(V); repairShoes(V); if (vn === "profile" || vn === "threeQuarter") repairHeadCut(V); if (vn === "threeQuarter") repairHiddenLeg(V, sh.prop); }
+  repairCuffs(sh);
   const fv = sh.views.front?.parts?.vest;   // the compact's profile vest was measured with the shirt's colour (the arm covers it): the vest is the front view's colour in every view
   if (fv) for (const V of Object.values(sh.views)) if (V.parts.vest) V.parts.vest.fill = fv.fill;
   return sh;
@@ -62,6 +63,61 @@ function repairTrousers(V) {
     for (const [i, q] of T._fix ?? []) { T.pts[i] = q; if (T.corners) T.corners[i] = false; }
     delete T._fix;
   }
+}
+// the measured head outline closes under the jaw with a CUT line across the neck (nape to the neck's front edge) that the sheet does not draw: in the profile and the 3/4 the cut is not stroked
+// (part.hide[i] = the edge i -> i+1 of the closed outline has no stroke), so the neck reads as long as the sheet's: jaw to collar, one skin shape. Edges with both ends inside the neck outline.
+function repairHeadCut(V) {
+  const H = V.parts.head, N = V.parts.neck; if (!H || !N || H.hide) return;
+  const ins = H.pts.map((q) => inPoly(q, N.pts)), n = H.pts.length; H.hide = H.pts.map((q, i) => ins[i] && ins[(i + 1) % n]);
+}
+// the sleeve cuff: ONE shape in every view and pose, the band the sheet shows at the sleeve end (the shirt cuff): a short band across the forearm as wide as the arm, centred on the wrist joint's x, its top edge a little
+// above the wrist (over the sleeve's end), rounded at its lower corners, its lower edge the shirt cuff's edge. The measured cuffs were small ovals (pointed ends) and, in the profile / back views, hidden pieces with
+// the jacket's colour; the band replaces all of them (fill = the front view's cuff colour of that side). The cuff follows the forearm only (poseSheet), never the hand's turn.
+function cuffBand(cx, yTop, w, h, rb) {   // 16 points (y up), top edge flat on yTop, lower corners round (radius rb)
+  const x0 = cx - w / 2, x1 = cx + w / 2, y1 = yTop - h, rt = 0.025, o = [], arc = (ax, ay, r, a0, a1) => { for (let i = 0; i <= 3; i++) { const a = a0 + (a1 - a0) * i / 3; o.push([ax + r * Math.cos(a), ay + r * Math.sin(a)]); } };
+  o.push([x0 + rt, yTop], [cx, yTop + 0.004], [x1 - rt, yTop], [x1, yTop - rt], [x1, yTop - h * 0.5]);
+  arc(x1 - rb, y1 + rb, rb, 0, -Math.PI / 2); o.push([cx, y1 - 0.004]); arc(x0 + rb, y1 + rb, rb, -Math.PI / 2, -Math.PI);
+  o.push([x0, yTop - h * 0.5], [x0, yTop - rt]);
+  return o;
+}
+const CUFF = { lean: [0.16, 0.07], compact: [0.22, 0.1] };   // sheet name -> [band height, band top above the wrist joint] (hh): the lean's thin shirt cuff, the compact's buttoned cuff
+function repairCuffs(sh) {
+  const F = sh.views.front, fill = {}, P = sh.prop, [ch, up] = CUFF[sh.name] ?? CUFF.lean, wy = P.shoulder - P.ua - P.fa;
+  for (const S of ["L", "R"]) { const c = F.parts["cuff" + S]; if (c) fill[S] = c.fill; }
+  for (const V of Object.values(sh.views)) {
+    for (const S of ["L", "R"]) {
+      const c = V.parts["cuff" + S]; if (!c || c.hidden || !fill[S]) continue;
+      const sl = V.parts["sleeve" + S], y0 = sl && !sl.hidden ? Math.min(...sl.pts.map((q) => q[1])) : 0, hs = sl && !sl.hidden ? sl.pts.filter((q) => q[1] < y0 + 0.15) : [], xl = Math.min(...hs.map((q) => q[0])), xh = Math.max(...hs.map((q) => q[0]));   // the cuff sits at the sleeve's hem (the centre of its last 0.15 hh), else on the wrist joint
+      const wx = hs.length && xh - xl > 0.2 ? (xl + xh) / 2 : (V.rest.joints?.["wrist" + S] ?? V.rest.hands?.[S]?.at)?.[0]; if (wx == null) continue;
+      c.pts = cuffBand(wx, wy + up, 1.08 * P.armW, ch, 0.05); c.corners = c.pts.map(() => false); c.fill = fill[S]; c.shade = [];
+    }
+    V.lines = V.lines.filter((l) => !/^cuff/.test(l.part));
+  }
+}
+// In the 3/4 sheet the compact's far leg is measured as it is VISIBLE beside the near leg: 1.07 hh wide against the near leg's 0.65 (its baggy trouser seen at the sheet's angle, and the part of it behind the near leg
+// not counted). Posed in a walk that width is a balloon. The far leg is brought to at most 1.6x the near leg's width profile about its INNER edge (the legs keep touching at rest; the outer edge gives up to 0.3 hh,
+// 3-4 % of the height, against the sheet at the knee), its crease / fold lines and shade scale the same way, and its rest hip / knee / ankle sit on the new centre line. (Applied when one leg is more than 1.3x the other over the lower leg.)
+function scanEdges(pts, y) {
+  const xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); }
+  return xs.length ? [Math.min(...xs), Math.max(...xs)] : null;
+}
+const LEG_WIDER = 1.7;   // the repaired far leg is at most 1.6x the near leg wide, scaled about its INNER edge (the legs keep touching at rest: a gap between them costs ~10 % in the overlay measure)
+function repairHiddenLeg(V, P) {
+  const A = V.parts.trouserL, B = V.parts.trouserR; if (!A || !B || A.hidden || B.hidden || V._legFixed) return;
+  const wd = (T) => { const e = [0.5, 0.8, 1.1, 1.4, 1.7].map((y) => scanEdges(T.pts, y)).filter(Boolean); return e.reduce((a, q) => a + q[1] - q[0], 0) / (e.length || 1); };
+  const wa = wd(A), wb = wd(B); if (Math.max(wa, wb) < 1.3 * Math.min(wa, wb)) return;
+  V._legFixed = true;
+  const wide = wa > wb ? A : B, narrow = wa > wb ? B : A, S = wa > wb ? "L" : "R", cw = (T) => { const e = scanEdges(T.pts, 1.5); return (e[0] + e[1]) / 2; }, out = Math.sign(cw(wide) - cw(narrow)) || 1;
+  // a spur along the hem: where the outline crosses the scan line four times (the hem of the far leg has a sliver beside the near leg), the points left of the main piece are pulled onto its inner edge
+  const xsAt = (pts, y) => { const xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); } return xs.sort((p, q) => p - q); };
+  wide.pts = wide.pts.map((q) => { if (q[1] > 1.4) return q; const xs = xsAt(wide.pts, q[1] + 1e-4); return xs.length >= 4 && ((out > 0 && q[0] < xs[xs.length - 2] - 0.01) || (out < 0 && q[0] > xs[1] + 0.01)) ? [out > 0 ? xs[xs.length - 2] : xs[1], q[1]] : q; });
+  const ymin = Math.min(...wide.pts.map((q) => q[1])) + 1e-6, ymax = Math.max(...wide.pts.map((q) => q[1])) - 1e-6, cl = (y) => Math.min(ymax - 0.25, Math.max(ymin + 0.15, y));   // the hem / waist rows take the factor of the row 0.15 above / 0.25 below them: a row of points at one y must not scan an edge that has no width
+  const fx = (y) => { const yy = cl(y), ew = scanEdges(wide.pts, yy), en = scanEdges(narrow.pts, Math.min(Math.max(yy, Math.min(...narrow.pts.map((q) => q[1])) + 0.15), Math.max(...narrow.pts.map((q) => q[1])) - 0.25)); if (!ew || !en) return null; const edge = out > 0 ? ew[0] : ew[1], w = ew[1] - ew[0], k = Math.min(1, LEG_WIDER * (en[1] - en[0]) / w); return { edge, k }; };
+  const mv = (q) => { const f = fx(q[1]); return f ? [f.edge + (q[0] - f.edge) * f.k, q[1]] : q; };
+  wide.pts = wide.pts.map(mv);
+  for (let it = 0; it < 4; it++) { const o = wide.pts.map((q) => q.slice()), n = o.length; wide.pts = o.map((q, i) => (q[1] > 2.3 && q[1] < 4.3 ? [(o[(i + n - 1) % n][0] + 2 * q[0] + o[(i + 1) % n][0]) / 4, q[1]] : q)); }   // the hand beside the hip left bumps in the top of the outline: smoothed wide.shade = (wide.shade ?? []).map((sh) => ({ ...sh, pts: sh.pts.map(mv) }));
+  for (const l of V.lines) if (l.part === "trouser" + S) l.pts = l.pts.map(mv);
+  const J = V.rest?.joints; if (J) for (const key of ["hip", "knee", "ankle"]) if (J[key + S]) { const e = scanEdges(wide.pts, J[key + S][1]); if (e) J[key + S][0] = (e[0] + e[1]) / 2; }
 }
 function repairShoes(V) {   // the shoe's ankle opening reaches 0.06 hh up under the trouser hem (the hem overlaps the shoe in every pose, never a gap)
   if (V._shoesLifted) return; V._shoesLifted = true;
@@ -155,7 +211,8 @@ function limbOf(J0, nm, crotch, far = false) {
 const SW = (nm) => (/[LR]$/.test(nm) ? nm.slice(0, -1) + (nm.endsWith("L") ? "R" : "L") : nm);
 function mirrorPart(p) {   // x flipped; the contour keeps its orientation (point 0 stays, the rest runs the other way)
   const n = p.pts.length, idx = [0]; for (let i = n - 1; i >= 1; i--) idx.push(i);
-  return { ...p, pts: idx.map((i) => [-p.pts[i][0], p.pts[i][1]]), corners: idx.map((i) => !!p.corners?.[i]), shade: (p.shade ?? []).map((s) => ({ ...s, pts: s.pts.map((q) => [-q[0], q[1]]) })) };
+  const hide = p.hide ? p.pts.map((_, j) => p.hide[(n - j - 1 + n) % n]) : undefined;   // new edge j (new point j -> j+1) is the old edge between the same two points: old i = n - j - 1
+  return { ...p, hide, pts: idx.map((i) => [-p.pts[i][0], p.pts[i][1]]), corners: idx.map((i) => !!p.corners?.[i]), shade: (p.shade ?? []).map((s) => ({ ...s, pts: s.pts.map((q) => [-q[0], q[1]]) })) };
 }
 function mirrorNode(N, yaw, name) {
   const parts = {}; for (const [nm, p] of Object.entries(N.parts)) parts[SW(nm)] = mirrorPart(p);
@@ -168,12 +225,14 @@ const SHEAR = { sleeve: "wrist", trouser: "ankle" };
 const FAR_SHADE = { sleeve: 0.9, cuff: 0.92, hand: 0.93, trouser: 0.9, shoe: 0.86 };   // the far part's fill: the part's colour in shade
 const TMPL = (name) => (name === "threeQuarter-m" ? { shoe: "R" } : TEMPLATE[name] ?? {});
 const darken = (h, f) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+const OWN = { compact: { threeQuarter: ["trouser"], "threeQuarter-m": ["trouser"] } };   // sheet name -> node -> parts whose BOTH sides are measured in that node (no template)
 const TEMPLATE = { threeQuarter: { shoe: "L" } };   // the 3/4 sheet's near (R) shoe is cut by the far shoe's heel: the complete L shoe is the template of both
-function withFarLimbs(N, R, near, tmpl = {}) {   // R = the node's rest joints (hh), near = "L" | "R"; every limb part = the template side's measured shape moved to each side's joint
+function withFarLimbs(N, R, near, tmpl = {}, own = []) {   // R = the node's rest joints (hh), near = "L" | "R"; every limb part = the template side's measured shape moved to each side's joint
   const far = near === "R" ? "L" : "R", parts = { ...N.parts }, lines = N.lines.filter((l) => !FAR_ANCHOR[baseOf(l.part)]);
   for (const [b, a] of Object.entries(FAR_ANCHOR)) {
-    const T = tmpl[b] ?? near, s = N.parts[b + T];
+    const T0 = tmpl[b] ?? near, s0 = N.parts[b + T0];
     for (const S of [near, far]) {
+      const T = own.includes(b) ? S : T0, s = N.parts[b + T];   // own: this node's sheet shows BOTH measured limbs (compact 3/4 trousers: the far leg's inner edge runs under the near one's baggy leg), each keeps its own shape
       const d = [R[a + S][0] - R[a + T][0], R[a + S][1] - R[a + T][1]], persp = S === far && Math.abs(d[0]) > 0.05, hx = R[a + S][0], ax = R["wrist" + S], sh = R["shoulder" + S];
       // a sleeve / trouser is moved by the top joint's offset (far - template) at its top and by the bottom joint's offset at its bottom (a shear along the limb): the far arm / leg leans differently from the near one on the sheet, so a plain shift left the far hem off its wrist / ankle
       const bot = SHEAR[b], dB = bot ? [R[bot + S][0] - R[bot + T][0], R[bot + S][1] - R[bot + T][1]] : d, yT = R[a + T][1], yB = bot ? R[bot + T][1] : yT - 1;
@@ -181,7 +240,7 @@ function withFarLimbs(N, R, near, tmpl = {}) {   // R = the node's rest joints (
       const mv = !persp ? mv0 : b === "trouser" ? (q) => { const p = mv0(q), w = sm((q[1] - 2.6) / 0.4); return [hx + (p[0] - hx) * (1 - 0.45 * w), p[1]]; }   // the far hip is behind the near one: its top is narrower on screen and stays inside the jacket
         : b === "sleeve" ? (q) => { const p = mv0(q), t = sm((sh[1] - p[1]) / (sh[1] - ax[1])), cx = sh[0] + (ax[0] - sh[0]) * t; return [cx + (p[0] - cx) * 0.8 - Math.sign(sh[0]) * 0.16 * (1 - t) ** 2, p[1]]; }   // the far arm is seen foreshortened and behind the chest: 0.8 of the near arm's width, its shoulder tucked 0.16 hh inside the jacket's outline
         : mv0;
-      parts[b + S] = S === T ? { ...s } : { ...s, pts: s.pts.map(mv), corners: s.corners, fill: S === near ? N.parts[b + near].fill : darken(s.fill, FAR_SHADE[b]), shade: S === near ? s.shade.map((x) => ({ ...x, pts: x.pts.map(mv) })) : [], far: S === far };
+      parts[b + S] = S === T ? { ...s, far: S === far } : { ...s, pts: s.pts.map(mv), corners: s.corners, fill: S === near ? N.parts[b + near].fill : darken(s.fill, FAR_SHADE[b]), shade: S === near ? s.shade.map((x) => ({ ...x, pts: x.pts.map(mv) })) : [], far: S === far };
       if (S === far) parts[b + S].fill = darken(S === T ? s.fill : N.parts[b + near].fill, FAR_SHADE[b]);
       for (const l of N.lines) if (l.part === b + T) lines.push({ ...l, part: b + S, pts: l.pts.map(S === T ? (q) => q : mv) });
     }
@@ -193,7 +252,7 @@ export function nodesOf(sheet) {
   const V = sheet.views, mk = (name, v, yaw) => Object.assign(v, { name, yaw: yaw ?? v.rest?.yaw ?? 0 });
   const front = mk("front", V.front, 0), q3 = mk("threeQuarter", V.threeQuarter), prof = mk("profile", V.profile), back = mk("back", V.back);
   const raw = [front, q3, prof, back, mirrorNode(prof, 270, "profile-m"), mirrorNode(q3, 360 - q3.yaw, "threeQuarter-m")];
-  const out = raw.map((N) => (N.name === "front" || N.name === "back" ? N : withFarLimbs(N, restJoints(sheet, N).R, Math.sin(N.yaw * Math.PI / 180) > 0 ? "R" : "L", TMPL(N.name))));
+  const out = raw.map((N) => (N.name === "front" || N.name === "back" ? N : withFarLimbs(N, restJoints(sheet, N).R, Math.sin(N.yaw * Math.PI / 180) > 0 ? "R" : "L", TMPL(N.name), OWN[sheet.name]?.[N.name] ?? [])));
   return (sheet._nodes = out);
 }
 const angDist = (a, b) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return d > 180 ? 360 - d : d; };
@@ -313,7 +372,7 @@ export function simplePoly(poly) {
   }
   return { poly: cur, fixed };
 }
-export const STATS = { guarded: 0 };
+export const STATS = { guarded: 0, lobed: 0 };
 const guard = (nodes) => {   // nodes in, simple nodes out (unchanged when the outline is already simple)
   const fl = flattenNodes(nodes, true, 12), fc = firstCrossing(fl); if (!fc) return nodes;
   STATS.guarded++; if (STATS.debug) STATS.debug.push(fc[2].map((v) => Math.round(v)));
@@ -433,13 +492,19 @@ function kitOf(bd, ctx) {
     const upper = mk(up, F.F1.u), lower = mk(lowPts, [-F.F2.u[0], -F.F2.u[1]]);
     return { upper: guard(upper), lower: guard(lower) };
   };
+  const lobesOf = (nm, p, b) => {   // the two round-ended tubes of a limb part, the nearer one (3D z) last, or null when the outline has no lower run
+    const lb = sweepLobes(nm, p, b); if (!lb) return null;
+    const Jn = nm.startsWith("sleeve") ? ["shoulder", "elbow", "wrist"] : ["hip", "knee", "ankle"], S = nm.slice(-1), z = Jn.map((c) => dep(c + S));
+    return { lobes: z[1] >= (z[0] + z[2]) / 2 - 0.05 ? [lb.lower, lb.upper] : [lb.upper, lb.lower] };
+  };
   const sweep = (nm, p, b) => {
     const F = LF[nm], u1 = F.F1.u, u2 = F.F2.u, bend = u1[0] * u2[0] + u1[1] * u2[1];
-    if (F.F1.s0 < 0.6 || F.F2.s0 < 0.6 || bend < 0.45) {
-      const lb = sweepLobes(nm, p, b);
-      if (lb) { const Jn = nm.startsWith("sleeve") ? ["shoulder", "elbow", "wrist"] : ["hip", "knee", "ankle"], S = nm.slice(-1), z = Jn.map((c) => dep(c + S)); return { lobes: z[1] >= (z[0] + z[2]) / 2 - 0.05 ? [lb.lower, lb.upper] : [lb.upper, lb.lower] }; }
-    }
-    return { nodes: guard(sweepMitre(nm, p, b)) };
+    if (F.F1.s0 < 0.6 || F.F2.s0 < 0.6 || bend < 0.45) { const r = lobesOf(nm, p, b); if (r) return r; }
+    const nodes = sweepMitre(nm, p, b);
+    if (!firstCrossing(flattenNodes(nodes, true, 12))) return { nodes };
+    // the mitred outline crosses itself (a sharp fold the mitre cannot take): the smooth answer is the two-lobe form (round caps, curves only); the straight-edged cut polygon is only the last resort
+    const r = lobesOf(nm, p, b); if (r) { STATS.lobed++; return r; }
+    return { nodes: guard(nodes) };
   };
   return { move, sweep, LF, Ppx, dep, tf, rest };
 }
@@ -460,19 +525,31 @@ function outlineSheet(kit, N, bd, ctx) {   // the posed outline nodes of every p
     if (bn === "sleeve") z = armZ[S];
     else if (bn === "hand" || bn === "cuff") { const bh = sm((-dep("wrist" + S) + dep("pelvis") - 0.5) / 0.45), zh = armZ[S] > 5.5 ? armZ[S] + 2 : armZ[S] + 3.5; z = (zh - (bn === "cuff" ? 1 : 0)) * (1 - bh) + 1.3 * bh; }
     else if (bn === "trouser" || bn === "shoe") { const w = sm((legM(S) - legM(O)) / 0.5 + 0.5); z = (bn === "trouser" ? 1 : 0) + w * (bn === "trouser" ? 0.6 : 1.1); }
-    parts[nm] = { z, fill: p.fill, nodes, lobes, shade: [] };
+    parts[nm] = { z, fill: p.fill, nodes, lobes, shade: [], hide: p.hide };
   }
   return parts;
 }
-function extrasSheet(kit, L, bd, ctx) {   // shading and inner lines of a node, bound as it is bound
+// An inner line of a sleeve / trouser (crease, fold) that the pose has bent into a loop, a long curve or a stray stroke is DROPPED, never drawn: it must stay a short line inside its part. Tests on the posed line
+// against the same line at rest: its length grows more than 1.5x (or 0.4 hh), it turns more than 100 deg more than at rest, it crosses itself, or more than 15 % of it lies outside the part's outline.
+const turning = (q) => { let t = 0; for (let i = 2; i < q.length; i++) { const a = [q[i - 1][0] - q[i - 2][0], q[i - 1][1] - q[i - 2][1]], b = [q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]]; t += Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])); } return t * 180 / Math.PI; };
+const plen = (q) => { let l = 0; for (let i = 1; i < q.length; i++) l += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); return l; };
+function openCrosses(q) { for (let i = 0; i < q.length - 1; i++) for (let j = i + 2; j < q.length - 1; j++) if (segX(q[i], q[i + 1], q[j], q[j + 1])) return true; return false; }
+function lineOk(kit, l, nodes, part, k) {
+  if (!/^(sleeve|trouser)/.test(l.part) || l.closed || !part) return true;
+  const q = nodes.map((n) => [n.x, n.y]), r = l.pts.map((p) => kit.rest(p)), L1 = plen(q), L0 = plen(r);
+  if (L1 > 1.5 * L0 + 0.1 * k || L1 > L0 + 0.4 * k || turning(q) > turning(r) + 100 || openCrosses(q)) return false;
+  const polys = (part.lobes ?? [part.nodes]).map((nd) => flattenNodes(nd, true, 4).map((o) => [o[0], o[1]])), out = q.filter((p) => !polys.some((pg) => inPoly(p, pg))).length;
+  return out <= 0.15 * q.length;
+}
+function extrasSheet(kit, L, bd, ctx, parts) {   // shading and inner lines of a node, bound as it is bound
   const { at } = ctx, shade = {}, lines = [];
   for (const [nm, p] of Object.entries(L.parts)) { if (at.only && !at.only.test(nm)) continue; if (p.shade.length) shade[nm] = p.shade.map((s, i) => ({ col: s.col, nodes: toNodes(kit.move(s.pts, bd.parts[nm].shade[i], nm), s.corners) })); }
-  L.lines.forEach((l, i) => { if (!(at.only && !at.only.test(l.part))) lines.push({ part: l.part, closed: !!l.closed, nodes: toNodes(kit.move(l.pts, bd.lines[i], l.part), l.corners) }); });
+  L.lines.forEach((l, i) => { if (at.only && !at.only.test(l.part)) return; const nodes = toNodes(kit.move(l.pts, bd.lines[i], l.part), l.corners); if (lineOk(kit, l, nodes, parts?.[l.part], at.k)) lines.push({ part: l.part, closed: !!l.closed, nodes }); });
   return { shade, lines };
 }
 // ---- the measured hand library (lib/crime/cast/sheets/hands.json: ten hands from the sheets' close-ups, hand length 1 = 0.492 hh, wrist at the origin, +y along the hand, x right, y up).
 //   pose.hands[S] = { hand: "relaxed" | "flatRest" | "railGrip" | "shaftGrip" | "pinchPalm" | "pinchGive" | "pinchTake" | "boxSupport" | "boxSupportFar" | "openPalm", shaft?: [x, y, z], rot?: deg }
-//   (no `hand` and the front node: "relaxed"; the other nodes keep the sheet's own measured hand of that view).
+//   (no `hand`: "relaxed" in every node but the back one (that keeps the sheet's own measured hand): the sheets' walk panels show relaxed, slightly curled open hands, the measured 3/4 / profile hands of the base sheets are loose fists).
 //   Mirror: the library hand whose anatomical side differs from S has every x negated (point order reversed), never rotated 180 deg.
 //   Placement: the wrist origin on the wrist joint; the hand turned about it so the hand's wrist bend to the forearm is the measured one (no prop), or, with `shaft` (the held prop's axis, figure space),
 //   so the grip axis lies along the prop's screen axis (the nearer of the two turns to the forearm turn). The grip point then lies where the prop's axis must pass: R.hands[S].contact (px).
@@ -535,19 +612,19 @@ export function poseSheet(sheet, pose, at, view) {
   const P = propOf(sheet.prop), k = at.k, nodes = nodesOf(sheet), Y0 = at.J ? 0 : (at.yaw ?? 0) + (pose.yaw ?? 0), J = at.J ?? solve(pose, sheet.prop).J;
   const N = typeof view === "string" ? nodes.find((n) => n.name === view) : viewAt(sheet, Y0, at.prevView), Y = N.yaw;
   const pj = (q) => project(q, at, Y, J.pelvis), ctx = { at, J, Y, pj, k, pose };
-  const bd = bind(sheet, N), kit = kitOf(bd, ctx); const parts = outlineSheet(kit, N, bd, ctx), ex = extrasSheet(kit, N, bd, ctx);
+  const bd = bind(sheet, N), kit = kitOf(bd, ctx); const parts = outlineSheet(kit, N, bd, ctx), ex = extrasSheet(kit, N, bd, ctx, parts);
   for (const [nm, sh] of Object.entries(ex.shade)) if (parts[nm]) parts[nm].shade.push(...sh);
   const lines = ex.lines.slice();
   const hands = {};
   for (const S of ["L", "R"]) {   // the measured hand library replaces the node's own hand shape (front node: relaxed by default)
-    const h = pose.hands?.[S] ?? {}, name = h.hand ?? (N.name === "front" ? "relaxed" : null), base = parts["hand" + S]; if (!name || !base) continue;
+    const h = pose.hands?.[S] ?? {}, name = h.hand ?? (N.name === "back" ? null : "relaxed"), base = parts["hand" + S]; if (!name || name === "sheet" || !base) continue;   // hand: "sheet" = the node's own measured hand (the overlay proofs)
     const H = placeHand(name, S, at, kit.Ppx["wrist" + S], kit.Ppx["elbow" + S], h, pj); hands[S] = H;
     const z0 = base.z, by = { behind: "handB" + S, front: "hand" + S };
     delete parts["hand" + S]; for (let i = lines.length - 1; i >= 0; i--) if (lines[i].part === "hand" + S) lines.splice(i, 1);
     for (const p of H.parts) { const nm = by[p.layer]; parts[nm] = { z: p.layer === "behind" ? z0 - 0.4 : z0, fill: base.fill, nodes: p.nodes, shade: [] }; }
     for (const l of H.lines) lines.push({ part: by[l.layer], closed: false, nodes: l.nodes });
     if (parts["cuff" + S]) {   // the cuff overlaps the wrist end: over the hand, turned half way from the forearm's turn to the hand's (a bent wrist: the cuff sits across both)
-      const cf = parts["cuff" + S], w = kit.Ppx["wrist" + S], e = kit.Ppx["elbow" + S], thF = Math.atan2(-(w[1] - e[1]), w[0] - e[0]) - Math.atan2(H.fa[1], H.fa[0]), d = -0.5 * wrapA(H.th - thF), c = Math.cos(d), sn = Math.sin(d);
+      const cf = parts["cuff" + S], w = kit.Ppx["wrist" + S], e = kit.Ppx["elbow" + S], d = -(h.rot ?? 0) * Math.PI / 180, c = Math.cos(d), sn = Math.sin(d);   // the cuff sits on the forearm: only the extra turn of the hand (pose.hands[S].rot) is taken back out
       const rot = (nd) => nd.map((q) => ({ ...q, x: w[0] + (q.x - w[0]) * c - (q.y - w[1]) * sn, y: w[1] + (q.x - w[0]) * sn + (q.y - w[1]) * c }));
       cf.nodes = rot(cf.nodes); if (cf.lobes) cf.lobes = cf.lobes.map(rot); cf.z = z0 + 0.3;
       for (const l of lines) if (l.part === "cuff" + S) l.nodes = rot(l.nodes);
@@ -570,8 +647,14 @@ export function drawSheetFigure(sheet, pose, at, view) {
     const ds = (p.lobes ?? [p.nodes]).map((nd) => pathOfNodes(nd, true)), xs = p.nodes.map((q) => q.x), ys = p.nodes.map((q) => q.y);
     if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 3 * lw) continue;   // a collapsed (hidden) part: nothing to draw, not a dot
     let sv = "";
-    if (sil) { segs.push([p.z, ds.map((x) => `<path d="${x}" fill="#000"/>`).join("")]); continue; }
-    sv += ds.map((x) => `<path d="${x}" fill="${p.fill}" stroke="${ink}" stroke-width="${f1(lw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+    if (sil) { segs.push([p.z, ds.map((x) => `<path d="${x}" fill="#000" stroke="#000" stroke-width="2" stroke-linejoin="round"/>`).join("")]); continue; }   // 2 px stroke: the hairline gaps between parts (a sleeve beside the jacket) are covered by the outline stroke of the real drawing
+    if (p.hide && !p.lobes && p.hide.some(Boolean) && p.hide.length === p.nodes.length) {   // an outline with an unstroked stretch (the head's cut across the neck): the fill, then the stroked runs as open paths
+      const n = p.nodes.length, st = p.hide.findIndex((h, i) => h && !p.hide[(i + 1) % n]), runs = []; let cur = null;   // st: last hidden edge before a visible run
+      for (let m = 1; m <= n; m++) { const i = (st + m) % n; if (p.hide[i]) { cur = null; continue; } if (!cur) { cur = [p.nodes[i]]; runs.push(cur); } cur.push(p.nodes[(i + 1) % n]); }
+      sv += `<path d="${ds[0]}" fill="${p.fill}"/>` + runs.map((r) => `<path d="${pathOfNodes(r, false)}" fill="none" stroke="${ink}" stroke-width="${f1(lw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
+    } else if (p.lobes && /^trouser/.test(nm)) {   // a trouser leg in two lobes (a thigh coming at the camera): ONE outline round the union, no cap arc across the leg (a wide trouser's cap reads as a loop): both lobes stroked twice as wide, then both filled over the inner halves
+      sv += ds.map((x) => `<path d="${x}" fill="${p.fill}" stroke="${ink}" stroke-width="${f1(lw * 20) / 10}" stroke-linejoin="round"/>`).join("") + ds.map((x) => `<path d="${x}" fill="${p.fill}"/>`).join("");
+    } else sv += ds.map((x) => `<path d="${x}" fill="${p.fill}" stroke="${ink}" stroke-width="${f1(lw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
     if (p.shade.length) { const cid = `cp-${owner}-${nm}`; sv += `<clipPath id="${cid}">${ds.map((x) => `<path d="${x}"/>`).join("")}</clipPath><g clip-path="url(#${cid})" filter="url(#${fid})">` + p.shade.map((s) => `<path d="${pathOfNodes(s.nodes, true)}" fill="${s.col}"/>`).join("") + `</g>`; }
     for (const l of lines) if (l.part === nm) sv += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`;
     segs.push([p.z, sv]);

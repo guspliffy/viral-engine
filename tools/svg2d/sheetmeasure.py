@@ -1085,9 +1085,25 @@ def main_views(out_path, jpg=OVERLAY_JPG):
     print("front", json.dumps({"fit": "by construction (the prop is fitted to this view)", "outline": {k: round(v, 2) for k, v in ferr.items()}}))
     for nm in views: print(VIEWKEY[nm], json.dumps({k: res[nm][k] for k in ("yaw", "yaw_info", "fit_mean", "fit_max", "outline")}))
 
+def refit_legs(path):
+    """Compact (SHEET-RIG-PLAN, open item): on the sheet both bases have the same leg length and height, but the compact's wide pleated trousers hide the crotch gap, so the measured crotch / hip / knee sit too low
+    (2.78 / 1.56 hh against the lean's 3.23 / 1.77). Refit prop.hip and prop.knee = the lean's hip and knee heights as a fraction of its height x the compact's height, and move every view's rest hip / knee joints to match
+    (the joints that only repeat the prop). Widths and everything else stay as measured. Idempotent: running it twice gives the same json."""
+    lean = json.load(open(os.path.join(os.path.dirname(path), "lean.json")))["prop"]; doc = json.load(open(path)); P = doc["prop"]
+    hip, knee = round(lean["hip"] / lean["H"] * P["H"], 3), round(lean["knee"] / lean["H"] * P["H"], 3)
+    print("refit", path, "hip %.3f -> %.3f, knee %.3f -> %.3f" % (P["hip"], hip, P["knee"], knee)); P["hip"], P["knee"] = hip, knee
+    for V in doc["views"].values():
+        J = V.get("rest", {}).get("joints")
+        if not J: continue
+        for S in ("L", "R"):
+            if "hip" + S in J: J["hip" + S][1] = hip
+            if "knee" + S in J: J["knee" + S][1] = knee
+    json.dump(doc, open(path, "w"), separators=(",", ":")); print("wrote", path)
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--fig", default="lean", choices=["lean", "compact", "talker", "teller"], help="which figure row of the sheet (lean: row 1, compact: row 2)"); ap.add_argument("--cfg", default=None); ap.add_argument("--out", default=None); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--views", action="store_true", help="measure 3/4, profile, back into --out (front kept)")
+    ap = argparse.ArgumentParser(); ap.add_argument("--refit", action="store_true", help="compact only: refit the hip and knee from the lean's leg ratio (the sheet's pleated trousers hide the crotch), idempotent"); ap.add_argument("--fig", default="lean", choices=["lean", "compact", "talker", "teller"], help="which figure row of the sheet (lean: row 1, compact: row 2)"); ap.add_argument("--cfg", default=None); ap.add_argument("--out", default=None); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--views", action="store_true", help="measure 3/4, profile, back into --out (front kept)")
     a = ap.parse_args()
+    if a.refit: refit_legs(a.out or os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets/%s.json" % a.fig)); return
     if a.fig in ("talker", "teller"): main_heads(a.fig, a.out); return
     global PFX; PFX = a.fig
     a.cfg = a.cfg or (a.fig + "-front"); a.out = a.out or os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets/%s.json" % a.fig)
