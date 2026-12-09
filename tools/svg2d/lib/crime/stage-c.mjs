@@ -3,7 +3,7 @@
 // NOTHING about a set: every helper takes screen px (an anchor point, a surface segment, a scale) so the coded sets (sets-c.mjs, through the camera adapter at the bottom) and the
 // painted plate sets (lib/crime/sets/<name>.mjs: floor.scaleAt(y), tread / rail / desk / chair / counter anchors in frame px) plug in the same way. Staging, timing and acting live in the board.
 //   SIGNATURES (all points [x, y] in frame px, y down; a surface is { id, a: [x, y], b: [x, y] } left to right):
-//   person(who, o) -> fig      who "talker"|"teller"|"lean"|"compact"; o = { view, id, pose, look, flip = 1, hm, omit: [parts], ground,
+//   person(who, o) -> fig      who "talker"|"teller"|"lean"|"compact"; o = { view, id, pose, look, flip = 1, hm, omit: [parts] | only: [parts] (draw just those parts), ground,
 //                              at: [x, y]  the screen point the pin lands on,  H (head px)  or  scale (px per metre at that spot: H = hm * scale),
 //                              pin: "floor" (default: the key's floor / treadN anchor, else the origin) | "<anchor name>" | [hx, hy] (key point, H from the origin), pinX: hx (keep the pin's y) }
 //        fig = { x, y, H, flip, pose, floorY, svg(), pt([hx, hy], part), anchor(name, part), joint(joint, bone), info, R }   (pt / anchor / joint give MEASURED screen px with the pose)
@@ -60,9 +60,9 @@ export function groundAt(actor, view, pose) {
 // ------------------------------------------------------------------------------------------------ the figure
 // an actor with some parts left out of one key (o.omit: ["envelope"]): a copy of the rig entry with a shorter draw order, same traces (no actor file is touched)
 const OMIT = new Map();
-function withoutParts(actor, view, parts) {
-  const key = `${actor.dir}|${view}|${parts.join()}`;
-  if (!OMIT.has(key)) OMIT.set(key, makeActor({ dir: actor.dir, RIG: { ...actor.RIG, [view]: { ...actor.RIG[view], order: actor.RIG[view].order.filter((n) => !parts.includes(n)) } }, EXPR: actor.EXPR }));
+function withoutParts(actor, view, parts, only = false) {
+  const key = `${actor.dir}|${view}|${only ? "only|" : ""}${parts.join()}`;
+  if (!OMIT.has(key)) OMIT.set(key, makeActor({ dir: actor.dir, RIG: { ...actor.RIG, [view]: { ...actor.RIG[view], order: actor.RIG[view].order.filter((n) => parts.includes(n) === only) } }, EXPR: actor.EXPR }));
   return OMIT.get(key);
 }
 const mid2 = (a) => (Array.isArray(a[0]) ? [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2] : a);
@@ -81,7 +81,7 @@ export function person(who, o = {}) {
   return { who, id, view, H, x, y, flip, pose, hm, info, R, look, pt, joint, bw, bh,
     floorY: y - (floorA ? mid2(floorA)[1] : 0) * bh * H,   // screen y of the key's floor line: the card's floor
     anchor: (name, part) => pt(anchorPt(name), part),
-    svg: () => (o.omit?.length ? withoutParts(A.draw, view, o.omit) : A.draw)({ view: o.view ?? "tq", x: f1(x), y: f1(y), H: Math.round(H * 100) / 100, pose: { ...pose, ...(o.pose?.view ? { view: o.pose.view } : {}) }, flip, id, look }) };
+    svg: () => (o.only?.length ? withoutParts(A.draw, view, o.only, true) : o.omit?.length ? withoutParts(A.draw, view, o.omit) : A.draw)({ view: o.view ?? "tq", x: f1(x), y: f1(y), H: Math.round(H * 100) / 100, pose: { ...pose, ...(o.pose?.view ? { view: o.pose.view } : {}) }, flip, id, look }) };
 }
 
 // ------------------------------------------------------------------------------------------------ contact logging
@@ -188,16 +188,62 @@ export function walker(who, { id, from, H: Ho, scale, speed, t, face = 1, look, 
 // the set's A.floor.scaleAt(y) / A.aisle.at(u).head / A.walk.at(u).head are ADULT head px (0.2365 m a head); an actor's H is its own head height (HM m): H = head * HM / 0.2365
 export const ADULT_HEAD = 0.2365;
 export const plateH = (who, adultHead) => adultHead * HM[who] / ADULT_HEAD;
+// EVEN HOLDS (review 2, notes 1 / 2 / 35 / 62 / 69): the 4 drawings of one step are shown in order, each for an equal share of the step (default 25 % = 4 frames of a 16-frame step), every drawing once per
+// step. `at` is walkPose's own (the planted heel stays put while a drawing is held, the body moves by the drawings' own stride), only the cut points are the board's: n = steps walked (continuous),
+// holds = the share of the step for each drawing (sum 1). walk = a walkPose / carryWalkPose / umbrellaWalkPose (it carries .planted and .step).
+export function evenPose(walk, n, { plant = true, holds = [0.25, 0.25, 0.25, 0.25] } = {}) {
+  const V = Object.keys(walk.planted), r = walk.planted, k0 = Math.floor(n + 1e-9), f = Math.max(0, n - k0); let acc = 0, i = 0;
+  for (; i < 3; i++) { acc += holds[i]; if (f < acc - 1e-6) break; }
+  const view = V[i];
+  return { view, at: [plant ? Math.round((r[V[0]] - r[view] - walk.step * f) * 1000) / 1000 : 0, 0], phase: f };
+}
 // a walker on ONE card at a screen point [x, y] (the floor under the origin) with a number of steps already walked (n, 1 = the 4 drawings once): a walk key list (cyc = "carry" | "umbrella", else the actor's walk drawings).
-// The caller decides where x, y and n go (a lateral walk: n from the screen distance in x so the planted shoe stands still; toward the camera: the planted shoe slides, see the board's note). Logs both soles.
-export function walkerAt(who, { id, at, H, n, face = 1, look, extra = {}, cyc = null, planted = true }) {
-  const C = cyc ? CYCLES[cyc] : null, A = ACTORS[who], walk = C ? C.walk : A.walk, plantMap = C ? C.plant : PLANT[who], step = walk.step;
-  const w = walk(n, { step, plant: planted }), arms = !C || C.arms ? armSwing(walk, n) : {}, pose = { ...w, ...(C ? (C.arms ? { armN: 0.5 * arms.armN, foreN: 0.5 * arms.foreN } : {}) : arms), ...extra };
+// The scene moves the point by step * H per step along x (the drawings' own stride), so the planted shoe stands still while a drawing is held. Logs both soles.
+export function walkerAt(who, { id, at, H, n, face = 1, look, extra = {}, cyc = null, planted = true, holds }) {
+  const C = cyc ? CYCLES[cyc] : null, A = ACTORS[who], walk = C ? C.walk : A.walk, plantMap = C ? C.plant : PLANT[who];
+  const w = evenPose(walk, n, { plant: planted, holds }), arms = !C || C.arms ? armSwing(walk, n) : {}, k3 = w.view.endsWith("3") ? 0.3 / 0.65 : 1, sc = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * k3]));
+  const tq = walk(Object.keys(walk.planted).indexOf(w.view) * 0.25 + 0.125)?.torso, pose = { ...w, ...(tq ? { torso: tq } : {}), ...(C ? (C.arms ? { armN: 0.5 * arms.armN * k3, foreN: 0.5 * arms.foreN * k3 } : {}) : sc(arms)), ...extra };
   const f = person(who, { view: C ? C.first : "walk1", pose: { ...pose, view: w.view }, id, look, flip: face, at, H, ground: true });
-  const fl = floorLine(f, `${id}.floor`), pl = plantMap[w.view], par = Math.floor(n) % 2, J = keyInfo(A.draw, w.view).joints, rolling = pl.startsWith("toe");
+  const fl = floorLine(f, `${id}.floor`), pl = plantMap[w.view], par = Math.floor(n + 1e-9) % 2, J = keyInfo(A.draw, w.view).joints, rolling = pl.startsWith("toe");
   logFoot({ owner: `${id}.foot${par}`, at: f.pt(J[pl], "boot" + pl.slice(-1)), planted: planted && !rolling, on: fl.id });
   const sw = pl.endsWith("N") ? "F" : "N"; logFoot({ owner: `${id}.foot${1 - par}`, at: f.pt(J[`heel${sw}`], "boot" + sw), planted: false, on: fl.id });
   f.walk = { n, view: w.view, phase: w.phase }; return f;
+}
+// a lateral walker: x moves by the drawings' own stride, n = steps from a time in frames (STEP_FRAMES per step), so every drawing is held the same number of frames. from = [x, y] at n = 0, face = +-1.
+export const STEP_FRAMES = 16;
+export function lateralWalk(who, { id, from, H, frame, face = 1, look, extra = {}, cyc = null, stepFrames = STEP_FRAMES, n0 = 0, holds }) {
+  const C = cyc ? CYCLES[cyc] : null, step = (C ? C.walk : ACTORS[who].walk).step, n = n0 + frame / stepFrames;
+  return walkerAt(who, { id, at: [from[0] + face * step * H * n, from[1]], H, n, face, look, extra, cyc, holds });
+}
+
+// ------------------------------------------------------------------------------------------------ people in the light (review 2, notes 39 / 55): a multiply tint, a soft rim on the light side, soft contact shadows
+// litFilter: one SVG filter (id) multiplying the figure by `tint` (k 0..1 = how much of the tint) and laying a soft `rim` edge of rimPx on the side the light comes from (side +1 = the right, -1 = the left).
+let LI = 0;
+const hex3 = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+export function lit(svg, { tint = "#F4E3CF", k = 1, rim = "#ffe9c8", rimOp = 0.4, rimPx = 3, side = 1, css = "" } = {}) {
+  const id = `lit${LI++ % 1000}`, c = hex3(tint).map((v) => 1 - k * (1 - v));
+  const flt = `<filter id="${id}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="${c[0].toFixed(3)} 0 0 0 0  0 ${c[1].toFixed(3)} 0 0 0  0 0 ${c[2].toFixed(3)} 0 0  0 0 0 1 0" result="t"/>` +
+    `<feOffset in="SourceAlpha" dx="${-side * rimPx}" dy="0" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/><feGaussianBlur in="e" stdDeviation="${(rimPx * 0.45).toFixed(2)}" result="eb"/>` +
+    `<feFlood flood-color="${rim}" flood-opacity="${rimOp}" result="fc"/><feComposite in="fc" in2="eb" operator="in" result="r1"/><feComposite in="r1" in2="SourceAlpha" operator="in" result="r2"/><feMerge><feMergeNode in="t"/><feMergeNode in="r2"/></feMerge></filter>`;
+  return `<defs>${flt}</defs><g${css ? ` style="filter:${css}"` : ""}><g filter="url(#${id})">${svg}</g></g>`;
+}
+// one soft contact shadow per shoe of the drawing on screen (the sole line from the key's heel / toe joints, carried by the shoe part): about 1.3 shoe lengths wide, 25 % opacity, fading as the shoe lifts
+export function shoeShadows(S, f, { op = 0.25, joints = null, floorY = f.floorY } = {}) {
+  const view = f.pose?.view ?? f.view, J = joints ?? keyInfo(ACTORS[f.who].draw, view).joints; let s = "";
+  for (const side of ["N", "F"]) { if (!J[`heel${side}`] || !J[`toe${side}`]) continue;
+    const a = f.pt(J[`heel${side}`], "boot" + side), b = f.pt(J[`toe${side}`], "boot" + side), len = Math.hypot(b[0] - a[0], b[1] - a[1]), lift = Math.max(0, floorY - Math.max(a[1], b[1])), k = Math.max(0, 1 - lift / (0.45 * f.H));
+    if (k > 0.02) s += S.shadow((a[0] + b[0]) / 2, floorY + 0.02 * f.H, 0.65 * len * 1.3, 0.085 * f.H, op * k); }
+  return s;
+}
+// a wet-floor reflection (review 2, note 38): the figure mirrored about its sole line, squashed to `sy` of its height, blurred, faded out down the first `depth` px and broken by a few thin ripple lines
+export function mirrorFig(svg, x, y, { depth, op = 0.28, sy = 0.6, blur = 5, t = 0, width = depth * 1.4, seed = 1 }) {
+  const id = `mf${WM++ % 1000}`, r1 = (v) => Math.round(v * 10) / 10; let rip = "";
+  for (let i = 0; i < 7; i++) { const yy = y + depth * (0.1 + 0.8 * ((i * 0.61803 + seed * 0.37) % 1)), w = (0.25 + 0.5 * ((i * 0.37 + seed) % 1)) * 2 * width, x0 = x - width + ((i * 0.71 + 0.3 * Math.sin(t * 0.9 + i)) % 1) * width * 0.6;
+    rip += `<rect x="${r1(x0)}" y="${r1(yy)}" width="${r1(w)}" height="${r1(1.6 + 2.2 * (yy - y) / depth)}" fill="#000"/>`; }
+  return `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(y)}" x2="0" y2="${r1(y + depth)}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<mask id="${id}m" maskUnits="userSpaceOnUse" x="${r1(x - width)}" y="${r1(y)}" width="${r1(2 * width)}" height="${r1(depth)}"><rect x="${r1(x - width)}" y="${r1(y)}" width="${r1(2 * width)}" height="${r1(depth)}" fill="url(#${id}g)"/>${rip}</mask>` +
+    `<filter id="${id}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${blur}"/></filter></defs>` +
+    `<g mask="url(#${id}m)" opacity="${op}"><g transform="translate(${r1(1.6 * Math.sin(t * 2.1))} ${r1(y)}) scale(1 ${-sy}) translate(0 ${-r1(y)})" filter="url(#${id}b)">${svg}</g></g>`;
 }
 // a wet-floor mirror of a figure: the drawing mirrored about its feet row, only the first `depth` px under the feet (a mask fades it out), blurred and rippled: a dark wet sheen, never a big grey shape.
 // svg = the figure's svg (the same string), (x, y) the feet, op the opacity at the feet.

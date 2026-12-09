@@ -1,20 +1,17 @@
 // Proof for the crime set bank. node tools/svg2d/lib/crime/sets/proof.mjs [--out <dir>]
 //   plates-sets.jpg          each set at t = 0 with its anchors marked, next to the source plate
 //   plates-sets-motion.jpg   3 frames per set over 2 s with a camera push (parallax, rain, light, motes)
-//   plates-sets-actors.jpg   the traced actors on the anchors (desk, kneel, give / take, stair, umbrella, carry), one frame each (+ full-size PNGs in <out>/sets-actors/)
+//   plates-sets-actors.jpg   the traced actors as the base-actions board stages them (wide, desk, kneel, counter, stair x2, carry, street), one mid frame each (+ full-size PNGs in <out>/sets-actors/)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { openRenderer } from "./proof-render.mjs";
 import { hallWideSet, A as AW } from "./hall-wide.mjs";
 import { hallStairSet, A as AS } from "./hall-stair.mjs";
-import { hallAisleSet, A as AA, figureFilter as ffA } from "./hall-aisle.mjs";
-import { hallDeskSet, A as AD, figureFilter as ffD } from "./hall-desk.mjs";
-import { hallCarrySet, A as AC, figureFilter as ffC } from "./hall-carry.mjs";
-import { hallCounterSet, A as AK, figureFilter as ffK } from "./hall-counter.mjs";
-import { streetSet, A as AT, figureFilter as ffT } from "./street.mjs";
-import { figureFilter as ffS } from "./hall-stair.mjs";
-import { drawTalker, keyAnchors as kaT } from "../cast/traced/talker.mjs";
-import { drawTeller, keyAnchors as kaL } from "../cast/traced/teller.mjs";
+import { hallAisleSet, A as AA } from "./hall-aisle.mjs";
+import { hallDeskSet, A as AD } from "./hall-desk.mjs";
+import { hallCarrySet, A as AC } from "./hall-carry.mjs";
+import { hallCounterSet, A as AK } from "./hall-counter.mjs";
+import { streetSet, A as AT } from "./street.mjs";
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg("out", "/mnt/project-files/videos/old-cartoon/crime-base"), TMP = "/tmp/claude-0/crime-work/proof", PLATES = "/mnt/project-files/base-crime/codex/out";
 mkdirSync(TMP, { recursive: true }); mkdirSync(`${OUT}/sets-actors`, { recursive: true });
@@ -36,47 +33,20 @@ function marks(name, A) {
   if (name === "street") s += line(...A.walk.pts, "#f0f", 4) + [0, 0.25, 0.5, 0.75].map((u) => { const p = A.walk.at(u); return dot([p.x, p.y], "#ff0") + line([p.x, p.y], [p.x, p.y - p.head * 7.4], "#ff0", 3); }).join("") + line(...A.curb, "#0ff", 3) + line(...A.facadeBase.slice(0, 2), "#0f0", 3) + line(...A.facadeBase.slice(1, 3), "#0f0", 3) + line(...A.facadeBase.slice(2, 4), "#0f0", 3) + dot([A.vp[0], A.vp[1]], "#f80", 9);
   return s;
 }
-// ---- actors on the anchors (frame px). every placement also returns the contact deltas printed to the console
 const log = [];
-function tellerAt(view, x, y, H, flip = 1, id = "t", extra = {}) { return drawTeller({ view, x, y, H, pose: { ground: true, ...extra }, flip, id }); }
-function talkerAt(view, x, y, H, flip = 1, id = "k", extra = {}) { return drawTalker({ view, x, y, H, pose: { ground: true, ...extra }, flip, id }); }
 const R = await openRenderer(TMP);
 const png = (n) => `${TMP}/${n}.png`;
 // 1. plates + anchors
 for (const [name, fn, A] of SETS) { const S = fn({ t: 0, cam: {} }); await R.render(compose(S) + `<g>${marks(name, A)}</g>`, png(`m-${name}`)); await R.render(compose(S), png(`s-${name}`)); }
 // 2. motion: 3 frames over 2 s with a push
 for (const [name, fn] of SETS) for (let i = 0; i < 3; i++) { const t = i, u = ease(t / 2), cam = { z: 1 + 0.12 * u, x: (name === "hall-carry" ? 0 : 34 * u), y: 0 }; await R.render(compose(fn({ t: 0.4 + t, cam })), png(`mo-${name}-${i}`)); }
-// 3. actors
+// 3. actors: the base-actions board's own staging (scenes/crime-base-actions.mjs draws sets + actors + light), one mid frame per shot (the two stair tiles at 25 % and 75 % of the climb)
 {
-  // desk: Talker "desk" seated, chair at the plate's seat; H from the seat width
-  const S = hallDeskSet({ t: 0 }), k = kaT("desk"), a = k.anchors, H = 143, y0 = AD.chair.floorY, x0 = AD.chair.seat.top[1][0] - a.seatTop[1][0] * H;
-  log.push(`desk: H ${H}; seat top set y ${f1(AD.chair.seat.top[0][1])} / figure ${f1(y0 - a.seatTop[0][1] * H)}; hand rest set y ${f1(AD.desk.top.restAt[1])} (top ${f1(AD.desk.top.back[0][1])}..${f1(AD.desk.top.front[0][1])}) / figure ${f1(y0 - a.handRest[1] * H)}; hand x set ${f1(AD.desk.top.restAt[0])} / figure ${f1(x0 + a.handRest[0] * H)}`);
-  await R.render(compose(S, `<g style="filter:${ffD(x0, y0, 0)}">${talkerAt("desk", x0, y0, H, 1, "dk")}</g>`), png("a-desk"));
-  // kneel: Teller "kneel" with the board lip matched at the post
-  const K = kaL("kneel"), kb = K.anchors.shelfBoard, hz = AA.floor.horizonY, lip = AA.shelf.board.lip[0];
-  let y1 = lip[1] + 1.5 * 150; for (let i = 0; i < 30; i++) { const h = 0.2365 * (y1 - hz); y1 = lip[1] + kb[0][1] * h; } const Hk = 0.2365 * (y1 - hz), xk = lip[0] - kb[0][0] * Hk;
-  const S2 = hallAisleSet({ t: 0 });
-  log.push(`kneel: H ${f1(Hk)} at (${f1(xk)}, ${f1(y1)}); shelf board key left end y ${f1(y1 - kb[0][1] * Hk)} / set lip ${f1(lip[1])}; board right end y ${f1(y1 - kb[1][1] * Hk)} x ${f1(xk + kb[1][0] * Hk)} / set lip at that x ${f1(AA.shelf.board.lip[0][1] + (xk + kb[1][0] * Hk - lip[0]) / (AA.shelf.board.lip[1][0] - lip[0]) * (AA.shelf.board.lip[1][1] - lip[1]))}`);
-  await R.render(compose(S2, `${S2.shadow(xk + Hk, y1, Hk * 2, Hk * 0.3)}<g style="filter:${ffA(xk, y1, 0)}">${tellerAt("kneel", xk, y1, Hk, 1, "kn")}</g>`), png("a-kneel"));
-  // counter: Talker give (left, facing right) + Teller take (right, flip -1)
-  const S3 = hallCounterSet({ t: 0 }), g = AK.spots.giver, tk = AK.spots.taker, kg = kaT("give").anchors, kt = kaL("take").anchors;
-  log.push(`counter: giver head ${g.head} at (${g.x}, ${g.y}); envelope free end figure (${f1(g.x + kg.freeEnd[0] * g.head)}, ${f1(g.y - kg.freeEnd[1] * g.head)}) / taker grip (${f1(tk.x - kt.grip[0] * tk.head)}, ${f1(tk.y - kt.grip[1] * tk.head)}); counter top lip y ${f1(AK.counter.top.front[0][1])}`);
-  await R.render(compose(S3, `${S3.shadow(g.x + g.head, g.y, g.head * 1.4, g.head * 0.25)}${S3.shadow(tk.x - g.head, tk.y, g.head * 1.4, g.head * 0.25)}<g style="filter:${ffK(g.x, g.y, 0)}">${talkerAt("give", g.x, g.y, g.head, 1, "gv")}</g><g style="filter:${ffK(tk.x, tk.y, 0)}">${tellerAt("take", tk.x, tk.y, tk.head, -1, "tk")}</g>`), png("a-counter"));
-  // stair: Teller "stair" on tread 3, grip on the rail
-  const S4 = hallStairSet({ t: 0 }), ks = kaL("stair").anchors;
-  for (const i of [3, 5]) { const c = AS.stair.climb(i); log.push(`stair ${i}: H ${c.H} origin (${c.x}, ${c.y}); near tread lip y ${f1(AS.stair.lipAt(i, c.x))}; far foot tread y (key ${f1(c.y - ks.treadF[0][1] * c.H)}) vs lips ${[i + 1, i + 2, i + 3].map((j) => `${j}: ${f1(AS.stair.lipAt(j, c.x + 1.4 * c.H))}`).join(", ")}; grip ${c.grip.map(f1)} rail y at grip x ${f1(AS.rail.at(c.grip[0]))}`); }
-  const c3 = AS.stair.climb(3);
-  await R.render(compose(S4, `<g style="filter:${ffS(c3.x, c3.y, 0)}">${tellerAt("stair", c3.x, c3.y, c3.H, 1, "st")}</g>`), png("a-stair"));
-  const c5 = AS.stair.climb(5); await R.render(compose(S4, `<g style="filter:${ffS(c5.x, c5.y, 0)}">${tellerAt("stair", c5.x, c5.y, c5.H, 1, "st5")}</g>`), png("a-stair5"));
-  // street: Teller umbrella on the walk line
-  const S5 = streetSet({ t: 0.6 }), w = AT.walk.at(0.3), fig = tellerAt("umbrella", w.x, w.y, w.head, 1, "um");
-  await R.render(compose(S5, `${S5.shadow(w.x, w.y, w.head * 1.2, w.head * 0.18, 0.7)}<g style="filter:${ffT(w.x, w.y, 0.6)}">${fig}</g>`, S5.reflect(`<g style="filter:${ffT(w.x, w.y, 0.6)}">${fig}</g>`, w.x, w.y, 0.6, 0.3)), png("a-street"));
-  // carry: Talker carry in the aisle
-  const S6 = hallCarrySet({ t: 0 }), cw = AC.aisle.at(0.2), tw = talkerAt("carry", cw.x, cw.y, cw.head, 1, "cr");
-  await R.render(compose(S6, `${S6.shadow(cw.x, cw.y, cw.head * 1.3, cw.head * 0.22)}<g style="filter:${ffC(cw.x, cw.y, 0)}">${tw}</g>`), png("a-carry"));
-  // wide: a few people on the anchors (scale check): clerk behind the counter, a customer in front, a climber at the stair foot
-  const S7 = hallWideSet({ t: 0 }), cs = AW.counter.spots, sf = AW.stair.foot;
-  await R.render(S7.back + S7.mid + `<g transform="${S7.xf.ground}">${tellerAt("take", cs.behind.x - 80, cs.behind.y, cs.behind.head, -1, "w1")}${talkerAt("give", cs.front.x - 120, cs.front.y, cs.front.head, 1, "w2")}${tellerAt("stair", sf.x + 60, sf.y, sf.head, 1, "w3")}</g>` + S7.front + S7.light, png("a-wide"));
+  const B = await import("../../../scenes/crime-base-actions.mjs");
+  const at = (id, k) => { const s = B.TIMELINE.find((x) => x.id === id); return s.at + k * (s.end - s.at); };
+  for (const [n, id, k] of [["wide", "1-wide", 0.5], ["desk", "2-desk", 0.5], ["kneel", "3-aisle", 0.5], ["counter", "4-counter", 0.5], ["stair", "5-stair", 0.25], ["stair5", "5-stair", 0.75], ["carry", "6-carry", 0.5], ["street", "7-street", 0.5]]) {
+    const t = at(id, k); log.push(`${n}: ${id} at ${t.toFixed(2)} s`); await R.render(B.draw(t), png(`a-${n}`));
+  }
 }
 await R.close();
 // ---- sheets
