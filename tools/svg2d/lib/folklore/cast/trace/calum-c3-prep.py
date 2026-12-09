@@ -2,7 +2,7 @@
 #   python3 calum-c3-prep.py paper     -> C3-b-x4p.png: copy of C3-b-x4.png with the paper (255,223,188) recoloured to the tracer's (250,237,224)
 #   python3 calum-c3-prep.py grid <x0> <y0> <x1> <y1> <out.png> [sx0 sy0 sx1 sy1]   -> view box (sheet px) with a labelled grid every 100 x4 crop px
 #   python3 calum-c3-prep.py legs      -> leg colour fix on trace/calum-c3/*.json.gz (C3-b: the cream leg is C1's brown breeches; far leg 25 % darker)
-import cv2, numpy as np, sys, gzip, json, os
+import cv2, numpy as np, sys, gzip, json, os, re
 D = "/mnt/project-files/base-folklore/sheets/kelpie/"
 # (box x0, box y0 in sheet px, seed x, y in crop px of that box)
 HOLES = [(30, 40, 383, 736), (30, 40, 1419, 867), (480, 40, 104, 888), (480, 40, 1149, 632), (835, 40, 304, 848), (835, 40, 1368, 880),
@@ -62,26 +62,61 @@ elif sys.argv[1] == "grid":
     s = min(1.0, 1200 / max(im.shape[:2])); im = cv2.resize(im, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
     cv2.imwrite(sys.argv[6], im); print(im.shape)
 else:   # legs: python3 calum-c3-prep.py legs [view ...]   (run once per fresh trace; marks the json with "legFix")
+    # 1. breeches: the sheet draws one leg cream/tan, one brown; both become C1's brown (legN) / 25 % darker (legF). Each fill is mapped by its
+    #    luminance relative to the main fill of ITS family (cream family: lum >= 125; brown family), so cream-leg shadows stay shadows.
+    # 2. the sock (grey, plus its beige shade) is kept: paths of low saturation, and any path whose bbox lies inside the bbox of the sock's main fill.
+    # 3. ink: near-black fills (lum < 40, warm) of every part are lifted to the sheet's brown line (T["line"] too), so outlines read brown, not black.
     C1 = (0x70, 0x44, 0x29)   # C1's breeches, as traced (trace/calum/front.json.gz legN main fill)
+    INKB = (0x3a, 0x1e, 0x0e)
     views = sys.argv[2:] or ["run1", "run2", "run3", "run4", "crawl"]
     hexv = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    lum = lambda q: 0.299 * q[0] + 0.587 * q[1] + 0.114 * q[2]
+    sat = lambda q: (max(q) - min(q)) / max(1, max(q))
+    def bbox(d):
+        n = [int(t) for t in re.findall(r"-?\d+", d)]; xs, ys = n[0::2], n[1::2]; return min(xs), min(ys), max(xs), max(ys)
     for v in views:
         P = f"{HERE}/calum-c3/{v}.json.gz"; T = json.load(gzip.open(P, "rt"))
         if T.get("legFix"): print(v, "already fixed"); continue
         for n, k in (("legN", 1.0), ("legF", 0.75)):
             paths = T["parts"].get(n, {}).get("paths", [])
-            def kind(f):
-                r, g, b = hexv(f); mx, mn = max(r, g, b), min(r, g, b)
-                if 0.299 * r + 0.587 * g + 0.114 * b < 45: return "ink"
-                return "sock" if (mx - mn) < 0.11 * mx or b > r - 6 else "cloth"   # grey sock: low saturation, blue not far under red
-            area = {}
-            for p in paths:
-                if kind(p["fill"]) == "cloth": area[p["fill"]] = area.get(p["fill"], 0) + len(p["d"])
-            if not area: continue
-            main = hexv(max(area, key=area.get)); tgt = [c * k for c in C1]; cnt = 0
-            for p in paths:
-                if kind(p["fill"]) != "cloth": continue
-                q = hexv(p["fill"]); lo = sum(q) / 3 - sum(main) / 3          # shading offset from the main fill
-                p["fill"] = "#" + "".join("%02x" % max(0, min(255, round(t + lo * k))) for t in tgt); cnt += 1
-            print(v, n, "main", "#%02x%02x%02x" % tuple(main), "->", "#%02x%02x%02x" % tuple(round(t) for t in tgt), cnt, "paths")
+            socks = [p for p in paths if sat(hexv(p["fill"])) < 0.27 and 45 <= lum(hexv(p["fill"])) < 200]
+            sb = None
+            for p in socks:   # union bbox of the sock's grey fills
+                bb = bbox(p["d"]); sb = bb if sb is None else (min(sb[0], bb[0]), min(sb[1], bb[1]), max(sb[2], bb[2]), max(sb[3], bb[3]))
+            def is_sock(p):
+                q = hexv(p["fill"])
+                if lum(q) < 45: return False
+                if sat(q) < 0.27 and lum(q) < 200: return True
+                if sb is None or q[0] - q[2] >= 70: return False   # the sock's beige shade: warm-grey, inside the sock's box
+                b = bbox(p["d"]); mg = 70; return b[0] >= sb[0] - mg and b[1] >= sb[1] - mg and b[2] <= sb[2] + mg and b[3] <= sb[3] + mg
+            cloth = [p for p in paths if lum(hexv(p["fill"])) >= 45 and not is_sock(p)]
+            ref = {}
+            for fam in (0, 1):
+                a = {}
+                for p in cloth:
+                    if (lum(hexv(p["fill"])) >= 125) == bool(fam): a[p["fill"]] = a.get(p["fill"], 0) + len(p["d"])
+                if a: ref[fam] = lum(hexv(max(a, key=a.get)))
+            tgt = [c * k for c in C1]; tl = lum(tgt)
+            for p in cloth:
+                L = lum(hexv(p["fill"])); fam = int(L >= 125); r = max(0.5, min(1.12, L / ref[fam]))
+                p["fill"] = "#" + "".join("%02x" % max(0, min(255, round(t * r))) for t in tgt)
+            print(v, n, "cloth", len(cloth), "sock", sum(1 for p in paths if is_sock(p)), "ref lum", {f: round(x) for f, x in ref.items()})
+        # backing: pale highlights vtracer dropped leave holes through which the coat shows (cream slivers on the thigh): each leg gets, under its fills,
+        # the outer contour of its biggest ink path filled with the leg's brown (the sock and boot paths draw over it)
+        for n, k in (("legN", 1.0), ("legF", 0.75)):
+            paths = T["parts"].get(n, {}).get("paths", [])
+            inks = [p for p in paths if lum(hexv(p["fill"])) < 40]
+            if not inks: continue
+            big = max(inks, key=lambda p: len(p["d"])); subs = ["M" + s_ for s_ in big["d"].split("M") if s_.strip()]
+            area = lambda sd: (lambda b: (b[2] - b[0]) * (b[3] - b[1]))(bbox(sd))
+            outer = max(subs, key=area)
+            paths.insert(0, {"fill": "#" + "".join("%02x" % round(c * k * 0.95) for c in C1), "d": outer})
+        # ink -> the sheet's brown line
+        T["line"] = "#%02x%02x%02x" % INKB; ni = 0
+        for part in T["parts"].values():
+            for p in part["paths"]:
+                q = hexv(p["fill"])
+                if lum(q) < 40 and q[0] >= q[2]:
+                    p["fill"] = "#" + "".join("%02x" % round(0.35 * c + 0.65 * i_) for c, i_ in zip(q, (0x70, 0x40, 0x22))); ni += 1
+        print(v, "ink paths lifted", ni)
         T["legFix"] = True; json.dump(T, gzip.open(P, "wt"), separators=(",", ":"))

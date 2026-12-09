@@ -1,5 +1,5 @@
 // Calum C3-b proof: run 1-4 + crawl, each coded drawing under its sheet crop, then the cycle strip, head nods / blink, and a line-up against the standing C1 Calum.
-//   node tools/svg2d/lib/folklore/cast/calum-c3-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/calum-c3-proof-v1.png (1800 px wide) + .small.jpg (1200 px)
+//   node tools/svg2d/lib/folklore/cast/calum-c3-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/calum-c3-proof-v1.png (1800 px wide) + .partN.jpg (1200 px wide, <= 1500 tall)
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -46,20 +46,25 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   { const row = [["tq", {}, "Calum stands (C1)"], ["run1", {}, "run 1"], ["run4", {}, "run 4"], ["crawl", {}, "crawl"], ["profile", {}, "stands, profile (C1)"]];
     poseRow("Line-up at one H (Calum 3.76 H standing, crown to sole; run = leaning)", row, 70, 330, drawCalumAny); }
   // the cuffs, boots, face and legs at 2x: the crops of the coded drawings the director checks
-  { g += label("Details at 2.2x (cuffs, boots, face, legs, crawl cuffs): sheet row above, coded row below", 20, Y + 28); Y += 40;
-    const S = 2.2, WIN = [["run2", 480, 225, 100, 70], ["run2", 680, 335, 100, 85], ["run4", 1427, 104, 115, 100], ["run4", 1540, 170, 70, 70], ["run4", 1355, 400, 100, 85], ["crawl", 820, 805, 190, 80]];
+  function details(title, WIN, S) {
+    g += label(title, 20, Y + 28); Y += 40;
     const hh = Math.max(...WIN.map((w) => w[4])) * S; let X = 20;
-    for (const [v, cx, cy, w, h] of WIN) { const T = loadTraced(TR, v), [bx, by] = cfg.views[v].box, id = "w" + X, H = (T.Hpx / 4) * S;
+    for (const [v, cx, cy, w, h] of WIN) { const T = loadTraced(TR, v), [bx, by] = cfg.views[v].box, id = "w" + Math.round(X) + "_" + Math.round(Y), H = (T.Hpx / 4) * S;
       const win = (yy, inner) => `<clipPath id="${id}${yy}"><rect x="${X}" y="${yy}" width="${w * S}" height="${h * S}"/></clipPath><g clip-path="url(#${id}${yy})"><rect x="${X}" y="${yy}" width="${w * S}" height="${h * S}" fill="${PAPER}"/>${inner}</g>`;
       g += win(Y, `<image href="${sheet}" x="${X - cx * S}" y="${Y - cy * S}" width="${1671 * S}" height="${941 * S}"/>`);
-      g += win(Y + hh + 10, drawCalumC3({ view: v, x: X + (bx + T.origin[0] / 4 - cx) * S, y: Y + hh + 10 + (by + T.origin[1] / 4 - cy) * S, H, id: "z" + X })); X += w * S + 16; }
-    Y += 2 * hh + 30; }
+      g += win(Y + hh + 10, drawCalumC3({ view: v, x: X + (bx + T.origin[0] / 4 - cx) * S, y: Y + hh + 10 + (by + T.origin[1] / 4 - cy) * S, H, id: "z" + id })); X += w * S + 16; }
+    Y += 2 * hh + 30;
+  }
+  details("Legs at 1.3x (breeches in C1's brown, far leg 25 % darker, grey socks, boots): sheet row above, coded row below",
+    [["run1", 62, 305, 350, 215], ["run2", 520, 290, 290, 235], ["run3", 850, 300, 350, 220], ["run4", 1295, 270, 320, 250]], 1.3);
+  details("Cuffs, boot, face, crawl cuffs at 2.2x (closed rib cuffs; crawl: no hands)",
+    [["run2", 480, 225, 100, 70], ["run2", 680, 335, 100, 85], ["run4", 1427, 104, 115, 100], ["run4", 1540, 170, 70, 70], ["run4", 1355, 400, 100, 85], ["crawl", 820, 805, 190, 80]], 2.2);
   const Ht = Math.ceil(Y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });
   const tmp = mkdtempSync(`${tmpdir()}/calum-c3-proof-`) + "/p.html";
   writeFileSync(tmp, `<body style="margin:0">${svg}</body>`);
   await pg.goto("file://" + tmp, { waitUntil: "load" }); await pg.screenshot({ path: OUT }); await b.close();
-  { const { spawnSync } = await import("node:child_process"); spawnSync("python3", ["-c", `import cv2;i=cv2.imread("${OUT}");s=1200/max(i.shape[:2]) if max(i.shape[:2])>1200 else 1;cv2.imwrite("${OUT.replace(/\.png$/, ".small.jpg")}",cv2.resize(i,None,fx=s,fy=s,interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,88])`]); }
+  { const { spawnSync } = await import("node:child_process"); spawnSync("python3", ["-c", `import cv2,math;i=cv2.imread("${OUT}");j=cv2.resize(i,None,fx=1200/i.shape[1],fy=1200/i.shape[1],interpolation=cv2.INTER_AREA);n=math.ceil(j.shape[0]/1500);h=math.ceil(j.shape[0]/n)\nfor k in range(n): cv2.imwrite("${OUT.replace(/\.png$/, "")}.part"+str(k+1)+".jpg",j[k*h:(k+1)*h],[cv2.IMWRITE_JPEG_QUALITY,90])`]); }
   console.log(log.join("\n")); console.log("wrote", OUT, W + "x" + Ht);
 }
