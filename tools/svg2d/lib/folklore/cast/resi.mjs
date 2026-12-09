@@ -328,7 +328,7 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
     for (const E of Object.values(EYES)) o.push(eyeAt(E));
     // brows: filled tapered arcs; nose one soft turn; smile with tapered ends
     o.push(fill(poly(HF(taper(BROW_N, 3.3, 12, 0.7))), PAL.hairT, ' fill-opacity="0.9"'), fill(poly(HF(taper(BROW_F, 2.2, 12, 0.7))), PAL.hairT, ' fill-opacity="0.9"'));
-    o.push(stroke(openD(HF(NOSE)), FW * 1.2 * 0.8, "", ftint(PAL.skinT), 0.85));
+    o.push(stroke(openD(HF(NOSE)), Math.max(FW * 2.1, 0.0105 * H), "", mixHex(PAL.skinT, C, 0.75), 1));
     o.push(fill(poly(HF(taper(MOUTH, 0.9, 12, 0.6))), C, ' fill-opacity="0.85"'));
     // ear: forward-leaning lobe, open into the cheek (outline only round the back/top/bottom), one short inner curl
     const eo = ell(EAR.c, EAR.rx, EAR.ry, EAR.rot, 40);
