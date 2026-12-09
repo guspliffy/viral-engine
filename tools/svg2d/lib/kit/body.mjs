@@ -4,7 +4,7 @@
 import { propOf, solve, project, n, clamp, smooth as smoothstep, D2R, mv, add } from "./skeleton.mjs";
 import { LOOKS } from "./looks.mjs";
 import { MANNEQUIN } from "./skins.mjs";
-import { mittHand, attachedNeck, logArm } from "../limbs.mjs";
+import { mittHand, attachedNeck, logArm, logLeg } from "../limbs.mjs";
 import { logFoot } from "../contacts.mjs";
 import { smooth as ocSmooth } from "../oldcel.mjs";
 
@@ -113,6 +113,8 @@ export function drawFigure(ch, pose, at) {
   const pelInset = pelv.pts.map((q) => { const dx = q[0] - pcx, dy = q[1] - pcy, m = Math.hypot(dx, dy) || 1; return [q[0] - dx / m * 2, q[1] - dy / m * 2]; });
   JOINTS.pelvis.push({ owner, poly: pelv.poly, pelvis: pel, fw: pelv.fw, half: pelv.half, sit: pelv.sit, hem: [hl, hr], waist: [wl, wr], k });
   const frontish = Math.abs(sY) < 0.5;
+  // a body held up by a seat, knees or hands is not judged as standing over its feet (legcheck FOOT_OFF)
+  const supported = pelv.sit > 0.5 || Object.values(pose.contacts ?? {}).some((c) => c && c.planted !== false);
   for (const S of ["R", "L"]) {
     const hip = xy(project(add(J.pelvis, sub3(J["hip" + S], J.pelvis).map((v) => v * P.hipX / P.hw)), at, Y, J.pelvis)), kn = xy(Jp["knee" + S]), an = xy(Jp["ankle" + S]), ft = pose.feet?.[S] ?? {}, pitch = ft.pitch ?? 0, planted = ft.planted !== false, keepFlat = planted || ft.flat;
     // Sol r2 #35-#48 (dome replaced by the pelvis bean, 3 Dec): the thigh root never shows a square top, and the part of the leg that lies inside the torso outline (grown 1.5 px) within one thigh length of the hip is clipped away: the thigh comes out from under the hem at any leg angle, yaw or lean
@@ -142,6 +144,10 @@ export function drawFigure(ch, pose, at) {
     // the leg is drawn before the torso when it is a front / back view of trousers or a skirt (a hip tube must not cross the body)
     const dep = under || frontish ? Jp.pelvis[2] - 0.5 : Jp["knee" + S][2];
     put(dep, s);
+    // legcheck / limb gate (crime base, 4 Dec 2026): every kit leg is logged in px. fwd = the screen direction the figure faces (figure +z
+    // through the yaw projection, rolled by at.rot), as long as the leg's bend plane faces the camera (|sin yaw|); [0, 0] seen front or back.
+    { const fr = rotv(sv, 0), side = Math.abs(sv), fl = Math.hypot(fr[0], fr[1]) || 1;
+      logLeg({ owner: `${owner}.${S}`, fig: String(owner), hip, knee: kn, ankle: an, heel, toe, k: 1, headH: k, fwd: [+(fr[0] / fl * side).toFixed(3), +(fr[1] / fl * side).toFixed(3)], fore: 1, planted, ...(supported ? {} : { pelvis: xy(Jp.pelvis) }) }); }
     if (at.floor) logFoot({ owner: `${owner}.${S}`, at: [Jp["ball" + S][0], Jp["ball" + S][1] - Jp["ball" + S][2] * k * (at.dz ?? 0)], planted, on: ft.on ?? at.floor.id });
   }
   // knees and palms that touch the floor (or a ledge): pose.contacts.{kneeL, kneeR, handL, handR} = { p: [x, y, z] the contact point, planted, on }
