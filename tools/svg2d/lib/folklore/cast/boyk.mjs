@@ -40,4 +40,30 @@ export const EXPR = { smile: "front", laugh: "tq", shock: "shock", scream: "scre
 export const drawBoyK = makeActor({ dir: new URL("./trace/boyk/", import.meta.url), RIG, EXPR, name: "boyk" });
 // his heads on Isla's body (her close-up views are named p1..p4)
 export const BOYK_HEAD = { actor: drawBoyK, views: { p1: "front", p2: "tq", p3: "shock", p4: "scream" } };
-export const boykOn = (o = {}) => drawIsla({ ...o, look: { ...(o.look ?? {}), head: BOYK_HEAD } });
+// the same with his own neck as a head part (bound to the head bone): boykOn draws it under Isla's collar in place of her neck, so the
+// jaw / neck join is his drawing (her neck was cut for a different head and left a paper gap under his tilted jaw)
+const RIGN = Object.fromEntries(Object.entries(RIG).map(([v, r]) => [v, { ...r, bind: { ...r.bind, neck: "head" } }]));
+const BOYK_HEAD_N = { actor: makeActor({ dir: new URL("./trace/boyk/", import.meta.url), RIG: RIGN, EXPR, name: "boykn" }), views: BOYK_HEAD.views };
+// Isla's drawings carry a "backing" (one under-silhouette of the body that fills the seams and gives the outline); in her close-ups
+// (p1..p4) it has a neck stub and a hair-tuft spike above the collar, which peek out beside his jaw as a reddish scrap.
+// boykOn drops peach flecks from the collar and clips the backing to the collar's top edge (+0.07 H): the body outline stays, the neck stub goes (his neck part has its own
+// outline). Her braids (braidN / braidF, close-ups) are hers too and dropped. Groups hold paths only, so the regexes are safe.
+let nClip = 0;
+function tidy(svg, H) {
+  svg = svg.replace(/<g data-part="braid[NF]?">.*?<\/g>/gs, "");
+  // her collar part also holds a few skin-coloured flecks (the same paper-edge scraps as in her neck gap): peach paths in a collar are dropped
+  svg = svg.replace(/(<g data-part="collar">)(.*?)(<\/g>)/s, (_, a, b, c) => a + b.replace(/<path d="[^"]*" fill="#(?:e|f)[0-9a-f](?:a|b|c|d|e|f)[0-9a-f][0-9a-f]{2}"\/>/g, "") + c);
+  const col = svg.match(/<g data-part="collar">(.*?)<\/g>/s); if (!col) return svg;
+  const ys = [...col[1].matchAll(/ d="([^"]*)"/g)].flatMap((m) => (m[1].match(/-?\d+\.?\d*/g) ?? []).map(Number).filter((_, k) => k % 2 === 1));
+  if (!ys.length) return svg;
+  const id = "bkclip" + nClip++, y = Math.min(...ys) + 0.07 * H;
+  return svg.replace('<g data-part="backing">', `<clipPath id="${id}"><rect x="-99999" y="${y.toFixed(1)}" width="199999" height="199999"/></clipPath><g data-part="backing" clip-path="url(#${id})">`);
+}
+function hisNeck(svg) {   // his neck (the donor's group, the last neck group) moves to just before her collar: it covers her neck's gaps and is over it
+  const re = /<g data-part="neck">.*?<\/g>/gs, all = [...svg.matchAll(re)];
+  if (all.length < 2 || !svg.includes('<g data-part="collar">')) return svg;
+  const mine = all[all.length - 1][0];
+  let out = svg.replace(mine, "");
+  return out.replace('<g data-part="collar">', mine + '<g data-part="collar">');
+}
+export const boykOn = (o = {}) => tidy(hisNeck(drawIsla({ ...o, look: { ...(o.look ?? {}), head: BOYK_HEAD_N } })), o.H ?? 100);

@@ -10,6 +10,8 @@ const LIMBS = { ...L0, legN: ["thighN", "shinN", 0.35], legF: ["thighF", "shinF"
 const { capeN, capeF, ...B0 } = BONES;
 // hidden limb ends so a bending limb never shows a gap: [part, to joint, width H, dy, cover]
 const HID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["legN", "hipN", 0.3, 0.05, 0.2], ["legF", "hipF", 0.3, 0.05, 0.2]];
+// tq: the near leg's top row is cut at the hem line (partial row), so its tube starts one row lower (w 0.34 > 0.2 / 0.6)
+const HID_TQ = HID.map((h) => (h[0] === "legN" ? ["legN", "hipN", 0.34, 0.05, 0.2] : h));
 const HP = ["cap", "hair", "face"];
 const SK = () => SKIRT(1.75, 1.35, 0.5);
 const J = (o = {}) => ({ root: [0, 1.7], chest: [0, 2.6], neck: [0, 3.2], head: [0, 3.3], braidN: [-0.3, 3.2], braidF: [0.3, 3.2],
@@ -22,7 +24,7 @@ export const RIG = {
   tq: { joints: J({ root: [0.1, 1.7], chest: [0.08, 2.6], neck: [0.06, 3.2], head: [0.1, 3.3], braidN: [-0.25, 3.2], braidF: [0.42, 3.2],
       hipN: [-0.1, 1.7], kneeN: [-0.2, 1.1], ankleN: [-0.22, 0.5], hipF: [0.28, 1.7], kneeF: [0.22, 1.1], ankleF: [0.22, 0.5],
       shoulderN: [-0.28, 2.95], elbowN: [-0.37, 2.35], wristN: [-0.33, 1.85], shoulderF: [0.38, 2.95], elbowF: [0.5, 2.35], wristF: [0.53, 1.85] }),
-    bones: B0, bind: { ...HEAD([...HP, "ear"]), ...BR, neck: "neck", ...TORSO(["collar"]), jumper: SK(), ...LIMBS }, hidden: HID,
+    bones: B0, bind: { ...HEAD([...HP, "ear"]), ...BR, neck: "neck", ...TORSO(["collar"]), jumper: SK(), ...LIMBS }, hidden: HID_TQ,
     order: ["backing", "legF", "bootF", "legN", "bootN", "handF", "sleeveF", "jumper", "handN", "sleeveN", "neck", "collar", "braidF", "braidN", "cap", "hair", "ear", "face"] },
   back: { joints: J({ hipN: [-0.18, 1.7], kneeN: [-0.23, 1.1], ankleN: [-0.3, 0.5], hipF: [0.18, 1.7], kneeF: [0.22, 1.1], ankleF: [0.27, 0.5],
       shoulderN: [-0.38, 2.95], elbowN: [-0.52, 2.35], wristN: [-0.52, 1.85], shoulderF: [0.38, 2.95], elbowF: [0.5, 2.35], wristF: [0.5, 1.85] }),

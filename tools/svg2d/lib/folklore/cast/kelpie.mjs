@@ -27,11 +27,26 @@ function film(c) {
   let best = MAP[0], d = 1e9; for (const m of MAP) { const e = dist(a, hex(m[0])); if (e < d) { d = e; best = m; } }
   const fb = hex(best[1]), sb = hex(best[0]); return hx(a.map((v, i) => fb[i] * (v / Math.max(1, sb[i])) ** 0.6));
 }
+// trace leftovers dropped at draw time (the seeds / trace files are another builder's): (1) paper-tan specks and streaks in the mane / tail / legs
+// (antialiasing halo of the ink: fill r > b + 25, lum > 120; the head keeps its amber eye), (2) a tiny path (< 0.1 H) lying > 0.3 H outside the
+// bbox of its part's main paths (stand neck: a black speck at (4.91, 3.66) H, 3 H from the body)
+const ext = (p) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const s of p.d) for (let i = 1; i < s.length; i += 2) { a = Math.min(a, s[i]); c = Math.max(c, s[i]); b = Math.min(b, s[i + 1]); d = Math.max(d, s[i + 1]); } return [a, b, c, d]; };
+const MAINBOX = new WeakMap();
+function stray(P, p, name) {
+  const e = ext(p), c = hex(p.fill);
+  if (name !== "head" && c[0] > c[2] + 25 && c[1] > c[2] && 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 120) return true;
+  if (Math.max(e[2] - e[0], e[3] - e[1]) >= 0.1) return false;
+  let m = MAINBOX.get(P); if (!m) { m = [1e9, 1e9, -1e9, -1e9]; for (const q of P.paths) { const f = ext(q); if (Math.max(f[2] - f[0], f[3] - f[1]) >= 0.3) { m = [Math.min(m[0], f[0]), Math.min(m[1], f[1]), Math.max(m[2], f[2]), Math.max(m[3], f[3])]; } } MAINBOX.set(P, m); }
+  return e[0] > m[2] + 0.3 || e[2] < m[0] - 0.3 || e[1] > m[3] + 0.3 || e[3] < m[1] - 0.3;
+}
 const joints = (V) => V.joints;   // measured in H units, y up, origin = the traced origin (trace/kelpie-prep.py joints)
 // mane / tail blades drift (3 s, phase per blade, 4.6 deg = 8 % of the blade length at its tip) as DANGLE chains of rig.mjs: one bone per
 // blade (mane: child of the neck, tail: child of the hind, pivot = its root joint), the blade's weight runs 0 at its root end to 1 at its tip by y
-function blades(T, R) {
+function blades(T, R, view) {
   const bones = { ...R.bones }, bind = { ...R.bind }, ph = {};
+  // the neck outline is cut where it joins the fore: skinned stiff, a turn opens a paper-coloured sliver along that cut. Its lowest 2.4 H blend from
+  // the fore and blends into the neck bone (weights by y, the neck is upright in the stand / 3/4 / front drawings; the low-neck views are never turned)
+  const nb = R.joints.neckBase; if (T.parts.neck && ["stand", "tq", "front"].includes(view)) bind.neck = { dangle: ["fore", "neck", nb[1] - 1, nb[1] + 1.4], y0: nb[1] - 1, y1: nb[1] + 1.4 };
   for (const name of T.order) {
     const m = /^(mane|tail)(\d+)$/.exec(name); if (!m) continue;
     const mane = m[1] === "mane", rj = R.joints[mane ? "neckBase" : "croup"], pts = [];
@@ -45,7 +60,7 @@ function blades(T, R) {
 }
 export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, flip = 1, id = "kelpie", palette = "film" } = {}) {
   const V = VIEWS[view]; if (!V) throw new Error("no kelpie view " + view);
-  const T = loadTraced(DIR, view), R = { joints: joints(V), bones: BONES, bind: BIND() }, BL = blades(T, R); R.bones = BL.bones; R.bind = BL.bind;
+  const T = loadTraced(DIR, view), R = { joints: joints(V), bones: BONES, bind: BIND() }, BL = blades(T, R, view); R.bones = BL.bones; R.bind = BL.bind;
   const drift = (p) => { const o = { ...p }; for (const [bn, ph] of Object.entries(BL.ph)) o[bn] = (o[bn] ?? 0) + 4.6 * Math.sin(2 * Math.PI * ((p.t ?? 0) / 3 + ph)); return o; };
   const col = palette === "sheet" ? (c) => c : film;
   const line = palette === "sheet" ? T.line ?? "#1e1512" : "#06070b";
@@ -69,13 +84,21 @@ export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, f
       const sole = bp.filter((q, i) => al[i] >= hi - 0.25 * (hi - lo)).sort((a, b) => a[0] - b[0]);
       const heel = flip > 0 ? sole[0] : sole[sole.length - 1], toe = flip > 0 ? sole[sole.length - 1] : sole[0];
       logLeg({ owner: `${id}.leg${L}`, fig: id, hip: J((fore ? "sh" : "hip") + L, "upper" + L), knee: J((fore ? "knee" : "hock") + L, "lower" + L), ankle: A, heel, toe, k: 1, headH: H,
-        fwd: [fore ? fx : -fx, 0], toeFwd: [fx, 0], planted: Math.min(heel[1], toe[1]) > y - 0.1 * H && pose.ground === true, pelvis: J("root", "body"), creature: true });
+        fwd: [fore ? fx : -fx, 0], toeFwd: [fx, 0], planted: Math.min(heel[1], toe[1]) > y - 0.1 * H && pose.ground === true, pelvis: J("root", "body"), creature: true,
+        restRatio: Math.hypot(...R.joints[(fore ? "sh" : "hip") + L].map((v, i) => v - R.joints[(fore ? "knee" : "hock") + L][i])) / Math.hypot(...R.joints[(fore ? "knee" : "hock") + L].map((v, i) => v - R.joints["fet" + L][i])),   // the drawing's own thigh / shin (for a creature ratio check)
+        drawnFold: { bowl: ["FN", "FF"], half: ["FN"], tqhalf: ["FN"] }[view]?.includes(L) === true });   // folded fore leg = the drawing (FOOT_UP is the fold)
     }
   }
   const o = [];
   for (const name of T.order) {
-    const P = T.parts[name]; if (!P) continue;
+    const P0 = T.parts[name]; if (!P0) continue;
+    const P = { ...P0, paths: P0.paths.filter((p) => !stray(P0, p, name)) };
     const mv = S.parts[name] ?? ((p) => p);
+    if (name === "neck" && R.bind.neck?.dangle && Math.abs(pose.neck ?? 0) <= 20) {   // underlay: the neck as drawn (riding on the fore), its lowest 0.6 H above the base, fills only, for turns up to 20 deg (a bigger turn shows it as a ghost); a turned neck opens slivers along its cut edge, this fills them
+      const mf = S.parts.fore ?? ((p) => p), nb = R.joints.neckBase, c = [[-9, nb[1] + 0.6], [9, nb[1] + 0.6], [9, nb[1] - 9], [-9, nb[1] - 9]].map((q) => scr(mf(q)).map(f).join(",")).join(" ");
+      o.push(`<clipPath id="${id}-nu"><polygon points="${c}"/></clipPath><g data-part="neckUnder" clip-path="url(#${id}-nu)">` +
+        P.paths.filter((p) => p.fill !== T.line).map((p) => `<path d="${pathD(p.d, (q) => scr(mf(q)))}" fill="${col(p.fill)}"/>`).join("") + "</g>");
+    }
     const ol = (BIND()[name] && /^(leg|boot|weed)F/.test(name)) ? 0.16 : 0;   // far limbs: a flat darker tone
     const fill = (c) => { const k = col(c); return ol ? hx(hex(k).map((v) => v * (1 - ol))) : k; };
     const P2 = (q) => scr(mv(q));

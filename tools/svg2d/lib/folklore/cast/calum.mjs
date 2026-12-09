@@ -1,6 +1,7 @@
 // Calum (8, 3.76 H tall crown to sole: head height H = crown to chin, same H as the cast), traced from sheet C1 and rigged (joints measured, see calum-rig.mjs).
 //   drawCalum({ view, x, y, H, pose, flip, id, look, expr }): view "front" | "tq" (3/4 to screen-right; "full" = tq) | "profile" (faces screen-right) | "back";
-//   any other view whose trace/calum/<view>.json.gz exists is picked up by name (C1's action keys "sit", "clutch", "jump" and the close-up heads) as a
+//   view "close" + expr "eager" | "shout" | "strain" | "fear" = C1's four close-up heads (head + shoulders; origin = the chin, crown = 1 H up; head turns / nods on the neck, pose.head / pose.neck);
+//   any other view whose trace/calum/<view>.json.gz exists is picked up by name (C1's action keys "sit", "clutch", "jump") as a
 //   STATIC key drawing: the body is the drawing, the head turns / nods on the neck (pose.head, pose.neck), blink / mouth work; limbs are not rigged.
 //   pose (turnaround views) as Papa's, deg relative to the drawing (y up, + = counter-clockwise): pelvis torso neck head, thighN shinN footN, thighF shinF footF,
 //   armN foreN armF foreF (N = screen-left limb, F = screen-right); thighNS etc. = foreshorten 0..1; at: [dx, dy] H; ground: true = lowest boot on y; blink 0..1; mouth 0..1.
@@ -9,7 +10,7 @@
 // Safe bends (proof v1, limb gate clean): arm up 70 deg at the shoulder (arm + fore together 90 deg), thigh +-35, knee 0..-55 (back), see calum-proof.mjs ACTS.
 import { existsSync } from "node:fs";
 import { makeActor } from "./actor.mjs";
-import { RIG as RIG0, EXPR, keyRig } from "./calum-rig.mjs";
+import { RIG as RIG0, EXPR, keyRig, closeRig } from "./calum-rig.mjs";
 import { loadTraced } from "./traced.mjs";
 export { EXPR };
 const DIR = new URL("./trace/calum/", import.meta.url);
@@ -34,7 +35,7 @@ for (const v of ["front", "tq", "profile", "back"]) { const T = loadTraced(DIR, 
 const cache = {};
 // RIG: the measured turnaround rigs, plus a key rig for any other view that has a trace file
 const RIG = new Proxy(RIG0, {
-  get(t, v) { if (typeof v !== "string") return t[v]; if (v in t) return t[v]; if (!existsSync(new URL(`${v}.json.gz`, DIR))) return undefined; return (cache[v] ??= keyRig(DIR, v)); },
+  get(t, v) { if (typeof v !== "string") return t[v]; if (v in t) return t[v]; if (!existsSync(new URL(`${v}.json.gz`, DIR))) return undefined; return (cache[v] ??= /^p\d$/.test(v) ? closeRig(DIR, v) : keyRig(DIR, v)); },
   has(t, v) { return v in t || (typeof v === "string" && existsSync(new URL(`${v}.json.gz`, DIR))); },
 });
 export const drawCalum = makeActor({ dir: DIR, RIG, EXPR: Object.fromEntries(Object.entries(EXPR).filter(([, v]) => existsSync(new URL(`${v}.json.gz`, DIR)))), name: "calum" });

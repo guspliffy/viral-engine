@@ -1,5 +1,5 @@
 // Boy K proof sheet: each traced head (B3) with its sheet crop above, then the boy on Isla's body (head swap) in her views and seats.
-//   node tools/svg2d/lib/folklore/cast/boyk-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/boyk-proof-v1.png (1800 px wide)
+//   node tools/svg2d/lib/folklore/cast/boyk-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/boyk-proof-v2.png (1800 px wide)
 // Body poses go through the arm / leg limb gate (armcheck + legcheck judge); a pose with a finding is NOT drawn and is named ("LEFT OUT").
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
@@ -22,7 +22,7 @@ function gate(opts, H) {
   return { F, nArms: A.length, nLegs: L.length };
 }
 const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-const OUT = process.argv[2] || `${DIR}/kelpie-cast/boyk-proof-v1.png`;
+const OUT = process.argv[2] || `${DIR}/kelpie-cast/boyk-proof-v2.png`;
 mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
 const sheet = `file://${DIR}/sheets/kelpie/B3.png`, PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
 let g = "", Y = 0; const log = [];
@@ -51,7 +51,7 @@ function row(title, list, H, cell) {
 }
 const jc = (c) => ({ jumper: c, sleeve: c, collar: c });   // her jumper, sleeves and rib collar are three parts
 const S3 = { colors: { cap: "#c9922e", ...jc("#36575b") } }, S5 = { colors: jc("#2f3558"), body: { w: 1.15, h: 1.1 } }, S7 = { colors: { cap: "#9b5a2c", ...jc("#56627a") }, body: { w: 1.1, h: 0.92 } };
-row("The boy on Isla's body, her four views (head K swapped in; her green jumper, her seat-3 and seat-5 and seat-7 recolours at the right)", [
+row("The boy on Isla's body, her four views (head K swapped in; her jumper, the seat-3 and seat-5 and seat-7 recolours at the right)", [
   ["front", { view: "front" }], ["tq", { view: "tq" }], ["profile", { view: "profile" }], ["back", { view: "back" }],
   ["tq seat 3", { view: "tq", look: S3 }], ["tq seat 5 big boy", { view: "tq", look: S5 }], ["front seat 7", { view: "front", look: S7 }], ["profile seat 3", { view: "profile", look: S3 }]], 66, 215);
 row("Acting on the body: nod, talk, blink, head tilt, back look, arm", [
@@ -60,9 +60,9 @@ row("Acting on the body: nod, talk, blink, head tilt, back look, arm", [
   ["profile arm", { view: "profile", pose: { armN: 25, foreN: 20 } }], ["tq arm fwd", { view: "tq", pose: { armN: 30, foreN: 30 } }]], 66, 215);
 // close-ups on her shoulders (p1..p4): smile, laugh, shock, scream
 { g += label("Close-ups (Isla's head-and-shoulders views with his heads: smile = front, laugh = 3/4, shock, scream = the sheet's scream, shot 22)", 20, Y + 28); Y += 40;
-  const H = 150, fy = Y + H * 1.5; let X = 220;
-  for (const e of ["smile", "laugh", "shock", "scream"]) { g += boykOn({ view: "close", expr: e, x: X, y: fy - 40, H, id: "c" + e, look: e === "scream" ? S5 : {} }) + label(e, X - 90, fy + 40, 16); X += 400; }
-  Y = fy + 60; }
+  const H = 150, fy = Y + H * 1.5; let X = 220;   // fy = chin line + 40; the shoulders run down to chin + ~0.6 H, so the page grows below it
+  for (const e of ["smile", "laugh", "shock", "scream"]) { g += boykOn({ view: "close", expr: e, x: X, y: fy - 40, H, id: "c" + e, look: e === "scream" ? S5 : {} }) + label(e, X - 90, fy - 40 + H * 0.62 + 20, 16); X += 400; }
+  Y = fy - 40 + H * 0.62 + 40; }
 const Ht = Math.ceil(Y + 10);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
 const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

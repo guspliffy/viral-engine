@@ -31,8 +31,9 @@ export const BIND = bind;
 export const BONES = B;
 // pose with the neck LOW, reaching (the sheet's half-kneel and bow necks): u 0..1 from the stand drawing (u = 1: the half-kneel neck angle
 // 53 deg down, the head turned to hold the sheet's head angle). Measured: neck 57 deg (stand) -> 3 deg (half) -> 1 deg (bow).
-export function neckLow(u = 1, to = "half") {
-  const S = VIEWS.stand, T = VIEWS[to], dn = T.neckA - S.neckA, dh = T.headA - S.headA;
+// from = the drawing u = 0 starts at ("stand"; the 3/4 stand "tq" goes to "tqhalf": measured neck 76.9 -> 67.3 deg, head -38.8 -> -17.4 deg)
+export function neckLow(u = 1, to = "half", from = "stand") {
+  const S = VIEWS[from], T = VIEWS[to], dn = T.neckA - S.neckA, dh = T.headA - S.headA;
   return { neck: dn * u, head: (dh - dn) * u };
 }
 // mane blades drift (up and back) from the neck, tail blades from the hind: root = the blade's end nearest this joint

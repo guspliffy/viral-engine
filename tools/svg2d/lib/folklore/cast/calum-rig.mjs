@@ -50,7 +50,7 @@ export const RIG = {
     bind: { ...HEAD([...HEADP, "ear"]), ...TORSO(["collar"]), coat: SK(), ...LIMBS },
     order: ["backing", "legF", "bootF", "legN", "bootN", "coat", "collar", "sleeveN", "ear", "face", "hair", "hat"] },
 };
-export const EXPR = { eager: "eager", shout: "shout", strain: "strain", fear: "fear" };   // C1's four heads (names as the tracer writes them; see calum.mjs)
+export const EXPR = { eager: "p1", shout: "p2", strain: "p3", fear: "p4" };   // C1's four close-up heads, in the sheet's row order (expr names: POSES.md shot 16 / 29 / 31 / 33 moods)
 
 // ---- key drawings, built from the trace itself --------------------------------------------------------------------------------------------------
 const bb = (P) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of P.paths) for (const c of p.d) for (let i = 1; i < c.length; i += 2) { x0 = Math.min(x0, c[i]); x1 = Math.max(x1, c[i]); y0 = Math.min(y0, c[i + 1]); y1 = Math.max(y1, c[i + 1]); } return [x0, x1, y0, y1]; };
@@ -65,3 +65,7 @@ export function keyRig(dir, v) {
   return { joints: J2, bones: { pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"] }, bind, hidden: [],
     order: (T.order ?? names).filter((n) => P[n]), keyDrawing: true };
 }
+
+// close-up head (p1..p4: head + shoulders, origin = the chin, crown = 1 H up): the key rig, but the neck part rides the neck bone so a nod / turn keeps the
+// neck under the chin; collar and coat stay with the shoulders.
+export function closeRig(dir, v) { const r = keyRig(dir, v); r.bind = { ...r.bind, neck: "neck" }; r.keyDrawing = false; return r; }

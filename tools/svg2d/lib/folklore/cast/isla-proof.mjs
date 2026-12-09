@@ -1,5 +1,5 @@
 // Isla proof sheet: each traced view (B1-b) with its sheet crop above, then the poses the shots need, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/isla-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/isla-proof-v1.png (1800 px wide)
+//   node tools/svg2d/lib/folklore/cast/isla-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/isla-proof-v2.png (1800 px wide)
 // Limb gate: every pose of ACTS goes through armcheck's and legcheck's judge() (the code limbgate.mjs runs) with the arm / leg logs on;
 // a pose with a finding is NOT drawn and is named in the console ("LEFT OUT"). The console prints one line per pose with the counts.
 import { createRequire } from "node:module";
@@ -17,7 +17,7 @@ const cfg = JSON.parse(readFileSync(new URL("./trace/isla-seeds.json", import.me
 export const ACTS = [
   ["tq", {}, "ring: 3/4 (11)"], ["tq", { head: -8, neck: -3 }, "nods"], ["tq", { mouth: 0.8, head: 3 }, "talks"], ["tq", { blink: 1 }, "blinks"],
   ["tq", { armN: 30, foreN: 30 }, "near arm fwd"], ["profile", {}, "ring: profile (11)"], ["profile", { armN: 25, foreN: 20 }, "profile arm"],
-  ["back", {}, "ring: back (11)"], ["back", { head: 8, neck: 3 }, "back, looks"], ["front", { head: 7, neck: 3 }, "front tilt"],
+  ["back", {}, "ring: back (11)"], ["back", { head: 8, neck: 3 }, "back, looks"], ["front", { head: 7, neck: 3 }, "front tilt"], ["front", { armN: -30, armF: 30 }, "arms out 30"], ["front", { armN: -18, armF: 18 }, "arms out 18"],
   ["clap", {}, "claps (12)"], ["clap", { head: -6 }, "claps, nod"],
   ["runA", {}, "run A, backs (5, 6)"], ["runA", {}, "run A flipped", -1], ["runB", {}, "run B", 1], ["runB", {}, "run B flipped", -1],
 ];
@@ -33,7 +33,7 @@ export function gatePose(view, pose, H = 80, flip = 1) {
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/isla-proof-v1.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/isla-proof-v2.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/B1-b-x4.png`;
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;

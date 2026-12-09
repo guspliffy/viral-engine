@@ -19,30 +19,32 @@ view("front", [200, 15, 385, 410], {
   "cap": [[300, 90], [210, 170], [430, 170]], "hair": [[230, 230], [500, 260], [330, 130]], "face": [[340, 250], [340, 340], [410, 260], [430, 320], [270, 260], [250, 320]],
   "earN": [[240, 310]], "earF": [[480, 310]], "braidN": [[225, 420], [170, 470], [150, 490]], "braidF": [[480, 420], [540, 470], [590, 490]],
   "neck": [[340, 422]], "collar": [[300, 470], [420, 470]],
-  "jumper": [[330, 600], [240, 780], [450, 780], [300, 950], [430, 950], [350, 560]],
-  "sleeveN": [[200, 650], [200, 760], [200, 870]], "sleeveF": [[540, 650], [540, 760], [540, 870]],
+  "jumper": [[330, 600], [240, 780], [450, 780], [300, 950], [430, 950], [350, 560], [449, 605], [458, 667], [274, 654], [284, 591], [268, 700], [262, 740]] + [[x, y] for x in range(245, 500, 18) for y in (940, 975)],
+  "sleeveN": [[200, 650], [200, 760], [200, 870], [225, 755], [231, 686], [219, 605], [162, 849]], "sleeveF": [[540, 650], [540, 760], [540, 870]],
   "handN": [[190, 950]], "handF": [[560, 950]], "legN": [[300, 1100], [300, 1250]], "legF": [[450, 1100], [450, 1250]],
   "bootN": [[250, 1350], [200, 1450]], "bootF": [[450, 1350], [520, 1450]]},
   under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"])
 view("tq", [525, 15, 680, 410], {
   "cap": [[140, 270], [275, 110], [400, 130]], "hair": [[350, 170], [254, 233], [206, 357]], "face": [[412, 275], [380, 330]], "ear": [[220, 302]],
   "braidN": [[100, 480], [150, 420]], "braidF": [[440, 430], [490, 470]], "neck": [[330, 426]], "collar": [[302, 453], [371, 467]],
-  "jumper": [[330, 687], [275, 893], [330, 960], [412, 755]],
-  "sleeveN": [[150, 742], [137, 824], [165, 851]], "sleeveF": [[460, 742], [467, 858]], "handN": [[165, 947]], "handF": [[474, 934]],
+  "jumper": [[330, 687], [275, 893], [330, 960], [412, 755]] + [[x, y] for x in range(268, 442, 12) for y in (925, 955, 985)],
+  "sleeveN": [[150, 742], [137, 824], [165, 851], [206, 544], [185, 523], [250, 560], [235, 690], [227, 768]], "sleeveF": [[460, 742], [467, 858]], "handN": [[165, 947]], "handF": [[474, 934]],
   "legN": [[250, 1100], [213, 1236]], "legF": [[371, 1167], [364, 1263]],
   "bootN": [[206, 1373], [206, 1470]], "bootF": [[371, 1373], [467, 1456]]},
-  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"], bgTol=24)
+  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"], bgTol=24,
+  cut={"legN": [[480, 998], [200, 998]], "legF": [[480, 998], [200, 998]]})   # leg tops above the hem line belong to the hem
 view("profile", [830, 15, 985, 410], {
   "cap": [[206, 137], [300, 82], [137, 275]], "hair": [[330, 200], [300, 270], [255, 395]], "face": [[440, 275], [412, 371]], "ear": [[288, 300]],
-  "braid": [[150, 430], [100, 480], [180, 440], [130, 470]], "neck": [[309, 398]], "collar": [[316, 460]], "jumper": [[302, 824], [220, 907], [344, 948], [190, 960], [220, 975]],
+  "braid": [[150, 430], [100, 480], [180, 440], [130, 470]], "neck": [[309, 398]], "collar": [[316, 460]], "jumper": [[302, 824], [220, 907], [344, 948], [190, 960], [220, 975]] + [[x, y] for x in (168, 184, 200, 214, 360, 374, 388, 402, 416, 430, 444, 458) for y in (940, 975, 990)],
   "sleeve": [[289, 824], [289, 866]], "hand": [[295, 948]], "leg": [[289, 1168], [295, 1264], [235, 1150]], "boot": [[275, 1374], [398, 1443]]},
   under={"jumper": ["sleeve", "hand", "braid"], "collar": ["braid"]}, backing=["neck", "collar", "jumper"])
 view("back", [1140, 15, 1305, 410], Hpx=341, seeds={
   "cap": [[330, 100], [250, 250], [420, 250]], "hair": [[190, 260], [450, 260], [320, 350]], "braidN": [[170, 410], [110, 470]], "braidF": [[460, 410], [520, 470]],
-  "neck": [[330, 420]], "collar": [[300, 460], [380, 460]], "jumper": [[330, 600], [240, 800], [430, 800], [300, 950], [400, 950]],
+  "neck": [[330, 420]], "collar": [[300, 460], [380, 460]], "jumper": [[330, 600], [240, 800], [430, 800], [300, 950], [400, 950]] + [[x, y] for x in range(184, 432, 14) for y in (925, 960, 990)],
   "sleeveN": [[130, 700], [110, 850], [185, 650], [190, 760]], "sleeveF": [[500, 700], [505, 800], [495, 860]], "handN": [[130, 940]], "handF": [[495, 950]],
   "legN": [[230, 1100], [230, 1250]], "legF": [[390, 1100], [390, 1250]], "bootN": [[200, 1350], [150, 1450]], "bootF": [[400, 1350], [470, 1450]]},
-  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"])
+  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"],
+  cut={"legN": [[480, 1000], [150, 1000]], "legF": [[480, 1000], [150, 1000]]})
 view("clap", [285, 410, 450, 740], {
   "cap": [[160, 120], [300, 50], [250, 200]], "hair": [[300, 100], [220, 230]], "face": [[350, 190], [320, 260]], "ear": [[200, 190]],
   "braid": [[150, 330], [100, 350]], "neck": [[300, 290]], "collar": [[300, 310]],
@@ -72,3 +74,23 @@ head("p2", [485, 735, 710, 1015], [[450, 250], [390, 420], [300, 600], [800, 300
 head("p3", [795, 735, 1015, 1015], [[450, 250], [370, 420], [270, 600], [770, 250]], [320, 520], [[200, 730], [90, 840]], [[700, 740], [780, 830]], (520, 720))
 head("p4", [1100, 735, 1325, 1015], [[450, 250], [390, 420], [290, 600], [790, 300]], [340, 520], [[250, 730], [150, 830]], [[730, 740], [800, 830]])
 json.dump({"sheet": "/mnt/project-files/base-folklore/sheets/kelpie/B1-b.png", "src": SRC, "srcScale": 4, "views": V}, open("isla-seeds.json", "w"), indent=0)
+# python3 isla-seeds-gen.py --backing : after run_isla.sh, recolour every view's backing hull (trace_vt falls back to cape red when a view has no cape)
+# to the jumper's main wool colour, so a raised sleeve never shows a red strip beside the torso. (Proposed for trace_vt.py: a "backingCol" option.)
+import sys
+if "--backing" in sys.argv:
+    import gzip, os, re
+    for n in V:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "isla", n + ".json.gz")
+        if not os.path.exists(f) or "backing" not in V[n]: continue
+        d = json.load(gzip.open(f)); P = d["parts"]
+        if "backing" not in P or "jumper" not in P: continue
+        lum = lambda c: 0.299 * int(c[1:3], 16) + 0.587 * int(c[3:5], 16) + 0.114 * int(c[5:7], 16)
+        area = {}
+        for p in P["jumper"]["paths"]:
+            nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", p["d"])]; xs, ys = nums[0::2], nums[1::2]
+            if xs and lum(p["fill"]) > 60: area[p["fill"]] = area.get(p["fill"], 0) + (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if not area: continue
+        col = max(area, key=area.get)
+        for p in P["backing"]["paths"]: p["fill"] = col
+        with gzip.open(f, "wt") as o: json.dump(d, o, separators=(",", ":"))
+        print(n, "backing ->", col)

@@ -1,5 +1,5 @@
 // Calum proof sheet: each traced view (C1) with its sheet crop above, then the poses the shots need, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v1.png (1800 px wide)
+//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v2.png (1800 px wide) + calum-proof-v2.small.jpg (1200 px)
 // Limb gate: every pose of ACTS is drawn with the arm / leg logs on and judged with armcheck's and legcheck's judge() (the same code limbgate.mjs runs);
 // a pose with a finding is NOT drawn and is named in the console. Key drawings (sit, clutch, jump, heads) are shown only when their trace file exists
 // and their seeds name a sheet box. The same ACTS feed the real limbgate through a scratch board (see the report).
@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, existsSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
-import { drawCalum } from "./calum.mjs";
+import { drawCalum, EXPR } from "./calum.mjs";
 import { loadTraced } from "./traced.mjs";
 import { judge as armJudge } from "../../../armcheck.mjs";
 import { judge as legJudge, pairJudge } from "../../../legcheck.mjs";
@@ -42,8 +42,12 @@ export const LIMITS = [   // the bend limits shown on row 3: the biggest the dra
   ["profile", { armN: -35 }, "profile arm back 35"],
   ["back", { thighN: 28, shinN: -35, thighF: -20 }, "back, stride"],
 ];
-const KEYS = [["sit", "sits, pulling the boot (5)"], ["clutch", "clutch, arm in sleeve (33, 37, 39)"], ["jump", "jump, arms up (16)"],
-  ["eager", "head: eager"], ["shout", "head: shout"], ["strain", "head: strain"], ["fear", "head: fear (29, 31)"]];
+const KEYS = [["sit", "sits, pulling the boot (5)"], ["clutch", "clutch, arm in sleeve (33, 37, 39)"], ["jump", "jump, arms up (16)"]];
+const HEADS = [["p1", "eager"], ["p2", "shout"], ["p3", "strain"], ["p4", "fear"]];   // C1 row 3, the sheet's order; expr names in calum-rig.mjs EXPR
+// key drawings and heads posed from the rig (static keys: the head nods / turns on the neck, blink; no limbs are rigged, so nothing reaches the limb gate)
+export const KEYPOSES = [["sit", { ground: true, head: 8, neck: 3 }, "sit, head up"], ["sit", { ground: true, blink: 1 }, "sit, blink"],
+  ["clutch", { ground: true, head: -7, neck: -3 }, "clutch, head down"], ["clutch", { ground: true, head: 8, neck: 4 }, "clutch, looks up"],
+  ["jump", { ground: true, head: 6, neck: 2 }, "jump, head up"], ["jump", { ground: true, blink: 1 }, "jump, blink"]];
 
 // run one pose through the limb gate: findings [{kind, text, owner}] + counts
 export function gatePose(view, pose, H = 90) {
@@ -59,7 +63,7 @@ export function gatePose(view, pose, H = 90) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v1.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v2.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/C1-x4.png`;   // 6144 x 4096, linked
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
@@ -67,8 +71,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const label = (t, x, y, sz = 22) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="${sz}" fill="${INK}">${t}</text>`;
   const crop = (v, x, y, s, id) => { const [bx, by, bx1, by1] = cfg.views[v].box, w = (bx1 - bx) * s, h = (by1 - by) * s;
     return { w, h, svg: `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})"><image href="${sheet}" x="${x - bx * s}" y="${y - by * s}" width="${1536 * s}" height="${1024 * s}"/></g>` }; };
-  const coded = (v, x, y, s, id) => { const T = loadTraced(TR, v), isHead = !T.parts.coat;   // close-up heads have no coat: drawn as "close"
-    return drawCalum({ view: isHead ? "close" : v, expr: v, x: x + (T.origin[0] / 4) * s, y: y + (T.origin[1] / 4) * s, H: (T.Hpx / 4) * s, id }); };
+  const coded = (v, x, y, s, id) => { const T = loadTraced(TR, v), isHead = /^p\d$/.test(v);   // close-up heads: drawn as "close" + their expr
+    return drawCalum({ view: isHead ? "close" : v, expr: Object.keys(EXPR).find((k) => EXPR[k] === v), x: x + (T.origin[0] / 4) * s, y: y + (T.origin[1] / 4) * s, H: (T.Hpx / 4) * s, id }); };
   const have = (v) => existsSync(new URL(`${v}.json.gz`, TR)) && cfg.views[v]?.box;
   function pairRow(title, views, s, gap) {
     views = views.filter(have); if (!views.length) return;
@@ -94,14 +98,24 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   }
   pairRow("Turnaround: the sheet (top) and the coded Calum (bottom), same scale", ["front", "tq", "profile", "back"], 1.75, 30);
   pairRow("Key drawings from the sheet (static: body = the drawing, head turns)", KEYS.map((k) => k[0]), 1.5, 30);
+  pairRow("Close-up heads: eager, shout, strain (teeth), fear", HEADS.map((k) => k[0]), 1.75, 30);
   poseRow("Poses from the rig (every one passed the limb gate)", ACTS.slice(0, 7), 100, 240);
   poseRow("Poses from the rig, continued", ACTS.slice(7), 100, 240);
   poseRow("Bend limits: the biggest the drawing allows cleanly", LIMITS, 100, 240);
+  poseRow("Key drawings posed (static: head nods / turns on the neck, blink; limbs not rigged)", KEYPOSES, 100, 240);
+  { g += label("Close-up heads posed (head / neck turn)", 20, Y + 28); Y += 40; const HH = 100, CELL = 190; let n = 0, fy = Y + HH * 1.55;
+    for (const [v, e] of HEADS) for (const [p, t] of [[{}, "rest"], [{ head: 10, neck: 5 }, "turn +"], [{ head: -10, neck: -5 }, "turn -"]]) { if (!have(v)) continue;
+      if (n && n % 9 === 0) { Y = fy + 34; fy = Y + HH * 1.55; }
+      const X = 100 + (n % 9) * CELL; n++;
+      g += drawCalum({ view: "close", expr: e, x: X, y: fy, H: HH, pose: p, id: "h" + e + n }) + label(e + " " + t, X - 70, fy + 22, 13); }
+    Y = fy + 40; }
   const Ht = Math.ceil(Y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });
   const tmp = mkdtempSync(`${tmpdir()}/calum-proof-`) + "/p.html";
   writeFileSync(tmp, `<body style="margin:0">${svg}</body>`);
-  await pg.goto("file://" + tmp, { waitUntil: "load" }); await pg.screenshot({ path: OUT }); await b.close();
+  await pg.goto("file://" + tmp, { waitUntil: "load" }); await pg.screenshot({ path: OUT });
+  await pg.setViewportSize({ width: W, height: Ht }); await b.close();
+  { const { spawnSync } = await import("node:child_process"); spawnSync("python3", ["-c", `import cv2;i=cv2.imread("${OUT}");s=1200/max(i.shape[:2]) if max(i.shape[:2])>1200 else 1;cv2.imwrite("${OUT.replace(/\.png$/, ".small.jpg")}",cv2.resize(i,None,fx=s,fy=s,interpolation=cv2.INTER_AREA),[cv2.IMWRITE_JPEG_QUALITY,88])`]); }
   console.log(log.join("\n")); console.log("wrote", OUT, W + "x" + Ht);
 }

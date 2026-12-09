@@ -24,6 +24,14 @@ FOLD = {"bowl": ["FN", "FF"], "half": ["FN"], "tqhalf": ["FN"]}   # folded fore 
 HOCKY = {("tq", "HN"): 2.65, ("tq", "HF"): 2.5, ("tqhalf", "HN"): 1.9, ("half", "HN"): 2.2, ("bowl", "HN"): 1.9}
 # a fold read off the picture (x, y in H): the knee corner of the far fore in the half-kneel; snapped to the leg's thickest point within 0.3 H
 KNEEH = {("half", "FF"): (3.05, 2.45)}
+# hips hidden behind the near leg / belly (the far hind of the 3/4 stand: the visible leg tops out at the hock, the thigh runs up behind the belly):
+# y (H, up) of the pivot, x = the leg's row centre there (read off the overlay: the far thigh's thick part at y 3.5-4.0)
+HIPY = {("tq", "HF"): 4.0}
+# TRIED 10 Dec: the hind pivot at the hip JOINT (= the hind-mass centre "croup") gives thigh/cannon 1.2-1.3 like a real horse (HIPJ below), but a swung far
+# hind (upperHF -8 deg) then pokes the flat top of its outline out under the belly (a 15 px stub at H 110): so the pivots stay at the visible leg top and
+# the gate's human LEG_RATIO band is replaced by the proposed creature check (reports3/e-kelpie.md). Set HIPJ to try again.
+HIPJ = {}   # e.g. {"stand": ["HN", "HF"], "half": ["HF"], "bowl": ["HF"], "tq": ["HN"], "tqhalf": ["HF"]}
+FOREARM_SKIP = []   # views whose fore legs keep the old pivot
 FACE = {"stand": 1, "bowl": 1, "half": 1, "tq": 0.7, "tqhalf": 0.7, "front": 0}
 def load(v):
     T = json.load(gzip.open(f"{HERE}/kelpie/{v}.json.gz"))
@@ -105,6 +113,16 @@ def measure(v):
         d = cv2.distanceTransform((leg > 0).astype(np.uint8), cv2.DIST_L2, 5)
         r = int(.25 * SC); y0_, x0_ = max(0, int(top[1]) - r), max(0, int(top[0]) - r); w = d[y0_:int(top[1]) + r, x0_:int(top[0]) + r]
         if w.size: i = np.unravel_index(np.argmax(w), w.shape); top = (x0_ + i[1], y0_ + i[0])
+        if L[0] == "F" and L not in FOLD.get(v, []) and v not in FOREARM_SKIP:
+            # the flared leg top is off the forearm axis (the DT ridge sits in the shoulder flare): put the pivot on the forearm axis =
+            # the least-squares line through the leg's row centres from 0.25 H above the knee up to 0.1 H under the pivot row (checked on the drawing)
+            # evaluated at the pivot's row. The knee is measured below (needs top: so the knee row is taken from the first pass: pivot -> fetlock thirds).
+            ya, yb = int(top[1]) + int(.1 * SC), int(top[1] + (fet[1] - top[1]) * .62)   # y down: from the pivot row +0.1 H to 62 % of the way to the fetlock
+            rr = [(y_, (np.nonzero(leg[y_])[0].min() + np.nonzero(leg[y_])[0].max()) / 2) for y_ in range(ya, yb, 4) if leg[y_].any()]
+            if len(rr) > 8:
+                a_, b_ = np.polyfit([r_[0] for r_ in rr], [r_[1] for r_ in rr], 1); top = (a_ * top[1] + b_, top[1])
+        if (v, L) in HIPY:
+            yh = int(H2P(o, (0, HIPY[(v, L)]))[1]); row = np.nonzero(leg[yh])[0]; top = ((row.min() + row.max()) / 2, yh)
         put(("sh" if L[0] == "F" else "hip") + L, top)
         T0 = np.array(top); F = np.array(fet); ax = F - T0; Ln = np.linalg.norm(ax); u = ax / Ln
         folded = L in FOLD.get(v, [])
@@ -148,6 +166,7 @@ def measure(v):
         if L[0] == "H":   # stifle: the thick gaskin: distance-transform maximum in the top 35 % of hip -> hock
             Kh = np.array(K); ov = np.zeros_like(leg); cv2.circle(ov, (int((T0[0] + Kh[0]) / 2), int((T0[1] + Kh[1]) / 2)), int(.45 * SC), 255, -1)
             c, _ = dtc(leg, ov); put("stifle" + L, c)
+    for L in HIPJ.get(v, []): J["hip" + L] = J["croup"]
     hc = P2H(o, *cent(M["head"])); J["_headC"] = hc
     return J
 

@@ -50,8 +50,8 @@ for n in T["order"]:
     PM[n] = np.zeros((h * SS, w * SS), np.uint8)
     for p in T["parts"][n]["paths"]:
         m = np.zeros((h * SS, w * SS), np.uint8)
-        for c in poly(unpack(p["d"])):
-            cv2.fillPoly(m, [np.round(np.array(c) * 1).astype(np.int32)], 255, lineType=cv2.LINE_8)
+        for c in poly(unpack(p["d"])):   # evenodd: a contour inside another is a hole (the pocket, the teeth), so XOR the fills
+            mc = np.zeros_like(m); cv2.fillPoly(mc, [np.round(np.array(c) * 1).astype(np.int32)], 255, lineType=cv2.LINE_8); m ^= mc
         col = tuple(int(p["fill"][k:k + 2], 16) for k in (5, 3, 1))
         img[m > 0] = col; PM[n][m > 0] = 255
 if tint:
@@ -63,7 +63,7 @@ if tint:
         if len(ys): cv2.putText(img, n, (int(xs.mean()) - 40, int(ys.mean())), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (0, 0, 0), 3)
 img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
 if sheet:
-    sh = cv2.imread("/mnt/project-files/base-folklore/sheets/kelpie/C1-x4p.png")[y0 * 4:y1 * 4, x0 * 4:x1 * 4]
+    sh = cv2.imread("/mnt/project-files/base-folklore/sheets/kelpie/C1-x4q.png")[y0 * 4:y1 * 4, x0 * 4:x1 * 4]
     img = np.hstack([sh, img])
 if box:
     a, b, c, d = box

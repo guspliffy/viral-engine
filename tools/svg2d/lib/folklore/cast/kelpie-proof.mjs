@@ -1,7 +1,6 @@
-// Kelpie proof v2: each traced view beside its sheet crop (same scale), then the poses the shots need (POSES.md), each posed from the rig,
+// Kelpie proof v3: each traced view beside its sheet crop (same scale), then the poses the shots need (POSES.md), each posed from the rig,
 // and the leg gate (legcheck.mjs judge / pairJudge on every leg drawKelpie logs) for every pose shown.
-//   node tools/svg2d/lib/folklore/cast/kelpie-proof.mjs [out.png] [--crops]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-proof-v2.png
-//   --crops also writes 2x crops of the leg joins, hooves, neck/head join and weeds next to it (<out>-crop-<n>.png)
+//   node tools/svg2d/lib/folklore/cast/kelpie-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-proof-v3.png
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +10,7 @@ import { loadTraced } from "./traced.mjs";
 import { judge, pairJudge } from "../../../legcheck.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
-const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-proof-v2.png`;
+const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-proof-v3.png`;
 const cfg = JSON.parse(readFileSync(new URL("./trace/kelpie-seeds.json", import.meta.url)));
 const TR = new URL("./trace/kelpie/", import.meta.url), sheet = `file://${cfg.src}`;
 const W = 1800, PAPER = "#faede0", INK = "#6a3b2a"; let g = "", Y = 0;
@@ -40,7 +39,7 @@ const POSES = [
   ["front stand (5, 8c)", "front", { ground: true }],
   ["3/4 stand (41)", "tq", { ground: true }],
   ["3/4 half-kneel (41)", "tqhalf", { ground: true }],
-  ["3/4 stand, neck 0.5", "tq", { ground: true, neck: -25, head: 12 }],
+  ["3/4 stand, neck half-way to 3/4 half-kneel", "tq", { ground: true, ...neckLow(0.5, "tqhalf", "tq") }],
   ["stand, mane + tail t = 0", "stand", { ground: true, t: 0 }],
   ["stand, mane + tail t = 1.5", "stand", { ground: true, t: 1.5 }],
   ["stand, near fore +10 / far hind -8", "stand", { ground: true, upperFN: 10, upperHF: -8 }],
@@ -50,16 +49,16 @@ const H = 34, colW = 450, gate = []; let n = 0; const rowsY = [];
 const shown = POSES.map((p, i) => [p, i]).filter(([, i]) => !only.length || only.includes(i));
 g += label("Poses from the rig (film palette, H = " + H + " px; every pose logged to the leg gate)", 20, Y + 24, 22);
 Y += 40;
-let col = 0, rowTop = Y, rowH = 7.2 * H + 70;
+let col = 0, rowTop = Y, rowH = 8.8 * H + 70;
 for (const [[lab, v, pose], i] of shown) {
   if (col === 4) { col = 0; rowTop += rowH + 10; }
-  const x = 30 + col * colW + (v === "front" ? 4 * H : 4.4 * H), y = rowTop + 7.2 * H + 10;
+  const x = 30 + col * colW + (v === "front" ? 4 * H : v === "bowl" || v === "half" ? 5.6 * H : 4.4 * H), y = rowTop + 8.8 * H + 10;
   globalThis.__LEGLOG = []; g += drawKelpie({ view: v, x, y, H, pose, id: "p" + i });
   const L = globalThis.__LEGLOG; globalThis.__LEGLOG = null;
   const fs = []; for (const e of L) for (const f of judge(e)) fs.push(`${e.owner.split(".")[1]} ${f.kind} ${f.text}`);
   const pj = pairJudge(L); for (const f of pj) fs.push(`pair ${f.kind} ${f.text}`);
   gate.push({ lab, view: v, legs: L.length, fs });
-  g += label(`${i + 1}. ${lab}`, 30 + col * colW, rowTop + 7.2 * H + 40, 15) + label(fs.length ? "gate: " + fs.length + " finding(s)" : "gate: clean", 30 + col * colW, rowTop + 7.2 * H + 58, 14);
+  g += label(`${i + 1}. ${lab}`, 30 + col * colW, rowTop + 8.8 * H + 40, 15) + label(fs.length ? "gate: " + fs.length + " finding(s)" : "gate: clean", 30 + col * colW, rowTop + 8.8 * H + 58, 14);
   col++;
 }
 Y = rowTop + rowH + 10;
