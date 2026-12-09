@@ -12,9 +12,10 @@ const BIND = { ...ARMS, ...BOOTS };
 const HID = [["sleeveN", "shoulderN", 0.25, -0.1], ["sleeveF", "shoulderF", 0.25, -0.1]];
 const STAND = {
   root: [500, 1420], chest: [483, 930], neck: [483, 567], head: [500, 500], knot: [600, 1250],
-  hipN: [400, 1450], kneeN: [390, 2100], ankleN: [360, 2720], hipF: [600, 1450], kneeF: [590, 2100], ankleF: [570, 2700],
-  shoulderN: [250, 683], elbowN: [158, 1242], wristN: [192, 1467], shoulderF: [733, 700], elbowF: [817, 1242], wristF: [800, 1467],
+  hipN: [400, 1450], kneeN: [390, 2100], ankleN: [345, 2760], hipF: [600, 1450], kneeF: [590, 2100], ankleF: [575, 2740],
+  shoulderN: [235, 700], elbowN: [190, 1075], wristN: [200, 1467], shoulderF: [730, 705], elbowF: [775, 1075], wristF: [800, 1467],
 };
+const BACK = { ...STAND, shoulderN: [215, 720], elbowN: [190, 1100], wristN: [175, 1465], shoulderF: [730, 720], elbowF: [795, 1100], wristF: [811, 1465], ankleN: [330, 2760], ankleF: [600, 2740] };
 const TAIL = () => DANGLE("sashT", 1.7, 1.2, "torso");   // hangs from the knot (H units are relative to the sole in the stand views)
 export const RIG = {
   tq: {
@@ -23,16 +24,21 @@ export const RIG = {
     hidden: [], order: ["backing", "bootF", "bootN", "skirt", "vest", "sash", "sashTail", "handF", "sleeveF", "handN", "sleeveN", "neck", "collar", "shawl", "face"],
   },
   back: {
-    jointsPx: STAND, bones: B0,
+    jointsPx: BACK, bones: B0,
     bind: { ...HEAD(["face"]), neck: "neck", ...TORSO(["sash", "shawl"]), skirt: SKIRT(2.75, 2.2, 0.6), ...BIND },
     hidden: [], order: ["backing", "bootN", "bootF", "skirt", "sash", "handN", "handF", "sleeveN", "sleeveF", "neck", "shawl", "face"],
   },
   kneel: {
-    jointsPx: { root: [880, 1500], chest: [900, 900], neck: [820, 560], head: [830, 500], shoulderN: [700, 700], elbowN: [820, 1050], wristN: [1100, 750], shoulderF: [800, 720], elbowF: [1000, 1000], wristF: [1250, 780] },
+    jointsPx: { root: [650, 1450], chest: [660, 900], neck: [820, 560], head: [830, 500], shoulderN: [680, 700], elbowN: [700, 1060], wristN: [1070, 850], shoulderF: [730, 720], elbowF: [960, 1070], wristF: [1240, 830] },
     bones: { pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"], armN: ["torso", "shoulderN"], foreN: ["armN", "elbowN"], handN: ["foreN", "wristN"], armF: ["torso", "shoulderF"], foreF: ["armF", "elbowF"], handF: ["foreF", "wristF"] },
     bind: { ...HEAD(["face"]), neck: "neck", ...TORSO(["vest", "sash", "sashTail", "shawl", "skirt", "shoe"]), sleeveN: ["armN", "foreN"], sleeveF: ["armF", "foreF"], handN: "handN", handF: "handF" },
     hidden: [], order: ["backing", "shoe", "skirt", "vest", "sash", "sashTail", "handF", "sleeveF", "shawl", "handN", "sleeveN", "neck", "face"],
   },
 };
-for (const v of ["mouth", "embrace"]) RIG[v] = { ...RIG.tq, order: [...RIG.tq.order.filter((n) => n !== "collar"), ...(v === "mouth" ? [] : [])] };
+// hand to mouth: the near arm folded up (elbow low, wrist at the chin); the hand is drawn over the head. Arm round the child: the near arm
+// reaches across the body, the far arm hangs; both reuse the tq rig (same bones, torso, skirt) with joints read off their own drawings
+const TQ = RIG.tq;
+RIG.mouth = { ...TQ, jointsPx: { ...STAND, shoulderN: [260, 700], elbowN: [400, 970], wristN: [520, 690], shoulderF: [710, 720], elbowF: [750, 1090], wristF: [810, 1400] },
+  order: ["backing", "bootF", "bootN", "skirt", "vest", "sash", "sashTail", "handF", "sleeveF", "neck", "shawl", "sleeveN", "face", "handN"] };
+RIG.embrace = { ...TQ, jointsPx: { ...STAND, shoulderN: [390, 800], elbowN: [310, 1120], wristN: [500, 1330], shoulderF: [930, 740], elbowF: [890, 1100], wristF: [945, 1385] } };
 export const EXPR = {};
