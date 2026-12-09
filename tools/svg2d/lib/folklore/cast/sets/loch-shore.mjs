@@ -26,7 +26,7 @@
 //            Place a figure in the water at its surface y: further out = smaller y = smaller (A.water.scaleAt(y) = adult head px; a child multiplies by its ratio).
 // Light      lightAt(x, y, t, night) -> { moon, amber } 0..1 (moon = cool light from behind, amber = dusk horizon glow); figureFilter(x, y, t, night) -> a CSS filter string for an actor group
 // Layers     WebP in assets/folklore-sets/loch-shore/ (in git): sets/prep-loch-shore.sh builds them (deterministic; layers.json holds every box). The page must be allowed file:// images.
-// Living     moon glints (seeded dashes) twinkle on the track, 9 slow ring ripples, the water strips shift sideways, reeds bend (two clumps), the rowan sways a pixel or two, 5 clouds drift, stars
+// Living     travelling wave crests (150 seeded strokes drift with the wind, swell and fade; warm on the moon track), moon glints twinkle and drift on the track, 9 slow ring ripples, the water strips shift sideways, reeds bend (two clumps), the rowan sways a pixel or two, 5 clouds drift, stars
 //            are in the plate. All pure functions of t, seeded (mulberry32).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -84,7 +84,21 @@ function strips(name, cam, y0, y1, step, depth, off) {
   }
   return s;
 }
-const waterOff = (t) => (y) => { const u = uAtY(y), A_ = 0.5 + 2.3 * u; return A_ * (0.62 * Math.sin(2 * Math.PI * (y / 52 - 0.26 * t)) + 0.38 * Math.sin(2 * Math.PI * (y / 29 + 0.15 * t) + 1.3)); };
+const waterOff = (t) => (y) => { const u = uAtY(y), A_ = 1.2 + 4.2 * u; return A_ * (0.6 * Math.sin(2 * Math.PI * (y / (40 + 50 * u) - 0.45 * t)) + 0.4 * Math.sin(2 * Math.PI * (y / (22 + 26 * u) + 0.32 * t) + 1.3)); };
+// travelling wave crests (water must always visibly move, Jonny 9 Dec): seeded short light strokes that drift with the wind, swell and fade;
+// faster + bigger near the beach (perspective), warm on the moon track
+const WV = (() => { const r = rng(29); return Array.from({ length: 230 }, () => { const u = Math.pow(r(), 0.75); return { u, x0: r() * 1400, len: (16 + 80 * u) * (0.5 + r()), v: (6 + 30 * u) * (0.7 + 0.6 * r()), per: 2.4 + 3.2 * r(), ph: r(), o: 0.4 + 0.4 * r() }; }); })();
+function waveCrests(t, n, cx) {
+  let s = "";
+  for (const w of WV) {
+    const y = lerp(WT + 4, SHORE - 6, w.u), x = ((w.x0 + w.v * t) % 1400) - 160, ph = frac(t / w.per + w.ph), a = Math.sin(Math.PI * ph) ** 1.5;
+    if (a < 0.02) continue;
+    const onTrack = Math.exp(-(((x + w.len / 2 - A.water.track.x) / (60 + 260 * w.u)) ** 2)), L_ = w.len * (0.6 + 0.4 * a), hgt = (0.6 + 2.6 * w.u) * a;
+    const col = onTrack > 0.35 ? "#ffe9b8" : "#b4c8f4", o = w.o * a * (0.6 + 0.5 * onTrack + 0.2 * n);
+    s += `<g transform="${cx(dAtY(y))}"><path d="M${f1(x + 0.15 * L_)} ${f1(y + 1 + 1.6 * w.u)} q${f1(L_ * 0.35)} ${f1(hgt * 0.6)} ${f1(L_ * 0.7)} 0" fill="none" stroke="#0b1130" stroke-width="${f1(1 + 2.2 * w.u)}" stroke-linecap="round" opacity="${f3(Math.min(0.6, 0.8 * o))}"/><path d="M${f1(x)} ${f1(y)} q${f1(L_ / 2)} ${f1(-hgt)} ${f1(L_)} 0" fill="none" stroke="${col}" stroke-width="${f1(0.8 + 1.8 * w.u)}" stroke-linecap="round" opacity="${f3(Math.min(0.85, o))}" style="mix-blend-mode:screen"/></g>`;
+  }
+  return s;
+}
 // reeds / tree bend: 0 at the root y, grows to the tip like a bending stalk
 const bendOff = (rootY, topY, amp, t, ph, f1_ = 0.23) => (y) => { const u = clamp((rootY - y) / (rootY - topY)); return amp * Math.pow(u, 1.6) * (Math.sin(2 * Math.PI * f1_ * t + ph) + 0.35 * Math.sin(2 * Math.PI * f1_ * 2.3 * t + ph * 2.1)); };
 
@@ -115,7 +129,7 @@ export function lochShoreSet({ t = 0, cam = {}, night = 1 } = {}) {
   const gx = (y) => A.water.track.x;
   let gl = "", rp = "";
   for (const g of GL) { const y = lerp(WT + 6, SHORE - 14, g.u), tw = 0.5 + 0.5 * Math.sin(2 * Math.PI * g.f * t + g.p), o = g.o * (0.15 + 0.85 * tw) * (0.4 + 0.6 * n);
-    gl += `<g transform="${cx(dAtY(y))}"><ellipse cx="${f1(gx(y) + g.dx + 3 * Math.sin(2 * Math.PI * 0.11 * t + g.p))}" cy="${f1(y)}" rx="${f1(g.w / 2)}" ry="${f1(g.h)}" fill="url(#lw-glint)" opacity="${f3(o)}" style="mix-blend-mode:screen"/></g>`; }
+    gl += `<g transform="${cx(dAtY(y))}"><ellipse cx="${f1(gx(y) + g.dx + (4 + 10 * g.u) * Math.sin(2 * Math.PI * 0.23 * t + g.p))}" cy="${f1(y)}" rx="${f1(g.w / 2)}" ry="${f1(g.h)}" fill="url(#lw-glint)" opacity="${f3(o)}" style="mix-blend-mode:screen"/></g>`; }
   for (const r of RIP) { const ph = frac(t / r.per + r.ph), y = lerp(WT + 14, SHORE - 20, r.u), rx = r.rmax * (0.25 + 0.75 * ph), o = 0.34 * Math.sin(Math.PI * ph) ** 1.2 * (0.55 + 0.45 * n);
     rp += `<g transform="${cx(dAtY(y))}"><ellipse cx="${f1(r.x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(rx * 0.13)}" fill="none" stroke="#bcd0ff" stroke-width="${f1(1 + 1.4 * r.u)}" opacity="${f3(o)}"/></g>`; }
   const grade = `<g>
@@ -124,7 +138,7 @@ export function lochShoreSet({ t = 0, cam = {}, night = 1 } = {}) {
    <rect x="-40" y="0" width="${W + 80}" height="${f1(HORIZON)}" fill="#6a4aa0" opacity="${f3(0.2 * dusk)}" style="mix-blend-mode:screen"/>
    <rect x="-40" y="${f1(HORIZON - 260)}" width="${W + 80}" height="${f1(300)}" fill="url(#lw-hznight)" opacity="${f3(0.6 * n)}" style="mix-blend-mode:multiply"/>
    <rect x="-40" y="0" width="${W + 80}" height="${SHORE}" fill="#8da0d8" opacity="${f3(0.34 * n)}" style="mix-blend-mode:multiply"/></g>`;
-  back += gl + rp + grade;
+  back += gl + waveCrests(t, n, cx) + rp + grade;
   // beach = the actor plane
   const mid = `<g transform="${cx(DEPTH.beach)}">${img("beach")}</g>`;
   // front: reeds (two clumps bend with their own phase) + near shade
