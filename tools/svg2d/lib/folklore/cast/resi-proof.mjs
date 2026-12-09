@@ -1,34 +1,70 @@
-// Resi proof sheet: target crop | coded full figure | coded head close-up, 1600 x 1000 on the sheet's paper colour.
-//   node tools/svg2d/lib/folklore/cast/resi-proof.mjs [v7]   -> /mnt/project-files/base-folklore/resi-proof-<tag>.png
+// Resi proof sheet: her model sheet next to the traced + rigged Resi at the same scale, then her moving.
+//   node tools/svg2d/lib/folklore/cast/resi-proof.mjs [tag]   -> /mnt/project-files/base-folklore/resi-proof-<tag>.png
+// Rows: 1 turnaround (sheet above, coded below) | 2 action keys (sheet above, coded below) | 3 the four heads (sheet above,
+// coded below) | 4 walk cycle (8 phases) | 5 acting on the rig: blink, talk, reach, look down, wave, point, look up, from behind
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
-import { drawResi } from "./resi.mjs";
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { drawResi, walkPose } from "./resi.mjs";
+import { loadTraced } from "./traced.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
 
-const tag = process.argv[2] || "v7", DIR = "/mnt/project-files/base-folklore";
-// targets: the producer's model sheet (sheets/resi-sheet.png): three-quarter standing view and the first portrait (bottom left)
-const sheet = readFileSync(`${DIR}/sheets/resi-sheet.png`).toString("base64");
-const W = 1600, Ht = 1000;
-const T1 = { x: 540, y: 130, w: 160, h: 345 }, T2 = { x: 200, y: 770, w: 200, h: 254 };   // crops in sheet px (1536 x 1024)
-const th1 = 860, tw1 = Math.round(th1 * T1.w / T1.h), s1 = th1 / T1.h;                   // 3/4 target: 860 px tall
-const th2 = 500, tw2 = Math.round(th2 * T2.w / T2.h), s2 = th2 / T2.h;                   // portrait target: 560 px tall
-const crop = (T, s, x, y, id) => `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${T.w * s}" height="${T.h * s}"/></clipPath><g clip-path="url(#${id})"><image href="data:image/png;base64,${sheet}" x="${x - T.x * s}" y="${y - T.y * s}" width="${1536 * s}" height="${1024 * s}"/></g>`;
-const Hf = 820 / 4.8, fx = 575, fy = 930;                                       // full figure: 820 px tall
-const Hh = 270, px0 = 715;                                                      // head close-up at H 260, crop Y 4.77 ... 2.6
-const hOx = 1120 + 0.95 * Hh, hx0 = hOx - 0.6 * Hh, hTop = 130;
-const full = drawResi({ view: "full", x: fx, y: fy, H: Hf, id: "pf" });
-const head = drawResi({ view: "head", x: hx0, y: hTop, H: Hh, id: "ph" });
-const cropTop = hTop - 0.05 * Hh, cropH = 2.15 * Hh, cx0 = 1115;
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}">
-<rect width="${W}" height="${Ht}" fill="#fbe0bd"/>
-${crop(T1, s1, 10, 60, "t1")}${crop(T2, s2, px0, hTop - 0.05 * Hh, "t2")}
-<clipPath id="cl"><rect x="${cx0}" y="${cropTop}" width="${W - cx0}" height="${cropH}"/></clipPath>
-${full}
-<g clip-path="url(#cl)">${head}</g>
-</svg>`;
+const tag = process.argv[2] || "traced-v1", DIR = "/mnt/project-files/base-folklore", OUT = process.argv[3] || `${DIR}/resi-proof-${tag}.png`;
+const cfg = JSON.parse(readFileSync(new URL("./trace/resi-seeds.json", import.meta.url)));
+const TR = new URL("./trace/resi/", import.meta.url);
+const sheet = `file://${DIR}/sheets/resi-sheet-x4.png`;   // linked, not inlined (the x4 sheet is large); page loads from a file
+const PAPER = "#faede0", INK = "#6a3b2a";
+const W = 2400; let g = "", Y = 0;
+const label = (t, x, y, sz = 26) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="${sz}" fill="${INK}">${t}</text>`;
+// one sheet crop (box in sheet px) at scale s, placed at (x, y)
+const crop = (v, x, y, s, id) => { const [bx, by, bx1, by1] = cfg.views[v].box, w = (bx1 - bx) * s, h = (by1 - by) * s;
+  return { w, h, svg: `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})"><image href="${sheet}" x="${x - bx * s}" y="${y - by * s}" width="${1536 * s}" height="${1024 * s}"/></g>` }; };
+// the coded figure drawn where the sheet drew it: origin (x4 crop px) -> screen
+const coded = (v, x, y, s, pose = {}, id) => { const T = loadTraced(TR, v), view = /^p\d$/.test(v) ? "close" : v;
+  const expr = { p1: "smile", p2: "soft", p3: "worried", p4: "surprised" }[v];
+  return drawResi({ view, expr, x: x + (T.origin[0] / 4) * s, y: y + (T.origin[1] / 4) * s, H: (T.Hpx / 4) * s, pose, id }); };
+
+function pairRow(title, views, s, gap) {
+  g += label(title, 30, Y + 40); Y += 60;
+  let X = 30, hMax = 0; const top = Y;
+  for (const v of views) { const c = crop(v, X, top, s, "c" + v); g += c.svg; hMax = Math.max(hMax, c.h); X += c.w + gap; }
+  g += label("sheet", W - 130, top + 30, 20) + label("coded", W - 130, top + hMax + 40, 20);
+  X = 30;
+  for (const v of views) { const c = crop(v, X, top, s, "d" + v); g += coded(v, X, top + hMax + 10, s, {}, "k" + v); X += c.w + gap; }
+  Y = top + 2 * hMax + 30;
+  g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
+}
+pairRow("Turnaround: the sheet (top) and the coded Resi (bottom), same scale", ["front", "tq", "profile", "back"], 2.6, 160);
+pairRow("Action keys from the sheet", ["walk", "sit", "rope"], 2.2, 120);
+pairRow("Expressions: the sheet's four heads", ["p1", "p2", "p3", "p4"], 2.0, 120);
+
+// walk cycle
+g += label("Walk cycle on the walk key (8 phases, feet held on the floor)", 30, Y + 40); Y += 60;
+{ const H = 78, fy = Y + H * 4.5;
+  for (let i = 0; i < 8; i++) g += drawResi({ view: "walk", x: 170 + i * 280, y: fy, H, pose: walkPose(i / 8), id: "w" + i });
+  g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 30; }
+g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
+
+// acting on the rig
+g += label("Acting on the rig: blink, talk, reach, look down, wave, point, look up, from behind", 30, Y + 40); Y += 60;
+{ const H = 78, fy = Y + H * 4.9;
+  const acts = [["tq", { ground: true, blink: 1 }, "blink"], ["tq", { ground: true, mouth: 0.8 }, "talk"],
+    ["tq", { ground: true, armN: 70, foreN: 40, handN: 10, armF: -10, torso: 4, neck: 4 }, "reach"],
+    ["tq", { ground: true, neck: -10, head: -12, torso: -4 }, "look down"],
+    ["front", { ground: true, armF: 150, foreF: 25, over: ["sleeveF", "handF"], head: 6, mouth: 0.5 }, "wave"],
+    ["tq", { ground: true, armF: 80, foreF: 6, handF: -6, torso: -3, neck: -3 }, "point"],
+    ["profile", { ground: true, head: 14, neck: 6, armN: 20, foreN: 25 }, "look up"],
+    ["back", { ground: true, head: -8, braidN: 6, braidF: 6 }, "from behind"]];
+  acts.forEach(([v, p, t], i) => { g += drawResi({ view: v, x: 170 + i * 280, y: fy, H, pose: p, id: "a" + i }) + label(t, 110 + i * 280, fy + 34, 20); });
+  g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 50; }
+
+const Ht = Math.ceil(Y + 10);
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
 const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: W, height: Ht } });
-await pg.setContent(`<body style="margin:0">${svg}</body>`);
-await pg.screenshot({ path: `${DIR}/resi-proof-${tag}.png` });
+const tmp = mkdtempSync(`${tmpdir()}/resi-proof-`) + "/p.html";
+writeFileSync(tmp, `<body style="margin:0">${svg}</body>`);
+await pg.goto("file://" + tmp, { waitUntil: "load" });
+await pg.screenshot({ path: OUT });
 await b.close();
-console.log("wrote", `${DIR}/resi-proof-${tag}.png`);
+console.log("wrote", OUT, W + "x" + Ht);

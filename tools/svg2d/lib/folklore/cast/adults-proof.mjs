@@ -24,7 +24,7 @@ let body = "";
 for (const w of who) {
   const Ha = FIG / w.S, Hr = Ha * 0.93, Hh = 205;
   body += crop(w.n, w.T, w.x0 + 5, `t_${w.n}`, w.top * Ha / (w.T.floor - w.T.top)) + label(`${w.n} sheet 3/4`, w.x0 + 10) + label(`coded ${w.n} + Resi`, w.x0 + 340) + label("head", w.x0 + 790);
-  body += drawResi({ view: "full", x: w.x0 + 655, y: FLOOR, H: Hr, id: `r_${w.n}` });
+  body += drawResi({ view: "tq", x: w.x0 + 655, y: FLOOR, H: Hr, id: `r_${w.n}` });
   body += w.draw({ view: "full", x: w.x0 + 475, y: FLOOR, H: Ha, id: `f_${w.n}` });
   const hx = w.x0 + 772, hy = 175;
   body += `<clipPath id="hc_${w.n}"><rect x="${w.x0 + 715}" y="100" width="282" height="${(w.n === "papa" ? 2.3 : 2.05) * Hh + 100}"/></clipPath><g clip-path="url(#hc_${w.n})">${w.draw({ view: "head", x: hx, y: hy, H: Hh, id: `h_${w.n}` })}</g>`;
