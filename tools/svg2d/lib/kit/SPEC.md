@@ -52,6 +52,22 @@ Thigh = hip - knee, shin = knee - ankle (so the leg is straight at rest). Spine:
 forward. A board may pass its own set object with the same fields (a creature biped); widths for drawing (`armW` 0.36,
 `legW` 0.5, `neckW` 0.32, `torsoDepth` 0.55, in hh) are fields too, with these defaults.
 
+## Parametric bodies (9 Dec 2026, `bodyOf`; Jonny: "different body types, not just repetitions of 2-3")
+
+`bodyOf({ base = "lean", ...fields })` (skeleton.mjs) returns a frozen prop object any `prop` accepts (same spec, same object).
+Omitted field = the base's value; a given field is CLAMPED to `BODY_RANGE`, the range `node tools/svg2d/kit-bodysweep.mjs` proved
+(every move of moves.mjs at yaw 0/45/90, every 4th frame, armcheck + handcheck + legcheck + the foot kinds of contactcheck: no finding
+beyond 10 % over its limit that the base's same move does not have; bone-length kinds LEG_SHORT / LEG_LONG / ARM_SHORT / ARM_LONG are
+reported apart). Fields: `heads` (H, head heights), `legs` (hip / H), `torso` (shoulder / H), `shoulders` (half width), `waist` (half width),
+`hips` (bean width x of flush, <= 1), `arms` (x ua + fa), `hands`, `feet` (x), `chest` / `belly` (torsoDepth: the outline has one depth, so
+the larger of the two is drawn; `chestDepth` / `bellyDepth` are stored for a later split), `posture` (hunch deg), `shoulderRoll` (deg, added
+to hunch at 0.5), `limbs` (x armW and legW; `armW` / `legW` the widths themselves), `neck` (neckW), `neckLen`, `armSplit` (ua / fa),
+`legSplit` (thigh / shin), `headSize` (the head is always 1 hh, so a bigger head = the body shrinks by 1/headSize). Joints derive from H and
+the shares (head - neck >= 0.55). Presets: `lean` (= `talker`), `compact` (DESIGN-TALKER 1 and 5), six examples (tallThin, shortHeavy, broad,
+stoopedOld, petite, longLegs) and the folklore bases (`folkBroad`, `folkSlim`, `folkChild`, four test presets) via `folkloreSpec`
+(BASES-SPEC names -> fields; its header lists what has no kit equivalent). A new preset by name: `addBody(name, spec)`.
+`node tools/svg2d/kit-bodysweep.mjs --sheet` draws the presets front / three-quarter / profile.
+
 ## Decisions of 3 Dec 2026 (director, fix round 1)
 
 Elbow minimum bend 14 deg and `fitRoot` (the pelvis drops until no leg is past 0.985); pose field `twist` (chest yaw against the hips);
@@ -126,7 +142,7 @@ rises about the ball.
    - `bottom.taper: [hip, knee, ankle]` (A1, trousers only): leg widths as shares of legW (default 0.88, 0.8, 0.55; the Talker 0.88, 0.82, 0.74).
    - `skin.neckInk: true` (A4): the neck stroke takes `skin.line` and its shade `skin.skinShade` (default the kit shade); `skin.neckShade` = shade patch opacity (default 0.55, 0 = none).
    - mitten options (A5, mitten.mjs header): `handW` (every local x times it), `fingerLines` (0 default; 1 = the middle line only; 2+ = three; open / relax / point, k >= 130) with `fingerCol`, `clean`; `thumbSep` was already there.
-   - proportion set `talker` (7.5 heads, armW 0.34, legW 0.54, neckW 0.34, torsoDepth 0.5).
+   - proportion set `talker` = `lean` (9 Dec final: 7.5 heads, hip 3.9, armW 0.36, legW 0.62, neckW 0.34, torsoDepth 0.5); `compact` 7.15 heads (see Parametric bodies).
 
 **Logs (every draw, so every check works with no extra code):** `logArm` per arm (owner `${owner}.L` / `.R`, shoulder,
 elbow, wrist in px, headH = k, handLen = hand x k, sleeveW, cuff, glove, midX, side = true when |sin yaw| > 0.85,

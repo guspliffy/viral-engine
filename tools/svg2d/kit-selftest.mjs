@@ -605,7 +605,7 @@ const S = await import("./scenes/kit-moves.mjs");
   for (const [k, w, lw] of [[100, 2.5, 2], [300, 5.4, 3.3], [560, 6.5, 4.5]]) { drawFigure(clr, pose0, at0(k)); no(Math.abs(seen[k].w - w) < 0.2 && Math.abs(seen[k].lw - lw) < 0.01, `A3 k ${k}: outer ${seen[k].w.toFixed(2)} (want ${w}), inner ${seen[k].lw} (want ${lw})`); }
   // A1 trouser taper: the thigh root is legW * taper[0] wide (0.88 without the option)
   const hipHalf = (bt) => { drawFigure({ name: "t", prop: "talker", look: "oldcel", skin: { ...DEMO, over: undefined, bottom: bt } }, pose0, at0(200)); return JOINTS.hips[0].startHalf / 200; };
-  no(Math.abs(hipHalf({ kind: "trousers", col: "#555" }) - 0.54 * 0.88 / 2) < 1e-9 && Math.abs(hipHalf({ kind: "trousers", col: "#555", taper: [0.7, 0.6, 0.5] }) - 0.54 * 0.7 / 2) < 1e-9, "A1 bottom.taper hip width");
+  no(Math.abs(hipHalf({ kind: "trousers", col: "#555" }) - 0.62 * 0.88 / 2) < 1e-9 && Math.abs(hipHalf({ kind: "trousers", col: "#555", taper: [0.7, 0.6, 0.5] }) - 0.62 * 0.7 / 2) < 1e-9, "A1 bottom.taper hip width");
   const legSvg = (bt) => drawFigure({ name: "t", prop: "talker", look: "oldcel", skin: { ...DEMO, over: undefined, bottom: bt } }, pose0, at0(200));
   no(legSvg({ kind: "trousers", col: "#555", taper: [0.88, 0.8, 0.55] }) === legSvg({ kind: "trousers", col: "#555" }) && legSvg({ kind: "trousers", col: "#555", taper: [0.88, 0.82, 0.74] }) !== legSvg({ kind: "trousers", col: "#555" }), "A1 taper: the default values reproduce the old leg, other values change it");
   // A4 neck line colour + shade tone + shade opacity
@@ -624,10 +624,43 @@ const S = await import("./scenes/kit-moves.mjs");
   for (const p of ["grip", "hold", "thumbup", "pinch"]) no(pc({ pose: p, fingerLines: 1 }) === pc({ pose: p }), "A5 no finger line on " + p);
   no(mm_({ clean: true }) !== w1 && mm_({ clean: true }) === mm_({ clean: true }), "A2 mitten clean");
   // the Talker set
-  const T = propOf("talker"); no(T.H === 7.5 && T.hip === 4.0 && T.neck === 6.38 && T.hand === 0.7 && T.armW === 0.34 && T.legW === 0.54 && T.neckW === 0.34 && T.torsoDepth === 0.5 && Math.abs(T.waistUp - 0.7) < 1e-9, "talker set");
+  const T = propOf("talker"); no(PROPS.talker === PROPS.lean && T.H === 7.5 && T.hip === 3.9 && T.neck === 6.3 && T.hand === 0.7 && T.armW === 0.36 && T.legW === 0.62 && T.neckW === 0.34 && T.torsoDepth === 0.5 && Math.abs(T.waistUp - 0.7) < 1e-9, "talker set = the lean base (9 Dec: DESIGN-TALKER 1 final numbers)");
   no(!drawFigure({ name: "t", prop: "talker", look: "oldcel", skin: MANNEQUIN }, walk(0.4, { gait: "quiet", steps: 3 }, "talker"), at0(176)).includes("NaN"), "talker walks");
   console.log(`6 talker kit options (A1 taper, A2 clean ink, A3 px cap, A4 neck, A5 mitten + finger line, talker set) ${bad ? "FAIL" : "ok"}`); ok(bad === 0, "talker kit options");
 }
+
+// ---- 7. parametric bodies (9 Dec 2026, skeleton.mjs bodyOf; the ranges themselves are proven by kit-bodysweep.mjs, not here)
+{
+  const { bodyOf, BODY_RANGE, BODY_SPECS, addBody } = await import("./lib/kit/skeleton.mjs");
+  let bad = 0; const no = (c, m) => { if (!c) { bad++; console.log("  bodyOf: " + m); } };
+  // bodyOf({}) = the lean base; bodyOf({ base }) = that set's own joints (every field of the derived set), for sets of every era
+  for (const nm of ["lean", "compact", "adult", "woman", "hag", "slim", "tall", "mike", "mikeBig", "tony", "fruit"]) {
+    const a = propOf(nm), b = propOf(bodyOf({ base: nm })); const diff = Object.keys(a).filter((k) => Math.abs(a[k] - b[k]) > 1e-9 || (typeof a[k] !== typeof b[k]));
+    no(diff.length === 0, `bodyOf({ base: ${nm} }) differs from the set in ${diff.join(", ")}`);
+  }
+  no(bodyOf({}) === bodyOf({ base: "lean" }) && propOf(bodyOf({})).hip === PROPS.lean.hip, "bodyOf({}) is the lean base");
+  no(PROPS.talker === PROPS.lean && PROPS.lean.hip === 3.9 && PROPS.compact.H === 7.15 && PROPS.compact.legW === 0.72 && PROPS.compact.torsoDepth === 0.58, "presets lean / compact / talker alias");
+  // deterministic: the same spec (key order aside) is the same frozen object; a changed field is a different one
+  const sp = { heads: 6.5, legs: 0.5, belly: 0.8, posture: 10 };
+  no(bodyOf(sp) === bodyOf({ posture: 10, belly: 0.8, legs: 0.5, heads: 6.5 }) && bodyOf(sp) !== bodyOf({ ...sp, heads: 6.6 }) && Object.isFrozen(bodyOf(sp)), "same spec, same object");
+  // clamps: every field, far below and far above, lands on the range ends (and a NaN / unknown field throws)
+  for (const [k, [lo, hi]] of Object.entries(BODY_RANGE)) no(JSON.stringify(bodyOf({ [k]: -99 })) === JSON.stringify(bodyOf({ [k]: lo })) && JSON.stringify(bodyOf({ [k]: 99 })) === JSON.stringify(bodyOf({ [k]: hi })) && JSON.stringify(bodyOf({ [k]: lo })) !== JSON.stringify(bodyOf({ [k]: hi })), `${k} clamps to ${lo}-${hi}`);
+  no(bodyOf({ heads: 99 }).H === BODY_RANGE.heads[1] && bodyOf({ legs: 0 }).hip === r4(BODY_RANGE.legs[0] * 7.5) && bodyOf({ posture: 99 }).hunch === BODY_RANGE.posture[1] && bodyOf({ limbs: 9 }).legW === r4(0.62 * BODY_RANGE.limbs[1]), "clamp values");
+  let thrown = 0; for (const x of [{ foo: 1 }, { heads: NaN }, { base: "nope" }]) try { bodyOf(x); } catch { thrown++; } no(thrown === 3, "unknown field, NaN and unknown base throw");
+  // derived joints are consistent for 200 seeded specs: hip < knee > ankle order, thigh / shin = legSplit, neck above the shoulder, head 0.55 above the neck at least, waist under the shoulder, bones fixed through a walk
+  let a = 4242; const R = () => { a = (Math.imul(a, 1664525) + 1013904223) >>> 0; return a / 4294967296; };
+  for (let i = 0; i < 200; i++) {
+    const spec = Object.fromEntries(Object.entries(BODY_RANGE).filter(() => R() < 0.6).map(([k, [lo, hi]]) => [k, lo + R() * (hi - lo)])), P = propOf(bodyOf({ base: i % 2 ? "compact" : "lean", ...spec }));
+    const ok1 = P.ankle < P.knee && P.knee < P.hip && P.hip < P.waistH && P.waistH < P.shoulder && P.shoulder < P.neck && P.head - P.neck >= 0.55 - 1e-9 && P.head < P.H && P.hipX > 0.05 && (spec.legSplit == null || Math.abs(P.thigh / P.shin - Math.min(1.25, Math.max(0.9, spec.legSplit))) < 2e-3) && (spec.legs == null || Math.abs(P.hip / P.H - spec.legs) < 1e-3);
+    no(ok1, `joints of spec ${JSON.stringify(spec)}`);
+    if (i % 20 === 0) { const B7 = bodyOf({ base: i % 2 ? "compact" : "lean", ...spec }); for (let j = 0; j <= 12; j++) { const { J } = solve(walk(j / 6, { gait: "quiet", steps: 3 }, B7), B7); for (const S of ["L", "R"]) no(Math.abs(dist3(J["hip" + S], J["knee" + S]) - P.thigh) < 0.005 * P.thigh && Math.abs(dist3(J["elbow" + S], J["wrist" + S]) - P.fa) < 0.005 * P.fa, "bones fixed in a walk"); } }
+  }
+  // the six examples (and the folklore presets added later by name) are registered, distinct, and inside the ranges by construction
+  no(Object.keys(BODY_SPECS).length >= 6 && new Set(Object.keys(BODY_SPECS).map((k) => JSON.stringify(PROPS[k]))).size === Object.keys(BODY_SPECS).length && ["tallThin", "shortHeavy", "broad", "stoopedOld", "petite", "longLegs", "folkBroad", "folkChild"].every((k) => PROPS[k]), "example + folklore bodies registered, distinct");
+  let dup = 0; try { addBody("adult", {}); } catch { dup++; } no(dup === 1, "addBody never overwrites a set"); 
+  console.log(`7 bodyOf: base equality (11 sets), memo, ${Object.keys(BODY_RANGE).length} clamps, 200 seeded specs, presets ${bad ? "FAIL" : "ok"}`); ok(bad === 0, "bodyOf guards");
+}
+function r4(v) { return Math.round(v * 1e4) / 1e4; }
 
 // ---- 4. the checks: 0 WARN, except what is right on purpose (shot id: why)
 const EXPECTED = {
