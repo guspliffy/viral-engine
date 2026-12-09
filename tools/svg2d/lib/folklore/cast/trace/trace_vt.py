@@ -107,7 +107,10 @@ chin = crown + Hpx
 bootIds = [names.index(n) + 2 for n in names if n.startswith("boot")]
 if bootIds:
     sole = np.nonzero(np.isin(ws1, bootIds))[0].max()
-    lx = np.nonzero(np.isin(ws1, [names.index(n) + 2 for n in names if n.startswith("leg")]) & (np.arange(h)[:, None] > sole - 0.9 * Hpx))[1]; cx = (lx.min() + lx.max()) / 2
+    legIds = [names.index(n) + 2 for n in names if n.startswith("leg")]
+    if legIds: lx = np.nonzero(np.isin(ws1, legIds) & (np.arange(h)[:, None] > sole - 0.9 * Hpx))[1]
+    else: lx = np.nonzero(np.isin(ws1, bootIds) & (np.arange(h)[:, None] > sole - 0.9 * Hpx) & (np.arange(h)[:, None] < sole - 0.3 * Hpx))[1]   # no leg above the boots (skirt to the boot top): the boot shafts
+    cx = (lx.min() + lx.max()) / 2
 else:
     sole = chin; cx = float(fx[fy >= chin - 2].mean())
 cx = V.get("cx", cx)
@@ -317,4 +320,7 @@ if len(sys.argv) > 4:
         if owner[r] == 0:
             ys_, xs_ = np.nonzero(comp == r)
             if len(ys_) > 120: vis[comp == r] = (255, 0, 255); cv2.putText(vis, str(r), (int(xs_.mean()) - 8, int(ys_.mean()) + 4), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (0, 0, 0), 1)
+    for k, n in enumerate(names):   # part names on the debug image
+        ys_, xs_ = np.nonzero(ws == k + 2)
+        if len(ys_): cv2.putText(vis, n, (int(xs_.mean()) - 20, int(ys_.mean())), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
     cv2.imwrite(sys.argv[4], vis)
