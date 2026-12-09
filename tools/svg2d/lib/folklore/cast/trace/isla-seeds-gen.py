@@ -131,6 +131,25 @@ if "--redfix" in sys.argv:
     for n in V:
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "isla", n + ".json.gz")
         d = json.load(gzip.open(f)); ch = 0
+        # the hat: every mid / dark red variant of cap and hair (the mottled blotch on the crown) takes the hat's main red (sheet: even red fill)
+        hatred = lambda c: int(c[1:3], 16) > 120 and int(c[1:3], 16) > 2.2 * int(c[3:5], 16) and int(c[5:7], 16) < 90
+        if "cap" in d["parts"]:
+            ar = {}
+            for p in d["parts"]["cap"]["paths"]:
+                nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", p["d"])]; xs, ys = nums[0::2], nums[1::2]
+                if xs and hatred(p["fill"]): ar[p["fill"]] = ar.get(p["fill"], 0) + (max(xs) - min(xs)) * (max(ys) - min(ys))
+            if ar:
+                hat = max(ar, key=ar.get)
+                for pn in ("cap", "hair"):
+                    for p in d["parts"].get(pn, {"paths": []})["paths"]:
+                        c_ = p["fill"]; r_, g_, b_ = (int(c_[i:i + 2], 16) for i in (1, 3, 5))
+                        if c_ != hat and (hatred(c_) or (pn == "cap" and lum_(c_) >= 20 and r_ > 1.5 * g_ and b_ < 70)): p["fill"] = hat; ch += 1   # dark rib / shade scraps too: the ribs part (isla-ribs.py) draws the ribs solid
+        if n[0] == "p" and "face" in d["parts"] and "cap" in d["parts"]:   # mouth-coloured scraps of the face part up on the crown (the p4 / p2 / p3 blotch): hat red
+            hat_ = max((p_ for p_ in d["parts"]["cap"]["paths"] if hatred(p_["fill"])), key=lambda p_: len(p_["d"]))["fill"]
+            for p in d["parts"]["face"]["paths"]:
+                nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", p["d"])]; ys = nums[1::2]
+                r_, g_ = int(p["fill"][1:3], 16), int(p["fill"][3:5], 16)
+                if ys and min(ys) > 800 and r_ > 120 and r_ > 1.8 * g_ and (r_ < 200 or g_ < 120): p["fill"] = hat_; ch += 1
         for pn, P in d["parts"].items():
             if pn.startswith("hand"):   # wool-coloured scraps inside a hand (the far cuff / hem seen past the fingers) take the skin colour
                 sk = {}

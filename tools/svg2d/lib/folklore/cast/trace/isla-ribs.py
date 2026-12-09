@@ -55,6 +55,13 @@ def ribs(name):
     nC, lb, st, _ = cv2.connectedComponentsWithStats(rib, connectivity=8)
     for i in range(1, nC):
         if st[i, 4] < 40: rib[lb == i] = 0
+    # fat dark blobs (the hat's shadow side, the dark crown patch) are shading, not ribs: drop what an opening by a disc survives in
+    k_ = int(V.get("ribThick", 11)); thick = cv2.morphologyEx(rib, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_, k_)))
+    rib[cv2.dilate(thick, np.ones((5, 5), np.uint8)) > 0] = 0
+    nC, lb, st, _ = cv2.connectedComponentsWithStats(rib, connectivity=8)
+    for i in range(1, nC):
+        if st[i, 4] < 40: rib[lb == i] = 0
+    if os.environ.get("RIBDBG"): cv2.imwrite(os.environ["RIBDBG"] + "/rib-" + name + ".png", np.hstack([img, cv2.cvtColor(rib * 255, cv2.COLOR_GRAY2BGR)]))
     rib = cv2.dilate(rib, np.ones((2, 2), np.uint8))
     rib &= inner.astype(np.uint8) | cv2.dilate(inner.astype(np.uint8), np.ones((3, 3), np.uint8))
     f = os.path.join(HERE, "isla", name + ".json.gz"); d = json.load(gzip.open(f))
@@ -75,4 +82,5 @@ def ribs(name):
     if "ribs" not in d["order"]: d["order"].insert(d["order"].index("hair") + 1 if "hair" in d["order"] else len(d["order"]), "ribs")
     with gzip.open(f, "wt") as o: json.dump(d, o, separators=(",", ":"))
     print(name, "ribs", len(paths), "paths", int(rib.sum()), "px")
-for v in (sys.argv[1:] or ["front", "tq", "profile", "back", "clap", "runA", "runB", "p1", "p2", "p3", "p4"]): ribs(v)
+if __name__ == "__main__":
+    for v in (sys.argv[1:] or ["front", "tq", "profile", "back", "clap", "runA", "runB", "p1", "p2", "p3", "p4"]): ribs(v)
