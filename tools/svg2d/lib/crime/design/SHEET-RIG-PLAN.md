@@ -77,3 +77,12 @@ the sheet rig's named poses and prop-driven grips, not the kit move library, so 
 2. a new base sheet (made in Codex in the same style, Jonny's standing OK) for a truly different build (heavy-set,
    elderly/stooped, short, tall), measured like lean and compact.
 bodyOf stays in the kit for kit-drawn figures with its narrow proven range.
+
+## Identity bodies (decision 9 Dec, after actors-vs-sheets-v2)
+
+Talker and Teller on the lean/compact base bodies plus an identity layer do not match their own sheets: the base
+suits differ (Talker's sheet jacket is buttoned single-breasted with pocket flaps and a small shirt V; Teller wears a
+red-brown vest with a belt band, cream blouse sleeves, high-waisted pleated grey-brown trousers and flats).
+So each identity's full body is measured from its OWN sheet views (front, 3/4, profile, back) with sheetmeasure.py,
+exactly like lean and compact, into sheets/talker-body.json and teller-body.json, and the traced head goes on top.
+lean and compact stay the generic base bodies for new characters (scaled, recoloured, new heads).
