@@ -26,8 +26,8 @@ started with. A finding that would also help folklore (limbs, props, cuts, light
 - Curiosity chain: every answer opens a bigger question; a new hope or twist about every 10 s; say what is unknown;
   every strange thing pays off or goes, and something hidden early returns in the last shot.
 - The danger never leaves: every line in the first 8 s raises the threat; the victim known by 20 s; a second hook at
-  10-20 s; after the turn a live danger sign in every shot (the danger real and close to a person, as a sign or a shadow
-  when it can't be shown directly); at the climax it reaches the hero.
+  10-20 s; the danger real and close to a person and shown in more shots (as a sign or a shadow when it can't be
+  shown directly), after the turn in every shot; at the climax it reaches the hero.
 - Tension rhythm: 2-3 calm beats (1.5-3 s) right before big hits, never two calm beats in a row, every calm beat
   builds tension, no hold over 2.5 s.
 - Image ladder: 8-10 signature images with one moment worth sending; the strongest 2-3 in the first 10 s, one just
@@ -42,8 +42,8 @@ started with. A finding that would also help folklore (limbs, props, cuts, light
 - Frame 0: one strong, slightly weird, scary image, readable by 1 s, subject at least 1/4 of the frame height
   (480-520 px), moving from 0.3-0.8 s (travels 150 px+ in 1.8 s), never frozen.
 - First words: by ~3 s they name what the picture shows plus a hidden fact or a command on a power word (Never, Not,
-  Don't); no number in the first line, the command before any question; no line explains, show it working. The hook
-  works cold (common knowledge an act nearly everyone does).
+  Don't); no number in the first line, the command before any question; no opening line explains the rule, show it
+  working. The hook works cold: common knowledge, a moment nearly everyone knows (a noise outside while you sleep).
 - Name, place, date or backstory before 10 s only as captions or lines over the threat, never as a stop
   (`node tools/svg2d/hookcheck.mjs` on the script). No lettering of ours burned in; no banner, no title card.
 

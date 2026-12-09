@@ -45,8 +45,8 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
 - Frame 0: one strong, slightly weird image, readable by 1 s, subject at least 1/4 of the frame height (480-520 px),
   moving from 0.3-0.8 s (travels 150 px+ in 1.8 s), never frozen.
 - First words: open on the threat and its name; by ~3 s the words name what the picture shows plus a command on a
-  power word (Never, Not, Don't); no number in the first line, the command before any question; no line explains the
-  rule, show it working. The hook works cold (common knowledge, ideally aimed at "you"); nothing between the hook and
+  power word (Never, Not, Don't); no number in the first line, the command before any question; no opening line explains
+  the rule, show it working. The hook works cold (common knowledge, ideally aimed at "you"); nothing between the hook and
   the threat.
 - No place, date or backstory before 10 s unless it plays over the threat (`node tools/svg2d/hookcheck.mjs` on the
   script). No lettering of ours burned in; no banner, no title card.

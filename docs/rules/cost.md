@@ -23,13 +23,15 @@ for a video). These caps change only at a channel review (`docs/rules/workflow.m
    limit. Exempt: files on the brief's READ line, Fable (`creative-director`), the `reviewer`, helpers.
 4. **Small images.** Over 1200 px long edge refused (`node tools/preview.mjs <img> --max 1200`; for detail crop the
    cell); Fable and the reviewer 1600 px. Computed checks first; builders look at their own sheet once; the director
-   one 1200 px sheet a part.
+   one 1200 px overview sheet per batch or part, and only the cells a decision needs.
 5. **Foreground waves of up to 6**, all in ONE message: one wake with all reports. A finished builder is not resumed
    after 5 minutes idle: a fresh one gets its LEARNED bullets.
 6. **The PART is the unit** of the board: one spec file per part (max 40 KB), one wave, one Sol run, one fresh fix
    batch grouped by slice file, then commit, push, 10 lines in `HANDOFF.md` (`cards/board.md`).
 7. **One round ladder.** Per design subject one build + at most one more round before the Fable check (round 2 with
-   MEASURED targets, `tools/svg2d/solcheck.mjs` numbers); after the check one fix round; an item a Sonnet builder
+   MEASURED targets from Sol's sheet: sizes, ratios, hex, line weight, `tools/svg2d/solcheck.mjs` numbers); after the
+   check one fix round (and in T3 one fix batch per part): one pass, a second only for blocking glitches by a fresh
+   builder with the first one's LEARNED bullets, no item cap; an item a Sonnet builder
    failed twice goes to ONE Opus builder, then a staging workaround or a named departure on Jonny's draft card. Each
    item PASS or OPEN with its WAS/NOW sheet; never a silent known glitch. CLAUDE.md's 3 check-fix rounds per item
    stay the hard limit.
@@ -38,7 +40,7 @@ for a video). These caps change only at a channel review (`docs/rules/workflow.m
 
 ## Roles and models
 
-- The thread (Opus) decides and reviews; Opus `helper` agents write specs in parts of ~300 lines; Fable
+- The thread (Opus) decides, reviews and writes Jonny's cards; only the thread writes `HANDOFF.md` and `NOTES.md`; Opus `helper` agents write specs in parts of ~300 lines; Fable
   (`creative-director`, high) designs people and creatures and does the one check; Sonnet `builder` agents write all
   code from a filled spec and never choose staging, camera, acting or timing (a builder that would guess reports
   BLOCKED); the `clerk` (Sonnet, medium) does chores. Never a general-purpose agent.
