@@ -2,24 +2,7 @@
 // traced sheet (trace/resi/<view>.json "limbs"), bones, and which bone moves each traced part.
 // Bone names are the same in every view: N = the near / screen-left limb, F = the far / screen-right one. The profile
 // sheet draws one arm and one leg, so its far limbs are clones of the near ones, drawn behind and a little darker.
-const BONES = {
-  pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"],
-  thighN: ["pelvis", "hipN"], shinN: ["thighN", "kneeN"], footN: ["shinN", "ankleN"],
-  thighF: ["pelvis", "hipF"], shinF: ["thighF", "kneeF"], footF: ["shinF", "ankleF"],
-  armN: ["torso", "shoulderN"], foreN: ["armN", "elbowN"], handN: ["foreN", "wristN"],
-  armF: ["torso", "shoulderF"], foreF: ["armF", "elbowF"], handF: ["foreF", "wristF"],
-  braidN: ["head", "braidN"], braidF: ["head", "braidF"], capeN: ["torso", "capeN"], capeF: ["torso", "capeF"],
-};
-// hanging and draped parts: braids swing from the nape, the cape flutters from the shoulders, the tunic hem follows
-// the thighs (sitting, striding); y0 = where the part stops following its parent, y1 = where it fully follows its bone
-const DANGLE = (b, y0, y1, pa = "head") => ({ dangle: [pa, b], y0, y1 });
-const SKIRT = (y0 = 2.0, y1 = 1.62, k = 0.6) => ({ skirt: ["torso", "thighN", "thighF"], y0, y1, k });
-const LIMBS = {
-  sleeveN: ["armN", "foreN"], sleeveF: ["armF", "foreF"], handN: "handN", handF: "handF",
-  legN: ["thighN", "shinN"], legF: ["thighF", "shinF"], bootN: "footN", bootF: "footF",
-};
-const HEAD = (parts) => Object.fromEntries(parts.map((p) => [p, "head"]));
-const TORSO = (parts) => Object.fromEntries(["backing", ...parts].map((p) => [p, "torso"]));
+import { BONES, LIMBS, HEAD, TORSO, DANGLE, SKIRT } from "./rig.mjs";
 const mirror = (j) => Object.fromEntries(Object.entries(j).map(([k, [x, y]]) => [k.endsWith("N") ? k.slice(0, -1) + "F" : k.endsWith("F") ? k.slice(0, -1) + "N" : k, [-x, y]]));
 const FRONT_J = {
   root: [0, 1.95], chest: [0, 2.9], neck: [0, 3.6], head: [0, 3.76],

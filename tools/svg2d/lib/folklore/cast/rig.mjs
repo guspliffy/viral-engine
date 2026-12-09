@@ -43,3 +43,23 @@ export function solve(R, pose = {}) {
   }
   return { bone: T, parts, joint: (j, b) => T[b](R.joints[j]) };
 }
+
+// building blocks for a character rig (resi-rig.mjs is the worked example)
+export const BONES = {
+  pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"],
+  thighN: ["pelvis", "hipN"], shinN: ["thighN", "kneeN"], footN: ["shinN", "ankleN"],
+  thighF: ["pelvis", "hipF"], shinF: ["thighF", "kneeF"], footF: ["shinF", "ankleF"],
+  armN: ["torso", "shoulderN"], foreN: ["armN", "elbowN"], handN: ["foreN", "wristN"],
+  armF: ["torso", "shoulderF"], foreF: ["armF", "elbowF"], handF: ["foreF", "wristF"],
+  braidN: ["head", "braidN"], braidF: ["head", "braidF"], capeN: ["torso", "capeN"], capeF: ["torso", "capeF"],
+};
+// hanging and draped parts: braids swing from the nape, the cape flutters from the shoulders, the tunic hem follows
+// the thighs (sitting, striding); y0 = where the part stops following its parent, y1 = where it fully follows its bone
+export const DANGLE = (b, y0, y1, pa = "head") => ({ dangle: [pa, b], y0, y1 });
+export const SKIRT = (y0 = 2.0, y1 = 1.62, k = 0.6) => ({ skirt: ["torso", "thighN", "thighF"], y0, y1, k });
+export const LIMBS = {
+  sleeveN: ["armN", "foreN"], sleeveF: ["armF", "foreF"], handN: "handN", handF: "handF",
+  legN: ["thighN", "shinN"], legF: ["thighF", "shinF"], bootN: "footN", bootF: "footF",
+};
+export const HEAD = (parts) => Object.fromEntries(parts.map((p) => [p, "head"]));
+export const TORSO = (parts) => Object.fromEntries(["backing", ...parts].map((p) => [p, "torso"]));
