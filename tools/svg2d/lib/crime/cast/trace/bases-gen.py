@@ -118,6 +118,19 @@ def crime_cap(mask, rmax):
     dist, li = cv2.distanceTransformWithLabels((~sk).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
     rad = np.zeros(li.max() + 1, np.float32); rad[li[sk]] = np.minimum(D[sk], rmax)
     return mask & (dist <= rad[li] + 0.5)
+def crime_creases(lab_, cols, K, m, n, V):
+    # the trouser creases, seat marks and centre seam (the interior lines of a leg: further than 5 px from the part's own edge) are drawn as the sheet draws them: one thin stroke,
+    # in a faint tone (the line colour 45 % over the cloth), at the stroke's own width (the link step of the line mask joins a dashed crease into one stroke)
+    if not V.get('creaseTint') or not n.startswith('leg'): return lab_, cols
+    ln = (lab_ == 0) & (m > 0); inner = _edt(m > 0) > 5
+    cr = ln & inner
+    if not cr.any(): return lab_, cols
+    fillm = (lab_ > 0) & (lab_ < K) & (m > 0)
+    if not fillm.any(): return lab_, cols
+    main = np.bincount(lab_[fillm]).argmax(); t = V['creaseTint']
+    col = np.round(np.array(V.get('lineRGB', [58, 44, 38])[::-1], float) * t + cols[main].astype(float) * (1 - t)).astype(np.uint8)
+    lab_ = lab_.copy(); lab_[cr & ((lab_ == 0) | (lab_ < K))] = len(cols)
+    return lab_, np.vstack([cols, col[None, :]])
 def crime_underlay(mm, paths, T):
     # the flat paths of one part abut exactly; drawn small their seams let the page show through as pale hairlines (along every crease and fill edge). One flat shape of the
     # part's main fill under all of them (its mask eroded 3 px, so it stays inside the outline) closes the seams.
@@ -126,7 +139,13 @@ def crime_underlay(mm, paths, T):
         xs = [v for c in q["d"] for v in c[1::2]]; ys = [v for c in q["d"] for v in c[2::2]]
         if not xs: continue
         col = q["fill"]; lum = 0.299 * int(col[1:3], 16) + 0.587 * int(col[3:5], 16) + 0.114 * int(col[5:7], 16)
-        a = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        a = 0.0   # true area (shoelace per sub-path, holes subtract): a thin crease network spanning a leg has a big bounding box but no area
+        sp, cur = [], []
+        for cm in q["d"]:
+            if cm[0] == "M" and cur: sp.append(cur); cur = []
+            if cm[0] != "Z": cur.append((cm[-2], cm[-1]))
+        if cur: sp.append(cur)
+        a = abs(sum(sum(c[i][0] * c[(i + 1) % len(c)][1] - c[(i + 1) % len(c)][0] * c[i][1] for i in range(len(c))) / 2 for c in sp))
         if lum > 60 and a > ba: best, ba = col, a
     if best is None: return []
     er = cv2.erode((mm > 0).astype(np.uint8), _ell(7))
@@ -152,6 +171,12 @@ def crime_line_apply(lab_, m, ext, LM, K, rmax=2.6, rpart=None):
     return lab_
 """
 def line_patch(code):
+    a0 = 'bg = np.linalg.norm(lab - bgc, axis=2) < V.get("bgTol", 16)\n'
+    assert code.count(a0) == 1
+    code = code.replace(a0, a0 + (
+        "for _poly in V.get('bgKeep', []):   # a cream collar or cuff next to the paper: inside the polygon only a pixel this close to the paper (LAB 3) is paper\n"
+        "    _pm = np.zeros(bg.shape, np.uint8); cv2.fillPoly(_pm, [np.int32(_poly)], 1)\n"
+        "    bg = np.where(_pm > 0, np.linalg.norm(lab - bgc, axis=2) < 5, bg)\n"))
     a1 = "bgNear = cv2.dilate(bg.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0\n"
     assert code.count(a1) == 1
     code = code.replace(a1, a1 + (
@@ -161,7 +186,8 @@ def line_patch(code):
         "    LMASK = crime_line_mask(L, bg, (A_ < -2.5) & (B_ < -1.5) & (L > V.get('inkCore', 15)), V['lineMask'])\n"))
     a2 = '    isLine = lum[srt[0]] < V.get("lineLum", 70)\n'
     assert code.count(a2) == 1
-    code = code.replace(a2, a2 + "    if LMASK is not None and isLine: lab_ = crime_line_apply(lab_, m, ext, LMASK, K, V['lineMask'].get('rmax', 2.6), V.get('lineRmaxPart', {}).get(n))\n")
+    code = code.replace(a2, a2 + "    if LMASK is not None and isLine: lab_ = crime_line_apply(lab_, m, ext, LMASK, K, V['lineMask'].get('rmax', 2.6), V.get('lineRmaxPart', {}).get(n))\n"
+                        "    if LMASK is not None and isLine: lab_, cols = crime_creases(lab_, cols, K, m, n, V)\n")
     a3 = "        ext = (hull > 0) & occ\n"
     assert code.count(a3) == 1
     code = code.replace(a3, a3 + "        if n in V.get('underSpan', []): ext &= crime_span_clip(m > 0, occ)\n")
@@ -314,28 +340,28 @@ def keys_lean(K):
         ["legF", "bootF", "legN", "bootN", "handF", "jacket", "sleeveN", "envelope", "handN", "neck", "collar", "ear", "face"], under=dict(jacket=["sleeveN", "handN"]))
     WO = ["void", "legF", "bootF", "legN", "bootN", "sleeveF", "handF", "jacket", "sleeveN", "handN", "neck", "collar", "ear", "face"]
     K["walk1"] = kv("lean", "walk1", 640, 290, dict(
-        face=[[780, 160], [700, 100], [860, 260]], ear=[[700, 230]], neck=[[780, 350]], collar=[[730, 400], [800, 470], [820, 560]],
+        face=[[780, 160], [700, 100], [860, 260]], ear=[[700, 230]], neck=[[780, 350], [690, 360], [730, 352], [710, 375], [745, 370]], collar=[[730, 400], [800, 470], [820, 560], [670, 388], [705, 408], [740, 432], [770, 458], [790, 472]],
         jacket=[[500, 700], [560, 900], [700, 900], [640, 1050], [820, 720], [500, 1100], [700, 1170], [660, 980]],
         sleeveN=[[380, 1000], [300, 900], [460, 700], [330, 1090]], handN=[[300, 1250], [260, 1300], [240, 1280]],
         sleeveF=[[900, 880], [1000, 950], [1060, 1000]], handF=[[1150, 1020], [1200, 1060], [1170, 1100], [1100, 1050]],
         legN=[[400, 1700], [300, 1900], [500, 1400]], legF=[[820, 1350], [950, 1700], [1050, 1950]],
         bootN=[[100, 2100], [200, 2200]], bootF=[[1130, 2150], [1250, 2060], [1050, 2140]]), WO, under=UJ)
     K["walk2"] = kv("lean", "walk2", 600, 290, dict(
-        face=[[780, 170], [700, 100], [860, 280]], ear=[[705, 240]], neck=[[790, 360]], collar=[[730, 410], [790, 480], [810, 560]],
+        face=[[780, 170], [700, 100], [860, 280]], ear=[[705, 240]], neck=[[790, 360], [700, 370], [740, 360], [720, 390], [760, 380]], collar=[[730, 410], [790, 480], [810, 560], [670, 388], [700, 405], [730, 425], [755, 450], [775, 460], [765, 475]],
         jacket=[[520, 700], [560, 900], [700, 1000], [780, 700], [500, 1090], [660, 1170]],
         sleeveN=[[350, 900], [240, 1000], [310, 720], [300, 1090]], handN=[[270, 1250], [230, 1300], [310, 1260]],
         sleeveF=[[900, 900], [980, 980], [1020, 1010]], handF=[[1100, 1080], [1150, 1100], [1070, 1140], [1170, 1160]],
         legN=[[400, 1500], [300, 1700], [250, 1800]], legF=[[850, 1400], [900, 1600], [800, 1800], [780, 1980]],
         bootN=[[170, 2020], [210, 2100], [280, 2160]], bootF=[[800, 2080], [960, 2100], [1000, 2140]]), WO, under=UJ)
     K["walk3"] = kv("lean", "walk3", 280, 290, dict(
-        face=[[300, 150], [420, 250], [240, 100]], ear=[[300, 230]], neck=[[320, 370]], collar=[[300, 430], [400, 470], [420, 600]],
+        face=[[300, 150], [420, 250], [240, 100]], ear=[[300, 230]], neck=[[320, 370], [280, 350], [310, 340], [295, 370]], collar=[[300, 430], [400, 470], [420, 600]],
         jacket=[[200, 600], [300, 900], [380, 700], [300, 1000], [180, 1100], [330, 1190]],
         sleeveN=[[150, 900], [130, 1100], [165, 1170]], handN=[[150, 1280], [200, 1340], [120, 1320]],
         sleeveF=[[500, 1000], [530, 1090], [545, 1115]], handF=[[540, 1200], [590, 1250], [560, 1310], [520, 1250]],
         legN=[[150, 1400], [100, 1800], [130, 2000], [200, 2160]], legF=[[400, 1450], [560, 1500], [450, 1800], [380, 1900], [330, 1350]],
         bootN=[[150, 2250], [300, 2260]], bootF=[[400, 2050], [500, 2130], [560, 2150]]), WO, under=UJ)
     K["walk4"] = kv("lean", "walk4", 650, 290, dict(
-        face=[[780, 160], [700, 100], [860, 260]], ear=[[700, 230]], neck=[[770, 360]], collar=[[730, 410], [790, 470], [830, 560]],
+        face=[[780, 160], [700, 100], [860, 260]], ear=[[700, 230]], neck=[[770, 360], [690, 365], [730, 355], [715, 385], [750, 375]], collar=[[730, 410], [790, 470], [830, 560], [670, 382], [705, 400], [740, 422], [770, 448], [788, 465]],
         jacket=[[520, 720], [540, 900], [700, 1000], [820, 700], [520, 1100], [700, 1180]],
         sleeveN=[[400, 900], [330, 1050], [450, 700], [360, 1130]], handN=[[330, 1250], [280, 1300], [400, 1220]],
         sleeveF=[[900, 880], [980, 960], [1040, 1000]], handF=[[1150, 1050], [1200, 1080], [1230, 1100], [1100, 1080]],
@@ -396,7 +422,7 @@ def keys_compact(K):
         vest=[[480, 700], [540, 900], [500, 1050], [440, 1000]], belt=[[440, 1150], [500, 1150]],
         sleeveN=[[260, 800], [220, 1000], [240, 1200], [270, 1360]], handN=[[300, 1580], [320, 1650], [240, 1560], [280, 1700]],
         sleeveF=[[540, 1180], [600, 1290]], handF=[[650, 1400], [690, 1480], [620, 1450]],
-        legN=[[150, 1700], [150, 2100], [100, 2400], [300, 1500]], legF=[[560, 1700], [700, 1750], [500, 2000], [450, 2150]],
+        legN=[[150, 1700], [150, 2100], [100, 2400], [300, 1500], [420, 1250], [420, 1400], [480, 1300], [490, 1380]], legF=[[560, 1700], [700, 1750], [500, 2000], [450, 2150]],
         bootN=[[200, 2620], [400, 2640], [100, 2600]], bootF=[[380, 2350], [500, 2450], [540, 2480]]), WO, under=UV)
     K["walk4"] = kv("compact", "walk4", 720, 355, dict(
         face=[[700, 200], [850, 320], [620, 200], [700, 100]], ear=[[700, 280]], neck=[[780, 420]], collar=[[700, 480], [800, 520], [850, 560], [860, 600]],
@@ -406,14 +432,23 @@ def keys_compact(K):
         legN=[[500, 1500], [400, 1900], [300, 2150], [500, 1700]], legF=[[850, 1700], [900, 2000], [1000, 2200], [1100, 2350]],
         bootN=[[130, 2600], [200, 2700], [100, 2500]], bootF=[[1100, 2500], [1300, 2480], [1150, 2600], [1350, 2450]]),
         ["void", "legF", "bootF", "legN", "bootN", "sleeveF", "handF", "vest", "belt", "sleeveN", "handN", "neck", "collar", "ear", "face"], under=UV)
+# a cream collar next to the cream paper (LAB distance 8-23 from it, the default bgTol is 16): the collar's polygon (x4 crop px of each walk panel crop) keeps those pixels
+BGKEEP = {"lean": {
+    "walk1": [[640, 355], [660, 358], [720, 390], [785, 435], [822, 450], [828, 500], [788, 498], [755, 470], [690, 428], [640, 405]],
+    "walk2": [[630, 362], [655, 362], [720, 395], [790, 430], [822, 450], [830, 500], [798, 505], [765, 470], [700, 430], [635, 408]],
+    "walk4": [[638, 356], [660, 358], [720, 388], [785, 425], [828, 442], [832, 490], [800, 490], [765, 460], [695, 422], [640, 400]]}}
 KEYS_DATA = {"lean": keys_lean, "compact": keys_compact}
 def write_cfg(who):
     V = {}; SHEET[who](V)
-    for v in V.values(): v["Hpx"] = HP[who]
+    for v in V.values():
+        v["Hpx"] = HP[who]
+        if who == "compact": v["creaseTint"] = 0.45   # the trouser creases / seat marks: one thin stroke, 45 % line colour over the cloth (the sheet only hints at them)
     sheet = dict(sheet="/home/user/viral-engine/tools/svg2d/lib/crime/design/ref-C-bases.png", src="/mnt/project-files/base-crime/sheets/ref-C-bases-x4.png", srcScale=4, paper=[253, 241, 227], limbMax=7.6, views=V)
     json.dump(sheet, open(f"{HERE}/{who}-seeds.json", "w"), indent=0)
     K = {}; KEYS_DATA[who](K); os.makedirs(f"{HERE}/{who}/cfg", exist_ok=True)
     for v, d in K.items():
+        d["panelBox"] = KEYS[who][v][1]; d["panelFile"] = KEYS[who][v][0]   # the proof's comparison row crops the 1x Codex panel (not the x4)
+        if v in BGKEEP.get(who, {}): d["bgKeep"] = [BGKEEP[who][v]]; d["keepPaper"] = ["collar"]   # the collar's cream fill is close to the paper: kept as a real fill
         json.dump(dict(sheet=f"{PANELS}/{KEYS[who][v][0]}", src=x4(who, v), srcScale=4, paper=[253, 241, 227], limbMax=7.6, views={v: d}), open(f"{HERE}/{who}/cfg/{v}.json", "w"), indent=0)
     return list(V), list(K)
 def drop_flecks(path):
@@ -443,9 +478,7 @@ def unify_pairs(d):
     # the two sleeves (hands, legs, shoes, ears) of one drawing share ONE main colour: each part was clustered on its own, so they came out a shade apart
     # (review 16: the compact's viewer-left sleeve read yellower). Both go to the mean of their two mains, their other fills shift by the same step.
     import re
-    def area(q):
-        n = [int(x) for x in re.findall(r"-?\d+", q["d"])]; xs, ys = n[0::2], n[1::2]
-        return (max(xs) - min(xs)) * (max(ys) - min(ys)) if xs else 0
+    def area(q): return _parea(q)
     lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
     rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
     for a, b in (("sleeveN", "sleeveF"), ("handN", "handF"), ("legN", "legF"), ("bootN", "bootF"), ("earN", "earF")):
@@ -461,10 +494,18 @@ def unify_pairs(d):
             for q in d["parts"][n]["paths"]:
                 if q["fill"] == d["line"]: continue
                 q["fill"] = "#" + "".join("%02x" % max(0, min(255, c + t)) for c, t in zip(rgb(q["fill"]), step))
-CREAM_ENV, CREAM_LABEL, BOX_RGB, CANOPY_RGB = "#f4ead6", "#eadcc2", [0xc9, 0xa7, 0x7a], [0x6b, 0x5d, 0x5b]
+CREAM_ENV, CREAM_LABEL, BOX_RGB, CANOPY_RGB = "#f4ead6", "#eadcc2", [0xc9, 0xa7, 0x7a], [0x6e, 0x5e, 0x5b]   # canopy: the panel's warm grey-brown (review-2 note 64: #6e5e5b; the traced main was #543d34)
 def _pts(q):
     import re
     n = [int(x) for x in re.findall(r"-?\d+", q["d"])]; return list(zip(n[0::2], n[1::2]))
+def _parea(q):
+    # the path's true area (shoelace over its sub-paths, holes subtract): a thin crease network spanning a whole leg has a big bounding box but a tiny area
+    import re
+    tot = 0.0
+    for sp in q["d"].split("M")[1:]:
+        n = [int(x) for x in re.findall(r"-?\d+", sp)]; p = list(zip(n[0::2], n[1::2]))
+        tot += sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p))) / 2
+    return abs(tot)
 def _poly(pts): return "M" + "L".join(f"{round(x)} {round(y)}" for x, y in pts) + "Z"
 def _rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
 def _hex(c): return "#" + "".join("%02x" % max(0, min(255, round(v))) for v in c)
@@ -479,10 +520,17 @@ def props_fix(d, who, v):
         c = pts - pts.mean(0); w, vec = np.linalg.eigh(c.T @ c); u = vec[:, 1]
         if (who == "compact") != (u[0] > 0): u = -u          # u points from the free end toward the grip: compact take: free end left, lean give: free end right
         pr = pts @ u; E = pts[pr > pr.max() - 0.06].mean(0)   # E = the GRIP end (it runs under the hand: no gap to the fingers); the free end is 0.93 H back from it
-        L, W, t = 0.93, 0.42, 0.04; nrm = np.array([-u[1], u[0]])
+        # review-2 note 64: the panels' card is slanted (the free end hangs about 10 degrees below the hand) and has the flap V; one outline at the figure's line width (0.03 H)
+        a = np.radians(10); rot = lambda w_, sg: np.array([w_[0] * np.cos(sg * a) - w_[1] * np.sin(sg * a), w_[0] * np.sin(sg * a) + w_[1] * np.cos(sg * a)])
+        u = max((rot(u, 1), rot(u, -1)), key=lambda w_: w_[1])   # y is up: the free end is E - u * L, lower when u points up
+        L, W, t, tf = 0.93, 0.42, 0.03, 0.022; nrm = np.array([-u[1], u[0]]); top = nrm if nrm[1] > 0 else -nrm
         quad = lambda l, wd, e: [E + u * e + nrm * wd / 2, E + u * e - nrm * wd / 2, E + u * (e + l) - nrm * wd / 2, E + u * (e + l) + nrm * wd / 2]
         out = quad(L, W, -L); inn = quad(L - 2 * t, W - 2 * t, -L + t)
-        P["envelope"] = {"paths": [{"fill": line, "d": _poly((np.array(out) * 1000))}, {"fill": CREAM_ENV, "d": _poly((np.array(inn) * 1000))}]}
+        def seg(p0, p1, w_):
+            d_ = (p1 - p0) / np.linalg.norm(p1 - p0); n_ = np.array([-d_[1], d_[0]]) * w_ / 2; return _poly(np.array([p0 + n_, p1 + n_, p1 - n_, p0 - n_]) * 1000)
+        yt = W / 2 - t; cl = E + u * (-L + t) + top * yt; cr = E + u * (-t) + top * yt; tip = E + u * (-L / 2) + top * (yt - (W - 2 * t) * 0.55)
+        P["envelope"] = {"paths": [{"fill": line, "d": _poly((np.array(out) * 1000))}, {"fill": CREAM_ENV, "d": _poly((np.array(inn) * 1000))},
+                                   {"fill": line, "d": seg(cl, tip, tf)}, {"fill": line, "d": seg(tip, cr, tf)}]}
     if "folder" in P and (who, v) == ("compact", "kneel"):
         # review 22: the folder is one flat thin folder with a label: the traced one's oriented bounding box, one outline, its own main fill, a cream label tab
         import numpy as np
@@ -512,11 +560,25 @@ def props_fix(d, who, v):
             if q["fill"] != line and q["fill"] != CREAM_LABEL and _lum(_rgb(q["fill"])) < 215: q["fill"] = _hex([a + b for a, b in zip(_rgb(q["fill"]), step)])
     if "umbrella" in P and (who, v) == ("lean", "umbrella"):
         # review 23: canopy #6b5d5b (the light canopy fills go there, the dark underside panels keep their offset)
-        cs = [q for q in P["umbrella"]["paths"] if q["fill"] != line and _lum(_rgb(q["fill"])) >= 90]
+        cs = [q for q in P["umbrella"]["paths"] if q["fill"] != line and _lum(_rgb(q["fill"])) >= 45]   # the main canopy fill came out #543d34 (dark brown): it is the canopy too
         ar = lambda q: (lambda p: (max(x for x, _ in p) - min(x for x, _ in p)) * (max(y for _, y in p) - min(y for _, y in p)))(_pts(q))
         if cs:
             main = _rgb(max(cs, key=ar)["fill"]); step = [a - b for a, b in zip(CANOPY_RGB, main)]
             for q in cs: q["fill"] = _hex([a + b for a, b in zip(_rgb(q["fill"]), step)])
+BASE_SKIN = "#f2b486"   # review-2 note 57: ONE skin for the lean and the compact, head and hands. Sampled on ref-C-bases.png (1x): the bald heads' flat skin, median of the skin pixels = #f2b486 (front #f3b486,
+                        # tq #f2b486, back #f2b68b, compact front #f3b588); the hands there read #f1af80 / #eeaf82 (shaded); the Talker's and Teller's sheet faces #f2b484 / #f2b384.
+SKIN_PARTS = ("face", "ear", "neck", "hand")
+def skin_fix(d):
+    # every skin part's main fill goes to BASE_SKIN; its other fills (shading, highlight) keep their step from the main
+    t = _rgb(BASE_SKIN); ar = lambda q: (lambda p: (max(x for x, _ in p) - min(x for x, _ in p)) * (max(y for _, y in p) - min(y for _, y in p)))(_pts(q))
+    for n, P in d["parts"].items():
+        if not n.startswith(SKIN_PARTS): continue
+        fl = [q for q in P["paths"] if q["fill"] != d["line"] and _lum(_rgb(q["fill"])) > 120 and _pts(q)]
+        if not fl: continue
+        big = max(_parea(q) for q in fl); fl = [q for q in fl if _parea(q) >= 0.25 * big]   # the flat skin (not a small shading shape)
+        main = _rgb(min(fl, key=lambda q: sum((a - b) ** 2 for a, b in zip(_rgb(q["fill"]), t)))["fill"]); step = [a - b for a, b in zip(t, main)]
+        for q in P["paths"]:
+            if q["fill"] != d["line"] and _lum(_rgb(q["fill"])) > 60: q["fill"] = _hex([a + b for a, b in zip(_rgb(q["fill"]), step)])
 def post(path, sheet_view, who=None, v=None):
     # the file's `line` = the one line colour (the rig's hidden-limb tubes stroke with it); the four standing (sheet) views get the sheet's oval ground shadow as part "shadow"
     import gzip
@@ -526,6 +588,7 @@ def post(path, sheet_view, who=None, v=None):
             c = [int(q["fill"][i:i + 2], 16) for i in (1, 3, 5)]
             if sum((a - b) ** 2 for a, b in zip(c, LINE_RGB)) <= 26 ** 2: q["fill"] = d["line"]
     if sheet_view: unify_pairs(d)   # only the turnaround: in a key one sleeve may be shaded or behind the vest, the pair is not one material there
+    skin_fix(d)
     props_fix(d, who, v)
     if sheet_view: d["parts"]["shadow"] = shadow_part(d, who, v)
     with gzip.open(path, "wt") as fh: json.dump(d, fh, separators=(",", ":"))

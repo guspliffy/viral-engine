@@ -280,7 +280,14 @@
 "handN",
 "box"
 ]
-}
+},
+"panelBox": [
+1190,
+85,
+1490,
+695
+],
+"panelFile": "lean-actions-notie.png"
 }
 }
 }

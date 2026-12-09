@@ -12,7 +12,9 @@
 //            body: { w, h } 0.9..1.15 / 0.9..1.1 (the head and hands keep their size), head: another actor (talkerHead / tellerHead below, or any traced actor)
 //   parts: shadow (the sheet's soft ground oval, the four standing views only), jacket, sleeveN/F, handN/F, collar (shirt), belt, neck, face (bald head), ear (earN/earF front + back), legN/legF, bootN/bootF
 //   RIG POSES the traced drawings bend cleanly (bases-traced.png shows each): arm raised = tq armN -50 / foreN -75 (the elbow bends, the arm keeps its rest length);
-//     hand to chest = front armN 0 / foreN 125; reach = profile armN 38 / foreN 42; arm out = front armF 40 / foreF -20 (no torso turn); from behind = back armF 85 / foreF 65;
+//     hand to chest = front armN 0 / foreN 125; reach = profile armN 38 / foreN 42;
+//     DROPPED (review-2 note 63, the shoulder join does not meet the armhole cleanly): arm out (front armF 40 / foreF -20) and from behind, arm raised (back armF 85 / foreF 65): use a Codex action key
+//     (give, carry, umbrella, stair) where one exists;
 //     head turn = look.head: headTurn.toFront / toProfile / toThreeQuarter (the SAME body with the head drawn from another sheet view; rotating the head tips it back off the collar).
 //     NOT supported: a rig-bent STEP (thighs / shins: the legs cross, the back leg thins; walk = walk1..walk4 + walkPose), head / neck turns past about 6 degrees, torso turns past 3 degrees,
 //     arm angles beyond the ones above (a straight even tube, no elbow), look.body w below 0.9 (the hands keep their size). Lines are one colour (#3a2c26) and width on every part.
@@ -32,7 +34,7 @@
 import { makeActor } from "../../../folklore/cast/actor.mjs";
 import { RIG, EXPR } from "./lean-rig.mjs";
 import { HEAD } from "../../../folklore/cast/rig.mjs";
-import { headMeta } from "../heads.mjs";
+import { headMeta, headSkin } from "../heads.mjs";
 import { loadTraced } from "../../../folklore/cast/traced.mjs";
 export { EXPR };
 const leanBase = makeActor({ dir: new URL("../trace/lean/", import.meta.url), RIG, EXPR, name: "lean" });
@@ -54,6 +56,9 @@ export function withSheetHead(base, keyhead) {
   }
   const fn = (opts = {}) => {
     const v = opts.pose?.view && base.RIG[opts.pose.view] ? opts.pose.view : opts.view;
+    // ONE SKIN PER PERSON (review-2 note 57): a donor head (talkerHead / tellerHead) brings its skin; the neck and the hands take it unless look.colors.skin says otherwise
+    const donor = opts.look?.head, sk = donor?.who && !opts.look?.colors?.skin ? headSkin(donor.who) : null;
+    if (sk) opts = { ...opts, look: { ...opts.look, colors: { ...opts.look?.colors, skin: sk } } };
     return base(keyhead[v] && !opts.look?.head ? { ...opts, look: { ...opts.look, head: { actor: base, views: { [v]: dv_(keyhead[v]) } } } } : opts);
   };
   return Object.assign(fn, { dir: base.dir, RIG: base.RIG, EXPR: base.EXPR });
@@ -75,19 +80,21 @@ export function keyInfo(actor, view) {
   return { origin: T.origin, Hpx: T.Hpx, joints: cv(R.jointsPx), anchors: R.anchorsPx ? cv(R.anchorsPx) : {} };
 }
 // the 4 walk drawings as one stride (limited animation). plant = which sole point is on the floor in each drawing ("heelF", "toeN" ...)
-export function makeWalk(actor, plant) {
+export function makeWalk(actor, plant, { even = false, torso = {} } = {}) {
   const X = (v, j) => keyInfo(actor, v).joints[j][0], V = ["walk1", "walk2", "walk3", "walk4"];
   const toe3 = plant.walk3.replace("heel", "toe"), len = X("walk3", toe3) - X("walk3", plant.walk3);   // foot length, heel to toe
   const r = Object.fromEntries(V.map((v) => [v, X(v, plant[v]) - (plant[v].startsWith("toe") ? len : 0)]));   // x of the planted heel (a toe-planted drawing: its toe minus the foot)
   const S0 = Math.round((r.walk1 - r.walk4) * 1000) / 1000, s = V.map((v) => (r.walk1 - r[v]) / S0);   // where along the step each drawing sits
-  const cut = [(s[0] + s[1]) / 2, (s[1] + s[2]) / 2, (s[2] + 1) / 2];
+  // cut = the phases where the next drawing takes over. Default: half way between two drawings' positions along the step (contact about 12 %, passing about 38 % of the step).
+  // even: every drawing a quarter of the step (review-2 notes 2, 62: no drawing held twice as long as another; the planted foot still stays put)
+  const cut = even ? [0.25, 0.5, 0.75] : [(s[0] + s[1]) / 2, (s[1] + s[2]) / 2, (s[2] + 1) / 2];
   const fn = (t, { step = S0, plant: pl = true } = {}) => {
     const n = Math.floor(t), f = t - n, view = V[f < cut[0] ? 0 : f < cut[1] ? 1 : f < cut[2] ? 2 : 3];
-    return { view, at: [pl ? Math.round((r.walk1 - r[view] - step * f) * 1000) / 1000 : 0, 0], phase: f };
+    return { view, at: [pl ? Math.round((r.walk1 - r[view] - step * f) * 1000) / 1000 : 0, 0], phase: f, ...(torso[view] ? { torso: torso[view] } : {}) };   // torso: degrees (+ = counter-clockwise, so - leans forward to the right): the passing drawing stands more upright than its neighbours
   };
   return Object.assign(fn, { step: S0, planted: r, cuts: cut });
 }
-export const walkPose = makeWalk(drawLean, { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" });
+export const walkPose = makeWalk(drawLean, { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" }, { even: true, torso: { walk3: -3 } });   // walk3 (passing) stands 5 degrees forward, its neighbours 12-17: only -3 degrees of torso (more opens a gap at the hip behind the near hand: the jacket turns, the trousers do not)
 // head-only actor over a traced crime head (trace/<who>/<view>.json.gz): the head bone's pivot = the neck centre 0.12 H under the chin (headMeta join),
 // the same spot a body's head bone turns on, so look.head puts the head on any body's neck; read-only use of the head traces.
 export function headActor(who) {
@@ -97,7 +104,7 @@ export function headActor(who) {
     const j = headMeta(who, { view: v }).join, p = v === "back" ? parts.filter((n) => n !== "face" && n !== "earring") : parts;
     RIG[v] = { joints: { head: j }, bones: { head: [null, "head"] }, bind: HEAD(p), hidden: [], order: p };
   }
-  return Object.assign(() => "", { dir, RIG, EXPR: {} });
+  return Object.assign(() => "", { dir, RIG, EXPR: {}, who });
 }
 export const talkerHead = headActor("talker");
 export const tellerHead = headActor("teller");

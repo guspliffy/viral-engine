@@ -309,7 +309,8 @@
 "handF"
 ]
 },
-"Hpx": 171
+"Hpx": 171,
+"creaseTint": 0.45
 },
 "tq": {
 "smooth": 3,
@@ -569,7 +570,8 @@
 "handN"
 ]
 },
-"Hpx": 171
+"Hpx": 171,
+"creaseTint": 0.45
 },
 "profile": {
 "smooth": 3,
@@ -761,7 +763,8 @@
 "sleeve"
 ]
 },
-"Hpx": 171
+"Hpx": 171,
+"creaseTint": 0.45
 },
 "back": {
 "smooth": 3,
@@ -1005,7 +1008,8 @@
 "sleeveF"
 ]
 },
-"Hpx": 171
+"Hpx": 171,
+"creaseTint": 0.45
 }
 }
 }

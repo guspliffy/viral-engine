@@ -13,7 +13,9 @@
 //            body: { w, h } 0.9..1.15 / 0.9..1.1 (the head and hands keep their size), head: another actor (talkerHead / tellerHead from lean.mjs, or any traced actor)
 //   parts: shadow (the sheet's soft ground oval, the four standing views only), vest, sleeveN/F, handN/F, collar (shirt), belt, neck, face (bald head), ear (earN/earF front + back), legN/legF, bootN/bootF
 //   RIG POSES the traced drawings bend cleanly (bases-traced.png shows each): arm raised = tq armN -50 / foreN -75 (the elbow bends, the arm keeps its rest length);
-//     hand to chest = front armN 0 / foreN 125; reach = tq armN 42 / foreN 38; arm out = front armF 40 / foreF -20 (no torso turn); from behind = back armF 85 / foreF 65;
+//     hand to chest = front armN 0 / foreN 125;
+//     DROPPED (review-2 note 63, the shoulder join does not meet the armhole cleanly: the sleeve lumps over the vest, an open seam): reach (tq armN 42 / foreN 38), arm out (front armF 40 / foreF -20),
+//     from behind, arm raised (back armF 85 / foreF 65): use a Codex action key (kneel, desk, take) where one exists;
 //     head turn = look.head: headTurn.toFront / toProfile / toThreeQuarter (the SAME body with the head drawn from another sheet view; rotating the head tips it back off the collar).
 //     NOT supported: a rig-bent STEP (thighs / shins: the legs cross, the back leg thins; walk = walk1..walk4 + walkPose), head / neck turns past about 6 degrees, torso turns past 3 degrees,
 //     arm angles beyond the ones above (a straight even tube, no elbow), look.body w below 0.9 (the hands keep their size). Lines are one colour (#3a2c26) and width on every part.
@@ -38,4 +40,4 @@ export const headTurn = {
   toProfile: { actor: compactBase, views: { tq: "profile", front: "profile" } },
   toThreeQuarter: { actor: compactBase, views: { front: "tq", profile: "tq" } },
 };
-export const walkPose = makeWalk(drawCompact, { walk1: "heelN", walk2: "heelN", walk3: "heelN", walk4: "toeN" });
+export const walkPose = makeWalk(drawCompact, { walk1: "heelN", walk2: "heelN", walk3: "heelN", walk4: "toeN" }, { even: true, torso: { walk3: -2 } });   // 25 % each: walk4 is shown (the position-based cuts gave it 16 % and the 6-frame strip skipped it); walk3 leans back 10 degrees, its neighbours forward 6-18: only -2 degrees of torso (more opens a gap at the hip behind the near hand)

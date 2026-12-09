@@ -325,7 +325,14 @@
 "handN",
 "handF"
 ]
-}
+},
+"panelBox": [
+40,
+135,
+450,
+792
+],
+"panelFile": "compact-walk.png"
 }
 }
 }

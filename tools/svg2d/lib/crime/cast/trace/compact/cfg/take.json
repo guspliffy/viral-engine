@@ -326,7 +326,14 @@
 "envelope": [
 "void"
 ]
-}
+},
+"panelBox": [
+1040,
+260,
+1470,
+855
+],
+"panelFile": "compact-actions.png"
 }
 }
 }

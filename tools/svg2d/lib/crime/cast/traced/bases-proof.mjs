@@ -13,12 +13,13 @@ import { tmpdir } from "node:os";
 import { drawLean, talkerHead, tellerHead, walkPose as walkL, headTurn as turnL } from "./lean.mjs";
 import { drawCompact, walkPose as walkC, headTurn as turnC } from "./compact.mjs";
 import { loadTraced } from "../../../folklore/cast/traced.mjs";
-import { headSkin } from "../heads.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
 
 const OUT = process.argv.slice(2).find((a) => !a.startsWith("--")) || "/mnt/project-files/videos/old-cartoon/crime-base/bases-traced.png";
-const SHEET = "file:///mnt/project-files/base-crime/sheets/ref-C-bases-x4.png";   // linked, not inlined (the x4 sheet is large)
+// the comparison row is the 1x SHEET (lib/crime/design/ref-C-bases.png, 1536 x 1024) scaled up by the browser, not the Real-ESRGAN x4 (review-2 note 58: the x4 darkens the ink to near black
+// (#040002 at the core, the sheet's own core is about #1d0a04, its line reads #3a2a22 at sheet size); the traces are cut from the x4, the colour and the look are the 1x sheet's)
+const SHEET = "file:///home/user/viral-engine/tools/svg2d/lib/crime/design/ref-C-bases.png";
 const BASES = {
   lean: { draw: drawLean, dir: new URL("../trace/lean/", import.meta.url), cfg: JSON.parse(readFileSync(new URL("../trace/lean-seeds.json", import.meta.url))) },
   compact: { draw: drawCompact, dir: new URL("../trace/compact/", import.meta.url), cfg: JSON.parse(readFileSync(new URL("../trace/compact-seeds.json", import.meta.url))) },
@@ -39,7 +40,7 @@ for (const [bi, [name, B]] of Object.entries(BASES).entries()) {
   for (const v of VIEWS) {
     const [bx, by, bx1, by1] = B.cfg.views[v].box, w = (bx1 - bx) * 4 * S, h = (by1 - by) * 4 * S, T = loadTraced(B.dir, v);
     const id = `${name}${v}`;
-    g += `<clipPath id="c${id}"><rect x="${X}" y="${Y + 14}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#c${id})"><image href="${SHEET}" x="${X - bx * 4 * S}" y="${Y + 14 - by * 4 * S}" width="${1536 * 4 * S}" height="${1024 * 4 * S}"/></g>`;
+    g += `<clipPath id="c${id}"><rect x="${X}" y="${Y + 14}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#c${id})"><image href="${SHEET}" x="${X - bx * 4 * S}" y="${Y + 14 - by * 4 * S}" width="${1536 * 4 * S}" height="${1024 * 4 * S}" image-rendering="auto"/></g>`;
     const top = Y + 14 + hMax + 10, fy = top + T.origin[1] * S;
     g += `<line x1="${X}" x2="${X + w}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>`;
     g += B.draw({ view: v, x: X + T.origin[0] * S, y: fy, H: T.Hpx * S, id: "k" + id });
@@ -61,8 +62,6 @@ const POSES = {
     ["tq", { ground: true }, "head turn: toProfile", { head: turnL.toProfile }],
     ["front", { ground: true, armN: 0, foreN: 125, head: -4 }, "hand to chest"],
     ["profile", { ground: true, armN: 38, foreN: 42, torso: 3 }, "reach"],
-    ["front", { ground: true, armF: 40, foreF: -20, head: -6 }, "arm out"],
-    ["back", { ground: true, armF: 85, foreF: 65 }, "from behind, arm raised"],
   ],
   compact: [
     ["tq", { ground: true }, "rest"],
@@ -70,12 +69,9 @@ const POSES = {
     ["tq", { ground: true }, "head turn: toFront", { head: turnC.toFront }],
     ["tq", { ground: true }, "head turn: toProfile", { head: turnC.toProfile }],
     ["front", { ground: true, armN: 0, foreN: 125, head: -4 }, "hand to chest"],
-    ["tq", { ground: true, armN: 42, foreN: 38, torso: 3 }, "reach (tq)"],
-    ["front", { ground: true, armF: 40, foreF: -20, head: -6 }, "arm out"],
-    ["back", { ground: true, armF: 85, foreF: 65 }, "from behind, arm raised"],
   ],
 };
-g += label("Rig poses on the sheet's drawings (arm raised, head turn = head swap, hand to chest, reach, arm out, from behind). No rig step: walk = walk1..walk4", 30, Y + 40); Y += 56;
+g += label("Rig poses on the sheet's drawings (arm raised, head turn = head swap, hand to chest, lean reach). No rig step: walk = walk1..walk4. Dropped (review-2 note 63): arm out, from behind arm raised, compact reach.", 30, Y + 40); Y += 56;
 for (const [name, B] of Object.entries(BASES)) {
   const fy = FLOOR(Y);
   g += label(name, 20, Y + 18, 20) + `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>`;
@@ -88,10 +84,10 @@ g += rule(Y);
 const LOOKS = {
   lean: [["tq", {}, "sheet look"], ["tq", { body: { w: 0.9 } }, "w 0.9"], ["tq", { body: { w: 1.15 } }, "w 1.15"], ["tq", { body: { h: 0.9 } }, "h 0.9"], ["tq", { body: { h: 1.1 } }, "h 1.1"],
     ["tq", { colors: { jacket: "#3b4f6b", collar: "#e9e4d6", boot: "#2c2420" } }, "recolour"],
-    ["tq", { head: talkerHead, colors: { skin: headSkin("talker") } }, "+ Talker head (tq)"], ["front", { head: talkerHead, colors: { skin: headSkin("talker") } }, "front"]],
+    ["tq", { head: talkerHead }, "+ Talker head (tq)"], ["front", { head: talkerHead }, "front"]],
   compact: [["tq", {}, "sheet look"], ["tq", { body: { w: 0.9 } }, "w 0.9"], ["tq", { body: { w: 1.15 } }, "w 1.15"], ["tq", { body: { h: 0.9 } }, "h 0.9"], ["tq", { body: { h: 1.1 } }, "h 1.1"],
     ["tq", { colors: { vest: "#5f7a58", leg: "#4b4a55", sleeve: "#f0dcc0", boot: "#2c2420" } }, "recolour"],
-    ["tq", { head: tellerHead, colors: { skin: headSkin("teller") } }, "+ Teller head (tq)"], ["profile", { head: tellerHead, colors: { skin: headSkin("teller") } }, "profile"]],
+    ["tq", { head: tellerHead }, "+ Teller head (tq)"], ["profile", { head: tellerHead }, "profile"]],
 };
 g += label("Look layer: look.body w 0.9 / 1.15 (not below 0.9: the hands keep their size), h 0.9 / 1.1 (the head keeps its size), look.colors recolour, look.head swap. Swaps are INTENDED as they stand: the Talker on the lean body wears the lean's open collar (no tie), the Teller on the compact body keeps the man's trousers, vest and brogues.", 30, Y + 40); Y += 56;
 for (const [name, B] of Object.entries(BASES)) {
@@ -132,7 +128,12 @@ if (!KEYS_ONLY) await shoot(g, W, Math.ceil(Y + 10), OUT);
   const cell = (who, v, X, Y0, extra = {}) => {   // returns [svg, width, height]
     const cfg = JSON.parse(readFileSync(new URL(`../trace/${who}/cfg/${v}.json`, import.meta.url))).views[v], T = loadTraced(BASES[who].dir, v);
     const w = cfg.box[2] * 4 * KS, h = cfg.box[3] * 4 * KS, id = `${who}${v}${extra.tag ?? ""}`;
-    const top = `<image href="file:///mnt/project-files/base-crime/sheets/${who}-${v}-x4.png" x="${X}" y="${Y0}" width="${w}" height="${h}"/>`;
+    // the top row is the 1x Codex panel crop scaled up (the config's panelBox), not the Real-ESRGAN x4 the trace was cut from (its ink is darker and heavier, review-2 note 58)
+    let top = `<image href="file:///mnt/project-files/base-crime/sheets/${who}-${v}-x4.png" x="${X}" y="${Y0}" width="${w}" height="${h}"/>`;
+    if (cfg.panelBox) {
+      const pf = "/mnt/project-files/base-crime/codex/out/" + cfg.panelFile, hd = readFileSync(pf), pw = hd.readUInt32BE(16), ph = hd.readUInt32BE(20), sc = 4 * KS, pb = cfg.panelBox;
+      top = `<clipPath id="pc${id}"><rect x="${X}" y="${Y0}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#pc${id})"><image href="file://${pf}" x="${X - pb[0] * sc}" y="${Y0 - pb[1] * sc}" width="${pw * sc}" height="${ph * sc}"/></g>`;
+    }
     const Y1 = Y0 + h + 8, fy = Y1 + T.origin[1] * KS, ox = X + T.origin[0] * KS;
     const bot = `<rect x="${X}" y="${Y1}" width="${w}" height="${h}" fill="none" stroke="#e8cfae" stroke-width="1"/><line x1="${X}" x2="${X + w}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>` +
       DRAW[who]({ view: extra.view ?? v, x: ox, y: fy, H: T.Hpx * KS, pose: extra.pose ?? {}, look: extra.look ?? {}, id: "k" + id });
@@ -156,7 +157,7 @@ if (!KEYS_ONLY) await shoot(g, W, Math.ceil(Y + 10), OUT);
     ["walk1", "walk2", "walk3", "walk4"].forEach((v, k) => {
       const t = k === 0 ? 0 : (wc[k] + wc[k + 1]) / 2, wp = walk(t), fy = KY + 30 + (k + 1) * ROWH;
       kg += `<line x1="${SX}" x2="${SX + 1100}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1"/>` +
-        D({ view: "walk1", x: x0 + step * t * SH, y: fy, H: SH, pose: { ground: true, view: wp.view, at: wp.at }, id: `st${who}${k}` }) +
+        D({ view: "walk1", x: x0 + step * t * SH, y: fy, H: SH, pose: { ground: true, view: wp.view, at: wp.at, ...(wp.torso ? { torso: wp.torso } : {}) }, id: `st${who}${k}` }) +
         `<line x1="${line}" x2="${line}" y1="${fy - 7 * SH}" y2="${fy + 6}" stroke="#c0392b" stroke-width="1" stroke-dasharray="4 3"/><circle cx="${line}" cy="${fy}" r="3.5" fill="#c0392b"/>` + label(`${v}  t ${t.toFixed(2)}`, SX, fy - 7 * SH + 14, 14);
     });
     SX += 1200; SYmax = 30 + 4 * ROWH + 20;
@@ -169,7 +170,7 @@ if (!KEYS_ONLY) await shoot(g, W, Math.ceil(Y + 10), OUT);
     for (const [who, v, hd, who2] of [["lean", "umbrella", talkerHead, "talker"], ["lean", "walk1", talkerHead, "talker"], ["compact", "kneel", tellerHead, "teller"], ["compact", "desk", tellerHead, "teller"]]) {
       const cfg = JSON.parse(readFileSync(new URL(`../trace/${who}/cfg/${v}.json`, import.meta.url))).views[v], T = loadTraced(BASES[who].dir, v);
       const w = cfg.box[2] * 4 * KS, h = cfg.box[3] * 4 * KS, fy = KY + h * 0 + T.origin[1] * KS;
-      kg += `<line x1="${X}" x2="${X + w}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>` + DRAW[who]({ view: v, x: X + T.origin[0] * KS, y: fy, H: T.Hpx * KS, look: { head: hd, colors: { skin: headSkin(who2) } }, id: `hs${who}${v}` }) + label(`${who} ${v} + ${who2} head`, X, KY - 2, 15);
+      kg += `<line x1="${X}" x2="${X + w}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>` + DRAW[who]({ view: v, x: X + T.origin[0] * KS, y: fy, H: T.Hpx * KS, look: { head: hd }, id: `hs${who}${v}` }) + label(`${who} ${v} + ${who2} head`, X, KY - 2, 15);
       X += w + 30; hmax = Math.max(hmax, h);
     }
     KY += hmax + 20; }
@@ -204,7 +205,7 @@ if (!KEYS_ONLY) await shoot(g, W, Math.ceil(Y + 10), OUT);
       const off = (walk.step * t * S2) % S2;
       let ticks = ""; for (let k = -2; k < 6; k++) { const xx = x0 + k * S2 - off + S2 * 2; if (xx >= x0 && xx <= x0 + W2) ticks += `<line x1="${xx}" x2="${xx}" y1="${fy}" y2="${fy + 7}" stroke="#a07c5a" stroke-width="1.5"/>`; }
       cg += `<clipPath id="${id}"><rect x="${x0}" y="${CY}" width="${W2}" height="${fy + 12 - CY}"/></clipPath><rect x="${x0}" y="${CY}" width="${W2}" height="${fy + 12 - CY}" fill="#fdf1e3" stroke="#e8cfae"/><g clip-path="url(#${id})"><line x1="${x0}" x2="${x0 + W2}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>${ticks}` +
-        B.draw({ view: "walk1", x: cx - 0.3 * S2, y: fy, H: S2, pose: { ground: true, view: wp.view, at: wp.at }, id }) + `</g>` + label(`${i} ${wp.view}`, x0 + 3, CY + 12, 11);
+        B.draw({ view: "walk1", x: cx - 0.3 * S2, y: fy, H: S2, pose: { ground: true, view: wp.view, at: wp.at, ...(wp.torso ? { torso: wp.torso } : {}) }, id }) + `</g>` + label(`${i} ${wp.view}`, x0 + 3, CY + 12, 11);
     }
     CY = fy + 30;
   }

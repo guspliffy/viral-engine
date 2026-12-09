@@ -469,7 +469,14 @@
 "handN",
 "handF"
 ]
-}
+},
+"panelBox": [
+575,
+260,
+1045,
+855
+],
+"panelFile": "compact-actions.png"
 }
 }
 }

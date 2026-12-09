@@ -376,7 +376,14 @@
 "handN",
 "handF"
 ]
-}
+},
+"panelBox": [
+690,
+0,
+1115,
+695
+],
+"panelFile": "lean-actions-notie.png"
 }
 }
 }

@@ -256,7 +256,14 @@
 "sleeveN",
 "handN"
 ]
-}
+},
+"panelBox": [
+1690,
+85,
+2040,
+695
+],
+"panelFile": "lean-actions-notie.png"
 }
 }
 }

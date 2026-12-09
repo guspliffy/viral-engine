@@ -88,7 +88,7 @@ function KEY(jointsPx, rootH, order, { anchorsPx, hidden = HK, extra = {}, tubes
 // (and no leg-top tubes on a key: the traced trousers already run up under the hem, a hip tube would poke out below it)
 const HK = HID.filter((h) => !h[0].startsWith("leg")), HIDN = HK.filter((h) => h[0] !== "sleeveN");
 const WALK_ORDER = ["legF", "bootF", "legN", "bootN", "sleeveF", "handF", "jacket", "sleeveN", "handN", "neck", "collar", "ear", "face"];
-const WHID = HK;
+const WHID = HK.filter((h) => !h[0].startsWith("hand"));   // no wrist tube on the walk drawings: it showed as a skin wedge poking out of the cuff (review-2 note 61); the cuff is the same shape in all four
 RIG.stair = KEY(J([[640, 1260], [720, 900], [765, 470], [780, 420], [680, 1330], [1060, 1430], [960, 1930], [640, 1300], [470, 1720], [230, 2230], [470, 560], [365, 900], [395, 1265], [830, 540], [960, 850], [1230, 870]],
   { heelN: [750, 2045], toeN: [1140, 2040], heelF: [95, 2330], toeF: [430, 2385] }), 3.65,
   ["legF", "bootF", "sleeveF", "handF", "legN", "bootN", "jacket", "sleeveN", "handN", "neck", "collar", "ear", "face"], {

@@ -428,7 +428,14 @@
 "face",
 "ear"
 ]
-}
+},
+"panelBox": [
+40,
+320,
+520,
+855
+],
+"panelFile": "compact-actions.png"
 }
 }
 }
