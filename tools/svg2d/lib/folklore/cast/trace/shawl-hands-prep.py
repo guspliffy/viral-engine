@@ -4,12 +4,13 @@
 #   python3 shawl-hands-prep.py
 import cv2, numpy as np
 D = "/mnt/project-files/base-folklore/sheets/kelpie/"; O = "/mnt/project-files/base-folklore/kelpie-cast/prep/"
-for n in ["M1", "X1"]:
-    im = cv2.imread(D + n + ".png"); h, w = im.shape[:2]
-    p = np.median(np.concatenate([im[5:25, 5:25].reshape(-1, 3), im[-25:-5, 5:25].reshape(-1, 3), im[5:25, -25:-5].reshape(-1, 3)]), 0)
+import sys
+# 9 Dec 2026: the Real-ESRGAN x4 files exist: use <ID>-x4.png as is (no Lanczos). Default now only M1 (python3 shawl-hands-prep.py M1 X1 for both)
+for n in (sys.argv[1:] or ["M1"]):
+    im = cv2.imread(D + n + "-x4.png"); h, w = im.shape[:2]; h //= 4; w //= 4; im = im[:h * 4, :w * 4]
+    p = np.median(np.concatenate([im[20:100, 20:100].reshape(-1, 3), im[-100:-20, 20:100].reshape(-1, 3), im[20:100, -100:-20].reshape(-1, 3)]), 0)
     print(n, "paper bgr", p)
-    up = cv2.resize(im, (w * 4, h * 4), interpolation=cv2.INTER_LANCZOS4)
-    up = cv2.bilateralFilter(up, 7, 18, 5)
+    up = im.copy()
     lab = cv2.cvtColor(up, cv2.COLOR_BGR2LAB).astype(np.float32)
     pl = cv2.cvtColor(np.uint8([[p]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
     near = (np.linalg.norm(lab - pl, axis=2) < 9).astype(np.uint8)
