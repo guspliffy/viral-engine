@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v1, 4 Dec 2026)
+# Building paper: folklore channel (v2, 9 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).
@@ -29,6 +29,10 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
   action a child could name, the motive said aloud, the hero acts.
 - Curiosity chain: every answer opens a bigger question; a new hope or twist about every 10 s; every strange thing
   pays off or goes, and something hidden early returns in the last shot.
+- Middle = a ladder: three or more attempts, offers or appearances, each worse than the last, counted in words or on
+  screen; never a walk through events.
+- Narration: one idea per sentence; the normal part first, the strange part at the end of the sentence; actions
+  instead of states ("it was still scratching at 3 a.m.", not "it would not leave").
 - The danger never leaves: backstory one line at most; the threat or its sign in every shot until 10 s and after the
   turn; at the climax it reaches the hero.
 - Tension rhythm: 2-3 calm beats (1.5-3 s) right before big hits, never two calm beats in a row, every calm beat
@@ -39,16 +43,24 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
   moment, no epilogue.
 - Lock: a fresh reviewer (not the writer) runs the swipe-risk pass on this section (`docs/templates/SWIPE-REVIEW.md`);
   Jonny locks the story; a logic fix after the lock goes to him as a question with a default.
+  The reviewer also lists the 3-5 questions the opening makes a viewer ask and the second each is answered; seconds
+  that answer none are cut or reworked.
 
 ## 3. Opening (first 10 s)
 
-- Frame 0: one strong, slightly weird image, readable by 1 s, subject at least 1/4 of the frame height (480-520 px),
-  moving from 0.3-0.8 s (travels 150 px+ in 1.8 s), never frozen.
+- Frame 0: the whole threat acting on a person (it reaches, takes, enters, stands over), never only a part of it (a
+  hand, an eye in a gap, a palm on glass); one strong, slightly weird image, readable by 1 s, subject at least 1/4 of
+  the frame height (480-520 px), moving from 0.3-0.8 s (travels 150 px+ in 1.8 s), never frozen.
+- Line 1: a claim that flips what the viewer already believes about the creature or the home ("Fairies were never
+  cute."), or its rule as a command on a power word; one detail the viewer can picture. By 10 s the viewer holds one
+  concrete question that only the ending answers.
 - First words: open on the threat and its name; by ~3 s the words name what the picture shows plus a command on a
-  power word (Never, Not, Don't); no number in the first line, the command before any question; no opening line explains
+  power word (Never, Not, Don't); no number in the first line, the command or claim before any question; no opening line explains
   the rule, show it working. The hook works cold (common knowledge, ideally aimed at "you"); nothing between the hook and
   the threat.
-- No place, date or backstory before 10 s unless it plays over the threat (`node tools/svg2d/hookcheck.mjs` on the
+- No place, date or backstory before ~20 s unless it plays over the threat; a flashback lands on someone who wants
+  something ("That night, a mother was so tired...") (`node tools/svg2d/hookcheck.mjs` on the script checks 0-10 s;
+  read 10-20 s by hand).
   script). No lettering of ours burned in; no banner, no title card.
 
 ## 4. The look (locked; never mixed with crime)

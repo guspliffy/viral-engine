@@ -1,4 +1,4 @@
-# Building paper: crime channel (v1, 4 Dec 2026)
+# Building paper: crime channel (v2, 9 Dec 2026)
 
 The one paper a crime video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for crime (the old texts are in `docs/archive/`, never read for a video).
@@ -25,6 +25,10 @@ started with. A finding that would also help folklore (limbs, props, cuts, light
   action a child could name, the motive said aloud.
 - Curiosity chain: every answer opens a bigger question; a new hope or twist about every 10 s; say what is unknown;
   every strange thing pays off or goes, and something hidden early returns in the last shot.
+- Middle = a ladder: three or more attempts, clues or victims, each worse than the last, counted in words or on
+  screen; never a walk through the case file.
+- Narration: one idea per sentence; the normal part first, the strange part at the end of the sentence; actions
+  instead of states ("it was still scratching at 3 a.m.", not "it would not leave").
 - The danger never leaves: every line in the first 8 s raises the threat; the victim known by 20 s; a second hook at
   10-20 s; the danger real and close to a person and shown in more shots (as a sign or a shadow when it can't be
   shown directly), after the turn in every shot; at the climax it reaches the hero.
@@ -36,16 +40,23 @@ started with. A finding that would also help folklore (limbs, props, cuts, light
   unexpected; no epilogue, no "so tonight".
 - Lock: a fresh reviewer (not the writer) runs the swipe-risk pass on this section (`docs/templates/SWIPE-REVIEW.md`);
   Jonny locks the story; a logic fix after the lock goes to him as a question with a default.
+  The reviewer also lists the 3-5 questions the opening makes a viewer ask and the second each is answered; seconds
+  that answer none are cut or reworked.
 
 ## 3. Opening (first 10 s)
 
-- Frame 0: one strong, slightly weird, scary image, readable by 1 s, subject at least 1/4 of the frame height
-  (480-520 px), moving from 0.3-0.8 s (travels 150 px+ in 1.8 s), never frozen.
+- Frame 0: the criminal or the method acting on the victim (Malloy drinking the antifreeze), never only a clue (a
+  glove, a sill, a shoe); one strong, slightly weird, scary image, readable by 1 s, subject at least 1/4 of the frame
+  height (480-520 px), moving from 0.3-0.8 s (travels 150 px+ in 1.8 s), never frozen.
+- Line 1: a claim or rule that flips something everyone believes ("Never trust a free drink."), with one detail the
+  viewer can picture; by 10 s one concrete open question ("They'll get him. But not with this.") that only the ending
+  answers.
 - First words: by ~3 s they name what the picture shows plus a hidden fact or a command on a power word (Never, Not,
-  Don't); no number in the first line, the command before any question; no opening line explains the rule, show it
+  Don't); no number in the first line, the command or claim before any question; no opening line explains the rule, show it
   working. The hook works cold: common knowledge, a moment nearly everyone knows (a noise outside while you sleep).
-- Name, place, date or backstory before 10 s only as captions or lines over the threat, never as a stop
-  (`node tools/svg2d/hookcheck.mjs` on the script). No lettering of ours burned in; no banner, no title card.
+- Case name, place, date or backstory before ~20 s only as captions or lines over the threat, never as a stop; a
+  flashback lands on someone who wants something ("Tony Marino's speakeasy was going broke.") (`node tools/svg2d/hookcheck.mjs` on the
+  script checks 0-10 s; read 10-20 s by hand). No lettering of ours burned in; no banner, no title card.
 
 ## 4. The look (locked; never mixed with folklore)
 
