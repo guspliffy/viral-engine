@@ -66,4 +66,33 @@ function hisNeck(svg) {   // his neck (the donor's group, the last neck group) m
   let out = svg.replace(mine, "");
   return out.replace('<g data-part="collar">', mine + '<g data-part="collar">');
 }
-export const boykOn = (o = {}) => tidy(hisNeck(drawIsla({ ...o, look: { ...(o.look ?? {}), head: BOYK_HEAD_N } })), o.H ?? 100);
+// The seat's cap and hair colours (look.colors.cap, .hair; seat 5 hair #2b2024): the generic recolour turns the cap's grey rib shades into green and loses the brim and rib lines on a warm
+// cap (seat 7 read as a bowl haircut). The cap is recoloured here instead: the main fill -> the seat colour, the rib shades -> 0.58 x it (seat 7: #5a341a),
+// the brim shade -> 0.72 x it; near-black ink untouched. The grey cap-coloured flecks inside the hair part follow (tq / profile / shock / scream).
+const hex2 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), toHex = (a) => "#" + a.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
+const lumH = (c) => { const [r, g, b] = hex2(c); return 0.299 * r + 0.587 * g + 0.114 * b; };
+const isGrey = (c) => { const q = hex2(c); return Math.max(...q) - Math.min(...q) < 24; };
+function capColor(svg, target, hair) {   // target: the cap colour (or null), hair: the hair colour (or null)
+  const t = target && hex2(target), f = (k) => toHex(t.map((v) => v * k)), to = (c) => lumH(c) >= 95 ? target : lumH(c) >= 75 ? f(0.72) : f(0.58);
+  return svg.replace(/<g data-part="(cap|hair|ear|face|earN|earF)">(.*?)<\/g>/gs, (m, part, body) => `<g data-part="${part}">` + body.replace(/fill="(#[0-9a-f]{6})"/g, (mm, c) => {
+    if (lumH(c) < 45) return mm;                                           // ink
+    if (part === "hair" && hair && !isGrey(c)) return `fill="${hair}"`;       // the hair's own brown (the generic recolour keys on the grey flecks)
+    return t && (part === "cap" || isGrey(c)) ? `fill="${to(c)}"` : mm; }) + "</g>");
+}
+// His own traced jumper / collar in a close-up (navy, #32323f main, #25222a cable shade, ink below lum 29): the generic recolour finds no fill above lum 60 on it
+// and does nothing, so: main -> the seat's jumper colour, shade -> 0.72 x it, ink untouched (the cable lines keep their weight).
+function jumperColor(svg, target) {
+  const t = hex2(target);
+  return svg.replace(/<g data-part="(jumper|collar)">(.*?)<\/g>/gs, (m, part, body) => `<g data-part="${part}">` + body.replace(/fill="(#[0-9a-f]{6})"/g, (mm, c) => {
+    const l = lumH(c); return l < 29 ? mm : l < 45 ? `fill="${toHex(t.map((v) => v * 0.72))}"` : `fill="${target}"`; }) + "</g>");
+}
+export const boykOn = (o = {}) => {
+  const cap = o.look?.colors?.cap, hair = o.look?.colors?.hair, look = cap || hair ? { ...o.look, colors: Object.fromEntries(Object.entries(o.look.colors).filter(([k]) => k !== "cap" && k !== "hair")) } : o.look;
+  // close-ups (smile / laugh / shock / scream): his OWN traced head-and-shoulders (neck, rib collar and cable jumper centred under his chin as the sheet draws them)
+  // instead of Isla's, whose collar sat off his jaw and whose jumper is her olive one
+  const jc = o.view === "close" && (o.look?.colors?.jumper ?? o.look?.colors?.collar);
+  let svg = o.view === "close" ? drawBoyK({ ...o, look })
+    : tidy(hisNeck(drawIsla({ ...o, look: { ...(look ?? {}), head: BOYK_HEAD_N } })), o.H ?? 100);
+  if (jc) svg = jumperColor(svg, jc);
+  return cap || hair ? capColor(svg, cap, hair) : svg;
+};
