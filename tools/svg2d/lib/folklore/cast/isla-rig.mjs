@@ -11,7 +11,7 @@ const { capeN, capeF, ...B0 } = BONES;
 // hidden limb ends so a bending limb never shows a gap: [part, to joint, width H, dy, cover]
 const HID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["legN", "hipN", 0.3, 0.05, 0.2], ["legF", "hipF", 0.3, 0.05, 0.2]];
 // tq: the near leg's top row is cut at the hem line (partial row), so its tube starts one row lower (w 0.34 > 0.2 / 0.6)
-const HID_TQ = HID.map((h) => (h[0] === "legN" ? ["legN", "hipN", 0.34, 0.05, 0.2] : h));
+const HID_TQ = HID.filter((h) => h[0] !== "legN");   // no near-leg tube: it stuck out left of the hem once the near sleeve left the hip
 const HP = ["cap", "hair", "face"];
 const SK = () => SKIRT(1.75, 1.35, 0.5);
 const J = (o = {}) => ({ root: [0, 1.7], chest: [0, 2.6], neck: [0, 3.2], head: [0, 3.3], braidN: [-0.3, 3.2], braidF: [0.3, 3.2],
@@ -68,5 +68,8 @@ const CLOSE = { joints: { root: [0, -0.8], chest: [0, -0.45], neck: [0, -0.12], 
   bones: { pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"], braidN: ["head", "braidN"], braidF: ["head", "braidF"] },
   bind: { ...HEAD([...HP, "ear"]), braidN: DANGLE("braidN", 0.0, -0.5), braidF: DANGLE("braidF", 0.0, -0.5), neck: "neck", backing: "torso", collar: "torso", jumper: "torso" }, hidden: [],
   order: ["backing", "jumper", "neck", "collar", "braidN", "braidF", "cap", "hair", "ear", "face"] };
-for (const p of ["p1", "p2", "p3", "p4"]) RIG[p] = CLOSE;
+// shock / scream also ride on a body (look.head = { actor: drawIsla, views: { tq: "p3" } }): their head pivot sits at the neck's centre at the jaw (x -0.13)
+// so the head lands centred on the body's neck, as boy K's heads do
+for (const p of ["p1", "p2"]) RIG[p] = CLOSE;
+for (const p of ["p3", "p4"]) RIG[p] = { ...CLOSE, joints: { ...CLOSE.joints, head: [-0.13, 0.08] } };
 export const EXPR = { smile: "p1", laugh: "p2", shock: "p3", scream: "p4" };

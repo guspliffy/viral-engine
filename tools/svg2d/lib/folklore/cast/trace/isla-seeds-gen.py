@@ -3,8 +3,8 @@ import json
 SRC = "/mnt/project-files/base-folklore/sheets/kelpie/prep/B1-b-x4-paper.png"   # paper recoloured by bigkids-prep.py
 COMMON = {"seedScale": 4, "inkL": 14, "lineGrow": 0, "freckles": False,
   "smoothP": {k: v for k, v in {"legN": 7, "legF": 7, "leg": 7, "bootN": 7, "bootF": 7, "boot": 7, "face": 3, "ear": 3, "earN": 3, "earF": 3, "hair": 3,
-    "handN": 7, "handF": 7, "hand": 7, "cap": 5, "braidN": 5, "braidF": 5, "braid": 5}.items()},
-  "K": {"cap": 6, "hair": 6, "jumper": 5, "sleeveN": 4, "sleeveF": 4, "sleeve": 4, "legN": 4, "legF": 4, "leg": 4, "bootN": 4, "bootF": 4, "boot": 4,
+    "handN": 7, "handF": 7, "hand": 7, "cap": 3, "jumper": 3, "collar": 3, "sleeveN": 3, "sleeveF": 3, "sleeve": 3, "braidN": 5, "braidF": 5, "braid": 5}.items()},
+  "K": {"cap": 7, "hair": 6, "jumper": 7, "sleeveN": 6, "sleeveF": 6, "sleeve": 6, "legN": 4, "legF": 4, "leg": 4, "bootN": 4, "bootF": 4, "boot": 4,
         "handN": 3, "handF": 3, "hand": 3, "collar": 4, "neck": 4, "face": 4, "braidN": 4, "braidF": 4, "braid": 4},
   "open": {"jumper": 9}}
 ORDER = ["legN", "legF", "bootN", "bootF", "jumper", "sleeveN", "sleeveF", "handN", "handF", "neck", "collar", "braidN", "braidF", "cap", "hair", "earN", "earF", "ear", "face"]
@@ -23,7 +23,8 @@ view("front", [200, 15, 385, 410], {
   "sleeveN": [[200, 650], [200, 760], [200, 870], [225, 755], [231, 686], [219, 605], [162, 849]], "sleeveF": [[540, 650], [540, 760], [540, 870]],
   "handN": [[190, 950]], "handF": [[560, 950]], "legN": [[300, 1100], [300, 1250]], "legF": [[450, 1100], [450, 1250]],
   "bootN": [[250, 1350], [200, 1450]], "bootF": [[450, 1350], [520, 1450]]},
-  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"])
+  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"],
+  cut={"sleeveF": [[462, 483], [515, 892]], "jumper": [[520, 892], [462, 483]]})   # the soft far-sleeve seam (no ink line) as one straight cut
 view("tq", [525, 15, 680, 410], {
   "cap": [[140, 270], [275, 110], [400, 130]], "hair": [[350, 170], [254, 233], [206, 357]], "face": [[412, 275], [380, 330]], "ear": [[220, 302]],
   "braidN": [[100, 480], [150, 420]], "braidF": [[440, 430], [490, 470]], "neck": [[330, 426]], "collar": [[302, 453], [371, 467]],
@@ -31,13 +32,14 @@ view("tq", [525, 15, 680, 410], {
   "sleeveN": [[150, 742], [137, 824], [165, 851], [206, 544], [185, 523], [250, 560], [235, 690], [227, 768]], "sleeveF": [[460, 742], [467, 858]], "handN": [[165, 947]], "handF": [[474, 934]],
   "legN": [[250, 1100], [213, 1236]], "legF": [[371, 1167], [364, 1263]],
   "bootN": [[206, 1373], [206, 1470]], "bootF": [[371, 1373], [467, 1456]]},
-  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"], bgTol=24,
+  under=UNDER, backing=["neck", "collar", "jumper"], bgTol=24,   # no underRow: the torso behind the near sleeve is a flat fill, not row stripes
   cut={"legN": [[480, 998], [200, 998]], "legF": [[480, 998], [200, 998]]})   # leg tops above the hem line belong to the hem
 view("profile", [830, 15, 985, 410], {
   "cap": [[206, 137], [300, 82], [137, 275]], "hair": [[330, 200], [300, 270], [255, 395]], "face": [[440, 275], [412, 371]], "ear": [[288, 300]],
   "braid": [[150, 430], [100, 480], [180, 440], [130, 470]], "neck": [[309, 398]], "collar": [[316, 460]], "jumper": [[302, 824], [220, 907], [344, 948], [190, 960], [220, 975]] + [[x, y] for x in (168, 184, 200, 214, 360, 374, 388, 402, 416, 430, 444, 458) for y in (940, 975, 990)],
   "sleeve": [[289, 824], [289, 866]], "hand": [[295, 948]], "leg": [[289, 1168], [295, 1264], [235, 1150]], "boot": [[275, 1374], [398, 1443]]},
-  under={"jumper": ["sleeve", "hand", "braid"], "collar": ["braid"]}, backing=["neck", "collar", "jumper"])
+  under={"jumper": ["sleeve", "hand", "braid"], "collar": ["braid"]}, backing=["neck", "collar", "jumper"],
+  underClip={"jumper": [[225, 484], [395, 500], [430, 690], [458, 860], [468, 940], [468, 1005], [152, 1005], [152, 940], [158, 900], [172, 757], [192, 614]]})   # the torso silhouette read off the sheet (convex hull flared at the back hem)
 view("back", [1140, 15, 1305, 410], Hpx=341, seeds={
   "cap": [[330, 100], [250, 250], [420, 250]], "hair": [[190, 260], [450, 260], [320, 350]], "braidN": [[170, 410], [110, 470]], "braidF": [[460, 410], [520, 470]],
   "neck": [[330, 420]], "collar": [[300, 460], [380, 460]], "jumper": [[330, 600], [240, 800], [430, 800], [300, 950], [400, 950]] + [[x, y] for x in range(184, 432, 14) for y in (925, 960, 990)],
@@ -54,7 +56,7 @@ view("clap", [285, 410, 450, 740], {
   under={"jumper": ["sleeveN", "sleeveF", "handN", "handF"], "collar": ["braid"]}, backing=["neck", "collar", "jumper"])
 RUN_UNDER = {"jumper": ["sleeveN", "sleeveF", "handN", "handF"]}
 view("runA", [645, 410, 840, 740], Hpx=315, seeds={
-  "cap": [[400, 100], [300, 200], [480, 200], [400, 230]], "hair": [[330, 255], [470, 255]], "braidN": [[200, 275], [260, 285]], "braidF": [[500, 275], [560, 300]],
+  "cap": [[400, 100], [300, 200], [480, 200], [400, 230]], "hair": [[330, 255], [470, 255], [317, 272], [369, 315], [432, 296], [502, 320]], "braidN": [[200, 275], [260, 285], [212, 304], [297, 309]], "braidF": [[500, 275], [560, 300]],
   "collar": [[400, 340], [450, 345]], "jumper": [[400, 420], [330, 500], [300, 600], [260, 680], [420, 640], [520, 680]],
   "sleeveN": [[180, 420], [120, 480], [150, 525]], "sleeveF": [[520, 420], [570, 480]], "handN": [[110, 570]], "handF": [[660, 420]],
   "legN": [[330, 800], [335, 950], [330, 1060]], "legF": [[440, 740], [450, 780]], "bootN": [[290, 1180], [250, 1250]], "bootF": [[500, 850], [560, 950], [600, 1000]]},
@@ -94,3 +96,24 @@ if "--backing" in sys.argv:
         for p in P["backing"]["paths"]: p["fill"] = col
         with gzip.open(f, "wt") as o: json.dump(d, o, separators=(",", ":"))
         print(n, "backing ->", col)
+
+# --face : after run_isla.sh, hand-placed cheek blush + freckles (the x4 upscale smoothed the sheet's freckles away; read off the sheet
+# at 8x). [x, y] = x4 crop px. blush r in H (rx 1.9 r, ry 1.5 r), freckle r in H.
+FACE = {
+ "front": {"blush": [[292, 276], [442, 268]], "fr": [[272, 268], [288, 258], [282, 282], [432, 262], [448, 254], [450, 276]], "rb": 0.043, "rf": 0.0065},
+ "tq": {"blush": [[331, 274]], "fr": [[312, 268], [328, 258], [322, 284]], "rb": 0.043, "rf": 0.0065},
+ "profile": {"blush": [[408, 274]], "fr": [[392, 268], [408, 258], [402, 284]], "rb": 0.04, "rf": 0.0065},
+ "p1": {"blush": [[555, 445], [808, 424]], "fr": [[529, 440], [582, 433], [555, 455], [800, 419], [820, 412], [824, 435]], "rb": 0.045, "rf": 0.0055},
+ "p2": {"blush": [[535, 438], [800, 405]], "fr": [[505, 432], [555, 416], [541, 454], [790, 400], [808, 394], [812, 418]], "rb": 0.045, "rf": 0.0055},
+ "p3": {"blush": [[510, 445], [775, 420]], "fr": [[484, 451], [536, 440], [510, 458], [755, 422], [774, 412], [792, 430]], "rb": 0.045, "rf": 0.0055},
+ "p4": {"blush": [[540, 445], [795, 412]], "fr": [[505, 448], [550, 439], [580, 455], [775, 410], [795, 402], [800, 424]], "rb": 0.045, "rf": 0.0055}}
+if "--face" in sys.argv:
+    import gzip, os
+    for n, F in FACE.items():
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "isla", n + ".json.gz")
+        d = json.load(gzip.open(f)); cx, sole = d["origin"]; Hp = d["Hpx"]
+        h = lambda x, y: (round((x - cx) / Hp, 4), round((sole - y) / Hp, 4))
+        d["blush"] = [[*h(x, y), F["rb"]] for x, y in F["blush"]]
+        d["freckles"] = [[*h(x, y), F["rf"]] for x, y in F["fr"]]
+        with gzip.open(f, "wt") as o: json.dump(d, o, separators=(",", ":"))
+        print(n, "face: blush", len(F["blush"]), "freckles", len(F["fr"]))

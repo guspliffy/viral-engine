@@ -29,18 +29,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -82,6 +87,28 @@
 "collar",
 "jumper"
 ],
+"cut": {
+"sleeveF": [
+[
+462,
+483
+],
+[
+515,
+892
+]
+],
+"jumper": [
+[
+520,
+892
+],
+[
+462,
+483
+]
+]
+},
 "seeds": {
 "cap": [
 [
@@ -507,18 +534,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -552,9 +584,6 @@
 "braidN"
 ]
 },
-"underRow": [
-"jumper"
-],
 "backing": [
 "neck",
 "collar",
@@ -1005,18 +1034,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -1051,6 +1085,54 @@
 "collar",
 "jumper"
 ],
+"underClip": {
+"jumper": [
+[
+225,
+484
+],
+[
+395,
+500
+],
+[
+430,
+690
+],
+[
+458,
+860
+],
+[
+468,
+940
+],
+[
+468,
+1005
+],
+[
+152,
+1005
+],
+[
+152,
+940
+],
+[
+158,
+900
+],
+[
+172,
+757
+],
+[
+192,
+614
+]
+]
+},
 "seeds": {
 "cap": [
 [
@@ -1374,18 +1456,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -1882,18 +1969,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -2131,18 +2223,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -2205,6 +2302,22 @@
 [
 470,
 255
+],
+[
+317,
+272
+],
+[
+369,
+315
+],
+[
+432,
+296
+],
+[
+502,
+320
 ]
 ],
 "braidN": [
@@ -2215,6 +2328,14 @@
 [
 260,
 285
+],
+[
+212,
+304
+],
+[
+297,
+309
 ]
 ],
 "braidF": [
@@ -2391,18 +2512,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -2635,18 +2761,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -2837,18 +2968,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -3039,18 +3175,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,
@@ -3241,18 +3382,23 @@
 "handN": 7,
 "handF": 7,
 "hand": 7,
-"cap": 5,
+"cap": 3,
+"jumper": 3,
+"collar": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
 "braidN": 5,
 "braidF": 5,
 "braid": 5
 },
 "K": {
-"cap": 6,
+"cap": 7,
 "hair": 6,
-"jumper": 5,
-"sleeveN": 4,
-"sleeveF": 4,
-"sleeve": 4,
+"jumper": 7,
+"sleeveN": 6,
+"sleeveF": 6,
+"sleeve": 6,
 "legN": 4,
 "legF": 4,
 "leg": 4,

@@ -14,24 +14,52 @@ import { RIG as RIG0, EXPR, keyRig, closeRig } from "./calum-rig.mjs";
 import { loadTraced } from "./traced.mjs";
 export { EXPR };
 const DIR = new URL("./trace/calum/", import.meta.url);
-// The tracer left three sock fragments of the near leg in the front view's "coat" part (paths 87, 228, 229 at x -0.22..-0.08, y 0.45..0.60): when that leg bends
-// they would stay behind. Moved here to legN, where they belong (a trace fix would be better: see the report).
-{ const T = loadTraced(DIR, "front"), c = T.parts.coat, l = T.parts.legN;
-  if (c && l && !c.__moved) { c.__moved = true; const out = [];
-    c.paths = c.paths.filter((p) => { let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9; for (const s of p.d) for (let i = 1; i < s.length; i += 2) { x0 = Math.min(x0, s[i]); x1 = Math.max(x1, s[i]); y0 = Math.min(y0, s[i + 1]); y1 = Math.max(y1, s[i + 1]); }
-      if (y1 < 0.65 && x1 < 0 && x0 > -0.3) { out.push(p); return false; } return true; });
-    l.paths.push(...out); } }
-
+const BACKINSET = 0.06;
+const lumC = (f) => { const n = parseInt(f.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
+// path commands -> closed polylines (cubics flattened in 6 steps)
+function flatten(cmds) { const out = []; let cur = null, last = null;
+  for (const c of cmds) { if (c[0] === "M") { if (cur && cur.length > 2) out.push(cur); cur = [[c[1], c[2]]]; last = [c[1], c[2]]; }
+    else if (c[0] === "L") { cur.push([c[1], c[2]]); last = [c[1], c[2]]; }
+    else if (c[0] === "C") { const [x0, y0] = last; for (let k = 1; k <= 6; k++) { const t = k / 6, u = 1 - t;
+      cur.push([u * u * u * x0 + 3 * u * u * t * c[1] + 3 * u * t * t * c[3] + t * t * t * c[5], u * u * u * y0 + 3 * u * u * t * c[2] + 3 * u * t * t * c[4] + t * t * t * c[6]]); } last = [c[5], c[6]]; }
+    else if (c[0] === "Q") { const [x0, y0] = last; for (let k = 1; k <= 4; k++) { const t = k / 4, u = 1 - t; cur.push([u * u * x0 + 2 * u * t * c[1] + t * t * c[3], u * u * y0 + 2 * u * t * c[2] + t * t * c[4]]); } last = [c[3], c[4]]; } }
+  if (cur && cur.length > 2) out.push(cur); return out; }
+// Sutherland-Hodgman against a convex counter-clockwise polygon
+function clip1(o, a, b) { const inn = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0, r = [];
+  for (let j = 0; j < o.length; j++) { const p = o[j], q = o[(j + 1) % o.length], ip = inn(p), iq = inn(q);
+    if (ip) r.push(p);
+    if (ip !== iq) { const d1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), d2 = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), t = d1 / (d1 - d2); r.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); } }
+  return r; }
+function clipConvex(poly, clip) { let o = poly; for (let i = 0; i < clip.length && o.length; i++) o = clip1(o, clip[i], clip[(i + 1) % clip.length]); return o; }
+// a convex counter-clockwise polygon moved inwards by d on every side
+function inset(poly, d) { let o = poly;
+  for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * d, ny = (b[0] - a[0]) / l * d;
+    o = clip1(o, [a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny]); }
+  return o; }
 // Backing: the coat is traced WITHOUT the area a near sleeve covers (profile, 3/4: the whole front half of the torso), so lifting the arm shows paper
 // through the body. A backing = the convex hull of the coat's own outline points above its hem, in the coat's main colour, on the torso, drawn first.
 for (const v of ["front", "tq", "profile", "back"]) { const T = loadTraced(DIR, v), c = T.parts.coat; if (!c || T.parts.backing) continue;
   const pts = [], area = {}; for (const p of c.paths) { let a = 0; for (const s of p.d) for (let i = 1; i < s.length; i += 2) { if (s[i + 1] > 0.97) pts.push([s[i], s[i + 1]]); a++; } area[p.fill] = (area[p.fill] ?? 0) + a; }
   const fill = Object.entries(area).filter(([f]) => { const n = parseInt(f.slice(1), 16); return ((n >> 16) + ((n >> 8) & 255) + (n & 255)) / 3 > 170; }).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "#f4c896";
+  if (v === "tq" || v === "profile") for (const p of (T.parts.sleeveN ?? T.parts.sleeve)?.paths ?? []) for (const q of p.d) for (let i = 1; i < q.length; i += 2) if (q[i + 1] > 1.05) pts.push([q[i], q[i + 1]]);   // the near sleeve lies over the torso's near side: the torso reaches its outer edge
   pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
   for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
   for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
-  const hull = [...lo.slice(0, -1), ...up.slice(0, -1)];
-  T.parts.backing = { paths: [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((p) => ["L", ...p]), ["Z"]] }] }; }
+  const hull = inset([...lo.slice(0, -1), ...up.slice(0, -1)], BACKINSET);   // counter-clockwise (y up); kept inside the coat's outline stroke
+  // the hull in the coat's main colour, then the sleeves' own drawing (cable knit, ink dropped) clipped to the hull: lifting an arm shows knit, not a flat panel
+  const bp = [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((p) => ["L", ...p]), ["Z"]] }];
+  for (const [n, sp] of Object.entries(T.parts)) { if (!/^sleeve/.test(n)) continue;
+    for (const p of sp.paths) { if (lumC(p.fill) < 45) continue; const d = [];
+      for (const poly of flatten(p.d)) { const q = clipConvex(poly, hull); if (q.length > 2) d.push(["M", ...q[0]], ...q.slice(1).map((r) => ["L", ...r]), ["Z"]); }
+      if (d.length) bp.push({ fill: p.fill, d }); } }
+  T.parts.backing = { paths: bp }; }
+// Neck: a skin patch added behind the traced neck, from its base up into the head, so a nod / look up (the chin leaves the collar) shows skin, not paper.
+for (const v of ["front", "tq", "back", "profile"]) { const T = loadTraced(DIR, v), n = T.parts.neck; if (!n || n.__ext) continue; n.__ext = true;
+  let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const area = {};
+  for (const p of n.paths) { let a = 0; for (const s of p.d) for (let i = 1; i < s.length; i += 2) { x0 = Math.min(x0, s[i]); x1 = Math.max(x1, s[i]); y0 = Math.min(y0, s[i + 1]); y1 = Math.max(y1, s[i + 1]); a++; } if (lumC(p.fill) > 120) area[p.fill] = (area[p.fill] ?? 0) + a; }
+  const fill = Object.entries(area).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!fill) continue;
+  const w = (x1 - x0) * 0.2, X0 = x0 + w, X1 = x1 - w, Y0 = y0 + 0.05, Y1 = y1 + 0.14;
+  n.paths.unshift({ fill, d: [["M", X0, Y0], ["L", X1, Y0], ["L", X1, Y1], ["L", X0, Y1], ["Z"]] }); }
 const cache = {};
 // RIG: the measured turnaround rigs, plus a key rig for any other view that has a trace file
 const RIG = new Proxy(RIG0, {

@@ -19,20 +19,20 @@ const HEADP = ["hat", "hair", "face"];
 // the coat hem (knee length) follows the thighs a little when he strides or sits
 const SK = () => SKIRT(1.6, 1.1, 0.4);
 // hidden leg tops: a breeches-coloured tube from the part's top row up to the hip, under the coat
-const HID = [["legN", "hipN", 0.36, 0.0], ["legF", "hipF", 0.36, 0.0]];
+const HID = [["legN", "hipN", 0.22, 0.0], ["legF", "hipF", 0.22, 0.0]];
 const J = (o) => ({ root: [0, 1.3], chest: [0, 1.95], neck: [0.01, 2.58], head: [0.01, 2.78], ...o });
 const BASE = { bones: B0, hidden: HID };
 export const RIG = {
   front: { ...BASE,
     joints: J({ hipN: [-0.2, 1.25], kneeN: [-0.21, 0.75], ankleN: [-0.22, 0.3], hipF: [0.2, 1.25], kneeF: [0.21, 0.75], ankleF: [0.22, 0.3],
       shoulderN: [-0.44, 2.3], elbowN: [-0.5, 1.84], wristN: [-0.56, 1.38], shoulderF: [0.43, 2.4], elbowF: [0.52, 1.94], wristF: [0.61, 1.48] }),
-    bind: { ...HEAD([...HEADP, "earN", "earF"]), neck: "neck", ...TORSO(["collar"]), coat: SK(), ...LIMBS },
+    bind: { ...HEAD([...HEADP, "earN", "earF"]), neck: "torso", ...TORSO(["collar"]), coat: SK(), ...LIMBS },
     order: ["backing", "legN", "legF", "bootN", "bootF", "coat", "sleeveN", "sleeveF", "neck", "collar", "earN", "earF", "face", "hair", "hat"] },
   tq: { ...BASE,
     joints: J({ root: [0.12, 1.3], chest: [0.12, 1.95], neck: [0.11, 2.58], head: [0.11, 2.78],
       hipN: [-0.19, 1.25], kneeN: [-0.21, 0.75], ankleN: [-0.24, 0.3], hipF: [0.2, 1.25], kneeF: [0.18, 0.75], ankleF: [0.19, 0.3],
       shoulderN: [-0.3, 2.3], elbowN: [-0.35, 1.84], wristN: [-0.41, 1.38], shoulderF: [0.51, 2.2], elbowF: [0.56, 1.79], wristF: [0.61, 1.38] }),
-    bind: { ...HEAD([...HEADP, "ear", "earF"]), neck: "neck", ...TORSO(["collar"]), coat: SK(), ...LIMBS },
+    bind: { ...HEAD([...HEADP, "ear", "earF"]), neck: "torso", ...TORSO(["collar"]), coat: SK(), ...LIMBS },
     order: ["backing", "legF", "bootF", "legN", "bootN", "sleeveF", "coat", "sleeveN", "neck", "collar", "ear", "earF", "face", "hair", "hat"] },
   back: { ...BASE,
     joints: J({ root: [0, 1.3], chest: [0, 1.95], neck: [0, 2.6], head: [0, 2.78],
