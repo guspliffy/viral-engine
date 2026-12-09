@@ -39,13 +39,13 @@ export const PAL = {
   lampshade: { base: "#706b55", shade: "#58543f", light: "#928068" },// MG low-reach banker's lamp (565,236); IP handoff lamp (1020,325)
   map: "#d1ab8a",                                                    // IP desk panel map (45,240)
   skyIn: "#d6e1ec", skyInPale: "#eeedeb", facadeIn: "#fae1cc", facadeInShade: "#ccbbae", frameIn: "#aeb4c3",  // MG low-reach window (640,100); IP desk window (440,170); IP desk facade (330,260); MG stair facade (400,190); MG street window frame (1440,160)
-  skyTop: "#b8bdc8", skyLow: "#9ea2ab", haze: "#9fa4b1",            // MG umbrella panel sky (1480,120), (1300,330), street air (1300,230)
-  flagNear: "#8e8e98", flagFar: "#a2a0a6", flagMid: "#91939a",       // MG umbrella panel wet flags (1380,600), (1280,560), (1330,480)
-  facade: { base: "#ac968a", lit: "#d2bcaf", foot: "#bfaa9d" },     // MG umbrella facade wall (1050,350); lit (1130,320); base (1060,440)
+  skyTop: "#a6aebd", skyLow: "#adadb5", haze: "#a9afbd",            // MG umbrella panel sky (1480,120), (1300,330), street air (1300,230)
+  flagNear: "#90919b", flagFar: "#a2a4ad", flagMid: "#a0a1a9",       // MG umbrella panel wet flags (1380,600), (1280,560), (1330,480)
+  facade: { base: "#bfa593", lit: "#d3bdae", foot: "#ac9b90" },     // MG umbrella facade wall (1050,350); lit (1130,320); base (1060,440)
   amber: "#e2b17f", amberGlow: "#f8dc9e",                            // MG umbrella amber window (1080,290..320); glow top derived
   iron: { base: "#595856", shade: "#44433f" },                       // MG umbrella lamp post (1431,420)
   leaf: { base: "#7b7d71", shade: "#6a6d62", dark: "#544e34", olive: "#62593b" },   // MG umbrella trees (1475,270); foreground branch (1055,140),(1050,110)
-  haveFar: "#8b8977",                                                // MG umbrella far building (1480,215)
+  haveFar: "#8a8386",                                                // MG umbrella far building (1480,215)
   shadow: "#3a2c26",
 };
 // line colour per material = the material's shade mixed 45 % toward #3a2c26 (CHECK-SETS A1); light stuff keeps a pale joint
