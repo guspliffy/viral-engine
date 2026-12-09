@@ -66,8 +66,12 @@ const steps = [
   // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
   run("openingcheck", "python3", [join(here, "openingcheck.py"), o.video, "--speed", String(+(POSTED / speed).toFixed(4)), ...(cuts ? ["--cuts", cuts] : [])]),
 ];
-const fail = steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);
+// exit 1 = findings that block (motioncheck's exit 1 only warns); any other non-zero exit (2 = usage / no probe, null = spawn failed or killed)
+// is a TOOL ERROR: the check did not run, so nothing it covers is verified (audit 6 Dec: framecheck exit 2 used to pass here)
+const errored = steps.filter((s) => s.code !== 0 && s.code !== 1);
+const fail = errored.length > 0 || steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);
 const md = [`# Pre-Sol check: ${o.video}`, "", `${total} findings (${steps.map((s) => `${s.name} ${s.n}`).join(", ")}). Fix each, or add "intended: <why>" to its line; the intended ones go into the Sol prompt as known.`, ""];
+if (errored.length) md.splice(2, 0, `TOOL ERROR: ${errored.map((s) => `${s.name} (exit ${s.code})`).join(", ")} did not run; what they cover is unverified.`, "");
 for (const s of steps) md.push(`## ${s.name} (exit ${s.code})`, "", "```", s.text || "(no output)", "```", "");
 const out = resolve(o.out || dirname(resolve(o.video)), "PRECHECK.md");
 mkdirSync(dirname(out), { recursive: true });   // a new --out dir (Axeman 1 Dec: ENOENT after every check had run)
@@ -83,6 +87,6 @@ if (snaps.length) {
   md.splice(4, 0, "## LOOK FIRST: the 10 biggest pose jumps inside shots", "", `Burst sheets: ${dir}/item-FIX<n>.jpg${r.status ? " (solcheck failed: " + (r.stderr || "").trim().split("\n").pop() + ")" : ""}. Each is a real in-between to add, a planned cut (mark the motioncheck line "intended"), or fine.`, "", ...snaps.map((x, i) => `${i + 1}. ${x.a.toFixed(2)}-${x.b.toFixed(2)} s  shot ${x.shot}  diff ${x.d}${headNote(x)}`), "");
 }
 writeFileSync(out, md.join("\n"));
-for (const s of steps) console.log(`${s.name.padEnd(12)} exit ${s.code}  ${s.n} findings`);
-console.log(`precheck: ${total} findings -> ${out}${fail ? "  (FAIL: fix before the Sol pack)" : ""}`);
-process.exit(fail ? 1 : 0);
+for (const s of steps) console.log(`${s.name.padEnd(12)} exit ${s.code}  ${s.code !== 0 && s.code !== 1 ? "TOOL ERROR: did not run, nothing verified" : `${s.n} findings`}`);
+console.log(`precheck: ${total} findings -> ${out}${errored.length ? `  (ERROR: ${errored.map((s) => s.name).join(", ")} did not run)` : fail ? "  (FAIL: fix before the Sol pack)" : ""}`);
+process.exit(errored.length ? 2 : fail ? 1 : 0);

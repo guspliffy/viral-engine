@@ -78,13 +78,42 @@ export function ink(pts, o = {}) {
 }
 // finest marks: translucent dark red
 export const fine = (pts, o = {}) => ink(pts, { w: 2.4, col: PAL.red, op: 0.8, ...o });
+// ---- look mode (crime base, Dec 2026 style frames): one switch that changes how EVERY filled shape of the crime universe is painted
+// (sets, props and kit people all fill through shape / poly / tube). "classic" = flat fills (Hinterkaifeck); "lit" = each fill a soft top-light
+// gradient (form + light falloff); "noir" = deeper darks + ink hatching in the shadows; "paint" = gradient + a gouache grain inside every shape.
+// lookReset() before a frame, lookDefs() appended to it. Deterministic.
+let LOOK = "classic", LSEEN = new Map();
+export const setLook = (m) => { LOOK = m || "classic"; LSEEN = new Map(); };
+export const getLook = () => LOOK;
+export const lookReset = () => { LSEEN = new Map(); };
+// the defs the look used in this frame: append once to the frame (anywhere in the svg; a reference may come before its def)
+export const lookDefs = () => (LSEEN.size ? `<defs>${[...LSEEN.values()].join("")}</defs>` : "");
+const lum_ = (c) => { const h = hex(c); return h ? (0.3 * h[0] + 0.59 * h[1] + 0.11 * h[2]) / 255 : 0.5; };
+const once = (id, def) => { if (!LSEEN.has(id)) LSEEN.set(id, def); return ""; };
+function lookFill(fill, d) {
+  if (LOOK === "classic" || typeof fill !== "string" || fill[0] !== "#" || fill.length !== 7) return { attr: `fill="${fill}"`, pre: "", over: "" };
+  const id = `lk${LOOK[0]}${fill.slice(1)}`, L = lum_(fill);
+  if (LOOK === "noir") {
+    const f = mix(fill, "#0d0a10", L < 0.3 ? 0.25 : 0.08);
+    const pre = once("lkhatch", `<pattern id="lkhatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="1.4" height="7" fill="${PAL.ink}"/></pattern><pattern id="lkhatch2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-50)"><rect width="1.2" height="6" fill="${PAL.ink}"/></pattern>`);
+    const over = L < 0.34 ? `<path d="${d}" fill="url(#lkhatch)" opacity="${n(Math.min(0.55, (0.34 - L) * 2.6 + 0.12))}"/>` + (L < 0.18 ? `<path d="${d}" fill="url(#lkhatch2)" opacity="0.4"/>` : "") : "";
+    return { attr: `fill="${f}"`, pre, over };
+  }
+  const top = mix(fill, "#fff1d6", LOOK === "paint" ? 0.16 : 0.13), bot = mix(fill, "#24141c", LOOK === "paint" ? 0.22 : 0.2);
+  let pre = once(id, `<linearGradient id="${id}" x1="0" y1="0" x2="0.18" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="0.42" stop-color="${fill}"/><stop offset="1" stop-color="${bot}"/></linearGradient>`), over = "";
+  if (LOOK === "paint") {
+    pre += once("lkgrain", `<filter id="lkgrainf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="4" seed="3"/><feColorMatrix type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 -1.6 1.1"/></filter><pattern id="lkgrain" width="600" height="600" patternUnits="userSpaceOnUse"><rect width="600" height="600" filter="url(#lkgrainf)"/></pattern>`);
+    over = `<path d="${d}" fill="url(#lkgrain)" opacity="0.32"/>`;
+  }
+  return { attr: `fill="url(#${id})"`, pre, over };
+}
 // smooth closed flat shape, hand-cut jitter, inked outline. o: seed, jit, line (false = fill only), w, col
 export function shape(pts, fill, o = {}) {
   const { seed = 1, jit = 0, line = true } = o; let p = pts;
   if (!pts || pts.length < 2) return "";   // an empty / degenerate / null outline draws nothing (was a throw in smooth(null))
   if (jit) { const r = rng(seed * 13 + 5); p = pts.map(([x, y]) => [x + (r() - 0.5) * 2 * jit, y + (r() - 0.5) * 2 * jit]); }
-  const d = smooth(p, true);
-  return `<path d="${toPath(d)}Z" fill="${fill}"/>` + (o.plaid ? plaid(o.plaid.id, d, o.plaid) : "") + (line ? ink(d, { ...o, closed: true, raw: true }) : "");
+  const d = smooth(p, true), dd = `${toPath(d)}Z`, F = lookFill(fill, dd);
+  return F.pre + `<path d="${dd}" ${F.attr}/>` + F.over + (o.plaid ? plaid(o.plaid.id, d, o.plaid) : "") + (line ? ink(d, { ...o, closed: true, raw: true }) : "");
 }
 // patterned cloth: plaid bands clipped to a (smoothed) outline. id must be unique in the frame. Use via shape(..., { plaid: { id, gap } })
 export function plaid(id, d, o = {}) {
@@ -99,7 +128,8 @@ export function poly(pts, fill, o = {}) {
   const { seed = 1, jit = 0, line = true, over = 4, w = 3.6 } = o, r = rng(seed * 17 + 3);
   if (!pts || pts.length < 2) return "";
   const p = jit ? pts.map(([x, y]) => [x + (r() - 0.5) * 2 * jit, y + (r() - 0.5) * 2 * jit]) : pts;
-  let s = `<path d="${toPath(p)}Z" fill="${fill}"/>`;
+  const dd = `${toPath(p)}Z`, F = lookFill(fill, dd);
+  let s = F.pre + `<path d="${dd}" ${F.attr}/>` + F.over;
   if (line) p.forEach((a, i) => { const b = p[(i + 1) % p.length], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / m * over, uy = (b[1] - a[1]) / m * over; s += ink([[a[0] - ux, a[1] - uy], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [b[0] + ux, b[1] + uy]], { ...o, w, seed: seed * 31 + i, taper: 0.12 }); });
   return s;
 }
@@ -114,7 +144,8 @@ export function tube(axis, widths, fill, o = {}) {
     if (i === N - 1) A.push([d[i][0] + tx * hw * 0.8, d[i][1] + ty * hw * 0.8]);
   }
   const ring_ = A.concat(B.reverse());
-  return `<path d="${toPath(ring_)}Z" fill="${fill}"/>` + (o.line === false ? "" : ink(ring_, { w: 3.6, ...o, closed: true, raw: true }));
+  const dd = `${toPath(ring_)}Z`, F = lookFill(fill, dd);
+  return F.pre + `<path d="${dd}" ${F.attr}/>` + F.over + (o.line === false ? "" : ink(ring_, { w: 3.6, ...o, closed: true, raw: true }));
 }
 // point + normal at share u of a polyline (for marks that must ride a limb)
 export function along(axis, u) {
