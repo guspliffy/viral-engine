@@ -21,7 +21,7 @@ const raised = (px) => { const R = { ...RIG }; for (const v of ["tq", "mouth"]) 
 const mk = (R) => makeActor({ dir: new URL("./trace/mama-shawl/", import.meta.url), RIG: R, EXPR, name: "mamaShawl", look: { head: DONOR.smile } });
 const donorBase = mk(RIG), donorTop = { worried: mk(raised(RAISE.worried)), smile: mk(raised(RAISE.smile)) };
 const ownBase = makeActor({ dir: new URL("./trace/mama-shawl/", import.meta.url), RIG: RIG_OWN, EXPR, name: "mamaShawl", look: { head: null } });
-export const EXPR_DEFAULT = { tq: "worried", back: "smile", kneel: "own", mouth: "own", embrace: "own" };
+export const EXPR_DEFAULT = { tq: "worried", back: "own", kneel: "own", mouth: "own", embrace: "own" };
 export const drawMamaShawl = Object.assign((o = {}) => {
   const v = o.view === "full" ? "tq" : o.view ?? "tq", look = o.look ?? {};
   const e = o.expr && o.expr !== "close" ? o.expr : EXPR_DEFAULT[v] ?? "smile";

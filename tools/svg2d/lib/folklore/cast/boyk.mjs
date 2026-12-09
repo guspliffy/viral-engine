@@ -4,7 +4,7 @@
 // He has no body of his own: he is a HEAD-SWAP actor on Isla's body (the "big kid" build, cast/isla.mjs):
 //   drawIsla({ view, ..., look: { head: BOYK_HEAD, colors: {...} } })      // Isla's front/tq/profile/back take his front/tq/profile/back head;
 //                                                                         // her close-ups p1..p4 (smile, laugh, shock, scream) take his front, tq, shock, scream
-//   BOYK_HEAD = { actor: drawBoyK, views: { p1: "front", p2: "tq", p3: "shock", p4: "scream" } }   (no change needed in isla.mjs: actor.mjs donorHead does it)
+//   BOYK_HEAD = { actor: rawBoyK, views: { p1: "front", p2: "tq", p3: "shock", p4: "scream" } }   (no change needed in isla.mjs: actor.mjs donorHead does it)
 //   boykOn(opts) = drawIsla with the swap already set; opts as drawIsla (view, x, y, H, pose, flip, id, expr, look). look.colors recolours his parts by part name
 //   (cap, hair, jumper, collar ...) for the seats: cap #c9922e (seat 3), #6b4429 (4), #6a7f96 + hair #2b2024 (5, the sheet's own), #9b5a2c (7), #5f6b3a (8).
 //   Head parts that move onto the body: cap, hair, ear/earN/earF, face (cap, hair, ears, face + freckles, blink, talk, blush); Isla's neck, collar and jumper stay.
@@ -37,9 +37,10 @@ export const RIG = {
   back: rig("back", ["jumper", "neck", "collar", "earN", "earF", "cap", "hair"], ["cap", "hair", "earN", "earF"]),
 };
 export const EXPR = { smile: "front", laugh: "tq", shock: "shock", scream: "scream" };
-export const drawBoyK = makeActor({ dir: new URL("./trace/boyk/", import.meta.url), RIG, EXPR, name: "boyk" });
+const rawBoyK = makeActor({ dir: new URL("./trace/boyk/", import.meta.url), RIG, EXPR, name: "boyk" });   // the donor actor: its tq face part still holds the neck filler's placeholder colour
+export const drawBoyK = Object.assign((o = {}) => neckFiller(rawBoyK(o)), rawBoyK);   // standalone: the filler takes the traced collar's colour (no khaki bar on his navy collar, Fable 9 Dec batch 3 fix 1)
 // his heads on Isla's body (her close-up views are named p1..p4)
-export const BOYK_HEAD = { actor: drawBoyK, views: { p1: "front", p2: "tq", p3: "shock", p4: "scream" } };
+export const BOYK_HEAD = { actor: rawBoyK, views: { p1: "front", p2: "tq", p3: "shock", p4: "scream" } };
 // the same with his own neck as a head part (bound to the head bone): boykOn draws it under Isla's collar in place of her neck, so the
 // jaw / neck join is his drawing (her neck was cut for a different head and left a paper gap under his tilted jaw)
 const RIGN = Object.fromEntries(Object.entries(RIG).map(([v, r]) => [v, { ...r, bind: { ...r.bind, neck: "head" } }]));
@@ -72,12 +73,13 @@ function hisNeck(svg) {   // his neck (the donor's group, the last neck group) m
 const hex2 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), toHex = (a) => "#" + a.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("");
 const lumH = (c) => { const [r, g, b] = hex2(c); return 0.299 * r + 0.587 * g + 0.114 * b; };
 const isGrey = (c) => { const q = hex2(c); return Math.max(...q) - Math.min(...q) < 24; };
-function capColor(svg, target, hair) {   // target: the cap colour (or null), hair: the hair colour (or null)
-  const t = target && hex2(target), f = (k) => toHex(t.map((v) => v * k)), to = (c) => lumH(c) >= 95 ? target : lumH(c) >= 75 ? f(0.72) : f(0.58);
+function capColor(svg, target, hair, sw = 0) {   // target: the cap colour (or null), hair: the hair colour (or null)
+  const t = target && hex2(target), f = (k) => toHex(t.map((v) => v * k)), dark = t && lumH(target) < 110, to = (c) => lumH(c) >= 95 ? target : lumH(c) >= 75 && !dark ? f(0.72) : f(0.58);   // dark caps (seat 4, 7): the brim shade takes the rib colour too, or the brim line vanishes in the cap colour
   return svg.replace(/<g data-part="(cap|hair|ear|face|earN|earF)">(.*?)<\/g>/gs, (m, part, body) => `<g data-part="${part}">` + body.replace(/fill="(#[0-9a-f]{6})"/g, (mm, c) => {
     if (lumH(c) < 45) return mm;                                           // ink
     if (part === "hair" && hair && !isGrey(c)) return `fill="${hair}"`;       // the hair's own brown (the generic recolour keys on the grey flecks)
-    return t && (part === "cap" || isGrey(c)) ? `fill="${to(c)}"` : mm; }) + "</g>");
+    // rib / brim shade paths of the cap (lum 45..94, not the main fill): stroked in their own colour at sw px so the rib lines and the brim keep their weight at small sizes (seat 7 at 50-66 px read as a bowl haircut, Fable 9 Dec batch 3 fix 2)
+    return t && (part === "cap" || isGrey(c)) ? `fill="${to(c)}"${part === "cap" && sw && lumH(c) < 95 ? ` stroke="${to(c)}" stroke-width="${sw}" stroke-linejoin="round"` : ""}` : mm; }) + "</g>");
 }
 // His own traced jumper / collar in a close-up (navy, #32323f main, #25222a cable shade, ink below lum 29): the generic recolour finds no fill above lum 60 on it
 // and does nothing, so: main -> the seat's jumper colour, shade -> 0.72 x it, ink untouched (the cable lines keep their weight).
@@ -101,8 +103,9 @@ export const boykOn = (o = {}) => {
   // close-ups (smile / laugh / shock / scream): his OWN traced head-and-shoulders (neck, rib collar and cable jumper centred under his chin as the sheet draws them)
   // instead of Isla's, whose collar sat off his jaw and whose jumper is her olive one
   const jc = o.view === "close" && (o.look?.colors?.jumper ?? o.look?.colors?.collar);
-  let svg = o.view === "close" ? drawBoyK({ ...o, look })
-    : neckFiller(tidy(hisNeck(drawIsla({ ...o, look: { ...(look ?? {}), head: BOYK_HEAD_N } })), o.H ?? 100));
+  let svg = o.view === "close" ? rawBoyK({ ...o, look })
+    : tidy(hisNeck(drawIsla({ ...o, look: { ...(look ?? {}), head: BOYK_HEAD_N } })), o.H ?? 100);
   if (jc) svg = jumperColor(svg, jc);
-  return cap || hair ? capColor(svg, cap, hair) : svg;
+  if (cap || hair) svg = capColor(svg, cap, hair, cap ? Math.max(0.8, 0.012 * (o.H ?? 100) * (o.look?.body?.h ?? 1)) : 0);
+  return neckFiller(svg);   // last, so it takes the collar colour actually drawn (body AND close-up: Fable 9 Dec batch 3 fix 1, the khaki bar on navy / teal)
 };

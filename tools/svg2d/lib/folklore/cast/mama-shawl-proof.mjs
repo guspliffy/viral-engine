@@ -1,5 +1,5 @@
 // Mama in her shawl (sheet M1): each traced view with its sheet crop above, then the poses POSES.md "Mama, by shot" needs, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/mama-shawl-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/mama-shawl-proof-v3.png (1800 px wide)
+//   node tools/svg2d/lib/folklore/cast/mama-shawl-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/mama-shawl-proof-v5.png (1800 px wide)
 // Limb gate: every pose of ACTS is drawn with the arm / leg logs on and judged with armcheck's and legcheck's judge() (the code limbgate.mjs runs);
 // a pose with a finding is NOT drawn and is named in the console. The same ACTS feed the real limbgate through a scratch board (see the report).
 import { createRequire } from "node:module";
@@ -24,7 +24,7 @@ export const ACTS = [
   ["tq", { blink: 1 }, "blinks", "smile"],
   ["tq", { head: -16, neck: -8, torso: -4 }, "turns inside (9), start", "smile"],
   ["back", { head: 10, neck: 4 }, "turns inside (9), end"],
-  ["back", { head: -14, neck: -6 }, "over her shoulder (40)"],
+  // "over her shoulder (40)" (back, head -14) is dropped (Fable 9 Dec, fix 1): the sheet M1 draws no turned head from the back, and the rig only tilts the bun, so it was the plain back view
   ["kneel", { }, "kneels, buttons (8a)"],
   ["kneel", { head: -7, neck: -3 }, "kneels, looks at the button (8a)"],
   ["kneel", { head: 6, neck: 3 }, "kneels, looks up (8a)", "worried"],
@@ -47,7 +47,7 @@ export function gatePose(view, pose, H = 90, expr) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/mama-shawl-proof-v3.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/mama-shawl-proof-v5.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/M1-x4.png`;   // 6144 x 4096, linked
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
@@ -84,6 +84,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   pairRow("M1: the sheet (top) and the coded Mama in her shawl (bottom), same scale", ["tq", "back", "kneel", "mouth", "embrace"], 1.12, 25);
   poseRow("Poses from the rig (every one passed the limb gate)", ACTS.slice(0, 8), 56, 224);
   poseRow("Poses from the rig, continued", ACTS.slice(8), 56, 224);
+  poseRow("2x crops (H 112, twice the row above): kneel 8a with the sheet's own tipped head and brows, the back view with its bun and neck", [["kneel", {}, "kneels, buttons (8a), 2x"], ["kneel", { head: -7, neck: -3 }, "kneels, looks at the button (8a), 2x"], ["back", { }, "back, 2x"], ["back", { head: 10, neck: 4 }, "turns inside (9), end, 2x"]], 112, 440);
   const Ht = Math.ceil(Y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

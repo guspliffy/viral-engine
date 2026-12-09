@@ -1,5 +1,5 @@
 // Boy K proof sheet: each traced head (B3) with its sheet crop above, then the boy on Isla's body (head swap) in her views and seats.
-//   node tools/svg2d/lib/folklore/cast/boyk-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/boyk-proof-v3.png (1800 px wide)
+//   node tools/svg2d/lib/folklore/cast/boyk-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/boyk-proof-v5.png (1800 px wide)
 // Body poses go through the arm / leg limb gate (armcheck + legcheck judge); a pose with a finding is NOT drawn and is named ("LEFT OUT").
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
@@ -22,7 +22,7 @@ function gate(opts, H) {
   return { F, nArms: A.length, nLegs: L.length };
 }
 const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-const OUT = process.argv[2] || `${DIR}/kelpie-cast/boyk-proof-v3.png`;
+const OUT = process.argv[2] || `${DIR}/kelpie-cast/boyk-proof-v5.png`;
 mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
 const sheet = `file://${DIR}/sheets/kelpie/B3.png`, PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
 let g = "", Y = 0; const log = [];
@@ -63,6 +63,15 @@ row("Acting on the body: nod, talk, blink, head tilt, back look, arm", [
   const H = 150, fy = Y + H * 1.5; let X = 220;   // fy = chin line + 40; the shoulders run down to chin + ~0.6 H, so the page grows below it
   for (const e of ["smile", "laugh", "shock", "scream"]) { g += boykOn({ view: "close", expr: e, x: X, y: fy - 40, H, id: "c" + e, look: e === "scream" ? { colors: { hair: "#2b2024", jumper: "#2f3558", collar: "#2f3558" } } : e === "laugh" ? { colors: { cap: "#c9922e", jumper: "#36575b", collar: "#36575b" } } : {} }) + label(e, X - 90, fy - 40 + H * 0.62 + 20, 16); X += 400; }
   Y = fy - 40 + H * 0.62 + 40; }
+// 300 px crops (head height 300): seat 7 front (the cap's rib lines and brim), seat 5 tq (jumper + collar under the chin, neck filler), the laugh close-up on teal (neck filler)
+{ g += label("Crops at head height 300 px: front seat 7 (cap, rib lines, brim), tq seat 5 (collar under the chin), laugh close-up on teal (collar under the chin)", 20, Y + 28); Y += 40;
+  const H = 300, cw = 520, ch = 470, S5c = { colors: { hair: "#2b2024", ...jc("#2f3558") }, body: { w: 1.15, h: 1.1 } };
+  const cell = (svgs, chinY, X, id) => `<clipPath id="${id}"><rect x="${X}" y="${Y}" width="${cw}" height="${ch}"/></clipPath><g clip-path="url(#${id})">${svgs}</g>`;
+  const chin = (bh) => Y + 1.05 * H;   // chin sits 1.05 H below the top of the crop
+  g += cell(boykOn({ view: "front", x: 20 + cw / 2, y: chin() + 3.28 * H * 0.92, H, id: "z1", pose: { ground: true }, look: S7 }), 0, 20, "zc1") + label("front seat 7", 28, Y + ch - 8, 16);
+  g += cell(boykOn({ view: "tq", x: 40 + cw * 1.5, y: chin() + 3.28 * H * 1.1, H, id: "z2", pose: { ground: true }, look: S5 }), 0, 40 + cw, "zc2") + label("tq seat 5", 48 + cw, Y + ch - 8, 16);
+  g += cell(boykOn({ view: "close", expr: "laugh", x: 60 + cw * 2.5, y: chin(), H, id: "z3", look: { colors: { cap: "#c9922e", jumper: "#36575b", collar: "#36575b" } } }), 0, 60 + 2 * cw, "zc3") + label("laugh close-up (teal)", 68 + 2 * cw, Y + ch - 8, 16);
+  Y += ch + 12; }
 const Ht = Math.ceil(Y + 10);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
 const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

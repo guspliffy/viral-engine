@@ -59,6 +59,13 @@ for v in ["tq", "back", "kneel", "mouth", "embrace"]:
     if v == "kneel":   # the two strays in the kneel shawl (tick above the bun, dot left of the head): first two paths, fill ink, tiny
         P = T["parts"]["shawl"]["paths"]
         T["parts"]["shawl"]["paths"] = [p for p in P if not (p["fill"] == "#2f1914" and len(p["d"]) < 400 and bbox_px(T, p["d"])[3] < 330)]
+    if v == "back":   # back shawl blotches (Fable 9 Dec fix 3, "pale blotches" at small size): the big shade patches (#75614b over 44 px, #65432e) are pulled toward the main shawl colour so the fabric reads as an even fine fleck as on the sheet; the small flecks stay
+        for p in T["parts"]["shawl"]["paths"]:
+            if p["fill"] == "#65432e": p["fill"] = "#7a6750"
+            elif p["fill"] == "#75614b" and max(bbox_px(T, p["d"])[2] - bbox_px(T, p["d"])[0], bbox_px(T, p["d"])[3] - bbox_px(T, p["d"])[1]) >= 44: p["fill"] = "#7c6a53"
+    if v == "back":   # own bun (Fable 9 Dec fix 1): the traced ink layer has one solid dark blotch at the bottom of the bun (nape shadow merged with the knot gaps, no sheet knots drawn there); a knot-shadow brown patch (contour of that blob, eroded so the bun outline stays) is put right above the ink path, under the knot fills
+        BLOTCH = [(658, 483), (654, 480), (631, 490), (605, 492), (598, 485), (601, 474), (597, 471), (576, 482), (563, 484), (562, 490), (564, 497), (541, 520), (532, 523), (526, 517), (526, 499), (529, 492), (536, 491), (540, 487), (540, 481), (536, 480), (529, 485), (526, 493), (518, 494), (502, 503), (486, 507), (484, 510), (484, 519), (478, 530), (479, 532), (483, 532), (499, 542), (505, 550), (539, 554), (556, 551), (561, 552), (584, 536), (603, 514), (634, 506), (648, 496), (657, 487)]
+        T["parts"]["headx"]["paths"].insert(1, {"fill": "#6f3321", "d": poly(T, BLOTCH)})
     if v == "back":   # neck patch: 0.07 H of neck between the bun (donor, sunk) and the shawl; the shape is the sheet's neck (shadowed skin, ink outline)
         sk = [(408, 585), (578, 585), (578, 628), (566, 648), (528, 658), (490, 661), (452, 658), (420, 648), (408, 628)]
         T["parts"]["neckP"] = {"paths": [{"fill": T["line"], "d": poly(T, grow(sk, 9))}, {"fill": "#d9915c", "d": poly(T, sk)}]}

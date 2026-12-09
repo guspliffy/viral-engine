@@ -45,4 +45,8 @@ RIG.embrace = { ...TQ, jointsPx: { ...STAND, chest: [560, 930], neck: [830, 800]
 export const EXPR = {};
 // the same rigs for M1's OWN head (look.head null): the head bone pivots near the neck top, not at the sunk donor joint (kneel 625 -> 520)
 const J = (R, j) => ({ ...R, joints: undefined, jointsPx: { ...R.jointsPx, ...j } });
-export const RIG_OWN = { ...RIG, kneel: J(RIG.kneel, { head: [830, 520] }) };
+// back, own head (Fable 9 Dec, fix 1): M1's own traced bun ("headx", the sheet's woven knots, one traced blob) drawn between the neck and the shawl; head pivot at the nape
+const BK = RIG.back;
+const BACK_OWN = { ...BK, jointsPx: { ...BK.jointsPx, head: [500, 560] }, bind: { ...BK.bind, headx: "head" },
+  order: ["backing", "bootN", "bootF", "skirt", "sash", "handN", "handF", "sleeveN", "sleeveF", "neck", "headx", "shawl"] };
+export const RIG_OWN = { ...RIG, kneel: J(RIG.kneel, { head: [830, 520] }), back: BACK_OWN };
