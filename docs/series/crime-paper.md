@@ -117,8 +117,7 @@ The first look we found: the dancing plague test and Hinterkaifeck (29 Nov). Ref
   limbs, set bank, light timeline, cut-state table) and builds only its main figure (from Sol's design), the 1-3 sets the
   bank doesn't have, and its board; until then from the look code in section 4. A base fix goes into the base with a
   guard, never into one board.
-- 4 threads: T1 story + look lock, T2 design, T3 board + draft by part, T4 delivery (`docs/rules/cards/`). Effort:
-  T1 and T2 (and their agents) high; T3, renders and T4 (and their builders and clerk) medium. The draft is the final;
+- 2 threads: T1 story + look, T2 build + delivery (`docs/rules/cards/`); one check pass, one fix pass. The draft is the final;
   full renders on the board-render farm; `oldcel-finish.mjs --kit` on the render.
 - Pace: every shot a picture worth looking at, with a real set behind and the camera travelling (section 4); a new framing at least every 2.5 s
   with real action; no shot over ~1.8 s in the first half unless something moves; the peak gets body motion + line +
