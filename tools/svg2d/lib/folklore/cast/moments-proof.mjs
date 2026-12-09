@@ -6,11 +6,16 @@ import { tmpdir } from "node:os";
 import * as resi from "./resi.mjs";
 import * as mama from "./mama.mjs";
 import * as papa from "./papa.mjs";
+import { drawCalum } from "./calum.mjs";
+import { drawIsla } from "./isla.mjs";
 import { walk, reach, turn, scream, sit, play } from "./moments.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
 const OUT = process.argv[2] || "/mnt/project-files/base-folklore/moments-proof-v1.png";
-const cast = [["Resi", resi.drawResi, resi, "sit"], ["Mama", mama.drawMama, mama, "sit"], ["Papa", papa.drawPapa, papa, "kneel"]];
+const ADULTS = [["Resi", resi.drawResi, resi, "sit"], ["Mama", mama.drawMama, mama, "sit"], ["Papa", papa.drawPapa, papa, "kneel"]];
+// kids (Kelpie cast, arg 2 = kids): no walk drawing on their sheets yet, so no walk row; Isla has no sit key (holds the crouch)
+const KIDS = [["Calum", drawCalum, null, "sit"], ["Isla", drawIsla, null, null]];   // boy K is a head (look.head donor), not a body
+const cast = process.argv[3] === "kids" ? KIDS : ADULTS;
 const H = 46, COL = 250, W = 30 + 6 * COL, ROW = 300, INK = "#6a3b2a";
 const label = (t, x, y, s = 22) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="${s}" fill="${INK}">${t}</text>`;
 const beats = (mod, key) => [
@@ -21,7 +26,7 @@ const beats = (mod, key) => [
   ["sit", () => [sit({ t0: 0, key })], [0, 0.1, 0.2, 0.3, 0.4, 0.6]],
 ];
 let g = "", Y = 20;
-for (const [name, draw, mod, key] of cast) for (const [beat, mk, ts] of beats(mod, key)) {
+for (const [name, draw, mod, key] of cast) for (const [beat, mk, ts] of beats(mod, key).filter(([b]) => (b !== "walk" || mod))) {
   g += label(`${name} - ${beat}`, 20, Y + 26); const fy = Y + ROW - 30;
   ts.forEach((t, i) => { const cx = 30 + i * COL + COL / 2, s = play(t, ...mk(cx));
     g += `<line x1="${30 + i * COL + 10}" x2="${30 + (i + 1) * COL - 10}" y1="${fy}" y2="${fy}" stroke="#a5806a" stroke-width="2"/>`;

@@ -45,13 +45,13 @@ export function scream({ t0, t1 = Infinity, amount = 1, shake = 1 }) {
       thighN: -6 * k, shinN: 8 * k, at: [-0.14 * k, 0], mouth: k, blink: 0, ground: true } }; };
 }
 // sit: knees bend and the body leans over the feet for `d` s, then the sheet's own sitting drawing takes over (`key`:
-// Resi and Mama "sit", Papa "kneel"); stand: the reverse when t1 is given
+// Resi, Mama and Calum "sit", Papa "kneel"; key null = no drawing, it holds the crouch); stand: the reverse when t1 is given
 export function sit({ t0, d = 0.45, t1 = Infinity, key = "sit" }) {
   const bend = (u) => ({ thighN: 24 * u, thighF: 24 * u, shinN: -46 * u, shinF: -46 * u, footN: 22 * u, footF: 22 * u, torso: -9 * u, ground: true });
   return (t) => {
     if (t < t0 || t >= t1 + d) return null;
     if (t < t0 + d) return { pose: bend(ease((t - t0) / d)) };
-    if (t < t1) return { view: key, pose: {} };
+    if (t < t1) return key ? { view: key, pose: {} } : { pose: bend(1) };
     return { pose: bend(1 - ease((t - t1) / d)) };
   };
 }
