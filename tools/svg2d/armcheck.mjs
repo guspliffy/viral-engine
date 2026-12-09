@@ -29,7 +29,7 @@ export function judge(a) {
   if (E && !a.edge) {
     const ua = dist(S, E), fa = dist(E, W);
     if (fa > 1e-6 && (ua / fa < RATIO_MIN || ua / fa > RATIO_MAX)) out.push({ kind: "ARM_RATIO", text: `upper/forearm ${f2(ua / fa)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(ua / fa)) });
-    if (headH && (a.fore ?? 1) >= 0.999) {
+    if (headH && (a.fore ?? 1) >= 0.999 && !a.creature) {   // creature: a measured creature arm (folklimbs.mjs), no human length limits
       const h = (ua + fa) / headH;
       if (h > LONG_HEADS) out.push({ kind: "ARM_LONG", text: `${f2(h)} head heights (limit ${LONG_HEADS})`, v: h });
       else if (h < SHORT_HEADS) out.push({ kind: "ARM_SHORT", text: `${f2(h)} head heights (limit ${SHORT_HEADS})`, v: -h });

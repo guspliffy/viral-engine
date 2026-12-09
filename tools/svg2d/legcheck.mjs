@@ -4,9 +4,10 @@
 // How: sets globalThis.__LEGLOG = [], calls draw(t) at every TIMELINE shot's start, middle and end (or every --every seconds) and
 // reads what limbs.mjs's logLeg() collected (lib/folklimbs.mjs logs every leg it solves). Sizes are units times k = screen px.
 // Findings (one line per shot + kind + leg; thresholds are the constants below):
-//   KNEE_BACK   the knee sits behind the hip-ankle line (seen side-on, |fwd| >= 0.5): the knee bends the wrong way
+//   KNEE_BACK   the knee sits behind the hip-ankle line (seen side-on, |fwd| >= 0.85: closer to the camera the projection bends angles): the knee bends the wrong way
 //   FOOT_UP     the toes point up toward the shin (ankle angle under 55 deg), or a planted foot has its toe a third of a foot above the heel
-//   FOOT_BACK   seen side-on, the foot points backwards (heel -> toe against the way the figure faces)
+//   FOOT_BACK   seen side-on, the foot points backwards (heel -> toe against the way the figure faces; toeFwd when the toes face
+//               another way than the knee bends, e.g. a beast's front leg)
 //   FOOT_OFF    both feet planted and the pelvis more than 0.35 head heights outside them: the body is not over its feet
 //   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only)
 //   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures)
@@ -16,7 +17,7 @@ import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.5;
+export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.85;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 const D = (a, b) => [b[0] - a[0], b[1] - a[1]];
@@ -41,7 +42,7 @@ export function judge(g) {
     const P = [H[0] + L[0] * s, H[1] + L[1] * s], off = ((K[0] - P[0]) * u[0] + (K[1] - P[1]) * u[1]) / hh;
     if (off < -BACK_HEADS) out.push({ kind: "KNEE_BACK", text: `knee ${f2(-off)} head heights behind the hip-ankle line (limit ${BACK_HEADS})`, v: -off });
     if (heel && toe) {
-      const ft = D(heel, toe), along = (ft[0] * u[0] + ft[1] * u[1]) / (Math.hypot(...ft) || 1);
+      const tf = g.toeFwd ? [g.toeFwd[0] / (Math.hypot(...g.toeFwd) || 1), g.toeFwd[1] / (Math.hypot(...g.toeFwd) || 1)] : u, ft = D(heel, toe), along = (ft[0] * tf[0] + ft[1] * tf[1]) / (Math.hypot(...ft) || 1);
       if (along < -0.3) out.push({ kind: "FOOT_BACK", text: `the foot points backwards (${f2(along)} along the facing)`, v: -along });
     }
   }

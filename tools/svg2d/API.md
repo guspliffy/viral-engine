@@ -38,20 +38,20 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 ```
 28 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
 39 fn logArm(e) // Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
-55 fn logLeg(e) // Leg log for tools/svg2d/legcheck.mjs (4 Dec 2026, from Tokoloshe: wedge feet, legs pointing up-right, knees bent the wrong way, and no
-75 fn logHand(e) // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
-86 fn handPoints(w, ang = 0, k = 1, pose = "open") // where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
-91 local logLimbsHand(owner, w, ang, k, pose, extra = {})
-97 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
-107 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
-113 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
-132 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
-162 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
-173 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
-178 fn attachedArm(o = {})
-219 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
-231 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
-238 fn attachedNeck(o = {})
+56 fn logLeg(e) // Leg log for tools/svg2d/legcheck.mjs (4 Dec 2026, from Tokoloshe: wedge feet, legs pointing up-right, knees bent the wrong way, and no
+76 fn logHand(e) // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
+87 fn handPoints(w, ang = 0, k = 1, pose = "open") // where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
+92 local logLimbsHand(owner, w, ang, k, pose, extra = {})
+98 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
+108 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
+114 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
+133 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
+163 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
+174 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
+179 fn attachedArm(o = {})
+220 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
+232 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
+239 fn attachedNeck(o = {})
 ```
 
 ### lib/legend.mjs (58 KB)
@@ -221,6 +221,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/crime-walls.mjs: 239 KB, 97 exports. SomeOnesCrime ep 5, "The boy in the walls" (Pepperell, Massachusetts, autumn-December 1986): set + prop + people design
 - lib/crime-watcher.mjs: 302 KB, 85 exports. SomeOnesCrime ep 2, "The Watcher" (Westfield NJ, 2014): set + prop design in the old-cel look (Opus design, 29 Nov 2026…
 - lib/cutstate.mjs: 3 KB, 2 exports. Cut-state table (4 Dec 2026, base step 2a, shared by folklore + crime; no look in here). Pops at cuts were 25 % of Sol'…
+- lib/folklimbs.mjs: 20 KB, 10 exports. Folklore limbs (4 Dec 2026, base step 2a; Jonny on the Tokoloshe final: "arms, hands, legs and feet dont look weird or …
 - lib/legend-adze-creature.mjs: 81 KB, 10 exports. The Adze (Ghana firefly legend): THE CREATURE (T4, 3 Dec 2026), prefix AC. Code-drawn SVG, no tracing, deterministic (h…
 - lib/legend-adze-look.mjs: 22 KB, 27 exports. The Adze (Ghana firefly legend): THE LOOK (T1, 3 Dec 2026). Colour by the beat + painterly marks, same construction and…
 - lib/legend-adze-people.mjs: 79 KB, 19 exports. The Adze: the three people (boy, little sister, mother), PORTED from the Erlking rig (legend-erlking-people.mjs, EP): t…

@@ -50,7 +50,8 @@ export function logArm(e) {
 //            toe: [x, y] (the toe tip), k: px per unit, headH (same units), fwd: [x, y] (screen direction the figure faces, unit
 //            length when seen side-on, shorter as it turns to the camera, [0, 0] front or back), fore (1 = full length; < 1 = the leg
 //            points at the camera), planted (the sole is on the floor), pelvis: [x, y] (the body's centre over the feet),
-//            creature: true (no human length limits), edge (the hip is off frame) })
+//            creature: true (no human length limits), toeFwd: [x, y] (where the toes face, when not fwd: a beast's front leg
+//            bends backwards, fwd is reversed for it), edge (the hip is off frame) })
 // tools/svg2d/lib/folklimbs.mjs logs every leg it solves; a rig with its own legs calls this.
 export function logLeg(e) {
   const L = globalThis.__LEGLOG;
