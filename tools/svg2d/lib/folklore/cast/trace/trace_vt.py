@@ -9,7 +9,7 @@
 import cv2, numpy as np, json, sys, re, os, tempfile, vtracer
 cfg = json.load(open(sys.argv[1])); V = cfg["views"][sys.argv[2]]
 x0, y0, x1, y1 = V["box"]; U = cfg.get("srcScale", 4); SEED = V.get("seedScale", 6.0) / U   # seeds: 6x crop px (older views) or x4 px (seedScale 4)
-img = cv2.imread(cfg["src"])[y0 * U:y1 * U, x0 * U:x1 * U].copy()
+img = cv2.imread(V.get("src", cfg["src"]))   # a view may name its own source ("src"), e.g. a prepped copy[y0 * U:y1 * U, x0 * U:x1 * U].copy()
 h, w = img.shape[:2]
 lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32); L = lab[..., 0] * 100 / 255
 bgc = cv2.cvtColor(np.uint8([[[0xe0, 0xed, 0xfa]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
@@ -266,6 +266,7 @@ if "backing" in V:
         lumc = lambda c: 0.299 * int(c[1:3], 16) + 0.587 * int(c[3:5], 16) + 0.114 * int(c[5:7], 16)
         cand = {c: a for c, a in area_.items() if lumc(c) > 60}
         col = max(cand, key=cand.get) if cand else "#7a3626"
+        col = V.get("backingCol", col)                       # backingCol: force the backing colour (e.g. the jumper wool, not the cape)
         cs, _ = cv2.findContours(hull, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         paths = []
         for c_ in cs:
@@ -300,6 +301,8 @@ if "face" in names and V.get("freckles", True):
         if V.get("freckleMin", 5) <= a <= V.get("freckleMax", 90) and max(bw_, bh_) <= 3 * min(bw_, bh_) + 2:
             fr.append([round((sc[i][0] - cx) / Hpx, 4), round((sole - sc[i][1]) / Hpx, 4), round(max(1.2, (a / np.pi) ** 0.5) / Hpx, 4)])
     out["freckles"] = fr
+    if "freckleFill" in V: out["freckleFill"] = V["freckleFill"]   # per-view freckle look (Calum close-ups: "#d9603c", freckleR 0.88 = 0.8 x the default 1.1)
+    if "freckleR" in V: out["freckleR"] = V["freckleR"]
 # eyes + mouth (for blink and talk): the dark marks inside the face; eyes = the biggest compact ones in its upper part,
 # mouth = the widest flat one in its lower part. [x, y, w, h] in H (centre, size)
 if "face" in names:

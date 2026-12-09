@@ -34,7 +34,7 @@ export function pathD(cmds, P) {
 // the sheet's soft cheek blush (a gradient the vectoriser flattens away): soft ellipses that ride on the face part.
 // S maps a face point (H units) to screen; H = head height px (ellipse size)
 export function blushSvg(T, S, H, id) {
-  const fr = (T.freckles ?? []).map(([fx, fy, r]) => { const c = S([fx, fy]); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${Math.max(0.35, Math.round(r * H * 1.1 * 100) / 100)}" fill="#c9785a" fill-opacity="0.75"/>`; }).join("");
+  const fr = (T.freckles ?? []).map(([fx, fy, r]) => { const c = S([fx, fy]); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${Math.max(0.35, Math.round(r * H * (T.freckleR ?? 1.1) * 100) / 100)}" fill="${T.freckleFill ?? "#c9785a"}" fill-opacity="0.75"/>`; }).join("");
   if (!T.blush?.length) return fr;
   const g = `<radialGradient id="${id}-bl"><stop offset="0" stop-color="#ee9a72" stop-opacity="0.3"/><stop offset="0.5" stop-color="#ee9a72" stop-opacity="0.16"/><stop offset="1" stop-color="#ee9a72" stop-opacity="0"/></radialGradient>`;
   // clipped to the face: a cheek near the far edge must not glow on the paper beside it
