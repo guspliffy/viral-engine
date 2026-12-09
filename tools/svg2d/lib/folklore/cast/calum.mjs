@@ -20,6 +20,17 @@ const DIR = new URL("./trace/calum/", import.meta.url);
     c.paths = c.paths.filter((p) => { let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9; for (const s of p.d) for (let i = 1; i < s.length; i += 2) { x0 = Math.min(x0, s[i]); x1 = Math.max(x1, s[i]); y0 = Math.min(y0, s[i + 1]); y1 = Math.max(y1, s[i + 1]); }
       if (y1 < 0.65 && x1 < 0 && x0 > -0.3) { out.push(p); return false; } return true; });
     l.paths.push(...out); } }
+
+// Backing: the coat is traced WITHOUT the area a near sleeve covers (profile, 3/4: the whole front half of the torso), so lifting the arm shows paper
+// through the body. A backing = the convex hull of the coat's own outline points above its hem, in the coat's main colour, on the torso, drawn first.
+for (const v of ["front", "tq", "profile", "back"]) { const T = loadTraced(DIR, v), c = T.parts.coat; if (!c || T.parts.backing) continue;
+  const pts = [], area = {}; for (const p of c.paths) { let a = 0; for (const s of p.d) for (let i = 1; i < s.length; i += 2) { if (s[i + 1] > 0.97) pts.push([s[i], s[i + 1]]); a++; } area[p.fill] = (area[p.fill] ?? 0) + a; }
+  const fill = Object.entries(area).filter(([f]) => { const n = parseInt(f.slice(1), 16); return ((n >> 16) + ((n >> 8) & 255) + (n & 255)) / 3 > 170; }).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "#f4c896";
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  const hull = [...lo.slice(0, -1), ...up.slice(0, -1)];
+  T.parts.backing = { paths: [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((p) => ["L", ...p]), ["Z"]] }] }; }
 const cache = {};
 // RIG: the measured turnaround rigs, plus a key rig for any other view that has a trace file
 const RIG = new Proxy(RIG0, {

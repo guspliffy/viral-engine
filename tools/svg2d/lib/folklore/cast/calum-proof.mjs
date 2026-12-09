@@ -94,8 +94,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   }
   pairRow("Turnaround: the sheet (top) and the coded Calum (bottom), same scale", ["front", "tq", "profile", "back"], 1.75, 30);
   pairRow("Key drawings from the sheet (static: body = the drawing, head turns)", KEYS.map((k) => k[0]), 1.5, 30);
-  poseRow("Poses from the rig (every one passed the limb gate)", ACTS, 82, 128);
-  poseRow("Bend limits: the biggest the drawing allows cleanly", LIMITS, 82, 128);
+  poseRow("Poses from the rig (every one passed the limb gate)", ACTS.slice(0, 7), 100, 240);
+  poseRow("Poses from the rig, continued", ACTS.slice(7), 100, 240);
+  poseRow("Bend limits: the biggest the drawing allows cleanly", LIMITS, 100, 240);
   const Ht = Math.ceil(Y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });
