@@ -31,7 +31,7 @@ import { logFoot } from "../contacts.mjs";
 //   (a slightly curved top, short sides, a rounded lower edge); ears -> a touch bigger (the sheet's ears reach 0.52 hh tall).
 export function loadSheet(path) {
   const sh = JSON.parse(readFileSync(path, "utf8"));
-  for (const V of Object.values(sh.views)) { repairTrousers(V); repairFlaps(V); repairEars(V); }
+  for (const V of Object.values(sh.views)) { repairTrousers(V); repairFlaps(V); }
   return sh;
 }
 const inPoly = (q, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -87,7 +87,7 @@ const clampv = (v, a, b) => Math.min(b, Math.max(a, v));
 
 // the pose that stands the kit skeleton on the sheet's neutral: wrists, ankles from the sheet's own measure
 export function restPose(sheet, view = "front") {
-  const P = propOf(sheet.prop), R = sheet.views[view].rest, xa = (R.ankleX.L - R.ankleX.R) / 2, fz = 0.47 * P.foot;
+  const P = propOf(sheet.prop), R = sheet.views.front.rest, xa = (R.ankleX.L - R.ankleX.R) / 2, fz = 0.47 * P.foot;
   const ry = P.ankle + Math.sqrt((0.985 * (P.hip - P.ankle)) ** 2 - Math.max(0, P.hw - xa) ** 2);
   return { root: [0, ry, 0], roll: 0, side: 0, pitch: 0, bend: 0, feet: { L: { ball: [R.ankleX.L, 0, fz], pitch: 0, planted: true }, R: { ball: [R.ankleX.R, 0, fz], pitch: 0, planted: true } },
     hands: { L: { at: R.hands.L.at, pose: "relax" }, R: { at: R.hands.R.at, pose: "relax" } } };
@@ -119,28 +119,139 @@ const weightsAt = (yv, zones, n) => {   // bone weights of a point at rest heigh
 // ---- limbs: rest frames of a two-bone chain (hh, y up)
 const frame = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-9, u = [dx / l, dy / l]; return { a, u, v: [-u[1], u[0]], l }; };
 const ELBOW_ZONE = 0.3, Y_CUT = 0.04;   // blend half width of lines / shade over the bend (hh); the trouser top stays on the pelvis above crotch + Y_CUT
-function limbOf(sheet, V, nm, J0) {
+function limbOf(J0, nm, crotch) {
   const S = nm.slice(-1), arm = baseOf(nm) === "sleeve", c = arm ? ["shoulder", "elbow", "wrist"] : ["hip", "knee", "ankle"], A = J0[c[0] + S], E = J0[c[1] + S], W = J0[c[2] + S];
   const f1_ = frame(A, E), f2_ = frame(E, W), tb = (() => { const t = [f1_.u[0] + f2_.u[0], f1_.u[1] + f2_.u[1]], l = Math.hypot(...t) || 1; return [t[0] / l, t[1] / l]; })();
-  const yCut = arm ? -1e9 : V.landmarks.crotch + Y_CUT;
+  const yCut = arm ? -1e9 : crotch + Y_CUT;
   const loc = (q) => { const ax = q[0] - A[0], ay = q[1] - A[1], ex = q[0] - E[0], ey = q[1] - E[1]; return { d1: ax * f1_.u[0] + ay * f1_.u[1], p1: ax * f1_.v[0] + ay * f1_.v[1], d2: ex * f2_.u[0] + ey * f2_.u[1], p2: ex * f2_.v[0] + ey * f2_.v[1], sg: ex * tb[0] + ey * tb[1], pel: !arm && q[1] >= yCut }; };
   return { arm, S, c, f1: f1_, f2: f2_, loc, yCut, W };
 }
 
-// ---- bind
+// ---- yaw nodes. The four measured views are nodes at their yaw (front 0, threeQuarter 40.2, profile 90, back 180). The rest of the circle is built from them by the RULE:
+//   a figure turned to -Y is the mirror image of the figure at Y (x flipped, L and R swapped): 270 = profile mirrored, 319.8 = threeQuarter mirrored, 360 = front.
+//   seen from the far side the silhouette is the mirror image too (x flipped, same part names): 220 = the threeQuarter's contours x-flipped (point i is the same body place in every view), with the
+//   back view's fills, shading and inner lines (the back is what is seen); 140 = the same contours with L / R names swapped (an opposite viewpoint keeps the silhouette, x flipped; 140 and 220 are opposite to 320 and 40). Hidden parts collapse to their placeholder (inside the torso) and fade by z.
+// A mirrored part is resampled to its partner's anchor counts (matching.anchors) so equal point counts hold for every pair of nodes.
+const SW = (nm) => (/[LR]$/.test(nm) ? nm.slice(0, -1) + (nm.endsWith("L") ? "R" : "L") : nm);
+function resampleSegs(pts, src, dst) {   // closed polygon (start = its top point) with segment point counts src -> segment counts dst, by arc length inside each segment
+  const n = pts.length, sa = [0]; if (src.length !== dst.length) { src = [n]; dst = [n]; }   // different anchor sets (a cuff with and without its side anchor): the whole loop by arc length
+  src.forEach((c) => sa.push(sa[sa.length - 1] + c));
+  const out = [];
+  dst.forEach((cnt, j) => {
+    const seg = []; for (let i = sa[j]; i <= sa[j + 1]; i++) seg.push(pts[i % n]);
+    if (seg.length < 2) seg.push(seg[0]);
+    const L = [0]; for (let i = 1; i < seg.length; i++) L.push(L[i - 1] + Math.hypot(seg[i][0] - seg[i - 1][0], seg[i][1] - seg[i - 1][1]));
+    const tot = L[L.length - 1];
+    for (let m = 0; m < cnt; m++) {
+      const d = (tot * m) / cnt; let i = 1; while (i < L.length - 1 && L[i] < d) i++;
+      const u = L[i] - L[i - 1] > 1e-9 ? (d - L[i - 1]) / (L[i] - L[i - 1]) : 0;
+      out.push([seg[i - 1][0] + (seg[i][0] - seg[i - 1][0]) * u, seg[i - 1][1] + (seg[i][1] - seg[i - 1][1]) * u]);
+    }
+  });
+  return out;
+}
+function mirrorPart(p, nm, dst, anchors) {
+  const n = p.pts.length, idx = [0]; for (let i = n - 1; i >= 1; i--) idx.push(i);
+  const fl = idx.map((i) => [-p.pts[i][0], p.pts[i][1]]), cor = idx.map((i) => !!p.corners?.[i]);
+  const sc = Object.values(anchors[nm]).reverse(), dc = Object.values(anchors[dst]), same = sc.length === dc.length && sc.every((c, i) => c === dc[i]);
+  const out = { ...p, pts: same ? fl : resampleSegs(fl, sc, dc), corners: same ? cor : fl.map(() => false) };
+  out.shade = (p.shade ?? []).map((s) => ({ ...s, pts: s.pts.map((q) => [-q[0], q[1]]) }));
+  return out;
+}
+function mirrorNode(N, yaw, anchors, name) {
+  const parts = {}; for (const [nm, p] of Object.entries(N.parts)) parts[SW(nm)] = mirrorPart(p, nm, SW(nm), anchors);
+  const lines = N.lines.map((l) => ({ ...l, part: SW(l.part), pts: l.pts.map((q) => [-q[0], q[1]]) }));
+  const joints = {}; for (const [k, v] of Object.entries(N.rest.joints ?? {})) joints[SW(k)] = [-v[0], v[1]];
+  return { ...N, name, yaw, parts, lines, rest: { ...N.rest, joints }, look: N.look ? mirrorNode(N.look, N.look.yaw, anchors, name + "-look") : null };
+}
+function swapNode(N, yaw, anchors, back, name) {   // the far side seen from the other quarter: same contours, L / R names swapped (resampled to the partner's anchors), the back's look
+  const parts = {};
+  for (const [nm, p] of Object.entries(N.parts)) {
+    const dst = SW(nm), sc = Object.values(anchors[nm]), dc = Object.values(anchors[dst]), same = sc.length === dc.length && sc.every((c, i) => c === dc[i]);
+    const n = p.pts.length, rv = [0]; for (let i = n - 1; i >= 1; i--) rv.push(i);   // the partner's places run the other way round the contour
+    const rp = rv.map((i) => p.pts[i]), scr = sc.slice().reverse(), same2 = scr.length === dc.length && scr.every((c, i) => c === dc[i]);
+    parts[dst] = { ...p, pts: same2 ? rp : resampleSegs(rp, scr, dc.length === scr.length ? dc : [n]), corners: p.pts.map(() => false), fill: back.parts[dst].fill, shade: back.parts[dst].shade };
+  }
+  const joints = {}; for (const [k, v] of Object.entries(N.rest.joints ?? {})) joints[SW(k)] = v;
+  return { ...N, name, yaw, parts, lines: back.lines, rest: { ...N.rest, joints }, look: back };
+}
+function flipNode(N, yaw, back, name) {   // far-side view: contours of N x-flipped (same names), the back's fills / shading / lines
+  const parts = {};
+  for (const [nm, p] of Object.entries(N.parts)) parts[nm] = { ...p, pts: p.pts.map((q) => [-q[0], q[1]]), fill: back.parts[nm].fill, shade: back.parts[nm].shade, corners: p.corners };
+  const joints = {}; for (const [k, v] of Object.entries(N.rest.joints ?? {})) joints[k] = [-v[0], v[1]];
+  return { ...N, name, yaw, parts, lines: back.lines, rest: { ...N.rest, joints }, look: back };
+}
+export function nodesOf(sheet) {
+  if (sheet._nodes) return sheet._nodes;
+  const A = sheet.matching.anchors, V = sheet.views, mk = (name, v, yaw) => Object.assign(v, { name, yaw: yaw ?? v.rest?.yaw ?? 0 });
+  const front = mk("front", V.front, 0), q3 = mk("threeQuarter", V.threeQuarter), prof = mk("profile", V.profile), back = mk("back", V.back);
+  const n220 = flipNode(q3, 220, back, "far3q"), n140 = swapNode(q3, 140, A, back, "far3q-s");
+  const nodes = [front, q3, prof, ...[n140], back, ...[n220], mirrorNode(prof, 270, A, "profile-m"), mirrorNode(q3, 360 - q3.yaw, A, "threeQuarter-m"), Object.assign({}, front, { yaw: 360 })];
+  nodes.forEach((N, i) => { if (!N.look) N.look = N; });
+  return (sheet._nodes = nodes);
+}
+// ---- bind (per node). Rest joints of a node on the screen (hh, y up) = the kit's neutral skeleton projected at the node's yaw + dl = the sheet's own joint positions minus that projection
+// (the sheet's stance: shoulders back, head forward in profile, ...). Posed, a joint is the projection of the posed skeleton at the figure's yaw + dl blended by yaw, so the neutral pose at a
+// node's yaw reproduces the sheet exactly and every pose keeps the sheet's stance. (Measured joints exist for the sides visible; the hidden side copies its partner's dl.)
+const JOINTS3 = ["pelvis", "waist", "chest", "neck", "head", "shoulderL", "shoulderR", "elbowL", "elbowR", "wristL", "wristR", "hipL", "hipR", "kneeL", "kneeR", "ankleL", "ankleR", "heelL", "heelR", "ballL", "ballR", "toeL", "toeR"];
+function deltaOf(N, J3) {
+  const meas = N.rest?.joints ?? {}, pr = (q) => { const r = project(q, { x: 0, y: 0, k: 1 }, N.yaw); return [r[0], -r[1]]; }, d = {};
+  for (const b of ["shoulder", "wrist", "hip", "knee", "ankle"]) for (const S of ["L", "R"]) {
+    const key = b + S, par = b + (S === "L" ? "R" : "L"), m = meas[key] ?? null;
+    if (m) { const p = pr(J3[key]); d[key] = [m[0] - p[0], m[1] - p[1]]; }
+  }
+  for (const b of ["shoulder", "wrist", "hip", "knee", "ankle"]) for (const S of ["L", "R"]) { const key = b + S; if (!d[key]) d[key] = d[b + (S === "L" ? "R" : "L")] ?? [0, 0]; }
+  const z = [0, 0], avg = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], neck = meas.neck ? (() => { const p = pr(J3.neck); return [meas.neck[0] - p[0], meas.neck[1] - p[1]]; })() : z, out = { pelvis: z, neck, head: neck };
+  out.chest = avg(d.shoulderL, d.shoulderR); out.waist = [out.chest[0] / 2, out.chest[1] / 2];
+  for (const S of ["L", "R"]) { out["shoulder" + S] = d["shoulder" + S]; out["wrist" + S] = d["wrist" + S]; out["hip" + S] = d["hip" + S]; out["knee" + S] = d["knee" + S]; out["ankle" + S] = d["ankle" + S]; out["elbow" + S] = avg(d["shoulder" + S], d["wrist" + S]); for (const f of ["heel", "ball", "toe"]) out[f + S] = d["ankle" + S]; }
+  return out;
+}
 const CACHE = new WeakMap();
-function bind(sheet, view) {
-  const key = sheet.views[view]; if (CACHE.has(key)) return CACHE.get(key);
-  const pose0 = restPose(sheet, view), { J } = solve(pose0, sheet.prop), B = BONES(J), V = sheet.views[view], out = { J0: J, parts: {}, lines: [], limbs: {} };
+function bind(sheet, N) {
+  if (CACHE.has(N)) return CACHE.get(N);
+  const { J: J3 } = solve(restPose(sheet), sheet.prop), dl = deltaOf(N, J3), R = {};
+  for (const nm of JOINTS3) { const r = project(J3[nm], { x: 0, y: 0, k: 1 }, N.yaw); R[nm] = [r[0] + dl[nm][0], -r[1] + dl[nm][1]]; }
+  const B = BONES(R), out = { R, dl, B0: B, parts: {}, lines: [], limbs: {}, shade: {} };
+  const crotch = sheet.views.front.landmarks.crotch;
   const mk = (nm, pts) => {
     const kind = KIND[baseOf(nm)];
-    if (kind === "lbs") { const [bones, zones] = CHAINS(J, nm); return { kind, bones, w: pts.map((p) => weightsAt(p[1], zones, bones.length)) }; }
-    if (kind === "limb") { const L = (out.limbs[nm] ??= limbOf(sheet, V, nm, J)); return { kind, loc: pts.map(L.loc) }; }
+    if (kind === "lbs") { const [bones, zones] = CHAINS(R, nm); return { kind, bones, w: pts.map((p) => weightsAt(p[1], zones, bones.length)) }; }
+    if (kind === "limb") { const L = (out.limbs[nm] ??= limbOf(R, nm, crotch)); return { kind, loc: pts.map(L.loc) }; }
     return { kind };   // rigid: moved by the wrist
   };
-  for (const [nm, p] of Object.entries(V.parts)) out.parts[nm] = { ...mk(nm, p.pts), shade: p.shade.map((s) => mk(nm, s.pts)) };
-  V.lines.forEach((l) => out.lines.push(mk(l.part, l.pts)));
-  out.B0 = B; CACHE.set(key, out); return out;
+  for (const [nm, p] of Object.entries(N.parts)) out.parts[nm] = { ...mk(nm, p.pts), shade: p.shade.map((s) => mk(nm, s.pts)) };
+  N.lines.forEach((l) => out.lines.push(mk(l.part, l.pts)));
+  CACHE.set(N, out); return out;
+}
+const lerp = (a, b, u) => a + (b - a) * u, lerpP = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+function lerpBind(A, B, u) {   // the binding of the blended contour: rest joints, bones, limb frames, weights and sweep stations blended
+  const mix = (o1, o2) => Object.fromEntries(Object.keys(o1).map((k) => [k, lerpP(o1[k], o2[k], u)]));
+  const out = { R: mix(A.R, B.R), dl: mix(A.dl, B.dl), B0: {}, parts: {}, lines: [], limbs: {}, shade: {} };
+  for (const k of Object.keys(A.B0)) out.B0[k] = [lerpP(A.B0[k][0], B.B0[k][0], u), lerpP(A.B0[k][1], B.B0[k][1], u)];
+  for (const k of Object.keys(A.limbs)) { const a = A.limbs[k], b = B.limbs[k]; out.limbs[k] = { ...a, f1: { l: lerp(a.f1.l, b.f1.l, u) }, f2: { l: lerp(a.f2.l, b.f2.l, u) } }; }
+  for (const [nm, a] of Object.entries(A.parts)) {
+    const b = B.parts[nm];
+    if (a.kind === "lbs") out.parts[nm] = { ...a, w: a.w.map((w, i) => w.map((x, j) => lerp(x, b.w[i][j], u))), shade: [] };
+    else if (a.kind === "limb") out.parts[nm] = { kind: "limb", loc: a.loc.map((l, i) => { const m = b.loc[i]; return { d1: lerp(l.d1, m.d1, u), p1: lerp(l.p1, m.p1, u), d2: lerp(l.d2, m.d2, u), p2: lerp(l.p2, m.p2, u), sg: lerp(l.sg, m.sg, u), pel: u < 0.5 ? l.pel : m.pel }; }), shade: [] };
+    else out.parts[nm] = { kind: "rigid", shade: [] };
+  }
+  return out;
+}
+function blendView(A, B, u) {   // the contours of the blended view: matched points interpolated
+  const parts = {};
+  for (const [nm, a] of Object.entries(A.parts)) {
+    const b = B.parts[nm], pts = a.pts.map((q, i) => lerpP(q, b.pts[i], u));
+    parts[nm] = { pts, corners: u < 0.5 ? a.corners : b.corners, fill: lerpHex(a.fill, b.fill, u), z: lerp(a.z, b.z, u), shade: [] };
+  }
+  return { parts, lines: [], line: A.line };
+}
+const lerpHex = (a, b, u) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(lerp(v, y[i], u)).toString(16).padStart(2, "0")).join(""); };
+// the two nodes around a yaw (deg) and the blend 0..1 between them
+function nodePair(sheet, Y) {
+  const nodes = nodesOf(sheet); let y = Y % 360; if (y < 0) y += 360; y = Math.round(y * 1e6) / 1e6;
+  let i = 0; while (i < nodes.length - 2 && nodes[i + 1].yaw <= y) i++;
+  const A = nodes[i], B = nodes[i + 1], u = (y - A.yaw) / (B.yaw - A.yaw);
+  return u < 1e-6 ? { A, B: A, u: 0 } : u > 1 - 1e-6 ? { A: B, B, u: 0 } : { A, B, u };
 }
 
 // bone transform in screen space: rest (a0 -> b0) to posed (a1 -> b1): rotate about the start, scale along the bone by its foreshortening (clamped)
@@ -219,16 +330,17 @@ function roundNodes(M, prev, next, r) {
   return [{ x: M[0] - ua[0] * rr, y: M[1] - ua[1] * rr, T: [2 * rr * ua[0], 2 * rr * ua[1]] }, { x: M[0] + ub[0] * rr, y: M[1] + ub[1] * rr, T: [2 * rr * ub[0], 2 * rr * ub[1]] }];
 }
 
-// ---- the posed outlines (screen px) of every part: { name: { nodes, fill, z, shade: [...] } }, lines
-export function poseSheet(sheet, pose, at, view = "front") {
-  const V = sheet.views[view], bd = bind(sheet, view), { J } = at.J ? { J: at.J } : solve(pose, sheet.prop), P = propOf(sheet.prop), k = at.k;   // at.J: joints given (the sphere test)
-  const sc = (q) => { const r = project(q, at, 0, J.pelvis); return [r[0], r[1]]; }, rest = (q) => { const r = project([q[0], q[1], 0], at, 0, bd.J0.pelvis); return [r[0], r[1]]; };
-  const B1 = BONES(J), tf = {};
-  for (const nm of Object.keys(B1)) { const [a0, b0] = bd.B0[nm], [a1, b1] = B1[nm]; tf[nm] = boneT(sc(a0), sc(b0), sc(a1), sc(b1), nm.startsWith("foot") ? [0.6, 1.8] : [0.35, 1.15]); }
-  // ---- limb frames (posed, screen px)
+// ---- the posed figure. kitOf(bd, ctx) = the moves of one binding on the posed skeleton (bones, limb frames, rigid hands, sweeps); poseSheet blends two nodes' contours (one binding) and takes the
+// shading and inner lines from each node's own look (their own bindings), faded by the blend.
+function kitOf(bd, ctx) {
+  const { at, J, Y, pj, k } = ctx, Rpx = {}, Ppx = {}, piv = [0, bd.R.pelvis[1], 0];
+  const rest = (q) => { const r = project([q[0], q[1], 0], at, 0, piv); return [r[0], r[1]]; };
+  for (const nm of Object.keys(bd.R)) { Rpx[nm] = rest(bd.R[nm]); const p = pj(J[nm]), d = bd.dl[nm]; Ppx[nm] = [p[0] + d[0] * k, p[1] - d[1] * k]; }
+  const sc = (nm) => Ppx[nm], B0 = BONES(Rpx), B1 = BONES(Ppx), tf = {};
+  for (const nm of Object.keys(B1)) { const [a0, b0] = B0[nm], [a1, b1] = B1[nm]; tf[nm] = boneT(a0, b0, a1, b1, nm.startsWith("foot") ? [0.6, 1.8] : [0.35, 1.15]); }
   const LF = {};
   for (const [nm, L] of Object.entries(bd.limbs)) {
-    const S = L.S, [a, e, w] = L.c.map((c) => sc(J[c + S])), [a0, e0, w0] = L.c.map((c) => rest(bd.J0[c + S]));
+    const S = L.S, [a, e, w] = L.c.map((c) => Ppx[c + S]), [a0, e0, w0] = L.c.map((c) => Rpx[c + S]);
     const mkF = (p, q, f0) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), u = l > 1e-3 ? [dx / l, dy / l] : (f0.u0), v = [u[1], -u[0]]; return { p, u, v, s: clampv(l / (f0.l * k), 0.12, 1.25), s0: clampv(l / (f0.l * k), 0.25, 1.25) }; };
     const r1 = { l: L.f1.l, u0: unit2([e0[0] - a0[0], e0[1] - a0[1]]) }, r2 = { l: L.f2.l, u0: unit2([w0[0] - e0[0], w0[1] - e0[1]]) };
     LF[nm] = { F1: mkF(a, e, r1), F2: mkF(e, w, r2), a, e, w, a0, e0, w0 };
@@ -242,10 +354,9 @@ export function poseSheet(sheet, pose, at, view = "front") {
   const pelT = (p) => tf.pelvis(rest(p));
   const capW = (l) => sm((l.d1 + 0.1) / 0.5);   // a sleeve's shoulder cap is the jacket's shoulder: it stays with the spine and gives the arm its way over the first 0.5 hh below the shoulder joint
   const capped = (L, q, l, q1) => { if (!L.arm) return q1; const w = capW(l), t = tf.spine(rest(q)); return [t[0] + (q1[0] - t[0]) * w, t[1] + (q1[1] - t[1]) * w]; };
-  // rigid (hand, cuff): turned about the wrist with the forearm's screen angle
-  const rig = {};
+  const rig = {};   // rigid (hand, cuff): turned about the wrist with the forearm's screen angle
   for (const S of ["L", "R"]) {
-    const w1 = sc(J["wrist" + S]), e1 = sc(J["elbow" + S]), w0 = rest(bd.J0["wrist" + S]), e0 = rest(bd.J0["elbow" + S]), h = pose.hands?.[S] ?? {};
+    const w1 = Ppx["wrist" + S], e1 = Ppx["elbow" + S], w0 = Rpx["wrist" + S], e0 = Rpx["elbow" + S], h = ctx.pose.hands?.[S] ?? {};
     const al = Math.atan2(w1[1] - e1[1], w1[0] - e1[0]) - Math.atan2(w0[1] - e0[1], w0[0] - e0[0]) + (h.rot ?? 0) * Math.PI / 180, c = Math.cos(al), s = Math.sin(al);
     rig[S] = (q) => { const r = rest(q), dx = r[0] - w0[0], dy = r[1] - w0[1]; return [w1[0] + dx * c - dy * s, w1[1] + dx * s + dy * c]; };
   }
@@ -258,6 +369,7 @@ export function poseSheet(sheet, pose, at, view = "front") {
     const pe = pelT(q); return [p[0] + (pe[0] - p[0]) * wp, p[1] + (pe[1] - p[1]) * wp];
   };
   const move = (pts, b, nm) => pts.map((q, i) => moveOne(nm, b, i, q));
+  const dep = (nm) => pj(J[nm])[2];
   // ---- the swept outline of a limb part
   const sweepMitre = (nm, p, b) => {
     const L = bd.limbs[nm], F = LF[nm], pts = p.pts, n = pts.length, nodes = [], ev = [];
@@ -319,43 +431,72 @@ export function poseSheet(sheet, pose, at, view = "front") {
     const F = LF[nm], u1 = F.F1.u, u2 = F.F2.u, bend = u1[0] * u2[0] + u1[1] * u2[1];
     if (F.F1.s0 < 0.6 || F.F2.s0 < 0.6 || bend < 0.45) {
       const lb = sweepLobes(nm, p, b);
-      if (lb) { const Jn = nm.startsWith("sleeve") ? ["shoulder", "elbow", "wrist"] : ["hip", "knee", "ankle"], S = nm.slice(-1), z = Jn.map((c) => J[c + S][2]); return { lobes: z[1] >= (z[0] + z[2]) / 2 - 0.05 ? [lb.lower, lb.upper] : [lb.upper, lb.lower] }; }
+      if (lb) { const Jn = nm.startsWith("sleeve") ? ["shoulder", "elbow", "wrist"] : ["hip", "knee", "ankle"], S = nm.slice(-1), z = Jn.map((c) => dep(c + S)); return { lobes: z[1] >= (z[0] + z[2]) / 2 - 0.05 ? [lb.lower, lb.upper] : [lb.upper, lb.lower] }; }
     }
     return { nodes: guard(sweepMitre(nm, p, b)) };
   };
-  const parts = {};
-  for (const [nm, p] of Object.entries(V.parts)) {
-    if (at.only && !at.only.test(nm)) continue;
-    const b = bd.parts[nm]; let z = p.z, nodes;
-    let lobes; if (b.kind === "limb") { const r = sweep(nm, p, b); nodes = r.nodes ?? r.lobes.flat(); lobes = r.lobes; } else nodes = toNodes(move(p.pts, b, nm), p.corners);
-    if (baseOf(nm) === "sleeve") {   // z from the 3D joints: the arm swinging in front of the body draws over the jacket, hanging at the side under it, swung behind the body under trousers too
-      const S = nm.slice(-1), dz = (J["elbow" + S][2] + J["wrist" + S][2]) / 2 - J["shoulder" + S][2];
-      z = Math.max(J["elbow" + S][2], J["wrist" + S][2]) - J["shoulder" + S][2] > 0.45 ? 7 : dz < -0.35 ? 0.8 : 5.5;
-    } else if (baseOf(nm) === "trouser" || baseOf(nm) === "shoe") {   // the near leg over the far one (mean z of knee, ankle, ball), the shoe over the far trouser but under its own
-      const S = nm.slice(-1), O = S === "L" ? "R" : "L", m = (T) => (J["knee" + T][2] + J["ankle" + T][2] + J["ball" + T][2]) / 3, near = m(S) - m(O) > 0.25;
-      if (near) z += baseOf(nm) === "trouser" ? 0.6 : 1.1;
-    }
-    parts[nm] = { z, fill: p.fill, nodes, lobes, shade: p.shade.map((s, i) => ({ col: s.col, nodes: toNodes(move(s.pts, b.shade[i], nm), s.corners) })) };
+  return { move, sweep, LF, Ppx, dep };
+}
+function outlineSheet(kit, N, bd, ctx) {   // the posed outline nodes of every part of a (blended) view
+  const { J, at } = ctx, parts = {}, dep = kit.dep;
+  const armZ = {};
+  for (const S of ["L", "R"]) {   // z of a sleeve from the camera depth of its joints: over the jacket when the arm is the near one or swings in front of the chest, under it when far / behind
+    const zrel = (dep("elbow" + S) + dep("wrist" + S)) / 2 - dep("shoulder" + S), csh = dep("shoulder" + S) - dep("pelvis");
+    const ov = Math.max(sm((zrel - 0.2) / 0.5), sm((csh - 0.2) / 0.4)), un = sm((-zrel - 0.15) / 0.4);
+    armZ[S] = 5.5 + 1.5 * ov - 4.7 * un * (1 - ov);
   }
-  const lines = V.lines.map((l, i) => (at.only && !at.only.test(l.part) ? null : ({ i, l }))).filter(Boolean).map(({ i, l }) => ({ part: l.part, closed: !!l.closed, nodes: toNodes(move(l.pts, bd.lines[i], l.part), l.corners) }));
-  return { parts, lines, J, P, sc };
+  const legM = (T) => (dep("knee" + T) + dep("ankle" + T) + dep("ball" + T)) / 3;
+  for (const [nm, p] of Object.entries(N.parts)) {
+    if (at.only && !at.only.test(nm)) continue;
+    const b = bd.parts[nm]; let z = p.z, nodes, lobes;
+    if (b.kind === "limb") { const r = kit.sweep(nm, p, b); nodes = r.nodes ?? r.lobes.flat(); lobes = r.lobes; } else nodes = toNodes(kit.move(p.pts, b, nm), p.corners);
+    const bn = baseOf(nm), S = nm.slice(-1), O = S === "L" ? "R" : "L";
+    if (bn === "sleeve") z = armZ[S];
+    else if (bn === "hand" || bn === "cuff") { const bh = sm((-dep("wrist" + S) + dep("pelvis") - 0.5) / 0.45), zh = armZ[S] > 5.5 ? armZ[S] + 2 : armZ[S] + 3.5; z = (zh - (bn === "cuff" ? 1 : 0)) * (1 - bh) + 1.3 * bh; }
+    else if (bn === "trouser" || bn === "shoe") { const w = sm((legM(S) - legM(O)) / 0.5 + 0.5); z = (bn === "trouser" ? 1 : 0) + w * (bn === "trouser" ? 0.6 : 1.1); }
+    parts[nm] = { z, fill: p.fill, nodes, lobes, shade: [] };
+  }
+  return parts;
+}
+function extrasSheet(kit, L, bd, ctx) {   // shading and inner lines of one look node, bound as it is bound
+  const { at } = ctx, shade = {}, lines = [];
+  for (const [nm, p] of Object.entries(L.parts)) { if (at.only && !at.only.test(nm)) continue; if (p.shade.length) shade[nm] = p.shade.map((s, i) => ({ col: s.col, nodes: toNodes(kit.move(s.pts, bd.parts[nm].shade[i], nm), s.corners) })); }
+  L.lines.forEach((l, i) => { if (!(at.only && !at.only.test(l.part))) lines.push({ part: l.part, closed: !!l.closed, nodes: toNodes(kit.move(l.pts, bd.lines[i], l.part), l.corners) }); });
+  return { shade, lines };
+}
+// poseSheet(sheet, pose, at, view): view = a node name ("front", "threeQuarter", "profile", "back") or omitted: the view at the figure's yaw Y = at.yaw + pose.yaw (deg, 0 = facing the camera, 90 = facing screen right)
+export function poseSheet(sheet, pose, at, view) {
+  const P = propOf(sheet.prop), k = at.k, nodes = nodesOf(sheet), Y = at.J ? 0 : (at.yaw ?? 0) + (pose.yaw ?? 0), J = at.J ?? solve(pose, sheet.prop).J;
+  const pj = (q) => project(q, at, Y, J.pelvis), ctx = { at, J, Y, pj, k, pose };
+  let A, B, u; if (typeof view === "string") { A = B = nodes.find((n) => n.name === view); u = 0; } else ({ A, B, u } = nodePair(sheet, Y));
+  const bA = bind(sheet, A), bB = bind(sheet, B), blend = u > 1e-9 && u < 1 - 1e-9 && A !== B, bd = blend ? lerpBind(bA, bB, u) : bA, Nv = blend ? blendView(A, B, u) : A;
+  const kit = kitOf(bd, ctx), parts = outlineSheet(kit, Nv, bd, ctx);
+  // shading + lines: from each node's look (own binding), cross-faded around the middle of the blend
+  const sets = [], a1 = blend ? sm((u - 0.25) / 0.5) : 0, looks = [[A.look, 1 - a1], [B.look, a1]].filter(([, a]) => a > 1e-3);
+  const merged = looks.length === 2 && looks[0][0] === looks[1][0] ? [[looks[0][0], 1]] : looks;
+  for (const [L, a] of merged) { const lb = bind(sheet, L), kk = L === A && !blend ? kit : kitOf(lb, ctx); sets.push({ ...extrasSheet(kk, L, lb, ctx), a }); }
+  for (const s of sets) for (const [nm, sh] of Object.entries(s.shade)) if (parts[nm]) parts[nm].shade.push(...sh.map((x) => ({ ...x, a: s.a })));
+  const lines = sets.flatMap((s) => s.lines.map((l) => ({ ...l, a: s.a })));
+  return { parts, lines, J, P, line: A.line, pj, sc: (q) => { const r = pj(q); return [r[0], r[1]]; } };
 }
 const unit2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 
-export function drawSheetFigure(sheet, pose, at, view = "front") {
-  const V = sheet.views[view], { parts, lines, J, P, sc } = poseSheet(sheet, pose, at, view), k = at.k, owner = at.owner ?? sheet.name ?? "fig", sil = !!at.silhouette;
-  const lw = Math.max(1.2, V.line.outer * k), liw = lw * 0.75, ink = V.line.col, sig = Math.max(0.6, 0.029 * k), fid = `sb-${owner}`;
+export function drawSheetFigure(sheet, pose, at, view) {
+  const R = poseSheet(sheet, pose, at, view), { parts, lines, J, P, pj } = R, k = at.k, owner = at.owner ?? sheet.name ?? "fig", sil = !!at.silhouette;
+  const V = R.line, lw = Math.max(1.2, V.outer * k), liw = lw * 0.75, ink = V.col, sig = Math.max(0.6, 0.029 * k), fid = `sb-${owner}`;
   const order = Object.entries(parts).sort((a, b) => a[1].z - b[1].z);
   let svg = sil ? "" : `<defs><filter id="${fid}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${f1(sig * 10) / 10}"/></filter></defs>`;
+  const op = (a) => (a < 0.999 ? ` opacity="${Math.round(a * 100) / 100}"` : "");
   for (const [nm, p] of order) {
-    const ds = (p.lobes ?? [p.nodes]).map((nd) => pathOfNodes(nd, true)), d = ds.join("");   // lobes: back to front, each one filled and stroked, so the crease is the front lobe's outline over the back one
+    const ds = (p.lobes ?? [p.nodes]).map((nd) => pathOfNodes(nd, true)), xs = p.nodes.map((q) => q.x), ys = p.nodes.map((q) => q.y);
+    if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 3 * lw) continue;   // a collapsed (hidden) part: nothing to draw, not a dot
     if (sil) { svg += ds.map((x) => `<path d="${x}" fill="#000"/>`).join(""); continue; }
     svg += ds.map((x) => `<path d="${x}" fill="${p.fill}" stroke="${ink}" stroke-width="${f1(lw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
-    if (p.shade.length) { const cid = `cp-${owner}-${nm}`; svg += `<clipPath id="${cid}">${ds.map((x) => `<path d="${x}"/>`).join("")}</clipPath><g clip-path="url(#${cid})" filter="url(#${fid})">` + p.shade.map((s) => `<path d="${pathOfNodes(s.nodes, true)}" fill="${s.col}"/>`).join("") + `</g>`; }
-    for (const l of lines) if (l.part === nm) svg += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (p.shade.length) { const cid = `cp-${owner}-${nm}`; svg += `<clipPath id="${cid}">${ds.map((x) => `<path d="${x}"/>`).join("")}</clipPath><g clip-path="url(#${cid})" filter="url(#${fid})">` + p.shade.map((s) => `<path d="${pathOfNodes(s.nodes, true)}" fill="${s.col}"${op(s.a)}/>`).join("") + `</g>`; }
+    for (const l of lines) if (l.part === nm) svg += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"${op(l.a)}/>`;
   }
   // ---- logs (armcheck / legcheck / handcheck / contactcheck see the figure through the same helpers body.mjs uses)
-  const Jp = {}; for (const key of Object.keys(J)) Jp[key] = project(J[key], at, 0, J.pelvis);
+  const Jp = {}; for (const key of Object.keys(J)) Jp[key] = pj(J[key]);
   const xy = (q) => [q[0], q[1]], che = xy(Jp.chest);
   for (const S of ["L", "R"]) {
     const ft = pose.feet?.[S] ?? {}, planted = ft.planted !== false, supported = Object.values(pose.contacts ?? {}).some((c) => c && c.planted !== false);
