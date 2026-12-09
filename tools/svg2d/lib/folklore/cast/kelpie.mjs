@@ -10,7 +10,8 @@
 // weedXX (fetlock tuft), mane1.. (blades), tail1.. . N = near / F = far. Limbs: see kelpie-rig.mjs.
 import { loadTraced, pathD } from "./traced.mjs";
 import { solve } from "./rig.mjs";
-import { VIEWS, BONES, BIND } from "./kelpie-rig.mjs";
+import { logLeg } from "../../limbs.mjs";
+import { VIEWS, BONES, BIND, neckLow } from "./kelpie-rig.mjs";
 const DIR = new URL("./trace/kelpie/", import.meta.url);
 const f = (v) => Math.round(v * 10) / 10;
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -26,40 +27,55 @@ function film(c) {
   let best = MAP[0], d = 1e9; for (const m of MAP) { const e = dist(a, hex(m[0])); if (e < d) { d = e; best = m; } }
   const fb = hex(best[1]), sb = hex(best[0]); return hx(a.map((v, i) => fb[i] * (v / Math.max(1, sb[i])) ** 0.6));
 }
-function joints(V, T) {
-  const [x0, y0] = V.box, o = {};
-  for (const [k, [X, Y]] of Object.entries(V.joints)) {
-    const [px, py] = V.unit === "sheet" ? [(X - x0) * 4, (Y - y0) * 4] : [X * 4 / V.s, Y * 4 / V.s];
-    o[k] = [(px - T.origin[0]) / T.Hpx, (T.origin[1] - py) / T.Hpx];
+const joints = (V) => V.joints;   // measured in H units, y up, origin = the traced origin (trace/kelpie-prep.py joints)
+// mane / tail blades drift (3 s, phase per blade, 4.6 deg = 8 % of the blade length at its tip) as DANGLE chains of rig.mjs: one bone per
+// blade (mane: child of the neck, tail: child of the hind, pivot = its root joint), the blade's weight runs 0 at its root end to 1 at its tip by y
+function blades(T, R) {
+  const bones = { ...R.bones }, bind = { ...R.bind }, ph = {};
+  for (const name of T.order) {
+    const m = /^(mane|tail)(\d+)$/.exec(name); if (!m) continue;
+    const mane = m[1] === "mane", rj = R.joints[mane ? "neckBase" : "croup"], pts = [];
+    for (const p of T.parts[name].paths) for (const c of p.d) for (let i = 1; i < c.length; i += 2) pts.push([c[i], c[i + 1]]);
+    pts.sort((u, v) => Math.hypot(u[0] - rj[0], u[1] - rj[1]) - Math.hypot(v[0] - rj[0], v[1] - rj[1]));
+    const y0 = pts[0][1]; let y1 = pts[pts.length - 1][1]; if (Math.abs(y1 - y0) < 0.5) y1 = y0 + (y1 >= y0 ? 0.5 : -0.5);
+    const bn = "w" + name; bones[bn] = [mane ? "neck" : "hind", mane ? "neckBase" : "croup"];
+    bind[name] = { dangle: [mane ? "neck" : "hind", bn, y0, y1], y0, y1 }; ph[bn] = Number(m[2]) * 0.37;
   }
-  return o;
+  return { bones, bind, ph };
 }
 export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, flip = 1, id = "kelpie", palette = "film" } = {}) {
   const V = VIEWS[view]; if (!V) throw new Error("no kelpie view " + view);
-  const T = loadTraced(DIR, view), R = { joints: joints(V, T), bones: BONES, bind: BIND() };
+  const T = loadTraced(DIR, view), R = { joints: joints(V), bones: BONES, bind: BIND() }, BL = blades(T, R); R.bones = BL.bones; R.bind = BL.bind;
+  const drift = (p) => { const o = { ...p }; for (const [bn, ph] of Object.entries(BL.ph)) o[bn] = (o[bn] ?? 0) + 4.6 * Math.sin(2 * Math.PI * ((p.t ?? 0) / 3 + ph)); return o; };
   const col = palette === "sheet" ? (c) => c : film;
   const line = palette === "sheet" ? T.line ?? "#1e1512" : "#06070b";
   // ground: the lowest hoof point on y = 0
   let at = pose.at ?? [0, 0];
   if (pose.ground) {
-    const S0 = solve(R, pose); let lo = 1e9;
+    const S0 = solve(R, drift(pose)); let lo = 1e9;
     for (const l of ["FN", "FF", "HN", "HF"]) { const mv = S0.parts["boot" + l], P = T.parts["boot" + l]; if (!P) continue;
       for (const p of P.paths) for (const c of p.d) for (let i = 1; i < c.length; i += 2) lo = Math.min(lo, mv([c[i], c[i + 1]])[1]); }
     at = [at[0], at[1] - lo];
   }
-  const S = solve(R, { ...pose, at });
+  const S = solve(R, { ...drift(pose), at });
   const t = pose.t ?? 0, scr = (p) => [x + flip * p[0] * H, y - p[1] * H];
-  const rootJ = (n) => R.joints[n.startsWith("mane") ? "neckBase" : "croup"];
+  if (globalThis.__LEGLOG) {   // the leg gate (tools/svg2d/legcheck.mjs / limbgate.mjs): each of the four legs, hip -> knee -> ankle + the hoof's sole
+    const face = view === "front" ? 0 : view === "tq" || view === "tqhalf" ? 0.7 : 1, fx = flip * face;
+    for (const L of ["FN", "FF", "HN", "HF"]) {
+      const fore = L[0] === "F", J = (j, b) => scr(S.joint(j, b)), A = J("fet" + L, "hoof" + L), mvb = S.parts["boot" + L], P = T.parts["boot" + L]; if (!P) continue;
+      const bp = []; for (const p of P.paths) for (const c of p.d) if (c.length > 2) bp.push(scr(mvb([c[c.length - 2], c[c.length - 1]])));
+      const cx = bp.reduce((a, q) => a + q[0], 0) / bp.length, cy = bp.reduce((a, q) => a + q[1], 0) / bp.length, d = [cx - A[0], cy - A[1]], dl = Math.hypot(...d) || 1;
+      const al = bp.map((q) => ((q[0] - A[0]) * d[0] + (q[1] - A[1]) * d[1]) / dl), hi = Math.max(...al), lo = Math.min(...al);
+      const sole = bp.filter((q, i) => al[i] >= hi - 0.25 * (hi - lo)).sort((a, b) => a[0] - b[0]);
+      const heel = flip > 0 ? sole[0] : sole[sole.length - 1], toe = flip > 0 ? sole[sole.length - 1] : sole[0];
+      logLeg({ owner: `${id}.leg${L}`, fig: id, hip: J((fore ? "sh" : "hip") + L, "upper" + L), knee: J((fore ? "knee" : "hock") + L, "lower" + L), ankle: A, heel, toe, k: 1, headH: H,
+        fwd: [fore ? fx : -fx, 0], toeFwd: [fx, 0], planted: Math.min(heel[1], toe[1]) > y - 0.1 * H && pose.ground === true, pelvis: J("root", "body"), creature: true });
+    }
+  }
   const o = [];
   for (const name of T.order) {
     const P = T.parts[name]; if (!P) continue;
-    let mv = S.parts[name] ?? ((p) => p);
-    const m = /^(mane|tail)(\d+)$/.exec(name);
-    if (m) {   // a blade drifts up and back: the far end sways 8 % of its length from the root, 3 s, phase per blade
-      const base = name.startsWith("mane") ? S.bone.neck : S.bone.hind, rj = rootJ(name), ph = Number(m[2]) * 0.37;
-      mv = (p) => { const q = base(p), d = Math.hypot(p[0] - rj[0], p[1] - rj[1]), s = Math.min(1, d / 3);
-        return [q[0] + 0.03 * d * s * Math.sin(2 * Math.PI * (t / 3 + ph) + d), q[1] + 0.08 * d * s * Math.sin(2 * Math.PI * (t / 3 + ph))]; };
-    }
+    const mv = S.parts[name] ?? ((p) => p);
     const ol = (BIND()[name] && /^(leg|boot|weed)F/.test(name)) ? 0.16 : 0;   // far limbs: a flat darker tone
     const fill = (c) => { const k = col(c); return ol ? hx(hex(k).map((v) => v * (1 - ol))) : k; };
     const P2 = (q) => scr(mv(q));
@@ -68,4 +84,4 @@ export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, f
   return `<g id="${id}">${o.join("")}</g>`;
 }
 // the pose each shot needs (POSES.md): stand side, neck LOW lowering, stand -> half-kneel -> kneel, front stand, 3/4 stand -> half-kneel
-export const SHOT = { stand: { view: "stand", pose: { ground: true } }, lowering: (u) => ({ view: "stand", pose: { ground: true, neck: -30 * u, head: -10 * u, fore: -2 * u } }) };
+export const SHOT = { stand: { view: "stand", pose: { ground: true } }, lowering: (u) => ({ view: "stand", pose: { ground: true, ...neckLow(u) } }) };

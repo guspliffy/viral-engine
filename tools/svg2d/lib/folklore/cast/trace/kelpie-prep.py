@@ -1,15 +1,156 @@
 # Kelpie sheet K1-f: prep steps for trace_vt.py (one-off helper, no edit of the tracer).
 #   python3 kelpie-prep.py paper                 recolour the sheet's warm paper (254,226,195) to the tracer's (250,237,224)
 #   python3 kelpie-prep.py grid <view> <out.png>  the view's box with a labelled grid in SHEET px (look at it, read stroke points)
+#   python3 kelpie-prep.py joints                measured joints -> kelpie-joints.json (read by kelpie-rig.mjs)
 #   python3 kelpie-prep.py seeds                 kelpie-strokes.json (hand strokes in sheet px) + auto weed/mane/tail -> kelpie-seeds.json
 # Strokes: the sheet draws the hide as one mass (no lines between FORE / BARREL / HIND / neck / legs), so each part is
 # marked by a short polyline inside it; trace_vt.py splits the shared region between the strokes' points (watershed).
-import cv2, numpy as np, json, sys, os
+import cv2, numpy as np, json, sys, os, gzip, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = "/mnt/project-files/base-folklore/sheets/kelpie/K1-f-x4.png"
 PREP = "/mnt/project-files/base-folklore/kelpie-cast/K1-f-x4-prep.png"
 BOX = {"stand": [30, 10, 490, 430], "bowl": [485, 120, 1000, 430], "half": [1000, 70, 1500, 430],
        "tq": [20, 450, 460, 985], "tqhalf": [495, 495, 1005, 985], "front": [1085, 455, 1405, 985]}
+# ---- joints: python3 kelpie-prep.py joints  -> trace/kelpie-joints.json (10 Dec 2026, replaces the eyeballed sheet-px joints of v1)
+# Every joint is MEASURED from the traced outlines (trace/kelpie/<view>.json.gz): masses by the distance-transform centre; neck base =
+# the neck's thickest point inside the fore overlap; poll / ear root = the overlap centre with the head; fetlock = where the boot meets its leg;
+# shoulder / hip = the leg centre 0.2 H above the row where it leaves the fore / hind mass; fore knee = the bulge above the taper (folded
+# legs: the thickest point near the far end); hock = the corner of the rear edge (HOCKY/KNEEH below are the few read off the overlay
+# picture because the leg has no clean corner); stifle = the thick gaskin. Units: H, y up, origin = the view's traced origin.
+SC = 100.0
+VIEWS = ["stand", "bowl", "half", "tq", "tqhalf", "front"]
+FOLD = {"bowl": ["FN", "FF"], "half": ["FN"], "tqhalf": ["FN"]}   # folded fore legs (knee on the ground)
+# hocks with no clean rear corner (a straight or 3/4 leg), read off the overlay picture: the y (H, up) of the hock; the pivot is the leg's row centre there
+HOCKY = {("tq", "HN"): 2.65, ("tq", "HF"): 2.5, ("tqhalf", "HN"): 1.9, ("half", "HN"): 2.2, ("bowl", "HN"): 1.9}
+# a fold read off the picture (x, y in H): the knee corner of the far fore in the half-kneel; snapped to the leg's thickest point within 0.3 H
+KNEEH = {("half", "FF"): (3.05, 2.45)}
+FACE = {"stand": 1, "bowl": 1, "half": 1, "tq": 0.7, "tqhalf": 0.7, "front": 0}
+def load(v):
+    T = json.load(gzip.open(f"{HERE}/kelpie/{v}.json.gz"))
+    return T
+def polys(d):
+    out, cur, sub = [], None, []
+    for m in re.finditer(r"([MLCQZ])([^MLCQZ]*)", d):
+        n = [float(x) / 1000 for x in m.group(2).split()] if m.group(2).strip() else []
+        if m.group(1) == "M": 
+            if len(sub) > 2: out.append(sub)
+            sub = [(n[0], n[1])]; cur = sub[0]
+        elif m.group(1) == "L": cur = (n[0], n[1]); sub.append(cur)
+        elif m.group(1) == "C":
+            for i in range(1, 7):
+                t = i / 6; u = 1 - t; x1, y1, x2, y2, x3, y3 = n
+                sub.append((u**3*cur[0]+3*u*u*t*x1+3*u*t*t*x2+t**3*x3, u**3*cur[1]+3*u*u*t*y1+3*u*t*t*y2+t**3*y3))
+            cur = (n[4], n[5])
+        elif m.group(1) == "Z":
+            if len(sub) > 2: out.append(sub)
+            sub = []
+    return out
+def masks(T):
+    P = {n: [pl for p in ps["paths"] for pl in polys(p["d"])] for n, ps in T["parts"].items()}
+    pts = [p for v in P.values() for pl in v for p in pl]
+    x0 = min(p[0] for p in pts) - .3; x1 = max(p[0] for p in pts) + .3; y0 = min(p[1] for p in pts) - .3; y1 = max(p[1] for p in pts) + .3
+    W, Hh = int((x1 - x0) * SC), int((y1 - y0) * SC); M = {}
+    for n, pls in P.items():
+        m = np.zeros((Hh, W), np.uint8)
+        for pl in pls: cv2.fillPoly(m, [np.array([[(a - x0) * SC, (y1 - b) * SC] for a, b in pl], np.int32)], 255)
+        M[n] = m
+    return M, (x0, y1)
+H2P = lambda o, p: ((p[0] - o[0]) * SC, (o[1] - p[1]) * SC)
+def P2H(o, x, y): return (round(o[0] + x / SC, 3), round(o[1] - y / SC, 3))
+def dil(m, r): k = int(r * SC) * 2 + 1; return cv2.dilate(m, np.ones((k, k), np.uint8))
+def dtc(m, where=None):
+    d = cv2.distanceTransform((m > 0).astype(np.uint8), cv2.DIST_L2, 5)
+    if where is not None: d = d * (where > 0)
+    i = np.unravel_index(np.argmax(d), d.shape); return (i[1], i[0]), d[i] / SC
+def cent(m):
+    ys, xs = np.nonzero(m); return (xs.mean(), ys.mean()) if len(xs) else None
+def section(m, p, u, rng=1.0):
+    # cross-section of mask m through p perpendicular to unit u: (mid point, width, rear/front offsets)
+    n = np.array([-u[1], u[0]]); ts = np.arange(-rng * SC, rng * SC, 1.0); best = None
+    pts = np.array(p) + ts[:, None] * n
+    ok = np.array([(0 <= int(round(q[1])) < m.shape[0] and 0 <= int(round(q[0])) < m.shape[1] and m[int(round(q[1])), int(round(q[0]))] > 0) for q in pts])
+    if not ok.any(): return None
+    runs, s = [], None
+    for i, o in enumerate(ok):
+        if o and s is None: s = i
+        if (not o or i == len(ok) - 1) and s is not None: runs.append((s, i if not o else i + 1)); s = None
+    r = min(runs, key=lambda r: abs((r[0] + r[1]) / 2 - len(ok) / 2)); a, b = ts[r[0]], ts[r[1] - 1]
+    return np.array(p) + (a + b) / 2 * n, (b - a) / SC, a / SC, b / SC
+def measure(v):
+    T = load(v); M, o = masks(T); org = T["origin"]; J = {}
+    face = np.array([1, 0]) if v in ("stand", "bowl", "half") else None
+    # body masses
+    def put(k, pxy): J[k] = P2H(o, *pxy)
+    c, _ = dtc(M["fore"]); put("chest", c)
+    c, _ = dtc(M["hind"]); put("croup", c)
+    c, _ = dtc(M["barrel"]); put("waist", c)
+    put("root", ((np.array(H2P(o, J["chest"])) + np.array(H2P(o, J["croup"]))) / 2))
+    # neck base: the neck's thickest point inside the fore/barrel overlap; poll: the neck/head overlap centre
+    ov = (dil(M["neck"], .02) > 0) & (dil(M["fore"], .05) > 0)
+    c, _ = dtc(M["neck"], ov.astype(np.uint8)); put("neckBase", c)
+    ov = (dil(M["neck"], .03) > 0) & (dil(M["head"], .03) > 0); put("poll", cent(ov))
+    ov = (dil(M["earN"], .05) > 0) & (dil(M["head"], .03) > 0); ce = cent(ov); put("earRoot", ce if ce else cent(M["earN"]))
+    for L in ["FN", "FF", "HN", "HF"]:
+        leg, boot = M["leg" + L], M["boot" + L]
+        ov = (dil(leg, .04) > 0) & (boot > 0); fet = cent(ov) if ov.any() else cent(boot); put("fet" + L, fet)
+        body = M["fore"] if L[0] == "F" else M["hind"]
+        ovb = ((leg > 0) & (dil(body, .02) > 0)).astype(np.uint8)
+        ys, xs = np.nonzero(ovb)
+        if len(ys) > 30:
+            # exit row: lowest row with the overlap at least 0.12 H wide; pivot 0.2 H above it, centred on the leg there
+            rows = [y for y in np.unique(ys) if (ovb[y] > 0).sum() > 0.12 * SC]; ye = max(rows) if rows else ys.max()
+            row = np.nonzero(leg[max(0, ye - int(.2 * SC))])[0]; top = ((row.min() + row.max()) / 2 if len(row) else xs.mean(), ye - .2 * SC)
+        else: top = cent(leg)
+        # centre it on the leg (distance-transform ridge within 0.25 H)
+        d = cv2.distanceTransform((leg > 0).astype(np.uint8), cv2.DIST_L2, 5)
+        r = int(.25 * SC); y0_, x0_ = max(0, int(top[1]) - r), max(0, int(top[0]) - r); w = d[y0_:int(top[1]) + r, x0_:int(top[0]) + r]
+        if w.size: i = np.unravel_index(np.argmax(w), w.shape); top = (x0_ + i[1], y0_ + i[0])
+        put(("sh" if L[0] == "F" else "hip") + L, top)
+        T0 = np.array(top); F = np.array(fet); ax = F - T0; Ln = np.linalg.norm(ax); u = ax / Ln
+        folded = L in FOLD.get(v, [])
+        if folded:
+            ys, xs = np.nonzero(leg); dd = np.hypot(xs - T0[0], ys - T0[1]); far = (xs[dd.argmax()], ys[dd.argmax()])
+            ov = np.zeros_like(leg); cv2.circle(ov, (int(far[0]), int(far[1])), int(.4 * SC), 255, -1)
+            c, wd = dtc(leg, ov); K = np.array(c)
+        else:
+            lo, hi = (.4, .8) if L[0] == "F" else (.3, .75)
+            ss = np.linspace(lo, hi, 25); wid = []; mid = []
+            for s_ in ss:
+                sec = section(leg, T0 + u * Ln * s_, u, 0.6); wid.append(sec[1] if sec else 0); mid.append(sec[0] if sec else T0 + u * Ln * s_)
+            wid = np.array(wid)
+            if L[0] == "F":   # knee: the bulge above the straight taper
+                base = np.linspace(wid[0], wid[-1], len(wid)); k = int(np.argmax(wid - base))
+            else:             # hock: the corner of the rear edge (the point farthest from the chord of the rear edge, hip level -> fetlock level)
+                if v != "front":
+                    def rear(y):
+                        r = np.nonzero(leg[int(y)])[0]; return r.min() if len(r) else None
+                    ya, yb = int(T0[1] + .1 * SC), int(F[1] - .15 * SC); pa, pb = None, None
+                    for y_ in range(ya, ya + 60):
+                        if rear(y_) is not None: pa = (rear(y_), y_); break
+                    pb = (rear(yb), yb) if rear(yb) is not None else None
+                    if pa and pb:
+                        ch = np.array(pb) - np.array(pa); chn = ch / np.linalg.norm(ch); best = (-1, None)
+                        for y_ in range(pa[1] + int(.15 * SC), yb - int(.15 * SC)):
+                            r_ = rear(y_)
+                            if r_ is None: continue
+                            dv = np.array([r_, y_]) - np.array(pa); dist = abs(dv[0] * chn[1] - dv[1] * chn[0])
+                            if dist > best[0]: best = (dist, y_)
+                        yh = best[1]; row = np.nonzero(leg[yh])[0]; row = row[row < row.min() + .75 * SC]
+                        K0 = np.array([(row.min() + row.max()) / 2, yh]); k = None
+                    else: k = len(ss) // 2
+                else: k = len(ss) // 2
+            K = K0 if k is None else (np.array(mid[k]) if wid[k] > 0 else T0 + u * Ln * ss[k])
+        if (v, L) in HOCKY:
+            yh = int(H2P(o, (0, HOCKY[(v, L)]))[1]); row = np.nonzero(leg[yh])[0]; K = np.array([(row.min() + row.max()) / 2, yh])
+        if (v, L) in KNEEH:
+            ov = np.zeros_like(leg); h = H2P(o, KNEEH[(v, L)]); cv2.circle(ov, (int(h[0]), int(h[1])), int(.3 * SC), 255, -1); c, _ = dtc(leg, ov); K = np.array(c)
+        put(("knee" if L[0] == "F" else "hock") + L, K)
+        if L[0] == "H":   # stifle: the thick gaskin: distance-transform maximum in the top 35 % of hip -> hock
+            Kh = np.array(K); ov = np.zeros_like(leg); cv2.circle(ov, (int((T0[0] + Kh[0]) / 2), int((T0[1] + Kh[1]) / 2)), int(.45 * SC), 255, -1)
+            c, _ = dtc(leg, ov); put("stifle" + L, c)
+    hc = P2H(o, *cent(M["head"])); J["_headC"] = hc
+    return J
+
 cmd = sys.argv[1]
 if cmd == "paper":
     im = cv2.imread(SRC); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32)
@@ -148,3 +289,5 @@ elif cmd == "seeds":
                            "clipTop": 0}
     json.dump(out, open(os.path.join(HERE, "kelpie-seeds.json"), "w"), indent=0)
     print("wrote kelpie-seeds.json")
+elif cmd == "joints":
+    out = {v: measure(v) for v in VIEWS}; json.dump(out, open(os.path.join(HERE, "kelpie-joints.json"), "w"), indent=0); print("wrote kelpie-joints.json")
