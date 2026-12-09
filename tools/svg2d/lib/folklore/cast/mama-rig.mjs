@@ -68,8 +68,8 @@ export const RIG = {
     jointsPx: {
       root: [450, 500], chest: [455, 380], neck: [440, 240], head: [455, 215],
       hipN: [445, 520], kneeN: [330, 720], ankleN: [235, 925], hipF: [455, 520], kneeF: [520, 740], ankleF: [570, 960],
-      shoulderN: [395, 305], elbowN: [345, 420], wristN: [285, 545], shoulderF: [490, 335], elbowF: [545, 480], wristF: [595, 540],
-      heelN: [270, 1015], toeN: [145, 945], heelF: [570, 1020], toeF: [710, 955],
+      shoulderN: [395, 305], elbowN: [345, 420], wristN: [285, 545], shoulderF: [490, 335], elbowF: [535, 435], wristF: [595, 540],
+      heelN: [150, 950], toeN: [270, 1018], heelF: [570, 1020], toeF: [710, 955],
     },
     bones: B0,
     bind: { ...HEAD(["hair", "headband", "face", "ear"]), neck: "neck", ...TORSO(["collar", "vest", "sash"]), skirt: SKIRT(2.7, 2.1, 0.5), ...BIND },
