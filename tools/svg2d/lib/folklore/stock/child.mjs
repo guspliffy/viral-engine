@@ -1,7 +1,7 @@
 // Folklore stock cast: the CHILD (about 8), Fable DESIGN.md "Child" + shared rules, round-3 person file (9 Dec 2026).
 // Default export = the PERSON FILE CONTRACT (BUILD-BRIEF Round 3); stock.mjs draws it (makeStock("child", { ...slots }), drawStock).
 //   prop: H 5.0 hh, head 4.5, neck 3.92, shoulder 3.78, hip 2.35, knee 1.3, ankle 0.22, sw 0.46, hw 0.24, ua 1.0 / fa 0.92 (decision 1),
-//   hand 0.5, foot 0.68, armW 0.26, legW 0.32, neckW 0.24 (k x0.94 of the adults' k at the same depth: the video's choice).
+//   hand 0.56 (0.5 read 0.44 hh on screen, under the 0.45 handcheck floor), foot 0.68, armW 0.26, legW 0.32, neckW 0.24 (k x0.94 of the adults' k at the same depth: the video's choice).
 //   heads: round (w 0.88, chin 1.06) | long (oval w 0.82, chin 1.12) | wide (jaw, w 0.88, chin 0.98, jaw 0.55)
 //   hair: spiky (cap to 0.05 below the eye line at the sides, 5 fringe spikes, cowlick, sheen) | bowl | braids (two short braids, end
 //         0.55 below the head centre = above the shoulders; drawn behind the head, in front only when the back of the head faces us)
@@ -12,7 +12,7 @@
 import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, inkW, lineW, toScreen, capLocal, skirtPts } from "./draw.mjs";
 
 const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1.3, ankle: 0.22, sw: 0.46, hw: 0.24, ua: 1.0, fa: 0.92,
-  hand: 0.5, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
+  hand: 0.56, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
 const heads = { round: { w: 0.88, chin: 1.06, jaw: 0.45 }, long: { w: 0.82, chin: 1.12, jaw: 0.45 }, wide: { w: 0.88, chin: 0.98, jaw: 0.55 } };
 const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids"], face: ["freckles", "toothgap", "plaster"],
   garment: ["jacket", "tunic", "nightshirt"], palette: ["red", "mustard", "teal"] };

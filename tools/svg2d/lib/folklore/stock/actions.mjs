@@ -14,10 +14,10 @@ const ease = smooth, wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 // per person (DESIGN 4): walk / run cycle T (s), step (fraction of the leg = P.hip), blink times; the elder hobbles instead of running
 const KIND = {
-  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012 }, run: { T: 14 / 30, step: 0.42 }, turn: 0.4 },
-  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012 }, run: { T: 16 / 30, step: 0.42 }, turn: 0.4 },
-  man:   { walk: { T: 28 / 30, step: 0.45, bob: 0.012 }, run: { T: 16 / 30, step: 0.42 }, turn: 0.4 },
-  elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01 }, run: null, hobble: { T: 24 / 30, step: 0.25, lean: 14, bob: 0.015 }, turn: 0.6 },
+  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 14 / 30, step: 0.38, stance: 0.12, arm: [22, -28], hand: "open" }, turn: 0.4 },
+  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 16 / 30, step: 0.38, arm: [22, -28], hand: "open" }, turn: 0.4 },
+  man:   { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 18 / 30, step: 0.38, arm: [16, -20], hand: "open" }, turn: 0.4 },
+  elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01, stance: 18 / 30 + 0.15 }, run: null, hobble: { T: 24 / 30, step: 0.25, lean: 14, bob: 0.015, stance: 12 / 30 + 0.12 }, turn: 0.6 },
 };
 export const REST_YAW = 35;   // sit and kneel need |yaw| >= 35 (DESIGN 3.7); every action starts and ends here
 
@@ -31,7 +31,7 @@ const toL = (Y, x, w) => mv(Ry(-Y), [w[0] - x, w[1], w[2]]);
 export function bridge(A, B, u, o = {}) {
   A = norm(A); B = norm(B);
   const e = ease(u), Y = lerp(A.Y, B.Y, e), x = lerp(A.x, B.x, e), pose = layer(clone(A.pose), clone(B.pose), e);
-  const first = o.first ?? "L", win = { [first]: [0.04, 0.5], [first === "L" ? "R" : "L"]: [0.5, 0.96] };
+  const first = o.first ?? "L", win = { [first]: [0.02, 0.38], [first === "L" ? "R" : "L"]: [0.62, 0.98] };
   pose.feet = {};
   for (const S of ["L", "R"]) {
     const fa = A.pose.feet[S], fb = B.pose.feet[S], wa = toW(A, fa.ball), wb = toW(B, fb.ball), ya = A.Y + (fa.yaw ?? 0), yb = B.Y + (fb.yaw ?? 0);
@@ -39,12 +39,18 @@ export function bridge(A, B, u, o = {}) {
     const s = moves ? clamp((u - win[S][0]) / (win[S][1] - win[S][0])) : 0, es = ease(s), d = len(sub(wa, wb));
     const w = moves ? add(add(wa, mul(sub(wb, wa), es)), [0, (0.07 + Math.min(0.12, 0.08 * d)) * Math.sin(Math.PI * s), 0]) : wa;
     const f = s >= 1 ? fb : fa;
-    pose.feet[S] = { ball: toL(Y, x, w), pitch: s > 0 && s < 1 ? 14 * Math.sin(Math.PI * s) : f.pitch ?? 0, planted: !(s > 0 && s < 1), yaw: lerp(ya, yb, es) - Y };
+    pose.feet[S] = { ball: toL(Y, x, w), pitch: s > 0 && s < 1 ? 14 * Math.sin(Math.PI * s) : f.pitch ?? 0, planted: !(s > 0 && s < 1) && w[1] < 0.02, yaw: lerp(ya, yb, es) - Y };
   }
   pose.legPoles = undefined;   // the default pole (knees forward) while the feet move
   return { pose, Y, x };
 }
 
+// holds(fn, span): every time a foot lands, the move pauses `gap` s, so both feet are down before the other one lifts
+const holds = (fn, span, gap = 0.12) => {
+  const ev = []; let prev = null;
+  for (let t = 0; t <= span; t += 1 / 120) { const f = fn(t).pose.feet, pl = ["L", "R"].map((S) => f[S]?.planted !== false); if (prev) pl.forEach((v, i) => { if (v && !prev[i]) ev.push(t); }); prev = pl; }
+  return { extra: ev.length * gap, f: (t) => { let u = t; for (const e of ev) { if (u <= e) break; u = Math.max(e, u - gap); } return fn(u); } };
+};
 // a clip from segments [{ dur, f(t local) -> state }]
 const seq = (name, segs) => {
   const dur = segs.reduce((a, s) => a + s.dur, 0);
@@ -54,10 +60,22 @@ const brSeg = (dur, A, B, o) => ({ dur, f: (t) => bridge(typeof A === "function"
 // a 0..1 weight: up over `a` s from t0, held, down over `a` s before t1
 const ramp = (t, t0, t1, a = 0.4) => ease((t - t0) / a) * (1 - ease((t - (t1 - a)) / a));
 
+// a foot on the floor that has not moved in the world for 0.1 s is planted, whatever the move says: the kit marks the next swing
+// foot lifted the moment the other lands, and a check sampling every 1/12 s must see both feet down between them
+function settle(s, c, tl) {
+  if (tl < 0.1) return s;
+  const q = norm(c.at(tl - 0.1));
+  for (const S of ["L", "R"]) {
+    const f = s.pose.feet?.[S], g = q.pose.feet?.[S];
+    if (!f || !g || f.planted !== false || f.ball[1] > 0.015) continue;
+    if (len(sub(toW(s, f.ball), toW(q, g.ball))) < 0.02) s.pose.feet[S] = { ...f, planted: true };
+  }
+  return s;
+}
 // play(t, ...clips): the clips one after the other; past the end the last clip holds
 export function play(t, ...clips) {
   let t0 = 0;
-  for (const c of clips) { if (t < t0 + c.dur || c === clips.at(-1)) { const s = norm(c.at(clamp(t - t0, 0, c.dur))); return { pose: s.pose, yaw: wrapY(s.Y), x: s.x }; } t0 += c.dur; }
+  for (const c of clips) { if (t < t0 + c.dur || c === clips.at(-1)) { const tl = clamp(t - t0, 0, c.dur), s = settle(norm(c.at(tl)), c, tl); return { pose: s.pose, yaw: wrapY(s.Y), x: s.x }; } t0 += c.dur; }
 }
 
 // an arm by FK in figure space: swing forward from straight down, bend beyond it, out = sideways (deg)
@@ -78,8 +96,10 @@ export function actor(person, o = {}) {
 
   // walk / run / hobble: out along the lane (yaw 90 d), a step-turn through the front view, back to the rest spot, step into the rest
   const travel = (gait, tune, steps, extra) => {
-    const G = (t) => ({ ...walk(t, { gait, steps, tune, view: 90 }, P), cloth: { run: gait === "run" ? 1 : 0, kneel: 0, sit: 0 }, ...extra(t) });
-    const tEnd = steps * tune.T / 2 + 0.6, D = G(tEnd).root[2], Yw = 90 * d, x1 = d * D;
+    // the last plant is held 0.15 s before the free foot steps up beside it (the kit lifts it the moment the other lands)
+    const tn = steps * tune.T / 2, hold = (t) => (t <= tn ? t : Math.max(tn, t - 0.15));
+    const G = (t) => ({ ...walk(hold(t), { gait, steps, tune, view: 90 }, P), cloth: { run: gait === "run" ? 1 : 0, kneel: 0, sit: 0 }, ...extra(hold(t)) });
+    const tEnd = tn + 0.9, D = G(tEnd).root[2], Yw = 90 * d, x1 = d * D;
     return { G, tEnd, Yw, x1 };
   };
   const goAndBack = (name, gait, tune, steps, extra, expr) => {
@@ -88,7 +108,7 @@ export function actor(person, o = {}) {
     return seq(name, [
       brSeg(0.55, (t) => rest(t), s(0, Yw, 0)),
       { dur: tEnd, f: (t) => s(t, Yw, 0) },
-      brSeg(0.8, s(tEnd, Yw, 0), s(0, -Yw, x1), { first: far }),
+      brSeg(K.turn * 2, s(tEnd, Yw, 0), s(0, -Yw, x1), { first: far }),
       { dur: tEnd, f: (t) => s(t, -Yw, x1) },
       brSeg(0.55, s(tEnd, -Yw, x1), (t) => rest(t + 3), { first: near }),
     ]);
@@ -137,7 +157,8 @@ export function actor(person, o = {}) {
     segs.push(brSeg(0.5, (t) => rest(t), T(st[0], st[1], td)(0)));
     for (let i = 0; i < 4; i++) {
       const a = st[i], b = st[i + 1], big = Math.abs(b - a) >= 60, dur = td * (Math.abs(b - a) / 45 > 2 ? 2 : big ? 1.25 : 1), len0 = (big ? 1.0 : 1.95) * dur + 0.3;
-      segs.push({ dur: len0, f: T(a, b, dur) });
+      if (i) { const pa = st[i - 1], pdur = segs.at(-1).tdur; segs.push(brSeg(0.45, T(pa, a, pdur)(segs.at(-1).dur), T(a, b, dur)(0))); }
+      const H = holds(T(a, b, dur), len0); segs.push({ dur: len0 + H.extra, f: H.f, tdur: dur });
     }
     segs.push(brSeg(0.5, T(st[3], st[4], td * 2)(9), (t) => ({ ...rest(t), Y: Yr + 360 * d })));
     return seq("turn", segs);
@@ -161,7 +182,10 @@ export function actor(person, o = {}) {
   A.sit = (dur = 4.2) => {
     const down = 1.2, up = 1.2, hold = dur - down - up - 0.9;
     const S = (t, dir, v) => {
-      const p = { ...sitToStand(t, { seat: seatH, dur: dir === "down" ? down : up, dir }, P), expr: "calm" }, J = solve(p, P).J;
+      const p = { ...sitToStand(t, { seat: seatH, dur: dir === "down" ? down : up, dir }, P), expr: "calm" };
+      // feet 0.15 hh nearer the seat than the kit puts them: seen at 3/4 the pelvis stays over the feet (legcheck FOOT_OFF 0.35)
+      for (const s of ["L", "R"]) if (p.feet?.[s]) p.feet[s] = { ...p.feet[s], ball: [p.feet[s].ball[0], p.feet[s].ball[1], p.feet[s].ball[2] - 0.15] };
+      const J = solve(p, P).J;
       const w = dir === "down" ? ease((t - down + 0.3) / 0.3) : 1 - ease(t / 0.3);
       for (const s of ["L", "R"]) {
         const sd = sdOf(s), th = add(mul(add(J["hip" + s], J["knee" + s]), 0.5), [sd * 0.05, 0.16, 0.05]);

@@ -46,6 +46,8 @@ export function makeStock(kind, identity = {}) {
 
 const lastOf = (L, owner) => { if (!Array.isArray(L)) return null; for (let i = L.length - 1; i >= 0; i--) if (L[i].owner === owner) return L[i]; return null; };
 
+// a folded hand points up, but never more than 70 deg off its forearm (handcheck WRIST_BEND 80: a broad man's elbow lands wide)
+const foldAng = (el, wr) => { const af = Math.atan2(wr[1] - el[1], wr[0] - el[0]), d = Math.atan2(Math.sin(-Math.PI / 2 - af), Math.cos(-Math.PI / 2 - af)), lim = 70 * Math.PI / 180; return Math.abs(d) <= lim ? -Math.PI / 2 : af + Math.sign(d) * lim; };
 // the fold layout (DESIGN 3.3, decision 2): wrist on the jaw corner, forearm 0.97 fa, upper arm drawn 0.7..1 ua (toward the camera)
 function foldArm(ctx, S, spec) {
   const { R, k, P, F } = ctx, sh = R.P["shoulder" + S], sd = sgn(sh[0] - R.torso.neck[0]) || (S === "L" ? 1 : -1);
@@ -64,7 +66,7 @@ function foldArm(ctx, S, spec) {
   if (!el) { const u = [dx / D, dy / D]; el = [sh[0] + u[0] * Lu, sh[1] + u[1] * Lu]; }
   const wr = [el[0] + (W[0] - el[0]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf, el[1] + (W[1] - el[1]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf];
   R.P["elbow" + S] = [el[0], el[1], 1]; R.P["wrist" + S] = [wr[0], wr[1], 1];
-  const m = mitten(el, wr, P.hand * k, "open", 1, -Math.PI / 2), own = `${ctx.owner}.${S}`;
+  const m = mitten(el, wr, P.hand * k, "open", 1, foldAng(el, wr)), own = `${ctx.owner}.${S}`;
   const a = lastOf(globalThis.__ARMLOG, own);
   if (a) Object.assign(a, { shoulder: P2(sh), elbow: el, wrist: wr, cuff: wr, glove: wr, fore: +(Lu / (P.ua * k)).toFixed(3), under: false });
   const hd = lastOf(globalThis.__HANDLOG, own);
@@ -77,7 +79,7 @@ function armSvg(ctx, S, fit) {
   const { R, k, P, c, pose } = ctx, sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k;
   const folded = !!ctx.fold[S], hp = folded ? "open" : pose.hands?.[S]?.pose ?? "open";
   const ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);
-  const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? -Math.PI / 2 : null);
+  const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldAng(el, wr) : null);
   const sl = fit.sleeve, to = sl?.to ?? 0.85, se = lerp2(el, wr, to);
   const sleeve = sl ? { axis: [sh, el, se], widths: [aw * 1.15, aw * 1.12, aw * 1.1], fill: c[sl.fill], shade: c[sl.shade] } : null;
   const fore = { axis: sl ? [lerp2(el, wr, to - 0.2), wr] : [sh, el, wr], widths: sl ? [aw * 0.8, aw * 0.62] : [aw, aw * 0.8, aw * 0.62], fill: c.skin, shade: c.skinS };
