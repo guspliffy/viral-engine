@@ -86,13 +86,23 @@ function jumperColor(svg, target) {
   return svg.replace(/<g data-part="(jumper|collar)">(.*?)<\/g>/gs, (m, part, body) => `<g data-part="${part}">` + body.replace(/fill="(#[0-9a-f]{6})"/g, (mm, c) => {
     const l = lumH(c); return l < 29 ? mm : l < 45 ? `fill="${toHex(t.map((v) => v * 0.72))}"` : `fill="${target}"`; }) + "</g>");
 }
+// tq neck filler (trace/boyk/neckfix.py): the last two paths of his tq face part (the wedge is in the traced face blob) lie over the notch in Isla's collar where his neck's ragged tip showed: a collar-coloured wedge (the last-but-one path of the face group) and its ink line. The generic recolour leaves the wedge in the trace's colour; here it takes the lightest collar fill actually drawn (recoloured seats follow).
+function neckFiller(svg) {
+  const m = svg.match(/(<g data-part="face">)((?:(?!<\/g>).)*)(<\/g>)/s), col = svg.match(/<g data-part="collar">(.*?)<\/g>/s);
+  if (!m || !col || !/ fill="#2b140b"\/>$/.test(m[2]) || !m[2].includes("#8e75")) return svg;
+  const fills = [...col[1].matchAll(/fill="(#[0-9a-f]{6})"/g)].map((q) => q[1]).filter((c) => lumH(c) > 45);
+  if (!fills.length) return svg;
+  const light = fills.reduce((a, c) => (lumH(c) > lumH(a) ? c : a));
+  const body = m[2].replace(/fill="#8e75[0-9a-f]{2}"/, `fill="${light}"`);
+  return svg.replace(m[0], m[1] + body + m[3]);
+}
 export const boykOn = (o = {}) => {
   const cap = o.look?.colors?.cap, hair = o.look?.colors?.hair, look = cap || hair ? { ...o.look, colors: Object.fromEntries(Object.entries(o.look.colors).filter(([k]) => k !== "cap" && k !== "hair")) } : o.look;
   // close-ups (smile / laugh / shock / scream): his OWN traced head-and-shoulders (neck, rib collar and cable jumper centred under his chin as the sheet draws them)
   // instead of Isla's, whose collar sat off his jaw and whose jumper is her olive one
   const jc = o.view === "close" && (o.look?.colors?.jumper ?? o.look?.colors?.collar);
   let svg = o.view === "close" ? drawBoyK({ ...o, look })
-    : tidy(hisNeck(drawIsla({ ...o, look: { ...(look ?? {}), head: BOYK_HEAD_N } })), o.H ?? 100);
+    : neckFiller(tidy(hisNeck(drawIsla({ ...o, look: { ...(look ?? {}), head: BOYK_HEAD_N } })), o.H ?? 100));
   if (jc) svg = jumperColor(svg, jc);
   return cap || hair ? capColor(svg, cap, hair) : svg;
 };

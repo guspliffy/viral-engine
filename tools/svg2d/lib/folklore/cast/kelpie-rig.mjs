@@ -33,8 +33,10 @@ export const BONES = B;
 // 53 deg down, the head turned to hold the sheet's head angle). Measured: neck 57 deg (stand) -> 3 deg (half) -> 1 deg (bow).
 // from = the drawing u = 0 starts at ("stand"; the 3/4 stand "tq" goes to "tqhalf": measured neck 76.9 -> 67.3 deg, head -38.8 -> -17.4 deg)
 export function neckLow(u = 1, to = "half", from = "stand") {
-  const S = VIEWS[from], T = VIEWS[to], dn = T.neckA - S.neckA, dh = T.headA - S.headA;
-  return { neck: dn * u, head: (dh - dn) * u };
+  const S = VIEWS[from], T = VIEWS[to], dn = T.neckA - S.neckA, headA = to === "half" ? -45 : T.headA, dh = headA - S.headA;   // Fable fix 4: the face reaches at 45 deg
+  const reach = to === "half" || to === "bowl";   // the low neck is a straight reach of 2.6 H (neck base -> poll), the stand's is 2.07 H
+  const Ln = (V) => Math.hypot(V.joints.poll[0] - V.joints.neckBase[0], V.joints.poll[1] - V.joints.neckBase[1]);
+  return { neck: dn * u, head: (dh - dn) * u, ...(reach ? { neckLen: 1 + (2.6 / Ln(S) - 1) * u } : {}) };
 }
 // mane blades drift (up and back) from the neck, tail blades from the hind: root = the blade's end nearest this joint
 export const ROOT = { mane: "neckBase", tail: "croup" };

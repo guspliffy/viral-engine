@@ -53,6 +53,9 @@ for v in ["tq", "back", "kneel", "mouth", "embrace"]:
             if drop: nk += 1
             else: keep.append(p)
         P["paths"] = keep
+    if v in ("back", "kneel", "embrace"):   # hairline seams: the repainted ink slits leave paper showing through anti-aliased gaps between the fill layers (light lines in the skirt, Builder F 9 Dec); a solid under-fill of the skirt (outer contour of its biggest main fill, painted just above the ink silhouette) closes them
+        P = T["parts"]["skirt"]["paths"]; mf = MAIN(T, "skirt"); big = max((q for q in P if q["fill"] == mf), key=lambda q: len(q["d"]))
+        P.insert(1, {"fill": mf, "d": "M" + big["d"].split("M")[1]})   # after path 0 (the ink silhouette); the outer contour of the biggest main-colour fill (inset from the ink)
     if v == "kneel":   # the two strays in the kneel shawl (tick above the bun, dot left of the head): first two paths, fill ink, tiny
         P = T["parts"]["shawl"]["paths"]
         T["parts"]["shawl"]["paths"] = [p for p in P if not (p["fill"] == "#2f1914" and len(p["d"]) < 400 and bbox_px(T, p["d"])[3] < 330)]
