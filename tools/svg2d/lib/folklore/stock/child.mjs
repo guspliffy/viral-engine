@@ -52,18 +52,19 @@ function braid(F, c, X, Z) {
 }
 function hair(F, c, ctx) {
   const k = F.k, v = ctx.id.hair, out = { fill: "hair", shade: "hairS", back: "", front: "" };
+  F.napeShade = 0.15;   // back view: the nape in skin shade, read by earSvg (Fable #7)
   F.up = ctx.e.up ?? 0;   // read by nyOf (the fringe functions get F only)
   if (v === "spiky") {
-    out.cap = capLocal(F, { vol: 1.1, side: -0.01, nape: 0.3, backY: 0.3, fringe: spikes });
+    out.cap = capLocal(F, { vol: 1.1, side: -0.01, nape: 0.3, backY: 0.04, fringe: spikes });
     const sx = -0.1 * F.s, cw = [[0.0 + sx, -0.52], [0.1 + sx, -0.52], [0.0 + sx, -0.67], [-0.05 + sx, -0.62]];
     const cs = toScreen(F, cw);
     out.front += shape(smoothD(cs, true, 0.3), cs, c.hair, null, k);
     if (k >= 40) out.front += line(toScreen(F, [[-0.3 + sx, -0.33], [-0.2 + sx, -0.43], [-0.06 + sx, -0.48]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else if (v === "bowl") {
-    out.cap = capLocal(F, { vol: 1.12, side: 0.05, awaySide: 0.05, nape: 0.24, backY: 0.24, fringe: straight });
+    out.cap = capLocal(F, { vol: 1.12, side: 0.05, awaySide: 0.05, nape: 0.24, backY: 0.04, fringe: straight });
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else {
-    out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.24, fringe: -0.3 + nyOf(F), part: true });
+    out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.3 + nyOf(F), part: true });
     for (const X of [-0.47, 0.47]) { const b = braid(F, c, X, -0.2); if (b.depth > 0.05) out.front += b.s; else out.back += b.s; }
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   }

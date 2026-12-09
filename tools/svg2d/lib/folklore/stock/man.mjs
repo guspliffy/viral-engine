@@ -23,7 +23,7 @@ const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d
   coat: "#5a4636", vest: "#4b3a5e" };
 const palettes = {
   ochre: { top: "#d9a441", topS: "#b5822e", bot: "#3a3f5a", botS: "#2a2d45" },
-  teal: { top: "#3f8f8a", topS: "#2d6b68", bot: "#4a3a2e", botS: "#352820", coat: "#2f3550" },
+  teal: { top: "#3f8f8a", topS: "#2d6b68", bot: "#4a3a2e", botS: "#352820", coat: "#6a7a9a" },
   brick: { top: "#c4473a", topS: "#93322b", bot: "#2f3550", botS: "#20243b", vest: "#3a2a2a", hat: "#3a3f5a" },
 };
 
@@ -41,6 +41,7 @@ function hair(F, c, ctx) {
 }
 function hairOf(F, c, ctx) {
   const h = ctx.id.hair, ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (ctx.e.up ?? 0) * 0.06;   // the hairline rides with the face block (faceSvg nodY)
+  if (h !== "cap") F.napeShade = h === "crop" ? 0.25 : 0.2;   // back view: the nape (lowest skull part) in skin shade, read by earSvg (Fable #7)
   if (h === "cap") {
     const cap = capLocal(F, { vol: 1.1, side: -0.26 + ny, nape: 0.02, fringe: -0.4 + ny, temple: -0.36 + ny, backY: 0.02 });
     let front = "";
@@ -52,10 +53,10 @@ function hairOf(F, c, ctx) {
     return { cap, fill: "hat", shade: "hatS", front };
   }
   if (h === "receding") {
-    return { cap: capLocal(F, { vol: 1.04, side: -0.2 + ny, nape: 0.16, fringe: line3(-0.37 + ny, 0.1), temple: -0.36 + ny, backY: 0.18 }), fill: "hair", shade: "hairS" };
+    return { cap: capLocal(F, { vol: 1.04, side: -0.2 + ny, nape: 0.16, fringe: line3(-0.37 + ny, 0.1), temple: -0.36 + ny, backY: -0.12 }), fill: "hair", shade: "hairS" };
   }
   // crop: ends 0.1 above the ear (ear top at -0.07) -> side -0.17; temples -0.35 so the brows (0.23 above the eyes) stay clear on look up
-  return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: 0.2 }), fill: "hair", shade: "hairS" };
+  return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: -0.17 }), fill: "hair", shade: "hairS" };
 }
 
 // ---------------------------------------------------------------- face slots (drawn after the face block, so the mouth is drawn again on top)
@@ -82,12 +83,12 @@ function face(F, c, fb, ctx) {
     const mo = [[-0.18, 0.285], [-0.13, 0.215], [0, 0.2], [0.13, 0.215], [0.18, 0.285], [0.09, 0.255], [0, 0.265], [-0.09, 0.255]].map((q) => F.p(fx(q[0]), q[1] + y));
     return shape(smoothD(mo, true, 0.3), mo, c.hair, null, k, { ink: false });
   }
-  const beard = slot === "beard", up = beard ? [[0.25, 0.13], [0.13, 0.2], [0, 0.185], [-0.13, 0.2], [-0.25, 0.13]] : [[0.23, 0.17], [0.1, 0.225], [0, 0.215], [-0.1, 0.225], [-0.23, 0.17]];
+  const beard = slot === "beard", up = beard ? [[0.25, 0.13], [0.13, 0.2], [0, 0.185], [-0.13, 0.2], [-0.25, 0.13]] : [[0.23, 0.27], [0.1, 0.33], [0, 0.34], [-0.1, 0.33], [-0.23, 0.27]];
   const lo = jaw(F, beard ? 0.1 : 0.14, beard ? 0.08 : 0, beard ? 1.04 : 1);
   // contour runs screen right -> left; close over the upper edge back from left to right
   const edge = up.slice().reverse().map((q) => [fx(q[0]), q[1] + y]);
   const pts = toScreen(F, lo.concat(edge)), d = smoothD(pts, true, 0.25);
-  const body = beard ? shape(d, pts, c.hair, c.hairS, k, { band: 0.3 }) : shape(d, pts, mix(c.skin, c.hair, 0.2), null, k, { ink: false });
+  const body = beard ? shape(d, pts, c.hair, c.hairS, k, { band: 0.3 }) : shape(d, pts, mix(c.skin, c.hair, 0.07), null, k, { ink: false });
   return body + mouthSvg(F, e, fb.mouth, c.mouth, beard ? c.skinS : null);
 }
 

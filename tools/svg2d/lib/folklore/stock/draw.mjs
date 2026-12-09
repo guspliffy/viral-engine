@@ -137,8 +137,15 @@ export function eyeSvg(c, W, H, dir, o = {}) {
   if (open < 0.2) return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(c[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round"/>`;
   const tq = lerp(bot - 0.2 * H, top, open), d = `M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} Q${n(c[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`, id = uid("e");
   const r = 0.21 * W * (fear ? 0.8 : 1), lidY = (inner[1] + 2 * tq + outer[1]) / 4;
-  // look up: the iris rises to touch the upper lid (centre 0.45 r under it), never past it, so it stays visible (round 4 fix)
-  const ix = c[0] + (o.look ?? 0) * 0.45 * a, iy = fear ? c[1] - 0.05 * H : lidY + r * (0.7 - 0.25 * clamp(o.up ?? 0));
+  // iris placement (Fable 9 Dec #6): at rest the lid covers ~15 % of the iris; look up shifts it 0.15 H up but never past 40 % covered
+  // (>= 60 % visible, no blank whites). "Covered" is measured on the real shape: grid samples of the iris disc under the lid stroke / off the almond.
+  const lw = Math.max(1.5, 0.04 * k), up = clamp(o.up ?? 0);
+  const arch = (x) => { const t = clamp((x - inner[0]) / (outer[0] - inner[0])), u = 1 - t; return u * u * inner[1] + 2 * u * t * tq + t * t * outer[1]; };   // ~ the lid y at x (x is near-linear in t: control x = centre)
+  const base = (x) => { const t = clamp((x - inner[0]) / (outer[0] - inner[0])), u = 1 - t; return u * u * inner[1] + 2 * u * t * bot + t * t * outer[1]; };
+  const ix = c[0] + (o.look ?? 0) * 0.45 * a;
+  const cover = (iy) => { let hid = 0, all = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const dx = (i / 3) * r, dy = (j / 3) * r; if (dx * dx + dy * dy > r * r) continue; all++; const px = ix + dx, py = iy + dy; if (py < arch(px) + lw / 2 || py > base(px)) hid++; } return hid / all; };
+  const at = (target) => { for (let i = 0; i <= 40; i++) { const y = lidY - r + (i / 40) * 3 * r; if (cover(y) <= target) return y; } return lidY + r; };
+  const restY = at(0.15), iy = fear ? c[1] - 0.05 * H : Math.max(at(0.4), restY - 0.15 * H * up);
   return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${o.iris ?? "#3a2418"}"/>` +
     `<circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.45)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.35)}" cy="${n(iy - r * 0.35)}" r="${n(Math.max(1, r * 0.25))}" fill="#fff"/></g>` +
     `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -186,11 +193,42 @@ export function faceSvg(F, sp, col, e) {
   else svg += quad([mc[0] - mw * k, mc[1] - 0.005 * k], [mc[0], mc[1] + 0.025 * k], [mc[0] + mw * k, mc[1] - 0.01 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k));
   return { svg, eyes, mouth: mc, ey, my, nodY, fx };
 }
-// the away-side ear (from |s| earFrom): 0.14 x 0.2 hh
+// the away-side ear (from |s| earFrom). 3/4 heads (|s| < 0.85, Fable 9 Dec #4): 0.14 x 0.2 hh centred ON the away-side contour (half hidden
+// behind the head: clipped to the outside of the head path), skin fill, inner line 0.018 in the skin shade, the head contour redrawn over its
+// root; the hair cap drawn later tucks the top. Profile (|s| >= 0.85): the old full ear inside the face.
 export function earSvg(F, col, from = 0.3) {
-  if (F.as < from || F.back) return "";
-  const k = F.k, x = -F.f * F.rx * (1 - 0.72 * F.as), c = F.p(x, 0.04), pts = [[-0.07, -0.08], [0, -0.11], [0.07, -0.06], [0.06, 0.06], [0, 0.1], [-0.05, 0.06]].map((q) => F.p(x + q[0], 0.04 + q[1]));
-  return poly(pts, col.skin, null, k) + line([F.p(x + 0.03 * F.f, -0.03), F.p(x - 0.01 * F.f, 0.04), F.p(x + 0.02 * F.f, 0.07)], col.skinS, lineW(k) * 1.4);
+  const k = F.k;
+  if (F.back) {   // back view (Fable #7): both ears centred on the side contours, the nape (F.napeShade hh, set by the person's hair) in skin shade
+    const hl = headLocal(F), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35), id = uid("r"), id2 = uid("r"), id3 = uid("r"), bot = F.chin * F.ry;
+    let s = "";
+    if (F.napeShade) { const a = F.p(-3, bot - F.napeShade), b = F.p(3, bot - F.napeShade), c = F.p(3, 3), d = F.p(-3, 3);
+      s += `<clipPath id="${id3}"><path d="${hd}"/></clipPath><path d="${pathD([a, b, c, d])}" fill="${col.skinS}" clip-path="url(#${id3})"/>`; }
+    for (const side of [-1, 1]) {
+      let best = null;
+      for (const q of hl) if (q[0] * side > 0 && (!best || Math.abs(q[1] - 0.04) < Math.abs(best[1] - 0.04))) best = q;
+      const cx = best[0], cy = best[1], pts = [];
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * 2 * Math.PI; pts.push(F.p(cx + 0.07 * Math.cos(a), cy + 0.1 * Math.sin(a))); }
+      const c0 = F.p(cx, cy), cid = uid("r"), ccid = uid("r");
+      s += `<clipPath id="${cid}"><path clip-rule="evenodd" d="M-100000,-100000 h200000 v200000 h-200000 Z ${hd}"/></clipPath><g clip-path="url(#${cid})">` + shape(smoothD(pts, true, 0.35), pts, col.skin, null, k, { w: inkW(k) * 0.8 }) +
+        line([F.p(cx + side * 0.03, cy - 0.04), F.p(cx + side * 0.045, cy + 0.01), F.p(cx + side * 0.03, cy + 0.06)], col.skinS, lineW(k)) + `</g><clipPath id="${ccid}"><circle cx="${n(c0[0])}" cy="${n(c0[1])}" r="${n(0.16 * k)}"/></clipPath><path d="${hd}" fill="none" stroke="${INK}" stroke-width="${n(inkW(k))}" stroke-linejoin="round" clip-path="url(#${ccid})"/>`;
+    }
+    return s;
+  }
+  if (F.as < from) return "";
+  if (F.as >= 0.85) {
+    const x = -F.f * F.rx * (1 - 0.72 * F.as), pts = [[-0.07, -0.08], [0, -0.11], [0.07, -0.06], [0.06, 0.06], [0, 0.1], [-0.05, 0.06]].map((q) => F.p(x + q[0], 0.04 + q[1]));
+    return poly(pts, col.skin, null, k) + line([F.p(x + 0.03 * F.f, -0.03), F.p(x - 0.01 * F.f, 0.04), F.p(x + 0.02 * F.f, 0.07)], col.skinS, lineW(k) * 1.4);
+  }
+  const hl = headLocal(F), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35);
+  let best = null;
+  for (const q of hl) if (q[0] * -F.f > 0 && (!best || Math.abs(q[1] - 0.04) < Math.abs(best[1] - 0.04))) best = q;
+  if (!best) return "";
+  const cx = best[0], cy = best[1], N = 14, pts = [];
+  for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI, ex = 0.07 * Math.cos(a), ey = 0.1 * Math.sin(a) * (Math.sin(a) < 0 ? 1.05 : 0.95); pts.push(F.p(cx + ex, cy + ey)); }
+  const ed = smoothD(pts, true, 0.35), id = uid("r"), id2 = uid("r"), c0 = F.p(cx, cy), rad = 0.16 * k;
+  const inner = [F.p(cx - F.f * 0.03, cy - 0.04), F.p(cx - F.f * 0.045, cy + 0.01), F.p(cx - F.f * 0.03, cy + 0.06)];
+  return `<clipPath id="${id}"><path clip-rule="evenodd" d="M-100000,-100000 h200000 v200000 h-200000 Z ${hd}"/></clipPath><g clip-path="url(#${id})">` + shape(ed, pts, col.skin, null, k, { w: inkW(k) * 0.8 }) +
+    line(inner, col.skinS, lineW(k)) + `</g><clipPath id="${id2}"><circle cx="${n(c0[0])}" cy="${n(c0[1])}" r="${n(rad)}"/></clipPath><path d="${hd}" fill="none" stroke="${INK}" stroke-width="${n(inkW(k))}" stroke-linejoin="round" clip-path="url(#${id2})"/>`;
 }
 // a hair cap (local hh): outer shell = the head grown `vol`, down to `side` on the face side and to lerp(side, nape, |s|) away;
 // the hairline runs temple - forehead (fringe) - temple with the face block. o.fringe = the forehead hairline y (number, default -0.25)
@@ -223,6 +261,9 @@ export function capLocal(F, o) {
   if (fn) inner.push(...fn(F, tA, tF, fr));
   else { inner.push([lerp(tA[0], mid[0], 0.55), lerp(tA[1], fr, 0.85)]); inner.push(mid); if (o.part) inner.push([mid[0] + f * 0.015, fr - 0.04], [mid[0] + f * 0.03, fr]); inner.push([lerp(tF[0], mid[0], 0.55), lerp(tF[1], fr, 0.85)]); }
   inner.push(tF, [arc[0][0] * 0.96, yF]);
+  // look up lifts the hairline with the face block; keep every hairline point 0.04 inside the cap's outer shell so no fringe tip pokes above the crown (Fable #6)
+  const shell = (x) => -1.05 * F.ry * vol * Math.sqrt(Math.max(0, 1 - (x / (F.rx * vol)) ** 2)) + 0.04;
+  for (const q of inner) if (q[1] < shell(q[0])) q[1] = shell(q[0]);
   return arc.concat(inner);
 }
 // the cap drawn: a 0.06 skin-shade crescent under it (clipped to the head), then the hair with its shade on the screen-right share
