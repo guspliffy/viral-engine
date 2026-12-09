@@ -9,13 +9,7 @@ for a video). These caps change only at a channel review (`docs/rules/workflow.m
 
 ## Threads and hand-offs
 
-- **4 threads a video:** T1 story + look lock, T2 design, T3 board + draft by part, T4 delivery. One extra split each
-  in T2 (after the Fable check) and T3 (at a part end), past ~170k with nothing running.
-- **`HANDOFF.md`** beside the clip's `NOTES.md` (`docs/templates/HANDOFF.md`): overwritten, max 8 KB; a new thread
-  reads it + its card, nothing else. `NOTES.md` is the log, never read at a start. Only the director writes either.
-- **Jonny's OK at a gate:** record it in `HANDOFF.md` and ask the coordinator for the next thread in the same turn.
-- **Sol go per thread:** Remote Control (Sol on Jonny's PC) starts only from a message Jonny wrote in the SAME
-  thread, so each thread that runs Sol asks for its own ONE Sol go at its start, covering all its runs.
+4 threads a video, `HANDOFF.md`, Jonny's OK at a gate and the Sol go per thread: `docs/rules/cards/README.md`.
 
 ## Builders and reads
 
