@@ -86,3 +86,20 @@ red-brown vest with a belt band, cream blouse sleeves, high-waisted pleated grey
 So each identity's full body is measured from its OWN sheet views (front, 3/4, profile, back) with sheetmeasure.py,
 exactly like lean and compact, into sheets/talker-body.json and teller-body.json, and the traced head goes on top.
 lean and compact stay the generic base bodies for new characters (scaled, recoloured, new heads).
+
+## Method change for crime people (decision 9 Dec ~16:00 UTC, after sheetrig-poses-v2)
+
+The sheet rig's posed bodies (sheetrig-poses-v2.jpg) stay generic next to the panels: stiff arms, the panels' 3/4
+views drawn in profile, baggy bunching trousers on the compact, the umbrella pose wrong. The folklore traced-actor
+method (lib/folklore/cast/actor.mjs makeActor: every view and every action key traced from a sheet drawing, rig bones
+move the traced parts, look layer for recolour / size / head swap) gives sheet-exact results that Jonny approved for
+Resi, Mama and Papa (papa-proof-traced-v3-show.png). Jonny's first ask was ONE reusable template for both series.
+So crime people use the folklore method too (one shared actor system, folklore owns actor.mjs/rig.mjs/traced.mjs/
+trace_vt.py, crime only adds its traces + rigs under lib/crime/cast/traced/):
+- Talker, Teller: 4 views + their sheet's walk/sit/gesture keys + the traced heads (heads.mjs, done).
+- Lean, compact: the bases sheet's 4 views.
+- Base actions (stair rail, kneel reach, umbrella walk, desk rest, two-hand carry, envelope handoff) and 4-key walk
+  cycles: Codex panels in the sheet style (/mnt/project-files/base-crime/codex/PROMPTS.md), traced as action keys.
+- New body builds: a new Codex base sheet, traced the same way; look.body w 0.85-1.15 h 0.9-1.1 within a build.
+The sheet rig (lib/kit/sheetrig.mjs, sheets/*.json) stays in the kit as a measured-outline tool; crime actors no longer
+depend on it.
