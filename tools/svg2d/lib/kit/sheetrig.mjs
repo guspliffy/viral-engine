@@ -31,7 +31,7 @@ import { logFoot } from "../contacts.mjs";
 //   (a slightly curved top, short sides, a rounded lower edge); ears -> a touch bigger (the sheet's ears reach 0.52 hh tall).
 export function loadSheet(path) {
   const sh = JSON.parse(readFileSync(path, "utf8"));
-  for (const V of Object.values(sh.views)) { repairTrousers(V); repairFlaps(V); }
+  for (const V of Object.values(sh.views)) { repairTrousers(V); repairFlaps(V); repairShoes(V); }
   return sh;
 }
 const inPoly = (q, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < ((b[0] - a[0]) * (q[1] - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -49,6 +49,14 @@ function repairTrousers(V) {
     }
     for (const [i, q] of T._fix ?? []) { T.pts[i] = q; if (T.corners) T.corners[i] = false; }
     delete T._fix;
+  }
+}
+function repairShoes(V) {   // the shoe's ankle opening reaches 0.06 hh up under the trouser hem (the hem overlaps the shoe in every pose, never a gap)
+  if (V._shoesLifted) return; V._shoesLifted = true;
+  for (const S of ["L", "R"]) {
+    const P = V.parts["shoe" + S]; if (!P) continue;
+    const top = Math.max(...P.pts.map((q) => q[1])), lift = (q) => [q[0], q[1] + 0.06 * sm((q[1] - (top - 0.14)) / 0.05)];
+    P.pts = P.pts.map(lift);
   }
 }
 function flapPts(x0, x1, y0, y1) {   // the sheet's pocket flap: a slightly curved top edge, short straight sides, a rounded lower edge (outer side x1 rounder than the jacket-front side x0)
@@ -127,77 +135,81 @@ function limbOf(J0, nm, crotch) {
   return { arm, S, c, f1: f1_, f2: f2_, loc, yCut, W };
 }
 
-// ---- yaw nodes. The four measured views are nodes at their yaw (front 0, threeQuarter 40.2, profile 90, back 180). The rest of the circle is built from them by the RULE:
-//   a figure turned to -Y is the mirror image of the figure at Y (x flipped, L and R swapped): 270 = profile mirrored, 319.8 = threeQuarter mirrored, 360 = front.
-//   seen from the far side the silhouette is the mirror image too (x flipped, same part names): 220 = the threeQuarter's contours x-flipped (point i is the same body place in every view), with the
-//   back view's fills, shading and inner lines (the back is what is seen); 140 = the same contours with L / R names swapped (an opposite viewpoint keeps the silhouette, x flipped; 140 and 220 are opposite to 320 and 40). Hidden parts collapse to their placeholder (inside the torso) and fade by z.
-// A mirrored part is resampled to its partner's anchor counts (matching.anchors) so equal point counts hold for every pair of nodes.
+// ---- discrete views (SHEET-RIG-PLAN, decision after step 2c). The measured views are NODES: front 0, threeQuarter (40.2), profile 90, back 180, and the mirrors of the 3/4 and the profile
+// for a negative yaw (x flipped, L and R names swapped: profile-m 270, threeQuarter-m 319.8). The figure's yaw picks ONE node (nearest, a small hysteresis so it never flips back and forth at
+// a boundary); there is NO blending of outlines. A turn swaps nodes (turnView: on twos). Every limb exists in every node: in the 3/4 and the profile the FAR sleeve / trouser / hand / cuff / shoe
+// is the NEAR one's measured shape moved to the far joints (same width profile, same stroke, fill = the part's shade colour), drawn by 3D depth, so a walking far leg or a reaching far arm
+// is always there and attached. Front and back keep both measured limbs. The posed joints are projected at the NODE's yaw (the drawing IS the model sheet's view), so a node's neutral = the sheet.
 const SW = (nm) => (/[LR]$/.test(nm) ? nm.slice(0, -1) + (nm.endsWith("L") ? "R" : "L") : nm);
-function resampleSegs(pts, src, dst) {   // closed polygon (start = its top point) with segment point counts src -> segment counts dst, by arc length inside each segment
-  const n = pts.length, sa = [0]; if (src.length !== dst.length) { src = [n]; dst = [n]; }   // different anchor sets (a cuff with and without its side anchor): the whole loop by arc length
-  src.forEach((c) => sa.push(sa[sa.length - 1] + c));
-  const out = [];
-  dst.forEach((cnt, j) => {
-    const seg = []; for (let i = sa[j]; i <= sa[j + 1]; i++) seg.push(pts[i % n]);
-    if (seg.length < 2) seg.push(seg[0]);
-    const L = [0]; for (let i = 1; i < seg.length; i++) L.push(L[i - 1] + Math.hypot(seg[i][0] - seg[i - 1][0], seg[i][1] - seg[i - 1][1]));
-    const tot = L[L.length - 1];
-    for (let m = 0; m < cnt; m++) {
-      const d = (tot * m) / cnt; let i = 1; while (i < L.length - 1 && L[i] < d) i++;
-      const u = L[i] - L[i - 1] > 1e-9 ? (d - L[i - 1]) / (L[i] - L[i - 1]) : 0;
-      out.push([seg[i - 1][0] + (seg[i][0] - seg[i - 1][0]) * u, seg[i - 1][1] + (seg[i][1] - seg[i - 1][1]) * u]);
-    }
-  });
-  return out;
-}
-function mirrorPart(p, nm, dst, anchors) {
+function mirrorPart(p) {   // x flipped; the contour keeps its orientation (point 0 stays, the rest runs the other way)
   const n = p.pts.length, idx = [0]; for (let i = n - 1; i >= 1; i--) idx.push(i);
-  const fl = idx.map((i) => [-p.pts[i][0], p.pts[i][1]]), cor = idx.map((i) => !!p.corners?.[i]);
-  const sc = Object.values(anchors[nm]).reverse(), dc = Object.values(anchors[dst]), same = sc.length === dc.length && sc.every((c, i) => c === dc[i]);
-  const out = { ...p, pts: same ? fl : resampleSegs(fl, sc, dc), corners: same ? cor : fl.map(() => false) };
-  out.shade = (p.shade ?? []).map((s) => ({ ...s, pts: s.pts.map((q) => [-q[0], q[1]]) }));
-  return out;
+  return { ...p, pts: idx.map((i) => [-p.pts[i][0], p.pts[i][1]]), corners: idx.map((i) => !!p.corners?.[i]), shade: (p.shade ?? []).map((s) => ({ ...s, pts: s.pts.map((q) => [-q[0], q[1]]) })) };
 }
-function mirrorNode(N, yaw, anchors, name) {
-  const parts = {}; for (const [nm, p] of Object.entries(N.parts)) parts[SW(nm)] = mirrorPart(p, nm, SW(nm), anchors);
+function mirrorNode(N, yaw, name) {
+  const parts = {}; for (const [nm, p] of Object.entries(N.parts)) parts[SW(nm)] = mirrorPart(p);
   const lines = N.lines.map((l) => ({ ...l, part: SW(l.part), pts: l.pts.map((q) => [-q[0], q[1]]) }));
   const joints = {}; for (const [k, v] of Object.entries(N.rest.joints ?? {})) joints[SW(k)] = [-v[0], v[1]];
-  return { ...N, name, yaw, parts, lines, rest: { ...N.rest, joints }, look: N.look ? mirrorNode(N.look, N.look.yaw, anchors, name + "-look") : null };
+  return { ...N, name, yaw, parts, lines, rest: { ...N.rest, joints } };
 }
-function swapNode(N, yaw, anchors, back, name) {   // the far side seen from the other quarter: same contours, L / R names swapped (resampled to the partner's anchors), the back's look
-  const parts = {};
-  for (const [nm, p] of Object.entries(N.parts)) {
-    const dst = SW(nm), sc = Object.values(anchors[nm]), dc = Object.values(anchors[dst]), same = sc.length === dc.length && sc.every((c, i) => c === dc[i]);
-    const n = p.pts.length, rv = [0]; for (let i = n - 1; i >= 1; i--) rv.push(i);   // the partner's places run the other way round the contour
-    const rp = rv.map((i) => p.pts[i]), scr = sc.slice().reverse(), same2 = scr.length === dc.length && scr.every((c, i) => c === dc[i]);
-    parts[dst] = { ...p, pts: same2 ? rp : resampleSegs(rp, scr, dc.length === scr.length ? dc : [n]), corners: p.pts.map(() => false), fill: back.parts[dst].fill, shade: back.parts[dst].shade };
+const FAR_ANCHOR = { sleeve: "shoulder", cuff: "wrist", hand: "wrist", trouser: "hip", shoe: "ankle" };   // the far copy of a part moves by the far joint minus the near joint
+const FAR_SHADE = { sleeve: 0.9, cuff: 0.92, hand: 0.93, trouser: 0.9, shoe: 0.86 };   // the far part's fill: the part's colour in shade
+const TMPL = (name) => (name === "threeQuarter-m" ? { shoe: "R" } : TEMPLATE[name] ?? {});
+const darken = (h, f) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
+const TEMPLATE = { threeQuarter: { shoe: "L" } };   // the 3/4 sheet's near (R) shoe is cut by the far shoe's heel: the complete L shoe is the template of both
+function withFarLimbs(N, R, near, tmpl = {}) {   // R = the node's rest joints (hh), near = "L" | "R"; every limb part = the template side's measured shape moved to each side's joint
+  const far = near === "R" ? "L" : "R", parts = { ...N.parts }, lines = N.lines.filter((l) => !FAR_ANCHOR[baseOf(l.part)]);
+  for (const [b, a] of Object.entries(FAR_ANCHOR)) {
+    const T = tmpl[b] ?? near, s = N.parts[b + T];
+    for (const S of [near, far]) {
+      const d = [R[a + S][0] - R[a + T][0], R[a + S][1] - R[a + T][1]], persp = S === far && Math.abs(d[0]) > 0.05, hx = R[a + S][0], ax = R["wrist" + S], sh = R["shoulder" + S];
+      const mv0 = (q) => [q[0] + d[0], q[1] + d[1]];
+      const mv = !persp ? mv0 : b === "trouser" ? (q) => { const p = mv0(q), w = sm((q[1] - 2.6) / 0.4); return [hx + (p[0] - hx) * (1 - 0.45 * w), p[1]]; }   // the far hip is behind the near one: its top is narrower on screen and stays inside the jacket
+        : b === "sleeve" ? (q) => { const p = mv0(q), t = sm((sh[1] - p[1]) / (sh[1] - ax[1])), cx = sh[0] + (ax[0] - sh[0]) * t; return [cx + (p[0] - cx) * 0.8 - Math.sign(sh[0]) * 0.16 * (1 - t) ** 2, p[1]]; }   // the far arm is seen foreshortened and behind the chest: 0.8 of the near arm's width, its shoulder tucked 0.16 hh inside the jacket's outline
+        : mv0;
+      parts[b + S] = S === T ? { ...s } : { ...s, pts: s.pts.map(mv), corners: s.corners, fill: S === near ? N.parts[b + near].fill : darken(s.fill, FAR_SHADE[b]), shade: S === near ? s.shade.map((x) => ({ ...x, pts: x.pts.map(mv) })) : [], far: S === far };
+      if (S === far) parts[b + S].fill = darken(S === T ? s.fill : N.parts[b + near].fill, FAR_SHADE[b]);
+      for (const l of N.lines) if (l.part === b + T) lines.push({ ...l, part: b + S, pts: l.pts.map(S === T ? (q) => q : mv) });
+    }
   }
-  const joints = {}; for (const [k, v] of Object.entries(N.rest.joints ?? {})) joints[SW(k)] = v;
-  return { ...N, name, yaw, parts, lines: back.lines, rest: { ...N.rest, joints }, look: back };
-}
-function flipNode(N, yaw, back, name) {   // far-side view: contours of N x-flipped (same names), the back's fills / shading / lines
-  const parts = {};
-  for (const [nm, p] of Object.entries(N.parts)) parts[nm] = { ...p, pts: p.pts.map((q) => [-q[0], q[1]]), fill: back.parts[nm].fill, shade: back.parts[nm].shade, corners: p.corners };
-  const joints = {}; for (const [k, v] of Object.entries(N.rest.joints ?? {})) joints[k] = [-v[0], v[1]];
-  return { ...N, name, yaw, parts, lines: back.lines, rest: { ...N.rest, joints }, look: back };
+  return { ...N, parts, lines };
 }
 export function nodesOf(sheet) {
   if (sheet._nodes) return sheet._nodes;
-  const A = sheet.matching.anchors, V = sheet.views, mk = (name, v, yaw) => Object.assign(v, { name, yaw: yaw ?? v.rest?.yaw ?? 0 });
+  const V = sheet.views, mk = (name, v, yaw) => Object.assign(v, { name, yaw: yaw ?? v.rest?.yaw ?? 0 });
   const front = mk("front", V.front, 0), q3 = mk("threeQuarter", V.threeQuarter), prof = mk("profile", V.profile), back = mk("back", V.back);
-  const n220 = flipNode(q3, 220, back, "far3q"), n140 = swapNode(q3, 140, A, back, "far3q-s");
-  const nodes = [front, q3, prof, ...[n140], back, ...[n220], mirrorNode(prof, 270, A, "profile-m"), mirrorNode(q3, 360 - q3.yaw, A, "threeQuarter-m"), Object.assign({}, front, { yaw: 360 })];
-  nodes.forEach((N, i) => { if (!N.look) N.look = N; });
-  return (sheet._nodes = nodes);
+  const raw = [front, q3, prof, back, mirrorNode(prof, 270, "profile-m"), mirrorNode(q3, 360 - q3.yaw, "threeQuarter-m")];
+  const out = raw.map((N) => (N.name === "front" || N.name === "back" ? N : withFarLimbs(N, restJoints(sheet, N).R, Math.sin(N.yaw * Math.PI / 180) > 0 ? "R" : "L", TMPL(N.name))));
+  return (sheet._nodes = out);
 }
+const angDist = (a, b) => { const d = Math.abs((((a - b) % 360) + 360) % 360); return d > 180 ? 360 - d : d; };
+// the node drawn for a figure yaw (deg). prev = the node (or its name) drawn the frame before: it is kept until another node is nearer by more than `hyst` deg, so a yaw hovering at a boundary never flips.
+export function viewAt(sheet, Y, prev = null, hyst = 6) {
+  const nodes = nodesOf(sheet); let best = null, bd = 1e9;
+  for (const N of nodes) { const d = angDist(Y, N.yaw); if (d < bd - 1e-9) { best = N; bd = d; } }
+  const P = prev && nodes.find((n) => n === prev || n.name === prev);
+  return P && P !== best && angDist(Y, P.yaw) <= bd + hyst ? P : best;
+}
+// a turn from yawFrom to yawTo (deg, the direction given by the sign: 0 -> 360 is a full turn the long way): u 0..1 -> { view: node name, yaw: the figure yaw at u }.
+// A turn on twos: the caller quantises u to every second frame (u = 2 * floor(frame / 2) / frames); the view only ever changes forward (no hysteresis needed on a monotone path).
+// turnNodes lists the node names the turn passes through, in order.
+export function turnView(yawFrom, yawTo, u, sheet = null) {
+  const yaw = yawFrom + (yawTo - yawFrom) * Math.min(1, Math.max(0, u)), nodes = sheet ? nodesOf(sheet) : DEFAULT_NODES;
+  let best = nodes[0], bd = 1e9; for (const N of nodes) { const d = angDist(yaw, N.yaw); if (d < bd - 1e-9) { best = N; bd = d; } }
+  return { view: best.name, yaw };
+}
+export function turnNodes(yawFrom, yawTo, sheet = null, steps = 720) {
+  const seq = []; for (let i = 0; i <= steps; i++) { const v = turnView(yawFrom, yawTo, i / steps, sheet).view; if (seq[seq.length - 1] !== v) seq.push(v); }
+  return seq;
+}
+const DEFAULT_NODES = [{ name: "front", yaw: 0 }, { name: "threeQuarter", yaw: 40.2 }, { name: "profile", yaw: 90 }, { name: "back", yaw: 180 }, { name: "profile-m", yaw: 270 }, { name: "threeQuarter-m", yaw: 319.8 }];
 // ---- bind (per node). Rest joints of a node on the screen (hh, y up) = the kit's neutral skeleton projected at the node's yaw + dl = the sheet's own joint positions minus that projection
-// (the sheet's stance: shoulders back, head forward in profile, ...). Posed, a joint is the projection of the posed skeleton at the figure's yaw + dl blended by yaw, so the neutral pose at a
-// node's yaw reproduces the sheet exactly and every pose keeps the sheet's stance. (Measured joints exist for the sides visible; the hidden side copies its partner's dl.)
+// (the sheet's stance: shoulders back, head forward in profile, ...). Posed, a joint is the projection of the posed skeleton at the node's yaw + dl, so the neutral pose reproduces the sheet exactly and
+// every pose keeps the sheet's stance. (Measured joints exist for the sides visible; the hidden side copies its partner's dl.)
 const JOINTS3 = ["pelvis", "waist", "chest", "neck", "head", "shoulderL", "shoulderR", "elbowL", "elbowR", "wristL", "wristR", "hipL", "hipR", "kneeL", "kneeR", "ankleL", "ankleR", "heelL", "heelR", "ballL", "ballR", "toeL", "toeR"];
 function deltaOf(N, J3) {
   const meas = N.rest?.joints ?? {}, pr = (q) => { const r = project(q, { x: 0, y: 0, k: 1 }, N.yaw); return [r[0], -r[1]]; }, d = {};
   for (const b of ["shoulder", "wrist", "hip", "knee", "ankle"]) for (const S of ["L", "R"]) {
-    const key = b + S, par = b + (S === "L" ? "R" : "L"), m = meas[key] ?? null;
+    const key = b + S, m = meas[key] ?? null;
     if (m) { const p = pr(J3[key]); d[key] = [m[0] - p[0], m[1] - p[1]]; }
   }
   for (const b of ["shoulder", "wrist", "hip", "knee", "ankle"]) for (const S of ["L", "R"]) { const key = b + S; if (!d[key]) d[key] = d[b + (S === "L" ? "R" : "L")] ?? [0, 0]; }
@@ -206,11 +218,15 @@ function deltaOf(N, J3) {
   for (const S of ["L", "R"]) { out["shoulder" + S] = d["shoulder" + S]; out["wrist" + S] = d["wrist" + S]; out["hip" + S] = d["hip" + S]; out["knee" + S] = d["knee" + S]; out["ankle" + S] = d["ankle" + S]; out["elbow" + S] = avg(d["shoulder" + S], d["wrist" + S]); for (const f of ["heel", "ball", "toe"]) out[f + S] = d["ankle" + S]; }
   return out;
 }
+function restJoints(sheet, N) {   // the node's rest joints on the screen (hh) and the offsets from the kit's projection
+  const { J: J3 } = solve(restPose(sheet), sheet.prop), dl = deltaOf(N, J3), R = {};
+  for (const nm of JOINTS3) { const r = project(J3[nm], { x: 0, y: 0, k: 1 }, N.yaw); R[nm] = [r[0] + dl[nm][0], -r[1] + dl[nm][1]]; }
+  return { R, dl };
+}
 const CACHE = new WeakMap();
 function bind(sheet, N) {
   if (CACHE.has(N)) return CACHE.get(N);
-  const { J: J3 } = solve(restPose(sheet), sheet.prop), dl = deltaOf(N, J3), R = {};
-  for (const nm of JOINTS3) { const r = project(J3[nm], { x: 0, y: 0, k: 1 }, N.yaw); R[nm] = [r[0] + dl[nm][0], -r[1] + dl[nm][1]]; }
+  const { R, dl } = restJoints(sheet, N);
   const B = BONES(R), out = { R, dl, B0: B, parts: {}, lines: [], limbs: {}, shade: {} };
   const crotch = sheet.views.front.landmarks.crotch;
   const mk = (nm, pts) => {
@@ -222,36 +238,6 @@ function bind(sheet, N) {
   for (const [nm, p] of Object.entries(N.parts)) out.parts[nm] = { ...mk(nm, p.pts), shade: p.shade.map((s) => mk(nm, s.pts)) };
   N.lines.forEach((l) => out.lines.push(mk(l.part, l.pts)));
   CACHE.set(N, out); return out;
-}
-const lerp = (a, b, u) => a + (b - a) * u, lerpP = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
-function lerpBind(A, B, u) {   // the binding of the blended contour: rest joints, bones, limb frames, weights and sweep stations blended
-  const mix = (o1, o2) => Object.fromEntries(Object.keys(o1).map((k) => [k, lerpP(o1[k], o2[k], u)]));
-  const out = { R: mix(A.R, B.R), dl: mix(A.dl, B.dl), B0: {}, parts: {}, lines: [], limbs: {}, shade: {} };
-  for (const k of Object.keys(A.B0)) out.B0[k] = [lerpP(A.B0[k][0], B.B0[k][0], u), lerpP(A.B0[k][1], B.B0[k][1], u)];
-  for (const k of Object.keys(A.limbs)) { const a = A.limbs[k], b = B.limbs[k]; out.limbs[k] = { ...a, f1: { l: lerp(a.f1.l, b.f1.l, u) }, f2: { l: lerp(a.f2.l, b.f2.l, u) } }; }
-  for (const [nm, a] of Object.entries(A.parts)) {
-    const b = B.parts[nm];
-    if (a.kind === "lbs") out.parts[nm] = { ...a, w: a.w.map((w, i) => w.map((x, j) => lerp(x, b.w[i][j], u))), shade: [] };
-    else if (a.kind === "limb") out.parts[nm] = { kind: "limb", loc: a.loc.map((l, i) => { const m = b.loc[i]; return { d1: lerp(l.d1, m.d1, u), p1: lerp(l.p1, m.p1, u), d2: lerp(l.d2, m.d2, u), p2: lerp(l.p2, m.p2, u), sg: lerp(l.sg, m.sg, u), pel: u < 0.5 ? l.pel : m.pel }; }), shade: [] };
-    else out.parts[nm] = { kind: "rigid", shade: [] };
-  }
-  return out;
-}
-function blendView(A, B, u) {   // the contours of the blended view: matched points interpolated
-  const parts = {};
-  for (const [nm, a] of Object.entries(A.parts)) {
-    const b = B.parts[nm], pts = a.pts.map((q, i) => lerpP(q, b.pts[i], u));
-    parts[nm] = { pts, corners: u < 0.5 ? a.corners : b.corners, fill: lerpHex(a.fill, b.fill, u), z: lerp(a.z, b.z, u), shade: [] };
-  }
-  return { parts, lines: [], line: A.line };
-}
-const lerpHex = (a, b, u) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(lerp(v, y[i], u)).toString(16).padStart(2, "0")).join(""); };
-// the two nodes around a yaw (deg) and the blend 0..1 between them
-function nodePair(sheet, Y) {
-  const nodes = nodesOf(sheet); let y = Y % 360; if (y < 0) y += 360; y = Math.round(y * 1e6) / 1e6;
-  let i = 0; while (i < nodes.length - 2 && nodes[i + 1].yaw <= y) i++;
-  const A = nodes[i], B = nodes[i + 1], u = (y - A.yaw) / (B.yaw - A.yaw);
-  return u < 1e-6 ? { A, B: A, u: 0 } : u > 1 - 1e-6 ? { A: B, B, u: 0 } : { A, B, u };
 }
 
 // bone transform in screen space: rest (a0 -> b0) to posed (a1 -> b1): rotate about the start, scale along the bone by its foreshortening (clamped)
@@ -330,8 +316,8 @@ function roundNodes(M, prev, next, r) {
   return [{ x: M[0] - ua[0] * rr, y: M[1] - ua[1] * rr, T: [2 * rr * ua[0], 2 * rr * ua[1]] }, { x: M[0] + ub[0] * rr, y: M[1] + ub[1] * rr, T: [2 * rr * ub[0], 2 * rr * ub[1]] }];
 }
 
-// ---- the posed figure. kitOf(bd, ctx) = the moves of one binding on the posed skeleton (bones, limb frames, rigid hands, sweeps); poseSheet blends two nodes' contours (one binding) and takes the
-// shading and inner lines from each node's own look (their own bindings), faded by the blend.
+// ---- the posed figure. kitOf(bd, ctx) = the moves of one node's binding on the posed skeleton (bones, limb frames, rigid hands, sweeps); poseSheet draws that node.
+
 function kitOf(bd, ctx) {
   const { at, J, Y, pj, k } = ctx, Rpx = {}, Ppx = {}, piv = [0, bd.R.pelvis[1], 0];
   const rest = (q) => { const r = project([q[0], q[1], 0], at, 0, piv); return [r[0], r[1]]; };
@@ -458,26 +444,21 @@ function outlineSheet(kit, N, bd, ctx) {   // the posed outline nodes of every p
   }
   return parts;
 }
-function extrasSheet(kit, L, bd, ctx) {   // shading and inner lines of one look node, bound as it is bound
+function extrasSheet(kit, L, bd, ctx) {   // shading and inner lines of a node, bound as it is bound
   const { at } = ctx, shade = {}, lines = [];
   for (const [nm, p] of Object.entries(L.parts)) { if (at.only && !at.only.test(nm)) continue; if (p.shade.length) shade[nm] = p.shade.map((s, i) => ({ col: s.col, nodes: toNodes(kit.move(s.pts, bd.parts[nm].shade[i], nm), s.corners) })); }
   L.lines.forEach((l, i) => { if (!(at.only && !at.only.test(l.part))) lines.push({ part: l.part, closed: !!l.closed, nodes: toNodes(kit.move(l.pts, bd.lines[i], l.part), l.corners) }); });
   return { shade, lines };
 }
-// poseSheet(sheet, pose, at, view): view = a node name ("front", "threeQuarter", "profile", "back") or omitted: the view at the figure's yaw Y = at.yaw + pose.yaw (deg, 0 = facing the camera, 90 = facing screen right)
+// poseSheet(sheet, pose, at, view): view = a node name ("front", "threeQuarter", "profile", "back", "profile-m", "threeQuarter-m") or omitted: the node for the figure's yaw Y = at.yaw + pose.yaw
+// (deg, 0 = facing the camera, 90 = facing screen right, negative / > 180 = turned the other way), with at.prevView (node or name drawn the frame before) as the hysteresis. The skeleton is projected at the NODE's yaw.
 export function poseSheet(sheet, pose, at, view) {
-  const P = propOf(sheet.prop), k = at.k, nodes = nodesOf(sheet), Y = at.J ? 0 : (at.yaw ?? 0) + (pose.yaw ?? 0), J = at.J ?? solve(pose, sheet.prop).J;
+  const P = propOf(sheet.prop), k = at.k, nodes = nodesOf(sheet), Y0 = at.J ? 0 : (at.yaw ?? 0) + (pose.yaw ?? 0), J = at.J ?? solve(pose, sheet.prop).J;
+  const N = typeof view === "string" ? nodes.find((n) => n.name === view) : viewAt(sheet, Y0, at.prevView), Y = N.yaw;
   const pj = (q) => project(q, at, Y, J.pelvis), ctx = { at, J, Y, pj, k, pose };
-  let A, B, u; if (typeof view === "string") { A = B = nodes.find((n) => n.name === view); u = 0; } else ({ A, B, u } = nodePair(sheet, Y));
-  const bA = bind(sheet, A), bB = bind(sheet, B), blend = u > 1e-9 && u < 1 - 1e-9 && A !== B, bd = blend ? lerpBind(bA, bB, u) : bA, Nv = blend ? blendView(A, B, u) : A;
-  const kit = kitOf(bd, ctx), parts = outlineSheet(kit, Nv, bd, ctx);
-  // shading + lines: from each node's look (own binding), cross-faded around the middle of the blend
-  const sets = [], a1 = blend ? sm((u - 0.25) / 0.5) : 0, looks = [[A.look, 1 - a1], [B.look, a1]].filter(([, a]) => a > 1e-3);
-  const merged = looks.length === 2 && looks[0][0] === looks[1][0] ? [[looks[0][0], 1]] : looks;
-  for (const [L, a] of merged) { const lb = bind(sheet, L), kk = L === A && !blend ? kit : kitOf(lb, ctx); sets.push({ ...extrasSheet(kk, L, lb, ctx), a }); }
-  for (const s of sets) for (const [nm, sh] of Object.entries(s.shade)) if (parts[nm]) parts[nm].shade.push(...sh.map((x) => ({ ...x, a: s.a })));
-  const lines = sets.flatMap((s) => s.lines.map((l) => ({ ...l, a: s.a })));
-  return { parts, lines, J, P, line: A.line, pj, sc: (q) => { const r = pj(q); return [r[0], r[1]]; } };
+  const bd = bind(sheet, N), kit = kitOf(bd, ctx), parts = outlineSheet(kit, N, bd, ctx), ex = extrasSheet(kit, N, bd, ctx);
+  for (const [nm, sh] of Object.entries(ex.shade)) if (parts[nm]) parts[nm].shade.push(...sh);
+  return { parts, lines: ex.lines, J, P, node: N.name, line: N.line, pj, sc: (q) => { const r = pj(q); return [r[0], r[1]]; } };
 }
 const unit2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 
@@ -486,14 +467,13 @@ export function drawSheetFigure(sheet, pose, at, view) {
   const V = R.line, lw = Math.max(1.2, V.outer * k), liw = lw * 0.75, ink = V.col, sig = Math.max(0.6, 0.029 * k), fid = `sb-${owner}`;
   const order = Object.entries(parts).sort((a, b) => a[1].z - b[1].z);
   let svg = sil ? "" : `<defs><filter id="${fid}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${f1(sig * 10) / 10}"/></filter></defs>`;
-  const op = (a) => (a < 0.999 ? ` opacity="${Math.round(a * 100) / 100}"` : "");
   for (const [nm, p] of order) {
     const ds = (p.lobes ?? [p.nodes]).map((nd) => pathOfNodes(nd, true)), xs = p.nodes.map((q) => q.x), ys = p.nodes.map((q) => q.y);
     if (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 3 * lw) continue;   // a collapsed (hidden) part: nothing to draw, not a dot
     if (sil) { svg += ds.map((x) => `<path d="${x}" fill="#000"/>`).join(""); continue; }
     svg += ds.map((x) => `<path d="${x}" fill="${p.fill}" stroke="${ink}" stroke-width="${f1(lw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`).join("");
-    if (p.shade.length) { const cid = `cp-${owner}-${nm}`; svg += `<clipPath id="${cid}">${ds.map((x) => `<path d="${x}"/>`).join("")}</clipPath><g clip-path="url(#${cid})" filter="url(#${fid})">` + p.shade.map((s) => `<path d="${pathOfNodes(s.nodes, true)}" fill="${s.col}"${op(s.a)}/>`).join("") + `</g>`; }
-    for (const l of lines) if (l.part === nm) svg += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"${op(l.a)}/>`;
+    if (p.shade.length) { const cid = `cp-${owner}-${nm}`; svg += `<clipPath id="${cid}">${ds.map((x) => `<path d="${x}"/>`).join("")}</clipPath><g clip-path="url(#${cid})" filter="url(#${fid})">` + p.shade.map((s) => `<path d="${pathOfNodes(s.nodes, true)}" fill="${s.col}"/>`).join("") + `</g>`; }
+    for (const l of lines) if (l.part === nm) svg += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   // ---- logs (armcheck / legcheck / handcheck / contactcheck see the figure through the same helpers body.mjs uses)
   const Jp = {}; for (const key of Object.keys(J)) Jp[key] = pj(J[key]);

@@ -1,6 +1,6 @@
-// Proof scene: SHEET-RIG step 2c. The lean base drawn at ANY yaw by lib/kit/sheetrig.mjs (the four measured views blended by yaw, see nodesOf there for the rule):
-//   node tools/svg2d/scenes/sheetrig-lean-turn.mjs <outdir>   -> turn: 16 yaws (every 22.5 deg) at sheet size, the four sheet views under their yaws with 50 % overlays + error numbers, a 10 fps strip of a
-//                                                                full turn (36 frames) + a pop detector (144 frames, 2.5 deg), then the base poses in the sheets' views (poses.mjs).
+// Proof scene: SHEET-RIG, discrete views. The lean base drawn at ANY yaw by lib/kit/sheetrig.mjs (the figure's yaw picks one measured view node, no blending; see nodesOf there):
+//   node tools/svg2d/scenes/sheetrig-lean-turn.mjs <outdir>   -> turn: 16 yaws (every 22.5 deg) at sheet size, the four sheet views under their yaws with 50 % overlays + error numbers, a turn 0 -> 360
+//                                                                on twos (72 frames, 36 drawings, sheetrig turnView) as a strip + a node-order check, then the base poses in the sheets' views (poses.mjs).
 //   env SHEETRIG_TURN_JPG / SHEETRIG_STRIP_JPG / SHEETRIG_POSES_JPG name the montages.
 // Board interface (armcheck / legcheck / handcheck / limbgate): TIMELINE, draw(t), probe(); one 2 s shot per frame (16 yaws, then every pose).
 import { createRequire } from "node:module";
@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
-import { loadSheet, restPose, drawSheetFigure } from "../lib/kit/sheetrig.mjs";
+import { loadSheet, restPose, drawSheetFigure, turnView, turnNodes } from "../lib/kit/sheetrig.mjs";
 import { POSES } from "./sheetrig-lean-poses.mjs";
 import { surface } from "../lib/contacts.mjs";
 
@@ -61,24 +61,28 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (process.env.SHEETRIG_TURN_JPG) execFileSync("convert", [`${dir}/row16.jpg`, `${dir}/views.jpg`, "-background", "#16141c", "-gravity", "center", "-append", "-quality", "90", process.env.SHEETRIG_TURN_JPG]);
   }
   if (only.includes("strip")) {
-    // 36 frames (10 deg, 10 fps) as a contact sheet; the pop detector: 144 frames (2.5 deg), mean abs difference of consecutive downscaled frames, a spike against the neighbours = a pop
-    const prev = [], diffs = [];
-    for (let i = 0; i < 144; i++) {
-      const y = i * 2.5; await shot(`s${String(i).padStart(3, "0")}`, frame(shadow + turnFig(y, { owner: "s" + i })), 520, { x: 120, y: 0, width: 520, height: H });
+    // a turn 0 -> 360 on twos: 72 frames, each pair of frames holds one drawing (turnView: node + yaw); 36 drawings as a contact sheet; the node order must be the monotone turn (no flip back)
+    const N = 72, lab = [], names = [];
+    for (let i = 0; i < N; i += 2) {
+      const tv = turnView(0, 360, i / N, sheet); names.push(tv.view); lab.push(`f${i} ${Math.round(tv.yaw)} ${tv.view.replace("threeQuarter", "3q")}`);
+      await shot(`s${String(i / 2).padStart(2, "0")}`, frame(shadow + turnFig(tv.yaw, { owner: "s" + i })), 520, { x: 120, y: 0, width: 520, height: H });
     }
-    const fr = Array.from({ length: 144 }, (_, i) => `${dir}/s${String(i).padStart(3, "0")}.png`);
-    const d = [];
-    for (let i = 0; i < 144; i++) d.push(Number(execFileSync("sh", ["-c", `compare -metric RMSE ${fr[i]} ${fr[(i + 1) % 144]} null: 2>&1 | sed 's/ .*//'`], { encoding: "utf8" }).trim()));
-    const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], md = med(d), spikes = d.map((v, i) => [i * 2.5, v]).filter(([, v], i) => v > 2.2 * med([d[(i + 142) % 144], d[(i + 143) % 144], d[(i + 1) % 144], d[(i + 2) % 144]]) && v > 1.5 * md);
-    console.log("pop detector (RMSE between frames 2.5 deg apart): median", md.toFixed(1), "max", Math.max(...d).toFixed(1), "spikes:", JSON.stringify(spikes.map(([y, v]) => [y, Math.round(v)])));
-    writeFileSync(`${dir}/pops.json`, JSON.stringify({ d, spikes }));
-    const tiles = Array.from({ length: 36 }, (_, i) => ["-label", `${i * 10}`, fr[i * 4]]).flat();
-    execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "22", "-geometry", "260x+3+3", "-tile", "12x", ...tiles, "-quality", "88", process.env.SHEETRIG_STRIP_JPG ?? `${dir}/strip.jpg`]);
+    const seq = names.filter((v, i) => v !== names[i - 1]), want = turnNodes(0, 360, sheet).filter((v, i, a) => v !== a[i - 1]);
+    console.log("turn nodes on twos:", seq.join(" > "), seq.join() === want.join() ? "(= the node sequence of the turn, no flip back)" : "MISMATCH vs " + want.join(" > "));
+    const tiles = lab.flatMap((l, i) => ["-label", l, `${dir}/s${String(i).padStart(2, "0")}.png`]);
+    execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "20", "-geometry", "260x+3+3", "-tile", "12x", ...tiles, "-quality", "88", process.env.SHEETRIG_STRIP_JPG ?? `${dir}/strip.jpg`]);
   }
   if (only.includes("poses")) {
     for (const [id, P] of Object.entries(POSES)) {
       await shot(id, frame(P.scene(sheet, at, shadow)));
-      P.crop && execFileSync("convert", [P.crop.src ?? "tools/svg2d/lib/crime/design/ref-C-movement-grips.png", "-crop", P.crop.box, "+repage", "-resize", "x1376", `${dir}/${id}-panel.png`]);
+      P.crop && execFileSync("convert", [P.crop.src, "-crop", P.crop.box, "+repage", "-filter", "Cubic", "-resize", "x1376", `${dir}/${id}-panel.png`]);
+    }
+    if (process.env.SHEETRIG_POSES_JPG) {
+      const row = (ids, panel) => [...(panel ? ["-label", "sheet", `${dir}/${panel}-panel.png`] : []), ...ids.flatMap((id) => ["-label", POSES[id].label, `${dir}/${id}.png`])];
+      const ids = Object.keys(POSES), pr = ids.filter((i) => /profile-/.test(i) && !/-m-/.test(i)), q3 = ids.filter((i) => /3q-/.test(i) && !/-m-/.test(i)), mm = ids.filter((i) => /-m-/.test(i));
+      const mont = (name, list, panel) => execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "26", "-geometry", "330x+4+4", "-tile", "6x", ...row(list, panel), "-quality", "88", `${dir}/${name}.jpg`]);
+      mont("m-profile", pr, pr[0]); mont("m-3q", q3, q3[0]); mont("m-mirror", mm, null);
+      execFileSync("convert", [`${dir}/m-profile.jpg`, `${dir}/m-3q.jpg`, `${dir}/m-mirror.jpg`, "-background", "#16141c", "-gravity", "west", "-append", "-quality", "90", process.env.SHEETRIG_POSES_JPG]);
     }
   }
   await browser.close();
