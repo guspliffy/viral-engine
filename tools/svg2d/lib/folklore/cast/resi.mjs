@@ -120,14 +120,14 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
   const u = H / 100;
   // soft line (Jonny 9 Dec: "lines look still very hard"): thinner, tinted toward the colour it bounds, and a soft falloff
   // (a wide faint pass under a narrow solid one), like the sheet's warm brushed contour
-  const OW = Math.max(1.2, 0.011 * H), IW = Math.max(0.8, 0.0052 * H), FW = IW, C = PAL.line;
-  const tint = (col) => (col && col[0] === "#" && col.length === 7 ? mixHex(col, C, 0.62) : C);
+  const OW = Math.max(1.6, 0.018 * H), IW = Math.max(0.8, 0.0052 * H), FW = IW, C = PAL.line;
+  const tint = (col) => (col && col[0] === "#" && col.length === 7 ? mixHex(col, C, 0.9) : C);
   const ftint = (col) => mixHex(col, C, 0.45);                          // lighter line tint for the face (v10)
   const m = (p) => [ox + p[0] * H, oy - p[1] * H];
   const hb = (p) => m([HX0 + p[0] / 100, S - p[1] / 100]);
   const M = (pts) => pts.map(m), HB = (pts) => pts.map(hb);
-  const stroke = (d, w, extra = "", col = C, op = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w * 1.7)}" stroke-opacity="${f(0.35 * op * 100) / 100}" stroke-linecap="round" stroke-linejoin="round"${extra}/>` +
-    `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-opacity="${f(0.92 * op * 100) / 100}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+  const stroke = (d, w, extra = "", col = C, op = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w * 1.35)}" stroke-opacity="${f(0.35 * op * 100) / 100}" stroke-linecap="round" stroke-linejoin="round"${extra}/>` +
+    `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-opacity="${f(1 * op * 100) / 100}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
   const fill = (d, col, extra = "") => `<path d="${d}" fill="${col}"${extra}/>`;
   // a part: fill, hard shadow shapes and "inside" marks clipped to its shape, then the outline; "over" marks after the outline
   const part = (d, col, { shades = [], tone, inside = "", over = "", w = OW } = {}) => {
@@ -307,7 +307,7 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
     o.push(stroke("M" + P2(hb(HEAD[11])) + hs.slice(11).concat(hs.slice(0, 3)).map((q) => cub(q.map(hb))).join(""), OW, "", tint(PAL.hairT)));
     // face contour: 0.8 OW in a light skin tint, thinner and fainter where it leaves the hair (first piece) and where it meets the ear (last piece)
     hs.slice(3, 11).forEach((q, i) => { const k = i === 0 ? 0.55 : i === 7 ? 0.75 : 1;
-      o.push(stroke("M" + P2(hb(q[0])) + cub(q.map(hb)), OW * 0.8 * k, "", ftint(PAL.skinT), i === 0 ? 0.55 : i === 7 ? 0.8 : 1)); });
+      o.push(stroke("M" + P2(hb(q[0])) + cub(q.map(hb)), OW * 0.95 * k, "", mixHex(PAL.skinT, C, 0.85), i === 0 ? 0.55 : i === 7 ? 0.8 : 1)); });
     o.push(stroke(hairlineD, IW, "", tint(PAL.hairT)));
     const HF = HB;
     const ell = (c, rx, ry, rot = 0, n = 28) => { const co = Math.cos(rot * Math.PI / 180), si = Math.sin(rot * Math.PI / 180); const out = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, ex = Math.cos(a) * rx, ey = Math.sin(a) * ry; out.push([c[0] + ex * co - ey * si, c[1] + ex * si + ey * co]); } return out; };
