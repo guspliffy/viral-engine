@@ -4,11 +4,12 @@
 import gzip, json, re, sys, os, cv2, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 view, out = sys.argv[1], sys.argv[2]; args = sys.argv[3:]
-parts = None; zoom = 1.0; sheet = False; box = None; rest = []
+tint = False; parts = None; zoom = 1.0; sheet = False; box = None; rest = []
 i = 0
 while i < len(args):
     if args[i] == "--parts": parts = args[i + 1].split(","); i += 2
     elif args[i] == "--sheet": sheet = True; i += 1
+    elif args[i] == "--tint": tint = True; i += 1
     elif args[i] == "--zoom": zoom = float(args[i + 1]); i += 2
     else: rest.append(int(args[i])); i += 1
 if len(rest) == 4: box = rest
@@ -43,14 +44,23 @@ def poly(cmds):
             last = v[2:4]
     if cur: contours.append(cur)
     return contours
+PM = {}
 for n in T["order"]:
     if n not in T["parts"] or (parts and n not in parts): continue
+    PM[n] = np.zeros((h * SS, w * SS), np.uint8)
     for p in T["parts"][n]["paths"]:
         m = np.zeros((h * SS, w * SS), np.uint8)
         for c in poly(unpack(p["d"])):
             cv2.fillPoly(m, [np.round(np.array(c) * 1).astype(np.int32)], 255, lineType=cv2.LINE_8)
         col = tuple(int(p["fill"][k:k + 2], 16) for k in (5, 3, 1))
-        img[m > 0] = col
+        img[m > 0] = col; PM[n][m > 0] = 255
+if tint:
+    rng = np.random.RandomState(5)
+    for n in PM:
+        c_ = rng.randint(0, 255, 3).astype(np.float32); sel = PM[n] > 0
+        img[sel] = (0.45 * img[sel] + 0.55 * c_).astype(np.uint8)
+        ys, xs = np.nonzero(sel)
+        if len(ys): cv2.putText(img, n, (int(xs.mean()) - 40, int(ys.mean())), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (0, 0, 0), 3)
 img = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
 if sheet:
     sh = cv2.imread("/mnt/project-files/base-folklore/sheets/kelpie/C1-x4p.png")[y0 * 4:y1 * 4, x0 * 4:x1 * 4]
