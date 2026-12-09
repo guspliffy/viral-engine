@@ -22,6 +22,8 @@ import { BONES, BIND } from "./kelpie-rig.mjs";
 const DIR = new URL("./trace/kelpie-long/", import.meta.url), DIR1 = new URL("./trace/kelpie/", import.meta.url);
 const JJ = JSON.parse(readFileSync(new URL("./trace/kelpie-long-joints.json", import.meta.url), "utf8"));
 const J1 = JSON.parse(readFileSync(new URL("./trace/kelpie-joints.json", import.meta.url), "utf8"));
+const DIRH = new URL("./trace/kelpie-heads/", import.meta.url);
+const K2HEAD = { tqkneel: { name: "low", sc: 1.1, dx: 4.38, dy: 1.44 } };   // scale / shift in H, measured: K2 low ear tops + muzzle onto the K3 tqkneel head's
 export const K1VIEW = { stand: "stand", kneel: "bowl", tqkneel: "tqhalf", tq: "tq" };
 export const VIEWS = {};
 for (const [v, j] of Object.entries(JJ)) { const { _headC, ...joints } = j; VIEWS[v] = { joints, headC: _headC }; }
@@ -63,9 +65,15 @@ function prep(view) {
   const c = Math.cos(rot) * sc, s = Math.sin(rot) * sc, pl1 = j1.poll, pl3 = V.joints.poll;
   const mvh = ([x, y]) => [pl3[0] + (x - pl1[0]) * c - (y - pl1[1]) * s, pl3[1] + (x - pl1[0]) * s + (y - pl1[1]) * c];
   const parts = { ...T3.parts };
+  if (K2HEAD[view]) {   // the K3 3/4 head looks at the viewer: the K2 "low" head (3/4, lowered, soft: POSES "K3 + K2") fitted to the K3 head's ear tops and muzzle
+    const T2 = loadTraced(DIRH, K2HEAD[view].name), { sc: k2, dx, dy } = K2HEAD[view], mv2 = ([x, y]) => [x * k2 + dx, y * k2 + dy];
+    for (const n of ["head", "earN", "earF"]) if (T2.parts[n]) parts[n] = { ...T2.parts[n], paths: T2.parts[n].paths.map((p) => ({ ...p, d: p.d.map((q) => { const o = [q[0]]; for (let i = 1; i < q.length; i += 2) o.push(...mv2([q[i], q[i + 1]])); return o; }) })) };
+  } else
   for (const n of ["head", "earN", "earF"]) if (T1.parts[n]) parts[n] = { ...T1.parts[n], paths: T1.parts[n].paths.map((p) => ({ ...p, d: p.d.map((q) => { const o = [q[0]]; for (let i = 1; i < q.length; i += 2) o.push(...mvh([q[i], q[i + 1]])); return o; }) })) };
+  const plug = T3.parts.head && !K2HEAD[view] ? T3.parts.head.paths.filter((p) => p.fill !== T3.line && hex(p.fill)[2] >= hex(p.fill)[0]) : [];   // blue hide fills only (no tan halo specks, no ink)
+  //   // K3's own head hide: plugs the hole the K3 head leaves in the neck (the K1 head does not cover it)
   const order = T3.order.includes("head") ? T3.order : [...T3.order, "head", "earF", "earN"];
-  return (CACHE[view] = { T: { ...T3, parts, order, line: T3.line ?? T1.line }, bx0, bx1, W0, za, zb, s0: W0 / 2, headRot: rot * 180 / Math.PI, headScale: sc });
+  return (CACHE[view] = { plug, T: { ...T3, parts, order, line: T3.line ?? T1.line }, bx0, bx1, W0, za, zb, s0: W0 / 2, headRot: rot * 180 / Math.PI, headScale: sc });
 }
 export const STRETCH0 = () => Object.fromEntries(Object.keys(VIEWS).map((v) => [v, Math.round(prep(v).s0 * 100) / 100]));
 // mane / tail blades drift: as kelpie.mjs blades() (neck dangle blend for the upright-neck views)
@@ -121,20 +129,36 @@ export function drawKelpieLong(view, x, y, H, o = {}) {
         drawnFold: ["kneel", "tqkneel"].includes(view) && fore });
     }
   }
-  const out = [];
+  const out = [], firstBody = T.order.find((n) => /^(hind|barrel|neck|fore)$/.test(n));
   for (const name of T.order) {
     const P0 = T.parts[name]; if (!P0) continue;
     if (name === "head" && o.noHead) continue;
     const P = { ...P0, paths: P0.paths.filter((p) => !stray(P0, p, name)) };
+    if (name === firstBody) {   // hide underlay: every body part's hide fills in one dark tone, stroked 1.2 px, closes the paper slivers where parts meet (dropped tan specks)
+      const ps = ["hind", "barrel", "neck", "fore"].filter((n) => T.parts[n]);
+      out.push(`<g data-part="bodyUnder" fill="${col("#3d4563")}" stroke="${col("#3d4563")}" stroke-width="1.2" stroke-linejoin="round">` + ps.map((n) => { const m = place(n, S.parts[n] ?? ((q) => q));
+        return T.parts[n].paths.filter((p) => p.fill !== T.line && !stray(T.parts[n], p, n) && hex(p.fill)[2] >= hex(p.fill)[0] - 6).map((p) => `<path d="${pathD(p.d, (q) => scr(m(q)))}"/>`).join(""); }).join("") + "</g>");
+    }
+    if (/^(mane|tail)\d/.test(name)) {   // the sheet's weed blades are ONE flat olive: the trace's camouflage blotches collapse into the part's biggest tone
+      const ar = {}; for (const p of P.paths) if (p.fill !== T.line && !(hex(p.fill)[0] < 20)) { const e = ext(p); ar[p.fill] = (ar[p.fill] ?? 0) + (e[2] - e[0]) * (e[3] - e[1]); }
+      const top = Object.keys(ar).sort((a, b) => ar[b] - ar[a])[0];
+      if (top) P.paths = P.paths.map((p) => (p.fill !== T.line && !(hex(p.fill)[0] < 20) ? { ...p, fill: top, seam: 1 } : p));
+    }
     const mv = place(name, S.parts[name] ?? ((p) => p));
     if (name === "neck" && R.bind.neck?.dangle && Math.abs(pose.neck ?? 0) <= 20) {   // underlay of the neck as drawn, as kelpie.mjs
       const mf = S.parts.fore ?? ((p) => p), nb = R.joints.neckBase, c = [[-9, nb[1] + 0.6], [9, nb[1] + 0.6], [9, nb[1] - 9], [-9, nb[1] - 9]].map((q) => scr(mf(q)).map(f).join(",")).join(" ");
       out.push(`<clipPath id="${id}-nu"><polygon points="${c}"/></clipPath><g data-part="neckUnder" clip-path="url(#${id}-nu)">` +
         P.paths.filter((p) => p.fill !== T.line).map((p) => `<path d="${pathD(p.d, (q) => scr(mf(q)))}" fill="${col(p.fill)}"/>`).join("") + "</g>");
     }
+    if (name === "head" && PV.plug.length) {
+      const pj = V.joints.poll, pc = scr(mv(pj)), pr = f(1.1 * H);
+      out.push(`<clipPath id="${id}-pl"><circle cx="${f(pc[0])}" cy="${f(pc[1])}" r="${pr}"/></clipPath><g data-part="headPlug" clip-path="url(#${id}-pl)">` +
+        PV.plug.map((p) => `<path d="${pathD(p.d, (q) => scr(mv(q)))}" fill="${col(p.fill)}"/>`).join("") + "</g>");
+    }
     const ol = (/^(leg|boot|weed)F/.test(name)) ? 0.16 : 0;   // far limbs: a flat darker tone
     const fill = (c) => { const q = col(c); return ol ? hx(hex(q).map((v) => v * (1 - ol))) : q; };
-    out.push(`<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, (q) => scr(mv(q)))}" fill="${p.fill === T.line ? line : fill(p.fill)}"/>`).join("") + "</g>");
+    const under = /^(mane|tail)\d/.test(name) ? `<g data-part="${name}Under" fill="${line}" stroke="${line}" stroke-width="${f(0.012 * H)}" stroke-linejoin="round">` + P.paths.filter((p) => p.seam).map((p) => `<path d="${pathD(p.d, (q) => scr(mv(q)))}"/>`).join("") + "</g>" : "";   // an ink underlay closes the gaps the trace leaves in a blade's outline
+    out.push(under + `<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, (q) => scr(mv(q)))}" fill="${p.fill === T.line ? line : fill(p.fill)}"${p.seam ? ` stroke="${fill(p.fill)}" stroke-width="0.7" stroke-linejoin="round"` : ""}/>`).join("") + "</g>");
   }
   return `<g id="${id}">${out.join("")}</g>`;
 }
