@@ -107,7 +107,36 @@
 "earN"
 ],
 "Kdef": 5,
-"clipTop": 0
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4,
+"mane6": 4,
+"mane7": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"mane6": 9,
+"mane7": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"mane6": 40,
+"mane7": 40,
+"head": 30
+}
 },
 "flat": {
 "box": [
@@ -205,7 +234,36 @@
 "earN"
 ],
 "Kdef": 5,
-"clipTop": 0
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4,
+"mane6": 4,
+"mane0": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"mane6": 9,
+"mane0": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"mane6": 40,
+"mane0": 40,
+"head": 30
+}
 },
 "low": {
 "box": [
@@ -289,7 +347,30 @@
 "earN"
 ],
 "Kdef": 5,
-"clipTop": 0
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"head": 30
+}
 },
 "front": {
 "box": [
@@ -377,7 +458,36 @@
 "head"
 ],
 "Kdef": 5,
-"clipTop": 0
+"clipTop": 0,
+"K": {
+"mane1": 4,
+"mane2": 4,
+"mane3": 4,
+"mane4": 4,
+"mane5": 4,
+"mane6": 4,
+"mane7": 4
+},
+"smoothP": {
+"mane1": 9,
+"mane2": 9,
+"mane3": 9,
+"mane4": 9,
+"mane5": 9,
+"mane6": 9,
+"mane7": 9,
+"head": 7
+},
+"speckle": {
+"mane1": 40,
+"mane2": 40,
+"mane3": 40,
+"mane4": 40,
+"mane5": 40,
+"mane6": 40,
+"mane7": 40,
+"head": 30
+}
 },
 "eye": {
 "box": [
@@ -406,15 +516,29 @@
 1540,
 1492
 ]
+],
+"eyeball": [
+[
+1012,
+932
+]
 ]
 },
 "order": [
-"head"
+"head",
+"eyeball"
 ],
 "Kdef": 5,
 "clipTop": 0,
 "K": {
-"head": 8
+"head": 8,
+"eyeball": 6
+},
+"smoothP": {
+"eyeball": 15
+},
+"speckle": {
+"eyeball": 40
 }
 },
 "muzzle": {
@@ -445,14 +569,45 @@
 1312
 ]
 ],
-"whisk": []
+"whisk": [
+[
+684,
+1481
+],
+[
+789,
+1554
+],
+[
+903,
+1615
+],
+[
+1043,
+1555
+],
+[
+1258,
+1567
+],
+[
+1169,
+1609
+]
+]
 },
 "order": [
 "head",
 "whisk"
 ],
 "Kdef": 5,
-"clipTop": 0
+"clipTop": 0,
+"smoothP": {
+"head": 7
+},
+"speckle": {
+"head": 30
+}
 }
 }
 }

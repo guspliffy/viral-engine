@@ -21,10 +21,35 @@ V = {
  "low": dict(box=[4075, 150, 5990, 1850], Hpx=520, origin=(4900, 1790), mane=True,
    seeds=dict(head=[(5500, 750), (4750, 1450), (5632, 1280)], earN=[(5613, 533)], earF=[(5813, 600)])),
  "front": dict(box=[60, 1990, 1720, 3960], Hpx=560, origin=(900, 3900), mane=True, seeds=dict(head=[(1254, 3072), (1200, 3400), (1250, 3700)])),
- "eye": dict(box=[2060, 2110, 3800, 3850], Hpx=3650, origin=(2930, 2980), mane=False, K=dict(head=8), seeds=dict(head=[(2253, 2304), (3000, 3500), (3600, 3600)])),
- "muzzle": dict(box=[4130, 2090, 5850, 3890], Hpx=3000, origin=(4990, 2990), mane=False, whisk=True, seeds=dict(head=[(4608, 2560), (5400, 3000), (5000, 3400)])),
+ "eye": dict(box=[2060, 2110, 3800, 3850], Hpx=3650, origin=(2930, 2980), mane=False, K=dict(head=8, eyeball=6), tcfg=dict(smoothP=dict(eyeball=15), speckle=dict(eyeball=40)), rim=True,
+   seeds=dict(head=[(2253, 2304), (3000, 3500), (3600, 3600)], eyeball=[(3072, 3040)])),
+ "muzzle": dict(box=[4130, 2090, 5850, 3890], Hpx=3000, origin=(4990, 2990), mane=False, seeds=dict(head=[(4608, 2560), (5400, 3000), (5000, 3400)], whisk=[(4812, 3569), (4917, 3642), (5031, 3703), (5171, 3643), (5386, 3655), (5297, 3697)])),
 }
 cmd = sys.argv[1]
+EYESRC = OUT + "/K2-heads-eye-src.png"
+def eye_src(C):
+    """eye macro: the wet lower rim (pink band + its white core) is lifted out of the source (inpainted) and returned as one smooth polyline, drawn by code as a continuous stroke"""
+    im = cv2.imread(PREP); x0, y0, x1, y1 = C["box"]; c = im[y0:y1, x0:x1]
+    b, g, r = [c[..., i].astype(int) for i in range(3)]; lum = .299 * r + .587 * g + .114 * b
+    pink = ((r > g + 18) & (r > b + 8) & (lum > 100) & (lum < 215)).astype(np.uint8)
+    n, l, st, cen = cv2.connectedComponentsWithStats(pink, connectivity=8)
+    keep = np.isin(l, [i for i in range(1, n) if st[i, 4] > 60 and cen[i][0] > 500])
+    near = cv2.dilate(keep.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    core = near & (lum >= 215) & (r >= b)
+    rm = (keep | core).astype(np.uint8)
+    rgb = [int(v) for v in np.median(c[keep], 0)[::-1]]
+    cols = np.nonzero(rm.any(0))[0]; X = np.arange(cols.min(), cols.max() + 1); Y = np.full(len(X), np.nan); Wd = []
+    for i, x in enumerate(X):
+        ys = np.nonzero(rm[:, x])[0]
+        if len(ys): Y[i] = ys.mean(); Wd.append(len(ys))
+    ok = ~np.isnan(Y); Y = np.interp(X, X[ok], Y[ok])
+    k = 41; pad = np.pad(Y, k // 2, mode="edge"); Ys = np.convolve(pad, np.ones(k) / k, mode="valid")
+    Ys[:12] = Y[:12]; Ys[-12:] = Y[-12:]   # the ends keep their own height
+    idx = np.arange(0, len(X), 12); pts = [[int(X[i] + x0), float(Ys[i] + y0)] for i in idx] + [[int(X[-1] + x0), float(Ys[-1] + y0)]]
+    inp = cv2.inpaint(c, (cv2.dilate(rm, np.ones((7, 7), np.uint8)) > 0).astype(np.uint8) * 255, 5, cv2.INPAINT_TELEA)
+    im[y0:y1, x0:x1] = inp; cv2.imwrite(EYESRC, im)
+    print("rim", len(pts), "pts, width", round(float(np.median(Wd)), 1), "rgb", rgb)
+    return {"pts": pts, "w": float(np.median(Wd)) * 0.9, "rgb": rgb}
 ER = 14   # erosion radius that separates blades whose roots touch
 if cmd == "paper":
     def fix(path):
@@ -79,9 +104,13 @@ elif cmd == "seeds":
                 d = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5); y_, x_ = np.unravel_index(d.argmax(), d.shape); seeds["whisk"].append([int(x_), int(y_)])
             print(v, len(seeds["whisk"]), "whisker regions")
         for n, ps in C.get("extra", {}).items(): seeds[n] = [cvp(p) for p in ps]
-        order = sorted([n for n in seeds if n.startswith("mane")]) + [n for n in ("earF", "head", "earN", "whisk") if n in seeds]
+        order = sorted([n for n in seeds if n.startswith("mane")]) + [n for n in ("earF", "head", "eyeball", "earN", "whisk") if n in seeds]
+        # fine-clean settings: manes (K 4, median 9, speckles < 40 px), heads (median 7, speckles < 30 px) so no blobs / specks in blades, front eyes, hide
+        mn = [n for n in seeds if n.startswith("mane")]
+        tc = dict(smoothP={**{n: 9 for n in mn}, "head": 7}, speckle={**{n: 40 for n in mn}, "head": 30}); tc.update(C.get("tcfg", {}))
+        C["tcfg"] = {k: {**tc[k], **C.get("tcfg", {}).get(k, {})} for k in tc}; C.setdefault("K", {}).update({n: 4 for n in mn}) if mn else None
         out["views"][v] = {"box": [x0 // 4, y0 // 4, -(-x1 // 4), -(-y1 // 4)], "seedScale": 4, "inkL": 12, "Hpx": C["Hpx"], "cx": 0, "freckles": False, "lineGrow": 1,
-                           "seeds": seeds, "order": order, "Kdef": 5, "clipTop": 0, **({"K": C["K"]} if "K" in C else {})}
+                           "seeds": seeds, "order": order, "Kdef": 5, "clipTop": 0, **({"K": C["K"]} if "K" in C else {}), **C.get("tcfg", {})}
         bx = out["views"][v]["box"]; out["views"][v]["cx"] = 0   # cx / origin fixed after the trace (shift below)
         # seeds are crop px of the box rounded to 1x px: recompute from the rounded box
         for n in seeds: seeds[n] = [[int(p[0] + x0 - bx[0] * 4), int(p[1] + y0 - bx[1] * 4)] for p in seeds[n]]
@@ -91,6 +120,9 @@ elif cmd == "trace":
     for v in (sys.argv[2:] or list(V)):
         bx = cfg["views"][v]["box"]; ox, oy = V[v]["origin"]; Hpx = V[v]["Hpx"]
         cfg["views"][v]["cx"] = float(ox - bx[0] * 4)      # origin x in crop px; trace_vt's y origin = crown + Hpx, re-based below
+        rim = None
+        if V[v].get("rim"): rim = eye_src(V[v]); cfg["src"] = EYESRC
+        else: cfg["src"] = PREP
         tmp = HERE + f"/kelpie-heads/.{v}.cfg.json"; json.dump(cfg, open(tmp, "w"))
         dst = HERE + f"/kelpie-heads/{v}.json.gz"
         subprocess.run([sys.executable, HERE + "/trace_vt.py", tmp, v, dst, OUT + f"/kelpie-heads-{v}-debug.png"], check=True); os.remove(tmp)
@@ -98,6 +130,7 @@ elif cmd == "trace":
         for P in T["parts"].values():
             for q in P["paths"]:
                 q["d"] = re.sub(r"([MLCQ])([^MLCQZ]*)", lambda m: m.group(1) + " ".join(str(int(round(float(a) + (dy * 1000 if i % 2 else 0)))) for i, a in enumerate(m.group(2).split())), q["d"])
+        if rim: T["rim"] = {"pts": [[round((X - ox) / Hpx, 5), round((oy - Y) / Hpx, 5)] for X, Y in rim["pts"]], "w": round(rim["w"] / Hpx, 5), "rgb": rim["rgb"]}
         T["origin"] = [ox, oy]; T["originNote"] = "x4 sheet px (K2-heads prep); y of the head units' 0 = this point"
         with gzip.open(dst, "wt") as fh: json.dump(T, fh, separators=(",", ":"))
         print(v, "origin", T["origin"], "dy", round(dy, 3))

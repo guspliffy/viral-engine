@@ -23,7 +23,8 @@ const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
 function film(c) {
   const a = hex(c), lum = 0.299 * a[0] + 0.587 * a[1] + 0.114 * a[2];
   if (lum < 28) return "#06070b";
-  if (a[1] > a[2] + 14 && a[0] > a[2] + 14 && lum < 150) return hx(a.map((v) => v * 0.62));   // olive weed: darker, own hue
+  if (a[0] > a[1] + 10 && a[0] > a[2] + 14 && lum < 160) return hx(a.map((v) => v * 0.95));   // warm brown (iris): keeps its hue and most of its value
+  if (a[1] > a[2] + 14 && a[0] > a[2] + 14 && lum < 200) return hx(a.map((v) => v * 0.62));   // olive weed (mane, whiskers): darker, own hue
   let best = MAP[0], d = 1e9; for (const m of MAP) { const e = dist(a, hex(m[0])); if (e < d) { d = e; best = m; } }
   const fb = hex(best[1]), sb = hex(best[0]); return hx(a.map((v, i) => fb[i] * (v / Math.max(1, sb[i])) ** 0.6));
 }
@@ -33,6 +34,14 @@ export const ZOOM = { eye: 8.1, muzzle: 5.6 };
 const ext = (p) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const s of p.d) for (let i = 1; i < s.length; i += 2) { a = Math.min(a, s[i]); c = Math.max(c, s[i]); b = Math.min(b, s[i + 1]); d = Math.max(d, s[i + 1]); } return [a, b, c, d]; };
 // paper-tan specks in mane / ears / whiskers (antialiasing halo of the ink: fill r > b + 25, lum > 120; the head keeps its eye)
 const tan = (p, name) => { if (name === "head") return false; const c = hex(p.fill); return c[0] > c[2] + 25 && c[1] > c[2] && 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 120; };
+// a tiny path (< 0.06 H) with no bigger path of its part within 0.06 H is an isolated trace speck (K2 3 film column: a speck left of the lowered head): dropped
+const BIGPTS = new WeakMap();
+function stray(P, p) {
+  const e = ext(p); if (Math.max(e[2] - e[0], e[3] - e[1]) >= 0.06) return false;
+  let pts = BIGPTS.get(P); if (!pts) { pts = []; for (const q of P.paths) { const g = ext(q); if (Math.max(g[2] - g[0], g[3] - g[1]) >= 0.06) for (const s of q.d) for (let i = 1; i < s.length; i += 2) pts.push([s[i], s[i + 1]]); } BIGPTS.set(P, pts); }
+  const cx = (e[0] + e[2]) / 2, cy = (e[1] + e[3]) / 2; for (const q of pts) if (Math.hypot(q[0] - cx, q[1] - cy) < 0.06) return false;
+  return true;
+}
 const rot = (p, c, a) => { const s = Math.sin(a), k = Math.cos(a), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * k - y * s, c[1] + x * s + y * k]; };
 const smooth = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 // a blade drifts about its root (the point nearest the hide's middle): rotation grows 0 -> 1 along the blade (smooth), 4.6 deg at the tip, 3 s, phase per blade
@@ -50,13 +59,36 @@ export function drawKelpieHead(name, x = 0, y = 0, H = 120, { flip = 1, id = "ke
   const T = loadTraced(DIR, name), Z = zoom && ZOOM[name] ? ZOOM[name] : 1, h = H * Z;
   const col = palette === "sheet" ? (c) => c : film, line = palette === "sheet" ? T.line ?? "#1e1512" : "#06070b";
   const scr = (p) => [x + flip * p[0] * h, y - p[1] * h];
-  const o = []; let k = 0;
+  const o = []; let k = 0, under = false;
+  // the lowest mane blade lies along the neck edge: its outline and the neck's outline leave a hairline of paper between them (flat head). A line-colour underlay of the head
+  // (stroked ~0.7 px) drawn over the blade's box, between the blades and the head, closes it
+  const mb = T.order.filter((n) => /^mane\d/.test(n) && T.parts[n]).map((n) => ({ n, e: T.parts[n].paths.map(ext).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]) })).sort((a, b) => a.e[1] - b.e[1])[0];
   for (const nm of T.order) {
-    const P = T.parts[nm]; if (!P) continue;
+    const P0 = T.parts[nm]; if (!P0) continue;
+    const P = { ...P0, paths: P0.paths.filter((p) => !stray(P0, p)) };
+    if (mb && !under && !/^mane\d/.test(nm) && T.parts.head) {
+      under = true; const a = scr([mb.e[0], mb.e[3]]), b = scr([mb.e[2], mb.e[1]]), m = 0.04 * h, x0 = Math.min(a[0], b[0]) - m, y0 = Math.min(a[1], b[1]) - m;
+      o.push(`<clipPath id="${id}-gap"><rect x="${f(x0)}" y="${f(y0)}" width="${f(Math.abs(b[0] - a[0]) + 2 * m)}" height="${f(Math.abs(b[1] - a[1]) + 2 * m)}"/></clipPath><g clip-path="url(#${id}-gap)" data-part="gap">` +
+        T.parts.head.paths.filter((p) => !stray(T.parts.head, p)).map((p) => `<path d="${pathD(p.d, scr)}" fill="${line}" stroke="${line}" stroke-width="${f(0.0055 * h)}" stroke-linejoin="round"/>`).join("") + "</g>");
+    }
     const mv = /^mane\d/.test(nm) ? drift(T, nm, ++k, t) : (p) => p;
     // paper-tan specks are repainted in the part's main colour (a hole would show the background)
     const main = P.paths.filter((p) => !tan(p, nm)).map((p) => [p, (() => { const e = ext(p); return (e[2] - e[0]) * (e[3] - e[1]); })()]).sort((a, b) => b[1] - a[1])[0]?.[0].fill;
-    o.push(`<g data-part="${nm}">` + P.paths.map((p) => `<path d="${pathD(p.d, (q) => scr(mv(q)))}" fill="${p.fill === T.line ? line : col(tan(p, nm) && main ? main : p.fill)}"/>`).join("") + "</g>");
+    // macros: the hide's tone bands are soft in the sheet (gradients the vectoriser flattens): a band lighter than the hide is halved in contrast, and every hide-tone band bleeds
+    // a 50 % rim of its own colour over its edge (stroke), so no band edge reads hard (nostril rim, eye cheek)
+    const macro = (name === "eye" || name === "muzzle") && nm === "head", hm = macro ? hex(main) : null, lumOf = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2];
+    const mk = (p) => {
+      let c = p.fill; const a = hex(c), hide = macro && a[2] > a[0] && lumOf(a) > 40 && lumOf(a) < 110, e = hide ? ext(p) : null, area = hide ? (e[2] - e[0]) * (e[3] - e[1]) : 0;
+      if (hide && lumOf(a) > lumOf(hm) + 8 && area > 0.003) c = hx(a.map((v, i) => hm[i] + (v - hm[i]) * 0.5));
+      const fl = p.fill === T.line ? line : col(tan(p, nm) && main ? main : c), d = pathD(p.d, (q) => scr(mv(q)));
+      return `<path d="${d}" fill="${fl}"${hide && area > 0.003 ? ` stroke="${fl}" stroke-opacity="0.5" stroke-width="${f(0.007 * h)}" stroke-linejoin="round"` : ""}/>`;
+    };
+    o.push(`<g data-part="${nm}">` + P.paths.map(mk).join("") + "</g>");
+  }
+  // the eye macro's wet lower rim: one continuous stroke (T.rim, read off the sheet by the prep), sheet rose / film #8fb4cf
+  if (T.rim) {
+    const q = T.rim.pts.map((p) => scr(p)), d = "M" + q.map((p) => `${f(p[0])},${f(p[1])}`).join("L");
+    o.push(`<g data-part="rim"><path d="${d}" fill="none" stroke="${palette === "sheet" ? "#b97f7b" : "#8fb4cf"}" stroke-width="${f(T.rim.w * h)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="${palette === "sheet" ? 0.95 : 0.9}"/></g>`);
   }
   return `<g id="${id}">${o.join("")}</g>`;
 }
