@@ -1086,8 +1086,10 @@ def main_views(out_path, jpg=OVERLAY_JPG):
     for nm in views: print(VIEWKEY[nm], json.dumps({k: res[nm][k] for k in ("yaw", "yaw_info", "fit_mean", "fit_max", "outline")}))
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--fig", default="lean", choices=["lean", "compact"], help="which figure row of the sheet (lean: row 1, compact: row 2)"); ap.add_argument("--cfg", default=None); ap.add_argument("--out", default=None); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--views", action="store_true", help="measure 3/4, profile, back into --out (front kept)")
-    a = ap.parse_args(); global PFX; PFX = a.fig
+    ap = argparse.ArgumentParser(); ap.add_argument("--fig", default="lean", choices=["lean", "compact", "talker", "teller"], help="which figure row of the sheet (lean: row 1, compact: row 2)"); ap.add_argument("--cfg", default=None); ap.add_argument("--out", default=None); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--views", action="store_true", help="measure 3/4, profile, back into --out (front kept)")
+    a = ap.parse_args()
+    if a.fig in ("talker", "teller"): main_heads(a.fig, a.out); return
+    global PFX; PFX = a.fig
     a.cfg = a.cfg or (a.fig + "-front"); a.out = a.out or os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets/%s.json" % a.fig)
     if a.views: main_views(a.out, OVERLAY_JPG.replace("lean", a.fig)); return
     if a.compare: compare(a.compare, a.cfg); return
@@ -1131,6 +1133,350 @@ def compare(png, cfg_name="lean-front"):
     ys, xs = np.nonzero(eg & (d_ref > 0.015 * H)); 
     if len(ys): print("  worst spots (x,y in 4x crop px):", [(int(x), int(y), round(float(d_ref[y, x] / H * 100), 2)) for x, y in list(zip(xs, ys))[:: max(1, len(ys) // 8)]])
     return allv
+
+
+# ---- THE TALKER and THE TELLER: the identity layer (hair, face, ears) measured from the model sheets onto the lean / compact base heads -------------------------------
+# USAGE  python3 tools/svg2d/sheetmeasure.py --fig talker|teller [--out lib/crime/cast/sheets/<fig>.json]
+#  turnaround heads (front, 3q, profile, back) -> hair silhouette (fixed 120 points from the top, clockwise, adjSkin flags where the outline touches the face), hairFront (hair over the face side), hair shade blobs, strand lines, ear;
+#  the neutral close-up (3q, same drawing as the other three) -> the 3q node's hair + features (brows, eyes with lids and iris + catch light, nose line, mouth line, cheek line, jaw shade); front / profile features are DERIVED from the 3q ones by a cylinder turn;
+#  expressions = feature deltas of the amused / concerned / speaking close-ups against the neutral one. All in head heights in the base head's frame (see registration in the json).
+#  Colours: k-means in Lab (fixed RNG seed) on the sheet. Deterministic. Not measured yet: accessories (collar, tie, earring), lip colour is a median of the lip pixels.
+from scipy.ndimage import binary_fill_holes
+DESIGN = os.path.join(ROOT, "tools/svg2d/lib/crime/design")
+
+def hd_prep(png, box, S=4):
+    im = cv2.imread(os.path.join(DESIGN, png)); x0, y0, x1, y1 = box; c = im[y0:y1, x0:x1]
+    c4 = cv2.resize(c, None, fx=S, fy=S, interpolation=cv2.INTER_CUBIC); lab = cv2.cvtColor(c4, cv2.COLOR_BGR2LAB).astype(np.float32)
+    paper = np.median(np.concatenate([lab[:6].reshape(-1, 3), lab[:, :3].reshape(-1, 3)]), axis=0)
+    d = np.linalg.norm(lab - paper, axis=2); fg = d > 9
+    lb = measure.label(fg, connectivity=1); fg = lb == (np.argmax(np.bincount(lb.ravel())[1:]) + 1)
+    fg = morphology.remove_small_holes(morphology.binary_closing(fg, morphology.disk(2)), 400)
+    return c4, lab, fg
+
+def hd_classes(lab, fg, seeds, box, S=4):
+    """k-means (fixed seed) in Lab on the figure pixels -> role label images: skin, skinShade, hair, ink (darkest = lines + hair shade), cream (eye white / collar)"""
+    cv2.setRNGSeed(5); X = lab[fg]
+    _, lb, cen = cv2.kmeans(X, 8, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 60, 0.05), 3, cv2.KMEANS_PP_CENTERS)
+    lbl = np.full(fg.shape, -1, np.int32); lbl[fg] = lb[:, 0]
+    at = lambda p: int(lbl[int((p[1] - box[1]) * S), int((p[0] - box[0]) * S)])
+    role = {}
+    role["skin"] = at(seeds["face"]); role["hair"] = at(seeds["hair"])
+    ink = int(np.argmin(cen[:, 0])); role["ink"] = ink
+    cand = [i for i in range(8) if i not in role.values() and 125 < cen[i][0] < cen[role["skin"]][0] - 15 and cen[i][2] >= 148 and cen[i][1] <= role_a_max(cen, role)]
+    role["shade"] = cand[0] if cand else role["skin"]
+    return lbl, cen, role
+
+def role_a_max(cen, role): return 143
+
+def hd_auto(lab, fg, ycut_px, S=4):
+    """8 Lab clusters (fixed RNG seed) -> role images. skin = brightest warm cluster with most pixels above the cut; hair = dark non-ink cluster with most pixels above the cut; ink = darkest; shade = warm cluster darker than skin"""
+    cv2.setRNGSeed(5); X = lab[fg]
+    _, lb, cen = cv2.kmeans(X, 8, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 60, 0.05), 3, cv2.KMEANS_PP_CENTERS)
+    lbl = np.full(fg.shape, -1, np.int32); lbl[fg] = lb[:, 0]
+    up = lbl[:int(ycut_px)]; cnt = lambda i: int((up == i).sum())
+    warm = [i for i in range(8) if cen[i][2] >= 148 and 120 < cen[i][0] < 235 and cen[i][1] <= 144]
+    skin = max([i for i in warm if cen[i][0] > 175] or warm or [int(np.argmax(cen[:, 2]))], key=cnt)
+    shade = [i for i in warm if i != skin and cen[i][0] < cen[skin][0] - 12]
+    shade = max(shade, key=lambda i: cnt(i)) if shade else skin
+    ink = int(np.argmin(cen[:, 0]))
+    hairc = [i for i in range(8) if i != ink and cen[i][0] < 112 and cen[i][1] < 141.5 and cen[i][2] < 148]
+    hair = max(hairc, key=cnt)
+    return lbl, cen, dict(skin=skin, shade=shade, ink=ink, hair=hair)
+
+
+HEADS = {
+ "talker": dict(base="lean", png="ref-C-talker-sheet.png", sole=482.0, pxN=None,
+   turn={"front": ((250, 50, 345, 140), 127, None), "threeQuarter": ((555, 50, 650, 140), 130, (597, 95)), "profile": ((880, 50, 975, 140), 130, (923, 97)), "back": ((1195, 50, 1295, 140), 134, None)},
+   close={"neutral": (180, 806, 380, 1024), "amused": (490, 806, 690, 1024), "concerned": (810, 806, 1010, 1024), "speaking": (1135, 806, 1335, 1024)}, cy=950, off=(180, 800),
+   lm=dict(eyeN=(120, 86), eyeF=(149, 86), browN=(118, 75), browF=(148, 73), nose=(150, 116), mouth=(135, 131), ear=(70, 108), cheek=(95, 108))),
+ "teller": dict(base="compact", png="ref-C-teller-sheet.png", sole=463.0, pxN=None,
+   turn={"front": ((330, 50, 420, 135), 122, None), "threeQuarter": ((590, 50, 685, 135), 123, (632, 98)), "profile": ((855, 50, 945, 135), 123, (911, 99)), "back": ((1110, 50, 1205, 135), 123, None)},
+   close={"neutral": (205, 806, 400, 1024), "amused": (515, 806, 710, 1024), "concerned": (820, 806, 1015, 1024), "speaking": (1125, 806, 1320, 1024)}, cy=965, off=(205, 805),
+   lm=dict(eyeN=(120, 77), eyeF=(152, 79), browN=(120, 64), browF=(150, 62), nose=(150, 106), mouth=(135, 121), ear=(72, 112), cheek=(102, 115))),
+}
+def A(lmv, off): return (lmv[0] + off[0], lmv[1] + off[1])
+
+def hd_head(png, box, ycut, S=4, ear=None, close=False, multi=False):
+    """segment one head image -> dict of masks (4x crop px)"""
+    c4, lab, fg = hd_prep(png, box); lbl, cen, role = hd_auto(lab, fg, (ycut - box[1]) * S)
+    x0, y0 = box[0], box[1]; H, W = fg.shape; r, lw4, dt, _ = ridge_offset(lab, fg)
+    yy = np.arange(H)[:, None] * np.ones((1, W)); cut = yy < (ycut - y0) * S
+    ink = lbl == role["ink"]; hairc = lbl == role["hair"]; skin = (lbl == role["skin"]) | (lbl == role["shade"])
+    hm = morphology.opening((hairc | ink) & cut, morphology.disk(6)); lb = measure.label(hm, connectivity=1)
+    sizes = np.bincount(lb.ravel()); sizes[0] = 0; hm = np.isin(lb, [j for j in range(1, len(sizes)) if sizes[j] >= (0.2 if multi else 1.0) * sizes.max()])
+    hm = morphology.remove_small_holes(morphology.closing(hm, morphology.disk(3)), 300)
+    hole = binary_fill_holes(hm) & ~hm; hole = morphology.opening(hole, morphology.disk(4))   # the face opening inside a hair ring (front view)
+    hmc = morphology.dilation(hm, morphology.disk(3))           # stroke centre of the hair outline
+    sk = skin & ~morphology.dilation(ink, morphology.disk(1)) & ~hmc; sk = morphology.opening(sk, morphology.disk(2)); lb = measure.label(sk, connectivity=1)
+    sizes = np.bincount(lb.ravel()); sizes[0] = 0; face = lb == int(np.argmax(sizes))
+    return dict(hole=morphology.dilation(hole, morphology.disk(3)), c4=c4, lab=lab, fg=fg, lbl=lbl, cen=cen, role=role, hair=hmc, face=morphology.dilation(face, morphology.disk(3)), ink=ink, skin=skin, r=r, lw4=lw4, box=box, ycut=ycut)
+
+def hd_chin(h, S=4):
+    """chin = lowest point of the face skin (the jaw line cuts the neck off): abs px"""
+    ys, xs = np.nonzero(h["face"]); i = np.argmax(ys); lowx = xs[ys > ys.max() - 6 * S]
+    return (lowx.mean() / S + h["box"][0], ys.max() / S + h["box"][1])
+
+CHIN_OVR = {("teller", "profile"): 117.5}
+VK = {"front": "front", "threeQuarter": "threeQuarter", "profile": "profile", "back": "back"}
+def hd_eroded(m, k): return morphology.erosion(m, morphology.disk(max(1, int(round(k)))))
+def hd_closed_shape(mask, N, sig, thr=75, win=None, blur=2.0):
+    raw = mask_contour(mask, blur)
+    if raw is None or len(raw) < 12: return None
+    return fit_closed(raw, N, sigma=sig, win=win or max(5, int(sig * 1.2)), thr=thr)
+def hd_open_line(mask, N, sig, minlen=14):
+    sk = morphology.skeletonize(morphology.closing(mask, morphology.disk(1))); paths = trace_skeleton(sk, minlen)
+    if not paths: return None
+    p = max(paths, key=len); p = gsmooth(p, sig, closed=False)
+    if p[0, 0] > p[-1, 0] + 1e-9: p = p[::-1]
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))]); t = np.linspace(0, s[-1], N)
+    return np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1)
+
+def hd_reg(nm, heads, base):
+    """per view: abs px -> hh relative to the base head's frame. y: chin (hh from the base head's chin in that view); x: face centroid (front), ear (3q, profile), hair bbox centre (back, mirrored like the lean back)"""
+    cfg = HEADS[nm]; B = base["views"]; chin = {v: (hd_chin(h) if v != "back" else None) for v, h in heads.items()}
+    for (n_, v), y in CHIN_OVR.items():
+        if n_ == nm: chin[v] = (chin[v][0], y)
+    s = (cfg["sole"] - chin["front"][1]) / B["front"]["landmarks"]["chin"]; reg = {}
+    ear_at = lambda pfx, vk, key: CFG[pfx + "-" + vk]["ear_at"][key]
+    for v, h in heads.items():
+        L = B[VK[v]]["landmarks"]; hh4 = L["hh4"]; x0 = L["x0_px"]; sole = L["sole_px"]
+        eb = lambda e: ((4 * e[0] - x0) / hh4, (sole - 4 * e[1]) / hh4)
+        pf = cfg["base"]
+        if v == "front":
+            xa = float(np.nonzero(h["face"])[1].mean()) / 4 + h["box"][0]; xb = 0.0; sg = 1; ya, yb = chin[v][1], L["chin"]
+        elif v in ("threeQuarter", "profile"):
+            xa = cfg["turn"][v][2][0]; xb = eb(ear_at(pf, "3q" if v == "threeQuarter" else "profile", "earR"))[0]; sg = 1; ya, yb = chin[v][1], L["chin"]
+        else:
+            xs = np.nonzero(h["hair"])[1]; xa = (xs.min() + xs.max()) / 8 + h["box"][0]
+            xb = 0.5 * (eb(CFG[pf + "-back"]["ear_at"]["earL"])[0] + eb(CFG[pf + "-back"]["ear_at"]["earR"])[0]); sg = -1; ya, yb = chin["front"][1], B["front"]["landmarks"]["chin"]
+        reg[v] = dict(xa=xa, xb=xb, ya=ya, yb=yb, sg=sg, s=s, chin=chin[v], baseChin=L["chin"])
+    return s, reg
+
+def hd_to_hh(R, k=1.0, t=(0.0, 0.0)):
+    """4x crop px of an image (box origin ox, oy; close-ups pass k, t = their similarity into the 3q turnaround's abs frame) -> hh"""
+    def f(P, box):
+        P = np.asarray(P, float); ax = P[..., 0] / 4 * k + box[0] * k + t[0]; ay = P[..., 1] / 4 * k + box[1] * k + t[1]
+        return np.stack([R["xb"] + R["sg"] * (ax - R["xa"]) / R["s"], R["yb"] + (R["ya"] - ay) / R["s"]], -1)
+    return f
+
+def hd_fit_close(ht, hc):
+    """similarity (scale k, shift t) of the close-up's head mask (hair + face) into the turnaround 3q's, max IoU at 2x"""
+    mk = lambda h: (h["hair"] | h["face"]).astype(np.float32)
+    Mt = cv2.resize(mk(ht), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA); Mc = cv2.resize(mk(hc), None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    best = (0, None)
+    for k in np.arange(0.30, 0.60, 0.004):
+        Mk = cv2.resize(Mc, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); pad = np.pad(Mt, ((Mk.shape[0],) * 2, (Mk.shape[1],) * 2))
+        inter = cv2.matchTemplate(pad, Mk, cv2.TM_CCORR); un = Mt.sum() + Mk.sum() - inter; iou = inter / np.maximum(un, 1)
+        j = np.unravel_index(np.argmax(iou), iou.shape)
+        if iou[j] > best[0]: best = (float(iou[j]), (k, j[1] - Mk.shape[1], j[0] - Mk.shape[0]))
+    iou, (k, sx, sy) = best   # sx, sy: shift of the scaled close-up's origin in the 2x turnaround crop
+    k = float(k); tx = sx / 2 * 1.0 + ht["box"][0]; ty = sy / 2 + ht["box"][1]   # abs_t = k * (abs_c - box_c0) + (box_t0 + shift)  -> expressed below as k*abs_c + t
+    t = (tx - k * hc["box"][0], ty - k * hc["box"][1]); return k, t, iou
+
+def hx(c): return "#%02X%02X%02X" % tuple(int(v) for v in cv2.cvtColor(np.uint8([[np.clip(c, 0, 255)]]), cv2.COLOR_LAB2RGB)[0, 0])
+def rd(a, n=4): return np.round(np.asarray(a, float), n).tolist()
+def hd_silh(h, hh4, N=120, rowfill=False):
+    hs = binary_fill_holes(h["hair"])
+    if rowfill:   # front view: the hair is a bowl round the face; the outer mass fills between its two sides
+        hs = hs.copy()
+        for y in range(hs.shape[0]):
+            xs = np.nonzero(hs[y])[0]
+            if len(xs) > 1 and (np.diff(xs) > 1).any(): hs[y, xs.min():xs.max() + 1] = True
+    hs = morphology.opening(hs, morphology.disk(max(2, int(0.03 * hh4)))); lb_ = measure.label(hs, connectivity=1); sz_ = np.bincount(lb_.ravel()); sz_[0] = 0; hs = lb_ == int(np.argmax(sz_))
+    pts, fl = hd_closed_shape(hs, N, 0.028 * hh4, thr=75, win=int(0.05 * hh4))
+    fd = cv2.distanceTransform((~morphology.dilation(h["face"], morphology.disk(2))).astype(np.uint8), cv2.DIST_L2, 5)
+    adj = [bool(fd[min(max(int(p[1]), 0), fd.shape[0] - 1), min(max(int(p[0]), 0), fd.shape[1] - 1)] < 2.2 * h["r"]) for p in pts]
+    return hs, pts, fl, adj
+
+def hd_hair_parts(h, hh4, hs, ear):
+    """hairFront (the hair lying over the face side: hair inside the convex hull of face + ear), shade blobs, strand lines (ink inside the hair, away from its outline)"""
+    out = {}
+    pts = np.argwhere(h["face"])[:, ::-1]
+    if ear is not None: ex, ey = (ear[0] - h["box"][0]) * 4, (ear[1] - h["box"][1]) * 4; pts = np.vstack([pts, [[ex + dx, ey + dy] for dx in (-24, 24) for dy in (-48, 48)]])
+    hull = np.zeros(h["hair"].shape, np.uint8)
+    if len(pts) > 20: cv2.fillConvexPoly(hull, cv2.convexHull(pts.astype(np.int32)), 1)
+    hf = morphology.opening(h["hair"] & hull.astype(bool), morphology.disk(3)); lb = measure.label(hf, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0
+    out["hf"] = (lb == int(np.argmax(sz))) if sz.max() > 0.012 * hh4 ** 2 else None
+    inner = hd_eroded(h["hair"], 2.4 * h["r"]); ink = h["ink"] & inner
+    sh = morphology.opening(ink, morphology.disk(max(3, int(0.012 * hh4)))); lb = measure.label(sh, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0
+    blobs = [lb == j for j in np.argsort(-sz)[:4] if j > 0 and sz[j] > 0.012 * hh4 ** 2]; out["shade"] = blobs
+    strand = ink & ~morphology.dilation(sh, morphology.disk(3)); out["strand"] = strand
+    return out
+
+def hd_lines(mask, hh4, n=3, N=10):
+    sk = morphology.skeletonize(morphology.closing(mask, morphology.disk(2))); paths = trace_skeleton(sk, int(0.15 * hh4)); res = []
+    for p in sorted(paths, key=lambda q: -len(q))[:n]:
+        p = gsmooth(p, 0.02 * hh4, closed=False)
+        if p[0, 1] > p[-1, 1]: p = p[::-1]
+        s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))]); t = np.linspace(0, s[-1], N); res.append(np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], 1))
+    return res
+
+def hd_features(h, cfg, hh4, sh=(0.0, 0.0)):
+    """face features of a close-up: all in 4x crop px. windows from the landmark seeds (cfg lm, sheet px read off the sheet), shapes measured from the Lab clusters"""
+    nb = cfg["close"]["neutral"]; lm = {k: ((v[0] + cfg["off"][0] - nb[0] + sh[0]) * 4, (v[1] + cfg["off"][1] - nb[1] + sh[1]) * 4) for k, v in cfg["lm"].items()}; Hh, Ww = h["fg"].shape
+    ink = h["ink"] & ~h["hair"]; skin = h["skin"]; lab = h["lab"]; role = h["role"]; lbl = h["lbl"]; f = {}
+    def win(c, x0, x1, y0, y1):
+        w = np.zeros((Hh, Ww), bool); w[max(0, int(c[1] + y0 * 4)):int(c[1] + y1 * 4), max(0, int(c[0] + x0 * 4)):int(c[0] + x1 * 4)] = True; return w
+    nonskin = h["fg"] & ~skin & ~h["hair"]
+    Ls = cv2.GaussianBlur(lab[..., 0], (0, 0), 1.0); sL = float(np.median(lab[..., 0][lbl == role['skin']])); dk = lambda d: (Ls < sL - d) & ~h['hair'] & h['fg']
+    for side, e, b in (("N", lm["eyeN"], lm["browN"]), ("F", lm["eyeF"], lm["browF"])):
+        wb = win(b, -22, 14, -8, 6) & dk(60); wb = morphology.opening(wb, morphology.disk(2)); lb = measure.label(wb, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0
+        if sz.max() > 150: f["brow" + side] = hd_closed_shape(lb == int(np.argmax(sz)), 16, 0.02 * hh4, thr=999)[0]
+        we = win(e, -19, 13, -7, 7) & nonskin & ~win(b, -30, 20, -30, -3) ; we = morphology.closing(we, morphology.disk(2)); lb = measure.label(we, connectivity=1)
+        if lb.max() == 0: continue
+        j = lb[int(e[1]), int(e[0])] or int(np.argmax(np.bincount(lb.ravel())[1:])) + 1; em = morphology.remove_small_holes(lb == j, 200)
+        f["eye" + side] = hd_closed_shape(em, 20, 0.013 * hh4, thr=999)[0]
+        cols = np.nonzero(em.any(0))[0]; top = np.array([[c, np.nonzero(em[:, c])[0].min()] for c in cols], float); top = gsmooth(top, 3.0, closed=False)
+        t = np.linspace(0, len(top) - 1, 9); f["lid" + side] = np.stack([np.interp(t, np.arange(len(top)), top[:, 0]), np.interp(t, np.arange(len(top)), top[:, 1])], 1)
+        dark = em & (lab[..., 0] < 120); dark = morphology.opening(dark, morphology.disk(4)); lb = measure.label(dark, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0
+        if sz.max() > 60:
+            ir = lb == int(np.argmax(sz)); ys, xs = np.nonzero(ir); cx, cy = xs.mean(), ys.mean(); rr = min(float(np.sqrt(ir.sum() / np.pi)), 0.075 * hh4)
+            f["iris" + side] = np.array([cx, cy, rr]); hl = em & ~ir & False
+            lit = ir & (lab[..., 0] > np.median(lab[..., 0][ir]) + 22); f["catch" + side] = np.array([*np.argwhere(lit).mean(0)[::-1], 0.3 * rr]) if lit.sum() >= 4 else None
+    wn = win(lm["nose"], -22, 9, -34, 4) & dk(38) & ~win(lm["eyeF"], -30, 30, -12, 7); nl = hd_open_line(wn, 8, 4.0); f["nose"] = nl
+    wm = win(lm["mouth"], -24, 22, -9, 9) & dk(24); f["mouth"] = hd_open_line(wm, 9, 3.0, minlen=20)
+    mouthdark = win(lm["mouth"], -24, 22, -12, 14) & ~skin & ~h["hair"] & (lab[..., 0] < 150); mouthdark = morphology.opening(mouthdark, morphology.disk(3)); lb = measure.label(mouthdark, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0
+    f["mouthOpen"] = hd_closed_shape(lb == int(np.argmax(sz)), 16, 0.013 * hh4, thr=999)[0] if sz.max() > 0.0015 * hh4 ** 2 else None
+    wk = win(lm["cheek"], -14, 14, -14, 14) & (ink | (lbl == role["shade"])) & ~h["hair"]; f["cheekLine"] = hd_open_line(morphology.opening(wk, morphology.disk(1)), 6, 3.0, minlen=10)
+    # cheek / jaw shadow shapes: skin-shade blobs inside the face hull, away from the neck
+    shd = (lbl == role["shade"]) & ~h["hair"] & (np.arange(Hh)[:, None] < (h['ycut'] + 20 - h['box'][1]) * 4); shd = morphology.opening(shd, morphology.disk(4)); lb = measure.label(shd, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0
+    f["shade"] = [hd_closed_shape(lb == j, 18, 0.02 * hh4, thr=999)[0] for j in np.argsort(-sz)[:3] if j > 0 and sz[j] > 0.006 * hh4 ** 2]
+    lipc = None; wlip = win(lm["mouth"], -20, 18, -7, 9) & ~ink & (lab[..., 1] > np.median(lab[..., 1][skin]) + 2.5)
+    f["lipLab"] = np.median(lab[wlip], axis=0) if wlip.sum() > 30 else None
+    return f
+
+SHEETS = os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets")
+HEAD_JPG = "/mnt/project-files/videos/old-cartoon/crime-base/sheetmeasure-heads.jpg"
+def hd_edge_err(fit_mask, ref_mask, hh4):
+    e = lambda m: segmentation.find_boundaries(m, mode="inner"); a, b = e(fit_mask), e(ref_mask)
+    d1 = cv2.distanceTransform((~b).astype(np.uint8), cv2.DIST_L2, 5); d2 = cv2.distanceTransform((~a).astype(np.uint8), cv2.DIST_L2, 5)
+    v = np.concatenate([d1[a], d2[b]]) / hh4 * 100; return dict(max=round(float(v.max()), 2), mean=round(float(v.mean()), 2), p99=round(float(np.percentile(v, 99)), 2))
+def hd_raster(pts, shape):
+    m = np.zeros(shape, np.uint8); cv2.fillPoly(m, [np.round(spline(pts, [False] * len(pts))).astype(np.int32).reshape(-1, 1, 2)], 1); return m.astype(bool)
+def hd_shape(P, T, box, fl=None): return dict(pts=rd(T(P, box)), **({"corners": fl} if fl is not None else {}))
+def hd_cyl(pts, xa3, yaw3, R, xa_v, yaw_v):
+    p = np.asarray(pts, float).copy(); ph = np.arcsin(np.clip((p[..., 0] - xa3) / R, -1, 1)) - np.radians(yaw3)
+    p[..., 0] = xa_v + R * np.sin(ph + np.radians(yaw_v)); return p, bool(np.any(np.degrees(ph) + yaw_v > 95))
+FEATS = ("browN", "browF", "eyeN", "eyeF", "lidN", "lidF", "nose", "mouth", "mouthOpen", "cheekLine")
+
+def measure_heads(nm):
+    cfg = HEADS[nm]; base = json.load(open(os.path.join(SHEETS, cfg["base"] + ".json"))); BV = base["views"]
+    heads = {v: hd_head(cfg["png"], b, yc, ear=e, multi=(v == "front")) for v, (b, yc, e) in cfg["turn"].items()}; s, reg = hd_reg(nm, heads, base); hh4t = 4 * s
+    cl = {e: hd_head(cfg["png"], b, cfg["cy"], close=True) for e, b in cfg["close"].items()}
+    k, t, iou = hd_fit_close(heads["threeQuarter"], cl["neutral"]); hh4c = hh4t / k
+    cen = cl["neutral"]["cen"]; ro = cl["neutral"]["role"]
+    cols = dict(skin=hx(cen[ro["skin"]]), skinShade=hx(cen[ro["shade"]]), hair=hx(cen[ro["hair"]]), hairDark=hx(cen[ro["ink"]]))
+    doc = dict(name=nm, base=cfg["base"], units="head heights (crown to chin of the base head), +y up; x,y = the base head's frame in that view (chin y of the base head; face centre x (front), ear (3q, profile), mirrored like the base's back view (back))", sheet=cfg["png"], colours=cols,
+               registration=dict(hhPx=round(s, 3), rule="hh = (sole - chin) / base chin height in the front view (sole px = %.1f); per view y = base chin of that view + (chin px - y)/hh; x: front = face centroid -> 0, threeQuarter/profile = ear centre seen on the sheet -> the base's ear_at (earR) x, back = hair bbox centre -> base back ear mid x, mirrored (x = -dx). Close-ups: similarity (scale %.4f) into the 3q turnaround, head-mask IoU %.3f" % (cfg["sole"], k, iou), closeupScale=round(k, 4), closeupIoU=round(iou, 3)), views={}, expressions={})
+    errs = {}; panels = []
+    for v in ("front", "threeQuarter", "profile", "back"):
+        src = cl["neutral"] if v == "threeQuarter" else heads[v]; hh4 = hh4c if v == "threeQuarter" else hh4t
+        if v == "threeQuarter": T0 = hd_to_hh(reg[v], k, t)
+        else: T0 = hd_to_hh(reg[v])
+        T = lambda P, box, T0=T0: T0(P, box)
+        ear = cfg["turn"][v][2]
+        if v == "threeQuarter": ear_px = np.array([(A(cfg["lm"]["ear"], cfg["off"])[0] - src["box"][0]) * 4, (A(cfg["lm"]["ear"], cfg["off"])[1] - src["box"][1]) * 4]); ear_abs = A(cfg["lm"]["ear"], cfg["off"])
+        else: ear_abs = ear
+        hs, pts, fl, adj = hd_silh(src, hh4, rowfill=(v == "front")); hp = hd_hair_parts(src, hh4, hs, ear_abs if ear_abs else None); P = {}
+        P["hair"] = dict(**hd_shape(pts, T, src["box"], fl), adjSkin=adj, fill=cols["hair"], dark=cols["hairDark"], z=11, n=len(pts))
+        if v == "front": 
+            hole = hd_closed_shape(src["hole"], 48, 0.02 * hh4, thr=999) if src["hole"].sum() > 0.02 * hh4 ** 2 else None
+            if hole: P["hair"]["faceOpening"] = hd_shape(hole[0], T, src["box"])
+        errs[v] = dict(hair=hd_edge_err(hd_raster(pts, hs.shape), hs, hh4))
+        if hp["hf"] is not None:
+            q = hd_closed_shape(hp["hf"], 48, 0.02 * hh4, thr=999)
+            if q: P["hairFront"] = dict(**hd_shape(q[0], T, src["box"]), fill=cols["hair"], z=12, n=48)
+        P.setdefault("hairFront", dict(hidden=True, pts=P["hair"]["pts"][:1] * 48, n=48))
+        P["hairShade"] = [dict(**hd_shape(hd_closed_shape(b, 18, 0.02 * hh4, thr=999)[0], T, src["box"]), col=cols["hairDark"]) for b in hp["shade"]]
+        P["hairLines"] = [rd(T(l, src["box"])) for l in hd_lines(hp["strand"], hh4)]
+        if ear_abs: P["ear"] = dict(at=rd(T(np.array([(ear_abs[0] - src["box"][0]) * 4, (ear_abs[1] - src["box"][1]) * 4]), src["box"])), src="sheet")
+        doc["views"][v] = dict(parts=P, reg={k_: (rd(x, 4) if not isinstance(x, (str,)) else x) for k_, x in dict(xa=reg[v]["xa"], xb=reg[v]["xb"], ya=reg[v]["ya"], yb=reg[v]["yb"]).items()}, source=("close-up neutral" if v == "threeQuarter" else "turnaround head"))
+        panels.append((v, src, pts, P, errs[v]["hair"]))
+    # ---- features, expressions (close-ups; 3q node), derived front/profile
+    T3 = hd_to_hh(reg["threeQuarter"], k, t); FE = {}
+    SH = {}
+    mkf = lambda h: (h["hair"] | h["face"]).astype(np.float32)[::4, ::4]
+    for e, h in cl.items():
+        SH[e] = (0.0, 0.0) if e == "neutral" else tuple(float(q) for q in cv2.phaseCorrelate(mkf(cl["neutral"]).astype(np.float64), mkf(h).astype(np.float64))[0])
+        FE[e] = hd_features(h, cfg, hh4c, SH[e])
+    def feats_hh(f, h, sh):
+        o = {}
+        for key in FEATS:
+            if f.get(key) is not None: o[key] = T3(np.asarray(f[key]) - 4 * np.array(sh), cl["neutral"]["box"])
+        for key in ("irisN", "irisF", "catchN", "catchF"):
+            if f.get(key) is not None: c = T3(f[key][:2] - 4 * np.array(sh), cl["neutral"]["box"]); o[key] = np.array([c[0], c[1], f[key][2] / hh4c])
+        o["shade"] = [T3(q - 4 * np.array(sh), cl["neutral"]["box"]) for q in f["shade"]]; return o
+    F3 = {e: feats_hh(FE[e], cl[e], SH[e]) for e in FE}; N3 = F3["neutral"]
+    lipc = FE["neutral"]["lipLab"]; cols["lip"] = hx(lipc) if lipc is not None else cols["skinShade"]
+    def pack(o): return {k_: (rd(v) if not isinstance(v, list) else [rd(x) for x in v]) for k_, v in o.items()}
+    doc["views"]["threeQuarter"]["parts"]["features"] = dict(pack(N3), src="measured on the neutral close-up", brow=cols["hairDark"], iris=cols["hairDark"])
+    # derived views: cylinder rule
+    xa3 = 0.5 * (BV["threeQuarter"]["parts"]["head"]["pts"][0][0] * 0 + (min(p[0] for p in BV["threeQuarter"]["parts"]["head"]["pts"]) + max(p[0] for p in BV["threeQuarter"]["parts"]["head"]["pts"])))
+    yaw3 = BV["threeQuarter"]["rest"]["yaw"]; allx = np.concatenate([np.asarray(v)[..., 0].ravel() for k_, v in N3.items() if k_ in FEATS or k_.startswith("iris")] or [np.zeros(1)])
+    R = max(0.5 * (BV["front"]["parts"]["head"]["pts"][0][0] * 0 + max(p[0] for p in BV["front"]["parts"]["head"]["pts"]) - min(p[0] for p in BV["front"]["parts"]["head"]["pts"])), 1.05 * float(np.abs(allx - xa3).max()))
+    for v, yv in (("front", 0.0), ("profile", 90.0)):
+        hp_ = BV[v]["parts"]["head"]["pts"]; xav = 0.5 * (min(p[0] for p in hp_) + max(p[0] for p in hp_)) if v == "profile" else 0.0; o = {}; hid = []
+        for key, val in N3.items():
+            if key in FEATS: o[key], hf_ = hd_cyl(val, xa3, yaw3, R, xav, yv)
+            elif key.startswith(("iris", "catch")): c, hf_ = hd_cyl(val[:2][None, :], xa3, yaw3, R, xav, yv); o[key] = np.array([c[0, 0], c[0, 1], val[2]])
+            else: continue
+            if hf_: hid.append(key)
+        o["shade"] = [hd_cyl(q, xa3, yaw3, R, xav, yv)[0] for q in N3["shade"]]
+        doc["views"][v]["parts"]["features"] = dict(pack(o), derived=True, hiddenKeys=hid, rule="cylinder: x' = xAxis + R sin(asin((x - xAxis3q) / R) - yaw3q + yawView), R=%.3f hh (max of the base head half width and 1.05 x the widest feature offset), yaw3q=%.1f deg (the base rig's 3q node), y kept; features with azimuth > 95 deg are hidden" % (R, yaw3), irisColour=cols["hairDark"])
+    doc["views"]["back"]["parts"]["features"] = dict(none=True)
+    for e in ("neutral", "amused", "concerned", "speaking"):
+        d = {"src": "close-up %s, same registration as the 3q node" % e}
+        for key in FEATS + ("irisN", "irisF", "catchN", "catchF"):
+            a, b_ = F3[e].get(key), N3.get(key)
+            if a is None and b_ is None: continue
+            if a is None or b_ is None: d[key] = dict(present=a is not None, pts=None if a is None else rd(a)); continue
+            if np.asarray(a).shape == np.asarray(b_).shape: d[key] = rd(np.asarray(a) - np.asarray(b_))
+            else: d[key] = dict(pts=rd(a))
+        doc["expressions"][e] = d
+    doc["colours"] = cols; doc["registration"]["expressionShiftPx"] = {e: [round(x, 2) for x in v] for e, v in SH.items()}
+    return doc, panels, FE, cl, (k, t), cfg
+
+def hd_px(R, k, t, box, P):
+    P = np.asarray(P, float); ax = R["xa"] + R["sg"] * (P[..., 0] - R["xb"]) * R["s"]; ay = R["ya"] - (P[..., 1] - R["yb"]) * R["s"]
+    return np.stack([((ax - t[0]) / k - box[0]) * 4, ((ay - t[1]) / k - box[1]) * 4], -1)
+def hd_panel(src, pts, P, err, label, FEpx=None, hh4=220):
+    im = src["c4"].copy(); lay = im.copy(); sp = np.round(spline(pts, [False] * len(pts))).astype(np.int32)
+    cv2.fillPoly(lay, [sp.reshape(-1, 1, 2)], (50, 70, 120)); out = cv2.addWeighted(im, 0.5, lay, 0.5, 0)
+    cv2.polylines(out, [sp.reshape(-1, 1, 2)], True, (30, 30, 230), 1, cv2.LINE_AA)
+    if FEpx:
+        for kk, v in FEpx.items():
+            if kk == "shade":
+                for q in v: cv2.polylines(out, [np.int32(spline(q, [False] * len(q))).reshape(-1, 1, 2)], True, (255, 140, 0), 1, cv2.LINE_AA)
+            elif v is None or kk.startswith(("catch", "lipLab")): continue
+            elif kk.startswith("iris"): cv2.circle(out, (int(v[0]), int(v[1])), max(2, int(v[2])), (0, 0, 255), 1, cv2.LINE_AA)
+            else:
+                cl_ = kk.startswith(("brow", "eye", "mouthOpen")); q = np.asarray(v)
+                cv2.polylines(out, [np.int32(spline(q, [False] * len(q)) if cl_ else q).reshape(-1, 1, 2)], cl_, (0, 170, 0) if cl_ else (200, 0, 200), 1, cv2.LINE_AA)
+    cv2.putText(out, label, (6, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2, cv2.LINE_AA); cv2.putText(out, label, (6, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+    cv2.putText(out, "max %.2f mean %.2f %%hh" % (err["max"], err["mean"]), (6, out.shape[0] - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 2, cv2.LINE_AA)
+    cv2.putText(out, "max %.2f mean %.2f %%hh" % (err["max"], err["mean"]), (6, out.shape[0] - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+    return out
+def hd_overlay(all_, jpg=HEAD_JPG):
+    rows = []
+    for nm, (doc, panels, FE, cl, (k, t), cfg) in all_.items():
+        row1 = [hd_panel(src, pts, P, err, "%s %s" % (nm, v)) for v, src, pts, P, err in panels]
+        row2 = []
+        for e, h in cl.items():
+            hh4c = 4 * doc["registration"]["hhPx"] / k; hs, pts, fl, adj = hd_silh(h, hh4c)
+            err = hd_edge_err(hd_raster(pts, hs.shape), hs, hh4c); row2.append(hd_panel(h, pts, {}, err, "%s %s" % (nm, e), FE[e], hh4c))
+        rows += [row1, row2]
+    H = 440
+    def fit(p): return cv2.resize(p, (int(p.shape[1] * H / p.shape[0]), H), interpolation=cv2.INTER_AREA)
+    lines = [np.hstack([fit(p) for p in r]) for r in rows]; W = max(l.shape[1] for l in lines)
+    lines = [cv2.copyMakeBorder(l, 0, 0, 0, W - l.shape[1], cv2.BORDER_CONSTANT, value=(255, 255, 255)) for l in lines]
+    os.makedirs(os.path.dirname(jpg), exist_ok=True); cv2.imwrite(jpg, cv2.resize(np.vstack(lines), None, fx=0.6, fy=0.6, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90]); return jpg
+
+
+def main_heads(nm, out=None):
+    out = out or os.path.join(SHEETS, nm + ".json"); res = {n: measure_heads(n) for n in HEADS}
+    doc = res[nm][0]; json.dump(doc, open(out, "w"), separators=(",", ":")); print("wrote", out, os.path.getsize(out), "bytes")
+    print("overlay", hd_overlay(res)); print("registration", json.dumps(doc["registration"]))
+    for v, _, _, _, e in res[nm][1]: print(nm, v, "hair outline error (%% of head height): max %.2f mean %.2f p99 %.2f" % (e["max"], e["mean"], e["p99"]))
 
 if __name__ == "__main__":
     import warnings; warnings.filterwarnings("ignore"); main()
