@@ -65,3 +65,15 @@ compact.json's fitted prop puts the hip at 2.78 hh and the knee at 1.56 (lean: 3
 bases have the same leg length and the same height: the compact's wide pleated trousers hide the crotch gap, so the
 measured "crotch" sits too low. Before rigging compact, refit its hip and knee from the lean's leg ratio scaled by the
 compact's height (hip ~3.19, knee ~1.74), keep its own widths, and re-run its overlay.
+
+## Body variety (decision 9 Dec, after two sweep rounds)
+
+Making the old kit moves clean for any bodyOf body failed: after two rounds the proven range shrank to heads 7-7.5
+and near-base widths (pops and wrist bends in the kit's sit/kneel/recoil/fall moves). Crime actors now pose through
+the sheet rig's named poses and prop-driven grips, not the kit move library, so variety comes from:
+1. per-actor scaling of a measured base in the sheet rig (height, head size, shoulder/waist/hip width, limb length and
+   thickness, belly), each range proven on the base actions (walk, sit, kneel reach, stair, carry, umbrella, handoff)
+   with the limb checks;
+2. a new base sheet (made in Codex in the same style, Jonny's standing OK) for a truly different build (heavy-set,
+   elderly/stooped, short, tall), measured like lean and compact.
+bodyOf stays in the kit for kit-drawn figures with its narrow proven range.
