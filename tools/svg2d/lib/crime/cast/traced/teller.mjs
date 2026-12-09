@@ -31,6 +31,9 @@
 import { actingActor } from "./face-fx.mjs";   // makeActor (folklore actor.mjs) + this cast's blink / speaking mouth / neck under-fill (face-fx.mjs)
 import { keyInfo, makeWalk } from "./lean.mjs";
 import { RIG, EXPR } from "./teller-rig.mjs";
+import { RIG as STAIR_RIG, stairPose, STAIR } from "./teller-stair-rig.mjs";   // stair1..stair4 climb cycle (teller-stair-rig.mjs)
+Object.assign(RIG, STAIR_RIG);
+export { stairPose, STAIR };
 export { EXPR, keyInfo };
 export const drawTeller = actingActor({ dir: new URL("../trace/teller-body/", import.meta.url), RIG, EXPR, name: "teller", who: "teller" });
 export const keyAnchors = (view) => keyInfo(drawTeller, view);
