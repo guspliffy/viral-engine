@@ -42,7 +42,9 @@ const fromHsl = ([h, s, l]) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c 
 const SKIN = /^(face|ear|neck|hand)/;
 // recolour one part: its main fill goes to the target, every other fill keeps its offset from the main (shading, trims
 // in the part's own hue); the outline and near-black ink stay
-function recolorer(T, colors) {
+// groups (rig colorGroups): one look colour for a garment traced as several parts (Papa's coat + its sleeves)
+function recolorer(T, colors, groups = {}) {
+  if (colors) { colors = { ...colors }; for (const [k, ms] of Object.entries(groups)) if (colors[k]) for (const m of ms) colors[m] ??= colors[k]; }
   const keys = Object.keys(colors ?? {}); if (!keys.length) return (n, c) => c;
   const cache = {};
   return (n, c) => {
@@ -52,6 +54,7 @@ function recolorer(T, colors) {
     const m = cache[n]; if (!m) return c;
     const t = toHsl(colors[key]), q = toHsl(c);
     if (Math.abs(((q[0] - m[0] + 540) % 360) - 180) > 40 && q[1] > 0.25) return c;   // a trim in another colour (orange hem band) stays
+    if (q[2] - m[2] > 0.3 || q[1] - m[1] > 0.3) return c;   // so does another material: a cream cuff, bright brass buttons
     return fromHsl([(t[0] + q[0] - m[0] + 360) % 360, Math.min(1, Math.max(0, m[1] ? q[1] * t[1] / m[1] : t[1])), Math.min(1, Math.max(0, q[2] + t[2] - m[2]))]);
   };
 }
@@ -59,7 +62,7 @@ function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pos
   const v = v0 === "close" ? EXPR[expr] ?? Object.values(EXPR)[0] : ALIAS[v0] ?? v0;
   const { T, R } = prep(dir, RIG, v);
   LINE = T.line ?? "#1e1512";
-  const recol = recolorer(T, look.colors);
+  const recol = recolorer(T, look.colors, R.colorGroups);
   // follow: a far limb the sheet hides behind the near one (profile) moves with it unless the pose names it
   if (R.follow) { pose = { ...pose }; for (const [f, n] of Object.entries(R.follow)) if (pose[f] === undefined && pose[n] !== undefined) pose[f] = pose[n]; }
   // ground: shift the figure so its lowest boot point stands on y = 0 (no floating or sunken feet in any pose)
@@ -139,7 +142,7 @@ function donorHead(D, dv, R, S, scr, H, id, pose, look) {
   const views = Object.keys(D.RIG); const w = D.RIG[dv] ? dv : views.includes("tq") ? "tq" : views[0];
   const { T: T2, R: R2 } = prep(D.dir, D.RIG, w);
   const pv2 = R2.joints[R2.bones.head[1]], pv = R.joints[R.bones.head[1]], hb = S.bone.head;
-  const recol = recolorer(T2, look.colors);
+  const recol = recolorer(T2, look.colors, R2.colorGroups);
   const P = (q) => scr(hb([q[0] - pv2[0] + pv[0], q[1] - pv2[1] + pv[1]]));
   let o = "";
   for (const n of headParts(R2)) {
