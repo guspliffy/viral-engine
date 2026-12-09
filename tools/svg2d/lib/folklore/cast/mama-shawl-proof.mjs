@@ -1,5 +1,5 @@
 // Mama in her shawl (sheet M1): each traced view with its sheet crop above, then the poses POSES.md "Mama, by shot" needs, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/mama-shawl-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/mama-shawl-proof-v1.png (1800 px wide)
+//   node tools/svg2d/lib/folklore/cast/mama-shawl-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/mama-shawl-proof-v3.png (1800 px wide)
 // Limb gate: every pose of ACTS is drawn with the arm / leg logs on and judged with armcheck's and legcheck's judge() (the code limbgate.mjs runs);
 // a pose with a finding is NOT drawn and is named in the console. The same ACTS feed the real limbgate through a scratch board (see the report).
 import { createRequire } from "node:module";
@@ -15,27 +15,28 @@ const DIR = "/mnt/project-files/base-folklore", HERE = new URL("./", import.meta
 const TR = new URL("./trace/mama-shawl/", import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL("./trace/mama-shawl-seeds.json", import.meta.url)));
 // poses (deg, y up, + = counter-clockwise), the ones POSES.md "Mama, by shot" needs from the M1 drawings
+// 4th entry = the head (mama-shawl.mjs EXPR_DEFAULT: tq worried, back smile, kneel / mouth / embrace M1's own head): Fable 9 Dec
 export const ACTS = [
   ["tq", { }, "stands (37)"],
   ["tq", { head: 8, neck: 4 }, "in the door, looks past him, up (37)"],
   ["tq", { head: -9, neck: -5 }, "looks down (39)"],
-  ["tq", { mouth: 0.8, head: 3 }, "talks"],
-  ["tq", { blink: 1 }, "blinks"],
-  ["tq", { head: -16, neck: -8, torso: -4 }, "turns inside (9), start"],
+  ["tq", { mouth: 0.8, head: 3 }, "talks", "smile"],
+  ["tq", { blink: 1 }, "blinks", "smile"],
+  ["tq", { head: -16, neck: -8, torso: -4 }, "turns inside (9), start", "smile"],
   ["back", { head: 10, neck: 4 }, "turns inside (9), end"],
   ["back", { head: -14, neck: -6 }, "over her shoulder (40)"],
   ["kneel", { }, "kneels, buttons (8a)"],
   ["kneel", { head: -7, neck: -3 }, "kneels, looks at the button (8a)"],
-  ["kneel", { head: 6, neck: 3 }, "kneels, looks up (8a)"],
+  ["kneel", { head: 6, neck: 3 }, "kneels, looks up (8a)", "worried"],
   ["mouth", { }, "hand to mouth (38)"],
   ["mouth", { head: 5, neck: 2 }, "hand to mouth, head up (38)"],
   ["embrace", { }, "arm round the child (39)"],
   ["embrace", { head: -8, neck: -4 }, "stares down the hill (39)"],
 ];
 // run one pose through the limb gate: findings [{kind, text, owner}] + counts
-export function gatePose(view, pose, H = 90) {
+export function gatePose(view, pose, H = 90, expr) {
   globalThis.__ARMLOG = []; globalThis.__LEGLOG = [];
-  const svg = drawCalum({ view, x: 0, y: 0, H, pose: { ...(view === "kneel" ? {} : { ground: true }), ...pose }, id: "g" });
+  const svg = drawCalum({ view, x: 0, y: 0, H, pose: { ...(view === "kneel" ? {} : { ground: true }), ...pose }, id: "g", expr });
   const A = globalThis.__ARMLOG, L = globalThis.__LEGLOG; globalThis.__ARMLOG = globalThis.__LEGLOG = null;
   const F = [];
   for (const a of A) for (const f of armJudge(a)) F.push({ ...f, owner: a.owner });
@@ -46,7 +47,7 @@ export function gatePose(view, pose, H = 90) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/mama-shawl-proof-v1.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/mama-shawl-proof-v3.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/M1-x4.png`;   // 6144 x 4096, linked
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
@@ -65,18 +66,18 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     g += label("sheet", W - 90, top + 24, 18) + label("coded", W - 90, top + hMax + 36, 18);
     X = 20;
     for (const v of views) { const c = crop(v, X, top, s, "d" + v), T = loadTraced(TR, v), fy = top + hMax + 10 + (T.origin[1] / 4) * s;
-      g += `<line x1="${X}" x2="${X + c.w}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>` + coded(v, X, top + hMax + 10, s, "k" + v); X += c.w + gap; }
+      g += (v === "kneel" ? "" : `<line x1="${X}" x2="${X + c.w}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`) + coded(v, X, top + hMax + 10, s, "k" + v); X += c.w + gap; }
     Y = top + 2 * hMax + 24; g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
   }
   const log = [];
   const below = (v, H) => { const T = loadTraced(TR, v), b = cfg.views[v].box; return v === "kneel" ? ((b[3] - b[1]) * 4 - T.origin[1]) / T.Hpx * H : 0; };   // kneel: origin = chin, floor below it
   function poseRow(title, list, H, cell) {
     g += label(title, 20, Y + 28); Y += 40; const fy = Y + H * 5.9; let n = 0, X = cell / 2 + 10;
-    for (const [v, p, t] of list) {
-      const r = gatePose(v, p, H);
+    for (const [v, p, t, ex] of list) {
+      const r = gatePose(v, p, H, ex);
       log.push(`${r.F.length ? "FAIL" : "ok  "} ${v} ${JSON.stringify(p)}  arms ${r.nArms} legs ${r.nLegs}${r.F.map((f) => "  " + f.kind + " " + f.owner + " " + f.text).join("")}`);
       if (r.F.length) { console.log("LEFT OUT:", v, JSON.stringify(p), r.F.map((f) => f.kind).join(",")); continue; }
-      g += drawCalum({ view: v, x: X, y: fy - below(v, H), H, pose: { ...(v === "kneel" ? {} : { ground: true }), ...p }, id: "a" + log.length }) + label(t, X - cell / 2 + 4, fy + 28, 14); X += cell; n++;
+      g += drawCalum({ view: v, x: X, y: fy - below(v, H), H, pose: { ...(v === "kneel" ? {} : { ground: true }), ...p }, id: "a" + log.length, expr: ex }) + label(t, X - cell / 2 + 4, fy + 28, 14); X += cell; n++;
     }
     g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 44;
   }

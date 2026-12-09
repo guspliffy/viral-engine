@@ -26,11 +26,11 @@ export const RIG = {
   },
   back: {
     jointsPx: BACK, bones: B0,
-    bind: { ...HEAD(["face"]), neck: "neck", ...TORSO(["sash", "shawl"]), skirt: SKIRT(2.75, 2.2, 0.6), ...BIND },
-    hidden: [], order: ["backing", "bootN", "bootF", "skirt", "sash", "handN", "handF", "sleeveN", "sleeveF", "neck", "shawl", "face"],
+    bind: { ...HEAD(["face"]), neck: "neck", neckP: "neck", ...TORSO(["sash", "shawl"]), skirt: SKIRT(2.75, 2.2, 0.6), ...BIND },
+    hidden: [], order: ["backing", "bootN", "bootF", "skirt", "sash", "handN", "handF", "sleeveN", "sleeveF", "neck", "shawl", "neckP", "face"],
   },
   kneel: {
-    jointsPx: { root: [650, 1450], chest: [660, 900], neck: [820, 560], head: [830, 500], shoulderN: [680, 700], elbowN: [700, 1060], wristN: [1070, 850], shoulderF: [730, 720], elbowF: [960, 1070], wristF: [1240, 830] },
+    jointsPx: { root: [650, 1450], chest: [660, 900], neck: [820, 560], head: [830, 625], shoulderN: [680, 700], elbowN: [700, 1060], wristN: [1070, 850], shoulderF: [730, 720], elbowF: [960, 1070], wristF: [1240, 830] },
     bones: { pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"], armN: ["torso", "shoulderN"], foreN: ["armN", "elbowN"], handN: ["foreN", "wristN"], armF: ["torso", "shoulderF"], foreF: ["armF", "elbowF"], handF: ["foreF", "wristF"] },
     bind: { ...HEAD(["face"]), neck: "neck", ...TORSO(["vest", "sash", "sashTail", "shawl", "skirt", "shoe"]), sleeveN: ["armN", "foreN"], sleeveF: ["armF", "foreF"], handN: "handN", handF: "handF" },
     hidden: [], order: ["backing", "shoe", "skirt", "vest", "sash", "sashTail", "handF", "sleeveF", "shawl", "handN", "sleeveN", "neck", "face"],
@@ -43,3 +43,6 @@ RIG.mouth = { ...TQ, jointsPx: { ...STAND, shoulderN: [260, 700], elbowN: [400, 
   order: ["backing", "bootF", "bootN", "skirt", "vest", "sash", "sashTail", "handF", "sleeveF", "neck", "shawl", "sleeveN", "face", "handN"] };
 RIG.embrace = { ...TQ, jointsPx: { ...STAND, chest: [560, 930], neck: [830, 800], head: [880, 700], shoulderN: [390, 800], elbowN: [310, 1120], wristN: [500, 1330], shoulderF: [930, 740], elbowF: [890, 1100], wristF: [945, 1385] } };
 export const EXPR = {};
+// the same rigs for M1's OWN head (look.head null): the head bone pivots near the neck top, not at the sunk donor joint (kneel 625 -> 520)
+const J = (R, j) => ({ ...R, joints: undefined, jointsPx: { ...R.jointsPx, ...j } });
+export const RIG_OWN = { ...RIG, kneel: J(RIG.kneel, { head: [830, 520] }) };
