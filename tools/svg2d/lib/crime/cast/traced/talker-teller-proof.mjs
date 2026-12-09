@@ -1,14 +1,16 @@
 // Talker + Teller proof sheet: each model sheet next to the traced + rigged figure at the same scale.
 //   node tools/svg2d/lib/crime/cast/traced/talker-teller-proof.mjs [out.png]
 //   -> /mnt/project-files/videos/old-cartoon/crime-base/talker-teller-traced.png (+ a 1600-px-wide jpg next to it)
+//   and the KEYS page talker-teller-keys.png (+ jpg): every Codex action key and walk phase (panel crop above, ours below, same scale), the 8 walk phases in sequence with the planted
+//   shoe marked, and the Talker's give meeting the Teller's take on one envelope. (second argument: the keys page path)
 // Per figure: turnaround (sheet above, coded below) | action keys | the four expression heads | walk phases + acting on the rig (blink, talk, look down, head tilt).
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
-import { drawTalker, walkPose as talkerWalk } from "./talker.mjs";
+import { drawTalker, walkKeyPose as talkerWalk, walkPose as T4, armSwing as swT, keyAnchors as kaT } from "./talker.mjs";
 const tel = await import("./teller.mjs").catch(() => null);
-const drawTeller = tel?.drawTeller, tellerWalk = tel?.walkPose;
+const drawTeller = tel?.drawTeller, tellerWalk = tel?.walkKeyPose;
 import { loadTraced } from "../../../folklore/cast/traced.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
@@ -66,3 +68,69 @@ await pg.screenshot({ path: OUT });
 await b.close();
 execFileSync("python3", ["-I", "-c", "import cv2,sys; i=cv2.imread(sys.argv[1]); h=int(i.shape[0]*1600/i.shape[1]); cv2.imwrite(sys.argv[2], cv2.resize(i,(1600,h),interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])", OUT, OUT.replace(/\.png$/, ".jpg")]);
 console.log("wrote", OUT, W + "x" + Ht);
+await keysPage(process.argv[3] || OUT.replace(/talker-teller-traced\.png$/, "talker-teller-keys.png"));
+
+// ---------------- the KEYS page ----------------
+async function keysPage(OUT2) {
+  const { drawTeller: dTel, walkPose: T4l, armSwing: swL, keyAnchors: kaL } = await import("./teller.mjs");
+  const gen = await import("node:fs").then((m) => m.readFileSync(new URL("../trace/talker-teller-gen.py", import.meta.url), "utf8"));
+  // crop boxes (panel px) from the generator's CROPS table
+  const CR = {}; for (const m of gen.matchAll(/"(\w+)": \("([\w-]+\.png)", \[(\d+), (\d+), (\d+), (\d+)\]\)/g)) (CR[m[2]] ??= {})[m[1]] = m.slice(3, 7).map(Number);
+  const PAN = { talker: { kneel: "talker-actions.png", desk: "talker-actions.png", carry: "talker-actions.png", give: "talker-actions.png", walk1: "talker-walk.png", walk2: "talker-walk.png", walk3: "talker-walk.png", walk4: "talker-walk.png" },
+    teller: { stair: "teller-actions-1.png", kneel: "teller-actions-1.png", umbrella: "teller-actions-1.png", desk: "teller-actions-2.png", carry: "teller-actions-2.png", take: "teller-actions-2.png", walk1: "teller-walk.png", walk2: "teller-walk.png", walk3: "teller-walk.png", walk4: "teller-walk.png" } };
+  const PSIZE = { "talker-actions.png": [2172, 724], "talker-walk.png": [1774, 887], "teller-actions-1.png": [1536, 1024], "teller-actions-2.png": [1774, 887], "teller-walk.png": [1536, 1024] };
+  const P = "/mnt/project-files/base-crime/codex/out/";
+  const FG = { talker: { name: "Talker", draw: drawTalker, dir: new URL("../trace/talker-body/", import.meta.url) }, teller: { name: "Teller", draw: dTel, dir: new URL("../trace/teller-body/", import.meta.url) } };
+  const Wd = 2400; let G = "", y0 = 0;
+  const lab = (t, x, y, sz = 26) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="${sz}" fill="${INK}">${t}</text>`;
+  function keyRow(who, title, views, s, gap) {
+    const F = FG[who]; G += lab(title, 30, y0 + 36); y0 += 52;
+    let X = 30, hMax = 0; const top = y0, items = [];
+    for (const v of views) { const pn = PAN[who][v], [bx, by, bx1, by1] = CR[pn][v], w = (bx1 - bx) * s, h = (by1 - by) * s; items.push({ v, pn, bx, by, w, h, X }); hMax = Math.max(hMax, h); X += w + gap; }
+    for (const it of items) { const [pw, ph] = PSIZE[it.pn];
+      G += `<clipPath id="pc${who}${it.v}"><rect x="${it.X}" y="${top}" width="${it.w}" height="${it.h}"/></clipPath><g clip-path="url(#pc${who}${it.v})"><image href="file://${P}${it.pn}" x="${it.X - it.bx * s}" y="${top - it.by * s}" width="${pw * s}" height="${ph * s}"/></g>`;
+      const T = loadTraced(F.dir, it.v), oy = top + hMax + 14;
+      G += `<rect x="${it.X}" y="${oy}" width="${it.w}" height="${it.h}" fill="none" stroke="#e6cdb4" stroke-width="1"/>`;
+      G += F.draw({ view: it.v, x: it.X + (T.origin[0] / 4) * s, y: oy + (T.origin[1] / 4) * s, H: (T.Hpx / 4) * s, pose: {}, id: `kp${who}${it.v}` });
+      G += lab(it.v, it.X + 4, oy + it.h - 6, 18); }
+    G += lab("panel", Wd - 100, top + 24, 18) + lab("coded", Wd - 100, top + hMax + 40, 18);
+    y0 = top + 2 * hMax + 40; G += `<line x1="20" x2="${Wd - 20}" y1="${y0 - 14}" y2="${y0 - 14}" stroke="#d8b894" stroke-width="2"/>`;
+  }
+  keyRow("talker", "Talker action keys (talker-actions.png): kneel low reach, desk rest, two-hand carry, envelope give. Panel crop above, coded below, same scale", ["kneel", "desk", "carry", "give"], 1.1, 40);
+  keyRow("talker", "Talker walk phases (talker-walk.png): contact, down, passing, up", ["walk1", "walk2", "walk3", "walk4"], 1.1, 60);
+  keyRow("teller", "Teller action keys 1 (teller-actions-1.png): stair rail climb, kneel low reach at a shelf, umbrella walk (set pieces are the scene's: not drawn)", ["stair", "kneel", "umbrella"], 1.0, 80);
+  keyRow("teller", "Teller action keys 2 (teller-actions-2.png): desk rest, box carry, envelope take (the stranger's hand is the scene's)", ["desk", "carry", "take"], 1.0, 80);
+  keyRow("teller", "Teller walk phases (teller-walk.png): contact, down, passing, up", ["walk1", "walk2", "walk3", "walk4"], 1.1, 60);
+  // the 8 phases in sequence, planted shoe marked: the scene moves x by step*t*H, `at` keeps the planted shoe still while its drawing is held
+  for (const who of ["talker", "teller"]) {
+    const F = FG[who], walk = who === "talker" ? T4 : T4l, sw = who === "talker" ? swT : swL, ka = who === "talker" ? kaT : kaL;
+    G += lab(`${F.name}: the 8 walk phases in sequence (two steps: drawings 1-4 twice, arms swap over the second step). x moves by step*t*H = ${walk.step.toFixed(2)} H per step; the planted heel / toe is marked and must not slide while a drawing is held`, 30, y0 + 36); y0 += 60;
+    const H = 66, fy = y0 + H * 7.4, xs = 150, col = 290;
+    for (let i = 0; i < 8; i++) {
+      // phase i = steps t in [i/4, (i+1)/4): one drawing, held; drawn at the middle of its hold with the scene's x = 0 (the uniform motion step*t*H is left out, `at` is kept)
+      const cu = [0, ...walk.cuts, 1], hs = i % 4, t = Math.floor(i / 4) + (cu[hs] + cu[hs + 1]) / 2, w = walk(t), pose = { ground: true, view: w.view, at: w.at, ...sw(t) }, x = xs + i * col;
+      const k = ka(w.view), pj = { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" }[w.view], px = x + (w.at[0] + w.phase * 0 + k.joints[pj][0]) * H;
+      G += F.draw({ view: "walk1", x, y: fy, H, pose, id: `ws${who}${i}` });
+      G += `<line x1="${px}" x2="${px}" y1="${fy - 60}" y2="${fy + 26}" stroke="#d33" stroke-width="2"/>` + lab(`phase ${i + 1} = ${w.view}`, x - 60, fy + 52, 18);
+    }
+    G += `<line x1="20" x2="${Wd - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; y0 = fy + 70;
+    G += `<line x1="20" x2="${Wd - 20}" y1="${y0 - 14}" y2="${y0 - 14}" stroke="#d8b894" stroke-width="2"/>`;
+  }
+  // give / take on one envelope: the Talker faces right, the Teller (flip -1) faces left; her envelope end meets his
+  { G += lab("The handoff: Talker give (facing right) + Teller take (flip -1, facing left) on one envelope; the two envelopes are the same object drawn by both keys (anchors: give.grip / freeEnd, take.freeEnd / grip)", 30, y0 + 36); y0 += 60;
+    const H = 90, fy = y0 + H * 7.2, gk = kaT("give"), tk = kaL("take"), gm = [(gk.anchors.grip[0] + gk.anchors.freeEnd[0]) / 2, (gk.anchors.grip[1] + gk.anchors.freeEnd[1]) / 2];
+    const tm = [(tk.anchors.grip[0] + tk.anchors.freeEnd[0]) / 2, (tk.anchors.grip[1] + tk.anchors.freeEnd[1]) / 2];
+    const xT = 200, xL = xT + (gm[0] + tm[0]) * H;   // her flipped x' = xL - tm[0]*H must equal xT + gm[0]*H  ->  xL = xT + (gm[0] + tm[0]) * H
+    G += dTel({ view: "take", x: xL, y: fy, H, pose: { ground: true }, flip: -1, id: "hoL" }) + drawTalker({ view: "give", x: xT, y: fy, H, pose: { ground: true }, id: "hoT" });
+    G += `<line x1="20" x2="${Wd - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`;
+    const mk = (a, ox, fl) => `<circle cx="${ox + fl * a[0] * H}" cy="${fy - a[1] * H}" r="5" fill="#d33"/>`;
+    G += mk(gk.anchors.grip, xT, 1) + mk(gk.anchors.freeEnd, xT, 1) + mk(tk.anchors.grip, xL, -1) + mk(tk.anchors.freeEnd, xL, -1);
+    G += lab("red dots: both envelope ends of both keys (they should meet in pairs)", 30, fy + 50, 20); y0 = fy + 80; }
+  const Ht2 = Math.ceil(y0 + 10);
+  const svg2 = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}" height="${Ht2}" viewBox="0 0 ${Wd} ${Ht2}"><rect width="${Wd}" height="${Ht2}" fill="${PAPER}"/>${G}</svg>`;
+  const b2 = await chromium.launch(); const pg2 = await b2.newPage({ viewport: { width: Wd, height: Ht2 } });
+  const tmp2 = mkdtempSync(`${tmpdir()}/tt-keys-`) + "/p.html"; writeFileSync(tmp2, `<body style="margin:0">${svg2}</body>`);
+  await pg2.goto("file://" + tmp2, { waitUntil: "load" }); await pg2.screenshot({ path: OUT2 }); await b2.close();
+  execFileSync("python3", ["-I", "-c", "import cv2,sys; i=cv2.imread(sys.argv[1]); h=int(i.shape[0]*1600/i.shape[1]); cv2.imwrite(sys.argv[2], cv2.resize(i,(1600,h),interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 90])", OUT2, OUT2.replace(/\.png$/, ".jpg")]);
+  console.log("wrote", OUT2, Wd + "x" + Ht2);
+}

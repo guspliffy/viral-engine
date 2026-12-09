@@ -13,6 +13,12 @@ code = code.replace(old, "np.uint8([[[%d, %d, %d]]])" % (paper[2], paper[1], pap
 #            flat colour (lapel edge, pocket flap) hold too few pixels for the colour clustering and would be lost or dotted.
 #  keepPaper [parts]  a light cream fill (a white shirt, close to the sheet's paper) is a real fill, not paper: only pure white (the vectoriser's hole colour) is dropped.
 cfgv = json.load(open(sys.argv[1]))["views"][sys.argv[2]]
+#  src       a view may name its own x4 source image (a Codex panel's crop: the action keys and walk phases); then "box" is in that image's px / srcScale
+#            (0,0,w/4,h/4 = the whole crop) and seeds are in its x4 px. Without it the file's top-level "src" (the sheet) is used, as before.
+if cfgv.get("src"):
+    olds = 'img = cv2.imread(cfg["src"])['
+    assert olds in code
+    code = code.replace(olds, 'img = cv2.imread(V.get("src", cfg["src"]))[')
 if cfgv.get("forceInk"):
     oldm = '    lab_ = cv2.medianBlur(lab_, V.get("smoothP", {}).get(n, V.get("smooth", 5)))'
     assert code.count(oldm) == 1

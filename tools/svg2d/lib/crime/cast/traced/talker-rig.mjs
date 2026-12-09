@@ -79,6 +79,66 @@ export const RIG = {
     order: ["backing", "legN", "legF", "bootN", "bootF", "jacket", "handN", "sleeveN", "handF", "sleeveF", "neck", "collar", "tie", "hair", "ear", "face"], colorGroups: {},
   },
 };
+// ---- action keys + walk phases from the Codex panels (talker-actions.png, talker-walk.png; trace/talker-teller-gen.py) ----
+// Joints are in each key's own x4 crop px (jointsPx, read off the traced drawing). Walk phases (walk1 contact, walk2 down, walk3 passing, walk4 up, all profile facing right):
+// one drawing per phase, every limb bone present (legs and arms stay at the drawing's pose 0; arms swing, legs adjust a little); see walkPose in talker.mjs.
+// Other keys (kneel, desk, carry, give) are one piece: head / neck / torso / pelvis bones (turn, nod, blink, talk); give also has the far arm (armF/foreF/handF) with the
+// envelope bound to the hand, so the arm can be adjusted. Set pieces (desk, chair) are not traced (the scene draws them): CONTACTS below says where they touch him.
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const HJ = (nx, chin, H, root, cx = nx) => ({ head: [nx + 0.03 * H, chin + 0.05 * H], neck: [nx, chin + 0.25 * H], chest: [cx, chin + 1.2 * H], root });
+const SKIRT_P = SKIRT(3.4, 2.95, 0.5);
+const WHID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1], ["legN", "hipN", 0.5, 0.1, 0.45], ["legF", "hipF", 0.5, 0.1, 0.45]];
+const PH = {   // per phase: head joints, shoulders / wrists (elbow = the middle), hips / knees / ankles, heel + toe of each shoe
+  walk1: { ...HJ(890, 445, 370, [790, 1480], 850), shoulderN: [650, 730], wristN: [410, 1290], shoulderF: [870, 720], wristF: [1220, 1190],
+    hipN: [720, 1500], kneeN: [500, 1900], ankleN: [300, 2310], hipF: [820, 1500], kneeF: [1060, 1920], ankleF: [1290, 2330],
+    heelN: [105, 2430], toeN: [400, 2525], heelF: [1235, 2490], toeF: [1585, 2330] },
+  walk2: { ...HJ(900, 450, 375, [750, 1480], 840), shoulderN: [640, 740], wristN: [420, 1290], shoulderF: [870, 720], wristF: [1120, 1260],
+    hipN: [700, 1500], kneeN: [515, 1905], ankleN: [330, 2310], hipF: [800, 1500], kneeF: [1210, 1790], ankleF: [1070, 2310],
+    heelN: [100, 2400], toeN: [380, 2470], heelF: [910, 2460], toeF: [1290, 2470] },
+  walk3: { ...HJ(375, 420, 370, [250, 1450], 300), shoulderN: [190, 640], wristN: [210, 1330], shoulderF: [350, 700], wristF: [560, 1290],
+    hipN: [230, 1450], kneeN: [215, 1940], ankleN: [200, 2430], hipF: [290, 1450], kneeF: [690, 1720], ankleF: [330, 2040],
+    heelN: [80, 2560], toeN: [470, 2570], heelF: [290, 2090], toeF: [540, 2300] },
+  walk4: { ...HJ(760, 430, 365, [680, 1450], 700), shoulderN: [560, 650], wristN: [320, 1270], shoulderF: [730, 700], wristF: [1110, 1230],
+    hipN: [630, 1450], kneeN: [410, 1885], ankleN: [190, 2320], hipF: [730, 1450], kneeF: [950, 1860], ankleF: [1180, 2280],
+    heelN: [80, 2430], toeN: [300, 2600], heelF: [1180, 2490], toeF: [1470, 2310] },
+};
+const PORD = {
+  walk1: ["legN", "bootN", "legF", "bootF", "handN", "sleeveN", "jacket", "handF", "sleeveF", "neck", "collar", "tie", "hair", "ear", "face"],
+  walk3: ["legN", "bootN", "legF", "bootF", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"],
+};
+for (const [v, j] of Object.entries(PH)) RIG[v] = {
+  jointsPx: { ...j, elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF) }, bones: B0,
+  bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(TORSO_P), jacket: SKIRT_P, ...LIMBS },
+  hidden: WHID, order: PORD[v] ?? PORD.walk1, colorGroups: {},
+};
+// one-piece keys: head bones + (optionally) one free arm; every other part rides on the torso (upper body) or the pelvis (legs, shoes)
+const UPPER = ["jacket", "sleeveN", "sleeveF", "handN", "handF", "collar", "tie", "folder", "box", "envelope"];
+function oneKey(J, order, { arm, alias } = {}) {
+  const bones = { pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"] };
+  const bind = { ...HEAD([...HEADP, "ear"]), neck: "neck" };
+  for (const n of order) if (UPPER.includes(n)) bind[n] = "torso"; else if (/^(leg|boot)/.test(n)) bind[n] = "pelvis";
+  const joints = { ...J }, hidden = [];
+  if (arm) {   // the free arm: sleeve skinned over arm + forearm, hand and its held prop on the wrist bone
+    Object.assign(bones, { ["arm" + arm]: ["torso", "shoulder" + arm], ["fore" + arm]: ["arm" + arm, "elbow" + arm], ["hand" + arm]: ["fore" + arm, "wrist" + arm] });
+    Object.assign(bind, { ["sleeve" + arm]: ["arm" + arm, "fore" + arm, 0.22], ["hand" + arm]: "hand" + arm });
+    for (const p of ["envelope", "folder"]) if (order.includes(p)) bind[p] = "hand" + arm;
+    joints["elbow" + arm] ??= mid(J["shoulder" + arm], J["wrist" + arm]);
+    hidden.push(["sleeve" + arm, "shoulder" + arm, 0.3, -0.1], ["hand" + arm, "wrist" + arm, 0.2, 0.1]);
+  }
+  return { jointsPx: joints, bones, bind, hidden, order, ...(alias ? { alias: { legN: "leg", bootN: "boot" }, clones: { legF: ["leg", 0], bootF: ["boot", 0] } } : {}), colorGroups: {} };
+}
+RIG.kneel = oneKey(HJ(930, 495, 440, [550, 1500], 800), ["legN", "bootN", "legF", "bootF", "folder", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"]);
+RIG.desk = oneKey(HJ(590, 437, 385, [520, 1450], 540), ["legF", "bootF", "legN", "bootN", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"]);
+RIG.carry = oneKey(HJ(640, 405, 375, [600, 1450], 650), ["legN", "bootN", "legF", "bootF", "jacket", "sleeveN", "box", "handN", "handF", "neck", "collar", "tie", "hair", "ear", "face"]);
+RIG.give = oneKey({ ...HJ(290, 400, 375, [200, 1450], 220), shoulderF: [440, 830], elbowF: [620, 845], wristF: [800, 850] },
+  ["legN", "bootN", "legF", "bootF", "envelope", "handF", "sleeveF", "jacket", "sleeveN", "handN", "neck", "collar", "tie", "hair", "ear", "face"], { arm: "F", alias: true });
+// anchorsPx: where the key meets the SET (not traced: desk, chair are the scene's) or a held prop, points [x, y] in x4 crop px of that key; read them as H from the figure origin with
+// keyInfo(drawTalker, view).anchors (same names as lean / compact): kneel: floor, grip + folderEnd (the folder), handRest (hand on his knee); desk: deskTop (line), handRest (far hand on the desk),
+// seatTop, chairBack, floor; carry: gripN, gripF, boxBottom, boxTop, floor; give: grip + freeEnd + envelope (line; the Teller's take envelope meets freeEnd), floor.
+RIG.kneel.anchorsPx = { floor: [[250, 2105], [1300, 2105]], handRest: [850, 1230], grip: [1700, 1130], folderEnd: [2180, 1230] };
+RIG.desk.anchorsPx = { deskTop: [[720, 1015], [1815, 1015]], handRest: [1300, 985], seatTop: [[150, 1560], [800, 1560]], chairBack: [[110, 850], [190, 1500]], floor: [[60, 2230], [1300, 2230]] };
+RIG.carry.anchorsPx = { gripN: [680, 1250], gripF: [1170, 1230], boxBottom: [[580, 1290], [1200, 1270]], boxTop: [[570, 870], [1200, 860]], floor: [[0, 2625], [1400, 2625]] };
+RIG.give.anchorsPx = { grip: [950, 810], freeEnd: [1310, 765], envelope: [[980, 720], [1320, 810]], floor: [[0, 2625], [1360, 2625]] };
 // close-ups = the sheet's four expression heads (the heads' own traces; origin = the chin, x = the neck's centre line, crown = 1)
 const CLOSE = {
   joints: { root: [0, -0.8], chest: [0, -0.45], neck: [0, -0.12], head: [0, 0.05] },

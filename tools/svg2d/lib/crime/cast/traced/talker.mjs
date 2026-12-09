@@ -5,6 +5,12 @@
 //     view  "tq" (3/4 to screen-right, the acting view; "full" = tq) | "front" | "profile" | "back"  (turnaround; y = floor, x = between his shoes)
 //           "walk" | "sit" | "gesture"  (the sheet's action keys; sit keeps the sheet's chair and table (parts chair, table); gesture = one hand in
 //           the pocket, the other open, palm up)
+//           "kneel" | "desk" | "carry" | "give"  (Codex action panels, talker-actions.png: kneel low, one hand on the knee, the other holds out a FOLDER;
+//           desk rest, seated, far hand flat on the desk top; two-hand carry of a document BOX, walking; envelope give, standing in profile, far arm out with the ENVELOPE)
+//           "walk1".."walk4"  (Codex talker-walk.png: contact, down, passing, up, profile facing right; use walkPose(t) below, it picks the drawing per phase)
+//           Set pieces (desk, chair, shelf) are NOT drawn by these keys (the scene draws them): CONTACTS_PX / contactsH(view) says where they touch him, in H from his origin
+//           (x = the key's centre line, y = his lowest sole). Held props are parts of the figure: folder (kneel), box (carry), envelope (give; its free end = contactsH("give").envelopeFree,
+//           the grip under the hand = .envelopeGrip: meet the Teller's take envelope there). A drawing facing right; flip -1 faces left.
 //           "close" (head + shoulders, y = the chin; "head" = the neutral close-up)
 //     H     head height px (crown to chin in the 3/4 view). Full figure ~6.65 H tall. The walk and gesture keys are drawn smaller in the sheet:
 //           their H is their own head size (the figure is as tall as the turnaround's at the same H).
@@ -19,14 +25,23 @@
 // Parts: legN/legF (trousers), bootN/bootF (shoes; trace_vt and actor.mjs call the shoe part "boot"), jacket (hem follows the thighs), sleeveN/F (with the
 // shirt cuff), handN/F, collar (shirt), tie, neck, hair, ear (earN/earF front and back), face (skin, eyes, brows, mouth). Limbs are logged for armcheck / legcheck.
 import { makeActor } from "../../../folklore/cast/actor.mjs";
+import { keyInfo, makeWalk } from "./lean.mjs";
 import { RIG, EXPR } from "./talker-rig.mjs";
-export { EXPR };
+export { EXPR, keyInfo };
 export const drawTalker = makeActor({ dir: new URL("../trace/talker-body/", import.meta.url), RIG, EXPR, name: "talker" });
+// a key's origin, Hpx, joints and set / prop anchors in H from the figure origin (x right, y up): keyAnchors("give").anchors.freeEnd ...
+export const keyAnchors = (view) => keyInfo(drawTalker, view);
 const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
-export function walkPose(t, extra = {}) {
-  // Only what is clean: the sheet's walk key itself (ground on the shoe, a small body bob). Bending this one key into the passing and
-  // contact phases tears the jacket / waist and the swinging arm opens holes (thick trousers, one drawing), so the cycle waits for the
-  // Codex 4-key walk panel, traced as walk1..walk4 and picked per phase with pose.view (actor.mjs).
-  return { ground: true, torso: 0.8 * syc(2 * t), ...extra };
-}
-export const WALK = { stride: 2.0, cycle: 4.0 };
+// walk cycle = limited animation from the four panel drawings walk1..walk4 (contact, down, passing, up; profile facing right), the same call as lean / compact:
+//   walkPose(t, { step, plant }) -> { view, at, phase }: t = steps walked (1 = the 4 drawings once); pose: { ...walkPose(t), ground: true }, view "walk1" (any); the scene moves x by
+//   step * t * H px (default step = walkPose.step, the natural step in H). plant (default) shifts the drawing back by `at` so the planted shoe (heel on contact / down / passing, toe on the
+//   up key) stands still while its drawing is held. The arms are rigged: swing them yourself (armN +, armF -, deg) or use armSwing(t) below.
+export const walkPose = makeWalk(drawTalker, { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" });
+export const WALK = { stride: walkPose.step, cycle: 2 * walkPose.step };   // H per step / per two steps
+// arm counter-swing as Papa's (folklore papa.mjs): the drawings show the near arm back and the far arm forward; over the second step the arms swap (full at phase 5 of 8).
+// t = steps walked; returns { armN, foreN, armF, foreF } in deg to spread into the pose
+const SWING = [0, 0, 0, 0.2, 0.6, 1, 0.8, 0.4];
+// (scaled 0.65, and 0.3 on the passing drawing where both arms hang side by side: the traced sleeves open holes at full Papa amplitude)
+export function armSwing(t, amp = 1) { const u = SWING[Math.floor((((t / 2) % 1) + 1) % 1 * 8 + 1e-6) % 8] * amp * (walkPose(t).view === "walk3" ? 0.3 : 0.65); return { armN: 26 * u, foreN: 4 * u, armF: -22 * u, foreF: -4 * u }; }
+// the old single walk key (the sheet's own, "walk") stays as it was: one drawing held, a small bob
+export function walkKeyPose(t, extra = {}) { return { ground: true, torso: 0.8 * syc(2 * t), ...extra }; }
