@@ -48,7 +48,7 @@ for (const k of Object.keys(FIG)) {
   pairRow(F, `${F.name} turnaround: the sheet (top) and the coded ${F.name} (bottom), same scale`, F.turn, 1.6, 200);
   pairRow(F, `${F.name} action keys from the sheet (walk, sit, gesture)`, F.keys, 2.0, 160);
   pairRow(F, `${F.name} expressions: the sheet's four heads`, F.close, 2.1, 120);
-  g += label(`${F.name} walk cycle phases (the walk key bent: see notes) and acting on the rig: blink, talk, look down, head tilt`, 30, Y + 40); Y += 60;
+  g += label(`${F.name} walk key held (the 4-key walk comes from the Codex panel) and acting on the rig: blink, talk, look down, head tilt`, 30, Y + 40); Y += 60;
   { const H = 62, fy = Y + H * 7.0;
     for (let i = 0; i < 4; i++) g += F.draw({ view: "walk", x: 140 + i * 230, y: fy, H, pose: F.walk(i / 4), id: F.name + "w" + i }) + label("walk " + i / 4, 90 + i * 230, fy + 30, 18);
     const acts = [["tq", { ground: true, blink: 1 }, "blink"], ["tq", { ground: true, mouth: 0.8, head: 3 }, "talk"], ["tq", { ground: true, neck: -8, head: -12, torso: -3 }, "look down"], ["front", { ground: true, head: 7, neck: 3 }, "tilt"]];

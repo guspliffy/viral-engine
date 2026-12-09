@@ -14,7 +14,7 @@
 //     expr  close-up only: "neutral" | "amused" | "concerned" | "speaking" (the sheet's four heads, in the sheet's order; speaking = the open mouth)
 //     flip  -1 mirrors (faces screen-left)
 //     look  { colors: { vest|sleeve|collar|band|leg|skin: "#rrggbb" }, body: { w, h }, head: another actor } (actor.mjs)
-//   walkPose(t) -> pose for the walk key at cycle phase t (0..1, t = 0 is the sheet drawing); WALK.stride = H per half cycle
+//   walkPose(t) -> pose for the walk key (held, small bob: see the note at the function); WALK.stride = H per half cycle
 // Parts: legN/legF (trousers), bootN/bootF (flat shoes with the bare ankle; trace_vt and actor.mjs call the shoe part "boot"), vest, band (waist band), sleeveN/F (blouse
 // sleeve with the cuff), handN/F, collar (blouse), neck, hair, ear (earN/earF front), earring (earringN/F front), face. Hips pivot at the waist. Limbs are logged for armcheck / legcheck.
 import { makeActor } from "../../../folklore/cast/actor.mjs";
@@ -23,12 +23,9 @@ export { EXPR };
 export const drawTeller = makeActor({ dir: new URL("../trace/teller-body/", import.meta.url), RIG, EXPR, name: "teller" });
 const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
 export function walkPose(t, extra = {}) {
-  // key: back (N) leg -18 deg behind the vertical, front (F) leg 16 deg ahead with the heel down; at t = 0.5 they swap, so legs, shoes and arms mirror
-  // (equal strides). The passing leg lifts with the knee bent; the foot follows its own absolute angle (foot = target - thigh - shin).
-  const u = (1 - cyc(t)) / 2, lN = Math.max(0, syc(t)), lF = Math.max(0, -syc(t));
-  const thN = 34 * u + 28 * lN, shN = -58 * lN, thF = -34 * u + 28 * lF, shF = -58 * lF;
-  const aN = 31 * u * (1 - 0.7 * lN), aF = -31 * u;
-  return { ground: true, thighN: thN, shinN: shN, footN: aN - thN - shN, thighF: thF, shinF: shF, footF: aF - thF - shF,
-    armN: 42 * u, foreN: 8 * u, armF: -42 * u, foreF: -8 * u, torso: 1.2 * syc(2 * t), ...extra };
+  // Only what is clean: the sheet's walk key itself (ground on the shoe, a small body bob). Bending this one key into the passing and
+  // contact phases tears the jacket / waist and the swinging arm opens holes (thick trousers, one drawing), so the cycle waits for the
+  // Codex 4-key walk panel, traced as walk1..walk4 and picked per phase with pose.view (actor.mjs).
+  return { ground: true, torso: 0.8 * syc(2 * t), ...extra };
 }
 export const WALK = { stride: 2.0, cycle: 4.0 };
