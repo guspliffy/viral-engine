@@ -1,0 +1,74 @@
+# Writes isla-seeds.json (box + seeds per view of sheet B1-b, x4 crop px, seedScale 4). Run: python3 isla-seeds-gen.py
+import json
+SRC = "/mnt/project-files/base-folklore/sheets/kelpie/prep/B1-b-x4-paper.png"   # paper recoloured by bigkids-prep.py
+COMMON = {"seedScale": 4, "inkL": 14, "lineGrow": 0, "freckles": False,
+  "smoothP": {k: v for k, v in {"legN": 7, "legF": 7, "leg": 7, "bootN": 7, "bootF": 7, "boot": 7, "face": 3, "ear": 3, "earN": 3, "earF": 3, "hair": 3,
+    "handN": 7, "handF": 7, "hand": 7, "cap": 5, "braidN": 5, "braidF": 5, "braid": 5}.items()},
+  "K": {"cap": 6, "hair": 6, "jumper": 5, "sleeveN": 4, "sleeveF": 4, "sleeve": 4, "legN": 4, "legF": 4, "leg": 4, "bootN": 4, "bootF": 4, "boot": 4,
+        "handN": 3, "handF": 3, "hand": 3, "collar": 4, "neck": 4, "face": 4, "braidN": 4, "braidF": 4, "braid": 4},
+  "open": {"jumper": 9}}
+ORDER = ["legN", "legF", "bootN", "bootF", "jumper", "sleeveN", "sleeveF", "handN", "handF", "neck", "collar", "braidN", "braidF", "cap", "hair", "earN", "earF", "ear", "face"]
+ORDER1 = ["leg", "boot", "jumper", "neck", "collar", "hand", "sleeve", "braid", "cap", "hair", "ear", "face"]
+V = {}
+def view(name, box, seeds, **kw):
+    d = {"box": box, **COMMON, **kw}; d["seeds"] = seeds
+    d["order"] = kw.pop("order", None) or [o for o in (ORDER1 if "boot" in seeds else ORDER) if o in seeds]
+    V[name] = d
+UNDER = {"jumper": ["sleeveF", "sleeveN", "handF", "handN", "braidF", "braidN"], "collar": ["braidF", "braidN"]}
+view("front", [200, 15, 385, 410], {
+  "cap": [[300, 90], [210, 170], [430, 170]], "hair": [[230, 230], [500, 260], [330, 130]], "face": [[340, 250], [340, 340], [410, 260], [430, 320], [270, 260], [250, 320]],
+  "earN": [[240, 310]], "earF": [[480, 310]], "braidN": [[225, 420], [170, 470], [150, 490]], "braidF": [[480, 420], [540, 470], [590, 490]],
+  "neck": [[340, 422]], "collar": [[300, 470], [420, 470]],
+  "jumper": [[330, 600], [240, 780], [450, 780], [300, 950], [430, 950], [350, 560]],
+  "sleeveN": [[200, 650], [200, 760], [200, 870]], "sleeveF": [[540, 650], [540, 760], [540, 870]],
+  "handN": [[190, 950]], "handF": [[560, 950]], "legN": [[300, 1100], [300, 1250]], "legF": [[450, 1100], [450, 1250]],
+  "bootN": [[250, 1350], [200, 1450]], "bootF": [[450, 1350], [520, 1450]]},
+  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"])
+view("tq", [525, 15, 680, 410], {
+  "cap": [[140, 270], [275, 110], [400, 130]], "hair": [[350, 170], [254, 233], [206, 357]], "face": [[412, 275], [380, 330]], "ear": [[220, 302]],
+  "braidN": [[100, 480], [150, 420]], "braidF": [[440, 430], [490, 470]], "neck": [[330, 426]], "collar": [[302, 453], [371, 467]],
+  "jumper": [[330, 687], [275, 893], [330, 960], [412, 755]],
+  "sleeveN": [[150, 742], [137, 824], [165, 851]], "sleeveF": [[460, 742], [467, 858]], "handN": [[165, 947]], "handF": [[474, 934]],
+  "legN": [[250, 1100], [213, 1236]], "legF": [[371, 1167], [364, 1263]],
+  "bootN": [[206, 1373], [206, 1470]], "bootF": [[371, 1373], [467, 1456]]},
+  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"])
+view("profile", [830, 15, 985, 410], {
+  "cap": [[206, 137], [300, 82], [137, 275]], "hair": [[330, 200], [300, 270]], "face": [[440, 275], [412, 371]], "ear": [[288, 300]],
+  "braid": [[150, 430], [100, 480]], "neck": [[309, 398]], "collar": [[316, 460]], "jumper": [[302, 824], [220, 907], [344, 948]],
+  "sleeve": [[289, 824], [289, 866]], "hand": [[295, 948]], "leg": [[289, 1168], [295, 1264]], "boot": [[275, 1374], [398, 1443]]},
+  under={"jumper": ["sleeve", "hand", "braid"], "collar": ["braid"]}, backing=["neck", "collar", "jumper"])
+view("back", [1140, 15, 1305, 410], Hpx=341, seeds={
+  "cap": [[330, 100], [250, 250], [420, 250]], "hair": [[300, 400], [380, 400]], "braidN": [[170, 410], [110, 470]], "braidF": [[460, 410], [520, 470]],
+  "neck": [[330, 420]], "collar": [[300, 460], [380, 460]], "jumper": [[330, 600], [240, 800], [430, 800], [300, 950], [400, 950]],
+  "sleeveN": [[130, 700], [110, 850]], "sleeveF": [[540, 700], [560, 850]], "handN": [[130, 940]], "handF": [[550, 940]],
+  "legN": [[230, 1100], [230, 1250]], "legF": [[390, 1100], [390, 1250]], "bootN": [[200, 1350], [150, 1450]], "bootF": [[400, 1350], [470, 1450]]},
+  under=UNDER, underRow=["jumper"], backing=["neck", "collar", "jumper"])
+view("clap", [285, 410, 450, 740], {
+  "cap": [[160, 120], [300, 50], [250, 200]], "hair": [[300, 100], [220, 230]], "face": [[350, 190], [320, 260]], "ear": [[200, 190]],
+  "braid": [[150, 330], [100, 350]], "neck": [[300, 290]], "collar": [[300, 310]],
+  "jumper": [[260, 600], [340, 650], [240, 740]], "sleeveN": [[260, 440], [300, 480]], "sleeveF": [[440, 510], [430, 480]],
+  "handN": [[400, 340]], "handF": [[460, 340]], "legN": [[220, 900], [190, 1000]], "legF": [[360, 900], [370, 1000]],
+  "bootN": [[150, 1130], [130, 1220]], "bootF": [[380, 1130], [450, 1210]]},
+  under={"jumper": ["sleeveN", "sleeveF", "handN", "handF"], "collar": ["braid"]}, backing=["neck", "collar", "jumper"])
+RUN_UNDER = {"jumper": ["sleeveN", "sleeveF", "handN", "handF"]}
+view("runA", [645, 410, 840, 740], Hpx=315, seeds={
+  "cap": [[400, 100], [300, 200], [480, 200], [400, 230]], "hair": [[330, 255], [470, 255]], "braidN": [[200, 275], [260, 285]], "braidF": [[500, 275], [560, 300]],
+  "collar": [[330, 300], [420, 300]], "jumper": [[400, 420], [330, 500], [300, 600], [260, 680], [420, 640]],
+  "sleeveN": [[180, 420], [120, 480]], "sleeveF": [[520, 420], [570, 480]], "handN": [[110, 570]], "handF": [[570, 360]],
+  "legN": [[330, 700], [310, 900]], "legF": [[430, 720], [400, 780]], "bootN": [[290, 1180], [250, 1250]], "bootF": [[430, 780], [500, 850], [520, 930]]},
+  under=RUN_UNDER, underRow=["jumper"], backing=["collar", "jumper"])
+view("runB", [1040, 410, 1225, 740], Hpx=315, seeds={
+  "cap": [[380, 100], [280, 200], [460, 200]], "hair": [[320, 260], [430, 260]], "braidN": [[170, 270], [240, 290]], "braidF": [[470, 290], [520, 300]],
+  "collar": [[330, 300], [380, 305]], "jumper": [[380, 420], [300, 550], [330, 680], [400, 640]],
+  "sleeveN": [[180, 370], [110, 440]], "sleeveF": [[460, 400], [530, 440]], "handN": [[80, 570]], "handF": [[540, 370]],
+  "legN": [[250, 680], [250, 790]], "legF": [[380, 740], [370, 900], [370, 1000]], "bootN": [[150, 770], [130, 860], [160, 880]], "bootF": [[380, 1100], [380, 1200]]},
+  under=RUN_UNDER, underRow=["jumper"], backing=["collar", "jumper"])
+def head(name, box, hair, ear, braidN, braidF, nk=(540, 720)):
+    view(name, box, {"cap": [[300, 200], [500, 150], [700, 120], [200, 450]], "hair": hair, "face": [[600, 450], [700, 600], [500, 500]], "ear": [ear],
+      "braidN": braidN, "braidF": braidF, "neck": [list(nk)], "collar": [[450, 830], [650, 860]], "jumper": [[500, 1000], [400, 1050], [700, 1020]]},
+      under={"collar": ["braidN", "braidF"], "jumper": ["braidN", "braidF"]}, backing=["neck", "collar", "jumper"], order=ORDER)
+head("p1", [170, 735, 405, 1015], [[450, 250], [390, 420], [300, 600], [815, 290]], [340, 520], [[250, 730], [150, 830]], [[740, 730], [800, 830]])
+head("p2", [485, 735, 710, 1015], [[450, 250], [390, 420], [300, 600], [800, 300]], [340, 520], [[240, 730], [120, 850]], [[720, 740], [800, 830]])
+head("p3", [795, 735, 1015, 1015], [[450, 250], [370, 420], [270, 600], [770, 250]], [320, 520], [[200, 730], [90, 840]], [[700, 740], [780, 830]], (520, 720))
+head("p4", [1100, 735, 1325, 1015], [[450, 250], [390, 420], [290, 600], [790, 300]], [340, 520], [[250, 730], [150, 830]], [[730, 740], [800, 830]])
+json.dump({"sheet": "/mnt/project-files/base-folklore/sheets/kelpie/B1-b.png", "src": SRC, "srcScale": 4, "views": V}, open("isla-seeds.json", "w"), indent=0)

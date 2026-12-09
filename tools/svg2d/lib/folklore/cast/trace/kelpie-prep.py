@@ -1,0 +1,150 @@
+# Kelpie sheet K1-f: prep steps for trace_vt.py (one-off helper, no edit of the tracer).
+#   python3 kelpie-prep.py paper                 recolour the sheet's warm paper (254,226,195) to the tracer's (250,237,224)
+#   python3 kelpie-prep.py grid <view> <out.png>  the view's box with a labelled grid in SHEET px (look at it, read stroke points)
+#   python3 kelpie-prep.py seeds                 kelpie-strokes.json (hand strokes in sheet px) + auto weed/mane/tail -> kelpie-seeds.json
+# Strokes: the sheet draws the hide as one mass (no lines between FORE / BARREL / HIND / neck / legs), so each part is
+# marked by a short polyline inside it; trace_vt.py splits the shared region between the strokes' points (watershed).
+import cv2, numpy as np, json, sys, os
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = "/mnt/project-files/base-folklore/sheets/kelpie/K1-f-x4.png"
+PREP = "/mnt/project-files/base-folklore/kelpie-cast/K1-f-x4-prep.png"
+BOX = {"stand": [30, 10, 490, 430], "bowl": [485, 120, 1000, 430], "half": [1000, 70, 1500, 430],
+       "tq": [20, 450, 460, 985], "tqhalf": [495, 495, 1005, 985], "front": [1085, 455, 1405, 985]}
+cmd = sys.argv[1]
+if cmd == "paper":
+    im = cv2.imread(SRC); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32)
+    p = cv2.cvtColor(np.uint8([[[195, 226, 254]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
+    m = np.linalg.norm(lab - p, axis=2) < 12
+    im[m] = (224, 237, 250); os.makedirs(os.path.dirname(PREP), exist_ok=True); cv2.imwrite(PREP, im); print("wrote", PREP, m.mean())
+elif cmd == "grid":
+    v = sys.argv[2]; x0, y0, x1, y1 = BOX[v]; im = cv2.imread(PREP if os.path.exists(PREP) else SRC)[y0 * 4:y1 * 4, x0 * 4:x1 * 4]
+    s = min(1180 / (x1 - x0), 1180 / (y1 - y0)); im = cv2.resize(im, None, fx=s / 4, fy=s / 4, interpolation=cv2.INTER_AREA)
+    for X in range((x0 // 25 + 1) * 25, x1, 25):
+        u = int((X - x0) * s); cv2.line(im, (u, 0), (u, im.shape[0]), (255, 255, 255) if X % 100 == 0 else (150, 150, 150), 1)
+        if X % 50 == 0: cv2.putText(im, str(X), (u + 2, 12), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
+    for Y in range((y0 // 25 + 1) * 25, y1, 25):
+        w = int((Y - y0) * s); cv2.line(im, (0, w), (im.shape[1], w), (255, 255, 255) if Y % 100 == 0 else (150, 150, 150), 1)
+        if Y % 50 == 0: cv2.putText(im, str(Y), (2, w - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
+    cv2.imwrite(sys.argv[3], im); print(im.shape)
+elif cmd == "seeds":
+    # hand strokes (points along the inside of each part): unit "sheet" = sheet px, "grid" = the `grid` picture's px
+    S = lambda **k: k
+    ST = {
+      "stand": dict(unit="sheet", Hpx=187, tail=5, mane=7, strokes=dict(
+        head=[[(425, 60), (450, 95), (462, 110)]], earN=[[(421, 36)]], earF=[[(436, 42)]],
+        neck=[[(385, 70), (383, 100), (378, 128)]],
+        fore=[[(362, 195), (368, 222), (380, 175), (390, 200)]],
+        barrel=[[(240, 190), (280, 200), (320, 195), (290, 215)]],
+        hind=[[(160, 192), (185, 200), (200, 185)]],
+        legHN=[[(168, 236), (158, 252), (148, 272), (138, 292), (127, 305), (125, 350), (125, 375)]],
+        legHF=[[(215, 255), (200, 300), (195, 340), (196, 372)]],
+        legFN=[[(372, 245), (372, 300), (372, 360), (372, 380)]],
+        legFF=[[(348, 265), (347, 300), (345, 360), (345, 380)]],
+        bootHN=[[(133, 402), (138, 408)]], bootHF=[[(205, 402)]], bootFF=[[(346, 402)]], bootFN=[[(385, 403)]])),
+      "bowl": dict(unit="sheet", Hpx=187, tail=5, mane=7, strokes=dict(
+        head=[[(934, 299), (956, 316), (974, 338)]], earN=[[(934, 264)]], earF=[[(945, 266)]],
+        neck=[[(843, 284), (878, 275), (908, 268)]],
+        fore=[[(764, 295), (790, 308), (775, 330)]],
+        barrel=[[(677, 220), (712, 264), (738, 295)]],
+        hind=[[(600, 200), (610, 240), (640, 200), (650, 250)]],
+        legHN=[[(602, 300), (595, 330), (596, 360), (598, 380)]],
+        legHF=[[(645, 320), (650, 350), (655, 375)]],
+        legFN=[[(745, 375), (800, 385), (860, 395), (760, 408), (790, 408), (810, 405)]],
+        legFF=[[(800, 365), (840, 372), (865, 382)]],
+        bootHN=[[(610, 408)]], bootHF=[[(665, 403)]], bootFN=[[(708, 408)]], bootFF=[[(835, 400)]])),
+      "half": dict(unit="sheet", Hpx=187, tail=5, mane=7, strokes=dict(
+        head=[[(1441, 206), (1458, 231), (1470, 252)]], earN=[[(1447, 178)]], earF=[[(1460, 176)]],
+        neck=[[(1364, 210), (1398, 197), (1419, 193)]],
+        fore=[[(1322, 231), (1339, 265), (1313, 299)]],
+        barrel=[[(1203, 231), (1237, 261), (1275, 269)]],
+        hind=[[(1125, 215), (1130, 245), (1160, 205)]],
+        legHN=[[(1102, 307), (1100, 345), (1104, 380)]],
+        legHF=[[(1165, 286), (1148, 316), (1157, 345), (1168, 372)]],
+        legFN=[[(1275, 333), (1297, 367), (1311, 396), (1275, 400), (1254, 405)]],
+        legFF=[[(1360, 282), (1381, 286), (1392, 333), (1396, 367), (1396, 378)]],
+        bootHN=[[(1115, 405)]], bootHF=[[(1182, 404)]], bootFN=[[(1220, 403)]], bootFF=[[(1405, 404)]])),
+      "tq": dict(unit="sheet", Hpx=243, tail=5, mane=7, strokes=dict(
+        head=[[(425, 545), (430, 575), (436, 595), (401, 563)]], earN=[[(408, 504)]], earF=[[(428, 509)]],
+        neck=[[(365, 554), (355, 600), (351, 645)]],
+        fore=[[(350, 692), (380, 702), (375, 742), (340, 737)]],
+        barrel=[[(201, 695), (238, 704), (274, 713)]],
+        hind=[[(170, 686), (176, 700), (190, 665)]],
+        legHN=[[(192, 735), (170, 767), (147, 808), (136, 849), (133, 899)]],
+        legHF=[[(233, 740), (219, 785), (206, 817), (213, 858), (219, 899)]],
+        legFN=[[(328, 749), (326, 795), (319, 840), (317, 885)]],
+        legFF=[[(374, 745), (374, 795), (369, 840), (374, 885)]],
+        bootHN=[[(134, 955)]], bootHF=[[(228, 948)]], bootFN=[[(325, 958)]], bootFF=[[(384, 955)]])),
+      "tqhalf": dict(unit="grid", box=[495, 495, 1005, 985], s=2.3137, Hpx=243, tail=5, mane=7, strokes=dict(
+        head=[[(1060, 250), (1095, 320), (1125, 395)]], earN=[[(1075, 185)]], earF=[[(1125, 190)]],
+        neck=[[(880, 330), (930, 280), (975, 260)]],
+        fore=[[(830, 450), (900, 520), (890, 600), (800, 580)]],
+        barrel=[[(560, 540), (640, 570), (720, 560), (760, 520)]],
+        hind=[[(350, 520), (370, 600), (420, 480), (420, 560)]],
+        legHN=[[(390, 670), (320, 730), (290, 800), (268, 900), (262, 980)]],
+        legHF=[[(490, 620), (450, 700), (430, 780), (450, 850), (465, 930)]],
+        legFN=[[(660, 640), (700, 760), (750, 900), (790, 990), (760, 1040), (700, 1040), (640, 1035)]],
+        legFF=[[(870, 690), (950, 620), (1010, 625), (1020, 740), (1020, 840), (1020, 930), (1025, 980)]],
+        bootHN=[[(275, 1070)]], bootHF=[[(495, 1010)]], bootFN=[[(560, 1045)]], bootFF=[[(1045, 1045)]])),
+      "front": dict(unit="grid", box=[1085, 455, 1405, 985], s=2.2264, Hpx=247, tail=5, mane=7, strokes=dict(
+        head=[[(565, 150), (565, 250), (570, 300), (535, 200), (610, 200)]], earN=[[(540, 75)]], earF=[[(605, 75)]],
+        neck=[[(560, 400), (555, 450)]],
+        fore=[[(490, 580), (570, 600), (640, 580), (560, 650)]],
+        barrel=[[(400, 480), (410, 560), (400, 620)]],
+        hind=[[(320, 520), (330, 620), (330, 690)]],
+        legHN=[[(350, 700), (345, 780), (335, 880), (320, 980)]],
+        legHF=[[(440, 700), (435, 760), (425, 850), (430, 960)]],
+        legFN=[[(495, 700), (495, 800), (505, 900), (500, 1000)]],
+        legFF=[[(600, 700), (595, 800), (600, 900), (610, 990)]],
+        bootHN=[[(310, 1095)]], bootHF=[[(435, 1080)]], bootFN=[[(505, 1130)]], bootFF=[[(610, 1125)]])),
+    }
+    INKL = 12
+    out = {"sheet": SRC, "src": PREP, "srcScale": 4, "limbMax": 6.0, "views": {}}
+    ORDER = ["tail", "mane", "legHF", "bootHF", "legFF", "bootFF", "hind", "barrel", "neck", "fore", "legHN", "bootHN", "legFN", "bootFN", "weed", "earF", "earN", "head"]
+    for v, C in ST.items():
+        x0, y0, x1, y1 = BOX[v]; s = C.get("s", 1)
+        cv = lambda p: ((p[0] - x0) * 4, (p[1] - y0) * 4) if C["unit"] == "sheet" else (p[0] * 4 / s, p[1] * 4 / s)
+        seeds = {}
+        for n, strokes in C["strokes"].items():
+            pts = []
+            for st in strokes:
+                q = [cv(p) for p in st]
+                for a, b in zip(q, q[1:] or [q[0]]):
+                    k = max(1, int(np.hypot(b[0] - a[0], b[1] - a[1]) / 16))
+                    pts += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+                pts.append(q[-1])
+            seeds[n] = [[round(x), round(y)] for x, y in pts]
+        # auto: olive regions (weed tufts, mane blades, tail blades) between the ink lines
+        im = cv2.imread(PREP)[y0 * 4:y1 * 4, x0 * 4:x1 * 4]
+        lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32); L = lab[..., 0] * 100 / 255
+        bgc = cv2.cvtColor(np.uint8([[[0xe0, 0xed, 0xfa]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
+        bg = np.linalg.norm(lab - bgc, axis=2) < 16; ink = (L < INKL) & ~bg
+        n_, comp = cv2.connectedComponents((~ink & ~bg).astype(np.uint8), connectivity=4)
+        hoofs = {n[4:]: np.mean(seeds[n], 0) for n in seeds if n.startswith("boot")}
+        hindX = np.mean(seeds["hind"], 0)[0]; hX = np.mean(seeds["head"], 0)[0]
+        regs = []
+        for r in range(1, n_):
+            m = comp == r; a = m.sum()
+            if a < 400: continue
+            col = im[m].mean(0)   # BGR
+            if not (col[2] - col[0] > 14 and col[1] - col[0] > 14): continue   # olive: B well under R and G
+            d = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5); y_, x_ = np.unravel_index(d.argmax(), d.shape)
+            ys, xs = np.nonzero(m); regs.append(dict(r=r, a=a, c=(xs.mean(), ys.mean()), p=(int(x_), int(y_))))
+        tailR, maneR = [], []
+        for g in regs:
+            nh = min(hoofs, key=lambda k: np.hypot(*(np.array(g["c"]) - hoofs[k])))
+            if np.hypot(*(np.array(g["c"]) - hoofs[nh])) < 190 and g["a"] < 30000: seeds.setdefault("weed" + nh, []).append(list(g["p"])); continue
+            (tailR if g["c"][0] < hindX else maneR).append(g)
+        for nm, R_, N in (("tail", tailR, C["tail"]), ("mane", maneR, C["mane"])):
+            big = sorted(sorted(R_, key=lambda g: -g["a"])[:N], key=lambda g: g["c"][1])
+            for i, g in enumerate(big): seeds[f"{nm}{i + 1}"] = [list(g["p"])]
+            for g in R_:
+                if g not in big:
+                    j = min(range(len(big)), key=lambda i: np.hypot(*(np.array(g["c"]) - big[i]["c"]))); seeds[f"{nm}{j + 1}"].append(list(g["p"]))
+            print(v, nm, len(R_), "regions ->", len(big), "blades")
+        names = list(seeds); rank = [n for o in ORDER for n in sorted(names) if n.startswith(o)]
+        # a hoof tuft ("weedXX") is a green region claimed by one part: drawn in front of its leg
+        out["views"][v] = {"box": [x0, y0, x1, y1], "seedScale": 4, "inkL": INKL, "Hpx": C["Hpx"], "cx": 2 * (x1 - x0), "freckles": False,
+                           "lineGrow": 1, "seeds": seeds, "order": rank, "Kdef": 5, "K": {"legHF": 3, "legFF": 3, "bootFN": 3, "bootFF": 3, "bootHN": 3, "bootHF": 3},
+                           "clipTop": 0}
+    json.dump(out, open(os.path.join(HERE, "kelpie-seeds.json"), "w"), indent=0)
+    print("wrote kelpie-seeds.json")
