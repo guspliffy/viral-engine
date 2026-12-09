@@ -11,6 +11,7 @@
 //   L.shape(m, pts2, fill, o)   a polygon on a plane: m(u, v) -> world point
 //   L.halo(p, rM, col, op, mult)   screen-blended glow;  L.wash(pts3, col, op, feather)   feathered light patch (blurred)
 //   L.shadow(p, rx, rz, op)   contact shadow ellipse on the floor;  L.rain(t, o)   L.ripples(t, pts)   wet-street helpers
+//   L.ashlar(m, u0, u1, v0, v1, rowH, blockW, seed, mat, { back, op })   irregular stone block joints (hash-seeded, not a perfect grid)
 //   L.c(col, depth, back, emit)   colour after air mix and night multiply;  L.depth(p)
 // back: 0 action plane / foreground, "back" interior back layer (25 % toward AIR_IN), "out" outside a window (55 %),
 //   "mid" street middle (35 % toward HAZE), "far" far buildings (65 %).  Insert cams (K.insert): the backdrop loses its lines
@@ -74,7 +75,7 @@ export function kit(K, o = {}) {
   L.c = (col, d, back = 0, emit = false) => {
     let c = col;
     if (back) { const f = back === "back" ? clamp(0.35 + (d - d0) / 4, 0.35, 1) : 1; c = mix(c, airCol[back] ?? AIR_IN, (airMix[back] ?? 0.25) * f); }
-    if (ins && d > d0 + 0.9 && back !== "fg") c = mix(c, AIR_IN, 0.4);
+    if (ins && d > d0 + 0.9 && back !== "fg") c = mix(c, o.haze ? mix(o.haze, "#c4c9d2", 0.3) : AIR_IN, o.haze ? 0.25 : 0.4);   // inserts: the backdrop loses contrast toward the air (blue-grey in the street)
     if (night && !emit) c = mulc(c, NIGHT_MUL, night);
     return c;
   };
@@ -166,9 +167,9 @@ export function kit(K, o = {}) {
   // ---- weather ----
   // rain: two depths of thin slanted lines, deterministic from t. near 0.40 / far 0.20, 10 deg off vertical (CHECK 12). screen space.
   L.rain = (t, o2 = {}) => {
-    const { nNear = 70, nFar = 150, slant = Math.tan(10 * Math.PI / 180), mask = null } = o2, H = 1920, W = 1080;
+    const { nNear = 90, nFar = 230, slant = -Math.tan(10 * Math.PI / 180), mask = null } = o2, H = 1920, W = 1080;
     let near = "", far = "";
-    const drop = (i, len, sp, seed) => { const ph = h1(i, seed) * (H + len) + t * sp, y = ((ph % (H + len)) + (H + len)) % (H + len) - len, x = h1(i, seed, 3) * (W + H * slant) - (y + len / 2) * slant * 0.5 - 60; return `M${d2(x)},${d2(y)}l${d2(len * slant)},${d2(len)}`; };
+    const drop = (i, len, sp, seed) => { const ph = h1(i, seed) * (H + len) + t * sp, y = ((ph % (H + len)) + (H + len)) % (H + len) - len, x = h1(i, seed, 3) * (W + 120) - 60; return `M${d2(x)},${d2(y)}l${d2(len * slant)},${d2(len)}`; };
     for (let i = 0; i < nNear; i++) near += drop(i, 120 + h1(i, 7) * 60, 2600 + h1(i, 9) * 600, 1);
     for (let i = 0; i < nFar; i++) far += drop(i, 45 + h1(i, 7) * 25, 1300 + h1(i, 9) * 300, 2);
     return `<g${mask ? ` clip-path="url(#${mask})"` : ""} fill="none" stroke-linecap="round"><path d="${far}" stroke="#dfe6ea" stroke-width="1" stroke-opacity="0.2"/><path d="${near}" stroke="#eef2f4" stroke-width="2" stroke-opacity="0.4"/></g>`;
@@ -180,6 +181,18 @@ export function kit(K, o = {}) {
       const per = 0.4, tt = t + h1(i, 5) * per * 3, cyc = Math.floor(tt / per), ph = (tt / per) - cyc, p = [x0 + h1(i, cyc, 1) * (x1 - x0), 0.004, z0 + h1(i, cyc, 2) * (z1 - z0)];
       const pts = circ3(p, [1, 0, 0], [0, 0, 1], maxR * (0.2 + ph), 18), q = P3(K, pts.map(fm)); if (!q) continue;
       s += `<path d="${path(q)}" fill="none" stroke="#dfe6ea" stroke-width="${n(1.4 * (1 - ph) + 0.4)}" stroke-opacity="${n(0.7 * (1 - ph))}"/>`;
+    }
+    return s;
+  };
+  // stone joints: rows of height rh, joints every bw (+-20 %, hash-seeded, staggered), thin lines in the material's joint colour; slightly varied
+  // opacity and a hair of wobble so the wall is not a perfect grid (the sheets show irregular blocks). m(u, v) -> world point.
+  L.ashlar = (m, u0, u1, v0, v1, rh, bw, seed, mat = "stone", o2 = {}) => {
+    let s = ""; const rows = Math.ceil((v1 - v0) / rh - 1e-6), op = o2.op ?? 0.7;
+    for (let r = 0; r < rows; r++) {
+      const va = v0 + r * rh, vb = Math.min(v1, va + rh), wob = (h1(seed, r, 1) - 0.5) * 0.014;
+      if (r > 0) s += L.seg(m(u0, va + wob), m(u1, va + wob), mat, "floor", { back: o2.back, op: op * (0.7 + 0.3 * h1(seed, r, 2)) });
+      let u = u0 + bw * (0.15 + 0.85 * h1(seed, r, 3)), j = 0;
+      while (u < u1) { s += L.seg(m(u, va + wob), m(u, vb + wob), mat, "floor", { back: o2.back, op: op * (0.6 + 0.4 * h1(seed, r, 10 + j)) }); u += bw * (0.8 + 0.4 * h1(seed, r, 40 + j)); j++; }
     }
     return s;
   };

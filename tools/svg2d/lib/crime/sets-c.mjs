@@ -9,7 +9,7 @@
 // records-hall   world: hall x -6..6, z 0..9 (floor runs on to z -14 for the camera), ceiling 4.2. Left to right: stair (x -6..-4.7, rising along +z from 4.5,
 //   8 treads 0.17 x 0.3, landing y 1.36 to the back wall, door at the landing), desk + chair + map (back wall, x -1.2 / z 8), counter (x -0.3..3, z 2.2) with
 //   pendant globe, side table with lamp + lidded box (1.5, 8.55), two shelf runs (x 3.35-3.8 and 5.2-5.65, z 3.2-8, six shelves) with the aisle on window 3.
-//   Back wall: three arched windows x -1.5, 1.5, 4.5; left wall: arched window z 6. Carry box, envelope, umbrella are ACTOR props (not drawn here).
+//   Back wall: three arched windows x -1.5, 1.5, 4.5; left wall: arched window z 6; plaster beams + cornice on the ceiling, a pilaster on the stair wall. Carry box, envelope, umbrella are ACTOR props (not drawn here).
 //   lights (o.light, 0..1, default 1): day (window light; 1 = day, 0.35 = evening: cool multiply #b3b9c6, practicals stronger), sconce, desk (the three
 //   banker's lamps), globe. opts: none. cams: wide stair aisle desk carry counter + hand-stair hand-reach hand-desk hand-carry hand-counter.
 // rain-street    world: walk line z = 0 along +x, wet flagstones 0.8 x 0.5, pale stone facade z = 2.5 (rusticated base to 0.9, arched amber windows 0.9 x 2.2,
@@ -21,7 +21,7 @@ import { aimAt, placeAt } from "./cam.mjs";
 import { kit, PAL, LN, h1, mulc, AIR_IN, DUSK_SKY, DUSK_FACADE, NIGHT_MUL } from "./look-c.mjs";
 import { bin, resetIds, mix, clamp, lerp3, circ3 } from "./util.mjs";
 
-const mk = (C, P, px, f3, extra = {}) => { const K = aimAt(C, P, px, f3); return { C, T: vadd(K.C, K.f, 10).map((v) => Math.round(v * 1e4) / 1e4), f3, ...extra }; };
+const mk = (C, P, px, f3, extra = {}) => { const K = aimAt(C, P, px, f3); return { C, T: vadd(K.C, K.f, 10).map((v) => Math.round(v * 1e4) / 1e4), f3, px, ...extra }; };
 const ARCH = (cu, w, v0, vs, k = 14) => [[cu - w / 2, v0], [cu + w / 2, v0], [cu + w / 2, vs], ...Array.from({ length: k - 1 }, (_, i) => { const a = (i + 1) / k * Math.PI; return [cu + Math.cos(a) * w / 2, vs + Math.sin(a) * w / 2]; }), [cu - w / 2, vs]];
 const finish = (K, t, o, L, B, extra = "") => {
   const night = L.night, tint = mulc("#ffffff", NIGHT_MUL, night * 0.5);
@@ -109,6 +109,7 @@ function shelving(L, B, lv) {
         }
         B.put(D, bd + sh);
         if (si >= 5) return;
+        if (ri === 0 && b === 2 && si === 1) return;   // the reach bay (shelf 2 at z 6.3) stays an open dark bay: the folders are pulled from it
         const upper = ty, id = ri * 100 + b * 10 + si, ledger = (ri * 24 + b * 6 + si) % 6 === 1, folders = (ri * 24 + b * 6 + si) % 6 === 4;
         for (const [xf, dir] of [[xa, -1], [xb, 1]]) {
           if (!(L.K.C[0] * dir > xf * dir)) continue;
@@ -139,7 +140,7 @@ function stairs(L, B, lv) {
     s += L.seg([S.x0, top - 0.02, z0 - 0.02], [xr, top - 0.02, z0 - 0.02], "stone", "room");   // the line under the nosing
     B.put(D, s);
   }
-  B.put(L.depth([-5.4, 1.2, 7.5]) + 0.4, L.box([S.x0, 0, 6.9], [S.x1, 1.36, 9], { base: st.tread, shade: st.riser, light: st.tread, mat: "stone", faces: (nm) => (nm[1] > 0 ? st.tread : nm[2] < 0 ? st.riser : st.side) }));
+  B.put(L.depth([-5.4, 1.2, 7.5]) + 0.4, L.box([S.x0, 0, 6.9], [S.x1, 1.36, 9], { base: st.tread, shade: st.riser, light: st.tread, mat: "stone", faces: (nm) => (nm[1] > 0 ? st.tread : nm[2] < 0 ? st.riser : st.side) }) + L.ashlar((u, v) => [S.x1 + 0.002, v, u], 6.9, 9, 0.0, 1.36, 0.34, 0.8, 11, "stone", { op: 0.55 }) + L.ashlar((u, v) => [u, v, 6.898], S.x0, S.x1, 0.0, 1.36, 0.34, 0.65, 12, "stone", { op: 0.55 }));
   // rail: wood tube 0.065 on turned brass balusters (one per tread), a light streak 15 % of the rail width
   const D = (p) => L.depth(p), rp = railPts.map((p) => [p[0], p[1], p[2]]);
   for (let i = 0; i < S.n + 5; i++) {
@@ -174,7 +175,7 @@ function deskCorner(L, B, lv) {
   for (let i = 0; i < 3; i++) s += L.seg([x0 + 0.1, 0.7608, z0 + 0.12 + i * 0.2], [x1 - 0.2 - i * 0.1, 0.7608, z0 + 0.12 + i * 0.2], W.light, 1.2, { op: 0.8 });   // grain
   B.put(Dd([-1.2, 0.4, 8.0]), s);
   // ink well + files on the desk
-  B.put(Dd([-1.2, 0.8, 8.0]) - 0.2, L.box([-1.35, 0.76, 7.9], [-1.15, 0.78, 8.1], { base: PAL.folder, shade: PAL.box.shade, light: PAL.folder, mat: "box", w: 1.2 }) + L.ell([-0.95, 0.795, 7.95], 0.03, 0.03, PAL.steel.shade, "steel"));
+  B.put(Dd([-1.2, 0.8, 8.0]) - 0.2, L.box([-0.95, 0.76, 7.9], [-0.75, 0.78, 8.1], { base: PAL.folder, shade: PAL.box.shade, light: PAL.folder, mat: "box", w: 1.2 }) + L.ell([-0.62, 0.795, 8.2], 0.03, 0.03, PAL.steel.shade, "steel"));
   // chair (-2.3, 0, 8.0) facing +x: seat 0.46, slat back to 0.98 on the -x side
   const cx = -2.3, cw = { base: PAL.chair, shade: W.shade, light: W.light, mat: "wood", w: "prop" };
   let c = "";
@@ -238,8 +239,11 @@ function shell(L, B, lv) {
   const G = PAL.wainscot, st = PAL.stone, pl = PAL.plaster, fl = PAL.floor;
   // floor: ONE soft gradient, base under the windows, shade toward the camera; tile joints 0.6 m (1.2 px)
   let f = L.poly([[-6, 0, -14], [6, 0, -14], [6, 0, 9], [-6, 0, 9]], L.grad(fl.base, fl.shade, [0, 0, 9], [0, 0, -2]), { w: 0 });
-  for (let x = -6; x <= 6.001; x += 0.6) f += L.seg([x, 0, -14], [x, 0, 9], "tile", "floor", { op: 0.8 });
-  for (let z = 9; z >= -14; z -= 0.6) f += L.seg([-6, 0, z], [6, 0, z], "tile", "floor", { op: 0.8 });
+  // tile joints 0.6 m (1.2 px), each line a little different in strength (hash), and a few tiles a touch lighter or darker: stone, not a perfect grid
+  for (let i = 0; i <= 20; i++) f += L.seg([-6 + i * 0.6, 0, -14], [-6 + i * 0.6, 0, 9], "tile", "floor", { op: 0.55 + 0.35 * h1(i, 1, 5) });
+  for (let j = 0; j <= 38; j++) f += L.seg([-6, 0, 9 - j * 0.6], [6, 0, 9 - j * 0.6], "tile", "floor", { op: 0.55 + 0.35 * h1(j, 2, 5) });
+  for (let i = 0; i < 20; i++) for (let j = 0; j < 38; j++) { const r = h1(i, j, 8); if (r > 0.28) continue; const x = -6 + i * 0.6, z = 9 - j * 0.6; if (L.depth([x + 0.3, 0, z - 0.3]) < 0.5) continue;
+    f += L.poly([[x, 0.002, z], [x + 0.6, 0.002, z], [x + 0.6, 0.002, z - 0.6], [x, 0.002, z - 0.6]], r < 0.14 ? "#ffffff" : PAL.shadow, { w: 0, op: r < 0.14 ? 0.07 : 0.045 }); }
   B.put(1e4, f);
   // back wall: plaster gradient (base at 1.5 m, shade at the ceiling) over a grey-green framed wainscot 1.1 m
   const mb = (u, v) => [u, v, 9];
@@ -252,9 +256,18 @@ function shell(L, B, lv) {
   // left wall at the stair: ashlar stone, no wainscot, blocks 0.9 x 0.45, plinth 0.5
   const ml = (u, v) => [-6, v, u];
   let w = L.rect(ml, -14, 0.5, 9, 4.2, L.grad(st.base, st.shade, [-6, 1.5, 5], [-6, 4.2, 5]), { w: 0, back: "back" }) + L.rect(ml, -14, 0, 9, 0.5, mix(st.base, st.shade, 0.5), { mat: "stone", w: "room", back: "back" });
-  for (let r = 0; r < 8; r++) { const v = 0.5 + r * 0.45; w += L.seg([-6, v, 0], [-6, v, 9], "stone", "floor", { back: "back", op: 0.55 }); for (let u = 0.45 * (r % 2) + 0.2; u < 9; u += 0.9) w += L.seg([-6, v, u], [-6, v + 0.45, u], "stone", "floor", { back: "back", op: 0.55 }); }
+  w += L.ashlar(ml, -14, 9, 0.5, 4.0, 0.45, 0.9, 7, "stone", { back: "back", op: 0.6 });
   w += L.seg([-6, 4.0, 0], [-6, 4.0, 9], "stone", 1.2, { back: "back" }) + L.wash([[-6, 0, 7.8], [-6, 4.2, 7.8], [-6, 4.2, 9], [-6, 0, 9]], PAL.shadow, 0.12, 0.5, "multiply");
   B.put(9998, w);
+  // ceiling: three plaster beams across and a cornice round the back and left walls, so the top of the frame is a ceiling, not a blank plane
+  const pb = { base: pl.base, shade: pl.shade, light: pl.light, mat: "wall", back: "back" };
+  let ce = "";
+  for (const z of [1.2, 4.2, 7.2]) ce += L.box([-6, 3.92, z - 0.16], [6, 4.2, z + 0.16], pb);
+  ce += L.box([-6, 3.98, 8.86], [6, 4.2, 9], pb) + L.box([-6, 3.98, -14], [-5.86, 4.2, 9], pb);
+  B.put(9996.9, ce);
+  // pilaster on the stair wall (plinth, shaft, capital) left of the sconce, as on the sheet
+  const sw = { base: st.base, shade: st.shade, light: st.light, mat: "stone", back: "back" };
+  B.put(9995, L.box([-6, 0, 3.0], [-5.86, 0.5, 3.74], sw) + L.box([-6, 0.5, 3.06], [-5.9, 3.9, 3.68], sw) + L.box([-6, 3.9, 3.0], [-5.86, 4.0, 3.74], sw));
   // right wall + a soft corner shade on the back wall's ends
   B.put(9997, L.poly([[-6, 4.2, -14], [6, 4.2, -14], [6, 4.2, 9], [-6, 4.2, 9]], L.grad(mix(pl.base, pl.shade, 0.5), mix(pl.base, pl.shade, 0.9), [0, 4.2, 9], [0, 4.2, -6]), { w: 0, back: "back" }) + L.poly([[6, 0, -14], [6, 0, 9], [6, 4.2, 9], [6, 4.2, -14]], PAL.plaster.base, { w: 0, back: "back" }) + L.poly([[6, 0, -14], [6, 0, 9], [6, 1.1, 9], [6, 1.1, -14]], G.base, { w: 0, back: "back" }));
   B.put(9996, L.wash([[5, 0, 9], [6, 0, 9], [6, 4.2, 9], [5, 4.2, 9]], PAL.shadow, 0.1, 0.5, "multiply") + L.wash([[-6, 0, 9], [-5.0, 0, 9], [-5.0, 4.2, 9], [-6, 4.2, 9]], PAL.shadow, 0.1, 0.5, "multiply"));
@@ -276,80 +289,98 @@ function hallDraw(K, t, o = {}) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ STREET
-// street layout: lamp and trees stand where the sheet has them on screen from the street cam (lamp 6 m behind the walker, trees 7 and 9 m); the corner of the facade beside them
+// street layout: lamp and trees stand where the sheet has them on screen from the street cam (lamp 6 m behind the walker, trees 7 and 9 m); the facade ends at a corner
+// where the sheet's facade ends (a third of the frame width), onto a square
 function streetLayout() {
-  const KS = camOf("rain-street", "street"), ZF = 2.5, pl = (sx, d) => placeAt(KS, sx, d, 0);
+  const KS = camOf("rain-street", "street"), ZF = 2.5;
   const rayX = (sx) => { const dx = KS.f[0] + KS.r[0] * (sx - 540) / KS.f3, dz = KS.f[2] + KS.r[2] * (sx - 540) / KS.f3; return KS.C[0] + (ZF - KS.C[2]) / dz * dx; };
-  const LP = pl(870, 11.7);
-  return { ZF, COR: rayX(600), LX: LP[0], LZ: LP[2], trees: [[...pl(690, 12.7), 1.0], [...pl(985, 14.7), 1.15]].map(([x, , z, sc]) => [x, z, sc]) };
+  // CHECK-SETS 12: lamp 6 m and trees 7 and 9 m behind the walk line (z); x is solved so each lands at its sheet pixel
+  const onZ = (sx, z) => { const dx = KS.f[0] + KS.r[0] * (sx - 540) / KS.f3, dz = KS.f[2] + KS.r[2] * (sx - 540) / KS.f3, tt = (z - KS.C[2]) / dz; return [KS.C[0] + tt * dx, z]; };
+  const LP = onZ(870, 6), T1 = onZ(985, 7), T2 = onZ(690, 9);
+  return { ZF, COR: rayX(360), LX: LP[0], LZ: LP[1], trees: [[T1[0], T1[1], 1.35], [T2[0], T2[1], 1.2]] };
 }
 function streetDraw(K, t, o = {}) {
   resetIds(); const lv = lights(o), night = clamp((1 - lv.day) / 0.65), L = kit(K, { night, haze: PAL.haze }), B = bin(K), F = PAL.facade, rain = o.rain ?? 1;
   const { ZF, COR, LX, LZ, trees } = streetLayout(), windows = [];
   for (let x = -22.8; x < COR - 1.2; x += 1.9) windows.push(x + 0.95);
+  const leafL = mix(PAL.leaf.base, "#7f9482", 0.55), leafD = mix(PAL.leaf.shade, "#6a806f", 0.55);
   // everything that stands on the ground (mirrored in the wet street): facade, windows, lamp, trees
   const verticals = (Lk, refl) => {
     const mf = (u, v) => [u, v, ZF], lit = lv.windows;
-    let s = Lk.rect(mf, -26, 0, COR, 7.2, Lk.grad(mix(F.base, F.lit, 0.45), mix(F.base, "#8a7566", 0.4), [0, 2.5, ZF], [0, 7.2, ZF]), { w: 0 });
-    s += Lk.rect(mf, -26, 0, COR, 0.9, F.foot, { mat: "stone", w: "room" });
-    for (let y = 0.1; y < 0.9; y += 0.3) s += Lk.seg([-26, y + 0.05, ZF], [COR, y + 0.05, ZF], "stone", "floor", { op: 0.5 });
-    for (let x = -26; x < COR; x += 0.9) for (let r = 0; r < 3; r++) s += Lk.seg([x + (r % 2) * 0.45, 0.1 + r * 0.3, ZF], [x + (r % 2) * 0.45, 0.4 + r * 0.3, ZF], "stone", "floor", { op: 0.5 });
+    let s = Lk.rect(mf, -26, 0, COR, 7.2, Lk.grad(mix(mix(F.base, "#a69a92", 0.35), F.lit, 0.5), mix(F.base, "#8a7566", 0.4), [0, 2.5, ZF], [0, 7.2, ZF]), { w: 0 });
+    s += Lk.rect(mf, -26, 0, COR, 0.9, F.foot, { mat: "stone", w: "room" }) + Lk.ashlar(mf, -26, COR, 0, 0.9, 0.3, 0.9, 21, "stone", { op: 0.55 });
     s += Lk.rect(mf, -26, 4.1, COR, 4.3, mix(F.lit, F.base, 0.3), { mat: "stone", w: "room" }) + Lk.rect(mf, -26, 7.0, COR, 7.2, mix(F.lit, F.base, 0.3), { mat: "stone", w: "room" });
-    for (const cu of windows) {
-      const pane = mix(PAL.amber, PAL.amberGlow, 0.5);
+    for (const cu of windows) {   // pilaster between windows, arched amber window in a stone surround, mullion + transom
+      s += Lk.rect(mf, cu + 0.84, 0.9, cu + 1.06, 4.1, mix(F.lit, F.base, 0.25), { mat: "stone", w: "room" });
       s += Lk.shape(mf, ARCH(cu, 1.1, 0.95, 2.9, 10), mix(F.lit, F.base, 0.2), { mat: "stone", w: "room" });
-      s += Lk.shape(mf, ARCH(cu, 0.9, 1.0, 2.75, 10), Lk.grad(mix(PAL.amber, DUSK_SKY, 0.5 * (1 - lit)), mix(PAL.amber, PAL.amberGlow, 0.7), mf(cu, 1.0), mf(cu, 2.9)), { mat: "facade", w: "room", back: "mid", emit: true });
-      for (const [a, b] of [[[cu, 1.0], [cu, 3.2]], [[cu - 0.45, 2.1], [cu + 0.45, 2.1]]]) s += Lk.seg(mf(...a), mf(...b), "stone", 1.2);
-      if (!refl) { s += Lk.rect(mf, cu - 0.65, 0.95, cu + 0.65, 1.05, F.lit, { mat: "stone", w: "room" }); void pane; }
+      s += Lk.shape(mf, ARCH(cu, 0.9, 1.0, 2.75, 10), Lk.grad(mix(PAL.amber, DUSK_SKY, 0.5 * (1 - lit)), mix(PAL.amber, PAL.amberGlow, 0.7), mf(cu, 1.0), mf(cu, 2.9)), { mat: "iron", w: "room", back: "mid", emit: true });
+      for (const [a, b] of [[[cu, 1.0], [cu, 3.2]], [[cu - 0.45, 2.1], [cu + 0.45, 2.1]]]) s += Lk.seg(mf(...a), mf(...b), "iron", "room", { back: "mid" });
+      if (!refl) s += Lk.rect(mf, cu - 0.65, 0.95, cu + 0.65, 1.05, F.lit, { mat: "stone", w: "room" });
       s += Lk.shape(mf, ARCH(cu, 0.5, 4.7, 5.5, 8), mix(F.base, DUSK_SKY, 0.35), { mat: "facade", w: 1.2, back: "mid" });
     }
-    // lamp: 3.4 m cast iron, tapered post, bracket, glass lantern with halo; trees: trunk + soft leaf clusters
-    let lm = Lk.tube([LX, 0, LZ], [LX, 2.9, LZ], 0.045, PAL.iron.base, "iron", { cap: "butt", back: "mid" }) + Lk.ell([LX, 0.12, LZ], 0.1, 0.06, PAL.iron.base, "iron", { back: "mid" }) + Lk.ell([LX, 2.9, LZ], 0.06, 0.03, PAL.iron.shade, "iron", { back: "mid" });
-    lm += Lk.shape((u, v) => [LX + u, 2.95 + v, LZ], [[-0.14, 0], [0.14, 0], [0.2, 0.34], [-0.2, 0.34]], mix(PAL.glass.core, PAL.amber, 0.25 * (1 - lv.lamp)), { mat: "iron", w: "prop", back: "mid", emit: true });
-    lm += Lk.shape((u, v) => [LX + u, 3.29 + v, LZ], [[-0.24, 0], [0.24, 0], [0.04, 0.12], [-0.04, 0.12]], PAL.iron.base, { mat: "iron", w: "prop", back: "mid" });
+    // lamp: 3.4 m cast iron, flared foot, tapered post, collar, bracket, glass lantern with cap; trees: slim trunk + soft leaf clusters
+    const ib = PAL.iron.base, is = PAL.iron.shade;
+    let lm = Lk.shape((u, v) => [LX + u, v, LZ], [[-0.16, 0], [0.16, 0], [0.09, 0.14], [0.05, 0.4], [-0.05, 0.4], [-0.09, 0.14]], ib, { mat: "iron", w: "prop", back: "mid" });
+    lm += Lk.tube([LX, 0.38, LZ], [LX, 2.9, LZ], 0.045, ib, "iron", { cap: "butt", back: "mid", streak: mix(ib, "#fff6e6", 0.3) }) + Lk.ell([LX, 1.9, LZ], 0.07, 0.035, is, "iron", { back: "mid" }) + Lk.ell([LX, 2.9, LZ], 0.07, 0.035, is, "iron", { back: "mid" });
+    lm += Lk.shape((u, v) => [LX + u, 2.95 + v, LZ], [[-0.13, 0], [0.13, 0], [0.21, 0.34], [-0.21, 0.34]], Lk.grad(mix(PAL.glass.core, PAL.amber, 0.25 * (1 - lv.lamp)), mix(PAL.amber, PAL.amberGlow, 0.5), [LX, 3.29, LZ], [LX, 2.95, LZ]), { mat: "iron", w: "prop", back: "mid", emit: true });
+    lm += Lk.seg([LX, 2.95, LZ], [LX, 3.29, LZ], "iron", "room", { back: "mid" }) + Lk.shape((u, v) => [LX + u, 3.29 + v, LZ], [[-0.26, 0], [0.26, 0], [0.05, 0.13], [-0.05, 0.13]], ib, { mat: "iron", w: "prop", back: "mid" }) + Lk.ell([LX, 3.46, LZ], 0.03, 0.03, ib, "iron", { back: "mid" });
     s += lm;
     trees.forEach(([tx, tz, sc], i) => {
-      s += Lk.tube([tx, 0, tz], [tx, 2.6 * sc, tz], 0.07 * sc, mix(PAL.leaf.shade, "#a29c9d", 0.5), "leaf", { cap: "butt", back: "mid", w: 1.2 });
-      for (const a of [-0.5, 0.45]) s += Lk.seg([tx, 2.0 * sc, tz], [tx + a * sc, 2.9 * sc, tz], mix(PAL.leaf.shade, "#a29c9d", 0.5), 1.2, { back: "mid" });
-      for (let j = 0; j < 40; j++) { const a = h1(i, j, 1) * 6.28, r = Math.sqrt(h1(i, j, 2)); s += Lk.ell([tx + Math.cos(a) * r * 1.2 * sc, 3.3 * sc + Math.sin(a) * r * 1.0 * sc, tz], 0.26 * sc * (0.7 + h1(i, j, 3) * 0.6), 0.2 * sc * (0.7 + h1(i, j, 4) * 0.6), h1(i, j, 5) > 0.5 ? PAL.leaf.base : PAL.leaf.shade, null, { back: "mid" }); }
+      const bark = mix(PAL.leaf.shade, "#6b5f55", 0.5);
+      s += Lk.tube([tx, 0, tz], [tx, 2.5 * sc, tz], 0.065 * sc, bark, "leaf", { cap: "butt", back: "mid", w: 1.2 });
+      for (const a of [-0.55, 0.5]) s += Lk.tube([tx, 2.0 * sc, tz], [tx + a * sc, 3.0 * sc, tz], 0.03 * sc, bark, "leaf", { cap: "butt", back: "mid", w: 1.2 });
+      for (let j = 0; j < 30; j++) { const a = h1(i, j, 1) * 6.28, r = Math.sqrt(h1(i, j, 2)); s += Lk.ell([tx + Math.cos(a) * r * 1.25 * sc, 3.4 * sc + Math.sin(a) * r * 1.0 * sc, tz], 0.3 * sc * (0.7 + h1(i, j, 3) * 0.6), 0.22 * sc * (0.7 + h1(i, j, 4) * 0.6), Math.sin(a) > -0.2 && h1(i, j, 5) > 0.35 ? leafL : leafD, null, { back: "mid" }); }
     });
-
     return s;
   };
   const lit = lv.windows;
-  // sky (gradient) and far buildings as haze with window dots
-  const skyTop = mix(PAL.skyTop, DUSK_SKY, night * 0.7), skyLow = mix(PAL.skyLow, DUSK_SKY, night * 0.7), horizon = [K.C[0], 0, K.C[2]].map((v, i) => v + K.f[i] * 60);
+  // sky (gradient) and far buildings as haze (at 80 m, 6-10 window dots each, a roof block)
+  const skyTop = mix(PAL.skyTop, DUSK_SKY, night * 0.7), skyLow = mix(PAL.skyLow, DUSK_SKY, night * 0.7);
   const hz = L.pj([K.C[0] + K.f[0] * 500, K.C[1], K.C[2] + K.f[2] * 500]), hy = hz ? hz[1] : 900, sid = "skyg";
-  L.defs += `<linearGradient id="${sid}" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.round(hy)}" x2="0" y2="${Math.round(Math.max(-400, hy - 1500))}"><stop offset="0" stop-color="${L.c(skyLow, 0, 0, true)}"/><stop offset="1" stop-color="${L.c(skyTop, 0, 0, true)}"/></linearGradient>`;
+  L.defs += `<linearGradient id="${sid}" gradientUnits="userSpaceOnUse" x1="0" y1="${Math.round(hy)}" x2="0" y2="${Math.round(Math.max(-400, hy - 1100))}"><stop offset="0" stop-color="${L.c(mix(skyLow, "#c4c9d2", 0.35), 0, 0, true)}"/><stop offset="1" stop-color="${L.c(skyTop, 0, 0, true)}"/></linearGradient>`;
   let bg = `<rect x="0" y="-100" width="1080" height="2100" fill="url(#${sid})"/>`;
   const fb = (lat, d) => { const p = L.view(d, lat, 0); return [p[0], p[2]]; };
-  for (let i = 0; i < 9; i++) { const lat = -26 + i * 6.5 + h1(i, 1) * 2, wd = 5 + h1(i, 3) * 3, h = 7 + h1(i, 2) * 8, [x0, z0] = fb(lat, 34), [x1, z1] = fb(lat + wd, 34); bg += L.poly([[x0, 0, z0], [x1, 0, z1], [x1, h, z1], [x0, h, z0]], mix(PAL.haveFar, PAL.haze, 0.35), { w: 0, back: "far" });
-    for (let q = 0; q < 8; q++) { const u = lat + 0.8 + (q % 4) * (wd - 1.2) / 4, v = 2 + Math.floor(q / 4) * 3 + h1(i, q) * 1.5, [a0, b0] = fb(u, 33.9), [a1, b1] = fb(u + 0.5, 33.9); bg += L.poly([[a0, v, b0], [a1, v, b1], [a1, v + 0.45, b1], [a0, v + 0.45, b0]], mix(PAL.amber, PAL.haze, 0.5), { w: 0, emit: true, op: 0.55 * lit }); } }
+  [[-14, 9, 6.5], [1.2, 9.5, 7.5], [11, 11, 8.5], [24, 9, 6]].forEach(([lat, wd, h], i) => {
+    const [x0, z0] = fb(lat, 80), [x1, z1] = fb(lat + wd, 80), col = mix(PAL.haveFar, PAL.haze, 0.35);
+    bg += L.poly([[x0, 0, z0], [x1, 0, z1], [x1, h, z1], [x0, h, z0]], col, { w: 0, back: "far" });
+    if (i === 1) { const [a0, b0] = fb(lat + 3, 80), [a1, b1] = fb(lat + 6.2, 80); bg += L.poly([[a0, h, b0], [a1, h, b1], [a1, h + 2.6, b1], [(a0 + a1) / 2, h + 3.6, (b0 + b1) / 2], [a0, h + 2.6, b0]], col, { w: 0, back: "far" }); }
+    for (let q = 0; q < 8; q++) { const u = lat + 0.8 + (q % 4) * (wd - 1.4) / 4, v = 1.5 + Math.floor(q / 2 / 2) * 2.6 + h1(i, q) * 0.8, [a0, b0] = fb(u, 79.9), [a1, b1] = fb(u + 0.7, 79.9); if (h1(i, q, 4) > 0.8) continue;
+      bg += L.poly([[a0, v, b0], [a1, v, b1], [a1, v + 1.0, b1], [a0, v + 1.0, b0]], mix(PAL.amber, PAL.haze, 0.45), { w: 0, emit: true, op: 0.6 * lit }); }
+  });
   B.put(1e5, bg);
-  // ground: wet flagstones 0.8 x 0.5, one gradient (near darker to far lighter), joints in the stone's own line colour, light puddle sheen
+  // ground: wet flagstones 0.8 x 0.5 (rows staggered), one gradient near darker to far lighter, joints in the stone's own line colour (hash-varied), light sheen
+  const jc = mix(PAL.flagNear, "#3a2c26", 0.22);
   let gr = L.poly([[-40, 0, -14], [40, 0, -14], [40, 0, 40], [-40, 0, 40]], L.grad(PAL.flagNear, PAL.flagFar, [0, 0, -3], [0, 0, 14]), { w: 0 });
-  for (let z = -14; z < 40; z += 0.5) { gr += L.seg([-40, 0, z], [40, 0, z], mix(PAL.flagNear, "#3a2c26", 0.18), "floor", { op: 0.7 }); }
-  for (let z = -14; z < 14; z += 0.5) { const ri = Math.round((z + 14) / 0.5); for (let x = -12; x < 20; x += 0.8) gr += L.seg([x + (ri % 2) * 0.4, 0, z], [x + (ri % 2) * 0.4, 0, z + 0.5], mix(PAL.flagNear, "#3a2c26", 0.18), "floor", { op: 0.7 }); }
-  gr += L.wash([[-12, 0.002, -3], [12, 0.002, -3], [12, 0.002, 6], [-12, 0.002, 6]], "#fff6e6", 0.08, 1.5);
+  for (let zi = 0; zi < 108; zi++) { const z = -14 + zi * 0.5; gr += L.seg([-40, 0, z], [40, 0, z], jc, "floor", { op: 0.45 + 0.3 * h1(zi, 3, 1) }); }
+  for (let zi = 0; zi < 56; zi++) { const z = -14 + zi * 0.5; for (let xi = 0; xi < 40; xi++) { const x = -12 + xi * 0.8 + (zi % 2) * 0.4 + (h1(zi, xi, 2) - 0.5) * 0.04; gr += L.seg([x, 0, z], [x, 0, z + 0.5], jc, "floor", { op: 0.45 + 0.3 * h1(zi, xi, 3) }); } }
+  for (let zi = 0; zi < 40; zi++) for (let xi = 0; xi < 36; xi++) { const r = h1(zi, xi, 6); if (r > 0.22) continue; const x = -12 + xi * 0.8 + (zi % 2) * 0.4, z = -14 + zi * 0.5; if (L.depth([x + 0.4, 0, z + 0.25]) < 0.5) continue;
+    gr += L.poly([[x, 0.002, z], [x + 0.8, 0.002, z], [x + 0.8, 0.002, z + 0.5], [x, 0.002, z + 0.5]], r < 0.11 ? "#ffffff" : "#3a2c26", { w: 0, op: r < 0.11 ? 0.07 : 0.05 }); }
+  gr += L.wash([[-12, 0.002, -3], [12, 0.002, -3], [12, 0.002, 6], [-12, 0.002, 6]], "#fff6e6", 0.1, 1.5);
   B.put(9999, gr);
-  // wet reflection: a mirrored, blurred, faded copy of the verticals, clipped to the ground (CHECK 12: warm streak under each amber window)
+  // wet reflection: a mirrored copy of the verticals, blurred more up and down than sideways, faded, clipped to the ground; a warm streak under each amber window
   const LR = kit(K, { night, haze: PAL.haze, flipY: true }), refl = verticals(LR, true), gid = L.clipOf([[-40, 0, -14], [40, 0, -14], [40, 0, 40], [-40, 0, 40]]);
-  L.defs += LR.defs + `<filter id="rf" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${3.2}"/></filter>`;
-  let streaks = ""; for (const cu of windows) streaks += LR.wash([[cu - 0.4, 0.002, ZF - 0.1], [cu + 0.4, 0.002, ZF - 0.1], [cu + 0.7, 0.002, 0.3], [cu - 0.7, 0.002, 0.3]], PAL.amber, 0.28 * lit, 0.4);
-  B.put(9998, `<g clip-path="url(#${gid})"><g opacity="0.35" filter="url(#rf)">${refl}</g>${streaks}</g>`);
+  L.defs += LR.defs + `<filter id="rf" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.4 9"/></filter><filter id="rs" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="5 3"/></filter>`;
+  let streaks = "";
+  const streak = (p, wm, lenM, col, op, id) => { const q = L.pj(p); if (!q || q[0] < -200 || q[0] > 1280) return ""; const k = L.k(p), w = wm * k, len = Math.min(900, lenM * k);
+    L.defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${q[1]}" x2="0" y2="${q[1] + len}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>`;
+    return `<rect x="${(q[0] - w / 2).toFixed(1)}" y="${q[1].toFixed(1)}" width="${w.toFixed(1)}" height="${len.toFixed(1)}" fill="url(#${id})" filter="url(#rs)" style="mix-blend-mode:screen"/>`; };
+  windows.forEach((cu, i) => { streaks += streak([cu, 0, ZF], 0.7, 5.5, PAL.amber, 0.55 * lit, `st${i}`); });
+  streaks += streak([LX, 0, LZ], 0.35, 9, "#fff1cc", 0.5 * lv.lamp, "stl");
+  B.put(9998, `<g clip-path="url(#${gid})"><g opacity="0.42" filter="url(#rf)">${refl}</g>${streaks}</g>`);
   B.put(9990, verticals(L, false));
   // lamp glow + pool on the wet ground (lamp level), windows warm wash on the wall
-  const lg = [LX, 3.1, LZ];
-  B.put(L.depth(lg) - 0.01, L.halo(lg, 1.2, "#fff1cc", 0.5 * lv.lamp * (0.7 + night * 0.5), 1) + L.halo([LX, 0.01, LZ - 0.4], 1.6, "#f3d9a6", 0.18 * lv.lamp, 1));
+  const lg = [LX, 3.15, LZ];
+  B.put(L.depth(lg) - 0.01, L.halo(lg, 1.2, "#fff1cc", 0.55 * lv.lamp * (0.7 + night * 0.5), 1) + L.halo([LX, 0.01, LZ - 0.4], 1.6, "#f3d9a6", 0.2 * lv.lamp, 1));
   for (const cu of windows) B.put(9989, L.halo([cu, 1.9, ZF - 0.05], 1.6, PAL.amber, 0.22 * lit, 1));
   // a leafy branch in the top 0.4 m of the frame, swaying a little (foreground, full contrast)
-  let br = ""; const sw = Math.sin(t * 0.9) * 0.02;
-  br += L.tube(L.view(1.8, -1.0, 2.05), L.view(1.8, -0.1 + sw, 1.88), 0.012, PAL.leaf.dark, "leaf", { back: 0 });
-  for (let j = 0; j < 12; j++) { const u = j / 11, p = L.view(1.8, -1.0 + u * 0.9 + sw * u, 2.05 - u * 0.17 + (j % 2 ? 0.07 : -0.05)), sc = Math.sin(t * 0.9 + j) * 0.01; br += L.ell([p[0] + sc, p[1], p[2]], 0.06, 0.035, j % 3 ? PAL.leaf.olive : PAL.leaf.dark, "leaf"); }
-  B.put(0.5, br);
-  // ripple rings and a soft contact shadow list (actors get their own) + rain
+  let br = ""; const sw = Math.sin(t * 0.9) * 0.012, bk = (lat, up) => L.view(1.8, lat + sw * (lat + 0.3) / 0.3, up - 0.17);
+  br += L.tube(bk(-0.32, 0.50), bk(-0.04, 0.40), 0.004, PAL.leaf.dark, "leaf", { back: 0, w: "prop" }) + L.tube(bk(-0.22, 0.46), bk(-0.10, 0.33), 0.003, PAL.leaf.dark, "leaf", { back: 0, w: "prop" });
+  for (let j = 0; j < 34; j++) { const u = (j % 17) / 16, sec = j >= 17, p = sec ? bk(-0.22 + u * 0.12 + (h1(j, 1) - 0.5) * 0.03, 0.46 - u * 0.13 + (h1(j, 2) - 0.5) * 0.03) : bk(-0.32 + u * 0.28 + (h1(j, 1) - 0.5) * 0.03, 0.50 - u * 0.10 + (j % 2 ? 0.03 : -0.025) + (h1(j, 2) - 0.5) * 0.02), sc = Math.sin(t * 0.9 + j) * 0.006;
+    br += L.ell([p[0] + sc, p[1], p[2]], 0.026 * (0.8 + h1(j, 3) * 0.5), 0.016 * (0.8 + h1(j, 4) * 0.5), j % 3 === 0 ? PAL.leaf.dark : j % 3 === 1 ? PAL.leaf.olive : mix(PAL.leaf.olive, PAL.leaf.base, 0.5), "leaf", { w: 1.2 }); }
+  if (!L.ins) B.put(0.5, br);   // not in the hand inserts (the sheet's close-up has no branch)
+  // ripple rings on the wet ground (8, 0.4 s each) + rain
   B.put(L.depth([0, 0, 0]) + 0.5, L.ripples(t, { x0: -3, x1: 5, z0: -2.5, z1: 2 }));
-  const rn = rain > 0 ? L.rain(t, { nNear: Math.round(70 * rain), nFar: Math.round(150 * rain) }) : "";
+  const rn = rain > 0 ? L.rain(t, { nNear: Math.round(90 * rain), nFar: Math.round(230 * rain) }) : "";
   return finish(K, t, o, L, B, rn);
 }
 
@@ -359,18 +390,18 @@ export const SETS = {
     from: "Opus design DESIGN-SET-B.md + CHECK-SETS.md, look C (Jonny's pose sheets)",
     what: "1930s city records hall: stone stair with brass rail + sconce, desk, counter with globe, shelf aisle of archive boxes, 3 arched windows",
     draw: hallDraw,
-    cams: {
-      wide: mk([4.6, 2.0, -2.8], [-2.3, 1.5, 6.5], [540, 900], 1500, { d0: 10 }),
-      stair: mk([-1.0, 1.3, 5.2], [-5.82, 2.14, 4.15], [120, 330], 2500, { d0: 4.5 }),
-      aisle: mk([-2.5, 1.5, 0.0], [2.9, 0.8, 6.3], [560, 1000], 5600, { d0: 8.2 }),
-      desk: mk([-1.6, 1.25, 3.6], [-1.9, 1.0, 8.0], [540, 980], 3000, { d0: 4.4 }),
-      carry: mk([4.5, 1.3, -0.2], [4.5, 1.2, 3.8], [540, 900], 2800, { d0: 4.0 }),
-      counter: mk([1.52, 1.4, -7.5], [1.52, 1.1, 1.5], [540, 960], 6000, { d0: 9.0 }),
+    cams: {   // each camera's target is its sheet panel: horizon, vanishing side and what is in frame (notes at the end of this file)
+      wide: mk([2.6, 1.75, -1.6], [-2.8, 1.9, 8.0], [470, 800], 1300, { d0: 9 }),   // establishing: diagonal from the right-front, stair + sconce, counter + globe, desk, windows
+      stair: mk([-1.0, 1.2, 5.2], [-5.82, 2.14, 4.15], [133, 465], 2500, { d0: 4.5 }),   // sconce at the panel's upper left, the hand on the rail at z 5.4 lands where the panel has it
+      aisle: mk([0.0, 1.0, 3.6], [2.75, 0.9, 6.3], [560, 1000], 2000, { d0: 3.5 }),   // low eye (1.0 m), shelf face receding to the left, window 3 behind, the kneel spot (2.75, 6.3) open at the lower middle
+      desk: mk([-1.93, 1.05, 3.95], [-2.2, 1.2, 8.0], [338, 628], 3000, { d0: 4.05 }),
+      carry: mk([4.5, 1.15, -0.2], [4.5, 1.2, 3.8], [540, 759], 2530, { d0: 4.0 }),
+      counter: mk([1.52, 1.3, -7.0], [1.52, 1.05, 2.2], [540, 923], 4650, { d0: 9.2 }),
       "hand-stair": mk([-3.4, 1.7, 4.9], [-4.7, 1.44, 5.4], [560, 1000], 3600, { d0: 1.4, insert: true }),
-      "hand-reach": mk([2.4, 0.9, 5.5], [3.3, 0.55, 6.3], [560, 1000], 3600, { d0: 1.3, insert: true }),
-      "hand-desk": mk([-2.2, 1.2, 6.9], [-1.7, 0.78, 8.0], [560, 1000], 3600, { d0: 1.4, insert: true }),
-      "hand-carry": mk([4.5, 1.2, 2.4], [4.5, 0.95, 3.8], [540, 1000], 3600, { d0: 1.4, insert: true }),
-      "hand-counter": mk([1.5, 1.3, 0.3], [1.5, 1.25, 1.5], [540, 1000], 3200, { d0: 1.2, insert: true }),
+      "hand-reach": mk([2.3, 0.8, 5.2], [3.5, 0.58, 6.3], [830, 1190], 2300, { d0: 1.5, insert: true }),
+      "hand-desk": mk([-1.6, 0.86, 7.1], [-1.5, 0.76, 7.625], [420, 1120], 1500, { d0: 0.55, insert: true }),
+      "hand-carry": mk([4.5, 1.1, 2.4], [4.5, 1.0, 3.8], [540, 1000], 1900, { d0: 1.4, insert: true }),
+      "hand-counter": mk([1.5, 1.12, 0.3], [1.5, 1.05, 1.9], [540, 940], 3200, { d0: 0.7, insert: true }),   // eye just above the counter top (1.12): its panelled front fills the lower half, the wall, a hint of the side table and the window panes above
     },
     anchors: {
       rail: (s) => railAt(s), "stair.sconce": [-5.95, 2.05, 4.15], "shelf.2.front": [3.35, 0.54, 6.3], "files.low": [3.5, 0.56, 6.3], "kneel.spot": [2.75, 0, 6.3],
@@ -391,7 +422,7 @@ export const SETS = {
     draw: streetDraw,
     cams: {
       street: mk([-5.0, 1.5, -2.6], [0.0, 1.3, 0], [500, 900], 3300, { d0: 5.7 }),
-      "hand-umbrella": mk([-1.0, 1.3, -0.9], [0, 1.25, 0], [540, 960], 3600, { d0: 1.4, insert: true }),
+      "hand-umbrella": mk([-1.4, 1.3, -0.5], [0, 1.25, 0.1], [594, 1000], 3600, { d0: 1.5, insert: true }),   // looks past the facade corner over the square: air, rain, a tree, the far lights
     },
     anchors: { "facade.z": 2.5, "walk.start": [-2.0, 0, 0], "walk.end": [3.0, 0, 0], window: [-0.95, 1.9, 2.5] },
     lights: { lamp: "street lamp glow 0..1", windows: "warm panes, wall wash and reflections 0..1", day: "evening dusk if < 1" },

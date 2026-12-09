@@ -1,5 +1,6 @@
 // Sheet scene for the look-C crime sets (sets-c.mjs): every set x every cam, t = 1.0, day and evening, 1080x1920 PNGs.
 //   node tools/svg2d/scenes/crime-sets-c.mjs [outdir] [sheet.jpg] [only=set/cam,...]     (run from the repo root; playwright chromium + ImageMagick)
+//   proof sheets: node tools/svg2d/scenes/crime-sets-c.mjs <dir> /mnt/project-files/videos/old-cartoon/crime-base/sets-c-v2.jpg   (each row: sheet panel | our render cropped to the panel's aspect | our full 9:16 frame; -evening.jpg the same at day 0.35)
 //   defaults: outdir = $TMPDIR/crime-sets-c, sheet = /mnt/project-files/videos/old-cartoon/crime-base/sets-c.jpg (day, each cam next to its sheet panel);
 //   the evening montage goes to <sheet>-evening.jpg, the rain motion check (t = 1.0 vs 1.1) prints a pixel difference.
 // The sheet panels (crops of design/ref-C-*.png, px) are the targets: compare the BACKDROP, the people are not in these renders.
@@ -34,8 +35,15 @@ for (const [id, set] of Object.entries(SETS)) {
       const f = `${dir}/${id}-${cam}.png`; await shot(svg, f);
       const key = `${id}/${cam}`, pf = `${dir}/panel-${id}-${cam}.png`, P = PANEL[key];
       if (P) execFileSync("convert", [P[0], "-crop", `${P[3]}x${P[4]}+${P[1]}+${P[2]}`, "+repage", "-resize", "x640", pf]); else execFileSync("convert", ["-size", "300x640", "xc:#e8dccb", pf]);
-      const pair = `${dir}/pair-${id}-${cam}.png`; execFileSync("convert", [pf, f, "-resize", "x640", "+append", pair]); day.push([pair, key]);
-      if (!/^hand/.test(cam) || id === "records-hall") { const e = `${dir}/${id}-${cam}-evening.png`; await shot(wrap(set.draw(K, 1.0, { light: { day: 0.35 } })), e); eve.push([e, `${key} evening`]); }
+      // panel | our render cropped to the panel's aspect (full width, centred vertically) | our full 9:16 frame
+      const pw = P ? P[3] / P[4] : 0.9, ch = Math.min(1920, Math.round(1080 / pw)), cy = Math.round((1920 - ch) / 2);
+      const cr = `${dir}/crop-${id}-${cam}.png`; execFileSync("convert", [f, "-crop", `1080x${ch}+0+${cy}`, "+repage", "-resize", "x640", cr]);
+      const pair = `${dir}/pair-${id}-${cam}.png`; execFileSync("convert", [pf, cr, f, "-resize", "x640", "+append", pair]); day.push([pair, key]);
+      if (!/^hand/.test(cam) || id === "records-hall") {   // evening: panel | crop at the panel's aspect | full frame
+        const e = `${dir}/${id}-${cam}-evening.png`; await shot(wrap(set.draw(K, 1.0, { light: { day: 0.35 } })), e);
+        const ec = `${dir}/crop-${id}-${cam}-evening.png`; execFileSync("convert", [e, "-crop", `1080x${ch}+0+${cy}`, "+repage", "-resize", "x640", ec]);
+        const ep = `${dir}/pair-${id}-${cam}-evening.png`; execFileSync("convert", [pf, ec, e, "-resize", "x640", "+append", ep]); eve.push([ep, `${key} evening`]);
+      }
     } catch (e) { ok = false; bad++; console.log(`  FAIL ${id}/${cam}: ${e.stack.split("\n").slice(0, 3).join(" | ")}`); }
   }
   console.log(`${id.padEnd(14)} cams ${n}  ${kb.toFixed(0)} KB of svg  ${ok ? "ok" : "FAIL"}`);
@@ -48,7 +56,7 @@ if (!only.length || only.some((x) => x.startsWith("rain-street"))) {
   console.log("rain t1.0 == t1.0 again:", s0 === s0b, " | pixels differing t1.0 vs t1.1:", diff || "(compare exit)");
 }
 await browser.close();
-if (day.length) execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "18", "-geometry", "+6+6", "-tile", "3x", ...day.flatMap(([f, l]) => ["-label", l, f]), "-quality", "86", sheet]);
-if (eve.length) execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "18", "-geometry", "270x480+4+4", "-tile", "6x", ...eve.flatMap(([f, l]) => ["-label", l, f]), "-quality", "86", sheet.replace(/\.jpg$/, "-evening.jpg")]);
+if (day.length) execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "18", "-geometry", "+6+6", "-tile", "2x", ...day.flatMap(([f, l]) => ["-label", l, f]), "-quality", "86", sheet]);
+if (eve.length) execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "18", "-geometry", "+6+6", "-tile", "2x", ...eve.flatMap(([f, l]) => ["-label", l, f]), "-quality", "86", sheet.replace(/\.jpg$/, "-evening.jpg")]);
 console.log("sheet", sheet, day.length, "pairs");
 process.exit(bad ? 1 : 0);
