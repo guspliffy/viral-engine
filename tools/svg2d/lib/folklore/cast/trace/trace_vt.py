@@ -81,6 +81,18 @@ for n, k in V.get("open", {}).items():
         _, li3 = cv2.distanceTransformWithLabels((~other).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
         lut3 = np.zeros(li3.max() + 1, np.int32); lut3[li3[other]] = ws[other]
         ws[drop] = lut3[li3][drop]
+# cut: a part's pixels on the far side of a line (two seed-px points, "below" = right of a->b) go to the nearest other
+# part; e.g. the dark leg tops under the walk key's hem are leg shading, not tunic, and would swing with the hem
+for n, (a, b) in V.get("cut", {}).items():
+    if n not in names: continue
+    pid = names.index(n) + 2; (ax, ay), (bx, by) = [(q[0] * SEED, q[1] * SEED) for q in (a, b)]
+    YY, XX = np.mgrid[0:h, 0:w]; side = (bx - ax) * (YY - ay) - (by - ay) * (XX - ax) > 0
+    drop = (ws == pid) & side
+    if drop.any():
+        other = (ws >= 2) & (ws != pid)
+        _, li4 = cv2.distanceTransformWithLabels((~other).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        lut4 = np.zeros(li4.max() + 1, np.int32); lut4[li4[other]] = ws[other]
+        ws[drop] = lut4[li4][drop]
 fig = ws1 >= 2; ys, xs = np.nonzero(fig); crown = ys.min()
 face = ws1 == (names.index("face") + 2 if "face" in names else -9); fy, fx = np.nonzero(face); chin = fy.max() if len(fy) else crown + V["Hpx"]
 Hpx = float(V.get("Hpx", chin - crown))   # head height measured once per view (chin found by eye on the sheet)
@@ -126,7 +138,8 @@ KEY = (255, 0, 255)
 # the sheet's one line colour; labels are median-smoothed (sorted by lightness) so edges are crisp but keep their shape;
 # next to the paper only line pixels stay, so every silhouette is a clean line of the sheet's own weight.
 inkAll = img[(L < V.get("inkL", 35)) & ~bg]
-LINEC = np.median(inkAll, axis=0).astype(np.uint8) if len(inkAll) else np.uint8([22, 23, 43])
+# the sheet's line colour = its darker ink (the median is pulled brown by anti-aliasing)
+LINEC = (inkAll[np.argsort(inkAll.astype(np.int32).sum(1))[len(inkAll) // 4]] if len(inkAll) else np.uint8([18, 21, 30])).astype(np.uint8)
 bgNear = cv2.dilate(bg.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
 def cleanPart(one, m, n, ext=None):
     K = V.get("K", {}).get(n, V.get("Kdef", 5)) + 1
@@ -142,11 +155,16 @@ def cleanPart(one, m, n, ext=None):
         own = m & ~ext; lab_[own] = rnk[lb.ravel()].astype(np.uint8)
         main = np.bincount(lab_[own], minlength=K)[1:K].argmax() + 1      # the part's main fill colour
         lab_[ext] = main
-        edge = cv2.dilate((~m).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
+        edge = cv2.dilate(bg.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0   # only against the paper: no seam inside the figure
+        if n in V.get("underLine", []):   # a drawn edge for the hidden area (the walk key's chest line behind the far arm)
+            edge |= cv2.dilate((~m).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
         lab_[ext & edge] = 0                                              # its outline where the hidden area meets the outside
     else:
         lab_[m] = rnk[lb.ravel()].astype(np.uint8)
     lab_ = cv2.medianBlur(lab_, V.get("smoothP", {}).get(n, V.get("smooth", 5)))
+    if V.get("lineGrow", 1) and lum[srt[0]] < V.get("lineLum", 70):   # the clusters give anti-aliased edge pixels to the fills: the
+        g_ = cv2.dilate((lab_ == 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # line comes out thinner than the sheet's; grow it back
+        lab_[g_ & (lab_ < K)] = 0
     cols = cen[srt].astype(np.uint8)
     isLine = lum[srt[0]] < V.get("lineLum", 70)
     if isLine: cols[0] = LINEC
@@ -165,7 +183,12 @@ for k, n in enumerate(names):
     if n in V.get("under", {}):   # what the parts in front hide (the tunic behind the arm): part colour + its outline
         occ = np.isin(ws, [names.index(q) + 2 for q in V["under"][n] if q in names])
         hull = np.zeros_like(m); cv2.fillPoly(hull, [cv2.convexHull(cv2.findNonZero(m))], 1)
-        ext = (hull > 0) & occ; m = (m | ext).astype(np.uint8)
+        ext = (hull > 0) & occ
+        if n in V.get("underClip", {}):   # the hidden area's outer contour, read off the sheet (seed px polygon)
+            cl = np.zeros_like(m); cv2.fillPoly(cl, [np.int32([[q[0] * SEED, q[1] * SEED] for q in V["underClip"][n]])], 1); ext &= cl > 0
+        if n in V.get("underReach", {}):   # only this far (x4 px) past the visible part: no hull spikes past the body line
+            ext &= cv2.distanceTransform((1 - m).astype(np.uint8), cv2.DIST_L2, 5) <= V["underReach"][n]
+        m = (m | ext).astype(np.uint8)
     mm = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1, 2 * grow + 1))) & (~bg).astype(np.uint8)
     one = np.zeros((h, w, 4), np.uint8); one[..., :3] = img; one[..., 3] = (mm > 0) * 255   # transparent outside the part
     if V.get("clean", True): one = cleanPart(one, mm > 0, n, ext)
@@ -189,13 +212,27 @@ for k, n in enumerate(names):
 if "backing" in V:
     bm = np.isin(ws, [names.index(q) + 2 for q in V["backing"] if q in names]).astype(np.uint8)
     if bm.sum():
-        hull = cv2.convexHull(cv2.findNonZero(bm))[:, 0, :]
+        hull = np.zeros_like(bm); cv2.fillPoly(hull, [cv2.convexHull(cv2.findNonZero(bm))], 1)
+        hull &= (~bg).astype(np.uint8)                       # only where the sheet drew the figure: never shows at rest
+        hull = cv2.erode(hull, np.ones((5, 5), np.uint8))
         src = [q for q in V["backing"] if q.startswith("cape") and q in out["parts"]]
-        cols = [p["fill"] for q in src for p in out["parts"][q]["paths"]]
+        area_ = {}
+        for q in src:
+            for p in out["parts"][q]["paths"]:
+                xs_ = [v for c in p["d"] for v in c[1::2]]; ys_ = [v for c in p["d"] for v in c[2::2]]
+                if xs_: area_[p["fill"]] = area_.get(p["fill"], 0) + (max(xs_) - min(xs_)) * (max(ys_) - min(ys_))
         lumc = lambda c: 0.299 * int(c[1:3], 16) + 0.587 * int(c[3:5], 16) + 0.114 * int(c[5:7], 16)
-        col = sorted([c for c in cols if lumc(c) > 45], key=lumc)[0] if cols else "#5a2a20"
-        d_ = [["M", *T(*hull[0])]] + [["L", *T(*p)] for p in hull[1:]] + [["Z"]]
-        out["parts"]["backing"] = {"paths": [{"fill": col, "d": [[c[0], *[float(v) for v in c[1:]]] for c in d_]}]}
+        cand = {c: a for c, a in area_.items() if lumc(c) > 60}
+        col = max(cand, key=cand.get) if cand else "#7a3626"
+        cs, _ = cv2.findContours(hull, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        paths = []
+        for c_ in cs:
+            if cv2.contourArea(c_) < 200: continue
+            c_ = cv2.approxPolyDP(c_, 2.0, True)[:, 0, :]
+            d_ = [["M", *T(*c_[0])]] + [["L", *T(*p)] for p in c_[1:]] + [["Z"]]
+            paths.append({"fill": col, "d": [[c[0], *[float(v) for v in c[1:]]] for c in d_]})
+        out["parts"]["backing"] = {"paths": paths}
+    out["line"] = "#%02x%02x%02x" % (int(LINEC[2]), int(LINEC[1]), int(LINEC[0]))
 if bootIds:   # limb centre lines, for placing joints: centre x and width of each limb part at heights (H units)
     out["limbs"] = {}
     for n in [q for q in names if q.startswith(("leg", "sleeve", "hand", "boot"))]:

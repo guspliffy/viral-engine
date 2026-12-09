@@ -36,19 +36,19 @@ export function pathD(cmds, P) {
 export function blushSvg(T, S, H, id) {
   const fr = (T.freckles ?? []).map(([fx, fy, r]) => { const c = S([fx, fy]); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${Math.max(0.35, Math.round(r * H * 1.1 * 100) / 100)}" fill="#c9785a" fill-opacity="0.75"/>`; }).join("");
   if (!T.blush?.length) return fr;
-  const g = `<radialGradient id="${id}-bl"><stop offset="0" stop-color="#f08868" stop-opacity="0.42"/><stop offset="0.55" stop-color="#f08868" stop-opacity="0.22"/><stop offset="1" stop-color="#f08868" stop-opacity="0"/></radialGradient>`;
-  return g + T.blush.map(([bx, by, r]) => { const c = S([bx, by]); return `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(r * H * 1.15)}" ry="${f(r * H * 0.95)}" fill="url(#${id}-bl)"/>`; }).join("") + fr;
+  const g = `<radialGradient id="${id}-bl"><stop offset="0" stop-color="#ee9a72" stop-opacity="0.3"/><stop offset="0.5" stop-color="#ee9a72" stop-opacity="0.16"/><stop offset="1" stop-color="#ee9a72" stop-opacity="0"/></radialGradient>`;
+  return g + T.blush.map(([bx, by, r]) => { const c = S([bx, by]); return `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(r * H * 1.9)}" ry="${f(r * H * 1.5)}" fill="url(#${id}-bl)"/>`; }).join("") + fr;
 }
 // blink + talk on the traced face. blink 0..1 (>= 0.5 = lids closed: skin over the eye, one thick curved lid line);
 // mouth 0..1 open (the drawn mouth is covered by skin, an open mouth drawn in its place). Clipped to the face.
-const LINE = "#2b1716";
+const LINE = "#1e1512";
 const lumOf = (c) => 0.299 * parseInt(c.slice(1, 3), 16) + 0.587 * parseInt(c.slice(3, 5), 16) + 0.114 * parseInt(c.slice(5, 7), 16);
 export function faceFx(T, S, H, id, { blink = 0, mouth = 0 } = {}) {
   if (!(blink >= 0.5 || mouth > 0.05) || !T.parts.face) return "";
   const P = T.parts.face.paths, skin = P.filter((p) => lumOf(p.fill) > 150).sort((a, b) => b.d.length - a.d.length)[0]?.fill ?? "#f6ad7b";
   const pt = (x, y) => S([x, y]).map((v) => Math.round(v * 10) / 10).join(",");
   let o = `<clipPath id="${id}-fc">${P.map((p) => `<path d="${pathD(p.d, S)}"/>`).join("")}</clipPath><g clip-path="url(#${id}-fc)">`;
-  const lw = Math.max(1.2, 0.02 * H);
+  const lw = Math.max(1.6, 0.032 * H);
   if (blink >= 0.5) for (const [x, y, w, h] of T.eyes ?? []) {
     o += `<path d="M${pt(x - w * 0.62, y + h * 0.62)}L${pt(x + w * 0.62, y + h * 0.62)}L${pt(x + w * 0.62, y - h * 0.62)}L${pt(x - w * 0.62, y - h * 0.62)}Z" fill="${skin}"/>`;
     o += `<path d="M${pt(x - w * 0.55, y + h * 0.05)}Q${pt(x, y - h * 0.32)} ${pt(x + w * 0.55, y + h * 0.05)}" fill="none" stroke="${LINE}" stroke-width="${lw}" stroke-linecap="round"/>`;

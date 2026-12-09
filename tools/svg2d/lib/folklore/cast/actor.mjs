@@ -5,7 +5,7 @@ import { solve } from "./rig.mjs";
 import { logArm, logLeg } from "../../limbs.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const area = (d) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const c of d) for (let i = 1; i < c.length; i += 2) { x0 = Math.min(x0, c[i]); x1 = Math.max(x1, c[i]); y0 = Math.min(y0, c[i + 1]); y1 = Math.max(y1, c[i + 1]); } return (x1 - x0) * (y1 - y0); };
-const LINE = "#2b1716";
+let LINE = "#1e1512";
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const lum = (c) => { const [r, g, b] = hex(c); return 0.299 * r + 0.587 * g + 0.114 * b; };
 const mix = (a, b, t) => "#" + hex(a).map((v, i) => Math.round(v * (1 - t) + hex(b)[i] * t).toString(16).padStart(2, "0")).join("");
@@ -23,9 +23,12 @@ export function makeActor({ dir, RIG, EXPR = {}, name = "actor" }) {
 function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pose = {}, flip = 1, id, expr = "smile" } = {}) {
   const v = v0 === "close" ? EXPR[expr] ?? Object.values(EXPR)[0] : ALIAS[v0] ?? v0;
   const T = loadTraced(dir, v), R = RIG[v];
+  LINE = T.line ?? "#1e1512";
   if (!R) throw new Error(`no rig for view ${v}`);
   // key drawings give joints in their x4 crop px (read off the sheet): converted once to head units
   if (R.jointsPx && !R.joints) R.joints = Object.fromEntries(Object.entries(R.jointsPx).map(([k, [X, Y]]) => [k, [(X - T.origin[0]) / T.Hpx, (T.origin[1] - Y) / T.Hpx]]));
+  // follow: a far limb the sheet hides behind the near one (profile) moves with it unless the pose names it
+  if (R.follow) { pose = { ...pose }; for (const [f, n] of Object.entries(R.follow)) if (pose[f] === undefined && pose[n] !== undefined) pose[f] = pose[n]; }
   // ground: shift the figure so its lowest boot point stands on y = 0 (no floating or sunken feet in any pose)
   if (pose.ground) {
     const S0 = solve(R, pose); let lo = 1e9;
@@ -34,32 +37,47 @@ function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pos
     pose = { ...pose, at: [pose.at?.[0] ?? 0, (pose.at?.[1] ?? 0) - lo + (pose.ground === true ? 0 : pose.ground)] };
   }
   const S = solve(R, pose);
-  // parts drawn over the cape (arms raised in front of the body): moved up the order, still under the head
+  // over: parts drawn over the cape (arms raised in front), still under the head; under: parts moved behind the tunic
+  // (underOf) - the far arm swinging back behind the body
   let order = R.order;
+  if (pose.under?.length) { const rest = order.filter((n) => !pose.under.includes(n)), at = rest.indexOf(pose.underOf ?? "tunic"); if (at >= 0) order = [...rest.slice(0, at), ...pose.under, ...rest.slice(at)]; }
   if (pose.over?.length) { const rest = order.filter((n) => !pose.over.includes(n)), at = rest.findIndex((n) => /^(braid|hair)/.test(n)); order = [...rest.slice(0, at), ...pose.over, ...rest.slice(at)]; }
   const scr = (p) => [x + flip * p[0] * H, y - p[1] * H];
   // hidden limb tops: a tube in the limb's own colour from its highest traced row up to the joint, under everything
   const hidden = {};
-  for (const [part, j, w, dy = 0.05] of R.hidden) {
+  const hiddenOver = {};
+  for (const [part, j, w, dy = 0.05, cover = 0] of R.hidden) {
     const sc = source(T, R, part); if (!sc) continue;
     const rows = T.limbs[sc.src]; if (!rows) continue;
     const J = [R.joints[j][0], R.joints[j][1] + dy], ks = Object.keys(rows).sort((a, b) => b - a);
     const up = J[1] > Number(ks[0]);   // joint above the part: tube from its top up; else from its bottom down
-    const tk = (up ? ks : [...ks].reverse()).find((k) => rows[k][1] > w * 0.6) ?? ks[0], c = rows[tk], end = Number(tk) + (up ? -0.05 : 0.05);
+    const tk = (up ? ks : [...ks].reverse()).find((k) => rows[k][1] > w * 0.6) ?? ks[0];
+    // cover > 0: the tube reaches that far into the part and is drawn over it (hides a ragged traced top under a hem)
+    const end = Number(tk) + (up ? -0.05 - cover : 0.05), ek = ks.reduce((a, k) => (Math.abs(k - end) < Math.abs(a - end) ? k : a), tk);
+    const c = rows[cover ? ek : tk], we = cover ? c[1] : w;
     const fills = sc.P.paths.filter((p) => lum(p.fill) > 60);   // the outline path is the biggest; the main fill is not dark
     const main = mix((fills.length ? fills : sc.P.paths).reduce((a, p) => (area(p.d) > area(a.d) ? p : a)).fill, LINE, sc.dark);
     const cx = c[0] + sc.dx;
-    const poly = [[cx - w / 2, end], [cx + w / 2, end], [J[0] + w / 2, J[1]], [J[0] - w / 2, J[1]]];
-    const mv = S.parts[part];
-    const q = poly.map((p) => scr(mv(p)).map(f)), sw = f(Math.max(1, 0.012 * H));
-    hidden[part] = (hidden[part] ?? "") + `<path d="M${q.map((p) => p.join(",")).join("L")}Z" fill="${main}"/>` +
-      `<path d="M${q[0].join(",")}L${q[3].join(",")}M${q[1].join(",")}L${q[2].join(",")}" stroke="${LINE}" stroke-width="${sw}" fill="none"/>`;
+    const wj = up ? 0.6 * w : w;   // tapers toward a shoulder / hip so its corners stay inside the cape or tunic
+    // a covering tube follows the part's own traced edges up to its top row, then tapers to the joint: its side lines
+    // lie on the part's outline, so no second line shows where the tube meets the leg below the hem
+    const lo = Math.min(Number(ek), Number(tk)), hi = Math.max(Number(ek), Number(tk));
+    const seg = cover ? ks.filter((k) => Number(k) >= lo && Number(k) <= hi).sort((a, b) => (up ? a - b : b - a)) : [];
+    const L = seg.length > 1 ? seg.map((k) => [rows[k][0] + sc.dx - rows[k][1] / 2, Number(k)]) : [[cx - we / 2, end]];
+    const Rr = seg.length > 1 ? seg.map((k) => [rows[k][0] + sc.dx + rows[k][1] / 2, Number(k)]) : [[cx + we / 2, end]];
+    const wt = seg.length > 1 ? Math.min(w, rows[seg[seg.length - 1]][1]) : wj;   // straight on from the top row: no kink below the hem
+    L.push([J[0] - wt / 2, J[1]]); Rr.push([J[0] + wt / 2, J[1]]);
+    const mv = S.parts[part], pt = (p) => scr(mv(p)).map(f), sw = f(Math.max(1, 0.016 * H));
+    const qL = L.map(pt), qR = Rr.map(pt), line = (a) => "M" + a.map((p) => p.join(",")).join("L");
+    const svg = `<path d="${line([...qL, ...qR.reverse()])}Z" fill="${main}"/>` +
+      `<path d="${line(qL)}${line(qR)}" stroke="${LINE}" stroke-width="${sw}" fill="none"/>`;
+    if (cover) hiddenOver[part] = (hiddenOver[part] ?? "") + svg; else hidden[part] = (hidden[part] ?? "") + svg;
   }
   const o = [];
   for (const name of order) {
     const sc = source(T, R, name); if (!sc) continue;
     const mv = S.parts[name] ?? ((p) => p), P = (q) => scr(mv(sc.dx ? [q[0] + sc.dx, q[1]] : q));
-    o.push((hidden[name] ?? "") + `<g data-part="${name}">` + sc.P.paths.map((p) => `<path d="${pathD(p.d, P)}" fill="${sc.dark ? mix(p.fill, LINE, sc.dark) : p.fill}"/>`).join("") + "</g>");
+    o.push((hidden[name] ?? "") + `<g data-part="${name}">` + sc.P.paths.map((p) => `<path d="${pathD(p.d, P)}" fill="${sc.dark ? mix(p.fill, LINE, sc.dark) : p.fill}"/>`).join("") + "</g>" + (hiddenOver[name] ?? ""));
     if (name === "face") o.push(blushSvg(T, P, H, id) + faceFx(T, P, H, id, { blink: pose.blink, mouth: pose.mouth }));
   }
   logLimbs(T, R, S, scr, H, id, v, flip);

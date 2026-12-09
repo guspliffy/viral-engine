@@ -17,12 +17,13 @@ import { RIG, EXPR } from "./resi-rig.mjs";
 export { EXPR };
 export const drawResi = makeActor({ dir: new URL("./trace/resi/", import.meta.url), RIG, EXPR, name: "resi" });
 // walk cycle on the sheet's walk key: legs swap, the forward-swinging leg bends its knee, arms swing against the legs,
-// braids and cape sway twice per cycle; ground keeps the lower boot on the floor (the body bobs by itself)
+// braids and cape sway twice per cycle; the far arm passes behind the body on its back swing; ground keeps the lower boot on the floor (the body bobs by itself)
 const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
 export function walkPose(t, extra = {}) {
-  const aN = -27 * cyc(t), aF = 25 * cyc(t), liftN = Math.max(0, syc(t)), liftF = Math.max(0, -syc(t));
-  return { ground: true, thighN: aN + 27 + 18 * liftN, shinN: -40 * liftN, footN: 10 * liftN, thighF: aF - 25 + 18 * liftF, shinF: -40 * liftF, footF: 10 * liftF,
-    armN: 14 * (1 - cyc(t)), foreN: 4 * (1 - cyc(t)), armF: -15 * (1 - cyc(t)), foreF: -10 * (1 - cyc(t)),
-    braidN: -6 * syc(2 * t), braidF: -5 * syc(2 * t), capeN: -4 * syc(2 * t), capeF: -3 * syc(2 * t), torso: 1.5 * syc(2 * t), ...extra };
+  // key: near leg 30 deg back, far leg 33 deg forward; at t = 0.5 they swap (near forward 40, far back 44): a full stride
+  const u = (1 - cyc(t)) / 2, liftN = Math.max(0, syc(t)), liftF = Math.max(0, -syc(t));
+  return { ground: true, thighN: 70 * u + 22 * liftN, shinN: -48 * liftN, footN: -12 * liftN, thighF: -77 * u + 22 * liftF, shinF: -48 * liftF, footF: -12 * liftF,
+    armN: 46 * u, foreN: 14 * u, armF: -42 * u, foreF: -30 * u,
+    braidN: -8 * syc(2 * t), braidF: -6 * syc(2 * t), capeN: -5 * syc(2 * t), capeF: -4 * syc(2 * t), torso: 1.5 * syc(2 * t), under: u > 0.6 ? ["handF", "sleeveF"] : [], ...extra };
 }
 export const WALK = { stride: 1.75, cycle: 2 * 1.75 };   // feet 1.75 H apart in the key; one cycle moves her 3.5 H

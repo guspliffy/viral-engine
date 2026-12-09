@@ -99,7 +99,8 @@
     "legF": 3,
     "handN": 3,
     "handF": 3,
-    "brooch": 4
+    "brooch": 4,
+    "hair": 6
    },
    "order": ["legF", "bootF", "legN", "bootN", "handF", "sleeveF", "tunic", "handN", "sleeveN", "neck", "collar", "capeF", "capeN", "brooch", "braidF", "braidN", "hair", "face", "ear"],
    "Hpx": 267,
@@ -111,7 +112,8 @@
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -131,7 +133,8 @@
     [0.4436, 4.3, 0.08, 0.13]
    ],
    "mouthH": [0.317, 4.018, 0.19, 0.04],
-   "backing": ["neck", "collar", "capeN", "capeF"]
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
   },
   "p1": {
    "box": [205, 775, 395, 1020],
@@ -195,7 +198,7 @@
    },
    "K": {
     "face": 7,
-    "hair": 3,
+    "hair": 6,
     "ear": 3,
     "neck": 3,
     "capeN": 4,
@@ -220,7 +223,8 @@
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -328,18 +332,20 @@
      [365, 1260]
     ]
    },
-   "order": ["legN", "legF", "bootN", "bootF", "sleeveN", "sleeveF", "tunic", "handN", "handF", "neck", "collar", "capeN", "capeF", "brooch", "braidN", "braidF", "hair", "earN", "earF", "face"],
+   "order": ["legN", "legF", "bootN", "bootF", "tunic", "sleeveN", "sleeveF", "handN", "handF", "neck", "collar", "capeN", "capeF", "brooch", "braidN", "braidF", "hair", "earN", "earF", "face"],
    "blush": [
     [222, 240, 22],
     [350, 240, 22]
    ],
    "K": {
-    "brooch": 4
+    "brooch": 4,
+    "hair": 6
    },
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -349,13 +355,14 @@
     "tunic": 9
    },
    "under": {
-    "tunic": ["braidF", "braidN", "handF", "handN"],
+    "tunic": ["braidF", "braidN", "handF", "handN", "sleeveF", "sleeveN"],
     "capeN": ["braidN"],
     "capeF": ["braidF"],
     "collar": ["braidF", "braidN"]
    },
    "mouthH": [-0.0064, 3.929, 0.243, 0.04],
-   "backing": ["neck", "collar", "capeN", "capeF"]
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
   },
   "profile": {
    "box": [865, 135, 975, 475],
@@ -395,7 +402,8 @@
      [310, 700],
      [150, 820],
      [320, 860],
-     [120, 700]
+     [120, 700],
+     [165, 848]
     ],
     "sleeve": [
      [215, 650],
@@ -418,12 +426,14 @@
     [283, 240, 20]
    ],
    "K": {
-    "brooch": 4
+    "brooch": 4,
+    "hair": 6
    },
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -437,7 +447,8 @@
     "cape": ["braid"]
    },
    "mouthH": [0.517, 4.076, 0.08, 0.035],
-   "backing": ["neck", "collar", "cape"]
+   "backing": ["neck", "collar", "cape"],
+   "freckles": false
   },
   "back": {
    "box": [1145, 135, 1275, 475],
@@ -502,12 +513,14 @@
    },
    "order": ["legN", "legF", "bootN", "bootF", "sleeveN", "sleeveF", "handN", "handF", "tunic", "neck", "collar", "cape", "braidN", "braidF", "hair"],
    "K": {
-    "brooch": 4
+    "brooch": 4,
+    "hair": 7
    },
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -520,7 +533,8 @@
     "cape": ["braidF", "braidN"],
     "collar": ["braidF", "braidN"]
    },
-   "backing": ["neck", "collar", "cape"]
+   "backing": ["neck", "collar", "cape"],
+   "freckles": false
   },
   "p2": {
    "box": [519, 775, 709, 1020],
@@ -584,7 +598,7 @@
    },
    "K": {
     "face": 7,
-    "hair": 3,
+    "hair": 6,
     "ear": 3,
     "neck": 3,
     "capeN": 4,
@@ -609,7 +623,8 @@
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -689,7 +704,7 @@
    },
    "K": {
     "face": 7,
-    "hair": 3,
+    "hair": 6,
     "ear": 3,
     "neck": 3,
     "capeN": 4,
@@ -714,7 +729,8 @@
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -794,7 +810,7 @@
    },
    "K": {
     "face": 7,
-    "hair": 3,
+    "hair": 6,
     "ear": 3,
     "neck": 3,
     "capeN": 4,
@@ -819,7 +835,8 @@
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "hair": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -951,17 +968,31 @@
     [0.369, 3.7621, 0.1452, 0.121],
     [0.596, 3.765, 0.06, 0.13]
    ],
-   "backing": ["neck", "collar", "capeN", "capeF"]
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false,
+   "cut": {
+    "tunic": [
+     [280, 716],
+     [420, 731]
+    ]
+   },
+   "underClip": {
+    "tunic": [[0, 0], [505, 0], [505, 380], [546, 440], [550, 478], [522, 512], [500, 530], [505, 560], [520, 620], [540, 680], [560, 720], [560, 1200], [556, 1200], [0, 1200]]
+   },
+   "underLine": ["tunic"]
   },
   "sit": {
    "seedScale": 4,
    "K": {
-    "brooch": 4
+    "brooch": 4,
+    "tunic": 6,
+    "seat": 4
    },
    "smoothP": {
     "brooch": 3,
     "face": 3,
-    "ear": 3
+    "ear": 3,
+    "seat": 3
    },
    "freckleDL": 1.6,
    "freckleMin": 3,
@@ -1057,7 +1088,8 @@
     "collar": ["braidF", "braidN"],
     "tunic": ["braidF", "braidN"]
    },
-   "backing": ["neck", "collar", "capeN", "capeF"]
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
   },
   "rope": {
    "seedScale": 4,
@@ -1164,7 +1196,8 @@
    "Hpx": 255,
    "floorFill": 0.6,
    "mouthH": [-0.446, 3.419, 0.19, 0.04],
-   "backing": ["neck", "collar", "capeN", "capeF"]
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
   }
  },
  "src": "/mnt/project-files/base-folklore/sheets/resi-sheet-x4.png",

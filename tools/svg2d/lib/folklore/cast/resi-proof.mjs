@@ -1,7 +1,7 @@
 // Resi proof sheet: her model sheet next to the traced + rigged Resi at the same scale, then her moving.
 //   node tools/svg2d/lib/folklore/cast/resi-proof.mjs [tag]   -> /mnt/project-files/base-folklore/resi-proof-<tag>.png
 // Rows: 1 turnaround (sheet above, coded below) | 2 action keys (sheet above, coded below) | 3 the four heads (sheet above,
-// coded below) | 4 walk cycle (8 phases) | 5 acting on the rig: blink, talk, reach, look down, wave, point, look up, from behind
+// coded below) | 4 walk cycle (8 phases) | 5 acting on the rig: blink, talk, hands together, look down, tilt, profile arm, from behind (poses the sheet does not draw need new sheet panels)
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -31,7 +31,9 @@ function pairRow(title, views, s, gap) {
   for (const v of views) { const c = crop(v, X, top, s, "c" + v); g += c.svg; hMax = Math.max(hMax, c.h); X += c.w + gap; }
   g += label("sheet", W - 130, top + 30, 20) + label("coded", W - 130, top + hMax + 40, 20);
   X = 30;
-  for (const v of views) { const c = crop(v, X, top, s, "d" + v); g += coded(v, X, top + hMax + 10, s, {}, "k" + v); X += c.w + gap; }
+  for (const v of views) { const c = crop(v, X, top, s, "d" + v), T = loadTraced(TR, v);
+    if (!/^p\d$/.test(v)) g += `<line x1="${X}" x2="${X + c.w}" y1="${top + hMax + 10 + (T.origin[1] / 4) * s}" y2="${top + hMax + 10 + (T.origin[1] / 4) * s}" stroke="#b99779" stroke-width="2.5"/>`;
+    g += coded(v, X, top + hMax + 10, s, {}, "k" + v); X += c.w + gap; }
   Y = top + 2 * hMax + 30;
   g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
 }
@@ -47,15 +49,14 @@ g += label("Walk cycle on the walk key (8 phases, feet held on the floor)", 30, 
 g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
 
 // acting on the rig
-g += label("Acting on the rig: blink, talk, reach, look down, wave, point, look up, from behind", 30, Y + 40); Y += 60;
+g += label("Acting on the rig: blink, talk, hands together, look down, tilt, profile arm, from behind (poses the sheet does not draw need new sheet panels)", 30, Y + 40); Y += 60;
 { const H = 78, fy = Y + H * 4.9;
   const acts = [["tq", { ground: true, blink: 1 }, "blink"], ["tq", { ground: true, mouth: 0.8 }, "talk"],
-    ["tq", { ground: true, armN: 70, foreN: 40, handN: 10, armF: -10, torso: 4, neck: 4 }, "reach"],
-    ["tq", { ground: true, neck: -10, head: -12, torso: -4 }, "look down"],
-    ["front", { ground: true, armF: 150, foreF: 25, over: ["sleeveF", "handF"], head: 6, mouth: 0.5 }, "wave"],
-    ["tq", { ground: true, armF: 80, foreF: 6, handF: -6, torso: -3, neck: -3 }, "point"],
-    ["profile", { ground: true, head: 14, neck: 6, armN: 20, foreN: 25 }, "look up"],
-    ["back", { ground: true, head: -8, braidN: 6, braidF: 6 }, "from behind"]];
+    ["front", { ground: true, armN: 12, foreN: 8, armF: -12, foreF: -8, head: -4 }, "hands together"],
+    ["tq", { ground: true, neck: -8, head: -10, torso: -3 }, "look down"],
+    ["front", { ground: true, head: 7, neck: 3, mouth: 0.4 }, "tilt + talk"],
+    ["profile", { ground: true, head: -6, armN: 12, foreN: 18 }, "profile, arm"],
+    ["back", { ground: true, head: -6, braidN: 5, braidF: 5 }, "from behind"]];
   acts.forEach(([v, p, t], i) => { g += drawResi({ view: v, x: 170 + i * 280, y: fy, H, pose: p, id: "a" + i }) + label(t, 110 + i * 280, fy + 34, 20); });
   g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 50; }
 

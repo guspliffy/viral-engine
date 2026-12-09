@@ -27,15 +27,15 @@ export const RIG = {
       ...TORSO(["collar", "brooch"]), capeN: DANGLE("capeN", 3.45, 2.75, "torso"), capeF: DANGLE("capeF", 3.45, 2.75, "torso"), tunic: SKIRT(), ...LIMBS },
     // hidden limb ends, so a bending limb never shows a gap: [part, to joint, width H]; a joint above the part = its top
     // (under the cape / tunic), below = its bottom (inside the boot); a hand's top reaches into the cuff
-    hidden: [["sleeveN", "shoulderN", 0.27], ["sleeveF", "shoulderF", 0.2], ["legN", "hipN", 0.34], ["legF", "hipF", 0.34], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06], ["handN", "wristN", 0.17, 0.1], ["handF", "wristF", 0.17, 0.1]],
+    hidden: [["sleeveN", "shoulderN", 0.27, -0.1], ["sleeveF", "shoulderF", 0.2, -0.1], ["legN", "hipN", 0.34, 0.05, 0.12], ["legF", "hipF", 0.34, 0.05, 0.12], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06], ["handN", "wristN", 0.17, 0.1], ["handF", "wristF", 0.17, 0.1]],
     order: ["backing", "legF", "bootF", "legN", "bootN", "handF", "sleeveF", "tunic", "handN", "sleeveN", "neck", "collar", "capeF", "capeN", "brooch", "braidF", "braidN", "hair", "face", "ear"],
   },
   front: {
     joints: FRONT_J, bones: BONES,
     bind: { ...HEAD(["hair", "face", "earN", "earF"]), braidN: DANGLE("braidN", 3.6, 2.9), braidF: DANGLE("braidF", 3.6, 2.9), neck: "neck",
       ...TORSO(["collar", "brooch"]), capeN: DANGLE("capeN", 3.4, 2.75, "torso"), capeF: DANGLE("capeF", 3.4, 2.75, "torso"), tunic: SKIRT(), ...LIMBS },
-    hidden: [["sleeveN", "shoulderN", 0.25], ["sleeveF", "shoulderF", 0.25], ["legN", "hipN", 0.33], ["legF", "hipF", 0.33], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06]],
-    order: ["backing", "legN", "legF", "bootN", "bootF", "sleeveN", "sleeveF", "tunic", "handN", "handF", "neck", "collar", "capeN", "capeF", "brooch", "braidN", "braidF", "hair", "earN", "earF", "face"],
+    hidden: [["sleeveN", "shoulderN", 0.25, -0.1], ["sleeveF", "shoulderF", 0.25, -0.1], ["legN", "hipN", 0.33, 0.05, 0.12], ["legF", "hipF", 0.33, 0.05, 0.12], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06]],
+    order: ["backing", "legN", "legF", "bootN", "bootF", "tunic", "sleeveN", "sleeveF", "handN", "handF", "neck", "collar", "capeN", "capeF", "brooch", "braidN", "braidF", "hair", "earN", "earF", "face"],
   },
   back: {
     joints: { ...FRONT_J, hipN: [-0.2, 1.95], kneeN: [-0.236, 1.12], ankleN: [-0.24, 0.45], hipF: [0.2, 1.95], kneeF: [0.236, 1.12], ankleF: [0.24, 0.45],
@@ -43,40 +43,41 @@ export const RIG = {
     bones: BONES,
     bind: { hair: "head", braidN: DANGLE("braidN", 3.6, 2.9), braidF: DANGLE("braidF", 3.6, 2.9), neck: "neck",
       backing: "torso", collar: "torso", cape: DANGLE("capeN", 3.4, 2.6, "torso"), tunic: SKIRT(), ...LIMBS },
-    hidden: [["sleeveN", "shoulderN", 0.25], ["sleeveF", "shoulderF", 0.25], ["legN", "hipN", 0.33], ["legF", "hipF", 0.33], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06]],
+    hidden: [["sleeveN", "shoulderN", 0.25, -0.1], ["sleeveF", "shoulderF", 0.25, -0.1], ["legN", "hipN", 0.33, 0.05, 0.12], ["legF", "hipF", 0.33, 0.05, 0.12], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06]],
     order: ["backing", "legN", "legF", "bootN", "bootF", "sleeveN", "sleeveF", "handN", "handF", "tunic", "neck", "collar", "cape", "braidN", "braidF", "hair"],
   },
   profile: {
     joints: {
       root: [0.02, 1.95], chest: [0.0, 2.9], neck: [0.03, 3.6], head: [0.06, 3.76],
       hipN: [0.03, 1.95], kneeN: [0.005, 1.12], ankleN: [0.0, 0.45],
-      hipF: [0.0, 1.95], kneeF: [-0.02, 1.12], ankleF: [-0.025, 0.45],
+      hipF: [0.03, 1.95], kneeF: [0.005, 1.12], ankleF: [0.0, 0.45],
       shoulderN: [0.0, 3.28], elbowN: [0.06, 2.68], wristN: [0.13, 2.12],
-      shoulderF: [-0.03, 3.28], elbowF: [0.03, 2.68], wristF: [0.1, 2.12],
+      shoulderF: [0.0, 3.28], elbowF: [0.06, 2.68], wristF: [0.13, 2.12],
       braidN: [-0.2, 3.7], braidF: [-0.2, 3.7], capeN: [0.0, 3.5], capeF: [0.0, 3.5],
     },
     bones: BONES,
     // the sheet's one arm / leg = the near limbs; far limbs are clones (src part, x shift H) drawn first, darker
     alias: { legN: "leg", bootN: "boot", sleeveN: "sleeve", handN: "hand" },
-    clones: { legF: ["leg", -0.03], bootF: ["boot", -0.03], sleeveF: ["sleeve", -0.03], handF: ["hand", -0.03] },
+    clones: { legF: ["leg", 0], bootF: ["boot", 0], sleeveF: ["sleeve", 0], handF: ["hand", 0] },
+    follow: { armF: "armN", foreF: "foreN", handF: "handN", thighF: "thighN", shinF: "shinN", footF: "footN" },
     bind: { ...HEAD(["hair", "face", "ear"]), braid: DANGLE("braidN", 3.6, 2.95), neck: "neck",
       backing: "torso", collar: "torso", cape: DANGLE("capeN", 3.4, 2.6, "torso"), tunic: SKIRT(), ...LIMBS },
-    hidden: [["sleeveN", "shoulderN", 0.3], ["sleeveF", "shoulderF", 0.3], ["legN", "hipN", 0.36], ["legF", "hipF", 0.36], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06], ["handN", "wristN", 0.17, 0.1], ["handF", "wristF", 0.17, 0.1]],
+    hidden: [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["legN", "hipN", 0.36, 0.05, 0.12], ["legF", "hipF", 0.36, 0.05, 0.12], ["legN", "ankleN", 0.26, -0.06], ["legF", "ankleF", 0.26, -0.06], ["handN", "wristN", 0.17, 0.1], ["handF", "wristF", 0.17, 0.1]],
     order: ["backing", "handF", "sleeveF", "legF", "bootF", "legN", "bootN", "tunic", "neck", "collar", "handN", "sleeveN", "cape", "braid", "hair", "face", "ear"],
   },
   // key drawings from the sheet's action row, traced like the turnaround; joints in x4 crop px read off the sheet
   walk: {
     jointsPx: {
       root: [435, 706], chest: [447, 471], neck: [471, 282], head: [482, 265],
-      hipN: [341, 706], kneeN: [253, 871], ankleN: [165, 1012], hipF: [424, 718], kneeF: [518, 847], ankleF: [600, 988],
-      shoulderN: [306, 494], elbowN: [259, 556], wristN: [212, 618], shoulderF: [494, 459], elbowF: [553, 529], wristF: [612, 588],
+      hipN: [345, 655], kneeN: [253, 838], ankleN: [165, 1012], hipF: [430, 665], kneeF: [516, 830], ankleF: [600, 988],
+      shoulderN: [306, 494], elbowN: [259, 556], wristN: [212, 618], shoulderF: [502, 428], elbowF: [548, 522], wristF: [612, 588],
       braidN: [353, 247], braidF: [506, 306], capeN: [388, 353], capeF: [518, 376],
       heelN: [76, 959], toeN: [212, 1073], heelF: [565, 1071], toeF: [747, 1000],
     },
     bones: BONES,
     bind: { ...HEAD(["hair", "face", "ear"]), braidN: DANGLE("braidN", 3.4, 2.9), braidF: DANGLE("braidF", 3.4, 2.9), neck: "neck",
       ...TORSO(["collar", "brooch"]), capeN: DANGLE("capeN", 2.95, 2.2, "torso"), capeF: DANGLE("capeF", 2.95, 2.2, "torso"), tunic: SKIRT(1.9, 1.5, 0.5), ...LIMBS },
-    hidden: [["legN", "hipN", 0.3], ["legF", "hipF", 0.3], ["legN", "ankleN", 0.24, 0.0], ["legF", "ankleF", 0.24, 0.0], ["sleeveN", "shoulderN", 0.24], ["sleeveF", "shoulderF", 0.24]],
+    hidden: [["legN", "hipN", 0.34, 0.05, 0.25], ["legF", "hipF", 0.34, 0.05, 0.25], ["legN", "ankleN", 0.24, 0.0], ["legF", "ankleF", 0.24, 0.0], ["sleeveN", "shoulderN", 0.24, -0.1], ["sleeveF", "shoulderF", 0.24, -0.1]],
     order: ["backing", "legN", "bootN", "legF", "bootF", "tunic", "handN", "sleeveN", "handF", "sleeveF", "neck", "collar", "capeN", "capeF", "brooch", "braidF", "braidN", "hair", "face", "ear"],
   },
   sit: {
