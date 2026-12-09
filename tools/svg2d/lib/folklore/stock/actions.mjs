@@ -17,9 +17,9 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 // per person (DESIGN 4): walk / run cycle T (s), step (fraction of the leg = P.hip), blink times; the elder hobbles instead of running.
 // Round 5a: run arm swing about half (was [22, -28] / [16, -20]): swing plus body speed moved the wrists 80-90 px per 1/12 s
 const KIND = {
-  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 14 / 30, step: 0.38, stance: 0.12, arm: [12, -15], hand: "open" }, turn: 0.4 },
-  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 16 / 30, step: 0.38, arm: [12, -15], hand: "open" }, turn: 0.4 },
-  man:   { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 18 / 30, step: 0.38, arm: [10, -12], hand: "open" }, turn: 0.4 },
+  child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, run: { T: 14 / 30, step: 0.34, stance: 0.12, arm: [12, -15], hand: "open" }, turn: 0.4 },
+  woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 16 / 30, step: 0.32, arm: [12, -15], hand: "open" }, turn: 0.45 },
+  man:   { walk: { T: 28 / 30, step: 0.42, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 18 / 30, step: 0.32, arm: [10, -12], hand: "open" }, turn: 0.5 },
   elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01, stance: 18 / 30 + 0.15 }, run: null, hobble: { T: 24 / 30, step: 0.25, lean: 14, bob: 0.015, stance: 12 / 30 + 0.12 }, turn: 0.6 },
 };
 export const REST_YAW = 35;   // sit and kneel need |yaw| >= 35 (DESIGN 3.7); every action starts and ends here
@@ -33,13 +33,23 @@ const toL = (Y, x, w) => mv(Ry(-Y), [w[0] - x, w[1], w[2]]);
 // window (first, then the other), lifted on a sine; a foot that keeps its spot stays put in the world (planted).
 export function bridge(A, B, u, o = {}) {
   A = norm(A); B = norm(B);
-  const e = ease(u), Y = lerp(A.Y, B.Y, e), x = lerp(A.x, B.x, e), pose = layer(clone(A.pose), clone(B.pose), e);
+  const e = ease(u), pose = layer(clone(A.pose), clone(B.pose), e);
   const first = o.first ?? "L", win = { [first]: [0.02, 0.38], [first === "L" ? "R" : "L"]: [0.62, 0.98] };
-  pose.feet = {};
+  // per foot: does it step, and how far along its step it is
+  const F = {};
   for (const S of ["L", "R"]) {
     const fa = A.pose.feet[S], fb = B.pose.feet[S], wa = toW(A, fa.ball), wb = toW(B, fb.ball), ya = A.Y + (fa.yaw ?? 0), yb = B.Y + (fb.yaw ?? 0);
-    const moves = len(sub(wa, wb)) > 0.02 || Math.abs(ya - yb) > 3;
-    const s = moves ? clamp((u - win[S][0]) / (win[S][1] - win[S][0])) : 0, es = ease(s), d = len(sub(wa, wb));
+    const moves = len(sub(wa, wb)) > 0.02 || Math.abs(ya - yb) > 3, s = moves ? clamp((u - win[S][0]) / (win[S][1] - win[S][0])) : 0;
+    F[S] = { fa, fb, wa, wb, ya, yb, moves, s, es: ease(s) };
+  }
+  // the body turns and travels with its feet (the mean of their steps), so a foot never points back and the pelvis stays over them
+  const g = ["L", "R"].map((S) => (F[S].moves ? F[S].es : e)), m = 0.5 * e + 0.25 * (g[0] + g[1]), Y = lerp(A.Y, B.Y, m);   // half time-eased, half with the feet: smooth turn, feet within ~100 deg
+  // the pelvis travels in the WORLD from A's spot to B's (a root mixed in the figure frame while the body turns cuts the corner)
+  const pw = (st, r) => st.x + toW({ Y: st.Y, x: 0 }, [r?.[0] ?? 0, 0, r?.[2] ?? 0])[0];
+  const x = lerp(A.x, B.x, m) + lerp(pw(A, A.pose.root), pw(B, B.pose.root), m) - pw({ Y, x: lerp(A.x, B.x, m) }, pose.root);
+  pose.feet = {};
+  for (const S of ["L", "R"]) {
+    const { fa, fb, wa, wb, ya, yb, moves, s, es } = F[S], d = len(sub(wa, wb));
     const w = moves ? add(add(wa, mul(sub(wb, wa), es)), [0, (0.07 + Math.min(0.12, 0.08 * d)) * Math.sin(Math.PI * s), 0]) : wa;
     const f = s >= 1 ? fb : fa;
     pose.feet[S] = { ball: toL(Y, x, w), pitch: s > 0 && s < 1 ? 14 * Math.sin(Math.PI * s) : f.pitch ?? 0, planted: !(s > 0 && s < 1) && w[1] < 0.02, yaw: lerp(ya, yb, es) - Y };
@@ -133,15 +143,17 @@ export function actor(person, o = {}) {
     }
     return r;
   };
+  // the gait eases in over WA s (a run never starts at full speed: arms + body would pop); tw(t) has speed 0 -> 1, tw(tEnd + WA/2) = tEnd
+  const WA = 0.4, tw = (t) => (t < WA ? (t * t) / (2 * WA) : t - WA / 2);
   const goAndBack = (name, gait, tune, steps, extra, expr) => {
     const { G, tEnd, Yw, x1 } = travel(gait, tune, steps, extra);
     const s = (t, Y, x) => { const g = G(t); return { pose: { ...g, expr }, Y, x }; };
     return seq(name, [
       brSeg(0.55, (t) => rest(t), s(0, Yw, 0)),
-      { dur: tEnd, f: (t) => s(t, Yw, 0) },
-      { dur: K.turn * 2, f: (t) => straight(bridge(s(tEnd, Yw, 0), s(0, -Yw, x1), t / (K.turn * 2), { first: far }), t / (K.turn * 2)) },
-      { dur: tEnd, f: (t) => s(t, -Yw, x1) },
-      brSeg(0.55, s(tEnd, -Yw, x1), (t) => rest(t + 3), { first: near }),
+      { dur: tEnd + WA / 2, f: (t) => s(tw(t), Yw, 0) },
+      { dur: K.turn * 3, f: (t) => straight(bridge(s(tEnd, Yw, 0), s(0, -Yw, x1), t / (K.turn * 3), { first: far }), t / (K.turn * 3)) },
+      { dur: tEnd + WA / 2, f: (t) => s(tw(t), -Yw, x1) },
+      { dur: K.turn * (kind === "elder" ? 2.5 : 1.5), f: (t) => { const D = K.turn * (kind === "elder" ? 2.5 : 1.5); return straight(bridge(s(tEnd, -Yw, x1), rest(t + 3), t / D, { first: near }), t / D); } },
     ]);
   };
   const sway = (T) => (t) => (kind === "elder" ? { sway: 0.06 * Math.sin((2 * Math.PI * t) / T) * d } : {});
@@ -216,7 +228,7 @@ export function actor(person, o = {}) {
   const seatH = P.knee;
   A.seatW = () => toW({ Y: Yr, x: 0 }, [0, seatH, -0.35 * P.hip]);
   A.sit = (dur = 4.2) => {
-    const down = 1.2, up = 1.2, hold = dur - down - up - 0.9;
+    const down = kind === "elder" ? 1.5 : 1.2, up = 1.2, hold = dur - down - up - 0.9;
     const S = (t, dir, v) => {
       const p = { ...sitToStand(t, { seat: seatH, dur: dir === "down" ? down : up, dir }, P), expr: "calm" };
       // feet 0.15 hh nearer the seat than the kit puts them: seen at 3/4 the pelvis stays over the feet (legcheck FOOT_OFF 0.35)
@@ -238,7 +250,7 @@ export function actor(person, o = {}) {
   // round 5a: woman and elder go down over 1.6 / 1.2 s (their long thighs: the knee moved 77-80 px per 1/12 s at 1.2 / 0.8 s); the
   // hands on the thighs bend their elbows back on screen (flatPole) and leave the thigh by way of the straight arm (viaStraight)
   A.kneel = (dur) => {
-    const knees = kind === "woman" || kind === "elder" ? "both" : "one", kd = { woman: 1.6, elder: 1.2 }[kind] ?? 1.2;
+    const knees = kind === "woman" || kind === "elder" ? "both" : "one", kd = { woman: 1.6, elder: 1.6 }[kind] ?? 1.2;
     dur = dur ?? 2 * kd + 2.0; const hold = dur - 2 * kd - 0.9;
     const Kp = (t, dir) => {
       const p = kneel(t, { t0: 0, dur: kd, dir, knees, near }, P), v = dir === "down" ? ease(t / kd) : 1 - ease(t / kd), uR = ease(v / 0.3), J = solve(p, P).J, T = torso(p, P);
