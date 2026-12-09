@@ -20,7 +20,7 @@ for a in builder clerk creative-director helper reviewer; do
 done
 
 # Hooks (4 Dec 2026 read): for the same reason the repo's .claude/settings.json hooks never ran in cloud threads
-# (no context note at 150k/200k, no builder cap, no model guard). Install the guard hooks in ~/.claude/hooks and
+# (no builder cap, no model guard). Install the guard hooks in ~/.claude/hooks and
 # register them in the user settings, which Claude Code reads at start. Skipped if settings.json already exists
 # and was not written by this script.
 hdir="$HOME/.claude/hooks"; hbase="https://raw.githubusercontent.com/guspliffy/viral-engine/main/.claude/hooks"

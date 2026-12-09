@@ -10,8 +10,8 @@ paper (`docs/series/folklore-paper.md` or `docs/series/crime-paper.md`): read th
 | T3 board + draft, by part | `board.md` | the draft (= the final) on Jonny's card |
 | T4 delivery, covers, ledger row | `delivery.md` | delivered; small thread, the clerk does the chores |
 
-- **One extra split** each in T2 (only after the Fable check, step 5) and T3 (at a part end), past ~170k with
-  nothing running. No other mid-phase hand-off.
+- **One thread per task** with one instruction, worked through to the end; auto-compact handles context size, no
+  hand-off chains (Jonny, 9 Dec 2026). No mid-phase split for context size.
 - **Sol go per thread:** Remote Control (Sol on Jonny's PC) starts only from a message Jonny wrote in the SAME thread, so each thread that runs Sol (T1 look, T2 compares, T3 part checks) asks for its own ONE Sol go at its start, covering all its runs (one tap; record the message id in `HANDOFF.md`).
 - **Hand-off = `HANDOFF.md`** beside the clip's `NOTES.md`: overwritten, max 8 KB (the hook refuses more), from
   `docs/templates/HANDOFF.md`. `NOTES.md` is the log, never read at a start. Builders write neither file.

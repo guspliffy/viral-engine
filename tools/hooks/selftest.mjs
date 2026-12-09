@@ -6,7 +6,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { verdict } from "../../.claude/hooks/no-long-wait.mjs";
-import { agentTranscript, lastContext, note, stop, threadStop, tally, writeFirst, isBuilder, wholeRead, bigImage, isWrite, isRead, roleOf, imageCap, handoffGuard, bgGuard, fableCheck, threadNote } from "../../.claude/hooks/agent-context.mjs";
+import { agentTranscript, lastContext, note, stop, tally, writeFirst, isBuilder, wholeRead, bigImage, isWrite, isRead, roleOf, imageCap, handoffGuard, bgGuard, fableCheck } from "../../.claude/hooks/agent-context.mjs";
 import { execFileSync } from "node:child_process";
 import { verdict as modelVerdict } from "../../.claude/hooks/agent-model.mjs";
 import { readFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
@@ -48,10 +48,6 @@ ok("hard stop: runs under 160k", stop(159000, "Bash", "node board.mjs") === "");
 ok("hard stop: denies a tool at 160k", stop(160500, "Read").startsWith("AGENT CONTEXT 161k, PAST THE HARD STOP"));
 ok("hard stop: denies Bash work", stop(200000, "Bash", "node board.mjs") !== "");
 ok("hard stop: lets git commit through", stop(200000, "Bash", "git commit -am 'p2 items 1-4'") === "");
-ok("thread hand-off: spawns under 200k", threadStop(199000, "Agent", "build shot 3") === "");
-ok("thread hand-off: no new agent past 200k", threadStop(230000, "Agent", "build shot 3").startsWith("CONTEXT 230k, PAST THE 200k"));
-ok("thread hand-off: other tools still run", threadStop(230000, "Write") === "");
-ok("thread hand-off: jonny-ok escape (old handoff-ok no longer)", threadStop(230000, "Task", "jonny-ok: Jonny asked") === "" && threadStop(230000, "Task", "handoff-ok: x") !== "");
 ok("hard stop: no chained work behind git", stop(200000, "Bash", "git add -A && node board.mjs") !== "");
 
 // write first, slice reads, image size (4 Dec 2026)
@@ -133,12 +129,7 @@ ok("5 Write of HANDOFF.md at 8000 bytes passes", handoffGuard("Write", { file_pa
 ok("5 Edit that makes HANDOFF.md over 8000 denied, a shrinking one passes", handoffGuard("Edit", { file_path: hf, old_string: "aa", new_string: "b".repeat(150) }, hdir) !== "" && handoffGuard("Edit", { file_path: hf, old_string: "a".repeat(100), new_string: "b".repeat(150) }, hdir) === "" && handoffGuard("Edit", { file_path: hf, old_string: "a".repeat(10), new_string: "b".repeat(300) }, hdir) !== "");
 ok("5 other files not touched by the 8 KB cap", handoffGuard("Write", { file_path: "/r/NOTES.md", content: "x".repeat(20000) }, hdir) === "");
 ok("5 builder may not write HANDOFF.md or NOTES.md", handoffGuard("Write", { file_path: "/r/x/NOTES.md", content: "x" }, "", true).includes("docs/templates/HANDOFF.md") && handoffGuard("Edit", { file_path: "/r/HANDOFF.md", old_string: "a", new_string: "b" }, hdir, true) !== "" && handoffGuard("Write", { file_path: "/r/own.mjs", content: "x" }, "", true) === "");
-// 6. mid-turn thread note
-const sd = mkdtempSync(join(tmpdir(), "hooks-th-"));
-ok("6 thread note: silent under 150k", threadNote(149000, "s1", sd) === "");
-ok("6 thread note: 150k text", threadNote(152000, "s1", sd).startsWith("CONTEXT 152k: finish the batch that is running, launch nothing new, push, write HANDOFF.md (docs/templates/HANDOFF.md, max 8 KB, overwrite)"));
-ok("6 thread note: once at 150k, once at 200k (no 175k)", threadNote(160000, "s1", sd) === "" && threadNote(176000, "s1", sd) === "" && threadNote(201000, "s1", sd).startsWith("CONTEXT 201k") && threadNote(260000, "s1", sd) === "");
-ok("6 thread note: state is per session", threadNote(152000, "s2", sd) !== "");
+// 6. no thread context limit (Jonny 9 Dec 2026): the thread spawns agents at any size
 const mtr = join(dir, "main.jsonl");
 writeFileSync(mtr, [JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 1, cache_read_input_tokens: 155000 } } }), JSON.stringify({ type: "assistant", isSidechain: true, message: { usage: { input_tokens: 1, cache_read_input_tokens: 9000 } } })].join("\n") + "\n");
 ok("6 lastContext skips sidechain lines for the thread", lastContext(mtr, true) === 155001 && lastContext(mtr) === 9001);
@@ -168,7 +159,7 @@ writeFileSync(btr2, [JSON.stringify({ type: "user", message: { content: "TASK T1
 ok("hook binary: 5c builder agent writing NOTES.md denied", denied({ hook_event_name: "PreToolUse", tool_name: "Edit", agent_id: "a1", agent_type: "builder", transcript_path: btr2, cwd: hdir, tool_input: { file_path: join(hdir, "NOTES.md"), old_string: "a", new_string: "b" } }));
 ok("hook binary: fable agent may read a big lib whole", runHook({ hook_event_name: "PreToolUse", tool_name: "Read", agent_id: "a2", agent_type: "creative-director", transcript_path: btr2, cwd: hdir, tool_input: { file_path: big } }) === "");
 
-// 6/9. context-size.mjs at turn start: same text, HANDOFF.md at 200k, cost log line
+// 6/9. context-size.mjs at turn start: silent, one cost log line
 const csHook = new URL("../../.claude/hooks/context-size.mjs", import.meta.url).pathname;
 const logRoot = mkdtempSync(join(tmpdir(), "hooks-log-"));
 const turn = (cr, cc, session = "sess1", root = logRoot) => {
@@ -177,13 +168,12 @@ const turn = (cr, cc, session = "sess1", root = logRoot) => {
   return execFileSync("node", [csHook], { input: JSON.stringify({ transcript_path: f, session_id: session }), encoding: "utf8", env: { ...process.env, COST_LOG_ROOT: root } });
 };
 ok("6 turn start: silent under 150k", turn(100000, 500) === "");
-ok("6 turn start: 150k text is the mid-turn text", turn(150000, 800).startsWith("CONTEXT 151k: finish the batch that is running, launch nothing new, push, write HANDOFF.md (docs/templates/HANDOFF.md, max 8 KB, overwrite)"));
-ok("6 turn start: 200k text points to HANDOFF.md", turn(205000, 800).includes("PAST THE 200k HAND-OVER LINE") && turn(205000, 800).includes("Write HANDOFF.md now (docs/templates/HANDOFF.md"));
+ok("6 turn start: no hand-off note at 150k or 200k (Jonny 9 Dec 2026)", turn(150000, 800) === "" && turn(205000, 800) === "");
 turn(60000, 70000);
 const logLines = readFileSync(join(logRoot, "cost/logs/sess1.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-ok("9 cost log: one line per turn {t, session, ctx, write}", logLines.length === 5 && logLines[0].session === "sess1" && logLines[0].ctx === 100503 && logLines[0].write === 500 && typeof logLines[0].t === "string");
-ok("9 cost log: a cold re-write has write > 50000", logLines[4].write === 70000 && logLines[4].write > 50000 && logLines[0].write <= 50000);
-ok("9 cost log: no log dir created when the root is absent, and never fails", turn(160000, 1, "sess2", join(logRoot, "missing")).startsWith("CONTEXT") && !existsSync(join(logRoot, "missing")));
+ok("9 cost log: one line per turn {t, session, ctx, write}", logLines.length === 4 && logLines[0].session === "sess1" && logLines[0].ctx === 100503 && logLines[0].write === 500 && typeof logLines[0].t === "string");
+ok("9 cost log: a cold re-write has write > 50000", logLines[3].write === 70000 && logLines[3].write > 50000 && logLines[0].write <= 50000);
+ok("9 cost log: no log dir created when the root is absent, and never fails", turn(160000, 1, "sess2", join(logRoot, "missing")) === "" && !existsSync(join(logRoot, "missing")));
 
 // agent-model.mjs: the right model per role
 const spawn = (subagent_type, model, prompt = "build shot 12") => ({ tool_name: "Agent", tool_input: { subagent_type, model, prompt } });

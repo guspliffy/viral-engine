@@ -33,6 +33,8 @@ python3 tools/lint-notes.py docs                               # rule docs: name
 ```
 
 ## Rules that apply to every task
+- One thread per task with one instruction, worked through to the end; auto-compact handles context size, no
+  hand-off chains (Jonny, 9 Dec 2026).
 - Renders are deterministic: the same storyboard gives the same video, any frame in any order (frame cache and farm
   shards depend on it). No `Math.random`, no wall clock; page code that keeps a mesh between frames keys it on exact inputs.
 - New 3D clips start from `storyboards/templates/clip-template.mjs`; Jonny's brief and panels are the target and win
