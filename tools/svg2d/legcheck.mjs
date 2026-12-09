@@ -9,7 +9,7 @@
 //   FOOT_BACK   seen side-on, the foot points backwards (heel -> toe against the way the figure faces; toeFwd when the toes face
 //               another way than the knee bends, e.g. a beast's front leg)
 //   FOOT_OFF    both feet planted and the pelvis more than 0.35 head heights outside them: the body is not over its feet
-//   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only)
+//   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only; creature legs only with their own band g.ratio [min, max])
 //   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures)
 //   LEG_POP     a knee or ankle moves more than 60 px between two samples 1/12 s apart in one shot
 // Exit 0 (it warns); the limb gate (limbgate.mjs) makes every finding a decision before a render.
@@ -29,7 +29,8 @@ export function judge(g) {
   if (!H || !K || !A) return out;
   const th = dist(H, K), sh = dist(K, A);
   if (!g.edge && (g.fore ?? 1) >= 0.999) {
-    if (sh > 1e-6 && (th / sh < RATIO_MIN || th / sh > RATIO_MAX)) out.push({ kind: "LEG_RATIO", text: `thigh/shin ${f2(th / sh)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(th / sh)) });
+    const [rMin, rMax] = g.ratio ?? [RATIO_MIN, RATIO_MAX];   // a creature leg (creature: true) has no ratio check unless it gives its own band g.ratio
+    if (sh > 1e-6 && (!g.creature || g.ratio) && (th / sh < rMin || th / sh > rMax)) out.push({ kind: "LEG_RATIO", text: `thigh/shin ${f2(th / sh)} (limit ${rMin}-${rMax})`, v: Math.abs(Math.log(th / sh)) });
     if (headH && !g.creature) {
       const h = (th + sh) / headH;
       if (h > LONG_HEADS) out.push({ kind: "LEG_LONG", text: `${f2(h)} head heights (limit ${LONG_HEADS})`, v: h });

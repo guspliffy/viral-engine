@@ -23,6 +23,7 @@ t("toes up the shin", () => assert.ok(kinds(judge(leg({ heel: [-4, 106], toe: [1
 t("planted toe up", () => assert.ok(kinds(judge(leg({ fwd: [0, 0], heel: [-6, 108], toe: [18, 96] }))).includes("FOOT_UP")));
 t("foot points backwards", () => assert.ok(kinds(judge(leg({ heel: [6, 108], toe: [-24, 108] }))).includes("FOOT_BACK")));
 t("thigh / shin ratio", () => assert.deepEqual(kinds(judge(leg({ knee: [6, 30] }))), ["LEG_RATIO"]));
+t("creature leg: ratio only with its own band", () => { assert.deepEqual(kinds(judge(leg({ knee: [6, 30], creature: true }))), []); assert.deepEqual(kinds(judge(leg({ knee: [6, 30], creature: true, ratio: [0.6, 1.0] }))), ["LEG_RATIO"]); });
 t("short leg, not for creatures", () => { assert.ok(kinds(judge(leg({ headH: 60 }))).includes("LEG_SHORT")); assert.deepEqual(judge(leg({ headH: 60, creature: true })), []); });
 t("foreshortened leg: no length", () => assert.deepEqual(judge(leg({ headH: 60, fore: 0.6 })), []));
 t("pelvis outside both planted feet", () => {
