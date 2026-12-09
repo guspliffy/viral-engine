@@ -91,16 +91,16 @@ const WHID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3,
 const PH = {   // per phase: head joints, shoulders / wrists (elbow = the middle), hips / knees / ankles, heel + toe of each shoe
   walk1: { ...HJ(890, 445, 370, [790, 1480], 850), shoulderN: [650, 730], wristN: [410, 1290], shoulderF: [870, 720], wristF: [1220, 1190],
     hipN: [720, 1500], kneeN: [500, 1900], ankleN: [300, 2310], hipF: [820, 1500], kneeF: [1060, 1920], ankleF: [1290, 2330],
-    heelN: [105, 2430], toeN: [400, 2525], heelF: [1235, 2490], toeF: [1585, 2330] },
+    heelN: [141, 2432], toeN: [406, 2552], heelF: [1257, 2552], toeF: [1547, 2366] },
   walk2: { ...HJ(900, 450, 375, [750, 1480], 840), shoulderN: [640, 740], wristN: [420, 1290], shoulderF: [870, 720], wristF: [1120, 1260],
     hipN: [700, 1500], kneeN: [515, 1905], ankleN: [330, 2310], hipF: [800, 1500], kneeF: [1210, 1790], ankleF: [1070, 2310],
-    heelN: [100, 2400], toeN: [380, 2470], heelF: [910, 2460], toeF: [1290, 2470] },
+    heelN: [145, 2404], toeN: [421, 2472], heelF: [901, 2472], toeF: [1259, 2472] },
   walk3: { ...HJ(375, 420, 370, [250, 1450], 300), shoulderN: [190, 640], wristN: [210, 1330], shoulderF: [350, 700], wristF: [560, 1290],
     hipN: [230, 1450], kneeN: [215, 1940], ankleN: [200, 2430], hipF: [290, 1450], kneeF: [690, 1720], ankleF: [330, 2040],
-    heelN: [80, 2560], toeN: [470, 2570], heelF: [290, 2090], toeF: [540, 2300] },
+    heelN: [90, 2571], toeN: [441, 2571], heelF: [338, 2263], toeF: [523, 2352] },
   walk4: { ...HJ(760, 430, 365, [680, 1450], 700), shoulderN: [560, 650], wristN: [320, 1270], shoulderF: [730, 700], wristF: [1110, 1230],
     hipN: [630, 1450], kneeN: [410, 1885], ankleN: [190, 2320], hipF: [730, 1450], kneeF: [950, 1860], ankleF: [1180, 2280],
-    heelN: [80, 2430], toeN: [300, 2600], heelF: [1180, 2490], toeF: [1470, 2310] },
+    heelN: [94, 2480], toeN: [326, 2631], heelF: [1161, 2550], toeF: [1432, 2368] },
 };
 const PORD = {
   walk1: ["legN", "bootN", "legF", "bootF", "handN", "sleeveN", "jacket", "handF", "sleeveF", "neck", "collar", "tie", "hair", "ear", "face"],
@@ -145,13 +145,13 @@ RIG.give.anchorsPx = { grip: [950, 810], freeEnd: [1310, 765], envelope: [[980, 
 // Same bones as walk1..4 (legs adjust, arms exist; no hidden leg tubes: they drew a dark block on the thighs under the hem); the box is a part bound to the torso and the hands stay under it (leave armN / armF at 0). See carryWalkPose in talker.mjs.
 const CPH = {
   carry1: { ...HJ(700, 505, 428, [620, 1620], 700), shoulderN: [440, 740], wristN: [660, 1380], shoulderF: [900, 720], wristF: [1200, 1390],
-    hipN: [540, 1650], kneeN: [370, 2150], ankleN: [200, 2700], hipF: [680, 1650], kneeF: [830, 2200], ankleF: [1060, 2760], heelN: [90, 2800], toeN: [380, 2960], heelF: [1000, 2900], toeF: [1370, 2790] },
+    hipN: [540, 1650], kneeN: [370, 2150], ankleN: [200, 2700], hipF: [680, 1650], kneeF: [830, 2200], ankleF: [1060, 2760], heelN: [153, 2873], toeN: [446, 2979], heelF: [1032, 2979], toeF: [1328, 2837] },
   carry2: { ...HJ(550, 520, 415, [480, 1620], 520), shoulderN: [220, 780], wristN: [540, 1400], shoulderF: [740, 760], wristF: [1040, 1400],
-    hipN: [430, 1650], kneeN: [420, 2150], ankleN: [250, 2580], hipF: [560, 1650], kneeF: [830, 2150], ankleF: [660, 2750], heelN: [110, 2600], toeN: [290, 2860], heelF: [550, 2860], toeF: [910, 2880] },
+    hipN: [430, 1650], kneeN: [420, 2150], ankleN: [250, 2580], hipF: [560, 1650], kneeF: [830, 2150], ankleF: [660, 2750], heelN: [175, 2662], toeN: [360, 2876], heelF: [538, 2899], toeF: [878, 2899] },
   carry3: { ...HJ(520, 520, 426, [440, 1620], 480), shoulderN: [190, 860], wristN: [510, 1380], shoulderF: [760, 800], wristF: [1000, 1400],
-    hipN: [380, 1650], kneeN: [350, 2200], ankleN: [290, 2640], hipF: [520, 1650], kneeF: [890, 1920], ankleF: [680, 2480], heelN: [230, 2900], toeN: [570, 2900], heelF: [540, 2540], toeF: [830, 2660] },
+    hipN: [380, 1650], kneeN: [350, 2200], ankleN: [290, 2640], hipF: [520, 1650], kneeF: [890, 1920], ankleF: [680, 2480], heelN: [211, 2938], toeN: [569, 2938], heelF: [556, 2610], toeF: [801, 2686] },
   carry4: { ...HJ(690, 480, 438, [660, 1620], 680), shoulderN: [350, 860], wristN: [690, 1360], shoulderF: [960, 800], wristF: [1200, 1380],
-    hipN: [560, 1650], kneeN: [420, 2150], ankleN: [250, 2620], hipF: [720, 1650], kneeF: [920, 2100], ankleF: [1120, 2700], heelN: [110, 2780], toeN: [400, 2950], heelF: [1070, 2900], toeF: [1350, 2760] },
+    hipN: [560, 1650], kneeN: [420, 2150], ankleN: [250, 2620], hipF: [720, 1650], kneeF: [920, 2100], ankleF: [1120, 2700], heelN: [155, 2860], toeN: [431, 2979], heelF: [982, 2979], toeF: [1310, 2840] },
 };
 for (const [v, j] of Object.entries(CPH)) RIG[v] = {
   jointsPx: { ...j, elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF) }, bones: B0,

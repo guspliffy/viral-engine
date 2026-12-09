@@ -53,7 +53,7 @@ for (const k of Object.keys(FIG)) {
   g += label(`${F.name} walk key held (the 4-key walk comes from the Codex panel) and acting on the rig: blink, talk, look down, head tilt`, 30, Y + 40); Y += 60;
   { const H = 62, fy = Y + H * 7.0;
     for (let i = 0; i < 4; i++) g += F.draw({ view: "walk", x: 140 + i * 230, y: fy, H, pose: F.walk(i / 4), id: F.name + "w" + i }) + label("walk " + i / 4, 90 + i * 230, fy + 30, 18);
-    const acts = [["tq", { ground: true, blink: 1 }, "blink"], ["tq", { ground: true, mouth: 0.8, head: 3 }, "talk"], ["tq", { ground: true, neck: -8, head: -12, torso: -3 }, "look down"], ["front", { ground: true, head: 7, neck: 3 }, "tilt"]];
+    const acts = [["tq", { ground: true, blink: 1 }, "blink"], ["tq", { ground: true, mouth: 0.8, head: 3 }, "talk"], ["tq", { ground: true, neck: -2, head: -6, lids: 0.5 }, "look down"], ["front", { ground: true, head: 7, neck: 3 }, "tilt"]];
     acts.forEach(([v, p, t], i) => { const x = 1180 + i * 290; g += F.draw({ view: v, x, y: fy, H, pose: p, id: F.name + "a" + i }) + label(t, x - 50, fy + 30, 18); });
     g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 50; }
   g += `<line x1="10" x2="${W - 10}" y1="${Y}" y2="${Y}" stroke="#a07050" stroke-width="4"/>`; Y += 10;

@@ -6,8 +6,13 @@
 //                     line colour (#3a2c26), the width of the traced lines, at eye width, a slight downward arc. In every view that has eyes.
 //   pose.mouth 0..1   the sheet's speaking mouth: a small rounded triangle (left tip, upper right, lower right), dark warm red-brown inside
 //                     (sampled from the sheet's speaking close-up), a thin lip line of the mouth line's weight; 0.05 or less = the sheet's closed mouth;
-//                     1 = the sheet's size, never bigger; width 0.6 + 0.4 mouth, height = mouth. Half as wide in the profile-type views (profile,
+//                     1 = the sheet's size, never bigger; width 0.6 + 0.4 mouth, height = mouth. Three quarters as wide in the profile-type views (profile,
 //                     walk1-4, give, take, carry1-4, umbrella1-4). The shape data is heads.mjs' (built from the same sheet close-ups).
+//                     review-2 note 66: the JAW and the lower lip drop with the mouth: the face's own paths below the mouth line are copied warped (everything under the
+//                     mouth line moves down by up to 0.05 H x mouth, eased in over 0.12 H) over the face, so chin, lower lip and jaw line travel with the opening;
+//                     the closed-mouth line is covered by a skin patch kept INSIDE the face outline (profile views: the patch used to poke out beyond the contour).
+//   pose.lids 0..1    lowered lids (review-2 note 67, look down: the head turns 8 degrees at most, the eyes do the rest): skin over the upper `lids` of each eye and a lid
+//                     line at its lower edge; 0.5 = half-lidded. Look down = { neck: -2, head: -6, lids: 0.5 }.
 //   neck under-fill   part "fx" also holds a skin tube (neck width, from inside the collar up to under the chin) bound to the HEAD bone with its
 //                     lower end at the head pivot, which sits inside the collar: whatever angle the head turns to, skin shows between jaw and collar,
 //                     never paper. See HEAD_RANGE for the angles that stay clean.
@@ -51,6 +56,26 @@ function clampIn(pts, c, inside) {
   return pts.map((p) => { if (inside(p)) return p; let lo = 0, hi = 1; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; inside([c[0] + (p[0] - c[0]) * m, c[1] + (p[1] - c[1]) * m]) ? (lo = m) : (hi = m); } return [c[0] + (p[0] - c[0]) * lo * 0.97, c[1] + (p[1] - c[1]) * lo * 0.97]; });
 }
 
+// outer outline test: inside ANY single polygon of the face's light paths (holes count as inside: the mouth line and the eyes are holes in the skin path)
+function outerOf(T) {
+  const P = (T.parts.face?.paths ?? []).filter((p) => lum(p.fill) >= 75 && p.d.length > 3).map((p) => ({ polys: flatten(p.d), b: bb(p.d) }));
+  return ([x, y]) => P.some(({ polys, b }) => { if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) return false;
+    return polys.some((pl) => { let n = 0; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], q = pl[j]; if ((a[1] > y) !== (q[1] > y) && x < ((q[0] - a[0]) * (y - a[1])) / (q[1] - a[1]) + a[0]) n++; } return n % 2 === 1; }); });
+}
+// jaw drop (note 66): the face's paths with every vertex below the mouth line moved down by D x ramp (y up, H units); long edges are subdivided so the warp bends them
+const JAW = { drop: 0.05, ramp: 0.12 };
+function jawPaths(T, m) {
+  const y0 = T.mouth[1] + T.mouth[3] * 0.5, D = JAW.drop * m, sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }, out = [];
+  const warp = ([x, y]) => [x, y - D * sm((y0 - y) / JAW.ramp)];
+  for (const p of T.parts.face?.paths ?? []) {
+    if (p.d.length < 3) continue;
+    const polys = flatten(p.d).map((pl) => { const o = []; for (let i = 0; i < pl.length; i++) { const a = pl[i], b = pl[(i + 1) % pl.length], n = Math.min(40, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.012)); for (let k = 0; k < n; k++) o.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]); } return o; });
+    const d = polys.filter((pl) => pl.length > 2).flatMap((pl) => poly(pl.map(warp)));
+    out.push({ d, fill: p.fill });
+  }
+  return out;
+}
+
 // ---- shapes: polygons in H units (y up) -> path command lists
 const poly = (pts) => [["M", ...pts[0]], ...pts.slice(1).map((p) => ["L", ...p]), ["Z"]];
 const ellipse = (cx, cy, rx, ry, n = 20) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos((2 * Math.PI * i) / n), cy + ry * Math.sin((2 * Math.PI * i) / n)]);
@@ -69,7 +94,7 @@ function ribbon(line, wh) {
 const quad = (a, c, b, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return [(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]]; });
 // the speaking mouth's rounded triangle as a closed polyline (H units)
 function mouthPoly(mo, who, m, profile) {
-  const S = MOUTH[who], sx = (0.6 + 0.4 * m) * (profile ? 0.5 : 1), w = S.w * sx, h = S.h * m, top = mo[1] + 0.004;
+  const S = MOUTH[who], sx = (0.6 + 0.4 * m) * (profile ? 0.75 : 1), w = S.w * sx, h = S.h * m, top = mo[1] + 0.004;
   const V = TRI.map(([u, v]) => [mo[0] + (u - 0.5) * w, top - v * h]), n = 3, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], o = [];
   for (let i = 0; i < n; i++) { const prev = V[(i + n - 1) % n], cur = V[i], next = V[(i + 1) % n]; o.push(...quad(mix(cur, prev, ROUND), cur, mix(cur, next, ROUND), 6)); }
   return o;
@@ -77,9 +102,16 @@ function mouthPoly(mo, who, m, profile) {
 const grow = (pts, d) => { const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]); return pts.map((p) => { const dx = p[0] - c[0], dy = p[1] - c[1], r = Math.hypot(dx, dy) || 1; return [p[0] + dx / r * d, p[1] + dy / r * d]; }); };
 
 // the head part "fx": blink and mouth paths for this call (H units of the trace, y up)
-export function fxPaths(T, who, v, { blink = 0, mouth = 0 } = {}) {
-  const out = [], skin = skinOf(T), inside = insideOf(T), lw = Math.max(0.011, LINE_PX / T.Hpx);
+export function fxPaths(T, who, v, { blink = 0, mouth = 0, lids = 0 } = {}) {
+  const out = [], skin = skinOf(T), lw = Math.max(0.011, LINE_PX / T.Hpx), jaw = mouth > 0.05 && T.mouth && MOUTH[who] && T.parts.face;
+  const inside = jaw && PROFILE.test(v) ? outerOf(T) : insideOf(T);
+  if (jaw) out.push(...jawPaths(T, Math.min(1, mouth)));
   if (blink < 0.5) for (const [x, y, w, h] of T.eyes ?? []) out.push({ d: poly(ellipse(x, y, w * 0.46, h * 0.5)), fill: EYE_WHITE, under: true });   // the sheet's eye white is paper-coloured (the tracer cut it as background): a hole, filled here under the face
+  if (blink < 0.5 && lids > 0.02) for (const [x, y, w, h] of T.eyes ?? []) {   // lowered lids: skin over the upper part of the eye, the lid line along its lower edge
+    const yl = y + h * 0.5 - h * Math.min(1, lids) * 0.95, sag = h * 0.18;
+    out.push({ d: poly(clampIn(quad([x - w * 0.62, y + h * 0.9], [x, y + h * 1.25], [x + w * 0.62, y + h * 0.9]).concat(quad([x + w * 0.62, yl], [x, yl - sag], [x - w * 0.62, yl])), [x, y], inside)), fill: skin });
+    out.push({ d: ribbon(quad([x - w * 0.5, yl], [x, yl - sag], [x + w * 0.5, yl]), lw / 2), fill: INK });
+  }
   if (blink >= 0.5) for (const [x, y, w, h] of T.eyes ?? []) {
     out.push({ d: poly(clampIn(ellipse(x, y, w * 0.64, h * 0.8), [x, y], inside)), fill: skin });
     const y0 = y + h * 0.04, sag = h * 0.36;
@@ -141,6 +173,19 @@ function shoulderFill(T, R, s) {
   return fill ? [{ d: poly(h.map((q) => [c[0] + (q[0] - c[0]) * 0.9, c[1] + (q[1] - c[1]) * 0.9])), fill }] : [];
 }
 
+// ---- elbow under-fill (review-2: a white gap at the elbow when the near arm swings): the skinned sleeve opens a wedge on the inside of the bend. Part "efillN" / "efillF":
+// a disc in the sleeve's own colour centred on the elbow joint, radius 0.9 x the sleeve's half width there, rigid with the upper arm, drawn under the sleeve.
+function elbowFill(T, R, s) {
+  const src = R.alias?.["sleeve" + s] ?? "sleeve" + s, P = T.parts[src], el = R.joints?.["elbow" + s];
+  if (!P || !el || !R.bones["fore" + s]) return [];
+  let best = 0, fill = null, dmin = 1e9;
+  for (const p of P.paths) { if (lum(p.fill) < 75) continue; const b = bb(p.d), a = (b.x1 - b.x0) * (b.y1 - b.y0); if (a > best) { best = a; fill = p.fill; } }
+  for (const p of P.paths) if (lum(p.fill) < 75) for (const pl of flatten(p.d)) for (const q of pl) dmin = Math.min(dmin, Math.hypot(q[0] - el[0], q[1] - el[1]));   // the outline's nearest point
+  const inSleeve = P.paths.some((p) => lum(p.fill) >= 75 && flatten(p.d).some((pl) => { let n = 0; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], q = pl[j]; if ((a[1] > el[1]) !== (q[1] > el[1]) && el[0] < ((q[0] - a[0]) * (el[1] - a[1])) / (q[1] - a[1]) + a[0]) n++; } return n % 2 === 1; }));
+  if (!fill || dmin > 0.5 || !inSleeve) return [];   // the elbow joint must lie inside the sleeve's own drawing (where the arm is hidden behind the body it does not)
+  return [{ d: poly(ellipse(el[0], el[1], dmin * 0.9, dmin * 0.9, 24)), fill }];
+}
+
 // ---- ground shadow under the sheet keys (walk, sit, gesture): the sheet's soft oval, 1.6 x the stance width (colours sampled from the sheet: edge #e1c9b6, core #d1b29e)
 function groundShadow(T) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9;
@@ -156,9 +201,9 @@ function patchRig(R, T, v) {
   patched.add(R);
   if (R.jointsPx && !R.joints && T) R.joints = Object.fromEntries(Object.entries(R.jointsPx).map(([k, [X, Y]]) => [k, [(X - T.origin[0]) / T.Hpx, (T.origin[1] - Y) / T.Hpx]]));
   if (R.joints?.neck) R.joints.head = [...R.joints.neck];   // the pivot: the neck base, inside the collar
-  R.order = R.order.flatMap((n) => (n === "face" ? ["eyew", "face", "fx"] : n === "neck" ? ["nfill", "neck"] : n === "sleeveN" || n === "sleeveF" ? ["sfill" + n.slice(-1), n] : [n])); R.bind = { ...R.bind, fx: "head", eyew: "head", nfill: "neck", sfillN: "torso", sfillF: "torso" };
+  R.order = R.order.flatMap((n) => (n === "face" ? ["eyew", "face", "fx"] : n === "neck" ? ["nfill", "neck"] : n === "sleeveN" || n === "sleeveF" ? ["efill" + n.slice(-1), "sfill" + n.slice(-1), n] : [n])); R.bind = { ...R.bind, fx: "head", eyew: "head", nfill: "neck", sfillN: "torso", sfillF: "torso", ...(R.bones.armN ? { efillN: "armN" } : {}), ...(R.bones.armF ? { efillF: "armF" } : {}) };
   if (T && /^(walk|sit|gesture)$/.test(v ?? "") && R.bind.bootN) { T.parts.gshadow = { paths: groundShadow(T) }; R.order = ["gshadow", ...R.order]; R.bind.gshadow = R.bones.pelvis ? "pelvis" : "torso"; }
-  if (T) for (const s of ["N", "F"]) T.parts["sfill" + s] = { paths: shoulderFill(T, R, s) };
+  if (T) for (const s of ["N", "F"]) { T.parts["sfill" + s] = { paths: shoulderFill(T, R, s) }; T.parts["efill" + s] = { paths: elbowFill(T, R, s) }; }
 }
 const setFx = (dir, RIG, v, who, pose, jobs, fill = true, fx = true) => {
   const R = RIG[v], T = R && loadTraced(dir, v); if (!R) return;
@@ -170,15 +215,15 @@ const donorView = (opts, donor, v) => { const dv = opts.look.head.views?.[v] ?? 
 export function actingActor({ dir, RIG, EXPR = {}, name = "actor", who }) {
   const base = makeActor({ dir, RIG, EXPR, name });
   const fn = (opts = {}) => {
-    const pose = opts.pose ?? {}, { blink, mouth } = pose, jobs = [];
+    const pose = opts.pose ?? {}, { blink, mouth, lids } = pose, jobs = [];
     const v0 = opts.view ?? "tq", v = pose.view && RIG[pose.view] ? pose.view : v0 === "close" ? EXPR[opts.expr ?? "smile"] ?? Object.values(EXPR)[0] : ALIAS[v0] ?? v0;
     const donor = opts.look?.head ? (opts.look.head.actor ?? opts.look.head) : null;
     const own = !donor || donor.fxWho;   // another actor's head keeps its own (shared) blink / talk
     let pose2 = pose;
     if (own) {
-      pose2 = { ...pose }; delete pose2.blink; delete pose2.mouth;
-      setFx(dir, RIG, v, who, { blink, mouth, head: pose.head, donor: donor && loadTraced(donor.dir, donorView(opts, donor, v)) }, jobs, true, !donor);
-      if (donor) { const w = donorView(opts, donor, v); setFx(donor.dir, donor.RIG, w, donor.fxWho, { blink, mouth, head: pose.head }, jobs, false, true); }
+      pose2 = { ...pose }; delete pose2.blink; delete pose2.mouth; delete pose2.lids;
+      setFx(dir, RIG, v, who, { blink, mouth, lids, head: pose.head, donor: donor && loadTraced(donor.dir, donorView(opts, donor, v)) }, jobs, true, !donor);
+      if (donor) { const w = donorView(opts, donor, v); setFx(donor.dir, donor.RIG, w, donor.fxWho, { blink, mouth, lids, head: pose.head }, jobs, false, true); }
     }
     try { return base({ ...opts, pose: pose2 }); } finally { for (const T of jobs) { T.parts.fx = { paths: [] }; T.parts.eyew = { paths: [] }; T.parts.nfill = { paths: [] }; } }
   };

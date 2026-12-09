@@ -1,6 +1,6 @@
 # The Teller's STAIR CLIMB cycle: stair1..stair4, traced from the Codex panel teller-stair-climb-2.png (one step in 4 poses; one drawing per phase, the same limited animation as her walk and umbrella cycles).
 #   python3 teller-stair-gen.py cfg [stair1 ..]      write trace/teller-stair-seeds.json (the 4 views' configs: the line settings of talker-teller-gen.py / bases-gen.py LINE SETTINGS)
-#   python3 teller-stair-gen.py trace [stair1 ..]    cfg, then trace each key (bases-gen.py `_tracer`: trace_crime.py + the shared line patch, neither edited) -> teller-body/stairN.json.gz (+ debug png in TT_DBG)
+#   python3 teller-stair-gen.py trace [stair1 ..]    cfg, then trace each key and finish it (talker-teller-gen.py finish: line colour, clean-ups) (bases-gen.py `_tracer`: trace_crime.py + the shared line patch, neither edited) -> teller-body/stairN.json.gz (+ debug png in TT_DBG)
 # Panel crops + x4 upscales: talker-teller-gen.py CROPS ("stair1".."stair4", /mnt/project-files/base-crime/codex/x4/teller-stair<N>.png).
 # The climber faces right, climbs ONE step over the 4 poses, the far hand (handF) rests on a wooden rail; the near arm (sleeveN / handN) hangs. legN = the trailing leg (it stays on the lower step in 1, 2, 4;
 # in 3 it is the stance leg while legF swings up), legF = the leading leg. The stair, rail, balusters, the small block between steps 2 and 3 (poses 1-2: the front foot rests on it) and the floor line
@@ -73,7 +73,7 @@ def write_cfg(only=None):
     for n in (1, 2, 3, 4):
         m = META[n]
         d = dict(cx=m["cx"], Hpx=m["Hpx"], seeds=seeds_of(n), order=ORDER, under=LUJ, eyesPx=m["eyes"], mouthPx=m["mouth"])
-        v = TT.kv("teller", f"stair{n}", base, d); v.update(TT.LINE)
+        v = TT.kv("teller", f"stair{n}", base, d); v.update(TT.LINE); v["K"] = {**v["K"], **TT.KEY_K["teller"]}   # review-2: flat vest / sleeves / trousers (talker-teller-gen.py KEY_K)
         v.pop("floorShadow", None)   # the stair is claimed by void seeds; the floor-shadow colour (a warm tan) would turn the lowest tread and riser into paper and let stray bits join the shoe
         out["views"][f"stair{n}"] = v
     json.dump(out, open(f"{HERE}/teller-stair-seeds.json", "w"), indent=0)
@@ -84,6 +84,7 @@ def trace(items):
         if items and v not in items: continue
         print(v, end=": ", flush=True)
         subprocess.check_call([sys.executable, f"{HERE}/bases-gen.py", "_tracer", f"{HERE}/teller-stair-seeds.json", v, f"{HERE}/teller-body/{v}.json", f"{TT.DBG}/teller-{v}.png"], cwd=HERE)
+        TT.finish("teller", v)   # the file's `line` + exact line colour, floor flecks, slivers, sleeve / vest colour clean-up (talker-teller-gen.py)
 if __name__ == "__main__":
     c, a = sys.argv[1], sys.argv[2:]
     if c == "cfg": write_cfg()

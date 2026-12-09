@@ -2,6 +2,7 @@
 #   python3 talker-teller-gen.py up [who:view ...]       crop each key out of its panel and upscale x4 (Real-ESRGAN anime 6B: ESR_DIR = a folder with up.py + anime6b.pth,
 #                                                        default base-folklore's tools/esr) -> /mnt/project-files/base-crime/codex/x4/<who>-<view>.png (kept, skipped when present)
 #   python3 talker-teller-gen.py cfg                     write the key views' entries into talker-body-seeds.json / teller-body-seeds.json (the sheet views stay as they are)
+#   python3 talker-teller-gen.py finish [who:view ...]   bases-gen post (line colour) + this file's clean-ups on the existing traces, no retrace
 #   python3 talker-teller-gen.py trace [who:view ...]    cfg, then trace each key view (and re-trace the sheet views with "all") with trace_crime.py -> trace/<who>-body/<view>.json.gz
 # Panels (on model, prompts in lib/crime/design/CODEX-PANELS.md): talker-actions, talker-walk, teller-actions-1, teller-actions-2, teller-walk (/mnt/project-files/base-crime/codex/out).
 # A key view's seeds are in ITS crop's x4 px; "src" names the crop's x4 image (trace_crime.py patch); "cx" = the x origin (between the feet / pelvis), "Hpx" = the key's own
@@ -48,6 +49,8 @@ def key(who, v, cx, Hpx, seeds, order, under=None, **kw):
 # line settings of every key and sheet view: the SAME as the lean / compact bases (bases-gen.py "LINE SETTINGS": #3a2c26 flat, one line mask cut from the x4 source with ridge detection + stroke linking + a
 # width cap + a minimum stroke length). The traces run through bases-gen.py's `_tracer` mode (trace_crime.py + that line patch, neither edited); `line` in each file is the same colour.
 LINE = dict(lineRGB=[58, 44, 38], lineMask=dict(core=24, ridge=1.5, ridgeMax=72, valley=3, link=14, cone=40, rmax=2.6, minLen=22), lineGrow=0)
+KEY_K = {"talker": dict(jacket=3, sleeveN=3, sleeveF=3, legN=2, legF=2, leg=2), "teller": dict(vest=3, sleeveN=3, sleeveF=3, sleeve=3, legN=2, legF=2, leg=2)}   # colours per part in the KEY views (sheet views keep bases-gen's)
+KEY_K_EXC = {("teller", "walk2"): dict(legN=4)}   # walk2: the rear shoe is part of legN (bootN holds only a line fragment): its brown / skin / sole need the full colour count
 STYLE_DROP = ("seeds", "order", "box", "Hpx", "cx", "under", "eyesPx", "mouthPx", "backing", "clipTop")
 def kv(who, v, base, d):
     import cv2
@@ -67,15 +70,90 @@ def write_cfg():
         for nm, v in cfg["views"].items():
             for k in ("lineClose", "lineMin", "lineScale"): v.pop(k, None)   # earlier line experiment
             v.update(LINE)
-            if nm.startswith("carry"): v["K"] = {**v["K"], "legN": 3, "legF": 3}   # the jacket's hem shadow on the thighs: a soft gradient in the panel, a hard dark block when it gets a colour of its own
+            if nm in KEYS_DATA[who]: v["K"] = {**v["K"], **KEY_K[who], **KEY_K_EXC.get((who, nm), {})}   # review-2 notes 31 / 36: the panels' soft cast shading (hem shadow on the thighs, shoulder, far leg) comes out as hard dark blocks when it gets a colour of its own; the sheets' suit is one flat fill
         json.dump(cfg, open(p, "w"), indent=0); names[who] = list(K)
     return names
+# ---- after the tracer: the same finishing as the bases (bases-gen.post: the file's `line` + every line fill exactly #3a2c26, drop_flecks) and this file's own clean-ups ----
+# (review-2 notes 30, 51, 54; the hand edits made to the Teller walk / gesture / take traces in 815e8d9 live here now, so a retrace reproduces them)
+def _bases():
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("bases_gen", f"{HERE}/bases-gen.py"); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+def _pts(q):
+    import re
+    n = [int(x) for x in re.findall(r"-?\d+", q["d"])]; return list(zip(n[0::2], n[1::2]))
+def _poly(pts): return "M" + "L".join(f"{round(x)} {round(y)}" for x, y in pts) + "Z"
+def _rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+def _lum(c): return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+LINE_HEX = "#%02x%02x%02x" % tuple(LINE["lineRGB"])
+# the Teller's take envelope (815e8d9, by hand then): a clean four-corner envelope, one outline, cream, flap lines; units 1/1000 H from the key's origin, y up
+TAKE_ENV = [{"fill": LINE_HEX, "d": "M1884 4649L2876 4649L2876 5001L1884 5001Z"}, {"fill": "#f4ead6", "d": "M1896 4661L2864 4661L2864 4989L1896 4989Z"},
+            {"fill": LINE_HEX, "d": "M1898 4995L2382 4858L2378 4846L1895 4982Z"}, {"fill": LINE_HEX, "d": "M2865 4982L2382 4846L2378 4858L2862 4995Z"}]
+def clean_folder(d, part, L=1.2, W=0.42, t=0.035):
+    """review-2 note 51: the Teller's kneel (and the Talker's) folder runs off the panel crop and ends in a saw-tooth cut. Replace it with a whole folder drawn as a prop (1.2 x 0.42 H,
+    about 200 x 70 px in the kneel shot): oriented on the traced one's axis, its GRIP end where the traced grip end was (it runs under the hand), outline in the line colour, the
+    traced main fill, a darker lower edge band and a crease line."""
+    import numpy as np
+    P = d["parts"]; pts = np.array([p for q in P[part]["paths"] for p in _pts(q)], float) / 1000.0
+    c = pts.mean(0); w, vec = np.linalg.eigh((pts - c).T @ (pts - c)); u = vec[:, 1]
+    if u[0] > 0: u = -u                     # u points from the free end (right) toward the grip (left)
+    nrm = np.array([-u[1], u[0]]); pr = pts @ u; E = pts[pr > pr.max() - 0.06].mean(0) + u * (L - (pr.max() - pr.min()))   # the free end stays where the traced one's was; the rest of the 1.2 H runs under the hand
+    fl = [q for q in P[part]["paths"] if q["fill"] != d["line"] and _lum(_rgb(q["fill"])) > 120]
+    ar = lambda q: (lambda p: (max(x for x, _ in p) - min(x for x, _ in p)) * (max(y for _, y in p) - min(y for _, y in p)))(_pts(q))
+    main = max(fl, key=ar)["fill"] if fl else "#eab785"; mc = _rgb(main); shade = "#%02x%02x%02x" % tuple(max(0, int(v * 0.86)) for v in mc)
+    box = lambda e0, e1, w0, w1: np.array([E + u * e0 + nrm * w0, E + u * e1 + nrm * w0, E + u * e1 + nrm * w1, E + u * e0 + nrm * w1]) * 1000
+    P[part] = {"paths": [{"fill": d["line"], "d": _poly(box(-L, 0, -W / 2, W / 2))}, {"fill": main, "d": _poly(box(-L + t, -t, -W / 2 + t, W / 2 - t))},
+                         {"fill": shade, "d": _poly(box(-L + t, -t, -W / 2 + t, -W / 2 + t + 0.07))}, {"fill": d["line"], "d": _poly(box(-L + 0.22, -L + 0.22 + 0.025, -W / 2 + t, W / 2 - t))}]}
+def tidy(path, who, v):
+    import gzip
+    d = json.load(gzip.open(path, "rt")); n = 0
+    for name in ("hair", "face"):   # a long hair-line stroke across the crop's top (the panel's row divider): wider than 1.2 H, under 0.06 H tall
+        if name in d["parts"]:
+            keep = [q for q in d["parts"][name]["paths"] if not ((lambda p: p and max(x for x, _ in p) - min(x for x, _ in p) > 1200 and max(y for _, y in p) - min(y for _, y in p) < 60)(_pts(q)))]
+            n += len(d["parts"][name]["paths"]) - len(keep); d["parts"][name]["paths"] = keep
+    for name in ("legN", "legF", "bootN", "bootF", "leg", "boot"):   # review-2 notes 30 / 36: floor-shadow slivers on the sole line (under 0.007 H tall, within 0.04 H of the sole): they stretch the shoe's extent and read as specks
+        if name in d["parts"]:
+            def sliver(q):
+                p = _pts(q); ys = [y for _, y in p]
+                return bool(p) and max(ys) - min(ys) < 7 and max(ys) <= 40 and min(ys) >= -20
+            keep = [q for q in d["parts"][name]["paths"] if not sliver(q)]; n += len(d["parts"][name]["paths"]) - len(keep); d["parts"][name]["paths"] = keep
+    # review-2 notes 36 / 37 (blotches, ragged pale patch, red scrap): a sleeve part is cream (any non-line fill between the line and the light tones is vest pixels the region grew into: it takes the sleeve's main
+    # cream), a vest part is one brown (a light piece inside it is sleeve pixels of the under-fill: it takes the vest's main brown)
+    def main_fill(P, ok):
+        fl = [q for q in P["paths"] if q["fill"] != d["line"] and ok(_lum(_rgb(q["fill"])))]
+        ar = lambda q: (lambda p: (max(x for x, _ in p) - min(x for x, _ in p)) * (max(y for _, y in p) - min(y for _, y in p)))(_pts(q)) if _pts(q) else 0
+        return max(fl, key=ar)["fill"] if fl else None
+    for name in (("sleeveN", "sleeveF", "sleeve") if who == "teller" else ()):   # the Teller's sleeves are cream shirt; the Talker's are suit
+        P = d["parts"].get(name)
+        if P:
+            m = main_fill(P, lambda l: l >= 150)
+            for q in P["paths"]:
+                if m and q["fill"] != d["line"] and 60 < _lum(_rgb(q["fill"])) < 140: q["fill"] = m; n += 1
+    P = d["parts"].get("vest")
+    if P:
+        m = main_fill(P, lambda l: 60 < l < 140)
+        for q in P["paths"]:
+            if m and q["fill"] != d["line"] and _lum(_rgb(q["fill"])) >= 150: q["fill"] = m; n += 1
+    for P in d["parts"].values(): P["paths"] = [q for q in P["paths"] if not q.get("bk")]   # (an earlier silhouette-backing experiment left none of these; kept so a re-run strips them)
+    if (who, v) == ("teller", "take") and "envelope" in d["parts"]: d["parts"]["envelope"] = {"paths": [dict(q) for q in TAKE_ENV]}
+    if v == "kneel":
+        for part in ("envelope", "folder"):
+            if part in d["parts"]: clean_folder(d, part)
+    with gzip.open(path, "wt") as fh: json.dump(d, fh, separators=(",", ":"))
+    return n
+def finish(who, v):
+    B = _bases(); path = f"{HERE}/{who}-body/{v}.json.gz"
+    B.post(path, False, who, v); fl = B.drop_flecks(path); st = tidy(path, who, v)
+    print(f"post ok" + (f", {fl} floor flecks" if fl else "") + (f", {st} stray strokes" if st else ""))
 def trace(items):
-    names = write_cfg(); os.makedirs(DBG, exist_ok=True)
+    names = {w: list(K) for w, K in KEYS_DATA.items()} if os.environ.get("TT_NOCFG") else write_cfg()   # TT_NOCFG=1: the seeds files are already written (parallel runs: `cfg` once, then several `trace`)
+    os.makedirs(DBG, exist_ok=True)
+    cfg = {w: json.load(open(f"{HERE}/{w}-body-seeds.json"))["views"] for w in names}
     sel = [(w, v) for w in names for v in names[w] if not items or f"{w}:{v}" in items or w in items]
+    sel += [(w, v) for w in names for v in cfg[w] if v not in names[w] and f"{w}:{v}" in items]   # a sheet view of the seeds file (walk, gesture, sit, ...): only when named
     for who, v in sel:
         print(who, v, end=": ", flush=True)
         subprocess.check_call([sys.executable, f"{HERE}/bases-gen.py", "_tracer", f"{HERE}/{who}-body-seeds.json", v, f"{HERE}/{who}-body/{v}.json", f"{DBG}/{who}-{v}.png"], cwd=HERE)
+        finish(who, v)
 
 # =================== SEEDS ===================
 TUJ = dict(jacket=["sleeveN", "handN", "sleeveF", "handF"], legN=["handN"], legF=["handN", "handF"])
@@ -358,3 +436,7 @@ if __name__ == "__main__":
                 if not a or f"{who}:{v}" in a or who in a: up(who, v)
     elif c == "cfg": print(write_cfg())
     elif c == "trace": trace(a)
+    elif c == "finish":   # post + clean-ups on the existing trace files (idempotent; no retrace)
+        for who in KEYS_DATA:
+            for v in KEYS_DATA[who]:
+                if not a or f"{who}:{v}" in a or who in a: print(who, v, end=": ", flush=True); finish(who, v)

@@ -89,23 +89,26 @@ const WHID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3,
 const PH = {   // per phase: head joints, shoulders / wrists (elbow = the middle), hips (at the waist) / knees / ankles, heel + toe of each shoe
   walk1: { ...HJ(780, 425, 365, [750, 1100], 780), shoulderN: [630, 640], wristN: [385, 1270], shoulderF: [900, 720], wristF: [1135, 1150],
     hipN: [720, 1100], kneeN: [480, 1700], ankleN: [240, 2250], hipF: [800, 1100], kneeF: [990, 1700], ankleF: [1170, 2290],
-    heelN: [80, 2330], toeN: [260, 2480], heelF: [1130, 2450], toeF: [1470, 2340] },
+    heelN: [126, 2328], toeN: [298, 2488], heelF: [1140, 2487], toeF: [1420, 2382] },
   walk2: { ...HJ(700, 420, 370, [600, 1100], 680), shoulderN: [520, 650], wristN: [270, 1215], shoulderF: [780, 720], wristF: [1060, 1100],
     hipN: [560, 1100], kneeN: [380, 1665], ankleN: [200, 2230], hipF: [640, 1100], kneeF: [1050, 1700], ankleF: [1000, 2280],
-    heelN: [60, 2250], toeN: [330, 2390], heelF: [830, 2320], toeF: [1170, 2380] },
+    heelN: [60, 2250], toeN: [330, 2390], heelF: [804, 2388], toeF: [1148, 2388] },
   walk3: { ...HJ(360, 410, 370, [260, 1100], 280), shoulderN: [150, 640], wristN: [190, 1290], shoulderF: [330, 700], wristF: [470, 1290],
     hipN: [220, 1100], kneeN: [175, 1740], ankleN: [120, 2370], hipF: [300, 1100], kneeF: [640, 1600], ankleF: [200, 1990],
-    heelN: [60, 2470], toeN: [420, 2470], heelF: [300, 2060], toeF: [540, 2230] },
+    heelN: [101, 2488], toeN: [406, 2488], heelF: [348, 2121], toeF: [541, 2246] },
   walk4: { ...HJ(740, 420, 365, [650, 1100], 700), shoulderN: [540, 640], wristN: [330, 1230], shoulderF: [680, 680], wristF: [1060, 1150],
     hipN: [620, 1100], kneeN: [400, 1665], ankleN: [180, 2230], hipF: [700, 1100], kneeF: [950, 1750], ankleF: [1170, 2300],
-    heelN: [70, 2320], toeN: [280, 2520], heelF: [1190, 2470], toeF: [1480, 2330] },
+    heelN: [141, 2428], toeN: [292, 2548], heelF: [1177, 2486], toeF: [1452, 2353] },
 };
 const LW = ["legN", "bootN", "legF", "bootF", "handF", "sleeveF", "band", "vest", "handN", "sleeveN", "neck", "collar", "hair", "ear", "earring", "face"];
 const LW3 = ["legN", "bootN", "legF", "bootF", "handF", "sleeveF", "band", "vest", "handN", "sleeveN", "neck", "collar", "hair", "ear", "earring", "face"];
+// walk4 (up): the far arm crosses IN FRONT of the vest in the panel, the near arm hangs behind the body: sleeveF / handF after the vest, handN / sleeveN before it
+// (review-2 note 37: with the far sleeve under the vest it showed through as a ragged pale patch)
+const LW4 = ["legN", "bootN", "legF", "bootF", "handN", "sleeveN", "band", "vest", "handF", "sleeveF", "neck", "collar", "hair", "ear", "earring", "face"];
 for (const [v, j] of Object.entries(PH)) RIG[v] = {
   jointsPx: { ...j, elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF) }, bones: B0,
   bind: { ...HEAD([...HEADP, "ear", "earring"]), neck: "neck", ...TORSO(TORSO_P), ...LIMBS },
-  hidden: WHID, order: v === "walk3" ? LW3 : LW, colorGroups: {},
+  hidden: WHID, order: v === "walk3" ? LW3 : v === "walk4" ? LW4 : LW, colorGroups: {},
 };
 const UPPER = ["vest", "band", "sleeveN", "sleeveF", "handN", "handF", "collar", "box", "envelope", "umbrella"];
 function oneKey(J, order, { arm, alias } = {}) {
@@ -148,20 +151,23 @@ RIG.take.anchorsPx = { grip: [1000, 950], freeEnd: [1470, 940], envelope: [[1060
 // Same bones as walk1..4; the umbrella is a part bound to the torso, the holding hand (handF, on the handle) stays with it (leave armF at 0); the near arm (armN / foreN) swings. See umbrellaWalkPose in teller.mjs.
 const UPH = {
   umbrella1: { ...HJ(800, 830, 330, [700, 1310], 700), shoulderN: [680, 1000], wristN: [340, 1640], shoulderF: [880, 1010], elbowF: [800, 1290], wristF: [1000, 1100],
-    hipN: [660, 1310], kneeN: [380, 1950], ankleN: [190, 2480], hipF: [740, 1310], kneeF: [980, 1950], ankleF: [1180, 2520], heelN: [100, 2480], toeN: [270, 2680], heelF: [1100, 2560], toeF: [1400, 2540] },
+    hipN: [660, 1310], kneeN: [380, 1950], ankleN: [190, 2480], hipF: [740, 1310], kneeF: [980, 1950], ankleF: [1180, 2520], heelN: [131, 2587], toeN: [286, 2702], heelF: [1123, 2702], toeF: [1378, 2605] },
   umbrella2: { ...HJ(670, 880, 330, [620, 1410], 640), shoulderN: [720, 1040], wristN: [1040, 1660], shoulderF: [480, 1040], elbowF: [410, 1390], wristF: [750, 1280],
-    hipN: [560, 1410], kneeN: [350, 1990], ankleN: [220, 2450], hipF: [660, 1410], kneeF: [850, 2030], ankleF: [680, 2600], heelN: [120, 2430], toeN: [250, 2660], heelF: [640, 2630], toeF: [880, 2650] },
+    hipN: [560, 1410], kneeN: [350, 1990], ankleN: [220, 2450], hipF: [660, 1410], kneeF: [850, 2030], ankleF: [680, 2600], heelN: [144, 2579], toeN: [264, 2694], heelF: [567, 2702], toeF: [892, 2702] },
   umbrella3: { ...HJ(570, 850, 330, [520, 1270], 540), shoulderN: [380, 1000], wristN: [190, 1600], shoulderF: [600, 1010], elbowF: [560, 1280], wristF: [700, 1150],
-    hipN: [450, 1280], kneeN: [400, 1990], ankleN: [380, 2600], hipF: [570, 1280], kneeF: [850, 1700], ankleF: [650, 2280], heelN: [300, 2640], toeN: [600, 2680], heelF: [530, 2260], toeF: [740, 2440] },
+    hipN: [450, 1280], kneeN: [400, 1990], ankleN: [380, 2600], hipF: [570, 1280], kneeF: [850, 1700], ankleF: [650, 2280], heelN: [296, 2702], toeN: [610, 2703], heelF: [565, 2327], toeF: [732, 2480] },
   umbrella4: { ...HJ(820, 800, 340, [800, 1280], 840), shoulderN: [980, 1000], wristN: [1300, 1460], shoulderF: [740, 1050], elbowF: [640, 1240], wristF: [920, 1150],
-    hipN: [740, 1290], kneeN: [500, 1830], ankleN: [320, 2360], hipF: [860, 1290], kneeF: [1110, 2000], ankleF: [1300, 2540], heelN: [200, 2420], toeN: [300, 2690], heelF: [1200, 2600], toeF: [1500, 2470] },
+    hipN: [740, 1290], kneeN: [500, 1830], ankleN: [320, 2360], hipF: [860, 1290], kneeF: [1110, 2000], ankleF: [1300, 2540], heelN: [229, 2622], toeN: [332, 2702], heelF: [1224, 2653], toeF: [1463, 2517] },
 };
 const UORD = ["umbrella", "legN", "bootN", "legF", "bootF", "handN", "sleeveN", "handF", "sleeveF", "band", "vest", "neck", "collar", "hair", "ear", "earring", "face"];
 const UORD2 = ["umbrella", "legN", "bootN", "legF", "bootF", "handN", "sleeveN", "band", "vest", "sleeveF", "handF", "neck", "collar", "hair", "ear", "earring", "face"];
+// umbrella3 (passing): the swinging near arm is IN FRONT of the vest in the panel, so its sleeve and hand are drawn after the vest (review-2 note 37: under the vest they showed through
+// the vest's under-fill as a ragged pale patch with vest-brown scraps)
+const UORD3 = ["umbrella", "legN", "bootN", "legF", "bootF", "handF", "sleeveF", "band", "vest", "handN", "sleeveN", "neck", "collar", "hair", "ear", "earring", "face"];
 for (const [v, j] of Object.entries(UPH)) RIG[v] = {
   jointsPx: { elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF), ...j }, bones: B0,
   bind: { ...HEAD([...HEADP, "ear", "earring"]), neck: "neck", ...TORSO([...TORSO_P, "umbrella"]), ...LIMBS },
-  hidden: WHID, order: v === "umbrella2" || v === "umbrella4" ? UORD2 : UORD, colorGroups: {},
+  hidden: WHID, order: v === "umbrella2" || v === "umbrella4" ? UORD2 : v === "umbrella3" ? UORD3 : UORD, colorGroups: {},
 };
 // anchorsPx (x4 crop px of the key): grip (the holding hand on the handle), shaft (axis, top to handle), canopyRim (the rim's two ends)
 RIG.umbrella1.anchorsPx = { grip: [1000, 1060], shaft: [[986, 60], [1000, 1130]], canopyRim: [[360, 484], [1584, 424]] };

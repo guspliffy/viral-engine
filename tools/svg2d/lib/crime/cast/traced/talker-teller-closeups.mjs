@@ -37,7 +37,7 @@ function tile(who, v, px, py, w, h, s, x, y, pose, id, view, opts = {}) {
 }
 // ---- 1. head tiles (600 px tall = 2 H) ----
 const HEADS = [["blink", "tq", { blink: 1 }], ["talk 0.35", "tq", { mouth: 0.35 }], ["talk 0.7", "tq", { mouth: 0.7 }], ["talk 1", "tq", { mouth: 1 }],
-  ["look down (head -12, neck -4)", "tq", { neck: -4, head: -12 }], ["tilt (front, head 7)", "front", { head: 7 }], ["turn: head from the front view on the 3/4 body", "tq", {}, (F) => ({ look: { head: { actor: F.draw, views: { tq: "front" } } } })],
+  ["look down (head -6, neck -2, lids 0.5: 8 degrees at most)", "tq", { neck: -2, head: -6, lids: 0.5 }], ["tilt (front, head 7)", "front", { head: 7 }], ["turn: head from the front view on the 3/4 body", "tq", {}, (F) => ({ look: { head: { actor: F.draw, views: { tq: "front" } } } })],
   ["blink + talk (front)", "front", { blink: 1, mouth: 0.6 }]];
 for (const who of ["talker", "teller"]) {
   const F = A[who]; G += lab(`${F.name}: head tiles, 600 px tall. The sheet's own drawing above (not acted), the coded head below with the acting pose. Supported head angles: tq / profile / walk-type views head -16..+14 deg, front tilt +-10 deg (see face-fx.mjs)`, 30, Y + 30); Y += 50;
