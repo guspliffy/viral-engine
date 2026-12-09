@@ -155,6 +155,7 @@ function donorHead(D, dv, R, S, scr, H, id, pose, look) {
 }
 // arms and legs to the limb checks, in screen px (as every rig does). creature: true = lengths measured on the sheet (a
 // 4.8-head child), so the adult length limits are off; bends, ratios, feet and pops are still judged
+// R.facing: -1 when a side-view drawing faces screen-left (legcheck reads "forward" from it); default 1 = screen-right.
 function logLimbs(T, R, S, scr, H, id, v, flip) {
   if (!R.bones.armN && !R.bones.thighN) return;
   const J = (j, b) => scr(S.joint(j, b)), side = v === "front" || v === "back" ? 0 : v === "tq" ? 0.7 : 1;
@@ -172,7 +173,7 @@ function logLimbs(T, R, S, scr, H, id, v, flip) {
     const heel = hj ? foot(hj) : row && foot(side ? [row[0] - row[1] / 2 + dx, 0.03] : [row[0] + dx, 0.03]);
     const toe = tj ? foot(tj) : row && foot(side ? [row[0] + row[1] / 2 + dx, 0.03] : [row[0] + dx, 0.03]);
     logLeg({ owner: `${id}.leg${s}`, fig: id, hip: J("hip" + s, "thigh" + s), knee: J("knee" + s, "thigh" + s), ankle: J("ankle" + s, "shin" + s),
-      heel: heel && scr(heel), toe: toe && scr(toe), k: 1, headH: H, fwd: [flip * side, 0], planted: !!heel && Math.max(heel[1], toe[1]) < 0.06,   // flat on the floor (a heel strike is not planted)
+      heel: heel && scr(heel), toe: toe && scr(toe), k: 1, headH: H, fwd: [flip * side * (R.facing ?? 1), 0], planted: !!heel && Math.max(heel[1], toe[1]) < 0.06,   // flat on the floor (a heel strike is not planted)
       pelvis: J("root", "pelvis"), creature: true });
   }
 }
