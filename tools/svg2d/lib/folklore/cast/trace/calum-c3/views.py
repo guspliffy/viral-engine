@@ -69,4 +69,4 @@ view("crawl", [570, 550, 1010, 900], 1.467, {
   "legF": [(350,720)],
   "bootN": [(110,780),(70,820),(130,720),(180,830),(230,770)],
   "bootF": [(250,680),(300,690),(230,670)],
-}, ["legF","bootF","legN","bootN","coat","neck","collar","sleeveF","sleeveN","ear","face","hair","hat"], Hpx=590)
+}, ["legF","bootF","legN","bootN","coat","neck","collar","sleeveF","sleeveN","ear","face","hair","hat"], Hpx=605)

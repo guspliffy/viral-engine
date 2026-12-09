@@ -47,7 +47,8 @@ for (const v of ["front", "tq", "profile", "back"]) { const T = loadTraced(DIR, 
   for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
   const hull = inset([...lo.slice(0, -1), ...up.slice(0, -1)], BACKINSET);   // counter-clockwise (y up); kept inside the coat's outline stroke
   // the hull in the coat's main colour, then the sleeves' own drawing (cable knit, ink dropped) clipped to the hull: lifting an arm shows knit, not a flat panel
-  const bp = [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((p) => ["L", ...p]), ["Z"]] }];
+
+  const bp = [{ fill: fill, d: [["M", ...hull[0]], ...hull.slice(1).map((p) => ["L", ...p]), ["Z"]] }];
   for (const [n, sp] of Object.entries(T.parts)) { if (!/^sleeve/.test(n)) continue;
     for (const p of sp.paths) { if (lumC(p.fill) < 45) continue; const d = [];
       for (const poly of flatten(p.d)) { const q = clipConvex(poly, hull); if (q.length > 2) d.push(["M", ...q[0]], ...q.slice(1).map((r) => ["L", ...r]), ["Z"]); }
@@ -60,6 +61,11 @@ for (const v of ["front", "tq", "profile", "back"]) { const T = loadTraced(DIR, 
   if (v === "tq" && T.parts.collar) { const ar = {}; for (const p of T.parts.collar.paths) { let a = 0; for (const q of p.d) a += q.length; if (lumC(p.fill) > 150) ar[p.fill] = (ar[p.fill] ?? 0) + a; }
     const cf = Object.entries(ar).sort((a, b) => b[1] - a[1])[0]?.[0]; if (cf) bp.splice(1, 0, { fill: cf, d: [["M", ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => [0.29 + 0.13 * Math.cos(k * Math.PI / 4), 2.52 + 0.16 * Math.sin(k * Math.PI / 4)])[0]], ...[1, 2, 3, 4, 5, 6, 7].map((k) => ["L", 0.29 + 0.13 * Math.cos(k * Math.PI / 4), 2.52 + 0.16 * Math.sin(k * Math.PI / 4)]), ["Z"]] }); }
   T.parts.backing = { paths: bp }; }
+// tq, far arm swung out (steps): the coat's far edge above the pocket has no ink (the far sleeve covers it when the arm hangs), so the gap showed a bare cream edge.
+// An ink ribbon along that edge (coat x 0.55 at y 1.62 -> 0.435 at y 2.0, measured from the coat's rightmost points) is added at the end of the tq coat.
+{ const T = loadTraced(DIR, "tq"), c = T.parts.coat; if (c && !c.__rib) { c.__rib = true; const E = [[0.55, 1.62], [0.52, 1.74], [0.485, 1.84], [0.455, 1.93], [0.435, 2.0]], w = 0.0085;
+  for (let i = 0; i + 1 < E.length; i++) { const [x0, y0] = E[i], [x1, y1] = E[i + 1], l = Math.hypot(x1 - x0, y1 - y0), nx = (y1 - y0) / l * w, ny = -(x1 - x0) / l * w;
+    c.paths.push({ fill: "#382110", d: [["M", x0 - nx, y0 - ny], ["L", x1 - nx, y1 - ny], ["L", x1 + nx, y1 + ny], ["L", x0 + nx, y0 + ny], ["Z"]] }); } } }
 // Close-up heads (fix 8): the traced coat has tiny holes (paper shows as white specks in eager / shout / strain), and in fear a brown shade patch (#c18c65, lower right)
 // the sheet does not have. The patch is dropped; a backing in the coat's main colour (hull of the coat's points, inset 0.012 H) goes under the coat.
 for (const v of ["p1", "p2", "p3", "p4"]) { if (!existsSync(new URL(`${v}.json.gz`, DIR))) continue; const T = loadTraced(DIR, v), c = T.parts.coat; if (!c || T.parts.backing) continue;
@@ -70,7 +76,12 @@ for (const v of ["p1", "p2", "p3", "p4"]) { if (!existsSync(new URL(`${v}.json.g
   for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
   for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
   const hull = inset([...lo.slice(0, -1), ...up.slice(0, -1)], 0.012);
-  T.parts.backing = { paths: [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((q) => ["L", ...q]), ["Z"]] }] }; T.order = ["backing", ...T.order]; }
+  T.parts.backing = { paths: [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((q) => ["L", ...q]), ["Z"]] }] }; T.order = ["backing", ...T.order];
+  // Ear notch (Fable batch 3, fix 1): under the ear, between the jaw and the collar, the sheet draws a small dark-brown shadow triangle; the trace lost it, so a head
+  // turn (ear / jaw swing) showed paper there. The shadow polygon (box px of the sheet crop, drawn from the sheet; reaches under the ear and the collar so it stays hidden
+  // at rest) goes in the backing, in the ink brown. Converted to H units with the trace's origin / Hpx.
+  const NOTCH = [[-0.40, 0.10], [-0.34, 0.175], [-0.29, 0.19], [-0.20, 0.09], [-0.20, -0.04], [-0.30, -0.03], [-0.38, 0.03]];   // H units, origin = the chin (same in all four heads)
+  T.parts.backing.paths.push({ fill: "#382110", d: [["M", ...NOTCH[0]], ...NOTCH.slice(1).map((q) => ["L", ...q]), ["Z"]] }); }
 // Breeches under the hem (fix 7, all four views): the tracer gave the hem's shadow band (dark brown, just under the coat's hem, over both breeches) and in the front a pale speck
 // between the legs to the coat part; the sheet's breeches are plain brown there. Coat paths wholly below the hem line: the dark ones take the breeches brown, the pale speck is dropped
 // (dropping the band left paper beside the leg tops). Hem line / window per view: BAND = [y0 min, y1 max]; the breeches brown is read from the leg part's main fill.

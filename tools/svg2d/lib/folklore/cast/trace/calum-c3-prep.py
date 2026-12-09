@@ -17,16 +17,20 @@ def crawl_cuffs(im):
     OX, OY = 570 * 4, 550 * 4
     P = lambda x, y: (OX + int(x), OY + int(y))
     paper = (224, 237, 250)
-    for (a, b, c, d) in ((1015, 1165, 1380, 1330), (1395, 1128, 1700, 1280)):   # hand boxes (the far one starts right of the near one)
+    for (a, b, c, d) in ((1015, 1165, 1380, 1330), (1395, 1128, 1700, 1300), (1335, 1175, 1700, 1300), (1548, 1118, 1700, 1150)):   # hand boxes (the far one starts right of the near one)
         im[OY + b:OY + d, OX + a:OX + c] = paper
     cream = np.median(im[OY + 1115:OY + 1160, OX + 1090:OX + 1250].reshape(-1, 3), axis=0).astype(int).tolist()
     INK, RIB = (24, 32, 52), (120, 150, 200)
-    for (x0, x1, ytop, ybot, nrib) in ((1032, 1272, 1165, 1292, 5), (1342, 1590, 1128, 1258, 5)):
-        rrect(im, *P(x0, ytop), *P(x1, ybot), 22, INK); cv2.rectangle(im, P(x0, ytop), P(x1, ytop + 30), INK, -1)
-        rrect(im, *P(x0 + 13, ytop), *P(x1 - 13, ybot - 13), 14, cream); cv2.rectangle(im, P(x0 + 13, ytop), P(x1 - 13, ytop + 30), cream, -1)
-        cv2.line(im, P(x0 + 10, ytop + 2), P(x1 - 10, ytop + 2), (70, 100, 150), 8, cv2.LINE_AA)   # fold line between the old band and the flat cuff
+    # flat cuff ends: the sleeve's own width (the far sleeve slants right, so its box is narrower than the old square one), a rounded bottom (big corner radius, like the
+    # run cuffs' rounded rib ends) and the run cuffs' outline weight (about 10 px at x4, was 13 + the trace's growth)
+    LW = 10
+    for (x0, x1, ytop, ybot, nrib) in ((1034, 1270, 1165, 1262, 5), (1348, 1546, 1128, 1230, 4)):
+        R = 46
+        rrect(im, *P(x0, ytop), *P(x1, ybot), R, INK); cv2.rectangle(im, P(x0, ytop), P(x1, ytop + R), INK, -1)
+        rrect(im, *P(x0 + LW, ytop), *P(x1 - LW, ybot - LW), R - LW, cream); cv2.rectangle(im, P(x0 + LW, ytop), P(x1 - LW, ytop + R), cream, -1)
+        cv2.line(im, P(x0 + LW, ytop + 2), P(x1 - LW, ytop + 2), (70, 100, 150), 6, cv2.LINE_AA)   # fold line between the rolled band and the flat cuff
         for k in range(1, nrib + 1):
-            x = x0 + 13 + (x1 - x0 - 26) * k / (nrib + 1); cv2.line(im, P(x, ytop + 8), P(x, ybot - 22), RIB, 3, cv2.LINE_AA)
+            x = x0 + LW + (x1 - x0 - 2 * LW) * k / (nrib + 1); cv2.line(im, P(x, ytop + 8), P(x, ybot - 40), RIB, 3, cv2.LINE_AA)
 if sys.argv[1] == "paper":
     im = cv2.imread(D + "C3-b-x4.png"); lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32)
     p = cv2.cvtColor(np.uint8([[[188, 223, 255]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
