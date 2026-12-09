@@ -2,7 +2,7 @@
 
 **Read at start:** the clip's `HANDOFF.md` + this card. At the step that needs it: the channel's paper 4-5
 (`docs/series/<channel>-paper.md`); `docs/rules/design-brief.md` "The process", "Checklist", "Fable's check prompt";
-`docs/rules/design-guide.md` A0, A12, A13 (how to draw and measure); the findings file
+`docs/rules/design-guide.md` A0-A13 (how to draw and measure; A1 phone numbers); the findings file
 `storyboards/series/<series>/FINDINGS-<series>.md` (max 8 KB). Sol's build prompts by path, never pasted. Effort high
 (thread and its builders).
 

@@ -30,4 +30,5 @@ folder; look OK in `HANDOFF.md`; nothing running; T2 asked for.
 
 **Hooks** (`docs/rules/cost.md` "Hooks"): h1, h2, h5 slice reads and images 1200 px, h6.
 
-A story change after the lock goes back to `STORY.md` first. A new look idea waits for the next video (paper 4).
+A story change after the lock goes back to `STORY.md` first. A new look idea waits for the next video (paper 4). An OK given to avoid a remake is weak: when
+unsure about a look, ask before the final.

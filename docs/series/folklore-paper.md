@@ -13,6 +13,8 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
 - One folklore legend as a short scary story, 90-120 s posted at 1.08x, one subtitled version; only if every beat
   is interesting, never padding. A retention drop is a story problem: never propose "shorter" as the fix.
 - Audience EU + US (TikTok mostly DACH): the first 3 s must read without English.
+- Show the threat's presence, never the violence; cartoon impacts only.
+- Other channels give lessons, never copies; a story another channel did is fine when it is famous on its own.
 - What works best (data 2 Dec): a person at home at night, the danger already inside (bed, door, stairs, mirror,
   a foot out of bed). Far, outdoor and object tales do worse.
 - Ideas: everyday moments people feel watched + their legend; friendly today, creepy back then.
@@ -26,6 +28,10 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
 - Curiosity chain: every answer opens a bigger question; a new hope or twist about every 10 s.
 - One cause-and-effect chain "X, so Y, so Z" to the last frame; every cause shown on screen first; the hero acts.
 - Never leave the danger for backstory (one line at most); the threat or its sign in every shot until 10 s.
+- Each beat one action a child could name; every strange thing pays off or goes; say the motive aloud. One moment
+  worth sending; at the climax the threat reaches the hero; something hidden early returns in the last shot; after
+  the turn a live danger sign in every shot. A title line a stranger can picture. A fast end on the payoff.
+- Calm before the storm: 2-3 calm beats (1.5-3 s) before big hits; every calm beat builds tension.
 - Image ladder: 8-10 signature images (hooking or touching); the strongest 2-3 in the first 10 s, one just before
   every point viewers could get bored.
 - Ending: inside the same story, a bit unexpected; no turn to another time or place, no "you" moment, no epilogue.
@@ -41,6 +47,8 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
 - The hook works cold: common knowledge, ideally aimed at "you"; nothing between the hook and the threat.
 - No place, date or backstory before 10 s unless it plays over the threat (`node tools/svg2d/hookcheck.mjs` on the
   script).
+- Command on a power word (Never, Not, Don't), no number in the first line, command before any question; no
+  opening line explains the rule: show it working.
 - A new framing at least every 2.5 s with real action. No lettering of ours burned in; no banner, no title card.
 
 ## 4. The look (locked; never mixed with crime)
@@ -72,7 +80,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 
 - People: the legend.mjs way (`limb`, `headPath`, `eye`), simple mitten hands (one silhouette, clear thumb, 3-4 short
   lobes, no knuckles or nails), heads on necks, real feet; face shading, hair strands, cloth folds.
-- Limbs from the shared folklore limb module only: knees never bend backwards, elbows below the shoulder when the hand
+- Limbs from the shared folklore limb module (plan step 2; until it lands, `legend.mjs` `limb`) only: knees never bend backwards, elbows below the shoulder when the hand
   is low, feet planted with a real foot shape, hips as wide as the waist. No video writes its own arm or leg code.
 - The monster is real danger: in shadow, or from Sol's design; never code-only, never cute. Creature detail at the
   Lechuza owl's level (feather by feather, scale by scale), big in frame.
@@ -91,11 +99,14 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 - Realistic sounds only; ambience ~0.06 under a voice; -14 LUFS, peak at or below -1 dBTP.
 - Narrator on nearly every scene, voices read 15 % faster, clean (denoised); never two voices at once; never cut a
   voice except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
-- Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase.
+- A music cue per shot (build, hold, silence, sting, release); first warm chord on the payoff; one score per film,
+  levelled once; lines 6 dB+ over the rest in the phone band. One tone per character.
+- Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase,
+  timed from the FINAL voice files. No call to action, no cast names on screen, no freeze, no reaction symbols.
 
 ## 7. How it is built
 
-- Every video is built on the folklore base (plan step 2): the look module, base bodies with the shared limbs, the
+- Once plan step 2 lands (until then: the look code named in section 4), every video is built on the folklore base (plan step 2): the look module, base bodies with the shared limbs, the
   set bank, the light timeline and the cut-state table. A video builds only its main creature (from Sol's design),
   the 1-3 sets the bank doesn't have, and its board. A base fix goes into the base with a guard, never into one board.
 - 4 threads: T1 story + look lock, T2 design, T3 board + draft by part, T4 delivery (`docs/rules/cards/`). Effort:
@@ -107,7 +118,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   cross-dissolve; prop changes on `cut(t)` or earlier. A prop still bad after one fix round is cut.
 - Quality comes from code, not from reading: the limb module, the contact helpers (`gripTarget`, `heldProp`,
   `restOn`, `plantFeet`; never placed by eye), the light timeline, the cut-state table. The checks that block a
-  render: precheck, armcheck, handcheck, contactcheck, cutcheck, and legcheck + the limb gate (from the base). A
+  render: precheck, armcheck, handcheck, contactcheck, cutcheck; legcheck and the limb gate join them when the base (plan
+  step 2) lands. A
   warning is fixed or marked "intended: <why>". Preflight-clean is not glitch-free: never a silent known glitch.
 - Fable checks the combined design sheets once, side by side with the reference sheets; "below Lechuza" is a FIX.
 - A builder's FIXED is a claim: each fix names its strip frame. A glitch Jonny reports is described back (time,
@@ -115,7 +127,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 
 ## 8. Delivery
 
-- Final at 1.08x, one subtitled version, the same file to TikTok, Reels and Shorts. Cover painted in Codex on Jonny's
+- Final at 1.08x, one subtitled version, the same file to TikTok and Reels; YouTube Shorts only for a
+  video with a good TikTok retention graph. Cover painted in Codex on Jonny's
   PC from a prompt + 2-3 clean frames, lettered here (title only, bone style), plus a clean copy.
 - Post pack (`docs/rules/posting.md`): title, caption, tags `#folklore #animation` + one legend tag (never
   `#funnyanimation`), poll, playlist, slot, the 0 s AI label.
