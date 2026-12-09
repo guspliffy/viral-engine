@@ -29,8 +29,11 @@ export function judge(g) {
   if (!H || !K || !A) return out;
   const th = dist(H, K), sh = dist(K, A);
   if (!g.edge && (g.fore ?? 1) >= 0.999) {
-    const [rMin, rMax] = g.ratio ?? [RATIO_MIN, RATIO_MAX];   // a creature leg (creature: true) has no ratio check unless it gives its own band g.ratio
-    if (sh > 1e-6 && (!g.creature || g.ratio) && (th / sh < rMin || th / sh > rMax)) out.push({ kind: "LEG_RATIO", text: `thigh/shin ${f2(th / sh)} (limit ${rMin}-${rMax})`, v: Math.abs(Math.log(th / sh)) });
+    // creature legs (creature: true): against the leg's own drawn ratio g.restRatio (log tolerance g.ratioTol, default 0.12; a rigid rig keeps its
+    // bone lengths, so only a change from the drawing is a fault), else against their own band g.ratio [min, max], else no ratio check
+    const [rMin, rMax] = g.ratio ?? [RATIO_MIN, RATIO_MAX];
+    if (sh > 1e-6 && g.creature && g.restRatio) { const d = Math.abs(Math.log(th / sh / g.restRatio)); if (d > (g.ratioTol ?? 0.12)) out.push({ kind: "LEG_RATIO", text: `thigh/shin ${f2(th / sh)} vs drawn ${f2(g.restRatio)}`, v: d }); }
+    else if (sh > 1e-6 && (!g.creature || g.ratio) && (th / sh < rMin || th / sh > rMax)) out.push({ kind: "LEG_RATIO", text: `thigh/shin ${f2(th / sh)} (limit ${rMin}-${rMax})`, v: Math.abs(Math.log(th / sh)) });
     if (headH && !g.creature) {
       const h = (th + sh) / headH;
       if (h > LONG_HEADS) out.push({ kind: "LEG_LONG", text: `${f2(h)} head heights (limit ${LONG_HEADS})`, v: h });
@@ -41,7 +44,8 @@ export function judge(g) {
   if (side >= SIDE) {
     const u = [fw[0] / side, fw[1] / side], L = D(H, A), l2 = L[0] * L[0] + L[1] * L[1] || 1, s = ((K[0] - H[0]) * L[0] + (K[1] - H[1]) * L[1]) / l2;
     const P = [H[0] + L[0] * s, H[1] + L[1] * s], off = ((K[0] - P[0]) * u[0] + (K[1] - P[1]) * u[1]) / hh;
-    if (off < -BACK_HEADS) out.push({ kind: "KNEE_BACK", text: `knee ${f2(-off)} head heights behind the hip-ankle line (limit ${BACK_HEADS})`, v: -off });
+    const back = g.creature ? 0.06 * (th + sh) / hh : BACK_HEADS;   // creature: 6 % of the leg length (a horse fetlock bulges)
+    if (off < -back) out.push({ kind: "KNEE_BACK", text: `knee ${f2(-off)} head heights behind the hip-ankle line (limit ${f2(back)})`, v: -off });
     if (heel && toe) {
       const tf = g.toeFwd ? [g.toeFwd[0] / (Math.hypot(...g.toeFwd) || 1), g.toeFwd[1] / (Math.hypot(...g.toeFwd) || 1)] : u, ft = D(heel, toe), along = (ft[0] * tf[0] + ft[1] * tf[1]) / (Math.hypot(...ft) || 1);
       if (along < -0.3) out.push({ kind: "FOOT_BACK", text: `the foot points backwards (${f2(along)} along the facing)`, v: -along });
@@ -49,7 +53,8 @@ export function judge(g) {
   }
   if (heel && toe) {
     const fl = dist(heel, toe) || 1, ft = D(heel, toe);
-    if (side >= SIDE) { const a = angle(D(A, K), ft); if (a < ANKLE_MIN) out.push({ kind: "FOOT_UP", text: `ankle angle ${f2(a)} deg: the toes point up the shin (limit ${ANKLE_MIN})`, v: ANKLE_MIN - a }); }
+    // drawnFold: the leg is a traced folded drawing (kneel), its ankle angle is the art
+    if (side >= SIDE && !g.drawnFold) { const a = angle(D(A, K), ft); if (a < ANKLE_MIN) out.push({ kind: "FOOT_UP", text: `ankle angle ${f2(a)} deg: the toes point up the shin (limit ${ANKLE_MIN})`, v: ANKLE_MIN - a }); }
     if (g.planted && (heel[1] - toe[1]) / fl > TOE_UP) out.push({ kind: "FOOT_UP", text: `planted foot, toe ${f2((heel[1] - toe[1]) / fl)} foot lengths above the heel (limit ${TOE_UP})`, v: (heel[1] - toe[1]) / fl });
   }
   return out;
