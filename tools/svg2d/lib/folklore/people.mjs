@@ -119,3 +119,20 @@ function sleeveSvg(R, S, sl, k, tc, tcT, id) {
   for (const sd of [1, -1]) for (let i = 0; i < d.length; i++) { const j = sd > 0 ? i : d.length - 1 - i, a = d[Math.max(0, j - 1)], b = d[Math.min(d.length - 1, j + 1)], tx = b[0] - a[0], ty = b[1] - a[1], m = Math.hypot(tx, ty) || 1; pts.push([d[j][0] - ty / m * w * sd, d[j][1] + tx / m * w * sd]); }
   return paint(pts, { id: `${id}sl`, fill: tc, shade: tcT, off: 0.03 * k, ink: 0.6 });
 }
+
+// the sleeper in bed (Tokoloshe, Changeling, Sandman, Bloody Mary): the kit's lieInBed move (breath, blink, the peek: o.peek, o.peekAt)
+// drawn lying on its back (yaw 90, rot -90: head to screen left; o.headRight mirrors), and the blanket laid over it from the feet to
+// o.cover (0 = chest .. 1 = chin), its top edge following the joints, so it rises and falls with the breath and the peek.
+//   drawSleeper(LK, girl, t, { x, y (screen point of the mattress top under the pelvis), k }, { cover, blanket: key, blanketT, peek, peekAt, roll })
+import { lieInBed } from "../kit/moves.mjs";
+export function drawSleeper(LK, s, t, at, o = {}) {
+  const pose = { ...lieInBed(t, { peek: o.peek, peekAt: o.peekAt, roll: o.roll }, s.fig.P), expr: o.expr ?? { open: o.awake ? 1 : 0 } };
+  if (!o.awake) pose.blink = true;
+  const side = o.headRight ? -1 : 1, A = { ...at, yaw: 90 * side, rot: -90 * side, y: at.y - (s.fig.P.hip - 0.25) * at.k * 0 };
+  const R = s.fig.solve(pose, A), k = at.k, P = R.P, col = C(LK, o.blanket ?? "blanket"), colT = C(LK, o.blanketT ?? "blanketT");
+  const chest = lerp2(P2(P.chest), P2(P.neck), o.cover ?? 0.3), ft = [P.toeL, P.toeR].reduce((a, b) => (Math.abs(b[0] - P.pelvis[0]) > Math.abs(a[0] - P.pelvis[0]) ? b : a));
+  const topY = (x) => Math.min(P.kneeL[1], P.kneeR[1], P.pelvis[1], chest[1]) - 0.32 * k, bed = at.y + 0.05 * k;
+  const xs = [chest[0], P.pelvis[0], (P.kneeL[0] + P.kneeR[0]) / 2, ft[0] + side * -0.1 * k], edge = xs.map((x, i) => [x, Math.min(bed - 0.2 * k, [chest[1], P.pelvis[1], Math.min(P.kneeL[1], P.kneeR[1]), ft[1]][i] - 0.28 * k)]);
+  const blanket = [[chest[0] + side * 0.15 * k, bed + 0.15 * k], ...edge, [ft[0] - side * 0.35 * k, bed + 0.15 * k]];
+  return drawPerson(LK, s, pose, A, { over: paint(blanket, { id: `${s.owner}bl${Math.round(t * 30)}`, fill: col, shade: colT, side: side, off: 0.06 * k, ink: 0.8 }) });
+}

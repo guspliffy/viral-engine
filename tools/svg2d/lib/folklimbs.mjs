@@ -175,7 +175,7 @@ export function folkFigure({ owner = "fig", prop = "slim", creature = null } = {
         const hp = Pp["hip" + S], kn = Pp["knee" + S], an = Pp["ankle" + S], foreL = Math.min(fore("hip" + S, "knee" + S, P.thigh), fore("knee" + S, "ankle" + S, P.shin));
         parts.push({ name: "leg" + S, side: S, depth: (hp[2] + kn[2] + an[2]) / 3, outline: tubeOutline([hp, kn, an], [legW * 1.15, legW * 0.72, legW * 0.5]) });
         parts.push({ name: "foot" + S, side: S, depth: an[2] + 0.005, outline: footOutline(J, S, P, proj) });
-        const planted = !fk[S] && (ps.feet[S]?.planted ?? true);
+        const planted = !fk[S] && (ps.feet[S]?.planted ?? true) && Math.abs(at.rot ?? 0) < 30;   // a lying figure (at.rot +-90) stands on nothing
         logLeg({ owner: o, fig: owner, hip: P2(hp), knee: P2(kn), ankle: P2(an), heel: P2(Pp["heel" + S]), toe: P2(Pp["toe" + S]), k: 1, headH: k, fwd: [+fwd[0].toFixed(3), +fwd[1].toFixed(3)], fore: foreL < 0.97 ? foreL : 1, planted, pelvis: P2(Pp.pelvis), creature: isCreature });
         if (planted && at.on) logFoot({ owner: o, at: P2(Pp["ball" + S]), planted: true, on: at.on });
         if (ea && wr[2] < Pp.chest[2] - 0.1 && Math.abs(sy) > 0.3) ea.under = true;
