@@ -17,9 +17,7 @@ paper (`docs/series/folklore-paper.md` or `docs/series/crime-paper.md`): read th
   `docs/templates/HANDOFF.md`. `NOTES.md` is the log, never read at a start. Builders write neither file.
 - **Jonny's OK at a gate:** record it (his words, Berlin time) in `HANDOFF.md` and ask the coordinator for the next
   thread in the same turn. Never idle after an OK.
-- **Models:** the thread is Opus (decides, writes Jonny's cards); Fable designs people and creatures and does the one
-  check; Opus `helper` agents write specs; Sonnet `builder` agents only build; one Opus builder only by rule
-  (`opus-rule:` hero, lib-root, failed-twice; `docs/rules/cost.md` Roles); the `clerk` does chores.
+- **Models and roles:** `docs/rules/cost.md` "Roles and models".
 - **Quality is fixed, never a cost lever:** the paper is the bar; it changes only at the review after every 3
   videos of its channel (`docs/rules/workflow.md`). Nothing is added to a paper or card between reviews.
 - Caps, hooks and the why: `docs/rules/cost.md`.
