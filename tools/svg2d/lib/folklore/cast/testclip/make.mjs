@@ -1,5 +1,5 @@
 // Folklore cabin test clip: the new traced cast (Mama, Resi) moving in a real room (Codex night-room plate). 8 s, 1080x1920, 30 fps, silent.
-//   node tools/svg2d/lib/folklore/cast/testclip/make.mjs [--from f --to f] [--tag v2]
+//   node tools/svg2d/lib/folklore/cast/testclip/make.mjs [--from f --to f] [--tag v3]
 //   needs /mnt/project-files/base-folklore/testclip/cabin-night-room-2160x3840.png (prep-plate.sh); writes cabin-test-<tag>.mp4, -sheet.png, -walk.png there
 // Every frame is a pure function of t. Layers: plate | fire tongues | doorway of cold night | cold floor light | Mama | Resi + door panel
 // (Resi stays behind the panel until she is past it) | warm fire + cold door light (screen) | vignette. The whole composition is pushed 1.00 -> 1.08.
@@ -12,7 +12,7 @@ import { drawResi, walkPose } from "../resi.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
-const TAG = arg("tag", "v2"), DIR = "/mnt/project-files/base-folklore/testclip", TMP = "/tmp/cabin-test-" + TAG;
+const TAG = arg("tag", "v3"), DIR = "/mnt/project-files/base-folklore/testclip", TMP = "/tmp/cabin-test-" + TAG;
 const FPS = 30, DUR = 8, N = FPS * DUR, W = 1080, H = 1920, SX = W / 941, SY = H / 1672;
 const f1 = (v) => Math.round(v * 10) / 10;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -40,30 +40,45 @@ let sx0 = 1e9, sx1 = -1e9; for (let i = 0; i + 1 < seatRows.length; i += 2) if (
 const MH = (FLOOR_M - SEAT_Y) / (-stool.y0 / 100), MX = STOOL_X - ((sx0 + sx1) / 2 / 100) * MH;   // her H from the room stool's height; x so her seat sits on its centre
 const noStool = (s) => s.replace(/<g data-part="stool">.*?<\/g>/s, "");
 
-// ---- Resi: path from the doorway to the rug. H grows with floor y (linear, 15 % smaller than v1); her speed grows with H (perspective), so the cadence is constant
-// (CADENCE s per cycle) and the phase advances with the ground covered (one cycle = 3.5 H): feet planted. The walk ends on a passing frame; the tq drawing is cut in there.
-const R0 = { x: 935, y: 1112, H: 68 }, R1 = { x: 620, y: 1460, H: 68 + 0.1215 * (1460 - 1112) };
-const RW0 = 3.0, CADENCE = 1.05;                           // she steps out of the doorway when the door is open
-const HLOG = (R1.H - R0.H) / Math.log(R1.H / R0.H), LWALK = R0.x - R1.x, NC = LWALK / (3.5 * HLOG);   // cycles walked
-const RW1 = RW0 + Math.round(NC * CADENCE * FPS) / FPS;     // walk ends here (a frame time); from RW1 on the tq drawing
-// the sheet's walk key is drawn ~8 % shorter than the tq drawing (bent legs), so at the cut tq is scaled to the walk's head height and centred on its face: pick the passing phase with the smaller foot mismatch
+// ---- Resi. H = head height in every view, so her H is 0.86 x Mama's H at the same floor depth (4.8 vs 5.5 heads -> about 0.75 of Mama's standing height);
+// both grow linearly with floor y from the horizon YH (frame px). She steps in from behind the door post (clipped there, so no pop-in), walks the cruise
+// cadence (CADENCE s per cycle, speed grows with H, phase = ground covered / 3.5 H so the feet stay planted), then slows over DECEL s: the lift and swing of
+// walkPose are eased to the standing pose of the walk key (passing phase), held HOLD frames, then the tq drawing is cut in on the same ground point.
+const YH = 553, hAt = (y) => 0.86 * MH * (y - YH) / (FLOOR_M - YH);
+const R0 = { x: 0, y: 1112, H: hAt(1112) }, R1 = { x: 700, y: 1400, H: hAt(1400) };
+const CADENCE = 1.05, DECEL = 0.35, HOLD = 4, RW0 = 2.8, POST = DQ.TR[0] * SX + 3;
+const STAND = { ground: true, thighN: 30, shinN: 0, footN: 0, thighF: -33, shinF: 6, footF: 20, armN: 0, foreN: 0, armF: 0, foreF: 0, braidN: 0, braidF: 0, capeN: 0, capeF: 0, hair: 0, torso: 0, under: [] };
 const nums2 = (d) => [...d.matchAll(/-?\d+\.?\d*/g)].map(Number);
-function faceBox(svg) { const m = svg.match(/<g data-part="face">(.*?)<\/g>/s); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const d of m[1].matchAll(/ d="([^"]+)"/g)) { const n = nums2(d[1]); for (let i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); } } return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, h: y1 - y0 }; }
-function cutFit(ph) {
-  globalThis.__LEGLOG = []; const w = drawResi({ view: "walk", x: 500, y: 900, H: 100, flip: -1, pose: walkPose(ph), id: "cw" }); const wl = globalThis.__LEGLOG.map((l) => l.ankle), wf = faceBox(w);
-  globalThis.__LEGLOG = []; const q = drawResi({ view: "tq", x: 500, y: 900, H: 100, flip: -1, pose: { ground: true }, id: "cq" }); const ql = globalThis.__LEGLOG.map((l) => l.ankle), qf = faceBox(q); globalThis.__LEGLOG = undefined;
-  const c = (900 - wf.cy) / (900 - qf.cy), dx = wf.cx - (500 + c * (qf.cx - 500));
-  const foot = Math.max(...wl.map((a) => Math.min(...ql.map((b) => Math.hypot(a[0] - (500 + c * (b[0] - 500) + dx), a[1] - (900 + c * (b[1] - 900))))))), head = (qf.h * c) / wf.h;
-  return { ph, c, dx, foot, head };
-}
-const CUT = [0.25, 0.75].map(cutFit).sort((a, b) => a.foot - b.foot)[0];
-const PH0 = ((CUT.ph - NC) % 1 + 1) % 1;                   // start phase so the walk arrives on the cut phase
-console.log(`walk ${RW0}-${RW1}s: ${NC.toFixed(2)} cycles, L ${LWALK.toFixed(0)} px, H ${R0.H}->${R1.H.toFixed(0)}; cut at phase ${CUT.ph}: tq scale ${CUT.c.toFixed(3)}, face dx ${CUT.dx.toFixed(1)}, foot mismatch ${CUT.foot.toFixed(0)} px per 100 H, head size ratio ${CUT.head.toFixed(2)}`);
-const rState = (t) => { const u = clamp((t - RW0) / (RW1 - RW0)), H = R0.H * Math.pow(R1.H / R0.H, u), s = (H - R0.H) / (R1.H - R0.H);
-  return { s, x: R0.x - LWALK * s, y: lerp(R0.y, R1.y, s), H, phase: PH0 + NC * u }; };
-const resiHead = (t) => { const r = rState(t), tq = t >= RW1; return [r.x + (tq ? CUT.dx * r.H / 100 : 0), r.y - (tq ? 4.4 * CUT.c : 4.2) * r.H]; };
+function ext(svg, parts) { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;   // bbox of the named parts (or all)
+  for (const m of svg.matchAll(/<g data-part="([^"]+)">(.*?)<\/g>/gs)) { if (parts && !parts.includes(m[1])) continue; for (const d of m[2].matchAll(/ d="([^"]+)"/g)) { const n = nums2(d[1]); for (let i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); } } }
+  return { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 }; }
+const drawLog = (opts) => { globalThis.__LEGLOG = []; const svg = drawResi({ x: 500, y: 900, H: 100, flip: -1, id: "m", ...opts }); const L = globalThis.__LEGLOG; globalThis.__LEGLOG = undefined; return { svg, L }; };
+const hipX = (L) => (L[0].hip[0] + L[1].hip[0]) / 2;
+// the stop: stand pose of the walk key vs the tq drawing at the same H and ground (per 100 H): pelvis x offset, head rise, boot match
+const wS = drawLog({ view: "walk", pose: STAND }), tS = drawLog({ view: "tq", pose: { ground: true } });
+const PELV = hipX(wS.L) - hipX(tS.L);                       // tq is drawn this far (per 100 H, screen px) to the right of the walk drawing's pelvis to line them up
+const wFace = ext(wS.svg, ["face"]), tFace = ext(tS.svg, ["face"]), wB = ["bootN", "bootF"].map((n) => ext(wS.svg, [n])), tB = ["bootN", "bootF"].map((n) => ext(tS.svg, [n]));
+const footGap = Math.max(...wB.map((a) => Math.min(...tB.map((b) => Math.hypot(a.cx - (b.cx + PELV), a.y1 - b.y1))))), headRise = wFace.cy - tFace.cy;
+// path: start hidden behind the post (her left extent past POST at the first frame)
+let PH0 = 0, NC = 0, LW = 0;
+for (let it = 0; it < 3; it++) { const e = ext(drawLog({ view: "walk", pose: walkPose(PH0) }).svg); const left = (500 - e.x0) / 100 * R0.H;   // flip -1: she extends left of x by `left`
+  R0.x = POST + left + 6; LW = R0.x - R1.x; const HLOG = (R1.H - R0.H) / Math.log(R1.H / R0.H); NC = LW / (3.5 * HLOG); PH0 = (((0.75 - NC) % 1) + 1) % 1; }
+const hOfD = (D) => lerp(R0.H, R1.H, D), phOfD = (D) => PH0 + (LW / (3.5 * (R1.H - R0.H))) * Math.log(hOfD(D) / R0.H);
+// D(t): fraction of the path; cruise speed 3.5 H / CADENCE px/s, then linear slow-down to 0 over DECEL (Tend solved so the path ends exactly)
+const DT = 1 / 900;
+function simulate(Tend, frames) { let D = 0, k = 0; const out = []; for (let t = 0; k < frames; t += DT) { while (k * (1 / FPS) <= t + 1e-9 && k < frames) { out.push(D); k++; } const rho = t < Tend - DECEL ? 1 : Math.max(0, (Tend - t) / DECEL); D = Math.min(1, D + (3.5 * hOfD(D) / CADENCE) / LW * rho * DT); } return out; }
+let lo = 0.5, hi = 4; for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2, d = simulate(mid, Math.ceil(mid * FPS) + 1); (d[d.length - 1] < 0.9999 && simulate(mid, Math.ceil(mid * FPS) + 8).pop() < 0.9999 ? (lo = mid) : (hi = mid)); }
+console.log('D end', simulate(hi, Math.ceil(hi * FPS) + 3).slice(-4).map((v) => v.toFixed(4)).join(' '));
+const TEND = hi, KEND = Math.ceil(TEND * FPS), DTAB = simulate(TEND, KEND + 2), RW1 = RW0 + (KEND + HOLD) / FPS;   // tq from RW1
+const rState = (t) => { const k = clamp(Math.round((t - RW0) * FPS), 0, KEND), D = DTAB[Math.min(k, DTAB.length - 1)] ?? 1, H = hOfD(D), tt = t - RW0;
+  const rho = tt < TEND - DECEL ? 1 : clamp((TEND - tt) / DECEL), lam = tt >= TEND ? 0 : smooth(rho);
+  return { D, x: R0.x - LW * D, y: lerp(R0.y, R1.y, D), H, phase: phOfD(D), lam }; };
+const resiHead = (t) => { const r = rState(t); return [r.x, r.y - 4.2 * r.H]; };
+console.log(`Resi H ${R0.H.toFixed(0)} -> ${R1.H.toFixed(0)} (0.86 x Mama's ${MH.toFixed(0)} at the same depth), start x ${R0.x.toFixed(0)} (hidden behind the post), end x ${R1.x}; walk ${RW0}-${(RW0 + TEND).toFixed(2)} s (${NC.toFixed(2)} cycles, last ${DECEL} s slowing), stand held ${HOLD} frames, tq from ${RW1.toFixed(2)} s`);
+console.log(`cut: pelvis offset ${PELV.toFixed(1)} px/100H, head rises ${headRise.toFixed(1)} px/100H (face ${wFace.cy.toFixed(0)} -> ${tFace.cy.toFixed(0)}), boot gap ${footGap.toFixed(1)} px/100H, face height ${(wFace.y1 - wFace.y0).toFixed(0)} vs ${(tFace.y1 - tFace.y0).toFixed(0)}`);
+const walkPoseAt = (r) => { const w = walkPose(r.phase), p = { ...w }; for (const k of Object.keys(STAND)) if (typeof STAND[k] === "number" && typeof w[k] === "number") p[k] = STAND[k] + r.lam * (w[k] - STAND[k]); p.under = r.lam > 0.5 ? w.under : []; return p; };
 
-const MEYE = [385, 630], TALK0 = 4.7, RBLINK = 5.3;   // Mama's eye (frame px), when she talks, when Resi blinks
+const MEYE = [385, 630], TALK0 = 4.9, RBLINK = 5.6;   // Mama's eye (frame px), when she talks, when Resi blinks
 
 // ---- fire
 const FIRE = { x: 85 * SX, y: 790 * SY };
@@ -81,21 +96,28 @@ function tongues(t) {   // plate px; three nested teardrop flames (deep orange, 
 // ---- doorway (plate px): cold night seen through the open door, clipped to the door quad
 const q = (p) => p.join(",");
 const DQPTS = [DQ.TL, DQ.TR, DQ.BR, DQ.BL].map(q).join(" ");
-function pine(cx, base, h, w, col, snow) { let s = ""; const tiers = 5; for (let i = 0; i < tiers; i++) { const y1 = base - h * (i / tiers) * 0.78, y0 = base - h * ((i + 1.25) / tiers) , ww = w * (1 - i * 0.17) / 2;
-  s += `<path d="M${f1(cx - ww)},${f1(y1)} L${cx},${f1(y0)} L${f1(cx + ww)},${f1(y1)} Q${cx},${f1(y1 - h * 0.04)} ${f1(cx - ww)},${f1(y1)}Z" fill="${col}"/><path d="M${f1(cx - ww * 0.95)},${f1(y1 - 1)} L${cx},${f1(y0)} L${f1(cx - ww * 0.25)},${f1(y1 - h * 0.05)}Z" fill="${snow}" opacity="0.55"/>`; } return s + `<rect x="${cx - 3.5}" y="${base - 6}" width="7" height="22" fill="${col}"/>`; }
+// pines: layered scalloped tiers (drooping boughs), a lighter snow line along the upper edge of each bough, three depth layers + a faint ground haze
+function pine(cx, base, h, w, col, snow) { let s = ""; const n = 6;
+  for (let i = 0; i < n; i++) { const yb = base - h * i / n * 0.86, yt = yb - h * 0.34, ww = w * (1 - i / n * 0.72) / 2, dr = h * 0.03;
+    s += `<path d="M${cx},${f1(yt)} Q${f1(cx + ww * 0.3)},${f1(yb - (yb - yt) * 0.5)} ${f1(cx + ww)},${f1(yb)} Q${f1(cx + ww * 0.5)},${f1(yb + dr)} ${cx},${f1(yb - dr * 0.4)} Q${f1(cx - ww * 0.5)},${f1(yb + dr)} ${f1(cx - ww)},${f1(yb)} Q${f1(cx - ww * 0.3)},${f1(yb - (yb - yt) * 0.5)} ${cx},${f1(yt)}Z" fill="${col}"/>`;
+    s += `<path d="M${f1(cx + ww * 0.22)},${f1(yt + (yb - yt) * 0.4)} Q${f1(cx + ww * 0.5)},${f1(yb - (yb - yt) * 0.35)} ${f1(cx + ww * 0.84)},${f1(yb - 3)}" fill="none" stroke="${snow}" stroke-width="1.7" stroke-linecap="round" opacity="0.7"/>`; }
+  return s + `<rect x="${cx - 3.5}" y="${base - 4}" width="7" height="26" fill="${col}"/>`; }
 const DOORWAY = `<g clip-path="url(#dq)"><rect x="770" y="320" width="170" height="680" fill="url(#sky)"/>
- ${[[800, 430], [838, 392], [868, 470], [820, 512], [885, 420], [905, 520], [850, 560]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.4 : 2}" fill="#d5e0ff" opacity="0.85"/>`).join("")}
+ <ellipse cx="860" cy="760" rx="120" ry="70" fill="#5f79b4" opacity="0.35" filter="url(#blur14)"/>
+ ${[[800, 430], [838, 392], [868, 470], [820, 512], [885, 420], [905, 520], [850, 560]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 1.3 : 1.8}" fill="#d5e0ff" opacity="0.85"/>`).join("")}
+ ${pine(800, 765, 250, 70, "#2b4272", "#9fb4e0")}${pine(906, 770, 270, 76, "#2b4272", "#9fb4e0")}
  <path d="M770,770 C810,757 850,767 895,750 C915,745 930,748 940,751 L940,1000 L770,1000Z" fill="#41567f"/>
- <path d="M770,774 C810,761 850,771 895,754 C915,749 930,752 940,755 L940,764 C920,758 905,756 892,761 C850,778 810,769 770,782Z" fill="#8ea4cc" opacity="0.85"/>
- ${pine(828, 782, 330, 92, "#162340", "#6f86b8")}${pine(792, 785, 250, 74, "#101a33", "#5c74a8")}${pine(872, 780, 440, 112, "#0c1428", "#7890c0")}${pine(906, 790, 300, 84, "#101a33", "#5c74a8")}
+ <path d="M770,774 C810,761 850,771 895,754 C915,749 930,752 940,755 L940,764 C920,758 905,756 892,761 C850,778 810,769 770,782Z" fill="#9ab0d8" opacity="0.8"/>
+ ${pine(836, 788, 380, 104, "#0b1530", "#a9bde6")}${pine(886, 798, 300, 88, "#070e22", "#a9bde6")}
+ <rect x="770" y="740" width="170" height="70" fill="#8fa8d8" opacity="0.16" filter="url(#blur14)"/>
  <path d="M770,868 C820,846 870,858 940,838 L940,1000 L770,1000Z" fill="#4a608c" opacity="0.7"/>
- <rect x="770" y="320" width="170" height="680" fill="#0b1226" opacity="0.1"/></g>`;
+ <rect x="770" y="320" width="170" height="680" fill="#0b1226" opacity="0.08"/></g>`;
 const SPILL = `<polygon points="781,921 923,986 700,1175 300,1060 420,935" fill="url(#spillg)" filter="url(#blur14)"/>`;
 
 // ---- page
 const DEFS = `<defs>
 <clipPath id="dq"><polygon points="${DQPTS}"/></clipPath>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18213f"/><stop offset="0.55" stop-color="#26355f"/><stop offset="1" stop-color="#3a4d80"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22305c"/><stop offset="0.5" stop-color="#3a5084"/><stop offset="1" stop-color="#6580b8"/></linearGradient>
 <linearGradient id="spillg" gradientUnits="userSpaceOnUse" x1="880" y1="950" x2="340" y2="1080"><stop offset="0" stop-color="#6d96ec" stop-opacity="0.8"/><stop offset="1" stop-color="#4a6fd0" stop-opacity="0"/></linearGradient>
 <filter id="blur14" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
 <radialGradient id="shad"><stop offset="0" stop-color="#240a02" stop-opacity="0.8"/><stop offset="0.6" stop-color="#240a02" stop-opacity="0.45"/><stop offset="1" stop-color="#2a0e04" stop-opacity="0"/></radialGradient>
@@ -132,34 +154,33 @@ function frame(t) {
   const z = 1 + 0.08 * ease(t / DUR), cam = `translate(540 960) scale(${f1(z * 1000) / 1000}) translate(-540 -960)`;
   const I = flicker(t);
   // Mama: head down a little from the sit drawing's ceiling gaze; from 2.0 s she looks toward the door, then follows Resi (head angle = a function of where Resi's head is)
-  const rs = rState(t), hp = t < RW0 ? resiHead(RW0) : resiHead(t);
+  const rs = rState(t), hp = resiHead(Math.max(t, RW0));
   const theta = Math.atan2(hp[1] - MEYE[1], hp[0] - MEYE[0]) * 180 / Math.PI;      // degrees below the horizontal
   const gaze = -clamp(4 + 0.35 * theta, 4, 15), head = lerp(-4, gaze, ease((t - 2.0) / 0.8));
   const blink = bump(t, 0.8, 0.1) + bump(t, 1.6, 0.1);
   const talk = clamp((t - TALK0) / 0.15) * clamp((TALK0 + 1.1 - t) / 0.15), mouth = talk * (0.3 + 0.3 * Math.sin(2 * Math.PI * 4.2 * (t - TALK0)));
   const mama = noStool(drawMama({ view: "sit", x: MX, y: FLOOR_M, H: MH, pose: { ground: true, head, blink: clamp(blink), mouth: clamp(mouth) }, id: "mama" }));
   const mShadow = `<ellipse cx="${f1(MX + (boots.x0 + boots.x1) / 200 * MH)}" cy="${FLOOR_M - 4}" rx="${f1(MH * 1.5)}" ry="${f1(MH * 0.2)}" fill="url(#shad)"/>`;
-  // Resi: walk drawing until RW1, then the tq drawing cut in on the same frame grid (scaled / centred by CUT); a short fade-in out of the dark doorway
+  // Resi: walk drawing (slowing to the stand pose) until RW1, then the tq drawing on the same ground point and H; opaque from her first frame (hidden by the post clip)
   const tqNow = t >= RW1, rx = rs.x, ry = rs.y, rH = rs.H;
   const warm = clamp(1 - (rx - 300) / 800), tint = `filter:sepia(${f1(0.05 + 0.15 * warm * I / 0.62)}) saturate(1.04) brightness(${f1(100 - 6 + 4 * warm) / 100})`;
   const open = k;
-  const resi = tqNow ? drawResi({ view: "tq", x: rx + CUT.dx * rH / 100, y: ry, H: rH * CUT.c, flip: -1, pose: { ground: true, blink: clamp(bump(t, RBLINK, 0.1)) }, id: "rt" })
-    : drawResi({ view: "walk", x: rx, y: ry, H: rH, flip: -1, pose: walkPose(rs.phase), id: "rw" });
-  const rShadow = `<ellipse cx="${f1(rx - 0.2 * rH)}" cy="${f1(ry - 2)}" rx="${f1(rH * (tqNow ? 0.95 : 1.5))}" ry="${f1(rH * 0.2)}" fill="url(#shad)"/>`;
-  const resiG = t < RW0 ? "" : `<g clip-path="url(#postclip)" opacity="${f1(clamp((t - RW0) / 0.13))}" style="${tint}">${rShadow}${resi}</g>`;
+  const resi = tqNow ? drawResi({ view: "tq", x: rx + PELV * rH / 100, y: ry, H: rH, flip: -1, pose: { ground: true, blink: clamp(bump(t, RBLINK, 0.1)) }, id: "rt" })
+    : drawResi({ view: "walk", x: rx, y: ry, H: rH, flip: -1, pose: walkPoseAt(rs), id: "rw" });
+  const rShadow = `<ellipse cx="${f1(rx - 0.2 * rH)}" cy="${f1(ry - 2)}" rx="${f1(rH * (tqNow || rs.lam === 0 ? 0.95 : 0.95 + 0.55 * rs.lam))}" ry="${f1(rH * 0.2)}" fill="url(#shad)"/>`;
+  const resiG = t < RW0 ? "" : `<g clip-path="url(#postclip)" style="${tint}">${rShadow}${resi}</g>`;
   const mamaG = `<g style="filter:sepia(${f1(0.18 * I / 0.62)}) saturate(1.05) brightness(0.97)">${mShadow}${mama}</g>`;
   const panel = `<image id="doorimg" x="0" y="0" width="1" height="1"/>`;
-  const panelLeft = DQ.TR[0] * SX - w * (DQ.TR[0] - DQ.TL[0]) * SX, behind = rx + 1.35 * rH > panelLeft - 4;     // her right edge still over the leaf: the panel stays in front (hinge right: she should never be)
   const P = `<g transform="scale(${SX} ${SY})">`;
-  const dyn = `<clipPath id="postclip"><rect x="0" y="0" width="${f1(DQ.TR[0] * SX + 3)}" height="${H}"/></clipPath>
+  const dyn = `<clipPath id="postclip"><rect x="0" y="0" width="${f1(POST)}" height="${H}"/></clipPath>
   ${P}${tongues(t)}</g>
   ${open > 0 ? `${P}${DOORWAY}<g opacity="${f1(open)}" style="mix-blend-mode:screen">${SPILL}</g></g>` : ""}
-  ${mamaG}${behind ? resiG + panel : panel + resiG}
+  ${mamaG}${panel}${resiG}
   <ellipse cx="${f1(FIRE.x)}" cy="${f1(FIRE.y)}" rx="620" ry="760" fill="url(#fireg)" opacity="${f1(0.3 * I / 0.62 * 100) / 100}" style="mix-blend-mode:screen"/>
   <ellipse cx="300" cy="900" rx="230" ry="330" fill="url(#fireg)" opacity="${f1(0.22 * I / 0.62 * 100) / 100}" style="mix-blend-mode:screen"/>
   <ellipse cx="${f1(1000)}" cy="1060" rx="430" ry="520" fill="url(#coldg)" opacity="${f1(0.3 * open * 100) / 100}" style="mix-blend-mode:screen"/>`;
   const fx = `<rect width="${W}" height="${H}" fill="url(#vig)"/>`;
-  return { m: { dyn, fx, cam }, w, dark, at: [540 + (rx - 540) * z, 960 + (ry - 960) * z, rH * z], flags: { behind } };
+  return { m: { dyn, fx, cam }, w, dark, at: [540 + (rx - 540) * z, 960 + (ry - 960) * z, rH * z], flags: {} };
 }
 
 // ---- run
@@ -170,13 +191,13 @@ const browser = await chromium.launch({ args: ["--allow-file-access-from-files",
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 await page.goto("file://" + TMP + "/p.html");
 const sheetIdx = new Set(Array.from({ length: 12 }, (_, i) => Math.round((i + 0.5) * N / 12))), walkIdx = new Map(), stopIdx = new Map();
-for (let f = Math.round(RW0 * FPS); f <= Math.round((RW1 + 0.3) * FPS); f += 2) walkIdx.set(f, walkIdx.size);          // walk, 15 fps
-for (let f = Math.round((RW1 - 0.5) * FPS); f <= Math.round((RW1 + 0.9) * FPS); f += 2) stopIdx.set(f, stopIdx.size);   // the stop, 15 fps
+for (let f = Math.round(RW0 * FPS); f <= Math.round((RW0 + TEND + 0.1) * FPS); f += 2) walkIdx.set(f, walkIdx.size);          // walk, 15 fps
+for (let f = Math.round((RW1 - 0.7) * FPS); f <= Math.round((RW1 + 0.7) * FPS); f += 2) stopIdx.set(f, stopIdx.size);   // the stop, 15 fps
 const full = from === 0 && to === N - 1, out = `${DIR}/cabin-test-${TAG}`;
 const ff = full ? spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-c:v", "png", "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", `${out}.mp4`], { stdio: ["pipe", "inherit", "inherit"] }) : null;
 const t0 = Date.now(); let ns = 0; const wc = [], pc = [];
 for (let i = from; i <= to; i++) {
-  const { m, w, dark, at, flags } = frame(i / FPS); if (flags.behind && i / FPS >= RW0) console.log('NOTE: Resi behind the panel at', i / FPS);
+  const { m, w, dark, at, flags } = frame(i / FPS);
   await page.evaluate(([m, w, d]) => window.setFrame(m, w, d), [m, w, dark]);
   const png = await page.screenshot({ type: "png" });
   if (ff && !ff.stdin.write(png)) await new Promise((r) => ff.stdin.once("drain", r));
