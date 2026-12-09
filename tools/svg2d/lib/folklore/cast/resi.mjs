@@ -22,8 +22,8 @@ const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI 
 export function walkPose(t, extra = {}) {
   // key: near leg 30 deg back, far leg 33 deg forward; at t = 0.5 they swap (near forward 40, far back 44): a full stride
   const u = (1 - cyc(t)) / 2, liftN = Math.max(0, syc(t)), liftF = Math.max(0, -syc(t));
-  return { ground: true, thighN: 70 * u + 22 * liftN, shinN: -48 * liftN, footN: -12 * liftN, thighF: -77 * u + 22 * liftF, shinF: -48 * liftF, footF: -12 * liftF,
-    armN: 46 * u, foreN: 14 * u, armF: -42 * u, foreF: -30 * u,
-    braidN: -8 * syc(2 * t), braidF: -6 * syc(2 * t), capeN: -5 * syc(2 * t), capeF: -4 * syc(2 * t), torso: 1.5 * syc(2 * t), under: u > 0.6 ? ["handF", "sleeveF"] : [], ...extra };
+  return { ground: true, thighN: 70 * u + 56 * liftN, shinN: -96 * liftN, footN: 4 * liftN, thighF: -77 * u + 56 * liftF, shinF: -96 * liftF, footF: 4 * liftF,
+    armN: 46 * u, foreN: 14 * u, armF: -46 * u, foreF: -26 * u,
+    braidN: -9 * syc(2 * t) + 5 * cyc(t), braidF: -7 * syc(2 * t) + 4 * cyc(t), capeN: -5 * syc(2 * t) + 2 * cyc(t), capeF: -4 * syc(2 * t) + 2 * cyc(t), hair: 0, torso: 1.5 * syc(2 * t), under: u > 0.6 ? ["handF", "sleeveF"] : [], ...extra };
 }
 export const WALK = { stride: 1.75, cycle: 2 * 1.75 };   // feet 1.75 H apart in the key; one cycle moves her 3.5 H

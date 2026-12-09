@@ -122,6 +122,7 @@
    "open": {
     "tunic": 9
    },
+   "underRow": ["tunic"],
    "under": {
     "tunic": ["braidF", "braidN", "handN", "sleeveN"],
     "capeN": ["braidN"],
@@ -354,6 +355,7 @@
    "open": {
     "tunic": 9
    },
+   "underRow": ["tunic"],
    "under": {
     "tunic": ["braidF", "braidN", "handF", "handN", "sleeveF", "sleeveN"],
     "capeN": ["braidN"],
@@ -971,6 +973,7 @@
    "backing": ["neck", "collar", "capeN", "capeF"],
    "freckles": false,
    "cut": {
+    "sleeveN": [[285, 600], [327, 480]],
     "tunic": [
      [280, 716],
      [420, 731]
@@ -1080,6 +1083,8 @@
    "order": ["seat", "tunic", "legF", "bootF", "legN", "bootN", "neck", "collar", "capeN", "capeF", "sleeveN", "handN", "brooch", "braidF", "braidN", "hair", "face", "ear"],
    "clipTop": 10,
    "Hpx": 237,
+   "cutBg": {"seat": [[[1068, 1200], [1068, 0]]]},
+   "polygon": ["seat"],
    "floorFill": 0.92,
    "mouthH": [0.1297, 3.493, 0.23, 0.04],
    "under": {

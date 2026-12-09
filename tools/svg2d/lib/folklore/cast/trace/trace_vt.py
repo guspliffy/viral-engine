@@ -93,6 +93,13 @@ for n, (a, b) in V.get("cut", {}).items():
         _, li4 = cv2.distanceTransformWithLabels((~other).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
         lut4 = np.zeros(li4.max() + 1, np.int32); lut4[li4[other]] = ws[other]
         ws[drop] = lut4[li4][drop]
+# cutBg: lines past which a part's pixels are paper (a set's step that ran into the floor strip)
+for n, lines in V.get("cutBg", {}).items():
+    if n not in names: continue
+    pid = names.index(n) + 2; YY, XX = np.mgrid[0:h, 0:w]
+    for (a, b) in lines:
+        (ax, ay), (bx, by) = [(q[0] * SEED, q[1] * SEED) for q in (a, b)]
+        drop = (ws == pid) & ((bx - ax) * (YY - ay) - (by - ay) * (XX - ax) > 0); ws[drop] = 1; bg[drop] = True
 fig = ws1 >= 2; ys, xs = np.nonzero(fig); crown = ys.min()
 face = ws1 == (names.index("face") + 2 if "face" in names else -9); fy, fx = np.nonzero(face); chin = fy.max() if len(fy) else crown + V["Hpx"]
 Hpx = float(V.get("Hpx", chin - crown))   # head height measured once per view (chin found by eye on the sheet)
@@ -155,7 +162,16 @@ def cleanPart(one, m, n, ext=None):
         own = m & ~ext; lab_[own] = rnk[lb.ravel()].astype(np.uint8)
         main = np.bincount(lab_[own], minlength=K)[1:K].argmax() + 1      # the part's main fill colour
         lab_[ext] = main
+        if n in V.get("underRow", []):   # bands run on behind the hands: each hidden pixel takes the nearest own colour in its row
+            own2 = own & (lab_ < K) & (lab_ > 0)
+            for r in np.nonzero(ext.any(1))[0]:
+                xs_o = np.nonzero(own2[r])[0]
+                if len(xs_o) < 2: continue
+                xe = np.nonzero(ext[r])[0]; k_ = np.searchsorted(xs_o, xe).clip(1, len(xs_o) - 1)
+                lft, rgt = xs_o[k_ - 1], xs_o[k_]; pick = np.where(xe - lft <= rgt - xe, lft, rgt)
+                lab_[r, xe] = lab_[r, pick]
         edge = cv2.dilate(bg.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0   # only against the paper: no seam inside the figure
+        if n in HULLEDGE: edge |= HULLEDGE[n]   # the hidden area's straight guess of the silhouette gets the outline too
         if n in V.get("underLine", []):   # a drawn edge for the hidden area (the walk key's chest line behind the far arm)
             edge |= cv2.dilate((~m).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
         lab_[ext & edge] = 0                                              # its outline where the hidden area meets the outside
@@ -176,6 +192,7 @@ def cleanPart(one, m, n, ext=None):
 
 out = {"view": sys.argv[2], "Hpx": Hpx, "origin": [float(cx), float(sole)], "crownH": round((sole - crown) / Hpx, 4), "chinH": round((sole - chin) / Hpx, 4), "order": V.get("order", names), "parts": {}}
 grow = V.get("grow", 2)
+HULLEDGE = {}
 for k, n in enumerate(names):
     m = (ws == k + 2).astype(np.uint8)
     if m.sum() < 30: continue
@@ -184,6 +201,7 @@ for k, n in enumerate(names):
         occ = np.isin(ws, [names.index(q) + 2 for q in V["under"][n] if q in names])
         hull = np.zeros_like(m); cv2.fillPoly(hull, [cv2.convexHull(cv2.findNonZero(m))], 1)
         ext = (hull > 0) & occ
+        HULLEDGE[n] = cv2.dilate((hull == 0).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
         if n in V.get("underClip", {}):   # the hidden area's outer contour, read off the sheet (seed px polygon)
             cl = np.zeros_like(m); cv2.fillPoly(cl, [np.int32([[q[0] * SEED, q[1] * SEED] for q in V["underClip"][n]])], 1); ext &= cl > 0
         if n in V.get("underReach", {}):   # only this far (x4 px) past the visible part: no hull spikes past the body line
@@ -197,6 +215,7 @@ for k, n in enumerate(names):
     cv2.imwrite(pi, one[by0:by1, bx0:bx1])
     c = vtracer.Config.poster(); c.hierarchical = "cutout"; c.max_colors = V.get("colors", {}).get(n, V.get("maxColors", 16))
     c.filter_speckle = V.get("speckle", {}).get(n, 4); c.corner_threshold = V.get("corner", 110); c.length_threshold = V.get("segLen", 6.0); c.splice_threshold = 45; c.path_precision = 2
+    if n in V.get("polygon", []): c.mode = "polygon"   # straight-edged props (a stone step): no rounded corners
     c.convert_file(pi, po)
     svg = open(po).read(); paths = []
     for mt in re.finditer(r'<path d="([^"]+)" fill="(#[0-9A-Fa-f]{6})"(?: transform="translate\(([-\d.]+),([-\d.]+)\)")?', svg):

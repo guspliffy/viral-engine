@@ -37,7 +37,9 @@ export function blushSvg(T, S, H, id) {
   const fr = (T.freckles ?? []).map(([fx, fy, r]) => { const c = S([fx, fy]); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${Math.max(0.35, Math.round(r * H * 1.1 * 100) / 100)}" fill="#c9785a" fill-opacity="0.75"/>`; }).join("");
   if (!T.blush?.length) return fr;
   const g = `<radialGradient id="${id}-bl"><stop offset="0" stop-color="#ee9a72" stop-opacity="0.3"/><stop offset="0.5" stop-color="#ee9a72" stop-opacity="0.16"/><stop offset="1" stop-color="#ee9a72" stop-opacity="0"/></radialGradient>`;
-  return g + T.blush.map(([bx, by, r]) => { const c = S([bx, by]); return `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(r * H * 1.9)}" ry="${f(r * H * 1.5)}" fill="url(#${id}-bl)"/>`; }).join("") + fr;
+  // clipped to the face: a cheek near the far edge must not glow on the paper beside it
+  const clip = T.parts.face ? `<clipPath id="${id}-bc">${T.parts.face.paths.map((p) => `<path d="${pathD(p.d, S)}"/>`).join("")}</clipPath>` : "";
+  return g + clip + `<g${clip ? ` clip-path="url(#${id}-bc)"` : ""}>` + T.blush.map(([bx, by, r]) => { const c = S([bx, by]); return `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(r * H * 1.9)}" ry="${f(r * H * 1.5)}" fill="url(#${id}-bl)"/>`; }).join("") + "</g>" + fr;
 }
 // blink + talk on the traced face. blink 0..1 (>= 0.5 = lids closed: skin over the eye, one thick curved lid line);
 // mouth 0..1 open (the drawn mouth is covered by skin, an open mouth drawn in its place). Clipped to the face.

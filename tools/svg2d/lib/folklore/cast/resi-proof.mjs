@@ -32,7 +32,7 @@ function pairRow(title, views, s, gap) {
   g += label("sheet", W - 130, top + 30, 20) + label("coded", W - 130, top + hMax + 40, 20);
   X = 30;
   for (const v of views) { const c = crop(v, X, top, s, "d" + v), T = loadTraced(TR, v);
-    if (!/^p\d$/.test(v)) g += `<line x1="${X}" x2="${X + c.w}" y1="${top + hMax + 10 + (T.origin[1] / 4) * s}" y2="${top + hMax + 10 + (T.origin[1] / 4) * s}" stroke="#b99779" stroke-width="2.5"/>`;
+    if (!/^p\d$/.test(v)) g += `<line x1="${X}" x2="${X + c.w}" y1="${top + hMax + 10 + (T.origin[1] / 4) * s}" y2="${top + hMax + 10 + (T.origin[1] / 4) * s}" stroke="#a5806a" stroke-width="3"/>`;
     g += coded(v, X, top + hMax + 10, s, {}, "k" + v); X += c.w + gap; }
   Y = top + 2 * hMax + 30;
   g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
@@ -43,22 +43,24 @@ pairRow("Expressions: the sheet's four heads", ["p1", "p2", "p3", "p4"], 2.0, 12
 
 // walk cycle
 g += label("Walk cycle on the walk key (8 phases, feet held on the floor)", 30, Y + 40); Y += 60;
-{ const H = 78, fy = Y + H * 4.5;
-  for (let i = 0; i < 8; i++) g += drawResi({ view: "walk", x: 170 + i * 280, y: fy, H, pose: walkPose(i / 8), id: "w" + i });
-  g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 30; }
+{ const H = 100, fy = Y + H * 4.5;
+  g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#a5806a" stroke-width="3"/>`;
+  for (let i = 0; i < 8; i++) g += drawResi({ view: "walk", x: 170 + i * 290, y: fy, H, pose: walkPose(i / 8), id: "w" + i });
+  Y = fy + 30; }
 g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
 
 // acting on the rig
 g += label("Acting on the rig: blink, talk, hands together, look down, tilt, profile arm, from behind (poses the sheet does not draw need new sheet panels)", 30, Y + 40); Y += 60;
-{ const H = 78, fy = Y + H * 4.9;
+{ const H = 100, fy = Y + H * 4.9;
+  g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#a5806a" stroke-width="3"/>`;
   const acts = [["tq", { ground: true, blink: 1 }, "blink"], ["tq", { ground: true, mouth: 0.8 }, "talk"],
     ["front", { ground: true, armN: 12, foreN: 8, armF: -12, foreF: -8, head: -4 }, "hands together"],
     ["tq", { ground: true, neck: -8, head: -10, torso: -3 }, "look down"],
     ["front", { ground: true, head: 7, neck: 3, mouth: 0.4 }, "tilt + talk"],
-    ["profile", { ground: true, head: -6, armN: 12, foreN: 18 }, "profile, arm"],
+    ["profile", { ground: true, head: -6, armN: 10, foreN: 8 }, "profile, arm"],
     ["back", { ground: true, head: -6, braidN: 5, braidF: 5 }, "from behind"]];
-  acts.forEach(([v, p, t], i) => { g += drawResi({ view: v, x: 170 + i * 280, y: fy, H, pose: p, id: "a" + i }) + label(t, 110 + i * 280, fy + 34, 20); });
-  g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 50; }
+  acts.forEach(([v, p, t], i) => { g += drawResi({ view: v, x: 170 + i * 320, y: fy, H, pose: p, id: "a" + i }) + label(t, 110 + i * 320, fy + 34, 20); });
+  Y = fy + 50; }
 
 const Ht = Math.ceil(Y + 10);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
