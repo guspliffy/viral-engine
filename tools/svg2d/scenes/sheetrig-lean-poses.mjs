@@ -2,7 +2,7 @@
 // Contact / down / passing / up: see BRISK below. Kit moves only (walk), no joint angles by eye.
 // The panel beside each frame: the Talker sheet's walk (profile) and the umbrella walk of the movement sheet (three-quarter).
 import { walk } from "../lib/kit/moves.mjs";
-import { drawSheetFigure } from "../lib/kit/sheetrig.mjs";
+import { drawSheetFigure, poseSheet } from "../lib/kit/sheetrig.mjs";
 import { solve, project, propOf, unit, sub, mul, add } from "../lib/kit/skeleton.mjs";
 import { poseOf, legFK } from "./sheetrig-lean-poses-lib.mjs";
 const TALKER = { box: "300x290+190+515", src: "tools/svg2d/lib/crime/design/ref-C-talker-sheet.png" }, UMB = { box: "330x500+1130+210", src: "tools/svg2d/lib/crime/design/ref-C-movement-grips.png" };
@@ -25,73 +25,80 @@ export const POSES = Object.fromEntries([
 const MOVE = "tools/svg2d/lib/crime/design/ref-C-movement-grips.png", INT = "tools/svg2d/lib/crime/design/ref-C-interior-poses.png", INK = "#4a2e1f";
 export const HANDPX = {};   // pose id -> { wrist: [x, y], grip: [x, y] } (screen px of the near hand), for the close-up row of the montage
 const poly = (pts, fill, sw = 3) => `<path d="M${pts.map((q) => q.slice(0, 2).map((v) => Math.round(v * 10) / 10).join(",")).join("L")}Z" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const rect = (x0, y0, x1, y1, fill, sw = 3) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], fill, sw);
 const line = (a, b, w, col) => `<path d="M${a.join(",")}L${b.join(",")}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
 const slab = (pr, y0, y1, z0, z1, fill, x = 0, hx = 0.0) => poly([pr([x, y0, z0]), pr([x, y0, z1]), pr([x, y1, z1]), pr([x, y1, z0])], fill);   // a profile-view rectangle in the (z, y) plane
-const gripOf = (sheet, p, S, f = 0.33) => { const J = solve(p, sheet.prop).J, P = propOf(sheet.prop), d = unit(sub(J["wrist" + S], J["elbow" + S])); return add(J["wrist" + S], mul(d, f * P.hand / 0.65 * 0.65)); };
 const VIEWK = { deskRest: [0.66, -1.7], kneelReach: [0.64, -1.9], stairStep: [0.72, -0.9], carryBox: [0.8, 0], umbrellaWalk: [0.8, -0.3], handoffGive: [0.54, 0], handoffTake: [0.54, 0] }, TOPHH = { deskRest: 7.2, kneelReach: 6.4, stairStep: 8.0, carryBox: 8.0, umbrellaWalk: 12.4, handoffGive: 7.8 };   // pose -> [scale on k, shift of the pelvis (hh, + = right)]
 const figOf = (name, id, sheet, at, o = {}) => {
   const p = poseOf(name, sheet, walk), Y = p.extra.yaw, a0 = at({ owner: id, yaw: Y, ...o.at }), [ks, sx] = VIEWK[name], a = { ...a0, k: a0.k * ks, x: a0.x + sx * a0.k * ks - (p.extra.umbrella ? (p.root[0] * Math.cos(Y * Math.PI / 180) + p.root[2] * Math.sin(Y * Math.PI / 180)) * a0.k * ks + 0.5 * a0.k * ks : 0) }, pr = (q) => project(q, a, Y);
   return { p, Y, a, pr, J: solve(p, sheet.prop).J };
 };
-const finish = (id, sheet, f, S) => { const g = gripOf(sheet, f.p, S), w = f.J["wrist" + S]; HANDPX[id] = { wrist: f.pr(w).slice(0, 2), grip: f.pr(g).slice(0, 2) }; };
+// the measured hands are placed by poseSheet (the wrist on the wrist joint, the grip axis along the prop's axis): the scene asks where each hand's contact point and axis ended up (px) and builds its prop from them;
+// the prop is then drawn BETWEEN the hand's behind and front layers (at.held)
+const handsOf = (sheet, f) => poseSheet(sheet, f.p, f.a).hands;
+const finish = (id, H) => { HANDPX[id] = { wrist: H.w, grip: H.contact ?? H.tip }; };
+const up = (v) => (v[1] > 0 ? [-v[0], -v[1]] : v);   // a screen direction pointing up
 const SCENES = {
   deskRest: (sheet, at, shadow, id) => {
-    const f = figOf("deskRest", id, sheet, at), { pr, p } = f, E = p.extra, W = "#a2673f", D = "#7d4b2d", C = "#8a5636";
+    const f = figOf("deskRest", id, sheet, at), { pr, p } = f, E = p.extra, W = "#a2673f", D = "#7d4b2d", C = "#8a5636", H = (p.hands.R.shaft = [0, 0, 1], handsOf(sheet, f).R);
+    const top = E.desk.top + (pr([0, E.desk.top, 0])[1] - H.contact[1]) / f.a.k;   // the desk top is where the flat hand's contact point lies (the surface the hand rests on)
     let b = shadow;
     // chair with a back (the interior sheet): rear post raked back to 4.1 hh with a ladder back (two slats, a top rail), the seat with its apron, front legs and a stretcher; all behind the figure, the thigh lies over the seat
     const rk = (y, z) => pr([0, y, z - 0.065 * Math.max(0, y - 1.5)]), post = (z0, z1, y0, y1, fill) => poly([rk(y0, z0), rk(y0, z1), rk(y1, z1), rk(y1, z0)], fill);
     b += post(-0.66, -0.5, 0, 1.5, C) + post(-0.72, -0.5, 1.5, 4.1, C) + post(-0.74, -0.46, 3.72, 4.12, D) + post(-0.72, -0.5, 3.1, 3.38, D) + post(-0.72, -0.5, 2.5, 2.78, D);
     b += slab(pr, 0, 1.45, 0.42, 0.54, C) + slab(pr, 0.55, 0.7, -0.5, 0.45, D) + slab(pr, E.seat - 0.1, E.seat + 0.02, -0.65, 0.58, D) + slab(pr, E.seat - 0.28, E.seat - 0.1, -0.5, 0.5, C);
-    b += slab(pr, 0, E.desk.top - 0.15, 2.45, 4.6, D) + slab(pr, E.desk.top - 0.15, E.desk.top, E.desk.edge, 4.7, W);
-    const out = drawSheetFigure(sheet, p, f.a, undefined);
-    finish(id, sheet, f, "R");
+    b += slab(pr, 0, top - 0.15, 2.45, 4.6, D) + slab(pr, top - 0.15, top, E.desk.edge, 4.7, W);
+    const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, H);
     return b + out;
   },
-  kneelReach: (sheet, at, shadow, id) => {   // the shelf unit stands where the near hand reaches: its front is 0.85 hh short of the hand, the folder (held at its front edge) sticks out of the shelf
-    const f = figOf("kneelReach", id, sheet, at), { pr, p } = f, g = gripOf(sheet, p, "R", 0.5), zf = g[2] - 0.85, sy = g[1] - 0.2;
-    let b = shadow + slab(pr, 0, sy + 2.2, zf, zf + 1.6, "#7d8a86") + slab(pr, sy - 0.1, sy, zf - 0.05, zf + 1.6, "#5d6866") + slab(pr, sy - 2.0, sy - 1.9, zf - 0.05, zf + 1.6, "#5d6866");
-    b += slab(pr, 0.05, 0.85, zf + 0.3, zf + 1.4, "#d1ac7e") + slab(pr, sy, sy + 0.12, zf - 0.55, g[2] + 0.05, "#e0bf93");
-    const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
+  kneelReach: (sheet, at, shadow, id) => {   // the shelf unit stands where the near hand reaches: the folder (its top edge through the hand's contact point) sticks out of the shelf
+    const f = figOf("kneelReach", id, sheet, at), { p } = f, k = f.a.k, Y = f.a.y;
+    p.hands.R.shaft = [0, 0, 1];
+    const H = handsOf(sheet, f).R, [cx, cy] = H.contact, xf = cx - 0.85 * k, st = cy + 0.12 * k, R = (x0, y0, x1, y1, fill, sw) => rect(x0, y0, x1, y1, fill, sw);
+    let b = shadow + R(xf, st - 2.2 * k, xf + 1.6 * k, Y, "#7d8a86") + R(xf - 0.05 * k, st, xf + 1.6 * k, st + 0.1 * k, "#5d6866") + R(xf - 0.05 * k, st + 1.9 * k, xf + 1.6 * k, st + 2.0 * k, "#5d6866");
+    b += R(xf + 0.3 * k, Y - 0.85 * k, xf + 1.4 * k, Y - 0.05 * k, "#d1ac7e");
+    const folder = R(xf - 0.55 * k, cy, cx + 0.1 * H.s, st, "#e0bf93");
+    const out = drawSheetFigure(sheet, p, { ...f.a, held: [{ svg: folder, sides: ["R"] }] }, undefined); finish(id, H);
     return b + out;
   },
   stairStep: (sheet, at, shadow, id) => {
-    const f = figOf("stairStep", id, sheet, at), { pr, p } = f, S = p.extra.step, bz = p.feet.R.ball[2], by = p.feet.R.ball[1], z1 = bz - 0.75, top = Math.max(0.3, by);
-    const run = 1.5;   // tread depth (the sheet's stairs: rise about 0.6 of the run); the lower floor runs under the trailing foot
-    let b = shadow + slab(pr, -0.12, 0, -4, z1 + 0.2, "#cdb596") + slab(pr, -0.0, top, z1, z1 + 3.2, "#cdb596") + slab(pr, top, top * 2, z1 + run, z1 + 3.4, "#c3aa8a") + slab(pr, top * 2, top * 3, z1 + 2 * run, z1 + 3.6, "#b9a082");
-    const g = gripOf(sheet, p, "R"), ang = Math.atan2(top, run), dir = [0, Math.sin(ang), Math.cos(ang)], r0 = sub(g, mul(dir, 0.9)), r1 = add(g, mul(dir, 2.2));
-    for (const t of [-1.5, 0.2, 1.8]) { const q = add(g, mul(dir, t)); b += line(pr(q).slice(0, 2), pr([q[0], q[1] - 1.9, q[2]]).slice(0, 2), f.a.k * 0.07, "#a07a3c"); }
-    b += line(pr(r0).slice(0, 2), pr(r1).slice(0, 2), f.a.k * 0.15, "#6b3f26");
+    const f = figOf("stairStep", id, sheet, at), { pr, p } = f, k = f.a.k, S = p.extra.step, bz = p.feet.R.ball[2], by = p.feet.R.ball[1], z1 = bz - 0.75, top = Math.max(0.3, by);
+    const run = 1.5, ang = Math.atan2(top, run), dir = [0, Math.sin(ang), Math.cos(ang)];   // tread depth (the sheet's stairs: rise about 0.6 of the run); the lower floor runs under the trailing foot
     p.hands.R.shaft = dir;
-    const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
+    const H = handsOf(sheet, f).R, [cx, cy] = H.contact, ax = up(H.axis), ax2 = ax[0] < 0 ? [-ax[0], -ax[1]] : ax;   // the rail's screen direction (rising to the right)
+    let b = shadow + slab(pr, -0.12, 0, -4, z1 + 0.2, "#cdb596") + slab(pr, -0.0, top, z1, z1 + 3.2, "#cdb596") + slab(pr, top, top * 2, z1 + run, z1 + 3.4, "#c3aa8a") + slab(pr, top * 2, top * 3, z1 + 2 * run, z1 + 3.6, "#b9a082");
+    let rail = "";
+    for (const t of [-1.5, 0.2, 1.8]) { const q = [cx + ax2[0] * t * k, cy + ax2[1] * t * k]; rail += line(q, [q[0], q[1] + 1.9 * k], k * 0.07, "#a07a3c"); }
+    rail += line([cx - ax2[0] * 0.9 * k, cy - ax2[1] * 0.9 * k], [cx + ax2[0] * 2.2 * k, cy + ax2[1] * 2.2 * k], 2 * 0.162 * H.s, "#6b3f26");
+    const out = drawSheetFigure(sheet, p, { ...f.a, held: [{ svg: rail, sides: ["R"] }] }, undefined); finish(id, H);
     return b + out;
   },
   carryBox: (sheet, at, shadow, id) => {
-    const f = figOf("carryBox", id, sheet, at), { pr, p } = f, B = p.extra.box, gL = f.pr(gripOf(sheet, p, "L", 0.2)), gR = f.pr(gripOf(sheet, p, "R", 0.2)), k = f.a.k;
-    const cx = (gL[0] + gR[0]) / 2, w = Math.abs(gL[0] - gR[0]) + k * 0.5, yb = (gL[1] + gR[1]) / 2 + k * 0.12, h = k * 0.95;
-    p.hands.L.shaft = [1, 0, 0]; p.hands.R.shaft = [-1, 0, 0];
-    let b = shadow + drawSheetFigure(sheet, p, f.a, undefined);
-    b += `<rect x="${cx - w / 2}" y="${yb - h}" width="${w}" height="${h}" fill="#caa57a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="${cx - w / 2 - 6}" y="${yb - h - 6}" width="${w + 12}" height="${h * 0.2}" fill="#d9b88f" stroke="${INK}" stroke-width="3"/><rect x="${cx - w * 0.17}" y="${yb - h * 0.62}" width="${w * 0.34}" height="${h * 0.26}" fill="#ecdcc0" stroke="${INK}" stroke-width="1.6"/>`;
-    b += drawSheetFigure(sheet, p, { ...f.a, only: /^(hand|cuff)/, nolog: true }, undefined);
-    HANDPX[id] = { wrist: f.pr(f.J.wristR).slice(0, 2), grip: gR.slice(0, 2) };
-    void B;
-    return b;
+    const f = figOf("carryBox", id, sheet, at), { p } = f, k = f.a.k;
+    p.hands.L.shaft = [1, 0, 0]; p.hands.R.shaft = [1, 0, 0];
+    const Hs = handsOf(sheet, f), R = Hs.R, L = Hs.L, cl = R.corner ?? R.contact, cr = L.corner ?? L.contact;   // the box's bottom corners: the near-side hand's corner is its left, the other's its right
+    const x0 = Math.min(cl[0], cr[0]), x1 = Math.max(cl[0], cr[0]), yb = (cl[1] + cr[1]) / 2, w = x1 - x0, h = k * 0.95;
+    const box = `<rect x="${x0}" y="${yb - h}" width="${w}" height="${h}" fill="#caa57a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="${x0 - 6}" y="${yb - h - 6}" width="${w + 12}" height="${h * 0.2}" fill="#d9b88f" stroke="${INK}" stroke-width="3"/><rect x="${x0 + w * 0.33}" y="${yb - h * 0.62}" width="${w * 0.34}" height="${h * 0.26}" fill="#ecdcc0" stroke="${INK}" stroke-width="1.6"/>`;
+    const out = drawSheetFigure(sheet, p, { ...f.a, held: [{ svg: box, sides: ["L", "R"] }] }, undefined); finish(id, R);
+    return shadow + out;
   },
-  umbrellaWalk: (sheet, at, shadow, id) => {   // the shaft is drawn BEHIND the body when the hand is behind the chest on screen depth, in FRONT of it (hands redrawn over it) when the hand is nearer the camera than the pelvis
-    const f = figOf("umbrellaWalk", id, sheet, at), { pr, p } = f, g = gripOf(sheet, p, "R"), k = f.a.k;
-    const t2 = pr([g[0], g[1] + 4.6, g[2]]), b2 = pr([g[0], g[1] - 1.1, g[2]]), c = t2, front = pr(g)[2] > pr(f.J.pelvis)[2] + 0.05;
-    p.hands.R.shaft = [0, 1, 0];
-    const shaft = line(b2.slice(0, 2), t2.slice(0, 2), k * 0.06, "#3b2a24");
+  umbrellaWalk: (sheet, at, shadow, id) => {   // the shaft passes through the fist (between the hand's layers: behind the body when the hand is behind the chest, in front of it when nearer); the dome behind / in front of the figure by the same test
+    const f = figOf("umbrellaWalk", id, sheet, at), { p } = f, k = f.a.k;
+    const H = handsOf(sheet, f).R, [cx, cy] = H.contact, front = f.pr(f.J.wristR)[2] > f.pr(f.J.pelvis)[2] + 0.05;
+    const t2 = [cx, cy - 4.6 * k], b2 = [cx, cy + 1.1 * k], c = t2;
+    const shaft = line(b2, t2, k * 0.06, "#3b2a24");
     const dome = `<path d="M${c[0] - k * 2.0},${c[1] + k * 0.45}Q${c[0] - k * 1.6},${c[1] - k * 0.8} ${c[0]},${c[1] - k * 0.9}Q${c[0] + k * 1.6},${c[1] - k * 0.8} ${c[0] + k * 2.0},${c[1] + k * 0.45}Q${c[0] + k},${c[1] + k * 0.25} ${c[0]},${c[1] + k * 0.45}Q${c[0] - k},${c[1] + k * 0.25} ${c[0] - k * 2.0},${c[1] + k * 0.45}Z" fill="#4a4546" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
-    const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
-    return front ? shadow + out + shaft + dome + drawSheetFigure(sheet, p, { ...f.a, only: /^(hand|cuff)R/, nolog: true }, undefined) : shadow + shaft + dome + out;
+    const out = drawSheetFigure(sheet, p, { ...f.a, held: [{ svg: shaft, sides: ["R"] }] }, undefined); finish(id, H);
+    return front ? shadow + out + dome : shadow + dome + out;
   },
 };
 const handoff = (id, sheet, at, shadow) => {
   const K = at().k * VIEWK.handoffGive[0], X = at().x, base = (o) => at(o), g = figOf("handoffGive", id + "g", sheet, (o) => ({ ...base(o), x: X - K * 3.0 })), t = figOf("handoffTake", id + "t", sheet, (o) => ({ ...base(o), x: X + K * 3.0 }));
-  const pg = g.pr(gripOf(sheet, g.p, "R", 0.6)), pt = t.pr(gripOf(sheet, t.p, "L", 0.6)), y = (pg[1] + pt[1]) / 2 - K * 0.02;
-  const env = `<rect x="${pg[0] - K * 0.0}" y="${y - K * 0.14}" width="${pt[0] - pg[0]}" height="${K * 0.28}" rx="3" fill="#f1e5cf" stroke="${INK}" stroke-width="2.5"/>`;
+  g.p.hands.R.shaft = [0, 0, 1]; t.p.hands.L.shaft = [0, 0, 1];
+  const Hg = handsOf(sheet, g).R, Ht = handsOf(sheet, t).L, y = (Hg.contact[1] + Ht.contact[1]) / 2, x0 = Hg.contact[0] - 0.25 * Hg.s, x1 = Ht.contact[0] + 0.25 * Ht.s;   // the envelope's ends lie under the two hands
+  const env = `<rect x="${x0}" y="${y - K * 0.14}" width="${x1 - x0}" height="${K * 0.28}" rx="3" fill="#f1e5cf" stroke="${INK}" stroke-width="2.5"/>`;
   const sh = `<ellipse cx="${X - K * 3.0}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/><ellipse cx="${X + K * 3.0}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/>`;
-  HANDPX[id] = { wrist: g.pr(g.J.wristR).slice(0, 2), grip: pg.slice(0, 2), k: K };
+  HANDPX[id] = { wrist: Hg.w, grip: Hg.contact, k: K };
   return sh + env + drawSheetFigure(sheet, g.p, g.a, undefined) + drawSheetFigure(sheet, t.p, t.a, undefined);
 };
 SCENES.handoffGive = (sheet, at, shadow, id) => handoff(id, sheet, at, shadow);

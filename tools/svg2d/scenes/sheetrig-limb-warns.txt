@@ -10,3 +10,10 @@ intended pose-kneelReach CROSS pose-kneelReach.R  the reach to the low shelf in 
 intended pose-stairStep CROSS pose-stairStep.L  projection: the far arm swings back past the body in profile
 intended pose-carryBox ARM_RATIO pose-carryBox.L  projection: the forearms come toward the camera (front view, elbows out) and foreshorten
 intended pose-carryBox ARM_RATIO pose-carryBox.R  projection: the forearms come toward the camera (front view, elbows out) and foreshorten
+intended talker-walk3q ARM_RATIO walk-3q-contact.R  projection (checked 9 Dec): the 3D bones are the sheet's fixed 1.164 (1.176 / 1.010); the near arm swings back with the forearm folded forward, and at the 3/4 yaw (40.2) the upper arm is foreshortened less than the forearm: 1.35 projected
+intended teller-walk3q ARM_RATIO walk-3q-contact.R  projection: the same walk, the compact's longer upper arm (1.39 projected, 3D ratio unchanged)
+intended talker-seated WRIST_BEND pose-deskRest.L  the far hand lies flat on the thigh (measured flatRest, axis along the thigh) while the upright torso lets the arm hang almost vertically: the shoulder is 2.4 hh above the lap, the arm 2.2 hh long (OPEN: needs a forward lean or a different rest)
+intended teller-seated WRIST_BEND pose-deskRest.L  the same lap hand (compact base)
+intended teller-seated HAND_SIZE pose-deskRest.L  the logged tip of a hand lying flat is the fingertip; the hand is 0.49 hh by the measured library, 0.45 after the foreshortening of the logged arm
+intended pose-carryBox HAND_SIZE pose-carryBox.R  logHand's tip is the grip point (the box corner) for a gripping hand, 0.78 of the measured hand length; the hand is the library's 0.49 hh
+intended pose-umbrellaWalk HAND_SIZE pose-umbrellaWalk.R  the same: tip = the grip point of the fist round the shaft

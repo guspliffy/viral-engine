@@ -14,12 +14,32 @@ import { POSE_ANGLES, poseOf } from "./sheetrig-lean-poses-lib.mjs";
 import { walk } from "../lib/kit/moves.mjs";
 import { surface } from "../lib/contacts.mjs";
 
+// overlay registration (9 Dec): the rig's drawing is moved so its FEET MIDPOINT (the shoes' x middle) and CROWN match the sheet's figure before the outline error is taken; the shift is printed with the error
+const PYREG = `
+import sys, cv2, numpy as np
+from scipy.ndimage import label
+sh = cv2.imread(sys.argv[1]); sil = cv2.imread(sys.argv[2], cv2.IMREAD_GRAYSCALE); rig = cv2.imread(sys.argv[3], cv2.IMREAD_UNCHANGED)
+paper = np.array([229, 241, 252], float); m = np.linalg.norm(sh.astype(float) - paper, axis=2) > 45
+lum = sh.astype(float).mean(axis=2); m[-70:] &= lum[-70:] < 150
+m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)).astype(bool)
+lab, n = label(m); sizes = [(lab == i).sum() for i in range(1, n + 1)]; m = lab == (1 + int(np.argmax(sizes)))
+r = sil < 128
+def feet(a):
+    ys = np.nonzero(a.any(axis=1))[0]; top, sole = ys.min(), ys.max(); H = sole - top
+    band = a[int(sole - 0.03 * H):sole + 1]; xs = np.nonzero(band.any(axis=0))[0]
+    return (xs.min() + xs.max()) / 2, top, sole
+fx, ft, fs = feet(m); rx, rt, rs = feet(r)
+dx, dy = int(round(fx - rx)), int(round(ft - rt)); M = np.float32([[1, 0, dx], [0, 1, dy]])
+cv2.imwrite(sys.argv[2], cv2.warpAffine(sil, M, (sil.shape[1], sil.shape[0]), borderValue=255))
+cv2.imwrite(sys.argv[3], cv2.warpAffine(rig, M, (rig.shape[1], rig.shape[0]), borderValue=(0, 0, 0, 0)))
+print(dx, dy, round((fs - ft) / max(1, rs - rt), 3))
+`;
 export const W = 760, H = 1376, FPS = 30;
 const PAPER = "#FCF1E4", Y0 = 1330, X0 = 380, floor = surface("floor", [0, Y0], [3000, Y0]);
 const KOF = { talker: 173, teller: 168 }, SHEETS = { talker: "tools/svg2d/lib/crime/design/ref-C-talker-sheet.png", teller: "tools/svg2d/lib/crime/design/ref-C-teller-sheet.png" };
 const ACT = { talker: TALKER, teller: TELLER };
 // a standing, open-handed gesture (the sheets' gesture panel: profile, the near arm forward with the palm up, the far arm down)
-POSE_ANGLES.gesture = { yaw: 90, root: [0, 3.6, 0], bend: 2, head: { nod: 0 }, legs: { R: { h: 4, k: 5, a: 3 }, L: { h: -4, k: 8, a: 3 } }, arms: { R: { f: 70, a: 6, e: 50 }, L: { f: 4, a: 6, e: 14 } }, shape: { R: "flat", L: "relaxed" } };
+POSE_ANGLES.gesture = { yaw: 90, root: [0, 3.6, 0], bend: 2, head: { nod: 0 }, legs: { R: { h: 4, k: 5, a: 3 }, L: { h: -4, k: 8, a: 3 } }, arms: { R: { f: 70, a: 6, e: 50 }, L: { f: 4, a: 6, e: 14 } }, hand: { R: "openPalm" } };
 const at = (name) => (o = {}) => ({ x: X0, y: Y0, k: KOF[name], floor, ...o });
 const shadow = (name) => `<ellipse cx="${X0}" cy="${Y0 - 6}" rx="${KOF[name] * 1.25}" ry="${KOF[name] * 0.17}" fill="#C9A894" opacity="0.55"/>`;
 const frame = (inner, w = W, h = H, bg = PAPER) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${inner}</svg>`;
@@ -65,10 +85,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       await page.setContent(`<html><body style="margin:0;background:transparent">${sv(drawActor(A, restPose(A.sheet), { ...vat, owner: "r" + id }, { expr: "neutral" }), "")}</body></html>`); await page.screenshot({ path: `${dir}/${id}-rig.png`, omitBackground: true });
       execFileSync("convert", [SHEETS[n], "-crop", `${bw}x${bh}+${bx}+${by}`, "+repage", "-filter", "Cubic", "-resize", "400%", `${dir}/${id}-sheet.png`]);
       if (flip) for (const s of ["sil", "rig"]) execFileSync("convert", [`${dir}/${id}-${s}.png`, "-flop", `${dir}/${id}-${s}.png`]);
+      const reg4 = execFileSync("python3", ["-c", PYREG, `${dir}/${id}-sheet.png`, `${dir}/${id}-sil.png`, `${dir}/${id}-rig.png`], { encoding: "utf8" }).trim();   // "dx dy heightRatio" (px at 4x; sheet / rig figure height)
       execFileSync("convert", [`${dir}/${id}-sheet.png`, `${dir}/${id}-rig.png`, "-compose", "dissolve", "-define", "compose:args=50", "-composite", `${dir}/${id}-ov.png`]);
       let o = ""; try { o = execFileSync("python3", ["tools/svg2d/scenes/sheetrig-overlay-error.py", `${dir}/${id}-sheet.png`, `${dir}/${id}-sil.png`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); } catch (e) { o = "failed " + (e.stderr ?? "").toString().slice(-200); }
-      const m = o.match(/max ([0-9.]+)\s+mean ([0-9.]+)/); errs[id] = m ? { max: +m[1], mean: +m[2] } : o.slice(0, 100); console.log(id, JSON.stringify(errs[id]));
-      tiles.push("-label", `${id} sheet`, `${dir}/${id}-sheet.png`, "-label", `rig`, `${dir}/${id}-rig.png`, "-label", `overlay max ${m?.[1] ?? "?"}% mean ${m?.[2] ?? "?"}%`, `${dir}/${id}-ov.png`);
+      const m = o.match(/max ([0-9.]+)\s+mean ([0-9.]+)/); errs[id] = m ? { max: +m[1], mean: +m[2], reg: reg4 } : o.slice(0, 100); console.log(id, JSON.stringify(errs[id]));
+      tiles.push("-label", `${id} sheet`, `${dir}/${id}-sheet.png`, "-label", `rig`, `${dir}/${id}-rig.png`, "-label", `overlay max ${m?.[1] ?? "?"}% mean ${m?.[2] ?? "?"}% (shift ${reg4})`, `${dir}/${id}-ov.png`);
     }
   }
   writeFileSync(`${dir}/errors.json`, JSON.stringify(errs, null, 1));

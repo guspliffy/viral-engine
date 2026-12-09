@@ -6,7 +6,7 @@
 // The angles are turned into the kit's IK targets by forward kinematics with the sheet's own bone lengths (feet: the ball; hands: the wrist; the elbow / knee as the pole), so the kit
 // solve gives back exactly these joints. `root` is the pelvis [x, y, z]; `bend`, `pitch` the torso lean. Poses carry what the scene needs to draw: yaw (the sheet's view), props.
 import { propOf, D2R, add, sub, mul, dot, unit } from "../lib/kit/skeleton.mjs";
-import { restPose } from "../lib/kit/sheetrig.mjs";
+import { restPose, handAnchor } from "../lib/kit/sheetrig.mjs";
 
 // leg FK: hip -> knee -> ankle -> ball (sagittal chain, with abduction), the foot flat unless pitched
 export function legFK(P, hip, sd, g) {
@@ -24,33 +24,34 @@ export function armFK(P, sh, sd, g) {
   const u2 = unit(add(mul(u1, Math.cos(e)), mul(t, Math.sin(e)))), elbow = add(sh, mul(u1, P.ua)), wrist = add(elbow, mul(u2, P.fa));
   return { elbow, wrist, u2 };
 }
+const THIGH_UP = 0.02;   // the contact lies this far above the thigh bone axis (measured on the drawn trouser: the thigh outline top sits ~ at the bone axis in the profile node)
 const shoulderAt = (P, root, bend = 0) => { const r = bend * D2R; return [root[0], root[1] + (P.shoulder - P.hip) * Math.cos(r), root[2] + (P.shoulder - P.hip) * Math.sin(r)]; };   // chest-level point above the pelvis, the torso leaned forward by bend
 
-// ---- the poses. Each: { yaw, root, bend, pitch, legs: { L, R }, arms: { L, R }, shape: { L, R }, note }. Sides: R = the figure's right (the near side at yaw 90), L = left.
+// ---- the poses. Each: { yaw, root, bend, pitch, legs: { L, R }, arms: { L, R }, hand: { L, R } (measured hand names, hands.json), note }. Sides: R = the figure's right (the near side at yaw 90), L = left.
 export const POSE_ANGLES = {
   // seated on a chair (3/4 profile: profile node), thighs flat, shins down, the near forearm and flat hand on the desk, the far hand on the lap
   deskRest: { yaw: 90, root: [0, 1.77, 0.3], bend: 3, head: { nod: -2 },
     legs: { R: { h: 90, k: 90, a: 3 }, L: { h: 90, k: 90, a: 3 } },
-    arms: { R: { f: 40, a: 4, e: 44 }, L: { on: { leg: "R", t: 0.25, up: 0.36, pole: [0, -1, -0.5], rot: -45 } } }, shape: { R: "flat", L: "relaxed" }, desk: { top: 3.27, edge: 1.15 }, seat: 1.55 },
+    arms: { R: { f: 40, a: 4, e: 44 }, L: { on: { leg: "R", t: 0.25, pole: [0, -1, -0.5] } } }, hand: { R: "flatRest", L: "flatRest" }, desk: { top: 3.27, edge: 1.15 }, seat: 1.55 },
   // one knee down (far leg: thigh upright, shin back along the floor), the near foot planted ahead, the torso leaned, the near arm reaching forward-down to a low shelf
   kneelReach: { yaw: 90, root: [0, 1.5, 0.3], bend: 22, head: { nod: -4 }, noFit: true,
     legs: { R: { h: 82, k: 100, a: 2, p: 0 }, L: { h: 4, k: 96, a: 4, p: 30 } },
-    arms: { R: { f: 60, a: 2, e: 6 }, L: { on: { leg: "R", t: 0.86, up: 0.3, pole: [0, -0.9, -0.9] } } }, shape: { R: "pinch", L: "relaxed" }, shelf: { y: 2.45, z: 3.7 } },
+    arms: { R: { f: 60, a: 2, e: 6 }, L: { on: { leg: "R", t: 0.86, pole: [0, -0.9, -0.9] } } }, hand: { R: "pinchPalm", L: "flatRest" }, shelf: { y: 2.45, z: 3.7 } },
   // walking up stairs (profile): the near foot a step up, the far foot on the lower step with the heel lifting, the near hand on the rail at hip-chest height
   stairStep: { yaw: 90, root: [0, 3.2, 0.35], bend: 8, head: { nod: -3 },
     legs: { R: { h: 70, k: 78, a: 3, p: 0 }, L: { h: -16, k: 20, a: 3, p: 42 } },
-    arms: { R: { f: 60, a: 4, e: 8 }, L: { f: -22, a: 6, e: 14 } }, shape: { R: "grip", L: "relaxed" }, step: { rise: 0.55, run: 1.05 } },
+    arms: { R: { f: 60, a: 4, e: 8 }, L: { f: -22, a: 6, e: 14 } }, hand: { R: "railGrip" }, step: { rise: 0.55, run: 1.05 } },
   // two hands under a box at the waist (front view), elbows bent and out
   carryBox: { yaw: 0, root: [0, 3.1, 0.05], bend: 2, head: { nod: 0 },
     legs: { R: { h: 8, k: 6, a: 3 }, L: { h: -8, k: 12, a: 3 } },
-    arms: { R: { f: 38, a: 20, e: 88, w: [0, 0.2, 1] }, L: { f: 38, a: 20, e: 88, w: [0, 0.2, 1] } }, shape: { R: "grip", L: "grip" }, box: { y: 3.4, w: 1.9, h: 0.85, z: 1.2 } },
+    arms: { R: { f: 38, a: 20, e: 88, w: [0, 0.2, 1] }, L: { f: 38, a: 20, e: 88, w: [0, 0.2, 1] } }, hand: { R: "boxSupport", L: "boxSupportFar" }, box: { y: 3.4, w: 1.9, h: 0.85, z: 1.2 } },
   // umbrella walk (3/4 view, the walk's contact pose): the near hand beside the body at chest height round a vertical shaft: upper arm 28 deg forward of hanging, forearm folded up to 28 deg off vertical (the movement sheet)
-  umbrellaWalk: { yaw: 40.2, walk: 0.35, arms: { R: { f: 28, a: 2, e: 124 } }, shape: { R: "grip", L: "relaxed" } },
+  umbrellaWalk: { yaw: 40.2, walk: 0.35, arms: { R: { f: 28, a: 2, e: 124 } }, hand: { R: "shaftGrip" } },
   // envelope handoff (profile, facing right = the giver; facing left = the taker): both hands on one envelope at chest-waist height: upper arm 45 deg forward of hanging, forearm level (the interior sheet), the shoulders 5.5 hh apart
   handoffGive: { yaw: 90, root: [0, 3.2, 0], bend: 3, head: { nod: 0 },
-    legs: { R: { h: 5, k: 4, a: 3 }, L: { h: -4, k: 8, a: 3 } }, arms: { R: { f: 45, a: 3, e: 45 }, L: { f: 6, a: 6, e: 12 } }, shape: { R: "pinch", L: "relaxed" }, env: true },
+    legs: { R: { h: 5, k: 4, a: 3 }, L: { h: -4, k: 8, a: 3 } }, arms: { R: { f: 45, a: 3, e: 45 }, L: { f: 6, a: 6, e: 12 } }, hand: { R: "pinchGive" }, env: true },
   handoffTake: { yaw: 270, root: [0, 3.2, 0], bend: 2, head: { nod: 2 },
-    legs: { R: { h: 4, k: 4, a: 3 }, L: { h: -3, k: 6, a: 3 } }, arms: { L: { f: 45, a: 3, e: 45 }, R: { f: 6, a: 6, e: 12 } }, shape: { L: "pinch", R: "relaxed" }, env: true },
+    legs: { R: { h: 4, k: 4, a: 3 }, L: { h: -3, k: 6, a: 3 } }, arms: { L: { f: 45, a: 3, e: 45 }, R: { f: 6, a: 6, e: 12 } }, hand: { L: "pinchTake" }, env: true },
 };
 
 // leg lengths (the root is lowered until both legs reach with 2 % to spare)
@@ -68,7 +69,7 @@ export function poseOf(name, sheet, walkFn = null) {
   if (A.walk != null) {   // umbrella walk: the kit walk at the contact, the near arm overridden
     const T = 0.7, p = walkFn(A.walk + 2 * T, { gait: "quiet", view: A.yaw, tune: { T, step: 0.5, arm: [24, -24], elbow: 22, clear: 0.07, push: 25, land: 14, lean: 7, bob: 0.1 } }, sheet.prop);
     const hand = (S, sd, g) => { const sh = [sd * P.sw + p.root[0], p.root[1] + P.waistUp + P.upper, p.root[2]], fk = armFK(P, sh, sd, g); return { at: fk.wrist, elbow: fk.elbow, pose: "relax" }; };
-    for (const [S, g] of Object.entries(A.arms)) p.hands[S] = { ...hand(S, S === "L" ? 1 : -1, g), shape: A.shape[S], shaft: [0, 1, 0] };
+    for (const [S, g] of Object.entries(A.arms)) p.hands[S] = { ...hand(S, S === "L" ? 1 : -1, g), hand: A.hand[S], shaft: [0, 1, 0] };
     p.extra = { yaw: A.yaw, umbrella: true }; return p;
   }
   const p = restPose(sheet), legs = A.legs;
@@ -85,12 +86,14 @@ export function poseOf(name, sheet, walkFn = null) {
   const rb = (A.bend ?? 0) * D2R;
   for (const [S, sd] of [["L", 1], ["R", -1]]) {
     const sh = [root[0] + sd * P.sw, root[1] + P.waistUp + P.upper * Math.cos(rb), root[2] + P.upper * Math.sin(rb)], g = A.arms?.[S] ?? { f: 0, e: 8 };
-    if (g.on) {   // a hand resting on a thigh: on = { leg, t (0 hip .. 1 knee), up (hh above the thigh's axis), pole: where the elbow points from the shoulder, rot: the hand's extra turn on the wrist (deg, + clockwise on screen) }
-      const sl = g.on.leg === "L" ? 1 : -1, hip = [root[0] + sl * P.hw, root[1], root[2]], fkl = legFK(P, hip, sl, legs[g.on.leg]), q = add(add(hip, mul(sub(fkl.knee, hip), g.on.t)), [0, g.on.up, 0]);
-      p.hands[S] = { at: q, elbow: add(sh, g.on.pole ?? [0, -1, -0.8]), pose: "relax", shape: A.shape?.[S] ?? "relaxed", ...(g.on.rot != null ? { rot: g.on.rot } : {}) }; continue;
+    if (g.on) {   // a hand resting on a thigh: on = { leg, t (0 hip .. 1 knee), up (the thigh's half thickness, default THIGH_UP), pole: where the elbow points from the shoulder }. The measured hand lies with its grip axis along the thigh
+      // and its contact point ON the thigh's top: the wrist is put where handAnchor says (profile plane: screen x = +z, y up)
+      const sl = g.on.leg === "L" ? 1 : -1, hip = [root[0] + sl * P.hw, root[1], root[2]], fkl = legFK(P, hip, sl, legs[g.on.leg]), th = unit(sub(fkl.knee, hip)), nm = A.hand[S], ax = [th[2], th[1]];
+      const surf = add(add(hip, mul(sub(fkl.knee, hip), g.on.t)), mul([0, th[2], -th[1]], g.on.up ?? THIGH_UP)), an = handAnchor(nm, S, 1, [0.6, -0.8], ax), q = [surf[0], surf[1] - an.off[1], surf[2] - an.off[0]];
+      p.hands[S] = { at: q, elbow: add(sh, g.on.pole ?? [0, -1, -0.8]), pose: "relax", hand: nm, shaft: [0, th[1], th[2]] }; continue;
     }
     const fk = armFK(P, sh, sd, g);
-    p.hands[S] = { at: fk.wrist, elbow: fk.elbow, pose: "relax", shape: A.shape?.[S] ?? "relaxed" };
+    p.hands[S] = { at: fk.wrist, elbow: fk.elbow, pose: "relax", ...(A.hand?.[S] ? { hand: A.hand[S] } : {}) };
   }
   if (A.seat != null) p.contacts = { seat: { planted: true } };   // seated: the pelvis is carried by the chair, legcheck FOOT_OFF does not apply
   p.extra = { yaw: A.yaw, ...Object.fromEntries(["desk", "shelf", "step", "box", "env", "seat"].filter((k) => A[k] != null).map((k) => [k, A[k]])) };
