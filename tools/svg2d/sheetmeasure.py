@@ -75,6 +75,59 @@ CFG["lean-back"] = dict(view="back", box=(1137, 266, 1270, 610), shadow_y=300, v
    "head": (10, None, [[65, 25], [65, 35]]),
   }, hidden={"earL": 9.5, "earR": 9.5}, barriers=[[[47, 46], [65, 50], [83, 46]], [[65, 56], [65, 180]]])
 
+# ---- the COMPACT ADULT row (second row of the sheet, y ~648-978): cream shirt with long sleeves + cuffs, taupe knitted vest (V neck, ribbed hem), high-waisted pleated trousers, brown shoes.
+# Roles shared with lean keep lean's names (head neck ears shirt sleeveL/R cuffL/R handL/R trouserL/R shoeL/R); new parts: vest (takes the jacket's role), waistband. Seeds are CROP px of each view's box.
+CFG["compact-front"] = dict(fig="compact", view="front", box=(327, 648, 466, 978), shadow_y=290, vapex=(70.0, 73.0),   # apex of the skin V in the open collar (cream shirt shows below it, down to the vest's V)
+  parts={
+   "shoeR":    (0, 44, [[38, 311], [48, 311]]),  "shoeL":    (0, 44, [[88, 311], [100, 311]]),
+   "trouserR": (1, 80, [[38, 210], [62, 210], [62, 280], [38, 280], [38, 210]]), "trouserL": (1, 80, [[101, 210], [77, 210], [77, 280], [101, 280], [101, 210]]),
+   "waistband": (3, 24, [[50, 138], [90, 138]]),
+   "handR":    (9, 52, [[27, 180], [28, 188]]),  "handL":    (9, 52, [[112, 180], [111, 188]]),
+   "cuffR":    (8, 16, [[24, 155], [32, 155]]),  "cuffL":    (8, 16, [[108, 155], [116, 155]]),
+   "neck":     (4, 24, [[68, 53], [68, 57]]),
+   "shirt":    (5, 56, [[58, 63], [64, 68], [69, 80], [75, 68], [81, 63]]),
+   "vest":     (6, 90, [[52, 110], [88, 110], [70, 125]]),
+   "sleeveR":  (7, 60, [[33, 78], [31, 110], [28, 140]]), "sleeveL":  (7, 60, [[106, 78], [108, 110], [111, 140]]),
+   "head":     (10, 96, [[69, 25], [69, 36]]),
+  }, barriers=[[[36, 141.2], [104, 141.2]]])   # the wall under the waistband strip (no line there on the sheet: the pleat lines would carry the flood down)
+CFG["compact-3q"] = dict(fig="compact", view="threeQuarter", ylow={"trouserR": 1.15}, box=(594, 648, 732, 978), shadow_y=290, vapex=None, ears=(), flip=False, ear_at={"earR": (54, 36), "earL": (86, 36)},
+  parts={
+   "shoeR": (0, None, [[45, 312], [56, 310]]), "shoeL": (0, None, [[85, 312], [100, 312]]),
+   "trouserR": (1, None, [[45, 230], [44, 270], [46, 292]]), "trouserL": (2, None, [[82, 230], [82, 270], [85, 290], [84, 160]]),
+   "waistband": (3, None, [[60, 138], [90, 138]]),
+   "handR": (9, None, [[44, 180], [45, 190]]), "handL": (9, None, [[105, 180], [105, 188]]),
+   "cuffR": (8, None, [[30, 156], [40, 156]]), "cuffL": (8, None, [[104, 155], [114, 155]]),
+   "neck": (4, None, [[72, 51], [72, 55]]),
+   "shirt": (5, None, [[66, 63], [78, 72], [82, 78], [86, 70]]),
+   "vest": (6, None, [[60, 105], [85, 105], [72, 125]]),
+   "sleeveR": (7, None, [[38, 85], [36, 115], [34, 145]]), "sleeveL": (5.5, None, [[105, 95], [107, 125], [110, 150]]),
+   "head": (10, None, [[68, 25], [72, 36]]),
+  }, hidden={"earL": 9.5, "earR": 9.5}, barriers=[[[47, 141], [96, 141]]])
+CFG["compact-profile"] = dict(fig="compact", view="profile", box=(869, 648, 998, 978), shadow_y=290, vapex=None, ears=(), flip=False, ear_at={"earR": (58, 35), "earL": (58, 35)},
+  parts={
+   "shoeR": (0, None, [[55, 310], [80, 314]]),
+   "trouserR": (1, None, [[55, 240], [55, 280], [60, 200]]), "trouserR#b": (1, None, [[38, 152]]), "trouserR#c": (1, None, [[78, 155]]),
+   "waistband": (3, None, [[78, 137]]), "waistband#b": (3, None, [[43, 136.5]]),
+   "handR": (9, None, [[62, 180], [62, 190]]), "cuffR": (8, None, [[52, 158], [64, 158]]),
+   "neck": (4, None, [[62, 50], [64, 55]]),
+   "shirt": (5, None, [[52, 62], [66, 62], [75, 70]]),
+   "vest": (6, None, [[75, 100], [76, 120]]), "vest#b": (6, None, [[44, 100], [44, 120]]),
+   "sleeveR": (7, None, [[58, 85], [57, 120], [55, 145]]),
+   "head": (10, None, [[62, 25], [64, 38]]),
+  }, hidden={"shoeL": -1, "trouserL": 2, "handL": 9, "cuffL": 8, "sleeveL": 5.5, "earL": 9.5, "earR": 9.5}, barriers=[[[50, 46], [62, 48], [75, 52]], [[66, 139.6], [86, 139.6]], [[30, 139.4], [47, 139.4]]])
+CFG["compact-back"] = dict(fig="compact", view="back", box=(1134, 648, 1272, 978), shadow_y=290, vapex=None, ears=(), flip=True, ear_at={"earL": (50, 36), "earR": (90, 36)},
+  parts={
+   "shoeL": (0, None, [[40, 312], [50, 311]]), "shoeR": (0, None, [[85, 311], [98, 311]]),
+   "trouserL": (1, None, [[48, 230], [48, 270], [48, 300], [55, 190]]), "trouserR": (1, None, [[88, 230], [88, 270], [90, 300], [85, 190]]),
+   "waistband": (3, None, [[50, 138], [88, 138]]),
+   "handL": (9, None, [[27, 182], [27, 190]]), "handR": (9, None, [[110, 182], [110, 190]]),
+   "cuffL": (8, None, [[22, 157], [32, 157]]), "cuffR": (8, None, [[102, 157], [112, 157]]),
+   "neck": (4, None, [[70, 50], [70, 53]]), "shirt": (5, None, [[60, 57], [80, 57]]),
+   "vest": (6, None, [[60, 100], [78, 100], [70, 120]]),
+   "sleeveL": (7, None, [[32, 85], [28, 115], [24, 145]]), "sleeveR": (7, None, [[106, 85], [109, 115], [111, 145]]),
+   "head": (10, None, [[70, 25], [70, 35]]),
+  }, hidden={"earL": 9.5, "earR": 9.5}, barriers=[[[56, 46], [70, 49], [84, 46]], [[41, 141.2], [95, 141.2]]])
+
 SMOOTH = {'head': (9.0, 999), 'neck': (8.0, 999)}   # part: (gaussian sigma in 4x px, corner threshold deg): the head and neck are one smooth curve, no corners (the ears are bumps, not corners)
 
 def flipcfg(cfg):
@@ -301,14 +354,15 @@ def measure_view(cfg, name, debug=None):
     dip = int(top + 0.16 * hh4); a = max(wd(y_, y_)[0] for y_ in range(top, dip, 3)); b = min(wd(y_, y_)[1] for y_ in range(top, dip, 3))   # the jaw dips at the centre: the rect covers that dip, as wide as the neck is narrowest there
     M["neck"][int(top - 0.3 * hh4):dip, int(a):int(b) + 1] = True
     a, b = wd(top, bot); cxn = (a + b) // 2; wn = (b - a) // 3
+    comp = cfg.get("fig") == "compact"
     yt = int(bot - 0.1 * hh4); xt = np.nonzero(M["neck"][yt])[0]; tri = np.zeros(M["neck"].shape, np.uint8)   # the skin shows in the shirt's V opening down to its apex (VAPEX): a triangle from the neck's width above the collar points
-    cv2.fillPoly(tri, [np.array([[xt.min() - 1, yt], [xt.max() + 1, yt], [cxn, int(cfg["vapex"][1] * S4)]], np.int32)], 1); M["neck"] |= tri.astype(bool); M["shirt"] &= ~tri.astype(bool)
-    jk = M["jacketL"] | M["jacketR"]; jy = np.nonzero(jk)[0]; hem = jy.max()
+    if cfg.get("vapex"): cv2.fillPoly(tri, [np.array([[xt.min() - 1, yt], [xt.max() + 1, yt], [cxn, int(cfg["vapex"][1] * S4)]], np.int32)], 1); M["neck"] |= tri.astype(bool); M["shirt"] &= ~tri.astype(bool)
+    jk = (M["vest"] | M["waistband"]) if comp else M["jacketL"] | M["jacketR"]; jy = np.nonzero(jk)[0]; hem = jy.max()   # compact: the vest hem + waistband take the jacket's role (the trouser tops hide under them)
     tR, tL = M["trouserR"], M["trouserL"]; wtop = np.nonzero(tR | tL)[0].min()
     yref = int(hem + 14); xr = np.nonzero(tR[yref])[0]; xl = np.nonzero(tL[yref])[0]
     rows = [y for y in range(wtop, wtop + 120) if tR[y].any() and tL[y].any()]
     cx = float(np.median([(np.nonzero(tR[y])[0].max() + np.nonzero(tL[y])[0].min()) / 2 for y in rows[:30]]))
-    box = np.zeros_like(jk); box[wtop:yref, int(xr.min()) + 3:int(xl.max()) - 2] = True
+    box = np.zeros_like(jk); box[(int(hem) - 40 if comp else wtop):yref, int(xr.min()) + 3:int(xl.max()) - 2] = True
     cols = np.arange(jk.shape[1])[None, :]
     M["trouserR"] = largest(tR | (box & jk & (cols <= cx)), 2); M["trouserL"] = largest(tL | (box & jk & (cols > cx)), 2)
     # the hands cover the outer trouser edge in the sheet: fill that bite (the hidden edge continues the line fitted to the leg below the hand)
@@ -318,7 +372,7 @@ def measure_view(cfg, name, debug=None):
         for y_ in range(y0_, y1_):
             xs_ = np.nonzero(M[nm_][y_])[0]; xe = int(round(np.polyval(kf, y_)))
             if len(xs_): (M[nm_].__setitem__((y_, slice(xe, int(xs_.min()))), True) if sg_ < 0 else M[nm_].__setitem__((y_, slice(int(xs_.max()), xe + 1)), True))
-    for nm_ in ("trouserR", "trouserL"): M[nm_] = morphology.closing(M[nm_], morphology.disk(16)) & ~(M["shoeR"] | M["shoeL"])
+    for nm_ in ("trouserR", "trouserL"): M[nm_] = morphology.closing(M[nm_], morphology.disk(16)) & ~(M["shoeR"] | M["shoeL"]) & (core if comp else True)
     # ---- contours
     parts = {}; contours = {}
     px = lambda p: p
@@ -366,84 +420,85 @@ def measure_view(cfg, name, debug=None):
         out["parts"][nm] = {"z": z, "n": N, "fill": lab2hex(fill), "pts": np.round(hh(pts), 4).tolist(), "corners": fl, "shade": shade}
     for en in ears:   # ears: the head's skin tone, drawn just behind the head (z 9.5), no shade
         out["parts"][en] = {"z": 9.5, "n": 28, "fill": out["parts"]["head"]["fill"], "pts": np.round(hh(contours[en][0]), 4).tolist(), "corners": [False] * 28, "shade": []}
-    # ---- inner lines: dark ridges well inside a part (outlines and part seams are the part contours)
-    from skimage.feature import hessian_matrix, hessian_matrix_eigvals
-    Ls = cv2.GaussianBlur(L, (0, 0), 1.0)
-    Hm = hessian_matrix(Ls, sigma=2.4, order="rc", use_gaussian_derivatives=True); ev = hessian_matrix_eigvals(Hm)[0]
-    bg = cv2.GaussianBlur(L, (0, 0), 7)
-    allm = np.zeros(L.shape, np.int32)
-    for i, nm in enumerate(names): allm[M[nm]] = i + 1
-    bnd = segmentation.find_boundaries(allm, mode="thick") | ~core
-    far = cv2.distanceTransform((~bnd).astype(np.uint8), cv2.DIST_L2, 5) > 8
-    rid = (ev > 0.8) & (bg - Ls > 5) & far & (allm > 0)
-    sk = morphology.skeletonize(morphology.closing(rid, morphology.disk(2)))
-    for pth in trace_skeleton(sk, 22):
-        pu = uniform(gsmooth(pth, 3.0, closed=False), 1.0) if False else pth
-        sm = gsmooth(pth, 6.0, closed=False)
-        dd = np.diff(sm, axis=0); an = np.unwrap(np.arctan2(dd[:, 1], dd[:, 0]))
-        if len(sm) < 30 or abs(an[-1] - an[0]) > np.radians(110) or np.abs(np.diff(an)).sum() > np.radians(160): continue
-        nn = max(3, int(len(sm) / 12)); idx = np.linspace(0, len(sm) - 1, nn)
-        q = np.stack([np.interp(idx, np.arange(len(sm)), sm[:, 0]), np.interp(idx, np.arange(len(sm)), sm[:, 1])], 1)
-        mid = q[len(q) // 2]; owner = names[allm[int(mid[1]), int(mid[0])] - 1]
-        if owner == 'head': continue   # the base head has no face lines here (identity layer)
-        out["lines"].append({"part": owner, "pts": np.round(hh(q), 4).tolist()})
-        inner_w.append(1.0)
-    # ---- curate the inner lines (hand-set: WHICH lines the sheet has; measured: where they run)
-    # drop the armhole slits and the crotch fragment (outlines of parts, not lines); add what the ridge detector missed, from a looser ridge map inside small windows
-    def lpx(q): return np.array(q, float)
-    def mid_(l): return hh(np.array(l)).tolist()
-    keep = []
-    for l in out["lines"]:
-        pp = np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole]      # back to 4x px
-        c = pp.mean(0)
-        if l["part"].startswith("jacket") and (abs(c[0] - 138) < 12 or abs(c[0] - 383) < 12) and 490 < c[1] < 580 and len(pp) <= 6 and abs(pp[0, 0] - pp[-1, 0]) < 10: continue   # armhole slits
-        if l["part"].startswith("trouser") and len(pp) <= 5 and c[1] < 830: continue   # crotch fragment
-        keep.append(l)
-    out["lines"] = keep
-    rid2 = (ev > 0.35) & (bg - Ls > 2.5) & (allm > 0)
-    def window_pixels(x0, x1, y0, y1, part, ridge=None):
-        w = np.zeros(L.shape, bool); w[y0:y1, x0:x1] = True
-        r = (rid2 if ridge is None else ridge) & w & (allm == names.index(part) + 1) & (cv2.distanceTransform((~bnd).astype(np.uint8), cv2.DIST_L2, 5) > 4)
-        ys_, xs_ = np.nonzero(r); return np.stack([xs_, ys_], 1).astype(np.float32)
-    mirror = lambda q: np.stack([2 * cxo - q[:, 0], q[:, 1]], 1)
-    have = {(l["part"], len(l["pts"])) for l in out["lines"]}
-    # pocket flaps: closed 4-corner shapes from the ridge pixels in a window (min-area rectangle)
-    fl_ = {}
-    for part, (x0, x1) in (("jacketR", (128, 180)), ("jacketL", (345, 398))):
-        q = window_pixels(x0, x1, 566, 616, part)
-        fl_[part] = cv2.boxPoints(cv2.minAreaRect(q)) if len(q) > 60 else None
-    if fl_["jacketR"] is None and fl_["jacketL"] is not None: fl_["jacketR"] = mirror(fl_["jacketL"])
-    if fl_["jacketL"] is None and fl_["jacketR"] is not None: fl_["jacketL"] = mirror(fl_["jacketR"])
-    out["lines"] = [l for l in out["lines"] if not (l["part"].startswith("jacket") and 560 < ((np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole])[:, 1].mean()) < 612 and len(l["pts"]) <= 4)]   # the open flap fragments go
-    for part, box in fl_.items():
-        if box is None: continue
-        box = box[np.argsort(np.arctan2(box[:, 1] - box[:, 1].mean(), box[:, 0] - box[:, 0].mean()))]   # clockwise on screen
-        out["lines"].append({"part": part, "closed": True, "corners": [True] * 4, "pts": np.round(hh(box), 4).tolist()})
-    # lapel: the second lapel's notch + fold line when only one side was found (the sheet's figure is symmetric)
-    for l in list(out["lines"]):
-        if l["part"] == "jacketR" and len(l["pts"]) in (4, 16) and ("jacketL", len(l["pts"])) not in have:
-            m_ = mirror(np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole]); out["lines"].append({"part": "jacketL", "pts": np.round(hh(m_), 4).tolist()})
-    # the waistband line across the jacket opening (a ridge below the band's top edge), split at the centre seam
-    q = window_pixels(232, 298, 566, 600, "trouserR") ; q = np.vstack([q, window_pixels(232, 298, 566, 600, "trouserL")])
-    if len(q) > 40:
-        k_ = np.polyfit(q[:, 0], q[:, 1], 1); xa, xb = float(q[:, 0].min()), float(q[:, 0].max())
-        for part, (u0, u1) in (("trouserR", (xa, cxo)), ("trouserL", (cxo, xb))):
-            out["lines"].append({"part": part, "pts": np.round(hh(np.array([[u, np.polyval(k_, u)] for u in np.linspace(u0, u1, 4)])), 4).tolist()})
-    # trouser creases: the straight-ish ridge down each leg, full length (the sheet's crease runs from under the jacket to the hem)
-    cr = {}
-    for part, (x0, x1) in (("trouserR", (165, 205)), ("trouserL", (320, 365))):
-        q = window_pixels(x0, x1, 760, 1230, part)
-        if len(q) > 200: k_ = np.polyfit(q[:, 1], q[:, 0], 1); cr[part] = np.array([[np.polyval(k_, y_), y_] for y_ in np.linspace(772, 1226, 6)])
-    if "trouserR" not in cr and "trouserL" in cr: cr["trouserR"] = mirror(cr["trouserL"])
-    if "trouserL" not in cr and "trouserR" in cr: cr["trouserL"] = mirror(cr["trouserR"])
-    out["lines"] = [l for l in out["lines"] if not (l["part"].startswith("trouser") and len(l["pts"]) >= 10)]
-    for part, q in cr.items(): out["lines"].append({"part": part, "pts": np.round(hh(q), 4).tolist()})
-    print("lines:", [(l["part"], len(l["pts"]), bool(l.get("closed"))) for l in out["lines"]])
+    if not comp:   # (the lean's hand-curated inner lines; compact: lines_c() after the view is built)
+        # ---- inner lines: dark ridges well inside a part (outlines and part seams are the part contours)
+        from skimage.feature import hessian_matrix, hessian_matrix_eigvals
+        Ls = cv2.GaussianBlur(L, (0, 0), 1.0)
+        Hm = hessian_matrix(Ls, sigma=2.4, order="rc", use_gaussian_derivatives=True); ev = hessian_matrix_eigvals(Hm)[0]
+        bg = cv2.GaussianBlur(L, (0, 0), 7)
+        allm = np.zeros(L.shape, np.int32)
+        for i, nm in enumerate(names): allm[M[nm]] = i + 1
+        bnd = segmentation.find_boundaries(allm, mode="thick") | ~core
+        far = cv2.distanceTransform((~bnd).astype(np.uint8), cv2.DIST_L2, 5) > 8
+        rid = (ev > 0.8) & (bg - Ls > 5) & far & (allm > 0)
+        sk = morphology.skeletonize(morphology.closing(rid, morphology.disk(2)))
+        for pth in trace_skeleton(sk, 22):
+            pu = uniform(gsmooth(pth, 3.0, closed=False), 1.0) if False else pth
+            sm = gsmooth(pth, 6.0, closed=False)
+            dd = np.diff(sm, axis=0); an = np.unwrap(np.arctan2(dd[:, 1], dd[:, 0]))
+            if len(sm) < 30 or abs(an[-1] - an[0]) > np.radians(110) or np.abs(np.diff(an)).sum() > np.radians(160): continue
+            nn = max(3, int(len(sm) / 12)); idx = np.linspace(0, len(sm) - 1, nn)
+            q = np.stack([np.interp(idx, np.arange(len(sm)), sm[:, 0]), np.interp(idx, np.arange(len(sm)), sm[:, 1])], 1)
+            mid = q[len(q) // 2]; owner = names[allm[int(mid[1]), int(mid[0])] - 1]
+            if owner == 'head': continue   # the base head has no face lines here (identity layer)
+            out["lines"].append({"part": owner, "pts": np.round(hh(q), 4).tolist()})
+            inner_w.append(1.0)
+        # ---- curate the inner lines (hand-set: WHICH lines the sheet has; measured: where they run)
+        # drop the armhole slits and the crotch fragment (outlines of parts, not lines); add what the ridge detector missed, from a looser ridge map inside small windows
+        def lpx(q): return np.array(q, float)
+        def mid_(l): return hh(np.array(l)).tolist()
+        keep = []
+        for l in out["lines"]:
+            pp = np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole]      # back to 4x px
+            c = pp.mean(0)
+            if l["part"].startswith("jacket") and (abs(c[0] - 138) < 12 or abs(c[0] - 383) < 12) and 490 < c[1] < 580 and len(pp) <= 6 and abs(pp[0, 0] - pp[-1, 0]) < 10: continue   # armhole slits
+            if l["part"].startswith("trouser") and len(pp) <= 5 and c[1] < 830: continue   # crotch fragment
+            keep.append(l)
+        out["lines"] = keep
+        rid2 = (ev > 0.35) & (bg - Ls > 2.5) & (allm > 0)
+        def window_pixels(x0, x1, y0, y1, part, ridge=None):
+            w = np.zeros(L.shape, bool); w[y0:y1, x0:x1] = True
+            r = (rid2 if ridge is None else ridge) & w & (allm == names.index(part) + 1) & (cv2.distanceTransform((~bnd).astype(np.uint8), cv2.DIST_L2, 5) > 4)
+            ys_, xs_ = np.nonzero(r); return np.stack([xs_, ys_], 1).astype(np.float32)
+        mirror = lambda q: np.stack([2 * cxo - q[:, 0], q[:, 1]], 1)
+        have = {(l["part"], len(l["pts"])) for l in out["lines"]}
+        # pocket flaps: closed 4-corner shapes from the ridge pixels in a window (min-area rectangle)
+        fl_ = {}
+        for part, (x0, x1) in (("jacketR", (128, 180)), ("jacketL", (345, 398))):
+            q = window_pixels(x0, x1, 566, 616, part)
+            fl_[part] = cv2.boxPoints(cv2.minAreaRect(q)) if len(q) > 60 else None
+        if fl_["jacketR"] is None and fl_["jacketL"] is not None: fl_["jacketR"] = mirror(fl_["jacketL"])
+        if fl_["jacketL"] is None and fl_["jacketR"] is not None: fl_["jacketL"] = mirror(fl_["jacketR"])
+        out["lines"] = [l for l in out["lines"] if not (l["part"].startswith("jacket") and 560 < ((np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole])[:, 1].mean()) < 612 and len(l["pts"]) <= 4)]   # the open flap fragments go
+        for part, box in fl_.items():
+            if box is None: continue
+            box = box[np.argsort(np.arctan2(box[:, 1] - box[:, 1].mean(), box[:, 0] - box[:, 0].mean()))]   # clockwise on screen
+            out["lines"].append({"part": part, "closed": True, "corners": [True] * 4, "pts": np.round(hh(box), 4).tolist()})
+        # lapel: the second lapel's notch + fold line when only one side was found (the sheet's figure is symmetric)
+        for l in list(out["lines"]):
+            if l["part"] == "jacketR" and len(l["pts"]) in (4, 16) and ("jacketL", len(l["pts"])) not in have:
+                m_ = mirror(np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole]); out["lines"].append({"part": "jacketL", "pts": np.round(hh(m_), 4).tolist()})
+        # the waistband line across the jacket opening (a ridge below the band's top edge), split at the centre seam
+        q = window_pixels(232, 298, 566, 600, "trouserR") ; q = np.vstack([q, window_pixels(232, 298, 566, 600, "trouserL")])
+        if len(q) > 40:
+            k_ = np.polyfit(q[:, 0], q[:, 1], 1); xa, xb = float(q[:, 0].min()), float(q[:, 0].max())
+            for part, (u0, u1) in (("trouserR", (xa, cxo)), ("trouserL", (cxo, xb))):
+                out["lines"].append({"part": part, "pts": np.round(hh(np.array([[u, np.polyval(k_, u)] for u in np.linspace(u0, u1, 4)])), 4).tolist()})
+        # trouser creases: the straight-ish ridge down each leg, full length (the sheet's crease runs from under the jacket to the hem)
+        cr = {}
+        for part, (x0, x1) in (("trouserR", (165, 205)), ("trouserL", (320, 365))):
+            q = window_pixels(x0, x1, 760, 1230, part)
+            if len(q) > 200: k_ = np.polyfit(q[:, 1], q[:, 0], 1); cr[part] = np.array([[np.polyval(k_, y_), y_] for y_ in np.linspace(772, 1226, 6)])
+        if "trouserR" not in cr and "trouserL" in cr: cr["trouserR"] = mirror(cr["trouserL"])
+        if "trouserL" not in cr and "trouserR" in cr: cr["trouserL"] = mirror(cr["trouserR"])
+        out["lines"] = [l for l in out["lines"] if not (l["part"].startswith("trouser") and len(l["pts"]) >= 10)]
+        for part, q in cr.items(): out["lines"].append({"part": part, "pts": np.round(hh(q), 4).tolist()})
+        print("lines:", [(l["part"], len(l["pts"]), bool(l.get("closed"))) for l in out["lines"]])
     # ---- line style: colour = the darkest stroke centre colour, widths from the sheet (full width at half depth)
     lc = lab[(dt > r - 1) & (dt < r + 1) & fg]; lcol = lab2hex(np.median(lc, 0))
     out["line"] = {"col": lcol, "outer": round(lw4 / hh4, 4), "ridge_px": round(r / S4, 2)}
     out["landmarks"] = {"crown": round(float(hh([cx, crown])[1]), 4), "chin": round(float(hh([cx, chin])[1]), 4), "crotch": round(float(hh([cx, cy])[1]), 4) if cy else None, "x0_px": float(cxo), "sole_px": sole, "hh4": hh4}
-    out["_M"] = M; out["_cxo"] = cxo; out["_core"] = core; out["_hem"] = hem; out["_cx"] = cx; out["_sole"] = sole; out["_hh4"] = hh4; out["_c4"] = c4; out["_hh"] = hh; out["_names"] = names; out["_ws"] = ws
+    out["_M"] = M; out["_cxo"] = cxo; out["_core"] = core; out["_hem"] = hem; out["_cx"] = cx; out["_sole"] = sole; out["_hh4"] = hh4; out["_c4"] = c4; out["_hh"] = hh; out["_names"] = names; out["_ws"] = ws; out["_lab"] = lab; out["_L"] = L
     return out
 
 def fit_prop(o):
@@ -506,7 +561,7 @@ def fit_prop(o):
 #   screen-right chain (top -> bottom), 'bot' = the lowest point (flat bottoms: the right corner), then the outermost points on the left chain going back up. The front's own
 #   points give the count of points between two anchors; the new view is resampled with the same counts between ITS anchors (corners found in the view are kept as points).
 #   The walk is clockwise on screen for the front, 3/4 and profile (all face right); the back is measured mirrored so the same walk visits the same body places (stored counter-clockwise on screen).
-LEVELS = {"shoe": [0.5], "trouser": [0.2, 0.4, 0.6, 0.8], "hand": [0.3, 0.6], "cuff": [0.5], "neck": [0.3, 0.6], "shirt": [0.25, 0.5, 0.75], "jacket": [0.2, 0.4, 0.6, 0.8],
+LEVELS = {"vest": [0.2, 0.4, 0.6, 0.8], "waistband": [0.5], "shoe": [0.5], "trouser": [0.2, 0.4, 0.6, 0.8], "hand": [0.3, 0.6], "cuff": [0.5], "neck": [0.3, 0.6], "shirt": [0.25, 0.5, 0.75], "jacket": [0.2, 0.4, 0.6, 0.8],
           "sleeve": [0.2, 0.4, 0.6, 0.8], "head": [0.25, 0.5, 0.75], "ear": [0.5]}
 def levels_of(nm): return LEVELS[nm.rstrip("LR")] if nm.rstrip("LR") in LEVELS else LEVELS[[k for k in LEVELS if nm.startswith(k)][0]]
 
@@ -580,6 +635,25 @@ def fit_matched(raw, fpts, levels, sigma, thr, hh4f, win=10):
                 fl.append(bool(isc))
     return np.array(out), fl, names
 
+def fill_legs_c(M, legs, hmask, ywaist, name):
+    """compact legs (they taper and flare, so no straight-line extrapolation like the lean): (1) the bite a hand takes out of the OUTER leg edge: that edge is a straight line through the rows above and below the hand;
+    (2) the hidden top under the vest/waistband: the top visible row's extent copied up to the front's trouser top (ywaist)."""
+    hy = np.nonzero(hmask.any(1))[0]; a, b = int(hy.min()) - 8, int(hy.max()) + 8; hd = morphology.dilation(hmask, morphology.disk(10))
+    for nm_ in legs:
+        m = M[nm_]; rows = np.array([y for y in range(m.shape[0]) if m[y].any()]); ext = np.array([[np.nonzero(m[y])[0].min(), np.nonzero(m[y])[0].max()] for y in rows], float)
+        if len(legs) == 2:
+            for k, edge in ((0, "min"), (1, "max")):
+                use = ((rows >= a - 50) & (rows < a - 6)) | ((rows > b + 6) & (rows <= b + 50))
+                if use.sum() < 20: continue
+                kf = np.polyfit(rows[use], ext[use, k], 1)
+                for y in range(a, b + 1):
+                    if y not in rows: continue
+                    xe = int(round(np.polyval(kf, y))); cur = int(ext[list(rows).index(y), k])
+                    if k == 0 and xe < cur and hd[y, xe:cur].any(): m[y, xe:cur] = True
+                    if k == 1 and xe > cur and hd[y, cur:xe + 1].any(): m[y, cur:xe + 1] = True
+        yt = int(rows.min()); lo, hi = [int(v) for v in ext[min(6, len(ext) - 1)]]
+        for y in range(ywaist, yt): m[y, lo:hi + 1] = True
+
 def rowfill(m, y0, y1):
     for y in range(y0, y1):
         xs = np.nonzero(m[y])[0]
@@ -592,7 +666,7 @@ def measure_x(name, doc):
     c, c4, lab = load(cfg); fg, paper, d = foreground(lab, cfg); H4, W4 = fg.shape
     r, lw4, dt, minL = ridge_offset(lab, fg)
     ws, keys, elev = watershed_parts(lab, fg, cfg); core = dt > r; L = lab[..., 0]
-    base = lambda k: k.split("#")[0]
+    base = lambda k: k.split("#")[0]; comp = name.startswith("compact")
     names = []
     for k in keys:
         if base(k) not in names: names.append(base(k))
@@ -600,7 +674,7 @@ def measure_x(name, doc):
     for i, k in enumerate(keys):
         m = largest((ws == i + 1) & core, 2); m = morphology.closing(m, morphology.disk(2)) & core
         M[base(k)] = M.get(base(k), np.zeros_like(m)) | m; wsb[ws == i + 1] = names.index(base(k)) + 1
-    if name != "lean-back":   # the dark lapel edge / jacket pixels the flood gave to the shirt go back to the nearest jacket piece (the shirt is cream; anything much darker is jacket)
+    if not comp and name != "lean-back":   # the dark lapel edge / jacket pixels the flood gave to the shirt go back to the nearest jacket piece (the shirt is cream; anything much darker is jacket)
         Lsm_ = cv2.GaussianBlur(L, (0, 0), 2.5); mv = M["shirt"] & (Lsm_ < np.median(Lsm_[M["shirt"]]) - 60)
         mv = morphology.opening(mv, morphology.disk(1)); js = [q for q in ("jacketR", "jacketL") if q in M]
         dd = [cv2.distanceTransform((~M[q]).astype(np.uint8), cv2.DIST_L2, 5) for q in js]
@@ -647,32 +721,36 @@ def measure_x(name, doc):
     M["neck"][int(top - 0.3 * hh4):dip, int(a):int(b) + 1] = True
     # ---- jacket / trousers
     if name == "lean-profile": M["jacketR"] = M["jacketR"] | M["sleeveR"]; M["jacketR"] = morphology.closing(M["jacketR"], morphology.disk(6)) & core
-    jk = (M.get("jacketL", np.zeros_like(core)) | M["jacketR"]); hem = np.nonzero(jk)[0].max()
+    if name == "compact-profile":   # the vest is seen in two pieces either side of the near sleeve: one shape (the sleeve covers the join), the waistband strip likewise
+        M["vest"] = morphology.closing(M["vest"] | M["sleeveR"], morphology.disk(6)) & core; M["waistband"] = rowfill(M["waistband"], 0, M["waistband"].shape[0])
+    jk = (M["vest"] | M["waistband"]) if comp else (M.get("jacketL", np.zeros_like(core)) | M["jacketR"]); hem = np.nonzero(jk)[0].max()
     ywaist = int(round(sole - fr["parts"]["trouserR"]["pts"][0][1] * hh4)); yref = int(hem + 14)
     legs = [s for s in ("trouserR", "trouserL") if s in M]
     hy_ = np.concatenate([np.nonzero(M["hand" + q])[0] for q in "LR" if "hand" + q in M]); y1_ = int(hy_.max()) + 95
-    yy_ = np.arange(y1_ + 10, y1_ + 260, 6); lines_ = {}
-    for nm_ in legs:   # the outer (and in profile both) leg edges as straight lines fitted to the leg below the hands: they continue up under the hands and the jacket to the waist (front's waist height)
-        lines_[nm_] = (np.polyfit(yy_, [np.nonzero(M[nm_][y_])[0].min() for y_ in yy_], 1), np.polyfit(yy_, [np.nonzero(M[nm_][y_])[0].max() for y_ in yy_], 1))
-    cxm = None
-    if len(legs) == 2:
-        rows_ = [y for y in range(ywaist, y1_) if M["trouserR"][y].any() and M["trouserL"][y].any()]
-        cxm = float(np.median([(np.nonzero(M["trouserR"][y])[0].max() + np.nonzero(M["trouserL"][y])[0].min()) / 2 for y in rows_[:30]]))
-    for nm_ in legs:
-        fmin, fmax = np.polyval(lines_[nm_][0], np.arange(H4)), np.polyval(lines_[nm_][1], np.arange(H4)); m_ = M[nm_]
-        for y_ in range(ywaist, y1_):
-            xs_ = np.nonzero(m_[y_])[0]
-            if len(legs) == 1: lo, hi = int(round(fmin[y_])), int(round(fmax[y_]))
-            elif nm_ == "trouserR": lo, hi = int(round(fmin[y_])), int(round(cxm))
-            else: lo, hi = int(round(cxm)), int(round(fmax[y_]))
-            if len(xs_):
-                if nm_ == "trouserR" or len(legs) == 1: m_[y_, lo:xs_.min() + 1] = True if lo < xs_.min() else m_[y_, lo:xs_.min() + 1]
-                if nm_ == "trouserL" or len(legs) == 1: m_[y_, xs_.max():hi + 1] = True if hi > xs_.max() else m_[y_, xs_.max():hi + 1]
-                if y_ < xs_.size and False: pass
-            else: m_[y_, lo:hi + 1] = True
-    if name == "lean-profile": M["trouserR"] = rowfill(M["trouserR"], ywaist, int(hy_.max()) + 3)
+    if comp: fill_legs_c(M, legs, np.any([M[q] for q in ('handL', 'handR') if q in M], axis=0), ywaist, name)
+    else:   # lean
+        yy_ = np.arange(y1_ + 10, y1_ + 260, 6); lines_ = {}
+        for nm_ in legs:   # the outer (and in profile both) leg edges as straight lines fitted to the leg below the hands: they continue up under the hands and the jacket to the waist (front's waist height)
+            lines_[nm_] = (np.polyfit(yy_, [np.nonzero(M[nm_][y_])[0].min() for y_ in yy_], 1), np.polyfit(yy_, [np.nonzero(M[nm_][y_])[0].max() for y_ in yy_], 1))
+        cxm = None
+        if len(legs) == 2:
+            rows_ = [y for y in range(ywaist, y1_) if M["trouserR"][y].any() and M["trouserL"][y].any()]
+            cxm = float(np.median([(np.nonzero(M["trouserR"][y])[0].max() + np.nonzero(M["trouserL"][y])[0].min()) / 2 for y in rows_[:30]]))
+        for nm_ in legs:
+            fmin, fmax = np.polyval(lines_[nm_][0], np.arange(H4)), np.polyval(lines_[nm_][1], np.arange(H4)); m_ = M[nm_]
+            for y_ in range(ywaist, y1_):
+                xs_ = np.nonzero(m_[y_])[0]
+                if len(legs) == 1: lo, hi = int(round(fmin[y_])), int(round(fmax[y_]))
+                elif nm_ == "trouserR": lo, hi = int(round(fmin[y_])), int(round(cxm))
+                else: lo, hi = int(round(cxm)), int(round(fmax[y_]))
+                if len(xs_):
+                    if nm_ == "trouserR" or len(legs) == 1: m_[y_, lo:xs_.min() + 1] = True if lo < xs_.min() else m_[y_, lo:xs_.min() + 1]
+                    if nm_ == "trouserL" or len(legs) == 1: m_[y_, xs_.max():hi + 1] = True if hi > xs_.max() else m_[y_, xs_.max():hi + 1]
+                    if y_ < xs_.size and False: pass
+                else: m_[y_, lo:hi + 1] = True
+    if name in ("lean-profile", "compact-profile"): M["trouserR"] = rowfill(M["trouserR"], ywaist, int(hy_.max()) + 3)
     shoes = M["shoeR"] | M.get("shoeL", False)
-    for nm_ in legs: M[nm_] = morphology.closing(M[nm_], morphology.disk(16)) & ~shoes
+    for nm_ in legs: M[nm_] = morphology.closing(M[nm_], morphology.disk(16)) & ~shoes & (core if comp else True)   # compact: the crotch wedge between the legs is not closed
     for nm_ in legs: M[nm_] = largest(M[nm_], 2)
     # ---- no figure pixel may be left without a part (slivers the flood lost): each goes to the nearest part
     from scipy.ndimage import distance_transform_edt
@@ -697,7 +775,8 @@ def measure_x(name, doc):
             if len(xs_): res.append((yy, (xs_.min() + xs_.max()) / 2, xs_.max() - xs_.min()))
         return np.array(res)
     ylow = 2.05 if name == "lean-3q" else crotch - 0.2; hipH = doc["prop"]["hip"]
-    ax_ = {s: axis(M[s], 0.7, ylow) for s in legs}; kk = {s: np.polyfit(ax_[s][:, 0], ax_[s][:, 1], 1) for s in legs}
+    ylows = {s: cfg0.get("ylow", {}).get(s, ylow) for s in legs}   # compact 3/4: the near leg covers the far one from its crotch height down, so the far leg's axis is read only below that
+    ax_ = {s: axis(M[s], 0.7, ylows[s]) for s in legs}; kk = {s: np.polyfit(ax_[s][:, 0], ax_[s][:, 1], 1) for s in legs}
     cxo = float(np.mean([np.polyval(kk[s], hipH) for s in legs]))
     sgn = -1.0 if flip else 1.0
     hh = lambda p: (lambda q: np.stack([sgn * (q[..., 0] - cxo) / hh4, (sole - q[..., 1]) / hh4], -1))(np.asarray(p, float))
@@ -836,7 +915,7 @@ def collapse_point(nm, fr, parts, cfg, o):
         return np.round(o["_hh"](np.array([xm, y * S4 + S4 / 2])), 4).tolist()
     if nm == "jacketL":   # the far half of the jacket goes behind the torso's front edge
         P = np.array(parts["jacketR"]["pts"]); b = band(P, ym); return [round(float(b[:, 0].max()), 4), round(ym, 4)]
-    twin = {"sleeveL": "sleeveR", "handL": "handR", "cuffL": "cuffR", "trouserL": "trouserR"}[nm]
+    twin = {"shoeL": "shoeR", "sleeveL": "sleeveR", "handL": "handR", "cuffL": "cuffR", "trouserL": "trouserR"}[nm]
     P = np.array(parts[twin]["pts"]); b = band(P, ym); return [round(float(b[:, 0].mean()), 4), round(ym, 4)]
 
 def joints_x(o, doc, parts):
@@ -878,7 +957,7 @@ def fit_error(doc, meas, yaw, ykeys=("shoulder", "wrist", "neck")):
     return per
 
 def silhouette_width(parts, y, w=0.06):
-    P = np.vstack([np.array(v["pts"]) for k, v in parts.items() if (k.startswith("jacket") or k.startswith("sleeve")) and not v.get("hidden")]); b = P[np.abs(P[:, 1] - y) < w]
+    P = np.vstack([np.array(v["pts"]) for k, v in parts.items() if (k.startswith("jacket") or k.startswith("vest") or k.startswith("sleeve")) and not v.get("hidden")]); b = P[np.abs(P[:, 1] - y) < w]
     return float(b[:, 0].max() - b[:, 0].min())
 
 def build_view(name, doc, with_lines=True):
@@ -891,19 +970,26 @@ def build_view(name, doc, with_lines=True):
     meas = joints_x(o, doc, o["parts"]); o["_meas"] = meas
     return o, lines
 
+PFX = "lean"
 def yaw_of(name, doc, views):
     """front 0, profile 90, back 180; 3/4 from the shoulder-line width ratio (elliptical torso section: w^2 = (W cos)^2 + (D sin)^2, W from the front, D from the profile)."""
-    if name == "lean-profile": return 90.0
-    if name == "lean-back": return 180.0
-    ysh = doc["prop"]["shoulder"] - 0.3; W = silhouette_width(doc["views"]["front"]["parts"], ysh); D = silhouette_width(views["lean-profile"]["parts"], ysh); w = silhouette_width(views[name]["parts"], ysh)
+    if name == PFX + "-profile": return 90.0
+    if name == PFX + "-back": return 180.0
+    ysh = doc["prop"]["shoulder"] - 0.3; W = silhouette_width(doc["views"]["front"]["parts"], ysh); D = silhouette_width(views[PFX + "-profile"]["parts"], ysh); w = silhouette_width(views[name]["parts"], ysh)
     return round(math.degrees(math.acos(math.sqrt(max(0.0, (w * w - D * D) / (W * W - D * D))))), 1), dict(W=round(W, 3), D=round(D, 3), w=round(w, 3))
 
-LINE_WIN = {   # hand-set WHICH inner lines each view has (windows in crop px at 1x: x0, x1, y0, y1); where they run is measured
+K0 = dict(thr=(0.3, 2.0), minpx=14, nmax=6, edge=3)
+LINE_WIN = {   # (lean + compact) hand-set WHICH inner lines each view has (windows in crop px at 1x: x0, x1, y0, y1); where they run is measured
  "lean-3q": dict(flap=[("jacketR", (40, 62, 143, 153))], ear=(46, 62, 26, 46)),
  "lean-profile": dict(flap=[("jacketR", (62, 80, 143, 153))], ear=(46, 64, 26, 48)),
  "lean-back": dict(seam=((60, 70), (84, 180))),
+ "compact-front": dict(ridges=[("trouserR", (64, 71, 141, 172), "fly", dict(thr=(0.3, 2.0), minpx=20, nmax=4, edge=2)), ("sleeveR", (14, 42, 144, 153), "gather", K0), ("sleeveL", (97, 125, 144, 153), "gather", K0)]),
+ "compact-3q": dict(ridges=[("sleeveR", (22, 48, 144, 153), "gather", K0), ("sleeveL", (98, 122, 144, 153), "gather", K0), ("sleeveL", (100, 118, 112, 134), "crease", K0)], ear=(46, 62, 26, 46)),
+ "compact-profile": dict(ridges=[("sleeveR", (46, 70, 144, 153), "gather", K0)], ear=(50, 66, 24, 46)),
+ "compact-back": dict(ridges=[("sleeveL", (14, 38, 112, 134), "crease", K0), ("sleeveR", (100, 124, 112, 134), "crease", K0), ("sleeveL", (14, 40, 144, 153), "gather", K0), ("sleeveR", (100, 124, 144, 153), "gather", K0)]),
 }
 def curate_lines(o, name, doc):
+    if name.startswith("compact"): return curate_c(o, name)
     ls = lines_x(o); hh = o["_hh"]; spec = LINE_WIN[name]; out = [l for l in ls if len(l["pts"]) >= 3]
     for part, win in spec.get("flap", []):   # pocket flap: closed 4-corner shape from the ridge pixels in a window (min-area rectangle), as in the front
         x0, x1, y0, y1 = [int(v * S4) for v in win]; w = np.zeros(o["_L"].shape, bool); w[y0:y1, x0:x1] = True
@@ -926,11 +1012,43 @@ def curate_lines(o, name, doc):
         out.append({"part": "jacketR", "kind": "seam", "pts": np.round(hh(np.stack([xs_[idx], rows[idx].astype(float)], 1)), 4).tolist()})
     return out
 
+# compact inner lines: the ridge detector finds what is there (pleats, cuff gathers, rib lines, elbow creases); LINE_WIN['compact-*']['ridges'] adds the ones the sheet has but the detector's strict map missed
+# (part, window in crop px at 1x: x0, x1, y0, y1, kind), measured from a looser ridge map inside the window; 'drop' removes detector lines by (part, window of the line's middle).
+def curate_c(o, name):
+    spec = LINE_WIN.get(name, {}); out = [l for l in lines_x(o) if len(l["pts"]) >= 3]; hh4, cxo, sole = o["_hh4"], o["_cxo"], o["_sole"]
+    # what the detector finds and the sheet really has: hand (finger) and shoe (welt) lines, and the long pleat / crease runs down the trousers; the vest, waistband and neck show no lines on this sheet (the detector's hits there are shading at the armholes and the head's shadow)
+    out = [l for l in out if l["part"] not in ("vest", "waistband", "neck") and not (l["part"].startswith("trouser") and len(l["pts"]) < 20)]
+    sg = -1.0 if o.get("_flip") else 1.0
+    def mid(l):   # middle of a line in crop px at 1x (real orientation)
+        pp = np.array(l["pts"]); x = (sg * pp[:, 0] * hh4 + cxo); x = (o["_c4"].shape[1] - 1 - x) if o.get("_flip") else x
+        return (float(np.mean(x)) / S4, float(np.mean(sole - pp[:, 1] * hh4)) / S4)
+    flip = bool(o.get("_flip")); Wp = o["_c4"].shape[1] / S4
+    for i_, l in enumerate(out):   # the pleats start at the waistband: the strict detector loses their top, so each long trouser line is re-read in a window from the waistband down, from the looser ridge map
+        if not l["part"].startswith("trouser"): continue
+        pp = np.array(l["pts"]); xr = sg * pp[:, 0] * hh4 + cxo; xr = ((o["_c4"].shape[1] - 1 - xr) if flip else xr) / S4; yr = (sole - pp[:, 1] * hh4) / S4
+        wr = (xr.min() - 5, xr.max() + 5); wm = (Wp - wr[1], Wp - wr[0]) if flip else wr
+        best = None; span = lambda q_: np.ptp(np.array(q_)[:, 1])
+        for thr_ in ((0.3, 2.0), (0.2, 1.2), (0.15, 0.8)):   # looser until the line reaches the waistband
+            q = ridge_line(o, (wm[0], wm[1], 142.0, yr.max() + 3), l["part"], thr=thr_, minpx=40, nmax=40, edge=2)
+            if q and len(q) >= 3 and (best is None or span(q) > span(best) + 0.05): best = q
+            if best is not None and (sole - np.array(best)[:, 1].max() * hh4) / S4 - 142.0 < 12 and False: break
+        if best and span(best) > span(l["pts"]): out[i_] = dict(l, pts=best)
+    for part, (x0, x1, y0, y1) in spec.get("drop", []):
+        out = [l for l in out if not (l["part"] == part and x0 <= mid(l)[0] <= x1 and y0 <= mid(l)[1] <= y1)]
+    for part, win, kind, kw in spec.get("ridges", []):
+        wx = (o["_c4"].shape[1] / S4 - win[1], o["_c4"].shape[1] / S4 - win[0]) if o.get("_flip") else (win[0], win[1])
+        q = ridge_line(o, (wx[0], wx[1], win[2], win[3]), part, **kw)
+        if q: out.append({"part": part, "pts": q, "kind": kind})
+    if "ear" in spec:   # the ear's rim: an open curve on the head (the ears are not separate shapes in this view)
+        q = ridge_line(o, spec["ear"], "head", thr=(0.3, 2.0), minpx=18, nmax=7, edge=3)
+        if q: out.append({"part": "head", "pts": q, "kind": "ear"})
+    return out
+
 def run_views(doc, outdir_img=None):
     views = {}; lines = {}; res = {}
-    for nm in ("lean-profile", "lean-3q", "lean-back"):
+    for nm in (PFX + "-profile", PFX + "-3q", PFX + "-back"):
         o, ln = build_view(nm, doc); views[nm] = o; lines[nm] = ln
-    for nm in ("lean-3q", "lean-profile", "lean-back"):
+    for nm in (PFX + "-3q", PFX + "-profile", PFX + "-back"):
         o = views[nm]; y = yaw_of(nm, doc, views); info = None
         if isinstance(y, tuple): y, info = y
         pe = fit_error(doc, o["_meas"], y); err, rig, dref, eg = silhouette_error(o, o["parts"])
@@ -938,7 +1056,7 @@ def run_views(doc, outdir_img=None):
     return views, lines, res
 
 
-VIEWKEY = {"lean-3q": "threeQuarter", "lean-profile": "profile", "lean-back": "back"}
+VIEWKEY = {"lean-3q": "threeQuarter", "lean-profile": "profile", "lean-back": "back", "compact-3q": "threeQuarter", "compact-profile": "profile", "compact-back": "back"}
 OVERLAY_JPG = "/mnt/project-files/videos/old-cartoon/crime-base/sheetmeasure-lean-4views.jpg"
 
 def main_views(out_path, jpg=OVERLAY_JPG):
@@ -957,22 +1075,26 @@ def main_views(out_path, jpg=OVERLAY_JPG):
                                      "hidden": [k for k, v in parts.items() if v.get("hidden")]}
     json.dump(doc, open(out_path, "w"), separators=(",", ":")); print("wrote", out_path, os.path.getsize(out_path), "bytes")
     # overlay: front (from the stored parts) + the three measured views, 50 %
-    fo = dict(_c4=load(CFG["lean-front"])[1], _flip=False, _cxo=fr["landmarks"]["x0_px"], _sole=fr["landmarks"]["sole_px"], _hh4=fr["landmarks"]["hh4"])
-    panels = [overlay(fo, fr["parts"], fr["lines"])] + [overlay(views[n], views[n]["parts"], lines[n]) for n in ("lean-3q", "lean-profile", "lean-back")]
+    fo = dict(_c4=load(CFG[PFX + "-front"])[1], _flip=False, _cxo=fr["landmarks"]["x0_px"], _sole=fr["landmarks"]["sole_px"], _hh4=fr["landmarks"]["hh4"])
+    panels = [overlay(fo, fr["parts"], fr["lines"])] + [overlay(views[n], views[n]["parts"], lines[n]) for n in (PFX + "-3q", PFX + "-profile", PFX + "-back")]
     h = max(p.shape[0] for p in panels); pan = [cv2.copyMakeBorder(p, 0, h - p.shape[0], 0, 6, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for p in panels]
     img = cv2.resize(np.hstack(pan), None, fx=0.75, fy=0.75, interpolation=cv2.INTER_AREA)
-    for i, (t, w) in enumerate(zip(("front (step 1)", "three-quarter", "profile", "back"), [p.shape[1] for p in pan])): cv2.putText(img, t, (int(sum(q.shape[1] for q in pan[:i]) * 0.75) + 6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1, cv2.LINE_AA)
+    for i, (t, w) in enumerate(zip((PFX + " front", "three-quarter", "profile", "back"), [p.shape[1] for p in pan])): cv2.putText(img, t, (int(sum(q.shape[1] for q in pan[:i]) * 0.75) + 6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1, cv2.LINE_AA)
     os.makedirs(os.path.dirname(jpg), exist_ok=True); cv2.imwrite(jpg, img, [cv2.IMWRITE_JPEG_QUALITY, 90]); print("overlay", jpg)
+    ff = measure_view(CFG[PFX + "-front"], PFX); ff["_flip"] = False; ferr = silhouette_error(ff, fr["parts"])[0]   # the front's outline error (stored parts vs the sheet), same measure as the other views
+    print("front", json.dumps({"fit": "by construction (the prop is fitted to this view)", "outline": {k: round(v, 2) for k, v in ferr.items()}}))
     for nm in views: print(VIEWKEY[nm], json.dumps({k: res[nm][k] for k in ("yaw", "yaw_info", "fit_mean", "fit_max", "outline")}))
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--cfg", default="lean-front"); ap.add_argument("--out", default=os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets/lean.json")); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--views", action="store_true", help="measure 3/4, profile, back into --out (front kept)")
-    a = ap.parse_args()
-    if a.views: main_views(a.out); return
+    ap = argparse.ArgumentParser(); ap.add_argument("--fig", default="lean", choices=["lean", "compact"], help="which figure row of the sheet (lean: row 1, compact: row 2)"); ap.add_argument("--cfg", default=None); ap.add_argument("--out", default=None); ap.add_argument("--debug", default=None); ap.add_argument("--compare", default=None); ap.add_argument("--views", action="store_true", help="measure 3/4, profile, back into --out (front kept)")
+    a = ap.parse_args(); global PFX; PFX = a.fig
+    a.cfg = a.cfg or (a.fig + "-front"); a.out = a.out or os.path.join(ROOT, "tools/svg2d/lib/crime/cast/sheets/%s.json" % a.fig)
+    if a.views: main_views(a.out, OVERLAY_JPG.replace("lean", a.fig)); return
     if a.compare: compare(a.compare, a.cfg); return
     cfg = CFG[a.cfg]; o = measure_view(cfg, a.cfg.split("-")[0])
     prop, rest = fit_prop(o)
     view = {k: v for k, v in o.items() if not k.startswith("_")}; view["rest"] = rest
+    if cfg.get("fig") == "compact": view["lines"] = curate_c(o, a.cfg)
     doc = json.load(open(a.out)) if os.path.exists(a.out) else {}
     doc.update({"name": a.cfg.split("-")[0], "units": "head heights, origin = floor under the crotch centre line, +y up", "prop": prop})
     doc.setdefault("views", {})[cfg["view"]] = {k: v for k, v in view.items() if k not in ("sheet", "view")}
