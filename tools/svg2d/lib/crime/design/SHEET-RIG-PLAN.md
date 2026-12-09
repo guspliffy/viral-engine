@@ -58,3 +58,10 @@ swaps between them. So:
 3. **Torso, jacket, head and shirt stay bound outlines per view** (small deformations only); hands and shoes are the
    view's rigid shapes on the wrist and foot bones, near and far.
 4. Any pose is first judged in the view the pose sheets use for it.
+
+## Open item for the compact rig (director, 9 Dec)
+
+compact.json's fitted prop puts the hip at 2.78 hh and the knee at 1.56 (lean: 3.23 / 1.77), but on the sheet both
+bases have the same leg length and the same height: the compact's wide pleated trousers hide the crotch gap, so the
+measured "crotch" sits too low. Before rigging compact, refit its hip and knee from the lean's leg ratio scaled by the
+compact's height (hip ~3.19, knee ~1.74), keep its own widths, and re-run its overlay.
