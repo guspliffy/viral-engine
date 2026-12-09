@@ -7,6 +7,7 @@ import cv2, numpy as np, json, sys, os
 SRC = "/mnt/project-files/base-folklore/sheets/kelpie/X1-x4.png"
 PREP = "/mnt/project-files/base-folklore/kelpie-cast/X1-x4-prep.png"
 TOL = 3.2
+GAPS = [(981, 679)]
 BOX = {"index": [30, 170, 480, 450], "pocket": [545, 15, 990, 510], "knife": [1060, 20, 1420, 510],
        "stump": [225, 515, 545, 1005], "cuff": [620, 540, 1440, 1005]}
 if sys.argv[1] == "paper":
@@ -16,13 +17,16 @@ if sys.argv[1] == "paper":
     h, w = im.shape[:2]
     pap = cv2.cvtColor(np.uint8([[[185, 222, 254]]]), cv2.COLOR_BGR2LAB)[0, 0].astype(np.float32)
     near = np.linalg.norm(lab - pap, axis=2) < 14
-    num = cv2.GaussianBlur(np.where(near[..., None], lab, 0).astype(np.float32), (0, 0), 120)
-    den = cv2.GaussianBlur(near.astype(np.float32), (0, 0), 120)[..., None] + 1e-6
+    sm = lambda x: cv2.resize(cv2.GaussianBlur(cv2.resize(x, (w // 8, h // 8), interpolation=cv2.INTER_AREA), (0, 0), 15), (w, h), interpolation=cv2.INTER_LINEAR)
+    num = sm(np.where(near[..., None], lab, 0).astype(np.float32)); den = sm(near.astype(np.float32))[..., None] + 1e-6
     loc = num / den
     cand = (np.linalg.norm(lab - loc, axis=2) < TOL).astype(np.uint8)
     n, lb = cv2.connectedComponents(cand, connectivity=4)
     edge = set(np.unique(np.concatenate([lb[0], lb[-1], lb[:, 0], lb[:, -1]]))) - {0}
     m = np.isin(lb, list(edge))
+    # enclosed paper (the gap between Mama's thumb and finger; sheet px point): the cloth's own cream is as pale as the paper, so only named gaps
+    for (gx, gy) in GAPS:
+        m |= lb == lb[gy * 4, gx * 4]
     m = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0   # the anti-aliased rim next to it is paper-ish too
     m &= np.linalg.norm(lab - loc, axis=2) < TOL * 2.6
     im[m] = (224, 237, 250); os.makedirs(os.path.dirname(PREP), exist_ok=True); cv2.imwrite(PREP, im); print("wrote", PREP, m.mean())
@@ -36,3 +40,11 @@ elif sys.argv[1] == "grid":
         w = int((Y - y0) * s); cv2.line(im, (0, w), (im.shape[1], w), (255, 255, 255) if Y % 100 == 0 else (150, 150, 150), 1)
         if Y % 50 == 0: cv2.putText(im, str(Y), (2, w - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
     cv2.imwrite(sys.argv[3], im); print(im.shape)
+elif sys.argv[1] == "anchors":
+    # hands/anchors.json: each view's wrist point in H units from the traced origin (x right, y up) + the drawing's bbox
+    import gzip
+    here = os.path.dirname(os.path.abspath(__file__)); cfg = json.load(open(os.path.join(here, "hands-seeds.json"))); A = {}
+    for n, V in cfg["views"].items():
+        T = json.load(gzip.open(os.path.join(here, "hands", n + ".json.gz"), "rt"))
+        A[n] = {"anchor": [0, round((T["origin"][1] - V["anchorY"]) / T["Hpx"], 4)], "parts": T["order"]}
+    json.dump(A, open(os.path.join(here, "hands", "anchors.json"), "w"), indent=1); print(A)

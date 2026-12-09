@@ -9,8 +9,8 @@ HP = {"index": 3143, "pocket": 2846, "knife": 3530, "stump": 4296, "cuff": 3084}
 ANCH = {"index": (170, 300), "pocket": (721, 107), "knife": (1201, 269), "stump": (400, 872), "cuff": (1273, 748)}   # sheet px
 V = {
  "index": dict(order=["sleeve", "cuff", "hand"], seeds=dict(
-    sleeve=[(70, 330), (60, 160), (70, 600), (240, 420)], cuff=[(270, 420), (270, 250), (270, 560), (320, 90)],
-    hand=[(600, 300), (900, 150), (700, 450), (650, 550), (480, 350)]), s=2.622),
+    sleeve=[(70, 330), (60, 160), (70, 600)], cuff=[(270, 420), (270, 250), (270, 560), (320, 90)],
+    hand=[(600, 300), (900, 150), (700, 450), (650, 550), (480, 350)]), s=2.622, cut={"hand": [(379, 0), (364, 700)]}),
  "pocket": dict(order=["coat", "buttons", "knife", "pocket", "sleeve", "cuff", "hand"], seeds=dict(
     coat=[(100, 760), (100, 1060), (330, 900), (330, 700), (770, 330), (620, 480), (940, 700), (880, 330), (60, 600), (160, 500)],
     buttons=[(160, 620), (165, 990)],
@@ -37,7 +37,8 @@ cfg = {"sheet": "/mnt/project-files/base-folklore/sheets/kelpie/X1-x4.png", "src
 for n, v in V.items():
     x0, y0, x1, y1 = B[n]; f = 4 / v["s"]
     ax, ay = ANCH[n]
-    cfg["views"][n] = dict(box=B[n], seedScale=4, inkL=30, bgTol=20, Hpx=HP[n], cx=round((ax - x0) * 4), anchorY=round((ay - y0) * 4), freckles=False, lineGrow=1,
-                           order=v["order"], Kdef=5, seeds={k: [[round(px * f), round(py * f)] for px, py in pts] for k, pts in v["seeds"].items()})
+    cut = {k: [[round(px * f), round(py * f)] for px, py in ab] for k, ab in V[n].get("cut", {}).items()}
+    cfg["views"][n] = dict(cut=cut, box=B[n], seedScale=4, inkL=30, bgTol=12, Hpx=HP[n], cx=round((ax - x0) * 4), anchorY=round((ay - y0) * 4), freckles=False, lineGrow=1,
+                           order=v["order"], Kdef=5, K={"knife": 8, "hand": 6}, seeds={k: [[round(px * f), round(py * f)] for px, py in pts] for k, pts in v["seeds"].items()})
 json.dump(cfg, open(os.path.join(HERE, "hands-seeds.json"), "w"), indent=1)
 print("ok", list(cfg["views"]))

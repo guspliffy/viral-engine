@@ -4,6 +4,18 @@
  "srcScale": 4,
  "views": {
   "index": {
+   "cut": {
+    "hand": [
+     [
+      578,
+      0
+     ],
+     [
+      555,
+      1068
+     ]
+    ]
+   },
    "box": [
     30,
     170,
@@ -12,7 +24,7 @@
    ],
    "seedScale": 4,
    "inkL": 30,
-   "bgTol": 20,
+   "bgTol": 12,
    "Hpx": 3143,
    "cx": 560,
    "anchorY": 520,
@@ -24,6 +36,10 @@
     "hand"
    ],
    "Kdef": 5,
+   "K": {
+    "knife": 8,
+    "hand": 6
+   },
    "seeds": {
     "sleeve": [
      [
@@ -37,10 +53,6 @@
      [
       107,
       915
-     ],
-     [
-      366,
-      641
      ]
     ],
     "cuff": [
@@ -86,6 +98,7 @@
    }
   },
   "pocket": {
+   "cut": {},
    "box": [
     545,
     15,
@@ -94,7 +107,7 @@
    ],
    "seedScale": 4,
    "inkL": 30,
-   "bgTol": 20,
+   "bgTol": 12,
    "Hpx": 2846,
    "cx": 704,
    "anchorY": 368,
@@ -110,6 +123,10 @@
     "hand"
    ],
    "Kdef": 5,
+   "K": {
+    "knife": 8,
+    "hand": 6
+   },
    "seeds": {
     "coat": [
      [
@@ -268,6 +285,7 @@
    }
   },
   "knife": {
+   "cut": {},
    "box": [
     1060,
     20,
@@ -276,7 +294,7 @@
    ],
    "seedScale": 4,
    "inkL": 30,
-   "bgTol": 20,
+   "bgTol": 12,
    "Hpx": 3530,
    "cx": 564,
    "anchorY": 996,
@@ -290,6 +308,10 @@
     "hand"
    ],
    "Kdef": 5,
+   "K": {
+    "knife": 8,
+    "hand": 6
+   },
    "seeds": {
     "blade": [
      [
@@ -400,6 +422,7 @@
    }
   },
   "stump": {
+   "cut": {},
    "box": [
     225,
     515,
@@ -408,7 +431,7 @@
    ],
    "seedScale": 4,
    "inkL": 30,
-   "bgTol": 20,
+   "bgTol": 12,
    "Hpx": 4296,
    "cx": 700,
    "anchorY": 1428,
@@ -421,6 +444,10 @@
     "stump"
    ],
    "Kdef": 5,
+   "K": {
+    "knife": 8,
+    "hand": 6
+   },
    "seeds": {
     "sleeve": [
      [
@@ -505,6 +532,7 @@
    }
   },
   "cuff": {
+   "cut": {},
    "box": [
     620,
     540,
@@ -513,7 +541,7 @@
    ],
    "seedScale": 4,
    "inkL": 30,
-   "bgTol": 20,
+   "bgTol": 12,
    "Hpx": 3084,
    "cx": 2612,
    "anchorY": 832,
@@ -527,6 +555,10 @@
     "mamaSleeve"
    ],
    "Kdef": 5,
+   "K": {
+    "knife": 8,
+    "hand": 6
+   },
    "seeds": {
     "calumArm": [
      [
