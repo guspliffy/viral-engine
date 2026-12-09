@@ -32,7 +32,7 @@ const CASES = [
   ["recoil", (t, p) => recoil(t, { t0: 0.2 }, p)],
 ];
 const YAWS = [0, 45, 90], DUR = 4;
-const SHOTS = CASES.flatMap(([id, f]) => YAWS.map((yaw) => ({ id: `${id}@${yaw}`, f, yaw })));
+const SHOTS = CASES.flatMap(([id, f]) => YAWS.map((yaw) => ({ id: `${id}@${yaw}`, f, yaw }))).filter((s) => !process.env.SWEEP_MOVES || new RegExp(process.env.SWEEP_MOVES).test(s.id));   // SWEEP_MOVES=<regex>: only those shots (debugging)
 let t0_ = 0;
 export const TIMELINE = SHOTS.map((s) => { const r = { id: s.id, at: t0_, end: t0_ + DUR, cut: "time" }; t0_ += DUR; return r; });
 export const SUBS = { on: false };
@@ -50,6 +50,7 @@ const LCG = (seed) => { let a = seed >>> 0; return () => { a = (Math.imul(a, 166
 const FIELDS = Object.keys(BODY_RANGE), BASES = ["lean", "compact"];
 const mid = (k) => (BODY_RANGE[k][0] + BODY_RANGE[k][1]) / 2;
 export function bodyList(quick = false) {
+  if (process.env.SWEEP_SPEC) return [{ name: "custom", base: JSON.parse(process.env.SWEEP_SPEC).base ?? "lean", spec: JSON.parse(process.env.SWEEP_SPEC) }];   // SWEEP_SPEC='{"heads":8}': judge this one body (debugging)
   const out = [];
   for (const base of BASES) {
     out.push({ name: `${base}`, base, spec: { base } });
@@ -77,8 +78,10 @@ async function findings(P) {
   return out;
 }
 const baseCache = new Map();
-// a finding is NEW when its (shot, kind, owner) is not on the base's same move AND it is over its limit by more than TOL (the base sits on some limits: a body that tips 1.34 over a 1.33 limit is
-// the same pose, not a new glitch). SIZE kinds (bone length in head heights) are a property of the range, not of a move: counted apart, never failing (the report lists them).
+// a finding is NEW when the body is WORSE than the base on that move: the base's worst overshoot of that kind over all the move's yaws and both limbs is the bar (a camera yaw or the left arm instead of the right is
+// the same 3D pose seen differently, not a new glitch; the base itself sits on some limits, e.g. a kneel's elbow pops at 70 px), and the body is over it by more than TOL (a share of the limit). A kind the base never
+// shows on that move, or one with no number (HAND_SNAP, KNEE_BACK ...) the base does not show, is new as soon as it is over its limit. (9 Dec 2026: was keyed on the exact shot + limb, which called a short body's
+// 67 px kneel pop "new" because the base's 74 px pop was on the other arm.) SIZE kinds (bone length in head heights) are a property of the range, not of a move: counted apart, never failing (the report lists them).
 export const TOL = 0.1, SIZE = /^(LEG_SHORT|LEG_LONG|ARM_SHORT|ARM_LONG)$/;
 const over = (text) => {   // how far past its limit a finding is, as a share of the limit; Infinity when the text has no "(limit ...)"
   const m = /\(limit ([\d.]+)(?:-([\d.]+))?\)/.exec(text), v = /-?[\d.]+/.exec(text.replace(/^\S*\//, ""));
@@ -86,11 +89,23 @@ const over = (text) => {   // how far past its limit a finding is, as a share of
   const x = Math.abs(+v[0]), lo = +m[1], hi = m[2] != null ? +m[2] : lo;
   return x > hi ? (x - hi) / hi : x < lo ? (lo - x) / lo : 0;
 };
+const baseBar = (B) => { const m = new Map(); for (const c of Object.keys(B)) for (const [k, text] of B[c]) { const [id, kind] = k.split("|"), q = `${c}|${id.split("@")[0]}|${kind}`, o = over(text); m.set(q, Math.max(m.get(q) ?? 0, o)); } return m; };
 async function judgeBody(b) {
   const P = b.P ?? bodyOf(b.spec), base = b.base ?? "lean";
   if (!baseCache.has(base)) baseCache.set(base, await findings(PROPS[base]));
-  const F = await findings(P), B = baseCache.get(base), row = { name: b.name, spec: b.spec, clamped: bodyClamps(b.spec), counts: {}, fresh: [], marginal: 0, size: 0 };
-  for (const c of Object.keys(F)) { row.counts[c] = F[c].size; for (const [k, text] of F[c]) { if (B[c].has(k)) continue; if (SIZE.test(k.split("|")[1])) row.size++; else if (over(text) > (/^FOOT_/.test(k.split("|")[1]) ? 1 : TOL)) row.fresh.push(`${c}|${k}|${text}`); else row.marginal++; } }
+  const F = await findings(P), B = baseCache.get(base);
+  if (process.env.SWEEP_DUMP) for (const c of Object.keys(F)) for (const [k, text] of F[c]) console.error(`DUMP ${b.name} ${c}|${k}|${text}`);   // every finding of the body (debugging)
+  const row = { name: b.name, spec: b.spec, clamped: bodyClamps(b.spec), counts: {}, fresh: [], marginal: 0, size: 0 };
+  const bar = baseBar(B);
+  for (const c of Object.keys(F)) {
+    row.counts[c] = F[c].size;
+    for (const [k, text] of F[c]) {
+      const [id, kind] = k.split("|"), q = `${c}|${id.split("@")[0]}|${kind}`, ov = over(text), b0 = bar.get(q);
+      if (SIZE.test(kind)) row.size++;
+      else if (ov > (b0 ?? 0) + (/^FOOT_/.test(kind) ? 1 : TOL)) row.fresh.push(`${c}|${k}|${text}`);
+      else if (!B[c].has(k)) row.marginal++;
+    }
+  }
   row.baseCounts = Object.fromEntries(Object.keys(B).map((c) => [c, B[c].size]));
   return row;
 }
@@ -129,7 +144,7 @@ async function main() {   // not awaited at the top level: the checks import thi
   const jobs = +val("--jobs", 4), rows = [], extra = [...a.filter((x) => x === "--quick"), ...(val("--only") ? ["--only", val("--only")] : [])];
   await Promise.all(Array.from({ length: jobs }, (_, i) => new Promise((res) => {
     const p = spawn("node", [fileURLToPath(import.meta.url), "--worker", `${i}/${jobs}`, ...extra], { stdio: ["ignore", "pipe", "inherit"] }); let buf = "";
-    p.stdout.on("data", (d) => { buf += d; let j; while ((j = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, j); buf = buf.slice(j + 1); try { const r = JSON.parse(l); rows.push(r); console.log(line(r)); const hist = {}; for (const f of r.fresh) { const q = f.split("|")[2]; hist[q] = (hist[q] ?? 0) + 1; } if (r.fresh.length) console.log("    NEW kinds " + JSON.stringify(hist)); for (const f of r.fresh.slice(0, 3)) console.log("    NEW " + f.slice(0, 200)); } catch { console.log(l); } } });
+    p.stdout.on("data", (d) => { buf += d; let j; while ((j = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, j); buf = buf.slice(j + 1); try { const r = JSON.parse(l); rows.push(r); console.log(line(r)); const hist = {}; for (const f of r.fresh) { const q = f.split("|")[2]; hist[q] = (hist[q] ?? 0) + 1; } if (r.fresh.length) console.log("    NEW kinds " + JSON.stringify(hist)); for (const f of r.fresh.slice(0, process.env.SWEEP_ALL ? 999 : 3)) console.log("    NEW " + f.slice(0, 200)); } catch { console.log(l); } } });
     p.on("exit", res);
   })));
   const bad = rows.filter((r) => r.fresh.length);

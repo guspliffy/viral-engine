@@ -8,7 +8,11 @@
 //   FOOT_UP     the toes point up toward the shin (ankle angle under 55 deg), or a planted foot has its toe a third of a foot above the heel
 //   FOOT_BACK   seen side-on, the foot points backwards (heel -> toe against the way the figure faces)
 //   FOOT_OFF    both feet planted and the pelvis more than 0.35 head heights outside them: the body is not over its feet
-//   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only)
+//   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only). The band is the glitch band around the kit's own sets (rest thigh / shin 0.9-1.13). A body whose rest ratio is outside that
+//               (a long-thighed or long-shinned body, bodyOf legSplit) logs `rest` and the band moves with it: a projected ratio is the rest ratio times the foreshortening, so a rest 1.2 leg
+//               seen with its shin toward the camera is 1.2 x 1.2, not a stretched bone. No `rest` (every other rig) or a rest inside 0.9-1.13: the band is exactly 0.75-1.35.
+//               Only judged while both bones are seen (a kit leg logs its true bone lengths `l3`; a bone drawn under 0.8 of its length points at the camera and the ratio would be the view: a
+//               kneeling shin along the floor seen from the front is not a short shin). Rigs with no `l3` are judged as before.
 //   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures)
 //   LEG_POP     a knee or ankle moves more than 60 px between two samples 1/12 s apart in one shot
 // Exit 0 (it warns); the limb gate (limbgate.mjs) makes every finding a decision before a render.
@@ -22,13 +26,20 @@ const f2 = (v) => (Math.round(v * 100) / 100).toString();
 const D = (a, b) => [b[0] - a[0], b[1] - a[1]];
 const angle = (u, v) => { const c = (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(...u) * Math.hypot(...v)) || 1); return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI; };
 
+// the band's centre shift for a rest ratio (see LEG_RATIO above): 1 inside the design band REST_BAND, else rest over the nearest edge of it
+export const REST_BAND = [0.9, 1.13];
+// the pop limit is a jump in px at one scale: a body taller than REF_H (the tallest kit set the limits were tuned on, 7.5 heads) moves its joints proportionally faster at the same timing, so its limit grows with it (logged `H`; never below 1 x)
+export const REF_H = 7.5, popScale = (e) => Math.max(1, (e.H ?? 0) / REF_H);
+export const SEEN_MIN = 0.8;   // a bone drawn under 0.8 of its true length (`l3`, logged by the kit) is turned toward the camera: its ratio to the other bone is the view, not the body
+export const restShift = (rest) => (rest > 0 ? rest / Math.min(REST_BAND[1], Math.max(REST_BAND[0], rest)) : 1);
 // one leg entry -> findings [{ kind, text, v }]
 export function judge(g) {
   const out = [], { hip: H, knee: K, ankle: A, heel, toe, headH } = g, fw = g.fwd ?? [0, 0], side = Math.hypot(fw[0], fw[1]);
   if (!H || !K || !A) return out;
   const th = dist(H, K), sh = dist(K, A);
   if (!g.edge && (g.fore ?? 1) >= 0.999) {
-    if (sh > 1e-6 && (th / sh < RATIO_MIN || th / sh > RATIO_MAX)) out.push({ kind: "LEG_RATIO", text: `thigh/shin ${f2(th / sh)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(th / sh)) });
+    const rs = restShift(g.rest), lo = RATIO_MIN * rs, hi = RATIO_MAX * rs, seen = !g.l3 || Math.min(th / g.l3[0], sh / g.l3[1]) >= SEEN_MIN;
+    if (seen && sh > 1e-6 && (th / sh < lo || th / sh > hi)) out.push({ kind: "LEG_RATIO", text: `thigh/shin ${f2(th / sh)} (limit ${f2(lo)}-${f2(hi)})`, v: Math.abs(Math.log(th / sh / rs)) });
     if (headH && !g.creature) {
       const h = (th + sh) / headH;
       if (h > LONG_HEADS) out.push({ kind: "LEG_LONG", text: `${f2(h)} head heights (limit ${LONG_HEADS})`, v: h });
@@ -65,7 +76,7 @@ export function pairJudge(legs) {
 
 export function popJudge(a, b) {
   const out = [], k = a.k ?? 1;
-  for (const name of ["knee", "ankle"]) if (a[name] && b[name]) { const d = dist(a[name], b[name]) * k; if (d > POP_PX) out.push({ kind: "LEG_POP", text: `${name} moves ${f2(d)} px in 1/12 s (limit ${POP_PX})`, v: d }); }
+  for (const name of ["knee", "ankle"]) if (a[name] && b[name]) { const d = dist(a[name], b[name]) * k, lim = POP_PX * popScale(a); if (d > lim) out.push({ kind: "LEG_POP", text: `${name} moves ${f2(d)} px in 1/12 s (limit ${f2(lim)})`, v: d }); }
   return out;
 }
 

@@ -65,13 +65,14 @@ export function propOf(prop = "adult") {
 //                  `chestDepth` / `bellyDepth` are also stored (and pelvisFront / pelvisBack grow with the depth) for a later body.mjs that draws a separate belly; NOT drawn separately today
 //   posture hunch deg (stoop, absolute)      shoulderRoll deg: the torso has no separate shoulder roll, so it is added to hunch at 0.5 deg per deg (documented mapping)
 //   limbs x on armW and legW (armW / legW: the widths themselves, hh, win over limbs)     neck neckW (absolute, hh)       neckLen neck base - shoulder line (hh)       armSplit ua/fa      legSplit thigh/shin
-//   headSize head size relative to the body (1 = base; >1 = bigger head, child-like): the kit draws the head at 1 hh, so the BODY shrinks by 1/headSize (every base length and width, H too); explicit fields override it
+//   headSize head size relative to the body (1 = base; >1 = bigger head, child-like): the kit draws the head at 1 hh, so the BODY shrinks by 1/headSize (every base length and width, H too, but NOT the hand and foot: a hand is about a face
+//     long at any age, and handcheck's HAND_SIZE wants >= 0.45 head heights); explicit fields override it
 // Joint heights derive from H and the shares: hip = legs H, knee = ankle + shin (thigh/shin = legSplit, default the base's ratio), shoulder = torso H (never closer than 1.05 hh + neckLen under the top:
 // head - neck >= 0.55), neck = shoulder + neckLen, head = H - 0.5 (the base's offset). Same spec -> the same frozen object (memo by a key of the clamped, rounded inputs). bodyOf({}) = the lean base.
 export const BODY_RANGE = {
   heads: [6.0, 8.0], legs: [0.48, 0.54], torso: [0.8, 0.86], shoulders: [0.82, 1.1], waist: [0.55, 0.82], hips: [0.9, 1.0], arms: [0.9, 1.05], hands: [0.95, 1.15], feet: [0.8, 1.1],
   belly: [0.4, 1.2], chest: [0.4, 1.2], posture: [-3, 3], shoulderRoll: [0, 4], limbs: [0.85, 1.2], armW: [0.28, 0.5], legW: [0.5, 0.7], neck: [0.28, 0.42], neckLen: [0.12, 0.3], armSplit: [1.1, 1.2], legSplit: [1.0, 1.12], headSize: [0.97, 1.1],
-};
+};   // 9 Dec 2026: UNCHANGED from the first sweep; the goal ranges (heads 4.2-8.5 ... headSize .9-1.25) are NOT proven: see the sweep notes in the commit / report
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const BODY_MEMO = new Map();
 export function bodyOf(spec = {}) {
@@ -96,8 +97,8 @@ export function bodyOf(spec = {}) {
   const arm = (B.ua + B.fa) * g * (S.arms ?? 1), aRatio = S.armSplit ?? B.ua / B.fa, lm = S.limbs ?? 1;
   const hw = S.waist ?? B.hw * f, d0 = B.torsoDepth * f, td = has("chest") && has("belly") ? Math.max(S.chest, S.belly) : S.belly ?? S.chest ?? d0;
   const P = {
-    H, hip, knee, ankle, shoulder, neck: shoulder + neckLen, head: H - (B.H - B.head), sw: S.shoulders ?? B.sw * f, hw,
-    ua: arm * aRatio / (1 + aRatio), fa: arm / (1 + aRatio), hand: B.hand * f * (S.hands ?? 1), foot: B.foot * f * (S.feet ?? 1),
+    u: H / B.H, H, hip, knee, ankle, shoulder, neck: shoulder + neckLen, head: H - (B.H - B.head), sw: S.shoulders ?? B.sw * f, hw,
+    ua: arm * aRatio / (1 + aRatio), fa: arm / (1 + aRatio), hand: B.hand * (S.hands ?? 1), foot: B.foot * (S.feet ?? 1),
     hunch: (S.posture ?? B.hunch) + 0.5 * (S.shoulderRoll ?? 0), armW: S.armW ?? B.armW * f * lm, legW: S.legW ?? B.legW * f * lm, neckW: S.neck ?? B.neckW * f, torsoDepth: td,
   };
   if (has("hips")) P.hipX = (hw * 0.95 + 0.03) * S.hips - 0.03 - P.legW * 0.44;

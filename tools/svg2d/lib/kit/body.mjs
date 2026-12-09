@@ -149,7 +149,7 @@ export function drawFigure(ch, pose, at) {
     // legcheck / limb gate (crime base, 4 Dec 2026): every kit leg is logged in px. fwd = the screen direction the figure faces (figure +z
     // through the yaw projection, rolled by at.rot), as long as the leg's bend plane faces the camera (|sin yaw|); [0, 0] seen front or back.
     { const fr = rotv(sv, 0), side = Math.abs(sv), fl = Math.hypot(fr[0], fr[1]) || 1;
-      logLeg({ owner: `${owner}.${S}`, fig: String(owner), hip, knee: kn, ankle: an, heel, toe, k: 1, headH: k, fwd: [+(fr[0] / fl * side).toFixed(3), +(fr[1] / fl * side).toFixed(3)], fore: 1, planted, ...(supported ? {} : { pelvis: xy(Jp.pelvis) }) }); }
+      logLeg({ owner: `${owner}.${S}`, fig: String(owner), hip, knee: kn, ankle: an, heel, toe, k: 1, headH: k, fwd: [+(fr[0] / fl * side).toFixed(3), +(fr[1] / fl * side).toFixed(3)], fore: 1, H: P.H, rest: +(P.thigh / P.shin).toFixed(4), l3: [+(P.thigh * k).toFixed(2), +(P.shin * k).toFixed(2)], planted, ...(supported ? {} : { pelvis: xy(Jp.pelvis) }) }); }
     if (at.floor) logFoot({ owner: `${owner}.${S}`, at: [Jp["ball" + S][0], Jp["ball" + S][1] - Jp["ball" + S][2] * k * (at.dz ?? 0)], planted, on: ft.on ?? at.floor.id });
   }
   // knees and palms that touch the floor (or a ledge): pose.contacts.{kneeL, kneeR, handL, handR} = { p: [x, y, z] the contact point, planted, on }
@@ -203,7 +203,7 @@ export function drawFigure(ch, pose, at) {
     const dep = (Jp["shoulder" + S][2] + Jp["elbow" + S][2] + Jp["wrist" + S][2]) / 3 + 0.35;
     put(dep, s);
     const trueLen = (P.ua + P.fa) * k, fore = Math.min(1, (l1 + l2) / trueLen);
-    logArm({ owner: own, shoulder: sh, elbow: el, wrist: wr_, k: 1, headH: ctxHeadH, headW: 0.8 * k, handLen: P.hand * k, sleeveW: aw, cuff, glove, midX: che[0], side: Math.abs(sY) > 0.85, fore: Math.round(fore * 1e3) / 1e3, holding: h.pose === "hold" || (h.holds != null), under: dep < Jp.waist[2] });
+    logArm({ owner: own, shoulder: sh, elbow: el, wrist: wr_, k: 1, headH: ctxHeadH, headW: 0.8 * k, handLen: P.hand * k, sleeveW: aw, cuff, glove, midX: che[0], side: Math.abs(sY) > 0.85, fore: Math.round(fore * 1e3) / 1e3, H: P.H, rest: +(P.ua / P.fa).toFixed(4), l3: [+(P.ua * k).toFixed(2), +(P.fa * k).toFixed(2)], holding: h.pose === "hold" || (h.holds != null), under: dep < Jp.waist[2] });
   }
 
   parts.sort((a, b) => a.d - b.d || a.o - b.o);

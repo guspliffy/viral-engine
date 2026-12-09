@@ -7,7 +7,9 @@
 // (shoulder -> elbow -> wrist, like crime-setagaya.mjs ARM()) calls logArm() once per arm (fields in limbs.mjs). A lib that draws
 // arms and never calls logArm is listed in the summary: that lib is NOT judged. Sizes are the arm's own units times its k = screen px.
 // Findings (one line per shot + kind + arm; the sample times are the range; thresholds are the constants below):
-//   ARM_RATIO  upper arm / forearm outside 0.75-1.33
+//   ARM_RATIO  upper arm / forearm outside 0.75-1.33. Same rule as legcheck LEG_RATIO: a body whose rest ratio (logged `rest`) is outside the kit sets' band 0.9-1.13 (bodyOf armSplit) moves the band
+//              with it (projected ratio = rest ratio x foreshortening); no `rest`, or inside the band: exactly 0.75-1.33. Only judged while both bones are seen: a kit arm logs its true bone lengths `l3`,
+//              and a bone drawn under 0.8 of its length points at the camera (the ratio would be the view; legcheck explains)
 //   ARM_LONG / ARM_SHORT  upper + forearm over 3.1 or under 1.9 head heights (only when the head height is known, arm not foreshortened)
 //   ELBOW_UP   the elbow above the shoulder while the wrist is below it
 //   CROSS      the forearm or sleeve over the torso midline by more than 0.35 head widths, the hand not holding a prop at the chest
@@ -23,12 +25,18 @@ export const RATIO_MIN = 0.75, RATIO_MAX = 1.33, LONG_HEADS = 3.1, SHORT_HEADS =
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
+export const REST_BAND = [0.9, 1.13];
+// the pop limit is a jump in px at one scale: a body taller than REF_H (the tallest kit set the limits were tuned on, 7.5 heads) moves its joints proportionally faster at the same timing, so its limit grows with it (logged `H`; never below 1 x)
+export const REF_H = 7.5, popScale = (e) => Math.max(1, (e.H ?? 0) / REF_H);
+export const SEEN_MIN = 0.8;   // a bone drawn under 0.8 of its true length (`l3`, logged by the kit) is turned toward the camera: its ratio to the other bone is the view, not the body
+export const restShift = (rest) => (rest > 0 ? rest / Math.min(REST_BAND[1], Math.max(REST_BAND[0], rest)) : 1);
 // one arm entry -> findings [{ kind, text }]
 export function judge(a) {
   const out = [], { shoulder: S, elbow: E, wrist: W, headH, k = 1 } = a;
   if (E && !a.edge) {
     const ua = dist(S, E), fa = dist(E, W);
-    if (fa > 1e-6 && (ua / fa < RATIO_MIN || ua / fa > RATIO_MAX)) out.push({ kind: "ARM_RATIO", text: `upper/forearm ${f2(ua / fa)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(ua / fa)) });
+    const rs = restShift(a.rest), lo = RATIO_MIN * rs, hi = RATIO_MAX * rs, seen = !a.l3 || Math.min(ua / a.l3[0], fa / a.l3[1]) >= SEEN_MIN;
+    if (seen && fa > 1e-6 && (ua / fa < lo || ua / fa > hi)) out.push({ kind: "ARM_RATIO", text: `upper/forearm ${f2(ua / fa)} (limit ${f2(lo)}-${f2(hi)})`, v: Math.abs(Math.log(ua / fa / rs)) });
     if (headH && (a.fore ?? 1) >= 0.999) {
       const h = (ua + fa) / headH;
       if (h > LONG_HEADS) out.push({ kind: "ARM_LONG", text: `${f2(h)} head heights (limit ${LONG_HEADS})`, v: h });
@@ -58,7 +66,7 @@ const ua2 = (S, E, W) => dist(S, E) + dist(E, W);
 // the same arm in two samples 1/12 s apart -> ARM_POP findings
 export function popJudge(a, b) {
   const out = [], k = a.k ?? 1;
-  for (const [name, i] of [["elbow", "elbow"], ["wrist", "wrist"]]) if (a[i] && b[i]) { const d = dist(a[i], b[i]) * k; if (d > POP_PX) out.push({ kind: "ARM_POP", text: `${name} moves ${f2(d)} px in 1/12 s (limit ${POP_PX})`, v: d }); }
+  for (const [name, i] of [["elbow", "elbow"], ["wrist", "wrist"]]) if (a[i] && b[i]) { const d = dist(a[i], b[i]) * k, lim = POP_PX * popScale(a); if (d > lim) out.push({ kind: "ARM_POP", text: `${name} moves ${f2(d)} px in 1/12 s (limit ${f2(lim)})`, v: d }); }
   return out;
 }
 

@@ -27,6 +27,8 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const JOIN_PX = 12, JOIN_HANDS = 0.2, EDGE_ARM = 0.5, SIZE_MIN = 0.45, SIZE_MAX = 1.2, BEND_DEG = 80, FACE_IN = 0.85;
+// the fingertip pop limit grows with a body taller than REF_H (7.5 heads, the tallest set it was tuned on): same timing, longer limbs, faster joints (legcheck.mjs)
+export const REF_H = 7.5, popScale = (e) => Math.max(1, (e.H ?? 0) / REF_H);
 export const POP_PX = 70, TURN_DEG = 70, SNAP_PX = 35, POP_DT = 1 / 12;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
@@ -102,8 +104,8 @@ export function judge(hand, arms = [], heads = [], w = 1080, h = 1920) {
 
 // the same hand in two draws 1/12 s apart -> HAND_POP / HAND_SNAP
 export function popJudge(a, b) {
-  const out = [], d = dist(a.T, b.T), tr = a.len > 0 && b.len > 0 ? turn(angOf(a.W, a.T), angOf(b.W, b.T)) : 0;
-  if (d > POP_PX) out.push({ kind: "HAND_POP", text: `fingertip moves ${f2(d)} px in 1/12 s (limit ${POP_PX})`, v: d });
+  const out = [], d = dist(a.T, b.T), lim = POP_PX * popScale(a), tr = a.len > 0 && b.len > 0 ? turn(angOf(a.W, a.T), angOf(b.W, b.T)) : 0;
+  if (d > lim) out.push({ kind: "HAND_POP", text: `fingertip moves ${f2(d)} px in 1/12 s (limit ${f2(lim)})`, v: d });
   else if (tr > TURN_DEG) out.push({ kind: "HAND_POP", text: `hand turns ${f2(tr)} deg in 1/12 s (limit ${TURN_DEG})`, v: tr });
   if (a.pose && b.pose && a.pose !== b.pose && d > SNAP_PX) out.push({ kind: "HAND_SNAP", text: `pose ${a.pose} -> ${b.pose} while the fingertip moves ${f2(d)} px in 1/12 s (a swap, not a grab)`, v: d });
   return out;
@@ -114,7 +116,8 @@ function logsAt(S, t) {
   globalThis.__HANDLOG = []; globalThis.__ARMLOG = []; globalThis.__HEADLOG = [];
   S.draw(t);
   const seen = {}, hands = new Map();
-  for (const e of globalThis.__HANDLOG) { const o = e.owner ?? "hand", n = seen[o] = (seen[o] ?? -1) + 1; hands.set(`${o}#${n}`, handPx(e)); }
+  const bodyH = new Map(globalThis.__ARMLOG.map((a) => [a.owner, a.H]));   // the arm's logged body height (the hand joins its arm by owner)
+  for (const e of globalThis.__HANDLOG) { const o = e.owner ?? "hand", n = seen[o] = (seen[o] ?? -1) + 1; hands.set(`${o}#${n}`, { ...handPx(e), H: bodyH.get(e.owner) }); }
   const arms = globalThis.__ARMLOG.map(armPx), heads = globalThis.__HEADLOG.map(headPx);
   globalThis.__HANDLOG = globalThis.__ARMLOG = globalThis.__HEADLOG = null;
   return { hands, arms, heads, count: seen };
