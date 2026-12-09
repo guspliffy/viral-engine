@@ -49,7 +49,8 @@ function row(title, list, H, cell) {
     g += boykOn({ x: X, y: fy, H, id: "b" + log.length, ...o, pose: { ground: true, ...(o.pose ?? {}) } }) + label(t, X - cell / 2 + 4, fy + 24, 14); X += cell; }
   g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 40; g += line(Y);
 }
-const S3 = { colors: { cap: "#c9922e", jumper: "#36575b" } }, S5 = { colors: { jumper: "#2f3558" }, body: { w: 1.15, h: 1.1 } }, S7 = { colors: { cap: "#9b5a2c", jumper: "#56627a" }, body: { w: 1.1, h: 0.92 } };
+const jc = (c) => ({ jumper: c, sleeve: c, collar: c });   // her jumper, sleeves and rib collar are three parts
+const S3 = { colors: { cap: "#c9922e", ...jc("#36575b") } }, S5 = { colors: jc("#2f3558"), body: { w: 1.15, h: 1.1 } }, S7 = { colors: { cap: "#9b5a2c", ...jc("#56627a") }, body: { w: 1.1, h: 0.92 } };
 row("The boy on Isla's body, her four views (head K swapped in; her green jumper, her seat-3 and seat-5 and seat-7 recolours at the right)", [
   ["front", { view: "front" }], ["tq", { view: "tq" }], ["profile", { view: "profile" }], ["back", { view: "back" }],
   ["tq seat 3", { view: "tq", look: S3 }], ["tq seat 5 big boy", { view: "tq", look: S5 }], ["front seat 7", { view: "front", look: S7 }], ["profile seat 3", { view: "profile", look: S3 }]], 66, 215);
