@@ -25,8 +25,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const DEPTH = { sky: 0.8, wall: 0.9, mid: 1.0, front: 1.08 };
 const DQ = [[784, 408], [923, 328], [923, 986], [783, 921]], WOPEN = 0.16, NDOOR = 40;
 const PANES = [[391.5, 366.5, 485, 446], [391.5, 461.5, 485, 543], [391.5, 560, 485, 641.5], [501.5, 366.5, 593, 446], [501.5, 461.5, 593, 543], [501.5, 560, 593, 641.5]];
-import { readFileSync } from "node:fs";
-const LJ = JSON.parse(readFileSync(`${D}/layers.json`));
+import { readFileSync, existsSync } from "node:fs";
+const LJ = existsSync(`${D}/layers.json`) ? JSON.parse(readFileSync(`${D}/layers.json`)) : { door: { n: 0 } };   // the farm has no /mnt: importing the camera helpers must still work
 const DOOR = LJ.door;
 
 // ---- camera
