@@ -1181,7 +1181,7 @@ def hd_auto(lab, fg, ycut_px, S=4):
     ink = int(np.argmin(cen[:, 0]))
     hairc = [i for i in range(8) if i != ink and cen[i][0] < 112 and cen[i][1] < 141.5 and cen[i][2] < 148]
     hair = max(hairc, key=cnt)
-    return lbl, cen, dict(skin=skin, shade=shade, ink=ink, hair=hair)
+    return lbl, cen, dict(skin=skin, shade=shade, ink=ink, hair=hair, hairs=[i for i in hairc if i != skin and (cnt(i) > 0.15 * cnt(hair))])   # hairs: every hair-toned cluster (the mid and the dark band of the hair, e.g. the Teller's back hair bottom), not only the biggest
 
 
 HEADS = {
@@ -1201,7 +1201,7 @@ def hd_head(png, box, ycut, S=4, ear=None, close=False, multi=False):
     c4, lab, fg = hd_prep(png, box); lbl, cen, role = hd_auto(lab, fg, (ycut - box[1]) * S)
     x0, y0 = box[0], box[1]; H, W = fg.shape; r, lw4, dt, _ = ridge_offset(lab, fg)
     yy = np.arange(H)[:, None] * np.ones((1, W)); cut = yy < (ycut - y0) * S
-    ink = lbl == role["ink"]; hairc = lbl == role["hair"]; skin = (lbl == role["skin"]) | (lbl == role["shade"])
+    ink = lbl == role["ink"]; hairc = np.isin(lbl, role["hairs"]); skin = (lbl == role["skin"]) | (lbl == role["shade"])
     hm = morphology.opening((hairc | ink) & cut, morphology.disk(6)); lb = measure.label(hm, connectivity=1)
     sizes = np.bincount(lb.ravel()); sizes[0] = 0; hm = np.isin(lb, [j for j in range(1, len(sizes)) if sizes[j] >= (0.2 if multi else 1.0) * sizes.max()])
     hm = morphology.remove_small_holes(morphology.closing(hm, morphology.disk(3)), 300)
@@ -1359,6 +1359,56 @@ def hd_cyl(pts, xa3, yaw3, R, xa_v, yaw_v):
     p[..., 0] = xa_v + R * np.sin(ph + np.radians(yaw_v)); return p, bool(np.any(np.degrees(ph) + yaw_v > 95))
 FEATS = ("browN", "browF", "eyeN", "eyeF", "lidN", "lidF", "nose", "mouth", "mouthOpen", "cheekLine")
 
+def hd_face_opening(h, hh4, N=48, NL=24):
+    """front view: where the hair meets the face. The face skin (filled, eyes and brows closed) up to the lowest row where hair touches it -> closed shape N, its points flagged adjHair where it touches hair; hairline = the longest run of touching points (forehead + both temples), an open polyline NL left to right"""
+    fc = h["face"] | (h["skin"] & ~h["hair"]); fm = binary_fill_holes(morphology.closing(fc, morphology.disk(max(2, int(0.14 * hh4))))); lb = measure.label(fm, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0; fm = lb == int(np.argmax(sz))
+    fm = morphology.opening(fm & ~h["hair"], morphology.disk(max(2, int(0.05 * hh4)))); lb = measure.label(fm, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0; fm = lb == int(np.argmax(sz))   # eyes, brows and the nose line bridged by the closing; the hair stroke stays out
+    near = morphology.dilation(h["hair"], morphology.disk(max(2, int(2.5 * h["r"]))))
+    ys = np.nonzero(fm & near)[0]
+    if len(ys) < 30: return None
+    ycut = int(np.percentile(ys, 99.5)); fm = fm.copy(); fm[ycut + 1:] = False
+    raw = mask_contour(fm, 2.0)
+    if raw is None or len(raw) < 12: return None
+    pts, fl = fit_closed(raw, N, sigma=0.02 * hh4, win=max(5, int(0.024 * hh4)), thr=999)
+    dt = cv2.distanceTransform((~near).astype(np.uint8), cv2.DIST_L2, 5); tch = lambda q: bool(dt[min(max(int(q[1]), 0), dt.shape[0] - 1), min(max(int(q[0]), 0), dt.shape[1] - 1)] < 1.5)
+    adj = [tch(q) for q in pts]
+    dense = uniform(np.asarray(raw, float), 1.0); df = np.array([tch(q) for q in dense]); n = len(dense)
+    best = (0, 0)
+    for st in range(n):   # longest cyclic run of touching points
+        if df[st] and not df[st - 1]:
+            L = 0
+            while L < n and df[(st + L) % n]: L += 1
+            if L > best[0]: best = (L, st)
+    L, st = best
+    if L < 10: return None
+    run = dense[[(st + i) % n for i in range(L)]]; run = gsmooth(run, 0.02 * hh4, closed=False)
+    if run[0, 0] > run[-1, 0]: run = run[::-1]
+    sg = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(run, axis=0).T))]); t = np.linspace(0, sg[-1], NL)
+    return dict(pts=pts, adj=adj, ycut=ycut, hairline=np.stack([np.interp(t, sg, run[:, 0]), np.interp(t, sg, run[:, 1])], 1))
+
+def hd_meas_face(h, hh4):
+    """what the small turnaround head itself shows (4x crop px): eye line y (dark blobs, brows excluded), brow y, mouth y (the lip line), nose tip and the face's facing-side silhouette (profile: x extent per row, nose tip / lips / chin); None when not found"""
+    face = h["face"]; ys, xs = np.nonzero(face)
+    if len(ys) < 100: return {}
+    y0, y1 = ys.min(), ys.max(); fh = y1 - y0; lab = h["lab"]; L = cv2.GaussianBlur(lab[..., 0], (0, 0), 1.0); sk = float(np.median(L[face])); hull = cv2.fillConvexPoly(np.zeros(face.shape, np.uint8), cv2.convexHull(np.stack([xs, ys], 1).astype(np.int32)), 1).astype(bool)
+    dk = (L < sk - 45) & hull & ~morphology.dilation(h["hair"], morphology.disk(3)); dk = morphology.opening(dk, morphology.disk(2)); lb = measure.label(dk, connectivity=1); out = {}
+    blobs = []
+    for j in range(1, lb.max() + 1):
+        yy, xx = np.nonzero(lb == j)
+        if len(yy) > 0.0035 * hh4 ** 2: blobs.append((float(yy.mean()), float(xx.mean()), len(yy), float(xx.max() - xx.min()), float(yy.max() - yy.min())))
+    eyes = sorted([b for b in blobs if y0 + 0.2 * fh < b[0] < y0 + 0.55 * fh], key=lambda b: -b[2])
+    if eyes:   # the eye line: the lowest of the two big dark blobs in the upper-middle face (brows sit above the eyes); in a profile one eye
+        top = eyes[:2] if len(eyes) > 1 else eyes; out["eye"] = float(np.mean([b[0] for b in sorted(top, key=lambda b: b[0])[-2:] if True][-1:] if len(top) < 2 else [max(b[0] for b in top)]))
+    mo = sorted([b for b in blobs if y0 + 0.62 * fh < b[0] < y0 + 0.95 * fh and b[3] > 0.1 * hh4], key=lambda b: -b[2])
+    if mo: out["mouth"] = mo[0][0]
+    br = sorted([b for b in blobs if y0 + 0.08 * fh < b[0] < out.get("eye", y0 + 0.5 * fh) - 0.02 * hh4 and b[3] > 0.1 * hh4], key=lambda b: -b[2])
+    if br: out["brow"] = br[0][0]
+    # facing side silhouette per row (right-most face pixel), for the profile
+    rows = np.arange(y0, y1 + 1); xr = np.array([np.nonzero(face[y])[0].max() if face[y].any() else -1 for y in rows], float)
+    out["sil"] = np.stack([xr, rows.astype(float)], 1)[xr >= 0]; out["face_box"] = (float(xs.min()), float(y0), float(xs.max()), float(y1))
+    return out
+
+ACCDBG = {}
 def measure_heads(nm):
     cfg = HEADS[nm]; base = json.load(open(os.path.join(SHEETS, cfg["base"] + ".json"))); BV = base["views"]
     heads = {v: hd_head(cfg["png"], b, yc, ear=e, multi=(v == "front")) for v, (b, yc, e) in cfg["turn"].items()}; s, reg = hd_reg(nm, heads, base); hh4t = 4 * s
@@ -1377,11 +1427,11 @@ def measure_heads(nm):
         ear = cfg["turn"][v][2]
         if v == "threeQuarter": ear_px = np.array([(A(cfg["lm"]["ear"], cfg["off"])[0] - src["box"][0]) * 4, (A(cfg["lm"]["ear"], cfg["off"])[1] - src["box"][1]) * 4]); ear_abs = A(cfg["lm"]["ear"], cfg["off"])
         else: ear_abs = ear
-        hs, pts, fl, adj = hd_silh(src, hh4, rowfill=(v == "front")); hp = hd_hair_parts(src, hh4, hs, ear_abs if ear_abs else None); P = {}
+        hs, pts, fl, adj = hd_silh(src, hh4); hp = hd_hair_parts(src, hh4, hs, ear_abs if ear_abs else None); P = {}
         P["hair"] = dict(**hd_shape(pts, T, src["box"], fl), adjSkin=adj, fill=cols["hair"], dark=cols["hairDark"], z=11, n=len(pts))
-        if v == "front": 
-            hole = hd_closed_shape(src["hole"], 48, 0.02 * hh4, thr=999) if src["hole"].sum() > 0.02 * hh4 ** 2 else None
-            if hole: P["hair"]["faceOpening"] = hd_shape(hole[0], T, src["box"])
+        if v == "front":
+            fo = hd_face_opening(src, hh4)
+            if fo: P["hair"]["faceOpening"] = dict(**hd_shape(fo["pts"], T, src["box"]), adjHair=fo["adj"], n=len(fo["pts"]), cutY=round(float(T(np.array([[0.0, fo["ycut"]]]), src["box"])[0, 1]), 4), src="measured: skin region between the hair's inner edge (forehead, temples, sides), cut straight at the lowest row where the hair touches the face"); P["hair"]["hairline"] = rd(T(fo["hairline"], src["box"]))
         errs[v] = dict(hair=hd_edge_err(hd_raster(pts, hs.shape), hs, hh4))
         if hp["hf"] is not None:
             q = hd_closed_shape(hp["hf"], 48, 0.02 * hh4, thr=999)
@@ -1423,6 +1473,19 @@ def measure_heads(nm):
             if hf_: hid.append(key)
         o["shade"] = [hd_cyl(q, xa3, yaw3, R, xav, yv)[0] for q in N3["shade"]]
         doc["views"][v]["parts"]["features"] = dict(pack(o), derived=True, hiddenKeys=hid, rule="cylinder: x' = xAxis + R sin(asin((x - xAxis3q) / R) - yaw3q + yawView), R=%.3f hh (max of the base head half width and 1.05 x the widest feature offset), yaw3q=%.1f deg (the base rig's 3q node), y kept; features with azimuth > 95 deg are hidden" % (R, yaw3), irisColour=cols["hairDark"])
+    # ---- check the derived front / profile features against the turnaround heads (eye line, brow line, mouth height; the profile's facing-side silhouette is measured); residual = derived - measured, in hh (+y up)
+    for v in ("front", "profile"):
+        mf = hd_meas_face(heads[v], hh4t); T0v = hd_to_hh(reg[v]); fe = doc["views"][v]["parts"]["features"]; prov = {}
+        yv = lambda yy: float(T0v(np.array([[0.0, yy]]), heads[v]["box"])[0, 1]); ymean = lambda keys: float(np.mean([np.asarray(fe[k])[..., 1].mean() for k in keys if k in fe and k not in fe.get("hiddenKeys", [])] or [np.nan]))
+        for name, keys, mk in (("eyeLine", ("eyeN", "eyeF"), "eye"), ("browLine", ("browN", "browF"), "brow"), ("mouthHeight", ("mouth",), "mouth")):
+            d = ymean(keys); m = yv(mf[mk]) if mk in mf else None
+            prov[name] = dict(src="derived (cylinder turn of the 3q close-up)", derived=round(d, 4), measured=None if m is None else round(m, 4), residual=None if m is None else round(d - m, 4), note="turnaround head blob found" if m is not None else "no clean blob in the turnaround head")
+        sil = mf.get("sil")
+        if v == "profile" and sil is not None and len(sil) > 20:
+            q = gsmooth(sil, 0.012 * hh4t, closed=False); sg = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q, axis=0).T))]); t = np.linspace(0, sg[-1], 24); q = np.stack([np.interp(t, sg, q[:, 0]), np.interp(t, sg, q[:, 1])], 1)
+            doc["views"][v]["parts"]["faceSilhouette"] = dict(pts=rd(T0v(q, heads[v]["box"])), n=24, src="measured: facing-side extent of the turnaround face (forehead to chin: nose, lips, chin), open polyline top to bottom")
+            ptip = int(np.argmax(q[:, 0])); prov["noseTip"] = dict(src="measured", at=rd(T0v(q[ptip][None], heads[v]["box"])[0]))
+        fe["provenance"] = prov
     doc["views"]["back"]["parts"]["features"] = dict(none=True)
     for e in ("neutral", "amused", "concerned", "speaking"):
         d = {"src": "close-up %s, same registration as the 3q node" % e}
@@ -1433,8 +1496,154 @@ def measure_heads(nm):
             if np.asarray(a).shape == np.asarray(b_).shape: d[key] = rd(np.asarray(a) - np.asarray(b_))
             else: d[key] = dict(pts=rd(a))
         doc["expressions"][e] = d
+    acc = acc_measure(nm, doc); ACCDBG[nm] = acc
+    for v, o in acc.items():
+        doc["views"][v]["parts"]["accessories"] = dict(o["parts"], tipSrc=o["stat"]["tips"], src="turnaround view: colour classes in Lab, contour -> fixed counts (collar 60, tieKnot 14, tieBlade 28, tieShade 16, neckline 24 per side, lines 10); hidden = true: all points at one place")
+        pc = o["parts"]["collar"]; Bp = BV[v]["parts"]; sh_ = Bp.get("shirt", {}).get("pts")
+        if not pc.get("hidden") and sh_: o["parts"]["collar"]["baseCheck"] = dict(collarTopY=round(min(p_[1] for p_ in pc["pts"]), 4), baseShirtTopY=round(max(p_[1] for p_ in sh_), 4), residual=round(min(p_[1] for p_ in pc["pts"]) - max(p_[1] for p_ in sh_), 4) if False else round(max(p_[1] for p_ in pc["pts"]) - max(p_[1] for p_ in sh_), 4), note="top of the collar vs the base body's shirt top (hh)")
     doc["colours"] = cols; doc["registration"]["expressionShiftPx"] = {e: [round(x, 2) for x in v] for e, v in SH.items()}
     return doc, panels, FE, cl, (k, t), cfg
+
+# ---- accessories (3 Dec/9 Dec): shirt or blouse collar, tie, jacket or vest neckline, earring studs: from the turnaround views (full length of the tie), colour classes in Lab (cv2 8 bit), seeds hand-set in sheet px (the only hand-set numbers),
+#  shapes = contour of the class region -> fixed N; registered with the head's per-view registration (reg), so they sit on the base body (lean for the Talker, compact for the Teller).
+ACC = {
+ "talker": dict(png="ref-C-talker-sheet.png", kind="tie", views={
+   "front":        dict(box=(255, 118, 345, 205), cx=299.5, cream=[(293, 155), (310, 155)], tie=(300, 161), jacket=[(269, 161), (329, 161)], tips=[(293, 146), (311, 146)], skin=(300, 126)),
+   "threeQuarter": dict(box=(555, 118, 645, 205), cx=608.0, cream=[(602, 147), (621, 155)], tie=(616, 161), jacket=[(579, 165), (636, 165)], tips=[(608, 147), (620, 145)], skin=(603, 126)),
+   "profile":      dict(box=(885, 118, 975, 205), cx=930.0, cream=[(932, 139)], tie=(943, 145), jacket=[(921, 161)], tips=[(940, 144), None], skin=(930, 126)),
+   "back":         dict(box=(1195, 118, 1285, 205), cx=1234.0, cream=[(1233, 123)], tie=None, jacket=[(1233, 154)], tips=[None, None], skin=(1234, 120))}),
+ "teller": dict(png="ref-C-teller-sheet.png", kind="stud", views={
+   "front":        dict(box=(325, 95, 435, 175), cx=378.0, cream=[(364, 134), (388, 134), (377, 147)], jacket=[(354, 154), (399, 154)], tips=[(364, 143), (393, 143)], skin=(376, 123), studs=[(358, 102), (395, 102)]),
+   "threeQuarter": dict(box=(585, 95, 695, 175), cx=650.0, cream=[(635, 134), (652, 141), (660, 137)], jacket=[(618, 154), (672, 154)], tips=[(641, 144), (664, 141)], skin=(652, 127), studs=[(634, 102), None]),
+   "profile":      dict(box=(850, 95, 960, 175), cx=900.0, cream=[(897, 126)], jacket=[(893, 138)], tips=[(916, 140), None], skin=(904, 123), studs=[(897, 103), None]),
+   "back":         dict(box=(1105, 95, 1215, 175), cx=1152.0, cream=[(1152, 127)], jacket=[(1152, 144)], tips=[(1139, 130), (1171, 130)], skin=(1152, 121), studs=[None, None])}),
+}
+def acc_classes(lab):
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    paper = L > 234; skin = (L > 150) & (a >= 137) & ~paper; cream = (L > 150) & (a < 137) & (b < 150) & ~paper
+    brick = (a >= 145) & (L < 150); dark = (L < 135) & (a < 141) & ~brick
+    return dict(paper=paper, skin=skin, cream=cream, brick=brick, dark=dark)
+def acc_comp(mask, seeds, box, S=4, r=8):
+    lb = measure.label(mask, connectivity=1); ids = set()
+    for s in seeds:
+        if s is None: continue
+        x, y = int((s[0] - box[0]) * S), int((s[1] - box[1]) * S); w = lb[max(0, y - r):y + r + 1, max(0, x - r):x + r + 1]; w = w[w > 0]
+        if len(w): ids.add(int(np.bincount(w).argmax()))
+    return np.isin(lb, list(ids)) if ids else np.zeros_like(mask)
+def acc_shape(mask, N, sig, thr=999):
+    if mask.sum() < 40: return None
+    raw = mask_contour(mask, 1.5)
+    if raw is None or len(raw) < 12: return None
+    p, fl = fit_closed(raw, N, sigma=sig, win=max(4, int(sig * 1.2)), thr=thr); return p, fl
+def acc_chain(mask, win, N, sig, side=0):
+    """open polyline: the mask's outline inside the window (x0, x1, y0, y1; 4x px), longest run, resampled to N, ordered from the outer end (side -1: left end first, +1: right end first, 0: left to right)"""
+    f = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 1.5); cs = measure.find_contours(np.pad(f, 1), 0.5); best = None
+    for c in cs:
+        p = np.stack([c[:, 1] - 1, c[:, 0] - 1], 1); ins = (p[:, 0] > win[0]) & (p[:, 0] < win[1]) & (p[:, 1] > win[2]) & (p[:, 1] < win[3])
+        if ins.all(): continue
+        k = int(np.argmin(ins)); p, ins = np.roll(p, -k, 0), np.roll(ins, -k, 0); i = 0; n = len(p)
+        while i < n:
+            if ins[i]:
+                j = i
+                while j < n and ins[j]: j += 1
+                if best is None or j - i > len(best): best = p[i:j]
+                i = j
+            else: i += 1
+    if best is None or len(best) < 8: return None
+    best = gsmooth(best, sig, closed=False)
+    if side == 0: first = best[0, 0] <= best[-1, 0]
+    else: first = (best[0, 0] - best[-1, 0]) * side >= 0
+    if not first: best = best[::-1]
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(best, axis=0).T))]); t = np.linspace(0, s[-1], N)
+    return np.stack([np.interp(t, s, best[:, 0]), np.interp(t, s, best[:, 1])], 1)
+def acc_measure(nm, doc):
+    """-> {view: {parts, dbg}} accessories in the base head's hh frame"""
+    cfg = ACC[nm]; out = {}; hhPx = doc["registration"]["hhPx"]; hh4 = 4 * hhPx; sig = 0.012 * hh4
+    for v, c in cfg["views"].items():
+        box = c["box"]; c4, lab, fg = hd_prep(cfg["png"], box); lab = cv2.GaussianBlur(lab, (0, 0), 1.0); K = acc_classes(lab); H, W = fg.shape
+        rg = doc["views"][v]["reg"]; R = dict(xa=rg["xa"], xb=rg["xb"], ya=rg["ya"], yb=rg["yb"], sg=-1 if v == "back" else 1, s=hhPx); T0 = hd_to_hh(R)
+        Tm = lambda P: T0(np.asarray(P, float), box); sd = lambda s: ((s[0] - box[0]) * 4, (s[1] - box[1]) * 4)
+        cx4 = (c["cx"] - box[0]) * 4; anchor = rd(Tm([sd((c["cx"], c["skin"][1] + 4))])[0]); P = {}; dbg = dict(c4=c4, shapes={}, pts={}); stat = {}
+        def hid(N, key=None, closed=True): return dict(hidden=True, pts=[anchor] * N)
+        cream = acc_comp(K["cream"], c["cream"], box); cream = morphology.remove_small_holes(morphology.opening(cream, morphology.disk(1)), 60)
+        tie = acc_comp(K["brick"], [c["tie"]], box) if c.get("tie") else np.zeros_like(cream); tie = morphology.opening(tie, morphology.disk(2))
+        # shirt / blouse collar: the visible cream (with the tie's part over it), down to the lowest cream row; tips = the lowest point of the collar's free edge (a darker line inside the cream), snapped from the seed
+        ylow = int(np.nonzero(cream.any(1))[0].max()) if cream.any() else 0; shirt = (cream | (tie & (np.arange(H)[:, None] <= ylow)))
+        shirt = morphology.closing(shirt, morphology.disk(3)); shirt = morphology.remove_small_holes(shirt, 400)
+        sh = acc_shape(shirt, 60, sig, thr=70); P["collar"] = dict(pts=rd(Tm(sh[0])), corners=sh[1], n=60, fill=hx(np.median(lab[cream], axis=0))) if sh else hid(60)
+        if sh: dbg["shapes"]["collar"] = sh[0]
+        medL = np.median(lab[..., 0][cream]) if cream.any() else 200; dl = hd_eroded(cream, 4) & (lab[..., 0] < medL - 12); dl = morphology.skeletonize(morphology.opening(dl, morphology.disk(1)))
+        tips = []; stat["tips"] = []
+        for s in c["tips"]:
+            if s is None: tips.append(None); stat["tips"].append("hidden"); continue
+            x, y = sd(s); yy, xx = np.nonzero(dl); m = (np.hypot(xx - x, yy - y) < 28)
+            cr = [q for q, f_ in zip(sh[0], sh[1]) if f_ and np.hypot(q[0] - x, q[1] - y) < 40] if sh else []
+            if m.sum() <= 6 and cr: q = min(cr, key=lambda q: np.hypot(q[0] - x, q[1] - y)); tips.append((float(q[0]), float(q[1]))); stat["tips"].append("measured, snapped to the collar outline corner %.1f px from the seed" % (np.hypot(q[0] - x, q[1] - y) / 4)); continue
+            if m.sum() > 6: i = np.argmax(np.where(m, yy, -1)); tips.append((float(xx[i]), float(yy[i]))); stat["tips"].append("measured, snapped %.1f px from the seed" % (np.hypot(xx[i] - x, yy[i] - y) / 4))
+            else: tips.append((x, y)); stat["tips"].append("seeded")
+        P["tips"] = [dict(at=rd(Tm([t])[0]), hidden=False) if t is not None else dict(at=anchor, hidden=True) for t in tips]; dbg["pts"]["tips"] = [t for t in tips if t is not None]
+        P["apexV"] = dict(at=rd(Tm([(float(np.nonzero(cream[ylow])[0].mean()), float(ylow))])[0])) if cream.any() else dict(at=anchor, hidden=True)   # the lowest visible point of the collar / shirt opening
+        # tie: knot above the narrowest row (waist) in the top 45 %, blade below; shade = the darker tone inside
+        if tie.any():
+            ys = np.nonzero(tie.any(1))[0]; y0, y1 = ys.min(), ys.max(); wd = tie.sum(1).astype(float); lo, hi = y0 + int(0.12 * (y1 - y0)), y0 + int(0.45 * (y1 - y0))
+            yw = lo + int(np.argmin(gsmooth(np.stack([np.arange(lo, hi), wd[lo:hi]], 1), 3, closed=False)[:, 1])) if hi > lo + 4 else y0 + int(0.25 * (y1 - y0))
+            rows = np.arange(H)[:, None]; kn = tie & (rows <= yw); bl = tie & (rows > yw); kp = acc_shape(kn, 14, sig * 0.7, 70); bp = acc_shape(bl, 28, sig, 70)
+            P["tieKnot"] = dict(pts=rd(Tm(kp[0])), corners=kp[1], n=14) if kp else hid(14); P["tieBlade"] = dict(pts=rd(Tm(bp[0])), corners=bp[1], n=28) if bp else hid(28)
+            tl = lab[..., 0][tie]; cl2 = np.where(tl < np.median(tl), 0, 1); mlo, mhi = tl[cl2 == 0].mean(), tl[cl2 == 1].mean(); P["tieColour"] = dict(fill=hx(np.median(lab[tie][cl2 == 1], axis=0)), shade=hx(np.median(lab[tie][cl2 == 0], axis=0)), spread=round(float(mhi - mlo), 1))
+            shd = tie & (lab[..., 0] < np.median(tl) - 0.5 * (mhi - mlo) * 0.5); shd = morphology.opening(shd, morphology.disk(2)); lb = measure.label(shd, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0
+            sp = acc_shape(lb == int(np.argmax(sz)), 16, sig, 999) if sz.max() > 80 and (mhi - mlo) > 10 else None
+            P["tieShade"] = dict(pts=rd(Tm(sp[0])), n=16) if sp else hid(16)
+            for k_, q in (("tieKnot", kp), ("tieBlade", bp), ("tieShade", sp)):
+                if q: dbg["shapes"][k_] = q[0]
+        else: P["tieKnot"], P["tieBlade"], P["tieShade"] = hid(14), hid(28), hid(16)
+        # jacket / vest neckline: the garment's outline near the neck, per side, from the outer end (shoulder) to the lower end (the V / the lapel)
+        gm = K["dark"] if cfg["kind"] == "tie" else K["brick"]; gm = morphology.opening(gm, morphology.disk(2)); ch = {}
+        win = (cx4 - 38 * 4, cx4 + 38 * 4, 3, (ylow + 8) if cream.any() and v != "back" else (c["jacket"][0][1] - box[1]) * 4 + 40)
+        if v == "back":
+            comp = acc_comp(gm, c["jacket"], box); full = acc_chain(comp, win, 2 * 24 + 1, sig, 0)
+            if full is not None: ch["L"] = full[:25]; ch["R"] = full[24:][::-1]
+        elif v == "profile":
+            comp = acc_comp(gm, c["jacket"], box); full = acc_chain(comp, win, 24, sig, 0); ch["R"] = full
+        else:
+            for sidename, sideval, seed in (("L", -1, c["jacket"][0]), ("R", 1, c["jacket"][1])):
+                comp = acc_comp(gm, [seed], box); w2 = (win[0], cx4, win[2], win[3]) if sideval < 0 else (cx4, win[1], win[2], win[3]); ch[sidename] = acc_chain(comp, w2, 24, sig, sideval)
+        P["neckline"] = {}
+        for sidename in "LR":
+            q = ch.get(sidename); P["neckline"][sidename] = dict(pts=rd(Tm(q)), n=24) if q is not None else hid(24); 
+            if q is not None: dbg["pts"]["neckline" + sidename] = q
+        # ink lines on the garment near the neck (lapel notch, collar band): darker ridge inside the garment, longest paths
+        inner = hd_eroded(gm, 3) & (np.arange(H)[:, None] < win[3] + 40) & (np.abs(np.arange(W)[None, :] - cx4) < 40 * 4)
+        if gm.any():
+            gl = np.median(lab[..., 0][gm]); ink = inner & (lab[..., 0] < gl - 9); ink = morphology.opening(ink, morphology.disk(1)); lns = hd_lines(ink, hh4, n=3, N=10)
+        else: lns = []
+        P["lines"] = [rd(Tm(l)) for l in lns]; dbg["lines"] = lns; P["garmentColour"] = dict(fill=hx(np.median(lab[gm], axis=0))) if gm.any() else None
+        if cfg["kind"] == "stud":
+            P["studs"] = []; dbg["studs"] = []
+            for side, s in zip("RL", c["studs"]):
+                if s is None: P["studs"].append(dict(side=side, hidden=True, at=anchor, r=0.0)); continue
+                x, y = sd(s); w = np.zeros((H, W), bool); w[int(y - 8):int(y + 9), int(x - 8):int(x + 9)] = True; L0 = lab[..., 0]
+                pk = float(np.max(np.where(w & (L0 < 195) & (L0 > 135), L0, 0))); m = w & (L0 > 0.8 * pk) & (L0 < 195); lb = measure.label(m, connectivity=1); sz = np.bincount(lb.ravel()); sz[0] = 0   # the stud: the pale-gold blob (brighter than the ink and hair round it, darker than the lobe)
+                if sz.max() > 8:
+                    ys_, xs_ = np.nonzero(lb == int(np.argmax(sz))); cc = Tm([(xs_.mean(), ys_.mean())])[0]; rr = float(np.sqrt(len(xs_) / np.pi)) / hh4
+                    P["studs"].append(dict(side=side, hidden=False, at=rd(cc), r=round(rr, 4), fill=hx(np.median(lab[lb == int(np.argmax(sz))], axis=0)))); dbg["studs"].append((xs_.mean(), ys_.mean(), np.sqrt(len(xs_) / np.pi)))
+                else: P["studs"].append(dict(side=side, hidden=True, at=anchor, r=0.0, note="not found at the seed"))
+        out[v] = dict(parts=P, dbg=dbg, stat=stat)
+    return out
+
+def acc_debug(out, nm, path=None):
+    ims = []
+    for v, o in out.items():
+        im = o["dbg"]["c4"].copy(); d = o["dbg"]
+        for k, p in d["shapes"].items(): cv2.polylines(im, [np.int32(spline(p, [False] * len(p))).reshape(-1, 1, 2)], True, (0, 160, 0) if k == "collar" else (0, 0, 220), 1, cv2.LINE_AA)
+        for k, p in d["pts"].items():
+            if k == "tips":
+                for t in p: cv2.circle(im, (int(t[0]), int(t[1])), 5, (0, 220, 255), 2, cv2.LINE_AA)
+            else: cv2.polylines(im, [np.int32(p).reshape(-1, 1, 2)], False, (255, 120, 0) if k.endswith("L") else (255, 0, 160), 2, cv2.LINE_AA)
+        for l in d["lines"]: cv2.polylines(im, [np.int32(l).reshape(-1, 1, 2)], False, (0, 255, 255), 1, cv2.LINE_AA)
+        for (x, y, r) in d.get("studs", []): cv2.circle(im, (int(x), int(y)), max(3, int(r) + 3), (255, 255, 0), 1, cv2.LINE_AA)
+        cv2.putText(im, "%s %s" % (nm, v), (6, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 2, cv2.LINE_AA); cv2.putText(im, "%s %s" % (nm, v), (6, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA); ims.append(im)
+    h = max(i.shape[0] for i in ims); ims = [cv2.copyMakeBorder(i, 0, h - i.shape[0], 0, 4, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for i in ims]
+    return ims
 
 def hd_px(R, k, t, box, P):
     P = np.asarray(P, float); ax = R["xa"] + R["sg"] * (P[..., 0] - R["xb"]) * R["s"]; ay = R["ya"] - (P[..., 1] - R["yb"]) * R["s"]
@@ -1460,11 +1669,18 @@ def hd_overlay(all_, jpg=HEAD_JPG):
     rows = []
     for nm, (doc, panels, FE, cl, (k, t), cfg) in all_.items():
         row1 = [hd_panel(src, pts, P, err, "%s %s" % (nm, v)) for v, src, pts, P, err in panels]
+        for i, (v, src, pts, P, err) in enumerate(panels):
+            if v == "front" and "faceOpening" in P["hair"]:
+                rg = doc["views"]["front"]["reg"]; Rd = dict(xa=rg["xa"], xb=rg["xb"], ya=rg["ya"], yb=rg["yb"], sg=1, s=doc["registration"]["hhPx"]); fo = P["hair"]["faceOpening"]
+                q = hd_px(Rd, 1.0, (0.0, 0.0), src["box"], fo["pts"]); cv2.polylines(row1[i], [np.int32(spline(q, [False] * len(q))).reshape(-1, 1, 2)], True, (0, 200, 0), 2, cv2.LINE_AA)
+                for pt, a_ in zip(q, fo["adjHair"]):
+                    if a_: cv2.circle(row1[i], (int(pt[0]), int(pt[1])), 3, (0, 255, 255), -1)
+                hl = hd_px(Rd, 1.0, (0.0, 0.0), src["box"], P["hair"]["hairline"]); cv2.polylines(row1[i], [np.int32(hl).reshape(-1, 1, 2)], False, (255, 0, 0), 2, cv2.LINE_AA)
         row2 = []
         for e, h in cl.items():
             hh4c = 4 * doc["registration"]["hhPx"] / k; hs, pts, fl, adj = hd_silh(h, hh4c)
             err = hd_edge_err(hd_raster(pts, hs.shape), hs, hh4c); row2.append(hd_panel(h, pts, {}, err, "%s %s" % (nm, e), FE[e], hh4c))
-        rows += [row1, row2]
+        rows += [row1, row2, acc_debug(ACCDBG[nm], nm)]
     H = 440
     def fit(p): return cv2.resize(p, (int(p.shape[1] * H / p.shape[0]), H), interpolation=cv2.INTER_AREA)
     lines = [np.hstack([fit(p) for p in r]) for r in rows]; W = max(l.shape[1] for l in lines)
