@@ -59,26 +59,41 @@ function neckFrame(J, pose) {
     return [c[0] + r[0], c[1] + r[1]];   // beyond the poll: the end frame, rigid (C and th are clamped at 1)
   };
   const end = (q) => { const c = C(1), r = rotv([q[0] - pl[0], q[1] - pl[1]], tot); return [c[0] + r[0], c[1] + r[1]]; };   // head / ears: rigid on the end frame
-  return { neck, end, root: (q) => neck(q) };
+  // the mane as ONE position-only field (no blade is moved on its own, so neighbours never tear apart): within ROOTZ[0] H of the neck axis it is the bending neck's own map,
+  // beyond ROOTZ[1] every blade point moves the same rigid way (the axis point MS along the neck goes where the neck takes it, turned by maneRot: the blades keep their drawn shape), smoothstep between
+  const P0 = [nb[0] + a[0] * Ln * MS, nb[1] + a[1] * Ln * MS], P1 = neck(P0), mr = rad(pose.maneRot ?? 0);   // maneRot: the far mane turns about P0 (the low pose lifts it up-back, the sheet's 30-45 deg)
+  const far = (q) => { const v = rotv([q[0] - P0[0], q[1] - P0[1]], mr); return [P1[0] + v[0], P1[1] + v[1]]; };
+  const mane = (q) => {
+    const sg = Math.max(0, Math.min(1, along(q))), c0 = [nb[0] + a[0] * Ln * sg, nb[1] + a[1] * Ln * sg], d = Math.hypot(q[0] - c0[0], q[1] - c0[1]);
+    const u = Math.max(0, Math.min(1, (d - ROOTZ[0]) / (ROOTZ[1] - ROOTZ[0]))), w = 1 - u * u * (3 - 2 * u), n = neck(q);
+    const f = far(q); return [w * n[0] + (1 - w) * f[0], w * n[1] + (1 - w) * f[1]];
+  };
+  return { neck, end, mane, root: (q) => neck(q) };
 }
-const STEP = 0.12, LAG = 0.4, AMP = 0.08, PERIOD = 3;
+const ROOTZ = [0.7, 1.8], MS = 0.6, WELD = 0.6, STEP = 0.12, LAG = 0.4, AMP = 0.08, PERIOD = 3;
 function blades(T, R, view) {
   const bones = { ...R.bones }, bind = { ...R.bind }, fx = {};
   for (const name of T.order) {
     const m = /^(mane|tail)(\d+)$/.exec(name); if (!m) continue;
     const mane = m[1] === "mane", rj = R.joints[mane ? "neckBase" : "croup"], pts = [];
     for (const p of T.parts[name].paths) for (const c of p.d) for (let i = 1; i < c.length; i += 2) pts.push([c[i], c[i + 1]]);
-    const d = (q) => Math.hypot(q[0] - rj[0], q[1] - rj[1]); let r = pts[0], tp = pts[0];
+    // the root = the blade end nearest the neck's outline (mane; the upper blades start at the poll, their tip is the end nearest the neck base) / the croup (tail)
+    const NP = []; if (mane) for (const p of T.parts.neck?.paths ?? []) for (const c of p.d) for (let i = 1; i < c.length; i += 6) NP.push([c[i], c[i + 1]]);
+    const d = mane && NP.length ? (q) => { let m = 1e9; for (const n of NP) m = Math.min(m, (q[0] - n[0]) ** 2 + (q[1] - n[1]) ** 2); return m; } : (q) => Math.hypot(q[0] - rj[0], q[1] - rj[1]); let r = pts[0], tp = pts[0];
     for (const q of pts) { if (d(q) < d(r)) r = q; if (d(q) > d(tp)) tp = q; }
     const L = Math.hypot(tp[0] - r[0], tp[1] - r[1]) || 1;
     fx[name] = { parent: mane ? "neck" : "hind", r, u: [(tp[0] - r[0]) / L, (tp[1] - r[1]) / L], L, ph: Number(m[2]) * STEP };
   }
+  for (const org of ["mane", "tail"]) { const ks = Object.keys(fx).filter((k) => k.startsWith(org)); if (!ks.length) continue;
+    const Lm = ks.reduce((a, k) => a + fx[k].L, 0) / ks.length, um = [ks.reduce((a, k) => a + fx[k].u[0], 0) / ks.length, ks.reduce((a, k) => a + fx[k].u[1], 0) / ks.length];
+    for (const k of ks) { fx[k].Lm = Lm; fx[k].um = um; } }
   return { bones, bind, fx };
 }
 const bend = (b, p, t) => {   // the blade's own sideways bend at time t (H units, before the parent bone moves it)
-  const s = Math.max(0, Math.min(1, ((p[0] - b.r[0]) * b.u[0] + (p[1] - b.r[1]) * b.u[1]) / b.L));
-  const ph = (tt) => Math.sin(2 * Math.PI * ((tt - LAG * s) / PERIOD + b.ph)), k = AMP * b.L * s ** 2.5 * (ph(t) - ph(0));
-  return [p[0] - b.u[1] * k, p[1] + b.u[0] * k];
+  const s = Math.max(0, Math.min(1, ((p[0] - b.r[0]) * b.u[0] + (p[1] - b.r[1]) * b.u[1]) / b.L)), r = Math.min(1, s / WELD), e = r * r * (3 - 2 * r);   // WELD: neighbours swing as one near the root (no pale slit between blades), each on its own phase and length towards the tip
+  const ph = (tt) => Math.sin(2 * Math.PI * ((tt - LAG * s) / PERIOD + b.ph * e)), Le = b.Lm + (b.L - b.Lm) * e, k = AMP * Le * s ** 2.5 * (ph(t) - ph(0));
+  const ux = b.um[0] + (b.u[0] - b.um[0]) * e, uy = b.um[1] + (b.u[1] - b.um[1]) * e, ul = Math.hypot(ux, uy) || 1;
+  return [p[0] - uy / ul * k, p[1] + ux / ul * k];
 };
 export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, flip = 1, id = "kelpie", palette = "film" } = {}) {
   const V = VIEWS[view]; if (!V) throw new Error("no kelpie view " + view);
@@ -119,7 +134,7 @@ export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, f
     const bl = BL.fx[name], F = S.bone.fore;
     const hp = R.joints.poll, er = R.joints.earRoot, ph = rad(pose.head ?? 0), pe = rad(name === "earN" ? pose.earN ?? 0 : pose.earF ?? 0);
     const rp = (q, c, a) => { const v = rotv([q[0] - c[0], q[1] - c[1]], a); return [c[0] + v[0], c[1] + v[1]]; };
-    const mv = bl ? (NF && bl.parent === "neck" ? (q) => { const c = NF.root(bl.r), b = bend(bl, q, t); return F([c[0] + b[0] - bl.r[0], c[1] + b[1] - bl.r[1]]); } : (q) => S.bone[bl.parent](bend(bl, q, t)))
+    const mv = bl ? (NF && bl.parent === "neck" ? (q) => F(NF.mane(bend(bl, q, t))) : (q) => S.bone[bl.parent](bend(bl, q, t)))
       : NF && name === "neck" ? (q) => F(NF.neck(q)) : NF && name === "head" ? (q) => F(NF.end(rp(q, hp, ph)))
       : NF && (name === "earN" || name === "earF") ? (q) => F(NF.end(rp(rp(q, er, pe), hp, ph))) : S.parts[name] ?? ((p) => p);
     if (false && name === "neck") {   // underlay: the neck as drawn (riding on the fore), its lowest 0.6 H above the base, fills only, for turns up to 20 deg (a bigger turn shows it as a ghost); a turned neck opens slivers along its cut edge, this fills them
@@ -130,9 +145,18 @@ export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, f
     const ol = (BIND()[name] && /^(leg|boot|weed)F/.test(name)) ? 0.16 : 0;   // far limbs: a flat darker tone
     const fill = (c) => { const k = col(c); return ol ? hx(hex(k).map((v) => v * (1 - ol))) : k; };
     const P2 = (q) => scr(mv(q));
-    o.push(`<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, P2)}" fill="${p.fill === T.line ? line : fill(p.fill)}"${p.eo ? ' fill-rule="evenodd"' : ""}/>`).join("") + "</g>");
+    o.push(`<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, P2)}" fill="${p.fill === T.line ? line : fill(p.fill)}"${p.eo ? ' fill-rule="evenodd"' : ""}${p.sk ? ` stroke="${line}" stroke-width="${f(p.sk * H)}" stroke-linejoin="round"` : ""}/>`).join("") + "</g>");
   }
   return `<g id="${id}">${o.join("")}</g>`;
 }
 // the pose each shot needs (POSES.md): stand side, neck LOW lowering, stand -> half-kneel -> kneel, front stand, 3/4 stand -> half-kneel
 export const SHOT = { stand: { view: "stand", pose: { ground: true } }, lowering: (u) => ({ view: "stand", pose: { ground: true, ...neckLow(u) } }) };
+// a dissolve between two drawn views (Fable fix 7: stand -> half -> bowl, tq -> tqhalf, shots 12 and 41): the mane / tail blade counts differ per drawing (7 / 6 / 5), so
+// the blades are cross-faded, never morphed: `from` drawn opaque, `to` over it at opacity u (u 0 = from, 1 = to), both on the ground and aligned on the hind croup.
+//   blendKelpie({ from: "stand", to: "half", u: 0.5, x, y, H, flip, id, palette, poseFrom, poseTo })
+export function blendKelpie({ from, to, u = 0.5, x = 0, y = 0, H = 120, flip = 1, id = "kelpie", palette = "film", poseFrom = {}, poseTo = {} } = {}) {
+  const dx = VIEWS[from].joints.croup[0] - VIEWS[to].joints.croup[0], at = poseTo.at ?? [0, 0];
+  const a = drawKelpie({ view: from, x, y, H, flip, id: id + "-a", palette, pose: { ground: true, ...poseFrom } });
+  const b = drawKelpie({ view: to, x, y, H, flip, id: id + "-b", palette, pose: { ground: true, ...poseTo, at: [at[0] + dx, at[1]] } });
+  return `<g id="${id}">${a}<g opacity="${f(u * 100) / 100}">${b}</g></g>`;
+}

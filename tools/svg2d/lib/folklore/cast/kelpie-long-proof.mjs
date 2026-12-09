@@ -1,6 +1,6 @@
-// Kelpie LONG back proof v1: each K3-d drawing beside its sheet crop (same scale, sheet palette), then the back stretch at 25/50/75/100 %
+// Kelpie LONG back proof v2 (v1 + Fable fixes 1-7: belly patch, tq K3 head, folded fore legs, kneel head 15 deg down, tq hind hooves on the ground at every stretch, withers line, limb underlay; 2x crops at the end): each K3-d drawing beside its sheet crop (same scale, sheet palette), then the back stretch at 25/50/75/100 %
 // of the 1.0 -> 4.0 KH range (film palette), every pose logged to the leg gate (legcheck judge / pairJudge).
-//   node tools/svg2d/lib/folklore/cast/kelpie-long-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-long-proof-v1.png (+ .partN.jpg, 1200 px wide)
+//   node tools/svg2d/lib/folklore/cast/kelpie-long-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-long-proof-v2.png (+ .partN.jpg, 1200 px wide)
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,7 +9,7 @@ import { loadTraced } from "./traced.mjs";
 import { judge, pairJudge } from "../../../legcheck.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
-const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-long-proof-v1.png`;
+const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-long-proof-v2.png`;
 const cfg = JSON.parse(readFileSync(new URL("./trace/kelpie-long-seeds.json", import.meta.url)));
 const TR = new URL("./trace/kelpie-long/", import.meta.url), sheet = "file:///mnt/project-files/base-folklore/sheets/kelpie/K3-d.png";
 const W = 1800, PAPER = "#faede0", INK = "#6a3b2a"; let g = "", Y = 0;
@@ -59,6 +59,15 @@ g += label("Back growing 2.0 -> 3.0 -> 4.0 KH + mane/tail drift (stand, t = 0 / 
     const [s, fs] = drawGate(`stand ${st} KH t=${t}`, "stand", { view: "stand", x: x0 + 12.4 * H, y: Y + hh - 30, H, stretch: st, pose: { ground: true }, t, id: "m" + j });
     g += s + label(`stand ${st} KH t=${t} gate: ${fs.length ? fs.length + " finding(s)" : "clean"}`, x0, Y + hh - 6, 14); });
   Y += hh; }
+// 4. 2x crops (H 68 = 2 x the cast H 34): kneel + tqkneel fore legs, stand belly root + fore legs
+g += label("2x crops (H = 68, film palette): kneel + tqkneel folded fore legs, stand belly / fore-leg root and fore legs (stretch 2.5 KH)", 10, Y + 24, 20); Y += 34;
+{ const wins = [["kneel", [2.1, -0.08, 6.1, 1.4], "kneel fore legs"], ["tqkneel", [1.1, -0.08, 5.5, 1.4], "tqkneel fore legs"], ["stand", [4.7, 3.3, 6.1, 4.6], "stand belly root (H 100)", 100], ["stand", [6.2, 0.0, 7.4, 3.9], "stand fore legs"], ["kneel", [7.0, 0.9, 9.6, 3.4], "kneel head (H 68)"], ["tq", [4.1, 6.4, 6.5, 9.6], "tq head"]];
+  let x0 = 10, rowH = 0;
+  wins.forEach(([v, [a, b, c, d], lab, hs], i) => { const H2 = hs ?? 68, w = (c - a) * H2, h = (d - b) * H2; if (x0 + w > W - 10) { x0 = 10; Y += rowH + 30; rowH = 0; }
+    const ax = VIEWS[v].joints.chest[0], oy = Y + 20 + h + b * H2, ox = x0 + (ax - a) * H2;   // window top-left = (x0, Y + 20)
+    g += `<clipPath id="w${i}"><rect x="${x0}" y="${Y + 20}" width="${w}" height="${h}"/></clipPath><rect x="${x0}" y="${Y + 20}" width="${w}" height="${h}" fill="#e9dccb"/><g clip-path="url(#w${i})">` + drawKelpieLong({ view: v, x: ox, y: oy, H: H2, stretch: 2.5, pose: { ground: true }, id: "w" + i }) + "</g>" + label(lab, x0, Y + 14, 13);
+    x0 += w + 16; rowH = Math.max(rowH, h + 20); });
+  Y += rowH + 30; }
 const Ht = Math.ceil(Y + 10);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
 const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

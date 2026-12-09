@@ -2,11 +2,11 @@
 # The tracer's blade outline is a ragged band (dents, dashes, pale seams at the roots). Per view and per organ (mane / tail):
 #   1. rasterise each blade's traced paths (all but paper-tan specks) -> its silhouette; smooth it (gauss) and close the thin gaps between neighbours
 #   2. label pixels by blade (later blade wins an overlap), close gaps to the nearest blade
-#   3. core_i = blade interior at least W from the free edge and W/2 from a neighbour blade  (W = 0.03 H, = the body's traced line)
+#   3. core_i = blade interior at least W from the free edge and W/2 from a neighbour blade  (W = 0.015 H + half the 0.03 H silhouette stroke "sk" = the body's 0.03 H traced line)
 #   4. blade paths become: silhouette (ink) / core (main fill colour) / the old fill + shade paths / ring = silhouette - core (ink, evenodd, "eo": 1)
 # Writes kelpie/<view>.json.gz from kelpie/orig/<view>.json.gz (the tracer's output, kept; rerunnable).   python3 kelpie-weeds.py [view ...]
 import cv2, numpy as np, json, gzip, os, re, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); R = 400; W = 0.03; SIG = 0.012; CLOSE = 0.04
+HERE = os.path.dirname(os.path.abspath(__file__)); R = 400; W = 0.015; SK = 0.03; SIG = 0.012; CLOSE = 0.04
 def unpack(d):
     out = []
     for m in re.finditer(r"([MLCQZ])([^MLCQZ]*)", d):
@@ -85,7 +85,7 @@ def organ(T, names):
         areas = {id(p): int(raster([p]).sum()) for p in fills if not dark(p["fill"])}
         main = max((p for p in fills if not dark(p["fill"])), key=lambda p: areas[id(p)], default=None)
         ink = next((p["fill"] for p in old if dark(p["fill"])), "#000805")
-        new = [{"fill": ink, "d": " ".join(pack(q) for q in sil)}]
+        new = [{"fill": ink, "sk": SK, "d": " ".join(pack(q) for q in sil)}]   # sk: the silhouette is also stroked SK H wide at draw time, so swinging neighbours overlap their shared edge (no pale slit); ring W + SK/2 = the 0.03 H line
         if main and cor: new.append({"fill": main["fill"], "d": " ".join(pack(q) for q in cor)})
         for p in fills:   # old fill + shade paths; old ink paths only where they sit wholly inside the core (inner shadows)
             if dark(p["fill"]):

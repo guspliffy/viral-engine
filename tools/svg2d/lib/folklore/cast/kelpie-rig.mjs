@@ -36,7 +36,7 @@ export function neckLow(u = 1, to = "half", from = "stand") {
   const S = VIEWS[from], T = VIEWS[to], dn = T.neckA - S.neckA, headA = to === "half" ? -45 : T.headA, dh = headA - S.headA;   // Fable fix 4: the face reaches at 45 deg
   const reach = to === "half" || to === "bowl";   // the low neck is a straight reach of 2.6 H (neck base -> poll), the stand's is 2.07 H
   const Ln = (V) => Math.hypot(V.joints.poll[0] - V.joints.neckBase[0], V.joints.poll[1] - V.joints.neckBase[1]);
-  return { neck: dn * u, head: (dh - dn) * u, ...(reach ? { neckLen: 1 + (2.6 / Ln(S) - 1) * u } : {}) };
+  return { neck: dn * u, head: (dh - dn) * u, ...(reach ? { neckLen: 1 + (2.6 / Ln(S) - 1) * u, maneRot: -20 * u } : {}) };   // maneRot: the mane lifts up-back (the sheet's half-kneel 30-45 deg) as the neck lowers
 }
 // mane blades drift (up and back) from the neck, tail blades from the hind: root = the blade's end nearest this joint
 export const ROOT = { mane: "neckBase", tail: "croup" };
