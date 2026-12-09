@@ -20,7 +20,8 @@ S4 = 4
 # ---- the figure configs: crop box (x0, y0, x1, y1 in sheet px) and the seed polylines per part, in CROP px (1x, before the 4x upscale)
 CFG = {
  "lean-front": dict(
-  view="front", box=(330, 266, 462, 610), shadow_y=300,
+  view="front", box=(330, 266, 462, 610), shadow_y=300, vapex=(66.0, 84.0),   # vapex: the apex of the shirt's V opening (crop px, read off the sheet)
+  
   # part: (draw z, N points, [seed polyline in crop px])   draw order: low z first (behind)
   parts={
    "shoeR":    (0, 44, [[40, 326], [46, 327]]),  "shoeL":    (0, 44, [[85, 327], [92, 326]]),
@@ -34,6 +35,8 @@ CFG = {
    "head":     (10, 96, [[65, 28], [65, 38]]),
   }),
 }
+
+SMOOTH = {'head': (9.0, 999), 'neck': (8.0, 999)}   # part: (gaussian sigma in 4x px, corner threshold deg): the head and neck are one smooth curve, no corners (the ears are bumps, not corners)
 
 def load(cfg):
     im = cv2.imread(SHEET)
@@ -187,6 +190,33 @@ def trace_skeleton(sk, minlen):
         if len(path) >= minlen: paths.append(np.array(path, np.float64))
     return paths
 
+def measure_shade(nm, ws, names, core, L, lab, fill_lab, hh):
+    """soft shade shapes of one part from the sheet's luminance (SHEET-RIG-PLAN 4, step 2a). The sheet shades very softly (a few L units), so: the visible part (not the
+    parts that cover it) -> thin dark lines closed away (grey closing) -> normalised blur (sigma 5 px at 4x, no bleed from outside the part) -> deviation from the part's
+    median -> regions darker than -4.2 L (or, on shoes, lighter than +5.5) with a minimum area, each fitted to a smooth 18-point curve. The tone of a shape = the part's fill with its
+    mean deviation; 'blur' = the transition width (hh) the shape is drawn with. Eroded 5 px at the part's edge so the outline's own darkening never counts."""
+    from scipy.ndimage import grey_closing
+    vis = (ws == names.index(nm) + 1) & core
+    inn = morphology.erosion(vis, morphology.disk(5))
+    if inn.sum() < 600: return []
+    Lc = grey_closing(L, footprint=morphology.disk(9)); w = inn.astype(np.float32)
+    D = cv2.GaussianBlur(Lc * w, (0, 0), 5) / np.maximum(cv2.GaussianBlur(w, (0, 0), 5), 1e-3)
+    ref = float(np.median(D[inn])); dev = D - ref; out = []
+    for sign, thr, amin in ((-1, 4.2, 900), (1, 5.5, 700)):
+        if sign > 0 and not nm.startswith('shoe'): continue   # a lighter patch only where the sheet has a polish highlight (shoes); elsewhere it is a gap or a nail
+        m = (sign * dev > thr) & inn
+        m = morphology.opening(m, morphology.disk(4)); lb = measure.label(m, connectivity=1)
+        for j in range(1, lb.max() + 1):
+            comp = lb == j
+            if comp.sum() < amin: continue
+            cc = mask_contour(comp, 3.0)
+            if cc is None: continue
+            spts, sfl = fit_closed(cc, 18, sigma=4.0, thr=999)
+            tone = fill_lab.copy(); tone[0] = np.clip(tone[0] + float(dev[comp].mean()), 0, 255)
+            out.append({"pts": np.round(hh(spts), 4).tolist(), "corners": [False] * len(sfl), "col": lab2hex(tone), "blur": round(5 * abs(float(hh(np.array([0.0, 1.0]))[1] - hh(np.array([0.0, 0.0]))[1])), 4), "dl": round(float(dev[comp].mean()), 1)})
+    return out
+
+
 def measure_view(cfg, name, debug=None):
     c, c4, lab = load(cfg); fg, paper, d = foreground(lab, cfg)
     r, lw4, dt, minL = ridge_offset(lab, fg)
@@ -197,6 +227,22 @@ def measure_view(cfg, name, debug=None):
     for i, nm in enumerate(names):
         m = largest((ws == i + 1) & core, 2)
         M[nm] = morphology.closing(m, morphology.disk(2)) & core
+    # ears: the head mask opened with a disk wider than an ear takes them off; they become their own small shapes behind the head
+    hd0 = M["head"]; ears = {}; hy0 = np.nonzero(hd0)[0]; crown0, chin0 = hy0.min(), hy0.max(); rows = np.arange(crown0 + 4, chin0 - 4); hd1 = np.zeros_like(hd0)
+    ext = {sd: np.array([(np.nonzero(hd0[rr])[0].max() if sd > 0 else np.nonzero(hd0[rr])[0].min()) for rr in rows], float) for sd in (-1, 1)}
+    fit = {}
+    for sd in (-1, 1):   # the cranium-jaw edge as a smooth polynomial of the row, fitted without the ear band, then everything beyond it is the ear
+        frac = (rows - crown0) / float(chin0 - crown0); use = (frac < 0.40) | (frac > 0.86)
+        for _ in range(4):
+            k_ = np.polyfit(rows[use], ext[sd][use], 5); use = use | (np.abs(np.polyval(k_, rows) - ext[sd]) < 2.5 * S4 / 4 * 1.0) & ((frac < 0.40) | (frac > 0.86))
+        fit[sd] = np.polyval(k_, rows)
+    for i_, rw in enumerate(rows):
+        xs_ = np.nonzero(hd0[rw])[0]; hd1[rw, max(xs_.min(), int(round(fit[-1][i_]))):min(xs_.max(), int(round(fit[1][i_]))) + 1] = True
+    hd1[:crown0 + 4] = hd0[:crown0 + 4]; hd1[chin0 - 4:] = hd0[chin0 - 4:]
+    lb_ = measure.label(hd0 & ~morphology.opening(hd1, morphology.disk(3)), connectivity=1)
+    for j in sorted(range(1, lb_.max() + 1), key=lambda j: -(lb_ == j).sum())[:2]:
+        e_ = lb_ == j; ex = np.nonzero(e_)[1].mean(); ears["earL" if ex > np.nonzero(hd1)[1].mean() else "earR"] = morphology.dilation(e_, morphology.disk(9)) & hd0 | e_
+    M["head"] = hd1
     ys, xs = np.nonzero(M["head"]); crown, chin = ys.min(), ys.max(); hh4 = float(chin - crown)
     ysh = np.concatenate([np.nonzero(M[s])[0] for s in ("shoeL", "shoeR")]); sole = float(ysh.max())
     # ---- hidden extensions (parts the sheet covers up: the neck under the chin and the shirt, the trouser tops under the jacket skirt)
@@ -205,7 +251,8 @@ def measure_view(cfg, name, debug=None):
     dip = int(top + 0.16 * hh4); a = max(wd(y_, y_)[0] for y_ in range(top, dip, 3)); b = min(wd(y_, y_)[1] for y_ in range(top, dip, 3))   # the jaw dips at the centre: the rect covers that dip, as wide as the neck is narrowest there
     M["neck"][int(top - 0.3 * hh4):dip, int(a):int(b) + 1] = True
     a, b = wd(top, bot); cxn = (a + b) // 2; wn = (b - a) // 3
-    M["neck"][int(bot - 0.05 * hh4):int(bot + 0.3 * hh4), cxn - wn:cxn + wn + 1] = True
+    yt = int(bot - 0.1 * hh4); xt = np.nonzero(M["neck"][yt])[0]; tri = np.zeros(M["neck"].shape, np.uint8)   # the skin shows in the shirt's V opening down to its apex (VAPEX): a triangle from the neck's width above the collar points
+    cv2.fillPoly(tri, [np.array([[xt.min() - 1, yt], [xt.max() + 1, yt], [cxn, int(cfg["vapex"][1] * S4)]], np.int32)], 1); M["neck"] |= tri.astype(bool); M["shirt"] &= ~tri.astype(bool)
     jk = M["jacketL"] | M["jacketR"]; jy = np.nonzero(jk)[0]; hem = jy.max()
     tR, tL = M["trouserR"], M["trouserL"]; wtop = np.nonzero(tR | tL)[0].min()
     yref = int(hem + 14); xr = np.nonzero(tR[yref])[0]; xl = np.nonzero(tL[yref])[0]
@@ -215,7 +262,7 @@ def measure_view(cfg, name, debug=None):
     cols = np.arange(jk.shape[1])[None, :]
     M["trouserR"] = largest(tR | (box & jk & (cols <= cx)), 2); M["trouserL"] = largest(tL | (box & jk & (cols > cx)), 2)
     # the hands cover the outer trouser edge in the sheet: fill that bite (the hidden edge continues the line fitted to the leg below the hand)
-    hy_ = np.concatenate([np.nonzero(M["hand" + q])[0] for q in "LR"]); y0_, y1_ = int(yref), int(hy_.max()) + 12
+    hy_ = np.concatenate([np.nonzero(M["hand" + q])[0] for q in "LR"]); y0_, y1_ = int(yref), int(hy_.max()) + 95
     for nm_, edge_, sg_ in (("trouserR", np.min, -1), ("trouserL", np.max, 1)):
         yy_ = np.arange(y1_ + 10, y1_ + 260, 6); xx_ = np.array([edge_(np.nonzero(M[nm_][y_])[0]) for y_ in yy_]); kf = np.polyfit(yy_, xx_, 1)
         for y_ in range(y0_, y1_):
@@ -228,8 +275,11 @@ def measure_view(cfg, name, debug=None):
     for nm in names:
         z, N, _ = cfg["parts"][nm]
         cont = mask_contour(M[nm], 2.0)
-        pts, fl = fit_closed(cont, N)
+        sg, th = SMOOTH.get(nm, (6.0, 60))
+        pts, fl = fit_closed(cont, N, sigma=sg, thr=th)
         contours[nm] = (pts, fl)
+    for en, em in ears.items():
+        cc = mask_contour(em, 2.0); ep, efl = fit_closed(cc, 28, sigma=5.0, thr=999); contours[en] = (ep, efl); M[en] = em
     # origin: floor point under the crotch = the centre line between the legs; the crotch is the top of the gap between the legs
     cy = None
     for y in range(int(hem) + 4, int(sole)):
@@ -262,19 +312,10 @@ def measure_view(cfg, name, debug=None):
         else: fill, other = labm(lite), (labm(dark) if nd > 0.06 * len(v) and c1 - c0 > 7 else None)
         if os.environ.get('SM_DBG'): print(nm, 'dark', round(float(c0)), 'lite', round(float(c1)), nd, nl)
         pts, fl = contours[nm]
-        shade = []
-        if other is not None:
-            sm = dark
-            sm = morphology.closing(morphology.opening(sm, morphology.disk(5)), morphology.disk(6))
-            lb = measure.label(sm, connectivity=1)
-            for j in range(1, lb.max() + 1):
-                comp = lb == j
-                if comp.sum() < 2500: continue
-                cc = mask_contour(comp, 3.0)
-                if cc is None: continue
-                spts, sfl = fit_closed(cc, 20 if comp.sum() < 4000 else 32, sigma=4.0)
-                shade.append({"pts": np.round(hh(spts), 4).tolist(), "corners": sfl, "col": lab2hex(other)})
+        shade = measure_shade(nm, ws, names, core, L, lab, fill, hh)
         out["parts"][nm] = {"z": z, "n": N, "fill": lab2hex(fill), "pts": np.round(hh(pts), 4).tolist(), "corners": fl, "shade": shade}
+    for en in ears:   # ears: the head's skin tone, drawn just behind the head (z 9.5), no shade
+        out["parts"][en] = {"z": 9.5, "n": 28, "fill": out["parts"]["head"]["fill"], "pts": np.round(hh(contours[en][0]), 4).tolist(), "corners": [False] * 28, "shade": []}
     # ---- inner lines: dark ridges well inside a part (outlines and part seams are the part contours)
     from skimage.feature import hessian_matrix, hessian_matrix_eigvals
     Ls = cv2.GaussianBlur(L, (0, 0), 1.0)
@@ -297,6 +338,57 @@ def measure_view(cfg, name, debug=None):
         if owner == 'head': continue   # the base head has no face lines here (identity layer)
         out["lines"].append({"part": owner, "pts": np.round(hh(q), 4).tolist()})
         inner_w.append(1.0)
+    # ---- curate the inner lines (hand-set: WHICH lines the sheet has; measured: where they run)
+    # drop the armhole slits and the crotch fragment (outlines of parts, not lines); add what the ridge detector missed, from a looser ridge map inside small windows
+    def lpx(q): return np.array(q, float)
+    def mid_(l): return hh(np.array(l)).tolist()
+    keep = []
+    for l in out["lines"]:
+        pp = np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole]      # back to 4x px
+        c = pp.mean(0)
+        if l["part"].startswith("jacket") and (abs(c[0] - 138) < 12 or abs(c[0] - 383) < 12) and 490 < c[1] < 580 and len(pp) <= 6 and abs(pp[0, 0] - pp[-1, 0]) < 10: continue   # armhole slits
+        if l["part"].startswith("trouser") and len(pp) <= 5 and c[1] < 830: continue   # crotch fragment
+        keep.append(l)
+    out["lines"] = keep
+    rid2 = (ev > 0.35) & (bg - Ls > 2.5) & (allm > 0)
+    def window_pixels(x0, x1, y0, y1, part, ridge=None):
+        w = np.zeros(L.shape, bool); w[y0:y1, x0:x1] = True
+        r = (rid2 if ridge is None else ridge) & w & (allm == names.index(part) + 1) & (cv2.distanceTransform((~bnd).astype(np.uint8), cv2.DIST_L2, 5) > 4)
+        ys_, xs_ = np.nonzero(r); return np.stack([xs_, ys_], 1).astype(np.float32)
+    mirror = lambda q: np.stack([2 * cxo - q[:, 0], q[:, 1]], 1)
+    have = {(l["part"], len(l["pts"])) for l in out["lines"]}
+    # pocket flaps: closed 4-corner shapes from the ridge pixels in a window (min-area rectangle)
+    fl_ = {}
+    for part, (x0, x1) in (("jacketR", (128, 180)), ("jacketL", (345, 398))):
+        q = window_pixels(x0, x1, 566, 616, part)
+        fl_[part] = cv2.boxPoints(cv2.minAreaRect(q)) if len(q) > 60 else None
+    if fl_["jacketR"] is None and fl_["jacketL"] is not None: fl_["jacketR"] = mirror(fl_["jacketL"])
+    if fl_["jacketL"] is None and fl_["jacketR"] is not None: fl_["jacketL"] = mirror(fl_["jacketR"])
+    out["lines"] = [l for l in out["lines"] if not (l["part"].startswith("jacket") and 560 < ((np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole])[:, 1].mean()) < 612 and len(l["pts"]) <= 4)]   # the open flap fragments go
+    for part, box in fl_.items():
+        if box is None: continue
+        box = box[np.argsort(np.arctan2(box[:, 1] - box[:, 1].mean(), box[:, 0] - box[:, 0].mean()))]   # clockwise on screen
+        out["lines"].append({"part": part, "closed": True, "corners": [True] * 4, "pts": np.round(hh(box), 4).tolist()})
+    # lapel: the second lapel's notch + fold line when only one side was found (the sheet's figure is symmetric)
+    for l in list(out["lines"]):
+        if l["part"] == "jacketR" and len(l["pts"]) in (4, 16) and ("jacketL", len(l["pts"])) not in have:
+            m_ = mirror(np.array(l["pts"]) * [hh4, -hh4] + [cxo, sole]); out["lines"].append({"part": "jacketL", "pts": np.round(hh(m_), 4).tolist()})
+    # the waistband line across the jacket opening (a ridge below the band's top edge), split at the centre seam
+    q = window_pixels(232, 298, 566, 600, "trouserR") ; q = np.vstack([q, window_pixels(232, 298, 566, 600, "trouserL")])
+    if len(q) > 40:
+        k_ = np.polyfit(q[:, 0], q[:, 1], 1); xa, xb = float(q[:, 0].min()), float(q[:, 0].max())
+        for part, (u0, u1) in (("trouserR", (xa, cxo)), ("trouserL", (cxo, xb))):
+            out["lines"].append({"part": part, "pts": np.round(hh(np.array([[u, np.polyval(k_, u)] for u in np.linspace(u0, u1, 4)])), 4).tolist()})
+    # trouser creases: the straight-ish ridge down each leg, full length (the sheet's crease runs from under the jacket to the hem)
+    cr = {}
+    for part, (x0, x1) in (("trouserR", (165, 205)), ("trouserL", (320, 365))):
+        q = window_pixels(x0, x1, 760, 1230, part)
+        if len(q) > 200: k_ = np.polyfit(q[:, 1], q[:, 0], 1); cr[part] = np.array([[np.polyval(k_, y_), y_] for y_ in np.linspace(772, 1226, 6)])
+    if "trouserR" not in cr and "trouserL" in cr: cr["trouserR"] = mirror(cr["trouserL"])
+    if "trouserL" not in cr and "trouserR" in cr: cr["trouserL"] = mirror(cr["trouserR"])
+    out["lines"] = [l for l in out["lines"] if not (l["part"].startswith("trouser") and len(l["pts"]) >= 10)]
+    for part, q in cr.items(): out["lines"].append({"part": part, "pts": np.round(hh(q), 4).tolist()})
+    print("lines:", [(l["part"], len(l["pts"]), bool(l.get("closed"))) for l in out["lines"]])
     # ---- line style: colour = the darkest stroke centre colour, widths from the sheet (full width at half depth)
     lc = lab[(dt > r - 1) & (dt < r + 1) & fg]; lcol = lab2hex(np.median(lc, 0))
     out["line"] = {"col": lcol, "outer": round(lw4 / hh4, 4), "ridge_px": round(r / S4, 2)}
