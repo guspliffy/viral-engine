@@ -28,8 +28,7 @@
 7. **Design ends here.** Every item still OPEN gets an OWNER in `HANDOFF.md`, one of: (a) a named fix in one board
    slice (shots + slice file), (b) a staging workaround (camera or pose hides it; shots named), (c) a named departure
    on Jonny's draft card.
-8. Past ~170k here with nothing running: the one allowed T2 split (write `HANDOFF.md`, ask for T2b).
-   Paste the builders' LEARNED bullets into the findings file (the director writes it). Look frozen from here.
+8. Paste the builders' LEARNED bullets into the findings file (the director writes it). Look frozen from here.
    Write `HANDOFF.md`, ask the coordinator for T3 in the same turn.
 
 **Who:** the thread decides and reviews (no code, no long sheet sessions); Fable: people, creatures, the one check;

@@ -7,8 +7,8 @@
 //   reads:  no whole read of a code file over 300 lines or a text file over 12 KB (builders and the thread);
 //           images over 1200 px refused (Fable/reviewer 1600).
 //   files:  HANDOFF.md max 8 KB; builders never write HANDOFF.md or NOTES.md.
-//   spawns: builders in foreground waves; one Fable check per video (jonny-ok lifts it); no new agent from a thread
-//           past 200k (jonny-ok lifts it). Thread notes once at 150k and 200k.
+//   spawns: builders in foreground waves; one Fable check per video (jonny-ok lifts it). No thread context limit
+//           (Jonny 9 Dec 2026: one thread per task, worked through to the end; auto-compact handles size).
 // PreToolUse + PostToolUse; never fails a tool call.
 import { openSync, readSync, fstatSync, closeSync, existsSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, basename, join, resolve, relative } from "node:path";
@@ -187,18 +187,6 @@ export function bigImage(name, input = {}, cap = IMG_MAX) {
   );
 }
 
-// Thread hand-off: past CONTEXT_HANDOFF_AT (200k) no new agent; it writes HANDOFF.md and asks for a fresh thread.
-const HAND = Number(process.env.CONTEXT_HANDOFF_AT || 200000);
-export function threadStop(ctx, toolName = "", prompt = "") {
-  if (ctx < HAND || !/^(Agent|Task)$/.test(toolName) || prompt.includes(ESCAPE)) return "";
-  const k = Math.round(ctx / 1000);
-  return (
-    `CONTEXT ${k}k, PAST THE ${Math.round(HAND / 1000)}k HAND-OVER LINE (docs/rules/cost.md "Hooks"). ` +
-    `No new agents from this thread: every step here re-reads ${k}k. Let running agents land, push, write HANDOFF.md ` +
-    `(docs/templates/HANDOFF.md, max 8 KB, overwrite) and ask the coordinator for the next thread (docs/rules/cards/README.md).`
-  );
-}
-
 // HANDOFF.md: max 8 KB, written by the thread only (PreToolUse on Write/Edit/MultiEdit).
 const HAND_MAX = 8000;
 export function handoffGuard(name, input = {}, cwd = "", builder = false) {
@@ -255,22 +243,6 @@ export function fableCheck(toolName = "", input = {}, cwd = "") {
     }
   }
   return "";
-}
-
-// Mid-turn thread note (context-size.mjs speaks only at turn start): once at 150k and once at 200k.
-const THREAD_LEVELS = [150000, 200000];
-export function threadNote(ctx, sessionId, stateDir = tmpdir()) {
-  const level = THREAD_LEVELS.filter((l) => ctx >= l).pop();
-  if (!level) return "";
-  const state = join(stateDir, `thread-context-${String(sessionId || "x").replace(/[^\w.-]/g, "_")}`);
-  const told = existsSync(state) ? Number(readFileSync(state, "utf8")) || 0 : 0;
-  if (level <= told) return "";
-  writeFileSync(state, String(level));
-  return (
-    `CONTEXT ${Math.round(ctx / 1000)}k: finish the batch that is running, launch nothing new, push, write HANDOFF.md ` +
-    `(docs/templates/HANDOFF.md, max 8 KB, overwrite) and ask the coordinator for the next thread at this part or phase ` +
-    `boundary (docs/rules/cards/README.md).`
-  );
 }
 
 // the deny reason for a tool call at this context size, or "" when the call may run
@@ -347,20 +319,11 @@ async function main() {
     if (why) return deny(why);
   }
   if (thread) {
-    // the thread itself: context-size.mjs speaks at turn start; here the mid-turn note and the guards on new agents
+    // the thread itself: only the guards on new agents (no context limit, Jonny 9 Dec 2026)
     if (pre) {
       const why = bgGuard(name, ti) || fableCheck(name, ti, input.cwd);
       if (why) return deny(why);
     }
-    if (!input.transcript_path || !existsSync(input.transcript_path)) return;
-    if (pre) {
-      if (!/^(Agent|Task)$/.test(name)) return;
-      const why = threadStop(lastContext(input.transcript_path, true), name, ti.prompt || "");
-      if (why) deny(why);
-      return;
-    }
-    const text = threadNote(lastContext(input.transcript_path, true), input.session_id);
-    if (text) out("PostToolUse", { additionalContext: text });
     return;
   }
   if (!have) return;

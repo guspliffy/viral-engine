@@ -9,7 +9,9 @@ for a video). These caps change only at a channel review (`docs/rules/workflow.m
 
 ## Threads and hand-offs
 
-4 threads a video, `HANDOFF.md`, Jonny's OK at a gate and the Sol go per thread: `docs/rules/cards/README.md`.
+One thread per task with one instruction, worked through to the end; auto-compact handles context size, no hand-off
+chains (Jonny, 9 Dec 2026). 4 threads a video, `HANDOFF.md`, Jonny's OK at a gate and the Sol go per thread:
+`docs/rules/cards/README.md`.
 
 ## Builders and reads
 
@@ -62,8 +64,8 @@ for a video). These caps change only at a channel review (`docs/rules/workflow.m
 One escape word for every guard: `jonny-ok: <Jonny's words>`, only for a step Jonny asked for.
 
 - **h1 files:** `HANDOFF.md` over 8 KB refused; a builder's write to `HANDOFF.md` or `NOTES.md` refused.
-- **h2 context:** the thread gets one note at 150k and one at 200k (plan the hand-off at the next part or phase end);
-  past 200k it may not spawn a new agent. Agents: rule 2 above (Fable and reviewer: note 160k, stop 200k).
+- **h2 context:** no thread limit (Jonny 9 Dec 2026: one thread per task, auto-compact, no hand-off chains). Agents:
+  rule 2 above (Fable and reviewer: note 160k, stop 200k).
 - **h3 spawns:** builders only in foreground waves; a second `creative-director` check on a clip that has
   `FABLE-CHECK.md` refused; the model per role (Sonnet `builder` and `clerk`, Opus builder only by `opus-rule:`).
 - **h5 reads:** rules 1, 3 and 4 above. A builder is known by its agent type (untyped: a prompt starting "TASK T").

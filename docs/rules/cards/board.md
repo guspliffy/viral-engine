@@ -23,7 +23,7 @@
 5. ONE fresh fix batch (cost.md rule 7): the director decides every item's how, groups the items by slice file, one
    fresh builder per file, one wave; taste items go on the draft card.
 6. Part end: commit, push, 10 lines in `HANDOFF.md` (part, shots, commits, OPEN items with owner, sheet path); paste
-   LEARNED into the findings file. A part end is the only legal mid-phase hand-off (past ~170k, nothing running).
+   LEARNED into the findings file. No mid-phase hand-off: the thread works on.
 
 **The draft (= the final):** a mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>` (the run wakes
 the thread; never a wait loop); precheck clean over the whole film; posted speed 1.08x. Jonny's card: the video, the
