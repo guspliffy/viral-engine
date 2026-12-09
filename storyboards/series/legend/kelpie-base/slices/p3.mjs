@@ -149,7 +149,7 @@ export function build(K) {
       return S.back + `<g transform="${S.xf.house}"><g style="filter:${outFilter(d.x, d.y, x.t, 1)}">${cal}${mama}</g></g>` + S.mid + S.front + S.light; } },
     // 40 (L35) over Mama's shoulder, down the path: a wet black shape climbing the hill toward the croft, closer than ever (K4 side walk, last steps front walk).
     { id: "40", at: at("L35", "start", 0, 93.5), fn: (u, x) => {
-      const cam = { z: 1.0, x: 0, y: 0 }, S = hillPathSet({ t: x.t, cam }), uu = 0.5 - 0.22 * u / 2.5, p = HA.path.at(uu), p1 = HA.path.at(uu - 0.02), front = u > 1.8, H = p.scale * 0.7;
+      const cam = { z: 1.0, x: 0, y: 0 }, S = hillPathSet({ t: x.t, cam }), uu = 0.5 - 0.22 * u / 2.5, p = HA.path.at(uu), p1 = HA.path.at(uu - 0.02), front = false /* no side->front swap mid-shot: LEG_POP at 94.73 s */, H = p.scale * 0.7;
       const horse = front ? drawKelpieWalk("front", Math.floor(u * 3) % 2, p.x, p.y, H, { t: x.t, id: "w40" }) : drawKelpieWalk("side", Math.floor(u * 3.2), p.x, p.y, H, { flip: p1.x < p.x ? -1 : 1, t: x.t, id: "w40" });
       const mama = drawMamaShawl({ view: "back", x: 150, y: 1960, H: 150, pose: { ground: true }, id: "m40" });
       return S.back + S.mid + `<g transform="${S.xf.ground}">${horse}${drips(p.x, p.y - H * 2, x.t, 5)}</g>` + S.front + S.light + mama; } },
