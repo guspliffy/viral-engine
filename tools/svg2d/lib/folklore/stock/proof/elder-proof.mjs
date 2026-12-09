@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url)), SDIR = resolve(HERE, ".."), LIB = resolve(SDIR, "../..");
 process.argv[1] = "/tmp/x.mjs";
 const ac = await import(pathToFileURL(resolve(LIB, "../armcheck.mjs"))), lc = await import(pathToFileURL(resolve(LIB, "../legcheck.mjs")));
-const { stand } = await import(pathToFileURL(resolve(LIB, "kit/moves.mjs")));
+const { stand, kneel } = await import(pathToFileURL(resolve(LIB, "kit/moves.mjs")));
 let ST;
 try { ST = await import(pathToFileURL(resolve(SDIR, "stock.mjs"))); }
 catch (e) {   // scratch wrapper: absolute imports, missing kinds stubbed with the elder
@@ -24,7 +24,7 @@ catch (e) {   // scratch wrapper: absolute imports, missing kinds stubbed with t
   const tmp = mkdtempSync(`${tmpdir()}/elderst-`) + "/stock.mjs"; writeFileSync(tmp, src); ST = await import(pathToFileURL(tmp));
 }
 const { makeStock, drawStock, resetIds } = ST, ELDER = (await import(pathToFileURL(resolve(SDIR, "elder.mjs")))).default;
-const PAPER = "#efe6d6", GREY = "#6b6273", tag = process.argv[2] ?? "v1";
+const PAPER = "#efe6d6", GREY = "#6b6273", tag = process.argv[2] ?? "v2";
 let findings = 0;
 function judged(name, person, pose, at) {
   globalThis.__ARMLOG = []; globalThis.__LEGLOG = []; globalThis.__HANDLOG = [];
@@ -60,7 +60,15 @@ faces.forEach(([nm, ex, yaw], i) => {
   const hd = p.fig.solve(pose(ex), { x: 0, y: 0, k: FK, yaw: yaw ?? 0 }).head, hx = hd.x, hy = hd.y;
   svg += `<svg x="${x0}" y="${FY}" width="${CW}" height="${CH}" viewBox="${hx - CW / 2} ${hy - 1.2 * FK} ${CW} ${CH}"><rect x="-9999" y="-9999" width="20000" height="20000" fill="#f6efe2"/>${body}</svg>` + label(nm, x0 + CW / 2, FY + CH + 28);
 });
-const HT = FY + CH + 50;
+// round 4 row: look up + nod, kneel with cloth.kneel 1 (robe pools), pose.sway -0.06 / +0.06 (hem + trunk / head lean); elder never runs
+const GY2 = FY + CH + 520, eld = makeStock("elder", { owner: "r4" });
+[["look up + nod", { expr: "lookUp", head: { nod: -18 } }, 25], ["kneel, cloth.kneel 1", { ...kneel(2, {}, ELDER.prop), cloth: { kneel: 1 } }, 40],
+ ["sway -0.06", { sway: -0.06 }, 0], ["sway +0.06", { sway: 0.06 }, 0], ["sway +0.06 (3/4)", { sway: 0.06 }, 40]].forEach(([name, o, yaw], i) => {
+  const x = 200 + i * gap, ps = name.startsWith("kneel") ? o : pose(o);
+  svg += judged(name, eld, ps, { x, y: GY2, k: K, yaw, on: "floor" }) + label(name, x, GY2 + 30);
+});
+svg += `<line x1="0" x2="${W}" y1="${GY2}" y2="${GY2}" stroke="#cbbfae" stroke-width="2"/>`;
+const HT = GY2 + 60;
 const doc = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HT}" viewBox="0 0 ${W} ${HT}"><rect width="${W}" height="${HT}" fill="${PAPER}"/>${svg}</svg>`;
 console.log("findings", findings);
 const OUT = "/mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof/"; mkdirSync(OUT, { recursive: true });

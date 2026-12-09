@@ -30,13 +30,19 @@ const palettes = {
 const faceSpec = () => ({ eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#3a2418" });
 
 // ---------------------------------------------------------------- hair (local hh round the head centre; eyes at -0.06, brows at -0.26)
-// draw.mjs capLocal reads o.fringe both as the hairline y (number) and as a points function (it calls it when truthy), so a number
-// crashes and a function makes its own y NaN: every hairline here is a function with its own y (workaround, reported)
+// capLocal takes the hairline y as a number (crop, cap); the receding line is a function (temples dipped back by `dip`)
 const line3 = (y, dip = 0) => (F, tA, tF) => [[lerp(tA[0], F.fcx, 0.55), lerp(tA[1], y, 0.85) - dip], [F.fcx, y], [lerp(tF[0], F.fcx, 0.55), lerp(tF[1], y, 0.85) - dip]];
+// the hair slot plus, seen from behind (|yaw| > 120), the full beard as a back layer: drawn before the neck and the head, so only its
+// edge past the jaw (grown 1.1, toward the face side in a back 3/4) and under the chin (+0.1) shows, the neck covering its middle (round 4: beard in back views)
 function hair(F, c, ctx) {
+  const out = hairOf(F, c, ctx);
+  if (F.back && ctx.id.face === "beard") { const pts = toScreen(F, jaw(F, 0.05, 0.1, 1.1).map((q) => [q[0] + F.f * 0.15 * F.as, q[1]])); out.back = (out.back ?? "") + shape(smoothD(pts, true, 0.25), pts, c.hair, c.hairS, F.k, { band: 0.3 }); }
+  return out;
+}
+function hairOf(F, c, ctx) {
   const h = ctx.id.hair, ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (ctx.e.up ?? 0) * 0.06;   // the hairline rides with the face block (faceSvg nodY)
   if (h === "cap") {
-    const cap = capLocal(F, { vol: 1.1, side: -0.26 + ny, nape: 0.02, fringe: line3(-0.4 + ny), backY: 0.02 });
+    const cap = capLocal(F, { vol: 1.1, side: -0.26 + ny, nape: 0.02, fringe: -0.4 + ny, temple: -0.36 + ny, backY: 0.02 });
     let front = "";
     if (!F.back) {   // the brim: a band along the hat's lower edge, a short visor toward the facing side past |yaw| 30
       const xa = F.fcx - 0.4 * F.cf, xb = F.fcx + 0.4 * F.cf, v = F.f * 0.13 * F.as;
@@ -46,10 +52,10 @@ function hair(F, c, ctx) {
     return { cap, fill: "hat", shade: "hatS", front };
   }
   if (h === "receding") {
-    return { cap: capLocal(F, { vol: 1.04, side: -0.2 + ny, nape: 0.16, fringe: line3(-0.37 + ny, 0.1), backY: 0.18 }), fill: "hair", shade: "hairS" };
+    return { cap: capLocal(F, { vol: 1.04, side: -0.2 + ny, nape: 0.16, fringe: line3(-0.37 + ny, 0.1), temple: -0.36 + ny, backY: 0.18 }), fill: "hair", shade: "hairS" };
   }
-  // crop: ends 0.1 above the ear (ear top at -0.07) -> side -0.17
-  return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: line3(-0.34 + ny), backY: 0.2 }), fill: "hair", shade: "hairS" };
+  // crop: ends 0.1 above the ear (ear top at -0.07) -> side -0.17; temples -0.35 so the brows (0.23 above the eyes) stay clear on look up
+  return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: 0.2 }), fill: "hair", shade: "hairS" };
 }
 
 // ---------------------------------------------------------------- face slots (drawn after the face block, so the mouth is drawn again on top)
@@ -98,7 +104,7 @@ function outfit(ctx) {
   let top = "";
   const sleeve = { fill: g === "coat" ? "coat" : "top", shade: g === "coat" ? "coatS" : "topS" };
   if (g === "coat") {
-    const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08 });
+    const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });
     top += group([body(upper, c.coat, c.coatS), { d: smoothD(sk, true, 0.2), pts: sk, fill: c.coat, shade: c.coatS, band: 0.3 }], k);
     if (front) {   // shirt V at the neck, lapels, the open front edge to the hem
       const v = [B.at(0, -0.17 * fwdF), B.at(0, 0.17 * fwdF), B.at(0.62, 0)];

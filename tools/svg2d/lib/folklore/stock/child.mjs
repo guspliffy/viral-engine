@@ -24,19 +24,19 @@ const faceSpec = () => ({ eye: [0.24, 0.2], blush: true, calmLids: false, browW:
 
 // ---------------------------------------------------------------- hair
 const TIP = -0.32, VALLEY = -0.44;
+// the hairline rides with the face block (faceSvg nodY: nod + look up), so look up never puts the fringe on the eyes (round 4)
+const nyOf = (F) => clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (F.up ?? 0) * 0.06;
 function spikes(F, tA, tF) {
-  const out = [[lerp(tA[0], tF[0], 0.02), -0.24]];
+  const ny = nyOf(F), out = [[lerp(tA[0], tF[0], 0.02), -0.24 + ny]];
   for (let i = 0; i < 5; i++) {
     const u = (i + 0.5) / 5, edge = Math.abs(u - 0.5) * 2;
-    out.push([lerp(tA[0], tF[0], u) + 0.03 * F.f * F.cf, TIP + 0.05 * edge * edge]);
-    if (i < 4) out.push([lerp(tA[0], tF[0], (i + 1) / 5), VALLEY + 0.03 * edge]);
+    out.push([lerp(tA[0], tF[0], u) + 0.03 * F.f * F.cf, TIP + 0.05 * edge * edge + ny]);
+    if (i < 4) out.push([lerp(tA[0], tF[0], (i + 1) / 5), VALLEY + 0.03 * edge + ny]);
   }
-  out.push([lerp(tA[0], tF[0], 0.98), -0.24]);
+  out.push([lerp(tA[0], tF[0], 0.98), -0.24 + ny]);
   return out;
 }
-const straight = (F, tA, tF) => [[lerp(tA[0], tF[0], 0.03), -0.27], [lerp(tA[0], tF[0], 0.5), -0.28], [lerp(tA[0], tF[0], 0.97), -0.27]];
-// centre part (draw.mjs capLocal reads o.fringe as both a number and a function: a numeric fringe throws, so the part is a function)
-const parted = (F, tA, tF) => { const m = lerp(tA[0], tF[0], 0.5), y = -0.3; return [[lerp(tA[0], m, 0.55), y + 0.06], [m - 0.015 * F.f, y], [m, y - 0.05], [m + 0.03 * F.f, y], [lerp(tF[0], m, 0.55), y + 0.06]]; };
+const straight = (F, tA, tF) => { const ny = nyOf(F); return [[lerp(tA[0], tF[0], 0.03), -0.27 + ny], [lerp(tA[0], tF[0], 0.5), -0.28 + ny], [lerp(tA[0], tF[0], 0.97), -0.27 + ny]]; };
 // one short braid at head-local 3D (X lateral, Z forward): 3 lobes, a tie in the accent colour, a small tuft
 function braid(F, c, X, Z) {
   const k = F.k, cy = Math.cos(F.yaw * D2R), sy = Math.sin(F.yaw * D2R), x = X * cy + Z * sy, w = 0.075;
@@ -52,6 +52,7 @@ function braid(F, c, X, Z) {
 }
 function hair(F, c, ctx) {
   const k = F.k, v = ctx.id.hair, out = { fill: "hair", shade: "hairS", back: "", front: "" };
+  F.up = ctx.e.up ?? 0;   // read by nyOf (the fringe functions get F only)
   if (v === "spiky") {
     out.cap = capLocal(F, { vol: 1.1, side: -0.01, nape: 0.3, backY: 0.3, fringe: spikes });
     const sx = -0.1 * F.s, cw = [[0.0 + sx, -0.52], [0.1 + sx, -0.52], [0.0 + sx, -0.67], [-0.05 + sx, -0.62]];
@@ -62,7 +63,7 @@ function hair(F, c, ctx) {
     out.cap = capLocal(F, { vol: 1.12, side: 0.05, awaySide: 0.05, nape: 0.24, backY: 0.24, fringe: straight });
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else {
-    out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.24, fringe: parted });
+    out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.24, fringe: -0.3 + nyOf(F), part: true });
     for (const X of [-0.47, 0.47]) { const b = braid(F, c, X, -0.2); if (b.depth > 0.05) out.front += b.s; else out.back += b.s; }
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   }
@@ -127,7 +128,7 @@ function outfit(ctx) {
     return { legs: "trousers", boots: 0, ticks: true, sleeve, top, skirt, capsFar: "", capsMid: "", over };
   }
   // knee nightshirt: one piece on the skirt rules (shoulder to just below the knee), round neck trim, bare shins
-  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12 });
+  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
   skirt += poly(pts, c.top, c.topS, k, { tension: 0.25, band: 0.3 });
   if (k >= 70) for (const u of [0.35, 0.65]) { const a = lerp2(pts[1], pts[9], u), b = lerp2(pts[4], pts[6], u < 0.5 ? 0.1 : 0.9); skirt += line([a, lerp2(a, b, 0.85)], c.topS, iw); }
   const nw = B.wid(0.19, 0.16);

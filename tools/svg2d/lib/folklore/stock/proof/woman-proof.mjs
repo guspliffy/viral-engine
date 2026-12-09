@@ -5,12 +5,12 @@ import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { makeStock, drawStock, resetIds } from "../stock.mjs";
-import { stand } from "../../../kit/moves.mjs";
+import { stand, walk, kneel } from "../../../kit/moves.mjs";
 import { judge as armJudge } from "../../../../armcheck.mjs";
 import { judge as legJudge, pairJudge } from "../../../../legcheck.mjs";
 
-const TAG = process.argv[2] ?? "v1", DIR = "/mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof";
-const W = 1400, HC = 1300, PAPER = "#efe6d6", GREY = "#6d6272";
+const TAG = process.argv[2] ?? "v2", DIR = "/mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof";
+const W = 1400, HC = 1540, PAPER = "#efe6d6", GREY = "#6d6272";
 let findings = 0;
 resetIds();
 function gated(person, pose, at, name) {
@@ -53,8 +53,20 @@ faces.forEach(([name, extra], i) => {
   g += `<svg x="${cx - CW / 2}" y="${CY}" width="${CW}" height="${CH}" viewBox="${hx - 0.68 * K2} ${hy - 0.72 * K2} ${1.36 * K2} ${1.52 * K2}"><rect x="${hx - K2}" y="${hy - K2}" width="${2 * K2}" height="${3 * K2}" fill="#e6dac4"/>${svg}</svg>`;
   g += label(name, cx, CY + CH + 26);
 });
+// round 4 row: run (cloth.run 0 vs 1: the hem lifts to 30 % down the shin) and kneel (cloth.kneel 0 vs 1: the skirt pools)
+const z0 = (ps) => { const dz = -ps.root[2]; ps.root = [ps.root[0], ps.root[1], 0];
+  for (const S of ["L", "R"]) { const f = ps.feet[S]; f.ball = [f.ball[0], f.ball[1], f.ball[2] + dz]; const h = ps.hands?.[S]; if (h) { h.at = [h.at[0], h.at[1], h.at[2] + dz]; if (h.elbow) h.elbow = [h.elbow[0], h.elbow[1], h.elbow[2] + dz]; } }
+  return ps; };
+const GY2 = 1450, dress = row1[4][0];
+g += `<line x1="0" x2="${W}" y1="${GY2}" y2="${GY2}" stroke="#c9b99c" stroke-width="2"/>`;
+const run = (cl) => ({ ...z0(walk(0.35, { gait: "run", view: 90 }, P)), cloth: cl }), kn = (cl) => ({ ...z0(kneel(2, {}, P)), cloth: cl });
+[[ana, run({ run: 0 }), 90, "run, cloth.run 0"], [ana, run({ run: 1 }), 90, "run, cloth.run 1"], [dress, run({ run: 1 }), 90, "dress run, run 1"],
+ [ana, kn({ kneel: 0 }), 40, "kneel, cloth.kneel 0"], [ana, kn({ kneel: 1 }), 40, "kneel, cloth.kneel 1"], [dress, kn({ kneel: 1 }), 40, "dress kneel, kneel 1"],
+ [ana, { ...stand(0, {}, P), expr: "lookUp", head: { nod: -18 } }, 25, "look up + nod"]].forEach(([p, ps, yaw, name], i) => {
+  const x = 110 + i * 196; g += gated(p, ps, { x, y: GY2, k: K1, yaw, on: "floor" }, name).svg + label(name, x, GY2 + 26, 15);
+});
 console.log("findings", findings);
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HC}" viewBox="0 0 ${W} ${HC}"><rect width="${W}" height="${HC}" fill="${PAPER}"/>${g}${label("woman v1: stand 4 views + 3 identity swaps; faces at yaw 25 (k " + K2 + ")", W / 2, HC - 20, 16)}</svg>`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HC}" viewBox="0 0 ${W} ${HC}"><rect width="${W}" height="${HC}" fill="${PAPER}"/>${g}${label("woman v2: stand 4 views + 3 identity swaps; faces at yaw 25 (k " + K2 + "); row 3 round 4: run / kneel cloth weights", W / 2, HC - 14, 16)}</svg>`;
 mkdirSync(DIR, { recursive: true });
 const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
 const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: HC } });

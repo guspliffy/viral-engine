@@ -137,7 +137,8 @@ export function eyeSvg(c, W, H, dir, o = {}) {
   if (open < 0.2) return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(c[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round"/>`;
   const tq = lerp(bot - 0.2 * H, top, open), d = `M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} Q${n(c[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`, id = uid("e");
   const r = 0.21 * W * (fear ? 0.8 : 1), lidY = (inner[1] + 2 * tq + outer[1]) / 4;
-  const ix = c[0] + (o.look ?? 0) * 0.45 * a, iy = (fear ? c[1] - 0.05 * H : lidY + 0.7 * r) - (o.up ?? 0) * 0.3 * H;
+  // look up: the iris rises to touch the upper lid (centre 0.45 r under it), never past it, so it stays visible (round 4 fix)
+  const ix = c[0] + (o.look ?? 0) * 0.45 * a, iy = fear ? c[1] - 0.05 * H : lidY + r * (0.7 - 0.25 * clamp(o.up ?? 0));
   return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${o.iris ?? "#3a2418"}"/>` +
     `<circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.45)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.35)}" cy="${n(iy - r * 0.35)}" r="${n(Math.max(1, r * 0.25))}" fill="#fff"/></g>` +
     `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -164,7 +165,8 @@ export function faceSvg(F, sp, col, e) {
     eyes.push({ side, c, w });
     const calm = sp.calmLids && !e.fear && !e.stern;
     svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: 1 - e.blink, look: e.look, up, fear: e.fear, iris: sp.iris });
-    const by = ey - 0.2 - (e.fear ? 0.07 : 0) - (up ? 0.03 : 0) + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.03 : 0;
+    // brow 0.23 above the eye centre (DESIGN 0.2 touched the eye top, round 4); look up lifts the whole face block (nodY), not the brow
+    const by = ey - 0.23 - (e.fear ? 0.07 : 0) + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.03 : 0;
     const b0 = F.p(fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), by - inUp), b1 = F.p(fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), by), bm = F.p(fx(side * 0.18), by - 0.025 - inUp / 2);
     svg += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${col.brow}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
   }
@@ -191,9 +193,11 @@ export function earSvg(F, col, from = 0.3) {
   return poly(pts, col.skin, null, k) + line([F.p(x + 0.03 * F.f, -0.03), F.p(x - 0.01 * F.f, 0.04), F.p(x + 0.02 * F.f, 0.07)], col.skinS, lineW(k) * 1.4);
 }
 // a hair cap (local hh): outer shell = the head grown `vol`, down to `side` on the face side and to lerp(side, nape, |s|) away;
-// the hairline runs temple - forehead (fringe) - temple with the face block. o.fringe(xs) -> extra forehead points (spikes), o.part
+// the hairline runs temple - forehead (fringe) - temple with the face block. o.fringe = the forehead hairline y (number, default -0.25)
+// OR a function (F, tA, tF, fr) -> forehead points (spikes; fr = o.fringeY ?? -0.25, always a number), o.part
 export function capLocal(F, o) {
-  const vol = o.vol ?? 1.06, side = o.side ?? 0, nape = o.nape ?? 0.3, fr = o.fringe ?? -0.25, sh = -0.06 * F.s, cl = (x) => clamp(x, -F.rx * 0.97, F.rx * 0.97);
+  const fn = typeof o.fringe === "function" ? o.fringe : null, fr = Number.isFinite(o.fringe) ? o.fringe : Number.isFinite(o.fringeY) ? o.fringeY : -0.25;
+  const vol = o.vol ?? 1.06, side = o.side ?? 0, nape = o.nape ?? 0.3, sh = -0.06 * F.s, cl = (x) => clamp(x, -F.rx * 0.97, F.rx * 0.97);
   if (F.back) {
     const yb = o.backY ?? nape, out = [];
     for (let i = 0; i <= 16; i++) { const a = Math.PI + (i / 16) * Math.PI; out.push([F.rx * vol * Math.cos(a) * 1.0, 1.05 * F.ry * vol * Math.sin(a)]); }
@@ -213,9 +217,10 @@ export function capLocal(F, o) {
     arc.push([F.rx * vol * c + (sn < 0 ? sh * -sn : 0) + (sn < 0 && c * F.s < 0 ? c * 0.06 * F.as * -sn : 0), y]);
   }
   // hairline from the away side back to the face side
-  const tA = [cl(F.fcx - f * 0.33 * F.cf), side - 0.06], tF = [cl(F.fcx + f * 0.33 * F.cf), side - 0.06], mid = [cl(F.fcx), fr];
+  const ty = o.temple ?? side - 0.06;   // o.temple: the temple points' y (default 0.06 above `side`)
+  const tA = [cl(F.fcx - f * 0.33 * F.cf), ty], tF = [cl(F.fcx + f * 0.33 * F.cf), ty], mid = [cl(F.fcx), fr];
   const inner = [[arc[N][0] * 0.96, yA], [lerp(arc[N][0], tA[0], 0.5), lerp(yA, tA[1], 0.6)], tA];
-  if (o.fringe) inner.push(...o.fringe(F, tA, tF, fr));
+  if (fn) inner.push(...fn(F, tA, tF, fr));
   else { inner.push([lerp(tA[0], mid[0], 0.55), lerp(tA[1], fr, 0.85)]); inner.push(mid); if (o.part) inner.push([mid[0] + f * 0.015, fr - 0.04], [mid[0] + f * 0.03, fr]); inner.push([lerp(tF[0], mid[0], 0.55), lerp(tF[1], fr, 0.85)]); }
   inner.push(tF, [arc[0][0] * 0.96, yF]);
   return arc.concat(inner);
@@ -244,17 +249,34 @@ export function bodyFrame(R, k, P) {
 }
 // a skirt / dress / robe, rebuilt each frame (DESIGN 3.4): waist, hips, outer knees + 0.12, hem points on the shins (hemU of the way
 // knee -> ankle) or o.floor (hem o.floor hh above the floor under the ankles), sag 0.05, always >= 0.08 wider than the legs.
-// o: { from (d of the waist), wTop, wHip, hemW (half), hemU | floor, sway (hh, + = screen right) } -> screen points
+// o: { from (d of the waist), wTop, wHip, hemW (half), hemU | floor, sway (hh, + = screen right), cloth (pose.cloth) } -> screen points
 export function skirtPts(R, k, B, P, o) {
   const Pp = R.P, lh = 0.5 * P.legW * k, wt = B.wid(o.wTop, o.wTop * 0.8), hipHalf = Math.abs(Pp.hipL[0] - Pp.hipR[0]) / 2 / k;
   const wL = B.at(o.from, -wt), wR = B.at(o.from, wt), wh = Math.max(B.wid(o.wHip ?? o.wTop + 0.06, (o.wHip ?? o.wTop) * 0.85), hipHalf + 0.6 * P.legW);
   const hL = B.at(B.L + 0.15, -wh), hR = B.at(B.L + 0.15, wh);
-  const legs = ["L", "R"].map((S) => { const kn = P2(Pp["knee" + S]), an = P2(Pp["ankle" + S]); return { kn, hem: o.floor != null ? [an[0], an[1] + (P.ankle - o.floor) * k] : lerp2(kn, an, o.hemU ?? 0.5) }; });
+  // o.cloth = pose.cloth { run, kneel, sit } weights 0..1 (actions.mjs): run lifts the hem to 30 % down the shin (never lowers it),
+  // sit hangs it 0.3 below the knees, kneel pools it on the floor from the knees to the ankles + 0.15; 0 / missing = the plain hem
+  const cw = o.cloth ?? {}, wRun = clamp(cw.run ?? 0), wSit = clamp(cw.sit ?? 0), wKn = clamp(cw.kneel ?? 0);
+  const legs = ["L", "R"].map((S) => {
+    const kn = P2(Pp["knee" + S]), an = P2(Pp["ankle" + S]);
+    let hem = o.floor != null ? [an[0], an[1] + (P.ankle - o.floor) * k] : lerp2(kn, an, o.hemU ?? 0.5);
+    if (wRun) hem = lerp2(hem, lerp2(kn, an, o.floor != null ? 0.3 : Math.min(o.hemU ?? 0.5, 0.3)), wRun);
+    if (wSit) hem = lerp2(hem, [lerp(kn[0], an[0], 0.15), Math.min(hem[1], kn[1] + 0.3 * k)], wSit);
+    return { kn, an, hem };
+  });
   const [lo, hi] = legs[0].hem[0] <= legs[1].hem[0] ? legs : [legs[1], legs[0]];
   const cx = (lo.hem[0] + hi.hem[0]) / 2 + (o.sway ?? 0) * k, hw = B.wid(o.hemW, o.hemW * 0.8) * k;
-  const xl = Math.min(lo.hem[0] - lh - 0.08 * k, cx - hw), xr = Math.max(hi.hem[0] + lh + 0.08 * k, cx + hw);
-  const yl = lo.hem[1], yr = hi.hem[1], ky = (lo.kn[1] + hi.kn[1]) / 2;
+  let xl = Math.min(lo.hem[0] - lh - 0.08 * k, cx - hw), xr = Math.max(hi.hem[0] + lh + 0.08 * k, cx + hw);
+  let yl = lo.hem[1], yr = hi.hem[1];
+  const ky = (lo.kn[1] + hi.kn[1]) / 2;
+  if (wKn) {   // pool: hem on the floor (lowest toe / ball / knee), as wide as the knees and ankles + 0.15
+    const fy = Math.max(...["L", "R"].flatMap((S) => [Pp["toe" + S]?.[1], Pp["ball" + S]?.[1], Pp["knee" + S][1] + lh]).filter(Number.isFinite)) - 0.02 * k;
+    const xs = legs.flatMap((g) => [g.kn[0], g.an[0]]);
+    xl = lerp(xl, Math.min(xl, Math.min(...xs) - lh - 0.15 * k), wKn); xr = lerp(xr, Math.max(xr, Math.max(...xs) + lh + 0.15 * k), wKn);
+    yl = lerp(yl, fy, wKn); yr = lerp(yr, fy, wKn);
+  }
+  const sag = 1 - 0.8 * wKn;
   const kl = Math.min(Math.min(lo.kn[0], hi.kn[0]) - lh - 0.12 * k, lerp(hL[0], xl, 0.6)), kr = Math.max(Math.max(lo.kn[0], hi.kn[0]) + lh + 0.12 * k, lerp(hR[0], xr, 0.6));
   const kyy = Math.min(ky, lerp(hL[1], Math.min(yl, yr), 0.55));
-  return [wL, hL, [kl, kyy], [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k], [xr, yr], [kr, kyy], hR, wR];
+  return [wL, hL, [kl, kyy], [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k * sag], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k * sag], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k * sag], [xr, yr], [kr, kyy], hR, wR];
 }

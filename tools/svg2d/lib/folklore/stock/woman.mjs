@@ -28,7 +28,7 @@ function faceSpec(id) {
   return { eye: [0.22, 0.13], blush: false, calmLids: false, browW: 0.04, mouthW: id.face === "lips" ? 0.032 : 0.022, earFrom: 0.3, iris: "#3a2418" };
 }
 
-// a hairline for capLocal (its numeric `fringe` option collides with the function form in draw.mjs: always pass a function here).
+// a hairline for capLocal (the function form of `fringe`: a side-parted line, the default arch has no part offset).
 // top = hairline height at the centre, dip = extra height at the part, px = part offset toward the away side (hh)
 const hairline = (top, dip = 0, px = 0) => (F, tA, tF) => {
   const cx = clamp(F.fcx - F.f * px, -F.rx * 0.9, F.rx * 0.9), side = top + 0.05;
@@ -94,7 +94,7 @@ function outfit(ctx) {
   const sk = g === "blouse" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.75, hemU: 0.55 } : g === "dress" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.8, floor: 0.12 }
     : { from: 1.3, wTop: 0.37, wHip: 0.5, hemW: 0.62, hemU: 0.05 };
   // skirt / dress / coat skirt (DESIGN 3.4: rebuilt every frame from the knees and shins) + 3 folds in the shade tone
-  const sp = skirtPts(R, k, B, P, sk);
+  const sp = skirtPts(R, k, B, P, { ...sk, cloth: ctx.pose.cloth });
   let skirt = poly(sp, c.main, c.mainS, k);
   if (k >= 50) {
     const wl = sp[0], wr = sp[sp.length - 1];

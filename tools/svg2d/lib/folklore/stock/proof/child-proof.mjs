@@ -9,10 +9,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), STOCK = join(HERE, ".."), LIB = join(STOCK, "../..");
-const OUT = "/mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof/", tag = process.argv[2] ?? "v1";
+const OUT = "/mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof/", tag = process.argv[2] ?? "v2";
 process.argv[1] = "/tmp/x.mjs";
 const ac = await import(pathToFileURL(join(LIB, "../armcheck.mjs")).href), lc = await import(pathToFileURL(join(LIB, "../legcheck.mjs")).href);
-const { stand } = await import(pathToFileURL(join(LIB, "kit/moves.mjs")).href);
+const { stand, walk, kneel } = await import(pathToFileURL(join(LIB, "kit/moves.mjs")).href);
 let S;
 if (["woman", "man", "elder"].every((k) => existsSync(join(STOCK, k + ".mjs")))) S = await import(pathToFileURL(join(STOCK, "stock.mjs")).href);
 else {
@@ -65,7 +65,19 @@ faces.forEach(([name, o, yaw], i) => {
   g += `<svg x="${fx}" y="${fy}" width="${fw}" height="${fw}" viewBox="${cx - fw * 0.75} ${hy - fw * 0.62} ${fw * 1.5} ${fw * 1.5}"><rect x="-9999" y="-9999" width="99999" height="99999" fill="#f5ead9"/>${inner}</svg>`;
   g += label(name, fx + fw / 2, fy + fw + 24, 18);
 });
-const Hc = fy + fw + 50;
+// round 4 row: look up + nod (whole figure), run with cloth.run 1, kneel (one knee, DESIGN) with cloth.kneel 1
+const z0 = (ps) => { const dz = -ps.root[2]; ps.root = [ps.root[0], ps.root[1], 0];
+  for (const S of ["L", "R"]) { const f = ps.feet[S]; f.ball = [f.ball[0], f.ball[1], f.ball[2] + dz]; const h = ps.hands?.[S]; if (h) { h.at = [h.at[0], h.at[1], h.at[2] + dz]; if (h.elbow) h.elbow = [h.elbow[0], h.elbow[1], h.elbow[2] + dz]; } }
+  return ps; };
+const gy2 = fy + fw + 420, kidJ = makeStock("child", { owner: "r4a" }), kidN = makeStock("child", { owner: "r4b", garment: "nightshirt", hair: "braids", palette: "teal" });
+const lookP = base(0.5); lookP.head = { ...(lookP.head ?? {}), yaw: 0, nod: -18 }; lookP.expr = "lookUp";
+const run = (cl) => ({ ...z0(walk(0.35, { gait: "run", view: 90 }, P)), cloth: cl }), kn = (cl) => ({ ...z0(kneel(2, { knees: "one" }, P)), cloth: cl });
+[[kidJ, lookP, 20, "look up + nod"], [kidJ, run({ run: 1 }), 90, "run, cloth.run 1"], [kidN, run({ run: 1 }), 90, "nightshirt run, run 1"],
+ [kidJ, kn({ kneel: 1 }), 40, "kneel, cloth.kneel 1"], [kidN, kn({ kneel: 0 }), 40, "nightshirt kneel, kneel 0"], [kidN, kn({ kneel: 1 }), 40, "nightshirt kneel, kneel 1"]].forEach(([kid, p, yaw, name], i) => {
+  const x = 100 + i * cell * 1.1; g += draw(kid, p, { x, y: gy2, k, yaw }) + label(name, x, gy2 + 26, 15);
+});
+g += `<line x1="0" x2="${W}" y1="${gy2}" y2="${gy2}" stroke="#b99779" stroke-width="2"/>`;
+const Hc = gy2 + 50;
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hc}" viewBox="0 0 ${W} ${Hc}"><rect width="${W}" height="${Hc}" fill="#faede0"/><line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="#b99779" stroke-width="2"/>${g}</svg>`;
 console.log("findings", findings, "of", logged, "limb log entries");
 

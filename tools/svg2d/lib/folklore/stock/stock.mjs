@@ -1,10 +1,12 @@
 // Folklore stock cast (Fable DESIGN.md 9 Dec 2026, builder 2a): four coded bodies (child, woman, man, elder) on folkFigure, each with
 // identity slots (head, hair, face, garment, palette) so a video makes a new person by picking slots, never by redrawing.
 //   const ana = makeStock("woman", { owner: "ana", hair: "scarf", palette: "plum" });   // SLOTS.woman lists the choices, first = default
-//   resetIds();                                                                         // once per frame (clip ids)
+//   resetIds();                                                     // once per sheet / frame, never between figures (clip ids)
 //   svg += drawStock(ana, pose, { x, y, k, yaw, on }, { under, over, map });           // pose = kit pose (folkFigure.solve) + expr / fold
 // pose extras: expr = "calm" | "talk" | "fear" | "scream" | "lookUp" | "stern" or { state, look (-1..1), up (0..1), talk (0..1), blink };
-//   pose.blink 0..1; pose.fold = { L: true | { dx, dy }, R: ... } = the fold layout (DESIGN 3.3: hand on the jaw corner, upper arm drawn
+//   pose.cloth = { run, kneel, sit } weights 0..1 (hem lift / pooling, skirtPts); pose.sway (elder: hem + trunk / head lean, hh);
+//   outfit() may also return elbowTicks: true (elbow fold ticks; off by default) and a person file may export pose(pose, at) -> pose
+//   (run before the solve). pose.blink 0..1; pose.fold = { L: true | { dx, dy }, R: ... } = the fold layout (DESIGN 3.3: hand on the jaw corner, upper arm drawn
 //   >= 0.7 ua toward the camera, forearm 0.97 fa; its logArm / logHand entries are patched and the hand logs touch: { id: owner }).
 // at = { x, y (floor point under the pelvis), k (px per head height), yaw (+90 faces screen right), on (floor surface id) }.
 // o.map = { key: hex } for palette keys that are not hex; o.under = svg between the far limbs and the body, o.over on top.
@@ -12,7 +14,7 @@
 // face, face slot, hair), shawl caps, near arm, over. Every top ends 0.3-0.5 hh below the hip joints or a skirt covers them.
 import { folkFigure } from "../../folklimbs.mjs";
 import { logHead } from "../../limbs.mjs";
-import { INK, n, D2R, lerp2, P2, sgn, mix, shadeOf, uid, resetIds, smoothD, shape, poly, tubeShade, mitten, line, ellipse,
+import { INK, n, D2R, lerp2, P2, sgn, mix, shadeOf, uid, resetIds, smoothD, pathD, shape, poly, tubeShade, mitten, line, ellipse,
   inkW, lineW, headFrame, headLocal, toScreen, faceSvg, earSvg, exprOf, bodyFrame } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 import CHILD from "./child.mjs";
@@ -84,15 +86,27 @@ function armSvg(ctx, S, fit) {
   let s = "";
   if (idxD) s += `<path d="${idxD}" fill="none" stroke="${INK}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/>`;
   s += `<path d="${handD}" fill="none" stroke="${INK}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/>`;
+  // the sleeve top is cut flat 0.15 aw past the shoulder joint, across the arm (round 4: its round cap rose above the torso's shoulder
+  // line as a bump); the torso outline draws the shoulder. cg / ce wrap the sleeve's ink and fill in that clip.
+  let cg = "", ce = "";
+  if (sleeve) {
+    const ul = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, u = [(el[0] - sh[0]) / ul, (el[1] - sh[1]) / ul], v = [-u[1], u[0]], L = 20 * k, p0 = [sh[0] - u[0] * 0.15 * aw, sh[1] - u[1] * 0.15 * aw];
+    const cid = uid("sl"), q = [[p0[0] + v[0] * L, p0[1] + v[1] * L], [p0[0] - v[0] * L, p0[1] - v[1] * L], [p0[0] - v[0] * L + u[0] * L, p0[1] - v[1] * L + u[1] * L], [p0[0] + v[0] * L + u[0] * L, p0[1] + v[1] * L + u[1] * L]];
+    s += `<clipPath id="${cid}"><path d="${pathD(q)}"/></clipPath>`; cg = `<g clip-path="url(#${cid})">`; ce = "</g>";
+  }
+  s += cg;
   for (const t of [fore, sleeve]) if (t) s += `<path d="${od(t)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+  s += ce;
   if (idxD) s += `<path d="${idxD}" fill="${c.skin}"/>`;
   s += shape(handD, m.pts, c.skin, c.skinS, k, { ink: false, band: 0.35 }) + line(m.crease, c.skinS, lineW(k));
+  s += cg;
   for (const t of [fore, sleeve]) if (t) s += `<path d="${od(t)}" fill="${t.fill}"/>` + tubeShade(t.axis, t.widths, t.shade);
   if (sleeve) {
     const cu = lerp2(el, wr, to - 0.07 / P.fa);
     s += `<path d="${smoothD(tubeOutline([cu, se], [aw * 1.1, aw * 1.1]), true, 0.2)}" fill="${c[sl.shade]}"/>`;
     if (!folded) s += ellipse(sh, 0.55 * aw, 0.55 * aw, c[sl.fill]);
-    if (fit.ticks && k >= 70) s += tick(sh, el, wr, aw * 1.1, c[sl.shade], k);
+    s += ce;
+    if (fit.elbowTicks && k >= 70) s += tick(sh, el, wr, aw * 1.1, c[sl.shade], k);   // elbow fold only when the outfit asks (knees: fit.ticks)
   }
   return s;
 }
@@ -125,8 +139,10 @@ function legSvg(ctx, S, fit, foot) {
   return s;
 }
 
-export function drawStock(person, pose = {}, at = {}, o = {}) {
-  const def = person.def, k = at.k ?? 100, at2 = { ...at, k }, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
+// Several people on one svg: call resetIds() ONCE per sheet / frame before the first drawStock (clip ids are counted per sheet; a reset
+// between figures makes ids collide and irises / hair crescents vanish). drawStock itself never resets.
+export function drawStock(person, pose0 = {}, at = {}, o = {}) {
+  const def = person.def, k = at.k ?? 100, at2 = { ...at, k }, pose = def.pose ? def.pose(pose0, at2) : pose0, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
   const C = (v) => (v == null ? null : v[0] === "#" ? v : o.map?.[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
   const sp = def.faceSpec(id), F = headFrame(R, k, def.heads[id.head]), B = bodyFrame(R, k, P), e = exprOf(pose), fold = pose.fold ?? {};

@@ -14,7 +14,7 @@
 //           0.45 below the shoulder line, brooch at the chest) | dress (narrower bell 2.0 + cream apron + collar) |
 //           blanket (robe + rust blanket cape to mid-thigh with a lining stripe)
 //   palette indigo | brown (#3a2a2a) | moss (#55633a): robe, sleeves and shawl.
-// pose extras read here: pose.sway (hh, hem sway, + = screen right; DESIGN walk: +-0.06). Prop staff: not drawn here (a prop file).
+// pose extras read here: pose.sway (hh, hem sway + trunk / head lean, + = screen right; DESIGN walk: +-0.06; see poseHook). Prop staff: not drawn here (a prop file).
 import { INK, n, D2R, clamp, lerp, lerp2, P2, uid, smoothD, pathD, shape, line, quad, ellipse, lineW, inkW, capLocal, toScreen, hull, skirtPts } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
@@ -29,10 +29,6 @@ const palettes = { indigo: { top: "#2b2f6b", topS: "#20234f", shawl: "#363a7d" }
   moss: { top: "#55633a", topS: "#3c4728", shawl: "#65744a" } };
 const faceSpec = () => ({ eye: [0.17, 0.08], blush: true, calmLids: true, browW: 0.04, mouthW: 0.022, earFrom: 0.3, iris: "#5a4636" });
 
-// draw.mjs capLocal reads o.fringe both as a number (fr) and as a function (if truthy it is called): pass a function that rebuilds the
-// default arch with our own forehead height
-const arch = (fr) => (F, tA, tF) => { const cl = (x) => clamp(x, -F.rx * 0.97, F.rx * 0.97), mid = [cl(F.fcx), fr];
-  return [[lerp(tA[0], mid[0], 0.55), lerp(tA[1], fr, 0.85)], mid, [lerp(tF[0], mid[0], 0.55), lerp(tF[1], fr, 0.85)]]; };
 const loc = (F, pts) => pts.map((q) => F.p(q[0], q[1]));
 const circ = (cx, cy, rx, ry, N = 20) => Array.from({ length: N }, (_, i) => [cx + rx * Math.cos((i / N) * 2 * Math.PI), cy + ry * Math.sin((i / N) * 2 * Math.PI)]);
 const bboxX = (pts) => [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[1]))];
@@ -44,7 +40,7 @@ const shadeIn = (d, box, col, band = 0.3) => { const [x0, x1, y0, y1] = box, bx 
 // ---------------------------------------------------------------- hair (white cap + bun | scarf | plait)
 function hair(F, c, ctx) {
   const k = F.k, h = ctx.id.hair, crown = -1.05 * F.ry, fine = k >= 70;
-  const cap = capLocal(F, { vol: 1.05, side: -0.2, awaySide: -0.1, nape: 0.14, fringe: arch(h === "scarf" ? -0.3 : -0.5) });   // pulled back: the whole face shows
+  const cap = capLocal(F, { vol: 1.05, side: -0.2, awaySide: -0.1, nape: 0.14, fringe: h === "scarf" ? -0.3 : -0.5 });   // pulled back: the whole face shows
   let back = "", front = "";
   if (h === "bun") {
     const bx = -0.15 * F.s, by = crown - 0.3, bp = loc(F, circ(bx, by, 0.26, 0.26));
@@ -60,7 +56,7 @@ function hair(F, c, ctx) {
     if (fine && F.back) for (const j of [-1, 1]) front += line(loc(F, [[j * 0.2, 0.22], [j * 0.17, -0.1], [bx + j * 0.08, crown + 0.02]]), c.hairS, lineW(k), { smooth: true });
   }
   if (h === "scarf") {
-    const sc = capLocal(F, { vol: 1.13, side: 0.12, awaySide: 0.3, nape: 0.42, fringe: arch(-0.36) }), sp = toScreen(F, sc);
+    const sc = capLocal(F, { vol: 1.13, side: 0.12, awaySide: 0.3, nape: 0.42, fringe: -0.36 }), sp = toScreen(F, sc);
     front += shape(smoothD(sp, true, 0.3), sp, c.ribbon, c.ribbonS, k, { band: 0.3 });
     if (fine && !F.back) front += line(loc(F, [[F.fcx - 0.3 * F.cf, -0.3], [F.fcx, -0.44], [F.fcx + 0.3 * F.cf, -0.3]]), c.ribbonS, lineW(k), { smooth: true });
     // knot + two tails at the nape: behind the head in side views, on top in the back view
@@ -125,7 +121,7 @@ const view = (ctx) => { const Y = (ctx.R.Y ?? 0) * D2R; return { cY: Math.cos(Y)
 // the floor bell (DESIGN 3.4 via skirtPts, hem 0.1 above the floor under the ankles) + the bodice rows up to the collar
 function robePts(ctx, g) {
   const { R, k, P, B } = ctx, hemHalf = B.wid(g.hemW, g.hemD) / B.wid(1, 0.8);
-  const sk = skirtPts(R, k, B, P, { from: 0.95, wTop: g.waist, wHip: g.hip, hemW: hemHalf, floor: 0.1, sway: ctx.pose.sway ?? 0 });
+  const sk = skirtPts(R, k, B, P, { from: 0.95, wTop: g.waist, wHip: g.hip, hemW: hemHalf, floor: 0.1, sway: ctx.pose.sway ?? 0, cloth: { ...(ctx.pose.cloth ?? {}), run: 0 } });   // elder hobbles: no run lift (legs never drawn)
   const row = (d, W, D, sh = 0) => { const w = B.wid(W, D), cx = sh * B.fw; return [B.at(d, cx - w), B.at(d, cx + w)]; };
   const ch = row(0.55, 0.65, 0.42), so = row(0.16, 0.5, 0.36, -0.04), co = row(0, 0.17, 0.15);
   return { sk, pts: [...sk, ch[1], so[1], co[1], co[0], so[0], ch[0]] };
@@ -209,4 +205,14 @@ function outfit(ctx) {
   return { legs: "none", boots: 0, ticks: true, sleeve: { fill: "top", shade: "topS" }, skirt: robe.svg, top, capsFar: "", capsMid: "", over };
 }
 
-export default { prop, heads, slots, colours, palettes, faceSpec, hair, face, outfit };
+// pose.sway (hh, + = screen right; hobble / walk +-0.06): the hem swings by it (robePts) and, per 0.06, the trunk leans 5 deg (pose.side,
+// sign by the view so + stays screen right) and the head tilts 3 deg the same way. drawStock calls this before the solve (contract: pose?)
+const SWAY = { trunk: 5, head: 3, per: 0.06 };
+function poseHook(p, at = {}) {
+  const sw = p.sway;
+  if (!Number.isFinite(sw) || !sw) return p;
+  const u = sw / SWAY.per, cs = Math.cos(((at.yaw ?? 0) + (p.yaw ?? 0)) * D2R), sd = Math.abs(cs) < 0.05 ? 0 : Math.sign(cs);
+  return { ...p, side: (p.side ?? 0) + SWAY.trunk * u * sd, head: { ...(p.head ?? {}), tilt: (p.head?.tilt ?? 0) + SWAY.head * u } };
+}
+
+export default { prop, heads, slots, colours, palettes, faceSpec, hair, face, outfit, pose: poseHook };

@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const HERE = dirname(fileURLToPath(import.meta.url)), LIB = resolve(HERE, ".."), TAG = process.argv[2] ?? "v1";
+const HERE = dirname(fileURLToPath(import.meta.url)), LIB = resolve(HERE, ".."), TAG = process.argv[2] ?? "v2";
 const OUT = "/mnt/project-files/videos/folklore-legend/recipe-2026-12-09/stock/proof";
 process.argv[1] = "/tmp/x.mjs";   // armcheck / legcheck run their CLI only when they are the main script
 let S;
@@ -19,7 +19,7 @@ else {
   const f = mkdtempSync(`${tmpdir()}/stockman-`) + "/stock.mjs"; writeFileSync(f, src); S = await import(f);
 }
 const { makeStock, drawStock, resetIds } = S;
-const { stand } = await import(resolve(LIB, "../../kit.mjs"));
+const { stand, walk, kneel } = await import(resolve(LIB, "../../kit.mjs"));
 const ac = await import(resolve(LIB, "../../../armcheck.mjs")), lc = await import(resolve(LIB, "../../../legcheck.mjs"));
 
 const PAPER = "#efe6d8", GREY = "#6a6070";
@@ -34,7 +34,7 @@ function draw(person, pose, at, tag) {
 const pose = (t, expr) => ({ ...stand(t, {}, makeStock("man").def.prop), expr });
 const label = (t, x, y, sz = 16) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="${sz}" fill="${GREY}">${t}</text>`;
 
-const W = 1600, H = 960, GY = 560, K = 72;
+const W = 1600, H = 1440, GY = 560, K = 72;
 let g = `<rect width="${W}" height="${H}" fill="${PAPER}"/><line x1="0" x2="${W}" y1="${GY}" y2="${GY}" stroke="#cbbfae" stroke-width="2"/>`;
 const man = makeStock("man", { owner: "man" });
 const row = [
@@ -60,6 +60,25 @@ faces.forEach(([p, expr, yaw, name], i) => {
   g += `<svg x="${x0}" y="${FY}" width="${FW}" height="${FH}" viewBox="${vx} ${vy} ${FW} ${FH}"><rect x="${vx}" y="${vy}" width="${FW}" height="${FH}" fill="#e6dccb"/>${fig}</svg>`;
   g += label(name, x0 + FW / 2, FY + FH + 22, 16);
 });
+// round 4 row: look up + nod (crop, beard), run with cloth.run 1 (coat), kneel with cloth.kneel 1 (coat), beard in profile / back 3/4 / back
+const GY2 = 1390, KR = 66, P0 = man.def.prop, coat = row[4][0], bearded = row[6][0];
+g += `<line x1="0" x2="${W}" y1="${GY2}" y2="${GY2}" stroke="#cbbfae" stroke-width="2"/>`;
+[[man, 0, "look up + nod (crop)"], [bearded, 20, "look up + nod (beard)"]].forEach(([p, yaw, name], i) => {
+  const ps = pose(0, "lookUp"); ps.head = { ...(ps.head ?? {}), nod: -14 };
+  const fig = draw(p, ps, { x: 0, y: 0, k: KF, yaw, on: "floor" }, name), FW2 = 200, FH2 = 240, x0 = 14 + i * (FW2 + 10), y0 = 975;
+  const hd = globalThis.__HEADLOG.at(-1)?.head ?? [0, -6.3 * KF], vx = hd[0] - FW2 / 2, vy = hd[1] - FH2 / 2 + 15;
+  g += `<svg x="${x0}" y="${y0}" width="${FW2}" height="${FH2}" viewBox="${vx} ${vy} ${FW2} ${FH2}"><rect x="${vx}" y="${vy}" width="${FW2}" height="${FH2}" fill="#e6dccb"/>${fig}</svg>` + label(name, x0 + FW2 / 2, y0 + FH2 + 20, 14);
+});
+// a moved pose (run, kneel) shifted back to z 0 so it stands at its cell (the kit's shiftZ, local copy)
+const z0 = (ps) => { const dz = -ps.root[2]; ps.root = [ps.root[0], ps.root[1], 0];
+  for (const S of ["L", "R"]) { const f = ps.feet[S]; f.ball = [f.ball[0], f.ball[1], f.ball[2] + dz]; const h = ps.hands?.[S]; if (h) { h.at = [h.at[0], h.at[1], h.at[2] + dz]; if (h.elbow) h.elbow = [h.elbow[0], h.elbow[1], h.elbow[2] + dz]; } }
+  return ps; };
+const r2 = [
+  [coat, { ...z0(walk(0.62, { gait: "run", view: 90 }, P0)), expr: "calm", cloth: { run: 1 } }, 90, "run, cloth.run 1"],
+  [coat, { ...z0(kneel(2, { knees: "one" }, P0)), expr: "calm", cloth: { kneel: 1 } }, 40, "kneel, cloth.kneel 1"],
+  [bearded, pose(0, "calm"), 90, "beard profile"], [bearded, pose(0, "calm"), 150, "beard back 3/4"], [bearded, pose(0, "calm"), 180, "beard back"],
+];
+r2.forEach(([p, ps, yaw, name], i) => { const x = 560 + i * 215; g += draw(p, ps, { x, y: GY2, k: KR, yaw, on: "floor" }, name) + label(name, x, GY2 + 24, 14); });
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
 const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: H } });
