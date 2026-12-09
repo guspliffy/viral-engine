@@ -10,8 +10,9 @@ const BOOTS = { bootN: ["shinN", "footN"], bootF: ["shinF", "footF"] };
 const { legN, legF, bootN, bootF, ...ARMS } = LIMBS;
 const BIND = { ...ARMS, ...BOOTS };
 const HID = [["sleeveN", "shoulderN", 0.25, -0.1], ["sleeveF", "shoulderF", 0.25, -0.1]];
+// the donor head (Mama's own, look.head) is lowered 107 x4 px (0.21 H) below the M1 chin so Mama keeps drawMama's crown height (5.54 H): M1's own head is smaller than hers
 const STAND = {
-  root: [500, 1420], chest: [483, 930], neck: [483, 567], head: [500, 500], knot: [600, 1250],
+  root: [500, 1420], chest: [483, 930], neck: [483, 707], head: [500, 607], knot: [600, 1250],
   hipN: [400, 1450], kneeN: [390, 2100], ankleN: [345, 2760], hipF: [600, 1450], kneeF: [590, 2100], ankleF: [575, 2740],
   shoulderN: [235, 700], elbowN: [190, 1075], wristN: [200, 1467], shoulderF: [730, 705], elbowF: [775, 1075], wristF: [800, 1467],
 };
@@ -40,5 +41,5 @@ export const RIG = {
 const TQ = RIG.tq;
 RIG.mouth = { ...TQ, jointsPx: { ...STAND, shoulderN: [260, 700], elbowN: [400, 970], wristN: [520, 690], shoulderF: [710, 720], elbowF: [750, 1090], wristF: [810, 1400] },
   order: ["backing", "bootF", "bootN", "skirt", "vest", "sash", "sashTail", "handF", "sleeveF", "neck", "shawl", "sleeveN", "face", "handN"] };
-RIG.embrace = { ...TQ, jointsPx: { ...STAND, shoulderN: [390, 800], elbowN: [310, 1120], wristN: [500, 1330], shoulderF: [930, 740], elbowF: [890, 1100], wristF: [945, 1385] } };
+RIG.embrace = { ...TQ, jointsPx: { ...STAND, chest: [560, 930], neck: [830, 800], head: [880, 700], shoulderN: [390, 800], elbowN: [310, 1120], wristN: [500, 1330], shoulderF: [930, 740], elbowF: [890, 1100], wristF: [945, 1385] } };
 export const EXPR = {};
