@@ -42,7 +42,7 @@ pairRow("Action keys from the sheet (walk, kneel, box)", ["walk", "kneel", "box"
 pairRow("Expressions: the sheet's four heads", ["p1", "p2", "p3", "p4"], 1.5, 110);
 
 // walk cycle
-g += label("Walk cycle on the walk key (8 phases, feet held on the floor)", 30, Y + 40); Y += 60;
+g += label("Walk cycle: the four drawn poses of the walk panel (contact, down, passing, up), twice, arms counter-swing (8 phases, feet held on the floor)", 30, Y + 40); Y += 60;
 { const H = 68, fy = Y + H * 5.8;
   for (let i = 0; i < 8; i++) g += drawPapa({ view: "walk", x: 170 + i * 280, y: fy, H, pose: walkPose(i / 8), id: "w" + i });
   g += `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; Y = fy + 30; }

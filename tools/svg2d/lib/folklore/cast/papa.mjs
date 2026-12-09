@@ -12,23 +12,22 @@
 //           body (raised arms); blink 0..1; mouth 0..1 (talk: opens under the mustache, over the beard)
 //     expr  close-up only: "smile" | "content" (eyes closed) | "worried" | "surprised" (the sheet's four heads, in the sheet's order)
 //     flip  -1 mirrors (faces screen-left)
-//   walkPose(t) -> pose for the walk key at cycle phase t (0..1, t = 0 is the sheet drawing); WALK.stride = H per half cycle
+//   walkPose(t) -> pose for phase t (0..1): picks one of the four drawn walk poses (pose.view walkA..walkD, trace/papa-walk-seeds.json) and swings the arms; use view "walk"
 // Parts: legN/legF (trousers), bootN/bootF, coat (cardigan, hem follows the thighs), sleeveN/F, handN/F (gloved), collar (cream shirt),
 // neck, hair, ear, face (skin), beard (beard + mustache, over the face). Limbs are logged for the limb gate (armcheck, legcheck).
 import { makeActor } from "./actor.mjs";
 import { RIG, EXPR } from "./papa-rig.mjs";
 export { EXPR };
 export const drawPapa = makeActor({ dir: new URL("./trace/papa/", import.meta.url), RIG, EXPR, name: "papa" });
-// walk cycle on the sheet's walk key: legs swap (near leg 26 deg back, far leg 21 deg forward in the key), the passing leg lifts about
-// one boot height with the knee bent, arms swing against the legs; ground keeps the lower boot on the floor (the body bobs by itself)
-const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
+// walk cycle = limited animation from the four drawn poses of trace/papa-walk-seeds.json (papa-walk-panel.png): contact, down, passing, up.
+// 8 phases = the four drawings twice (the second step shows the drawings again with the legs swapped, they are drawn alike); legs, coat and head are
+// the drawings. The arms are rigged and counter-swing over the whole cycle: the drawings show the near (screen-left) arm back and the far arm forward,
+// at t = 0.5 the near arm has swung forward and the far arm back. pose.view picks the drawing (generic hook in actor.mjs); ground keeps the planted boot
+// on the floor, and the drawings' own height gives the body bob.
+const cyc = (t) => Math.cos(2 * Math.PI * t);
+const DRAW = ["walkA", "walkB", "walkC", "walkD"];
 export function walkPose(t, extra = {}) {
-  // key: near (N) thigh 26 deg back + toe-off foot (-20 deg), far (F) thigh 21 deg forward + heel strike (+31 deg); at t = 0.5 they swap,
-  // so the legs and boots mirror (equal strides). The foot follows its own absolute angle (key -20 / +31): foot = target - thigh - shin.
-  const u = (1 - cyc(t)) / 2, lN = Math.max(0, syc(t)), lF = Math.max(0, -syc(t));
-  const thN = 47 * u + 30 * lN, shN = -60 * lN, thF = -47 * u + 30 * lF, shF = -60 * lF;
-  const aN = 45 * u * (1 - 0.7 * lN), aF = -65 * u;   // rotation of the foot in the world, relative to the key
-  return { ground: true, thighN: thN, shinN: shN, footN: aN - thN - shN, thighF: thF, shinF: shF, footF: aF - thF - shF,
-    armN: 68 * u, foreN: 14 * u, armF: -88 * u, foreF: -8 * u, torso: 1.5 * syc(2 * t), ...extra };
+  const ph = ((Math.floor((((t % 1) + 1) % 1) * 8 + 1e-6)) % 8), u = (1 - cyc(t)) / 2;
+  return { view: DRAW[ph % 4], ground: true, armN: 52 * u, foreN: 8 * u, armF: -45 * u, foreF: -8 * u, ...extra };
 }
-export const WALK = { stride: 2.0, cycle: 4.0 };   // feet 2.0 H apart in the key; one cycle moves him 4 H (H of the walk key)
+export const WALK = { stride: 1.9, cycle: 3.8 };   // each phase moves him about 0.48 H (the planted boot goes back that much between drawings)

@@ -94,6 +94,32 @@ export const RIG = {
     order: ["backing", "legN", "bootN", "legF", "bootF", "coat", "sleeveF", "box", "handN", "handF", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"], mouthOn: "beard", colorGroups: CG,
   },
 };
+// The walk cycle's four drawings (trace/papa-walk-seeds.json, traced from papa-walk-panel.png): contact, down, passing, up, all 3/4 to the
+// right. Limited animation: the legs, coat and head are the drawings themselves (rigid on the pelvis); only the arms are rigged (they
+// counter-swing over the cycle, see walkPose in papa.mjs) and the head turns on the neck. Joints in x4 panel-crop px.
+const WA = { // per drawing: root, chest, neck, head, shoulders / wrists (elbow = the middle of the sleeve)
+  walkA: { root: [800, 1280], chest: [800, 840], neck: [800, 500], head: [850, 380], shoulderN: [540, 650], wristN: [300, 1210], shoulderF: [840, 690], wristF: [1280, 1090] },
+  walkB: { root: [740, 1300], chest: [740, 840], neck: [700, 520], head: [790, 400], shoulderN: [500, 660], wristN: [220, 1210], shoulderF: [780, 700], wristF: [1150, 1100] },
+  walkC: { root: [700, 1280], chest: [700, 860], neck: [600, 500], head: [740, 380], shoulderN: [500, 660], wristN: [200, 1180], shoulderF: [790, 710], wristF: [1190, 1090] },
+  walkD: { root: [700, 1280], chest: [700, 860], neck: [670, 500], head: [770, 390], shoulderN: [500, 660], wristN: [160, 1180], shoulderF: [790, 720], wristF: [1180, 980] },
+};
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const WBONES = { pelvis: [null, "root"], torso: ["pelvis", "chest"], neck: ["torso", "neck"], head: ["neck", "head"],
+  armN: ["torso", "shoulderN"], foreN: ["armN", "elbowN"], handN: ["foreN", "wristN"], armF: ["torso", "shoulderF"], foreF: ["armF", "elbowF"], handF: ["foreF", "wristF"] };
+const WHID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]];
+const WORD = {  // no backing hull: it showed as a stub past the coat when the far arm swings
+
+  walkA: ["legN", "bootN", "legF", "bootF", "handF", "sleeveF", "coat", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"],
+  walkB: ["legN", "bootN", "legF", "bootF", "handF", "sleeveF", "coat", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"],
+  walkC: ["bootN", "legF", "bootF", "legN", "handF", "sleeveF", "coat", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"],
+  walkD: ["legN", "bootN", "legF", "bootF", "handF", "sleeveF", "coat", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"],
+};
+for (const [v, j] of Object.entries(WA)) RIG[v] = {
+  jointsPx: { ...j, elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF) }, bones: WBONES,
+  bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", collar: "torso", coat: "torso", legN: "pelvis", legF: "pelvis", bootN: "pelvis", bootF: "pelvis",
+    sleeveN: ["armN", "foreN", 0.22], sleeveF: ["armF", "foreF", 0.22], handN: "handN", handF: "handF" },
+  hidden: WHID, order: WORD[v], mouthOn: "beard", colorGroups: CG, outline: ["sleeveF", "handF"], tubesUnder: ["sleeveN", "sleeveF"],
+};
 // close-ups (the sheet's four expression heads; origin = the beard's tip, y up, crown = 1): the head turns and nods on the neck,
 // the cardigan and shirt stay with the shoulders
 const CLOSE = {
