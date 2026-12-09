@@ -30,8 +30,8 @@ import { logHand, logArm } from "../limbs.mjs";
 import { surface, logProp, logFoot } from "../contacts.mjs";
 import { keyInfo, drawLean, walkPose as walkLean } from "./cast/traced/lean.mjs";
 import { drawCompact, walkPose as walkCompact } from "./cast/traced/compact.mjs";
-import { drawTalker, walkPose as walkTalker } from "./cast/traced/talker.mjs";
-import { drawTeller, walkPose as walkTeller } from "./cast/traced/teller.mjs";
+import { drawTalker, walkPose as walkTalker, carryWalkPose } from "./cast/traced/talker.mjs";
+import { drawTeller, walkPose as walkTeller, umbrellaWalkPose } from "./cast/traced/teller.mjs";
 export { keyInfo };
 
 export const HM = { talker: 0.27, teller: 0.27, lean: 0.2443, compact: 0.23 };
@@ -40,6 +40,9 @@ export const HM = { talker: 0.27, teller: 0.27, lean: 0.2443, compact: 0.23 };
 // which sole point is planted in each walk drawing (makeWalk's plant maps in talker.mjs / teller.mjs / lean.mjs / compact.mjs)
 const PLANT = { talker: { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" }, teller: { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" },
   lean: { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" }, compact: { walk1: "heelN", walk2: "heelN", walk3: "heelN", walk4: "toeN" } };
+// the Codex cycles (talker carry1..4, teller umbrella1..4): the same 4-drawing limited animation as walkPose, with their own stride; plant = the planted sole point of each drawing
+export const CYCLES = { carry: { who: "talker", walk: carryWalkPose, first: "carry1", plant: { carry1: "heelF", carry2: "heelF", carry3: "heelN", carry4: "toeN" }, arms: false },
+  umbrella: { who: "teller", walk: umbrellaWalkPose, first: "umbrella1", plant: { umbrella1: "heelF", umbrella2: "heelF", umbrella3: "heelN", umbrella4: "toeN" }, arms: true } };
 export const ACTORS = { talker: { draw: drawTalker, walk: walkTalker }, teller: { draw: drawTeller, walk: walkTeller }, lean: { draw: drawLean, walk: walkLean }, compact: { draw: drawCompact, walk: walkCompact } };
 const f1 = (v) => Math.round(v * 10) / 10;
 
@@ -179,6 +182,31 @@ export function walker(who, { id, from, H: Ho, scale, speed, t, face = 1, look, 
   logFoot({ owner: `${id}.foot${par}`, at: f.pt(J[pl], "boot" + pl.slice(-1)), planted: !rolling, on: fl.id });
   const sw = pl.endsWith("N") ? "F" : "N"; logFoot({ owner: `${id}.foot${1 - par}`, at: f.pt(J[`heel${sw}`], "boot" + sw), planted: false, on: fl.id });
   f.walk = { n, view: w.view, phase: w.phase }; return f;
+}
+
+// ------------------------------------------------------------------------------------------------ painted plate sets (lib/crime/sets/*.mjs): scale + a cycle walker + the wet mirror
+// the set's A.floor.scaleAt(y) / A.aisle.at(u).head / A.walk.at(u).head are ADULT head px (0.2365 m a head); an actor's H is its own head height (HM m): H = head * HM / 0.2365
+export const ADULT_HEAD = 0.2365;
+export const plateH = (who, adultHead) => adultHead * HM[who] / ADULT_HEAD;
+// a walker on ONE card at a screen point [x, y] (the floor under the origin) with a number of steps already walked (n, 1 = the 4 drawings once): a walk key list (cyc = "carry" | "umbrella", else the actor's walk drawings).
+// The caller decides where x, y and n go (a lateral walk: n from the screen distance in x so the planted shoe stands still; toward the camera: the planted shoe slides, see the board's note). Logs both soles.
+export function walkerAt(who, { id, at, H, n, face = 1, look, extra = {}, cyc = null, planted = true }) {
+  const C = cyc ? CYCLES[cyc] : null, A = ACTORS[who], walk = C ? C.walk : A.walk, plantMap = C ? C.plant : PLANT[who], step = walk.step;
+  const w = walk(n, { step, plant: planted }), arms = !C || C.arms ? armSwing(walk, n) : {}, pose = { ...w, ...(C ? (C.arms ? { armN: 0.5 * arms.armN, foreN: 0.5 * arms.foreN } : {}) : arms), ...extra };
+  const f = person(who, { view: C ? C.first : "walk1", pose: { ...pose, view: w.view }, id, look, flip: face, at, H, ground: true });
+  const fl = floorLine(f, `${id}.floor`), pl = plantMap[w.view], par = Math.floor(n) % 2, J = keyInfo(A.draw, w.view).joints, rolling = pl.startsWith("toe");
+  logFoot({ owner: `${id}.foot${par}`, at: f.pt(J[pl], "boot" + pl.slice(-1)), planted: planted && !rolling, on: fl.id });
+  const sw = pl.endsWith("N") ? "F" : "N"; logFoot({ owner: `${id}.foot${1 - par}`, at: f.pt(J[`heel${sw}`], "boot" + sw), planted: false, on: fl.id });
+  f.walk = { n, view: w.view, phase: w.phase }; return f;
+}
+// a wet-floor mirror of a figure: the drawing mirrored about its feet row, only the first `depth` px under the feet (a mask fades it out), blurred and rippled: a dark wet sheen, never a big grey shape.
+// svg = the figure's svg (the same string), (x, y) the feet, op the opacity at the feet.
+let WM = 0;
+export function wetMirror(svg, x, y, { depth, op = 0.22, t = 0, width = depth * 1.6 }) {
+  const id = `wm${WM++ % 1000}`, r1 = (v) => Math.round(v * 10) / 10;
+  return `<defs><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(y)}" x2="0" y2="${r1(y + depth)}"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<mask id="${id}m" maskUnits="userSpaceOnUse" x="${r1(x - width)}" y="${r1(y)}" width="${r1(2 * width)}" height="${r1(depth)}"><rect x="${r1(x - width)}" y="${r1(y)}" width="${r1(2 * width)}" height="${r1(depth)}" fill="url(#${id}g)"/></mask></defs>` +
+    `<g mask="url(#${id}m)" opacity="${op}"><g transform="translate(${r1(x + 1.6 * Math.sin(t * 2.1))} ${r1(2 * y + 2)}) scale(1 -1) translate(${-r1(x)} 0)" filter="url(#cs-blur3)">${svg}</g></g>`;
 }
 
 // ------------------------------------------------------------------------------------------------ camera adapter for the CODED sets (sets-c.mjs): world -> the screen anchor + scale the core takes

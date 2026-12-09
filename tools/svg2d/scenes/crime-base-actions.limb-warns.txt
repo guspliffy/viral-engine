@@ -1,10 +1,22 @@
-# crime base proof board: limb triage (9 Dec 2026). Run from the repo root:
+# crime base proof board v2 (plate sets + cycles): limb triage (10 Dec 2026). Run from the repo root:
 #   node tools/svg2d/limbgate.mjs tools/svg2d/scenes/crime-base-actions.mjs --lib tools/svg2d/lib/crime/stage-c.mjs
-# Strips of every line below were looked at (base-actions-strip-1-wide.jpg, -4-counter, -5-stair).
-intended 1-wide ARM_SHORT extraB.armF  compact walk drawing as traced (1.88 head heights, limit 1.9); a 1.12-wide look.body extra, the drawing's own arm length
-intended 1-wide ARM_POP extraB.armN  the compact walk2 -> walk3 drawing change (limited animation, one drawing per phase); 61 px vs 60 at this scale, the planted shoe holds (contactcheck clean)
-intended 1-wide ARM_RATIO extraB.armN  compact walk drawing as traced: upper/forearm 1.35 (limit 1.33) on one drawing
-intended 4-counter ARM_SHORT talker.armF  Talker give key: shoulderF joint is traced at the chest front (0.96 H from the wrist); the drawn arm is full length. Actor fix listed in the report
-intended 4-counter ARM_SHORT teller.armN  Teller take key as traced: 1.86 head heights (limit 1.9); reachTo bends it a few degrees only
-intended 5-stair ARM_SHORT teller.armN  Teller stair key as traced: the near arm hangs, 1.76 head heights (limit 1.9)
-intended 1-wide LEG_POP extraB.legF  compact walk2 -> walk3 passing drawing change (limited animation); the planted shoe does not move
+# Every line below was looked at in the 12 fps strips (base-actions-v2-strip-<shot>.jpg).
+intended 1-wide FOOT_FLOAT extraA.foot0  lean walk1 key: the traced planted heel is 0.16 H above the rear toe line (10 px at H 60); actor-side, listed
+intended 1-wide FOOT_FLOAT extraA.foot1  same lean walk key (the second step's planted heel)
+intended 1-wide FOOT_FLOAT extraB.foot0  compact walk key heel 0.1 H above the toe line (6.4 px, at the limit)
+intended 3-aisle ARM_SHORT talker.armF  Talker kneel key: the reaching arm is traced foreshortened toward the shelf (1.49 head heights); the kneel key has no arm bones, so it is not pulled (rock back instead)
+intended 4-counter ARM_SHORT talker.armF  Talker give key as traced: 1.89 head heights (limit 1.9)
+intended 4-counter ARM_SHORT teller.armN  Teller take key as traced: 1.88 head heights (limit 1.9); reachTo bends it a few degrees only
+intended 5-stair ARM_SHORT teller.armN  Teller stair key as traced: the near arm hangs, 1.82 head heights (limit 1.9)
+intended 6-carry ARM_SHORT talker.armN  carry cycle drawings as traced: the arms hold the box, 1.68 head heights (arms stay at 0 on the cycle)
+intended 6-carry ARM_SHORT talker.armF  same carry drawings, 1.72 head heights
+intended 6-carry FOOT_GLIDE talker  a profile carry cycle walked toward the lens on the aisle line: no shoe can be planted, so the board plays it in place (plant off) and logs no planted foot; the camera push and the figure's growth carry the approach. Reported
+intended 7-street ARM_SHORT teller.armF  umbrella cycle drawing as traced: the umbrella arm is the drawing's own, 1.72 head heights
+intended 7-street FOOT_FLOAT teller.foot0  umbrella cycle plant map: umbrella1's planted heelF is 0.37 H above the lowest sole (40 px at H 93); the map in teller.mjs needs a plant point that is on the floor in that drawing. Actor fix listed
+intended 7-street FOOT_FLOAT teller.foot1  same umbrella1 plant point on the second step
+intended 5-stair ARM_SHORT teller.armF  Teller stair cycle drawings as traced: the rail arm is 1.66 head heights (the drawing's own reach); the hand is solved onto the rail line, the arm is not stretched
+intended 5-stair LEG_POP teller.legN  stair cycle drawing change 2 -> 3 (limited animation): the rear shoe steps up one tread at the cut, 89 px at H 113
+intended 5-stair LEG_POP teller.legF  the same cut: the front leg is a different drawing (stair2 -> stair3)
+intended 5-stair FOOT_SLIDE teller.footN  the heel x is re-solved per drawing so the grip stays ON the rail (hand first): 3.7-4 px shift of the planted heel at a drawing cut on the same tread
+intended 1-wide ARM_SHORT extraB.armF  compact walk drawing as traced: 1.88 head heights at the shot end (limit 1.9)
+intended 1-wide FOOT_FLOAT extraB.foot1  compact walk key heel 0.14 H above the toe line (8 px); actor-side, listed
