@@ -18,7 +18,6 @@ export const ACTS = [
   ["tq", {}, "ring: 3/4 (11)"], ["tq", { head: -8, neck: -3 }, "nods"], ["tq", { mouth: 0.8, head: 3 }, "talks"], ["tq", { blink: 1 }, "blinks"],
   ["tq", { armN: 30, foreN: 30 }, "near arm fwd"], ["profile", {}, "ring: profile (11)"], ["profile", { armN: 25, foreN: 20 }, "profile arm"],
   ["back", {}, "ring: back (11)"], ["back", { head: 8, neck: 3 }, "back, looks"], ["front", { head: 7, neck: 3 }, "front tilt"],
-  ["front", { armN: -30, foreN: -15, armF: 30, foreF: 15 }, "arms out"],
   ["clap", {}, "claps (12)"], ["clap", { head: -6 }, "claps, nod"],
   ["runA", {}, "run A, backs (5, 6)"], ["runA", {}, "run A flipped", -1], ["runB", {}, "run B", 1], ["runB", {}, "run B flipped", -1],
 ];
@@ -71,7 +70,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   pairRow("Turnaround: the sheet (top) and the coded Isla (bottom), same scale", ["front", "tq", "profile", "back"], 2.1, 40);
   pairRow("Key drawings: clap, back runs A and B", ["clap", "runA", "runB"], 1.7, 40);
   pairRow("Heads: smile, laugh, shock, scream", ["p1", "p2", "p3", "p4"], 1.5, 40);
-  poseRow("Poses from the rig (every one passed the limb gate)", ACTS, 70, 130);
+  poseRow("Poses from the rig (every one passed the limb gate)", ACTS, 70, 140);
   const Ht = Math.ceil(Y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

@@ -48,10 +48,10 @@ const KEY = {
       shoulderN: [250, 440], elbowN: [330, 530], wristN: [420, 440], shoulderF: [430, 430], elbowF: [500, 520], wristF: [520, 430] },
     order: ["backing", "legN", "bootN", "legF", "bootF", "jumper", "sleeveF", "handF", "neck", "collar", "braid", "cap", "hair", "ear", "face", "sleeveN", "handN"], head: true },
   runA: { pts: { root: [400, 600], chest: [390, 480], neck: [400, 340], head: [400, 300], braidN: [230, 290], braidF: [530, 290],
-      shoulderN: [215, 440], elbowN: [150, 500], wristN: [120, 545], shoulderF: [520, 430], elbowF: [590, 470], wristF: [640, 430] },
+      shoulderN: [215, 440], elbowN: [165, 495], wristN: [120, 545], shoulderF: [520, 430], elbowF: [590, 470], wristF: [640, 430] },
     order: ["backing", "legN", "bootN", "legF", "bootF", "jumper", "sleeveF", "handF", "collar", "braidN", "braidF", "cap", "hair", "sleeveN", "handN"] },
   runB: { pts: { root: [380, 600], chest: [370, 480], neck: [380, 340], head: [380, 300], braidN: [190, 290], braidF: [500, 295],
-      shoulderN: [230, 400], elbowN: [150, 440], wristN: [100, 520], shoulderF: [480, 420], elbowF: [550, 450], wristF: [600, 430] },
+      shoulderN: [230, 400], elbowN: [150, 440], wristN: [100, 520], shoulderF: [480, 420], elbowF: [535, 455], wristF: [600, 430] },
     order: ["backing", "legN", "bootN", "legF", "bootF", "jumper", "sleeveF", "handF", "collar", "braidN", "braidF", "cap", "hair", "sleeveN", "handN"] },
 };
 for (const [v, k] of Object.entries(KEY)) {
