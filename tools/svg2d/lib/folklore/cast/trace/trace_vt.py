@@ -279,7 +279,7 @@ if bootIds:   # limb centre lines, for placing joints: centre x and width of eac
     out["limbs"] = {}
     for n in [q for q in names if q.startswith(("leg", "sleeve", "hand", "boot"))]:
         m = ws == names.index(n) + 2; rows = {}
-        for yy in np.arange(0.0, 4.0, 0.1):
+        for yy in np.arange(0.0, V.get("limbMax", cfg.get("limbMax", 4.0)), 0.1):   # limbMax: top row in H (taller figures)
             r = int(round(sole - yy * Hpx))
             if 0 <= r < h:
                 xs_ = np.nonzero(m[r])[0]

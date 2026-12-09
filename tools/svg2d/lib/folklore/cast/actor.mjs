@@ -59,7 +59,8 @@ function recolorer(T, colors, groups = {}) {
   };
 }
 function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pose = {}, flip = 1, id, expr = "smile", look = {} } = {}) {
-  const v = v0 === "close" ? EXPR[expr] ?? Object.values(EXPR)[0] : ALIAS[v0] ?? v0;
+  // pose.view: a pose may name the drawing to use (limited-animation cycles: Papa's walk picks one of its drawn poses per phase)
+  const v = pose.view && RIG[pose.view] ? pose.view : v0 === "close" ? EXPR[expr] ?? Object.values(EXPR)[0] : ALIAS[v0] ?? v0;
   const { T, R } = prep(dir, RIG, v);
   LINE = T.line ?? "#1e1512";
   const recol = recolorer(T, look.colors, R.colorGroups);
