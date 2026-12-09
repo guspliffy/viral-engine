@@ -3,8 +3,7 @@
 //   drawResi({ view: "full", x: floorX, y: floorY, H: 222 })   -> SVG group string, 3/4 to screen-right, total height 5.4 H
 //   drawResi({ view: "head", x: headLeft, y: headTop, H: 520 }) -> the SAME figure placed by her head box top-left (crop it yourself)
 // v9 (9 Dec, producer's pick): body + hair + cape of v5, face of v7/v8 (eyes hung from a thick upper arch, brows, nose, smile, freckles, ear),
-// the v7 palette and the soft line system on every part. The v7 face is drawn through fp(), which squeezes it 5 % and moves it left so it
-// sits inside the narrower v5 head box.
+// the v7 palette and the soft line system on every part. v10: head/face shape from the sheet portrait (round, 110 u wide).
 // H = head height in px (hair crown to chin). Line widths follow H (outline 0.011 H, inner 0.0052 H, tinted per colour). One id prefix per figure
 // on a page: pass `id` if two Resi share a page. Deterministic. Flat fills only: palette PAL, one hard shadow tone per material.
 // Figure coords [X,Y] are in H (X right, Y up from the floor); head-box coords (x,y) are in u = H/100 (y down).
@@ -23,15 +22,15 @@ export const PAL = {
 const S = 5.4, HX0 = -0.6;
 
 // head box (u, y down)
-const HEAD = [[52, 0], [80, 7], [97, 26], [101, 45], [104, 62], [97, 84], [80, 100], [56, 96], [33, 82], [14, 78], [2, 47], [16, 14]];
-const HAIRLINE = [[31, 57], [39, 44], [52, 26], [68, 11]], HAIRLINE2 = [[68, 11], [88, 17], [97, 26]];
-const NECK = [[45, 90], [72, 98], [72, 126], [44, 126]];
-const EAR = { c: [25, 69], rx: 8.5, ry: 11, rot: -10 };
-const EYES = { near: { c: [62, 44], sx: 1, tilt: 0 }, far: { c: [99, 43], sx: 13 / 17, tilt: -3 } };
+// v10: round full child face (110 u wide, short round jaw, soft chin) from the sheet portrait; hair cap (top, left, crown) as v5. Skin = vertices 3..11.
+const HEAD = [[52, 0], [80, 3], [98, 11], [107, 30], [110, 48], [110, 64], [106, 80], [98, 92], [84, 101], [66, 99], [48, 92], [33, 82], [14, 78], [2, 47], [16, 14]];
+const HAIRLINE = [[37, 64], [40, 50], [48, 32], [58, 19], [68, 11]], HAIRLINE2 = [[68, 11], [90, 12.5], [97, 18], [107, 30]];
+const NECK = [[47, 90], [77, 100], [78, 128], [46, 128]];
+const EAR = { c: [30, 72], rx: 10, ry: 11, rot: 12 };
+const EYES = { near: { c: [63, 45.5], sx: 1, tilt: 0 }, far: { c: [99, 44.5], sx: 13 / 17, tilt: -3 } };
 const BROW_N = [[52, 36], [61, 29.5], [72, 27]], BROW_F = [[91, 29.5], [98, 26.5], [105, 29]];
 const NOSE = [[88, 51], [93.5, 54.5], [96, 58.5], [93, 63]], MOUTH = [[75, 73], [85, 79], [96, 74]];
 const FRECKLES = [[77, 47], [82, 44], [80, 50], [85, 47], [50, 58], [56, 55], [61, 60], [66, 57], [72, 56], [98, 54], [103, 52], [101, 58]];
-const fp = (p) => [0.952 * p[0] - 3.9, p[1]];                       // v7 face coords -> v5 head box
 const PART = [[68, 11], [60, 1]], FLOW = [[60, 15], [40, 30], [26, 54]];
 const SHEEN = [[12, 34], [26, 12], [48, 6]], HAIRSHADE = [[4, 60], [8, 70], [14, 78]];
 
@@ -123,11 +122,12 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
   // (a wide faint pass under a narrow solid one), like the sheet's warm brushed contour
   const OW = Math.max(1.2, 0.011 * H), IW = Math.max(0.8, 0.0052 * H), FW = IW, C = PAL.line;
   const tint = (col) => (col && col[0] === "#" && col.length === 7 ? mixHex(col, C, 0.62) : C);
+  const ftint = (col) => mixHex(col, C, 0.45);                          // lighter line tint for the face (v10)
   const m = (p) => [ox + p[0] * H, oy - p[1] * H];
   const hb = (p) => m([HX0 + p[0] / 100, S - p[1] / 100]);
   const M = (pts) => pts.map(m), HB = (pts) => pts.map(hb);
-  const stroke = (d, w, extra = "", col = C) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w * 1.7)}" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${extra}/>` +
-    `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-opacity="0.92" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+  const stroke = (d, w, extra = "", col = C, op = 1) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w * 1.7)}" stroke-opacity="${f(0.35 * op * 100) / 100}" stroke-linecap="round" stroke-linejoin="round"${extra}/>` +
+    `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f(w)}" stroke-opacity="${f(0.92 * op * 100) / 100}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
   const fill = (d, col, extra = "") => `<path d="${d}" fill="${col}"${extra}/>`;
   // a part: fill, hard shadow shapes and "inside" marks clipped to its shape, then the outline; "over" marks after the outline
   const part = (d, col, { shades = [], tone, inside = "", over = "", w = OW } = {}) => {
@@ -193,7 +193,7 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
 
   // ---- neck, collar
   { const nd = poly(HB(NECK));
-    const jaw = sample([[33, 82], [56, 96], [80, 100]], 14).filter((p) => p[0] > 36 && p[0] < 76);
+    const jaw = sample([[33, 82], [48, 92], [66, 99], [84, 101]], 14).filter((p) => p[0] > 40 && p[0] < 78);
     o.push(part(nd, PAL.skin, { shades: [poly(HB(band(jaw, 0, 6)))], tone: PAL.skinT }));
     const cd = roundPoly(M(COLLAR), 0.015 * H);
     o.push(part(cd, PAL.tunic, { over: stroke(poly(M([[0.07, 4.185], [0.07, 4.13]]), false), IW, "", tint(PAL.tunic)) }));
@@ -291,7 +291,7 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
   // ---- hair, skin, face, ear (head box)
   { const dHead = smoothPath(HB(HEAD), true, 0.5), hs = segs(HEAD, true);
     const sgd = (a, b) => hs.slice(a, b).map((s) => cub(s.map(hb))).join("");
-    const dSkin = "M" + P2(hb(HEAD[2])) + sgd(2, 8) + "L" + P2(hb(HAIRLINE[0])) + openD(HB(HAIRLINE), false) + openD(HB(HAIRLINE2), false) + "Z";
+    const dSkin = "M" + P2(hb(HEAD[3])) + sgd(3, 11) + "L" + P2(hb([29, 75])) + "L" + P2(hb(HAIRLINE[0])) + openD(HB(HAIRLINE), false) + openD(HB(HAIRLINE2), false) + "Z";
     const cres = (pts, depth, flip = 1) => { const s = sample(pts, 12), n = s.length, ctr = [52, 50]; const out = s.map((p, i) => { const a = s[Math.max(0, i - 1)], b = s[Math.min(n - 1, i + 1)], t = nrm(sub(b, a)); let nv = [-t[1], t[0]]; if (nv[0] * (ctr[0] - p[0]) + nv[1] * (ctr[1] - p[1]) < 0) nv = [-nv[0], -nv[1]]; return add(p, nv, depth * Math.sin(Math.PI * i / (n - 1))); }); return poly(HB(s.concat(out.reverse()))); };
     const kh = cid();
     o.push(`<clipPath id="${kh}"><path d="${dHead}"/></clipPath>` + fill(dHead, PAL.hair) +
@@ -301,12 +301,15 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
     const hairlineD = openD(HB(HAIRLINE)) + openD(HB(HAIRLINE2), false);
     const foreStrip = poly(HB(band(sample(HAIRLINE.concat(HAIRLINE2.slice(1)), 10), 0, 2.5)));
     o.push(`<clipPath id="${ks}"><path d="${dSkin}"/></clipPath><g clip-path="url(#${ks})">${fill(foreStrip, PAL.skinT)}` +
-      `<g opacity="0.45">${[[52, 62, 9, 7], [103, 60, 4.5, 6]].map(([cx, cy, rx, ry]) => { const c = hb(fp([cx, cy])); return `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(rx * u)}" ry="${f(ry * u)}" fill="${PAL.blush}"/>`; }).join("")}</g>` +
-      FRECKLES.map((p) => { const c = hb(fp(p)); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(Math.max(0.55 * u, 1.2))}" fill="${PAL.freckle}"/>`; }).join("") + `</g>`);
+      `<g opacity="0.45">${[[52, 62, 9, 7], [102, 61, 5, 6]].map(([cx, cy, rx, ry]) => { const c = hb([cx, cy]); return `<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="${f(rx * u)}" ry="${f(ry * u)}" fill="${PAL.blush}"/>`; }).join("")}</g>` +
+      FRECKLES.map((p) => { const c = hb(p); return `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(Math.max(0.55 * u, 1.2))}" fill="${PAL.freckle}"/>`; }).join("") + `</g>`);
     // outline: hair part in the hair tone, face part in the skin tone, so hair and face meet without a seam
-    o.push(stroke("M" + P2(hb(HEAD[8])) + hs.slice(8).concat(hs.slice(0, 2)).map((q) => cub(q.map(hb))).join(""), OW, "", tint(PAL.hairT)));
-    o.push(stroke("M" + P2(hb(HEAD[2])) + sgd(2, 8), OW, "", tint(PAL.skinT)), stroke(hairlineD, IW, "", tint(PAL.hairT)));
-    const HF = (pts) => pts.map((p) => hb(fp(p)));
+    o.push(stroke("M" + P2(hb(HEAD[11])) + hs.slice(11).concat(hs.slice(0, 3)).map((q) => cub(q.map(hb))).join(""), OW, "", tint(PAL.hairT)));
+    // face contour: 0.8 OW in a light skin tint, thinner and fainter where it leaves the hair (first piece) and where it meets the ear (last piece)
+    hs.slice(3, 11).forEach((q, i) => { const k = i === 0 ? 0.55 : i === 7 ? 0.75 : 1;
+      o.push(stroke("M" + P2(hb(q[0])) + cub(q.map(hb)), OW * 0.8 * k, "", ftint(PAL.skinT), i === 0 ? 0.55 : i === 7 ? 0.8 : 1)); });
+    o.push(stroke(hairlineD, IW, "", tint(PAL.hairT)));
+    const HF = HB;
     const ell = (c, rx, ry, rot = 0, n = 28) => { const co = Math.cos(rot * Math.PI / 180), si = Math.sin(rot * Math.PI / 180); const out = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, ex = Math.cos(a) * rx, ey = Math.sin(a) * ry; out.push([c[0] + ex * co - ey * si, c[1] + ex * si + ey * co]); } return out; };
     // eyes (review): a dark 6 x 9 oval hangs from a high upper arch (thickest 1.8 u at the peak, tapering to both corners), warm crescent left and
     // below it, no lower lid, no lash. Local coords in u, x to screen-right; near eye 17 u wide, far 13 u.
@@ -324,16 +327,16 @@ export function drawResi({ view = "full", x = 0, y = 0, H = 222, id } = {}) {
     };
     for (const E of Object.values(EYES)) o.push(eyeAt(E));
     // brows: filled tapered arcs; nose one soft turn; smile with tapered ends
-    o.push(fill(poly(HF(taper(BROW_N, 3.3, 12, 0.7))), PAL.hairT), fill(poly(HF(taper(BROW_F, 2.2, 12, 0.7))), PAL.hairT));
-    o.push(stroke(openD(HF(NOSE)), FW * 1.2));
-    o.push(fill(poly(HF(taper(MOUTH, 1.1, 12, 0.6))), C));
+    o.push(fill(poly(HF(taper(BROW_N, 3.3, 12, 0.7))), PAL.hairT, ' fill-opacity="0.9"'), fill(poly(HF(taper(BROW_F, 2.2, 12, 0.7))), PAL.hairT, ' fill-opacity="0.9"'));
+    o.push(stroke(openD(HF(NOSE)), FW * 1.2 * 0.8, "", ftint(PAL.skinT), 0.85));
+    o.push(fill(poly(HF(taper(MOUTH, 0.9, 12, 0.6))), C, ' fill-opacity="0.85"'));
     // ear: forward-leaning lobe, open into the cheek (outline only round the back/top/bottom), one short inner curl
     const eo = ell(EAR.c, EAR.rx, EAR.ry, EAR.rot, 40);
     o.push(fill(poly(HB(eo)), PAL.skin));
     const arc = []; for (let a = -75; a >= -285; a -= 7) { const r2 = a * Math.PI / 180, ex = Math.cos(r2) * EAR.rx, ey = Math.sin(r2) * EAR.ry, co = Math.cos(EAR.rot * Math.PI / 180), si = Math.sin(EAR.rot * Math.PI / 180); arc.push([EAR.c[0] + ex * co - ey * si, EAR.c[1] + ex * si + ey * co]); }
-    o.push(stroke(poly(HB(arc), false), OW * 0.85, "", tint(PAL.skinT)));
+    o.push(stroke(poly(HB(arc), false), OW * 0.7, "", ftint(PAL.skinT), 0.9));
     const rotp = (p) => { const co = Math.cos(EAR.rot * Math.PI / 180), si = Math.sin(EAR.rot * Math.PI / 180); return [EAR.c[0] + p[0] * co - p[1] * si, EAR.c[1] + p[0] * si + p[1] * co]; };
-    o.push(stroke(openD(HB([[1.5, -4.5], [-2.8, -2.2], [-3.4, 1.4]].map(rotp))), IW, "", tint(PAL.skinT)));
+    o.push(stroke(openD(HB([[1.5, -4.5], [-2.8, -2.2], [-3.4, 1.4]].map(rotp))), IW * 0.8, "", ftint(PAL.skinT), 0.9));
   }
 
   // ---- brooch
