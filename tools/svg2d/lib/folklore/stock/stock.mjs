@@ -1,0 +1,162 @@
+// Folklore stock cast (Fable DESIGN.md 9 Dec 2026, builder 2a): four coded bodies (child, woman, man, elder) on folkFigure, each with
+// identity slots (head, hair, face, garment, palette) so a video makes a new person by picking slots, never by redrawing.
+//   const ana = makeStock("woman", { owner: "ana", hair: "scarf", palette: "plum" });   // SLOTS.woman lists the choices, first = default
+//   resetIds();                                                                         // once per frame (clip ids)
+//   svg += drawStock(ana, pose, { x, y, k, yaw, on }, { under, over, map });           // pose = kit pose (folkFigure.solve) + expr / fold
+// pose extras: expr = "calm" | "talk" | "fear" | "scream" | "lookUp" | "stern" or { state, look (-1..1), up (0..1), talk (0..1), blink };
+//   pose.blink 0..1; pose.fold = { L: true | { dx, dy }, R: ... } = the fold layout (DESIGN 3.3: hand on the jaw corner, upper arm drawn
+//   >= 0.7 ua toward the camera, forearm 0.97 fa; its logArm / logHand entries are patched and the hand logs touch: { id: owner }).
+// at = { x, y (floor point under the pelvis), k (px per head height), yaw (+90 faces screen right), on (floor surface id) }.
+// o.map = { key: hex } for palette keys that are not hex; o.under = svg between the far limbs and the body, o.over on top.
+// Layers far to near (DESIGN 1): far arm, legs (far first), under, back hair, skirt / robe, neck, torso, head (skin, ear, fringe shade,
+// face, face slot, hair), shawl caps, near arm, over. Every top ends 0.3-0.5 hh below the hip joints or a skirt covers them.
+import { folkFigure } from "../../folklimbs.mjs";
+import { logHead } from "../../limbs.mjs";
+import { INK, n, D2R, lerp2, P2, sgn, mix, shadeOf, uid, resetIds, smoothD, shape, poly, tubeShade, mitten, line, ellipse,
+  inkW, lineW, headFrame, headLocal, toScreen, faceSvg, earSvg, exprOf, bodyFrame } from "./draw.mjs";
+import { tubeOutline } from "../../folklimbs.mjs";
+import CHILD from "./child.mjs";
+import WOMAN from "./woman.mjs";
+import MAN from "./man.mjs";
+import ELDER from "./elder.mjs";
+export { resetIds };
+
+const KINDS = { child: CHILD, woman: WOMAN, man: MAN, elder: ELDER };
+const SLOT_NAMES = ["head", "hair", "face", "garment", "palette"];
+export const SLOTS = Object.fromEntries(Object.entries(KINDS).map(([k, d]) => [k, d.slots]));
+export const STOCK = Object.fromEntries(Object.entries(KINDS).map(([k, d]) => [k, { prop: d.prop, colours: { ...d.colours, ...d.palettes[d.slots.palette[0]] },
+  identity: Object.fromEntries(SLOT_NAMES.map((s) => [s, d.slots[s][0]])), palettes: d.palettes }]));
+
+// a person: { kind, owner, fig, id (resolved slots), colours, def }. identity: { owner, head, hair, face, garment, palette, colours: {} }
+export function makeStock(kind, identity = {}) {
+  const def = KINDS[kind];
+  if (!def) throw new Error(`stock: unknown kind ${kind} (child | woman | man | elder)`);
+  const id = {};
+  for (const s of SLOT_NAMES) {
+    const v = identity[s] ?? def.slots[s][0];
+    if (!def.slots[s].includes(v)) throw new Error(`stock: ${kind}.${s} = ${v}; choose one of ${def.slots[s].join(" | ")}`);
+    id[s] = v;
+  }
+  const owner = identity.owner ?? kind;
+  return { kind, owner, def, id, colours: { ...def.colours, ...def.palettes[id.palette], ...(def.faceCol?.[id.face] ?? {}), ...(identity.colours ?? {}) },
+    fig: folkFigure({ owner, prop: { ...def.prop } }) };
+}
+
+const lastOf = (L, owner) => { if (!Array.isArray(L)) return null; for (let i = L.length - 1; i >= 0; i--) if (L[i].owner === owner) return L[i]; return null; };
+
+// the fold layout (DESIGN 3.3, decision 2): wrist on the jaw corner, forearm 0.97 fa, upper arm drawn 0.7..1 ua (toward the camera)
+function foldArm(ctx, S, spec) {
+  const { R, k, P, F } = ctx, sh = R.P["shoulder" + S], sd = sgn(sh[0] - R.torso.neck[0]) || (S === "L" ? 1 : -1);
+  const o = typeof spec === "object" ? spec : {}, side = F.as > 0.55 ? F.f * (sd === F.f ? 1 : 0.6) : sd;
+  const W = F.p(F.fcx + sd * 0.2 * F.cf + (o.dx ?? 0) * sd, F.chin * F.ry + (o.dy ?? 0));
+  const Lf = 0.97 * P.fa * k, dx = W[0] - sh[0], dy = W[1] - sh[1], D = Math.hypot(dx, dy) || 1;
+  let el = null, Lu = 0.7 * P.ua * k;
+  for (let i = 0; i <= 10 && !el; i++) {
+    Lu = (0.7 + 0.03 * i) * P.ua * k;
+    if (D > Lu + Lf || D < Math.abs(Lu - Lf)) continue;
+    const a = (Lu * Lu - Lf * Lf + D * D) / (2 * D), h = Math.sqrt(Math.max(0, Lu * Lu - a * a)), ux = dx / D, uy = dy / D;
+    const c1 = [sh[0] + ux * a - uy * h, sh[1] + uy * a + ux * h], c2 = [sh[0] + ux * a + uy * h, sh[1] + uy * a - ux * h];
+    const score = (c) => (c[0] - sh[0]) * side + 0.5 * (c[1] - sh[1]) / k;
+    el = score(c1) >= score(c2) ? c1 : c2;
+  }
+  if (!el) { const u = [dx / D, dy / D]; el = [sh[0] + u[0] * Lu, sh[1] + u[1] * Lu]; }
+  const wr = [el[0] + (W[0] - el[0]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf, el[1] + (W[1] - el[1]) / Math.hypot(W[0] - el[0], W[1] - el[1]) * Lf];
+  R.P["elbow" + S] = [el[0], el[1], 1]; R.P["wrist" + S] = [wr[0], wr[1], 1];
+  const m = mitten(el, wr, P.hand * k, "open", 1, -Math.PI / 2), own = `${ctx.owner}.${S}`;
+  const a = lastOf(globalThis.__ARMLOG, own);
+  if (a) Object.assign(a, { shoulder: P2(sh), elbow: el, wrist: wr, cuff: wr, glove: wr, fore: +(Lu / (P.ua * k)).toFixed(3), under: false });
+  const hd = lastOf(globalThis.__HANDLOG, own);
+  if (hd) Object.assign(hd, { wrist: wr, tip: m.tip, grip: m.grip, pose: "open", touch: { id: ctx.owner } });
+  return { el, wr };
+}
+
+// one arm: sleeve (cloth, constant width x1.12, to 85 % of the forearm, cuff 0.07 in shade), skin forearm end, mitten; ink first
+function armSvg(ctx, S, fit) {
+  const { R, k, P, c, pose } = ctx, sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k;
+  const folded = !!ctx.fold[S], hp = folded ? "open" : pose.hands?.[S]?.pose ?? "open";
+  const ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);
+  const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? -Math.PI / 2 : null);
+  const sl = fit.sleeve, to = sl?.to ?? 0.85, se = lerp2(el, wr, to);
+  const sleeve = sl ? { axis: [sh, el, se], widths: [aw * 1.15, aw * 1.12, aw * 1.1], fill: c[sl.fill], shade: c[sl.shade] } : null;
+  const fore = { axis: sl ? [lerp2(el, wr, to - 0.2), wr] : [sh, el, wr], widths: sl ? [aw * 0.8, aw * 0.62] : [aw, aw * 0.8, aw * 0.62], fill: c.skin, shade: c.skinS };
+  const od = (t) => smoothD(tubeOutline(t.axis, t.widths), true, 0.2), hw = Math.max(1.5, 0.02 * k);
+  const handD = smoothD(m.pts, true, 0.35), idxD = m.index ? smoothD(m.index, true, 0.3) : null;
+  let s = "";
+  if (idxD) s += `<path d="${idxD}" fill="none" stroke="${INK}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/>`;
+  s += `<path d="${handD}" fill="none" stroke="${INK}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/>`;
+  for (const t of [fore, sleeve]) if (t) s += `<path d="${od(t)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+  if (idxD) s += `<path d="${idxD}" fill="${c.skin}"/>`;
+  s += shape(handD, m.pts, c.skin, c.skinS, k, { ink: false, band: 0.35 }) + line(m.crease, c.skinS, lineW(k));
+  for (const t of [fore, sleeve]) if (t) s += `<path d="${od(t)}" fill="${t.fill}"/>` + tubeShade(t.axis, t.widths, t.shade);
+  if (sleeve) {
+    const cu = lerp2(el, wr, to - 0.07 / P.fa);
+    s += `<path d="${smoothD(tubeOutline([cu, se], [aw * 1.1, aw * 1.1]), true, 0.2)}" fill="${c[sl.shade]}"/>`;
+    if (!folded) s += ellipse(sh, 0.55 * aw, 0.55 * aw, c[sl.fill]);
+    if (fit.ticks && k >= 70) s += tick(sh, el, wr, aw * 1.1, c[sl.shade], k);
+  }
+  return s;
+}
+// one fold tick at a joint (elbow / knee), inner line in the shade tone
+function tick(a, b, c2, w, col, k) {
+  const u = [c2[0] - a[0], c2[1] - a[1]], m = Math.hypot(u[0], u[1]) || 1, nx = -u[1] / m, ny = u[0] / m;
+  return line([[b[0] + nx * 0.1 * w, b[1] + ny * 0.1 * w], [b[0] + nx * 0.4 * w, b[1] + ny * 0.4 * w + 0.03 * k]], col, lineW(k));
+}
+// one leg: trouser (x1.15, ends 0.1 above the ankle) or bare / stocking leg, boots, then the 3D foot in shoe colour + sole line
+function legSvg(ctx, S, fit, foot) {
+  const { R, k, P, c } = ctx, hp = P2(R.P["hip" + S]), kn = P2(R.P["knee" + S]), an = P2(R.P["ankle" + S]), lw = P.legW * k;
+  let s = "";
+  if (fit.legs !== "none") {
+    const up = [kn[0] - an[0], kn[1] - an[1]], ul = Math.hypot(up[0], up[1]) || 1, te = [an[0] + up[0] / ul * 0.1 * k, an[1] + up[1] / ul * 0.1 * k];
+    const tr = fit.legs === "trousers";
+    const list = [{ axis: [lerp2(kn, an, 0.5), an], widths: [lw * 0.55, lw * 0.48], fill: c.skin, shade: c.skinS }];
+    list.push(tr ? { axis: [hp, kn, te], widths: [lw * 1.32, lw * 0.83, lw * 0.62], fill: c[fit.legFill ?? "bot"], shade: c[fit.legShade ?? "botS"] }
+      : { axis: [hp, kn, an], widths: [lw * 1.15, lw * 0.72, lw * 0.5], fill: c.skin, shade: c.skinS });
+    if (fit.boots) list.push({ axis: [lerp2(kn, an, 1 - fit.boots), an], widths: [lw * 0.72, lw * 0.6], fill: c.shoe, shade: c.shoeS });
+    for (const t of list) s += `<path d="${smoothD(tubeOutline(t.axis, t.widths), true, 0.2)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+    for (const t of list) s += `<path d="${smoothD(tubeOutline(t.axis, t.widths), true, 0.2)}" fill="${t.fill}"/>` + tubeShade(t.axis, t.widths, t.shade);
+    if (fit.boots) { const bt = lerp2(kn, an, 1 - fit.boots), d = [an[0] - kn[0], an[1] - kn[1]], m = Math.hypot(d[0], d[1]) || 1; s += line([[bt[0] - d[1] / m * lw * 0.34, bt[1] + d[0] / m * lw * 0.34], [bt[0] + d[1] / m * lw * 0.34, bt[1] - d[0] / m * lw * 0.34]], c.shoeS, lineW(k) * 1.4); }
+    if (fit.ticks && tr && k >= 70) s += tick(hp, kn, an, lw * 0.83, c[fit.legShade ?? "botS"], k);
+  }
+  if (foot) {
+    s += shape(smoothD(foot.outline, true, 0.3), foot.outline, c.shoe, c.shoeS, k, { band: 0.35 });
+    const he = R.P["heel" + S], to = R.P["toe" + S], ba = R.P["ball" + S];
+    if (he && to && ba) s += line([[he[0], he[1] - 0.035 * k], [ba[0], ba[1] - 0.035 * k], [to[0], to[1] - 0.03 * k]], c.sole ?? mix(c.shoe, "#ffffff", 0.3), lineW(k) * 1.2, { smooth: true });
+  }
+  return s;
+}
+
+export function drawStock(person, pose = {}, at = {}, o = {}) {
+  const def = person.def, k = at.k ?? 100, at2 = { ...at, k }, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
+  const C = (v) => (v == null ? null : v[0] === "#" ? v : o.map?.[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
+  for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
+  const sp = def.faceSpec(id), F = headFrame(R, k, def.heads[id.head]), B = bodyFrame(R, k, P), e = exprOf(pose), fold = pose.fold ?? {};
+  const ctx = { R, k, P, F, B, c, id, pose, e, fold, owner: person.owner, at: at2, sp };
+  for (const S of ["L", "R"]) if (fold[S]) foldArm(ctx, S, fold[S]);
+  const fit = def.outfit(ctx), hair = def.hair(F, c, ctx);
+  const front = Math.abs(Math.sin(R.Y * D2R)) < 0.3;
+  const arm = (S) => R.parts.find((p) => p.name === "arm" + S), isFar = (S) => !fold[S] && !front && R.far(arm(S));
+  const legs = R.parts.filter((p) => p.name.startsWith("leg")).map((p) => p.side);
+  const footOf = (S) => R.parts.find((p) => p.name === "foot" + S);
+  let svg = "";
+  for (const S of ["L", "R"].filter(isFar).sort((a, b) => arm(a).depth - arm(b).depth)) svg += armSvg(ctx, S, fit);
+  for (const S of legs) svg += legSvg(ctx, S, fit, footOf(S));
+  svg += (o.under ?? "") + (hair.back ?? "") + (fit.skirt ?? "");
+  // neck: whole neck in skin shade, from 0.08 under the collar to 0.08 into the skull base (0.4 below the head centre)
+  const nk = P2(R.torso.neck), sb = F.p(0, 0.32), nw = 0.5 * (P.neckW ?? 0.24) * k;
+  svg += poly([[nk[0] - nw * 1.08, nk[1] + 0.08 * k], [sb[0] - nw, sb[1]], [sb[0] + nw, sb[1]], [nk[0] + nw * 1.08, nk[1] + 0.08 * k]], c.skinS, null, k, { smooth: false });
+  svg += (fit.top ?? "") + (fit.capsFar ?? "");
+  // head
+  const hl = headLocal(F), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35);
+  logHead({ owner: person.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: def.heads[id.head].w * k, jaw: F.p(0, F.chin * F.ry), neckTop: sb, neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
+  svg += shape(hd, hs, c.skin, null, k) + earSvg(F, c, sp.earFrom ?? 0.3);
+  if (hair.cap && !F.back) { const cid = uid("h"); svg += `<clipPath id="${cid}"><path d="${hd}"/></clipPath><path d="${smoothD(toScreen(F, hair.cap), true, 0.3)}" transform="translate(0,${n(0.06 * k)})" fill="${c.skinS}" clip-path="url(#${cid})"/>`; }
+  if (!F.back) { const fb = faceSvg(F, sp, { brow: c.brow ?? c.hair, mouth: c.mouth }, e); svg += fb.svg + (def.face(F, c, fb, ctx) ?? ""); }
+  if (hair.cap) { const sc = toScreen(F, hair.cap); svg += shape(smoothD(sc, true, 0.3), sc, c[hair.fill ?? "hair"], c[hair.shade ?? "hairS"], k, { band: 0.3 }); }
+  svg += hair.front ?? "";
+  svg += fit.capsMid ?? "";
+  for (const S of ["L", "R"].filter((S) => !isFar(S))) svg += armSvg(ctx, S, fit);
+  svg += fit.over ?? "";
+  return svg + (o.over ?? "");
+}
+// helpers the person files may share through the context (kept here so they stay one copy)
+export const _internal = { armSvg, legSvg, foldArm };

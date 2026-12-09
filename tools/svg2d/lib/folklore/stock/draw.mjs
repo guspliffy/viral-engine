@@ -1,0 +1,260 @@
+// Folklore stock cast: shared drawing helpers (DESIGN.md section 1, Fable 9 Dec 2026). Units: k = px per head height (hh).
+// Ink = legend.mjs INK; flat fill + one hard shade band (screen-right); inner lines in the SHADE tone of their fill, never ink.
+import { INK } from "../../legend.mjs";
+import { tubeOutline } from "../../folklimbs.mjs";
+export { INK };
+export const n = (v) => Math.round(v * 10) / 10;
+export const D2R = Math.PI / 180;
+export const lerp = (a, b, u) => a + (b - a) * u;
+export const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
+export const lerp2 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+const hexA = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+export const mix = (a, b, u) => { const A = hexA(a), B = hexA(b); return "#" + A.map((v, i) => Math.round(lerp(v, B[i], clamp(u))).toString(16).padStart(2, "0")).join(""); };
+export const shadeOf = (c) => mix(c, "#1a1040", 0.28);   // a new colour's shade: 28 % toward #1a1040
+let UID = 0;
+export const resetIds = () => { UID = 0; };
+export const uid = (p = "s") => `${p}${UID++}`;
+export const pathD = (pts, closed = true) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" L") + (closed ? " Z" : "");
+// a smooth closed path through points (Catmull-Rom as cubic Beziers)
+export function smoothD(pts, closed = true, t = 0.5) {
+  const N = pts.length; if (N < 3) return pathD(pts, closed);
+  const g = (i) => pts[closed ? (i + N) % N : Math.max(0, Math.min(N - 1, i))];
+  let d = `M${n(pts[0][0])},${n(pts[0][1])}`;
+  for (let i = 0; i < (closed ? N : N - 1); i++) {
+    const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2), s = t / 3;
+    d += ` C${n(p1[0] + (p2[0] - p0[0]) * s)},${n(p1[1] + (p2[1] - p0[1]) * s)} ${n(p2[0] - (p3[0] - p1[0]) * s)},${n(p2[1] - (p3[1] - p1[1]) * s)} ${n(p2[0])},${n(p2[1])}`;
+  }
+  return d + (closed ? " Z" : "");
+}
+// convex hull (monotone chain)
+export function hull(pts) {
+  const p = pts.map((q) => [q[0], q[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+const bbox = (pts) => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const p of pts) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
+// ink width rules: outer contour 0.035 hh (min 2 px), inner lines 0.018
+export const inkW = (k) => Math.max(2, 0.035 * k);
+export const lineW = (k) => Math.max(1, 0.018 * k);
+// a filled shape: ink stroke first (twice the contour, half shows), then the fill, then the hard shade band on the screen-right `band` share
+export function shape(d, pts, fill, shade, k, o = {}) {
+  let s = o.ink === false ? "" : `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * (o.w ?? inkW(k)))}" stroke-linejoin="round"/>`;
+  s += `<path d="${d}" fill="${fill}"/>`;
+  if (shade && (o.band ?? 0.3) > 0 && pts) {
+    const [x0, x1, y0, y1] = bbox(pts), id = uid("c"), bx = x1 - (x1 - x0) * (o.band ?? 0.3);
+    s += `<clipPath id="${id}"><path d="${d}"/></clipPath><rect x="${n(bx)}" y="${n(y0 - 2)}" width="${n(x1 - bx + 2)}" height="${n(y1 - y0 + 4)}" fill="${shade}" clip-path="url(#${id})"/>`;
+  }
+  return s;
+}
+export const poly = (pts, fill, shade, k, o = {}) => shape(o.smooth === false ? pathD(pts) : smoothD(pts, true, o.tension ?? 0.35), pts, fill, shade, k, o);
+// a tube (limb, sleeve, trouser) along a screen axis with widths per axis point; shade = a narrower tube on the screen-right 40 %
+export function tube(axis, widths, fill, shade, k, o = {}) {
+  const out = tubeOutline(axis, widths), d = smoothD(out, true, 0.2);
+  let s = o.ink === false ? "" : `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+  if (o.inkOnly) return s;
+  s += `<path d="${d}" fill="${fill}"/>`;
+  if (shade) s += tubeShade(axis, widths, shade);
+  return s;
+}
+// ink of several tubes first, then their fills: no ink line across a join (DESIGN "No seams")
+export function tubes(list, k) {
+  let s = "";
+  for (const t of list) s += `<path d="${smoothD(tubeOutline(t.axis, t.widths), true, 0.2)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+  for (const t of list) s += `<path d="${smoothD(tubeOutline(t.axis, t.widths), true, 0.2)}" fill="${t.fill}"/>` + (t.shade ? tubeShade(t.axis, t.widths, t.shade) : "") + (t.extra ?? "");
+  return s;
+}
+export function tubeShade(axis, widths, shade) {
+  const N = axis.length, ax = [];
+  for (let i = 0; i < N; i++) {
+    const a = axis[Math.max(0, i - 1)], b = axis[Math.min(N - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], m = Math.hypot(tx, ty) || 1;
+    let nx = -ty / m, ny = tx / m; if (nx < 0 || (nx === 0 && ny < 0)) { nx = -nx; ny = -ny; }   // the normal toward screen right
+    const w = widths[Math.min(i, widths.length - 1)];
+    ax.push([axis[i][0] + nx * 0.3 * w, axis[i][1] + ny * 0.3 * w]);
+  }
+  return `<path d="${smoothD(tubeOutline(ax, widths.map((w) => w * 0.4)), true, 0.2)}" fill="${shade}"/>`;
+}
+export const line = (pts, col, w, o = {}) => `<path d="${o.smooth ? smoothD(pts, false, 0.4) : pathD(pts, false)}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"${o.op ? ` opacity="${o.op}"` : ""}/>`;
+export const quad = (a, c, b, col, w, op) => `<path d="M${n(a[0])},${n(a[1])} Q${n(c[0])},${n(c[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round"${op ? ` opacity="${op}"` : ""}/>`;
+export const ellipse = (c, rx, ry, fill, o = {}) => `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(rx)}" ry="${n(ry)}" fill="${fill}"${o.op ? ` opacity="${o.op}"` : ""}${o.stroke ? ` stroke="${o.stroke}" stroke-width="${n(o.sw)}"` : ""}/>`;
+// the mitten (folklimbs shape): palm + joined fingers + thumb lobe along the forearm; pose "point" adds the index lobe (0.3 hand)
+export function mitten(el, wr, size, pose = "open", thumbSide = 1, dirOverride = null) {
+  const a = dirOverride ?? Math.atan2(wr[1] - el[1], wr[0] - el[0]), c = Math.cos(a), s = Math.sin(a), grip = pose === "grip" || pose === "hold" || pose === "point";
+  const L = size * (grip ? 0.74 : 0.88), W = size * 0.36, loc = (u, v) => [wr[0] + c * u - s * v * thumbSide, wr[1] + s * u + c * v * thumbSide];
+  const pts = [loc(-0.05 * L, -0.42 * W), loc(0.45 * L, -0.5 * W), loc(0.85 * L, -0.4 * W), loc(1.0 * L, -0.05 * W), loc(0.95 * L, 0.3 * W), loc(0.62 * L, 0.48 * W), loc(0.5 * L, 0.78 * W), loc(0.32 * L, 0.82 * W), loc(0.2 * L, 0.5 * W), loc(-0.05 * L, 0.42 * W)];
+  const crease = [loc(0.22 * L, 0.36 * W), loc(0.42 * L, 0.3 * W)];
+  let index = null, tip = loc(L, 0);
+  if (pose === "point") { index = [loc(0.75 * L, -0.42 * W), loc(0.75 * L + 0.3 * size, -0.36 * W), loc(0.78 * L + 0.32 * size, -0.12 * W), loc(0.75 * L, -0.08 * W)]; tip = loc(0.78 * L + 0.32 * size, -0.25 * W); }
+  return { pts, crease, index, tip, grip: loc(0.5 * L, 0) };
+}
+export function drawMitten(m, skin, skinS, k) {
+  let s = "";
+  if (m.index) s += shape(smoothD(m.index, true, 0.3), m.index, skin, null, k, { w: Math.max(1.5, 0.02 * k) });
+  s += shape(smoothD(m.pts, true, 0.35), m.pts, skin, skinS, k, { w: Math.max(1.5, 0.02 * k), band: 0.35 });
+  if (m.index) s += `<path d="${smoothD(m.index, true, 0.3)}" fill="${skin}"/>`;
+  return s + line(m.crease, skinS, lineW(k));
+}
+
+// ================================================================ heads, faces, hair caps, bodies (builder 2a, 9 Dec 2026)
+export const P2 = (p) => [p[0], p[1]];
+export const sgn = (v) => (v < 0 ? -1 : 1);
+// ink of several closed paths first, then their fills (+ shade band): one outline round a group, no ink seams inside it
+export function group(list, k) {
+  let s = "";
+  for (const g of list) if (g.ink !== false) s += `<path d="${g.d}" fill="none" stroke="${INK}" stroke-width="${n(2 * (g.w ?? inkW(k)))}" stroke-linejoin="round"/>`;
+  for (const g of list) s += shape(g.d, g.pts, g.fill, g.shade, k, { ink: false, band: g.band });
+  return s;
+}
+// the head frame: local head units (hh) round the head centre, x to screen right, y down; tilt turns them; nod moves the face block
+export function headFrame(R, k, shape) {
+  const h = R.head, yaw = ((((h.yaw ?? 0) % 360) + 540) % 360) - 180, s = Math.sin(yaw * D2R), cy = Math.cos(yaw * D2R), tl = (h.tilt ?? 0) * D2R;
+  const p = (x, y) => [h.x + (x * Math.cos(tl) - y * Math.sin(tl)) * k, h.y + (x * Math.sin(tl) + y * Math.cos(tl)) * k];
+  const rx = shape.w / 2, ry = 1 / (1.05 + shape.chin), f = Math.abs(s) < 0.02 ? 1 : sgn(s);
+  return { x: h.x, y: h.y, k, yaw, s, cy, as: Math.abs(s), f, rx, ry, chin: shape.chin, jaw: shape.jaw ?? 0.45, nod: h.nod ?? 0, tilt: h.tilt ?? 0, p,
+    back: Math.abs(yaw) > 120, fcx: 0.3 * s * shape.w, cf: 1 - 0.55 * Math.abs(s) };
+}
+// the head contour (local hh): upper egg 1.05 ry, lower half to the chin; jaw 0.45 (round) .. 0.55 (square); jaw point 0.38 s rx;
+// profile: skull bulge 0.06 behind, nose breaks the contour by 0.06 past 60 deg
+export function headLocal(F, o = {}) {
+  const N = 48, pts = [], e = Math.max(0.45, 1 - (F.jaw - 0.45) * 3), nose = clamp((Math.abs(F.yaw) - 55) / 15) * (Math.abs(F.yaw) <= 120 ? 1 : 0), sc = o.grow ?? 1;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * 2 * Math.PI, c = Math.cos(a), sn = Math.sin(a);
+    let x, y;
+    if (sn < 0) { y = 1.05 * F.ry * sn - 0.15 * F.ry * (1 + sn) * 0; x = F.rx * c; if (c * F.s < 0) x += c * 0.06 * F.as * (-sn); }
+    else { const u = sn; y = F.chin * F.ry * u; x = F.rx * sgn(c) * Math.pow(Math.abs(c), e) * (1 - 0.18 * u * u) + 0.38 * F.s * F.rx * u * u * 0.5; }
+    if (nose && c * F.f > 0) x += F.f * 0.06 * nose * Math.exp(-(((y - 0.12) / 0.05) ** 2));
+    pts.push([x * sc, y * sc]);
+  }
+  return pts;
+}
+export const toScreen = (F, pts) => pts.map((q) => F.p(q[0], q[1]));
+// the almond eye (DESIGN 1): c = screen centre, W x H px box, dir +1 = outer corner at screen right; o: open, look, up, fear, iris, k
+export function eyeSvg(c, W, H, dir, o = {}) {
+  const k = o.k, open = clamp(o.open ?? 1), a = W / 2, fear = !!o.fear;
+  if (fear) H *= 1.35;
+  const inner = [c[0] - dir * a, c[1]], outer = [c[0] + dir * a, c[1] - 0.03 * k], top = c[1] - 1.1 * H * (o.up ? 1.1 : 1), bot = c[1] + 0.9 * H;
+  if (open < 0.2) return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(c[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round"/>`;
+  const tq = lerp(bot - 0.2 * H, top, open), d = `M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} Q${n(c[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`, id = uid("e");
+  const r = 0.21 * W * (fear ? 0.8 : 1), lidY = (inner[1] + 2 * tq + outer[1]) / 4;
+  const ix = c[0] + (o.look ?? 0) * 0.45 * a, iy = (fear ? c[1] - 0.05 * H : lidY + 0.7 * r) - (o.up ?? 0) * 0.3 * H;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${o.iris ?? "#3a2418"}"/>` +
+    `<circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.45)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.35)}" cy="${n(iy - r * 0.35)}" r="${n(Math.max(1, r * 0.25))}" fill="#fff"/></g>` +
+    `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+// calm closed-ish eye: one lid arc (elder)
+export const lidArc = (c, W, k, dir) => `<path d="M${n(c[0] - W / 2)},${n(c[1])} Q${n(c[0])},${n(c[1] - 0.05 * k)} ${n(c[0] + W / 2)},${n(c[1] - 0.01 * k * dir)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round"/>`;
+// the expression from a pose: kit pose.expr is a state name ("calm", "talk", "fear", "scream", "lookUp", "stern") or { state, look, up, talk }
+export function exprOf(pose = {}) {
+  const e = typeof pose.expr === "object" && pose.expr ? pose.expr : { state: pose.expr ?? "calm" };
+  const state = e.state ?? "calm", scream = state === "scream", fear = scream || state === "fear";
+  return { state, fear, scream, stern: state === "stern", talk: e.talk ?? pose.talk ?? (state === "talk" ? 0.5 : 0), look: e.look ?? pose.look ?? 0,
+    up: e.up ?? (state === "lookUp" ? 1 : 0), blink: scream ? 0 : (e.blink ?? pose.blink ?? 0) };
+}
+// the face block (DESIGN 1 + 3.6): eyes, brows, nose, mouth, blush, ear; returns { svg, pts } (pts = feature points for extras)
+export function faceSvg(F, sp, col, e) {
+  const k = F.k, s = F.s, as = F.as, f = F.f, up = e.up, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - up * 0.06, sq = up ? 0.9 : 1;
+  const fx = (x) => F.fcx + x * F.cf * sq, ey = -0.06 + nodY, my = 0.3 + nodY + (e.scream ? 0.05 : 0);
+  let svg = "";
+  const eyes = [];
+  for (const side of [-1, 1]) {
+    const near = side === f, w = sp.eye[0] * (near || as < 0.02 ? 1 - 0.15 * as : 1 - 0.6 * as);
+    if (!near && Math.abs(F.yaw) > 65) continue;
+    const c = F.p(fx(side * 0.18), ey), dir = side;
+    eyes.push({ side, c, w });
+    const calm = sp.calmLids && !e.fear && !e.stern;
+    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: 1 - e.blink, look: e.look, up, fear: e.fear, iris: sp.iris });
+    const by = ey - 0.2 - (e.fear ? 0.07 : 0) - (up ? 0.03 : 0) + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.03 : 0;
+    const b0 = F.p(fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), by - inUp), b1 = F.p(fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), by), bm = F.p(fx(side * 0.18), by - 0.025 - inUp / 2);
+    svg += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${col.brow}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
+  }
+  // nose: one hook toward the facing side (front view: toward the light's far side, screen right)
+  if (k >= 70 && Math.abs(F.yaw) <= 60) {
+    const nx = fx(0.02 * f) + s * 0.04, w = 0.035 * (1 + 0.8 * as);
+    const a = F.p(nx, 0.06 + nodY), b = F.p(nx + f * w, 0.15 + nodY), c2 = F.p(nx - f * 0.01, 0.17 + nodY);
+    svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(b[0])},${n(b[1] - 0.03 * k)} ${n(b[0])},${n(b[1])} Q${n(b[0])},${n(c2[1])} ${n(c2[0])},${n(c2[1])}" fill="none" stroke="#c48a74" stroke-width="${n(lineW(k) * 1.3)}" stroke-linecap="round"/>`;
+  }
+  // blush
+  if (sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; const c = F.p(fx(side * 0.25), 0.14 + nodY); svg += ellipse(c, 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
+  // mouth
+  const mw = 0.08 * (1 - 0.35 * as), mc = F.p(fx(0) + s * 0.03, my);
+  if (e.scream) svg += ellipse(mc, 0.08 * k * (1 - 0.3 * as), 0.13 * k, "#5a1f30") + ellipse([mc[0], mc[1] + 0.07 * k], 0.045 * k, 0.03 * k, "#b8505e");
+  else if (e.fear) svg += ellipse(mc, 0.04 * k, 0.035 * k, "#5a1f30");
+  else if (e.talk > 0.05) { const op = (0.05 + 0.09 * clamp(e.talk)) * k, a = [mc[0] - mw * k, mc[1]], b = [mc[0] + mw * k, mc[1]]; svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(mc[0])},${n(mc[1] - 0.01 * k)} ${n(b[0])},${n(b[1])} Q${n(mc[0])},${n(mc[1] + 2 * op)} ${n(a[0])},${n(a[1])} Z" fill="#5a1f30"/>`; }
+  else svg += quad([mc[0] - mw * k, mc[1] - 0.005 * k], [mc[0], mc[1] + 0.025 * k], [mc[0] + mw * k, mc[1] - 0.01 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k));
+  return { svg, eyes, mouth: mc, ey, my, nodY, fx };
+}
+// the away-side ear (from |s| earFrom): 0.14 x 0.2 hh
+export function earSvg(F, col, from = 0.3) {
+  if (F.as < from || F.back) return "";
+  const k = F.k, x = -F.f * F.rx * (1 - 0.72 * F.as), c = F.p(x, 0.04), pts = [[-0.07, -0.08], [0, -0.11], [0.07, -0.06], [0.06, 0.06], [0, 0.1], [-0.05, 0.06]].map((q) => F.p(x + q[0], 0.04 + q[1]));
+  return poly(pts, col.skin, null, k) + line([F.p(x + 0.03 * F.f, -0.03), F.p(x - 0.01 * F.f, 0.04), F.p(x + 0.02 * F.f, 0.07)], col.skinS, lineW(k) * 1.4);
+}
+// a hair cap (local hh): outer shell = the head grown `vol`, down to `side` on the face side and to lerp(side, nape, |s|) away;
+// the hairline runs temple - forehead (fringe) - temple with the face block. o.fringe(xs) -> extra forehead points (spikes), o.part
+export function capLocal(F, o) {
+  const vol = o.vol ?? 1.06, side = o.side ?? 0, nape = o.nape ?? 0.3, fr = o.fringe ?? -0.25, sh = -0.06 * F.s, cl = (x) => clamp(x, -F.rx * 0.97, F.rx * 0.97);
+  if (F.back) {
+    const yb = o.backY ?? nape, out = [];
+    for (let i = 0; i <= 16; i++) { const a = Math.PI + (i / 16) * Math.PI; out.push([F.rx * vol * Math.cos(a) * 1.0, 1.05 * F.ry * vol * Math.sin(a)]); }
+    const L = [-F.rx * vol * 0.98, yb], Rr = [F.rx * vol * 0.98, yb];
+    return [L, ...out.map((q) => [q[0], Math.min(q[1], yb)]), Rr, [F.rx * 0.5, yb + 0.03], [0, yb + 0.05], [-F.rx * 0.5, yb + 0.03]];
+  }
+  const yA = lerp(o.awaySide ?? side, nape, F.as), yF = side, f = F.f;
+  // outer arc from the face side bottom over the crown to the away side bottom
+  const arc = [], a0 = Math.asin(clamp(yF / (F.ry * vol))), a1 = Math.asin(clamp(yA / (F.ry * vol)));
+  // face side angle (screen right if f = 1)
+  const angF = f > 0 ? a0 : Math.PI - a0, angA = f > 0 ? Math.PI - a1 : a1;
+  const N = 14;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N; let ang;
+    if (f > 0) ang = angF - u * (angF - (angA - 2 * Math.PI)); else ang = angF + u * ((angA + 2 * Math.PI) - angF);
+    const c = Math.cos(ang), sn = Math.sin(ang), y = sn < 0 ? 1.05 * F.ry * vol * sn : F.ry * vol * sn;
+    arc.push([F.rx * vol * c + (sn < 0 ? sh * -sn : 0) + (sn < 0 && c * F.s < 0 ? c * 0.06 * F.as * -sn : 0), y]);
+  }
+  // hairline from the away side back to the face side
+  const tA = [cl(F.fcx - f * 0.33 * F.cf), side - 0.06], tF = [cl(F.fcx + f * 0.33 * F.cf), side - 0.06], mid = [cl(F.fcx), fr];
+  const inner = [[arc[N][0] * 0.96, yA], [lerp(arc[N][0], tA[0], 0.5), lerp(yA, tA[1], 0.6)], tA];
+  if (o.fringe) inner.push(...o.fringe(F, tA, tF, fr));
+  else { inner.push([lerp(tA[0], mid[0], 0.55), lerp(tA[1], fr, 0.85)]); inner.push(mid); if (o.part) inner.push([mid[0] + f * 0.015, fr - 0.04], [mid[0] + f * 0.03, fr]); inner.push([lerp(tF[0], mid[0], 0.55), lerp(tF[1], fr, 0.85)]); }
+  inner.push(tF, [arc[0][0] * 0.96, yF]);
+  return arc.concat(inner);
+}
+// the cap drawn: a 0.06 skin-shade crescent under it (clipped to the head), then the hair with its shade on the screen-right share
+export function capSvg(F, pts, fill, shade, headD, skinS) {
+  const k = F.k, sc = toScreen(F, pts), d = smoothD(sc, true, 0.3), id = uid("h");
+  let s = "";
+  if (!F.back && skinS) s += `<clipPath id="${id}"><path d="${headD}"/></clipPath><path d="${d}" transform="translate(0,${n(0.06 * k)})" fill="${skinS}" clip-path="url(#${id})"/>`;
+  return s + shape(d, sc, fill, shade, k, { band: 0.3 });
+}
+// a body outline from rows [[d (hh below the neck along neck -> pelvis), W (front half width), D (half depth)]], hem sag at the end
+export function bodyFrame(R, k, P) {
+  const T = R.torso, nk = P2(T.neck), pv = P2(T.pelvis), L = P.neck - P.hip, Y = (R.Y ?? 0) * D2R, c = Math.abs(Math.cos(Y)), s = Math.abs(Math.sin(Y));
+  const ax = [(pv[0] - nk[0]) / L, (pv[1] - nk[1]) / L], al = Math.hypot(ax[0], ax[1]) || 1, nr = [-ax[1] / al, ax[0] / al], nrm = nr[0] < 0 ? [-nr[0], -nr[1]] : nr;
+  const fw = R.fwd?.[0] ?? 0;
+  const at = (d, off = 0) => [nk[0] + ax[0] * d + nrm[0] * off * k, nk[1] + ax[1] * d * (ax[1] > 0 ? 1 : 1) + nrm[1] * off * k];
+  const wid = (W, D) => Math.sqrt((W * c) ** 2 + (D * s) ** 2);
+  const rows = (list, sag = 0.04) => {
+    const Lp = [], Rp = [];
+    for (const [d, W, D, sh = 0] of list) { const w = wid(W, D), cx = sh * fw; Lp.push(at(d, cx - w)); Rp.push(at(d, cx + w)); }
+    const last = list[list.length - 1], mid = at(last[0] + sag, (last[3] ?? 0) * fw);
+    return Rp.concat([lerp2(Rp[Rp.length - 1], mid, 0.6), mid, lerp2(Lp[Lp.length - 1], mid, 0.6)], Lp.reverse());
+  };
+  return { at, wid, rows, L, c, s, fw, nrm, nk, pv };
+}
+// a skirt / dress / robe, rebuilt each frame (DESIGN 3.4): waist, hips, outer knees + 0.12, hem points on the shins (hemU of the way
+// knee -> ankle) or o.floor (hem o.floor hh above the floor under the ankles), sag 0.05, always >= 0.08 wider than the legs.
+// o: { from (d of the waist), wTop, wHip, hemW (half), hemU | floor, sway (hh, + = screen right) } -> screen points
+export function skirtPts(R, k, B, P, o) {
+  const Pp = R.P, lh = 0.5 * P.legW * k, wt = B.wid(o.wTop, o.wTop * 0.8), hipHalf = Math.abs(Pp.hipL[0] - Pp.hipR[0]) / 2 / k;
+  const wL = B.at(o.from, -wt), wR = B.at(o.from, wt), wh = Math.max(B.wid(o.wHip ?? o.wTop + 0.06, (o.wHip ?? o.wTop) * 0.85), hipHalf + 0.6 * P.legW);
+  const hL = B.at(B.L + 0.15, -wh), hR = B.at(B.L + 0.15, wh);
+  const legs = ["L", "R"].map((S) => { const kn = P2(Pp["knee" + S]), an = P2(Pp["ankle" + S]); return { kn, hem: o.floor != null ? [an[0], an[1] + (P.ankle - o.floor) * k] : lerp2(kn, an, o.hemU ?? 0.5) }; });
+  const [lo, hi] = legs[0].hem[0] <= legs[1].hem[0] ? legs : [legs[1], legs[0]];
+  const cx = (lo.hem[0] + hi.hem[0]) / 2 + (o.sway ?? 0) * k, hw = B.wid(o.hemW, o.hemW * 0.8) * k;
+  const xl = Math.min(lo.hem[0] - lh - 0.08 * k, cx - hw), xr = Math.max(hi.hem[0] + lh + 0.08 * k, cx + hw);
+  const yl = lo.hem[1], yr = hi.hem[1], ky = (lo.kn[1] + hi.kn[1]) / 2;
+  const kl = Math.min(Math.min(lo.kn[0], hi.kn[0]) - lh - 0.12 * k, lerp(hL[0], xl, 0.6)), kr = Math.max(Math.max(lo.kn[0], hi.kn[0]) + lh + 0.12 * k, lerp(hR[0], xr, 0.6));
+  const kyy = Math.min(ky, lerp(hL[1], Math.min(yl, yr), 0.55));
+  return [wL, hL, [kl, kyy], [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k], [xr, yr], [kr, kyy], hR, wR];
+}
