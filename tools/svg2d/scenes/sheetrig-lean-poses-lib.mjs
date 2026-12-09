@@ -1,0 +1,93 @@
+// Base poses of the lean sheet rig as JOINT ANGLES (SHEET-RIG-PLAN step 4): named poses deskRest, kneelReach, stairStep, carryBox, umbrellaWalk, handoffGive, handoffTake.
+//   import { POSE_ANGLES, poseOf, legFK, armFK } from "./sheetrig-lean-poses-lib.mjs";   poseOf(name, prop) -> a kit pose (root, bend, feet, hands) for sheetrig's drawSheetFigure.
+// Angles (deg), figure space (+z forward, +x the figure's left, y up):
+//   leg   { h: hip flexion (0 = hanging, + thigh forward), a: hip abduction (+ outward), k: knee flexion (+ shin back), p: foot pitch (heel up), fy: foot yaw }
+//   arm   { f: shoulder flexion (0 = hanging, + forward raise), a: abduction (+ outward), e: elbow flexion (+ forearm toward w), w: bend direction (default forward) }
+// The angles are turned into the kit's IK targets by forward kinematics with the sheet's own bone lengths (feet: the ball; hands: the wrist; the elbow / knee as the pole), so the kit
+// solve gives back exactly these joints. `root` is the pelvis [x, y, z]; `bend`, `pitch` the torso lean. Poses carry what the scene needs to draw: yaw (the sheet's view), props.
+import { propOf, D2R, add, sub, mul, dot, unit } from "../lib/kit/skeleton.mjs";
+import { restPose } from "../lib/kit/sheetrig.mjs";
+
+// leg FK: hip -> knee -> ankle -> ball (sagittal chain, with abduction), the foot flat unless pitched
+export function legFK(P, hip, sd, g) {
+  const a = (g.a ?? 0) * D2R, h = g.h * D2R, b = (g.h - g.k) * D2R, p = (g.p ?? 0) * D2R;
+  const knee = add(hip, mul([sd * Math.sin(a), -Math.cos(a) * Math.cos(h), Math.cos(a) * Math.sin(h)], P.thigh));
+  const ankle = add(knee, mul([sd * Math.sin(a), -Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b)], P.shin));
+  const F = P.foot, c = Math.cos(p), s = Math.sin(p), loc = [-0.47 * F * c + P.ankle * s, 0.47 * F * s + P.ankle * c];   // ankle relative to the ball (forward, up), as footFrame
+  const ball = [ankle[0], ankle[1] - loc[1], ankle[2] - loc[0]];
+  return { knee, ankle, ball, foot: { ball, pitch: g.p ?? 0, planted: g.planted !== false, yaw: g.fy ?? 0 }, pole: sub(knee, hip) };
+}
+// arm FK: shoulder -> elbow -> wrist
+export function armFK(P, sh, sd, g) {
+  const a = (g.a ?? 0) * D2R, f = g.f * D2R, e = g.e * D2R;
+  const u1 = [sd * Math.sin(a), -Math.cos(a) * Math.cos(f), Math.cos(a) * Math.sin(f)], w = g.w ?? [0, 0, 1], t = unit(sub(w, mul(u1, dot(w, u1))));
+  const u2 = unit(add(mul(u1, Math.cos(e)), mul(t, Math.sin(e)))), elbow = add(sh, mul(u1, P.ua)), wrist = add(elbow, mul(u2, P.fa));
+  return { elbow, wrist, u2 };
+}
+const shoulderAt = (P, root, bend = 0) => { const r = bend * D2R; return [root[0], root[1] + (P.shoulder - P.hip) * Math.cos(r), root[2] + (P.shoulder - P.hip) * Math.sin(r)]; };   // chest-level point above the pelvis, the torso leaned forward by bend
+
+// ---- the poses. Each: { yaw, root, bend, pitch, legs: { L, R }, arms: { L, R }, shape: { L, R }, note }. Sides: R = the figure's right (the near side at yaw 90), L = left.
+export const POSE_ANGLES = {
+  // seated on a chair (3/4 profile: profile node), thighs flat, shins down, the near forearm and flat hand on the desk, the far hand on the lap
+  deskRest: { yaw: 90, root: [0, 1.77, 0], bend: 3, head: { nod: -2 },
+    legs: { R: { h: 90, k: 90, a: 3 }, L: { h: 90, k: 90, a: 3 } },
+    arms: { R: { f: 40, a: 4, e: 44 }, L: { f: 12, a: 6, e: 36 } }, shape: { R: "flat", L: "relaxed" }, desk: { top: 3.27, edge: 1.15 }, seat: 1.55 },
+  // one knee down (far leg: thigh upright, shin back along the floor), the near foot planted ahead, the torso leaned, the near arm reaching forward-down to a low shelf
+  kneelReach: { yaw: 90, root: [0, 1.5, 0.3], bend: 22, head: { nod: -4 }, noFit: true,
+    legs: { R: { h: 82, k: 100, a: 2, p: 0 }, L: { h: 4, k: 96, a: 4, p: -55 } },
+    arms: { R: { f: 68, a: 2, e: 8 }, L: { f: 25, a: 5, e: 55 } }, shape: { R: "pinch", L: "relaxed" }, shelf: { y: 2.45, z: 3.7 } },
+  // walking up stairs (profile): the near foot a step up, the far foot on the lower step with the heel lifting, the near hand on the rail at hip-chest height
+  stairStep: { yaw: 90, root: [0, 3.2, 0.35], bend: 8, head: { nod: -3 },
+    legs: { R: { h: 70, k: 78, a: 3, p: 0 }, L: { h: -16, k: 20, a: 3, p: 42 } },
+    arms: { R: { f: 62, a: 4, e: 20 }, L: { f: -22, a: 6, e: 14 } }, shape: { R: "grip", L: "relaxed" }, step: { rise: 0.55, run: 1.05 } },
+  // two hands under a box at the waist (front view), elbows bent and out
+  carryBox: { yaw: 0, root: [0, 3.1, 0.05], bend: 2, head: { nod: 0 },
+    legs: { R: { h: 8, k: 6, a: 3 }, L: { h: -8, k: 12, a: 3 } },
+    arms: { R: { f: 38, a: 20, e: 88, w: [0, 0.2, 1] }, L: { f: 38, a: 20, e: 88, w: [0, 0.2, 1] } }, shape: { R: "grip", L: "grip" }, box: { y: 3.4, w: 1.9, h: 0.85, z: 1.2 } },
+  // umbrella walk (3/4 view, the walk's contact pose): the near hand at chest height round a vertical shaft
+  umbrellaWalk: { yaw: 40.2, walk: 0.35, arms: { R: { f: 56, a: 22, e: 12 } }, shape: { R: "grip", L: "relaxed" } },
+  // envelope handoff (profile, facing right = the giver; facing left = the taker): both hands on one envelope, the arms reaching forward and slightly down
+  handoffGive: { yaw: 90, root: [0, 3.2, 0], bend: 3, head: { nod: 0 },
+    legs: { R: { h: 5, k: 4, a: 3 }, L: { h: -4, k: 8, a: 3 } }, arms: { R: { f: 64, a: 3, e: 18 }, L: { f: 6, a: 6, e: 12 } }, shape: { R: "pinch", L: "relaxed" }, env: true },
+  handoffTake: { yaw: 270, root: [0, 3.2, 0], bend: 2, head: { nod: 2 },
+    legs: { R: { h: 4, k: 4, a: 3 }, L: { h: -3, k: 6, a: 3 } }, arms: { L: { f: 62, a: 3, e: 18 }, R: { f: 6, a: 6, e: 12 } }, shape: { L: "pinch", R: "relaxed" }, env: true },
+};
+
+// leg lengths (the root is lowered until both legs reach with 2 % to spare)
+function fitRootY(P, root, legs) {
+  for (let i = 0; i < 80; i++) {
+    let ok = true;
+    for (const [S, sd] of [["L", 1], ["R", -1]]) { const g = legs[S], hip = [root[0] + sd * P.hw, root[1], root[2]], fk = legFK(P, hip, sd, g); if (Math.hypot(...sub(fk.ankle, hip)) > 0.99 * (P.thigh + P.shin)) ok = false; }
+    if (ok) break; root = [root[0], root[1] - 0.02, root[2]];
+  }
+  return root;
+}
+// poseOf(name, prop, o): the kit pose; o.root overrides the pelvis; the pose keeps `yaw` and its drawing extras (desk, step, ...) as p.extra
+export function poseOf(name, sheet, walkFn = null) {
+  const A = POSE_ANGLES[name], P = propOf(sheet.prop);
+  if (A.walk != null) {   // umbrella walk: the kit walk at the contact, the near arm overridden
+    const T = 0.7, p = walkFn(A.walk + 2 * T, { gait: "quiet", view: A.yaw, tune: { T, step: 0.5, arm: [24, -24], elbow: 22, clear: 0.07, push: 25, land: 14, lean: 7, bob: 0.1 } }, sheet.prop);
+    const hand = (S, sd, g) => { const sh = [sd * P.sw + p.root[0], p.root[1] + P.waistUp + P.upper, p.root[2]], fk = armFK(P, sh, sd, g); return { at: fk.wrist, elbow: fk.elbow, pose: "relax" }; };
+    for (const [S, g] of Object.entries(A.arms)) p.hands[S] = { ...hand(S, S === "L" ? 1 : -1, g), shape: A.shape[S], shaft: [0, 1, 0] };
+    p.extra = { yaw: A.yaw, umbrella: true }; return p;
+  }
+  const p = restPose(sheet), legs = A.legs;
+  const root = (A.noFit || name === "deskRest" ? A.root : fitRootY(P, A.root, legs)).slice();
+  // the lower foot's ball stands on the floor (y = 0): the whole pose is moved up or down by what its FK gave
+  const balls = [["L", 1], ["R", -1]].map(([S, sd]) => legFK(P, [root[0] + sd * P.hw, root[1], root[2]], sd, legs[S]).ball[1]), dyF = -Math.min(...balls);
+  root[1] += dyF;
+  p.root = root; p.bend = A.bend ?? 0; p.pitch = A.pitch ?? 0; p.head = A.head ?? {};
+  for (const [S, sd] of [["L", 1], ["R", -1]]) {
+    const hip = [root[0] + sd * P.hw, root[1], root[2]], fk = legFK(P, hip, sd, legs[S]);
+    p.feet[S] = fk.foot; p.legPoles = { ...(p.legPoles ?? {}), [S]: fk.pole };
+  }
+  // the chest sits above the pelvis, leaned by bend; the shoulders are at +-sw about it (the kit: torso())
+  const rb = (A.bend ?? 0) * D2R;
+  for (const [S, sd] of [["L", 1], ["R", -1]]) {
+    const sh = [root[0] + sd * P.sw, root[1] + P.waistUp + P.upper * Math.cos(rb), root[2] + P.upper * Math.sin(rb)], g = A.arms?.[S] ?? { f: 0, e: 8 }, fk = armFK(P, sh, sd, g);
+    p.hands[S] = { at: fk.wrist, elbow: fk.elbow, pose: "relax", shape: A.shape?.[S] ?? "relaxed" };
+  }
+  p.extra = { yaw: A.yaw, ...Object.fromEntries(["desk", "shelf", "step", "box", "env", "seat"].filter((k) => A[k] != null).map((k) => [k, A[k]])) };
+  return p;
+}
+export const POSE_NAMES = Object.keys(POSE_ANGLES);

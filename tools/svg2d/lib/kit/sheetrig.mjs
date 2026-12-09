@@ -126,11 +126,11 @@ const weightsAt = (yv, zones, n) => {   // bone weights of a point at rest heigh
 
 // ---- limbs: rest frames of a two-bone chain (hh, y up)
 const frame = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-9, u = [dx / l, dy / l]; return { a, u, v: [-u[1], u[0]], l }; };
-const ELBOW_ZONE = 0.3, Y_CUT = 0.04;   // blend half width of lines / shade over the bend (hh); the trouser top stays on the pelvis above crotch + Y_CUT
-function limbOf(J0, nm, crotch) {
+const ELBOW_ZONE = 0.3, Y_CUT = 0.04, FAR_UP = 0.6;   // blend half width of lines / shade over the bend (hh); the trouser top stays on the pelvis above crotch + Y_CUT
+function limbOf(J0, nm, crotch, far = false) {
   const S = nm.slice(-1), arm = baseOf(nm) === "sleeve", c = arm ? ["shoulder", "elbow", "wrist"] : ["hip", "knee", "ankle"], A = J0[c[0] + S], E = J0[c[1] + S], W = J0[c[2] + S];
   const f1_ = frame(A, E), f2_ = frame(E, W), tb = (() => { const t = [f1_.u[0] + f2_.u[0], f1_.u[1] + f2_.u[1]], l = Math.hypot(...t) || 1; return [t[0] / l, t[1] / l]; })();
-  const yCut = arm ? -1e9 : crotch + Y_CUT;
+  const yCut = arm ? -1e9 : crotch + Y_CUT + (far ? FAR_UP : 0);   // a FAR leg's thigh frame reaches up under the jacket hem before the pelvis takes over: its front edge is one straight line from the hem to the knee, no step where the thigh swings
   const loc = (q) => { const ax = q[0] - A[0], ay = q[1] - A[1], ex = q[0] - E[0], ey = q[1] - E[1]; return { d1: ax * f1_.u[0] + ay * f1_.u[1], p1: ax * f1_.v[0] + ay * f1_.v[1], d2: ex * f2_.u[0] + ey * f2_.u[1], p2: ex * f2_.v[0] + ey * f2_.v[1], sg: ex * tb[0] + ey * tb[1], pel: !arm && q[1] >= yCut }; };
   return { arm, S, c, f1: f1_, f2: f2_, loc, yCut, W };
 }
@@ -152,6 +152,7 @@ function mirrorNode(N, yaw, name) {
   return { ...N, name, yaw, parts, lines, rest: { ...N.rest, joints } };
 }
 const FAR_ANCHOR = { sleeve: "shoulder", cuff: "wrist", hand: "wrist", trouser: "hip", shoe: "ankle" };   // the far copy of a part moves by the far joint minus the near joint
+const SHEAR = { sleeve: "wrist", trouser: "ankle" };
 const FAR_SHADE = { sleeve: 0.9, cuff: 0.92, hand: 0.93, trouser: 0.9, shoe: 0.86 };   // the far part's fill: the part's colour in shade
 const TMPL = (name) => (name === "threeQuarter-m" ? { shoe: "R" } : TEMPLATE[name] ?? {});
 const darken = (h, f) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
@@ -162,7 +163,9 @@ function withFarLimbs(N, R, near, tmpl = {}) {   // R = the node's rest joints (
     const T = tmpl[b] ?? near, s = N.parts[b + T];
     for (const S of [near, far]) {
       const d = [R[a + S][0] - R[a + T][0], R[a + S][1] - R[a + T][1]], persp = S === far && Math.abs(d[0]) > 0.05, hx = R[a + S][0], ax = R["wrist" + S], sh = R["shoulder" + S];
-      const mv0 = (q) => [q[0] + d[0], q[1] + d[1]];
+      // a sleeve / trouser is moved by the top joint's offset (far - template) at its top and by the bottom joint's offset at its bottom (a shear along the limb): the far arm / leg leans differently from the near one on the sheet, so a plain shift left the far hem off its wrist / ankle
+      const bot = SHEAR[b], dB = bot ? [R[bot + S][0] - R[bot + T][0], R[bot + S][1] - R[bot + T][1]] : d, yT = R[a + T][1], yB = bot ? R[bot + T][1] : yT - 1;
+      const mv0 = (q) => { const u = bot ? sm((yT - q[1]) / (yT - yB)) : 0; return [q[0] + d[0] + (dB[0] - d[0]) * u, q[1] + d[1] + (dB[1] - d[1]) * u]; };
       const mv = !persp ? mv0 : b === "trouser" ? (q) => { const p = mv0(q), w = sm((q[1] - 2.6) / 0.4); return [hx + (p[0] - hx) * (1 - 0.45 * w), p[1]]; }   // the far hip is behind the near one: its top is narrower on screen and stays inside the jacket
         : b === "sleeve" ? (q) => { const p = mv0(q), t = sm((sh[1] - p[1]) / (sh[1] - ax[1])), cx = sh[0] + (ax[0] - sh[0]) * t; return [cx + (p[0] - cx) * 0.8 - Math.sign(sh[0]) * 0.16 * (1 - t) ** 2, p[1]]; }   // the far arm is seen foreshortened and behind the chest: 0.8 of the near arm's width, its shoulder tucked 0.16 hh inside the jacket's outline
         : mv0;
@@ -232,7 +235,7 @@ function bind(sheet, N) {
   const mk = (nm, pts) => {
     const kind = KIND[baseOf(nm)];
     if (kind === "lbs") { const [bones, zones] = CHAINS(R, nm); return { kind, bones, w: pts.map((p) => weightsAt(p[1], zones, bones.length)) }; }
-    if (kind === "limb") { const L = (out.limbs[nm] ??= limbOf(R, nm, crotch)); return { kind, loc: pts.map(L.loc) }; }
+    if (kind === "limb") { const L = (out.limbs[nm] ??= limbOf(R, nm, crotch, !!N.parts[nm].far)); return { kind, loc: pts.map(L.loc) }; }
     return { kind };   // rigid: moved by the wrist
   };
   for (const [nm, p] of Object.entries(N.parts)) out.parts[nm] = { ...mk(nm, p.pts), shade: p.shade.map((s) => mk(nm, s.pts)) };
@@ -338,6 +341,7 @@ function kitOf(bd, ctx) {
   };
   const wposC = (nm, b, i, q) => { const p = wpos(nm, b, i), L = bd.limbs[nm]; return L.arm ? capped(L, q, b.loc[i], p) : p; };
   const pelT = (p) => tf.pelvis(rest(p));
+  const pelMix = (L, q, p) => { if (L.arm) return p; const wp = sm((q[1] - (L.yCut - 0.35)) / 0.7), pe = pelT(q); return [p[0] + (pe[0] - p[0]) * wp, p[1] + (pe[1] - p[1]) * wp]; };   // a trouser point: the pelvis takes over above the crotch, SMOOTHLY (the same blend the shade and lines use: no step where the thigh frame and the pelvis part)
   const capW = (l) => sm((l.d1 + 0.1) / 0.5);   // a sleeve's shoulder cap is the jacket's shoulder: it stays with the spine and gives the arm its way over the first 0.5 hh below the shoulder joint
   const capped = (L, q, l, q1) => { if (!L.arm) return q1; const w = capW(l), t = tf.spine(rest(q)); return [t[0] + (q1[0] - t[0]) * w, t[1] + (q1[1] - t[1]) * w]; };
   const rig = {};   // rigid (hand, cuff): turned about the wrist with the forearm's screen angle
@@ -376,7 +380,7 @@ function kitOf(bd, ctx) {
     const evAt = new Map(ev.map((e) => [e.i, e]));
     for (let i = 0; i < n; i++) {
       if (!dropped.has(i)) {
-        const l = b.loc[i], q = fr[i] === 0 ? pelT(pts[i]) : fr[i] === 1 ? capped(L, pts[i], l, at1(F.F1, l.d1, l.p1)) : at1(F.F2, l.d2, l.p2);
+        const l = b.loc[i], q = pelMix(L, pts[i], fr[i] === 2 ? at1(F.F2, l.d2, l.p2) : capped(L, pts[i], l, at1(F.F1, l.d1, l.p1)));
         nodes.push({ x: q[0], y: q[1], corner: !!p.corners?.[i] });
       }
       const e = evAt.get(i);
@@ -393,7 +397,7 @@ function kitOf(bd, ctx) {
   // (the opening seen end-on). The lobe nearer the camera (z of the 3D joints) is drawn last: the elbow / knee crease is the overlap, never a crossing outline.
   const sweepLobes = (nm, p, b) => {
     const L = bd.limbs[nm], F = LF[nm], pts = p.pts, n = pts.length, fr = pts.map((q, i) => (b.loc[i].pel ? 0 : b.loc[i].sg < 0 ? 1 : 2)), s1 = F.F1.s0, s2 = F.F2.s0;
-    const pos = (i, lower) => { const l = b.loc[i]; return fr[i] === 0 ? pelT(pts[i]) : lower ? at1(F.F2, l.d2, l.p2, s2) : capped(L, pts[i], l, at1(F.F1, l.d1, l.p1, s1)); };
+    const pos = (i, lower) => { const l = b.loc[i]; return pelMix(L, pts[i], lower ? at1(F.F2, l.d2, l.p2, s2) : capped(L, pts[i], l, at1(F.F1, l.d1, l.p1, s1))); };
     let best = null;   // the longest cyclic run of lower-frame points
     for (let st = 0; st < n; st++) { if (fr[st] !== 2 || fr[(st + n - 1) % n] === 2) continue; let len = 0; while (fr[(st + len) % n] === 2 && len < n) len++; if (!best || len > best.len) best = { st, len }; }
     if (!best || best.len >= n) return null;
@@ -428,7 +432,7 @@ function outlineSheet(kit, N, bd, ctx) {   // the posed outline nodes of every p
   const armZ = {};
   for (const S of ["L", "R"]) {   // z of a sleeve from the camera depth of its joints: over the jacket when the arm is the near one or swings in front of the chest, under it when far / behind
     const zrel = (dep("elbow" + S) + dep("wrist" + S)) / 2 - dep("shoulder" + S), csh = dep("shoulder" + S) - dep("pelvis");
-    const ov = Math.max(sm((zrel - 0.2) / 0.5), sm((csh - 0.2) / 0.4)), un = sm((-zrel - 0.15) / 0.4);
+    const far = !!N.parts["sleeve" + S]?.far, ov = far ? 0 : Math.max(sm((zrel - 0.2) / 0.5), sm((csh - 0.2) / 0.4)), un = far ? 0 : sm((-zrel - 0.15) / 0.4);   // the FAR arm of a 3/4 / profile node always starts under the jacket (its shoulder is the far jacket shoulder); the hand stays on top
     armZ[S] = 5.5 + 1.5 * ov - 4.7 * un * (1 - ov);
   }
   const legM = (T) => (dep("knee" + T) + dep("ankle" + T) + dep("ball" + T)) / 3;
@@ -450,15 +454,54 @@ function extrasSheet(kit, L, bd, ctx) {   // shading and inner lines of a node, 
   L.lines.forEach((l, i) => { if (!(at.only && !at.only.test(l.part))) lines.push({ part: l.part, closed: !!l.closed, nodes: toNodes(kit.move(l.pts, bd.lines[i], l.part), l.corners) }); });
   return { shade, lines };
 }
+// ---- hand variants (pose.hands[S].shape: "relaxed" (default: the sheet's measured hand) | "flat" | "grip" | "pinch"), drawn with the same fill and stroke as the measured hand and turned to the forearm.
+// Shapes are the pose sheets' hand close-ups reduced to a smooth outline (hh units; a = along the fingers from the wrist, b = across, + = the thumb / front side), scaled by the set's hand length.
+//   flat   palm down on a surface (desk rest close-up): a long flat wedge, back of the hand arched, a round fingertip, two finger lines. The side that must touch the surface is b < 0.
+//   pinch  the flat hand with its tip split: the thumb tip above, the index tip below, a notch between them where an envelope edge sits (draw the envelope BEFORE the figure).
+//   grip   a fist round a shaft (stair rail, umbrella, box edge): palm behind the shaft, four finger lobes in front of it stacked along the shaft, one thumb over the top end.
+//          hands[S].shaft = the shaft direction in figure space [x, y, z] (default straight up); the grip point is 0.33 of the hand length beyond the wrist; the fist is centred on it.
+const FLAT = [[-0.03, 0.13], [0.12, 0.17], [0.3, 0.16], [0.48, 0.12], [0.62, 0.07], [0.69, 0.0], [0.65, -0.07], [0.5, -0.11], [0.3, -0.13], [0.12, -0.14], [-0.03, -0.12]];
+const PINCH = [[-0.03, 0.13], [0.12, 0.17], [0.3, 0.15], [0.5, 0.11], [0.63, 0.075], [0.66, 0.035], [0.56, 0.012], [0.49, 0.0], [0.58, -0.02], [0.68, -0.05], [0.68, -0.1], [0.55, -0.12], [0.3, -0.13], [0.12, -0.14], [-0.03, -0.12]];
+const FLAT_LINES = [[[0.36, 0.03], [0.5, 0.0], [0.64, -0.01]], [[0.3, -0.05], [0.5, -0.07], [0.62, -0.06]]], PINCH_LINES = [[[0.3, 0.0], [0.42, -0.01]]];
+function gripShape(Wp, G, sv, k, Lh) {   // sv = unit screen vector along the shaft; n = from the wrist to the grip, square to the shaft
+  let nv = [G[0] - Wp[0], G[1] - Wp[1]]; const dn = nv[0] * sv[0] + nv[1] * sv[1]; nv = [nv[0] - sv[0] * dn, nv[1] - sv[1] * dn]; const l = Math.hypot(...nv) || 1; nv = [nv[0] / l, nv[1] / l];
+  const u = Lh * k / 0.65, P = (s, n) => [G[0] + (sv[0] * s + nv[0] * n) * u, G[1] + (sv[1] * s + nv[1] * n) * u];
+  const S = 0.26, N0 = -0.17, N1 = 0.2, R = 0.09, pts = [];   // a rounded block (the fist), the thumb bump at the top end, the wrist neck
+  const corner = (cs, cn, a0) => { for (let i = 0; i <= 3; i++) { const a = a0 + (Math.PI / 2) * i / 3; pts.push(P(cs + R * Math.cos(a) * Math.sign(cs), cn + R * Math.sin(a) * Math.sign(cn))); } };
+  void corner;
+  const pp = [[S - R, N1], [S, N1 - 0.03], [S + 0.1, 0.12], [S + 0.14, 0.02], [S + 0.08, -0.07], [S, N0 + 0.02], [S - R, N0], [-(S - R), N0], [-S, N0 + 0.03], [-S, N1 - 0.07], [-(S - R), N1]];
+  const hull = pp.map(([s_, n_]) => P(s_, n_)), wl = [Wp[0] + (-sv[1]) * 0.12 * u, Wp[1] + sv[0] * 0.12 * u], wr = [Wp[0] - (-sv[1]) * 0.12 * u, Wp[1] - sv[0] * 0.12 * u];
+  // order round the outline: start at the wrist side of the lower end, go round the fist (the points above are already in order), then the two wrist points
+  const lo = hull.slice(6), up = hull.slice(0, 6), side = (q) => (q[0] - Wp[0]) * -sv[1] + (q[1] - Wp[1]) * sv[0];
+  const ring = [...up, ...lo.slice(0, 2), side(wl) > 0 ? wl : wr, side(wl) > 0 ? wr : wl, ...lo.slice(2)];
+  const lines = [-0.13, 0, 0.13].map((s_) => [P(s_, N1 - 0.01), P(s_, 0.1), P(s_, -0.02)]).concat([[P(S - 0.02, 0.17), P(S + 0.06, 0.07), P(S + 0.02, -0.04)]]);
+  return { nodes: ring, lines };
+}
+function applyHand(parts, lines, S, h, kit, N, at, pose, P, pj) {
+  const part = parts["hand" + S]; if (!part) return;
+  const k = at.k, Ph = kit.Ppx, w = Ph["wrist" + S], e = Ph["elbow" + S], rot = (h.rot ?? 0) * Math.PI / 180, d0 = unit2([w[0] - e[0], w[1] - e[1]]);
+  const du = [d0[0] * Math.cos(rot) - d0[1] * Math.sin(rot), d0[0] * Math.sin(rot) + d0[1] * Math.cos(rot)], sg = Math.sin(N.yaw * Math.PI / 180) < -0.01 ? -1 : 1, dv = [du[1] * sg, -du[0] * sg], Lh = P.hand;
+  const at2 = (a, b) => [w[0] + (du[0] * a + dv[0] * b) * Lh / 0.65 * k, w[1] + (du[1] * a + dv[1] * b) * Lh / 0.65 * k];
+  let ring, ls;
+  if (h.shape === "grip") {
+    let sv = [0, -1]; if (h.shaft) { const a = pj([0, 0, 0]), b = pj(h.shaft); sv = unit2([b[0] - a[0], b[1] - a[1]]); }
+    const G = at2(0.33, 0); ({ nodes: ring, lines: ls } = gripShape(w, G, sv, k, Lh));
+  } else { const src = h.shape === "pinch" ? PINCH : FLAT; ring = src.map(([a, b]) => at2(a, b)); ls = (h.shape === "pinch" ? PINCH_LINES : FLAT_LINES).map((l) => l.map(([a, b]) => at2(a, b))); }
+  part.nodes = ring.map((q) => ({ x: q[0], y: q[1], corner: false })); part.lobes = undefined; part.shade = [];
+  for (let i = lines.length - 1; i >= 0; i--) if (lines[i].part === "hand" + S) lines.splice(i, 1);
+  for (const l of ls) lines.push({ part: "hand" + S, closed: false, nodes: l.map((q) => ({ x: q[0], y: q[1], corner: false })) });
+}
 // poseSheet(sheet, pose, at, view): view = a node name ("front", "threeQuarter", "profile", "back", "profile-m", "threeQuarter-m") or omitted: the node for the figure's yaw Y = at.yaw + pose.yaw
 // (deg, 0 = facing the camera, 90 = facing screen right, negative / > 180 = turned the other way), with at.prevView (node or name drawn the frame before) as the hysteresis. The skeleton is projected at the NODE's yaw.
 export function poseSheet(sheet, pose, at, view) {
   const P = propOf(sheet.prop), k = at.k, nodes = nodesOf(sheet), Y0 = at.J ? 0 : (at.yaw ?? 0) + (pose.yaw ?? 0), J = at.J ?? solve(pose, sheet.prop).J;
   const N = typeof view === "string" ? nodes.find((n) => n.name === view) : viewAt(sheet, Y0, at.prevView), Y = N.yaw;
   const pj = (q) => project(q, at, Y, J.pelvis), ctx = { at, J, Y, pj, k, pose };
-  const bd = bind(sheet, N), kit = kitOf(bd, ctx), parts = outlineSheet(kit, N, bd, ctx), ex = extrasSheet(kit, N, bd, ctx);
+  const bd = bind(sheet, N), kit = kitOf(bd, ctx); const parts = outlineSheet(kit, N, bd, ctx), ex = extrasSheet(kit, N, bd, ctx);
   for (const [nm, sh] of Object.entries(ex.shade)) if (parts[nm]) parts[nm].shade.push(...sh);
-  return { parts, lines: ex.lines, J, P, node: N.name, line: N.line, pj, sc: (q) => { const r = pj(q); return [r[0], r[1]]; } };
+  const lines = ex.lines.slice();
+  for (const S of ["L", "R"]) { const h = pose.hands?.[S]; if (h?.shape && h.shape !== "relaxed") applyHand(parts, lines, S, h, kit, N, at, pose, P, pj); }
+  return { parts, lines, J, P, node: N.name, line: N.line, pj, sc: (q) => { const r = pj(q); return [r[0], r[1]]; } };
 }
 const unit2 = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 
@@ -476,6 +519,7 @@ export function drawSheetFigure(sheet, pose, at, view) {
     for (const l of lines) if (l.part === nm) svg += `<path d="${pathOfNodes(l.nodes, l.closed)}" fill="none" stroke="${ink}" stroke-width="${f1(liw * 10) / 10}" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   // ---- logs (armcheck / legcheck / handcheck / contactcheck see the figure through the same helpers body.mjs uses)
+  if (at.nolog) return `<g class="sheetrig-${owner}">${svg}</g>`;   // a second pass that only repaints parts (hands over a prop) logs nothing
   const Jp = {}; for (const key of Object.keys(J)) Jp[key] = pj(J[key]);
   const xy = (q) => [q[0], q[1]], che = xy(Jp.chest);
   for (const S of ["L", "R"]) {
@@ -484,8 +528,8 @@ export function drawSheetFigure(sheet, pose, at, view) {
     if (at.floor) logFoot({ owner: `${owner}.${S}`, at: [Jp["ball" + S][0], Jp["ball" + S][1]], planted, on: ft.on ?? at.floor.id });
     const sh = xy(Jp["shoulder" + S]), el = xy(Jp["elbow" + S]), wr = xy(Jp["wrist" + S]), h = pose.hands?.[S] ?? {}, l1 = Math.hypot(el[0] - sh[0], el[1] - sh[1]), l2 = Math.hypot(wr[0] - el[0], wr[1] - el[1]), dir = [(wr[0] - el[0]) / (l2 || 1), (wr[1] - el[1]) / (l2 || 1)];
     const tip = [wr[0] + dir[0] * P.hand * k, wr[1] + dir[1] * P.hand * k], fore = Math.min(1, (l1 + l2) / ((P.ua + P.fa) * k));
-    logArm({ owner: `${owner}.${S}`, shoulder: sh, elbow: el, wrist: wr, k: 1, headH: k, headW: 0.8 * k, handLen: P.hand * k, sleeveW: P.armW * k, cuff: wr, glove: wr, midX: che[0], side: false, fore: Math.round(fore * 1e3) / 1e3, holding: h.pose === "hold" || h.holds != null, under: false });
-    logHand({ owner: `${owner}.${S}`, wrist: wr, tip, grip: [wr[0] + dir[0] * P.hand * k * 0.5, wr[1] + dir[1] * P.hand * k * 0.5], pose: h.pose ?? "open", k: 1, headH: k, arm: true });
+    logArm({ owner: `${owner}.${S}`, shoulder: sh, elbow: el, wrist: wr, k: 1, headH: k, headW: 0.8 * k, handLen: P.hand * k, sleeveW: P.armW * k, cuff: wr, glove: wr, midX: che[0], side: false, fore: Math.round(fore * 1e3) / 1e3, holding: h.pose === "hold" || h.shape === "grip" || h.holds != null, under: false });
+    logHand({ owner: `${owner}.${S}`, wrist: wr, tip, grip: [wr[0] + dir[0] * P.hand * k * 0.5, wr[1] + dir[1] * P.hand * k * 0.5], pose: h.pose ?? ({ grip: "hold", flat: "palm", pinch: "pinch" }[h.shape] ?? "open"), k: 1, headH: k, arm: true });
   }
   return `<g class="sheetrig-${owner}">${svg}</g>`;
 }

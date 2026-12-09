@@ -3,6 +3,8 @@
 // The panel beside each frame: the Talker sheet's walk (profile) and the umbrella walk of the movement sheet (three-quarter).
 import { walk } from "../lib/kit/moves.mjs";
 import { drawSheetFigure } from "../lib/kit/sheetrig.mjs";
+import { solve, project, propOf, unit, sub, mul, add } from "../lib/kit/skeleton.mjs";
+import { poseOf, legFK } from "./sheetrig-lean-poses-lib.mjs";
 const TALKER = { box: "300x290+190+515", src: "tools/svg2d/lib/crime/design/ref-C-talker-sheet.png" }, UMB = { box: "330x500+1130+210", src: "tools/svg2d/lib/crime/design/ref-C-movement-grips.png" };
 // brisk = the sheets' walk (a long stride, arms swinging): the kit's quiet gait with the stride and swing tuned through walk's own `tune` (T 0.7: contact 0.35, down 0.39, passing 0.61, up 0.66, contact of the other foot 0.70)
 const BRISK = { T: 0.7, step: 0.5, arm: [24, -24], elbow: 22, clear: 0.07, push: 25, land: 14, lean: 7, bob: 0.1 };
@@ -18,3 +20,126 @@ export const POSES = Object.fromEntries([
   w("walk-3q-contact", 0.35, 40.2, UMB, BRISK), w("walk-3q-down", 0.39, 40.2, UMB, BRISK), w("walk-3q-passing", 0.61, 40.2, UMB, BRISK), w("walk-3q-up", 0.66, 40.2, UMB, BRISK),
   w("walk-profile-m-contact", 0.35, 270, null, BRISK), w("walk-3q-m-passing", 0.61, 319.8, null, BRISK),
 ]);
+
+// ---- the base poses (joint angles in sheetrig-lean-poses-lib.mjs), each in the view its sheet panel uses, with plain-shape placeholder props (real sets come later)
+const MOVE = "tools/svg2d/lib/crime/design/ref-C-movement-grips.png", INT = "tools/svg2d/lib/crime/design/ref-C-interior-poses.png", INK = "#4a2e1f";
+export const HANDPX = {};   // pose id -> { wrist: [x, y], grip: [x, y] } (screen px of the near hand), for the close-up row of the montage
+const poly = (pts, fill, sw = 3) => `<path d="M${pts.map((q) => q.slice(0, 2).map((v) => Math.round(v * 10) / 10).join(",")).join("L")}Z" fill="${fill}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+const line = (a, b, w, col) => `<path d="M${a.join(",")}L${b.join(",")}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+const slab = (pr, y0, y1, z0, z1, fill, x = 0, hx = 0.0) => poly([pr([x, y0, z0]), pr([x, y0, z1]), pr([x, y1, z1]), pr([x, y1, z0])], fill);   // a profile-view rectangle in the (z, y) plane
+const gripOf = (sheet, p, S, f = 0.33) => { const J = solve(p, sheet.prop).J, P = propOf(sheet.prop), d = unit(sub(J["wrist" + S], J["elbow" + S])); return add(J["wrist" + S], mul(d, f * P.hand / 0.65 * 0.65)); };
+const VIEWK = { deskRest: [0.66, -1.7], kneelReach: [0.64, -1.9], stairStep: [0.72, -0.9], carryBox: [0.8, 0], umbrellaWalk: [0.8, -0.3], handoffGive: [0.7, 0], handoffTake: [0.7, 0] }, TOPHH = { deskRest: 7.2, kneelReach: 6.4, stairStep: 8.0, carryBox: 8.0, umbrellaWalk: 10.6, handoffGive: 8.0 };   // pose -> [scale on k, shift of the pelvis (hh, + = right)]
+const figOf = (name, id, sheet, at, o = {}) => {
+  const p = poseOf(name, sheet, walk), Y = p.extra.yaw, a0 = at({ owner: id, yaw: Y, ...o.at }), [ks, sx] = VIEWK[name], a = { ...a0, k: a0.k * ks, x: a0.x + sx * a0.k * ks - (p.extra.umbrella ? (p.root[0] * Math.cos(Y * Math.PI / 180) + p.root[2] * Math.sin(Y * Math.PI / 180)) * a0.k * ks + 0.5 * a0.k * ks : 0) }, pr = (q) => project(q, a, Y);
+  return { p, Y, a, pr, J: solve(p, sheet.prop).J };
+};
+const finish = (id, sheet, f, S) => { const g = gripOf(sheet, f.p, S), w = f.J["wrist" + S]; HANDPX[id] = { wrist: f.pr(w).slice(0, 2), grip: f.pr(g).slice(0, 2) }; };
+const SCENES = {
+  deskRest: (sheet, at, shadow, id) => {
+    const f = figOf("deskRest", id, sheet, at), { pr, p } = f, E = p.extra, W = "#a2673f", D = "#7d4b2d", C = "#8a5636";
+    let b = shadow;
+    // chair: rear legs + back, seat, front legs (all behind the figure, the thigh lies over the seat)
+    b += slab(pr, 0, 1.5, -0.62, -0.5, C) + slab(pr, 1.5, 4.0, -0.7, -0.55, C) + slab(pr, 0, 1.45, 0.42, 0.54, C) + slab(pr, E.seat - 0.1, E.seat + 0.02, -0.65, 0.58, D);
+    b += slab(pr, 0, E.desk.top - 0.15, 2.45, 4.6, D) + slab(pr, E.desk.top - 0.15, E.desk.top, E.desk.edge, 4.7, W);
+    const out = drawSheetFigure(sheet, p, f.a, undefined);
+    finish(id, sheet, f, "R");
+    return b + out;
+  },
+  kneelReach: (sheet, at, shadow, id) => {
+    const f = figOf("kneelReach", id, sheet, at), { pr, p } = f, sh = p.extra.shelf;
+    let b = shadow + slab(pr, 0, 4.4, sh.z + 0.15, 4.6, "#7d8a86") + slab(pr, sh.y - 0.1, sh.y, sh.z - 0.05, 4.6, "#5d6866");
+    for (const [y0, w] of [[0, 0.8], [1.0, 0.0]]) void y0, w;
+    b += slab(pr, 0.05, 0.85, sh.z + 0.3, 3.7, "#d1ac7e") + slab(pr, sh.y, sh.y + 0.14, sh.z - 0.7, sh.z + 0.9, "#e0bf93");   // a box below and the folder on the shelf, sticking out
+    const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
+    return b + out;
+  },
+  stairStep: (sheet, at, shadow, id) => {
+    const f = figOf("stairStep", id, sheet, at), { pr, p } = f, S = p.extra.step, bz = p.feet.R.ball[2], by = p.feet.R.ball[1], z1 = bz - 0.75, top = Math.max(0.3, by);
+    let b = shadow + slab(pr, -0.0, top, z1, z1 + 3, "#cdb596") + slab(pr, top, top * 2, z1 + 1.1, z1 + 3.2, "#c3aa8a") + slab(pr, top * 2, top * 3, z1 + 2.2, z1 + 3.4, "#b9a082");
+    const g = gripOf(sheet, p, "R"), ang = Math.atan2(top, 1.1), dir = [0, Math.sin(ang), Math.cos(ang)], r0 = sub(g, mul(dir, 0.9)), r1 = add(g, mul(dir, 2.2));
+    for (const t of [-1.5, 0.2, 1.8]) { const q = add(g, mul(dir, t)); b += line(pr(q).slice(0, 2), pr([q[0], q[1] - 1.9, q[2]]).slice(0, 2), f.a.k * 0.07, "#a07a3c"); }
+    b += line(pr(r0).slice(0, 2), pr(r1).slice(0, 2), f.a.k * 0.15, "#6b3f26");
+    p.hands.R.shaft = dir;
+    const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
+    return b + out;
+  },
+  carryBox: (sheet, at, shadow, id) => {
+    const f = figOf("carryBox", id, sheet, at), { pr, p } = f, B = p.extra.box, gL = f.pr(gripOf(sheet, p, "L", 0.2)), gR = f.pr(gripOf(sheet, p, "R", 0.2)), k = f.a.k;
+    const cx = (gL[0] + gR[0]) / 2, w = Math.abs(gL[0] - gR[0]) + k * 0.5, yb = (gL[1] + gR[1]) / 2 + k * 0.12, h = k * 0.95;
+    p.hands.L.shaft = [1, 0, 0]; p.hands.R.shaft = [-1, 0, 0];
+    let b = shadow + drawSheetFigure(sheet, p, f.a, undefined);
+    b += `<rect x="${cx - w / 2}" y="${yb - h}" width="${w}" height="${h}" fill="#caa57a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="${cx - w / 2 - 6}" y="${yb - h - 6}" width="${w + 12}" height="${h * 0.2}" fill="#d9b88f" stroke="${INK}" stroke-width="3"/><rect x="${cx - w * 0.17}" y="${yb - h * 0.62}" width="${w * 0.34}" height="${h * 0.26}" fill="#ecdcc0" stroke="${INK}" stroke-width="1.6"/>`;
+    b += drawSheetFigure(sheet, p, { ...f.a, only: /^(hand|cuff)/, nolog: true }, undefined);
+    HANDPX[id] = { wrist: f.pr(f.J.wristR).slice(0, 2), grip: gR.slice(0, 2) };
+    void B;
+    return b;
+  },
+  umbrellaWalk: (sheet, at, shadow, id) => {
+    const f = figOf("umbrellaWalk", id, sheet, at), { pr, p } = f, g = gripOf(sheet, p, "R"), k = f.a.k;
+    const t2 = pr([g[0], g[1] + 4.6, g[2]]), b2 = pr([g[0], g[1] - 1.1, g[2]]), c = t2;
+    p.hands.R.shaft = [0, 1, 0];
+    let b = shadow + line(b2.slice(0, 2), t2.slice(0, 2), k * 0.06, "#3b2a24");
+    const dome = `<path d="M${c[0] - k * 2.0},${c[1] + k * 0.45}Q${c[0] - k * 1.6},${c[1] - k * 0.8} ${c[0]},${c[1] - k * 0.9}Q${c[0] + k * 1.6},${c[1] - k * 0.8} ${c[0] + k * 2.0},${c[1] + k * 0.45}Q${c[0] + k},${c[1] + k * 0.25} ${c[0]},${c[1] + k * 0.45}Q${c[0] - k},${c[1] + k * 0.25} ${c[0] - k * 2.0},${c[1] + k * 0.45}Z" fill="#4a4546" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const out = drawSheetFigure(sheet, p, f.a, undefined); finish(id, sheet, f, "R");
+    return b + dome + out;
+  },
+};
+const handoff = (id, sheet, at, shadow) => {
+  const K = at().k * VIEWK.handoffGive[0], X = at().x, base = (o) => ({ ...at(o), k: K }), g = figOf("handoffGive", id + "g", sheet, (o) => ({ ...base(o), x: X - K * 2.15 })), t = figOf("handoffTake", id + "t", sheet, (o) => ({ ...base(o), x: X + K * 2.15 }));
+  const pg = g.pr(gripOf(sheet, g.p, "R", 0.78)), pt = t.pr(gripOf(sheet, t.p, "L", 0.78)), y = (pg[1] + pt[1]) / 2 - K * 0.02;
+  const env = `<rect x="${pg[0] - K * 0.0}" y="${y - K * 0.14}" width="${pt[0] - pg[0]}" height="${K * 0.28}" rx="3" fill="#f1e5cf" stroke="${INK}" stroke-width="2.5"/>`;
+  const sh = `<ellipse cx="${X - K * 2.15}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/><ellipse cx="${X + K * 2.15}" cy="${at().y - 6}" rx="${K * 0.95}" ry="${K * 0.12}" fill="#C9A894" opacity="0.55"/>`;
+  HANDPX[id] = { wrist: g.pr(g.J.wristR).slice(0, 2), grip: pg.slice(0, 2), k: K };
+  return sh + env + drawSheetFigure(sheet, g.p, g.a, undefined) + drawSheetFigure(sheet, t.p, t.a, undefined);
+};
+SCENES.handoffGive = (sheet, at, shadow, id) => handoff(id, sheet, at, shadow);
+const mp = (id, label, crop, scene) => [id, { crop, label, topHH: TOPHH[id.replace(/^pose-/, "").replace("handoff", "handoffGive")], scene: (sheet, at, shadow) => scene(sheet, at, shadow, id) }];
+Object.assign(POSES, Object.fromEntries([
+  mp("pose-deskRest", "deskRest", { box: "340x470+85+210", src: INT }, SCENES.deskRest),
+  mp("pose-kneelReach", "kneelReach", { box: "420x420+530+190", src: MOVE }, SCENES.kneelReach),
+  mp("pose-stairStep", "stairStep", { box: "330x520+30+100", src: MOVE }, SCENES.stairStep),
+  mp("pose-carryBox", "carryBox", { box: "300x520+580+160", src: INT }, SCENES.carryBox),
+  mp("pose-umbrellaWalk", "umbrellaWalk", { box: "360x520+1110+150", src: MOVE }, SCENES.umbrellaWalk),
+  mp("pose-handoff", "handoffGive / Take", { box: "480x500+1010+170", src: INT }, SCENES.handoffGive),
+]));
+
+// ---- runner: node tools/svg2d/scenes/sheetrig-lean-poses.mjs <outdir> [id regex]  (env ONLY = a part-name regex drawn alone, SCALE = device scale)
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { createRequire } = await import("node:module"), { mkdirSync } = await import("node:fs"), { execFileSync } = await import("node:child_process"), { surface } = await import("../lib/contacts.mjs");
+  const { loadSheet } = await import("../lib/kit/sheetrig.mjs"), { chromium } = createRequire(resolve("tools/svg2d/render.mjs"))("playwright");
+  const dir = process.argv[2], re = new RegExp(process.argv[3] ?? "."), W = 760, H = 1376, Y0 = 1330, X0 = 380, sheet = loadSheet("tools/svg2d/lib/crime/cast/sheets/lean.json"), K = sheet.views.front.landmarks.hh4;
+  const floor = surface("floor", [0, Y0], [3000, Y0]), only = process.env.ONLY ? new RegExp(process.env.ONLY) : undefined;
+  const at = (o = {}) => ({ x: X0, y: Y0, k: K, floor, only, ...o }), shadow = `<ellipse cx="${X0}" cy="${Y0 - 6}" rx="${K * 1.25}" ry="${K * 0.17}" fill="#C9A894" opacity="0.55"/>`;
+  mkdirSync(dir, { recursive: true });
+  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: +(process.env.SCALE ?? 1) });
+  for (const [id, P] of Object.entries(POSES)) {
+    if (!re.test(id)) continue;
+    await page.setContent(`<html><body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#FCF1E4"/>${P.scene(sheet, at, shadow)}</svg></body></html>`);
+    await page.screenshot({ path: `${dir}/${id}.png`, clip: { x: 0, y: 0, width: W, height: H } });
+    P.topHH && execFileSync("convert", [`${dir}/${id}.png`, "-gravity", "south", "-crop", `${W}x${Math.round(P.topHH * K * (VIEWK[id.replace(/^pose-/, "").replace("handoff", "handoffGive")]?.[0] ?? 1) + 100)}+0+0`, "+repage", `${dir}/${id}.png`]);
+    P.crop && execFileSync("convert", [P.crop.src, "-crop", P.crop.box, "+repage", "-filter", "Cubic", "-resize", "x1376", `${dir}/${id}-panel.png`]);
+  }
+  if (process.env.MONTAGE) {   // each pose next to its sheet panel, then the hand close-ups next to the sheets' close-ups
+    const CU = { "pose-stairStep": [MOVE, "490x300+20+700"], "pose-kneelReach": [MOVE, "480x300+530+700"], "pose-umbrellaWalk": [MOVE, "490x300+1030+700"], "pose-deskRest": [INT, "480x275+25+715"], "pose-carryBox": [INT, "480x275+520+715"], "pose-handoff": [INT, "500x275+995+715"] };
+    const hp = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 3 }), tiles = [], tile = (f, l) => tiles.push("-label", l, f);
+    const wt = [];
+    for (const [pn, ids] of [["walk-profile-quiet", ["walk-profile-quiet", "walk-profile-contact", "walk-profile-passing", "walk-profile-up"]], ["walk-3q-contact", ["walk-3q-contact", "walk-3q-down", "walk-3q-passing", "walk-3q-m-passing"]]]) {
+      if (ids[0] === "walk-3q-contact") execFileSync("convert", [`${dir}/${pn}-panel.png`, "-resize", "x420", `${dir}/${pn}-p.png`]);
+      for (const id of ids) wt.push("-label", POSES[id].label, `${dir}/${id}.png`);
+    }
+    execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "20", "-geometry", "x420+4+4", "-tile", "4x", ...wt, "-quality", "88", `${dir}/walks.jpg`]);
+    for (const id of Object.keys(CU)) {
+      const P = POSES[id], H1 = HANDPX[id]; tile(`${dir}/${id}-panel.png`, "sheet " + P.label); tile(`${dir}/${id}.png`, "rig " + P.label);
+      execFileSync("convert", [CU[id][0], "-crop", CU[id][1], "+repage", "-resize", "x420", `${dir}/${id}-cu-sheet.png`]); tile(`${dir}/${id}-cu-sheet.png`, "sheet hand close-up");
+      await hp.setContent(`<html><body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#FCF1E4"/>${P.scene(sheet, at, shadow)}</svg></body></html>`);
+      await hp.screenshot({ path: `${dir}/${id}-big.png`, clip: { x: 0, y: 0, width: W, height: H } });
+      const [gx, gy] = H1.grip, r = 0.95 * K * (VIEWK[id.replace(/^pose-/, "").replace("handoff", "handoffGive")]?.[0] ?? 1) * 3;
+      execFileSync("convert", [`${dir}/${id}-big.png`, "-crop", `${Math.round(r * 2)}x${Math.round(r * 1.4)}+${Math.round(gx * 3 - r)}+${Math.round(gy * 3 - r * 0.7)}`, "+repage", "-resize", "x420", `${dir}/${id}-cu.png`]); tile(`${dir}/${id}-cu.png`, "rig hand close-up");
+    }
+    execFileSync("montage", ["-background", "#16141c", "-fill", "#ffe8c8", "-pointsize", "20", "-geometry", "x420+4+4", "-tile", "4x", ...tiles, "-quality", "88", `${dir}/poses.jpg`]);
+    execFileSync("convert", [`${dir}/walks.jpg`, `${dir}/poses.jpg`, "-background", "#16141c", "-gravity", "west", "-append", "-quality", "90", process.env.MONTAGE]);
+  }
+  await browser.close();
+}
