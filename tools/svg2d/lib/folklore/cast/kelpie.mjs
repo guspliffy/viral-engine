@@ -55,7 +55,13 @@ function neckFrame(J, pose) {
   const along = (q) => ((q[0] - nb[0]) * a[0] + (q[1] - nb[1]) * a[1]) / Ln;
   const neck = (q) => {   // the neck outline, bending
     const sr = along(q); if (sr <= 0) return q;
-    const sc = Math.min(sr, 1), c0 = [nb[0] + a[0] * Ln * sc, nb[1] + a[1] * Ln * sc], d = [q[0] - c0[0], q[1] - c0[1]], c = C(sc), r = rotv(d, th(sc));
+    const sc = Math.min(sr, 1), c0 = [nb[0] + a[0] * Ln * sc, nb[1] + a[1] * Ln * sc];
+    let d = [q[0] - c0[0], q[1] - c0[1]]; const c = C(sc);
+    // part 5 (throat): on the INNER side of the bend a point further from the axis than the radius of curvature folds over itself (the step + notch where the neck front meets the chest);
+    // its offset is capped softly at the radius, R tanh(dp / R): the front line slides inward smoothly instead
+    const dth = Math.abs(tot) * 6 * Math.min(1, sc / BS) * (1 - Math.min(1, sc / BS)) / BS, R = dth > 1e-6 ? RK * k * Ln / dth : 1e9, dp = d[0] * -a[1] + d[1] * a[0];
+    if (dp * tot > 0 && sc < BS && R < 1e8) { const cp = Math.sign(dp) * R * Math.tanh(Math.abs(dp) / R); d = [d[0] + (cp - dp) * -a[1], d[1] + (cp - dp) * a[0]]; }
+    const r = rotv(d, th(sc));
     return [c[0] + r[0], c[1] + r[1]];   // beyond the poll: the end frame, rigid (C and th are clamped at 1)
   };
   const end = (q) => { const c = C(1), r = rotv([q[0] - pl[0], q[1] - pl[1]], tot); return [c[0] + r[0], c[1] + r[1]]; };   // head / ears: rigid on the end frame
@@ -70,6 +76,7 @@ function neckFrame(J, pose) {
   };
   return { neck, end, mane, root: (q) => neck(q) };
 }
+const LOWDROP = [11], RK = 4;   // RK: the throat fold cap radius = RK x the bend's radius of curvature (3 = smooth under-neck curve, tried 1.5..3)
 const ROOTZ = [0.7, 1.8], MS = 0.6, WELD = 0.6, STEP = 0.12, LAG = 0.4, AMP = 0.08, PERIOD = 3;
 function blades(T, R, view) {
   const bones = { ...R.bones }, bind = { ...R.bind }, fx = {};
@@ -130,7 +137,9 @@ export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, f
   const o = [];
   for (const name of T.order) {
     const P0 = T.parts[name]; if (!P0) continue;
-    const P = { ...P0, paths: P0.paths.filter((p) => !stray(P0, p, name)) };
+    const lowNeck = NF && (pose.neck ?? 0) < -20 && view === "stand";   // part 5: the low neck turns the neck front's hooked shade lobe (neck path 11) into a dark notch: recoloured to the neck's body tone there (the lobe is a hole in the body fill, plugged dark in the stand drawing)
+    const P = { ...P0, paths: P0.paths.filter((p) => !stray(P0, p, name)).map((p, i) => lowNeck && name === "neck" && LOWDROP.includes(i) ? { ...p, fill: P0.paths[6].fill, ss: 0.012 } : p) };
+    if (lowNeck && name === "neck") P.paths.unshift({ ...P0.paths[6], ss: 0.03 });   // under everything: the body fill grown 0.015 H closes the 1 px paper specks at the throatlatch
     const bl = BL.fx[name], F = S.bone.fore;
     const hp = R.joints.poll, er = R.joints.earRoot, ph = rad(pose.head ?? 0), pe = rad(name === "earN" ? pose.earN ?? 0 : pose.earF ?? 0);
     const rp = (q, c, a) => { const v = rotv([q[0] - c[0], q[1] - c[1]], a); return [c[0] + v[0], c[1] + v[1]]; };
@@ -145,7 +154,7 @@ export function drawKelpie({ view = "stand", x = 0, y = 0, H = 120, pose = {}, f
     const ol = (BIND()[name] && /^(leg|boot|weed)F/.test(name)) ? 0.16 : 0;   // far limbs: a flat darker tone
     const fill = (c) => { const k = col(c); return ol ? hx(hex(k).map((v) => v * (1 - ol))) : k; };
     const P2 = (q) => scr(mv(q));
-    o.push(`<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, P2)}" fill="${p.fill === T.line ? line : fill(p.fill)}"${p.eo ? ' fill-rule="evenodd"' : ""}${p.sk ? ` stroke="${line}" stroke-width="${f(p.sk * H)}" stroke-linejoin="round"` : ""}/>`).join("") + "</g>");
+    o.push(`<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, P2)}" fill="${p.fill === T.line ? line : fill(p.fill)}"${p.eo ? ' fill-rule="evenodd"' : ""}${p.ss ? ` stroke="${fill(p.fill)}" stroke-width="${f(p.ss * H)}"` : ""}${p.sk ? ` stroke="${line}" stroke-width="${f(p.sk * H)}" stroke-linejoin="round"` : ""}/>`).join("") + "</g>");
   }
   return `<g id="${id}">${o.join("")}</g>`;
 }
@@ -154,9 +163,11 @@ export const SHOT = { stand: { view: "stand", pose: { ground: true } }, lowering
 // a dissolve between two drawn views (Fable fix 7: stand -> half -> bowl, tq -> tqhalf, shots 12 and 41): the mane / tail blade counts differ per drawing (7 / 6 / 5), so
 // the blades are cross-faded, never morphed: `from` drawn opaque, `to` over it at opacity u (u 0 = from, 1 = to), both on the ground and aligned on the hind croup.
 //   blendKelpie({ from: "stand", to: "half", u: 0.5, x, y, H, flip, id, palette, poseFrom, poseTo })
+// Part 5: the `from` horse fades too (opacity 1 until u = 0.5, then linearly to 0 at u = 1; `to` opacity = u). Mid-blend still shows two horses: use it as a dissolve of <= 4 frames (0.13 s) or hide the swap in a cut.
 export function blendKelpie({ from, to, u = 0.5, x = 0, y = 0, H = 120, flip = 1, id = "kelpie", palette = "film", poseFrom = {}, poseTo = {} } = {}) {
   const dx = VIEWS[from].joints.croup[0] - VIEWS[to].joints.croup[0], at = poseTo.at ?? [0, 0];
   const a = drawKelpie({ view: from, x, y, H, flip, id: id + "-a", palette, pose: { ground: true, ...poseFrom } });
   const b = drawKelpie({ view: to, x, y, H, flip, id: id + "-b", palette, pose: { ground: true, ...poseTo, at: [at[0] + dx, at[1]] } });
-  return `<g id="${id}">${a}<g opacity="${f(u * 100) / 100}">${b}</g></g>`;
+  const ua = u <= 0.5 ? 1 : Math.max(0, 2 * (1 - u));
+  return `<g id="${id}"><g opacity="${f(ua * 100) / 100}">${a}</g><g opacity="${f(u * 100) / 100}">${b}</g></g>`;
 }

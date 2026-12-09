@@ -1,6 +1,6 @@
-// Kelpie proof v4: each traced view beside its sheet crop (same scale), then the poses the shots need (POSES.md), each posed from the rig,
+// Kelpie proof v5 (part 5: blend fades the from horse, low-neck throat at 200 H): each traced view beside its sheet crop (same scale), then the poses the shots need (POSES.md), each posed from the rig,
 // and the leg gate (legcheck.mjs judge / pairJudge on every leg drawKelpie logs) for every pose shown.
-//   node tools/svg2d/lib/folklore/cast/kelpie-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-proof-v4.png
+//   node tools/svg2d/lib/folklore/cast/kelpie-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-proof-v5.png
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +10,7 @@ import { loadTraced } from "./traced.mjs";
 import { judge, pairJudge } from "../../../legcheck.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
-const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-proof-v4.png`;
+const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-proof-v5.png`;
 const cfg = JSON.parse(readFileSync(new URL("./trace/kelpie-seeds.json", import.meta.url)));
 const TR = new URL("./trace/kelpie/", import.meta.url), sheet = `file://${cfg.src}`;
 const W = 1800, PAPER = "#faede0", INK = "#6a3b2a"; let g = "", Y = 0;
@@ -102,6 +102,15 @@ Y = trow + Math.round(5.1 * H2) + 10; const lrow = Y;
   g += label("neck low, mane t = " + t, X + 6, lrow + 16, 14);
 });
 Y = lrow + Math.round(5.6 * H2) + 10;
+// 5. part 5: the low-neck throat / chest junction at 200 H (crop 480 x 340 = 2.4 x 1.7 H, plus the neck at 100 H), neck low 1 and 0.75
+g += label("Low-neck throat at H = 200 (crop 2.4 x 1.7 H: throat-chest junction + throatlatch) for neck low 1.0 / 0.75 / 0.5, and the whole low neck at H = 100", 20, Y + 24, 22); Y += 40;
+{ const H3 = 200, wx = 2.2, wy = 4.8, ww = 2.4, wh = 1.7, trow2 = Y;
+  [1, 0.75, 0.5].forEach((u, i) => { const X = 20 + i * (ww * H3 + 20);
+    g += crop("th" + i, X, trow2, ww * H3, wh * H3, drawKelpie({ view: "stand", x: X - wx * H3, y: trow2 + (wy + wh) * H3, H: H3, pose: { ground: true, ...neckLow(u, "half") }, id: "th" + i }));
+    g += label("neck low " + u, X + 6, trow2 + 16, 14); });
+  Y = trow2 + wh * H3 + 10;
+  const H4 = 100; g += crop("thw", 20, Y, 4.6 * H4, 4.6 * H4, drawKelpie({ view: "stand", x: 20 - 0.9 * H4, y: Y + 8.4 * H4, H: H4, pose: { ground: true, ...neckLow(1, "half") }, id: "thw" }));
+  Y += 4.6 * H4 + 10; }
 const Ht = Math.ceil(Y);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
 const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

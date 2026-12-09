@@ -98,7 +98,7 @@ export function drawKelpieWalk(dir, phase, x, y, H, { flip = 1, id = "kelpieWalk
     const P = { ...P0, paths: P0.paths.filter((p) => !isolated(P0, p)) }, mfill = mainFill(P, name), mv = S.parts[name] ?? ((p) => p);
     const ol = (BIND()[name] && /^(leg|boot|weed)F/.test(name)) ? 0.16 : 0;   // far limbs: a flat darker tone
     const fill = (c) => { const k = col(c); return ol ? hx(hex(k).map((v) => v * (1 - ol))) : k; };
-    o.push(`<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, (q) => scr(mv(q)))}" fill="${p.fill === T.line ? line : fill(isTan(p, name) && mfill ? mfill : p.fill)}"/>`).join("") + "</g>");
+    o.push(`<g data-part="${name}">` + P.paths.map((p) => `<path d="${pathD(p.d, (q) => scr(mv(q)))}" fill="${p.fill === T.line ? line : fill(isTan(p, name) && mfill ? mfill : p.fill)}"${p.eo ? ' fill-rule="evenodd"' : ""}${p.sk ? ` stroke="${fill(p.fill)}" stroke-width="${f(p.sk * H)}" stroke-linejoin="round"` : ""}/>`).join("") + "</g>");
   }
   return `<g id="${id}">${o.join("")}</g>`;
 }

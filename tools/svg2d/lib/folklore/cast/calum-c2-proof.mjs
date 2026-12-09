@@ -1,5 +1,5 @@
 // Calum C2 proof: each drawing (sheet crop left, coded right) + head-nod pose row. node tools/svg2d/lib/folklore/cast/calum-c2-proof.mjs [out.png]
-// -> /mnt/project-files/base-folklore/kelpie-cast/calum-c2-proof-v2.png (<=1800 px) + .small.jpg (1200 px). Static keys: no limbs logged; the gate runs anyway.
+// -> /mnt/project-files/base-folklore/kelpie-cast/calum-c2-proof-v3.png (<=1800 px) + .small.jpg (1200 px). Static keys: no limbs logged; the gate runs anyway.
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +10,7 @@ import { judge as legJudge } from "../../../legcheck.mjs";
 const DIR = "/mnt/project-files/base-folklore", TR = new URL("./trace/calum-c2/", import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL("./trace/calum-c2-seeds.json", import.meta.url)));
 const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-c2-proof-v2.png`; mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
+const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-c2-proof-v3.png`; mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
 const sheet = `file://${DIR}/sheets/kelpie/C2-x4.png`, W = 1200, INK = "#6a3b2a";
 let g = "", Y = 0, X = 0; const log = [];
 const label = (t, x, y, sz = 18) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="${sz}" fill="${INK}">${t}</text>`;

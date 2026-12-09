@@ -12,7 +12,7 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import { makeActor } from "./actor.mjs";
 import { BONES, HEAD } from "./rig.mjs";
-import { drawBoyK } from "./boyk.mjs";
+import { drawBoyK, neckFiller } from "./boyk.mjs";
 import { drawResi } from "./resi.mjs";
 
 const B = { pelvis: BONES.pelvis, torso: BONES.torso, neck: BONES.neck, head: BONES.head };
@@ -71,7 +71,7 @@ export function drawRider({ view = "side", head = "isla", expr, look = {}, pose 
   if (h && expr && h.actor.EXPR?.[expr]) h.views[view] = h.actor.EXPR[expr];
   const at = [(pose.at?.[0] ?? 0) - s[0] * flip, (pose.at?.[1] ?? 0) - s[1]];
   const svg = drawRideBody({ view, x, y, H, flip, id, pose: { ...pose, at }, look: { ...look, ...(h ? { head: h } : {}) } });
-  return h ? capGrey(hisNeck(svg), look.colors?.cap, head) : svg;
+  return h ? capGrey(head === "boyk" ? neckFiller(hisNeck(svg)) : hisNeck(svg), look.colors?.cap, head) : svg;   // boyk: the tq neck filler takes the collar colour once the body is drawn (no #8e753a bar in the wave head)
 }
 // boyk's shock / tq / profile traces keep some of the cap's grey rib shades in the HAIR (and one FACE) part (the generic recolour leaves them grey-blue: a blue band across a brown cap).
 // They get the seat's cap colour at the same lightness (grey -> cap colour scaled to the grey's lightness). Only grey, light fills of the hair group are touched.

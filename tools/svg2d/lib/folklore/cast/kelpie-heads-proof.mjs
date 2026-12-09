@@ -9,7 +9,7 @@ import { drawKelpieHead, NAMES, ZOOM } from "./kelpie-heads.mjs";
 import { loadTraced } from "./traced.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
-const tag = process.argv[2] || "v1", DIR = "/mnt/project-files/base-folklore/kelpie-cast", OUT = `${DIR}/kelpie-heads-proof-${tag}.png`;
+const tag = process.argv[2] || "v1", DIR = "/mnt/project-files/base-folklore/kelpie-cast", OUT = `${process.env.PROOF_DIR || DIR}/kelpie-heads-proof-${tag}.png`;
 const cfg = JSON.parse(readFileSync(new URL("./trace/kelpie-heads-seeds.json", import.meta.url)));
 const TR = new URL("./trace/kelpie-heads/", import.meta.url), sheet = `file://${DIR}/K2-heads-x4-prep.png`;
 const PAPER = "#faede0", INK = "#6a3b2a", W = 1800, CW = 590, LAB = { soft: "K2 1 soft", flat: "K2 2 flat, ears pinned", low: "K2 3 lowered 3/4", front: "K2-b 4 front, flat", eye: "K2 5 eye macro", muzzle: "K2 6 muzzle macro" };

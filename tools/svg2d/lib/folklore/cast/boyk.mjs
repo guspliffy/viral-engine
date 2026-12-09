@@ -89,7 +89,7 @@ function jumperColor(svg, target) {
     const l = lumH(c); return l < 29 ? mm : l < 45 ? `fill="${toHex(t.map((v) => v * 0.72))}"` : `fill="${target}"`; }) + "</g>");
 }
 // tq neck filler (trace/boyk/neckfix.py): the last two paths of his tq face part (the wedge is in the traced face blob) lie over the notch in Isla's collar where his neck's ragged tip showed: a collar-coloured wedge (the last-but-one path of the face group) and its ink line. The generic recolour leaves the wedge in the trace's colour; here it takes the lightest collar fill actually drawn (recoloured seats follow).
-function neckFiller(svg) {
+export function neckFiller(svg) {
   const m = svg.match(/(<g data-part="face">)((?:(?!<\/g>).)*)(<\/g>)/s), col = svg.match(/<g data-part="collar">(.*?)<\/g>/s);
   if (!m || !col || !/ fill="#2b140b"\/>$/.test(m[2]) || !m[2].includes("#8e75")) return svg;
   const fills = [...col[1].matchAll(/fill="(#[0-9a-f]{6})"/g)].map((q) => q[1]).filter((c) => lumH(c) > 45);

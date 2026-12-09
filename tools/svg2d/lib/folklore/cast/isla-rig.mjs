@@ -54,7 +54,8 @@ const KEY = {
     order: ["backing", "legN", "bootN", "legF", "bootF", "jumper", "sleeveF", "handF", "collar", "braidN", "braidF", "cap", "hair", "ribs", "sleeveN", "handN"] },
   runB: { pts: { root: [380, 600], chest: [370, 480], neck: [380, 340], head: [380, 300], braidN: [190, 290], braidF: [500, 295],
       shoulderN: [230, 400], elbowN: [150, 440], wristN: [100, 520], shoulderF: [480, 420], elbowF: [535, 455], wristF: [600, 430] },
-    order: ["backing", "legN", "bootN", "legF", "bootF", "jumper", "sleeveF", "handF", "collar", "braidN", "braidF", "cap", "hair", "ribs", "sleeveN", "handN"] },
+    // 9 Dec fix 5: the plaits go UNDER the collar (the sheet: the collar corner is in front of the plait roots, no black root block on the collar)
+    order: ["backing", "legN", "bootN", "legF", "bootF", "jumper", "sleeveF", "handF", "braidN", "braidF", "collar", "cap", "hair", "ribs", "sleeveN", "handN"] },
 };
 for (const [v, k] of Object.entries(KEY)) {
   const { braidN, braidF, ...pts } = k.pts, bones = Object.fromEntries(Object.entries(ABONES).filter(([n]) => !/^braid/.test(n)));

@@ -1,5 +1,5 @@
 // Big kids RIDING proof (sheet B2): each traced drawing beside its sheet crop, then the riders with the three heads, then on the kelpie.
-//   node tools/svg2d/lib/folklore/cast/ride-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/ride-proof-v2.png (1800 px wide) + 2x crops of the kelpie scenes (ride-proof-v2.crops.png, python PIL)
+//   node tools/svg2d/lib/folklore/cast/ride-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/ride-proof-v3.png (1800 px wide) + 2x crops of the kelpie scenes (ride-proof-v2.crops.png, python PIL)
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,7 +10,7 @@ import { loadTraced } from "./traced.mjs";
 const DIR = "/mnt/project-files/base-folklore", TR = new URL("./trace/ride/", import.meta.url);
 const cfg = JSON.parse(readFileSync(new URL("./trace/ride-seeds.json", import.meta.url)));
 const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-const OUT = process.argv[2] || `${DIR}/kelpie-cast/ride-proof-v2.png`;
+const OUT = process.argv[2] || `${DIR}/kelpie-cast/ride-proof-v3.png`;
 mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
 const sheet = `file://${DIR}/sheets/kelpie/B2.png`, PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
 const VS = ["side", "front", "mount", "wave", "push", "lean"];

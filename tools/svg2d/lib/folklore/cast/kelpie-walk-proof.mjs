@@ -1,5 +1,5 @@
 // Kelpie walk proof v1: each K4-b drawing beside its sheet crop (traced, palette sheet), then the walk cycle as a strip (side 4 drawings x2, front A / mirror) + leg gate.
-//   node tools/svg2d/lib/folklore/cast/kelpie-walk-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-walk-proof-v1.png
+//   node tools/svg2d/lib/folklore/cast/kelpie-walk-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-walk-proof-v3.png
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +8,7 @@ import { loadTraced } from "./traced.mjs";
 import { judge, pairJudge } from "../../../legcheck.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
-const DIR = "/mnt/project-files/base-folklore/kelpie-cast", OUT = process.argv.slice(2).find((a) => a.endsWith(".png")) || `${DIR}/kelpie-walk-proof-v1.png`;
+const DIR = "/mnt/project-files/base-folklore/kelpie-cast", OUT = process.argv.slice(2).find((a) => a.endsWith(".png")) || `${DIR}/kelpie-walk-proof-v3.png`;
 const cfg = JSON.parse(readFileSync(new URL("./trace/kelpie-walk-seeds.json", import.meta.url))), TR = new URL("./trace/kelpie-walk/", import.meta.url), sheet = `file://${cfg.sheet}`;
 const W = 1800, PAPER = "#faede0", INK = "#6a3b2a"; let g = "", Y = 0;
 const label = (t, x, y, sz = 18) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="${sz}" fill="${INK}">${t}</text>`;

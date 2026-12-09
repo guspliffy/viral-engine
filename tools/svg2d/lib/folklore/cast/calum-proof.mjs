@@ -1,5 +1,5 @@
 // Calum proof sheet: each traced view (C1) with its sheet crop above, then the poses the shots need, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v6.png (1800 px wide) + calum-proof-v6.small.jpg (1200 px)
+//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v7.png (1800 px wide) + calum-proof-v7.small.jpg (1200 px)
 // Limb gate: every pose of ACTS is drawn with the arm / leg logs on and judged with armcheck's and legcheck's judge() (the same code limbgate.mjs runs);
 // a pose with a finding is NOT drawn and is named in the console. Key drawings (sit, clutch, jump, heads) are shown only when their trace file exists
 // and their seeds name a sheet box. The same ACTS feed the real limbgate through a scratch board (see the report).
@@ -61,7 +61,7 @@ export function gatePose(view, pose, H = 90) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v6.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v7.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/C1-x4.png`;   // 6144 x 4096, linked
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;

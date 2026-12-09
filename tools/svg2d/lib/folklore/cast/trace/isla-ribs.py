@@ -62,6 +62,7 @@ def ribs(name):
     for i in range(1, nC):
         if st[i, 4] < 40: rib[lb == i] = 0
     if os.environ.get("RIBDBG"): cv2.imwrite(os.environ["RIBDBG"] + "/rib-" + name + ".png", np.hstack([img, cv2.cvtColor(rib * 255, cv2.COLOR_GRAY2BGR)]))
+    for (cx0, cy0, cx1, cy1) in V.get("ribCut", []): rib[cy0:cy1, cx0:cx1] = 0   # 9 Dec fix 5: dark shadow wedges that land outside the coded brim outline (x4 box px)
     rib = cv2.dilate(rib, np.ones((2, 2), np.uint8))
     rib &= inner.astype(np.uint8) | cv2.dilate(inner.astype(np.uint8), np.ones((3, 3), np.uint8))
     f = os.path.join(HERE, "isla", name + ".json.gz"); d = json.load(gzip.open(f))

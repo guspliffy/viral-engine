@@ -134,3 +134,38 @@ elif cmd == "trace":
         T["origin"] = [ox, oy]; T["originNote"] = "x4 sheet px (K2-heads prep); y of the head units' 0 = this point"
         with gzip.open(dst, "wt") as fh: json.dump(T, fh, separators=(",", ":"))
         print(v, "origin", T["origin"], "dy", round(dy, 3))
+elif cmd == "extras":
+    # part 5 (K2 fix round): hand-extracted shapes that the cluster trace gets wrong, written INTO the existing json.gz (no retrace):
+    #   soft / low: T.iris = the brown iris of the sheet as polygons with holes (pupil, highlight), H units; drawn as a gradient over the head
+    #   muzzle:     T.whisk = the 6 whiskers, each {o: outline polygon (olive mask grown by the ink line), i: olive polygon, rgb}; replaces the traced "whisk" part
+    im0 = cv2.imread(PREP)
+    def poly(m, x0, y0, ox, oy, Hpx, eps=1.0):
+        cs, hi = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE); out = []
+        for c in cs:
+            if cv2.contourArea(c) < 12: continue
+            a = cv2.approxPolyDP(c, eps, True)[:, 0, :]
+            out.append([[round((x + x0 - ox) / Hpx, 5), round((oy - (y + y0)) / Hpx, 5)] for x, y in a])
+        return out
+    for v in (sys.argv[2:] or ["soft", "low", "muzzle"]):
+        C = V[v]; x0, y0, x1, y1 = C["box"]; ox, oy = C["origin"]; Hpx = C["Hpx"]
+        c = im0[y0:y1, x0:x1].astype(int); b, g, r = c[..., 0], c[..., 1], c[..., 2]; lum = .299 * r + .587 * g + .114 * b
+        dst = HERE + f"/kelpie-heads/{v}.json.gz"; T = json.load(gzip.open(dst))
+        if v in ("soft", "low"):
+            m = ((r > g + 12) & (r > b + 16) & (lum < 170) & (lum > 20)).astype(np.uint8)
+            n, l, st, cen = cv2.connectedComponentsWithStats(m, connectivity=8)
+            i = max(range(1, n), key=lambda k: st[k, 4]); mi = (l == i).astype(np.uint8)
+            mi = cv2.morphologyEx(mi, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+            mi = cv2.GaussianBlur(mi * 255, (5, 5), 0); mi = (mi > 127).astype(np.uint8)
+            col = c[l == i].mean(0)[::-1]; X, Y, Wd, Ht = st[i][:4]
+            T["iris"] = {"polys": poly(mi, x0, y0, ox, oy, Hpx), "rgb": [int(round(v_)) for v_ in col], "box": [round((X + x0 - ox) / Hpx, 5), round((oy - (Y + Ht + y0)) / Hpx, 5), round((X + Wd + x0 - ox) / Hpx, 5), round((oy - (Y + y0)) / Hpx, 5)]}
+            print(v, "iris", len(T["iris"]["polys"]), "polys rgb", T["iris"]["rgb"])
+        else:
+            m = ((g > b + 14) & (r > b + 14) & (lum < 200) & (lum > 25)).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+            n, l, st, cen = cv2.connectedComponentsWithStats(m, connectivity=8); W = []
+            for i in sorted([k for k in range(1, n) if st[k, 4] > 1500], key=lambda k: cen[k][0]):
+                mi = cv2.GaussianBlur((l == i).astype(np.uint8) * 255, (7, 7), 0); mi = (mi > 127).astype(np.uint8)
+                ink = ((lum < 36) & (cv2.dilate(mi, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29))) > 0) & (np.arange(lum.shape[0])[:, None] > st[i][1] + 0.6 * st[i][3])).astype(np.uint8)   # the dark tip of the whisker (+ the chin line at its root)
+                mo = cv2.GaussianBlur((cv2.dilate(cv2.morphologyEx(mi | ink, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))) * 255, (5, 5), 0); mo = (mo > 127).astype(np.uint8)
+                W.append({"o": poly(mo, x0, y0, ox, oy, Hpx, 1.5), "i": poly(mi, x0, y0, ox, oy, Hpx, 1.2), "rgb": [int(round(v_)) for v_ in c[l == i].mean(0)[::-1]]})
+            T["whisk"] = W; print(v, len(W), "whiskers")
+        with gzip.open(dst, "wt") as fh: json.dump(T, fh, separators=(",", ":"))

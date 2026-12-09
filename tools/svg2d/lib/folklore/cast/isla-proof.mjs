@@ -1,5 +1,5 @@
 // Isla proof sheet: each traced view (B1-b) with its sheet crop above, then the poses the shots need, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/isla-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/isla-proof-v5.png (1800 px wide)
+//   node tools/svg2d/lib/folklore/cast/isla-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/isla-proof-v6.png (1800 px wide)
 // Limb gate: every pose of ACTS goes through armcheck's and legcheck's judge() (the code limbgate.mjs runs) with the arm / leg logs on;
 // a pose with a finding is NOT drawn and is named in the console ("LEFT OUT"). The console prints one line per pose with the counts.
 import { createRequire } from "node:module";
@@ -37,7 +37,7 @@ export function gatePose(view, pose, H = 80, flip = 1, look) {
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/isla-proof-v5.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/isla-proof-v6.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/B1-b-x4.png`;
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;
@@ -75,6 +75,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   pairRow("Key drawings: clap, back runs A and B", ["clap", "runA", "runB"], 1.7, 40);
   pairRow("Heads: smile, laugh, shock, scream", ["p1", "p2", "p3", "p4"], 1.5, 40);
   poseRow("Poses from the rig (every one passed the limb gate)", ACTS, 70, 200);
+  poseRow("2x crops (H = 140): armpits (arms out 18 / 30), far cuff + near hand (near arm fwd), tq hem and legs", [["front", { armN: -18, armF: 18 }, "arms out 18 (armpits)"], ["front", { armN: -30, armF: 30 }, "arms out 30 (armpits)"], ["tq", { armN: 30, foreN: 30 }, "near arm fwd (far cuff)"], ["tq", {}, "tq (hem, legs)"]], 140, 440);
   const Ht = Math.ceil(Y + 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: Ht } });

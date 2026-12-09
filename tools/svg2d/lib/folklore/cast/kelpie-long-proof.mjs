@@ -1,6 +1,6 @@
-// Kelpie LONG back proof v2 (v1 + Fable fixes 1-7: belly patch, tq K3 head, folded fore legs, kneel head 15 deg down, tq hind hooves on the ground at every stretch, withers line, limb underlay; 2x crops at the end): each K3-d drawing beside its sheet crop (same scale, sheet palette), then the back stretch at 25/50/75/100 %
+// Kelpie LONG back proof v3 (part 5: the growth rows start at 2.5 KH, the default minimum; v2 = v1 + Fable fixes 1-7: belly patch, tq K3 head, folded fore legs, kneel head 15 deg down, tq hind hooves on the ground at every stretch, withers line, limb underlay; 2x crops at the end): each K3-d drawing beside its sheet crop (same scale, sheet palette), then the back stretch at 25/50/75/100 %
 // of the 1.0 -> 4.0 KH range (film palette), every pose logged to the leg gate (legcheck judge / pairJudge).
-//   node tools/svg2d/lib/folklore/cast/kelpie-long-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-long-proof-v2.png (+ .partN.jpg, 1200 px wide)
+//   node tools/svg2d/lib/folklore/cast/kelpie-long-proof.mjs [out.png]  -> /mnt/project-files/base-folklore/kelpie-cast/kelpie-long-proof-v3.png (+ .partN.jpg, 1200 px wide)
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,7 +9,7 @@ import { loadTraced } from "./traced.mjs";
 import { judge, pairJudge } from "../../../legcheck.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
-const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-long-proof-v2.png`;
+const DIR = "/mnt/project-files/base-folklore/kelpie-cast", args = process.argv.slice(2), OUT = args.find((a) => a.endsWith(".png")) || `${DIR}/kelpie-long-proof-v3.png`;
 const cfg = JSON.parse(readFileSync(new URL("./trace/kelpie-long-seeds.json", import.meta.url)));
 const TR = new URL("./trace/kelpie-long/", import.meta.url), sheet = "file:///mnt/project-files/base-folklore/sheets/kelpie/K3-d.png";
 const W = 1800, PAPER = "#faede0", INK = "#6a3b2a"; let g = "", Y = 0;
@@ -39,23 +39,23 @@ for (const v of ORDER) {
   Y = top + h + 24;
 }
 // 2. stretch 25/50/75/100 % of 1.0..4.0 KH, film palette
-const H = 34, PCT = [[0.25, 1.75], [0.5, 2.5], [0.75, 3.25], [1, 4]];
-g += label(`Back stretch (film palette, H = ${H}): 25 / 50 / 75 / 100 % of 1.0 -> 4.0 KH = 1.75 / 2.5 / 3.25 / 4.0; each pose logged to the leg gate`, 10, Y + 26, 20); Y += 40;
+const H = 34, PCT = [[0, 2.5], [1 / 3, 3], [2 / 3, 3.5], [1, 4]];
+g += label(`Back stretch (film palette, H = ${H}): 2.5 / 3.0 / 3.5 / 4.0 KH (2.5 = the default minimum); each pose logged to the leg gate`, 10, Y + 26, 20); Y += 40;
 for (const v of ORDER) {
   const hh = (v === "stand" ? 9.6 : v === "tq" ? 10.2 : v === "kneel" ? 7.0 : 8.4) * H + 40;
   for (let i = 0; i < 4; i += 2) {
     for (let j = 0; j < 2; j++) {
       const [p, st] = PCT[i + j], x0 = 10 + j * 900, ox = x0 + 12.4 * H;
-      const [s, fs] = drawGate(`${v} ${p * 100}% (${st} KH)`, v, { view: v, x: ox, y: Y + hh - 34, H, stretch: st, pose: { ground: true }, id: `s${v}${i + j}` });
-      g += s + label(`${v} ${p * 100}% = ${st} KH  gate: ${fs.length ? fs.length + " finding(s)" : "clean"}`, x0, Y + hh - 8, 14);
+      const [s, fs] = drawGate(`${v} ${st} KH`, v, { view: v, x: ox, y: Y + hh - 34, H, stretch: st, pose: { ground: true }, id: `s${v}${i + j}` });
+      g += s + label(`${v} ${st} KH  gate: ${fs.length ? fs.length + " finding(s)" : "clean"}`, x0, Y + hh - 8, 14);
     }
     Y += hh;
   }
 }
 // 3. mane/tail drift + a stretch that animates (one view, 3 frames)
-g += label("Back growing 2.0 -> 3.0 -> 4.0 KH + mane/tail drift (stand, t = 0 / 1 / 2)", 10, Y + 24, 20); Y += 34;
+g += label("Back growing 2.5 -> 3.0 -> 4.0 KH + mane/tail drift (stand, t = 0 / 1 / 2)", 10, Y + 24, 20); Y += 34;
 { const hh = 9.6 * H + 30;
-  [[2, 0], [3, 1], [4, 2]].forEach(([st, t], j) => { const x0 = 10 + (j % 2) * 900; if (j === 2) { Y += hh; }
+  [[2.5, 0], [3, 1], [4, 2]].forEach(([st, t], j) => { const x0 = 10 + (j % 2) * 900; if (j === 2) { Y += hh; }
     const [s, fs] = drawGate(`stand ${st} KH t=${t}`, "stand", { view: "stand", x: x0 + 12.4 * H, y: Y + hh - 30, H, stretch: st, pose: { ground: true }, t, id: "m" + j });
     g += s + label(`stand ${st} KH t=${t} gate: ${fs.length ? fs.length + " finding(s)" : "clean"}`, x0, Y + hh - 6, 14); });
   Y += hh; }

@@ -9,6 +9,7 @@
 //              group (hind, hind legs, hooves, tufts, tail) slides back by the difference, fore, neck, head, mane, fore legs stay: every leg,
 //              the neck and the rump keep their traced shape, and the barrel's horizontal things (top / belly outline, sheen bands + streaks) just
 //              lengthen, so no seam and no change of line weight along the barrel (its HEIGHT does not change: a kneel back gets flatter as it grows).
+//              Never below 2.5 KH (MIN_STRETCH): a smaller value is raised to 2.5 unless o.allowShort = true (the 1.75 / 2.0 KH backs crumple).
 //     pose     { bone: deg } as drawKelpie (fore barrel hind neck head earN earF, upper/lower/hoof + FN FF HN HF); t = seconds (mane + tail drift);
 //              ground: true; at: [dx, dy] H.   palette "film" (default) | "sheet".
 // Parts as drawKelpie. HEAD: K1's head, earN, earF of the matching K1 view (stand -> stand, kneel -> bowl, tqkneel -> tqhalf, tq -> tq), moved onto the
@@ -29,6 +30,7 @@ const HEADTURN = { kneel: -15 };   // deg added to the K1 head turn (y-up, so ne
 const BELLYHOLE = { stand: [[5.24, 3.97], [5.28, 3.83], [5.34, 3.84], [5.46, 3.9], [5.66, 4.06], [5.66, 4.18], [5.58, 4.16]] };
 const HINDRISE = { tq: true };   // perspective views whose hind hooves are drawn HIGH (far): the rise shrinks with the stretch (a short back = a near rump = hooves on the ground; Fable fix 5)
 const ZBOFF = { stand: 0.6, tq: 0.3 };   // where the stretched middle ends, relative to the fore chest's left edge (H): the traced withers rise (and the neck outline that meets the barrel's top line) stays untouched
+export const MIN_STRETCH = 2.5;   // KH: the default shortest stretch drawKelpieLong draws (o.allowShort lifts it)
 export const K1VIEW = { stand: "stand", kneel: "bowl", tqkneel: "tqhalf", tq: "tq" };
 export const VIEWS = {};
 for (const [v, j] of Object.entries(JJ)) { const { _headC, ...joints } = j; VIEWS[v] = { joints, headC: _headC }; }
@@ -120,7 +122,9 @@ function blades(T, R, view) {
 }
 export function drawKelpieLong(view, x, y, H, o = {}) {
   if (typeof view === "object") { ({ view, x, y, H, ...o } = view); }
-  const { stretch, pose = {}, flip = 1, id = "kelpieL", palette = "film" } = o, t = o.t ?? pose.t ?? 0;
+  const { pose = {}, flip = 1, id = "kelpieL", palette = "film" } = o, t = o.t ?? pose.t ?? 0;
+  // part 5: no long-back pose below MIN_STRETCH (2.5 KH): the compressed barrel crumples (stand V-dip + belly lump) and the tq back turns Z-shaped. A shorter back only when asked: o.allowShort = true.
+  const stretch = o.stretch != null && o.stretch < MIN_STRETCH && !o.allowShort ? MIN_STRETCH : o.stretch;
   x ??= 0; y ??= 0; H ??= 120;
   const PV = prep(view), T = PV.T, V = VIEWS[view];
   const R = { joints: V.joints, bones: BONES, bind: BIND() }, BL = blades(T, R, view); R.bones = BL.bones; R.bind = BL.bind;

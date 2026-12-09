@@ -11,6 +11,8 @@
 //   flip  -1 mirrors about the origin (the sheet faces screen-right).
 //   zoom  macros only: true (default) draws the macro MAGNIFIED by ZOOM[name], i.e. the same patch of the head that "soft" shows at H, enlarged so its eye / nostril is
 //         as big as the macro's drawing; false = 1:1 (the crop is then only about 0.5 H wide).
+// Part 5 (K2 fix round): manes are rebuilt from the union of each blade's traced paths (one even olive fill per view, thin outline, no blotches); soft / low irises
+//   are a gradient polygon (T.iris, from trace/kelpie-heads-prep.py extras) over the head; the eye macro's iris is one smooth gradient; the muzzle whiskers are the sheet's 6 whisker polygons (T.whisk).
 // Parts per drawing: mane0.. / mane1.. (blades, behind), earF, head (hide, neck stub, eye, all shading), earN; macros: head only. Colours: "film" (DESIGN, as drawKelpie) | "sheet".
 import { loadTraced, pathD } from "./traced.mjs";
 const DIR = new URL("./trace/kelpie-heads/", import.meta.url);
@@ -54,24 +56,45 @@ function drift(T, name, k, t) {
   const a = (4.6 * Math.sin(2 * Math.PI * (t / 3 + k * 0.37)) * Math.PI) / 180;
   return (p) => rot(p, root, a * smooth(0, 1, Math.hypot(p[0] - root[0], p[1] - root[1]) / Math.max(0.5, far)));
 }
+// the view's mane olive: area-weighted mean of the olive-hue blade paths (tan halo and ink dropped), so every blade of a drawing is one even tone
+const OLIVE = new WeakMap();
+function olive(T) {
+  let o = OLIVE.get(T); if (o) return o; let s = [0, 0, 0], w = 0;
+  for (const n of T.order) if (/^mane\d/.test(n) && T.parts[n]) for (const p of T.parts[n].paths) {
+    const c = hex(p.fill), l = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]; if (!(c[1] > c[2] + 14 && c[0] > c[2] + 14 && l > 35 && l < 130)) continue;
+    const e = ext(p), a = (e[2] - e[0]) * (e[3] - e[1]); for (let i = 0; i < 3; i++) s[i] += c[i] * a; w += a;
+  }
+  o = w ? hx(s.map((v) => v / w)) : "#4a5239"; OLIVE.set(T, o); return o;
+}
+const polyD = (polys, S) => polys.map((q) => "M" + q.map((p) => { const r = S(p); return `${f(r[0])},${f(r[1])}`; }).join("L") + "Z").join("");
 export function drawKelpieHead(name, x = 0, y = 0, H = 120, { flip = 1, id = "kelpieHead", t = 0, palette = "film", zoom = true } = {}) {
   if (!NAMES.includes(name)) throw new Error("no kelpie head " + name + " (" + NAMES.join(" | ") + ")");
   const T = loadTraced(DIR, name), Z = zoom && ZOOM[name] ? ZOOM[name] : 1, h = H * Z;
   const col = palette === "sheet" ? (c) => c : film, line = palette === "sheet" ? T.line ?? "#1e1512" : "#06070b";
   const scr = (p) => [x + flip * p[0] * h, y - p[1] * h];
   const o = []; let k = 0, under = false;
-  // the lowest mane blade lies along the neck edge: its outline and the neck's outline leave a hairline of paper between them (flat head). A line-colour underlay of the head
-  // (stroked ~0.7 px) drawn over the blade's box, between the blades and the head, closes it
+  // the lowest mane blade lies along the neck edge: its outline and the neck's outline leave a hairline of paper between them. An olive underlay of the head (grown ~1.5 px), drawn
+  // between the blades and the head and masked to a band round that blade, closes it (the neck's own outline stays on top)
   const mb = T.order.filter((n) => /^mane\d/.test(n) && T.parts[n]).map((n) => ({ n, e: T.parts[n].paths.map(ext).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]) })).sort((a, b) => a.e[1] - b.e[1])[0];
+  const k0 = 1 + T.order.filter((n) => /^mane\d/.test(n) && T.parts[n]).indexOf(mb?.n);
+  const oliveC = col(olive(T)), maneLine = palette === "sheet" ? "#0a0c08" : "#06070b", tw = Math.max(1.1, 0.008 * h);
   for (const nm of T.order) {
     const P0 = T.parts[nm]; if (!P0) continue;
-    const P = { ...P0, paths: P0.paths.filter((p) => !stray(P0, p)) };
+    let P = { ...P0, paths: P0.paths.filter((p) => !stray(P0, p)) };
     if (mb && !under && !/^mane\d/.test(nm) && T.parts.head) {
-      under = true; const a = scr([mb.e[0], mb.e[3]]), b = scr([mb.e[2], mb.e[1]]), m = 0.04 * h, x0 = Math.min(a[0], b[0]) - m, y0 = Math.min(a[1], b[1]) - m;
-      o.push(`<clipPath id="${id}-gap"><rect x="${f(x0)}" y="${f(y0)}" width="${f(Math.abs(b[0] - a[0]) + 2 * m)}" height="${f(Math.abs(b[1] - a[1]) + 2 * m)}"/></clipPath><g clip-path="url(#${id}-gap)" data-part="gap">` +
-        T.parts.head.paths.filter((p) => !stray(T.parts.head, p)).map((p) => `<path d="${pathD(p.d, scr)}" fill="${line}" stroke="${line}" stroke-width="${f(0.0055 * h)}" stroke-linejoin="round"/>`).join("") + "</g>");
+      under = true; const mv0 = drift(T, mb.n, k0, t);
+      o.push(`<mask id="${id}-gm" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="10000" height="10000"><g fill="#fff" stroke="#fff" stroke-width="${f(0.09 * h)}" stroke-linejoin="round">` +
+        T.parts[mb.n].paths.map((p) => `<path d="${pathD(p.d, (q) => scr(mv0(q)))}"/>`).join("") + `</g></mask><g mask="url(#${id}-gm)" data-part="gap">` +
+        T.parts.head.paths.filter((p) => !stray(T.parts.head, p)).map((p) => `<path d="${pathD(p.d, scr)}" fill="${oliveC}" stroke="${oliveC}" stroke-width="${f(0.05 * h)}" stroke-linejoin="round"/>`).join("") + "</g>");
     }
-    const mv = /^mane\d/.test(nm) ? drift(T, nm, ++k, t) : (p) => p;
+    if (/^mane\d/.test(nm)) {   // one even olive blade: every traced path of the blade (olive, shade, ink, halo) is the same olive, over a line-colour pass 2 tw wide -> a thin outline root to tip
+      const mv1 = drift(T, nm, ++k, t), ds = P.paths.filter((p) => { const e = ext(p); return Math.max(e[2] - e[0], e[3] - e[1]) >= 0.075; }).map((p) => pathD(p.d, (q) => scr(mv1(q))));
+      o.push(`<g data-part="${nm}"><g fill="${maneLine}" stroke="${maneLine}" stroke-width="${f(2.6 * tw)}" stroke-linejoin="round">${ds.map((d) => `<path d="${d}"/>`).join("")}</g>` +
+        `<g fill="${oliveC}" stroke="${oliveC}" stroke-width="${f(1.0 * tw)}" stroke-linejoin="round">${ds.map((d) => `<path d="${d}"/>`).join("")}</g></g>`);
+      continue;
+    }
+    // muzzle: the traced whisker part keeps only its head-coloured + ink paths (they fill the chin where the whiskers were cut out of the head); the whiskers are the sheet polygons below
+    if (nm === "whisk" && T.whisk) P.paths = P.paths.filter((p) => { const c = hex(p.fill); return !(c[0] > c[2] + 8) && ext(p)[1] > -0.235; });
     // paper-tan specks are repainted in the part's main colour (a hole would show the background)
     const main = P.paths.filter((p) => !tan(p, nm)).map((p) => [p, (() => { const e = ext(p); return (e[2] - e[0]) * (e[3] - e[1]); })()]).sort((a, b) => b[1] - a[1])[0]?.[0].fill;
     // macros: the hide's tone bands are soft in the sheet (gradients the vectoriser flattens): a band lighter than the hide is halved in contrast, and every hide-tone band bleeds
@@ -80,11 +103,28 @@ export function drawKelpieHead(name, x = 0, y = 0, H = 120, { flip = 1, id = "ke
     const mk = (p) => {
       let c = p.fill; const a = hex(c), hide = macro && a[2] > a[0] && lumOf(a) > 40 && lumOf(a) < 110, e = hide ? ext(p) : null, area = hide ? (e[2] - e[0]) * (e[3] - e[1]) : 0;
       if (hide && lumOf(a) > lumOf(hm) + 8 && area > 0.003) c = hx(a.map((v, i) => hm[i] + (v - hm[i]) * 0.5));
-      const fl = p.fill === T.line ? line : col(tan(p, nm) && main ? main : c), d = pathD(p.d, (q) => scr(mv(q)));
+      const fl = p.fill === T.line ? line : col(tan(p, nm) && main ? main : c), d = pathD(p.d, scr);
       return `<path d="${d}" fill="${fl}"${hide && area > 0.003 ? ` stroke="${fl}" stroke-opacity="0.5" stroke-width="${f(0.007 * h)}" stroke-linejoin="round"` : ""}/>`;
     };
-    o.push(`<g data-part="${nm}">` + P.paths.map(mk).join("") + "</g>");
+    // eye macro: the iris is one smooth gradient (dark lid-shaded top -> warm lower half, a soft vignette), no tone-band edge: every brown path of the eyeball (a cutout trace: the lighter band
+    // is a second path) is painted with the same gradient, in user space over their joint box
+    const brown = (p) => { const c = hex(p.fill); return c[0] > c[2] + 10 && c[0] > c[1] + 4 && lumOf(c) < 160; };
+    const irisG = (gid, rgb, bx) => `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(bx[1])}" x2="0" y2="${f(bx[1] + bx[3])}">${[[0, 0.55], [0.45, 0.82], [0.65, 0.96], [1, 1.02]].map(([o2, m]) => `<stop offset="${o2}" stop-color="${col(hx(rgb.map((v) => v * m)))}"/>`).join("")}</linearGradient>` +
+      (bx[4] ? `<radialGradient id="${gid}v" gradientUnits="userSpaceOnUse" cx="${f(bx[0] + bx[2] / 2)}" cy="${f(bx[1] + 0.62 * bx[3])}" r="${f(0.62 * Math.max(bx[2], bx[3]))}"><stop offset="0.55" stop-color="${col("#140e0c")}" stop-opacity="0"/><stop offset="1" stop-color="${col("#140e0c")}" stop-opacity="0.45"/></radialGradient>` : "");
+    const boxOf = (ps) => { let r = [1e9, 1e9, -1e9, -1e9]; for (const p of ps) { const e = ext(p); r = [Math.min(r[0], e[0]), Math.min(r[1], e[1]), Math.max(r[2], e[2]), Math.max(r[3], e[3])]; } return r; };
+    const scrBox = (e, vig) => { const a = scr([e[0], e[3]]), b = scr([e[2], e[1]]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), vig]; };
+    const bp = name === "eye" && nm === "eyeball" ? P.paths.filter(brown) : [];
+    // macros: the bleed strokes of the hide bands would spill a pale scalloped halo past the card edge: the head group is clipped to the union of its own paths
+    const clipM = macro ? `<clipPath id="${id}-mc">${P.paths.map((p) => `<path d="${pathD(p.d, scr)}"/>`).join("")}</clipPath>` : "";
+    o.push(clipM + `<g data-part="${nm}"${macro ? ` clip-path="url(#${id}-mc)"` : ""}>` + (bp.length ? irisG(`${id}-ir`, [84, 61, 50], scrBox(boxOf(bp), 1)) + (() => { const d = bp.map((p) => pathD(p.d, scr)).join(""); return `<path d="${d}" fill="url(#${id}-ir)" stroke="url(#${id}-ir)" stroke-width="${f(0.012 * h)}" stroke-linejoin="round"/><path d="${d}" fill="url(#${id}-irv)"/>`; })() : "") + P.paths.filter((p) => !bp.includes(p)).map(mk).join("") + "</g>");
+    // soft / lowered heads: the sheet's brown iris (the cluster trace merges it into the hide's grey), polygons with holes for pupil + highlight, one gradient, over the head
+    if (nm === "head" && T.iris) {
+      const I = T.iris;
+      o.push(`<g data-part="iris">${irisG(`${id}-is`, I.rgb, scrBox([I.box[0], I.box[1], I.box[2], I.box[3]], 0))}<path d="${polyD(I.polys, scr)}" fill="url(#${id}-is)" fill-rule="evenodd"/></g>`);
+    }
   }
+  // the muzzle's whiskers: the sheet's six whisker polygons (ink outline polygon, olive polygon), one olive tone each
+  if (T.whisk) o.push(`<g data-part="whisk">` + T.whisk.map((w) => `<path d="${polyD(w.o, scr)}" fill="${line}"/><path d="${polyD(w.i, scr)}" fill="${col(hx(w.rgb))}"/>`).join("") + "</g>");
   // the eye macro's wet lower rim: one continuous stroke (T.rim, read off the sheet by the prep), sheet rose / film #8fb4cf
   if (T.rim) {
     const q = T.rim.pts.map((p) => scr(p)), d = "M" + q.map((p) => `${f(p[0])},${f(p[1])}`).join("L");
