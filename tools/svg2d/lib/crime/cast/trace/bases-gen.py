@@ -5,17 +5,35 @@
 #                                                 sheet views (front tq profile back): trace/<who>-seeds.json (the bases sheet, ref-C-bases-x4.png)
 #                                                 key views (panel crops): trace/<who>/cfg/<view>.json, one per panel crop (its own src)
 #   python3 bases-gen.py cfg <lean|compact>       write the configs only
-# Notes: seed boxes of the sheet views are in sheet px, every seed in x4 crop px. smooth=3, lineGrow=1, inkL=28 (smooth 5 deletes thin lines).
+# Notes: seed boxes of the sheet views are in sheet px, every seed in x4 crop px. smooth=3, lineGrow=0, inkL=28 (smooth 5 deletes thin lines); the line: LINE SETTINGS.
 # Hpx is fixed per build for the sheet views (lean 177, compact 171); a key's Hpx is set so the figure's height in H matches the sheet views
 # (a Codex panel's figures have their own size). floorShadow rgb [208,170,146], paper [253,241,227]. Paper slivers between sleeve and torso are an undrawn part "void".
 # trace_vt writes `limbs` rows up to limbMax H (7.6 here: the bodies are 7.4 H tall).
+#
+# LINE SETTINGS (10 Dec 2026, review-1 A1-A4; the Talker / Teller body traces copy these). The folklore tracer (trace_vt.py, unchanged) is run through
+# trace_crime.py (read-only) with LINE_PATCH below (this file's `_tracer` mode) which swaps its line handling: every traced line (contour, crease, seam,
+# pleat, pocket flap, finger and face marks) is cut from ONE line mask of the x4 source, the same on head, hands and cloth, for every view and key:
+#   lineRGB   [58, 44, 38] = #3a2c26 flat (the sheet's warm dark brown as it reads at sheet size; the folklore default came out near-black #1c1412)
+#   lineMask  core 24 (L*, 0-100: every pixel darker than this is line) + ridge 1.5 / ridgeMax 72 / valley 3 (a thin crease or finger line that fades to L 30-70
+#             is line where the largest Hessian eigenvalue of L (sigma 1.5, scale-normalised) is > 1.5 AND the pixel is >= 3 L darker than both sides 3 px
+#             across it: a true valley, never a step edge or a fill next to a narrow bright gap), link 14 / cone 40 (each stroke end reaches for the nearest
+#             other stroke within 14 x4 px that lies within 40 degrees of its own direction, so a dashed crease becomes one stroke while two lines running
+#             side by side, the sliver between a sleeve and a vest, are never joined), rmax 2.6 (the mask is rebuilt from its skeleton with the local
+#             half-width capped at 2.6 x4 px: contour 5-6 px, a junction blob or armhole wedge no wider, a thin crease keeps its own width; edges smoothed
+#             by a 1 px blur), minLen 22 (a component whose skeleton is shorter than 22 x4 px = 1.7 % of body height is a speck: dropped).
+#   lineGrow 0 (the old +1 px grow made the line fatter than the sheet's), smooth 3, inkL 28 stays the watershed wall threshold (regions, not drawing).
+#   width (measured, same method on sheet and coded renders at H 310 px, 8 sheet views): outer contour median 5.0 px (mean 5.4-6.6) against the sheet's 5.0-5.5 (mean 5.5-7.0);
+#   before: 5-7 px, 7 on compact, colour #140f0c-#1c1412. The review's 0.9 % coded vs 0.55 % sheet is not reproduced; if it still reads heavy at phone size, lower lineMask rmax (2.6 -> 2.2) or darken lineRGB.
+#   A key's neck: under=dict(UV, neck=[face, ear]) lets the neck run up under the face (compact kneel).
+# After the trace the file's `line` is set to the same colour (the rig's hidden-limb tubes stroke with it).
 import json, sys, os, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHEETS = "/mnt/project-files/base-crime/sheets"
 PANELS = "/mnt/project-files/base-crime/codex/out"
 ESR = os.environ.get("ESR_DIR", "/mnt/project-files/base-folklore/tools/esr")
 def mir(pts, c): return [[c - x, y] for x, y in pts]
-COMMON = dict(smooth=3, lineGrow=1, inkL=28, K=dict(jacket=6, legN=5, legF=5, leg=5, vest=5), freckles=False, seedScale=4,
+LINE_RGB = [58, 44, 38]   # #3a2c26, see LINE SETTINGS
+COMMON = dict(smooth=3, lineGrow=0, inkL=28, lineRGB=LINE_RGB, underSpan=['legN', 'legF', 'leg'], lineRmaxPart=dict(umbrella=1.6), lineMask=dict(core=24, ridge=1.5, ridgeMax=72, valley=3, link=14, cone=40, rmax=2.6, minLen=22), K=dict(jacket=6, legN=5, legF=5, leg=5, vest=5), freckles=False, seedScale=4,
               floorShadow=dict(rgb=[208, 170, 146], tol=18, below=0.88))
 HP = dict(lean=177, compact=171)
 # key views: panel, crop box in panel px [x0, y0, x1, y1]
@@ -33,6 +51,132 @@ KEYS = {
     "walk3": ("compact-walk.png", [995, 115, 1215, 792]), "walk4": ("compact-walk.png", [1340, 100, 1715, 792]),
   },
 }
+# ---- LINE_PATCH: the line handling of the folklore tracer, replaced for the crime bases (see LINE SETTINGS at the top) ----
+LINE_HELPER = """
+import cv2, numpy as np
+from skimage.morphology import skeletonize as _skel
+from skimage.feature import hessian_matrix as _hm, hessian_matrix_eigvals as _hev
+from scipy.ndimage import distance_transform_edt as _edt
+def _ell(k): return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+def crime_line_mask(L, bg, excl, P):
+    core, ridge, ridgeMax, rmax, minLen = P.get("core", 24), P.get("ridge", 1.5), P.get("ridgeMax", 72), P.get("rmax", 2.6), P.get("minLen", 22)
+    link, cone, valley = P.get("link", 14), P.get("cone", 40), P.get("valley", 3)
+    Li = L.astype(np.float32)
+    Hrr, Hrc, Hcc = _hm(Li, sigma=1.5, order="rc", use_gaussian_derivatives=False)
+    ev = _hev((Hrr, Hrc, Hcc))[0] * 1.5 ** 2   # largest Hessian eigenvalue: > 0 across a dark thin line
+    th = 0.5 * np.arctan2(2 * Hrc, Hrr - Hcc)  # direction (in rows, cols) of that eigenvector = across the line
+    yy, xx = np.mgrid[0:Li.shape[0], 0:Li.shape[1]].astype(np.float32)
+    def at(d): return cv2.remap(Li, xx + d * np.sin(th).astype(np.float32), yy + d * np.cos(th).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    vall = (at(3) - Li > valley) & (at(-3) - Li > valley)   # a true valley: lighter on BOTH sides (a step's foot is not a line)
+    cand = ((Li < core) | ((ev > ridge) & vall & (Li < ridgeMax))) & ~bg & ~excl
+    m = cv2.morphologyEx(cand.astype(np.uint8), cv2.MORPH_CLOSE, _ell(3))
+    # gap bridging: each stroke end reaches for the nearest other stroke ahead of it (within `link` px, `cone` degrees of its own direction): a dashed crease
+    # becomes one stroke, two lines running side by side (the sliver between a sleeve and a vest) are never joined
+    sk = _skel(m > 0); nb = cv2.filter2D(sk.astype(np.uint8), -1, np.ones((3, 3), np.float32), borderType=cv2.BORDER_CONSTANT) - sk
+    ends = np.argwhere(sk & (nb == 1)); ncomp, clab = cv2.connectedComponents(sk.astype(np.uint8), connectivity=8)
+    pts = np.argwhere(sk); links = np.zeros_like(m)
+    from scipy.spatial import cKDTree
+    tree = cKDTree(pts) if len(pts) else None
+    for (r, c) in ends:
+        # direction: from the point 8 px back along the stroke
+        near = [i for i in tree.query_ball_point([r, c], 8) if clab[tuple(pts[i])] == clab[r, c]]
+        back = pts[near].mean(0) if near else None
+        if back is None or np.hypot(*(np.array([r, c]) - back)) < 2: continue
+        d = np.array([r, c]) - back; d /= np.hypot(*d); best = None
+        for i in tree.query_ball_point([r, c], link):
+            q = pts[i]; v = q - np.array([r, c]); dist = np.hypot(*v)
+            if dist < 2 or clab[tuple(q)] == clab[r, c] and dist < 10: continue
+            if np.degrees(np.arccos(np.clip(v @ d / dist, -1, 1))) > cone: continue
+            if best is None or dist < best[0]: best = (dist, q)
+        if best is not None: cv2.line(links, (int(c), int(r)), (int(best[1][1]), int(best[1][0])), 1, 1)
+    m = (m > 0) | (cv2.dilate(links, _ell(3)) > 0); m = m.astype(np.uint8)
+    D = _edt(m); sk = _skel(m > 0)
+    dist, li = cv2.distanceTransformWithLabels((~sk).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    rad = np.zeros(li.max() + 1, np.float32); rad[li[sk]] = np.minimum(D[sk], rmax)
+    out = (m > 0) & (dist <= rad[li] + 0.5)
+    out = cv2.GaussianBlur(out.astype(np.float32), (0, 0), 1.0) > 0.5
+    n, lab = cv2.connectedComponents(out.astype(np.uint8), connectivity=8)
+    ln = np.bincount(lab[_skel(out)], minlength=n); keep = ln >= minLen; keep[0] = False
+    return keep[lab]
+def crime_span_clip(m, occ):
+    # a part hidden under another (a trouser leg under the hand): its hidden area stays inside the leg's own silhouette, read off the rows the other part does not touch
+    # and interpolated across the rows it does (the convex-hull guess otherwise sticks out beside the leg: a flap when the hand moves away)
+    h, w = m.shape; xl = np.full(h, np.nan); xr = np.full(h, np.nan); free = np.zeros(h, bool)
+    for r in range(h):
+        xs = np.nonzero(m[r])[0]
+        if len(xs) == 0: continue
+        if occ[r, max(0, xs.min() - 4):xs.max() + 5].any(): continue
+        xl[r], xr[r] = xs.min(), xs.max(); free[r] = True
+    rows = np.arange(h)
+    if free.sum() < 2: return np.ones_like(m, bool)
+    L_ = np.interp(rows, rows[free], xl[free]); R_ = np.interp(rows, rows[free], xr[free])
+    return (np.arange(w)[None, :] >= L_[:, None] - 1) & (np.arange(w)[None, :] <= R_[:, None] + 1)
+def crime_cap(mask, rmax):
+    # a thick band rebuilt from its skeleton at the line width (the outline the tracer forces around a hidden area is 9 px wide)
+    if not mask.any(): return mask
+    sk = _skel(mask); D = _edt(mask)
+    dist, li = cv2.distanceTransformWithLabels((~sk).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    rad = np.zeros(li.max() + 1, np.float32); rad[li[sk]] = np.minimum(D[sk], rmax)
+    return mask & (dist <= rad[li] + 0.5)
+def crime_underlay(mm, paths, T):
+    # the flat paths of one part abut exactly; drawn small their seams let the page show through as pale hairlines (along every crease and fill edge). One flat shape of the
+    # part's main fill under all of them (its mask eroded 3 px, so it stays inside the outline) closes the seams.
+    best, ba = None, -1
+    for q in paths:
+        xs = [v for c in q["d"] for v in c[1::2]]; ys = [v for c in q["d"] for v in c[2::2]]
+        if not xs: continue
+        col = q["fill"]; lum = 0.299 * int(col[1:3], 16) + 0.587 * int(col[3:5], 16) + 0.114 * int(col[5:7], 16)
+        a = (max(xs) - min(xs)) * (max(ys) - min(ys))
+        if lum > 60 and a > ba: best, ba = col, a
+    if best is None: return []
+    er = cv2.erode((mm > 0).astype(np.uint8), _ell(7))
+    cs, hier = cv2.findContours(er, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    d = []
+    for c in cs:
+        if abs(cv2.contourArea(c)) < 150 and len(c) < 40: continue
+        pl = cv2.approxPolyDP(c, 0.7, True)[:, 0, :]
+        if len(pl) < 3: continue
+        d += [["M", *T(*pl[0])]] + [["L", *T(*p)] for p in pl[1:]] + [["Z"]]
+    return [{"fill": best, "d": d}] if d else []
+def crime_line_apply(lab_, m, ext, LM, K, rmax=2.6, rpart=None):
+    old = lab_ == 0
+    if rpart is not None and rpart < rmax: LM = crime_cap(LM & m, rpart)   # a part with its own thinner line (the umbrella's ribs)
+    keepOld = crime_cap(old & ext, rmax) if ext is not None and ext.any() else np.zeros_like(old)
+    new = (LM & m & ~ext if ext is not None and ext.any() else LM & m) | keepOld; drop = old & ~new   # the lines of the part hiding this one (a hand's outline) are not this part's
+    if drop.any():
+        fill = (lab_ > 0) & (lab_ < K) & ~drop
+        if fill.any():
+            _, li = cv2.distanceTransformWithLabels((~fill).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+            lut = np.zeros(li.max() + 1, np.uint8); lut[li[fill]] = lab_[fill]; lab_[drop] = lut[li][drop]
+    lab_[new & m] = 0
+    return lab_
+"""
+def line_patch(code):
+    a1 = "bgNear = cv2.dilate(bg.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0\n"
+    assert code.count(a1) == 1
+    code = code.replace(a1, a1 + (
+        "LMASK = None\n"
+        "if V.get('lineMask'):\n"
+        "    LINEC = np.uint8(V.get('lineRGB', [58, 44, 38])[::-1])\n"
+        "    LMASK = crime_line_mask(L, bg, (A_ < -2.5) & (B_ < -1.5) & (L > V.get('inkCore', 15)), V['lineMask'])\n"))
+    a2 = '    isLine = lum[srt[0]] < V.get("lineLum", 70)\n'
+    assert code.count(a2) == 1
+    code = code.replace(a2, a2 + "    if LMASK is not None and isLine: lab_ = crime_line_apply(lab_, m, ext, LMASK, K, V['lineMask'].get('rmax', 2.6), V.get('lineRmaxPart', {}).get(n))\n")
+    a3 = "        ext = (hull > 0) & occ\n"
+    assert code.count(a3) == 1
+    code = code.replace(a3, a3 + "        if n in V.get('underSpan', []): ext &= crime_span_clip(m > 0, occ)\n")
+    a4 = '    out["parts"][n] = {"paths": paths}\n'
+    assert code.count(a4) == 1
+    code = code.replace(a4, a4 + "    if V.get('underlay', True) and paths and n != 'void': out['parts'][n]['paths'] = crime_underlay(mm, paths, T) + paths\n")
+    return LINE_HELPER + code
+def run_tracer(cfg, view, out, dbg):
+    """in-process: trace_crime.py's source with its final exec preceded by line_patch (trace_crime.py itself is not edited)"""
+    tc = os.path.join(HERE, "trace_crime.py"); src = open(tc).read()
+    ex = 'exec(compile(code, src, "exec"), {"__name__": "__main__"})'
+    assert src.count(ex) == 1
+    src = src.replace(ex, "code = LINE_PATCH(code)\n" + ex)
+    sys.argv = [tc, cfg, view, out, dbg]
+    exec(compile(src, tc, "exec"), {"__name__": "__main__", "__file__": tc, "LINE_PATCH": line_patch, "LINE_HELPER": LINE_HELPER})
 def x4(who, v): return f"{SHEETS}/{who}-{v}-x4.png"
 def up(who, v):
     panel, box = KEYS[who][v]; out = x4(who, v)
@@ -212,7 +356,7 @@ def keys_compact(K):
         legN=[[800, 1500], [850, 1750], [900, 1850], [700, 1350]], legF=[[400, 1900], [300, 1800], [450, 2000], [330, 1550]],
         bootN=[[800, 2030], [950, 2050], [1000, 2000]], bootF=[[100, 1900], [130, 2000], [80, 1800]],
         folder=[[1650, 1320], [1750, 1350], [1500, 1300]], void=shelf),
-        ["void", "legF", "bootF", "legN", "bootN", "sleeveF", "folder", "handF"] + FIG, under=UV)
+        ["void", "legF", "bootF", "legN", "bootN", "sleeveF", "folder", "handF"] + FIG, under=dict(UV, neck=["face", "ear"]))   # the neck runs on up under the face: the sheet head put on it (a smaller head) leaves no gap behind the jaw
     K["desk"] = kv("compact", "desk", 350, 310, dict(
         face=[[480, 430], [560, 560], [400, 350]], ear=[[370, 530]], neck=[[480, 680]], collar=[[430, 720], [520, 760], [570, 840], [590, 800]],
         vest=[[540, 900], [600, 1100], [500, 1200], [640, 1000]],
@@ -286,18 +430,119 @@ def drop_flecks(path):
         P["paths"] = keep
     with gzip.open(path, "wt") as fh: json.dump(d, fh, separators=(",", ":"))
     return n
+SHADOW_RGB = "#caa690"   # the sheet's soft oval under the feet: fitted on ref-C-bases-x4 (centre #cea992, the sample's mean over the soft rim lower): flat oval, same on every standing view
+SHADOW = dict(rx=260, ry=27, up=25)   # x4 px: half width 260 (the sheet's oval is 520 px = 2.9 H, 1.6 x the 325 px stance), half height 27, centre 25 px above the soles
+SHADOW_CX = {"lean": dict(front=284, tq=273, profile=214, back=313), "compact": dict(front=286, tq=274, profile=214, back=314)}   # x4 crop px, measured on the sheet
+def shadow_part(d, who, v):
+    ox, oy = d["origin"]; H = d["Hpx"]; cx = SHADOW_CX[who][v]; cy = oy - SHADOW["up"]; rx, ry, k = SHADOW["rx"], SHADOW["ry"], 0.5523
+    P = lambda X, Y: f"{round((X - ox) / H * 1000)} {round((oy - Y) / H * 1000)}"
+    dd = (f"M{P(cx - rx, cy)}C{P(cx - rx, cy + k * ry)} {P(cx - k * rx, cy + ry)} {P(cx, cy + ry)}C{P(cx + k * rx, cy + ry)} {P(cx + rx, cy + k * ry)} {P(cx + rx, cy)}"
+          f"C{P(cx + rx, cy - k * ry)} {P(cx + k * rx, cy - ry)} {P(cx, cy - ry)}C{P(cx - k * rx, cy - ry)} {P(cx - rx, cy - k * ry)} {P(cx - rx, cy)}Z")
+    return {"paths": [{"fill": SHADOW_RGB, "d": dd}]}
+def unify_pairs(d):
+    # the two sleeves (hands, legs, shoes, ears) of one drawing share ONE main colour: each part was clustered on its own, so they came out a shade apart
+    # (review 16: the compact's viewer-left sleeve read yellower). Both go to the mean of their two mains, their other fills shift by the same step.
+    import re
+    def area(q):
+        n = [int(x) for x in re.findall(r"-?\d+", q["d"])]; xs, ys = n[0::2], n[1::2]
+        return (max(xs) - min(xs)) * (max(ys) - min(ys)) if xs else 0
+    lum = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    for a, b in (("sleeveN", "sleeveF"), ("handN", "handF"), ("legN", "legF"), ("bootN", "bootF"), ("earN", "earF")):
+        if a not in d["parts"] or b not in d["parts"]: continue
+        mains = []
+        for n in (a, b):
+            fl = [q for q in d["parts"][n]["paths"] if lum(rgb(q["fill"])) > 60 and q["fill"] != d["line"]]
+            mains.append(rgb(max(fl, key=area)["fill"]) if fl else None)
+        if mains[0] is None or mains[1] is None: continue
+        mean = [round((u + w) / 2) for u, w in zip(*mains)]
+        for n, m0 in zip((a, b), mains):
+            step = [x - y for x, y in zip(mean, m0)]
+            for q in d["parts"][n]["paths"]:
+                if q["fill"] == d["line"]: continue
+                q["fill"] = "#" + "".join("%02x" % max(0, min(255, c + t)) for c, t in zip(rgb(q["fill"]), step))
+CREAM_ENV, CREAM_LABEL, BOX_RGB, CANOPY_RGB = "#f4ead6", "#eadcc2", [0xc9, 0xa7, 0x7a], [0x6b, 0x5d, 0x5b]
+def _pts(q):
+    import re
+    n = [int(x) for x in re.findall(r"-?\d+", q["d"])]; return list(zip(n[0::2], n[1::2]))
+def _poly(pts): return "M" + "L".join(f"{round(x)} {round(y)}" for x, y in pts) + "Z"
+def _rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+def _hex(c): return "#" + "".join("%02x" % max(0, min(255, round(v))) for v in c)
+def _lum(c): return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+def props_fix(d, who, v):
+    P = d["parts"]; line = d["line"]
+    if "envelope" in P and (who, v) in (("compact", "take"), ("lean", "give")):
+        # review 18 / 29: a clean four-corner envelope 0.22 x 0.10 m (0.93 x 0.42 H; 1 H = 0.236 m), cream, one outline. Placed on the traced one's axis with its GRIP
+        # end where the traced grip end was (it runs under the hand); the free end (the end the other person holds: left of the compact take, right of the lean give) is 0.93 H back.
+        import numpy as np
+        pts = np.array([p for q in P["envelope"]["paths"] for p in _pts(q)], float) / 1000.0
+        c = pts - pts.mean(0); w, vec = np.linalg.eigh(c.T @ c); u = vec[:, 1]
+        if (who == "compact") != (u[0] > 0): u = -u          # u points from the free end toward the grip: compact take: free end left, lean give: free end right
+        pr = pts @ u; E = pts[pr > pr.max() - 0.06].mean(0)   # E = the GRIP end (it runs under the hand: no gap to the fingers); the free end is 0.93 H back from it
+        L, W, t = 0.93, 0.42, 0.04; nrm = np.array([-u[1], u[0]])
+        quad = lambda l, wd, e: [E + u * e + nrm * wd / 2, E + u * e - nrm * wd / 2, E + u * (e + l) - nrm * wd / 2, E + u * (e + l) + nrm * wd / 2]
+        out = quad(L, W, -L); inn = quad(L - 2 * t, W - 2 * t, -L + t)
+        P["envelope"] = {"paths": [{"fill": line, "d": _poly((np.array(out) * 1000))}, {"fill": CREAM_ENV, "d": _poly((np.array(inn) * 1000))}]}
+    if "folder" in P and (who, v) == ("compact", "kneel"):
+        # review 22: the folder is one flat thin folder with a label: the traced one's oriented bounding box, one outline, its own main fill, a cream label tab
+        import numpy as np
+        pts = np.array([p for q in P["folder"]["paths"] for p in _pts(q)], float) / 1000.0
+        c = pts.mean(0); w, vec = np.linalg.eigh((pts - c).T @ (pts - c)); u = vec[:, 1]; nrm = np.array([-u[1], u[0]])
+        a = (pts - c) @ u; b = (pts - c) @ nrm; a0, a1, b0, b1 = a.min(), a.max(), b.min(), b.max(); t = 0.035
+        box = lambda x0, x1, y0, y1: np.array([c + u * x0 + nrm * y0, c + u * x1 + nrm * y0, c + u * x1 + nrm * y1, c + u * x0 + nrm * y1]) * 1000
+        fl = [q for q in P["folder"]["paths"] if q["fill"] != line and _lum(_rgb(q["fill"])) > 120]
+        ar = lambda q: (lambda p: (max(x for x, _ in p) - min(x for x, _ in p)) * (max(y for _, y in p) - min(y for _, y in p)))(_pts(q))
+        main = max(fl, key=ar)["fill"] if fl else "#efbe8c"
+        P["folder"] = {"paths": [{"fill": line, "d": _poly(box(a0, a1, b0, b1))}, {"fill": main, "d": _poly(box(a0 + t, a1 - t, b0 + t, b1 - t))},
+                                 {"fill": line, "d": _poly(box(a0 + 0.12, a0 + 0.12 + t, b0 + t, b1 - t))}, {"fill": CREAM_LABEL, "d": _poly(box(a0 + 0.2, a0 + 0.55, b0 + 0.35 * (b1 - b0), b1 - 0.2 * (b1 - b0)))}]}
+    if "box" in P and (who, v) == ("lean", "carry"):
+        # review 21: box #c9a77a, blank cream label #eadcc2 (no marks on it)
+        fl = [q for q in P["box"]["paths"] if q["fill"] != line and _lum(_rgb(q["fill"])) > 120]
+        ar = lambda q: (lambda p: (max(x for x, _ in p) - min(x for x, _ in p)) * (max(y for _, y in p) - min(y for _, y in p)))(_pts(q))
+        main = max([q for q in fl if _lum(_rgb(q["fill"])) < 215], key=ar); step = [a - b for a, b in zip(BOX_RGB, _rgb(main["fill"]))]
+        lab = [q for q in P["box"]["paths"] if _lum(_rgb(q["fill"])) > 215 and 0.05e6 < ar(q) < 0.3e6]
+        if lab:
+            lb = max(lab, key=ar); lp = _pts(lb); x0, x1, y0, y1 = min(x for x, _ in lp), max(x for x, _ in lp), min(y for _, y in lp), max(y for _, y in lp)
+            keep = []
+            for q in P["box"]["paths"]:
+                if q is not lb and ar(q) < 0.1e6 and all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in _pts(q)): continue   # marks inside the label
+                keep.append(q)
+            P["box"]["paths"] = keep; lb["fill"] = CREAM_LABEL
+        for q in P["box"]["paths"]:
+            if q["fill"] != line and q["fill"] != CREAM_LABEL and _lum(_rgb(q["fill"])) < 215: q["fill"] = _hex([a + b for a, b in zip(_rgb(q["fill"]), step)])
+    if "umbrella" in P and (who, v) == ("lean", "umbrella"):
+        # review 23: canopy #6b5d5b (the light canopy fills go there, the dark underside panels keep their offset)
+        cs = [q for q in P["umbrella"]["paths"] if q["fill"] != line and _lum(_rgb(q["fill"])) >= 90]
+        ar = lambda q: (lambda p: (max(x for x, _ in p) - min(x for x, _ in p)) * (max(y for _, y in p) - min(y for _, y in p)))(_pts(q))
+        if cs:
+            main = _rgb(max(cs, key=ar)["fill"]); step = [a - b for a, b in zip(CANOPY_RGB, main)]
+            for q in cs: q["fill"] = _hex([a + b for a, b in zip(_rgb(q["fill"]), step)])
+def post(path, sheet_view, who=None, v=None):
+    # the file's `line` = the one line colour (the rig's hidden-limb tubes stroke with it); the four standing (sheet) views get the sheet's oval ground shadow as part "shadow"
+    import gzip
+    d = json.load(gzip.open(path, "rt")); d["line"] = "#%02x%02x%02x" % tuple(LINE_RGB)
+    for P in d["parts"].values():   # vtracer averages the line pixels' colour a little (#392b26 ... #46352d): every line fill is the one colour exactly
+        for q in P["paths"]:
+            c = [int(q["fill"][i:i + 2], 16) for i in (1, 3, 5)]
+            if sum((a - b) ** 2 for a, b in zip(c, LINE_RGB)) <= 26 ** 2: q["fill"] = d["line"]
+    if sheet_view: unify_pairs(d)   # only the turnaround: in a key one sleeve may be shaded or behind the vest, the pair is not one material there
+    props_fix(d, who, v)
+    if sheet_view: d["parts"]["shadow"] = shadow_part(d, who, v)
+    with gzip.open(path, "wt") as fh: json.dump(d, fh, separators=(",", ":"))
 def trace(who, views):
     sv, kvs = write_cfg(who); dbg = f"{SHEETS}/dbg"; os.makedirs(dbg, exist_ok=True)
     for v in (views or sv + kvs):
         cfg = f"{HERE}/{who}-seeds.json" if v in sv else f"{HERE}/{who}/cfg/{v}.json"
         print(who, v, end=": ", flush=True)
-        subprocess.check_call([sys.executable, f"{HERE}/trace_crime.py", cfg, v, f"{HERE}/{who}/{v}.json", f"{dbg}/{who}-{v}.png"], cwd=HERE)
+        subprocess.check_call([sys.executable, f"{HERE}/bases-gen.py", "_tracer", cfg, v, f"{HERE}/{who}/{v}.json", f"{dbg}/{who}-{v}.png"], cwd=HERE)
+        post(f"{HERE}/{who}/{v}.json.gz", v in sv, who, v)
         if v not in sv:
             n = drop_flecks(f"{HERE}/{who}/{v}.json.gz")
             if n: print(f"   dropped {n} floor-shadow flecks")
 if __name__ == "__main__":
     c = sys.argv[1]
-    if c == "up":
+    if c == "_tracer": run_tracer(*sys.argv[2:6])
+    elif c == "up":
         for who in KEYS:
             for v in KEYS[who]:
                 if len(sys.argv) == 2 or v in sys.argv[2:] or who + ":" + v in sys.argv[2:]: up(who, v)

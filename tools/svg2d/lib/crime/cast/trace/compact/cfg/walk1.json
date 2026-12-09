@@ -11,8 +11,31 @@
 "views": {
 "walk1": {
 "smooth": 3,
-"lineGrow": 1,
+"lineGrow": 0,
 "inkL": 28,
+"lineRGB": [
+58,
+44,
+38
+],
+"underSpan": [
+"legN",
+"legF",
+"leg"
+],
+"lineRmaxPart": {
+"umbrella": 1.6
+},
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
 "K": {
 "jacket": 6,
 "legN": 5,

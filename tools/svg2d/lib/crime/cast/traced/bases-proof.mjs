@@ -2,14 +2,16 @@
 //   node tools/svg2d/lib/crime/cast/traced/bases-proof.mjs [out.png]   -> /mnt/project-files/videos/old-cartoon/crime-base/bases-traced.png (+ a 1600 px jpg)
 //   and the ACTION KEYS page next to it: bases-keys.png (+ 1600 px jpg): every key, the panel crop above and the coded key below at the same scale, the walk
 //   phases + a planted stride, head swaps on 4 keys. [--keys-only] skips the turnaround page.
-// Rows: 1 turnaround (the sheet above, the coded body below, same scale, lean left / compact right) | 2 rig poses (lean, compact) | 3 look demo
-// (look.body w 0.85 / 1.15 and h 0.9 / 1.1, recolour via look.colors, head swap: lean + the Talker's traced head, compact + the Teller's).
+//   and the CLOSE-UP page bases-closeups.png (+ 1600 px jpg): 2x crops of necks, wrists, hands, creases, pocket flaps, shoes + a 12 fps walk strip per base.
+// Rows: 1 turnaround (the sheet above, the coded body below, same scale, lean left / compact right) | 2 rig poses (lean, compact: only poses the rig draws cleanly,
+// no rig-bent step: the walk keys replace it) | 3 look demo (look.body w 0.9 / 1.15 and h 0.9 / 1.1, recolour via look.colors, head swap: lean + the Talker's traced
+// head, compact + the Teller's: intended as they stand, see the look row title).
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { drawLean, talkerHead, tellerHead, walkPose as walkL } from "./lean.mjs";
-import { drawCompact, walkPose as walkC } from "./compact.mjs";
+import { drawLean, talkerHead, tellerHead, walkPose as walkL, headTurn as turnL } from "./lean.mjs";
+import { drawCompact, walkPose as walkC, headTurn as turnC } from "./compact.mjs";
 import { loadTraced } from "../../../folklore/cast/traced.mjs";
 import { headSkin } from "../heads.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
@@ -48,49 +50,52 @@ Y += 14 + 2 * hMax + 40; g += rule(Y);
 
 // 2. rig poses: the sheet's drawing moved by joint angles (angles in degrees, y up, + = counter-clockwise)
 const H = 58, CELL = 290, FLOOR = (y) => y + H * 7.8;
+// Only poses the rig draws cleanly on a traced drawing (10 Dec 2026): a rig-bent STEP is gone (legs cross at the knee, the back leg thins: a walk is walk1..walk4 + walkPose),
+// the head turn is a head swap from another sheet view (a rotated head tips back off the collar), the raised arm bends at the elbow and keeps its rest length, lean + arm out
+// does not rotate the torso (it opened the hip), hand to chest lifts the forearm to the sternum.
 const POSES = {
   lean: [
     ["tq", { ground: true }, "rest"],
-    ["tq", { ground: true, armN: -80, foreN: -10 }, "arm raised"],
-    ["tq", { ground: true, head: 18, neck: 6 }, "head turn"],
-    ["tq", { ground: true, thighN: 14, shinN: -4, footN: -10, thighF: -12, shinF: -6, footF: 10, armN: 20, armF: -22 }, "step"],
-    ["front", { ground: true, armN: 10, foreN: 70, head: -9, neck: -3 }, "hand to chest"],
+    ["tq", { ground: true, armN: -50, foreN: -75 }, "arm raised (elbow bent)"],
+    ["tq", { ground: true }, "head turn: toFront", { head: turnL.toFront }],
+    ["tq", { ground: true }, "head turn: toProfile", { head: turnL.toProfile }],
+    ["front", { ground: true, armN: 0, foreN: 125, head: -4 }, "hand to chest"],
     ["profile", { ground: true, armN: 38, foreN: 42, torso: 3 }, "reach"],
-    ["front", { ground: true, torso: 7, head: -10, armF: 40, foreF: -20 }, "lean + arm out"],
-    ["back", { ground: true, armF: 120, foreF: 15, head: 14 }, "from behind"],
+    ["front", { ground: true, armF: 40, foreF: -20, head: -6 }, "arm out"],
+    ["back", { ground: true, armF: 85, foreF: 65 }, "from behind, arm raised"],
   ],
   compact: [
     ["tq", { ground: true }, "rest"],
-    ["tq", { ground: true, armN: -80, foreN: -10 }, "arm raised"],
-    ["tq", { ground: true, head: 18, neck: 6 }, "head turn"],
-    ["tq", { ground: true, thighN: 14, shinN: -4, footN: -10, thighF: -12, shinF: -6, footF: 10, armN: 20, armF: -22 }, "step"],
-    ["front", { ground: true, armN: 10, foreN: 70, head: -9, neck: -3 }, "hand to chest"],
+    ["tq", { ground: true, armN: -50, foreN: -75 }, "arm raised (elbow bent)"],
+    ["tq", { ground: true }, "head turn: toFront", { head: turnC.toFront }],
+    ["tq", { ground: true }, "head turn: toProfile", { head: turnC.toProfile }],
+    ["front", { ground: true, armN: 0, foreN: 125, head: -4 }, "hand to chest"],
     ["tq", { ground: true, armN: 42, foreN: 38, torso: 3 }, "reach (tq)"],
-    ["front", { ground: true, torso: 7, head: -10, armF: 40, foreF: -20 }, "lean + arm out"],
-    ["back", { ground: true, armF: 120, foreF: 15, head: 14 }, "from behind"],
+    ["front", { ground: true, armF: 40, foreF: -20, head: -6 }, "arm out"],
+    ["back", { ground: true, armF: 85, foreF: 65 }, "from behind, arm raised"],
   ],
 };
-g += label("Rig poses on the sheet's drawings (arm raised, head turn, step, hand to chest, reach, lean, from behind)", 30, Y + 40); Y += 56;
+g += label("Rig poses on the sheet's drawings (arm raised, head turn = head swap, hand to chest, reach, arm out, from behind). No rig step: walk = walk1..walk4", 30, Y + 40); Y += 56;
 for (const [name, B] of Object.entries(BASES)) {
   const fy = FLOOR(Y);
   g += label(name, 20, Y + 18, 20) + `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>`;
-  POSES[name].forEach(([v, p, t], i) => { g += B.draw({ view: v, x: 150 + i * CELL, y: fy, H, pose: p, id: `${name}p${i}` }) + label(t, 80 + i * CELL, fy + 26, 17); });
+  POSES[name].forEach(([v, p, t, look], i) => { g += B.draw({ view: v, x: 150 + i * CELL, y: fy, H, pose: p, look, id: `${name}p${i}` }) + label(t, 80 + i * CELL, fy + 26, 17); });
   Y = fy + 40;
 }
 g += rule(Y);
 
 // 3. look demo: body size, recolour, head swap
 const LOOKS = {
-  lean: [["tq", {}, "sheet look"], ["tq", { body: { w: 0.85 } }, "w 0.85"], ["tq", { body: { w: 1.15 } }, "w 1.15"], ["tq", { body: { h: 0.9 } }, "h 0.9"], ["tq", { body: { h: 1.1 } }, "h 1.1"],
+  lean: [["tq", {}, "sheet look"], ["tq", { body: { w: 0.9 } }, "w 0.9"], ["tq", { body: { w: 1.15 } }, "w 1.15"], ["tq", { body: { h: 0.9 } }, "h 0.9"], ["tq", { body: { h: 1.1 } }, "h 1.1"],
     ["tq", { colors: { jacket: "#3b4f6b", collar: "#e9e4d6", boot: "#2c2420" } }, "recolour"],
     ["tq", { head: talkerHead, colors: { skin: headSkin("talker") } }, "+ Talker head (tq)"], ["front", { head: talkerHead, colors: { skin: headSkin("talker") } }, "front"]],
-  compact: [["tq", {}, "sheet look"], ["tq", { body: { w: 0.85 } }, "w 0.85"], ["tq", { body: { w: 1.15 } }, "w 1.15"], ["tq", { body: { h: 0.9 } }, "h 0.9"], ["tq", { body: { h: 1.1 } }, "h 1.1"],
+  compact: [["tq", {}, "sheet look"], ["tq", { body: { w: 0.9 } }, "w 0.9"], ["tq", { body: { w: 1.15 } }, "w 1.15"], ["tq", { body: { h: 0.9 } }, "h 0.9"], ["tq", { body: { h: 1.1 } }, "h 1.1"],
     ["tq", { colors: { vest: "#5f7a58", leg: "#4b4a55", sleeve: "#f0dcc0", boot: "#2c2420" } }, "recolour"],
     ["tq", { head: tellerHead, colors: { skin: headSkin("teller") } }, "+ Teller head (tq)"], ["profile", { head: tellerHead, colors: { skin: headSkin("teller") } }, "profile"]],
 };
-g += label("Look layer: look.body w 0.85 / 1.15, h 0.9 / 1.1 (the head keeps its size), look.colors recolour, look.head swap (Talker on lean, Teller on compact)", 30, Y + 40); Y += 56;
+g += label("Look layer: look.body w 0.9 / 1.15 (not below 0.9: the hands keep their size), h 0.9 / 1.1 (the head keeps its size), look.colors recolour, look.head swap. Swaps are INTENDED as they stand: the Talker on the lean body wears the lean's open collar (no tie), the Teller on the compact body keeps the man's trousers, vest and brogues.", 30, Y + 40); Y += 56;
 for (const [name, B] of Object.entries(BASES)) {
-  const fy = FLOOR(Y);
+  Y += 30; const fy = FLOOR(Y);
   g += label(name, 20, Y + 18, 20) + `<line x1="20" x2="${W - 20}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>`;
   LOOKS[name].forEach(([v, look, t], i) => { g += B.draw({ view: v, x: 150 + i * CELL, y: fy, H, look, id: `${name}l${i}` }) + label(t, 60 + i * CELL, fy + 26, 17); });
   Y = fy + 40;
@@ -169,5 +174,40 @@ if (!KEYS_ONLY) await shoot(g, W, Math.ceil(Y + 10), OUT);
     }
     KY += hmax + 20; }
   await shoot(kg, 2400, Math.ceil(KY + 10), OUT.replace(/bases-traced\.png$/, "bases-keys.png").replace(/^(?!.*bases-keys)(.*)\.png$/, "$1-keys.png"));
+}
+
+// ---- page 3: CLOSE-UPS (the review could not judge necks, wrists, hands, creases or the walk in motion at proof size) ----
+//   tiles 3 x 2.2 H at 100 px per H (the proof's rows are 58): necks front / back / tq, wrist + hand, pocket + hem, trouser creases, shoes; then each base's walk as a
+//   12 fps strip (2 steps a second = 12 drawings over 1 s, planted: the figure stays in its tile, the floor ticks scroll back at the walking speed)
+{
+  const SC = 100, TW = 300, TH = 220, TILES = [
+    ["neck front", "front", {}, 0, 6.35], ["neck back", "back", {}, 0.1, 6.35], ["neck tq", "tq", {}, 0.2, 6.35], ["wrist + hand (front)", "front", {}, -0.9, 3.5],
+    ["hand (profile)", "profile", {}, 0.25, 3.5], ["pocket + hem (front)", "front", {}, -0.55, 3.95], ["trouser creases (front)", "front", {}, 0, 2.5], ["shoes (tq)", "tq", {}, 0.2, 0.85],
+  ];
+  let cg = label("Close-ups at 100 px per H (the proof sheet is 58). Every line is the one colour and width; creases, seams and flaps are single strokes.", 30, 30, 22), CY = 50, n = 0;
+  for (const [name, B] of Object.entries(BASES)) {
+    cg += label(name, 20, CY + 16, 20); CY += 24;
+    TILES.forEach(([t, v, pose, cx, cy], i) => {
+      const x0 = i * (TW + 6) + 6, id = `cu${name}${i}`, T = loadTraced(B.dir, v), ox = x0 + TW / 2 - cx * SC, oy = CY + TH / 2 + cy * SC;
+      cg += `<clipPath id="${id}"><rect x="${x0}" y="${CY}" width="${TW}" height="${TH}"/></clipPath><rect x="${x0}" y="${CY}" width="${TW}" height="${TH}" fill="#fdf1e3" stroke="#e8cfae"/><g clip-path="url(#${id})">` +
+        B.draw({ view: v, x: ox, y: oy, H: SC, pose, id: id + "d" }) + "</g>" + label(t, x0 + 4, CY + TH - 6, 13);
+    });
+    CY += TH + 20;
+  }
+  const S2 = 60, W2 = 2.9 * S2, WK = { lean: walkL, compact: walkC };
+  cg += label("Walk at 12 fps (walkPose, 2 steps a second): 12 drawings = 1 s. The figure stays in its tile; the tick marks are the floor moving past at the walking speed.", 30, CY + 24, 22); CY += 44;
+  for (const [name, B] of Object.entries(BASES)) {
+    const walk = WK[name]; cg += label(name, 20, CY + 14, 18); CY += 20;
+    const fy = CY + 8.3 * S2;
+    for (let i = 0; i < 12; i++) {
+      const t = i / 6, wp = walk(t), x0 = 6 + i * (W2 + 2), cx = x0 + W2 / 2, id = `wk${name}${i}`;
+      const off = (walk.step * t * S2) % S2;
+      let ticks = ""; for (let k = -2; k < 6; k++) { const xx = x0 + k * S2 - off + S2 * 2; if (xx >= x0 && xx <= x0 + W2) ticks += `<line x1="${xx}" x2="${xx}" y1="${fy}" y2="${fy + 7}" stroke="#a07c5a" stroke-width="1.5"/>`; }
+      cg += `<clipPath id="${id}"><rect x="${x0}" y="${CY}" width="${W2}" height="${fy + 12 - CY}"/></clipPath><rect x="${x0}" y="${CY}" width="${W2}" height="${fy + 12 - CY}" fill="#fdf1e3" stroke="#e8cfae"/><g clip-path="url(#${id})"><line x1="${x0}" x2="${x0 + W2}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>${ticks}` +
+        B.draw({ view: "walk1", x: cx - 0.3 * S2, y: fy, H: S2, pose: { ground: true, view: wp.view, at: wp.at }, id }) + `</g>` + label(`${i} ${wp.view}`, x0 + 3, CY + 12, 11);
+    }
+    CY = fy + 30;
+  }
+  await shoot(cg, 2400, Math.ceil(CY + 10), OUT.replace(/bases-traced\.png$/, "bases-closeups.png"));
 }
 await b.close();

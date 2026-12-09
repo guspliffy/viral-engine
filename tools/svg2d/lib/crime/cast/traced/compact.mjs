@@ -10,8 +10,13 @@
 //            ground: true = lowest shoe point on y; over: [parts] drawn over the vest; under: [parts] moved behind it
 //     flip   -1 mirrors (faces screen-left)
 //     look   the identity layer (actor.mjs): colors: { vest, sleeve, collar (shirt), leg (trousers + belt), boot, skin },
-//            body: { w, h } 0.85..1.15 / 0.9..1.1 (the head keeps its size), head: another actor (talkerHead / tellerHead from lean.mjs, or any traced actor)
-//   parts: vest, sleeveN/F, handN/F, collar (shirt), belt, neck, face (bald head), ear (earN/earF front + back), legN/legF, bootN/bootF
+//            body: { w, h } 0.9..1.15 / 0.9..1.1 (the head and hands keep their size), head: another actor (talkerHead / tellerHead from lean.mjs, or any traced actor)
+//   parts: shadow (the sheet's soft ground oval, the four standing views only), vest, sleeveN/F, handN/F, collar (shirt), belt, neck, face (bald head), ear (earN/earF front + back), legN/legF, bootN/bootF
+//   RIG POSES the traced drawings bend cleanly (bases-traced.png shows each): arm raised = tq armN -50 / foreN -75 (the elbow bends, the arm keeps its rest length);
+//     hand to chest = front armN 0 / foreN 125; reach = tq armN 42 / foreN 38; arm out = front armF 40 / foreF -20 (no torso turn); from behind = back armF 85 / foreF 65;
+//     head turn = look.head: headTurn.toFront / toProfile / toThreeQuarter (the SAME body with the head drawn from another sheet view; rotating the head tips it back off the collar).
+//     NOT supported: a rig-bent STEP (thighs / shins: the legs cross, the back leg thins; walk = walk1..walk4 + walkPose), head / neck turns past about 6 degrees, torso turns past 3 degrees,
+//     arm angles beyond the ones above (a straight even tube, no elbow), look.body w below 0.9 (the hands keep their size). Lines are one colour (#3a2c26) and width on every part.
 //   ACTION KEYS (view names, from the Codex panels compact-actions / compact-walk; set pieces are NOT drawn, the scene supplies them):
 //     "kneel"  kneeling low, far hand putting a folder on a shelf board, near hand on the knee (part "folder" rides on handF; anchors: shelf board + post, floor, grip)
 //     "desk"   seated at a desk, far hand resting on the desk top, near hand on the thigh (anchors: desk top, hand rest point, chair seat + back, floor)
@@ -22,7 +27,15 @@
 import { makeActor } from "../../../folklore/cast/actor.mjs";
 import { RIG, EXPR } from "./compact-rig.mjs";
 export { EXPR };
-import { keyInfo, makeWalk } from "./lean.mjs";
+import { keyInfo, makeWalk, withSheetHead } from "./lean.mjs";
 export { talkerHead, tellerHead, keyInfo } from "./lean.mjs";
-export const drawCompact = makeActor({ dir: new URL("../trace/compact/", import.meta.url), RIG, EXPR, name: "compact" });
+const compactBase = makeActor({ dir: new URL("../trace/compact/", import.meta.url), RIG, EXPR, name: "compact" });
+// one face per body (see KEYHEAD in lean.mjs): the kneel and desk keys show the sheet's tq head, the walk its profile head; the take key (drawn facing screen-left) keeps its panel head
+export const drawCompact = withSheetHead(compactBase, { kneel: ["tq", 0.04], desk: "tq", walk1: "profile", walk2: "profile", walk3: "profile", walk4: "profile" });
+// HEAD TURN: the same body with the head drawn from another of the sheet's views (see headTurn in lean.mjs): look: { head: headTurn.toFront } on a tq body etc.
+export const headTurn = {
+  toFront: { actor: compactBase, views: { tq: "front", profile: "front" } },
+  toProfile: { actor: compactBase, views: { tq: "profile", front: "profile" } },
+  toThreeQuarter: { actor: compactBase, views: { front: "tq", profile: "tq" } },
+};
 export const walkPose = makeWalk(drawCompact, { walk1: "heelN", walk2: "heelN", walk3: "heelN", walk4: "toeN" });

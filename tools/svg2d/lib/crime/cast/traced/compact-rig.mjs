@@ -26,9 +26,9 @@ export const RIG = {
       shoulderN: [145, 305], elbowN: [112, 490], wristN: [125, 655], shoulderF: [430, 305], elbowF: [462, 490], wristF: [452, 655],
     },
     bones: B0,
-    bind: { ...HEAD([...HEADP, "earN", "earF"]), neck: "neck", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
+    bind: { ...HEAD([...HEADP, "earN", "earF"]), neck: "neck", shadow: "pelvis", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
     hidden: HID,
-    order: ["backing", "legN", "legF", "bootN", "bootF", "belt", "handN", "handF", "vest", "sleeveN", "sleeveF", "neck", "collar", "earN", "earF", "face"], colorGroups: CG,
+    order: ["shadow", "backing", "legN", "legF", "bootN", "bootF", "belt", "handN", "handF", "vest", "sleeveN", "sleeveF", "neck", "collar", "earN", "earF", "face"], colorGroups: CG,
   },
   tq: {
     jointsPx: {
@@ -37,9 +37,9 @@ export const RIG = {
       shoulderN: [160, 310], elbowN: [112, 500], wristN: [140, 655], shoulderF: [400, 310], elbowF: [425, 500], wristF: [428, 650],
     },
     bones: B0,
-    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
+    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", shadow: "pelvis", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
     hidden: HID,
-    order: ["backing", "legN", "bootN", "legF", "bootF", "belt", "handF", "sleeveF", "vest", "handN", "sleeveN", "neck", "collar", "ear", "face"], colorGroups: CG,
+    order: ["shadow", "backing", "legN", "bootN", "legF", "bootF", "belt", "handF", "sleeveF", "vest", "handN", "sleeveN", "neck", "collar", "ear", "face"], colorGroups: CG,
   },
   back: {
     jointsPx: {
@@ -48,9 +48,9 @@ export const RIG = {
       shoulderN: [160, 315], elbowN: [118, 500], wristN: [138, 655], shoulderF: [460, 315], elbowF: [498, 500], wristF: [470, 655],
     },
     bones: B0,
-    bind: { ...HEAD([...HEADP, "earN", "earF"]), neck: "neck", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
+    bind: { ...HEAD([...HEADP, "earN", "earF"]), neck: "neck", shadow: "pelvis", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
     hidden: HID,
-    order: ["backing", "legN", "legF", "bootN", "bootF", "belt", "handN", "handF", "vest", "sleeveN", "sleeveF", "neck", "collar", "earN", "earF", "face"], colorGroups: CG,
+    order: ["shadow", "backing", "legN", "legF", "bootN", "bootF", "belt", "handN", "handF", "vest", "sleeveN", "sleeveF", "neck", "collar", "earN", "earF", "face"], colorGroups: CG,
   },
   profile: {
     jointsPx: {
@@ -63,9 +63,9 @@ export const RIG = {
     alias: { legN: "leg", bootN: "boot", sleeveN: "sleeve", handN: "hand" },
     clones: { legF: ["leg", 0], bootF: ["boot", 0], sleeveF: ["sleeve", -0.03], handF: ["hand", -0.03] },
     follow: { armF: "armN", foreF: "foreN", handF: "handN", thighF: "thighN", shinF: "shinN", footF: "footN" },
-    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
+    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", shadow: "pelvis", ...TORSO(["collar", "vest", "belt"]), ...LIMBS },
     hidden: [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]],
-    order: ["backing", "handF", "sleeveF", "legF", "bootF", "legN", "bootN", "belt", "vest", "neck", "collar", "handN", "sleeveN", "ear", "face"], colorGroups: CG,
+    order: ["shadow", "backing", "handF", "sleeveF", "legF", "bootF", "legN", "bootN", "belt", "vest", "neck", "collar", "handN", "sleeveN", "ear", "face"], colorGroups: CG,
   },
 };
 // ---- ACTION KEYS ----
