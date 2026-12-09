@@ -17,6 +17,8 @@ CROPS = {
   "talker": {
     "kneel": ("talker-actions.png", [55, 150, 600, 695]), "desk": ("talker-actions.png", [655, 125, 1120, 695]),
     "carry": ("talker-actions.png", [1165, 25, 1520, 695]), "give": ("talker-actions.png", [1720, 25, 2060, 695]),
+    "carry1": ("talker-carry-walk.png", [40, 140, 430, 905]), "carry2": ("talker-carry-walk.png", [440, 160, 745, 905]),
+    "carry3": ("talker-carry-walk.png", [800, 150, 1090, 905]), "carry4": ("talker-carry-walk.png", [1130, 140, 1500, 905]),
     "walk1": ("talker-walk.png", [70, 140, 490, 792]), "walk2": ("talker-walk.png", [490, 160, 840, 792]),
     "walk3": ("talker-walk.png", [990, 135, 1210, 792]), "walk4": ("talker-walk.png", [1310, 120, 1710, 792]),
   },
@@ -25,6 +27,10 @@ CROPS = {
     "umbrella": ("teller-actions-1.png", [1090, 130, 1505, 895]),
     "desk": ("teller-actions-2.png", [140, 170, 670, 800]), "carry": ("teller-actions-2.png", [760, 65, 1050, 800]),
     "take": ("teller-actions-2.png", [1245, 65, 1774, 800]),
+    "umbrella1": ("teller-umbrella-walk.png", [150, 5, 570, 700]), "umbrella2": ("teller-umbrella-walk.png", [670, 5, 1050, 700]),
+    "umbrella3": ("teller-umbrella-walk.png", [1180, 5, 1530, 700]), "umbrella4": ("teller-umbrella-walk.png", [1600, 5, 2030, 700]),
+    "stair1": ("teller-stair-climb-2.png", [40, 270, 385, 815]), "stair2": ("teller-stair-climb-2.png", [405, 270, 755, 815]),
+    "stair3": ("teller-stair-climb-2.png", [780, 240, 1130, 815]), "stair4": ("teller-stair-climb-2.png", [1155, 245, 1510, 815]),
     "walk1": ("teller-walk.png", [50, 215, 430, 845]), "walk2": ("teller-walk.png", [440, 240, 750, 845]),
     "walk3": ("teller-walk.png", [860, 215, 1060, 845]), "walk4": ("teller-walk.png", [1100, 200, 1500, 845]),
   },
@@ -39,6 +45,9 @@ def up(who, v):
 KEYS_DATA = {"talker": {}, "teller": {}}
 def key(who, v, cx, Hpx, seeds, order, under=None, **kw):
     KEYS_DATA[who][v] = dict(cx=cx, Hpx=Hpx, seeds=seeds, order=order, under=under or {}, **kw)
+# line settings of every key and sheet view: the SAME as the lean / compact bases (bases-gen.py "LINE SETTINGS": #3a2c26 flat, one line mask cut from the x4 source with ridge detection + stroke linking + a
+# width cap + a minimum stroke length). The traces run through bases-gen.py's `_tracer` mode (trace_crime.py + that line patch, neither edited); `line` in each file is the same colour.
+LINE = dict(lineRGB=[58, 44, 38], lineMask=dict(core=24, ridge=1.5, ridgeMax=72, valley=3, link=14, cone=40, rmax=2.6, minLen=22), lineGrow=0)
 STYLE_DROP = ("seeds", "order", "box", "Hpx", "cx", "under", "eyesPx", "mouthPx", "backing", "clipTop")
 def kv(who, v, base, d):
     import cv2
@@ -54,6 +63,11 @@ def write_cfg():
         p = f"{HERE}/{who}-body-seeds.json"; cfg = json.load(open(p)); base = cfg["views"]["walk"]
         K = KEYS_DATA[who]
         for v, d in K.items(): cfg["views"][v] = kv(who, v, base, d)
+        cfg.pop("lineColor", None)
+        for nm, v in cfg["views"].items():
+            for k in ("lineClose", "lineMin", "lineScale"): v.pop(k, None)   # earlier line experiment
+            v.update(LINE)
+            if nm.startswith("carry"): v["K"] = {**v["K"], "legN": 3, "legF": 3}   # the jacket's hem shadow on the thighs: a soft gradient in the panel, a hard dark block when it gets a colour of its own
         json.dump(cfg, open(p, "w"), indent=0); names[who] = list(K)
     return names
 def trace(items):
@@ -61,7 +75,7 @@ def trace(items):
     sel = [(w, v) for w in names for v in names[w] if not items or f"{w}:{v}" in items or w in items]
     for who, v in sel:
         print(who, v, end=": ", flush=True)
-        subprocess.check_call([sys.executable, f"{HERE}/trace_crime.py", f"{HERE}/{who}-body-seeds.json", v, f"{HERE}/{who}-body/{v}.json", f"{DBG}/{who}-{v}.png"], cwd=HERE)
+        subprocess.check_call([sys.executable, f"{HERE}/bases-gen.py", "_tracer", f"{HERE}/{who}-body-seeds.json", v, f"{HERE}/{who}-body/{v}.json", f"{DBG}/{who}-{v}.png"], cwd=HERE)
 
 # =================== SEEDS ===================
 TUJ = dict(jacket=["sleeveN", "handN", "sleeveF", "handF"], legN=["handN"], legF=["handN", "handF"])
@@ -246,9 +260,93 @@ key("teller", "take", 280, 415, dict(
     ["void", "leg", "boot", "handF", "sleeveF", "band", "vest", "sleeveN", "envelope", "handN", "neck", "collar", "hair", "ear", "earring", "face"],
     dict(vest=["sleeveN", "handN"], leg=["handF"], envelope=["void"]))
 
+
+# =================== ROUND 2: cycles (talker-carry-walk.png, teller-umbrella-walk.png, teller-stair-climb-2.png) ===================
+# carry1..4: the Talker's walk with the document box in both hands (contact, down, passing, up; profile facing right); box = a part of its own (hands under it)
+TCU = dict(jacket=["sleeveN", "handN", "box", "sleeveF", "handF"], legN=["handN"], legF=["handN", "handF"])
+TCO = ["legN", "bootN", "legF", "bootF", "jacket", "sleeveN", "box", "handN", "handF", "neck", "collar", "tie", "hair", "ear", "face"]
+TCO3 = ["legN", "bootN", "legF", "bootF", "jacket", "sleeveN", "box", "handN", "handF", "neck", "collar", "tie", "hair", "ear", "face"]
+key("talker", "carry1", 640, 428, dict(
+    hair=[[620, 200], [570, 300], [760, 140], [840, 170]], face=[[780, 400], [840, 320], [780, 480]], ear=[[640, 350]], neck=[[660, 535]],
+    collar=[[680, 610], [780, 570], [800, 640]], tie=[[770, 640], [800, 800], [820, 900]],
+    jacket=[[400, 900], [660, 860], [940, 800], [560, 1500], [800, 1560], [660, 700], [860, 670], [850, 880], [890, 1580]],
+    sleeveN=[[460, 800], [360, 1040], [340, 1180], [480, 1300], [588, 1350]],
+    box=[[640, 1060], [800, 1040], [1000, 1020], [960, 1200], [1100, 1300], [1000, 1180], [700, 1280]],
+    handN=[[660, 1380], [740, 1370], [800, 1420]], handF=[[1200, 1380], [1120, 1440], [1230, 1330]],
+    legN=[[300, 2400], [460, 2000], [580, 1800], [260, 2660], [575, 1750], [600, 1900]], legF=[[720, 1800], [800, 2100], [940, 2500], [1080, 2760], [760, 1700], [820, 1780]],
+    bootN=[[240, 2900], [360, 2940], [140, 2780]], bootF=[[1200, 2800], [1100, 2900], [1320, 2770]]), TCO, TCU)
+key("talker", "carry2", 520, 415, dict(
+    hair=[[460, 200], [400, 300], [640, 140], [450, 430], [712, 187]], face=[[640, 400], [700, 340], [600, 480]], ear=[[480, 360]], neck=[[540, 510]],
+    collar=[[540, 600], [500, 570], [660, 580]], tie=[[630, 660], [650, 800], [660, 920]],
+    jacket=[[500, 840], [820, 840], [260, 1400], [480, 740], [740, 740], [580, 1560], [740, 1580]],
+    sleeveN=[[220, 900], [180, 1120], [160, 1220], [260, 1380], [437, 1362], [300, 800]],
+    box=[[460, 1040], [800, 1040], [460, 1200], [600, 1280], [840, 1200], [1000, 1240]],
+    handN=[[540, 1400], [620, 1460], [480, 1380]], handF=[[1040, 1380], [960, 1460]],
+    legN=[[460, 2000], [300, 2300], [240, 2480], [400, 1750]], legF=[[680, 1800], [800, 1900], [720, 2200], [660, 2600]],
+    bootN=[[240, 2660], [300, 2800], [140, 2560]], bootF=[[700, 2820], [820, 2860], [620, 2780]]), TCO, TCU)
+key("talker", "carry3", 480, 426, dict(
+    hair=[[500, 140], [380, 260], [640, 120], [440, 380], [685, 187]], face=[[600, 380], [660, 300], [580, 460], [690, 250]], ear=[[450, 320]], neck=[[520, 520]],
+    collar=[[480, 580], [620, 580]], tie=[[600, 640], [630, 760], [640, 880]],
+    jacket=[[440, 570], [380, 840], [760, 800], [480, 700], [700, 680], [380, 1520], [720, 1540]],
+    sleeveN=[[180, 840], [140, 1040], [180, 1220], [340, 1300], [418, 1325], [220, 760]],
+    box=[[440, 990], [880, 990], [440, 1160], [580, 1280], [810, 1150], [960, 1240]],
+    handN=[[510, 1360], [590, 1400], [440, 1300]], handF=[[1000, 1380], [940, 1420]],
+    legN=[[380, 1800], [320, 2200], [280, 2600], [340, 1660]], legF=[[680, 1760], [820, 1880], [660, 2200], [580, 2360]],
+    bootN=[[340, 2840], [500, 2880], [240, 2820]], bootF=[[660, 2580], [540, 2500], [780, 2640]]), TCO3, TCU)
+key("talker", "carry4", 680, 438, dict(
+    hair=[[620, 200], [520, 300], [780, 100], [620, 400]], face=[[780, 340], [820, 240], [740, 420]], ear=[[610, 270]], neck=[[680, 470]],
+    collar=[[620, 580], [760, 560]], tie=[[770, 600], [800, 740], [810, 840]],
+    jacket=[[600, 540], [620, 660], [900, 700], [920, 840], [620, 1480], [820, 1490], [460, 1480]],
+    sleeveN=[[360, 860], [320, 1040], [340, 1160], [480, 1300], [380, 800], [520, 660]],
+    box=[[620, 960], [1020, 960], [620, 1120], [820, 1240], [1020, 1120], [1160, 1200]],
+    handN=[[680, 1340], [760, 1380]], handF=[[1200, 1320], [1120, 1380]],
+    legN=[[560, 1800], [420, 2100], [300, 2500], [220, 2660]], legF=[[740, 1800], [860, 2100], [980, 2500], [1060, 2700]],
+    bootN=[[260, 2840], [140, 2780], [380, 2940]], bootF=[[1120, 2900], [1280, 2780], [1040, 2800]]), TCO, TCU)
+
+# umbrella1..4: the Teller's walk under an open umbrella (the holding hand = handF on the handle, rigid with the umbrella; the near arm swings: sleeveN / handN)
+UU = dict(vest=["sleeveN", "handN", "sleeveF", "handF"], legN=["handN"], legF=["handN", "handF"])
+UO = ["umbrella", "legN", "bootN", "legF", "bootF", "handN", "sleeveN", "handF", "sleeveF", "band", "vest", "neck", "collar", "hair", "ear", "earring", "face"]
+UO2 = ["umbrella", "legN", "bootN", "legF", "bootF", "handN", "sleeveN", "band", "vest", "sleeveF", "handF", "neck", "collar", "hair", "ear", "earring", "face"]
+key("teller", "umbrella1", 640, 330, dict(
+    umbrella=[[540, 330], [760, 230], [960, 250], [1180, 250], [1400, 380], [640, 440], [900, 440], [1160, 450], [1380, 430], [980, 60], [990, 700], [990, 900], [1000, 1130], [1003, 1160]],
+    hair=[[620, 600], [580, 740], [800, 520], [640, 800]], face=[[840, 700], [880, 760], [800, 820], [890, 640]], ear=[[720, 740]], earring=[[726, 752]], neck=[[800, 860]],
+    collar=[[780, 900], [850, 930], [850, 980]], vest=[[700, 1080], [800, 1160], [840, 1040], [880, 980]], band=[[760, 1290]],
+    sleeveN=[[660, 1040], [560, 1240], [460, 1400], [420, 1500], [400, 1540]], handN=[[340, 1660], [380, 1720], [310, 1720]],
+    sleeveF=[[940, 1170], [920, 1250]], handF=[[1000, 1060], [980, 1000], [1030, 1090]],
+    legN=[[480, 2040], [280, 2300], [600, 1760]], legF=[[800, 1800], [960, 2000], [1080, 2300], [1160, 2480]],
+    bootN=[[180, 2450], [120, 2540], [210, 2650]], bootF=[[1360, 2560], [1240, 2640], [1160, 2580]]), UO, UU)
+key("teller", "umbrella2", 520, 330, dict(
+    umbrella=[[320, 340], [600, 240], [840, 220], [1100, 260], [1300, 380], [500, 520], [800, 520], [1060, 530], [1300, 500], [860, 100], [840, 800], [850, 1000], [845, 1110]],
+    hair=[[500, 660], [470, 800], [580, 600]], face=[[700, 760], [750, 700], [700, 840]], ear=[[570, 770]], earring=[[592, 820]], neck=[[660, 890]],
+    collar=[[650, 940], [710, 980]], vest=[[580, 1080], [660, 1160], [620, 1240], [500, 1060]], band=[[620, 1410]],
+    sleeveF=[[440, 1080], [460, 1260], [620, 1320], [720, 1280]], handF=[[850, 1150], [830, 1210], [880, 1110]],
+    sleeveN=[[820, 1360], [900, 1440], [980, 1540], [1000, 1580]], handN=[[1040, 1660], [1090, 1740], [1000, 1640]],
+    legF=[[680, 1900], [820, 2120], [700, 2400], [640, 2540]], legN=[[360, 2000], [240, 2300], [440, 2180]],
+    bootN=[[180, 2520], [220, 2620], [120, 2420]], bootF=[[720, 2650], [840, 2670], [640, 2620]]), UO2, UU)
+key("teller", "umbrella3", 480, 330, dict(
+    umbrella=[[400, 300], [720, 180], [1040, 300], [500, 450], [800, 460], [1080, 460], [240, 440], [730, 700], [750, 1140], [724, 90]],
+    hair=[[420, 580], [360, 720], [580, 510], [430, 770]], face=[[600, 660], [660, 700], [600, 760], [640, 620]], ear=[[480, 690]], earring=[[480, 716]], neck=[[550, 820]],
+    collar=[[530, 860], [590, 900]], vest=[[460, 1060], [580, 1120], [520, 940], [620, 960]], band=[[520, 1250]],
+    sleeveN=[[420, 1000], [300, 1200], [220, 1440], [190, 1520]], handN=[[140, 1680], [180, 1700], [100, 1720]],
+    sleeveF=[[690, 1160], [650, 1190]], handF=[[750, 1050], [770, 1000], [720, 1090]],
+    legN=[[400, 1600], [400, 2000], [380, 2400], [480, 2400]], legF=[[660, 1520], [800, 1680], [700, 1960], [760, 2060]],
+    bootN=[[460, 2650], [580, 2660], [340, 2620]], bootF=[[640, 2340], [700, 2420], [560, 2260], [620, 2200]]), UO, dict(UU, legN=["handN"], legF=["handN"]))
+key("teller", "umbrella4", 840, 340, dict(
+    umbrella=[[600, 260], [1000, 160], [1360, 240], [700, 400], [1000, 380], [1400, 360], [1030, 600], [1044, 980], [1020, 30], [1170, 330], [1250, 300], [1035, 1100]],
+    hair=[[660, 600], [620, 700], [800, 470], [700, 760]], face=[[880, 660], [930, 600], [880, 740]], ear=[[750, 670]], earring=[[780, 696]], neck=[[820, 790]],
+    collar=[[820, 850], [880, 870]], vest=[[860, 980], [800, 1060], [900, 1120], [920, 1200]], band=[[840, 1250]],
+    sleeveF=[[680, 1040], [660, 1180], [760, 1220], [920, 1140]], handF=[[1040, 1040], [1060, 1000], [1020, 1090]],
+    sleeveN=[[1020, 1180], [1140, 1300], [1240, 1380]], handN=[[1340, 1460], [1400, 1520], [1300, 1440]],
+    legN=[[520, 1700], [400, 2100], [320, 2260]], legF=[[760, 1600], [900, 1900], [1100, 2200], [1180, 2440]],
+    bootN=[[240, 2520], [280, 2640], [200, 2440], [280, 2430]], bootF=[[1260, 2540], [1380, 2500], [1200, 2600]]), UO2, UU)
+
 # ---- run ----
 # ---- faces: eye / mouth marks of each key's own head (x4 crop px [cx, cy, w, h]); the tracer's auto-detect finds none on these panels ----
 FACES = {"talker":{"walk1":{"eyes":[[970,246,49,23]],"mouth":[1020,353,70,10]},"walk2":{"eyes":[[974,251,48,24]],"mouth":[1025,360,71,10]},"walk3":{"eyes":[[425,234,42,26]],"mouth":[475,341,70,10]},"walk4":{"eyes":[[804,236,50,25]],"mouth":[853,342,69,10]},"kneel":{"eyes":[[1012,281,63,24]],"mouth":[1063,403,74,10]},"desk":{"eyes":[[622,244,59,22]],"mouth":[681,355,68,10]},"carry":{"eyes":[[721,220,54,22]],"mouth":[770,324,59,10]},"give":{"eyes":[[347,212,49,22]],"mouth":[398,321,71,10]}},"teller":{"stair":{"eyes":[[816,227,73,34]],"mouth":[882,335,86,14]},"kneel":{"eyes":[[1022,232,72,34]],"mouth":[1062,347,60,14]},"umbrella":{"eyes":[[679,575,69,33]],"mouth":[744,681,84,12]},"desk":{"eyes":[[527,249,81,36]],"mouth":[600,374,95,12]},"walk1":{"eyes":[[859,249,60,35]],"mouth":[919,351,80,13]},"walk2":{"eyes":[[793,231,60,36]],"mouth":[854,335,81,13]},"walk3":{"eyes":[[380,222,58,34]],"mouth":[441,326,81,13]},"walk4":{"eyes":[[813,222,58,35]],"mouth":[873,324,80,13]},"carry":{"eyes":[[507,244,79,34]],"mouth":[573,360,96,14]},"take":{"eyes":[[432,246,63,38]],"mouth":[500,362,91,13]}}}
+FACES["talker"].update({"carry1": {"eyes": [[770, 296, 50, 22]], "mouth": [820, 416, 62, 10]}, "carry2": {"eyes": [[630, 314, 50, 22]], "mouth": [690, 426, 62, 10]},
+    "carry3": {"eyes": [[610, 272, 50, 22]], "mouth": [650, 380, 62, 10]}, "carry4": {"eyes": [[770, 230, 50, 22]], "mouth": [810, 354, 62, 10]}})
+FACES["teller"].update({"umbrella1": {"eyes": [[830, 660, 70, 34]], "mouth": [870, 754, 80, 12]}, "umbrella2": {"eyes": [[720, 714, 70, 34]], "mouth": [740, 826, 80, 12]},
+    "umbrella3": {"eyes": [[600, 636, 70, 34]], "mouth": [636, 730, 80, 12]}, "umbrella4": {"eyes": [[920, 616, 70, 34]], "mouth": [930, 700, 80, 12]}})
 for _w, _vs in FACES.items():
     for _v, _f in _vs.items(): KEYS_DATA[_w][_v].update(eyesPx=_f["eyes"], mouthPx=_f["mouth"])
 

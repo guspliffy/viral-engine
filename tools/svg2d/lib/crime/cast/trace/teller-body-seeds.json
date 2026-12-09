@@ -435,7 +435,22 @@
 264,
 57,
 10
-]
+],
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+}
 },
 "tq": {
 "bgTol": 10,
@@ -774,7 +789,22 @@
 261,
 44,
 8
-]
+],
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+}
 },
 "profile": {
 "bgTol": 10,
@@ -1059,7 +1089,22 @@
 265,
 29,
 4
-]
+],
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+}
 },
 "back": {
 "bgTol": 10,
@@ -1345,6 +1390,21 @@
 ],
 "below": 0.93,
 "tol": 12
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
 }
 },
 "walk": {
@@ -1714,7 +1774,22 @@
 182,
 20,
 4
-]
+],
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+}
 },
 "sit": {
 "bgTol": 10,
@@ -2118,7 +2193,22 @@
 208,
 36,
 4
-]
+],
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+}
 },
 "gesture": {
 "bgTol": 10,
@@ -2469,7 +2559,22 @@
 178,
 26,
 4
-]
+],
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+}
 },
 "stair": {
 "bgTol": 10,
@@ -2555,6 +2660,21 @@
 ],
 "tol": 18,
 "below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
 },
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-stair.png",
@@ -3047,6 +3167,21 @@
 ],
 "tol": 18,
 "below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
 },
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-kneel.png",
@@ -3599,6 +3734,21 @@
 "tol": 18,
 "below": 0.88
 },
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-umbrella.png",
 "box": [
@@ -4054,6 +4204,21 @@
 ],
 "tol": 18,
 "below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
 },
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-desk.png",
@@ -4632,6 +4797,21 @@
 "tol": 18,
 "below": 0.88
 },
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-walk1.png",
 "box": [
@@ -5036,6 +5216,21 @@
 ],
 "tol": 18,
 "below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
 },
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-walk2.png",
@@ -5454,6 +5649,21 @@
 "tol": 18,
 "below": 0.88
 },
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-walk3.png",
 "box": [
@@ -5830,6 +6040,21 @@
 ],
 "tol": 18,
 "below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
 },
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-walk4.png",
@@ -6214,8 +6439,8 @@
 "sleeveN": 4,
 "sleeveF": 4,
 "sleeve": 4,
-"legN": 4,
-"legF": 4,
+"legN": 3,
+"legF": 3,
 "leg": 4,
 "bootN": 4,
 "bootF": 4,
@@ -6239,6 +6464,21 @@
 ],
 "tol": 18,
 "below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
 },
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-carry.png",
@@ -6649,6 +6889,21 @@
 "tol": 18,
 "below": 0.88
 },
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
 "floorFill": 0.97,
 "src": "/mnt/project-files/base-crime/codex/x4/teller-take.png",
 "box": [
@@ -6956,6 +7211,1689 @@
 362,
 91,
 13
+]
+},
+"umbrella1": {
+"bgTol": 10,
+"forceInk": {
+"vest": 20,
+"band": 20,
+"sleeveN": 50,
+"sleeveF": 50,
+"sleeve": 50,
+"collar": 30,
+"legN": 30,
+"legF": 30,
+"leg": 30,
+"handN": 50,
+"handF": 50,
+"hand": 50,
+"neck": 45
+},
+"keepPaper": [
+"collar",
+"neck",
+"sleeveN",
+"sleeveF",
+"sleeve"
+],
+"lineGrow": 0,
+"inkL": 16,
+"freckles": false,
+"seedScale": 4,
+"smoothP": {
+"leg": 3,
+"legN": 3,
+"legF": 3,
+"boot": 3,
+"bootN": 3,
+"bootF": 3,
+"face": 3,
+"ear": 3,
+"hair": 3,
+"vest": 3,
+"band": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
+"collar": 3,
+"neck": 3,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"earringN": 3,
+"earringF": 3,
+"earring": 3
+},
+"K": {
+"hair": 6,
+"vest": 4,
+"band": 3,
+"sleeveN": 4,
+"sleeveF": 4,
+"sleeve": 4,
+"legN": 4,
+"legF": 4,
+"leg": 4,
+"bootN": 4,
+"bootF": 4,
+"boot": 4,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"collar": 4,
+"neck": 4,
+"earring": 3,
+"earringN": 3,
+"earringF": 3
+},
+"limbMax": 7.6,
+"open": {},
+"floorShadow": {
+"rgb": [
+208,
+170,
+146
+],
+"tol": 18,
+"below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
+"floorFill": 0.97,
+"src": "/mnt/project-files/base-crime/codex/x4/teller-umbrella1.png",
+"box": [
+0,
+0,
+420,
+695
+],
+"cx": 640,
+"Hpx": 330,
+"seeds": {
+"umbrella": [
+[
+540,
+330
+],
+[
+760,
+230
+],
+[
+960,
+250
+],
+[
+1180,
+250
+],
+[
+1400,
+380
+],
+[
+640,
+440
+],
+[
+900,
+440
+],
+[
+1160,
+450
+],
+[
+1380,
+430
+],
+[
+980,
+60
+],
+[
+990,
+700
+],
+[
+990,
+900
+],
+[
+1000,
+1130
+],
+[
+1003,
+1160
+]
+],
+"hair": [
+[
+620,
+600
+],
+[
+580,
+740
+],
+[
+800,
+520
+],
+[
+640,
+800
+]
+],
+"face": [
+[
+840,
+700
+],
+[
+880,
+760
+],
+[
+800,
+820
+],
+[
+890,
+640
+]
+],
+"ear": [
+[
+720,
+740
+]
+],
+"earring": [
+[
+726,
+752
+]
+],
+"neck": [
+[
+800,
+860
+]
+],
+"collar": [
+[
+780,
+900
+],
+[
+850,
+930
+],
+[
+850,
+980
+]
+],
+"vest": [
+[
+700,
+1080
+],
+[
+800,
+1160
+],
+[
+840,
+1040
+],
+[
+880,
+980
+]
+],
+"band": [
+[
+760,
+1290
+]
+],
+"sleeveN": [
+[
+660,
+1040
+],
+[
+560,
+1240
+],
+[
+460,
+1400
+],
+[
+420,
+1500
+],
+[
+400,
+1540
+]
+],
+"handN": [
+[
+340,
+1660
+],
+[
+380,
+1720
+],
+[
+310,
+1720
+]
+],
+"sleeveF": [
+[
+940,
+1170
+],
+[
+920,
+1250
+]
+],
+"handF": [
+[
+1000,
+1060
+],
+[
+980,
+1000
+],
+[
+1030,
+1090
+]
+],
+"legN": [
+[
+480,
+2040
+],
+[
+280,
+2300
+],
+[
+600,
+1760
+]
+],
+"legF": [
+[
+800,
+1800
+],
+[
+960,
+2000
+],
+[
+1080,
+2300
+],
+[
+1160,
+2480
+]
+],
+"bootN": [
+[
+180,
+2450
+],
+[
+120,
+2540
+],
+[
+210,
+2650
+]
+],
+"bootF": [
+[
+1360,
+2560
+],
+[
+1240,
+2640
+],
+[
+1160,
+2580
+]
+]
+},
+"order": [
+"umbrella",
+"legN",
+"bootN",
+"legF",
+"bootF",
+"handN",
+"sleeveN",
+"handF",
+"sleeveF",
+"band",
+"vest",
+"neck",
+"collar",
+"hair",
+"ear",
+"earring",
+"face"
+],
+"under": {
+"vest": [
+"sleeveN",
+"handN",
+"sleeveF",
+"handF"
+],
+"legN": [
+"handN"
+],
+"legF": [
+"handN",
+"handF"
+]
+},
+"eyesPx": [
+[
+830,
+660,
+70,
+34
+]
+],
+"mouthPx": [
+870,
+754,
+80,
+12
+]
+},
+"umbrella2": {
+"bgTol": 10,
+"forceInk": {
+"vest": 20,
+"band": 20,
+"sleeveN": 50,
+"sleeveF": 50,
+"sleeve": 50,
+"collar": 30,
+"legN": 30,
+"legF": 30,
+"leg": 30,
+"handN": 50,
+"handF": 50,
+"hand": 50,
+"neck": 45
+},
+"keepPaper": [
+"collar",
+"neck",
+"sleeveN",
+"sleeveF",
+"sleeve"
+],
+"lineGrow": 0,
+"inkL": 16,
+"freckles": false,
+"seedScale": 4,
+"smoothP": {
+"leg": 3,
+"legN": 3,
+"legF": 3,
+"boot": 3,
+"bootN": 3,
+"bootF": 3,
+"face": 3,
+"ear": 3,
+"hair": 3,
+"vest": 3,
+"band": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
+"collar": 3,
+"neck": 3,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"earringN": 3,
+"earringF": 3,
+"earring": 3
+},
+"K": {
+"hair": 6,
+"vest": 4,
+"band": 3,
+"sleeveN": 4,
+"sleeveF": 4,
+"sleeve": 4,
+"legN": 4,
+"legF": 4,
+"leg": 4,
+"bootN": 4,
+"bootF": 4,
+"boot": 4,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"collar": 4,
+"neck": 4,
+"earring": 3,
+"earringN": 3,
+"earringF": 3
+},
+"limbMax": 7.6,
+"open": {},
+"floorShadow": {
+"rgb": [
+208,
+170,
+146
+],
+"tol": 18,
+"below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
+"floorFill": 0.97,
+"src": "/mnt/project-files/base-crime/codex/x4/teller-umbrella2.png",
+"box": [
+0,
+0,
+380,
+695
+],
+"cx": 520,
+"Hpx": 330,
+"seeds": {
+"umbrella": [
+[
+320,
+340
+],
+[
+600,
+240
+],
+[
+840,
+220
+],
+[
+1100,
+260
+],
+[
+1300,
+380
+],
+[
+500,
+520
+],
+[
+800,
+520
+],
+[
+1060,
+530
+],
+[
+1300,
+500
+],
+[
+860,
+100
+],
+[
+840,
+800
+],
+[
+850,
+1000
+],
+[
+845,
+1110
+]
+],
+"hair": [
+[
+500,
+660
+],
+[
+470,
+800
+],
+[
+580,
+600
+]
+],
+"face": [
+[
+700,
+760
+],
+[
+750,
+700
+],
+[
+700,
+840
+]
+],
+"ear": [
+[
+570,
+770
+]
+],
+"earring": [
+[
+592,
+820
+]
+],
+"neck": [
+[
+660,
+890
+]
+],
+"collar": [
+[
+650,
+940
+],
+[
+710,
+980
+]
+],
+"vest": [
+[
+580,
+1080
+],
+[
+660,
+1160
+],
+[
+620,
+1240
+],
+[
+500,
+1060
+]
+],
+"band": [
+[
+620,
+1410
+]
+],
+"sleeveF": [
+[
+440,
+1080
+],
+[
+460,
+1260
+],
+[
+620,
+1320
+],
+[
+720,
+1280
+]
+],
+"handF": [
+[
+850,
+1150
+],
+[
+830,
+1210
+],
+[
+880,
+1110
+]
+],
+"sleeveN": [
+[
+820,
+1360
+],
+[
+900,
+1440
+],
+[
+980,
+1540
+],
+[
+1000,
+1580
+]
+],
+"handN": [
+[
+1040,
+1660
+],
+[
+1090,
+1740
+],
+[
+1000,
+1640
+]
+],
+"legF": [
+[
+680,
+1900
+],
+[
+820,
+2120
+],
+[
+700,
+2400
+],
+[
+640,
+2540
+]
+],
+"legN": [
+[
+360,
+2000
+],
+[
+240,
+2300
+],
+[
+440,
+2180
+]
+],
+"bootN": [
+[
+180,
+2520
+],
+[
+220,
+2620
+],
+[
+120,
+2420
+]
+],
+"bootF": [
+[
+720,
+2650
+],
+[
+840,
+2670
+],
+[
+640,
+2620
+]
+]
+},
+"order": [
+"umbrella",
+"legN",
+"bootN",
+"legF",
+"bootF",
+"handN",
+"sleeveN",
+"band",
+"vest",
+"sleeveF",
+"handF",
+"neck",
+"collar",
+"hair",
+"ear",
+"earring",
+"face"
+],
+"under": {
+"vest": [
+"sleeveN",
+"handN",
+"sleeveF",
+"handF"
+],
+"legN": [
+"handN"
+],
+"legF": [
+"handN",
+"handF"
+]
+},
+"eyesPx": [
+[
+720,
+714,
+70,
+34
+]
+],
+"mouthPx": [
+740,
+826,
+80,
+12
+]
+},
+"umbrella3": {
+"bgTol": 10,
+"forceInk": {
+"vest": 20,
+"band": 20,
+"sleeveN": 50,
+"sleeveF": 50,
+"sleeve": 50,
+"collar": 30,
+"legN": 30,
+"legF": 30,
+"leg": 30,
+"handN": 50,
+"handF": 50,
+"hand": 50,
+"neck": 45
+},
+"keepPaper": [
+"collar",
+"neck",
+"sleeveN",
+"sleeveF",
+"sleeve"
+],
+"lineGrow": 0,
+"inkL": 16,
+"freckles": false,
+"seedScale": 4,
+"smoothP": {
+"leg": 3,
+"legN": 3,
+"legF": 3,
+"boot": 3,
+"bootN": 3,
+"bootF": 3,
+"face": 3,
+"ear": 3,
+"hair": 3,
+"vest": 3,
+"band": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
+"collar": 3,
+"neck": 3,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"earringN": 3,
+"earringF": 3,
+"earring": 3
+},
+"K": {
+"hair": 6,
+"vest": 4,
+"band": 3,
+"sleeveN": 4,
+"sleeveF": 4,
+"sleeve": 4,
+"legN": 4,
+"legF": 4,
+"leg": 4,
+"bootN": 4,
+"bootF": 4,
+"boot": 4,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"collar": 4,
+"neck": 4,
+"earring": 3,
+"earringN": 3,
+"earringF": 3
+},
+"limbMax": 7.6,
+"open": {},
+"floorShadow": {
+"rgb": [
+208,
+170,
+146
+],
+"tol": 18,
+"below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
+"floorFill": 0.97,
+"src": "/mnt/project-files/base-crime/codex/x4/teller-umbrella3.png",
+"box": [
+0,
+0,
+350,
+695
+],
+"cx": 480,
+"Hpx": 330,
+"seeds": {
+"umbrella": [
+[
+400,
+300
+],
+[
+720,
+180
+],
+[
+1040,
+300
+],
+[
+500,
+450
+],
+[
+800,
+460
+],
+[
+1080,
+460
+],
+[
+240,
+440
+],
+[
+730,
+700
+],
+[
+750,
+1140
+],
+[
+724,
+90
+]
+],
+"hair": [
+[
+420,
+580
+],
+[
+360,
+720
+],
+[
+580,
+510
+],
+[
+430,
+770
+]
+],
+"face": [
+[
+600,
+660
+],
+[
+660,
+700
+],
+[
+600,
+760
+],
+[
+640,
+620
+]
+],
+"ear": [
+[
+480,
+690
+]
+],
+"earring": [
+[
+480,
+716
+]
+],
+"neck": [
+[
+550,
+820
+]
+],
+"collar": [
+[
+530,
+860
+],
+[
+590,
+900
+]
+],
+"vest": [
+[
+460,
+1060
+],
+[
+580,
+1120
+],
+[
+520,
+940
+],
+[
+620,
+960
+]
+],
+"band": [
+[
+520,
+1250
+]
+],
+"sleeveN": [
+[
+420,
+1000
+],
+[
+300,
+1200
+],
+[
+220,
+1440
+],
+[
+190,
+1520
+]
+],
+"handN": [
+[
+140,
+1680
+],
+[
+180,
+1700
+],
+[
+100,
+1720
+]
+],
+"sleeveF": [
+[
+690,
+1160
+],
+[
+650,
+1190
+]
+],
+"handF": [
+[
+750,
+1050
+],
+[
+770,
+1000
+],
+[
+720,
+1090
+]
+],
+"legN": [
+[
+400,
+1600
+],
+[
+400,
+2000
+],
+[
+380,
+2400
+],
+[
+480,
+2400
+]
+],
+"legF": [
+[
+660,
+1520
+],
+[
+800,
+1680
+],
+[
+700,
+1960
+],
+[
+760,
+2060
+]
+],
+"bootN": [
+[
+460,
+2650
+],
+[
+580,
+2660
+],
+[
+340,
+2620
+]
+],
+"bootF": [
+[
+640,
+2340
+],
+[
+700,
+2420
+],
+[
+560,
+2260
+],
+[
+620,
+2200
+]
+]
+},
+"order": [
+"umbrella",
+"legN",
+"bootN",
+"legF",
+"bootF",
+"handN",
+"sleeveN",
+"handF",
+"sleeveF",
+"band",
+"vest",
+"neck",
+"collar",
+"hair",
+"ear",
+"earring",
+"face"
+],
+"under": {
+"vest": [
+"sleeveN",
+"handN",
+"sleeveF",
+"handF"
+],
+"legN": [
+"handN"
+],
+"legF": [
+"handN"
+]
+},
+"eyesPx": [
+[
+600,
+636,
+70,
+34
+]
+],
+"mouthPx": [
+636,
+730,
+80,
+12
+]
+},
+"umbrella4": {
+"bgTol": 10,
+"forceInk": {
+"vest": 20,
+"band": 20,
+"sleeveN": 50,
+"sleeveF": 50,
+"sleeve": 50,
+"collar": 30,
+"legN": 30,
+"legF": 30,
+"leg": 30,
+"handN": 50,
+"handF": 50,
+"hand": 50,
+"neck": 45
+},
+"keepPaper": [
+"collar",
+"neck",
+"sleeveN",
+"sleeveF",
+"sleeve"
+],
+"lineGrow": 0,
+"inkL": 16,
+"freckles": false,
+"seedScale": 4,
+"smoothP": {
+"leg": 3,
+"legN": 3,
+"legF": 3,
+"boot": 3,
+"bootN": 3,
+"bootF": 3,
+"face": 3,
+"ear": 3,
+"hair": 3,
+"vest": 3,
+"band": 3,
+"sleeveN": 3,
+"sleeveF": 3,
+"sleeve": 3,
+"collar": 3,
+"neck": 3,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"earringN": 3,
+"earringF": 3,
+"earring": 3
+},
+"K": {
+"hair": 6,
+"vest": 4,
+"band": 3,
+"sleeveN": 4,
+"sleeveF": 4,
+"sleeve": 4,
+"legN": 4,
+"legF": 4,
+"leg": 4,
+"bootN": 4,
+"bootF": 4,
+"boot": 4,
+"handN": 3,
+"handF": 3,
+"hand": 3,
+"collar": 4,
+"neck": 4,
+"earring": 3,
+"earringN": 3,
+"earringF": 3
+},
+"limbMax": 7.6,
+"open": {},
+"floorShadow": {
+"rgb": [
+208,
+170,
+146
+],
+"tol": 18,
+"below": 0.88
+},
+"lineRGB": [
+58,
+44,
+38
+],
+"lineMask": {
+"core": 24,
+"ridge": 1.5,
+"ridgeMax": 72,
+"valley": 3,
+"link": 14,
+"cone": 40,
+"rmax": 2.6,
+"minLen": 22
+},
+"floorFill": 0.97,
+"src": "/mnt/project-files/base-crime/codex/x4/teller-umbrella4.png",
+"box": [
+0,
+0,
+430,
+695
+],
+"cx": 840,
+"Hpx": 340,
+"seeds": {
+"umbrella": [
+[
+600,
+260
+],
+[
+1000,
+160
+],
+[
+1360,
+240
+],
+[
+700,
+400
+],
+[
+1000,
+380
+],
+[
+1400,
+360
+],
+[
+1030,
+600
+],
+[
+1044,
+980
+],
+[
+1020,
+30
+],
+[
+1170,
+330
+],
+[
+1250,
+300
+],
+[
+1035,
+1100
+]
+],
+"hair": [
+[
+660,
+600
+],
+[
+620,
+700
+],
+[
+800,
+470
+],
+[
+700,
+760
+]
+],
+"face": [
+[
+880,
+660
+],
+[
+930,
+600
+],
+[
+880,
+740
+]
+],
+"ear": [
+[
+750,
+670
+]
+],
+"earring": [
+[
+780,
+696
+]
+],
+"neck": [
+[
+820,
+790
+]
+],
+"collar": [
+[
+820,
+850
+],
+[
+880,
+870
+]
+],
+"vest": [
+[
+860,
+980
+],
+[
+800,
+1060
+],
+[
+900,
+1120
+],
+[
+920,
+1200
+]
+],
+"band": [
+[
+840,
+1250
+]
+],
+"sleeveF": [
+[
+680,
+1040
+],
+[
+660,
+1180
+],
+[
+760,
+1220
+],
+[
+920,
+1140
+]
+],
+"handF": [
+[
+1040,
+1040
+],
+[
+1060,
+1000
+],
+[
+1020,
+1090
+]
+],
+"sleeveN": [
+[
+1020,
+1180
+],
+[
+1140,
+1300
+],
+[
+1240,
+1380
+]
+],
+"handN": [
+[
+1340,
+1460
+],
+[
+1400,
+1520
+],
+[
+1300,
+1440
+]
+],
+"legN": [
+[
+520,
+1700
+],
+[
+400,
+2100
+],
+[
+320,
+2260
+]
+],
+"legF": [
+[
+760,
+1600
+],
+[
+900,
+1900
+],
+[
+1100,
+2200
+],
+[
+1180,
+2440
+]
+],
+"bootN": [
+[
+240,
+2520
+],
+[
+280,
+2640
+],
+[
+200,
+2440
+],
+[
+280,
+2430
+]
+],
+"bootF": [
+[
+1260,
+2540
+],
+[
+1380,
+2500
+],
+[
+1200,
+2600
+]
+]
+},
+"order": [
+"umbrella",
+"legN",
+"bootN",
+"legF",
+"bootF",
+"handN",
+"sleeveN",
+"band",
+"vest",
+"sleeveF",
+"handF",
+"neck",
+"collar",
+"hair",
+"ear",
+"earring",
+"face"
+],
+"under": {
+"vest": [
+"sleeveN",
+"handN",
+"sleeveF",
+"handF"
+],
+"legN": [
+"handN"
+],
+"legF": [
+"handN",
+"handF"
+]
+},
+"eyesPx": [
+[
+920,
+616,
+70,
+34
+]
+],
+"mouthPx": [
+930,
+700,
+80,
+12
 ]
 }
 }

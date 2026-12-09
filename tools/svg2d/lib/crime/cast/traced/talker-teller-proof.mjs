@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
-import { drawTalker, walkKeyPose as talkerWalk, walkPose as T4, armSwing as swT, keyAnchors as kaT } from "./talker.mjs";
+import { drawTalker, walkKeyPose as talkerWalk, walkPose as T4, armSwing as swT, keyAnchors as kaT, carryWalkPose } from "./talker.mjs";
 const tel = await import("./teller.mjs").catch(() => null);
 const drawTeller = tel?.drawTeller, tellerWalk = tel?.walkKeyPose;
 import { loadTraced } from "../../../folklore/cast/traced.mjs";
@@ -72,13 +72,14 @@ await keysPage(process.argv[3] || OUT.replace(/talker-teller-traced\.png$/, "tal
 
 // ---------------- the KEYS page ----------------
 async function keysPage(OUT2) {
-  const { drawTeller: dTel, walkPose: T4l, armSwing: swL, keyAnchors: kaL } = await import("./teller.mjs");
+  const { drawTeller: dTel, walkPose: T4l, armSwing: swL, keyAnchors: kaL, umbrellaWalkPose } = await import("./teller.mjs");
   const gen = await import("node:fs").then((m) => m.readFileSync(new URL("../trace/talker-teller-gen.py", import.meta.url), "utf8"));
   // crop boxes (panel px) from the generator's CROPS table
   const CR = {}; for (const m of gen.matchAll(/"(\w+)": \("([\w-]+\.png)", \[(\d+), (\d+), (\d+), (\d+)\]\)/g)) (CR[m[2]] ??= {})[m[1]] = m.slice(3, 7).map(Number);
-  const PAN = { talker: { kneel: "talker-actions.png", desk: "talker-actions.png", carry: "talker-actions.png", give: "talker-actions.png", walk1: "talker-walk.png", walk2: "talker-walk.png", walk3: "talker-walk.png", walk4: "talker-walk.png" },
-    teller: { stair: "teller-actions-1.png", kneel: "teller-actions-1.png", umbrella: "teller-actions-1.png", desk: "teller-actions-2.png", carry: "teller-actions-2.png", take: "teller-actions-2.png", walk1: "teller-walk.png", walk2: "teller-walk.png", walk3: "teller-walk.png", walk4: "teller-walk.png" } };
-  const PSIZE = { "talker-actions.png": [2172, 724], "talker-walk.png": [1774, 887], "teller-actions-1.png": [1536, 1024], "teller-actions-2.png": [1774, 887], "teller-walk.png": [1536, 1024] };
+  const PAN = { talker: { kneel: "talker-actions.png", desk: "talker-actions.png", carry: "talker-actions.png", give: "talker-actions.png", walk1: "talker-walk.png", walk2: "talker-walk.png", walk3: "talker-walk.png", walk4: "talker-walk.png", carry1: "talker-carry-walk.png", carry2: "talker-carry-walk.png", carry3: "talker-carry-walk.png", carry4: "talker-carry-walk.png" },
+    teller: { stair: "teller-actions-1.png", kneel: "teller-actions-1.png", umbrella: "teller-actions-1.png", desk: "teller-actions-2.png", carry: "teller-actions-2.png", take: "teller-actions-2.png", walk1: "teller-walk.png", walk2: "teller-walk.png", walk3: "teller-walk.png", walk4: "teller-walk.png", umbrella1: "teller-umbrella-walk.png", umbrella2: "teller-umbrella-walk.png", umbrella3: "teller-umbrella-walk.png", umbrella4: "teller-umbrella-walk.png",
+      stair1: "teller-stair-climb-2.png", stair2: "teller-stair-climb-2.png", stair3: "teller-stair-climb-2.png", stair4: "teller-stair-climb-2.png" } };
+  const PSIZE = { "talker-actions.png": [2172, 724], "talker-walk.png": [1774, 887], "teller-actions-1.png": [1536, 1024], "teller-actions-2.png": [1774, 887], "teller-walk.png": [1536, 1024], "talker-carry-walk.png": [1536, 1024], "teller-umbrella-walk.png": [2172, 724], "teller-stair-climb-2.png": [1536, 1024] };
   const P = "/mnt/project-files/base-crime/codex/out/";
   const FG = { talker: { name: "Talker", draw: drawTalker, dir: new URL("../trace/talker-body/", import.meta.url) }, teller: { name: "Teller", draw: dTel, dir: new URL("../trace/teller-body/", import.meta.url) } };
   const Wd = 2400; let G = "", y0 = 0;
@@ -101,16 +102,20 @@ async function keysPage(OUT2) {
   keyRow("teller", "Teller action keys 1 (teller-actions-1.png): stair rail climb, kneel low reach at a shelf, umbrella walk (set pieces are the scene's: not drawn)", ["stair", "kneel", "umbrella"], 1.0, 80);
   keyRow("teller", "Teller action keys 2 (teller-actions-2.png): desk rest, box carry, envelope take (the stranger's hand is the scene's)", ["desk", "carry", "take"], 1.0, 80);
   keyRow("teller", "Teller walk phases (teller-walk.png): contact, down, passing, up", ["walk1", "walk2", "walk3", "walk4"], 1.1, 60);
+  keyRow("talker", "Talker box carry walk (talker-carry-walk.png, round 2): contact, down, passing, up. Panel crop above, coded below (box + hands are parts of the drawing)", ["carry1", "carry2", "carry3", "carry4"], 1.0, 60);
+  keyRow("teller", "Teller umbrella walk (teller-umbrella-walk.png, round 2): contact, down, passing, up. The umbrella is a part; the far hand holds the handle, the near arm swings", ["umbrella1", "umbrella2", "umbrella3", "umbrella4"], 0.9, 60);
   // the 8 phases in sequence, planted shoe marked: the scene moves x by step*t*H, `at` keeps the planted shoe still while its drawing is held
-  for (const who of ["talker", "teller"]) {
-    const F = FG[who], walk = who === "talker" ? T4 : T4l, sw = who === "talker" ? swT : swL, ka = who === "talker" ? kaT : kaL;
-    G += lab(`${F.name}: the 8 walk phases in sequence (two steps: drawings 1-4 twice, arms swap over the second step). x moves by step*t*H = ${walk.step.toFixed(2)} H per step; the planted heel / toe is marked and must not slide while a drawing is held`, 30, y0 + 36); y0 += 60;
-    const H = 66, fy = y0 + H * 7.4, xs = 150, col = 290;
+  const PHASES = [["talker", "walk", T4, swT, kaT, { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" }, "walk1"], ["teller", "walk", T4l, swL, kaL, { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" }, "walk1"],
+    ["talker", "box carry (carry1..4)", carryWalkPose, () => ({}), kaT, { carry1: "heelF", carry2: "heelF", carry3: "heelN", carry4: "toeN" }, "carry1"],
+    ["teller", "umbrella walk (umbrella1..4)", umbrellaWalkPose, () => ({}), kaL, { umbrella1: "heelF", umbrella2: "heelF", umbrella3: "heelN", umbrella4: "toeN" }, "umbrella1"]];
+  for (const [who, nm, walk, sw, ka, PJ, v1] of PHASES) {
+    const F = FG[who];
+    G += lab(`${F.name} ${nm}: the 8 phases in sequence (two steps: drawings 1-4 twice, arms swap over the second step where they swing). x moves by step*t*H = ${walk.step.toFixed(2)} H per step; the planted heel / toe is marked and must not slide while a drawing is held`, 30, y0 + 36); y0 += 60;
+    const H = nm.startsWith("umbrella") ? 50 : 66, fy = y0 + H * 7.4, xs = 150, col = 290;
     for (let i = 0; i < 8; i++) {
-      // phase i = steps t in [i/4, (i+1)/4): one drawing, held; drawn at the middle of its hold with the scene's x = 0 (the uniform motion step*t*H is left out, `at` is kept)
       const cu = [0, ...walk.cuts, 1], hs = i % 4, t = Math.floor(i / 4) + (cu[hs] + cu[hs + 1]) / 2, w = walk(t), pose = { ground: true, view: w.view, at: w.at, ...sw(t) }, x = xs + i * col;
-      const k = ka(w.view), pj = { walk1: "heelF", walk2: "heelF", walk3: "heelN", walk4: "toeN" }[w.view], px = x + (w.at[0] + w.phase * 0 + k.joints[pj][0]) * H;
-      G += F.draw({ view: "walk1", x, y: fy, H, pose, id: `ws${who}${i}` });
+      const k = ka(w.view), px = x + (w.at[0] + w.phase * 0 + k.joints[PJ[w.view]][0]) * H;
+      G += F.draw({ view: v1, x, y: fy, H, pose, id: `ws${who}${nm.slice(0, 3)}${i}` });
       G += `<line x1="${px}" x2="${px}" y1="${fy - 60}" y2="${fy + 26}" stroke="#d33" stroke-width="2"/>` + lab(`phase ${i + 1} = ${w.view}`, x - 60, fy + 52, 18);
     }
     G += `<line x1="20" x2="${Wd - 20}" y1="${fy}" y2="${fy}" stroke="#b99779" stroke-width="2"/>`; y0 = fy + 70;

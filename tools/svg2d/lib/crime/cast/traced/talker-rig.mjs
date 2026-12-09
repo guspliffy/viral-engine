@@ -139,6 +139,28 @@ RIG.kneel.anchorsPx = { floor: [[250, 2105], [1300, 2105]], handRest: [850, 1230
 RIG.desk.anchorsPx = { deskTop: [[720, 1015], [1815, 1015]], handRest: [1300, 985], seatTop: [[150, 1560], [800, 1560]], chairBack: [[110, 850], [190, 1500]], floor: [[60, 2230], [1300, 2230]] };
 RIG.carry.anchorsPx = { gripN: [680, 1250], gripF: [1170, 1230], boxBottom: [[580, 1290], [1200, 1270]], boxTop: [[570, 870], [1200, 860]], floor: [[0, 2625], [1400, 2625]] };
 RIG.give.anchorsPx = { grip: [950, 810], freeEnd: [1310, 765], envelope: [[980, 720], [1320, 810]], floor: [[0, 2625], [1360, 2625]] };
+// ---- carry1..carry4 (Codex talker-carry-walk.png): the walk with the document BOX in both hands; contact, down, passing, up, profile facing right (trace/talker-teller-gen.py "ROUND 2") ----
+// Same bones as walk1..4 (legs adjust, arms exist; no hidden leg tubes: they drew a dark block on the thighs under the hem); the box is a part bound to the torso and the hands stay under it (leave armN / armF at 0). See carryWalkPose in talker.mjs.
+const CPH = {
+  carry1: { ...HJ(700, 505, 428, [620, 1620], 700), shoulderN: [440, 740], wristN: [660, 1380], shoulderF: [900, 720], wristF: [1200, 1390],
+    hipN: [540, 1650], kneeN: [370, 2150], ankleN: [200, 2700], hipF: [680, 1650], kneeF: [830, 2200], ankleF: [1060, 2760], heelN: [90, 2800], toeN: [380, 2960], heelF: [1000, 2900], toeF: [1370, 2790] },
+  carry2: { ...HJ(550, 520, 415, [480, 1620], 520), shoulderN: [220, 780], wristN: [540, 1400], shoulderF: [740, 760], wristF: [1040, 1400],
+    hipN: [430, 1650], kneeN: [420, 2150], ankleN: [250, 2580], hipF: [560, 1650], kneeF: [830, 2150], ankleF: [660, 2750], heelN: [110, 2600], toeN: [290, 2860], heelF: [550, 2860], toeF: [910, 2880] },
+  carry3: { ...HJ(520, 520, 426, [440, 1620], 480), shoulderN: [190, 860], wristN: [510, 1380], shoulderF: [760, 800], wristF: [1000, 1400],
+    hipN: [380, 1650], kneeN: [350, 2200], ankleN: [290, 2640], hipF: [520, 1650], kneeF: [890, 1920], ankleF: [680, 2480], heelN: [230, 2900], toeN: [570, 2900], heelF: [540, 2540], toeF: [830, 2660] },
+  carry4: { ...HJ(690, 480, 438, [660, 1620], 680), shoulderN: [350, 860], wristN: [690, 1360], shoulderF: [960, 800], wristF: [1200, 1380],
+    hipN: [560, 1650], kneeN: [420, 2150], ankleN: [250, 2620], hipF: [720, 1650], kneeF: [920, 2100], ankleF: [1120, 2700], heelN: [110, 2780], toeN: [400, 2950], heelF: [1070, 2900], toeF: [1350, 2760] },
+};
+for (const [v, j] of Object.entries(CPH)) RIG[v] = {
+  jointsPx: { ...j, elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF) }, bones: B0,
+  bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO([...TORSO_P, "box"]), jacket: SKIRT_P, ...LIMBS },
+  hidden: WHID.slice(0, 4), order: ["legN", "bootN", "legF", "bootF", "jacket", "sleeveN", "box", "handN", "handF", "neck", "collar", "tie", "hair", "ear", "face"], colorGroups: {},
+};
+// anchorsPx (x4 crop px of the key): gripN / gripF (the hands under the box), boxBottom / boxTop (lines), floor (the panel's ground line)
+RIG.carry1.anchorsPx = { gripN: [680, 1380], gripF: [1200, 1390], boxBottom: [[540, 1430], [1220, 1430]], boxTop: [[540, 980], [1230, 970]], floor: [[0, 2985], [1500, 2985]] };
+RIG.carry2.anchorsPx = { gripN: [560, 1400], gripF: [1040, 1400], boxBottom: [[400, 1460], [1070, 1450]], boxTop: [[390, 1000], [1075, 1000]], floor: [[0, 2900], [1200, 2900]] };
+RIG.carry3.anchorsPx = { gripN: [540, 1330], gripF: [980, 1380], boxBottom: [[360, 1410], [1050, 1400]], boxTop: [[360, 950], [1050, 950]], floor: [[0, 2940], [1150, 2940]] };
+RIG.carry4.anchorsPx = { gripN: [740, 1320], gripF: [1210, 1340], boxBottom: [[540, 1390], [1230, 1380]], boxTop: [[540, 925], [1230, 925]], floor: [[0, 2980], [1450, 2980]] };
 // close-ups = the sheet's four expression heads (the heads' own traces; origin = the chin, x = the neck's centre line, crown = 1)
 const CLOSE = {
   joints: { root: [0, -0.8], chest: [0, -0.45], neck: [0, -0.12], head: [0, 0.05] },

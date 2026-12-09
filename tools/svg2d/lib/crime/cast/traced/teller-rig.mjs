@@ -144,6 +144,30 @@ RIG.umbrella.anchorsPx = { grip: [940, 1050], shaft: [[940, 20], [940, 1190]], c
 RIG.desk.anchorsPx = { deskTop: [[740, 1190], [2100, 1260]], handRest: [1300, 1140], seatTop: [[100, 1760], [700, 1760]], chairBack: [[40, 800], [200, 1500]], floor: [[60, 2490], [1400, 2490]] };
 RIG.carry.anchorsPx = { gripN: [560, 1380], gripF: [1050, 1390], boxBottom: [[350, 1420], [1100, 1410]], boxTop: [[330, 940], [1100, 930]], floor: [[0, 2925], [1160, 2925]] };
 RIG.take.anchorsPx = { grip: [1000, 950], freeEnd: [1470, 940], envelope: [[1060, 870], [1470, 1010]], floor: [[0, 2925], [1200, 2925]] };
+// ---- umbrella1..umbrella4 (Codex teller-umbrella-walk.png): the walk under an open umbrella; contact, down, passing, up, profile facing right (trace/talker-teller-gen.py "ROUND 2") ----
+// Same bones as walk1..4; the umbrella is a part bound to the torso, the holding hand (handF, on the handle) stays with it (leave armF at 0); the near arm (armN / foreN) swings. See umbrellaWalkPose in teller.mjs.
+const UPH = {
+  umbrella1: { ...HJ(800, 830, 330, [700, 1310], 700), shoulderN: [680, 1000], wristN: [340, 1640], shoulderF: [880, 1010], elbowF: [800, 1290], wristF: [1000, 1100],
+    hipN: [660, 1310], kneeN: [380, 1950], ankleN: [190, 2480], hipF: [740, 1310], kneeF: [980, 1950], ankleF: [1180, 2520], heelN: [100, 2480], toeN: [270, 2680], heelF: [1100, 2560], toeF: [1400, 2540] },
+  umbrella2: { ...HJ(670, 880, 330, [620, 1410], 640), shoulderN: [720, 1040], wristN: [1040, 1660], shoulderF: [480, 1040], elbowF: [410, 1390], wristF: [750, 1280],
+    hipN: [560, 1410], kneeN: [350, 1990], ankleN: [220, 2450], hipF: [660, 1410], kneeF: [850, 2030], ankleF: [680, 2600], heelN: [120, 2430], toeN: [250, 2660], heelF: [640, 2630], toeF: [880, 2650] },
+  umbrella3: { ...HJ(570, 850, 330, [520, 1270], 540), shoulderN: [380, 1000], wristN: [190, 1600], shoulderF: [600, 1010], elbowF: [560, 1280], wristF: [700, 1150],
+    hipN: [450, 1280], kneeN: [400, 1990], ankleN: [380, 2600], hipF: [570, 1280], kneeF: [850, 1700], ankleF: [650, 2280], heelN: [300, 2640], toeN: [600, 2680], heelF: [530, 2260], toeF: [740, 2440] },
+  umbrella4: { ...HJ(820, 800, 340, [800, 1280], 840), shoulderN: [980, 1000], wristN: [1300, 1460], shoulderF: [740, 1050], elbowF: [640, 1240], wristF: [920, 1150],
+    hipN: [740, 1290], kneeN: [500, 1830], ankleN: [320, 2360], hipF: [860, 1290], kneeF: [1110, 2000], ankleF: [1300, 2540], heelN: [200, 2420], toeN: [300, 2690], heelF: [1200, 2600], toeF: [1500, 2470] },
+};
+const UORD = ["umbrella", "legN", "bootN", "legF", "bootF", "handN", "sleeveN", "handF", "sleeveF", "band", "vest", "neck", "collar", "hair", "ear", "earring", "face"];
+const UORD2 = ["umbrella", "legN", "bootN", "legF", "bootF", "handN", "sleeveN", "band", "vest", "sleeveF", "handF", "neck", "collar", "hair", "ear", "earring", "face"];
+for (const [v, j] of Object.entries(UPH)) RIG[v] = {
+  jointsPx: { elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF), ...j }, bones: B0,
+  bind: { ...HEAD([...HEADP, "ear", "earring"]), neck: "neck", ...TORSO([...TORSO_P, "umbrella"]), ...LIMBS },
+  hidden: WHID, order: v === "umbrella2" || v === "umbrella4" ? UORD2 : UORD, colorGroups: {},
+};
+// anchorsPx (x4 crop px of the key): grip (the holding hand on the handle), shaft (axis, top to handle), canopyRim (the rim's two ends)
+RIG.umbrella1.anchorsPx = { grip: [1000, 1060], shaft: [[986, 60], [1000, 1130]], canopyRim: [[360, 484], [1584, 424]] };
+RIG.umbrella2.anchorsPx = { grip: [850, 1150], shaft: [[850, 100], [860, 1250]], canopyRim: [[210, 536], [1430, 484]] };
+RIG.umbrella3.anchorsPx = { grip: [750, 1050], shaft: [[724, 100], [750, 1140]], canopyRim: [[114, 470], [1310, 436]] };
+RIG.umbrella4.anchorsPx = { grip: [1040, 1040], shaft: [[1020, 40], [1044, 1000]], canopyRim: [[404, 430], [1620, 380]] };
 // close-ups = the sheet's four expression heads (the heads' own traces; origin = the chin, x = the neck's centre line, crown = 1)
 const CLOSE = {
   joints: { root: [0, -0.8], chest: [0, -0.45], neck: [0, -0.12], head: [0, 0.05] },

@@ -7,6 +7,8 @@
 //           the pocket, the other open, palm up)
 //           "kneel" | "desk" | "carry" | "give"  (Codex action panels, talker-actions.png: kneel low, one hand on the knee, the other holds out a FOLDER;
 //           desk rest, seated, far hand flat on the desk top; two-hand carry of a document BOX, walking; envelope give, standing in profile, far arm out with the ENVELOPE)
+//           "carry1".."carry4"  (Codex talker-carry-walk.png: the walk with the document BOX in both hands: contact, down, passing, up, facing right; use carryWalkPose(t) below; held box = part "box",
+//           anchors gripN / gripF / boxBottom / boxTop / floor in keyAnchors(view).anchors)
 //           "walk1".."walk4"  (Codex talker-walk.png: contact, down, passing, up, profile facing right; use walkPose(t) below, it picks the drawing per phase)
 //           Set pieces (desk, chair, shelf) are NOT drawn by these keys (the scene draws them): CONTACTS_PX / contactsH(view) says where they touch him, in H from his origin
 //           (x = the key's centre line, y = his lowest sole). Held props are parts of the figure: folder (kneel), box (carry), envelope (give; its free end = contactsH("give").envelopeFree,
@@ -45,3 +47,20 @@ const SWING = [0, 0, 0, 0.2, 0.6, 1, 0.8, 0.4];
 export function armSwing(t, amp = 1) { const u = SWING[Math.floor((((t / 2) % 1) + 1) % 1 * 8 + 1e-6) % 8] * amp * (walkPose(t).view === "walk3" ? 0.3 : 0.65); return { armN: 26 * u, foreN: 4 * u, armF: -22 * u, foreF: -4 * u }; }
 // the old single walk key (the sheet's own, "walk") stays as it was: one drawing held, a small bob
 export function walkKeyPose(t, extra = {}) { return { ground: true, torso: 0.8 * syc(2 * t), ...extra }; }
+// ---- Codex cycle keys (round 2): the same 4-drawing limited animation as walkPose, for the box carry / the umbrella walk ----
+// {carry,umbrella}WalkPose(t, { step, plant }) -> { view, at, phase }: exactly walkPose's call; t = steps walked (1 = the 4 drawings once); pose { ...pose, ground: true }, view "carry1" (any); the scene moves x by
+// step * t * H px; plant (default) keeps the planted shoe still while its drawing is held (heel on contact / down / passing, toe on the up key). Held props are parts of the drawings (the box): leave the arms at 0.
+function makeCycle(actor, V, plant) {
+  const X = (v, j) => keyInfo(actor, v).joints[j][0];
+  const toe3 = plant[V[2]].replace("heel", "toe"), len = X(V[2], toe3) - X(V[2], plant[V[2]]);
+  const r = Object.fromEntries(V.map((v) => [v, X(v, plant[v]) - (plant[v].startsWith("toe") ? len : 0)]));
+  const S0 = Math.round((r[V[0]] - r[V[3]]) * 1000) / 1000, s = V.map((v) => (r[V[0]] - r[v]) / S0);
+  const cut = [(s[0] + s[1]) / 2, (s[1] + s[2]) / 2, (s[2] + 1) / 2];
+  const fn = (t, { step = S0, plant: pl = true } = {}) => {
+    const n = Math.floor(t), f = t - n, view = V[f < cut[0] ? 0 : f < cut[1] ? 1 : f < cut[2] ? 2 : 3];
+    return { view, at: [pl ? Math.round((r[V[0]] - r[view] - step * f) * 1000) / 1000 : 0, 0], phase: f };
+  };
+  return Object.assign(fn, { step: S0, planted: r, cuts: cut });
+}
+export const carryWalkPose = makeCycle(drawTalker, ["carry1", "carry2", "carry3", "carry4"], { carry1: "heelF", carry2: "heelF", carry3: "heelN", carry4: "toeN" });
+export const CARRY = { stride: carryWalkPose.step, cycle: 2 * carryWalkPose.step };   // H per step / per two steps
