@@ -12,6 +12,8 @@ ORDER1 = ["leg", "boot", "jumper", "neck", "collar", "hand", "sleeve", "braid", 
 V = {}
 def view(name, box, seeds, **kw):
     d = {"box": box, **COMMON, **kw}; d["seeds"] = seeds
+    for k_ in ("K", "smoothP"):   # per-view overrides merge into the common table
+        if k_ in kw: d[k_] = {**COMMON[k_], **kw[k_]}
     d["order"] = kw.pop("order", None) or [o for o in (ORDER1 if "boot" in seeds else ORDER) if o in seeds]
     V[name] = d
 UNDER = {"jumper": ["sleeveF", "sleeveN", "handF", "handN", "braidF", "braidN"], "collar": ["braidF", "braidN"]}
@@ -33,7 +35,8 @@ view("tq", [525, 15, 680, 410], {
   "legN": [[250, 1100], [213, 1236]], "legF": [[371, 1167], [364, 1263]],
   "bootN": [[206, 1373], [206, 1470]], "bootF": [[371, 1373], [467, 1456]]},
   under=UNDER, backing=["neck", "collar", "jumper"], bgTol=24,   # no underRow: the torso behind the near sleeve is a flat fill, not row stripes
-  cut={"legN": [[480, 998], [200, 998]], "legF": [[480, 998], [200, 998]]})   # leg tops above the hem line belong to the hem
+  K={"legN": 2, "legF": 2},   # two fills only: the leg-top shadow band came out as its own fill with a pale gap and a step
+  )   # no leg cut: the dark band under the hem is the leg's own shading (a cut at the hem line left a step + a pale seam)
 view("profile", [830, 15, 985, 410], {
   "cap": [[206, 137], [300, 82], [137, 275]], "hair": [[330, 200], [300, 270], [255, 395]], "face": [[440, 275], [412, 371]], "ear": [[288, 300]],
   "braid": [[150, 430], [100, 480], [180, 440], [130, 470]], "neck": [[309, 398]], "collar": [[316, 460]], "jumper": [[302, 824], [220, 907], [344, 948], [190, 960], [220, 975]] + [[x, y] for x in (168, 184, 200, 214, 360, 374, 388, 402, 416, 430, 444, 458) for y in (940, 975, 990)],
@@ -55,18 +58,19 @@ view("clap", [285, 410, 450, 740], {
   "bootN": [[150, 1130], [130, 1220]], "bootF": [[380, 1130], [450, 1210]]},
   under={"jumper": ["sleeveN", "sleeveF", "handN", "handF"], "collar": ["braid"]}, backing=["neck", "collar", "jumper"])
 RUN_UNDER = {"jumper": ["sleeveN", "sleeveF", "handN", "handF"]}
+RUN_K = {"K": {"braidN": 3, "braidF": 3}, "smoothP": {"braidN": 5, "braidF": 5}}   # plump mid-brown plait lobes (fewer fills = no dark mush)
 view("runA", [645, 410, 840, 740], Hpx=315, seeds={
-  "cap": [[400, 100], [300, 200], [480, 200], [400, 230]], "hair": [[330, 255], [470, 255], [317, 272], [369, 315], [432, 296], [502, 320]], "braidN": [[200, 275], [260, 285], [212, 304], [297, 309]], "braidF": [[500, 275], [560, 300]],
+  "cap": [[400, 100], [300, 200], [480, 200], [400, 230], [537, 247], [503, 262]], "hair": [[330, 255], [470, 255], [317, 272], [369, 315], [432, 296]], "braidN": [[200, 275], [260, 285], [212, 304], [297, 309]], "braidF": [[500, 275], [560, 300]],
   "collar": [[400, 340], [450, 345]], "jumper": [[400, 420], [330, 500], [300, 600], [260, 680], [420, 640], [520, 680]],
   "sleeveN": [[180, 420], [120, 480], [150, 525]], "sleeveF": [[520, 420], [570, 480]], "handN": [[110, 570]], "handF": [[660, 420]],
   "legN": [[330, 800], [335, 950], [330, 1060]], "legF": [[440, 740], [450, 780]], "bootN": [[290, 1180], [250, 1250]], "bootF": [[500, 850], [560, 950], [600, 1000]]},
-  under=RUN_UNDER, underRow=["jumper"], backing=["collar", "jumper"])
+  under=RUN_UNDER, underRow=["jumper"], backing=["collar", "jumper"], **RUN_K)
 view("runB", [1040, 410, 1225, 740], Hpx=315, seeds={
-  "cap": [[380, 100], [280, 200], [460, 200]], "hair": [[320, 260], [430, 260]], "braidN": [[170, 270], [240, 290]], "braidF": [[470, 290], [520, 300]],
-  "collar": [[330, 300], [380, 305]], "jumper": [[380, 420], [300, 550], [330, 680], [400, 640]],
+  "cap": [[380, 100], [280, 200], [460, 200], [523, 236], [490, 265]], "hair": [[320, 260], [430, 260]], "braidN": [[170, 270], [240, 290]], "braidF": [[470, 290], [520, 300], [470, 322]],
+  "collar": [[330, 300], [380, 305]], "jumper": [[380, 420], [300, 550], [330, 680], [400, 640], [535, 412]],
   "sleeveN": [[180, 370], [110, 440]], "sleeveF": [[460, 400], [530, 440]], "handN": [[80, 570]], "handF": [[610, 430]],
   "legN": [[250, 680], [250, 790]], "legF": [[380, 740], [370, 900], [370, 1000]], "bootN": [[150, 770], [130, 860], [160, 880]], "bootF": [[380, 1100], [380, 1200]]},
-  under=RUN_UNDER, underRow=["jumper"], backing=["collar", "jumper"])
+  under=RUN_UNDER, underRow=["jumper"], backing=["collar", "jumper"], **RUN_K)
 def head(name, box, hair, ear, braidN, braidF, nk=(540, 720)):
     view(name, box, {"cap": [[300, 200], [500, 150], [700, 120], [200, 450]], "hair": hair, "face": [[600, 450], [700, 600], [500, 500]], "ear": [ear],
       "braidN": braidN, "braidF": braidF, "neck": [list(nk)], "collar": [[450, 830], [650, 860]], "jumper": [[500, 1000], [400, 1050], [700, 1020]]},
@@ -117,3 +121,38 @@ if "--face" in sys.argv:
         d["freckles"] = [[*h(x, y), F["rf"]] for x, y in F["fr"]]
         with gzip.open(f, "wt") as o: json.dump(d, o, separators=(",", ":"))
         print(n, "face: blush", len(F["blush"]), "freckles", len(F["fr"]))
+
+# --redfix : a part that borders the hat picks up hat-red pixels in its colour clusters (a red patch in the run collar, red in a plait's root):
+# any red path of a part other than cap/hair/hand/backing takes that part's main fill (largest bbox area among its non-red, non-black fills).
+if "--redfix" in sys.argv:
+    import gzip, os, re
+    isred = lambda c: int(c[1:3], 16) > 140 and int(c[1:3], 16) > 2.2 * int(c[3:5], 16) and int(c[5:7], 16) < 90
+    lum_ = lambda c: 0.299 * int(c[1:3], 16) + 0.587 * int(c[3:5], 16) + 0.114 * int(c[5:7], 16)
+    for n in V:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "isla", n + ".json.gz")
+        d = json.load(gzip.open(f)); ch = 0
+        for pn, P in d["parts"].items():
+            if pn.startswith("hand"):   # wool-coloured scraps inside a hand (the far cuff / hem seen past the fingers) take the skin colour
+                sk = {}
+                for p in P["paths"]:
+                    nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", p["d"])]; xs, ys = nums[0::2], nums[1::2]
+                    if xs and int(p["fill"][1:3], 16) > 200: sk[p["fill"]] = sk.get(p["fill"], 0) + (max(xs) - min(xs)) * (max(ys) - min(ys))
+                if sk:
+                    m_ = max(sk, key=sk.get)
+                    for p in P["paths"]:
+                        r_, g_, b_ = (int(p["fill"][i:i + 2], 16) for i in (1, 3, 5))
+                        if 90 < r_ < 175 and b_ < 80: p["fill"] = m_; ch += 1
+                continue
+            if not re.match(r"braid|collar|neck|jumper|sleeve|leg", pn): continue
+            area = {}
+            for p in P["paths"]:
+                nums = [float(v) for v in re.findall(r"-?\d+\.?\d*", p["d"])]; xs, ys = nums[0::2], nums[1::2]
+                if xs and not isred(p["fill"]) and int(p["fill"][3:5], 16) < 160 and lum_(p["fill"]) > 45: area[p["fill"]] = area.get(p["fill"], 0) + (max(xs) - min(xs)) * (max(ys) - min(ys))
+            if not area: continue
+            main = max(area, key=area.get)
+            for p in P["paths"]:
+                skin = re.match(r"jumper|sleeve", pn) and int(p["fill"][1:3], 16) > 170 and int(p["fill"][3:5], 16) > 90 and int(p["fill"][5:7], 16) < 150   # hand pixels in the wool (orange mark in the profile hem)
+                if isred(p["fill"]) or skin: p["fill"] = main; ch += 1
+        if ch:
+            with gzip.open(f, "wt") as o: json.dump(d, o, separators=(",", ":"))
+            print(n, "redfix", ch)
