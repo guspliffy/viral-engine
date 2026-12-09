@@ -25,8 +25,8 @@ made with the cast or giving the repo to someone else.
 
 ## One video, start to finish
 
-Folklore and crime: the run cards, `docs/rules/cards/README.md` (4 threads a video: T1 story + look lock, T2 design,
-T3 board + draft by part, T4 delivery + covers + ledger row), each thread starting from the clip's `HANDOFF.md`
+Folklore and crime: the run cards, `docs/rules/cards/README.md` (2 threads a video: T1 story + look, T2 build +
+delivery), each thread starting from the clip's `HANDOFF.md`
 and its card, the rules in the channel's paper, caps in `docs/rules/cost.md`. The producer OKs the story, the look and the draft (= the final), and
 says "merge it". 3D potato clips: `docs/archive/workflow-3d.md`.
 

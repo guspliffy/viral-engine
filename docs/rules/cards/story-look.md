@@ -1,30 +1,28 @@
-# T1 story + look lock (card)
+# T1 story + look (card)
 
-**Read at start:** the clip's `HANDOFF.md` (if any) + this card. Then only at the step that needs it, from the
-channel's paper (`docs/series/folklore-paper.md` / `crime-paper.md`): 1-3 for the story and opening, 4 for the look
-lock, 6 for voices; `docs/templates/SWIPE-REVIEW.md` (1.8 KB). Effort high.
+**Read at start:** the clip's `HANDOFF.md` (if any) + this card. At the step that needs it, from the channel's paper:
+1-3 story and opening, 4 look, 6 voices; `docs/templates/SWIPE-REVIEW.md`. Effort high.
+
+**Story and art run in parallel** (Jonny, 9 Dec 2026): Codex paints while the story is written, so T2 starts with
+the art in hand. Ask Jonny for this thread's Sol go together with the topic options.
 
 **Steps**
-1. Topic: 3-4 options, one starred (crime: the Weird Crimes list first). Jonny picks.
-2. Options for hook, anchor and ending (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
-3. Full story shot by shot in `STORY.md` (story, must-see, beat times), the image ladder (paper 2), voices read.
-4. Swipe-risk pass by a fresh `reviewer` (it may read `STORY.md` whole). Fix, then Jonny's story lock.
-5. Look lock (no build yet): Sol paints only what paper 4 names (the main character's sheet: full figure, face
-   states, hands; the 3-5 strongest images of the ladder), each with a build prompt: shapes and proportions, palette
-   as hex, line weight, layer order, what moves and how, in svg2d terms (`tools/svg2d/API.md` names); no puppet parts.
-6. Fetch: Sol results come into the cloud with `device_stage_files` from a thread that did not start the Remote
-   Control session (usually the coordinator). Jonny drags nothing. A failed fetch: say so once, ask the coordinator.
-7. One card to Jonny: the refs and the look OK. T1's Sol runs use the Sol go he gave in this thread (README). Record his words, Berlin time
-   and the message id in `HANDOFF.md`.
-8. Write `HANDOFF.md`; in the same turn ask the coordinator for T2 (design).
+1. Topic: 3-4 options, one starred (crime: the Weird Crimes list first). Jonny picks, and with his pick gives the Sol go.
+2. **Same turn: Codex job 1, the monster** (crime: the criminal or central threat): one sheet (full figure, face
+   states, hands) + its build prompt in svg2d terms (shapes, proportions, hex palette, line weight, layer order, what
+   moves), style-ref sheet attached (paper 4). Runs in the background; the thread writes on.
+3. Hook, anchor and ending options (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
+4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
+   3-5 strongest images of the ladder, each with its build prompt. Voices read.
+5. One fresh `reviewer` runs the swipe-risk pass once; the thread fixes what it found.
+6. Fetch the Codex results (`device_stage_files`, from a thread that did not start the Remote Control session, else
+   the coordinator); Jonny drags nothing.
+7. ONE card to Jonny: the story to lock + the art for the look OK. A changed story line re-runs only the image it
+   touches.
+8. Write `HANDOFF.md` (his words, Berlin time, message id) and in the same turn ask the coordinator for T2.
 
-**Who:** the thread writes the story and the cards; a `reviewer` does the swipe pass; Sol (free, PC) paints; the
-`clerk` for file chores. No builders, no Fable in T1.
+**Who:** the thread writes; one `reviewer` pass; Codex/Sol (free, PC) paints; the `clerk` for file chores. No
+builders, no Fable in T1.
 
-**Done when:** `STORY.md` locked (his words + time); refs and build prompts in the clip's project-files design
-folder; look OK in `HANDOFF.md`; nothing running; T2 asked for.
-
-**Hooks** (`docs/rules/cost.md` "Hooks"): h1, h2, h5 slice reads and images 1200 px, h6.
-
-A story change after the lock goes back to `STORY.md` first. A new look idea waits for the next video (paper 4). An OK given to avoid a remake is weak: when
-unsure about a look, ask before the final.
+**Done when:** `STORY.md` locked; refs + build prompts in the clip's project-files design folder; look OK recorded;
+nothing running; T2 asked for. A new look idea waits for the next video (paper 4).

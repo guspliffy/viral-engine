@@ -1,8 +1,8 @@
 # Cost per video: caps, roles and hooks
 
 Why: a thread pays for its whole context on every step, so cost = context size x steps, plus every cold wake (over
-5 minutes idle: the whole context is written to the cache again), plus work done twice. So: small starts, 4 threads
-that each run to their natural end, batches that wake the thread once, and nothing done twice. The channel's paper
+5 minutes idle: the whole context is written to the cache again), plus work done twice. So: small starts, 2 threads
+(story + look, build + delivery) that each run to their natural end, batches that wake the thread once, and nothing done twice. The channel's paper
 is the quality bar and never a cost lever. No fixed budget; the ledger records cost per posted minute. How to run a
 video: `docs/rules/cards/README.md` and the card of your thread. History: `docs/archive/cost-history.md` (never read
 for a video). These caps change only at a channel review (`docs/rules/workflow.md`).
@@ -10,7 +10,7 @@ for a video). These caps change only at a channel review (`docs/rules/workflow.m
 ## Threads and hand-offs
 
 One thread per task with one instruction, worked through to the end; auto-compact handles context size, no hand-off
-chains (Jonny, 9 Dec 2026). 4 threads a video, `HANDOFF.md`, Jonny's OK at a gate and the Sol go per thread:
+chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gate and the Sol go per thread:
 `docs/rules/cards/README.md`.
 
 ## Builders and reads
@@ -28,15 +28,12 @@ chains (Jonny, 9 Dec 2026). 4 threads a video, `HANDOFF.md`, Jonny's OK at a gat
    one 1200 px overview sheet per batch or part, and only the cells a decision needs.
 5. **Foreground waves of up to 6**, all in ONE message: one wake with all reports. A finished builder is not resumed
    after 5 minutes idle: a fresh one gets its LEARNED bullets.
-6. **The PART is the unit** of the board: one spec file per part (max 40 KB), one wave, one Sol run, one fresh fix
-   batch grouped by slice file, then commit, push, 10 lines in `HANDOFF.md` (`cards/board.md`).
-7. **One round ladder.** Per design subject one build + at most one more round before the Fable check (round 2 with
-   MEASURED targets from Sol's sheet: sizes, ratios, hex, line weight, `tools/svg2d/solcheck.mjs` numbers); after the
-   check one fix round (and in T3 one fix batch per part): one pass, a second only for blocking glitches by a fresh
-   builder with the first one's LEARNED bullets, no item cap; an item a Sonnet builder
-   failed twice goes to ONE Opus builder, then a staging workaround or a named departure on Jonny's draft card. Each
-   item PASS or OPEN with its WAS/NOW sheet; never a silent known glitch. CLAUDE.md's 3 check-fix rounds per item
-   stay the hard limit.
+6. **One check pass, one fix pass** (`CLAUDE.md`, Jonny 9 Dec 2026): per design subject one build, the one Fable
+   check, one fix batch; per board the computed checks + ONE Sol batch for the whole film, one fix batch grouped by
+   slice file, then the farm render (`cards/build.md`). An item a Sonnet builder failed goes to ONE Opus builder
+   (`opus-rule: failed-twice`) inside that batch, else a staging workaround or a named departure. Each item PASS
+   or OPEN; never a silent known glitch.
+7. **Parallel by default:** Codex/Sol jobs start in the same turn as the step that makes them possible (`cards/`).
 8. **Findings per series:** `storyboards/series/<series>/FINDINGS-<series>.md` (max 8 KB): the director pastes each
    builder's LEARNED bullets; the next builder READs it instead of the libs.
 
@@ -46,8 +43,7 @@ chains (Jonny, 9 Dec 2026). 4 threads a video, `HANDOFF.md`, Jonny's OK at a gat
   (`creative-director`, high) designs people and creatures and does the one check; Sonnet `builder` agents write all
   code from a filled spec and never choose staging, camera, acting or timing (a builder that would guess reports
   BLOCKED); the `clerk` (Sonnet, medium) does chores. Never a general-purpose agent.
-- Effort: T1 and T2 high (thread, Fable, helpers, design builders); T3, renders and T4 medium (thread, board
-  builders, clerk).
+- Effort: T1 and design high (thread, Fable, helpers, design builders); board, renders and delivery medium.
 - An Opus builder only by rule, prompt line `opus-rule: hero` (the main scary character / criminal from round 1),
   `opus-rule: lib-root` (a fault in 2+ slices, fixed once in the shared lib) or `opus-rule: failed-twice`.
 - Typed agents and hooks reach cloud threads through `tools/setup/cloud-setup.sh` (the environment's Setup script).

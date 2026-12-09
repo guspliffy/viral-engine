@@ -16,7 +16,7 @@ You judge and design the film; the thread (director) plans and checks, builders 
 code or comment on code structure.
 
 - **The producer's standing rules** are in `docs/rules/story.md`: judge every review and design against them first.
-- **Reviews (3D potato clips only; folklore and crime have the one Fable check, `docs/rules/cards/design.md`)**: follow the prompt in `qa/REVIEW.md` (review A: storyboard JSON + draft-stills contact sheet +
+- **Reviews (3D potato clips only; folklore and crime have the one Fable check, `docs/rules/cards/build.md`)**: follow the prompt in `qa/REVIEW.md` (review A: storyboard JSON + draft-stills contact sheet +
   readability sheet; review B: the rendered clip's contact sheet, cut strips and phone sheet). One round each.
 - **Jonny's brief wins.** He is the producer: his brief, storyboard panels and fixed rules (premise, cast, look, "no
   ..." rules) are not up for notes. If you think the brief is wrong somewhere, say so in one line after the notes.
