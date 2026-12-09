@@ -1,30 +1,12 @@
-# Design guide: how to draw it so it reads (living paper, from 1 Dec 2026)
+# Design guide: how to draw it so it reads (from 1 Dec 2026)
 
-Jonny, 1 Dec 2026: "let fable create a written design paper on which things to look out for and how to do the design
-and let opus then execute the task so fable dosnt need to fix so much", "the guide should be detailed so opus knows
-exactly what to do", "the paper can be updated from video to video so old mistakes dosnt get repeated", "common glitch
-fixes sol reviews do should go into the paper ... so we catch/look out for the glitches before the sol and fable
-rounds", "we have the data of our old videos too and this should go in already".
-
-Written by Fable 5.2 for the designers (Part A), for the director and the builder who stage the shots (Part B), and
-for whoever closes a review round (Part C). It goes with `docs/rules/design-brief.md`: the brief says what the process
-and the bar are, this paper says HOW to get there on the first try.
-
-**Who uses which part (Jonny's pick, 1 Dec 2026: "Fable designs people, Opus sets").** Opus, designing sets, props
-and light, works from A0, A1, A3, A8-A13 and A2's prop table. A2's people and A4-A7 (bodies, beds, faces, poses) record
-what goes wrong with people and creatures: Fable designs those now, checks itself against them and cites them.
-
-**What it is built from.** Fable's four design fix lists of 1 Dec (La Mano Peluda 13 then 9, the Axeman 15 then 8:
-45 fixes, with the before and after sheets), 829 Sol glitch items from 27 saved answers of 15 earlier videos (late
-Nov - 1 Dec), and Jonny's own notes on finished videos. The numbers come from those fix lists: round-1 fixes were
-confirmed by Fable on the v2 sheets, round-2 fixes by the director on the v3 stills (there was no third review), and
-the light values were measured on the stills that passed. Where a reviewer's first number turned out wrong, the
-corrected one is here. Numbers marked (*) are plain anatomy or a first guess, not yet tested on a sheet.
-
-**The trial's verdict (1 Dec 2026).** The mark was 7 fixes or fewer in Fable's first round and no second round
-(13 and 15 without this paper). With it, four Opus-designed videos came back with 13, 15, 8 and 15, a second round
-every time: the paper missed its mark. Sets, rooms and light came out well, people and creatures did not, so the
-design work is split. The paper stays the living how-to for the Opus set work and the Sol glitch kinds (Part C).
+How to draw and measure so a design reads on a phone: Part A for the designers (Fable: people and creatures, A2's
+people and A4-A7; Opus: sets, props and light, A0, A1, A3, A8-A13 and A2's prop table), Part B for the director and
+the builders who stage the shots (goes with every board brief). Built from Fable's design fix lists of 1 Dec, 829
+Sol glitch items from 15 videos and Jonny's notes; numbers marked (*) are a first guess, not yet tested on a sheet.
+Each channel's look is in its building paper (`docs/series/folklore-paper.md`, `docs/series/crime-paper.md`), never
+here. This guide changes only at a channel review (`docs/rules/workflow.md`); its history and scoreboard are in
+`docs/archive/design-guide-2026-12-04.md`.
 
 **Jonny's design rules, and where this paper makes them concrete**
 
@@ -36,65 +18,6 @@ design work is split. The paper stays the living how-to for the Opus set work an
 | Characters move, body parts stay attached | A4, A11, B1, B5, B8 |
 | Frame 0 = a strong, slightly weird image, the threat big | A11 |
 | Readable on a phone | A1, A2, A3 |
-
-## The folklore look (Jonny, 3 Dec 2026: "the style should be again in the la lechuza or night marchers style")
-
-Jonny, 3 Dec 2026: "we lost a lot of the old design and love to the detail and beauty of each image we show ... their
-style was way better than what we have now"; "the style should look like designed from a human a bit more paintery and
-artistic with love to the video, detail and each image well fittet with the coloring and vibe of the video". Every
-folklore video looks like La Lechuza (ep02) and Night Marchers. Refs: project files
-`videos/folklore-legend/ep02/ep02-lechuza-final-sheet.jpg`, `videos/folklore-legend/night-marchers/final/night-marchers-final-sheet.jpg`.
-- **Start from the old code, not from zero:** sets, light and people copy their construction from
-  `tools/svg2d/lib/legend.mjs`, `legend-mexico.mjs` (Lechuza) and `legend-hawaii.mjs` (Night Marchers); a builder
-  reads those functions before drawing anything new.
-- **Painterly, by a human hand:** colour varies inside a shape (2-3 hand-cut tone patches, a seeded paper or brush
-  grain), line weight swells and thins, edges wobble; never a flat vector block, a straight tube or a perfect circle.
-- **Colour by the beat:** one MOODS table where every colour has relief / calm / threat values, set per frame by
-  `mood(threat)` along the tension curve, plus `grade()` and the vignette over the whole picture (legend-mexico.mjs).
-  Hot magenta-orange horizons, teal, a big moon with halo; warm relief drains to cold threat. Every image sits in the
-  film's palette and mood; never one flat tint, never a colour that belongs to another film.
-- **Painted light:** nested hand-cut flat shapes in screen blend (`lightBlobs`), warm windows and lamp pools.
-- **Love in every frame:** hand-placed pattern and story detail, each mark seeded (tiles, garlands, chipped paint,
-  wood grain, grass of single blades, papel picado); no frame is an empty dark field.
-- **People** are drawn the legend.mjs way (`limb`, `headPath`, `eye`; woman / kid / keeper as the base); kit skins
-  are for crime (`oldcel`), not folklore. **Creatures** reach the Lechuza owl's detail (feather by feather) and
-  look like real danger.
-- **Big in frame:** close and medium shots carry the film; a wide shot only to place the threat.
-- **Two channels, two looks, never mixed** (Jonny, 3 Dec 2026: "the crime video should have their own style its the first
-  style we figured out with the dancing plague. and the folklore should have the paintery style ... since we started both
-  chanels their style kind of merged but took only the bad looking parts"): folklore never borrows from the crime look
-  (the dancing plague / Hinterkaifeck old-cartoon code look: `oldcel`, kit skins, its inks, its flat fills, its palette),
-  and crime never borrows from this one. A shared lib or helper is fine only if it carries no look; a sheet that mixes
-  the two is a FIX.
-- Design check: Fable compares the combined sheets with the two ref sheets side by side; "below Lechuza" is a FIX.
-
-## The crime look (Jonny, 3 Dec 2026: "id like the crime videos to have this style again ... with also the love to detail and image we had there")
-
-Every crime video looks like the first look we found: the dancing plague test and Hinterkaifeck (29 Nov 2026). Jonny,
-3 Dec 2026: "the crime video should have their own style its the first style we figured out with the dancing plague".
-Later crime videos drifted to thin flat vector people on flat sets; that drift is the fault this section stops. Refs:
-project files `videos/old-cartoon/tests/oldcel-dancing-test-v4.mp4` (+ `-v4-sheet.jpg`),
-`videos/old-cartoon/hinterkaifeck/design/design-sheet-v3.jpg`, `videos/old-cartoon/hinterkaifeck/hinterkaifeck-final.mp4`.
-- **Start from the old code, not from zero:** `tools/svg2d/lib/oldcel.mjs` (inks, eyes, hands, textures, depth),
-  `crime-hk.mjs` (`person` and the `*Head` functions: how a face is built), `crime-hk-rooms.mjs` (pinhole-3D rooms,
-  `mkCam`, light and grade), `tools/svg2d/scenes/oldcel-dancing-test.mjs` (outdoor 3D world, camera takes) and
-  `tools/svg2d/oldcel-finish.mjs` (old-film pass); a builder reads those functions before drawing anything new.
-- **People: old hand-inked cel caricatures:** big round heads, pink-flushed skin, big noses, heavy-lidded eyes, deep
-  brows, wrinkles and moustaches on adults, small sturdy bodies in coats, heavy even dark ink, one cel shade on the side
-  away from the light. Young people stay round and likeable in the same language. Built as kit skins (`look: "oldcel"`,
-  `tools/svg2d/lib/kit/SKIN-RULES.md`), so moves come from the kit.
-- **Sets: solid lit 3D places, not flat backdrops:** rooms and outdoor places are pinhole-3D volumes (plank walls,
-  beams, floors, trees as solid trunks, water planes) with sun-direction cel tones, cast shadows, haze and depth of field.
-- **The camera travels through the set** while the narrator talks (crane, fly-through, push, orbit; Rick's Clips),
-  flat 2D people standing inside the 3D place; a locked flat frame is the exception.
-- **Warm light pools against the dark:** lanterns, lamps and windows make warm pools; night is blue-brown, not black;
-  the old-film finish (grain, gate weave, vignette) on every frame.
-- **Love in every frame:** texture and story props placed one by one (plank grain, hay, plaster cracks, a tin mug, a
-  checked quilt, keys on a nail); ≥3 story props per set; no frame is an empty field.
-- **Never borrows from the folklore look** (painterly brush patches, MOODS colour-by-beat tints, `legend.mjs` people,
-  slim almond-eyed figures), and folklore never borrows from this one. A sheet that mixes the two is a FIX.
-- Design check: Fable compares the combined sheets with the Hinterkaifeck v3 sheet side by side; "below Hinterkaifeck"
-  is a FIX.
 
 ## A0. The order of work (most fixes came from skipping steps 1-5)
 
@@ -574,69 +497,3 @@ y 640 in every shot where someone is introduced or acts with the eyes.
 
 **B12. No marks that read as lettering.** Rows of small black strokes on a book, a charm or a sign read as print at
 phone size: use pictures or broken scribble. Subtitles are the only text.
-
-# Part C. Keeping it alive (the update step, every video)
-
-This paper is only worth its length if old mistakes stop coming back. So, in the video's own thread:
-
-1. **Fable's design check tags each item** with the section it breaks ("A5.2") or `NEW` (the check prompt in the
-   brief asks for it). Sol's items are sorted by the director into B1-B12 or `NEW` when the round-1 answer arrives.
-2. **Right after Fable's check, and right after Sol's round 1** (round 2 only for kinds not seen in round 1), the
-   director updates this file. Ten minutes, no subagent:
-   - `NEW` kind: once its fix is confirmed on a still, add ONE how-to line with the number that worked to the fitting
-     section, and a row to A14 when it was a misread. The first guess does not go in, the confirmed fix does.
-   - Known kind that came back: add the video's name to the tally below. A line broken in two videos gets rewritten
-     so it cannot be misread, or better, becomes a helper default or a check (improvement loop, step 8).
-   - A line that turned out wrong is corrected in place, never left next to its correction.
-3. **The edit travels in the video's own pull request** (merge main first; rows are appended, so two videos rarely
-   touch the same line), and a copy goes to the project files. The ledger row names the counts.
-4. **Every fifth video, prune:** merge lines, cut what was never hit and is not Jonny's own rule. The file stays
-   under 520 lines: a new line usually merges into an older one, and a longer paper is not read.
-
-**Scoreboard** (one row per video, newest last)
-
-| Video | Design by | Had this paper | Fable round 1 | Second Fable round | Sol round 1 | NEW kinds added |
-|---|---|---|---|---|---|---|
-| La Mano Peluda (1 Dec) | Opus | no | 13 | yes, 9 | ? | source of v1 |
-| The Axeman (1 Dec) | Opus | no | 15 | yes, 8 | 29 (16 about people looking real) | 10 lines marked (*), 4 read-as rows |
-| The Aufhocker (1 Dec) | Opus | yes | 13 (3 blocking) -> GUIDE FAILED | yes, 10 | 42 (Sol r2: 40, mostly acting) | 5: rider's head, reflection, hollows, nature sets, A8 cap word |
-| Bloody Mary (1 Dec) | Opus (Fable people v5-v7 after Jonny's notes) | yes | 15 (7 blocking): FAILED the 7-or-fewer line | yes, 12 (then v3 + v4 by the director) | 40 (31 blocking; r2 37, 20 blocking) | 6 lines (fear face, wet locks, glass + mirrors, neck on close heads, bumps under cloth) + 5 read-as rows |
-| Villisca (1 Dec) | Opus | yes | 8 (merged by root cause; item 2 alone spans 15 shots), FAIL by the trial rule | yes, 2 | 34 (one round; walks without steps 4, hand on prop 7, sleepers propped up 3, crowd copies of a main character 2 NEW, prop not matching between angles 2 NEW, caption over the action 2) | 2 (A11 threat as parts only, A2 ceiling from below), added after the fix is confirmed |
-| Setagaya (1 Dec) | Opus (Fable faces pass after r2) | yes | 15 (all 6 models + every opening angle) | yes, 4 blocking (2 new from fixes: photo sleeve over a face, round shoulder caps) | 40 (one round; 17 arms/legs/body joins, 9 picture vs line timing, 7 props without contact) | 6: A4.9 one body + attached details, A6 face cover, A6 age marks, A10 one plan, A10 card thickness |
-| Tiktik (2 Dec) | Fable people (Sol creature ref), Opus sets | yes | 15 (people 10, sets 4, combined 1) | no (Sonnet r2 + Opus senior r3 for the held face) | 26 (one round, 3 blocking: floating blade, elbow flip, salt path) | 0 |
-
-From the next new video: "Design by" = Fable people, Opus sets; "Fable round 1" = the one check, people + set items.
-
-**NEW kinds from the Aufhocker's Fable round 1 (1 Dec), one how-to line each:**
-- **A rider on a carrier** (back-rider, a child on shoulders): the rider's head never sits behind the carrier's head; put
-  it above or beside it, at least half its face clear, and when it speaks its lips are within one head-width of the ear.
-- **A reflection in water** needs ripple offsets (slices shifted 4-12 px) and a ground darker than the sky above it;
-  wavy outlines alone read as a second drawing style.
-- **Hollows** (footprints, dents, prints): draw the hollow, not a bump: the shadow sits on the side facing the light,
-  the lit rim on the far side, and the outline has the shape of what made it (sole, paw, hand).
-- **Nature sets** (banks, roots, trees): no straight edges or constant widths, taper every branch and root and make
-  edges uneven, or the set reads as built (fences, ribbons).
-
-- **Fable round 2 on the Aufhocker (1 Dec), five more lines:** a prop's state follows STORY time, not shot number,
-  when a film has a flashback (B3); when a figure grows taller, re-frame so the carrier's body and the named thing stay
-  in frame (A13); seen from the front, someone held from behind shows forearms and hands only, never upper arms; a
-  reflection never gets straight full-width lines or hard offsets; the wrong thing in frame 0 stays above y 1560 as well
-  as below the caption band. Reviewer numbers are targets, not literal recipes: three round-1 numbers made new faults.
-
-**Came back although the designer had this paper (the Aufhocker):** A4.2 limbs as constant-width capsules (the
-creature), A1, A3 layer order, A4.7, A7, A8 rim width, A9 blur, A10, A11 frame 0 read, B3 prop continuity (the dropped
-backpack back on him). Lesson for the trial: the paper was read but the creature, the one fully new body, still came
-out as capsules; the designer's self-check said YES. The self-check needs Fable's eye, not more text.
-
-**Lines that came back** (section, videos): A4.2 arm as a pipe, A4.6 no lap, A5 sleeping group, A7 cornet and
-newspaper poses, B1 glove without its cuff: the Axeman's Sol round 1, after Fable had listed them (the designer did
-not have this paper yet). Villisca's Fable round 1, WITH the paper: A1 head sizes (15 shots 30-140 px), A4.3 no true 3/4 or back view +
-plank arms, A5 cloth over bodies shows no body, A10 stage-flat exteriors, A8 no light landing, A2 inserts without naming parts;
-the measuring pass covered hero stills only, never head sizes. Bloody Mary (with the paper): A1, A2, A4.2, A4.3, A4.6, A5, A6, A7, A9.
-
-**NEW kinds from Villisca's Sol round 1 (2 Dec), one how-to line each (both fixed and confirmed on the final strips):**
-- **Crowd copies of a main character:** no crowd figure may share a main character's hair, collar, belt or skirt
-  colour; vary every crowd figure by seed (hair colour, coat or skirt colour, moustache, hat) and check the crowd
-  shots side by side with the cast sheet.
-- **A prop seen from two angles** (the bacon by the axe, the girls' quilt under the sheet): the prop keeps its place,
-  colour and pattern in every angle of the same moment; list each such prop with its spot once and draw it from that list.
