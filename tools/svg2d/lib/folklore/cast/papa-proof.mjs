@@ -1,7 +1,7 @@
 // Papa proof sheet: her model sheet next to the traced + rigged Papa at the same scale, then her moving.
 //   node tools/svg2d/lib/folklore/cast/papa-proof.mjs [tag]   -> /mnt/project-files/base-folklore/papa-proof-<tag>.png
 // Rows: 1 turnaround (sheet above, coded below) | 2 action keys (sheet above, coded below) | 3 the four heads (sheet above,
-// coded below) | 4 walk cycle (8 phases) | 5 acting on the rig: blink, hands together, look down, tilt, profile arm, from behind (poses the sheet does not draw need new sheet panels)
+// coded below) | 4 walk cycle (8 phases) | 5 acting on the rig: blink, talk, look down, tilt, profile arm, from behind (poses the sheet does not draw need new sheet panels)
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -49,11 +49,11 @@ g += label("Walk cycle on the walk key (8 phases, feet held on the floor)", 30, 
 g += `<line x1="20" x2="${W - 20}" y1="${Y}" y2="${Y}" stroke="#d8b894" stroke-width="2"/>`;
 
 // acting on the rig
-g += label("Acting on the rig: blink, hands together, look down, tilt, profile arm, from behind (poses the sheet does not draw need new sheet panels)", 30, Y + 40); Y += 60;
+g += label("Acting on the rig: blink, talk, look down, tilt, profile arm, from behind (poses the sheet does not draw need new sheet panels)", 30, Y + 40); Y += 60;
 { const H = 68, fy = Y + H * 5.7;
   const acts = [["tq", { ground: true, blink: 1 }, "blink"], ["tq", { ground: true, head: 6, neck: 3 }, "head up"],
-    ["front", { ground: true, armN: 12, foreN: 8, armF: -12, foreF: -8, head: -4 }, "hands together"],
-    ["tq", { ground: true, neck: -5, head: -7, torso: -2 }, "look down"],
+    ["tq", { ground: true, mouth: 0.8, head: 3 }, "talk"],
+    ["tq", { ground: true, neck: -8, head: -12, torso: -3 }, "look down"],
     ["front", { ground: true, head: 7, neck: 3 }, "tilt"],
     ["profile", { ground: true, head: -6, armN: 12, foreN: 18 }, "profile, arm"],
     ["back", { ground: true, head: -6 }, "from behind"]];

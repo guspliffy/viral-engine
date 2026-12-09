@@ -23,8 +23,12 @@ export const drawPapa = makeActor({ dir: new URL("./trace/papa/", import.meta.ur
 // one boot height with the knee bent, arms swing against the legs; ground keeps the lower boot on the floor (the body bobs by itself)
 const cyc = (t) => Math.cos(2 * Math.PI * t), syc = (t) => Math.sin(2 * Math.PI * t);
 export function walkPose(t, extra = {}) {
-  const u = (1 - cyc(t)) / 2, liftN = Math.max(0, syc(t)), liftF = Math.max(0, -syc(t));
-  return { ground: true, thighN: 47 * u + 38 * liftN, shinN: -80 * liftN, footN: 6 * liftN, thighF: -47 * u + 38 * liftF, shinF: -80 * liftF, footF: 6 * liftF,
-    armN: 48 * u, foreN: 12 * u, armF: -48 * u, foreF: -22 * u, torso: 1.5 * syc(2 * t), ...extra };
+  // key: near (N) thigh 26 deg back + toe-off foot (-20 deg), far (F) thigh 21 deg forward + heel strike (+31 deg); at t = 0.5 they swap,
+  // so the legs and boots mirror (equal strides). The foot follows its own absolute angle (key -20 / +31): foot = target - thigh - shin.
+  const u = (1 - cyc(t)) / 2, lN = Math.max(0, syc(t)), lF = Math.max(0, -syc(t));
+  const thN = 47 * u + 30 * lN, shN = -60 * lN, thF = -47 * u + 30 * lF, shF = -60 * lF;
+  const aN = 45 * u * (1 - 0.7 * lN), aF = -65 * u;   // rotation of the foot in the world, relative to the key
+  return { ground: true, thighN: thN, shinN: shN, footN: aN - thN - shN, thighF: thF, shinF: shF, footF: aF - thF - shF,
+    armN: 68 * u, foreN: 14 * u, armF: -88 * u, foreF: -8 * u, torso: 1.5 * syc(2 * t), ...extra };
 }
 export const WALK = { stride: 2.0, cycle: 4.0 };   // feet 2.0 H apart in the key; one cycle moves him 4 H (H of the walk key)

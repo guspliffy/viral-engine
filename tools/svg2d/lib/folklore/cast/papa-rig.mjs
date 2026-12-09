@@ -10,7 +10,7 @@ const LIMBS = { ...L0, legN: ["thighN", "shinN", 0.5], legF: ["thighF", "shinF",
 const { braidN, braidF, capeN, capeF, ...B0 } = BONES;
 const SK = () => SKIRT(2.75, 2.3, 0.5);
 // hidden limb ends, so a bending limb never shows a gap: [part, to joint, width H, dy, cover]; leg tops sit under the cardigan hem
-const HID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["legN", "hipN", 0.6, 0.05, 0.25], ["legF", "hipF", 0.6, 0.05, 0.25], ["legN", "ankleN", 0.36, -0.06], ["legF", "ankleF", 0.36, -0.06], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]];
+const HID = [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["legN", "hipN", 0.6, 0.05, 0.25], ["legF", "hipF", 0.6, 0.05, 0.25], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]];
 const HEADP = ["hair", "face", "beard"];
 const FRONT_J = {
   root: [0, 2.55], chest: [0, 3.4], neck: [0, 3.95], head: [0, 4.15],
@@ -37,9 +37,9 @@ export const RIG = {
       shoulderF: [0.74, 3.85], elbowF: [0.83, 3.1], wristF: [0.82, 2.4],
     },
     bones: B0,
-    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar"]), coat: SK(), ...LIMBS },
-    hidden: HID,
-    order: ["backing", "legF", "bootF", "legN", "bootN", "handF", "sleeveF", "coat", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"], mouthOn: "beard", colorGroups: CG,
+    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar"]), coat: SK(), ...LIMBS, handSh: "handN" },
+    hidden: HID.map((h) => (h[0] === "legN" && h[1] === "hipN" ? ["legN", "hipN", 0.9, 0.05, 0.25] : h)),
+    order: ["backing", "legF", "bootF", "legN", "bootN", "handF", "sleeveF", "coat", "handSh", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"], mouthOn: "beard", colorGroups: CG,
   },
   back: {
     joints: { ...FRONT_J, hipN: [-0.35, 2.62], kneeN: [-0.36, 1.46], ankleN: [-0.37, 0.3], hipF: [0.35, 2.62], kneeF: [0.36, 1.46], ankleF: [0.37, 0.3],
@@ -62,22 +62,22 @@ export const RIG = {
     alias: { legN: "leg", bootN: "boot", sleeveN: "sleeve", handN: "hand" },
     clones: { legF: ["leg", 0], bootF: ["boot", 0], sleeveF: ["sleeve", -0.03], handF: ["hand", -0.03] },
     follow: { armF: "armN", foreF: "foreN", handF: "handN", thighF: "thighN", shinF: "shinN", footF: "footN" },
-    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar"]), coat: SK(), ...LIMBS },
-    hidden: [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["legN", "hipN", 0.6, 0.05, 0.25], ["legF", "hipF", 0.6, 0.05, 0.25], ["legN", "ankleN", 0.36, -0.06], ["legF", "ankleF", 0.36, -0.06], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]],
-    order: ["backing", "handF", "sleeveF", "legF", "bootF", "legN", "bootN", "coat", "neck", "collar", "handN", "sleeveN", "hair", "ear", "face", "beard"], mouthOn: "beard", colorGroups: CG,
+    bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar"]), coat: SK(), ...LIMBS, handSh: "handN" },
+    hidden: [["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1], ["legN", "hipN", 1.0, 0.05, 0.25], ["legF", "hipF", 1.0, 0.05, 0.25], ["handN", "wristN", 0.2, 0.1], ["handF", "wristF", 0.2, 0.1]],
+    order: ["backing", "handF", "sleeveF", "legF", "bootF", "legN", "bootN", "coat", "neck", "collar", "handSh", "handN", "sleeveN", "hair", "ear", "face", "beard"], mouthOn: "beard", colorGroups: CG,
   },
   // key drawings from the sheet's action row, traced like the turnaround; joints in x4 crop px read off the sheet
   walk: {
     jointsPx: {
       root: [350, 520], chest: [380, 420], neck: [385, 255], head: [392, 215],
-      hipN: [305, 510], kneeN: [215, 740], ankleN: [130, 960], hipF: [400, 500], kneeF: [475, 735], ankleF: [550, 965],
-      shoulderN: [300, 290], elbowN: [215, 400], wristN: [150, 525], shoulderF: [470, 300], elbowF: [525, 390], wristF: [575, 480],
+      hipN: [310, 495], kneeN: [215, 725], ankleN: [130, 960], hipF: [400, 490], kneeF: [475, 725], ankleF: [550, 965],
+      shoulderN: [325, 315], elbowN: [225, 410], wristN: [150, 525], shoulderF: [440, 290], elbowF: [520, 385], wristF: [575, 480],
       heelN: [40, 985], toeN: [200, 1045], heelF: [525, 1050], toeF: [690, 950],
     },
     bones: B0,
     bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", ...TORSO(["collar"]), coat: SKIRT(2.55, 2.2, 0.5), ...LIMBS },
-    hidden: [["legN", "hipN", 0.6, 0.05, 0.25], ["legF", "hipF", 0.6, 0.05, 0.25], ["legN", "ankleN", 0.36, 0.0], ["legF", "ankleF", 0.36, 0.0], ["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1]],
-    order: ["backing", "legN", "bootN", "legF", "bootF", "handF", "sleeveF", "coat", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"], mouthOn: "beard", colorGroups: CG,
+    hidden: [["legN", "hipN", 0.6, 0.1, 0.45], ["legF", "hipF", 0.6, 0.1, 0.45], ["legN", "ankleN", 0.36, 0.0], ["legF", "ankleF", 0.36, 0.0], ["sleeveN", "shoulderN", 0.3, -0.1], ["sleeveF", "shoulderF", 0.3, -0.1]],
+    order: ["backing", "legN", "bootN", "legF", "bootF", "handF", "sleeveF", "coat", "handN", "sleeveN", "neck", "collar", "hair", "ear", "face", "beard"], mouthOn: "beard", colorGroups: CG, outline: ["sleeveF", "handF"], tubesUnder: ["sleeveN", "sleeveF"],
   },
   kneel: {
     jointsPx: { root: [280, 740], chest: [330, 560], neck: [420, 380], head: [430, 330] },
