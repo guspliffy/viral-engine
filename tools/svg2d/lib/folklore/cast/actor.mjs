@@ -19,9 +19,11 @@ const ALIAS = { full: "tq", head: "p1" };
 // one character traced from its sheet: dir = its trace folder (URL), RIG = its rig per view, EXPR = expression -> close-up view
 // look = the identity layer on a traced body (a new villager from a finished body, in all of its poses and keys):
 //   colors: { partPrefix: "#rrggbb" }  recolour, shading kept ("sleeve" = sleeveN/sleeveF/sleeve; "skin" = face, ear*, neck, hand*)
-//   body:   { w, h }  body width / height 0.85..1.15 (the head keeps its size and rides on the scaled neck)
+//   body:   { w, h, hands? }  body width / height 0.85..1.15 (the head keeps its size and rides on the scaled neck; hands scale
+//           uniformly about the wrist by `hands`, default sqrt(w h))
 //   head:   another actor (e.g. drawResi), or { actor, views: { walk: "profile", ... } }: that character's traced head
 //           (every part bound to its head bone) on this body's neck; views maps a view this body has to the donor's
+//           ({ ..., flip: true } mirrors it; it is mirrored by itself when the donor view and this view have opposite rig `facing`)
 export function makeActor({ dir, RIG, EXPR = {}, name = "actor", look = {} }) {
   const fn = (opts = {}) => drawActor(dir, RIG, EXPR, { id: name, ...opts, look: { ...look, ...(opts.look ?? {}) } });
   return Object.assign(fn, { dir, RIG, EXPR });
@@ -124,7 +126,11 @@ function drawActor(dir, RIG, EXPR, { view: v0 = "tq", x = 0, y = 0, H = 120, pos
     if (donor && HP.includes(name)) { if (!donorDone) { o.push(donorHead(donor, look.head.views?.[v] ?? v, R, S, scrHead, H, id, pose, look)); donorDone = true; } continue; }
     const sc = source(T, R, name); if (!sc) continue;
     const S2 = HP.includes(name) ? scrHead : scr;
-    const mv = S.parts[name] ?? ((p) => p), P = (q) => S2(mv(sc.dx ? [q[0] + sc.dx, q[1]] : q));
+    const mv = S.parts[name] ?? ((p) => p), P0 = (q) => mv(sc.dx ? [q[0] + sc.dx, q[1]] : q);
+    // hands under look.body: scaled UNIFORMLY about the wrist by look.body.hands (default sqrt(w h)), not stretched with the body axes
+    const hs = /^hand[NF]?$/.test(name) && (bw !== 1 || bh !== 1) && R.bones["fore" + name.slice(4)] ? (look.body?.hands ?? Math.sqrt(bw * bh)) : 0;
+    const wr = hs ? S.joint("wrist" + name.slice(4), "fore" + name.slice(4)) : null, ws = wr && scr(wr);
+    const P = hs ? (q) => { const m = P0(q); return [ws[0] + flip * (m[0] - wr[0]) * hs * H, ws[1] - (m[1] - wr[1]) * hs * H]; } : (q) => S2(P0(q));
     // outline: a part traced behind another lost its edge line to it (the far arm behind the skirt); a stroked copy under
     // its fills gives it back wherever it comes out from behind
     const ol = R.outline?.includes(name) ? `<g fill="${LINE}" stroke="${LINE}" stroke-width="${f(Math.max(1, 0.022 * H))}" stroke-linejoin="round">` + sc.P.paths.map((p) => `<path d="${pathD(p.d, P)}"/>`).join("") + "</g>" : "";
@@ -144,7 +150,9 @@ function donorHead(D, dv, R, S, scr, H, id, pose, look) {
   const { T: T2, R: R2 } = prep(D.dir, D.RIG, w);
   const pv2 = R2.joints[R2.bones.head[1]], pv = R.joints[R.bones.head[1]], hb = S.bone.head;
   const recol = recolorer(T2, look.colors, R2.colorGroups);
-  const P = (q) => scr(hb([q[0] - pv2[0] + pv[0], q[1] - pv2[1] + pv[1]]));
+  // mirrored donor: when the donor view faces the other way than this view (rig `facing`), or look.head.flip is true
+  const mir = ((R.facing ?? 1) * (R2.facing ?? 1) < 0) !== !!look.head?.flip;
+  const P = (q) => scr(hb([(mir ? pv2[0] - q[0] : q[0] - pv2[0]) + pv[0], q[1] - pv2[1] + pv[1]]));
   let o = "";
   for (const n of headParts(R2)) {
     const part = T2.parts[n]; if (!part) continue;
