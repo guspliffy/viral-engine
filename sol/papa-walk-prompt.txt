@@ -1,0 +1,8 @@
+Same character as the attached model sheet, drawn in exactly the same style: same face, beard, bald head with side hair, olive cardigan with orange buttons and orange stitched hem, cream cuffs, brown trousers, brown boots, dark brown gloves; same clean storybook line and soft cel shading; same proportions (about 5 heads tall, stocky).
+One wide landscape image, plain flat cream background, no text, no labels, no floor line, no shadows.
+Papa's walk cycle in 4 full-body poses side by side, evenly spaced, all the same size, figures not touching or overlapping. Every pose is seen from the SAME angle as the walking pose on the sheet (three-quarter side view, walking toward the right):
+1. CONTACT: front heel just touching down, back leg straight behind on its toe, legs wide apart (like the sheet's walk pose).
+2. DOWN: weight on the front leg, knee slightly bent, body a little lower, back foot lifting off.
+3. PASSING: standing straight on one leg; the other leg passes beside it with the knee bent and lifted, foot off the floor, trousers folding naturally at the knee.
+4. UP: rising on the standing leg, the other leg swinging forward with the knee bent.
+Arms swing opposite to the legs, hands in loose fists. Both hands visible in every pose.
