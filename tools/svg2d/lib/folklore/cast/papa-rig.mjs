@@ -118,7 +118,7 @@ for (const [v, j] of Object.entries(WA)) RIG[v] = {
   jointsPx: { ...j, elbowN: mid(j.shoulderN, j.wristN), elbowF: mid(j.shoulderF, j.wristF) }, bones: WBONES,
   bind: { ...HEAD([...HEADP, "ear"]), neck: "neck", collar: "torso", coat: "torso", legN: "pelvis", legF: "pelvis", bootN: "pelvis", bootF: "pelvis",
     sleeveN: ["armN", "foreN", 0.22], sleeveF: ["armF", "foreF", 0.22], handN: "handN", handF: "handF" },
-  hidden: WHID, order: WORD[v], mouthOn: "beard", colorGroups: CG, outline: ["sleeveF", "handF"], tubesUnder: ["sleeveN", "sleeveF"],
+  hidden: WHID, order: WORD[v], mouthOn: "beard", colorGroups: CG, outline: ["handF"], tubesUnder: ["sleeveN", "sleeveF"],
 };
 // close-ups (the sheet's four expression heads; origin = the beard's tip, y up, crown = 1): the head turns and nods on the neck,
 // the cardigan and shirt stay with the shoulders

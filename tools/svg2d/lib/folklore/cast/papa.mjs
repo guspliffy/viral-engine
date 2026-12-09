@@ -26,8 +26,10 @@ export const drawPapa = makeActor({ dir: new URL("./trace/papa/", import.meta.ur
 // on the floor, and the drawings' own height gives the body bob.
 const cyc = (t) => Math.cos(2 * Math.PI * t);
 const DRAW = ["walkA", "walkB", "walkC", "walkD"];
+// arm swing per phase (0..1 of its end angle): the first drawings keep the panel's own arms, then the swing eases in, peaks at phase 5 and eases out
+const SWING = [0, 0, 0, 0.2, 0.6, 1, 0.8, 0.4];
 export function walkPose(t, extra = {}) {
-  const ph = ((Math.floor((((t % 1) + 1) % 1) * 8 + 1e-6)) % 8), u = (1 - cyc(t)) / 2;
-  return { view: DRAW[ph % 4], ground: true, armN: 52 * u, foreN: 8 * u, armF: -45 * u, foreF: -8 * u, ...extra };
+  const ph = ((Math.floor((((t % 1) + 1) % 1) * 8 + 1e-6)) % 8), u = SWING[ph];
+  return { view: DRAW[ph % 4], ground: true, armN: 26 * u, foreN: 4 * u, armF: -22 * u, foreF: -4 * u, ...extra };
 }
 export const WALK = { stride: 1.9, cycle: 3.8 };   // each phase moves him about 0.48 H (the planted boot goes back that much between drawings)
