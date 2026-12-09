@@ -1,5 +1,5 @@
 // Calum proof sheet: each traced view (C1) with its sheet crop above, then the poses the shots need, posed from the rig.
-//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v3.png (1800 px wide) + calum-proof-v3.small.jpg (1200 px)
+//   node tools/svg2d/lib/folklore/cast/calum-proof.mjs [out.png]   -> /mnt/project-files/base-folklore/kelpie-cast/calum-proof-v4.png (1800 px wide) + calum-proof-v4.small.jpg (1200 px)
 // Limb gate: every pose of ACTS is drawn with the arm / leg logs on and judged with armcheck's and legcheck's judge() (the same code limbgate.mjs runs);
 // a pose with a finding is NOT drawn and is named in the console. Key drawings (sit, clutch, jump, heads) are shown only when their trace file exists
 // and their seeds name a sheet box. The same ACTS feed the real limbgate through a scratch board (see the report).
@@ -38,7 +38,7 @@ export const LIMITS = [   // the bend limits shown on row 3: the biggest the dra
   ["tq", { thighN: 30, shinN: -30 }, "thigh 30, knee 30"],
   ["profile", { armN: 45, foreN: 40 }, "profile arm 45+40"],
   ["profile", { armN: -35 }, "profile arm back 35"],
-  ["back", { thighN: 28, shinN: -35, thighF: -20 }, "back, stride"],
+  ["back", { thighN: -18, shinN: 30, thighF: 8 }, "back, stride (both legs)"],
 ];
 const KEYS = [["sit", "sits, pulling the boot (5)"], ["clutch", "clutch, arm in sleeve (33, 37, 39)"], ["jump", "jump, arms up (16)"]];
 const HEADS = [["p1", "eager"], ["p2", "shout"], ["p3", "strain"], ["p4", "fear"]];   // C1 row 3, the sheet's order; expr names in calum-rig.mjs EXPR
@@ -61,7 +61,7 @@ export function gatePose(view, pose, H = 90) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
-  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v3.png`;
+  const OUT = process.argv[2] || `${DIR}/kelpie-cast/calum-proof-v4.png`;
   mkdirSync(`${DIR}/kelpie-cast`, { recursive: true });
   const sheet = `file://${DIR}/sheets/kelpie/C1-x4.png`;   // 6144 x 4096, linked
   const PAPER = "#faede0", INK = "#6a3b2a", W = 1800;

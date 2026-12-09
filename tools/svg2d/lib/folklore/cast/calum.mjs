@@ -53,6 +53,24 @@ for (const v of ["front", "tq", "profile", "back"]) { const T = loadTraced(DIR, 
       for (const poly of flatten(p.d)) { const q = clipConvex(poly, hull); if (q.length > 2) d.push(["M", ...q[0]], ...q.slice(1).map((r) => ["L", ...r]), ["Z"]); }
       if (d.length) bp.push({ fill: p.fill, d }); } }
   T.parts.backing = { paths: bp }; }
+// Close-up heads (fix 8): the traced coat has tiny holes (paper shows as white specks in eager / shout / strain), and in fear a brown shade patch (#c18c65, lower right)
+// the sheet does not have. The patch is dropped; a backing in the coat's main colour (hull of the coat's points, inset 0.012 H) goes under the coat.
+for (const v of ["p1", "p2", "p3", "p4"]) { if (!existsSync(new URL(`${v}.json.gz`, DIR))) continue; const T = loadTraced(DIR, v), c = T.parts.coat; if (!c || T.parts.backing) continue;
+  if (v === "p4") c.paths = c.paths.filter((p) => { if (p.fill !== "#c18c65") return true; let x0 = 9, y1 = -9; for (const q of p.d) for (let i = 1; i < q.length; i += 2) { x0 = Math.min(x0, q[i]); y1 = Math.max(y1, q[i + 1]); } return !(x0 > 0.15 && y1 < -0.37); });
+  const pts = [], area = {}; for (const p of c.paths) { let a = 0; for (const q of p.d) for (let i = 1; i < q.length; i += 2) { pts.push([q[i], q[i + 1]]); a++; } area[p.fill] = (area[p.fill] ?? 0) + a; }
+  const fill = Object.entries(area).filter(([f]) => lumC(f) > 200).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "#f5ca9a";
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of [...pts].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+  const hull = inset([...lo.slice(0, -1), ...up.slice(0, -1)], 0.012);
+  T.parts.backing = { paths: [{ fill, d: [["M", ...hull[0]], ...hull.slice(1).map((q) => ["L", ...q]), ["Z"]] }] }; T.order = ["backing", ...T.order]; }
+// Front breeches (fix 7): the tracer gave the hem's shadow band under the coat (dark brown, y 0.83-0.95, over both breeches) and a pale speck between the legs to the coat part;
+// the sheet's breeches are plain brown there. Coat paths of the front view wholly below y 0.95: the dark ones take the breeches brown, the pale speck is dropped
+// (dropping the band left paper beside the leg tops).
+{ const T = loadTraced(DIR, "front"), c = T.parts.coat; if (c && !c.__f7) { c.__f7 = true; const keep = [];
+  for (const p of c.paths) { let y1 = -9, y0 = 9; for (const q of p.d) for (let i = 1; i < q.length; i += 2) { y1 = Math.max(y1, q[i + 1]); y0 = Math.min(y0, q[i + 1]); }
+    if (y1 < 0.95 && y0 > 0.8) { if (p.fill === "#f5c897") continue; if (lumC(p.fill) < 100) p.fill = "#704429"; } keep.push(p); }
+  c.paths = keep; } }
 // Neck: a skin patch added behind the traced neck, from its base up into the head, so a nod / look up (the chin leaves the collar) shows skin, not paper.
 for (const v of ["front", "tq", "back", "profile"]) { const T = loadTraced(DIR, v), n = T.parts.neck; if (!n || n.__ext) continue; n.__ext = true;
   let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const area = {};
@@ -60,6 +78,16 @@ for (const v of ["front", "tq", "back", "profile"]) { const T = loadTraced(DIR, 
   const fill = Object.entries(area).sort((a, b) => b[1] - a[1])[0]?.[0]; if (!fill) continue;
   const w = (x1 - x0) * 0.2, X0 = x0 + w, X1 = x1 - w, Y0 = y0 + 0.05, Y1 = y1 + 0.14;
   n.paths.unshift({ fill, d: [["M", X0, Y0], ["L", X1, Y0], ["L", X1, Y1], ["L", X0, Y1], ["Z"]] }); }
+// Ink colour (fix 10): the 4x upscale of the sheet turned its brown outline near-black (rgb 7,5,3; the sheet's own line is about rgb 54,33,16). Every warm dark fill of
+// the traces (lines, eye / brow / mouth ink, hat ribs) is blended up to the sheet's brown (full brown at luminance 14, the traced value back at 75); cool dark teal
+// (the hat's shade) is left alone. The same brown is the line colour of the blink / mouth strokes (T.line).
+const INK = [56, 33, 16];
+const inkFix = (f) => { const n = parseInt(f.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, l = 0.299 * r + 0.587 * g + 0.114 * b;
+  if (l >= 75 || r < g - 2 || r < b) return f; const w = Math.min(1, Math.max(0, (l - 14) / 61)), c = [r, g, b].map((v, i) => Math.round(INK[i] * (1 - w) + v * w));
+  return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join(""); };
+for (const v of ["front", "tq", "profile", "back", "sit", "clutch", "jump", "p1", "p2", "p3", "p4"]) { if (!existsSync(new URL(`${v}.json.gz`, DIR))) continue; const T = loadTraced(DIR, v); if (T.__ink) continue; T.__ink = true;
+  T.line = "#" + INK.map((x) => x.toString(16).padStart(2, "0")).join("");
+  for (const P of Object.values(T.parts)) for (const p of P.paths) p.fill = inkFix(p.fill); }
 const cache = {};
 // RIG: the measured turnaround rigs, plus a key rig for any other view that has a trace file
 const RIG = new Proxy(RIG0, {
