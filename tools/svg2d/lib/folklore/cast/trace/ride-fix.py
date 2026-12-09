@@ -32,4 +32,11 @@ for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)
         edge = lambda xa, xb: f"M{xa-w} {yt}L{xa+w} {yt}L{xb+w} {yb}L{xb-w} {yb}Z"
         d['parts']['legF']['paths'] = [{'fill': '#603e2a', 'd': poly}, {'fill': d['line'], 'd': edge(xa0, xb0)}, {'fill': d['line'], 'd': edge(xa1, xb1)}] + d['parts']['legF']['paths']
         d['_patched'] = True
+    if v == 'push' and 'legF' in d['parts']:   # 4. push: the belly's wool (the sheet's #8d723d jumper shade) was traced into legF: it showed as an olive patch on the recoloured chest. Moved under the jumper's own paths.
+        import colorsys
+        def wool(q):
+            r, g, b = [int(q['fill'][i:i+2], 16) / 255 for i in (1, 3, 5)]; h, l, sa = colorsys.rgb_to_hls(r, g, b); return 33 <= h * 360 <= 52 and sa > .3 and .3 < l < .55
+        mv = [q for q in d['parts']['legF']['paths'] if wool(q)]
+        if mv:
+            d['parts']['legF']['paths'] = [q for q in d['parts']['legF']['paths'] if not wool(q)]; d['parts']['jumper']['paths'] = mv + d['parts']['jumper']['paths']; print('push: moved', len(mv), 'wool paths legF -> jumper')
     json.dump(d, gzip.open(f, 'wt'), separators=(',', ':')); tot += drop; print(v, 'dropped', drop)
