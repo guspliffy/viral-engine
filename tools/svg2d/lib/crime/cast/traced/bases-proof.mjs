@@ -1,19 +1,21 @@
 // Crime bases proof sheet: the lean + compact base bodies, traced from the bases sheet and rigged (lean.mjs, compact.mjs).
 //   node tools/svg2d/lib/crime/cast/traced/bases-proof.mjs [out.png]   -> /mnt/project-files/videos/old-cartoon/crime-base/bases-traced.png (+ a 1600 px jpg)
+//   and the ACTION KEYS page next to it: bases-keys.png (+ 1600 px jpg): every key, the panel crop above and the coded key below at the same scale, the walk
+//   phases + a planted stride, head swaps on 4 keys. [--keys-only] skips the turnaround page.
 // Rows: 1 turnaround (the sheet above, the coded body below, same scale, lean left / compact right) | 2 rig poses (lean, compact) | 3 look demo
 // (look.body w 0.85 / 1.15 and h 0.9 / 1.1, recolour via look.colors, head swap: lean + the Talker's traced head, compact + the Teller's).
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { drawLean, talkerHead, tellerHead } from "./lean.mjs";
-import { drawCompact } from "./compact.mjs";
+import { drawLean, talkerHead, tellerHead, walkPose as walkL } from "./lean.mjs";
+import { drawCompact, walkPose as walkC } from "./compact.mjs";
 import { loadTraced } from "../../../folklore/cast/traced.mjs";
 import { headSkin } from "../heads.mjs";
 const require = createRequire("/home/user/viral-engine/x.js");
 const { chromium } = require("playwright");
 
-const OUT = process.argv[2] || "/mnt/project-files/videos/old-cartoon/crime-base/bases-traced.png";
+const OUT = process.argv.slice(2).find((a) => !a.startsWith("--")) || "/mnt/project-files/videos/old-cartoon/crime-base/bases-traced.png";
 const SHEET = "file:///mnt/project-files/base-crime/sheets/ref-C-bases-x4.png";   // linked, not inlined (the x4 sheet is large)
 const BASES = {
   lean: { draw: drawLean, dir: new URL("../trace/lean/", import.meta.url), cfg: JSON.parse(readFileSync(new URL("../trace/lean-seeds.json", import.meta.url))) },
@@ -94,15 +96,78 @@ for (const [name, B] of Object.entries(BASES)) {
   Y = fy + 40;
 }
 
-const Ht = Math.ceil(Y + 10);
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
-const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: W, height: Ht } });
-const tmp = mkdtempSync(`${tmpdir()}/bases-proof-`) + "/p.html";
-writeFileSync(tmp, `<body style="margin:0">${svg}</body>`);
-await pg.goto("file://" + tmp, { waitUntil: "load" });
-await pg.waitForTimeout(800);
-mkdirSync(new URL(".", `file://${OUT}`).pathname, { recursive: true });
-await pg.screenshot({ path: OUT });
+const KEYS_ONLY = process.argv.includes("--keys-only");
+const b = await chromium.launch();
+async function shoot(g, W, Ht, out) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}"><rect width="${W}" height="${Ht}" fill="${PAPER}"/>${g}</svg>`;
+  const pg = await b.newPage({ viewport: { width: W, height: Ht } });
+  const tmp = mkdtempSync(`${tmpdir()}/bases-proof-`) + "/p.html";
+  writeFileSync(tmp, `<body style="margin:0">${svg}</body>`);
+  await pg.goto("file://" + tmp, { waitUntil: "load" });
+  await pg.waitForTimeout(1200);
+  mkdirSync(new URL(".", `file://${out}`).pathname, { recursive: true });
+  await pg.screenshot({ path: out });
+  await pg.close();
+  execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGB'); w,h=im.size; im.resize((1600,round(h*1600/w)),Image.LANCZOS).save(sys.argv[2],quality=90)", out, out.replace(/\.png$/, "-1600.jpg")]);
+  console.log("wrote", out, W + "x" + Ht);
+}
+if (!KEYS_ONLY) await shoot(g, W, Math.ceil(Y + 10), OUT);
+
+// ---- page 2: the action keys ----
+{
+  const KS = 0.2;   // screen px per x4 crop px: the panel crop and the coded key share it (H px = Hpx x KS)
+  const KROWS = [
+    ["Lean actions (lean-actions-notie.png): stair rail, umbrella, two-hand box carry, envelope give. Set pieces (stair, rail) are the scene's, not drawn.", [["lean", "stair"], ["lean", "umbrella"], ["lean", "carry"], ["lean", "give"]]],
+    ["Compact actions (compact-actions.png): kneel low reach (folder), desk rest sit, envelope take (faces left). Shelf, chair, desk and the giver's hand are the scene's.", [["compact", "kneel"], ["compact", "desk"], ["compact", "take"]]],
+    ["Lean walk (lean-walk.png): contact, down, passing, up", [["lean", "walk1"], ["lean", "walk2"], ["lean", "walk3"], ["lean", "walk4"]]],
+    ["Compact walk (compact-walk.png): contact, down, passing, up", [["compact", "walk1"], ["compact", "walk2"], ["compact", "walk3"], ["compact", "walk4"]]],
+  ];
+  let kg = "", KY = 0;
+  const DRAW = { lean: drawLean, compact: drawCompact };
+  const cell = (who, v, X, Y0, extra = {}) => {   // returns [svg, width, height]
+    const cfg = JSON.parse(readFileSync(new URL(`../trace/${who}/cfg/${v}.json`, import.meta.url))).views[v], T = loadTraced(BASES[who].dir, v);
+    const w = cfg.box[2] * 4 * KS, h = cfg.box[3] * 4 * KS, id = `${who}${v}${extra.tag ?? ""}`;
+    const top = `<image href="file:///mnt/project-files/base-crime/sheets/${who}-${v}-x4.png" x="${X}" y="${Y0}" width="${w}" height="${h}"/>`;
+    const Y1 = Y0 + h + 8, fy = Y1 + T.origin[1] * KS, ox = X + T.origin[0] * KS;
+    const bot = `<rect x="${X}" y="${Y1}" width="${w}" height="${h}" fill="none" stroke="#e8cfae" stroke-width="1"/><line x1="${X}" x2="${X + w}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>` +
+      DRAW[who]({ view: extra.view ?? v, x: ox, y: fy, H: T.Hpx * KS, pose: extra.pose ?? {}, look: extra.look ?? {}, id: "k" + id });
+    return [top + bot, w, 2 * h + 8];
+  };
+  for (const [title, list] of KROWS) {
+    kg += label(title, 30, KY + 30, 22); KY += 44;
+    let X = 30, hmax = 0;
+    for (const [who, v] of list) { const [s_, w, h] = cell(who, v, X, KY); kg += s_ + label(`${who} ${v}`, X, KY - 4, 15); X += w + 30; hmax = Math.max(hmax, h); }
+    KY += hmax + 30; kg += rule(KY - 14);
+  }
+  // planted stride: the four drawings one under the other at their true world x (walkPose(t) with the figure moving step * t * H); the red dot = the planted heel /
+  // toe of each drawing, the dashed line is the same world x: the dots sit on it, so a held drawing does not slide
+  kg += label("Stride (walkPose): the 4 drawings at their true world x, one stride step (t 0 -> 1). Dot = the planted heel (toe in the up drawing), dashed line = its world x.", 30, KY + 30, 22); KY += 44;
+  const SH = 34, ROWH = SH * 7.9;
+  let SX = 40, SYmax = 0;
+  for (const [who, walk] of [["lean", walkL], ["compact", walkC]]) {
+    const D = DRAW[who], x0 = SX + 2.4 * SH, step = walk.step, wc = [0, ...walk.cuts, 1];
+    const line = x0 + walk.planted.walk1 * SH;
+    kg += label(`${who}: step ${walk.step} H, drawings change at phase ${walk.cuts.map((c) => c.toFixed(2)).join(" / ")}`, SX, KY + 4, 17);
+    ["walk1", "walk2", "walk3", "walk4"].forEach((v, k) => {
+      const t = k === 0 ? 0 : (wc[k] + wc[k + 1]) / 2, wp = walk(t), fy = KY + 30 + (k + 1) * ROWH;
+      kg += `<line x1="${SX}" x2="${SX + 1100}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1"/>` +
+        D({ view: "walk1", x: x0 + step * t * SH, y: fy, H: SH, pose: { ground: true, view: wp.view, at: wp.at }, id: `st${who}${k}` }) +
+        `<line x1="${line}" x2="${line}" y1="${fy - 7 * SH}" y2="${fy + 6}" stroke="#c0392b" stroke-width="1" stroke-dasharray="4 3"/><circle cx="${line}" cy="${fy}" r="3.5" fill="#c0392b"/>` + label(`${v}  t ${t.toFixed(2)}`, SX, fy - 7 * SH + 14, 14);
+    });
+    SX += 1200; SYmax = 30 + 4 * ROWH + 20;
+  }
+  const SFY = KY + SYmax - 60;
+  KY = SFY + 60; kg += rule(KY - 14);
+  // head swaps: the bald head is one part on the head bone, look.head puts another traced head on any key
+  kg += label("Head swaps on keys (look.head): Talker on the lean umbrella walk and walk1, Teller on the compact kneel and desk", 30, KY + 30, 22); KY += 44;
+  { let X = 30, hmax = 0;
+    for (const [who, v, hd, who2] of [["lean", "umbrella", talkerHead, "talker"], ["lean", "walk1", talkerHead, "talker"], ["compact", "kneel", tellerHead, "teller"], ["compact", "desk", tellerHead, "teller"]]) {
+      const cfg = JSON.parse(readFileSync(new URL(`../trace/${who}/cfg/${v}.json`, import.meta.url))).views[v], T = loadTraced(BASES[who].dir, v);
+      const w = cfg.box[2] * 4 * KS, h = cfg.box[3] * 4 * KS, fy = KY + h * 0 + T.origin[1] * KS;
+      kg += `<line x1="${X}" x2="${X + w}" y1="${fy}" y2="${fy}" stroke="#d8b894" stroke-width="1.5"/>` + DRAW[who]({ view: v, x: X + T.origin[0] * KS, y: fy, H: T.Hpx * KS, look: { head: hd, colors: { skin: headSkin(who2) } }, id: `hs${who}${v}` }) + label(`${who} ${v} + ${who2} head`, X, KY - 2, 15);
+      X += w + 30; hmax = Math.max(hmax, h);
+    }
+    KY += hmax + 20; }
+  await shoot(kg, 2400, Math.ceil(KY + 10), OUT.replace(/bases-traced\.png$/, "bases-keys.png").replace(/^(?!.*bases-keys)(.*)\.png$/, "$1-keys.png"));
+}
 await b.close();
-execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGB'); w,h=im.size; im.resize((1600,round(h*1600/w)),Image.LANCZOS).save(sys.argv[2],quality=90)", OUT, OUT.replace(/\.png$/, "-1600.jpg")]);
-console.log("wrote", OUT, W + "x" + Ht);

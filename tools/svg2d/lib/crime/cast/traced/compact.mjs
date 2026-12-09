@@ -12,9 +12,17 @@
 //     look   the identity layer (actor.mjs): colors: { vest, sleeve, collar (shirt), leg (trousers + belt), boot, skin },
 //            body: { w, h } 0.85..1.15 / 0.9..1.1 (the head keeps its size), head: another actor (talkerHead / tellerHead from lean.mjs, or any traced actor)
 //   parts: vest, sleeveN/F, handN/F, collar (shirt), belt, neck, face (bald head), ear (earN/earF front + back), legN/legF, bootN/bootF
-//   ACTION KEYS: none yet (the six base actions and the 4-key walks come as Codex panels, traced as more views in compact-rig.mjs with these part names).
+//   ACTION KEYS (view names, from the Codex panels compact-actions / compact-walk; set pieces are NOT drawn, the scene supplies them):
+//     "kneel"  kneeling low, far hand putting a folder on a shelf board, near hand on the knee (part "folder" rides on handF; anchors: shelf board + post, floor, grip)
+//     "desk"   seated at a desk, far hand resting on the desk top, near hand on the thigh (anchors: desk top, hand rest point, chair seat + back, floor)
+//     "take"   standing, taking an envelope, facing screen-LEFT (part "envelope" rides on handF; anchors: grip, freeEnd = the end the giver holds)
+//     "walk1".."walk4"  one stride in profile, facing right: contact, down, passing, up (one drawing per phase: walkPose(t), see lean.mjs for pose, x and plant)
+//   Every key keeps the bald head on the head bone: look.head (talkerHead / tellerHead) works on all of them.
+//   keyAnchors(view) -> { origin, Hpx, joints, anchors } with every point in H from the figure origin (x right, y up), as for drawLean.
 import { makeActor } from "../../../folklore/cast/actor.mjs";
 import { RIG, EXPR } from "./compact-rig.mjs";
 export { EXPR };
-export { talkerHead, tellerHead } from "./lean.mjs";
+import { keyInfo, makeWalk } from "./lean.mjs";
+export { talkerHead, tellerHead, keyInfo } from "./lean.mjs";
 export const drawCompact = makeActor({ dir: new URL("../trace/compact/", import.meta.url), RIG, EXPR, name: "compact" });
+export const walkPose = makeWalk(drawCompact, { walk1: "heelN", walk2: "heelN", walk3: "heelN", walk4: "toeN" });
