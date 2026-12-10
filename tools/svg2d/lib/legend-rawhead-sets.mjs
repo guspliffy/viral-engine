@@ -134,7 +134,7 @@ const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2],
 function face(LK, c, P3, fill, o = {}) {
   const q = c.poly(P3, o.zn ?? 4); if (q.length < 3) return "";
   const d = D(q), op = o.alpha != null && o.alpha < 1 ? ` opacity="${n(o.alpha)}"` : ""; let s;
-  if (o.np) { const cid = uid("c"); s = `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"${op}/><g clip-path="url(#${cid})"${op}>${LK.patches(bbox(q), o.cols ?? [o.tone ?? fill], o.seed ?? 1, o.np, o.pa ?? 0.3)}${o.in ?? ""}</g>`; }
+  if (o.np || o.in) { const cid = uid("c"); s = `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"${op}/><g clip-path="url(#${cid})"${op}>${o.np ? LK.patches(bbox(q), o.cols ?? [o.tone ?? fill], o.seed ?? 1, o.np, o.pa ?? 0.3) : ""}${o.in ?? ""}</g>`; }
   else s = `<path d="${d}" fill="${fill}"${op}/>`;
   if (o.sw) s += LK.ink(d, o.sw, 11 + INKN++, 1, INK_C);
   if (o.ink) s += `<path d="${d}" fill="none" stroke="${o.line ?? LK.INK}" stroke-width="${n(o.ink)}" stroke-linejoin="round" opacity="${o.inkA ?? 0.6}"/>`;
@@ -166,22 +166,27 @@ const wq = (w, u0, u1, v0, v1) => { const f = WALLS[w][0]; return [f(u0, v0), f(
 function wallPaint(LK, c, w, st, M) {
   const [f, L] = WALLS[w], seed = { N: 11, S: 23, W: 37, E: 51 }[w] + (st.seed ?? 1);
   const k = { N: 0.35, S: 0.4, W: 0.05, E: 0.2 }[w];
-  let s = face(LK, c, wq(w, 0, L, 0, 225), shade(LK, M.wash, M.washT, k), { np: 5, cols: [M.washT, M.wash], seed, pa: 0.28 });
+  let s = face(LK, c, wq(w, 0, L, 0, 225), shade(LK, M.wash, M.washT, k), { np: 3, cols: [M.washT, M.wash], seed, pa: 0.26, sw: 6 });
   // brush sweeps (3 tones): long soft quads
   for (let i = 0; i < 9; i++) { const u = hash(seed + i * 5) * (L - 90), v = 20 + hash(seed + i * 5 + 1) * 170, ww = 50 + hash(seed + i * 5 + 2) * 80, hh = 14 + hash(seed + i * 5 + 3) * 22, sk = jit(seed + i, 12);
     s += face(LK, c, [f(u, v), f(u + ww, v + sk), f(u + ww, v + sk + hh), f(u, v + hh)], i % 3 === 0 ? M.wash : M.washT, { alpha: 0.22 }); }
-  // flaked patches where rubble shows (5-7 per wall): hand-cut blob + 3-5 stones
-  const cnt = 5 + Math.floor(hash(seed) * 3);
+  // flaked whitewash over rubble (T-X8): a hand-cut flake edge, 5-9 rounded stones 22-40 cm, 3 cm joints, 4 px ink, stones within 15 % of the wash
+  const cnt = 4 + Math.floor(hash(seed) * 2), jointC = shade(LK, M.wash, M.soot, 0.15), stoneA = shade(LK, M.wash, M.rubble, 0.15), stoneB = shade(LK, M.wash, "#ffffff", 0.1);
   for (let i = 0; i < cnt; i++) {
-    const u = 30 + hash(seed + 100 + i * 7) * (L - 100), v = 25 + hash(seed + 101 + i * 7) * 150, rw = 22 + hash(seed + 102 + i * 7) * 30, rh = 16 + hash(seed + 103 + i * 7) * 24;
-    const pts = Array.from({ length: 10 }, (_, j) => { const a = j / 10 * Math.PI * 2, r = 1 + jit(seed + i * 29 + j, 0.22); return f(u + Math.cos(a) * rw * r, v + Math.sin(a) * rh * r); });
-    s += face(LK, c, pts, M.rubble, { ink: 1.2, line: M.soot, inkA: 0.35 });
-    for (let j = 0; j < 4; j++) { const su = u + jit(seed + i * 13 + j, rw * 0.5), sv = v + jit(seed + i * 13 + j + 50, rh * 0.5), sw = 11 + hash(seed + i + j) * 9, sh = 8 + hash(seed + i + j + 7) * 6;
-      s += face(LK, c, [f(su - sw, sv - sh), f(su + sw, sv - sh * 0.8), f(su + sw * 0.9, sv + sh), f(su - sw, sv + sh * 0.9)], j % 2 ? M.rubble : shade(LK, M.rubble, M.soot, 0.3), { ink: 1.1, line: M.soot, inkA: 0.5 }); }
+    const hs = (k) => hash(seed + 100 + i * 7 + k), rows = hs(4) > 0.5 ? 3 : 2, Wp = 96 + hs(0) * 24, hr = 25 + hs(1) * 4, Hp = rows * hr;
+    const u0 = 25 + hs(2) * Math.max(1, L - Wp - 50), v0 = 32 + hs(3) * Math.max(1, 190 - Hp - 32);
+    const rim = [], per = 14; for (let k = 0; k < 4; k++) { const [ax, ay, bx, by] = [[u0, v0, u0 + Wp, v0], [u0 + Wp, v0, u0 + Wp, v0 + Hp], [u0 + Wp, v0 + Hp, u0, v0 + Hp], [u0, v0 + Hp, u0, v0]][k], m = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / per));
+      for (let j = 0; j < m; j++) { const t = j / m; rim.push(f(lerp(ax, bx, t) + jit(seed + i * 41 + k * 9 + j, 3), lerp(ay, by, t) + jit(seed + i * 41 + k * 9 + j + 70, 3))); } }
+    let st9 = "", cntS = 0;
+    for (let r = 0; r < rows && cntS < 9; r++) { let x = u0 - 3 + jit(seed + i * 17 + r, 5); const y0 = v0 + r * hr, y1 = y0 + hr;
+      for (let k = 0; x < u0 + Wp && cntS < 9; k++) { const sw_ = 22 + hash(seed + i * 23 + r * 5 + k) * 18, x0 = x + 1.5, x1 = x + sw_ - 1.5, ya = y0 + 1.5, yb = y1 - 1.5, rc = Math.min(x1 - x0, yb - ya) * 0.3;
+        const pts = [[x0 + rc, ya], [x1 - rc, ya], [x1, ya + rc], [x1, yb - rc], [x1 - rc, yb], [x0 + rc, yb], [x0, yb - rc], [x0, ya + rc]].map(([a, b2], q) => f(a + jit(seed + i * 61 + r * 13 + k * 3 + q, 0.8), b2 + jit(seed + i * 61 + r * 13 + k * 3 + q + 40, 0.8)));
+        st9 += face(LK, c, pts, (r + k + i) % 2 ? stoneA : stoneB, { sw: 4 }); x += sw_; cntS++; } }
+    s += face(LK, c, rim, jointC, { sw: 4, in: st9 });
   }
   s += face(LK, c, wq(w, 0, L, 0, 30), M.washT, { alpha: 0.5 });   // damp tide
   s += ln(c, f(0, 30), f(L, 30), M.washT, 3, 1.5, 0.5);
-  if (w === "E") for (let i = 0; i < 4; i++) { const u = 110 + i * 45, v = 110 + i * 22; s += face(LK, c, Array.from({ length: 10 }, (_, j) => { const a = j / 10 * 6.283, r = 1 + jit(i * 9 + j, 0.2); return f(u + Math.cos(a) * 70 * r, v + 85 + Math.sin(a) * 60 * r); }), M.soot, { alpha: 0.22 }); }
+  if (w === "E") for (let i = 0; i < 4; i++) { const u = 210, rw = 62 - i * 11, hh = 120 - i * 10, v = 112 + i * 14; s += face(LK, c, Array.from({ length: 12 }, (_, j) => { const a = j / 12 * 6.283, r = 1 + jit(i * 9 + j, 0.14); return f(u + Math.cos(a) * rw * r + Math.sin(a) * i * 3, v + 85 + Math.sin(a) * hh * 0.5 * r); }), M.soot, { alpha: 0.2 + i * 0.07 }); }   // smoke-dark above the hearth
   if (w === "N") for (let i = 0; i < 3; i++) s += face(LK, c, Array.from({ length: 10 }, (_, j) => { const a = j / 10 * 6.283, r = 1 + jit(i * 9 + j + 5, 0.2); return f(300 + i * 40 + Math.cos(a) * 60 * r, 205 + Math.sin(a) * 28 * r); }), M.soot, { alpha: 0.22 });
   return s;
 }
