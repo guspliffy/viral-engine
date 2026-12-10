@@ -107,14 +107,14 @@ export const VIEWS = {
 // every shot: view + its own push / drift / crack (t = start seconds, posted speed)
 const S_ = (view, t, o = {}) => ({ view, t, ...o });
 export const SHOTS = {
-  1: S_("frame0", 0.0, { push: [1020, 1100], crack: 1, swing: 0.15 }), 2: S_("crackClose", 2.6), 3: S_("floorHeel", 5.3), 4: S_("slitPeek", 9.0, { push: null }),
+  1: S_("frame0", 0.0, { push: [1020, 1100], crack: 1, swing: 0.15 }), 2: S_("crackClose", 2.6), 3: S_("floorHeel", 5.3, { C: [205, 205, 48], yaw: -64, pitch: 26, push: [1000, 1080] }), 4: S_("slitPeek", 9.0, { push: null }),
   5: S_("eveJug", 11.4, { push: null, crack: 0.1 }), 6: S_("eveKneel", 16.4, { crack: 0.15 }), 7: S_("slitOut", 20.3, { crack: 0.2 }),
   8: S_("catLie", 22.0, { crack: 0.2 }), 9: S_("granLook", 24.0, { push: [1100, 1250], crack: 0.3 }), 10: S_("granLook", 27.2, { push: [1250, 1350], crack: 0.3 }),
   11: S_("bedSide", 30.7, { crack: 0.35 }), 12: S_("bedToDoor", 35.6, { crack: 0.35 }), 13: S_("bedClose", 36.6, { crack: 0.35 }),
   14: S_("bedSide", 40.6, { push: [1500, 1500], drift: null, crack: 0.35 }), "15a": S_("stoolInsert", 41.9, { crack: 0.35 }), "15b": S_("roomNW", 43.1, { push: null, crack: 0.35 }),
   16: S_("roomNW", 45.6, { push: [850, 1000], crack: 0.45 }), 17: S_("crackClose", 47.6, { push: [1500, 1650] }), 18: S_("bedSit", 49.8, { crack: 0.55 }),
-  19: S_("frame0", 52.4, { push: [1020, 1095], crack: 1, swing: 0.15 }), 20: S_("ankle", 53.9), 21: S_("clingDown", 55.1), 22: S_("landingUp", 56.4, { push: null }),
-  23: S_("landingUp", 60.4, { push: [1000, 1250] }), 24: S_("granClose", 64.7), 25: S_("ankle", 68.3, { push: [1500, 1500] }),
+  19: S_("frame0", 52.4, { push: [1020, 1095], crack: 1, swing: 0.15 }), 20: S_("ankle", 53.9, { C: [140, 150, 128], yaw: -57, pitch: 2, push: [1500, 1600] }), 21: S_("clingDown", 55.1, { C: [140, 150, 128], yaw: -48, pitch: -5, push: [2250, 2350] }), 22: S_("landingUp", 56.4, { push: null }),
+  23: S_("landingUp", 60.4, { push: [1000, 1250] }), 24: S_("granClose", 64.7), 25: S_("ankle", 68.3, { C: [140, 150, 128], yaw: -57, pitch: 5, push: [1500, 1500] }),
   26: S_("crackUp", 70.6, { push: null, crack: 0.55 }), 27: S_("chairMorn", 72.1, { crack: 0 }), 28: S_("shawlStairs", 74.8, { crack: 0 }),
   29: S_("floorTom", 79.4, { crack: 0 }), 30: S_("earDoor", 81.6, { crack: 0.05 }),
 };

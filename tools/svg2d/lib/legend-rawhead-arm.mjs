@@ -278,7 +278,7 @@ const out = (back, front, ps, px, nails, g = 0) => ({ back, front, S: ps.S, E: p
 
 // ---------------------------------------------------------------- shot 3: under the door, along the floor toward the stair foot
 function underPose(t, target) {
-  const X0 = [target.exit ?? 270, 83], R = target.reach ?? 80, uf = n2([-0.93, 0.36]), uh = n2([-0.99, 0.12]), step = (R - 2) / 3, c0 = 0.8, cyc = 26 * FR;
+  const X0 = [target.exit ?? 270, 83], R = target.reach ?? 80, uf = n2([-0.45, 0.89]), uh = n2([-0.5, 0.87]), step = (R - 2) / 3, c0 = 0.8, cyc = 26 * FR;
   let r = lerp(-5, 2, sm(seg(t, 0.2, 0.2 + 8 * FR))), curl = [0, 0, 0], dig = 0;
   const st = (k) => sm(seg(t, 0.2 + k * FR, 0.2 + (k + 8) * FR)); curl = [0.5 * (1 - st(8)), 0, 0.5 * (1 - st(4))];
   const tap = (k) => Math.sin(Math.PI * seg(t, 0.2 + (k + 8) * FR, 0.2 + (k + 12) * FR)); let up = [tap(8), tap(0), tap(4)].map((v) => 0.5 * v);
@@ -296,7 +296,7 @@ function underBeat(LK, c, t, target, only) {
   // scratches: 3 pale lines per pull, from where the nails dug in to where they are (they stay)
   let scr = "";
   for (let i = 0; i < 3; i++) { const t0 = 0.8 + i * 26 * FR + 16 * FR; if (t <= t0) break; const h0 = handOf(t0).H, h1 = handOf(Math.min(t, t0 + 6 * FR)).H;
-    for (let j = 0; j < 3; j++) { const a = c.project([h0.parts[j].N[5][0], h0.parts[j].N[5][1], 0]), b = c.project([h1.parts[j].N[5][0], h1.parts[j].N[5][1], 0]); scr += `<path d="M${pt([a.x, a.y])}L${pt([b.x, b.y])}" stroke="${pal.scratch}" stroke-width="${F2(Math.max(1.2, 0.28 * a.s))}" stroke-linecap="round" opacity="0.3" fill="none"/>`; } }
+    for (let j = 0; j < 3; j++) { const a = c.project([h0.parts[j].N[5][0], h0.parts[j].N[5][1], 0]), b = c.project([h1.parts[j].N[5][0], h1.parts[j].N[5][1], 0]); scr += `<path d="M${pt([a.x, a.y])}L${pt([b.x, b.y])}" stroke="${pal.scratch}" stroke-width="${F2(Math.max(3, 0.42 * a.s))}" stroke-linecap="round" opacity="0.55" fill="none"/>`; } }
   const L = H.parts.map((q) => lobeSvg(c, q, pal, { shadow: [-0.5, 0.8] })).sort((x, y) => y.z - x.z);
   const body = A.ink + L.map((x) => x.ink).join("") + pm.ink + A.s + pm.s + L.map((x) => x.s).join("");
   const id = uid("u"), clip = c.poly([[60, 83, 0], [250, 83, 0], [250, 83, 4], [298, 83, 4], [298, 83, 0], [470, 83, 0], [470, 420, -300], [60, 420, -300]], 2);
