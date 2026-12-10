@@ -27,14 +27,14 @@ const TM = tom("tom"), KT = actor(TM, { dir: 1 });
 const KN = KT.kneel(5), HOLD = KN.at(2.0);               // kneel hold (lead-in 0.45 + down 1.2 + a little): the rest pose of the pose below
 const YB = HOLD.Y;                                       // body screen yaw (35: faces screen right)
 const HEAD_YAW = 15, DUR = T_END - T30;
-const EAR = [294, 85, 70], HEADC = [282, 91, 70], PALM = [289, 83, 50], STUB = [326, 112, 0];   // fix1: head 9 cm further west (the face clears the crack), palm low and near the body (flat on the planks, no raised arm)   // world cm: ear on the leaf, head centre, left palm, candle stub
+const EAR = [294, 85, 70], HEADC = [278, 91, 70], PALM = [294, 83, 40], STUB = [326, 112, 0];   // fix1: head 9 cm further west (the face clears the crack), palm low and near the body (flat on the planks, no raised arm)   // world cm: ear on the leaf, head centre, left palm, candle stub
 
 // ---------------------------------------------------------------- cameras (board time)
 const CAM_A = (t) => RS.cam("floorTom", seg(t, T30, T_CUT), { pitch: -8, push: [1060, 1120] });
 const E_VIEW = RS.VIEWS.earDoor;
-const CRACK_X = 298.9;   // fix1: slit centre; 30b camera looks square at the door from 69 cm, Tom's whole face stays left of the crack at y >= 690, push 16 -> 19 px/cm over the whole shot (never frozen)
+const CRACK_X = 299.2;   // fix1: slit centre; 30b camera looks square at the door from 69 cm, Tom's whole face stays left of the crack at y >= 690, push 16 -> 19 px/cm over the whole shot (never frozen)
 const CAM_B = (t) => {
-  const p = seg(t, T_CUT, T_END), s = lerp(16, 19, p), base = { ...E_VIEW, C: [282, 160, 70], yaw: -90, pitch: 0, F: s * 69, push: null, drift: null };
+  const p = seg(t, T_CUT, T_END), s = lerp(16, 19, p), base = { ...E_VIEW, C: [278, 160, 70], yaw: -90, pitch: 0, F: s * 69, push: null, drift: null };
   const h = RS.cam(base, 0).project(HEADC);
   return RS.cam({ ...base, cx: 540 + lerp(330, 305, p) - h.x, cy: 960 + lerp(905, 945, p) - h.y }, 0);
 };
@@ -66,7 +66,7 @@ function tomLayer(c, t, X) {
   pose.expr = t >= 93.1 ? { state: "calm", look: 0.6, blink: 1 } : { state: "talk", talk: 0, look: 0.7, up: -0.1, blink: Math.min(1, blink) };
   pose.breath = t < T_CUT ? 0.5 + 0.5 * Math.sin((t - T30) * 2 * Math.PI * 0.3) : cl(0.35 + 0.15 * Math.sin((t - T30) * 2 * Math.PI * 0.3) + 0.6 * hum(t));   // 30b: one breath per hum note
   const A = { x: at.x, y: at.y, k: at.k, yaw: st.Y, on: "floor" };
-  const s = drawPerson(TM, pose, A);
+  let s = drawPerson(TM, pose, A);
   const R = TM.fig.solve(pose, A);
   if (R.head.x > -200 && R.head.x < 1280 && R.head.y > 650) X.face(R.head.x, R.head.y, 0.55 * at.k);
   if (t >= T_CUT) {   // warm faint glow from the crack on the cheek and ear side, breathing with the notes
@@ -94,11 +94,11 @@ function fog(c, t) {
 
 // THE SLIT (local overlay: the set's leaf has no real gap seen head-on). 0.7 cm wide (crack 0.05) on the leaf's free edge, x 297.3..298.0 on the front plane;
 // dark inside, a faint warm breath of candle light along its edges and in its depth, pulsing on each hum note. Drawn only once the camera nears it.
-const SLIT = { x0: 297.4, x1: 300.4, y: 83.0, z0: 4, z1: 104 };   // fix1: 3 cm wide so the nail inside reads
+const SLIT = { x0: 297.0, x1: 301.5, y: 83.0, z0: 4, z1: 104 };   // fix1: 4.5 cm wide so the nail inside reads
 function slit(c, t, a) {
   if (a < 0.01) return "";
   const D = (q) => "M" + q.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("L") + "Z", Q = (x0, x1, z0, z1, y = SLIT.y) => c.poly([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], 0.5);
-  const q = Q(SLIT.x0, SLIT.x1, SLIT.z0, SLIT.z1), warm = 0.3 + 0.5 * hum(t) + (t >= T_PUSH ? 0.06 * Math.sin((t - T_PUSH) * 4.6) : 0);
+  const q = Q(SLIT.x0, SLIT.x1, SLIT.z0, SLIT.z1), warm = 0.6 + 0.4 * hum(t) + (t >= T_PUSH ? 0.06 * Math.sin((t - T_PUSH) * 4.6) : 0);
   const mid = c.project([(SLIT.x0 + SLIT.x1) / 2, SLIT.y, 62]), sw = Math.max(1.5, 0.035 * mid.s);
   const L = c.poly([[SLIT.x0, SLIT.y, SLIT.z0], [SLIT.x0, SLIT.y, SLIT.z1]], 0.5);
   let g = `<path d="${D(q)}" fill="#08040d"/>`;
@@ -113,14 +113,13 @@ function slit(c, t, a) {
 // fix1: inside the crack at z 74 a thin shelf edge catches the warm light; on it rests one long grey hooked nail (2.6 cm, tip hooked up at the left), fades in 92.8-93.5
 function nail(c, t) {
   const a = ease(seg(t, 92.8, 93.5)); if (a < 0.02) return "";
-  const P = (x, z) => c.project([x, 85, z]), k = P(CRACK_X, 74).s, f = (p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-  const sh0 = P(SLIT.x0 + 0.1, 73.2), sh1 = P(SLIT.x1 - 0.1, 74.1), warm = 0.45 + 0.4 * hum(t);
-  const B = P(300.0, 74.45), M = P(298.9, 74.3), T = P(297.7, 74.5), H = P(297.5, 75.5), W = 0.28 * k;   // base in the dark, shaft, tip, hook
-  const shaft = `M${f({ x: B.x, y: B.y + W * 0.5 })}Q${f({ x: M.x, y: M.y + W * 0.3 })} ${f({ x: T.x, y: T.y + W * 0.2 })}Q${f({ x: H.x - W * 0.2, y: H.y + W * 0.5 })} ${f({ x: H.x, y: H.y })}Q${f({ x: T.x - W * 0.1, y: T.y - W * 0.5 })} ${f({ x: T.x + W * 0.5, y: T.y - W * 0.55 })}Q${f({ x: M.x, y: M.y - W * 0.6 })} ${f({ x: B.x, y: B.y - W * 0.5 })}Z`;
-  return `<g opacity="${a.toFixed(3)}"><path d="M${f(sh0)}L${f(sh1)}L${f({ x: sh1.x, y: sh1.y + 0.45 * k })}L${f({ x: sh0.x, y: sh0.y + 0.45 * k })}Z" fill="#2a1a22"/>`
-    + `<path d="M${f(sh0)}L${f(sh1)}" stroke="${LK.M.glowCandle}" stroke-opacity="${warm.toFixed(3)}" stroke-width="${Math.max(2, 0.08 * k).toFixed(1)}" stroke-linecap="round"/>`
-    + `<path d="${shaft}" fill="#85827d" stroke="#120c18" stroke-width="${Math.max(2, 0.07 * k).toFixed(1)}" stroke-linejoin="round"/>`
-    + `<path d="M${f({ x: B.x, y: B.y - W * 0.3 })}L${f({ x: M.x, y: M.y - W * 0.35 })}L${f({ x: T.x + W * 0.3, y: T.y - W * 0.35 })}" fill="none" stroke="#e0cfae" stroke-opacity="0.6" stroke-width="${Math.max(1.5, 0.05 * k).toFixed(1)}" stroke-linecap="round"/></g>`;
+  const P = (x, z) => c.project([x, 85, z]), k = P(CRACK_X, 74).s, f = (x, z) => { const p = P(x, z); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; };
+  const warm = 0.45 + 0.4 * hum(t), sw = (v) => Math.max(1.5, v * k).toFixed(1);
+  const shelf = `M${f(SLIT.x0 + 0.1, 74.0)}L${f(SLIT.x1 - 0.1, 74.0)}L${f(SLIT.x1 - 0.1, 73.0)}L${f(SLIT.x0 + 0.1, 73.0)}Z`;
+  const body = `M${f(301.5, 74.0)}Q${f(299.6, 73.95)} ${f(298.1, 74.05)}Q${f(297.3, 74.5)} ${f(297.15, 76.0)}Q${f(297.85, 75.0)} ${f(298.3, 74.75)}Q${f(299.8, 74.4)} ${f(301.5, 74.75)}Z`;   // long slender nail, hook tip curling up at the left
+  return `<g opacity="${a.toFixed(3)}"><path d="${shelf}" fill="#5a3430"/><path d="M${f(SLIT.x0 + 0.1, 74.0)}L${f(SLIT.x1 - 0.1, 74.0)}" stroke="${LK.M.glowCandle}" stroke-opacity="${warm.toFixed(3)}" stroke-width="${sw(0.16)}" stroke-linecap="round"/>`
+    + `<path d="${body}" fill="#8f8c87" stroke="#120c18" stroke-width="${sw(0.1)}" stroke-linejoin="round"/>`
+    + `<path d="M${f(301.3, 74.65)}Q${f(299.8, 74.32)} ${f(298.4, 74.62)}" fill="none" stroke="#e8d6b0" stroke-opacity="0.6" stroke-width="${sw(0.07)}" stroke-linecap="round"/></g>`;
 }
 
 function draw30(t, X) {
@@ -138,7 +137,7 @@ function draw30(t, X) {
   }
   s += r.front;
   if (b) s += fog(c, t) + nail(c, t);
-  s += pools(LK, c, t, [{ light: "candleFloor", plan: [STUB[0], STUB[1], 9], k: 1, r: 85, core: 25 }, { light: "fire", plan: [458, 205, 20], k: 0 }]);
+  if (!b) s += pools(LK, c, t, [{ light: "candleFloor", plan: [STUB[0], STUB[1], 9], k: 1, r: 85, core: 25 }, { light: "fire", plan: [458, 205, 20], k: 0 }]);   // 30b: the crack is the only key (no beige wash on the door)
   return s + finish();
 }
 
