@@ -26,7 +26,7 @@ const T26 = 78.86, T27 = 80.36, T27B = 82.40, T_END = 84.37, HH_G = 25.5;
 // ================================================================================================ SHOT 26
 const GR = granny("granny"), GA = actor(GR, { dir: -1 });
 const TREAD7 = [258, 62, 165.2];                       // Granny's feet on tread 7 (spec WHERE)
-const CAM26 = (t) => RS.cam("crackUp", 0, { push: null, C: [300, 128, 15 + 2 * ease(seg(t, T26, T26 + 1.0))], yaw: -88, pitch: -64, F: 1500 });
+const CAM26 = (t) => RS.cam("crackUp", 0, { push: null, C: [300, 128, 15 + 2 * ease(seg(t, T26, T26 + 1.0))], yaw: -88, pitch: -64, F: 1500, cx: 1020, cy: 640 });
 const GY = 25;                                           // body screen yaw (heading ~63 world: turned to the door, soft 3/4)
 // the camera looks steeply up the flight: a stock figure cannot foreshorten, so k comes from the projected height (head at the spec face spot ~(302, 612)),
 // and the figure is rolled about its feet toward the verticals vanishing point (ROLL deg, clockwise), spec feet ~(133, 889)
@@ -49,11 +49,11 @@ function draw26(t, X) {
   const u = t - T26, thr = lerp(0.4, 1.0, ease(seg(t, 80.19, 80.34)));
   LK.mood(thr);
   const c = CAM26(t), cand = candleLvl(t), fire = LT.level("fire", t);
-  const swing = 0.72 * ease(seg(t, 79.86, 80.36)), crack = 0.55;
-  const faceLit = 1 - 0.88 * ease(seg(u, 0.75, 1.15));
+  const swing = 0.32 * ease(seg(t, 78.86, 79.3)) + 0.42 * ease(seg(t, 79.86, 80.36)), crack = 0.55;   // DEPARTURE: 0.32 creep over 78.86-79.3 so the face shows in the gap (the 7 cm slit hides it)
+  const faceLit = 1 - ease(seg(u, 0.8, 1.3));
   const r = RS.room(LK, c, t, { crack, swing, lip: Math.min(1, cand * 0.4 + fire * 0.6), granDoor: 0 });
   RS.surfaces(c);
-  const f = RC.rawhead(LK, c, u, "up", { crack, swing, lit: faceLit, light: "", glow: lerp(0, 0.9, seg(u, 0, 0.4)) });
+  const f = RC.rawhead(LK, c, u, "up", { crack, swing, lit: faceLit, light: "", ax: 286, ay: 78, ah: 54, glow: lerp(0, 1, seg(u, 0, 0.4)) });
   // Granny
   const at = gOrigin(c), st = ARM_L.at(cl(u, 0, 1.49)), pose = st.pose;
   const gasp = 0.3 * Math.sin(Math.PI * seg(t, 79.15, 79.45));
@@ -81,7 +81,7 @@ function draw26(t, X) {
 }
 
 // ================================================================================================ SHOT 27
-const MORN = { light: [220, 5, 120], amb: 0.3, lit: 0.45 };   // furniture2 header: the window's morning key
+const MORN = { light: [220, 5, 120], amb: 0.5, lit: 0.75 };   // spec/furniture2: amb 0.3 lit 0.45; raised so the room reads 40-50 % lum, not grey fog   // furniture2 header: the window's morning key
 function room27(c, t, u0, cupCrack) {
   RS.resetIds(); RF.resetIds(); RG.resetIds(); RC.resetIds(); stockReset();
   const win = LT.level("windowMorn", t);
@@ -92,10 +92,11 @@ function room27(c, t, u0, cupCrack) {
   const rays = win > 0.02 ? blob2(c, win) : "";
   return { r, g, rays };
 }
-const blob2 = (c, win) => { const q = c.project([220, 5, 120]); return LK.lightBlobs(q.x, q.y, [520, 350], LK.M.mornLight ?? "#C8CCD0", [0.05 * win, 0.08 * win], 41, 0.8); };
+// the window is the south wall (screen right): a warm-white wash fading to the left, with a soft pool on the floor; keeps the shadows deep (contrast), no grey veil
+const blob2 = (c, win) => `<defs><linearGradient id="p3dwin" x1="1" y1="0.1" x2="0.15" y2="0.7"><stop offset="0" stop-color="#FFF1D2" stop-opacity="${(0.5 * win).toFixed(3)}"/><stop offset="0.6" stop-color="#FFE9C0" stop-opacity="${(0.16 * win).toFixed(3)}"/><stop offset="1" stop-color="#FFE9C0" stop-opacity="0"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#p3dwin)"/>`;
 
 function draw27a(t, X) {
-  const c = RS.cam("chairMorn", ease(seg(t, T27, T27B)), {});
+  const c = RS.cam("chairMorn", ease(seg(t, T27, T27B)), { cx: 740 });
   const { r, g, rays } = room27(c, t, T27, 0);
   return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${g}${r.inside}${r.leaf}${r.front}${rays}${LK.grade()}${LK.vignette()}${LK.grain(27 + Math.round(t * 30))}`;
 }
