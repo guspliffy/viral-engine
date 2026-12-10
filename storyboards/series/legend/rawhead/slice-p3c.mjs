@@ -110,7 +110,13 @@ function draw24c(t, X) {
 const draw24bc = (t, X) => (t < T24B ? "" : t < T24C ? draw24b(t) : draw24c(t, X));
 
 // ================================================================================================ SHOT 25
-const CAM25 = (t) => RS.cam("ankle", seg(t, T25, T_END), { yaw: -105, pitch: -29, push: [1800, 1880] });
+// fix1: the 22b ankle crop (yaw -105) saw the arm plane edge-on: the arm was slivers. Side-on view (yaw -55, pitch -8, C (125,170,125)) with the
+// principal point set so that LOOK (between the open hand and window 4) sits at (440, 1000); the push runs 1650 -> 1750.
+const LOOK = [207, 35, 116];
+
+const camQ = (p, o = {}) => RS.cam("ankle", p, { C: [125, 170, 125], yaw: -55, pitch: -8, push: [1650, 1750], ...o });
+const PP25 = (() => { const q = camQ(0.5).project(LOOK); return { cx: 540 + 440 - q.x, cy: 960 + 1000 - q.y }; })();
+const CAM25 = (t) => camQ(seg(t, T25, T_END), PP25);
 function draw25(t) {
   setUp(25, t);
   const c = CAM25(t), u = t - T25;
@@ -121,8 +127,9 @@ function draw25(t) {
   const A = [ANK[0] + SLOPE[0] * sl, ANK[1], ANK[2] + SLOPE[1] * sl], toe = 0.8 * tent(t, 77.30, 77.45, 77.60);
   const a = RA.arm(LK, c, u, "release", { ankle: ANK, crack: 0.55, rim: 1 });   // the hand keeps the old grip place; Tom's shin leaves on its own
   const tomOut = sl > 95;
+
   let s = LK.defs() + r.back + r.inside + r.leaf + a.back + (tomOut ? "" : shin(c, A, toe)) + a.front + grannyLegs(c, t) + r.front;
-  s += pools(LK, c, t, [{ light: "candleGran", plan: [226, 38, 158], k: 1, r: 80, core: 30 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
+  s += pools(LK, c, t, [{ light: "candleGran", plan: [216, 42, 140], k: 1, r: 62, core: 24 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
   return s + finish(25);
 }
 
