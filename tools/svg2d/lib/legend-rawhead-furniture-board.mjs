@@ -24,7 +24,10 @@ const CELLS = [
   ["bedCover edge 9 (nose) close", "bedClose", 14, {}, (c) => ({ back: F2.bed(c, { layer: "back" }) + head(c) + F2.bedCover(c, { edge: 9 }) }), { crack: 0.35 }],
   ["bedCover sit, slide 1 (bedSit)", "bedSit", 18, {}, (c) => ({ back: F2.bed(c, { layer: "back" }) + F2.bedCover(c, { pose: "sit", slide: 1 }) }), { crack: 0.55 }],
   ["stool + rug + surfaces (stoolInsert)", "stoolInsert", "15a", {}, (c) => { const S = F2.furnSurfaces(c); const l = (s, k) => `<path d="M${s.a} L${s.b}" stroke="${k}" stroke-width="5" fill="none"/>`; return { back: F2.bed(c, {}) + F1.rug(c, {}) + F1.stool(c, {}), over: l(S.bedSide, "#0f0") + l(S.stool, "#f0f") + l(S.hob, "#0ff") + l(S.ledge, "#ff0") }; }, { crack: 0.35 }],
-  ["hearth (not in furniture.mjs yet)", null], ["dresser (not in furniture.mjs yet)", null],
+  ["hearth wide + fire (night)", "roomNW", 12, { C: [175, 215, 100], yaw: 0, pitch: 2, F: 900, drift: null, push: null }, (c) => ({ back: F1.hearth(c, 0.4, {}) + F1.stool(c, {}) }), { crack: 0.35 }],
+  ["hearth close: lintel, dogs, crane, pot", "roomNW", 12, { C: [290, 205, 70], yaw: 0, pitch: 4, F: 1150, drift: null, push: null }, (c) => ({ back: F1.hearth(c, 0.4, {}) }), { crack: 0.35 }],
+  ["dresser wide + plates, mat", "roomNW", 12, { C: [250, 215, 100], yaw: 180, pitch: 2, F: 900, drift: null, push: null }, (c) => ({ back: F1.dresser(c, { reach: 200 }) }), { crack: 0.35 }],
+  ["dresser close: jug bay", "roomNW", 12, { C: [120, 215, 118], yaw: 180, pitch: 0, F: 1500, drift: null, push: null }, (c) => ({ back: F1.dresser(c, { reach: 200 }) }), { crack: 0.35 }],
 ];
 export function cell(i) {
   const [, view, shot, over, fn, rst] = CELLS[i]; if (!view) return null;
