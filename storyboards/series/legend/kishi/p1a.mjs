@@ -40,10 +40,22 @@ function frame(x, t, view, threat, people, seed) {
   return S.back + mid + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(seed);
 }
 const headOf = (heads, owner) => heads.find((h) => h.owner === owner);
+// head screen position of `owner` in `view` (a throw-away yard for the anchors, fn(S) draws it), and the exact zoom about P: x' = P + Z (x - P), then P slides w of the way to T
+function headIn(t, view, owner, fn) {
+  LK.resetIds(); const S = KY.yard({}, t, { view, night: 1, fire: 0, embers: 0, door: 1 });
+  return headOf(probe(() => fn(S)), owner);
+}
+function zoomView(v, P, Z, T = P, w = 0) {
+  return { ...v, F: v.F * Z, cx: P.x + Z * (v.cx - P.x) + w * (T.x - P.x), cy: P.y + Z * (v.cy - P.y) + w * (T.y - P.y) };
+}
 
 // ------------------------------------------------------------------------------------------------ shot 1
 function draw1(t, x) {
-  const u = x.u, e = smooth(u / 3.07), view = KW.view("Y-BEHIND", { F: lerp(1500, 1750, e), cx: 540, cy: 900 });
+  // FIX-OPEN: punch-in x1.35 toward his hair, eased over 6 frames at 1.55 (no framing holds > 2.7 s)
+  const u = x.u, e = smooth(u / 3.07), view0 = KW.view("Y-BEHIND", { F: lerp(1500, 1750, e), cx: 540, cy: 900 });
+  const Z1 = 1 + 0.35 * smooth((u - 1.55) / 0.2);
+  const hp = headIn(t, view0, "kishi", (S) => KC.draw(kishi, play(t, K_STAND).pose, { x: S.at.him1.x, y: S.at.him1.y, k: S.at.him1.khh, yaw: 180, on: "floor" }, { face: 0, front: "sweet", look: 0 }));
+  const view = zoomView(view0, { x: hp.head[0], y: hp.head[1] }, Z1);
   return frame(x, t, view, 0.15, (S) => {
     const gk = S.at.girlStool.khh, hk = S.at.him1.khh;
     const gp = play(t + 2.0, GSIT), gAt = { x: S.at.girlStool.x, y: S.at.girlStool.y, k: gk, yaw: 0, on: "floor" };
@@ -61,8 +73,10 @@ function draw1(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 2
+const T2CUT = 4.35;   // FIX-OPEN: cut to the close on the back of his head
 const CX2 = -110, SDX = 430;   // FIX-1 F9: view pan + sister plan shift put her whole head and shoulders clear right of his reaching arm
 function draw2(t, x) {
+  if (t >= T2CUT) return draw2b(t, x);
   const u = x.u, e = smooth(u / 2.2), view = KW.view("Y-FACE", { F: lerp(1900, 2000, e), cx: 540 + CX2 });
   return frame(x, t, view, 0.2, (S) => {
     const sp = play(t - 3.07, S_STAND2), sAt = { x: S.at.doorway.x + SDX, y: S.at.doorway.y, k: S.at.doorway.khh, yaw: 25, on: "floor" };
@@ -70,12 +84,22 @@ function draw2(t, x) {
     const kp = play((t - 3.27) * 0.7, K_REACH)   /* FIX-1: reach ramp slowed (clip time x 0.7) */, face = 0;
     const kAt = { x: S.at.him1.x, y: S.at.him1.y, k: S.at.him1.khh, yaw: kp.yaw, on: "floor" };
     const kpose = { ...kp.pose, expr: { state: "calm", look: -0.6, blink: kp.pose.blink } };
-    const st = { face, front: "sweet", look: 0, ...wind(t, face) };
+    const w0 = wind(t, face), st = { face, front: "sweet", look: 0, ...w0, swayAmp: w0.swayAmp * (1 + smooth((t - 3.6) / 0.3)) };   // FIX-OPEN: swayAmp x2 from 3.6
     const hs = probe(() => { drawStock(sister, sh, sAt); KC.draw(kishi, kpose, kAt, st); });
     const a = headOf(hs, "sister"), b = headOf(hs, "kishi");
     x.face(a.head[0], a.head[1], 50); x.face(b.head[0], b.head[1], 80);
     return drawStock(sister, sh, sAt) + KC.draw(kishi, kpose, kAt, st);
   }, 2);
+}
+
+// FIX-OPEN S2b 4.35-5.27: Y-BEHIND close, his hair 800+ px wide, head centre y ~1020; one slit of the locks parts and the amber eyes open at 4.45
+function draw2b(t, x) {
+  const u = x.u, F = lerp(2000, 2100, smooth((t - T2CUT) / 0.92)), view0 = KW.view("Y-BEHIND", { F: 1750, cx: 540, cy: 900 });
+  const face = KC.faceAt(t, [[4.45, 1]]), st = { face, front: "sweet", look: 0, ...wind(t, face) }; st.swayAmp *= 2;
+  const kdraw = (S) => KC.draw(kishi, play(t, K_STAND).pose, { x: S.at.him1.x, y: S.at.him1.y, k: S.at.him1.khh, yaw: 180, on: "floor" }, st);
+  const hp = headIn(t, view0, "kishi", kdraw);
+  const view = zoomView(view0, { x: hp.head[0], y: hp.head[1] }, F / 1750, { x: 540, y: 1020 }, 1);
+  return frame(x, t, view, 0.3, (S) => { const kh = headOf(probe(() => kdraw(S)), "kishi"); x.face(kh.head[0], kh.head[1], 80); return kdraw(S); }, 2);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 3
