@@ -37,3 +37,12 @@
 - X10 people: ONE resetIds per sheet document (per-cell resets collide on clipPath ids). The nightshirt is not editable in stock: repaint skirtPts with an arm mask. Trim width clamp 3-6 px. Tom close-up sleeves still read a bit like flaps.
 - Fable face fix: the face is drawn OVER Tom's pool (pool under it turned the sockets olive). face-board `proof` mode writes out/rawhead/creature/face-beats.jpg + face-f0-t2.jpg.
 - Board core storyboards/series/legend/rawhead/board.mjs: kit x.talk(id,t) is word-driven (legend-rawhead-talk.mjs) and logged per frame (probe().talks) for the mouth check.
+## Slices (rawhead board)
+- Spec L-line word times already equal board times; only shot-start beats shift (P1).
+- RA.arm(LK, c, u, "nail", {crack: 0.2, jug, light: "E"}) returns only `front` (three nails); draw after r.leaf.
+- RS.cam("slitOut", p, RS.SHOTS[7]) -> C [340,54,72]; spec overrides pass as `over` e.g. RS.cam("catLie", p, {yaw:-78, push:[900,960]}).
+- Stock A.walk is a profile out-and-back clip: an in-room entrance needs a custom kit walk at 3/4. A.point(6) adds head yaw +25: reset head.yaw.
+- Granny kneel: GA = actor(granny(), {dir:1}); KN = GA.kneel(8); hold = KN.at(2.05), wrapped as a host {dur, at: () => ({...s, pose: structuredClone(...), Y, x:0})}. Chain arms armTo(GA, host, "L", ...) then armTo(GA, thatClip, "R", ...). Target in figure space: c.toFig([(S.x-O.x)/k, (O.y-S.y)/k, (O.z-S.z)/25.5]), S = cam.project(point), O = cam.project(floor point), k = O.s*25.5.
+- Screen yaw of a body = 180 - (worldYaw - cam.v.yaw); head screen yaw = Y + pose.head.yaw (set pose.head.yaw = wanted - Y).
+- Granny "calm" draws closed lid arcs; use {state:"talk", talk, look} (iris look is horizontal only). tomPillow: rise: 1e9 stops the quilt rise; expr {state:"calm", look, blink} (blink 0.3 = half lids); its t is absolute (turnAt in board time).
+- candleBrass leanDeg -30..30 (negative = flame screen left); place with {on: RG.furnSurfaces(c).ledge, s: 0.5, k: cam.project(ledge).s}. One board.draw ~150 ms, 1.1 MB svg.
