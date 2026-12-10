@@ -13,15 +13,15 @@
 //                st: wet 1, lit 0, sq .55, picked [i, ...] (indices gone), proj (X, Y, h) => {x, y, k} to world-project (X, Y plan cm absolute, see origin), origin [X, Y] plan point ([7480, 20]), spread 250, seed
 //                without proj: screen = (x + (X - X0) k, y + ((Y - Y0) sq - h) k).   candyAt(i, t, st) -> {X, Y, h, rot, spin, vis, rest}; candyRest(i, st) -> {X, Y}; the last frame of each is the pick-up point
 //   curveMirror  post foot                      post Ø7 x 250, mirror Ø60 (centre h 250), rim 4 bend deg (4, the post leans to the right), sky true
-//   vending      bottom centre of the front     70 x 175 x 60 red, lit header, window of 15 cans, buttons, coin panel, flap    lit 0..1 (1, window glow), cans true
-//   dagashi      bottom centre of the front     500 wide x 270 (opening -190..130, bench right x 150..235) shutter 0..1 (.5, how far it is down), lit 0..1 (.7), jars 4 (on the counter), bench true
+//   vending      bottom centre of the front     70 x 175 x 60 red, lit header, window of 15 cans, buttons, coin panel, flap    lit 0..1 (1, window glow), cans true, yaw deg (camera yaw, Adze: none = front only; within 35 deg of 0 / 180 a 60 cm deep side face), side 1 | -1 (1, which side)
+//   dagashi      bottom centre of the front     500 wide x 270 (opening -190..130, bench right x 150..235) shutter 0..1 (.5, how far it is down), lit 0..1 (.7), jars 4 (on the counter), bench true, yaw deg (as vending: within 35 deg of 0 / 180 a 250 cm deep side wall + roof), side 1 | -1 (1)
 //   postBox      bottom centre                  round red, w 46 x 130, plinth Ø54  lit 0..1 (0, lamp rim on the left)
 //   tricycle     ground centre of the wheels    side view, facing right, 78 long x 56 high   dir 1 | -1 (1)
-//   pole         foot centre                    concrete 24 -> 17 x 520, cross-arm 170 at -505, 4 insulators   tf true (transformer can on the right, 44 x 70 at -430), arm 0 | 1 (lamp arm 110 cm out, head at (dir 110, -460)), dir 1 | -1 (1), level (1, the head), pool [px, py] (none, 3 nested blobs on the ground)
+//   pole         foot centre                    concrete 24 -> 17 x 520, cross-arm 170 at -505, 4 insulators   yaw deg (camera yaw: within 35 deg of +-90 the cross-arm is a 14 cm stub with 2 insulators, seen end-on; none = full arm), tf true (transformer can on the right, 44 x 70 at -430), arm 0 | 1 (lamp arm 110 cm out, head at (dir 110, -460)), dir 1 | -1 (1), level (1, the head), pool [px, py] (none, 3 nested blobs on the ground)
 //   lampHead     the bulb centre                dish 50 x 18 above the bulb Ø18       level 0..1 (1), pool [dx, dy] px (none; r 420/260/140 cm, squash poolSq .22), halo true
 //   wires        the first end (screen px)      sagging cables to st.to [x2, y2] px   n 3 (cables), gap 6 (px between, scaled by k), sag px (.045 length), w px (max(1.2, .015 k 100))
 //   tube         centre                         L5: bare tube 120 x 4 in a trough | box: 38 x 3 in a roof bracket   type "L5" | "box" ("L5"), level 0..1 (1), rot deg (0), pool [dx, dy] px (3 nested blobs, tubePool)
-//   phone        bottom centre of the base      pink 23 x 22 x 13, dial Ø11, coin slot, return cup, cradle, curly cord   receiver "hung" | "ear" ("hung"), ear [dx, dy] cm (-17, -34) the receiver centre, earAng deg (-72), coins 0..5 (3, 10-yen stack right), cup true   receiver middle (ear: the ear point), hung (0, -19)
+//   phone        bottom centre of the base      pink 23 x 22 x 13, dial Ø11, coin slot, return cup, cradle, curly cord   receiver "hung" | "ear" ("hung"; flat oval cups with a dark inner ring), ear [dx, dy] cm (-17, -34) the receiver centre, earAng deg (-72), coins 0..5 (3, 10-yen stack right), cup true   receiver middle (ear: the ear point), hung (0, -19)
 //   blackPhone   bottom centre of the doily     doily Ø34, black dial phone 22 x 13 x 17 receiver "hung" | "ear" ("hung"), ear [dx, dy] (-16, -30), pencil "hang" | "lie" | "none" ("hang"; string from the right side, 16 cm pencil), swing deg (0), t drives it   receiver middle
 //   calendar     the nail (top centre)          20 x 30, blank picture, grid of dashes, red Sundays   circle -1 | cell 0..34 (-1, a red ring)   no hold
 //   pendant      the ceiling fixing             cord 24 + drum shade O20 -> 38 x 24 + fringe 6   level 0..1 (1), pull 0..1 (0, the pull cord down 6 cm), sway deg (0), pool true (halo r 150 cm)   pull cord end (2, +46 + 6 pull)
@@ -178,6 +178,12 @@ PR.curveMirror = (x, y, k, st = {}) => {
 PR.vending = (x, y, k, st = {}) => {
   const P = mk(x, y, k), seed = st.seed ?? 61, lit = clamp(st.lit ?? 1, 0, 1), win = mix(M.paper, E.window, 0.55), wl = mix(mix(M.glass, M.board, 0.5), win, lit);
   let s = gnd(x, y, k, 40, 4, 0.5);
+  const sd = st.side ?? 1, yw = (((st.yaw ?? 90) % 180) + 180) % 180;
+  if (st.yaw != null && (yw <= 35 || yw >= 145)) {   // seen along the road: a 60 cm deep side face
+    const f = (a, b) => P(sd * a, b), dx = 60 * 0.4, dy = -60 * 0.12;
+    s += shape([f(35, -6), f(35 + dx, -6 + dy), f(35 + dx, -170 + dy), f(35, -170)], mix(M.red, INK, 0.45), seed + 50, { raw: true, ink: px(k, 0.4, 1.8), np: 2 });
+    s += shape([f(31, -175), f(35 + dx, -170 + dy), f(35 + dx - 3, -175 + dy), f(35, -175)].slice(0, 4), mix(M.red, M.plaster, 0.1), seed + 51, { raw: true, ink: px(k, 0.3, 1.4), np: 0 });
+  }
   s += shape(P.L([[-35, -6], [35, -6], [35, -170], [31, -175], [-31, -175], [-35, -170]]), "red", seed, { ink: px(k, 0.45, 2), np: 3 });
   s += shape(P.R(-33, -174, 33, -156), mix(M.red, M.plaster, 0.25), seed + 1, { ink: px(k, 0.3, 1.4), np: 1 });
   s += shape(P.R(-26, -171, 26, -159), mix(M.plaster, E.window, lit * 0.8), seed + 2, { ink: px(k, 0.25, 1.2), np: 0, in: line([P(-18, -165), P(-4, -165)], "red", px(k, 2, 2), 0.7) + line([P(2, -165), P(16, -165)], "red", px(k, 1.4, 2), 0.5) });
@@ -246,8 +252,9 @@ PR.pole = (x, y, k, st = {}) => {
   s += shape(body, "pole", seed, { ink: px(k, 0.35, 1.6), np: 2, in: inn });
   if (k >= 0.9) for (let i = 0; i < 7; i++) s += `<path d="M${n(P(-7.5 * (i % 2 ? -1 : 1), -150 - i * 40)[0])},${n(P(0, -150 - i * 40)[1])} h${n(6 * k * (i % 2 ? -1 : 1))}" stroke="${mix(M.pole, INK, 0.5)}" stroke-width="${n(px(k, 1.1, 1.2))}" stroke-linecap="round"/>`;
   s += shape(P.R(-5, -265, 5, -245), mix(M.plaster, M.pole, 0.4), seed + 4, { ink: px(k, 0.2, 1), np: 0 });
-  s += shape(P.R(-85, -509, 85, -502), mix(M.board, M.pole, 0.4), seed + 1, { ink: px(k, 0.3, 1.2), np: 1 });
-  for (const a of [-75, -25, 25, 75]) s += shape(P.E(a, -514, 3.6, 6, seed + 5 + a, 8, 0.05), mix(M.pole, E.bulb, 0.55), seed + 5 + a, { raw: true, smooth: true, ink: px(k, 0.2, 1), np: 0 });
+  const yd = (((st.yaw ?? 0) % 180) + 180) % 180, endOn = st.yaw != null && Math.abs(yd - 90) <= 35, ca = endOn ? 7 : 85, ins = endOn ? [-4, 4] : [-75, -25, 25, 75];
+  s += shape(P.R(-ca, -509, ca, -502), mix(M.board, M.pole, 0.4), seed + 1, { ink: px(k, 0.3, 1.2), np: 1 });
+  for (const a of ins) s += shape(P.E(a, -514, 3.6, 6, seed + 5 + a, 8, 0.05), mix(M.pole, E.bulb, 0.55), seed + 5 + a, { raw: true, smooth: true, ink: px(k, 0.2, 1), np: 0 });
   if (st.tf) {
     s += shape(P.L([[9, -440], [9, -372], [53, -372], [53, -440]]), mix(M.pole, M.tree, 0.3), seed + 7, { ink: px(k, 0.4, 1.6), np: 2, in: [-415, -400, -388].map((b) => line([P(9, b), P(53, b)], M.poleL, px(k, 0.6, 1), 0.5)).join("") });
     s += shape(P.R(7, -447, 55, -440), mix(M.pole, INK, 0.3), seed + 8, { ink: px(k, 0.25, 1.1), np: 0 });
@@ -286,8 +293,9 @@ PR.tube = (x, y, k, st = {}) => {
 const cordPath = (a, b, c1, k, seed, amp = 1.5) => { const pts = []; for (let i = 0; i <= 44; i++) { const u = i / 44, m = 1 - u, bx = m * m * m * a[0] + 3 * m * m * u * c1[0][0] + 3 * m * u * u * c1[1][0] + u * u * u * b[0], by = m * m * m * a[1] + 3 * m * m * u * c1[0][1] + 3 * m * u * u * c1[1][1] + u * u * u * b[1], ph = u * 44 * 1.1; pts.push([bx + Math.cos(ph) * amp * k * 0.7, by + Math.sin(ph) * amp * k]); } return pts; };
 const handset = (P, k, cx, cy, ang, c, seed, lv = 0) => {
   const a = ang * Math.PI / 180, R = (u, v) => P(cx + u * Math.cos(a) - v * Math.sin(a), cy + u * Math.sin(a) + v * Math.cos(a));
-  const grip = [[-10, -1.7], [10, -1.7], [10, 1.7], [-10, 1.7]].map(([u, v]) => R(u, v)), cupL = [[-12.5, -2.6], [-9, -3], [-8.5, 3], [-12.5, 2.6]].map(([u, v]) => R(u, v)), cupR = [[12.5, -2.6], [9, -3], [8.5, 3], [12.5, 2.6]].map(([u, v]) => R(u, v));
-  return shape(grip, c, seed, { ink: px(k, 0.28, 1.2), np: 1 }) + shape(cupL, c, seed + 1, { ink: px(k, 0.28, 1.2), np: 1 }) + shape(cupR, c, seed + 2, { ink: px(k, 0.28, 1.2), np: 1 });
+  const grip = [[-9, -1.5], [9, -1.5], [9, 1.5], [-9, 1.5]].map(([u, v]) => R(u, v)), oval = (u0, rx, ry) => Array.from({ length: 14 }, (_, i) => { const q = i / 14 * Math.PI * 2; return R(u0 + Math.cos(q) * rx, Math.sin(q) * ry); });
+  const dk = mix(c, INK, 0.55), cup = (u0, sd) => shape(oval(u0, 3.8, 2.6), c, sd, { raw: true, smooth: true, ink: px(k, 0.28, 1.2), np: 1 }) + `<path d="${blobD(oval(u0, 2.5, 1.5))}" fill="${dk}" opacity=".85"/>`;
+  return shape(grip, c, seed, { ink: px(k, 0.28, 1.2), np: 1 }) + cup(-10.4, seed + 1) + cup(10.4, seed + 2);
 };
 PR.phone = (x, y, k, st = {}, t = 0) => {
   const P = mk(x, y, k), seed = st.seed ?? 131, ear = st.receiver === "ear", pk = M.pink, pkD = mix(M.pink, M.board, 0.3), cn = st.coins ?? 3, rc = ear ? (st.ear ?? [-17, -34]) : [0, -19.5];
@@ -438,6 +446,13 @@ PR.umbrellas = (x, y, k, st = {}) => {
 PR.dagashi = (x, y, k, st = {}) => {
   const P = mk(x, y, k), seed = st.seed ?? 231, lit = clamp(st.lit ?? 0.7, 0, 1), sh = clamp(st.shutter ?? 0.5, 0, 1), inside = mix(mix(M.board, INK, 0.45), E.window, lit * 0.38);
   let s = gnd(x, y, k, 270, 5, 0.45);
+  const sdd = st.side ?? 1, yw = (((st.yaw ?? 90) % 180) + 180) % 180;
+  if (st.yaw != null && (yw <= 35 || yw >= 145)) {   // seen along the road: a 250 cm deep side wall + roof
+    const f = (a, b) => P(sdd * a, b), dx = 250 * 0.2, dy = -250 * 0.05;
+    s += shape([f(250, -218), f(250 + dx, -218 + dy), f(250 + dx, dy), f(250, 0)], mix(M.plaster, INK, 0.35), seed + 60, { raw: true, ink: px(k, 0.45, 2), np: 3 });
+    s += shape([f(250, -90), f(250 + dx, -90 + dy), f(250 + dx, dy), f(250, 0)], mix(M.board, INK, 0.3), seed + 61, { raw: true, ink: px(k, 0.35, 1.5), np: 1 });
+    s += shape([f(270, -218), f(250 + dx + 12, -218 + dy), f(250 + dx + 4, -262 + dy), f(258, -250)], mix(M.roof, INK, 0.25), seed + 62, { raw: true, ink: px(k, 0.45, 2), np: 2 });
+  }
   s += shape(P.R(-250, -90, 250, 0), "board", seed, { ink: px(k, 0.45, 2), np: 3, in: Array.from({ length: 25 }, (_, i) => line([P(-250 + i * 20, 0), P(-250 + i * 20, -90)], M.boardL, px(k, 0.5, 0.8), 0.4)).join("") });
   s += shape(P.R(-250, -218, 250, -90), "plaster", seed + 1, { ink: px(k, 0.45, 2), np: 3 });
   s += shape(P.R(-190, -190, 130, 0), inside, seed + 2, { ink: px(k, 0.5, 2), np: 0 });

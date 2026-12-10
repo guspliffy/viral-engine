@@ -1,5 +1,5 @@
 // K4 props bench (10 Dec 2026): every kind at phone size, threat 0 and .9.
-//   node storyboards/series/legend/kuchisake/proof/props-bench.mjs            -> main sheet (sheets/props-bench.jpg on the mount: left half threat 0, right half .9, each 4 x 9 tiles of 150 x 133 px)
+//   node storyboards/series/legend/kuchisake/proof/props-bench.mjs            -> main sheet (sheets/props-bench.jpg on the mount: left half threat 0, right half .9, each 4 x 10 tiles of 150 x 120 px)
 //   node .../props-bench.mjs --detail                                        -> two detail sheets (5 x 6 tiles of 240 x 200 each, threat 0 and .9) in OUT dir
 // Deterministic. Tile = [label, kind, st, bbox cm [x0, y0, x1, y1] (y up negative), t].
 import { createRequire } from "node:module";
@@ -23,10 +23,13 @@ const TILES = [
   ["in air #5", "candyScatter", {}, [-12, -9, 12, 9], 1.02, 5],
   ["curve mirror", "curveMirror", {}, [-40, -290, 50, 5]],
   ["vending", "vending", {}, [-45, -180, 45, 5]],
+  ["vending yaw 0", "vending", { yaw: 0 }, [-45, -180, 80, 5]],
   ["dagashi", "dagashi", {}, [-280, -270, 280, 8]],
+  ["dagashi yaw 0", "dagashi", { yaw: 0 }, [-280, -270, 340, 8]],
   ["post box", "postBox", {}, [-32, -135, 32, 5]],
   ["tricycle", "tricycle", {}, [-45, -62, 45, 3]],
   ["pole+tf+arm", "pole", { tf: true, arm: 1, level: 1 }, [-90, -540, 190, 5]],
+  ["pole yaw 90", "pole", { yaw: 90, arm: 1 }, [-90, -540, 190, 5]],
   ["lampHead", "lampHead", { level: 1 }, [-40, -40, 40, 20]],
   ["lampHead .3", "lampHead", { level: 0.3 }, [-40, -40, 40, 20]],
   ["wires", "wires", { to: 1, n: 3 }, [0, -10, 400, 40]],
@@ -68,7 +71,7 @@ function sheet(file, W, H, place) {
 }
 const sheets = [];
 if (!detail) {
-  sheets.push(sheet("props-bench.jpg", 1200, 1200, (add) => THR.forEach((th, h) => TILES.forEach((T, i) => add(T, th, 150, 133, h * 600 + (i % 4) * 150, Math.floor(i / 4) * 133)))));
+  sheets.push(sheet("props-bench.jpg", 1200, 1200, (add) => THR.forEach((th, h) => TILES.forEach((T, i) => add(T, th, 150, 120, h * 600 + (i % 4) * 150, Math.floor(i / 4) * 120)))));
 } else {
   THR.forEach((th) => [0, 30].forEach((o, pg) => { if (o >= TILES.length) return; sheets.push(sheet(`props-detail-${th ? "t9" : "t0"}-${pg}.jpg`, 1200, 1200, (add) => TILES.slice(o, o + 30).forEach((T, i) => add(T, th, 240, 200, (i % 5) * 240, Math.floor(i / 5) * 200)))); }));
 }
