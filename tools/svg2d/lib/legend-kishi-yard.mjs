@@ -293,3 +293,55 @@ function house(o) {
   }
   add(z0, sv);
 }
+
+// ---------------------------------------------------------------- yard props (upright, from the props lib), the fire + smoke (drifts EAST), the anchors
+function yardProps(t, o) {
+  const Y = PL.YARD;
+  prop("stool", Y.stool1.x, Y.stool1.y); prop("stool2", Y.stool2.x, Y.stool2.y); prop("honeyGourd", Y.gourd.x, Y.gourd.y);
+  prop("henBasket", Y.henBasket.x, Y.henBasket.y, 0, { headYaw: 0 }); prop("mortar", Y.mortar.x, Y.mortar.y); prop("pestle", Y.mortar.x + 30, Y.mortar.y + 8);
+  prop("pot", Y.potCluster.x, Y.potCluster.y); prop("smallPot", Y.potCluster.x + 40, Y.potCluster.y + 22); prop("smallPot", Y.potCluster.x - 38, Y.potCluster.y + 26);
+  prop("broom", Y.broom.x, Y.broom.y); prop("threeStones", FIREP[0], FIREP[1]); prop("blackPot", PL.FIRE_YARD.pot.x, PL.FIRE_YARD.pot.y);
+}
+function fireAndSmoke(t) {
+  const q = pj(FIREP[0], FIREP[1], 14), z = dep(FIREP[0], FIREP[1], 14); if (z < 40 || (FIRE < 0.02 && EMB < 0.02)) return;
+  let s = "";
+  if (FIRE > 0.02) s += fireFn(LK, q.x, q.y, 46 * q.s, t, FIRE, 3);
+  else for (let i = 0; i < 9; i++) s += `<ellipse cx="${n(q.x + jit(i + 5, 24) * q.s)}" cy="${n(q.y + jit(i + 6, 5) * q.s)}" rx="${n(4 * q.s)}" ry="${n(2.6 * q.s)}" fill="${M.ember}" opacity="${n(0.5 + 0.4 * Math.sin(t * 2 + i))}"/>`;
+  const lv = Math.max(FIRE, EMB * 0.6);
+  for (let i = 0; i < 7; i++) {     // smoke puffs drift EAST (+x) and rise
+    const age = ((t * 0.12 + i / 7) % 1), p = pj(FIREP[0] + age * 260, FIREP[1] + Math.sin(i * 2.1 + t * 0.4) * 12, 40 + age * 240), r = (14 + age * 40) * p.s;
+    s += `<path d="${blob(ellp(p.x, p.y, r * 1.2, r * 0.8, i + 31, 10, 0.12))}" fill="${M.smoke}" opacity="${n(0.4 * (1 - age) * lv)}"/>`;
+  }
+  add(z - 5, s);
+}
+function lightLayer() {
+  let s = ""; const k0 = pj(FIREP[0], FIREP[1], 0).s;
+  const fp = FIRE * LK.alpha.fire(), ep = EMB * LK.alpha.fire() * 0.8, a = Math.max(fp, ep);
+  if (a > 0.004) [[213, 0.7], [133, 0.85], [73, 1]].forEach(([r, f], j) => { const q = gpoly(circ(FIREP[0], FIREP[1], r, 20, j * 13 + 3, 0.05).map((p) => [p[0], p[1]]), 6); if (q.length > 2) s += `<path d="${blob(q, 0.5)}" fill="${M.firePool}" opacity="${n(a * (j + 1) * 0.9)}" style="mix-blend-mode:screen"/>`; });
+  const mq = gpoly(ellp(40, 860, 330, 170, 7, 18, 0.05).map((p) => [p[0], p[1]]), 2); if (mq.length > 2) s += `<path d="${blob(mq, 0.5)}" fill="${M.moonPool}" opacity="${n(LK.alpha.moon())}" style="mix-blend-mode:screen"/>`;
+  const hq = gpoly(circ(0, 230, 120, 18, 5).map((p) => [p[0], p[1]]), 2); if (hq.length > 2) s += `<path d="${blob(hq, 0.5)}" fill="${M.moonPool}" opacity="${n(LK.alpha.moon() * 0.5)}" style="mix-blend-mode:screen"/>`;
+  return s;
+}
+function anchors() {
+  const S = PL.SPOTS, at = {}, mk = (nm, x, y, h = 0) => { const q = pj(x, y, h); at[nm] = { x: n(q.x), y: n(q.y), kcm: +q.s.toFixed(3), khh: +(25.5 * q.s).toFixed(2), k: +(25.5 * q.s).toFixed(2) }; };
+  mk("girlStool", ...S.girlStool); mk("girlSeat", S.girlStool[0], S.girlStool[1], 24); mk("him1", ...S.him1); mk("him3", ...S.him3); mk("girl3", ...S.girl3); mk("sis3", ...S.sis3);
+  mk("gap", ...S.gap); mk("doorway", ...S.doorway); mk("fireSide", ...S.fireSide); const b = KW.beads(1); mk("beadsEnd", b[0], b[1]);
+  return at;
+}
+
+// ---------------------------------------------------------------- yard(c, t, o)
+export function yard(c, t = 0, o = {}) {
+  const view = typeof o.view === "string" ? KW.view(o.view) : o.view; if (!view) throw new Error("yard: o.view required");
+  CAM = KW.camera(view); T0 = t; NIGHT = o.night ?? 1; SEED = o.seed ?? 1; ITEMS = []; MISSING = [];
+  FIRE = o.fire ?? (NIGHT === 3 ? 0 : 1); EMB = o.embers ?? (NIGHT === 3 ? 0.25 : 0);
+  if (o.threat != null) LK.mood(o.threat);
+  const md = KW.moonDir(NIGHT), hl = Math.hypot(md[0], md[1]); MH = [md[0] / hl, md[1] / hl]; const th = dr(view.yaw); RIGHT = [-Math.sin(th), Math.cos(th)];
+  const cm = { zoom: 1, dx: 0, dy: 0, ...(c ?? {}) };
+  let B = sky(t) + hills() + milletBand() + ground(t) + flatThings(o);
+  milletStalks(); fence(); baobab(); house(o); yardProps(t, o); fireAndSmoke(t);
+  ITEMS.sort((a, b) => b.z - a.z);
+  let Mi = "", F = "";
+  for (const it of ITEMS) { if (it.z < 120 && it.near !== false && (it.near || it.fence)) F += it.svg; else if (o.split != null && it.z < o.split && !it.fence) Mi += it.svg; else B += it.svg; }
+  const tf = (s) => (cm.zoom === 1 && !cm.dx && !cm.dy ? s : `<g transform="translate(${n(cm.dx)},${n(cm.dy)}) translate(540,1000) scale(${cm.zoom}) translate(-540,-1000)">${s}</g>`);
+  return { back: tf(B), mid: tf(Mi), front: tf(F), light: tf(lightLayer()), at: anchors(), cam: CAM, k: (x, y, h = 0) => 25.5 * pj(x, y, h).s, view, missing: MISSING.slice() };
+}
