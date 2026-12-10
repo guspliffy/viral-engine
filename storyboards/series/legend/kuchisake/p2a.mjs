@@ -20,6 +20,7 @@ const her = KC.kuchi();
 const girlL = preset("girl-school", { owner: "girl", cheek: "left" });
 const GSTAND = actor(girlL, { dir: -1 }).stand(2.4);
 let LIGHT = null;
+const TILT_REF = KC.tilt(her, 1.0, { side: -1, yaw: 0, carry: "low", open: 30 });   // the settled tilt (head on the anchor); shots 14 + 15 plant her body from it
 
 // head centre of a draw (px, k) from the head log; the log of the caller (armcheck) stays intact
 function probeHead(fn, owner) {
@@ -58,7 +59,7 @@ function draw14(t, x) {
   const th = frameStart(x, t, 14), view = KW.view("A-TALL", { F: 1300 });
   const S = KS.street(null, t, { view, shot: 14, threat: th, lights: LIGHT });
   const s = KC.tilt(her, t - 28.16, { side: -1, yaw: 0, carry: "low", open: 30 }), st = { ...s.st, face: 3, mask: 1 };
-  const h = she10Head(view), at = KC.atForHead(her, s.pose, { k: h.k, yaw: s.yaw, on: "floor" }, [h.x, h.y]);
+  const h = she10Head(view), at = KC.atForHead(her, TILT_REF.pose, { k: h.k, yaw: s.yaw, on: "floor" }, [h.x, h.y]);   // body planted from the settled pose: the head rolls onto the anchor (placing per frame would slide the body)
   const svg = S.back + KC.draw(her, s.pose, at, st);
   const wh = KC.last.head; x.face(wh[0], wh[1], 0.4 * h.k);
   return svg + frameEnd(S, t);
@@ -70,7 +71,7 @@ function draw15(t, x) {
   const S = KS.street(null, t, { view, shot: 15, threat: th, lights: LIGHT });
   const s = KC.tilt(her, t - 28.16, { side: -1, yaw: 0, carry: "low", open: 30 });
   const st = { ...s.st, face: 5, mask: 1, jaw: Math.min(0.049, 0.3 * x.talk("L11", t)), look: 0.3 * ease((t - 31.0) / 0.15) };   // jaw capped under 0.05: the lib draws the 26 + 26 teeth row from there (spec NOT: no teeth row); the spec 0.3 x talk shows them
-  const h = she10Head(view), at = KC.atForHead(her, s.pose, { k: h.k, yaw: s.yaw, on: "floor" }, [h.x, h.y]);
+  const h = she10Head(view), at = KC.atForHead(her, TILT_REF.pose, { k: h.k, yaw: s.yaw, on: "floor" }, [h.x, h.y]);   // body planted from the settled pose: the head rolls onto the anchor (placing per frame would slide the body)
   const svg = S.back + KC.draw(her, s.pose, at, st);
   const wh = KC.last.head; x.face(wh[0], wh[1], 0.4 * h.k);
   return svg + frameEnd(S, t);
