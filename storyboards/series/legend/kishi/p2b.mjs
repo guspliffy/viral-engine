@@ -13,8 +13,9 @@ const clampN = (v, a, b) => Math.min(b, Math.max(a, v));
 const GIRL_P = [-25, 520], SIS_P = [15, 520];
 // held back stage of A.turn() (clip seconds, measured on 10 Dec: girl yaw 180 holds 5.2-5.8, sister 4.9-5.6; dir -1 gives -180 = the same back)
 const BACK_T = { girl: 5.5, sister: 5.3 };
-// shot 16: sister's plan x and the clip time of the catch (solved by proof/..., see TC16 note in the report)
-const SIS16 = { x: 15, tc: 0.7 };
+// shot 16 (solved 10 Dec with the hand log, grip points): the sister's reach hand y = the girl's hand y at clip t 0.61 (catch local 0.81 <= 1.0);
+// the grips meet (gap < 1 px, also at the push end) at plan x 48.27. OPEN: the spec range is 5..25 (there the hand is 360-550 px short of her fingers): director to confirm.
+const SIS16 = { x: 48.27, tc: 0.61 };
 
 const people = { K: KC.kishi(), g: KP.girl(), s: KP.sister() };
 const A = {
@@ -60,7 +61,7 @@ export const shots = [
   }, 15) },
   { shot: 16, draw: (t, x) => frame(x, t, 0.4, camAt(x, t, "Y-HANDS", { C: [-5, 440, 75], yaw: 90, pitch: 0, F: 1800, cy: 1140 }, { F: 2100 }), (S) => {
     const hg = atPlan(S, GIRL_P), hs = atPlan(S, [SIS16.x, SIS_P[1]]);
-    const rg = play(0, CLIP.gStand), rs = play(SIS16.tc, CLIP.sReach);
+    const rg = play(0, CLIP.gStand), rs = play(clampN(x.u - 0.2, 0, SIS16.tc), CLIP.sReach);
     return body(people.g, rg.pose, rg.yaw, hg) + body(people.s, rs.pose, rs.yaw, hs);
   }, 16) },
   { shot: 17, draw: (t, x) => frame(x, t, 0.4, camAt(x, t, "Y-GIRL3", { yaw: 101.8, F: 2200, cy: 1040 }, { F: 2400, cy: 1060 }), (S) => {
