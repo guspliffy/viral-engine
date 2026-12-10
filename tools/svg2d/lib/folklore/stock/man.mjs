@@ -16,15 +16,20 @@ import { n, D2R, clamp, lerp, mix, smoothD, shape, group, line, ellipse, quad, l
 
 const prop = { H: 6.8, head: 6.3, neck: 5.7, shoulder: 5.52, hip: 3.45, knee: 1.88, ankle: 0.28, sw: 0.66, hw: 0.36,
   ua: 1.3, fa: 1.16, hand: 0.7, foot: 0.95, armW: 0.3, legW: 0.4, neckW: 0.3, hunch: 0 };
-const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 } };
-const slots = { head: ["square", "long", "round"], hair: ["crop", "receding", "cap"], face: ["stubble", "moustache", "beard"],
-  garment: ["tunic", "coat", "vest"], palette: ["ochre", "teal", "brick"] };
+const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 },
+  fine: { w: 0.78, chin: 1.04, jaw: 0.5 } };
+const slots = { head: ["square", "long", "round", "fine"], hair: ["crop", "receding", "cap", "locks"], face: ["stubble", "moustache", "beard", "clean"],
+  garment: ["tunic", "coat", "vest", "pano"], palette: ["ochre", "teal", "brick", "wine"] };
 const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d1d36", shoe: "#3a2a2a", hat: "#7d1d36", mouth: "#6a2a38",
   coat: "#5a4636", vest: "#4b3a5e" };
 const palettes = {
   ochre: { top: "#d9a441", topS: "#b5822e", bot: "#3a3f5a", botS: "#2a2d45" },
   teal: { top: "#3f8f8a", topS: "#2d6b68", bot: "#4a3a2e", botS: "#352820", coat: "#6a7a9a" },
   brick: { top: "#c4473a", topS: "#93322b", bot: "#2f3550", botS: "#20243b", vest: "#3a2a2a", hat: "#3a3f5a" },
+  // wine (Kishi DESIGN 1): the only red in the film; carries its own skin, hair and the new keys nose, wrap, trim, trimW (trim on the wrap), bead, sheen
+  wine: { skin: "#94603e", skinS: "#764a30", nose: "#6a4029", mouth: "#4a1a26", hair: "#15111c", hairS: "#0d0a14", sheen: "#3a3152",
+    top: "#8e2438", topS: "#6a1a2c", wrap: "#23264f", wrapS: "#181a3a", belt: "#d9a441", beltS: "#b5822e", trim: "#d9a441", trimW: "#e8c46a",
+    bead: "#c9a24a", beadS: "#9a7a30", bot: "#2a2433", botS: "#1e1a27", shoe: "#3a2a2a" },
 };
 
 const faceSpec = () => ({ eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#3a2418" });
