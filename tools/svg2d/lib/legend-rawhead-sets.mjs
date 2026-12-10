@@ -147,6 +147,15 @@ function segPts(c, a, b, zn = 4) {
 }
 const ln = (c, a, b, col, wcm, minpx = 1, al = 1) => { const q = segPts(c, a, b); if (!q) return ""; const s = (q[0].s + q[1].s) / 2; return `<path d="M${n(q[0].x)},${n(q[0].y)}L${n(q[1].x)},${n(q[1].y)}" stroke="${col}" stroke-width="${n(Math.max(minpx, wcm * s))}" stroke-linecap="round" fill="none"${al < 1 ? ` opacity="${n(al)}"` : ""}/>`; };
 const inkSeg = (LK, c, a, b, w) => { const q = segPts(c, a, b); return q ? LK.ink(`M${n(q[0].x)},${n(q[0].y)}L${n(q[1].x)},${n(q[1].y)}`, w, 31 + INKN++, 1, INK_C) : ""; };
+// T-X8 plank grain: 3 wavering grain strokes + 1 knot per plank; Pf(u, h) -> 3D point on the plank's plane, u0..u1 across, h0..h1 along
+function grainPlank(LK, c, Pf, u0, u1, h0, h1, id, M) {
+  let s = ""; const w = u1 - u0, L = h1 - h0;
+  for (let g = 0; g < 3; g++) { const u = u0 + w * (0.2 + g * 0.3) + jit(id * 7 + g, w * 0.05), a = h0 + 3 + hash(id * 3 + g) * L * 0.12, b = h1 - 3 - hash(id * 5 + g) * L * 0.2, m = (a + b) / 2 + jit(id * 11 + g, L * 0.12);
+    s += pl(c, [Pf(u, a), Pf(u + jit(id * 13 + g, w * 0.07), m), Pf(u + jit(id * 17 + g, w * 0.07), b)], M.soot, 0.7, 2, 0.6); }
+  const ku = u0 + w * (0.3 + 0.4 * hash(id * 19)), kh = h0 + L * (0.2 + 0.55 * hash(id * 23)), kr = Math.min(w * 0.16, 3);
+  s += face(LK, c, Array.from({ length: 10 }, (_, j) => { const a = j / 10 * 6.283; return Pf(ku + Math.cos(a) * kr, kh + Math.sin(a) * kr * 1.6); }), M.soot, { alpha: 0.75, sw: 3 });
+  return s;
+}
 const pl = (c, pts, col, wcm, minpx = 1, al = 1) => { let s = ""; for (let i = 0; i + 1 < pts.length; i++) s += ln(c, pts[i], pts[i + 1], col, wcm, minpx, al); return s; };
 const boxFaces = (x0, x1, y0, y1, h0, h1) => [
   ["N", [0, -1, 0], [[x0, y0, h0], [x1, y0, h0], [x1, y0, h1], [x0, y0, h1]]], ["S", [0, 1, 0], [[x0, y1, h0], [x1, y1, h0], [x1, y1, h1], [x0, y1, h1]]],
@@ -186,7 +195,7 @@ function wallPaint(LK, c, w, st, M) {
   }
   s += face(LK, c, wq(w, 0, L, 0, 30), M.washT, { alpha: 0.5 });   // damp tide
   s += ln(c, f(0, 30), f(L, 30), M.washT, 3, 1.5, 0.5);
-  if (w === "E") for (let i = 0; i < 4; i++) { const u = 210, rw = 62 - i * 11, hh = 120 - i * 10, v = 112 + i * 14; s += face(LK, c, Array.from({ length: 12 }, (_, j) => { const a = j / 12 * 6.283, r = 1 + jit(i * 9 + j, 0.14); return f(u + Math.cos(a) * rw * r + Math.sin(a) * i * 3, v + 85 + Math.sin(a) * hh * 0.5 * r); }), M.soot, { alpha: 0.2 + i * 0.07 }); }   // smoke-dark above the hearth
+  if (w === "E") for (let i = 0; i < 4; i++) { const u = 210, rw = 125 - i * 20, hh = 110 - i * 10, v = 76 + i * 12; s += face(LK, c, Array.from({ length: 12 }, (_, j) => { const a = j / 12 * 6.283, r = 1 + jit(i * 9 + j, 0.14); return f(u + Math.cos(a) * rw * r + Math.sin(a) * i * 3, v + 85 + Math.sin(a) * hh * 0.5 * r); }), M.soot, { alpha: 0.2 + i * 0.07 }); }   // smoke-dark above the hearth
   if (w === "N") for (let i = 0; i < 3; i++) s += face(LK, c, Array.from({ length: 10 }, (_, j) => { const a = j / 10 * 6.283, r = 1 + jit(i * 9 + j + 5, 0.2); return f(300 + i * 40 + Math.cos(a) * 60 * r, 205 + Math.sin(a) * 28 * r); }), M.soot, { alpha: 0.22 });
   return s;
 }
@@ -200,7 +209,8 @@ function flags() {
 function floor(LK, c, st, M) {
   let s = face(LK, c, [[0, 0, 0], [480, 0, 0], [480, 400, 0], [0, 400, 0]], M.flagJ);
   const T2 = shade(LK, M.flag, M.flagJ, 0.25), T3 = shade(LK, M.flag, "#ffffff", 0.07);
-  for (const [x0, y0, x1, y1, id] of flags()) { const i = 0.9; s += face(LK, c, [[x0 + i, y0 + i, 0], [x1 - i, y0 + i, 0], [x1 - i, y1 - i, 0], [x0 + i, y1 - i, 0]], hash(id * 3.1) < 0.4 ? T2 : hash(id * 3.1) < 0.75 ? M.flag : T3); }
+  for (const [x0, y0, x1, y1, id] of flags()) { const i = 0.9, sk = c.project([(x0 + x1) / 2, (y0 + y1) / 2, 0]).s; s += face(LK, c, [[x0 + i, y0 + i, 0], [x1 - i, y0 + i, 0], [x1 - i, y1 - i, 0], [x0 + i, y1 - i, 0]], hash(id * 3.1) < 0.4 ? T2 : hash(id * 3.1) < 0.75 ? M.flag : T3, { sw: Math.min(4, Math.max(1.6, sk * 1.1)) }); }   // joints: 4 px ink
+  s += face(LK, c, [[0, 0, 0], [480, 0, 0], [480, 400, 0], [0, 400, 0]], T2, { alpha: 0.3, np: 3, cols: [M.flagJ, T3], seed: 9, pa: 0.5 });   // 3 big tone patches over the stones
   // worn pale path: bed -> hearth -> stair foot
   const path = [[330, 300], [350, 250], [395, 215], [330, 190], [230, 150], [150, 100]];
   for (let i = 0; i + 1 < path.length; i++) { const [a, b] = [path[i], path[i + 1]], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * 24, ny = dx / l * 24;
@@ -218,10 +228,10 @@ function ceiling(LK, c, st, M) {
       for (let x = Math.ceil(q[0] / 22) * 22; x < q[1]; x += 22) s += ln(c, [x, q[2], 225], [x, q[3], 225], M.soot, 0.5, 1, 0.35);
     }
     // joists N-S 12 x 15 every 55 at h 210-225
-    for (let k = 0; k < 9; k++) { const x = 27.5 + k * 55; if (x > 120 && x < 310) { s += box(LK, c, [x - 6, x + 6, 85, 400, 210, 225], { S: M.beam, W: shade(LK, M.beam, M.soot, 0.35), E: M.beam, B: M.beamT }); continue; }
-      s += box(LK, c, [x - 6, x + 6, 0, 400, 210, 225], { S: M.beam, W: shade(LK, M.beam, M.soot, 0.35), E: M.beam, B: M.beamT }); }
+    for (let k = 0; k < 9; k++) { const x = 27.5 + k * 55; if (x > 120 && x < 310) { s += box(LK, c, [x - 6, x + 6, 85, 400, 210, 225], { S: M.beam, W: shade(LK, M.beam, M.soot, 0.35), E: M.beam, B: M.beamT }, { sw: 4 }); continue; }
+      s += box(LK, c, [x - 6, x + 6, 0, 400, 210, 225], { S: M.beam, W: shade(LK, M.beam, M.soot, 0.35), E: M.beam, B: M.beamT }, { sw: 4 }); }
     // summer beam E-W at y 200 (24 x 32, h 193-225)
-    s += box(LK, c, [0, 480, 188, 212, 193, 225], { S: M.beam, N: shade(LK, M.beam, M.soot, 0.35), B: M.beamT, T: M.beam }, { ink: 1.2, line: M.soot, inkA: 0.4 });
+    s += box(LK, c, [0, 480, 188, 212, 193, 225], { S: M.beam, N: shade(LK, M.beam, M.soot, 0.35), B: M.beamT, T: M.beam }, { ink: 1.2, line: M.soot, inkA: 0.4, sw: 7 });
     for (const [y, h] of [[212, 205], [212, 214], [188, 200]]) s += ln(c, [0, y, h], [480, y, h], M.beamT, 1, 1, 0.45);   // adze facets
     s += ln(c, [0, 188, 193], [480, 188, 193], M.beamT, 1.2, 1.5, 0.6);
     // the beam hooks (herbs / ham: B2)
@@ -252,9 +262,10 @@ function yardDoor(LK, c, st, M) {   // S wall x 40..120 h 0..180, hinge E (x 120
   }
   const hx = 120, hy = 400, ex = hx - 80 * Math.cos(a), ey = hy - 80 * Math.sin(a);
   const P = (u, h) => [lerp(hx, ex, u / 80), lerp(hy, ey, u / 80), h];
-  s += face(LK, c, [P(0, 0), P(80, 0), P(80, 180), P(0, 180)], M.plank, { ink: 1.5, line: M.soot, inkA: 0.5 });
-  for (let i = 1; i < 5; i++) s += ln(c, P(i * 16, 0), P(i * 16, 180), M.soot, 0.7, 1.2, 0.7);
-  for (const h of [30, 150]) { s += face(LK, c, [P(2, h - 8), P(78, h - 8), P(78, h + 8), P(2, h + 8)], M.plankT, { alpha: 0.7 }); }
+  s += face(LK, c, [P(0, 0), P(80, 0), P(80, 180), P(0, 180)], M.plank, { ink: 1.5, line: M.soot, inkA: 0.5, sw: 7 });
+  for (let i = 0; i < 5; i++) s += grainPlank(LK, c, P, i * 16, i * 16 + 16, 0, 180, 60 + i, M);
+  for (let i = 1; i < 5; i++) s += inkSeg(LK, c, P(i * 16, 0), P(i * 16, 180), 4);
+  for (const h of [30, 150]) { s += face(LK, c, [P(2, h - 8), P(78, h - 8), P(78, h + 8), P(2, h + 8)], M.plankT, { alpha: 0.7, sw: 5 }); }
   for (let i = 0; i < 5; i++) for (const h of [30, 150]) s += ln(c, P(8 + i * 16, h), P(8.4 + i * 16, h), M.iron, 1.4, 1.6);
   return s;
 }
@@ -270,8 +281,8 @@ function stairs(LK, c, st, M) {
   order.sort((a, b) => Math.hypot(c.C[0] - (118 + 20 * b), c.C[1] - 40) - Math.hypot(c.C[0] - (118 + 20 * a), c.C[1] - 40));
   const stringer = () => { // cut stringer, room side y 80-85
     const x1 = 310, pts = [[126, 85, 0], [x1, 85, GEO.stringerTop(x1)], [x1, 85, hS(x1 - 0.01)], [155.4, 85, 0]];
-    let q = face(LK, c, pts, M.stair, { np: 3, tone: M.stairT, seed: 7, pa: 0.25, ink: 1.4, line: M.soot, inkA: 0.5 });
-    q += face(LK, c, [[126, 80, 0], [310, 80, GEO.stringerTop(310)], [310, 85, GEO.stringerTop(310)], [126, 85, 0]], M.stairT);   // top edge
+    let q = face(LK, c, pts, M.stair, { np: 3, tone: M.stairT, seed: 7, pa: 0.25, ink: 1.4, line: M.soot, inkA: 0.5, sw: 7 });
+    q += face(LK, c, [[126, 80, 0], [310, 80, GEO.stringerTop(310)], [310, 85, GEO.stringerTop(310)], [126, 85, 0]], M.stairT, { sw: 5 });   // top edge
     q += pl(c, [[130, 85, 3], [200, 85, 80], [300, 85, 208]].map((p) => [p[0], p[1], p[2] - 2]), M.stairT, 0.5, 1, 0.3);
     return q;
   };
@@ -284,11 +295,11 @@ function stairs(LK, c, st, M) {
         let t = face(LK, c, P, M.stair, { ink: 1.2, line: M.soot, inkA: 0.5 });
         t += face(LK, c, [[x0 + 5, 10, top], [x1 - 5, 10, top], [x1 - 5, 70, top], [x0 + 5, 70, top]], M.stairT, { alpha: 0.5 });   // worn centre
         for (let g = 0; g < 3; g++) t += ln(c, [x0 + 4 + g * 7 + jit(i * 4 + g, 1.5), 6, top], [x0 + 5 + g * 7 + jit(i * 4 + g + 9, 1.5), 74, top], M.crack, 0.35, 1, 0.45);
-        t += ln(c, [x0, 1, top], [x0, 79, top], M.crack, 1.3, 2, 0.8);   // nosing ink (6-8 px at k 5)
+        t += inkSeg(LK, c, [x0, 1, top], [x0, 79, top], 7);   // nosing ink 7 px, swelling
         t += ln(c, [x0 + 1.5, 1, top], [x0 + 1.5, 79, top], M.stairT, 0.8, 1.2, 0.7);
         if (i === 5) t += ln(c, [x1 - 1, 52, top], [x1 - 9, 58, top], M.crack, 0.7, 1.6) + ln(c, [x1 - 9, 58, top], [x1 - 13, 66, top], M.crack, 0.5, 1.4);   // the ankle tread split
         s += t;
-      } else s += face(LK, c, P, nm === "B" ? shade(LK, M.stair, M.crack, 0.6) : shade(LK, M.stair, M.crack, nm === "S" ? 0.2 : 0.4), { ink: 1.1, line: M.soot, inkA: 0.45 });
+      } else s += face(LK, c, P, nm === "B" ? shade(LK, M.stair, M.crack, 0.6) : shade(LK, M.stair, M.crack, nm === "S" ? 0.2 : 0.4), { ink: 1.1, line: M.soot, inkA: 0.45, sw: 5 });
     }
     if (c.C[1] > 80) s += ln(c, [x0 + 0.5, 80, top - 3], [x1, 80, top - 3], M.crack, 0.4, 1, 0.35);
   }
@@ -308,14 +319,15 @@ function landing(LK, c, st, M) {   // slab x 310..480, y 0..85, top 236, Granny'
 }
 function stairFront(LK, c, st, M) {   // posts + rail: drawn OVER people; plus the trimmer / landing lip
   let s = "";
-  const Rl = (x) => 1.18 * (x - 122) + 95, post = (x, y, base, top, w) => box(LK, c, [x - w / 2, x + w / 2, y - w / 2, y + w / 2, base, top], { S: M.stair, W: shade(LK, M.stair, M.crack, 0.35), E: shade(LK, M.stair, M.crack, 0.2), T: M.stairT }, { ink: 1.2, line: M.soot, inkA: 0.5 });
+  const Rl = (x) => 1.18 * (x - 122) + 95, post = (x, y, base, top, w) => box(LK, c, [x - w / 2, x + w / 2, y - w / 2, y + w / 2, base, top], { S: M.stair, W: shade(LK, M.stair, M.crack, 0.35), E: shade(LK, M.stair, M.crack, 0.2), T: M.stairT }, { ink: 1.2, line: M.soot, inkA: 0.5, sw: 7 });
   s += post(122, 83, 0, 95, 8) + post(218, 83, GEO.stringerTop(218), Rl(218), 6) + post(312, 83, 236, Rl(312), 8);
   const rail = (o) => [[122, 83 + o, 95], [312, 83 + o, Rl(312)]];
-  s += face(LK, c, [[122, 80, 95], [312, 80, Rl(312)], [312, 86, Rl(312) + 0.001], [122, 86, 95]], M.stairT, { ink: 1.2, line: M.soot, inkA: 0.45 });
+  s += face(LK, c, [[122, 80, 95], [312, 80, Rl(312)], [312, 86, Rl(312) + 0.001], [122, 86, 95]], M.stairT, { ink: 1.2, line: M.soot, inkA: 0.45, sw: 7 });
   s += pl(c, rail(0).map((p) => [p[0], p[1], p[2] - 2.5]), M.stair, 5, 2) + pl(c, rail(0), M.stairT, 1.6, 1.4, 0.8);
-  s += face(LK, c, [[310, 85, 205], [480, 85, 205], [480, 85, 236], [310, 85, 236]], M.beam, { ink: 1.3, line: M.soot, inkA: 0.5 });
+  s += inkSeg(LK, c, rail(0)[0], rail(0)[1], 7) + inkSeg(LK, c, rail(0)[0].map((v, i) => i === 2 ? v - 5 : v), rail(0)[1].map((v, i) => i === 2 ? v - 5 : v), 7);   // rail ink, top + underside
+  s += face(LK, c, [[310, 85, 205], [480, 85, 205], [480, 85, 236], [310, 85, 236]], M.beam, { ink: 1.3, line: M.soot, inkA: 0.5, sw: 7 });
   s += pl(c, [[310, 85, 225], [480, 85, 225]], M.soot, 1, 1.5, 0.5);
-  s += face(LK, c, [[310, 85, 236], [480, 85, 236], [480, 85, 237.5], [310, 85, 237.5]], M.boardsT ?? M.boards);
+  s += face(LK, c, [[310, 85, 236], [480, 85, 236], [480, 85, 237.5], [310, 85, 237.5]], M.boardsT ?? M.boards, { sw: 6 });
   return s;
 }
 
@@ -327,8 +339,8 @@ function cupFront(LK, c, st, M, inCup) {
   const pq = (x0, x1, h0, topf) => [[x0, y, h0], [x1, y, h0], [x1, y, topf(x1)], [x0, y, topf(x0)]];
   for (const [x0, x1, id] of FRONT) {
     const old = LK.mix(base, M.crack, 0.12 + 0.14 * hash(id * 5.7)), tp = (x) => (x0 < 310 && x1 > 310 ? (x < 310 ? hS(309.9) : 205) : frontTop(x));
-    s += face(LK, c, pq(x0, x1, 0, tp), old, { ink: 1.1, line: M.crack, inkA: 0.8, np: 2, cols: [id % 2 ? M.plankT : M.plank], seed: id, pa: 0.12 });
-    if (!inCup) { const xm = (x0 + x1) / 2; s += ln(c, [xm - 3, y, 6], [xm - 3.5, y, tp(xm) - 8], M.plankT, 0.4, 1, 0.25);
+    s += face(LK, c, pq(x0, x1, 0, tp), old, { ink: 1.1, line: M.crack, inkA: 0.8, np: 2, cols: [id % 2 ? M.plankT : M.plank], seed: id, pa: 0.12, sw: 4 });
+    if (!inCup) { const xm = (x0 + x1) / 2; s += grainPlank(LK, c, (u, h) => [u, y, h], x0, x1, 4, Math.max(20, tp(xm) - 6), id, M) + ln(c, [xm - 3, y, 6], [xm - 3.5, y, tp(xm) - 8], M.plankT, 0.4, 1, 0.25);
       for (const h of [14, 50, 90, 130, 170]) if (h < tp(xm) - 10 && (h + id) % 3 !== 0) s += ln(c, [xm + jit(id + h, 2), y, h], [xm + jit(id + h, 2) + 0.3, y, h], M.iron, 1, 1.4); }
   }
   // above the door: 3 short planks
@@ -376,13 +388,18 @@ export function door(LK, c, st = {}) {
   const fcol = { front: M.plank, back: LK.mix(M.plank, M.crack, 0.7), edge: LK.mix(M.plank, M.crack, 0.35), hinge: LK.mix(M.plank, M.crack, 0.5), top: LK.mix(M.plank, M.crack, 0.4) };
   for (const [nm, pts, nr] of F) {
     if (!seen(c, nr, pts[0])) continue;
-    leaf += face(LK, c, pts, fcol[nm], { ink: 1.3, line: M.crack, inkA: 0.85, ...(nm === "front" ? { np: 3, cols: [M.plankT, M.plank], seed: 17, pa: 0.14 } : {}) });
+    leaf += face(LK, c, pts, fcol[nm], { ink: 1.3, line: M.crack, inkA: 0.85, sw: 7, ...(nm === "front" ? { np: 3, cols: [M.plankT, M.plank], seed: 17, pa: 0.14 } : {}) });
     if (nm === "front") {
-      for (const u of [16, 32]) leaf += ln(c, P(u, 4), P(u, 104), M.crack, 0.6, 1.4, 0.9);   // 3 planks 15-17
-      for (const [a, b] of [[16, 28], [72, 84]]) leaf += face(LK, c, [P(0.8, a), P(47.2, a), P(47.2, b), P(0.8, b)], M.plankT, { alpha: 0.55, ink: 1, line: M.crack, inkA: 0.5 });   // 2 ledges
+      for (let k = 0; k < 3; k++) leaf += grainPlank(LK, c, P, k * 16, k * 16 + 16, 4, 104, 80 + k, M);
+      for (const u of [16, 32]) leaf += inkSeg(LK, c, P(u, 4), P(u, 104), 4);   // 3 planks 15-17, 4 px joints
+      for (const [a, b] of [[16, 28], [72, 84]]) leaf += face(LK, c, [P(0.8, a), P(47.2, a), P(47.2, b), P(0.8, b)], M.plankT, { alpha: 0.55, ink: 1, line: M.crack, inkA: 0.5, sw: 5 });   // 2 ledges
       leaf += face(LK, c, [P(3, 28), P(8, 28), P(45, 72), P(40, 72)], M.plankT, { alpha: 0.55, ink: 1, line: M.crack, inkA: 0.5 });   // Z brace
       leaf += face(LK, c, [P(40, 48), P(47, 48), P(47, 76), P(40, 76)], M.plankT, { alpha: 0.5 });   // thumb-worn pale patch
-      for (const [u, h] of [[4, 22], [12, 22], [4, 78], [12, 78], [22, 22], [26, 78], [38, 22], [44, 78], [32, 50], [10, 50]]) leaf += ln(c, P(u, h), P(u + 0.35, h), M.iron, 1.1, 1.5);   // nail heads
+      for (const h of [22, 78]) for (const u of [6, 18, 30, 42]) leaf += ln(c, P(u, h, -0.5), P(u + 0.3, h, -0.5), "#17121f", 3.6, 7) + ln(c, P(u, h, -0.8), P(u + 0.3, h, -0.8), M.iron, 2.3, 4.5);   // 2 ledges x 4 iron studs
+      // ring latch (key I1): iron plate + hanging ring on the closing edge
+      leaf += face(LK, c, [P(38, 47, -0.6), P(45, 47, -0.6), P(45, 58, -0.6), P(38, 58, -0.6)], M.iron, { sw: 4 });
+      const ring = Array.from({ length: 13 }, (_, j) => { const a = j / 12 * 6.283; return P(41.5 + Math.cos(a) * 3.6, 44 + Math.sin(a) * 3.6, -1.2); });
+      leaf += pl(c, ring, "#17121f", 1.9, 5) + pl(c, ring, M.iron, 1.1, 2.6);
     }
   }
   // turn-button at (296, 83, 60): a wooden bar on the jamb post that never holds
