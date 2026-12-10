@@ -10,6 +10,8 @@
 //   view    a VIEWS name of legend-kuchi-world.mjs ("A-SIDE", ... "A-SHADOW", also P-*/C-* where road A shows) or a view object { C, yaw, pitch, F, cx, cy } (KW.viewAt(t, beats)).
 //   threat  if given: LK.mood(threat) is called here; if absent o.shot sets it from LK.SHOT_TH; if neither, the mood the board set stays.   shot (1..34) also picks the default afterglow (1 shots 1-7, .5 shots 8-16, else 0).
 //   lights  { L1, L2, L3, L4 (0..1), afterglow (0..1), moon (0..1) } or a KW.light() timeline (read with .level(name, t)). Defaults: all lamps 1, afterglow as above, moon .5.
+//   poles   { L1: x, L2: x, L3: x, L4: x } plan x (cm) of a lamp pole + head + pool (default 0 / 2500 / 5000 / 7400): STAGING of the frame-0 pair, e.g. street(c, t, { view: "A-SIDE", poles: { L1: 112 } }) puts L1's pole at px ~985 (A-SIDE C.x -40, y -240: px = 540 + 2.92 (x + 40)).
+//   backdrop  default true for A-SIDE: one lit house (3 lit windows), eave with tile caps, camellia shrub (5 blooms) at the right third, darker wall without vertical joints. Views with pitch <= -25 get wires, clouds, moon, L3 pole + head, eave + lit window in screen space; A-MASK / A-RUN wires + clouds.
 //   split   a depth in cm: props nearer than this go to S.mid (drawn AFTER the people).   seed  changes the hand-cut marks (1).   moonEl  moon elevation (KW.MOON.el0).
 //   Returns { back, mid, front, light, at, cam, k, view, missing }:
 //     cam = KW.camera(view) (cam.project([x, y, h]) -> {x, y, s});   k(x, y, h = 0) = stock k (25.5 * px per cm) at a plan point;
@@ -59,7 +61,7 @@ const frame = (s, off, side) => { const o = pos(s, off), t = tang(s, off), nm = 
 const S_MIN = -4300, S_MAX = 8300;
 
 // ---------------------------------------------------------------- per-call state
-let CAM, ITEMS, MISSING, SEED, VN, T0, LV, TH, SPLIT, GROUND = "", BASEY = 0, LASTCAM = null;
+let BACKDROP = false, CAM, ITEMS, MISSING, SEED, VN, T0, LV, TH, SPLIT, GROUND = "", BASEY = 0, LASTCAM = null;
 const lvl = (k, d) => (LV == null ? d : typeof LV.level === "function" ? LV.level(k, T0) : (LV[k] ?? d));
 const add = (z, svg, o = {}) => { if (svg) ITEMS.push({ z, svg, ...o }); };
 const dep = (P) => CAM.depth(P);
@@ -131,7 +133,7 @@ function sky() {
   }
   // moon + flat halo rings
   const mq = KW.moonAt(CAM, VIEWMOON), ml = lvl("moon", 0.5);
-  if (mq.visible && ml > 0.02) {
+  if (mq.visible && ml > 0.02 && !(CAM.v.pitch <= -25)) {
     const Rm = mq.R, mc = mix(E.bulb, E.tube, 0.6), ring = (r, sd) => blobP(Array.from({ length: 22 }, (_, i) => { const an = i / 22 * Math.PI * 2, rr = r * (1 + jit(sd + i, 0.018)); return [mq.x + Math.cos(an) * rr, mq.y + Math.sin(an) * rr]; }));
     s += `<path d="${ring(Rm * 2.6, 11)}" fill="${mc}" opacity="${n(0.035 * ml * 2)}"/><path d="${ring(Rm * 1.9, 14)}" fill="${mc}" opacity="${n(0.05 * ml * 2)}"/><path d="${ring(Rm * 1.35, 12)}" fill="${mc}" opacity="${n(0.07 * ml * 2)}"/><path d="${ring(Rm, 13)}" fill="${mc}"/>`;
     const sh = mix(mc, M.sky1, 0.45);
@@ -207,17 +209,17 @@ function northWall() {
     const sc = sOf(mid), seed = Math.round(s0 / 10);
     const gate = [1700, 3650, 6100, 6900].some((g) => s0 <= g && g < s1) ? [1700, 3650, 6100, 6900].find((g) => s0 <= g && g < s1) : null;
     const piece = (a, b) => {
-      const c = mix(haze(mix(mix(blk, INK, 0.26), M.blockT, 0.15 + 0.5 * hash(seed + a * 0.01)), z), moonCol(), 0.17 * lvl("moon", 0.5) * 2 * MOONK * 2); let q = fq([pos(a, WY, 0), pos(b, WY, 0), pos(b, WY, H1), pos(a, WY, H1)], c, { ink: Math.max(0.5, 0.35 * sc), io: 0.3 });
+      const c = mix(haze(mix(mix(blk, INK, BACKDROP ? 0.4 : 0.26), M.blockT, 0.15 + 0.5 * hash(seed + a * 0.01)), z), moonCol(), 0.17 * lvl("moon", 0.5) * 2 * MOONK * 2); let q = fq([pos(a, WY, 0), pos(b, WY, 0), pos(b, WY, H1), pos(a, WY, H1)], c, { ink: Math.max(0.5, 0.35 * sc), io: 0.3 });
       // courses + stagger joints
       if (sc > 0.12) { const L = []; for (let h = 20; h < H1; h += 25) L.push([pos(a, WY, h), pos(b, WY, h)]); q += segs(L, M.blockL, Math.max(0.6, 0.5 * sc), 0.32); }
-      if (sc > 0.45) { const L = []; for (let h = 0, r = 0; h < H1 - 1; h += 25, r++) for (let u = a + ((r % 2) * 20); u < b; u += 40) if (h < 100 || h >= 125) L.push([pos(u, WY, h), pos(u, WY, Math.min(H1, h + 25))]); q += segs(L, M.blockL, Math.max(0.6, 0.5 * sc), 0.28); }
+      if (sc > 0.45 && !BACKDROP) { const L = []; for (let h = 0, r = 0; h < H1 - 1; h += 25, r++) for (let u = a + ((r % 2) * 20); u < b; u += 40) if (h < 100 || h >= 125) L.push([pos(u, WY, h), pos(u, WY, Math.min(H1, h + 25))]); q += segs(L, M.blockL, Math.max(0.6, 0.5 * sc), 0.28); }
       // openwork band h 100-125: dark openings in a lattice
-      if (sc > 0.2) { let o = ""; for (let u = Math.ceil(a / 25) * 25; u + 25 <= b + 0.1; u += 25) { const dk = mix(M.tree, INK, 0.4); o += fq([pos(u + 5, WY, 105), pos(u + 20, WY, 105), pos(u + 20, WY, 120), pos(u + 5, WY, 120)], dk, { op: 0.85 }); if (sc > 0.7) o += segs([[pos(u + 12.5, WY, 105), pos(u + 12.5, WY, 120)], [pos(u + 5, WY, 112.5), pos(u + 20, WY, 112.5)]], blk, Math.max(0.6, 1.4 * sc), 0.9); } q += o; }
-      else q += fq([pos(a, WY, 100), pos(b, WY, 100), pos(b, WY, 125), pos(a, WY, 125)], mix(M.tree, INK, 0.4), { op: 0.6 });
+      if (sc > 0.2) { let o = ""; for (let u = Math.ceil(a / 25) * 25; u + 25 <= b + 0.1; u += 25) { const dk = mix(c, INK, 0.12); o += fq([pos(u + 5, WY, 105), pos(u + 20, WY, 105), pos(u + 20, WY, 120), pos(u + 5, WY, 120)], dk, { op: 0.85 }); if (sc > 0.7) o += segs([[pos(u + 12.5, WY, 105), pos(u + 12.5, WY, 120)], [pos(u + 5, WY, 112.5), pos(u + 20, WY, 112.5)]], blk, Math.max(0.6, 1.4 * sc), 0.9); } q += o; }
+      else q += fq([pos(a, WY, 100), pos(b, WY, 100), pos(b, WY, 125), pos(a, WY, 125)], mix(c, INK, 0.1), { op: 0.7 });
       // cap, top face, back face
       q += fq([pos(a, WY, H1), pos(b, WY, H1), pos(b, WY - 14, H1), pos(a, WY - 14, H1)], haze(mix(blk, M.sky2, 0.3), z), { op: 0.9 }) + fq([pos(a, WY, H1 - 8), pos(b, WY, H1 - 8), pos(b, WY, H1), pos(a, WY, H1)], mix(blk, M.blockL, 0.2), { op: 0.85 });
       // moss under the cap, dark foot (damp), streaks
-      if (hash(seed * 1.7 + a) > 0.55 || (a > 4700 && a < 5300)) for (let i = 0; i < ((a > 4700 && a < 5300) ? 7 : 2); i++) { const u = a + 10 + hash(seed + i * 9 + a) * (b - a - 20), hh = 40 + hash(seed + i * 13) * 85; q += fq([pos(u, WY, H1 - 6), pos(u + 7, WY, H1 - 6), pos(u + 12 * jit(i + seed, 1), WY, H1 - hh), pos(u + 2, WY, H1 - hh * 0.9)], mix(M.tree, blk, 0.45), { op: 0.55 }); }
+      if (!BACKDROP && (hash(seed * 1.7 + a) > 0.55 || (a > 4700 && a < 5300))) for (let i = 0; i < ((a > 4700 && a < 5300) ? 7 : 2); i++) { const u = a + 10 + hash(seed + i * 9 + a) * (b - a - 20), hh = 40 + hash(seed + i * 13) * 85; q += fq([pos(u, WY, H1 - 6), pos(u + 7, WY, H1 - 6), pos(u + 12 * jit(i + seed, 1), WY, H1 - hh), pos(u + 2, WY, H1 - hh * 0.9)], mix(M.tree, blk, 0.45), { op: 0.55 }); }
       q += fq([pos(a, WY, 0), pos(b, WY, 0), pos(b, WY, 9), pos(a, WY, 9)], mix(M.blockL, M.road, 0.3), { op: 0.5 });
       return q;
     };
@@ -251,7 +253,7 @@ function treeAt(P, r, hgt, seed) {
   if (R > 10) { for (let i = 0; i < 9; i++) { const a = hash(seed + i * 3) * 6.28, d = R * 0.7 * hash(seed + i * 5); s += `<ellipse cx="${n(q.x + Math.cos(a) * d)}" cy="${n(q.y + Math.sin(a) * d * 0.8)}" rx="${n(R * 0.14)}" ry="${n(R * 0.08)}" fill="${mix(lt, M.pink, 0.15)}" opacity=".8"/>`; } if (hash(seed + 99) > 0.5) for (let i = 0; i < 5; i++) { const a = hash(seed + i * 9) * 6.28, d = R * 0.65 * hash(seed + i * 4); s += `<circle cx="${n(q.x + Math.cos(a) * d)}" cy="${n(q.y + Math.sin(a) * d * 0.8)}" r="${n(Math.max(1.2, R * 0.045))}" fill="${M.pink}" opacity=".85"/>`; } }
   add(z, s);
 }
-function house(side, s, off, w, d, hWall, roofH, seed) {
+function house(side, s, off, w, d, hWall, roofH, seed, forceLit = false) {
   const F = frame(s, off, side), ctr = F(0, d / 2, hWall + roofH * 0.5), z0 = dep(ctr); if (z0 < -w || z0 > 24000) return;
   const cq = CAM.project(ctr), sc = cq.s, he = hWall, hr = he + roofH, ov = 70, Wd = w / 2 + ov, rl = w * 0.46, hz = z0;
   const probe = [F(-Wd, -ov, he), F(Wd, -ov, he), F(0, d / 2, hr), F(-w / 2, 0, 0), F(w / 2, 0, 0)].map((p) => CAM.project(p)), ok = probe.some((p) => p.z > 14 && p.x > -500 && p.x < W + 500);
@@ -277,7 +279,7 @@ function house(side, s, off, w, d, hWall, roofH, seed) {
   face([F(-w / 2, 0, 0), F(-w / 2, d, 0), F(-w / 2, d, he), F(-w / 2, 0, he)], plasS, "", 30); face([F(w / 2, 0, 0), F(w / 2, d, 0), F(w / 2, d, he), F(w / 2, 0, he)], plasS, "", 30);
   let deco = fq([F(-w / 2, -1, 0), F(w / 2, -1, 0), F(w / 2, -1, 85), F(-w / 2, -1, 85)], board, { op: 0.95 });
   if (sc > 0.1) { const nwin = Math.max(1, Math.floor(w / 270)); for (let i = 0; i < nwin; i++) for (const wl of hWall > 400 ? [70, 330] : [105]) {
-    const u0 = -w / 2 + (i + 0.5) * w / nwin - 62, lit = hash(seed * 3 + i * 11 + wl) > 0.2, wh = wl + 100, P4 = (a, b, c) => [F(u0 + a, -2, wl + b), F(u0 + a + c[0], -2, wl + b), F(u0 + a + c[0], -2, wl + b + c[1]), F(u0 + a, -2, wl + b + c[1])];
+    const u0 = -w / 2 + (i + 0.5) * w / nwin - 62, lit = forceLit || hash(seed * 3 + i * 11 + wl) > 0.2, wh = wl + 100, P4 = (a, b, c) => [F(u0 + a, -2, wl + b), F(u0 + a + c[0], -2, wl + b), F(u0 + a + c[0], -2, wl + b + c[1]), F(u0 + a, -2, wl + b + c[1])];
     deco += fq(P4(-9, -9, [142, 118]), haze(M.woodL, hz), { op: 0.9 });
     if (lit) deco += fq(P4(-26, -26, [178, 154]), E.window, { op: 0.3 }) + fq(P4(0, 0, [124, 100]), E.window) + fq(P4(0, 0, [124, 100]).map((p, k) => (k < 2 ? p : [p[0], p[1], p[2] - 20])), mix(E.window, M.iwall, 0.35), { op: 0.85 });
     else deco += fq(P4(0, 0, [124, 100]), mix(M.glass, M.tree, 0.6));
@@ -300,16 +302,53 @@ function rows() {
       const w = 760 + 520 * hash(sd + s * 0.011), gap = 80 + 260 * hash(sd + s * 0.017 + 3), c = s + w / 2;
       const r = R0 + off; if (!(c < 0 && c > -ARC && r < 380) && !(c < -ARC && off < -900) ) {
         const tall = hash(sd + c * 0.013) > 0.55, hW = tall ? 520 : 270, rf = (tall ? 240 : 270) * rh;
-        if (!(side === 1 && off < 700 && c > 2500 && c < 3300)) house(side, c, off, w, d, hW * (rh > 1 ? 1.1 : 1), rf, Math.round(sd * 7 + c * 0.1));
-        if (gap > 140 && hash(sd + c * 0.021) > 0.3) treeAt(frame(c + w / 2 + gap / 2, off, side)(0, d * 0.3, 0), 150 + 120 * hash(sd + c), 280 + 220 * hash(sd + c + 1), Math.round(c * 0.1 + sd));
+        if (BACKDROP && side === -1 && off === -560 && c > -900 && c < 900) { /* the frame-0 house stands here */ } else if (!(side === 1 && off < 700 && c > 2500 && c < 3300)) house(side, c, off, w, d, hW * (rh > 1 ? 1.1 : 1), rf, Math.round(sd * 7 + c * 0.1));
+        if (gap > 140 && hash(sd + c * 0.021) > 0.3 && !(BACKDROP && Math.abs(c) < 1000)) treeAt(frame(c + w / 2 + gap / 2, off, side)(0, d * 0.3, 0), 150 + 120 * hash(sd + c), 280 + 220 * hash(sd + c + 1), Math.round(c * 0.1 + sd));
       }
       s += w + gap;
     }
   }
   // garden trees between the wall and the first row, and behind the S fence
-  for (let c = S_MIN + 300; c < S_MAX; c += 520 + 380 * hash(c * 0.3)) { if (c < 0 && c > -ARC) continue; if (hash(c * 0.7) > 0.4) treeAt(frame(c, -300, -1)(0, 60, 0), 130 + 100 * hash(c), 320 + 200 * hash(c + 1), Math.round(c * 0.05)); if (hash(c * 0.9 + 4) > 0.55 && !(c > -900 && c < 800) && !(CAM.C[1] > 225 && Math.abs(CAM.v.yaw + 90) < 70)) treeAt(frame(c, 330, 1)(0, 50, 0), 110 + 80 * hash(c + 2), 250 + 180 * hash(c + 1), Math.round(c * 0.05) + 3); }
+  for (let c = S_MIN + 300; c < S_MAX; c += 520 + 380 * hash(c * 0.3)) { if (c < 0 && c > -ARC) continue; if (hash(c * 0.7) > 0.4 && !(BACKDROP && Math.abs(c) < 1000)) treeAt(frame(c, -300, -1)(0, 60, 0), 130 + 100 * hash(c), 320 + 200 * hash(c + 1), Math.round(c * 0.05)); if (hash(c * 0.9 + 4) > 0.55 && !(c > -900 && c < 800) && !(CAM.C[1] > 225 && Math.abs(CAM.v.yaw + 90) < 70)) treeAt(frame(c, 330, 1)(0, 50, 0), 110 + 80 * hash(c + 2), 250 + 180 * hash(c + 1), Math.round(c * 0.05) + 3); }
 }
 
+// ---------------------------------------------------------------- frame-0 backdrop (A-SIDE): one lit house behind the pair, a camellia shrub in the right third
+function camellia(x, y, r, hgt, seed) {
+  const q = CAM.project([x, y, hgt]), z = q.z; if (z < 40) return; const R = r * q.s; if (!onBox([[q.x - R, q.y - R], [q.x + R, q.y + R]], 100)) return;
+  let g = ""; const dk = haze(M.tree, z), lt = haze(M.treeT, z);
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + seed, cx = q.x + Math.cos(a) * R * 0.45, cy = q.y + Math.sin(a) * R * 0.32; g += `<path d="${blobP(ellp(cx, cy, R * 0.5, R * 0.42, seed + i * 5, 12, 0.1))}" fill="${i % 2 ? dk : mix(dk, lt, 0.45)}"/>`; }
+  const bl = mix(M.pink, M.red, 0.55);
+  for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.4, d = R * (0.2 + 0.4 * hash(seed + i)), bx = q.x + Math.cos(a) * d, by = q.y + Math.sin(a) * d * 0.7, br = Math.max(7, R * 0.11); g += `<circle cx="${n(bx)}" cy="${n(by)}" r="${n(br)}" fill="${bl}"/><circle cx="${n(bx)}" cy="${n(by)}" r="${n(br * 0.4)}" fill="${mix(bl, E.window, 0.5)}"/>`; }
+  add(z - 140, g);
+}
+function backdrop() {
+  house(-1, 0, -560, 1000, 520, 270, 270, 4242, true);
+  camellia(60, -300, 95, 240, 7);
+}
+
+// ---------------------------------------------------------------- sky dressing: wires, cloud streaks; low angles (pitch <= -25) also the L3 pole + arm + head, an eave + lit window, the moon
+function skyDress(low) {
+  const ink = INK, cl = mix(M.sky0, M.sky1, 0.6); let s = "";
+  [[20, 110, 480, 22], [660, 210, 420, 18], [30, 440, 380, 24], [700, 520, 340, 16], [90, 720, 300, 20]].forEach(([x, y, w, h], i) => { s += `<path d="M${x},${y}q${n(w * 0.3)},${-h} ${n(w * 0.62)},${n(-h * 0.3)}t${n(w * 0.38)},${n(h * 0.5)}q${n(-w * 0.4)},${n(h * 0.9)} ${-w},${n(-h * 0.2)}Z" fill="${cl}" opacity="${n(0.75)}"/>`; });
+  [[350, 70], [455, 80], [575, 90]].forEach(([y, sag], i) => { s += `<path d="M-20,${y}Q540,${y + sag} 1100,${y - 14 - i * 6}" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`; });
+  if (!low) return s;
+  const mc = mix(E.bulb, E.tube, 0.6), mx = 870, my = 640, R = 100;
+  s += `<circle cx="${mx}" cy="${my}" r="${R * 1.9}" fill="${mc}" opacity=".06"/><circle cx="${mx}" cy="${my}" r="${R * 1.35}" fill="${mc}" opacity=".1"/><circle cx="${mx}" cy="${my}" r="${R}" fill="${mc}"/><ellipse cx="${mx - 30}" cy="${my - 25}" rx="17" ry="14" fill="${mix(mc, M.sky1, 0.4)}" opacity=".6"/><ellipse cx="${mx + 25}" cy="${my + 30}" rx="12" ry="10" fill="${mix(mc, M.sky1, 0.4)}" opacity=".6"/>`;
+  return s;
+}
+function lowDress() {   // screen-space near things (the camera stands under the lamp): the L3 pole at the right 15 %, an eave corner + lit window on the left
+  const lv = lvl("L3", 1), pc = M.pole, pl = mix(pc, INK, 0.5); let g = "";
+  g += `<path d="${D([[1012, -20], [1048, -20], [1052, 1920], [1008, 1920]])}" fill="${pc}" stroke="${INK}" stroke-opacity=".5" stroke-width="2"/><path d="${D([[1012, -20], [1022, -20], [1020, 1920], [1008, 1920]])}" fill="${M.poleT}" opacity=".6"/>`;
+  g += `<path d="M1030,170Q1000,120 968,126T930,150" fill="none" stroke="${mix(pc, INK, 0.4)}" stroke-width="9" stroke-linecap="round"/>`;
+  if (PROPS) g += PROPS.prop("lampHead", 930, 160, 1.5, { seed: SEED + 5, level: lv }, T0);
+  add(40, g, { near: true });
+  let e = `<path d="${D([[0, 640], [380, 780], [380, 1920], [0, 1920]])}" fill="${mix(M.plaster, INK, 0.12)}"/><path d="${D([[0, 470], [440, 640], [380, 800], [0, 650]])}" fill="${M.roof}" stroke="${INK}" stroke-opacity=".4" stroke-width="2"/>`;
+  for (let i = 0; i < 11; i++) { const u = i / 10, x = 18 + u * 380, y = 662 + u * 135 + (u > 0.97 ? 0 : 0); e += `<path d="M${n(x - 16)},${n(y)}a16,14 0 1,0 32,0" fill="${mix(M.roofL, M.roof, 0.3)}" stroke="${INK}" stroke-opacity=".5" stroke-width="1.5"/>`; }
+  for (let i = 1; i < 6; i++) e += `<path d="M0,${470 + i * 30}L${n(430 - i * 10)},${640 + i * 26}" stroke="${M.roofL}" stroke-width="2" opacity=".5"/>`;
+  e += `<rect x="40" y="1000" width="250" height="900" fill="${M.woodL}"/><rect x="58" y="1018" width="214" height="864" fill="${E.window}"/><rect x="58" y="1018" width="214" height="300" fill="${mix(E.window, M.iwall, 0.35)}" opacity=".7"/>`;
+  e += `<path d="M129,1018V1882M200,1018V1882M58,1318H272M58,1618H272" stroke="${M.woodL}" stroke-width="7"/>`;
+  add(9e4 - 5, e);
+}
 // ---------------------------------------------------------------- the south side: plank fence, pots; the dagashi shop gap is left to the prop
 function southFence() {
   const FY = 232, FH = 170, step = 300;
@@ -341,25 +380,27 @@ function northPots() {
 // ---------------------------------------------------------------- poles, lamp arms + heads, wires, props
 const POLES = (() => { const a = []; for (let s = -5000; s <= 8200; s += 1250) { const lamp = [0, 2500, 5000, 7400].indexOf(s); a.push({ s, lamp: lamp >= 0 ? lamp + 1 : 0 }); } return a; })();
 POLES.splice(0, POLES.length, ...[-5000, -3750, -2500, -1250, 0, 1250, 2500, 3750, 5000, 6200, 7400].map((s) => ({ s, lamp: [0, 2500, 5000, 7400].indexOf(s) + 1 })));
-const LAMP = (i) => KW.PLAN.LAMPS["L" + i];
+let LX = { 1: 0, 2: 2500, 3: 5000, 4: 7400 };
+const LAMP = (i) => { const L = KW.PLAN.LAMPS["L" + i]; return { ...L, head: [LX[i], L.head[1], L.head[2]], pole: [LX[i], L.pole[1]] }; };
 function poles() {
   const prs = []; // wires between neighbours: from the 4 insulators (arm 170 wide, h 514)
   for (const p of POLES) {
-    const base = pos(p.s, -240, 0), cq = CAM.project(base), z = cq.z; p.base = base; if (z < 20 || z > 24000) continue;
+    p.sx = p.lamp ? LX[p.lamp] : p.s; const base = pos(p.sx, -240, 0), cq = CAM.project(base), z = cq.z; p.base = base; if (z < 20 || z > 24000) continue;
     const k = cq.s; p.k = k; p.z = z;
-    if (p.lamp) { const Lh = LAMP(p.lamp).head, hq = CAM.project([Lh[0], Lh[1], Lh[2] - 13]), lv = lvl("L" + p.lamp, 1), arm = [[p.s, -240, 452], [p.s, -228, 478], [p.s, -196, 498], [p.s, -156, 500], [p.s, -132, 486]].map(([x, y, h]) => [x, y, h]);
-      let g = PROPS ? PROPS.prop("pole", cq.x, cq.y, k, { seed: SEED + p.s, tf: p.s === 2500, arm: 0, dir: 1 }, T0) : "";
+    if (p.lamp) { const Lh = LAMP(p.lamp).head, hq = CAM.project([Lh[0], Lh[1], Lh[2] - 13]), lv = lvl("L" + p.lamp, 1), arm = [[p.sx, -240, 452], [p.sx, -228, 478], [p.sx, -196, 498], [p.sx, -156, 500], [p.sx, -132, 486]].map(([x, y, h]) => [x, y, h]);
+      let g = PROPS ? PROPS.prop("pole", cq.x, cq.y, k, { seed: SEED + p.s, tf: p.s === 2500, arm: 0, dir: 1, yaw: CAM.v.yaw }, T0) : "";
       g += segs(arm.slice(0, -1).map((a, i) => [a, arm[i + 1]]), mix(M.pole, INK, 0.4), Math.max(2, 7 * k));
       add(z - 60, g, { near: true });
       if (PROPS) add(z - 90, PROPS.prop("lampHead", hq.x, hq.y, hq.s, { seed: SEED + p.s + 3, level: lv }, T0), { near: true });
-    } else if (PROPS) add(z - 60, PROPS.prop("pole", cq.x, cq.y, k, { seed: SEED + p.s, tf: false, arm: 0 }, T0));
+    } else if (PROPS) add(z - 60, PROPS.prop("pole", cq.x, cq.y, k, { seed: SEED + p.s, tf: false, arm: 0, yaw: CAM.v.yaw }, T0));
   }
   // wires, 4 cables per span, sagging (the pole's insulators at h 514, +-25 / +-75 along the arm)
   let w = "";
   for (let i = 0; i < POLES.length - 1; i++) {
-    const a = POLES[i], b = POLES[i + 1]; if (!a.base || !b.base && !(b.base = pos(b.s, -240, 0))) continue;
-    for (const o of [-75, -25, 25, 75]) {
-      const pts = []; const A = pos(a.s, -240 + o, 514), B = pos(b.s, -240 + o, 514), span = b.s - a.s;
+    const a = POLES[i], b = POLES[i + 1]; if (!a.base || !b.base && !(b.base = pos(b.sx ?? b.s, -240, 0))) continue;
+    const yd = ((CAM.v.yaw % 180) + 180) % 180, pins = Math.abs(yd - 90) <= 35 ? [-4, 4] : [-75, -25, 25, 75];
+    for (const o of pins) {
+      const pts = []; const A = pos(a.sx, -240 + o, 514), B = pos(b.sx, -240 + o, 514), span = b.sx - a.sx;
       for (let j = 0; j <= 14; j++) { const u = j / 14, P = lerp3(A, B, u); P[2] -= 4 * 0.045 * span * u * (1 - u); const q = CAM.project(P); if (CAM.depth(P) > 14) pts.push([q.x, q.y]); }
       if (pts.length > 1 && onBox(pts, 200)) w += `<path d="${D(pts, false)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.1, 0.9 * (pts.length ? CAM.project(lerp3(A, B, 0.5)).s : 1)))}" stroke-linecap="round" opacity=".85"/>`;
     }
@@ -371,13 +412,13 @@ function poles() {
 function props() {
   house(-1, 2850, -218, 580, 430, 270, 250, 777);
   if (!PROPS) { MISSING.push("legend-kuchi-props"); return; }
-  const P = (kind, x, y, h, st, o) => { const q = pj(x, y, h), z = dep([x, y, h]); if (z < 30 || !onBox([[q.x, q.y]], 500)) return; let svg = PROPS.prop(kind, q.x, q.y, q.s, { seed: SEED, ...st }, T0);
-    if (o && o.face) { const dx = x - CAM.C[0], dy = y - CAM.C[1], l = Math.hypot(dx, dy) || 1, f = clamp(Math.abs((dx * o.face[0] + dy * o.face[1]) / l), 0.25, 1); svg = `<g transform="translate(${n(q.x)},0) scale(${n(f)},1) translate(${n(-q.x)},0)">${svg}</g>`; }
+  const P = (kind, x, y, h, st, o) => { const q = pj(x, y, h), z = dep([x, y, h]); if (z < 30 || !onBox([[q.x, q.y]], 500)) return; let svg = PROPS.prop(kind, q.x, q.y, q.s, { seed: SEED, ...(o && o.yaw ? { yaw: CAM.v.yaw, side: q.x > 540 ? -1 : 1 } : {}), ...st }, T0);
+    if (o && o.face && !o.yaw) { const dx = x - CAM.C[0], dy = y - CAM.C[1], l = Math.hypot(dx, dy) || 1, f = clamp(Math.abs((dx * o.face[0] + dy * o.face[1]) / l), 0.25, 1); svg = `<g transform="translate(${n(q.x)},0) scale(${n(f)},1) translate(${n(-q.x)},0)">${svg}</g>`; }
     add(z + ((o && o.dz) || 0), svg); };
   const S1 = KW.PLAN.PROPS_S1;
   P("curveMirror", S1.mirror[0], S1.mirror[1], 0, { sky: true }, { face: [0, 1] });
-  P("vending", S1.vending[0], S1.vending[1], 0, { lit: 1 }, { face: [0, -1] });
-  P("dagashi", 2850, -214, 0, { shutter: 0.5, lit: 0.7, bench: true }, { face: [0, 1], dz: -200 });
+  P("vending", S1.vending[0], S1.vending[1], 0, { lit: 1 }, { face: [0, -1], yaw: 1 });
+  P("dagashi", 2850, -214, 0, { shutter: 0.5, lit: 0.7, bench: true }, { face: [0, 1], dz: -200, yaw: 1 });
   P("postBox", S1.postBox[0], S1.postBox[1], 0, { lit: lvl("L3", 1) * 0 }, { dz: -60 });
   P("tricycle", S1.tricycle[0], S1.tricycle[1] + 12, 0, { dir: 1 }, { face: [0, 1] });
 }
@@ -391,15 +432,23 @@ function pools() {
     if (CAM.depth([x, -130, 0]) < -1500) continue;
     const ws = (WASH[i] || 0);
     const rr2 = ws ? [ws, ...rad] : rad;
-    rr2.forEach((r, j0) => { const j = ws ? j0 - 1 : j0, pts = Array.from({ length: 40 }, (_, a) => { const an = a / 40 * Math.PI * 2, rr = r * (1 + jit(i * 31 + j0 * 7 + a * 0.5, 0.03)); return [x + Math.cos(an) * rr, -130 + Math.sin(an) * rr, 0]; }); const q = CAM.poly(pts, 14); if (q.length < 3 || !onBox(q, 400)) return;
-      const lit = j < 0 ? 0.0 : [0.55, 0.75, 1][j], col = mix(mix(M.road, M.roadLit, 0.3 + 0.7 * (j < 0 ? 0.15 : lit)), E.bulbPool, 0.5), al = j < 0 ? 0.4 : [0.16, 0.22, 0.28][j];
-      s += `<path d="${D(q)}" fill="${col}" opacity="${n(al * lv * PS)}"/><path d="${D(q)}" fill="${E.bulbPool}" opacity="${n((j < 0 ? 0.05 : [0.07, 0.09, 0.12][j]) * lv)}" style="mix-blend-mode:screen"/>`; });
+    rr2.forEach((r, j0) => { const j = ws ? j0 - 1 : j0, pts = Array.from({ length: 40 }, (_, a) => { const an = a / 40 * Math.PI * 2, rr = r * (1 + jit(i * 31 + j0 * 7 + a * 0.5, 0.05)); return [x + Math.cos(an) * rr, -130 + Math.sin(an) * rr, 0]; }); const q = CAM.poly(pts, 14); if (q.length < 3 || !onBox(q, 400)) return;
+      const col = mix(M.road, M.roadLit, j < 0 ? 0.2 : [0.35, 0.65, 1][j]), al = j < 0 ? 0.4 : 1;
+      s += `<path d="${D(q)}" fill="${col}" opacity="${n(al * lv * PS)}"/>`; });
   }
   return s;
 }
 let WASH = {}, KC = 1, PS = 1;
 
 // ---------------------------------------------------------------- the light layer: pools, cones, bulb discs
+// the lamp cone: ONE trapezoid (hull of a 40 cm ring at the head and a 300 cm ring on the ground), 12 % (9 % at threat >= .6), in `back` just behind the wall: never over people
+function cones() {
+  for (let i = 1; i <= 4; i++) {
+    const L = LAMP(i).head, lv = lvl("L" + i, 1); if (lv < 0.01) continue; const x = L[0];
+    const tq = CAM.poly(disc([x, -130, 448], [1, 0, 0], [0, 1, 0], 20, 20, 8), 14), bq = CAM.poly(disc([x, -130, 0], [1, 0, 0], [0, 1, 0], 150, 150, 16), 14), hq = hull(tq.concat(bq));
+    if (tq.length && hq.length > 2 && onBox(hq, 100)) add(dep([x, -215, 60]) + 40, `<path d="${D(hq)}" fill="${E.bulbPool}" opacity="${n((TH >= 0.6 ? 0.09 : 0.12) * lv)}"/>`);
+  }
+}
 function lightLayer() {
   let s = "";
   for (let i = 1; i <= 4; i++) {
@@ -409,12 +458,8 @@ function lightLayer() {
       if (py > 0 && CAM.C[1] > 225 && Math.abs(CAM.v.yaw + 90) < 70) continue;
       const Lc = [x, py, 105 + (py > 0 ? 10 : 0)]; [[380, 190, 0.12], [240, 120, 0.14], [120, 70, 0.18]].forEach(([ra, rb, al], j) => { const q = CAM.poly(disc(Lc, [1, 0, 0], [0, 0, 1], ra, Math.min(rb, 105 + 40), 20, i * 9 + j, 0.05).map((p) => [p[0], p[1], Math.max(0, Math.min(py > 0 ? 170 : 150, p[2]))]), 14); if (q.length > 2 && onBox(q)) s += `<path d="${D(q)}" fill="${E.bulbPool}" opacity="${n(al * lv * 0.7)}" style="mix-blend-mode:screen"/>`; });
     }
-    // the light cone against the sky / wall: hull of the shade ring and the ground ring
-    const top = disc([x, -130, 452], [1, 0, 0], [0, 1, 0], 30, 30, 10), bot = disc([x, -130, 0], [1, 0, 0], [0, 1, 0], 330, 330, 22).map((p) => [p[0], clamp(p[1], -206, 232), 0]);
-    const tq = CAM.poly(top, 14), bq = CAM.poly(bot, 14), hq = hull(tq.concat(bq)); if (tq.length && hq.length > 2) s += `<path d="${D(hq)}" fill="${E.bulbPool}" opacity="${n(0.03 * lv * KC)}" style="mix-blend-mode:screen"/>`;
-    const bot2 = disc([x, -130, 0], [1, 0, 0], [0, 1, 0], 170, 170, 18).map((p) => [p[0], clamp(p[1], -206, 232), 0]), hq2 = hull(tq.concat(CAM.poly(bot2, 14))); if (tq.length && hq2.length > 2) s += `<path d="${D(hq2)}" fill="${E.bulbPool}" opacity="${n(0.035 * lv * KC)}" style="mix-blend-mode:screen"/>`;
     // bulb disc (<= 40 px across) with two flat rings
-    const hb = CAM.project([x, -130, 447]); if (CAM.depth([x, -130, 447]) > 20 && onBox([[hb.x, hb.y]], 500)) { const r = clamp(9 * hb.s, 2.5, 19), r1 = clamp(55 * hb.s, r * 3.4, 1000), r2 = clamp(28 * hb.s, r * 2, 600); s += `<circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r1)}" fill="${E.bulbPool}" opacity="${n(0.13 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r2)}" fill="${E.bulbPool}" opacity="${n(0.22 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r)}" fill="${E.bulb}" opacity="${n(lv)}"/>`; }
+    const hb = CAM.project([x, -130, 447]); if (CAM.depth([x, -130, 447]) > 20 && onBox([[hb.x, hb.y]], 500)) { const r = clamp(9 * hb.s, 2.5, 19), r1 = clamp(55 * hb.s, r * 3.4, 1000), r2 = clamp(28 * hb.s, r * 2, 600); s += `<circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r1)}" fill="${E.bulbPool}" opacity="${n(0.08 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r2)}" fill="${E.bulbPool}" opacity="${n(0.14 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r)}" fill="${E.bulb}" opacity="${n(lv)}"/>`; }
     void P0;
   }
   return s;
@@ -445,10 +490,14 @@ export function street(c, t = 0, o = {}) {
   if (o.lights == null) { const ag = o.shot ? (o.shot <= 7 ? 1 : o.shot <= 16 ? 0.5 : 0) : (TH <= 0.45 ? 1 : 0.5); LV = { afterglow: ag, moon: 0.5 }; }
   else if (typeof o.lights.level !== "function" && o.lights.afterglow == null) LV = { ...o.lights, afterglow: o.shot ? (o.shot <= 7 ? 1 : o.shot <= 16 ? 0.5 : 0) : 1 };
   KC = 1 + 2.2 * clamp(-CAM.v.pitch / 30, 0, 1); PS = 1 - 0.35 * clamp((CAM.v.pitch - 20) / 30, 0, 1);
+  LX = { 1: 0, 2: 2500, 3: 5000, 4: 7400, ...(o.poles || {}) };
   WASH = o.wash ?? (VN === "A-SHADOW" ? { 3: 1500 } : {});
   const cm = { zoom: 1, dx: 0, dy: 0, ...(c ?? {}) };
-  let B = sky() + ground() + pools();
-  northWall(); southFence(); northPots(); rows(); poles(); props();
+  BACKDROP = o.backdrop ?? VN === "A-SIDE"; const LOW = CAM.v.pitch <= -25;
+  let B = sky() + (LOW || VN === "A-MASK" || VN === "A-RUN" ? skyDress(LOW) : "") + ground() + pools();
+  if (LOW) lowDress();
+  if (BACKDROP) backdrop();
+  cones(); northWall(); southFence(); northPots(); rows(); poles(); props();
   ITEMS.sort((a, b) => b.z - a.z);
   let Mi = "", F = "";
   for (const it of ITEMS) { if (it.z < 140 && it.near !== false && it.near) F += it.svg; else if (SPLIT != null && it.z < SPLIT && !it.wire) Mi += it.svg; else B += it.svg; }
