@@ -45,8 +45,7 @@ if [ "$got" = 5 ] && { [ ! -e "$cfg" ] || grep -q '"VIRAL_ENGINE_HOOKS"' "$cfg";
       { "matcher": "Bash", "hooks": [ { "type": "command", "command": "$H no-long-wait" } ] },
       { "matcher": "Agent|Task", "hooks": [ { "type": "command", "command": "$H agent-model" } ] },
       { "hooks": [ { "type": "command", "command": "$H agent-context" } ] }
-    ],
-    "PostToolUse": [ { "hooks": [ { "type": "command", "command": "$H agent-context" } ] } ]
+    ]
   }
 }
 JSON
