@@ -24,7 +24,7 @@ const blink = (t, times, dur = 0.14) => { let m = 0; for (const b of times) { co
 const TAU = Math.PI * 2;
 
 // ---------------------------------------------------------------- the staging (plan cm)
-const GRAN_END = [208, 218], TOM_AT = [265, 165], WALK_CM = 14;   // 2 elder steps = 0.56 hh = 14 cm (the stock gait; the spec's 61 cm needs ~9 steps)
+const GRAN_END = [208, 218], TOM_AT = [248, 165], WALK_CM = 14;   // 2 elder steps = 0.56 hh = 14 cm (the stock gait; the spec's 61 cm needs ~9 steps)
 const HEAD_G = Math.atan2(TOM_AT[1] - GRAN_END[1], TOM_AT[0] - GRAN_END[0]) / D2R;       // Granny faces Tom: heading -43 (NE)
 const HEAD_T0 = HEAD_G + 180;                                                           // Tom faces Granny: 137 (SW)
 const HEAD_T1 = 90;                                                                      // Tom after the turn: faces S, back to the door
@@ -58,6 +58,8 @@ export function camAt(t, x) {
 let XK = null;                                           // the kit x of the draw that builds the armTo table (word times are the same in every draw)
 const GTURN0 = 30.03, GTURN1 = 30.95, G_FRONT = -25;     // body turn back to the camera: from "back"@30.03 to just before the cut
 const TURN0 = 31.5 + D10, TURN1 = TURN0 + 0.8, T_TURN = 28;     // Tom turn 31.70-32.50 (spec 31.50, A.turn's profile stage), degrees of screen turn in 10a
+const TOM_10B = [265, 165];                              // 10b keeps the spec's mark (Tom left of Granny, not overlapping); 9/10a shifted 17 cm west so Granny does not hide his face
+const tomAt = (t, x) => (t >= x.word("L10", "never") ? TOM_10B : TOM_AT);
 const stateOf = (st) => ({ pose: JSON.parse(JSON.stringify(st.pose)), Y: st.Y ?? st.yaw, x: st.x ?? 0 });
 
 function granState(t, c, x) {
@@ -85,11 +87,12 @@ function granState(t, c, x) {
 }
 
 function tomState(t, c, x) {
+  const TA = tomAt(t, x);
   const base = play(t - S9, TSTAND), sub = t < S10 ? "9" : t < x.word("L10", "never") ? "10a" : "10b";
   let s;
-  if (sub === "10b") s = stateOf({ pose: base.pose, Y: stockYaw(c, TOM_AT[0], TOM_AT[1], HEAD_T1), x: 0 });
+  if (sub === "10b") s = stateOf({ pose: base.pose, Y: stockYaw(c, TA[0], TA[1], HEAD_T1), x: 0 });
   else {
-    const S0 = stockYaw(c, TOM_AT[0], TOM_AT[1], HEAD_T0), A = { pose: base.pose, Y: S0, x: 0 }, B = { pose: base.pose, Y: S0 + T_TURN, x: 0 }, u = cl((t - TURN0) / (TURN1 - TURN0));
+    const S0 = stockYaw(c, TA[0], TA[1], HEAD_T0), A = { pose: base.pose, Y: S0, x: 0 }, B = { pose: base.pose, Y: S0 + T_TURN, x: 0 }, u = cl((t - TURN0) / (TURN1 - TURN0));
     s = stateOf(u <= 0 ? A : u >= 1 ? B : bridge(A, B, u));
   }
   // eyes: on Granny (screen right, up); "cupboard"+0.16 follows her look to the crack (0.5 s), +0.66 drops to the floor, "back"+0.07 up to her
@@ -108,7 +111,7 @@ function tomState(t, c, x) {
 const H0 = GTURN0;                                           // the host clip's t = board t - H0
 const camTick = (ab) => camAt(ab, XK).c;
 const tomShoulderPx = (ab) => {                              // Tom's left shoulder on screen at board time ab
-  const c = camTick(ab), s = tomState(ab, c, XK), at = placeAt(c, TOM_AT[0], TOM_AT[1], CM.child), P = TOMP.fig.P;
+  const c = camTick(ab), s = tomState(ab, c, XK), TA = tomAt(ab, XK), at = placeAt(c, TA[0], TA[1], CM.child), P = TOMP.fig.P;
   const sh = torso(s.pose, P).sL;
   return project(sh, { x: at.x + s.x * at.k, y: at.y, k: at.k }, s.Y, s.pose.root);
 };
@@ -133,7 +136,7 @@ function frame(t, x) {
   const win = lerp(0.75, 0.4, cl((t - S9) / (35.2 - S9)));
   const r = RS.room(LK, c, t, { crack, lip: sub === "10b" ? 0.5 : 0.3, winEve: win });
   // Tom
-  const sT = tomState(t, c, x), aT = placeAt(c, TOM_AT[0], TOM_AT[1], CM.child);
+  const sT = tomState(t, c, x), aT = placeAt(c, tomAt(t, x)[0], tomAt(t, x)[1], CM.child);
   const tomSvg = drawPerson(TOMP, sT.pose, { x: aT.x + sT.x * aT.k, y: aT.y, k: aT.k, yaw: sT.Y, on: "floor" });
   // Granny: arm clip from the hand-on-shoulder host (the table is built once)
   const G = granClip(), tk = Math.max(0, t - H0), st = play(tk, G.clip);
