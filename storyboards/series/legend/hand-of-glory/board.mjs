@@ -47,7 +47,8 @@ const talk = (id, t) => { const ln = LINE[id]; if (!ln) return 0; const i = Math
 
 // ---------------------------------------------------------------- shots from the slices
 const SLICES = readdirSync(DIR).filter((f) => /^p\d[a-z]\.mjs$/.test(f)).sort().map((f) => f.slice(0, -4)), DRAW = {};
-for (const sl of SLICES) { const m = await import(`./${sl}.mjs`); for (const s of m.shots) DRAW[String(s.shot)] = s.draw; }
+const ONLY = process.env.HOG_SLICE ? process.env.HOG_SLICE.split(",") : null;   // a builder loads only its own slice (others may be mid-edit)
+for (const sl of SLICES) { if (ONLY && !ONLY.includes(sl)) continue; try { const m = await import(`./${sl}.mjs`); for (const s of m.shots) DRAW[String(s.shot)] = s.draw; } catch (e) { console.error(`slice ${sl} failed to load: ${e.message}`); if (process.env.HOG_STRICT) throw e; } }
 const PARTOF = (n) => { const k = parseInt(n, 10); return k <= 11 ? 1 : k <= 24 ? 2 : 3; };
 const ALL = TIM.shots.map((s) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: String(s.shot), at: s.t0, end: s.t1, part: PARTOF(s.shot) }));
 const PART = process.env.HOG_PART ? +process.env.HOG_PART : 0;
