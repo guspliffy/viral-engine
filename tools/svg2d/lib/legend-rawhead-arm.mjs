@@ -43,7 +43,7 @@ let UID = 0;
 export const resetIds = () => { UID = 0; };
 const uid = (p) => `ra${p}${UID++}`;
 export const BEATS = ["under", "nail", "pinch", "strike", "drag", "hold", "release"];
-export const BEAT_DUR = { under: 4.5, nail: 2.0, pinch: 1.6, strike: 1.2, drag: 1.3, hold: 3.2, release: 2.3 };
+export const BEAT_DUR = { under: 4.5, nail: 2.0, pinch: 1.6, strike: 1.2, drag: 1.3, hold: 3.2, release: 2.0 };
 export const BEAT_SHOT = { under: 3, nail: 7, pinch: 6, strike: 20, drag: 21, hold: 22, release: 25 };
 export const ANKLE0 = [227, 62, 148.6], S0 = [224.2, 52.8], WINDOW4 = [188.5, 84.5];
 const SLOPE = [20 / Math.hypot(20, 23.6), 23.6 / Math.hypot(20, 23.6)], UP = 62, FORE = 62, HAND = 30;
@@ -97,35 +97,38 @@ function palette(LK, suf = "") {
 // a leaf mark (pointed oval) at screen c, along unit d, length l, width w
 const leaf = (c, d, l, w, fill, op = 1) => { const a = [c[0] - d[0] * l / 2, c[1] - d[1] * l / 2], b = [c[0] + d[0] * l / 2, c[1] + d[1] * l / 2], nl = [d[1] * w, -d[0] * w];
   return `<path d="M${pt(a)}Q${pt([c[0] + nl[0], c[1] + nl[1]])} ${pt(b)}Q${pt([c[0] - nl[0], c[1] - nl[1]])} ${pt(a)}Z" fill="${fill}"${op < 1 ? ` opacity="${F2(op)}"` : ""}/>`; };
-// skin: ink line, flat red, shade on the lower side, leaf marks along, glint dashes on the top edge (paper 4: pattern, never rendering)
+// skin (FABLE-CHECK 7): ink line, base red, shade patch on the lower 40 % of the width, light patch on the top third, wine leaf marks
+// (2.5-4 x 0.5 cm) in 2 staggered rows of o.leaves each, glint dashes + the candle rim on the top edge (paper 4: pattern, never rendering)
 function skin(tb, pal, o = {}) {
-  const lw = lwOf(tb.k), n = tb.sp.length, seed = o.seed ?? 1;
-  let s = `<path d="${tb.d}" fill="${pal.Skin}"/>`;
-  const sh = tb.low.map((p, i) => [lerp(p[0], tb.sp[i][0], 0.52), lerp(p[1], tb.sp[i][1], 0.52)]);
-  s += `<path d="${smoothD(tb.low.concat(sh.reverse()))}" fill="${pal.SkinS}"/>`;
-  const nL = o.leaves ?? 0;
-  for (let i = 0; i < nL; i++) { const u = (i + 0.6) / (nL + 0.2), j = Math.min(n - 2, Math.max(1, Math.round(u * (n - 1)))), d = n2([tb.sp[j + 1][0] - tb.sp[j - 1][0], tb.sp[j + 1][1] - tb.sp[j - 1][1]]), sd = i % 2 ? 1 : -1, h = tb.hw[j];
-    const off = sd * h * (0.28 + 0.2 * hash(seed * 31 + i)), a = (18 + 14 * hash(seed * 17 + i)) * sd * D2R, dd = [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)];
-    s += leaf([tb.sp[j][0] + d[1] * off, tb.sp[j][1] - d[0] * off], dd, h * (o.leafL ?? 1.25) * (0.85 + 0.3 * hash(seed * 7 + i)), h * 0.3, pal.SkinD); }
-  for (let i = 0; i < (o.glints ?? 0); i++) { const u = (i + 0.5 + 0.3 * Math.sin(seed + i * 2.1 + (o.crawl ?? 0))) / o.glints, j = Math.min(n - 3, Math.max(0, Math.round(u * (n - 1)))), q = (e) => [lerp(tb.hi[j + e][0], tb.sp[j + e][0], 0.3), lerp(tb.hi[j + e][1], tb.sp[j + e][1], 0.3)];
-    s += `<path d="M${pt(q(0))}L${pt(q(1))}L${pt(q(2))}" fill="none" stroke="${o.rim ? pal.Rim : pal.SkinL}" stroke-width="${F2(lw * 1.5)}" stroke-linecap="round" opacity="${F2(0.75 + 0.25 * (o.rim ?? 0))}"/>`; }
+  const lw = lwOf(tb.k), n = tb.sp.length, seed = o.seed ?? 1, band = (E, f0, f1) => smoothD(E.map((p, i) => [lerp(p[0], tb.sp[i][0], f0), lerp(p[1], tb.sp[i][1], f0)]).concat(E.map((p, i) => [lerp(p[0], tb.sp[i][0], f1), lerp(p[1], tb.sp[i][1], f1)]).reverse()));
+  let s = `<path d="${tb.d}" fill="${pal.Skin}"/><path d="${band(tb.low, 0.03, 0.8)}" fill="${pal.SkinS}"/>`;
+  const i0 = Math.round(n * 0.08), i1 = Math.round(n * 0.92), top = (f) => tb.hi.slice(i0, i1).map((p, i) => [lerp(p[0], tb.sp[i + i0][0], f), lerp(p[1], tb.sp[i + i0][1], f)]);
+  if (i1 - i0 > 2) s += `<path d="${smoothD(top(0.12).concat(top(0.66).reverse()))}" fill="${pal.SkinL}" opacity="0.6"/>`;
+  const nL = o.leaves ?? 0, kk = (o.leafL ?? 1), hiS = tb.hi === tb.L ? 1 : -1;
+  for (let row = 0; row < 2; row++) for (let i = 0; i < nL; i++) { const u = (i + 0.45 + 0.5 * row) / (nL + 0.4), x = u * (n - 1), j = Math.min(n - 2, Math.max(1, Math.round(x))), d = n2([tb.sp[j + 1][0] - tb.sp[j - 1][0], tb.sp[j + 1][1] - tb.sp[j - 1][1]]), sd = (row ? -1 : 1) * hiS, h = tb.hw[j], kj = tb.q[j].s;
+    const off = sd * h * (0.4 + 0.08 * hash(seed * 31 + i + row * 57)), a = (13 + 8 * hash(seed * 17 + i + row * 91)) * sd * D2R, dd = [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)];
+    s += leaf([tb.sp[j][0] + d[1] * off, tb.sp[j][1] - d[0] * off], dd, Math.min(h * 1.9, kj * kk * (2.5 + 1.5 * hash(seed * 7 + i + row * 13))), Math.max(1.1, Math.min(h * 0.42, kj * 0.62)), row ? pal.SkinD : pal.SkinS); }
+  for (let i = 0; i < (o.glints ?? 0); i++) { const u = (i + 0.5 + 0.3 * Math.sin(seed + i * 2.1 + (o.crawl ?? 0))) / o.glints, j = Math.min(n - 3, Math.max(0, Math.round(u * (n - 1)))), q = (e) => [lerp(tb.hi[j + e][0], tb.sp[j + e][0], 0.24), lerp(tb.hi[j + e][1], tb.sp[j + e][1], 0.24)];
+    s += `<path d="M${pt(q(0))}L${pt(q(1))}L${pt(q(2))}" fill="none" stroke="${pal.Glint ?? "#ffc9b8"}" stroke-width="${F2(lw * 1.3)}" stroke-linecap="round" opacity="0.85"/>`; }
+  if (o.rim > 0 && n > 4) s += `<path d="${smoothD(tb.hi.slice(1, n - 1).map((p, i) => [lerp(p[0], tb.sp[i + 1][0], 0.1), lerp(p[1], tb.sp[i + 1][1], 0.1)]), false)}" fill="none" stroke="${pal.Rim}" stroke-width="3.5" stroke-linecap="round" opacity="${F2(o.rim)}"/>`;
   return { ink: `<path d="${tb.d}" fill="${INK}" stroke="${INK}" stroke-width="${F2(2 * lw)}" stroke-linejoin="round"/>`, s };
 }
-// a nail: grey hook with one shade patch, a dark tip and one glint
-function nailSvg(c, P, pal, w0 = 2.2) {
-  const cv = curve3(P, P.map((_, i) => w0 * Math.pow(1 - i / (P.length - 1), 0.7) + 0.12), 4), tb = tube(c, cv.P, cv.W, { point: true, cap0: true }), n = tb.sp.length, lw = lwOf(tb.k) * 0.8, i0 = Math.round(n * 0.78);
+// a nail (FABLE-CHECK 5): ONE sabre curve, base w0 (<= 75 % of the fingertip) tapering to a 0.3 cm point, shade on the lower side, dark
+// tip (the last 1.2 of 6 cm), one glint. No cuff, no ring: it is drawn UNDER the fingertip's fill, so it grows straight out of the skin.
+function nailSvg(c, P, pal, w0 = 1.65) {
+  const cv = curve3(P, P.map((_, i) => (w0 - 0.3) * Math.pow(1 - i / (P.length - 1), 0.85) + 0.3), 4), tb = tube(c, cv.P, cv.W, { point: true }), n = tb.sp.length, lw = lwOf(tb.k) * 0.8, i0 = Math.round((n - 1) * 0.8);
   const tip = tb.L.slice(i0).concat([tb.sp[n - 1]], tb.R.slice(i0).reverse()), sh = tb.low.map((p, i) => [lerp(p[0], tb.sp[i][0], 0.7), lerp(p[1], tb.sp[i][1], 0.7)]);
   let s = `<path d="${tb.d}" fill="${pal.Nail}" stroke="${INK}" stroke-width="${F2(lw)}" stroke-linejoin="round"/>`;
   s += `<path d="${smoothD(tb.low.concat(sh.reverse()))}" fill="${pal.NailS}"/><path d="M${tip.map(pt).join("L")}Z" fill="${pal.NailTip}"/>`;
-  const g = (i) => [lerp(tb.hi[i][0], tb.sp[i][0], 0.45), lerp(tb.hi[i][1], tb.sp[i][1], 0.45)], j = Math.round(n * 0.25);
-  s += `<path d="M${pt(g(j))}L${pt(g(Math.min(n - 1, j + 3)))}" stroke="${pal.NailGlint}" stroke-width="${F2(lw * 1.3)}" stroke-linecap="round" fill="none"/>`;
+  const g = (i) => [lerp(tb.hi[i][0], tb.sp[i][0], 0.45), lerp(tb.hi[i][1], tb.sp[i][1], 0.45)], j = Math.round(n * 0.3);
+  s += `<path d="M${pt(g(j))}L${pt(g(Math.min(n - 1, j + 4)))}" stroke="${pal.NailGlint}" stroke-width="${F2(lw * 1.2)}" stroke-linecap="round" fill="none"/>`;
   return { svg: s, tip: tb.sp[n - 1], z: tb.z };
 }
 
 // ---------------------------------------------------------------- the hand (1.8): palm 12 x 9.5, lobes 15 / 18 / 17, thumb 10, nails 6
-const FING = [{ b: -3.1, len: 15, sp: -1 }, { b: 0, len: 18, sp: 0 }, { b: 3.1, len: 17, sp: 1 }];   // little, middle, index (thumb side = +b)
-const POSE = { flat: { curl: [0, 0, 0], spread: 28, thumb: 0.05 }, open: { curl: [0.25, 0.25, 0.25], spread: 22, thumb: 0.2 }, hook: { curl: [0.55, 0.6, 0.55], spread: 14, thumb: 0.4 },
-  slim: { curl: [0.06, 0.04, 0.06], spread: 7, thumb: 0.1, tin: 0.75 }, grip: { curl: [1.1, 1.1, 1.1], spread: 6, thumb: 0.9 } };
+const FING = [{ b: -3.0, len: 15, sp: -1 }, { b: 0, len: 18, sp: 0 }, { b: 3.0, len: 17, sp: 1 }];   // little, middle, index (thumb side = +b)
+const POSE = { flat: { curl: [0, 0, 0], spread: 15, thumb: 0.05 }, open: { curl: [0.25, 0.25, 0.25], spread: 12, thumb: 0.2 }, hook: { curl: [0.55, 0.6, 0.55], spread: 8, thumb: 0.4 },
+  slim: { curl: [0.06, 0.04, 0.06], spread: 4, thumb: 0.1, tin: 0.75 }, grip: { curl: [1.1, 1.1, 1.1], spread: 6, thumb: 0.9 } };
 const mixPose = (A, B, u) => ({ curl: A.curl.map((v, i) => lerp(v, B.curl[i], u)), spread: lerp(A.spread, B.spread, u), thumb: lerp(A.thumb, B.thumb, u), tin: lerp(A.tin ?? 0, B.tin ?? 0, u) });
 const poseOf = (p) => (typeof p === "string" ? POSE[p] ?? POSE.open : { ...POSE.open, ...p });
 // a lobe: n steps from root along d, bending toward pn by curl * 100 deg (more toward the tip), then its nail (hooks 60 deg more)
@@ -134,23 +137,23 @@ function lobe(root, d, pn, len, curl, nailLen = 6, n = 7, floor = null) {
   const turn = (a) => { const c = Math.cos(a), s = Math.sin(a), d2 = add(mul(dd, c), mul(pp, s)); pp = sub(mul(pp, c), mul(dd, s)); dd = d2; };
   const fl = (q) => (floor == null ? q : [q[0], q[1], Math.max(floor, q[2])]);
   for (let i = 1; i <= n; i++) { turn(curl * 100 * D2R * (0.5 + i / n) / (n * 0.5 + (n + 1) / 2)); p = add(p, mul(dd, st)); P.push(fl(p)); }
-  const N = [fl(sub(p, mul(dd, 1.3)))]; let q = sub(p, mul(dd, 0.2));
-  for (let i = 1; i <= 5; i++) { turn(13 * D2R); q = add(q, mul(dd, nailLen / 5)); N.push(floor == null ? q : [q[0], q[1], Math.max(floor - 0.9, q[2])]); }
+  const N = [fl(sub(p, mul(dd, 0.9)))]; let q = add(p, mul(dd, 0.1));
+  for (let i = 1; i <= 5; i++) { turn((floor == null ? 13 : 5) * D2R); q = add(q, mul(dd, (nailLen + 0.6) / 5)); N.push(floor == null ? q : [q[0], q[1], Math.max(floor - 0.9, q[2])]); }
   return { P, N };
 }
 // the free hand's parts in 3D. fr = { W, a, b, p }
 function handParts(fr, pose, o = {}) {
   const { W, a, b, p } = fr, at = (x, y, z = 0) => add(add(add(W, mul(a, x)), mul(b, y)), mul(p, z)), parts = [];
-  const palm = [[-0.6, -1.7], [3, -3.3], [7.5, -4.6], [11.2, -4.5], [12.5, -2.3], [12.9, 0], [12.5, 2.3], [11.2, 4.5], [7.5, 4.7], [3, 3.5], [-0.6, 1.7]].map(([x, y]) => at(x, y));
+  const palm = [[-0.8, -2.1], [1.5, -3.5], [4, -4.4], [8, -4.75], [11.6, -4.75], [12.6, -2.5], [12.9, 0], [12.6, 2.5], [11.6, 4.75], [8, 4.75], [4, 4.6], [1.5, 3.6], [-0.8, 2.1]].map(([x, y]) => at(x, y));
   FING.forEach((f, i) => { const sa = f.sp * pose.spread * 1.35 * D2R, d = nrm(add(mul(a, Math.cos(sa)), mul(b, Math.sin(sa))));
-    parts.push({ id: ["little", "middle", "index"][i], ...lobe(at(10.6, f.b), d, p, f.len + 0.9, pose.curl[i], 6, 7, o.floor), w0: 3.0, w1: 2.2, leaves: 4, seed: 11 + i }); });
-  const ta = lerp(58, 12, pose.tin ?? 0) * D2R, td = nrm(add(add(mul(a, Math.cos(ta)), mul(b, Math.sin(ta))), mul(p, 0.25 * pose.thumb)));
-  parts.push({ id: "thumb", ...lobe(at(4, 3.4), td, nrm(add(p, mul(b, -0.6))), 10, pose.thumb * 0.9, 5, 5, o.floor), w0: 3.2, w1: 2.4, leaves: 2, seed: 15 });
+    parts.push({ id: ["little", "middle", "index"][i], ...lobe(at(10.6, f.b), d, p, f.len + 0.9, pose.curl[i], 6, 7, o.floor), w0: 3.0, w1: 2.2, leaves: 5, seed: 11 + i }); });
+  const ta = lerp(46, 12, pose.tin ?? 0) * D2R, td = nrm(add(add(mul(a, Math.cos(ta)), mul(b, Math.sin(ta))), mul(p, 0.25 * pose.thumb)));
+  parts.push({ id: "thumb", ...lobe(at(4, 3.4), td, nrm(add(p, mul(b, -0.6))), 10, pose.thumb * 0.9, 5, 5, o.floor), w0: 3.2, w1: 2.1, leaves: 3, seed: 15 });
   return { palm, parts, tip: at(HAND, 0), at };
 }
 function lobeSvg(c, pt3, pal, o = {}) {
-  const cv = curve3(pt3.P, pt3.P.map((_, i) => lerp(pt3.w0, pt3.w1, i / (pt3.P.length - 1))), 4), tb = tube(c, cv.P, cv.W, { wk: o.wk, cap0: o.cap0 }), sk = skin(tb, pal, { leaves: pt3.leaves, seed: pt3.seed, glints: 1, rim: o.rim, leafL: 1.1 });
-  const nl = o.nail === false ? { svg: "", tip: tb.sp[tb.sp.length - 1] } : nailSvg(c, pt3.N, pal, pt3.id === "thumb" ? 2.1 : 2.2);
+  const cv = curve3(pt3.P, pt3.P.map((_, i) => lerp(pt3.w0, pt3.w1, i / (pt3.P.length - 1))), 4), tb = tube(c, cv.P, cv.W.map((w, i, A) => w * lerp(1, 0.84, sm(seg(i / (A.length - 1), 0.86, 1)))), { wk: o.wk, cap0: o.cap0 ?? pt3.cap0 }), sk = skin(tb, pal, { leaves: pt3.leaves, seed: pt3.seed, glints: 1, rim: o.rim, leafL: 0.75 });
+  const nl = o.nail === false ? { svg: "", tip: tb.sp[tb.sp.length - 1] } : nailSvg(c, pt3.N, pal, pt3.nw ?? (pt3.id === "thumb" ? 1.6 : 1.75));
   const sh = o.shadow ? `<path d="${tb.d}" transform="translate(${F2(o.shadow[0] * tb.k)} ${F2(o.shadow[1] * tb.k)})" fill="${pal.shadow}" opacity="0.4"/>` : "";
   return { ink: sh + sk.ink, s: sk.s + nl.svg, svg: sh + sk.ink + sk.s + nl.svg, z: tb.z, tip: tb.sp[tb.sp.length - 1], nail: nl.tip, k: tb.k };
 }
@@ -158,8 +161,8 @@ function palmSvg(c, H, pal, seed = 3) {
   const q = H.palm.map((p) => c.project(p)), P = q.map((z) => [z.x, z.y]), k = q.reduce((a, z) => a + z.s, 0) / q.length, lw = lwOf(k), d = smoothD(P), S = (x, y) => { const z = c.project(H.at(x, y)); return [z.x, z.y]; };
   let s = `<path d="${d}" fill="${pal.Skin}"/>`;
   for (const y of [-1.1, 1.3]) s += `<path d="M${pt(S(2.5, y * 0.7))}Q${pt(S(6.5, y * 1.5))} ${pt(S(10.4, y * 1.9))}" fill="none" stroke="${pal.SkinS}" stroke-width="${F2(lw * 1.5)}" stroke-linecap="round"/>`;
-  for (let i = 0; i < 5; i++) { const x = 1.2 + 1.9 * i + 0.5 * hash(seed + i), y = (i % 2 ? 1 : -1) * (1.1 + 0.5 * i + hash(seed * 3 + i)), a = S(x, y), b2 = S(x + 1, y * 1.12), dd = n2([b2[0] - a[0], b2[1] - a[1]]);
-    s += leaf(a, dd, k * 2.4, k * 0.45, pal.SkinD); }
+  for (let i = 0; i < 8; i++) { const x = 1.6 + 1.35 * i + 0.4 * hash(seed + i), y = [-2.6, 2.7, -0.9, 1.0][i % 4] * (0.55 + 0.45 * Math.min(1, x / 5)), a = S(x, y), b2 = S(x + 1, y * 1.06), dd = n2([b2[0] - a[0], b2[1] - a[1]]);
+    s += leaf(a, dd, k * (2.5 + hash(seed * 5 + i)), k * 0.6, i % 2 ? pal.SkinD : pal.SkinS); }
   return { ink: `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${F2(2 * lw)}" stroke-linejoin="round"/>`, s, z: q.reduce((a, z) => a + z.z, 0) / q.length, k };
 }
 // free hand, painter-sorted (all ink first, so the lobes join the palm with no inner line)
@@ -174,7 +177,7 @@ export function handAt(LK, c, fr, pose = "open", o = {}) {
 function armSvg(c, S, E, W, pal, o = {}) {
   const u1 = nrm(sub(E, S)), u2 = nrm(sub(W, E)), out = sub(u1, u2), bend = len3(out), oo = nrm(out);
   const P = [S, lerp3(S, E, 0.5), sub(E, mul(u1, 8)), add(E, mul(oo, 1.6 * cl(bend))), add(E, mul(u2, 8)), lerp3(E, W, 0.25), lerp3(E, W, 0.65), W];
-  const cv = curve3(P, [6.5, 4.6, 5.3, 5.9, 5.4, 5.0, 4.1, 3.4], 6), tb = tube(c, cv.P, cv.W, { wk: o.wk, cap0: true }), sk = skin(tb, pal, { leaves: 16, seed: 5, glints: 4, rim: o.rim, crawl: o.crawl, leafL: 0.95 });
+  const cv = curve3(P, [7.4, 6.0, 4.9, 5.4, 4.8, 5.0, 4.2, 3.4], 6), tb = tube(c, cv.P, cv.W, { wk: o.wk, cap0: true }), sk = skin(tb, pal, { leaves: 22, seed: 5, glints: 4, rim: o.rim, crawl: o.crawl, leafL: 1 });
   const e = c.project(add(E, mul(oo, 2.2))), k = e.s, lw = lwOf(k); let ink = sk.ink, s = sk.s;
   if (bend > 0.5) {   // the bony point on the outside of the elbow + 3 scallops round it
     const tp = c.project(add(E, mul(oo, 5.4))), b0 = c.project(add(E, mul(u1, -3.2))), b1 = c.project(add(E, mul(u2, 3.2))), d = `M${pt([b0.x, b0.y])}Q${pt([e.x, e.y])} ${pt([tp.x, tp.y])}Q${pt([e.x, e.y])} ${pt([b1.x, b1.y])}Z`;
@@ -191,7 +194,7 @@ function elbow(S, W) {
 }
 export function tugOffset(beat, t, target = {}) {
   const d1 = 6, d2 = target.drag ?? 6, dr = d2 / 1.4 * FR;   // the drag at <= 1.4 cm / f
-  const d = beat === "strike" ? d1 * sm(seg(t, 24 * FR, 28 * FR)) : beat === "drag" ? d1 + d2 * sm(seg(t, 0.5, 0.5 + Math.max(4 * FR, dr * 1.5))) : beat === "hold" || beat === "release" ? d1 + d2 : 0;
+  const d = beat === "strike" ? d1 * sm(seg(t, 24 * FR, 28 * FR)) : beat === "drag" ? d1 + d2 * sm(seg(t, 0.5, 0.5 + Math.max(15 * FR, dr * 1.5))) : beat === "hold" || beat === "release" ? d1 + d2 : 0;
   return [-SLOPE[0] * d, 0, -SLOPE[1] * d];
 }
 export function pinchShard(t, target = {}) { const at = target.at ?? 0.8, u = sm(seg(t, at + 3 * FR, at + 7 * FR)); return [0.5 * u, -12.5 * u, 0.3 * u]; }
@@ -222,14 +225,14 @@ function stairPose(beat, t, target, c) {
     const a0 = lerp(-28, -9, f < 13 ? f / 13 * 0.985 + 0.015 * sm(f / 13) : 1), q = Math.pow(seg(f, 13, 18), 1.6), E1 = onLine(-9 - FORE);
     J = f < 18 ? free([lerp(onLine(a0 - FORE)[0], 0, 0) * (1 - q) + Eg[0] * q, onLine(a0 - FORE)[1] * (1 - q) + Eg[1] * q], lerp(130, thG, q), lerp(-27, tuG, q)) : { S: S0, E: Eg, W: Wg };
     void E1; const cl0 = (k) => sm(seg(f, 18 + k, 22 + k)); g = [cl0(2), cl0(1), cl0(0), cl0(3)];
-    const op = sm(seg(f, 8, 15)); pose = mixPose(mixPose(POSE.slim, POSE.open, op), { curl: [0.3, 0.3, 0.3], spread: 26, thumb: 0.1 }, sm(seg(f, 13, 17)));
+    const op = sm(seg(f, 8, 15)); pose = mixPose(mixPose(POSE.slim, POSE.open, op), { curl: [0.3, 0.3, 0.3], spread: 14, thumb: 0.1 }, sm(seg(f, 13, 17)));
     roll = lerp(62, 0, sm(seg(f, 13, 18))); hb = lerp(lerp(0, -14, op), gripHb, sm(seg(f, 14, 18)));
   } else if (beat === "release") {
     const op = (k) => 1 - sm(seg(f, k, k + 4)); g = [op(15), op(18), op(21), op(12)]; press = f < 12 ? 0 : cl(1 - (f - 24) / 30) * sm(seg(f, 12, 16));
     const sl = 20 * seg(f, 24, 40), W1 = [Wg[0] - SLOPE[0] * sl, Wg[1] - SLOPE[1] * sl];
     if (f <= 40) J = { S: S0, E: elbow(S0, W1), W: W1 };
-    else { const W40 = [Wg[0] - SLOPE[0] * 20, Wg[1] - SLOPE[1] * 20], E40 = elbow(S0, W40), q = seg(f, 40, 69), qs = q * q * (2 - q), Ee = onLine(-22);
-      J = free(lerp3([...E40, 0], [...Ee, 0], qs).slice(0, 2), lerp(ang2([W40[0] - E40[0], W40[1] - E40[1]]), 130, sm(q / 0.8)), lerp(ang2([S0[0] - E40[0], S0[1] - E40[1]]), -27, sm(q))); }
+    else { const W40 = [Wg[0] - SLOPE[0] * 20, Wg[1] - SLOPE[1] * 20], E40 = elbow(S0, W40), q = seg(f, 40, 69), qs = sm(q), Ee = [191.1, 54.6];   // FABLE-CHECK 15: the forearm sinks through window 4 at 95 deg (no swing to 130: it folded over itself)
+      J = free(lerp3([...E40, 0], [...Ee, 0], qs).slice(0, 2), lerp(ang2([W40[0] - E40[0], W40[1] - E40[1]]), 95, sm(q)), lerp(ang2([S0[0] - E40[0], S0[1] - E40[1]]), -27, sm(q))); }
     const o2 = sm(seg(f, 21, 27)); pose = mixPose(POSE.open, POSE.hook, sm(seg(f, 56, 66))); roll = lerp(0, 50, sm(seg(f, 30, 50))); hb = lerp(gripHb, lerp(0, -20, sm(seg(f, 44, 64))), o2);
   } else {   // drag, hold: gripped, S fixed
     J = { S: S0, E: Eg, W: Wg };
@@ -240,15 +243,17 @@ function stairPose(beat, t, target, c) {
   const fr = { W: [J.W[0], ya, J.W[1]], a, b: add(mul(b0, cr), mul(p0, sr)), p: sub(mul(p0, cr), mul(b0, sr)) };
   return { S: [J.S[0], ya, J.S[1]], E: [J.E[0], ya, J.E[1]], W: fr.W, fr, g, pose, lift, press, ya, side, shin: { x: A0[0], y: ya, sole, r, fw, hh } };
 }
-// the wrapped lobes: helix round the shin from the Achilles (phi 180) round the far side to the front edge and 2.5-3.5 cm past it
+// the wrapped lobes (FABLE-CHECK 6). Tom's leg is a flat drawn shape, so the wrap is a FLAT ring round it (x radius r + 1.25, y radius 1.4,
+// y only sorts back / front): from the palm behind the Achilles (phi 180) round the FAR side to the front edge, 3 bands at v 0.24 / 0.36 /
+// 0.47, 30 deg past the edge; each nail then hooks down and back over the near face of the shin. The thumb crosses the near face, rising
+// to meet the index nail.
 function wrapLobe(i, sh, side, n, lift) {
-  const R = sh.r + 1.25, V = [0.24, 0.36, 0.47, 0.41][i], past = [2.6, 3.4, 3.0, 0][i], thumb = i === 3, P = [], N = [];
-  const at = (phi, h, rr = R) => [sh.x + sh.fw * rr * Math.cos(phi), sh.y + side * rr * Math.sin(phi), h];
-  const sweep = thumb ? -(150 * D2R) : Math.PI + past / R, h0 = sh.sole + (thumb ? 0.27 : 0.36) * sh.hh + (thumb ? 0 : (i - 1) * 2.6), h1 = sh.sole + V * sh.hh;
-  for (let j = 0; j <= n; j++) { const u = j / n; P.push(at(Math.PI + (thumb ? sweep : -sweep) * -1 * (thumb ? -u : u) * 1, lerp(h0, h1, sm(u)), R + (j === n ? lift : 0))); }
-  const pe = Math.PI + (thumb ? sweep : sweep), sg = thumb ? -1 : 1, nl = thumb ? 4.4 : 5.4;
-  for (let j = 0; j <= 5; j++) { const u = j / 5, ph = pe + sg * (u * nl - 1.2) / R; N.push(at(ph, h1 + (thumb ? 1.6 : -2.4) * u * u - (j === 0 ? 0 : 0), R - 0.5 - 0.5 * u + lift * (0.4 + u))); }
-  return { P, N, phi: (j) => Math.PI + sweep * (j / n) };
+  const R = sh.r + 1.25, V = [0.24, 0.36, 0.47, 0.5][i], thumb = i === 3, P = [], N = [];
+  const at = (phi, h, rr = R) => [sh.x + sh.fw * rr * Math.cos(phi), sh.y + side * 1.4 * (rr / R) * Math.sin(phi), h];
+  const pe = thumb ? 78 * D2R : 388 * D2R, h0 = sh.sole + (thumb ? 0.2 : 0.36) * sh.hh + (thumb ? 0 : (i - 1) * 2.4), h1 = sh.sole + V * sh.hh;
+  for (let j = 0; j <= n; j++) { const u = j / n; P.push(at(lerp(Math.PI, pe, u), lerp(h0, h1, thumb ? u : sm(Math.min(1, u * 1.5))), (thumb ? R + 1.6 * (1 - u) : R) + (j === n ? lift : 0))); }
+  for (let j = 0; j <= 5; j++) { const u = j / 5; N.push(thumb ? at(pe - (u * 44 - 6) * D2R, h1 + 2.2 * u - 0.9 * u * u, R - 0.3 + lift * (0.4 + u)) : at(pe + (u * 96 - 8) * D2R, h1 + 0.6 * u - 5.0 * u * u, R - 0.2 * u + lift * (0.4 + u))); }
+  return { P, N };
 }
 
 function stairBeat(LK, c, t, beat, target, only) {
@@ -258,19 +263,20 @@ function stairBeat(LK, c, t, beat, target, only) {
   let back = "", front = "", nails = [];
   const A = only ? { ink: "", s: "" } : armSvg(c, ps.S, ps.E, ps.W, pal, { wk, rim, crawl: filmT * 0.8 }), pm = palmSvg(c, H, pal);
   const lobes = H.parts.map((fp, i) => { const g = ps.g[i], w = wrapLobe(i, ps.shin, ps.side, fp.P.length - 1, ps.lift), mix = (X, Y) => X.map((p, j) => lerp3(p, Y[j], g));
-    return { ...fp, P: g > 0 ? mix(fp.P, w.P) : fp.P, N: g > 0 ? mix(fp.N, w.N) : fp.N, g, w }; });
+    return { ...fp, P: g > 0 ? mix(fp.P, w.P) : fp.P, N: g > 0 ? mix(fp.N, w.N) : fp.N, g, w, nw: lerp(1.75, 2.0, g), ...(i === 3 ? { cap0: true, w0: lerp(3.2, 2.7, g), w1: lerp(2.1, 1.9, g) } : {}) }; });
   const drawn = lobes.map((l) => lobeSvg(c, l, pal, { rim, wk }));
   const fing = [0, 1, 2], bInk = fing.map((i) => drawn[i].ink).join(""), bS = fing.map((i) => (lobes[i].g > 0.6 ? lobeSvg(c, lobes[i], pal, { nail: false, wk }).s : drawn[i].s)).join("");
   back = A.ink + bInk + pm.ink + A.s + bS + pm.s;
-  for (const i of fing) if (lobes[i].g > 0.6) {   // the tip + nail that came back over the shin's front edge
-    const n = lobes[i].P.length - 1, j0 = Math.max(1, lobes[i].P.findIndex((_, j) => lobes[i].w.phi(j) >= 338 * D2R)), part = { ...lobes[i], P: lobes[i].P.slice(j0 - 1), leaves: 1, w0: lerp(3.0, 2.2, (j0 - 1) / n) };
-    front += lobeSvg(c, part, pal, { rim, wk }).svg; }
+  // the bands that came round the shin's front edge (clipped at that edge: never a square cut), then the nails over the shin
+  const sh0 = ps.shin, eg = (dx, h) => { const z = c.project([sh0.x + sh0.fw * (sh0.r + dx), sh0.y, h]); return [z.x, z.y]; }, cid = uid("g");
+  const edge = [eg(-0.15, sh0.sole - 12), eg(-0.15, sh0.sole + sh0.hh + 12), eg(14, sh0.sole + sh0.hh + 12), eg(14, sh0.sole - 12)], wrapd = fing.filter((i) => lobes[i].g > 0.6).map((i) => ({ f: lobeSvg(c, lobes[i], pal, { nail: false, rim, wk }), nl: nailSvg(c, lobes[i].N, pal, lobes[i].nw) }));
+  if (wrapd.length) front += `<clipPath id="${cid}"><path d="M${edge.map(pt).join("L")}Z"/></clipPath><g clip-path="url(#${cid})">${wrapd.map((x) => x.f.ink).join("")}${wrapd.map((x) => x.f.s).join("")}</g>${wrapd.map((x) => x.nl.svg).join("")}`;
   front += drawn[3].svg;
   const gm = Math.min(...ps.g), sh = ps.shin, q = (dx, v) => { const z = c.project([sh.x + sh.fw * dx, sh.y + ps.side * sh.r, sh.sole + v * sh.hh]); return [z.x, z.y]; }, k = c.project(ps.W).s, lw = lwOf(k);
   if (gm > 0.3) for (const [v, sg] of [[0.6, 1], [0.13, -1]]) front += `<path d="M${pt(q(-1.9, v))}Q${pt(q(0, v - 0.025 * sg))} ${pt(q(1.9, v))}" fill="none" stroke="${target.dent ?? "#7a6a66"}" stroke-width="${F2(lw)}" stroke-linecap="round" opacity="${F2(0.7 * gm)}"/>`;
   if (ps.press > 0) for (const [dx, v] of [[1.6, 0.47], [1.9, 0.36], [1.6, 0.25], [-0.3, 0.4]]) { const z = q(dx, v); front += `<ellipse cx="${F2(z[0])}" cy="${F2(z[1])}" rx="${F2(1.3 * k)}" ry="${F2(0.7 * k)}" fill="${pal.press}" opacity="${F2(0.75 * ps.press)}"/>`; }
   nails = drawn.map((x) => x.nail);
-  const P2 = (p) => { const z = c.project(p); return [z.x, z.y, z.s]; }, S = P2(ps.S), E = P2(ps.E), W = P2(ps.W), tip = P2(lobes[1].P[lobes[1].P.length - 1]), gp = gm > 0.5;
+  const P2 = (p) => { const z = c.project(p); return [z.x, z.y, z.s]; }, S = P2(ps.S), E = P2(ps.E), W = P2(ps.W), gp = gm > 0.5, tip = P2(gm > 0 ? lerp3(lobes[1].P[lobes[1].P.length - 1], H.tip, gm) : lobes[1].P[lobes[1].P.length - 1]);   // a wrapped hand logs its true length
   if (!only) logArm({ owner: "rawhead.arm", shoulder: S.slice(0, 2), elbow: E.slice(0, 2), wrist: W.slice(0, 2), k: 1, headH: 30 * W[2], handLen: HAND * W[2], creature: true, side: true, cuff: W.slice(0, 2), glove: W.slice(0, 2), holding: gp });
   logHand({ owner: "rawhead.arm", wrist: W.slice(0, 2), tip: tip.slice(0, 2), grip: P2(H.at(11.5, 0)).slice(0, 2), pose: gp ? "grip" : "open", headH: 30 * W[2], ...(only ? { cover: "frame" } : {}), ...(gp ? { touch: { id: "tom.ankle", at: W.slice(0, 2) } } : {}) });
   back = target.mask === false ? back : stairMask(c, ps.ya, back);
@@ -293,7 +299,7 @@ function underPose(t, target) {
 }
 function underBeat(LK, c, t, target, only) {
   const pal = palette(LK, target.light ?? ""), handOf = (tt) => { const u = underPose(tt, target), a = nrm([u.uh[0], u.uh[1], 0.02 + 0.05 * Math.max(...u.up)]), p = [0, 0, -1], b = nrm(cross3(a, p));
-    return { u, H: handParts({ W: add(u.W, [0, 0, 0.6 * Math.max(...u.up)]), a, b, p: nrm(cross3(b, a)) }, { curl: u.curl, spread: 14, thumb: 0.15, tin: 0.45 }, { floor: 1.25 }) }; };
+    return { u, H: handParts({ W: add(u.W, [0, 0, 0.6 * Math.max(...u.up)]), a, b, p: nrm(cross3(b, a)) }, { curl: u.curl, spread: 7, thumb: 0.15, tin: 0.45 }, { floor: 1.25 }) }; };
   const { u, H } = handOf(t), pm = palmSvg(c, H, pal), A = only ? { ink: "", s: "" } : armSvg(c, u.S, u.E, u.W, pal, {});
   // scratches: 3 pale lines per pull, from where the nails dug in to where they are (they stay)
   let scr = "";

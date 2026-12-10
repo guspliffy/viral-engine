@@ -2,7 +2,7 @@
 // stand-in shin on the stairs beats. Lib: legend-rawhead-arm.mjs (usage header there).
 //   node tools/svg2d/lib/legend-rawhead-arm-board.mjs      -> out/rawhead/creature/arm-sheet.jpg (6 beats x 5 times, <= 1200 px)
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/legend-rawhead-arm-board.mjs ; node tools/svg2d/armcheck.mjs <same> --every 0.1
-// TIMELINE: under 0-4.5 (shot 3), nail 4.5-6.5 (7), pinch 6.5-8.1 (6), strike 8.1-9.3 (20), drag 9.3-10.6 (21), release 10.6-12.9 (25).
+// TIMELINE: under 0-4.5 (shot 3), nail 4.5-6.5 (7), pinch 6.5-8.1 (6), strike 8.1-9.3 (20), drag 9.3-10.6 (21), release 10.6-12.6 (25, cut at 2.0 s: FABLE-CHECK 15).
 import { createRequire } from "node:module";
 import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,7 +20,7 @@ const CRACK = { under: 0.55, nail: 0.2, pinch: 0.15 };
 // grey stand-in shin + foot (Tom's held leg), world cm, drawn between arm.back and arm.front
 function shin(c, A) {
   const P = (x, h) => { const z = c.project([x, A[1], h]); return `${z.x.toFixed(1)},${z.y.toFixed(1)}`; }, x = A[0], s = A[2] - 7;
-  return `<path d="M${P(x - 2.8, s + 44)}L${P(x - 2.8, s + 3)}L${P(x - 4.2, s)}L${P(x + 14, s)}L${P(x + 15, s + 2.5)}L${P(x + 3.4, s + 7)}L${P(x + 3.2, s + 44)}Z" fill="#8f8d92" stroke="#1a1328" stroke-width="3" stroke-linejoin="round"/>`;
+  return `<path d="M${P(x - 2.8, s + 44)}L${P(x - 2.8, s + 3)}L${P(x - 4.2, s)}L${P(x + 14, s)}L${P(x + 15, s + 2.5)}L${P(x + 3.0, s + 7)}L${P(x + 2.8, s + 44)}Z" fill="#8f8d92" stroke="#1a1328" stroke-width="3" stroke-linejoin="round"/>`;
 }
 // grey stand-in mitten + pale jug piece at the slit (shot 6), world cm; the mitten lets go when the piece is jerked in
 function shard(c, t) {
@@ -43,7 +43,7 @@ export function draw(t) {
   const b = TIMELINE[i];
   return frame(b.id, Math.min(t - b.at, b.end - b.at - 1 / FPS)).svg;
 }
-export const SHEET_T = { under: [0.5, 1.2, 2.2, 3.5, 4.4], nail: [0.5, 1.1, 1.18, 1.4, 1.9], pinch: [0.3, 0.6, 0.8, 0.93, 1.4], strike: [0.2, 0.42, 0.53, 0.7, 1.1], drag: [0.2, 0.5, 0.6, 0.75, 1.2], release: [0.3, 0.65, 1.2, 1.7, 2.25] };
+export const SHEET_T = { under: [0.5, 1.2, 2.2, 3.5, 4.4], nail: [0.5, 1.1, 1.18, 1.4, 1.9], pinch: [0.3, 0.6, 0.8, 0.93, 1.4], strike: [0.2, 0.42, 0.53, 0.7, 1.1], drag: [0.2, 0.5, 0.6, 0.75, 1.2], release: [0.3, 0.65, 1.2, 1.7, 1.95] };
 async function sheet() {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
   const out = "/home/user/viral-engine/out/rawhead/creature"; mkdirSync(out, { recursive: true });
