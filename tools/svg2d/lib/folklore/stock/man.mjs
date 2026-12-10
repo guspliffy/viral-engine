@@ -197,7 +197,7 @@ function outfit(ctx) {
       top += line([B.at(0.3, 0), B.at(1.0, 0), B.at(1.7, 0), lerp2(B.at(L, 0), sk[5], 0.45)], c.topS, lineW(k) * 1.3, { smooth: true });
       for (const d of [0.55, 0.9, 1.25]) top += ellipse(B.at(d, 0.045 * fwdF), Math.max(1.2, 0.024 * k), Math.max(1.2, 0.024 * k), c.button ?? c.topS);
     }
-    if (k >= 70) for (const sd of [-1, 1]) top += line([lerp2(sk[1], sk[9], 0.5 + sd * 0.28), lerp2(sk[3], sk[7], 0.5 + sd * 0.3)].map((p, i) => [p[0], p[1] + (i ? -0.12 : 0.25) * k]), c.topS, lineW(k));
+    if (k >= 70 && !(ctx.pose.cloth?.sit > 0.2)) top += clipG(smoothD(sk, true, 0.2), [-1, 1].map((sd) => line([lerp2(sk[1], sk[9], 0.5 + sd * 0.28), lerp2(sk[3], sk[7], 0.5 + sd * 0.3)].map((p, i) => [p[0], p[1] + (i ? -0.12 : 0.25) * k]), c.topS, lineW(k))).join(""), "ns");
     return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt: "", capsFar: "", capsMid: "", over: "" };
   }
   if (g === "coat") {
@@ -301,16 +301,17 @@ function bonnet(F, c, ctx) {
   const bandP = S(rimC.concat(IN.slice().reverse()));
   front += shape(smoothD(bandP, true, 0.25), bandP, col.l, col.lS, k, { band: 0.3 });
   // inner frill: 9 scallops r 0.035 of the white under-cap along the opening
-  const fr = [];
-  for (let i = 0; i < 9; i++) { const q = ((i + 0.5) / 9) * (IN.length - 1), j = Math.min(IN.length - 2, Math.floor(q)), p = lerp2(IN[j], IN[j + 1], q - j), o = lerp2(rimC[j], rimC[j + 1], q - j), fac = (p[0] - F.fcx) * f > 0.05;
-    const r = 0.035 * (fac ? 1 - 0.75 * as : 1), ct = F.p(lerp(p[0], o[0], 0.1), lerp(p[1], o[1], 0.1)); if (r * k > 0.8) fr.push({ d: circD(ct, r * k), pts: [[ct[0] - r * k, ct[1] - r * k], [ct[0] + r * k, ct[1] + r * k]], fill: col.fr, shade: null, w: thin }); }
-  front += group(fr, k);
+  { const M = 72, fo = [], fi = [];
+    for (let i = 0; i <= M; i++) { const q = (i / M) * (IN.length - 1), j = Math.min(IN.length - 2, Math.floor(q)), p = lerp2(IN[j], IN[j + 1], q - j), dx = F.fcx - p[0], dy = 0.05 - p[1], dl = Math.hypot(dx, dy) || 1;
+      const fac = (p[0] - F.fcx) * f > 0.05 ? 1 - 0.75 * as : 1, lobe = Math.abs(Math.sin((i / M) * 9 * Math.PI)), w = (0.006 + 0.036 * lobe) * fac;
+      fo.push([p[0] - (dx / dl) * 0.03, p[1] - (dy / dl) * 0.03]); fi.push([p[0] + (dx / dl) * w, p[1] + (dy / dl) * w]); }
+    const fp = S(fo.concat(fi.reverse())); front += shape(pathD(fp), fp, col.fr, col.frS, k, { w: thin, band: 0.3 }); }
   // the camera-side wing: the brim's outside from its rim edge back over ear and skull to the crown (+ a short curtain at the nape), wine band 0.07 at the crown seam
   const BK = [[-f * 0.2, -0.6], [-f * 0.42, -0.42], [-f * 0.5, -0.15], [-f * 0.5, 0.1], [-f * 0.45, 0.34]].map((q) => [q[0] - s * sl, q[1] - 0.03 * mn]);
   const aw = (f > 0 ? rimT.slice(0, 6).reverse() : rimT.slice(5)), wr = aw.map((q, i) => { const b = i === 0 ? BK[0] : BK[Math.min(4, i - 1)]; return [f > 0 ? Math.max(q[0], b[0]) : Math.min(q[0], b[0]), q[1]]; });
-  const wide = Math.max(...wr.map((q, i) => (q[0] - (i === 0 ? BK[0] : BK[Math.min(4, i - 1)])[0]) * f));
+  const wide = Math.max(...wr.slice(2).map((q, i) => (q[0] - BK[Math.min(4, i + 1)][0]) * f));
   if (wide > 0.03) {
-    if (as > 0.4) { const cu = S([[-f * 0.5, 0.2], [-f * 0.1, 0.28], [-f * 0.1 - lag * 0.1, 0.46], [-f * 0.53 - lag * 0.1, 0.44]]); front += shape(smoothD(cu, true, 0.2), cu, col.b, col.bS, k, { band: 0.3 }); }
+    if (as > 0.5) { const cu = S([[-f * 0.44, 0.2], [-f * 0.12, 0.26], [-f * 0.14 - lag * 0.1, 0.44], [-f * 0.3 - lag * 0.1, 0.46], [-f * 0.47 - lag * 0.1, 0.42]]); front += shape(smoothD(cu, true, 0.2), cu, col.b, col.bS, k, { band: 0.3 }); }
     const wp = S(wr.concat(BK.slice().reverse())), wd = smoothD(wp, true, 0.25), seam = S(BK.map((q) => [q[0] + f * 0.035, q[1]]));
     front += shape(wd, wp, col.b, col.bS, k, { band: 0.3 }) + clipG(wd, line(seam, col.r, 0.07 * k, { smooth: true }) + line(S(BK.map((q) => [q[0] + f * 0.075, q[1]])), col.rS, lineW(k), { smooth: true }), "bn");
   }
@@ -328,7 +329,7 @@ function bonnet(F, c, ctx) {
 // hard shadow band (granny: down to +0.02 over brows and eyes; man: lifted clear of the brows), own eyes (pale iris, pupil 0.35, no white dot; granny lid over
 // 40 % of the iris), heavy brows (granny in the shadow tone), stock nose hook, mouth (granny closed smile 0.14; man straight 0.12, whisper 0.03-0.06)
 function maskEye(c0, W, H, dir, k, o) {
-  const a = W / 2, inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], bot = c0[1] + 0.9 * H, lw = Math.max(1.5, 0.04 * k);
+  const a = W / 2, inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], bot = c0[1] + lerp(0.9, 0.6, o.mn) * H, lw = Math.max(1.5, 0.04 * k);
   if (o.open < 0.2) return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(c0[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
   const tq = lerp(bot - 0.2 * H, c0[1] - 1.1 * H * lerp(0.95, 1.15, o.mn), o.open), d = `M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} Q${n(c0[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`;
   const r = 0.21 * W, lidMid = (inner[1] + 2 * tq + outer[1]) / 4, ix = c0[0] + (o.look ?? 0) * 0.45 * a, iy = lerp(c0[1] + 0.04 * H, lidMid + 0.012 * k + r, o.mn), cover = lerp(0.4, 0, o.mn), ly = iy - r + 2 * r * cover;
@@ -402,11 +403,13 @@ function gown(ctx) {
   const rows = [[0, 0.2, 0.18], [0.08, 0.48, 0.26], [0.22, 0.7, 0.3], [0.55, 0.66, 0.32], [1.2, 0.64, 0.32], [1.78, 0.63, 0.32]], bp = B.rows(rows, 0.02);
   const sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.63, wHip: 0.72, hemW: 0.85, floor: 0.34, sway: pose.sway ?? 0, cloth: { ...(pose.cloth ?? {}), kneel: 0 } });
   if (wKn > 0.01) {   // one knee down: the hem sits at 50 % of the raised shin (the whole front boot shows) and pools on the floor 0.15 past the rear toes
-    const Pp = R.P, lh = 0.5 * P.legW * k, lg = ["L", "R"].map((S) => ({ kn: P2(Pp["knee" + S]), an: P2(Pp["ankle" + S]), toe: P2(Pp["toe" + S] ?? Pp["ankle" + S]) }));
+    const Pp = R.P, lh = 0.5 * P.legW * k, lg = ["L", "R"].map((S) => ({ hip: P2(Pp["hip" + S]), kn: P2(Pp["knee" + S]), an: P2(Pp["ankle" + S]), toe: P2(Pp["toe" + S] ?? Pp["ankle" + S]) }));
     const fr = lg[0].kn[1] <= lg[1].kn[1] ? lg[0] : lg[1], re = fr === lg[0] ? lg[1] : lg[0], dr = sgn(re.an[0] - fr.an[0]), fy = ctx.at.y ?? Math.max(re.kn[1] + lh, re.toe[1]);
     const fh = lerp2(fr.kn, fr.an, 0.5), A = [fh[0] - dr * (lh + 0.1 * k), fh[1]], Z = [(dr > 0 ? Math.max(re.toe[0], re.an[0], re.kn[0]) : Math.min(re.toe[0], re.an[0], re.kn[0])) + dr * (0.15 * k + lh), fy];
     const hem = [0, 0.3, 0.5, 0.7, 1].map((u) => [lerp(A[0], Z[0], u), lerp(A[1], Z[1], clamp(u / 0.4) ** 0.7)]), ord = dr > 0 ? hem : hem.slice().reverse();
     for (let i = 0; i < 5; i++) sk[3 + i] = lerp2(sk[3 + i], ord[i], wKn);
+    const ki = dr > 0 ? 2 : 8, hi = dr > 0 ? 1 : 9;   // the outline's knee and hip points on the raised-knee side
+    sk[ki] = lerp2(sk[ki], [fr.kn[0] - dr * (lh + 0.14 * k), fr.kn[1] - lh - 0.1 * k], wKn); sk[hi] = lerp2(sk[hi], [sk[hi][0], Math.min(sk[hi][1], fr.hip[1] - lh * 0.9)], wKn);
   }
   const skD = smoothD(sk, true, 0.2), hemAt = (u) => { const q = clamp(u) * 4, i = Math.min(3, Math.floor(q)); return lerp2(sk[3 + i], sk[4 + i], q - i); };
   let top = group([{ d: smoothD(bp, true, 0.2), pts: bp, fill: c.dress, shade: c.dressS, band: 0.3 }, { d: skD, pts: sk, fill: c.dress, shade: c.dressS, band: 0.3 }], k), inSk = "";
@@ -416,7 +419,7 @@ function gown(ctx) {
   if (k >= 150) for (let i = 0; i < 6; i++) { const p = hemAt((i + 0.5) / 6); inSk += ellipse([p[0] + (hashN(i, 21) - 0.5) * 0.1 * k, p[1] - (0.12 + 0.06 * hashN(i, 22)) * k], 0.014 * k, 0.012 * k, c.mud); }
   top += clipG(skD, inSk, "gw");
   // ---- belt 0.07 at the waist + the knife on one hip: handle 0.22 with 3 brass rivets, 0.10 of blade, then the sheath (never in his hand)
-  const bw = B.wid(0.63, 0.32), thK = sd * 45 * D2R, Xk = X(0.6, 0.32, thK), kVis = vis(thK) > -0.15, lean = Math.abs(sY) > 0.2 ? 0.05 * sgn(sY) : 0;
+  const bw = B.wid(0.63, 0.32), thK = sd * 28 * D2R, Xk = X(0.6, 0.32, thK), kVis = vis(thK) > -0.15, lean = Math.abs(sY) > 0.2 ? 0.05 * sgn(sY) : 0;
   top += `<path d="${pathD([B.at(1.69, -bw), B.at(1.69, bw), B.at(1.76, bw), B.at(1.76, -bw)])}" fill="${c.belt}"/>` + line([B.at(1.76, -bw), B.at(1.76, bw)], c.beltS, lw);
   if (kVis) {
     const kp = (d, off) => B.at(d, Xk + off + (lean * (1.76 - d)) / 0.3), q4 = (d0, d1, w0, w1) => [kp(d0, -w0), kp(d0, w0), kp(d1, w1), kp(d1, -w1)];
@@ -436,18 +439,18 @@ function gown(ctx) {
     }
     return s + clipG(sD, pl, "sh");
   };
-  if (k >= 40) for (let i = 0; i < 22; i++) { const th = ((i + 0.5) / 22) * 2 * Math.PI, dh = Math.PI / 75, a = [B.at(ring(th) - 0.03, X(g.W2, g.D2, th - dh)), B.at(ring(th) - 0.03, X(g.W2, g.D2, th + dh)), B.at(ring(th) + 0.075, X(g.W2, g.D2, th) + lagX)]; top += shape(pathD(a), a, c.shawl, null, k, { w: Math.max(1, 0.012 * k) }); }
+  if (k >= 40) for (let i = 0; i < 22; i++) { const th = ((i + 0.5) / 22) * 2 * Math.PI, dh = Math.PI / 58, a = [B.at(ring(th) - 0.03, X(g.W2, g.D2, th - dh)), B.at(ring(th) - 0.03, X(g.W2, g.D2, th + dh)), B.at(ring(th) + 0.115, X(g.W2, g.D2, th) + lagX)]; top += shape(pathD(a), a, c.shawl, null, k, { w: Math.max(1, 0.012 * k) }); }
   top += core();
   const sg = (x) => x * cY + 0.85 * g.D2 * sY, kc = B.at(0.47, sg(0));
   if (kVis && (cY > 0.15 || vis(thK) > 0.3)) {   // the long end: from the knot to the knife hip, over the handle; pose.knife lifts it 0..0.18, a kneel swings it 0.1 forward
     const de = 1.8 - 0.18 * kn, xe = Xk + 0.1 * wKn * (Math.abs(sY) > 0.2 ? sgn(sY) : 0) + lagX, e = [[0.15, -0.05], [0.1, 0.045], [0.05, -0.02], [0, 0.055], [-0.05, -0.02], [-0.1, 0.045], [-0.15, -0.05]].map(([dx, dd]) => B.at(de + dd, xe + dx));
-    const end = [B.at(0.5, sg(0) + 0.07), ...e, B.at(0.5, sg(0) - 0.07)], ed = pathD(end);
+    const end = [B.at(0.46, sg(0) + 0.1), ...e, B.at(0.46, sg(0) - 0.1)], ed = pathD(end);
     top += shape(ed, end, c.shawl, c.shawlS, k, { band: 0.3 }) + (k >= 150 ? clipG(ed, line([B.at(0.5, sg(0)), B.at(de, xe)], c.plaid, lw * 1.1) + line([B.at(lerp(0.5, de, 0.72), xe - 0.3), B.at(lerp(0.5, de, 0.72), xe + 0.3)], c.plaid, lw * 1.1), "sh") : "");
   }
   if (cY > 0.15 && k >= 40) {   // crossed: the right panel laps over the left; knotted on the chest (no brooch) with one short tail
     const dF = g.front, flap = [B.at(-0.02, sg(0.12)), B.at(0.14, sg(g.W * 0.98)), B.at(dF - 0.2, sg(g.W2 * 0.8)), B.at(dF + 0.02, sg(-0.16)), B.at(dF - 0.14, sg(-0.34)), B.at(0.18, sg(-0.14))];
     top += clipG(sD, shape(smoothD(flap, true, 0.2), flap, c.shawl, c.shawlS, k, { band: 0.3 }), "sh");
-    const tl = [B.at(0.5, sg(0.02)), B.at(0.52, sg(0.11)), B.at(0.74, sg(0.17) + lagX), B.at(0.7, sg(0.12) + lagX), B.at(0.76, sg(0.08) + lagX)], kt = [[-0.055, -0.03], [0, -0.05], [0.055, -0.03], [0.06, 0.03], [0, 0.05], [-0.06, 0.03]].map(([dx, dd]) => [kc[0] + dx * k, kc[1] + dd * k]);
+    const tl = [B.at(0.5, sg(0.02)), B.at(0.52, sg(0.11)), B.at(0.74, sg(0.17) + lagX), B.at(0.7, sg(0.12) + lagX), B.at(0.76, sg(0.08) + lagX)], kt = [[-0.075, -0.04], [0, -0.065], [0.075, -0.04], [0.08, 0.04], [0, 0.065], [-0.08, 0.04]].map(([dx, dd]) => [kc[0] + dx * k, kc[1] + dd * k]);
     top += shape(pathD(tl), tl, c.shawl, c.shawlS, k, { w: thin, band: 0.3 }) + shape(smoothD(kt, true, 0.35), kt, c.shawl, c.shawlS, k, { w: thin, band: 0.35 });
   }
   // ---- over each near arm: the shawl cap (sleeves come out from under it), then the knit mitts; far mitts + the boots' mud go under the dress
@@ -463,7 +466,7 @@ function gown(ctx) {
     const ft = R.parts.find((p) => p.name === "foot" + S); if (!ft?.outline) continue;
     const xs = ft.outline.map((p) => p[0]), y1 = Math.max(...ft.outline.map((p) => p[1])), x0 = Math.min(...xs) - 2, x1 = Math.max(...xs) + 2, an = P2(R.P["ankle" + S]), kne = P2(R.P["knee" + S]), sl = Math.hypot(kne[0] - an[0], kne[1] - an[1]) || 1;
     const wave = Array.from({ length: 7 }, (_, i) => [lerp(x0, x1, i / 6), y1 - (0.18 - (i % 2) * 0.05) * k]);
-    low += clipG(smoothD(ft.outline, true, 0.3), `<path d="${smoothD(wave, false, 0.5)} L${n(x1)},${n(y1 + 4)} L${n(x0)},${n(y1 + 4)} Z" fill="${c.mud}"/>`, "mu");
+    low += clipG(smoothD(ft.outline, true, 0.3), `<path d="${smoothD(wave, false, 0.5)} L${n(x1)},${n(y1 + 4)} L${n(x0)},${n(y1 + 4)} Z" fill="${mix(c.mud, c.mudS ?? c.mud, 0.65)}"/>`, "mu");
     const si = S === "L" ? 0 : 7;
     if (k >= 70) for (let i = 0; i < 5; i++) { const t = (-0.04 + 0.16 * hashN(i, 31 + si)) * k / sl, o = (hashN(i, 33 + si) - 0.5) * 0.16 * k, q = lerp2(an, kne, t), r = (0.012 + 0.012 * hashN(i, 35 + si)) * k; low += ellipse([q[0] + o * (kne[1] - an[1]) / -sl, q[1] + o * (kne[0] - an[0]) / sl], r, r * 0.8, c.mud); }
     const he = R.P["heel" + S], to = R.P["toe" + S], ba = R.P["ball" + S];

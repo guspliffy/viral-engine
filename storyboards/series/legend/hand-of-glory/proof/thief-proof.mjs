@@ -2,7 +2,8 @@
 //   node tools/svg2d/limbgate.mjs storyboards/series/legend/hand-of-glory/proof/thief-proof.mjs      (armcheck / legcheck / facecheck --every 0.1 the same)
 //   node storyboards/series/legend/hand-of-glory/proof/thief-proof.mjs [views|strips|father ...]
 //     -> thief-views.png   thief at yaw 0 / 35 / 90 / 180, granny (top) and man (bottom), k 300
-//     -> thief-strips.png  walk, kneel, reach (holding the lit Hand): 8 frames each, k 110
+//     -> thief-strips.png  walk (centred), kneel: 8 frames each, k 110;  thief-reach.png  reach holding the lit Hand: 6 frames, k 200
+//     -> hand-light-people.png  the Hand's light on a person: blobs + rim (gloryRim) + lit face side (gloryFace), father at k 300
 //     -> father-views.png  father at yaw 0 / 90, k 300 + sit asleep -> snap awake, k 150
 // Shots: thief stand, walk, turn, lookUp (the man face comes with the head lifting), reach (Hand in `held`, knife 0.6), kneel (knife 1); father stand, turn, sit.
 import { createRequire } from "node:module";
@@ -40,7 +41,7 @@ function withHand(m, pose, at, t, w, fire = "lit4") {
   const hp = heldProp({ id: "glory", hand: { grip: g, ang: 0 }, by: far.owner, grip: [0, 0], k: 1, turn: false });
   const Hd = handOfGlory({ x: hp.x, y: hp.y, L: 0.9 * at.k, state: "held", fire, t, id: "hg" + Math.round(t * 30) });
   const fig = gloryRim(drawStock(m.person, p2, at), { id: "rim" + Math.round(t * 30), at: pr.head, from: Hd.flameRow, k: at.k, level: Hd.level, reach: 3 * at.k });
-  return { light: Hd.light, svg: Hd.back + fig + gloryFace({ id: "gf" + Math.round(t * 30), head: pr.head, k: at.k, from: Hd.flameRow, level: Hd.level, within: 2.4 }) + Hd.front };
+  return { light: Hd.light, svg: Hd.back + fig + gloryFace({ id: "gf" + Math.round(t * 30), head: pr.head, k: at.k, from: Hd.flameRow, level: Hd.level }) + Hd.front };
 }
 function stool(m) {
   const sw = m.A.seatW(), k = m.k, cx = m.x + sw[0] * k, top = FLOOR - sw[1] * k, hw = 0.55 * k, th = 0.13 * k, lw = 0.09 * k; let s = "";
@@ -67,8 +68,8 @@ export const DUR = +SHOTS.at(-1).end.toFixed(3);
 const shotAt = (t) => SHOTS.find((s) => t < s.end) ?? SHOTS.at(-1);
 const wallBg = (w, h, fy) => `<rect width="${w}" height="${h}" fill="${WALL}"/><path d="M${w * 0.1},${fy} L${w * 0.2},${fy * 0.2} L${w * 0.8},${fy * 0.12} L${w * 0.92},${fy} Z" fill="${WARM}"/><rect y="${fy}" width="${w}" height="${h - fy}" fill="${BOARDS}"/>`;
 // one figure of a shot at shot time u (also used by the strips)
-function figure(sh, u, x0, fy, k) {
-  const s = play(u, sh.clip), pose = sh.fix ? sh.fix(s.pose, u) : s.pose, at = { x: x0 + s.x * k, y: fy, k, yaw: s.yaw, on: "floor" };
+function figure(sh, u, x0, fy, k, centred = false) {
+  const s = play(u, sh.clip), pose = sh.fix ? sh.fix(s.pose, u) : s.pose, at = { x: x0 + (centred ? 0 : s.x * k), y: fy, k, yaw: s.yaw, on: "floor" };
   if (sh.held) { const dur = sh.clip.dur, w = clamp(Math.min((u - 0.25) / 0.75, (dur - 0.2 - u) / 0.75)); return withHand({ ...sh.m, k }, pose, at, sh.at + u, w * w * (3 - 2 * w)); }
   return { light: "", svg: drawStock(sh.m.person, pose, at) };
 }
@@ -93,10 +94,23 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     jobs.push(["thief-views.png", 4 * CW, 2 * CH, g]);
   }
   if (!want.length || want.includes("strips")) {
-    const CW = 330, CH = 880, K = 110, fy = CH - 40; resetIds(); let g = wallBg(8 * CW, 3 * CH, 3 * CH);
-    ["thief.walk", "thief.kneel", "thief.reach"].forEach((id, r) => { const sh = SHOTS.find((s) => s.id === id);
-      for (let i = 0; i < 8; i++) { const u = (sh.clip.dur * (i + 0.5)) / 8, f = figure(sh, u, i * CW + (id === "thief.reach" ? 110 : 150) - (id === "thief.walk" ? 0 : 0), r * CH + fy, K); g += `<svg x="${i * CW}" y="${r * CH}" width="${CW}" height="${CH}" viewBox="${i * CW} ${r * CH} ${CW} ${CH}"><rect x="${i * CW}" y="${r * CH + fy}" width="${CW}" height="40" fill="${BOARDS}"/>${f.light}${f.svg}</svg>` + label(`${id.split(".")[1]} ${u.toFixed(2)} s`, i * CW + 10, r * CH + 26, 18); } });
-    jobs.push(["thief-strips.png", 8 * CW, 3 * CH, g]);
+    const CW = 330, CH = 880, K = 110, fy = CH - 40; resetIds(); let g = wallBg(8 * CW, 2 * CH, 2 * CH);
+    ["thief.walk", "thief.kneel"].forEach((id, r) => { const sh = SHOTS.find((s) => s.id === id);
+      for (let i = 0; i < 8; i++) { const u = (sh.clip.dur * (i + 0.5)) / 8, f = figure(sh, u, i * CW + 165, r * CH + fy, K, true); g += `<svg x="${i * CW}" y="${r * CH}" width="${CW}" height="${CH}" viewBox="${i * CW} ${r * CH} ${CW} ${CH}"><rect x="${i * CW}" y="${r * CH + fy}" width="${CW}" height="40" fill="${BOARDS}"/>${f.light}${f.svg}</svg>` + label(`${id.split(".")[1]} ${u.toFixed(2)} s`, i * CW + 10, r * CH + 26, 18); } });
+    jobs.push(["thief-strips.png", 8 * CW, 2 * CH, g]);
+  }
+  if (!want.length || want.includes("reach")) {
+    const CW = 800, CH = 1640, K = 200, fy = CH - 60, sh = SHOTS.find((s) => s.id === "thief.reach"); resetIds(); let g = wallBg(6 * CW, CH, CH);
+    for (let i = 0; i < 6; i++) { const u = (sh.clip.dur * (i + 0.5)) / 6, f = figure(sh, u, i * CW + 260, fy, K); g += `<svg x="${i * CW}" y="0" width="${CW}" height="${CH}" viewBox="${i * CW} 0 ${CW} ${CH}"><rect x="${i * CW}" y="${fy}" width="${CW}" height="60" fill="${BOARDS}"/>${f.light}${f.svg}</svg>` + label(`reach ${u.toFixed(2)} s`, i * CW + 14, 40); }
+    jobs.push(["thief-reach.png", 6 * CW, CH, g]);
+  }
+  if (!want.length || want.includes("light")) {   // the Hand 0.7 hh from a face: light blobs under the figure, rim on the contour that faces it, the lit face side
+    const CW = 1100, CH = 1100, K = 300; resetIds(); let g = "";
+    [[-1, "lit4"], [1, "blaze"]].forEach(([side, fire], i) => { const s = play(0.3, FA.A.stand(2.4)), at = { x: i * CW + CW / 2 - side * 120, y: CH + 5.2 * K - 80, k: K, yaw: side * 35, on: "floor" }, pr = probe(FA.person, s.pose, at);
+      const Hd = handOfGlory({ x: pr.head[0] + side * 0.85 * K, y: pr.head[1] + 0.95 * K, L: 0.9 * K, state: fire, t: 1.2 + i, id: "lp" + i });
+      const fig = gloryRim(drawStock(FA.person, s.pose, at), { id: "lr" + i, at: pr.head, from: Hd.flameRow, k: K, level: Hd.level }) + gloryFace({ id: "lf" + i, head: pr.head, k: K, from: Hd.flameRow, level: Hd.level });
+      g += `<svg x="${i * CW}" y="0" width="${CW}" height="${CH}" viewBox="${i * CW} 0 ${CW} ${CH}"><rect x="${i * CW}" width="${CW}" height="${CH}" fill="#33295a"/>${Hd.light}${fig}${Hd.back}${Hd.front}</svg>` + label(`${fire}: light blobs + gloryRim + gloryFace, k ${K}`, i * CW + 14, 40); });
+    jobs.push(["hand-light-people.png", 2 * CW, CH, g]);
   }
   if (!want.length || want.includes("father")) {
     const CW = 1000, CH = 2200, K = 300, fy = CH - 60, SW = 620, SH2 = CH / 2, KS = 150; resetIds(); let g = wallBg(2 * CW + 2 * SW, CH, CH);
