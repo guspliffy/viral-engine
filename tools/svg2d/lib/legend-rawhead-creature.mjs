@@ -268,8 +268,8 @@ export function rawhead(LK, cam, t, beat = "eye", st = {}) {
   const kept = [];
   for (const m of marks) { const [x, y, a, sd, jaw] = m;
     if (Math.abs(x) > rowAt(y).hw - 0.7 || y < -12.3 || y > 16.6 || inSock(x, y) || (Math.abs(x) < 2.5 && y > 2.4 && y < 8.8) || (Math.abs(x) < mhw + 0.5 && y > ue(x) - 0.6 && y < le(x) + 0.6)) continue;
-    if (kept.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.12) || !vis(x, y)) continue;
-    kept.push(m); const k = 1 + jit(sd, 0.2); g += path(leafD(leafPts([x, y], a + jit(sd + 3, 0.12), 1.3 * k, 0.56 * k).map(([qx, qy]) => LP(qx, qy, 0.04, !!jaw || y > 13))), C("SkinS")); }
+    if (kept.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.4) || !vis(x, y)) continue;
+    kept.push(m); const k = 1 + jit(sd, 0.2); g += path(leafD(leafPts([x, y], a + jit(sd + 3, 0.12), 1.65 * k, 0.72 * k).map(([qx, qy]) => LP(qx, qy, 0.04, !!jaw || y > 13))), C("SkinS")); }
   // seams: zigzag stitches on the cranium (crown to brow centre, crown to each temple), deep shade
   for (const [a, b, sd] of [[[0.4, -12.6], [0.2, -7.6], 600], [[-0.8, -12.4], [-8.6, -7.4], 620], [[1.2, -12.4], [8.8, -7.2], 640]]) {
     const n = 9 + Math.floor(hash(sd) * 3), q = [], d = n2([b[0] - a[0], b[1] - a[1]]); for (let i = 0; i <= 2 * n; i++) { const u = i / (2 * n), o = i % 2 ? 0.35 : -0.35; q.push([lerp(a[0], b[0], u) - o * d[1], lerp(a[1], b[1], u) + o * d[0]]); }
