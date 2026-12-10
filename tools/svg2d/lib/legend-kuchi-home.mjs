@@ -62,15 +62,15 @@ const q4 = (o0, U, V) => [o0, [o0[0] + U[0], o0[1] + U[1], o0[2] + U[2]], [o0[0]
 // light on a point: p = pendant (warm), g = door glow (cold); nr = unit normal or null
 function light3(c, nr) {
   let p = 0, g = 0;
-  if (PL > 0) { const d = sub(P0.BULB, c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.6; p = 0.4 * PL * clamp((0.25 + 0.75 * nd) * (1.0 - L / 330), 0, 1); }
+  if (PL > 0) { const d = sub(P0.BULB, c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.6; p = PL * clamp((0.25 + 0.75 * nd) * (1.0 - L / 420), 0, 1); }
   if (GL > 0) { const d = sub([7600, 4412, 100], c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.5; g = GL * clamp((0.3 + 0.7 * nd) * (1 - L / 460), 0, 1); }
   return { p, g };
 }
 function shade(base, c, nr) {
   const { p, g } = light3(c, nr);
-  const lv = Math.round(clamp(AMB + p * (1 - AMB) + g * 1.0, 0, 1) * 30) / 30;
+  const b0 = AMB + 0.6 * PL, lv = Math.round(clamp(b0 + (1 - b0) * clamp(p / 0.4) + g * 1.0, 0, 1) * 30) / 30;   // warm: no surface below ~60 % lit, the inner pool >= 85 %
   let col = mix(mix(mix(base, M.tree, 0.9), INK, 0.35), base, lv);
-  if (p > 0) col = mix(col, E.pool, p * 0.3);
+  if (p > 0) col = mix(col, E.pool, p * 0.2);
   if (g > 0) col = mix(col, E.doorGlow, g * 0.22);
   return col;
 }
@@ -165,6 +165,9 @@ function shell(seed) {
     for (let m = 1, x = xa + 4; x < xb - 4; m++, x += sp) { if (m % stride) continue; const a = pr([x, ya, STEP]), b = pr([x, yb, STEP]); const seg = `M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}`; if (m % 3) d1 += seg; else d2 += seg; }
     mats += `<path d="${d1}" stroke="${mix(col, M.tree, 0.45)}" stroke-width="${n(Math.max(0.5, sc * 0.25))}" opacity=".35" fill="none"/><path d="${d2}" stroke="${mix(col, M.paper, 0.3)}" stroke-width="${n(Math.max(0.5, sc * 0.25))}" opacity=".3" fill="none"/>`;
     for (const [h0, h1] of [[xa, xa + 3], [xb - 3, xb]]) { const hq = pts2([[h0, ya, STEP], [h1, ya, STEP], [h1, yb, STEP], [h0, yb, STEP]]); mats += `<path d="${D(hq)}" fill="${shade(HERI, c, [0, 0, 1])}" opacity=".95"/>`; }
+    { const st = Math.max(1, Math.ceil(5 / (sc * 6))); let dd = "";
+      for (const xc of [xa + 1.5, xb - 1.5]) for (let k = 0, y = ya + 3; y < yb - 1; k++, y += 6) { if (k % st) continue; const a = pr([xc - 1.1, y, STEP]), b = pr([xc + 1.1, y, STEP]), c0 = pr([xc, y - 1.6, STEP]), c1 = pr([xc, y + 1.6, STEP]); if (CAM.depth([xc, y, STEP]) < 30) continue; dd += `M${n(a.x)},${n(a.y)}L${n(c0.x)},${n(c0.y)}L${n(b.x)},${n(b.y)}L${n(c1.x)},${n(c1.y)}Z`; }
+      mats += `<path d="${dd}" fill="${mix(HERI, M.candy, 0.65)}" opacity=".9"/>`; }
     mats += `<path d="${D(q)}" fill="none" stroke="${mix(col, INK, 0.55)}" stroke-width="${n(Math.max(0.6, sc * 0.45))}" opacity=".6"/>`;
   }
   add(0, 1e6 - 6, mats);
@@ -251,21 +254,37 @@ function furniture(seed, o) {
   // phone corner (E wall): a small wall shelf, the black dial phone on its doily, the calendar above, the pencil on its string
   add(2, CAM.depth([7790, 4680, 95]), box(7765, 7800, 4655, 4705, 92, 95, M.wood) + sprite("blackPhone", P0.PHONE, [0, 1, 0], { receiver: "hung", pencil: "hang" }, 0));
   add(2, CAM.depth([7798, 4680, 150]), sprite("calendar", [7798, 4680, 175], [0, 1, 0], {}));
-  // tansu (W wall) with drawers, a hanging scroll above it
-  const tansu = box(7300, 7345, 4640, 4800, STEP, 140, mix(M.wood, M.board, 0.3), { face: { "1,0,0": (q, P, col, sc) => {
-    let s = ""; for (let i = 1; i < 4; i++) { const a = pr([7345, 4640, STEP + i * 26.25]), b = pr([7345, 4800, STEP + i * 26.25]); s += `<path d="M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}" stroke="${INK}" stroke-opacity=".6" stroke-width="1.3"/>`; }
-    for (let i = 0; i < 4; i++) for (const yy of [4695, 4745]) { const c = pr([7345, yy, STEP + 13 + i * 26.25]); s += `<path d="M${n(c.x - 4 * c.s)},${n(c.y)}a${n(4 * c.s)},${n(3 * c.s)} 0 0 0 ${n(8 * c.s)},0" fill="none" stroke="${mix(M.pole, INK, 0.3)}" stroke-width="${n(Math.max(1, c.s * 0.6))}"/>`; }
+  // tansu (W wall): 90 x 45 x 110, 4 drawers, iron handles, dark red wood; a white vase 30 cm with 2 camellias on it; a hanging scroll above
+  const TY0 = 4650, TY1 = 4740, TH0 = STEP, TH1 = STEP + 110, tcol = mix(M.wood, M.red, 0.35);
+  const tansu = box(7300, 7345, TY0, TY1, TH0, TH1, tcol, { face: { "1,0,0": () => {
+    let s = ""; for (let i = 1; i < 4; i++) { const a = pr([7345, TY0, TH0 + i * 27.5]), b = pr([7345, TY1, TH0 + i * 27.5]); s += `<path d="M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}" stroke="${INK}" stroke-opacity=".75" stroke-width="${n(Math.max(1.2, a.s * 0.5))}"/>`; }
+    for (let i = 0; i < 4; i++) for (const yy of [TY0 + 22, TY1 - 22]) { const c = pr([7345, yy, TH0 + 13.75 + i * 27.5]); s += `<path d="M${n(c.x - 4.5 * c.s)},${n(c.y - 1 * c.s)}a${n(4.5 * c.s)},${n(4 * c.s)} 0 0 0 ${n(9 * c.s)},0" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.4, c.s * 1.1))}"/><circle cx="${n(c.x - 4.5 * c.s)}" cy="${n(c.y - 1 * c.s)}" r="${n(Math.max(1, c.s * 0.9))}" fill="${INK}"/><circle cx="${n(c.x + 4.5 * c.s)}" cy="${n(c.y - 1 * c.s)}" r="${n(Math.max(1, c.s * 0.9))}" fill="${INK}"/>`; }
     return s; } } });
-  add(2, CAM.depth([7322, 4720, 90]), tansu);
-  const sc0 = plane("x", 7299, 4685, 4745, 160, 245), scrollQ = pts2(q4(sc0.o0, sc0.U, sc0.V));
+  add(2, CAM.depth([7322, 4695, 90]), tansu);
+  if (CAM.depth([7322, 4695, TH1]) > 30) {   // vase + 2 camellias (flat, cut-out)
+    const v = pr([7322, 4695, TH1]), u = v.s, wh = shade(mix(M.paper, M.glass, 0.15), [7322, 4695, TH1 + 10], null), br = mix(M.tree, M.wood, 0.4);
+    let vs = `<path d="M${n(v.x - 3 * u)},${n(v.y - 22 * u)}L${n(v.x - 8 * u)},${n(v.y - 10 * u)}Q${n(v.x - 9 * u)},${n(v.y)} ${n(v.x - 5 * u)},${n(v.y)}L${n(v.x + 5 * u)},${n(v.y)}Q${n(v.x + 9 * u)},${n(v.y)} ${n(v.x + 8 * u)},${n(v.y - 10 * u)}L${n(v.x + 3 * u)},${n(v.y - 22 * u)}L${n(v.x + 4.5 * u)},${n(v.y - 30 * u)}L${n(v.x - 4.5 * u)},${n(v.y - 30 * u)}Z" fill="${wh}" stroke="${INK}" stroke-width="${n(lnw(u))}" stroke-linejoin="round"/>`;
+    vs += `<path d="M${n(v.x - 7.6 * u)},${n(v.y - 11 * u)}Q${n(v.x)},${n(v.y - 7 * u)} ${n(v.x + 7.6 * u)},${n(v.y - 11 * u)}" fill="none" stroke="${M.glass}" stroke-width="${n(Math.max(1, u * 0.9))}"/>`;
+    for (const [dx, dh, an] of [[-12, 22, -0.5], [13, 18, 0.5]]) {
+      const bx = v.x + dx * u, by = v.y - (30 + dh) * u;
+      vs += `<path d="M${n(v.x)},${n(v.y - 28 * u)}L${n(bx)},${n(by)}" stroke="${br}" stroke-width="${n(Math.max(1.2, u * 1.1))}" fill="none"/><ellipse cx="${n(bx + dx * 0.3 * u)}" cy="${n(by + 6 * u)}" rx="${n(5 * u)}" ry="${n(2.2 * u)}" transform="rotate(${n(an * 40)} ${n(bx)} ${n(by)})" fill="${mix(M.tree, M.glass, 0.3)}" stroke="${INK}" stroke-width="${n(lnw(u) * 0.6)}"/>`;
+      vs += `<circle cx="${n(bx)}" cy="${n(by)}" r="${n(5.2 * u)}" fill="${M.red}" stroke="${INK}" stroke-width="${n(lnw(u) * 0.7)}"/><circle cx="${n(bx)}" cy="${n(by)}" r="${n(3.2 * u)}" fill="${mix(M.red, M.pink, 0.4)}"/><circle cx="${n(bx)}" cy="${n(by)}" r="${n(1.3 * u)}" fill="${M.candy}"/>`;
+    }
+    add(2, CAM.depth([7322, 4695, TH1]) - 1, vs);
+  }
+  const sc0 = plane("x", 7299, 4665, 4725, 175, 250), scrollQ = pts2(q4(sc0.o0, sc0.U, sc0.V));
   let scr = `<path d="${D(scrollQ)}" fill="${shade(mix(M.glass, M.paper, 0.4), mid3(q4(sc0.o0, sc0.U, sc0.V)), [1, 0, 0])}" stroke="${INK}" stroke-width="1.5"/>`;
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const p = pr([7299, 4694 + c * 20 + (r % 2) * 10, 178 + r * 14]), rr = 8 * p.s; scr += `<path d="M${n(p.x - rr)},${n(p.y)}a${n(rr)},${n(rr)} 0 0 1 ${n(2 * rr)},0" fill="none" stroke="${mix(M.glass, M.tree, 0.5)}" stroke-width="${n(Math.max(0.8, p.s * 0.5))}"/>`; }
-  add(2, CAM.depth([7299, 4715, 200]), scr);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const p = pr([7299, 4674 + c * 20 + (r % 2) * 10, 190 + r * 14]), rr = 8 * p.s; scr += `<path d="M${n(p.x - rr)},${n(p.y)}a${n(rr)},${n(rr)} 0 0 1 ${n(2 * rr)},0" fill="none" stroke="${mix(M.glass, M.tree, 0.5)}" stroke-width="${n(Math.max(0.8, p.s * 0.5))}"/>`; }
+  add(2, CAM.depth([7299, 4695, 210]), scr);
   // the W shoji (sliding screens to the next room), two leaves, paper lit by the room
   add(1, 1e6 - 10, wallShoji(4850, 5050, 35, 215, 2, 7, seed + 40));
   // zabuton for the grandmother + a wicker basket with a cloth on the E side
   add(2, CAM.depth([7350, 4700, 38]), box(7310, 7390, 4660, 4740, STEP, STEP + 5, M.red));
-  add(2, CAM.depth([7765, 5010, 50]), box(7735, 7795, 4985, 5045, STEP, STEP + 36, mix(M.wood, M.candy, 0.3)) + box(7735, 7795, 4985, 5015, STEP + 30, STEP + 38, M.red));
+  const grid = (q, nu, nv, col, w) => { if (q.length !== 4) return ""; const L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)]; let d = ""; for (let i = 1; i < nu; i++) { const a = L2(q[0], q[1], i / nu), b = L2(q[3], q[2], i / nu); d += `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`; } for (let j = 1; j < nv; j++) { const a = L2(q[0], q[3], j / nv), b = L2(q[1], q[2], j / nv); d += `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}`; } return `<path d="${d}" stroke="${col}" stroke-width="${n(w)}" fill="none"/>`; };
+  const wick = mix(M.wood, M.candy, 0.3), chk = mix(M.red, M.paper, 0.55);
+  const bk = box(7735, 7795, 4985, 5045, STEP, STEP + 30, wick, { face: { "-1,0,0": (q, P, c, sc) => grid(q, 1, 6, mix(wick, M.tree, 0.55), Math.max(1, sc * 0.6)) + grid(q, 12, 1, mix(wick, M.tree, 0.4), Math.max(0.8, sc * 0.4)), "0,-1,0": (q, P, c, sc) => grid(q, 1, 6, mix(wick, M.tree, 0.55), Math.max(1, sc * 0.6)) } })
+    + box(7733, 7797, 4983, 5025, STEP + 14, STEP + 38, M.red, { face: { "0,0,1": (q, P, c, sc) => grid(q, 8, 6, chk, Math.max(1, sc * 1.1)), "-1,0,0": (q, P, c, sc) => grid(q, 8, 2, chk, Math.max(1, sc * 1.1)), "0,-1,0": (q, P, c, sc) => grid(q, 8, 2, chk, Math.max(1, sc * 1.1)) } });
+  add(2, CAM.depth([7765, 5010, 50]), bk);
   // the pendant lamp on its cord (sprite: origin = the ceiling fixing), pull cord
   const pq = pr(P0.PEND);
   add(3, CAM.depth(P0.PEND) - 1, CAM.depth(P0.PEND) < 25 ? "" : KP.prop("pendant", pq.x, pq.y, pq.s, { level: PL, pull: o.cord || 0, pool: false }, 0));
@@ -281,13 +300,13 @@ function pool(x, y, h, r, col, alphas, seed) {
 function lightLayer(seed) {
   let s = "";
   if (PL > 0.01) {
-    s += pool(P0.PEND[0], P0.PEND[1], P0.STEP, 420, E.pool, [0.02 * PL, 0.04 * PL, 0.06 * PL], seed);
-    s += pool(P0.PEND[0], P0.PEND[1], P0.CEIL, 260, E.pool, [0.02 * PL, 0.03 * PL, 0.05 * PL], seed + 3);
-    if (CAM.depth(P0.BULB) > 40) { const b = pr(P0.BULB), r = Math.min(20, 2.6 * b.s); s += LK.lightBlobs(b.x, b.y, [r * 3.2, r * 2.1, r * 1.3], E.pendant, [0.08 * PL, 0.14 * PL, 0.26 * PL], seed + 5, 1); }
+    s += pool(P0.PEND[0], P0.PEND[1], P0.STEP, 420, E.pool, [0.03 * PL, 0.06 * PL, 0.09 * PL], seed);
+    s += pool(P0.PEND[0], P0.PEND[1], P0.CEIL, 260, E.pool, [0.03 * PL, 0.05 * PL, 0.08 * PL], seed + 3);
+    if (CAM.depth(P0.BULB) > 40) { const b = pr(P0.BULB), r = Math.min(20, 2.6 * b.s); s += LK.lightBlobs(b.x, b.y, [r * 3.2, r * 2.1, r * 1.3], E.pendant, [0.03 * PL, 0.05 * PL, 0.07 * PL], seed + 5, 1); }
   }
   if (GL > 0.01) {
-    s += pool(7600, 4470, 0, 300, E.doorGlow, [0.06 * GL, 0.1 * GL, 0.15 * GL], seed + 7);
-    s += pool(7600, 4700, P0.STEP, 360, E.doorGlow, [0.05 * GL, 0.08 * GL, 0.12 * GL], seed + 9);
+    s += pool(7600, 4470, 0, 300, E.doorGlow, [0.03 * GL, 0.05 * GL, 0.07 * GL], seed + 7);
+    s += pool(7600, 4700, P0.STEP, 360, E.doorGlow, [0.03 * GL, 0.04 * GL, 0.05 * GL], seed + 9);
   }
   return s;
 }
