@@ -23,18 +23,20 @@ export const CRACK = 1, SW14 = (Math.asin(14 / 48) * R2D - Math.asin(12 / 48) * 
 export const FACE_PX_F0 = 520;
 
 // shot-1 F: scale the view's F so the face is FACE_PX_F0 tall at t 0 (measured once, unmasked, at the view's own F)
+// + cx/cy so the head origin keeps its F-1100 screen point (zoom about the face; with F alone the face drops off the bottom edge)
 let F0 = null;
 function f0() {
   if (F0) return F0;
   RC.resetIds();
   const c = RS.cam("frame0", 0, RS.SHOTS[1]), F = RS.VIEWS.frame0.push[0];
   const fh = RC.rawhead(LK, c, 0, "eye", { crack: CRACK, swing: SW14, mask: false }).faceH;
-  F0 = Math.round(F * FACE_PX_F0 / fh);
+  const F1 = Math.round(F * FACE_PX_F0 / fh), q = c.project([291, 74, 60]), a = (q.x - 540) / F, b = (960 - q.y) / F;
+  F0 = { F: F1, cx: Math.round(540 + (F - F1) * a), cy: Math.round(960 + (F1 - F) * b) };
   return F0;
 }
 function camFor(beat, u) {
   const n = RC.BEAT_SHOT[beat], sh = RS.SHOTS[n];
-  if (n === 1) { const F = f0(); return RS.cam(sh.view, u, { ...sh, push: [F, Math.round(F * 1200 / 1100)] }); }
+  if (n === 1) { const z = f0(); return RS.cam(sh.view, u, { ...sh, push: [z.F, Math.round(z.F * 1200 / 1100)], cx: z.cx, cy: z.cy }); }
   return RS.cam(sh.view, u, sh);
 }
 
@@ -68,7 +70,7 @@ async function sheet() {
   };
   // frame 0 full + phone copy (360 x 640 = the 1080 x 1920 frame scaled 1/3)
   const z = frame("eye", 0);
-  console.log("F0", f0(), "faceH f0", Math.round(z.f.faceH), "eyes", JSON.stringify(z.f.eyes.map((e) => e.map(Math.round))));
+  console.log("F0", JSON.stringify(f0()), "faceH f0", Math.round(z.f.faceH), "eyes", JSON.stringify(z.f.eyes.map((e) => e.map(Math.round))));
   await shot(z.svg, W, H, `${out}/face-f0.jpg`);
   await shot(z.svg.replace(`width="${W}" height="${H}"`, `width="360" height="640"`), 360, 640, `${out}/face-phone.jpg`);
   // sheet: 4 rows (beats) x 4 cols (times); one page per cell (mask ids collide in one page), then a grid page of the cell jpgs
