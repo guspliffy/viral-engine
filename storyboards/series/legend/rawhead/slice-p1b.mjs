@@ -82,10 +82,13 @@ function theArm(c, t, x) {
   RA.resetIds();
   const a = RA.arm(LK, cc, tau, "under", { exit: EXIT, reach: 17, mask: false });
   const re = /<path d="M[^"]*" stroke="[^"]*" stroke-width="[^"]*" stroke-linecap="round" opacity="0\.55" fill="none"\/>/g;
-  // clip: in front of the door line, or inside the 4 cm gap under the door leaf
-  const cl = c.poly([[60, LANE_Y, 0], [250, LANE_Y, 0], [250, LANE_Y, 4], [298, LANE_Y, 4], [298, LANE_Y, 0], [470, LANE_Y, 0], [470, 420, -300], [60, 420, -300]], 2);
+  // clip (FIX-1, low cameras): the union of two boxes' six faces: the floor slab in front of the door (x 60-300, y 83-camera, z 0-10)
+  // and the gap window under the leaf (x 250-298, y 70-83, z 0-4); c.poly clips each face at the near plane
+  const box = (x0, x1, y0, y1, z0, z1) => [[[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]];
+  const faces = [...box(60, 300, LANE_Y, Math.max(LANE_Y + 6, c.C[1] - 2), 0, 10), ...box(250, 298, 70, LANE_Y, 0, 4)];
+  const cl = faces.map((f) => c.poly(f, 2)).filter((q) => q && q.length > 2);
   const id = "p1bclip", body = a.back.replace(re, "");
-  return `<clipPath id="${id}"><path d="M${cl.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("L")}Z"/></clipPath>` + scratches(c, t, x) + `<g clip-path="url(#${id})">${body}</g>`;
+  return `<clipPath id="${id}">${cl.map((q) => `<path d="M${q.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("L")}Z"/>`).join("")}</clipPath>` + scratches(c, t, x) + `<g clip-path="url(#${id})">${body}</g>`;
 }
 
 // ---------------------------------------------------------------- Tom's foot (stock child, rest pose, west-facing), fading out above mid-shin
@@ -114,21 +117,34 @@ function lights(c, t, flames) {
 const camOf = (view, p, over) => { const c = RS.cam(view, p, over); c.yawDeg = (over?.yaw ?? RS.VIEWS[view].yaw); return c; };
 const FIRE = { light: "fire", plan: [455, 210, 45], want: 0.3 };
 
+// ---- FIX-1: low floor tracking cameras along the door bottom (the arm is the picture; nails >= 200 px)
+function dSm(t, x) { let s = 0; for (let i = -2; i <= 2; i++) s += dOf(t + 0.2 * i, x); return s / 5; }
+function lookCam(C, T, F) {
+  const dx = T[0] - C[0], dy = T[1] - C[1], dz = T[2] - C[2];
+  const yaw = Math.atan2(dy, dx) / D2R, pitch = -Math.atan2(dz, Math.hypot(dx, dy)) / D2R;
+  return camOf("floorHeel", 0, { C, yaw, pitch, F, push: [F, F] });
+}
+const tipPt = (d, h = 2) => lanePt(d, 0, h);
+function cam3(t, x, sub) {
+  const d = Math.max(dSm(t, x), -3), p = tipPt(d), q = sub === "a" ? seg(t, x.t0, x.t0 + 2.03) : sub === "b" ? seg(t, x.t0 + 2.03, x.t0 + 4.43) : seg(t, x.t0 + 4.43, x.t1);
+  if (sub === "a") { const T = tipPt(Math.max(d, 0) * 0.5, 2); return lookCam([T[0] + 6, T[1] + 30, 4], T, lerp(1250, 1320, q)); }
+  if (sub === "b") { const T = tipPt(d + 2, 2); return lookCam([T[0] + 16, T[1] + 22, 3], T, lerp(1400, 1480, q)); }
+  const T = [(p[0] + HEEL[0]) / 2, (p[1] + HEEL[1]) / 2, 8]; return lookCam([p[0] + 34, p[1] + 30, 5], T, lerp(1300, 1380, q));
+}
 function shot3(t, x) {
   const a = x.t0, c1 = a + 2.03, c2 = c1 + 2.4;      // 3a 5.64-7.67, 3b 7.67-10.07, 3c 10.07-11.78
-  let c, hasTom = false, pOf;
-  if (t < c1) { pOf = seg(t, a, c1); c = camOf("floorHeel", pOf, { push: [1000, 1080] }); hasTom = true; }
-  else if (t < c2) { pOf = seg(t, c1, c2); c = camOf("floorHeel", pOf, { C: [232, 118, 25], yaw: -76, pitch: 40, push: [1300, 1380] }); }
-  else { pOf = seg(t, c2, x.t1); c = camOf("floorHeel", pOf, { C: [195, 130, 60], yaw: -114, pitch: 15, push: [1300, 1400] }); hasTom = true; }
-  return frame(c, t, x, { crack: 0.6, hasTom });
+  const sub = t < c1 ? "a" : t < c2 ? "b" : "c";
+  return frame(cam3(t, x, sub), t, x, { crack: 0.6, hasTom: sub === "c" });
 }
+// FIX-1: lib set lines that pass the near plane come out as 70-500 px round-capped bars (the "dark diagonal slab"): cut them from the svg
+const noBars = (svg) => svg.replace(/<path d="[^"]*" stroke="[^"]*" stroke-width="(\d+(?:\.\d+)?)" stroke-linecap="round" fill="none" opacity="[\d.]+"\/>/g, (m, w) => (+w > 60 ? "" : m));
 function frame(c, t, x, o) {
   RS.resetIds(); LK.mood(0.6); resetStock();
   const r = RS.room(LK, c, t, { crack: o.crack ?? 0.6, lip: 0 });
   const arm = theArm(c, t, x);
-  const flames = [{ light: "candleTom", plan: [140, 55, 112], want: 0.6 }, FIRE];
+  const flames = [{ light: "candleTom", plan: [140, 55, 112], want: 0.6, r: 85, core: 28 }, { ...FIRE, r: 110, core: 30 }];
   const tomSvg = o.hasTom ? tomFoot(c, t, o.tom || {}) : "";
-  return LK.defs() + r.back + r.inside + arm + r.leaf + tomSvg + r.front + lights(c, t, flames) + LK.grade() + LK.vignette() + LK.grain(Math.floor(t * 30));
+  return LK.defs() + noBars(r.back) + noBars(r.inside) + arm + noBars(r.leaf) + tomSvg + lights(c, t, flames) + LK.grade() + LK.vignette() + LK.grain(Math.floor(t * 30));
 }
 
 function shot4(t, x) {
@@ -153,7 +169,7 @@ function slitPeek(t, x, c1) {
   const told = x.word("L04", "told"), sw = sm(seg(t, c1, Math.min(c1 + 0.8, told))), pl = [322, 45, 31];
   const plan = [pl[0] - 35 * (1 - sw), pl[1] - 20 * (1 - sw), pl[2] + 2 + 6 * (1 - sw)];
   const flames = [{ light: "candleTom", plan, want: 1, r: 70, core: 30 }, { ...FIRE }];
-  return LK.defs() + r.back + r.inside + sm2.wrap(heap) + arm + r.leaf + r.front + lights(c, t, flames) + LK.grade() + LK.vignette() + LK.grain(Math.floor(t * 30));
+  return LK.defs() + noBars(r.back) + noBars(r.inside) + sm2.wrap(heap) + arm + noBars(r.leaf) + noBars(r.front) + lights(c, t, flames) + LK.grade() + LK.vignette() + LK.grain(Math.floor(t * 30));
 }
 
 export const shots = [{ shot: 3, draw: shot3 }, { shot: 4, draw: shot4 }];
