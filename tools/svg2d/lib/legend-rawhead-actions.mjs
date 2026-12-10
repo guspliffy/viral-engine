@@ -91,7 +91,7 @@ export function stairs(A, o = {}) {
       pts = [[zA, hA, 0], [zA, y1 - 0.12, 8], [zA, y1, 8], [Math.min(zt, zB - 0.1), hB + m + 0.13, 8], [zB - 0.12, hB + m + 0.13, 8], [zB, hB + m + 0.13, 8], [zB, hB, 0]];
     } else {
       const y1 = hA + m + 0.14, zh = zn(j0 + 1) + 0.72 * F + 0.16;   // the heel stays over its own tread until it is past the lip
-      pts = [[zA, hA, 0], [zA, y1, 6], [Math.max(zh, zA + 0.3) - 0.12, y1, 10], [Math.max(zh, zA + 0.3), y1, 14], [zB - 0.02, hB + 1.2, 35], [zB, hB, 0]];
+      pts = [[zA, hA, 0], [zA, y1, 6], [Math.max(zh, zA + 0.3) - 0.12, y1, 10], [Math.max(zh, zA + 0.3), y1, 14], [zB - 0.02, hB + 1.1, 35], [zB, hB, 0]];
     }
     return pathAt(pts, a);
   };
