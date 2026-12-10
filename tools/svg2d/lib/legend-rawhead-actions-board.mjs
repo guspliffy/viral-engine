@@ -37,7 +37,7 @@ const hostOf = { stand: (A) => A.stand(2.4), sit: (A) => A.sit(4.2), kneel: (A) 
 for (const [kind, A, x] of [["child", KIDR, 330], ["elder", ELDR, 330]]) {
   for (const host of ["stand", "sit", "kneel", "stairs", ...(kind === "child" ? ["run"] : [])]) for (const name of ["carry", "high", "forward"]) {
     const h = hostOf[host](A), k = K[kind], y = FLOOR, hx = host === "stairs" ? 200 : x;
-    const clip = armTo(A, h, near(A), tgtOf(name), { pose: "hold", ramp: 0.6, place: place(A, hx, y) });
+    const clip = armTo(A, h, near(A), tgtOf(name), { pose: "hold", ramp: 0.6, place: place(A, hx, y), facing: host === "run" });
     add({ id: `n2.${kind}.${host}.${name}`, A, k, x: hx, y, clip, st: host === "stairs" ? h : null, sit: host === "sit" });
   }
 }

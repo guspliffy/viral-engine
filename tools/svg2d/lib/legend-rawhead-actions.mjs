@@ -17,7 +17,8 @@
 // N2  armTo(A, host, side "L" | "R", target(t, ctx) -> figure point (hh), { pose: "hold" (hold | pinch | grip | open | palm), holds: "<prop id>",
 //                  ramp: 0 (s, blend in / out via the straight arm), place: (t, state) -> { x, y, k } (screen: then the WRIST comes from
 //                  gripTarget so the hand's grip lands ON the target), vmax: 80 (cm/s), fast: false (scripted swing / drop: no speed cap),
-//                  w: (t) -> 0..1 (weight), pump: 0.7 (free arm of a run keeps this share of its pump) })
+//                  w: (t) -> 0..1 (weight), pump: 0.7 (free arm of a run keeps this share of its pump),
+//                  facing: false (true for a RUN host: ctx.d follows the host's own facing and the overlay fades out while it turns front-on / away) })
 //     overlay: replaces ONE shoulder -> hand chain of any host clip (stand, walk, run, sit, kneel, stairs). Limits clamped in this order:
 //     <= 25 deg out of the picture plane, forward cone +-70 deg of the facing, |target - shoulder| <= 0.97 arm length and elbow 20..150
 //     deg, speed <= 80 cm/s of the target relative to the shoulder (60 Hz table). ctx = { t, s (host state), sh, P, d, sd, La, world(w) ->
@@ -254,8 +255,8 @@ export function armTo(A, host, side, target, o = {}) {
   const Dmax = Math.min(0.97 * La, dMin(P, 150)), Dmin = dMin(P, 22) + 0.02, stats = { clamped: 0, speed: 0, samples: 0 };
   let table = null;
   const ctxOf = (t, s) => {
-    const p = s.pose, Tt = torso(p, P), sh = side === "L" ? Tt.sL : Tt.sR, Y = s.Y;
-    return { t, s, sh, P, d, sd, La, side, add, dirW: (w) => mv(Ry(-Y), w), world: (q) => mv(Ry(-Y), q),
+    const p = s.pose, Tt = torso(p, P), sh = side === "L" ? Tt.sL : Tt.sR, Y = s.Y, sy = Math.sin(Y * D2R), dd = o.facing && Math.abs(sy) > 0.2 ? Math.sign(sy) : d;   // facing: d follows the host's own facing (a run turns and runs back)
+    return { t, s, sh, P, d: dd, sd, La, side, add, dirW: (w) => mv(Ry(-Y), w), world: (q) => mv(Ry(-Y), q),
       toFig: (w) => mv(Ry(-Y), [w[0] - s.x, w[1], w[2]]) };
   };
   const clampRel = (v, Y) => {
@@ -276,15 +277,17 @@ export function armTo(A, host, side, target, o = {}) {
       const t = Math.min(k * DT, host.dur), s = norm(host.at(t)), c = ctxOf(t, s), raw = target(t, c), want = sub(raw, c.sh);
       let v = clampRel(want, s.Y); stats.samples++;
       if (len(sub(v, want)) > 0.02) stats.clamped++;
-      if (prev && !o.fast) { const dv = sub(v, prev), mx = vmax * DT; if (len(dv) > mx) { v = add(prev, mul(dv, mx / len(dv))); stats.speed++; } }
+      if (prev && !o.fast && !(o.facing && fw(t) < 0.02)) { const dv = sub(v, prev), mx = vmax * DT; if (len(dv) > mx) { v = add(prev, mul(dv, mx / len(dv))); stats.speed++; } }
       table.push(v); prev = v;
     }
   };
+  // facing: the overlay fades out while the host is turned toward / away from the camera (|sin Y| < 0.5 .. 0.8): the arm never has to cross the body then
+  const fw = (t) => { if (!o.facing) return 1; const y = Math.abs(Math.sin(norm(host.at(t)).Y * D2R)); return smooth((y - 0.5) / 0.3); };
   const clip = { name: host.name + "+armTo." + side, dur: host.dur, limits: stats, info: host.info, rail: host.rail };
   clip.at = (t) => {
     if (!table) build();
     const s0 = norm(host.at(t)), s = { ...s0, pose: clone(s0.pose) }, p = s.pose, f = clamp(t / DT, 0, table.length - 1), i = Math.floor(f), v = lerp3(table[i], table[Math.min(i + 1, table.length - 1)], f - i);
-    const Tt = torso(p, P), sh = side === "L" ? Tt.sL : Tt.sR, tgt = add(sh, v), sw = o.w ? o.w(t) : 1, rp = o.ramp ?? 0;
+    const Tt = torso(p, P), sh = side === "L" ? Tt.sL : Tt.sR, tgt = add(sh, v), sw = (o.w ? o.w(t) : 1) * fw(t), rp = o.ramp ?? 0;
     const w = clamp(Math.min(sw, rp ? ease(Math.min(t / rp, (host.dur - t) / rp)) : 1)), at0 = { ...(o.place ? o.place(t, s) : null) };
     let wr = tgt, ang = 0;
     if (o.place && at0.k) {   // the wrist from the hand's grip: the grip point lands ON the target (gripTarget, screen px)
