@@ -12,3 +12,5 @@
   Shot 1 bend still reads as a "table" until the Fable bend fix lands: re-check on the check-pass sheet.
 - S25 (p3a): CROSS WARN girl arms 62.92-64.82 (run from behind, yaw 180); LEG_POP 62.52 first run frame. S26 the bar hand lands ~66.2 (bar across 65.9). Warm luminance 45-56 % (K7 accepted).
 - S28 (p3b): hand to the cheek dropped (armcheck fail at k 374); the click + eyes carry it: ACCEPTED (plain stand). Calm eyes look slightly up.
+- S19 (p2c): FIX: the set draws the black phone with the receiver HUNG while grandma holds one -> KH.home needs o.receiver "off" (K7) + p2c passes it.
+  S19 cord reads as entering her lips (FIX: route the cord to below the jaw). S21 candies 5-12 px dots (far): accept. S20 press-in pops: intended.
