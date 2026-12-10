@@ -11,7 +11,7 @@
 //                                people (tom*, granny*, skin*, catFur*: see PEOPLE below), Rawhead (rh*, see RH below), + every BASE_SRC key.
 //   LK.defs() ... LK.grade() + LK.vignette() + LK.grain(seed)    as every folklore look (vignette max 0.18).
 //   LK.STATE.{EVE -0.4, CANDLE -0.25, NIGHT 0.35, DARK 0.85, MORN 0.35}   default threat per light state.
-//   threatOf(shot, t)            threat -1..1 for the shot at film time t (per-shot table of section 3; shots 6, 11, 26 ramp inside the shot,
+//   threatOf(shot, t)            threat -1..1 for the shot at film time t (per-shot table of section 3; shots 6, 11, 26 ramp inside the shot, board seconds,
 //                                every other cut is hard). threatOf(shot) = the value at the shot's start. shotAt(t) -> shot id at film time t.
 //   LT                           lightTimeline: names fire, candleTom, candleGran, granDoor, windowEve, windowMorn, eyes, candleFloor
 //                                (exact keys of section 3). LT.level(name, t) 0..1 (flicker included), LT.at(t), LT.cues().
@@ -33,6 +33,15 @@
 //                                suffix; RH.<base> lists the base names. All "e" constants: he is already coloured for his light (the grade still tints).
 //   PEOPLE   tomTop tomTopS tomAccent tomHair tomSheen tomSkin tomSkinT tomShoe tomSole, grannyTop grannyTopS grannyShawl grannyLining grannyRibbon,
 //            catFur catFurT (DESIGN.md section 2; makeStock reads these as `colours`).
+// CLOCK (T-F1, 10 Dec 2026): EVERY time in this file is BOARD seconds at 1x (TIMING.md; the voices' clock; film end 95.75 s), no longer STORY's t.
+//   STORY_TO_BOARD  [story shot start, board shot start] per shot (board = TIMING line start; 11-20 = SHOT-SPEC-P2 headers, 21-30 = P3 headers / line starts):
+//     1 0>0  2 2.6>2.69  3 5.3>5.64  4 9.0>11.78  5 11.4>15.32  6 16.4>20.4  7 20.3>23.5  8 22.0>26.28  9 24.0>27.96  10 27.2>31.09  11 30.7>36.25
+//     12 35.6>40.30  13 36.6>41.30  14 40.6>45.55  15 41.9>47.95  16 45.6>52.46  17 47.6>54.29  18 49.8>55.85  19 52.4>58.28  20 53.9>61.06
+//     21 55.1>62.26  22 56.4>63.33  23 60.4>67.35  24 64.7>71.46  25 68.3>76.63  26 70.6>78.86  27 72.1>80.36  28 74.8>84.37  29 79.4>87.70
+//     30 81.6>89.20  end 93.5>95.75.   toBoard(storyT) maps any old STORY time piecewise-linearly through these anchors (exported).
+//   LT keys for 36.25-62.26 are the literal board keys of SHOT-SPEC-P2 (fire, candleGran, candleTom, granDoor, eyes, windowEve 0); the rest were
+//   mapped with toBoard() from the old keys (written out below as toBoard(<old story t>)); P3's granDoor 62.56-62.96 and candleGran from 62.96 are literal.
+//   threatOf(shot, t) / shotAt(t) / SHOT_T / FILM_END all take and return board seconds.
 // Deterministic: hash() seeds and sines of t only.
 import { makeLook, BASE_SRC } from "./folklore/look.mjs";
 import { lightTimeline } from "./lighttime.mjs";
@@ -92,17 +101,25 @@ export const LK = makeLook({
 });
 
 // ---------------------------------------------------------------- shots + threat
-// start time of every shot (STORY v2 / DESIGN-SETS-2 section 4); 15 = 15a + 15b
-export const SHOT_T = [0, 2.6, 5.3, 9.0, 11.4, 16.4, 20.3, 22.0, 24.0, 27.2, 30.7, 35.6, 36.6, 40.6, 41.9, 45.6, 47.6, 49.8, 52.4, 53.9, 55.1, 56.4, 60.4, 64.7, 68.3, 70.6, 72.1, 74.8, 79.4, 81.6];
-export const FILM_END = 93.5;
+// start time of every shot in BOARD seconds (TIMING.md; table in the header); 15 = 15a + 15b
+export const SHOT_T = [0, 2.69, 5.64, 11.78, 15.32, 20.4, 23.5, 26.28, 27.96, 31.09, 36.25, 40.3, 41.3, 45.55, 47.95, 52.46, 54.29, 55.85, 58.28, 61.06, 62.26, 63.33, 67.35, 71.46, 76.63, 78.86, 80.36, 84.37, 87.7, 89.2];
+export const FILM_END = 95.75;
+export const STORY_T = [0, 2.6, 5.3, 9.0, 11.4, 16.4, 20.3, 22.0, 24.0, 27.2, 30.7, 35.6, 36.6, 40.6, 41.9, 45.6, 47.6, 49.8, 52.4, 53.9, 55.1, 56.4, 60.4, 64.7, 68.3, 70.6, 72.1, 74.8, 79.4, 81.6];
+// old STORY seconds -> board seconds (piecewise linear between the shot starts above)
+export function toBoard(t) {
+  const a = [...STORY_T, 93.5], b = [...SHOT_T, FILM_END];
+  if (t <= 0) return t;
+  for (let i = 1; i < a.length; i++) if (t <= a[i]) return +(b[i - 1] + (b[i] - b[i - 1]) * (t - a[i - 1]) / (a[i] - a[i - 1])).toFixed(2);
+  return +(b.at(-1) + t - a.at(-1)).toFixed(2);
+}
 export function shotId(s) { return typeof s === "string" ? parseInt(s, 10) : s; }
 export function shotAt(t) { let k = 1; SHOT_T.forEach((a, i) => { if (t >= a - 1e-9) k = i + 1; }); return k; }
 const sm = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
 // shot -> constant, or keys [[t, threat]...] eased between (film seconds)
 const TH = {
-  1: 0.6, 2: 0.6, 3: 0.6, 4: 0.6, 5: -0.45, 6: [[16.4, -0.3], [18.0, -0.3], [19.0, 0.15]], 7: -0.2, 8: 0.15, 9: 0.1, 10: 0.2,
-  11: [[30.7, -0.3], [34.4, -0.3], [34.8, 0.1]], 12: 0.55, 13: 0.15, 14: 0.45, 15: 0.35, 16: 0.7, 17: 0.9, 18: 0.8, 19: 0.75, 20: 1.0, 21: 1.0,
-  22: 0.8, 23: 0.6, 24: 0.7, 25: 0.3, 26: [[70.6, 0.4], [71.35, 0.4], [71.5, 1.0]], 27: 0.35, 28: 0.4, 29: 0.3, 30: 0.85,
+  1: 0.6, 2: 0.6, 3: 0.6, 4: 0.6, 5: -0.45, 6: [[20.4, -0.3], [21.67, -0.3], [22.46, 0.15]], 7: -0.2, 8: 0.15, 9: 0.1, 10: 0.2,
+  11: [[36.25, -0.3], [39.31, -0.3], [39.64, 0.1]], 12: 0.55, 13: 0.15, 14: 0.45, 15: 0.35, 16: 0.7, 17: 0.9, 18: 0.8, 19: 0.75, 20: 1.0, 21: 1.0,
+  22: 0.8, 23: 0.6, 24: 0.7, 25: 0.3, 26: [[78.86, 0.4], [79.61, 0.4], [79.76, 1.0]], 27: 0.35, 28: 0.4, 29: 0.3, 30: 0.85,
 };
 export function threatOf(shot, t) {
   const v = TH[shotId(shot)]; if (v === undefined) throw new Error(`threatOf: no shot ${shot} (1..30)`);
@@ -113,15 +130,15 @@ export function threatOf(shot, t) {
 }
 
 // ---------------------------------------------------------------- light timeline (section 3, exact)
-export const LT = lightTimeline({
-  fire: { keys: [[0, 0.3], [11.4, 0.7], [30.7, 0.85], [45.6, 0.4], [53.9, 0.3], [71.6, 0.25], [72.0, 0], [81.6, 0], [81.7, 0.3]], flicker: { hz: 5, amt: 0.15 } },
-  candleTom: { on: [[0, 11.4], [41.9, 54.5]], fade: 0.2, flicker: { hz: 7, amt: 0.12 } },
-  candleGran: { on: [[30.7, 45.6], [55.8, 71.5]], fade: 0.25, flicker: { hz: 6, amt: 0.1 } },
-  granDoor: { keys: [[45.0, 0], [45.4, 0.3], [46.4, 0], [55.4, 0], [55.8, 0.5]] },
-  windowEve: { keys: [[11.4, 1], [24, 0.75], [30.0, 0.4], [30.7, 0]] },
-  windowMorn: { keys: [[72.1, 0.9], [79.4, 1], [81.6, 0]] },
-  eyes: { keys: [[0, 0.8], [2.6, 0.5], [4, 0], [41.9, 0], [43, 0.4], [45.6, 0], [47.6, 0.6], [50, 0], [70.6, 0], [71, 0.9], [72.0, 0.9]] },
-  candleFloor: { on: [[81.6, 99]], fade: 0.3, flicker: { hz: 7, amt: 0.1 } },
+export const LT = lightTimeline({   // board seconds (header): 36.25-62.26 literal from SHOT-SPEC-P2, the rest toBoard(old story key)
+  fire: { keys: [[0, 0.3], [15.32, 0.7], [36.25, 0.85], [49.95, 0.85], [52.46, 0.4], [61.06, 0.3], [79.86, 0.25], [80.26, 0], [89.2, 0], [89.26, 0.3]], flicker: { hz: 5, amt: 0.15 } },
+  candleTom: { on: [[0, 15.32], [47.95, 62.53]], fade: 0.2, flicker: { hz: 7, amt: 0.12 } },   // P2: lit when it enters 15a; x0.6 while tumbling 61.93-62.53 (k in pools)
+  candleGran: { on: [[36.25, 53.0], [62.96, 79.76]], fade: 0.25, flicker: { hz: 6, amt: 0.1 } },   // ledge 36.25-47.9, carried 47.9-53.0; P3: back from 62.96
+  granDoor: { keys: [[52.6, 0], [53.0, 0.3], [54.0, 0], [62.56, 0], [62.96, 0.5]] },
+  windowEve: { keys: [[15.32, 1], [27.96, 0.75], [35.22, 0.4], [36.25, 0]] },
+  windowMorn: { keys: [[80.36, 0.9], [87.7, 1], [89.2, 0]] },
+  eyes: { keys: [[0, 0.8], [2.69, 0.5], [4.22, 0], [36.25, 0], [50.3, 0], [50.6, 0.4], [51.9, 0.4], [52.3, 0], [54.29, 0.6], [55.85, 0], [61.06, 0], [78.86, 0], [79.26, 0.9], [80.26, 0.9]] },
+  candleFloor: { on: [[89.2, 99]], fade: 0.3, flicker: { hz: 7, amt: 0.1 } },
 });
 
 // ---------------------------------------------------------------- pools
@@ -168,7 +185,7 @@ export async function lumCheck(input, opt = {}) {
   let sum = 0, dark = 0; for (const y of raw) { sum += y; if (y < NEAR_BLACK_Y) dark++; }
   const meanY = +(sum / raw.length / 2.55).toFixed(1), nearBlack = +(dark / raw.length * 100).toFixed(1);
   const group = opt.group ?? (opt.shot != null ? lumGroup(opt.shot) : undefined), tg = group ? LUM[group] : null;
-  const exempt = opt.t != null && opt.shot != null && shotId(opt.shot) === 26 && opt.t >= 71.1;   // last 0.4 s of 26: blackout by design
+  const exempt = opt.t != null && opt.shot != null && shotId(opt.shot) === 26 && opt.t >= 79.36;   // last 0.4 s of 26 (board time): blackout by design
   const pass = exempt || !tg ? null : meanY >= tg[0] && meanY <= tg[1] && nearBlack <= NEAR_BLACK_MAX;
   return { meanY, nearBlack, group: group ?? null, target: tg ? { lo: tg[0], hi: tg[1], aim: tg[2] } : null, pass, note: exempt ? "exempt (blackout by design)" : "" };
 }
