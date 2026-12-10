@@ -35,7 +35,6 @@ function probe(person, pose, at) {   // a dry draw: head centre (screen), logs p
 const gripOf = (P, pose, at, S) => { const q = P.def.pose ? P.def.pose(pose, at) : pose, R = P.fig.solve(q, at), el = R.P["elbow" + S], wr = R.P["wrist" + S];
   const a = Math.atan2(wr[1] - el[1], wr[0] - el[0]), L = P.fig.P.hand * at.k * 0.74; return [wr[0] + Math.cos(a) * 0.5 * L, wr[1] + Math.sin(a) * 0.5 * L]; };
 const homeOf = (C, s) => [C.x + (s[0] - 540) / C.z, C.y + (s[1] - 960) / C.z];
-const dots = (id) => id;   // placeholder to keep ids readable
 
 // ------------------------------------------------------------------------------------------------ shot 15
 const C15A = { z: 1.1, x: 400, y: 660 };
@@ -104,7 +103,8 @@ function draw16B(t, x) {
     const id = i + 1, rise = 1 - E((t - (43.50 + 0.133 * i)) / 0.333), run = clamp((t - 44.30) / 1.2);
     const k = sl.k * (t >= 44.30 ? lerp(1, 1.2, run) : 1), yy = sl.y + (t >= 44.30 ? 60 * run : 0) + rise * GH[id] * sl.k;
     const pose = t < 44.30 ? "stand" : (Math.floor((t - 44.30) * 30 / 8) % 2 ? "run2" : "run1");
-    return { y: Math.min(1379, sl.y), svg: gang(id, pose, sl.x, yy, k, true) };   // y < 1380: behind the wall, rising from it
+    const cid = "gw16_" + id;   // clipped at the wall base (y 1380): the wall hides the rest, so nobody crosses the wall line
+    return { y: Math.min(1379, sl.y), svg: `<clipPath id="${cid}"><rect x="-1200" y="0" width="4400" height="1380"/></clipPath><g clip-path="url(#${cid})">${gang(id, pose, sl.x, yy, k, true)}</g>` };
   });
   const S = moor(LK, C, { light: "MOON", figs });
   return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(16);
