@@ -1,5 +1,5 @@
 // K4 props bench (10 Dec 2026): every kind at phone size, threat 0 and .9.
-//   node storyboards/series/legend/kuchisake/proof/props-bench.mjs            -> main sheet (sheets/props-bench.jpg on the mount: 2 halves x 4 x 8 tiles of 150 px)
+//   node storyboards/series/legend/kuchisake/proof/props-bench.mjs            -> main sheet (sheets/props-bench.jpg on the mount: left half threat 0, right half .9, each 4 x 9 tiles of 150 x 133 px)
 //   node .../props-bench.mjs --detail                                        -> two detail sheets (5 x 6 tiles of 240 x 200 each, threat 0 and .9) in OUT dir
 // Deterministic. Tile = [label, kind, st, bbox cm [x0, y0, x1, y1] (y up negative), t].
 import { createRequire } from "node:module";
@@ -19,6 +19,8 @@ const TILES = [
   ["candy stand", "candy", { rot: 70, spin: 40 }, [-1.8, -1.8, 1.8, 1.8]],
   ["scatter .5", "candyScatter", {}, [-200, -120, 200, 140], 0.5],
   ["scatter 1.9", "candyScatter", { picked: [1, 4] }, [-250, -110, 250, 180], 1.9],
+  ["pick-up #3", "candyScatter", {}, [-5, -2.8, 5, 2.8], 2.2, 3],
+  ["in air #5", "candyScatter", {}, [-12, -9, 12, 9], 1.02, 5],
   ["curve mirror", "curveMirror", {}, [-40, -290, 50, 5]],
   ["vending", "vending", {}, [-45, -180, 45, 5]],
   ["dagashi", "dagashi", {}, [-280, -270, 280, 8]],
@@ -49,9 +51,10 @@ const THR = [0, 0.9];
 const fix = (kind, st) => (kind === "wires" ? { ...st, to: null } : st);
 function tile(T, th, tw, tH, ox, oy) {
   LK.mood(th);
-  const [label, kind, st0, [x0, y0, x1, y1], t = 0] = T, pad = tw > 200 ? 14 : 8;
-  const k = Math.min((tw - pad * 2) / (x1 - x0), (tH - pad * 2) / (y1 - y0)), cx = ox + tw / 2 - (x0 + x1) / 2 * k, cy = oy + tH / 2 - (y0 + y1) / 2 * k;
-  const st = { ...st0 }; if (kind === "wires") st.to = [cx + 400 * k, cy + 18 * k];
+  const [label, kind, st0, [x0, y0, x1, y1], t = 0, focus] = T, pad = tw > 200 ? 14 : 8;
+  const k = Math.min((tw - pad * 2) / (x1 - x0), (tH - pad * 2) / (y1 - y0)), cx0 = ox + tw / 2 - (x0 + x1) / 2 * k, cy0 = oy + tH / 2 - (y0 + y1) / 2 * k;
+  let cx = cx0, cy = cy0; const st = { ...st0 };
+  if (focus != null) { const r = KP.candyRest(focus, st), a = KP.candyAt(focus, t, st); cx -= (a.rest ? r.X : a.X) * k; cy -= ((a.rest ? r.Y : a.Y) * 0.55 - (a.rest ? 0 : a.h)) * k; } if (kind === "wires") st.to = [cx + 400 * k, cy + 18 * k];
   const clip = `<clipPath id="tc${ox}_${oy}_${th}"><rect x="${ox}" y="${oy}" width="${tw}" height="${tH}"/></clipPath>`;
   let g = `${clip}<g clip-path="url(#tc${ox}_${oy}_${th})"><rect x="${ox}" y="${oy}" width="${tw}" height="${tH}" fill="${LK.M.sky1}"/><rect x="${ox}" y="${oy + tH * 0.62}" width="${tw}" height="${tH * 0.38}" fill="${LK.M.road}"/>`;
   g += KP.prop(kind, cx, cy, k, st, t);
@@ -65,7 +68,7 @@ function sheet(file, W, H, place) {
 }
 const sheets = [];
 if (!detail) {
-  sheets.push(sheet("props-bench.jpg", 1200, 1200, (add) => THR.forEach((th, h) => TILES.forEach((T, i) => add(T, th, 150, 150, h * 600 + (i % 4) * 150, Math.floor(i / 4) * 150)))));
+  sheets.push(sheet("props-bench.jpg", 1200, 1200, (add) => THR.forEach((th, h) => TILES.forEach((T, i) => add(T, th, 150, 133, h * 600 + (i % 4) * 150, Math.floor(i / 4) * 133)))));
 } else {
   THR.forEach((th) => [0, 30].forEach((o, pg) => { if (o >= TILES.length) return; sheets.push(sheet(`props-detail-${th ? "t9" : "t0"}-${pg}.jpg`, 1200, 1200, (add) => TILES.slice(o, o + 30).forEach((T, i) => add(T, th, 240, 200, (i % 5) * 240, Math.floor(i / 5) * 200)))); }));
 }

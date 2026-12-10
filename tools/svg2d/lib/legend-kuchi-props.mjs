@@ -286,7 +286,7 @@ PR.tube = (x, y, k, st = {}) => {
 const cordPath = (a, b, c1, k, seed, amp = 1.5) => { const pts = []; for (let i = 0; i <= 44; i++) { const u = i / 44, m = 1 - u, bx = m * m * m * a[0] + 3 * m * m * u * c1[0][0] + 3 * m * u * u * c1[1][0] + u * u * u * b[0], by = m * m * m * a[1] + 3 * m * m * u * c1[0][1] + 3 * m * u * u * c1[1][1] + u * u * u * b[1], ph = u * 44 * 1.1; pts.push([bx + Math.cos(ph) * amp * k * 0.7, by + Math.sin(ph) * amp * k]); } return pts; };
 const handset = (P, k, cx, cy, ang, c, seed, lv = 0) => {
   const a = ang * Math.PI / 180, R = (u, v) => P(cx + u * Math.cos(a) - v * Math.sin(a), cy + u * Math.sin(a) + v * Math.cos(a));
-  const grip = [[-10, -1.7], [10, -1.7], [10, 1.7], [-10, 1.7]].map(([u, v]) => R(u, v)), cupL = [[-12.5, -3.4], [-8, -3.9], [-7, 3.9], [-12.5, 3.4]].map(([u, v]) => R(u, v)), cupR = [[12.5, -3.4], [8, -3.9], [7, 3.9], [12.5, 3.4]].map(([u, v]) => R(u, v));
+  const grip = [[-10, -1.7], [10, -1.7], [10, 1.7], [-10, 1.7]].map(([u, v]) => R(u, v)), cupL = [[-12.5, -2.6], [-9, -3], [-8.5, 3], [-12.5, 2.6]].map(([u, v]) => R(u, v)), cupR = [[12.5, -2.6], [9, -3], [8.5, 3], [12.5, 2.6]].map(([u, v]) => R(u, v));
   return shape(grip, c, seed, { ink: px(k, 0.28, 1.2), np: 1 }) + shape(cupL, c, seed + 1, { ink: px(k, 0.28, 1.2), np: 1 }) + shape(cupR, c, seed + 2, { ink: px(k, 0.28, 1.2), np: 1 });
 };
 PR.phone = (x, y, k, st = {}, t = 0) => {
@@ -426,9 +426,9 @@ PR.umbrellas = (x, y, k, st = {}) => {
   for (let i = 0; i < nn; i++) {
     const a = (lean + (i - 1) * 6.5 - 2) * d * Math.PI / 180, bx = x + (i - 1) * 4.5 * k * d, P = (u, v) => [bx + (u * Math.cos(a) + v * Math.sin(a)) * k, y + (-u * 0 + v * Math.cos(a) - u * Math.sin(a) * 0) * k];
     const Pa = (u, v) => [bx + (u * Math.cos(a) - v * Math.sin(a)) * k, y + (u * Math.sin(a) + v * Math.cos(a)) * k];
-    const can = [[-0.6, 0], [0.6, 0], [3.2, -22], [3.8, -48], [2.6, -78], [0.3, -86], [-0.3, -86], [-2.6, -78], [-3.8, -48], [-3.2, -22]];
+    const can = [[-0.8, 0], [0.8, 0], [3.8, -22], [4.8, -48], [3.4, -78], [0.4, -86], [-0.4, -86], [-3.4, -78], [-4.8, -48], [-3.8, -22]];
     s += shape(can.map(([u, v]) => Pa(u, v)), cols[i], seed + i, { ink: px(k, 0.28, 1.2), np: 2, in: [-30, -50, -68].map((v) => `<path d="M${n(Pa(-4, v)[0])},${n(Pa(-4, v)[1])} L${n(Pa(4, v + 2)[0])},${n(Pa(4, v + 2)[1])}" stroke="${mix(cols[i], INK, 0.4)}" stroke-width="${n(px(k, 0.6, 1))}" opacity=".5"/>`).join("") });
-    s += line([Pa(0, -84), Pa(0, -92)], M.pole, px(k, 0.5, 1)) + `<path d="${D([Pa(0, -92), Pa(0, -101), Pa(-d * -5, -106), Pa(d * 6, -102)], false)}" fill="none" stroke="${M.wood}" stroke-width="${n(px(k, 1.5, 1.6))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += line([Pa(0, -84), Pa(0, -92)], M.pole, px(k, 0.5, 1)) + `<path d="${D([Pa(0, -92), Pa(0, -101), Pa(-d * -5, -106), Pa(d * 6, -102)], false)}" fill="none" stroke="${mix(M.wood, M.plaster, 0.25)}" stroke-width="${n(px(k, 2.2, 1.8))}" stroke-linecap="round" stroke-linejoin="round"/>`;
     s += line([Pa(0, -1), Pa(0, 3)], M.pole, px(k, 0.5, 1));
   }
   return s;
@@ -443,7 +443,7 @@ PR.dagashi = (x, y, k, st = {}) => {
   s += shape(P.R(-190, -190, 130, 0), inside, seed + 2, { ink: px(k, 0.5, 2), np: 0 });
   // shelves + jars
   let sh0 = ""; for (const b of [-60, -105, -150]) { sh0 += `<rect x="${n(P(-190, 0)[0])}" y="${n(P(0, b)[1])}" width="${n(320 * k)}" height="${n(3 * k)}" fill="${M.wood}"/>`;
-    for (let i = 0; i < 9; i++) { const a = -184 + i * 34.5 + jit(seed + b + i, 3), c0 = [M.candy, M.glass, M.red, M.pink, M.plaster][(i + (b / 15 | 0)) % 5], hh = 17 + (i % 3) * 3;
+    for (let i = 0; i < 9; i++) { const a = -184 + i * 34.5 + jit(seed + b + i, 3), c0 = [M.candy, M.glass, M.red, M.pink, M.plaster][(i + Math.abs(b / 15 | 0)) % 5], hh = 17 + (i % 3) * 3;
       sh0 += `<path d="${D(P.L([[a, b], [a + 14, b], [a + 14, b - hh], [a, b - hh]]))}" fill="${mix(c0, E.window, lit * 0.35)}" stroke="${INK}" stroke-width="${n(px(k, 0.25, 0.9))}" opacity="${n(0.55 + 0.4 * lit)}"/><rect x="${n(P(a - 0.5, 0)[0])}" y="${n(P(0, b - hh - 2)[1])}" width="${n(15 * k)}" height="${n(2 * k)}" fill="${i % 2 ? M.red : M.candy}"/>`; } }
   s += `<g>${sh0}</g>`;
   // counter + jars on it
