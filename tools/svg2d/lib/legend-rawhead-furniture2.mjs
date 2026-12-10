@@ -50,6 +50,10 @@ const mid3 = (ps) => mul3(ps.reduce((a, p) => add3(a, p), [0, 0, 0]), 1 / ps.len
 const camPos = (c) => c.C ?? c.v.C;
 const P2 = (c, p) => { const q = c.project(p); return [q.x, q.y]; };
 const frame = (c, O, ex, ey) => (x, y) => P2(c, [O[0] + ex[0] * x + ey[0] * y, O[1] + ex[1] * x + ey[1] * y, O[2] + ex[2] * x + ey[2] * y]);
+// cull: any vertex behind the camera, or the projected box fully off screen
+const vis = (c, pts) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of pts) { const q = c.project(p); if (q.z < 12) return false; x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); } return x1 > -60 && x0 < 1140 && y1 > -60 && y0 < 1980; };
+// Sutherland-Hodgman against the near plane (depth 12): a board that runs behind the camera is clipped, not dropped
+const nearClip = (c, pts) => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], da = c.depth(a) - 12, db = c.depth(b) - 12; if (da >= 0) out.push(a); if ((da >= 0) !== (db >= 0)) out.push(add3(a, mul3(sub3(b, a), da / (da - db)))); }); return out; };
 const warm = (st) => ({ amb: 0.12, lit: 1, ...st });
 const line = (pts, color, w, a = 1) => `<path d="${D(pts, false)}" fill="none" stroke="${color}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${a}"/>`;
 const inkW = (s) => clamp(s * 0.4, 1.1, 3.6);
@@ -97,10 +101,10 @@ const faceSvg = (c, f, st) => {
   const toC = sub3(camPos(c), f.fc); if (!f.both && dot3(f.n, toC) <= 0) return "";
   const t = f.t ?? lightT(st, f.fc, f.n), fill0 = f.keyT ? mix(col(f.key), col(f.keyT), t) : tint(f.key, t), fill = f.dk ? dark(fill0, f.dk) : fill0, s = c.project(f.fc).s;
   const seed = (f.seed ?? 1) * 17 + Math.round(f.fc[0] + f.fc[1] * 3 + f.fc[2] * 7), tone = dark(fill, 0.28);
-  const inn = f.d && f.O ? f.d(frame(c, f.O, f.ex, f.ey), f.W, f.Hh, { fill, tone, seed, s, key: f.key, t, st }) : "";
-  return shape(f.p.map((p) => P2(c, p)), fill, tone, seed, { in: inn, amp: clamp(s * 0.22, 0.5, 2.4), ink: inkW(s), np: f.np });
+  const pc = nearClip(c, f.p), inn = f.d && f.O && pc.length === f.p.length ? f.d(frame(c, f.O, f.ex, f.ey), f.W, f.Hh, { fill, tone, seed, s, key: f.key, t, st }) : "";
+  return shape(pc.map((p) => P2(c, p)), fill, tone, seed, { in: inn, amp: clamp(s * 0.22, 0.5, 2.4), ink: inkW(s), np: f.np });
 };
-const faceItems = (c, faces, st) => faces.filter((f) => f.both || dot3(f.n, sub3(camPos(c), f.fc)) > 0).map((f) => ({ z: c.project(f.fc).z, svg: faceSvg(c, f, st) }));
+const faceItems = (c, faces, st) => faces.filter((f) => (f.both || dot3(f.n, sub3(camPos(c), f.fc)) > 0) && nearClip(c, f.p).length > 2 && vis(c, nearClip(c, f.p))).map((f) => ({ z: c.project(f.fc).z, svg: faceSvg(c, f, st) }));
 const paint = (items) => items.sort((a, b) => b.z - a.z).map((i) => i.svg).join("");
 
 // =========================================================================================================================================
@@ -109,12 +113,12 @@ const paint = (items) => items.sort((a, b) => b.z - a.z).map((i) => i.svg).join(
 function clothItems(c, st, G, key, seed, o = {}) {
   const items = [], NI = G.length - 1, NK = G[0].length - 1, fr = o.fringe ?? [], L = st.light ?? FIRE_AT, ink = col("ink");
   for (let i = 0; i < NI; i++) for (let k = 0; k < NK; k++) {
-    const q = [G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]], fc = mid3(q);
+    const q = [G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]], fc = mid3(q); if (!vis(c, q)) continue;
     let nn = crs(sub3(q[1], q[0]), sub3(q[3], q[0])); nn = unit3(nn); if (dot3(nn, sub3(L, fc)) < 0) nn = mul3(nn, -1);
-    const t = clamp(lightT(st, fc, nn) + jit(seed + i * 13 + k * 7, 0.07), 0, 1), fill = mix(tint(key, t), o.wear ?? col("soot"), 0.06 + 0.08 * hash(seed + i * 5 + k * 11));
+    const t = clamp(lightT(st, fc, nn) + Math.sin(k * 1.9 + seed) * 0.05 + Math.sin(i * 0.9 + k * 0.7) * 0.03, 0, 1), fill = mix(tint(key, t), o.wear ?? col("soot"), 0.06 + 0.08 * hash(seed + i * 5 + k * 11));
     const pp = q.map((p) => P2(c, p)), s = c.project(fc).s;
-    let svg = `<path d="${D(pp)}" fill="${fill}" stroke="${fill}" stroke-width="0.9" stroke-linejoin="round"/>`;
-    if (hash(seed + i * 29 + k * 3) < 0.4) svg += line([P2(c, mid3([q[0], q[3]])), P2(c, mid3([q[1], q[2]]))], dark(fill, 0.4), Math.max(0.8, s * 0.4), 0.35);   // a woven fold line
+    let svg = `<path d="${D(pp)}" fill="${fill}" stroke="${fill}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    if (hash(seed + k * 17) < 0.4) svg += line([P2(c, mid3([q[0], q[3]])), P2(c, mid3([q[1], q[2]]))], dark(fill, 0.35), Math.max(0.8, s * 0.35), 0.3);   // a woven fold line
     const edge = (a, b, nm, outv) => {
       svg += line([P2(c, a), P2(c, b)], ink, inkW(s) * 0.9, 0.85);
       if (fr.includes(nm)) for (let f = 0; f < 3; f++) {
@@ -206,7 +210,7 @@ function meshItems(c, st, o) {
   const quads = [], cp = camPos(c);
   for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
     const q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]], fc = mid3(q); let nn = unit3(crs(sub3(q[1], q[0]), sub3(q[3], q[0]))); if (nn[2] < 0) nn = mul3(nn, -1);
-    if (dot3(nn, sub3(cp, fc)) <= 0) continue;
+    if (dot3(nn, sub3(cp, fc)) <= 0 || !vis(c, q)) continue;
     const t = lightT(st, fc, nn), cl = o.colour(fc[0], fc[1]), fill0 = cl.fill ? mix(cl.fill, col("flameCore"), 0.06 * t) : tint(cl.key, t), fill = mix(fill0, col("soot"), cl.dk ?? 0);
     quads.push({ z: c.project(fc).z, svg: `<path d="${D(q.map((p) => P2(c, p)))}" fill="${fill}" stroke="${fill}" stroke-width="0.9" stroke-linejoin="round"/>` });
   }
