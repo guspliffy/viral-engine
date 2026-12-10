@@ -37,37 +37,41 @@ const grannyClip = {
 // ---- Tom's point (stock A.point): clip time = u + 0.25, so the 0.75 s ramp runs from the shot start; ends never (dur 6)
 const tomClip = AT.point(6);
 
-// ---------------------------------------------------------------- shot 7
+// ---------------------------------------------------------------- shot 7 (fix 1: 7a Granny medium in the room, 7b the nail insert)
+const CUT7 = 25.45;   // hard cut inside shot 7 (board SUBCUTS needs 7: [25.45]); the nail lifts on "jug" (25.69) inside the insert
+const GP = [88, 362];   // Granny's floor spot, just inside the yard door (plan cm)
 function frame7(t, x) {
-  const u = t - x.t0, p = cl(u / (x.t1 - x.t0));
+  const insert = t >= CUT7, s0 = insert ? CUT7 : x.t0, s1 = insert ? x.t1 : CUT7;
+  const u = t - x.t0, us = t - s0, p = cl(us / (s1 - s0));
   RS.resetIds(); RF.resetIds(); RF2.resetIds(); RA.resetIds(); stockReset();
   LK.mood(-0.2);
-  const c = RS.cam("slitOut", p, RS.SHOTS[7]);
-  const winE = lerp(1, 0.75, p);
+  const winE = lerp(1, 0.75, cl(u / (x.t1 - x.t0)));
+  const lights = (c, extra = []) => pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT }, { light: "windowEve", plan: [215, 395, 115], k: winE }, ...extra]);
+  if (insert) {
+    // 7b: ONE nail tip at the cupboard door's free edge (camera inside the cupboard), small, low in the frame; a soft round mask hides the other two
+    const c = RS.cam({ ...RS.VIEWS.slitOut, cy: 1180 }, p, { ...RS.SHOTS[7], push: [1500, 1620] });
+    const r = RS.room(LK, c, t, { crack: 0.2, lip: 0.5, winEve: winE, yard: 1, granDoor: 0.6 });
+    const a = RA.arm(LK, c, us, "nail", { crack: 0.2, jug: x.word("L07", "jug") - s0, light: "E" });
+    const n = a.nails[2], mid = "nailMask7";
+    const hand = `<defs><radialGradient id="${mid}g"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><circle cx="${n[0] + 40}" cy="${n[1]}" r="190" fill="url(#${mid}g)"/></mask></defs><g mask="url(#${mid})">${a.front}</g>`;
+    return `${LK.defs()}${r.back}${r.inside}${r.leaf}${hand}${r.front}${lights(c)}${LK.grade()}${LK.vignette()}${LK.grain(7)}`;
+  }
+  // 7a: Granny medium, face ~170 px, feet on the floor in the fire's pool, candle-gold pool on her, looking at Tom (the camera) then the bare mat
+  const c = RS.cam({ C: [300, 190, 100], yaw: 141.5, pitch: 4, F: 1850, cx: 540, cy: 1000, push: [1850, 1980], drift: null, crack: 0.2, shots: [] }, p);
   const r = RS.room(LK, c, t, { crack: 0.2, lip: 0.5, winEve: winE, yard: 1, granDoor: 0.6 });
-  // world -> screen
-  const fl = (px, py) => c.project([px, py, 0]);
-  const a0 = fl(80, 410), a1 = fl(90, 372);
-  // Granny: stock clip, drawn at the mean screen foot spot; the walk's own travel shows as the pose's root
-  const kG = a1.s * CM.elder, sG = play(u, grannyClip);
-  const gx = a0.x + (a1.x - a0.x) * 0.5, gy = a0.y + (a1.y - a0.y) * 0.5;
-  // expression: warm talk, "Tom"@23.5 eyes to Tom (screen centre / right), stern from "where's"@24.58, eyes on the bare mat (screen right)
-  const stern = t >= x.word("L07", "where's") - 0.0;
-  const tk = x.talk("L07", t);
+  const g0 = c.project([GP[0], GP[1], 0]), kG = g0.s * CM.elder, sG = play(u, grannyClip);
+  const stern = t >= x.word("L07", "where's"), tk = x.talk("L07", t);
   const look = stern ? 0.9 : 0.5;
   sG.pose.expr = stern ? { state: "stern", talk: tk, look } : { state: "talk", talk: tk, look };
-  sG.pose.head = { ...sG.pose.head, yaw: (sG.pose.head?.yaw ?? 0) + (stern ? 6 : 0) * sm((t - 24.58) / 0.3) };
-  logSurface({ id: "floor", a: [0, gy], b: [1080, gy] });
-  const gran = drawPerson(G, sG.pose, { x: gx + sG.x * kG, y: gy, k: kG, yaw: sG.yaw, on: "floor" });
-  x.face(gx - 0.35 * kG, gy - 5.0 * kG, 0.5 * kG);
-  // bare mat on the dresser
+  sG.pose.head = { ...sG.pose.head, yaw: 20 - sG.yaw + 8 * sm((t - 24.58) / 0.3) };   // screen head yaw 20 -> 28
+  logSurface({ id: "floor", a: [0, g0.y], b: [1080, g0.y] });
+  const gran = drawPerson(G, sG.pose, { x: g0.x + sG.x * kG, y: g0.y, k: kG, yaw: sG.yaw, on: "floor" });
+  x.face(g0.x - 0.35 * kG, g0.y - 5.0 * kG, 0.5 * kG);
   const jp = c.project(RF.JUG_AT);
   const mat = jug({ id: "jugbare", state: "bare", x: jp.x, y: jp.y, k: jp.s, pitch: 0.2 });
   const furn = RF.dresser(c, { t });
-  // the nail (arm beat "nail", camera inside the cupboard): lifts on "jug"
-  const a = RA.arm(LK, c, u, "nail", { crack: 0.2, jug: x.word("L07", "jug") - x.t0, light: "E" });
-  const lights = pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT }, { light: "windowEve", plan: [215, 395, 115], k: winE }]);
-  return `${LK.defs()}${r.back}${furn}${mat}${gran}${r.inside}${r.leaf}${a.front}${r.front}${lights}${LK.grade()}${LK.vignette()}${LK.grain(7)}`;
+  const lt = lights(c, [{ light: "fire", plan: [GP[0] + 30, GP[1] - 30, 70], r: 130, core: 40, k: 1.4, seed: 5 }]);
+  return `${LK.defs()}${r.back}${furn}${mat}${r.inside}${r.leaf}${gran}${r.front}${lt}${LK.grade()}${LK.vignette()}${LK.grain(7)}`;
 }
 
 // ---------------------------------------------------------------- shot 8
