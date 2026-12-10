@@ -29,7 +29,6 @@ const CASES = {
     ["17b slam FIRE .45", "settleSide", { z: 1 }, { fire: 0.45, doorLight: 1, hand: 0.5 }, T("17b"), "night"],
     ["17b bar up", "settleSide", { z: 2.4, x: 900, y: 1352 }, { fire: 0.45, doorLight: 1, bar: 90 }, T("17b"), "night"],
     ["21 embers .35", "settleSide", { z: 1 }, { fire: 0.35, hand: 1 }, T("21"), "night"],
-    ["25 coals .15 dark", "settleSide", { z: 1 }, { fire: 0.15, dark: 0.7, embers: 1 }, T("25"), "dark"],
   ],
   table: [
     ["15 z1.2 HAND", "table", { z: 1.2 }, { hand: 1 }, T("15"), "night"],
@@ -81,10 +80,10 @@ for (const [name, list] of Object.entries(CASES)) {
 // props plate at the section 2 sizes (mug 240, jug 300+, bucket 260+, loaf, the far door, hearth bit) on a neutral ground
 {
   resetIds(); LK.mood(0.5); const k = 0.5;
-  let s = `<rect width="1200" height="1100" fill="${LK.M.wall}"/><rect y="760" width="1200" height="340" fill="${LK.M.floor}"/>`;
-  s += G.mug(110, 520, 17, { k, fill: 1 }) + G.mug(300, 520, 17, { k, fill: 0.5, angle: 0 }) + G.jug(520, 520, 14, { k }) + G.bucket(760, 540, 9.5, { k, steam: 0.8, t: 1 }) + G.loaf(1010, 520, 10, { k });
-  s += G.bench(190, 1040, 7, { k }) + G.doorFar(620, 1060, 4.2, { bar: 0 }) + G.doorFar(900, 1060, 4.2, { bar: 90, lantern: false });
-  s += G.mug(150, 760, 10, { k, spill: 0.9, angle: -80, pivot: [200, 760] }) + G.jug(330, 760, 10, { k, spill: 0.9, angle: 80, pivot: [280, 760] });
+  let s = `<rect width="1200" height="1100" fill="${LK.M.wall}"/><rect y="800" width="1200" height="300" fill="${LK.M.floor}"/>`;
+  s += G.mug(100, 330, 17, { k, fill: 1 }) + G.mug(290, 330, 17, { k, fill: 0.5 }) + G.jug(500, 330, 14, { k }) + G.bucket(740, 340, 9.5, { k, steam: 0.8, t: 1 }) + G.loaf(1000, 320, 10, { k });
+  s += G.bench(110, 760, 6, { k }) + G.doorFar(340, 790, 2.9, { bar: 0 }) + G.doorFar(600, 790, 2.9, { bar: 90, lantern: false });
+  s += G.mug(780, 640, 10, { k, spill: 0.9, angle: -80, pivot: [830, 640] }) + G.jug(1000, 640, 10, { k, spill: 0.9, angle: 80, pivot: [950, 640] }) + G.bucket(790, 900, 8, { k, tilt: -50, water: 0.6 });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1100" viewBox="0 0 1200 1100"><defs>${LK.defs()}</defs>${s}${LK.grain(3)}</svg>`;
   const p2 = await browser.newPage({ viewport: { width: 1200, height: 1100 } }); await p2.setContent(`<body style="margin:0">${svg}</body>`); writeFileSync(DIR + "b1-sheet-props.png", await p2.screenshot({ type: "png" })); await p2.close(); console.log("wrote b1-sheet-props.png 1200x1100");
 }

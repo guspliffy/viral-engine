@@ -101,8 +101,8 @@ export const LIGHT = {
     : blobs(C, at ?? [150, 1800], [900, 520, 260], M.glory, [0.1, 0.14, 0.2], 48, 1.3, u),
   // a hand-cut polygon of light (world px points): spill trapezoids, moon shafts, the climbing stair trapezoid
   poly: (C, pts, col, a) => poly(C, pts, col, a),
-  // BLAZE(u): [1500 1050 680] blaze [.18 .22 .26] + [1700] blazeEdge .10; o.beams [x,y] -> band [1100] sq .25 alpha .28
-  blaze: (C, at, u, o = {}) => (u <= 0.01 ? "" : blobs(C, at, [1500, 1050, 680], M.blaze, [0.18, 0.22, 0.26], 51, 1, u) + blobs(C, at, [1700], M.blazeEdge, [0.1], 52, 1, u) + (o.beams ? blobs(C, o.beams, [1100], M.blaze, [0.28], 53, 0.25, u) : "")),
+  // BLAZE(u): [1500 1050 680] blaze [.18 .22 .26] + [1700] blazeEdge .10; o.beams [x,y] -> band [1100] sq .25 alpha .28; o.k 0.6 = the design alphas x .6 (x 1 washed the table to 49 % luminance)
+  blaze: (C, at, u, o = {}) => (u <= 0.01 ? "" : ((q) => blobs(C, at, [1500, 1050, 680], M.blaze, [0.18, 0.22, 0.26], 51, 1, q) + blobs(C, at, [1700], M.blazeEdge, [0.1], 52, 1, q) + (o.beams ? blobs(C, o.beams, [1100], M.blaze, [0.28], 53, 0.25, q) : ""))(u * (o.k ?? 0.6))),
   // DARK: a moonCut blob [380,220] [.14 .20] per window centre (world px); o.a scales
   dark: (C, wins, o = {}) => wins.map((w, i) => blobs(C, w, [380, 220], M.moonCut, [0.14, 0.2], 61 + i, 1, o.a ?? 1)).join(""),
   // moon shaft: parallelogram of moonCut (alpha .24; knob .34 for the luminance rule); pts world px
@@ -123,8 +123,8 @@ export function mug(x, y, s, o = {}) {
   g += pf(ellPts(top[0], top[1], 4.7 * s, 4.7 * s * k), lighter(pew, 0.15), pew, sd + 1, { wob: 0, ink: 3.5 });
   g += pf(ellPts(top[0], top[1] + 0.2 * s, 3.95 * s, 3.95 * s * k), darker(pew, 0.55), M.iron, sd + 2, { wob: 0, ink: 0 });
   if (fill > 0.03) {
-    const lv = 14 - 1.1 - (1 - fill) * 9, c = p(0, lv), liq = mix(M.beer, "#ffcf6a", 0.3);
-    g += pf(ellPts(c[0], c[1], 3.9 * s, 3.9 * s * k), liq, M.beer, sd + 3, { wob: 0, ink: 2.5 });
+    const c = [top[0], top[1] + 0.35 * s + (1 - fill) * 1.9 * s * k], liq = mix(M.beer, "#ffcf6a", 0.3);
+    g += pf(ellPts(c[0], c[1], 3.9 * s * (1 - (1 - fill) * 0.12), 3.9 * s * k * (1 - (1 - fill) * 0.3)), liq, M.beer, sd + 3, { wob: 0, ink: 2.5 });
     g += stroke(`M${Q([c[0] - 2.4 * s, c[1] - 0.5 * s * k])}Q${Q([c[0] - 0.5 * s, c[1] - 1.4 * s * k])} ${Q([c[0] + 1.6 * s, c[1] - 0.9 * s * k])}`, "#ffe9a8", 0.5 * s, 0.7);
     if (fill > 0.85) { const hc = [c[0], c[1] - 0.45 * s]; g += pf(ellPts(hc[0], hc[1], 3.65 * s, 3.65 * s * k * 0.95), lighter(M.bread, 0.5), M.bread, sd + 4, { wob: 0, ink: 2.5 }); for (let i = 0; i < 5; i++) g += `<circle cx="${n(hc[0] + jit(sd + i, 2.4 * s))}" cy="${n(hc[1] + jit(sd + i + 9, 0.8 * s * k))}" r="${n(0.45 * s)}" fill="#fff6dc" opacity=".8"/>`; }
   }
@@ -211,6 +211,18 @@ export function bench(x, y, s, o = {}) {
 }
 
 // ---------------- carpentry + stone helpers ----------------
+// long wavy grain strokes inside a box (dark + light), a seam and knots on wide boards
+function woodGrain(x0, y0, x1, y1, seed, o = {}) {
+  const cnt = o.count ?? Math.max(6, Math.round((x1 - x0) / 38)), w = o.w ?? 5; let g = "";
+  for (let i = 0; i < cnt; i++) {
+    const x = lerp(x0, x1, hash(seed + i * 3)), ya = y0 + hash(seed + i * 5) * (y1 - y0) * 0.45, yb = Math.min(y1, ya + (y1 - y0) * (0.35 + 0.6 * hash(seed + i * 7))), am = (o.amp ?? w * 3.2) * (0.4 + hash(seed + i * 9)), h = yb - ya;
+    const d = `M${n(x)},${n(ya)}C${n(x + am)},${n(ya + h * 0.33)} ${n(x - am)},${n(ya + h * 0.66)} ${n(x + jit(seed + i, am))},${n(yb)}`;
+    g += stroke(d, i % 3 ? M.woodT : lighter(M.wood, 0.28), w * (0.6 + 1.2 * hash(seed + i * 11)), i % 3 ? 0.36 : 0.24);
+  }
+  for (let i = 0; i < (o.knots ?? 0); i++) { const kx = lerp(x0, x1, 0.2 + 0.6 * hash(seed + 400 + i)), ky = lerp(y0, y1, 0.15 + 0.7 * hash(seed + 410 + i)), r = (o.kr ?? 26) * (0.7 + hash(seed + 420 + i)); for (let j = 0; j < 3; j++) g += `<ellipse cx="${n(kx)}" cy="${n(ky)}" rx="${n(r * (1 - j * 0.3))}" ry="${n(r * 1.9 * (1 - j * 0.3))}" fill="none" stroke="${M.woodT}" stroke-width="${n(w * 0.8)}" opacity="${n(0.45 - j * 0.08)}"/>`; g += `<ellipse cx="${n(kx)}" cy="${n(ky)}" rx="${n(r * 0.28)}" ry="${n(r * 0.5)}" fill="${M.under}" opacity=".5"/>`; }
+  if (o.seam != null) { const sx = lerp(x0, x1, o.seam); g += stroke(`M${n(sx)},${n(y0)}V${n(y1)}`, M.ink, w * 1.1, 0.55) + stroke(`M${n(sx + w * 1.4)},${n(y0)}V${n(y1)}`, lighter(M.wood, 0.3), w * 0.6, 0.3); }
+  return g;
+}
 // a fielded panel: recessed frame, 4 bevel strips (lit top-left, dark bottom-right), raised field
 function fielded(x0, y0, x1, y1, seed, o = {}) {
   const base = o.fill ?? M.settle, tone = o.tone ?? M.settleT, d0 = o.d0 ?? 8, b = o.b ?? 24, ik = o.ink ?? 3.5;
@@ -220,6 +232,7 @@ function fielded(x0, y0, x1, y1, seed, o = {}) {
   g += strip([[ox0, oy0], [ox1, oy0], [ix1, iy0], [ix0, iy0]], lighter(base, 0.2), 1) + strip([[ox0, oy0], [ix0, iy0], [ix0, iy1], [ox0, oy1]], lighter(base, 0.08), 2);
   g += strip([[ox0, oy1], [ix0, iy1], [ix1, iy1], [ox1, oy1]], darker(base, 0.34), 3) + strip([[ox1, oy0], [ox1, oy1], [ix1, iy1], [ix1, iy0]], darker(base, 0.22), 4);
   g += pf([[ix0, iy0], [ix1, iy0], [ix1, iy1], [ix0, iy1]], base, tone, seed + 5, { ink: ik, wob: 1.4, per: 90, dabs: o.dabs ?? 24, dl: 70, dw: 5, pa: 0.22 });
+  if ((ix1 - ix0) > 300) g += woodGrain(ix0 + 8, iy0 + 8, ix1 - 8, iy1 - 8, seed + 9, { knots: (iy1 - iy0) > 900 ? 2 : 1, seam: o.seam, w: Math.max(4, (ix1 - ix0) / 130) });
   return g;
 }
 // a carved tulip (recess), base centre (x, y), height h
@@ -263,7 +276,9 @@ export function settleFront(x, y, s, o = {}) {
   g += pf([p(u0 + wing, 36.4), p(u1 - wing, 36.4), p(u1 - wing, 34), p(u0 + wing, 34)], darker(M.settle, 0.2), M.settleT, sd + 3, { wob: 0.8, ink: 3 });
   // upper: back panels with carved tulips low, rail with the heart cut, hood
   for (const P of G.panels) {
-    g += fielded(...p(P.u0, 124), ...p(P.u1, 47), sd + 20 + P.u0, { b: 3.3 * s, d0: 0.5 * s, dabs: 40 });
+    g += fielded(...p(P.u0, 124), ...p(P.u1, 47), sd + 20 + P.u0, { b: 3.3 * s, d0: 0.5 * s, dabs: 40, ink: 6, seam: 0.78 });
+    for (let r = 0; r < 4; r++) g += `<circle cx="${n(r % 2 ? p(P.u1, 0)[0] - 1.6 * s : p(P.u0, 0)[0] + 1.6 * s)}" cy="${n(r < 2 ? p(0, 122.5)[1] : p(0, 48.5)[1])}" r="${n(0.7 * s)}" fill="${lighter(M.settle, 0.18)}" stroke="${M.ink}" stroke-width="4"/>`;
+    for (let k = 0; k < 7; k++) { const q = p(P.u0 + 4 + k * (P.u1 - P.u0 - 8) / 6, 118.5); g += `<path d="M${n(q[0] - 0.9 * s)},${n(q[1] + 0.8 * s)}Q${n(q[0])},${n(q[1] - 1.4 * s)} ${n(q[0] + 0.9 * s)},${n(q[1] + 0.8 * s)}" fill="none" stroke="${darker(M.settle, 0.42)}" stroke-width="${n(0.5 * s)}" stroke-linecap="round"/>`; }
     for (let k = 0; k < 3; k++) g += tulip(P.cx + (k - 1) * 11 * s, y - 55 * s, 7.5 * s, sd + 30 + k);
   }
   g += pf([p(u0 + wing, 141), p(u1 - wing, 141), p(u1 - wing, 126), p(u0 + wing, 126)], lighter(M.settle, 0.06), M.settleT, sd + 4, { wob: 1.2, per: 120, ink: 4.5, dabs: 40 });
@@ -350,7 +365,7 @@ export function casement(x, y, s, o = {}) {
 // (x, y) = mouth centre on the floor, s px/cm. o { sx 1 (horizontal squeeze for an oblique view), fire 0.85 (flame level; <= .3 coals only), t 0, fs (fire size px, 31 s), embers 0..1 (coal bed glow), seed }
 // the hearth's own glow blobs are NOT in here (they go in `light`: LIGHT.fire); anchors: mouth centre [x, y - 14 s] = the fire base, mantel y - 150 s.
 export function hearth(x, y, s, o = {}) {
-  const sx = o.sx ?? 1, X = (u) => x + u * s * sx, V = (v) => y - v * s, f = o.fire ?? 0.85, t = o.t ?? 0, sd = o.seed ?? 80, row = 14, cw = [8.5 * s * sx, 16 * s * sx];
+  const sx = o.sx ?? 1, X = (u) => x + u * s * sx, V = (v) => y - v * s, f = o.fire ?? 0.85, t = o.t ?? 0, sd = o.seed ?? 80, row = 14, cw = [Math.max(40, 8.5 * s * sx), Math.max(70, 16 * s * sx)];
   const st = { fill: M.stone, tone: M.stoneT, tone2: lighter(M.stone, 0.12), hi: lighter(M.stone, 0.3), lo: M.stoneT, w: cw, j: 1.4 * s / 8, ink: Math.max(3, 0.5 * s) };
   let g = pf([[X(-75), V(0)], [X(75), V(0)], [X(75), V(100)], [X(52), V(113)], [X(-52), V(113)], [X(-75), V(100)]], mix(M.hearth, M.under, 0.55), M.under, sd, { wob: 0.8, ink: 0, pa: 0.4 });
   g += `<path d="${PD([[X(-75), V(70)], [X(75), V(70)], [X(75), V(100)], [X(52), V(113)], [X(-52), V(113)], [X(-75), V(100)]])}" fill="${M.under}" opacity=".45"/>`;
@@ -409,14 +424,14 @@ export const PROPS = { mug, jug, loaf, bucket, bench, settleFront, settleSide_, 
 // ---------------- floor + wall helpers ----------------
 // flagstones in perspective: rows = y list (top first, growing gaps), vanishing point vp, wF = flag width at the first row; cull = [xmin, xmax] screen px
 function flags(rows, vp, wF, seed, cull = [-800, 1900]) {
-  let g = ""; const y0r = rows[0], kk = (y) => (y - vp[1]) / (y0r - vp[1]), tones = [M.floor, mix(M.floor, M.floorT, 0.45), lighter(M.floor, 0.07), mix(M.floor, M.wall, 0.1)];
+  const xs = cull; let g = `<path d="${PD([[xs[0], rows[0] - 6], [xs[1], rows[0] - 6], [xs[1], rows[rows.length - 1] + 6], [xs[0], rows[rows.length - 1] + 6]])}" fill="${mix(M.floor, M.floorT, 0.5)}"/>`; const y0r = rows[0], kk = (y) => (y - vp[1]) / (y0r - vp[1]), tones = [M.floor, mix(M.floor, M.floorT, 0.45), lighter(M.floor, 0.07), mix(M.floor, M.wall, 0.1)];
   for (let r = 0; r < rows.length - 1; r++) {
     const ya = rows[r], yb = rows[r + 1], ka = kk(ya), kb = kk(yb), off = (r % 2) * wF * 0.5 + hash(seed + r) * wF * 0.3;
     for (let c = -14; c < 18; c++) {
-      const xr0 = vp[0] + c * wF - off, xr1 = xr0 + wF * (0.85 + 0.3 * hash(seed + r * 13 + c)), X = (xr, k) => vp[0] + (xr - vp[0]) * k;
+      const xr0 = vp[0] + c * wF - off, xr1 = xr0 + wF, X = (xr, k) => vp[0] + (xr - vp[0]) * k;
       const q = [[X(xr0, ka), ya], [X(xr1, ka), ya], [X(xr1, kb), yb], [X(xr0, kb), yb]], lo = Math.min(q[0][0], q[3][0]), hi = Math.max(q[1][0], q[2][0]);
       if (hi < cull[0] || lo > cull[1]) continue;
-      g += pf(q, tones[Math.floor(hash(seed + r * 31 + c * 7) * tones.length)], M.floorT, seed + r * 50 + c, { wob: 1.8, per: 120, ink: 3.5, pa: 0.2 });
+      g += pf(q, tones[Math.floor(hash(seed + r * 31 + c * 7) * tones.length)], M.floorT, seed + r * 50 + c, { wob: 1.8, per: 120, ink: 3.5, pa: 0.2, dabs: 6, dl: 60, dw: 5 });
     }
   }
   return g;
@@ -428,6 +443,13 @@ function rug(cx, cy, rx, ry, seed) {
   return g;
 }
 const wallPoly = (x0, y0, x1, y1, seed, o = {}) => pf([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], o.fill ?? M.wall, o.tone ?? M.wallT, seed, { wob: 0, ink: 0, dabs: o.dabs ?? 70, dl: 90, dw: 8, pa: 0.3 });
+// limewash over stone: the wall colour + faint coursing (rows of irregular blocks, drawn as a few thin joints)
+function limewash(x0, y0, x1, y1, seed, o = {}) {
+  let g = wallPoly(x0, y0, x1, y1, seed, { dabs: o.dabs ?? 80 }); const rh = o.rowH ?? 120;
+  for (let r = 0; y0 + r * rh < y1; r++) { const yy = y0 + r * rh + jit(seed + r, 6); g += stroke(`M${n(x0)},${n(yy)}H${n(x1)}`, M.wallT, 4, 0.22); for (let x = x0 + hash(seed + r * 9) * 200; x < x1; x += (o.wmin ?? 160) + hash(seed + r * 31 + Math.floor(x / 90)) * 180) g += stroke(`M${n(x)},${n(yy)}V${n(yy + rh)}`, M.wallT, 4, 0.2); }
+  g += patches([x0, y0, x1, y1], [lighter(M.wall, 0.1), M.wallT], seed + 3, 9, 0.22);
+  return g;
+}
 const E = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 
 // ---------------- VIEW settle (FRAME 0): from the hearth, low, looking south at the settle front; s 17.6 px/cm ----------------
@@ -437,7 +459,7 @@ const E = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export function settle(C, o = {}) {
   const S = 17.6, floorY = 2598, cx = 85 * S, G = settleGeom(cx, floorY, S), f = o.fire ?? 0.85, dk = 1 - (o.dark ?? 0);
   const handAt = o.handAt ?? (o.sweep != null ? [lerp(1000, 200, E(o.sweep)), 700] : [780, 700]);
-  let wall = wallPoly(-1800, -700, 3300, floorY + 40, 11, { dabs: 80 });
+  let wall = limewash(-1800, -700, 3300, floorY + 40, 11, { rowH: 160 });
   wall += `<path d="${PD([[-1800, 1300], [-250, 1300], [-250, floorY + 40], [-1800, floorY + 40]])}" fill="${M.wallT}" opacity=".25"/>`;
   let floor = flags([floorY, 2700, 2830, 2990, 3190, 3440, 3750, 4100], [540, 1366], 880, 7, [-900, 2000]) + rug(540, 3290, 820, 250, 17);
   floor += `<path d="${PD([[-1800, floorY], [3300, floorY], [3300, floorY + 70], [-1800, floorY + 70]])}" fill="${M.under}" opacity=".45"/>`;
@@ -455,11 +477,13 @@ export function settle(C, o = {}) {
 export function settleSide(C, o = {}) {
   const FY = 1760, S = 8, f = o.fire ?? 0.85, dk = 1 - (o.dark ?? 0), t = o.t ?? 0, handAt = o.handAt ?? [260, 1150];
   const dx = 820, dS = 4, bx = 1130, bench_y = FY, benchTop = FY - 60 * dS;
-  let wall = wallPoly(-600, -800, 1700, FY + 20, 111, { dabs: 80 });
+  let wall = limewash(-600, -800, 1700, FY + 20, 111, { rowH: 110 });
   wall += `<path d="${PD([[-600, -800], [420, -800], [420, FY + 20], [-600, FY + 20]])}" fill="${M.wallT}" opacity=".55"/><path d="M420,-800V${FY + 20}" stroke="${M.ink}" stroke-width="6" opacity=".6"/>`;
   wall += `<path d="${PD([[420, -800], [1700, -800], [1700, 860], [420, 860]])}" fill="${M.under}" opacity=".55"/>`;
   wall += pf([[836, 860], [916, 860], [1283, 0], [1067, 0]], M.beam, M.woodT, 112, { wob: 1, per: 90, ink: 4, dabs: 12 });
-  // herb bunches on the beam end are in B2's views; here: wall courses of limewash over stone left to dabs.
+  // beam furniture: three herb bunches + a flitch of bacon hanging from the beam (z 360) above the door
+  [[968, 0, 250], [1016, 1, 290], [1064, 2, 230]].forEach(([hx, i, len]) => { const cols = [M.heathL, M.bread, M.leaf]; wall += stroke(`M${n(hx)},${n(430)}V${n(470)}`, M.woodT, 5) + pf([[hx - 7, 466], [hx + 7, 466], [hx + 26, 466 + len], [hx - 26, 466 + len]], mix(cols[i], M.wallT, 0.2), M.wallT, 130 + i, { wob: 2, per: 40, ink: 3.5, pa: 0.3 }); for (let j = 0; j < 6; j++) wall += `<circle cx="${n(hx + jit(140 + i * 9 + j, 20))}" cy="${n(466 + len * 0.45 + j * (len * 0.08))}" r="${n(8 + hash(150 + j) * 5)}" fill="${i === 1 ? M.bloom : cols[i]}" opacity=".85"/>`; });
+  wall += stroke(`M${n(900)},${n(440)}V${n(520)}`, M.woodT, 5) + pf([[868, 520], [934, 520], [942, 680], [926, 760], [880, 756], [862, 650]], mix(M.copper, M.sheet, 0.45), M.blanketT, 160, { wob: 2, per: 40, ink: 4, pa: 0.3 }) + stroke(`M${n(872)},${n(580)}Q${n(900)},${n(560)} ${n(932)},${n(584)}`, M.sheet, 8, 0.7);
   let back = wall + doorFar(dx, FY, dS, { bar: o.bar ?? 0 });
   back += bench(bx, bench_y, dS, { w: 70, k: 0.4 }) + bucket(bx - 22, benchTop - 6, dS, { k: 0.4, bail: 30, lean: 6 });
   back += hearth(60, FY, 6.5, { sx: 0.36, fire: f * dk > 0.3 ? f : 0.3, t, embers: o.embers });
@@ -486,7 +510,7 @@ export function table(C, o = {}) {
   const gA = casementGeom(xA, GY, WS, { gw, gh }), gB = casementGeom(xB, GY, WS, { gw, gh }), dark = o.window === "dark";
   const slot = (g) => ({ cx: g.cx, bottom: g.gb, w: 210, h: 290 });
   const inA = /A/.test(o.peek ?? "") ? placeholder(xA, GY - 20, 210, 290, 301) : "", inB = /B/.test(o.peek ?? "") ? placeholder(xB, GY - 20, 210, 290, 302) : "";
-  let back = wallPoly(-1800, -500, 2800, 2400, 201, { dabs: 90 });
+  let back = limewash(-1800, -500, 2800, 2400, 201, { rowH: 150, wmin: 220 });
   back += `<path d="${PD([[-1800, -500], [2800, -500], [2800, 90], [-1800, 90]])}" fill="${M.under}" opacity=".4"/>`;
   back += casement(xB, GY, WS, { gw, gh, litSide: 1, moon: o.moon === false ? null : [0.65, 0.22], inside: inB, seed: 210 });
   back += casement(xA, GY, WS, { gw, gh, litSide: -1, moon: o.moon === false ? null : [0.35, 0.2], crack: o.crack ?? 0, inside: inA, seed: 220 });
@@ -526,7 +550,7 @@ export function table(C, o = {}) {
   if (o.gloved) { const ax = armTo[0] - crk[0], ay = armTo[1] - crk[1], L = Math.hypot(ax, ay), nx = -ay / L * 55, ny = ax / L * 55; front += pf([[crk[0] + nx, crk[1] + ny], [armTo[0] + nx * 0.8, armTo[1] + ny * 0.8], [armTo[0] - nx * 0.8, armTo[1] - ny * 0.8], [crk[0] - nx, crk[1] - ny]], "#8c8c8c", "#707070", 340, { wob: 0, ink: 3 }); }
   // light
   const wins = [[xB, 640], [xA, 640]];
-  let light = LIGHT.fire(C, [-900, 1000], f * dk, { k: 0.8 }) + LIGHT.hand(C, hand, { a: (o.hand ?? 0) * dk, table: true, wall: [540, 700], gutter: o.gutter ?? 0 });
+  let light = LIGHT.fire(C, [-900, 1000], f * dk, { k: 0.8 }) + LIGHT.hand(C, hand, { a: (o.hand ?? 0) * dk * (1 - 0.75 * (o.blaze ?? 0)), table: true, wall: [540, 700], gutter: o.gutter ?? 0 });
   if (o.blaze) light += LIGHT.blaze(C, [540, 1250], o.blaze, { beams: [540, 300] });
   if (o.dark) {
     const sa = (o.shaftA ?? 0.24) * o.dark;

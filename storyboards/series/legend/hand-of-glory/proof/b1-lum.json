@@ -1,0 +1,134 @@
+{
+ "settle/1 FIRE+HAND z1": {
+  "lum": 37.3,
+  "black": 0.3,
+  "rule": "first8",
+  "ok": true
+ },
+ "settle/1 FIRE only": {
+  "lum": 28.8,
+  "black": 1.5,
+  "rule": "first8",
+  "ok": true
+ },
+ "settle/2 z3.2 eye": {
+  "lum": 39.3,
+  "black": 0,
+  "rule": "first8",
+  "ok": true
+ },
+ "settle/3 z2 backdrop": {
+  "lum": 36.1,
+  "black": 0,
+  "rule": "first8",
+  "ok": true
+ },
+ "settle/5 z2.2": {
+  "lum": 36.1,
+  "black": 0,
+  "rule": "first8",
+  "ok": true
+ },
+ "settle/13 foot z.77": {
+  "lum": 28.6,
+  "black": 0.6,
+  "rule": "night",
+  "ok": true
+ },
+ "settle/14 z3 face": {
+  "lum": 33.9,
+  "black": 0,
+  "rule": "night",
+  "ok": true
+ },
+ "settle/gutter/blaze": {
+  "lum": 24.8,
+  "black": 2.2,
+  "rule": "night",
+  "ok": true
+ },
+ "settleSide/8 FIRE+HAND z1": {
+  "lum": 34.3,
+  "black": 0.1,
+  "rule": "night",
+  "ok": true
+ },
+ "settleSide/9 low z2.2 boots": {
+  "lum": 39.6,
+  "black": 0,
+  "rule": "night",
+  "ok": true
+ },
+ "settleSide/15 z1 HAND": {
+  "lum": 34.5,
+  "black": 0.1,
+  "rule": "night",
+  "ok": true
+ },
+ "settleSide/17b slam FIRE .45": {
+  "lum": 29.1,
+  "black": 0.2,
+  "rule": "night",
+  "ok": true
+ },
+ "settleSide/17b bar up": {
+  "lum": 34.5,
+  "black": 0.4,
+  "rule": "night",
+  "ok": true
+ },
+ "settleSide/21 embers .35": {
+  "lum": 27.7,
+  "black": 0.1,
+  "rule": "night",
+  "ok": true
+ },
+ "table/15 z1.2 HAND": {
+  "lum": 35.5,
+  "black": 0.1,
+  "rule": "night",
+  "ok": true
+ },
+ "table/21 z.85 peek": {
+  "lum": 27.3,
+  "black": 8.6,
+  "rule": "night",
+  "ok": true
+ },
+ "table/22 bucket+steam": {
+  "lum": 26,
+  "black": 6.7,
+  "rule": "night",
+  "ok": true
+ },
+ "table/23 BLAZE mug": {
+  "lum": 40.7,
+  "black": 0,
+  "rule": "night",
+  "ok": true
+ },
+ "table/24 crack+arm": {
+  "lum": 39.4,
+  "black": 0,
+  "rule": "night",
+  "ok": true
+ },
+ "table/24b jug spill": {
+  "lum": 40.7,
+  "black": 0,
+  "rule": "night",
+  "ok": true
+ },
+ "table/25 DARK": {
+  "lum": 27.5,
+  "black": 3.8,
+  "rule": "dark",
+  "ok": true
+ },
+ "table/25 DARK z1": {
+  "lum": 28.6,
+  "black": 1.8,
+  "rule": "dark",
+  "ok": true
+ }
+}
