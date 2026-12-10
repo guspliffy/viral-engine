@@ -49,11 +49,14 @@ function s27(t, x) {
 // ------------------------------------------------------------------ SHOT 28 (insert: two arms)
 // clip peak: the reach ramp (actions.mjs A.reach) is at full strength at clip time 1.0 s
 const PG = 1.0, PM = 1.0;
-const reachG = actor(GIRL, { dir: -1 }).reach(2.6), reachW = actor(GRAN, { dir: 1 }).reach(2.6);
+// dir flipped vs the spec text (spec: girl arm screen right, grandma screen left): at yaw 180 dir 1 reaches screen LEFT, as the spec allows ("if wrong, flip dir")
+const reachG = actor(GIRL, { dir: 1 }).reach(2.6), reachW = actor(GRAN, { dir: -1 }).reach(2.6);
 // draw one reaching person at clip time ct; the hand grip at the clip PEAK is solved onto the screen point `tg` (x and y), then the person is drawn
-function reachDraw(person, clip, far, ct, peak, plan, tg, k) {
+function reachDraw(person, clip, ct, peak, plan, tg, k) {
   const yaw = 180, base = (tt, ax, ay) => { globalThis.__HANDLOG = []; const r = play(tt, clip); const svg = drawStock(person, r.pose, { x: ax, y: ay, k, yaw, on: "floor" }); return { svg, h: globalThis.__HANDLOG.find((q) => q.owner === `${person.owner}.${far}`) }; };
-  const h0 = base(peak, 0, 0).h, ax = tg[0] - h0.grip[0], ay = tg[1] - h0.grip[1];
+  const hands = (tt) => { globalThis.__HANDLOG = []; const r = play(tt, clip); drawStock(person, r.pose, { x: 0, y: 0, k, yaw, on: "floor" }); return globalThis.__HANDLOG.filter((q) => q.owner.startsWith(person.owner + ".")); };
+  const hp = hands(peak), h00 = hands(0), mv = hp.map((h) => Math.hypot(h.grip[0] - h00.find((q) => q.owner === h.owner).grip[0], h.grip[1] - h00.find((q) => q.owner === h.owner).grip[1]));
+  const h0 = hp[mv[0] >= mv[1] ? 0 : 1], far = h0.owner.split(".")[1], ax = tg[0] - h0.grip[0], ay = tg[1] - h0.grip[1];
   globalThis.__HANDLOG = [];
   return base(ct, ax, ay).svg;
 }
@@ -65,8 +68,8 @@ function s28(t, x) {
   const pr = (px, py, h) => { const q = S.cam.project(KW.at(px, py, h)); return [q.x, q.y]; };
   const kG = HH * S.cam.project(KW.at(-2, 185)).s, kM = HH * S.cam.project(KW.at(6, 180)).s;
   const tg = clamp(PG * (u - 0.1) / 2.0, 0, PG), tm = u < 1.6 ? 0 : clamp(PM * (u - 1.6) / 0.6, 0, PM);
-  const girl = reachDraw(GIRL, reachG, "R", tg, PG, [0, 185], pr(-2, 200, 112), kG);
-  const gran = reachDraw(GRAN, reachW, "L", tm, PM, [0, 180], pr(6, 198, 110), kM);
+  const girl = reachDraw(GIRL, reachG, tg, PG, [0, 185], pr(-2, 200, 112), kG);
+  const gran = reachDraw(GRAN, reachW, tm, PM, [0, 180], pr(6, 198, 110), kM);
   return `${S.back}${girl}${gran}${S.mid}${S.front}${S.light}${LK.grade()}${LK.vignette()}${LK.grain(x.shot)}`;
 }
 
