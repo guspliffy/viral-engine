@@ -41,6 +41,7 @@ const mood = (n, x, t) => { const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t
 
 // ------------------------------------------------------------------------------------------------ shot 1
 // FIX-1 D4 (the bend read like a table): low camera, 3/4 yaw, the bend held at BEND_U of 82 deg (an arc, her head above the girl's)
+const FOOT_LIFT = 0.13;   // hh: the 0.72 bend sank her planted feet ~19 px into the floor line (limbgate FOOT_SINK)
 const LOWZ = 85, YAWOFF = 8, PITCHOFF = 0, BEND_U = 0.72;
 function draw1(t, x) {
   const th = mood(1, x, t), u = t - x.t0, e = ease(u / (x.t1 - x.t0));
@@ -52,7 +53,7 @@ function draw1(t, x) {
   const b = KC.bend(her, 1.5, { dir: 1, u: BEND_U });
   const open = u < 0.25 ? 0 : u < 0.40 ? 55 * ease((u - 0.25) / 0.15) : KC.snip(u - 1.00);
   const st = { ...b.st, face: 1, jaw: 0.35 * x.talk("L01", t), shears: { ...(b.st.shears ?? { hand: "R" }), open } };
-  const wAt = { x: wf.x, y: wf.y, k: kw, yaw: b.yaw, on: "floor" };
+  const wAt = { x: wf.x, y: wf.y - FOOT_LIFT * kw, k: kw, yaw: b.yaw, on: "floor" };
   // girl: profile, faces screen left at her, frozen, cheek left
   const gs = play(u + 0.6, STAND1), gpose = { ...gs.pose, expr: girlExpr({ state: "fear", look: 0 }, t, x, null) };
   const gAt = { x: gf.x, y: gf.y, k: kg, yaw: -90, on: "floor" };
