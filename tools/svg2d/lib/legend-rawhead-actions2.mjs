@@ -13,7 +13,7 @@
 //     The head centre sits 0.9 hh DOWN the slope of the hand line (hand line = the nosing, measured along the slope: straight down it is
 //     2.0 hh out of the 1.92 hh arm), head pitch 18 deg (nod -22), 8 deg while the scream lifts it 10 deg (expr scream). Arms bend OUT
 //     (elbow pole = sideways, ~120 deg) so both forearms lie flat along the tread, both wrists placed by gripTarget so the grip of the
-//     hand sits on the nosing (pose grip, hands x = +-0.72 hh). Hands carry one "intended" line (HAND_SIZE 0.44).
+//     hand sits on the nosing (pose grip, hands x = +-1.3 hh). Hands carry one "intended" line (HAND_SIZE 0.44).
 //     Drag: the WHOLE layer (body, arms, nightshirt) slides one tread down the slope (20 cm along, -23.6 up) in `slide` s, eased;
 //     the hands let go 0.1 s before the slide (open, 0.14 hh off the nosing) and re-grip the tread-5 nosing 0.1 s after it.
 //     A numeric `drag` freezes the pose at that progress (grip 0 while 0 < drag < 1).
@@ -33,7 +33,7 @@ const CMc = 24, RISE = 23.6, GOING = 20;
 const norm = (s) => { const py = s.pose.yaw ?? 0; return py ? { ...s, Y: s.Y + py, pose: { ...s.pose, yaw: 0 } } : s; };
 const R_ = RISE / CMc, RUN = GOING / CMc, SL = Math.hypot(R_, RUN);
 // slope unit (up the flight) and the outward normal, as (z, y) in the figure frame
-export const CLING = { R: R_, run: RUN, u: [RUN / SL, R_ / SL], n: [-R_ / SL, RUN / SL], headDown: 1.05, gripX: 0.72, pitch: Math.atan2(RUN, R_) / D2R, nod: -22, lift: 10 };
+export const CLING = { R: R_, run: RUN, u: [RUN / SL, R_ / SL], n: [-R_ / SL, RUN / SL], headDown: 0.9, gripX: 1.3, pitch: Math.atan2(RUN, R_) / D2R, nod: -22, lift: 10 };
 
 // ====================================================================================== N3 hideFace at the mouth
 export function hideFaceMouth(A, o = {}) {
@@ -60,7 +60,7 @@ const sn = (s, o) => [CLING.u[0] * s + CLING.n[0] * o, CLING.u[1] * s + CLING.n[
 export function cling(A, o = {}) {
   const P = A.P, d = A.dir;
   if (A.person.kind !== "child") throw new Error("cling: child only");
-  const dur = o.dur ?? 3.2, slideAt = o.slideAt ?? 1.2, sl = o.slide ?? 0.4, drag = o.drag ?? "auto", sc = o.scream ?? [2.0, 3.0], Y = (o.yaw ?? 35) * d, { R, run } = CLING;
+  const dur = o.dur ?? 3.2, slideAt = o.slideAt ?? 1.2, sl = o.slide ?? 0.4, drag = o.drag ?? "auto", sc = o.scream ?? [2.0, 3.0], Y = (o.yaw ?? 35) * d, { R, run } = CLING, gx = o.gripX ?? CLING.gripX;
   const uOf = (t) => (typeof drag === "number" ? drag : ease((t - slideAt) / sl));
   const gripOf = (t) => (typeof drag === "number" ? (drag > 0 && drag < 1 ? 0 : 1) : t < slideAt - 0.1 || t > slideAt + sl + 0.1 ? 1 : 0);
   const clip = { name: "cling", dur, info: { rise: R, run, cm: CMc } };
@@ -78,7 +78,7 @@ export function cling(A, o = {}) {
     const Tt = torso(p, P), g = {}, free = {};
     p.feet = { L: { ball: [0.2, p.root[1] - 2, p.root[2] - 1.2], pitch: 0, planted: false, flat: true, yaw: 0 }, R: { ball: [-0.2, p.root[1] - 2, p.root[2] - 1.2], pitch: 0, planted: false, flat: true, yaw: 0 } };
     for (const S of ["L", "R"]) {
-      const sd = sdOf(S), sh = S === "L" ? Tt.sL : Tt.sR, gp = [sd * CLING.gripX, by, bz], lift = sn(0, (1 - grip) * 0.16);
+      const sd = sdOf(S), sh = S === "L" ? Tt.sL : Tt.sR, gp = [sd * gx, by, bz], lift = sn(0, (1 - grip) * 0.16);
       g[S] = gp; free[S] = [gp[0], gp[1] + lift[1], gp[2] + lift[0]];
       const tip = free[S], pole = [sd * 1, -0.32, 0.38];   // elbow out sideways and into the stair surface (forearm on the tread); the wrist is set in drawCling (gripTarget)
       const sc2 = unit(sub(tip, sh)), D = len(sub(tip, sh));

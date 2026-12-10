@@ -17,7 +17,7 @@ let t0 = 0;
 const add = (s) => { const dur = s.clip.dur + (s.tail ?? 0.2); SHOTS.push({ ...s, at: t0, end: t0 + dur }); t0 += dur; };
 
 add({ id: "n3.child.sit.mouth", k: 88, x: 400, y: FLOOR, clip: hideFaceMouth(KIDR, { host: KIDR.sit(4.2) }), sit: true });
-const YAW = +(process.env.YAW ?? 60);
+const YAW = +(process.env.YAW ?? 30);
 const CL = { x: 640, y: 1250, k: 150 };   // figure origin = tread-5 top; k 150 px/hh (the cling cut-in is a close shot)
 add({ id: "n4.cling.auto", ...CL, clip: cling(KIDR, { yaw: YAW }), cling: true });
 for (const d of [0, 0.25, 0.5, 0.75, 1]) add({ id: `n4.cling.${d}`, ...CL, clip: cling(KIDR, { drag: d, dur: 0.4, yaw: YAW }), cling: true, tail: 0 });
