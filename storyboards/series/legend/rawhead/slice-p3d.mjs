@@ -25,14 +25,14 @@ const T26 = 78.86, T27 = 80.36, T27B = 82.40, T_END = 84.37, HH_G = 25.5;
 
 // ================================================================================================ SHOT 26
 const GR = granny("granny"), GA = actor(GR, { dir: -1 });
-const TREAD7 = [258, 62, 165.2];                       // Granny's feet on tread 7 (spec WHERE)
+const TREAD = [218, 12, 118];                          // FIX-1 p3d: Granny's feet moved DOWN from tread 7 to tread 5 (x 218, y 12), so she is close enough to read (face r 33 -> ~84 px)
 const CAM26 = (t) => RS.cam("crackUp", 0, { push: null, C: [300, 128, 15 + 2 * ease(seg(t, T26, T26 + 1.0))], yaw: -88, pitch: -64, F: 1500, cx: 1020, cy: 640 });
 const GY = 25;                                           // body screen yaw (heading ~63 world: turned to the door, soft 3/4)
 // the camera looks steeply up the flight: a stock figure cannot foreshorten, so k comes from the projected height (head at the spec face spot ~(302, 612)),
 // and the figure is rolled about its feet toward the verticals vanishing point (ROLL deg, clockwise), spec feet ~(133, 889)
-const KG = 60, ROLL = 28;
-const gOrigin = (c) => { const O = c.project(TREAD7); return { x: O.x, y: O.y, k: KG }; };
-const rot = (O, x, y) => { const a = ROLL * Math.PI / 180, dx = x - O.x, dy = y - O.y; return [O.x + dx * Math.cos(a) - dy * Math.sin(a), O.y + dx * Math.sin(a) + dy * Math.cos(a)]; };
+// k and ROLL come from the projected 140 cm vertical (head ~5.03 k above the feet): foot->head vector gives the height (k) and the clockwise roll about the feet
+const gOrigin = (c) => { const O = c.project(TREAD), H = c.project([TREAD[0], TREAD[1], TREAD[2] + 140]), dx = H.x - O.x, dy = H.y - O.y; return { x: O.x, y: O.y, k: Math.hypot(dx, dy) / 5.03, roll: Math.atan2(dx, -dy) * 180 / Math.PI }; };
+const rot = (O, x, y) => { const a = O.roll * Math.PI / 180, dx = x - O.x, dy = y - O.y; return [O.x + dx * Math.cos(a) - dy * Math.sin(a), O.y + dx * Math.sin(a) + dy * Math.cos(a)]; };
 const host = { name: "standhold", dur: 5, at: (u) => { const s = GA.stand(5).at(cl(u, 0, 4.9)); return { ...s, pose: structuredClone(s.pose), Y: GY, x: 0 }; } };
 const railTgt = (t, ctx) => ctx.toFig([0.45, 1.5, 0.35]);   // rail: out to the figure side, hip-high (the roll carries it)
 const ARM_R = armTo(GA, host, "R", PRESET.carry, { pose: "hold", holds: "brass", ramp: 0, w: () => 1, place: (u) => gOrigin(CAM26(u + T26)) });
@@ -73,8 +73,8 @@ function draw26(t, X) {
   gs += candleBrass({ id: "brass", k: at.k / HH_G, t, state: out ? "hiss" : "lean", u: out ? (t - 80.19) / 1.35 : 0, leanDeg: lean, lit: cand > 0.02 ? cand : 1, hand: hp, by: "gran.R", turn: false });
   // her candle's glow (own, see header) around the flame; gone with the flame
   const fp = { x: rot(at, ...LAST.brass.flame)[0], y: rot(at, ...LAST.brass.flame)[1] };
-  gs = `<g transform="rotate(${ROLL} ${at.x.toFixed(1)} ${at.y.toFixed(1)})">${gs}</g>`;
-  const glow = cand * (t < 80.19 ? 1 : 1 - seg(t, 80.19, 80.34)) > 0.02 ? blob(fp.x, fp.y, 220 * (0.7 + 0.3 * cand), LK.M.glowCandle, cand, 31) : "";
+  gs = `<g transform="rotate(${at.roll.toFixed(2)} ${at.x.toFixed(1)} ${at.y.toFixed(1)})">${gs}</g>`;
+  const glow = cand * (t < 80.19 ? 1 : 1 - seg(t, 80.19, 80.34)) > 0.02 ? blob(fp.x, fp.y, 220 * (0.7 + 0.3 * cand) * Math.max(1, at.k / 60), LK.M.glowCandle, cand, 31) : "";
   const fglow = fire > 0.02 ? blob(c.project([250, 30, 30]).x, c.project([250, 30, 30]).y, 260, LK.M.glowFire, fire, 17) : "";
   X.face(f.box ? (f.box[0] + f.box[2]) / 2 : 476, f.box ? (f.box[1] + f.box[3]) / 2 : 1481, f.box ? (f.box[2] - f.box[0]) / 2 : 235);
   return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${f.fog}${gs}${r.front}${f.svg}${glow}${fglow}${LK.grade()}${LK.vignette()}${LK.grain(26 + Math.round(t * 30))}`;
