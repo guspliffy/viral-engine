@@ -12,6 +12,8 @@
 //   o.threat -3.. -1..1 sets LK.mood(o.threat) (the state: HOME -.5 warm, BLUE .9).      o.pendant 0..1 the lamp level (default: pendantFade(t, o.pull) when o.pull is a time, else 1).
 //   o.bar    0..1: 0 = the 6 x 4 x 120 bar leans against the wall E of the door (rot 78), 1 = across both leaves at h 95 (default 1). Seen flat to the camera (the prop sprite), fine for yaw -90 +- 20.
 //   o.slam   seconds since the door slammed (null = none, default): for frames 0, 1, 2 after it the two sliding leaves (frame, paper, lattice and the S.paper redraw) shift +6, -4, +2 px x k (k = px per cm at the door); nothing else moves.
+//   o.receiver "hung" (default) | "ear" | "off" (the handset lifted: empty cradle + the cord end hanging, anchor at.phoneCord; for shot 19).   o.cordLen cm (default 0): the pendant pull cord is that much longer (anchor at.pullEnd = the bead; the pull cord is 78 cm below the fixing by default, h 184).
+//   gapSliver({ part: "hard" | "spill" | "all" (default) }): "hard" = slit, sill lines, candy: draw it UNDER the people (after S.back / S.paper); "spill" = the cold fan on the floor, may stay over the people.
 //   o.glow   0..1: the paper warm -> doorGlow (blue field, cold spill on the floor, tube-lit gap). Default 0.      o.cord 0..1 the pull cord is pulled (shot 29, default 0).
 //   o.split  a depth in cm: set parts nearer than this go to S.mid (drawn AFTER the people); default none.
 //   Returns { back, mid, front, paper, light, at, cam, k, view, name }:
@@ -119,11 +121,12 @@ function box(x0, x1, y0, y1, h0, h1, base, o = {}) {
 }
 
 // a flat sprite (KP.prop) standing on a vertical wall / cabinet front: the screen x axis follows the plane's direction (axis = a 3D unit vector along the wall)
-function sprite(kind, P3, axis, st, t = 0) {
+function sprite(kind, P3, axis, st, t = 0, wrap = null) {
   const q = pr(P3); if (CAM.depth(P3) < 25) return "";
   const q2 = pr([P3[0] + axis[0], P3[1] + axis[1], P3[2] + axis[2]]), k = q.s;
   const c1x = (q2.x - q.x) / k, c1y = (q2.y - q.y) / k;
-  const inner = KP.prop(kind, 0, 0, k, st, t);
+  let inner = KP.prop(kind, 0, 0, k, st, t);
+  if (wrap) inner = wrap(inner, k);
   return axis ? `<g transform="matrix(${n(c1x)} ${n(c1y)} 0 1 ${n(q.x)} ${n(q.y)})">${inner}</g>` : KP.prop(kind, q.x, q.y, k, st, t);
 }
 const flatSprite = (kind, P3, st, t = 0) => { const q = pr(P3); return CAM.depth(P3) < 25 ? "" : KP.prop(kind, q.x, q.y, q.s, st, t); };
@@ -250,6 +253,18 @@ function wallShoji(u0, u1, h0, h1, leaves, rows, seed) {
   return s;
 }
 
+// o.receiver "off": the handset is lifted away (the board draws it in her hand): keep the doily, the body, the dial and the pencil, cut the handset + its cord loops, draw the empty cradle prongs
+// and the cord end hanging down over the shelf edge (its free end at local (-17, 28) cm from the phone origin: S.at.phoneCord). Local px, origin = the doily centre, y down.
+function emptyCradle(inner, k) {
+  const id = LK.uid("rc"), r = (a, b, c, d) => `<rect x="${n(a * k)}" y="${n(b * k)}" width="${n((c - a) * k)}" height="${n((d - b) * k)}"/>`;
+  const bl = mix(M.board, INK, 0.55), blL = mix(bl, M.plaster, 0.22), P = (a, b) => `${n(a * k)},${n(b * k)}`;
+  const cord = `M${P(-10, -4)}C${P(-15, 0)} ${P(-11, 10)} ${P(-14, 18)}S${P(-19, 24)} ${P(-17, 28)}`;
+  let s = `<clipPath id="${id}">${r(-18, -3.8, 18, 4)}${r(-11.5, -13.7, 11.5, -3.8)}${r(11.5, -6, 26, 18)}</clipPath><g clip-path="url(#${id})">${inner}</g>`;
+  for (const sx of [-1, 1]) s += `<path d="M${P(sx * 6.4, -13.5)}L${P(sx * 5.4, -17)}L${P(sx * 4.2, -17)}L${P(sx * 4.6, -13.5)}Z" fill="${bl}" stroke="${INK}" stroke-width="${n(Math.max(0.8, k * 0.15))}"/>`;
+  s += `<path d="${cord}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.4, k * 0.7))}" stroke-linecap="round"/><path d="${cord}" fill="none" stroke="${blL}" stroke-width="${n(Math.max(0.8, k * 0.3))}" stroke-linecap="round"/>`;
+  return s;
+}
+
 // ---------------------------------------------------------------- furniture + props
 function furniture(seed, o) {
   const { X0, X1, STEP } = P0;
@@ -259,7 +274,7 @@ function furniture(seed, o) {
   add(2, CAM.depth([7420, 4520, 0]), flatSprite("sandals", [7430, 4525, 0], { sq: 0.4, rot: 8 }));
   add(2, CAM.depth([7690, 4540, 0]), flatSprite("sandals", [7690, 4545, 0], { sq: 0.4, rot: -6, swap: true }));
   // phone corner (E wall): a small wall shelf, the black dial phone on its doily, the calendar above, the pencil on its string
-  add(2, CAM.depth([7790, 4680, 95]), box(7765, 7800, 4655, 4705, 92, 95, M.wood) + sprite("blackPhone", P0.PHONE, [0, 1, 0], { receiver: "hung", pencil: "hang" }, 0));
+  add(2, CAM.depth([7790, 4680, 95]), box(7765, 7800, 4655, 4705, 92, 95, M.wood) + sprite("blackPhone", P0.PHONE, [0, 1, 0], { receiver: o.receiver === "ear" ? "ear" : "hung", pencil: "hang" }, 0, o.receiver === "off" ? emptyCradle : null));
   add(2, CAM.depth([7798, 4680, 150]), sprite("calendar", [7798, 4680, 175], [0, 1, 0], {}));
   // tansu (W wall): 90 x 45 x 110, 4 drawers, iron handles, dark red wood; a white vase 30 cm with 2 camellias on it; a hanging scroll above
   const TY0 = 4650, TY1 = 4740, TH0 = STEP, TH1 = STEP + 110, tcol = mix(M.wood, M.red, 0.35);
@@ -294,7 +309,12 @@ function furniture(seed, o) {
   add(2, CAM.depth([7765, 5010, 50]), bk);
   // the pendant lamp on its cord (sprite: origin = the ceiling fixing), pull cord
   const pq = pr(P0.PEND);
-  add(3, CAM.depth(P0.PEND) - 1, CAM.depth(P0.PEND) < 25 ? "" : KP.prop("pendant", pq.x, pq.y, pq.s, { level: PL, pull: o.cord || 0, pool: false }, 0));
+  let pend = CAM.depth(P0.PEND) < 25 ? "" : KP.prop("pendant", pq.x, pq.y, pq.s, { level: PL, pull: o.cord || 0, pool: false }, 0);
+  if (pend && (o.cordLen || 0) > 0) {   // a longer pull cord: the sprite's cord ends 78 cm below the fixing; continue it o.cordLen cm further, a new bead at the end (the sprite's bead stays as a knot)
+    const k = pq.s, e0 = 78 + 6 * (o.cord || 0), x2 = pq.x + 2 * k, y0 = pq.y + e0 * k, y1 = pq.y + (e0 + o.cordLen) * k;
+    pend += `<path d="M${n(x2)},${n(y0)}L${n(x2)},${n(y1)}" stroke="${mix(M.paper, M.board, 0.4)}" stroke-width="${n(Math.max(1, k * 0.25))}"/><ellipse cx="${n(x2)}" cy="${n(y1 + k * 1.2)}" rx="${n(0.8 * k)}" ry="${n(1.4 * k)}" fill="${M.wood}" stroke="${INK}" stroke-width="${n(Math.max(0.8, k * 0.15))}"/>`;
+  }
+  add(3, CAM.depth(P0.PEND) - 1, pend);
 }
 
 // ---------------------------------------------------------------- light layer (screen): painted pools, no gradients
@@ -322,6 +342,7 @@ function lightLayer(seed) {
 const SPOTS = (o) => ({
   girl: P0.SPOT.girl, girlFace: [7600, 4520, 105], grandmother: P0.SPOT.grandmother, grandPhone: P0.SPOT.grandPhone, phone: P0.PHONE, pendant: [7600, 4650, 226],
   doorL: [7555, 4400, 90], doorR: [7645, 4400, 90], doorTop: [7600, 4400, DR.h], sill: [7600, 4400, 0], gap: [7600, 4400, 1.25], paperTop: [7600, 4400, DR.pt], paperBot: [7600, 4400, DR.pb],
+  pullEnd: [7602, 4650, 262 - 78 - (o.cordLen || 0) - 6 * (o.cord || 0)], phoneCord: [7783, 4663, 95 - 28],
   bar: [lerp(P0.BAR_LEAN[0], P0.BAR_ACROSS[0], o.bar ?? 1), lerp(P0.BAR_LEAN[1], P0.BAR_ACROSS[1], o.bar ?? 1), lerp(P0.BAR_LEAN[2], P0.BAR_ACROSS[2], o.bar ?? 1)], tansu: [7322, 4720, 35], getabako: [7332, 4485, 0],
 });
 export function anchorsOf(view, o = {}) {
@@ -365,27 +386,28 @@ export function paperShadow(pts, o = {}) {
 
 // ---------------------------------------------------------------- gapSliver: H-GAP, the 2.5 cm gap with ONE candy and the outside light
 export function gapSliver(o = {}) {
+  const part = o.part || "all";   // "hard" = slit + sill lines + candy (draw UNDER the people, right after S.back / S.paper), "spill" = the cold fan on the floor (screen, over the people is fine), "all" (default) = both, as before
   const S = o.S, cam = o.cam || (S && S.cam) || KW.camera(typeof o.view === "string" ? KW.view(o.view) : (o.view || KW.view("H-GAP"))), Y = P0.YF, hb = DR.gap, g = o.glow ?? (S ? S.GL : 0);
   const pj = (x, y, h) => cam.project([x, y, h]), a = pj(DR.x0, Y, 0), b = pj(DR.x1, Y, hb), a2 = pj(DR.x0, Y, hb), b2 = pj(DR.x1, Y, 0), s0 = pj(7600, Y, hb / 2).s;
   const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), yT = Math.min(a2.y, b.y), yB = Math.max(a.y, b2.y);
   const id = LK.uid("gs"), cold = mix(E.tubePool, E.tube, 0.45 + 0.2 * g), ground = mix(mix(M.roadLit, M.road, 0.5), E.tubePool, 0.55);
-  let s = `<clipPath id="${id}"><rect x="${n(x0)}" y="${n(yT)}" width="${n(x1 - x0)}" height="${n(yB - yT)}"/></clipPath><g clip-path="url(#${id})">`;
+  let H = `<clipPath id="${id}"><rect x="${n(x0)}" y="${n(yT)}" width="${n(x1 - x0)}" height="${n(yB - yT)}"/></clipPath><g clip-path="url(#${id})">`;
   // outside: the lit lane ground (a band, pebbles) under a bright slit; the dark under-rail edge on top
-  s += `<rect x="${n(x0)}" y="${n(yT)}" width="${n(x1 - x0)}" height="${n(yB - yT)}" fill="${cold}"/>`;
-  s += `<rect x="${n(x0)}" y="${n(yT + (yB - yT) * 0.58)}" width="${n(x1 - x0)}" height="${n((yB - yT) * 0.42)}" fill="${ground}" opacity=".85"/>`;
-  for (let i = 0; i < 70; i++) { const px = lerp(x0, x1, hash(900 + i * 3.3)), py = lerp(yT + (yB - yT) * 0.6, yB - 1, hash(901 + i * 5.1)), r = Math.max(1, s0 * (0.12 + hash(902 + i) * 0.22)); s += `<ellipse cx="${n(px)}" cy="${n(py)}" rx="${n(r)}" ry="${n(r * 0.5)}" fill="${i % 2 ? mix(ground, E.tube, 0.45) : mix(ground, M.tree, 0.5)}" opacity=".7"/>`; }
-  s += `<rect x="${n(x0)}" y="${n(yT)}" width="${n(x1 - x0)}" height="${n(Math.max(2, (yB - yT) * 0.1))}" fill="${mix(M.board, INK, 0.5)}" opacity=".75"/></g>`;
+  H += `<rect x="${n(x0)}" y="${n(yT)}" width="${n(x1 - x0)}" height="${n(yB - yT)}" fill="${cold}"/>`;
+  H += `<rect x="${n(x0)}" y="${n(yT + (yB - yT) * 0.58)}" width="${n(x1 - x0)}" height="${n((yB - yT) * 0.42)}" fill="${ground}" opacity=".85"/>`;
+  for (let i = 0; i < 70; i++) { const px = lerp(x0, x1, hash(900 + i * 3.3)), py = lerp(yT + (yB - yT) * 0.6, yB - 1, hash(901 + i * 5.1)), r = Math.max(1, s0 * (0.12 + hash(902 + i) * 0.22)); H += `<ellipse cx="${n(px)}" cy="${n(py)}" rx="${n(r)}" ry="${n(r * 0.5)}" fill="${i % 2 ? mix(ground, E.tube, 0.45) : mix(ground, M.tree, 0.5)}" opacity=".7"/>`; }
+  H += `<rect x="${n(x0)}" y="${n(yT)}" width="${n(x1 - x0)}" height="${n(Math.max(2, (yB - yT) * 0.1))}" fill="${mix(M.board, INK, 0.5)}" opacity=".75"/></g>`;
   // the sill edge (wood) under the slit + the dark rail above: ink lines
-  s += `<path d="M${n(x0)},${n(yB)}L${n(x1)},${n(yB)}" stroke="${INK}" stroke-width="${n(Math.max(1.2, s0 * 0.12))}" opacity=".8"/><path d="M${n(x0)},${n(yT)}L${n(x1)},${n(yT)}" stroke="${INK}" stroke-width="${n(Math.max(1.2, s0 * 0.12))}" opacity=".8"/>`;
+  H += `<path d="M${n(x0)},${n(yB)}L${n(x1)},${n(yB)}" stroke="${INK}" stroke-width="${n(Math.max(1.2, s0 * 0.12))}" opacity=".8"/><path d="M${n(x0)},${n(yT)}L${n(x1)},${n(yT)}" stroke="${INK}" stroke-width="${n(Math.max(1.2, s0 * 0.12))}" opacity=".8"/>`;
   // the cold fan of light spilling over the sill onto the genkan floor (screen, hard-cut trapezoids)
   const fan = (len, w, al) => { const q = [pj(DR.x0 + 20, Y, 0), pj(DR.x1 - 20, Y, 0), pj(DR.x1 - 20 + w, Y + len, 0), pj(DR.x0 + 20 - w, Y + len, 0)]; return cam.depth([7600, Y + len, 0]) < 20 ? "" : `<path d="${D(q.map((p) => [p.x, p.y]))}" fill="${E.tubePool}" opacity="${al}" style="mix-blend-mode:screen"/>`; };
-  s += fan(30, 46, 0.16) + fan(15, 24, 0.24);
+  const spill = fan(30, 46, 0.16) + fan(15, 24, 0.24);
   // ONE candy: bekko-ame disc standing in the gap (Ø 2.2 cm = 34 px at k 15.6), dark rim, wet gloss, a warm rim light
   const u = clamp(o.candy ?? 1), cx = (o.x ?? 7596) + (1 - u) * 16, c = pj(cx, Y, hb / 2), r = 1.1 * c.s;
   if (u > 0.01) {
-    s += `<ellipse cx="${n(c.x + r * 0.15)}" cy="${n(c.y + r * 0.98)}" rx="${n(r * 1.05)}" ry="${n(r * 0.22)}" fill="${E.shadowGround}" opacity=".55"/>`;
-    s += KP.prop("candy", c.x, c.y, c.s, { rot: 90, wet: 1, lit: 0.6, sq: 0.1, spin: 20, seed: 4 }, 0);
+    H += `<ellipse cx="${n(c.x + r * 0.15)}" cy="${n(c.y + r * 0.98)}" rx="${n(r * 1.05)}" ry="${n(r * 0.22)}" fill="${E.shadowGround}" opacity=".55"/>`;
+    H += KP.prop("candy", c.x, c.y, c.s, { rot: 90, wet: 1, lit: 0.6, sq: 0.1, spin: 20, seed: 4 }, 0);
   }
-  return s;
+  return (part === "spill" ? "" : H) + (part === "hard" ? "" : spill);
 }
 
