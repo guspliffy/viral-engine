@@ -72,6 +72,7 @@ function sky(t) {
   // a pale haze band low on the horizon, strongest under the moon
   const mq = KW.moonAt(CAM, NIGHT), hz = mix(M.sky2, M.skyHaze, 0.75);
   for (let j = 0; j < 3; j++) { const y0 = hy - (230 - j * 70) * clamp(F / 1500, 0.5, 2.5), d = [[-60, y0 + jit(j * 7, 12)]]; for (let i = 1; i <= 8; i++) d.push([i * 135 - 60, y0 + jit(j * 31 + i, 22) - 18 * Math.sin(i * 0.8)]); d.push([1140, hy + 40], [-60, hy + 40]); s += `<path d="${blob(d, 0.35)}" fill="${hz}" opacity="${n(0.06 + j * 0.04 + (j > 1 ? 0.0 : 0))}"/>`; }
+  if (VNAME === "R-CRACKTELE") { const gh = LK.uid("hz"); s += `<defs><linearGradient id="${gh}" x1="0" y1="300" x2="0" y2="900" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${mix(M.sky2, M.skyHaze, 0.5)}" stop-opacity="0"/><stop offset=".4" stop-color="${mix(M.sky2, M.skyHaze, 0.5)}" stop-opacity=".85"/><stop offset=".7" stop-color="${mix(M.sky2, M.skyHaze, 0.5)}" stop-opacity=".85"/><stop offset="1" stop-color="${mix(M.sky2, M.skyHaze, 0.5)}" stop-opacity="0"/></linearGradient></defs><rect x="0" y="300" width="${W}" height="600" fill="url(#${gh})"/>`; }
   // painted streak clouds, one every 14 degrees of azimuth
   for (let i = 0; i < 26; i++) {
     const az = i * 14 + jit(i, 5), el = 6 + 52 * hash(i + 40) ** 1.2, q = dirPt(az, el); if (!q.ok || q.x < -500 || q.x > W + 500) continue;
@@ -131,13 +132,14 @@ const STALKS = (() => { const out = []; for (let gx = -2000; gx <= 2000; gx += 3
   if (R < 790 || R > 1750 || (y > 1000 && Math.abs(x - pathX(y)) < 120) || Math.hypot(x - BAO.x, y - BAO.y) < 330) continue; out.push([x, y, i]); } return out; })();
 function milletOne(x, y, g, h, lean, i, z, b, tp) {     // one broad-leaved plant: stalk >= 6 px, 3-4 leaves 40-60 x 5 cm, panicle 28-36 x 9 cm, 10-14 grain dabs in 2 tones, tip drooping 15 degrees
   const ms = mSide(), col = fade(mix(M.millet, M.milletT, 0.25 * hash(i + 8)), z), dk = mix(col, M.yardShadow, 0.35), lt = mix(col, M.moonPool, 0.22), s = b.s;
-  const sw = Math.max(6, 4 * s), mx = (b.x + tp.x) / 2; let sv = `<path d="M${n(b.x)},${n(b.y)} Q${n(mx)},${n((b.y + tp.y) / 2)} ${n(tp.x)},${n(tp.y)}" fill="none" stroke="${dk}" stroke-width="${n(sw)}" stroke-linecap="round"/><path d="M${n(b.x + ms * sw * 0.2)},${n(b.y)} Q${n(mx + ms * sw * 0.2)},${n((b.y + tp.y) / 2)} ${n(tp.x + ms * sw * 0.2)},${n(tp.y)}" fill="none" stroke="${lt}" stroke-width="${n(sw * 0.35)}" stroke-linecap="round" opacity=".8"/>`;
-  const nl = 3 + (hash(i + 21) > 0.5 ? 1 : 0);
+  const TL = VNAME === "R-CRACKTELE", sw = TL ? 30 : Math.max(6, 4 * s), mx = (b.x + tp.x) / 2; let sv = `<path d="M${n(b.x)},${n(b.y)} Q${n(mx)},${n((b.y + tp.y) / 2)} ${n(tp.x)},${n(tp.y)}" fill="none" stroke="${dk}" stroke-width="${n(sw)}" stroke-linecap="round"/><path d="M${n(b.x + ms * sw * 0.2)},${n(b.y)} Q${n(mx + ms * sw * 0.2)},${n((b.y + tp.y) / 2)} ${n(tp.x + ms * sw * 0.2)},${n(tp.y)}" fill="none" stroke="${lt}" stroke-width="${n(sw * 0.35)}" stroke-linecap="round" opacity=".8"/>`;
+  const nl = TL ? 2 : 3 + (hash(i + 21) > 0.5 ? 1 : 0);
   for (let j = 0; j < nl; j++) { const u = 0.22 + 0.17 * j, side = (j + i) % 2 ? 1 : -1, ly = lerp(b.y, tp.y, u), lx = lerp(b.x, tp.x, u), L = (40 + 20 * hash(i + 30 + j)) * s, wd = Math.max(3, 5 * s);
     sv += `<path d="M${n(lx)},${n(ly)} Q${n(lx + side * L * 0.55)},${n(ly - L * 0.42)} ${n(lx + side * L)},${n(ly + L * 0.12)} Q${n(lx + side * L * 0.5)},${n(ly - L * 0.28 + wd)} ${n(lx)},${n(ly + wd * 0.5)}Z" fill="${j % 2 ? col : lt}" stroke="${dk}" stroke-width="1"/>`; }
   const pl = (28 + 8 * hash(i + 9)) * s, pw = Math.max(7, 9 * s), dx = Math.sin(dr(15)) * pl, tx = tp.x + dx, ty = tp.y - pl * Math.cos(dr(15)), hc = fade(M.milletHead, z, 0.3), hd = M.milletHeadT;
   sv += `<path d="M${n(tp.x)},${n(tp.y + pl * 0.08)} Q${n(tp.x - pw * 0.7 + dx * 0.3)},${n(tp.y - pl * 0.5)} ${n(tx)},${n(ty)} Q${n(tp.x + pw * 0.8 + dx * 0.4)},${n(tp.y - pl * 0.45)} ${n(tp.x)},${n(tp.y + pl * 0.08)}Z" fill="${hc}" stroke="${hd}" stroke-width="1"/>`;
-  const ng = 10 + Math.floor(5 * hash(i + 40)); for (let k = 0; k < ng; k++) { const u = (k + 0.5) / ng, ax = tp.x + dx * u * u + (k % 2 ? 1 : -1) * pw * 0.28 * Math.sin(u * 3.1), ay = tp.y - pl * u * 0.92; sv += `<ellipse cx="${n(ax)}" cy="${n(ay)}" rx="${n(Math.max(1.6, pw * 0.16))}" ry="${n(Math.max(1.3, pw * 0.12))}" fill="${k % 2 ? hd : mix(hc, "#fff6d0", 0.35)}"/>`; }
+  sv += `<path d="M${n(tp.x + ms * pw * 0.1)},${n(tp.y + pl * 0.05)} Q${n(tp.x + ms * pw * 0.9 + dx * 0.4)},${n(tp.y - pl * 0.5)} ${n(tx)},${n(ty)} Q${n(tp.x + ms * pw * 0.3 + dx * 0.3)},${n(tp.y - pl * 0.5)} ${n(tp.x + ms * pw * 0.1)},${n(tp.y + pl * 0.05)}Z" fill="${mix(hc, "#fff6d0", 0.4)}" opacity=".75"/><path d="M${n(tp.x - ms * pw * 0.1)},${n(tp.y + pl * 0.05)} Q${n(tp.x - ms * pw * 0.8 + dx * 0.3)},${n(tp.y - pl * 0.5)} ${n(tx)},${n(ty)} Q${n(tp.x - ms * pw * 0.2 + dx * 0.3)},${n(tp.y - pl * 0.5)} ${n(tp.x - ms * pw * 0.1)},${n(tp.y + pl * 0.05)}Z" fill="${mix(hc, M.yardShadow, 0.4)}" opacity=".7"/>`;
+  const ng = TL ? 30 + Math.floor(11 * hash(i + 40)) : 10 + Math.floor(5 * hash(i + 40)); for (let k = 0; k < ng; k++) { const u = (k + 0.5) / ng, ax = tp.x + dx * u * u + (k % 2 ? 1 : -1) * pw * 0.28 * Math.sin(u * 3.1), ay = tp.y - pl * u * 0.92; sv += `<ellipse cx="${n(ax)}" cy="${n(ay)}" rx="${n(Math.max(1.6, pw * 0.16))}" ry="${n(Math.max(1.3, pw * 0.12))}" fill="${k % 2 ? hd : mix(hc, "#fff6d0", 0.35)}"/>`; }
   return sv;
 }
 function milletStalks() {
@@ -146,7 +148,7 @@ function milletStalks() {
     const z = dep(x, y, 0); if (z < 140 || z > 5200) continue;
     const g = G(x, y), h = 170 + 60 * hash(i + 3), lean = jit(i + 5, 16), b = CAM.project([x, y, g]), tp = CAM.project([x + lean, y, g + h]);
     if (b.x < -80 || b.x > W + 80 || tp.y > H + 40 || b.y < -60) continue;
-    if (Math.hypot(x, y - 350) < 885) { add(z, milletOne(x, y, g, h, lean, i, z, b, tp)); continue; }       // the nearest 2 rows: individuals
+    if (Math.hypot(x, y - 350) < 885 || VNAME === "R-CRACKTELE") { add(z, milletOne(x, y, g, h, lean, i, z, b, tp)); continue; }       // the nearest 2 rows: individuals
     const sw = Math.max(BIG6() ? 3 : 2, 3.4 * b.s), col = fade(mix(M.millet, M.millet === mc ? M.milletT : M.millet, 0.2 * hash(i + 8)), z), mx = (b.x + tp.x) / 2 + lean * 0.3 * b.s;
     let sv = `<path d="M${n(b.x)},${n(b.y)} Q${n(mx)},${n((b.y + tp.y) / 2)} ${n(tp.x)},${n(tp.y)}" fill="none" stroke="${col}" stroke-width="${n(sw)}" stroke-linecap="round"/>`;
     const lb = h * 0.55 * b.s; let lv = "";
@@ -356,7 +358,8 @@ function house(o) {
       for (const [ex, ey] of [[s0.x, s0.y + 7 * s0.s], [s1.x, s1.y + 7 * s1.s]]) sv += `<ellipse cx="${n(ex)}" cy="${n(ey)}" rx="${n(ry * 0.55)}" ry="${n(ry)}" fill="${M.woodL}" stroke="${LK.INK}" stroke-width="1" opacity=".9"/><ellipse cx="${n(ex)}" cy="${n(ey)}" rx="${n(ry * 0.25)}" ry="${n(ry * 0.5)}" fill="none" stroke="${M.woodT}" stroke-width="1"/>`; } }
   // the underside of the eave (camera below 175) then the cone
   const e = H0.eaveR, eh = H0.eaveH, ap = [0, 0, H0.apex], allR = []; for (let i = 0; i < N; i++) { const P = wp(i * 360 / N, eh, e); if (CAM.depth(P) > 14) allR.push(pr(P)); } if (CAM.depth(ap) > 14) allR.push(pr(ap));
-  if (allR.length > 3) {
+  const underEave = Math.hypot(CAM.C[0], CAM.C[1]) < e + 20 && CAM.C[2] < H0.apex;      // camera standing under / inside the eave: the roof hull blows up into a flat block (Y-BEHIND3), skip it
+  if (allR.length > 3 && !underEave) {
     const hr = hull(allR), dR = D(hr); sv += `<path d="${dR}" fill="${M.thatchT}"/>`; let th = "";
     for (let ring = 0; ring < 2; ring++) for (let i = 0; i < N; i++) {
       const a0 = i * 360 / N, a1 = a0 + 360 / N, am = dr(a0 + 180 / N), hA = ring ? 308 : eh, hB = ring ? H0.apex : 308, rA = ring ? e * 0.5 : e, rB = ring ? 0 : e * 0.5, pm = wp(a0 + 180 / N, (hA + hB) / 2, (rA + rB) / 2), nrm = [Math.cos(am) * 265, Math.sin(am) * 265, 290 * 1];
