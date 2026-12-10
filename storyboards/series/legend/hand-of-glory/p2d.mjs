@@ -22,7 +22,7 @@ const homeOf = (C, s) => [C.x + (s[0] - 540) / C.z, C.y + (s[1] - 960) / C.z];
 const girl = makeStock("child", { owner: "girl", head: "long", hair: "plait", face: "freckles", garment: "nightshawl", palette: "cream" });
 const father = makeStock("man", { owner: "father", head: "round", hair: "nightcap", face: "beard", garment: "nightshirt", palette: "linen" });
 const F = actor(father, { dir: -1 }), FSIT = F.sit(74.60);            // R7: tc = t + 1.65
-const G3 = actor(girl, { dir: -1 }), GREACH = G3.reach(30), G_TC = 1.2; // shot 20: held reach at its peak, tc fixed (R4b / R18)
+const G3 = actor(girl, { dir: -1 }), GREACH = G3.reach(30), G_TC = 0.7; // shot 20: held reach at its peak, tc fixed (R4b / R18)
 
 const LOGS = ["__ARMLOG", "__LEGLOG", "__HANDLOG", "__HEADLOG", "__FOOTLOG", "__PROPLOG", "__SURFLOG"];
 function probe(person, pose, at) {   // a dry draw: head centre (screen); logs put back so the gates see every limb once
@@ -35,18 +35,23 @@ const gripOf = (P, pose, at, S) => { const q = P.def.pose ? P.def.pose(pose, at)
   const a = Math.atan2(wr[1] - el[1], wr[0] - el[0]), L = P.fig.P.hand * at.k * 0.74; return [wr[0] + Math.cos(a) * 0.5 * L, wr[1] + Math.sin(a) * 0.5 * L]; };
 
 // ---- the shared flight run (19 up, 21A down): sx given, sy = feet on the treads + run bob, C follows
-const stairs = (t, t0, sx, th) => {
-  const sy = 1700 - 105 * (Math.floor((sx + 100) / 140) + 1) - 12 * Math.abs(Math.sin(2 * Math.PI * (t - t0) / 0.37));
-  const C = { z: 1.0, x: sx + 100, y: sy - 500 };
+// FIX-1 (Sol 19): the camera pans SLOWER than she runs (cx = camera's own flight x), so the shadow travels across the wall in scene
+// coordinates and up / down the incline instead of sitting still on screen.
+const stairY = (sx) => 1700 - 105 * (Math.floor((sx + 100) / 140) + 1);
+const stairs = (t, t0, sx, cx, th) => {
+  const sy = stairY(sx) - 12 * Math.abs(Math.sin(2 * Math.PI * (t - t0) / 0.37));
+  const C = { z: 1.0, x: cx + 100, y: stairY(cx) - 500 };
   LK.mood(th); resetIds();
   const S = HOUSE.stairsSide(LK, C, { light: { hand: 1 }, shadow: { x: sx, y: sy, h: 1100 } });
   return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(19);
 };
+const RUN_DN = (1300 - 300) / 1.9;   // down-run speed (px/s), one continuous run from 20b (55.60) through 21A (57.50)
+const sxDown = (t) => 1300 - RUN_DN * (t - 55.60);
 
 // ------------------------------------------------------------------------------------------------ shot 19
 function draw19(t, x) {
   const sx = lerp(200, 1300, clamp((t - 50.50) / 1.20));   // linear 50.50-51.70, then she stays at the top
-  return stairs(t, 50.50, sx, moodFor("19").th);
+  return stairs(t, 50.50, sx, lerp(500, 1100, clamp((t - 50.50) / 1.40)), moodFor("19").th);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 20
@@ -57,7 +62,7 @@ let GX = null, GY = null;
 function girlSolved(A) {
   if (GX != null) return;
   const s = play(G_TC, GREACH), pose = { ...s.pose, expr: "wide" };
-  const tgt = [A.head[0] + 0.15 * 183, A.head[1] + 0.85 * 183];
+  const tgt = [A.head[0] + 0.6 * 183, A.head[1] + 0.85 * 183];   // FIX-1 (Sol 10): his OUTER shoulder cap, clear of the beard
   const at = { ...place(C0, [540, FLOOR_Y], 1, KG), yaw: s.yaw, on: "floor" };
   const g = gripOf(girl, pose, at, "R");
   GX = 540 + (tgt[0] - g[0]); GY = FLOOR_Y + (tgt[1] - g[1]);   // y solved too: spec floor 1640 puts the mitten 22 px high (CHECK +-10); feet stay off frame
@@ -65,8 +70,8 @@ function girlSolved(A) {
 function draw20(t, x) {
   const th = moodFor("20").th, inA = t < 53.70;
   LK.mood(th);
-  const C = inA ? camBeats(t, [[51.90, { z: 1.38, x: 780, y: 850 }], [53.70, { z: 1.42, x: 780, y: 850 }]])
-                : camBeats(t, [[53.70, { z: 1.42, x: 780, y: 850 }], [55.60, { z: 1.45, x: 780, y: 850 }]]);
+  const C = inA ? camBeats(t, [[51.90, { z: 1.38, x: 780, y: 740 }], [53.70, { z: 1.42, x: 780, y: 740 }]])
+                : camBeats(t, [[53.70, { z: 1.42, x: 780, y: 740 }], [55.60, { z: 1.45, x: 780, y: 740 }]]);
   resetIds(); stockReset();
   const S = HOUSE.chair(LK, C, { light: { spread: 1 } }), A = S.A;
   girlSolved(A);
@@ -76,13 +81,13 @@ function draw20(t, x) {
   const tiltAt = (tt) => (tt < 53.70 ? (tt >= 52.00 ? 10 * Math.sin(2 * Math.PI * 3 * (tt - 52.00)) : 0)
                                       : 8 * Math.sin(2 * Math.PI * 2.5 * (tt - 53.70)) * (1 - E((tt - 53.70) / 1.6)));
   const tilt = tiltAt(t);
-  const fpose = { ...fs.pose, head: { ...(fs.pose.head ?? {}), nod: 20 * sit, tilt }, tail: 1.4 * tiltAt(t - 0.10), expr: { state: "calm", blink: 1, talk: 0.12 } };
+  const fpose = { ...fs.pose, head: { ...(fs.pose.head ?? {}), nod: 20 * sit, tilt }, tail: 1.4 * tiltAt(t - 0.10), expr: { state: "calm", blink: 1, talk: 0 } };   // FIX-1 (Sol 6): no sleeping O
   const fat = { ...place(C, floorHome, 1, kh), yaw: fs.yaw, on: "floor" };
   logSurface({ id: "floor", a: [0, fat.y], b: [1080, fat.y] });
   const fh = probe(father, fpose, fat).head; x.face(fh[0], fh[1], 60);
   // girl held right of the chair: reach at tc 1.2 fixed, floor y 1640 (feet off frame), shake glide in A 52.00-53.60
   const gs = play(G_TC, GREACH);
-  const face = inA ? (x.talk("L18", t) >= 0.15 ? "shout" : "wide") : "shout";
+  const face = inA && x.talk("L18", t) >= 0.15 ? "shout" : { state: "stern" };   // shout shape only while L18 is spoken, then a closed tense mouth (FIX-1, Sol 5)
   const gp = { ...gs.pose, expr: face };
   const shake = inA && t >= 52.00 && t <= 53.60 ? 6 * Math.sin(2 * Math.PI * 5 * (t - 52.00)) : 0;
   const gat0 = place(C, [GX, GY], 1, KG), gat = { ...gat0, x: gat0.x + shake, yaw: gs.yaw, on: "floor" };
@@ -94,14 +99,15 @@ function draw20(t, x) {
 function draw20b(t, x) {
   LK.mood(moodFor("20b").th); resetIds();
   const C = camBeats(t, [[55.60, { z: 1.2, x: 1100, y: 900 }], [56.80, { z: 1.25, x: 1100, y: 860 }]]);
-  const S = HOUSE.stairsSide(LK, C, { light: { spread: E((t - 55.60) / 1.2) } });
+  const sx = sxDown(t), sy = stairY(sx) - 12 * Math.abs(Math.sin(2 * Math.PI * (t - 55.60) / 0.37));   // her shadow runs DOWN the wall through the beat
+  const S = HOUSE.stairsSide(LK, C, { light: { spread: E((t - 55.60) / 1.2) }, shadow: { x: sx, y: sy, h: 1100 } });
   return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(20);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 21
 function draw21A(t, x) {
-  const sx = lerp(1300, 300, clamp((t - 56.80) / 0.70));   // down, linear 56.80-57.50
-  return stairs(t, 56.80, sx, moodFor("21").th);
+  const sx = sxDown(t);   // down, continuing 20b's run: 1300 at 55.60 -> 300 at 57.50
+  return stairs(t, 56.80, sx, lerp(800, 650, clamp((t - 56.80) / 0.70)), moodFor("21").th);
 }
 function draw21B(t, x) {
   LK.mood(moodFor("21").th);
