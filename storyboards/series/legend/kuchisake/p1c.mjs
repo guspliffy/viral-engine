@@ -48,6 +48,9 @@ function draw7(t, x) {
     const s = play(t + 4.0, G7), p = s.pose, turn = smooth((t - 13.20) / 0.45);
     const pose = { ...p, breathAmp: (p.breathAmp ?? 0.05) * 1.8, breathSh: (p.breathSh ?? 0.05) * 1.8, head: { ...p.head, yaw: 130 * turn },
       expr: turn > 0.02 ? { state: "fear", look: -0.3 } : { state: "calm", look: 0 } };
+    // the head lands on the design anchor (818, 1110) with the head still straight (a fixed probe, so only the head moves in the turn)
+    const h0 = headOf(probe(() => drawLayered(girl, { ...pose, head: { ...p.head, yaw: 0 } }, gat)), "girl");
+    gat.x += 818 - h0.head[0]; gat.y += 1110 - h0.head[1];
     const gs = drawLayered(girl, pose, gat);
     const gh = headOf(probe(() => drawLayered(girl, pose, gat)), "girl");
     if (gh) x.face(gh.head[0], gh.head[1], 60);
@@ -56,11 +59,11 @@ function draw7(t, x) {
     const wat = { x: S.at.she7.x, y: S.at.she7.y, k: S.at.she7.k, yaw: sh.yaw, on: "floor" };
     const ws = KC.draw(her, sh.pose, wat, { ...sh.st, face: 1, hem: KC.hemSwing(x.u), look: 0 });
     // candy bag on the strap, still (rot 0 after 13.0): hangs from the girl's far shoulder in the back view
-    const k = gat.k, bag = gh ? KP.prop("candyBag", gh.head[0] + BAG7[0] * k, gh.head[1] + BAG7[1] * k, k / 25.5, { state: "strap", n: 6, rot: t < 13.0 ? 6 * (13.0 - t) : 0 }) : "";
+    const k = gat.k, bag = gh ? KP.prop("candyBag", h0.head[0] + BAG7[0] * k, h0.head[1] + BAG7[1] * k, k / 25.5, { state: "strap", n: 6, rot: t < 13.0 ? 6 * (13.0 - t) : 0 }) : "";
     return ws + gs + bag;
   });
 }
-const BAG7 = [-0.75, 1.55];   // strap origin from the head centre in hh (back 3/4 view): near shoulder top
+const BAG7 = [-0.5, 1.0];   // strap origin from the head centre in hh (back 3/4 view): near shoulder top
 
 // ------------------------------------------------------------------------------------------------ shot 8
 function draw8(t, x) {
