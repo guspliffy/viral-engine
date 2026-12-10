@@ -131,8 +131,8 @@ function clothItems(c, st, G, key, seed, o = {}) {
     for (let k = 0; k < NK; k++) { const q = [G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]]; if (!vis(c, q)) continue; quads.push({ q, k }); fills[k] = fillAt(i, k); }
     if (!quads.length) continue;
     const fc0 = mid3(quads.flatMap((x) => x.q)), s = c.project(fc0).s, mfill = fills[quads[quads.length >> 1].k];
-    const ext = (q) => { const m = q.map((p) => P2(c, p)), cx = (m[0][0] + m[1][0] + m[2][0] + m[3][0]) / 4, cy = (m[0][1] + m[1][1] + m[2][1] + m[3][1]) / 4; return m.map(([x, y]) => [cx + (x - cx) * 1.06, cy + (y - cy) * 1.06]); };
-    const cid = uid("w"); let svg = `<clipPath id="${cid}">${quads.map((x) => `<path d="${D(x.q.map((p) => P2(c, p)))}"/>`).join("")}</clipPath>`;
+    const ext = (q, k = 1.06) => { const m = q.map((p) => P2(c, p)), cx = (m[0][0] + m[1][0] + m[2][0] + m[3][0]) / 4, cy = (m[0][1] + m[1][1] + m[2][1] + m[3][1]) / 4; return m.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]); };
+    const cid = uid("w"); let svg = `<clipPath id="${cid}">${quads.map((x) => `<path d="${D(ext(x.q, 1.03))}"/>`).join("")}</clipPath>`;
     for (const nm of fr) {
       const horiz = nm === "i0" || nm === "i1", N = horiz ? NK : NI;
       for (let f = 0; f < FRINGE_N; f++) {
@@ -146,7 +146,7 @@ function clothItems(c, st, G, key, seed, o = {}) {
     svg += `<g clip-path="url(#${cid})">`;
     for (const [pa, pb, ra, rb, kind] of o.patches ?? []) {
       const pts = Array.from({ length: 12 }, (_, j) => { const an = j / 12 * Math.PI * 2, rr = 1 + jit(seed + j * 7 + Math.round(pa * 50), 0.16); return P2(c, bil(G, (pa + Math.cos(an) * ra * rr) * NI, (pb + Math.sin(an) * rb * rr) * NK)); });
-      svg += `<path d="${LK.smoothPath(pts, true, 0.5)}" fill="${kind === "lit" ? "#F2EAD8" : col("crack")}" opacity="${kind === "lit" ? 0.2 : 0.24}"/>`;
+      svg += `<path d="${LK.smoothPath(pts, true, 0.5)}" fill="${kind === "lit" ? "#F2EAD8" : col("crack")}" opacity="${kind === "lit" ? 0.2 : 0.15}"/>`;
     }
     const sw = clamp(s * 0.7, 2.2, 4.5), sc = mix(mfill, ink, 0.3), NR = Math.max(SHAWL_ROWS, Math.round(lenA * NI / (STITCH * 1.5)));
     for (let r = 0; r < NR; r++) {
