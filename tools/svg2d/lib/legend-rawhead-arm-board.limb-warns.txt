@@ -1,0 +1,4 @@
+intended * NO_LEGS * only an arm and a hand on this board (the shin is a grey stand-in)
+intended strike ARM_POP rawhead.arm intended: strike (t 0.43-0.6, the arm shoots out of window 4 onto the ankle)
+intended strike HAND_POP rawhead.arm intended: strike
+intended strike HAND_SNAP rawhead.arm intended: strike
