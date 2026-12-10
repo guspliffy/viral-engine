@@ -17,3 +17,4 @@
 - S22 (p2d): kneel pops (K1 intended); FACE_CROSS pinch-to-eye intended; the girl passes behind the woman's head 46.6-46.8. Girl k 66.
 - S24 (p2d): ARM_POP 862 px on the pinch hand (re-entry each pick); road candy px provisional (ROAD24). Sleeves read as long tubes. Sol to judge.
 - S23 (p2d): stock back-view run CROSS 0.55 / FOOT_OFF 0.38.
+- S31 (p3c): the shadow is off screen in H-GRAN (only the glow shows); no cold rim on grandma. S33 shadow mostly behind the girl. S32 hand/candy pops (enter from edge): intended.
