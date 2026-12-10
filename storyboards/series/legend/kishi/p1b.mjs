@@ -46,7 +46,7 @@ const KD = (cap, pose, at, st) => KC.draw(KISHI, pose, at, st);
 const gourd = (x, y, k, st, t) => KPR.prop("honeyGourd", x, y, k, { plug: true, ...st }, t);
 
 // ---------------------------------------------------------------- SHOT 5 (solved: restX / floor y of the reach hand)
-const K5 = 357, YAW5 = 90;
+const K5 = 480, YAW5 = 90;
 const reachHand = (hands) => hands.reduce((a, b) => (b.grip[1] < a.grip[1] ? b : a));
 const P5 = (() => { const c = capture(() => KC.draw(KISHI, play(1.3, KREACH).pose, { x: 0, y: 0, k: K5, yaw: YAW5, on: "floor" }, { face: 0 })); const g = reachHand(c.hands).grip; return { dx: 640 - g[0], fy: 1060 - g[1] }; })();
 function shot5(t, x) {
@@ -58,7 +58,7 @@ function shot5(t, x) {
     const h5 = headOf(c, "kishi"); if (inFrame(h5)) x.face(h5[0], h5[1], 60);   // OPEN: at yaw 90 the face stays in frame at the left edge
     const g = reachHand(c.hands).grip, gx = g[0], gy = g[1];   // the hand log is absolute screen px
     // gourd body point (0,-9) on the palm: origin 9 cm (k px each) below the grip; drawn first so the fingers lie over its base
-    return gourd(gx, gy + 9 * 14, 14, { honey: clamp(u), lit: 1 }, t) + c.svg;
+    return gourd(gx, gy + 9 * K5 / 25.5, K5 / 25.5, { honey: clamp(u), lit: 1 }, t) + c.svg;
   });
 }
 
@@ -70,7 +70,8 @@ function shot6(t, x) {
     const kp = play(t - 11.92, KSTAND6), gp = play(t + 2.0, SIT);
     const kpose = { ...kp.pose, expr: { state: "talk", talk: x.talk("L06", t) } };
     const gpose = { ...gp.pose, expr: { state: "calm", up: 0.8 } };
-    const gc = capture(() => drawStock(GIRL, gpose, { x: gs.x, y: gs.y, k: gs.khh, yaw: 60, on: "floor" }));
+    const gyaw = 60 * ramp(t, 13.0, 13.45);   // FIX-1 S6: yaw 0 while she rises, then turns
+    const gc = capture(() => drawStock(GIRL, gpose, { x: gs.x, y: gs.y, k: gs.khh, yaw: gyaw, on: "floor" }));
     const kc = capture(() => KC.draw(KISHI, kpose, { x: hk.x, y: hk.y, k: hk.khh, yaw: -60, on: "floor" }, { face: 0, front: "sweet", ...w }));
     for (const [c, id] of [[kc, "kishi"], [gc, "girl"]]) { const h = headOf(c, id); if (inFrame(h)) x.face(h[0], h[1], 60); }
     const gq = S.cam.project(KW.at(-35, 650)), gk = S.k(-35, 650) / 25.5;
@@ -80,17 +81,20 @@ function shot6(t, x) {
 
 // ---------------------------------------------------------------- SHOT 7
 // the walk clip's outward half: tOut = first clip time where x stops increasing (step-turn start; never shown)
-const tOut = (() => { let prev = -1e9, t = 0; for (; t < KWALK.dur; t += 1 / 60) { const q = play(t, KWALK).x; if (q < prev - 1e-6) break; prev = Math.max(prev, q); } return t - 1 / 60; })();
-const xEnd7 = play(tOut - 1.97, KWALK).x;
+// FIX-1 F8: tOut = the step-turn start (x stops increasing AFTER the travel began, x > 0.5; the old scan hit the 0.47 s settle blip). The out-walk is ~1 s of clip, so it is played in
+// reverse at half rate (R7 0.5: 1.97 s = 0.985 clip s ~ 41 cm ~ 21 cm/s), yaw held profile to screen right: he faces the girl and the fire and backs toward the gap.
+const R7 = 0.5, YAW7 = 90;
+const tOut = (() => { let prev = -1e9, t = 0, go = false; for (; t < KWALK.dur; t += 1 / 60) { const q = play(t, KWALK).x; if (q > 0.5) go = true; if (go && q < prev - 1e-6) break; prev = Math.max(prev, q); } return t - 1 / 60; })();
+const xEnd7 = play(tOut - 1.97 * R7, KWALK).x;
 function shot7(t, x) {
   const u = (t - 13.49) / 1.97, view = KW.view("Y-LOW", { F: lerp(1100, 1150, sm(u)) });
   return frame(t, x, { view, threat: 0.4, seed: 71 }, (S) => {
     const gs = S.at.girlStool, w = wind(t, 0), k7 = S.k(0, 880), ep = S.cam.project(KW.at(0, 880));
-    const tc = tOut - (t - 13.49), kp = tc > 0 ? play(tc, KWALK) : { ...play(0, KSTAND8), x: 0 };
+    const tc = tOut - (t - 13.49) * R7, kp = play(Math.max(tc, 0), KWALK);
     const feetX = ep.x + (kp.x - xEnd7) * k7;
     const gp = play(t - 13.49 + 0.62, GREACH);
     const gc = capture(() => drawStock(GIRL, gp.pose, { x: gs.x, y: gs.y, k: gs.khh, yaw: gp.yaw, on: "floor" }));
-    const kc = capture(() => KC.draw(KISHI, { ...kp.pose, expr: kp.pose.expr }, { x: feetX, y: ep.y, k: k7, yaw: kp.yaw, on: "floor" }, { face: 0, front: "sweet", ...w }));
+    const kc = capture(() => KC.draw(KISHI, { ...kp.pose, expr: kp.pose.expr }, { x: feetX, y: ep.y, k: k7, yaw: YAW7, on: "floor" }, { face: 0, front: "sweet", ...w }));
     for (const [c, id] of [[kc, "kishi"], [gc, "girl"]]) { const h = headOf(c, id); if (inFrame(h)) x.face(h[0], h[1], 60); }
     const gq = S.cam.project(KW.at(-35, 650)), gk = S.k(-35, 650) / 25.5;
     return gourd(gq.x, gq.y, gk, { honey: 1, lit: -1 }, t) + gc.svg + kc.svg;
