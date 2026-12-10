@@ -22,6 +22,8 @@
 //   Returns { back, mid, glass, front, light, at, cam, k, view, missing }: cam = KW.camera(view); k(x, y, h = 0) = stock k (25.5 * px per cm) at a plan point.
 //     at.<name> = { x, y, kcm, khh, k } the screen point and the px per cm there: girlInside (feet) phone (the phone, N wall) ear (her ear, receiver at ear) wGlass (W pane centre) grin (her grin point on the W glass)
 //     door (S face, ground) kneel (her feet in 22) palm (the candy hand in 24) laneGirl (feet in 23) houseDoor (the door sill) L5 (the tube head) doorMid (door paper, h 90) tubeBox (box tube).
+// BOX MATERIAL (FABLE-CHECK item 15, key-I6): LK has no key for these, so they are literal constants BOX below (the only hex in this file): posts #3f8f98 + light edge #7fc4c8, cap #c8386a / #8e2450, kick panel h 0-40 cream #e8dcc0 with a blue #3a5aa0 leaf every 15 cm.
+// Lamp cone (item 12): one trapezoid (40 cm at the head, 300 cm on the ground) in BACK at 12 % (9 % at threat >= .6), never over people; tube pools #a8c8ff (tubePool) 8 / 14 / 22 %.
 // Boxes: 90 x 90 x 215 at (7950,-300), posts 4 cm, panes h 10-198, mullions h 90 / 180, red cap, door = S face (y -255).  People never in here.
 import * as LK from "./legend-kuchi-look.mjs";
 import * as KW from "./legend-kuchi-world.mjs";
@@ -29,6 +31,7 @@ import * as KP from "./legend-kuchi-props.mjs";
 let STREET = null; try { STREET = await import("./legend-kuchi-street.mjs"); } catch { STREET = null; }
 
 const M = LK.M, E = LK.E, INK = LK.INK, { n, lerp, clamp, hash, mix } = LK;
+const BOX = { post: "#3f8f98", edge: "#7fc4c8", cap: "#c8386a", capDk: "#8e2450", cream: "#e8dcc0", blue: "#3a5aa0" };
 const PL = KW.PLAN, BOXP = PL.BOX, HOME = PL.HOME;
 const jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const D = (pts, close = true) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + (close ? "Z" : "");
@@ -377,12 +380,19 @@ function lampL4() {
   let s = KP.prop("pole", p.x, p.y, p.s, { arm: 1, level: LV.L4, dir: 1 }, TT);
   add("back", z, s);
 }
+// lamp cone: ONE trapezoid, 40 cm at the head to 300 cm on the ground, in back (never over people): 12 %, 9 % at threat >= .6
+function cone(x, y, h, col, lv) {
+  if (lv < 0.02 || dep(x, y, h) < 60) return;
+  const r = [-Math.sin(dr(V.yaw)), Math.cos(dr(V.yaw))], P = (w, hh) => [x + r[0] * w, y + r[1] * w, hh];
+  add("back", dep(x, y, h) + 40, path([P(-20, h), P(20, h), P(150, 0), P(-150, 0)], col, `opacity="${n((LK.threat() >= 0.6 ? 0.09 : 0.12) * lv)}"`));
+}
 function lampL5() {
   const foot = pj(7700, 4050, 0), z = foot.z; if (z < 60 || dep(7700, 4050, 430) < 60) return;
   let s = slab(7692, 7708, 4042, 4058, 0, 430, M.pole, { lit: 1 }) + slab(7686, 7714, 4039, 4061, 424, 434, mix(M.pole, INK, 0.3), { ink: 0.3 });
   const h = pj(7700, 4050, 430);
   s += KP.prop("tube", h.x, h.y + 3 * h.s, h.s, { type: "L5", level: LV.L5 }, TT);
   add("back", z, s);
+  cone(7700, 4050, 430, E.tubePool, LV.L5);
 }
 
 // ---------------------------------------------------------------- the home outside (front plane y 4400, x 7200-8400)
@@ -488,8 +498,8 @@ function pane(a, b, h0, h1, name, layer, seed, ord) {
   // smudges
   for (let i = 0; i < 3; i++) { const u = 0.15 + 0.7 * hash(seed + 90 + i), v = 0.2 + 0.6 * hash(seed + 95 + i), c = at(u, v), r = lw(5 + 4 * hash(seed + 99 + i), z, 2); s += `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(r)}" ry="${n(r * 0.7)}" fill="${mix(M.glass, E.tube, 0.3)}" opacity=".1"/>`; }
   // mullions h 90 and 180 + head and foot rails
-  for (const mh of [90, 180]) s += path([[a[0], a[1], mh - 1.6], [b[0], b[1], mh - 1.6], [b[0], b[1], mh + 1.6], [a[0], a[1], mh + 1.6]], lit(M.pole, [cx, cy, mh], [uy, -ux, 0], 0.6), inkA(lw(0.3, z, 0.5), 0.6));
-  s += path([[a[0], a[1], 8], [b[0], b[1], 8], [b[0], b[1], 11], [a[0], a[1], 11]], mix(M.pole, INK, 0.2), "") + path([[a[0], a[1], 197], [b[0], b[1], 197], [b[0], b[1], 200], [a[0], a[1], 200]], mix(M.pole, INK, 0.2), "");
+  for (const mh of [90, 180]) s += path([[a[0], a[1], mh - 1.6], [b[0], b[1], mh - 1.6], [b[0], b[1], mh + 1.6], [a[0], a[1], mh + 1.6]], lit(BOX.post, [cx, cy, mh], [uy, -ux, 0], 0.6), inkA(lw(0.3, z, 0.5), 0.6));
+  s += path([[a[0], a[1], 40], [b[0], b[1], 40], [b[0], b[1], 43], [a[0], a[1], 43]], mix(BOX.post, INK, 0.2), "") + path([[a[0], a[1], 197], [b[0], b[1], 197], [b[0], b[1], 200], [a[0], a[1], 200]], mix(BOX.post, INK, 0.2), "");
   // breath fog Ø25 + a wiped swipe
   const fl = clamp(O.fog ?? 1);
   if (fl > 0.02 && name === (O.fogFace || "W")) {
@@ -504,12 +514,26 @@ function pane(a, b, h0, h1, name, layer, seed, ord) {
   }
   add(layer, z, s, ord);
 }
+// kick panel h 0-40: cream, a blue leaf every 15 cm (a = start, b = end of the panel on the plan)
+function kick(a, b, layer, ord) {
+  const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, z = dep(cx, cy, 20), len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (len < 1) return;
+  const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, nr = [uy, -ux, 0];
+  let s = path([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], 40], [a[0], a[1], 40]], lit(BOX.cream, [cx, cy, 20], nr, 0.5), inkA(lw(0.35, z, 0.6), 0.6));
+  s += path([[a[0], a[1], 36], [b[0], b[1], 36], [b[0], b[1], 40], [a[0], a[1], 40]], BOX.blue, "");
+  const P = (u, h) => [a[0] + ux * u, a[1] + uy * u, h];
+  for (let u = 7.5; u < len - 4; u += 15) {
+    const leaf = Array.from({ length: 12 }, (_, i) => { const t = i / 12 * Math.PI * 2; return P(u + Math.cos(t) * 3.6, 18 + Math.sin(t) * 9 * (1 + 0.25 * Math.cos(t))); });
+    s += path(leaf, BOX.blue, "") + line3(P(u, 11), P(u, 25), BOX.cream, 0.5, 0.9, z);
+  }
+  add(layer, z - 0.3, s, ord);
+}
 function post(x, y, layer, ord) {
   const x0 = x - 2, x1 = x + 2, y0 = y - 2, y1 = y + 2, z = dep(x, y, 100);
-  let s = slab(x0, x1, y0, y1, 0, 200, M.pole, { lit: 1 });
+  let s = slab(x0, x1, y0, y1, 0, 200, BOX.post, { lit: 1 });
   // rim on the edge that faces the inside (the tube side)
-  const ix = Math.sign(BOXP.c[0] - x), iy = Math.sign(BOXP.c[1] - y), a = pj(x + ix * 1.8, y + iy * 1.8, 8), b = pj(x + ix * 1.8, y + iy * 1.8, 196);
-  s += `<path d="M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}" stroke="${E.tube}" stroke-width="${n(lw(0.9, z, 1))}" opacity="${n(0.55 * clamp(LV.tube))}" stroke-linecap="round"/>`;
+  const ix = Math.sign(BOXP.c[0] - x), iy = Math.sign(BOXP.c[1] - y), a = pj(x + ix * 1.8, y + iy * 1.8, 40), b = pj(x + ix * 1.8, y + iy * 1.8, 196);
+  s += `<path d="M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}" stroke="${BOX.edge}" stroke-width="${n(lw(1.1, z, 1.2))}" opacity="${n(0.5 + 0.5 * clamp(LV.tube))}" stroke-linecap="round"/>`;
   add(layer, z, s, ord);
 }
 function boxScene() {
@@ -528,7 +552,7 @@ function boxScene() {
     const zf = dep(c[0], c[1], 100), layer = press === name ? "glass" : side(zf);
     // pane geometry: skip posts' width
     const pa = name === "N" || name === "S" ? [a[0] + 2, a[1]] : [a[0], a[1] + 2], pb = name === "N" || name === "S" ? [b[0] - 2, b[1]] : [b[0], b[1] - 2];
-    pane(pa, pb, 10, 198, name, layer, name.charCodeAt(0) * 13, layer === "mid" ? 1 : 1);
+    pane(pa, pb, 40, 198, name, layer, name.charCodeAt(0) * 13, layer === "mid" ? 1 : 1);
     // pale door frame lines on S (closed): centre fold + handle
     if (name === "S") {
       const z = zf, hc = [bx, y1, 100];
@@ -539,25 +563,24 @@ function boxScene() {
   // door leaves (bifold) on the S face, W jamb hinge
   if (open > 0.02) {
     const th = Math.acos(clamp(1 - open, -1, 1)), hx = x0 + 4, hy = y1, L = 41, e1 = [hx + L * Math.cos(th), hy - L * Math.sin(th)], e2 = [hx + 2 * L * Math.cos(th), hy];
-    pane([hx, hy], e1, 10, 198, "L1", "mid", 301, 2); pane(e1, e2, 10, 198, "L2", "mid", 302, 2);
+    pane([hx, hy], e1, 40, 198, "L1", "mid", 301, 2); pane(e1, e2, 40, 198, "L2", "mid", 302, 2); kick([hx, hy], e1, "mid", 2); kick(e1, e2, "mid", 2);
     for (const e of [e1]) { const zz = dep(e[0], e[1], 100); add("mid", zz, slab(e[0] - 1.5, e[0] + 1.5, e[1] - 1.5, e[1] + 1.5, 8, 200, M.pole, { lit: 1 }), 2); }
   }
   // posts
   for (const [x, y] of [[x0 + 2, y0 + 2], [x1 - 2, y0 + 2], [x0 + 2, y1 - 2], [x1 - 2, y1 - 2]]) post(x, y, side(dep(x, y, 100)), 1);
   // plinth + cap (red) with soffit
   for (const [nm, [a, b, c]] of Object.entries({ N: [[x0, y0], [x1, y0], [bx, y0]], S: [[x0, y1], [x1, y1], [bx, y1]], W: [[x0, y0], [x0, y1], [x0, by]], E: [[x1, y0], [x1, y1], [x1, by]] })) { void nm; void a; void b; void c; }
-  const plinth = slab(x0 - 1, x1 + 1, y0 - 1, y1 + 1, 0, 8, M.pole, { lit: 1 });
-  add("glass", dep(bx, by, 4), plinth, 1);
+  for (const [nm, [a, b, c]] of Object.entries(faces)) { if (nm === "S" && open > 0.02) continue; const pa = nm === "N" || nm === "S" ? [a[0] + 2, a[1]] : [a[0], a[1] + 2], pb = nm === "N" || nm === "S" ? [b[0] - 2, b[1]] : [b[0], b[1] - 2]; kick(pa, pb, press === nm ? "glass" : side(dep(c[0], c[1], 20)), 1); }
   // cap: 4 faces (overhang 5), far faces to mid, near faces + top to glass; soffit in mid
   const cx0 = x0 - 5, cx1 = x1 + 5, cy0 = y0 - 5, cy1 = y1 + 5, ch0 = 200, ch1 = 215;
-  add("mid", dep(bx, by, 199) + 1, path([[cx0, cy0, ch0], [cx1, cy0, ch0], [cx1, cy1, ch0], [cx0, cy1, ch0]], lit(mix(M.red, INK, 0.45), [bx, by, 200], [0, 0, -1], 0.2), ""), 1);
+  add("mid", dep(bx, by, 199) + 1, path([[cx0, cy0, ch0], [cx1, cy0, ch0], [cx1, cy1, ch0], [cx0, cy1, ch0]], lit(BOX.capDk, [bx, by, 200], [0, 0, -1], 0.15), ""), 1);
   const capFaces = [["N", C[1] < cy0, [[cx0, cy0, ch0], [cx1, cy0, ch0], [cx1 - 6, cy0 + 6, ch1], [cx0 + 6, cy0 + 6, ch1]], [0, -1, 0.3], [bx, cy0, 207]], ["S", C[1] > cy1, [[cx0, cy1, ch0], [cx1, cy1, ch0], [cx1 - 6, cy1 - 6, ch1], [cx0 + 6, cy1 - 6, ch1]], [0, 1, 0.3], [bx, cy1, 207]],
     ["W", C[0] < cx0, [[cx0, cy0, ch0], [cx0, cy1, ch0], [cx0 + 6, cy1 - 6, ch1], [cx0 + 6, cy0 + 6, ch1]], [-1, 0, 0.3], [cx0, by, 207]], ["E", C[0] > cx1, [[cx1, cy0, ch0], [cx1, cy1, ch0], [cx1 - 6, cy1 - 6, ch1], [cx1 - 6, cy0 + 6, ch1]], [1, 0, 0.3], [cx1, by, 207]]];
   for (const [nm, vis, q, nr, cen] of capFaces) {
     if (!vis) continue; const zf = dep(cen[0], cen[1], cen[2]);
-    add(nm === "N" || nm === "S" || nm === "W" || nm === "E" ? side(zf) : "glass", zf, path(q, lit(M.red, cen, nr), inkA(lw(0.4, zf, 0.6))) + path([[q[0][0], q[0][1], 200], [q[1][0], q[1][1], 200], [q[1][0], q[1][1], 202.5], [q[0][0], q[0][1], 202.5]], mix(M.red, INK, 0.35), ""), 1);
+    add(nm === "N" || nm === "S" || nm === "W" || nm === "E" ? side(zf) : "glass", zf, path(q, lit(BOX.cap, cen, nr, 0.5), inkA(lw(0.4, zf, 0.6))) + path([[q[0][0], q[0][1], 200], [q[1][0], q[1][1], 200], [q[1][0], q[1][1], 202.5], [q[0][0], q[0][1], 202.5]], BOX.capDk, ""), 1);
   }
-  if (C[2] > ch1) add("glass", dep(bx, by, ch1), path([[cx0 + 6, cy0 + 6, ch1], [cx1 - 6, cy0 + 6, ch1], [cx1 - 6, cy1 - 6, ch1], [cx0 + 6, cy1 - 6, ch1]], lit(M.red, [bx, by, ch1], [0, 0, 1]), inkA(lw(0.4, zc))), 1);
+  if (C[2] > ch1) add("glass", dep(bx, by, ch1), path([[cx0 + 6, cy0 + 6, ch1], [cx1 - 6, cy0 + 6, ch1], [cx1 - 6, cy1 - 6, ch1], [cx0 + 6, cy1 - 6, ch1]], lit(BOX.cap, [bx, by, ch1], [0, 0, 1], 0.5), inkA(lw(0.4, zc))), 1);
   // inside: tube under the cap, shelf + phone + coins + directory on the N wall, moths
   const tb = pj(bx, by, 196);
   if (tb.z > 25) add("mid", zc - 8, KP.prop("tube", tb.x, tb.y, tb.s, { type: "box", level: LV.tube }, TT), 2);
@@ -583,8 +606,8 @@ function lights() {
   let s = "";
   const tl = clamp(LV.tube), l5 = clamp(LV.L5), l4 = clamp(LV.L4), pl = clamp(LV.pendant);
   const inBox = clamp(dep(7950, -300, 100) / 220, 0.25, 1);   // camera inside the box: the ground pool under it is mostly out of frame, keep it faint
-  if (tl > 0.02) s += pool(7950, -300, [420, 260, 140], E.tubePool, [0.13 * tl * inBox, 0.18 * tl * inBox, 0.26 * tl * inBox], 301);
-  if (l5 > 0.02) s += pool(7700, 4050, [420, 260, 140], E.tubePool, [0.12 * l5, 0.17 * l5, 0.24 * l5], 302);
+  if (tl > 0.02) s += pool(7950, -300, [420, 260, 140], E.tubePool, [0.08 * tl * inBox, 0.14 * tl * inBox, 0.22 * tl * inBox], 301);
+  if (l5 > 0.02) s += pool(7700, 4050, [420, 260, 140], E.tubePool, [0.08 * l5, 0.14 * l5, 0.22 * l5], 302);
   // the moon comes down the lane from the south: a faint pale strip on the ground (flat blobs along the axis)
   const mo = clamp(LV.moon ?? 0.9);
   for (let y = 700; y < 4000; y += 520) if (dep(7600, y, 0) > 150) s += pool(7600, y, [300, 190, 100], E.tube, [0.08 * mo, 0.11 * mo, 0.14 * mo], 330 + y);

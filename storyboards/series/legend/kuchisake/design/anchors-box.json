@@ -570,14 +570,14 @@
   }
  },
  "luminance": [
-  "P-OUT    shot 17 th 0.6 mean 26.9% nearBlack 0.1% svg 1270 KB",
-  "P-CLOSE  shot 18 th 0.6 mean 33.3% nearBlack 0% svg 644 KB",
-  "P-GLASS  shot 20 th 0.95 mean 25% nearBlack 0.2% svg 935 KB",
-  "P-THROW  shot 21 th 0.7 mean 26.4% nearBlack 0% svg 256 KB",
-  "C-KNEEL  shot 22 th 0.6 mean 27.7% nearBlack 0.3% svg 281 KB",
-  "R-LANE   shot 23 th 0.7 mean 24.5% nearBlack 2% svg 451 KB",
-  "C-HANDS  shot 24 th 0.8 mean 31.8% nearBlack 0% svg 843 KB",
-  "H-OUT    shot 25 th 0.6 mean 36.8% nearBlack 0.9% svg 236 KB"
+  "P-OUT    shot 17 th 0.6 mean 25.7% nearBlack 0.1% svg 1284 KB",
+  "P-CLOSE  shot 18 th 0.6 mean 32.9% nearBlack 0% svg 650 KB",
+  "P-GLASS  shot 20 th 0.95 mean 26.2% nearBlack 0.2% svg 947 KB",
+  "P-THROW  shot 21 th 0.7 mean 25.2% nearBlack 0% svg 268 KB",
+  "C-KNEEL  shot 22 th 0.6 mean 28.8% nearBlack 0.3% svg 292 KB",
+  "R-LANE   shot 23 th 0.7 mean 22.7% nearBlack 2.4% svg 454 KB",
+  "C-HANDS  shot 24 th 0.8 mean 35.8% nearBlack 0% svg 856 KB",
+  "H-OUT    shot 25 th 0.6 mean 37.7% nearBlack 0.3% svg 238 KB"
  ],
  "target": "BOX 26-32 (17-24), LANE 22-26 (23), HOME 32-38"
 }
