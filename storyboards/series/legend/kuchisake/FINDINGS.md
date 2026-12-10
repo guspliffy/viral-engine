@@ -6,3 +6,9 @@
 - H-PHONE / H-GIRL / H-GRAN views are aimed placeholders (face k 12.7). A-TRACK C.x = girl.x. Shot 4 = pull A-GIRL F 1500->1100.
   SHOT_T is a placeholder (2.6 s a shot): the board passes real times. Shot 28 threat .2 -> .7 (SHOT_TH1).
 - NOT reproduced: A-WALL girl head 556 (design 647); C-HANDS palm at k 16.4; A-TALL L3 head just above the frame top.
+## K2 stock (girl-school, granny-kappogi; 41a4270)
+- No `school` garment slot: navy nightshirt + sailor collar reads as the school dress. Old 7 presets byte-identical.
+- BACK_LAYERS in layers.mjs feed drawStock o.under (hidden by the skirt). Flat layers need mask holes (armHoles / headHole).
+- Head local unit 1 hh; hat brim front edge at y -0.32. Run pelvis bounce ~ +-0.15 hh.
+- Stock action shots pass pop gates at k 88-95; at k 140 the pop gates fail: big people in a run = cut closer on a still pose.
+- Open for the Fable check: hat reads like a hard helmet; the right cheek bump overlaps the stock's single right ear.
