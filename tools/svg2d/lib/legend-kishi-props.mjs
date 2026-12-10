@@ -269,21 +269,25 @@ PR.broom = (x, y, k, st = {}) => {
 
 // ---------------------------------------------------------------- hung things: millet bundle, herb bundle
 PR.milletBundle = (x, y, k, st = {}) => {
-  const seed = st.seed ?? 141, N = st.n ?? 7, cord = st.cord ?? 12, P = (a, b) => [x + a * k, y + b * k]; let s = "";
-  for (let i = 0; i < N; i++) { const u = N > 1 ? i / (N - 1) - 0.5 : 0, ex = u * 22 + jit(seed + i, 1.5), hy = 46 + hash(seed + i * 3) * 8, len = 20 + hash(seed + i * 5) * 8;
+  const seed = st.seed ?? 141, N = st.n ?? 7, cord = st.cord ?? 12, P = (a, b) => [x + a * k, y + b * k], gl = mix(M.milletHead, M.kaolin, 0.4); let s = "";
+  for (let i = 0; i < N; i++) { const u = N > 1 ? i / (N - 1) - 0.5 : 0, ex = u * 22 + jit(seed + i, 1.5), hy = 46 + hash(seed + i * 3) * 8, len = 20 + hash(seed + i * 5) * 8, droop = (u < 0 ? -1 : 1) * 15 * Math.PI / 180;   // FX-D item 15: tip drooping 15 degrees
     s += `<path d="M${n(x + u * 3 * k)},${n(y + 13 * k)} Q${n(x + u * 14 * k)},${n(y + 30 * k)} ${n(x + ex * k)},${n(y + hy * k)}" fill="none" stroke="${M.milletHeadL}" stroke-width="${n(px(k, 0.5, 1.4))}"/>`;
-    s += shape(ell(x + ex * k, y + (hy + len / 2) * k, 2.3 * k, len / 2 * k, seed + i, 12, 0.07), M.milletHead, M.milletHeadT, M.milletHeadL, seed + i, { raw: true, smooth: true, ink: px(k, 0.16, 1.4), np: 1, in: [0, 1, 2, 3, 4].map((j) => line([P(ex - 2.6, hy + j * len / 5), P(ex + 2.6, hy + j * len / 5 + 2)], M.milletHeadL, px(k, 0.2, 1), 0.5)).join("") }); }
+    const cs = Math.cos(droop), sn = Math.sin(droop), cy = hy + cs * len / 2, cx = ex - sn * len / 2, nd = 10 + Math.floor(hash(seed + i * 9) * 5);   // 10-14 grain dabs in 2 tones
+    let gr = ""; for (let j = 0; j < nd; j++) { const t = (j + 0.5) / nd * 2 - 1, ay = t * len / 2 * 0.92, ax = ((j % 3) - 1) * 1.15 * (1 - t * t * 0.55), c = P(cx + ax * cs - ay * sn, cy + ax * sn + ay * cs);
+      gr += `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(px(k, 0.62, 1.3))}" fill="${j % 2 ? gl : M.milletHeadL}"/>`; }
+    s += shape(ell(x + cx * k, y + cy * k, 2.4 * k, len / 2 * k, seed + i, 12, 0.07, droop), M.milletHead, M.milletHeadT, M.milletHeadL, seed + i, { raw: true, smooth: true, ink: px(k, 0.16, 1.4), np: 1, in: gr }); }
   for (let i = 0; i < 6; i++) { const ex = (i / 5 - 0.5) * 6; s += line([P(ex, 5 + hash(seed + i) * 6), P(ex * 1.2, 13)], M.milletHeadT, px(k, 0.5, 1.4)); }
   s += line([P(0, -cord), P(0, 5)], M.woodL, px(k, 0.5, 1.6));
   s += shape([P(-4.4, 11.4), P(4.4, 11.4), P(4.8, 14.6), P(-4.8, 14.6)], M.ochre, M.ochreT, M.ochreL, seed + 20, { raw: true, ink: px(k, 0.15, 1.2), np: 0 });
   return s;
 };
+// herbBundle: 28 x 14 cm, origin at the tie centre (stems from y -6 up top, to y 22); 2 ties in the top 30 %; paired 3 x 1.2 cm leaves pointing down cover the lower 70 %
 PR.herbBundle = (x, y, k, st = {}) => {
-  const seed = st.seed ?? 151, P = (a, b) => [x + a * k, y + b * k], hc = mix(M.leaf, M.kaolin, 0.3), hcT = mix(M.leafT, M.kaolin, 0.15), hcL = M.leafL; let s = "";
-  for (let i = 0; i < 9; i++) { const u = i / 8 - 0.5, wilt = i === 1 || i === 6, ex = u * 20 + jit(seed + i, 2) + (wilt ? u * 4 : 0), ey = 25 + hash(seed + i * 3) * 9 - (wilt ? 6 : 0), stem = [P(u * 3, -6), P(u * 9, 8), P(ex, ey)];
-    s += `<path d="M${n(stem[0][0])},${n(stem[0][1])} Q${n(stem[1][0])},${n(stem[1][1])} ${n(stem[2][0])},${n(stem[2][1])}" fill="none" stroke="${hcT}" stroke-width="${n(px(k, 0.6, 1.5))}"/>`;
-    for (let j = 0; j < 4; j++) { const f = 0.35 + j * 0.2, q = [lerp(lerp(stem[0][0], stem[1][0], f), lerp(stem[1][0], stem[2][0], f), f), lerp(lerp(stem[0][1], stem[1][1], f), lerp(stem[1][1], stem[2][1], f), f)], sd = (j % 2 ? 1 : -1) * (wilt ? 1.4 : 1);
-      s += shape(ell(q[0] + sd * 1.8 * k, q[1] + (wilt ? 1.8 : 0.6) * k, 2.2 * k, 0.8 * k, seed + i * 7 + j, 8, 0.1, sd * (wilt ? 0.9 : 0.5)), wilt ? mix(hc, M.basket, 0.5) : hc, hcT, hcL, seed + i * 7 + j, { raw: true, smooth: true, ink: px(k, 0.1, 1), np: 0 }); } }
+  const seed = st.seed ?? 151, P = (a, b) => [x + a * k, y + b * k], hc = M.leaf, hc2 = mix(M.leaf, M.kaolin, 0.2), hcT = M.leafT, hcL = M.leafL, NS = 7; let s = "";
+  const stems = Array.from({ length: NS }, (_, i) => { const u = i / (NS - 1) - 0.5; return { u, ex: u * 13 + jit(seed + i, 0.5), ey: 21 + hash(seed + i * 3) * 1.5 }; });
+  for (const { u, ex, ey } of stems) s += `<path d="M${n(P(u * 3, -6)[0])},${n(P(u * 3, -6)[1])} Q${n(P(u * 8, 8)[0])},${n(P(u * 8, 8)[1])} ${n(P(ex, ey)[0])},${n(P(ex, ey)[1])}" fill="none" stroke="${hcT}" stroke-width="${n(px(k, 0.6, 1.5))}"/>`;
+  stems.forEach(({ u, ex, ey }, i) => { for (let j = 0; j < 9; j++) { const yy = 3.4 + j * 2.1 + (i % 2) * 1.0; if (yy > ey) continue; const f = (yy + 6) / (ey + 6), bx = lerp(u * 3, ex, f) + u * 2 * Math.sin(f * 3);
+    for (const sd of [-1, 1]) { const c = P(bx + sd * 0.9, yy + 0.7); s += `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(1.5 * k)}" ry="${n(0.6 * k)}" transform="rotate(${sd * 68} ${n(c[0])} ${n(c[1])})" fill="${(i + j + (sd > 0 ? 1 : 0)) % 2 ? hc : hc2}" stroke="${hcL}" stroke-width="${n(px(k, 0.1, 0.7))}"/>`; } } });
   for (let b = 0; b < 2; b++) { const yy = -3 + b * 2.4, pd = `M${n(x - 4.2 * k)},${n(y + yy * k)} Q${n(x)},${n(y + (yy + 1.1) * k)} ${n(x + 4.2 * k)},${n(y + yy * k)}`; s += `<path d="${pd}" fill="none" stroke="${M.woodL}" stroke-width="${n(px(k, 1.2, 3))}" stroke-linecap="round"/><path d="${pd}" fill="none" stroke="${M.basket}" stroke-width="${n(px(k, 0.7, 1.8))}" stroke-linecap="round"/>`; }
   return s;
 };
@@ -364,16 +368,20 @@ const sonaPath = (() => {   // bounce a 45 degree line in a 5 x 4 box from (0.5,
   for (let it = 0; it < 80; it++) { const tx = dx > 0 ? (w - px_) : px_, ty = dy > 0 ? (h - py_) : py_, tt = Math.min(tx, ty); px_ += dx * tt; py_ += dy * tt; pts.push([px_, py_]); if (Math.abs(tx - tt) < 1e-9) dx = -dx; if (Math.abs(ty - tt) < 1e-9) dy = -dy; if (Math.abs(px_ - 0.5) < 1e-9 && Math.abs(py_) < 1e-9 && it > 0) break; }
   return pts;
 })();
-PR.lusona = (x, y, k, st = {}) => {
+PR.lusona = (x, y, k, st = {}) => {   // FX-D item 15: every corner rounded (radius 0.45 x dot pitch), line 3.5 cm, dots r 2.2 cm
   const sq = st.sq ?? 0.55, seed = st.seed ?? 211, dr = clamp(st.draw ?? 1), cw = 16, ch = 15, G = (a, b) => [x + (a - 2.5) * cw * k, y + (b - 2) * ch * k * sq];
-  // smooth the bounce path (round the reflections), then cut it to the traced fraction
-  const raw = sonaPath.map(([a, b]) => G(a, b)), sm = [];
-  for (let i = 0; i < raw.length - 1; i++) { const p = raw[i], q = raw[i + 1]; if (i === 0) sm.push(p); sm.push([lerp(p[0], q[0], 0.82), lerp(p[1], q[1], 0.82)]); if (i < raw.length - 2) { const r = raw[i + 2]; sm.push([lerp(q[0], r[0], 0.18), lerp(q[1], r[1], 0.18)]); } }
-  const cnt = Math.max(2, Math.round(sm.length * dr)), use = sm.slice(0, cnt);
+  const V = sonaPath.slice(0, -1), nv = V.length, seg = [], pts = [];   // closed loop: vertex i -> i+1; start at the middle of the first leg
+  const along = (p, q, d) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, f = Math.min(d, L * 0.48) / L; return [lerp(p[0], q[0], f), lerp(p[1], q[1], f)]; };
+  pts.push(G(...[lerp(V[0][0], V[1][0], 0.5), lerp(V[0][1], V[1][1], 0.5)]));
+  for (let i = 1; i <= nv; i++) { const p = V[i - 1], c = V[i % nv], q = V[(i + 1) % nv], a = along(c, p, 0.45), b = along(c, q, 0.45);
+    pts.push(G(...a)); for (let u = 1; u < 8; u++) { const t = u / 8; pts.push(G((1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1])); } pts.push(G(...b)); }
+  pts.push(pts[0]);
+  let tot = 0; const cum = pts.map((p, i) => (tot += i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0)), use = pts.filter((_, i) => cum[i] <= tot * dr + 1e-6);
+  if (use.length < 2) use.push(pts[1]);
   let s = `<path d="${blobD(ell(x, y, 46 * k, 36 * sq * k, seed, 18, 0.05))}" fill="${M.yardLit}" opacity=".18"/>`;
-  const d = "M" + use.map((p) => `${n(p[0])},${n(p[1])}`).join(" L");
-  s += `<path d="${d}" transform="translate(0 ${n(Math.max(0.6, 0.45 * k))})" fill="none" stroke="${M.yardLit}" stroke-width="${n(px(k, 1.1, 2.2))}" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><path d="${d}" fill="none" stroke="${M.yardShadow}" stroke-width="${n(px(k, 1.1, 2.2))}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const c = G(i + 0.5, j + 0.5), r = px(k, 1.4, 2.2); s += `<ellipse cx="${n(c[0])}" cy="${n(c[1] + 0.4 * r)}" rx="${n(r)}" ry="${n(r * 0.6)}" fill="${M.yardLit}" opacity=".55"/><ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(r)}" ry="${n(r * 0.6)}" fill="${M.yardShadow}"/>`; }
+  const d = "M" + use.map((p) => `${n(p[0])},${n(p[1])}`).join(" L"), lw = px(k, 3.5, 3), up = Math.max(0.8, 0.9 * k);
+  s += `<path d="${d}" transform="translate(0 ${n(-up)})" fill="none" stroke="${M.yardLit}" stroke-width="${n(lw)}" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><path d="${d}" fill="none" stroke="${M.yardShadow}" stroke-width="${n(lw)}" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const c = G(i + 0.5, j + 0.5), r = px(k, 2.2, 3); s += `<ellipse cx="${n(c[0])}" cy="${n(c[1] + 0.4 * r)}" rx="${n(r)}" ry="${n(r * 0.6)}" fill="${M.yardLit}" opacity=".55"/><ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(r)}" ry="${n(r * 0.6)}" fill="${M.yardShadow}"/>`; }
   return s;
 };
 
