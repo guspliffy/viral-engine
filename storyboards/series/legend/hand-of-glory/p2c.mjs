@@ -73,20 +73,20 @@ function draw17bA(t) {
 const GK = 207, DOOR_X0 = 232, MIT = [DOOR_X0 + 30];
 function draw17bB(t, x) {
   LK.mood(moodFor("17b").th); resetIds(); stockReset();
-  const C = { z: 1.0, x: 540, y: 960 }, open = 1 - E((t - 48.25) / 0.2);
+  const C = { z: 0.85, x: 190, y: 960 }, open = 1 - E((t - 48.25) / 0.2);   // director answer: pan left + zoom out so her head, upper body and mitten are in frame
   // thief outside, inside the moor plate (clipped by the opening): stand, yaw 180, feet (540, 1690), k 170
   const ts = play(t - 47.40, T_STAND), tAt = { ...place(HOME, [540, 1690], 1, 170), yaw: 180, on: "floor" };
   const tSvg = () => drawStock(thief, { ...ts.pose, expr: { state: "calm" } }, tAt);
   const S = HOUSE.door(LK, C, { bar: 0.5, open, light: { door: 1, fire: fireAt(t) }, t,
-    moor: (Cm) => { const M = moor(LK, Cm, { light: "MOON" }); return M.back + M.mid + tSvg() + M.light; } });
+    moor: (Cm) => { const M = moor(LK, HOME, { light: "MOON" }); return M.back + M.mid + tSvg() + M.light; } });
   // girl HELD (G2.reach, tc 1.2 fixed), feet on floor 1700; x solved so her mitten sits at DOOR_X0 + 30
   const gs = play(1.2, G_REACH), gp0 = { ...gs.pose, expr: "wide" };
   const at0 = { ...place(C, [540, 1700], 1, GK), yaw: gs.yaw, on: "floor" };
   const m0 = probe(girl, gp0, at0).hands.map((h) => h.grip).filter(Boolean).sort((a, b) => Math.abs(b[0] - at0.x) - Math.abs(a[0] - at0.x))[0];
-  const gAt = { ...at0, x: at0.x + (MIT[0] - m0[0]) };
+  const gAt = { ...at0, x: at0.x + (toScreen(C, [MIT[0], 0])[0] - m0[0]) };
   const head = probe(girl, gp0, gAt).head;
   x.face(head[0], head[1], 0.5 * gAt.k);
-  logSurface({ id: "floor", a: [0, 1700], b: [1080, 1700] });
+  logSurface({ id: "floor", a: [0, toScreen(C, [0, 1700])[1]], b: [1080, toScreen(C, [0, 1700])[1]] });
   return S.back + S.mid + drawStock(girl, gp0, gAt) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(172);
 }
 function draw17bC(t) {
