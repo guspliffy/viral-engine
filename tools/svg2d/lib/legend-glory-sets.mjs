@@ -365,7 +365,7 @@ export function casement(x, y, s, o = {}) {
   g += o.inside ?? "";
   g += stroke(`M${n(gl + gw / 2)},${n(gt)}V${n(gb)}M${n(gl)},${n(gt + gh / 3)}H${n(gr)}M${n(gl)},${n(gt + 2 * gh / 3)}H${n(gr)}`, M.ink, came + 3) + stroke(`M${n(gl + gw / 2)},${n(gt)}V${n(gb)}M${n(gl)},${n(gt + gh / 3)}H${n(gr)}M${n(gl)},${n(gt + 2 * gh / 3)}H${n(gr)}`, lighter(M.iron, 0.22), came);
   const cr = o.crack ?? 0;
-  if (cr > 0.02) { const m = Math.max(2, Math.round(G.crack.length * cr)), pts = G.crack.slice(0, m), d = "M" + pts.map(Q).join("L"); g += stroke(d, M.ink, 9) + stroke(d, M.moonCut, 4.5) + stroke(`M${Q(pts[1] ?? pts[0])}l${n(-gw * 0.14)},${n(gh * 0.03)}M${Q(pts[2] ?? pts[0])}l${n(gw * 0.12)},${n(gh * 0.05)}`, M.moonCut, 3, 0.9); }
+  if (cr > 0.02) { const m = Math.max(2, Math.round(G.crack.length * cr)), pts = G.crack.slice(0, m), d = "M" + pts.map(Q).join("L"); const br = `M${Q(pts[1] ?? pts[0])}l${n(-gw * 0.16)},${n(gh * 0.04)}M${Q(pts[2] ?? pts[0])}l${n(gw * 0.14)},${n(gh * 0.06)}`; g += stroke(d, M.moonCut, 22, 0.28) + stroke(d, M.ink, 15) + stroke(d, M.moonCut, 8) + stroke(br, M.ink, 11) + stroke(br, M.moonCut, 5); }
   return g;
 }
 
