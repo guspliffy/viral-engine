@@ -10,3 +10,4 @@
 - S04 (p1b): the turn dropped (pop at k 400): shot ends on the look. S05 run exit ARM/LEG_POP 8.87-9.07 (k 113, leaving frame): intended.
 - S01-03 (p1a): hat = the K2 cloth hat (reads as the real Japanese yellow school hat): ACCEPTED by the director. Shot 3 mitten arm at scale 0.6, wrist (100,1275): accepted.
   Shot 1 bend still reads as a "table" until the Fable bend fix lands: re-check on the check-pass sheet.
+- S25 (p3a): CROSS WARN girl arms 62.92-64.82 (run from behind, yaw 180); LEG_POP 62.52 first run frame. S26 the bar hand lands ~66.2 (bar across 65.9). Warm luminance 45-56 % (K7 accepted).
