@@ -89,8 +89,8 @@ function draw6(t, x) {
 function draw7(t, x) {
   resetIds(); stockReset(); LK.mood(moodFor("7").th);
   const C = camBeats(t, [[19.30, { z: 1.4, x: 330, y: 610 }], [20.80, { z: 1.45, x: 330, y: 610 }]]);
-  const S = settleSide(C, { t, fire: 0.85, hand: 1, handAt: [260, 1150] });   // placeholder handAt: the real one needs the Hand (below), rebuilt after
-  const tp = place(C, S.A.thief, 1, 210), gp = place(C, [0, 0], 1, 237);
+  const S = settleSide(C, { t, fire: 0.85, hand: 1 });   // anchors only (S.A); the drawn set is S2 below, once the Hand is placed
+  const tp = place(C, S.A.thief, 1, 210);
   // thief: stand idle, head only
   const s = play(t - 19.30, T_STAND);
   const nod = lerp(24, 8, E((t - 19.70) / 0.70)), hy = lerp(-25, 20, E((t - 19.70) / 0.70));
@@ -109,7 +109,8 @@ function draw7(t, x) {
   x.face(pr.head[0], pr.head[1], 0.5 * at.k); x.face(gr.head[0], gr.head[1], 0.5 * gat.k);
   const thiefSvg = gloryRim(drawStock(thief, pose, at), { id: "rim7", at: pr.head, from: H.flameRow, k: at.k, level: H.level }) + gloryFace({ id: "gf7", head: pr.head, k: at.k, from: H.flameRow, level: H.level });
   const girlSvg = gloryRim(drawStock(girl, gs.pose, gat), { id: "rim7g", at: gr.head, from: H.flameRow, k: gat.k, level: H.level }) + gloryFace({ id: "gf7g", head: gr.head, k: gat.k, from: H.flameRow, level: H.level });
-  return frameOut(S2.back + S2.mid + H.light + girlSvg + H.back + thiefSvg + H.front + S2.front + S2.light, seedOf(t));
+  // the Hand hangs in front of his body (its fingers over the forearm), so the Hand is drawn after the figure; the girl sits beside him, in front of his hem
+  return frameOut(S2.back + S2.mid + H.light + thiefSvg + H.back + H.front + girlSvg + S2.front + S2.light, seedOf(t));
 }
 
 // ------------------------------------------------------------------------------------------------ shot 7b
