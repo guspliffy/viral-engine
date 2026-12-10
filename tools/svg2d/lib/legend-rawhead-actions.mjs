@@ -33,7 +33,7 @@
 //     the tread-5 nosing 0.1 s after. A numeric drag freezes the pose at that progress. Figure frame: tread-5 top y 0, tread-6 nosing
 //     z 0, +z up the flight. clip.at(t) -> { pose, Y, x, cling: { u, grip, scream } }.
 import { layer } from "./kit/moves.mjs";
-import { torso, solve, project, unproject, Ry, mv, add, sub, mul, unit, len, dot, lerp, clamp, smooth, D2R } from "./kit/skeleton.mjs";
+import { torso, solve, project, unproject, Ry, mv, add, sub, mul, unit, len, dot, lerp, clamp, smooth, D2R, ik2 } from "./kit/skeleton.mjs";
 import { gripTarget, logFoot, logSurface } from "./contacts.mjs";
 import { logHand } from "./limbs.mjs";
 import { uid } from "./folklore/stock/draw.mjs";
@@ -63,8 +63,8 @@ function fitRoot(P, p, cap, ankleOf) {
 function pathAt(pts, u) {
   let q = pts;
   for (let r = 0; r < 1; r++) { const o = [q[0]]; for (let i = 0; i < q.length - 1; i++) { o.push(q[i].map((v, j) => 0.75 * v + 0.25 * q[i + 1][j]), q[i].map((v, j) => 0.25 * v + 0.75 * q[i + 1][j])); } o.push(q.at(-1)); q = o; }
-  const seg = q.slice(1).map((b, i) => Math.hypot(b[0] - q[i][0], b[1] - q[i][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
-  let s = (0.4 * ease(u) + 0.6 * u) * L, i = 0;   // gentler than a smoothstep: the peak speed of the swing foot drops by a sixth (legcheck LEG_POP)
+  const seg = q.slice(1).map((b, i) => Math.hypot(0.6 * (b[0] - q[i][0]), b[1] - q[i][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
+  let s = clamp(u) * L, i = 0;   // linear in arc length: stairs() re-times the swing (warpOf)
   while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
   const f = seg[i] ? clamp(s / seg[i]) : 0;
   return q[i].map((v, j) => v + (q[i + 1][j] - v) * f);
@@ -81,46 +81,88 @@ export function stairs(A, o = {}) {
   const bz = 0.47 * P.foot, g = gapX(P), lo = 0.72 * P.foot + 0.02, hi = run - 0.28 * P.foot - 0.02, bOn = lo <= hi ? clamp(0.55 * run, lo, hi) : (lo + hi) / 2;
   const zn = (j) => bz + j * run, c = (j) => (j === 0 ? bz : zn(j) + bOn), h = (j) => sg * j * R, F = P.foot;
   const lead = "R", sc = P.hip / 3.6, drop = 0.1 * sc, lean = (run_ ? 14 : 8);
-  const info = { dir: o.dir ?? "up", steps: N, from: o.from ?? 0, rise: R, run, bz0: bz, bOn, sg, cm, zn, c, h, T };
+  const info = { warps: null, dir: o.dir ?? "up", steps: N, from: o.from ?? 0, rise: R, run, bz0: bz, bOn, sg, cm, zn, c, h, T };
   // one foot's swing from tread j0 to j1 (a 0..1): lift, forward, drop; pitch in deg (heel up)
   const swing = (j0, j1, a) => {
     const hA = h(j0), hB = h(j1), zA = c(j0), zB = c(j1), i = Math.min(j0, j1) + 1;
     let pts;
     if (up) {
-      const y1 = (j1 - j0 === 2 ? h(i) : hA) + m + 0.13, zt = zn(j1) - 0.28 * F - 0.1;   // the toe stops 4 hundredths short of the landing tread's nosing while it climbs
-      pts = [[zA, hA, 0], [zA, y1 - 0.12, 8], [zA, y1, 8], [Math.min(zt, zB - 0.1), hB + m + 0.13, 8], [zB - 0.12, hB + m + 0.13, 8], [zB, hB + m + 0.13, 8], [zB, hB, 0]];
+      // the toe climbs a diagonal that keeps it 0.04 short of each riser until the sole is m + e over that tread, crosses the landing
+      // nosing level, drops (path in screen metric: z x 0.6); short collinear pieces at each corner so the Chaikin round barely cuts them
+      const e = 0.06, toe = 0.28 * F + 0.04, yT = hB + m + e, C = 0.05, dir = (a, b) => { const v = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l]; };
+      const key = [[zA, hA, 0]];
+      if (j1 - j0 === 2) key.push([Math.max(zA, zn(i) - toe), h(i) + m + e, 8]);
+      key.push([Math.max(zA, zn(j1) - toe), yT, 8], [zB, yT, 8], [zB, hB, 0]);
+      pts = [key[0]];
+      for (let k = 1; k < key.length - 1; k++) { const a = dir(key[k - 1], key[k]), b = dir(key[k], key[k + 1]), K = key[k]; pts.push([K[0] - C * a[0], K[1] - C * a[1], K[2]], K, [K[0] + C * b[0], K[1] + C * b[1], K[2]]); }
+      pts.push(key.at(-1));
     } else {
       const y1 = hA + m + 0.14, zh = zn(j0 + 1) + 0.72 * F + 0.16;   // the heel stays over its own tread until it is past the lip
       pts = [[zA, hA, 0], [zA, y1, 6], [Math.max(zh, zA + 0.3) - 0.12, y1, 10], [Math.max(zh, zA + 0.3), y1, 14], [zB - 0.02, hB + 1.1, 35], [zB, hB, 0]];
     }
     return pathAt(pts, a);
   };
-  // the stairs pose at phase tc (0..N, + close step N..N+1), from the actor's rest pose r (identity, breath, blink, expr kept)
-  const flight = (t, tc, ft) => {
-    const p = clone(A.rest(t).pose), nS = Math.min(Math.floor(tc), N - 1 + (o.close === false ? 0 : 1)), s = tc >= N + (o.close === false ? 0 : 1) ? 1 : tc - Math.floor(tc);
-    const i = tc >= N + (o.close === false ? 0 : 1) ? nS : Math.floor(tc), e = ease(s);
-    const closing = i >= N;
-    const feet = {};
+  // feet + root at step i (0..N-1 = the flight, N = the close step), step phase s (0..1 of Tm) and swing path parameter a (0..1)
+  const nTot_ = N + (o.close === false ? 0 : 1), uOf = (s) => clamp(s);   // the swing spans the whole step but its 0.12 s hold
+  const swingSide = (i) => (i >= N ? ((N - 1) % 2 === 0 ? "L" : lead) : (i % 2 === 0 ? lead : "L"));
+  const ank = (f) => { const pr = (f.pitch ?? 0) * D2R; return [f.ball[0], f.ball[1] + P.ankle * Math.cos(pr), f.ball[2] - 0.47 * F * Math.cos(pr)]; };
+  const legs = (i, s, a) => {
+    const closing = i >= N, feet = {}, Sw = swingSide(i);
     for (const S of ["L", "R"]) {
-      const par = S === lead ? 0 : 1, sd = sdOf(S);
+      const sd = sdOf(S);
       let tr;
-      if (closing) {   // the foot left on tread N-1 steps beside the other one
-        const rear = (N - 1) % 2 === par ? "stay" : "up";   // the foot that swung last (step N-1, parity par) stays on N
-        if (rear === "stay") tr = { ball: [sd * g, h(N), c(N) + (S === lead ? 0.0 : 0.06)], pitch: 0, planted: true, on: N };
-        else { const q = swing(N - 1, N, s); tr = { ball: [sd * g, q[1], q[0] + 0.06 * ease(clamp((s - 0.5) / 0.5))], pitch: q[2], planted: s <= 0.04 || s >= 0.96, on: s < 0.5 ? N - 1 : N }; if (s >= 0.96) tr.ball[1] = h(N); }
-      } else if (i % 2 === par) {
-        const j0 = Math.max(i - 1, 0), j1 = i + 1, q = swing(j0, j1 === 1 ? 1 : j1, clamp((s - 0.04) / 0.92));
-        tr = { ball: [sd * g, q[1], q[0]], pitch: q[2], planted: s <= 0.04 || s >= 0.96, on: s < 0.5 ? j0 : j1 };
-        if (s >= 0.96) tr.ball = [sd * g, h(j1), c(j1)]; if (s <= 0.04) tr.ball = [sd * g, h(j0), c(j0)];
+      if (closing) {   // the foot that swung last (step N-1) stays on N, the other one steps up beside it
+        if (S !== Sw) tr = { ball: [sd * g, h(N), c(N)], pitch: 0, planted: true, on: N };
+        else { const q = swing(N - 1, N, a); tr = { ball: [sd * g, a >= 1 ? h(N) : q[1], q[0] + 0.06 * ease(clamp((a - 0.5) / 0.5))], pitch: q[2], planted: a <= 0 || a >= 1, on: a < 0.5 ? N - 1 : N }; }
+      } else if (S === Sw) {
+        const j0 = Math.max(i - 1, 0), j1 = i + 1, q = swing(j0, j1, a);
+        tr = { ball: [sd * g, q[1], q[0]], pitch: q[2], planted: a <= 0 || a >= 1, on: a < 0.5 ? j0 : j1 };
+        if (a >= 1) tr.ball = [sd * g, h(j1), c(j1)]; if (a <= 0) tr.ball = [sd * g, h(j0), c(j0)];
       } else tr = { ball: [sd * g, h(i), c(i)], pitch: 0, planted: true, on: i };
       feet[S] = { ...tr, flat: true, yaw: 0 };
     }
-    p.feet = feet;
-    const si = closing ? N - 1 : i, sp = closing ? 1 : s;
-    p.root = [0, standY(P) - drop + sg * R * (closing ? N - 1 + sp : i + s) * 0 + h(closing ? N - 1 : i) + sg * R * sp, c(closing ? N - 1 : i) - bz + (c((closing ? N - 1 : i) + 1) - c(closing ? N - 1 : i)) * sp];
-    if (closing) p.root = [0, standY(P) - drop + h(N), c(N) - bz];   // settled over the top tread
-    const ank = (S) => { const f = feet[S], F0 = F, pr = (f.pitch ?? 0) * D2R; return [f.ball[0], f.ball[1] + P.ankle * Math.cos(pr) + 0.47 * F0 * Math.sin(pr) * 0, f.ball[2] - 0.47 * F0 * Math.cos(pr)]; };
-    fitRoot(P, p, 0.96, ank);
+    const si = closing ? N - 1 : i, sp = closing ? 1 : s, p = { feet };
+    p.root = closing ? [0, standY(P) - drop + h(N), c(N) - bz] : [0, standY(P) - drop + h(si) + sg * R * sp, c(si) - bz + (c(si + 1) - c(si)) * sp];
+    fitRoot(P, p, 0.985, (S) => ank(feet[S]));
+    return p;
+  };
+  // the swing is re-timed per step so the screen speed of both knees and ankles is as even as the step allows (legcheck LEG_POP: a
+  // folded child leg turns its knee fast where the ankle passes under the hip): a(u) table, the smallest even rate that lands at u = 1
+  const POLE = { L: [0.15, 0.6, 1], R: [-0.15, 0.6, 1] }, Yc = Math.cos(A.rest(0).Y * D2R), Ys = Math.sin(A.rest(0).Y * D2R), WN = 60, WARP = new Map();
+  const scr = (q) => [q[0] * Yc + q[2] * Ys, q[1]];
+  const marks = (i, u, a) => {
+    const p = legs(i, u, a), out = [];
+    for (const S of ["L", "R"]) { const hip = add(p.root, [sdOf(S) * P.hw, 0, 0]), an = ank(p.feet[S]), kn = ik2(hip, an, P.thigh, P.shin, add(hip, POLE[S])).joint; out.push(scr(kn), scr(an)); }
+    return out;
+  };
+  const mv2 = (A_, B_) => Math.max(...A_.map((q, k) => Math.hypot(q[0] - B_[k][0], q[1] - B_[k][1])));
+  const env = (u) => 0.7 + 0.3 * Math.min(1, u / 0.15, (1 - u) / 0.15);
+  const warpOf = (i) => {
+    const key = i >= N ? "close" : i < 2 ? i : (N - 1 === i ? "last" : "mid");
+    if (WARP.has(key)) return WARP.get(key);
+    const runV = (v) => {
+      const tab = [0]; let a = 0, prev = marks(i, 0, 0);
+      for (let k = 1; k <= WN; k++) {
+        const u = k / WN, lim = v * env(u) / WN;
+        let lo = a, hi = 1;
+        if (mv2(marks(i, u, hi), prev) <= lim) lo = hi; else for (let r = 0; r < 14; r++) { const m_ = (lo + hi) / 2; if (mv2(marks(i, u, m_), prev) <= lim) lo = m_; else hi = m_; }
+        a = lo; tab.push(a); prev = marks(i, u, a);
+      }
+      return tab;
+    };
+    let lo = 0.5, hi = 40, tab = null;
+    for (let r = 0; r < 18; r++) { const v = (lo + hi) / 2, t_ = runV(v); if (t_[WN] >= 0.999) { hi = v; tab = t_; } else lo = v; }
+    tab = tab ?? runV(hi); tab[WN] = 1; tab.v = hi;
+    WARP.set(key, tab);
+    return tab;
+  };
+  const warp = (i, u) => { const tab = warpOf(i), x = clamp(u) * WN, k = Math.min(WN - 1, Math.floor(x)); return tab[k] + (tab[k + 1] - tab[k]) * (x - k); };
+  info.warps = WARP; info.marks = marks; info.warp = warp;
+  // the stairs pose at phase tc (0..N, + close step N..N+1), from the actor's rest pose r (identity, breath, blink, expr kept)
+  const flight = (t, tc, ft) => {
+    const p = clone(A.rest(t).pose), last = N - 1 + (o.close === false ? 0 : 1), i = Math.min(Math.floor(tc), last), s = tc >= last + 1 ? 1 : tc - i;
+    const L = legs(i, s, s >= 1 ? 1 : warp(i, uOf(s)));
+    p.feet = L.feet; p.root = L.root;
     p.pitch = lean * ft; p.legPoles = { L: [0.15, 0.6, 1], R: [-0.15, 0.6, 1] };   // knees bend forward-UP: the kit pole [0.2, -0.4, 1] lines up with a high swing ankle and flips the knee (LEG_POP)
     const swg = (run_ ? 22 : 14) * Math.cos(Math.PI * tc) * ft, Tt = torso(p, P);
     p.hands = { L: { ...armFK(P, Tt.sL, 1, lead === "R" ? -swg : swg, run_ ? 70 : 24), pose: "open" }, R: { ...armFK(P, Tt.sR, -1, lead === "R" ? swg : -swg, run_ ? 70 : 24), pose: "open" } };
