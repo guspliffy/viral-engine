@@ -52,6 +52,8 @@ function draw5(t, x) {
   const nod = lerp(14, -6, E((t - 14.70) / 0.27));
   s.pose.head = { ...(s.pose.head ?? {}), nod, tilt: 4, yaw: 5 };   // director 10 Dec: total head yaw capped at 30 (body -35 + 5)
   s.pose.expr = { state: "talk", talk: x.talk("L04", t) };
+  // FIX-1 item 5: from the lift (14.70) heavier upper lids (blink .35) and both pupils at the girl (screen left, below), kept through the turn
+  if (t >= 14.70) s.pose.expr = { ...s.pose.expr, blink: 0.35 * E((t - 14.70) / 0.27), look: -0.8 };
   const S = "R";   // dir -1: far arm = "R" (R8)
   const pose = withGrip(s.pose, S), yaw = -35;
   const at = { x: 560, y: 3100, k, yaw, on: "floor" };
@@ -97,7 +99,7 @@ function draw7(t, x) {
   const nod = lerp(24, 8, E((t - 19.70) / 0.70)), hy = Math.min(-5, lerp(-25, 20, E((t - 19.70) / 0.70)));   // director 10 Dec: total head yaw capped at 30 (body +35, head <= -5)
   s.pose.head = { ...(s.pose.head ?? {}), nod, yaw: hy };
   s.pose.expr = { state: "calm" };
-  const pose = withGrip(s.pose, "R"), yaw = 35, at = { x: tp.x, y: tp.y, k: tp.k, yaw, on: "floor" };
+  const pose = withGrip(s.pose, "R"), yaw = 35, at = { x: tp.x - 260, y: tp.y, k: tp.k, yaw, on: "floor" };   // FIX-1 item 7: 260 px left so his far arm (thief.L) passes left of her face, not over it
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
   const pr = probe(thief, pose, at), g = gripOf(thief, pose, at, "R");
   const H = heldHand(g, "thief.R", 0.9 * at.k, 0, { fire: "lit4", t, detail: 2, id: "hg7" });
