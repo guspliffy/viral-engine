@@ -4,7 +4,7 @@
 //   31  83.80-85.90  B3 farmhouse z .55 -> .6: five far flames drift toward the lit house (Hand state "far")
 //   31b 85.90-87.70  B3 farmhouse z 1.4 on the window anchor: the window goes dark 86.30-86.60 (L29 whisper starts 86.90, no face)
 //   32  87.70-89.60  B3 farmhouse black: five glows fade; the far Hand opacity 1 -> 0 over 87.70-89.40
-// Local helpers: none beyond the small math ones (31b scales the far Hand with the camera: s = z / 0.6, see report).
+// Local helpers: the watcher mist bank in 30 (arm's band covers only his legs); none beyond the small math ones (31b scales the far Hand with the camera: s = z / 0.6, see report).
 import { LK, moodFor, resetIds, camBeats, toScreen } from "../../../../tools/svg2d/lib/legend-glory-sets.mjs";
 import { arm, farmhouse } from "../../../../tools/svg2d/lib/legend-glory-sets-out.mjs";
 import { resetIds as stockReset } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
@@ -20,7 +20,10 @@ function draw30(t, x) {
   let C, H;
   if (t < 82.10) { C = { z: 1.0 }; H = lerp(0, 0.3, (t - 80.70) / 1.40); }
   else { C = camBeats(t, [[82.10, { z: 1.12, x: 540, y: 1150 }], [83.80, { z: 1.3, x: 540, y: 1150 }]]); H = lerp(0.3, 1, clamp((t - 82.10) / 1.20)); }
-  const S = arm(LK, C, { t, hide: H });
+  // lib gap: arm's own mist band (y 1680-1840) covers only the watcher's legs (he stands y 1588-1760); a local mist bank over all of him, same ramp
+  const mc = LK.M.mist ?? "#B8BCD8", hop = Math.round(0.97 * H * 100) / 100;
+  const bank = `<ellipse cx="330" cy="1690" rx="330" ry="150" fill="${mc}" opacity="${hop}"/><ellipse cx="330" cy="1700" rx="520" ry="200" fill="${mc}" opacity="${Math.round(0.5 * H * 100) / 100}"/>`;
+  const S = arm(LK, C, { t, hide: H, extra: bank });
   return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(30);
 }
 
