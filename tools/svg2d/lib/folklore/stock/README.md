@@ -22,3 +22,9 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
   `headInBed(t, { person })` = a head on the pillow under a quilt, the quilt rising in fear.
 - `animals/cat.mjs`: `cat(st)` the farm tabby, `catScare(t, st)` arch + hiss + step back (Fable's Rawhead cat, moved as built).
 - Proof: `proof/presets.mjs` (sheet, arm/leg findings 0). All 178 sampled frames match the videos' own files byte for byte.
+- Kuchisake (K2, 10 Dec 2026): presets `girl-school` (child round/bowl/toothgap/nightshirt in navy, white shoes; `preset("girl-school", { owner, cheek: "left" | "right" | "off" })`)
+  and `granny-kappogi` (elder round/bun/lines/dress, moss, grey bun + dark comb via `ribbon`, cream apron). No new garment slot: the navy nightshirt + sailor collar reads as a school dress.
+- `layers.mjs` new layers: `schoolHat` (yellow dome 0.5 hh, brim 1.25 x head, 0.10 over the brows; adds the bowl hair to the jaw in back views), `randoseru` (red pack 0.95 x 0.8 x 0.5 hh,
+  chest straps; BEHIND the body in front / 3/4 / profile via the new `BACK_LAYERS` -> drawStock `o.under`, over the back in back views; bobs 0.04 hh against the trunk in a run),
+  `sailorCollar` (white, navy stripe, 0.3 hh, V front / square back, head + arms masked out), `candyCheek` (0.12 hh bump, k >= 120, `person.cheek`). Colour keys hat, hatS, pack, packS, brass, collar, collarS, stripe.
+- Proof: `proof/school.mjs` (board: both presets 4 views + girl stand / run / turn / lookUp / hideFace / reach + close-up cheek + gran walk / reach / turn / stand; `SCHOOL_SHEET=1 node ...` = the sheet). Gates 0.

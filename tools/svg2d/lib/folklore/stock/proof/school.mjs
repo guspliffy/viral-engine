@@ -13,7 +13,7 @@ export const W = 1080, H = 1920, FPS = 30, HEAD = "";
 export const FLOOR = 1580;
 const WALL = "#d9cfc0", FLOORC = "#b9a88f", GREY = "#6e655c";
 const girl = preset("girl-school", { owner: "girl", cheek: "right" }), gran = preset("granny-kappogi", { owner: "gran" });
-const KG = 100, KN = 96;   // girl / grandmother head height, px
+const KG = 88, KN = 95;   // girl / grandmother head height, px (the stock board's k: action speeds in px scale with k, the pop gates judge px)
 const gA = actor(girl, { dir: 1 }), nA = actor(gran, { dir: 1 });
 const shadow = (x, k, w = 0.9) => `<ellipse cx="${x.toFixed(1)}" cy="${FLOOR}" rx="${(w * k).toFixed(1)}" ry="${(0.1 * k).toFixed(1)}" fill="#000" opacity="0.18"/>`;
 const label = (t, x, y, sz = 26) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="${sz}" fill="${GREY}">${t}</text>`;
@@ -24,15 +24,15 @@ const SHOTS = [];
 const views = (id, p, A, k) => SHOTS.push({ id, dur: 1.5, f: () => [[0, "front"], [35, "3/4"], [90, "profile"], [180, "back"]].map(([yaw, nm], i) => {
   const x = 135 + i * 270; return fig(p, A.rest(0).pose, x, k, yaw) + label(nm, x, FLOOR + 46);
 }).join("") });
-views("girl-views", girl, gA, KG * 1.3);
-views("gran-views", gran, nA, KN * 1.3);
+views("girl-views", girl, gA, 130);
+views("gran-views", gran, nA, 125);
 // one action clip, the person centred at 540 (the clip's own x offset in head heights)
 const act = (id, p, A, k, name, o = {}) => { const clip = A[name](...(o.args ?? [])), x0 = o.x0 ?? 540; SHOTS.push({ id, dur: clip.dur + 0.15, f: (u) => { const s = play(u, clip); return fig(p, s.pose, x0 + s.x * k, k, s.yaw); } }); };
-for (const a of ["stand", "run", "turn", "lookUp", "hideFace", "reach"]) act(`girl.${a}`, girl, gA, KG * 1.4, a);
+for (const a of ["stand", "run", "turn", "lookUp", "hideFace", "reach"]) act(`girl.${a}`, girl, gA, KG, a);
 // close-up: head + shoulders at k 260, the candy cheek on the right, then on the left (the last shot's swap)
 SHOTS.push({ id: "girl.closeup", dur: 2.4, f: (u) => { const p = preset("girl-school", { owner: "girl2", cheek: u < 1.2 ? "right" : "left" }), s = play(u, gA.stand(2.4));
   return drawLayered(p, s.pose, { x: 300, y: 820 + 330 * 4.5, k: 330, yaw: 35 }) + drawLayered(p, s.pose, { x: 780, y: 820 + 330 * 4.5, k: 330, yaw: 0 }); } });
-for (const a of ["walk", "reach", "turn", "stand"]) act(`gran.${a}`, gran, nA, KN * 1.4, a);
+for (const a of ["walk", "reach", "turn", "stand"]) act(`gran.${a}`, gran, nA, KN, a);
 export const TIMELINE = []; let t0 = 0;
 for (const s of SHOTS) { s.at = t0; s.end = t0 + s.dur; TIMELINE.push({ id: s.id, at: +t0.toFixed(3), end: +s.end.toFixed(3) }); t0 += s.dur; }
 export const DUR = +t0.toFixed(3);

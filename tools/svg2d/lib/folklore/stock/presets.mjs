@@ -52,13 +52,13 @@ const DEFS = {
   "boy-nightshirt": () => ["child", { head: "round", hair: "spiky", face: "freckles", garment: "nightshirt", palette: "red",
     colours: { top: "#ece4d0", topS: "#cfc3a8", accent: "#6f8fb0", hair: "#6b4a2e", sheen: "#9a7448", shoe: "#f3cdb0", sole: "#e2b89c" } },
     ["freckles6", "spikes", "nightshirtClosed", "toes"]],
+  "granny-shawl": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "robe", palette: "indigo",
+    colours: { top: "#34405c", topS: "#263049", shawl: "#9a9690", shawlS: "#77736f", lining: "#c9b89a", ribbon: "#6f8fb0" } }, ["wool"]],
   "girl-school": () => ["child", { head: "round", hair: "bowl", face: "toothgap", garment: "nightshirt", palette: "teal",
     colours: { top: "#27306b", topS: "#1b214d", accent: "#27306b", shoe: "#f2eff6", sole: "#bdb6cc", hat: "#f2c21f", hatS: "#c9971a", pack: "#d2243c", packS: "#a01829",
       brass: "#d9a441", collar: "#f4f2ec", collarS: "#d6d0c4", stripe: "#27306b" } }, ["schoolHat", "randoseru", "sailorCollar", "candyCheek"]],
   "granny-kappogi": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "dress", palette: "moss",
     colours: { hair: "#b9b4ae", hairS: "#8f8a86", ribbon: "#3a2f45" } }, []],
-  "granny-shawl": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "robe", palette: "indigo",
-    colours: { top: "#34405c", topS: "#263049", shawl: "#9a9690", shawlS: "#77736f", lining: "#c9b89a", ribbon: "#6f8fb0" } }, ["wool"]],
 };
 export const PRESETS = Object.keys(DEFS);
 
