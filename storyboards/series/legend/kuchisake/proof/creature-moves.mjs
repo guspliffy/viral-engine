@@ -41,7 +41,7 @@ const SHOTS = [
     for (let i = 1; i < 5; i++) g += `<path d="M${px},${py + (ph * i) / 5} h${pw}" stroke="#3a2418" stroke-width="8"/>`;
     return g + KC.doorShadow(her, u - 0.2, { x: 830, y: 1500, k: 130 }, { clip: PAPER, drop: 0.5, dir: -1 });
   } },
-  { id: "snip", dur: 1.4, crop: [0, 430, 1080, 1100], draw: (u) => { const s = KC.stand(her, 0.5, { yaw: 35, carry: "low" }); return KC.draw(her, s.pose, { x: 330, y: 950 + 4.25 * 330, k: 330, yaw: s.yaw }, { ...s.st, blink: 0, sway: u * 1.9, shears: { ...s.st.shears, open: KC.snips(u, [0.3, 0.9]) } }); } },
+  { id: "snip", dur: 1.4, crop: [0, 640, 1080, 1100], draw: (u) => { const s = KC.stand(her, 0.5, { yaw: 35, carry: "low" }); return KC.draw(her, s.pose, { x: 600, y: 950 + 4.25 * 330, k: 330, yaw: s.yaw }, { ...s.st, blink: 0, sway: u * 1.9, shears: { ...s.st.shears, open: KC.snips(u, [0.3, 0.9]) } }); } },
 ];
 export const TIMELINE = [], CROP = {};
 let t0 = 0;

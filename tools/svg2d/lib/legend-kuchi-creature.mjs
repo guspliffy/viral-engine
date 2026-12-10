@@ -23,8 +23,8 @@
 //   sil      colour: draw everything as one flat silhouette of that colour (the shadows use it)
 // Moves (t in s from the move's start; o.dir 1 = she faces screen right, -1 left; o.yaw overrides the view; o.face, o.carry too):
 //   KC.stand(her, t, { yaw, dir, carry, face })      upright idle: breath, blink every 3.4 s, hair sway. Any yaw (0, +-35, +-90, 180 proven).
-//        carry = where the shears are: "down" (default: arm hangs, blades down) | "out" (raised out to the side, blades up) | "low" (wrist at 3.95 hh in front, blades toward the
-//        facing side) | "back" (hand on the spine 0.35 above the hip, blades up) | "up" (raised beside the head) | "none"
+//        carry = where the shears are: "down" (default: arm hangs, blades down) | "out" (raised out to the side, blades up) | "low" (wrist 3.95 hh up, 1.05 hh out on that hand's screen side = 0.15+
+//        outside the coat; blades down, 15 deg outward) | "back" (hand on the spine 0.35 above the hip, blades up) | "up" (raised beside the head) | "none"
 //   KC.bend(her, t, { dur 1.1, u, carry "back" })     the hip hinge 0 -> 82 deg (o.u 0..1 sets it directly), knees locked, back straight,
 //        face vertical, head centre lands 4.5 hh above the floor; both hands on the back (the free hand on the shears wrist, no arm hangs), the coat
 //        front hangs 0.25 hh under the trunk, the hair hangs as 6 lanes fanning 0.55 -> 0.95 hh with gaps at the tips. Side views only (yaw +-90 = 90 * dir).
@@ -596,7 +596,10 @@ function carry(P, p, S, mode, yaw) {
   const sd = sdOf(S), T = torso(p, P), sh = S === "L" ? T.sL : T.sR, sY = Math.sin(yaw * D2R), fc = sgn(sY || 1), h = { pose: "grip", holds: "shears" };
   p.hands = { ...(p.hands ?? {}) };
   if (mode === "back") { p.hands[S] = { ...h, short: { f: lerp(1, 0.6, Math.abs(sY)), back: true }, at: add(T.root, mv(T.Rl, [sd * 0.05, 0.35, -0.36])), elbow: add(T.root, mv(T.Rl, [sd * 1.3, 1.4, -1.8])) }; return { hand: S, dir: -90 - 8 * fc * Math.abs(sY) }; }
-  if (mode === "low") { p.hands[S] = { ...h, short: lerp(1, 0.6, Math.sqrt(1 - sY * sY)), at: [sh[0] + sd * 0.02, 3.95, sh[2] + 0.62], elbow: add(sh, [sd * 0.5, -1, -1.2]) }; return { hand: S, dir: 90 - fc * 78 * Math.abs(sY) - (Math.abs(sY) < 0.3 ? sd * 25 : 0) }; }
+  if (mode === "low") {   // held out beside her: the wrist 1.05 hh out on that hand's screen side (>= 0.15 outside the coat outline at every yaw), blades down and 15 deg outward: open, the tips stay clear of the coat and the other hand
+    const cY = Math.cos(yaw * D2R), sS = Math.abs(cY) > 0.25 ? sgn(sd * cY) : fc, Dp = -sh[0] * sY + sh[2] * cY, X = T.root[0] * cY + T.root[2] * sY + sS * 1.05;
+    p.hands[S] = { ...h, short: lerp(1, 0.6, Math.sqrt(1 - sY * sY)), at: [X * cY - Dp * sY, 3.95, X * sY + Dp * cY], elbow: add(sh, [sd * 0.5, -1, -1.2]) }; return { hand: S, dir: 90 - sS * 15 };
+  }
   if (mode === "up") { p.hands[S] = { ...h, at: [sh[0] + sd * 0.12, sh[1] + 0.3, sh[2] + 0.95], elbow: add(sh, [sd * 0.6, -1.2, -0.2]) }; return { hand: S, dir: -90 + fc * 14 * Math.abs(sY) }; }
   if (mode === "out") { const cY = Math.cos(yaw * D2R); p.hands[S] = { ...h, at: [sh[0] + sd * 0.95, sh[1] + 0.45, sh[2] + 0.1], elbow: add(sh, [sd * 1.2, -1.0, -0.2]) }; return { hand: S, dir: -90 + sgn(sd * cY || 1) * 14 }; }
   p.hands[S] = { ...(p.hands[S] ?? {}), ...h };   // "down": the hanging arm
