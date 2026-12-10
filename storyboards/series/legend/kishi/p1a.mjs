@@ -61,12 +61,13 @@ function draw1(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 2
+const CX2 = -110, SDX = 430;   // FIX-1 F9: view pan + sister plan shift put her whole head and shoulders clear right of his reaching arm
 function draw2(t, x) {
-  const u = x.u, e = smooth(u / 2.2), view = KW.view("Y-FACE", { F: lerp(1900, 2000, e) });
+  const u = x.u, e = smooth(u / 2.2), view = KW.view("Y-FACE", { F: lerp(1900, 2000, e), cx: 540 + CX2 });
   return frame(x, t, view, 0.2, (S) => {
-    const sp = play(t - 3.07, S_STAND2), sAt = { x: S.at.doorway.x, y: S.at.doorway.y, k: S.at.doorway.khh, yaw: 25, on: "floor" };
+    const sp = play(t - 3.07, S_STAND2), sAt = { x: S.at.doorway.x + SDX, y: S.at.doorway.y, k: S.at.doorway.khh, yaw: 25, on: "floor" };
     const sh = { ...sp.pose, expr: { state: "calm", look: 0.8 } };
-    const kp = play(t - 3.27, K_REACH), face = 0;
+    const kp = play((t - 3.27) * 0.7, K_REACH)   /* FIX-1: reach ramp slowed (clip time x 0.7) */, face = 0;
     const kAt = { x: S.at.him1.x, y: S.at.him1.y, k: S.at.him1.khh, yaw: kp.yaw, on: "floor" };
     const kpose = { ...kp.pose, expr: { state: "calm", look: -0.6, blink: kp.pose.blink } };
     const st = { face, front: "sweet", look: 0, ...wind(t, face) };
