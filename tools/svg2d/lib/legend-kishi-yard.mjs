@@ -64,10 +64,10 @@ const prop = (kind, x, y, h = 0, st = {}, o = {}) => {                  // an up
 // ---------------------------------------------------------------- sky: gradient to the horizon, stars, streak clouds, moon + halo (Mexico sky() copied, Kishi keys, placed by direction)
 function sky(t) {
   const hy = horizonY(), gid = LK.uid("g"), F = CAM.F;
-  let s = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(hy - 1500)}" x2="0" y2="${n(hy + 30)}"><stop offset="0" stop-color="${M.sky0}"/><stop offset=".42" stop-color="${M.sky1}"/><stop offset=".8" stop-color="${M.sky2}"/><stop offset="1" stop-color="${mix(M.sky2, M.skyHaze, 0.6)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${gid})"/>`;
+  let s = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(hy - 1500)}" x2="0" y2="${n(hy + 30)}"><stop offset="0" stop-color="${M.sky0}"/><stop offset=".42" stop-color="${M.sky1}"/><stop offset=".8" stop-color="${M.sky2}"/><stop offset="1" stop-color="${mix(M.sky2, M.skyHaze, 0.25)}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#${gid})"/>`;
   // a pale haze band low on the horizon, strongest under the moon
   const mq = KW.moonAt(CAM, NIGHT), hz = mix(M.sky2, M.skyHaze, 0.75);
-  for (let j = 0; j < 3; j++) { const y0 = hy - (230 - j * 70) * clamp(F / 1500, 0.5, 2.5), d = [[-60, y0 + jit(j * 7, 12)]]; for (let i = 1; i <= 8; i++) d.push([i * 135 - 60, y0 + jit(j * 31 + i, 22) - 18 * Math.sin(i * 0.8)]); d.push([1140, hy + 40], [-60, hy + 40]); s += `<path d="${blob(d, 0.35)}" fill="${hz}" opacity="${n(0.16 + j * 0.07)}"/>`; }
+  for (let j = 0; j < 3; j++) { const y0 = hy - (230 - j * 70) * clamp(F / 1500, 0.5, 2.5), d = [[-60, y0 + jit(j * 7, 12)]]; for (let i = 1; i <= 8; i++) d.push([i * 135 - 60, y0 + jit(j * 31 + i, 22) - 18 * Math.sin(i * 0.8)]); d.push([1140, hy + 40], [-60, hy + 40]); s += `<path d="${blob(d, 0.35)}" fill="${hz}" opacity="${n(0.06 + j * 0.04 + (j > 1 ? 0.0 : 0))}"/>`; }
   // painted streak clouds, one every 14 degrees of azimuth
   for (let i = 0; i < 26; i++) {
     const az = i * 14 + jit(i, 5), el = 6 + 52 * hash(i + 40) ** 1.2, q = dirPt(az, el); if (!q.ok || q.x < -500 || q.x > W + 500) continue;
@@ -161,18 +161,18 @@ const gpath = (pts2, dz = 0) => { const q = gpoly(pts2, dz); return q.length > 2
 function ground(t) {
   const R = 3200; let s = "";
   const big = gpoly([[-R, -1800], [R, -1800], [R, R], [-R, R]]); if (big.length > 2) s += `<path d="${D(big)}" fill="${M.yardShadow}"/>`;
-  const inner = gpath(circ(0, 350, 1500, 36, 3, 0.02)); if (inner) s += `<path d="${inner}" fill="${M.yard}" opacity=".62"/>`;
+  const inner = gpath(circ(0, 350, 1500, 36, 3, 0.02)); if (inner) s += `<path d="${inner}" fill="${M.yard}"/>`;
   const yd = gpath(circ(0, 350, 700, 36, 5, 0.025)); if (yd) s += `<path d="${yd}" fill="${M.yard}"/>`;
   // trodden strip + path
   const sp = []; for (let a = 0; a < 360; a += 10) sp.push([(790) * Math.cos(dr(a)), 350 + 790 * Math.sin(dr(a))]);
-  const ring = gpath(circ(0, 350, 790, 36, 8, 0.03)); if (ring) s += `<path d="${ring}" fill="${M.path}" opacity=".3"/>`;
+  const ring = gpath(circ(0, 350, 790, 36, 8, 0.03)); if (ring) s += `<path d="${ring}" fill="${M.path}" opacity=".15"/>`;
   const L = [], Rr = []; for (let y = 990; y <= 2600; y += 80) { const x = pathX(y), w = 38 * (1 - clamp((y - 1900) / 1000) * 0.4); L.push([x - w, y]); Rr.push([x + w, y]); }
-  const pp = gpoly(L.concat(Rr.reverse())); if (pp.length > 2) s += `<path d="${blob(pp, 0.3)}" fill="${M.path}" opacity=".75"/>`;
+  const pp = gpoly(L.concat(Rr.reverse())); if (pp.length > 2) s += `<path d="${blob(pp, 0.3)}" fill="${M.path}" opacity=".45"/>`;
   // moonlit pale patch on the slope + packed ring under the eave
-  for (const [rx, ry, a] of [[330, 170, 0.3], [210, 100, 0.28]]) { const q = gpath(ellp(40, 860, rx, ry, rx, 18, 0.06).map((p) => [p[0], p[1]])); if (q) s += `<path d="${q}" fill="${M.path}" opacity="${a}"/>`; }
+  for (const [rx, ry, a] of [[330, 170, 0.15], [210, 100, 0.15]]) { const q = gpath(ellp(40, 860, rx, ry, rx, 18, 0.06).map((p) => [p[0], p[1]])); if (q) s += `<path d="${q}" fill="${M.path}" opacity="${a}"/>`; }
   const dp = gpath(circ(0, 0, 300, 40, 9, 0.02)); if (dp) s += `<path d="${dp}" fill="${M.yardShadow}" opacity=".5"/>`;
   // fire-pool earth stays warm
-  const fl = FL(); if (fl > 0.02) for (const [r, a] of [[213, 0.2], [133, 0.28], [73, 0.38]]) { const q = gpath(circ(FIREP[0], FIREP[1], r, 20, r, 0.05)); if (q) s += `<path d="${q}" fill="${M.yardLit}" opacity="${n(a * fl)}"/>`; }
+  const fl = FL(); if (fl > 0.02) for (const [r, a] of [[140, 0.2], [90, 0.28], [50, 0.38]]) { const q = gpath(circ(FIREP[0], FIREP[1], r, 20, r, 0.05)); if (q) s += `<path d="${q}" fill="${M.yardLit}" opacity="${n(a * fl)}"/>`; }
   // ash ring r 45 + sticks fanned like a star
   { const q = gpath(circ(FIREP[0], FIREP[1], 45, 18, 21, 0.08), 0.5); if (q) s += `<path d="${q}" fill="${mix(M.yardShadow, M.stone, 0.45)}" opacity=".85"/>`;
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.3, p0 = pj(FIREP[0] + Math.cos(a) * 8, FIREP[1] + Math.sin(a) * 8, 2), p1 = pj(FIREP[0] + Math.cos(a) * 52, FIREP[1] + Math.sin(a) * 52, 2); if (p0.s > 0) s += `<path d="M${n(p0.x)},${n(p0.y)} L${n(p1.x)},${n(p1.y)}" stroke="${M.woodT}" stroke-width="${n(Math.max(2, 4 * p0.s))}" stroke-linecap="round"/>`; } }
@@ -317,7 +317,7 @@ function fireAndSmoke(t) {
 function lightLayer() {
   let s = ""; const k0 = pj(FIREP[0], FIREP[1], 0).s;
   const fp = FIRE * LK.alpha.fire(), ep = EMB * LK.alpha.fire() * 0.8, a = Math.max(fp, ep);
-  if (a > 0.004) [[213, 0.7], [133, 0.85], [73, 1]].forEach(([r, f], j) => { const q = gpoly(circ(FIREP[0], FIREP[1], r, 20, j * 13 + 3, 0.05).map((p) => [p[0], p[1]]), 6); if (q.length > 2) s += `<path d="${blob(q, 0.5)}" fill="${M.firePool}" opacity="${n(a * (j + 1) * 0.9)}" style="mix-blend-mode:screen"/>`; });
+  if (a > 0.004) [[140, 0.7], [90, 0.85], [50, 1]].forEach(([r, f], j) => { const q = gpoly(circ(FIREP[0], FIREP[1], r, 20, j * 13 + 3, 0.05).map((p) => [p[0], p[1]]), 6); if (q.length > 2) s += `<path d="${blob(q, 0.5)}" fill="${M.firePool}" opacity="${n(a * (j + 1) * 0.45)}" style="mix-blend-mode:screen"/>`; });
   const mq = gpoly(ellp(40, 860, 330, 170, 7, 18, 0.05).map((p) => [p[0], p[1]]), 2); if (mq.length > 2) s += `<path d="${blob(mq, 0.5)}" fill="${M.moonPool}" opacity="${n(LK.alpha.moon())}" style="mix-blend-mode:screen"/>`;
   const hq = gpoly(circ(0, 230, 120, 18, 5).map((p) => [p[0], p[1]]), 2); if (hq.length > 2) s += `<path d="${blob(hq, 0.5)}" fill="${M.moonPool}" opacity="${n(LK.alpha.moon() * 0.5)}" style="mix-blend-mode:screen"/>`;
   return s;
