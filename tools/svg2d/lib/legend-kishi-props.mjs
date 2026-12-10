@@ -162,25 +162,36 @@ function hen(x, y, k, o = {}) {
   const dir = o.dir ?? 1, seed = o.seed ?? 71, sit = o.pose === "sit", C = henCols(o.kind ?? 0), P = (a, b) => [x + a * dir * k, y + b * k], PL = (arr) => arr.map(([a, b]) => P(a, b));
   let yaw = clamp(o.yaw ?? 0.4, -1, 1); if (o.look) yaw = clamp((o.look[0] - (x + 8 * dir * k)) / (22 * k), -1, 1);
   yaw = clamp(yaw + 0.05 * Math.sin((o.t ?? 0) * 2 + seed), -1, 1);
-  const sg = yaw < 0 ? -1 : 1, fr = Math.abs(yaw) < 0.3, hx = x + (8 * dir + yaw * 3.4) * k, hy = y - 33 * k, car = !sit;
+  // FX-D item 10: BL = 32 cm. Always a profile head (one side eye); sg = the way the beak points on screen.
+  const sg = yaw < 0 ? -1 : 1, car = !sit, hx = x + (8 * dir + yaw * 2.2) * k, hy = y - 33 * k, RED = "#c8402f", REDL = mix(RED, "#1c1216", 0.35);
+  const H = (a, b) => [hx + a * sg * k, hy + b * k], HL = (arr) => arr.map(([a, b]) => H(a, b)), lp = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
   let s = sit ? gnd(x, y, k, 17, 3.2, 0.4) : "";
-  const leg = (a, b, c) => car ? line([P(a, -2), P(b, 5), P(c, 11.5)], M.gourd, px(k, 0.7, 1.6)) + line([P(c - 2, 12), P(c, 11.5), P(c + 2.4, 12.4)], M.gourd, px(k, 0.45, 1.3)) : "";
+  // legs 0.28 BL = 9 cm: thigh, shin, foot with 3 toes forward + 1 back, never under 3 px
+  const lw = px(k, 0.7, 3), leg = (a, b, c) => car ? line([P(a, -2), P(b, 3), P(c, 7.4)], M.gourd, lw) + [[3.4, 7.8], [3.0, 8.7], [1.6, 9.0], [-1.9, 8.4]].map(([u, v]) => line([P(c, 7.4), P(c + u, v)], M.gourd, px(k, 0.5, 3))).join("") : "";
   s += leg(-1, 1.5, 0.5) + leg(4, 6.5, 8);
-  const tail = car ? [[-23, -27], [-17, -23.5]] : [[-23, -28], [-17, -24]];
-  const body = PL([[-12, 0], [-17, -7], [-19, -15], tail[0], tail[1], [-12, -21], [-3, -21.5], [4, -24.5], [6, -29], [10, -29], [11, -23], [14.5, -16], [13.5, -8], [8, -1]]);
-  let inn = ""; for (let i = 0; i < 6; i++) inn += `<path d="M${n(P(-14 + i * 4.4, -11 - (i % 2) * 3)[0])},${n(y - (11 + (i % 2) * 3) * k)} q${n(2.2 * dir * k)},${n(1.6 * k)} ${n(4.4 * dir * k)},0" fill="none" stroke="${C.t}" stroke-width="${n(px(k, 0.3, 1))}" opacity=".7"/>`;
+  // tail: 6 separate feathers, 0.30 BL = 9.6 cm, fanned 35-70 degrees up, behind the body
+  [70, 66, 60, 53, 45, 35].forEach((ang, i) => { const th = ang * Math.PI / 180, L = 9.6 - (i % 2) * 0.9, v = [-Math.cos(th), -Math.sin(th)], pp = [Math.sin(th), -Math.cos(th)], B = [-16, -20], M2 = [B[0] + v[0] * L * 0.5, B[1] + v[1] * L * 0.5];
+    const f = [[B[0] + pp[0] * 0.5, B[1] + pp[1] * 0.5], [M2[0] + pp[0] * 1.3, M2[1] + pp[1] * 1.3], [B[0] + v[0] * L, B[1] + v[1] * L], [M2[0] - pp[0] * 1.3, M2[1] - pp[1] * 1.3], [B[0] - pp[0] * 0.5, B[1] - pp[1] * 0.5]];
+    s += shape(PL(f), i % 2 ? C.t : C.b, C.t, C.l, seed + 20 + i, { raw: true, smooth: true, ink: px(k, 0.16, 1.2), np: 0, in: line([P(B[0] + v[0] * L * 0.3, B[1] + v[1] * L * 0.3), P(B[0] + v[0] * L * 0.9, B[1] + v[1] * L * 0.9)], C.l, px(k, 0.15, 0.8), 0.5) }); });
+  const body = PL([[-12, 0], [-17, -7], [-19.5, -15], [-17.5, -22], [-12, -21.5], [-3, -22.5], [4.5, -24.5], [11, -21.5], [14.5, -16], [13.5, -8], [8, -1]]);
+  let inn = ""; for (let i = 0; i < 8; i++) { const a = 8.4 + (i % 2) * 2.6, b = -19.5 + i * 1.5; inn += line([P(a, b), P(a + 1.5, b + 0.7)], C.l, px(k, 0.2, 1), 0.65); }   // 8 breast ticks
   s += shape(body, C.b, C.t, C.l, seed, { raw: true, smooth: true, ink: px(k, 0.3, 2.2), in: inn + litIn(x, y, k, { lit: o.lit, litA: 0.25 }, 17, 33, 0), pa: 0.5 });
+  // wing: 3 rows of scallops (5 / 4 / 3)
   const wing = [[-10, -15.5], [-3, -19], [5, -16], [7, -10], [2, -6], [-6, -7], [-12, -10]];
-  s += shape(PL(wing), C.t, C.l, C.l, seed + 1, { raw: true, smooth: true, ink: px(k, 0.2, 1.6), np: 0, in: [0, 1, 2].map((i) => line([P(-9 + i * 5, -14 + i * 0.8), P(-8 + i * 5, -8.6)], C.l, px(k, 0.22, 1), 0.5)).join("") });
-  // head
-  const comb = fr ? [[-0.9, -2.8], [-0.8, -5.4], [0, -4.2], [0.8, -5.6], [0.9, -2.8]] : [[-1.8, -2.5], [-1.4, -5.2], [-0.2, -3.7], [0.7, -5.8], [1.6, -3.9], [2.5, -4.6], [2.4, -2.2]].map(([a, b]) => [a * sg, b]);
-  s += shape(ell(hx, hy, 3.3 * k, 3.1 * k, seed + 2, 12, 0.03), C.b, C.t, C.l, seed + 2, { raw: true, smooth: true, ink: px(k, 0.2, 1.8), np: 0 });
-  s += shape(comb.map(([a, b]) => [hx + a * k, hy + b * k]), M.ochre, M.ochreT, M.ochreL, seed + 3, { raw: true, ink: px(k, 0.15, 1.2), np: 0 });
-  const beak = fr ? [[-1.1, 1.4], [1.1, 1.4], [0, 3.6]] : [[2.4, -1], [2.6 + 0.8 + 2.6 * Math.abs(yaw), 0.9], [2.4, 1.5]].map(([a, b]) => [a * sg, b]);
-  s += shape(beak.map(([a, b]) => [hx + a * k, hy + b * k]), M.gourd, M.gourdT, M.gourdL, seed + 4, { raw: true, ink: px(k, 0.12, 1.2), np: 0 });
-  s += shape(fr ? [[-0.8, 3.4], [0.8, 3.4], [0, 5.4]].map(([a, b]) => [hx + a * k, hy + b * k]) : [[1.8 * sg, 1.5], [2.8 * sg, 3], [1.4 * sg, 4]].map(([a, b]) => [hx + a * k, hy + b * k]), M.ochre, M.ochreT, M.ochreL, seed + 5, { raw: true, ink: 0, np: 0 });
-  const eye = (ex, ey) => `<circle cx="${n(ex)}" cy="${n(ey)}" r="${n(px(k, 0.55, 1.5))}" fill="${INK}"/><circle cx="${n(ex + 0.2 * k)}" cy="${n(ey - 0.25 * k)}" r="${n(px(k, 0.18, 0.6))}" fill="${M.moon}"/>`;
-  s += fr ? eye(hx - 1.5 * k, hy - 0.5 * k) + eye(hx + 1.5 * k, hy - 0.5 * k) : eye(hx + 1.1 * sg * k, hy - 0.6 * k);
+  let sc = ""; [[5, 3.0, -15.2, -10], [4, 3.7, -11.8, -9.4], [3, 4.5, -8.6, -8.6]].forEach(([cnt, w, by, a0]) => { for (let i = 0; i < cnt; i++) { const a = a0 + i * w; sc += `<path d="M${n(P(a, by)[0])},${n(P(a, by)[1])} q${n(w / 2 * dir * k)},${n(2.2 * k)} ${n(w * dir * k)},0" fill="none" stroke="${C.l}" stroke-width="${n(px(k, 0.28, 1.1))}" stroke-linecap="round" opacity=".8"/>`; } });
+  s += shape(PL(wing), C.t, C.l, C.l, seed + 1, { raw: true, smooth: true, ink: px(k, 0.2, 1.6), np: 0, in: sc });
+  // comb (4 round lobes), then ONE outline for neck + head (neck 0.12 BL = 3.8 at the head, 0.22 = 7 at the shoulder; head wedge 5.4 x 4.2)
+  [[-1.6, -2.0], [-0.5, -2.5], [0.6, -2.5], [1.6, -1.9]].forEach(([a, b]) => { const c = H(a, b); s += `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(0.85 * k)}" fill="${RED}" stroke="${REDL}" stroke-width="${n(px(k, 0.12, 0.8))}"/>`; });
+  const B0 = P(4, -24.5), F0 = P(10.5, -22), Nb = H(-2.3, 1.8), Th = H(1.4, 2.3), mB = lp(B0, Nb, 0.5), mF = lp(F0, Th, 0.5);
+  const open = [B0, mB, Nb, ...HL([[-2.5, -1.0], [-1.0, -2.1], [1.6, -1.5], [3.0, -0.5], [3.0, 0.7], [2.0, 1.5]]), Th, [mF[0] + 0.8 * dir * k, mF[1]], F0];
+  let hk = ""; for (let i = 0; i < 6; i++) { const u = 0.12 + i * 0.14, c = lp(lp(B0, F0, 0.5), lp(Nb, Th, 0.5), u); hk += line([[c[0] + 0.5 * dir * k, c[1] - 0.6 * k], [c[0] - 0.7 * dir * k, c[1] + 1.2 * k]], C.l, px(k, 0.22, 1), 0.7); }   // 6 hackle strokes
+  s += shape([P(3.2, -19), ...open, P(10, -17)], C.b, C.t, C.l, seed + 2, { raw: true, smooth: true, ink: 0, np: 2, pa: 0.45, in: hk });
+  s += `<path d="${LK.smoothPath(open, false, 0.5)}" fill="none" stroke="${C.l}" stroke-width="${n(px(k, 0.28, 1.8))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const bl = car ? 1.32 : 2.2;   // beak 0.07 BL, level, at the front (the carried hen is turned 3/4: 60 %)
+  s += shape(HL([[2.9, -0.7], [3 + bl, 0.05], [2.9, 0.9]]), M.gourd, M.gourdT, M.gourdL, seed + 4, { raw: true, ink: px(k, 0.12, 1.2), np: 0 });
+  [[1.9, 2.1], [1.0, 2.5]].forEach(([a, b]) => { const c = H(a, b); s += `<ellipse cx="${n(c[0])}" cy="${n(c[1] + 0.35 * k)}" rx="${n(0.5 * k)}" ry="${n(0.85 * k)}" fill="${RED}" stroke="${REDL}" stroke-width="${n(px(k, 0.1, 0.7))}"/>`; });   // 2 wattles
+  const e = H(0.7, -0.4), er = px(k, 0.38, 1.4);   // ONE side eye r 0.012 BL, 1 px #d9a441 ring, no white
+  s += `<circle cx="${n(e[0])}" cy="${n(e[1])}" r="${n(er + 0.5)}" fill="#1c1216" stroke="#d9a441" stroke-width="1"/>`;
   return s;
 }
 PR.hen = (x, y, k, st = {}) => hen(x, y, k * (st.s ?? 1), { ...st, pose: st.pose ?? "carried" });
