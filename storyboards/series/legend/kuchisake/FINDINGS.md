@@ -26,3 +26,8 @@
 - Box far half in `mid`, near half in `glass`; o.press puts one pane (W in P-GLASS) in glass for the face press.
 - Lane moonlight = ground pools r 300/190/100 every 520 cm. o.noStreet / o.noShadow for debugging.
 - P-CLOSE camera is inside the box: phone + tube behind are culled. Open: K5 lamp-cone wedges heavy in C-KNEEL / P-OUT.
+## K5 street (349406a)
+- The light layer paints over the whole frame: ground pools live in `back`. Cameras at y > 225 (A-SIDE, A-TRACK) stand inside the S fence line (dropped there).
+- Dagashi shop on the N side. Wires hang from the lib pole's insulators at h 514. A-SHADOW has an extra L3 road wash so the shadow reads.
+- Open: pole crossarm is a billboard (wrong end-on in cross-road views); dagashi + vending are squeezed billboards.
+  Low luminance: A-RUN 24.9, A-TRACK 28.2, A-BACK 26.5, A-MASK 29.9; A-TALL 25.3, A-UNMASK 23.7; high A-WALL 36.9.
