@@ -18,10 +18,11 @@
 //   o.fog       breath fog on the glass 0..1 (default 1); o.fogFace "W" | "E" | "N" | "S" (default "W"); o.fogAt [x, y, h] (default the grin point 7905,-320,150).   Ø25 cm.
 //   o.press     a pane name that is forced into the glass layer (default "W" in view P-GLASS: the pane a face presses on).
 //   o.light     a KW.light(T) timeline (default KW.LIGHT: placeholder times; the board passes its own).   o.doorGlow 0..1 (default 0: the paper door glows blue after shot 29).
+//   o.homeDoor  0..1 (default 0): the home's right sliding leaf (90 cm) slides left behind the left leaf; the opening shows the warm genkan (iwall / window warm, pebble floor, step up 35) and a warm trapezoid (<= 20 %) spills on the lane (back).
 //   o.bar       "lean" | "across" (the bar by the home door, shots 26+; default none).   o.moonEl degrees (default 18).
 //   Returns { back, mid, glass, front, light, at, cam, k, view, missing }: cam = KW.camera(view); k(x, y, h = 0) = stock k (25.5 * px per cm) at a plan point.
 //     at.<name> = { x, y, kcm, khh, k } the screen point and the px per cm there: girlInside (feet) phone (the phone, N wall) ear (her ear, receiver at ear) wGlass (W pane centre) grin (her grin point on the W glass)
-//     door (S face, ground) kneel (her feet in 22) palm (the candy hand in 24) laneGirl (feet in 23) houseDoor (the door sill) L5 (the tube head) doorMid (door paper, h 90) tubeBox (box tube).
+//     homeSill / homeDoorIn (the home door opening's centre on the sill / 40 cm inside it, for the grandmother; they follow o.homeDoor) door (S face, ground) kneel (her feet in 22) palm (the candy hand in 24) laneGirl (feet in 23) houseDoor (the door sill) L5 (the tube head) doorMid (door paper, h 90) tubeBox (box tube).
 // BOX MATERIAL (FABLE-CHECK item 15, key-I6): LK has no key for these, so they are literal constants BOX below (the only hex in this file): posts #3f8f98 + light edge #7fc4c8, cap #c8386a / #8e2450, kick panel h 0-40 cream #e8dcc0 with a blue #3a5aa0 leaf every 15 cm.
 // Lamp cone (item 12): one trapezoid (40 cm at the head, 300 cm on the ground) in BACK at 12 % (9 % at threat >= .6), never over people; tube pools #a8c8ff (tubePool) 8 / 14 / 22 %.
 // Boxes: 90 x 90 x 215 at (7950,-300), posts 4 cm, panes h 10-198, mullions h 90 / 180, red cap, door = S face (y -255).  People never in here.
@@ -425,7 +426,19 @@ function home() {
   s += path(qd(7436, 7764, 178, 196, 1.5), M.wood, inkA(sw));
   s += path(qd(7444, 7756, 4, 180, 1), mix(M.wood, INK, 0.25), "");
   const paper = (x0, x1) => path(qd(x0, x1, 3, 178, 2), paperC, "");
-  const parts = [[7450, 7510], [7510, 7600], [7600, 7690], [7690, 7750]];
+  // homeDoor 0..1: the right leaf (90) slides left behind the left leaf; the opening shows the warm genkan
+  const hd = clamp(O.homeDoor ?? 0), X0 = 7690 - 90 * hd, X1 = 7690;
+  if (hd > 0.01) {
+    const gw = mix(M.iwall, E.window, 0.8), Q = (pts) => pts;
+    s += path(Q([[X0, 4700, 35], [X1, 4700, 35], [X1, 4700, 178], [X0, 4700, 178]]), gw, "");                       // back wall (iwall, warm)
+    s += path(Q([[X1, 4400, 0], [X1, 4700, 0], [X1, 4700, 178], [X1, 4400, 178]]), mix(gw, M.wood, 0.3), "");         // jamb wall
+    s += path(Q([[X0, 4400, 178], [X1, 4400, 178], [X1, 4700, 178], [X0, 4700, 178]]), mix(M.board, E.window, 0.12), "");   // ceiling
+    s += path(Q([[X0, 4580, 35], [X1, 4580, 35], [X1, 4700, 35], [X0, 4700, 35]]), mix(M.wood, E.window, 0.65), "");   // raised floor
+    s += path(Q([[X0, 4580, 0], [X1, 4580, 0], [X1, 4580, 35], [X0, 4580, 35]]), mix(M.wood, E.window, 0.5), inkA(sw, 0.4));   // step riser
+    s += path(Q([[X0, 4400, 0.2], [X1, 4400, 0.2], [X1, 4580, 0.2], [X0, 4580, 0.2]]), mix(M.tataki, E.window, 0.6), "");   // pebble floor
+    for (let i = 0; i < 40; i++) { const px = X0 + 3 + hash(i + 900) * (X1 - X0 - 6), py = 4405 + hash(i + 930) * 170, q = CAM.project([px, py, 0.4]), r = Math.max(0.8, (0.9 + 0.8 * hash(i + 960)) * q.s); if (q.z > 40) s += `<ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(r * 1.2)}" ry="${n(r * 0.6)}" fill="${hash(i + 990) < 0.5 ? mix(M.tataki, INK, 0.35) : mix(M.tataki, E.window, 0.6)}" opacity=".8"/>`; }
+  }
+  const parts = [[7450, 7510], [7690, 7750], [7600 - 90 * hd, 7690 - 90 * hd], [7510, 7600]];
   for (const [a, b] of parts) {
     s += paper(a, b);
     // lattice: vertical bars every 15, 4 horizontal rails
@@ -433,7 +446,7 @@ function home() {
     for (let i = 0; i <= nb; i++) s += path(qd(a + i * (b - a) / nb - 0.9, a + i * (b - a) / nb + 0.9, 3, 178, 2.4), mix(M.wood, INK, 0.2), "");
     for (const h of [3, 48, 92, 135, 177]) s += path(qd(a, b, h - 1.3, h + 1.3, 2.4), mix(M.wood, INK, 0.2), "");
   }
-  s += path(qd(7597, 7603, 3, 178, 2.8), mix(M.wood, INK, 0.45), "");   // the overlap of the two leaves
+  s += path(qd(7597 - 90 * hd + (hd > 0.01 ? 90 * hd : 0), 7603 - 90 * hd + (hd > 0.01 ? 90 * hd : 0), 3, 178, 2.8), mix(M.wood, INK, 0.45), "");   // the overlap of the two leaves
   // sill + the 2.5 cm gap: a lit sliver
   s += path(qd(7436, 7764, -0.5, 3, 0), M.tataki, inkA(sw, 0.5));
   s += path(qd(7450, 7750, 0.4, 2.9, 1.8), mix(E.pendant, M.paper, 0.1), `opacity="${n(0.15 + 0.85 * lt)}"`);
@@ -441,6 +454,10 @@ function home() {
   const np = pj(7790, Y - 1, 150);
   s += path(qd(7784, 7798, 142, 160, 1.5), mix(M.plaster, M.paper, 0.35), inkA(sw, 0.5));
   add("back", z + 1, s);
+  if (hd > 0.01) {   // warm trapezoid on the lane (<= 20 %)
+    const q = gpoly([[X0, 4400], [X1, 4400], [Math.min(7770, X1 + 150), 4400 - 420], [Math.max(7430, X0 - 150), 4400 - 420]]);
+    if (q.length > 2) add("back", 1e5, `<path d="${D(q)}" fill="${E.window}" opacity="${n(0.2 * hd)}"/>`);
+  }
   let sp = "";
   const mb = pj(7835, Y - 3, 70); if (spriteOk(7835, Y - 3, 70)) sp += KP.prop("milkBox", mb.x, mb.y, mb.s, {}, TT);
   const bc = pj(8250, Y - 4, 0); if (spriteOk(8250, Y - 4, 0)) sp += KP.prop("bicycle", bc.x, bc.y, bc.s, { dir: 1 }, TT);
@@ -657,7 +674,8 @@ function build(c, t, o, mode) {
     return !svg || (z === 1 && !dx && !dy) ? svg : `<g transform="translate(${n(540 + dx)} ${n(1000 + dy)}) scale(${n(z)}) translate(-540 -1000)">${svg}</g>`;
   };
   const k = (x, y, h = 0) => 25.5 * CAM.project([x, y, h]).s;
-  const at = {}; for (const [nm, P] of Object.entries(AT)) { const q = CAM.project(P); at[nm] = { x: q.x, y: q.y, kcm: q.s, khh: 25.5 * q.s, k: 25.5 * q.s }; }
+  const hdc = clamp(o.homeDoor ?? 0), hcx = hdc > 0.01 ? 7690 - 45 * hdc : 7645;
+  const at = {}; for (const [nm, P] of Object.entries({ ...AT, homeSill: [hcx, 4400, 0], homeDoorIn: [hcx, 4440, 0] })) { const q = CAM.project(P); at[nm] = { x: q.x, y: q.y, kcm: q.s, khh: 25.5 * q.s, k: 25.5 * q.s }; }
   return { back: wrap(bk + (street && street.front ? "" : "")), mid: wrap(flat("mid")), glass: wrap(flat("glass")), front: wrap(flat("front") + (street ? street.front || "" : "")), light: wrap(light), at, cam: CAM, k, view: V, missing: MISSING };
 }
 export const box = (c, t = 0, o = {}) => build(c, t, o, "box");
