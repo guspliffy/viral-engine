@@ -132,27 +132,32 @@ function wool(person, G, c) {
     hole += `<path d="${smoothD(tubeOutline([a, el, wr], [aw * 1.4, aw * 1.3, aw * 1.1]), true, 0.2)}" fill="#000"/>`;
   }
   const mask = `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><rect x="-5000" y="-5000" width="20000" height="20000" fill="#fff"/>${hole}</mask>`;
-  const col = c.shawlS ?? shadeOf(c.shawl), lw = Math.max(1, 0.014 * k), v = 0.06 * k;
+  // soft knitted wool (FABLE-CHECK 10): 5 rows of V / leaf stitches 0.10 hh, one light patch on the lit shoulder, one shade patch, a fringe of 14 strokes
+  const col = c.shawlS ?? shadeOf(c.shawl), lw = Math.max(1.3, 0.024 * k), v = 0.10 * k;
+  const dMax = dF - 0.06, d0 = 0.22, dRow = (dMax - d0) / 4, sx = 0.135;
+  const blob = (d, o, rx, ry, rot, fill, op) => { const q = B.at(d, o); return `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(rx * k)}" ry="${n(ry * k)}" transform="rotate(${rot} ${n(q[0])} ${n(q[1])})" fill="${fill}" opacity="${op}"/>`; };
   let st = "";
-  const dMax = dF - 0.08;
-  for (let r = 0, d = 0.14; d < dMax; r++, d += 0.075) {
-    for (let o = -1.0 + (r % 2) * 0.035; o <= 1.0; o += 0.07) {
+  for (let r = 0; r < 5; r++) {
+    const d = d0 + r * dRow;
+    for (let o = -1.0 + (r % 2) * sx / 2; o <= 1.0; o += sx) {
       const p = B.at(d, o);
-      if (!inPoly([p[0], p[1]], hl) || !inPoly([p[0] - v * 0.6, p[1] + v * 0.5], hl) || !inPoly([p[0] + v * 0.6, p[1] + v * 0.5], hl)) continue;
-      st += `M${n(p[0] - v / 2)},${n(p[1] - v * 0.5)} L${n(p[0])},${n(p[1] + v * 0.25)} L${n(p[0] + v / 2)},${n(p[1] - v * 0.5)} `;
+      if (!inPoly([p[0], p[1]], hl) || !inPoly([p[0] - v * 0.6, p[1] - v * 0.5], hl) || !inPoly([p[0] + v * 0.6, p[1] + v * 0.5], hl)) continue;
+      // a leaf-V: two curved strokes meeting at the bottom point, 0.10 hh wide and tall
+      st += `M${n(p[0] - v * 0.5)},${n(p[1] - v * 0.5)} Q${n(p[0] - v * 0.35)},${n(p[1] + v * 0.1)} ${n(p[0])},${n(p[1] + v * 0.5)} Q${n(p[0] + v * 0.35)},${n(p[1] + v * 0.1)} ${n(p[0] + v * 0.5)},${n(p[1] - v * 0.5)} `;
     }
   }
-  let out = `${mask}<clipPath id="${cid}"><path d="${pathD(hl)}"/></clipPath><g mask="url(#${mid})"><g clip-path="url(#${cid})"><path d="${st}" fill="none" stroke="${col}" stroke-width="${n(lw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  // fringe: 14 strokes on the lower edge, evenly across the width, the hull's bottom edge under each
-  const xs = hl.map((q) => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const lit = blob(0.3, -0.5, 0.3, 0.13, -12, "#b4b0a8", 0.9), shade = blob(0.52, 0.5, 0.34, 0.14, 10, col, 0.5);
+  let out = `${mask}<clipPath id="${cid}"><path d="${pathD(hl)}"/></clipPath><g mask="url(#${mid})"><g clip-path="url(#${cid})">${lit}${shade}<path d="${st}" fill="none" stroke="${col}" stroke-width="${n(lw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  // fringe: 14 strokes 0.12 hh long, 6 px wide (thinner at small k), on the lower edge of the hull
+  const xs = hl.map((q) => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), fw = clamp(0.04 * k, 2.5, 6);
   let fr = "";
   for (let i = 0; i < 14; i++) {
     const x = lerp(x0 + 0.04 * (x1 - x0), x1 - 0.04 * (x1 - x0), i / 13), y = lowEdge(hl, x);
     if (y == null) continue;
-    const L = 0.08 * k * (0.9 + 0.2 * hash(i, 3)), lean = (hash(i, 7) - 0.5) * 0.02 * k;
-    fr += `M${n(x)},${n(y - 0.012 * k)} Q${n(x + lean * 0.5)},${n(y + L * 0.5)} ${n(x + lean)},${n(y + L)} `;
+    const L = 0.12 * k * (0.9 + 0.2 * hash(i, 3)), lean = (hash(i, 7) - 0.5) * 0.03 * k;
+    fr += `M${n(x)},${n(y - 0.02 * k)} Q${n(x + lean * 0.5)},${n(y + L * 0.5)} ${n(x + lean)},${n(y + L)} `;
   }
-  out += `<path d="${fr}" fill="none" stroke="${INK}" stroke-width="${n(lw * 3.2)}" stroke-linecap="round" opacity="0.9"/><path d="${fr}" fill="none" stroke="${c.shawl}" stroke-width="${n(lw * 1.7)}" stroke-linecap="round"/></g>`;
+  out += `<path d="${fr}" fill="none" stroke="${INK}" stroke-width="${n(fw + 2.2)}" stroke-linecap="round"/><path d="${fr}" fill="none" stroke="${c.shawl}" stroke-width="${n(fw)}" stroke-linecap="round"/><path d="${fr}" fill="none" stroke="${col}" stroke-width="${n(Math.max(0.8, fw * 0.18))}" stroke-linecap="round" opacity="0.7"/></g>`;
   return out;
 }
 function colours(person, map = {}) {
