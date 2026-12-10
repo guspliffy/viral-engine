@@ -99,7 +99,7 @@ PR.stool2 = (x, y, k, st = {}) => {
 PR.threeStones = (x, y, k, st = {}) => {
   const sq = st.sq ?? 0.4, seed = st.seed ?? 31, fl = clamp(st.fire ?? 0.6), t = st.still ? 0 : (st.t ?? 0), G = (a, b) => [x + a * k, y + b * sq * k];
   let s = "";
-  if (fl > 0) { const A = LK.alpha.fire(); s += LK.lightBlobs(x, y - 4 * k, [150 * k, 95 * k, 55 * k], M.firePool, A.map((a) => a * fl * 1.1), seed + 9, sq + 0.25); }
+  if (fl > 0) { const A = LK.alpha.fire(); s += LK.lightBlobs(x, y - 4 * k, [150 * k, 95 * k, 55 * k], M.firePool, [A, A * 1.3, A * 1.7].map((a) => a * fl * 1.1), seed + 9, sq + 0.25); }
   if (st.ash !== false) s += `<path d="${blobD(ell(x, y, 45 * k, 45 * sq * k, seed, 20, 0.07))}" fill="${M.stoneT}" opacity=".6"/><path d="${blobD(ell(x, y, 32 * k, 32 * sq * k, seed + 1, 18, 0.07))}" fill="${M.yardShadow}" opacity=".6"/>`;
   if (st.sticks !== false) for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.35 + jit(seed + i, 0.2), l0 = 7, l1 = 26 + hash(seed + i * 3) * 10, p0 = G(Math.cos(a) * l0, Math.sin(a) * l0), p1 = G(Math.cos(a) * l1, Math.sin(a) * l1);
     s += shape(taperPts([p0[0], p0[1] - 2 * k], [p1[0], p1[1] - 2 * k], 2.8 * k, 3.6 * k), M.wood, M.woodT, M.woodL, seed + 20 + i, { raw: true, ink: px(k, 0.2, 1.6), np: 1 }) + (fl > 0 && l1 > 0 ? `<circle cx="${n(p0[0])}" cy="${n(p0[1] - 2 * k)}" r="${n(px(k, 1.4, 2))}" fill="${M.ember}" opacity="${n(0.9 * fl)}"/>` : ""); }
