@@ -255,18 +255,26 @@ function fence() {
 // ---------------------------------------------------------------- the baobab (-950,700): bottle trunk, bark folds, 7 stubby crooked branches, sparse leaf clumps
 function baobab() {
   const B = PL.BAOBAB, z = dep(B.x, B.y, 300); if (z < 80) return; const g = 0, base = CAM.project([B.x, B.y, g]); if (base.x < -900 || base.x > W + 900) return;
-  const side = RIGHT[0] * MH[0] + RIGHT[1] * MH[1] > 0 ? 1 : -1, prof = (h) => 130 + 22 * Math.sin(h / 950 * 3.14 * 0.8) - 75 * clamp((h - 250) / 500) ** 1.1, L = [], Rr = [];
-  for (let h = 0; h <= 640; h += 40) { const q = CAM.project([B.x, B.y, h]), r = prof(h) * q.s; L.push([q.x - r, q.y]); Rr.push([q.x + r, q.y]); }
-  const outl = L.concat(Rr.reverse()), d = blob(outl, 0.35), col = fade(M.baobab, z, 0.3); let sv = `<path d="${d}" fill="${col}"/>`;
-  let inner = LK.patches(bboxOf(outl), [M.baobabT, mix(col, M.moonPool, 0.12)], 33, 4, 0.5); const topq = CAM.project([B.x, B.y, 640]), bq = CAM.project([B.x, B.y, 0]), bw = 130 * bq.s;
-  for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9, x0 = lerp(bq.x - bw, bq.x + bw, u), x1 = lerp(topq.x - 55 * topq.s, topq.x + 55 * topq.s, u); inner += `<path d="M${n(x0)},${n(bq.y)} Q${n((x0 + x1) / 2 + jit(i + 4, 8))},${n((bq.y + topq.y) / 2)} ${n(x1)},${n(topq.y)}" stroke="${M.baobabL}" stroke-width="${n(Math.max(2, 5 * bq.s))}" fill="none" opacity=".5"/>`; }
-  for (let i = 0; i < 4; i++) { const h = 140 + i * 130, q = CAM.project([B.x, B.y, h]), r = prof(h) * q.s; inner += `<path d="M${n(q.x - r)},${n(q.y)} Q${n(q.x)},${n(q.y + 18 * q.s)} ${n(q.x + r)},${n(q.y)}" stroke="${M.baobabL}" stroke-width="${n(Math.max(2, 4 * q.s))}" fill="none" opacity=".6"/>`; }
-  inner += `<path d="M${n(bq.x + side * bw * 0.9)},${n(bq.y)} L${n(topq.x + side * 55 * topq.s)},${n(topq.y)}" stroke="${M.moonPool}" stroke-width="${n(Math.max(3, 10 * bq.s))}" opacity=".18"/>`;
-  sv += clip(d, inner) + LK.ink(d, 3, 41, 0.25, M.baobabL);
+  const side = mSide();
+  const prof = (h) => { const K = [[0, 130], [150, 124], [300, 108], [500, 90], [600, 110], [650, 104]]; for (let i = 0; i < K.length - 1; i++) if (h <= K[i + 1][0]) return lerp(K[i][1], K[i + 1][1], (h - K[i][0]) / (K[i + 1][0] - K[i][0])); return K[K.length - 1][1]; };    // bottle: 260 cm base, 180 at h 500, 220 at h 600
+  const L = [], Rr = [];
+  for (let h = 0; h <= 650; h += 30) { const q = CAM.project([B.x, B.y, h]), r = prof(h) * q.s; L.push([q.x - r, q.y]); Rr.push([q.x + r, q.y]); }
+  const outl = L.concat(Rr.slice().reverse()), d = blob(outl, 0.35), col = fade(M.baobab, z, 0.3), dk = mix(col, M.yardShadow, 0.5), lt = mix(col, M.moonPool, 0.3); let sv = "";
+  const bq = CAM.project([B.x, B.y, 0]), topq = CAM.project([B.x, B.y, 650]);
+  for (const [dx, rw, rh] of [[-165, 55, 34], [-60, 60, 30], [70, 62, 30], [170, 52, 34]]) sv += `<path d="${blob(ellp(bq.x + dx * bq.s, bq.y - 4 * bq.s, rw * bq.s, rh * bq.s, dx + 9, 10, 0.1))}" fill="${col}" stroke="${M.baobabL}" stroke-width="1.5"/>`;    // 4 root lobes
+  sv += `<path d="${d}" fill="${col}"/>`;
+  let inner = LK.patches(bboxOf(outl), [M.baobabT, mix(col, M.moonPool, 0.12)], 33, 4, 0.5);
+  const col2 = (u0, u1, i0 = 0, i1 = L.length - 1) => { const A = [], Bk = []; for (let i = i0; i <= i1; i++) { const j = jit(i * 5 + 3, 0.02); A.push([lerp(L[i][0], Rr[i][0], u0 + j), L[i][1]]); Bk.push([lerp(L[i][0], Rr[i][0], u1 + j * 1.5), L[i][1]]); } return A.concat(Bk.reverse()); };
+  const shU = side > 0 ? [0, 0.35] : [0.65, 1], liU = side > 0 ? [0.88, 1] : [0, 0.12];
+  inner += `<path d="${blob(col2(shU[0] - 0.05, shU[1]), 0.3)}" fill="${dk}" opacity=".6"/><path d="${blob(col2(liU[0], liU[1] + 0.05), 0.3)}" fill="${lt}" opacity=".55"/>`;
+  for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9, x0 = lerp(bq.x - 130 * bq.s, bq.x + 130 * bq.s, u), x1 = lerp(topq.x - 100 * topq.s, topq.x + 100 * topq.s, u); inner += `<path d="M${n(x0)},${n(bq.y)} Q${n((x0 + x1) / 2 + jit(i + 4, 8))},${n((bq.y + topq.y) / 2)} ${n(x1)},${n(topq.y)}" stroke="${M.baobabL}" stroke-width="${n(Math.max(2.5, 6 * bq.s))}" fill="none" opacity=".8"/>`; }
+  for (let i = 0; i < 5; i++) { const h = 100 + i * 110, q = CAM.project([B.x, B.y, h]), r = prof(h) * q.s; inner += `<path d="M${n(q.x - r)},${n(q.y)} Q${n(q.x)},${n(q.y + 18 * q.s)} ${n(q.x + r)},${n(q.y)}" stroke="${M.baobabL}" stroke-width="${n(Math.max(2.5, 5 * q.s))}" fill="none" opacity=".8"/>`; }
+  sv += clip(d, inner) + LK.ink(d, 3, 41, 0.3, M.baobabL);
+  const tones = [M.leaf, M.leafT, mix(M.leaf, M.moonPool, 0.2)];
   for (let i = 0; i < 7; i++) { const a = dr(200 + i * 20 + jit(i, 8)), len = 260 + 120 * hash(i + 5), x1 = B.x + Math.cos(a) * len * 0.7, y1 = B.y + Math.sin(a) * len * 0.7, h1 = 640 + 160 + 90 * hash(i + 8), x2 = B.x + Math.cos(a) * len * 1.2 + jit(i + 9, 60), h2 = h1 + 140;
     const p = [CAM.project([B.x, B.y, 580]), CAM.project([x1, y1, h1]), CAM.project([x2, y1 + jit(i + 10, 50), h2])].map((q) => [q.x, q.y]);
-    sv += `<path d="${LK.taper(p, 54 * topq.s, 12 * topq.s, 0, i)}" fill="${col}" stroke="${M.baobabL}" stroke-width="2"/>`;
-    for (let j = 0; j < 4; j++) { const lx = p[2][0] + jit(i * 9 + j, 90 * topq.s), ly = p[2][1] + jit(i * 9 + j + 1, 50 * topq.s); sv += `<path d="${blob(ellp(lx, ly, 52 * topq.s, 22 * topq.s, i * 9 + j, 10, 0.2))}" fill="${j % 2 ? M.leaf : M.leafT}"/>`; } }
+    sv += `<path d="${LK.taper(p, 64 * topq.s, 26 * topq.s, 0, i)}" fill="${col}" stroke="${M.baobabL}" stroke-width="2"/>`;
+    const nc = i < 2 ? 3 : 2; for (let j = 0; j < nc; j++) { const lx = p[2][0] + jit(i * 9 + j, 90 * topq.s), ly = p[2][1] + jit(i * 9 + j + 1, 50 * topq.s), cw = (30 + 15 * hash(i * 5 + j)) * topq.s; sv += `<path d="${blob(ellp(lx, ly, cw, cw * 0.5, i * 9 + j, 10, 0.2))}" fill="${tones[(i + j) % 3]}"/>`; } }
   add(z, sv);
 }
 
@@ -297,12 +305,31 @@ function house(o) {
   // eave shadow band (dark) drawn on the front sectors' top 25 cm
   for (let i = 0; i < N; i++) { const a0 = i * 360 / N, a1 = a0 + 360 / N, am = dr(a0 + 180 / N), pm = wp(a0 + 180 / N, 170); if (Math.cos(am) * (CAM.C[0] - pm[0]) + Math.sin(am) * (CAM.C[1] - pm[1]) <= 0) continue; const q = CAM.poly([wp(a0, H0.wall - 25), wp(a1, H0.wall - 25), wp(a1, H0.wall), wp(a0, H0.wall)], 14); if (q.length > 2) sv += fillP(D(q), M.thatchU, 0.72); }
   // door (south): posts, sill, opening (dark) or the shut leaf of 4 split planks
-  { const dx = PL.DOOR, y = dx.y - 2, hw_ = dx.w / 2, q = (x, h) => CAM.project(P3(x, y, h)), tl = q(-hw_, dx.h), tr = q(hw_, dx.h), br = q(hw_, 0), bl = q(-hw_, 0);
-    if (CAM.depth(P3(0, y, 80)) > 20) { const open = clamp(o.door ?? 1), dd = D([[tl.x, tl.y], [tr.x, tr.y], [br.x, br.y], [bl.x, bl.y]]); sv += fillP(dd, mix(M.iwallS, LK.INK, 0.55));
-      sv += `<path d="${D([[tl.x + 3, tl.y + 3], [tr.x - 3, tr.y + 3], [(tr.x + br.x) / 2, (tr.y + br.y) / 2 + 40 * tl.s], [(tl.x + bl.x) / 2, (tl.y + bl.y) / 2 + 40 * tl.s]])}" fill="${M.iwall}" opacity="${n(0.1 + 0.1 * (1 - LK.threat()))}"/>`;
-      if (open < 0.98) { const lw = (1 - open) * dx.w, pl = 4; for (let k = 0; k < pl; k++) { const x0 = -hw_ + k * lw / pl, x1 = x0 + lw / pl, A = q(x0, dx.h), B = q(x1, dx.h), C = q(x1, 0), Dd = q(x0, 0); sv += fillP(D([[A.x, A.y], [B.x, B.y], [C.x, C.y], [Dd.x, Dd.y]]), mix(k % 2 ? M.door : M.wood, M.doorT, 0.2 + 0.2 * hash(k + 60))) + `<path d="M${n(A.x)},${n(A.y)} L${n(Dd.x)},${n(Dd.y)}" stroke="${M.doorL}" stroke-width="${n(Math.max(2, 1.2 * tl.s))}"/>`; } }
-      for (const sx of [-hw_ - 5, hw_ + 5]) { const a = q(sx - 5, dx.h + 6), b = q(sx + 5, dx.h + 6), c = q(sx + 5, 0), e = q(sx - 5, 0); sv += fillP(D([[a.x, a.y], [b.x, b.y], [c.x, c.y], [e.x, e.y]]), M.fence, 1) + LK.ink(D([[a.x, a.y], [e.x, e.y]], false), 2, 61, 0.25, M.fenceL); }
-      const s0 = CAM.project(P3(-48, y + 18, 0)), s1 = CAM.project(P3(48, y + 18, 8)); sv += `<path d="${blob([[s0.x, s0.y], [s1.x, s0.y - 2], [s1.x, s1.y + 14 * s1.s], [s0.x, s0.y + 14 * s0.s]], 0.3)}" fill="${M.wood}" stroke="${M.woodL}" stroke-width="2"/>`; } }
+  { const dx = PL.DOOR, y = dx.y - 2, hw_ = dx.w / 2, q = (x, h) => CAM.project(P3(x, y, h)), tl = q(-hw_, dx.h), tr = q(hw_, dx.h), br = q(hw_, 0), bl = q(-hw_, 0), ps = (x, h) => { const c = q(x, h); return [c.x, c.y]; };
+    if (CAM.depth(P3(0, y, 80)) > 20) { const open = clamp(o.door ?? 1), sc = tl.s, dd = D([[tl.x, tl.y], [tr.x, tr.y], [br.x, br.y], [bl.x, bl.y]]), lerpQ = (u, v) => ps(-hw_ + u * dx.w, v * dx.h), poly = (pp) => D(pp.map(([u, v]) => lerpQ(u, v)));
+      const thr = LK.threat(), warmLn = mix(M.iwallLit, M.iwall, 0.4);
+      sv += fillP(dd, M.roofIn);
+      // open doorway: 3 hand-cut patches, the hearth glow on the lower 40 %, a warm line down both inner post edges
+      sv += poly([[0, 1], [0.34, 1], [0.3, 0.62], [0.08, 0.5], [0, 0.55]]).replace(/^/, `<path fill="${M.thatchU}" opacity=".6" d="`) + `"/>`;
+      sv += `<path fill="${M.iwallS}" opacity=".35" d="${poly([[0.62, 0.95], [1, 1], [1, 0.45], [0.8, 0.58], [0.66, 0.74]])}"/><path fill="${M.thatchU}" opacity=".5" d="${poly([[0.3, 0.4], [0.62, 0.46], [0.55, 0.66], [0.38, 0.64]])}"/>`;
+      sv += `<path fill="${M.iwall}" opacity="${n(0.45 * (1 - 0.5 * thr))}" d="${poly([[0.02, 0.4], [0.98, 0.4], [1, 0], [0, 0]])}"/>`;
+      for (const [u] of [[0.0], [1.0]]) { const A = ps(-hw_ + u * dx.w, dx.h * 0.97), B = ps(-hw_ + u * dx.w, 0); sv += `<path d="M${n(A[0] + (u ? -1 : 1) * 2)},${n(A[1])} L${n(B[0] + (u ? -1 : 1) * 2)},${n(B[1])}" stroke="${warmLn}" stroke-width="${n(clamp(0.8 * sc, 1.5, 6))}" opacity=".75"/>`; }
+      // the leaf: open = a 16 cm sliver at the left with 2 plank lines; ajar / shut = 4 planks 17-19 cm, each its own tone, 3 px gaps
+      const full = open < 0.98, lw = full ? (1 - open) * dx.w : 16, pl = full ? 4 : 2, base = mix(M.door, M.wood, 0.5), fac = [0.62, 1.1, 0.8, 1.32], gp = full ? 1.5 : 1;
+      const tone = (k) => { const f = fac[k % 4]; return f < 1 ? mix(base, LK.INK, 1 - f) : mix(base, M.woodL, f - 1); };
+      for (let k = 0; k < pl; k++) { const x0 = -hw_ + k * lw / pl, x1 = x0 + lw / pl, A = q(x0, dx.h), B = q(x1, dx.h), C = q(x1, 0), Dd = q(x0, 0);
+        sv += fillP(D([[A.x + gp, A.y], [B.x - gp, B.y], [C.x - gp, C.y], [Dd.x + gp, Dd.y]]), tone(k), 1);
+        if (full) { for (let g = 0; g < 7; g++) { const gx = lerp(x0 + 2, x1 - 2, hash(k * 13 + g + 70)), h0 = dx.h * hash(k * 7 + g + 80) * 0.7, G0 = ps(gx, h0), G1 = ps(gx + jit(g + k, 1.2), h0 + 28 + 30 * hash(g + k * 3 + 90)); sv += `<path d="M${n(G0[0])},${n(G0[1])} L${n(G1[0])},${n(G1[1])}" stroke="${M.doorL}" stroke-width="${n(Math.max(1, 0.5 * sc))}" opacity=".6" stroke-linecap="round"/>`; }
+          for (const ph of [22, 78, 140]) { const P = q((x0 + x1) / 2, ph); sv += `<circle cx="${n(P.x)}" cy="${n(P.y)}" r="${n(Math.max(1.4, 1.3 * sc))}" fill="${LK.INK}" opacity=".7"/>`; } } }
+      if (full) for (const hh of [30, 125]) { const A = q(-hw_, hh + 4), B = q(-hw_ + lw, hh + 4), C = q(-hw_ + lw, hh - 6), Dd = q(-hw_, hh - 6); sv += `<path d="${D([[A.x, A.y], [B.x, B.y], [C.x, C.y], [Dd.x, Dd.y]])}" fill="${LK.INK}" opacity=".38"/>`; }
+      // posts with grain, 4 px rim on the fire / moon side
+      for (const sx of [-hw_ - 5, hw_ + 5]) { const a = q(sx - 5, dx.h + 6), b = q(sx + 5, dx.h + 6), c = q(sx + 5, 0), e = q(sx - 5, 0); sv += fillP(D([[a.x, a.y], [b.x, b.y], [c.x, c.y], [e.x, e.y]]), M.fence, 1) + LK.ink(D([[a.x, a.y], [e.x, e.y]], false), 2, 61, 0.25, M.fenceL);
+        for (let g = 0; g < 4; g++) { const gx = sx - 3 + 6 * hash(g + (sx > 0 ? 5 : 0)), G0 = ps(gx, dx.h * (0.1 + 0.2 * g)), G1 = ps(gx + jit(g, 1), dx.h * (0.25 + 0.2 * g)); sv += `<path d="M${n(G0[0])},${n(G0[1])} L${n(G1[0])},${n(G1[1])}" stroke="${M.fenceL}" stroke-width="${n(Math.max(1, 0.5 * sc))}" opacity=".6"/>`; }
+        const rim = sx > 0 ? 1 : -1; sv += `<path d="M${n(q(sx - rim * 4, dx.h + 4).x)},${n(a.y)} L${n(q(sx - rim * 4, 0).x)},${n(e.y)}" stroke="${mix(M.fenceLit, M.firePool, 0.3)}" stroke-width="${n(Math.min(4, Math.max(1.2, 0.6 * sc)))}" opacity=".7"/>`; }
+      // the sill log with end rings
+      const s0 = CAM.project(P3(-48, y + 18, 0)), s1 = CAM.project(P3(48, y + 18, 8)), er = 7 * s1.s, ry = Math.max(2, er);
+      sv += `<path d="${blob([[s0.x, s0.y], [s1.x, s0.y - 2], [s1.x, s1.y + 14 * s1.s], [s0.x, s0.y + 14 * s0.s]], 0.3)}" fill="${M.wood}" stroke="${M.woodL}" stroke-width="2"/>`;
+      for (const [ex, ey] of [[s0.x, s0.y + 7 * s0.s], [s1.x, s1.y + 7 * s1.s]]) sv += `<ellipse cx="${n(ex)}" cy="${n(ey)}" rx="${n(ry * 0.55)}" ry="${n(ry)}" fill="${M.woodL}" stroke="${LK.INK}" stroke-width="1" opacity=".9"/><ellipse cx="${n(ex)}" cy="${n(ey)}" rx="${n(ry * 0.25)}" ry="${n(ry * 0.5)}" fill="none" stroke="${M.woodT}" stroke-width="1"/>`; } }
   // the underside of the eave (camera below 175) then the cone
   const e = H0.eaveR, eh = H0.eaveH, ap = [0, 0, H0.apex], allR = []; for (let i = 0; i < N; i++) { const P = wp(i * 360 / N, eh, e); if (CAM.depth(P) > 14) allR.push(pr(P)); } if (CAM.depth(ap) > 14) allR.push(pr(ap));
   if (allR.length > 3) {
