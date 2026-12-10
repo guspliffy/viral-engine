@@ -113,10 +113,10 @@ if (process.argv[1]?.endsWith("girl-proof.mjs")) {
   }
   // action strips: 8 frames each at k 120, two actions per sheet
   const strip = (a, n) => {
-    const clip = A[a](), cw = 230, k = 100, ch = 5.4 * k + 80; let g = "";
+    const clip = A[a](), cw = a === "reach" || a === "point" || a === "hideFace" ? 300 : 230, k = 100, ch = 5.4 * k + 80; let g = "";
     for (let i = 0; i < n; i++) {
       const u = (i / (n - 1)) * clip.dur, s = play(u, clip), x = 540;
-      g += `<svg x="${i * cw}" y="0" width="${cw}" height="${ch}" viewBox="${x - cw / 2} ${FLOOR - 5.4 * k - 10} ${cw} ${ch}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/><rect x="-99999" y="${FLOOR}" width="199999" height="999" fill="#3a2a30"/>${(a === "sit" ? stoolAt(540, k) : "")}${centred(s.pose, { x, y: FLOOR, k, yaw: s.yaw, on: "floor" }, x, null)}</svg>`;
+      g += `<svg x="${i * cw}" y="0" width="${cw}" height="${ch}" viewBox="${x - cw / 2 + (a === "reach" || a === "point" ? 40 : 0)} ${FLOOR - 5.4 * k - 10} ${cw} ${ch}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/><rect x="-99999" y="${FLOOR}" width="199999" height="999" fill="#3a2a30"/>${(a === "sit" ? stoolAt(540, k) : "")}${centred(s.pose, { x, y: FLOOR, k, yaw: s.yaw, on: "floor" }, x, null)}</svg>`;
     }
     return { g, w: n * cw, h: ch };
   };
@@ -124,7 +124,7 @@ if (process.argv[1]?.endsWith("girl-proof.mjs")) {
   resetIds();
   for (const [name, list] of [["act-a", ["sit", "run"]], ["act-b", ["reach", "turn"]], ["act-c", ["point", "hideFace"]]]) {
     let g = "", y = 0, w = 0;
-    for (const a of list) { const s = strip(a, 8); g += `<g transform="translate(0,${y})">${s.g}${lab(a, 40, 24, 18)}</g>`; y += s.h + 6; w = s.w; }
+    for (const a of list) { const s = strip(a, a === "reach" || a === "point" || a === "hideFace" ? 6 : 8); g += `<g transform="translate(0,${y})">${s.g}${lab(a, 40, 24, 18)}</g>`; y += s.h + 6; w = s.w; }
     await png(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${y}"><rect width="100%" height="100%" fill="#17101a"/>${g}</svg>`, w, y, name);
   }
   await browser.close();
