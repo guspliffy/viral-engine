@@ -12,3 +12,8 @@
 - Head local unit 1 hh; hat brim front edge at y -0.32. Run pelvis bounce ~ +-0.15 hh.
 - Stock action shots pass pop gates at k 88-95; at k 140 the pop gates fail: big people in a run = cut closer on a still pose.
 - Open for the Fable check: hat reads like a hard helmet; the right cheek bump overlaps the stock's single right ear.
+## K4 props (6dcfa4b, cc1cd06)
+- Look exports E.pool (not E.pendantPool). Every non-sky key also has X/T/L variants.
+- candyAt(i, t, st) -> { X, Y, h, rot, spin, vis, rest }; candyRest(i, st) = the pick-up point. candyScatter t = s from the throw, h0 100 cm.
+- Candy at k 24 = 58 px wide: the pick-up shot needs k >= 30 for 70 px.
+- Open: bag "empty" is a plain crumpled shape; handset cups read slightly like ears.
