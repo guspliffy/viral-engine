@@ -64,7 +64,7 @@ function pathAt(pts, u) {
   let q = pts;
   for (let r = 0; r < 2; r++) { const o = [q[0]]; for (let i = 0; i < q.length - 1; i++) { o.push(q[i].map((v, j) => 0.75 * v + 0.25 * q[i + 1][j]), q[i].map((v, j) => 0.25 * v + 0.75 * q[i + 1][j])); } o.push(q.at(-1)); q = o; }
   const seg = q.slice(1).map((b, i) => Math.hypot(b[0] - q[i][0], b[1] - q[i][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
-  let s = ease(u) * L, i = 0;
+  let s = (0.5 * ease(u) + 0.5 * u) * L, i = 0;   // gentler than a smoothstep: the peak speed of the swing foot drops by a sixth (legcheck LEG_POP)
   while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
   const f = seg[i] ? clamp(s / seg[i]) : 0;
   return q[i].map((v, j) => v + (q[i + 1][j] - v) * f);
@@ -128,7 +128,7 @@ export function stairs(A, o = {}) {
     return p;
   };
   const tcOf = (tau) => { const i = Math.floor(tau / T), r = tau - i * T; return i + clamp(r / Tm); };
-  const nTot = N + (o.close === false ? 0 : 1), flightDur = nTot * T, lead_ = 0.4, settle = 0.35, look = o.look === "down" ? 0.25 + 0.3 : 0.3;
+  const nTot = N + (o.close === false ? 0 : 1), flightDur = nTot * T, lead_ = 0.4, settle = kind === "elder" ? 0.65 : 0.5, look = o.look === "down" ? 0.25 + 0.3 : 0.3;
   const end = (t) => { const p = clone(A.rest(t).pose), dz = c(N) - bz, dy = h(N); const sh = (v) => (v ? add(v, [0, dy, dz]) : v);
     p.root = sh(p.root); for (const S of ["L", "R"]) { p.feet[S] = { ...p.feet[S], ball: sh(p.feet[S].ball), flat: true, on: N }; const hh = p.hands[S]; if (hh) p.hands[S] = { ...hh, at: sh(hh.at), elbow: hh.elbow ? sh(hh.elbow) : hh.elbow }; } return p; };
   const dur = lead_ + flightDur + settle + look;
@@ -236,7 +236,7 @@ export function armTo(A, host, side, target, o = {}) {
     if (!table) build();
     const s0 = norm(host.at(t)), s = { ...s0, pose: clone(s0.pose) }, p = s.pose, f = clamp(t / DT, 0, table.length - 1), i = Math.floor(f), v = lerp3(table[i], table[Math.min(i + 1, table.length - 1)], f - i);
     const Tt = torso(p, P), sh = side === "L" ? Tt.sL : Tt.sR, tgt = add(sh, v), sw = o.w ? o.w(t) : 1, rp = o.ramp ?? 0;
-    const w = clamp(Math.min(sw, rp ? Math.min(t / rp, (host.dur - t) / rp) : 1)), at0 = { ...(o.place ? o.place(t, s) : null) };
+    const w = clamp(Math.min(sw, rp ? ease(Math.min(t / rp, (host.dur - t) / rp)) : 1)), at0 = { ...(o.place ? o.place(t, s) : null) };
     let wr = tgt, ang = 0;
     if (o.place && at0.k) {   // the wrist from the hand's grip: the grip point lands ON the target (gripTarget, screen px)
       const Yt = s.Y, sp = project(sh, at0, Yt, p.root), G = project(tgt, at0, Yt, p.root);
@@ -249,7 +249,7 @@ export function armTo(A, host, side, target, o = {}) {
     let at_, el_;
     if (w >= 1) { at_ = wr; el_ = elbow; } else if (w <= 0) { at_ = hang.at; el_ = hang.elbow; }
     else if (w < 0.3) { at_ = lerp3(hang.at, st, w / 0.3); el_ = hang.elbow; } else { at_ = lerp3(st, wr, (w - 0.3) / 0.7); el_ = lerp3(hang.elbow ?? elbow, elbow, (w - 0.3) / 0.7); }
-    p.hands = { ...p.hands, [side]: { at: at_, elbow: el_, pose: w > 0.3 ? (o.pose ?? "hold") : "open", holds: w > 0.3 ? o.holds : undefined, ang } };
+    p.hands = { ...p.hands, [side]: { at: at_, elbow: el_, pose: w > 0.97 ? (o.pose ?? "hold") : "open", holds: w > 0.97 ? o.holds : undefined, ang } };
     const pm = o.pump ?? 0.7;
     if (/run/.test(host.name) && pm < 1 && p.hands[other]) {   // the free arm of a run keeps 0.7 of its pump
       const ho = p.hands[other], sho = other === "L" ? Tt.sL : Tt.sR, rest = armFK(P, sho, sdOf(other), 0, 14);

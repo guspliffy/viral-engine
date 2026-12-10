@@ -28,25 +28,25 @@ const fl = (A, o, x, from = 0) => { const clip = stairs(A, o), R = STAIR.rise / 
 add({ id: "n1.child.up.walk", ...fl(KIDR, { dir: "up", steps: 5 }, 200) });
 add({ id: "n1.child.up.run", ...fl(KIDR, { dir: "up", steps: 5, tempo: "run" }, 200) });
 add({ id: "n1.child.up.look", ...fl(KIDR, { dir: "up", steps: 5, look: "down" }, 200) });
-add({ id: "n1.child.down.walk", ...fl(KIDL, { dir: "down", steps: 5 }, 800, 5) });
+add({ id: "n1.child.down.walk", ...fl(KIDL, { dir: "down", steps: 5, from: 5 }, 800, 5) });
 add({ id: "n1.elder.up", ...fl(ELDR, { dir: "up", steps: 4, rail: "L" }, 200) });
-add({ id: "n1.elder.down", ...fl(ELDL, { dir: "down", steps: 4, rail: "R" }, 800, 4) });
+add({ id: "n1.elder.down", ...fl(ELDL, { dir: "down", steps: 4, from: 4, rail: "R" }, 800, 4) });
 
 // ---- N2 armTo: candle carry / high / forward on stand, walk, stairs
 const hostOf = { stand: (A) => A.stand(2.4), walk: (A) => A.walk(2), stairs: (A) => stairs(A, { dir: "up", steps: 4 }) };
 for (const [kind, A, x] of [["child", KIDR, 330], ["elder", ELDR, 330]]) {
   for (const host of ["stand", "walk", "stairs"]) for (const name of ["carry", "high", "forward"]) {
     const h = hostOf[host](A), k = K[kind], y = FLOOR;
-    const clip = armTo(A, h, near(A), tgtOf(name), { pose: "hold", ramp: 0.3, place: place(A, host === "stairs" ? 200 : x, y) });
+    const clip = armTo(A, h, near(A), tgtOf(name), { pose: "hold", ramp: 0.6, place: place(A, host === "stairs" ? 200 : x, y) });
     add({ id: `n2.${kind}.${host}.${name}`, A, k, x: host === "stairs" ? 200 : x, y, clip, st: host === "stairs" ? h : null });
   }
 }
 { // the pump of a run keeps 0.7 on the free arm
-  const h = KIDR.run(2), clip = armTo(KIDR, h, near(KIDR), PRESET.carry, { pose: "hold", ramp: 0.3, place: place(KIDR, 330, FLOOR) });
+  const h = KIDR.run(2), clip = armTo(KIDR, h, near(KIDR), PRESET.carry, { pose: "hold", ramp: 0.6, place: place(KIDR, 330, FLOOR) });
   add({ id: "n2.child.run.carry", A: KIDR, k: 88, x: 330, y: FLOOR, clip });
 }
 { // shoulder hold on a turning child: the near hand on the far shoulder of a partner stood beside (target = its shoulder, fixed in the world)
-  const h = KIDR.turn(), clip = armTo(KIDR, h, near(KIDR), (t, c) => c.add(c.sh, c.dirW([c.d * 0.2, 0.0, 0.0])), { pose: "hold", ramp: 0.3 });
+  const h = KIDR.turn(), clip = armTo(KIDR, h, near(KIDR), (t, c) => c.add(c.sh, c.dirW([c.d * 0.2, 0.0, 0.0])), { pose: "hold", ramp: 0.6 });
   add({ id: "n2.child.turn.shoulder", A: KIDR, k: 88, x: 400, y: FLOOR, clip });
 }
 { // hair stroke on a sitting elder (the hand strokes her own hair at the temple)
