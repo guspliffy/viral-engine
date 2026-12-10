@@ -14,8 +14,8 @@ const W = 1080, H = 1920, MORN = { light: [220, 5, 120], amb: 0.3, lit: 0.45 };
 const head = (c) => { const p = c.project([449, 359, 44]), s = p.s; return `<ellipse cx="${p.x}" cy="${p.y}" rx="${9 * s}" ry="${11 * s}" fill="#8a7c78" stroke="#15152b" stroke-width="2"/>`; };
 // cell: [label, view, shot, camOver, (c, st) => { back, mid, over }, roomSt]
 const CELLS = [
-  ["chair + shawl, still (chairMorn)", "chairMorn", 27, {}, (c, st) => ({ back: F2.chair(c, 0, { ...MORN }) }), { crack: 0 }],
-  ["chair rock 4 deg t=0.35, no shawl, close", "chairMorn", 27, { F: 1500, C: [300, 255, 80], yaw: -27, pitch: 8 }, (c) => ({ back: F2.chair(c, 0.35, { ...MORN, rock: 4, shawl: "none" }) }), { crack: 0 }],
+  ["chair + shawl, still (chairMorn)", "chairMorn", 27, { C: [182, 315, 90], yaw: -27, F: 1000, drift: null }, (c, st) => ({ back: F2.chair(c, 0, { ...MORN }) }), { crack: 0 }],
+  ["chair rock 4 deg t=0.35, no shawl, close", "chairMorn", 27, { F: 1700, C: [200, 305, 75], yaw: -27, pitch: 8, drift: null }, (c) => ({ back: F2.chair(c, 0.35, { ...MORN, rock: 4, shawl: "none" }) }), { crack: 0 }],
   ["shawlStairs wide", "shawlStairs", 28, {}, (c) => ({ after: F2.shawlStairs(c, MORN) }), { crack: 0 }],
   ["shawlStairs close", "shawlStairs", 28, { F: 2300, C: [282, 190, 105] }, (c) => ({ after: F2.shawlStairs(c, MORN) }), { crack: 0 }],
   ["bed wide (bedSide)", "bedSide", 11, {}, (c) => ({ back: F2.bed(c, {}) + F1.stool(c, {}) + F1.rug(c, {}) }), { crack: 0.35 }],

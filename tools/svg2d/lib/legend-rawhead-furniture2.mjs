@@ -115,7 +115,7 @@ function clothItems(c, st, G, key, seed, o = {}) {
   for (let i = 0; i < NI; i++) for (let k = 0; k < NK; k++) {
     const q = [G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]], fc = mid3(q); if (!vis(c, q)) continue;
     let nn = crs(sub3(q[1], q[0]), sub3(q[3], q[0])); nn = unit3(nn); if (dot3(nn, sub3(L, fc)) < 0) nn = mul3(nn, -1);
-    const t = clamp(lightT(st, fc, nn) + Math.sin(k * 1.9 + seed) * 0.05 + Math.sin(i * 0.9 + k * 0.7) * 0.03, 0, 1), fill = mix(tint(key, t), o.wear ?? col("soot"), 0.06 + 0.08 * hash(seed + i * 5 + k * 11));
+    const t = clamp(lightT(st, fc, nn) + Math.sin(k * 1.9 + seed) * 0.05, 0, 1), fill = mix(tint(key, t), o.wear ?? col("soot"), 0.06 + 0.08 * hash(seed + i * 5 + k * 11));
     const pp = q.map((p) => P2(c, p)), s = c.project(fc).s;
     let svg = `<path d="${D(pp)}" fill="${fill}" stroke="${fill}" stroke-width="1.6" stroke-linejoin="round"/>`;
     if (hash(seed + k * 17) < 0.4) svg += line([P2(c, mid3([q[0], q[3]])), P2(c, mid3([q[1], q[2]]))], dark(fill, 0.35), Math.max(0.8, s * 0.35), 0.3);   // a woven fold line
@@ -188,7 +188,7 @@ function shawlOnChair(c, st, T) {
 export function shawlStairs(c, st = {}) {
   st = warm(st);
   const K = 8, xs = Array.from({ length: K + 1 }, (_, k) => 230 + 36 * k / K), hb = (x) => 143.2 + 23.4 * sstep((x - 243) / 10), G = [];
-  for (const y of [20, 34, 48, 62, 74, 80]) G.push(xs.map((x, k) => [x + jit(y * 3 + k, 0.8), y + jit(k * 5 + y, 0.8), hb(x) + 0.8 + Math.sin(k * 1.7 + y * 0.2) * 0.5]));
+  for (const y of [20, 34, 48, 62, 74, 80]) G.push(xs.map((x, k) => [x + jit(y * 3 + k, 0.3), y + jit(k * 5 + y, 0.3), hb(x) + 0.8 + Math.sin(k * 1.7 + y * 0.2) * 0.5]));
   const NH = 12;
   for (let j = 1; j <= NH; j++) {
     const r = j / NH, ex = Math.pow(r, 1.7), eh = 1 - Math.pow(1 - r, 1.6);
