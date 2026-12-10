@@ -49,7 +49,7 @@ async function sheet() {
   const VIEWS = [0, 35, 90, 180], label = (s, x, y, sz = 16) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia,serif" font-size="${sz}" fill="#c9bfae">${s}</text>`;
   // sheet 1 (2400 x 2000 rendered, scaled to 1200 long edge): people. Rows: Tom 4 views, Granny 4 views, Tom 4 expr (close), Granny 4 expr (close)
   const CW = 600, RH = 500, K = 74;
-  let g = `<rect width="${CW * 4}" height="${RH * 4}" fill="${BG}"/>`;
+  let g = `<rect width="${CW * 4}" height="${RH * 4}" fill="${BG}"/>`;   // grown to 6 rows below
   const rest = (A, yaw) => ({ pose: A.rest(0).pose, yaw });
   resetIds();
   const A1 = actor(T), A2 = actor(G);
@@ -65,14 +65,31 @@ async function sheet() {
     const x = c * CW + CW / 2, y = r * RH + (r === 2 ? 860 : 1010), pose = { ...A.rest(0).pose, expr: e };
     g += `<svg x="${c * CW}" y="${r * RH}" width="${CW}" height="${RH}" viewBox="${c * CW} ${r * RH} ${CW} ${RH}" overflow="hidden">` + drawPerson(P, pose, { x, y: y, k, yaw: 20, on: "floor" }) + `</svg>` + label(`${nm} ${name}`, x, r * RH + RH - 14);
   });
-  await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="${CW * 4}" height="${RH * 4}">${g}</svg>`, CW * 4, RH * 4, `${out}/sheet-full.jpg`);
-  // sheet 2: pillow x3 + cat x3
-  const PW = 800, PH = 560; let g2 = `<rect width="${PW * 3}" height="${PH * 2}" fill="${BG}"/>`;
-  [0.0, 1.2, 2.6].forEach((t, i) => { resetIds(); g2 += `<svg x="${i * PW}" y="0" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}">${tomPillow(t, { x: PW / 2, y: PH / 2, k: 230 })}</svg>` + label(`tomPillow t=${t}`, i * PW + PW / 2, PH - 14); });
-  [[22.0, "22.0 arched, staring"], [22.9, "22.9 hiss + rock + lash"], [23.9, "23.9 hind foot stepped back"]].forEach(([T0, nm], i) => {
-    resetIds(); g2 += `<svg x="${i * PW}" y="${PH}" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}">${catAt(T0, { x: PW / 2, y: 470, k: 13 })}</svg>` + label(`cat ${nm}`, i * PW + PW / 2, PH * 2 - 14);
+  // rows 5 + 6 (same grid): tomPillow at 3 times + a Tom mid close-up (closed nightshirt); the cat in 3 states + a Granny mid close-up (wool)
+  const cell = (c, r, inner) => `<svg x="${c * CW}" y="${r * RH}" width="${CW}" height="${RH}" viewBox="${c * CW} ${r * RH} ${CW} ${RH}" overflow="hidden">${inner}</svg>`;
+  [0.0, 1.2, 2.6].forEach((t, c) => { g += cell(c, 4, tomPillow(t, { x: c * CW + CW / 2, y: 4 * RH + 235, k: 170 })) + label(`tomPillow t=${t}`, c * CW + CW / 2, 5 * RH - 14); });
+  [[22.0, "22.0 arched, staring"], [22.9, "22.9 hiss + rock + lash"], [23.9, "23.9 hind foot stepped back"]].forEach(([T0, nm], c) => {
+    g += cell(c, 5, catAt(T0, { x: c * CW + CW / 2 + 30, y: 5 * RH + 455, k: 9.2 })) + label(`cat ${nm}`, c * CW + CW / 2, 6 * RH - 14);
   });
+  g += cell(3, 4, drawPerson(T, A1.rest(0).pose, { x: 3 * CW + CW / 2, y: 4 * RH + 485, k: 90, yaw: 0, on: "floor" })) + label("Tom k 104 (closed nightshirt)", 3 * CW + CW / 2, 5 * RH - 14);
+  g += cell(3, 5, drawPerson(G, A2.rest(0).pose, { x: 3 * CW + CW / 2, y: 5 * RH + 485, k: 86, yaw: 0, on: "floor" })) + label("Granny k 100 (wool)", 3 * CW + CW / 2, 6 * RH - 14);
+  g = g.replace(`height="${RH * 4}" fill="${BG}"/>`, `height="${RH * 6}" fill="${BG}"/>`);
+  await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="${CW * 4}" height="${RH * 6}">${g}</svg>`, CW * 4, RH * 6, `${out}/sheet-full.jpg`);
+  // pillow + cat only, bigger cells
+  const PW = 800, PH = 560; let g2 = `<rect width="${PW * 3}" height="${PH * 2}" fill="${BG}"/>`;
+  [0.0, 1.2, 2.6].forEach((t, i) => { g2 += `<svg x="${i * PW}" y="0" width="${PW}" height="${PH}" viewBox="${i * PW} 0 ${PW} ${PH}" overflow="hidden">${tomPillow(t, { x: i * PW + PW / 2, y: PH / 2, k: 230 })}</svg>` + label(`tomPillow t=${t}`, i * PW + PW / 2, PH - 14); });
+  [[22.0, "22.0 arched, staring"], [22.9, "22.9 hiss + rock + lash"], [23.9, "23.9 hind foot stepped back"]].forEach(([T0, nm], i) => {
+    g2 += `<svg x="${i * PW}" y="${PH}" width="${PW}" height="${PH}" viewBox="${i * PW} ${PH} ${PW} ${PH}" overflow="hidden">${catAt(T0, { x: i * PW + PW / 2 + 40, y: PH + 500, k: 12 })}</svg>` + label(`cat ${nm}`, i * PW + PW / 2, PH * 2 - 14); });
   await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="${PW * 3}" height="${PH * 2}">${g2}</svg>`, PW * 3, PH * 2, `${out}/sheet-pillow-cat-full.jpg`);
+  // previews: sheet.jpg (long edge 1200), sheet-pillow-cat.jpg, sheet-phone.jpg (360 x 640)
+  const fit = async (file, dst, w, h) => {
+    const pg = await b.newPage({ viewport: { width: w, height: h } }), tmp = mkdtempSync(`${tmpdir()}/rhp-`) + "/p.html";
+    writeFileSync(tmp, `<body style="margin:0;background:${BG}"><img src="file://${file}" style="width:${w}px;height:${h}px;object-fit:contain;display:block"></body>`);
+    await pg.goto("file://" + tmp, { waitUntil: "load" }); await pg.screenshot({ path: dst, type: "jpeg", quality: 88 }); await pg.close();
+  };
+  await fit(`${out}/sheet-full.jpg`, `${out}/sheet.jpg`, 960, 1200);
+  await fit(`${out}/sheet-pillow-cat-full.jpg`, `${out}/sheet-pillow-cat.jpg`, 1200, 400);
+  await fit(`${out}/sheet-full.jpg`, `${out}/sheet-phone.jpg`, 360, 640);
   await b.close();
   console.log("sheets written", out);
 }
