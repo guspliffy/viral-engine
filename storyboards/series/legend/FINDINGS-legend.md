@@ -33,3 +33,4 @@
 - X8 room: face() takes `sw` (px, swelling ink via LK.ink); box() passes it. Helpers inkSeg, grainPlank, INK_C; resetIds also resets INKN. face() draws a clipped `in:` group even without `np`. Stones: 4 px ink, fill within 15 % of the wash, 4-5 per wall rim, rows of 2-4. Views board applies LK.grain(5, 0.07) last. ~0.34 s/frame.
 - X12a: legend.mjs `clamp(u)` is 1-arg (0..1): a 3-arg clamp(v,a,b) imported from it silently returns 0..1. Furniture libs and sets.mjs now use a local 3-arg clamp. Slice builders: never import clamp from legend.mjs for ranges.
 - The Read tool caches by path: write each preview to a new filename.
+- X9 cling: headDown 1.3, elbow pole [0.7,-0.8,0.2]; both hands always grip the tread-6 lip (`release: true` = old let-go). drawCling fixEye lowers the outer lid corner 0.1 hh (stock slope read as a scowl). Stock brows hide under a same-colour fringe. Mittens rest on the lip, no true wrap.
