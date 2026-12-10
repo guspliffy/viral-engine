@@ -119,13 +119,13 @@ const legPts = (hx, hy, L, a, b) => { const kx = hx + Math.sin(dr(a)) * L, ky = 
 
 // per-figure body spec: T total height hh, sw shoulder half width, hw hip half width, coat hem below the hip, hat kind, gear
 const SPEC = {
-  1: { T: 6.6, sw: 0.95, hw: 0.5, coat: 2.1, hat: "tri", collar: 1, lean: 12 },
-  2: { T: 5.6, sw: 1.2, hw: 0.95, coat: 1.1, hat: "slouch", sack: 1, lean: 14 },
-  3: { T: 6.9, sw: 0.62, hw: 0.4, coat: 1.0, hat: null, tail: 1, lantern: 1, lean: 10 },
-  4: { T: 6.2, sw: 1.15, hw: 0.8, coat: 1.7, hat: "flat", cudgel: 1, lean: 12 },
-  5: { T: 5.0, sw: 0.88, hw: 0.62, coat: 1.5, hat: "hood", crowbar: 1, hunch: 1, lean: 26 },
+  1: { T: 6.6, sw: 0.95, hw: 0.5, coat: 1.5, hat: "tri", collar: 1, lean: 12 },
+  2: { T: 5.6, sw: 1.2, hw: 0.95, coat: 0.9, hat: "slouch", sack: 1, lean: 14 },
+  3: { T: 6.9, sw: 0.62, hw: 0.4, coat: 0.8, hat: null, tail: 1, lantern: 1, lean: 10 },
+  4: { T: 6.2, sw: 1.15, hw: 0.8, coat: 1.2, hat: "flat", cudgel: 1, lean: 12 },
+  5: { T: 5.0, sw: 0.88, hw: 0.62, coat: 1.0, hat: "hood", crowbar: 1, hunch: 1, lean: 16 },
 };
-const LANT = { 0: { T: 6.3, sw: 1.0, hw: 0.7, coat: 1.7, hat: "slouch", lean: 5 }, 1: { T: 6.6, sw: 0.95, hw: 0.5, coat: 2.0, hat: "tri", collar: 1, lean: 5 }, 2: { T: 6.0, sw: 0.85, hw: 0.6, coat: 1.3, hat: "flat", lean: 6 } };
+const LANT = { 0: { T: 6.3, sw: 1.0, hw: 0.7, coat: 1.2, hat: "slouch", lean: 5 }, 1: { T: 6.6, sw: 0.95, hw: 0.5, coat: 1.4, hat: "tri", collar: 1, lean: 5 }, 2: { T: 6.0, sw: 0.85, hw: 0.6, coat: 1.0, hat: "flat", lean: 6 } };
 // head-relative hats (centre of the head = origin, crown at -0.5)
 function hat(kind, hx, hy) {
   const P = (pts) => pts.map(([a, b]) => [hx + a, hy + b]);
@@ -137,46 +137,39 @@ function hat(kind, hx, hy) {
 }
 // the whole person, hh units. pose: run1 | run2 | stand | walk1 | walk2; sp = spec. Returns { items, over, hand: [x,y] ...}
 function person(sp, pose, o = {}) {
-  const T = sp.T, hipN = 0.47 * T, L = hipN / 2, ysN = -(T - 1.2), torsoLen = T - 1.2 - hipN;
+  const T = sp.T, hipN = 0.47 * T, L = hipN / 2, torsoLen = T - 1.2 - hipN, run = pose.startsWith("run");
   const P = {
-    run1: { legs: [[38, 20], [-30, 75]], arms: [[1.0, 0.1], [-0.7, 0.6]], lean: sp.lean },
-    run2: { legs: [[6, 6], [32, 100]], arms: [[0.45, 0.85], [0.1, 0.95]], lean: sp.lean + 3 },
-    stand: { legs: [[4, 3], [-3, 3]], arms: [[0.15, 1.45], [-0.1, 1.45]], lean: sp.hunch ? 12 : 0 },
-    walk1: { legs: [[22, 10], [-18, 25]], arms: [[0.95, 0.5], [-0.2, 1.3]], lean: sp.lean },
-    walk2: { legs: [[6, 4], [14, 38]], arms: [[1.0, 0.45], [0.1, 1.4]], lean: sp.lean },
+    run1: { legs: [[40, 22], [-32, 78]], arms: [[55, 65], [-48, 30]], lean: sp.lean + 8 },
+    run2: { legs: [[8, 8], [34, 102]], arms: [[-18, 78], [28, 62]], lean: sp.lean + 4 },
+    stand: { legs: [[4, 3], [-3, 3]], arms: [[4, 6], [-4, 6]], lean: sp.hunch ? 14 : 0 },
+    walk1: { legs: [[24, 12], [-20, 28]], arms: [[38, 40], [-26, 12]], lean: sp.lean },
+    walk2: { legs: [[6, 4], [16, 40]], arms: [[-12, 14], [22, 18]], lean: sp.lean },
   }[pose];
   const legs = P.legs.map(([a, b]) => legPts(0, 0, L, a, b)), drop = Math.max(...legs.map((l) => l[2][1])), hipY = -drop;
-  const lg = P.legs.map(([a, b]) => legPts(0, hipY, L, a, b));
-  const items = [];
-  const run = pose.startsWith("run");
+  const lg = P.legs.map(([a, b]) => legPts(0, hipY, L, a, b)), items = [];
   lg.forEach((l, i) => {
-    items.push(["l", [l[0], l[1]], i ? 0.36 : 0.42], ["l", [l[1], l[2]], i ? 0.28 : 0.32]);
-    const f = l[2]; items.push(["p", [[f[0] - 0.14, f[1] - 0.26], [f[0] + 0.12, f[1] - 0.26], [f[0] + 0.5, f[1] - 0.06], [f[0] + 0.5, f[1] + 0.0], [f[0] - 0.18, f[1] + 0.0]]]);
+    items.push(["l", [l[0], l[1]], i ? 0.44 : 0.5], ["l", [l[1], l[2]], i ? 0.3 : 0.36]);
+    const f = l[2]; items.push(["p", [[f[0] - 0.14, f[1] - 0.3], [f[0] + 0.16, f[1] - 0.3], [f[0] + 0.55, f[1] - 0.06], [f[0] + 0.55, f[1] + 0.0], [f[0] - 0.2, f[1] + 0.0]]]);
   });
-  // upper body, rotated about the hip by the lean (hunched: bigger lean + hump)
-  const ys = hipY - torsoLen, sx = 0, up = [], fly = run ? 0.4 : 0.1;
-  up.push(["f", [[-sp.sw, ys + 0.08], [0, ys - 0.06], [sp.sw, ys + 0.08], [sp.hw + 0.12, hipY - 0.1], [sp.hw + 0.22 - fly * 0.2, hipY + sp.coat * 0.5], [sp.hw + 0.3 - fly * 0.5, hipY + sp.coat], [-sp.hw - 0.3 - fly, hipY + sp.coat], [-sp.hw - 0.16 - fly * 0.7, hipY + sp.coat * 0.5], [-sp.hw - 0.1, hipY - 0.1]], 0.22]);
-  if (sp.hunch) up.push(["f", [[-sp.sw - 0.1, ys + 0.4], [-sp.sw * 0.5, ys - 0.45], [0.15, ys - 0.3], [sp.sw * 0.6, ys + 0.1]], 0.4]);
-  if (sp.collar) up.push(["p", [[-sp.sw * 0.7, ys + 0.3], [-0.6, ys - 1.0], [-0.1, ys - 0.2]]]);
-  const hx = sp.hunch ? 0.3 : 0.08, hy = ys - 0.5 - (sp.hunch ? 0.0 : 0.0);
+  const ys = hipY - torsoLen, up = [], fly = run ? 0.6 : 0.15, hx = sp.hunch ? 0.32 : 0.1, hy = ys - 0.5;
+  up.push(["f", [[-sp.sw, ys + 0.1], [0, ys - 0.08], [sp.sw, ys + 0.1], [sp.hw + 0.1, hipY - 0.2], [sp.hw + 0.22, hipY + sp.coat * 0.6], [sp.hw + 0.16 - fly * 0.1, hipY + sp.coat], [-sp.hw - 0.1 - fly, hipY + sp.coat + 0.05], [-sp.hw - 0.12 - fly * 0.6, hipY + sp.coat * 0.5], [-sp.hw - 0.05, hipY - 0.2]], 0.2]);
+  if (sp.hunch) up.push(["f", [[-sp.sw - 0.15, ys + 0.5], [-sp.sw * 0.5, ys - 0.5], [0.2, ys - 0.3], [sp.sw * 0.6, ys + 0.1]], 0.4]);
+  if (sp.collar) up.push(["p", [[-0.3, ys + 0.1], [-0.62, ys - 0.62], [-0.4, ys - 0.7], [0.0, ys - 0.1]]]);
   up.push(["l", [[0, ys + 0.1], [hx * 0.7, hy + 0.35]], 0.34], ["e", hx, hy, 0.4, 0.5, 0], ...hat(sp.hat, hx, hy));
-  // arms by IK, shoulder (0, ys + 0.15)
-  const AL = 0.98, hands = P.arms.map(([ax, ay]) => [sx + ax, ys + 0.2 + ay * 1.0]);
-  let over = "", sackAt = null, cudgel = null;
-  if (sp.cudgel) { hands[0] = [0.5, ys + 0.75]; }
-  if (sp.crowbar) { hands[0] = [0.85, ys + 1.0]; }
-  if (sp.lantern || o.lantern) { hands[0] = [0.75, ys + 1.75]; }
-  if (o.lanternOut) { hands[0] = [1.35, ys + 1.2]; }
-  hands.forEach((h, i) => { const a = ik(sx - (i ? 0.1 : 0), ys + 0.2, h[0], h[1], AL, AL, 1); up.push(["l", a, 0.34], ["e", a[2][0], a[2][1], 0.17, 0.17, 0]); });
-  if (sp.sack) up.push(["f", ring2(-0.65, ys - 0.15, 0.4, 0.5, 11), 0.5], ["p", [[-0.45, ys - 0.5], [-0.3, ys - 0.7], [-0.2, ys - 0.5]]]);
-  if (sp.tail) { const sw = run ? (pose === "run1" ? -0.45 : -0.15) : -0.2; up.push(["l", [[-0.35, hy + 0.05], [-0.62 + sw * 0.3, hy + 0.4], [-0.55 + sw, hy + 0.85]], 0.12]); }
-  if (sp.cudgel) up.push(["l", [[0.5, ys + 0.75], [-0.1, ys + 0.15], [-0.62, ys - 0.3]], 0.14], ["e", -0.64, ys - 0.32, 0.12, 0.12, 0], ["l", [[0.5, ys + 0.75], [0.62, ys + 0.9]], 0.16]);
-  if (sp.crowbar) { const g = hands[0]; up.push(["l", [[g[0] - 0.55, g[1] - 0.95], [g[0] + 0.05, g[1] + 0.35]], 0.08], ["l", [[g[0] - 0.62, g[1] - 0.97], [g[0] - 0.8, g[1] - 0.8]], 0.08], ["l", [[g[0] + 0.05, g[1] + 0.35], [g[0] + 0.28, g[1] + 0.42]], 0.08]); }
+  const AL = 0.92, SY = ys + 0.25, arm = (a, b, near) => { const e = [Math.sin(dr(a)) * AL, Math.cos(dr(a)) * AL], h = [e[0] + Math.sin(dr(a + b)) * AL, e[1] + Math.cos(dr(a + b)) * AL]; return [[near ? 0.05 : -0.1, SY], [(near ? 0.05 : -0.1) + e[0], SY + e[1]], [(near ? 0.05 : -0.1) + h[0], SY + h[1]]]; };
+  const arms = P.arms.map(([a, b], i) => arm(a, b, i === 0));
+  if (sp.cudgel) arms[0] = ik(0.05, SY, 0.55, ys + 0.85, AL, AL, 1);
+  if (sp.crowbar) arms[0] = ik(0.05, SY, 1.0, ys + 0.9, AL, AL, 1);
+  if (sp.lantern || o.lantern) arms[0] = ik(0.05, SY, 0.8, ys + 1.9, AL, AL, 1);
+  if (o.lanternOut) arms[0] = ik(0.05, SY, 1.55, ys + 1.3, AL, AL, 1);
+  arms.forEach((a) => up.push(["l", [a[0], a[1]], 0.34], ["l", [a[1], a[2]], 0.28], ["e", a[2][0], a[2][1], 0.17, 0.17, 0]));
+  if (sp.sack) up.push(["f", ring2(-0.6, ys - 0.1, 0.42, 0.52, 11), 0.5], ["p", [[-0.45, ys - 0.55], [-0.3, ys - 0.75], [-0.15, ys - 0.5]]]);
+  if (sp.tail) { const sw = run ? (pose === "run1" ? -0.5 : -0.15) : -0.2; up.push(["l", [[-0.35, hy + 0.05], [-0.62 + sw * 0.3, hy + 0.4], [-0.55 + sw, hy + 0.9]], 0.13]); }
+  if (sp.cudgel) up.push(["l", [[0.55, ys + 0.85], [-0.05, ys + 0.15], [-0.7, ys - 0.38]], 0.15], ["e", -0.72, ys - 0.4, 0.14, 0.14, 0]);
+  if (sp.crowbar) { const g = arms[0][2]; up.push(["l", [[g[0] - 0.35, g[1] + 0.55], [g[0] + 0.95, g[1] - 0.85]], 0.1], ["l", [[g[0] + 0.95, g[1] - 0.85], [g[0] + 1.12, g[1] - 0.62]], 0.1]); }
   items.push(["g", { rot: P.lean, ox: 0, oy: hipY }, up]);
-  const lh = hands[0], ang = dr(P.lean);   // lantern hand in the rotated frame -> frame coords (rotate about (0, hipY))
-  const rotP = (p) => [Math.cos(ang) * p[0] - Math.sin(ang) * (p[1] - hipY), Math.sin(ang) * p[0] + Math.cos(ang) * (p[1] - hipY) + hipY];
-  const lanternPt = (sp.lantern || o.lantern) ? rotP([lh[0] + 0.02, lh[1] + 0.28]) : null;
-  return { items, over, lanternPt, top: hipY - torsoLen - 1.2 };
+  const lh = arms[0][2], ang = dr(P.lean), rotP = (p) => [Math.cos(ang) * p[0] - Math.sin(ang) * (p[1] - hipY), Math.sin(ang) * p[0] + Math.cos(ang) * (p[1] - hipY) + hipY];
+  return { items, over: "", lanternPt: (sp.lantern || o.lantern) ? rotP([lh[0] + 0.02, lh[1] + 0.2]) : null, top: hipY - torsoLen - 1.2 };
 }
 const ring2 = (cx, cy, rx, ry, cnt) => Array.from({ length: cnt }, (_, i) => { const a = (i / cnt) * Math.PI * 2, j = 1 + (hash(i * 7 + 3) * 2 - 1) * 0.12; return [cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]; });
 // the hooded lantern: box 0.3 x 0.4 (hh) with a warm slit + glow r 0.5 hh at 30 % (Fable 4); (px) centre of the box top
@@ -189,7 +182,7 @@ function lantern(x, y, k, dir, glow = 1, M) {
 function bust(sp, id, o = {}) {
   const sw = Math.min(1.1, sp.sw + 0.05), items = [["f", [[-sw - 0.08, 0.8], [-sw - 0.1, -0.02], [-sw * 0.75, -0.34], [-0.28, -0.52], [0.28, -0.52], [sw * 0.75, -0.34], [sw + 0.1, -0.02], [sw + 0.08, 0.8]], 0.3], ["l", [[0, -0.6], [0, -0.85]], 0.36], ["e", 0, -1.1, 0.4, 0.5, 0]];
   items.push(...hat(sp.hat, 0, -1.1));
-  if (sp.collar) items.push(["p", [[-sw * 0.8, -0.3], [-0.5, -0.95], [-0.2, -0.4]]], ["p", [[sw * 0.8, -0.3], [0.5, -0.95], [0.2, -0.4]]]);
+  if (sp.collar) items.push(["p", [[-0.3, -0.45], [-0.55, -0.8], [-0.4, -0.86], [-0.14, -0.6]]], ["p", [[0.3, -0.45], [0.55, -0.8], [0.4, -0.86], [0.14, -0.6]]]);
   if (sp.sack) items.push(["f", ring2(-0.82, -0.28, 0.32, 0.42, 11), 0.5]);
   if (sp.tail) items.push(["l", [[-0.36, -1.05], [-0.55, -0.7], [-0.5, -0.35]], 0.12]);
   if (sp.cudgel) items.push(["l", [[0.9, 0.5], [0.95, -0.4], [0.7, -1.0]], 0.14], ["e", 0.7, -1.02, 0.12, 0.12, 0]);
@@ -211,20 +204,14 @@ export function lanternMan(v, pose, x, y, k, rim = true, o = {}) {
 }
 // the gloved arm through the pane (24): hh units, origin = the hole, sleeve up-right, glove down-left
 export function armPane(x, y, k, rim = true, o = {}) {
-  const dir = o.dir ?? -1, rc = clamp(o.reach ?? 1, 0, 1.2), ang = o.ang ?? 0, R = (p) => { const a = dr(ang); return [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)]; };
-  const ex = 0.9 * rc, W2 = [[0, 0]], tip = [-0.7 - ex * 1.1, 0.8 + ex * 1.5];   // wrist at the tip of the sleeve; glove beyond
-  const wr = [-0.35 - ex * 0.55, 0.45 + ex * 0.75], far = [2.6, -1.6], items = [
-    ["f", [[far[0] - 0.2, far[1] - 0.5], [far[0] + 0.2, far[1] + 0.5], [wr[0] + 0.3, wr[1] + 0.2], [wr[0] - 0.22, wr[1] - 0.05]], 0.15],
-    ["l", [[wr[0] + 0.02, wr[1]], [wr[0] - 0.12, wr[1] + 0.25]], 0.34],
-    ["f", [[wr[0] - 0.22, wr[1] + 0.2], [wr[0] + 0.2, wr[1] + 0.2], [wr[0] + 0.28, wr[1] + 0.62], [wr[0] - 0.28, wr[1] + 0.62]], 0.2],
-  ];
-  const gx = wr[0] - 0.12, gy = wr[1] + 0.55, fingers = [[-0.22, 0.52, 0.12], [-0.08, 0.62, 0.0], [0.08, 0.6, -0.1], [0.22, 0.5, -0.2]];
-  items.push(["f", [[gx - 0.3, gy - 0.05], [gx + 0.28, gy - 0.05], [gx + 0.32, gy + 0.32], [gx - 0.26, gy + 0.36]], 0.3]);
-  for (const [fx, fl, fa] of fingers) items.push(["l", [[gx + fx, gy + 0.28], [gx + fx + fa * 0.5, gy + 0.28 + fl * 0.55], [gx + fx + fa, gy + 0.28 + fl]], 0.13]);
-  items.push(["l", [[gx + 0.28, gy + 0.1], [gx + 0.5, gy + 0.28], [gx + 0.42, gy + 0.55]], 0.14]);
-  const rot = items.map((it) => it[0] === "l" ? ["l", it[1].map(R), it[2]] : it[0] === "f" ? ["f", it[1].map(R), it[2]] : it);
-  let sh = ""; if ((o.shards ?? 1) > 0) for (let i = 0; i < 9; i++) { const a = hash(i * 5 + 1) * Math.PI * 2, d = (0.45 + hash(i * 3) * 0.5) * k, sz = (0.05 + hash(i + 8) * 0.07) * k; sh += `<path d="M${r1(x + Math.cos(a) * d)},${r1(y + Math.sin(a) * d)}l${r1(sz)},${r1(sz * 0.4)}l${r1(-sz * 0.3)},${r1(sz)}Z" fill="${o.M?.moonCut ?? "#B8DFFF"}" opacity=".6"/>`; }
-  return fig(rot, x, y, k, dir, rim, CUT, sh);
+  const dir = o.dir ?? 1, rc = clamp(o.reach ?? 1, 0, 1.2), ang = o.ang ?? 28, wy = 0.3 + 1.4 * rc, a = dr(ang);
+  const R = (p) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)], F = (pts) => pts.map(R);
+  const items = [["p", F([[-0.34, -3.4], [0.34, -3.4], [0.27, wy - 0.05], [-0.27, wy - 0.05]])], ["p", F([[-0.33, wy - 0.12], [0.33, wy - 0.12], [0.31, wy + 0.14], [-0.31, wy + 0.14]])],
+    ["f", F([[-0.3, wy + 0.1], [0.3, wy + 0.1], [0.34, wy + 0.55], [-0.34, wy + 0.55]]), 0.18]];
+  [[-0.24, -14], [-0.08, -4], [0.08, 4], [0.24, 14]].forEach(([fx, fa], i) => items.push(["l", [[fx, wy + 0.5], [fx + fa * 0.012, wy + 0.85], [fx + fa * 0.03, wy + 1.15 - (i === 0 || i === 3 ? 0.12 : 0)]].map(R), 0.15]));
+  items.push(["l", [[0.3, wy + 0.3], [0.52, wy + 0.5], [0.5, wy + 0.78]].map(R), 0.16]);
+  let sh = ""; if ((o.shards ?? 1) > 0) for (let i = 0; i < 9; i++) { const q = hash(i * 5 + 1) * Math.PI * 2, d = (0.5 + hash(i * 3) * 0.5) * k, sz = (0.06 + hash(i + 8) * 0.08) * k; sh += `<path d="M${r1(x + Math.cos(q) * d)},${r1(y + Math.sin(q) * d)}l${r1(sz)},${r1(sz * 0.4)}l${r1(-sz * 0.3)},${r1(sz)}Z" fill="${o.M?.moonCut ?? "#B8DFFF"}" opacity=".6"/>`; }
+  return fig(items, x, y, k, dir, rim, CUT, sh);
 }
 export function crow(x, y, size, pose = "perch", dir = 1, o = {}) {
   const u = size, X = (a) => x + dir * a * u, Y = (b) => y + b * u, P = (pts) => poly(pts.map(([a, b]) => [X(a), Y(b)])), ps = pose === "perch";
@@ -301,7 +288,7 @@ export function moor(LK, C, o = {}) {
   const obj = [], H = [];
   const hc = (x, y, r, sd) => { if (Math.abs(x - tx(y)) < tw(y) + r * 0.7) return; H.push([x, y, r]); obj.push({ y, svg: heather(M, x, y, r, sd, { rim: rimC }) }); };
   for (let i = 0; i < 14; i++) hc(-300 + i * 150 + hash(i) * 70, 1175 + hash(i + 3) * 70, 26 + hash(i + 9) * 16, 400 + i);
-  for (let i = 0; i < 9; i++) hc(-250 + i * 270 + hash(i * 2) * 90, 1300 + hash(i + 11) * 170, 64 + hash(i + 5) * 46, 430 + i);
+  for (let i = 0; i < 12; i++) hc(-250 + i * 200 + hash(i * 2) * 90, 1300 + hash(i + 11) * 200, 80 + hash(i + 5) * 60, 430 + i);
   for (const [x, y, r] of [[60, 1790, 130], [980, 1860, 140], [330, 2010, 150], [790, 1700, 110], [-110, 1620, 120]]) hc(x, y, r, 460 + (x | 0) % 17);
   // wall: 3 courses + upright copestones (hand-placed pattern); two segments around the gap
   let wall = "";
@@ -326,9 +313,9 @@ export function moor(LK, C, o = {}) {
   for (const f of o.figs ?? []) obj.push(f);
   obj.sort((a, b) => a.y - b.y);
   const A = { moon: [720, 420], moonR: 170, horizon: HOR, wall: { y: WALL, top: 1226, gap: GAP }, track: tx, trackW: tw, milestone: [860, 1470], gorse: [140, 1440], post: { x: PX, ground: 1500, top: 880, sign: [PX + 146, 1070] },
-    slots: [{ x: 200, y: 1440, k: 80 }, { x: 410, y: 1330, k: 62 }, { x: 650, y: 1390, k: 70 }, { x: 830, y: 1500, k: 95 }, { x: 980, y: 1310, k: 58 }],
+    slots: [{ x: 330, y: 1440, k: 80 }, { x: 480, y: 1330, k: 62 }, { x: 660, y: 1390, k: 70 }, { x: 840, y: 1500, k: 95 }, { x: 990, y: 1310, k: 58 }],
     lanterns: [[330, 1560], [560, 1520], [790, 1590]], thief: [540, 1600], heather: H };
-  let lt = lightBlobs(...toScreen(C, [720, 420], 0.6), [520, 330].map((r) => r * C.z ** 0.6), M.moonHalo, [0.18, 0.25], 601, 1) + lightBlobs(...toScreen(C, [560, 1560]), [900, 560].map((r) => r * C.z), M.moonHalo, [0.07 * lift, 0.09 * lift], 602, 0.38);
+  let lt = lightBlobs(...toScreen(C, [720, 420], 0.6), [520, 330].map((r) => r * C.z ** 0.6), M.moonHalo, [0.18, 0.25], 601, 1) + lightBlobs(...toScreen(C, [560, 1560]), [900, 560].map((r) => r * C.z), M.moonHalo, [0.035 * lift, 0.045 * lift], 602, 0.38);
   if (light === "LANTERN") for (const [i, p] of (o.lanterns ?? A.lanterns).entries()) lt += lightBlobs(...toScreen(C, p), [260, 140, 60].map((r) => r * C.z), M.lantern, [0.12, 0.18, 0.3], 610 + i, 0.6);
   const tangle = o.tangle ? [[40, 1880, 120, 650], [1010, 1860, 130, 651]].map(([x, y, r, sd]) => heather(M, x, y, r, sd, { rim: rimC })).join("") : "";
   return { back: layer(C, 0.6, sky), mid: layer(C, 1, g + obj.map((q) => q.svg).join("") + (o.extra ?? "")), front: tangle ? layer(C, 1, tangle) : "", light: lt, A };
@@ -364,7 +351,7 @@ export function innOutside(LK, C, o = {}) {
   const A = { window: [wx, wy], paneBox: pb, door: [dx, GY], casements: [[640, 1330], [880, 1330]], sign: [SX, 1036], ground: GY, chimney: [160, 80],
     slots: [{ x: 160, y: 1600, k: 100 }, { x: 360, y: 1680, k: 108 }, { x: 560, y: 1580, k: 96 }, { x: 760, y: 1690, k: 110 }, { x: 950, y: 1610, k: 100 }] };
   let lt = lightBlobs(...toScreen(C, [1000, 120], 0.6), [520, 330].map((r) => r * C.z), M.moonHalo, [0.14 * lift, 0.2 * lift], 801, 1) + lightBlobs(...toScreen(C, [540, 1700]), [900, 560].map((r) => r * C.z), M.moonHalo, [0.07 * lift, 0.09 * lift], 802, 0.38);
-  if (light === "MUZZLE" && shot <= 6) { const f = shot < 2 ? 1 : 0.5 ** (shot - 1); lt += lightBlobs(...toScreen(C, [wx, wy]), [950, 560, 280].map((r) => r * C.z), M.muzzle, [0.35 * f, 0.45 * f, 0.6 * f], 803, 1).replace(/fill="[^"]+" opacity="([^"]+)"([^>]*)\/>(?=[^<]*$)/, (a) => a); lt += lightBlobs(...toScreen(C, [wx, wy]), [280].map((r) => r * C.z), M.muzzleHot, [0.4 * f], 804, 1); }
+  if (light === "MUZZLE" && shot <= 6) { const f = shot < 2 ? 1 : 0.5 ** (shot - 1); lt += lightBlobs(...toScreen(C, [wx, wy]), [950, 560, 280].map((r) => r * C.z), M.muzzle, [0.35 * f, 0.45 * f, 0.6 * f], 803, 1); lt += lightBlobs(...toScreen(C, [wx, wy]), [280].map((r) => r * C.z), M.muzzleHot, [0.4 * f], 804, 1); }
   return { back: layer(C, 0.6, sky), mid: layer(C, 1, m + roof + chim + smoke + win + low + sign + yard + figs + (o.extra ?? "")), front: "", light: lt, A };
 }
 
@@ -374,7 +361,6 @@ export function farmhouse(LK, C, o = {}) {
   const S = SETS.houseOutside(LK, C, { window: o.window ?? 1, t, moon: true }), far = [[-170, 1372], [10, 1405], [180, 1352], [330, 1392], [470, 1428]];
   const ground = layer(C, 1, flat(rect(-1800, 1300, 2900, 3600), M.grass, M.grassT, 900, { ink: 0, dabs: 140, dl: 50, per: 150 }));
   let ex = "";
-  ex += flat([[1380, 1330], [1380, 1346], [900, 1380], [700, 1460], [560, 1600], [330, 2300], [880, 2300], [760, 1580], [940, 1430], [1380, 1330]], M.path, M.pathT, 905, { ink: 0, wob: 2, dabs: 20 }).replace(/<path d="[^"]*" fill="[^"]*"\/>$/, "");   // (track is the house path; see heather rows)
   [[60, 1500, 90], [-120, 1650, 110], [1010, 1480, 80], [1180, 1610, 100], [1330, 1420, 60], [-280, 1450, 70], [250, 1880, 130], [880, 1900, 120]].forEach(([x, y, r], i) => { ex += heather(M, x, y, r, 910 + i, { rim: null }); });
   const S2 = SETS.houseOutside(LK, C, { window: o.window ?? 1, t, moon: true, extra: ex });
   let lt = S2.light + lightBlobs(...toScreen(C, [820, 360], 0.5), [520, 330].map((r) => r * C.z ** 0.5), M.moonHalo, [0.1 * lift, 0.14 * lift], 901, 1) + `<rect width="${W}" height="${H}" fill="${M.moonHalo}" opacity="${r1(0.11 * lift * 100) / 100}" style="mix-blend-mode:screen"/>`;
@@ -382,3 +368,66 @@ export function farmhouse(LK, C, o = {}) {
   if (o.black) return { back: `<rect width="${W}" height="${H}" fill="#000"/>`, mid: "", front: "", light: glow > 0 ? far.map((p, i) => lightBlobs(...toScreen(C, p), [70, 35].map((r) => r * C.z), M.glory, [0.3 * glow, 0.5 * glow], 920 + i, 0.5)).join("") : "", A: { ...S.A, far } };
   return { back: S2.back + ground, mid: S2.mid, front: "", light: lt, A: { ...S2.A, far } };
 }
+
+// ================= 4. gibbet (dawn crossroads, 29 / 29b) =================
+export function gibbet(LK, C, o = {}) {
+  const M = Mx(LK.M), t = o.t ?? 0, rim = o.rim !== false, rimC = M.dawnLow, HOR = 1240;
+  let sky = dawnSky(M, 1000, 1) + dawnHills(M, 1050, HOR);
+  const gcol = mix(M.heath, M.mist, 0.2), gt = mix(M.heath, M.mist, 0.08);
+  let g = flat([[-900, 1320], [-300, 1300], [300, 1278], [560, 1272], [900, 1290], [1400, 1316], [1980, 1330], [1980, 2800], [-900, 2800]], gcol, gt, 1060, { ink: 0, per: 110, wob: 5, dabs: 110, dl: 44, dw: 5 });
+  g += `<g opacity=".45">${dabs([-900, 1300, 1980, 2300], 100, 1061, [M.heathL, M.heath, M.bloom], 34, 4, 0.4)}</g>`;
+  const road = (x0, y0, x1, y1, sd) => { const a = [], b = []; for (let i = 0; i <= 12; i++) { const u = i / 12, y = lerp(y0, y1, u), x = lerp(x0, x1, u), w = 8 + 300 * ((y - 1280) / 640) * (1 + (u === 0 ? 0 : 0)); a.push([x - w + (hash(sd + i) - 0.5) * 8, y]); b.push([x + w + (hash(sd + i + 20) - 0.5) * 8, y]); } return flat([...a, ...b.reverse()], mix(M.track, M.mist, 0.28), mix(M.track, M.heath, 0.3), sd, { ink: 0, wob: 2, per: 60, dabs: 40, dl: 34 }); };
+  g += road(900, 1290, -120, 1920, 1070) + road(230, 1295, 1236, 1920, 1071);
+  g += `<g opacity=".5">${dabs([380, 1380, 740, 1560], 30, 1072, [M.stoneT, M.mist], 26, 5, 0.5)}</g>`;
+  const obj = [];
+  for (const [x, y, r, sd] of [[60, 1680, 90, 1080], [1000, 1640, 100, 1081], [460, 1370, 40, 1082], [900, 1360, 36, 1083], [130, 1400, 46, 1084], [1110, 1490, 56, 1085], [610, 1860, 110, 1086]]) obj.push({ y, svg: heather(M, x, y, r, sd, { rim: null }) });
+  // signpost (x 250, 4 blank weathered arms) and the gibbet (post x 700, ground 1650 -> top 250; beam out of the right edge)
+  const wood = mix(M.wood, M.mist, 0.18); let sp = flat([[222, 1580], [226, 960], [248, 944], [272, 960], [278, 1580]], wood, M.woodT, 1100, { ink: 2.2, dabs: 10, dl: 40 });
+  [[1000, 1, 230], [1090, -1, 200], [1186, 1, 190], [1280, -1, 170]].forEach(([y, d, L], i) => { const x0 = 250, x1 = x0 + d * L; sp += flat([[x0, y - 6], [x0 + d * (L - 40), y - 34], [x1, y + 4], [x0 + d * (L - 40), y + 38], [x0, y + 40]], i % 2 ? mix(wood, M.woodT, 0.3) : wood, M.woodT, 1101 + i, { ink: 2, wob: 1.2, dabs: 6, dl: 30 }) + `<path d="M${r1(x0 + d * 40)},${y + 6}Q${r1(x0 + d * 90)},${y - 6} ${r1(x0 + d * 130)},${y + 8}M${r1(x0 + d * 60)},${y + 24}l${d * 40},-4" stroke="${M.woodT}" stroke-width="3" fill="none" opacity=".55"/><circle cx="${r1(x0 + d * 18)}" cy="${y + 16}" r="5" fill="${M.iron}"/>`; });
+  obj.push({ y: 1580, svg: sp + flat(ring(250, 1585, 60, 1110, 0.2, 10, 0.3), M.stone, M.stoneT, 1111, { ink: 1.4 }) });
+  const PXc = 700, PW = 90, GY = 1650, TOP = 250, gb = M.gibbet, gl = mix(M.gibbet, M.dawnLow, 0.2);
+  let gib = flat([[PXc - PW / 2 - 10, GY + 10], [PXc - PW / 2, TOP + 20], [PXc - PW / 2 + 6, TOP - 8], [PXc + PW / 2 - 4, TOP - 8], [PXc + PW / 2 + 4, GY + 10]], gb, gl, 1120, { ink: 2.4, dabs: 20, dl: 80, dw: 4, wob: 1.5 });
+  gib += flat([[PXc + PW / 2 - 4, 560], [PXc + PW / 2 + 232, 372], [PXc + PW / 2 + 232 + 54, 380], [PXc + PW / 2 + 52, 640]], gb, gl, 1121, { ink: 2.2, wob: 1.2 });
+  gib += flat([[PXc - PW / 2 - 34, 262], [1560, 252], [1560, 384], [PXc - PW / 2 - 34, 380]], gb, gl, 1122, { ink: 2.4, wob: 1.5, dabs: 16, dl: 90, dw: 4 });
+  const rc = mix(M.bread, RAG, 0.45), rd = mix(rc, "#000000", 0.4); const coil = (x, y, w, rows, sd) => Array.from({ length: rows }, (_, i) => `<path d="M${x - w / 2},${y + i * 22}Q${x},${y + i * 22 + 18} ${x + w / 2},${y + i * 22 - 4}" stroke="${rc}" stroke-width="15" fill="none" stroke-linecap="round"/>` + Array.from({ length: 9 }, (_, j) => `<path d="M${r1(x - w / 2 + 8 + j * (w - 16) / 8)},${y + i * 22 - 8 + (j % 2) * 3}l4,15" stroke="${rd}" stroke-width="2.6" stroke-linecap="round"/>`).join("")).join("");
+  gib += coil(PXc, 372, PW + 26, 3, 1) + coil(PXc, 800, PW + 24, 2, 2) + `<circle cx="${PXc + 8}" cy="520" r="6" fill="${M.iron}"/><circle cx="${PXc + 140}" cy="318" r="6" fill="${M.iron}"/><circle cx="${PXc + 300}" cy="318" r="6" fill="${M.iron}"/>`;
+  if (rim) gib += `<path d="M${PXc - PW / 2 - 2},${GY}L${PXc - PW / 2 + 4},${TOP + 20}M${PXc - PW / 2 - 30},264L1560,254" stroke="${rimC}" stroke-width="3.5" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  gib = flat(ring(PXc, GY + 6, 110, 1125, 0.15, 10, 0.22), M.stone, M.stoneT, 1126, { ink: 1.6 }) + gib;
+  obj.push({ y: GY, svg: gib });
+  const cr = o.crow === null ? null : { pose: "perch", x: 810, y: 262, ...(o.crow ?? {}) };
+  if (cr) obj.push({ y: 1700, svg: crow(cr.x, cr.y, cr.size ?? 150, cr.pose, cr.dir ?? 1, {}) });
+  if (o.watcher !== false) obj.push({ y: 1500, svg: gang(1, "stand", 380, 1500, 70, { col: rimC, side: 1, w: 3 }) });
+  for (const f of o.figs ?? []) obj.push(f);
+  obj.sort((a, b) => a.y - b.y);
+  const A = { post: { x: PXc, ground: GY, top: TOP, w: PW }, beam: { y0: 262, y1: 384, x1: 1560 }, sign: { x: 250 }, crow: [810, 262], watcher: [380, 1500, 70], cross: [560, 1480], horizon: HOR };
+  const lt = lightBlobs(...toScreen(C, [540, 1230], 0.6), [900, 520].map((r) => r * C.z ** 0.6), M.dawnLow, [0.16, 0.22], 1130, 0.32) + mistBands(M, C, [1500, 1565, 1640], t);
+  return { back: layer(C, 0.6, sky), mid: layer(C, 1, g + obj.map((q) => q.svg).join("") + (o.extra ?? "")), front: "", light: lt, A };
+}
+
+// ================= 5. arm (shot 30) =================
+export function arm(LK, C, o = {}) {
+  const M = Mx(LK.M), t = o.t ?? 0, hide = o.hide ?? 1, HOR = 1290, rimC = M.dawnLow, CX = 540;
+  let sky = dawnSky(M, 1200, 1) + dawnHills(M, 1250, HOR);
+  const gcol = mix(M.heath, M.mist, 0.3);
+  let g = flat([[-900, 1500], [-200, 1460], [600, 1490], [1300, 1450], [1980, 1480], [1980, 2800], [-900, 2800]], gcol, mix(M.heath, M.mist, 0.14), 1260, { ink: 0, per: 110, wob: 5, dabs: 70, dl: 40 });
+  g += flat([[-900, 1600], [-100, 1580], [800, 1620], [1980, 1585], [1980, 2800], [-900, 2800]], mix(M.mist, M.heath, 0.4), mix(M.mist, M.heath, 0.55), 1261, { ink: 0, per: 100, wob: 4 });
+  // the sleeve: right arm, hangs from the top edge, slight elbow bow, cuff band, then the rag; nothing below
+  const L = [[360, -400], [352, 300], [366, 560], [396, 860], [414, 1090]], R = [[722, -400], [738, 300], [724, 560], [690, 860], [672, 1090]];
+  const sleeve = [...L, [418, 1172], [682, 1172], ...R.reverse()];
+  const cuffRim = [[404, 1096], [684, 1096], [690, 1176], [408, 1176]];
+  let a = `<path d="${smoothPath(sleeve.map(([x, y]) => [x - 3, y - 1]), true, 0.2)}" fill="${rimC}"/><path d="${smoothPath(sleeve, true, 0.2)}" fill="${CUT}"/>`;
+  a += `<path d="${poly(cuffRim.map(([x, y]) => [x - 3, y - 1]))}" fill="${rimC}"/><path d="${poly(cuffRim)}" fill="${CUT}"/>`;
+  a += `<path d="M412,1098L682,1098" stroke="${rimC}" stroke-width="3" opacity=".6"/><path d="M384,540Q540,620 726,556" stroke="${rimC}" stroke-width="3" fill="none" opacity=".35"/>` + [0, 1, 2].map((i) => `<circle cx="${r1(520 + i * 40)}" cy="1136" r="9" fill="${rimC}" opacity=".5"/>`).join("");
+  if (o.rope) a += `<path d="M360,200Q540,240 726,190" stroke="${mix(M.bread, RAG, 0.45)}" stroke-width="22" fill="none"/>`;
+  a += ragWrap(M, CX, 1150, 290, 190, 1270, true);
+  // far watcher (gang #1, k 26 -> 170 px), hidden by a mist band drifting over him
+  const wxp = 330, wyp = 1760;
+  let w = gang(1, "stand", wxp, wyp, 26, { col: rimC, side: 1, w: 2 });
+  const mx = 300 + t * 6, mband = flat([[mx - 700, 1690], [mx + 100, 1680], [mx + 800, 1700], [mx + 800, 1830], [mx, 1840], [mx - 700, 1820]], mix(M.mist, M.dawnLow, 0.2), M.mist, 1280, { ink: 0, wob: 6, per: 90, pa: 0.12 }).replace(/<path d="([^"]+)" fill="([^"]+)"\/>/, `<path d="$1" fill="$2" opacity="${r1(0.97 * hide * 100) / 100}"/>`);
+  const A = { cuff: [CX, 1150], sleeveTop: -400, rag: { x0: 395, x1: 685, y0: 1090, y1: 1400 }, watcher: [wxp, wyp, 26], horizon: HOR };
+  const lt = lightBlobs(...toScreen(C, [540, 1280], 0.6), [900, 520].map((r) => r * C.z ** 0.6), M.dawnLow, [0.16, 0.22], 1281, 0.32) + mistBands(M, C, [1500, 1640, 1780], t);
+  return { back: layer(C, 0.6, sky), mid: layer(C, 1, g + w + mband + a + (o.extra ?? "")), front: "", light: lt, A };
+}
+
+export const SETS_OUT = { moor, innOutside, farmhouse, gibbet, arm };
+export const SIL = { gang, lanternMan, armPane, crow };
