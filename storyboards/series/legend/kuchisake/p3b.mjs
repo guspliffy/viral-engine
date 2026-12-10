@@ -17,8 +17,8 @@ const lerp = (a, b, u) => a + (b - a) * u;
 const smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const easeOut = (u) => { u = clamp(u); return 1 - (1 - u) * (1 - u); };
 
-const girl = preset("girl-school", { owner: "girl", cheek: "right" });
-const girlL = preset("girl-school", { owner: "girl", cheek: "left" });
+const girl = preset("girl-school", { owner: "girl", cheek: "left" });   // FIX-1 K2: cheek is the girl's OWN side now; the candy side is her LEFT (screen right in front view, as before)
+const girlL = preset("girl-school", { owner: "girl", cheek: "right" });   // the pre-click cheek (screen left)
 const gran = preset("granny-kappogi", { owner: "gran" });
 const her = KC.kuchi();
 const G28 = actor(girl, { dir: 1 }).stand(6), G28L = actor(girlL, { dir: 1 }).stand(6);
@@ -35,11 +35,11 @@ const headOf = (heads, owner) => heads.find((h) => h.owner === owner);
 // the frame: mood first (the same threat goes to the set), then the home call order of the lib header
 function frame(x, t, n, o, build) {
   resetIds(); LK.resetIds(); KP.resetIds();
-  const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0));
+  const th = o.th ?? LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0));
   LK.mood(th);
   const S = KH.home(null, t, { ...o, threat: th });
   const r = build(S);
-  return S.back + (r.under ?? S.paper) + r.people + S.mid + S.front + (r.over ?? "") + S.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+  return S.back + S.paper + (r.hard ?? "") + (r.shadow ?? "") + r.people + S.mid + S.front + (r.over ?? "") + S.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
 }
 // a plan point on the screen: { x, y, k } (k = stock k = 25.5 x px per cm there)
 const at3 = (S, p) => { const q = S.cam.project(p); return { x: q.x, y: q.y, k: 25.5 * q.s }; };
@@ -51,6 +51,18 @@ function paperPoly(S) {
 function clipped(S, svg) {
   const ps = paperPoly(S), id = LK.uid("pp");
   return `<clipPath id="${id}"><path d="M${ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`;
+}
+
+// FIX-1 D1: the door shadow is drawn OVER the paper (S.paper first), near-black blue, opacity .9, k x1.5; feet go below the paper so that the head (crown) ends ~7 % under the paper top.
+// sx = the shadow's screen x; clipped to the paper polygon. Returns the svg.
+const SH_COL = "#0b1022";
+function shadowOn(S, sx) {
+  const pk = at3(S, [7600, 4400, 0]).k, k = pk * 1.5, top = S.cam.project([7600, 4400, KH.PLACE.DOOR.pt]).y, bot = S.cam.project([7600, 4400, KH.PLACE.DOOR.pb]).y;
+  const o = { dir: -1, silent: true, col: SH_COL, op: 0.9 };
+  KC.doorShadow(her, 0, { x: sx, y: 0, k }, o);
+  const hy = KC.last.head[1];   // head centre y for feet y 0
+  const want = top + 0.07 * (bot - top) + 0.45 * k;   // the crown (0.45 hh over the centre) 7 % of the paper height under its top
+  return { svg: clipped(S, KC.doorShadow(her, 0, { x: sx, y: want - hy, k }, o)), k };
 }
 
 // ------------------------------------------------------------------------------------------------ shot 28
@@ -74,25 +86,24 @@ function draw28(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 29
+const TUG = 71.75, CORDLEN = 16;   // FIX-1 Sol 30: the room stays lit until the tug (71.75), grandma's raised hand grips the pull end (at.pullEnd)
 function draw29(t, x) {
-  const T29 = x.T[29], u = t - T29;
-  const cord = u < 0.14 ? 1 : 0;
-  return frame(x, t, 29, { view: "H-WIDE", pull: T29, cord, glow: 1 - KH.pendantFade(t, T29), bar: 1 }, (S) => {
-    // shadow (from 73.30): her edge enters the left of the paper; at.x from the paper's left edge - 0.4 hh to + 0.6 hh, linear
-    let under = null;
+  const u = t - x.t0, v = KW.view("H-WIDE"), cord = t >= TUG && t < TUG + 0.14 ? 1 : 0;   // FIX-1 D3: camera 22 % closer
+  v.F *= 1.22;
+  return frame(x, t, 29, { view: v, pull: TUG, cord, cordLen: CORDLEN, glow: 1 - KH.pendantFade(t, TUG), bar: 1, th: lerp(0.7, 0.9, smooth((t - TUG) / 0.35)) }, (S) => {
+    // shadow (from 73.30) OVER the paper: her edge enters the left of the paper, at.x from the paper's left edge - 0.4 hh to + 0.6 hh, linear
+    let shadow = "";
     if (t >= 73.30) {
-      const k = at3(S, [7600, 4400, 0]).k * 1.02, left = S.cam.project([KH.PLACE.DOOR.x0, 4400, 0]);
-      const sx = left.x + k * lerp(-0.4, 0.6, clamp((t - 73.30) / (x.t1 - 73.30)));
-      const feet = S.cam.project([7600, 4400, 0]);
-      under = clipped(S, KC.doorShadow(her, 0, { x: sx, y: feet.y, k }, { dir: -1, silent: true })) + S.paper;
+      const k = at3(S, [7600, 4400, 0]).k * 1.5, left = S.cam.project([KH.PLACE.DOOR.x0, 4400, 0]);
+      shadow = shadowOn(S, left.x + k * lerp(-0.4, 0.6, clamp((t - 73.30) / (x.t1 - 73.30)))).svg;
     }
     const ga = S.at.girl, gat = { x: ga.x, y: ga.y, k: ga.khh, yaw: 180, on: "floor" };
     const gs = drawLayered(girl, play(u, G29).pose, gat);
     const na = at3(S, [7660, 4630, 35]), nat = { x: na.x, y: na.y, k: na.k, yaw: -90, on: "floor" };
-    const np = play(Math.max(0, 1.4 - 1.6 * u), N29), npose = t >= 72.2 ? { ...np.pose, expr: { state: "calm", look: -0.6 * smooth((t - 72.2) / 0.3) } } : np.pose;   // head turns to the paper at 72.2
+    const np = play(t < TUG ? 1.0 : Math.max(0, 1.0 - 1.6 * (t - TUG)), N29), npose = t >= 72.2 ? { ...np.pose, expr: { state: "calm", look: -0.6 * smooth((t - 72.2) / 0.3) } } : np.pose;   // head turns to the paper at 72.2
     const ns = drawLayered(gran, npose, nat);
-    globalThis.__P3B29 = { girl: gat, gran: nat, grandYaw: np.yaw };
-    return { under, people: gs + ns };
+    globalThis.__P3B29 = { girl: gat, gran: nat, pullEnd: S.at.pullEnd };
+    return { shadow, hard: KH.gapSliver({ S, candy: 0, glow: 1 - KH.pendantFade(t, TUG), part: "hard" }), over: KH.gapSliver({ S, candy: 0, glow: 1 - KH.pendantFade(t, TUG), part: "spill" }), people: gs + ns };
   });
 }
 
@@ -100,17 +111,16 @@ function draw29(t, x) {
 function draw30(t, x) {
   const u = t - x.t0;
   return frame(x, t, 30, { view: "H-DOOR", pendant: 0, glow: 1, bar: 1 }, (S) => {
-    const k = at3(S, [7600, 4400, 0]).k * 1.02;
-    const x0 = S.cam.project([7380, 4400, 0]).x, x1 = S.cam.project([7600, 4400, 0]).x, feet = S.cam.project([7600, 4400, 0]);
-    const sx = lerp(x0, x1, easeOut((t - x.t0) / 1.0));
-    const under = clipped(S, KC.doorShadow(her, 0, { x: sx, y: feet.y, k }, { dir: -1, silent: true })) + S.paper;
+    // FIX-1 D1: the shadow slides from the plan point 7380 to half a door panel (45 cm) left of the girl (7555), ease out, then holds: head + shoulders clear of her head and the crossbar
+    const x0 = S.cam.project([7380, 4400, 0]).x, x1 = S.cam.project([7555, 4400, 0]).x;
+    const sh = shadowOn(S, lerp(x0, x1, easeOut((t - x.t0) / 1.0)));
     const ga = S.at.girl, gat = { x: ga.x, y: ga.y, k: ga.khh, yaw: 180, on: "floor" };
     const gp0 = play(u, G30).pose, w = 1.6, hy = lerp(-20, 0, smooth((t - x.t0) / (74.7 - x.t0)));
     const gpose = { ...gp0, breathAmp: (gp0.breathAmp ?? 0.05) * w, breathSh: (gp0.breathSh ?? 0.05) * w, head: { ...gp0.head, yaw: (gp0.head?.yaw ?? 0) + hy } };
     const gs = drawLayered(girl, gpose, gat);
     const na = at3(S, [7690, 4520, 35]), nat = { x: na.x, y: na.y, k: na.k, yaw: 180, on: "floor" };
     const ns = drawLayered(gran, play(u, N30).pose, nat);
-    return { under, people: gs + ns, over: KH.gapSliver({ S, candy: 0, glow: 1 }) };
+    return { shadow: sh.svg, hard: KH.gapSliver({ S, candy: 0, glow: 1, part: "hard" }), over: KH.gapSliver({ S, candy: 0, glow: 1, part: "spill" }), people: gs + ns };
   });
 }
 
