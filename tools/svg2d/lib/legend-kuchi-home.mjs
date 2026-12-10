@@ -62,15 +62,15 @@ const q4 = (o0, U, V) => [o0, [o0[0] + U[0], o0[1] + U[1], o0[2] + U[2]], [o0[0]
 // light on a point: p = pendant (warm), g = door glow (cold); nr = unit normal or null
 function light3(c, nr) {
   let p = 0, g = 0;
-  if (PL > 0) { const d = sub(P0.BULB, c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.6; p = PL * clamp((0.35 + 0.65 * nd) * (1.2 - L / 560), 0, 1); }
-  if (GL > 0) { const d = sub([7600, 4412, 100], c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.5; g = GL * clamp((0.3 + 0.7 * nd) * (1 - L / 340), 0, 1); }
+  if (PL > 0) { const d = sub(P0.BULB, c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.6; p = 0.4 * PL * clamp((0.25 + 0.75 * nd) * (1.0 - L / 330), 0, 1); }
+  if (GL > 0) { const d = sub([7600, 4412, 100], c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.5; g = GL * clamp((0.3 + 0.7 * nd) * (1 - L / 460), 0, 1); }
   return { p, g };
 }
 function shade(base, c, nr) {
   const { p, g } = light3(c, nr);
-  const lv = Math.round(clamp(AMB + p * (1 - AMB) + g * 0.5, 0, 1) * 9) / 9;
-  let col = mix(mix(base, M.tree, 0.62), base, lv);
-  if (p > 0) col = mix(col, E.pool, p * 0.14);
+  const lv = Math.round(clamp(AMB + p * (1 - AMB) + g * 1.0, 0, 1) * 30) / 30;
+  let col = mix(mix(mix(base, M.tree, 0.9), INK, 0.35), base, lv);
+  if (p > 0) col = mix(col, E.pool, p * 0.3);
   if (g > 0) col = mix(col, E.doorGlow, g * 0.22);
   return col;
 }
@@ -131,6 +131,7 @@ const flatSprite = (kind, P3, st, t = 0) => { const q = pr(P3); return CAM.depth
 function shell(seed) {
   const { X0, X1, YF, YS, CEIL, STEP, YSTEP, YTAT } = P0, W = X1 - X0;
   const cols = (w) => Math.max(1, Math.round(w / 60));
+  add(0, 2e6, `<rect x="-300" y="-300" width="1680" height="2520" fill="${mix(M.tataki, INK, 0.4)}"/>`);
   // ceiling (boards along y) + a beam over the door wall
   const ceil = surf([X0, YF, CEIL], [W, 0, 0], [0, YS - YF, 0], 6, 8, mix(M.iwall, M.wood, 0.55), [0, 0, -1], seed + 1, { extra: (q, c0) => {
     let d = ""; for (let i = 1; i < 6; i++) { const a = pr([X0 + W * i / 6, YF, CEIL]), b = pr([X0 + W * i / 6, YS, CEIL]); d += `M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}`; }
@@ -151,7 +152,7 @@ function shell(seed) {
   // the step (kamachi): face + top board
   add(1, 1e6 - 5, surf([X0, YSTEP, 0], [W, 0, 0], [0, 0, STEP], 4, 1, M.wood, [0, -1, 0], seed + 21, { np: 2 }) + surf([X0, YSTEP, STEP], [W, 0, 0], [0, YTAT - YSTEP, 0], 4, 1, mix(M.wood, M.iwall, 0.25), [0, 0, 1], seed + 22, { np: 1 }));
   // tatami floor: mats 91 wide along x, 182 long along y, weave + dark heri
-  const TAT = mix(M.wood, M.iwall, 0.5), HERI = M.board;
+  const TAT = mix(M.wood, M.iwall, 0.5), HERI = mix(M.board, M.wood, 0.45);
   let mats = "";
   const xs = [7300, 7391, 7482, 7573, 7664, 7755, 7800], ys = [YTAT, YTAT + 182, YTAT + 364, YTAT + 546, YS];
   for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < ys.length - 1; j++) {
@@ -209,7 +210,7 @@ function door(seed) {
     bars += `<path d="${D(pq)}" fill="none" stroke="${INK}" stroke-opacity=".7" stroke-width="1.2"/>`;
   }
   // the lattice layer = frames + bars; the paper field goes under it
-  add(1, 5e5 + 2, paper + frame.replace(/<path d="[^"]*" fill="[^"]*" stroke="[^"]*" stroke-width="1.4" stroke-linejoin="round"\/>/g, (m) => m) + bars);
+  add(1, 5e5 + 2, frame + paper + bars);
   LAT.frame = frame; LAT.bars = bars;
 }
 const LAT = { frame: "", bars: "", bar: "" };
@@ -221,6 +222,21 @@ function barItem(u) {
   let s = "";
   if (u > 0.5) for (const x of [7545, 7655]) s += box(x - 3, x + 3, P0.YF, P0.YF + 4, 90, 96, M.wood);
   s += flatSprite("bar", m, { state: "across", rot: 78 * (1 - u) });
+  return s;
+}
+
+// a shoji screen in the W wall (plane x 7300): paper + frame + kumiko bars, painted by the room light (the paper takes the pendant)
+function wallShoji(u0, u1, h0, h1, leaves, rows, seed) {
+  const X = P0.X0 + 0.5, nr = [1, 0, 0], rq = (a, b, c, d) => pts2([[X, a, c], [X, b, c], [X, b, d], [X, a, d]]);
+  if (!vis([X, (u0 + u1) / 2, 100], nr)) return "";
+  const c = [X, (u0 + u1) / 2, (h0 + h1) / 2], fr = shade(M.wood, c, nr), pap = shade(mix(M.paper, M.iwall, 0.2), c, nr), barc = shade(mix(M.wood, M.tree, 0.3), c, nr), lw = (u1 - u0) / leaves;
+  let s = `<path d="${D(rq(u0 - 3, u1 + 3, h0 - 3, h1 + 3))}" fill="${fr}" stroke="${INK}" stroke-width="1.6"/>`;
+  for (let l = 0; l < leaves; l++) {
+    const a = u0 + l * lw, b = a + lw, nb = 4, cw = (lw - 6) / (nb + 1), rh = (h1 - h0 - 8) / (rows + 1);
+    s += `<path d="${D(rq(a, b, h0, h1))}" fill="${fr}" stroke="${INK}" stroke-width="1.2"/><path d="${D(rq(a + 3, b - 3, h0 + 4, h1 - 4))}" fill="${pap}"/>`;
+    for (let i = 1; i <= nb; i++) s += `<path d="${D(rq(a + 3 + i * cw - 0.7, a + 3 + i * cw + 0.7, h0 + 4, h1 - 4))}" fill="${barc}"/>`;
+    for (let j = 1; j <= rows; j++) s += `<path d="${D(rq(a + 3, b - 3, h0 + 4 + j * rh - 0.7, h0 + 4 + j * rh + 0.7))}" fill="${barc}"/>`;
+  }
   return s;
 }
 
@@ -245,6 +261,8 @@ function furniture(seed, o) {
   let scr = `<path d="${D(scrollQ)}" fill="${shade(mix(M.glass, M.paper, 0.4), mid3(q4(sc0.o0, sc0.U, sc0.V)), [1, 0, 0])}" stroke="${INK}" stroke-width="1.5"/>`;
   for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const p = pr([7299, 4694 + c * 20 + (r % 2) * 10, 178 + r * 14]), rr = 8 * p.s; scr += `<path d="M${n(p.x - rr)},${n(p.y)}a${n(rr)},${n(rr)} 0 0 1 ${n(2 * rr)},0" fill="none" stroke="${mix(M.glass, M.tree, 0.5)}" stroke-width="${n(Math.max(0.8, p.s * 0.5))}"/>`; }
   add(2, CAM.depth([7299, 4715, 200]), scr);
+  // the W shoji (sliding screens to the next room), two leaves, paper lit by the room
+  add(1, 1e6 - 10, wallShoji(4850, 5050, 35, 215, 2, 7, seed + 40));
   // zabuton for the grandmother + a wicker basket with a cloth on the E side
   add(2, CAM.depth([7350, 4700, 38]), box(7310, 7390, 4660, 4740, STEP, STEP + 5, M.red));
   add(2, CAM.depth([7765, 5010, 50]), box(7735, 7795, 4985, 5045, STEP, STEP + 36, mix(M.wood, M.candy, 0.3)) + box(7735, 7795, 4985, 5015, STEP + 30, STEP + 38, M.red));
@@ -263,13 +281,13 @@ function pool(x, y, h, r, col, alphas, seed) {
 function lightLayer(seed) {
   let s = "";
   if (PL > 0.01) {
-    s += pool(P0.PEND[0], P0.PEND[1], P0.STEP, 420, E.pool, [0.05 * PL, 0.09 * PL, 0.13 * PL], seed);
-    s += pool(P0.PEND[0], P0.PEND[1], P0.CEIL, 260, E.pool, [0.06 * PL, 0.1 * PL, 0.16 * PL], seed + 3);
+    s += pool(P0.PEND[0], P0.PEND[1], P0.STEP, 420, E.pool, [0.02 * PL, 0.04 * PL, 0.06 * PL], seed);
+    s += pool(P0.PEND[0], P0.PEND[1], P0.CEIL, 260, E.pool, [0.02 * PL, 0.03 * PL, 0.05 * PL], seed + 3);
     if (CAM.depth(P0.BULB) > 40) { const b = pr(P0.BULB), r = Math.min(20, 2.6 * b.s); s += LK.lightBlobs(b.x, b.y, [r * 3.2, r * 2.1, r * 1.3], E.pendant, [0.08 * PL, 0.14 * PL, 0.26 * PL], seed + 5, 1); }
   }
   if (GL > 0.01) {
-    s += pool(7600, 4470, 0, 300, E.doorGlow, [0.04 * GL, 0.07 * GL, 0.1 * GL], seed + 7);
-    s += pool(7600, 4700, P0.STEP, 360, E.doorGlow, [0.03 * GL, 0.05 * GL, 0.08 * GL], seed + 9);
+    s += pool(7600, 4470, 0, 300, E.doorGlow, [0.06 * GL, 0.1 * GL, 0.15 * GL], seed + 7);
+    s += pool(7600, 4700, P0.STEP, 360, E.doorGlow, [0.05 * GL, 0.08 * GL, 0.12 * GL], seed + 9);
   }
   return s;
 }
@@ -290,7 +308,7 @@ export function home(c, t, o = {}) {
   const v = o.view ?? "H-DOOR", vo = typeof v === "string" ? KW.view(v) : v;
   CAM = KW.camera(vo); CC = CAM.C; VIEWN = typeof v === "string" ? v : (v.name || "");
   PL = o.pendant ?? (typeof o.pull === "number" ? pendantFade(t || 0, o.pull) : 1); PL = clamp(PL); GL = clamp(o.glow ?? 0);
-  AMB = 0.34; OUT = []; SPLIT = o.split || 0;
+  AMB = 0.03 + 0.42 * GL; OUT = []; SPLIT = o.split || 0;
   const seed = 7; LAT.frame = ""; LAT.bars = "";
   shell(seed); door(seed); furniture(seed, o);
   const bar = barItem(o.bar ?? 1); add(2, CAM.depth([7600, 4408, 95]) - 0.5, bar);
@@ -335,7 +353,7 @@ export function gapSliver(o = {}) {
   s += `<path d="M${n(x0)},${n(yB)}L${n(x1)},${n(yB)}" stroke="${INK}" stroke-width="${n(Math.max(1.2, s0 * 0.12))}" opacity=".8"/><path d="M${n(x0)},${n(yT)}L${n(x1)},${n(yT)}" stroke="${INK}" stroke-width="${n(Math.max(1.2, s0 * 0.12))}" opacity=".8"/>`;
   // the cold fan of light spilling over the sill onto the genkan floor (screen, hard-cut trapezoids)
   const fan = (len, w, al) => { const q = [pj(DR.x0 + 20, Y, 0), pj(DR.x1 - 20, Y, 0), pj(DR.x1 - 20 + w, Y + len, 0), pj(DR.x0 + 20 - w, Y + len, 0)]; return cam.depth([7600, Y + len, 0]) < 20 ? "" : `<path d="${D(q.map((p) => [p.x, p.y]))}" fill="${E.tubePool}" opacity="${al}" style="mix-blend-mode:screen"/>`; };
-  s += fan(26, 40, 0.1) + fan(14, 22, 0.14);
+  s += fan(30, 46, 0.16) + fan(15, 24, 0.24);
   // ONE candy: bekko-ame disc standing in the gap (Ø 2.2 cm = 34 px at k 15.6), dark rim, wet gloss, a warm rim light
   const u = clamp(o.candy ?? 1), cx = (o.x ?? 7596) + (1 - u) * 16, c = pj(cx, Y, hb / 2), r = 1.1 * c.s;
   if (u > 0.01) {
@@ -344,3 +362,4 @@ export function gapSliver(o = {}) {
   }
   return s;
 }
+
