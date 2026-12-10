@@ -53,7 +53,14 @@ for (const sl of SLICES) { const f = `${DIR}/slice-${sl}.mjs`; if (!existsSync(f
 // a shot split across two slices (24: p3b owns 24a, p3c 24b-c): each part returns "" outside its range; the first non-empty wins
 const drawShot = (fs, t, x) => { for (const f of fs) { const r = f(t, x); if (r) return r; } return ""; };
 const PARTOF = (n) => (n <= 10 ? 1 : n <= 20 ? 2 : 3);
-const ALL = TIM.shots.map((s) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: s.t1, part: PARTOF(s.shot) }));
+// sub-shot hard cuts inside one slice draw (from the slices; the checks must know every cut)
+export const SUBCUTS = { 4: [12.82], 5: [17.40], 6: [21.70], 10: [33.107], 11: [38.45], 13: [43.55], 15: [49.95], 22: [65.33], 23: [69.80], 24: [73.40, 75.05], 27: [82.40], 28: [85.85], 30: [91.45] };
+const ALL = TIM.shots.flatMap((s) => {
+  const id = "S" + String(s.shot).padStart(2, "0"), cuts = SUBCUTS[s.shot] ?? [];
+  if (!cuts.length) return [{ id, n: s.shot, at: s.t0, end: s.t1, part: PARTOF(s.shot) }];
+  const ed = [s.t0, ...cuts, s.t1];
+  return cuts.concat([null]).map((_, i) => ({ id: id + "abcd"[i], n: s.shot, at: ed[i], end: ed[i + 1], part: PARTOF(s.shot) }));
+});
 const PART = process.env.RAWHEAD_PART ? +process.env.RAWHEAD_PART : 0;
 const SHOTS = PART ? ALL.filter((s) => s.part === PART) : ALL;
 export const TIMELINE = SHOTS.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -62,8 +69,8 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 // ---------------------------------------------------------------- captions (upper third)
 const KEY = /rawhead|bloody|bones|cupboard|stairs|crack|lie|lied|lies|liar|liars|jug|candle|hand|breathing|voice|singing|hers/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
-const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.02).map((q) => q.t0));
-const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - (TIM.shots.some((q) => Math.abs(q.t0 - ln.at) < 0.06) ? -0.005 : 0.04) && t < holdEnd(i)) k = ln; }); return k; };
+const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...ALL.filter((q) => q.at >= LINE[ORDER[i]].end - 0.02).map((q) => q.at));
+const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - (ALL.some((q) => Math.abs(q.at - ln.at) < 0.06) ? -0.005 : 0.04) && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
 function capBox(ph, y) {
   const ws = ph.ws.map((q) => q[0]), len = (a) => a.join(" ").length; let k = ws.length;
@@ -77,9 +84,9 @@ export const SUBS = { on: true };
 // ---------------------------------------------------------------- frames
 let FACES = [];
 function body(time) {
-  const t = Math.min(time, DUR - 1e-6), s = shotAt(t), u = t - s.at; FACES = []; TALKS = [];
+  const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = TIM.shots.find((q) => q.shot === s.n), u = t - sh.t0; FACES = []; TALKS = [];   // the kit stays shot-level (sub-cuts are only for the checks)
   const f = DRAW[s.n];
-  const inner = f ? drawShot(f, t, { u, t0: s.at, t1: s.end, shot: s.n, T, LINE, word, wordEnd, talk, speaking, face: (x, y, r = 60) => FACES.push({ x, y, r }) }) || `<rect width="${W}" height="${H}" fill="#08060c"/>`
+  const inner = f ? drawShot(f, t, { u, t0: sh.t0, t1: sh.t1, shot: s.n, T, LINE, word, wordEnd, talk, speaking, face: (x, y, r = 60) => FACES.push({ x, y, r }) }) || `<rect width="${W}" height="${H}" fill="#08060c"/>`
     : `<rect width="${W}" height="${H}" fill="#08060c"/><text x="540" y="1000" fill="#555" font-size="90" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>`;
   return { pic: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${inner}`, shot: s.id, n: s.n, built: !!f };
 }
