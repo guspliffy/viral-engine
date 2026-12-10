@@ -25,3 +25,7 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - soft sleeve (stock.mjs `armSvg`, Hand of Glory Fable check 8): on the palettes `linen` (man) and `cream` (child), or with `fit.sleeve.soft: true`, the sleeve top follows the shoulder slope with corners rounded 0.08 hh and the sleeve ends in a straight cuff band 0.06 hh in the garment shade. Every other outfit draws as before (stock proof board svg identical).
 - man palette `linen` + face `beard`: shaped beard (top edge from the sideburn to the mouth corner, moustache M, bare patch under the lip, 6 ticks) and thin eye lids; other palettes keep the stock beard.
 - man face `powder` + `pose.cloth.kneel`: eyes look down (iris low, lid over the top 30 %), mouth closed straight, even when the kneel action plays expr fear.
+- child hair `plait`: one long side plait with a ribbon tie, hair parted in the middle. Hand of Glory, 10 Dec 2026.
+- child garment `nightshawl`: ankle-length cream nightshirt with a knitted shawl over the shoulders, bare feet (needs a palette whose `shoe` is skin, e.g. cream). Hand of Glory.
+- child palette `cream`: cream nightshirt, rust knitted shawl, brown hair, hazel iris, skin-coloured feet. Hand of Glory.
+- child expr states `fakeSleep` / `slit` / `tremble` / `wide` / `shout` (child.mjs): pretending to sleep, one eye slit open, held breath, eyes wide, shouting. Any child slot set can use them. Hand of Glory.
