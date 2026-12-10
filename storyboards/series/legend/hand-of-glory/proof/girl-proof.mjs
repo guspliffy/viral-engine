@@ -97,7 +97,7 @@ if (process.argv[1]?.endsWith("girl-proof.mjs")) {
   {
     resetIds(); const cs = 380; let g = "";
     const cases = [["slit 0.5", { state: "slit", slit: 0.5 }], ["slit 1", { state: "slit", slit: 1 }], ["tremble t.1", { state: "tremble", t: 0.1, tear: 0.2 }], ["tear .5", { state: "tremble", t: 0.2, tear: 0.5 }], ["tear .8", { state: "tremble", t: 0.5, tear: 0.8 }], ["fakeSleep", { state: "fakeSleep" }]];
-    cases.forEach(([nm, ex], i) => { const x = 10 + (i % 3) * (cs + 6), y = 10 + Math.floor(i / 3) * (cs + 30); g += headCell(ex, 0, x, y, cs, 700, 2.4) + lab(nm, x + cs / 2, y + cs + 16, 14); });
+    cases.forEach(([nm, ex], i) => { const x = 10 + (i % 3) * (cs + 6), y = 10 + Math.floor(i / 3) * (cs + 30); g += headCell(ex, 0, x, y, cs, 700, 1.7) + lab(nm, x + cs / 2, y + cs + 16, 14); });
     await png(`<svg xmlns="http://www.w3.org/2000/svg" width="${3 * cs + 26}" height="${2 * (cs + 30) + 20}"><rect width="100%" height="100%" fill="#17101a"/>${g}</svg>`, 3 * cs + 26, 2 * (cs + 30) + 20, "eyes");
   }
   // body + feet: stand at yaw 0 / 35 / 90 / 180 at k 120, the feet cropped at k 300
@@ -107,7 +107,7 @@ if (process.argv[1]?.endsWith("girl-proof.mjs")) {
       const p = A.rest(0.5).pose, x = 20 + i * cs; p.expr = "calm"; p.head = { ...(p.head ?? {}), yaw: 0 };
       g += `<svg x="${x}" y="10" width="${cs - 10}" height="620" viewBox="${540 - 0.9 * 120 * 2.6} ${FLOOR - 5.6 * 120} ${0.9 * 120 * 2.6 * 2} ${5.9 * 120 * 2}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/>${drawStock(girl, p, { x: 540, y: FLOOR, k: 120, yaw, on: "floor" })}</svg>`;
       const p2 = A.rest(0.5).pose; p2.expr = "calm";
-      g += `<svg x="${x}" y="640" width="${cs - 10}" height="200" viewBox="${540 - 150} ${FLOOR - 330} 300 240"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/>${drawStock(girl, p2, { x: 540, y: FLOOR, k: 300, yaw, on: "floor" })}</svg>` + lab(`stand yaw ${yaw}`, x + cs / 2 - 5, 862, 14);
+      g += `<svg x="${x}" y="640" width="${cs - 10}" height="200" viewBox="${540 - 110} ${FLOOR - 190} 330 230"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/>${drawStock(girl, p2, { x: 540, y: FLOOR, k: 300, yaw, on: "floor" })}</svg>` + lab(`stand yaw ${yaw}`, x + cs / 2 - 5, 862, 14);
     });
     await png(`<svg xmlns="http://www.w3.org/2000/svg" width="${4 * cs + 40}" height="880"><rect width="100%" height="100%" fill="#17101a"/>${g}</svg>`, 4 * cs + 40, 880, "body");
   }

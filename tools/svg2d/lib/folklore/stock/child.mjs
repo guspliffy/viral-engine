@@ -9,7 +9,7 @@
 //         nightshirt (knee nightshirt on skirt rules, bare shins);  palette: red | mustard | teal (the garment colour "top")
 // Colour keys: skin, hair, sheen, top, bot (trousers), shoe, sole, accent, mouth (+ "<key>S" shades). Fringe spike tips sit 0.12 above
 // the visible eye top (-0.32 hh local, brows stay clear), so the brows (0.2 above the eye centre) stay visible: DESIGN "0.12 above the eyes" read so.
-import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, pathD, inkW, lineW, toScreen, capLocal, skirtPts, hull, uid, P2 } from "./draw.mjs";
+import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, pathD, inkW, lineW, toScreen, capLocal, skirtPts, hull, uid, P2, headLocal } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
 const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1.3, ankle: 0.22, sw: 0.46, hw: 0.24, ua: 1.0, fa: 0.92,
@@ -60,7 +60,7 @@ function braid(F, c, X, Z) {
 // centre, 0.16 -> 0.11 wide, 7 chevrons, amber tie (colour key tie), tuft. One rigid shape: BEHIND the torso (hair.back) from the front and the
 // side, in front of it (hair.front) when the back of her head faces us. Swing: pose.plait (degrees, board-driven) or, when pose.cloth.run > 0, +-12
 // from the stride (ankle spacing): stateless, so the DESIGN's 3 f lag is not drawn (OPEN in the report).
-const PL = { X: -0.12, Z: -0.44, y0: 0.28, y1: 1.25 };
+const PL = { X: -0.12, Z: -0.37, y0: 0.06, y1: 1.25 };
 function plaitShape(F, c, ctx) {
   const k = F.k, cy = Math.cos(F.yaw * D2R), sy = Math.sin(F.yaw * D2R), x = PL.X * cy + PL.Z * sy, run = ctx.pose.cloth?.run ?? 0, Pp = ctx.R.P;
   const stride = Pp.ankleL && Pp.ankleR ? clamp((Pp.ankleL[0] - Pp.ankleR[0]) / (0.5 * k), -1, 1) : 0;
@@ -83,16 +83,15 @@ function plaitShape(F, c, ctx) {
   }
   const tp = lerp2(ax[N].p, tipP, 0.1);
   s += ellipse([tp[0], tp[1] - 0.025 * k], end.w * 1.1, 0.032 * k, c.tie ?? c.accent, { stroke: INK, sw: Math.max(1, 0.02 * k) });
-  return { s, depth: PL.Z * cy - PL.X * sy };
+  return { s, front: cy < -0.3 };
 }
 // the two loose fringe strands: one on each visible temple, hanging along the cheek edge (head-local, ny = the face block nod)
 function strands(F, c) {
   let s = ""; const ny = nyOf(F);
   for (const side of [-1, 1]) {
     if (side !== F.f && F.as > 0.6) continue;
-    const xt = F.fcx + side * 0.34 * F.cf, w = 0.05 * (side === F.f ? 1 : 1 - 0.5 * F.as), sc = side === F.f ? 1 : 0.7;
-    const pts = toScreen(F, [[xt - side * 0.01, -0.28 + ny], [xt + side * w, -0.12 + ny], [xt + side * w * 0.9, 0.04 * sc + ny], [xt + side * 0.015, 0.15 * sc + ny], [xt - side * 0.02, 0.0 + ny], [xt - side * 0.03, -0.14 + ny]]);
-    s += shape(smoothD(pts, true, 0.3), pts, c.hair, c.hairS, F.k, { band: 0.3 });
+    const near = side === F.f, xt = F.fcx + side * 0.355 * F.cf, L = near ? 0.2 : 0.13;
+    s += line(toScreen(F, [[xt, -0.2 + ny], [xt + side * 0.012, -0.06 + ny], [xt + side * 0.012, L * 0.5 + ny], [xt - side * 0.004, L + ny]]), c.hair, Math.max(1.5, 0.026 * F.k), { smooth: true });
   }
   return s;
 }
@@ -109,9 +108,9 @@ function hair(F, c, ctx) {
   } else if (v === "bowl") {
     out.cap = capLocal(F, { vol: 1.12, side: 0.05, awaySide: 0.05, nape: 0.24, backY: 0.04, fringe: straight });
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
-  } else if (v === "plait") {
-    out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.3 + nyOf(F), part: true });
-    const p = plaitShape(F, c, ctx); if (p.depth > 0.05) out.front += p.s; else out.back += p.s;
+  } else if (v === "plait") {   // hairline 0.14 higher than the other girls: forehead + brows show (the brows ride up to 0.39 above the eye line in fear)
+    out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.44 + nyOf(F), temple: -0.2 + nyOf(F), part: true });
+    const p = plaitShape(F, c, ctx); if (p.front) out.front += p.s; else out.back += p.s;
     if (!F.back) out.front += strands(F, c);
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else {
@@ -171,6 +170,7 @@ function girlFace(F, c, fb, ctx) {
   const rect = (x0, x1, y0, y1) => `<path d="${pathD([F.p(x0, y0), F.p(x1, y0), F.p(x1, y1), F.p(x0, y1)])}" fill="${c.skin}"/>`;
   const frame = Math.floor((ex.t ?? 0) * 30 + 1e-6), burst = gs === "tremble" && frame % 16 < 8, jit = burst ? (hash(Math.floor(frame / 3)) < 0.5 ? -1 : 1) * 0.008 : 0;
   let out = "";
+  const hd = smoothD(toScreen(F, headLocal(F)), true, 0.35), hid = uid("gh");   // masks and brows stay inside the head contour (profile: no square notch)
   // brows (the stock brow is off): x spans like the stock brow, y per state (hh, + = down; in = inner end, out = outer end, by = brow height)
   for (const side of [-1, 1]) {
     const near = side === f, w = sp.eye[0] * (near || as < 0.02 ? 1 - 0.15 * as : 1 - 0.6 * as);
@@ -192,7 +192,7 @@ function girlFace(F, c, fb, ctx) {
     const slit = clamp(ex.slit ?? 1);
     if (gs === "slit" && slit < 0.03) continue;
     const xc = fb.fx(q.side * 0.18), wl = q.w;
-    out += rect(Math.min(xc - q.side * (wl / 2 + 0.018), xc + q.side * (wl / 2 + 0.07)), Math.max(xc - q.side * (wl / 2 + 0.018), xc + q.side * (wl / 2 + 0.07)), ey - 0.1, ey + 0.12);
+    out += rect(Math.min(xc - q.side * (wl / 2 + 0.04), xc + q.side * (wl / 2 + 0.07)), Math.max(xc - q.side * (wl / 2 + 0.04), xc + q.side * (wl / 2 + 0.07)), ey - 0.1, ey + 0.12);
     const c0 = q.c, iP = at(c0, -dir * a, 0), oP = at(c0, dir * a, -0.03 * k + (gs === "tremble" ? jit * k : 0)), ctrlL = at(c0, 0, 0.25 * H);
     if (gs === "tremble") {
       out += `<path d="M${n(iP[0])},${n(iP[1] + jit * k)} Q${n(ctrlL[0])},${n(ctrlL[1] + jit * k)} ${n(oP[0])},${n(oP[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -230,10 +230,43 @@ function girlFace(F, c, fb, ctx) {
       out += `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`;
     } else { const a = mk(-0.06, 0), b = mk(0.06, 0); out += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`; }
   }
-  return out;
+  return `<clipPath id="${hid}"><path d="${hd}"/></clipPath><g clip-path="url(#${hid})">${out}</g>`;
 }
 
 // ---------------------------------------------------------------- garments
+
+// ---- bare feet (DESIGN 3.1; foot >= 120 px): the foot is drawn in skin by the stock leg; here, as skin-tone lines inside its silhouette: a big-toe
+// arch + one four-toe arch with 3 ticks, and an ankle bump. Front view: the arches sit on the lower edge, big toe on the inner side; side / 3/4:
+// the big-toe split runs back from the tip, 3 ticks below it; from behind none. Drawn before the nightshirt (the hem covers them); a far foot
+// overlapped by the near one gets none (it would show through the near leg).
+function feet(ctx, cY, sY) {
+  const { R, k, c, P } = ctx, Pp = R.P; let s = "";
+  if (P.foot * k < 120 || cY < -0.3) return s;
+  const parts = ["L", "R"].map((S) => R.parts.find((p) => p.name === "foot" + S));
+  const box = (p) => { const xs = p.outline.map((q) => q[0]), ys = p.outline.map((q) => q[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
+  const cx = (Pp.ankleL[0] + Pp.ankleR[0]) / 2, col = "#c28a70", w = Math.max(1.5, 0.014 * k), ln = (pts, o = {}) => line(pts, col, w, o);
+  ["L", "R"].forEach((S, i) => {
+    const part = parts[i], other = parts[1 - i]; if (!part) return;
+    const bx = box(part);
+    if (R.far(part) && other) { const b = box(other); if (bx[0] < b[1] && b[0] < bx[1] && bx[2] < b[3] && b[2] < bx[3]) return; }
+    const he = P2(Pp["heel" + S]), to = P2(Pp["toe" + S]), an = P2(Pp["ankle" + S]), len = Math.hypot(to[0] - he[0], to[1] - he[1]);
+    if (len < 0.45 * P.foot * k) {   // front view
+      const inner = sgn(cx - an[0]) || 1, xi = inner > 0 ? bx[1] : bx[0], xo = inner > 0 ? bx[0] : bx[1], yB = bx[3], Wf = Math.abs(xi - xo), xb = xi - inner * 0.42 * Wf, pk = 0.075 * k;
+      s += ln([[xi - inner * 0.03 * k, yB - 0.03 * k], [xi - inner * 0.1 * Wf, yB - pk], [xb, yB - pk * 0.8], [xb, yB - 0.01 * k]], { smooth: true });
+      s += ln([[xb, yB - pk * 0.6], [lerp(xb, xo, 0.5), yB - pk * 0.55], [xo + inner * 0.04 * k, yB - 0.035 * k]], { smooth: true });
+      for (const t of [0.28, 0.52, 0.76]) { const x = lerp(xb, xo, t); s += ln([[x, yB - pk * 0.5], [x, yB - 0.012 * k]]); }
+    } else {
+      const u = [(to[0] - he[0]) / len, (to[1] - he[1]) / len]; if (u[0] < 0) { u[0] = -u[0]; u[1] = -u[1]; }
+      let T = null; for (const q of part.outline) if (!T || q[0] * u[0] + q[1] * u[1] > T[0] * u[0] + T[1] * u[1]) T = q;
+      const at = (a, b) => [T[0] - u[0] * a * k - u[1] * b * k * -1, T[1] - u[1] * a * k + u[0] * b * k * -1];   // a back along the foot, b toward the sole (down)
+      s += ln([at(0.012, 0.035), at(0.05, 0.036), at(0.095, 0.03)], { smooth: true });
+      for (const [a, b] of [[0.02, 0.06], [0.026, 0.085], [0.04, 0.105]]) s += ln([at(a, b), at(a + 0.04, b - 0.002)]);
+    }
+    const ab = [an[0] + (len < 0.45 * P.foot * k ? -(sgn(cx - an[0]) || 1) * 0.06 * k : -0.02 * k), an[1] - 0.025 * k]; s += `<ellipse cx="${n(ab[0])}" cy="${n(ab[1])}" rx="${n(0.026 * k)}" ry="${n(0.02 * k)}" fill="${c.skinS}" opacity="0.7"/>`;
+  });
+  return s;
+}
+
 // ---- nightshawl (DESIGN 3.1): the elder's shoulder cape at child size (x0.85) as a knitted shawl: crossed and tucked 0.40 below the shoulder line
 // (shoulder ring at d 0.13, front point at 0.53), 5 rows of small V stitches (k >= 90), 9 tassels per side (18 round the hem), cross flap in front.
 const SHAWL = { W: 0.63, D: 0.37, W2: 0.68, D2: 0.43, bot: 0.47, front: 0.53, back: 0.47, capLen: 0.53 };
@@ -312,6 +345,7 @@ function outfit(ctx) {
   }
   // knee nightshirt: one piece on the skirt rules (shoulder to just below the knee), round neck trim, bare shins
   const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
+  if (g === "nightshawl") skirt += feet(ctx, cY, sY);
   skirt += poly(pts, c.top, c.topS, k, { tension: 0.25, band: 0.3 });
   if (k >= 70) for (const u of [0.35, 0.65]) { const a = lerp2(pts[1], pts[9], u), b = lerp2(pts[4], pts[6], u < 0.5 ? 0.1 : 0.9); skirt += line([a, lerp2(a, b, 0.85)], c.topS, iw); }
   // opt-in colour key hemBand (hex): a 0.08 hem band 0.02 above the hem (Kishi sister, FABLE-CHECK 14); absent = unchanged
