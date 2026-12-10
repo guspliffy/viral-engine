@@ -41,7 +41,9 @@ function draw21(t, X) {
   const blink = tent(t, 63.0, 63.06, 63.14) * 0.6;
   p.expr = sc ? { state: "scream", talk: X.talk("L19", t), look: 0, up: 0.6 } : { state: "fear", look: 0, up: 0.6, blink };
   p.breath = t > 62.8 ? 0.5 + 0.5 * Math.sin((t - 62.8) * Math.PI) : 0.5;   // 0.5 Hz heave after 62.8
-  const O = c.project([226, 35, 118]), k = O.s * HH_T, at = { x: O.x, y: O.y, k };
+  // the whole flight collapses to y ~ 1384 in this camera: put the hand line ON the (sliding) tread nosing every frame (contactcheck)
+  const uu = st.cling.u, Hn = c.project([226 - 20 * uu, 35, 141.6 - 23.6 * uu]), k = Hn.s * HH_T, Rr = 23.6 / HH_T * (1 - uu);
+  const at = { x: Hn.x + (20 / HH_T) * uu * Math.sin(30 * Math.PI / 180) * k, y: Hn.y + Rr * k, k };
   let s = LK.defs() + r.back;
   s += drawCling(TM, drawStock, st, at, {});
   s += r.front;
@@ -93,7 +95,7 @@ function draw22a(t, X) {
   s += candleBrass({ id: "brass", k: at.k / HH_G, t, state: "lean", leanDeg: flameLean(vx), lit, hand: hp, by: "gran.R", turn: false });
   s += r.front;
   const e = ease(seg(t, 63.6, 64.1));
-  s += pools(LK, c, t, [{ light: "candleGran", plan: [lerp(318, 298, e), 55, lerp(236 + 100, 236 + 135, e)], k: 1 }, { light: "candleGran", plan: [330, 20, 236 + 80], k: 0.5, seed: 31 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
+  s += pools(LK, c, t, [{ light: "candleGran", plan: [lerp(318, 298, e), 55, lerp(236 + 100, 236 + 135, e)], k: 1, r: 80, core: 30 }, { light: "candleGran", plan: [330, 20, 236 + 80], k: 0.4, r: 60, core: 15, seed: 31 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
   return s + finish(22);
 }
 
@@ -115,8 +117,8 @@ function draw22b(t, X) {
   const toe = 0.8 * (tent(t, 65.6, 65.65, 65.7) + tent(t, 66.3, 66.35, 66.4));
   const e = ease(seg(t, 65.4, 66.0)), rim = lerp(0.25, 1, e);
   const a = RA.arm(LK, c, u, "hold", { ankle: A, crack: 0.55, rim });
-  let s = LK.defs() + r.back + r.inside + r.leaf + a.back + shin(c, A, toe) + a.front + r.front;
-  s += pools(LK, c, t, [{ light: "candleGran", plan: [lerp(262, 222, e), lerp(50, 38, e), lerp(180, 150, e)], k: 1 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
+  let s = LK.defs() + r.back + r.inside + r.leaf + a.back + shin(c, A, toe) + a.front + (process.env.DBG ? "" : r.front);
+  if (!process.env.DBG) s += pools(LK, c, t, [{ light: "candleGran", plan: [lerp(262, 222, e), lerp(50, 38, e), lerp(180, 150, e)], k: 1, r: 80, core: 30 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
   return s + finish(22);
 }
 
