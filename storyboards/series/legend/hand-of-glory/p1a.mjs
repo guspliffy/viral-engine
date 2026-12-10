@@ -74,17 +74,17 @@ const B1 = [[0, { z: 1, y: 870 }], [1.6, { z: 1.35, x: 470, y: 740 }], [2.4, { z
 const path1 = (tt) => { const s = Math.pow(Math.min(1, Math.max(0, tt) / 2.0), 0.8); return [940 - 200 * s, 1290 - 40 * s]; };   // director 10 Dec: moves from frame 0
 function draw1(t, x) {
   return frame(t, x, { th: moodFor("1").th, beats: B1, path: path1, L: 620, seed: 11,
-    face: (tt) => (tt < 1.75 ? { state: "fakeSleep", wing: -1 } : { state: "slit", slit: E((tt - 1.75) / 0.13), flame: 1 }) });
+    face: (tt) => (tt < 1.75 ? { state: "fakeSleep", wing: -1 } : { state: "slit", slit: E((tt - 1.75) / 0.13), flame: 0 }) });
 }
 
 // ------------------------------------------------------------------------------------------------ shot 2
 const B2 = [[2.40, { z: 2.1, x: 470, y: 830 - 90 }], [4.05, { z: 2.25, x: 470, y: 833 - 90 }]];   // director 10 Dec: wider
 const path2 = (tt) => [tt < 3.20 ? lerp(720, 640, E((tt - 2.40) / 0.80)) : lerp(640, 760, E((tt - 3.20) / 0.85)), 1290];
 function face2(tt) {
-  if (tt < 3.30) return { state: "slit", slit: 1, flame: 1 };
+  if (tt < 3.30) return { state: "slit", slit: 1, flame: 0 };
   if (tt >= 3.50) return { state: "fakeSleep", wing: -1 };
   const s = tt < 3.37 ? lerp(1, 0.5, (tt - 3.30) / 0.07) : tt < 3.43 ? lerp(0.5, 0.9, (tt - 3.37) / 0.06) : lerp(0.9, 0, (tt - 3.43) / 0.07);
-  return { state: "slit", slit: s, flame: 1 };
+  return { state: "slit", slit: s, flame: 0 };
 }
 function draw2(t, x) {
   // the Hand's earlier path points (flame drag) at tt < 2.40 sit on the camera's first beat (camBeats clamps), path2 holds at 720
