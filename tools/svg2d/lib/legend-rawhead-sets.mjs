@@ -182,14 +182,14 @@ function wallPaint(LK, c, w, st, M) {
   // flaked whitewash over rubble (T-X8): a hand-cut flake edge, 5-9 rounded stones 22-40 cm, 3 cm joints, 4 px ink, stones within 15 % of the wash
   const cnt = 4 + Math.floor(hash(seed) * 2), jointC = shade(LK, M.wash, M.soot, 0.15), stoneA = shade(LK, M.wash, M.rubble, 0.15), stoneB = shade(LK, M.wash, "#ffffff", 0.1);
   for (let i = 0; i < cnt; i++) {
-    const hs = (k) => hash(seed + 100 + i * 7 + k), rows = hs(4) > 0.5 ? 3 : 2, Wp = 96 + hs(0) * 24, hr = 25 + hs(1) * 4, Hp = rows * hr;
+    const hs = (k) => hash(seed + 100 + i * 7 + k), rows = hs(4) > 0.5 ? 3 : 2, Wp = (hs(4) > 0.5 ? 74 : 98) + hs(0) * 14, hr = 25 + hs(1) * 4, Hp = rows * hr;
     const u0 = 25 + hs(2) * Math.max(1, L - Wp - 50), v0 = 32 + hs(3) * Math.max(1, 190 - Hp - 32);
-    const rim = [], per = 14; for (let k = 0; k < 4; k++) { const [ax, ay, bx, by] = [[u0, v0, u0 + Wp, v0], [u0 + Wp, v0, u0 + Wp, v0 + Hp], [u0 + Wp, v0 + Hp, u0, v0 + Hp], [u0, v0 + Hp, u0, v0]][k], m = Math.max(2, Math.round(Math.hypot(bx - ax, by - ay) / per));
-      for (let j = 0; j < m; j++) { const t = j / m; rim.push(f(lerp(ax, bx, t) + jit(seed + i * 41 + k * 9 + j, 3), lerp(ay, by, t) + jit(seed + i * 41 + k * 9 + j + 70, 3))); } }
+    const rim = Array.from({ length: 16 }, (_, j) => { const an = j / 16 * 6.283, r = 1.04 + jit(seed + i * 41 + j, 0.14), sx = Math.cos(an), sy = Math.sin(an), k = 1 / Math.pow(Math.abs(sx) ** 3 + Math.abs(sy) ** 3, 1 / 3); return f(u0 + Wp / 2 + sx * k * Wp / 2 * r, v0 + Hp / 2 + sy * k * Hp / 2 * r); });   // hand-cut flake edge: a squarish blob\n    let st9 = "", cntS = 0;
     let st9 = "", cntS = 0;
     for (let r = 0; r < rows && cntS < 9; r++) { let x = u0 - 3 + jit(seed + i * 17 + r, 5); const y0 = v0 + r * hr, y1 = y0 + hr;
       for (let k = 0; x < u0 + Wp && cntS < 9; k++) { const sw_ = 22 + hash(seed + i * 23 + r * 5 + k) * 18, x0 = x + 1.5, x1 = x + sw_ - 1.5, ya = y0 + 1.5, yb = y1 - 1.5, rc = Math.min(x1 - x0, yb - ya) * 0.3;
-        const pts = [[x0 + rc, ya], [x1 - rc, ya], [x1, ya + rc], [x1, yb - rc], [x1 - rc, yb], [x0 + rc, yb], [x0, yb - rc], [x0, ya + rc]].map(([a, b2], q) => f(a + jit(seed + i * 61 + r * 13 + k * 3 + q, 0.8), b2 + jit(seed + i * 61 + r * 13 + k * 3 + q + 40, 0.8)));
+        const cx = (x0 + x1) / 2, cy = (ya + yb) / 2, hw = (x1 - x0) / 2, hh = (yb - ya) / 2, pts = Array.from({ length: 14 }, (_, q) => { const an = q / 14 * 6.283, cs = Math.cos(an), sn = Math.sin(an), kk = 1 + jit(seed + i * 61 + r * 13 + k * 3 + q, 0.06);
+          return f(cx + Math.sign(cs) * Math.abs(cs) ** 0.62 * hw * kk, cy + Math.sign(sn) * Math.abs(sn) ** 0.62 * hh * kk); });   // rounded stone (superellipse)
         st9 += face(LK, c, pts, (r + k + i) % 2 ? stoneA : stoneB, { sw: 4 }); x += sw_; cntS++; } }
     s += face(LK, c, rim, jointC, { sw: 4, in: st9 });
   }
