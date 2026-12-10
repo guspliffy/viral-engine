@@ -25,7 +25,7 @@ const girlL = preset("girl-school", { owner: "girl", cheek: "left" });   // same
 const her = KC.kuchi();
 const GRAN = actor(gran, { dir: -1 });
 const GIRL = actor(girlL, { dir: -1 });
-const GR_STAND = GRAN.stand(3), G_STAND = GIRL.stand(0.6), G_REACH = GIRL.reach(2.6);
+const GR_STAND = GRAN.stand(3), G_STAND = GIRL.stand(0.1), G_REACH = GIRL.reach(2.6);
 
 let LCACHE = null;
 const lightOf = (x) => (LCACHE ??= KW.light(x.T));
@@ -49,26 +49,45 @@ const VH19 = { C: [7760, 4570, 128], yaw: 97.8, pitch: 1.5, F: 1437, cx: 540, cy
 function draw19(t, x) {
   const th = begin(19, t, x), L = lightOf(x);
   void L;
-  const S = KH.home(null, t, { view: VH19, threat: -0.3, pendant: 1, bar: 0 });
-  const A = S.at.grandPhone, k = A.khh, tk = x.talk("L14", t);
+  const S = KH.home(null, t, { view: VH19, threat: -0.3, pendant: 1, bar: 0, receiver: "off" });   // handset lifted: empty cradle + the cord end at S.at.phoneCord
+  const A = S.at.grandPhone, k = A.khh, tk = x.talk("L14", t), cm = k / 25.5;
   const g = play(t - x.t0 + 0.4, GR_STAND);
   const nod = 6 * Math.sin(Math.PI * clamp((t - 40.55) / 0.30));   // one slow nod on "Throw it"
-  const pose = { ...g.pose, head: { ...(g.pose.head ?? {}), nod: (g.pose.head?.nod ?? 0) + nod },
+  const pose = { ...g.pose, head: { ...(g.pose.head ?? {}), nod: (g.pose.head?.nod ?? 0) + nod }, fold: { [FOLD]: true },   // the stock fold layout: near hand up on the jaw corner, holding the handset
     expr: tk > 0.03 ? { state: "talk", talk: tk, look: 0 } : { state: "calm", look: 0 } };   // mouth set hard between the words
   // the stock profile leans her head ~0.34 hh toward the phone: move the feet so the head centre lands on the spec head px (666, 884)
   const at0 = { x: A.x, y: A.y, k, yaw: -90, on: "floor" }, h0 = probe(() => drawLayered(gran, pose, at0)).heads.find((h) => h.owner === "gran")?.head;
   const at = h0 ? { ...at0, x: A.x + (666 - h0[0]), y: A.y + (884 - h0[1]) } : at0;
   const pr = probe(() => drawLayered(gran, pose, at)), hd = pr.heads.find((h) => h.owner === "gran")?.head;
-  // black phone: the receiver at her FAR (right) ear, drawn UNDER her so the handset lies behind her head and no hand shows; the cord runs off frame left to the phone
-  const P = S.at.phone, cm = P.kcm;
-  let phone = "";
-  if (hd) {
-    const ex = hd[0] + 0.22 * k, ey = hd[1] - 0.10 * k;
-    phone = KP.prop("blackPhone", P.x, P.y, cm, { receiver: "ear", ear: [(ex - P.x) / cm, (ey - P.y) / cm], earAng: -80, pencil: "hang" }, t);
+  const hand = pr.hands.find((h) => h.owner === "gran." + FOLD);
+  let svg = S.back + drawLayered(gran, pose, at);
+  if (hand && hd) {
+    // a black handset in her raised hand at her ear (mouthpiece toward her chin), the cord down to the phone's cord end; the hand is redrawn over the handset (clip round the hand)
+    const hx = (hand.wrist[0] + hand.tip[0]) / 2, hy = (hand.wrist[1] + hand.tip[1]) / 2, C = S.at.phoneCord;
+    svg += handsetBlack(hx - 0.07 * k, hy + 0.05 * k, 86, cm, C.x, C.y);
+    const cid = "p2cHand" + Math.round(t * 30);
+    svg += `<clipPath id="${cid}"><circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${(0.17 * k).toFixed(1)}"/></clipPath><g clip-path="url(#${cid})">${drawLayered(gran, pose, at)}</g>`;
   }
-  const svg = S.back + phone + drawLayered(gran, pose, at);
   if (hd) x.face(hd[0], hd[1], 0.5 * k);
   return svg + S.mid + S.front + wrap(S, t);
+}
+const FOLD = "R";   // near arm in the profile facing screen left
+
+// a black handset (grip 18 x 3.2 cm, two cups) centred on the hand, `ang` deg from screen right (the mouthpiece end lower), with the curly cord from the lower cup to the free cord end (cx, cy px)
+function handsetBlack(hx, hy, ang, cm, cx, cy) {
+  const a = ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), P = (u, v) => [hx + (u * ca - v * sa) * cm, hy + (u * sa + v * ca) * cm];
+  const bl = LK.mix(LK.M.board, LK.INK, 0.55), hi = LK.mix(bl, LK.M.plaster, 0.22), pd = (pts) => "M" + pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L") + "Z";
+  const oval = (u0, rx, ry) => Array.from({ length: 16 }, (_, i) => { const q = i / 16 * Math.PI * 2; return P(u0 + Math.cos(q) * rx, Math.sin(q) * ry); });
+  const ink = `stroke="${LK.INK}" stroke-width="${Math.max(2, 0.3 * cm).toFixed(1)}" stroke-linejoin="round"`;
+  const lo = P(7, 0);   // the lower (mouthpiece) cup; u runs toward the chin
+  let svg = "";
+  const m = P(9, 0), pts = [];
+  for (let i = 0; i <= 60; i++) { const q = i / 60, bx = lo[0] + (cx - lo[0]) * q, by = lo[1] + (cy - lo[1]) * q + Math.sin(q * Math.PI) * 120, ph = i * 0.9; pts.push([bx + Math.cos(ph) * 0.9 * cm, by + Math.sin(ph) * 1.4 * cm]); }
+  void m;
+  svg += `<path d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}" fill="none" stroke="${LK.INK}" stroke-width="${Math.max(3, 0.7 * cm).toFixed(1)}" stroke-linecap="round"/><path d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}" fill="none" stroke="${hi}" stroke-width="${Math.max(1.5, 0.3 * cm).toFixed(1)}" stroke-linecap="round"/>`;
+  svg += `<path d="${pd([[-7, -1.8], [7, -1.8], [7, 1.8], [-7, 1.8]].map(([u, v]) => P(u, v)))}" fill="${bl}" ${ink}/>`;
+  for (const u0 of [-7, 7]) svg += `<path d="${pd(oval(u0, 4.6, 3.4))}" fill="${bl}" ${ink}/><path d="${pd(oval(u0, 3.0, 2.0))}" fill="${hi}" opacity=".6"/>`;
+  return svg;
 }
 
 // ------------------------------------------------------------------------------------------------ shot 20
@@ -81,14 +100,18 @@ function draw20(t, x) {
   const u = t - x.t0;
   const s = KC.stand(her, u, { yaw: 0, carry: "up" });
   // she presses in: head centre (543,860) at k 440 -> (543,900) at k 515 over 42.14 -> 42.40
-  const e = ease((t - 42.14) / (42.40 - 42.14)), k = lerp(440, 515, e), hc = [543, lerp(860, 900, e)];
+  const e = clamp((t - 42.14) / (42.40 - 42.14)), k = lerp(440, 515, e), hc = [543, lerp(860, 900, e)];
   const open = KC.snip(t - 43.55);
   const st = { ...s.st, face: 3 + clamp(1.4 * tk), mask: 1, blink: 0, shears: s.st.shears ? { ...s.st.shears, open } : { hand: "R", open, dir: -90 } };
   const at = KC.atForHead(her, s.pose, { k, yaw: s.yaw, on: "floor" }, hc);
   const woman = KC.draw(her, s.pose, at, st);
-  const wh = KC.last.head;
+  const wh = KC.last.head, hands = KC.last.hands;
   x.face(wh[0], wh[1], 0.4 * k);
-  return S.back + S.mid + S.glass + woman + S.front + wrap(S, t);
+  // Sol 18: a narrow reflection of the tube drawn OVER her cheek and the glove (the pane is between her and the lens)
+  const band = (cx, cy, w, h) => `<path d="M${(cx - w / 2 + 0.10 * h).toFixed(1)},${(cy - h / 2).toFixed(1)}L${(cx + w / 2 + 0.10 * h).toFixed(1)},${(cy - h / 2).toFixed(1)}L${(cx + w / 2 - 0.10 * h).toFixed(1)},${(cy + h / 2).toFixed(1)}L${(cx - w / 2 - 0.10 * h).toFixed(1)},${(cy + h / 2).toFixed(1)}Z" fill="${LK.E.tubePool}" opacity=".22" style="mix-blend-mode:screen"/>`;
+  let refl = band(wh[0] + 0.19 * k, wh[1] + 0.12 * k, 0.07 * k, 0.8 * k);
+  for (const H of [hands?.L, hands?.R]) if (H?.grip && H.grip[0] > -50 && H.grip[0] < 1130) refl += band(H.grip[0], H.grip[1], 0.08 * k, 0.5 * k);
+  return S.back + S.mid + S.glass + woman + refl + S.front + wrap(S, t);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 21
@@ -98,7 +121,7 @@ function draw21(t, x) {
   const door = 0.25 * ease((t - 44.30) / (44.60 - 44.30));
   const S = KB.box(null, t, { view: "P-THROW", door, light: L, threat: th });
   // woman BEYOND the box at the W pane: head snaps from the girl to the candies at 45.35 in 4 f (yaw 0 -> -90, the hair lags)
-  const wk = S.k(7880, -320), wp = S.cam.project([7880, -320, 0]), u = t - x.t0;
+  const wk = S.k(7880, -320) * 1.2, wp = S.cam.project([7880, -320, 0]), u = t - x.t0;
   const sn = clamp((t - TURN) / (4 / 30)), yaw = -90 * sn;
   const s = KC.stand(her, u, { yaw: 0, carry: "up" });
   const lag = 0.3 * (1 - clamp((t - TURN - 4 / 30) / 0.25)) * (t >= TURN ? 1 : 0);
@@ -106,7 +129,7 @@ function draw21(t, x) {
   const woman = KC.draw(her, s.pose, { x: wp.x, y: wp.y, k: wk, yaw, on: "floor" }, st);
   x.face(KC.last.head[0], KC.last.head[1], 0.4 * wk);
   // girl inside: stand, then the reach from 44.60 (arm out through the crack)
-  const gi = S.at.girlInside, g = play(t - 44.00, G_STAND, G_REACH), kg = gi.khh;
+  const gi = S.at.girlInside, g = play(t - 44.00, G_STAND, G_REACH), kg = gi.khh * 1.2;   // D6: figures 20 % bigger
   const pose = { ...g.pose, expr: "fear" };
   const gat = { x: gi.x, y: gi.y, k: kg, yaw: g.yaw, on: "floor" };
   const pr = probe(() => drawLayered(girlL, pose, gat)), hd = pr.heads.find((h) => h.owner === "girl")?.head;
@@ -124,11 +147,13 @@ function draw21(t, x) {
     // the lib scatters round the origin at random angles and lands inside r 250: here the flight is re-aimed at the lens (offset x 2.9, every candy on the bearing to the camera, +-0.14 x
     // the way across) so most fly toward and past it, dropping out below the frame, the short ones land on the street; culled nearer than 60 cm or wider than 40 px
     const C = S.cam.C, bear = Math.atan2(C[1] - ORIGIN[1], C[0] - ORIGIN[0]), ux = Math.cos(bear), uy = Math.sin(bear);
+    const q0 = S.cam.project([ORIGIN[0], ORIGIN[1], 100]), dGlove = far ? [far.grip[0] - q0.x, far.grip[1] - q0.y] : [0, 0];
     const proj = (X, Y, h) => {
       const dx = X - ORIGIN[0], dy = Y - ORIGIN[1], a = Math.atan2(dy, dx), r = Math.hypot(dx, dy) * 2.9, lat = (a / Math.PI) * 0.14 * r;
       const P = [ORIGIN[0] + ux * r - uy * lat, ORIGIN[1] + uy * r + ux * lat, h], d = S.cam.depth(P);
       if (d < 60) return { x: -400, y: -400, k: 0.01 };
-      const q = S.cam.project(P); return q.s * 2.2 > 40 ? { x: -400, y: -400, k: 0.01 } : { x: q.x, y: q.y, k: q.s };
+      const q = S.cam.project(P), w = 1 - clamp((t - THROW) / 0.35);   // the fan starts AT her glove and eases onto the aimed arc over 0.35 s
+      return q.s * 2.2 > 40 ? { x: -400, y: -400, k: 0.01 } : { x: q.x + dGlove[0] * w, y: q.y + dGlove[1] * w, k: q.s * 1.2 };
     };
     for (let i = 0; i < 9; i++) {
       const picked = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((j) => j !== i);
