@@ -44,7 +44,7 @@ function draw13(t, x) {
   const pose = { ...gp.pose, head: { ...(gp.pose.head ?? {}), nod: -8 }, expr: tk > 0.03 ? { state: "talk", talk: tk, up: 1 } : { state: "fear", up: 1 } };
   const gat = { x: G.x, y: G.y, k: G.k, yaw: -90, on: "floor" };
   const gh = probeHead(() => drawLayered(girlL, pose, gat), "girl");
-  const bag = gh ? KP.prop("candyBag", gh.head[0] - 0.55 * G.k * 0.5, gh.head[1] + 1.05 * G.k, G.k * 0.0 + G.k / 25.5 * 1.0, { state: "strap", n: 9 }, t) : "";
+  const bag = gh ? KP.prop("candyBag", gh.head[0] - 0.275 * G.k, gh.head[1] + 1.05 * G.k, G.k / 25.5, { state: "strap", n: 9 }, t) : "";
   let svg = S.back;
   svg += drawLayered(girlL, pose, gat) + bag;
   svg += KC.draw(her, s.pose, at, st);
@@ -69,7 +69,7 @@ function draw15(t, x) {
   const th = frameStart(x, t, 15), view = KW.view("A-UNMASK", { F: 2800, cy: 1075 });
   const S = KS.street(null, t, { view, shot: 15, threat: th, lights: LIGHT });
   const s = KC.tilt(her, t - 28.16, { side: -1, yaw: 0, carry: "low", open: 30 });
-  const st = { ...s.st, face: 5, mask: 1, jaw: 0.3 * x.talk("L11", t), look: 0.3 * ease((t - 31.0) / 0.15) };
+  const st = { ...s.st, face: 5, mask: 1, jaw: Math.min(0.049, 0.3 * x.talk("L11", t)), look: 0.3 * ease((t - 31.0) / 0.15) };   // jaw capped under 0.05: the lib draws the 26 + 26 teeth row from there (spec NOT: no teeth row); the spec 0.3 x talk shows them
   const h = she10Head(view), at = KC.atForHead(her, s.pose, { k: h.k, yaw: s.yaw, on: "floor" }, [h.x, h.y]);
   const svg = S.back + KC.draw(her, s.pose, at, st);
   const wh = KC.last.head; x.face(wh[0], wh[1], 0.4 * h.k);
