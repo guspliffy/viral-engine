@@ -1,6 +1,6 @@
 {
- "_about": "Rawhead timing at 1x from the final VoxCPM2 takes (TIMING.md); posted = 1x / 1.08. Director 10 Dec.",
- "end": 95.75,
+ "_about": "Rawhead timing at 1x from the final VoxCPM2 takes (TIMING.md); posted = 1x / 1.08. Director 10 Dec. End = 2873 frames (whole-frame length for the farm).",
+ "end": 95.76667,
  "shots": [
   {
    "shot": 1,
@@ -150,7 +150,7 @@
   {
    "shot": 30,
    "t0": 89.2,
-   "t1": 95.75
+   "t1": 95.76667
   }
  ],
  "lines": [
