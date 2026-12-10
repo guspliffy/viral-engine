@@ -20,7 +20,7 @@ const lerp = (a, b, u) => a + (b - a) * u;
 const smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const PI = Math.PI;
 
-const girl = preset("girl-school", { owner: "girl", cheek: "right" });   // shot 3 swapped to "right" at 4.55; shots 4-6 keep it
+const girl = preset("girl-school", { owner: "girl", cheek: "left" });   // candyCheek is anatomical now: the candy is in the girl's LEFT cheek (screen right in a front view), as before the swap in shot 3
 const her = KC.kuchi();
 const GA = actor(girl, { dir: 1 }), GL = actor(girl, { dir: -1 });
 const G_STAND = GA.stand(2.4), G_RUN4 = GL.run(4), G_RUN6 = GA.run(6);
@@ -37,10 +37,10 @@ const headOf = (heads, owner) => heads.find((h) => h.owner === owner);
 const travelPx = (s, k) => { const Y = s.yaw * PI / 180, r = s.pose.root ?? [0, 0, 0]; return (r[0] * Math.cos(Y) + r[2] * Math.sin(Y)) * k; };
 
 // the frame: mood first, set, `people(S)` (svg between S.back and S.mid), light, grade
-function frame(x, t, n, view, spots, people) {
+function frame(x, t, n, view, spots, people, dip) {
   resetIds(); LK.resetIds(); KP.resetIds();
   const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0)); LK.mood(th);
-  const S = KS.street(null, t, { view, shot: n, threat: th, lights: light(x), spots });
+  const S = KS.street(null, t, { view, shot: n, threat: th, lights: light(x), spots, ...(dip ? { dip } : {}) });
   return S.back + people(S) + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
 }
 
@@ -56,7 +56,7 @@ function draw4(t, x) {
     // TURN DROPPED (spec: "if the gates flag the turn, drop it and end on the look"): armcheck ARM_POP / legcheck LEG_POP flagged A.turn() stage 1 at k ~ 400 (7.37-7.67 s); the shot ends on the look
     const pose0 = play(t + 2.2, G_STAND).pose, yaw = 0;
     let pose = pose0;
-    const talk = t >= 6.35 && t < 6.80, look = 0.7 * smooth((t - 6.80) / 0.1);
+    const talk = t >= 6.35 && t < 6.80, look = -0.7 * (1 - smooth((t - 7.15) / 0.1)) + 0.7 * smooth((t - 7.15) / 0.1) * 1;   // FIX-1 Sol 2: pupils on the glove (screen left) until 7.15, then the glance away (right) cues the escape
     pose = { ...pose, expr: { state: "fear", look, ...(talk ? { talk: 0.25 } : {}) } };
     const at0 = { x: a.x, y: a.y, k: gk, yaw, on: "floor" }, h0 = headOf(probe(() => drawLayered(girl, pose, at0)), "girl").head;
     const at = { ...at0, x: at0.x + (a.x - h0[0]), y: at0.y + (a.y - h0[1]) };
@@ -73,7 +73,7 @@ function draw4(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 5
-const P5 = [[150, 89], [480, 185]], T5RUN = 7.95, T5CUT = 9.95;
+const P5 = [[150, 89], [480, 185]], T5RUN = 7.95, DIP5 = { t: 9.85, dur: 0.25, depth: 0.85 }, T5CUT = DIP5.t + DIP5.dur / 2;   // FIX-1 Sol 28: lamp dip, the woman is cleared at the darkest frame (9.975)
 function draw5(t, x) {
   const view = KW.viewAt(t, beats(x));
   return frame(x, t, 5, view, null, (S) => {
@@ -94,7 +94,7 @@ function draw5(t, x) {
       out += drawLayered(girl, s.pose, at) + bag;
     }
     return out;
-  });
+  }, DIP5);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 6
