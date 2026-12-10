@@ -3,6 +3,9 @@
 //   node tools/svg2d/lib/legend-rawhead-face-board.mjs   -> out/rawhead/creature/face-sheet.jpg (4 rows = beats, 4 times each; rows also as
 //        face-row-<beat>.jpg, 1168 px wide), face-open-sheet.jpg (the same 16 frames UNMASKED, cropped round the head: the design without
 //        the crack), face-f0.jpg (frame 0, 1080 x 1920), face-phone.jpg (frame 0 at 360 x 640)
+//   node tools/svg2d/lib/legend-rawhead-face-board.mjs proof   -> only face-f0.jpg, face-f0-t2.jpg (t 2.0), face-phone.jpg and face-beats.jpg
+//        (FABLE-CHECK 11: row 1 = the EYE TURN 0 / 0.4 / 0.7 / 2.0 cropped round the head in the 14 cm crack; row 2 = the TURN UP of shot 26
+//        (t 0 / 0.5 / 0.9 / 1.13) in shot 26's own camera, cropped round the head, the door held at 40 cm + lit 1: a PROOF view, not film frames)
 //   node tools/svg2d/headcheck.mjs tools/svg2d/lib/legend-rawhead-face-board.mjs
 // TIMELINE / DUR / draw(t): beat "eye" (shot 1), "slide" (shot 2), "speak" (shot 17), "up" (shot 26), each RC.BEAT_DUR long, back to back.
 // Times: t = seconds in the shot; T = board seconds (look.mjs SHOT_T). Door: RC.faceDoor(beat, t) (crack 1.0 = 14 cm; 0.64 in shot 17;
@@ -30,7 +33,7 @@ export const TOM_FEET = [218, 42, 118], TOM_FLAME = [236, 56, 203], FACE_SPILL =
 export const POOL_TOM = {}, POOL_FACE = { r: 42, core: 20, k: 2.2, seed: 31 };
 
 export function frame(beat, t, o = {}) {
-  const n = RC.BEAT_SHOT[beat], T = SHOT_T[n - 1] + t, u = Math.min(1, t / RC.BEAT_DUR[beat]), sh = RS.SHOTS[n];
+  const n = RC.BEAT_SHOT[beat], T = SHOT_T[n - 1] + t, u = Math.min(1, t / RC.BEAT_DUR[beat]), sh = RS.SHOTS[o.camShot ?? n];
   const c = RS.cam(sh.view, u, { ...sh, ...(o.cam ?? {}) }), dr = { ...RC.faceDoor(beat, t), ...(o.door ?? {}) };
   RS.resetIds(); RC.resetIds(); LK.mood(threatOf(n, T));
   const cand = Math.max(LT.level("candleTom", T), LT.level("candleGran", T)), fire = LT.level("fire", T);
@@ -46,7 +49,7 @@ export function frame(beat, t, o = {}) {
     pool = pools(LK, c, T, [{ light: "candleTom", plan: TOM_FLAME, ...POOL_TOM }]);
     spill = pools(LK, c, T, [{ light: "candleTom", plan: FACE_SPILL, ...POOL_FACE }]);   // on the leaf + jamb, UNDER the face (the face is masked to the gap, so it may follow the leaf)
   }
-  const body = o.mask === false ? `<rect width="${W}" height="${H}" fill="#0d0714"/>${f.svg}${f.fog}` : `${r.back}${r.inside}${beat === "eye" ? `${r.leaf}${spill}${f.svg}` : `${f.svg}${r.leaf}`}${f.fog}${people}${r.front}${pool}`;
+  const body = o.mask === false ? `<rect width="${W}" height="${H}" fill="#0d0714"/>${f.svg}${f.fog}` : `${r.back}${r.inside}${beat === "eye" ? `${r.leaf}${spill}` : `${f.svg}${r.leaf}`}${f.fog}${people}${r.front}${pool}${beat === "eye" ? f.svg : ""}`;   // FABLE-CHECK 2: the face goes OVER Tom's pool (the pool turned the black sockets olive); it is masked to the gap, nothing of r.front crosses it in shot 1
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${body}${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(T * FPS))}</svg>`, f };
 }
 export function draw(t) {
@@ -57,7 +60,8 @@ export function draw(t) {
 
 // ------------------------------------------------------------------------------------------ the sheet
 export const SHEET_T = { eye: [0, 0.4, 0.7, 2.4], slide: [0.3, 1.0, 1.4, 1.75], speak: [0.02, 0.36, 1.15, 1.45], up: [0.0, 0.5, 1.1, 1.45] };
-async function sheet() {
+export const PROOF_UP = { door: { crack: 1, swing: 0.68 }, st: { lit: 1 } }, PROOF_T = { eye: [0, 0.4, 0.7, 2.0], up: [0, 0.5, 0.9, 1.13] };
+async function sheet(proofOnly = false) {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
   const out = "/home/user/viral-engine/out/rawhead/creature";
   mkdirSync(out, { recursive: true });
@@ -71,6 +75,15 @@ async function sheet() {
   console.log("frame 0: faceH", Math.round(z.f.faceH), "px, head box", JSON.stringify(z.f.box.map(Math.round)), "eyes", JSON.stringify(z.f.eyes.map((e) => e.map(Math.round))));
   await shot(z.svg, W, H, `${out}/face-f0.jpg`);
   await shot(z.svg.replace(`width="${W}" height="${H}"`, `width="360" height="640"`), 360, 640, `${out}/face-phone.jpg`);
+  const z2 = frame("eye", 2.0); await shot(z2.svg, W, H, `${out}/face-f0-t2.jpg`);
+  { const PW = 400, cellsP = [];
+    for (const id of ["eye", "up"]) for (const t of PROOF_T[id]) {
+      const fr = frame(id, t, id === "up" ? PROOF_UP : {}), bx = fr.f.box, zz = Math.max(bx[2] - bx[0], bx[3] - bx[1]) * 1.3, cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2, file = `${out}/face-beat-${id}-${t}.jpg`;
+      await shot(fr.svg.replace(/viewBox="[^"]*"/, `viewBox="${cx - zz / 2} ${cy - zz / 2} ${zz} ${zz}"`).replace(`width="${W}" height="${H}"`, `width="${PW}" height="${PW}"`), PW, PW, file);
+      cellsP.push(`<div style="display:inline-block;width:${PW}px;margin:0 2px 2px 0;color:#ddd;font:12px sans-serif"><img src="file://${file}" width="${PW}" height="${PW}" style="display:block">${id === "up" ? "turn up (proof view, door 40 cm)" : "eye turn"} t=${t} face ${Math.round(fr.f.faceH)}px k ${fr.f.k.toFixed(1)}</div>`);
+    }
+    await shot(`<div style="width:${4 * (PW + 2)}px;line-height:16px">${cellsP.join("")}</div>`, 4 * (PW + 2), 2 * (PW + 18), `${out}/face-beats.jpg`); }
+  if (proofOnly) { await b.close(); console.log("proof written", out); return; }
   const CW = 290, CH = 516, OW = 280, SW = 4 * (CW + 2), cells = [], open = [];
   for (const { id } of TIMELINE) for (const t of SHEET_T[id]) {
     const fr = frame(id, t), file = `${out}/face-cell-${id}-${t}.jpg`;
@@ -86,4 +99,4 @@ async function sheet() {
   TIMELINE.forEach(({ id }, i) => execFileSync("ffmpeg", ["-v", "error", "-y", "-i", `${out}/face-sheet.jpg`, "-vf", `crop=${SW}:${CH + 18}:0:${i * (CH + 18)}`, `${out}/face-row-${id}.jpg`]));
   console.log("sheets written", out);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await sheet();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await sheet(process.argv[2] === "proof");
