@@ -11,6 +11,7 @@ import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.m
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { attachedArm } from "../../../../tools/svg2d/lib/limbs.mjs";
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -45,6 +46,7 @@ function draw1(t, x) {
   const view = KW.viewAt(t, beats(x)); view.C = [-130, view.C[1], view.C[2]];   // C.x -40 -> -130 = the override (the spec px 910 -> 963 only fit a fixed -130)
   const S = KS.street(null, t, { view, shot: 1, threat: th, lights: light(x) });
   const wf = S.cam.project([-181, -20, 0]), kw = S.k(-181, -20), gf = S.cam.project([-70, -20, 0]), kg = S.k(-70, -20);
+  logSurface({ id: "floor", a: [0, gf.y], b: [1080, gf.y] });
   // woman: bent from the waist, held at 82 deg from frame 0, facing screen right; shears on the back
   const b = KC.bend(her, 1.5, { dir: 1, u: 1 });
   const open = u < 0.25 ? 0 : u < 0.40 ? 55 * ease((u - 0.25) / 0.15) : KC.snip(u - 1.00);
@@ -94,8 +96,8 @@ function draw3(t, x) {
   svg += KP.prop("candyBag", 540 + 0.10 * k, 1129 + 1.05 * k, k / 25.5, { state: "strap", n: 9 }, t);
   x.face(540, 1129, 60);
   // the mitten: enters frame left at 4.90, reaches by 5.90, then held. DEPARTURE (spec: wrist (230,1250), scale 1.25): that hand is 375 px long, its fingers cover her left eye
-  // (tip x 595 vs cheek 410); scale 0.7 + wrist (60,1280) puts the fingertips ~110 px short of the cheek blush (spec CHECK / NOT lines win). Director to confirm.
-  const HAND = { from: [-60, 1330], to: [60, 1280], scale: 0.7 };
+  // (tip x 595 vs cheek 410); scale 0.6 + wrist (100,1275) puts the fingertips ~110 px short of the cheek blush (spec CHECK / NOT lines win). Director to confirm.
+  const HAND = { from: [-60, 1330], to: [100, 1275], scale: 0.6 };
   if (t >= 4.90) {
     const m = ease((t - 4.90) / 1.00), hand = { x: lerp(HAND.from[0], HAND.to[0], m), y: lerp(HAND.from[1], HAND.to[1], m) };
     svg += attachedArm({ owner: "kuchi", root: { edge: "left", at: 0.70 }, hand, scale: HAND.scale, pose: "open", sleeve: KC.COL.coat, skin: KC.COL.skin, cuff: true });
