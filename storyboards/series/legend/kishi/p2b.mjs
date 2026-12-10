@@ -15,6 +15,8 @@ const GIRL_P = [-25, 520], SIS_P = [15, 520];
 const BACK_T = { girl: 5.5, sister: 5.3 };
 // shot 16 (solved 10 Dec with the hand log, grip points): the sister's reach hand y = the girl's hand y at clip t 0.61 (catch local 0.81 <= 1.0);
 // the grips meet (gap < 1 px, also at the push end) at plan x 48.27. OPEN: the spec range is 5..25 (there the hand is 360-550 px short of her fingers): director to confirm.
+// shot 14 (FIX-1 F4): Kishi stands clear to the right of the girls (plan x 55 instead of 0) so his face is not behind their heads
+const KISHI14 = [55, 380];
 const SIS16 = { x: 48.27, tc: 0.61 };
 
 const people = { K: KC.kishi(), g: KP.girl(), s: KP.sister() };
@@ -48,7 +50,7 @@ const body = (p, pose, yaw, a) => drawStock(p, pose, { x: a.x, y: a.y, k: a.k, y
 
 export const shots = [
   { shot: 14, draw: (t, x) => frame(x, t, 0.4, camAt(x, t, "Y-BETWEEN", { C: [0, 700, 150], yaw: -90, F: 1700 }, { F: 2000 }), (S) => {
-    const u = t - x.t0, hk = at(S, "him3"), hg = atPlan(S, GIRL_P), hs = atPlan(S, SIS_P);
+    const u = t - x.t0, hk = atPlan(S, KISHI14), hg = atPlan(S, GIRL_P), hs = atPlan(S, SIS_P);
     const rk = play(u - 1.0, CLIP.reach), rg = play(BACK_T.girl, CLIP.gTurn), rs = play(BACK_T.sister, CLIP.sTurn);
     const hd = [headOf(people.K, hk), headOf(people.g, hg), headOf(people.s, hs)]; hd.forEach((h) => x.face(h.x, h.y, h.r));
     return KC.draw(people.K, rk.pose, { x: hk.x, y: hk.y, k: hk.k, yaw: rk.yaw, on: "floor" }, kishiSt(t, 1.0))

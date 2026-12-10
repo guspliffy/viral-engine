@@ -61,36 +61,29 @@ function reachDraw(person, clip, ct, peak, plan, tg, k) {
   return base(ct, ax, ay).svg;
 }
 function s28(t, x) {
-  const u = x.u, F = lerp(2600, 2900, ease(u / 3.38)), view = KW.view("R-BAR", { F });
+  const u = x.u, F = lerp(1330, 1400, ease(u / 3.38)), view = KW.view("R-BAR", { F, cy: 830 });   // F 1330: the whole bar (x 100-980) in frame at y ~1020 (FIX-1 F6)
   LK.resetIds(); RM.resetIds(); resetIds(); LK.mood(0.85);
   globalThis.__ARMLOG = []; globalThis.__LEGLOG = []; globalThis.__HANDLOG = []; globalThis.__HEADLOG = [];
   const S = RM.room({}, t, { view, bar: "across", fire: light(x).level("hearth", t) });
   const pr = (px, py, h) => { const q = S.cam.project(KW.at(px, py, h)); return [q.x, q.y]; };
   const kG = HH * S.cam.project(KW.at(-2, 185)).s, kM = HH * S.cam.project(KW.at(6, 180)).s;
   const tg = clamp(PG * (u - 0.1) / 2.0, 0, PG), tm = u < 1.6 ? 0 : clamp(PM * (u - 1.6) / 0.6, 0, PM);
-  const girl = reachDraw(GIRL, reachG, tg, PG, [0, 185], pr(-2, 200, 112), kG);
-  const gran = reachDraw(GRAN, reachW, tm, PM, [0, 180], pr(6, 198, 110), kM);
+  const girl = reachDraw(GIRL, reachG, tg, PG, [0, 185], pr(-2, 194, 80), kG)   // her hand rises from the bottom and stops ~15 cm short of the bar (h 95);
+  const gran = reachDraw(GRAN, reachW, tm, PM, [0, 180], pr(2, 194, 77), kM)   // grandma's hand closes on her wrist (a little behind her hand);
   return `${S.back}${girl}${gran}${S.mid}${S.front}${S.light}${LK.grade()}${LK.vignette()}${LK.grain(x.shot)}`;
 }
 
 // ------------------------------------------------------------------ SHOT 29
-const A29 = actor(K, { dir: 1 }), STAND29 = A29.stand(0.6), TURN = A29.turn(), WALK = A29.walk(2);
-const backAt = (() => { for (let f = 0; f < TURN.dur * 30; f++) { const y = play(f / 30, STAND29, TURN).yaw; if (f / 30 > 0.6 && Math.abs(y) >= 175) return f / 30 - 0.6; } return TURN.dur; })();   // clip seconds from the turn start to the first back frame
-const UBACK = 1.8, TURN_S = backAt / (UBACK - 0.6);                          // clip seconds per board second so the back stage lands at u 1.8
+const A29 = actor(K, { dir: 1 }), STAND29 = A29.stand(3.9);
 function s29(t, x) {
   const u = x.u, F = lerp(2400, 2600, ease((u - 1.8) / (3.84 - 1.8))), view = KW.view("R-CRACKWIDE", { F });
   return crack(x, t, 0.7, view, (S) => {
-    let c, py = 420;
-    if (u < 0.6) c = play(u, STAND29);
-    else { const ct = Math.min((u - 0.6) * TURN_S, backAt); c = play(0.6 + ct, STAND29, TURN); }
-    let yaw = c.yaw;
-    if (u >= 0.6 && Math.abs(yaw) >= 175 || u >= UBACK) yaw = 180;
-    let pose = c.pose;
-    if (u >= 1.9) { const w = play(Math.min(u - 1.9, 56 / 30), WALK); pose = w.pose; py = 420 + Math.abs(w.x) * HH; yaw = 180; }
+    const c = play(u, STAND29), py = 420;
+    const yaw = 180 * ease((u - 0.4) / 1.2);                                   // FIX-1 F5: stand pose, smooth draw yaw 0 -> 180 over u 0.4-1.6, then his back; no walk (the cut to S30 carries it)
     const f = foot(S.cam, 0, py), head = S.cam.project(KW.at(0, py, 160));
     const st = { face: KC.faceAt(t, [[93.0, 1]]), part: 0.3, rim: true, sway: 1.2 * u, swayAmp: 0.6, front: "sweet", look: 0, t: u };
     x.face(540, head.y, 60);
-    return KC.draw(K, pose, { x: f.x, y: f.y, k: f.k, yaw, on: "floor" }, st);
+    return KC.draw(K, c.pose, { x: f.x, y: f.y, k: f.k, yaw, on: "floor" }, st);
   });
 }
 
