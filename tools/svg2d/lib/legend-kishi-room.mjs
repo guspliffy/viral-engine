@@ -65,6 +65,18 @@ function shape(pts, fill, tone, lineCol, seed, o = {}) {
   return s;
 }
 
+// FX-R item 13: a polyline with 5 kinks cut into 3-5 uneven dashes (never a full-height straight line)
+function kinkDash(pts, seed, col, w, a) {
+  if (pts.length < 2) return "";
+  const N = 6, at = (f) => { const x = f * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(x)), t = x - i; return [lerp(pts[i][0], pts[i + 1][0], t), lerp(pts[i][1], pts[i + 1][1], t)]; };
+  const kp = Array.from({ length: N }, (_, i) => { const p = at(i / (N - 1)), e = i > 0 && i < N - 1 ? 1 : 0.4; return [p[0] + jit(seed + i * 5, 3) * e, p[1] + jit(seed + i * 7 + 1, 1.5) * e]; });
+  const sm = (f) => { const x = f * (N - 1), i = Math.min(N - 2, Math.floor(x)), t = x - i; return [lerp(kp[i][0], kp[i + 1][0], t), lerp(kp[i][1], kp[i + 1][1], t)]; };
+  const nd = 3 + Math.floor(hash(seed + 3) * 3), wt = Array.from({ length: nd }, (_, i) => 0.5 + hash(seed + i * 11 + 9)), tot = wt.reduce((u, v) => u + v, 0); let f = 0, s = "";
+  for (let i = 0; i < nd; i++) { const seg = wt[i] / tot, f0 = f + seg * 0.08, f1 = f + seg * (0.55 + 0.3 * hash(seed + i * 13)); f += seg;
+    s += line([sm(f0), sm((f0 * 2 + f1) / 3), sm((f0 + f1 * 2) / 3), sm(f1)], col, w, a); }
+  return s;
+}
+
 // ------------------------------------------------------------------ plan constants
 const R = 212, WH = 185, RR = 26, RH = 380, DA = Math.PI / 12, NSEG = 24;
 const HEARTH = [10, 20], DOORY = 212, DOOR_PLANKS = [-36, -18, 2, 19, 36], DOOR_H = 165, HAND_H = 95;
@@ -134,6 +146,8 @@ export function room(c, t, opts = {}) {
   const isCrack = CRACKVIEWS.includes(vn), doorView = vn === "R-DOOR" || vn === "R-BAR";
   const fire = o.fire ?? (isCrack ? 1 : doorView ? 0.5 : 0.9), ft = o.still ? 0.37 : t, sliv = o.slivers ?? (doorView || isCrack ? 1 : 0.4) , crackOpen = o.crack === true || o.crack == null ? 1 : +o.crack;
   const missing = new Set();
+  // a hand-cut ellipse on the wall (angle ac, height hc, half width rw cm, half height rh cm) -> path d or ""
+  const blobW = (ac, hc, rw, rh, s2, N = 12, amp = 0.16) => { const pts = Array.from({ length: N }, (_, m) => { const t = m / N * 6.2832, r = 1 + jit(s2 + m * 5, amp); return wp(ac + Math.cos(t) * rw * r / R, clamp(hc + Math.sin(t) * rh * r, 0, WH), R); }); const qq = cam.poly(pts, 14); return qq.length > 2 ? blobD(cut(qq, s2, 2.5, 60)) : ""; };
   // ---- the anchors people stand on (always, every view)
   const at = {};
   for (const [name, a] of Object.entries(PEOPLE)) { const g = cam.project([a.p[0], a.p[1], 0]), h = cam.project([a.p[0], a.p[1], a.head]); at[name] = { x: g.x, y: g.y, k: g.s, head: { x: h.x, y: h.y } }; }
@@ -159,7 +173,14 @@ export function room(c, t, opts = {}) {
   const doorA = Math.PI / 2;   // the door sits in the S wall (a = 90 deg)
   let wallSvg = ""; let doorDone = false;
   for (const it of items) wallSvg += it.f();
+  // FX-R item 6: hearth light on the wall = 3 nested hand-cut shapes (iwallLit .22 / .16 / .10), 180 x 120 cm, centre h 90 at the wall point nearest the hearth; R-WALL: behind his head at h 125
+  { let ac = Math.atan2(HEARTH[1], HEARTH[0]), hc = 90;
+    if (vn === "R-WALL" && Array.isArray(V.C)) { const hp = PEOPLE.kStool.p, dx = hp[0] - V.C[0], dy = hp[1] - V.C[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, b = V.C[0] * ux + V.C[1] * uy, cc = V.C[0] ** 2 + V.C[1] ** 2 - R * R, sr = -b + Math.sqrt(Math.max(0, b * b - cc)); ac = Math.atan2(V.C[1] + uy * sr, V.C[0] + ux * sr); hc = 125; }
+    [[0.22, 1], [0.16, 0.72], [0.10, 0.45]].forEach(([al, sc], j) => { const d = blobW(ac, hc, 90 * sc, 60 * sc, sd * 59 + j * 31, 16, 0.07); if (d) wallSvg += `<path d="${d}" fill="${M.iwallLit}" opacity="${al}"/>`; });
+  }
   wallSvg += doorLeaf();
+  // 2 vertical shade bands at the frame edges (each 18 % of the width, iwallS .25), hand-cut inner edge
+  for (const sg of [-1, 1]) { const xe0 = sg < 0 ? 0 : W, xi = sg < 0 ? W * 0.18 : W * 0.82, edge = Array.from({ length: 9 }, (_, i) => [xi + jit(sd * 5 + i * 3 + sg, 14), -20 + (H + 40) * i / 8]); wallSvg += `<path d="${D([[xe0 - sg * 10, -20], ...edge, [xe0 - sg * 10, H + 20]])}" fill="${M.iwallS}" opacity=".25"/>`; }
 
   function ring() {
     const q = cam.poly(Array.from({ length: 16 }, (_, i) => wp(i / 16 * Math.PI * 2, RH, RR)), 14); if (q.length < 3) return "";
@@ -195,18 +216,19 @@ export function room(c, t, opts = {}) {
     const P = (u, h) => { const p = cam.project(wp(a0 + u * DA, h)); return [p.x, p.y, p.s, cam.depth(wp(a0 + u * DA, h))]; };
     const quad = (u0, u1, h0, h1) => cam.poly([wp(a0 + u0 * DA, h0), wp(a0 + u1 * DA, h0), wp(a0 + u1 * DA, h1), wp(a0 + u0 * DA, h1)], 14);
     let inn = LK.dabs(bbox(q), 14, seed + 1, [M.iwallT, M.iwallS], 60, 7, 0.22);
-    // plaster: finger-smoothed curved strokes in three tones of the wall row
-    const cols = [mix(M.iwall, M.iwallLit, 0.3), M.iwallT, mix(M.iwall, M.iwallT, 0.5)];
-    for (let j = 0; j < 7; j++) {
-      const u0 = hash(seed + j * 3) * 0.6, L = 0.25 + 0.4 * hash(seed + j * 5), h0 = lerp(12, 175, hash(seed + j * 3 + 1)), am2 = (5 + 10 * hash(seed + j * 7)) * (j % 2 ? 1 : -1), pts = []; let bad = false, sc = 0;
-      for (let m = 0; m <= 4; m++) { const tt = m / 4, p = P(Math.min(1, u0 + L * tt), h0 + Math.sin(tt * 3.14 + j) * am2); if (p[3] < 25) { bad = true; break; } pts.push([p[0], p[1]]); sc = p[2]; }
-      if (bad) continue; const wd = clamp(sc * (2.2 + 2 * hash(seed + j * 11)), 4, 15);
-      inn += `<path d="${LK.taper(pts, wd, wd * 0.25, wd * 0.5, seed + j)}" fill="${cols[j % 3]}" opacity=".7"/>`;
+    // FX-R item 6: 3 hand-cut tone patches per segment (iwallS .18, iwallLit .15, their mix .12)
+    [[M.iwallS, 0.18], [M.iwallLit, 0.15], [mix(M.iwallS, M.iwallLit, 0.5), 0.12]].forEach(([col, al], j) => {
+      const d = blobW(a0 + (0.15 + 0.7 * hash(seed + j * 13)) * DA, lerp(25, 160, hash(seed + j * 17 + 1)), 22 + 22 * hash(seed + j * 19), 18 + 22 * hash(seed + j * 23), seed + j * 41); if (d) inn += `<path d="${d}" fill="${col}" opacity="${al}"/>`; });
+    // 5-7 groups of finger strokes: 4 parallel arcs, 25-40 cm, lean +-10 degrees, iwallS .22
+    for (let g = 0, ng = 5 + Math.floor(hash(seed + 77) * 3); g < ng; g++) {
+      const s0 = seed + g * 37, span = Math.min(1, (25 + 15 * hash(s0 + 1)) / (R * DA)), u0 = (1 - span) * hash(s0), h0 = lerp(15, 140, hash(s0 + 2)), lean = Math.tan((hash(s0 + 3) * 2 - 1) * 10 * Math.PI / 180), bow = 2 + 3 * hash(s0 + 4);
+      for (let k = 0; k < 4; k++) { const pts = []; let sc = 3;
+        for (let m = 0; m <= 4; m++) { const tt = m / 4, p = P(u0 + span * tt, h0 + k * 3.5 + lean * span * R * DA * (tt - 0.5) + Math.sin(tt * Math.PI) * bow); if (p[3] < 25) { pts.length = 0; break; } pts.push([p[0], p[1]]); sc = p[2]; }
+        if (pts.length > 2) inn += line(pts, M.iwallS, clamp(sc * 1.4, 2, 6), 0.22); }
     }
-    // the hearth pool on the lower wall (flat step, firelit side), the soot / shade band under the eave
-    const lo = quad(0, 1, 0, 110), hi = quad(0, 1, 125, WH);
-    if (lo.length > 2 && lit > 0.02) inn += `<path d="${D(lo)}" fill="${M.iwallLit}" opacity="${n(0.5 * lit)}"/>`;
-    if (hi.length > 2) inn += `<path d="${D(hi)}" fill="${M.iwallS}" opacity=".45"/>`;
+    // the soot band: 40 cm under the roof (roofIn .35)
+    const hi = quad(0, 1, WH - 40, WH);
+    if (hi.length > 2) inn += `<path d="${D(hi)}" fill="${M.roofIn}" opacity=".35"/>`;
     // kaolin band h 55-80 with an ochre zigzag + dots (the pattern continues round the room)
     const kb = quad(0, 1, 55, 80); let band = "";
     if (kb.length > 2) {
@@ -217,7 +239,7 @@ export function room(c, t, opts = {}) {
     // the two wall cracks (70 and 115 deg, h 60-140): hairline, bright when the moon is out
     for (const deg of [70, 115]) { const ac = deg * Math.PI / 180; if (ac < a0 || ac >= a1) continue;
       const pts = []; for (let m = 0; m <= 6; m++) { const h = lerp(60, 140, m / 6), p = cam.project(wp(ac + jit(seed + m, 0.004), h)); if (cam.depth(wp(ac, h)) > 25) pts.push([p.x, p.y]); }
-      if (pts.length > 2) { const wd = clamp(P(0.5, 100)[2] * 1.2, 2, 8); band += line(pts, M.iwallL, wd + 3, 0.9) + line(pts, M.crack, wd, clamp(0.25 + sliv * 0.6, 0, 0.9)); } }
+      if (pts.length > 2) { band += kinkDash(pts, seed + deg, M.crack, 2, 0.45); } }
     let s = shape(q, fill, M.iwallS, M.iwallL, seed, { raw: false, amp: 2, per: 90, np: 3, pa: 0.5, in: inn + band, seam: 1.4 });
     return s;
   }
@@ -234,8 +256,14 @@ export function room(c, t, opts = {}) {
     DOOR_PLANKS.slice(0, 4).forEach((x0, i) => {
       const x1 = DOOR_PLANKS[i + 1], g0 = i > 0 ? 0.4 : 0.1, g1 = i < 3 ? 0.4 : 0.1, q = dq(x0 + g0, x1 - g1, 0, DOOR_H); if (q.length < 3) return;
       let inn = ""; for (let j = 0; j < 4; j++) { const xx = lerp(x0 + 3, x1 - 3, hash(seed + i * 9 + j)), ha = hash(seed + i * 11 + j) * 90, hb = ha + 50 + hash(seed + j * 3 + i) * 60, p = cam.project([xx, DOORY, ha]), q2 = cam.project([xx + jit(seed + j, 1.5), DOORY, hb]); inn += line([[p.x, p.y], [q2.x, q2.y]], M.doorL, clamp(DK * 0.7, 1.5, 5), 0.5); }
-      s += shape(q, mix(i % 2 ? M.door : M.doorT, M.firePool, 0.08 * fire), M.doorT, M.doorL, seed + i * 7, { raw: true, ink: 2.5, np: 2, pa: 0.5, in: inn });
+      [[M.doorT, 0.55], [M.doorL, 0.3], [mix(M.door, M.firePool, 0.3), 0.3]].forEach(([col, al], j) => {   // 2-3 tone patches per plank (FX-R 13)
+        const xc = lerp(x0 + 4, x1 - 4, hash(seed + i * 31 + j)), hc = 15 + hash(seed + i * 37 + j * 5) * 135, rw = 5 + hash(seed + i * 41 + j) * 4, rh = 18 + hash(seed + i * 43 + j) * 30,
+          pq = cam.poly(Array.from({ length: 10 }, (_, m) => { const t = m / 10 * 6.2832, r = 1 + jit(seed + i * 53 + j * 7 + m, 0.15); return [clamp(xc + Math.cos(t) * rw * r, x0 + 0.4, x1 - 0.4), DOORY - 0.3, clamp(hc + Math.sin(t) * rh * r, 0, DOOR_H)]; }), 14);
+        if (pq.length > 2) inn += `<path d="${blobD(cut(pq, seed + i * 59 + j, 1.5, 40))}" fill="${col}" opacity="${al}"/>`; });
+      s += shape(q, mix(i % 2 ? M.door : M.doorT, M.firePool, 0.08 * fire), M.doorT, M.doorL, seed + i * 7, { raw: true, ink: 2.5, np: 0, in: inn });
     });
+    { const hl = cam.poly([[-36, 0], [36, 0], [36, 48], [27, 57], [14, 47], [2, 60], [-12, 49], [-25, 58], [-36, 46]].map(([x, h], m) => [x, DOORY - 0.35, clamp(h + jit(seed + m * 3, 3), 0, 60)]), 14);
+      if (hl.length > 2) s += `<path d="${blobD(cut(hl, seed + 71, 1.5, 40))}" fill="${M.iwallLit}" opacity="${n(0.18 * clamp(fire * 1.6, 0, 1))}"/>`; }
     for (const h of [30, 125]) { const q = dq(-42, 42, h - 5.5, h + 5.5, DOORY - 3); if (q.length > 2) s += shape(q, mix(M.wood, M.firePool, 0.1 * fire), M.woodT, M.woodL, seed + h, { raw: true, ink: 3, np: 2 });
       for (const x of [-27, -9, 10, 28]) { const p = cam.project([x, DOORY - 3.2, h]); s += `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(Math.max(2.5, 1.5 * DK))}" fill="${M.woodL}"/>`; }   // wooden pegs
       for (const x of [-38, 38]) { const q2 = dq(x - 2.4, x + 2.4, h - 7, h + 7, DOORY - 4); if (q2.length > 2) s += `<path d="${D(q2)}" fill="${M.doorT}" stroke="${M.woodL}" stroke-width="2"/>`; } }   // bark lashings
@@ -243,8 +271,8 @@ export function room(c, t, opts = {}) {
     for (const [x, w0] of gaps) {
       const crack = x === 2, wC = crack ? lerp(0.6, 1, crackOpen) : w0, h0 = crack ? 118 : 3, h1 = crack ? 162 : 162;
       const slot = dq(x - wC / 2, x + wC / 2, h0, h1, DOORY - 0.4); if (slot.length > 2) s += `<path d="${D(slot)}" fill="${M.doorL}" opacity=".9"/>`;
-      if (crack) { const w3 = lerp(1.5, 3, crackOpen), pts = [[x - w3 / 2, 118], [x - w3 / 4, 140], [x - w3 / 2, 162], [x + w3 / 2, 162], [x + w3 / 4, 140], [x + w3 / 2, 118]].map(([xx, hh]) => cam.project([xx, DOORY - 0.5, hh])); s += `<path d="${D(pts.map((p) => [p.x, p.y]))}" fill="${M.crack}" opacity="${n(0.55 + 0.35 * crackOpen)}"/>`; }
-      else if (slot.length > 2) { const w1 = Math.max(0.5, w0 * 0.55), q2 = dq(x - w1 / 2, x + w1 / 2, h0 + 4, h1 - 6, DOORY - 0.5); if (q2.length > 2) s += `<path d="${D(q2)}" fill="${M.crack}" opacity="${n(0.25 + 0.45 * sliv)}"/>`; }
+      if (crack) { const w3 = lerp(1.5, 3, crackOpen), pts = [[x - w3 / 2, 118], [x - w3 / 4, 140], [x - w3 / 2, 162], [x + w3 / 2, 162], [x + w3 / 4, 140], [x + w3 / 2, 118]].map(([xx, hh]) => cam.project([xx, DOORY - 0.5, hh])); s += `<path d="${D(pts.map((p) => [p.x, p.y]))}" fill="${M.sky1}" opacity="${n(0.7 + 0.3 * crackOpen)}"/>` + line([pts[0], pts[1], pts[2]].map((p) => [p.x, p.y]), "#e8f0ff", 2, 0.95); }   // THE crack shows the night: sky1 + a 2 px moon-side line
+      else if (slot.length > 2) { const w1 = Math.max(0.5, w0 * 0.55), q2 = dq(x - w1 / 2, x + w1 / 2, h0 + 4, h1 - 6, DOORY - 0.5); { const gp = [3, 40, 80, 120, 156].map((hh) => cam.project([x, DOORY - 0.5, hh])).map((p) => [p.x, p.y]); s += kinkDash(gp, seed + x * 7, "#e8f0ff", 2, n(0.45 * (0.5 + 0.5 * sliv))); } }
     }
     // the bar's two wooden staples at x +-50, h 95 (always), then the bar
     for (const x of [-50, 50]) { const q = dq(x - 3.5, x + 3.5, HAND_H - 7, HAND_H + 7, DOORY - 2), q2 = dq(x - 1.8, x + 1.8, HAND_H - 3.5, HAND_H + 3.5, DOORY - 2.1); if (q.length > 2) s += `<path d="${D(q)}" fill="${M.wood}" stroke="${M.woodL}" stroke-width="2.5"/>` + (q2.length > 2 ? `<path d="${D(q2)}" fill="${M.woodL}"/>` : ""); }
@@ -316,7 +344,10 @@ export function room(c, t, opts = {}) {
     const strip = (x, y, h0, h1, wd, al, seed) => { const d0 = h0 * MOON_DIR.run, d1 = h1 * MOON_DIR.run, P = (d, s) => [x + MOON_DIR.dx * d + s * wd / 2, y + MOON_DIR.dy * d, 0]; let pts = [P(d0, -1), P(d1, -1), P(d1, 1), P(d0, 1)].filter((p) => Math.hypot(p[0], p[1]) < R - 2);
       if (pts.length < 4) return ""; const q = cam.poly(pts, 14); if (q.length < 3) return ""; const sc = cam.project(pts[0]).s; return `<path d="${D(q)}" fill="${M.crack}" opacity="${n(al)}" stroke="${M.crack}" stroke-width="${n(Math.max(1.5, wd * sc * 0.4))}" stroke-linejoin="round" style="mix-blend-mode:screen"/>`; };
     if (sliv > 0.02) {
-      light += strip(-18, DOORY - 1, 3, 150, 0.9, 0.45 * sliv, 1) + strip(19, DOORY - 1, 3, 150, 0.7, 0.4 * sliv, 2) + strip(2, DOORY - 1, 118, 162, lerp(1.5, 3, crackOpen), 0.75 * sliv * (0.4 + 0.6 * crackOpen), 3);
+      light += strip(-18, DOORY - 1, 3, 150, 0.9, 0.45 * sliv, 1) + strip(19, DOORY - 1, 3, 150, 0.7, 0.4 * sliv, 2) ;
+      { const ln = Math.hypot(MOON_DIR.dx, MOON_DIR.dy), ux = MOON_DIR.dx / ln, uy = MOON_DIR.dy / ln, d0 = 118 * MOON_DIR.run, w0 = lerp(1.5, 3, crackOpen) * 1.5, T = Math.tan(4 * Math.PI / 180), P2 = (d, sgn, j) => { const hw = w0 / 2 + d * T + jit(sd + j * 5, 1.2); return [2 + ux * (d0 + d) - uy * sgn * hw, DOORY - 1 + uy * (d0 + d) + ux * sgn * hw, 0]; };
+        const fp = [P2(0, -1, 1), P2(40, -1, 2), P2(80, -1, 3), P2(120, -1, 4), P2(120, 1, 5), P2(80, 1, 6), P2(40, 1, 7), P2(0, 1, 8)].filter((p) => Math.hypot(p[0], p[1]) < R - 2), fq = fp.length > 3 ? cam.poly(fp, 14) : [];
+        if (fq.length > 2) light += `<path d="${blobD(cut(fq, sd + 83, 1.5, 50))}" fill="${M.moonPool}" opacity="${n(0.09 * (0.4 + 0.6 * crackOpen))}" style="mix-blend-mode:screen"/>`; }
       for (const deg of [70, 115]) { const ac = deg * Math.PI / 180; light += strip(R * Math.cos(ac) * 0.98, R * Math.sin(ac) * 0.98, 60, 140, 1.2, 0.4 * sliv, 4); }
     }
   }
