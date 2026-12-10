@@ -9,7 +9,7 @@ import * as RC from "../../../../tools/svg2d/lib/legend-rawhead-creature.mjs";
 import * as RF from "../../../../tools/svg2d/lib/legend-rawhead-furniture.mjs";
 import * as RG from "../../../../tools/svg2d/lib/legend-rawhead-furniture2.mjs";
 import { LK, threatOf, LT } from "../../../../tools/svg2d/lib/legend-rawhead-look.mjs";
-import { candleBrass } from "../../../../tools/svg2d/lib/legend-rawhead-props.mjs";
+import { candleBrass, LAST } from "../../../../tools/svg2d/lib/legend-rawhead-props.mjs";
 import { granny, drawPerson } from "../../../../tools/svg2d/lib/legend-rawhead-people.mjs";
 import { armTo, PRESET } from "../../../../tools/svg2d/lib/legend-rawhead-actions.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
@@ -28,9 +28,13 @@ const GR = granny("granny"), GA = actor(GR, { dir: -1 });
 const TREAD7 = [258, 62, 165.2];                       // Granny's feet on tread 7 (spec WHERE)
 const CAM26 = (t) => RS.cam("crackUp", 0, { push: null, C: [300, 128, 15 + 2 * ease(seg(t, T26, T26 + 1.0))], yaw: -88, pitch: -64, F: 1500 });
 const GY = 25;                                           // body screen yaw (heading ~63 world: turned to the door, soft 3/4)
-const gOrigin = (c) => { const O = c.project(TREAD7); return { x: O.x, y: O.y, k: O.s * HH_G }; };
+// the camera looks steeply up the flight: a stock figure cannot foreshorten, so k comes from the projected height (head at the spec face spot ~(302, 612)),
+// and the figure is rolled about its feet toward the verticals vanishing point (ROLL deg, clockwise), spec feet ~(133, 889)
+const KG = 60, ROLL = 28;
+const gOrigin = (c) => { const O = c.project(TREAD7); return { x: O.x, y: O.y, k: KG }; };
+const rot = (O, x, y) => { const a = ROLL * Math.PI / 180, dx = x - O.x, dy = y - O.y; return [O.x + dx * Math.cos(a) - dy * Math.sin(a), O.y + dx * Math.sin(a) + dy * Math.cos(a)]; };
 const host = { name: "standhold", dur: 5, at: (u) => { const s = GA.stand(5).at(cl(u, 0, 4.9)); return { ...s, pose: structuredClone(s.pose), Y: GY, x: 0 }; } };
-const railTgt = (t, ctx) => { const cf = CAM26(T26 + t), O = cf.project(TREAD7), S = cf.project([TREAD7[0] - 6, 85, TREAD7[2] + 85]), k = O.s * HH_G; return ctx.toFig([(S.x - O.x) / k, (O.y - S.y) / k, (O.z - S.z) / HH_G]); };
+const railTgt = (t, ctx) => ctx.toFig([0.45, 1.5, 0.35]);   // rail: out to the figure side, hip-high (the roll carries it)
 const ARM_R = armTo(GA, host, "R", PRESET.carry, { pose: "hold", holds: "brass", ramp: 0, w: () => 1, place: (u) => gOrigin(CAM26(u + T26)) });
 const ARM_L = armTo(GA, ARM_R, "L", railTgt, { pose: "hold", ramp: 0, w: () => 1, place: (u) => gOrigin(CAM26(u + T26)) });
 const gripOf = (st, at, side = "R", pose = "hold") => {
@@ -62,13 +66,15 @@ function draw26(t, X) {
   const hp = gripOf({ pose, Y: GY }, at, "R", "hold");
   let gs = drawPerson(GR, pose, A);
   const R = GR.fig.solve(pose, A);
-  X.face(R.head.x, R.head.y, 0.55 * at.k);
+  const hf = rot(at, R.head.x, R.head.y);
+  X.face(hf[0], hf[1], 0.55 * at.k);
   const lean = 25 * ease(seg(t, 79.59, 79.8));
   const out = t >= 80.19;
   gs += candleBrass({ id: "brass", k: at.k / HH_G, t, state: out ? "hiss" : "lean", u: out ? (t - 80.19) / 1.35 : 0, leanDeg: lean, lit: cand > 0.02 ? cand : 1, hand: hp, by: "gran.R", turn: false });
   // her candle's glow (own, see header) around the flame; gone with the flame
-  const fp = c.project([TREAD7[0] - 4, TREAD7[1] + 14, TREAD7[2] + 100]);
-  const glow = cand * (t < 80.19 ? 1 : 1 - seg(t, 80.19, 80.34)) > 0.02 ? blob(fp.x, fp.y, 330 * (0.7 + 0.3 * cand), LK.M.glowCandle, cand, 31) : "";
+  const fp = { x: rot(at, ...LAST.brass.flame)[0], y: rot(at, ...LAST.brass.flame)[1] };
+  gs = `<g transform="rotate(${ROLL} ${at.x.toFixed(1)} ${at.y.toFixed(1)})">${gs}</g>`;
+  const glow = cand * (t < 80.19 ? 1 : 1 - seg(t, 80.19, 80.34)) > 0.02 ? blob(fp.x, fp.y, 220 * (0.7 + 0.3 * cand), LK.M.glowCandle, cand, 31) : "";
   const fglow = fire > 0.02 ? blob(c.project([250, 30, 30]).x, c.project([250, 30, 30]).y, 260, LK.M.glowFire, fire, 17) : "";
   X.face(f.box ? (f.box[0] + f.box[2]) / 2 : 476, f.box ? (f.box[1] + f.box[3]) / 2 : 1481, f.box ? (f.box[2] - f.box[0]) / 2 : 235);
   return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${f.fog}${gs}${r.front}${f.svg}${glow}${fglow}${LK.grade()}${LK.vignette()}${LK.grain(26 + Math.round(t * 30))}`;
