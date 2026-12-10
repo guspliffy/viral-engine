@@ -60,12 +60,12 @@ function braid(F, c, X, Z) {
 // centre, 0.16 -> 0.11 wide, 7 chevrons, amber tie (colour key tie), tuft. One rigid shape: BEHIND the torso (hair.back) from the front and the
 // side, in front of it (hair.front) when the back of her head faces us. Swing: pose.plait (degrees, board-driven) or, when pose.cloth.run > 0, +-12
 // from the stride (ankle spacing): stateless, so the DESIGN's 3 f lag is not drawn (OPEN in the report).
-const PL = { X: -0.12, Z: -0.37, y0: 0.06, y1: 1.25 };
+const PL = { X: -0.12, Z: -0.37, y0: 0.06, y1: 1.25, yBack: 0.30 };
 function plaitShape(F, c, ctx) {
-  const k = F.k, cy = Math.cos(F.yaw * D2R), sy = Math.sin(F.yaw * D2R), x = PL.X * cy + PL.Z * sy, run = ctx.pose.cloth?.run ?? 0, Pp = ctx.R.P;
+  const k = F.k, cy = Math.cos(F.yaw * D2R), sy = Math.sin(F.yaw * D2R), bk = clamp((Math.abs(F.yaw) - 100) / 40), xe = PL.X * clamp((150 - Math.abs(F.yaw)) / 30), y0 = lerp(PL.y0, PL.yBack, bk), x = xe * cy + PL.Z * sy, run = ctx.pose.cloth?.run ?? 0, Pp = ctx.R.P;
   const stride = Pp.ankleL && Pp.ankleR ? clamp((Pp.ankleL[0] - Pp.ankleR[0]) / (0.5 * k), -1, 1) : 0;
-  const sw = (ctx.pose.plait ?? 12 * run * stride) * D2R, N = 7, len = (PL.y1 - PL.y0 - 0.1) * k / N;
-  let pos = F.p(x, PL.y0), ang = 0; const ax = [], Lp = [], Rp = [];
+  const sw = (ctx.pose.plait ?? 12 * run * stride) * D2R, N = 7, len = (PL.y1 - y0 - 0.1) * k / N;
+  let pos = F.p(x, y0), ang = 0; const ax = [], Lp = [], Rp = [];
   for (let i = 0; i <= N; i++) {
     const t = i / N, w = lerp(0.16, 0.11, t) / 2 * k * (i === 0 ? 0.9 : i % 2 ? 1 : 0.86);
     if (i > 0) { ang = sw * Math.pow(t, 1.3); pos = [pos[0] + Math.sin(ang) * len, pos[1] + Math.cos(ang) * len]; }
@@ -110,6 +110,13 @@ function hair(F, c, ctx) {
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else if (v === "plait") {   // hairline 0.14 higher than the other girls: forehead + brows show (the brows ride up to 0.39 above the eye line in fear)
     out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.44 + nyOf(F), temple: -0.2 + nyOf(F), part: true });
+    if (F.back) {   // from behind (|yaw| > 120): hair down to the nape, the lower edge a U from (+-0.42, 0.05) to (0, 0.34); 4 comb lines to the plait root (0, 0.30)
+      const vol = 1.07, arc = [];
+      for (let i = 0; i <= 16; i++) { const a = Math.PI + (i / 16) * Math.PI; arc.push([F.rx * vol * Math.cos(a), Math.min(1.05 * F.ry * vol * Math.sin(a), 0.05)]); }
+      const u = [[0.42, 0.05], [0.37, 0.19], [0.22, 0.30], [0, 0.34], [-0.22, 0.30], [-0.37, 0.19], [-0.42, 0.05]];
+      out.cap = [...arc, ...u.slice(0, 1), ...u.slice(1, -1), ...u.slice(-1)];
+      if (k >= 40) for (const [x0, y0] of [[-0.3, -0.12], [-0.12, -0.38], [0.12, -0.38], [0.3, -0.12]]) out.front += line(toScreen(F, [[x0, y0], [x0 * 0.7, y0 + (0.3 - y0) * 0.5], [0, 0.3]]), c.hairS, lineW(k), { smooth: true });
+    }
     const p = plaitShape(F, c, ctx); if (p.front) out.front += p.s; else out.back += p.s;
     if (!F.back) out.front += strands(F, c);
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
@@ -186,18 +193,25 @@ function girlFace(F, c, fb, ctx) {
     const b0 = F.p(x0, by + inD), b1 = F.p(x1, by + outD), bm = F.p(xm, by - 0.025 + (inD + outD) / 2);
     br += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.browC ?? c.hair}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
   }
-  // calm / talk / stern open eyes: the stock iris sits at the lid (whites below, reads "looking up"); hers sits mid-eye. lookUp, fear, scream stay stock
-  if (!gs && !e.fear && !e.up) for (const q of fb.eyes) {
-    const dir = q.side, xc = fb.fx(q.side * 0.18), wl = q.w;
-    out += rect(Math.min(xc - dir * (wl / 2 + 0.035), xc + dir * (wl / 2 + 0.05)), Math.max(xc - dir * (wl / 2 + 0.035), xc + dir * (wl / 2 + 0.05)), ey - 0.27, ey + 0.11);
-    const a = q.w * k / 2, H = sp.eye[1] * k, c0 = q.c, inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], top = c0[1] - 1.1 * H, bot = c0[1] + 0.9 * H, id = uid("ce");
-    const d = `M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(top)} ${n(outer[0])},${n(outer[1])} Q${n(c0[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`;
-    const r = 0.21 * q.w * k, lidY = (inner[1] + 2 * top + outer[1]) / 4, baseY = (inner[1] + 2 * bot + outer[1]) / 4, iy = (lidY + baseY) / 2 + 0.1 * r, ix = c0[0] + e.look * 0.45 * a;
-    out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.45)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.35)}" cy="${n(iy - r * 0.35)}" r="${n(Math.max(1, r * 0.25))}" fill="#fff"/></g>` +
-      `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(top)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const prof = Math.abs(F.yaw) >= 70, sx = prof ? -f * 0.03 : 0;   // profile: the eye white ends 0.03 inside the contour, the mouth centre sits 0.06 inboard (Fable check 2)
+  let blushAgain = false;
+  // open eyes (calm / talk / stern, and fear / scream / wide / shout): redrawn by us, not the stock almond. One round upper lid arc, ink 0.018 hh, no corner
+  // flick; calm opening 0.12 hh with the stock iris, wide opening x1.3 (0.156) with the iris 1.3 x so the white above and below it is 0.012 hh, pupil 0.4 + glint.
+  // lookUp keeps the stock eye (iris up on purpose).
+  if (!e.up && (!gs || gs === "wide" || gs === "shout")) for (const q of fb.eyes) {
+    const wide = !!e.fear, dir = q.side, xc = fb.fx(q.side * 0.18) + sx, wl = q.w, c0 = at(q.c, sx * k, 0), a = wl * k / 2;
+    const xa = xc - dir * (wl / 2 + (wide ? 0.012 : 0.035)), xb = xc + dir * (wl / 2 + 0.05);
+    out += rect(Math.min(xa, xb), Math.max(xa, xb), wide ? ey - 0.34 : ey - 0.27, wide ? ey + 0.21 : ey + 0.11);
+    if (wide) blushAgain = true;
+    const inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], ym = (inner[1] + outer[1]) / 2, hh = (wide ? 0.078 : 0.06) * k, r = (wide ? 0.275 : 0.21) * wl * k;
+    const topC = ym - 2 * hh, botC = ym + 1.7 * hh, iy = ym + (wide ? 0 : 0.1 * hh), ix = c0[0] + e.look * 0.45 * a, id = uid("ce");
+    const d = `M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(topC)} ${n(outer[0])},${n(outer[1])} Q${n(c0[0])},${n(botC)} ${n(inner[0])},${n(inner[1])} Z`;
+    out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.4)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.38)}" cy="${n(iy - r * 0.38)}" r="${n(Math.max(1, r * 0.22))}" fill="#fff"/></g>` +
+      `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(topC)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.2, 0.018 * k))}" stroke-linecap="round"/>` +
+      `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(botC)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1, 0.008 * k))}" stroke-linecap="round" opacity="0.55"/>`;
   }
   if (gs === "tremble" || gs === "slit") for (const q of fb.eyes) {
-    const a = q.w * k / 2, dir = q.side, H = sp.eye[1] * k, inner = [q.c[0], q.c[1]], near = q.side === f;
+    const a = q.w * k / 2, dir = q.side, H = sp.eye[1] * k, near = q.side === f;
     if (gs === "slit" && !near) continue;
     const slit = clamp(ex.slit ?? 1);
     if (gs === "slit" && slit < 0.03) continue;
@@ -209,36 +223,54 @@ function girlFace(F, c, fb, ctx) {
       const s0 = at(oP, dir * 0.05 * k, -0.012 * k);
       for (const [dx, dy] of [[0.028, -0.02], [0.03, 0.012]]) { const e0 = at(s0, dir * dx * k, dy * k); out += `<path d="M${n(s0[0])},${n(s0[1])} L${n(e0[0])},${n(e0[1])}" stroke="${INK}" stroke-width="${n(Math.max(1.2, 0.02 * k))}" stroke-linecap="round" fill="none"/>`; }
     } else {
-      const op = 0.035 * k * slit, up = [ctrlL[0], ctrlL[1] - 2 * op], id = uid("sl"), midY = c0[1] + 0.0175 * k - op / 2, r = 0.07 * k;
-      const d = `M${n(iP[0])},${n(iP[1])} Q${n(up[0])},${n(up[1])} ${n(oP[0])},${n(oP[1])} Q${n(ctrlL[0])},${n(ctrlL[1])} ${n(iP[0])},${n(iP[1])} Z`;
-      const cy0 = midY, cx0 = c0[0];
-      out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(cx0)}" cy="${n(cy0)}" r="${n(r)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(cx0)}" cy="${n(cy0)}" r="${n(r * 0.45)}" fill="#0b0710"/>`;
-      const fl = clamp(ex.flame ?? 1);
-      if (fl > 0.05) for (let i = 0; i < 4; i++) { out += `<circle cx="${n(cx0 + (-0.06 + i * 0.03) * k * dir)}" cy="${n(cy0 - 0.004 * k)}" r="${n(0.011 * k * fl)}" fill="#f8f0b0"/>`; }
-      out += `</g><path d="M${n(iP[0])},${n(iP[1])} Q${n(up[0])},${n(up[1])} ${n(oP[0])},${n(oP[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.016 * k))}" stroke-linecap="round"/><path d="M${n(iP[0])},${n(iP[1])} Q${n(ctrlL[0])},${n(ctrlL[1])} ${n(oP[0])},${n(oP[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.028 * k))}" stroke-linecap="round"/>`;
+      // the slit (Fable check 1): the closed lid line full width, a lens 0.17 wide x 0.035 high on it: eye white #f6ecc0 at both ends (0.04 each), a brown iris
+      // band 0.09 wide, pupil 0.03, ONE reflection bar 0.05 x 0.012 with a 4-peak top edge (the flame row), lid ink 0.016
+      const op = 0.035 * k * slit, wk = Math.min(1, slit * 2.5), hw = 0.085 * k * wk, t0 = (a - hw) / (2 * a), t1 = 1 - t0;
+      const Q = (t) => [(1 - t) ** 2 * iP[0] + 2 * t * (1 - t) * ctrlL[0] + t * t * oP[0], (1 - t) ** 2 * iP[1] + 2 * t * (1 - t) * ctrlL[1] + t * t * oP[1]];
+      const dQ = (t) => [2 * ((1 - t) * (ctrlL[0] - iP[0]) + t * (oP[0] - ctrlL[0])), 2 * ((1 - t) * (ctrlL[1] - iP[1]) + t * (oP[1] - ctrlL[1]))];
+      const E0 = Q(t0), E1 = Q(t1), g0 = dQ(t0), Cs = [E0[0] + (t1 - t0) / 2 * g0[0], E0[1] + (t1 - t0) / 2 * g0[1]], Cu = [Cs[0], Cs[1] - 2 * op], id = uid("sl");
+      const mid = Q(0.5), my0 = mid[1] - op / 2, cx0 = mid[0];
+      out += `<path d="M${n(iP[0])},${n(iP[1])} Q${n(ctrlL[0])},${n(ctrlL[1])} ${n(oP[0])},${n(oP[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.03 * k))}" stroke-linecap="round"/>`;
+      const d = `M${n(E0[0])},${n(E0[1])} Q${n(Cu[0])},${n(Cu[1])} ${n(E1[0])},${n(E1[1])} Q${n(Cs[0])},${n(Cs[1])} ${n(E0[0])},${n(E0[1])} Z`;
+      out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f6ecc0"/><g clip-path="url(#${id})"><ellipse cx="${n(cx0)}" cy="${n(my0)}" rx="${n(0.045 * k * wk)}" ry="${n(0.03 * k)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(cx0)}" cy="${n(my0)}" r="${n(0.015 * k * wk)}" fill="#0b0710"/>`;
+      const fl = clamp(ex.flame ?? 1), bw = 0.05 * k * wk, bh = 0.012 * k * fl, bx = cx0 - bw / 2, yb = my0 + 0.006 * k;
+      if (fl > 0.05) { const top = [0, 0.7, 0.125, 1, 0.25, 0.7, 0.375, 1, 0.5, 0.7, 0.625, 1, 0.75, 0.7, 0.875, 1, 1, 0.7]; let pd = `M${n(bx)},${n(yb)}`; for (let i = 0; i < top.length; i += 2) pd += ` L${n(bx + top[i] * bw)},${n(yb - top[i + 1] * bh)}`; out += `<path d="${pd} L${n(bx + bw)},${n(yb)} Z" fill="#f8f0b0"/>`; }
+      const lw = Math.max(1.2, 0.016 * k);
+      out += `</g><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cu[0])},${n(Cu[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cs[0])},${n(Cs[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
     }
   }
-  // tear (tremble): a bead at the outer corner of the camera-side eye, grows, rolls down the cheek, fades
+  if (blushAgain && sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; out += ellipse(F.p(fb.fx(side * 0.25), 0.14 + ny), 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
+  // tear (tremble): a drop (pointed top, no ring) at the outer corner of the camera-side eye with a 0.006 wet trail from the lash line; grows, rolls, fades
   if (gs === "tremble" && ex.tear != null && ex.tear >= 0) {
     const q = fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0];
     if (q) {
       const tt = ex.tear * 30, grow = clamp(tt / 10), roll = clamp((tt - 10) / 18), fade = 1 - clamp((tt - 28) / 6), dir = q.side, a = q.w * k / 2, r = lerp(0.012, 0.02, grow) * k;
-      const ez = roll * roll * (3 - 2 * roll), [px, py] = at(q.c, dir * (a - 0.012 * k), 0.025 * k + 0.22 * k * ez);
-      if (fade > 0) out += `<g opacity="${n(fade)}">` + ellipse([px, py], r * 0.85, r * (1 + 0.25 * roll), c.tear ?? "#dfeaf5", { stroke: "#9fb0c8", sw: Math.max(1, 0.006 * k) }) + ellipse([px - r * 0.25, py - r * 0.3], r * 0.28, r * 0.28, "#fff2b0") + "</g>";
+      const ez = roll * roll * (3 - 2 * roll), [px, py] = at(q.c, dir * (a - 0.012 * k), 0.025 * k + 0.22 * k * ez), [lx, ly] = at(q.c, dir * (a - 0.012 * k), -0.02 * k);
+      const drop = `M${n(px)},${n(py - 1.7 * r)} C${n(px + 0.3 * r)},${n(py - 1.0 * r)} ${n(px + r)},${n(py - 0.5 * r)} ${n(px + r)},${n(py + 0.2 * r)} A${n(r)},${n(r)} 0 0 1 ${n(px - r)},${n(py + 0.2 * r)} C${n(px - r)},${n(py - 0.5 * r)} ${n(px - 0.3 * r)},${n(py - 1.0 * r)} ${n(px)},${n(py - 1.7 * r)} Z`;
+      if (fade > 0) out += `<g opacity="${n(fade)}"><path d="M${n(lx + (px - lx) * clamp(1 - 0.09 * k / Math.max(1, py - ly)))},${n(ly + (py - ly) * clamp(1 - 0.09 * k / Math.max(1, py - ly)))} L${n(px)},${n(py - 1.7 * r)}" stroke="${c.tear ?? "#dfeaf5"}" stroke-width="${n(Math.max(1, 0.006 * k))}" stroke-linecap="round" opacity="0.55"/><path d="${drop}" fill="${c.tear ?? "#dfeaf5"}"/>` + ellipse([px - r * 0.3, py - r * 0.1], r * 0.26, r * 0.26, "#fff2b0") + "</g>";
     }
   }
-  // mouth: stock mouth covered, ours drawn (wide / shout keep the stock fear / scream picture, except wide's closed oval)
-  if (gs && gs !== "shout") {
-    const mw = 0.08 * (1 - 0.35 * as), mx = fb.fx(0) + s * 0.03, my = fb.my, hw = mw + 0.035;
-    out += rect(mx - hw, mx + hw, my - 0.055, my + 0.08);
-    const mc = F.p(mx, my), col = c.mouth ?? "#6a2a38", W = Math.max(1.5, (sp.mouthW ?? 0.022) * k), mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
-    if (gs === "wide") out += ellipse(F.p(mx, my + 0.005), 0.025 * k * (1 - 0.3 * as), 0.02 * k, col, { stroke: "#4a1a28", sw: Math.max(1, 0.01 * k) });
-    else if (gs === "tremble") {
-      const a = mk(-0.05, 0.011), b = mk(0.05, 0.011), m = mk(0, -0.011);
-      out += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`;
-      const t0 = mk(-0.018, 0.12), t1 = mk(0.018, 0.12), tm = mk(0, 0.13);
-      out += `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`;
-    } else { const a = mk(-0.06, 0), b = mk(0.06, 0); out += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`; }
+  // mouth: stock mouth covered, ours drawn: fakeSleep / slit a straight line, tremble pressed with a chin tick, wide pressed 0.09 wide corners down 0.01 + chin tick
+  // (breath held), shout the stock oval redrawn; profile (|yaw| >= 70): the mouth centre 0.06 inboard (clipped to the head path with everything else here)
+  if (gs) {
+    const mw = 0.08 * (1 - 0.35 * as), ox = fb.fx(0) + s * 0.03, mx = ox + (prof ? -f * 0.06 : 0), my = fb.my, hw = mw + 0.035;
+    const col = c.mouth ?? "#6a2a38", W = Math.max(1.5, (sp.mouthW ?? 0.022) * k), mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
+    const mx0 = Math.min(ox, mx) - hw, mx1 = Math.max(ox, mx) + hw;
+    if (gs === "shout") {
+      if (prof) {
+        out += rect(mx0 - 0.03, mx1 + 0.03, my - 0.15, my + 0.2);
+        out += ellipse(F.p(mx, my), 0.08 * k * (1 - 0.3 * as), 0.13 * k, "#5a1f30") + ellipse(F.p(mx, my + 0.07), 0.045 * k, 0.03 * k, "#b8505e");
+      }
+    } else {
+      out += rect(mx0, mx1, my - 0.055, my + 0.14);
+      const press = (hwid, drop) => { const a = mk(-hwid, drop), b = mk(hwid, drop), m = mk(0, -drop);
+        out += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`;
+        const t0 = mk(-0.018, 0.12), t1 = mk(0.018, 0.12), tm = mk(0, 0.13);
+        out += `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`; };
+      if (gs === "wide") press(0.045, 0.005);
+      else if (gs === "tremble") press(0.05, 0.011);
+      else { const a = mk(-0.06, 0), b = mk(0.06, 0); out += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`; }
+    }
   }
   out += br;
   return `<clipPath id="${hid}"><path d="${hd}"/></clipPath><g clip-path="url(#${hid})">${out}</g>`;
@@ -246,34 +278,46 @@ function girlFace(F, c, fb, ctx) {
 
 // ---------------------------------------------------------------- garments
 
-// ---- bare feet (DESIGN 3.1; foot >= 120 px): the foot is drawn in skin by the stock leg; here, as skin-tone lines inside its silhouette: a big-toe
-// arch + one four-toe arch with 3 ticks, and an ankle bump. Front view: the arches sit on the lower edge, big toe on the inner side; side / 3/4:
-// the big-toe split runs back from the tip, 3 ticks below it; from behind none. Drawn before the nightshirt (the hem covers them); a far foot
-// overlapped by the near one gets none (it would show through the near leg).
+// ---- bare feet (DESIGN 3.1 + Fable check 4; foot >= 120 px): the foot is drawn in skin by the stock leg. Front: 5 rounded toe bumps ON the lower contour
+// (big toe 0.10 hh wide on the inner side, then 0.06, 0.055, 0.05, 0.045; skin fill, ink only on their lower arc = no inner outline), 5 nail arcs at k >= 300.
+// Side / 3/4: a big-toe lobe 0.04 hh past the tip with a notch behind it + 3 ticks. Ankle bump in skin shade #e2b89c. From behind none. Drawn before the
+// nightshirt (the hem covers them); a far foot overlapped by the near one gets none (it would show through the near leg).
 function feet(ctx, cY, sY) {
   const { R, k, c, P } = ctx, Pp = R.P; let s = "";
   if (P.foot * k < 120 || cY < -0.3) return s;
   const parts = ["L", "R"].map((S) => R.parts.find((p) => p.name === "foot" + S));
   const box = (p) => { const xs = p.outline.map((q) => q[0]), ys = p.outline.map((q) => q[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
-  const cx = (Pp.ankleL[0] + Pp.ankleR[0]) / 2, col = "#c28a70", w = Math.max(1.5, 0.014 * k), ln = (pts, o = {}) => line(pts, col, w, o);
+  const cx = (Pp.ankleL[0] + Pp.ankleR[0]) / 2, col = "#c28a70", w = Math.max(1.5, 0.014 * k), ln = (pts, o = {}) => line(pts, col, w, o), iw = Math.max(1.5, 0.02 * k);
+  const arcPath = (pts) => `<path d="${smoothD(pts, false, 0.5)}" fill="none" stroke="${INK}" stroke-width="${n(iw)}" stroke-linecap="round"/>`;
   ["L", "R"].forEach((S, i) => {
     const part = parts[i], other = parts[1 - i]; if (!part) return;
     const bx = box(part);
     if (R.far(part) && other) { const b = box(other); if (bx[0] < b[1] && b[0] < bx[1] && bx[2] < b[3] && b[2] < bx[3]) return; }
     const he = P2(Pp["heel" + S]), to = P2(Pp["toe" + S]), an = P2(Pp["ankle" + S]), len = Math.hypot(to[0] - he[0], to[1] - he[1]);
-    if (len < 0.45 * P.foot * k) {   // front view
-      const inner = sgn(cx - an[0]) || 1, xi = inner > 0 ? bx[1] : bx[0], xo = inner > 0 ? bx[0] : bx[1], yB = bx[3], Wf = Math.abs(xi - xo), xb = xi - inner * 0.42 * Wf, pk = 0.075 * k;
-      s += ln([[xi - inner * 0.03 * k, yB - 0.03 * k], [xi - inner * 0.1 * Wf, yB - pk], [xb, yB - pk * 0.8], [xb, yB - 0.01 * k]], { smooth: true });
-      s += ln([[xb, yB - pk * 0.6], [lerp(xb, xo, 0.5), yB - pk * 0.55], [xo + inner * 0.04 * k, yB - 0.035 * k]], { smooth: true });
-      for (const t of [0.28, 0.52, 0.76]) { const x = lerp(xb, xo, t); s += ln([[x, yB - pk * 0.5], [x, yB - 0.012 * k]]); }
+    const front = len < 0.45 * P.foot * k;
+    if (front) {
+      const inner = sgn(cx - an[0]) || 1, xi = inner > 0 ? bx[1] : bx[0], yB = bx[3], ws = [0.10, 0.06, 0.055, 0.05, 0.045], hs = [0.07, 0.055, 0.052, 0.048, 0.044];
+      let x = xi;   // from the inner edge outward; each bump overlaps the last by a quarter
+      ws.forEach((wd, j) => {
+        const W2 = wd * k, h = hs[j] * k, xcn = x - inner * W2 / 2, ycn = yB - h * 0.42 + j * 0.003 * k, N = 14, top = [], low = [];
+        for (let t = 0; t <= N; t++) { const a = Math.PI * t / N; low.push([xcn + Math.cos(a) * W2 / 2, ycn + Math.sin(a) * h / 2 * 1.2]); top.push([xcn - Math.cos(a) * W2 / 2, ycn - Math.sin(a) * h / 2]); }
+        s += `<path d="${smoothD([...low, ...top], true, 0.4)}" fill="${c.skin}"/>` + arcPath(low);
+        if (k >= 300) s += line([[xcn - W2 * 0.22, ycn - h * 0.05], [xcn, ycn - h * 0.17], [xcn + W2 * 0.22, ycn - h * 0.05]], c.skinS, Math.max(1, 0.006 * k), { smooth: true });
+        x -= inner * W2 * 0.78;
+      });
     } else {
       const u = [(to[0] - he[0]) / len, (to[1] - he[1]) / len]; if (u[0] < 0) { u[0] = -u[0]; u[1] = -u[1]; }
       let T = null; for (const q of part.outline) if (!T || q[0] * u[0] + q[1] * u[1] > T[0] * u[0] + T[1] * u[1]) T = q;
-      const at = (a, b) => [T[0] - u[0] * a * k - u[1] * b * k * -1, T[1] - u[1] * a * k + u[0] * b * k * -1];   // a back along the foot, b toward the sole (down)
-      s += ln([at(0.012, 0.035), at(0.05, 0.036), at(0.095, 0.03)], { smooth: true });
-      for (const [a, b] of [[0.02, 0.06], [0.026, 0.085], [0.04, 0.105]]) s += ln([at(a, b), at(a + 0.04, b - 0.002)]);
+      const at = (a, b) => [T[0] - u[0] * a * k - u[1] * b * k, T[1] - u[1] * a * k + u[0] * b * k];   // a back along the foot, b toward the sole (down)
+      // big-toe lobe: centred 0.015 behind the tip, 0.04 past it; skin fill, ink on the front arc; a notch behind it on the top
+      const rx = 0.055, ry = 0.034, lobe = [], front2 = [];
+      for (let t = 0; t < 16; t++) { const a = (t / 16) * 2 * Math.PI; lobe.push(at(0.015 - rx * Math.cos(a), -0.01 + ry * Math.sin(a))); }
+      for (let t = -5; t <= 5; t++) { const a = (t / 5) * Math.PI * 0.55; front2.push(at(0.015 - rx * Math.cos(a), -0.01 - ry * Math.sin(a))); }
+      s += `<path d="${smoothD(lobe, true, 0.5)}" fill="${c.skin}"/>` + arcPath(front2);
+      s += `<path d="M${n(at(0.065, -0.05)[0])},${n(at(0.065, -0.05)[1])} L${n(at(0.058, -0.025)[0])},${n(at(0.058, -0.025)[1])}" stroke="${c.skinS}" stroke-width="${n(Math.max(1.2, 0.012 * k))}" stroke-linecap="round"/>`;
+      for (const a2 of [0.045, 0.075, 0.105]) s += ln([at(a2, 0.0), at(a2 - 0.006, 0.022)]);   // 3 toe splits: short ticks across the toe end, below the big-toe lobe
     }
-    const ab = [an[0] + (len < 0.45 * P.foot * k ? -(sgn(cx - an[0]) || 1) * 0.06 * k : -0.02 * k), an[1] - 0.025 * k]; s += `<ellipse cx="${n(ab[0])}" cy="${n(ab[1])}" rx="${n(0.026 * k)}" ry="${n(0.02 * k)}" fill="${c.skinS}" opacity="0.7"/>`;
+    const ab = [an[0] + (front ? -(sgn(cx - an[0]) || 1) * 0.06 * k : -0.02 * k), an[1] - 0.025 * k]; s += `<ellipse cx="${n(ab[0])}" cy="${n(ab[1])}" rx="${n(0.026 * k)}" ry="${n(0.02 * k)}" fill="#e2b89c"/>`;
   });
   return s;
 }
