@@ -23,7 +23,8 @@
 import { makeLook, BASE_SRC, INK } from "./folklore/look.mjs";
 import { fire as fireTongues } from "./folklore/sets.mjs";
 import { surface } from "./contacts.mjs";
-import { n, lerp, clamp, hash, mix } from "./folklore/look.mjs";
+import { n, lerp, hash, mix } from "./folklore/look.mjs";
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));   // 3-arg (look.mjs re-exports legend.mjs clamp = 1-arg 0..1: every clamp(v, a, b) here was silently capped at 1 = 1 px ink)
 
 // ---- the palette: B4's LK when its file exists, else a local copy of DESIGN-SETS-2 section 3 (relief / calm / threat stops)
 const SRC = {

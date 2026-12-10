@@ -31,7 +31,8 @@
 import { LK } from "./legend-rawhead-look.mjs";
 import { FIRE_AT, BED, STOOL } from "./legend-rawhead-furniture.mjs";
 import { surface } from "./contacts.mjs";
-import { n, lerp, clamp, hash, mix } from "./folklore/look.mjs";
+import { n, lerp, hash, mix } from "./folklore/look.mjs";
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));   // 3-arg (look.mjs re-exports legend.mjs clamp = 1-arg 0..1: every clamp(v, a, b) here was silently capped at 1 = 1 px ink)
 export { BED, STOOL };
 
 let UID = 0;
@@ -131,23 +132,7 @@ function clothItems(c, st, G, key, seed, o = {}) {
     if (!quads.length) continue;
     const fc0 = mid3(quads.flatMap((x) => x.q)), s = c.project(fc0).s, mfill = fills[quads[quads.length >> 1].k];
     const ext = (q) => { const m = q.map((p) => P2(c, p)), cx = (m[0][0] + m[1][0] + m[2][0] + m[3][0]) / 4, cy = (m[0][1] + m[1][1] + m[2][1] + m[3][1]) / 4; return m.map(([x, y]) => [cx + (x - cx) * 1.06, cy + (y - cy) * 1.06]); };
-    const cid = uid("w"); let svg = `<clipPath id="${cid}">${quads.map((x) => `<path d="${D(ext(x.q))}"/>`).join("")}</clipPath>`;
-    for (const x of quads) svg += `<path d="${D(ext(x.q))}" fill="${fills[x.k]}"/>`;
-    svg += `<g clip-path="url(#${cid})">`;
-    for (const [pa, pb, ra, rb, kind] of o.patches ?? []) {
-      const pts = Array.from({ length: 12 }, (_, j) => { const an = j / 12 * Math.PI * 2, rr = 1 + jit(seed + j * 7 + Math.round(pa * 50), 0.16); return P2(c, bil(G, (pa + Math.cos(an) * ra * rr) * NI, (pb + Math.sin(an) * rb * rr) * NK)); });
-      svg += `<path d="${LK.smoothPath(pts, true, 0.5)}" fill="${kind === "lit" ? mix(mfill, "#E8E0D0", 0.3) : mix(mfill, col("crack"), 0.24)}"/>`;
-    }
-    const sw = clamp(s * 0.45, 1.2, 3.2), sc = mix(mfill, ink, 0.22);
-    for (let r = 0; r < SHAWL_ROWS; r++) {
-      const a = NI * (0.1 + 0.8 * r / (SHAWL_ROWS - 1)); if (Math.min(NI - 1, Math.floor(a)) !== i) continue;
-      const cnt = Math.max(3, Math.floor(lenB * NK / STITCH)), dA = STITCH / 2 / lenA, dB = STITCH * 0.42 / lenB;
-      for (let j = 0; j < cnt; j++) {
-        const b = NK * (j + 0.5 + (r % 2) * 0.5) / (cnt + 0.5), P = [bil(G, a - dA, b - dB), bil(G, a + dA * 0.7, b), bil(G, a - dA, b + dB)];
-        if (!vis(c, P)) continue;
-        svg += line(P.map((p) => P2(c, p)), sc, sw, 0.9);
-      }
-    }
+    const cid = uid("w"); let svg = `<clipPath id="${cid}">${quads.map((x) => `<path d="${D(x.q.map((p) => P2(c, p)))}"/>`).join("")}</clipPath>`;
     for (const nm of fr) {
       const horiz = nm === "i0" || nm === "i1", N = horiz ? NK : NI;
       for (let f = 0; f < FRINGE_N; f++) {
@@ -155,6 +140,22 @@ function clothItems(c, st, G, key, seed, o = {}) {
         const p = edgePt(nm, u), d = mul3(unit3(add3(mul3(outDir(nm), 0.5), [0, 0, -0.9])), FRINGE_CM * (0.85 + 0.3 * hash(seed + f * 5))), e = add3(p, d);
         if (!vis(c, [p, e])) continue;
         svg += line([P2(c, p), P2(c, add3(p, mul3(d, 0.5))), P2(c, e)], dark(mfill, 0.28), clamp(s * 0.5, 2.5, 6));
+      }
+    }
+    for (const x of quads) svg += `<path d="${D(ext(x.q))}" fill="${fills[x.k]}"/>`;
+    svg += `<g clip-path="url(#${cid})">`;
+    for (const [pa, pb, ra, rb, kind] of o.patches ?? []) {
+      const pts = Array.from({ length: 12 }, (_, j) => { const an = j / 12 * Math.PI * 2, rr = 1 + jit(seed + j * 7 + Math.round(pa * 50), 0.16); return P2(c, bil(G, (pa + Math.cos(an) * ra * rr) * NI, (pb + Math.sin(an) * rb * rr) * NK)); });
+      svg += `<path d="${LK.smoothPath(pts, true, 0.5)}" fill="${kind === "lit" ? "#F2EAD8" : col("crack")}" opacity="${kind === "lit" ? 0.2 : 0.24}"/>`;
+    }
+    const sw = clamp(s * 0.7, 2.2, 4.5), sc = mix(mfill, ink, 0.3), NR = Math.max(SHAWL_ROWS, Math.round(lenA * NI / (STITCH * 1.5)));
+    for (let r = 0; r < NR; r++) {
+      const a = NI * (0.04 + 0.92 * r / (NR - 1)); if (Math.min(NI - 1, Math.floor(a)) !== i) continue;
+      const cnt = Math.max(3, Math.floor(lenB * NK / STITCH)), dA = STITCH / 2 / lenA, dB = STITCH * 0.42 / lenB;
+      for (let j = 0; j < cnt; j++) {
+        const b = NK * (j + 0.5 + (r % 2) * 0.5) / (cnt + 0.5), P = [bil(G, a - dA, b - dB), bil(G, a + dA * 0.7, b), bil(G, a - dA, b + dB)];
+        if (!vis(c, P)) continue;
+        svg += line(P.map((p) => P2(c, p)), sc, sw, 0.9);
       }
     }
     svg += `</g>`;
