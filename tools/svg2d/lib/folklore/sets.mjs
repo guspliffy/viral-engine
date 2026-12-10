@@ -28,12 +28,12 @@ export function camBeats(t, beats) {
 // world point -> screen at a layer depth; place() also gives the k (px per head height) for a figure of world size hh px
 export const toScreen = (C, p, d = 1) => [W / 2 + (p[0] - (540 + (C.x - 540) * d)) * C.z ** d, H / 2 + (p[1] - (960 + (C.y - 960) * d)) * C.z ** d];
 export const place = (C, p, d = 1, hh = 100) => { const s = toScreen(C, p, d); return { x: s[0], y: s[1], k: hh * C.z ** d }; };
-const layer = (C, d, svg) => `<g transform="translate(${n(W / 2)},${n(H / 2)}) scale(${n(C.z ** d)}) translate(${n(-(540 + (C.x - 540) * d))},${n(-(960 + (C.y - 960) * d))})">${svg}</g>`;
+export const layer = (C, d, svg) => `<g transform="translate(${n(W / 2)},${n(H / 2)}) scale(${n(C.z ** d)}) translate(${n(-(540 + (C.x - 540) * d))},${n(-(960 + (C.y - 960) * d))})">${svg}</g>`;
 const poly = (pts) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z";
 // a painted flat: hand-cut edge, fill, 2-3 tone patches, thin ink
 let CID = 0;
 export const resetSetIds = () => { CID = 0; };
-function flat(pts, fill, tone, seed, o = {}) {
+export function flat(pts, fill, tone, seed, o = {}) {
   const w = o.wob === 0 ? pts.map((p) => ({ x: p[0], y: p[1] })) : wob(pts, seed, o.wob ?? 3, o.per ?? 70), d = smoothPath(w, true, o.ten ?? 0.15), id = `st${seed}x${CID++}`;
   const xs = w.map((p) => p.x), ys = w.map((p) => p.y), bx = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${patches(bx, [tone, mix(fill, "#ffffff", 0.08)], seed, 3, o.pa ?? 0.18)}${o.dabs ? dabs(bx, o.dabs, seed + 5, [tone, mix(fill, "#000000", 0.15)], o.dl ?? 28, o.dw ?? 5, 0.35) : ""}${o.inner ?? ""}</g>` + (o.ink === 0 ? "" : ink(d, o.ink ?? 1.4, seed, 0.3));
