@@ -62,7 +62,7 @@ function draw7(t, x) {
     return ws + gs + bag;
   });
 }
-const TW7 = 25;   // shoulder shift (deg) that leads the head turn
+const TW7 = 12;   // shoulder shift (deg) that leads the head turn
 const BAG7 = [-0.5, 1.0];   // strap origin from the head centre in hh (back 3/4 view): near shoulder top
 
 // ------------------------------------------------------------------------------------------------ shot 8
