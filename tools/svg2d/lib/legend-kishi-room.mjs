@@ -90,31 +90,36 @@ function crackViews(vn, o, cam) {
   const half = (y, i) => Wd / 2 * (0.82 + 0.3 * Math.sin((y / H) * Math.PI) ) * (1 + jit(seed + i * 7, 0.07)), mid = (y) => 540 + Math.sin(y / 420 + seed) * 7 + Math.sin(y / 97) * 2.5;
   const L = ys.map((y, i) => [mid(y) - half(y, i) + jit(seed + i * 3, 5), y]), Rr = ys.map((y, i) => [mid(y) + half(y, i + 50) + jit(seed + i * 5 + 1, 5), y]);
   const slit = [...L, ...Rr.slice().reverse()], d = D(slit), id = uid("slit");
-  const plank = (edge, side, sd) => {
-    const out = side < 0 ? [[-80, -50], ...edge, [-80, H + 50]] : [[W + 80, -50], ...edge, [W + 80, H + 50]];
-    const base = mix(M.door, M.crackWarm, 0.16 + 0.2 * fire * warm), tone = mix(M.doorT, M.crackWarm, 0.1), liter = mix(M.door, M.crackWarm, 0.3 * fire * warm);
+  // FX-R item 7: the planks are firelit (I8), they do not drain with the mood (<= 20 % darker at threat 1)
+  const th = LK.threat(), dk = (c) => mix(c, "#000000", 0.2 * th), CKC = { base: dk("#7a3626"), shade: dk("#4e1e1a"), lit: dk("#9a4a2c"), grain: dk("#2e1214"), peg: dk("#2a1418") };
+  const blob = (cx, cy, rx, ry, s2, col, a) => `<path d="${blobD(ell(cx, cy, rx, ry, s2, 12, 0.16))}" fill="${col}" opacity="${a}"/>`;
+  const off = (edge, sgn, d, s2, amp) => edge.map((p, i) => [p[0] + sgn * (d + jit(s2 + i * 7, amp)), p[1]]);
+  const plank = (edge, side, sd2) => {
+    const sgn = side < 0 ? -1 : 1, out = side < 0 ? [[-80, -50], ...edge, [-80, H + 50]] : [[W + 80, -50], ...edge, [W + 80, H + 50]], cid = uid("pk");
     const xe = (y) => { const i = clamp(Math.round((y + 40) / ((H + 80) / N)), 0, N); return edge[i][0]; };
     let inn = "";
-    for (let i = 0; i < 20; i++) {   // grain: long wobbling vertical strokes, sparser away from the slit
-      const dx = (side < 0 ? -1 : 1) * (14 + hash(seed + side * 3 + i * 3) * 430), y0 = hash(seed + i * 5 + side) * H - 200, y1 = y0 + 300 + hash(seed + i * 7) * 700;
-      const pts = []; for (let j = 0; j <= 7; j++) { const y = lerp(y0, y1, j / 7); pts.push([xe(clamp(y, -40, H + 40)) + dx + Math.sin(j * 0.9 + i) * 7 + jit(seed + i * 9 + j, 3), y]); }
-      inn += line(pts, i % 3 ? M.doorL : liter, 2 + hash(seed + i) * 4, i % 3 ? 0.42 : 0.35);
+    for (let i = 0; i < 6; i++) { const y = H * (i + 0.5) / 6 + jit(sd2 + i, 90), dx = 30 + hash(sd2 + i * 3) * 400; inn += blob(xe(clamp(y, -40, H + 40)) + sgn * dx, y, 60 + hash(sd2 + i * 5) * 70, 180 + hash(sd2 + i * 7) * 140, sd2 + i * 11, CKC.shade, 0.75); }   // shade patches
+    for (let i = 0; i < 5; i++) { const y = H * (i + 0.3) / 5 + jit(sd2 + i * 2, 120), dx = 18 + hash(sd2 + i * 13) * 240; inn += blob(xe(clamp(y, -40, H + 40)) + sgn * dx, y, 40 + hash(sd2 + i * 17) * 50, 140 + hash(sd2 + i * 19) * 160, sd2 + i * 23, CKC.lit, 0.8); }   // firelit patches, nearer the slit
+    const ng = 9 + Math.floor(hash(sd2 + 5) * 4);
+    for (let i = 0; i < ng; i++) {   // 9-12 wobbling grain lines, 3-5 px
+      const dx = 14 + hash(sd2 + i * 3) * 430, y0 = hash(sd2 + i * 5) * H - 200, y1 = y0 + 300 + hash(sd2 + i * 7) * 700, pts = [];
+      for (let j = 0; j <= 7; j++) { const y = lerp(y0, y1, j / 7); pts.push([xe(clamp(y, -40, H + 40)) + sgn * (dx + Math.sin(j * 0.9 + i) * 7 + jit(sd2 + i * 9 + j, 3)), y]); }
+      inn += line(pts, CKC.grain, 3 + hash(sd2 + i) * 2, 0.85);
     }
-    for (let k = 0; k < 3; k++) { const kx = xe(300 + k * 600) + (side < 0 ? -1 : 1) * (120 + hash(seed + k * 11 + side) * 240), ky = 380 + k * 560 + jit(seed + k, 120); inn += `<path d="${blobD(ell(kx, ky, 34 + 20 * k % 3, 62 + 25 * (k % 2), seed + k * 5, 12, 0.18))}" fill="${M.doorT}" opacity=".55"/><path d="${blobD(ell(kx, ky, 15, 34, seed + k * 5 + 1, 12, 0.18))}" fill="${M.doorL}" opacity=".5"/>`; }
-    // two wooden pegs + two lashing wraps (the crosspieces behind) per plank
-    for (const f of [0.14, 0.86]) { const py = H * f, px = xe(py) + (side < 0 ? -1 : 1) * (Wd * 0.62), r = Wd > 400 ? 22 : 30; inn += `<path d="${blobD(ell(px, py, r, r, seed + f * 9, 12, 0.07))}" fill="${M.woodT}"/><path d="${blobD(ell(px - r * 0.2, py - r * 0.2, r * 0.6, r * 0.6, seed + f * 9 + 1, 10, 0.1))}" fill="${M.wood}" opacity=".8"/>`; }
-    // darker outer shade (the plank turns away) + the firelit strip hugging the slit
-    inn += `<rect x="${side < 0 ? -80 : 600}" y="-50" width="560" height="${H + 100}" fill="${M.doorL}" opacity=".16"/>`;
-    const near = edge.map((p) => [p[0] + (side < 0 ? -1 : 1) * (22 + Wd * 0.05), p[1]]);
-    inn += `<path d="${D([...edge, ...near.slice().reverse()])}" fill="${M.crackWarm}" opacity="${n(0.16 * warm * fire)}"/>`;
-    // splinters: small dark/light wedges poking into the slit
-    let sp = ""; for (let i = 0; i < 9; i++) { const y = 140 + hash(seed + i * 13 + side) * (H - 280), x = xe(y), l = 14 + hash(seed + i * 3) * 34, w = 5 + hash(seed + i * 5) * 9, s = side < 0 ? 1 : -1; sp += `<path d="M${n(x)},${n(y - w)} L${n(x + s * l)},${n(y + jit(seed + i, 6))} L${n(x)},${n(y + w)}Z" fill="${i % 2 ? liter : base}"/>`; }
-    return shape(out, base, tone, M.doorL, seed + (side < 0 ? 0 : 99), { raw: true, np: 3, pa: 0.5, in: inn }) + sp;
+    for (let k = 0; k < 3; k++) { const ky = 330 + k * 580 + jit(sd2 + k, 110), kx = xe(ky) + sgn * (110 + hash(sd2 + k * 11) * 260); inn += blob(kx, ky, 34 + 12 * k, 62 + 14 * (k % 2), sd2 + k * 5, CKC.shade, 0.95) + blob(kx, ky, 17, 34, sd2 + k * 5 + 1, CKC.grain, 0.9); }   // 3 knots
+    for (const f of [0.14, 0.86]) { const py = H * f, px = xe(py) + sgn * (Wd * 0.62); inn += blob(px, py, 22, 22, sd2 + f * 9, CKC.peg, 1) + blob(px - 5, py - 5, 11, 11, sd2 + f * 9 + 1, CKC.lit, 0.45); }   // 2 peg heads r 22
+    const d2 = D(out);
+    const mask = `<clipPath id="${cid}"><path d="${d2}"/></clipPath><path d="${d2}" fill="${CKC.base}"/><g clip-path="url(#${cid})">${inn}</g>`;
+    // 3-4 splinters per edge: uneven 10-40 px, lying along the grain (slim wedges, long axis vertical)
+    let sp = ""; const nsp = 3 + Math.floor(hash(sd2 + 71) * 2);
+    for (let i = 0; i < nsp; i++) { const y = 160 + (i + hash(sd2 + i * 13)) * (H - 320) / nsp, x = xe(y), l = 10 + hash(sd2 + i * 3) * 30, w = 3 + hash(sd2 + i * 5) * 6, s = -sgn, dirn = i % 2 ? 1 : -1;
+      sp += `<path d="M${n(x)},${n(y)} L${n(x + s * w)},${n(y + dirn * l * 0.8)} L${n(x)},${n(y + dirn * l)}Z" fill="${i % 2 ? CKC.lit : CKC.shade}"/>`; }
+    return mask + sp;
   };
   const front = plank(L, -1, seed) + plank(Rr, 1, seed + 40);
-  // warm lit edges: a bright thin rim on the plank edges (I8: orange line), then a wider soft step
-  let light = ""; const rim = (edge, w, a, col) => line(edge, col, w, a);
-  for (const e of [L, Rr]) light += rim(e, 22, 0.16 * warm * fire, M.crackWarm) + rim(e, 9, 0.6 * warm * fire + 0.1, M.crackWarm) + rim(e, 3.5, 0.9 * warm, M.fireHot);
+  // I8: an orange rim on the slit edges (6 px #f0a23a .9), outside it a hand-cut 14 px band (#c8642a .35)
+  let light = ""; const aw = 0.7 + 0.3 * warm;
+  for (const [e, sgn] of [[L, -1], [Rr, 1]]) light += line(off(e, sgn, 13, seed + 3, 3.5), "#c8642a", 14, 0.35 * aw) + line(off(e, sgn, 3, seed + 5, 0.8), "#f0a23a", 6, 0.9 * aw);
   const back = o.backdrop ? `<path d="${d}" fill="${M.sky1}"/><path d="${D([[0, 1100], [W, 1100], [W, H], [0, H]])}" fill="${M.yardShadow}" clip-path="url(#${id})"/>` : "";
   const bb = [Math.min(...slit.map((p) => p[0])), 0, Math.max(...slit.map((p) => p[0])), H];
   const crackMask = { d, bbox: bb, id, clip: (cid = id) => `<clipPath id="${cid}"><path d="${d}"/></clipPath>`, wrap: (svg, cid = id) => `<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>` };
