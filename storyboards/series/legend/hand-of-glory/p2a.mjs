@@ -27,17 +27,17 @@ const KN = actor(thief, { dir: 1 }), KKNEEL = KN.kneel(30);              // shot
 const LOGS = ["__ARMLOG", "__LEGLOG", "__HANDLOG", "__HEADLOG", "__FOOTLOG", "__PROPLOG", "__SURFLOG"];
 function probe(fn) {
   const keep = LOGS.map((n) => [n, globalThis[n]]); for (const n of LOGS) globalThis[n] = [];
-  fn(); const hands = globalThis.__HANDLOG, head = globalThis.__HEADLOG.at(-1);
+  fn(); const hands = globalThis.__HANDLOG, head = globalThis.__HEADLOG.at(-1), feet = globalThis.__FOOTLOG;
   for (const [n, v] of keep) globalThis[n] = v;
-  return { hands, head };
+  return { hands, head, feet };
 }
 
 // the girl seated on the settle (R7): floor point from the seat, drawn with her expr
-function girlDraw(C, seat, kh, t, expr) {
+function girlDraw(C, seat, kh, t, expr, lift = 0) {   // lift: FIX-1 #13, the test foot L raised `lift` hh off the floor (a gap under the sole)
   const sw = G.seatW(), floorHome = [seat[0] - sw[0] * kh, seat[1] + sw[1] * kh], at0 = place(C, floorHome, 1, kh);
-  const s = play(t + 1.65, GSIT), pose = { ...s.pose, expr }, at = { x: at0.x + s.x * at0.k, y: at0.y, k: at0.k, yaw: s.yaw, on: "floor" };
-  const pr = probe(() => drawStock(girl, pose, at));
-  return { pose, at, head: pr.head.head, k: at0.k, draw: () => drawStock(girl, pose, at), floorY: at0.y };
+  const s = play(t + 1.65, GSIT), pose0 = { ...s.pose, expr }, pose = lift ? { ...pose0, feet: { ...pose0.feet, L: { ...pose0.feet.L, ball: [pose0.feet.L.ball[0], lift, pose0.feet.L.ball[2]], planted: false } } } : pose0, at = { x: at0.x + s.x * at0.k, y: at0.y, k: at0.k, yaw: s.yaw, on: "floor" };
+  const pr = probe(() => drawStock(girl, pose, at)), feet = probe(() => drawStock(girl, pose0, at)).feet;   // feet: the planted (unlifted) spots
+  return { pose, at, feet, head: pr.head.head, k: at0.k, draw: () => drawStock(girl, pose, at), floorY: at0.y };
 }
 // the Hand's light on the girl: rim on the contour that faces it + the lit side of the face (R12)
 const lit = (id, g, H) => gloryRim(g.draw(), { id: "rim" + id, at: g.head, from: H.flameRow, k: g.k, level: H.level, reach: 1.27 * g.k })
@@ -52,7 +52,7 @@ function draw12(t, x) {
   const kh = 520;
   const g = girlDraw(C, S0.A.seat, kh, t, { state: "fakeSleep", wing: -1 });
   // the Hand: origin path x 760 -> 600 (E, 30.60-31.40), y 1780, rot -10, L 560 (screen)
-  const L = 560, rot = -10, ox = lerp(760, 600, E((t - 30.60) / 0.8)), oy = 1780;
+  const L = 560, rot = -10, ox = lerp(760, 600, E((t - 30.60) / 0.8)), oy = 1580;   // FIX-1 #12: raised 200 px (was 1780), nearest flame at the tip of her nose
   const nose = [g.head[0] - 0.12 * g.k, g.head[1] + 0.1 * g.k];
   const hOpt = { x: ox, y: oy, L, state: "held", fire: "lit4", view: "back", rot, t, id: "hg12",
     breath: { nose, k: g.k, phase: 0, hold: t >= 31.90 } };
@@ -100,10 +100,15 @@ function draw13B(t, x) {
   setReset(); stockReset(); LK.mood(moodFor("13").th);
   const C = camBeats(t, [[34.50, { z: 0.77, x: 560, y: 2280 }], [36.40, { z: 0.85, x: 560, y: 2280 }]]);
   const S0 = settle(C, { t });
-  const g = girlDraw(C, S0.A.seat, 520, t, { state: "fakeSleep", wing: -1 });
-  // R10 free Hand from the bottom edge: L 720, rot -15, origin x 470, y 2420 -> 1980 (E, 34.50-35.10)
-  const oy = lerp(2420, 1980, E((t - 34.50) / 0.6));
-  const H = handOfGlory({ x: 470, y: oy, L: 720, state: "lit4", view: "back", rot: -15, t, st: t - 34.50, id: "hg13b" });
+  const LIFT = 0.1, g = girlDraw(C, S0.A.seat, 520, t, { state: "fakeSleep", wing: -1 }, LIFT);   // FIX-1 #13: test foot L lifted 0.1 hh (small gap under the sole)
+  // R10 free Hand from the bottom edge: L 720, rot -15, origin y 2420 -> end (E, 34.50-35.10). FIX-1 #13: the end y / x put the flame nearest the ball
+  // of the lifted foot directly under it (tip 10 px under the sole) and keep it there through the hold.
+  const ball = g.feet.find((f) => f.owner === "girl.L").at, sole = [ball[0], ball[1] - LIFT * g.k];
+  const hAt = (xx, yy, tt) => handOfGlory({ x: xx, y: yy, L: 720, state: "lit4", view: "back", rot: -15, t: tt, st: tt - 34.50, id: "hg13b" });
+  const T0 = hAt(470, 1980, 35.6), fl = T0.flames.reduce((m, f) => (Math.abs(f.tip[0] - sole[0]) < Math.abs(m.tip[0] - sole[0]) ? f : m));
+  const ox = 470 + sole[0] - fl.tip[0], yEnd = 1980 + sole[1] + 10 - fl.tip[1];
+  const oy = lerp(2420, yEnd, E((t - 34.50) / 0.6));
+  const H = hAt(ox, oy, t);
   logSurface({ id: "floor", a: [0, g.floorY], b: [1080, g.floorY] });
   const S = settle(C, { t, fire: 0.85, hand: 1, handAt: homeOf(C, H.flameRow) });
   return S.back + S.mid + H.light + g.draw() + H.back + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(13);
