@@ -105,7 +105,7 @@ export function stairs(A, o = {}) {
       const par = S === lead ? 0 : 1, sd = sdOf(S);
       let tr;
       if (closing) {   // the foot left on tread N-1 steps beside the other one
-        const rear = (N - 1) % 2 === par ? "up" : "stay";   // the foot that swung last stays on N
+        const rear = (N - 1) % 2 === par ? "stay" : "up";   // the foot that swung last (step N-1, parity par) stays on N
         if (rear === "stay") tr = { ball: [sd * g, h(N), c(N) + (S === lead ? 0.0 : 0.06)], pitch: 0, planted: true, on: N };
         else { const q = swing(N - 1, N, s); tr = { ball: [sd * g, q[1], q[0] + 0.06 * ease(clamp((s - 0.5) / 0.5))], pitch: q[2], planted: s <= 0.04 || s >= 0.96, on: s < 0.5 ? N - 1 : N }; if (s >= 0.96) tr.ball[1] = h(N); }
       } else if (i % 2 === par) {
@@ -121,7 +121,7 @@ export function stairs(A, o = {}) {
     if (closing) p.root = [0, standY(P) - drop + h(N), c(N) - bz];   // settled over the top tread
     const ank = (S) => { const f = feet[S], F0 = F, pr = (f.pitch ?? 0) * D2R; return [f.ball[0], f.ball[1] + P.ankle * Math.cos(pr) + 0.47 * F0 * Math.sin(pr) * 0, f.ball[2] - 0.47 * F0 * Math.cos(pr)]; };
     fitRoot(P, p, 0.96, ank);
-    p.pitch = lean * ft; p.legPoles = undefined;
+    p.pitch = lean * ft; p.legPoles = { L: [0.15, 0.6, 1], R: [-0.15, 0.6, 1] };   // knees bend forward-UP: the kit pole [0.2, -0.4, 1] lines up with a high swing ankle and flips the knee (LEG_POP)
     const swg = (run_ ? 22 : 14) * Math.cos(Math.PI * tc) * ft, Tt = torso(p, P);
     p.hands = { L: { ...armFK(P, Tt.sL, 1, lead === "R" ? -swg : swg, run_ ? 70 : 24), pose: "open" }, R: { ...armFK(P, Tt.sR, -1, lead === "R" ? swg : -swg, run_ ? 70 : 24), pose: "open" } };
     p.cloth = { run: 0, kneel: 0, sit: 0 };
