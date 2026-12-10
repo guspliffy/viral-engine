@@ -42,3 +42,6 @@
   Opaque roadLit pools make A-WALL / A-BLADES the brightest views. Shot 16 A-SHADOW set-only luminance 17.4 (people + shadow add little): lift in the slice with the L3 road wash.
 - Props (cc59ed2): pole / vending / dagashi take st.yaw (+ st.side); crossarm stub within 35 deg of 90. Box (3cc6ddf): BOX colours literal constants.
 - Home (cb33994): warm cells 54-70 % luminance (above the 32-38 target: accepted as the relief beat, the people must still read on it).
+## Slices (wave 1)
+- p1c: A-BACK she7 head 524,945 (k 19); A-FRONT girl8 head 773,876, woman head 360,925. candyCheek draws only at k >= 120.
+  Stock expr.look is horizontal only (no look down). out/legend-kuchisake/vo must hold words.json too (copied 13:52 UTC).
