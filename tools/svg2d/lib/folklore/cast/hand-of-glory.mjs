@@ -32,7 +32,7 @@
 //   id               prefix for the clip-path ids when two Hands share a frame at the same x, y, L
 // returns { back, front, light, svg, grip: [x, y], tips: { index, middle, ring, little, thumb }, flames: [{ finger, root, tip, h }],
 //   flameRow: [x, y] (centre of the fire = centre of the light), level (0..1 light), rot, base (table: y of the wood), box: [x0, y0, x1, y1] }
-// handLight({ at, k, level: 1, blaze: 0, gutter: 0, t, seed })   the three hard 12-corner blobs alone (screen blend), DESIGN 1.5
+// handLight({ at, k, level: 1, blaze: 0, gutter: 0, t, seed })   the three 12-corner blobs alone, feathered (screen blend), DESIGN 1.5 + FIX-1
 // gloryRim(figureSvg, { id, at: [x, y] of the figure (head), from: H.flameRow, k, level: H.level, reach: 1.0 * k })
 //   -> the figure with a 0.02 hh rim #f6f0b8 on the contour that faces the Hand (unchanged outside the outer blob)
 // gloryFace({ id, head: [x, y], k, from: H.flameRow, level: H.level, within: 0.8 (hh, + 0.5 hh of head), rx: 0.36, ry: 0.44 })
@@ -176,12 +176,16 @@ function scallop(c, r, bumps, ph) {
 }
 const blob12 = (c, r, seed, b, wob) => "M" + Array.from({ length: 12 }, (_, i) => { const rr = r * (1 + 0.08 * (hash(seed, i, 5) - 0.5)) * (1 + wob * 2 * (hash(seed, 99, b) - 0.5)), a = (i + 0.5 * hash(seed, i, 9)) * (TAU / 12); return pt([c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)]); }).join(" L") + " Z";
 
-// the light the Hand throws (DESIGN 1.5): 3 hard 12-corner blobs, screen blend; radii at k 600 = 200 / 420 / 600 px (outer 760 -> 600 at 10 %, Fable check 10)
+// the light the Hand throws (DESIGN 1.5): 3 12-corner blobs, screen blend; radii at k 600 = 200 / 420 / 600 px (outer 760 -> 600, Fable check 10).
+// FIX-1 (board check): on whole frames the hard blob edges stood as a grey polygon haze, so every blob is filled with a radial falloff that
+// reaches 0 inside its outline (no polygon edge left) and the outer two rings carry half their alpha (0.05 / 0.11); the inner glow keeps its
+// alpha and size, solid to 70 % of its radius.
 export function handLight(o = {}) {
   const at = o.at ?? [0, 0], k = o.k ?? 600, lv = clamp(o.level ?? 1), bz = clamp(o.blaze ?? 0), gut = clamp(o.gutter ?? 0), seed = o.seed ?? 7, b = Math.floor(((o.t ?? 0) * 30) / 4);
   if (lv <= 0.01) return "";
   const col = mix(C.gloryHalo, C.blaze, bz), sc = (k / 600) * lerp(1, 1.8, bz) * (1 - 0.15 * gut) * lerp(0.55, 1, lv), op = lv * (1 - 0.3 * gut);
-  return `<g style="mix-blend-mode:screen">` + [[600, 0.10, 0.03, 3], [420, 0.22, 0.04, 2], [200, lerp(0.4, 0.7, bz), 0.05, 1]].map(([r, a, wob, s]) => fillP(blob12(at, r * sc, seed + s, b, wob), col, a * op)).join("") + `</g>`;
+  return `<g style="mix-blend-mode:screen">` + [[600, 0.05, 0.03, 3, 0.3], [420, 0.11, 0.04, 2, 0.3], [200, lerp(0.4, 0.7, bz), 0.05, 1, 0.7]].map(([r, a, wob, s, solid]) => { const gid = `hl${Math.round(at[0])}_${Math.round(at[1])}_${Math.round(r * sc)}_${s}${col.slice(1)}`, st = (u, v) => `<stop offset="${n(lerp(solid, 1, u) * 100) / 100}" stop-color="${col}" stop-opacity="${v}"/>`;
+    return `<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${n(at[0])}" cy="${n(at[1])}" r="${n(0.9 * r * sc)}">${st(0, 1)}${st(0.35, 0.62)}${st(0.65, 0.24)}${st(0.85, 0.07)}${st(1, 0)}</radialGradient>` + fillP(blob12(at, r * sc, seed + s, b, wob), `url(#${gid})`, a * op); }).join("") + `</g>`;
 }
 export function gloryRim(svg, o = {}) {
   const k = o.k ?? 210, at = o.at ?? [0, 0], from = o.from ?? [0, 0], lv = clamp(o.level ?? 1), dx = from[0] - at[0], dy = from[1] - at[1], d = Math.hypot(dx, dy) || 1;
