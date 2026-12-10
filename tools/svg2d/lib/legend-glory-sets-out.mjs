@@ -289,7 +289,7 @@ export function moor(LK, C, o = {}) {
   const hc = (x, y, r, sd) => { if (Math.abs(x - tx(y)) < tw(y) + r * 0.7) return; H.push([x, y, r]); obj.push({ y, svg: heather(M, x, y, r, sd, { rim: rimC }) }); };
   for (let i = 0; i < 14; i++) hc(-300 + i * 150 + hash(i) * 70, 1175 + hash(i + 3) * 70, 26 + hash(i + 9) * 16, 400 + i);
   for (let i = 0; i < 12; i++) hc(-250 + i * 200 + hash(i * 2) * 90, 1300 + hash(i + 11) * 200, 80 + hash(i + 5) * 60, 430 + i);
-  for (const [x, y, r] of [[60, 1790, 130], [980, 1860, 140], [330, 2010, 150], [790, 1700, 110], [-110, 1620, 120]]) hc(x, y, r, 460 + (x | 0) % 17);
+  for (const [x, y, r] of [[60, 1790, 130], [980, 1860, 140], [330, 2010, 150], [790, 1700, 110], [-110, 1620, 120], [200, 1630, 100], [900, 1620, 95], [150, 1520, 82], [1010, 1540, 88], [760, 1960, 120]]) hc(x, y, r, 460 + (x | 0) % 17);
   // wall: 3 courses + upright copestones (hand-placed pattern); two segments around the gap
   let wall = "";
   const seg = (x0, x1, sd) => {
@@ -313,9 +313,9 @@ export function moor(LK, C, o = {}) {
   for (const f of o.figs ?? []) obj.push(f);
   obj.sort((a, b) => a.y - b.y);
   const A = { moon: [720, 420], moonR: 170, horizon: HOR, wall: { y: WALL, top: 1226, gap: GAP }, track: tx, trackW: tw, milestone: [860, 1470], gorse: [140, 1440], post: { x: PX, ground: 1500, top: 880, sign: [PX + 146, 1070] },
-    slots: [{ x: 330, y: 1440, k: 80 }, { x: 480, y: 1330, k: 62 }, { x: 660, y: 1390, k: 70 }, { x: 840, y: 1500, k: 95 }, { x: 990, y: 1310, k: 58 }],
+    slots: [{ x: 250, y: 1440, k: 80 }, { x: 450, y: 1330, k: 62 }, { x: 640, y: 1390, k: 70 }, { x: 840, y: 1500, k: 95 }, { x: 1010, y: 1310, k: 58 }],
     lanterns: [[330, 1560], [560, 1520], [790, 1590]], thief: [540, 1600], heather: H };
-  let lt = lightBlobs(...toScreen(C, [720, 420], 0.6), [520, 330].map((r) => r * C.z ** 0.6), M.moonHalo, [0.18, 0.25], 601, 1) + lightBlobs(...toScreen(C, [560, 1560]), [900, 560].map((r) => r * C.z), M.moonHalo, [0.035 * lift, 0.045 * lift], 602, 0.38);
+  let lt = lightBlobs(...toScreen(C, [720, 420], 0.6), [520, 330].map((r) => r * C.z ** 0.6), M.moonHalo, [0.1, 0.16], 601, 1) + lightBlobs(...toScreen(C, [560, 1560]), [900, 560].map((r) => r * C.z), M.moonHalo, [0.035 * lift, 0.045 * lift], 602, 0.38);
   if (light === "LANTERN") for (const [i, p] of (o.lanterns ?? A.lanterns).entries()) lt += lightBlobs(...toScreen(C, p), [260, 140, 60].map((r) => r * C.z), M.lantern, [0.12, 0.18, 0.3], 610 + i, 0.6);
   const tangle = o.tangle ? [[40, 1880, 120, 650], [1010, 1860, 130, 651]].map(([x, y, r, sd]) => heather(M, x, y, r, sd, { rim: rimC })).join("") : "";
   return { back: layer(C, 0.6, sky), mid: layer(C, 1, g + obj.map((q) => q.svg).join("") + (o.extra ?? "")), front: tangle ? layer(C, 1, tangle) : "", light: lt, A };
@@ -350,7 +350,7 @@ export function innOutside(LK, C, o = {}) {
   const figs = sortFigs(o.figs).map((f) => f.svg).join("");
   const A = { window: [wx, wy], paneBox: pb, door: [dx, GY], casements: [[640, 1330], [880, 1330]], sign: [SX, 1036], ground: GY, chimney: [160, 80],
     slots: [{ x: 160, y: 1600, k: 100 }, { x: 360, y: 1680, k: 108 }, { x: 560, y: 1580, k: 96 }, { x: 760, y: 1690, k: 110 }, { x: 950, y: 1610, k: 100 }] };
-  let lt = lightBlobs(...toScreen(C, [1000, 120], 0.6), [520, 330].map((r) => r * C.z), M.moonHalo, [0.14 * lift, 0.2 * lift], 801, 1) + lightBlobs(...toScreen(C, [540, 1700]), [900, 560].map((r) => r * C.z), M.moonHalo, [0.07 * lift, 0.09 * lift], 802, 0.38);
+  let lt = lightBlobs(...toScreen(C, [1000, 120], 0.6), [520, 330].map((r) => r * C.z), M.moonHalo, [0.08 * lift, 0.13 * lift], 801, 1) + lightBlobs(...toScreen(C, [540, 1700]), [900, 560].map((r) => r * C.z), M.moonHalo, [0.07 * lift, 0.09 * lift], 802, 0.38);
   if (light === "MUZZLE" && shot <= 6) { const f = shot < 2 ? 1 : 0.5 ** (shot - 1); lt += lightBlobs(...toScreen(C, [wx, wy]), [950, 560, 280].map((r) => r * C.z), M.muzzle, [0.35 * f, 0.45 * f, 0.6 * f], 803, 1); lt += lightBlobs(...toScreen(C, [wx, wy]), [280].map((r) => r * C.z), M.muzzleHot, [0.4 * f], 804, 1); }
   return { back: layer(C, 0.6, sky), mid: layer(C, 1, m + roof + chim + smoke + win + low + sign + yard + figs + (o.extra ?? "")), front: "", light: lt, A };
 }
@@ -363,20 +363,20 @@ export function farmhouse(LK, C, o = {}) {
   let ex = "";
   [[60, 1500, 90], [-120, 1650, 110], [1010, 1480, 80], [1180, 1610, 100], [1330, 1420, 60], [-280, 1450, 70], [250, 1880, 130], [880, 1900, 120]].forEach(([x, y, r], i) => { ex += heather(M, x, y, r, 910 + i, { rim: null }); });
   const S2 = SETS.houseOutside(LK, C, { window: o.window ?? 1, t, moon: true, extra: ex });
-  let lt = S2.light + lightBlobs(...toScreen(C, [820, 360], 0.5), [520, 330].map((r) => r * C.z ** 0.5), M.moonHalo, [0.1 * lift, 0.14 * lift], 901, 1) + `<rect width="${W}" height="${H}" fill="${M.moonHalo}" opacity="${r1(0.11 * lift * 100) / 100}" style="mix-blend-mode:screen"/>`;
+  let lt = S2.light + lightBlobs(...toScreen(C, [820, 360], 0.5), [520, 330].map((r) => r * C.z ** 0.5), M.moonHalo, [0.07 * lift, 0.1 * lift], 901, 1) + `<rect width="${W}" height="${H}" fill="${M.moonHalo}" opacity="${r1(0.15 * lift * 100) / 100}" style="mix-blend-mode:screen"/>`;
   if (glow > 0) far.forEach((p, i) => { lt += lightBlobs(...toScreen(C, p), [70, 35].map((r) => r * C.z), M.glory, [0.15 * glow, 0.25 * glow], 920 + i, 0.5); });
-  if (o.black) return { back: `<rect width="${W}" height="${H}" fill="#000"/>`, mid: "", front: "", light: glow > 0 ? far.map((p, i) => lightBlobs(...toScreen(C, p), [70, 35].map((r) => r * C.z), M.glory, [0.3 * glow, 0.5 * glow], 920 + i, 0.5)).join("") : "", A: { ...S.A, far } };
-  return { back: S2.back + ground, mid: S2.mid, front: "", light: lt, A: { ...S2.A, far } };
+  if (o.black) return { back: `<rect width="${W}" height="${H}" fill="#000"/>`, mid: "", front: "", light: glow > 0 ? far.map((p, i) => lightBlobs(...toScreen(C, p), [70, 35].map((r) => r * C.z), M.glory, [0.55 * glow, 0.85 * glow], 920 + i, 0.5)).join("") : "", A: { ...S.A, far } };
+  return { back: `<rect x="-3000" y="-3000" width="7000" height="6000" fill="${M.sky}"/>` + S2.back + ground, mid: S2.mid, front: "", light: lt, A: { ...S2.A, far } };
 }
 
 // ================= 4. gibbet (dawn crossroads, 29 / 29b) =================
 export function gibbet(LK, C, o = {}) {
   const M = Mx(LK.M), t = o.t ?? 0, rim = o.rim !== false, rimC = M.dawnLow, HOR = 1240;
-  let sky = dawnSky(M, 1000, 1) + dawnHills(M, 1050, HOR);
+  let sky = dawnSky(M, 1000, 1) + `<ellipse cx="540" cy="1180" rx="900" ry="170" fill="${M.dawnLow}" opacity=".35"/><ellipse cx="540" cy="1190" rx="520" ry="90" fill="#ffffff" opacity=".12"/>` + dawnHills(M, 1050, HOR);
   const gcol = mix(M.heath, M.mist, 0.2), gt = mix(M.heath, M.mist, 0.08);
   let g = flat([[-900, 1320], [-300, 1300], [300, 1278], [560, 1272], [900, 1290], [1400, 1316], [1980, 1330], [1980, 2800], [-900, 2800]], gcol, gt, 1060, { ink: 0, per: 110, wob: 5, dabs: 110, dl: 44, dw: 5 });
   g += `<g opacity=".45">${dabs([-900, 1300, 1980, 2300], 100, 1061, [M.heathL, M.heath, M.bloom], 34, 4, 0.4)}</g>`;
-  const road = (x0, y0, x1, y1, sd) => { const a = [], b = []; for (let i = 0; i <= 12; i++) { const u = i / 12, y = lerp(y0, y1, u), x = lerp(x0, x1, u), w = 8 + 300 * ((y - 1280) / 640) * (1 + (u === 0 ? 0 : 0)); a.push([x - w + (hash(sd + i) - 0.5) * 8, y]); b.push([x + w + (hash(sd + i + 20) - 0.5) * 8, y]); } return flat([...a, ...b.reverse()], mix(M.track, M.mist, 0.28), mix(M.track, M.heath, 0.3), sd, { ink: 0, wob: 2, per: 60, dabs: 40, dl: 34 }); };
+  const road = (x0, y0, x1, y1, sd) => { const a = [], b = []; for (let i = 0; i <= 12; i++) { const u = i / 12, y = lerp(y0, y1, u), x = lerp(x0, x1, u), w = 8 + 300 * ((y - 1280) / 640) * (1 + (u === 0 ? 0 : 0)); a.push([x - w + (hash(sd + i) - 0.5) * 8, y]); b.push([x + w + (hash(sd + i + 20) - 0.5) * 8, y]); } return flat([...a, ...b.reverse()], mix(M.track, M.dawnLow, 0.5), mix(M.track, M.dawnLow, 0.25), sd, { ink: 0, wob: 2, per: 60, dabs: 40, dl: 34 }); };
   g += road(900, 1290, -120, 1920, 1070) + road(230, 1295, 1236, 1920, 1071);
   g += `<g opacity=".5">${dabs([380, 1380, 740, 1560], 30, 1072, [M.stoneT, M.mist], 26, 5, 0.5)}</g>`;
   const obj = [];
@@ -391,23 +391,23 @@ export function gibbet(LK, C, o = {}) {
   gib += flat([[PXc - PW / 2 - 34, 262], [1560, 252], [1560, 384], [PXc - PW / 2 - 34, 380]], gb, gl, 1122, { ink: 2.4, wob: 1.5, dabs: 16, dl: 90, dw: 4 });
   const rc = mix(M.bread, RAG, 0.45), rd = mix(rc, "#000000", 0.4); const coil = (x, y, w, rows, sd) => Array.from({ length: rows }, (_, i) => `<path d="M${x - w / 2},${y + i * 22}Q${x},${y + i * 22 + 18} ${x + w / 2},${y + i * 22 - 4}" stroke="${rc}" stroke-width="15" fill="none" stroke-linecap="round"/>` + Array.from({ length: 9 }, (_, j) => `<path d="M${r1(x - w / 2 + 8 + j * (w - 16) / 8)},${y + i * 22 - 8 + (j % 2) * 3}l4,15" stroke="${rd}" stroke-width="2.6" stroke-linecap="round"/>`).join("")).join("");
   gib += coil(PXc, 372, PW + 26, 3, 1) + coil(PXc, 800, PW + 24, 2, 2) + `<circle cx="${PXc + 8}" cy="520" r="6" fill="${M.iron}"/><circle cx="${PXc + 140}" cy="318" r="6" fill="${M.iron}"/><circle cx="${PXc + 300}" cy="318" r="6" fill="${M.iron}"/>`;
-  if (rim) gib += `<path d="M${PXc - PW / 2 - 2},${GY}L${PXc - PW / 2 + 4},${TOP + 20}M${PXc - PW / 2 - 30},264L1560,254" stroke="${rimC}" stroke-width="3.5" fill="none" opacity=".7" stroke-linecap="round"/>`;
+  if (rim) gib += `<path d="M${PXc - PW / 2 - 30},264L1560,254" stroke="${rimC}" stroke-width="3.5" fill="none" opacity=".7" stroke-linecap="round"/>`;
   gib = flat(ring(PXc, GY + 6, 110, 1125, 0.15, 10, 0.22), M.stone, M.stoneT, 1126, { ink: 1.6 }) + gib;
   obj.push({ y: GY, svg: gib });
   const cr = o.crow === null ? null : { pose: "perch", x: 810, y: 262, ...(o.crow ?? {}) };
   if (cr) obj.push({ y: 1700, svg: crow(cr.x, cr.y, cr.size ?? 150, cr.pose, cr.dir ?? 1, {}) });
-  if (o.watcher !== false) obj.push({ y: 1500, svg: gang(1, "stand", 380, 1500, 70, { col: rimC, side: 1, w: 3 }) });
+  if (o.watcher !== false) obj.push({ y: 1500, svg: gang(1, "stand", 880, 1480, 70, { col: rimC, side: 1, w: 3 }) });
   for (const f of o.figs ?? []) obj.push(f);
   obj.sort((a, b) => a.y - b.y);
-  const A = { post: { x: PXc, ground: GY, top: TOP, w: PW }, beam: { y0: 262, y1: 384, x1: 1560 }, sign: { x: 250 }, crow: [810, 262], watcher: [380, 1500, 70], cross: [560, 1480], horizon: HOR };
-  const lt = lightBlobs(...toScreen(C, [540, 1230], 0.6), [900, 520].map((r) => r * C.z ** 0.6), M.dawnLow, [0.16, 0.22], 1130, 0.32) + mistBands(M, C, [1500, 1565, 1640], t);
+  const A = { post: { x: PXc, ground: GY, top: TOP, w: PW }, beam: { y0: 262, y1: 384, x1: 1560 }, sign: { x: 250 }, crow: [810, 262], watcher: [880, 1480, 70], cross: [560, 1480], horizon: HOR };
+  const lt = mistBands(M, C, [1470, 1540, 1760], t, 0.6);
   return { back: layer(C, 0.6, sky), mid: layer(C, 1, g + obj.map((q) => q.svg).join("") + (o.extra ?? "")), front: "", light: lt, A };
 }
 
 // ================= 5. arm (shot 30) =================
 export function arm(LK, C, o = {}) {
   const M = Mx(LK.M), t = o.t ?? 0, hide = o.hide ?? 1, HOR = 1290, rimC = M.dawnLow, CX = 540;
-  let sky = dawnSky(M, 1200, 1) + dawnHills(M, 1250, HOR);
+  let sky = dawnSky(M, 1200, 1) + `<ellipse cx="540" cy="1240" rx="900" ry="170" fill="${M.dawnLow}" opacity=".35"/>` + dawnHills(M, 1250, HOR);
   const gcol = mix(M.heath, M.mist, 0.3);
   let g = flat([[-900, 1500], [-200, 1460], [600, 1490], [1300, 1450], [1980, 1480], [1980, 2800], [-900, 2800]], gcol, mix(M.heath, M.mist, 0.14), 1260, { ink: 0, per: 110, wob: 5, dabs: 70, dl: 40 });
   g += flat([[-900, 1600], [-100, 1580], [800, 1620], [1980, 1585], [1980, 2800], [-900, 2800]], mix(M.mist, M.heath, 0.4), mix(M.mist, M.heath, 0.55), 1261, { ink: 0, per: 100, wob: 4 });
@@ -425,7 +425,7 @@ export function arm(LK, C, o = {}) {
   let w = gang(1, "stand", wxp, wyp, 26, { col: rimC, side: 1, w: 2 });
   const mx = 300 + t * 6, mband = flat([[mx - 700, 1690], [mx + 100, 1680], [mx + 800, 1700], [mx + 800, 1830], [mx, 1840], [mx - 700, 1820]], mix(M.mist, M.dawnLow, 0.2), M.mist, 1280, { ink: 0, wob: 6, per: 90, pa: 0.12 }).replace(/<path d="([^"]+)" fill="([^"]+)"\/>/, `<path d="$1" fill="$2" opacity="${r1(0.97 * hide * 100) / 100}"/>`);
   const A = { cuff: [CX, 1150], sleeveTop: -400, rag: { x0: 395, x1: 685, y0: 1090, y1: 1400 }, watcher: [wxp, wyp, 26], horizon: HOR };
-  const lt = lightBlobs(...toScreen(C, [540, 1280], 0.6), [900, 520].map((r) => r * C.z ** 0.6), M.dawnLow, [0.16, 0.22], 1281, 0.32) + mistBands(M, C, [1500, 1640, 1780], t);
+  const lt = mistBands(M, C, [1500, 1640, 1780], t, 0.6);
   return { back: layer(C, 0.6, sky), mid: layer(C, 1, g + w + mband + a + (o.extra ?? "")), front: "", light: lt, A };
 }
 
