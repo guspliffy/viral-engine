@@ -7,7 +7,7 @@
 import * as RS from "../../../../tools/svg2d/lib/legend-rawhead-sets.mjs";
 import * as RA from "../../../../tools/svg2d/lib/legend-rawhead-arm.mjs";
 import { LK, threatOf, LT, pools } from "../../../../tools/svg2d/lib/legend-rawhead-look.mjs";
-import { candleBrass, flameLean } from "../../../../tools/svg2d/lib/legend-rawhead-props.mjs";
+import { candleBrass, flameLean, LAST } from "../../../../tools/svg2d/lib/legend-rawhead-props.mjs";
 import { granny, drawPerson } from "../../../../tools/svg2d/lib/legend-rawhead-people.mjs";
 import { armTo, PRESET } from "../../../../tools/svg2d/lib/legend-rawhead-actions.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
@@ -92,7 +92,8 @@ function draw24c(t, X) {
   pose.head = { yaw: headYaw - GY, nod: lerp(12, 15, g), tilt: 0 };
   pose.expr = { state: "fear", talk: 0, look, up, blink };
   const A = { ...at, yaw: GY, on: undefined };
-  let s = LK.defs() + r.back;
+  let s = LK.defs() + r.back + r.front;   // r.front first: the stair fronts are behind her in this close view (they sliced the face)
+  s += pools(LK, c, t, [{ light: "candleGran", plan: [G7[0] - 8, G7[1] - 14, G7[2] + 100], k: 1, r: 45, core: 18 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);   // under her, not over her face
   const hp = gripOf({ pose, Y: GY }, at, "R", "hold");
   s += drawPerson(GR, pose, A);
   const R = GR.fig.solve(pose, A);
@@ -100,8 +101,9 @@ function draw24c(t, X) {
   const u1 = Math.max(0, u - 1 / 30), at1 = atG(u1 + T24C), st1 = ARM_R.at(u1), hp1 = gripOf({ pose: st1.pose, Y: GY }, at1, "R", "hold");
   const vx = (hp.grip[0] - hp1.grip[0]) * 30;
   s += candleBrass({ id: "brass", k: at.k / HH_G, t, state: "lean", leanDeg: flameLean(vx), lit: LT.level("candleGran", t), hand: hp, by: "gran.R", turn: false });
-  s += r.front;
-  s += pools(LK, c, t, [{ light: "candleGran", plan: [G7[0] - 8, G7[1] - 14, G7[2] + 100], k: 1, r: 80, core: 30 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
+  // the key: the candle under-lights her face from below-left (a soft warm radial over the figure, strongest on the chin and cheeks)
+  const fl = LAST.brass?.flame ?? [100, 700], lit = LT.level("candleGran", t), gid = "p3c24c", gr = 0.34 * lit;
+  s += `<defs><radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${fl[0] + 60}" cy="${fl[1] - 40}" r="520"><stop offset="0" stop-color="${LK.M.glowCandle}" stop-opacity="${gr.toFixed(3)}"/><stop offset="0.55" stop-color="${LK.M.glowCandle}" stop-opacity="${(gr * 0.35).toFixed(3)}"/><stop offset="1" stop-color="${LK.M.glowCandle}" stop-opacity="0"/></radialGradient></defs><rect x="0" y="640" width="1080" height="1280" fill="url(#${gid})"/>`;
   return s + finish(24);
 }
 
