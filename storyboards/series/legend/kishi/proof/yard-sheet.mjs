@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("/opt/node-tools/node_modules/playwright")); }
 const dir = new URL("./", import.meta.url).pathname;
 const CFG = { "Y-BEHIND": [1, 1], "Y-FACE": [1, 1], "Y-GIRL": [1, 1], "Y-DOOR": [1, 1], "Y-INSERT": [1, 1], "Y-TWO": [1, 0.8], "Y-LOW": [1, 0.4], "G-BACK": [1, 0.4], "G-OUT": [1, 0, true],
-  "Y-BETWEEN": [3, 0], "Y-FACE3": [3, 0], "Y-HANDS": [3, 0], "Y-GIRL3": [3, 0], "Y-BEADS": [3, 0, false, 0.5], "Y-BEHIND3": [3, 0], "Y-RUN": [3, 0], "R-CRACKWIDE": [1, 0], "R-CRACKTELE": [3, 0] };
+  "Y-BETWEEN": [3, 0], "Y-FACE3": [3, 0], "Y-HANDS": [3, 0], "Y-GIRL3": [3, 0], "Y-BEADS": [3, 0, false, 0.5], "Y-BEHIND3": [3, 0], "Y-RUN": [3, 0], "R-CRACKWIDE": [1, 0], "R-CRACKTELE": [3, 0, true] };
 const names = process.argv[2] ? process.argv[2].split(",") : Object.keys(CFG);
 const browser = await chromium.launch(), pg = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 const stats = []; const anchors = {}, cells = [];

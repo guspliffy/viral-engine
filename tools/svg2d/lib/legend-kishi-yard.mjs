@@ -37,7 +37,7 @@ const FIREP = [PL.FIRE_YARD.x, PL.FIRE_YARD.y];
 const pathX = (y) => { const P = PL.PATH; for (let i = 0; i < P.length - 1; i++) if (y <= P[i + 1][1]) return lerp(P[i][0], P[i + 1][0], clamp((y - P[i][1]) / (P[i + 1][1] - P[i][1]))); return P[P.length - 1][0]; };
 
 // ---------------------------------------------------------------- per-call state (module level; yard() sets it, nothing reads a clock)
-let CAM, T0, NIGHT, FIRE, EMB, MH, RIGHT, ITEMS, MISSING, SEED, VNAME = "";
+let CAM, T0, NIGHT, FIRE, EMB, MH, RIGHT, ITEMS, MISSING, SEED, VNAME = "", MARKS = [];
 const BIG6 = () => ["Y-BEHIND", "Y-GIRL", "Y-GIRL3", "G-OUT"].includes(VNAME);   // views where fence sticks / posts / millet never drop under 6 px
 const mSide = () => (RIGHT[0] * MH[0] + RIGHT[1] * MH[1] > 0 ? 1 : -1);
 const P3 = (x, y, h = 0) => KW.at(x, y, h);
@@ -60,6 +60,8 @@ const add = (z, svg, o = {}) => { if (svg) ITEMS.push({ z, svg, ...o }); };
 const prop = (kind, x, y, h = 0, st = {}, o = {}) => {                  // an upright prop from the props lib at plan (x, y), ground contact point
   if (!PROPS || !PROPS.prop || (PROPS.PROP_KINDS && !PROPS.PROP_KINDS.includes(kind))) { if (!MISSING.includes(kind)) MISSING.push(kind); return; }
   const q = pj(x, y, h), z = dep(x, y, h); if (z < 30 || !onScr(q, 400)) return;
+  { const R = { stool: 24, stool2: 24, honeyGourd: 22, henBasket: 34, mortar: 22, pestle: 8, pot: 30, smallPot: 16, broom: 10, threeStones: 34, blackPot: 26 }[kind] ?? 18, rx = R * q.s, ry = rx * 0.38; MARKS.push([q.x, q.y]);
+    add(z + (o.dz ?? 0) + 4, `<path d="${blob(ellp(q.x + rx * 0.12, q.y + ry * 0.15, rx * 1.1, ry, x * 7 + y, 12, 0.12))}" fill="${M.yardShadow}" opacity=".45"/>`); }
   add(z + (o.dz ?? 0), PROPS.prop(kind, q.x, q.y, q.s, { seed: SEED, ...st }, T0));
 };
 
@@ -186,19 +188,34 @@ function ground(t) {
   const pp = gpoly(L.concat(Rr.reverse())); if (pp.length > 2) s += `<path d="${blob(pp, 0.3)}" fill="${M.path}" opacity=".45"/>`;
   // moonlit pale patch on the slope + packed ring under the eave
   for (const [rx, ry, a] of [[330, 170, 0.15], [210, 100, 0.15]]) { const q = gpath(ellp(40, 860, rx, ry, rx, 18, 0.06).map((p) => [p[0], p[1]])); if (q) s += `<path d="${q}" fill="${M.path}" opacity="${a}"/>`; }
-  const dp = gpath(circ(0, 0, 300, 40, 9, 0.02)); if (dp) s += `<path d="${dp}" fill="${M.yardShadow}" opacity=".5"/>`;
+  for (let k = 0; k < 6; k++) { const a0 = k * 60 + 6 + jit(k + 90, 6), a1 = a0 + 34 + 10 * hash(k + 95), O = [], I = [];       // the drip ring: 6 wobbling arcs, .25
+    for (let j = 0; j <= 8; j++) { const a = dr(lerp(a0, a1, j / 8)), rr = 300 + 9 * Math.sin(j * 1.3 + k * 2) + jit(k * 11 + j, 6), tw = 7 + 5 * Math.sin(j / 8 * Math.PI); O.push([Math.cos(a) * (rr + tw), Math.sin(a) * (rr + tw)]); I.push([Math.cos(a) * (rr - tw), Math.sin(a) * (rr - tw)]); }
+    const dp = gpath(O.concat(I.reverse())); if (dp) s += `<path d="${dp}" fill="${M.yardShadow}" opacity=".25"/>`; }
   // fire-pool earth stays warm
   const fl = FL(); if (fl > 0.02) for (const [r, a] of [[140, 0.2], [90, 0.28], [50, 0.38]]) { const q = gpath(circ(FIREP[0], FIREP[1], r, 20, r, 0.05)); if (q) s += `<path d="${q}" fill="${M.yardLit}" opacity="${n(a * fl)}"/>`; }
   // ash ring r 45 + sticks fanned like a star
   { const q = gpath(circ(FIREP[0], FIREP[1], 45, 18, 21, 0.08), 0.5); if (q) s += `<path d="${q}" fill="${mix(M.yardShadow, M.stone, 0.45)}" opacity=".85"/>`;
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.3, p0 = pj(FIREP[0] + Math.cos(a) * 8, FIREP[1] + Math.sin(a) * 8, 2), p1 = pj(FIREP[0] + Math.cos(a) * 52, FIREP[1] + Math.sin(a) * 52, 2); if (p0.s > 0) s += `<path d="M${n(p0.x)},${n(p0.y)} L${n(p1.x)},${n(p1.y)}" stroke="${M.woodT}" stroke-width="${n(Math.max(2, 4 * p0.s))}" stroke-linecap="round"/>`; } }
-  // seeded broom arcs (fans round the house and the fire) + dabs
-  for (let i = 0; i < 120; i++) {
-    const fan = i % 3 === 0, cx = fan ? FIREP[0] : 0, cy = fan ? FIREP[1] : 0, r = fan ? 60 + 190 * hash(i + 5) : 300 + 350 * hash(i + 5), a0 = hash(i + 9) * 360, sp_ = 12 + 22 * hash(i + 11), pts = [];
-    for (let j = 0; j <= 6; j++) { const a = dr(a0 + sp_ * j / 6 * (fan ? 2 : 1)), x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); pts.push(CAM.project(P3(x, y, 0.4))); }
-    if (pts.some((p, j) => dep(cx + r * Math.cos(dr(a0)), cy + r * Math.sin(dr(a0)), 0) < 40) || !onScr(pts[3], 100)) continue;
-    s += `<path d="M${pts.map((p) => `${n(p.x)},${n(p.y)}`).join(" L")}" fill="none" stroke="${i % 2 ? mix(M.yard, M.path, 0.45) : M.yardT}" stroke-width="${n(clamp(3.2 * pts[3].s, 1.5, 9))}" stroke-linecap="round" opacity="${n(0.35 + 0.3 * hash(i + 15))}"/>`;
-  }
+  // broom fans (7-9 arcs each) round the house, the fire and the gap; arcs min 4 px at .5-.8
+  const fans = []; for (let i = 0; i < 12; i++) fans.push([0, 0, 300 + 340 * hash(i + 5), hash(i + 9) * 360, 24 + 16 * hash(i + 11), i]);
+  for (let i = 0; i < 6; i++) fans.push([FIREP[0], FIREP[1], 70 + 130 * hash(i + 55), hash(i + 59) * 360, 40 + 30 * hash(i + 61), i + 20]);
+  for (let i = 0; i < 4; i++) fans.push([0, 1000, 70 + 120 * hash(i + 75), 200 + 100 * hash(i + 79), 30 + 20 * hash(i + 81), i + 40]);
+  for (const [cx, cy, r0, a0, sp_, fi] of fans) { const na = 7 + Math.floor(3 * hash(fi + 300)), sd = (fi % 2) ? 1 : -1;
+    for (let k = 0; k < na; k++) { const r = r0 + k * 6.5, pts = [], aa0 = a0 + jit(fi * 9 + k, 5);
+      for (let j = 0; j <= 6; j++) { const a = dr(aa0 + sp_ * j / 6 * (0.75 + 0.25 * Math.sin(k))), x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); pts.push(CAM.project(P3(x, y, 0.4))); }
+      if (dep(cx + r * Math.cos(dr(aa0)), cy + r * Math.sin(dr(aa0)), 0) < 40 || !onScr(pts[3], 100)) continue;
+      MARKS.push([pts[3].x, pts[3].y]);
+      s += `<path d="M${pts.map((p) => `${n(p.x)},${n(p.y)}`).join(" L")}" fill="none" stroke="${(k + fi) % 2 ? mix(M.yard, M.path, 0.45) : M.yardT}" stroke-width="${n(clamp(3.2 * pts[3].s, 4, 9))}" stroke-linecap="round" opacity="${n(0.5 + 0.3 * hash(fi * 13 + k))}"/>`; } }
+  // pebbles 4-9 cm, 1 per 2 m2, with contact shadows
+  for (let gx = -1300; gx <= 1300; gx += 141) for (let gy = -500; gy <= 1700; gy += 141) { const i = (gx + 1500) * 7 + gy + 900, x = gx + jit(i, 62), y = gy + jit(i + 1, 62); if (Math.hypot(x, y) < PL.HOUSE.r + 25 || Math.hypot(x - FIREP[0], y - FIREP[1]) < 70) continue;
+    const q = CAM.project(P3(x, y, 0.5)); if (dep(x, y, 0) < 40 || !onScr(q, 40) || q.y > H * 0.97) continue; const rr = (4 + 5 * hash(i + 2)) * q.s, rx = Math.max(2, rr), ry = Math.max(1.4, rr * 0.62); MARKS.push([q.x, q.y]);
+    s += `<ellipse cx="${n(q.x + rx * 0.35)}" cy="${n(q.y + ry * 0.55)}" rx="${n(rx * 1.15)}" ry="${n(ry * 0.8)}" fill="${M.yardShadow}" opacity=".5"/><ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${hash(i + 3) > 0.5 ? mix(M.path, M.stone, 0.4) : mix(M.yard, M.stone, 0.5)}"/><ellipse cx="${n(q.x - rx * 0.25)}" cy="${n(q.y - ry * 0.3)}" rx="${n(rx * 0.45)}" ry="${n(ry * 0.35)}" fill="${M.kaolin}" opacity=".3"/>`; }
+  // 7 dry tufts on the fence-foot circle every 55 degrees from az 20 (not in the gap) + 2 at the wall foot
+  const tufts = []; for (let k = 0; k < 7; k++) { const a = dr(20 + 55 * k); tufts.push([650 * Math.cos(a), 350 + 650 * Math.sin(a), k]); } tufts.push([-200, 120, 7], [215, 90, 8]);
+  for (const [x, y, k] of tufts) { if (y > 940 && Math.abs(x) < PL.GAP.x1 + 20) continue; if (Object.values(PL.SPOTS).some((sp) => Array.isArray(sp) && Math.hypot(sp[0] - x, sp[1] - y) < 60)) continue;
+    const q = CAM.project(P3(x, y, 0)); if (dep(x, y, 0) < 40 || !onScr(q, 40) || q.y > H * 0.88) continue; MARKS.push([q.x, q.y]);
+    const nb = 5 + (k % 3), hh = (15 + 10 * hash(k + 130)) * q.s; s += `<ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(hh * 0.5)}" ry="${n(hh * 0.15)}" fill="${M.yardShadow}" opacity=".45"/>`;
+    for (let j = 0; j < nb; j++) { const f = (j - (nb - 1) / 2) / ((nb - 1) / 2), bl = hh * (0.75 + 0.35 * hash(k * 9 + j)); s += `<path d="M${n(q.x + f * hh * 0.08)},${n(q.y)} Q${n(q.x + f * hh * 0.25)},${n(q.y - bl * 0.6)} ${n(q.x + f * hh * 0.55)},${n(q.y - bl)}" fill="none" stroke="${j % 2 ? mix(M.thatch, M.path, 0.4) : mix(M.thatch, M.yardShadow, 0.3)}" stroke-width="${n(Math.max(1.5, 1.3 * q.s))}" stroke-linecap="round"/>`; } }
   for (let i = 0; i < 300; i++) { const x = jit(i * 3 + 1, 1300), y = -500 + 2200 * hash(i * 3 + 2), a = CAM.project(P3(x, y, 0.3)), b = CAM.project(P3(x + 22 + 20 * hash(i), y + jit(i + 4, 6), 0.3)); if (dep(x, y) < 40 || !onScr(a, 60)) continue;
     s += `<path d="M${n(a.x)},${n(a.y)} L${n(b.x)},${n(b.y)}" stroke="${hash(i + 7) > 0.5 ? M.yardT : mix(M.yard, M.path, 0.5)}" stroke-width="${n(clamp(4 * a.s, 1.5, 8))}" stroke-linecap="round" opacity=".4"/>`; }
   return s;
@@ -240,6 +257,7 @@ function fence() {
     add(zz, `<path d="${pd}" fill="none" stroke="${M.woodT}" stroke-width="${n(rw)}" stroke-linecap="round" opacity=".92"/><path d="${pd}" fill="none" stroke="${mix(M.woodT, M.moonPool, 0.3)}" stroke-width="${n(Math.max(1, rw * 0.25))}" transform="translate(0,${n(-rw * 0.25)})" opacity=".6"/>`); }
   // gateposts (forked tops): `fence` colour, 3 tone patches, 8-10 bark strokes, light only as a 4 px rim on the fire or moon side; herb bundle on the west post at h 140
   for (const px of GP.posts.x) { const z = dep(px, 998, 90), b = CAM.project(P3(px, 998, 0)), tp = CAM.project(P3(px, 998, GP.posts.h)); if (z < 40) continue; const w = Math.max(6, 12 * b.s);
+    add(z + 4, `<path d="${blob(ellp(b.x + 4 * b.s, b.y + 2 * b.s, 20 * b.s, 7 * b.s, px, 10, 0.12))}" fill="${M.yardShadow}" opacity=".45"/>`); MARKS.push([b.x, b.y]);
     const fq = pj(FIREP[0], FIREP[1], 0), rimS = FL() > 0.2 ? (fq.x > b.x ? 1 : -1) : mSide(), pc = fade(M.fence, z, 0.3), tone = [mix(pc, M.yardShadow, 0.4), pc, mix(pc, M.fenceLit, 0.25)];
     const wx = (u, y0) => (b.x + (tp.x - b.x) * y0) + u * w * (1 - 0.16 * y0), wy = (y0) => b.y + (tp.y - b.y) * y0;
     let sv = `<path d="M${n(b.x - w / 2)},${n(b.y)} L${n(tp.x - w * 0.42)},${n(tp.y)} L${n(tp.x + w * 0.42)},${n(tp.y)} L${n(b.x + w / 2)},${n(b.y)}Z" fill="${tone[1]}" stroke="${M.fenceL}" stroke-width="${n(Math.max(1.5, w * 0.08))}"/>`;
@@ -361,7 +379,7 @@ function yardProps(t, o) {
 function fireAndSmoke(t) {
   const q = pj(FIREP[0], FIREP[1], 14), z = dep(FIREP[0], FIREP[1], 14); if (z < 40 || (FIRE < 0.02 && EMB < 0.02)) return;
   let s = "";
-  if (FIRE > 0.02) s += fireFn(LK, q.x, q.y, 46 * q.s, t, FIRE, 3);
+  if (FIRE > 0.02) s += fireFn(LK, q.x, q.y, Math.min(19 * q.s, 108), t, FIRE, 3);
   else for (let i = 0; i < 9; i++) s += `<ellipse cx="${n(q.x + jit(i + 5, 24) * q.s)}" cy="${n(q.y + jit(i + 6, 5) * q.s)}" rx="${n(4 * q.s)}" ry="${n(2.6 * q.s)}" fill="${M.ember}" opacity="${n(0.5 + 0.4 * Math.sin(t * 2 + i))}"/>`;
   const lv = Math.max(FIRE, EMB * 0.6);
   for (let i = 0; i < 7; i++) {     // smoke puffs drift EAST (+x) and rise
@@ -388,7 +406,7 @@ function anchors() {
 // ---------------------------------------------------------------- yard(c, t, o)
 export function yard(c, t = 0, o = {}) {
   const view = typeof o.view === "string" ? KW.view(o.view) : o.view; if (!view) throw new Error("yard: o.view required");
-  CAM = KW.camera(view); T0 = t; VNAME = typeof o.view === "string" ? o.view : (view.name ?? ""); NIGHT = o.night ?? 1; SEED = o.seed ?? 1; ITEMS = []; MISSING = [];
+  CAM = KW.camera(view); T0 = t; VNAME = typeof o.view === "string" ? o.view : (view.name ?? ""); NIGHT = o.night ?? 1; SEED = o.seed ?? 1; ITEMS = []; MISSING = []; MARKS = [];
   FIRE = o.fire ?? (NIGHT === 3 ? 0 : 1); EMB = o.embers ?? (NIGHT === 3 ? 0.25 : 0);
   if (o.threat != null) LK.mood(o.threat);
   const md = KW.moonDir(NIGHT), hl = Math.hypot(md[0], md[1]); MH = [md[0] / hl, md[1] / hl]; const th = dr(view.yaw); RIGHT = [-Math.sin(th), Math.cos(th)];
@@ -399,5 +417,5 @@ export function yard(c, t = 0, o = {}) {
   let Mi = "", F = "";
   for (const it of ITEMS) { if (it.z < 120 && it.near !== false && (it.near || it.fence)) F += it.svg; else if (o.split != null && it.z < o.split && !it.fence) Mi += it.svg; else B += it.svg; }
   const tf = (s) => (cm.zoom === 1 && !cm.dx && !cm.dy ? s : `<g transform="translate(${n(cm.dx)},${n(cm.dy)}) translate(540,1000) scale(${cm.zoom}) translate(-540,-1000)">${s}</g>`);
-  return { back: tf(B), mid: tf(Mi), front: tf(F), light: tf(lightLayer()), at: anchors(), cam: CAM, k: (x, y, h = 0) => 25.5 * pj(x, y, h).s, view, missing: MISSING.slice() };
+  return { back: tf(B), mid: tf(Mi), front: tf(F), light: tf(lightLayer()), at: anchors(), cam: CAM, k: (x, y, h = 0) => 25.5 * pj(x, y, h).s, view, missing: MISSING.slice(), marks: MARKS.slice(), hy: horizonY() };
 }
