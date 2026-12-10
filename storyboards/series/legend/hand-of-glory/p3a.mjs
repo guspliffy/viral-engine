@@ -41,7 +41,7 @@ function draw25(t, x) {
   const C = camBeats(t, [[66.40, { z: 1.4, x: 520, y: 1380 }], [68.60, { z: 1.5, x: 520, y: 1400 }]]);
   const d = E((t - 66.75) / 0.27), S0 = table(C, { t });
   resetIds(); stockReset();
-  const S = table(C, { t, fire: 0.15, hand: 1 - d, blaze: 0.7 * (1 - d), dark: d, crack: 1, handAt: S0.A.contact, shaftA: 0.34,
+  const S = table(C, { t, fire: 0.15, hand: 1 - d, blaze: 0.7 * (1 - d), dark: d, crack: 1, handAt: S0.A.contact,
     jug: { angle: 100 * E((t - 66.55) / 0.2), spill: E((t - 66.70) / 0.3), dir: 1 } });
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: t < 66.75 ? "blaze" : "hissOut", st: Math.max(0, t - 66.75), dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg25" });
@@ -49,7 +49,8 @@ function draw25(t, x) {
   let arm = "";
   if (t < 67.10) {
     const cr = S.A.crack, cc = toScreen(C, [cr.reduce((a, p) => a + p[0], 0) / cr.length, cr.reduce((a, p) => a + p[1], 0) / cr.length]);
-    arm = armPane(cc[0], cc[1], 150 * C.z, true, { reach: lerp(1, 0.2, E((t - 66.80) / 0.30)), dir: 1 });
+    const to = toScreen(C, S.A.arm.to), vx = to[0] - cc[0], vy = to[1] - cc[1], ang = Math.atan2(-vx, vy) * 180 / Math.PI;   // glove tip (3.1 hh at reach 1) lands on the Hand's end of A.arm
+    arm = armPane(cc[0], cc[1], Math.hypot(vx, vy) / 3.1, true, { reach: lerp(1, 0.2, E((t - 66.80) / 0.30)), dir: 1, ang });
   }
   // girl: held off-frame reach (tc 1.2 fixed), far arm R, mitten on the upright jug handle
   const gs = play(1.2, G_REACH), tp = { ...gs.pose, expr: { state: "calm" } };
@@ -76,7 +77,7 @@ function father26(t, S, C) {   // R7 asleep -> the snap at 70.25 (DESIGN 3.2)
 }
 function draw26(t, x) {
   LK.mood(moodFor("26").th);
-  const C = t < 69.90 ? { z: 1.0 } : camBeats(t, [[69.90, { z: 1.75, x: 520, y: 820 }], [71.30, { z: 1.8, x: 520, y: 820 }]]);
+  const C = t < 69.90 ? camBeats(t, [[68.60, { z: 1.0 }]]) : camBeats(t, [[69.90, { z: 1.75, x: 520, y: 820 }], [71.30, { z: 1.8, x: 520, y: 820 }]]);
   resetIds(); stockReset();
   const S = HOUSE.chair(LK, C, { light: { dark: 1 } });
   const f = father26(t, S, C); f.logFloor();
