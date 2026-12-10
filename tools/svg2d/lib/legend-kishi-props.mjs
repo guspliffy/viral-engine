@@ -32,6 +32,12 @@
 //   lusona      centre of the 5 x 4 dot grid    80 x 60 (cell 16 x 15)         draw 0..1 (1, how much of the line is traced), sq .55    no hold
 //   footprints  the nearest print               6 bare prints, 24 long, step 55 along the walk   n 6, step 55 (cm), dir "up" (toes screen-up, the default) | "down", sq .5, first "L" | "R" (L)    no hold
 //   herbBundle  the tie (cord on the post)      ~34 long, 9 stems, dried grey-green, 2 wilted heads   -                                 the tie (0, 0)
+//   wrap        the girl's torn sash tail (screen px, no ground squash: the board passes the points). origin (x, y) = the hip knot (stretched band, "torn") or the jaw point (hang)
+//               size: band 0.31 hh wide (hh = 25.5 k px), tail 2.4 hh long; teal #2f8f8a + cream trim #e8dcc0 = the girl's stock sash (hipTail), colours fixed to the girl, not in LK.M
+//               state "caught"  pin [px, py] (screen px): band stretched from the origin to the pin, sag .08 of its length, flutter on t | with hang true: the torn piece hangs from the origin
+//                               (jagged lower end), len cm (24), sway on t | state "torn": u 0..1 = the rip over 0.4 s, origin = the knot at the rip (hold it fixed), pin = the jaw point, split .6
+//                               (the girl's part origin -> split falls to st.floor (px y, default origin y + 130 px) and lies flat; the pinned part split -> pin swings down and hangs from the pin); u >= 1 = lying/hanging at rest
+//                               `lie` true (with u 1): ONLY the piece on the ground (for after the pinned part leaves the frame) | no hold (her hands never hold it)
 // resetIds()  clip ids; deterministic.
 // IN-HAND PROOF: not done for these props (no hand lib on this file); hold points above are the numbers a gripTarget needs.
 // DETAILS OF LOVE (DESIGN-SETS 1): carved zigzag on the girl's stool rim; zigzag-carved gourd neck with leaf plug; the hen basket's flat stone; kaolin dots on the pots; a calabash dipper; the herb charm that did not work.
@@ -397,6 +403,56 @@ PR.footprints = (x, y, k, st = {}) => {
     const toes = [[-2.5, -22, 1.7], [-0.4, -22.6, 1.2], [1.3, -21.8, 1.05], [2.7, -20.6, 0.95], [3.8, -19.4, 0.8]].map(([u, v, r]) => [u, -Math.abs(v), r]).map(([u, v, r]) => { const c = Q(u * 1, v), rr = r * k; return [c[0], c[1], rr]; });
     const gy = Math.max(0.6, 0.5 * k * sq);
     s += `<g opacity="${n(a)}"><g transform="translate(0 ${n(gy)})">${g(`fill="${M.yardLit}" opacity=".5"`)}${toes.map(([a_, b_, r_]) => `<ellipse cx="${n(a_)}" cy="${n(b_)}" rx="${n(r_)}" ry="${n(r_ * Math.max(0.6, sq))}" fill="${M.yardLit}" opacity=".5"/>`).join("")}</g>${g(`fill="${M.yardShadow}"`)}${toes.map(([a_, b_, r_]) => `<ellipse cx="${n(a_)}" cy="${n(b_)}" rx="${n(r_)}" ry="${n(r_ * Math.max(0.6, sq))}" fill="${M.yardShadow}"/>`).join("")}</g>`;
+  }
+  return s;
+};
+
+// ---------------------------------------------------------------- wrap: the girl's torn sash tail (SPEC-DECISIONS Part 3 item 3). Screen px; colours = the girl's stock sash (people lib), not LK.M.
+const WRAP = { cloth: "#2f8f8a", shade: "#216b6c", cream: "#e8dcc0" };
+const wrapBand = (pts, hw, seed, o = {}) => {   // a cloth band along the centre line pts (px), half width hw; o.jag0 / o.jag1 = torn start / end; cream trim on the right edge
+  const N = pts.length, nr = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1; return [-ty / l, tx / l, tx / l, ty / l]; };
+  const Ls = [], Rs = []; for (let i = 0; i < N; i++) { const [nx, ny] = nr(i), w = hw * (o.taper ? lerp(1, o.taper, i / (N - 1)) : 1); Ls.push([pts[i][0] + nx * w, pts[i][1] + ny * w]); Rs.push([pts[i][0] - nx * w, pts[i][1] - ny * w]); }
+  const zig = (a, b, e, j) => { if (!j) return []; const h = Math.hypot(b[0] - a[0], b[1] - a[1]); return [[0.25, 0.8], [0.5, 0.1], [0.75, 1.0]].map(([f, m], q) => [lerp(a[0], b[0], f) + e[0] * h * 0.35 * m * (0.8 + 0.4 * hash(seed + q)), lerp(a[1], b[1], f) + e[1] * h * 0.35 * m * (0.8 + 0.4 * hash(seed + q))]); };
+  const e1 = nr(N - 1).slice(2), e0 = nr(0).slice(2).map((v) => -v);
+  const poly = [...Ls, ...zig(Ls[N - 1], Rs[N - 1], e1, o.jag1), ...Rs.slice().reverse(), ...zig(Rs[0], Ls[0], e0, o.jag0)];
+  const bw = Math.min(hw * 0.75, hw * 0.78), trim = Rs.map((p, i) => { const [nx, ny] = nr(i), w = hw * (o.taper ? lerp(1, o.taper, i / (N - 1)) : 1); return [p[0] + nx * Math.min(bw, w * 0.78), p[1] + ny * Math.min(bw, w * 0.78)]; });
+  const lw = Math.max(1, hw * 0.12);
+  return `<path d="${D(poly)}" fill="${WRAP.cloth}" stroke="${INK}" stroke-width="${n(lw)}" stroke-linejoin="round"/>`
+    + `<path d="${D([...Rs, ...trim.slice().reverse()])}" fill="${WRAP.cream}"/>`
+    + `<path d="${D(pts, false)}" fill="none" stroke="${WRAP.shade}" stroke-width="${n(lw * 0.9)}" opacity=".55" stroke-linecap="round"/>`
+    + `<path d="${D(poly)}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linejoin="round" opacity=".9"/>`;
+};
+// quadratic curve a -> b with a sideways bulge (px) and N samples
+const wrapCurve = (a, b, bulge, N = 9) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, c = [(a[0] + b[0]) / 2 + nx * bulge, (a[1] + b[1]) / 2 + ny * bulge];
+  return Array.from({ length: N }, (_, i) => { const t = i / (N - 1), u = 1 - t; return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]; }); };
+PR.wrap = (x, y, k, st = {}) => {
+  const hh = 25.5 * k, hw = 0.155 * hh, t = st.t ?? 0, seed = st.seed ?? 311, state = st.state ?? "caught", ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+  const O = [x, y];
+  if (state === "caught" && st.hang) {   // the torn piece hanging from the jaws
+    const len = (st.len ?? 24) * k, N = 9, pts = Array.from({ length: N }, (_, i) => { const s = i / (N - 1); return [x + 0.09 * len * Math.sin(t * 5 + s * 2.2) * s * s + 0.04 * len * s, y + len * s]; });
+    return wrapBand(pts, hw, seed, { jag1: true, taper: 0.9 });
+  }
+  if (state === "caught") {
+    const P = st.pin ?? [x - 200, y - 50], l = Math.hypot(P[0] - x, P[1] - y);
+    return wrapBand(wrapCurve(O, P, 0.08 * l + 0.012 * l * Math.sin(t * 9), 10), hw * 0.92, seed, {});
+  }
+  // torn
+  const u = clamp(st.u ?? 0), P = st.pin ?? [x - 200, y - 50], sp = st.split ?? 0.6, M0 = [lerp(x, P[0], sp), lerp(y, P[1], sp)], e = ease(u);
+  const floor = st.floor ?? y + 130 * k / 1.3;
+  // the girl's part: origin -> split; it falls: its centre drops to the floor, the line turns flat (width squashed, lying)
+  const c0 = [(x + M0[0]) / 2, (y + M0[1]) / 2], Lg = Math.hypot(M0[0] - x, M0[1] - y), a0 = Math.atan2(M0[1] - y, M0[0] - x);
+  let s = "";
+  if (!st.lie || true) {
+    const af = Math.cos(a0) < 0 ? Math.PI : 0, aa = a0 + (((af - a0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * e;   // turn toward horizontal
+    const cx = lerp(c0[0], c0[0] - 0.08 * Lg, e), cy = lerp(c0[1], floor, e * e), sq = lerp(1, 0.45, e), half = Lg / 2 * lerp(1, 0.92, e);
+    const pts = Array.from({ length: 9 }, (_, i) => { const f = (i / 8 - 0.5) * 2 * half, w = Math.sin(i * 1.3 + 0.5) * 0.05 * Lg * e; return [cx + Math.cos(aa) * f - Math.sin(aa) * w, cy + (Math.sin(aa) * f + Math.cos(aa) * w) * (u >= 1 ? sq : 1)]; });
+    s += wrapBand(pts, hw * lerp(1, 0.8, e), seed + 5, { jag0: true, jag1: false, taper: 1 });
+  }
+  if (!st.lie) {   // the pinned part: split -> pin; its free (torn) end swings down about the pin and hangs
+    const Lp = Math.hypot(P[0] - M0[0], P[1] - M0[1]), a1 = Math.atan2(M0[1] - P[1], M0[0] - P[0]), down = Math.PI / 2;
+    const d = ((down - a1 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI, over = e + 0.12 * Math.sin(Math.PI * clamp(u * 1.25)) , ang = a1 + d * over;
+    const N = 9, pts = Array.from({ length: N }, (_, i) => { const f = i / (N - 1), sw = 0.07 * Lp * Math.sin(t * 6 + f * 2.5) * f * f * clamp(u * 3); return [P[0] + Math.cos(ang) * Lp * f + sw, P[1] + Math.sin(ang) * Lp * f]; });
+    s += wrapBand(pts.slice().reverse(), hw * 0.92, seed + 9, { jag0: true, taper: 1 });
   }
   return s;
 };
