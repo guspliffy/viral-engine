@@ -14,7 +14,10 @@
 //            3 | "grin"   mask a band under the chin, lips + slit line to the ears, cold open eyes
 //            4 | "open"   the slit opens (gap 0.26, chin drops 0.16, 26 + 26 teeth)     5 | "confused"  round eyes, one brow up, lips parted
 //            a number 1..5 blends neighbours (default 1). The parts can be set alone (each 0..1, default from face):
-//   smile, stretch, mask (0 on the face .. 1 under the chin), jaw, conf
+//   smile, stretch, mask (0 on the face .. 1 under the chin), jaw, conf, teeth
+//   jaw      speech: st.jaw 0..0.35 in faces 1, 2, 3, 5 opens the lips and the slit to a dark mouth (inside #1c0f1c, a thin upper-teeth
+//            edge at most), the chin drops 0.16 x jaw and the gauze's lower edge rides it. The 26 + 26 teeth rows belong to face 4 only:
+//            teeth = 1 at face 4, 0 at face <= 3.5 and >= 4.5 (st.teeth 0..1 overrides)
 //   blink    0..1 (default: the move's / pose.blink)      look  -1..1 iris slide (default 0)
 //   shears   null | { hand: "L" | "R", open: deg 0..55 (default 55), dir: deg screen angle of the blades (0 right, -90 up, 90 down) }
 //            | { laid: [dx, dy] hh from the origin (+x screen right, +y up), dir, open }  = lying flat on the ground
@@ -101,7 +104,7 @@ function faceState(st, pose) {
   let f = typeof st.face === "string" ? FACES[st.face] ?? 1 : st.face ?? 1; f = clamp(f, 1, 5);
   const seg = (a) => clamp(f - a);
   return { smile: st.smile ?? (f <= 2 ? 1 : 1 - seg(2)), stretch: st.stretch ?? (f <= 2 ? seg(1) : 1 - seg(2)), mask: st.mask ?? seg(2),
-    jaw: st.jaw ?? (f <= 4 ? seg(3) : 1 - seg(4)), conf: st.conf ?? seg(4), blink: clamp(st.blink ?? pose.blink ?? 0), look: st.look ?? 0 };
+    jaw: st.jaw ?? (f <= 4 ? seg(3) : 1 - seg(4)), teeth: clamp(st.teeth ?? 1 - Math.abs(f - 4) / 0.5), conf: st.conf ?? seg(4), blink: clamp(st.blink ?? pose.blink ?? 0), look: st.look ?? 0 };
 }
 // face x (hh from the face centre line, + = her left = screen right at yaw 0) -> head-local x; W = the local width scale; vis = on the seen side
 function faceMap(F) {
@@ -157,17 +160,21 @@ function mouthSvg(F, M, fs, k, c, nodY, jawDrop) {
   if (open) {
     const up = xs.map((x) => FP(x, U(x))), lo = xs.slice().reverse().map((x) => FP(x, Lo(x))), d = pathD(up.concat(lo));
     s += `<path d="${d}" fill="${c.inside}" stroke="${c.slit}" stroke-width="${n(Math.max(1.5, 0.022 * k))}" stroke-linejoin="round"/>`;
-    if (fs.jaw > 0.05) {
+    if (fs.jaw > 0.05 && fs.teeth > 0.02) {   // the teeth rows: face 4 only (they grow from face 3.5 and are gone by 4.5); st.jaw alone opens a dark mouth
       const T = 26, span = 2 * xe * 0.965, dx = span / T; let td = "";
       for (let i = 0; i < T; i++) {
         const x = -span / 2 + (i + 0.5) * dx; if (!M.vis(x)) continue;
-        const tl = Math.min(0.05, 0.46 * gap(x)) * (0.85 + 0.3 * hash(i, 3)); if (tl < 0.006) continue;
+        const tl = Math.min(0.05, 0.46 * gap(x)) * (0.85 + 0.3 * hash(i, 3)) * fs.teeth; if (tl < 0.006) continue;
         const a = FP(x - dx * 0.48, U(x - dx * 0.48)), b = FP(x + dx * 0.48, U(x + dx * 0.48)), t = FP(x, U(x) + tl);
         const a2 = FP(x - dx * 0.48, Lo(x - dx * 0.48)), b2 = FP(x + dx * 0.48, Lo(x + dx * 0.48)), t2 = FP(x + dx * 0.5, Lo(x + dx * 0.5) - tl);
         td += `M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}L${n(t[0])},${n(t[1])}Z`;
         if (i < T - 1 && M.vis(x + dx * 0.5)) td += `M${n(a2[0] + (b2[0] - a2[0]) * 0.5)},${n((a2[1] + b2[1]) / 2)}L${n(FP(x + dx, Lo(x + dx))[0])},${n(FP(x + dx, Lo(x + dx))[1])}L${n(t2[0])},${n(t2[1])}Z`;
       }
       if (td) s += `<path d="${td}" fill="${c.teeth}"/>`;
+    }
+    if (fs.teeth < 0.98 && fs.jaw > 0.08) {   // speech (no teeth rows): a thin upper-teeth edge under the upper lip
+      const ex = xs.filter((x) => Math.abs(x) <= lw * 0.85), eh = (x) => Math.min(0.014, 0.3 * gap(x)) * Math.sqrt(Math.max(0, 1 - (x / (lw * 0.85)) ** 2));
+      if (ex.length > 2) s += `<path d="${pathD(ex.map((x) => FP(x, U(x))).concat(ex.slice().reverse().map((x) => FP(x, U(x) + eh(x)))))}" fill="${c.teeth}" opacity="${n(1 - fs.teeth)}"/>`;
     }
   } else {
     // the slit: 0.035 thick at the lip corner tapering to 0.02 at the ear (x = +-0.37)
