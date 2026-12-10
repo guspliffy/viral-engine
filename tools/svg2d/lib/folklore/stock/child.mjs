@@ -126,6 +126,7 @@ function hair(F, c, ctx) {
 function face(F, c, fb, ctx) {
   const k = F.k, v = ctx.id.face, f = F.f, ny = fb.nodY, e = ctx.e;
   let s = "";
+  if (c.browC && !F.back) s += girlFace(F, c, fb, ctx);
   if (v === "freckles" && k >= 50) {
     for (const side of [-1, 1]) {
       if (side !== f && F.as > 0.6) continue;
@@ -149,7 +150,137 @@ function face(F, c, fb, ctx) {
   return s;
 }
 
+
+// ---------------------------------------------------------------- the girl's 5 face states (Hand of Glory DESIGN 3.1)
+// pose.expr = "fakeSleep" | "slit" | "tremble" | "wide" | "shout", or { state, ... } with: slit 0..1 (lid opening, default 1), flame 0..1 (the 4
+// flame dots on the iris, default 1), tear (seconds since the tear began: bead grows 10 f, rolls 0.22 hh in 18 f, fades 6 f), t (seconds: the lid
+// jitter and the shawl fringe jitter of `tremble`), wing +-1 (the settle side of the fakeSleep tilt). pose() below maps each to a stock state
+// (fakeSleep / slit / tremble = closed eyes, wide = fear, shout = scream) and keeps the name in expr.gs; girlFace() draws the rest.
+const GS = { fakeSleep: { state: "calm", blink: 1 }, slit: { state: "calm", blink: 1 }, tremble: { state: "calm", blink: 1 }, wide: { state: "fear" }, shout: { state: "scream" } };
+function pose(p0) {
+  const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state, m = GS[st];
+  if (!m) return p0;
+  const o = typeof ex === "object" ? ex : {}, h = p0.head ?? {};
+  const head = st === "fakeSleep" ? { ...h, nod: h.nod ?? 10, tilt: h.tilt ?? 8 * (o.wing ?? 1) } : h;   // fakeSleep: nod +10, tilt 8 to the settle wing
+  return { ...p0, head, expr: { ...o, ...m, gs: st } };
+}
+const hash = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function girlFace(F, c, fb, ctx) {
+  const k = F.k, ex = typeof ctx.pose.expr === "object" && ctx.pose.expr ? ctx.pose.expr : {}, gs = ex.gs ?? null, e = ctx.e, sp = ctx.sp, f = F.f, as = F.as, s = F.s, ny = fb.nodY, ey = fb.ey;
+  const tl = F.tilt * D2R, rot = (dx, dy) => [dx * Math.cos(tl) - dy * Math.sin(tl), dx * Math.sin(tl) + dy * Math.cos(tl)], at = (p, dx, dy) => { const r = rot(dx, dy); return [p[0] + r[0], p[1] + r[1]]; };
+  const rect = (x0, x1, y0, y1) => `<path d="${pathD([F.p(x0, y0), F.p(x1, y0), F.p(x1, y1), F.p(x0, y1)])}" fill="${c.skin}"/>`;
+  const frame = Math.floor((ex.t ?? 0) * 30 + 1e-6), burst = gs === "tremble" && frame % 16 < 8, jit = burst ? (hash(Math.floor(frame / 3)) < 0.5 ? -1 : 1) * 0.008 : 0;
+  let out = "";
+  // brows (the stock brow is off): x spans like the stock brow, y per state (hh, + = down; in = inner end, out = outer end, by = brow height)
+  for (const side of [-1, 1]) {
+    const near = side === f, w = sp.eye[0] * (near || as < 0.02 ? 1 - 0.15 * as : 1 - 0.6 * as);
+    if (!near && Math.abs(F.yaw) > 65) continue;
+    const base = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0);
+    let by = base, inD = 0, outD = 0;
+    if (e.fear && !e.scream) { by = ey - 0.30; inD = -0.03; }                      // wide / stock fear: up 0.07 (+ inner 0.03)
+    if (e.scream) { if (gs === "shout") { by = ey - 0.28; inD = 0.02; } else { by = ey - 0.30; inD = -0.03; } }   // shout: up 0.05, inner ends DOWN 0.02
+    if (gs === "fakeSleep") inD = -0.015;
+    if (gs === "tremble") inD = -0.04;
+    if (gs === "slit") { inD = -0.015; if (near) by -= 0.01; }
+    const x0 = fb.fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), x1 = fb.fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), xm = fb.fx(side * 0.18);
+    const b0 = F.p(x0, by + inD), b1 = F.p(x1, by + outD), bm = F.p(xm, by - 0.025 + (inD + outD) / 2);
+    out += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.browC ?? c.hair}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
+  }
+  if (gs === "tremble" || gs === "slit") for (const q of fb.eyes) {
+    const a = q.w * k / 2, dir = q.side, H = sp.eye[1] * k, inner = [q.c[0], q.c[1]], near = q.side === f;
+    if (gs === "slit" && !near) continue;
+    const slit = clamp(ex.slit ?? 1);
+    if (gs === "slit" && slit < 0.03) continue;
+    const xc = fb.fx(q.side * 0.18), wl = q.w;
+    out += rect(Math.min(xc - q.side * (wl / 2 + 0.018), xc + q.side * (wl / 2 + 0.07)), Math.max(xc - q.side * (wl / 2 + 0.018), xc + q.side * (wl / 2 + 0.07)), ey - 0.1, ey + 0.12);
+    const c0 = q.c, iP = at(c0, -dir * a, 0), oP = at(c0, dir * a, -0.03 * k + (gs === "tremble" ? jit * k : 0)), ctrlL = at(c0, 0, 0.25 * H);
+    if (gs === "tremble") {
+      out += `<path d="M${n(iP[0])},${n(iP[1] + jit * k)} Q${n(ctrlL[0])},${n(ctrlL[1] + jit * k)} ${n(oP[0])},${n(oP[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const s0 = at(oP, dir * 0.05 * k, -0.012 * k);
+      for (const [dx, dy] of [[0.028, -0.02], [0.03, 0.012]]) { const e0 = at(s0, dir * dx * k, dy * k); out += `<path d="M${n(s0[0])},${n(s0[1])} L${n(e0[0])},${n(e0[1])}" stroke="${INK}" stroke-width="${n(Math.max(1.2, 0.02 * k))}" stroke-linecap="round" fill="none"/>`; }
+    } else {
+      const op = 0.035 * k * slit, up = [ctrlL[0], ctrlL[1] - 2 * op], id = uid("sl"), midY = c0[1] + 0.0175 * k - op / 2, r = 0.07 * k;
+      const d = `M${n(iP[0])},${n(iP[1])} Q${n(up[0])},${n(up[1])} ${n(oP[0])},${n(oP[1])} Q${n(ctrlL[0])},${n(ctrlL[1])} ${n(iP[0])},${n(iP[1])} Z`;
+      const cy0 = midY, cx0 = c0[0];
+      out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(cx0)}" cy="${n(cy0)}" r="${n(r)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(cx0)}" cy="${n(cy0)}" r="${n(r * 0.45)}" fill="#0b0710"/>`;
+      const fl = clamp(ex.flame ?? 1);
+      if (fl > 0.05) for (let i = 0; i < 4; i++) { out += `<circle cx="${n(cx0 + (-0.06 + i * 0.03) * k * dir)}" cy="${n(cy0 - 0.004 * k)}" r="${n(0.011 * k * fl)}" fill="#f8f0b0"/>`; }
+      out += `</g><path d="M${n(iP[0])},${n(iP[1])} Q${n(up[0])},${n(up[1])} ${n(oP[0])},${n(oP[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.016 * k))}" stroke-linecap="round"/><path d="M${n(iP[0])},${n(iP[1])} Q${n(ctrlL[0])},${n(ctrlL[1])} ${n(oP[0])},${n(oP[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.028 * k))}" stroke-linecap="round"/>`;
+    }
+  }
+  // tear (tremble): a bead at the outer corner of the camera-side eye, grows, rolls down the cheek, fades
+  if (gs === "tremble" && ex.tear != null && ex.tear >= 0) {
+    const q = fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0];
+    if (q) {
+      const tt = ex.tear * 30, grow = clamp(tt / 10), roll = clamp((tt - 10) / 18), fade = 1 - clamp((tt - 28) / 6), dir = q.side, a = q.w * k / 2, r = lerp(0.012, 0.02, grow) * k;
+      const ez = roll * roll * (3 - 2 * roll), [px, py] = at(q.c, dir * (a + 0.012 * k + 0.012 * k * ez), 0.012 * k + 0.22 * k * ez);
+      if (fade > 0) out += `<g opacity="${n(fade)}">` + ellipse([px, py], r * 0.85, r * (1 + 0.25 * roll), c.tear ?? "#dfeaf5", { stroke: "#9fb0c8", sw: Math.max(1, 0.006 * k) }) + ellipse([px - r * 0.25, py - r * 0.3], r * 0.28, r * 0.28, "#fff2b0") + "</g>";
+    }
+  }
+  // mouth: stock mouth covered, ours drawn (wide / shout keep the stock fear / scream picture, except wide's closed oval)
+  if (gs && gs !== "shout") {
+    const mw = 0.08 * (1 - 0.35 * as), mx = fb.fx(0) + s * 0.03, my = fb.my, hw = mw + 0.035;
+    out += rect(mx - hw, mx + hw, my - 0.055, my + 0.08);
+    const mc = F.p(mx, my), col = c.mouth ?? "#6a2a38", W = Math.max(1.5, (sp.mouthW ?? 0.022) * k), mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
+    if (gs === "wide") out += ellipse(F.p(mx, my + 0.005), 0.025 * k * (1 - 0.3 * as), 0.02 * k, col, { stroke: "#4a1a28", sw: Math.max(1, 0.01 * k) });
+    else if (gs === "tremble") {
+      const a = mk(-0.05, 0.011), b = mk(0.05, 0.011), m = mk(0, -0.011);
+      out += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`;
+      const t0 = mk(-0.018, 0.12), t1 = mk(0.018, 0.12), tm = mk(0, 0.13);
+      out += `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`;
+    } else { const a = mk(-0.06, 0), b = mk(0.06, 0); out += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`; }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- garments
+// ---- nightshawl (DESIGN 3.1): the elder's shoulder cape at child size (x0.85) as a knitted shawl: crossed and tucked 0.40 below the shoulder line
+// (shoulder ring at d 0.13, front point at 0.53), 5 rows of small V stitches (k >= 90), 9 tassels per side (18 round the hem), cross flap in front.
+const SHAWL = { W: 0.63, D: 0.37, W2: 0.68, D2: 0.43, bot: 0.47, front: 0.53, back: 0.47, capLen: 0.53 };
+function shawlPts(ctx, g, cY, sY) {
+  const { B } = ctx, X = (W, D, th) => W * Math.sin(th) * cY + D * Math.cos(th) * sY, ring = (th) => { const cc = Math.cos(th); return g.bot + (cc > 0 ? (g.front - g.bot) * clamp((cY + 0.5) / 0.5) : (g.back - g.bot) * clamp((0.5 - cY) / 0.5)) * cc * cc; };
+  const pts = [];
+  for (let i = 0; i < 24; i++) { const th = (i / 24) * 2 * Math.PI; pts.push(B.at(-0.05, X(0.19, 0.17, th)), B.at(0.13, X(g.W, g.D, th)), B.at(ring(th), X(g.W2, g.D2, th))); }
+  return { pts: hull(pts), X, ring };
+}
+function shawlSvg(ctx, g, cY, sY) {
+  const { k, c, B } = ctx, { pts, X, ring } = shawlPts(ctx, g, cY, sY), d = smoothD(pts, true, 0.3), ex = typeof ctx.pose.expr === "object" && ctx.pose.expr ? ctx.pose.expr : {};
+  const fr = ex.gs === "tremble" ? (hash(Math.floor((ex.t ?? 0) * 30 / 3)) < 0.5 ? -1 : 1) * 0.005 * k : 0, tas = 0.06;
+  let s = "";
+  if (k >= 40) for (let i = 0; i < 18; i++) {   // 18 tassels round the hem: 9 on the near half
+    const th = (i + 0.5) / 18 * 2 * Math.PI, dh = Math.PI / 70, a = [B.at(ring(th) - 0.02, X(g.W2, g.D2, th - dh)), B.at(ring(th) - 0.02, X(g.W2, g.D2, th + dh)), B.at(ring(th) + tas, X(g.W2, g.D2, th))];
+    a[2] = [a[2][0] + fr, a[2][1]];
+    s += poly(a, c.shawl, null, k, { smooth: false, w: Math.max(1, 0.012 * k) });
+  }
+  s += shape(d, pts, c.shawl, c.shawlS, k, { band: 0.3 });
+  if (k >= 70 && cY > 0.15) {
+    const [o, e] = (() => { const id = uid("c"); return [`<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`, "</g>"]; })(), dF = g.front, sg = (x) => x * cY;
+    let inner = "";
+    // crossed and tucked: the right panel laps over the left one, its edge running from the right collar to the left hem point
+    const flap = [B.at(-0.02, sg(0.1)), B.at(0.13, sg(g.W * 0.98)), B.at(dF - 0.18, sg(g.W2 * 0.8)), B.at(dF + 0.02, sg(-0.14)), B.at(dF - 0.12, sg(-0.3)), B.at(0.16, sg(-0.12))];
+    inner += shape(smoothD(flap, true, 0.2), flap, c.shawl, c.shawlS, k, { band: 0.3 });
+    if (k >= 90) for (let r = 0; r < 5; r++) {   // 5 rows of small V stitches
+      const dd = 0.2 + r * 0.065, half = (0.52 - r * 0.07) * 0.9, nV = Math.max(2, Math.round(half / 0.065));
+      for (let j = -nV; j <= nV; j++) { const x = sg(j * 0.065 * 0.95 + (r % 2 ? 0.03 : 0)); inner += line([B.at(dd - 0.022, x - 0.026 * cY), B.at(dd + 0.018, x), B.at(dd - 0.022, x + 0.026 * cY)], c.shawlS, lineW(k), { smooth: false }); }
+    }
+    s += o + inner + e;
+  }
+  return s;
+}
+// the shawl again over each NEAR arm's root (sleeves come out from under it), clipped to a capsule along the upper arm
+function shawlCaps(ctx, g, cY, sY) {
+  const { R, k, P, fold } = ctx, front = Math.abs(Math.sin((R.Y ?? 0) * D2R)) < 0.3;
+  let s = "";
+  for (const S of ["L", "R"]) {
+    const arm = R.parts.find((p) => p.name === "arm" + S);
+    if (fold[S] || (!front && arm && R.far(arm))) continue;
+    const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), m = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, u = [(el[0] - sh[0]) / m, (el[1] - sh[1]) / m];
+    const a = [sh[0] - u[0] * 0.2 * k, sh[1] - u[1] * 0.2 * k], b = [sh[0] + u[0] * g.capLen * k, sh[1] + u[1] * g.capLen * k], w = 2 * P.armW * k, id = uid("c");
+    s += `<clipPath id="${id}"><path d="${smoothD(tubeOutline([a, b], [w, w]), true, 0.2)}"/></clipPath><g clip-path="url(#${id})">${shawlSvg(ctx, g, cY, sY)}</g>`;
+  }
+  return s;
+}
+
 function outfit(ctx) {
   const { R, k, P, B, c, id } = ctx, g = id.garment, Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), L = B.L;
   const sleeve = { fill: "top", shade: "topS" }, iw = lineW(k);
@@ -191,7 +322,8 @@ function outfit(ctx) {
   }
   const nw = B.wid(0.19, 0.16);
   top += line([B.at(-0.02, -nw), B.at(0.07, 0), B.at(-0.02, nw)], c.accent, Math.max(2, 0.04 * k), { smooth: true });
+  if (g === "nightshawl") { top += shawlSvg(ctx, SHAWL, cY, sY); over += shawlCaps(ctx, SHAWL, cY, sY); }
   return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt, capsFar: "", capsMid: "", over };
 }
 
-export default { prop, heads, slots, colours, palettes, faceSpec, hair, face, outfit };
+export default { prop, heads, slots, colours, palettes, faceSpec, hair, face, outfit, pose };
