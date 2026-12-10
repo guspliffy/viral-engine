@@ -24,6 +24,8 @@ const WIN = [220, 5, 120], MORN = { light: WIN, amb: 0.3, lit: 0.45 };
 function setUp(shot, t) { RS.resetIds(); RF.resetIds(); RG.resetIds(); stockReset(); LK.mood(threatOf(shot, t)); }
 // morning grey -> keep contrast: a mild linear stretch on the scene (not on the grade/grain)
 const CF = `<defs><filter id="p3eC" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-0.11"/><feFuncG type="linear" slope="1.22" intercept="-0.11"/><feFuncB type="linear" slope="1.22" intercept="-0.10"/></feComponentTransfer></filter></defs>`;
+// fix1 shot 28: the lib shawl is a smooth strip; a fixed low-frequency displacement (seeded, no time input) crumples its outline and folds so it reads as cloth lying on the stairs
+const CR = `<defs><filter id="p3eCr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.017" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></defs>`;
 const contrast = (svg) => `${CF}<g filter="url(#p3eC)">${svg}</g>`;
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 // dust in the window light: n motes in a plan box [x0, x1, y0, y1, h0, h1] (cm), slow drift down and sideways, twinkle; deterministic in t
@@ -41,8 +43,9 @@ function motes(c, t, box, n, seed = 1) {
 const winPool = (c, t) => pools(LK, c, t, [{ light: "windowMorn", plan: WIN, k: 1 }]);
 
 // ================================================================================================ SHOT 28 (a: shawl wide, b: the end at the crack)
-const CAM28A = (t) => RS.cam("shawlStairs", seg(t, T28, T28B), { yaw: -108, push: [1250, 1330], drift: null });
-const CAM28B = (t) => RS.cam("earDoor", seg(t, T28B, T29), { C: [340, 150, 75], yaw: -125, pitch: 0, push: [1300, 1400], drift: null });
+const CAM28A = (t) => RS.cam("shawlStairs", seg(t, T28, T28B), { C: [300, 175, 190], yaw: -108, pitch: 25, push: [1250, 1330], drift: null });
+const CAM28B = (t) => { const u = seg(t, T28B, T29), p = ease(u);   // fix1: the same high camera pushes in on the crack end (door end kept near (600, 1200))
+  return RS.cam("shawlStairs", u, { C: [300, 175, 190], yaw: -108, pitch: 25, push: [1330, 1900], cx: lerp(299, 170, p), cy: lerp(630, 435, p), drift: null }); };
 function draw28(t) {
   setUp(28, t);
   const b = t >= T28B, c = b ? CAM28B(t) : CAM28A(t);
@@ -59,7 +62,7 @@ function draw28(t) {
     const ang = Math.atan2(0.15 * E.s * Math.sin(2 * Math.PI * 0.3 * (t - T28)), len) * 180 / Math.PI;
     tf = ` transform="rotate(${ang.toFixed(3)} ${A.x.toFixed(1)} ${A.y.toFixed(1)}) translate(${A.x.toFixed(1)} ${A.y.toFixed(1)}) matrix(${1 + e * ux * ux} ${e * ux * uy} ${e * ux * uy} ${1 + e * uy * uy} 0 0) translate(${(-A.x).toFixed(1)} ${(-A.y).toFixed(1)})"`;
   }
-  let s = LK.defs() + `<rect width="1080" height="1920" fill="#0c0a0c"/>` + contrast(r.back + r.inside + r.leaf + `<g${tf}>${RG.shawlStairs(c, MORN)}</g>` + r.front + winPool(c, t) +
+  let s = LK.defs() + `<rect width="1080" height="1920" fill="#0c0a0c"/>` + contrast(r.back + r.inside + r.leaf + `${CR}<g filter="url(#p3eCr)"><g${tf}>${RG.shawlStairs(c, MORN)}</g></g>` + r.front + winPool(c, t) +
     motes(c, t, b ? [250, 340, 60, 170, 50, 140] : [170, 330, 20, 150, 50, 140], b ? 26 : 30, b ? 7 : 3));
   return s + LK.grade() + LK.vignette() + LK.grain(28);
 }
