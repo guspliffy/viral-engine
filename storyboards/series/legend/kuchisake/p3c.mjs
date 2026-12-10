@@ -12,7 +12,7 @@ import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { attachedArm } from "../../../../tools/svg2d/lib/limbs.mjs";
-import { gripTarget, heldProp } from "../../../../tools/svg2d/lib/contacts.mjs";
+import { gripTarget, heldProp, logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -46,7 +46,7 @@ const VH31 = { C: [7560, 4640, 125], yaw: -45, pitch: 2, F: 2564, cx: 540, cy: 9
 function draw31(t, x) {
   const th = frameStart(x, t, 31);
   const S = KH.home(null, t, { view: VH31, threat: th, pendant: 0, glow: 1, bar: 1 });
-  const g = S.cam.project([7690, 4520, 0]), k = S.k(7690, 4520), tk = x.talk("L23", t);
+  const g = S.cam.project([7690, 4520, 0]), k = Math.min(S.k(7690, 4520), 331), tk = x.talk("L23", t);   // k ~331 (spec); S.k gives 361, which would put the head under the caption clear line (640 + 0.5 k = 820 > 808)
   const p = breathed(play(t, N_STAND).pose, 0.5);
   const pose = { ...p, blink: pulse(t, 79.45), expr: tk > 0.03 ? { state: "stern", talk: tk, look: 0.3 } : { state: "stern", look: 0.3 } };   // DEPARTURE: the elder's "calm"/"talk" draw closed lid arcs (a smile); "stern" keeps the eyes open and unblinking
   const gat = { x: g.x, y: g.y, k, yaw: -35, on: "floor" };
@@ -87,7 +87,7 @@ function draw32(t, x) {
     const gt = gripTarget({ grip: G, pose: "pinch", scale: 1.4, root: ROOT });
     arm = attachedArm({ owner: "girl", root: ROOT, hand: { x: gt.x, y: gt.y }, scale: gt.scale, pose: "pinch", sleeve: girl0.colours.top, skin: girl0.colours.skin, cuff: true });
     if (t < 80.60) {   // the pinched candy rides the hand; from 80.60 the gap's own candy takes over (the pinched one is hidden)
-      const hp = heldProp({ id: "candy", hand: { wrist: { x: gt.x, y: gt.y }, ang: gt.ang, scale: gt.scale, pose: "pinch" }, by: "girl.R", grip: [0, 0], k: ck, turn: false });
+      const hp = heldProp({ id: "candy", hand: { wrist: { x: gt.x, y: gt.y }, ang: gt.ang, scale: gt.scale, pose: "pinch" }, by: "girl", grip: [0, 0], k: ck, turn: false });
       held = KP.prop("candy", hp.x, hp.y, ck, { rot: 90, wet: 1, lit: 0.6, sq: 0.1, spin: 20, seed: 4 }, 0);
     }
   }
@@ -110,9 +110,10 @@ function draw33(t, x) {
   const th = frameStart(x, t, 33);
   const S = KH.home(null, t, { view: "H-DOOR", threat: th, pendant: 0, glow: 1, bar: 1 });
   const P = paperOf(S), br = lerp(GIRL_ID[33], 1, ease((t - x.t0) / (84.4 - x.t0)));
-  const sh = KC.doorShadow(her, 0, { x: P.cx, y: P.feetY, k: P.k }, { dir: -1, clip: [P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0] });
+  const sh = KC.doorShadow(her, 0, { x: P.cx, y: P.feetY, k: P.k }, { dir: -1, silent: true, clip: [P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0] });
   const G = S.at.girl, gk = G.khh, gp = breathed(play(t, G_STAND).pose, br), gq = S.cam.project([7690, 4520, 0]), nk = S.k(7690, 4520), np = breathed(play(t, N_BACK).pose, br);
   const gpose = { ...gp, expr: "calm" }, npose = { ...np, expr: "calm" };
+  logSurface({ id: "floor", a: [0, G.y], b: [1080, G.y] });
   const gat = { x: G.x, y: G.y, k: gk, yaw: 180, on: "floor" }, nat = { x: gq.x, y: gq.y, k: nk, yaw: 180, on: "floor" };
   const gh = probeHead(() => drawLayered(girl0, gpose, gat), "girl"), nh = probeHead(() => drawLayered(gran, npose, nat), "gran");
   if (gh) x.face(gh.head[0], gh.head[1], 0.4 * gk); if (nh) x.face(nh.head[0], nh.head[1], 0.4 * nk);
@@ -129,9 +130,10 @@ function draw34(t, x) {
   // the shadow: drop .20 hh, snip at frame 70; from 1.3 s the clip's bottom is her hem line (hem 1.1 hh above the floor line, dropped with her)
   const drop = 0.20, dropped = drop * P.k * ease(td / (40 / 30)), hemY = P.feetY + dropped - 1.1 * P.k;
   const bot = td >= 1.3 ? Math.min(P.y1, hemY) : P.y1;
-  const sh = KC.doorShadow(her, td, { x: P.cx, y: P.feetY, k: P.k }, { dir: -1, drop, snipAt: 70 / 30, clip: [P.x0, P.y0, P.x1 - P.x0, bot - P.y0] });
+  const sh = KC.doorShadow(her, td, { x: P.cx, y: P.feetY, k: P.k }, { dir: -1, silent: true, drop, snipAt: 70 / 30, clip: [P.x0, P.y0, P.x1 - P.x0, bot - P.y0] });
   const G = S.at.girl, gp = breathed(play(t, G_STAND).pose, 0.3), gpose = { ...gp, expr: "calm" };
   const gq = S.cam.project([7690, 4520, 0]), nk = S.k(7690, 4520), np = breathed(play(t, N_BACK).pose, 0.3), npose = { ...np, expr: "calm" };
+  logSurface({ id: "floor", a: [0, G.y], b: [1080, G.y] });
   const gat = { x: G.x, y: G.y, k: G.khh, yaw: 180, on: "floor" }, nat = { x: gq.x, y: gq.y, k: nk, yaw: 180, on: "floor" };
   const gh = probeHead(() => drawLayered(girl0, gpose, gat), "girl");
   if (gh) x.face(gh.head[0], gh.head[1], 0.4 * G.khh);
