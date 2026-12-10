@@ -98,7 +98,7 @@ function facingYaw(c) {   // stock yaw of a figure facing FWD in this camera (ne
 function tomFoot(c, t, o = {}) {
   const A = [HEEL[0] + FWD[0] * 0.25 * HH, HEEL[1] + FWD[1] * 0.25 * HH, HEEL[2]], p = c.project(A), k = HH * p.s;
   const breath = 0.5 * Math.sin(2 * Math.PI * 0.3 * t) * p.s, lift = o.lift ?? 0;
-  const top = c.project([HEEL[0], HEEL[1], HEEL[2] + 46]), mid = c.project([HEEL[0], HEEL[1], HEEL[2] + 30]);
+  const top = c.project([HEEL[0], HEEL[1], HEEL[2] + 22]), mid = c.project([HEEL[0], HEEL[1], HEEL[2] + 12]);
   resetStock();
   const pose = o.pose ?? AT.rest(0).pose;
   const fig = drawPerson(TOM, pose, { x: p.x, y: p.y + breath - lift, k, yaw: o.yaw ?? facingYaw(c) });
@@ -118,8 +118,8 @@ function shot3(t, x) {
   const a = x.t0, c1 = a + 2.03, c2 = c1 + 2.4;      // 3a 5.64-7.67, 3b 7.67-10.07, 3c 10.07-11.78
   let c, hasTom = false, pOf;
   if (t < c1) { pOf = seg(t, a, c1); c = camOf("floorHeel", pOf, { push: [1000, 1080] }); hasTom = true; }
-  else if (t < c2) { pOf = seg(t, c1, c2); c = camOf("floorHeel", pOf, { C: [252, 118, 25], yaw: -70, pitch: 40, push: [1300, 1380] }); }
-  else { pOf = seg(t, c2, x.t1); c = camOf("floorHeel", pOf, { C: [195, 150, 40], yaw: -120, pitch: 15, push: [1300, 1400] }); hasTom = true; }
+  else if (t < c2) { pOf = seg(t, c1, c2); c = camOf("floorHeel", pOf, { C: [232, 118, 25], yaw: -76, pitch: 40, push: [1300, 1380] }); }
+  else { pOf = seg(t, c2, x.t1); c = camOf("floorHeel", pOf, { C: [195, 130, 60], yaw: -114, pitch: 15, push: [1300, 1400] }); hasTom = true; }
   return frame(c, t, x, { crack: 0.6, hasTom });
 }
 function frame(c, t, x, o) {
@@ -134,7 +134,7 @@ function frame(c, t, x, o) {
 function shot4(t, x) {
   const a = x.t0, c1 = a + 1.04;                     // 4a 11.78-12.82 (3c camera continued), 4b 12.82-15.32 (2.5 s)
   if (t < c1) {
-    const c = camOf("floorHeel", 1, { C: [195, 150, 40], yaw: -120, pitch: 15, push: [1400, 1440] }), u = seg(t, a, c1);
+    const c = camOf("floorHeel", 1, { C: [195, 130, 60], yaw: -114, pitch: 15, push: [1400, 1440] }), u = seg(t, a, c1);
     const lift = sm(seg(t, a + 0.07, a + 0.27)) * 700;
     const jolt = t >= a + 0.07 && t < a + 0.17 ? (t < a + 0.13 ? 4 : -4) : 0;
     const f = frame(c, t, x, { crack: 0.6, hasTom: true, tom: { lift } });
