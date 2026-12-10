@@ -15,3 +15,4 @@
 - pools(LK, cam, t, flames): flames = {light, plan:[x,y,h], k?, r?, core?, squash?, seed?}; needs cam.project(P)->{x,y,s}; draws nothing at level <= 0.02 or behind camera.
 - lumCheck is async (PNG path or <svg string); CLI `node tools/svg2d/lib/legend-rawhead-look.mjs <png> [shot|group]`.
 - look.mjs `stops()` reads a 4-length array as [relief, calm, half, threat].
+- B7 people: `legend-rawhead-people.mjs` drawPerson adds identity layers via drawStock o.over + a second fig.solve (logs truncated); Granny shawl wool = clipped arm-masked hull (elder SHAWL copy); tomPillow rolls the head 75 deg so yaw slides features screen-vertically (st.door +-1); catAt(T) follows 22.0/22.7/23.4 s beats.
