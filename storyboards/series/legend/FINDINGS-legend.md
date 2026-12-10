@@ -9,3 +9,9 @@
 - `makeStock` accepts `colours: {}` overrides (stock.mjs l.43): costume colours need no new palette.
 - Krampus `head()` (legend-krampus-beast.mjs) has wedge sockets, pinpoint eyes, jaw, speak shapes, steam; Mano `gripAnkle` (legend-mano.mjs) has back/front layering and staggered fingers.
 - `folkFigure` logs arms itself; `creature: true` skips ARM_LONG; at yaw 90 it logs `side` true so CROSS is not judged.
+
+## Rawhead wave 1 (10 Dec 2026)
+- B4 look: `import { LK, threatOf, LT, pools, lumCheck, shotAt, rhLight, RH } from "./legend-rawhead-look.mjs"` (header documents every call). LT names: candleTom, candleGran, candleFloor, granDoor, windowEve, windowMorn, eyes, fire.
+- pools(LK, cam, t, flames): flames = {light, plan:[x,y,h], k?, r?, core?, squash?, seed?}; needs cam.project(P)->{x,y,s}; draws nothing at level <= 0.02 or behind camera.
+- lumCheck is async (PNG path or <svg string); CLI `node tools/svg2d/lib/legend-rawhead-look.mjs <png> [shot|group]`.
+- look.mjs `stops()` reads a 4-length array as [relief, calm, half, threat].
