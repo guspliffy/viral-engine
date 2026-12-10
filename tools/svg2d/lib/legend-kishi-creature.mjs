@@ -128,17 +128,26 @@ const symSvg = (halves, fill, ink, w) => (ink ? halves.map((p) => strokeP(pathD(
 const blob = (G, mp, pts, fill, extra) => fillP(smoothD(pts.map((q) => mp(q[0], q[1])), true, 0.35), fill, extra);
 
 // ---------------------------------------------------------------- the hair: 10 locks, hinged on the root arc
-const LW = 0.104, YC = 0.05, RYD = 0.67, AW = 0.52, NS = 9;
+const LW = 0.104, YC = 0.05, RYD = 0.67, AW = 0.52, NS = 18;   // FX-K: 18 spans (was 9: a 0.36 leaf fell between the samples)
 const wOf = (y) => (y <= YC ? Math.sqrt(Math.max(0, 1 - ((YC - y) / RYD) ** 2)) : 1 - 0.1 * ((y - YC) / 0.57) ** 2);   // the mass profile: dome, then a slight taper
 const rootY = (x) => -0.05 - 0.41 * Math.sqrt(Math.max(0, 1 - (x / 0.46) ** 2));                                       // the root arc
 const HX = [0.034, 0.105, 0.187, 0.283, 0.398], PARTX = [0.14, 0.2, 0.26, 0.33, 0.41], A2 = [14, 7, 0, 0, 0], A3 = [70, 56, 42, 28, 14];   // FX-K item 8: the throw, degrees from straight down (root -> tip chord)
 const endY = (i) => 0.62 - 0.006 * (i - 1) ** 2;
 const BEADS = { "-1": [1, 3, 5], 1: [2, 4, 5] };   // L1, L3, L5, R2, R4, R5
+// FX-K item 1 (FABLE-CHECK): the state-1 eye gap = a leaf 0.16 x 0.36 per side, top point (0.15, -0.24), widest at y -0.12, bottom point (0.13, +0.12).
+// leafP = its width profile 0..1 (pointed ends), leafX = its centre line. State 2 = an outward bow, full on y -0.20..-0.08: BOW2 (L1, L2, L3).
+// Measured (yaw 180): the check's 0.14 / 0.12 with a 0.08 lower ease gave an opening of 0.37 at eye height and 0.28 at the mouth (30 % of each eye under
+// L1 / R1); its targets 0.46 / 0.36 need L1 0.18, L3 0.03 (L3 lay over the outer eye corner) and eases a rope can make: in from y -0.42 (0.08 was one
+// 0.18 sideways kink), out to y 0.36. The targets win.
+const leafP = (y) => (y <= -0.24 || y >= 0.12 ? 0 : y < -0.12 ? 1 - ((-0.12 - y) / 0.12) ** 2 : 1 - ((y + 0.12) / 0.24) ** 2);
+const leafX = (y) => 0.15 - 0.02 * (y + 0.24) / 0.36;
+const openP = (y) => smooth((y + 0.42) / 0.22) * (1 - smooth((y + 0.08) / 0.44));
+const LEAF = [-0.036, 0.124, 0], BOW2 = [0.18, 0.12, 0.03];
 
 function lockPts(S, sg, i) {
   const hx0 = HX[i - 1], hx = lerp(hx0, PARTX[i - 1], S.part), y0 = rootY(hx0), ye = endY(i);
-  const bow = i === 1 ? -0.02 * S.bow * (1 - S.swing) + 0.1 * S.swing * (1 - S.thr) : i === 2 ? 0.1 * S.bow * (1 - S.swing) + 0.05 * S.swing * (1 - S.thr) : 0;
-  const xn = (y) => (i - 0.5) * LW * wOf(y) + bow * Math.exp(-(((y + 0.14) / 0.085) ** 2));
+  const b1 = i <= 3 ? LEAF[i - 1] * S.bow * (1 - S.swing) : 0, b2 = i <= 3 ? BOW2[i - 1] * S.swing * (1 - S.thr) : 0;
+  const xn = (y) => (i - 0.5) * LW * wOf(y) + b1 * leafP(y) + b2 * openP(y);
   const f = backOut((S.e3 - 0.27 - 0.035 * (i - 1)) / 0.55) * (S.e3 > 0.27 ? 1 : 0), a2 = A2[i - 1] * S.swing * (1 - 0.2 * S.ant) * (1 - clamp(f)), a3 = A3[i - 1] * f;
   const sw = (S.sway == null ? 0 : S.swayAmp * Math.sin(S.sway - 0.6 * i)) + S.shake * (i % 2 ? 1 : -1);
   const pts = [[hx, rootY(hx)]], ws = [];
@@ -164,9 +173,9 @@ function ribbon(C, W, from = 0) {
 function buildLocks(G, S, c) {
   const k = G.k, list = [];
   for (const sg of G.order) for (let i = 5; i >= 1; i--) {
-    const { pts, ws } = lockPts(S, sg, i), xm = pts[5][0], sc = G.scale(sg * 0.3);
-    const Cs = pts.map((p) => G.M(p[0], p[1], ZL)), W = ws.map((w) => w * sc * k), rb = ribbon(Cs, W), rbI = ribbon(Cs, W, 1);
-    const layer = G.cb > -0.17 && (G.F.back || G.zc(xm, pts[5][1]) > 0) ? "front" : "back";
+    const { pts, ws } = lockPts(S, sg, i), jm = (NS >> 1) + 1, xm = pts[jm][0], sc = G.scale(sg * 0.3);
+    const Cs = pts.map((p) => G.M(p[0], p[1], ZL)), W = ws.map((w) => w * sc * k), rb = ribbon(Cs, W), rbI = ribbon(Cs, W, 2);
+    const layer = G.cb > -0.17 && (G.F.back || G.zc(xm, pts[jm][1]) > 0) ? "front" : "back";
     list.push({ sg, i, Cs, W, rb, d: smoothD(rb.pts, true, 0.25), dInk: smoothD(rbI.pts, true, 0.25), layer, sc, bead: BEADS[sg].includes(i) });
   }
   return list;
@@ -227,7 +236,7 @@ const SPOTS = (() => {
     return { r: rr, pts: Array.from({ length: np + 2 }, (_, j) => { const a = a0 + (j / (np + 2)) * 6.283, q = rr * (0.75 + 0.5 * hash(i * 9 + j, 5)); return [x + (hash(i, 6) - 0.5) * 0.02 + q * Math.cos(a), y + (hash(i, 8) - 0.5) * 0.014 + q * Math.sin(a) * 0.85]; }) }; });
 })();
 
-function faceSvg(G, S, lod) {
+function faceSvg(G, S, lod, only) {
   const k = G.k, hero = lod === "hero", J = S.J, T = S.T, lift = S.lift, bg = 0.03 * S.thr, w18 = Math.max(1, 0.018 * k), w12 = Math.max(1, 0.012 * k), wC = Math.max(3, 0.03 * k);
   const muz = (x, y) => Math.max(0, 1 - (Math.abs(x) / 0.21) ** 2) * smooth((y + 0.12) / 0.26) * (1 - 0.45 * smooth((y - 0.26) / 0.2));
   const zf = (x, y) => 0.05 * Math.max(0, 1 - (x / 0.34) ** 2) + S.zn * muz(x, y);
@@ -238,6 +247,25 @@ function faceSvg(G, S, lod) {
   const mj = (x, y) => G.M(x * (1 - 0.1 * J * wj(y)), y + drop * wj(y), zf(x, y) * (1 - 0.3 * J) - 0.03 * J);        // outer jaw contour
   const mr = (x, y) => G.M(x, y, zf(x, lipY(x)) * (1 - 0.3 * J) - 0.03 * J);                                           // points given at their open y (rim, lower teeth)
   let s = "";
+  // the eyes (section 8) as a closure: `only` = "eyes" returns them alone, without the brow (the state-1 gap layer, FX-K item 1)
+  const eyes = (brow) => { let s = "";
+  if (S.lid > 0.03) for (const sg of G.order) {
+    const cx = sg * 0.15, cy = -0.14, hh = 0.0425 * S.lid, inn = mp(sg * 0.075, cy + 0.01), out = mp(sg * 0.225, cy - 0.01), wpx = Math.abs(out[0] - inn[0]);
+    if (wpx < 0.04 * k) continue;                                            // folded away (far eye near profile)
+    const top = mp(cx, cy - 2 * hh), bot = mp(cx, cy + 2 * hh - 2 * 0.015 * T), mid = mp(cx, cy + 0.6 * hh), ce = mp(cx + S.look * 0.45 * 0.075, cy), sx = wpx / (0.15 * k);
+    const dE = `M${n(inn[0])},${n(inn[1])} Q${n(top[0])},${n(top[1])} ${n(out[0])},${n(out[1])} Q${n(bot[0])},${n(bot[1])} ${n(inn[0])},${n(inn[1])} Z`, eid = uid("ke");
+    if (lod !== "hero") s += ellipse(mp(cx, cy), 0.11 * k * sx, 0.11 * k * (brow ? 1 : 0.62), COL.iris, { op: 0.35 });
+    s += strokeP(dE, COL.rim, 2 * 0.025 * k) + fillP(dE, COL.iris) + `<clipPath id="${eid}"><path d="${dE}"/></clipPath><g clip-path="url(#${eid})">` +
+      fillP(`M${n(inn[0])},${n(inn[1])} Q${n(mid[0])},${n(mid[1])} ${n(out[0])},${n(out[1])} Q${n(bot[0])},${n(bot[1])} ${n(inn[0])},${n(inn[1])} Z`, COL.shine) +
+      ellipse(ce, lerp(0.022, 0.014, S.thr) * k * Math.max(0.6, sx), lerp(0.022, 0.014, S.thr) * k, COL.pupil) +
+      (S.shine ? ellipse([ce[0] - 0.022 * k * sx, ce[1] - 0.016 * k], Math.max(1, 0.012 * k), Math.max(1, 0.012 * k), "#ffffff") : "") + "</g>";
+    if (!brow) continue;
+    // brow ridge: a shade wedge sloping 12 deg down toward the nose, its lower edge cuts the top of the eye
+    const br = [[0.05, -0.178], [0.15, -0.226], [0.255, -0.238], [0.25, -0.196], [0.15, -0.172], [0.058, -0.146]].map((q) => mp(sg * q[0], q[1]));
+    s += fillP(smoothD(br, true, 0.25), COL.furS) + strokeP(smoothD(br.slice(3), false, 0.3), COL.rim, wC * 0.6);
+  }
+  return s; };
+  if (only === "eyes") return eyes(false);
   // 1 fur mask + ruff scallops + contour
   const maskHalf = [[0, -0.4], [0.12, -0.388], [0.24, -0.34], [0.292, -0.2], [0.31 + bg, -0.06], [0.305 + bg, 0.05], [0.27 + bg * 0.5, 0.16], [0.225, 0.24], [0.17, 0.3], [0.09, 0.375], [0, 0.4]];
   const mask = sym(G, maskHalf, mp), cid = uid("km");
@@ -313,26 +341,25 @@ function faceSvg(G, S, lod) {
   for (const sg of G.order) s += strokeP(smoothD([[0.018, 0.14], [0.036, 0.132], [0.044, 0.15]].map((q) => nz(sg * q[0], q[1])), false, 0.4), COL.nostril, Math.max(1.5, 0.02 * k));
   s += strokeP(pathD([nz(-0.035, 0.113), nz(0.022, 0.108)], false), COL.noseHi, w18) + strokeP(pathD([nz(0, 0.178), mp(0, 0.224)], false), COL.nostril, w18);
   // 8 eyes
-  if (S.lid > 0.03) for (const sg of G.order) {
-    const cx = sg * 0.15, cy = -0.14, hh = 0.0425 * S.lid, inn = mp(sg * 0.075, cy + 0.01), out = mp(sg * 0.225, cy - 0.01), wpx = Math.abs(out[0] - inn[0]);
-    if (wpx < 0.04 * k) continue;                                            // folded away (far eye near profile)
-    const top = mp(cx, cy - 2 * hh), bot = mp(cx, cy + 2 * hh - 2 * 0.015 * T), mid = mp(cx, cy + 0.6 * hh), ce = mp(cx + S.look * 0.45 * 0.075, cy), sx = wpx / (0.15 * k);
-    const dE = `M${n(inn[0])},${n(inn[1])} Q${n(top[0])},${n(top[1])} ${n(out[0])},${n(out[1])} Q${n(bot[0])},${n(bot[1])} ${n(inn[0])},${n(inn[1])} Z`, eid = uid("ke");
-    if (lod !== "hero") s += ellipse(mp(cx, cy), 0.11 * k * sx, 0.11 * k, COL.iris, { op: 0.35 });
-    s += strokeP(dE, COL.rim, 2 * 0.025 * k) + fillP(dE, COL.iris) + `<clipPath id="${eid}"><path d="${dE}"/></clipPath><g clip-path="url(#${eid})">` +
-      fillP(`M${n(inn[0])},${n(inn[1])} Q${n(mid[0])},${n(mid[1])} ${n(out[0])},${n(out[1])} Q${n(bot[0])},${n(bot[1])} ${n(inn[0])},${n(inn[1])} Z`, COL.shine) +
-      ellipse(ce, lerp(0.022, 0.014, S.thr) * k * Math.max(0.6, sx), lerp(0.022, 0.014, S.thr) * k, COL.pupil) +
-      (S.shine ? ellipse([ce[0] - 0.022 * k * sx, ce[1] - 0.016 * k], Math.max(1, 0.012 * k), Math.max(1, 0.012 * k), "#ffffff") : "") + "</g>";
-    // brow ridge: a shade wedge sloping 12 deg down toward the nose, its lower edge cuts the top of the eye
-    const br = [[0.05, -0.178], [0.15, -0.226], [0.255, -0.238], [0.25, -0.196], [0.15, -0.172], [0.058, -0.146]].map((q) => mp(sg * q[0], q[1]));
-    s += fillP(smoothD(br, true, 0.25), COL.furS) + strokeP(smoothD(br.slice(3), false, 0.3), COL.rim, wC * 0.6);
-  }
+  s += eyes(true);
   // 9 whisker dots + whiskers (hero only)
   if (hero) for (const sg of G.order) {
     for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) s += ellipse(mp(sg * (0.192 + 0.024 * q), 0.105 + 0.03 * r + 0.004 * q), w12, w12, COL.spot);
     for (let i = 0; i < 6; i++) { const y = 0.1 + 0.018 * i, a = (-18 + 9 * i) * D2R; s += strokeP(pathD([mp(sg * 0.25, y), mp(sg * (0.25 + 0.14 * Math.cos(a)), y + 0.14 * Math.sin(a))], false), COL.rim, w12, ' opacity="0.8"'); }
   }
   return s;
+}
+// FX-K item 1: the state-1 gap layer, over the locks: the two leaf gaps (dark inside, 0.03 contour on the lock edges round them) with the full eye in each.
+// It fades with the 1 -> 2 swing (the real opening takes over); the locks bow round the same leaf (LEAF in lockPts).
+function gapSvg(G, S, lod) {
+  const op = S.bow * (1 - S.swing), eo = S.thr > 0 || S.bow < 0.02 ? 0 : 1 - smooth((S.e2 - 0.625) / 0.225); if (op < 0.02 && eo < 0.02) return "";   // eo: the eyes stay over L1 / R1 while those swing across them (1 -> 2), then hand over to the face
+  let d = "";
+  for (const sg of G.order) {
+    const R = [], L = [];
+    for (let j = 0; j <= 18; j++) { const y = lerp(-0.24, 0.12, j / 18), hw = 0.08 * leafP(y) * S.bow; R.push(G.M(sg * (leafX(y) + hw), y, ZL + 0.01)); L.push(G.M(sg * (leafX(y) - hw), y, ZL + 0.01)); }
+    d += pathD(R.concat(L.reverse())) + " ";
+  }
+  return (op < 0.02 ? "" : fillP(d, COL.dark, ` stroke="${COL.dark}" stroke-width="${n(0.03 * G.k * S.bow)}" stroke-linejoin="round" opacity="${n(op)}"`)) + (eo < 0.02 ? "" : `<g opacity="${n(eo)}">` + faceSvg(G, S, lod, "eyes") + "</g>");
 }
 // crest tufts along the crown, running into the hair (over the hair from state 2.5)
 function crestSvg(G, S) {
@@ -369,17 +396,19 @@ function kishiHair(F, c, ctx) {
   const locks = buildLocks(G, S, c), inBack = locks.filter((L) => L.layer === "back"), inFront = locks.filter((L) => L.layer === "front");
   const faceOn = G.cb > -0.05 && S.s > 0.02, earsOver = S.E >= 0.5, ears = (over) => (S.E < 0.05 ? "" : G.order.map((sg) => earSvg(G, S, sg, over)).join(""));
   let back = "", front = "";
+  const ul = [[-0.47, -0.3], [0.47, -0.3], [0.5, 0.1], [0.44, 0.42], [0.2, 0.54], [-0.2, 0.54], [-0.44, 0.42], [-0.5, 0.1]].map((q) => G.M(q[0], q[1], 0)), ulD = smoothD(ul, true, 0.3);
+  // FX-K item 1: in state 1 the face lies in the dark of the hair (the eyes alone show, in the gap layer); the dark lifts with the 1 -> 2 swing
+  const veil = faceOn && S.swing < 0.98 ? fillP(ulD, COL.dark, ` opacity="${n(1 - S.swing)}"`) : "", gap = faceOn ? gapSvg(G, S, lod) : "";
   if (F.back) {
-    const ul = [[-0.47, -0.3], [0.47, -0.3], [0.5, 0.1], [0.44, 0.42], [0.2, 0.54], [-0.2, 0.54], [-0.44, 0.42], [-0.5, 0.1]].map((q) => G.M(q[0], q[1], 0));
-    front += fillP(smoothD(ul, true, 0.3), COL.dark) + longitudes(G, S) + (earsOver ? "" : ears(false)) + (faceOn ? faceSvg(G, S, lod) : "") + locksSvg(inFront, G, S, c, lod) + (earsOver ? ears(true) : "") + (faceOn ? crestSvg(G, S) : "");
+    front += fillP(ulD, COL.dark) + longitudes(G, S) + (earsOver ? "" : ears(false)) + (faceOn ? faceSvg(G, S, lod) + veil : "") + locksSvg(inFront, G, S, c, lod) + gap + (earsOver ? ears(true) : "") + (faceOn ? crestSvg(G, S) : "");
     if (st.rim) {   // the moon rim on the upper screen-left contour of the cap
       const pts = []; for (let i = 0; i <= 8; i++) { const a = Math.PI * (1.02 + 0.4 * i / 8); pts.push(F.p(F.rx * 1.22 * Math.cos(a), 1.05 * F.ry * 1.22 * Math.sin(a))); }
       front += strokeP(smoothD(pts, false, 0.3), st.rim === true ? COL.moon : st.rim, Math.max(2, 0.007 * k));
     }
   } else {
     back += (G.cb < 0 ? ears(false) : "") + domeSvg(G, c) + locksSvg(inBack, G, S, c, lod);
-    if (G.cb >= 0) front += (earsOver ? "" : ears(false)) + (faceOn ? faceSvg(G, S, lod) : "");
-    front += locksSvg(inFront, G, S, c, lod);
+    if (G.cb >= 0) front += (earsOver ? "" : ears(false)) + (faceOn ? faceSvg(G, S, lod) + veil : "");
+    front += locksSvg(inFront, G, S, c, lod) + (G.cb >= 0 ? gap : "");
     if (G.cb >= 0) front += (earsOver ? ears(true) : "") + (faceOn ? crestSvg(G, S) : "");
   }
   // the hair mass as a second head for the face-cross gate (DESIGN 4)
