@@ -105,7 +105,7 @@ function draw22a(t, X) {
 }
 
 // ================================================================================================ SHOT 22b
-const CAM22B = (t) => RS.cam("ankle", cl((t - T_CUT) / (T_END - T_CUT)), { C: [262, 150, 95], yaw: -105, pitch: -29, push: [1700, 1800] });
+const CAM22B = (t) => RS.cam("ankle", cl((t - T_CUT) / (T_END - T_CUT)), { C: [140, 150, 128], yaw: -48, pitch: -5, push: [2450, 2560], ...(process.env.P22 ? JSON.parse(process.env.P22) : {}) });
 const SLOPE = [20 / Math.hypot(20, 23.6), 23.6 / Math.hypot(20, 23.6)];
 function shin(c, A, toe) {   // Tom's bare shin + foot, world cm in the plane y = A[1] (stand-in shape of the arm board, skin colour)
   const P = (x, h) => { const z = c.project([x, A[1], h]); return `${z.x.toFixed(1)},${z.y.toFixed(1)}`; }, x = A[0], s = A[2] - 7, ink = LK.M.ink ?? "#1a1328";
@@ -123,7 +123,7 @@ function draw22b(t, X) {
   const e = ease(seg(t, 65.4, 66.0)), rim = lerp(0.25, 1, e);
   const a = RA.arm(LK, c, u, "hold", { ankle: A, crack: 0.55, rim });
   let s = LK.defs() + r.back + r.inside + r.leaf + a.back + shin(c, A, toe) + a.front + (process.env.DBG ? "" : r.front);
-  if (!process.env.DBG) s += pools(LK, c, t, [{ light: "candleGran", plan: [lerp(262, 222, e), lerp(50, 38, e), lerp(180, 150, e)], k: 1, r: 80, core: 30 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
+  if (!process.env.DBG) s += pools(LK, c, t, [{ light: "candleGran", plan: [lerp(262, 222, e), lerp(50, 38, e), lerp(180, 150, e)], k: 0.5, r: 45, core: 18 }, { light: "fire", plan: [250, 30, 30], k: 1 }]);
   return s + finish(22);
 }
 
