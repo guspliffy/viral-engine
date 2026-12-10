@@ -27,8 +27,10 @@ let LCACHE = null;
 const lightOf = (x) => (LCACHE ??= KW.light(x.T));
 // head screen position of an owner from a throw-away draw (the head log)
 function headOf(owner, fn) {
-  const prev = globalThis.__HEADLOG; globalThis.__HEADLOG = [];
-  fn(); const h = globalThis.__HEADLOG.find((e) => e.owner === owner); globalThis.__HEADLOG = prev; return h;
+  const G = globalThis, keep = { H: G.__HEADLOG, A: G.__ARMLOG, L: G.__LEGLOG, N: G.__HANDLOG };   // a probe draw must not feed the checks
+  G.__HEADLOG = []; G.__ARMLOG = undefined; G.__LEGLOG = undefined; G.__HANDLOG = undefined;
+  fn(); const h = G.__HEADLOG.find((e) => e.owner === owner);
+  G.__HEADLOG = keep.H; G.__ARMLOG = keep.A; G.__LEGLOG = keep.L; G.__HANDLOG = keep.N; return h;
 }
 const wrap = (S, t, seed) => S.light + LK.grade() + LK.vignette() + LK.grain(seed);
 function begin(n, t, x) {
@@ -60,7 +62,8 @@ function draw16(t, x) {
   const gp = S.cam.project([gx, gy, 0]), gk = S.k(gx, gy);
   if (gk <= 125 && gp.x > -150 && gp.x < 1230 && gp.y < 2100) {
     const g = play(t - 31.51 + 1.6, G_RUN), pose = { ...g.pose, expr: "fear" };
-    const gat = { x: gp.x, y: gp.y, k: gk, yaw: g.yaw, on: "floor" };
+    // the stock run carries its own forward travel in pose.root[2] (hh): take it out so the board's linear feet path rules
+    const gat = { x: gp.x - (pose.root?.[2] ?? 0) * gk * Math.sin(g.yaw * Math.PI / 180), y: gp.y, k: gk, yaw: g.yaw, on: "floor" };
     const h = headOf("girl", () => drawLayered(girlL, pose, gat));
     svg += drawLayered(girlL, pose, gat);
     if (h) x.face(h.head[0], h.head[1], 0.5 * gk);
@@ -97,11 +100,32 @@ function draw18(t, x) {
     blink: t >= 38.95 && t < 39.04 ? Math.sin(Math.PI * (t - 38.95) / 0.09) : (g.pose.blink ?? 0),
     head: { ...(g.pose.head ?? {}), nod: (g.pose.head?.nod ?? 0) + 10 * down },
     expr: tk > 0.03 ? { state: "talk", talk: tk, look: -0.3 } : { state: "fear", look: down > 0 ? 0 : -0.3 } };
-  const gat = { x: gi.x, y: gi.y, k: 459, yaw: 35, on: "floor" };
-  const h = headOf("girl", () => drawLayered(girlL, pose, gat));
+  // face at 540,960 (spec "face 540,960 k ~459"): measure the head once, move the feet so the head centre lands there
+  const at0 = { x: 540, y: 1900, k: 459, yaw: 35, on: "floor" }, h0 = headOf("girl", () => drawLayered(girlL, pose, at0));
+  const gat = { ...at0, x: 540 + (540 - h0.head[0]), y: 1900 + (960 - h0.head[1]) };
+  const hd = [540, 960];
+  x.face(hd[0], hd[1], 0.5 * 459);
+  // the receiver at her FAR ear (screen right, behind the head), under the girl; the P-CLOSE camera culls the box's own phone, so this handset is a local helper
+  const cm = 459 / 25.5, ear = [hd[0] + 0.5 * 459, hd[1] + 0.02 * 459];
+  const hs = handsetSvg(ear[0], ear[1], 78, cm);
   const girl = drawLayered(girlL, pose, gat);
-  if (h) x.face(h.head[0], h.head[1], 0.5 * 459);
-  return S.back + S.mid + girl + S.glass + S.front + wrap(S, t, Math.round(t * 30));
+  return S.back + S.mid + hs + girl + S.glass + S.front + wrap(S, t, Math.round(t * 30));
+}
+
+// a pink handset (grip 18 x 3 cm, two cups) centred on the earpiece, `ang` deg from screen right (the mouthpiece end lower), with its curly cord dropping off frame; cm = px per cm
+function handsetSvg(cx, cy, ang, cm) {
+  const a = ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), P = (u, v) => [cx + (u * ca - v * sa) * cm, cy + (u * sa + v * ca) * cm];
+  const pk = LK.M.pink, dk = LK.mix(pk, LK.INK, 0.55), pd = (pts) => "M" + pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L") + "Z";
+  const oval = (u0, rx, ry) => Array.from({ length: 16 }, (_, i) => { const q = i / 16 * Math.PI * 2; return P(u0 + Math.cos(q) * rx, Math.sin(q) * ry); });
+  const grip = [[0, -1.6], [20.8, -1.6], [20.8, 1.6], [0, 1.6]].map(([u, v]) => P(u, v));
+  const ink = `stroke="${LK.INK}" stroke-width="${Math.max(2, 0.32 * cm).toFixed(1)}" stroke-linejoin="round"`;
+  let svg = `<path d="${pd(grip)}" fill="${pk}" ${ink}/>`;
+  for (const u0 of [0, 20.8]) svg += `<path d="${pd(oval(u0, 4.2, 3.0))}" fill="${pk}" ${ink}/><path d="${pd(oval(u0, 2.7, 1.8))}" fill="${dk}" opacity=".85"/>`;
+  // curly cord from the grip middle down off the frame
+  const m = P(10.4, 1.6), pts = [];
+  for (let i = 0; i <= 60; i++) { const u = i / 60, bx = m[0] + u * 60 + 140 * Math.sin(u * 2.2), by = m[1] + u * (1960 - m[1]) , ph = i * 0.9; pts.push([bx + Math.cos(ph) * 0.9 * cm, by + Math.sin(ph) * 1.5 * cm]); }
+  svg += `<path d="M${pts.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join("L")}" fill="none" stroke="${dk}" stroke-width="${Math.max(3, 0.5 * cm).toFixed(1)}" stroke-linecap="round"/>`;
+  return svg;
 }
 
 export const shots = [{ shot: 16, draw: draw16 }, { shot: 17, draw: draw17 }, { shot: 18, draw: draw18 }];
