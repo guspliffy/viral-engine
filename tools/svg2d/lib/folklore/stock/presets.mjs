@@ -18,6 +18,10 @@
 //   boy-nightshirt    child round/spiky/freckles/nightshirt: cream closed nightshirt with blue trim, brown spiky hair, fair skin, barefoot;
 //                     layers freckles6, spikes, nightshirtClosed, toes. Use k = 0.94 x an elder's.     (Rawhead, Tom)
 //   granny-shawl      elder round/bun/lines/robe: dark blue dress, linen lining, grey knitted shawl (layer wool), blue ribbon. (Rawhead, Granny)
+//   girl-school       child round/bowl/toothgap/nightshirt: navy knee dress (school slot if added), bare shins, white shoes, bowl hair; layers schoolHat
+//                     (yellow, brim 1.25 x head), randoseru (red, behind the body in front / 3/4 / profile views), sailorCollar (white, navy stripe),
+//                     candyCheek (o.cheek "left" | "right" (default) | "off"; close-ups only, k >= 120). Japan 1979 schoolgirl.  (Kuchisake girl, key I4 / I6)
+//   granny-kappogi    elder round/bun/lines/dress: moss house dress + cream apron (reads as a kappogi), grey bun + dark comb (ribbon key).  (Kuchisake grandmother)
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
 import { makeStock } from "./stock.mjs";
 
@@ -48,12 +52,17 @@ const DEFS = {
   "boy-nightshirt": () => ["child", { head: "round", hair: "spiky", face: "freckles", garment: "nightshirt", palette: "red",
     colours: { top: "#ece4d0", topS: "#cfc3a8", accent: "#6f8fb0", hair: "#6b4a2e", sheen: "#9a7448", shoe: "#f3cdb0", sole: "#e2b89c" } },
     ["freckles6", "spikes", "nightshirtClosed", "toes"]],
+  "girl-school": () => ["child", { head: "round", hair: "bowl", face: "toothgap", garment: "nightshirt", palette: "teal",
+    colours: { top: "#27306b", topS: "#1b214d", accent: "#27306b", shoe: "#f2eff6", sole: "#bdb6cc", hat: "#f2c21f", hatS: "#c9971a", pack: "#d2243c", packS: "#a01829",
+      brass: "#d9a441", collar: "#f4f2ec", collarS: "#d6d0c4", stripe: "#27306b" } }, ["schoolHat", "randoseru", "sailorCollar", "candyCheek"]],
+  "granny-kappogi": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "dress", palette: "moss",
+    colours: { hair: "#b9b4ae", hairS: "#8f8a86", ribbon: "#3a2f45" } }, []],
   "granny-shawl": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "robe", palette: "indigo",
     colours: { top: "#34405c", topS: "#263049", shawl: "#9a9690", shawlS: "#77736f", lining: "#c9b89a", ribbon: "#6f8fb0" } }, ["wool"]],
 };
 export const PRESETS = Object.keys(DEFS);
 
-// o = { owner (default = the preset name), colours (override any key), wrap, beads (girl-headwrap), layers (replace the preset's layers) }
+// o = { owner (default = the preset name), colours (override any key), wrap, beads (girl-headwrap), cheek (girl-school), layers (replace the preset's layers) }
 export function preset(name, o = {}) {
   const def = DEFS[name];
   if (!def) throw new Error(`stock preset: unknown ${name}; choose one of ${PRESETS.join(" | ")}`);
@@ -61,6 +70,7 @@ export function preset(name, o = {}) {
   const p = makeStock(kind, { ...id, owner: o.owner ?? name, colours: { ...id.colours, ...(o.colours ?? {}) } });
   p.preset = name;
   p.layers = o.layers ?? layers;
+  if (o.cheek != null) p.cheek = o.cheek;   // girl-school: candyCheek side
   return p;
 }
 
