@@ -12,6 +12,7 @@ import * as KP from "../../../../tools/svg2d/lib/legend-kuchi-props.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { attachedArm } from "../../../../tools/svg2d/lib/limbs.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -21,6 +22,7 @@ const R2D = 180 / Math.PI;
 const girlL = preset("girl-school", { owner: "girl", cheek: "left" });
 const her = KC.kuchi();
 const GA = actor(girlL, { dir: 1 });
+const REST_L = play(0, GA.stand(0.61)).pose.hands.L;   // the resting hanging hand (the door grip blends out to it, the reach blends in from it)
 const G_RUN = GA.run(4), G_STAND = GA.stand(0.61), G_REACH = GA.reach(2.6), G_IDLE = GA.stand(3);
 
 let LCACHE = null;
@@ -54,7 +56,7 @@ function draw16(t, x) {
   svg += KC.shadow(her, t, { x: wp.x, y: wp.y, k: wk }, { ang, len, flat: 0.9, open, dir: 1 });
   // the woman (idle frozen except hair; shears snip with the cues)
   const s = KC.stand(her, u, { yaw: 0, carry: "out", open });
-  const st = { ...s.st, hem: 0.12, lag: [0, 0.2], shears: s.st.shears ? { ...s.st.shears, open } : null };
+  const st = { ...s.st, face: 3, mask: 1, hem: 0.12, lag: [0, 0.2], shears: s.st.shears ? { ...s.st.shears, open } : null };
   svg += KC.draw(her, s.pose, { x: wp.x, y: wp.y, k: wk, yaw: s.yaw, on: "floor" }, st);
   x.face(KC.last.head[0], KC.last.head[1], 0.4 * wk);
   // the girl: feet (5900, 60) -> (6080, -110) over 31.51 -> 32.60, drawn while on frame, k <= 125
@@ -76,16 +78,25 @@ function draw17(t, x) {
   const th = begin(17, t, x), L = lightOf(x);
   const door = t < 34.05 ? 0.6 * (1 - clamp((t - 33.89) / (34.05 - 33.89))) : 0;
   const S = KB.box(null, t, { view: "P-OUT", door, receiver: 0, fog: 0, light: L, threat: th });
-  const spot = KW.PLAN.SPOTS.she17, wp = S.cam.project([spot[0], spot[1], 0]), wk = S.k(spot[0], spot[1]);
+  const BIG = 1.2;   // FIX-1 D6: the figures 20 % bigger
+  const spot = KW.PLAN.SPOTS.she17, wp = S.cam.project([spot[0], spot[1], 0]), wk = S.k(spot[0], spot[1]) * BIG;
   // woman beyond the box: tilt held, snaps upright at 36.20 in 5 f
   const tt = t < 36.20 ? 1.5 : Math.max(0, 0.167 - (t - 36.20));
   const s = KC.tilt(her, tt, { side: -1, yaw: 0, carry: "low" });
   const st = { ...s.st, face: 3, mask: 1 };
   const woman = KC.draw(her, s.pose, { x: wp.x, y: wp.y, k: wk, yaw: 0, on: "floor" }, st);
   x.face(KC.last.head[0], KC.last.head[1], 0.4 * wk);
-  // girl inside: slam, then stand, reach to the phone (coin 34.95, dial 35.40)
-  const gi = S.at.girlInside, g = play(t - 33.89, G_STAND, G_REACH), pose = { ...g.pose, expr: "fear" };
-  const gat = { x: gi.x, y: gi.y, k: gi.khh, yaw: 90, on: "floor" };
+  // girl inside: slam (glove on the door handle until it seats), stand, reach to the phone (coin 34.95, dial 35.40)
+  const gi = S.at.girlInside, gk = gi.khh * BIG, g = play(t - 33.89, G_STAND, G_REACH), pose = { ...g.pose, expr: "fear", hands: { ...g.pose.hands } };
+  const rest = REST_L, w = t - 34.50 > 1.0 ? 1 : clamp(((g.pose.hands.L.at[2] - 0.222) / (1.33 - 0.222)));   // how far the clip has reached (0..1)
+  const mix3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
+  const REACH = { at: [0.45, 3.4, 0.95 / BIG], elbow: [0.95, 2.75, 0.35 / BIG] };     // the phone is 24 cm ahead of her on the N wall: the arm stays inside the glass (no lateral 2 hh swing)
+  const DOOR = { at: [0.45, 3.2, -1.5], elbow: [0.95, 2.7, -0.6] };                    // the door handle behind her
+  const e = clamp((t - 34.05) / 0.8), e2 = e * e * (3 - 2 * e);                      // the glove lets go of the handle after the door seats (0.8 s, no pop)
+  const base = { at: mix3(DOOR.at, rest.at, e2), elbow: mix3(DOOR.elbow, rest.elbow, e2) };
+  const tgt = { at: mix3(base.at, REACH.at, w), elbow: mix3(base.elbow, REACH.elbow, w) };
+  pose.hands.L = { ...rest, ...tgt };
+  const gat = { x: gi.x, y: gi.y, k: gk, yaw: 90, on: "floor" };
   const girl = drawLayered(girlL, pose, gat);
   return S.back + woman + S.mid + girl + S.glass + S.front + wrap(S, t, Math.round(t * 30));
 }
@@ -94,22 +105,28 @@ function draw17(t, x) {
 function draw18(t, x) {
   const th = begin(18, t, x), L = lightOf(x), u = t - x.t0;
   const S = KB.box(null, t, { view: "P-CLOSE", receiver: 1, door: 0, light: L, threat: th });
-  const gi = S.at.girlInside, g = play(u + 0.4, G_IDLE), tk = x.talk("L13", t);
+  const g = play(u + 0.4, G_IDLE), tk = x.talk("L13", t);
   const sob = 1.6, down = clamp((t - 38.88) / 0.25);   // after the last word her eyes go down
+  const dart = clamp((t - x.word("L13", "here", 0)) / 0.13) * (1 - down);   // FIX-1 Sol 3: an eye dart to the glass on "here"
+  const look = lerp(-0.3, 0.8, dart);
   const pose = { ...g.pose, breathAmp: (g.pose.breathAmp ?? 0.05) * sob,
     blink: t >= 38.95 && t < 39.04 ? Math.sin(Math.PI * (t - 38.95) / 0.09) : (g.pose.blink ?? 0),
     head: { ...(g.pose.head ?? {}), nod: (g.pose.head?.nod ?? 0) + 10 * down },
-    expr: tk > 0.03 ? { state: "talk", talk: tk, look: -0.3 } : { state: "fear", look: down > 0 ? 0 : -0.3 } };
+    expr: { state: "fear", talk: tk > 0.03 ? tk : 0, look } };   // alarmed: the fear eyes (inner brows up, round eyes) with a tense, talking mouth
   // face at 540,960 (spec "face 540,960 k ~459"): measure the head once, move the feet so the head centre lands there
   const at0 = { x: 540, y: 1900, k: 459, yaw: 35, on: "floor" }, h0 = headOf("girl", () => drawLayered(girlL, pose, at0));
   const gat = { ...at0, x: 540 + (540 - h0.head[0]), y: 1900 + (960 - h0.head[1]) };
   const hd = [540, 960];
   x.face(hd[0], hd[1], 0.5 * 459);
-  // the receiver at her FAR ear (screen right, behind the head), under the girl; the P-CLOSE camera culls the box's own phone, so this handset is a local helper
-  const cm = 459 / 25.5, ear = [hd[0] + 0.5 * 459, hd[1] + 0.02 * 459];
-  const hs = handsetSvg(ear[0], ear[1], 78, cm);
+  // the receiver at her FAR ear (screen right), mouthpiece toward her chin; the P-CLOSE camera culls the box's own phone, so this handset is a local helper
+  const cm = 459 / 25.5, ear = [hd[0] + 0.58 * 459, hd[1] + 0.02 * 459], ang = 100;
+  const hs = handsetSvg(ear[0], ear[1], ang, cm);
+  // FIX-1 Sol 16: her raised far arm, glove around the receiver grip (arm from behind the body, drawn under the girl)
+  const a = ang * Math.PI / 180, gc = [ear[0] + Math.cos(a) * 10.4 * cm, ear[1] + Math.sin(a) * 10.4 * cm];
+  const arm = attachedArm({ root: { x: 720, y: 1560 }, hand: { x: gc[0], y: gc[1] }, scale: 0.55, sleeve: girlL.colours.top, skin: girlL.colours.skin, pose: "grip", owner: "girl.arm" });
+  const cid = LK.uid("p2b"), hand = `<clipPath id="${cid}"><circle cx="${gc[0].toFixed(1)}" cy="${gc[1].toFixed(1)}" r="${(0.2 * 459).toFixed(0)}"/></clipPath><g clip-path="url(#${cid})">${arm}</g>`;   // the glove over the grip
   const girl = drawLayered(girlL, pose, gat);
-  return S.back + S.mid + hs + girl + S.glass + S.front + wrap(S, t, Math.round(t * 30));
+  return S.back + S.mid + arm + hs + hand + girl + S.glass + S.front + wrap(S, t, Math.round(t * 30));
 }
 
 // a pink handset (grip 18 x 3 cm, two cups) centred on the earpiece, `ang` deg from screen right (the mouthpiece end lower), with its curly cord dropping off frame; cm = px per cm
