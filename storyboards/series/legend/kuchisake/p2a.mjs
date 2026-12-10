@@ -8,6 +8,7 @@ import * as KW from "../../../../tools/svg2d/lib/legend-kuchi-world.mjs";
 import * as KS from "../../../../tools/svg2d/lib/legend-kuchi-street.mjs";
 import * as KP from "../../../../tools/svg2d/lib/legend-kuchi-props.mjs";
 import * as KC from "../../../../tools/svg2d/lib/legend-kuchi-creature.mjs";
+import { torso } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
@@ -38,7 +39,10 @@ function draw13(t, x) {
   const S = KS.street(null, t, { view, shot: 13, threat: th, lights: LIGHT });
   // woman: bend held (u 1), yaw 90, head centre on mask8 (513, 1007 - 0.12 k)
   const kw = S.at.she?.k ?? 138, s = KC.bend(her, 9 + x.u, { dir: 1, u: 1, carry: "low" });
-  const st = { ...s.st, face: 3, mask: 1, shears: { ...s.st.shears, open: 55 } };
+  // FIX-1 Sol 14: the first frames start from the shears withdrawn to her near side, hip height, close in front of her (not behind her back), then 0.3 s out to the held low carry
+  const wd = 1 - ease(x.u / 0.3), hnd = s.pose.hands[s.st.shears.hand], rt = torso(s.pose, her.fig.P).root, mix3 = (a, b, w) => a.map((v, i) => v + (b[i] - v) * w);
+  if (wd > 0) { hnd.at = mix3(hnd.at, mix3(rt, hnd.at, 0.3), wd); hnd.elbow = mix3(hnd.elbow, mix3(rt, hnd.elbow, 0.55), wd); }
+  const st = { ...s.st, face: 3, mask: 1, shears: { ...s.st.shears, open: 55, dir: s.st.shears.dir + (90 - s.st.shears.dir) * wd } };
   const at = KC.atForHead(her, s.pose, { k: kw, yaw: s.yaw, on: "floor" }, [513, 1007 - 0.12 * kw]);
   // girl: stand idle, profile facing screen left, looks up (nod -8, iris up); mouth from L09
   const G = S.at.girl8, gp = play(t, GSTAND), tk = x.talk("L09", t);
@@ -70,7 +74,9 @@ function draw15(t, x) {
   const th = frameStart(x, t, 15), view = KW.view("A-UNMASK", { F: 2800, cy: 1075 });
   const S = KS.street(null, t, { view, shot: 15, threat: th, lights: LIGHT });
   const s = KC.tilt(her, t - 28.16, { side: -1, yaw: 0, carry: "low", open: 30 });
-  const st = { ...s.st, face: 5, mask: 1, jaw: Math.min(0.049, 0.3 * x.talk("L11", t)), look: 0.3 * ease((t - 31.0) / 0.15) };   // jaw capped under 0.05: the lib draws the 26 + 26 teeth row from there (spec NOT: no teeth row); the spec 0.3 x talk shows them
+  // "Average...?": the slit closed -> two distinct mouth shapes over the word (jaw 0.3 x the voice envelope, its two syllable peaks) -> closed
+  const tk = (u) => x.talk("L11", t + u), near = Math.max(tk(-0.1), tk(-0.05), tk(0), tk(0.05), tk(0.1));
+  const st = { ...s.st, face: 5, mask: 1, jaw: 0.3 * tk(0), conf: clamp(1.6 * near), look: 0.3 * ease((t - 31.0) / 0.15) };
   const h = she10Head(view), at = KC.atForHead(her, TILT_REF.pose, { k: h.k, yaw: s.yaw, on: "floor" }, [h.x, h.y]);   // body planted from the settled pose: the head rolls onto the anchor (placing per frame would slide the body)
   const svg = S.back + KC.draw(her, s.pose, at, st);
   const wh = KC.last.head; x.face(wh[0], wh[1], 0.4 * h.k);
