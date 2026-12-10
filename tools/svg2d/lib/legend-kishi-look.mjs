@@ -28,7 +28,7 @@
 //   flameCore = fireCore, ember (what fire() in folklore/sets.mjs reads), ink.
 //   plus the folklore BASE_SRC keys (skin, hair, cloth1.., hide, eye ...) so stock people and the creature need no new words.
 // iwall / iwallLit / iwallS / roofIn / rafter / floorIn have 4 stops [relief, calm, half (th .5), threat].
-// Deterministic: hash seeds only; no Math.random, no clock.
+// Deterministic: hash seeds only; no random, no wall clock.
 import { makeLook, BASE_SRC, INK, W, H, n, lerp, hash, mix, stops, blend } from "./folklore/look.mjs";
 import { PAL } from "./legend.mjs";
 // legend.mjs clamp is clamp(u) = 0..1 only; makeLook's mood() calls clamp(threat, -1, 1), so in the shared makeLook a RELIEF (negative) threat is clamped to 0 (found by this swatch).

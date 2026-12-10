@@ -21,7 +21,7 @@
 //   KW.ANCHORS         3D points projected for the table below: door*, fire, gap, girlStool, him1 / him3 (head), girl3, sis3, beadsEnd, granny, hearth, grind, doorIn ...
 //   KW.anchor(view, name) -> { x, y, s } ; KW.viewTable(names?) -> rows [{ view, anchor: [x, y, s] }] (the table below is printed by it).
 //   KW.beads(u) -> [x, y, h] the string rolling from (10,420) to (0,320) (shot 19), u 0..1.
-// Deterministic: no random, no clock.
+// Deterministic: no random, no clock (nothing reads the time).
 //
 // ---- VIEWS table (px on 1080 x 1920; printed by:  node -e 'import("./tools/svg2d/lib/legend-kishi-world.mjs").then(W=>console.log(W.viewTable().map(r=>r.line).join("\n")))' )
 // Y-BEHIND     C[18,418,200] yaw 92 pit 16 F 1500 cy 900 | fire -154,1794 k7.1 | gap 534,919 k2.5 | gapTop 534,456 k2.7 | girlStool 654,998 k5.8 | him1 577,1272 k23.9 | girl3 1072,1062 k13.5 | girlTest 676,908 k10.3 | sis3 248,1570 k12.4
