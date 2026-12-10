@@ -21,9 +21,10 @@ import CHILD from "./child.mjs";
 import WOMAN from "./woman.mjs";
 import MAN from "./man.mjs";
 import ELDER from "./elder.mjs";
+import TALL from "./tall.mjs";
 export { resetIds };
 
-const KINDS = { child: CHILD, woman: WOMAN, man: MAN, elder: ELDER };
+const KINDS = { child: CHILD, woman: WOMAN, man: MAN, elder: ELDER, tall: TALL };   // tall: the woman stretched to H 7.8 (tall.mjs)
 const SLOT_NAMES = ["head", "hair", "face", "garment", "palette"];
 export const SLOTS = Object.fromEntries(Object.entries(KINDS).map(([k, d]) => [k, d.slots]));
 export const STOCK = Object.fromEntries(Object.entries(KINDS).map(([k, d]) => [k, { prop: d.prop, colours: { ...d.colours, ...d.palettes[d.slots.palette[0]] },

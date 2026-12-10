@@ -6,6 +6,9 @@
 //   upper arm 1.5, forearm 1.38, hand 0.72 (fingertips 0.68 down the thigh); arm 0.22, leg 0.30, neck 0.20 wide; foot 0.90. No hunch.
 // Slots, colour keys and hands: exactly the woman's (woman.mjs header): head oval | heart | square, hair bun | scarf | bob,
 //   face mark | crowsfeet | lips, garment blouse | dress | coat, palette teal | plum | rust.
+// Actions: actions.mjs keys its timings by person.kind and has none for "tall": give it the woman's with
+//   const A = actor({ ...her, kind: "woman" }, { dir });   // draw with the person itself: drawStock(her, pose, at)
+//   Proven on these proportions so far: the rest stand (Kuchisake proof line-up) and the kit kneel; every other action needs its gate run first.
 // Reach (hh): standing hand hangs to 3.37 above the floor; overhead reach 9.3; a child (H 4.4) reaches her hip.
 import WOMAN from "./woman.mjs";
 

@@ -23,7 +23,7 @@
 //   sil      colour: draw everything as one flat silhouette of that colour (the shadows use it)
 // Moves (t in s from the move's start; o.dir 1 = she faces screen right, -1 left; o.yaw overrides the view; o.face, o.carry too):
 //   KC.stand(her, t, { yaw, dir, carry, face })      upright idle: breath, blink every 3.4 s, hair sway. Any yaw (0, +-35, +-90, 180 proven).
-//        carry = where the shears are: "down" (default: arm hangs, blades down) | "low" (wrist at 3.95 hh in front, blades toward the
+//        carry = where the shears are: "down" (default: arm hangs, blades down) | "out" (raised out to the side, blades up) | "low" (wrist at 3.95 hh in front, blades toward the
 //        facing side) | "back" (hand on the spine 0.35 above the hip, blades up) | "up" (raised beside the head) | "none"
 //   KC.bend(her, t, { dur 1.1, u, carry "back" })     the hip hinge 0 -> 82 deg (o.u 0..1 sets it directly), knees locked, back straight,
 //        face vertical, head centre lands 4.5 hh above the floor; free arm hangs straight down. Side views only (yaw +-90 = 90 * dir).
@@ -38,7 +38,8 @@
 //   KC.snip(t)  -> shears open deg: 55 -> 0 in 3 f, closed 4 f, open again in 10 f (t < 0 or > 17 f: 55). KC.snips(t, [t0, ...]).
 //   KC.hemSwing(t) -> st.hem after a stop at t = 0.
 //   KC.shadow(her, t, at, { len 3, ang 0, flat 0.9, col "#1a1730", op 0.8, open, dir }) -> svg: her flat shadow on the ground, root at
-//        at.{x,y}, head toward screen angle `ang`, len x her height long (7.8 * k * len px), with hair and raised open shears.
+//        at.{x,y}, head toward screen angle `ang`, len x her height long (7.8 * k * len px) and flat x her width wide, front silhouette
+//        with hair and the shears raised out to one side (dir 1: the lower screen side at ang 0), open `open` deg as seen. No limb logs.
 //   KC.doorShadow(her, t, at, { clip: [x, y, w, h], drop 0, snipAt 50 f, col "#2a2440", op 0.85, dir }) -> svg: her shadow on the paper
 //        door, clipped to the paper: upright at t 0 (head above the frame: the builder places at.y), over 40 f she slides down `drop` hh
 //        and bends until the head with its hanging hair is at 4.5 - drop hh; the shears rise open before the face; snip.
@@ -51,6 +52,10 @@
 // Held: the shears, by the bows (the grip sits between the bows, 0.44 behind the pivot); the hand is drawn over the bows.
 // Layers far to near: far arm (+ its shears), legs, o.under, back hair, coat skirt, collar band, neck, coat top, lapels, head, face,
 //   mask, front hair + cap, near arm (+ its shears), o.over. Back views: the hair covers the head; the hand on the spine is on top.
+// The moves put their own arm layouts in the pose (pose.lay: the unmask arm by angles; pose.hands[S].short: an elbow that points at the
+//   camera is drawn with short bones, declared to armcheck as `fore`): pass the pose on as it is.
+// Gates (proof boards, --every 0.1): limbgate / armcheck / legcheck / facecheck are clean except speed (ARM_POP / LEG_POP on unmask 10 f,
+//   kneel 15 f, 24 f per candy: the DESIGN timings; slower with o.down) and FOOT_UP in the kneel (toe-tucked feet, under the coat pool).
 // Logs: arms, hands, legs, feet through folkFigure (stock limb code), one head (logHead, hair-mass width) per draw.
 // Deterministic: hashes only. Colours: COL below (DESIGN 1).
 import { folkFigure, tubeOutline } from "./folklimbs.mjs";
@@ -326,14 +331,15 @@ function coatSvg(ctx, st) {
   const hL = [pv[0] - wh, pv[1] + 0.12 * k], hR = [pv[0] + wh, pv[1] + 0.12 * k], kxs = legs.map((g) => g.kn[0]), ky = Math.min((legs[0].kn[1] + legs[1].kn[1]) / 2, lerp(hL[1], Math.min(yl, yr), 0.6));
   const kl = Math.min(Math.min(...kxs) - lh - 0.12 * k, lerp(hL[0], xl, 0.58)), kr = Math.max(Math.max(...kxs) + lh + 0.12 * k, lerp(hR[0], xr, 0.58));
   const sag = 1 - 0.8 * wKn, sp = [wL];
-  let kL = [kl, ky], kR = [kr, ky];
-  if (wKn) {   // the coat drapes over the tucked feet behind the seat (no shoe sticks out of the pool)
-    const ft = ["L", "R"].flatMap((S) => [Pp["heel" + S], Pp["ankle" + S]]).filter(Boolean), top = Math.min(...ft.map((q) => q[1])) - 0.3 * k;
-    if (-sgn(fw || 1) > 0) kR = lerp2(kR, [Math.max(...ft.map((q) => q[0])) + 0.26 * k, top], wKn); else kL = lerp2(kL, [Math.min(...ft.map((q) => q[0])) - 0.26 * k, top], wKn);
+  let kL = [[kl, ky]], kR = [[kr, ky]];
+  if (wKn) {   // the coat drapes over the tucked feet behind the seat: a round hump, no shoe sticks out of the pool
+    const ft = ["L", "R"].flatMap((S) => [Pp["heel" + S], Pp["ankle" + S]]).filter(Boolean), top = Math.min(...ft.map((q) => q[1])) - 0.14 * k;
+    if (-sgn(fw || 1) > 0) { const hx = Math.max(...ft.map((q) => q[0])); kR = [lerp2([kr, ky], [hx + 0.34 * k, top + 0.4 * k], wKn), lerp2([kr, ky], [hx + 0.06 * k, top], wKn)]; }
+    else { const hx = Math.min(...ft.map((q) => q[0])); kL = [lerp2([kl, ky], [hx - 0.06 * k, top], wKn), lerp2([kl, ky], [hx - 0.34 * k, top + 0.4 * k], wKn)]; }
   }
   const bs = -sgn(fw || 1), cor = bw > 0.15 ? [pv[0] + bs * wh * 0.95, pv[1] - 0.26 * k * bw] : null;   // the seat: the round corner behind the pelvis in a bend
   if (cor && bs < 0) sp.push(cor);
-  sp.push(hL, kL, [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k * sag], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k * sag], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k * sag], [xr, yr], kR, hR);
+  sp.push(hL, ...kL, [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k * sag], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k * sag], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k * sag], [xr, yr], ...kR, hR);
   if (cor && bs > 0) sp.push(cor);
   sp.push(wR);
   let skirt = poly(sp, c.coat, c.coatS, k, { tension: 0.3 });
@@ -521,6 +527,7 @@ function carry(P, p, S, mode, yaw) {
   if (mode === "back") { p.hands[S] = { ...h, short: { f: lerp(1, 0.6, Math.abs(sY)), back: true }, at: add(T.root, mv(T.Rl, [sd * 0.05, 0.35, -0.36])), elbow: add(T.root, mv(T.Rl, [sd * 1.3, 1.4, -1.8])) }; return { hand: S, dir: -90 - 8 * fc * Math.abs(sY) }; }
   if (mode === "low") { p.hands[S] = { ...h, short: lerp(1, 0.6, Math.sqrt(1 - sY * sY)), at: [sh[0] + sd * 0.02, 3.95, sh[2] + 0.62], elbow: add(sh, [sd * 0.5, -1, -1.2]) }; return { hand: S, dir: 90 - fc * 78 * Math.abs(sY) - (Math.abs(sY) < 0.3 ? sd * 25 : 0) }; }
   if (mode === "up") { p.hands[S] = { ...h, at: [sh[0] + sd * 0.12, sh[1] + 0.3, sh[2] + 0.95], elbow: add(sh, [sd * 0.6, -1.2, -0.2]) }; return { hand: S, dir: -90 + fc * 14 * Math.abs(sY) }; }
+  if (mode === "out") { const cY = Math.cos(yaw * D2R); p.hands[S] = { ...h, at: [sh[0] + sd * 0.95, sh[1] + 0.45, sh[2] + 0.1], elbow: add(sh, [sd * 1.2, -1.0, -0.2]) }; return { hand: S, dir: -90 + sgn(sd * cY || 1) * 14 }; }
   p.hands[S] = { ...(p.hands[S] ?? {}), ...h };   // "down": the hanging arm
   return { hand: S, dir: 90 };
 }
@@ -619,7 +626,9 @@ export const hemSwing = (t, amp = 0.14) => (t < 0 ? 0 : amp * Math.exp(-t / 0.09
 
 // her shadow on the ground: the silhouette laid along screen angle `ang` from the root at.{x,y}
 export function shadow(person, t, at, o = {}) {
-  const dir = o.dir ?? 1, k = at.k ?? 100, s = stand(person, t, { yaw: 90 * dir, carry: "up", open: o.open ?? 55 }), A = (o.ang ?? 0) * D2R, len = o.len ?? 3, flat = o.flat ?? 0.9;
+  const dir = o.dir ?? 1, k = at.k ?? 100, A = (o.ang ?? 0) * D2R, len = o.len ?? 3, flat = o.flat ?? 0.9;
+  // front silhouette, the shears raised out to the side; the blades are drawn wider open so that they read `open` deg after the stretch
+  const wide = 2 * Math.atan((Math.tan(((o.open ?? 55) / 2) * D2R) * len) / flat) / D2R, s = stand(person, t, { yaw: 0, hand: dir > 0 ? "L" : "R", carry: "out", open: wide });
   const body = draw(person, s.pose, { x: 0, y: 0, k, yaw: s.yaw }, { ...s.st, sil: o.col ?? "#1a1730" }, { silent: true });
   const lx = Math.cos(A) * len, ly = Math.sin(A) * len, dx = o.skew ?? 0, dy = flat;
   return `<g transform="matrix(${n(dx)} ${dy} ${(-lx).toFixed(3)} ${(-ly).toFixed(3)} ${n(at.x)} ${n(at.y)})" opacity="${o.op ?? 0.8}">${body}</g>`;

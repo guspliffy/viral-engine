@@ -11,6 +11,7 @@ export const W = 1080, H = 1920, FPS = 30, HEAD = "";
 export const FLOOR = 1700, KF = 440;
 const her = KC.kuchi();
 const woman = makeStock("woman", { owner: "woman" }), WA = actor(woman, { dir: 1 });
+const tallw = makeStock("tall", { owner: "tallw", hair: "bob", garment: "dress", palette: "plum" }), TA = actor({ ...tallw, kind: "woman" }, { dir: 1 });   // the plain stock tall body
 const girl = makeStock("child", { owner: "girl", head: "round", hair: "bowl", face: "toothgap", garment: "nightshirt", colours: { top: "#27306b", topS: "#1b214d", shoe: "#f2eff6" } }), GA = actor(girl, { dir: -1 });
 const NAMES = ["smile", "stretch", "grin", "open", "confused"];
 export const TIMELINE = [];
@@ -36,14 +37,15 @@ export function draw(t) {
   } else if (sh.id === "unmask-close") {
     const s = KC.unmask(her, u - 0.2, { dir: 1, carry: "none" });
     g += KC.draw(her, s.pose, KC.atForHead(her, s.pose, { k: 330, yaw: s.yaw }, [540, 700]), s.st);
-  } else {   // line-up: stock woman 1.60 m, her 1.95 m, the girl 1.25 m, same k
+  } else {   // line-up: stock woman 1.60 m, the plain stock tall body, her 1.95 m, the girl 1.25 m, same k
     const k = 150;
     g += `<rect x="0" y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="#2a2452"/>`;
     for (const hh of [5, 6.4, 7.8]) g += `<path d="M0,${FLOOR - hh * k} H${W}" stroke="#6a62a8" stroke-width="2" stroke-dasharray="8 8"/>`;
-    g += drawStock(woman, WA.rest(u).pose, { x: 200, y: FLOOR, k, yaw: 0, on: "floor" });
+    g += drawStock(woman, WA.rest(u).pose, { x: 130, y: FLOOR, k, yaw: 0, on: "floor" });
+    g += drawStock(tallw, TA.rest(u).pose, { x: 380, y: FLOOR, k, yaw: 0, on: "floor" });
     const s = KC.stand(her, u, { yaw: 0, carry: "down" });
-    g += KC.draw(her, s.pose, { x: 540, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st);
-    g += drawStock(girl, GA.rest(u).pose, { x: 880, y: FLOOR, k, yaw: 0, on: "floor" });
+    g += KC.draw(her, s.pose, { x: 640, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st);
+    g += drawStock(girl, GA.rest(u).pose, { x: 950, y: FLOOR, k, yaw: 0, on: "floor" });
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 }
