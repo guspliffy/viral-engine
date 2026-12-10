@@ -89,11 +89,14 @@ function draw28B(t, x) {
 const draw28 = (t, x) => (t < 76.30 ? draw28A(t, x) : draw28B(t, x));
 
 // ------------------------------------------------------------------------------------------------ shot 29 / 29b
+// FIX-1 29 (Sol 21): a thin rope from the beam underside (x 880, y 384) down to the figure's head top (home px, in the gibbet's own layer,
+// so it stays aligned through the push-in); same rope in 29b so the beam does not change between the two shots.
+const ROPE = `<path d="M880,382V1008" stroke="#8a7452" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M880,382V1008" stroke="#3a2f22" stroke-width="2" stroke-dasharray="5 7" fill="none"/>`;
 function draw29(t, x) {
   const th = moodFor("29").th;
   LK.mood(th); resetIds(); stockReset();
   const C = camBeats(t, [[77.90, { z: 1.0 }], [79.60, { z: 1.04 }]]);
-  const S = gibbet(LK, C, { t, crow: { pose: "perch" }, watcher: true, rim: true });
+  const S = gibbet(LK, C, { t, crow: { pose: "perch" }, watcher: true, rim: true, extra: ROPE });
   return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(29);
 }
 function draw29b(t, x) {
@@ -101,7 +104,7 @@ function draw29b(t, x) {
   LK.mood(th); resetIds(); stockReset();
   const C = cam(1.3, 800, 400), c0 = gibbet(LK, C, { t }).A.crow, f = E((t - 79.80) / 0.80);
   const fly = t >= 79.80, pose = fly ? ["w1", "w2", "w3"][Math.floor((t - 79.80) * 30 / 8) % 3] : "perch";
-  const S = gibbet(LK, C, { t, crow: { pose, x: lerp(c0[0], -120, f), y: lerp(c0[1], -80, f), dir: fly ? -1 : 1 }, watcher: true, rim: true });
+  const S = gibbet(LK, C, { t, crow: { pose, x: lerp(c0[0], -120, f), y: lerp(c0[1], -80, f), dir: fly ? -1 : 1 }, watcher: true, rim: true, extra: ROPE });
   return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(29);
 }
 
