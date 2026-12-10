@@ -60,17 +60,41 @@ function draw4(t, x) {
   resetIds(); stockReset(); LK.mood(moodFor("4").th);
   const C = camBeats(t, [[8.45, { z: 1 }], [10.40, { z: 1.06 }]]);
   const S = HOUSE.stairsDown(LK, C, { light: { fire: 0.85, spread: E((t - 8.45) / 1.9), hand: 1 } }), A = S.A;
-  // girl seated (R7), drawn between S.back and S.mid
-  const kh = A.kChild, sw = G.seatW(), seat = [A.girlSeat[0] ? A.girlSeat[0] : 0, 0];
-  return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(4);
+  // girl seated (R7): floor point from the seat, drawn BETWEEN S.back and S.mid
+  const kh = A.kChild, sw = G.seatW(), floorHome = [A.girlSeat[0] - sw[0] * kh, A.girlSeat[1] + sw[1] * kh];
+  const gat0 = place(C, floorHome, 1, kh), gs = play(t + 1.65, GSIT);
+  const gpose = { ...gs.pose, expr: { state: "fakeSleep", wing: -1 } }, gat = { ...gat0, yaw: gs.yaw, on: "floor" };
+  logSurface({ id: "floor", a: [0, gat.y], b: [1080, gat.y] });
+  const gh = headOf(girl, gpose, gat);
+  // thief standing at S.A.thief, reaching toward the girl; the far arm holds the Hand (R8)
+  const dir = Math.sign(A.girlHead[0] - A.thief[0]) || -1, far = dir > 0 ? "L" : "R", k = A.kMan, Lh = 0.9 * k;
+  const ts = play(t + 1.2, T4(dir)), tp0 = place(C, A.thief, 1, k);
+  const tpose = { ...ts.pose, expr: { state: "calm" }, hands: { ...ts.pose.hands, [far]: { ...ts.pose.hands[far], pose: "grip" } } };
+  const tat = { ...tp0, yaw: ts.yaw, on: "floor" }, g = gripOf(thief, tpose, tat, far), d = -HOLD_AT[1] * Lh;
+  const H = handOfGlory({ x: g[0], y: g[1] - d, L: Lh, state: "held", fire: "lit4", view: "back", t, detail: 1, id: "h4" });
+  const th = headOf(thief, tpose, tat);
+  x.face(gh.head[0], gh.head[1], 40); x.face(th.head[0], th.head[1], 40);
+  const lit = (svg, owner, hh, kk) => gloryFace({ id: "gf4" + owner, head: hh.head, k: kk, from: H.flameRow, level: H.level });
+  let girlSvg = gloryRim(drawStock(girl, gpose, gat), { id: "rimg4", at: gh.head, from: H.flameRow, k: kh * C.z, level: H.level });
+  girlSvg += lit("", "g", gh, kh * C.z);
+  let thiefSvg = gloryRim(drawStock(thief, tpose, tat), { id: "rimt4", at: th.head, from: H.flameRow, k, level: H.level });
+  thiefSvg += lit("", "t", th, k);
+  return S.back + girlSvg + S.mid + H.light + H.back + thiefSvg + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(4);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 4b
 function draw4b(t, x) {
   resetIds(); stockReset(); LK.mood(moodFor("4b").th);
   const C = camBeats(t, [[10.40, { z: 1.6, x: 520, y: 760 }], [12.20, { z: 1.7, x: 520, y: 760 }]]);
-  const S = HOUSE.chair(LK, C, { light: { spread: 1 } });
-  return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(5);
+  const S = HOUSE.chair(LK, C, { light: { spread: 1 } }), A = S.A;
+  // father asleep (R5, R7): sit hold, nod +20 x sit, chin on chest; floor point from the seat
+  const kh = A.kMan, sw = F.seatW(), floorHome = [A.seat[0] - sw[0] * kh, A.seat[1] + sw[1] * kh];
+  const fat0 = place(C, floorHome, 1, kh), fs = play(t + 1.65, FSIT), sit = fs.pose.cloth?.sit ?? 1;
+  const fpose = { ...fs.pose, head: { ...(fs.pose.head ?? {}), nod: 20 * sit }, expr: { state: "calm", blink: 1, talk: 0.12 } };
+  const fat = { ...fat0, yaw: fs.yaw, on: "floor" };
+  logSurface({ id: "floor", a: [0, fat.y], b: [1080, fat.y] });
+  const fh = headOf(father, fpose, fat); x.face(fh.head[0], fh.head[1], 60);
+  return S.back + S.mid + drawStock(father, fpose, fat) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(5);
 }
 
 export const shots = [{ shot: 3, draw: draw3 }, { shot: 4, draw: draw4 }, { shot: "4b", draw: draw4b }];
