@@ -50,7 +50,7 @@ function draw5(t, x) {
   const s = play(t - 11.0, T_REACH);   // tc = t + 1.2 shot-local = held reach (R4b: k > 100)
   // looks: A down at the girl (nod +14, tilt 4: granny); B lifts to the Hand at 14.70: nod +14 -> -6 over 0.27 s, hold
   const nod = lerp(14, -6, E((t - 14.70) / 0.27));
-  s.pose.head = { ...(s.pose.head ?? {}), nod, tilt: 4 };
+  s.pose.head = { ...(s.pose.head ?? {}), nod, tilt: 4, yaw: 5 };   // director 10 Dec: total head yaw capped at 30 (body -35 + 5)
   s.pose.expr = { state: "talk", talk: x.talk("L04", t) };
   const S = "R";   // dir -1: far arm = "R" (R8)
   const pose = withGrip(s.pose, S), yaw = -35;
@@ -89,11 +89,12 @@ function draw6(t, x) {
 function draw7(t, x) {
   resetIds(); stockReset(); LK.mood(moodFor("7").th);
   const C = camBeats(t, [[19.30, { z: 1.4, x: 330, y: 610 }], [20.80, { z: 1.45, x: 330, y: 610 }]]);
+  C.y -= 90 / C.z;   // director 10 Dec: scene 90 px lower on screen
   const S = settleSide(C, { t, fire: 0.85, hand: 1 });   // anchors only (S.A); the drawn set is S2 below, once the Hand is placed
   const tp = place(C, S.A.thief, 1, 210);
   // thief: stand idle, head only
   const s = play(t - 19.30, T_STAND);
-  const nod = lerp(24, 8, E((t - 19.70) / 0.70)), hy = lerp(-25, 20, E((t - 19.70) / 0.70));
+  const nod = lerp(24, 8, E((t - 19.70) / 0.70)), hy = Math.min(-5, lerp(-25, 20, E((t - 19.70) / 0.70)));   // director 10 Dec: total head yaw capped at 30 (body +35, head <= -5)
   s.pose.head = { ...(s.pose.head ?? {}), nod, yaw: hy };
   s.pose.expr = { state: "calm" };
   const pose = withGrip(s.pose, "R"), yaw = 35, at = { x: tp.x, y: tp.y, k: tp.k, yaw, on: "floor" };
@@ -117,6 +118,7 @@ function draw7(t, x) {
 function draw7b(t, x) {
   resetIds(); stockReset(); LK.mood(moodFor("7b").th);
   const C = camBeats(t, [[20.80, { z: 1.6, x: 470, y: 800 }], [22.40, { z: 1.7, x: 470, y: 800 }]]);
+  C.y -= 150 / C.z;   // director 10 Dec: the stock girl sits ~90 px high; scene lower on screen (forehead >= 790)
   const S = settle(C, { t, fire: 0.85, hand: 1, handAt: [820, 760] });
   const gs = play(t + 1.65, G_SIT), sw = GA.seatW(), seat = S.A.seat, kh = 520, floorHome = [seat[0] - sw[0] * kh, seat[1] + sw[1] * kh];
   const gpl = place(C, floorHome, 1, kh);
