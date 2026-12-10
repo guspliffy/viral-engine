@@ -117,7 +117,9 @@ function tomShin(c, u) {
 
 function shot20(t, x) {
   const u = t - T20, p = clamp(u / (x.t1 - x.t0));
-  const c = RS.cam("ankle", p, RS.SHOTS[20]);
+  // fix1 p2e: closer (F 1700-1800, arm 13 % thicker on screen) , cx 330 (grip off the post) and cy 1155 so the grip sits mid-frame (ankle y ~800, was 646 = top third) with the window-4 gap in the lower frame
+  const c0 = RS.cam("ankle", p, RS.SHOTS[20]), c = RS.cam("ankle", p, { ...RS.SHOTS[20], push: [1700, 1800], cx: 330, cy: 1155 }), kz = c.F / c0.F;
+  const tr = ([x, y]) => [330 + (x - 540) * kz, 1155 + (y - 960) * kz];   // old screen point -> the new camera (F scale about cx, cy shift)
   RS.resetIds(); RA.resetIds(); RC.resetIds(); LK.mood(threatOf(20, t));
   const cand = LT.level("candleTom", t), fire = LT.level("fire", t);
   const r = RS.room(LK, c, t, { crack: 0.55, lip: Math.min(1, cand + fire * 0.5), glint: false });
@@ -142,7 +144,7 @@ function shot20(t, x) {
   // the arm comes from BEHIND the dark stringer (lower right): until the strike (u 0.48-0.54) everything right of its left edge is hidden, which covers the
   // loose forearm piece at strike 0.15-0.25 s (OPEN, Fable arm); then the edge wipes away as the forearm swings out (no pop: it is the fast strike)
   const dW = 1300 * seg(u, 0.48, 0.54), ex = (y) => 505 + (1917 - y) * 0.6045 + dW;
-  const clipId = "s20armclip", armClip = dW >= 1299 ? "" : `<clipPath id="${clipId}"><polygon points="-60,-60 ${ex(-60).toFixed(1)},-60 ${ex(1980).toFixed(1)},1980 -60,1980"/></clipPath>`;
+  const clipId = "s20armclip", armClip = dW >= 1299 ? "" : `<clipPath id="${clipId}"><polygon points="${[[-60, -60], [ex(-60), -60], [ex(1980), 1980], [-60, 1980]].map((q) => tr(q).map((v) => v.toFixed(1)).join(",")).join(" ")}"/></clipPath>`;
   const arm = (s) => (dW >= 1299 ? s : `<g clip-path="url(#${clipId})">${s}</g>`);
   const sh = (t0) => { const d = t - t0; return d >= 0 && d < 0.15 ? 4 * (1 - d / 0.15) : 0; };
   const sk = sh(61.66) + sh(62.06), dx = sk * Math.sin(t * 190), dy = sk * Math.cos(t * 230);
