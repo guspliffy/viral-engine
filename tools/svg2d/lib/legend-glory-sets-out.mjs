@@ -223,7 +223,7 @@ export function crow(x, y, size, pose = "perch", dir = 1, o = {}) {
   else s += wing(14, 1) ;
   s += `<path d="${P([[0.3, by - 0.09], [0.1, by - 0.17], [-0.15, by - 0.12], [-0.52, by + (ps ? 0.1 : 0.08)], [-0.6, by + 0.04], [-0.5, by - 0.06], [-0.3, by + 0.05], [-0.05, by + 0.15], [0.2, by + 0.1]])}" fill="${CUT}"/>`;
   s += `<ellipse cx="${r1(X(-0.04))}" cy="${r1(Y(by))}" rx="${r1(u * 0.3)}" ry="${r1(u * 0.15)}" fill="${CUT}" transform="rotate(${ps ? dir * -14 : dir * 6} ${r1(X(-0.04))} ${r1(Y(by))})"/>`;
-  s += `<circle cx="${r1(X(0.34))}" cy="${r1(Y(by - 0.1))}" r="${r1(u * 0.1)}" fill="${CUT}"/><path d="${P([[0.4, by - 0.15], [0.62, by - 0.08], [0.4, by - 0.05]])}" fill="${CUT}"/><circle cx="${r1(X(0.37))}" cy="${r1(Y(by - 0.12))}" r="${r1(Math.max(1.5, u * 0.022))}" fill="${o.eye ?? "#d9d4e8"}"/>`;
+  s += `<circle cx="${r1(X(0.34))}" cy="${r1(Y(by - 0.1))}" r="${r1(u * 0.1)}" fill="${CUT}"/><path d="${P([[0.4, by - 0.15], [0.62, by - 0.08], [0.4, by - 0.05]])}" fill="${CUT}"/><circle cx="${r1(X(0.37))}" cy="${r1(Y(by - 0.12))}" r="${r1(Math.max(2.2, u * 0.03))}" fill="#05040a"/><circle cx="${r1(X(0.375))}" cy="${r1(Y(by - 0.125))}" r="1" fill="${o.eye ?? "#d9d4e8"}"/>`;
   if (!ps) s += wing(-26, 0.92);
   return `<g>${s}</g>`;
 }
@@ -232,7 +232,7 @@ export function crow(x, y, size, pose = "perch", dir = 1, o = {}) {
 function dawnSky(M, seed, lift = 1) {
   const top = M.dawnSky, low = M.dawnLow; let s = `<rect x="-900" y="-900" width="2880" height="2900" fill="${mix(top, M.sky, 0.0)}"/>`;
   [[520, 0.18], [760, 0.34], [930, 0.52], [1060, 0.72], [1150, 0.9]].forEach(([y, u], i) => { s += flat([[-900, y + hash(seed + i) * 40], [400, y - 30 + hash(seed + i + 3) * 60], [1980, y + hash(seed + i + 6) * 50], [1980, 1500], [-900, 1500]], mix(top, low, u), mix(top, low, u + 0.1), seed + i, { ink: 0, wob: 10, per: 120, pa: 0.12 }); });
-  for (let i = 0; i < 7; i++) { const y = 380 + i * 130 + hash(seed + i * 5) * 50, x = -200 + hash(seed + i * 9) * 1200, w = 360 + hash(seed + i) * 360; s += flat([[x, y], [x + w * 0.5, y - 26], [x + w, y + 2], [x + w * 0.6, y + 24]], mix(low, "#ffffff", 0.18), mix(low, top, 0.5), seed + 30 + i, { ink: 0, wob: 4, pa: 0.1 }); }
+  for (let i = 0; i < 7; i++) { const y = 380 + i * 130 + hash(seed + i * 5) * 50, x = -200 + hash(seed + i * 9) * 1200, w = 360 + hash(seed + i) * 360, c = mix(low, "#ffffff", 0.18), ct = mix(low, top, 0.5); s += flat([[x, y + 4], [x + w * 0.18, y - 16], [x + w * 0.32, y - 40 - hash(seed + i) * 14], [x + w * 0.48, y - 22], [x + w * 0.64, y - 36], [x + w * 0.84, y - 14], [x + w, y + 4], [x + w * 0.7, y + 24], [x + w * 0.3, y + 22]], c, ct, seed + 30 + i, { ink: 0, wob: 4, pa: 0.1 }); }
   return s;
 }
 // the far low hills + the rise ground at dawn (gibbet, arm); y0 = horizon
@@ -376,7 +376,8 @@ export function gibbet(LK, C, o = {}) {
   const gcol = mix(M.heath, M.mist, 0.2), gt = mix(M.heath, M.mist, 0.08);
   let g = flat([[-900, 1320], [-300, 1300], [300, 1278], [560, 1272], [900, 1290], [1400, 1316], [1980, 1330], [1980, 2800], [-900, 2800]], gcol, gt, 1060, { ink: 0, per: 110, wob: 5, dabs: 110, dl: 44, dw: 5 });
   g += `<g opacity=".45">${dabs([-900, 1300, 1980, 2300], 100, 1061, [M.heathL, M.heath, M.bloom], 34, 4, 0.4)}</g>`;
-  const road = (x0, y0, x1, y1, sd) => { const a = [], b = []; for (let i = 0; i <= 12; i++) { const u = i / 12, y = lerp(y0, y1, u), x = lerp(x0, x1, u), w = 8 + 300 * ((y - 1280) / 640) * (1 + (u === 0 ? 0 : 0)); a.push([x - w + (hash(sd + i) - 0.5) * 8, y]); b.push([x + w + (hash(sd + i + 20) - 0.5) * 8, y]); } return flat([...a, ...b.reverse()], mix(M.track, M.dawnLow, 0.5), mix(M.track, M.dawnLow, 0.25), sd, { ink: 0, wob: 2, per: 60, dabs: 40, dl: 34 }); };
+  const road = (x0, y0, x1, y1, sd) => { const a = [], b = [], r1a = [], r1b = [], r2a = [], r2b = []; for (let i = 0; i <= 12; i++) { const u = i / 12, y = lerp(y0, y1, u), x = lerp(x0, x1, u), w = 8 + 300 * ((y - 1280) / 640); a.push([x - w + (hash(sd + i) - 0.5) * 8, y]); b.push([x + w + (hash(sd + i + 20) - 0.5) * 8, y]); for (const [sg, A1, B1] of [[-1, r1a, r1b], [1, r2a, r2b]]) { A1.push([x + sg * w * 0.5 - w * 0.08, y]); B1.push([x + sg * w * 0.5 + w * 0.08, y]); } }
+    return flat([...a, ...b.reverse()], M.track, mix(M.track, M.heath, 0.3), sd, { ink: 0, wob: 2, per: 60, dabs: 30, dl: 34 }) + [[r1a, r1b], [r2a, r2b]].map(([A1, B1], q) => flat([...A1, ...B1.reverse()], mix(M.track, M.hill, 0.45), M.hill, sd + 5 + q, { ink: 0, wob: 1.5, per: 60 })).join(""); };
   g += road(900, 1290, -120, 1920, 1070) + road(230, 1295, 1236, 1920, 1071);
   g += `<g opacity=".5">${dabs([380, 1380, 740, 1560], 30, 1072, [M.stoneT, M.mist], 26, 5, 0.5)}</g>`;
   const obj = [];
@@ -396,11 +397,11 @@ export function gibbet(LK, C, o = {}) {
   obj.push({ y: GY, svg: gib });
   const cr = o.crow === null ? null : { pose: "perch", x: 810, y: 262, ...(o.crow ?? {}) };
   if (cr) obj.push({ y: 1700, svg: crow(cr.x, cr.y, cr.size ?? 150, cr.pose, cr.dir ?? 1, {}) });
-  if (o.watcher !== false) obj.push({ y: 1500, svg: gang(1, "stand", 880, 1480, 70, { col: rimC, side: 1, w: 3 }) });
+  if (o.watcher !== false) obj.push({ y: 1500, svg: gang(1, "stand", 880, 1480, 70, { col: MOONRIM, side: 1, w: 4 }) });
   for (const f of o.figs ?? []) obj.push(f);
   obj.sort((a, b) => a.y - b.y);
   const A = { post: { x: PXc, ground: GY, top: TOP, w: PW }, beam: { y0: 262, y1: 384, x1: 1560 }, sign: { x: 250 }, crow: [810, 262], watcher: [880, 1480, 70], cross: [560, 1480], horizon: HOR };
-  const lt = mistBands(M, C, [1470, 1540, 1760], t, 0.6);
+  const lt = mistBands(M, C, [1470], t, 0.8);
   return { back: layer(C, 0.6, sky), mid: layer(C, 1, g + obj.map((q) => q.svg).join("") + (o.extra ?? "")), front: "", light: lt, A };
 }
 
@@ -412,12 +413,17 @@ export function arm(LK, C, o = {}) {
   let g = flat([[-900, 1500], [-200, 1460], [600, 1490], [1300, 1450], [1980, 1480], [1980, 2800], [-900, 2800]], gcol, mix(M.heath, M.mist, 0.14), 1260, { ink: 0, per: 110, wob: 5, dabs: 70, dl: 40 });
   g += flat([[-900, 1600], [-100, 1580], [800, 1620], [1980, 1585], [1980, 2800], [-900, 2800]], mix(M.mist, M.heath, 0.4), mix(M.mist, M.heath, 0.55), 1261, { ink: 0, per: 100, wob: 4 });
   // the sleeve: right arm, hangs from the top edge, slight elbow bow, cuff band, then the rag; nothing below
-  const L = [[360, -400], [352, 300], [366, 560], [396, 860], [414, 1090]], R = [[722, -400], [738, 300], [724, 560], [690, 860], [672, 1090]];
-  const sleeve = [...L, [418, 1172], [682, 1172], ...R.reverse()];
-  const cuffRim = [[404, 1096], [684, 1096], [690, 1176], [408, 1176]];
-  let a = `<path d="${smoothPath(sleeve.map(([x, y]) => [x - 3, y - 1]), true, 0.2)}" fill="${rimC}"/><path d="${smoothPath(sleeve, true, 0.2)}" fill="${CUT}"/>`;
-  a += `<path d="${poly(cuffRim.map(([x, y]) => [x - 3, y - 1]))}" fill="${rimC}"/><path d="${poly(cuffRim)}" fill="${CUT}"/>`;
-  a += `<path d="M412,1098L682,1098" stroke="${rimC}" stroke-width="3" opacity=".6"/><path d="M384,540Q540,620 726,556" stroke="${rimC}" stroke-width="3" fill="none" opacity=".35"/>` + [0, 1, 2].map((i) => `<circle cx="${r1(520 + i * 40)}" cy="1136" r="9" fill="${rimC}" opacity=".5"/>`).join("");
+  const cl = (y) => (y < 306 ? 660 : 660 - Math.tan(dr(8)) * (y - 306)), hwid = (y) => (y < 306 ? lerp(182, 172, (y + 400) / 706) : lerp(172, 128, (y - 306) / 866)) + (Math.abs(y - 306) < 60 ? 12 * (1 - Math.abs(y - 306) / 60) * 0 : 0);
+  const ys = [-400, -200, 0, 150, 306, 420, 560, 700, 840, 960, 1090], Lp = ys.map((y) => [cl(y) - hwid(y), y]), Rp = ys.map((y) => [cl(y) + hwid(y) + (y === 306 ? 14 : y === 150 || y === 420 ? 7 : 0), y]);
+  const sleeve = [...Lp, [cl(1172) - 138, 1172], [cl(1172) + 138, 1172], ...Rp.reverse()], RIMW = 8;
+  const cuffRim = [[cl(1096) - 140, 1096], [cl(1096) + 140, 1096], [cl(1176) + 146, 1176], [cl(1176) - 146, 1176]];
+  // the coat's side: enters from the top edge 50 px left of the sleeve, down to y 500, hem + pocket flap (reads arm-beside-body)
+  const cx0 = cl(-400) - hwid(-400) - 50, coat = [[-120, -400], [cx0, -400], [cx0 - 6, 150], [cx0 - 24, 440], [cx0 - 70, 500], [-120, 508]];
+  let a = `<g transform="translate(${RIMW * 0.7},0)"><path d="${smoothPath(coat, true, 0.12)}" fill="${rimC}"/></g><path d="${smoothPath(coat, true, 0.12)}" fill="${CUT}"/>`;
+  a += `<path d="M${r1(cx0 - 250)},372L${r1(cx0 - 60)},366L${r1(cx0 - 64)},430L${r1(cx0 - 252)},436Z" fill="none" stroke="${rimC}" stroke-width="4" opacity=".55" stroke-linejoin="round"/><path d="M${r1(cx0 - 250)},376L${r1(cx0 - 60)},370" stroke="${rimC}" stroke-width="3" opacity=".5"/>`;
+  a += `<g transform="translate(${RIMW},0)"><path d="${smoothPath(sleeve, true, 0.2)}" fill="${rimC}"/><path d="${poly(cuffRim)}" fill="${rimC}"/></g><path d="${smoothPath(sleeve, true, 0.2)}" fill="${CUT}"/><path d="${poly(cuffRim)}" fill="${CUT}"/>`;
+  a += [-34, 0, 34].map((d, i) => `<path d="M${r1(cl(306) - hwid(306) + 24)},${306 + d - 8}Q${r1(cl(306))},${306 + d + 24 - i * 3} ${r1(cl(306) + hwid(306) - 10)},${306 + d - 4}" stroke="#2a2440" stroke-width="5" fill="none" stroke-linecap="round"/>`).join("");
+  a += `<path d="M${r1(cl(1098) - 130)},1098L${r1(cl(1098) + 130)},1098" stroke="${rimC}" stroke-width="3" opacity=".6"/>` + [0, 1, 2].map((i) => `<circle cx="${r1(cl(1136) - 40 + i * 40)}" cy="1136" r="9" fill="${rimC}" opacity=".5"/>`).join("");
   if (o.rope) a += `<path d="M360,200Q540,240 726,190" stroke="${mix(M.bread, RAG, 0.45)}" stroke-width="22" fill="none"/>`;
   a += ragWrap(M, CX, 1150, 290, 190, 1270, true);
   // far watcher (gang #1, k 26 -> 170 px), hidden by a mist band drifting over him
