@@ -11,8 +11,9 @@
 //                   +8 f little; three creeping reaches of 26 cm (16 f reach, 6 f nails scratch back 5 cm, 4 f still) toward the stair foot:
 //                   fingertips 80 cm out at 3.4 s; 3 pale scratch lines per pull stay; t > 3.7 slides back 16 cm in 0.8 s, nails last.
 //                   Everything is in `back`, clipped to what the 4 cm gap shows.  target.exit [x 270], target.reach 80.
-//         "nail"    shot 7 (camera inside the cupboard): one nail + 3 cm of fingertip over the door's free edge at h 60; at target.jug
-//                   (1.0 s): lifts 1 cm (4 f), taps (2 f), slides 2 cm down (10 f), pale scratch on the edge. All in `front`.
+//         "nail"    shot 7 (camera inside the cupboard): the hand from inside, three fingertips + nails curled over the door's free edge
+//                   at h 55.6 / 60 / 64.4; at target.jug (1.0 s) the index (top) lifts 1 cm (4 f), taps (2 f), slides 2 cm down (10 f),
+//                   pale scratch on the edge. All in `front`.
 //         "pinch"   shot 6: thumb + index nail tips out of the slit close on target.shard [x, y, h] at target.at (0.8 s) in 3 f, jerk 6 cm
 //                   inward in 3 f (pinchShard(t, target) = the shard's offset for the props board). back = slitMask'd fingertips.
 //         "strike"  shot 20 (1.2 s): f0-13 nails, then fingers, creep out of window 4 lengthwise (130 deg, 1.4 cm / f), f13-18 THE STRIKE
@@ -291,7 +292,7 @@ function underPose(t, target) {
 }
 function underBeat(LK, c, t, target, only) {
   const pal = palette(LK, target.light ?? ""), handOf = (tt) => { const u = underPose(tt, target), a = nrm([u.uh[0], u.uh[1], 0.02 + 0.05 * Math.max(...u.up)]), p = [0, 0, -1], b = nrm(cross3(a, p));
-    return { u, H: handParts({ W: add(u.W, [0, 0, 0.6 * Math.max(...u.up)]), a, b, p: nrm(cross3(b, a)) }, { curl: u.curl, spread: 17, thumb: 0.15, tin: 0.45 }, { floor: 1.25 }) }; };
+    return { u, H: handParts({ W: add(u.W, [0, 0, 0.6 * Math.max(...u.up)]), a, b, p: nrm(cross3(b, a)) }, { curl: u.curl, spread: 14, thumb: 0.15, tin: 0.45 }, { floor: 1.25 }) }; };
   const { u, H } = handOf(t), pm = palmSvg(c, H, pal), A = only ? { ink: "", s: "" } : armSvg(c, u.S, u.E, u.W, pal, {});
   // scratches: 3 pale lines per pull, from where the nails dug in to where they are (they stay)
   let scr = "";
@@ -312,15 +313,21 @@ function leafEdge(target, h, off = 0) { const th = GEO.leafAngle(target.crack ??
 function nailBeat(LK, c, t, target) {
   const pal = palette(LK, target.light ?? "E"), at = target.jug ?? 1.0, f = (t - at) / FR;
   const lift = f < 0 ? 0 : f < 4 ? sm(f / 4) : f < 6 ? 1 - (f - 4) / 2 : 0, slide = 2 * sm(seg(f, 6, 16)), h = (target.h ?? 60) - slide;
-  const e0 = leafEdge(target, h, 3.5), e1 = leafEdge(target, h, 0), ed = nrm(sub(e1, e0)), east = nrm([Math.cos(GEO.leafAngle(target.crack ?? 0.2, 0) * D2R), Math.sin(GEO.leafAngle(target.crack ?? 0.2, 0) * D2R), 0]);
-  const tipP = add(add(e0, mul(east, 1.3 + lift)), [0, -0.6, 0.4]), root = add(tipP, [9, -13, -7]), dirF = nrm(sub(tipP, root));
-  const P = [root, lerp3(root, tipP, 0.35), lerp3(root, tipP, 0.7), tipP], N = [sub(tipP, mul(dirF, 1.2))];
-  for (let j = 1; j <= 5; j++) { const u = j / 5; N.push(add(add(add(e0, mul(east, 0.75 + lift * (1 - 0.4 * u))), mul(ed, 4.6 * u)), [0, 0, 0.5 - 2.6 * u * u])); }
-  const lb = lobeSvg(c, { P, N, w0: 2.6, w1: 2.2, leaves: 3, seed: 13, id: "index" }, pal, {});
+  const h0 = target.h ?? 60, east = nrm([Math.cos(GEO.leafAngle(target.crack ?? 0.2, 0) * D2R), Math.sin(GEO.leafAngle(target.crack ?? 0.2, 0) * D2R), 0]);
+  const ed = nrm(sub(leafEdge(target, h0, 0), leafEdge(target, h0, 3.5))), palmC = add(add(leafEdge(target, h0, 3.5), mul(east, -13.5)), [0, -3.2, -4]), wristP = add(add(palmC, mul(east, -7)), [1, -5, -15]);
+  // three fingertips over the free edge (little low, middle, index high); the index is the one that lifts, taps and slides
+  const mk = (k, id) => { const idx = k === 1, hk = (idx ? h : h0) + 4.4 * k - (k === -1 ? 0.5 : 0), lf = idx ? lift : 0, e0 = leafEdge(target, hk, 3.5);
+    const tipP = add(add(e0, mul(east, 1.3 + lf)), [0, -0.6, 0.4]), root = add(palmC, [0, 0, 1.5 + 3.3 * k]), dirF = nrm(sub(tipP, root)), arch = [0, -2.2, 0.9];
+    const P = [root, add(lerp3(root, tipP, 0.35), arch), add(lerp3(root, tipP, 0.7), mul(arch, 0.8)), tipP], N = [sub(tipP, mul(dirF, 1.2))];
+    for (let j = 1; j <= 5; j++) { const u = j / 5; N.push(add(add(add(e0, mul(east, 0.75 + lf * (1 - 0.4 * u))), mul(ed, 4.6 * u)), [0, 0, 0.5 - 2.6 * u * u])); }
+    return lobeSvg(c, { P, N, w0: 3.0, w1: 2.3, leaves: 3, seed: 12 + k, id }, pal, { cap0: true }); };
+  const L3 = [mk(-1, "little"), mk(0, "middle"), mk(1, "index")], lb = L3[2];
+  const pcv = curve3([add(add(wristP, mul(east, -5)), [4, -8, -46]), wristP, lerp3(wristP, palmC, 0.6), add(add(palmC, mul(east, 1.5)), [0, 0.4, 2.6])], [6, 5.2, 9, 10.5], 4), ptb = tube(c, pcv.P, pcv.W, { cap0: true }), psk = skin(ptb, pal, { leaves: 9, seed: 3, glints: 1, leafL: 0.5 });
+  const handSvg = psk.ink + L3.map((x) => x.ink).join("") + psk.s + L3.map((x) => x.s).join("");
   let scr = ""; if (slide > 0.01) { const a = c.project(add(leafEdge(target, target.h ?? 60, 0.4), [0, 0, -2.1])), b = c.project(add(leafEdge(target, h, 0.4), [0, 0, -2.1])); scr = `<path d="M${pt([a.x, a.y])}L${pt([b.x, b.y])}" stroke="${pal.scratch}" stroke-width="${F2(Math.max(1.5, 0.2 * a.s))}" stroke-linecap="round" opacity="0.45" fill="none"/>`; }
-  const w = c.project(root), tp = c.project(tipP);
-  logHand({ owner: "rawhead.nail", wrist: [w.x, w.y], tip: [tp.x, tp.y], pose: "point", big: true, cover: "door edge" });
-  return out("", scr + lb.svg, { S: null, E: null, W: root }, { tip: [tp.x, tp.y] }, [lb.nail]);
+  const w = c.project(wristP), tp = { x: L3[1].tip[0], y: L3[1].tip[1] };
+  logHand({ owner: "rawhead.nail", wrist: [w.x, w.y], tip: [tp.x, tp.y], pose: "hook", big: true, cover: "door edge" });
+  return out("", scr + handSvg, { S: null, E: null, W: wristP }, { W: [w.x, w.y, w.s], tip: [tp.x, tp.y] }, L3.map((x) => x.nail));
 }
 function pinchBeat(LK, c, t, target) {
   const pal = palette(LK, target.light ?? "E"), at = target.at ?? 0.8, crack = target.crack ?? 0.15, sh0 = target.shard ?? add(leafEdge({ crack }, 12, -0.2), [1.1, 3.2, 0]);
