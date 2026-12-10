@@ -30,30 +30,30 @@ const ptPool = (pt, plan, t, light, o = {}) => pools(LK, { project: () => pt, de
 
 // ------------------------------------------------------------------------------------------------ shot 15a: the insert (hand + stub)
 const GRAN = granny("granny");
-const ROOT_R = { edge: "right", at: 0.62 };
 const SKIN = "#dcb494", SLEEVE = "#34405c";
 function draw15a(t, X) {
   setUp(t, "15a");
   const u = cl((t - T_15A) / (T_15B - T_15A)), c = RS.cam("stoolInsert", u, { push: [1800, 1880] });
   const yaw = c.v.yaw * D2R, R = [-Math.sin(yaw), Math.cos(yaw)];   // plan direction of screen right
   // candle base path: in from frame right 47.95-48.85 while lowering 48.0-48.85 (<= 60 cm/s); set down at 48.85
-  const dx = 26 * (1 - ease((t - T_15A) / 0.9)), lift = 9 * (1 - ease((t - 48.0) / 0.85));
+  const dx = 17 * (1 - ease((t - T_15A) / 0.9)), lift = 9 * (1 - ease((t - 48.0) / 0.85));
   const Pc = [STOOL.x + R[0] * dx, STOOL.y + R[1] * dx, STOOL.h + lift];
   const r = RS.room(LK, c, t, { crack: 0.35, lip: 0.5 });
   const sf = RG.furnSurfaces(c);
   let s = LK.defs() + r.back + furniture(c, t) + RG.bed(c, { layer: "back" });
   const Pb = c.project(Pc), k = Pb.s, held = t < 48.9;
   // the stub: lit already on entry; flame leans back while carried, settles (damped) after 48.85
-  const sd = t - 48.85, lean = t < 48.85 ? 9 * dx / 26 : -12 * Math.exp(-sd * 4.5) * Math.cos(sd * 11);
+  const sd = t - 48.85, lean = t < 48.85 ? 9 * dx / 17 : -12 * Math.exp(-sd * 4.5) * Math.cos(sd * 11);
   const G = [Pb.x + 3.0 * k, Pb.y - 1.0 * k];
   const stubSt = { id: "s15a", k, t, state: "lean", leanDeg: lean, lit: 1 };
   s += t < 48.85 ? candleStub({ ...stubSt, hand: { grip: G, ang: 0 }, by: "gran.R", turn: false }) : candleStub({ ...stubSt, on: sf.stool, x: Pb.x });
   const flame = LAST.stub?.flame ?? [Pb.x, Pb.y - 8 * k];
-  s += ptPool({ x: flame[0], y: flame[1], s: k }, [STOOL.x, STOOL.y, STOOL.h + 8], t, "candleTom", { r: 45, core: 1.2, k: 1 });
-  s += pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT }, { light: "candleGran", plan: [STOOL.x + R[0] * 40, STOOL.y + R[1] * 40, 45] }]);
+  s += ptPool({ x: flame[0], y: flame[1], s: k }, [STOOL.x, STOOL.y, STOOL.h + 8], t, "candleTom", { r: 16, core: 1.2, k: 1 });
+  s += pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT, r: 110, k: 0.8 }, { light: "candleGran", plan: [STOOL.x + R[0] * 40, STOOL.y + R[1] * 40, 45], r: 26, k: 0.7 }]);
   s += RG.bedCover(c, {});
   // Granny's R hand + forearm: hold pose on the saucer until 48.9, fingers open 48.9-49.05, withdraws to frame right 49.1-49.5
-  const sc = 8 * k / 190, away = ease((t - 49.1) / 0.4);
+  const ROOT_R = { edge: "right", at: (G[1] + 70) / H };   // the arm runs in level from frame right: the fingers curl over the saucer rim, flame clear
+  const sc = 7 * k / 190, away = ease((t - 49.1) / 0.4);
   const gt = gripTarget({ grip: G, pose: "hold", scale: sc, root: ROOT_R });
   const G0 = [Pb.x + 3.0 * k, Pb.y - 1.0 * k];
   const gt0 = gripTarget({ grip: t < 48.85 ? G : G0, pose: "hold", scale: sc, root: ROOT_R });
@@ -102,7 +102,7 @@ function draw15b(t, X) {
   const sf = RG.furnSurfaces(c), Ps = c.project([STOOL.x, STOOL.y, STOOL.h]);
   s += candleStub({ id: "s15b", k: Ps.s, t, state: "lean", leanDeg: 0, lit: 1, on: sf.stool, x: Ps.x });
   s += person;
-  let pool = ptPool({ x: Ps.x, y: Ps.y - 8 * Ps.s, s: Ps.s }, [STOOL.x, STOOL.y, STOOL.h + 8], t, "candleTom", { r: 90, k: 0.7 });
+  let pool = ptPool({ x: Ps.x, y: Ps.y - 8 * Ps.s, s: Ps.s }, [STOOL.x, STOOL.y, STOOL.h + 8], t, "candleTom", { r: 60, k: 0.7 });
   if (hand) {
     const lean = 6 * Math.sin(2 * Math.PI * 0.9 * t) * 0.5 + (t > 50.4 && t < 52 ? -5 : 0);
     s += candleBrass({ id: "g15b", k: S.s, t, state: "lean", leanDeg: lean, hand: { grip: hand.grip, ang: 0 }, by: "gran.L", turn: false });
@@ -145,7 +145,7 @@ function draw16(t, X) {
   const lip = Math.min(1, LT.level("candleTom", t) * 0.5 + LT.level("fire", t) * 0.5 + 0.2 * lean);
   const r = RS.room(LK, c, t, { crack, lip });
   let s = LK.defs() + r.back + furniture(c, t) + RG.bed(c, { layer: "back" }) + RG.bedCover(c, {});
-  s += pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT }, { light: "candleTom", plan: [STOOL.x - 6 * lean, STOOL.y - 8 * lean, STOOL.h + 8] }, { light: "granDoor", plan: [330, 40, 236] }]);
+  s += pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT }, { light: "candleTom", plan: [STOOL.x - 6 * lean, STOOL.y - 8 * lean, STOOL.h + 8] }]);   // granDoor key (0.3 at 53.0) has no pool in look.mjs POOL: left out
   s += r.inside + r.leaf + r.front + fogBreath(c, t, crack) + nailTips(c, crack, ease((t - 52.6) / 0.25));
   return s + LK.grade() + LK.vignette() + LK.grain(16 + Math.round(t * 30));
 }
