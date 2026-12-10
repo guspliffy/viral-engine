@@ -16,16 +16,29 @@
 //   in c.nose, sweet smile 0.18 + dimple, pose.expr "cold" = a straight 0.14 line) | garment pano (tunic + knee wrap in c.wrap, sash 0.14 in c.belt
 //   with a knot + 2 tails on his left hip, trim at the neck, cuffs and 0.06 above the hem, low shoes) | palette wine (own skin / hair; keys nose,
 //   wrap, trim, trimW, bead, sheen). trimBand(pts, w, col, k) = the shared diamond-and-dot band (DESIGN 2.9), exported for the villagers.
+// Hand of Glory values (legend/hand-of-glory DESIGN.md 2 + 3.2, 10 Dec 2026; code at the end of this file, stock values unchanged):
+//   THIEF  makeStock("man", { owner: "thief", head: "square", hair: "bonnet", face: "powder", garment: "gown", palette: "soot" })
+//     hair bonnet (crown pouch + stiff horseshoe brim + white frill + chin bow; back view: caul + nape curtain, no hair, no skin)
+//     face powder (powdered skin over stubble; own eyes / brows / mouth in two states) | garment gown (long dress, hem 0.34 above the floor, mud band,
+//     crossed plaid shawl with a hip end, knit mitts, belt knife, muddy hobnail boots) | palette soot
+//     pose.man   0 = granny (brim shadow over brows and eyes, lids low, smile), 1 = man (shadow lifted, stare, straight mouth, stubble 70 %, bonnet
+//                slid back). Default follows the HEAD NOD: nod >= +4 granny, nod <= -4 man (stock rest stand nods +8 = granny; A.lookUp = man).
+//     pose.knife 0..1 = the shawl's hip end lifted 0..0.18 off the belt knife (default pose.cloth.kneel; the board sets 0.6 at the end of reach)
+//     pose.knifeSide -1 (default, his right hip: seen when he faces screen right) | +1;  pose.lag deg = swing of bow tails + nape curtain
+//   FATHER makeStock("man", { owner: "father", head: "round", hair: "nightcap", face: "beard", garment: "nightshirt", palette: "linen" })
+//     hair nightcap (cap volume, rolled cuff 0.07, cone tail 0.45 + tassel on the away side; pose.tail deg swings it, pose.tailSide +1 = forward)
+//     garment nightshirt (knee coat closed, placket + 3 buttons, open V collar, bare shins and feet) | palette linen (cream; grey-brown beard)
 // Colour keys (hex, or names mapped by drawStock o.map): skin, hair, top (shirt), bot (trousers), belt, shoe, hat, coat, vest, mouth;
 //   each X has XS = its shade (28 % toward #1a1040 when not given). Always: trousers, mid-shin boots, 1 fold tick per knee (k >= 70).
-import { n, D2R, clamp, lerp, lerp2, P2, mix, uid, pathD, smoothD, shape, group, line, ellipse, quad, inkW, lineW, headLocal, toScreen, capLocal, skirtPts } from "./draw.mjs";
+import { INK, n, D2R, clamp, lerp, lerp2, P2, mix, uid, pathD, smoothD, shape, group, line, ellipse, quad, inkW, lineW, headLocal, toScreen, capLocal, skirtPts, hull, mitten, sgn } from "./draw.mjs";
+import { tubeOutline } from "../../folklimbs.mjs";
 
 const prop = { H: 6.8, head: 6.3, neck: 5.7, shoulder: 5.52, hip: 3.45, knee: 1.88, ankle: 0.28, sw: 0.66, hw: 0.36,
   ua: 1.3, fa: 1.16, hand: 0.7, foot: 0.95, armW: 0.3, legW: 0.4, neckW: 0.3, hunch: 0 };
 const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 },
   fine: { w: 0.78, chin: 1.04, jaw: 0.5 } };
-const slots = { head: ["square", "long", "round", "fine"], hair: ["crop", "receding", "cap", "locks"], face: ["stubble", "moustache", "beard", "clean"],
-  garment: ["tunic", "coat", "vest", "pano"], palette: ["ochre", "teal", "brick", "wine"] };
+const slots = { head: ["square", "long", "round", "fine"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap"], face: ["stubble", "moustache", "beard", "clean", "powder"],
+  garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen"] };
 const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d1d36", shoe: "#3a2a2a", hat: "#7d1d36", mouth: "#6a2a38",
   coat: "#5a4636", vest: "#4b3a5e" };
 const palettes = {
@@ -36,9 +49,18 @@ const palettes = {
   wine: { skin: "#94603e", skinS: "#764a30", nose: "#6a4029", mouth: "#4a1a26", hair: "#15111c", hairS: "#0d0a14", sheen: "#3a3152",
     top: "#8e2438", topS: "#6a1a2c", wrap: "#23264f", wrapS: "#181a3a", belt: "#d9a441", beltS: "#b5822e", trim: "#d9a441", trimW: "#e8c46a",
     bead: "#c9a24a", beadS: "#9a7a30", bot: "#2a2433", botS: "#1e1a27", shoe: "#3a2a2a" },
+  // soot (Hand of Glory DESIGN 2.4): the thief, the darkest tall shape of the film. dress = top; bonnet, lining, ribbon, frill, shawl, plaid, mitts, mud, knife keys
+  soot: { top: "#2f2a4a", topS: "#211d38", dress: "#2f2a4a", dressS: "#211d38", bot: "#211d38", botS: "#1a1730", shawl: "#5a4a5e", shawlS: "#40344a", plaid: "#8a7a6a",
+    bonnet: "#262238", bonnetS: "#1a1730", lining: "#6b5a78", liningS: "#4d4060", ribbon: "#7d1d36", ribbonS: "#5a1428", frill: "#d9d2c4", frillS: "#b3aabb",
+    shoe: "#3a2a2a", shoeS: "#2a1d1d", sole: "#564a30", mud: "#7a6a44", mudS: "#564a30", nail: "#9a94a6", mitts: "#3a3046", mittsS: "#2a2236", belt: "#4a2f22", beltS: "#2a1d1d",
+    handle: "#5a3d2e", handleS: "#3e2a20", rivet: "#c9a24a", blade: "#cfd6e6", mouth: "#7a3a46" },
+  // linen (Hand of Glory DESIGN 3.2): the father's cream nightshirt + nightcap, grey-brown beard and brows, bare feet (shoe = skin)
+  linen: { top: "#e9e0cc", topS: "#c9bda6", hat: "#e9e0cc", hatS: "#c9bda6", hair: "#6a5a52", hairS: "#4a3e3a", shoe: "#dcae8a", shoeS: "#c39674", sole: "#c39674", bot: "#c9bda6", botS: "#b3a78e", button: "#a89c84" },
 };
+// colours a face slot brings with it whatever the palette (makeStock merges def.faceCol[id.face])
+const faceCol = { powder: { powder: "#e6cdb8", powderS: "#c9ab98", stubble: "#6e6a7c", brimShade: "#92818a", nose: "#b8917e", smile: "#8a4a52", irisG: "#6a7280", irisM: "#8f9aa8", whiteG: "#b9b0c4", whiteM: "#ece6de" } };
 
-const faceSpec = (id) => (id?.face === "clean" ? { eye: [0.22, 0.12], blush: false, calmLids: false, browW: 0.045, mouthW: 0.022, earFrom: 0.4, iris: "#2a1810" }
+const faceSpec = (id) => (id?.face === "powder" ? { eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#8f9aa8" } : id?.face === "clean" ? { eye: [0.22, 0.12], blush: false, calmLids: false, browW: 0.045, mouthW: 0.022, earFrom: 0.4, iris: "#2a1810" }
   : { eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#3a2418" });
 const hashN = (i, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
 // the trim band (Kishi DESIGN 2.9): along the screen polyline `pts`, `w` hh wide: two edge lines, diamonds 0.05 alternating with dots r 0.01,
@@ -74,6 +96,8 @@ function hair(F, c, ctx) {
 }
 function hairOf(F, c, ctx) {
   const h = ctx.id.hair, ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (ctx.e.up ?? 0) * 0.06;   // the hairline rides with the face block (faceSvg nodY)
+  if (h === "bonnet") return bonnet(F, c, ctx);
+  if (h === "nightcap") return nightcap(F, c, ctx, ny);
   if (h !== "cap") F.napeShade = h === "crop" ? 0.25 : 0.2;   // back view: the nape (lowest skull part) in skin shade, read by earSvg (Fable #7)
   if (h === "cap") {
     const cap = capLocal(F, { vol: 1.1, side: -0.26 + ny, nape: 0.02, fringe: -0.4 + ny, temple: -0.36 + ny, backY: 0.02 });
@@ -121,6 +145,7 @@ function jaw(F, y0, drop, grow) {
 }
 function face(F, c, fb, ctx) {
   const k = F.k, e = ctx.e, fx = fb.fx, y = fb.nodY, slot = ctx.id.face;
+  if (slot === "powder") return powderFace(F, c, fb, ctx);
   if (slot === "moustache") {
     const mo = [[-0.18, 0.285], [-0.13, 0.215], [0, 0.2], [0.13, 0.215], [0.18, 0.285], [0.09, 0.255], [0, 0.265], [-0.09, 0.255]].map((q) => F.p(fx(q[0]), q[1] + y));
     return shape(smoothD(mo, true, 0.3), mo, c.hair, null, k, { ink: false });
@@ -162,6 +187,19 @@ function outfit(ctx) {
   const body = (rows, fill, shade, sag = 0.04) => { const pts = B.rows(rows, sag); return { d: smoothD(pts, true, 0.2), pts, fill, shade, band: 0.3 }; };
   let top = "";
   const sleeve = { fill: g === "coat" ? "coat" : "top", shade: g === "coat" ? "coatS" : "topS" };
+  if (g === "gown") return gown(ctx);
+  if (g === "nightshirt") {   // Hand of Glory DESIGN 3.2: the knee coat closed in front, placket + 3 buttons, open V collar, bare shins and feet
+    const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });
+    top += group([body(upper, c.top, c.topS), { d: smoothD(sk, true, 0.2), pts: sk, fill: c.top, shade: c.topS, band: 0.3 }], k);
+    if (front) {
+      const v = [B.at(-0.02, -0.12 * fwdF), B.at(-0.02, 0.12 * fwdF), B.at(0.3, 0)];
+      top += `<path d="M${v.map((p) => `${n(p[0])},${n(p[1])}`).join(" L")} Z" fill="${c.skin}"/>` + ln([[-0.02, -0.13 * fwdF], [0.3, 0], [-0.02, 0.13 * fwdF]], c.topS, 1.6);
+      top += line([B.at(0.3, 0), B.at(1.0, 0), B.at(1.7, 0), lerp2(B.at(L, 0), sk[5], 0.45)], c.topS, lineW(k) * 1.3, { smooth: true });
+      for (const d of [0.55, 0.9, 1.25]) top += ellipse(B.at(d, 0.045 * fwdF), Math.max(1.2, 0.024 * k), Math.max(1.2, 0.024 * k), c.button ?? c.topS);
+    }
+    if (k >= 70) for (const sd of [-1, 1]) top += line([lerp2(sk[1], sk[9], 0.5 + sd * 0.28), lerp2(sk[3], sk[7], 0.5 + sd * 0.3)].map((p, i) => [p[0], p[1] + (i ? -0.12 : 0.25) * k]), c.topS, lineW(k));
+    return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt: "", capsFar: "", capsMid: "", over: "" };
+  }
   if (g === "coat") {
     const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });
     top += group([body(upper, c.coat, c.coatS), { d: smoothD(sk, true, 0.2), pts: sk, fill: c.coat, shade: c.coatS, band: 0.3 }], k);
@@ -222,4 +260,215 @@ function outfit(ctx) {
   return { legs: "trousers", boots: 0.5, ticks: true, sleeve, top, skirt: "", capsFar: "", capsMid: "", over: "" };
 }
 
-export default { prop, heads, slots, colours, palettes, faceSpec, hair, face, outfit };
+// ================================================================ Hand of Glory: the thief (DESIGN 2) and the father (DESIGN 3.2)
+// 0 = granny (watched), 1 = man: pose.man, else from the head nod (nod >= +4 granny, <= -4 man: lifting the head IS the change, DESIGN 2.2)
+const manOf = (F, pose) => clamp(pose?.man ?? (4 - F.nod) / 8);
+const mirrorH = (half) => half.slice(1).reverse().map((q) => [-q[0], q[1]]).concat(half);   // right half (top first) -> left end .. top .. right end
+const circD = (c, r) => `M${n(c[0] - r)},${n(c[1])} a${n(r)},${n(r)} 0 1,0 ${n(2 * r)},0 a${n(r)},${n(r)} 0 1,0 ${n(-2 * r)},0 Z`;
+const clipG = (d, inner, p = "c") => { const id = uid(p); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
+
+// ---- bonnet (DESIGN 2.1), head-local hh: crown pouch (0, -0.44) 0.44 x 0.30; brim = a stiff horseshoe, outer rim top -0.66, half width 0.58 at -0.10, ends at
+// +0.34 (0.46); face opening half width 0.37, top -0.33. In a turn the rim rides `dep` in front of the face (0.34 brow / 0.20 jaw granny, 0.12 / 0.08 man):
+// the camera-side wing then shows its OUTSIDE over the near cheek (0.10 in at yaw 35) and hides the face in profile. Back view: caul + nape curtain 0.16.
+function bonnet(F, c, ctx) {
+  const k = F.k, s = F.s, as = F.as, f = F.f, mn = manOf(F, ctx.pose), lag = Math.sin((ctx.pose.lag ?? 0) * D2R), S = (pts) => toScreen(F, pts), sl = 0.08 * mn;
+  const col = { b: c.bonnet ?? c.hat, bS: c.bonnetS ?? c.hatS, l: c.lining ?? c.hat, lS: c.liningS ?? c.hatS, r: c.ribbon ?? c.belt, rS: c.ribbonS ?? c.beltS, fr: c.frill ?? "#d9d2c4", frS: c.frillS ?? "#b3aabb" };
+  const thin = inkW(k) * 0.6, cx = -s * (0.26 + sl), cyy = -0.44 - 0.03 * mn, crx = 0.44 * (1 - 0.1 * as), cry = 0.3;
+  const crownP = S(Array.from({ length: 16 }, (_, i) => [cx + crx * Math.cos((i * Math.PI) / 8), cyy + cry * Math.sin((i * Math.PI) / 8)]));
+  let crown = shape(smoothD(crownP, true, 0.35), crownP, col.b, col.bS, k, { band: 0.3 });
+  if (k >= 70) for (let i = 0; i < 5; i++) { const a = (-150 + i * 30) * D2R; crown += line(S([[cx + crx * 0.45 * Math.cos(a), cyy + cry * 0.45 * Math.sin(a)], [cx + crx * 0.9 * Math.cos(a), cyy + cry * 0.9 * Math.sin(a)]]), col.bS, lineW(k) * 1.2); }
+  const dep = (y) => lerp(lerp(0.34, 0.12, mn), lerp(0.2, 0.08, mn), clamp((y + 0.3) / 0.64)), cr = 1 - 0.8 * as;
+  const RM0 = mirrorH([[0, -0.66], [0.3, -0.61], [0.5, -0.4], [0.58, -0.1], [0.55, 0.15], [0.46, 0.34]]);
+  const rimT = RM0.map(([x, y]) => [s * (0.24 + 0.85 * dep(y)) + x * cr, y - mn * lerp(0.06, 0.08, clamp((y + 0.66) / 1))]);
+  if (F.back) {   // from behind he is a perfect old woman: brim (behind the head), caul, nape curtain with 6 folds, crown pouch + band; no hair, no skin
+    const rp = S(hull(rimT)), hwc = F.rx * 1.1, c0 = 0.27, c1 = 0.45, sw = lag * 0.16;
+    const caul = S(headLocal(F, { grow: 1.1 }).filter((q) => q[1] <= c0 + 0.02)), cur = S([[-hwc, c0 - 0.03], [hwc, c0 - 0.03], [hwc * 1.14 + sw, c1], [hwc * 0.5 + sw, c1 + 0.025], [sw, c1 + 0.035], [-hwc * 0.5 + sw, c1 + 0.025], [-hwc * 1.14 + sw, c1]]);
+    let front = shape(smoothD(cur, true, 0.2), cur, col.b, col.bS, k, { band: 0.3 });
+    if (k >= 70) for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6 * 2 - 1; front += line(S([[u * hwc * 0.95, c0 + 0.02], [u * hwc * 1.08 + sw * 0.8, c1 - 0.02]]), col.bS, lineW(k) * 1.2); }
+    front += shape(smoothD(caul, true, 0.3), caul, col.b, col.bS, k, { band: 0.3 });
+    const band = S(Array.from({ length: 9 }, (_, i) => { const a = (15 + i * 18.75) * D2R; return [cx + crx * 0.97 * Math.cos(a), cyy + cry * 0.9 * Math.sin(a) - 0.035]; }));
+    front += crown + clipG(smoothD(crownP, true, 0.35), line(band, col.r, 0.07 * k, { smooth: true }) + line(band.map((p) => [p[0], p[1] - 0.035 * k]), col.rS, lineW(k), { smooth: true }), "bn");
+    return { cap: null, back: shape(smoothD(rp, true, 0.3), rp, col.b, col.bS, k, { band: 0.3 }), front };
+  }
+  const nose = clamp((Math.abs(F.yaw) - 55) / 15);
+  const IN0 = mirrorH([[0, -0.33], [0.2, -0.3], [0.32, -0.2], [0.37, -0.04], [0.36, 0.15], [0.31, 0.34]]);
+  const IN = IN0.map(([x, y]) => [F.fcx + x * F.cf + (x * f > 0 ? f * 0.08 * nose * Math.exp(-(((y - 0.1) / 0.2) ** 2)) : 0), y - sl * (1 - clamp((y + 0.33) / 0.67))]);
+  const rimC = rimT.map((q, i) => (RM0[i][0] * f < 0 ? [f > 0 ? Math.min(q[0], IN[i][0]) : Math.max(q[0], IN[i][0]), q[1]] : q));   // away side: never inside the opening (the wing shows there)
+  let front = "";
+  // ties: a ribbon from each brim end to the bow under the chin (0, +0.60); the far one hides past |yaw| 50
+  const bc = [F.fcx * 0.8, 0.6 - 0.02 * mn], bw = 1 - 0.35 * as;
+  for (const i of [0, IN.length - 1]) { if (as > 0.75 && IN0[i][0] * f > 0) continue; const e = IN[i], d0 = IN0[i][0] > 0 ? 1 : -1, r = S([[e[0] - 0.035 * d0, e[1] - 0.06], [e[0] + 0.03 * d0, e[1] - 0.04], [bc[0] + 0.03 * d0, bc[1]], [bc[0] - 0.02 * d0, bc[1] - 0.02]]); front += shape(pathD(r), r, col.r, col.rS, k, { w: thin, band: 0.3 }); }
+  const bandP = S(rimC.concat(IN.slice().reverse()));
+  front += shape(smoothD(bandP, true, 0.25), bandP, col.l, col.lS, k, { band: 0.3 });
+  // inner frill: 9 scallops r 0.035 of the white under-cap along the opening
+  const fr = [];
+  for (let i = 0; i < 9; i++) { const q = ((i + 0.5) / 9) * (IN.length - 1), j = Math.min(IN.length - 2, Math.floor(q)), p = lerp2(IN[j], IN[j + 1], q - j), o = lerp2(rimC[j], rimC[j + 1], q - j), fac = (p[0] - F.fcx) * f > 0.05;
+    const r = 0.035 * (fac ? 1 - 0.75 * as : 1), ct = F.p(lerp(p[0], o[0], 0.1), lerp(p[1], o[1], 0.1)); if (r * k > 0.8) fr.push({ d: circD(ct, r * k), pts: [[ct[0] - r * k, ct[1] - r * k], [ct[0] + r * k, ct[1] + r * k]], fill: col.fr, shade: null, w: thin }); }
+  front += group(fr, k);
+  // the camera-side wing: the brim's outside from its rim edge back over ear and skull to the crown (+ a short curtain at the nape), wine band 0.07 at the crown seam
+  const BK = [[-f * 0.2, -0.6], [-f * 0.42, -0.42], [-f * 0.5, -0.15], [-f * 0.5, 0.1], [-f * 0.45, 0.34]].map((q) => [q[0] - s * sl, q[1] - 0.03 * mn]);
+  const aw = (f > 0 ? rimT.slice(0, 6).reverse() : rimT.slice(5)), wr = aw.map((q, i) => { const b = i === 0 ? BK[0] : BK[Math.min(4, i - 1)]; return [f > 0 ? Math.max(q[0], b[0]) : Math.min(q[0], b[0]), q[1]]; });
+  const wide = Math.max(...wr.map((q, i) => (q[0] - (i === 0 ? BK[0] : BK[Math.min(4, i - 1)])[0]) * f));
+  if (wide > 0.03) {
+    if (as > 0.4) { const cu = S([[-f * 0.5, 0.2], [-f * 0.1, 0.28], [-f * 0.1 - lag * 0.1, 0.46], [-f * 0.53 - lag * 0.1, 0.44]]); front += shape(smoothD(cu, true, 0.2), cu, col.b, col.bS, k, { band: 0.3 }); }
+    const wp = S(wr.concat(BK.slice().reverse())), wd = smoothD(wp, true, 0.25), seam = S(BK.map((q) => [q[0] + f * 0.035, q[1]]));
+    front += shape(wd, wp, col.b, col.bS, k, { band: 0.3 }) + clipG(wd, line(seam, col.r, 0.07 * k, { smooth: true }) + line(S(BK.map((q) => [q[0] + f * 0.075, q[1]])), col.rS, lineW(k), { smooth: true }), "bn");
+  }
+  // bow 0.26 x 0.12 + 2 tails 0.18 (they swing with pose.lag)
+  if (as < 0.93) {
+    const B2 = (pts) => S(pts.map((q) => [bc[0] + q[0] * bw, bc[1] + q[1]])), tx = lag * 0.18;
+    for (const d0 of [-1, 1]) { const t = B2([[d0 * 0.015, 0.02], [d0 * 0.085 + tx, 0.19], [d0 * 0.02 + tx, 0.2], [d0 * 0.0, 0.05]]); front += shape(pathD(t), t, col.r, col.rS, k, { w: thin, band: 0.3 }); }
+    for (const d0 of [-1, 1]) { const lp = B2([[0, 0], [d0 * 0.1, -0.065], [d0 * 0.135, 0], [d0 * 0.1, 0.06]]); front += shape(smoothD(lp, true, 0.3), lp, col.r, d0 > 0 ? col.rS : null, k, { w: thin, band: 1 }); }
+    const kn = B2([[-0.03, -0.035], [0.03, -0.035], [0.03, 0.035], [-0.03, 0.035]]); front += shape(smoothD(kn, true, 0.35), kn, col.r, null, k, { w: thin });
+  }
+  return { cap: null, back: crown, front };
+}
+
+// ---- face powder (DESIGN 2.2): the whole face redrawn on a powder skin over the stock one: stubble band (25 % granny, 70 % man + 14 jaw dots), the brim's
+// hard shadow band (granny: down to +0.02 over brows and eyes; man: lifted clear of the brows), own eyes (pale iris, pupil 0.35, no white dot; granny lid over
+// 40 % of the iris), heavy brows (granny in the shadow tone), stock nose hook, mouth (granny closed smile 0.14; man straight 0.12, whisper 0.03-0.06)
+function maskEye(c0, W, H, dir, k, o) {
+  const a = W / 2, inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], bot = c0[1] + 0.9 * H, lw = Math.max(1.5, 0.04 * k);
+  if (o.open < 0.2) return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(c0[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
+  const tq = lerp(bot - 0.2 * H, c0[1] - 1.1 * H * lerp(0.95, 1.15, o.mn), o.open), d = `M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} Q${n(c0[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`;
+  const r = 0.21 * W, lidMid = (inner[1] + 2 * tq + outer[1]) / 4, ix = c0[0] + (o.look ?? 0) * 0.45 * a, iy = lerp(c0[1] + 0.04 * H, lidMid + 0.012 * k + r, o.mn), cover = lerp(0.4, 0, o.mn), ly = iy - r + 2 * r * cover;
+  let g = `<circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${o.iris}"/><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.35)}" fill="#0b0710"/>`;
+  if (cover > 0.03) g += `<rect x="${n(c0[0] - a - 2)}" y="${n(c0[1] - 3 * H)}" width="${n(W + 4)}" height="${n(ly - c0[1] + 3 * H)}" fill="${o.lid}"/><path d="M${n(c0[0] - a)},${n(ly)} L${n(c0[0] + a)},${n(ly - 0.01 * k)}" stroke="${INK}" stroke-width="${n(lw * 0.8)}" fill="none"/>`;
+  return `<path d="${d}" fill="${o.white}"/>` + clipG(d, g, "e") + `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function powderFace(F, c, fb, ctx) {
+  const k = F.k, e = ctx.e, mn = manOf(F, ctx.pose), fx = fb.fx, y = fb.nodY, as = F.as, f = F.f, s = F.s, ay = Math.abs(F.yaw), near = as < 0.02 ? -1 : -f;
+  const hs = toScreen(F, headLocal(F)), hd = smoothD(hs, true, 0.35), shadeT = mix(c.brimShade, INK, 0.5);
+  // stubble band on the jaw (the stock band shape), then the brim shadow; both clipped to the head
+  const up = [[0.23, 0.27], [0.1, 0.33], [0, 0.34], [-0.1, 0.33], [-0.23, 0.27]], jp = toScreen(F, jaw(F, 0.14, 0, 1).concat(up.slice().reverse().map((q) => [fx(q[0]), q[1] + y])));
+  let inH = `<path d="${smoothD(jp, true, 0.25)}" fill="${mix(c.powder, c.stubble, lerp(0.25, 0.7, mn))}"/>`;
+  if (k >= 300 && ay < 100) { const sm = F.p(fx(near * 0.24), 0.17 + y); inH += ellipse(sm, 0.04 * k * (1 - 0.3 * as), 0.025 * k, c.skin); for (const [dx, dy] of [[-0.015, -0.006], [0.012, 0.004], [-0.002, 0.01]]) inH += ellipse([sm[0] + dx * k, sm[1] + dy * k], 0.005 * k, 0.005 * k, c.stubble); }
+  if (k >= 300 && mn > 0.5) for (let i = 0; i < 14; i++) { const r = i % 2, q = F.p(fx((Math.floor(i / 2) - 3 + r * 0.5) * 0.058), 0.385 + r * 0.045 + y); inH += ellipse(q, 0.007 * k, 0.007 * k, c.stubble, { op: n((mn - 0.5) * 2) }); }
+  const ys = lerp(0.03 + y, -0.37 + y, mn), sb = toScreen(F, [[-0.7, -0.8], [0.7, -0.8], [0.7, ys], [F.fcx + 0.22, ys + 0.022], [F.fcx, ys + 0.03], [F.fcx - 0.22, ys + 0.022], [-0.7, ys]]);
+  inH += `<path d="${smoothD(sb, true, 0.2)}" fill="${c.brimShade}"/>`;
+  let out = `<path d="${hd}" fill="${c.powder}"/>` + clipG(hd, inH, "pw");
+  if (k >= 70 && ay <= 60) {   // the stock nose hook
+    const nx = fx(0.02 * f) + s * 0.04, w = 0.035 * (1 + 0.8 * as), a = F.p(nx, 0.06 + y), b = F.p(nx + f * w, 0.15 + y), c2 = F.p(nx - f * 0.01, 0.17 + y);
+    out += `<path d="M${n(a[0])},${n(a[1])} Q${n(b[0])},${n(b[1] - 0.03 * k)} ${n(b[0])},${n(b[1])} Q${n(b[0])},${n(c2[1])} ${n(c2[0])},${n(c2[1])}" fill="none" stroke="${c.nose}" stroke-width="${n(lineW(k) * 1.3)}" stroke-linecap="round"/>`;
+  }
+  const gone = mn < 0.5 ? [50, 75] : [65, 200];   // granny: far eye gone from |yaw| 50, no eye at all from 75; man: the stock head-turn rule
+  for (const ey of fb.eyes) {
+    const nearE = ey.side === f || as < 0.02; if ((!nearE && ay > gone[0]) || ay > gone[1]) continue;
+    const xc = fx(ey.side * 0.18), wq = ey.w / 0.2, by = fb.ey - 0.23 + 0.01 * mn + (e.blink > 0.5 ? 0.02 : 0), b0 = F.p(xc - ey.side * 0.1 * wq, by), b1 = F.p(xc + ey.side * 0.1 * wq, by), bm = F.p(xc, by - lerp(0.025, 0.006, mn));
+    out += maskEye(ey.c, ey.w * k, 0.11 * k, ey.side, k, { open: 1 - e.blink, look: e.look, mn, iris: mix(c.irisG, c.irisM, mn), white: mix(c.whiteG, c.whiteM, mn), lid: mix(c.brimShade, INK, 0.12) });
+    out += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${mix(shadeT, c.brow ?? c.hair, mn)}" stroke-width="${n(Math.max(1.5, 0.05 * k))}" stroke-linecap="round"/>`;
+  }
+  const mc = fb.mouth, sw = Math.max(1.5, 0.022 * k), mcol = mix(c.smile, c.mouth, mn);
+  if (e.scream || e.fear) return out + mouthSvg(F, e, mc, c.mouth, null);
+  const hw = lerp(0.07, 0.06, mn) * (1 - 0.35 * as) * k, lift = lerp(0.02, 0, mn) * k;
+  if (e.talk > 0.05) {   // whisper: opening 0.03-0.06 only, the camera-side corner 0.015 lower, no teeth
+    const op = (0.03 + 0.03 * clamp(e.talk)) * k, a = [mc[0] - hw, mc[1] - lift + (near < 0 ? 0.015 * k * mn : 0)], b = [mc[0] + hw, mc[1] - lift + (near > 0 ? 0.015 * k * mn : 0)];
+    return out + `<path d="M${n(a[0])},${n(a[1])} Q${n(mc[0])},${n(mc[1] - 0.008 * k)} ${n(b[0])},${n(b[1])} Q${n(mc[0])},${n(mc[1] + 2 * op)} ${n(a[0])},${n(a[1])} Z" fill="#5a1f30"/>`;
+  }
+  return out + quad([mc[0] - hw, mc[1] - lift], [mc[0], mc[1] + lerp(0.022, 0.002, mn) * k], [mc[0] + hw, mc[1] - lift], mcol, sw);
+}
+
+// ---- nightcap (DESIGN 3.2): the cap volume, a rolled cuff 0.07 instead of the brim, a floppy cone tail 0.45 to the away side with a tassel r 0.06
+function nightcap(F, c, ctx, ny) {
+  const k = F.k, f = F.f, as = F.as, cap = capLocal(F, { vol: 1.1, side: -0.26 + ny, nape: 0.02, fringe: -0.4 + ny, temple: -0.36 + ny, backY: 0.02 });
+  const sd = (ctx.pose.tailSide ?? -1) * f, sw = (ctx.pose.tail ?? 0) * D2R, pv = [sd * 0.4, -0.5], rot = (q) => { const dx = q[0] - pv[0], dy = q[1] - pv[1]; return [pv[0] + dx * Math.cos(sw) - dy * Math.sin(sw), pv[1] + dx * Math.sin(sw) + dy * Math.cos(sw)]; };
+  const tip = rot([sd * 0.6, -0.1]), cone = toScreen(F, [[sd * 0.0, -0.55], [sd * 0.26, -0.63], [sd * 0.5, -0.5], rot([sd * 0.62, -0.3]), tip, rot([sd * 0.5, -0.27]), [sd * 0.4, -0.36], [sd * 0.3, -0.38]]), tc = F.p(tip[0], tip[1] + 0.05);
+  let cuff;
+  if (F.back) { const w = F.rx * 1.12; cuff = toScreen(F, [[-w, -0.06], [0, -0.07], [w, -0.06], [w, 0.02], [0, 0.05], [-w, 0.02]]); }
+  else { const xa = F.fcx - 0.4 * F.cf, xb = F.fcx + 0.4 * F.cf, xf = lerp(xa, -f * F.rx * 1.1, as); cuff = toScreen(F, [[xf, -0.3], [xa, -0.43], [F.fcx, -0.46], [xb, -0.43], [xb + 0.01 * f, -0.36], [F.fcx, -0.385], [xa, -0.36], [xf, -0.22]].map((q) => [q[0], q[1] + ny])); }
+  const front = shape(smoothD(cone, true, 0.3), cone, c.hat, c.hatS, k, { band: 0.3 }) + ellipse(tc, 0.06 * k, 0.06 * k, c.hat, { stroke: INK, sw: inkW(k) * 0.8 }) + line([[tc[0] - 0.02 * k, tc[1] + 0.01 * k], [tc[0] - 0.015 * k, tc[1] + 0.04 * k]], c.hatS, lineW(k)) + line([[tc[0] + 0.02 * k, tc[1] + 0.01 * k], [tc[0] + 0.02 * k, tc[1] + 0.04 * k]], c.hatS, lineW(k))
+    + shape(smoothD(cuff, true, 0.25), cuff, c.hat, c.hatS, k, { band: 0.3 });
+  return { cap, fill: "hat", shade: "hatS", front };
+}
+
+// ---- gown (DESIGN 2.3): long dress on the man's waist (no nip), hem 0.34 above the floor (boot feet + 0.06 of shaft always show), 4 folds, mud band of 7
+// scallops; plaid shawl over the shoulders (front 0.45 below the shoulder line, a point 0.9 below it at the back, 11 fringe points seen), crossed and knotted,
+// its long end hanging to the knife hip; knit mitts over the nearer 55 % of each mitten; belt 0.07 + knife; mud, splashes and hobnails on the boots
+const SHW = { W: 0.86, D: 0.48, W2: 0.93, D2: 0.56, bot: 0.55, front: 0.63, back: 1.08, capLen: 0.5 };
+function mitt(ctx, S) {
+  const { R, k, P, c, pose } = ctx; if (ctx.fold[S]) return "";
+  const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), hp = pose.hands?.[S]?.pose ?? "open", ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);
+  const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, ts), a = Math.atan2(wr[1] - el[1], wr[0] - el[0]), u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]];
+  const pr = m.pts.map((p) => (p[0] - wr[0]) * u[0] + (p[1] - wr[1]) * u[1]), lo = Math.min(...pr), cut = lo + (Math.max(...pr) - lo) * 0.55, Wd = 0.2 * P.hand * k, at = (a2, b) => [wr[0] + u[0] * a2 + v[0] * b, wr[1] + u[1] * a2 + v[1] * b];
+  let s = `<path d="${pathD([at(lo - Wd, -Wd), at(cut, -Wd), at(cut, Wd), at(lo - Wd, Wd)])}" fill="${c.mitts}"/>` + line([at(cut, -Wd), at(cut, Wd)], c.mittsS, lineW(k) * 1.4);
+  for (let i = 0; i < 4; i++) { const b = (i - 1.5) * 0.4 * Wd; s += line([at(cut - 0.75 * Wd, b), at(cut - 0.15 * Wd, b)], c.mittsS, lineW(k)); }
+  return clipG(smoothD(m.pts, true, 0.35), s, "mt");
+}
+function gown(ctx) {
+  const { R, k, P, B, c, pose, fold } = ctx, L = B.L, Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), lw = lineW(k), thin = inkW(k) * 0.7;
+  const wKn = clamp(pose.cloth?.kneel ?? 0), kn = clamp(pose.knife ?? wKn), sd = pose.knifeSide ?? -1;
+  const X = (W, D, th) => W * Math.sin(th) * cY + D * Math.cos(th) * sY, vis = (th) => Math.cos(th) * cY - Math.sin(th) * sY;
+  // ---- dress: the tunic torso with a straight waist + the skirt (skirtPts, hem 0.34 above the floor under each ankle: a stepping leg lifts its side)
+  const rows = [[0, 0.2, 0.18], [0.08, 0.48, 0.26], [0.22, 0.7, 0.3], [0.55, 0.66, 0.32], [1.2, 0.64, 0.32], [1.78, 0.63, 0.32]], bp = B.rows(rows, 0.02);
+  const sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.63, wHip: 0.72, hemW: 0.85, floor: 0.34, sway: pose.sway ?? 0, cloth: { ...(pose.cloth ?? {}), kneel: 0 } });
+  if (wKn > 0.01) {   // one knee down: the hem sits at 50 % of the raised shin (the whole front boot shows) and pools on the floor 0.15 past the rear toes
+    const Pp = R.P, lh = 0.5 * P.legW * k, lg = ["L", "R"].map((S) => ({ kn: P2(Pp["knee" + S]), an: P2(Pp["ankle" + S]), toe: P2(Pp["toe" + S] ?? Pp["ankle" + S]) }));
+    const fr = lg[0].kn[1] <= lg[1].kn[1] ? lg[0] : lg[1], re = fr === lg[0] ? lg[1] : lg[0], dr = sgn(re.an[0] - fr.an[0]), fy = ctx.at.y ?? Math.max(re.kn[1] + lh, re.toe[1]);
+    const fh = lerp2(fr.kn, fr.an, 0.5), A = [fh[0] - dr * (lh + 0.1 * k), fh[1]], Z = [(dr > 0 ? Math.max(re.toe[0], re.an[0], re.kn[0]) : Math.min(re.toe[0], re.an[0], re.kn[0])) + dr * (0.15 * k + lh), fy];
+    const hem = [0, 0.3, 0.5, 0.7, 1].map((u) => [lerp(A[0], Z[0], u), lerp(A[1], Z[1], clamp(u / 0.4) ** 0.7)]), ord = dr > 0 ? hem : hem.slice().reverse();
+    for (let i = 0; i < 5; i++) sk[3 + i] = lerp2(sk[3 + i], ord[i], wKn);
+  }
+  const skD = smoothD(sk, true, 0.2), hemAt = (u) => { const q = clamp(u) * 4, i = Math.min(3, Math.floor(q)); return lerp2(sk[3 + i], sk[4 + i], q - i); };
+  let top = group([{ d: smoothD(bp, true, 0.2), pts: bp, fill: c.dress, shade: c.dressS, band: 0.3 }, { d: skD, pts: sk, fill: c.dress, shade: c.dressS, band: 0.3 }], k), inSk = "";
+  if (k >= 40) for (const u of [0.2, 0.4, 0.6, 0.8]) { const a = lerp2(sk[1], sk[9], lerp(0.5, u, 0.8)), b = hemAt(u); inSk += line([[a[0], a[1] + 0.25 * k], [lerp(a[0], b[0], 0.6), lerp(a[1], b[1], 0.6)], [b[0], b[1] - 0.14 * k]], c.dressS, lw * 1.3, { smooth: true }); }
+  const mudTop = Array.from({ length: 15 }, (_, i) => { const p = hemAt(i / 14); return [p[0], p[1] - (i % 2 ? 0.09 : 0.03) * k]; });
+  inSk += `<path d="${smoothD(mudTop, false, 0.5)} L${n(sk[7][0] + 0.3 * k)},${n(sk[7][1] + 0.4 * k)} L${n(sk[3][0] - 0.3 * k)},${n(sk[3][1] + 0.4 * k)} Z" fill="${c.mud}"/>`;
+  if (k >= 150) for (let i = 0; i < 6; i++) { const p = hemAt((i + 0.5) / 6); inSk += ellipse([p[0] + (hashN(i, 21) - 0.5) * 0.1 * k, p[1] - (0.12 + 0.06 * hashN(i, 22)) * k], 0.014 * k, 0.012 * k, c.mud); }
+  top += clipG(skD, inSk, "gw");
+  // ---- belt 0.07 at the waist + the knife on one hip: handle 0.22 with 3 brass rivets, 0.10 of blade, then the sheath (never in his hand)
+  const bw = B.wid(0.63, 0.32), thK = sd * 45 * D2R, Xk = X(0.6, 0.32, thK), kVis = vis(thK) > -0.15, lean = Math.abs(sY) > 0.2 ? 0.05 * sgn(sY) : 0;
+  top += `<path d="${pathD([B.at(1.69, -bw), B.at(1.69, bw), B.at(1.76, bw), B.at(1.76, -bw)])}" fill="${c.belt}"/>` + line([B.at(1.76, -bw), B.at(1.76, bw)], c.beltS, lw);
+  if (kVis) {
+    const kp = (d, off) => B.at(d, Xk + off + (lean * (1.76 - d)) / 0.3), q4 = (d0, d1, w0, w1) => [kp(d0, -w0), kp(d0, w0), kp(d1, w1), kp(d1, -w1)];
+    const sheath = [kp(1.77, -0.05), kp(1.77, 0.05), kp(2.04, 0.036), kp(2.14, 0), kp(2.04, -0.036)], blade = q4(1.66, 1.78, 0.028, 0.034), handle = q4(1.44, 1.66, 0.038, 0.044);
+    top += shape(pathD(sheath), sheath, c.belt, c.beltS, k, { w: thin, band: 0.35 }) + shape(pathD(blade), blade, c.blade, null, k, { w: thin }) + shape(smoothD(handle, true, 0.15), handle, c.handle, c.handleS, k, { w: thin, band: 0.35 });
+    for (const d of [1.49, 1.55, 1.61]) top += ellipse(kp(d, 0), Math.max(1, 0.014 * k), Math.max(1, 0.014 * k), c.rivet);
+  }
+  // ---- shawl: hull of three rings (collar, shoulders, hem with the front edge and the back point), fringe, plaid 4 + 3, crossed + knotted, the hip end
+  const g = SHW, ring = (th) => { const cc = Math.cos(th); return g.bot + (cc > 0 ? (g.front - g.bot) * clamp((cY + 0.5) / 0.5) * cc * cc : (g.back - g.bot) * clamp((0.5 - cY) / 0.5) * (1 - Math.abs(Math.sin(th)))); };
+  const hp = []; for (let i = 0; i < 28; i++) { const th = (i / 28) * 2 * Math.PI; hp.push(B.at(-0.05, X(0.2, 0.18, th)), B.at(0.14, X(g.W, g.D, th)), B.at(ring(th), X(g.W2, g.D2, th))); }
+  const sp = hull(hp), sD = smoothD(sp, true, 0.3), lagX = Math.sin((pose.lag ?? 0) * D2R) * 0.05;
+  const core = () => {   // body + plaid (also drawn again over each near arm's root)
+    let s = shape(sD, sp, c.shawl, c.shawlS, k, { band: 0.3 }), pl = "";
+    if (k >= 150) {
+      for (let j = 0; j < 8; j++) { const th = (j + 0.5) * (Math.PI / 4); if (vis(th) > 0.05) pl += line([B.at(-0.02, X(0.2, 0.18, th)), B.at(0.14, X(g.W, g.D, th)), B.at(ring(th), X(g.W2, g.D2, th))], c.plaid, lw * 1.1, { smooth: true }); }
+      for (const v of [0.3, 0.55, 0.8]) pl += line(Array.from({ length: 13 }, (_, i) => { const th = -Y + (-84 + i * 14) * D2R; return B.at(lerp(0.14, ring(th), v), X(lerp(g.W, g.W2, v), lerp(g.D, g.D2, v), th)); }), c.plaid, lw * 1.1, { smooth: true });
+    }
+    return s + clipG(sD, pl, "sh");
+  };
+  if (k >= 40) for (let i = 0; i < 22; i++) { const th = ((i + 0.5) / 22) * 2 * Math.PI, dh = Math.PI / 75, a = [B.at(ring(th) - 0.03, X(g.W2, g.D2, th - dh)), B.at(ring(th) - 0.03, X(g.W2, g.D2, th + dh)), B.at(ring(th) + 0.075, X(g.W2, g.D2, th) + lagX)]; top += shape(pathD(a), a, c.shawl, null, k, { w: Math.max(1, 0.012 * k) }); }
+  top += core();
+  const sg = (x) => x * cY + 0.85 * g.D2 * sY, kc = B.at(0.47, sg(0));
+  if (kVis && (cY > 0.15 || vis(thK) > 0.3)) {   // the long end: from the knot to the knife hip, over the handle; pose.knife lifts it 0..0.18, a kneel swings it 0.1 forward
+    const de = 1.8 - 0.18 * kn, xe = Xk + 0.1 * wKn * (Math.abs(sY) > 0.2 ? sgn(sY) : 0) + lagX, e = [[0.15, -0.05], [0.1, 0.045], [0.05, -0.02], [0, 0.055], [-0.05, -0.02], [-0.1, 0.045], [-0.15, -0.05]].map(([dx, dd]) => B.at(de + dd, xe + dx));
+    const end = [B.at(0.5, sg(0) + 0.07), ...e, B.at(0.5, sg(0) - 0.07)], ed = pathD(end);
+    top += shape(ed, end, c.shawl, c.shawlS, k, { band: 0.3 }) + (k >= 150 ? clipG(ed, line([B.at(0.5, sg(0)), B.at(de, xe)], c.plaid, lw * 1.1) + line([B.at(lerp(0.5, de, 0.72), xe - 0.3), B.at(lerp(0.5, de, 0.72), xe + 0.3)], c.plaid, lw * 1.1), "sh") : "");
+  }
+  if (cY > 0.15 && k >= 40) {   // crossed: the right panel laps over the left; knotted on the chest (no brooch) with one short tail
+    const dF = g.front, flap = [B.at(-0.02, sg(0.12)), B.at(0.14, sg(g.W * 0.98)), B.at(dF - 0.2, sg(g.W2 * 0.8)), B.at(dF + 0.02, sg(-0.16)), B.at(dF - 0.14, sg(-0.34)), B.at(0.18, sg(-0.14))];
+    top += clipG(sD, shape(smoothD(flap, true, 0.2), flap, c.shawl, c.shawlS, k, { band: 0.3 }), "sh");
+    const tl = [B.at(0.5, sg(0.02)), B.at(0.52, sg(0.11)), B.at(0.74, sg(0.17) + lagX), B.at(0.7, sg(0.12) + lagX), B.at(0.76, sg(0.08) + lagX)], kt = [[-0.055, -0.03], [0, -0.05], [0.055, -0.03], [0.06, 0.03], [0, 0.05], [-0.06, 0.03]].map(([dx, dd]) => [kc[0] + dx * k, kc[1] + dd * k]);
+    top += shape(pathD(tl), tl, c.shawl, c.shawlS, k, { w: thin, band: 0.3 }) + shape(smoothD(kt, true, 0.35), kt, c.shawl, c.shawlS, k, { w: thin, band: 0.35 });
+  }
+  // ---- over each near arm: the shawl cap (sleeves come out from under it), then the knit mitts; far mitts + the boots' mud go under the dress
+  const front = Math.abs(sY) < 0.3, far = (S) => !fold[S] && !front && R.far(R.parts.find((p) => p.name === "arm" + S));
+  let over = "", low = "";
+  for (const S of ["L", "R"]) {
+    if (far(S)) { low += mitt(ctx, S); continue; }
+    if (!fold[S]) { const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), m = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, u = [(el[0] - sh[0]) / m, (el[1] - sh[1]) / m], w = 2 * P.armW * k;
+      over += clipG(smoothD(tubeOutline([[sh[0] - u[0] * 0.2 * k, sh[1] - u[1] * 0.2 * k], [sh[0] + u[0] * g.capLen * k, sh[1] + u[1] * g.capLen * k]], [w, w]), true, 0.2), core(), "sc"); }
+    over += mitt(ctx, S);
+  }
+  for (const S of ["L", "R"]) {   // boots: mud over the lowest 0.18, 5 splash dots up to 0.4, 5 hobnails on the sole edge (k >= 300)
+    const ft = R.parts.find((p) => p.name === "foot" + S); if (!ft?.outline) continue;
+    const xs = ft.outline.map((p) => p[0]), y1 = Math.max(...ft.outline.map((p) => p[1])), x0 = Math.min(...xs) - 2, x1 = Math.max(...xs) + 2, an = P2(R.P["ankle" + S]), kne = P2(R.P["knee" + S]), sl = Math.hypot(kne[0] - an[0], kne[1] - an[1]) || 1;
+    const wave = Array.from({ length: 7 }, (_, i) => [lerp(x0, x1, i / 6), y1 - (0.18 - (i % 2) * 0.05) * k]);
+    low += clipG(smoothD(ft.outline, true, 0.3), `<path d="${smoothD(wave, false, 0.5)} L${n(x1)},${n(y1 + 4)} L${n(x0)},${n(y1 + 4)} Z" fill="${c.mud}"/>`, "mu");
+    const si = S === "L" ? 0 : 7;
+    if (k >= 70) for (let i = 0; i < 5; i++) { const t = (-0.04 + 0.16 * hashN(i, 31 + si)) * k / sl, o = (hashN(i, 33 + si) - 0.5) * 0.16 * k, q = lerp2(an, kne, t), r = (0.012 + 0.012 * hashN(i, 35 + si)) * k; low += ellipse([q[0] + o * (kne[1] - an[1]) / -sl, q[1] + o * (kne[0] - an[0]) / sl], r, r * 0.8, c.mud); }
+    const he = R.P["heel" + S], to = R.P["toe" + S], ba = R.P["ball" + S];
+    if (k >= 300 && he && to && ba) for (let i = 0; i < 5; i++) { const u = (i + 0.5) / 5, q = u < 0.6 ? lerp2(P2(he), P2(ba), u / 0.6) : lerp2(P2(ba), P2(to), (u - 0.6) / 0.4); low += ellipse([q[0], q[1] - 0.014 * k], 0.009 * k, 0.009 * k, c.nail ?? "#9a94a6"); }
+  }
+  return { legs: "trousers", legFill: "dress", legShade: "dressS", boots: 0.5, ticks: false, sleeve: { fill: "dress", shade: "dressS" }, top, skirt: low, capsFar: "", capsMid: "", over };
+}
+export default { prop, heads, slots, colours, palettes, faceCol, faceSpec, hair, face, outfit };
