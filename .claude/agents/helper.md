@@ -20,7 +20,6 @@ later step re-read that difference.
 - **Write in parts:** the spec, list or pack goes to the file the brief names, at most ~300 lines per Write or
   Edit. One very long write takes over 5 minutes to produce and the cache expires on the way (Banshee's 84 KB shot
   spec cost $12.4, mostly cold re-writes).
-- **Write as you go:** each part is in the file before you read for the next. Past 120k (the agent-context note)
-  finish the part you are on and hand back where you stopped; the director starts a fresh helper from your file.
+- **Write as you go:** each part is in the file before you read for the next, to the end of your phase.
 - **Waits:** you never wait on renders or jobs. If a step needs one, say so and hand back.
 - **Return under 40 lines:** what you wrote (paths + line ranges), the decisions the director must make, open items.

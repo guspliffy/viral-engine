@@ -1,27 +1,22 @@
 #!/usr/bin/env node
 // Context and read guards for the thread and its agents (docs/rules/cost.md "Hooks"; history in
 // docs/archive/cost-history.md). Few limits, one escape word (`jonny-ok: <his words>`, only for a step Jonny asked for):
-//   agents: one note at the cap (builders/helpers 120k, Fable/reviewer 160k), every call refused from the hard stop
-//           (160k / 200k) except a plain git add/commit; a builder writes before its 13th read of files its brief
-//           does not name.
+//   agents: no context limit (Jonny 10 Dec 2026: a builder finishes its brief; caps made fresh builders redo work).
+//           A builder writes before its 13th read of files its brief does not name.
 //   reads:  no whole read of a code file over 300 lines or a text file over 12 KB (builders and the thread);
 //           images over 1200 px refused (Fable/reviewer 1600).
 //   files:  HANDOFF.md max 8 KB; builders never write HANDOFF.md or NOTES.md.
 //   spawns: builders in foreground waves; one Fable check per video (jonny-ok lifts it). No thread context limit
 //           (Jonny 9 Dec 2026: one thread per task, worked through to the end; auto-compact handles size).
-// PreToolUse + PostToolUse; never fails a tool call.
-import { openSync, readSync, fstatSync, closeSync, existsSync, readFileSync, writeFileSync, statSync } from "node:fs";
-import { dirname, basename, join, resolve, relative } from "node:path";
-import { tmpdir } from "node:os";
+// PreToolUse; never fails a tool call.
+import { openSync, readSync, closeSync, existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, basename, join, resolve } from "node:path";
 
-const LINE = Number(process.env.AGENT_REPORT_AT || 120000);
-const STOP = Number(process.env.AGENT_STOP_AT || 160000);
 const READ_BUDGET = Number(process.env.AGENT_READ_BUDGET || 12);
 const WHOLE_LINES = 300, WHOLE_BYTES = 12000;
 export const ESCAPE = "jonny-ok:";
 const IMG_MAX = Number(process.env.IMAGE_MAX_EDGE || 1200);
 // roles by agent_type: creative-director and reviewer read whole docs and many sheets by design
-const FABLE_LINE = Number(process.env.FABLE_REPORT_AT || 160000), FABLE_STOP = Number(process.env.FABLE_STOP_AT || 200000);
 const IMG_MAX_FABLE = Number(process.env.IMAGE_MAX_EDGE_FABLE || 1600);
 export function roleOf(agentType = "", prompt = "") {
   if (agentType === "creative-director" || agentType === "reviewer") return agentType;
@@ -124,7 +119,7 @@ export function writeFirst(t, builder, name, input = {}) {
   if (!builder || t.wrote || t.reads < READ_BUDGET || !isRead(name, input, t.prompt)) return "";
   return (
     `WRITE FIRST (docs/rules/cost.md "Write first, read slices, small images"): ${t.reads} read calls and nothing written. ` +
-    `Builders that kept reading hit the cap with no code and were paid for nothing. Write the first version of your ` +
+    `Builders that kept reading spent their budget with no code. Write the first version of your ` +
     `first item NOW in your OWN file from what you know (a gap = a local helper + a line in your report), commit it ` +
     `(\`git add <own files>\` then \`git commit -m "wip <task>" -- <own files>\`), then read only what the run shows is missing. ` +
     `(The director names files a builder must read on the brief's READ line; those never count.)`
@@ -245,58 +240,10 @@ export function fableCheck(toolName = "", input = {}, cwd = "") {
   return "";
 }
 
-// the deny reason for a tool call at this context size, or "" when the call may run
-export function stop(ctx, toolName = "", command = "", role = "builder") {
-  const lim = isFable(role) ? FABLE_STOP : STOP;
-  if (ctx < lim) return "";
-  if (toolName === "Bash" && /^\s*git\s/.test(command) && !/[;&|]/.test(command)) return "";
-  const k = Math.round(ctx / 1000);
-  return (
-    `AGENT CONTEXT ${k}k, PAST THE HARD STOP (${Math.round(lim / 1000)}k, docs/rules/cost.md "Hooks"). ` +
-    `No more tool calls except a plain \`git add\`/\`git commit\` of your work. Answer NOW with your report: each item ` +
-    `PASS or OPEN, files touched with line ranges, what is uncommitted, what is left. The director gives the rest to a ` +
-    `fresh builder.`
-  );
-}
-
 export function agentTranscript(transcriptPath, agentId) {
   if (!transcriptPath || !agentId) return null;
   if (transcriptPath.includes("/subagents/")) return transcriptPath;
   return join(dirname(transcriptPath), basename(transcriptPath, ".jsonl"), "subagents", `agent-${agentId}.jsonl`);
-}
-
-export function lastContext(path, main = false) {
-  const fd = openSync(path, "r"), size = fstatSync(fd).size, n = Math.min(size, 4 << 20);
-  const buf = Buffer.alloc(n);
-  readSync(fd, buf, 0, n, size - n);
-  closeSync(fd);
-  for (const l of buf.toString("utf8").split("\n").reverse()) {
-    if (!l.includes('"usage"')) continue;
-    let d;
-    try { d = JSON.parse(l); } catch { continue; }
-    if (main && d.isSidechain) continue;
-    const u = d.type === "assistant" && d.message?.usage;
-    if (u) return (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
-  }
-  return 0;
-}
-
-// the note at the cap, once per agent ("" below it or when already given)
-export function note(ctx, agentId, stateDir = tmpdir(), role = "builder") {
-  const fable = isFable(role), line = fable ? FABLE_LINE : LINE, lim = fable ? FABLE_STOP : STOP;
-  if (ctx < line) return "";
-  const state = join(stateDir, `agent-context-${agentId}`);
-  if (existsSync(state)) return "";
-  writeFileSync(state, String(line));
-  const k = Math.round(ctx / 1000);
-  const head = `AGENT CONTEXT ${k}k (cap ${Math.round(line / 1000)}k, hard stop ${Math.round(lim / 1000)}k; docs/rules/cost.md "Hooks"): every step now re-reads ${k}k. `;
-  if (fable)
-    return head + `Open no new sheets or files. Finish the file you are writing, then hand back your report (items PASS or ` +
-      `OPEN, files with line ranges, what is left) with 3-6 LEARNED bullets; the director gives the rest to a fresh agent.`;
-  return head + `No more reads. If the item you are on is unwritten, write it now from what you know; then commit: ` +
-    `\`git add <own files>\` then \`git commit -m "wip <task>" -- <own files>\` (two plain calls, never push). Then hand back ` +
-    `your report (each item PASS or OPEN, files with line ranges, what is left) with 3-6 LEARNED bullets. Never stop with ` +
-    `nothing written: work on disk is kept, reading is not. Do not start a new item in this context.`;
 }
 
 async function main() {
@@ -326,15 +273,10 @@ async function main() {
     }
     return;
   }
-  if (!have) return;
-  if (pre) {
-    let why = stop(lastContext(path), name, ti.command || "", role);
-    if (!why && role === "builder" && isRead(name, ti, prompt)) why = writeFirst(tally(path), true, name, ti);
+  if (pre && have && role === "builder" && isRead(name, ti, prompt)) {
+    const why = writeFirst(tally(path), true, name, ti);
     if (why) deny(why);
-    return;
   }
-  const text = note(lastContext(path), input.agent_id, tmpdir(), role);
-  if (text) out("PostToolUse", { additionalContext: text });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(() => {}); // never block a tool call

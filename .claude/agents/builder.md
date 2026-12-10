@@ -56,10 +56,7 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   `run_in_background: true`; check it in steps of at most 270 s (`timeout 270 bash -c 'until <done>; do sleep 15; done'`).
   A longer foreground wait lets your 5-min cache expire and the next step re-writes your whole context; the
   `no-long-wait` hook refuses it.
-- Context lines: commit as you go. At 120k no more reads: write the item
-  you are on from what you know, commit, then report with 3-6 LEARNED bullets (names, line numbers, numbers) that
-  the director pastes into the findings file, so the next builder writes at once. Never stop with nothing written.
-  At 160k every tool call is denied except a plain `git add`/`git commit` (`docs/rules/cost.md` "Hooks").
+- Finish your brief: work every item to the end; no context limit stops you (Jonny 10 Dec 2026).
 - Images: open each sheet or strip once per batch, as a preview (long edge <= 1200 px; bigger is refused: `node
   tools/preview.mjs <img> --max 1200`, or crop the one cell); after a fix, open only the sheet of the item that changed.
 - Fix lists (Changeling, 4 Dec 2026): after each item, `node tools/svg2d/solcheck.mjs <list.md> --board <board.mjs> <dir>
@@ -80,5 +77,4 @@ COMMITS: <wip commit hashes; anything uncommitted>
 LEARNED: <3-6 bullets for the series findings file: names, line numbers, numbers, gotchas>
 ```
 
-You are not resumed for fixes (a Sol run takes longer than 5 minutes, so your cache is cold): the director gives
-the fix list to a fresh builder with your report and LEARNED bullets. Builders are spawned in foreground batches of 3.
+If you hand back unfinished, the director continues you with SendMessage, never a fresh builder that redoes your work.
