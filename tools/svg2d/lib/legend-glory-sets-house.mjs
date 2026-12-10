@@ -29,8 +29,10 @@
 //      surface for the shadow; floor 1700; top{x,y} the upper floor edge
 // stairsDown(LK, C, o)  the one wide, s 3.2 px/cm at the settle: pinhole view from the flight (eye 160 cm) looking east. Settle, fire at the
 //   left edge, door + bench + bucket + table + both casements on the east wall, foreground rail + treads rising out of the top-left.
-//   o: light {fire, spread (stair wash 0..1), hand}; settle/table/mug are simple stand-ins (B1's `settle` props are NOT imported)
-//   A: girlHead [x,y] thief [x,y] fire [x,y] door{..} table mug jug settleSeat floor(at the settle) k child/man px per head height at the settle
+//   Pinhole camera at (x 45, y 160, z 250) cm, pitched down 20 deg, F 800 px, principal point (640, 880): north = screen left. o: light {fire, spread
+//   (stair wash 0..1), hand}; settle/table/mug/bucket/bench are local stand-ins drawn through the projection (B1's props are NOT imported). The settle
+//   (z 320-375) hides the left half of the door: at z 250 the door sits right behind its far end.
+//   A (screen px at z 1): girlHead girlSeat thief (feet) thiefHead fire door{a,b} table mug jug bench bar{pivot,hook} window[2] kChild kMan floorAtSettle
 // chair(LK, C, o)  S2 upstairs room, s = 7, k_man 183. Wing chair 3/4 facing screen left at x 560, seat y 1295, floor y 1640. The gun on two
 //   pegs at 135 cm (y 695: reach 135 works; the gun runs ABOVE the seated head, which must sit <= 128 cm), powder horn on the right peg,
 //   moon window (150,900; 240 x 300), snuffed candle on its sill, pipe on a stool, boots, the stairwell opening bottom-left with 5 balusters.
@@ -198,11 +200,7 @@ const ST = { n: 12, run: 140, rise: 105, ox: -100, oy: 1700 };
 const stX0 = (i) => ST.ox + ST.run * (i - 1), stY = (i) => ST.oy - ST.rise * i, nose = (x) => ST.oy - 0.75 * (x - ST.ox);   // nosing line y at x
 const railY = (x) => nose(x) - 450;
 function childShadow(x, y, h, seed) {
-  const k = h / 148, P = (px, py) => [x + px * k, y - py * k], blob = (pts, s, col, op) => flat(pts, col, col, seed + s, { wob: 1.5, ink: 0, pa: 0.05, op });
-  const body = (grow, op, s) => {
-    const q = (a) => a.map(([px, py]) => P(px + Math.sign(px) * grow * 0, py));
-    return blob(q([[-8, 0], [-3, 0], [-2, 60], [2, 60], [3, 0], [9, 0], [10, 62], [24, 62], [20, 112], [16, 150], [10, 128], [0, 126]]), s, "#000", 0) ;
-  };
+  const k = h / 148, P = (px, py) => [x + px * k, y - py * k];
   const col = mix(M.wall, "#0b0614", 0.62);
   const dress = flat([P(-26, 62), P(26, 62), P(14, 112), P(-14, 112)], col, col, seed + 1, { wob: 1.6, ink: 0, pa: 0.04, op: 0.55 });
   const legs = flat([P(-13, 62), P(-4, 62), P(-6, 0), P(-14, 0)], col, col, seed + 2, { wob: 1, ink: 0, pa: 0.04, op: 0.55 }) + flat([P(4, 62), P(13, 62), P(16, 0), P(7, 0)], col, col, seed + 3, { wob: 1, ink: 0, pa: 0.04, op: 0.55 });
@@ -385,8 +383,8 @@ function chair(LK, C, o = {}) {
   back += flat(rp(-500, FL2, 2100, 700), M.floor, M.floorT, 1022, { wob: 0, ink: 0, dabs: 60, dl: 120, dw: 8, pa: 0.25 });
   [[1640, 1690], [1690, 1752], [1752, 1824], [1824, 1915]].forEach(([y0, y1], r) => { back += ln(-500, y0, 1600, y0 + 1, M.floorT, 4, 0.9); for (let i = 0; i < 12; i++) { const x = -420 + i * 190 + (r % 2) * 90 + hash(sd(r * 30 + i)) * 40; back += ln(x, y0, x + (r - 1.5) * 4, y1, M.floorT, 3, 0.7); } });
   // stairwell opening bottom-left (x -100..400, y 1700-1920): void + 5 balusters, rail, end posts
-  back += flat([[-100, 1700], [400, 1700], [440, 1960], [-100, 1960]], mix(M.under, "#000", 0.2), M.under, 1030, { wob: 1, ink: 2 });
-  back += flat([[-100, 1700], [400, 1700], [404, 1716], [-100, 1716]], M.woodT, M.under, 1031, { wob: 0.4, ink: 1 });
+  back += flat([[-100, 1700], [360, 1700], [390, 1960], [-100, 1960]], mix(M.under, "#000", 0.2), M.under, 1030, { wob: 1, ink: 2 });
+  back += flat([[-100, 1700], [360, 1700], [364, 1716], [-100, 1716]], M.woodT, M.under, 1031, { wob: 0.4, ink: 1 });
   // window (150, 900; 240 x 300) 2 x 3 panes, deep reveal, moon, sill + a snuffed candle
   const wx0 = 30, wy0 = 750;
   back += flat([[wx0 - 38, wy0 - 30], [wx0 + 278, wy0 - 30], [wx0 + 278, wy0 + 330], [wx0 - 38, wy0 + 330]], mix(M.wall, "#ffffff", 0.18), M.wallT, 1040, { wob: 1.2, ink: 1.4 });
@@ -408,7 +406,7 @@ function chair(LK, C, o = {}) {
   back += `<path d="M${hx},${hy} q-30,70 -6,110" stroke="${M.woodT}" stroke-width="5" fill="none"/>` + flat([[hx - 18, hy + 108], [hx + 12, hy + 98], [hx + 36, hy + 140], [hx + 30, hy + 206], [hx + 8, hy + 252], [hx - 6, hy + 246], [hx - 6, hy + 190], [hx - 16, hy + 150]], mix(M.sheet, M.thatch, 0.45), M.thatchT, 1080, { wob: 1, per: 40, dabs: 10, dl: 50, dw: 4, ink: 1.6 }) + R(hx - 12, hy + 92, 34, 24, g("copper"), M.woodT, 1081, { wob: 0.4, ink: 1.2 }) + R(hx - 3, hy + 242, 16, 22, g("copper"), M.woodT, 1082, { wob: 0.3 }) + [0, 1, 2, 3].map((i) => ln(hx - 12 + i * 3, hy + 140 + i * 24, hx + 26 + i * 1, hy + 136 + i * 28, M.thatchT, 2.4, 0.6)).join("");
   // ---- mid: stool + pipe, boots, the wing chair (everything behind the seated figure)
   let mid = "";
-  mid += `<g transform="translate(990,1640) scale(0.85) translate(-990,-1640) translate(40,0)">`;
+  mid += `<g transform="translate(990,1640) scale(0.7) translate(-990,-1640) translate(-30,0)">`;
   mid += ell(990, FL2 + 44, 90, 14, M.under, 0.4) + [[940, 1360], [1030, 1360]].map(([x, y], i) => ln(x + (i ? 10 : -6), y, x + (i ? 24 : -14), FL2 + 36, M.woodT, 14)).join("") + ln(985, 1400, 985, FL2 + 38, M.woodT, 12) + flat([[920, 1360], [1066, 1360], [1056, 1386], [930, 1386]], M.wood, M.woodT, 1100, { wob: 1, dabs: 6, dl: 60, dw: 3 });
   mid += `<path d="M946,1356 q30,-10 70,-4 q26,2 36,-18 l8,6 q-12,28 -44,26 q-38,-4 -70,6Z" fill="${M.sheet}" stroke="${I}" stroke-width="1.6"/>` + `<path d="M1048,1338 q16,-30 8,-56 l22,-4 q4,34 -10,62Z" fill="${M.sheet}" stroke="${I}" stroke-width="1.6"/>` + R(1040, 1262, 32, 22, M.sheetT, M.under, 1101, { wob: 0.5, ink: 1 }) + circ(1070, 1384, 0, M.sheet);
   mid += `</g>`;
@@ -431,20 +429,20 @@ function chair(LK, C, o = {}) {
   for (let i = 0; i < 6; i++) mid += circ(412 + i * 62, 1336, 3.2, mix(M.copper, "#fff", 0.3));
   // ---- front: stairwell balusters + rail (nearer than the figure's floor)
   let front = "";
-  for (let i = 0; i < 5; i++) { const x = 40 + i * 78; front += flat([[x - 9, 1696], [x + 9, 1696], [x + 9, 1196], [x - 9, 1196]], M.wood, M.woodT, 1150 + i, { wob: 0.6, per: 120, ink: 1.4, pa: 0.1 }); }
-  front += flat([[-60, 1170], [440, 1170], [440, 1204], [-60, 1204]], M.wood, M.woodT, 1160, { wob: 1, per: 100, ink: 1.8, dabs: 8, dl: 80, dw: 3 }) + ln(-50, 1180, 430, 1180, mix(M.wood, "#fff", 0.35), 4, 0.6) + R(-70, 1160, 46, 560, M.wood, M.woodT, 1161, { wob: 0.8 }) + R(404, 1160, 46, 560, M.wood, M.woodT, 1162, { wob: 0.8 }) + circ(-47, 1150, 24, M.wood) + circ(427, 1150, 24, M.wood);
+  for (let i = 0; i < 5; i++) { const x = 24 + i * 70; front += flat([[x - 9, 1696], [x + 9, 1696], [x + 9, 1196], [x - 9, 1196]], M.wood, M.woodT, 1150 + i, { wob: 0.6, per: 120, ink: 1.4, pa: 0.1 }); }
+  front += flat([[-60, 1170], [370, 1170], [370, 1204], [-60, 1204]], M.wood, M.woodT, 1160, { wob: 1, per: 100, ink: 1.8, dabs: 8, dl: 80, dw: 3 }) + ln(-50, 1180, 360, 1180, mix(M.wood, "#fff", 0.35), 4, 0.6) + R(-70, 1160, 46, 560, M.wood, M.woodT, 1161, { wob: 0.8 }) + R(326, 1160, 46, 560, M.wood, M.woodT, 1162, { wob: 0.8 }) + circ(-47, 1150, 24, M.wood) + circ(349, 1150, 24, M.wood);
   // ---- light
   let light = "";
   const sp = Lt.spread, dk = Lt.dark;
   if (sp > 0) {
     light += lightBlobs(150, 1800, [900, 520, 260], g("glory"), [0.1 * sp, 0.14 * sp, 0.2 * sp], sd(1201), 1.3) + lightBlobs(150, 1800, [900], g("gloryRoot"), [0.05 * sp], sd(1202), 1.3);
-    light += `<path d="${poly([[-40, 1700], [400, 1700], [520, 1000], [60, 1000]])}" fill="${g("glory")}" opacity="${n(0.07 * sp)}" style="mix-blend-mode:screen"/>`;
+    light += `<path d="${poly([[-40, 1700], [360, 1700], [480, 1000], [60, 1000]])}" fill="${g("glory")}" opacity="${n(0.07 * sp)}" style="mix-blend-mode:screen"/>`;
   }
   // the window always gives a weak cold pool (the room is a night room), DARK = the hiss: full moon pool + floor patch
   const mw = 0.45 + 0.55 * dk;
   light += lightBlobs(150, 900, [380, 220], g("moonCut"), [0.14 * mw, 0.2 * mw], sd(1203), 1) + lightBlobs(150, 900, [560], g("moonHalo"), [0.1 * mw], sd(1204), 1);
   if (dk > 0) light += `<path d="${poly([[120, 1700], [380, 1700], [510, 1900], [250, 1900]])}" fill="${g("moonCut")}" opacity="${n(0.24 * dk)}" style="mix-blend-mode:screen"/>` + `<path d="${poly([[110, 1660], [400, 1660], [640, 1800], [350, 1800]])}" fill="${g("moonCut")}" opacity="${n(0.1 * dk)}" style="mix-blend-mode:screen"/>`;
-  const A = { seat: [560, SEAT], seatH: FL2 - SEAT, floor: FL2, pegs: PEG, gun: { x0: 100, x1: 1185, y: PEG[0][1] - 6, len: 1085 }, horn: [hx, hy + 170], window: [150, 900], opening: { x0: -100, x1: 400, y0: 1700, y1: 1920 }, stool: [990, 1360], boots: [[690, FL2 + 52], [830, FL2 + 58]], head: [520, 745], armRest: [600, 1140], backTop: [770, 863], s: 7, kMan: 183 };
+  const A = { seat: [560, SEAT], seatH: FL2 - SEAT, floor: FL2, pegs: PEG, gun: { x0: 100, x1: 1185, y: PEG[0][1] - 6, len: 1085 }, horn: [hx, hy + 170], window: [150, 900], opening: { x0: -100, x1: 360, y0: 1700, y1: 1920 }, stool: [990, 1360], boots: [[690, FL2 + 52], [830, FL2 + 58]], head: [520, 745], armRest: [600, 1140], backTop: [770, 863], s: 7, kMan: 183 };
   return { back: lyr(C, back), mid: lyr(C, mid), front: lyr(C, front), light: lyr(C, light), A: withScr(C, A) };
 }
 
