@@ -56,9 +56,10 @@ function draw3(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 4
+const T4DY = -32, CAMDY = 185;   // FIX-1: thief stands 32 px further back (feet up the floor) so his far arm clears her hair (facecheck: arm crossed her face at 10.2); scene 185 px lower keeps his head out of the caption band
 function draw4(t, x) {
   resetIds(); stockReset(); LK.mood(moodFor("4").th);
-  const C = camBeats(t, [[8.45, { z: 1, y: 960 - 150 }], [10.40, { z: 1.06, y: 960 - 150 / 1.06 }]]);   // whole scene 150 px lower (director: thief head out of the caption band)
+  const C = camBeats(t, [[8.45, { z: 1, y: 960 - CAMDY }], [10.40, { z: 1.06, y: 960 - CAMDY / 1.06 }]]);   // whole scene CAMDY px lower (director: thief head out of the caption band)
   const S = HOUSE.stairsDown(LK, C, { light: { fire: 0.85, spread: E((t - 8.45) / 1.9), hand: 1 } }), A = S.A;
   // girl seated (R7): floor point from the seat, drawn BETWEEN S.back and S.mid
   const kh = A.kChild, sw = G.seatW(), floorHome = [A.girlSeat[0] - sw[0] * kh, A.girlSeat[1] + sw[1] * kh];
@@ -70,7 +71,7 @@ function draw4(t, x) {
   const dir = Math.sign(A.girlHead[0] - A.thief[0]) || -1, far = dir > 0 ? "L" : "R", k = A.kMan, Lh = 0.9 * k;
   const ts = play(t + 1.2, T4(dir)), tp0 = place(C, A.thief, 1, k);
   const tpose = { ...ts.pose, expr: { state: "calm" }, hands: { ...ts.pose.hands, [far]: { ...ts.pose.hands[far], pose: "grip" } } };
-  const tat = { ...tp0, yaw: ts.yaw, on: "floor" }, g = gripOf(thief, tpose, tat, far), d = -HOLD_AT[1] * Lh;
+  const tat = { ...tp0, y: tp0.y + T4DY, yaw: ts.yaw, on: "floor" }, g = gripOf(thief, tpose, tat, far), d = -HOLD_AT[1] * Lh;
   const H = handOfGlory({ x: g[0], y: g[1] - d, L: Lh, state: "held", fire: "lit4", view: "back", t, detail: 1, id: "h4" });
   const th = headOf(thief, tpose, tat);
   x.face(gh.head[0], gh.head[1], 40); x.face(th.head[0], th.head[1], 40);
@@ -90,7 +91,7 @@ function draw4b(t, x) {
   // father asleep (R5, R7): sit hold, nod +20 x sit, chin on chest; floor point from the seat
   const kh = A.kMan, sw = F.seatW(), floorHome = [A.seat[0] - sw[0] * kh, A.seat[1] + sw[1] * kh];
   const fat0 = place(C, floorHome, 1, kh), fs = play(t + 1.65, FSIT), sit = fs.pose.cloth?.sit ?? 1;
-  const fpose = { ...fs.pose, head: { ...(fs.pose.head ?? {}), nod: 20 * sit }, expr: { state: "calm", blink: 1, talk: 0.12 } };
+  const fpose = { ...fs.pose, head: { ...(fs.pose.head ?? {}), nod: 20 * sit }, expr: { state: "calm", blink: 1, talk: 0 } };
   const fat = { ...fat0, yaw: fs.yaw, on: "floor" };
   logSurface({ id: "floor", a: [0, fat.y], b: [1080, fat.y] });
   const fh = headOf(father, fpose, fat); x.face(fh.head[0], fh.head[1], 60);
