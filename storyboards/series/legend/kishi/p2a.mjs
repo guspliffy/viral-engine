@@ -36,24 +36,31 @@ const plan = (cam, x, y, h = 0) => { const q = cam.project(KW.at(x, y, h)); retu
 // ---------------------------------------------------------------- shot 11b reach solve (SOLVED once at import; R-WALL-out view, screen points from the spec)
 // girl: full-reach hand lands on his hair (TARGET); the freeze is the clip time where the hand is ~11 cm short (spec 8-15 cm);
 // sister: 2-D grid search over plan points (any point in the room) so her full-reach hand lands on the girl's frozen wrist (gap <= 6 px).
-const DIR = [0.766, 0.643], VOUT = KW.view("R-WALL", { F: 1200, yaw: -58, cy: 900 }), CAMO = KW.camera(VOUT);
-const GP0 = [84, -161], SP0 = [78, -95], TARGET = [471, 1135];
-const atAt = (pt, p) => ({ x: pt.x, y: pt.y, k: 25.5 * pt.s, yaw: p.yaw, on: "floor" });
+// 11b camera (mine, from the spec's "medium side two-shot"): LOW (60 cm): only a low camera lets a child's flat reach meet a woman's wrist on screen (zr = sister px/cm over girl px/cm, in SOLVE11)
+const CAM11 = { C: [10, -20, 60], yaw: -52, pitch: -4, F: 800 };
+const V11B0 = KW.view("R-WALL", { ...CAM11, cx: 540, cy: 960 }), V11B = (() => { const c = KW.camera({ ...V11B0, cx: 0, cy: 0 }).project(KW.at(138, -116, 125)); return { ...V11B0, cx: 870 - c.x, cy: 940 - c.y }; })(), CAMO = KW.camera(V11B);
+// TARGET = the screen-left edge of his hair (head centre - 0.5 hh) as he is drawn on his stool in this view
 const poseOf = (clip, tc) => play(tc, clip);
+const KPT = plan(CAMO, 138, -116), KFIT = seatFit(AK, KPT), KPL = poseOf(CLIP.kSit, 4), KJ = jnt(kishi, KPL.pose, { x: KPT.x + KFIT.xoff + KPL.x * 25.5 * KPT.s, y: KPT.y, k: 25.5 * KPT.s, yaw: KPL.yaw, on: "floor" });
+const TARGET = [KJ.F.x - 0.5 * KJ.F.k, KJ.F.y], SP0 = [78, -95];
+const atAt = (pt, p) => ({ x: pt.x, y: pt.y, k: 25.5 * pt.s, yaw: p.yaw, on: "floor" });
 function reachP(person, pl, pp) { const pt = plan(CAMO, pp[0], pp[1]), at = atAt(pt, pl), J = jnt(person, pl.pose, at); return { pt, at, J, hand: handC(person, J, "L", at.k), wr: J.wr("L") }; }
-let gd = 0, gErr = 1e9;
-{ const pl = poseOf(CLIP.gReach, 1.5); for (let d = -15; d <= 15.001; d += 0.05) { const r = reachP(girl, pl, [GP0[0] + DIR[0] * d, GP0[1] + DIR[1] * d]), e = Math.hypot(r.hand[0] - TARGET[0], r.hand[1] - TARGET[1]); if (e < gErr) { gErr = e; gd = d; } } }
-const GP = [GP0[0] + DIR[0] * gd, GP0[1] + DIR[1] * gd];
+// coarse-to-fine grid search of a plan point: cost(px, py) (Infinity = not allowed)
+function search(cost, [x0, x1, y0, y1], steps) {
+  let best = [0, 0], bc = Infinity, X0 = x0, X1 = x1, Y0 = y0, Y1 = y1;
+  for (const st of steps) { for (let px = X0; px <= X1 + 1e-6; px += st) for (let py = Y0; py <= Y1 + 1e-6; py += st) { const c = cost(px, py); if (c < bc) { bc = c; best = [px, py]; } } X0 = best[0] - st; X1 = best[0] + st; Y0 = best[1] - st; Y1 = best[1] + st; }
+  return { p: best, c: bc };
+}
+const okPlan = (px, py) => Math.hypot(px, py) <= 185 && Math.hypot(px - 138, py + 116) >= 30;
+const gPl = poseOf(CLIP.gReach, 1.5);
+const gS = search((px, py) => { if (!okPlan(px, py)) return Infinity; const r = reachP(girl, gPl, [px, py]); return Math.hypot(r.hand[0] - TARGET[0], r.hand[1] - TARGET[1]); }, [-40, 200, -200, 0], [16, 4, 1]);
+const GP = gS.p, gErr = gS.c;
 let tcF = 1.0, hairCm = 0;
 for (let tc = 0.25; tc <= 1.0001; tc += 0.005) { const r = reachP(girl, poseOf(CLIP.gReach, tc), GP); hairCm = Math.hypot(r.hand[0] - TARGET[0], r.hand[1] - TARGET[1]) / r.pt.s; if (hairCm <= 11) { tcF = tc; break; } }
 const gWr = reachP(girl, poseOf(CLIP.gReach, tcF), GP).wr, sPl = poseOf(CLIP.sReach, 1.5);
-let SP = SP0, sGap = 1e9, sBest = 1e9;
-for (let px = SP0[0] - 80; px <= SP0[0] + 80.001; px += 2) for (let py = SP0[1] - 80; py <= SP0[1] + 80.001; py += 2) {
-  if (Math.hypot(px, py) > 190 || Math.hypot(px - GP[0], py - GP[1]) < 22) continue;
-  const r = reachP(sister, sPl, [px, py]), gap = Math.hypot(r.hand[0] - gWr[0], r.hand[1] - gWr[1]), sc = gap + 0.03 * Math.hypot(px - SP0[0], py - SP0[1]);
-  if (sc < sBest) { sBest = sc; sGap = gap; SP = [px, py]; }
-}
-export const SOLVE11 = { ok: gErr <= 12 && sGap <= 6 && hairCm >= 8 && hairCm <= 15, girlPlan: GP.map((v) => +v.toFixed(1)), girlHandErr: +gErr.toFixed(1), tcF: +tcF.toFixed(3), hairCm: +hairCm.toFixed(1), sisterPlan: SP.map((v) => +v.toFixed(1)), gap: +sGap.toFixed(1) };
+const sS = search((px, py) => { if (!okPlan(px, py) || Math.hypot(px - GP[0], py - GP[1]) < 22) return Infinity; const r = reachP(sister, sPl, [px, py]); return Math.hypot(r.hand[0] - gWr[0], r.hand[1] - gWr[1]) + 0.03 * Math.hypot(px - SP0[0], py - SP0[1]); }, [-60, 200, -200, 40], [16, 4, 1]);
+const SP = sS.p, sGap = (() => { const r = reachP(sister, sPl, SP); return Math.hypot(r.hand[0] - gWr[0], r.hand[1] - gWr[1]); })();
+export const SOLVE11 = { zr: +(plan(CAMO, SP[0], SP[1]).s / plan(CAMO, GP[0], GP[1]).s).toFixed(2), ok: gErr <= 12 && sGap <= 6 && hairCm >= 8 && hairCm <= 15, target: TARGET.map((v) => +v.toFixed(0)), girlPlan: GP.map((v) => +v.toFixed(1)), girlHandErr: +gErr.toFixed(1), tcF: +tcF.toFixed(3), hairCm: +hairCm.toFixed(1), sisterPlan: SP.map((v) => +v.toFixed(1)), gap: +sGap.toFixed(1) };
 const U_FREEZE = 33.0 - 29.92, U_CATCH = 33.2 - 29.92;
 const girlTl = (u) => (u >= U_FREEZE ? tcF : Math.max(0, (u - (U_FREEZE - 2 * tcF)) * 0.5));
 const sisTl = (u) => (u >= U_CATCH ? 1.5 : Math.max(0, 1.5 - (U_CATCH - u) * 1.6));
@@ -132,7 +139,7 @@ function draw10(t, x) {
 // ================================================================ SHOT 11  29.92-34.00 (11a him close, 11b the reach)
 const CUT11 = 31.90 - 29.92;
 const V11 = (T) => { const a = T[11], b = T[12], R = (o) => KW.view("R-WALL", o), A = aimView(R({ F: 2500 }), HEAD_K, 540, 1000);
-  return beatsOf([[a, a + CUT11, A, { F: 2560, cx: A.cx - 3 }], [a + CUT11, b, R({ F: 1200, yaw: -58, cy: 900 }), { F: 1300, yaw: -59, cy: 900 }]]); };
+  return beatsOf([[a, a + CUT11, A, { F: 2560, cx: A.cx - 3 }], [a + CUT11, b, V11B, { F: V11B.F + 60 }]]); };
 function draw11(t, x) {
   const view = KW.viewAt(t, V11(x.T)), u = t - x.t0;
   if (u < CUT11) {   // 11a: head and hair against the wall, half-lidded eyes on the girl (screen left)
