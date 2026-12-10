@@ -26,7 +26,8 @@
 //        carry = where the shears are: "down" (default: arm hangs, blades down) | "out" (raised out to the side, blades up) | "low" (wrist at 3.95 hh in front, blades toward the
 //        facing side) | "back" (hand on the spine 0.35 above the hip, blades up) | "up" (raised beside the head) | "none"
 //   KC.bend(her, t, { dur 1.1, u, carry "back" })     the hip hinge 0 -> 82 deg (o.u 0..1 sets it directly), knees locked, back straight,
-//        face vertical, head centre lands 4.5 hh above the floor; free arm hangs straight down. Side views only (yaw +-90 = 90 * dir).
+//        face vertical, head centre lands 4.5 hh above the floor; both hands on the back (the free hand on the shears wrist, no arm hangs), the coat
+//        front hangs 0.25 hh under the trunk, the hair hangs as 6 lanes fanning 0.55 -> 0.95 hh with gaps at the tips. Side views only (yaw +-90 = 90 * dir).
 //   KC.unmask(her, t, { hand, carry "low" })          screen-side hand to the cheek in 10 f, mask down to under the chin in 8 f, hold;
 //        face 1 -> 3. Views |yaw| <= 45 (default 35 * dir).
 //   KC.tilt(her, t, { side -1, from 4, t0 })          frozen pose; head rolls 38 deg in 5 f (side -1 = top to screen left), creeps +4 over
@@ -47,7 +48,8 @@
 //   KC.headXY(her, pose, at) -> [x, y] px of the head centre (no draw); KC.atForHead(her, pose, { k, yaw }, [cx, cy]) -> the `at` that puts the
 //        head centre on [cx, cy] (the stand leans: at close-up k the head is up to 0.5 hh beside the origin).
 // Size (hh): H 7.8 (head centre 7.3, shoulder 6.4, hip 4.05, hem 1.1); head 0.78 wide (hair mass 0.9), face window 0.72 (curtain edges +-0.36 at the eye line, +-0.30 at the jaw), eye 0.20 x 0.09 (confused: round 0.20 x 0.17), mask 0.70 x 0.47;
-//   hair to 4.2 above the floor standing (3.1 below the head centre); shears 1.6 long (blades 0.95, bows 0.42 / 0.26); kneeling she is
+//   hair tips staggered 4.2 .. 3.7 above the floor standing (3.1 .. 3.6 below the head centre); side views: hair front edge 0.40 behind the face
+//   front, feet 0.15 apart fore and aft; shears 1.6 long (blades 0.95, bows 0.42 / 0.26); kneeling she is
 //   ~4.3 high and 4.4 long with the coat fan. Phone sizes: face-state shots k >= 550 (head 430 px, eye 110 px; at k 440 the eye is 88 px); shears act at k >= 138.
 // Held: the shears, by the bows (the grip sits between the bows, 0.44 behind the pivot); the hand is drawn over the bows.
 // Layers far to near: far arm (+ its shears), legs, o.under, back hair, coat skirt, collar band, neck, coat top, lapels, the far curtain of a turned head, head, face,
@@ -75,7 +77,7 @@ export const COL = { skin: "#f1d9c6", skinS: "#d9b9a6", nose: "#c9a08c", hair: "
   lips: "#b8475a", slit: "#3a1426", inside: "#1c0f1c", teeth: "#efe6d0", blade: "#aeb7c4", bladeS: "#737d8e", edge: "#e8edf2", handle: "#23202b", pivot: "#d9a441" };
 export const IDENTITY = { owner: "kuchi", head: "oval", hair: "curtain", face: "mask", garment: "trench", palette: "bone" };
 const FACES = { smile: 1, stretch: 2, grin: 3, open: 4, confused: 5 };
-const HEAD = TALL.heads.oval, EW = 0.20, EH = 0.09, EX = 0.185, EY = -0.055, FR = -0.205, HEMU = 0.573, HAIR_LEN = 3.08, WIN = 0.36, WINJ = 0.30;   // WIN / WINJ: the face window's half width at the eye line / at the jaw
+const HEAD = TALL.heads.oval, EW = 0.20, EH = 0.09, EX = 0.185, EY = -0.055, FR = -0.205, HEMU = 0.573, HAIR_LEN = 3.08, WIN = 0.36, WINJ = 0.30, PROF_EDGE = -0.01, LANE = 0.092, TIPS = [3.1, 3.4, 3.2, 3.6, 3.3, 3.5];   // WIN / WINJ: the face window's half width at the eye line / at the jaw
 const F30 = 1 / 30;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const hash = (i, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
@@ -223,7 +225,7 @@ function capPts(F, M, yb) {
   const xRo = shell(0)[0], xLo = shell(Math.PI)[0];
   if (F.back) return { pts: [[xRo, yb], ...arc(0, -Math.PI), [xLo, yb], [xLo * 0.5, yb + 0.02], [0, yb + 0.03], [xRo * 0.5, yb + 0.02]], fringe: [], xRo, xLo };
   let xLw, xRw;
-  if (M.prof) { xLw = f > 0 ? 0.109 - 0.02 : -9; xRw = f > 0 ? 9 : -0.109 + 0.02; if (f > 0) xLw = 0.1; else xRw = -0.1; }
+  if (M.prof) { xLw = f > 0 ? PROF_EDGE : -9; xRw = f > 0 ? 9 : -PROF_EDGE; }   // profile: the hair's front edge is 0.40 behind the face front line
   else { xLw = M.X(-WIN); xRw = M.X(WIN); }
   const openR = xRw >= xRo - 0.035, openL = xLw <= xLo + 0.035, aF = Math.asin(clamp(FR / ryU, -1, 1));
   const pts = [];
@@ -247,10 +249,13 @@ function strandList(ctx, st, floorY) {
   const M = ctx.M, shx = -0.05 * F.s, rim = F.rx * 1.1 - 0.02;
   const one = (a1, a2, grp, j, idx) => {
     const sd = sgn(a1), r2 = grp === "c" ? 0.42 : r2b;
-    let x2 = r2 * Math.sin(Yh + a2 * D2R), mid = false, x1, front, y0 = grp === "c" ? -0.1 : 0, edge = null, push = 0, x2f = null;
+    if (M.prof && !F.back && (grp === "b" || sd === F.f)) return;   // profile: the hair is the 6 lanes of the near curtain (the rest hangs behind them)
+    let x2 = r2 * Math.sin(Yh + a2 * D2R), mid = false, lane = null, x1, front, y0 = grp === "c" ? -0.1 : 0, edge = null, push = 0, x2f = null;
     const w0 = grp === "c" ? 0.06 : 0.095, w1 = grp === "c" ? 0.1 : 0.125;
     if (grp === "b" || F.back) { x1 = (grp === "c" ? 0.43 : 0.4) * Math.sin(Yh + a1 * D2R) + shx * (grp === "b" ? 1 : 0.3); front = grp === "b" ? Math.cos(Yh + a1 * D2R) > -0.05 : false; }
-    else if (M.prof) { const nearC = sd === -F.f; x1 = F.f * ((nearC ? 0.1 : 0.06) - 0.028 * j); front = nearC; }   // profile: the near curtain starts 0.15 behind the eye
+    else if (M.prof) {   // profile: 6 lanes, 0.55 wide at the root; bent over they fan to 0.95 at the tips, 0.03 gaps in the lowest 0.8
+      x1 = F.f * (PROF_EDGE - LANE * (j + 0.5)); front = true; y0 = -0.2; lane = ease(clamp((ctx.pose.pitch ?? 0) / 75)); x2 = x1 + (x1 - F.f * (PROF_EDGE - 3 * LANE)) * 0.727 * lane;
+    }
     else {   // front, 3/4: from the face window edge (+-0.36 at the eye line, in to +-0.30 at the jaw, then straight down) out to the cap rim
       const xe = M.X(sd * WIN), cl = (xe - M.X(sd * WINJ)) * sd;
       x1 = clamp(lerp(xe, sd * rim + shx, j / 5), -rim + shx, rim + shx); front = true; y0 = -0.24;
@@ -258,11 +263,12 @@ function strandList(ctx, st, floorY) {
       if (sd * xe >= rim + sd * shx - 0.015) { front = false; mid = true; x1 = sd * (rim - 0.012 * (5 - j)) + shx; y0 = -0.1; x2 = x2f; }   // the far side of a turned head: this curtain hangs behind the cheek contour
       else edge = { a: F.p(xe, -0.3), b: F.p(xe, 0.56), off: ((x1 - xe) * sd + (w0 / 2) * (1 - j / 5)) * k, cl: cl * k * Math.cos(F.tilt * D2R) * (1 - j / 5), y1: F.p(xe, EY)[1], y2: F.p(xe - sd * cl, 0.28)[1] };
     }
-    const A = F.p(x1, y0), len = HAIR_LEN - y0 - 0.07 * hash(idx, 5), N = 8, axis = [], f0 = grp === "b" ? 0.4 : 0.3 - y0;
+    const A = F.p(x1, y0), len = grp === "c" ? TIPS[j] - y0 : HAIR_LEN - y0 - 0.07 * hash(idx, 5), N = lane != null ? 12 : 8, axis = [], ws = lane != null ? [] : null, f0 = grp === "b" ? 0.4 : lane != null ? 0.62 - y0 : 0.3 - y0;
     const dirG = sgn(A[0] - pvx || F.f);
     for (let i = 0; i <= N; i++) {
-      const u = i / N, d = len * u, e = ease((d - f0) / 0.75), sw = ph != null ? Math.sin(ph + idx * 0.6) * 0.018 * amp * k * u * u : 0;
-      let x = A[0] + (x2 - x1) * k * e * fan + lag[0] * k * Math.pow(u, 1.5) + sw;
+      const u = i / N, d = len * u, e = lane != null ? clamp((d - f0) / (len - f0)) : ease((d - f0) / 0.75), sw = ph != null ? Math.sin(ph + idx * 0.6) * 0.018 * amp * k * u * u : 0;
+      let x = A[0] + (x2 - x1) * k * e * (lane != null ? 1 : fan) + lag[0] * k * Math.pow(u, 1.5) + sw;
+      if (ws) ws.push((LANE * (1 + 0.727 * lane * e) + 0.006 - 0.076 * ease((d - (len - 0.8)) / 0.5)) * k);
       let y = A[1] + d * k + lag[1] * k * Math.pow(u, 1.5);
       if (edge) {   // the curtain's inner edge is the face window edge; on a rolled head it drapes over the cheek, it never hangs across the window
         const v = (y - edge.a[1]) / ((edge.b[1] - edge.a[1]) || 1), xb = A[0] + lag[0] * k * Math.pow(u, 1.5);
@@ -273,7 +279,7 @@ function strandList(ctx, st, floorY) {
       if (y > fy) { x += dirG * (y - fy) * 0.9; y = fy - 0.004 * k * Math.sin(u * 20 + idx); }
       axis.push([x, y]);
     }
-    const item = { axis, widths: axis.map((_, i) => lerp(w0, w1, i / N) * k), alt: idx % 2, idx };
+    const item = { axis, widths: ws ?? axis.map((_, i) => lerp(w0, w1, i / N) * k), alt: idx % 2, idx };
     (front ? out.front : mid ? out.mid : out.back).push(item);
   };
   let idx = 0;
@@ -296,7 +302,7 @@ function strandFill(list, k, c) {
   if (k >= 60) for (const it of list) {   // sheen: 2 lines per strand (1 when small)
     const N = it.axis.length - 1, seg = (u0, u1, off) => { const pts = []; for (let i = 0; i <= N; i++) { const u = i / N; if (u >= u0 - 1e-6 && u <= u1 + 1e-6) pts.push([it.axis[i][0] + off * it.widths[i], it.axis[i][1]]); } return pts.length > 1 ? line(pts, c.sheen, Math.max(0.8, 0.011 * k), { smooth: true }) : ""; };
     const h = hash(it.idx, 9);
-    s += seg(0.12 + 0.1 * h, 0.5 + 0.1 * h, -0.2); if (k >= 150) s += seg(0.6 - 0.1 * h, 0.9, 0.22);
+    s += seg(0.12 + 0.1 * h, 0.5 + 0.1 * h, -0.2); if (k >= 100) s += seg(0.6 - 0.1 * h, 0.9, 0.22);
   }
   return s;
 }
@@ -369,12 +375,22 @@ function coatSvg(ctx, st) {
   const tp = B.rows([[0, 0.13, 0.13], [0.07, 0.36, 0.2], [0.18, 0.6, 0.27], [0.55, 0.54, 0.3, 0.06], [1.2, 0.44, 0.27, 0.03], [1.8, 0.375, 0.235], [2.08, 0.37, 0.235], [2.2, 0.39, 0.245]], 0.02);
   let top = poly(tp, c.coat, c.coatS, k);
   const dot = (p, r, fill) => ellipse(p, r, r, fill, { stroke: INK, sw: Math.max(0.6, r * 0.3) });
+  // bent over (side views): the front panel hangs 0.25 hh below the trunk line from collar to belt, 2 buttons on it (the chest is 0.95 deep)
+  const sagA = back ? 0 : 0.25 * ease(clamp((pose.pitch ?? 0) / 75)) * Math.abs(sY);
+  if (sagA > 0.01) {
+    const zf = (d) => (d < 0.55 ? lerp(0.27, 0.3, clamp((d - 0.18) / 0.37)) : d < 1.2 ? lerp(0.3, 0.27, (d - 0.55) / 0.65) : lerp(0.27, 0.235, clamp((d - 1.2) / 0.6)));
+    const ds = [0.22, 0.5, 0.8, 1.1, 1.4, 1.7, 1.98], sg = (d) => sagA * k * Math.pow(Math.sin(Math.PI * clamp((d - 0.22) / 1.76)), 0.8);
+    const lo = ds.map((d) => { const q = TP(d, 0, zf(d)); return [q[0], q[1] + sg(d)]; }), up = ds.map((d) => TP(d, 0, zf(d) - 0.14)).reverse();
+    const sh2 = ds.map((d, i) => [lo[i][0], lo[i][1] - Math.min(0.08 * k, sg(d) * 0.45)]).reverse();
+    top += line(lo, INK, 2 * inkW(k), { smooth: true }) + `<path d="${smoothD(lo.concat(up), true, 0.3)}" fill="${c.coat}"/><path d="${smoothD(lo.concat(sh2), true, 0.3)}" fill="${c.coatS}"/>`;
+    if (k >= 40) for (const d of [0.85, 1.42]) { const q = TP(d, 0, zf(d) - 0.04); top += dot([q[0], q[1] + sg(d) * 0.4], Math.max(1.2, 0.035 * k), c.button); }
+  }
   // belt + buckle, 2 x 3 buttons, the wrap line
   top += poly(B.rows([[2.0, 0.375, 0.24], [2.17, 0.39, 0.25]], 0), c.coatS, c.coatD, k, { smooth: false, band: 0.22 });
   if (k >= 40) {
-    if (!back) top += line([TP(0.72, 0.02, 0.3), TP(1.3, 0.1, 0.29), TP(2.0, 0.1, 0.24)], c.coatS, lineW(k) * 1.2, { smooth: true });
+    if (!back && sagA <= 0.01) top += line([TP(0.72, 0.02, 0.3), TP(1.3, 0.1, 0.29), TP(2.0, 0.1, 0.24)], c.coatS, lineW(k) * 1.2, { smooth: true });
     else top += line([B.at(0.3, 0), B.at(1.95, 0)], c.coatS, lineW(k) * 1.2) + line([TP(0.42, -0.5, -0.1), TP(0.5, 0, -0.26), TP(0.42, 0.5, -0.1)], c.coatS, lineW(k) * 1.2, { smooth: true });
-    for (const bx of [-0.13, 0.13]) for (const d of [0.98, 1.36, 1.74]) if (dep(bx, 0.27) > 0.06) top += dot(TP(d, bx, d < 1.2 ? 0.29 : 0.26), Math.max(1.2, 0.036 * k), c.button);
+    for (const bx of [-0.13, 0.13]) for (const d of [0.98, 1.36, 1.74]) if (dep(bx, 0.27) > 0.06 && sagA <= 0.05) top += dot(TP(d, bx, d < 1.2 ? 0.29 : 0.26), Math.max(1.2, 0.036 * k), c.button);
     if (dep(0, 0.24) > 0.06) { const b = TP(2.085, 0, 0.245), w = 0.085 * k * (0.45 + 0.55 * Math.abs(cY)), h = 0.1 * k; top += `<rect x="${n(b[0] - w)}" y="${n(b[1] - h)}" width="${n(2 * w)}" height="${n(2 * h)}" rx="${n(0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(0.05 * k + 2)}"/><rect x="${n(b[0] - w)}" y="${n(b[1] - h)}" width="${n(2 * w)}" height="${n(2 * h)}" rx="${n(0.02 * k)}" fill="none" stroke="${c.buckle}" stroke-width="${n(0.05 * k)}"/>`; }
   }
   // ---- collar: a band standing round the neck (behind it), then the two lapel wings up to the jaw line
@@ -554,22 +570,29 @@ function lagged(P, f, t, yaw) {
   return s;
 }
 
+// side views: the feet stand 0.15 hh apart fore and aft, so both legs show
+function sideFeet(p, yaw) {
+  const L = p.feet?.L?.ball, R = p.feet?.R?.ball; if (!L || !R || Math.abs(Math.sin(yaw * D2R)) < 0.86) return p;
+  const m = (L[2] + R[2]) / 2, s = sgn(L[2] - R[2] || 1); L[2] = m + s * 0.075; R[2] = m - s * 0.075; return p;
+}
 export function stand(person, t, o = {}) {
   const dir = o.dir ?? (o.yaw != null && Math.sin(o.yaw * D2R) < 0 ? -1 : 1), yaw = o.yaw ?? 35 * dir, P = person.fig.P, S = o.hand ?? nearS(yaw);
-  const p = restPose(person, t, dir), sh = carry(P, p, S, o.carry ?? "down", yaw);
+  const p = sideFeet(restPose(person, t, dir), yaw), sh = carry(P, p, S, o.carry ?? "down", yaw);
   return { pose: p, yaw, st: { face: o.face ?? 1, shears: sh ? { ...sh, open: o.open ?? 55 } : null, blink: blinkAt(t), sway: t * 1.9, lag: [0, 0] } };
 }
 
 export function bend(person, t, o = {}) {
   const dir = o.dir ?? 1, yaw = o.yaw ?? 90 * dir, P = person.fig.P, dur = o.dur ?? 1.1, near = o.hand ?? nearS(yaw), far = otherS(near);
   const f = (tt) => {
-    const u = o.u ?? ease(tt / dur), p = restPose(person, tt, dir);
+    const u = o.u ?? ease(tt / dur), p = sideFeet(restPose(person, tt, dir), yaw);
     p.pitch = (p.pitch ?? 0) + 82 * u; p.root = [p.root[0], p.root[1], p.root[2] - 0.55 * u];
     p.head = { ...(p.head ?? {}), nod: lerp(p.head?.nod ?? 0, -6, u) };
     p.side = (p.side ?? 0) * (1 - u); p.roll = (p.roll ?? 0) * (1 - u);
     lockLegs(p, P);
-    p.hands = { ...(p.hands ?? {}) }; delete p.hands[far]; delete p.hands[near];   // the free arm hangs straight down from the shoulder
-    const sh = carry(P, p, near, o.carry ?? "back", yaw);
+    p.hands = { ...(p.hands ?? {}) }; delete p.hands[far]; delete p.hands[near];
+    const sh = carry(P, p, near, o.carry ?? "back", yaw), T = torso(p, P), sdF = sdOf(far);
+    // the free arm is folded onto the back too, its hand on the shears wrist: no arm hangs in any bend frame
+    p.hands[far] = { pose: "open", short: { f: lerp(1, 0.6, Math.abs(Math.sin(yaw * D2R))), back: true }, at: add(T.root, mv(T.Rl, [sdF * 0.12, 0.47, -0.36])), elbow: add(T.root, mv(T.Rl, [sdF * 1.3, 1.4, -1.8])) };
     return { pose: p, yaw, st: { face: o.face ?? 1, shears: sh ? { ...sh, open: o.open ?? 55 } : null, blink: blinkAt(tt), sway: tt * 1.9 } };
   };
   return lagged(P, f, t, yaw);
