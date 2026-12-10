@@ -37,7 +37,7 @@ const headXY = (S, p, h) => { const q = S.cam.project(KW.at(p[0], p[1], h)); ret
 const A19 = actor(KISHI);
 function shot19(t, x) {
   // FIX-1 F3: nearer + lower camera (y 440, was 480): the beads stay >= 24 px (s >= 13.3), his shins and feet fill the lower frame
-  const u = x.u, view = KW.view("Y-BEADS", { C: [0, 440, 24], F: 1500 + 200 * seg(u, 1.6, 3.57) });
+  const u = x.u, view = KW.view("Y-BEADS", { C: [0, 440, 24], F: 1650 + 200 * seg(u, 1.6, 3.57) });
   const beadsU = ease((u - 0.25) / 2.3);
   return frame(t, 0.5, { view, beadsU }, (S) => {
     const r = play(u, A19.stand(3.6)), a = place(S, "him3");
@@ -90,8 +90,10 @@ function tPeak(x) { for (let i = 0; i < 400; i++) { const tt = x.t0 + i / FPS; i
 
 function shot22(t, x) {
   const u = x.u, tp = tPeak(x), up = u - (tp - x.t0);
-  const F = u < 0.6 ? 1600 : u < 1.5 ? mixn(1600, 2000, seg(u, 0.6, 1.5)) : u < 3.0 ? 2000 : mixn(2000, 2150, seg(u, 3.0, 4.48));
-  const view = KW.view("Y-BEHIND3", { cy: 1240, F });
+  // FIX-1 F2: push in from S21's end view (C 240, F 1600) to the peak view over 1.3 s: camera nearer + lower so his head and the thrown hair
+  // (~37 cm span at s 22) fill the frame width (>= 800 px), head centre y ~830, the girl small beyond him (head y ~690, out of the caption band)
+  const w = seg(u, 0, 1.3), L = (a, b) => mixn(a, b, w);
+  const view = KW.view("Y-BEHIND3", { C: [L(-8, 4), L(240, 320), L(215, 178)], yaw: L(91, 90), pitch: L(26, 12), F: L(1600, 1420) * (1 + 0.04 * seg(u, 2.5, 4.48)), cy: L(1240, 811) });
   const st = { face: faceOf(x, t), laugh: clamp((t - (tp + 0.10)) / (6 / FPS)), sway: 1.6 * u, swayAmp: 1, rim: true, front: "sweet", look: 0.45, t: u };
   const sc = tp + 0.15 - x.t0, rk = play(u, A22.k.stand(4.6));
   const rg = play(u, A22.g.stand(sc), A22.g.scream(2.6)), rs = play(u, A22.s.stand(sc), A22.s.scream(2.6));
