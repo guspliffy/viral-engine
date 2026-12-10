@@ -53,7 +53,6 @@ function draw27(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 28
-const gh28 = (id) => id;   // (ids 1, 2, 4, 5 run; 3 is the dropped lantern man, not in this shot)
 function draw28A(t, x) {
   const th = moodFor("28").th;
   LK.mood(th); resetIds(); stockReset();
