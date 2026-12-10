@@ -48,7 +48,7 @@ function draw10(t, x) {
     const h = headAnchor(S);
     let s;
     if (u < 0.90) {
-      s = KC.stand(her, u, { yaw: 35, carry: "low" });
+      s = KC.stand(her, u, { yaw: 35, carry: "low", hand: "L" });   // hand "L": the shears stay in the SAME (far) hand the unmask move keeps them in (the default near hand swapped hands at 19.26)
       s.st = { ...s.st, hem: KC.hemSwing(u), lag: [0, 0.35 * (1 - ease(u / 0.4))] };
     } else {
       // hand to the cheek in 10 f, thumb on the mask top at 19.59, then FROZEN at 10 f; hair sway and blink keep going
@@ -77,7 +77,7 @@ function draw11(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 12
-const K12 = 636, HEAD12 = [600, 989];
+const K12 = 636, HEAD12 = [671, 962];   // measured: the stock fear mouth corner (screen left) lands on (540, 1180); the spec head ~(600, 989) put it at (469, 1207)
 function draw12(t, x) {
   const view = KW.view("A-BLADES", { cy: 1180 });
   return frame(x, t, view, () => {
