@@ -27,35 +27,25 @@ const TM = tom("tom"), KT = actor(TM, { dir: 1 });
 const KN = KT.kneel(5), HOLD = KN.at(2.0);               // kneel hold (lead-in 0.45 + down 1.2 + a little): the rest pose of the pose below
 const YB = HOLD.Y;                                       // body screen yaw (35: faces screen right)
 const HEAD_YAW = 15, DUR = T_END - T30;
-const EAR = [294, 85, 70], HEADC = [291, 91, 70], PALM = [278, 83, 80], STUB = [305, 108, 0];   // world cm: ear on the leaf, head centre, left palm, candle stub
+const EAR = [294, 85, 70], HEADC = [291, 91, 70], PALM = [296, 83, 62], STUB = [326, 112, 0];   // world cm: ear on the leaf, head centre, left palm, candle stub
 
 // ---------------------------------------------------------------- cameras (board time)
 const CAM_A = (t) => RS.cam("floorTom", seg(t, T30, T_CUT), { pitch: -8, push: [1060, 1120] });
 const E_VIEW = RS.VIEWS.earDoor;
 const CAM_B = (t) => {
   const e = ease(seg(t, T_CUT, T_PUSH)), h = Math.pow(seg(t, T_PUSH, T_END), 1.7);   // hold: starts at speed ~0, never stops
-  const C = [lerp(340, 299, e), lerp(150, 86, e), lerp(75, 62, e)];
-  return RS.cam({ ...E_VIEW, C, yaw: lerp(-125, -90, e), pitch: 0, F: lerp(1500, 2600, e) + 520 * h, push: null, drift: null }, 0);
+  const C = [lerp(340, 297.65, e), lerp(150, 88.5, e), lerp(75, 62, e)];
+  return RS.cam({ ...E_VIEW, C, yaw: lerp(-125, -90, e), pitch: 0, F: lerp(1500, 2600, e) + 640 * h, push: null, drift: null }, 0);
 };
 const CAM = (t) => (t < T_CUT ? CAM_A(t) : CAM_B(t));
 
 // ---------------------------------------------------------------- Tom: world origin picked so his head sits at HEADC (a billboard figure at a floor point)
 const hdOff = (pose) => { const J = solve(pose, TM.fig.P).J; const h = project(J.head, { x: 0, y: 0, k: 1, yaw: YB }, YB, J.pelvis); return h; };
-let W0 = [286, 112];
-{
-  const c0 = CAM_A(T30), ho = hdOff(HOLD.pose), Ht = c0.project(HEADC);
-  for (let i = 0; i < 40; i++) {   // fixed point: move the floor origin until the billboard head lands on the target screen point
-    const O = c0.project([W0[0], W0[1], 0]), k = O.s * HH_T, hx = O.x + ho[0] * k, hy = O.y + ho[1] * k;
-    const ex = Ht.x - hx, ey = Ht.y - hy, dxw = 0.5 * ex / O.s, dyw = 0.5 * ey / O.s, r = [-Math.sin(c0.v.yaw * Math.PI / 180), Math.cos(c0.v.yaw * Math.PI / 180)];
-    // screen x ~ world along the right vector r; screen y (floor) ~ world along the forward vector (further = higher on screen)
-    const fw = [Math.cos(c0.v.yaw * Math.PI / 180), Math.sin(c0.v.yaw * Math.PI / 180)];
-    W0 = [W0[0] + r[0] * dxw - fw[0] * dyw * 0.8, W0[1] + r[1] * dxw - fw[1] * dyw * 0.8];
-  }
-}
-const origin = (c) => { const O = c.project([W0[0], W0[1], 0]); return { x: O.x, y: O.y, k: O.s * HH_T, s: O.s }; };
+const HO = hdOff(HOLD.pose);   // head offset from the figure origin (hh): the billboard is anchored on the head, which stays at HEADC in the world
+const origin = (c) => { const H = c.project(HEADC), k = H.s * HH_T; return { x: H.x - HO[0] * k, y: H.y - HO[1] * k, k, s: H.s, z: H.z }; };
 const palmTgt = (u, ctx) => {   // figure-frame point (hh) of the palm spot on the leaf, seen by the camera of that moment
-  const c = CAM(T30 + u), O = c.project([W0[0], W0[1], 0]), S = c.project(PALM), k = O.s * HH_T;
-  return ctx.toFig([(S.x - O.x) / k, (O.y - S.y) / k, (O.z - S.z) / HH_T]);
+  const c = CAM(T30 + u), O = origin(c), S = c.project(PALM);
+  return ctx.toFig([(S.x - O.x) / O.k, (O.y - S.y) / O.k, (O.z - S.z) / HH_T]);
 };
 const host = { name: "kneelhold", dur: DUR, at: () => ({ ...HOLD, pose: structuredClone(HOLD.pose), Y: YB, x: 0 }) };
 const ARM = armTo(KT, host, "L", palmTgt, { pose: "palm", ramp: 0, w: () => 1, place: (u) => origin(CAM(T30 + u)) });
@@ -66,12 +56,12 @@ const finish = () => LK.grade() + LK.vignette() + LK.grain(30);
 // ---------------------------------------------------------------- one frame
 function tomLayer(c, t, X) {
   const at = origin(c), u = cl(t - T30, 0, DUR - 0.01);
-  if (c.depth([W0[0], W0[1], 40]) < 24) return "";                   // the camera has passed him
+  const H0 = c.project(HEADC); if (c.depth(HEADC) < 30 || H0.x < -0.8 * at.k) return "";   // the camera has passed him / he is out left
   const st = ARM.at(u), pose = st.pose;
   const closed = seg(t, 92.62, 92.76);                                 // eyes shut at "still hears" 92.7
   const breathHeld = seg(t, 92.7, 92.9) * (1 - seg(t, 93.6, 93.8));
   const blink = t < 92.6 ? (t > 90.4 ? tent(t, 90.4, 90.46, 90.56) : 0) * 0.9 + 0.3 : closed;
-  pose.head = { yaw: HEAD_YAW - YB, nod: 6 + 3 * hum(t), tilt: 7 + 3 * hum(t) };   // listening: head leans to the door, one nudge per note
+  pose.head = { yaw: HEAD_YAW - YB, nod: 6 + 3 * hum(t), tilt: 10 + 3 * hum(t) };   // listening: head leans to the door, one nudge per note
   pose.expr = t >= 93.1 ? { state: "calm", look: 0.6, blink: 1 } : { state: "talk", talk: 0, look: 0.7, up: -0.1, blink: Math.min(1, blink) };
   pose.breath = lerp(0.5 + 0.5 * Math.sin((t - T30) * 2 * Math.PI * 0.3), 0.9, breathHeld);
   const A = { x: at.x, y: at.y, k: at.k, yaw: st.Y, on: "floor" };
@@ -86,10 +76,10 @@ function fog(c, t) {
   let s = "";
   NOTES.forEach((n, i) => {
     const u = (t - n) / 0.95; if (u < 0 || u > 1) return;
-    const z = 58 + 6 * i, p0 = c.project([298.6, 81, z]), p1 = c.project([299.5 + 3 * (i % 2), 100, z + 9]);
+    const z = 61 + 1.2 * i, p0 = c.project([297.65, 82.6, z]), p1 = c.project([297.65 + 1.2 * (i % 2 ? 1 : -1), 92, z + 4]);
     const cap = (v, lo, hi) => cl(v, lo, hi), e = ease(u);
     const x = cap(lerp(p0.x, p1.x, e), 60, 1020), y = cap(lerp(p0.y, p1.y, e), 400, 1700);
-    const w = 150 * (0.6 + 0.9 * e), a = 0.34 * Math.sin(Math.PI * Math.pow(u, 0.6));
+    const w = 150 * (0.6 + 0.9 * e), a = 0.5 * Math.sin(Math.PI * Math.pow(u, 0.6));
     const id = `fg${i}`;
     s += `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#cfc8c4" stop-opacity="${a.toFixed(3)}"/><stop offset="0.6" stop-color="#a9a3a6" stop-opacity="${(a * 0.5).toFixed(3)}"/><stop offset="1" stop-color="#8d8a92" stop-opacity="0"/></radialGradient></defs>`
       + `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w / 2).toFixed(1)}" ry="${(w * 0.42).toFixed(1)}" fill="url(#${id})"/>`;
@@ -97,31 +87,50 @@ function fog(c, t) {
   return s;
 }
 
-// the last frame's one long grey nail resting on the lip of the crack (fades in during the hold, 0.5 cm wide, tip out toward the room)
+// THE SLIT (local overlay: the set's leaf has no real gap seen head-on). 0.7 cm wide (crack 0.05) on the leaf's free edge, x 297.3..298.0 on the front plane;
+// dark inside, a faint warm breath of candle light along its edges and in its depth, pulsing on each hum note. Drawn only once the camera nears it.
+const SLIT = { x0: 297.3, x1: 298.0, y: 83.0, z0: 4, z1: 104 };
+function slit(c, t, a) {
+  if (a < 0.01) return "";
+  const D = (q) => "M" + q.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("L") + "Z", Q = (x0, x1, z0, z1, y = SLIT.y) => c.poly([[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]], 0.5);
+  const q = Q(SLIT.x0, SLIT.x1, SLIT.z0, SLIT.z1), warm = 0.3 + 0.5 * hum(t) + (t >= T_PUSH ? 0.06 * Math.sin((t - T_PUSH) * 4.6) : 0);
+  const mid = c.project([(SLIT.x0 + SLIT.x1) / 2, SLIT.y, 62]), sw = Math.max(1.5, 0.035 * mid.s);
+  const L = c.poly([[SLIT.x0, SLIT.y, SLIT.z0], [SLIT.x0, SLIT.y, SLIT.z1]], 0.5);
+  let g = `<path d="${D(q)}" fill="#08040d"/>`;
+  g += `<defs><radialGradient id="slg" cx="${mid.x.toFixed(1)}" cy="${mid.y.toFixed(1)}" r="${(1.8 * mid.s).toFixed(1)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${LK.M.glowFire ?? "#FF7A30"}" stop-opacity="${(0.9 * warm).toFixed(3)}"/><stop offset="1" stop-color="${LK.M.glowFire ?? "#FF7A30"}" stop-opacity="0"/></radialGradient></defs>`;
+  g += `<g clip-path="url(#slc)"><path d="${D(q)}" fill="url(#slg)"/></g><defs><clipPath id="slc"><path d="${D(q)}"/></clipPath></defs>`;
+  const e0 = c.project([SLIT.x0, SLIT.y, 60]), e1 = c.project([SLIT.x1, SLIT.y, 60]);
+  g += `<path d="M${e0.x.toFixed(1)},-50L${e0.x.toFixed(1)},2000" stroke="${LK.M.glowCandle}" stroke-opacity="${(0.55 * warm).toFixed(3)}" stroke-width="${sw.toFixed(1)}" fill="none"/>`;
+  g += `<path d="M${e1.x.toFixed(1)},-50L${e1.x.toFixed(1)},2000" stroke="${LK.M.glowCandle}" stroke-opacity="${(0.3 * warm).toFixed(3)}" stroke-width="${(sw * 0.6).toFixed(1)}" fill="none"/>`;
+  return `<g opacity="${a.toFixed(3)}">${g}</g>`;
+}
+
+// the last frame's one long grey nail resting on the slit's left lip: base in the dark, tip over the planks (tapered, 2.2 cm); fades in 94.2-94.9
 function nail(c, t) {
-  const a = 0.85 * ease(seg(t, 94.2, 94.9)) ; if (a < 0.02) return "";
-  const P = (x, y, z) => c.project([x, y, z]), base = P(298.2, 82.6, 50.5), tip = P(298.9, 86.5, 51.4), mid = P(298.6, 84.5, 51.1);
-  const w = Math.max(6, 0.5 * base.s * 0.55);
-  const d = `M${base.x.toFixed(1)},${base.y.toFixed(1)} Q${mid.x.toFixed(1)},${(mid.y - 6).toFixed(1)} ${tip.x.toFixed(1)},${tip.y.toFixed(1)}`;
-  return `<g opacity="${a.toFixed(3)}"><path d="${d}" fill="none" stroke="#17121f" stroke-width="${(w + 6).toFixed(1)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#8a8780" stroke-width="${w.toFixed(1)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#c4bfb3" stroke-width="${(w * 0.28).toFixed(1)}" stroke-linecap="round" opacity="0.7"/></g>`;
+  const a = ease(seg(t, 94.2, 94.9)); if (a < 0.02) return "";
+  const P = (x, y, z) => c.project([x, y, z]), z = 60.9, B = [297.85, 82.7], T = [296.7, 83.3];
+  const pts = [P(B[0], B[1], z - 0.08), P((B[0] + T[0]) / 2, (B[1] + T[1]) / 2 + 0.05, z - 0.06), P(T[0], T[1], z - 0.06), P(T[0] - 0.12, T[1] + 0.02, z + 0.04), P((B[0] + T[0]) / 2, (B[1] + T[1]) / 2, z + 0.06), P(B[0], B[1], z + 0.09)];
+  const d = "M" + pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("L") + "Z", k = P(B[0], B[1], z).s;
+  const rim = `M${pts[5].x.toFixed(1)},${pts[5].y.toFixed(1)}L${pts[4].x.toFixed(1)},${pts[4].y.toFixed(1)}L${pts[3].x.toFixed(1)},${pts[3].y.toFixed(1)}`;
+  return `<g opacity="${(0.9 * a).toFixed(3)}"><path d="${d}" fill="#7d7a76" stroke="#120c18" stroke-width="${Math.max(3, 0.05 * k).toFixed(1)}" stroke-linejoin="round"/><path d="${rim}" fill="none" stroke="#d9c9a8" stroke-opacity="0.55" stroke-width="${Math.max(2, 0.03 * k).toFixed(1)}" stroke-linecap="round"/></g>`;
 }
 
 function draw30(t, X) {
   setUp(t);
   const c = CAM(t), b = t >= T_CUT;
   const candle = LT.level("candleFloor", t), fire = LT.level("fire", t);
-  const lip = b ? cl(0.35 * candle + 0.5 * hum(t) + (t >= T_PUSH ? 0.08 * Math.sin((t - T_PUSH) * 5.2) : 0), 0, 1) : 0.3 * candle;
+  const lip = (b ? cl(0.35 * candle + 0.5 * hum(t), 0, 1) : 0.3 * candle) * (1 - seg(t, 92.0, 92.7));   // the set's lip stroke is cm-wide: hand over to the slit's own lips
   const r = RS.room(LK, c, t, { crack: 0.05, lip });
   const S = RS.surfaces(c, { floor: [STUB[0], STUB[1]], axis: "x" });
-  let s = LK.defs() + r.back + r.inside + r.leaf;
+  let s = LK.defs() + r.back + r.inside + r.leaf + slit(c, t, 1);
+  s += tomLayer(c, t, X);
   if (!b || t < T_PUSH) {
     const sp = c.project(STUB), flick = 0.85 + 0.15 * Math.sin(t * 7.3);
     s += candleStub({ id: "stub", k: sp.s, t, on: S.floor, x: sp.x, state: "lit", lit: flick });
   }
-  s += tomLayer(c, t, X);
   s += r.front;
-  if (b) s += fog(c, t) + (t >= T_PUSH ? nail(c, t) : "");
-  s += pools(LK, c, t, [{ light: "candleFloor", plan: [STUB[0], STUB[1], 9], k: 1, r: 110, core: 30 }, { light: "fire", plan: [250, 30, 30], k: 0.3 }]);
+  if (b) s += fog(c, t) + nail(c, t);
+  s += pools(LK, c, t, [{ light: "candleFloor", plan: [STUB[0], STUB[1], 9], k: 1, r: 85, core: 25 }, { light: "fire", plan: [458, 205, 20], k: 0 }]);
   return s + finish();
 }
 
