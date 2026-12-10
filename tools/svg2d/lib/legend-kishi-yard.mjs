@@ -153,3 +153,143 @@ function milletBand() {            // the painted band: a ring of dense stalk he
   }
   return s;
 }
+
+// ---------------------------------------------------------------- ground: swept laterite, broom fans, drip ring, moon patch, path + trodden strip, fire pool earth, footprints, lusona, beads
+const circ = (cx, cy, r, N = 28, seed = 1, amp = 0.03) => Array.from({ length: N }, (_, i) => { const a = i / N * 6.2832, rr = r * (1 + jit(seed + i, amp)); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 0]; });
+const gpoly = (pts2, dz = 0) => CAM.poly(pts2.map((p) => [p[0], p[1], G(p[0], p[1]) + dz]), 14);
+const gpath = (pts2, dz = 0) => { const q = gpoly(pts2, dz); return q.length > 2 ? blob(q, 0.45) : ""; };
+function ground(t) {
+  const R = 3200; let s = "";
+  const big = gpoly([[-R, -1800], [R, -1800], [R, R], [-R, R]]); if (big.length > 2) s += `<path d="${D(big)}" fill="${M.yardShadow}"/>`;
+  const inner = gpath(circ(0, 350, 1500, 36, 3, 0.02)); if (inner) s += `<path d="${inner}" fill="${M.yard}" opacity=".62"/>`;
+  const yd = gpath(circ(0, 350, 700, 36, 5, 0.025)); if (yd) s += `<path d="${yd}" fill="${M.yard}"/>`;
+  // trodden strip + path
+  const sp = []; for (let a = 0; a < 360; a += 10) sp.push([(790) * Math.cos(dr(a)), 350 + 790 * Math.sin(dr(a))]);
+  const ring = gpath(circ(0, 350, 790, 36, 8, 0.03)); if (ring) s += `<path d="${ring}" fill="${M.path}" opacity=".3"/>`;
+  const L = [], Rr = []; for (let y = 990; y <= 2600; y += 80) { const x = pathX(y), w = 38 * (1 - clamp((y - 1900) / 1000) * 0.4); L.push([x - w, y]); Rr.push([x + w, y]); }
+  const pp = gpoly(L.concat(Rr.reverse())); if (pp.length > 2) s += `<path d="${blob(pp, 0.3)}" fill="${M.path}" opacity=".75"/>`;
+  // moonlit pale patch on the slope + packed ring under the eave
+  for (const [rx, ry, a] of [[330, 170, 0.3], [210, 100, 0.28]]) { const q = gpath(ellp(40, 860, rx, ry, rx, 18, 0.06).map((p) => [p[0], p[1]])); if (q) s += `<path d="${q}" fill="${M.path}" opacity="${a}"/>`; }
+  const dp = gpath(circ(0, 0, 300, 40, 9, 0.02)); if (dp) s += `<path d="${dp}" fill="${M.yardShadow}" opacity=".5"/>`;
+  // fire-pool earth stays warm
+  const fl = FL(); if (fl > 0.02) for (const [r, a] of [[213, 0.2], [133, 0.28], [73, 0.38]]) { const q = gpath(circ(FIREP[0], FIREP[1], r, 20, r, 0.05)); if (q) s += `<path d="${q}" fill="${M.yardLit}" opacity="${n(a * fl)}"/>`; }
+  // ash ring r 45 + sticks fanned like a star
+  { const q = gpath(circ(FIREP[0], FIREP[1], 45, 18, 21, 0.08), 0.5); if (q) s += `<path d="${q}" fill="${mix(M.yardShadow, M.stone, 0.45)}" opacity=".85"/>`;
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.3, p0 = pj(FIREP[0] + Math.cos(a) * 8, FIREP[1] + Math.sin(a) * 8, 2), p1 = pj(FIREP[0] + Math.cos(a) * 52, FIREP[1] + Math.sin(a) * 52, 2); if (p0.s > 0) s += `<path d="M${n(p0.x)},${n(p0.y)} L${n(p1.x)},${n(p1.y)}" stroke="${M.woodT}" stroke-width="${n(Math.max(2, 4 * p0.s))}" stroke-linecap="round"/>`; } }
+  // seeded broom arcs (fans round the house and the fire) + dabs
+  for (let i = 0; i < 120; i++) {
+    const fan = i % 3 === 0, cx = fan ? FIREP[0] : 0, cy = fan ? FIREP[1] : 0, r = fan ? 60 + 190 * hash(i + 5) : 300 + 350 * hash(i + 5), a0 = hash(i + 9) * 360, sp_ = 12 + 22 * hash(i + 11), pts = [];
+    for (let j = 0; j <= 6; j++) { const a = dr(a0 + sp_ * j / 6 * (fan ? 2 : 1)), x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); pts.push(CAM.project(P3(x, y, 0.4))); }
+    if (pts.some((p, j) => dep(cx + r * Math.cos(dr(a0)), cy + r * Math.sin(dr(a0)), 0) < 40) || !onScr(pts[3], 100)) continue;
+    s += `<path d="M${pts.map((p) => `${n(p.x)},${n(p.y)}`).join(" L")}" fill="none" stroke="${i % 2 ? mix(M.yard, M.path, 0.45) : M.yardT}" stroke-width="${n(clamp(3.2 * pts[3].s, 1.5, 9))}" stroke-linecap="round" opacity="${n(0.35 + 0.3 * hash(i + 15))}"/>`;
+  }
+  for (let i = 0; i < 300; i++) { const x = jit(i * 3 + 1, 1300), y = -500 + 2200 * hash(i * 3 + 2), a = CAM.project(P3(x, y, 0.3)), b = CAM.project(P3(x + 22 + 20 * hash(i), y + jit(i + 4, 6), 0.3)); if (dep(x, y) < 40 || !onScr(a, 60)) continue;
+    s += `<path d="M${n(a.x)},${n(a.y)} L${n(b.x)},${n(b.y)}" stroke="${hash(i + 7) > 0.5 ? M.yardT : mix(M.yard, M.path, 0.5)}" stroke-width="${n(clamp(4 * a.s, 1.5, 8))}" stroke-linecap="round" opacity=".4"/>`; }
+  return s;
+}
+function flatThings(o) {
+  let s = "";
+  // lusona (60,720): one looping line round a 5 x 4 dot grid, 80 x 60 cm, traced in the dust
+  { const pts = [], dots = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) dots.push([60 - 32 + i * 16, 720 - 22 + j * 14.6]);
+    for (let k = 0; k <= 40; k++) { const a = k / 40 * 6.2832 * 2, r = 1 + 0.35 * Math.sin(a * 2.5); pts.push([60 + 36 * Math.cos(a) * r, 720 + 26 * Math.sin(a) * r]); }
+    const q = pts.map((p) => CAM.project(P3(p[0], p[1], 0.6))); if (dep(60, 720) > 40 && onScr(q[0], 200)) { s += `<path d="${LK.smoothPath(q.map((p) => [p.x, p.y]), true, 0.5)}" fill="none" stroke="${M.yardT}" stroke-width="${n(clamp(2.6 * q[0].s, 1.4, 7))}" stroke-linecap="round" opacity=".7"/>`; for (const d of dots) { const p = CAM.project(P3(d[0], d[1], 0.6)); s += `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(clamp(1.6 * p.s, 1.2, 5))}" fill="${M.kaolin}" opacity=".6"/>`; } } }
+  // footprints in the gap: 6 prints toes north
+  if (o.footprints) for (let i = 0; i < 6; i++) { const x = (i % 2 ? 9 : -9) + jit(i + 3, 3), y = 1040 - i * 26, p = [[0, -13], [5, -8], [5, 6], [0, 13], [-5, 6], [-5, -8]].map(([a, b]) => { const q = CAM.project(P3(x + a, y + b, 0.8)); return [q.x, q.y]; }); s += `<path d="${blob(p, 0.5)}" fill="${M.yardShadow}" opacity=".85"/>`; }
+  // beads: 14 red + white glass beads on a broken string, rolling (10,420) -> (0,320)
+  if (o.beadsU != null) for (let i = 0; i < 14; i++) { const u = clamp(o.beadsU - i * 0.012), b = KW.beads(u), x = b[0] + jit(i + 21, 5), y = b[1] + jit(i + 31, 5), p = CAM.project(P3(x, y, 1.2)); if (!onScr(p, 80)) continue; s += `<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${n(clamp(0.9 * p.s, 2.2, 14))}" fill="${i % 2 ? M.kaolin : M.ochre}" stroke="${LK.INK}" stroke-width="1.2"/>`; }
+  return s;
+}
+
+// ---------------------------------------------------------------- the stick fence (circle (0,350) r 650) + the gap + gateposts + herb bundle
+function fence() {
+  const FN = PL.FENCE, GP = PL.GAP, step = 11.5, N = Math.round(2 * Math.PI * FN.r / step);
+  for (let i = 0; i < N; i++) {
+    const a = i / N * 360, x = FN.cx + FN.r * Math.cos(dr(a)) + jit(i + 5, 2), y = FN.cy + FN.r * Math.sin(dr(a)) + jit(i + 6, 2); if (y > 940 && Math.abs(x) < GP.x1 + 4) continue;
+    const z = dep(x, y, 60); if (z < 60) continue; const g = G(x, y), h = 130 + 35 * hash(i + 9), d = 4 + 3 * hash(i + 11), lx = jit(i + 13, 5), ly = jit(i + 14, 5);
+    const b = CAM.project([x, y, g]), tp = CAM.project([x + lx, y + ly, g + h]); if (b.x < -60 || b.x > W + 60 || b.y < -80 || tp.y > H + 40) continue;
+    const w = Math.max(2.2, d * b.s), warmF = warm(x, y, 480), col = mix(fade(M.fence, z, 0.4), M.fenceLit, warmF * 0.75), fork = hash(i + 15) > 0.5;
+    let sv = `<path d="M${n(b.x - w / 2)},${n(b.y)} L${n(tp.x - w * 0.35)},${n(tp.y)} L${n(tp.x + w * 0.35)},${n(tp.y)} L${n(b.x + w / 2)},${n(b.y)}Z" fill="${col}" stroke="${M.fenceL}" stroke-width="1"/>`;
+    sv += `<path d="M${n(b.x + w * 0.22)},${n(b.y)} L${n(tp.x + w * 0.14)},${n(tp.y)}" stroke="${mix(M.fenceLit, M.moonPool, 0.3)}" stroke-width="${n(Math.max(1, w * 0.2))}" opacity=".6"/>`;
+    if (fork) sv += `<path d="M${n(tp.x)},${n(tp.y + 4 * b.s)} l${n(-w * 0.9)},${n(-9 * b.s)} M${n(tp.x)},${n(tp.y + 4 * b.s)} l${n(w * 0.8)},${n(-8 * b.s)}" stroke="${col}" stroke-width="${n(Math.max(1.4, w * 0.45))}" stroke-linecap="round"/>`;
+    add(z, sv, { fence: 1 });
+  }
+  // the 2 bark ties (h 45, h 110) as continuous bands
+  for (const th of FN.ties) for (let a0 = 0; a0 < 360; a0 += 6) { const pts = []; let zz = 1e9; for (let j = 0; j <= 4; j++) { const a = a0 + j * 1.5, x = FN.r * Math.cos(dr(a)), y = FN.cy + FN.r * Math.sin(dr(a)); if (y > 940 && Math.abs(x) < GP.x1 + 4) { pts.length = 0; break; } const q = CAM.project(P3(x, y, th)); zz = Math.min(zz, q.z); pts.push(q); }
+    if (pts.length < 5 || zz < 80 || !onScr(pts[2], 60)) continue; add(zz, `<path d="M${pts.map((p) => `${n(p.x)},${n(p.y)}`).join(" L")}" fill="none" stroke="${M.woodT}" stroke-width="${n(clamp(3.2 * pts[2].s, 2, 9))}" stroke-linecap="round" opacity=".85"/>`); }
+  // gateposts (forked tops) + the herb bundle tied to the west post at h 140
+  for (const px of GP.posts.x) { const z = dep(px, 998, 90), b = CAM.project(P3(px, 998, 0)), tp = CAM.project(P3(px, 998, GP.posts.h)); if (z < 40) continue; const w = Math.max(3, 12 * b.s);
+    let sv = `<path d="M${n(b.x - w / 2)},${n(b.y)} L${n(tp.x - w * 0.42)},${n(tp.y)} L${n(tp.x + w * 0.42)},${n(tp.y)} L${n(b.x + w / 2)},${n(b.y)}Z" fill="${M.fenceLit}" stroke="${M.fenceL}" stroke-width="${n(Math.max(1.5, w * 0.08))}"/><path d="M${n(tp.x)},${n(tp.y + 6 * b.s)} l${n(-w * 0.8)},${n(-22 * b.s)} M${n(tp.x)},${n(tp.y + 6 * b.s)} l${n(w * 0.7)},${n(-20 * b.s)}" stroke="${M.fenceLit}" stroke-width="${n(Math.max(2, w * 0.4))}" stroke-linecap="round"/>`;
+    if (px < 0) { const hq = CAM.project(P3(px, 998, GP.herbs.h)); for (let j = 0; j < 6; j++) sv += `<path d="M${n(hq.x)},${n(hq.y)} q${n((j - 2.5) * 5 * b.s)},${n(-12 * b.s)} ${n((j - 2.5) * 9 * b.s)},${n(-32 * b.s)}" stroke="${j % 2 ? M.leaf : M.baobab}" stroke-width="${n(Math.max(1.6, 3 * b.s))}" fill="none" stroke-linecap="round"/>`; sv += `<rect x="${n(hq.x - w * 0.6)}" y="${n(hq.y - 2 * b.s)}" width="${n(w * 1.2)}" height="${n(Math.max(2, 4 * b.s))}" fill="${M.ochre}"/>`; }
+    add(z, sv, { near: z < 120 }); }
+}
+
+// ---------------------------------------------------------------- the baobab (-950,700): bottle trunk, bark folds, 7 stubby crooked branches, sparse leaf clumps
+function baobab() {
+  const B = PL.BAOBAB, z = dep(B.x, B.y, 300); if (z < 80) return; const g = 0, base = CAM.project([B.x, B.y, g]); if (base.x < -900 || base.x > W + 900) return;
+  const side = RIGHT[0] * MH[0] + RIGHT[1] * MH[1] > 0 ? 1 : -1, prof = (h) => 130 + 22 * Math.sin(h / 950 * 3.14 * 0.8) - 75 * clamp((h - 250) / 500) ** 1.1, L = [], Rr = [];
+  for (let h = 0; h <= 640; h += 40) { const q = CAM.project([B.x, B.y, h]), r = prof(h) * q.s; L.push([q.x - r, q.y]); Rr.push([q.x + r, q.y]); }
+  const outl = L.concat(Rr.reverse()), d = blob(outl, 0.35), col = fade(M.baobab, z, 0.3); let sv = `<path d="${d}" fill="${col}"/>`;
+  let inner = LK.patches(bboxOf(outl), [M.baobabT, mix(col, M.moonPool, 0.12)], 33, 4, 0.5); const topq = CAM.project([B.x, B.y, 640]), bq = CAM.project([B.x, B.y, 0]), bw = 130 * bq.s;
+  for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9, x0 = lerp(bq.x - bw, bq.x + bw, u), x1 = lerp(topq.x - 55 * topq.s, topq.x + 55 * topq.s, u); inner += `<path d="M${n(x0)},${n(bq.y)} Q${n((x0 + x1) / 2 + jit(i + 4, 8))},${n((bq.y + topq.y) / 2)} ${n(x1)},${n(topq.y)}" stroke="${M.baobabL}" stroke-width="${n(Math.max(2, 5 * bq.s))}" fill="none" opacity=".5"/>`; }
+  for (let i = 0; i < 4; i++) { const h = 140 + i * 130, q = CAM.project([B.x, B.y, h]), r = prof(h) * q.s; inner += `<path d="M${n(q.x - r)},${n(q.y)} Q${n(q.x)},${n(q.y + 18 * q.s)} ${n(q.x + r)},${n(q.y)}" stroke="${M.baobabL}" stroke-width="${n(Math.max(2, 4 * q.s))}" fill="none" opacity=".6"/>`; }
+  inner += `<path d="M${n(bq.x + side * bw * 0.9)},${n(bq.y)} L${n(topq.x + side * 55 * topq.s)},${n(topq.y)}" stroke="${M.moonPool}" stroke-width="${n(Math.max(3, 10 * bq.s))}" opacity=".18"/>`;
+  sv += clip(d, inner) + LK.ink(d, 3, 41, 0.25, M.baobabL);
+  for (let i = 0; i < 7; i++) { const a = dr(200 + i * 20 + jit(i, 8)), len = 260 + 120 * hash(i + 5), x1 = B.x + Math.cos(a) * len * 0.7, y1 = B.y + Math.sin(a) * len * 0.7, h1 = 640 + 160 + 90 * hash(i + 8), x2 = B.x + Math.cos(a) * len * 1.2 + jit(i + 9, 60), h2 = h1 + 140;
+    const p = [CAM.project([B.x, B.y, 580]), CAM.project([x1, y1, h1]), CAM.project([x2, y1 + jit(i + 10, 50), h2])].map((q) => [q.x, q.y]);
+    sv += `<path d="${LK.taper(p, 54 * topq.s, 12 * topq.s, 0, i)}" fill="${col}" stroke="${M.baobabL}" stroke-width="2"/>`;
+    for (let j = 0; j < 4; j++) { const lx = p[2][0] + jit(i * 9 + j, 90 * topq.s), ly = p[2][1] + jit(i * 9 + j + 1, 50 * topq.s); sv += `<path d="${blob(ellp(lx, ly, 52 * topq.s, 22 * topq.s, i * 9 + j, 10, 0.2))}" fill="${j % 2 ? M.leaf : M.leafT}"/>`; } }
+  add(z, sv);
+}
+
+// ---------------------------------------------------------------- the house: round daub wall, kaolin triangle band + ochre dots, 2 wattle patches, door south, conical thatch with 3 bark rings, pot finial
+function house(o) {
+  const H0 = PL.HOUSE, r = H0.r, N = 48, z0 = dep(0, 0, 100); let sv = "";
+  const wp = (a, h, rr = r) => P3(rr * Math.cos(dr(a)), rr * Math.sin(dr(a)), h), pr = (P) => { const q = CAM.project(P); return [q.x, q.y]; };
+  const allW = []; for (let i = 0; i < N; i++) for (const h of [0, H0.wall]) { const P = wp(i * 360 / N, h); if (CAM.depth(P) > 14) allW.push(pr(P)); }
+  if (allW.length < 3) return;
+  const hw = hull(allW), dW = D(hw); sv += `<path d="${dW}" fill="${M.mudT}"/>`;
+  let wall = "";
+  for (let i = 0; i < N; i++) {
+    const a0 = i * 360 / N, a1 = a0 + 360 / N, am = dr(a0 + 180 / N), nx = Math.cos(am), ny = Math.sin(am), pm = wp(a0 + 180 / N, 90), V = [CAM.C[0] - pm[0], CAM.C[1] - pm[1], CAM.C[2] - pm[2]]; if (nx * V[0] + ny * V[1] <= 0) continue;
+    const fx = FIREP[0] - r * nx, fy = FIREP[1] - r * ny, fd = Math.hypot(fx, fy), fl = FL() * Math.max(0, (nx * fx + ny * fy) / fd) * clamp(1.15 - fd / 760), mo = Math.max(0, nx * MH[0] + ny * MH[1]) * 0.25;
+    const col = mix(mix(M.mud, M.mudT, 0.25 + 0.2 * hash(i + 3)), M.mudLit, clamp(fl * 0.95 + mo * 0.3)), q = CAM.poly([wp(a0, 0), wp(a1, 0), wp(a1, H0.wall), wp(a0, H0.wall)], 14); if (q.length > 2) wall += fillP(D(q), col);
+    // kaolin band h 55-80 with a triangle row + ochre dots
+    const b0 = CAM.poly([wp(a0, 53), wp(a1, 53), wp(a1, 57), wp(a0, 57)], 14), b1 = CAM.poly([wp(a0, 79), wp(a1, 79), wp(a1, 83), wp(a0, 83)], 14); for (const bq of [b0, b1]) if (bq.length > 2) wall += fillP(D(bq), M.kaolin, 0.92);
+    const tr = CAM.poly([wp(a0 + 0.8, 58), wp(a1 - 0.8, 58), wp((a0 + a1) / 2, 78)], 14); if (tr.length > 2) wall += fillP(D(tr), M.kaolin, 0.9);
+    const dq = pr(wp((a0 + a1) / 2, 69)), ds = CAM.project(wp((a0 + a1) / 2, 69)).s; if (ds > 0) wall += `<circle cx="${n(dq[0])}" cy="${n(dq[1])}" r="${n(Math.max(1.5, 2.2 * ds))}" fill="${M.ochre}"/>`;
+  }
+  // plaster strokes (finger-smoothed arcs) + 2 wattle patches where the daub fell
+  for (let i = 0; i < 110; i++) { const a = 20 + 140 * hash(i + 400), h = 95 + 80 * hash(i + 401); if (Math.abs(a - 90) < 22 && h < 170) continue; const am = dr(a), pm = wp(a, h), V = [CAM.C[0] - pm[0], CAM.C[1] - pm[1]]; if (Math.cos(am) * V[0] + Math.sin(am) * V[1] <= 0) continue;
+    const p0 = CAM.project(pm), p1 = CAM.project(wp(a + 4 + 3 * hash(i + 402), h + jit(i + 403, 6))); if (p0.z < 30) continue; wall += `<path d="M${n(p0.x)},${n(p0.y)} Q${n((p0.x + p1.x) / 2)},${n((p0.y + p1.y) / 2 - 3 * p0.s)} ${n(p1.x)},${n(p1.y)}" stroke="${i % 3 ? mix(M.mud, M.mudLit, 0.25) : M.mudT}" stroke-width="${n(clamp(5 * p0.s, 2, 10))}" stroke-linecap="round" opacity=".5"/>`; }
+  for (const [a0, hc] of [[128, 110], [160, 125]]) { const q = CAM.poly([wp(a0, hc - 28), wp(a0 + 12, hc - 28), wp(a0 + 12, hc + 28), wp(a0, hc + 28)], 14); if (q.length > 2) { wall += fillP(blob(q, 0.3), M.woodT); for (let j = 0; j < 6; j++) { const l0 = pr(wp(a0, hc - 24 + j * 9)), l1 = pr(wp(a0 + 12, hc - 24 + j * 9)); wall += `<path d="M${n(l0[0])},${n(l0[1])} L${n(l1[0])},${n(l1[1])}" stroke="${M.door}" stroke-width="${n(Math.max(2, 4 * z0 ** 0 * CAM.F / Math.max(1, dep(0, 0, 100))))}" opacity=".7"/>`; } } }
+  // eave shadow on the wall top (25 cm) + the door
+  { const q = CAM.poly(Array.from({ length: N + 1 }, (_, i) => wp(i * 360 / N, H0.wall)).concat(Array.from({ length: N + 1 }, (_, i) => wp((N - i) * 360 / N, H0.wall - 25))), 14); wall += ""; }
+  sv += clip(dW, wall + LK.patches(bboxOf(hw), [M.mudT, M.mudLit], 51, 3, 0.18)) + LK.ink(dW, 3.2, 52, 0.25, M.mudL);
+  // eave shadow band (dark) drawn on the front sectors' top 25 cm
+  for (let i = 0; i < N; i++) { const a0 = i * 360 / N, a1 = a0 + 360 / N, am = dr(a0 + 180 / N), pm = wp(a0 + 180 / N, 170); if (Math.cos(am) * (CAM.C[0] - pm[0]) + Math.sin(am) * (CAM.C[1] - pm[1]) <= 0) continue; const q = CAM.poly([wp(a0, H0.wall - 25), wp(a1, H0.wall - 25), wp(a1, H0.wall), wp(a0, H0.wall)], 14); if (q.length > 2) sv += fillP(D(q), M.thatchU, 0.72); }
+  // door (south): posts, sill, opening (dark) or the shut leaf of 4 split planks
+  { const dx = PL.DOOR, y = dx.y - 2, hw_ = dx.w / 2, q = (x, h) => CAM.project(P3(x, y, h)), tl = q(-hw_, dx.h), tr = q(hw_, dx.h), br = q(hw_, 0), bl = q(-hw_, 0);
+    if (CAM.depth(P3(0, y, 80)) > 20) { const open = clamp(o.door ?? 1), dd = D([[tl.x, tl.y], [tr.x, tr.y], [br.x, br.y], [bl.x, bl.y]]); sv += fillP(dd, mix(M.iwallS, LK.INK, 0.55));
+      sv += `<path d="${D([[tl.x + 3, tl.y + 3], [tr.x - 3, tr.y + 3], [(tr.x + br.x) / 2, (tr.y + br.y) / 2 + 40 * tl.s], [(tl.x + bl.x) / 2, (tl.y + bl.y) / 2 + 40 * tl.s]])}" fill="${M.iwall}" opacity="${n(0.1 + 0.1 * (1 - LK.threat()))}"/>`;
+      if (open < 0.98) { const lw = (1 - open) * dx.w, pl = 4; for (let k = 0; k < pl; k++) { const x0 = -hw_ + k * lw / pl, x1 = x0 + lw / pl, A = q(x0, dx.h), B = q(x1, dx.h), C = q(x1, 0), Dd = q(x0, 0); sv += fillP(D([[A.x, A.y], [B.x, B.y], [C.x, C.y], [Dd.x, Dd.y]]), mix(k % 2 ? M.door : M.wood, M.doorT, 0.2 + 0.2 * hash(k + 60))) + `<path d="M${n(A.x)},${n(A.y)} L${n(Dd.x)},${n(Dd.y)}" stroke="${M.doorL}" stroke-width="${n(Math.max(2, 1.2 * tl.s))}"/>`; } }
+      for (const sx of [-hw_ - 5, hw_ + 5]) { const a = q(sx - 5, dx.h + 6), b = q(sx + 5, dx.h + 6), c = q(sx + 5, 0), e = q(sx - 5, 0); sv += fillP(D([[a.x, a.y], [b.x, b.y], [c.x, c.y], [e.x, e.y]]), M.fence, 1) + LK.ink(D([[a.x, a.y], [e.x, e.y]], false), 2, 61, 0.25, M.fenceL); }
+      const s0 = CAM.project(P3(-48, y + 18, 0)), s1 = CAM.project(P3(48, y + 18, 8)); sv += `<path d="${blob([[s0.x, s0.y], [s1.x, s0.y - 2], [s1.x, s1.y + 14 * s1.s], [s0.x, s0.y + 14 * s0.s]], 0.3)}" fill="${M.wood}" stroke="${M.woodL}" stroke-width="2"/>`; } }
+  // the underside of the eave (camera below 175) then the cone
+  const e = H0.eaveR, eh = H0.eaveH, ap = [0, 0, H0.apex], allR = []; for (let i = 0; i < N; i++) { const P = wp(i * 360 / N, eh, e); if (CAM.depth(P) > 14) allR.push(pr(P)); } if (CAM.depth(ap) > 14) allR.push(pr(ap));
+  if (allR.length > 3) {
+    const hr = hull(allR), dR = D(hr); sv += `<path d="${dR}" fill="${M.thatchT}"/>`; let th = "";
+    for (let ring = 0; ring < 2; ring++) for (let i = 0; i < N; i++) {
+      const a0 = i * 360 / N, a1 = a0 + 360 / N, am = dr(a0 + 180 / N), hA = ring ? 308 : eh, hB = ring ? H0.apex : 308, rA = ring ? e * 0.5 : e, rB = ring ? 0 : e * 0.5, pm = wp(a0 + 180 / N, (hA + hB) / 2, (rA + rB) / 2), nrm = [Math.cos(am) * 265, Math.sin(am) * 265, 290 * 1];
+      const V = [CAM.C[0] - pm[0], CAM.C[1] - pm[1], CAM.C[2] - pm[2]]; if (nrm[0] * V[0] + nrm[1] * V[1] + nrm[2] * V[2] <= 0) continue;
+      const lit = clamp(Math.max(0, Math.cos(am) * MH[0] + Math.sin(am) * MH[1]) * 0.35 + FL() * 0.55 * Math.max(0, Math.cos(am) * (FIREP[0]) + Math.sin(am) * FIREP[1]) / Math.hypot(...FIREP) * 0.6), col = mix(mix(M.thatch, M.thatchT, 0.3 + 0.25 * hash(i + 77 + ring)), M.thatch, lit);
+      const q = CAM.poly([wp(a0, hA, rA), wp(a1, hA, rA), wp(a1, hB, rB), wp(a0, hB, rB)], 14); if (q.length > 2) th += fillP(D(q), col);
+      for (let j = 0; j < 4; j++) { const aa = a0 + (j + 0.5) * 360 / N / 4, u0 = 0.05 + 0.3 * hash(i * 9 + j), u1 = u0 + 0.35 + 0.4 * hash(i * 9 + j + 1), p0 = CAM.project(wp(aa, lerp(hA, hB, u0), lerp(rA, rB, u0))), p1 = CAM.project(wp(aa + jit(i * 7 + j, 1.5), lerp(hA, hB, Math.min(1, u1)), lerp(rA, rB, Math.min(1, u1)))); if (p0.z < 30) continue;
+        th += `<path d="M${n(p0.x)},${n(p0.y)} L${n(p1.x)},${n(p1.y)}" stroke="${j % 2 ? mix(M.thatch, M.thatchU, 0.4) : mix(M.thatch, M.kaolin, 0.12 + lit * 0.2)}" stroke-width="${n(clamp(5 * p0.s, 2, 9))}" stroke-linecap="round" opacity=".75"/>`; } }
+    for (const f of [0.3, 0.55, 0.8]) { const pts = []; for (let a = 0; a <= 360; a += 6) pts.push(CAM.project(wp(a, lerp(eh, H0.apex, f), e * (1 - f)))); const vis = pts.filter((p) => p.z > 30); if (vis.length > 4) th += `<path d="M${vis.map((p) => `${n(p.x)},${n(p.y)}`).join(" L")}" fill="none" stroke="${M.fence}" stroke-width="${n(clamp(8 * vis[0].s, 3, 12))}" stroke-linecap="round" opacity=".55"/>`; }
+    sv += clip(dR, th) + LK.ink(dR, 3.4, 71, 0.25, M.thatchU);
+    for (let i = 0; i < 96; i++) { const a = i * 3.75, am = dr(a), pm = wp(a, eh, e); if (Math.cos(am) * (CAM.C[0] - pm[0]) + Math.sin(am) * (CAM.C[1] - pm[1]) <= 0) continue; const p0 = CAM.project(pm), p1 = CAM.project(wp(a + jit(i, 1), eh - 10 - 9 * hash(i + 3), e)); if (p0.z > 30) sv += `<path d="M${n(p0.x)},${n(p0.y)} L${n(p1.x)},${n(p1.y)}" stroke="${M.thatchT}" stroke-width="${n(clamp(4 * p0.s, 2, 7))}" stroke-linecap="round"/>`; }
+    // finial: an upturned clay pot (30 cm)
+    const fp = CAM.project([0, 0, H0.apex + 6]); if (fp.z > 30) sv += `<path d="${blob(ellp(fp.x, fp.y - 12 * fp.s, 13 * fp.s, 15 * fp.s, 91, 10, 0.06))}" fill="${M.pot}" stroke="${M.potL}" stroke-width="2"/>`;
+  }
+  add(z0, sv);
+}
