@@ -21,9 +21,10 @@ function draw30(t, x) {
   if (t < 82.10) { C = { z: 1.0 }; H = lerp(0, 0.3, (t - 80.70) / 1.40); }
   else { C = camBeats(t, [[82.10, { z: 1.12, x: 540, y: 1150 }], [83.80, { z: 1.3, x: 540, y: 1150 }]]); H = lerp(0.3, 1, clamp((t - 82.10) / 1.20)); }
   // lib gap: arm's own mist band (y 1680-1840) covers only the watcher's legs (he stands y 1588-1760); a local mist bank over all of him, same ramp
-  const mc = LK.M.mist ?? "#B8BCD8", hop = Math.round(0.97 * H * 100) / 100;
-  const bank = `<ellipse cx="330" cy="1690" rx="330" ry="150" fill="${mc}" opacity="${hop}"/><ellipse cx="330" cy="1700" rx="520" ry="200" fill="${mc}" opacity="${Math.round(0.5 * H * 100) / 100}"/>`;
-  const S = arm(LK, C, { t, hide: H, extra: bank });
+  const mc = LK.M.mist ?? "#B8BCD8", hop = 0.97;
+  const bank = `<ellipse cx="330" cy="1690" rx="330" ry="150" fill="${mc}" opacity="${hop}"/><ellipse cx="330" cy="1700" rx="520" ry="200" fill="${mc}" opacity="0.5"/>`;
+  H = 1;   // FIX-1 (Sol 22): no distant figure at all: the mist bank is full from the first frame
+  const S = arm(LK, C, { t, hide: 1, extra: bank });
   return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(30);
 }
 
