@@ -1,4 +1,5 @@
 // Rawhead slice P1-B: shots 3 and 4 (board 5.64-15.32 s). Spec: rawhead/design/SHOT-SPEC-P1.md shots 3, 4 (director, 10 Dec 2026).
+// FIX-1 (10 Dec 2026): shot 3 = low floor tracking cameras along the door bottom (lookCam/cam3), arm clip = two boxes (low-camera safe), noBars() cuts near-plane set lines; shot 4b = Tom small on the stairs + candle stub, door large, crack swing 0.10->0.16, red glint on "told one".
 //   shot 3 (L03, 5.64-11.78): 3a floorHeel (heel + the door gap) -> 3b macro on the gap -> 3c heel close; fingers slide out under the door
 //          toward the heel and stop 80 cm out on "lie". Shot 4 (L04, 11.78-15.32): 4a the foot snatches up + the hand slides back,
 //          4b slitPeek: the bones heap through the crack, the swinging candle pool lands on the 7 blue jug pieces on "told one".
@@ -12,7 +13,7 @@
 import * as RS from "../../../../tools/svg2d/lib/legend-rawhead-sets.mjs";
 import * as RA from "../../../../tools/svg2d/lib/legend-rawhead-arm.mjs";
 import { LK, LT, pools } from "../../../../tools/svg2d/lib/legend-rawhead-look.mjs";
-import { bones, flameLean } from "../../../../tools/svg2d/lib/legend-rawhead-props.mjs";
+import { candleStub } from "../../../../tools/svg2d/lib/legend-rawhead-props.mjs";
 import { tom, drawPerson } from "../../../../tools/svg2d/lib/legend-rawhead-people.mjs";
 import { resetIds as resetStock } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
@@ -150,7 +151,7 @@ function frame(c, t, x, o) {
 function shot4(t, x) {
   const a = x.t0, c1 = a + 1.04;                     // 4a 11.78-12.82 (3c camera continued), 4b 12.82-15.32 (2.5 s)
   if (t < c1) {
-    const c = camOf("floorHeel", 1, { C: [195, 130, 60], yaw: -114, pitch: 15, push: [1400, 1440] }), u = seg(t, a, c1);
+    const p = tipPt(80), T = [(p[0] + HEEL[0]) / 2, (p[1] + HEEL[1]) / 2, 8], c = lookCam([p[0] + 34, p[1] + 30, 5], T, lerp(1380, 1420, seg(t, a, c1)));
     const lift = sm(seg(t, a + 0.07, a + 0.27)) * 700;
     const jolt = t >= a + 0.07 && t < a + 0.17 ? (t < a + 0.13 ? 4 : -4) : 0;
     const f = frame(c, t, x, { crack: 0.6, hasTom: true, tom: { lift } });
@@ -158,18 +159,23 @@ function shot4(t, x) {
   }
   return slitPeek(t, x, c1);
 }
+// FIX-1 shot 4b: Tom small on the stairs with his candle stub, the cupboard door large; the crack breathes (swing 0.10 -> 0.16), a thin red glint in it on "told one"
 function slitPeek(t, x, c1) {
-  const p = seg(t, c1, x.t1), c = camOf("slitPeek", p, { push: [1700, 1760], drift: [6, 0, 0] });
+  const p = seg(t, c1, x.t1), c = lookCam([300 + 6 * p, 215, 55], [240, 70, 55], lerp(1000, 1060, p));
   RS.resetIds(); LK.mood(0.6); resetStock();
-  const crack = 0.6, r = RS.room(LK, c, t, { crack, lip: 0 }), sm2 = RS.slitMask(c, crack, 0);
-  const hp = c.project([330, 40, 30]);
-  const heap = bones({ id: "hp", k: hp.s, x: hp.x, y: hp.y, roll: 1, pieces: 7 });
-  const arm = theArm(c, t, x);
-  // the swinging candle pool: sweeps the inside left -> right, lands on the pieces by "told"
-  const told = x.word("L04", "told"), sw = sm(seg(t, c1, Math.min(c1 + 0.8, told))), pl = [322, 45, 31];
-  const plan = [pl[0] - 35 * (1 - sw), pl[1] - 20 * (1 - sw), pl[2] + 2 + 6 * (1 - sw)];
-  const flames = [{ light: "candleTom", plan, want: 1, r: 70, core: 30 }, { ...FIRE }];
-  return LK.defs() + noBars(r.back) + noBars(r.inside) + sm2.wrap(heap) + arm + noBars(r.leaf) + noBars(r.front) + lights(c, t, flames) + LK.grade() + LK.vignette() + LK.grain(Math.floor(t * 30));
+  const swing = 0.10 + 0.06 * sm(p) + 0.008 * Math.sin(2 * Math.PI * (t - c1) / 1.3);
+  const crack = 0.6, r = RS.room(LK, c, t, { crack, swing, lip: 0 }), sm2 = RS.slitMask(c, crack, swing);
+  const told = x.word("L04", "told"), one = x.word("L04", "one") ?? told + 0.45;
+  const g = sm(seg(t, told, told + 0.2)) * (0.8 + 0.2 * Math.sin(2 * Math.PI * (t - told) / 0.5));
+  const glint = g > 0.01 ? sm2.wrap(`<path d="${sm2.d}" fill="#d0222c" opacity="${(0.85 * g).toFixed(2)}"/><path d="${sm2.d}" fill="#ff8a70" opacity="${(0.25 * g * sm(seg(t, one - 0.1, one + 0.2))).toFixed(2)}"/>`) : "";
+  // Tom (stock child, rest pose) on tread 3, the candle stub on tread 4
+  const g3 = RS.GEO.tread(3), g4 = RS.GEO.tread(4), P3 = c.project([(g3.x0 + g3.x1) / 2, 40, g3.top]), P4 = c.project([(g4.x0 + g4.x1) / 2 + 4, 60, g4.top]);
+  const breath = 0.4 * Math.sin(2 * Math.PI * 0.3 * t) * P3.s;
+  const tomSvg = drawPerson(TOM, AT.rest(0).pose, { x: P3.x, y: P3.y + breath, k: HH * P3.s, yaw: facingYaw(c) });
+  const sf = RS.surfaces(c), lean = 4 * Math.sin(2 * Math.PI * t * 1.7) + 3 * Math.sin(2 * Math.PI * t * 0.9);
+  const candle = candleStub({ id: "s4stub", k: P4.s, t, state: "lean", leanDeg: lean, lit: 1, on: sf.tread4, x: P4.x });
+  const flames = [{ light: "candleTom", plan: [(g4.x0 + g4.x1) / 2 + 4, 60, g4.top + 8], want: 0.8, r: 80, core: 30 }, { ...FIRE, r: 110, core: 30 }];
+  return LK.defs() + noBars(r.back) + noBars(r.inside) + glint + tomSvg + candle + noBars(r.leaf) + noBars(r.front) + lights(c, t, flames) + LK.grade() + LK.vignette() + LK.grain(Math.floor(t * 30));
 }
 
 export const shots = [{ shot: 3, draw: shot3 }, { shot: 4, draw: shot4 }];
