@@ -35,7 +35,7 @@
 // handLight({ at, k, level: 1, blaze: 0, gutter: 0, t, seed })   the three hard 12-corner blobs alone (screen blend), DESIGN 1.5
 // gloryRim(figureSvg, { id, at: [x, y] of the figure (head), from: H.flameRow, k, level: H.level, reach: 1.27 * k })
 //   -> the figure with a 0.02 hh rim #f6f0b8 on the contour that faces the Hand (unchanged outside the outer blob)
-// gloryFace({ id, head: [x, y], k, from: H.flameRow, level: H.level })
+// gloryFace({ id, head: [x, y], k, from: H.flameRow, level: H.level, within: 0.8 (hh, + 0.5 hh of head), rx: 0.36, ry: 0.44 })
 //   -> a hard patch, 35 % #f6ecc0, on the side of the face that looks at the Hand (within 0.8 hh; from below: jaw lit, brow not). Draw it over the figure.
 import { INK } from "../../legend.mjs";
 
