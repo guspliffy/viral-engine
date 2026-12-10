@@ -6,8 +6,8 @@
    "style": "intrigued, mysterious storyteller, close, read 15 % faster"
   },
   "K": {
-   "ref": "NEW",
-   "style": "a warm, soft young man, charming and calm, smiling as he speaks; never sinister in tone"
+   "ref": "engine/voice/targets/gunslinger-ref.wav",
+   "style": "smooth, warm, charming young man, smiling as he speaks; never sinister"
   },
   "W": {
    "ref": "engine/voice/targets/legend-woman-ref.wav",
@@ -168,7 +168,7 @@
    "sweet, through the wood, never angry"
   ],
   [
-   "L27b",
+   "L28",
    "N",
    "Her hand went to the bar. Grandma caught it.",
    "quiet, slow; dread"

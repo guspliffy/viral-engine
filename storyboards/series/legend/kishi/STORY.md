@@ -54,7 +54,7 @@ camera pulls away while he stands). **Sets:** S1 yard at night, S2 inside the ho
 | 25 | 59.6 | L26 | Inside: grandma slams the bar across the door (reach); three backs against the wood. | slam | 5 | |
 | 26 | 61.0 | — | **calm beat 2 s:** firelight, breathing, grandma holds both girls' hands. | silence | 4 | is it over? |
 | 27 | 63.0 | L27 | **[I7]** Through the crack in the door: his handsome face, one eye, smiling, sweet. | voice through wood | 5 | |
-| 28 | 66.6 | L27b | The girl's hand rises to the bar (reach), slow; grandma's hand closes on her wrist. | one string, rising | 5 | will she open it? |
+| 28 | 66.6 | L28 | The girl's hand rises to the bar (reach), slow; grandma's hand closes on her wrist. | one string, rising | 5 | will she open it? |
 | 29 | 69.6 | L29 | Through the crack, wide: for the first time he turns around (turn) and walks to the fence gap. Under 2.5 s to the turn. | one high note | 4 | |
 | 30 | 73.0 | L30 | **[I8] last shot:** at the gap, the back of his head faces the house: the hyena face, calm, eyes on the crack, the mouth says "Goodnight." in his soft voice, a small grin. Hard cut on the last syllable. | the laugh starts and is cut | 5 | will he come back? |
 
