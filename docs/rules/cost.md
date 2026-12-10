@@ -2,10 +2,10 @@
 
 Why: a thread pays for its whole context on every step, so cost = context size x steps, plus every cold wake (over
 5 minutes idle: the whole context is written to the cache again), plus work done twice. So: small starts, 2 threads
-(story + look, build + delivery) that each run to their natural end, batches that wake the thread once, and nothing done twice. The channel's paper
-is the quality bar and never a cost lever. No fixed budget; the ledger records cost per posted minute. How to run a
-video: `docs/rules/cards/README.md` and the card of your thread. History: `docs/archive/cost-history.md` (never read
-for a video). These caps change only at a channel review (`docs/rules/workflow.md`).
+(story + look, build + delivery) that each run to their natural end, batches that wake the thread once, and nothing
+done twice. The channel's paper is the quality bar and never a cost lever. Budget: 4 % of the week a video ($56);
+the meter (h3) stops a thread at $44. How to run a video: `docs/rules/cards/README.md` and your thread's card. These
+caps change only at a channel review (`docs/rules/workflow.md`).
 
 ## Threads and hand-offs
 
@@ -25,8 +25,8 @@ chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gat
 4. **Small images.** Over 1200 px long edge refused (`node tools/preview.mjs <img> --max 1200`; for detail crop the
    cell); Fable and the reviewer 1600 px. Computed checks first; builders look at their own sheet once; the director
    one 1200 px overview sheet per batch or part, and only the cells a decision needs.
-5. **Foreground waves of up to 6**, all in ONE message: one wake with all reports. An unfinished builder is
-   continued with SendMessage, never replaced by a fresh one.
+5. **Foreground waves of up to 6**, all in ONE message: one wake with all reports. A fix goes to a fresh agent with
+   only its items and file; calling back a big idle agent is refused (h3).
 6. **One check pass, one fix pass** (`CLAUDE.md`, Jonny 9 Dec 2026): per design subject one build, the one Fable
    check, one fix batch; per board the computed checks + ONE Sol batch for the whole film, one fix batch grouped by
    slice file, then the farm render (`cards/build.md`). An item a Sonnet builder failed goes to ONE Opus builder
@@ -53,16 +53,16 @@ chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gat
 - No polling: a render, CI run or PC job runs in the background and wakes the thread once. Full board and final
   renders on the board-render farm (`node tools/svg2d/farm.mjs`). Inside an agent no foreground wait over 280 s.
 - No wake that does nothing: checklist, memory note and reply go in the same response as the work.
-- At each phase end the cost so far (`get_session` cost_usd) goes into `HANDOFF.md`; the ledger row takes it.
+- The ledger row takes `get_session` cost_usd of BOTH threads, read at the end.
 
 ## Hooks (`.claude/hooks/`, self-test `node tools/hooks/selftest.mjs`)
 
 One escape word for every guard: `jonny-ok: <Jonny's words>`, only for a step Jonny asked for.
 
 - **h1 files:** `HANDOFF.md` over 8 KB refused; a builder's write to `HANDOFF.md` or `NOTES.md` refused.
-- **h2 context:** no limit for threads or agents (Jonny 9 + 10 Dec 2026); auto-compact handles size.
-- **h3 spawns:** builders only in foreground waves; a second `creative-director` check on a clip that has
-  `FABLE-CHECK.md` refused; the model per role (Sonnet `builder` and `clerk`, Opus builder only by `opus-rule:`).
+- **h3 spawns:** `spend.mjs` meter: no new agents past $44 until Jonny's card, no call-back of an agent idle 5 min+
+  at 100k+; builders only in foreground waves; a second Fable check (`FABLE-CHECK.md` exists) refused; the model per
+  role (Sonnet `builder` and `clerk`, Opus builder only by `opus-rule:`).
 - **h5 reads:** rules 1, 3 and 4 above. A builder is known by its agent type (untyped: a prompt starting "TASK T").
 - **h6 waits and log:** no foreground wait over 280 s inside agents and no sleep loop in the thread (a heredoc or
   quoted text that says "sleep" is not a wait); one cost-log line per turn in

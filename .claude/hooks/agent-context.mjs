@@ -268,7 +268,9 @@ async function main() {
   if (thread) {
     // the thread itself: only the guards on new agents (no context limit, Jonny 9 Dec 2026)
     if (pre) {
-      const why = bgGuard(name, ti) || fableCheck(name, ti, input.cwd);
+      let back = "";
+      try { back = (await import("./spend.mjs")).callBack(input); } catch {} // folklore review 10 Dec 2026
+      const why = bgGuard(name, ti) || fableCheck(name, ti, input.cwd) || back;
       if (why) return deny(why);
     }
     return;
