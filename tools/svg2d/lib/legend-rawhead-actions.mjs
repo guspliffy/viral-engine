@@ -4,7 +4,7 @@
 //   import { stairs, armTo, hideFaceMouth, cling, PRESET } from "./legend-rawhead-actions.mjs";
 //
 // N1  stairs(A, { dir: "up" | "down" (up), steps: 1..9 (5), from: 0, tempo: "walk" | "run" | "elder" (child: walk, elder: elder),
-//                  frames: frames per step (child walk 20, child run 14, elder up 30, elder down 32), look: null | "down", close: true,
+//                  frames: frames per step (child walk 21.2, child run 16.8, elder up 30, elder down 32), look: null | "down", close: true,
 //                  rail: null | "L" | "R" (the free hand slides on the rail: z-locked, 85 cm above the nosings) })
 //     child + elder only. Yaw = A's rest yaw (35 x A.dir): A.dir = +1 faces screen right (use dir -1 for the descent when the flight
 //     rises to the right). Figure frame: origin = floor under the pelvis on the START tread (ball z = 0.47 foot), +z along the flight,
@@ -43,7 +43,7 @@ const ease = smooth, clone = (o) => JSON.parse(JSON.stringify(o));
 const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 const sdOf = (S) => (S === "L" ? 1 : -1);
 export const CM = { child: 24, elder: 25.5, woman: 25.5, man: 25.5 };   // cm per head height (DESIGN-SETS: elder 143 cm = 5.6 hh, child 120 cm = 5 hh)
-export const STAIR = { rise: 23.6, going: 20, rail: 85, hold: 0.12, clear: 7 };   // cm; clear = the sole's height over every nosing it passes (brief: >= 6)
+export const STAIR = { rise: 23.6, going: 20, rail: 85, hold: 0.12, clear: 7.3 };   // cm; clear = the sole's height over every nosing it passes (brief: >= 6)
 const norm = (s) => { const py = s.pose.yaw ?? 0; return py ? { ...s, Y: s.Y + py, pose: { ...s.pose, yaw: 0 } } : s; };
 const gapX = (P) => ((P.sw < 0.85 ? 0.12 : 0.25) / 2 + 0.2);
 const standY = (P) => P.ankle + (P.hip - P.ankle) * 0.985;
@@ -72,13 +72,14 @@ function pathAt(pts, u) {
 }
 
 // ====================================================================================== N1 stairs
-const TEMPO = { child: { walk: 20, run: 14 }, elder: { up: 30, down: 32 } };
+const WARPS = new Map();
+const TEMPO = { child: { walk: 21.2, run: 16.8 }, elder: { up: 30, down: 32 } };   // child walk 21.2 f = 20 f with the swing 7 % longer (limit 60 px / 1/12 s)
 export function stairs(A, o = {}) {
   const P = A.P, kind = A.person.kind, up = (o.dir ?? "up") === "up", sg = up ? 1 : -1, N = o.steps ?? 5, d = A.dir;
   if (kind !== "child" && kind !== "elder") throw new Error("stairs: child + elder only");
   if (N < 1 || N > 9) throw new Error("stairs: steps 1..9");
   const cm = CM[kind], R = STAIR.rise / cm, run = STAIR.going / cm, m = (STAIR.clear + 0.4) / cm, tempo = o.tempo ?? (kind === "child" ? "walk" : "elder");
-  const fr = o.frames ?? (kind === "child" ? TEMPO.child[tempo === "run" ? "run" : "walk"] : TEMPO.elder[up ? "up" : "down"]), T = fr / 30, hold = STAIR.hold, Tm = T - hold, run_ = tempo === "run";
+  const fr = o.frames ?? (kind === "child" ? TEMPO.child[tempo === "run" ? "run" : "walk"] : TEMPO.elder[up ? "up" : "down"]), T = fr / 30, run_ = tempo === "run", hold = run_ ? 0.06 : STAIR.hold, Tm = T - hold;   // a run lands for 0.06 s, not 0.12 (a run, not a stand)
   const bz = 0.47 * P.foot, g = gapX(P), lo = 0.72 * P.foot + 0.02, hi = run - 0.28 * P.foot - 0.02, bOn = lo <= hi ? clamp(0.55 * run, lo, hi) : (lo + hi) / 2;
   const zn = (j) => bz + j * run, c = (j) => (j === 0 ? bz : zn(j) + bOn), h = (j) => sg * j * R, F = P.foot;
   const lead = "R", sc = P.hip / 3.6, drop = 0.1 * sc, lean = (run_ ? 14 : 8);
@@ -104,6 +105,7 @@ export function stairs(A, o = {}) {
     return pathAt(pts, a);
   };
   // feet + root at step i (0..N-1 = the flight, N = the close step), step phase s (0..1 of Tm) and swing path parameter a (0..1)
+  const A_BASE = clone(A.rest(0).pose); A_BASE.legPoles = { L: [0.15, 0.6, 1], R: [-0.15, 0.6, 1] };
   const nTot_ = N + (o.close === false ? 0 : 1), uOf = (s) => clamp(s);   // the swing spans the whole step but its 0.12 s hold
   const swingSide = (i) => (i >= N ? ((N - 1) % 2 === 0 ? "L" : lead) : (i % 2 === 0 ? lead : "L"));
   const ank = (f) => { const pr = (f.pitch ?? 0) * D2R; return [f.ball[0], f.ball[1] + P.ankle * Math.cos(pr), f.ball[2] - 0.47 * F * Math.cos(pr)]; };
@@ -125,36 +127,52 @@ export function stairs(A, o = {}) {
     const si = closing ? N - 1 : i, sp = closing ? 1 : s, p = { feet };
     p.root = closing ? [0, standY(P) - drop + h(N), c(N) - bz] : [0, standY(P) - drop + h(si) + sg * R * sp, c(si) - bz + (c(si + 1) - c(si)) * sp];
     fitRoot(P, p, 0.985, (S) => ank(feet[S]));
+    for (let r = 0; r < 2; r++) { ankleFix(p); fitRoot(P, p, 0.985, (S) => ank(feet[S])); }
     return p;
+  };
+  // the stock drawer lifts a heel in 10 deg STEPS when the ankle is tighter than 68 deg (folklimbs ANKLE guard): the ankle jumps. Do it smoothly here
+  // (heel pitch just enough for 70 deg), so the guard never fires and the knee / ankle path is continuous
+  const ankleDeg = (J, S) => { const u = sub(J["knee" + S], J["ankle" + S]), v = sub(J["toe" + S], J["heel" + S]); return Math.acos(clamp(dot(u, v) / ((len(u) * len(v)) || 1), -1, 1)) / D2R; };
+  const ankleFix = (p) => {
+    const bs = A_BASE; bs.root = p.root;
+    for (const S of ["L", "R"]) {
+      const f0 = p.feet[S], pitchOf = (e) => ({ ...f0, pitch: Math.min(60, (f0.pitch ?? 0) + e) }), deg = (e) => { bs.feet = { ...p.feet, [S]: pitchOf(e) }; return ankleDeg(solve(bs, P).J, S); };
+      if (deg(0) >= 70) continue;
+      let lo = 0, hi = 60; for (let r = 0; r < 9; r++) { const m_ = (lo + hi) / 2; if (deg(m_) >= 70) hi = m_; else lo = m_; }
+      p.feet[S] = pitchOf(hi);
+    }
   };
   // the swing is re-timed per step so the screen speed of both knees and ankles is as even as the step allows (legcheck LEG_POP: a
   // folded child leg turns its knee fast where the ankle passes under the hip): a(u) table, the smallest even rate that lands at u = 1
   const POLE = { L: [0.15, 0.6, 1], R: [-0.15, 0.6, 1] }, Yc = Math.cos(A.rest(0).Y * D2R), Ys = Math.sin(A.rest(0).Y * D2R), WN = 60, WARP = new Map();
   const scr = (q) => [q[0] * Yc + q[2] * Ys, q[1]];
+  const base = A_BASE;   // marks = the knees and ankles the STOCK solver draws (the same solve() the board draws with), screen metric hh
   const marks = (i, u, a) => {
-    const p = legs(i, u, a), out = [];
-    for (const S of ["L", "R"]) { const hip = add(p.root, [sdOf(S) * P.hw, 0, 0]), an = ank(p.feet[S]), kn = ik2(hip, an, P.thigh, P.shin, add(hip, POLE[S])).joint; out.push(scr(kn), scr(an)); }
-    return out;
+    const p = legs(i, u, a); base.feet = p.feet; base.root = p.root;
+    const J = solve(base, P).J;
+    return [scr(J.kneeL), scr(J.ankleL), scr(J.kneeR), scr(J.ankleR)];
   };
   const mv2 = (A_, B_) => Math.max(...A_.map((q, k) => Math.hypot(q[0] - B_[k][0], q[1] - B_[k][1])));
   const env = (u) => 0.7 + 0.3 * Math.min(1, u / 0.15, (1 - u) / 0.15);
   const warpOf = (i) => {
     const key = i >= N ? "close" : i < 2 ? i : (N - 1 === i ? "last" : "mid");
     if (WARP.has(key)) return WARP.get(key);
+    const gk = [kind, info.dir, tempo, fr, d, A.P.hip, key].join("|");   // the table only depends on these (L / R mirror): shared by every clip of the board
+    if (WARPS.has(gk)) { WARP.set(key, WARPS.get(gk)); return WARPS.get(gk); }
     const runV = (v) => {
       const tab = [0]; let a = 0, prev = marks(i, 0, 0);
       for (let k = 1; k <= WN; k++) {
         const u = k / WN, lim = v * env(u) / WN;
         let lo = a, hi = 1;
-        if (mv2(marks(i, u, hi), prev) <= lim) lo = hi; else for (let r = 0; r < 14; r++) { const m_ = (lo + hi) / 2; if (mv2(marks(i, u, m_), prev) <= lim) lo = m_; else hi = m_; }
+        if (mv2(marks(i, u, hi), prev) <= lim) lo = hi; else for (let r = 0; r < 10; r++) { const m_ = (lo + hi) / 2; if (mv2(marks(i, u, m_), prev) <= lim) lo = m_; else hi = m_; }
         a = lo; tab.push(a); prev = marks(i, u, a);
       }
       return tab;
     };
-    let lo = 0.5, hi = 40, tab = null;
-    for (let r = 0; r < 18; r++) { const v = (lo + hi) / 2, t_ = runV(v); if (t_[WN] >= 0.999) { hi = v; tab = t_; } else lo = v; }
+    let lo = 1.5, hi = 9, tab = null;
+    for (let r = 0; r < 11; r++) { const v = (lo + hi) / 2, t_ = runV(v); if (t_[WN] >= 0.999) { hi = v; tab = t_; } else lo = v; }
     tab = tab ?? runV(hi); tab[WN] = 1; tab.v = hi;
-    WARP.set(key, tab);
+    WARP.set(key, tab); WARPS.set(gk, tab);
     return tab;
   };
   const warp = (i, u) => { const tab = warpOf(i), x = clamp(u) * WN, k = Math.min(WN - 1, Math.floor(x)); return tab[k] + (tab[k + 1] - tab[k]) * (x - k); };
