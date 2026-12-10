@@ -8,7 +8,7 @@
 // Local helpers (lib gaps): probe (head / hand logs), homeOf (R2), a home-frame identity camera for the thief inside the moor plate.
 import { LK, moodFor, resetIds, camBeats, toScreen, place } from "../../../../tools/svg2d/lib/legend-glory-sets.mjs";
 import { settle, settleSide } from "../../../../tools/svg2d/lib/legend-glory-sets.mjs";
-import { HOUSE } from "../../../../tools/svg2d/lib/legend-glory-sets-house.mjs";
+import { HOUSE, barPose } from "../../../../tools/svg2d/lib/legend-glory-sets-house.mjs";
 import { moor } from "../../../../tools/svg2d/lib/legend-glory-sets-out.mjs";
 import { makeStock, drawStock, resetIds as stockReset } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
@@ -42,7 +42,7 @@ const fireAt = (t) => lerp(0.85, 0.45, E((t - 48.50) / 0.4));
 
 // ------------------------------------------------------------------------------------------------ shot 17
 const KH = 520;   // girl home k (screen k = 520 * 2.12 = 1102: R14 eye ECU)
-const CAM17Y = 540 - 103;   // spec y 540 lowered 103 home px (= ~222 screen px at z 2.12-2.2): director note (stock girl sits ~90 px higher than the spec assumed) + measured so the eye row lands y 1560-1610 (spec CHECK), mouth below 1940
+const CAM17Y = 540 - 103 + 116;   // spec y 540 lowered 103 home px (= ~222 screen px at z 2.12-2.2): director note (stock girl sits ~90 px higher than the spec assumed) + FIX-1 (Sol 4): picture moved up ~250 px so mouth and chin show (eye row ~y 1340)
 function draw17(t, x) {
   const th = moodFor("17").th;
   LK.mood(th);
@@ -83,7 +83,9 @@ function draw17bB(t, x) {
   const gs = play(1.2, G_REACH), gp0 = { ...gs.pose, expr: "wide" };
   const at0 = { ...place(C, [540, 1700], 1, GK), yaw: gs.yaw, on: "floor" };
   const m0 = probe(girl, gp0, at0).hands.map((h) => h.grip).filter(Boolean).sort((a, b) => Math.abs(b[0] - at0.x) - Math.abs(a[0] - at0.x))[0];
-  const gAt = { ...at0, x: at0.x + (toScreen(C, [MIT[0], 0])[0] - m0[0]) };
+  // FIX-1 (Sol 14): the mitten rides the MOVING leaf edge (XF = 848 - 616 cos phi, +30 cos phi onto the leaf) and ends at DOOR_X0 + 30; the body glides with it
+  const phi = open * 78 * Math.PI / 180, mx = 848 - 616 * Math.cos(phi) + 30 * Math.cos(phi);
+  const gAt = { ...at0, x: at0.x + (toScreen(C, [mx, 0])[0] - m0[0]) };
   const head = probe(girl, gp0, gAt).head;
   x.face(head[0], head[1], 0.5 * gAt.k);
   logSurface({ id: "floor", a: [0, toScreen(C, [0, 1700])[1]], b: [1080, toScreen(C, [0, 1700])[1]] });
@@ -94,7 +96,13 @@ function draw17bC(t) {
   const C = { z: 2.4, x: 904, y: 986 };
   const bar = 0.5 + 0.5 * E((t - 48.65) / 0.15), bounce = t >= 48.80 && t < 48.90 ? 4 : 0, dust = t >= 48.80 ? 1 : 0;
   const S = HOUSE.door(LK, C, { bar, bounce, dust, light: { door: 1, fire: fireAt(t) }, t });
-  return S.back + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(173);
+  // FIX-1 (Sol 14): her held reach (tc 1.2) rides the falling bar: mitten on the bar 650 px from the pivot; body off frame (k 497, held pose), glides with the bar
+  const bp = barPose(bar, bounce), a = bp.deg * Math.PI / 180, pt = [S.A.pivot[0] + 650 * Math.cos(a), S.A.pivot[1] - 650 * Math.sin(a)];
+  const gs = play(1.2, G_REACH), gp0 = { ...gs.pose, expr: "wide" };
+  const at0 = { ...place(C, [540, 1700], 1, GK), yaw: gs.yaw, on: "floor" };
+  const m0 = probe(girl, gp0, at0).hands.map((h) => h.grip).filter(Boolean).sort((p, q) => Math.abs(q[0] - at0.x) - Math.abs(p[0] - at0.x))[0], tg = toScreen(C, pt);
+  const gAt = { ...at0, x: at0.x + (tg[0] - m0[0]), y: at0.y + (tg[1] - m0[1]) };
+  return S.back + S.mid + drawStock(girl, gp0, gAt) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(173);
 }
 const draw17b = (t, x) => (t < 47.40 ? draw17bA(t) : t < 48.65 ? draw17bB(t, x) : draw17bC(t));
 
