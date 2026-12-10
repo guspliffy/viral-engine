@@ -190,3 +190,150 @@ export function rug(c, st = {}) {
   }
   return o + `<path d="${smooth(ellPts(m, 0, 0, rx, ry, 26, 77, 0.03))}" fill="none" stroke="${col("ink")}" stroke-width="${n(inkW(s0))}" opacity="0.8"/>`;
 }
+
+// =========================================================================================================================================
+// T-B2a: HEARTH (breast, lintel, mantel + dogs, crane + pot, kettle, bellows, hob + the cat's rag, fire), DRESSER (+ plates, mugs, mat), BEAM HERBS + ham bag
+// Everything is plan cm; faces are real boxes (depth culled, fire lit), small things are camera-facing billboards in cm (u right, v up).
+// =========================================================================================================================================
+export const JUG_AT = [24, 215, 90];   // plan point (x, y, h) of the white crocheted mat; B3's jug stands here (bay under the lowest shelf: h 90..116)
+export const HEARTH = { breast: { x0: 430, x1: 480, y0: 120, y1: 300, h: 225 }, open: { y0: 150, y1: 260, h: 100 }, slab: { x0: 395, x1: 480, y0: 140, y1: 280, h: 6 },
+  hob: { x0: 400, x1: 430, y0: 262, y1: 300, h: 42 }, mantel: { x0: 418, x1: 434, y0: 116, y1: 304, h0: 126, h1: 132 }, potAt: [458, 205, 25], kettleAt: [420, 250, 6], bellowsAt: [430, 135, 90] };
+export const DRESSER = { x0: 0, x1: 45, y0: 150, y1: 280, baseH: 85, topH: 90, rackD: 25, shelves: [116, 143, 169], capH: 200 };
+
+const bb = (c, P) => ({ m: board(c, P), s: c.project(P).s });
+const part = (c, P, uv, fill, seed, o = {}) => { const b = bb(c, P); return shape(uv.map((p) => b.m(p[0], p[1])), fill, dark(fill, 0.3), seed, { amp: clamp(b.s * 0.2, 0.4, 1.8), ink: inkW(b.s), ...o }); };
+const mirror = (half) => [...half, ...half.slice().reverse().map(([u, v]) => [-u, v])];
+const stk = (c, P, uvs, color, w, a = 1, extra = "") => { const b = bb(c, P); return line(uvs.map((p) => b.m(p[0], p[1])), color, Math.max(0.8, w * b.s), a).replace("/>", ` ${extra}/>`); };
+const stk3 = (c, pts, color, w, a = 1) => line(pts.map((p) => P2(c, p)), color, Math.max(0.8, w * c.project(mid3(pts)).s), a);
+const dot = (c, P, u, v, r, color, a = 1) => { const b = bb(c, P), p = b.m(u, v); return `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(Math.max(0.8, r * b.s))}" fill="${color}" opacity="${a}"/>`; };
+const tf = (key, st, P, nrm) => tint(key, lightT(st, P, nrm));
+const ringD = (m, cx, cy, rx, ry, N, seed, amp) => smooth(ellPts(m, cx, cy, rx, ry, N, seed, amp));
+const GLOW = [[44, 34, 0.2], [28, 22, 0.22], [14, 12, 0.25]];
+
+// ---- Staffordshire dog, seated, faces +u * dir (white with a rust ear, or rust with a white ear)
+function dog(c, P, dir, white, seed, st) {
+  const F = (uv) => uv.map(([u, v]) => [u * dir, v]), body = F([[-6, 0], [7, 0], [7.5, 4], [5.5, 8], [6, 13], [5.5, 18], [7.5, 20], [9.5, 19], [10.5, 21.5], [8.5, 23.5], [5, 25], [2, 24.5], [0, 22], [-1, 16], [-3.5, 11], [-6.5, 6]]);
+  const base = tf(white ? "plateW" : "quilt1", st, P), ear = tf(white ? "quilt1" : "plateW", st, P), gilt = mix(col("dresserT"), col("flameCore"), 0.45);
+  return part(c, P, body, base, seed, { smooth: true }) + part(c, P, F([[1.5, 24.5], [-0.8, 21], [0.4, 15.5], [3.2, 19.5], [3.2, 24]]), ear, seed + 2, { smooth: true, np: 0 })
+    + dot(c, P, 5.8 * dir, 22.6, 0.55, col("ink")) + dot(c, P, 10 * dir, 21.4, 0.5, col("ink")) + stk(c, P, F([[0.5, 17.5], [3.5, 17], [6.2, 18]]), gilt, 0.45) + stk(c, P, F([[2, 3], [4, 8], [3.5, 12]]), dark(base, 0.4), 0.3, 0.6);
+}
+
+export function hearth(c, t = 0, st = {}) {
+  st = { amb: 0.14, lit: 1, ...st }; const fl = clamp(st.fire ?? 1, 0, 1), H = HEARTH, B = H.breast, O = H.open, ft = st.frontT ?? 0.3 + 0.1 * fl, mt = st.mantelT ?? ft + 0.08;
+  const sootAt = (u, v) => { const du = Math.max(0, (O.y0 - B.y0) - u, u - (O.y1 - B.y0)), dv = Math.max(0, v - O.h); return clamp(0.18 + 0.62 * Math.exp(-Math.hypot(du, dv) / 55), 0, 0.9); };
+  const stoneD = (soot, row) => (m, W, Hh, x) => stones(m, W, Hh, x, soot, row);
+  // slab + breast (full block; the opening is painted over it) + hob seat
+  let o = drawFaces(c, [...boxAt(H.slab.x0, H.slab.y0, 0, H.slab.x1, H.slab.y1, H.slab.h, "flag", { seed: 31, mX: { t: ft }, mY: { t: ft }, pY: { t: ft }, top: { d: grain(6, 0.3) } }),
+    ...boxAt(B.x0, B.y0, 0, B.x1, B.y1, B.h, "rubble", { seed: 32, mX: { d: stoneD(sootAt, 17), t: ft }, mY: { d: stoneD(() => 0.4, 17), t: ft }, pY: { d: stoneD(() => 0.4, 17), t: ft } })], st);
+  // the opening: back, two cheeks, soot ceiling, glow from the fire
+  const glow = (m, uu, vv, a) => GLOW.map(([rx, ry, al], i) => `<path d="${ringD(m, uu, vv, rx, ry, 14, 50 + i, 0.06)}" fill="${col("glowFire")}" opacity="${n(al * fl * a)}"/>`).join("");
+  const inner = (pts, cen, sd, d) => drawFace(c, mkFace(pts, cen, { key: "soot", seed: sd, d }), st);
+  o += inner([[480, O.y0, 0], [480, O.y1, 0], [480, O.y1, O.h], [480, O.y0, O.h]], [530, 205, 50], 40, (m, W, Hh, x) => stones(m, W, Hh, x, () => 0.85, 14) + glow(m, FIRE_AT[1] - O.y0, 26, 1));
+  o += inner([[430, O.y0, 0], [480, O.y0, 0], [480, O.y0, O.h], [430, O.y0, O.h]], [455, 100, 50], 41, (m, W, Hh, x) => stones(m, W, Hh, x, () => 0.8, 14));
+  o += inner([[480, O.y1, 0], [430, O.y1, 0], [430, O.y1, O.h], [480, O.y1, O.h]], [455, 310, 50], 42, (m, W, Hh, x) => stones(m, W, Hh, x, () => 0.8, 14));
+  o += inner([[430, O.y0, O.h], [480, O.y0, O.h], [480, O.y1, O.h], [430, O.y1, O.h]], [455, 205, 200], 43, null);
+  // fire: ash bed, embers, logs, glow, tongues behind the pot
+  const fp = c.project(FIRE_AT), k = fp.s, m0 = frame(c, [460, 205, 6.3], [1, 0, 0], [0, 1, 0]);
+  o += `<path d="${ringD(m0, 0, 0, 19, 24, 16, 60, 0.08)}" fill="${mix(col("soot"), col("shawl"), 0.35)}" opacity="0.9"/><path d="${ringD(m0, 0, 0, 12, 16, 14, 61, 0.12)}" fill="${col("ember")}" opacity="${n(0.5 + 0.45 * fl)}"/>`;
+  o += stk3(c, [[447, 194, 12], [470, 215, 16]], mix(col("beam"), col("crack"), 0.5), 6) + stk3(c, [[449, 217, 13], [472, 197, 15]], mix(col("beam"), col("crack"), 0.4), 5.4)
+    + stk3(c, [[462, 205, 14.5], [470, 215, 16]], col("ember"), 3.2, 0.7 * fl) + stk3(c, [[463, 206, 14.5], [472, 197, 15]], col("ember"), 2.8, 0.7 * fl);
+  o += [78, 54, 36].map((r, i) => `<circle cx="${n(fp.x)}" cy="${n(fp.y - 14 * k)}" r="${n(r * k)}" fill="${col("glowFire")}" opacity="${n([0.06, 0.08, 0.11][i] * fl)}"/>`).join("");
+  o += fireTongues(LK, fp.x, fp.y, 38 * k, t, fl, 3);
+  // crane (post on the N jamb, arm, chain) + the pot
+  const PA = H.potAt, iron = tf("iron", st, PA), hi = mix(col("iron"), col("flameCore"), 0.3);
+  o += stk3(c, [[440, 153, 4], [440, 153, 97]], iron, 2.6) + stk3(c, [[440, 153, 52], [447, 176, 91]], iron, 1.4) + stk3(c, [[440, 153, 93], [458, 205, 91]], iron, 2.2) + stk3(c, [[440, 153, 95], [458, 205, 93]], hi, 0.5, 0.5);
+  o += stk(c, PA, [[0, 66], [0, 41]], iron, 0.9, 1, `stroke-dasharray="${n(2.6 * c.project(PA).s)} ${n(1.1 * c.project(PA).s)}"`);
+  const cp = camPos(c), dist = Math.hypot(cp[0] - PA[0], cp[1] - PA[1]) || 1, ry = 12.5 * clamp((cp[2] - 55) / dist, 0.05, 0.75), pb = bb(c, PA);
+  o += part(c, PA, mirror([[9, 0], [13, 6], [15, 14], [14, 24], [12.5, 30]]), tf("iron", st, PA), 70, { smooth: true, ink: inkW(pb.s) * 1.2 });
+  o += `<path d="${ringD(pb.m, 0, 30, 12.5, ry, 14, 71, 0.02)}" fill="${col("crack")}" stroke="${col("ink")}" stroke-width="${n(inkW(pb.s))}"/>` + stk(c, PA, [[-9, 22], [-11.5, 14], [-10, 7]], hi, 0.9, 0.55) + stk(c, PA, [[-12.5, 30], [-9, 38], [0, 42], [9, 38], [12.5, 30]], iron, 0.7);
+  o += fireTongues(LK, c.project([448, 208, 16]).x, c.project([448, 208, 16]).y, 20 * c.project([448, 208, 16]).s, t + 0.6, fl * 0.7, 7);
+  // lintel + mantel, then the mantel things
+  const M0 = H.mantel;
+  o += drawFaces(c, [...boxAt(422, 142, 100, 434, 268, 114, "beam", { seed: 33, keyT: "beamT", mX: { d: grain(7, 0.4), t: ft }, mY: { t: ft }, pY: { t: ft } }),
+    ...boxAt(M0.x0, M0.y0, M0.h0, M0.x1, M0.y1, M0.h1, "beam", { seed: 34, keyT: "beamT", mX: { d: grain(5, 0.35), t: mt }, mY: { t: mt }, pY: { t: mt } })], st);
+  const dirY = Math.cos(yawOf(c)) >= 0 ? 1 : -1, mh = M0.h1, mx = 426;
+  o += dog(c, [mx, 150, mh], dirY, true, 80, { ...st, light: [458, 205, 60] }) + dog(c, [mx, 270, mh], -dirY, false, 84, { ...st, light: [458, 205, 60] });
+  o += drawFaces(c, boxAt(421, 188, mh, 431, 206, mh + 6.5, "dresser", { seed: 36, keyT: "dresserT", mX: { t: mt }, mY: { t: mt }, pY: { t: mt }, top: { t: mt + 0.1 } }), st);
+  const J = [mx, 232, mh], jp = bb(c, J), jarC = tf("shawl", st, J);
+  for (let i = 0; i < 4; i++) o += stk(c, J, [[(i - 1.5) * 0.9, 9], [(i - 1.5) * 1.5 + jit(90 + i, 0.5), 17 + (i % 2) * 2.5]], i % 2 ? tf("plankT", st, J) : tf("plank", st, J), 0.5) + dot(c, J, (i - 1.5) * 1.5, 17.5 + (i % 2) * 2.5, 0.4, col("flameCore"), 0.7);
+  o += part(c, J, [[-3.5, 0], [3.5, 0], [4.3, 6], [3.8, 10], [-3.8, 10], [-4.3, 6]], jarC, 91, { smooth: true }) + stk(c, J, [[-3.9, 7], [0, 7.6], [3.9, 7]], mix(col("dresserT"), col("flameCore"), 0.4), 0.5);
+  // kettle on the slab (420, 250)
+  const KA = H.kettleAt, kc = tf("iron", st, KA);
+  o += part(c, KA, [[-8, 0], [8, 0], [10, 5], [9, 11], [5, 14], [-5, 14], [-9, 11], [-10, 5]], kc, 100, { smooth: true }) + part(c, KA, [[8, 9], [13, 12.5], [16, 17], [14.5, 17.5], [10.5, 14]], kc, 101, { np: 0 }) + part(c, KA, [[-3, 14], [3, 14], [2.4, 16.4], [-2.4, 16.4]], kc, 102, { np: 0 })
+    + dot(c, KA, 0, 17.2, 1.1, kc) + stk(c, KA, [[-8, 12], [-6, 21], [0, 24.5], [6, 21], [8, 12]], iron, 0.55) + stk(c, KA, [[-6.5, 3], [-7.4, 8], [-5, 12]], hi, 0.6, 0.5);
+  // bellows hanging on a nail (430, 135, 90): handle at the nail, nozzle down
+  const BA = H.bellowsAt, wood = tf("plank", st, BA), leat = mix(tf("dresser", st, BA), col("crack"), 0.2);
+  o += part(c, BA, [[-1.4, 0], [1.4, 0], [1.9, -5.5], [-1.9, -5.5]], wood, 110, { np: 0 }) + part(c, BA, [[-2, -5], [2, -5], [8, -12], [9, -22], [3, -30], [-3, -30], [-9, -22], [-8, -12]], leat, 111, { smooth: true })
+    + part(c, BA, [[-6.8, -10], [6.8, -10], [8, -21], [3, -28], [-3, -28], [-8, -21]], tf("plankT", st, BA), 112, { smooth: true }) + part(c, BA, [[-0.9, -29], [0.9, -29], [0.4, -38], [-0.4, -38]], iron, 113, { np: 0 })
+    + dot(c, BA, 0, -1.4, 0.9, iron) + dot(c, BA, -4.5, -14, 0.45, iron) + dot(c, BA, 4.5, -14, 0.45, iron) + stk(c, BA, [[-5, -16], [0, -22], [5, -16]], dark(wood, 0.45), 0.35, 0.7);
+  // hob seat (the cat's spot) + the rag
+  const Hb = H.hob;
+  o += drawFaces(c, boxAt(Hb.x0, Hb.y0, 0, Hb.x1, Hb.y1, Hb.h, "rubble", { seed: 37, mX: { d: stoneD(() => 0.35, 14), t: ft + 0.1 }, mY: { d: stoneD(() => 0.35, 14), t: ft + 0.1 }, top: { d: grain(3, 0.25) } }), st);
+  const mr = frame(c, [Hb.x0, Hb.y0, Hb.h + 0.25], [1, 0, 0], [0, 1, 0]), RP = [Hb.x0 + 15, Hb.y0 + 19, Hb.h], rag = tf("quilt3", st, RP, [0, 0, 1]), rs = c.project(RP).s;
+  o += shape([[5, 6], [14, 4.5], [24, 7], [26, 18], [24, 31], [14, 33], [6, 30], [3.5, 18]].map((p) => mr(p[0], p[1])), rag, dark(rag, 0.3), 120, { smooth: true, amp: clamp(rs * 0.2, 0.4, 1.6), ink: inkW(rs), np: 3 });
+  o += `<path d="${ringD(mr, 15, 18, 6, 9, 12, 121, 0.1)}" fill="${dark(rag, 0.35)}" opacity="0.3"/>` + line([[8, 14], [14, 12.5], [23, 15]].map((p) => mr(p[0], p[1])), dark(rag, 0.45), Math.max(0.8, rs * 0.3), 0.6) + line([[8, 25], [15, 27], [22, 24.5]].map((p) => mr(p[0], p[1])), mix(rag, col("flameCore"), 0.25), Math.max(0.8, rs * 0.3), 0.5);
+  return o;
+}
+
+// ---- dresser: W wall x 0..45, y 150..280. base (2 panelled doors + knobs), top board, open rack with 3 shelves (underside h 116 / 143 / 169), plates, mugs, the mat
+function plate(c, st, x, y, h0, r, seed) {
+  const lean = 0.17, ey = [-lean, 0, Math.sqrt(1 - lean * lean)], m = frame(c, [x, y, h0], [0, 1, 0], ey), P = [x - lean * r, y, h0 + r], s = c.project(P).s, t = lightT(st, P, [0.985, 0, 0.17]), w = tint("plateW", t), bl = tint("plateB", t);
+  const ring = (f, wd, a) => `<path d="${ringD(m, 0, r, r * f, r * f, 16, seed + 5, 0.015)}" fill="none" stroke="${bl}" stroke-width="${n(Math.max(0.8, wd * s))}" opacity="${a}"/>`;
+  return shape(ellPts(m, 0, r, r, r, 16, seed, 0.02), w, dark(w, 0.22), seed, { smooth: true, amp: clamp(s * 0.15, 0.4, 1.4), ink: inkW(s), np: 2 }) + ring(0.84, 1.4, 0.9) + ring(0.62, 0.55, 0.7)
+    + `<path d="${ringD(m, 0, r, r * 0.3, r * 0.24, 8, seed + 9, 0.25)}" fill="${bl}" opacity="0.55"/>` + [0, 1, 2].map((i) => line([m(-r * 0.4, r + (i - 1) * 3.2), m(0, r + (i - 1) * 3.2 + jit(seed + i, 1)), m(r * 0.4, r + (i - 1) * 3.2)], bl, Math.max(0.7, 0.35 * s), 0.6)).join("");
+}
+function mug(c, st, P, kind, seed) {
+  const col2 = [["plateW", 0], ["plateB", 0], ["dresserT", 0], ["jugBand", 0]][kind % 4][0], f = tf(col2, st, P, [1, 0, 0]), hk = tf("iron", st, P);
+  return stk(c, P, [[4.2, 1.2], [4.2, -2.2]], hk, 0.45) + stk(c, P, [[3.2, -2.2], [6, -3], [6.2, -6], [3.4, -7]], dark(f, 0.15), 0.8) + part(c, P, [[-3.3, -1.2], [3.3, -1.2], [3.7, -8.4], [-3.7, -8.4]], f, seed, { np: 2 })
+    + stk(c, P, [[-3.4, -2.6], [0, -3], [3.4, -2.6]], kind % 2 ? tf("plateW", st, P) : tf("plateB", st, P), 0.5, 0.85) + dot(c, P, 0, -1.2, 0.2, col("crack"), 0);
+}
+export function dresser(c, st = {}) {
+  st = { amb: 0.12, lit: 1, reach: 200, ...st }; const S = DRESSER.shelves, Dz = DRESSER;
+  const doors = (m, W, Hh, x) => {
+    let s = "";
+    for (const [a, b] of [[3, 63], [67, 127]]) {
+      s += `<path d="${D([m(a, 3), m(b, 3), m(b, Hh - 3), m(a, Hh - 3)])}" fill="${mix(x.fill, col("dresserT"), 0.12)}" stroke="${dark(x.fill, 0.5)}" stroke-width="${n(Math.max(0.8, x.s * 0.35))}"/>`;
+      s += `<path d="${D([m(a + 8, 11), m(b - 8, 11), m(b - 8, Hh - 11), m(a + 8, Hh - 11)])}" fill="${dark(x.fill, 0.12)}" stroke="${dark(x.fill, 0.55)}" stroke-width="${n(Math.max(0.8, x.s * 0.4))}"/>`;
+    }
+    for (const u of [59, 71]) { const p = m(u, 44); s += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(Math.max(1.3, x.s * 1.6))}" fill="${mix(col("dresserT"), col("flameCore"), 0.45)}" stroke="${col("ink")}" stroke-width="0.8"/>`; }
+    return s + grain(6, 0.25)(m, W, Hh, x);
+  };
+  let o = drawFaces(c, [...boxAt(Dz.x0, Dz.y0, 0, Dz.x1, Dz.y1, Dz.baseH, "dresser", { seed: 51, keyT: "dresserT", pX: { d: doors } }), ...boxAt(0, 148, Dz.baseH, 48, 282, Dz.topH, "dresser", { seed: 52, keyT: "dresserT", top: { d: grain(7, 0.3) } }),
+    ...boxAt(0, 150, 90, 3, 280, 200, "dresser", { seed: 53, t: 0.14 }), ...S.flatMap((h, i) => boxAt(0, 150, h, 25, 280, h + 3, "dresser", { seed: 54 + i, keyT: "dresserT" }))], st);
+  // the mat the jug stands on
+  const [jx, jy, jh] = JUG_AT, mm = frame(c, [jx, jy, jh + 0.2], [1, 0, 0], [0, 1, 0]), ms = c.project(JUG_AT).s, mc = tf("plateW", st, JUG_AT, [0, 0, 1]);
+  o += shape(Array.from({ length: 42 }, (_, i) => { const a = i / 42 * 6.2832, r = 10 + 1.1 * Math.cos(a * 14); return mm(Math.cos(a) * r, Math.sin(a) * r); }), mc, dark(mc, 0.2), 60, { raw: true, ink: Math.max(0.8, ms * 0.3), np: 2 })
+    + [7.5, 4.8, 2.2].map((r, i) => `<path d="${ringD(mm, 0, 0, r, r, 14, 61 + i, 0.03)}" fill="none" stroke="${dark(mc, 0.35)}" stroke-width="${n(Math.max(0.7, ms * 0.3))}" stroke-dasharray="${n(ms * 1.2)} ${n(ms * 0.7)}" opacity="0.7"/>`).join("");
+  // plates: 3 rails x 5, leaning on the back board
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) o += plate(c, st, 21, 156 + (i + 0.5) * 23.6, S[r] + 3, 11.4, 200 + r * 10 + i);
+  o += drawFaces(c, [...boxAt(0, 150, 90, 25, 156, 200, "dresser", { seed: 60, keyT: "dresserT" }), ...boxAt(0, 274, 90, 25, 280, 200, "dresser", { seed: 61, keyT: "dresserT" }), ...boxAt(0, 146, 197, 28, 284, Dz.capH + 2, "dresser", { seed: 62, keyT: "dresserT", pX: { d: grain(3, 0.3) } })], st);
+  // 6 mugs on hooks under the top shelf
+  for (let i = 0; i < 6; i++) o += mug(c, st, [23, 158 + i * 22.5, S[2] - 1.5], i, 300 + i);
+  return o;
+}
+
+// ---- herbs on the summer beam (E-W at y 200, underside h 193) at x 120 / 200 and the ham bag at x 160; sway <= 1.6 deg around the hanging point
+const sway = (t, seed) => 1.6 * Math.sin(t * 1.1 + seed * 2.1);
+export function beamHerbs(c, t = 0, st = {}) {
+  st = { amb: 0.12, lit: 1, reach: 200, ...st }; let o = "";
+  const bundle = (x, seed, L, N, lav) => {
+    const P = [x, 200, 193], b = bb(c, P), p0 = b.m(0, 0), tie = -6, g = [col("herb"), mix(col("herb"), col("boneT"), 0.4), dark(col("herb"), 0.35), lav ? mix(col("quilt3"), col("shawl"), 0.5) : mix(col("herb"), col("quilt2"), 0.3)];
+    let s = stk(c, P, [[0, 0], [0, tie]], tf("plank", st, P), 0.35) + dot(c, P, 0, 0, 0.6, col("iron"));
+    for (let i = 0; i < N; i++) {
+      const a = (i / (N - 1) - 0.5) * 1.15 + jit(seed + i, 0.12), Lb = L * (0.72 + 0.28 * hash(seed + i * 3)), w = 1.1 + hash(seed + i * 7) * 1.1, d = [Math.sin(a), -Math.cos(a)], pp = [Math.cos(a), Math.sin(a)], at = (f, side) => [pp[0] * side * w * Math.sin(f * 3.14), tie + 0];
+      const pt = (f, side) => [d[0] * Lb * f + pp[0] * side * w * Math.sin(f * 3.14) * 0.9, tie + d[1] * Lb * f + pp[1] * side * w * Math.sin(f * 3.14) * 0.9], fill = tint("herb", lightT(st, P)), fc = mix(fill, g[Math.floor(hash(seed + i * 11) * 4)], 0.55);
+      s += `<path d="${smooth([pt(0, 0), pt(0.5, 1), pt(1, 0), pt(0.5, -1)].map((q) => b.m(q[0], q[1])), 0.45)}" fill="${fc}" stroke="${dark(fc, 0.5)}" stroke-width="${n(Math.max(0.5, b.s * 0.14))}"/>`;
+    }
+    for (let i = 0; i < 4; i++) s += dot(c, P, jit(seed + i * 5, L * 0.28), tie - L * (0.6 + 0.4 * hash(seed + i)), 0.7, col(i % 2 ? "quilt2" : "boneT"), 0.85);
+    s += `<path d="${D([b.m(-1.7, tie + 0.8), b.m(1.7, tie + 0.8), b.m(1.5, tie - 1.4), b.m(-1.5, tie - 1.4)])}" fill="${tf("plank", st, P)}" stroke="${col("ink")}" stroke-width="0.8"/>`;
+    return `<g transform="rotate(${n(sway(t, seed))} ${n(p0[0])} ${n(p0[1])})">${s}</g>`;
+  };
+  o += bundle(112, 3, 30, 15, false) + bundle(128, 8, 26, 13, true) + bundle(200, 5, 32, 16, false);
+  // ham bag on a cord (x 160): muslin teardrop, seam, wrinkles, a ham ghost inside
+  const HP = [160, 200, 193], hb = bb(c, HP), hp0 = hb.m(0, 0), mus = mix(tf("bone", st, HP), col("shawl"), 0.3);
+  const bag = shape([[-0.8, -18], [0.8, -18], [7, -24], [9, -33], [7, -44], [3, -50], [-3, -50], [-7, -44], [-9, -33], [-7, -24]].map((p) => hb.m(p[0], p[1])), mus, dark(mus, 0.22), 400, { smooth: true, amp: clamp(hb.s * 0.2, 0.4, 1.6), ink: inkW(hb.s), np: 3,
+    in: `<path d="${ringD(hb.m, 0, -36, 6.5, 10, 12, 401, 0.08)}" fill="${col("quilt1")}" opacity="0.2"/>` + [[-3, -26, -4, -38, -2.5, -47], [3, -27, 4.5, -38, 2.5, -47]].map((q) => `<path d="M${hb.m(q[0], q[1]).map(n)} Q${hb.m(q[2], q[3]).map(n)} ${hb.m(q[4], q[5]).map(n)}" fill="none" stroke="${dark(mus, 0.4)}" stroke-width="${n(Math.max(0.7, hb.s * 0.2))}" opacity="0.5"/>`).join("") });
+  o += `<g transform="rotate(${n(sway(t, 12))} ${n(hp0[0])} ${n(hp0[1])})">` + stk(c, HP, [[0, 0], [0, -18]], tf("plank", st, HP), 0.4) + dot(c, HP, 0, 0, 0.6, col("iron")) + bag + part(c, HP, [[-1.5, -50], [1.5, -50], [2.2, -55], [-2.2, -55]], dark(col("quilt1"), 0.3), 402, { np: 0 })
+    + stk(c, HP, [[0, -20.5], [0, -17]], dark(mus, 0.5), 1.3) + stk(c, HP, [[-3, -29], [0, -28.4], [3, -29]], dark(mus, 0.45), 0.25, 0.7, `stroke-dasharray="${n(hb.s * 0.8)} ${n(hb.s * 0.5)}"`) + `</g>`;
+  return o;
+}
