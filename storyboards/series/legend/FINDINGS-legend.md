@@ -34,3 +34,6 @@
 - X12a: legend.mjs `clamp(u)` is 1-arg (0..1): a 3-arg clamp(v,a,b) imported from it silently returns 0..1. Furniture libs and sets.mjs now use a local 3-arg clamp. Slice builders: never import clamp from legend.mjs for ranges.
 - The Read tool caches by path: write each preview to a new filename.
 - X9 cling: headDown 1.3, elbow pole [0.7,-0.8,0.2]; both hands always grip the tread-6 lip (`release: true` = old let-go). drawCling fixEye lowers the outer lid corner 0.1 hh (stock slope read as a scowl). Stock brows hide under a same-colour fringe. Mittens rest on the lip, no true wrap.
+- X10 people: ONE resetIds per sheet document (per-cell resets collide on clipPath ids). The nightshirt is not editable in stock: repaint skirtPts with an arm mask. Trim width clamp 3-6 px. Tom close-up sleeves still read a bit like flaps.
+- Fable face fix: the face is drawn OVER Tom's pool (pool under it turned the sockets olive). face-board `proof` mode writes out/rawhead/creature/face-beats.jpg + face-f0-t2.jpg.
+- Board core storyboards/series/legend/rawhead/board.mjs: kit x.talk(id,t) is word-driven (legend-rawhead-talk.mjs) and logged per frame (probe().talks) for the mouth check.
