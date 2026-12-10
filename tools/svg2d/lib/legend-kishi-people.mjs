@@ -2,12 +2,16 @@
 //   import * as KP from "./legend-kishi-people.mjs";   const g = KP.girl(), s = KP.sister(), n = KP.grandma();   // makeStock persons
 //   draw with drawStock(person, pose, at) + actor(person).walk() / play() from folklore/stock unchanged. Owners: "girl" | "sister" | "grandma"
 //   (pass { owner } to rename). All three are barefoot except grandma's shoe tips (stock shoe #5a3d2e): shoe = skin, shoeS / sole = skinS.
+//   Girl story marks (key look, FABLE-CHECK 9): KP.girl({ wrap: "on" | "lifted" | "torn", beads: "worn" | "none" }) sets the start state; the board
+//   switches per frame with pose.wrap / pose.beads (drawStock(g, { ...pose, wrap: "torn", beads: "none" }, at)). wrap = the hip tail of the sash
+//   (teal 0.34 x 1.7 hh from the left-hip knot; lifted = 20 deg out; torn = a 0.2 stub with 3 jagged points); beads = 13 on a string at the neck base.
+//   Sash teal #216b6c, no gold tails (headwrap = her only gold), cream skirt band with teal diamonds. The design look has none of these.
 //   KP.girl({ look: "key" | "design" })  key (default) = the key image I1: gold headwrap (scarf), white blouse, teal skirt, gold sash;
 //                                         design = DESIGN table 3: bun, long gold dress, wine sash.
-//   KP.sister()  = child, round head, braids, toothgap, nightshirt, teal top, accent gold.   KP.grandma() = elder, round, scarf, lines, blanket, indigo.
+//   KP.sister()  = child, round head, braids, toothgap, nightshirt, mustard tunic #e0a436 / #b47f26, accent + 0.08 hem band #b5432e.   KP.grandma() = elder, round, scarf, lines, blanket, indigo.
 //   KP.SKIN = { girl, sister, grandma } -> { skin, skinS, nose } for a prop or a set that must match.
 // Colour keys added to the stock (draw.mjs faceSvg): nose (nose line, default #c48a74), blush (cheek, default #f08a96 at 45 %, a given key at 40 %).
-// Not built here: the trim band (DESIGN 2.9) and the girl's red-white bead collar of the key image (a shared pattern / a prop).
+// The props builder draws the loose rolling beads (legend-kishi-props.mjs).
 import { makeStock } from "./folklore/stock/stock.mjs";
 
 export const SKIN = {
@@ -23,7 +27,7 @@ export function girl(o = {}) {
   const common = { ...bare(S), blush: BLUSH, mouth: MOUTH, hair: "#1a1420", hairS: "#100c16", sheen: "#3d3350" };
   const colours = design
     ? { ...common, main: "#e0a436", mainS: "#b47f26", sash: "#b5432e", sashS: "#8a3220" }
-    : { ...common, main: "#2f8f8a", mainS: "#216b6c", blouse: "#f4f2ec", blouseS: "#d6d0c4", sash: "#e0a436", sashS: "#b47f26", scarf: "#e0a436", scarfS: "#b47f26" };
+    : { ...common, main: "#2f8f8a", mainS: "#216b6c", blouse: "#f4f2ec", blouseS: "#d6d0c4", sash: "#216b6c", sashS: "#18504f", noTails: "1", skirtBand: "#e8dcc0", bandMark: "#216b6c", cream: "#e8dcc0", wrap: o.wrap ?? "on", beads: o.beads ?? "worn", scarf: "#e0a436", scarfS: "#b47f26" };
   return makeStock("woman", { owner: o.owner ?? "girl", head: "heart", hair: design ? "bun" : "scarf", face: "mark", garment: design ? "dress" : "blouse",
     palette: "teal", colours: { ...colours, ...(o.colours ?? {}) } });
 }
@@ -31,7 +35,7 @@ export function girl(o = {}) {
 export function sister(o = {}) {
   const S = SKIN.sister;
   return makeStock("child", { owner: o.owner ?? "sister", head: "round", hair: "braids", face: "toothgap", garment: "nightshirt", palette: "teal",
-    colours: { ...bare(S), blush: BLUSH, mouth: MOUTH, hair: "#1a1420", hairS: "#100c16", sheen: "#3d3350", top: "#2f8f8a", topS: "#216b6c", accent: "#f2a93b", ...(o.colours ?? {}) } });
+    colours: { ...bare(S), blush: BLUSH, mouth: MOUTH, hair: "#1a1420", hairS: "#100c16", sheen: "#3d3350", top: "#e0a436", topS: "#b47f26", accent: "#b5432e", hemBand: "#b5432e", ...(o.colours ?? {}) } });
 }
 
 export function grandma(o = {}) {
