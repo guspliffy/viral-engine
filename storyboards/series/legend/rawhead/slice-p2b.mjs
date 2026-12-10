@@ -27,9 +27,10 @@ const hold = (Y) => ({ name: "kneelhold", dur: 5, at: () => { const s = KN.at(KN
 const screenYaw = (c, worldYaw) => 180 - (worldYaw - c.v.yaw);
 
 // the three views: 13a (close two-shot), 13b (on her face), 14 (bedSide push + drift C x +10)
-const CAM_13A = (u) => RS.cam("bedSide", u, { C: [275, 350, 85], push: [2000, 2080], drift: null });
-const CAM_13B = (u) => RS.cam("bedSide", u, { C: [275, 350, 85], push: [2600, 2680], drift: null });
-const CAM_14 = (u) => RS.cam("bedSide", u, { push: [1500, 1580], drift: [10, 0, 0] });
+const PP = JSON.parse(process.env.P2B_PP || "[[790,1140],[988,1283],[640,1060]]");   // principal point per view (frames the faces where the spec says)
+const CAM_13A = (u) => RS.cam("bedSide", u, { C: [275, 350, 85], push: [2000, 2080], drift: null, cx: PP[0][0], cy: PP[0][1] });
+const CAM_13B = (u) => RS.cam("bedSide", u, { C: [275, 350, 85], push: [2600, 2680], drift: null, cx: PP[1][0], cy: PP[1][1] });
+const CAM_14 = (u) => RS.cam("bedSide", u, { push: [1500, 1580], drift: [10, 0, 0], cx: PP[2][0], cy: PP[2][1] });
 const sub = (t) => (t < T13B ? "a" : t < T14 ? "b" : "c");
 const CAMS = { a: [CAM_13A, T13, T13B], b: [CAM_13B, T13B, T14], c: [CAM_14, T14, T_END] };
 const camOf = (t) => { const [f, a, b] = CAMS[sub(t)]; return f(cl((t - a) / (b - a))); };
@@ -41,8 +42,7 @@ function handOff(t) {
   let x = 0, z = 0;
   if (t < 43.55) {
     const r = ease((t - 41.8) / 0.3), amp = 4 * (1 - ease((t - 43.1) / 0.45));
-    x = t < 41.8 ? S0 : lerp(S0 * (1 - r) * (1 - ease((t - 41.8) / 0.3)), amp * Math.sin(2 * Math.PI * 0.4 * (t - 41.8)), r);
-    if (t >= 41.8) x = lerp(S0, 0, 0) * 0 + (S0 * (1 - r) + amp * Math.sin(2 * Math.PI * 0.4 * (t - 41.8)) * r);
+    x = t < 41.8 ? S0 : S0 * (1 - r) + amp * Math.sin(2 * Math.PI * 0.4 * (t - 41.8)) * r;
   } else {
     x = 0.3 * Math.sin(2 * Math.PI * 0.25 * (t - 43.55));
     x += 5 * ease((t - 46.9) / 0.5) - 3 * ease((t - 47.5) / 0.45);
