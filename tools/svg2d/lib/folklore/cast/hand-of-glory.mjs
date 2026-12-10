@@ -108,7 +108,7 @@ function tubePts(dg, s0, s1, cap = true, uL = 1, uR = -1) {
 }
 const BACK = [[-0.1, 0.07], [-0.087, 0.16], [-0.147, 0.22], [-0.158, 0.3], [-0.198, 0.385], [-0.14, 0.412], [-0.095, 0.408], [-0.05, 0.438], [0, 0.43], [0.045, 0.45], [0.09, 0.434], [0.135, 0.44], [0.182, 0.405],
   [0.168, 0.3], [0.15, 0.22], [0.087, 0.16], [0.1, 0.07]];
-const WEB = [[0.13, 0.17], [0.2, 0.2], [0.28, 0.3], [0.2, 0.345], [0.175, 0.4], [0.12, 0.36]];
+const WEB = [[0.085, 0.13], [0.15, 0.155], [0.205, 0.185], [0.25, 0.25], [0.215, 0.31], [0.185, 0.4], [0.1, 0.36], [0.07, 0.2]];   // thenar mound + the web to the index
 
 // ---------------------------------------------------------------- fire: what each state does at frame fr of the state, frame f of the clip
 function fireState(fire, fr, t, seed) {
@@ -214,19 +214,19 @@ export function handOfGlory(o = {}) {
   const view = table ? "palm" : (o.view ?? "back"), m = view === "back" ? -1 : 1, palm = view === "palm", lvl = o.detail ?? (L >= 650 ? 3 : L >= 300 ? 2 : 1);
   const F = fireState(fire, fr, t, seed), lim = state === "held" ? 20 : F.lit && !F.out ? 35 : 180, rot = clamp(o.rot ?? 0, -lim, lim), cr = Math.cos(rot * D2R), sr = Math.sin(rot * D2R);
   const S = table
-    ? ([lx, ly]) => { const al = ly <= 0.44 ? ly : 0.44 + (ly - 0.44) * 0.82, lift = ly <= 0.4 ? 0 : 0.07 * ((ly - 0.4) / 0.44) ** 2; return [x + dir * al * L, y + dir * lx * 0.55 * L - lift * L]; }
+    ? ([lx, ly]) => { const al = ly <= 0.44 ? ly : 0.44 + (ly - 0.44) * (0.92 - 0.5 * (ly - 0.44)), lift = ly <= 0.4 ? 0 : 0.085 * ((ly - 0.4) / 0.44) ** 2; return [x + dir * al * L, y + dir * lx * 0.55 * L - lift * L]; }
     : ([lx, ly]) => { const px = m * lx * L, py = -ly * L; return [x + px * cr - py * sr, y + px * sr + py * cr]; };
   const Sm = (pts) => pts.map(S), iw = clamp(0.012 * L, 2, 9), pw = Math.max(1.5, 0.006 * L), lineCol = mix(C.leatherS, INK, 0.35), id = `${o.id ?? "hg"}${Math.round(x)}_${Math.round(y)}_${Math.round(L)}`;
   const awakeSide = (o.awake ?? -1) * m * (table ? 0 : 1) >= 0 ? 1 : -1, dg = DIGITS.map((d) => digit(d, d.name === "thumb" ? F.jerk * awakeSide : 0)), fingers = dg.slice(0, 4), thumb = dg[4];
   const lv = F.level, litA = F.lit ? clamp(F.out ? lv : Math.max(lv, 0.0)) : 0;
 
   // ---- leather: one silhouette (all inks, then all fills), tone and pattern clipped inside it and shifted off the rim colour
-  const parts = [smooth(Sm(BACK), true, null, 0.45), smooth(Sm(WEB)), ...dg.map((d) => smooth(Sm(tubePts(d, d.def.name === "thumb" ? -0.07 : -0.05, d.len))))];
+  const parts = [smooth(Sm(BACK), true, null, 0.45), smooth(Sm(WEB)), ...dg.map((d) => smooth(Sm(tubePts(d, d.def.name === "thumb" ? -0.02 : -0.05, d.len))))];
   let inner = parts.map((d) => fillP(d, C.leather)).join("");
   const poly = (pts, col, op) => fillP(smooth(Sm(pts)), col, op);
   if (!palm) inner += poly([[-0.22, 0.05], [0.22, 0.05], [0.2, 0.275], [0.1, 0.3], [0.01, 0.27], [-0.08, 0.305], [-0.2, 0.28]], C.leatherS);
   else inner += poly([[-0.08, 0.2], [0.03, 0.18], [0.1, 0.27], [0.06, 0.36], [-0.06, 0.37], [-0.12, 0.29]], C.leatherS) + poly([[-0.22, 0.05], [0.22, 0.05], [0.2, 0.15], [-0.2, 0.15]], C.leatherS);
-  inner += poly(tubePts(thumb, -0.05, thumb.len, true, -0.25, -1), C.leatherS);   // the thumb's under side
+  inner += poly(tubePts(thumb, -0.02, thumb.len, true, -0.25, -1), C.leatherS);   // the thumb's under side
   if (litA < 1) for (const d of fingers) inner += poly(tubePts(d, 0, d.len, true, m > 0 ? -0.35 : 1, m > 0 ? -1 : 0.35), C.leatherS, 1 - litA);   // unlit: stock shade band, screen right
   for (const d of dg) d.cum.slice(0, -1).forEach((sj) => { inner += stroke(`M${pt(S(d.side(sj - 0.026, 0.8)))} Q${pt(S(d.at(sj - 0.04)))} ${pt(S(d.side(sj - 0.026, -0.8)))}`, C.leatherS, Math.max(1.5, 0.013 * L)); });   // shade under each knob
   if (litA > 0.02) {   // its own fire is above it: hard light patch on the upper 35 % of each digit and on the knuckle row
@@ -234,8 +234,8 @@ export function handOfGlory(o = {}) {
     if (!palm) for (const d of fingers) { const c = S(d.at(0.004)); inner += `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(0.03 * L)}" ry="${n(0.02 * L)}" fill="${C.lit}" opacity="${n(litA * 100) / 100}"/>`; }
   }
   if (!palm && lvl >= 2) {   // 4 tendon ridges (light wedges) + 3 shade hollows between the knuckles + 9 scallop cracks in 3 rows
-    const tc = mix(C.leather, C.lit, lerp(0.55, 1, litA));
-    for (const d of fingers) { const kx = d.def.kn[0], ky = d.def.kn[1] - 0.035; inner += poly([[kx * 0.2 - 0.004, 0.17], [kx * 0.2 + 0.004, 0.17], [kx + 0.011, ky], [kx - 0.011, ky]], tc); }
+    const tc = mix(C.leather, C.lit, lerp(0.4, 0.62, litA));
+    for (const d of fingers) { const kx = d.def.kn[0], ky = d.def.kn[1] - 0.035; inner += poly([[kx * 0.38 - 0.002, 0.175], [kx * 0.38 + 0.002, 0.175], [kx + 0.007, ky], [kx - 0.007, ky]], tc); }
     for (let i = 0; i < 3; i++) { const a = fingers[i].def.kn, b = fingers[i + 1].def.kn, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2 - 0.045; inner += poly([[cx, cy + 0.035], [cx + 0.014, cy], [cx * 0.75, cy - 0.06], [cx - 0.014, cy]], C.leatherS); }
     for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) { const cx = (i - 1) * 0.062 + (r % 2 ? 0.03 : 0) - 0.012, cy = 0.185 + r * 0.03; inner += stroke(`M${pt(S([cx - 0.022, cy + 0.012]))} Q${pt(S([cx, cy - 0.016]))} ${pt(S([cx + 0.022, cy + 0.012]))}`, lineCol, pw); }
   }
@@ -264,16 +264,16 @@ export function handOfGlory(o = {}) {
   // wicks: a stub on every tip (thumb: 0.04, bent 20 outward); the flame roots 0.01 below the wick top
   const wickTop = dg.map((d) => { const th = d.def.name === "thumb", a = d.at(d.len - 0.004), q = d.dir(d.len), h = th ? 0.04 : 0.025, bx = th ? Math.sin(20 * D2R) : 0, e = [a[0] + (q[0] * Math.cos(bx) + q[1] * bx) * h, a[1] + (q[1] * Math.cos(bx) - q[0] * bx) * h]; back += stroke(`M${pt(S(a))} L${pt(S(e))}`, C.char, Math.max(2, 0.012 * L)); return S(e); });
   // tallow: bead lines down from each burning tip (2-3 a finger, seeded 0.05-0.16; medium: 1) + ONE long drip to the back of the hand (y 0.30)
-  const matte = F.lit && !F.out ? 0 : 0.3, tal = mix(C.tallow, C.leather, matte), talS = mix(C.tallowS, C.leather, matte), tw = Math.max(1.5, 0.012 * L);
-  const drip = (pts, w = tw) => { const sp = Sm(pts), e = sp.at(-1); return stroke(smooth(sp, false), talS, w + Math.max(1, 0.004 * L)) + stroke(smooth(sp, false), tal, w) + dot(e, w * 0.95, talS) + dot([e[0] - w * 0.1, e[1] - w * 0.15], w * 0.72, tal); };
+  const matte = F.lit && !F.out ? 0 : 0.45, tal = mix(C.tallow, C.leather, matte), talS = mix(C.tallowS, C.leather, matte), tw = Math.max(1.5, 0.012 * L);
+  const drip = (pts, w = tw) => { const sp = Sm(pts), e = sp.at(-1); return (lvl >= 2 ? stroke(smooth(sp, false), talS, w + Math.max(1, 0.004 * L)) : "") + stroke(smooth(sp, false), tal, w) + dot(e, w * 0.95, talS) + dot([e[0] - w * 0.1, e[1] - w * 0.15], w * 0.72, tal); };
   let dripEnd = null;
   fingers.forEach((d, i) => {
-    back += dot(S(d.at(d.len - 0.012)), 0.019 * L, tal, 1, 0.011 * L);
-    const cnt = lvl >= 2 ? 2 + (hash(seed, i, 11) > 0.5 ? 1 : 0) : 1;
-    for (let j = 0; j < cnt; j++) { const len = j === 0 && i === 1 ? 0 : 0.05 + 0.11 * hash(seed, i, 20 + j), u = [0.55, -0.6, 0.05][j] * (i % 2 ? -1 : 1); if (!len) continue;
-      const pts = Array.from({ length: 5 }, (_, q) => d.side(d.len - 0.012 - (len * q) / 4, u * (1 - 0.15 * Math.sin(q * 1.7 + i)))); back += drip(pts); if (i === 3 && j === 0) dripEnd = S(pts.at(-1)); }
+    back += dot(S(d.at(d.len - 0.003)), 0.015 * L, tal, 1, 0.008 * L);
+    const cnt = palm ? 1 : lvl >= 2 ? 2 + (hash(seed, i, 11) > 0.5 ? 1 : 0) : 1;
+    for (let j = 0; j < cnt; j++) { const len = j === 0 && i === 1 && !palm ? 0 : palm ? 0.05 : j === 2 ? 0.05 : 0.05 + 0.11 * hash(seed, i, 20 + j), u = [0.82, -0.85, 0.2][j] * (i % 2 ? -1 : 1); if (!len) continue;
+      const pts = Array.from({ length: 5 }, (_, q) => d.side(d.len - 0.006 - (len * q) / 4, u * (1 - 0.12 * Math.sin(q * 1.7 + i)))); back += drip(pts); if (i === 3 && j === 0) dripEnd = S(pts.at(-1)); }
   });
-  { const d = fingers[1], pts = [0, 0.2, 0.4, 0.6, 0.8, 1].map((q) => d.side(d.len - 0.012 - d.len * q, 0.35 + 0.2 * Math.sin(q * 5))); pts.push([0.062, 0.38], [0.05, 0.34], [0.058, 0.3]); back += drip(pts, tw * (lvl >= 2 ? 1.1 : 1)); }
+  if (!palm) { const d = fingers[1], pts = [0, 0.2, 0.4, 0.6, 0.8, 1].map((q) => d.side(d.len - 0.006 - d.len * q, 0.72 - 0.25 * q + 0.08 * Math.sin(q * 5))); pts.push([0.066, 0.385], [0.058, 0.34], [0.064, 0.3]); back += drip(pts, tw * 0.85); }
   if (F.out) {   // milk: 6 beads on the fingers + 1 white run down the back
     for (let i = 0; i < 6; i++) { const d = fingers[i % 4], c = S(d.side(d.len * (0.22 + 0.5 * hash(seed, i, 31)), 0.9 * (hash(seed, i, 32) - 0.5))); if (F.milk > i / 8) back += dot(c, 0.011 * L, C.milk, 1, 0.015 * L) + dot([c[0] + 0.003 * L, c[1] + 0.006 * L], 0.004 * L, C.smokeS); }
     const run = [[0.0, 0.42], [-0.012, 0.36], [0.004, 0.3], [-0.006, 0.24], [0.002, 0.2]].map((q, i, a) => [q[0], lerp(a[0][1], q[1], F.milk)]), sp = Sm(run);
@@ -282,12 +282,14 @@ export function handOfGlory(o = {}) {
   // ---- rag + rope (the cut end is never seen)
   const fray = [], ragCor = new Set();
   const ragL = [[-0.13, 0.1], [0, 0.108], [0.13, 0.1], [0.15, 0.0], [0.13, -0.1]];
-  for (let i = 0; i < 7; i++) { const fx = 0.112 - i * 0.0373; fray.push([fx, i === 3 ? -0.16 : -0.128 - 0.028 * hash(seed, i, 41)]); if (i < 6) fray.push([fx - 0.0186, -0.1 - 0.008 * hash(seed, i, 42)]); }
+  for (let i = 0; i < 7; i++) { const fx = 0.108 - i * 0.036 + 0.008 * (hash(seed, i, 40) - 0.5), wd = 0.006 + 0.007 * hash(seed, i, 43), by = () => -0.1 - 0.01 * hash(seed, i, 42 + fray.length);
+    fray.push([fx + wd, by()], [fx - 0.004 * (i % 2 ? 1 : -1), i === 3 ? -0.16 : -0.118 - 0.034 * hash(seed, i, 41)], [fx - wd, by()]); }
   const ragP = [...ragL, ...fray, [-0.13, -0.1], [-0.15, 0.0]]; fray.forEach((_, i) => ragCor.add(ragL.length + i)); ragCor.add(4); ragCor.add(ragL.length + fray.length);
   const ragD = smooth(Sm(ragP), true, ragCor, 0.4), rid = id + "r";
   let rag = fillP(ragD, C.rag) + poly([[0.07, 0.12], [0.17, 0.12], [0.17, -0.17], [0.05, -0.17], [0.085, -0.02]], C.ragS) + poly([[-0.17, -0.052], [0.17, -0.046], [0.17, -0.075], [-0.17, -0.08]], C.ragS);
   (lvl >= 2 ? [-0.1, -0.05, 0.015, 0.06] : [-0.07, 0.04]).forEach((y0, i) => { rag += stroke(`M${pt(S([-0.15, y0]))} Q${pt(S([0, y0 + 0.012 + 0.01 * (i % 2)]))} ${pt(S([0.15, y0 + 0.05]))}`, C.ragS, pw * 1.2); });
   if (lvl >= 2) for (let i = 0; i < 5; i++) rag += dot(S([-0.1 + 0.2 * hash(seed, i, 51), -0.085 + 0.17 * hash(seed, i, 52)]), (0.007 + 0.007 * hash(seed, i, 53)) * L, C.stain);
+  if (lvl >= 2) for (let i = 0; i < 3; i++) { const fx = -0.09 + 0.085 * i + 0.02 * hash(seed, i, 45), a = S([fx, -0.1]), b = S([fx + 0.006, -0.118]), c = S([fx - 0.004, -0.138 - 0.012 * hash(seed, i, 46)]); back += stroke(`M${pt(a)} Q${pt(b)} ${pt(c)}`, C.ragS, pw * 1.3); }
   back += stroke(ragD, INK, 2 * iw) + `<clipPath id="${rid}"><path d="${ragD}"/></clipPath><g clip-path="url(#${rid})">${rag}</g>`;
   const rw2 = 0.022 * L, ri = lvl >= 2 ? iw * 0.7 : 1;
   for (const yc of [-0.03, 0, 0.03]) { const a = S([-0.156, yc + 0.012]), c = S([0, yc - 0.012]), b = S([0.156, yc + 0.008]), dd = `M${pt(a)} Q${pt(c)} ${pt(b)}`;
@@ -298,7 +300,7 @@ export function handOfGlory(o = {}) {
       back += stroke(dd, INK, 0.018 * L + 2 * ri) + stroke(dd, C.rope, 0.018 * L);
       for (const a of [-0.5, 0, 0.5]) back += stroke(`M${pt(e)} L${pt([e[0] + (out[0] * 0.012 + a * 0.02) * L, e[1] + 0.028 * L * (1 - Math.abs(a) * 0.3)])}`, a ? C.ropeS : C.rope, Math.max(1.2, 0.007 * L)); }
     const kd = smooth([[-0.03, -0.01], [-0.012, -0.038], [0.02, -0.034], [0.034, 0], [0.016, 0.036], [-0.02, 0.032]].map((q) => [K[0] + q[0] * L, K[1] + q[1] * L]));
-    back += stroke(kd, INK, 2 * ri) + fillP(kd, C.rope) + stroke(`M${pt([K[0] - 0.016 * L, K[1] - 0.012 * L])} L${pt([K[0] + 0.014 * L, K[1] + 0.016 * L])}`, C.ropeS, pw); }
+    back += stroke(kd, INK, 2 * ri) + fillP(kd, C.rope) + stroke(`M${pt([K[0] - 0.02 * L, K[1] + 0.004 * L])} Q${pt([K[0] - 0.004 * L, K[1] - 0.03 * L])} ${pt([K[0] + 0.004 * L, K[1]])} Q${pt([K[0] + 0.012 * L, K[1] + 0.03 * L])} ${pt([K[0] + 0.024 * L, K[1] - 0.002 * L])}`, C.ropeS, pw * 1.4); }
 
   // ---- fire (no ink): halos, flames or the comb, sparks, smoke, embers
   const big = L < 250 ? 1.25 : 1, h0 = 0.16 * L * big, w0 = 0.07 * L * big, up = (p, d) => [p[0], p[1] - d];
