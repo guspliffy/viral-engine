@@ -33,6 +33,9 @@ const beats = (x) => (BEATS && BEATS_T === x.T ? BEATS : (BEATS_T = x.T, BEATS =
 function probe(fn) { const prev = globalThis.__HEADLOG; globalThis.__HEADLOG = []; fn(); const h = globalThis.__HEADLOG; globalThis.__HEADLOG = prev; return h; }
 const headOf = (heads, owner) => heads.find((h) => h.owner === owner);
 
+// the stock run clip travels its pelvis forward inside the pose (root z, hh): cancel it, the plan path / the tracking camera moves her (spec: s.x is not used)
+const travelPx = (s, k) => { const Y = s.yaw * PI / 180, r = s.pose.root ?? [0, 0, 0]; return (r[0] * Math.cos(Y) + r[2] * Math.sin(Y)) * k; };
+
 // the frame: mood first, set, `people(S)` (svg between S.back and S.mid), light, grade
 function frame(x, t, n, view, spots, people) {
   resetIds(); LK.resetIds(); KP.resetIds();
@@ -42,24 +45,26 @@ function frame(x, t, n, view, spots, people) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 4
-// the shot 3 arm: root left edge at 0.70, wrist (230, 1250) scale 1.25 at the shot 3 end; here scaled about (540, 960) by the pull F / 1500
-const ARM3 = { x: 230, y: 1250, scale: 1.25 };
+// the shot 3 arm AS p1a BUILT IT (DEPARTURE from the spec's wrist (230, 1250) scale 1.25, whose fingers cover her eye): root left edge 0.70, wrist (60, 1280), scale 0.7 at the shot 3 end;
+// here scaled about (540, 960) by the pull F / 1500 (it stays the same hand's width from her cheek)
+const ARM3 = { x: 60, y: 1280, scale: 0.7 };
 function draw4(t, x) {
   const u = x.u, view = KW.viewAt(t, beats(x)), f = view.F / 1500;
   return frame(x, t, 4, view, null, (S) => {
-    const a = S.at.girl1, gk = a.k;
+    const a = S.at.face, gk = a.k;   // spec: face3 (540, 1129 -> 1084), k 533 -> 391: the girl's head centre sits ON the anchor (shift measured from a probe draw)
     // acting: still stand at yaw 0 (breath + blink, tc = t + 2.2); lips part 6.35-6.80 (silent); eyes slide right 6.80; first turn stage 7.45-7.85
     let pose, yaw = 0;
     if (t < 7.45) { const s = play(t + 2.2, G_STAND); pose = s.pose; }
     else { const s = play(0.5 + (t - 7.45) * 1.25, G_TURN); pose = s.pose; yaw = s.yaw; }   // clip time 0.5 = front, 1.0 = the 3/4 stage end (0.4 s of picture time)
     const talk = t >= 6.35 && t < 6.80, look = 0.7 * smooth((t - 6.80) / 0.1);
     pose = { ...pose, expr: { state: "fear", look, ...(talk ? { talk: 0.25 } : {}) } };
-    const at = { x: a.x, y: a.y, k: gk, yaw, on: "floor" };
+    const at0 = { x: a.x, y: a.y, k: gk, yaw, on: "floor" }, h0 = headOf(probe(() => drawLayered(girl, pose, at0)), "girl").head;
+    const at = { ...at0, x: at0.x + (a.x - h0[0]), y: at0.y + (a.y - h0[1]) };
     const gh = headOf(probe(() => drawLayered(girl, pose, at)), "girl");
     x.face(gh.head[0], gh.head[1], 60);
     const p = drawLayered(girl, pose, at);
-    // candy bag on the strap below her chin (shot 3 place: chin + 1.05 hh), the prop k = girl k / 25.5
-    const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 0.52 * gk + 1.05 * gk, gk / 25.5, { state: "strap" }, t);
+    // candy bag on the strap exactly as p1a shot 3 (head centre + 0.10 hh across, + 1.05 hh down; n 9), the prop k = girl k / 25.5
+    const bag = KP.prop("candyBag", gh.head[0] + 0.10 * gk, gh.head[1] + 1.05 * gk, gk / 25.5, { state: "strap", n: 9 }, t);
     // the mitten arm, held still at the same world place: wrist about (540, 960) scaled by f, hand scaled by f
     const wx = 540 + (ARM3.x - 540) * f, wy = 960 + (ARM3.y - 960) * f;
     const arm = attachedArm({ root: { edge: "left", at: 0.70 }, hand: { x: wx, y: wy }, scale: ARM3.scale * f, pose: "open", sleeve: KC.COL.coat, skin: KC.COL.skin, cuff: true, owner: "woman" });
@@ -82,10 +87,10 @@ function draw5(t, x) {
     const w = clamp((t - T5RUN) / (9.35 - T5RUN)), px = lerp(P5[0][0], P5[1][0], w), py = lerp(P5[0][1], P5[1][1], w);
     const q = S.cam.project([px, py, 0]), k = 25.5 * q.s, s = play(t - T5RUN, G_RUN4);
     if (q.x + 1.3 * k > 0 && q.x - 1.3 * k < 1080) {
-      const at = { x: q.x, y: q.y, k, yaw: s.yaw, on: "floor" };
+      const at = { x: q.x - travelPx(s, k), y: q.y, k, yaw: s.yaw, on: "floor" };
       const gh = headOf(probe(() => drawLayered(girl, s.pose, at)), "girl");
       x.face(gh.head[0], gh.head[1], 40);
-      const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 0.52 * k + 1.05 * k, k / 25.5, { state: "strap", rot: 8 * Math.sin(2 * PI * (t - T5RUN) / 0.733) }, t);
+      const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 1.05 * k, k / 25.5, { state: "strap", n: 9, rot: 8 * Math.sin(2 * PI * (t - T5RUN) / 0.733) }, t);
       out += drawLayered(girl, s.pose, at) + bag;
     }
     return out;
@@ -100,10 +105,10 @@ function draw6(t, x) {
     // glance back after the far snip: head yaw -40 for 8 f from 11.65 (2 f in, 4 f hold, 2 f out), then ahead
     const g = smooth((t - 11.65) / (2 / 30)) * (1 - smooth((t - 11.65 - 6 / 30) / (2 / 30)));
     const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) - 40 * g } };
-    const at = { x: a.x, y: a.y, k, yaw: s.yaw, on: "floor" };
+    const at = { x: a.x - travelPx(s, k), y: a.y, k, yaw: s.yaw, on: "floor" };
     const gh = headOf(probe(() => drawLayered(girl, pose, at)), "girl");
     x.face(gh.head[0], gh.head[1], 60);
-    const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 0.52 * k + 1.05 * k, k / 25.5, { state: "strap", rot: 8 * Math.sin(2 * PI * (t - T5RUN) / 0.733) }, t);
+    const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 1.05 * k, k / 25.5, { state: "strap", n: 9, rot: 8 * Math.sin(2 * PI * (t - x.t0 + 1.6) / 0.733) }, t);
     return drawLayered(girl, pose, at) + bag;
   });
 }
