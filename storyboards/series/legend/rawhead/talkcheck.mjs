@@ -6,12 +6,14 @@ import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 const a = process.argv.slice(2), every = +(a[a.indexOf("--every") + 1] || 0.1) || 0.1;
 const B = await import(pathToFileURL(resolve("storyboards/series/legend/rawhead/board.mjs")).href);
-const OFF = {};   // e.g. { L19: "Tom's scream heard over Granny on the landing" }
+const OFF = {};   // whole lines off screen: { id: "why" }
+const OFF_SPAN = { L07: [[25.45, 26.0, "7b insert: Granny's voice over the single nail (cutaway)"]] };   // [t0, t1, why]
 let fails = 0, checked = 0;
 for (const id in B.SPEAKERS) {
   if (OFF[id]) { console.log(`SKIP ${id}: ${OFF[id]}`); continue; }
   const L = B.SPEAKERS[id];
   for (const [w0, w1] of L.w) for (let t = L.at + w0 + 0.02; t < L.at + w1 - 0.02; t += every) {
+    if ((OFF_SPAN[id] ?? []).some(([a, b]) => t >= a && t < b)) continue;
     const p = B.probe(t); checked++;
     if (!p.built) { console.log(`TODO ${id} t=${t.toFixed(2)} ${p.shot} (slice not built)`); break; }
     if (!p.talks.includes(id)) { fails++; console.log(`FAIL MOUTH_STATIC ${id} (${L.who}) t=${t.toFixed(2)} ${p.shot}: draw never calls x.talk("${id}", t)`); }

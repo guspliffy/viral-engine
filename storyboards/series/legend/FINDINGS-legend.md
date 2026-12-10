@@ -74,3 +74,4 @@
 - Pinch beat reaches whatever target.shard is. Door-plane screen line (two projected points) clips a billboard to the outside of the door. Camera edits must also map slice clip edges through cx/cy/F.
 - Arm "ankle" cams (yaw -105) see the arm plane edge-on (slivers): use yaw -55..-65 from C y ~170, C x 125 clears the newel post. RA.arm hold needs a side camera; clingDown pitch 50 shows the flight + Tom.
 - Stock mouth at talk 0 is still a smile (draw.mjs ~l.194): sadFace() regex on strokes #6a2a38 (mouth), #6b4a2e (brows). shawlStairs reads right from above (C 300,175,190, pitch 25).
+- RA.arm 'nail' returns a.nails = three screen tips (index [2]). Fire pool r 130/core 40/k 1.4 works as candle gold.

@@ -54,7 +54,7 @@ for (const sl of SLICES) { const f = `${DIR}/slice-${sl}.mjs`; if (!existsSync(f
 const drawShot = (fs, t, x) => { for (const f of fs) { const r = f(t, x); if (r) return r; } return ""; };
 const PARTOF = (n) => (n <= 10 ? 1 : n <= 20 ? 2 : 3);
 // sub-shot hard cuts inside one slice draw (from the slices; the checks must know every cut)
-export const SUBCUTS = { 4: [12.82], 5: [17.40], 6: [21.70], 10: [33.107], 11: [38.45], 13: [43.55], 15: [49.95], 22: [65.33], 23: [69.80], 24: [73.40, 75.05], 27: [82.40], 28: [85.85], 30: [91.45] };
+export const SUBCUTS = { 4: [12.82], 7: [25.45], 5: [17.40], 6: [21.70], 10: [33.107], 11: [38.45], 13: [43.55], 15: [49.95], 22: [65.33], 23: [69.80], 24: [73.40, 75.05], 27: [82.40], 28: [85.85], 30: [91.45] };
 const ALL = TIM.shots.flatMap((s) => {
   const id = "S" + String(s.shot).padStart(2, "0"), cuts = SUBCUTS[s.shot] ?? [];
   if (!cuts.length) return [{ id, n: s.shot, at: s.t0, end: s.t1, part: PARTOF(s.shot) }];
