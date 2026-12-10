@@ -261,9 +261,9 @@ function stairsSide(LK, C, o = {}) {
     // 20b: a hand-cut trapezoid climbs the stair wall (o.spread = height 0..1), crossed by 5 baluster shadows
     const u = clamp(o.spread ?? 1), ax = lerp(-100, 1450, u), top = (x) => nose(x) - 300 - 520 * (0.6 + 0.4 * u), bot = (x) => nose(x) - 20;
     const tz = [[-220, bot(-220)], [ax + 120, bot(ax + 120)], [ax - 60, top(ax - 60)], [-220, top(-220)]];
-    const id = `hstz${ID++}`;
-    light += `<clipPath id="${id}"><path d="${poly(tz)}"/></clipPath><path d="${poly(tz)}" fill="${g("glory")}" opacity="${n(0.22 * sp)}" style="mix-blend-mode:screen"/>`;
-    light += `<g clip-path="url(#${id})">` + Array.from({ length: 5 }, (_, i) => { const x = ax - 110 - i * 170, yb = bot(x), hh = 0.6 * (bot(x) - top(x)); return `<path d="${poly([[x - 12, yb], [x + 12, yb], [x + 12 + 60, yb - hh], [x - 12 + 60, yb - hh]])}" fill="${M.under}" opacity="0.25"/>`; }).join("") + `</g>`;   // 5 baluster shadows, alpha .25, 60 % of the trapezoid height
+    const id = `hstz${ID++}`;   // feathered: the trapezoid and its baluster shadows are blurred (no hard polygon edge), alpha halved (.22 -> .11)
+    light += `<filter id="${id}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="46"/></filter><filter id="${id}s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter><clipPath id="${id}"><path d="${poly(tz)}"/></clipPath><path d="${poly(tz)}" fill="${g("glory")}" opacity="${n(0.11 * sp)}" filter="url(#${id}f)" style="mix-blend-mode:screen"/>`;
+    light += `<g clip-path="url(#${id})"><g filter="url(#${id}s)" opacity="${n(sp)}">` + Array.from({ length: 5 }, (_, i) => { const x = ax - 110 - i * 170, yb = bot(x), hh = 0.6 * (bot(x) - top(x)); return `<path d="${poly([[x - 12, yb], [x + 12, yb], [x + 12 + 60, yb - hh], [x - 12 + 60, yb - hh]])}" fill="${M.under}" opacity="0.25"/>`; }).join("") + `</g></g>`;   // 5 baluster shadows, alpha .25, 60 % of the trapezoid height
   }
   const A = { tread: (i) => ({ x: stX0(i) + ST.run / 2, y: stY(i), x0: stX0(i), x1: stX0(i) + ST.run }), steps: ST.n, rail: railY, newel: [-145, 1700], landing: [1580, 440], floor: 1700, top: { x: 1580, y: 440 }, nose, wall: { x0: -1000, x1: 3000 }, s: 5, run: ST.run, rise: ST.rise, handAt };
   A.treads = Array.from({ length: ST.n }, (_, i) => [stX0(i + 1) + ST.run / 2, stY(i + 1)]);
@@ -351,7 +351,7 @@ function stairsDown(LK, C, o = {}) {
   if (fi > 0) light += lightBlobs(-60, 1000, [900, 570, 310], g("lampPool"), [0.1 * fi, 0.14 * fi, 0.2 * fi], sd(901), 1) + lightBlobs(-20, 1000, [380, 220, 110], g("lampPool"), [0.1 * fi, 0.14 * fi, 0.2 * fi], sd(902), 1);
   light += [[wx, 130, 70], [wx, 130, 190]].map(([a, b, c], i) => { const p = PJ(a, b, c); return lightBlobs(p[0], p[1], [150, 80], g("moonCut"), [0.1, 0.16], sd(907 + i), 1); }).join("");
   if (Lt.hand > 0) light += lightBlobs(380, 700, [1100], g("gloryRoot"), [0.06 * Lt.hand], sd(903), 1) + lightBlobs(380, 900, [900, 700], g("glory"), [0.08 * Lt.hand, 0.1 * Lt.hand], sd(904), 1);
-  if (Lt.spread > 0) { const u = clamp(Lt.spread); light += lightBlobs(150, 600, [600, 360], g("glory"), [0.12 * u, 0.18 * u], sd(905), 2.2) + lightBlobs(150, 600, [700], g("gloryRoot"), [0.06 * u], sd(906), 2.2); }
+  if (Lt.spread > 0) { const u = clamp(Lt.spread); light += lightBlobs(150, 600, [600, 360], g("glory"), [0.06 * u, 0.09 * u], sd(905), 2.2) + lightBlobs(150, 600, [700], g("gloryRoot"), [0.03 * u], sd(906), 2.2); }
   // anchors
   const sc = F3 / ((285 - CAMP[0]) * Math.cos(PITCH)), thief = PJ(330, 0, 410), girl = PJ(285, 113, 345);
   const A = { girlHead: girl, girlSeat: PJ(285, 38.5, 350), thief, thiefHead: PJ(330, 170, 410), fire: [FIRE[0], FIRE[1]], settle: { x0: PJ(sx0, 0, sz1)[0], seat: PJ(285, 38.5, 350) }, door: { a: PJ(wx, 0, 418), b: PJ(wx, 185, 330) }, table: PJ(507, 72, 130), mug: PJ(500, 72, 120), jug: PJ(505, 72, 90), bench: PJ(585, 60, 285), bar: { pivot: PJ(wx, 102, 425), hook: PJ(wx, 102, 321) }, window: [PJ(wx, 130, 70), PJ(wx, 130, 190)], s: sc, kChild: 29.6 * sc, kMan: 26.2 * (F3 / ((330 - CAMP[0]) * Math.cos(PITCH))), floorAtSettle: PJ(285, 0, 350)[1], cam: CAMP, f: F3 };

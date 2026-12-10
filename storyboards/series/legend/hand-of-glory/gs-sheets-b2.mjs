@@ -22,7 +22,7 @@ const CASES = [
   ["door-blows", "door", { bar: 0, jump: 5, dust: 0.6, light: { door: 1, fire: 0.45 } }, 0.7, cam(1.6, 540, 986)],
   ["door-dark", "door", { bar: 0, light: { dark: 1, fire: 0.15 } }, 0.5, cam(1, 700, 960)],
   ["stairsSide-hand", "stairsSide", { light: { hand: 1, fire: 0.35 }, shadow: { x: 540, y: 1330, h: 1250 } }, 0.75, cam(1, 700, 1150)],
-  ["stairsSide-spread", "stairsSide", { light: { spread: 1 }, spread: 0.7 }, 0.8, cam(1.2, 700, 900)],
+  ["stairsSide-spread", "stairsSide", { light: { spread: 1, fire: 0.35 }, spread: 0.7 }, 0.8, cam(1.2, 700, 900)],
   ["stairsSide-wide", "stairsSide", { light: { hand: 1, fire: 0.35 } }, 0.85, cam(0.62, 700, 1000)],
   ["stairsSide-top", "stairsSide", { light: { hand: 1 }, shadow: { x: 1210, y: 760, h: 1100 } }, 0.75, cam(1, 1250, 700)],
   ["stairsDown-spread", "stairsDown", { light: { fire: 0.85, spread: 1 } }, 0.7, cam(1, 540, 960)],
