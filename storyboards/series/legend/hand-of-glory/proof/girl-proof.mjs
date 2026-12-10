@@ -2,7 +2,7 @@
 //   Gates (board mode, no render):  node tools/svg2d/limbgate.mjs <this file>   armcheck / legcheck / facecheck <this file> --every 0.1
 //   Sheets (PNG, stills only):      node storyboards/series/legend/hand-of-glory/proof/girl-proof.mjs [tag]   -> girl-<sheet>-<tag>.png in this folder
 // The board: 5 face shots at k 520 (frame 0 size, head only on screen: yaw 0 then 35, the state's own params animated), then the actions the
-// story uses at k 120: sit, run, reach, turn, point, hideFace (stool for the sit). Sheets: faces front + 3/4, faces profile + back, eye close-ups,
+// story uses at k 88: sit, run, reach, turn, point, hideFace (stool for the sit). Sheets: faces front + 3/4, faces profile + back, eye close-ups,
 // feet, and one strip per action.
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -56,12 +56,12 @@ export function draw(t) {
   logSurface({ id: "floor", a: [0, FLOOR], b: [W, FLOOR] });
   let fig;
   if (sh.kind === "face") {
-    const k = 520, yaw = u < FACE_DUR / 2 ? 0 : 35, expr = STATES.find((s) => s[0] === sh.name)[1](u), p = A.rest(0.5).pose;
+    const k = 520, sm = Math.min(1, Math.max(0, (u - 1.0) / 1.2)), yaw = 35 * sm * sm * (3 - 2 * sm), expr = STATES.find((s) => s[0] === sh.name)[1](u), p = A.rest(0.5).pose;
     p.expr = expr; if (sh.name === "tremble") p.expr = { ...expr, t: u, tear: Math.max(0, u - 0.4) };
     // the head fills the frame: the floor is far below the frame, the head centre at y 640
     fig = centred(p, { x: 540, y: 3000, k, yaw, on: "floor" }, 540, 640);
   } else {
-    const k = 120, s = play(u, sh.clip);
+    const k = 88, s = play(u, sh.clip);
     fig = (sh.name === "sit" ? stool(k) : "") + drawStock(girl, s.pose, { x: 540 + s.x * k, y: FLOOR, k, yaw: s.yaw, on: "floor" });
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${BG}"/>${sh.kind === "act" ? floorLine : ""}${fig}</svg>`;
@@ -113,7 +113,7 @@ if (process.argv[1]?.endsWith("girl-proof.mjs")) {
   }
   // action strips: 8 frames each at k 120, two actions per sheet
   const strip = (a, n) => {
-    const clip = A[a](), cw = 190, k = 100, ch = 5.4 * k + 80; let g = "";
+    const clip = A[a](), cw = 230, k = 100, ch = 5.4 * k + 80; let g = "";
     for (let i = 0; i < n; i++) {
       const u = (i / (n - 1)) * clip.dur, s = play(u, clip), x = 540;
       g += `<svg x="${i * cw}" y="0" width="${cw}" height="${ch}" viewBox="${x - cw / 2} ${FLOOR - 5.4 * k - 10} ${cw} ${ch}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/><rect x="-99999" y="${FLOOR}" width="199999" height="999" fill="#3a2a30"/>${(a === "sit" ? stoolAt(540, k) : "")}${centred(s.pose, { x, y: FLOOR, k, yaw: s.yaw, on: "floor" }, x, null)}</svg>`;

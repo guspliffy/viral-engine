@@ -171,7 +171,7 @@ function girlFace(F, c, fb, ctx) {
   const frame = Math.floor((ex.t ?? 0) * 30 + 1e-6), burst = gs === "tremble" && frame % 16 < 8, jit = burst ? (hash(Math.floor(frame / 3)) < 0.5 ? -1 : 1) * 0.008 : 0;
   let out = "";
   const hd = smoothD(toScreen(F, headLocal(F)), true, 0.35), hid = uid("gh");   // masks and brows stay inside the head contour (profile: no square notch)
-  // brows (the stock brow is off): x spans like the stock brow, y per state (hh, + = down; in = inner end, out = outer end, by = brow height)
+  let br = "";   // brows (the stock brow is off): drawn last, over the eye masks; x spans like the stock brow, y per state (hh, + = down; in = inner end, out = outer end, by = brow height)
   for (const side of [-1, 1]) {
     const near = side === f, w = sp.eye[0] * (near || as < 0.02 ? 1 - 0.15 * as : 1 - 0.6 * as);
     if (!near && Math.abs(F.yaw) > 65) continue;
@@ -184,7 +184,7 @@ function girlFace(F, c, fb, ctx) {
     if (gs === "slit") { inD = -0.015; if (near) by -= 0.01; }
     const x0 = fb.fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), x1 = fb.fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), xm = fb.fx(side * 0.18);
     const b0 = F.p(x0, by + inD), b1 = F.p(x1, by + outD), bm = F.p(xm, by - 0.025 + (inD + outD) / 2);
-    out += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.browC ?? c.hair}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
+    br += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.browC ?? c.hair}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
   }
   // calm / talk / stern open eyes: the stock iris sits at the lid (whites below, reads "looking up"); hers sits mid-eye. lookUp, fear, scream stay stock
   if (!gs && !e.fear && !e.up) for (const q of fb.eyes) {
@@ -240,6 +240,7 @@ function girlFace(F, c, fb, ctx) {
       out += `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`;
     } else { const a = mk(-0.06, 0), b = mk(0.06, 0); out += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`; }
   }
+  out += br;
   return `<clipPath id="${hid}"><path d="${hd}"/></clipPath><g clip-path="url(#${hid})">${out}</g>`;
 }
 
