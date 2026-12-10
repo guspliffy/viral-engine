@@ -24,7 +24,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const girlL = preset("girl-school", { owner: "girl", cheek: "left" });
 const girl0 = preset("girl-school", { owner: "girl", cheek: "off" });
 const her = KC.kuchi();
-const RUN6 = actor(girlL, { dir: 1 }).run(6), RUN16 = actor(girl0, { dir: 1 }).run(16);
+const RUN6 = actor(girlL, { dir: 1 }).run(8), RUN16 = actor(girl0, { dir: 1 }).run(18);   // spec run(6) / run(16): those clips decelerate to a stop at tc 2.8 / turn at tc 7.7, inside the shot; 8 / 18 keep the stride to the end
 
 let LCACHE = null;
 const lightOf = (x) => (LCACHE ??= KW.light(x.T));
