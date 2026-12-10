@@ -77,7 +77,7 @@ function draw22(t, x) {
   // the girl: feet (7920,-200) at 46.60 -> (7640,230) at 48.40 (linear, continued), runs from the box door into the lane mouth
   const gu = (t - 46.60) / (48.40 - 46.60), gx = lerp(7920, 7640, gu), gy = lerp(-200, 230, gu);
   const gp = S.cam.project([gx, gy, 0]), gk = S.k(gx, gy);
-  if (t >= 46.60 && gk <= 60 && gp.x > -100 && gp.x < 1180 && gp.y > 0 && gp.y < 2000) {
+  if (t >= 46.60 && gk <= 66 && gp.x > -100 && gp.x < 1160 && gp.y > 0 && gp.y < 2000) {
     const g = play(t - 46.60 + 1.6, RUN6), pose = g.pose;
     const gat = { x: gp.x - (pose.root?.[2] ?? 0) * gk * Math.sin(g.yaw * Math.PI / 180), y: gp.y, k: gk, yaw: g.yaw, on: "floor" };
     const h = headOf("girl", () => drawLayered(girlL, pose, gat));
@@ -107,20 +107,23 @@ function draw23(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 24
+// PROVISIONAL (OPEN QUESTION to the director): in C-HANDS F 3120 (32 px/cm, 34 cm across) the candyRest points of candies 5-9 are 150-8000 px off frame, so the spec's
+// "road candies from candyRest" cannot be seen. These are in-frame screen px (index = candy number - 1) chosen only so the pinch hand has something to take; the director sets them.
+const ROAD24 = { 4: [200, 1150], 5: [330, 1250], 6: [700, 1450], 7: [230, 1050], 8: [880, 1600] };
 const POSE_NEAR = "pinch", SC = 1.6, ROOT_Y = -1500;
 const nearRoot = { x: 0.30 * 1080, y: ROOT_Y }, farRoot = { x: 0.85 * 1080, y: ROOT_Y };   // far-off body roots: the arm enters from the top edge and the hand keeps its size (an edge root clamps the hand to the arm length)
 function draw24(t, x) {
   const th = begin(24, t, x), L = lightOf(x);
   const view = KW.view("C-HANDS", { F: 3120 });
   const S = KB.box(null, t, { view, light: L, threat: th });
-  const palm = S.at.palm, cpx = (i) => { const q = candyAtPx(S, i); return { x: q.x, y: q.y, s: q.s }; };
+  const palm = S.at.palm, cpx = (i) => { const q = ROAD24[i]; return { x: q[0], y: q[1], s: 32 }; };
   // far (cup) arm: still, palm up
   const cupWrist = { x: 720, y: 700 };
   const farArm = attachedArm({ root: farRoot, hand: cupWrist, scale: SC, sleeve: KC.COL.coat, skin: KC.COL.skin, pose: "open", owner: "cup" });
   // where the palm centre is (hand frame: open palm ~ (0,-120) from the wrist along the arm)
   const ang = Math.atan2(cupWrist.x - farRoot.x, -(cupWrist.y - farRoot.y)), a = ang;
   const PC = { x: cupWrist.x + (0 * Math.cos(a) - -150 * Math.sin(a)) * SC, y: cupWrist.y + (0 * Math.sin(a) + -150 * Math.cos(a)) * SC };
-  const cupSpot = [[-55, 20], [20, -25], [60, 28]];
+  const cupSpot = [[-45, -5], [25, -40], [50, 15]];
   const ps = (S.cam.project([7450, 40, 2]).s);
   // candies' cycles: candy 5 (road index 4), 6 (5), 7 (6)
   const cyc = [{ k: 5, i: 4, c: CUP[4] }, { k: 6, i: 5, c: CUP[5] }, { k: 7, i: 6, c: CUP[6] }];
