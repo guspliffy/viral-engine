@@ -28,31 +28,27 @@ const fl = (A, o, x, from = 0) => { const clip = stairs(A, o), R = STAIR.rise / 
 add({ id: "n1.child.up.walk", ...fl(KIDR, { dir: "up", steps: 5 }, 200) });
 add({ id: "n1.child.up.run", ...fl(KIDR, { dir: "up", steps: 5, tempo: "run" }, 200) });
 add({ id: "n1.child.up.look", ...fl(KIDR, { dir: "up", steps: 5, look: "down" }, 200) });
-add({ id: "n1.child.down.walk", ...fl(KIDL, { dir: "down", steps: 5, from: 5 }, 800, 5) });
+// child DOWN is not in the film (director 10 Dec): the code path stays in stairs(), the board does not draw it
 add({ id: "n1.elder.up", ...fl(ELDR, { dir: "up", steps: 4, rail: "L" }, 200) });
 add({ id: "n1.elder.down", ...fl(ELDL, { dir: "down", steps: 4, from: 4, rail: "R" }, 800, 4) });
 
-// ---- N2 armTo: candle carry / high / forward on stand, walk, stairs
-const hostOf = { stand: (A) => A.stand(2.4), walk: (A) => A.walk(2), stairs: (A) => stairs(A, { dir: "up", steps: 4 }) };
+// ---- N2 armTo: candle carry / high / forward on stand, sit, kneel, stairs (+ run, child only); walk hosts are off the board (a walk turns front-on mid-clip)
+const hostOf = { stand: (A) => A.stand(2.4), sit: (A) => A.sit(4.2), kneel: (A) => A.kneel(3.6), stairs: (A) => stairs(A, { dir: "up", steps: 4 }), run: (A) => A.run(2) };
 for (const [kind, A, x] of [["child", KIDR, 330], ["elder", ELDR, 330]]) {
-  for (const host of ["stand", "walk", "stairs"]) for (const name of ["carry", "high", "forward"]) {
-    const h = hostOf[host](A), k = K[kind], y = FLOOR;
-    const clip = armTo(A, h, near(A), tgtOf(name), { pose: "hold", ramp: 0.6, place: place(A, host === "stairs" ? 200 : x, y) });
-    add({ id: `n2.${kind}.${host}.${name}`, A, k, x: host === "stairs" ? 200 : x, y, clip, st: host === "stairs" ? h : null });
+  for (const host of ["stand", "sit", "kneel", "stairs", ...(kind === "child" ? ["run"] : [])]) for (const name of ["carry", "high", "forward"]) {
+    const h = hostOf[host](A), k = K[kind], y = FLOOR, hx = host === "stairs" ? 200 : x;
+    const clip = armTo(A, h, near(A), tgtOf(name), { pose: "hold", ramp: 0.6, place: place(A, hx, y) });
+    add({ id: `n2.${kind}.${host}.${name}`, A, k, x: hx, y, clip, st: host === "stairs" ? h : null, sit: host === "sit" });
   }
-}
-{ // the pump of a run keeps 0.7 on the free arm
-  const h = KIDR.run(2), clip = armTo(KIDR, h, near(KIDR), PRESET.carry, { pose: "hold", ramp: 0.6, place: place(KIDR, 330, FLOOR) });
-  add({ id: "n2.child.run.carry", A: KIDR, k: 88, x: 330, y: FLOOR, clip });
 }
 { // shoulder hold on a turning child: the near hand on the far shoulder of a partner stood beside (target = its shoulder, fixed in the world)
   const h = KIDR.turn(), clip = armTo(KIDR, h, near(KIDR), (t, c) => c.add(c.sh, c.dirW([c.d * 0.2, 0.0, 0.0])), { pose: "hold", ramp: 0.6 });
   add({ id: "n2.child.turn.shoulder", A: KIDR, k: 88, x: 400, y: FLOOR, clip });
 }
-{ // hair stroke on a sitting elder (the hand strokes her own hair at the temple)
-  const h = ELDR.sit(4.2), neck = (c) => torso(c.s.pose, c.P).neck;
-  const clip = armTo(ELDR, h, near(ELDR), (t, c) => { const n = neck(c), w = 0.5 + 0.5 * Math.sin(t * 5); return c.add(n, c.dirW([c.d * (0.35 + 0.1 * w), 0.82 + 0.1 * w, 0.05])); }, { pose: "open", ramp: 0.4, vmax: 80 });
-  add({ id: "n2.elder.sit.hair", A: ELDR, k: 95, x: 400, y: FLOOR, clip, sit: true });
+{ // hair stroke from a KNEELING elder beside the bed: the hand strokes the sleeper's hair (a point forward of her, bed top just under it)
+  const h = ELDR.kneel(4.2);
+  const clip = armTo(ELDR, h, near(ELDR), (t, c) => { const w = 0.5 + 0.5 * Math.sin(t * 5); return c.add(c.sh, c.dirW([c.d * (0.55 * c.La + 0.12 * w), -0.5 + 0.05 * w, 0.05])); }, { pose: "open", ramp: 0.4, vmax: 80, place: place(ELDR, 330, FLOOR) });
+  add({ id: "n2.elder.kneel.hair", A: ELDR, k: 95, x: 330, y: FLOOR, clip, bed: true });
 }
 { // palm on a wall, kneeling child: the wall sits at the hand's reach (set from the clip's mid pose)
   const h = KIDR.kneel(3.6), tg = (t, c) => c.add(c.sh, c.dirW([c.d * 0.75 * c.La, -0.15, 0.05]));
@@ -91,6 +87,7 @@ export function draw(t) {
   }
   if (sh.sit) { const sw = sh.A.seatW(), cx = sh.x + sw[0] * k, top = FLOOR - sw[1] * k; g += `<rect x="${(cx - 0.55 * k).toFixed(1)}" y="${top.toFixed(1)}" width="${(1.1 * k).toFixed(1)}" height="${(FLOOR - top).toFixed(1)}" fill="#6a4128" stroke="${INK}" stroke-width="3"/>`; }
   if (sh.wall) { const hd = sh.clip.at(sh.clip.dur / 2).pose.hands[near(sh.A)].at, wx = project(hd, { x: sh.x, y: sh.y, k }, st.yaw)[0] + 0.15 * k * sh.A.dir; g += `<rect x="${(sh.A.dir > 0 ? wx : wx - 40).toFixed(1)}" y="${FLOOR - 700}" width="40" height="700" fill="#5a4a50" stroke="${INK}" stroke-width="3"/>`; }
+  if (sh.bed) { const hd = sh.clip.at(sh.clip.dur / 2).pose.hands[near(sh.A)].at, hp = project(hd, { x: sh.x, y: sh.y, k }, st.yaw), top = hp[1] + 0.18 * k, bx = hp[0] + 0.1 * k * sh.A.dir; g += `<rect x="${(bx - 1.3 * k).toFixed(1)}" y="${top.toFixed(1)}" width="${(2.6 * k).toFixed(1)}" height="${(FLOOR - top).toFixed(1)}" fill="#5a3a3a" stroke="${INK}" stroke-width="3"/><ellipse cx="${(bx + 0.5 * k * sh.A.dir).toFixed(1)}" cy="${(top - 0.12 * k).toFixed(1)}" rx="${(0.7 * k).toFixed(1)}" ry="${(0.16 * k).toFixed(1)}" fill="#cfc4b0" stroke="${INK}" stroke-width="3"/>`; }
   if (sh.cling) {
     const c = { x: sh.x, y: sh.y, k }, Rr = STAIR.rise / CM.child, run = STAIR.going / CM.child;
     for (let m = -3; m <= 3; m++) { const a = project([0, m * Rr, m * run], c, st.yaw), b = project([0, m * Rr, (m + 1) * run], c, st.yaw); g += `<polygon points="${a[0]},${a[1]} ${b[0]},${b[1]} ${b[0]},${H} ${a[0]},${H}" fill="#4a3426" stroke="${INK}" stroke-width="3"/>` + line(a, b, "#a07850", 6); }
