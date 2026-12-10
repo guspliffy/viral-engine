@@ -35,11 +35,15 @@ const frameStart = (x, t, num) => { resetIds(); LK.resetIds(); KP.resetIds(); co
 const frameEnd = (S, t, gap = "") => S.mid + S.front + gap + S.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
 const breathed = (p, m) => ({ ...p, breathAmp: (p.breathAmp ?? 0.05) * m, breathSh: (p.breathSh ?? 0.05) * m });
 const pulse = (t, t0, d = 0.09) => (t >= t0 && t < t0 + d ? Math.sin(Math.PI * (t - t0) / d) : 0);
-// the paper in px: rect + feet line (h 0) + x centre; the shadow's at.k = paper khh x 1.02 (d 8 cm)
+// the paper in px: rect + feet line (h 0) + x centre; the shadow's k = paper khh x 1.02 (d 8 cm) x 1.5 (FIX-1 D1)
 function paperOf(S) {
   const c = S.cam, a = c.project([7450, 4400, 172]), b = c.project([7750, 4400, 25]), f = c.project([7600, 4400, 0]);
-  return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y), feetY: f.y, cx: f.x, k: S.at.paperTop.khh * 1.02 };
+  return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y), feetY: f.y, cx: f.x, k: S.at.paperTop.khh * 1.02 * 1.5 };
 }
+// FIX-1 D1: the door shadow is OVER the paper (S.back + S.paper + shadow + people), #0b1022 at .9, k x 1.5
+const SHC = { col: "#0b1022", op: 0.9 };
+const clipRect = (r, svg) => { const id = LK.uid("sc"); return `<clipPath id="${id}"><rect x="${n1(r[0])}" y="${n1(r[1])}" width="${n1(r[2])}" height="${n1(r[3])}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
+const shadowHead = (k) => { KC.doorShadow(her, 0, { x: 0, y: 0, k }, { dir: -1, silent: true }); return KC.last.head; };   // head centre of the still shadow, relative to its origin
 
 // ---------------------------------------------------------------- shot 31: grandma whispers "Give it back. Under the door."
 const VH31 = { C: [7560, 4640, 125], yaw: -45, pitch: 2, F: 2564, cx: 540, cy: 975 };
@@ -55,70 +59,81 @@ function draw31(t, x) {
   if (h0) { gat.x += 540 - h0.head[0]; gat.y += 808 - h0.head[1]; }
   const gh = probeHead(() => drawLayered(gran, pose, gat), "gran");
   if (gh) x.face(gh.head[0], gh.head[1], 0.4 * k);
-  // the shadow (still, td 0, door centre) seen through the oblique plane: the doorShadow drawn in plane units (1 unit = 1 cm: k = 25.5 x 1.02) and mapped by the camera's local axes; clipped to the paper quad
-  const cam = S.cam, o = cam.project([7600, 4400, 0]), ex = cam.project([7601, 4400, 0]), eh = cam.project([7600, 4400, 1]);
+  // the shadow (still, td 0) on the paper's right end, behind her: drawn in plane units (1 unit = 1 cm, hh = 25.5 x 1.02 x 1.5 cm) and mapped by the camera's local axes at the head point (7722, h 150); clipped to the paper quad
+  const cam = S.cam, hp = [7722, 4400, 150], o = cam.project(hp), ex = cam.project([hp[0] + 1, hp[1], hp[2]]), eh = cam.project([hp[0], hp[1], hp[2] + 1]);
+  const kp = 25.5 * 1.02 * 1.5, [hx, hy] = shadowHead(kp);
   const q = [[7450, 172], [7750, 172], [7750, 25], [7450, 25]].map(([X, Hh]) => cam.project([X, 4400, Hh]));
-  const onScreen = Math.max(...q.map((p2) => p2.x)) > 0;
-  let sh = "";
-  if (onScreen) {
-    const id = LK.uid("pq");
-    sh = `<clipPath id="${id}"><path d="M${q.map((p2) => `${n1(p2.x)},${n1(p2.y)}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})"><g transform="matrix(${ex.x - o.x} ${ex.y - o.y} ${-(eh.x - o.x)} ${-(eh.y - o.y)} ${o.x} ${o.y})">${KC.doorShadow(her, 0, { x: 0, y: 0, k: 25.5 * 1.02 }, { dir: -1, silent: true })}</g></g>`;
-  }
-  return S.back + sh + S.paper + drawLayered(gran, pose, gat) + frameEnd(S, t);
+  const id = LK.uid("pq");
+  const sh = `<clipPath id="${id}"><path d="M${q.map((p2) => `${n1(p2.x)},${n1(p2.y)}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})"><g transform="matrix(${ex.x - o.x} ${ex.y - o.y} ${-(eh.x - o.x)} ${-(eh.y - o.y)} ${o.x} ${o.y})">${KC.doorShadow(her, 0, { x: -hx, y: -hy, k: kp }, { dir: -1, silent: true, ...SHC })}</g></g>`;
+  return S.back + S.paper + sh + drawLayered(gran, pose, gat) + frameEnd(S, t);
 }
 
 // ---------------------------------------------------------------- shot 32: the candy under the door
 const ROOT = { edge: "bottom", at: 0.45 };
 function draw32(t, x) {
   const th = frameStart(x, t, 32);
-  // the candy in the gap: cg 0 -> 1 over 80.60-80.90, 1 -> 0 over 81.40-81.65
+  // the candy in the gap: cg 0 -> 1 over 80.60-80.90 (it touches the track at 80.60), 1 -> 0 over 81.48-81.58
   const cg = t < 81.40 ? ease((t - 80.60) / 0.30) : 1 - ease((t - 81.48) / 0.10);
   const S = KH.home(null, t, { view: "H-GAP", threat: th, pendant: 0, glow: 1, bar: 1 });
-  const cam = S.cam, hb = KH.PLACE.DOOR.gap, cxW = (u) => 7596 + (1 - u) * 16, cp = (u) => cam.project([cxW(u), 4400, hb / 2]);
-  const ck = cp(1).s;   // px per cm at the gap (candy 34 px)
-  let arm = "", held = "";
+  const cam = S.cam, hb = KH.PLACE.DOOR.gap, c1 = cam.project([7596, 4400, hb / 2]), ck = c1.s * 1.5;   // FIX-1 D2: the candy 1.5 x (51 px)
+  const cd = (u) => [c1.x + (1 - u) * 310, c1.y];   // the candy centre on the track: 310 px right of the gap's candy spot = inside the dark gap
+  const sx0 = cam.project([7450, 4400, 0]).x, sx1 = cam.project([7750, 4400, 0]).x, yT = cam.project([7600, 4400, hb]).y, yB = cam.project([7600, 4400, 0]).y, hgt = yB - yT, strip = [sx0, yT, sx1 - sx0, hgt];
+  const candy = (cx, cy) => KP.prop("candy", cx, cy, ck, { rot: 90, wet: 1, lit: 0.6, sq: 0.1, spin: 20, seed: 4 }, 0);
+  let arm = "", held = "", slid = "";
   if (t >= 79.90 && t < 81.30) {
-    // grip path: in from below (79.90-80.60) to the candy, along with it while it goes in (80.60-80.90), out again (80.90-81.30)
-    const home = cp(0), at = (u) => cp(u);
+    // grip path: in from below (79.90-80.60) to the candy on the track, along with it while it slides under (80.60-80.90), out again (80.90-81.30)
+    const home = cd(0), at = (u) => cd(u);
     let G;
-    if (t < 80.60) { const e = ease((t - 79.90) / 0.70); G = [lerp(home.x + 30, home.x, e), lerp(2000, home.y, e)]; }
-    else if (t < 80.90) G = [at(cg).x, at(cg).y];
-    else { const e = ease((t - 80.90) / 0.40), a = at(1); G = [lerp(a.x, a.x + 30, e), lerp(a.y, 2000, e)]; }
+    if (t < 80.60) { const e = ease((t - 79.90) / 0.70); G = [lerp(home[0] + 30, home[0], e), lerp(2000, home[1], e)]; }
+    else if (t < 80.90) G = at(cg);
+    else { const e = ease((t - 80.90) / 0.40), a = at(1); G = [lerp(a[0], a[0] + 30, e), lerp(a[1], 2000, e)]; }
     const gt = gripTarget({ grip: G, pose: "pinch", scale: 1.4, root: ROOT });
-    arm = attachedArm({ owner: "girl", root: ROOT, hand: { x: gt.x, y: gt.y }, scale: gt.scale, pose: "pinch", sleeve: girl0.colours.top, skin: girl0.colours.skin, cuff: true });
-    if (t < 80.60) {   // the pinched candy rides the hand; from 80.60 the gap's own candy takes over (the pinched one is hidden)
+    const mk = () => attachedArm({ owner: "girl", root: ROOT, hand: { x: gt.x, y: gt.y }, scale: gt.scale, pose: "pinch", sleeve: girl0.colours.top, skin: girl0.colours.skin, cuff: true });
+    // FIX-1 D2: a warm rim on the hand: a warm copy 5 px to the left under the real arm (no limb logs for the copy)
+    const lg = [globalThis.__ARMLOG, globalThis.__HANDLOG]; globalThis.__ARMLOG = globalThis.__HANDLOG = undefined;
+    const warm = mk().split(girl0.colours.skin).join(LK.mix(girl0.colours.skin, LK.E.pool, 0.6)).split(girl0.colours.skinS ?? "#e2b89c").join(LK.mix(girl0.colours.skin, LK.E.pool, 0.6));
+    [globalThis.__ARMLOG, globalThis.__HANDLOG] = lg;
+    arm = `<g transform="translate(-5,-2)">${warm}</g>` + mk();
+    if (t < 80.60) {   // FIX-1 Sol 22: the candy pinned to her thumb (heldProp puts it on the grip) until it touches the track
       const hp = heldProp({ id: "candy", hand: { wrist: { x: gt.x, y: gt.y }, ang: gt.ang, scale: gt.scale, pose: "pinch" }, by: "girl", grip: [0, 0], k: ck, turn: false });
-      held = KP.prop("candy", hp.x, hp.y, ck, { rot: 90, wet: 1, lit: 0.6, sq: 0.1, spin: 20, seed: 4 }, 0);
+      held = candy(hp.x, hp.y);
     }
   }
-  // the pale mitten tips: in from the right at the candy's x (81.40-81.52), carry it back out right (81.52-81.65), clipped to the gap rect (nothing above it)
-  let tips = "";
-  if (t >= 81.40 && t < 81.66) {
-    const x0 = cam.project([7450, 4400, 0]).x, x1 = cam.project([7750, 4400, 0]).x, yT = cam.project([7600, 4400, hb]).y, yB = cam.project([7600, 4400, 0]).y, hgt = yB - yT;
-    const c1 = cp(1), tipX = t < 81.48 ? lerp(c1.x + 330, c1.x + 10, ease((t - 81.40) / 0.08)) : t < 81.58 ? cp(cg).x + 10 : lerp(cp(0).x + 10, 1140, ease((t - 81.58) / 0.07));
-    const id = LK.uid("mt"), skin = KC.COL.skin, skinS = KC.COL.skinS, r = hgt * 0.62, cy = yT + hgt / 2;
-    // two blunt mitten tips (a far one in shade, a near one), each a rounded end running right out of the gap
-    const tip = (tx, rr, fill) => `<path d="M${n1(tx + 480)},${n1(cy - rr)} L${n1(tx + rr)},${n1(cy - rr)} A${n1(rr)},${n1(rr)} 0 0 0 ${n1(tx + rr)},${n1(cy + rr)} L${n1(tx + 480)},${n1(cy + rr)} Z" fill="${fill}" stroke="${LK.INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    tips = `<clipPath id="${id}"><rect x="${n1(x0)}" y="${n1(yT)}" width="${n1(x1 - x0)}" height="${n1(hgt)}"/></clipPath><g clip-path="url(#${id})">` + tip(tipX + r * 1.1, r * 0.95, skinS) + tip(tipX, r, skin) + "</g>";
+  // from the touch the candy slides under the door along the track (clipped to the slit: half under the rail)
+  if (t >= 80.60 && t < 81.38) { const c = cd(cg); slid = clipRect(strip, candy(c[0], c[1])); }
+  // FIX-1 Sol 23: no long strip. A dark gap opens on the track to the right of the candy; the pale thumb + glove front (150 px) come out of it
+  // behind the candy (81.38-81.48), take it and retract with it into the gap (81.48-81.58); the gap closes (81.66)
+  let glove = "";
+  if (t >= 81.30 && t < 81.68) {
+    const hx0 = cd(0)[0] - 60, cy = yT + hgt / 2, ah = hgt * 0.62;
+    const Lr = t < 81.48 ? lerp(hx0, c1.x + 24, ease((t - 81.38) / 0.10)) : cd(cg)[0] + 24;
+    const hole = 0.92 * clamp((t - 81.30) / 0.08) * (1 - clamp((t - 81.58) / 0.08));
+    const skin = KC.COL.skin, skinS = KC.COL.skinS, INK = LK.INK;
+    const gl = `<rect x="${n1(Lr + 18)}" y="${n1(cy - ah)}" width="140" height="${n1(2 * ah)}" rx="${n1(ah * 0.7)}" fill="${skin}" stroke="${INK}" stroke-width="2.4"/>`
+      + `<ellipse cx="${n1(Lr + 14)}" cy="${n1(cy)}" rx="30" ry="${n1(ah * 0.85)}" fill="${skinS}" stroke="${INK}" stroke-width="2.4"/><path d="M${n1(Lr + 48)},${n1(cy - ah * 0.6)} L${n1(Lr + 48)},${n1(cy + ah * 0.6)}" stroke="${skinS}" stroke-width="2.4" opacity=".7"/>`;
+    const cdy = t >= 81.38 ? candy(cd(cg)[0], cd(cg)[1]) : "";
+    glove = clipRect(strip, (t >= 81.38 && t < 81.58 ? gl + cdy : "") + `<rect x="${n1(hx0)}" y="${n1(yT)}" width="${n1(sx1 - hx0)}" height="${n1(hgt)}" fill="${INK}" opacity="${n1(hole * 100) / 100}"/>`);
   }
-  const gap = KH.gapSliver({ S, candy: cg, glow: 1 });
-  return S.back + S.paper + frameEnd(S, t, gap + held + arm + tips);
+  // the held candy / arm (people layer) over the slit; the slit + sill lines under them (hard), the cold fan over (spill)
+  const hard = KH.gapSliver({ S, candy: 0, glow: 1, part: "hard" }), spill = KH.gapSliver({ S, candy: 0, glow: 1, part: "spill" });
+  return S.back + S.paper + hard + slid + glove + arm + held + frameEnd(S, t, spill);
 }
 
-// ---------------------------------------------------------------- shot 33: the calm beat, shadow still at the door centre
+// ---------------------------------------------------------------- shot 33: the calm beat, shadow still, head 0.25 paper width left of the girl
 function draw33(t, x) {
   const th = frameStart(x, t, 33);
-  const S = KH.home(null, t, { view: "H-DOOR", threat: th, pendant: 0, glow: 1, bar: 1 });
+  const S = KH.home(null, t, { view: KW.view("H-DOOR", { F: 1300 * 1.22 }), threat: th, pendant: 0, glow: 1, bar: 1 });   // FIX-1 D3: 22 % closer
   const P = paperOf(S), br = lerp(GIRL_ID[33], 1, ease((t - x.t0) / (84.4 - x.t0)));
-  const sh = KC.doorShadow(her, 0, { x: P.cx, y: P.feetY, k: P.k }, { dir: -1, silent: true, clip: [P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0] });
   const G = S.at.girl, gk = G.khh, gp = breathed(play(t, G_STAND).pose, br), gq = S.cam.project([7690, 4520, 0]), nk = S.k(7690, 4520), np = breathed(play(t, N_BACK).pose, br);
+  const [hx, hy] = shadowHead(P.k), tx = G.x - 0.25 * (P.x1 - P.x0), ty = P.y0 + 0.28 * (P.y1 - P.y0);
+  const sh = clipRect([P.x0, P.y0, P.x1 - P.x0, P.y1 - P.y0], KC.doorShadow(her, 0, { x: tx - hx, y: ty - hy, k: P.k }, { dir: -1, silent: true, ...SHC }));
   const gpose = { ...gp, expr: "calm" }, npose = { ...np, expr: "calm" };
   logSurface({ id: "floor", a: [0, G.y], b: [1080, G.y] });
   const gat = { x: G.x, y: G.y, k: gk, yaw: 180, on: "floor" }, nat = { x: gq.x, y: gq.y, k: nk, yaw: 180, on: "floor" };
   const gh = probeHead(() => drawLayered(girl0, gpose, gat), "girl"), nh = probeHead(() => drawLayered(gran, npose, nat), "gran");
   if (gh) x.face(gh.head[0], gh.head[1], 0.4 * gk); if (nh) x.face(nh.head[0], nh.head[1], 0.4 * nk);
-  const gap = KH.gapSliver({ S, candy: 0, glow: 1 });
-  return S.back + sh + S.paper + drawLayered(gran, npose, nat) + drawLayered(girl0, gpose, gat) + frameEnd(S, t, gap);
+  const hard = KH.gapSliver({ S, candy: 0, glow: 1, part: "hard" }), spill = KH.gapSliver({ S, candy: 0, glow: 1, part: "spill" });
+  return S.back + S.paper + sh + hard + drawLayered(gran, npose, nat) + drawLayered(girl0, gpose, gat) + frameEnd(S, t, spill);
 }
 
 // ---------------------------------------------------------------- shot 34: the bend, "Am I pretty?", SNIP (black from 87.45 is the board's)
@@ -127,19 +142,19 @@ function draw34(t, x) {
   BEATS ??= KW.shotBeats(x.T, {});
   const view = KW.viewAt(t, BEATS), S = KH.home(null, t, { view, threat: th, pendant: 0, glow: 1, bar: 1 });
   const P = paperOf(S), u = x.u, td = u;
-  // the shadow: drop .20 hh, snip at frame 70; from 1.3 s the clip's bottom is her hem line (hem 1.1 hh above the floor line, dropped with her)
-  const drop = 0.20, dropped = drop * P.k * ease(td / (40 / 30)), hemY = P.feetY + dropped - 1.1 * P.k;
-  const bot = td >= 1.3 ? Math.min(P.y1, hemY) : P.y1;
-  const sh = KC.doorShadow(her, td, { x: P.cx, y: P.feetY, k: P.k }, { dir: -1, silent: true, drop, snipAt: 70 / 30, clip: [P.x0, P.y0, P.x1 - P.x0, bot - P.y0] });
   const G = S.at.girl, gp = breathed(play(t, G_STAND).pose, 0.3), gpose = { ...gp, expr: "calm" };
   const gq = S.cam.project([7690, 4520, 0]), nk = S.k(7690, 4520), np = breathed(play(t, N_BACK).pose, 0.3), npose = { ...np, expr: "calm" };
   logSurface({ id: "floor", a: [0, G.y], b: [1080, G.y] });
   const gat = { x: G.x, y: G.y, k: G.khh, yaw: 180, on: "floor" }, nat = { x: gq.x, y: gq.y, k: nk, yaw: 180, on: "floor" };
   const gh = probeHead(() => drawLayered(girl0, gpose, gat), "girl");
   if (gh) x.face(gh.head[0], gh.head[1], 0.4 * G.khh);
-  const gap = KH.gapSliver({ S, candy: 0, glow: 1 });
+  // the shadow: drop .20 hh, snip at frame 70; the bent head lands at the girl's head height (4.3 hh above the origin); from 1.3 s the clip's bottom is her hem line (1.1 hh above the origin, dropped with her)
+  const drop = 0.20, fy = (gh ? gh.head[1] : P.feetY - 4.3 * P.k) + 4.3 * P.k, dropped = drop * P.k * ease(td / (40 / 30)), hemY = fy + dropped - 1.1 * P.k;
+  const bot = td >= 1.3 ? Math.min(P.y1, hemY) : P.y1;
+  const sh = clipRect([P.x0, P.y0, P.x1 - P.x0, bot - P.y0], KC.doorShadow(her, td, { x: P.cx, y: fy, k: P.k }, { dir: -1, silent: true, drop, snipAt: 70 / 30, ...SHC }));
+  const hard = KH.gapSliver({ S, candy: 0, glow: 1, part: "hard" }), spill = KH.gapSliver({ S, candy: 0, glow: 1, part: "spill" });
   const cull = S.cam.depth([7690, 4520, 100]) < 60 || gq.x > 1500;
-  return S.back + sh + S.paper + (cull ? "" : drawLayered(gran, npose, nat)) + drawLayered(girl0, gpose, gat) + frameEnd(S, t, gap);
+  return S.back + S.paper + sh + hard + (cull ? "" : drawLayered(gran, npose, nat)) + drawLayered(girl0, gpose, gat) + frameEnd(S, t, spill);
 }
 
 export const shots = [{ shot: 31, draw: draw31 }, { shot: 32, draw: draw32 }, { shot: 33, draw: draw33 }, { shot: 34, draw: draw34 }];
