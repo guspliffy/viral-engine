@@ -45,7 +45,8 @@ function draw15A(t, x) {
   resetIds(); stockReset();
   // thief: held standing, feet at S.A.thief; head nod +20 / yaw -20 (at the Hand) -> nod -6 / yaw +15 (at her) 39.40-39.70
   const ts = play(u, T_STAND), r = E((t - 39.40) / 0.30);
-  const tAt = { ...place(C, S0.A.thief, 1, kT), yaw: ts.yaw, on: "floor" };
+  const TDX = -190;   // FIX-1 p2b: stand-spot moved left (home px) so his arm and body leave her face clear and visible
+  const tAt = { ...place(C, [S0.A.thief[0] + TDX, S0.A.thief[1]], 1, kT), yaw: ts.yaw, on: "floor" };
   const tp = { ...ts.pose, head: { ...(ts.pose.head ?? {}), nod: lerp(20, -6, r), yaw: lerp(-20, 15, r) } };
   tp.expr = { state: t >= 38.50 ? "talk" : "calm", talk: x.talk("L14", t) };
   tp.hands = { ...tp.hands, R: { ...(tp.hands?.R ?? {}), pose: "grip" } };
@@ -88,7 +89,7 @@ function draw16A(t, x) {
   const S = HOUSE.door(LK, C, { bar: 0.5, open: E((t - 42.00) / 0.6), light: { door: 1 }, t,
     moor: (Cm) => { const M = moor(LK, Cm, { light: "MOON" }); return M.back + M.mid + M.light; } });
   const ts = play(t - 41.70, T_STAND), kh = 183;
-  const tAt = { ...place(C, [540, 1700 + 40], 1, kh), yaw: 180, on: "floor" };
+  const tAt = { ...place(C, [540, 1700], 1, kh), yaw: 180, on: "floor" };
   const tp = { ...ts.pose, expr: { state: "calm" } };
   logSurface({ id: "floor", a: [0, toScreen(C, [0, 1700])[1]], b: [1080, toScreen(C, [0, 1700])[1]] });
   return S.back + S.mid + drawStock(thief, tp, tAt) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(16);
