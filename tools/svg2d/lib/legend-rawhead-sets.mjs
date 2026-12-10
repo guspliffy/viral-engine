@@ -19,7 +19,7 @@
 // SHOTS   { shot id (1, 2 ... "15a", "15b" ...): { view, t (s), push, drift, crack, swing? } }  every shot of section 4 (shot 5.. default crack 0.1 ..)
 // cam(view, t = 0, over = {})   view = name | a view object; t = shot progress 0..1 (push/drift eased in-out); over = { F, push, drift, C, yaw,
 //   pitch } overrides (a second shot on the same view: cam("granLook", p, SHOTS[10])). -> camera object { project([x,y,h]) -> {x,y,s,z}, poly, depth, F, C, v }.
-// room(LK, cam, t, st)   st (all optional, defaults): crack .55 (0..1: free-edge gap 1 + 11 c cm), swing 0 (0..1: 0 -> 75 deg, shot 26), lip 0 (0..1 lit lip
+// room(LK, cam, t, st)   st (all optional, defaults): crack .55 (0..1: free-edge gap 14 c cm, 1.0 = 14 cm), swing 0 (0..1: 0 -> 75 deg, shot 26), lip 0 (0..1 lit lip
 //   on the jamb, the caller passes max(candle) * facing + fire * .5), lipCol (default M.glowCandle), winEve 0 / winMorn 0 (0..1 window + yard-door light),
 //   yard 0 (0..1 yard door open 0 -> 100 deg), scratch false (jug scratch marks at (240, 190)), glint false (bone glint in slot 7), granDoor 0 (0..1 her doorway
 //   edge), frame true (draw cupboard front), seed 1.  -> { back, inside, leaf, front, at, cam, door, mask, toString }.
@@ -31,7 +31,7 @@
 //   a -> b left to right); o.floor = [x, y] the plan point of the floor line (default under the camera axis 250 cm out); o.axis "x" | "y" to force the
 //   line direction (default: the tread axis most across the view). nosing = the front (W) top lip of each tread, y 4..76.
 // GEO     the numbers: rise 23.6, going 20, tread(i) -> { x0, x1, top }, hS(x) cupboard ceiling, stringerTop(x), leafAngle(crack, swing) deg,
-//   CRACK = [299, 78, 62] (the face point), DOOR = { x0 250, x1 298, h0 3, h1 104, y 83 }, ROOM = { W 480, D 400, H 225 }, slotRect(i) = 3D slot window i.
+//   CRACK = [299, 78, 62] (the face point), DOOR = { x0 250, x1 298, h0 4 (bottom gap 4 cm), h1 104, y 83 }, ROOM = { W 480, D 400, H 225 }, slotRect(i) = 3D slot window i.
 // Stairs: 9 open treads (24 x 80, 4.5 thick, NO risers: 19 cm slots, arm slot >= 16 cm), cut stringer on the room side, newel + mid post + top post, rail 76-85
 //   above the nosings, no balusters; stairwell hole x 120..310 (the landing starts at x 310, slab top h 236; DESIGN's hole x..380 overlaps the landing, 310 used).
 // Placeholders and the fallback palette live in legend-rawhead-views-board.mjs.
@@ -70,8 +70,8 @@ export const GEO = {
   rise: 23.6, going: 20, tread: (i) => ({ x0: 106 + 20 * i, x1: 130 + 20 * i, top: 23.6 * i }),
   hS: (x) => (x >= 310 ? 205 : 1.18 * (x - 130) - 30),
   stringerTop: (x) => 1.18 * (x - 126),
-  leafAngle: (crack = 0.55, swing = 0) => { const g = 1 + 11 * clamp(crack, 0, 1), a0 = Math.asin(Math.min(1, g / 48)) * 180 / Math.PI; return lerp(a0, 75, clamp(swing, 0, 1)); },
-  CRACK: [299, 78, 62], DOOR: { x0: 250, x1: 298, h0: 3, h1: 104, y: 83 }, ROOM,
+  leafAngle: (crack = 0.55, swing = 0) => { const g = 14 * clamp(crack, 0, 1), a0 = Math.asin(Math.min(1, g / 48)) * 180 / Math.PI; return lerp(a0, 75, clamp(swing, 0, 1)); },
+  CRACK: [299, 78, 62], DOOR: { x0: 250, x1: 298, h0: 4, h1: 104, y: 83 }, ROOM,
   slotRect: (i) => { const a = 23.6 * i, b = 23.6 * (i + 1) - 4.5; return [[130 + 20 * i, 82, a], [150 + 20 * i, 82, a], [150 + 20 * i, 82, b], [130 + 20 * i, 82, b]]; },
 };
 const hS = GEO.hS, R2D = Math.PI / 180;
@@ -79,7 +79,7 @@ const hS = GEO.hS, R2D = Math.PI / 180;
 // ---------------------------------------------------------------- VIEWS (section 4; BOARD = changed by the view board)
 const V = (C, yaw, pitch, F, o = {}) => ({ C, yaw, pitch, F, cx: 540, cy: 960, push: null, drift: null, crack: 0.55, shots: [], ...o });
 export const VIEWS = {
-  frame0: V([335, 205, 70], -108, -18, 1100, { push: [1100, 1200], shots: [1, 19] }),
+  frame0: V([330, 165, 50], -113.2, -36, 1050, { push: [1050, 1145], shots: [1, 19] }),   // T-F1: face >= 410 px, Tom head on tread 5 at y >= 720 (was C 335,205,70 pitch -18 F 1100: face 250 px, head y 561)
   crackClose: V([318, 150, 66], -112, -2, 1500, { push: [1500, 1580], shots: [2, 17] }),
   floorHeel: V([300, 170, 10], -126, -4, 1000, { push: [1000, 1080], shots: [3] }),
   slitPeek: V([262, 175, 45], -62, 2, 1700, { shots: [4] }),
@@ -107,13 +107,13 @@ export const VIEWS = {
 // every shot: view + its own push / drift / crack (t = start seconds, posted speed)
 const S_ = (view, t, o = {}) => ({ view, t, ...o });
 export const SHOTS = {
-  1: S_("frame0", 0.0, { push: [1100, 1200] }), 2: S_("crackClose", 2.6), 3: S_("floorHeel", 5.3), 4: S_("slitPeek", 9.0, { push: null }),
+  1: S_("frame0", 0.0, { push: [1050, 1145] }), 2: S_("crackClose", 2.6), 3: S_("floorHeel", 5.3), 4: S_("slitPeek", 9.0, { push: null }),
   5: S_("eveJug", 11.4, { push: null, crack: 0.1 }), 6: S_("eveKneel", 16.4, { crack: 0.15 }), 7: S_("slitOut", 20.3, { crack: 0.2 }),
   8: S_("catLie", 22.0, { crack: 0.2 }), 9: S_("granLook", 24.0, { push: [1100, 1250], crack: 0.3 }), 10: S_("granLook", 27.2, { push: [1250, 1350], crack: 0.3 }),
   11: S_("bedSide", 30.7, { crack: 0.35 }), 12: S_("bedToDoor", 35.6, { crack: 0.35 }), 13: S_("bedClose", 36.6, { crack: 0.35 }),
   14: S_("bedSide", 40.6, { push: [1500, 1500], drift: null, crack: 0.35 }), "15a": S_("stoolInsert", 41.9, { crack: 0.35 }), "15b": S_("roomNW", 43.1, { push: null, crack: 0.35 }),
   16: S_("roomNW", 45.6, { push: [850, 1000], crack: 0.45 }), 17: S_("crackClose", 47.6, { push: [1500, 1650] }), 18: S_("bedSit", 49.8, { crack: 0.55 }),
-  19: S_("frame0", 52.4, { push: [900, 1100] }), 20: S_("ankle", 53.9), 21: S_("clingDown", 55.1), 22: S_("landingUp", 56.4, { push: null }),
+  19: S_("frame0", 52.4, { push: [1050, 1140] }), 20: S_("ankle", 53.9), 21: S_("clingDown", 55.1), 22: S_("landingUp", 56.4, { push: null }),
   23: S_("landingUp", 60.4, { push: [1000, 1250] }), 24: S_("granClose", 64.7), 25: S_("ankle", 68.3, { push: [1500, 1500] }),
   26: S_("crackUp", 70.6, { push: null, crack: 0.55 }), 27: S_("chairMorn", 72.1, { crack: 0 }), 28: S_("shawlStairs", 74.8, { crack: 0 }),
   29: S_("floorTom", 79.4, { crack: 0 }), 30: S_("earDoor", 81.6, { crack: 0.05 }),
@@ -336,7 +336,7 @@ function leafGeom(crack, swing) {
   return { th, d, m, P, T: 3.5 };
 }
 function leafFaces(c, crack, swing) {   // [name, pts3, normal]
-  const g = leafGeom(crack, swing), { P, T, d, m } = g, h0 = 3, h1 = 104, nf = [-m[0], -m[1], 0], nb = [m[0], m[1], 0];
+  const g = leafGeom(crack, swing), { P, T, d, m } = g, h0 = GEO.DOOR.h0, h1 = 104, nf = [-m[0], -m[1], 0], nb = [m[0], m[1], 0];
   return { g, F: [["front", [P(0, h0), P(48, h0), P(48, h1), P(0, h1)], nf], ["back", [P(0, h0, T), P(48, h0, T), P(48, h1, T), P(0, h1, T)], nb], ["edge", [P(48, h0), P(48, h0, T), P(48, h1, T), P(48, h1)], [d[0], d[1], 0]],
     ["hinge", [P(0, h0), P(0, h0, T), P(0, h1, T), P(0, h1)], [-d[0], -d[1], 0]], ["top", [P(0, h1), P(48, h1), P(48, h1, T), P(0, h1, T)], [0, 0, 1]]] };
 }
@@ -369,7 +369,7 @@ export function door(LK, c, st = {}) {
     if (!seen(c, nr, pts[0])) continue;
     leaf += face(LK, c, pts, fcol[nm], { ink: 1.3, line: M.crack, inkA: 0.85, ...(nm === "front" ? { np: 3, cols: [M.plankT, M.plank], seed: 17, pa: 0.14 } : {}) });
     if (nm === "front") {
-      for (const u of [16, 32]) leaf += ln(c, P(u, 3), P(u, 104), M.crack, 0.6, 1.4, 0.9);   // 3 planks 15-17
+      for (const u of [16, 32]) leaf += ln(c, P(u, 4), P(u, 104), M.crack, 0.6, 1.4, 0.9);   // 3 planks 15-17
       for (const [a, b] of [[16, 28], [72, 84]]) leaf += face(LK, c, [P(0.8, a), P(47.2, a), P(47.2, b), P(0.8, b)], M.plankT, { alpha: 0.55, ink: 1, line: M.crack, inkA: 0.5 });   // 2 ledges
       leaf += face(LK, c, [P(3, 28), P(8, 28), P(45, 72), P(40, 72)], M.plankT, { alpha: 0.55, ink: 1, line: M.crack, inkA: 0.5 });   // Z brace
       leaf += face(LK, c, [P(40, 48), P(47, 48), P(47, 76), P(40, 76)], M.plankT, { alpha: 0.5 });   // thumb-worn pale patch
@@ -380,7 +380,7 @@ export function door(LK, c, st = {}) {
   const tb = leafGeom(crack, swing); leaf += ln(c, [301, 83.2, 60], [301.8, 83.2, 53.5], M.plankT, 1.6, 2) + ln(c, [301, 83.3, 60], [301, 83.3, 60.1], M.iron, 1.4, 2);
   // the crack lip: 2-3 px lit edge on the jamb (x 298) from whichever light faces it
   const lip = clamp(st.lip ?? 0, 0, 1);
-  if (lip > 0.01) { const yy = inCup ? 80 : 83; leaf += ln(c, [298, yy, 3], [298, yy, 104], st.lipCol ?? M.glowCandle ?? "#FFD08A", 0.5, 2.5, lip) + ln(c, [298, yy, 3], [298, yy, 104], M.glowFire ?? "#FF9A48", 0.25, 1, lip * 0.4); }
+  if (lip > 0.01) { const yy = inCup ? 80 : 83; leaf += ln(c, [298, yy, 4], [298, yy, 104], st.lipCol ?? M.glowCandle ?? "#FFD08A", 0.5, 2.5, lip) + ln(c, [298, yy, 4], [298, yy, 104], M.glowFire ?? "#FF9A48", 0.25, 1, lip * 0.4); }
   return { inside, leaf, mask, toString() { return inside + leaf; } };
 }
 
