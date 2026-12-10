@@ -64,7 +64,7 @@ function pathAt(pts, u) {
   let q = pts;
   for (let r = 0; r < 2; r++) { const o = [q[0]]; for (let i = 0; i < q.length - 1; i++) { o.push(q[i].map((v, j) => 0.75 * v + 0.25 * q[i + 1][j]), q[i].map((v, j) => 0.25 * v + 0.75 * q[i + 1][j])); } o.push(q.at(-1)); q = o; }
   const seg = q.slice(1).map((b, i) => Math.hypot(b[0] - q[i][0], b[1] - q[i][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
-  let s = (0.5 * ease(u) + 0.5 * u) * L, i = 0;   // gentler than a smoothstep: the peak speed of the swing foot drops by a sixth (legcheck LEG_POP)
+  let s = (0.4 * ease(u) + 0.6 * u) * L, i = 0;   // gentler than a smoothstep: the peak speed of the swing foot drops by a sixth (legcheck LEG_POP)
   while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
   const f = seg[i] ? clamp(s / seg[i]) : 0;
   return q[i].map((v, j) => v + (q[i + 1][j] - v) * f);
@@ -158,6 +158,7 @@ export function stairs(A, o = {}) {
 export function stairSurfaces(clip, at, Y, o = {}) {
   const { sg, from, steps, rise, run, bz0, zn, h } = clip.info, id = (j) => { const n = from + sg * j; return n <= 0 ? "floor" : n >= 10 ? "landing" : `tread${n}`; }, out = [];
   for (let j = 0; j <= steps + 1; j++) {
+    if (from + sg * j < 0) continue;   // a descent ends on the floor: nothing is drawn or logged below it
     const lo = j === 0 ? bz0 - 1.2 : zn(j), hi = j === steps + 1 ? zn(j) + 1.2 : zn(j) + run;
     const A_ = project([0, h(j), lo], at, Y), B_ = project([0, h(j), hi], at, Y), e = A_[0] <= B_[0] ? { id: id(j), a: [A_[0], A_[1]], b: [B_[0], B_[1]] } : { id: id(j), a: [B_[0], B_[1]], b: [A_[0], A_[1]] };
     out.push(e); if (o.log !== false) logSurface(e);
@@ -244,7 +245,7 @@ export function armTo(A, host, side, target, o = {}) {
       const gt = gripTarget({ grip: [G[0], G[1]], pose: o.pose ?? "hold", scale: P.hand * at0.k / 280, ang }); wr = unproject([gt.x, gt.y], at0, Yt, sp[2]);
       if (len(sub(wr, sh)) > Dmax) wr = add(sh, mul(unit(sub(wr, sh)), Dmax));
     }
-    const mid = lerp3(sh, wr, 0.5), elbow = add(mid, [sd * 0.3, -1, -sd * d * 0.15 * 0]), hang = p.hands[side] ?? armFK(P, sh, sd, 0, 14);
+    const mid = lerp3(sh, wr, 0.5), elbow = add(mid, [sd * 0.3, -1, -0.5]), hang = p.hands[side] ?? armFK(P, sh, sd, 0, 14);
     const st = add(sh, mul(unit([sd * 0.12, -1, 0.02]), 0.99 * La));
     let at_, el_;
     if (w >= 1) { at_ = wr; el_ = elbow; } else if (w <= 0) { at_ = hang.at; el_ = hang.elbow; }
