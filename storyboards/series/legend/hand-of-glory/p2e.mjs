@@ -121,7 +121,7 @@ function draw24(t, x) {
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: "blaze", st: t - 61.20, dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg24" });
   const cr = S.A.crack.map((p) => toScreen(C, p)), hx = cr.reduce((a, p) => a + p[0], 0) / cr.length, hy = cr.reduce((a, p) => a + p[1], 0) / cr.length;
-  const arm = t >= 63.45 ? armPane(hx, hy, 100 * C.z, true, { reach: lerp(0.2, 1, E((t - 63.60) / 0.9)), dir: -1, shards: 1 }) : "";
+  const arm = t >= 63.45 ? armPane(hx, hy, 100 * C.z, true, { reach: lerp(0.2, 1, E((t - 63.60) / 0.9)), dir: 1, shards: 1 }) : "";
   const gB = S.A.winB.glass, bw = toScreen(C, [(gB[0] + gB[2]) / 2, gB[3]]);
   const busts = winBusts(C, S.A.winA, BUSTS_A, t, "24a") + winBusts(C, S.A.winB, [4], t, "24b", { k: 130, cx: bw[0], rise: 1 - E((t - 63.40) / (10 / 30)) });
   const g = heldGirl(C, t, "24", H);
@@ -137,7 +137,7 @@ function draw24b(t, x) {
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: "blaze", st: t - 61.20, dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg24b" });
   const k = 100 * C.z, a28 = 28 * Math.PI / 180, off = [-(0.3 + 1.4 + 1.4) * Math.sin(a28) * k, (0.3 + 1.4 + 1.4) * Math.cos(a28) * k];   // glove tip from the hole (reach 1, dir 1; probed on the sheet)
-  const gl = [c[0] + 110, c[1] - 100], arm = armPane(gl[0] - off[0], gl[1] - off[1], k, true, { reach: 1, dir: -1, shards: 0 });
+  const gl = [c[0] + 110, c[1] - 100], arm = armPane(gl[0] - off[0], gl[1] - off[1], k, true, { reach: 1, dir: 1, shards: 0 });
   return S.back + S.mid + arm + H.light + drawStock(girl, R.pose, R.at) + H.back + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(24);
 }
 
