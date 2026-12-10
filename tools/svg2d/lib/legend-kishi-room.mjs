@@ -120,7 +120,8 @@ function crackViews(vn, o, cam) {
     }
     for (let k = 0; k < 3; k++) { const ky = 330 + k * 580 + jit(sd2 + k, 110), kx = xe(ky) + sgn * (110 + hash(sd2 + k * 11) * 260); inn += blob(kx, ky, 34 + 12 * k, 62 + 14 * (k % 2), sd2 + k * 5, CKC.shade, 0.95) + blob(kx, ky, 17, 34, sd2 + k * 5 + 1, CKC.grain, 0.9); }   // 3 knots
     for (const f of [0.14, 0.86]) { const py = H * f, px = xe(py) + sgn * (Wd * 0.62); inn += blob(px, py, 22, 22, sd2 + f * 9, CKC.peg, 1) + blob(px - 5, py - 5, 11, 11, sd2 + f * 9 + 1, CKC.lit, 0.45); }   // 2 peg heads r 22
-    const d2 = D(out);
+    const d2 = D(out), lf = o.lift ?? 0.62 * clamp((th - 0.3) / 0.7);   // the grade drains cold frames: a warm screen lift on the planks only (22 % night floor)
+    if (lf > 0.005) inn += `<rect x="-100" y="-60" width="${W + 200}" height="${H + 120}" fill="#9a4a2c" opacity="${n(lf)}" style="mix-blend-mode:screen"/>`;
     const mask = `<clipPath id="${cid}"><path d="${d2}"/></clipPath><path d="${d2}" fill="${CKC.base}"/><g clip-path="url(#${cid})">${inn}</g>`;
     // 3-4 splinters per edge: uneven 10-40 px, lying along the grain (slim wedges, long axis vertical)
     let sp = ""; const nsp = 3 + Math.floor(hash(sd2 + 71) * 2);
@@ -145,7 +146,7 @@ export function room(c, t, opts = {}) {
   const V = typeof o.view === "object" ? o.view : KW.view(o.view), vn = typeof o.view === "object" ? (o.view.name ?? "custom") : o.view, cam = KW.camera(V), sd = o.seed;
   const isCrack = CRACKVIEWS.includes(vn), doorView = vn === "R-DOOR" || vn === "R-BAR";
   const fire = o.fire ?? (isCrack ? 1 : doorView ? 0.5 : 0.9), ft = o.still ? 0.37 : t, sliv = o.slivers ?? (doorView || isCrack ? 1 : 0.4) , crackOpen = o.crack === true || o.crack == null ? 1 : +o.crack;
-  const missing = new Set();
+  const missing = new Set(), propLog = [];
   // a hand-cut ellipse on the wall (angle ac, height hc, half width rw cm, half height rh cm) -> path d or ""
   const blobW = (ac, hc, rw, rh, s2, N = 12, amp = 0.16) => { const pts = Array.from({ length: N }, (_, m) => { const t = m / N * 6.2832, r = 1 + jit(s2 + m * 5, amp); return wp(ac + Math.cos(t) * rw * r / R, clamp(hc + Math.sin(t) * rh * r, 0, WH), R); }); const qq = cam.poly(pts, 14); return qq.length > 2 ? blobD(cut(qq, s2, 2.5, 60)) : ""; };
   // ---- the anchors people stand on (always, every view)
@@ -295,14 +296,22 @@ export function room(c, t, opts = {}) {
     let g = ""; for (let j = 0; j < 8; j++) { const u = (j + 0.5) / 8; g += line([[lerp(a.x, b.x, u), a.y - r], [lerp(a.x, b.x, u) + 3, b.y + r * 0.5]], j % 2 ? M.basketL : M.basketT, 2.5, 0.8); }
     return shape(pts, M.basket, M.basketT, M.basketL, sd + 61, { raw: false, amp: 1.4, ink: 3, np: 2, in: g }) + `<path d="${blobD(ell(b.x, b.y - r * 0.25, r * 0.35, r * 0.75, sd + 62, 12, 0.06))}" fill="${M.basketL}" opacity=".7"/>` + line([[lerp(a.x, b.x, 0.5), a.y - r], [lerp(a.x, b.x, 0.5), a.y + r * 0.5]], M.woodL, Math.max(2, r * 0.25), 0.9);
   }
+  function matStand() {   // the rolled mat standing on end against the wall at az -135 (FX-R 6, R-GRAN)
+    const [mx, my] = onWall(-135, 190), a = cam.project([mx, my, 0]), b = cam.project([mx, my, 90]); if (cam.depth([mx, my, 0]) < 25) return "";
+    const r = Math.max(6, 9 * a.s), pts = [[b.x - r, b.y], [b.x + r, b.y], [a.x + r, a.y], [a.x - r, a.y]];
+    let g = ""; for (let j = 0; j < 8; j++) { const u = (j + 0.5) / 8, yy = lerp(b.y, a.y, u); g += line([[a.x - r, yy], [a.x + r, yy + 3]], j % 2 ? M.basketL : M.basketT, 2.5, 0.8); }
+    return shape(pts, M.basket, M.basketT, M.basketL, sd + 63, { raw: false, amp: 1.4, ink: 3, np: 2, in: g }) + `<path d="${blobD(ell(b.x, b.y, r, r * 0.35, sd + 64, 12, 0.06))}" fill="${M.basketL}" opacity=".8"/>` + line([[a.x - r, lerp(b.y, a.y, 0.45)], [a.x + r, lerp(b.y, a.y, 0.45) + 2]], M.woodL, Math.max(2, r * 0.25), 0.9);
+  }
   function stonesLocal(x, y, k) {   // fallback when the props lib has no "threeStones": 3 hearth stones round a Ø40 fire
     let s = ""; for (let j = 0; j < 3; j++) { const a = j * 2.094 + 0.5, px = x + Math.cos(a) * 24 * k, py = y + Math.sin(a) * 24 * k * 0.5; s += shape(ell(px, py - 6 * k, 9 * k, 7 * k, sd + j * 7, 12, 0.1), M.stone, M.stoneT, M.stoneL, sd + j * 5, { raw: true, ink: 2.5, np: 2 }); }
     return s;
   }
   function prop(kind, plan, h, st = {}) {
-    const q = cam.project([plan[0], plan[1], h]); if (cam.depth([plan[0], plan[1], h]) < 25) return { z: 0, svg: "" };
+    const q0 = cam.project([plan[0], plan[1], h]), q = { x: q0.x, y: q0.y, s: q0.s * (st.scale ?? 1) }; if (cam.depth([plan[0], plan[1], h]) < 25) return { z: 0, svg: "" };
     let svg = ""; if (kind === "threeStones" && !(PR && PR.PROP_KINDS?.includes?.("threeStones"))) svg = stonesLocal(q.x, q.y, q.s);
     else if (PR && typeof PR.prop === "function") { try { svg = PR.prop(kind, q.x, q.y, q.s, st, ft) || ""; } catch { svg = ""; } if (!svg) missing.add(kind); } else missing.add(kind);
+    if (st.rot && svg) svg = `<g transform="rotate(${st.rot} ${n(q.x)} ${n(q.y)})">${svg}</g>`;
+    if (kind !== "threeStones") propLog.push({ kind, x: Math.round(q.x), y: Math.round(q.y), s: +q.s.toFixed(2), h });
     return { z: cam.depth([plan[0], plan[1], 0]), svg };
   }
   const flameSvg = () => { const f = cam.project([HEARTH[0], HEARTH[1], 14]); if (cam.depth([HEARTH[0], HEARTH[1], 14]) < 25) return { z: 99999, svg: "" }; return { z: cam.depth([HEARTH[0], HEARTH[1], 14]), svg: folkFire(LK, f.x, f.y, 38 * f.s, ft, clamp(fire, 0, 1), sd) }; };
@@ -325,9 +334,22 @@ export function room(c, t, opts = {}) {
   const list = [flameSvg(), prop("threeStones", HEARTH, 0)];
   list.push(prop("grindStone", [20, -140], 0), prop("winnow", [20, -100], 0), prop("stool", [-70, -30], 0, { granny: true }), prop("stool", [138, -116], 0));
   list.push(prop("henBasket", [75, 185], 0, { hens: 3 }), prop("pot", [-150, 130], 0, { dipper: true }));
-  [[-203, -40, 150], [-208, 2, 135], [-204, 46, 160]].forEach(([x, y, h], i) => list.push(prop("gourdHang", [x, y], h, { seed: i })));
+  const gran = vn === "R-GRAN", onWall = (az, r = 205) => [r * Math.cos(az * Math.PI / 180), r * Math.sin(az * Math.PI / 180)];
+  (gran ? [[...onWall(-170), 150], [...onWall(-163), 135]] : [[-203, -40, 150], [-208, 2, 135], [-204, 46, 160]]).forEach(([x, y, h], i) => list.push(prop("gourdHang", [x, y], h, { seed: i })));
   list.push(prop("milletBundle", [-60, -100], 230));
-  const rolled = { z: cam.depth([-120, -160, 0]), svg: matSvg() }, barItem = { z: cam.depth([across() ? 0 : -68, across() ? DOORY - 6 : 180, 0]), svg: barSvg() };
+  // FX-R item 6 dressing (existing props only, per view)
+  if (vn === "R-WALL") {
+    const fromCam = (az, r) => { const C = V.C, ux = Math.cos(az * Math.PI / 180), uy = Math.sin(az * Math.PI / 180), b = C[0] * ux + C[1] * uy, cc = C[0] ** 2 + C[1] ** 2 - r * r, sr = -b + Math.sqrt(Math.max(0, b * b - cc)); return [C[0] + ux * sr, C[1] + uy * sr]; };   // az = direction from the camera (the view's yaw convention)
+    const wg = fromCam(-62, 205), wm = fromCam(-38, 205), wm2 = fromCam(-38, 211);
+    list.push(prop("gourdHang", wg, 165, { seed: 5 }), prop("milletBundle", wm, 190, { seed: 6 }));
+    const p0 = cam.project([...wm2, 203]), p1 = cam.project([...wm, 203]); list.push({ z: cam.depth([...wm, 0]) + 1, svg: line([[p0.x, p0.y], [p1.x, p1.y]], M.woodL, Math.max(4, 3 * p1.s), 1) });   // the peg the cord hangs on
+  }
+  if (vn === "R-GRIND") list.push(prop("smallPot", [70, -170], 0), prop("broom", [-35, -205], 0, { scale: 1.6, rot: 12 }));
+  if (gran) {
+    list.push(prop("henBasket", [-95, -10], 0, { hens: 0, stone: false }));   // the cotton basket: the empty dome, heaped with cotton
+    { const c0 = cam.project([-95, -10, 44]); let cs = ""; [[-14, 3, 9], [-3, 0, 11], [11, 3, 9], [-8, -6, 8], [6, -6, 8]].forEach(([dx, dy, r], j) => { cs += `<path d="${blobD(ell(c0.x + dx * c0.s, c0.y + dy * c0.s, r * c0.s, r * c0.s * 0.8, sd + j * 7, 10, 0.1))}" fill="${j % 2 ? M.kaolin : mix(M.kaolin, M.iwallLit, 0.25)}"/>`; }); list.push({ z: cam.depth([-95, -10, 0]) - 1, svg: cs }); }
+  }
+  const rolled = { z: cam.depth([-120, -160, 0]), svg: gran ? matStand() : matSvg() }, barItem = { z: cam.depth([across() ? 0 : -68, across() ? DOORY - 6 : 180, 0]), svg: barSvg() };
   function across() { return o.bar === "across"; }
   list.push(rolled, barItem);
   list.sort((a, b) => b.z - a.z);
@@ -351,7 +373,7 @@ export function room(c, t, opts = {}) {
       for (const deg of [70, 115]) { const ac = deg * Math.PI / 180; light += strip(R * Math.cos(ac) * 0.98, R * Math.sin(ac) * 0.98, 60, 140, 1.2, 0.4 * sliv, 4); }
     }
   }
-  const th = LK.threat(), lift = o.lift ?? (doorView ? 0.16 : 0.3) * clamp((th - 0.3) / 0.7), expo = o.expo ?? lerp(0.8, 1, clamp(th / 0.6));
+  const th = LK.threat(), lift = o.lift ?? (doorView ? 0.3 : 0.3) * clamp((th - 0.3) / 0.7), expo = o.expo ?? lerp(0.8, 1, clamp(th / 0.6));
   if (lift > 0.005) light += `<rect width="${W}" height="${H}" fill="${M.iwall}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>`;
   const back = floor() + wallSvg + soot() + behind + (expo < 0.995 ? `<rect width="${W}" height="${H}" fill="${mix("#000000", "#ffffff", expo)}" style="mix-blend-mode:multiply"/>` : "");
   function soot() {
@@ -359,6 +381,6 @@ export function room(c, t, opts = {}) {
     let s = ""; for (let j = 0; j < 4; j++) s += `<path d="${blobD(ell(p.x + jit(sd + j, 90) * p.s / 1.5, p.y + j * 6 * p.s, 78 * p.s * (1 - j * 0.12), 40 * p.s * (1 - j * 0.1), sd + j * 17, 14, 0.12))}" fill="${M.roofInL}" opacity="${n(0.22 - j * 0.03)}"/>`;
     return s;
   }
-  out.back = back; out.mid = before; out.front = ""; out.light = light; out.crackMask = null; out.missing = [...missing];
+  out.back = back; out.mid = before; out.front = ""; out.light = light; out.crackMask = null; out.missing = [...missing]; out.props = propLog;
   return out;
 }

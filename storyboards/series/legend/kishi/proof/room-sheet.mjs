@@ -40,6 +40,11 @@ const cells = [], rows = [];
 for (const [vn, o, th0] of CASES) for (const th of [0, 0.8, ...(th0 && th0 !== 0.8 ? [th0] : [])]) {
   const { svg, S } = frame(vn, o, th), png = await shot(svg), st = await stats(png);
   if (th !== 0 && th !== 0.8) { console.log(`${vn.padEnd(12)} th ${th} (SHOT) lum ${st.lum}%  near-black ${st.black}%`); continue; }
+  if (th === 0 && S.props) {   // FX-R 6: story props in frame (>= 3 per room view) and none within 0.6 hh of a head
+    const heads = ["kStool", "girlKneel", "granny"].map((k) => S.at[k]).filter((a) => a.head.x > -50 && a.head.x < 1130 && a.head.y > -50 && a.head.y < 1970);
+    const inF = S.props.filter((p) => p.x > 0 && p.x < 1080 && p.y > 0 && p.y < 1920), bad = inF.filter((p) => heads.some((a) => Math.hypot(p.x - a.head.x, p.y - a.head.y) < 0.6 * 25.5 * a.k));
+    console.log(`   props in frame ${inF.length}: ${inF.map((p) => p.kind).join(",")}  within 0.6hh of a head: ${bad.map((p) => p.kind).join(",") || "none"}`);
+  }
   cells.push({ vn, th, png: png.toString("base64"), ...st }); console.log(`${vn.padEnd(12)} th ${th}  lum ${st.lum}%  near-black ${st.black}%  missing: ${S.missing.join(",") || "-"}${YARD ? "" : "  (no yard lib: backdrop stand-in)"}`);
 }
 // contact sheets: 6 columns x 2 rows (threat 0 on top, 0.8 below) <= 1200 px
