@@ -21,6 +21,8 @@
 //   slivers   0.5: strength 0..1 of the cold moon slivers on the floor (the timeline's `crack` level: .4 in shots 10-13, 1 in 25-30; default by view)
 //   crackMask true: crack views draw their plank masks in `front`; false = board draws its own (crackMask still returned); backdrop false: true = a dim stand-in behind the slit
 //   warm      1 (0..1) firelit warm edge on the planks (crackWarm timeline: .6 in 27, 29, 30)
+//   lift      (.16 door views, .3 others) x clamp((threat-.3)/.7): screen haze (colour iwall) so cold frames stay above the 22 % night floor; 0 = off
+//   expo      lerp(.8, 1, threat/.6): multiply grey over the shell (warm frames read 30-36 %, not 45); 1 = off
 //   seed      1;   threat: if set calls LK.mood(threat) first.
 // PLAN (cm, x east, y south, h up, origin = house centre; yaw 0 east, 90 south): wall inner R 212, wall h 185, roof underside cone to the smoke ring (r 26, h 380), door plane y 212,
 //   x -36..36, h 0..165: 4 planks (18/20/17/17) on 2 crosspieces (h 30, 125), pegs, bark lashings, 3 gaps (x -18, +2, +19; 0.6-1.2 cm) + THE crack at x +2, h 118-162 (eye 155).
@@ -152,6 +154,7 @@ export function room(c, t, opts = {}) {
   const doorA = Math.PI / 2;   // the door sits in the S wall (a = 90 deg)
   let wallSvg = ""; let doorDone = false;
   for (const it of items) wallSvg += it.f();
+  wallSvg += doorLeaf();
 
   function ring() {
     const q = cam.poly(Array.from({ length: 16 }, (_, i) => wp(i / 16 * Math.PI * 2, RH, RR)), 14); if (q.length < 3) return "";
@@ -183,7 +186,7 @@ export function room(c, t, opts = {}) {
   function wallSeg(i) {
     const a0 = i * DA, a1 = (i + 1) * DA, am = (a0 + a1) / 2, q = cam.poly([wp(a0, 0), wp(a1, 0), wp(a1, WH), wp(a0, WH)], 14); if (q.length < 3) return "";
     const seed = sd * 100 + i * 29 + 5, cx = R * Math.cos(am), cy = R * Math.sin(am), dh = Math.hypot(cx - HEARTH[0], cy - HEARTH[1]);
-    const lit = clamp(1.45 - dh / 175, 0, 1) * fire, fill = mix(M.iwall, M.iwallS, 0.25 * (1 - lit));
+    const lit = clamp(1.45 - dh / 175, 0, 1) * fire, fill = mix(M.iwall, M.iwallS, 0.2 + 0.32 * (1 - lit));
     const P = (u, h) => { const p = cam.project(wp(a0 + u * DA, h)); return [p.x, p.y, p.s, cam.depth(wp(a0 + u * DA, h))]; };
     const quad = (u0, u1, h0, h1) => cam.poly([wp(a0 + u0 * DA, h0), wp(a0 + u1 * DA, h0), wp(a0 + u1 * DA, h1), wp(a0 + u0 * DA, h1)], 14);
     let inn = LK.dabs(bbox(q), 14, seed + 1, [M.iwallT, M.iwallS], 60, 7, 0.22);
@@ -211,7 +214,6 @@ export function room(c, t, opts = {}) {
       const pts = []; for (let m = 0; m <= 6; m++) { const h = lerp(60, 140, m / 6), p = cam.project(wp(ac + jit(seed + m, 0.004), h)); if (cam.depth(wp(ac, h)) > 25) pts.push([p.x, p.y]); }
       if (pts.length > 2) { const wd = clamp(P(0.5, 100)[2] * 1.2, 2, 8); band += line(pts, M.iwallL, wd + 3, 0.9) + line(pts, M.crack, wd, clamp(0.25 + sliv * 0.6, 0, 0.9)); } }
     let s = shape(q, fill, M.iwallS, M.iwallL, seed, { raw: false, amp: 2, per: 90, np: 3, pa: 0.5, in: inn + band, seam: 1.4 });
-    if (!doorDone && a0 <= doorA && doorA < a1) { doorDone = true; s += doorLeaf(); }
     return s;
   }
 
@@ -313,7 +315,9 @@ export function room(c, t, opts = {}) {
       for (const deg of [70, 115]) { const ac = deg * Math.PI / 180; light += strip(R * Math.cos(ac) * 0.98, R * Math.sin(ac) * 0.98, 60, 140, 1.2, 0.4 * sliv, 4); }
     }
   }
-  const back = floor() + wallSvg + soot() + behind;
+  const th = LK.threat(), lift = o.lift ?? (doorView ? 0.16 : 0.3) * clamp((th - 0.3) / 0.7), expo = o.expo ?? lerp(0.8, 1, clamp(th / 0.6));
+  if (lift > 0.005) light += `<rect width="${W}" height="${H}" fill="${M.iwall}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>`;
+  const back = floor() + wallSvg + soot() + behind + (expo < 0.995 ? `<rect width="${W}" height="${H}" fill="${mix("#000000", "#ffffff", expo)}" style="mix-blend-mode:multiply"/>` : "");
   function soot() {
     const p = cam.project([HEARTH[0] - 20, HEARTH[1], 340]); if (cam.depth([HEARTH[0], HEARTH[1], 340]) < 40) return "";
     let s = ""; for (let j = 0; j < 4; j++) s += `<path d="${blobD(ell(p.x + jit(sd + j, 90) * p.s / 1.5, p.y + j * 6 * p.s, 78 * p.s * (1 - j * 0.12), 40 * p.s * (1 - j * 0.1), sd + j * 17, 14, 0.12))}" fill="${M.roofInL}" opacity="${n(0.22 - j * 0.03)}"/>`;
