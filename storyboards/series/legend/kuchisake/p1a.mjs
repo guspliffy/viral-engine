@@ -1,0 +1,104 @@
+// Kuchisake-onna, board slice p1a = shots 1-3 (SHOT-SPEC-P1.md lines 80-142, 10 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
+// Frame order (street): S.back -> people / creature -> S.mid -> S.front -> S.light -> LK.grade() -> LK.vignette() -> LK.grain(frame).
+// Shot 1 places the pair at shifted plan points through S.cam.project + S.k (spec: C.x -40 -> -130, people 90 cm west); shots 2-3 put the head centre on the spec's px.
+import * as LK from "../../../../tools/svg2d/lib/legend-kuchi-look.mjs";
+import * as KW from "../../../../tools/svg2d/lib/legend-kuchi-world.mjs";
+import * as KS from "../../../../tools/svg2d/lib/legend-kuchi-street.mjs";
+import * as KP from "../../../../tools/svg2d/lib/legend-kuchi-props.mjs";
+import * as KC from "../../../../tools/svg2d/lib/legend-kuchi-creature.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { attachedArm } from "../../../../tools/svg2d/lib/limbs.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+
+const her = KC.kuchi();
+const girlR = preset("girl-school", { owner: "girl", cheek: "right" });
+const girlL = preset("girl-school", { owner: "girl", cheek: "left" });
+const GA_L = actor(girlL, { dir: -1 }), GA_R = actor(girlR, { dir: 1 }), GA_C = actor(girlL, { dir: 1 }), GA_CR = actor(girlR, { dir: 1 });
+const STAND1 = GA_L.stand(1.55), STAND3L = GA_C.stand(2.5), STAND3R = GA_CR.stand(2.5);
+
+let LT = null;
+const light = (x) => (LT ??= KW.light(x.T));
+let BEATS = null;
+const beats = (x) => (BEATS ??= KW.shotBeats(x.T, {}));
+
+// the head centre of `owner` from a throw-away draw of fn() (all limb logs off so the real draw is the only one logged)
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__FOOTLOG", "__HEADLOG", "__SURFLOG", "__PROPLOG"];
+function headOf(fn, owner) {
+  const keep = LOGS.map((g) => globalThis[g]); LOGS.forEach((g) => { if (globalThis[g] !== undefined) globalThis[g] = null; });
+  globalThis.__HEADLOG = [];
+  try { fn(); return globalThis.__HEADLOG.find((h) => h.owner === owner)?.head ?? null; }
+  finally { LOGS.forEach((g, i) => { globalThis[g] = keep[i]; }); }
+}
+const girlExpr = (st, t, x, id) => (id && x.talk(id, t) > 0.03 ? { state: "talk", talk: x.talk(id, t) } : st);
+const finish = (S, mid, seed) => S.back + mid + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(seed);
+const mood = (n, x, t) => { const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0)); LK.resetIds(); KP.resetIds(); resetIds(); LK.mood(th); return th; };
+
+// ------------------------------------------------------------------------------------------------ shot 1
+function draw1(t, x) {
+  const th = mood(1, x, t), u = t - x.t0, e = ease(u / (x.t1 - x.t0));
+  const view = KW.viewAt(t, beats(x)); view.C = [lerp(-40, -130, e), view.C[1], view.C[2]];
+  const S = KS.street(null, t, { view, shot: 1, threat: th, lights: light(x) });
+  const wf = S.cam.project([-181, -20, 0]), kw = S.k(-181, -20), gf = S.cam.project([-70, -20, 0]), kg = S.k(-70, -20);
+  // woman: bent from the waist, held at 82 deg from frame 0, facing screen right; shears on the back
+  const b = KC.bend(her, 1.5, { dir: 1, u: 1 });
+  const open = u < 0.25 ? 0 : u < 0.40 ? 55 * ease((u - 0.25) / 0.15) : KC.snip(u - 1.00);
+  const st = { ...b.st, face: 1, jaw: 0.35 * x.talk("L01", t), shears: { ...(b.st.shears ?? { hand: "R" }), open } };
+  const wAt = { x: wf.x, y: wf.y, k: kw, yaw: b.yaw, on: "floor" };
+  // girl: profile, faces screen left at her, frozen, cheek left
+  const gs = play(u + 0.6, STAND1), gpose = { ...gs.pose, expr: girlExpr({ state: "fear", look: 0 }, t, x, null) };
+  const gAt = { x: gf.x, y: gf.y, k: kg, yaw: -90, on: "floor" };
+  const gh = headOf(() => drawLayered(girlL, gpose, gAt), "girl");
+  const girlSvg = drawLayered(girlL, gpose, gAt);
+  const bag = gh ? KP.prop("candyBag", gh[0] + -0.10 * kg, gh[1] + 1.05 * kg, kg / 25.5, { state: "strap", n: 9 }, t) : "";
+  const womanSvg = KC.draw(her, b.pose, wAt, st);
+  const wh = KC.last?.head;
+  if (wh) x.face(wh[0], wh[1], 60);
+  if (gh) x.face(gh[0], gh[1], 60);
+  return finish(S, girlSvg + bag + womanSvg, Math.round(t * 30));
+}
+
+// ------------------------------------------------------------------------------------------------ shot 2
+function draw2(t, x) {
+  const th = mood(2, x, t), u = t - x.t0;
+  const view = KW.view("A-MASK", { cy: 1080 });
+  const S = KS.street(null, t, { view, shot: 2, threat: th, lights: light(x) });
+  const s = KC.stand(her, u, { yaw: 0, carry: "none" });
+  const st = { ...s.st, face: 1 + ease((t - 1.75) / 1.20), blink: 0 };
+  const at = KC.atForHead(her, s.pose, { k: 551, yaw: s.yaw, on: "floor" }, [540, 930]);
+  const svg = KC.draw(her, s.pose, at, st);
+  x.face(540, 930, 60);
+  return finish(S, svg, Math.round(t * 30));
+}
+
+// ------------------------------------------------------------------------------------------------ shot 3
+function draw3(t, x) {
+  const th = mood(3, x, t), u = t - x.t0;
+  const view = KW.view("A-GIRL");
+  const S = KS.street(null, t, { view, shot: 3, threat: th, lights: light(x) });
+  const click = t >= 4.55, girl = click ? girlR : girlL, GS = click ? STAND3R : STAND3L, k = 533;
+  const gs = play(t + 2.2, GS);
+  const look = t >= 4.95 ? { up: 0, down: ease((t - 4.95) / 0.15) } : { look: 0 };
+  const expr = click ? { state: "fear", ...look } : { state: "calm", look: 0 };
+  const pose = { ...gs.pose, expr: t >= 3.95 && t < 4.08 ? { ...expr, blink: 1 } : expr };
+  const at0 = { x: 540, y: 0, k, yaw: 0, on: "floor" };
+  const h0 = headOf(() => drawLayered(girl, pose, at0), "girl");
+  const at = { ...at0, x: 540 + (540 - (h0?.[0] ?? 540)), y: 1129 - (h0?.[1] ?? 0) };
+  let svg = drawLayered(girl, pose, at);
+  // strap at the frame bottom: origin below her chin + 1.05 hh
+  svg += KP.prop("candyBag", 540 + 0.10 * k, 1129 + (0.52 + 1.05) * k * 0.0 + 1.05 * k + 0.0, k / 25.5, { state: "strap", n: 9 }, t);
+  x.face(540, 1129, 60);
+  // the mitten: enters frame left at 4.90, reaches to (230,1250) by 5.90, then held
+  if (t >= 4.90) {
+    const m = ease((t - 4.90) / 1.00), hand = { x: lerp(-60, 230, m), y: lerp(1330, 1250, m) };
+    svg += attachedArm({ owner: "kuchi", root: { edge: "left", at: 0.70 }, hand, scale: 1.25, pose: "open", sleeve: KC.COL.coat, skin: KC.COL.skin, cuff: true });
+  }
+  return finish(S, svg, Math.round(t * 30));
+}
+
+export const shots = [{ shot: 1, draw: draw1 }, { shot: 2, draw: draw2 }, { shot: 3, draw: draw3 }];
