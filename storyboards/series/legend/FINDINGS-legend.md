@@ -53,3 +53,7 @@
 - Stock yaw in a perspective camera: S = wrap(180 - wrap(heading - bearing(camera->person))); at = {x,y} from c.project([X,Y,0]); k = cm per hh (child 24, elder 25.5) x s. Stock walk moves the pelvis via pose.root (keep `at` fixed). Elder walk(2) travels only ~14 cm over an 8.6 s clip.
 - bridge(A, B, u) (actions.mjs) = turn in place with stepping feet; A.turn() is 7 s long. armTo targets are tabled at 60 Hz: fast:true across a cut; `place` puts the wrist from gripTarget.
 - RS.cam("floorHeel", p) reproduces the P1 3a numbers; SHOTS[3] is Fable's other camera. Tom's stock figure faces screen-left at negative yaw; drawPerson ignores dir. Arm "under" tip distance steers via r(tau); its scratch lines are round-capped, opacity 0.55.
+- RS.cam over takes cx/cy (principal point: shifts framing without changing perspective); push:null takes F; a C override replaces C; head x moves ~29 px per degree of yaw at F 1300. Check face positions headless: call draw(t) with a fake x.face collecting coords.
+- tomPillow: turnAt -10, turnDur 0.01 = a live per-frame yaw; expr must carry blink and fear itself. rawhead() takes st.ax/ay/ah, st.mouth (list), st.glow; mouthAt "shut" ramp fixed 10 f.
+- hideFaceMouth overwrites pose.expr with "fear" (look lost): set pose.expr after clip.at(); a held A.sit pose (clip t >= 1.65) as host. bedCover({pose:"sit"}) hips at x ~410.
+- Shot 24 is split: board accepts several exports of one shot; each returns "" outside its range.

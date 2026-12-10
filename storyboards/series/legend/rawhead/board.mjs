@@ -49,7 +49,9 @@ export const SPEAKERS = TALK_LINES;
 
 // ---------------------------------------------------------------- shots from the slices
 const SLICES = ["p1a", "p1b", "p1c", "p1d", "p1e", "p2a", "p2b", "p2c", "p2d", "p2e", "p3a", "p3b", "p3c", "p3d", "p3e", "p3f"], DRAW = {};
-for (const sl of SLICES) { const f = `${DIR}/slice-${sl}.mjs`; if (!existsSync(f)) continue; const m = await import(`./slice-${sl}.mjs`); for (const s of m.shots) DRAW[s.shot] = s.draw; }
+for (const sl of SLICES) { const f = `${DIR}/slice-${sl}.mjs`; if (!existsSync(f)) continue; const m = await import(`./slice-${sl}.mjs`); for (const s of m.shots) (DRAW[s.shot] ??= []).push(s.draw); }
+// a shot split across two slices (24: p3b owns 24a, p3c 24b-c): each part returns "" outside its range; the first non-empty wins
+const drawShot = (fs, t, x) => { for (const f of fs) { const r = f(t, x); if (r) return r; } return ""; };
 const PARTOF = (n) => (n <= 10 ? 1 : n <= 20 ? 2 : 3);
 const ALL = TIM.shots.map((s) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: s.t1, part: PARTOF(s.shot) }));
 const PART = process.env.RAWHEAD_PART ? +process.env.RAWHEAD_PART : 0;
@@ -77,7 +79,7 @@ let FACES = [];
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), u = t - s.at; FACES = []; TALKS = [];
   const f = DRAW[s.n];
-  const inner = f ? f(t, { u, t0: s.at, t1: s.end, shot: s.n, T, LINE, word, wordEnd, talk, speaking, face: (x, y, r = 60) => FACES.push({ x, y, r }) })
+  const inner = f ? drawShot(f, t, { u, t0: s.at, t1: s.end, shot: s.n, T, LINE, word, wordEnd, talk, speaking, face: (x, y, r = 60) => FACES.push({ x, y, r }) }) || `<rect width="${W}" height="${H}" fill="#08060c"/>`
     : `<rect width="${W}" height="${H}" fill="#08060c"/><text x="540" y="1000" fill="#555" font-size="90" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>`;
   return { pic: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${inner}`, shot: s.id, n: s.n, built: !!f };
 }
