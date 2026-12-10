@@ -119,12 +119,12 @@ function draw18(t, x) {
   const hd = [540, 960];
   x.face(hd[0], hd[1], 0.5 * 459);
   // the receiver at her FAR ear (screen right), mouthpiece toward her chin; the P-CLOSE camera culls the box's own phone, so this handset is a local helper
-  const cm = 459 / 25.5, ear = [hd[0] + 0.58 * 459, hd[1] + 0.02 * 459], ang = 100;
+  const cm = 1.3 * 459 / 25.5, ear = [hd[0] + 0.58 * 459, hd[1] + 0.02 * 459], ang = 100;
   const hs = handsetSvg(ear[0], ear[1], ang, cm);
   // FIX-1 Sol 16: her raised far arm, glove around the receiver grip (arm from behind the body, drawn under the girl)
   const a = ang * Math.PI / 180, gc = [ear[0] + Math.cos(a) * 10.4 * cm, ear[1] + Math.sin(a) * 10.4 * cm];
-  const arm = attachedArm({ root: { x: 720, y: 1560 }, hand: { x: gc[0], y: gc[1] }, scale: 0.55, sleeve: girlL.colours.top, skin: girlL.colours.skin, pose: "grip", owner: "girl.arm" });
-  const cid = LK.uid("p2b"), hand = `<clipPath id="${cid}"><circle cx="${gc[0].toFixed(1)}" cy="${gc[1].toFixed(1)}" r="${(0.2 * 459).toFixed(0)}"/></clipPath><g clip-path="url(#${cid})">${arm}</g>`;   // the glove over the grip
+  const arm = attachedArm({ root: { x: 720, y: 1560 }, hand: { x: gc[0], y: gc[1] }, scale: 1.15, sleeve: girlL.colours.top, skin: girlL.colours.skin, pose: "grip", owner: "girl.arm" });
+  const cid = LK.uid("p2b"), hand = `<clipPath id="${cid}"><circle cx="${gc[0].toFixed(1)}" cy="${gc[1].toFixed(1)}" r="${(0.3 * 459).toFixed(0)}"/></clipPath><g clip-path="url(#${cid})">${arm}</g>`;   // the glove over the grip
   const girl = drawLayered(girlL, pose, gat);
   return S.back + S.mid + arm + hs + hand + girl + S.glass + S.front + wrap(S, t, Math.round(t * 30));
 }
