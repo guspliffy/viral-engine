@@ -37,6 +37,16 @@ const blobP = (pts, ten = 0.5) => LK.smoothPath(pts, true, ten);
 const ellp = (cx, cy, rx, ry, seed = 1, N = 14, amp = 0.06) => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, r = 1 + jit(seed + i * 3, amp); return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]; });
 const lerp3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 
+// moonlight on a face: how much its outward normal (away from `ref`) looks at the moon (az 100, el 14 -> 22), 0..1
+const moonVec = () => KW.moonDir(VIEWMOON);
+function moonLit(P3s, ref) {
+  const a = P3s[0], b = P3s[1], c = P3s[2], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0]; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+  const cx = (a[0] + c[0]) / 2 - ref[0], cy = (a[1] + c[1]) / 2 - ref[1], cz = (a[2] + c[2]) / 2 - ref[2]; if (nx * cx + ny * cy + nz * cz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+  const m = moonVec(); return Math.max(0, nx * m[0] + ny * m[1] + nz * m[2]);
+}
+const moonCol = () => mix(E.tube, E.bulb, 0.3);
+
 // ---------------------------------------------------------------- the road frame: s along the centre line (0 = end of the bend), off to the south (+) / north (-)
 const R0 = 1100, ARC = R0 * Math.PI / 2;
 export function pos(s, off, h = 0) {
@@ -137,7 +147,8 @@ function sky() {
   });
   return s;
 }
-let VIEWMOON = 14;
+const SHOT_OF = Object.fromEntries(Object.entries(KW.VIEW_OF).reverse().map(([k, v]) => [v, +k]));
+let VIEWMOON = 14; const MOONK = 0.3, DIM = 0.05;
 
 // ---------------------------------------------------------------- the ground: asphalt, patches, edge lines, gutter lids, manholes
 function ground() {
@@ -150,16 +161,20 @@ function ground() {
     if (z < -400 || z > 26000) continue;
     const sc = sOf(mid), hh = hash(s0 * 0.37 + 5), f = (a, b, o) => fq([pos(a, o[0]), pos(b, o[0]), pos(b, o[1]), pos(a, o[1])], o[2], o[3]);
     // asphalt, slightly different strip by strip, painted
-    s += f(s0, s1 + 4, [-190, 190, haze(mix(road, M.roadT, 0.25 + 0.5 * hash(s0 * 0.13)), z)]);
+    s += f(s0, s1 + 4, [-190, 190, haze(mix(mix(road, M.roadT, 0.25 + 0.5 * hash(s0 * 0.13)), moonCol(), 0.13), z)]);
     if (sc > 0.08) {
       // repair patches (flat dabs on the ground), tyre-worn bands, one crack
       const np = hh > 0.35 ? 1 + (hh > 0.8 ? 1 : 0) : 0;
-      for (let i = 0; i < np; i++) { const a = s0 + 20 + hash(s0 + i * 7) * 180, w = 60 + hash(s0 + i * 3) * 130, o0 = -170 + hash(s0 + i * 11) * 220, ow = 50 + hash(s0 + i * 17) * 120; s += f(a, a + w, [o0, o0 + ow, mix(road, i % 2 ? M.roadL : M.roadT, 0.35), 1]); }
-      s += f(s0, s1, [-95, -62, mix(road, M.roadT, 0.5), 0.4]) + f(s0, s1, [52, 88, mix(road, M.roadT, 0.5), 0.4]);
+      for (let i = 0; i < np; i++) { const a = s0 + 20 + hash(s0 + i * 7) * 180, w = 60 + hash(s0 + i * 3) * 130, o0 = -170 + hash(s0 + i * 11) * 220, ow = 50 + hash(s0 + i * 17) * 120; s += f(a, a + w, [o0, o0 + ow, mix(road, i % 2 ? M.roadL : M.roadT, 0.18), 0.8]); }
+      s += f(s0, s1, [-95, -62, mix(road, M.roadT, 0.5), 0.14]) + f(s0, s1, [52, 88, mix(road, M.roadT, 0.5), 0.14]);
       if (hash(s0 * 0.9 + 3) > 0.45) { const a = s0 + hash(s0) * 250, o0 = -150 + hash(s0 + 2) * 300; s += segs([[pos(a, o0), pos(a + 80, o0 + 20 * jit(s0, 1))], [pos(a + 80, o0 + 20 * jit(s0, 1)), pos(a + 130, o0 + 60 * jit(s0 + 1, 1))]], M.roadL, Math.max(0.8, 1.2 * sc), 0.5); }
       // faded edge lines, broken in places
       if (hh < 0.9) s += f(s0 + 10, s1 - 20, [-172, -163, edge, 0.5]) + f(s0 + 10, s1 - 20, [163, 172, edge, 0.5]);
     } else s += f(s0, s1 + 4, [-172, -163, edge, 0.4]) + f(s0, s1 + 4, [163, 172, edge, 0.4]);
+    // the south verge: concrete slabs to off 330, then gravel to 760 (no grass): joints, dabs
+    s += f(s0, s1 + 3, [216, 330, haze(mix(lid, M.roadT, 0.3), z)]) + f(s0, s1 + 3, [330, 760, haze(mix(road, M.board, 0.4), z)]);
+    if (sc > 0.1) { const L = []; for (let a = s0; a < s1; a += 120) L.push([pos(a, 216), pos(a, 330)]); s += segs(L, lidS, Math.max(0.6, 0.8 * sc), 0.5);
+      for (let i = 0; i < 5; i++) { const a = s0 + hash(s0 + i * 3) * 280, o0 = 340 + hash(s0 + i * 7) * 380; s += f(a, a + 25 + 60 * hash(s0 + i), [o0, o0 + 12 + 40 * hash(s0 + i * 5), mix(M.board, i % 2 ? M.roadL : M.roadT, 0.4), 0.7]); } }
     // gutters + lids
     s += f(s0, s1 + 3, [190, 216, haze(lid, z)]) + f(s0, s1 + 3, [-206, -190, haze(lid, z)]);
     if (sc > 0.22) {
@@ -190,9 +205,9 @@ function northWall() {
   for (let s0 = S_MIN; s0 < S_MAX; s0 += step) {
     const s1 = s0 + step, midS = (s0 + s1) / 2, mid = pos(midS, WY, 75), z = dep(mid); if (z < -step || z > 22000) continue;
     const sc = sOf(mid), seed = Math.round(s0 / 10);
-    const gate = [1700, 3300, 6100, 6900].some((g) => s0 <= g && g < s1) ? [1700, 3300, 6100, 6900].find((g) => s0 <= g && g < s1) : null;
+    const gate = [1700, 3650, 6100, 6900].some((g) => s0 <= g && g < s1) ? [1700, 3650, 6100, 6900].find((g) => s0 <= g && g < s1) : null;
     const piece = (a, b) => {
-      const c = haze(mix(blk, M.blockT, 0.15 + 0.5 * hash(seed + a * 0.01)), z); let q = fq([pos(a, WY, 0), pos(b, WY, 0), pos(b, WY, H1), pos(a, WY, H1)], c, { ink: Math.max(0.5, 0.35 * sc), io: 0.3 });
+      const c = mix(haze(mix(mix(blk, INK, 0.26), M.blockT, 0.15 + 0.5 * hash(seed + a * 0.01)), z), moonCol(), 0.17 * lvl("moon", 0.5) * 2 * MOONK * 2); let q = fq([pos(a, WY, 0), pos(b, WY, 0), pos(b, WY, H1), pos(a, WY, H1)], c, { ink: Math.max(0.5, 0.35 * sc), io: 0.3 });
       // courses + stagger joints
       if (sc > 0.12) { const L = []; for (let h = 20; h < H1; h += 25) L.push([pos(a, WY, h), pos(b, WY, h)]); q += segs(L, M.blockL, Math.max(0.6, 0.5 * sc), 0.32); }
       if (sc > 0.45) { const L = []; for (let h = 0, r = 0; h < H1 - 1; h += 25, r++) for (let u = a + ((r % 2) * 20); u < b; u += 40) if (h < 100 || h >= 125) L.push([pos(u, WY, h), pos(u, WY, Math.min(H1, h + 25))]); q += segs(L, M.blockL, Math.max(0.6, 0.5 * sc), 0.28); }
@@ -206,6 +221,7 @@ function northWall() {
       q += fq([pos(a, WY, 0), pos(b, WY, 0), pos(b, WY, 9), pos(a, WY, 9)], mix(M.blockL, M.road, 0.3), { op: 0.5 });
       return q;
     };
+    if (s1 > 2600 && s0 < 3100) { if (s0 < 2600) add(z - 120, piece(s0, 2600)); if (s1 > 3100) add(z - 120, piece(3100, s1)); continue; }   // the dagashi shop stands here (its own prop + roof, see props())
     if (gate != null) {
       const g0 = gate - 85, g1 = gate + 85; add(z, piece(s0, g0)); add(z, piece(g1, s1));
       const dz = dep(pos(gate, WY, 80)), scg = sOf(pos(gate, WY, 80)), wood = M.board, wl = M.wood;
@@ -232,7 +248,7 @@ function treeAt(P, r, hgt, seed) {
   const nb = R > 12 ? 7 : 3;
   for (let i = 0; i < nb; i++) { const a = i / nb * 6.28 + seed, rr = R * (0.45 + 0.1 * hash(seed + i)), cx = q.x + Math.cos(a) * R * 0.5, cy = q.y + Math.sin(a) * R * 0.4; s += `<path d="${blobP(ellp(cx, cy, rr, rr * 0.82, seed + i * 7, 12, 0.1))}" fill="${i % 2 ? dk : mix(dk, lt, 0.5)}"/>`; }
   s += `<path d="${blobP(ellp(q.x, q.y, R * 0.6, R * 0.5, seed, 12, 0.1))}" fill="${dk}"/>`;
-  if (R > 10) { for (let i = 0; i < 9; i++) { const a = hash(seed + i * 3) * 6.28, d = R * 0.7 * hash(seed + i * 5); s += `<ellipse cx="${n(q.x + Math.cos(a) * d)}" cy="${n(q.y + Math.sin(a) * d * 0.8)}" rx="${n(R * 0.14)}" ry="${n(R * 0.08)}" fill="${lt}" opacity=".55"/>`; } if (hash(seed + 99) > 0.5) for (let i = 0; i < 5; i++) { const a = hash(seed + i * 9) * 6.28, d = R * 0.65 * hash(seed + i * 4); s += `<circle cx="${n(q.x + Math.cos(a) * d)}" cy="${n(q.y + Math.sin(a) * d * 0.8)}" r="${n(Math.max(1.2, R * 0.045))}" fill="${M.pink}" opacity=".85"/>`; } }
+  if (R > 10) { for (let i = 0; i < 9; i++) { const a = hash(seed + i * 3) * 6.28, d = R * 0.7 * hash(seed + i * 5); s += `<ellipse cx="${n(q.x + Math.cos(a) * d)}" cy="${n(q.y + Math.sin(a) * d * 0.8)}" rx="${n(R * 0.14)}" ry="${n(R * 0.08)}" fill="${mix(lt, M.pink, 0.15)}" opacity=".8"/>`; } if (hash(seed + 99) > 0.5) for (let i = 0; i < 5; i++) { const a = hash(seed + i * 9) * 6.28, d = R * 0.65 * hash(seed + i * 4); s += `<circle cx="${n(q.x + Math.cos(a) * d)}" cy="${n(q.y + Math.sin(a) * d * 0.8)}" r="${n(Math.max(1.2, R * 0.045))}" fill="${M.pink}" opacity=".85"/>`; } }
   add(z, s);
 }
 function house(side, s, off, w, d, hWall, roofH, seed) {
@@ -240,9 +256,9 @@ function house(side, s, off, w, d, hWall, roofH, seed) {
   const cq = CAM.project(ctr), sc = cq.s, he = hWall, hr = he + roofH, ov = 70, Wd = w / 2 + ov, rl = w * 0.46, hz = z0;
   const probe = [F(-Wd, -ov, he), F(Wd, -ov, he), F(0, d / 2, hr), F(-w / 2, 0, 0), F(w / 2, 0, 0)].map((p) => CAM.project(p)), ok = probe.some((p) => p.z > 14 && p.x > -500 && p.x < W + 500);
   if (!ok) return;
-  const plas = haze(mix(M.plaster, M.plasterT, 0.2 + 0.6 * hash(seed + 1)), hz), plasS = haze(mix(plas, M.plasterL, 0.35), hz), board = haze(M.board, hz), roof = haze(mix(M.roof, M.roofT, 0.3 * hash(seed + 3)), hz), roofL = haze(M.roofL, hz);
+  const plas = haze(mix(mix(M.plaster, INK, DIM * 0.7), M.plasterT, 0.2 + 0.6 * hash(seed + 1)), hz), plasS = haze(mix(plas, M.plasterL, 0.35), hz), board = haze(M.board, hz), roof = haze(mix(M.roof, M.roofT, 0.3 * hash(seed + 3)), hz), roofL = haze(M.roofL, hz);
   const faces = [];
-  const face = (P3s, fill, deco = "", bias = 0) => { const d2 = wd(P3s); if (!d2) return; const c = [0, 1, 2].map((i) => P3s.reduce((a, p) => a + p[i], 0) / P3s.length); faces.push({ z: dep(c) + bias, svg: `<path d="${d2}" fill="${fill}" stroke="${INK}" stroke-opacity=".4" stroke-width="${n(Math.max(0.5, 0.35 * sc))}" stroke-linejoin="round"/>${deco}` }); };
+  const face = (P3s, fill, deco = "", bias = 0) => { const d2 = wd(P3s); if (!d2) return; fill = mix(fill, moonCol(), clamp(0.5 * moonLit(P3s, ctr) * lvl("moon", 0.5) * 2 * MOONK, 0, 0.5)); const c = [0, 1, 2].map((i) => P3s.reduce((a, p) => a + p[i], 0) / P3s.length); faces.push({ z: dep(c) + bias, svg: `<path d="${d2}" fill="${fill}" stroke="${INK}" stroke-opacity=".4" stroke-width="${n(Math.max(0.5, 0.35 * sc))}" stroke-linejoin="round"/>${deco}` }); };
   // roof planes with kawara courses
   const roofDeco = (A, B, C, Dd, hips) => { // A-B eave, C-D ridge; courses parallel to the eave, channels along the slope
     let q = ""; const m = clamp(Math.round(w * sc / 7), 4, 34), nc = clamp(Math.round(roofH * sc / 5), 3, 14); if (sc < 0.06) return q;
@@ -261,9 +277,9 @@ function house(side, s, off, w, d, hWall, roofH, seed) {
   face([F(-w / 2, 0, 0), F(-w / 2, d, 0), F(-w / 2, d, he), F(-w / 2, 0, he)], plasS, "", 30); face([F(w / 2, 0, 0), F(w / 2, d, 0), F(w / 2, d, he), F(w / 2, 0, he)], plasS, "", 30);
   let deco = fq([F(-w / 2, -1, 0), F(w / 2, -1, 0), F(w / 2, -1, 85), F(-w / 2, -1, 85)], board, { op: 0.95 });
   if (sc > 0.1) { const nwin = Math.max(1, Math.floor(w / 270)); for (let i = 0; i < nwin; i++) for (const wl of hWall > 400 ? [70, 330] : [105]) {
-    const u0 = -w / 2 + (i + 0.5) * w / nwin - 62, lit = hash(seed * 3 + i * 11 + wl) > 0.28, wh = wl + 100, P4 = (a, b, c) => [F(u0 + a, -2, wl + b), F(u0 + a + c[0], -2, wl + b), F(u0 + a + c[0], -2, wl + b + c[1]), F(u0 + a, -2, wl + b + c[1])];
+    const u0 = -w / 2 + (i + 0.5) * w / nwin - 62, lit = hash(seed * 3 + i * 11 + wl) > 0.2, wh = wl + 100, P4 = (a, b, c) => [F(u0 + a, -2, wl + b), F(u0 + a + c[0], -2, wl + b), F(u0 + a + c[0], -2, wl + b + c[1]), F(u0 + a, -2, wl + b + c[1])];
     deco += fq(P4(-9, -9, [142, 118]), haze(M.woodL, hz), { op: 0.9 });
-    if (lit) deco += fq(P4(-26, -26, [178, 154]), E.window, { op: 0.16 }) + fq(P4(0, 0, [124, 100]), E.window) + fq(P4(0, 0, [124, 100]).map((p, k) => (k < 2 ? p : [p[0], p[1], p[2] - 20])), mix(E.window, M.iwall, 0.35), { op: 0.85 });
+    if (lit) deco += fq(P4(-26, -26, [178, 154]), E.window, { op: 0.3 }) + fq(P4(0, 0, [124, 100]), E.window) + fq(P4(0, 0, [124, 100]).map((p, k) => (k < 2 ? p : [p[0], p[1], p[2] - 20])), mix(E.window, M.iwall, 0.35), { op: 0.85 });
     else deco += fq(P4(0, 0, [124, 100]), mix(M.glass, M.tree, 0.6));
     if (sc > 0.2) { const L = []; for (let k = 1; k < 4; k++) L.push([F(u0 + 31 * k, -3, wl), F(u0 + 31 * k, -3, wl + 100)]); for (let k = 1; k < 3; k++) L.push([F(u0, -3, wl + 33 * k), F(u0 + 124, -3, wl + 33 * k)]); deco += segs(L, haze(M.woodL, hz), Math.max(0.6, 0.9 * sc), 0.9); }
     deco += fq([F(u0 - 12, -4, wl - 14), F(u0 + 136, -4, wl - 14), F(u0 + 136, -4, wl - 9), F(u0 - 12, -4, wl - 9)], haze(M.plasterL, hz), { op: 0.6 });
@@ -291,7 +307,7 @@ function rows() {
     }
   }
   // garden trees between the wall and the first row, and behind the S fence
-  for (let c = S_MIN + 300; c < S_MAX; c += 520 + 380 * hash(c * 0.3)) { if (c < 0 && c > -ARC) continue; if (hash(c * 0.7) > 0.4) treeAt(frame(c, -300, -1)(0, 60, 0), 130 + 100 * hash(c), 320 + 200 * hash(c + 1), Math.round(c * 0.05)); if (hash(c * 0.9 + 4) > 0.55) treeAt(frame(c, 330, 1)(0, 50, 0), 110 + 80 * hash(c + 2), 250 + 180 * hash(c + 1), Math.round(c * 0.05) + 3); }
+  for (let c = S_MIN + 300; c < S_MAX; c += 520 + 380 * hash(c * 0.3)) { if (c < 0 && c > -ARC) continue; if (hash(c * 0.7) > 0.4) treeAt(frame(c, -300, -1)(0, 60, 0), 130 + 100 * hash(c), 320 + 200 * hash(c + 1), Math.round(c * 0.05)); if (hash(c * 0.9 + 4) > 0.55 && !(c > -900 && c < 800) && !(CAM.C[1] > 225 && Math.abs(CAM.v.yaw + 90) < 70)) treeAt(frame(c, 330, 1)(0, 50, 0), 110 + 80 * hash(c + 2), 250 + 180 * hash(c + 1), Math.round(c * 0.05) + 3); }
 }
 
 // ---------------------------------------------------------------- the south side: plank fence, pots; the dagashi shop gap is left to the prop
@@ -299,8 +315,9 @@ function southFence() {
   const FY = 232, FH = 170, step = 300;
   for (let s0 = S_MIN; s0 < S_MAX; s0 += step) {
     const s1 = s0 + step, mid = pos((s0 + s1) / 2, FY, 80), z = dep(mid); if (z < -step || z > 20000) continue;
-    if (s1 > 2560 && s0 < 3140) continue;                 // the dagashi shop stands here
-    if (s1 > 7430 && s0 < 7770) continue;                 // lane B opens
+    if (s1 > 7430 && s0 < 7770) continue;
+    if (CAM.C[1] > 225 && Math.abs(CAM.v.yaw + 90) < 70) continue;   // the camera stands on the south verge looking north: no fence in front of it
+    if (s1 > -800 && s0 < 700) continue;                  // the open corner lot behind the bend (the camera stands here)                 // lane B opens
     const sc = sOf(mid), seed = Math.round(s0 / 10), c = haze(mix(M.board, M.boardT, 0.2 + 0.6 * hash(seed)), z);
     let q = fq([pos(s0, FY, 0), pos(s1, FY, 0), pos(s1, FY, FH), pos(s0, FY, FH)], c, { ink: Math.max(0.5, 0.35 * sc), io: 0.35 });
     if (sc > 0.15) { const L = []; for (let u = s0; u < s1; u += 14) L.push([pos(u, FY, 0), pos(u, FY, FH - (hash(u * 0.7) > 0.5 ? 0 : 6))]); q += segs(L, mix(M.boardL, M.board, 0.4), Math.max(0.5, 0.4 * sc), 0.5); }
@@ -352,6 +369,7 @@ function poles() {
   void prs;
 }
 function props() {
+  house(-1, 2850, -218, 580, 430, 270, 250, 777);
   if (!PROPS) { MISSING.push("legend-kuchi-props"); return; }
   const P = (kind, x, y, h, st, o) => { const q = pj(x, y, h), z = dep([x, y, h]); if (z < 30 || !onBox([[q.x, q.y]], 500)) return; let svg = PROPS.prop(kind, q.x, q.y, q.s, { seed: SEED, ...st }, T0);
     if (o && o.face) { const dx = x - CAM.C[0], dy = y - CAM.C[1], l = Math.hypot(dx, dy) || 1, f = clamp(Math.abs((dx * o.face[0] + dy * o.face[1]) / l), 0.25, 1); svg = `<g transform="translate(${n(q.x)},0) scale(${n(f)},1) translate(${n(-q.x)},0)">${svg}</g>`; }
@@ -359,29 +377,44 @@ function props() {
   const S1 = KW.PLAN.PROPS_S1;
   P("curveMirror", S1.mirror[0], S1.mirror[1], 0, { sky: true }, { face: [0, 1] });
   P("vending", S1.vending[0], S1.vending[1], 0, { lit: 1 }, { face: [0, -1] });
-  P("dagashi", 2850, 262, 0, { shutter: 0.5, lit: 0.7, bench: true }, { face: [0, -1], dz: -200 });
+  P("dagashi", 2850, -214, 0, { shutter: 0.5, lit: 0.7, bench: true }, { face: [0, 1], dz: -200 });
   P("postBox", S1.postBox[0], S1.postBox[1], 0, { lit: lvl("L3", 1) * 0 }, { dz: -60 });
   P("tricycle", S1.tricycle[0], S1.tricycle[1] + 12, 0, { dir: 1 }, { face: [0, 1] });
 }
 
+
+// the lamp pools on the ground: 3 nested flat blobs (r 420 / 260 / 140) painted into the back layer right after the asphalt (walls, fences and people cover them correctly)
+function pools() {
+  let s = ""; const rad = [420, 260, 140];
+  for (let i = 1; i <= 4; i++) {
+    const L = LAMP(i).head, lv = lvl("L" + i, 1); if (lv < 0.01) continue; const x = L[0];
+    if (CAM.depth([x, -130, 0]) < -1500) continue;
+    const ws = (WASH[i] || 0);
+    const rr2 = ws ? [ws, ...rad] : rad;
+    rr2.forEach((r, j0) => { const j = ws ? j0 - 1 : j0, pts = Array.from({ length: 40 }, (_, a) => { const an = a / 40 * Math.PI * 2, rr = r * (1 + jit(i * 31 + j0 * 7 + a * 0.5, 0.03)); return [x + Math.cos(an) * rr, -130 + Math.sin(an) * rr, 0]; }); const q = CAM.poly(pts, 14); if (q.length < 3 || !onBox(q, 400)) return;
+      const lit = j < 0 ? 0.0 : [0.55, 0.75, 1][j], col = mix(mix(M.road, M.roadLit, 0.3 + 0.7 * (j < 0 ? 0.15 : lit)), E.bulbPool, 0.5), al = j < 0 ? 0.4 : [0.16, 0.22, 0.28][j];
+      s += `<path d="${D(q)}" fill="${col}" opacity="${n(al * lv * PS)}"/><path d="${D(q)}" fill="${E.bulbPool}" opacity="${n((j < 0 ? 0.05 : [0.07, 0.09, 0.12][j]) * lv)}" style="mix-blend-mode:screen"/>`; });
+  }
+  return s;
+}
+let WASH = {}, KC = 1, PS = 1;
+
 // ---------------------------------------------------------------- the light layer: pools, cones, bulb discs
 function lightLayer() {
   let s = "";
-  const rad = [420, 260, 140];
   for (let i = 1; i <= 4; i++) {
     const L = LAMP(i).head, lv = lvl("L" + i, 1); if (lv < 0.01) continue; const x = L[0], P0 = pj(x, -130, 0);
-    // ground pool: 3 nested flat blobs, clipped to the road + gutters
-    rad.forEach((r, j) => { const pts = Array.from({ length: 22 }, (_, a) => { const an = a / 22 * Math.PI * 2, rr = r * (1 + jit(i * 31 + j * 7 + a, 0.05)); return [x + Math.cos(an) * rr, clamp(-130 + Math.sin(an) * rr, -206, 232), 0]; }); const q = CAM.poly(pts, 14); if (q.length > 2 && onBox(q, 300)) { s += `<path d="${blobP(q, 0.35)}" fill="${[mix(M.road, M.roadLit, 0.5), mix(M.road, M.roadLit, 0.75), M.roadLit][j]}" opacity="${n([0.55, 0.55, 0.6][j] * lv)}"/><path d="${blobP(q, 0.35)}" fill="${E.bulbPool}" opacity="${n([0.1, 0.12, 0.16][j] * lv)}" style="mix-blend-mode:screen"/>`; } });
     // lit faces: the wall (y -205) and the fence (y 232) facing the lamp
-    for (const [py, nx, ny, base] of [[-205, 0, 1, mix(M.block, E.bulbPool, 0.6)], [232, 0, -1, mix(M.board, E.bulbPool, 0.45)]]) {
-      const Lc = [x, py, 105 + (py > 0 ? 10 : 0)]; [[380, 190, 0.28], [240, 120, 0.3], [120, 70, 0.34]].forEach(([ra, rb, al], j) => { const q = CAM.poly(disc(Lc, [1, 0, 0], [0, 0, 1], ra, Math.min(rb, 105 + 40), 20, i * 9 + j, 0.05).map((p) => [p[0], p[1], Math.max(0, Math.min(py > 0 ? 170 : 150, p[2]))]), 14); if (q.length > 2 && onBox(q)) s += `<path d="${D(q)}" fill="${base}" opacity="${n(al * lv)}"/>`; });
+    for (const [py, nx, ny, base] of [[-205, 0, 1, 0], [232, 0, -1, 0]]) {
+      if (py > 0 && CAM.C[1] > 225 && Math.abs(CAM.v.yaw + 90) < 70) continue;
+      const Lc = [x, py, 105 + (py > 0 ? 10 : 0)]; [[380, 190, 0.12], [240, 120, 0.14], [120, 70, 0.18]].forEach(([ra, rb, al], j) => { const q = CAM.poly(disc(Lc, [1, 0, 0], [0, 0, 1], ra, Math.min(rb, 105 + 40), 20, i * 9 + j, 0.05).map((p) => [p[0], p[1], Math.max(0, Math.min(py > 0 ? 170 : 150, p[2]))]), 14); if (q.length > 2 && onBox(q)) s += `<path d="${D(q)}" fill="${E.bulbPool}" opacity="${n(al * lv * 0.7)}" style="mix-blend-mode:screen"/>`; });
     }
     // the light cone against the sky / wall: hull of the shade ring and the ground ring
     const top = disc([x, -130, 452], [1, 0, 0], [0, 1, 0], 30, 30, 10), bot = disc([x, -130, 0], [1, 0, 0], [0, 1, 0], 330, 330, 22).map((p) => [p[0], clamp(p[1], -206, 232), 0]);
-    const tq = CAM.poly(top, 14), bq = CAM.poly(bot, 14), hq = hull(tq.concat(bq)); if (tq.length && hq.length > 2) s += `<path d="${D(hq)}" fill="${E.bulbPool}" opacity="${n(0.08 * lv)}" style="mix-blend-mode:screen"/>`;
-    const bot2 = disc([x, -130, 0], [1, 0, 0], [0, 1, 0], 170, 170, 18).map((p) => [p[0], clamp(p[1], -206, 232), 0]), hq2 = hull(tq.concat(CAM.poly(bot2, 14))); if (tq.length && hq2.length > 2) s += `<path d="${D(hq2)}" fill="${E.bulbPool}" opacity="${n(0.09 * lv)}" style="mix-blend-mode:screen"/>`;
+    const tq = CAM.poly(top, 14), bq = CAM.poly(bot, 14), hq = hull(tq.concat(bq)); if (tq.length && hq.length > 2) s += `<path d="${D(hq)}" fill="${E.bulbPool}" opacity="${n(0.03 * lv * KC)}" style="mix-blend-mode:screen"/>`;
+    const bot2 = disc([x, -130, 0], [1, 0, 0], [0, 1, 0], 170, 170, 18).map((p) => [p[0], clamp(p[1], -206, 232), 0]), hq2 = hull(tq.concat(CAM.poly(bot2, 14))); if (tq.length && hq2.length > 2) s += `<path d="${D(hq2)}" fill="${E.bulbPool}" opacity="${n(0.035 * lv * KC)}" style="mix-blend-mode:screen"/>`;
     // bulb disc (<= 40 px across) with two flat rings
-    const hb = CAM.project([x, -130, 447]); if (CAM.depth([x, -130, 447]) > 20 && onBox([[hb.x, hb.y]], 200)) { const r = clamp(9 * hb.s, 2.5, 19); s += `<circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r * 3.4)}" fill="${E.bulbPool}" opacity="${n(0.12 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r * 2)}" fill="${E.bulbPool}" opacity="${n(0.2 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r)}" fill="${E.bulb}" opacity="${n(lv)}"/>`; }
+    const hb = CAM.project([x, -130, 447]); if (CAM.depth([x, -130, 447]) > 20 && onBox([[hb.x, hb.y]], 500)) { const r = clamp(9 * hb.s, 2.5, 19), r1 = clamp(55 * hb.s, r * 3.4, 1000), r2 = clamp(28 * hb.s, r * 2, 600); s += `<circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r1)}" fill="${E.bulbPool}" opacity="${n(0.13 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r2)}" fill="${E.bulbPool}" opacity="${n(0.22 * lv)}" style="mix-blend-mode:screen"/><circle cx="${n(hb.x)}" cy="${n(hb.y)}" r="${n(r)}" fill="${E.bulb}" opacity="${n(lv)}"/>`; }
     void P0;
   }
   return s;
@@ -393,9 +426,14 @@ function anchorsOf(o) {
   for (const nm in SP) if (Array.isArray(SP[nm])) { mk(nm, SP[nm][0], SP[nm][1]); mk(nm + "Head", SP[nm][0], SP[nm][1], nm.startsWith("she") ? 199 : 125); }
   for (let i = 1; i <= 4; i++) { const L = LAMP(i).head; mk("L" + i, L[0], -130, 0); mk("head" + i, L[0], L[1], L[2]); }
   mk("wall", 5000, -205, 80);
-  const sp = o.spots || {}, shotSpots = { 1: ["girl1", "she1"], 2: [null, "she1"], 5: ["girl5", "she5"], 7: ["girl7", "she7"], 8: ["girl8", "mask8"], 9: ["girl9"], 10: ["girl9", "she10"], 16: ["girl16", "she16"] }[o.shot] || [];
-  const g = sp.girl || SP[shotSpots[0]] || SP.girl1, sh = sp.she || SP[shotSpots[1]] || SP.she1;
-  mk("girl", g[0], g[1], 62); mk("feet", g[0], g[1], 0); mk("face", g[0], g[1], 100); mk("she", sh[0], sh[1], 100); mk("mask", sh[0], sh[1], 105);
+  const A = KW.ANCHORS, sp = o.spots || {}, T = {
+    1: { girl: "girl1Feet", she: "she1Feet", mask: "mask1" }, 2: { she: "she1Feet", mask: "mask2" }, 3: { girl: "girl1Feet", face: "face3" }, 4: { girl: "girl1Feet", face: "face3" },
+    5: { girl: "girl5Feet", she: "she5Feet" }, 6: { girl: "girl6Feet" }, 7: { girl: "girl7Head", she: "she7Mask" }, 8: { girl: "face8", mask: "mask8", face: "face8" }, 9: { girl: "girl9Feet" },
+    10: { girl: "girl9Feet", she: "she10Head" }, 11: { she: "she10Head" }, 12: { mask: "mouth12" }, 13: { girl: "face8", she: "mask8" }, 16: { girl: "girl16Feet", she: "she16Feet" },
+  }[o.shot ?? SHOT_OF[VN]] || {};
+  const pt = (nm, key, def) => { const P = sp[nm] ? [sp[nm][0], sp[nm][1], sp[nm][2] ?? 0] : T[nm] && A[T[nm]] ? A[T[nm]] : def; const q = CAM.project(P); at[nm] = { x: n(q.x), y: n(q.y), s: +q.s.toFixed(3), k: +(25.5 * q.s).toFixed(2) }; };
+  const GF = T.girl && A[T.girl] ? A[T.girl] : A.girl1Feet, SF = T.she && A[T.she] ? A[T.she] : A.she1Feet;
+  pt("girl", 0, [GF[0], GF[1], 62]); pt("feet", 0, [GF[0], GF[1], 0]); pt("she", 0, SF); pt("mask", 0, [SF[0], SF[1], 105]); pt("face", 0, [GF[0], GF[1], 100]);
   return at;
 }
 
@@ -406,8 +444,10 @@ export function street(c, t = 0, o = {}) {
   const th = o.threat ?? (o.shot ? LK.SHOT_TH[o.shot] : undefined); if (th != null) LK.mood(th); TH = LK.threat();
   if (o.lights == null) { const ag = o.shot ? (o.shot <= 7 ? 1 : o.shot <= 16 ? 0.5 : 0) : (TH <= 0.45 ? 1 : 0.5); LV = { afterglow: ag, moon: 0.5 }; }
   else if (typeof o.lights.level !== "function" && o.lights.afterglow == null) LV = { ...o.lights, afterglow: o.shot ? (o.shot <= 7 ? 1 : o.shot <= 16 ? 0.5 : 0) : 1 };
+  KC = 1 + 2.2 * clamp(-CAM.v.pitch / 30, 0, 1); PS = 1 - 0.35 * clamp((CAM.v.pitch - 20) / 30, 0, 1);
+  WASH = o.wash ?? (VN === "A-SHADOW" ? { 3: 1500 } : {});
   const cm = { zoom: 1, dx: 0, dy: 0, ...(c ?? {}) };
-  let B = sky() + ground();
+  let B = sky() + ground() + pools();
   northWall(); southFence(); northPots(); rows(); poles(); props();
   ITEMS.sort((a, b) => b.z - a.z);
   let Mi = "", F = "";
