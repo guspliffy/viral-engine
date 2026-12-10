@@ -43,6 +43,8 @@
 //        door, clipped to the paper: upright at t 0 (head above the frame: the builder places at.y), over 40 f she slides down `drop` hh
 //        and bends until the head with its hanging hair is at 4.5 - drop hh; the shears rise open before the face; snip.
 //   KC.shearsSvg(grip [x, y] px, dir deg, k, open deg) -> svg of the shears alone (close-ups, props on the ground).
+//   KC.headXY(her, pose, at) -> [x, y] px of the head centre (no draw); KC.atForHead(her, pose, { k, yaw }, [cx, cy]) -> the `at` that puts the
+//        head centre on [cx, cy] (the stand leans: at close-up k the head is up to 0.5 hh beside the origin).
 // Size (hh): H 7.8 (head centre 7.3, shoulder 6.4, hip 4.05, hem 1.1); head 0.78 wide (hair mass 0.9), eye 0.25 x 0.115, mask 0.70 x 0.47;
 //   hair to 4.2 above the floor standing (3.1 below the head centre); shears 1.6 long (blades 0.95, bows 0.42 / 0.26); kneeling she is
 //   ~4.3 high and 4.4 long with the coat fan. Phone sizes: face-state shots k >= 440 (head 343 px, eye 110 px); shears act at k >= 138.
@@ -250,11 +252,17 @@ function strandList(ctx, st, floorY) {
     (dep > -0.05 ? out.front : out.back).push(item);
   };
   let idx = 0;
-  for (const sd of [1, -1]) for (let j = 0; j < 6; j++) one(sd * (76 + 3.2 * j), sd * (24 + 13.6 * j), "c", j, idx++);
+  for (const sd of [1, -1]) for (let j = 0; j < 6; j++) one(sd * (76 + 3.2 * j), sd * (34 + 11.6 * j), "c", j, idx++);
   for (let j = 0; j < 11; j++) one(104 + 15.2 * j, 104 + 15.2 * j, "b", j, idx++);
   return out;
 }
-const strandD = (it) => smoothD(tubeOutline(it.axis, it.widths), true, 0.2);
+// a light ribbon outline (2 points per axis point; the stock tubeOutline samples every 12 px: 8 KB per strand at close-up size)
+function ribbon(axis, widths) {
+  const L = [], Rr = [], N = axis.length;
+  for (let i = 0; i < N; i++) { const a = axis[Math.max(0, i - 1)], b = axis[Math.min(N - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], m = Math.hypot(tx, ty) || 1, w = widths[i] / 2; L.push([axis[i][0] - (ty / m) * w, axis[i][1] + (tx / m) * w]); Rr.push([axis[i][0] + (ty / m) * w, axis[i][1] - (tx / m) * w]); }
+  return L.concat(Rr.reverse());
+}
+const strandD = (it) => (it.d ??= smoothD(ribbon(it.axis, it.widths), true, 0.25));
 const strandInk = (list, k) => list.map((it) => `<path d="${strandD(it)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`).join("");
 function strandFill(list, k, c) {
   let s = "";
@@ -428,6 +436,13 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   last = { head: [F.x, F.y], hands, floor: floorY };
   return st.sil ? silOf(svg, st.sil) : svg;
 }
+
+// where the head centre lands on screen for a pose (px), without drawing; atForHead moves `at` so the head centre sits on `to` (close-ups)
+export function headXY(person, pose, at) {
+  const k = at.k ?? 100, Y = ((at.yaw ?? 0) + (pose.yaw ?? 0)) * D2R, h = torso(pose, person.fig.P).head;
+  return [(at.x ?? 0) + (h[0] * Math.cos(Y) + h[2] * Math.sin(Y)) * k, (at.y ?? 0) - h[1] * k];
+}
+export function atForHead(person, pose, at, to) { const h = headXY(person, pose, { ...at, x: 0, y: 0 }); return { ...at, x: to[0] - h[0], y: to[1] - h[1] }; }
 
 // ---------------------------------------------------------------- moves
 const ACT = new WeakMap();
