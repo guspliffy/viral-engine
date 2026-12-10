@@ -1,0 +1,2 @@
+# T-B5e proof board triage (10 Dec 2026)
+intended n4.* HAND_SIZE * the cling child's hands are the stock child size 0.44 hh (HAND_SIZE limit 0.45); design: one intended line (director, N4)
