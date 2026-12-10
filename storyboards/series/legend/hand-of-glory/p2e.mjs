@@ -30,7 +30,10 @@ function probe(person, pose, at) {   // dry draw: head centre (screen); logs put
   const head = globalThis.__HEADLOG.at(-1)?.head; for (const [n, v] of keep) globalThis[n] = v;
   return { head };
 }
-const gripOf = (P, pose, at, S) => { const q = P.def.pose ? P.def.pose(pose, at) : pose, R = P.fig.solve(q, at), el = R.P["elbow" + S], wr = R.P["wrist" + S];
+const gripOf = (P, pose, at, S) => {   // R8; the solve logs arms / hands: put the logs back so the gates see only the drawn pose (not the trial positions)
+  const keep = LOGS.map((n) => [n, globalThis[n]]); for (const n of LOGS) globalThis[n] = [];
+  const q = P.def.pose ? P.def.pose(pose, at) : pose, R = P.fig.solve(q, at), el = R.P["elbow" + S], wr = R.P["wrist" + S];
+  for (const [n, v] of keep) globalThis[n] = v;
   const a = Math.atan2(wr[1] - el[1], wr[0] - el[0]), L = P.fig.P.hand * at.k * 0.74; return [wr[0] + Math.cos(a) * 0.5 * L, wr[1] + Math.sin(a) * 0.5 * L]; };
 // the girl at a held reach (reach = FAR arm, dir -1 -> "R"): shift `at` so the mitten sits on `target` (screen); solveY false keeps the floor y
 function reachPlace(clip, tc, face, k, trial, target, solveY = true, grip = false) {
@@ -64,7 +67,7 @@ function draw22A(t, x) {
   const C = { z: 1.4, x: -120, y: 1420 }, tilt = 30 * E((t - 58.80) / 0.3);
   const { S } = mk(C, { t, fire: 0.35, hand: 1, bucket: { water: 1, tilt: 0 } });
   const bk = PROPS.bucket(-300, 1590 - 15 * 9 * 0.55, 9, { k: 0.55, bail: 30, lean: 0, water: 1, tilt: 0, steam: 0, t, seed: 41 }), back = dropBucket(S.back, bk);
-  const bail = toScreen(C, S.A.bucketBail), R = reachPlace(REACH4, 1.2, "shout", 296, [bail[0] + 500, 2230], bail, false, true);
+  const bail = toScreen(C, S.A.bucketBail), R = reachPlace(REACH4, 1.2, "wide", 296, [bail[0] + 500, 2230], bail, false, true);
   const g = gripOf(girl, R.pose, R.at, "R"), sc = 9 * C.z, hung = PROPS.bucket(g[0], g[1] + 30 * sc, sc, { k: 0.55, bail: 30, lean: 0, water: 1, tilt, seed: 41 });
   x.face(R.head[0], R.head[1], 70);
   return back + S.mid + hung + drawStock(girl, R.pose, R.at) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(22);
@@ -99,7 +102,7 @@ function draw23A(t, x) {
   const m = toScreen(C, [790, 1330]), R = reachPlace(REACH5, 1.2, { state: "calm" }, 296 * 1.85, [m[0] + 1100, m[1] + 1500], m);
   const c = toScreen(C, S.A.contact), bl = t >= 61.20;
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: bl ? "blaze" : "lit4", st: bl ? t - 61.20 : undefined, dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg23" });
-  return S.back + S.mid + H.light + drawStock(girl, R.pose, R.at) + H.back + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(23);
+  return S.back + S.mid + H.light + H.back + H.front + S.front + drawStock(girl, R.pose, R.at) + S.light + LK.grade() + LK.vignette() + LK.grain(23);
 }
 function heldGirl(C, t, tag, H) {   // G6 hideFace held at tc 1.6, floor home (880, 2380), kh 296
   const s = play(1.6, HIDE6), at = { ...place(C, [880, 2380], 1, 296), yaw: s.yaw, on: "floor" }, hd = probe(girl, s.pose, at).head;
@@ -114,7 +117,7 @@ function draw23B(t, x) {
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: "blaze", st: t - 61.20, dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg23b" });
   const g = heldGirl(C, t, "23b", H);
-  return S.back + S.mid + H.light + g.fig + H.back + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(23);
+  return S.back + S.mid + H.light + H.back + H.front + S.front + g.fig + S.light + LK.grade() + LK.vignette() + LK.grain(23);
 }
 const draw23 = (t, x) => (t < 61.40 ? draw23A(t, x) : draw23B(t, x));
 
@@ -126,13 +129,13 @@ function draw24(t, x) {
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: "blaze", st: t - 61.20, dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg24" });
   const cr = S.A.crack.map((p) => toScreen(C, p)), hx = cr.reduce((a, p) => a + p[0], 0) / cr.length, hy = cr.reduce((a, p) => a + p[1], 0) / cr.length;
-  // director 10 Dec: the arm is IN FRONT of her; aimed (ang) and scaled (k) so the glove tip ends 60 px short of the rag (tip = 3.1 k from the hole at reach 1)
-  const dx = c[0] - hx, dy = c[1] - hy, dist = Math.hypot(dx, dy), aim = Math.atan2(-dx / dist, dy / dist) * 180 / Math.PI, kA = (dist - 60) / 3.1;
-  const arm = t >= 63.45 ? armPane(hx, hy, kA, true, { reach: lerp(0.2, 1, E((t - 63.60) / 0.9)), dir: 1, shards: 1, ang: aim }) : "";
+  // FIX-1 (Sol 16): the forearm starts at the visible pane (clipped to y >= the glass top), the hand ~ her head size (glove ~1.5 k = 1 hh), ang 10 so the fingertips pass BESIDE her shoulder
+  const gA = S.A.winA.glass, gtop = toScreen(C, [gA[0], gA[1]])[1], kA = 185 * C.z;
+  const arm = t >= 63.45 ? `<clipPath id="ga24"><rect x="-200" y="${f1(gtop)}" width="1600" height="2200"/></clipPath><g clip-path="url(#ga24)">` + armPane(hx, hy, kA, true, { reach: lerp(0.2, 1, E((t - 63.60) / 0.9)), dir: 1, shards: 1, ang: 10 }) + "</g>" : "";
   const gB = S.A.winB.glass, bw = toScreen(C, [(gB[0] + gB[2]) / 2, gB[3]]);
   const busts = winBusts(C, S.A.winA, BUSTS_A, t, "24a") + winBusts(C, S.A.winB, [4], t, "24b", { k: 130, cx: bw[0], rise: 1 - E((t - 63.40) / (10 / 30)) });
   const g = heldGirl(C, t, "24", H);
-  return S.back + busts + S.mid + H.light + g.fig + H.back + H.front + arm + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(24);
+  return S.back + busts + S.mid + H.light + H.back + H.front + S.front + g.fig + arm + S.light + LK.grade() + LK.vignette() + LK.grain(24);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 24b
@@ -140,7 +143,7 @@ function draw24b(t, x) {
   LK.mood(moodFor("24b").th);
   const C = { z: 2.2, x: 420, y: 1330 }, bz = lerp(1, 0.7, E((t - 65.20) / 1.2));
   const { S } = mk(C, { t, fire: 0.35, hand: 1, blaze: bz, mug: { fill: 1, angle: -100, spill: 1, dir: -1 } });
-  const jh = toScreen(C, S.A.jugHandle), R = reachPlace(REACH5, 1.2, { state: "calm" }, 296 * 2.2, [jh[0] + 1100, jh[1] + 1500], jh);
+  const jh = toScreen(C, S.A.jugHandle), R = reachPlace(REACH5, 1.2, { state: "calm" }, 296 * 2.2, [jh[0] + 1100, jh[1] + 1500], jh, true, true);
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: "blaze", st: t - 61.20, dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg24b" });
   const k = 100 * C.z, a28 = 28 * Math.PI / 180, off = [-(0.3 + 1.4 + 1.4) * Math.sin(a28) * k, (0.3 + 1.4 + 1.4) * Math.cos(a28) * k];   // glove tip from the hole (reach 1, dir 1; probed on the sheet)
