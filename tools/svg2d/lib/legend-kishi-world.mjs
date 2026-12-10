@@ -16,7 +16,7 @@
 //   KW.cameraAt(t, beats)  = camera(viewAt(t, beats)).
 //   KW.light(T = SHOT_T)  a lightTimeline: yardFire (1 shots 1-5, .4 end of 7, off in 9), embers (.25, 14-24), hearth (.9 10-13, .5 25-30), moon (.8 -> 1.0 at 14),
 //                         crack (.4 10-13, 1 25-30), crackWarm (.6 shots 27, 29, 30). KW.LIGHT = light(SHOT_T). L.level(name, t).
-//   KW.MOON            { 1: { az 105, el 26 }, 3: { az 100, el 40 } } (az 0 east, 90 south); a view may carry moonAz / moonEl (Y-BEHIND: 66 / 36, frame 0 moon high left): moonAt only, the light direction stays. KW.nightAt(t) -> 1 | 3.   KW.moonDir(night) -> [x, y, h] unit vector.
+//   KW.MOON            { 1: { az 105, el 26 }, 3: { az 100, el 40 } } (az 0 east, 90 south); a view may carry moonAz / moonEl (Y-BEHIND: 68 / 6, frame 0 moon high left): moonAt only, the light direction stays. KW.nightAt(t) -> 1 | 3.   KW.moonDir(night) -> [x, y, h] unit vector.
 //   KW.moonAt(cam, night) -> { x, y, R, visible } screen centre + disc radius R = clamp(110 * F / 1100, 100, 150); visible = in front of the camera and above the horizon of the view.
 //   KW.ANCHORS         3D points projected for the table below: door*, fire, gap, girlStool, him1 / him3 (head), girl3, sis3, beadsEnd, granny, hearth, grind, doorIn ...
 //   KW.anchor(view, name) -> { x, y, s } ; KW.viewTable(names?) -> rows [{ view, anchor: [x, y, s] }] (the table below is printed by it).
@@ -24,13 +24,14 @@
 // Deterministic: no random, no clock (nothing reads the time).
 //
 // ---- VIEWS table (px on 1080 x 1920; printed by:  node -e 'import("./tools/svg2d/lib/legend-kishi-world.mjs").then(W=>console.log(W.viewTable().map(r=>r.line).join("\n")))' )
-// Y-BEHIND     C[18,418,200] yaw 92 pit 16 F 1500 cy 900 | fire -154,1794 k7.1 | gap 534,919 k2.5 | gapTop 534,456 k2.7 | girlStool 654,998 k5.8 | him1 577,1272 k23.9 | girl3 1072,1062 k13.5 | girlTest 676,908 k10.3 | sis3 248,1570 k12.4
+// Y-BEHIND     C[-10,420,200] yaw 78 pit 16 F 1500 cy 900 | fire 13,1671 k6.4 | gap 819,928 k2.5 | gapTop 844,456 k2.7 | girlStool 840,1015 k6 | him1 244,1250 k23.2 | girl3 1058,1111 k14.6 | girlTest 737,918 k10.6 | sis3 231,1515 k11.8 | moon 256,291 R150
+//   Y-BEHIND (FX-L, 10 Dec): re-aimed to the key image I1: him1 head lower left (k 23 = 590 px per head height), girlStool (the girl at the fire) upper right k6 (she is ~650 px tall), moon high left via the view's moonAz/moonEl. The round house cannot stand behind the girl: from behind him it is 244 cm NORTH of him, she is 190 cm SOUTH (OPEN, director).
 // Y-FACE       C[-10,650,150] yaw -88 pit -2 F 1900 cy 900 | doorBase 519,1654 k4.6 | doorTop 519,899 k4.5 | doorMid 519,1276 k4.6 | sisDoor 519,1165 k4.6 | him1 737,776 k10.7 | him3 544,865 k7 | him3Feet 544,2022 k7.2 | girl3 254,851 k14.7 | girlTest 677,780 k20.3 | sis3 1173,1479 k14.6 | himRoom 839,1028 k2.5 | beadsEnd 531,1834 k5.9 | granny 304,1149 k2.8 | hearth 534,1362 k3 | grind 546,1296 k2.4 | doorIn 517,1263 k4.4 | crackEye 517,945 k4.3
 // Y-GIRL       C[15,500,150] yaw 90 pit 22 F 1500 cy 960 | gap 584,750 k2.9 | gapTop 591,153 k3.4 | girlStool 771,724 k9.2 | girlTest 995,53 k30.4
 // Y-DOOR       C[70,540,115] yaw -95 pit 0 F 2300 cy 960 | doorBase 228,1800 k7.3 | doorTop 228,595 k7.3 | doorMid 228,1201 k7.3 | sisDoor 218,1020 k7.4 | him3 -235,274 k13.9 | himRoom 984,924 k3.6 | beadsEnd 24,2117 k10.2 | granny 184,1079 k4 | hearth 476,1378 k4.4 | grind 572,1301 k3.4 | doorIn 256,1188 k6.9 | crackEye 256,684 k6.9
 // Y-INSERT     C[60,500,70] yaw 70 pit 35 F 1400 cy 960 | fire 337,739 k12.5 | gap 1348,175 k3.6
 // Y-TWO        C[430,545,120] yaw 180 pit 3 F 1500 cy 1000 | fire 332,1382 k4.6 | girlStool 148,946 k3.4 | him1 798,748 k3.6 | him3 1120,765 k3.5 | him3Feet 1108,1325 k3.4 | girl3 623,796 k3.3 | girlTest 498,784 k3.5 | sis3 636,941 k3.8 | beadsEnd 1315,1329 k3.4
-// Y-LOW        C[230,300,55] yaw 102 pit -7 F 1100 cy 1150 | fire 748,1412 k3.6 | gap 661,1331 k1.5 | gapTop 657,1062 k1.5 | girlStool 973,1127 k2.7 | girl3 1344,876 k3.9 | girlTest 1149,912 k3.6 | sis3 1140,1030 k4.2 | moon 595,771 R70
+// Y-LOW        C[230,300,55] yaw 102 pit -7 F 1100 cy 1150 | fire 748,1412 k3.6 | gap 661,1331 k1.5 | gapTop 657,1062 k1.5 | girlStool 973,1127 k2.7 | girl3 1344,876 k3.9 | girlTest 1149,912 k3.6 | sis3 1140,1030 k4.2 | moon 595,771 R110
 // G-BACK       C[12,1070,172] yaw -92 pit 6 F 1450 cy 980 | doorBase 569,1121 k1.7 | doorTop 570,840 k1.7 | doorMid 570,983 k1.7 | sisDoor 570,941 k1.7 | fire 880,1279 k3 | gapTop 332,105 k21.8 | girlStool 513,1036 k3.5 | him1 597,838 k2.4 | him3 566,844 k2.1 | him3Feet 565,1178 k2.1 | girl3 493,865 k2.6 | girlTest 557,864 k2.8 | sis3 659,979 k2.6 | himRoom 746,886 k1.2 | beadsEnd 567,1153 k1.9 | granny 483,942 k1.3 | hearth 587,1037 k1.4 | grind 600,1017 k1.2 | doorIn 570,980 k1.7 | crackEye 570,857 k1.7
 // G-OUT        C[0,1260,150] yaw -90 pit 0 F 2000 cy 900 | doorBase 540,1191 k1.9 | doorTop 540,871 k1.9 | doorMid 540,1032 k1.9 | sisDoor 540,984 k2 | fire 868,1287 k3 | gap 540,1862 k7.7 | gapTop 540,477 k7.7 | girlStool 507,1024 k3.3 | him1 577,855 k2.5 | him3 540,867 k2.3 | him3Feet 540,1234 k2.3 | girl3 472,879 k2.7 | girlTest 540,874 k2.8 | sis3 643,995 k2.7 | himRoom 741,936 k1.5 | beadsEnd 540,1216 k2.1 | granny 431,1001 k1.6 | hearth 556,1110 k1.6 | grind 569,1094 k1.4 | doorIn 540,1030 k1.9 | crackEye 540,890 k1.9
 // Y-BETWEEN    C[-40,640,150] yaw -95 pit 0 F 1700 cy 960 | doorBase 857,1590 k4.2 | doorTop 857,897 k4.2 | doorMid 857,1245 k4.2 | sisDoor 860,1143 k4.3 | him1 1268,773 k10.6 | him3 956,864 k6.7 | him3Feet 956,1939 k6.7 | girl3 905,847 k14.4 | himRoom 1101,1018 k2.3 | beadsEnd 905,1760 k5.4 | granny 612,1125 k2.5 | hearth 828,1320 k2.8 | grind 821,1260 k2.2 | doorIn 850,1233 k4 | crackEye 850,940 k4
@@ -113,7 +114,7 @@ const V = (C, yaw, pitch, F, cy = 960) => ({ C, yaw, pitch, F, cx: 540, cy });
 const aim = (C, P) => { const d = [P[0] - C[0], P[1] - C[1], P[2] - C[2]], h = Math.hypot(d[0], d[1]); return { yaw: Math.atan2(d[1], d[0]) * 180 / Math.PI, pitch: -Math.atan2(d[2], h) * 180 / Math.PI }; };
 const GRAN = aim([40, 30, 110], [-70, -30, 75]);
 export const VIEWS = {
-  "Y-BEHIND": { ...V([-10, 420, 200], 78, 16, 1500, 900), moonAz: 66, moonEl: 36 }, "Y-FACE": V([-10, 650, 150], -88, -2, 1900, 900), "Y-GIRL": V([15, 500, 150], 90, 22, 1500),
+  "Y-BEHIND": { ...V([-10, 420, 200], 78, 16, 1500, 900), moonAz: 68, moonEl: 6 }, "Y-FACE": V([-10, 650, 150], -88, -2, 1900, 900), "Y-GIRL": V([15, 500, 150], 90, 22, 1500),
   "Y-DOOR": V([70, 540, 115], -95, 0, 2300, 960), "Y-INSERT": V([60, 500, 70], 70, 35, 1400), "Y-TWO": V([430, 545, 120], 180, 3, 1500, 1000),
   "Y-LOW": V([230, 300, 55], 102, -7, 1100, 1150), "G-BACK": V([12, 1070, 172], -92, 6, 1450, 980), "G-OUT": V([0, 1260, 150], -90, 0, 2000, 900),
   "Y-BETWEEN": V([-40, 640, 150], -95, 0, 1700), "Y-FACE3": V([10, 580, 160], -90, -1, 2100, 900), "Y-HANDS": V([-10, 520, 110], 0, 10, 1800),
