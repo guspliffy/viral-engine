@@ -11,6 +11,7 @@
 //   o.view   a view NAME of KW.VIEWS ("H-DOOR", "H-WIDE", "H-PHONE", "H-GIRL", "H-GRAN", "H-GAP", "H-SHADOW", "H-OUT"...) or a view object { C, yaw, pitch, F, cx, cy } (KW.viewAt(t, beats), shot 26 / 34 pushes). Default "H-DOOR".
 //   o.threat -3.. -1..1 sets LK.mood(o.threat) (the state: HOME -.5 warm, BLUE .9).      o.pendant 0..1 the lamp level (default: pendantFade(t, o.pull) when o.pull is a time, else 1).
 //   o.bar    0..1: 0 = the 6 x 4 x 120 bar leans against the wall E of the door (rot 78), 1 = across both leaves at h 95 (default 1). Seen flat to the camera (the prop sprite), fine for yaw -90 +- 20.
+//   o.slam   seconds since the door slammed (null = none, default): for frames 0, 1, 2 after it the two sliding leaves (frame, paper, lattice and the S.paper redraw) shift +6, -4, +2 px x k (k = px per cm at the door); nothing else moves.
 //   o.glow   0..1: the paper warm -> doorGlow (blue field, cold spill on the floor, tube-lit gap). Default 0.      o.cord 0..1 the pull cord is pulled (shot 29, default 0).
 //   o.split  a depth in cm: set parts nearer than this go to S.mid (drawn AFTER the people); default none.
 //   Returns { back, mid, front, paper, light, at, cam, k, view, name }:
@@ -47,7 +48,7 @@ const P0 = PLACE, DR = P0.DOOR;
 export const pendantFade = (t, pull) => clamp(1 - (t - pull - 4 / FPS) / (6 / FPS));
 
 // ---------------------------------------------------------------- per-call state
-let CAM, CC, PL = 1, GL = 0, AMB = 0.34, OUT = [], SPLIT = 0, VIEWN = "";
+let SLAM = null, CAM, CC, PL = 1, GL = 0, AMB = 0.34, OUT = [], SPLIT = 0, VIEWN = "";
 const pr = (p) => CAM.project(p);
 const pts2 = (P3, zn = 14) => CAM.poly(P3, zn);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -188,7 +189,9 @@ function door(seed) {
   const gq = rq(DR.x0, DR.x1, 0, hb);
   const sill = box(7442, 7758, Y - 2, Y + 8, -2, 0, M.wood);
   add(1, 5e5 + 1, sill + `<path d="${D(gq)}" fill="${mix(E.tubePool, E.tube, 0.35)}" opacity="${n(0.75 + 0.2 * GL)}"/>`);
+  const DX = slamDx(SLAM, pr([7600, Y, 90]).s);
   for (const [u0, u1, nb] of DR.units) {
+    const lf = frame.length, lp = paper.length, lb = bars.length, leaf = nb === 5 && DX !== 0;
     const unit = rq(u0, u1, hb, DR.h), pq = rq(u0 + S, u1 - S, DR.pb, DR.pt);
     frame += `<path d="${D(unit)}" fill="${wood([(u0 + u1) / 2, Y, 100])}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`;
     // kick panel: wood grain lines
@@ -211,11 +214,15 @@ function door(seed) {
     for (let i = 1; i <= nb; i++) { const u = u0 + S + i * cw; bars += `<path d="${D(rq(u - bw / 2, u + bw / 2, DR.pb, DR.pt))}" fill="${barC([u, Y, 100])}"/>`; }
     for (let j = 1; j <= rows; j++) { const h = DR.pb + j * rh; bars += `<path d="${D(rq(u0 + S, u1 - S, h - bw / 2, h + bw / 2))}" fill="${barC([(u0 + u1) / 2, Y, h])}"/>`; }
     bars += `<path d="${D(pq)}" fill="none" stroke="${INK}" stroke-opacity=".7" stroke-width="1.2"/>`;
+    if (leaf) { const g = (a, i) => a.slice(0, i) + `<g transform="translate(${n(DX)} 0)">` + a.slice(i) + "</g>"; frame = g(frame, lf); paper = g(paper, lp); bars = g(bars, lb); }
   }
   // the lattice layer = frames + bars; the paper field goes under it
   add(1, 5e5 + 2, frame + paper + bars);
   LAT.frame = frame; LAT.bars = bars;
 }
+// o.slam: the door slammed SLAM seconds ago -> the two leaves (frame, paper, lattice) shake 3 frames: +6, -4, +2 px at k 1 (px per cm 1), scaled by the px per cm at the door
+const SLAM_PX = [6, -4, 2];
+const slamDx = (t, k) => (t == null || t < 0 ? 0 : (SLAM_PX[Math.floor(t * FPS + 1e-6)] ?? 0) * k);
 const LAT = { frame: "", bars: "", bar: "" };
 
 // the bar (6 x 4 x 120): leaning against the wall E of the door (u 0) -> across both leaves at h 95 (u 1)
@@ -327,7 +334,7 @@ export function home(c, t, o = {}) {
   const v = o.view ?? "H-DOOR", vo = typeof v === "string" ? KW.view(v) : v;
   CAM = KW.camera(vo); CC = CAM.C; VIEWN = typeof v === "string" ? v : (v.name || "");
   PL = o.pendant ?? (typeof o.pull === "number" ? pendantFade(t || 0, o.pull) : 1); PL = clamp(PL); GL = clamp(o.glow ?? 0);
-  AMB = 0.03 + 0.42 * GL; OUT = []; SPLIT = o.split || 0;
+  SLAM = o.slam ?? null; AMB = 0.03 + 0.42 * GL; OUT = []; SPLIT = o.split || 0;
   const seed = 7; LAT.frame = ""; LAT.bars = "";
   shell(seed); door(seed); furniture(seed, o);
   const bar = barItem(o.bar ?? 1); add(2, CAM.depth([7600, 4408, 95]) - 0.5, bar);
