@@ -9,18 +9,23 @@
 //         nightshirt (knee nightshirt on skirt rules, bare shins);  palette: red | mustard | teal (the garment colour "top")
 // Colour keys: skin, hair, sheen, top, bot (trousers), shoe, sole, accent, mouth (+ "<key>S" shades). Fringe spike tips sit 0.12 above
 // the visible eye top (-0.32 hh local, brows stay clear), so the brows (0.2 above the eye centre) stay visible: DESIGN "0.12 above the eyes" read so.
-import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, inkW, lineW, toScreen, capLocal, skirtPts } from "./draw.mjs";
+import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, pathD, inkW, lineW, toScreen, capLocal, skirtPts, hull, uid, P2 } from "./draw.mjs";
+import { tubeOutline } from "../../folklimbs.mjs";
 
 const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1.3, ankle: 0.22, sw: 0.46, hw: 0.24, ua: 1.0, fa: 0.92,
   hand: 0.56, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
 const heads = { round: { w: 0.88, chin: 1.06, jaw: 0.45 }, long: { w: 0.82, chin: 1.12, jaw: 0.45 }, wide: { w: 0.88, chin: 0.98, jaw: 0.55 } };
-const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids"], face: ["freckles", "toothgap", "plaster"],
-  garment: ["jacket", "tunic", "nightshirt"], palette: ["red", "mustard", "teal"] };
+const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "plait"], face: ["freckles", "toothgap", "plaster"],
+  garment: ["jacket", "tunic", "nightshirt", "nightshawl"], palette: ["red", "mustard", "teal", "cream"] };
 const colours = { skin: "#f3cdb0", skinS: "#e2b89c", hair: "#1d1829", sheen: "#463e66", bot: "#ece0c4", botS: "#d9cba9", shoe: "#f2eff6",
   sole: "#bdb6cc", accent: "#c9a24a", mouth: "#6a2a38" };
-const palettes = { red: { top: "#e8476a", topS: "#bd2f50" }, mustard: { top: "#d9a441", topS: "#b5822e" }, teal: { top: "#2f8f8a", topS: "#216b6c" } };
+// cream = the girl of Hand of Glory (DESIGN 3.1): cream nightshirt + knitted shawl, bare feet in skin, plait hair, hazel iris. The stock brow
+// is switched off (brow: "none") and drawn by girlFace() from browC in every state, so her brow states never need a cover-up.
+const palettes = { red: { top: "#e8476a", topS: "#bd2f50" }, mustard: { top: "#d9a441", topS: "#b5822e" }, teal: { top: "#2f8f8a", topS: "#216b6c" },
+  cream: { top: "#efe6d2", topS: "#cfc3ad", shawl: "#b5532e", shawlS: "#8a3a20", hair: "#6a3a26", hairS: "#4a2618", sheen: "#a8683e", tie: "#f2a93b",
+    shoe: "#f3cdb0", shoeS: "#e2b89c", sole: "#e2b89c", brow: "none", browC: "#4a2618", tear: "#dfeaf5" } };
 
-const faceSpec = () => ({ eye: [0.24, 0.2], blush: true, calmLids: false, browW: 0.04, mouthW: 0.022, earFrom: Math.sin(20 * D2R) });
+const faceSpec = (id) => ({ eye: [0.24, 0.2], blush: true, calmLids: false, browW: 0.04, mouthW: 0.022, earFrom: Math.sin(20 * D2R), ...(id?.palette === "cream" ? { iris: "#6a4a2a" } : {}) });
 
 // ---------------------------------------------------------------- hair
 const TIP = -0.32, VALLEY = -0.44;
@@ -50,6 +55,47 @@ function braid(F, c, X, Z) {
   s += ellipse(F.p(x, 0.48), 0.06 * k, 0.03 * k, c.accent, { stroke: INK, sw: Math.max(1, 0.02 * k) });
   return { s, depth: Z * cy - X * sy };
 }
+
+// ---- plait (Hand of Glory girl, DESIGN 3.1): smooth centre-part cap, 2 loose fringe strands, ONE plait from the nape to 1.25 hh below the head
+// centre, 0.16 -> 0.11 wide, 7 chevrons, amber tie (colour key tie), tuft. One rigid shape: BEHIND the torso (hair.back) from the front and the
+// side, in front of it (hair.front) when the back of her head faces us. Swing: pose.plait (degrees, board-driven) or, when pose.cloth.run > 0, +-12
+// from the stride (ankle spacing): stateless, so the DESIGN's 3 f lag is not drawn (OPEN in the report).
+const PL = { X: -0.12, Z: -0.44, y0: 0.28, y1: 1.25 };
+function plaitShape(F, c, ctx) {
+  const k = F.k, cy = Math.cos(F.yaw * D2R), sy = Math.sin(F.yaw * D2R), x = PL.X * cy + PL.Z * sy, run = ctx.pose.cloth?.run ?? 0, Pp = ctx.R.P;
+  const stride = Pp.ankleL && Pp.ankleR ? clamp((Pp.ankleL[0] - Pp.ankleR[0]) / (0.5 * k), -1, 1) : 0;
+  const sw = (ctx.pose.plait ?? 12 * run * stride) * D2R, N = 7, len = (PL.y1 - PL.y0 - 0.1) * k / N;
+  let pos = F.p(x, PL.y0), ang = 0; const ax = [], Lp = [], Rp = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, w = lerp(0.16, 0.11, t) / 2 * k * (i === 0 ? 0.9 : i % 2 ? 1 : 0.86);
+    if (i > 0) { ang = sw * Math.pow(t, 1.3); pos = [pos[0] + Math.sin(ang) * len, pos[1] + Math.cos(ang) * len]; }
+    const nx = Math.cos(ang), ny = -Math.sin(ang);
+    ax.push({ p: pos, nx, ny, w }); Lp.push([pos[0] - nx * w, pos[1] - ny * w]); Rp.push([pos[0] + nx * w, pos[1] + ny * w]);
+  }
+  const end = ax[N], tipP = [end.p[0] + Math.sin(ang) * 0.07 * k, end.p[1] + Math.cos(ang) * 0.07 * k];
+  const pts = [...Lp, [lerp(end.p[0], tipP[0], 0.5) - end.nx * end.w * 0.6, lerp(end.p[1], tipP[1], 0.5)], tipP, ...Rp.slice().reverse()];
+  const tuft = [[end.p[0] - end.nx * end.w * 0.9, end.p[1]], [tipP[0] + Math.sin(ang) * 0.04 * k, tipP[1] + Math.cos(ang) * 0.05 * k], [end.p[0] + end.nx * end.w * 0.9, end.p[1]]];
+  let s = shape(smoothD(tuft, true, 0.3), tuft, c.hair, c.hairS, k, {});
+  s += shape(smoothD(pts, true, 0.3), pts, c.hair, c.hairS, k, { band: 0.35 });
+  if (k >= 60) {
+    for (let i = 1; i <= N; i++) { const a = ax[i - 1], b = ax[i], m = lerp2(a.p, b.p, 0.5); s += line([[m[0] - b.nx * b.w * 0.78, m[1] - b.ny * b.w * 0.78 - 0.015 * k], [b.p[0], b.p[1] + 0.02 * k * (i < N ? 1 : 0.4)], [m[0] + b.nx * b.w * 0.78, m[1] + b.ny * b.w * 0.78 - 0.015 * k]], c.hairS, lineW(k), { smooth: true }); }
+    s += line([[ax[1].p[0] - ax[1].nx * ax[1].w * 0.55, ax[1].p[1]], [ax[4].p[0] - ax[4].nx * ax[4].w * 0.55, ax[4].p[1]]], c.sheen, lineW(k), { smooth: true });
+  }
+  const tp = lerp2(ax[N].p, tipP, 0.1);
+  s += ellipse([tp[0], tp[1] - 0.025 * k], end.w * 1.1, 0.032 * k, c.tie ?? c.accent, { stroke: INK, sw: Math.max(1, 0.02 * k) });
+  return { s, depth: PL.Z * cy - PL.X * sy };
+}
+// the two loose fringe strands: one on each visible temple, hanging along the cheek edge (head-local, ny = the face block nod)
+function strands(F, c) {
+  let s = ""; const ny = nyOf(F);
+  for (const side of [-1, 1]) {
+    if (side !== F.f && F.as > 0.6) continue;
+    const xt = F.fcx + side * 0.34 * F.cf, w = 0.05 * (side === F.f ? 1 : 1 - 0.5 * F.as), sc = side === F.f ? 1 : 0.7;
+    const pts = toScreen(F, [[xt - side * 0.01, -0.28 + ny], [xt + side * w, -0.12 + ny], [xt + side * w * 0.9, 0.04 * sc + ny], [xt + side * 0.015, 0.15 * sc + ny], [xt - side * 0.02, 0.0 + ny], [xt - side * 0.03, -0.14 + ny]]);
+    s += shape(smoothD(pts, true, 0.3), pts, c.hair, c.hairS, F.k, { band: 0.3 });
+  }
+  return s;
+}
 function hair(F, c, ctx) {
   const k = F.k, v = ctx.id.hair, out = { fill: "hair", shade: "hairS", back: "", front: "" };
   F.napeShade = 0.15;   // back view: the nape in skin shade, read by earSvg (Fable #7)
@@ -62,6 +108,11 @@ function hair(F, c, ctx) {
     if (k >= 40) out.front += line(toScreen(F, [[-0.3 + sx, -0.33], [-0.2 + sx, -0.43], [-0.06 + sx, -0.48]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else if (v === "bowl") {
     out.cap = capLocal(F, { vol: 1.12, side: 0.05, awaySide: 0.05, nape: 0.24, backY: 0.04, fringe: straight });
+    if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
+  } else if (v === "plait") {
+    out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.3 + nyOf(F), part: true });
+    const p = plaitShape(F, c, ctx); if (p.depth > 0.05) out.front += p.s; else out.back += p.s;
+    if (!F.back) out.front += strands(F, c);
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else {
     out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.3 + nyOf(F), part: true });
