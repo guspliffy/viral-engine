@@ -34,23 +34,24 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 105 fn stopAt(d, o) // the nearest body position at or after d where both feet are planted (end a walk there, or a foot stays in the air)
 ```
 
-### lib/limbs.mjs (24 KB)
+### lib/limbs.mjs (25 KB)
 ```
 28 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
 39 fn logArm(e) // Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
-59 fn logHand(e) // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
-70 fn handPoints(w, ang = 0, k = 1, pose = "open") // where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
-75 local logLimbsHand(owner, w, ang, k, pose, extra = {})
-81 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
-91 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
-97 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
-116 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
-146 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
-157 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
-162 fn attachedArm(o = {})
-203 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
-215 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
-222 fn attachedNeck(o = {})
+56 fn logLeg(e) // Leg log for tools/svg2d/legcheck.mjs (4 Dec 2026, from Tokoloshe: wedge feet, legs pointing up-right, knees bent the wrong way, and no
+76 fn logHand(e) // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
+87 fn handPoints(w, ang = 0, k = 1, pose = "open") // where a limbs.mjs hand drawn at wrist w (screen px), angle ang (deg, 0 = fingers up) and scale k puts its tip and its grip point
+92 local logLimbsHand(owner, w, ang, k, pose, extra = {})
+98 fn rootPoint(root, W = 1080, H = 1920) // where the arm enters: a point outside the frame edge, or the given body point
+108 fn barAt(o = {}) // where a 'hold' fist's bar centre lands in the frame (aim the arm so the prop passes through it)
+114 local holdHand(o, k, skin, skinS) // the closed fist around a bar, in the arm's frame (wrist at the origin, fingers up): bar centre at (0, -120)
+133 local simpleHand(o, k, skin, skinS) // look 'simple': the hand as ONE silhouette (all ink first, then all skin, so the parts merge with no inner lines):
+163 local mittShape(pose, skin, skinS) // o.mitt (opt-in, 1 Dec 2026; the producer: "less detail with the hands ... might actually improve the looks"): a clean
+174 fn mittHand(o = {}) // the mitten hand alone, for an arm whose sleeve the caller draws as one continuous shape (shoulder -> elbow -> wrist):
+179 fn attachedArm(o = {})
+220 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
+232 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
+239 fn attachedNeck(o = {})
 ```
 
 ### lib/legend.mjs (58 KB)
@@ -183,12 +184,14 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
 - contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
 - cutcheck.mjs: node tools/svg2d/cutcheck.mjs <board.mjs> (run from the repo root, like the board)
-- farm.mjs: node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry]
+- farm.mjs: node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry] [--force "<why>"]
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
 - handcheck.mjs: node tools/svg2d/handcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)
 - hookcheck.mjs: node tools/svg2d/hookcheck.mjs <lines.json> [--shots SHOTS.md] [--wps 3.0] [--until 10] [--strict]
+- legcheck.mjs: node tools/svg2d/legcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - lengthcheck.mjs: node tools/svg2d/lengthcheck.mjs <board.mjs> <video.mp4> [--from s --to s] [--speed 1]
+- limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>]
 - motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
 - posted-speed.mjs: The posted speed of every new video, in ONE place (improvement loop after Lake Bodom, 3 Dec 2026).
@@ -217,14 +220,28 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/crime-villisca.mjs: 466 KB, 95 exports. SomeOnesCrime: "The Villisca axe murders" (Villisca, Iowa, night of 9-10 June 1912). Set + prop + people design in the …
 - lib/crime-walls.mjs: 239 KB, 97 exports. SomeOnesCrime ep 5, "The boy in the walls" (Pepperell, Massachusetts, autumn-December 1986): set + prop + people design
 - lib/crime-watcher.mjs: 302 KB, 85 exports. SomeOnesCrime ep 2, "The Watcher" (Westfield NJ, 2014): set + prop design in the old-cel look (Opus design, 29 Nov 2026…
+- lib/cutstate.mjs: 3 KB, 2 exports. Cut-state table (4 Dec 2026, base step 2a, shared by folklore + crime; no look in here). Pops at cuts were 25 % of Sol'…
+- lib/folklimbs.mjs: 21 KB, 11 exports. Folklore limbs (4 Dec 2026, base step 2a; Jonny on the Tokoloshe final: "arms, hands, legs and feet dont look weird or …
+- lib/legend-adze-creature.mjs: 81 KB, 10 exports. The Adze (Ghana firefly legend): THE CREATURE (T4, 3 Dec 2026), prefix AC. Code-drawn SVG, no tracing, deterministic (h…
+- lib/legend-adze-look.mjs: 22 KB, 27 exports. The Adze (Ghana firefly legend): THE LOOK (T1, 3 Dec 2026). Colour by the beat + painterly marks, same construction and…
+- lib/legend-adze-people.mjs: 79 KB, 19 exports. The Adze: the three people (boy, little sister, mother), PORTED from the Erlking rig (legend-erlking-people.mjs, EP): t…
+- lib/legend-adze-sets.mjs: 129 KB, 10 exports. The Adze (Ghana firefly legend): the ROOM and its PROPS (T2, 3 Dec 2026, prefix AS). One clay room at night carries 30 …
 - lib/legend-auf-sets.mjs: 69 KB, 28 exports. Legend "The Aufhocker": the sets, code-drawn, prefix AU (see legend-auf.mjs for the cast). Screen space 1080 x 1920.
 - lib/legend-auf.mjs: 94 KB, 17 exports. Legend "The Aufhocker" (Rhineland, near Dueren; deep winter, midnight): the cast, code-drawn, prefix AU.
 - lib/legend-baltic-title.mjs: 16 KB, 5 exports. Legend "The Fisherman and his Wife": the opening story banner, three styles for Jonny to pick from.
 - lib/legend-baltic.mjs: 70 KB, 30 exports. Legend "The Fisherman and his Wife" (Grimm KHM 19): the Baltic shore of Pomerania, Grandma's tar-black hut and its
 - lib/legend-banshee-people.mjs: 266 KB, 42 exports. Legend "The Banshee": the PEOPLE (Nora, Granny, the viewer's feet, the people's props), code-drawn SVG, prefix BP.
 - lib/legend-banshee-sets.mjs: 166 KB, 48 exports. Legend channel, The Banshee (Irish folklore): the SETS, PROPS and LIGHT (prefix BS). Typed from
+- lib/legend-changeling-creature.mjs: 69 KB, 17 exports. The Changeling (Irish folklore): THE CREATURE (T4, 4 Dec 2026), prefix CC. Code-drawn SVG, no tracing, deterministic (h…
+- lib/legend-changeling-look.mjs: 25 KB, 27 exports. The Changeling (Irish folklore): THE LOOK (T1, 4 Dec 2026). Colour by the beat + painterly marks, same construction and…
+- lib/legend-changeling-people.mjs: 144 KB, 25 exports. The Changeling: the two people (the mother, the wise woman), PORTED from the Erlking rig (legend-erlking-people.mjs, EP…
+- lib/legend-changeling-sets-hearth.mjs: 55 KB, 4 exports. The Changeling (Irish folklore): the KITCHEN SLIT + HEARTH views as FLAT SCREEN-SPACE PAINTINGS (T2c, 4 Dec 2026, prefi…
+- lib/legend-changeling-sets-out.mjs: 50 KB, 6 exports. The Changeling: OUTSIDE views (T2b, 4 Dec 2026). CSO = the views seen from, through or at the cottage walls. Colours: S…
+- lib/legend-changeling-sets.mjs: 130 KB, 9 exports. The Changeling (Irish folklore): the KERRY COTTAGE interior, its PROPS and LIGHT (T2a, 4 Dec 2026, prefix CS). Design: …
 - lib/legend-coco.mjs: 142 KB, 28 exports. Legend channel, "El Coco" (Spain; the lullaby "Duermete nino ... que viene el Coco", Goya 1799): the designs, code-draw…
 - lib/legend-drude.mjs: 141 KB, 32 exports. Legend "The Drude" (Bavaria / Austria): the night spirit that comes through the keyhole and sits on your chest; by day
+- lib/legend-erlking-look.mjs: 19 KB, 27 exports. Erlking legend: THE LOOK (director-owned, 3 Dec 2026). Colour by the beat + painterly marks, in the La Lechuza / Night …
+- lib/legend-erlking-people.mjs: 110 KB, 31 exports. Erlking folklore video: the three people (father, Lukas, mother) drawn THE LEGEND.MJS WAY in the La Lechuza / Night Mar…
 - lib/legend-golem.mjs: 181 KB, 38 exports. Legend channel, "The Golem of Prague" (27 Nov 2026): moods, five sets, the cast and props, and the clay TITLE CARD.
 - lib/legend-greece-title.mjs: 39 KB, 5 exports. Legend channel, "The Boy Who Cried Wolf": the opening title card, three styles for Jonny to pick from.
 - lib/legend-greece.mjs: 93 KB, 39 exports. Legend channel, "The Boy Who Cried Wolf" (Aesop, ancient Greece): sets, animals, props. Code-drawn in the legend.mjs
@@ -259,3 +276,4 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-tiktik-people.mjs: 153 KB, 50 exports. Tiktik folklore video: PEOPLE drawing lib (Lia, Ben, Lola, Sela day form, the newborn, Sela's eye close-up).
 - lib/legend-tiktik-sets.mjs: 129 KB, 44 exports. Legend channel, Tiktik (Philippine folklore): the SETS, PROPS and LIGHT (prefix TS). Typed from
 - lib/legend-yuki.mjs: 173 KB, 42 exports. Legend channel, "Yuki-onna" (Japan; Lafcadio Hearn, Kwaidan 1904): the designs, code-drawn, prefix YO.
+- lib/lighttime.mjs: 3 KB, 1 exports. Light timeline (4 Dec 2026, base step 2a, shared by folklore + crime; no look in here). Every light source in a video i…

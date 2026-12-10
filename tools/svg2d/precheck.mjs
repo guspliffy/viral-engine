@@ -32,7 +32,7 @@ const speed = +(o.speed || 1), POSTED = POSTED_SPEED;
 const run = (name, cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20 });
   const text = ((r.stdout || "") + (r.stderr || "")).trim();
-  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|headcheck|handcheck|contactcheck|cutcheck|soundcheck)\b/.test(l)).length };
+  return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|legcheck|headcheck|handcheck|contactcheck|cutcheck|soundcheck)\b/.test(l)).length };
 };
 // sound: an audio stream that is not silent (ffprobe + ffmpeg volumedetect; no audio = FAIL)
 function soundcheck(video) {
@@ -54,6 +54,8 @@ const steps = [
   run("headcheck", "node", [join(here, "headcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   // hands (3 Dec 2026, Sol's most common kind, 36 %): a hand with no arm, fingers at the frame edge, size, wrist bend, hand in a face, pops
   run("handcheck", "node", [join(here, "handcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
+  // legs and feet (4 Dec 2026, Tokoloshe): knee bent backwards, toes up, foot backwards, body not over its feet, leg ratio / length, pops
+  run("legcheck", "node", [join(here, "legcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   // contacts (3 Dec 2026, 33 % of Sol items + sliding feet 13 %): grip gaps, floating / sinking / sliding props, planted feet that float or slide
   run("contactcheck", "node", [join(here, "contactcheck.mjs"), o.scene, ...o.lib.flatMap((l) => ["--lib", l])]),
   // continuity across cuts (3 Dec 2026, pops at cuts 25 %: CUT_POP only sees one-frame spikes): holder, state, gone / new props, hand pose and reach, head tilt
@@ -64,7 +66,10 @@ const steps = [
   // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
   run("openingcheck", "python3", [join(here, "openingcheck.py"), o.video, "--speed", String(+(POSTED / speed).toFixed(4)), ...(cuts ? ["--cuts", cuts] : [])]),
 ];
-const fail = steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);
+// a check that could not run (exit 2 = no probe / bad args, a crash, a spawn failure: status null) is a FAIL, never a pass (audit 6 Dec);
+// motioncheck's exit 1 stays advisory, its exit 2 does not
+const broken = steps.filter((s) => s.code !== 0 && s.code !== 1);
+const fail = broken.length > 0 || steps.some((s) => s.code === 1 && s.name !== "motioncheck"), total = steps.reduce((t, s) => t + s.n, 0);
 const md = [`# Pre-Sol check: ${o.video}`, "", `${total} findings (${steps.map((s) => `${s.name} ${s.n}`).join(", ")}). Fix each, or add "intended: <why>" to its line; the intended ones go into the Sol prompt as known.`, ""];
 for (const s of steps) md.push(`## ${s.name} (exit ${s.code})`, "", "```", s.text || "(no output)", "```", "");
 const out = resolve(o.out || dirname(resolve(o.video)), "PRECHECK.md");
@@ -83,4 +88,5 @@ if (snaps.length) {
 writeFileSync(out, md.join("\n"));
 for (const s of steps) console.log(`${s.name.padEnd(12)} exit ${s.code}  ${s.n} findings`);
 console.log(`precheck: ${total} findings -> ${out}${fail ? "  (FAIL: fix before the Sol pack)" : ""}`);
+if (broken.length) console.log(`FAIL: ${broken.map((s) => `${s.name} did not run (exit ${s.code})`).join("; ")}: a check that cannot run is not a pass`);
 process.exit(fail ? 1 : 0);

@@ -4,12 +4,14 @@
 // A scene may export HEAD (html for the page head, e.g. an embedded font) and prepare(outPath) -> the sound mix path.
 // Gate (27 Nov): a full render first runs framecheck on the scene's probe(t). A scene with no probe(t), or a FAIL,
 // stops here before any frame is drawn; --force "<reason>" renders anyway and prints the reason. Stills skip the gate.
+// Limb gate (4 Dec 2026): the full render also stops while limbgate.mjs has an untriaged or "real" arm / hand / leg / foot finding.
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve, basename } from "node:path";
 import { pathToFileURL } from "node:url";
 import { checkScene, report } from "./framecheck.mjs";
+import { gate as limbGate } from "./limbgate.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -25,6 +27,8 @@ if (!opt("--stills")) {
   let why = null;
   if (typeof S.probe !== "function") why = `${scenePath} exports no probe(t): framecheck cannot see faces or captions (export probe(t), see tools/svg2d/framecheck.mjs)`;
   else { const r = report(checkScene(S), scenePath); console.log(r.text); if (r.fail) why = "framecheck FAIL (list above)"; }
+  // limb gate (4 Dec 2026, Tokoloshe: 157 arm WARNs waved through): every arm / hand / leg / foot finding is triaged first (limbgate.mjs)
+  const lg = await limbGate(scenePath); console.log(lg.text); if (!lg.pass) why = (why ? why + "; " : "") + "limb gate FAIL (list above)";
   if (why && force == null) { console.log(`render: STOP, ${why}. Fix it, or add --force "<reason>".`); process.exit(1); }
   if (why) console.log(`render: --force "${force}" over: ${why}`);
 }

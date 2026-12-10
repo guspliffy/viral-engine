@@ -1,0 +1,1210 @@
+{
+ "sheet": "/mnt/project-files/base-folklore/sheets/resi-sheet.png",
+ "views": {
+  "tq": {
+   "box": [555, 135, 690, 475],
+   "S": 6,
+   "seeds": {
+    "hair": [
+     [265, 173],
+     [230, 250],
+     [585, 200],
+     [330, 288]
+    ],
+    "face": [
+     [408, 337],
+     [480, 250]
+    ],
+    "ear": [
+     [306, 326],
+     [287, 330],
+     [300, 356]
+    ],
+    "neck": [
+     [470, 505],
+     [488, 510]
+    ],
+    "braidN": [
+     [326, 581],
+     [347, 439],
+     [357, 734],
+     [300, 472],
+     [248, 483]
+    ],
+    "braidF": [
+     [561, 632],
+     [530, 490]
+    ],
+    "capeN": [
+     [235, 745],
+     [418, 663],
+     [143, 867],
+     [428, 710]
+    ],
+    "capeF": [
+     [643, 755],
+     [525, 663]
+    ],
+    "collar": [
+     [408, 559],
+     [488, 551]
+    ],
+    "brooch": [
+     [472, 604]
+    ],
+    "tunic": [
+     [459, 1061],
+     [459, 1250],
+     [459, 1290],
+     [485, 693]
+    ],
+    "sleeveN": [
+     [224, 1000]
+    ],
+    "sleeveF": [
+     [653, 1005],
+     [660, 1092]
+    ],
+    "handN": [
+     [219, 1204]
+    ],
+    "handF": [
+     [675, 1191]
+    ],
+    "legN": [
+     [326, 1550],
+     [315, 1335]
+    ],
+    "legF": [
+     [497, 1561],
+     [495, 1380]
+    ],
+    "bootN": [
+     [324, 1887]
+    ],
+    "bootF": [
+     [523, 1887]
+    ]
+   },
+   "K": {
+    "face": 6,
+    "tunic": 4,
+    "sleeveN": 4,
+    "sleeveF": 4,
+    "capeN": 4,
+    "capeF": 4,
+    "bootN": 3,
+    "bootF": 3,
+    "legN": 3,
+    "legF": 3,
+    "handN": 3,
+    "handF": 3,
+    "brooch": 4,
+    "hair": 6
+   },
+   "order": ["legF", "bootF", "legN", "bootN", "handF", "sleeveF", "tunic", "handN", "sleeveN", "neck", "collar", "capeF", "capeN", "brooch", "braidF", "braidN", "hair", "face", "ear"],
+   "Hpx": 267,
+   "clipTop": 14,
+   "blush": [
+    [262, 222, 20],
+    [392, 212, 14]
+   ],
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 70,
+   "freckleInk": 5,
+   "open": {
+    "tunic": 9
+   },
+   "underRow": ["tunic"],
+   "under": {
+    "tunic": ["braidF", "braidN", "handN", "sleeveN"],
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"]
+   },
+   "eyesH": [
+    [0.0936, 4.3015, 0.1873, 0.1311],
+    [0.4436, 4.3, 0.08, 0.13]
+   ],
+   "mouthH": [0.317, 4.018, 0.19, 0.04],
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
+  },
+  "p1": {
+   "box": [205, 775, 395, 1020],
+   "S": 6,
+   "seeds": {
+    "hair": [
+     [300, 250],
+     [180, 500],
+     [930, 200],
+     [520, 170],
+     [150, 700],
+     [955, 250],
+     [985, 330]
+    ],
+    "face": [
+     [650, 600],
+     [800, 300],
+     [700, 780],
+     [900, 440],
+     [900, 265],
+     [600, 470],
+     [600, 280],
+     [640, 520]
+    ],
+    "ear": [
+     [330, 650],
+     [300, 600]
+    ],
+    "neck": [
+     [600, 900],
+     [560, 980]
+    ],
+    "braidN": [
+     [330, 900],
+     [380, 1150],
+     [420, 1350],
+     [260, 780]
+    ],
+    "braidF": [
+     [880, 1000],
+     [950, 1250]
+    ],
+    "collar": [
+     [570, 1110],
+     [770, 1105]
+    ],
+    "brooch": [
+     [720, 1215]
+    ],
+    "capeN": [
+     [250, 1350],
+     [560, 1300]
+    ],
+    "capeF": [
+     [1000, 1400],
+     [830, 1300]
+    ],
+    "tunic": [
+     [725, 1390]
+    ]
+   },
+   "K": {
+    "face": 7,
+    "hair": 6,
+    "ear": 3,
+    "neck": 3,
+    "capeN": 4,
+    "capeF": 4,
+    "collar": 3,
+    "brooch": 4,
+    "braidN": 3,
+    "braidF": 3,
+    "tunic": 3
+   },
+   "minLayer": 40,
+   "colors": {
+    "face": 32,
+    "hair": 20
+   },
+   "order": ["capeF", "capeN", "tunic", "collar", "brooch", "neck", "braidF", "braidN", "hair", "face", "ear"],
+   "Hpx": 576,
+   "blush": [
+    [386.7, 400, 50],
+    [657, 373, 38]
+   ],
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 160,
+   "freckleInk": 5,
+   "eyesH": [
+    [-0.1985, 0.5443, 0.1927, 0.1094],
+    [0.165, 0.55, 0.11, 0.12]
+   ],
+   "under": {
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"],
+    "tunic": ["braidF", "braidN"]
+   },
+   "backing": ["neck", "collar", "capeN", "capeF"]
+  },
+  "front": {
+   "box": [250, 135, 400, 475],
+   "seedScale": 4,
+   "clipTop": 14,
+   "Hpx": 272,
+   "seeds": {
+    "hair": [
+     [200, 100],
+     [380, 100],
+     [160, 250],
+     [420, 250],
+     [290, 55]
+    ],
+    "face": [
+     [285, 200],
+     [230, 240],
+     [340, 240],
+     [285, 290]
+    ],
+    "earN": [
+     [162, 210]
+    ],
+    "earF": [
+     [410, 210]
+    ],
+    "neck": [
+     [285, 330]
+    ],
+    "braidN": [
+     [195, 330],
+     [200, 450],
+     [205, 540]
+    ],
+    "braidF": [
+     [380, 330],
+     [375, 450],
+     [370, 540]
+    ],
+    "capeN": [
+     [110, 540],
+     [160, 470],
+     [240, 470]
+    ],
+    "capeF": [
+     [470, 540],
+     [420, 470],
+     [335, 470]
+    ],
+    "collar": [
+     [255, 360],
+     [318, 360]
+    ],
+    "brooch": [
+     [288, 402]
+    ],
+    "tunic": [
+     [290, 650],
+     [290, 860],
+     [225, 600],
+     [355, 600]
+    ],
+    "sleeveN": [
+     [110, 660],
+     [115, 725]
+    ],
+    "sleeveF": [
+     [465, 660],
+     [462, 725]
+    ],
+    "handN": [
+     [105, 820]
+    ],
+    "handF": [
+     [468, 820]
+    ],
+    "legN": [
+     [230, 950],
+     [230, 1100]
+    ],
+    "legF": [
+     [345, 950],
+     [345, 1100]
+    ],
+    "bootN": [
+     [210, 1260]
+    ],
+    "bootF": [
+     [365, 1260]
+    ]
+   },
+   "order": ["legN", "legF", "bootN", "bootF", "tunic", "sleeveN", "sleeveF", "handN", "handF", "neck", "collar", "capeN", "capeF", "brooch", "braidN", "braidF", "hair", "earN", "earF", "face"],
+   "blush": [
+    [222, 240, 22],
+    [350, 240, 22]
+   ],
+   "K": {
+    "brooch": 4,
+    "hair": 6
+   },
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 70,
+   "freckleInk": 5,
+   "open": {
+    "tunic": 9
+   },
+   "underRow": ["tunic"],
+   "under": {
+    "tunic": ["braidF", "braidN", "handF", "handN", "sleeveF", "sleeveN"],
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"]
+   },
+   "mouthH": [-0.0064, 3.929, 0.243, 0.04],
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
+  },
+  "profile": {
+   "box": [865, 135, 975, 475],
+   "seedScale": 4,
+   "clipTop": 14,
+   "Hpx": 267,
+   "seeds": {
+    "hair": [
+     [100, 150],
+     [150, 100],
+     [80, 220]
+    ],
+    "face": [
+     [290, 240],
+     [250, 170],
+     [320, 210]
+    ],
+    "ear": [
+     [190, 225]
+    ],
+    "neck": [
+     [230, 320]
+    ],
+    "braid": [
+     [140, 330],
+     [118, 480]
+    ],
+    "cape": [
+     [200, 450],
+     [160, 560],
+     [290, 450]
+    ],
+    "collar": [
+     [262, 362]
+    ],
+    "tunic": [
+     [310, 700],
+     [150, 820],
+     [320, 860],
+     [120, 700],
+     [165, 848]
+    ],
+    "sleeve": [
+     [215, 650],
+     [225, 730]
+    ],
+    "hand": [
+     [230, 820]
+    ],
+    "leg": [
+     [205, 1000],
+     [200, 1100]
+    ],
+    "boot": [
+     [190, 1260],
+     [300, 1300]
+    ]
+   },
+   "order": ["leg", "boot", "tunic", "neck", "collar", "hand", "sleeve", "cape", "braid", "hair", "face", "ear"],
+   "blush": [
+    [283, 240, 20]
+   ],
+   "K": {
+    "brooch": 4,
+    "hair": 6
+   },
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 70,
+   "freckleInk": 5,
+   "open": {
+    "tunic": 9
+   },
+   "under": {
+    "tunic": ["sleeve", "hand"],
+    "cape": ["braid"]
+   },
+   "mouthH": [0.517, 4.076, 0.08, 0.035],
+   "backing": ["neck", "collar", "cape"],
+   "freckles": false
+  },
+  "back": {
+   "box": [1145, 135, 1275, 475],
+   "seedScale": 4,
+   "clipTop": 14,
+   "Hpx": 270,
+   "seeds": {
+    "hair": [
+     [250, 150],
+     [160, 250],
+     [340, 250]
+    ],
+    "neck": [
+     [235, 325]
+    ],
+    "collar": [
+     [250, 355]
+    ],
+    "braidN": [
+     [160, 420],
+     [165, 520],
+     [150, 320]
+    ],
+    "braidF": [
+     [340, 420],
+     [350, 520],
+     [330, 320]
+    ],
+    "cape": [
+     [250, 450],
+     [100, 540],
+     [410, 540]
+    ],
+    "tunic": [
+     [250, 700],
+     [250, 860]
+    ],
+    "sleeveN": [
+     [75, 690]
+    ],
+    "sleeveF": [
+     [430, 690]
+    ],
+    "handN": [
+     [75, 810]
+    ],
+    "handF": [
+     [430, 810]
+    ],
+    "legN": [
+     [195, 1000]
+    ],
+    "legF": [
+     [315, 1000]
+    ],
+    "bootN": [
+     [185, 1260]
+    ],
+    "bootF": [
+     [330, 1260]
+    ]
+   },
+   "order": ["legN", "legF", "bootN", "bootF", "sleeveN", "sleeveF", "handN", "handF", "tunic", "neck", "collar", "cape", "braidN", "braidF", "hair"],
+   "K": {
+    "brooch": 4,
+    "hair": 7
+   },
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 70,
+   "freckleInk": 5,
+   "open": {
+    "tunic": 9
+   },
+   "under": {
+    "cape": ["braidF", "braidN"],
+    "collar": ["braidF", "braidN"]
+   },
+   "backing": ["neck", "collar", "cape"],
+   "freckles": false
+  },
+  "p2": {
+   "box": [519, 775, 709, 1020],
+   "S": 6,
+   "seeds": {
+    "hair": [
+     [300, 250],
+     [180, 500],
+     [930, 200],
+     [520, 170],
+     [150, 700],
+     [955, 250],
+     [985, 330]
+    ],
+    "face": [
+     [650, 600],
+     [800, 300],
+     [700, 780],
+     [900, 440],
+     [900, 265],
+     [600, 470],
+     [600, 280],
+     [640, 520]
+    ],
+    "ear": [
+     [330, 650],
+     [300, 600]
+    ],
+    "neck": [
+     [600, 900],
+     [560, 980]
+    ],
+    "braidN": [
+     [330, 900],
+     [380, 1150],
+     [420, 1350],
+     [260, 780]
+    ],
+    "braidF": [
+     [880, 1000],
+     [950, 1250]
+    ],
+    "collar": [
+     [570, 1110],
+     [770, 1105]
+    ],
+    "brooch": [
+     [720, 1215]
+    ],
+    "capeN": [
+     [250, 1350],
+     [560, 1300]
+    ],
+    "capeF": [
+     [1000, 1400],
+     [830, 1300]
+    ],
+    "tunic": [
+     [725, 1390]
+    ]
+   },
+   "K": {
+    "face": 7,
+    "hair": 6,
+    "ear": 3,
+    "neck": 3,
+    "capeN": 4,
+    "capeF": 4,
+    "collar": 3,
+    "brooch": 4,
+    "braidN": 3,
+    "braidF": 3,
+    "tunic": 3
+   },
+   "minLayer": 40,
+   "colors": {
+    "face": 32,
+    "hair": 20
+   },
+   "order": ["capeF", "capeN", "tunic", "collar", "brooch", "neck", "braidF", "braidN", "hair", "face", "ear"],
+   "Hpx": 576,
+   "blush": [
+    [386.7, 400, 50],
+    [657, 373, 38]
+   ],
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 160,
+   "freckleInk": 5,
+   "eyesH": [
+    [-0.1883, 0.5443, 0.191, 0.1024],
+    [0.17, 0.55, 0.11, 0.12]
+   ],
+   "under": {
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"],
+    "tunic": ["braidF", "braidN"]
+   },
+   "backing": ["neck", "collar", "capeN", "capeF"]
+  },
+  "p3": {
+   "box": [820, 775, 1010, 1020],
+   "S": 6,
+   "seeds": {
+    "hair": [
+     [300, 250],
+     [180, 500],
+     [930, 200],
+     [520, 170],
+     [150, 700],
+     [955, 250],
+     [985, 330]
+    ],
+    "face": [
+     [650, 600],
+     [800, 300],
+     [700, 780],
+     [900, 440],
+     [900, 265],
+     [600, 470],
+     [600, 280],
+     [640, 520]
+    ],
+    "ear": [
+     [330, 650],
+     [300, 600]
+    ],
+    "neck": [
+     [600, 900],
+     [560, 980]
+    ],
+    "braidN": [
+     [330, 900],
+     [380, 1150],
+     [420, 1350],
+     [260, 780]
+    ],
+    "braidF": [
+     [880, 1000],
+     [950, 1250]
+    ],
+    "collar": [
+     [570, 1110],
+     [770, 1105]
+    ],
+    "brooch": [
+     [720, 1215]
+    ],
+    "capeN": [
+     [250, 1350],
+     [560, 1300]
+    ],
+    "capeF": [
+     [1000, 1400],
+     [830, 1300]
+    ],
+    "tunic": [
+     [725, 1390]
+    ]
+   },
+   "K": {
+    "face": 7,
+    "hair": 6,
+    "ear": 3,
+    "neck": 3,
+    "capeN": 4,
+    "capeF": 4,
+    "collar": 3,
+    "brooch": 4,
+    "braidN": 3,
+    "braidF": 3,
+    "tunic": 3
+   },
+   "minLayer": 40,
+   "colors": {
+    "face": 32,
+    "hair": 20
+   },
+   "order": ["capeF", "capeN", "tunic", "collar", "brooch", "neck", "braidF", "braidN", "hair", "face", "ear"],
+   "Hpx": 576,
+   "blush": [
+    [386.7, 400, 50],
+    [657, 373, 38]
+   ],
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 160,
+   "freckleInk": 5,
+   "eyesH": [
+    [-0.1956, 0.5382, 0.1875, 0.1215],
+    [0.17, 0.55, 0.11, 0.12]
+   ],
+   "under": {
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"],
+    "tunic": ["braidF", "braidN"]
+   },
+   "backing": ["neck", "collar", "capeN", "capeF"]
+  },
+  "p4": {
+   "box": [1123, 775, 1313, 1020],
+   "S": 6,
+   "seeds": {
+    "hair": [
+     [300, 250],
+     [180, 500],
+     [930, 200],
+     [520, 170],
+     [150, 700],
+     [955, 250],
+     [985, 330]
+    ],
+    "face": [
+     [650, 600],
+     [800, 300],
+     [700, 780],
+     [900, 440],
+     [900, 265],
+     [600, 470],
+     [600, 280],
+     [640, 520]
+    ],
+    "ear": [
+     [330, 650],
+     [300, 600]
+    ],
+    "neck": [
+     [600, 900],
+     [560, 980]
+    ],
+    "braidN": [
+     [330, 900],
+     [380, 1150],
+     [420, 1350],
+     [260, 780]
+    ],
+    "braidF": [
+     [880, 1000],
+     [950, 1250]
+    ],
+    "collar": [
+     [570, 1110],
+     [770, 1105]
+    ],
+    "brooch": [
+     [720, 1215]
+    ],
+    "capeN": [
+     [250, 1350],
+     [560, 1300]
+    ],
+    "capeF": [
+     [1000, 1400],
+     [830, 1300]
+    ],
+    "tunic": [
+     [725, 1390]
+    ]
+   },
+   "K": {
+    "face": 7,
+    "hair": 6,
+    "ear": 3,
+    "neck": 3,
+    "capeN": 4,
+    "capeF": 4,
+    "collar": 3,
+    "brooch": 4,
+    "braidN": 3,
+    "braidF": 3,
+    "tunic": 3
+   },
+   "minLayer": 40,
+   "colors": {
+    "face": 32,
+    "hair": 20
+   },
+   "order": ["capeF", "capeN", "tunic", "collar", "brooch", "neck", "braidF", "braidN", "hair", "face", "ear"],
+   "Hpx": 576,
+   "blush": [
+    [386.7, 400, 50],
+    [657, 373, 38]
+   ],
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "hair": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 160,
+   "freckleInk": 5,
+   "eyesH": [
+    [-0.1895, 0.5512, 0.1875, 0.1163],
+    [0.162, 0.565, 0.11, 0.12]
+   ],
+   "mouthH": [0.0778, 0.2127, 0.0972, 0.099],
+   "under": {
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"],
+    "tunic": ["braidF", "braidN"]
+   },
+   "backing": ["neck", "collar", "capeN", "capeF"]
+  },
+  "walk": {
+   "seedScale": 4,
+   "K": {
+    "brooch": 4
+   },
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 70,
+   "freckleInk": 5,
+   "open": {
+    "tunic": 9
+   },
+   "box": [270, 480, 480, 760],
+   "blush": [
+    [470, 182, 18]
+   ],
+   "seeds": {
+    "hair": [
+     [424, 71],
+     [353, 141],
+     [388, 118]
+    ],
+    "face": [
+     [494, 235],
+     [535, 188]
+    ],
+    "ear": [
+     [406, 188]
+    ],
+    "neck": [
+     [465, 270]
+    ],
+    "braidN": [
+     [318, 282],
+     [259, 335],
+     [206, 371],
+     [265, 192]
+    ],
+    "braidF": [
+     [518, 353]
+    ],
+    "capeN": [
+     [353, 388],
+     [259, 494],
+     [388, 459]
+    ],
+    "capeF": [
+     [535, 465]
+    ],
+    "collar": [
+     [435, 294]
+    ],
+    "brooch": [
+     [473, 339]
+    ],
+    "tunic": [
+     [388, 588],
+     [306, 659],
+     [471, 659],
+     [353, 753],
+     [480, 695],
+     [350, 695]
+    ],
+    "sleeveN": [
+     [259, 565],
+     [229, 606]
+    ],
+    "handN": [
+     [206, 641]
+    ],
+    "sleeveF": [
+     [553, 529],
+     [588, 565]
+    ],
+    "handF": [
+     [641, 606]
+    ],
+    "legN": [
+     [259, 847],
+     [200, 941],
+     [340, 745]
+    ],
+    "legF": [
+     [494, 824],
+     [565, 941],
+     [470, 725]
+    ],
+    "bootN": [
+     [141, 1000]
+    ],
+    "bootF": [
+     [635, 1012]
+    ]
+   },
+   "order": ["legN", "bootN", "legF", "bootF", "tunic", "handN", "sleeveN", "handF", "sleeveF", "neck", "collar", "capeN", "capeF", "brooch", "braidF", "braidN", "hair", "face", "ear"],
+   "under": {
+    "tunic": ["braidF", "braidN", "handF", "handN", "sleeveF", "sleeveN"],
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"]
+   },
+   "clipTop": 10,
+   "Hpx": 248,
+   "floorFill": 0.6,
+   "eyesH": [
+    [0.369, 3.7621, 0.1452, 0.121],
+    [0.596, 3.765, 0.06, 0.13]
+   ],
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false,
+   "cut": {
+    "sleeveN": [[285, 600], [327, 480]],
+    "tunic": [
+     [280, 716],
+     [420, 731]
+    ]
+   },
+   "underClip": {
+    "tunic": [[0, 0], [505, 0], [505, 380], [546, 440], [550, 478], [522, 512], [500, 530], [505, 560], [520, 620], [540, 680], [560, 720], [560, 1200], [556, 1200], [0, 1200]]
+   },
+   "underLine": ["tunic"]
+  },
+  "sit": {
+   "seedScale": 4,
+   "K": {
+    "brooch": 4,
+    "tunic": 6,
+    "seat": 4
+   },
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3,
+    "seat": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 70,
+   "freckleInk": 5,
+   "open": {
+    "tunic": 9
+   },
+   "box": [610, 480, 900, 760],
+   "blush": [
+    [550, 229, 20]
+   ],
+   "seeds": {
+    "hair": [
+     [429, 186],
+     [471, 129],
+     [414, 286]
+    ],
+    "face": [
+     [614, 264],
+     [557, 229]
+    ],
+    "ear": [
+     [471, 257]
+    ],
+    "neck": [
+     [564, 331]
+    ],
+    "collar": [
+     [536, 374]
+    ],
+    "brooch": [
+     [567, 414]
+    ],
+    "braidN": [
+     [457, 357],
+     [486, 471],
+     [500, 543]
+    ],
+    "braidF": [
+     [614, 400],
+     [629, 457]
+    ],
+    "capeN": [
+     [371, 529],
+     [329, 571],
+     [443, 471]
+    ],
+    "capeF": [
+     [686, 471]
+    ],
+    "tunic": [
+     [429, 629],
+     [329, 743],
+     [371, 800],
+     [529, 586]
+    ],
+    "sleeveN": [
+     [664, 543],
+     [714, 536]
+    ],
+    "handN": [
+     [614, 614]
+    ],
+    "legN": [
+     [543, 714],
+     [600, 829]
+    ],
+    "legF": [
+     [729, 643],
+     [764, 743]
+    ],
+    "bootN": [
+     [586, 986]
+    ],
+    "bootF": [
+     [786, 857]
+    ],
+    "seat": [
+     [214, 914],
+     [857, 1000],
+     [429, 857]
+    ]
+   },
+   "order": ["seat", "tunic", "legF", "bootF", "legN", "bootN", "neck", "collar", "capeN", "capeF", "sleeveN", "handN", "brooch", "braidF", "braidN", "hair", "face", "ear"],
+   "clipTop": 10,
+   "Hpx": 237,
+   "cutBg": {"seat": [[[1068, 1200], [1068, 0]]]},
+   "polygon": ["seat"],
+   "floorFill": 0.92,
+   "mouthH": [0.1297, 3.493, 0.23, 0.04],
+   "under": {
+    "capeN": ["braidN"],
+    "capeF": ["braidF"],
+    "collar": ["braidF", "braidN"],
+    "tunic": ["braidF", "braidN"]
+   },
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
+  },
+  "rope": {
+   "seedScale": 4,
+   "K": {
+    "brooch": 4
+   },
+   "smoothP": {
+    "brooch": 3,
+    "face": 3,
+    "ear": 3
+   },
+   "freckleDL": 1.6,
+   "freckleMin": 3,
+   "freckleMax": 70,
+   "freckleInk": 5,
+   "open": {
+    "tunic": 9
+   },
+   "box": [1050, 480, 1290, 760],
+   "blush": [
+    [269, 231, 18]
+   ],
+   "seeds": {
+    "hair": [
+     [150, 150],
+     [125, 225],
+     [213, 88]
+    ],
+    "face": [
+     [288, 250],
+     [350, 219]
+    ],
+    "ear": [
+     [181, 231]
+    ],
+    "neck": [
+     [288, 300]
+    ],
+    "collar": [
+     [313, 319]
+    ],
+    "brooch": [
+     [331, 348]
+    ],
+    "braidN": [
+     [138, 438],
+     [131, 488],
+     [175, 350]
+    ],
+    "capeN": [
+     [213, 500],
+     [250, 438],
+     [200, 550]
+    ],
+    "capeF": [
+     [400, 331]
+    ],
+    "tunic": [
+     [375, 600],
+     [325, 750],
+     [500, 775],
+     [400, 538]
+    ],
+    "sleeveN": [
+     [438, 463],
+     [463, 425]
+    ],
+    "handN": [
+     [506, 375]
+    ],
+    "sleeveF": [
+     [488, 294]
+    ],
+    "handF": [
+     [506, 206]
+    ],
+    "rope": [
+     [531, 100],
+     [550, 663],
+     [581, 738],
+     [519, 538]
+    ],
+    "legN": [
+     [300, 850],
+     [275, 925]
+    ],
+    "legF": [
+     [525, 863],
+     [588, 950]
+    ],
+    "bootN": [
+     [250, 1025]
+    ],
+    "bootF": [
+     [650, 1025]
+    ]
+   },
+   "order": ["legF", "bootF", "legN", "bootN", "tunic", "neck", "collar", "capeN", "capeF", "braidN", "rope", "sleeveF", "handF", "sleeveN", "handN", "brooch", "hair", "face", "ear"],
+   "under": {
+    "rope": ["handN", "handF"],
+    "capeN": ["braidN"]
+   },
+   "clipTop": 10,
+   "Hpx": 255,
+   "floorFill": 0.6,
+   "mouthH": [-0.446, 3.419, 0.19, 0.04],
+   "backing": ["neck", "collar", "capeN", "capeF"],
+   "freckles": false
+  }
+ },
+ "src": "/mnt/project-files/base-folklore/sheets/resi-sheet-x4.png",
+ "srcScale": 4
+}

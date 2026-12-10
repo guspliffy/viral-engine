@@ -44,6 +44,23 @@ export function logArm(e) {
   return entry;   // a rig may set entry.under = true later (the arm ended up drawn behind its torso)
 }
 
+// Leg log for tools/svg2d/legcheck.mjs (4 Dec 2026, from Tokoloshe: wedge feet, legs pointing up-right, knees bent the wrong way, and no
+// check looked at legs at all). Same pattern: only when globalThis.__LEGLOG is an array. A rig calls logLeg() once per leg drawn:
+//   logLeg({ owner: "girl.L", fig: "girl" (the figure, for both-feet checks; default owner minus ".L"/".R"), hip, knee, ankle, heel,
+//            toe: [x, y] (the toe tip), k: px per unit, headH (same units), fwd: [x, y] (screen direction the figure faces, unit
+//            length when seen side-on, shorter as it turns to the camera, [0, 0] front or back), fore (1 = full length; < 1 = the leg
+//            points at the camera), planted (the sole is on the floor), pelvis: [x, y] (the body's centre over the feet),
+//            creature: true (no human length limits), toeFwd: [x, y] (where the toes face, when not fwd: a beast's front leg
+//            bends backwards, fwd is reversed for it), edge (the hip is off frame) })
+// tools/svg2d/lib/folklimbs.mjs logs every leg it solves; a rig with its own legs calls this.
+export function logLeg(e) {
+  const L = globalThis.__LEGLOG;
+  if (!Array.isArray(L)) return null;
+  const entry = { k: 1, fore: 1, ...e };
+  L.push(entry);
+  return entry;
+}
+
 // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
 // often a hand with no wrist or arm joined to it, fingertips at the frame edge with the arm out of shot, an oversized hand, a claw
 // sinking into a face, a hand that jumps and changes shape at once). Same pattern as logArm: only when globalThis.__HANDLOG is an

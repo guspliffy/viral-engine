@@ -1,0 +1,80 @@
+// Selftest: legcheck judges, the limb gate's triage, the light timeline and the cut-state table (4 Dec 2026, base step 2a).
+//   node tools/svg2d/limbgate-selftest.mjs     -> "limbgate-selftest: N ok" or the first failure (exit 1)
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { judge, pairJudge, popJudge } from "./legcheck.mjs";
+import { gate, parseWarns, triage } from "./limbgate.mjs";
+import { lightTimeline } from "./lib/lighttime.mjs";
+import { cutTable } from "./lib/cutstate.mjs";
+
+let ok = 0;
+const t = (name, f) => { try { f(); ok++; } catch (e) { console.log(`limbgate-selftest: FAIL ${name}\n${e.message}`); process.exit(1); } };
+const kinds = (fs) => fs.map((f) => f.kind).sort();
+// a side-on leg (figure faces screen right, fwd = [1, 0]), head height 30 px: hip 100 px above the ankle
+const leg = (o = {}) => ({ owner: "a.L", hip: [0, 0], knee: [6, 50], ankle: [0, 100], heel: [-6, 108], toe: [24, 108], headH: 30, fwd: [1, 0], planted: true, ...o });
+
+t("a good leg has no finding", () => assert.deepEqual(judge(leg()), []));
+t("knee behind the hip-ankle line", () => assert.deepEqual(kinds(judge(leg({ knee: [-8, 50] }))), ["KNEE_BACK"]));
+t("front view: no knee judgement", () => assert.deepEqual(judge(leg({ knee: [-8, 50], fwd: [0, 0] })), []));
+t("toes up the shin", () => assert.ok(kinds(judge(leg({ heel: [-4, 106], toe: [14, 84], planted: false }))).includes("FOOT_UP")));
+t("planted toe up", () => assert.ok(kinds(judge(leg({ fwd: [0, 0], heel: [-6, 108], toe: [18, 96] }))).includes("FOOT_UP")));
+t("foot points backwards", () => assert.ok(kinds(judge(leg({ heel: [6, 108], toe: [-24, 108] }))).includes("FOOT_BACK")));
+t("thigh / shin ratio", () => assert.deepEqual(kinds(judge(leg({ knee: [6, 30] }))), ["LEG_RATIO"]));
+t("creature leg: ratio against its drawn rest ratio", () => { assert.deepEqual(kinds(judge(leg({ creature: true, restRatio: 1 }))), []); assert.deepEqual(kinds(judge(leg({ knee: [6, 30], creature: true, restRatio: 1 }))), ["LEG_RATIO"]); });
+t("drawnFold skips the ankle-angle FOOT_UP", () => { const g = leg({ toe: [0, 80], heel: [0, 108], planted: false }); assert.ok(kinds(judge(g)).includes("FOOT_UP")); assert.ok(!kinds(judge({ ...g, drawnFold: true })).includes("FOOT_UP")); });
+t("creature leg: ratio only with its own band", () => { assert.deepEqual(kinds(judge(leg({ knee: [6, 30], creature: true }))), []); assert.deepEqual(kinds(judge(leg({ knee: [6, 30], creature: true, ratio: [0.6, 1.0] }))), ["LEG_RATIO"]); });
+t("short leg, not for creatures", () => { assert.ok(kinds(judge(leg({ headH: 60 }))).includes("LEG_SHORT")); assert.deepEqual(judge(leg({ headH: 60, creature: true })), []); });
+t("foreshortened leg: no length", () => assert.deepEqual(judge(leg({ headH: 60, fore: 0.6 })), []));
+t("pelvis outside both planted feet", () => {
+  assert.deepEqual(pairJudge([leg({ pelvis: [10, 0] }), leg({ owner: "a.R", pelvis: [10, 0] })]), []);
+  assert.deepEqual(kinds(pairJudge([leg({ pelvis: [60, 0] }), leg({ owner: "a.R", pelvis: [60, 0] })])), ["FOOT_OFF"]);
+});
+t("knee pop", () => assert.deepEqual(kinds(popJudge(leg(), leg({ knee: [80, 50] }))), ["LEG_POP"]));
+
+t("triage: intended, real, untriaged, stale, bad lines", () => {
+  const { rules, bad } = parseWarns("intended S1 ARM_SHORT girl.R  the arm points at the camera\nreal S2 KNEE_BACK * fix in lib\nintended S9 * * nothing here any more\nintended S3 * * too short\n# comment\n");
+  assert.equal(bad.length, 1);
+  const T = triage([{ id: "S1", kind: "ARM_SHORT", owner: "girl.R#0" }, { id: "S2", kind: "KNEE_BACK", owner: "girl.L#0" }, { id: "S4", kind: "FOOT_UP", owner: "x#0" }], rules);
+  assert.equal(T.intended.length, 1); assert.equal(T.real.length, 1); assert.equal(T.untriaged.length, 1); assert.equal(T.stale.length, 1);
+});
+
+// the gate end to end on a tiny board: one figure whose left knee bends backwards in shot B
+const here = dirname(fileURLToPath(import.meta.url)), dir = mkdtempSync(join(tmpdir(), "limbgate-")), board = join(dir, "board.mjs");
+writeFileSync(board, `import { logArm, logLeg } from ${JSON.stringify(pathToFileURL(resolve(here, "lib/limbs.mjs")).href)};
+export const TIMELINE = [{ id: "A", at: 0, end: 1 }, { id: "B", at: 1, end: 2 }];
+export function draw(t) {
+  logArm({ owner: "m.R", shoulder: [0, 0], elbow: [0, 40], wrist: [0, 78], headH: 30 });
+  const kx = t >= 1 ? -8 : 6;
+  logLeg({ owner: "m.L", hip: [0, 100], knee: [kx, 150], ankle: [0, 200], heel: [-6, 208], toe: [24, 208], headH: 30, fwd: [1, 0], planted: true, pelvis: [0, 100] });
+  logLeg({ owner: "m.R", hip: [0, 100], knee: [6, 150], ankle: [0, 200], heel: [-6, 208], toe: [24, 208], headH: 30, fwd: [1, 0], planted: true, pelvis: [0, 100] });
+  return "<svg/>";
+}
+`);
+const G = await gate(board);
+t("gate FAILs on an untriaged finding", () => { assert.equal(G.pass, false); assert.ok(G.untriaged.some((r) => r.kind === "KNEE_BACK" && r.id === "B")); });
+writeFileSync(join(dir, "board.limb-warns.txt"), "intended B KNEE_BACK m.L  a test pose, bent on purpose\n");
+const G2 = await gate(board);
+t("gate PASSes once triaged intended", () => assert.equal(G2.pass, true, G2.text));
+writeFileSync(join(dir, "board.limb-warns.txt"), "real B KNEE_BACK m.L  fix it\n");
+const G3 = await gate(board);
+t("a real line blocks", () => { assert.equal(G3.pass, false); assert.equal(G3.real.length, 1); });
+rmSync(dir, { recursive: true, force: true });
+
+t("light timeline: windows, fade, keys, cues, flicker stays in range", () => {
+  const L = lightTimeline({ lamp: { on: [[2, 5]], fade: 0.5 }, hearth: { keys: [[0, 1], [10, 1], [12, 0]] }, candle: { level: 0.8, flicker: { hz: 7, amt: 0.2 } } });
+  assert.equal(L.level("lamp", 1), 0); assert.equal(L.level("lamp", 3), 1); assert.equal(L.level("lamp", 6), 0); assert.ok(L.level("lamp", 1.75) > 0 && L.level("lamp", 1.75) < 1);
+  assert.equal(L.level("hearth", 11), 0.5); assert.equal(L.on("hearth", 12.5), false);
+  for (let x = 0; x < 3; x += 0.033) { const v = L.level("candle", x); assert.ok(v >= 0.8 * 0.8 - 1e-9 && v <= 0.8 + 1e-9); assert.equal(v, L.level("candle", x)); }
+  assert.deepEqual(L.cues().map((c) => `${c.t}${c.name}${c.to}`), ["2lampon", "5lampoff", "12hearthoff"]);
+});
+t("cut-state table: start = previous end; diffs at cuts", () => {
+  const TL = [{ id: "S1", at: 0, end: 2 }, { id: "S2", at: 2, end: 4 }, { id: "S3", at: 4, end: 6 }];
+  const story = (x) => ({ door: x >= 4 ? "open" : "shut", stone: { holder: x > 1 ? "girl.R" : "floor" } });
+  const C = cutTable(TL, story);
+  assert.deepEqual(C.start("S2"), { door: "shut", stone: { holder: "girl.R" } });
+  assert.deepEqual(C.rows.map((r) => r.diff.length), [0, 1]); assert.match(C.report()[0], /S2>S3\s+door: shut -> open/);
+});
+console.log(`limbgate-selftest: ${ok} ok`);

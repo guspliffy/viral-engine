@@ -1,0 +1,79 @@
+// Limb gate (4 Dec 2026, Jonny on the Tokoloshe final: "arms, hands, legs and feet dont look weird or glitched"). Tokoloshe went
+// out with 157 arm WARNs waved through as "0 FAIL". From now on a full render waits until every limb finding is a decision:
+//   node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>]
+// Runs armcheck, handcheck, legcheck and contactcheck's foot kinds (FOOT_FLOAT / SINK / SLIDE / GLIDE) on the board (no render),
+// then reads the triage file (default: the board path with .mjs -> .limb-warns.txt). One line per decision:
+//   intended <shot|*> <KIND|*> <owner|*>  <why, in words>      the pose is meant (a strip around the time was looked at)
+//   real     <shot|*> <KIND|*> <owner|*>  <note>               a glitch: blocks until the finding is gone (fix it in the lib)
+// Owners match exactly, or by prefix up to "#" ("girl.R" matches "girl.R#0"), "*" anywhere is a wildcard. "#" starts a comment.
+// A board that logs no arm or no leg at all gets a NO_ARMS / NO_LEGS finding: a line says why (e.g. "intended * NO_LEGS * only
+// heads and hands in this video"), so a rig that is silent to the checks can't slip through.
+// Result: PASS when every finding has an "intended" line and no "real" line matches; otherwise FAIL with the untriaged list and
+// the strips command to look at them. render.mjs (full render) and farm.mjs call gate() and stop on FAIL (--force "<why>" over it).
+import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { armcheck } from "./armcheck.mjs";
+import { handcheck } from "./handcheck.mjs";
+import { legcheck } from "./legcheck.mjs";
+import { contactcheck } from "./contactcheck.mjs";
+
+export const FOOT_KINDS = /^FOOT_(FLOAT|SINK|SLIDE|GLIDE)$/;
+export const warnsPath = (board) => resolve(board).replace(/\.mjs$/, "") + ".limb-warns.txt";
+const glob = (p) => new RegExp("^" + p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+
+export function parseWarns(text) {
+  const out = [], bad = [];
+  text.split("\n").forEach((raw, i) => {
+    const l = raw.replace(/#(?![\d])(.*)$/, "").trim();   // "# comment"; keeps owner#0
+    if (!l) return;
+    const m = l.match(/^(intended|real)\s+(\S+)\s+(\S+)\s+(\S+)\s*(.*)$/);
+    if (!m) { bad.push(`line ${i + 1}: "${raw.trim()}" (want: intended|real <shot> <KIND> <owner> <why>)`); return; }
+    if (m[1] === "intended" && m[5].trim().split(/\s+/).filter(Boolean).length < 3) { bad.push(`line ${i + 1}: an intended line needs a why of 3+ words`); return; }
+    out.push({ verdict: m[1], shot: glob(m[2]), kind: glob(m[3]), owner: m[4], why: m[5].trim(), line: i + 1, used: 0 });
+  });
+  return { rules: out, bad };
+}
+const ownerHit = (rule, owner) => { const o = String(owner); return rule.owner === "*" || o === rule.owner || o.split("#")[0] === rule.owner || glob(rule.owner).test(o); };
+export function triage(rows, rules) {
+  const untriaged = [], real = [], intended = [];
+  for (const r of rows) {
+    const hits = rules.filter((x) => x.shot.test(String(r.id)) && x.kind.test(r.kind) && ownerHit(x, r.owner));
+    hits.forEach((x) => x.used++);
+    if (hits.some((x) => x.verdict === "real")) real.push(r); else if (hits.length) intended.push(r); else untriaged.push(r);
+  }
+  return { untriaged, real, intended, stale: rules.filter((x) => !x.used) };
+}
+
+export async function gate(board, { libs = [], warns = null } = {}) {
+  const [A, H, L, C] = [await armcheck(board, { libs }), await handcheck(board, { libs }), await legcheck(board, { libs }), await contactcheck(board, { libs })];
+  const rows = [
+    ...A.rows.map((r) => ({ ...r, check: "armcheck" })), ...H.rows.map((r) => ({ ...r, check: "handcheck" })), ...L.rows.map((r) => ({ ...r, check: "legcheck" })),
+    ...C.rows.filter((r) => FOOT_KINDS.test(r.kind)).map((r) => ({ ...r, owner: r.key, check: "contactcheck" })),
+  ];
+  if (!A.nArms) rows.push({ id: "*", kind: "NO_ARMS", owner: "*", t0: 0, t1: 0, text: "no arm was logged: armcheck judged nothing", check: "limbgate" });
+  if (!L.nLegs) rows.push({ id: "*", kind: "NO_LEGS", owner: "*", t0: 0, t1: 0, text: "no leg was logged: legcheck judged nothing", check: "limbgate" });
+  const file = warns ?? warnsPath(board), have = existsSync(file);
+  const { rules, bad } = parseWarns(have ? readFileSync(file, "utf8") : "");
+  const T = triage(rows, rules), pass = !T.untriaged.length && !T.real.length && !bad.length;
+  const line = (r) => `${r.t0.toFixed(2)}-${r.t1.toFixed(2)} s  ${r.kind}  shot ${r.id}  ${r.owner}  ${r.text}  [${r.check}]`;
+  const shots = [...new Set([...T.untriaged, ...T.real].map((r) => r.id).filter((s) => s !== "*"))].join(",");
+  const text = [
+    `limbgate: ${pass ? "PASS" : "FAIL"}  ${rows.length} limb findings: ${T.intended.length} intended, ${T.real.length} real, ${T.untriaged.length} untriaged  (${have ? file : file + " does not exist yet"})`,
+    ...bad.map((b) => `limbgate: BAD ${b}`),
+    ...T.real.map((r) => "REAL       " + line(r)), ...T.untriaged.map((r) => "UNTRIAGED  " + line(r)),
+    ...T.stale.map((x) => `limbgate: NOTE line ${x.line} of the triage file matches nothing now (fixed? delete it)`),
+    ...(shots ? [`look at them in motion: node tools/svg2d/strips.mjs ${board} <draft.mp4> <outdir> --fps 12 --shots ${shots}`,
+      `then add a line per finding to ${file}: "intended <shot> <KIND> <owner> <why>" or fix it in the lib ("real" lines block until it is gone)`] : []),
+  ].join("\n");
+  return { pass, rows, ...T, bad, file, text };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const a = process.argv.slice(2), o = { lib: [], warns: null }, pos = [];
+  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else pos.push(a[i]); }
+  if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>]"); process.exit(2); }
+  const r = await gate(pos[0], { libs: o.lib, warns: o.warns });
+  console.log(r.text);
+  process.exit(r.pass ? 0 : 1);
+}
