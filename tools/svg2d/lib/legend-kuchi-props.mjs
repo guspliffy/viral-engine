@@ -36,8 +36,8 @@
 import * as LK from "./legend-kuchi-look.mjs";
 import { W, H, n, lerp, clamp, hash, mix, INK } from "./legend-kuchi-look.mjs";
 const M = LK.M;
-// the constant colours: LK.E if the look exports it, else the DESIGN-SETS section 2 values
-const E = new Proxy({}, { get: (_, k) => (LK.E && LK.E[k]) ?? ({ bulb: "#fff0c0", bulbPool: "#ffc070", tube: "#eaf6ff", tubePool: "#a8c8ff", pendant: "#ffe0a0", pendantPool: "#ffb050", afterglow: "#ff9a5a", window: "#ffc46b", doorGlow: "#bcd8ff", shadowGround: "#1a1730", shadowPaper: "#2a2440" })[k] });
+// the constant colours (LK.E: bulb bulbPool tube tubePool pendant pool afterglow window doorGlow shadowGround shadowPaper); pendantPool = LK.E.pool
+const E = { ...LK.E, pendantPool: LK.E.pool };
 let UID = 0;
 export const resetIds = () => { UID = 0; };
 const uid = (p) => `kq${p}${UID++}`;
