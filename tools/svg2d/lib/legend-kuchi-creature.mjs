@@ -32,9 +32,13 @@
 //        face 1 -> 3. Views |yaw| <= 45 (default 35 * dir).
 //   KC.tilt(her, t, { side -1, from 4, t0 })          frozen pose; head rolls 38 deg in 5 f (side -1 = top to screen left), creeps +4 over
 //        45 f; slow blink at 30 f; only the hair moves; face from -> 5; shears stay open.
-//   KC.kneelPick(her, t, { n 5, dir -1, down 0.5 })   0.5 s both knees down (trunk 55 deg, coat fans, hair on the ground, shears laid open
-//        by the knee), then 24 f per candy (pinch, lift to the eye, head tips 8 deg left / right, into the cupped far hand), 20 f freeze,
-//        head snaps up. Returns also candies: [{ where: "ground" | "pinch" | "cup", dx, dy (hh from the origin, ground ones) }],
+//   KC.kneelPick(her, t, { n 5, dir -1, down 0.5 })   0.5 s both knees down (rest: trunk 38 deg, head nod 25 = head centre over the knee
+//        front, coat fans, hair hangs in front of the trunk with its tips on the ground, shears laid open 1 hh in front of the knees),
+//        then 24 f per candy: trunk dips 38 -> 55 in 6 f, pinch 0.5 .. 0.8 hh in front of the knees, up by f 14, the candy held 0.45 hh
+//        in front of the nose at eye height to f 24 (head tips 8 deg left / right); it drops into the cupped far hand as the hand goes
+//        down for the next one. The last candy stays at her eye through the 20 f freeze; head snaps up. The cup hand (far, palm up, 1.9
+//        hh above the ground at rest) is held to the trunk and drawn over the hair. n 0 = the rest pose only (near hand over the cup,
+//        no snap). Returns also candies: [{ where: "ground" | "pinch" | "cup", dx, dy (hh from the origin, ground ones) }],
 //        pinchHand, cupHand, inCup, dur. Draw the candies yourself: ground at [x + dx * k, y - dy * k], the others through o.held.
 //   KC.snip(t)  -> shears open deg: 55 -> 0 in 3 f, closed 4 f, open again in 10 f (t < 0 or > 17 f: 55). KC.snips(t, [t0, ...]).
 //   KC.hemSwing(t) -> st.hem after a stop at t = 0.
@@ -50,12 +54,13 @@
 // Size (hh): H 7.8 (head centre 7.3, shoulder 6.4, hip 4.05, hem 1.1); head 0.78 wide (hair mass 0.9), face window 0.72 (curtain edges +-0.36 at the eye line, +-0.30 at the jaw), eye 0.20 x 0.09 (confused: round 0.20 x 0.17), mask 0.70 x 0.47;
 //   hair tips staggered 4.2 .. 3.7 above the floor standing (3.1 .. 3.6 below the head centre); side views: hair front edge 0.40 behind the face
 //   front, feet 0.15 apart fore and aft; shears 1.6 long (blades 0.95, bows 0.42 / 0.26); kneeling she is
-//   ~4.3 high and 4.4 long with the coat fan. Phone sizes: face-state shots k >= 550 (head 430 px, eye 110 px; at k 440 the eye is 88 px); shears act at k >= 138.
+//   ~3.7 high (head centre 3.2) and 4.6 long with the coat fan and the laid shears. Phone sizes: face-state shots k >= 550 (head 430 px, eye 110 px; at k 440 the eye is 88 px); shears act at k >= 138.
 // Held: the shears, by the bows (the grip sits between the bows, 0.44 behind the pivot); the hand is drawn over the bows.
 // Layers far to near: far arm (+ its shears), legs, o.under, back hair, coat skirt, collar band, neck, coat top, lapels, the far curtain of a turned head, head, face,
 //   mask, front hair + cap, near arm (+ its shears), o.over. Back views: the hair covers the head; the hand on the spine is on top.
 // The moves put their own arm layouts in the pose (pose.lay: the unmask arm by angles; pose.hands[S].short: an elbow that points at the
-//   camera is drawn with short bones, declared to armcheck as `fore`): pass the pose on as it is.
+//   camera is drawn with short bones, declared to armcheck as `fore`; pose.hands[S].fore: the cup arm's level forearm; pose.hands[S].front:
+//   that far hand and its o.held are drawn over the hair): pass the pose on as it is.
 // Gates (proof boards, --every 0.1): limbgate / armcheck / legcheck / facecheck are clean except speed (ARM_POP / LEG_POP on unmask 10 f,
 //   kneel 15 f, 24 f per candy: the DESIGN timings; slower with o.down) and FOOT_UP in the kneel (toe-tucked feet, under the coat pool).
 // Logs: arms, hands, legs, feet through folkFigure (stock limb code), one head (logHead, hair-mass width) per draw.
@@ -68,7 +73,7 @@ import { actor } from "./folklore/stock/actions.mjs";
 import { kneel as kitKneel } from "./kit/moves.mjs";
 import { torso, solve as kitSolve, mv, add } from "./kit/skeleton.mjs";
 import { INK, n, D2R, clamp, lerp, lerp2, uid, pathD, smoothD, shape, poly, line, ellipse, mitten, inkW, lineW, P2, sgn, headFrame, headLocal, toScreen,
-  earSvg, bodyFrame } from "./folklore/stock/draw.mjs";
+  earSvg, bodyFrame, drawMitten } from "./folklore/stock/draw.mjs";
 
 export const COL = { skin: "#f1d9c6", skinS: "#d9b9a6", nose: "#c9a08c", hair: "#15111c", hair2: "#1f1929", hairS: "#0d0a12", sheen: "#3d3560",
   iris: "#2a1a22", white: "#f6f1e7", lid: "#c98a8f", markC: "#3a1f2a", mask: "#f4f2ec", maskS: "#d6d0c4", weave: "#bdb6cc",
@@ -254,7 +259,7 @@ function strandList(ctx, st, floorY) {
     const w0 = grp === "c" ? 0.06 : 0.095, w1 = grp === "c" ? 0.1 : 0.125;
     if (grp === "b" || F.back) { x1 = (grp === "c" ? 0.43 : 0.4) * Math.sin(Yh + a1 * D2R) + shx * (grp === "b" ? 1 : 0.3); front = grp === "b" ? Math.cos(Yh + a1 * D2R) > -0.05 : false; }
     else if (M.prof) {   // profile: 6 lanes, 0.55 wide at the root; bent over they fan to 0.95 at the tips, 0.03 gaps in the lowest 0.8
-      x1 = F.f * (PROF_EDGE - LANE * (j + 0.5)); front = true; y0 = -0.2; lane = ease(clamp((ctx.pose.pitch ?? 0) / 75)); x2 = x1 + (x1 - F.f * (PROF_EDGE - 3 * LANE)) * 0.727 * lane;
+      x1 = F.f * (PROF_EDGE - LANE * (j + 0.5)); front = true; y0 = -0.2; lane = ease(clamp(((ctx.pose.pitch ?? 0) - 40) / 35)); x2 = x1 + (x1 - F.f * (PROF_EDGE - 3 * LANE)) * 0.727 * lane;
     }
     else {   // front, 3/4: from the face window edge (+-0.36 at the eye line, in to +-0.30 at the jaw, then straight down) out to the cap rim
       const xe = M.X(sd * WIN), cl = (xe - M.X(sd * WINJ)) * sd;
@@ -276,7 +281,7 @@ function strandList(ctx, st, floorY) {
         x = xb + sd * push - sd * edge.cl * ease((y - edge.y1) / ((edge.y2 - edge.y1) || 1)) + (F.x + x2f * k - (A[0] + sd * edge.off - sd * edge.cl)) * e * fan + sw;
       }
       const fy = floorY - (0.02 + 0.012 * (idx % 3)) * k;
-      if (y > fy) { x += dirG * (y - fy) * 0.9; y = fy - 0.004 * k * Math.sin(u * 20 + idx); }
+      if (y > fy) { x += (lane != null ? F.f * lerp(0.15, -0.6, j / 5) : dirG * 0.9) * (y - fy); y = fy - 0.004 * k * Math.sin(u * 20 + idx); }   // on the ground: the lanes' tips lie apart, fanned
       axis.push([x, y]);
     }
     const item = { axis, widths: ws ?? axis.map((_, i) => lerp(w0, w1, i / N) * k), alt: idx % 2, idx };
@@ -439,6 +444,17 @@ function shortArm(ctx, S, spec) {
   if (Array.isArray(H)) for (let i = H.length - 1; i >= 0; i--) if (H[i].owner === own) { Object.assign(H[i], { tip: m.tip, grip: m.grip }); break; }
 }
 
+// an arm whose forearm direction is set (the cupped hand of the kneel): spec { ang: deg, the forearm on screen from level, + = the elbow higher
+// than the wrist; f: forearm factor }. The elbow goes behind the wrist (away from her facing side), the upper arm takes what is left.
+function foreArm(ctx, S, spec) {
+  const { R, k, P } = ctx, sh = P2(R.P["shoulder" + S]), wr = P2(R.P["wrist" + S]), el0 = R.P["elbow" + S], fw = sgn(R.fwd?.[0] || Math.sin(R.Y * D2R) || 1), w = clamp(spec.w ?? 1);
+  const a = (spec.ang ?? 0) * D2R, L2 = P.fa * k * (spec.f ?? 0.6), el = lerp2(P2(el0), [wr[0] - fw * L2 * Math.cos(a), wr[1] - L2 * Math.sin(a)], w), L1 = Math.hypot(el[0] - sh[0], el[1] - sh[1]);
+  R.P["elbow" + S] = [el[0], el[1], el0[2]];
+  const own = `${ctx.owner}.${S}`, L = globalThis.__ARMLOG, H = globalThis.__HANDLOG, m = mitten(el, wr, P.hand * k, "open");
+  if (Array.isArray(L)) for (let i = L.length - 1; i >= 0; i--) if (L[i].owner === own) { Object.assign(L[i], { elbow: el, fore: +Math.min(L1 / (P.ua * k), Math.hypot(wr[0] - el[0], wr[1] - el[1]) / (P.fa * k), 0.998).toFixed(3) }); break; }
+  if (Array.isArray(H)) for (let i = H.length - 1; i >= 0; i--) if (H[i].owner === own) { Object.assign(H[i], { tip: m.tip, grip: m.grip }); break; }
+}
+
 // an arm laid out on screen by angles (the unmask): spec { w 0..1 from the solved arm, a1 upper arm from straight down (deg, + = away from
 // the body), a2 forearm from straight down (+ = toward the body, 180 = up), f1 / f2 bone factors at w 1, dip: forearm shortening mid-sweep
 // (it points at the camera while it passes the chest) }. Bones keep their ratio (0.78..1.3); the arm and hand log entries are rewritten.
@@ -464,19 +480,19 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   const F = headFrame(R, k, HEAD), B = bodyFrame(R, k, P), fold = pose.fold ?? {}, fs = faceState(st, pose), bw = clamp((pose.pitch ?? 0) / 60);
   F.nod = (pose.head?.nod ?? 0) * (1 - bw);
   const M = faceMap(F), ctx = { R, k, P, F, B, c, id: person.id, pose, e: {}, fold, owner: person.owner, at: at2, sp: {}, bw, M };
-  for (const S of ["L", "R"]) { if (fold[S]) _internal.foldArm(ctx, S, fold[S]); else if (pose.lay?.[S]) layArm(ctx, S, pose.lay[S]); else if (pose.hands?.[S]?.short) shortArm(ctx, S, pose.hands[S].short); }
+  for (const S of ["L", "R"]) { if (fold[S]) _internal.foldArm(ctx, S, fold[S]); else if (pose.lay?.[S]) layArm(ctx, S, pose.lay[S]); else if (pose.hands?.[S]?.fore) foreArm(ctx, S, pose.hands[S].fore); else if (pose.hands?.[S]?.short) shortArm(ctx, S, pose.hands[S].short); }
   const fit = { sleeve: { fill: "coat", shade: "coatS", to: 0.9 } }, legCtx = { ...ctx, c: { ...c, skin: c.stock, skinS: c.stockS } };
   const front = Math.abs(Math.sin(R.Y * D2R)) < 0.3, armP = (S) => R.parts.find((p) => p.name === "arm" + S);
   const isFar = (S) => !fold[S] && !pose.lay?.[S] && (front ? R.P["wrist" + S][2] < R.P.chest[2] - 0.2 : R.far(armP(S)));
   const footOf = (S) => R.parts.find((p) => p.name === "foot" + S), legOrder = R.parts.filter((p) => p.name.startsWith("leg")).map((p) => p.side);
-  const sh = st.shears ?? null, hands = {};
+  const sh = st.shears ?? null, hands = {}, overS = ["L", "R"].filter((S) => pose.hands?.[S]?.front && isFar(S));   // a far hand held out past the hair: drawn again over it
   const handOf = (S) => {
     const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), ang = Math.atan2(wr[1] - el[1], wr[0] - el[0]), hp = pose.hands?.[S]?.pose, L = P.hand * k * (hp === "grip" || hp === "hold" || hp === "pinch" ? 0.74 : 0.88);
     return (hands[S] = { wrist: wr, ang, k, grip: [wr[0] + Math.cos(ang) * 0.5 * L, wr[1] + Math.sin(ang) * 0.5 * L], tip: [wr[0] + Math.cos(ang) * L, wr[1] + Math.sin(ang) * L] });
   };
   const armSvg = (S) => {
     const h = handOf(S);
-    return (sh && sh.hand === S && !sh.laid ? shearsSvg(h.grip, sh.dir ?? 90, k, sh.open ?? 55, c) : "") + _internal.armSvg(ctx, S, fit) + cuffSvg(ctx, S) + (o.held?.[S] ? o.held[S](h) : "");
+    return (sh && sh.hand === S && !sh.laid ? shearsSvg(h.grip, sh.dir ?? 90, k, sh.open ?? 55, c) : "") + _internal.armSvg(ctx, S, fit) + cuffSvg(ctx, S) + (o.held?.[S] && !overS.includes(S) ? o.held[S](h) : "");
   };
   let svg = "";
   for (const S of ["L", "R"].filter(isFar).sort((a, b) => armP(a).depth - armP(b).depth)) svg += armSvg(S);
@@ -522,6 +538,7 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
     });
     svg += `<path d="${g}" fill="none" stroke="${c.sheen}" stroke-width="${n(Math.max(0.8, 0.01 * k))}" stroke-linecap="round" opacity="0.9"/>`;
   }
+  for (const S of overS) svg += drawMitten(mitten(P2(R.P["elbow" + S]), P2(R.P["wrist" + S]), P.hand * k, "open", (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1)), c.skin, c.skinS, k) + (o.held?.[S] ? o.held[S](hands[S]) : "");
   for (const S of ["L", "R"].filter((S) => !isFar(S))) svg += armSvg(S);
   svg += o.over ?? "";
   if (saved) LOGS.forEach((g, i) => { if (saved[i] !== undefined) globalThis[g] = saved[i]; });
@@ -623,34 +640,50 @@ export function tilt(person, t, o = {}) {
 export function kneelPick(person, t, o = {}) {
   const dir = o.dir ?? -1, yaw = o.yaw ?? 70 * dir, P = person.fig.P, cnt = o.n ?? 5, near = o.hand ?? nearS(yaw), far = otherS(near), kd = o.down ?? 0.5, per = 0.8;
   const sN = sdOf(near), sF = sdOf(far), end = kd + cnt * per, Y = yaw * D2R, scr = (g) => ({ dx: g[0] * Math.cos(Y) + g[2] * Math.sin(Y), dy: g[1] });
-  const ZS = [1.3, 0.85, 1.55, 1.05, 0.65, 1.4, 0.9];
+  const ZS = [0.7, 0.55, 0.8, 0.62, 0.5, 0.75, 0.58], REST = 38, DIP = 55, HL = P.hand * 0.74, KN = { t0: 0, dur: kd, dir: "down", knees: "both", near, lean: REST / 55 };
+  const kz = kitSolve(kitKneel(kd, KN, P), P).J["knee" + near][2] + 0.5 * P.legW;   // the knee front, kneeling (the ground spots do not move while she comes down)
+  const G = (j) => [sN * 0.16, 0.1, kz + ZS[j % ZS.length]], lay = [sN * 0.45, 0.0, kz + 1.2];   // candies 0.5 .. 0.8 hh in front of the knees, the shears' bows from 0.99
   const f = (tt) => {
-    const p = kitKneel(Math.max(0, tt), { t0: 0, dur: kd, dir: "down", knees: "both", near, lean: 1 }, P), v = ease(tt / kd);
-    const T = torso(p, P), J = kitSolve(p, P).J, shN = near === "L" ? T.sL : T.sR, shF = far === "L" ? T.sL : T.sR, reach = 0.965 * (P.ua + P.fa);
+    const i = Math.floor((tt - kd) / per), u = (tt - kd) / per - i, on = tt >= kd && tt < end;
+    const dip = on ? (u < 0.25 ? ease(u / 0.25) : u < 0.333 ? 1 : 1 - ease((u - 0.333) / 0.25)) : 0;   // 38 -> 55 in 6 f, the pinch, back to 38 by f 14
+    const p = kitKneel(Math.max(0, tt), KN, P), v = ease(tt / kd);
+    p.pitch = (p.pitch ?? 0) + (DIP - REST) * dip;
+    let nod = lerp(8, 25, v), ht = 0, hN, shears, inHand = -1, done = 0;
+    const look = !on ? (tt >= end && cnt > 0 ? 1 : 0) : u < 0.3 ? (i > 0 ? 1 - ease(u / 0.16) : 0) : ease((u - 0.42) / 0.16);
+    if (tt >= kd) nod = lerp(25, 6, look);
+    if (tt >= end && cnt > 0) nod = lerp(6, -26, ease((tt - end - 20 * F30) / (3 * F30)));
+    if (on) ht = (i % 2 ? -1 : 1) * 8 * ease((u - 0.62) / 0.1) * (1 - ease((u - 0.88) / 0.1));
+    p.head = { ...(p.head ?? {}), nod, tilt: ht, yaw: 0 }; p.cloth = { run: 0, kneel: v, sit: 0 };
+    const T = torso(p, P), shN = near === "L" ? T.sL : T.sR, shF = far === "L" ? T.sL : T.sR, reach = 0.965 * (P.ua + P.fa);
     const cap = (sh, q) => { const d = [q[0] - sh[0], q[1] - sh[1], q[2] - sh[2]], l = Math.hypot(...d); return l > reach ? [sh[0] + (d[0] * reach) / l, sh[1] + (d[1] * reach) / l, sh[2] + (d[2] * reach) / l] : q; };
-    const kz = J["knee" + near][2], G = (i) => [sN * 0.16, 0.1, kz + ZS[i % ZS.length]], Gw = (i) => cap(shN, add(G(i), [0, 0.5, -0.12]));
+    const Gw = (j) => cap(shN, add(G(j), [0, 0.42, -0.3])), layW = cap(shN, add(lay, [0, 0.5, -0.35]));
     const hangN = add(shN, [sN * 0.05, -reach, 0]), hangF = add(shF, [sF * 0.05, -reach, 0]);
-    const C = cap(shF, [sF * 0.12, Math.max(1.15, shF[1] - 1.35), shF[2] + 0.95]), H = cap(shN, add(C, [sN * 0.1 - sF * 0.12, 0.5, 0.05]));
-    const lay = [sN * 0.5, 0.0, kz + 0.12], layW = cap(shN, add(lay, [0, 0.5, -0.35])), eyeW = cap(shN, [sN * 0.1, T.head[1] - 0.5, T.head[2] + 1.1]);
-    let nod = lerp(8, 22, v), ht = 0, hy = 0, hN, pinch = false, shears;
-    const i = Math.floor((tt - kd) / per), u = (tt - kd) / per - i;
+    // the cup hand: palm up, at rest 1.9 hh above the ground and 0.45 in front of the coat front; it is held to the trunk (trunk frame), so it
+    // rides the dip: a hand that stayed put in the room would need the far elbow up over her back while the chest comes down on it
+    const C = add(T.root, mv(T.Rl, [sF * 0.2, 1.84, 0.4])), H = cap(shN, [sN * 0.2, C[1] + 0.55, C[2] + 0.35]);
+    // the candy at the eye: the fingertips 0.45 hh in front of the nose at eye height
+    const E = [sN * 0.08, T.head[1] + 0.055, T.head[2] + 0.45 + 0.45], el0 = add(shN, [sN * 0.3, -1.3, 0.6]), eD = [E[0] - el0[0], E[1] - el0[1], E[2] - el0[2]], eL = Math.hypot(...eD) || 1;
+    const eyeW = cap(shN, [E[0] - (eD[0] / eL) * HL, E[1] - (eD[1] / eL) * HL, E[2] - (eD[2] / eL) * HL]);
     if (tt < kd) { hN = lerp3(hangN, layW, ease(tt / kd)); shears = v < 0.85 ? { hand: near, dir: lerp(90, dir > 0 ? 20 : 160, v) } : null; }
+    else if (cnt === 0) hN = lerp3(layW, H, ease((tt - kd) / (8 * F30)));   // n 0: the rest pose, the near hand over the cup
     else if (tt < end) {
-      const from = i === 0 ? layW : H;
-      if (u < 0.25) hN = lerp3(from, Gw(i), ease(u / 0.25));
-      else if (u < 0.333) { hN = Gw(i); pinch = true; }
-      else if (u < 0.667) { hN = lerp3(Gw(i), eyeW, ease((u - 0.333) / 0.334)); pinch = true; }
-      else if (u < 0.79) { hN = eyeW; pinch = true; }
-      else { hN = lerp3(eyeW, H, ease((u - 0.79) / 0.19)); pinch = u < 0.97; }
-      const look = ease((u - 0.36) / 0.25) * (1 - ease((u - 0.82) / 0.15));
-      nod = lerp(22, 2, look); ht = (i % 2 ? -1 : 1) * 8 * ease((u - 0.6) / 0.1) * (1 - ease((u - 0.8) / 0.12));
-    } else { hN = H; const z = ease((tt - end - 20 * F30) / (3 * F30)); nod = lerp(22, -26, z); hy = 0; }
-    p.hands = { [near]: { at: hN, elbow: add(shN, [sN * 0.5, -1.4, -0.8]), pose: tt < kd && shears ? "grip" : pinch ? "pinch" : "open", ...(tt < kd && shears ? { holds: "shears" } : {}) },
-      [far]: { at: lerp3(hangF, C, v), elbow: add(shF, [sF * 0.5, -1.4, -0.9]), pose: "open" } };
-    p.head = { ...(p.head ?? {}), nod, tilt: ht, yaw: hy }; p.cloth = { run: 0, kneel: v, sit: 0 };
+      if (u < 0.25) {
+        const s = ease(u / 0.25), g = Gw(i);
+        if (i === 0) hN = lerp3(layW, g, s);
+        else {   // from the eye down past the cup (the candy drops in) and out to the next one
+          const V = add(C, [sN * 0.2 - sF * 0.2, 0.6, 0.45]); hN = [0, 1, 2].map((a) => (1 - s) * (1 - s) * eyeW[a] + 2 * s * (1 - s) * (2 * V[a] - (eyeW[a] + g[a]) / 2) + s * s * g[a]);
+          if (s < 0.5) inHand = i - 1;
+        }
+      } else if (u < 0.333) { hN = Gw(i); inHand = i; }
+      else if (u < 0.583) { hN = lerp3(Gw(i), eyeW, ease((u - 0.333) / 0.25)); inHand = i; }
+      else { hN = eyeW; inHand = i; }
+      done = inHand === i - 1 && i > 0 ? i - 1 : i;
+    } else { hN = eyeW; inHand = cnt - 1; done = cnt - 1; }   // the freeze: the last candy stays at her eye
+    const hold = tt < kd && shears;
+    p.hands = { [near]: { at: hN, elbow: add(shN, [sN * 0.4, -1.0, 1.2]), pose: hold ? "grip" : inHand >= 0 ? "pinch" : "open", ...(hold ? { holds: "shears" } : {}) },
+      [far]: { at: lerp3(hangF, C, v), elbow: add(shF, [sF * 0.9, -0.9, -1.0]), pose: "open", fore: { w: ease((v - 0.5) / 0.5), ang: (DIP - REST) * dip, f: 0.6 }, front: v > 0.9 } };
     const lz = scr(lay), stS = shears ? { ...shears, open: 55 } : { laid: [lz.dx, 0.06], dir: dir > 0 ? 8 : 172, open: 55 };
-    const done = tt >= end ? cnt : i + (u >= 0.97 ? 1 : 0);
-    const candies = Array.from({ length: cnt }, (_, j) => (j < done ? { where: "cup" } : tt >= kd && j === i && u >= 0.25 ? { where: "pinch" } : { where: "ground", ...scr(G(j)) }));
+    const candies = Array.from({ length: cnt }, (_, j) => (j < done ? { where: "cup" } : j === inHand ? { where: "pinch" } : { where: "ground", ...scr(G(j)) }));
     return { pose: p, yaw, st: { face: o.face ?? 3, shears: stS, blink: 0, sway: tt * 1.9 }, candies, pinchHand: near, cupHand: far, inCup: done, dur: end + 23 * F30 };
   };
   return lagged(P, f, t, yaw);
