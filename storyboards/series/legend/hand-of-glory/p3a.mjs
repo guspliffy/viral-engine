@@ -35,6 +35,7 @@ const gripOf = (P, pose, at, S) => { const q = P.def.pose ? P.def.pose(pose, at)
   const a = Math.atan2(wr[1] - el[1], wr[0] - el[0]), L = P.fig.P.hand * at.k * 0.74; return [wr[0] + Math.cos(a) * 0.5 * L, wr[1] + Math.sin(a) * 0.5 * L]; };
 
 // ------------------------------------------------------------------------------------------------ shot 25
+const JUG_DIR = -1;   // director item 3: the tongue runs from the mouth back over the Hand (the jug lies on its right base edge, mouth right of the flames)
 const K_GIRL = 330;   // girl screen k (head heights in px) in 25: big enough that her head is off frame right (R9)
 function draw25(t, x) {
   LK.mood(moodFor("25").th);
@@ -42,7 +43,7 @@ function draw25(t, x) {
   const d = E((t - 66.75) / 0.27), S0 = table(C, { t });
   resetIds(); stockReset();
   const S = table(C, { t, fire: 0.15, hand: 1 - d, blaze: 0.7 * (1 - d), dark: d, crack: 1, handAt: S0.A.contact,
-    jug: { angle: 100 * E((t - 66.55) / 0.2), spill: E((t - 66.70) / 0.3), dir: 1 } });
+    jug: { angle: 100 * E((t - 66.55) / 0.2), pivot: [S0.A.jug[0] + 6.2 * S0.A.s, S0.A.jug[1]], spill: E((t - 66.70) / 0.3), dir: JUG_DIR } });
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: t < 66.75 ? "blaze" : "hissOut", st: Math.max(0, t - 66.75), dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg25" });
   // the gloved arm in the crack: reach 1 -> 0.2 over 66.80-67.10, gone after 67.10
@@ -86,17 +87,22 @@ function draw26(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 26b
+const GUN_GRIP_X = 160;   // director fix 1: mitten x on the gun, 60 px inside the muzzle end (home px; the gun runs x 100..1185, axis y 496)
 function draw26b(t, x) {
   LK.mood(moodFor("26b").th);
-  const C = camBeats(t, [[71.30, { z: 1.0, x: 540, y: 900 }], [71.60, { z: 1.0, x: 540, y: 900 }], [72.60, { z: 1.3, x: 250, y: 760 }], [73.40, { z: 1.32, x: 250, y: 760 }]]);
+  const DY = -150;   // director fix 2: the scene sits 150 px lower on screen (camera y - 150 / z)
+  const C = camBeats(t, [[71.30, { z: 1.0, x: 540, y: 900 + DY }], [71.60, { z: 1.0, x: 540, y: 900 + DY }], [72.60, { z: 1.3, x: 250, y: 760 + DY / 1.3 }], [73.40, { z: 1.32, x: 250, y: 760 + DY / 1.32 }]]);
   resetIds(); stockReset();
   const S = HOUSE.chair(LK, C, { light: { dark: 1 } });
   const sw = F.seatW(), seat = S.A.seat, floorHome = [seat[0] - sw[0] * KH, seat[1] + sw[1] * KH];
-  const s = play(1.2, F_POINT), at = { ...place(C, floorHome, 1, KH), yaw: s.yaw, on: "floor" }, p = s.pose;
+  const s = play(1.2, F_POINT), p = s.pose;
   p.head = { ...p.head, nod: -4 };
   p.expr = { state: "stern" };
   p.hands = { ...p.hands, R: { ...(p.hands?.R ?? {}), pose: "grip" } };
-  logSurface({ id: "floor", a: [0, toScreen(C, [0, S.A.floor])[1]], b: [1080, toScreen(C, [0, S.A.floor])[1]] });
+  // fix 1: the stand-spot moves (he is already standing at the cut, no glide): shift the floor point so the held `point` mitten lands on the gun
+  const at0 = { ...place(C, floorHome, 1, KH), yaw: s.yaw, on: "floor" }, g0 = gripOf(father, p, at0, "R"), gt = toScreen(C, [GUN_GRIP_X, S.A.gun.y]);
+  const at = { ...at0, x: at0.x + gt[0] - g0[0], y: at0.y + gt[1] - g0[1] };
+  logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
   const h = probe(father, p, at).head; x.face(h[0], h[1], 60);
   return S.back + S.mid + drawStock(father, p, at) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(26);
 }
