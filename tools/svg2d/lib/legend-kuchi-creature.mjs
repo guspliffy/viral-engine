@@ -485,7 +485,10 @@ function shortArm(ctx, S, spec) {
 // than the wrist; f: forearm factor }. The elbow goes behind the wrist (away from her facing side), the upper arm takes what is left.
 function foreArm(ctx, S, spec) {
   const { R, k, P } = ctx, sh = P2(R.P["shoulder" + S]), wr = P2(R.P["wrist" + S]), el0 = R.P["elbow" + S], fw = sgn(R.fwd?.[0] || Math.sin(R.Y * D2R) || 1), w = clamp(spec.w ?? 1);
-  const a = (spec.ang ?? 0) * D2R, L2 = P.fa * k * (spec.f ?? 0.6), el = lerp2(P2(el0), [wr[0] - fw * L2 * Math.cos(a), wr[1] - L2 * Math.sin(a)], w), L1 = Math.hypot(el[0] - sh[0], el[1] - sh[1]);
+  const a = (spec.ang ?? 0) * D2R, at = (l) => [wr[0] - fw * l * Math.cos(a), wr[1] - l * Math.sin(a)];
+  let L2 = P.fa * k * (spec.f ?? 0.6);
+  for (let i = 0; i < 4; i++) { const e = at(L2), r = Math.hypot(e[0] - sh[0], e[1] - sh[1]) / L2; if (r > 1.25) L2 = Math.min(P.fa * k * 0.98, (L2 * r) / 1.2); else if (r < 0.82) L2 = Math.max(P.fa * k * 0.4, (L2 * r) / 0.9); else break; }   // the two bones keep a human ratio (armcheck 0.75-1.33)
+  const el = lerp2(P2(el0), at(L2), w), L1 = Math.hypot(el[0] - sh[0], el[1] - sh[1]);
   R.P["elbow" + S] = [el[0], el[1], el0[2]];
   const own = `${ctx.owner}.${S}`, L = globalThis.__ARMLOG, H = globalThis.__HANDLOG, m = mitten(el, wr, P.hand * k, "open");
   if (Array.isArray(L)) for (let i = L.length - 1; i >= 0; i--) if (L[i].owner === own) { Object.assign(L[i], { elbow: el, fore: +Math.min(L1 / (P.ua * k), Math.hypot(wr[0] - el[0], wr[1] - el[1]) / (P.fa * k), 0.998).toFixed(3) }); break; }
@@ -692,7 +695,7 @@ export function kneelPick(person, t, o = {}) {
     p.pitch = (p.pitch ?? 0) + (DIP - REST) * dip;
     let nod = lerp(8, 25, v), ht = 0, hN, shears, inHand = -1, done = 0;
     const look = !on ? (tt >= end && cnt > 0 ? 1 : 0) : u < 0.3 ? (i > 0 ? 1 - ease(u / 0.16) : 0) : ease((u - 0.42) / 0.16);
-    if (tt >= kd) nod = lerp(25, 6, look);
+    if (tt >= kd) nod = lerp(25, 6, look) - 18 * dip * (1 - look);   // dipping, she keeps her head up: the picking arm passes under the chin, not across the face
     if (tt >= end && cnt > 0) nod = lerp(6, -26, ease((tt - end - 20 * F30) / (3 * F30)));
     if (on) ht = (i % 2 ? -1 : 1) * 8 * ease((u - 0.62) / 0.1) * (1 - ease((u - 0.88) / 0.1));
     p.head = { ...(p.head ?? {}), nod, tilt: ht, yaw: 0 }; p.cloth = { run: 0, kneel: v, sit: 0 };
