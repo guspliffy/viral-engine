@@ -32,7 +32,7 @@ const SRC = {
   stair: ["#A27A4E", "#85633E", "#46362E"], stairT: ["#C49A68", "#A47E52", "#5E4A3A"], crack: ["#2A1E1A", "#1E1618", "#150F14"], plank: ["#7C6044", "#604A36", "#33292C"], plankT: ["#9A7A56", "#7C6046", "#44383A"],
   bone: ["#E6D6B4", "#D2BE98", "#A8A08C"], boneT: ["#B8A27E", "#9E8A6A", "#6E6660"], dresser: ["#7E5A3A", "#65472E", "#33282A"], dresserT: ["#A07A52", "#82603E", "#46383A"],
   plateW: ["#F0E6D2", "#DCCDB2", "#9C98A0"], plateB: ["#3E5E9A", "#34508A", "#263656"], jug: ["#2E5CB0", "#27509E", "#1C3468"], jugT: ["#5C86D0", "#4A72BE", "#2E4A84"], jugBand: ["#F2E6C8", "#E2D2B0", "#A8A2A0"],
-  shawl: ["#9C968C", "#858078", "#4E4C52"], quilt1: ["#A8543C", "#8E4632", "#4A2C30"], quilt2: ["#C8A060", "#A88448", "#56483E"], quilt3: ["#5E7A6A", "#4E6658", "#2E3A3A"],
+  shawl: ["#A8A49C", "#9A9690", "#4E4C52"], quilt1: ["#A8543C", "#8E4632", "#4A2C30"], quilt2: ["#C8A060", "#A88448", "#56483E"], quilt3: ["#5E7A6A", "#4E6658", "#2E3A3A"],
   iron: ["#3A3330", "#2C2624", "#18161A"], herb: ["#7E8A4E", "#64703E", "#363A2E"],
   flame: ["e", "#FFC870"], flameCore: ["e", "#FFF2C8"], ember: ["e", "#E0602A"], glowFire: ["e", "#FF9A48"], glowCandle: ["e", "#FFD08A"],
 };
@@ -96,7 +96,7 @@ function shape(pts, fill, tone, seed, o = {}) {
   return s;
 }
 const line = (pts, color, w, a = 1) => `<path d="${D(pts, false)}" fill="none" stroke="${color}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${a}"/>`;
-const inkW = (s) => clamp(s * 0.4, 1.1, 3.6);
+const inkW = (s) => clamp(s * 0.8, 2.4, 7);   // T-X12a item 8: silhouette ink 6-8 px close, 2.4+ far (people carry 6-10)
 const ellPts = (m, cx, cy, rx, ry, N = 14, seed = 1, amp = 0.05, rot = 0) => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, r = 1 + jit(seed + i * 3, amp), x = Math.cos(a) * rx * r, y = Math.sin(a) * ry * r; return m(cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)); });
 
 // ---- faces of solids: depth culling by the outward normal; shading from the fire; optional detail drawn inside the face
@@ -122,6 +122,7 @@ function drawFace(c, f, st) {
   const pts = f.p.map((p) => P2(c, p));
   let inn = "";
   if (f.d && f.O) inn = f.d(frame(c, f.O, f.ex, f.ey), f.W, f.Hh, { fill, tone, seed, s, key, t, st });
+  else if (f.O && WOOD.test(key ?? "")) inn = woodD(frame(c, f.O, f.ex, f.ey), f.W, f.Hh, { fill, tone, seed, s, key, t, st });
   return shape(pts, fill, tone, seed, { in: inn, amp: clamp(s * 0.22, 0.5, 2.4), ink: f.ink ?? inkW(s), np: f.np, pa: f.pa, line: f.line });
 }
 const drawFaces = (c, faces, st, sort = true) => {
@@ -137,6 +138,11 @@ export const grain = (count = 5, a = 0.35, k = 0.4) => (m, W, Hh, x) => {
     s += `<path d="M${m(u0, v).map(n)} Q${m((u0 + u1) / 2, v + w).map(n)} ${m(u1, v + w * 0.5).map(n)}" fill="none" stroke="${dark(x.fill, k)}" stroke-width="${n(Math.max(0.8, x.s * 0.35))}" stroke-linecap="round" opacity="${a}"/>`; }
   return s;
 };
+// T-X12a item 8: wood faces without their own detail get 3 grain strokes + 1 knot (seeded); knot = 2 rings + dark eye at (u, v) in cm
+const WOOD = /^(dresser|plank|beam|boards|stair)/;
+export const knot = (m, W, Hh, x) => { const u = W * (0.2 + 0.6 * hash(x.seed + 41)), v = Hh * (0.25 + 0.5 * hash(x.seed + 43)), r = Math.max(1.6, Math.min(W, Hh) * 0.06), a = m(u, v), b = m(u + r, v), rr = Math.max(1.6, Math.hypot(b[0] - a[0], b[1] - a[1]));
+  return `<ellipse cx="${n(a[0])}" cy="${n(a[1])}" rx="${n(rr * 1.9)}" ry="${n(rr * 1.2)}" fill="none" stroke="${dark(x.fill, 0.4)}" stroke-width="${n(Math.max(1, x.s * 0.3))}" opacity="0.5"/><ellipse cx="${n(a[0])}" cy="${n(a[1])}" rx="${n(rr)}" ry="${n(rr * 0.65)}" fill="${dark(x.fill, 0.5)}" opacity="0.7"/>`; };
+const woodD = (m, W, Hh, x) => grain(3, 0.42, 0.45)(m, W, Hh, x) + (Math.min(W, Hh) > 8 ? knot(m, W, Hh, x) : "");
 // planks across a face: `rows` boards stacked (horizontal) or `cols` boards side by side; joints dark, grain + nail heads
 const planks = (rows, cols = 0, nails = true, g = 4) => (m, W, Hh, x) => {
   let s = "", N = rows || cols;
@@ -144,10 +150,12 @@ const planks = (rows, cols = 0, nails = true, g = 4) => (m, W, Hh, x) => {
     const a = i / N, b = (i + 1) / N, sub = (u0, u1, v0, v1) => [m(u0, v0), m(u1, v0), m(u1, v1), m(u0, v1)];
     const q = rows ? sub(0, W, Hh * a, Hh * b) : sub(W * a, W * b, 0, Hh), tone = mix(x.fill, i % 2 ? col("plankT") : col("crack"), 0.12 + 0.1 * hash(x.seed + i));
     s += `<path d="${D(q)}" fill="${tone}" opacity="0.55"/>`;
-    s += `<path d="${D(rows ? [m(0, Hh * a), m(W, Hh * a)] : [m(W * a, 0), m(W * a, Hh)], false)}" stroke="${col("crack")}" stroke-width="${n(Math.max(1, x.s * 0.45))}" opacity="0.8" fill="none"/>`;
+    s += `<path d="${D(rows ? [m(0, Hh * a), m(W, Hh * a)] : [m(W * a, 0), m(W * a, Hh)], false)}" stroke="${col("crack")}" stroke-width="${n(clamp(x.s * 0.9, 2, 4))}" opacity="0.85" fill="none"/>`;
+    { const m2 = rows ? (u, v) => m(u, Hh * a + v) : (u, v) => m(W * a + u, v), w2 = rows ? W : W / N, h2 = rows ? Hh / N : Hh, x2 = { ...x, seed: x.seed + i * 13 };   // 3 grain strokes + 1 knot per plank
+      s += grain(3, 0.42, 0.45)(m2, w2, h2, x2) + (Math.min(w2, h2) > 5 ? knot(m2, w2, h2, x2) : ""); }
     if (nails) for (const e of [0.05, 0.95]) { const p = rows ? m(W * e, Hh * (a + b) / 2) : m(W * (a + b) / 2, Hh * (0.08 + 0.84 * (e > 0.5 ? 1 : 0))); s += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(Math.max(1, x.s * 0.55))}" fill="${col("crack")}" opacity="0.75"/>`; }
   }
-  return s + grain(g * N, 0.3)(m, W, Hh, x);
+  return s;
 };
 // rubble courses: irregular stones in rows, soot(u, v) 0..1 darkens them
 function stones(m, W, Hh, x, soot = () => 0.2, rowH = 15) {

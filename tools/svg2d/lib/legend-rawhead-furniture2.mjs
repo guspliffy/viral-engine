@@ -56,7 +56,7 @@ const vis = (c, pts) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (con
 const nearClip = (c, pts) => { const out = []; pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], da = c.depth(a) - 12, db = c.depth(b) - 12; if (da >= 0) out.push(a); if ((da >= 0) !== (db >= 0)) out.push(add3(a, mul3(sub3(b, a), da / (da - db)))); }); return out; };
 const warm = (st) => ({ amb: 0.12, lit: 1, ...st });
 const line = (pts, color, w, a = 1) => `<path d="${D(pts, false)}" fill="none" stroke="${color}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${a}"/>`;
-const inkW = (s) => clamp(s * 0.4, 1.1, 3.6);
+const inkW = (s) => clamp(s * 0.8, 2.4, 7);   // T-X12a item 8
 const ellPts = (m, cx, cy, rx, ry, N = 12, seed = 1, amp = 0.05) => Array.from({ length: N }, (_, i) => { const a = i / N * Math.PI * 2, r = 1 + jit(seed + i * 3, amp); return m(cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r); });
 
 // ---- light + colour (local copies of furniture.mjs lightT / tint / dark)
@@ -97,11 +97,15 @@ const grain = (count = 3, a = 0.3, k = 0.4) => (m, W, Hh, x) => {
     s += `<path d="M${m(u0, v).map(n)} Q${m((u0 + u1) / 2, v + w).map(n)} ${m(u1, v + w * 0.5).map(n)}" fill="none" stroke="${dark(x.fill, k)}" stroke-width="${n(Math.max(0.8, x.s * 0.35))}" stroke-linecap="round" opacity="${a}"/>`; }
   return s;
 };
+const WOOD = /^(plank|beam|boards|stair|dresser|wood)/;
+const knot = (m, W, Hh, x) => { const u = W * (0.2 + 0.6 * hash(x.seed + 41)), v = Hh * (0.25 + 0.5 * hash(x.seed + 43)), r = Math.max(1.6, Math.min(W, Hh) * 0.06), a = m(u, v), b = m(u + r, v), rr = Math.max(1.6, Math.hypot(b[0] - a[0], b[1] - a[1]));
+  return `<ellipse cx="${n(a[0])}" cy="${n(a[1])}" rx="${n(rr * 1.9)}" ry="${n(rr * 1.2)}" fill="none" stroke="${dark(x.fill, 0.4)}" stroke-width="${n(Math.max(1, x.s * 0.3))}" opacity="0.5"/><ellipse cx="${n(a[0])}" cy="${n(a[1])}" rx="${n(rr)}" ry="${n(rr * 0.65)}" fill="${dark(x.fill, 0.5)}" opacity="0.7"/>`; };
+const woodD = (m, W, Hh, x) => grain(3, 0.42, 0.45)(m, W, Hh, x) + (Math.min(W, Hh) > 8 ? knot(m, W, Hh, x) : "");
 const faceSvg = (c, f, st) => {
   const toC = sub3(camPos(c), f.fc); if (!f.both && dot3(f.n, toC) <= 0) return "";
   const t = f.t ?? lightT(st, f.fc, f.n), fill0 = f.keyT ? mix(col(f.key), col(f.keyT), t) : tint(f.key, t), fill = f.dk ? dark(fill0, f.dk) : fill0, s = c.project(f.fc).s;
   const seed = (f.seed ?? 1) * 17 + Math.round(f.fc[0] + f.fc[1] * 3 + f.fc[2] * 7), tone = dark(fill, 0.28);
-  const pc = nearClip(c, f.p), inn = f.d && f.O && pc.length === f.p.length ? f.d(frame(c, f.O, f.ex, f.ey), f.W, f.Hh, { fill, tone, seed, s, key: f.key, t, st }) : "";
+  const pc = nearClip(c, f.p), ctx = { fill, tone, seed, s, key: f.key, t, st }, inn = f.O && pc.length === f.p.length ? (f.d ? f.d(frame(c, f.O, f.ex, f.ey), f.W, f.Hh, ctx) : WOOD.test(f.key ?? "") ? woodD(frame(c, f.O, f.ex, f.ey), f.W, f.Hh, ctx) : "") : "";
   return shape(pc.map((p) => P2(c, p)), fill, tone, seed, { in: inn, amp: clamp(s * 0.22, 0.5, 2.4), ink: inkW(s), np: f.np });
 };
 const faceItems = (c, faces, st) => faces.filter((f) => (f.both || dot3(f.n, sub3(camPos(c), f.fc)) > 0) && nearClip(c, f.p).length > 2 && vis(c, nearClip(c, f.p))).map((f) => ({ z: c.project(f.fc).z, svg: faceSvg(c, f, st) }));
@@ -110,28 +114,53 @@ const paint = (items) => items.sort((a, b) => b.z - a.z).map((i) => i.svg).join(
 // =========================================================================================================================================
 // CLOTH: a grid G[i][k] of 3D points (rows i along the length, k across) drawn as lit quads, ink on the border, knotted fringe on chosen edges
 // =========================================================================================================================================
+// T-X12a item 10: soft knitted wool, NOT a grid. Each length-wise strip of the grid is one painted item: smooth fill (no per-quad noise), hand-cut tone patches
+// (o.patches = [[a, b, ra, rb, "lit"|"shade"], ...] in 0..1 of the grid), 5 rows of V stitches 2.4 cm in a darker wool, 14 fringe strokes (3 cm, 6 px) per fringe edge, swelling ink on the border.
+const SHAWL_ROWS = 5, STITCH = 2.4, FRINGE_N = 14, FRINGE_CM = 3;
+const bil = (G, a, b) => { const NI = G.length - 1, NK = G[0].length - 1; a = clamp(a, 0, NI); b = clamp(b, 0, NK); const i = Math.min(NI - 1, Math.floor(a)), k = Math.min(NK - 1, Math.floor(b)), fa = a - i, fb = b - k;
+  return add3(add3(mul3(G[i][k], (1 - fa) * (1 - fb)), mul3(G[i][k + 1], (1 - fa) * fb)), add3(mul3(G[i + 1][k], fa * (1 - fb)), mul3(G[i + 1][k + 1], fa * fb))); };
 function clothItems(c, st, G, key, seed, o = {}) {
   const items = [], NI = G.length - 1, NK = G[0].length - 1, fr = o.fringe ?? [], L = st.light ?? FIRE_AT, ink = col("ink");
-  for (let i = 0; i < NI; i++) for (let k = 0; k < NK; k++) {
-    const q = [G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]], fc = mid3(q); if (!vis(c, q)) continue;
-    let nn = crs(sub3(q[1], q[0]), sub3(q[3], q[0])); nn = unit3(nn); if (dot3(nn, sub3(L, fc)) < 0) nn = mul3(nn, -1);
-    const t = clamp(lightT(st, fc, nn) + Math.sin(k * 1.9 + seed) * 0.05, 0, 1), fill = mix(tint(key, t), o.wear ?? col("soot"), 0.06 + 0.08 * hash(seed + i * 5 + k * 11));
-    const pp = q.map((p) => P2(c, p)), s = c.project(fc).s;
-    let svg = `<path d="${D(pp)}" fill="${fill}" stroke="${fill}" stroke-width="1.6" stroke-linejoin="round"/>`;
-    if (hash(seed + k * 17) < 0.4) svg += line([P2(c, mid3([q[0], q[3]])), P2(c, mid3([q[1], q[2]]))], dark(fill, 0.35), Math.max(0.8, s * 0.35), 0.3);   // a woven fold line
-    const edge = (a, b, nm, outv) => {
-      svg += line([P2(c, a), P2(c, b)], ink, inkW(s) * 0.9, 0.85);
-      if (fr.includes(nm)) for (let f = 0; f < 3; f++) {
-        const u = (f + 0.5) / 3, p = add3(mul3(a, 1 - u), mul3(b, u)), d = mul3(unit3(add3(mul3(outv, 0.5), [0, 0, -0.9])), 6 + jit(seed + f + i * 3 + k * 5, 1)), e = add3(p, d);
-        svg += line([P2(c, p), P2(c, e)], dark(fill, 0.3), Math.max(0.9, s * 0.45), 0.9) + `<circle cx="${n(P2(c, e)[0])}" cy="${n(P2(c, e)[1])}" r="${n(Math.max(0.9, s * 0.6))}" fill="${dark(fill, 0.35)}"/>`;
+  const lenA = len3(sub3(G[NI][NK >> 1], G[0][NK >> 1])) / NI, lenB = len3(sub3(G[NI >> 1][NK], G[NI >> 1][0])) / NK;
+  const fillAt = (i, k) => { const q = [G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]], fc = mid3(q); let nn = unit3(crs(sub3(q[1], q[0]), sub3(q[3], q[0]))); if (dot3(nn, sub3(L, fc)) < 0) nn = mul3(nn, -1); return tint(key, clamp(lightT(st, fc, nn), 0, 1)); };
+  const outDir = (nm) => { const lat = unit3(sub3(G[NI >> 1][NK], G[NI >> 1][0])), alo = unit3(sub3(G[NI][NK >> 1], G[NI - 1][NK >> 1])); return nm === "k0" ? mul3(lat, -1) : nm === "k1" ? lat : nm === "i0" ? mul3(alo, -1) : alo; };
+  const edgePt = (nm, u) => nm === "k0" ? bil(G, u * NI, 0) : nm === "k1" ? bil(G, u * NI, NK) : nm === "i0" ? bil(G, 0, u * NK) : bil(G, NI, u * NK);
+  for (let i = 0; i < NI; i++) {
+    const quads = [], fills = [];
+    for (let k = 0; k < NK; k++) { const q = [G[i][k], G[i][k + 1], G[i + 1][k + 1], G[i + 1][k]]; if (!vis(c, q)) continue; quads.push({ q, k }); fills[k] = fillAt(i, k); }
+    if (!quads.length) continue;
+    const fc0 = mid3(quads.flatMap((x) => x.q)), s = c.project(fc0).s, mfill = fills[quads[quads.length >> 1].k];
+    const ext = (q) => { const m = q.map((p) => P2(c, p)), cx = (m[0][0] + m[1][0] + m[2][0] + m[3][0]) / 4, cy = (m[0][1] + m[1][1] + m[2][1] + m[3][1]) / 4; return m.map(([x, y]) => [cx + (x - cx) * 1.06, cy + (y - cy) * 1.06]); };
+    const cid = uid("w"); let svg = `<clipPath id="${cid}">${quads.map((x) => `<path d="${D(ext(x.q))}"/>`).join("")}</clipPath>`;
+    for (const x of quads) svg += `<path d="${D(ext(x.q))}" fill="${fills[x.k]}"/>`;
+    svg += `<g clip-path="url(#${cid})">`;
+    for (const [pa, pb, ra, rb, kind] of o.patches ?? []) {
+      const pts = Array.from({ length: 12 }, (_, j) => { const an = j / 12 * Math.PI * 2, rr = 1 + jit(seed + j * 7 + Math.round(pa * 50), 0.16); return P2(c, bil(G, (pa + Math.cos(an) * ra * rr) * NI, (pb + Math.sin(an) * rb * rr) * NK)); });
+      svg += `<path d="${LK.smoothPath(pts, true, 0.5)}" fill="${kind === "lit" ? mix(mfill, "#E8E0D0", 0.3) : mix(mfill, col("crack"), 0.24)}"/>`;
+    }
+    const sw = clamp(s * 0.45, 1.2, 3.2), sc = mix(mfill, ink, 0.22);
+    for (let r = 0; r < SHAWL_ROWS; r++) {
+      const a = NI * (0.1 + 0.8 * r / (SHAWL_ROWS - 1)); if (Math.min(NI - 1, Math.floor(a)) !== i) continue;
+      const cnt = Math.max(3, Math.floor(lenB * NK / STITCH)), dA = STITCH / 2 / lenA, dB = STITCH * 0.42 / lenB;
+      for (let j = 0; j < cnt; j++) {
+        const b = NK * (j + 0.5 + (r % 2) * 0.5) / (cnt + 0.5), P = [bil(G, a - dA, b - dB), bil(G, a + dA * 0.7, b), bil(G, a - dA, b + dB)];
+        if (!vis(c, P)) continue;
+        svg += line(P.map((p) => P2(c, p)), sc, sw, 0.9);
       }
-    };
-    const lat = unit3(sub3(G[i][NK], G[i][0])), alo = unit3(sub3(G[i + 1][0], G[i][0]));
-    if (k === 0) edge(q[0], q[3], "k0", mul3(lat, -1));
-    if (k === NK - 1) edge(q[1], q[2], "k1", lat);
-    if (i === 0) edge(q[0], q[1], "i0", mul3(alo, -1));
-    if (i === NI - 1) edge(q[3], q[2], "i1", alo);
-    items.push({ z: c.project(fc).z, svg });
+    }
+    for (const nm of fr) {
+      const horiz = nm === "i0" || nm === "i1", N = horiz ? NK : NI;
+      for (let f = 0; f < FRINGE_N; f++) {
+        const u = (f + 0.5 + jit(seed + f * 3, 0.2)) / FRINGE_N, a = horiz ? (nm === "i0" ? 0 : NI - 1) : Math.min(NI - 1, Math.floor(u * NI)); if (a !== i) continue;
+        const p = edgePt(nm, u), d = mul3(unit3(add3(mul3(outDir(nm), 0.5), [0, 0, -0.9])), FRINGE_CM * (0.85 + 0.3 * hash(seed + f * 5))), e = add3(p, d);
+        if (!vis(c, [p, e])) continue;
+        svg += line([P2(c, p), P2(c, add3(p, mul3(d, 0.5))), P2(c, e)], dark(mfill, 0.28), clamp(s * 0.5, 2.5, 6));
+      }
+    }
+    svg += `</g>`;
+    const edge = (aa, bb) => { svg += line([P2(c, aa), P2(c, bb)], ink, inkW(s) * 0.9, 0.85); };
+    for (const x of quads) { const q = x.q; if (x.k === 0) edge(q[0], q[3]); if (x.k === NK - 1) edge(q[1], q[2]); if (i === 0) edge(q[0], q[1]); if (i === NI - 1) edge(q[3], q[2]); }
+    items.push({ z: c.project(fc0).z, svg });
   }
   return items;
 }
@@ -179,7 +208,7 @@ function shawlOnChair(c, st, T) {
     const v = -hw + 2 * hw * k / 6, drop = Math.max(0, Math.abs(v) - 21) * 0.75, fold = Math.sin(k * 1.9 + i * 0.8) * (h < 98 ? 1.1 : 0.4), u = (h > 99 ? bu(98) : bu(Math.min(h, 98))) + du + fold + (h < 98 && h > 60 ? 0 : 0);
     return T(u, v, h - (h < 99 ? drop * (0.3 + 0.7 * (h > 85 ? 1 : 0.5)) : drop));
   }));
-  return clothItems(c, st, G, "shawl", 7, { fringe: ["k0", "k1", "i1"] });
+  return clothItems(c, st, G, "shawl", 7, { fringe: ["k0", "k1", "i1"], patches: [[0.2, 0.3, 0.2, 0.2, "lit"], [0.7, 0.68, 0.22, 0.2, "shade"]] });
 }
 
 // =========================================================================================================================================
@@ -195,7 +224,7 @@ export function shawlStairs(c, st = {}) {
     G.push(xs.map((x, k) => [lerp(x, 299, ex) + jit(j * 7 + k, 0.4), 82.4 + 6.5 * Math.sin(Math.PI * Math.min(1, r * 1.05)) * (1 - 0.35 * r) + 1.2 * Math.sin(k * 2.1 + j) - (r === 1 ? 0 : 0), lerp(hb(x), 40 + 55 * k / K, eh) - 2.2 * Math.sin(Math.PI * r) * Math.sin(k * 1.3)]));
   }
   G[G.length - 1] = G[G.length - 1].map((p, k) => [299, 86, 95 - 55 * k / K]);
-  const items = clothItems(c, st, G, "shawl", 11, { fringe: ["k0", "k1"] }), s = c.project([299, 86, 70]).s;
+  const items = clothItems(c, st, G, "shawl", 11, { fringe: ["k0", "k1"], patches: [[0.3, 0.3, 0.14, 0.22, "shade"], [0.55, 0.65, 0.14, 0.2, "lit"], [0.82, 0.4, 0.12, 0.25, "shade"]] }), s = c.project([299, 86, 70]).s;
   items.push({ z: c.project([299, 86, 70]).z - 5, svg: line([P2(c, [299, 86.2, 38]), P2(c, [299, 86.2, 97])], col("crack"), Math.max(1.4, s * 1.1), 0.9) });
   return paint(items);
 }
