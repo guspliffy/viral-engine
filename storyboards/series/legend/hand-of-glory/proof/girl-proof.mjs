@@ -113,10 +113,10 @@ if (process.argv[1]?.endsWith("girl-proof.mjs")) {
   }
   // action strips: 8 frames each at k 120, two actions per sheet
   const strip = (a, n) => {
-    const clip = A[a](), cw = 150, ch = 760; let g = "";
+    const clip = A[a](), cw = 190, k = 100, ch = 5.4 * k + 80; let g = "";
     for (let i = 0; i < n; i++) {
-      const u = (i / (n - 1)) * clip.dur, s = play(u, clip), x = 75 + i * cw, k = 120;
-      g += `<svg x="${i * cw}" y="0" width="${cw}" height="${ch}" viewBox="${x - cw / 2} ${FLOOR - 5.8 * k} ${cw} ${ch}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/><rect x="-99999" y="${FLOOR}" width="199999" height="999" fill="#3a2a30"/>${(a === "sit" ? stoolAt(x, k) : "")}${drawStock(girl, s.pose, { x: x + s.x * k, y: FLOOR, k, yaw: s.yaw, on: "floor" })}</svg>`;
+      const u = (i / (n - 1)) * clip.dur, s = play(u, clip), x = 540 + s.x * k;
+      g += `<svg x="${i * cw}" y="0" width="${cw}" height="${ch}" viewBox="${x - cw / 2} ${FLOOR - 5.4 * k - 10} ${cw} ${ch}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/><rect x="-99999" y="${FLOOR}" width="199999" height="999" fill="#3a2a30"/>${(a === "sit" ? stoolAt(540, k) : "")}${drawStock(girl, s.pose, { x, y: FLOOR, k, yaw: s.yaw, on: "floor" })}</svg>`;
     }
     return { g, w: n * cw, h: ch };
   };

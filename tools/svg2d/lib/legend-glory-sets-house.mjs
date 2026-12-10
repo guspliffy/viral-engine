@@ -85,7 +85,7 @@ function barShape(seed, shade) {
   if (shade) return body;
   const band = (x, w) => R(x, -29, w, 58, g("iron"), M.under, seed + 3, { wob: 0.8, ink: 1 }) + circ(x + w / 2, -14, 3.2, mix(g("iron"), "#fff", 0.3)) + circ(x + w / 2, 14, 3.2, mix(g("iron"), "#fff", 0.3));
   const grain = Array.from({ length: 7 }, (_, i) => ln(-20 + hash(sd(seed + i)) * 40 + i * 98, -12 + hash(sd(seed + i + 9)) * 24, 40 + i * 98 + hash(sd(seed + i + 3)) * 60, -12 + hash(sd(seed + i + 9)) * 24 + 2, M.woodT, 2.2, 0.55)).join("");
-  const knob = circ(175, 0, 27, M.wood) + circ(175, 0, 27, "none") + `<circle cx="175" cy="0" r="27" fill="${M.wood}" stroke="${M.ink ?? "#15152B"}" stroke-width="2"/>` + circ(184, 8, 19, M.woodT, 0.5) + circ(168, -8, 9, mix(M.wood, "#fff", 0.3), 0.7);
+  const knob = `<circle cx="175" cy="0" r="27" fill="${M.wood}" stroke="${M.ink ?? "#15152B"}" stroke-width="2"/>` + circ(184, 8, 19, M.woodT, 0.5) + circ(168, -8, 9, mix(M.wood, "#fff", 0.3), 0.7);
   return body + grain + band(2, 46) + band(BAR_L - 150, 40) + band(BAR_L - 52, 34) + knob;
 }
 function door(LK, C, o = {}) {
@@ -106,8 +106,11 @@ function door(LK, C, o = {}) {
   for (const yy of [1738, 1796, 1868]) back += ln(-700, yy, 1800, yy + 2, M.floorT, 5, 0.8);
   for (let r = 0; r < 3; r++) for (let i = 0; i < 12; i++) { const x = -640 + i * 200 + (r % 2) * 100 + hash(sd(r * 20 + i)) * 24; back += ln(x, [1700, 1738, 1796][r], x - 14 + r * 6, [1738, 1796, 1868][r], M.floorT, 4, 0.8); }
   // herb bunches on the beam (two), horseshoe, lantern + hook
-  const herb = (x, s) => { let h = ln(x, 138, x, 168, M.woodT, 3); for (let i = 0; i < 9; i++) h += `<path d="M${n(x)},${n(168)} q${n((hash(sd(s + i)) - 0.5) * 70)},${n(40 + hash(sd(s + i + 3)) * 70)} ${n((hash(sd(s + i)) - 0.5) * 100)},${n(100 + hash(sd(s + i + 5)) * 100)}" stroke="${i % 3 ? M.cloth4 : M.cloth4T}" stroke-width="${n(9 + hash(sd(s + i)) * 6)}" stroke-linecap="round" fill="none"/>`; return h; };
-  back += herb(360, 20) + herb(730, 60);
+  const herb = (x, s) => {   // dried herb bunch: tied neck, ragged drooping stems in 3 dry colours, a few seed heads (not a tree: no apex up)
+    let h = ln(x, 138, x, 170, M.woodT, 3) + R(x - 11, 166, 22, 12, M.woodT, M.under, s + 1, { wob: 0.6 });
+    for (let i = 0; i < 12; i++) { const a = (hash(sd(s + i)) - 0.5) * 1.5, L = 90 + hash(sd(s + i + 3)) * 90, c = [M.thatch, M.cloth4, M.sheetT, M.thatchT][i % 4]; h += `<path d="M${n(x)},${n(176)} q${n(Math.sin(a) * L * 0.5)},${n(L * 0.5)} ${n(Math.sin(a) * L * 0.9)},${n(L)}" stroke="${c}" stroke-width="${n(7 + hash(sd(s + i + 5)) * 6)}" stroke-linecap="round" fill="none"/>` + circ(x + Math.sin(a) * L * 0.9, 176 + L, 6 + hash(sd(s + i + 7)) * 4, i % 3 ? M.pillow : M.thatchT, 0.9); }
+    return h;
+  };
   const shoe = `<path d="M-38,0 C-48,-50 -22,-92 0,-96 C22,-92 48,-50 38,0 L22,0 C28,-44 12,-70 0,-72 C-12,-70 -28,-44 -22,0 Z" fill="${g("iron")}" stroke="${I}" stroke-width="2"/>` + [-30, -36, -33, 30, 36, 33].map((x, i) => circ(x * 0.97, -12 - (i % 3) * 22, 3, mix(g("iron"), "#fff", 0.35))).join("");
   back += `<g transform="translate(540,300) scale(1.25)">${shoe}</g>`;
   // lantern, unlit (60,520): hook bracket, ring, horn cage
@@ -145,30 +148,25 @@ function door(LK, C, o = {}) {
     const p = Lp(1.0, v); leaf += R(p[0] - 6, p[1] - 30, 24, 60, g("iron"), M.under, 64, { wob: 0.5 });
   }
   { const a = Lp(0.09, 0.595), b = Lp(0.33, 0.6), c = Lp(0.21, 0.645); leaf += flat(rp(a[0] - 4, a[1] - 15, b[0] - a[0] + 8, 28), g("iron"), M.under, 65, { wob: 0.6 }) + circ(b[0] - 20, b[1] - 1, 7, mix(g("iron"), "#fff", 0.3)) + R(c[0] - 15, c[1], 30, 40, g("iron"), M.under, 66, { wob: 0.5 }) + R(a[0] - 16, a[1] - 30, 28, 70, g("iron"), M.under, 67, { wob: 0.5 }); }
-  const doorway = open > 0.01 ? opening + jamb + lintel + sill : jamb + lintel + sill;
-  mid += (open > 0.01 ? "" : "") + (open > 0.01 ? "" : "");
   // door shadow on the wall edge + the bar's hardware: pivot cleat + staple (left), hook cleat + cup (right)
   const cleat = (x, s) => R(x, 922, 76, 128, M.wood, M.woodT, s, { wob: 1.2, dabs: 8, dl: 60, dw: 3 });
   const cleats = cleat(138, 70) + cleat(876, 71);
   const cup = (x) => `<path d="M${x - 34},${HOOK[1] - 12} L${x - 34},${HOOK[1] + 40} Q${x},${HOOK[1] + 64} ${x + 34},${HOOK[1] + 40} L${x + 34},${HOOK[1] - 12} L${x + 20},${HOOK[1] - 12} L${x + 18},${HOOK[1] + 28} Q${x},${HOOK[1] + 42} ${x - 18},${HOOK[1] + 28} L${x - 20},${HOOK[1] - 12} Z" fill="${g("iron")}" stroke="${I}" stroke-width="2"/>` + circ(x - 27, HOOK[1] - 4, 3.6, mix(g("iron"), "#fff", 0.35)) + circ(x + 27, HOOK[1] - 4, 3.6, mix(g("iron"), "#fff", 0.35));
   const barSvg = (shade) => `<g transform="translate(${n(PIV[0])},${n(PIV[1] - (bp.deg < 4 ? (o.jump ?? 0) : 0))}) rotate(${n(-bp.deg)})">${barShape(80, shade)}</g>`;
-  const dir = hash(sd(1)) > 2 ? 1 : -1;
   const barShadow = `<g transform="translate(-26,20)" opacity="0.38">${barSvg(true).replace(/fill="#000"/g, `fill="${M.under}"`)}</g>`;
   const staple = `<path d="M${PIV[0] - 26},${PIV[1] - 36} L${PIV[0] - 26},${PIV[1] + 36} L${PIV[0] + 26},${PIV[1] + 36} L${PIV[0] + 26},${PIV[1] - 36}" fill="none" stroke="${g("iron")}" stroke-width="12" stroke-linejoin="round"/>` + circ(PIV[0], PIV[1], 9, mix(g("iron"), "#fff", 0.3));
   const hookFront = `<path d="M${HOOK[0] - 36},${HOOK[1] + 8} Q${HOOK[0]},${HOOK[1] + 70} ${HOOK[0] + 36},${HOOK[1] + 8} L${HOOK[0] + 36},${HOOK[1] + 38} Q${HOOK[0]},${HOOK[1] + 70} ${HOOK[0] - 36},${HOOK[1] + 38} Z" fill="${g("iron")}" stroke="${I}" stroke-width="2"/>`;
   // dust flecks: 6 seeded, fall from the lintel (o.dust 0..1)
   let dust = "";
-  if ((o.dust ?? 0) > 0) for (let i = 0; i < 6; i++) { const dx = 300 + hash(sd(900 + i)) * 440, fall = o.dust * (120 + hash(sd(910 + i)) * 160), life = 1 - o.dust * 0.5; dust += `<path d="M${n(dx)},${n(372 + fall)} l${n(5 + hash(sd(920 + i)) * 5)},${n(-2)} l${n(-3)},${n(8)}Z" fill="${mix(M.wall, "#ffffff", 0.55)}" opacity="${n(0.9 * life)}"/>`; }
+  if ((o.dust ?? 0) > 0) for (let i = 0; i < 6; i++) { const dx = 300 + hash(sd(900 + i)) * 440, fall = o.dust * (120 + hash(sd(910 + i)) * 160), life = 1 - o.dust * 0.5; dust += `<path d="M${n(dx)},${n(372 + fall)} l${n(10 + hash(sd(920 + i)) * 8)},${n(-3)} l${n(-5)},${n(14)}Z" fill="${mix(M.wall, "#ffffff", 0.55)}" opacity="${n(0.9 * life)}"/>`; }
   // bench + bucket (x 1180; B1 owns the settle-set bucket/bench, these are stand-ins at the door's scale)
   let bench = R(990, 1280, 400, 30, M.wood, M.woodT, 72, { wob: 1.2, dabs: 12, dl: 100, dw: 3 }) + R(1010, 1308, 30, 392, M.woodT, M.under, 73, { wob: 1 }) + R(1340, 1308, 30, 392, M.woodT, M.under, 74, { wob: 1 }) + R(1010, 1480, 360, 20, M.woodT, M.under, 75, { wob: 1 });
   bench += ell(1180, 1306, 130, 10, M.under, 0.35);
   const bk = flat([[1089, 1126], [1271, 1126], [1259, 1280], [1101, 1280]], M.wood, M.woodT, 76, { wob: 1, dabs: 14, dl: 120, dw: 3 }) + [1160, 1198].map((y) => R(1089 + (y - 1126) * 0.08, y, 182 - (y - 1126) * 0.16, 14, g("iron"), M.under, 77 + y, { wob: 0.6 })).join("") + ell(1180, 1126, 91, 17, M.woodT) + ell(1180, 1129, 78, 11, mix(g("pewter"), M.sky, 0.55)) + ell(1160, 1127, 32, 4, mix(g("pewter"), "#ffffff", 0.45), 0.7) + `<path d="M1092,1124 Q1180,1000 1268,1124" fill="none" stroke="${g("iron")}" stroke-width="7"/>` + circ(1092, 1124, 6, g("iron")) + circ(1268, 1124, 6, g("iron"));
   // peg + a short cloak (x 1000, y 820), its hem short of the bench
-  const cloak = flat([[974, 836], [1076, 842], [1100, 1060], [1090, 1190], [1010, 1200], [990, 1100], [960, 1000]], M.cloth3, M.cloth3T, 78, { wob: 2, per: 60, dabs: 12, dl: 90, dw: 7, pa: 0.25 }) + [1010, 1040, 1070].map((x, i) => ln(x, 860, x + (i - 1) * 8, 1180, M.cloth3T, 5, 0.55)).join("") + R(990, 812, 26, 38, M.wood, M.woodT, 79, { wob: 0.8 }) + circ(1003, 822, 17, M.wood) + circ(1003, 822, 17, "none");
-  mid = cleats + doorway + (open > 0.01 ? "" : "") ;
+  const cloak = flat([[974, 836], [1076, 842], [1100, 1060], [1090, 1190], [1010, 1200], [990, 1100], [960, 1000]], M.cloth3, M.cloth3T, 78, { wob: 2, per: 60, dabs: 12, dl: 90, dw: 7, pa: 0.25 }) + [1010, 1040, 1070].map((x, i) => ln(x, 860, x + (i - 1) * 8, 1180, M.cloth3T, 5, 0.55)).join("") + R(990, 812, 26, 38, M.wood, M.woodT, 79, { wob: 0.8 }) + circ(1003, 822, 17, M.wood);
   // order: opening + frame first, then the leaf over it
-  mid = cleats + (open > 0.01 ? opening : "") + jamb + lintel + sill + leaf + bench + bk + cloak + cup(HOOK[0]);
-  // the leaf must sit between jambs and over the opening, bar over the leaf
+  mid += cleats + (open > 0.01 ? opening : "") + jamb + lintel + sill + leaf + bench + bk + cloak + cup(HOOK[0]);
   mid += barShadow + barSvg(false) + staple + (bp.deg < 4 ? hookFront : "") + dust;
   // ---- light
   let light = "";
@@ -177,8 +175,6 @@ function door(LK, C, o = {}) {
   if (hd > 0) light += lightBlobs(1420, 1300, [1100], g("gloryRoot"), [0.06 * hd], sd(102), 1) + lightBlobs(1420, 1300, [900, 700], g("glory"), [0.08 * hd, 0.1 * hd], sd(103), 1);
   if (dr > 0) {
     light += lightBlobs(900, 1000, [700, 400], g("glory"), [0.12 * dr, 0.16 * dr], sd(104), 1);
-    // shadows thrown left: the strap hinge + the bar's hook cleat + the cloak, soft dark on the planks
-    light += `<g opacity="${n(0.2 * dr)}">${flat([[860, 1290], [820, 1700], [760, 1700], [810, 1290]], M.under, M.under, 105, { wob: 0, ink: 0 })}</g>`;
   }
   if (dk > 0) light += lightBlobs(1350, 1000, [520, 330], g("moonHalo"), [0.18 * dk, 0.25 * dk], sd(106), 1);
   if (open > 0.01) {
@@ -195,5 +191,252 @@ function moorPlaceholder(x0, y0, x1, y1, M) {
   return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${M.sky}"/><rect x="${x0}" y="${y0 + 300}" width="${x1 - x0}" height="${hz - y0 - 300}" fill="${M.skyLow ?? M.skyT}" opacity="0.7"/>${circ(700, y0 + 200, 70, g("moonDisc") ?? "#B3D3DA", 0.9)}<rect x="${x0}" y="${hz}" width="${x1 - x0}" height="${y1 - hz}" fill="${g("heath")}"/><path d="M${x0 + 200},${y1} L${(x0 + x1) / 2 - 10},${hz} L${(x0 + x1) / 2 + 20},${hz} L${x1 - 160},${y1}Z" fill="${g("track")}"/>`;
 }
 
-export const HOUSE = { door };
-export { door };
+
+// ================================================================ stairsSide
+const ST = { n: 12, run: 140, rise: 105, ox: -100, oy: 1700 };
+const stX0 = (i) => ST.ox + ST.run * (i - 1), stY = (i) => ST.oy - ST.rise * i, nose = (x) => ST.oy - 0.75 * (x - ST.ox);   // nosing line y at x
+const railY = (x) => nose(x) - 450;
+function childShadow(x, y, h, seed) {
+  const k = h / 148, P = (px, py) => [x + px * k, y - py * k], blob = (pts, s, col, op) => flat(pts, col, col, seed + s, { wob: 1.5, ink: 0, pa: 0.05, op });
+  const body = (grow, op, s) => {
+    const q = (a) => a.map(([px, py]) => P(px + Math.sign(px) * grow * 0, py));
+    return blob(q([[-8, 0], [-3, 0], [-2, 60], [2, 60], [3, 0], [9, 0], [10, 62], [24, 62], [20, 112], [16, 150], [10, 128], [0, 126]]), s, "#000", 0) ;
+  };
+  const col = mix(M.wall, "#0b0614", 0.62);
+  const dress = flat([P(-26, 62), P(26, 62), P(14, 112), P(-14, 112)], col, col, seed + 1, { wob: 1.6, ink: 0, pa: 0.04, op: 0.55 });
+  const legs = flat([P(-13, 62), P(-4, 62), P(-6, 0), P(-14, 0)], col, col, seed + 2, { wob: 1, ink: 0, pa: 0.04, op: 0.55 }) + flat([P(4, 62), P(13, 62), P(16, 0), P(7, 0)], col, col, seed + 3, { wob: 1, ink: 0, pa: 0.04, op: 0.55 });
+  const torso = flat([P(-14, 112), P(14, 112), P(11, 132), P(-11, 132)], col, col, seed + 4, { wob: 1, ink: 0, pa: 0.04, op: 0.55 });
+  const head = ell(...P(0, 141), 10 * k, 12 * k, col, 0.55);
+  const arm = flat([P(8, 128), P(14, 125), P(34, 168), P(28, 172)], col, col, seed + 5, { wob: 0.8, ink: 0, pa: 0.04, op: 0.55 });
+  const hair = flat([P(-9, 144), P(9, 144), P(12, 120), P(-12, 120)], col, col, seed + 6, { wob: 1, ink: 0, pa: 0.04, op: 0.4 });
+  return legs + dress + torso + arm + head + hair;
+}
+function stairsSide(LK, C, o = {}) {
+  M = LK.M; SEED = o.seed ?? 0; ID = 0;
+  const Lt = L(o), I = M.ink ?? "#15152B", handAt = o.handAt ?? [520, 1350];
+  // ---- back: wall, footing, floor, wall furniture, shadow gradient
+  let back = wallFill(-1200, -1000, 3200, 1700, 201, { dabs: 160, dl: 60, dw: 8 });
+  for (const [x, y, w, h, s] of [[-220, 420, 220, 170, 211], [1960, 900, 190, 230, 212], [1210, 1140, 130, 110, 213]]) back += flat([[x, y], [x + w * 0.6, y - 14], [x + w, y + 20], [x + w - 20, y + h], [x + 10, y + h - 10]], M.stone, M.stoneT, s, { dabs: 12, dl: 34, dw: 6, pa: 0.3 });
+  back += flat(rp(-1200, 1620, 4400, 90), M.stone, M.stoneT, 204, { wob: 2, dabs: 60, dl: 70, dw: 8, pa: 0.25 });
+  for (let i = 0; i < 34; i++) back += ln(-1150 + i * 130 + hash(sd(i + 240)) * 30, 1626, -1150 + i * 130 + hash(sd(i + 240)) * 30, 1700, M.stoneT, 3, 0.7);
+  back += flat(rp(-1200, 1700, 4400, 700), M.floor, M.floorT, 205, { wob: 0, ink: 0, dabs: 60, dl: 90, dw: 8, pa: 0.25 });
+  for (const yy of [1738, 1796, 1868, 1960, 2080]) back += ln(-1200, yy, 3200, yy + 2, M.floorT, 5, 0.8);
+  // peg rail with a cloak and a hat (x 330-640), a framed sampler (no lettering: a painted house), an unlit sconce + candle
+  const cloak = flat([[372, 846], [470, 852], [488, 1060], [470, 1160], [392, 1170], [366, 1040]], M.cloth3, M.cloth3T, 220, { wob: 2, per: 60, dabs: 10, dl: 90, dw: 7, pa: 0.25 }) + [398, 428, 456].map((x, i) => ln(x, 870, x + (i - 1) * 6, 1150, M.cloth3T, 5, 0.55)).join("");
+  const hat = flat([[560, 842], [640, 842], [628, 786], [600, 758], [572, 786]], M.cloth2T, M.cloth2, 221, { wob: 1, dabs: 6, dl: 40, dw: 5 }) + R(540, 836, 120, 14, M.cloth2T, M.under, 222, { wob: 1 });
+  back += R(330, 820, 330, 26, M.wood, M.woodT, 223, { wob: 1.4, dabs: 10, dl: 80, dw: 3 }) + [380, 520, 610].map((x, i) => circ(x, 850, 13, M.wood) + ln(x, 846, x, 880, M.woodT, 8)).join("") + cloak + hat;
+  back += R(60, 640, 190, 150, M.wood, M.woodT, 224, { wob: 1.4 }) + R(78, 658, 154, 114, M.sheet, M.sheetT, 225, { wob: 1.2, dabs: 8, dl: 40, dw: 6, ink: 0.8 }) + flat([[110, 750], [110, 706], [155, 674], [200, 706], [200, 750]], M.blanket, M.blanketT, 226, { wob: 1, ink: 0.8 }) + R(143, 718, 24, 32, M.wood, M.woodT, 227, { wob: 0.6 }) + `<path d="M100,676 q20,-14 40,0 q20,-12 40,0" stroke="${M.pillow}" stroke-width="7" fill="none" opacity="0.8"/>`;
+  back += R(740, 580, 48, 14, g("iron"), M.under, 228, { wob: 0.6 }) + R(752, 594, 22, 60, M.sheet, M.sheetT, 229, { wob: 0.6 }) + ell(763, 650, 18, 6, M.sheetT) + ln(763, 590, 763, 576, M.under, 3);
+  // upstairs: floor slab at the top of the flight, hole edge trimmer on the left, a dark falloff up the stair hall
+  back += R(1580, 440, 1700, 135, M.wood, M.woodT, 230, { wob: 2, per: 100, dabs: 30, dl: 120, dw: 4 }) + R(-1200, 440, 1350, 135, M.wood, M.woodT, 231, { wob: 2, per: 100, dabs: 30, dl: 120, dw: 4 }) + R(1580, 575, 1700, 14, M.under, M.under, 232, { wob: 0, ink: 0, op: 0.6 });
+  back += `<defs><linearGradient id="hsdk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.under}" stop-opacity="0.62"/><stop offset="0.55" stop-color="${M.under}" stop-opacity="0.18"/><stop offset="1" stop-color="${M.under}" stop-opacity="0"/></linearGradient></defs><rect x="-1200" y="-1000" width="4400" height="1900" fill="url(#hsdk)"/>`;
+  // ---- mid: her shadow on the wall (behind the flight), then the stepped flight
+  let mid = "";
+  if (o.shadow) mid += childShadow(o.shadow.x, o.shadow.y, o.shadow.h, 240);
+  let d = `M${ST.ox},${ST.oy}`; for (let i = 1; i <= ST.n; i++) d += ` L${stX0(i)},${stY(i)} L${stX0(i) + ST.run},${stY(i)}`; d += ` L${stX0(ST.n) + ST.run + 60},${stY(ST.n)} L${stX0(ST.n) + ST.run + 60},${stY(ST.n) + 200} L${ST.ox - 200},${ST.oy + 0} Z`;
+  // under-stair dark (the stepped solid, drawn first), then the cut string (sawtooth board), then treads + risers on top
+  const under = `M${ST.ox - 200},${ST.oy} L${ST.ox},${ST.oy} ` + Array.from({ length: ST.n }, (_, i) => `L${stX0(i + 1)},${stY(i + 1)} L${stX0(i + 1) + ST.run},${stY(i + 1)}`).join(" ") + ` L${stX0(ST.n) + ST.run},${stY(ST.n) + 150} L${stX0(ST.n) + ST.run - 1700},${ST.oy} Z`;
+  mid += `<path d="${under}" fill="${M.under}"/>` + `<path d="${under}" fill="${M.floorT}" opacity="0.35"/>`;
+  for (let k = 0; k < 6; k++) { const x = 100 + k * 270; mid += ln(x, nose(x) + 40, x, ST.oy, M.beam, 6, 0.55); }
+  for (let i = 1; i <= ST.n; i++) {
+    const x0 = stX0(i), y = stY(i), nx = x0 + ST.run;
+    // riser (set back), tread (30 px thick, nose overhang 14), string board stripe below the tread
+    mid += R(x0 - 2, y, 12, 105, M.woodT, M.under, 300 + i, { wob: 0.6, ink: 0.8 }) + flat([[x0 - 14, y - 4], [nx + 14, y - 4], [nx + 14, y + 26], [x0 - 14, y + 26]], mix(M.wood, M.floorT, 0.12 * (i % 3)), M.woodT, 320 + i, { wob: 1, per: 60, dabs: 5, dl: 50, dw: 3, pa: 0.2 }) + ln(x0 - 6, y + 2, nx + 8, y + 2, mix(M.wood, "#ffffff", 0.35), 3, 0.7) + R(x0 + 10, y + 26, ST.run - 4, 8, M.under, M.under, 340 + i, { wob: 0.5, ink: 0, op: 0.5 });
+  }
+  mid += R(stX0(12) + ST.run - 14, 440, 320, 135, M.wood, M.woodT, 360, { wob: 1.5, dabs: 12, dl: 90, dw: 3 });
+  // ---- front: newel posts, balusters, handrail
+  let front = "";
+  for (let i = 1; i <= ST.n; i++) for (const v of [30, 100]) { const x = stX0(i) + v, yb = stY(i) - 4, yt = railY(x); front += flat([[x - 8, yb], [x + 8, yb], [x + 8, yt + 18], [x - 8, yt + 18]], M.wood, M.woodT, 400 + i * 2 + (v > 50), { wob: 0.8, per: 120, ink: 1.2, pa: 0.12 }); }
+  const rl = [[-200, railY(-200)], [1620, railY(1620)]];
+  front += `<path d="${poly([[rl[0][0], rl[0][1] - 24], [rl[1][0], rl[1][1] - 24], [rl[1][0], rl[1][1] + 22], [rl[0][0], rl[0][1] + 22]])}" fill="${mix(M.wood, M.woodT, 0.2)}" stroke="${I}" stroke-width="2"/>` + ln(rl[0][0], rl[0][1] - 14, rl[1][0], rl[1][1] - 14, mix(M.wood, "#ffffff", 0.35), 5, 0.7);
+  front += R(-180, 1250, 70, 450, M.wood, M.woodT, 450, { wob: 1.2, dabs: 8, dl: 70, dw: 3 }) + R(-190, railY(-150) - 40, 90, 50, M.wood, M.woodT, 451, { wob: 1 }) + circ(-145, railY(-150) - 54, 26, M.wood);
+  // upper landing: guard rail along the hole's far edge + newel at the top
+  front += R(1590, -40, 60, 480, M.wood, M.woodT, 452, { wob: 1.2 }) + circ(1620, -52, 28, M.wood);
+  // ---- light
+  let light = "";
+  const hd = Lt.hand, f = Lt.fire, sp = Lt.spread;
+  if (f > 0) light += lightBlobs(-600, 1500, [1200, 760, 420], g("lampPool"), [0.1 * f, 0.14 * f, 0.2 * f].map((a) => a * 0.8), sd(501), 1);
+  if (hd > 0) light += lightBlobs(handAt[0], handAt[1], [1100], g("gloryRoot"), [0.06 * hd], sd(502), 1) + lightBlobs(handAt[0], handAt[1], [900, 700], g("glory"), [0.08 * hd, 0.1 * hd], sd(503), 1) + lightBlobs(handAt[0] + 200, handAt[1] - 200, [520, 300], g("glory"), [0.1 * hd, 0.14 * hd], sd(504), 0.8);
+  if (sp > 0) {
+    // 20b: a hand-cut trapezoid climbs the stair wall (o.spread = height 0..1), crossed by 5 baluster shadows
+    const u = clamp(o.spread ?? 1), ax = lerp(-100, 1450, u), top = (x) => nose(x) - 300 - 520 * (0.6 + 0.4 * u), bot = (x) => nose(x) - 20;
+    const tz = [[-220, bot(-220)], [ax + 120, bot(ax + 120)], [ax - 60, top(ax - 60)], [-220, top(-220)]];
+    const id = `hstz${ID++}`;
+    light += `<clipPath id="${id}"><path d="${poly(tz)}"/></clipPath><path d="${poly(tz)}" fill="${g("glory")}" opacity="${n(0.22 * sp)}" style="mix-blend-mode:screen"/>`;
+    light += `<g clip-path="url(#${id})">` + Array.from({ length: 5 }, (_, i) => { const x = ax - 150 - i * 210; return `<path d="${poly([[x - 11, 300], [x + 11, 300], [x + 11 - 160, 1760], [x - 11 - 160, 1760]])}" fill="${M.under}" opacity="0.35"/>`; }).join("") + `</g>`;
+  }
+  const A = { tread: (i) => ({ x: stX0(i) + ST.run / 2, y: stY(i), x0: stX0(i), x1: stX0(i) + ST.run }), steps: ST.n, rail: railY, newel: [-145, 1700], landing: [1580, 440], floor: 1700, top: { x: 1580, y: 440 }, nose, wall: { x0: -1000, x1: 3000 }, s: 5, run: ST.run, rise: ST.rise, handAt };
+  A.treads = Array.from({ length: ST.n }, (_, i) => [stX0(i + 1) + ST.run / 2, stY(i + 1)]);
+  A.scr = { treads: A.treads.map((p) => toScreen(C, p)), landing: toScreen(C, A.landing), newel: toScreen(C, A.newel), handAt: toScreen(C, handAt) };
+  return { back: lyr(C, back), mid: lyr(C, mid), front: lyr(C, front), light: lyr(C, light), A };
+}
+
+// ================================================================ stairsDown (the one wide)
+const F3 = 816, OX = 400, HV = 700, CAMP = [45, 160, 330];
+const PJ = (x, y, z) => { const d = Math.max(x - CAMP[0], 30); return [OX - F3 * (z - CAMP[2]) / d, HV - F3 * (y - CAMP[1]) / d]; };
+const Q = (pts, fill, tone, seed, o = {}) => flat(pts.map((p) => PJ(...p)), fill, tone, seed, { wob: 1.2, per: 80, ...o });
+function stairsDown(LK, C, o = {}) {
+  M = LK.M; SEED = o.seed ?? 0; ID = 0;
+  const Lt = L(o), I = M.ink ?? "#15152B";
+  let back = `<rect x="-600" y="-600" width="2300" height="3200" fill="${M.under}"/>`;
+  // walls (back to front): north (z 480), south (z 0), east (x 600), ceiling, floor
+  back += Q([[0, 0, 480], [600, 0, 480], [600, 250, 480], [0, 250, 480]], mix(M.wall, M.under, 0.25), M.wallT, 601, { dabs: 40, dl: 40, dw: 6, ink: 0, wob: 0 });
+  back += Q([[0, 0, 0], [600, 0, 0], [600, 250, 0], [0, 250, 0]], mix(M.wall, M.under, 0.12), M.wallT, 602, { dabs: 40, dl: 40, dw: 6, ink: 0, wob: 0 });
+  back += Q([[600, 0, 0], [600, 0, 480], [600, 250, 480], [600, 250, 0]], M.wall, M.wallT, 603, { dabs: 90, dl: 30, dw: 5, ink: 0, wob: 0 });
+  back += Q([[0, 225, 0], [600, 225, 0], [600, 225, 480], [0, 225, 480]], M.under, M.beam, 604, { ink: 0, wob: 0 });
+  for (const z of [120, 240, 360]) back += Q([[0, 225, z - 12], [600, 225, z - 12], [600, 225, z + 12], [0, 225, z + 12]], M.beam, M.woodT, 610 + z, { ink: 1, wob: 0 }) + Q([[0, 225, z - 12], [600, 225, z - 12], [600, 200, z - 12], [0, 200, z - 12]], mix(M.beam, M.under, 0.3), M.woodT, 620 + z, { ink: 1, wob: 0 });
+  back += Q([[0, 0, 0], [600, 0, 0], [600, 0, 480], [0, 0, 480]], M.floor, M.floorT, 605, { dabs: 60, dl: 60, dw: 6, ink: 0, wob: 0 });
+  for (let x = 60; x < 600; x += 60) { const a = PJ(x, 0, 0), b = PJ(x, 0, 480); back += ln(a[0], a[1], b[0], b[1], M.floorT, 3, 0.7); }
+  for (let z = 60; z < 480; z += 60) { const a = PJ(0, 0, z), b = PJ(600, 0, z); back += ln(a[0], a[1], b[0], b[1], M.floorT, 3, 0.7); }
+  // east wall furniture: casements at z 50-90, 170-210 (y 105-155), door z 330-418, bench + bucket, table, horseshoe
+  const wx = 599;
+  for (const z of [50, 170]) back += Q([[wx, 100, z - 5], [wx, 100, z + 45], [wx, 160, z + 45], [wx, 160, z - 5]], M.wood, M.woodT, 630 + z, { wob: 0.6 }) + Q([[wx, 105, z], [wx, 105, z + 40], [wx, 155, z + 40], [wx, 155, z]], mix(M.windowT, g("moonHalo"), 0.3), M.window, 640 + z, { wob: 0.4, ink: 0.8 }) + (() => { const a = PJ(wx, 105, z + 20), b = PJ(wx, 155, z + 20), c = PJ(wx, 130, z), e = PJ(wx, 130, z + 40); return ln(a[0], a[1], b[0], b[1], M.woodT, 3) + ln(c[0], c[1], e[0], e[1], M.woodT, 3); })();
+  back += Q([[wx, 0, 330], [wx, 0, 418], [wx, 185, 418], [wx, 185, 330]], M.wood, M.woodT, 650, { wob: 0.6, dabs: 20, dl: 30, dw: 3 });
+  for (const z of [352, 374, 396]) { const a = PJ(wx - 1, 3, z), b = PJ(wx - 1, 182, z); back += ln(a[0], a[1], b[0], b[1], M.under, 2, 0.7); }
+  for (const y of [40, 150]) back += Q([[wx - 1, y - 7, 330], [wx - 1, y - 7, 418], [wx - 1, y + 7, 418], [wx - 1, y + 7, 330]], g("iron"), M.under, 660 + y, { wob: 0.3, ink: 0.6 });
+  { const a = PJ(wx - 2, 102, 421), b = PJ(wx - 2, 102, 322); back += ln(a[0], a[1], b[0], b[1], mix(M.wood, M.woodT, 0.2), Math.max(5, 11 * F3 / 555 / 2.6) + 1) + ln(a[0], a[1] + 1.5, b[0], b[1] + 1.5, M.woodT, 2, 0.6); const kn = PJ(wx - 2, 102, 395); back += circ(kn[0], kn[1], 7, M.wood); }
+  // bench z 250-320 top 60 + bucket; table x 470-545 z 50-210 top 72 with mug + jug + loaf
+  back += Q([[570, 56, 250], [600, 56, 250], [600, 60, 320], [570, 60, 320]], M.wood, M.woodT, 670, { wob: 0.5 }) + Q([[570, 0, 250], [572, 56, 250], [572, 56, 320], [570, 0, 320]], M.woodT, M.under, 671, { wob: 0.5, ink: 0 });
+  for (const z of [254, 316]) back += Q([[571, 0, z - 3], [574, 0, z - 3], [574, 56, z - 3], [571, 56, z - 3]], M.woodT, M.under, 672 + z, { wob: 0.3, ink: 0.8 });
+  { const b = PJ(585, 60, 285), r = F3 / (585 - 45), bw = 13 * r, bh = 26 * r; back += R(b[0] - bw, b[1] - bh, bw * 2, bh, M.wood, M.woodT, 680, { wob: 0.8 }) + ell(b[0], b[1] - bh, bw, bw * 0.28, M.woodT) + ell(b[0], b[1] - bh + 1, bw * 0.82, bw * 0.2, mix(g("pewter"), M.sky, 0.5)) + `<path d="M${n(b[0] - bw)},${n(b[1] - bh)} Q${n(b[0])},${n(b[1] - bh * 1.55)} ${n(b[0] + bw)},${n(b[1] - bh)}" stroke="${g("iron")}" stroke-width="3" fill="none"/>`; }
+  const tbl = [[470, 72, 50], [545, 72, 50], [545, 72, 210], [470, 72, 210]];
+  for (const [x, z] of [[472, 52], [543, 52], [543, 208], [472, 208]]) back += Q([[x - 2.5, 0, z], [x + 2.5, 0, z], [x + 2.5, 70, z], [x - 2.5, 70, z]], M.woodT, M.under, 690 + x + z, { wob: 0.3, ink: 0.8 });
+  back += Q([[470, 64, 50], [470, 72, 50], [470, 72, 210], [470, 64, 210]], M.woodT, M.under, 700, { wob: 0.4 }) + Q(tbl, M.wood, M.woodT, 701, { wob: 0.4, dabs: 20, dl: 40, dw: 4 });
+  // mug at (500, z 120), jug at (505, z 90), loaf + board at (510, z 175)
+  const pr = (x, z, h) => { const b = PJ(x, 72, z), r = F3 / (x - 45); return { x: b[0], y: b[1], r, h: h * r }; };
+  { const m = pr(500, 120, 14), j = pr(505, 90, 22), bd = pr(510, 175, 2), lf = pr(510, 175, 9);
+    back += R(bd.x - 17 * bd.r, bd.y - 2 * bd.r, 34 * bd.r, 2.4 * bd.r, M.wood, M.woodT, 710, { wob: 0.5 }) + flat([[lf.x - 12 * lf.r, lf.y - 2 * lf.r], [lf.x - 9 * lf.r, lf.y - 9 * lf.r], [lf.x + 9 * lf.r, lf.y - 9 * lf.r], [lf.x + 12 * lf.r, lf.y - 2 * lf.r]], M.bread, M.beer, 711, { wob: 0.8 });
+    back += R(m.x - 5.5 * m.r, m.y - m.h, 11 * m.r, m.h, M.pewter, M.stoneT, 712, { wob: 0.5 }) + ell(m.x, m.y - m.h, 5.5 * m.r, 1.4 * m.r, M.beer);
+    back += flat([[j.x - 8 * j.r, j.y], [j.x - 9 * j.r, j.y - 12 * j.r], [j.x - 5 * j.r, j.y - 22 * j.r], [j.x + 5 * j.r, j.y - 22 * j.r], [j.x + 9 * j.r, j.y - 12 * j.r], [j.x + 8 * j.r, j.y]], M.milk, M.sheetT, 713, { wob: 0.6 }) + R(j.x - 8.8 * j.r, j.y - 14 * j.r, 17.6 * j.r, 3 * j.r, M.jugBand, M.under, 714, { wob: 0.4, ink: 0.5 }); }
+  // plate rack on the north wall x 430-560
+  { const a = PJ(430, 110, 479), b = PJ(560, 170, 479); back += R(a[0], a[1], b[0] - a[0], b[1] - a[1], M.wood, M.woodT, 720, { wob: 0.6 }); for (let i = 0; i < 6; i++) { const p = PJ(445 + (i % 3) * 45 + 10, i < 3 ? 130 : 155, 478); back += ell(p[0], p[1], 9, 9, M.sheet) + `<ellipse cx="${n(p[0])}" cy="${n(p[1])}" rx="9" ry="9" fill="none" stroke="${M.jugBand}" stroke-width="2.4"/>`; } }
+  // hearth breast (north wall x 190-400, mostly off the left edge) + fire mouth glow + the fire at the left edge
+  back += Q([[190, 0, 479], [400, 0, 479], [400, 190, 479], [190, 190, 479]], M.stone, M.stoneT, 730, { dabs: 40, dl: 40, dw: 8, wob: 0 }) + Q([[220, 0, 478], [370, 0, 478], [370, 115, 478], [220, 115, 478]], M.under, M.hearthT, 731, { wob: 0, ink: 1.8 });
+  back += Q([[0, 150, 480], [600, 150, 480], [600, 156, 480], [0, 156, 480]], M.woodT, M.under, 732, { wob: 0, ink: 0 });
+  const FIRE = PJ(380, 40, 440);
+  // settle (x 200-370, z 320-375): west wing, back (south), seat, cushion; the girl's head spot sits above the seat
+  const sx0 = 200, sx1 = 370, sz0 = 320, sz1 = 375;
+  let mid = "";
+  mid += Q([[sx0, 0, sz0], [sx1, 0, sz0], [sx1, 150, sz0], [sx0, 150, sz0]], mix(M.settle, M.settleT, 0.3), M.settleT, 740, { dabs: 30, dl: 30, dw: 5 });
+  for (let i = 0; i < 3; i++) { const x = sx0 + 16 + i * 52; mid += Q([[x, 40, sz0 - 0.5], [x + 40, 40, sz0 - 0.5], [x + 40, 120, sz0 - 0.5], [x, 120, sz0 - 0.5]], M.settleT, M.under, 741 + i, { wob: 0.5, ink: 1 }); }
+  mid += Q([[sx0, 150, sz0], [sx1, 150, sz0], [sx1, 150, sz0 + 10], [sx0, 150, sz0 + 10]], M.settle, M.settleT, 745, { wob: 0.4 }) + Q([[sx0, 0, sz0], [sx0, 0, sz1], [sx0, 105, sz1], [sx0, 150, sz0 + 10], [sx0, 150, sz0]], M.settle, M.settleT, 746, { dabs: 24, dl: 28, dw: 5 });
+  mid += Q([[sx0, 38.5, sz0 + 10], [sx1, 38.5, sz0 + 10], [sx1, 38.5, sz1], [sx0, 38.5, sz1]], M.blanket, M.blanketT, 747, { dabs: 30, dl: 26, dw: 6, wob: 0.8 }) + Q([[sx0, 20, sz1], [sx1, 20, sz1], [sx1, 38.5, sz1], [sx0, 38.5, sz1]], M.settleT, M.under, 748, { wob: 0.5, ink: 1 });
+  mid += Q([[sx0, 105, sz0 + 10], [sx0 + 4, 105, sz0 + 10], [sx0 + 4, 105, sz1], [sx0, 105, sz1]], M.settle, M.settleT, 749, { wob: 0.3 });
+  // rug before the hearth
+  back += Q([[250, 0.2, 400], [380, 0.2, 400], [380, 0.2, 470], [250, 0.2, 470]], M.cloth2, M.cloth2T, 750, { wob: 1.5, dabs: 20, dl: 40, dw: 6, ink: 0.8 });
+  // ---- front: the stair foreground rising out of the top-left (hand-cut, dark: the nearest thing)
+  let front = "";
+  const dk = mix(M.woodT, M.under, 0.45);
+  front += flat([[-80, 20], [90, -80], [420, 700], [260, 800], [-80, 130]], dk, M.under, 800, { wob: 2, per: 90, dabs: 10, dl: 100, dw: 5 });
+  front += flat([[-80, 330], [180, 940], [60, 1030], [-80, 680]], dk, M.under, 801, { wob: 2, per: 90, dabs: 8, dl: 100, dw: 5 });
+  // handrail: thick band from the top-left down to a post at (280, 790); balusters drop to the tread nosings
+  const rail = [[-100, 60], [300, 780]];
+  front += `<path d="${poly([[rail[0][0], rail[0][1] - 34], [rail[1][0], rail[1][1] - 34], [rail[1][0], rail[1][1] + 30], [rail[0][0], rail[0][1] + 30]])}" fill="${M.wood}" stroke="${I}" stroke-width="2.4"/>` + ln(rail[0][0], rail[0][1] - 20, rail[1][0], rail[1][1] - 20, mix(M.wood, "#fff", 0.35), 6, 0.75);
+  for (let i = 0; i < 5; i++) { const u = 0.1 + i * 0.2, x = lerp(rail[0][0], rail[1][0], u), y = lerp(rail[0][1], rail[1][1], u) + 28; front += R(x - 13, y, 26, 330 + i * 12, M.wood, M.woodT, 810 + i, { wob: 0.8, ink: 1.6 }); }
+  front += R(250, 760, 74, 520, M.wood, M.woodT, 820, { wob: 1.2, dabs: 8, dl: 80, dw: 3 }) + circ(287, 750, 46, M.wood) + ln(262, 720, 262, 1250, mix(M.wood, "#fff", 0.3), 6, 0.6);
+  for (let i = 0; i < 3; i++) front += flat([[-100, 1040 + i * 150], [210 - i * 12, 1040 + i * 150], [214 - i * 12, 1080 + i * 150], [-100, 1080 + i * 150]], mix(M.wood, M.woodT, 0.3), M.woodT, 830 + i, { wob: 1, dabs: 4, dl: 60, dw: 3 });
+  // ---- light
+  let light = "", fi = Lt.fire;
+  if (fi > 0) light += lightBlobs(-20, 960, [1200, 760, 420], g("lampPool"), [0.1 * fi, 0.14 * fi, 0.2 * fi], sd(901), 1) + lightBlobs(10, 960, [520, 300, 150], g("lampPool"), [0.1 * fi, 0.14 * fi, 0.2 * fi], sd(902), 1);
+  if (Lt.hand > 0) light += lightBlobs(380, 700, [1100], g("gloryRoot"), [0.06 * Lt.hand], sd(903), 1) + lightBlobs(380, 900, [900, 700], g("glory"), [0.08 * Lt.hand, 0.1 * Lt.hand], sd(904), 1);
+  if (Lt.spread > 0) { const u = clamp(Lt.spread); light += lightBlobs(150, 600, [600, 360], g("glory"), [0.12 * u, 0.18 * u], sd(905), 2.2) + lightBlobs(150, 600, [700], g("gloryRoot"), [0.06 * u], sd(906), 2.2); }
+  // anchors
+  const sc = F3 / (285 - CAMP[0]), thief = PJ(330, 0, 410), girl = PJ(285, 113, 345);
+  const A = { girlHead: girl, girlSeat: PJ(285, 38.5, 350), thief, thiefHead: PJ(330, 170, 410), fire: [FIRE[0], FIRE[1]], settle: { x0: PJ(sx0, 0, sz1)[0], seat: PJ(285, 38.5, 350) }, door: { a: PJ(wx, 0, 418), b: PJ(wx, 185, 330) }, table: PJ(507, 72, 130), mug: PJ(500, 72, 120), jug: PJ(505, 72, 90), bench: PJ(585, 60, 285), bar: { pivot: PJ(wx, 102, 425), hook: PJ(wx, 102, 321) }, window: [PJ(wx, 130, 70), PJ(wx, 130, 190)], s: sc, kChild: 29.6 * sc, kMan: 26.2 * (F3 / (330 - CAMP[0])), floorAtSettle: PJ(285, 0, 350)[1], cam: CAMP, f: F3 };
+  return { back: lyr(C, back), mid: lyr(C, mid), front: lyr(C, front), light: lyr(C, light), A: withScr(C, A) };
+}
+
+// ================================================================ chair (S2, the sleeping father)
+const FL2 = 1640, SEAT = 1295;
+function gunShape(seed) {
+  // flintlock fowling piece along +x from the muzzle (x 0) to the butt (x 1085); local y = 0 is the barrel axis; stock below
+  const I = M.ink ?? "#15152B", ir = g("iron"), br = g("copper"), wd = M.wood;
+  let s = flat([[0, -14], [200, -15], [700, -17], [705, 17], [200, 15], [0, 14]], mix(ir, "#8a8cb4", 0.28), ir, seed, { wob: 0.7, per: 120, ink: 1.6, pa: 0.12 });
+  s += ln(8, -9, 690, -11, mix(ir, "#fff", 0.45), 3, 0.7) + ln(8, 5, 690, 6, M.under, 3, 0.5);
+  for (const x of [150, 340, 530]) s += R(x, -19, 22, 38, br, M.woodT, seed + 1, { wob: 0.4, ink: 1 }) + ln(x + 4, -17, x + 4, 17, mix(br, "#fff", 0.4), 2, 0.7);
+  s += circ(14, -20, 5, mix(br, "#fff", 0.3));           // foresight
+  s += flat([[0, 26], [690, 24], [690, 38], [0, 38]], mix(wd, M.woodT, 0.2), M.woodT, seed + 2, { wob: 0.6, per: 100, ink: 1.2 }) + R(-4, 24, 12, 16, br, M.woodT, seed + 3, { wob: 0.3 });   // ramrod
+  s += flat([[690, -17], [790, -22], [905, -24], [905, 30], [900, 52], [805, 44], [700, 40], [690, 20]], wd, M.woodT, seed + 4, { wob: 1.2, per: 90, dabs: 14, dl: 90, dw: 3, ink: 1.6, pa: 0.2 });   // fore-end -> wrist
+  s += flat([[770, -20], [930, -22], [936, 4], [880, 22], [776, 16]], mix(ir, "#8a8cb4", 0.22), ir, seed + 5, { wob: 0.6, ink: 1.4 }) + circ(800, -2, 6, br) + circ(900, 0, 5, br);   // lock plate
+  s += `<path d="M850,-22 q-6,-40 22,-62 q10,-6 16,2 q-14,22 -6,60Z" fill="${ir}" stroke="${I}" stroke-width="2"/>` + R(772, -34, 58, 14, ir, M.under, seed + 6, { wob: 0.3, ink: 1 });   // cock + pan
+  s += `<path d="M905,24 q40,40 100,22 l-4,-14 q-44,14 -78,-14Z" fill="none" stroke="${br}" stroke-width="7"/>`;   // trigger guard
+  s += flat([[905, -24], [1010, -30], [1085, -36], [1085, 70], [1010, 50], [905, 30]], wd, M.woodT, seed + 7, { wob: 1.4, per: 100, dabs: 18, dl: 100, dw: 4, ink: 1.6, pa: 0.2 });   // stock
+  s += R(1075, -38, 14, 110, br, M.woodT, seed + 8, { wob: 0.4 }) + circ(1060, 0, 10, br, 0.9);
+  return s;
+}
+function chair(LK, C, o = {}) {
+  M = LK.M; SEED = o.seed ?? 0; ID = 0;
+  const Lt = L(o), I = M.ink ?? "#15152B", sl = 300 / 1080;
+  // ---- back: wall, roof underside + rafters (sloping 0 -> 300), floor boards, opening, window
+  let back = wallFill(-500, -400, 1600, FL2, 1001, { dabs: 90, dl: 50, dw: 7 });
+  back += `<path d="${poly([[-500, -400], [1600, -400], [1600, 300 + 520 * sl], [-500, -500 * sl]])}" fill="${M.under}"/>` + flat([[-500, -400], [1600, -400], [1600, 300 + 520 * sl], [-500, -500 * sl]], M.beam, M.under, 1002, { wob: 0, ink: 0, pa: 0.35, dabs: 50, dl: 90, dw: 4 });
+  const ty = (x) => x * sl;
+  for (let i = 0; i < 4; i++) { const dy = i * 170 - 90; back += flat([[-500, ty(-500) + dy], [1600, ty(1600) + dy], [1600, ty(1600) + dy + 46], [-500, ty(-500) + dy + 46]], M.wood, M.woodT, 1010 + i, { wob: 1.6, per: 140, dabs: 16, dl: 120, dw: 3, ink: 1.4 }); }
+  back += flat([[-500, ty(-500) + 600], [1600, ty(1600) + 600], [1600, ty(1600) + 618], [-500, ty(-500) + 618]], M.woodT, M.under, 1020, { wob: 0, ink: 0, op: 0.35 });
+  back += flat([[-500, FL2 - 14], [1600, FL2 - 14], [1600, FL2], [-500, FL2]], M.woodT, M.under, 1021, { wob: 0.4, ink: 0.8 });
+  back += flat(rp(-500, FL2, 2100, 700), M.floor, M.floorT, 1022, { wob: 0, ink: 0, dabs: 60, dl: 120, dw: 8, pa: 0.25 });
+  [[1640, 1690], [1690, 1752], [1752, 1824], [1824, 1915]].forEach(([y0, y1], r) => { back += ln(-500, y0, 1600, y0 + 1, M.floorT, 4, 0.9); for (let i = 0; i < 12; i++) { const x = -420 + i * 190 + (r % 2) * 90 + hash(sd(r * 30 + i)) * 40; back += ln(x, y0, x + (r - 1.5) * 4, y1, M.floorT, 3, 0.7); } });
+  // stairwell opening bottom-left (x -100..400, y 1700-1920): void + 5 balusters, rail, end posts
+  back += flat([[-100, 1700], [400, 1700], [440, 1960], [-100, 1960]], mix(M.under, "#000", 0.2), M.under, 1030, { wob: 1, ink: 2 });
+  back += flat([[-100, 1700], [400, 1700], [404, 1716], [-100, 1716]], M.woodT, M.under, 1031, { wob: 0.4, ink: 1 });
+  // window (150, 900; 240 x 300) 2 x 3 panes, deep reveal, moon, sill + a snuffed candle
+  const wx0 = 30, wy0 = 750;
+  back += flat([[wx0 - 38, wy0 - 30], [wx0 + 278, wy0 - 30], [wx0 + 278, wy0 + 330], [wx0 - 38, wy0 + 330]], mix(M.wall, "#ffffff", 0.18), M.wallT, 1040, { wob: 1.2, ink: 1.4 });
+  back += flat([[wx0 - 20, wy0 - 14], [wx0 + 260, wy0 - 14], [wx0 + 244, wy0 + 6], [wx0 + 16, wy0 + 6]], M.wallT, M.under, 1041, { wob: 0.6, ink: 0 }) + flat([[wx0 - 20, wy0 - 14], [wx0 + 16, wy0 + 6], [wx0 + 16, wy0 + 294], [wx0 - 20, wy0 + 314]], mix(M.wall, M.under, 0.3), M.wallT, 1042, { wob: 0.6, ink: 0 });
+  back += R(wx0, wy0, 240, 300, M.wood, M.woodT, 1043, { wob: 1, ink: 1.6 });
+  const pane = (x, y, w, h, s) => R(x, y, w, h, mix(M.sky, M.window, 0.35), M.skyLow ?? M.skyT, 1050 + s, { wob: 0.6, ink: 1, pa: 0.25 });
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) back += pane(wx0 + 12 + c * 114, wy0 + 12 + r * 96, 102, 88, r * 2 + c);
+  back += circ(wx0 + 180, wy0 + 60, 28, g("moonDisc"), 0.9) + circ(wx0 + 170, wy0 + 52, 20, mix(g("moonDisc"), "#fff", 0.4), 0.6);
+  back += R(wx0 - 44, wy0 + 300, 328, 22, M.wood, M.woodT, 1060, { wob: 0.8 }) + R(wx0 + 30, wy0 + 270 - 20, 24, 30, "#00000000", M.under, 1061, { wob: 0, ink: 0 });
+  // snuffed candle on the sill: stub in a pewter dish, black wick, a thin curl of smoke
+  back += ell(wx0 + 110, wy0 + 298, 34, 8, g("pewter")) + R(wx0 + 98, wy0 + 236, 24, 64, M.sheet, M.sheetT, 1062, { wob: 0.5 }) + ln(wx0 + 110, wy0 + 236, wx0 + 112, wy0 + 224, M.under, 4) + `<path d="M${wx0 + 112},${wy0 + 222} q-16,-26 4,-44 q18,-18 -4,-40" stroke="${g("smoke")}" stroke-width="5" fill="none" opacity="0.5" stroke-linecap="round"/>`;
+  // pegs (forks) at 135 cm = y 695 + the gun, horn on the right peg
+  const PEG = [[330, 695], [960, 695]];
+  const peg = ([x, y], s) => flat([[x - 26, y - 6], [x - 20, y + 26], [x - 12, y + 50], [x + 12, y + 50], [x + 20, y + 26], [x + 26, y - 6], [x + 12, y - 2], [x + 8, y + 22], [x - 8, y + 22], [x - 12, y - 2]], M.wood, M.woodT, s, { wob: 0.5, per: 40, ink: 1.6 }) + R(x - 20, y + 40, 40, 16, M.woodT, M.under, s + 1, { wob: 0.4, ink: 1 });
+  back += PEG.map((p, i) => peg(p, 1070 + i * 2)).join("");
+  back += `<g transform="translate(100,${PEG[0][1] - 6})">${gunShape(1080)}</g>`;
+  // powder horn hung from the right peg
+  const hx = 960, hy = 702;
+  back += `<path d="M${hx},${hy} q-30,70 -6,110" stroke="${M.woodT}" stroke-width="5" fill="none"/>` + flat([[hx - 18, hy + 108], [hx + 12, hy + 98], [hx + 36, hy + 140], [hx + 30, hy + 206], [hx + 8, hy + 252], [hx - 6, hy + 246], [hx - 6, hy + 190], [hx - 16, hy + 150]], mix(M.sheet, M.thatch, 0.45), M.thatchT, 1080, { wob: 1, per: 40, dabs: 10, dl: 50, dw: 4, ink: 1.6 }) + R(hx - 12, hy + 92, 34, 24, g("copper"), M.woodT, 1081, { wob: 0.4, ink: 1.2 }) + R(hx - 3, hy + 242, 16, 22, g("copper"), M.woodT, 1082, { wob: 0.3 }) + [0, 1, 2, 3].map((i) => ln(hx - 12 + i * 3, hy + 140 + i * 24, hx + 26 + i * 1, hy + 136 + i * 28, M.thatchT, 2.4, 0.6)).join("");
+  // ---- mid: stool + pipe, boots, the wing chair (everything behind the seated figure)
+  let mid = "";
+  mid += ell(990, FL2 + 44, 90, 14, M.under, 0.4) + [[940, 1360], [1030, 1360]].map(([x, y], i) => ln(x + (i ? 10 : -6), y, x + (i ? 24 : -14), FL2 + 36, M.woodT, 14)).join("") + ln(985, 1400, 985, FL2 + 38, M.woodT, 12) + flat([[920, 1360], [1066, 1360], [1056, 1386], [930, 1386]], M.wood, M.woodT, 1100, { wob: 1, dabs: 6, dl: 60, dw: 3 });
+  mid += `<path d="M946,1356 q30,-10 70,-4 q26,2 36,-18 l8,6 q-12,28 -44,26 q-38,-4 -70,6Z" fill="${M.sheet}" stroke="${I}" stroke-width="1.6"/>` + `<path d="M1048,1338 q16,-30 8,-56 l22,-4 q4,34 -10,62Z" fill="${M.sheet}" stroke="${I}" stroke-width="1.6"/>` + R(1040, 1262, 32, 22, M.sheetT, M.under, 1101, { wob: 0.5, ink: 1 }) + circ(1070, 1384, 0, M.sheet);
+  const boot = (x, y, flip, s, lying) => { const fx = flip ? -1 : 1; return `<g transform="translate(${x},${y}) scale(${fx},1)">` + (lying ? flat([[-70, -4], [-60, -44], [80, -52], [86, -4]], M.shoe, M.hairT, s, { wob: 0.8, ink: 1.6, dabs: 6, dl: 40, dw: 5 }) + R(70, -58, 18, 58, mix(M.shoe, "#fff", 0.12), M.hairT, s + 1, { wob: 0.4 }) : flat([[-60, 0], [-64, -30], [-28, -42], [-26, -200], [34, -204], [38, -60], [74, -34], [76, 0]], M.shoe, M.hairT, s, { wob: 1, per: 40, ink: 1.6, dabs: 8, dl: 70, dw: 6, pa: 0.2 }) + R(-30, -214, 70, 18, mix(M.shoe, "#fff", 0.15), M.hairT, s + 1, { wob: 0.5, ink: 1.2 })) + ln(-50, -26, 60, -34, mix(M.shoe, "#fff", 0.3), 3, 0.5) + `</g>`; };
+  mid += ell(740, FL2 + 60, 120, 14, M.under, 0.5) + boot(690, FL2 + 52, 0, 1110, false) + boot(830, FL2 + 58, 0, 1115, true);
+  // wing chair: facing left, legs, skirt, seat, back, wing + far arm; upholstery cloth2 with a stud row
+  const up = M.cloth2, upT = M.cloth2T;
+  const leg = (x, yb, s) => flat([[x - 16, FL2 - 180], [x + 16, FL2 - 180], [x + 12, FL2 - 70], [x + 22, FL2 - 40], [x + 14, yb], [x - 14, yb], [x - 22, FL2 - 40], [x - 12, FL2 - 70]], M.wood, M.woodT, s, { wob: 0.6, per: 50, ink: 1.6 });
+  mid += ell(610, FL2 + 28, 300, 18, M.under, 0.4) + leg(740, FL2 + 24, 1120) + leg(420, FL2 + 24, 1121);
+  mid += flat([[372, 1340], [790, 1340], [800, 1470], [366, 1470]], mix(up, upT, 0.35), upT, 1122, { wob: 1.2, per: 90, dabs: 16, dl: 60, dw: 6, ink: 1.8 });
+  for (let i = 0; i < 12; i++) mid += circ(392 + i * 34, 1452, 3.6, mix(M.copper, "#fff", 0.25));
+  mid += flat([[660, 1300], [690, 1010], [700, 880], [740, 862], [800, 864], [848, 884], [856, 1000], [858, 1300]], mix(up, upT, 0.1), upT, 1123, { wob: 1.4, per: 90, dabs: 18, dl: 70, dw: 6, ink: 1.8 });
+  mid += flat([[676, 1290], [700, 1010], [712, 906], [744, 884], [796, 886], [832, 900], [838, 1000], [840, 1290]], mix(up, "#ffffff", 0.07), upT, 1124, { wob: 1.4, per: 90, dabs: 14, dl: 60, dw: 6, ink: 1 });
+  [[728, 1070], [780, 1070], [828, 1070], [718, 1180], [780, 1180], [832, 1180]].forEach(([x, y], i) => { mid += circ(x, y, 5, mix(M.copper, "#fff", 0.3)); });
+  mid += `<path d="M706,1000 Q770,1040 834,1000 M702,1140 Q770,1180 838,1140" stroke="${upT}" stroke-width="5" fill="none" opacity="0.7"/>`;
+  mid += flat([[560, 1290], [572, 1020], [598, 944], [650, 926], [694, 944], [700, 1250], [692, 1300]], up, upT, 1125, { wob: 1.2, per: 70, dabs: 14, dl: 60, dw: 6, ink: 1.8 });   // near wing, a flange forward of the back
+  mid += flat([[500, 1296], [506, 1200], [540, 1148], [600, 1134], [700, 1140], [700, 1300]], mix(up, "#ffffff", 0.05), upT, 1126, { wob: 1.2, per: 70, dabs: 10, dl: 50, dw: 6, ink: 1.8 });   // arm roll (low, behind his elbow)
+  mid += flat([[364, 1298], [374, 1262], [400, 1250], [700, 1252], [790, 1262], [802, 1296], [796, 1340], [370, 1344]], mix(up, "#ffffff", 0.12), upT, 1127, { wob: 1, per: 70, dabs: 16, dl: 50, dw: 6, ink: 1.8 });   // seat cushion, top at 1295
+  mid += R(380, 1300, 410, 6, mix(up, "#ffffff", 0.35), up, 1128, { wob: 0.4, ink: 0, op: 0.6 });
+  for (let i = 0; i < 6; i++) mid += circ(412 + i * 62, 1336, 3.2, mix(M.copper, "#fff", 0.3));
+  // ---- front: stairwell balusters + rail (nearer than the figure's floor)
+  let front = "";
+  for (let i = 0; i < 5; i++) { const x = 40 + i * 78; front += flat([[x - 9, 1696], [x + 9, 1696], [x + 9, 1196], [x - 9, 1196]], M.wood, M.woodT, 1150 + i, { wob: 0.6, per: 120, ink: 1.4, pa: 0.1 }); }
+  front += flat([[-60, 1170], [440, 1170], [440, 1204], [-60, 1204]], M.wood, M.woodT, 1160, { wob: 1, per: 100, ink: 1.8, dabs: 8, dl: 80, dw: 3 }) + ln(-50, 1180, 430, 1180, mix(M.wood, "#fff", 0.35), 4, 0.6) + R(-70, 1160, 46, 560, M.wood, M.woodT, 1161, { wob: 0.8 }) + R(404, 1160, 46, 560, M.wood, M.woodT, 1162, { wob: 0.8 }) + circ(-47, 1150, 24, M.wood) + circ(427, 1150, 24, M.wood);
+  // ---- light
+  let light = "";
+  const sp = Lt.spread, dk = Lt.dark;
+  if (sp > 0) {
+    light += lightBlobs(150, 1800, [900, 520, 260], g("glory"), [0.1 * sp, 0.14 * sp, 0.2 * sp], sd(1201), 1.3) + lightBlobs(150, 1800, [900], g("gloryRoot"), [0.05 * sp], sd(1202), 1.3);
+    light += `<path d="${poly([[-40, 1700], [400, 1700], [520, 1000], [60, 1000]])}" fill="${g("glory")}" opacity="${n(0.07 * sp)}" style="mix-blend-mode:screen"/>`;
+  }
+  // the window always gives a weak cold pool (the room is a night room), DARK = the hiss: full moon pool + floor patch
+  const mw = 0.45 + 0.55 * dk;
+  light += lightBlobs(150, 900, [380, 220], g("moonCut"), [0.14 * mw, 0.2 * mw], sd(1203), 1) + lightBlobs(150, 900, [560], g("moonHalo"), [0.1 * mw], sd(1204), 1);
+  if (dk > 0) light += `<path d="${poly([[120, 1700], [380, 1700], [510, 1900], [250, 1900]])}" fill="${g("moonCut")}" opacity="${n(0.24 * dk)}" style="mix-blend-mode:screen"/>` + `<path d="${poly([[110, 1660], [400, 1660], [640, 1800], [350, 1800]])}" fill="${g("moonCut")}" opacity="${n(0.1 * dk)}" style="mix-blend-mode:screen"/>`;
+  const A = { seat: [560, SEAT], seatH: FL2 - SEAT, floor: FL2, pegs: PEG, gun: { x0: 100, x1: 1185, y: PEG[0][1] - 6, len: 1085 }, horn: [hx, hy + 170], window: [150, 900], opening: { x0: -100, x1: 400, y0: 1700, y1: 1920 }, stool: [990, 1360], boots: [[690, FL2 + 52], [830, FL2 + 58]], head: [520, 745], armRest: [600, 1140], backTop: [770, 863], s: 7, kMan: 183 };
+  return { back: lyr(C, back), mid: lyr(C, mid), front: lyr(C, front), light: lyr(C, light), A: withScr(C, A) };
+}
+
+export const HOUSE = { door, stairsSide, stairsDown, chair };
+export { door, stairsSide, stairsDown, chair };
