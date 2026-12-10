@@ -18,8 +18,8 @@
 //                 tilt 8 -> -6, tooth row bows, sockets -> slits; f30-45 in-breath; lit 1 -> 0 over f40-45: two eye dots + 5 tooth glints stay.
 //   st    crack 0.55 / swing 0 (the set door; slitMask + the door-edge shadow band), ax 291 / ay 74 / ah 60 (world point of the head
 //         origin at rest, cm; the head stands 6 behind the door plane y 83), light "" | "F" | "M" (palette 1.2; default by beat),
-//         glow (0..1, default LT.level("eyes", film t) / 0.8), lit (0..1 override), mouth [[t, shape], ...] (speak; default L16_TIMES =
-//         PLACEHOLDER until the Whisper word times of the final take), fogAge s (override), mask false (draw unmasked), yaw1 35.
+//         glow (0..1, default LT.level("eyes", film t) / 0.8), lit (0..1 override), mouth [[t, shape], ...] (speak; default L16_TIMES = vo L16.words.json
+//         + L16_AT 0.05 s), fogAge s (override), mask false (draw unmasked), yaw1 35.
 // arm(LK, cam, t, beat, target = {}) -> { back, front, toString(), W, E, S (world), px {S, E, W, tip} }  back = arm + palm + finger roots
 //        (draw it BEFORE Tom / the stair treads that cover it), front = fingertips, thumb, nails over the shin (draw AFTER Tom's leg).
 //   beat  "under"   shot 3 (3.7 s) + shot 4 (t 3.7-4.5): fingers under the door (1.9): middle +4 f index +8 f little, 3 pulls of 5 cm,
@@ -129,8 +129,11 @@ const surfZ = (x, y) => { const r = rowAt(y), zm = (r.zf + r.zb) / 2, q = cl(1 -
 
 // mouth shapes (1.6): jaw drop cm, tongue, lower jaw slide (+ forward)
 export const SHAPES = { shut: { d: 0 }, breath: { d: 0.6 }, TH: { d: 0.9, tg: "TH" }, T: { d: 1.4, tg: "T" }, A: { d: 3.6, tg: "A" }, O: { d: 2.4, sl: 0.5 }, V: { d: 0.5, sl: -0.7 }, R: { d: 1.2, tg: "R" } };
-// "The cat knocked it over" TH-breath / T-A-T / T-A-T-T / breath-T / O-V-R; R held 0.4 s, then shut over 10 f. PLACEHOLDER times (s in shot 17).
-export const L16_TIMES = [[0.05, "TH"], [0.18, "breath"], [0.32, "T"], [0.45, "A"], [0.58, "T"], [0.72, "T"], [0.85, "A"], [0.98, "T"], [1.12, "T"], [1.25, "breath"], [1.38, "T"], [1.52, "O"], [1.65, "V"], [1.78, "R"], [2.18, "shut"]];
+// "The cat knocked it over" TH-breath / T-A-T / T-A-T-T / breath-T / O-V-R; R held 0.4 s, then shut over 10 f.
+// Times = vo/L16.words.json (Whisper: The 0-.174, cat .174-.417, knocked .417-.696, it .696-.87, over .87-1.113) + L16_AT (line start in shot 17).
+export const L16_AT = 0.05;
+export const L16_TIMES = [[0, "TH"], [0.11, "breath"], [0.174, "T"], [0.25, "A"], [0.36, "T"], [0.417, "T"], [0.49, "A"], [0.59, "T"], [0.65, "T"], [0.70, "breath"], [0.80, "T"],
+  [0.87, "O"], [0.98, "V"], [1.05, "R"], [1.45, "shut"]].map(([t, k]) => [Math.round((t + L16_AT) * 1000) / 1000, k]);
 export function mouthAt(t, list = L16_TIMES) {
   let i = -1; for (let j = 0; j < list.length; j++) if (t >= list[j][0]) i = j;
   if (i < 0) return { d: 0, sl: 0, tg: null };
