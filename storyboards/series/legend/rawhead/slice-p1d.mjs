@@ -53,7 +53,7 @@ function frame7(t, x) {
     const r = RS.room(LK, c, t, { crack: 0.2, lip: 0.5, winEve: winE, yard: 1, granDoor: 0.6 });
     const a = RA.arm(LK, c, us, "nail", { crack: 0.2, jug: x.word("L07", "jug") - s0, light: "E" });
     const n = a.nails[2], mid = "nailMask7";
-    const hand = `<defs><radialGradient id="${mid}g"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><circle cx="${n[0] + 40}" cy="${n[1]}" r="190" fill="url(#${mid}g)"/></mask></defs><g mask="url(#${mid})">${a.front}</g>`;
+    const hand = `<defs><radialGradient id="${mid}g"><stop offset="0" stop-color="#fff"/><stop offset="0.4" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><circle cx="${n[0] + 20}" cy="${n[1] - 15}" r="105" fill="url(#${mid}g)"/></mask></defs><g mask="url(#${mid})">${a.front}</g>`;
     return `${LK.defs()}${r.back}${r.inside}${r.leaf}${hand}${r.front}${lights(c)}${LK.grade()}${LK.vignette()}${LK.grain(7)}`;
   }
   // 7a: Granny medium, face ~170 px, feet on the floor in the fire's pool, candle-gold pool on her, looking at Tom (the camera) then the bare mat
@@ -74,21 +74,23 @@ function frame7(t, x) {
   return `${LK.defs()}${r.back}${furn}${mat}${r.inside}${r.leaf}${gran}${r.front}${lt}${LK.grade()}${LK.vignette()}${LK.grain(7)}`;
 }
 
+const TP = [360, 215];   // Tom's floor spot (plan cm), in front of the hob
 // ---------------------------------------------------------------- shot 8
 function frame8(t, x) {
   const u = t - x.t0, p = cl(u / (x.t1 - x.t0));
   RS.resetIds(); RF.resetIds(); RF2.resetIds(); RA.resetIds(); stockReset();
   LK.mood(0.15);
-  const c = RS.cam("catLie", p, { yaw: -78, push: [900, 960] });
+  // fix 1: medium of Tom (face ~240 px) at the hearth rug, pointing right at the cat on the hob seat; camera SW of both
+  const c = RS.cam({ C: [295, 345, 85], yaw: -47, pitch: 4, F: 1400, cx: 600, cy: 1000, push: [1400, 1440], drift: null, crack: 0.2, shots: [] }, p);
   const crack = lerp(0.2, 0.3, sm((t - 27.08) / 0.3));
   const r = RS.room(LK, c, t, { crack, lip: 0.5, winEve: 0.75, yard: 0 });
-  const tp = c.project([265, 165, 0]), kT = tp.s * CM.child;
-  const sT = play(u + 0.25, tomClip);
+  const tp = c.project([TP[0], TP[1], 0]), kT = tp.s * CM.child;
+  const sT = play(u + 0.25, tomClip), TY = 25;
   const tk = x.talk("L08", t);
-  sT.pose.expr = { state: "talk", talk: tk, look: 0.8 };
-  sT.pose.head = { ...sT.pose.head, yaw: 0, nod: (sT.pose.head?.nod ?? 0) + 3 * sm((t - 27.4) / 0.1) * (1 - sm((t - 27.55) / 0.15)) };
+  sT.pose.expr = { state: "talk", talk: tk, look: 0.85 };
+  sT.pose.head = { ...sT.pose.head, yaw: 25 - TY, nod: (sT.pose.head?.nod ?? 0) + 3 * sm((t - 27.4) / 0.1) * (1 - sm((t - 27.55) / 0.15)) };
   logSurface({ id: "floor", a: [0, tp.y], b: [1080, tp.y] });
-  const tomSvg = drawPerson(T, sT.pose, { x: tp.x + sT.x * kT, y: tp.y, k: kT, yaw: sT.yaw, on: "floor" });
+  const tomSvg = drawPerson(T, sT.pose, { x: tp.x + sT.x * kT, y: tp.y, k: kT, yaw: TY, on: "floor" });
   x.face(tp.x + 0.2 * kT, tp.y - 4.6 * kT, 0.5 * kT);
   // the cat on the hob seat (top h 42): head at the W end, facing W (screen left), head turned to the cupboard
   const cp = c.project([421, 272, 42]);
