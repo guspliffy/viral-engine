@@ -65,7 +65,8 @@ function draw11(t, x) {
   const view = KW.view("A-UNMASK", { F: 2800, cy: 1075 });
   return frame(x, t, view, (S) => {
     const h = headAnchor(S), tk = x.talk("L07", t);
-    const s = KC.unmask(her, 10 * F30 + (t - 20.30), { dir: 1, carry: "low" });
+    // FIX-1 Sol 7: the glove keeps the hook until 20.37 (the loop taken by 20.38), then mask and grip go down TOGETHER in 6 f (0.2 s), done at 20.57 (koto stab)
+    const s = KC.unmask(her, 10 * F30 + Math.max(0, t - 20.37) * (8 / 6), { dir: 1, carry: "low" });
     const st = { ...s.st, sway: (t - x.T[10]) * 1.9, blink: blinkAt(t, 22.10) };
     if (tk > 0.03) st.face = 3 + clamp(1.4 * tk);   // the slit opens (face 4) with each syllable of "Even like this?"
     else if (t >= 20.57) st.face = 3;               // the grin holds, mouth closed
@@ -82,19 +83,23 @@ function draw12(t, x) {
   const view = KW.view("A-BLADES", { cy: 1180 });
   return frame(x, t, view, () => {
     const gp = play(t, G_STAND);
-    const pose = { ...gp.pose, expr: { state: "fear", look: -0.6, blink: blinkAt(t, 24.40) } };
-    // her head centre on the spec's anchor: the stock pose is placed with a probe draw, then moved by the measured offset
+    // FIX-1 Sol 4: flinch on the closure (25.65, 0.15 s): the head recoils 14 px away from the blades and tucks 5 deg, the lids squeeze shut
+    const fw = Math.sin(Math.PI * clamp((t - 25.65) / 0.15)), blink = Math.max(blinkAt(t, 24.40), 0.95 * clamp(fw * 2));
+    const pose0 = { ...gp.pose, expr: { state: "fear", look: -0.6, blink: 0 } };
+    const pose = { ...gp.pose, head: { ...(gp.pose.head ?? {}), nod: (gp.pose.head?.nod ?? 0) + 5 * fw }, expr: { state: "fear", look: -0.6, blink } };
+    // her head centre on the anchor: the stock pose is placed with a probe draw (unflinched), then moved by the measured offset
     const at0 = { x: 0, y: 0, k: K12, yaw: -35, on: "floor" };
     const prev = globalThis.__HEADLOG; globalThis.__HEADLOG = [];
-    drawLayered(girlL, pose, at0); const hd = globalThis.__HEADLOG.find((q) => q.owner === "girl"); globalThis.__HEADLOG = prev;
-    const at = { ...at0, x: HEAD12[0] - hd.head[0], y: HEAD12[1] - hd.head[1] };
+    drawLayered(girlL, pose0, at0); const hd = globalThis.__HEADLOG.find((q) => q.owner === "girl"); globalThis.__HEADLOG = prev;
+    const at = { ...at0, x: HEAD12[0] - hd.head[0] + 14 * fw, y: HEAD12[1] - hd.head[1] };
     const girl = drawLayered(girlL, pose, at);
     x.face(HEAD12[0], HEAD12[1], 60);
-    // the open blades slide in from frame left (bows off frame) to the mouth corner, creep, then snip on "no."
+    // the open blades slide in from frame left (bows off frame), dir 22 deg down so the open upper blade stays at mouth level, not over the cheek / eye (Sol 14);
+    // the closed tips register on the mouth corner (540, 1180): tip = grip + 560 px along dir 22: end grip (11, 970) -> tip (530, 1180)
     const e = ease((t - 22.40) / 1.20), c = ease((t - 23.60) / 1.60);
-    const gx = lerp(-560, -60, e) + 20 * c, gy = lerp(1300, 1180, e);
+    const gx = lerp(-560, -34, e) + 45 * c, gy = lerp(1090, 970, e);
     const open = t < 25.55 ? 55 : KC.snip(t - 25.55);
-    return girl + KC.shearsSvg([gx, gy], 0, 400, open);
+    return girl + KC.shearsSvg([gx, gy], 22, 400, open);
   });
 }
 
