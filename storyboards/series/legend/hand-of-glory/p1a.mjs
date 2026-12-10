@@ -42,7 +42,7 @@ function frame(t, x, o) {
   gpose.expr = o.face(t);
   gAt.yaw = gs.yaw;
   const gp = probe(girl, gpose, gAt), head = gp.head, nose = [head[0] - 0.12 * gAt.k, head[1] + 0.08 * gAt.k];
-  const H = handOfGlory({ path: handPath, L: 540 * C.z, state: "held", fire: "lit4", view: "back", t, id: "hg",
+  const H = handOfGlory({ path: handPath, L: (o.L ?? 540) * C.z, state: "held", fire: "lit4", view: "back", t, id: "hg",
     breath: { nose, k: KH * C.z, phase: 0 } });
   const homeOf = (s) => [C.x + (s[0] - 540) / C.z, C.y + (s[1] - 960) / C.z];
   const S = settle(C, { t, fire: 0.85, hand: 1, handAt: homeOf(H.flameRow) });
@@ -54,7 +54,7 @@ function frame(t, x, o) {
   // thief: off-frame holder (R9). Hand origin = the target; shift him so his grip lands on it.
   const tAt = { ...place(C, [1250, 1700], 1, KT), on: "floor", yaw: undefined };
   const ts = play(t + 1.2, TREACH), tpose = ts.pose; tAt.yaw = ts.yaw;
-  const Lh = 540 * C.z;
+  const Lh = (o.L ?? 540) * C.z;
   const target = handPath(t);
   const grabbed = (at) => {
     const far = probe(thief, tpose, at).hands.sort((a, b) => Math.abs(b.grip[0] - at.x) - Math.abs(a.grip[0] - at.x))[0];
@@ -70,15 +70,15 @@ function frame(t, x, o) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 1
-const B1 = [[0, { z: 1 }], [1.6, { z: 1.35, x: 470, y: 830 }], [2.4, { z: 1.42, x: 470, y: 830 }]];
-const path1 = (tt) => [900 - 180 * E((tt - 0.30) / 1.80), 1290];
+const B1 = [[0, { z: 1, y: 870 }], [1.6, { z: 1.35, x: 470, y: 740 }], [2.4, { z: 1.42, x: 470, y: 740 }]];   // director 10 Dec: every camera y - 90
+const path1 = (tt) => { const s = Math.pow(Math.min(1, Math.max(0, tt) / 2.0), 0.8); return [940 - 200 * s, 1290 - 40 * s]; };   // director 10 Dec: moves from frame 0
 function draw1(t, x) {
-  return frame(t, x, { th: moodFor("1").th, beats: B1, path: path1, seed: 11,
+  return frame(t, x, { th: moodFor("1").th, beats: B1, path: path1, L: 620, seed: 11,
     face: (tt) => (tt < 1.75 ? { state: "fakeSleep", wing: -1 } : { state: "slit", slit: E((tt - 1.75) / 0.13), flame: 1 }) });
 }
 
 // ------------------------------------------------------------------------------------------------ shot 2
-const B2 = [[2.40, { z: 3.2, x: 451, y: 780 }], [4.05, { z: 3.4, x: 451, y: 783 }]];
+const B2 = [[2.40, { z: 2.1, x: 470, y: 830 - 90 }], [4.05, { z: 2.25, x: 470, y: 833 - 90 }]];   // director 10 Dec: wider
 const path2 = (tt) => [tt < 3.20 ? lerp(720, 640, E((tt - 2.40) / 0.80)) : lerp(640, 760, E((tt - 3.20) / 0.85)), 1290];
 function face2(tt) {
   if (tt < 3.30) return { state: "slit", slit: 1, flame: 1 };
