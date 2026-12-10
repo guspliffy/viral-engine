@@ -22,7 +22,7 @@ const stats = [], anchors = {}, cells = [];
 for (const nm of names) {
   const [shot, fn, o] = CFG[nm], th = LK.SHOT_TH[shot], t = KW.SHOT_T[shot] + 0.9;
   LK.resetIds(); KP.resetIds(); LK.mood(th);
-  const S = KB[fn]({}, t, { view: nm, ...o });
+  const S = KB[fn]({}, t, { view: nm, noStreet: !!process.env.NOSTREET, ...o });
   anchors[nm] = { shot, threat: th, at: Object.fromEntries(Object.entries(S.at).map(([k, v]) => [k, { x: Math.round(v.x), y: Math.round(v.y), k: +v.k.toFixed(1) }])) };
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${LK.defs()}${S.back}${S.mid}${S.glass}${S.front}${S.light}${LK.grade()}${LK.vignette()}${LK.grain(3)}</svg>`;
   await pg.setContent(`<body style="margin:0;background:#000">${svg}</body>`);

@@ -229,12 +229,12 @@ function farTown() {
 function ground() {
   const ex = 14000, cx = CAM.C[0], cy = CAM.C[1];
   const own = !O._street;
-  let s = `<path d="${D(gpoly([[cx - ex, cy - ex], [cx + ex, cy - ex], [cx + ex, cy + ex], [cx - ex, cy + ex]]))}" fill="${mix(M.road, M.tree, 0.5)}"/>`;
+  let s = own ? `<path d="${D(gpoly([[cx - ex, cy - ex], [cx + ex, cy - ex], [cx + ex, cy + ex], [cx - ex, cy + ex]]))}" fill="${mix(M.road, M.tree, 0.5)}"/>` : "";
   const fillQ = (x0, x1, y0, y1, col, op = 1, ex2 = "") => { const q = gpoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]); return q.length > 2 ? `<path d="${D(q)}" fill="${col}" opacity="${op}" ${ex2}/>` : ""; };
   // forecourt (paving), road A, lane
   s += fillQ(7100, 8700, -420, -214, mix(M.road, M.block, 0.28));
   if (own) { s += fillQ(-1500, 8700, -215, 215, M.road); s += fillQ(-1500, 8700, -190, 190, mix(M.road, INK, 0.06)); }
-  s += fillQ(7430, 7770, 150, 4420, mix(M.road, INK, 0.22));
+  s += fillQ(7430, 7770, 150, 4420, mix(M.road, INK, 0.12));
   // gutter lids: strips y +-190..215 (road), x 7430..7450 / 7750..7770 (lane), joints every 50 cm
   const gut = [];
   if (own) { gut.push([[6200, -215], [8700, -190]]); gut.push([[6200, 190], [8700, 215]]); }
@@ -256,7 +256,7 @@ function ground() {
   if (own) { s += fillQ(6200, 8700, -182, -174, mix(M.pole, M.road, 0.45), 0.8); s += fillQ(6200, 8700, 174, 182, mix(M.pole, M.road, 0.45), 0.8); }
   // patched asphalt: world-locked rectangles
   const PT = [[7420, 7700, -120, -40, 1], [7800, 8100, 40, 130, 0], [7480, 7700, 420, 560, 1], [7500, 7650, 1250, 1480, 0], [7520, 7740, 2150, 2330, 1], [7450, 7600, 2900, 3110, 0], [7560, 7740, 3600, 3760, 1], [7500, 7700, 4050, 4180, 0], [7050, 7300, -100, -20, 0], [8000, 8400, -380, -300, 1]];
-  PT.forEach(([x0, x1, y0, y1, d], i) => { s += fillQ(x0, x1, y0, y1, d ? mix(M.road, INK, 0.3) : mix(M.road, M.roadLit, 0.16), 0.55); });
+  PT.forEach(([x0, x1, y0, y1, d], i) => { s += fillQ(x0, x1, y0, y1, d ? mix(M.road, INK, 0.3) : mix(M.road, M.roadLit, 0.1), 0.4); });
   // L4 pool on the road (painted, not screen): fallback only
   if (own && LV.L4 > 0.05) {
     const radii = [420, 260, 140], als = [0.16, 0.22, 0.3];
@@ -272,7 +272,7 @@ function ground() {
     const Lp = [7400, -130, 460], pts = [];
     for (const [x, y] of [[7905, -345], [7995, -345], [7995, -255], [7905, -255]]) for (const h of [0, 215]) { const k = Lp[2] / (Lp[2] - h); pts.push([Lp[0] + (x - Lp[0]) * k, Lp[1] + (y - Lp[1]) * k]); }
     const hull = convex(pts), q = gpoly(hull);
-    if (q.length > 2 && LV.L4 > 0.05) {
+    if (q.length > 2 && LV.L4 > 0.05 && !O.noShadow && hull.every((p) => dep(p[0], p[1], 0) > 60)) {
       const mxx = q.reduce((a, p) => a + p[0], 0) / q.length, myy = q.reduce((a, p) => a + p[1], 0) / q.length;
       s += `<path d="${D(q.map((p) => [mxx + (p[0] - mxx) * 1.015, myy + (p[1] - myy) * 1.015]))}" fill="${E.shadowGround}" opacity=".3"/><path d="${D(q)}" fill="${E.shadowGround}" opacity=".42"/>`;
     }
@@ -298,7 +298,7 @@ function groundType(x, y) {
 }
 function grit() {
   let s = "";
-  const rings = [[28, 18, 420, 1], [84, 400, 1500, 2], [250, 1400, 4600, 3]], cx = CAM.C[0], cy = CAM.C[1];
+  const rings = [[10, 12, 190, 0], [28, 180, 520, 1], [84, 500, 1500, 2], [250, 1400, 4600, 3]], cx = CAM.C[0], cy = CAM.C[1];
   for (const [cell, lo, hi, lvl] of rings) {
     const R = Math.min(hi, 1700), i0 = Math.floor((cx - R) / cell), i1 = Math.ceil((cx + R) / cell), j0 = Math.floor((cy - R) / cell), j1 = Math.ceil((cy + R) / cell);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
@@ -308,10 +308,10 @@ function grit() {
       const base = gt === "lane" ? mix(M.road, INK, 0.22) : gt === "court" ? mix(M.road, M.block, 0.28) : M.road;
       const pr = hash(sd + 2);
       if (pr < 0.55) {      // pebble / grit
-        const rcm = cell * (0.04 + 0.07 * hash(sd + 3)), rx = Math.max(0.9, rcm * q.s), ry = Math.max(0.5, rx * 0.5);
+        const rcm = cell * (0.04 + 0.07 * hash(sd + 3)) * (lvl === 0 ? 1.4 : 1), rx = Math.max(0.9, rcm * q.s), ry = Math.max(0.5, rx * 0.5);
         s += `<ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${hash(sd + 4) < 0.5 ? mix(base, INK, 0.38) : mix(base, M.roadLit, 0.34)}" opacity="${n(0.5 + 0.35 * hash(sd + 5))}"/>`;
         if (rx > 3) s += `<ellipse cx="${n(q.x - rx * 0.2)}" cy="${n(q.y - ry * 0.25)}" rx="${n(rx * 0.55)}" ry="${n(ry * 0.5)}" fill="${mix(base, M.roadLit, 0.5)}" opacity=".4"/>`;
-      } else if (pr < 0.72) {   // crack
+      } else if (pr < (lvl === 0 ? 0.62 : 0.72)) {   // crack
         const a = hash(sd + 6) * Math.PI, L = cell * (0.5 + 0.9 * hash(sd + 7));
         const e = CAM.project([x + Math.cos(a) * L, y + Math.sin(a) * L, 0]), m = CAM.project([x + Math.cos(a + 0.4) * L * 0.5, y + Math.sin(a + 0.4) * L * 0.5, 0]);
         if (e.z > 20) s += `<path d="M${n(q.x)},${n(q.y)}Q${n(m.x)},${n(m.y)} ${n(e.x)},${n(e.y)}" stroke="${mix(base, INK, 0.6)}" stroke-width="${n(Math.max(0.6, 0.5 * q.s))}" fill="none" opacity=".6"/>`;
@@ -355,7 +355,7 @@ function neighbours() {
   const Ee = [[7810, 8140, 380, 1120, 1], [7810, 8140, 1320, 2040, 0], [7810, 8140, 2260, 3040, 1], [7810, 8140, 3280, 4220, 0]];
   W.forEach(([x0, x1, y0, y1, lt], i) => house(x0, x1, y0, y1, 300 + 20 * (i % 2), 440 + 15 * i, 300 + i, { win: [["E", 60, 140, 190, 250, lt && i === 1], ["E", 220, 300, 190, 250, false]] }));
   Ee.forEach(([x0, x1, y0, y1, lt], i) => house(x0, x1, y0, y1, 290 + 20 * (i % 2), 430 + 12 * i, 400 + i, { win: [["W", 80, 160, 190, 250, lt && i === 0], ["W", 260, 340, 190, 250, false]] }));
-  tree(7140, 1330, 620, 260, 71); tree(8230, 2150, 700, 300, 72); tree(7110, 3350, 560, 240, 73); tree(8210, 3210, 600, 260, 74); tree(8230, 600, 640, 240, 75);
+  tree(7140, 1330, 620, 260, 71); tree(8230, 2150, 700, 300, 72); tree(7110, 3350, 560, 240, 73); tree(8210, 3210, 600, 260, 74);
 }
 function wire(a, b, sag, col, wcm) {
   const pts = Array.from({ length: 13 }, (_, i) => { const u = i / 12, q = CAM.project([lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u) - sag * 4 * u * (1 - u)]); return q; });
@@ -373,12 +373,12 @@ function wires() {
 // ---------------------------------------------------------------- L4 (fallback) + L5
 function lampL4() {
   if (O._street) return;
-  const p = pj(7400, -240, 0), z = p.z; if (z < 100) return;
+  const p = pj(7400, -240, 0), z = p.z; if (z < 100 || dep(7400, -130, 460) < 100) return;
   let s = KP.prop("pole", p.x, p.y, p.s, { arm: 1, level: LV.L4, dir: 1 }, TT);
   add("back", z, s);
 }
 function lampL5() {
-  const foot = pj(7700, 4050, 0), z = foot.z; if (z < 60) return;
+  const foot = pj(7700, 4050, 0), z = foot.z; if (z < 60 || dep(7700, 4050, 430) < 60) return;
   let s = slab(7692, 7708, 4042, 4058, 0, 430, M.pole, { lit: 1 }) + slab(7686, 7714, 4039, 4061, 424, 434, mix(M.pole, INK, 0.3), { ink: 0.3 });
   const h = pj(7700, 4050, 430);
   s += KP.prop("tube", h.x, h.y + 3 * h.s, h.s, { type: "L5", level: LV.L5 }, TT);
@@ -388,6 +388,7 @@ function lampL5() {
 // ---------------------------------------------------------------- the home outside (front plane y 4400, x 7200-8400)
 function home() {
   const Y = 4400, z = dep(7600, Y, 100); if (z < 60) return;
+  const spriteOk = (x, y, h) => dep(x, y, h) > 60 && dep(x, y, h + 100) > 60;
   const lt = clamp(LV.pendant), glow = clamp(O.doorGlow ?? 0);
   const paperC = mix(mix(M.paper, E.pendant, 0.55 * lt), E.doorGlow, 0.7 * glow);
   const P = (x, h, d = 0) => [x, Y - d, h];
@@ -431,8 +432,8 @@ function home() {
   s += path(qd(7784, 7798, 142, 160, 1.5), mix(M.plaster, M.paper, 0.35), inkA(sw, 0.5));
   add("back", z + 1, s);
   let sp = "";
-  const mb = pj(7835, Y - 3, 70); if (mb.z > 60) sp += KP.prop("milkBox", mb.x, mb.y, mb.s, {}, TT);
-  const bc = pj(8250, Y - 4, 0); if (bc.z > 60) sp += KP.prop("bicycle", bc.x, bc.y, bc.s, { dir: 1 }, TT);
+  const mb = pj(7835, Y - 3, 70); if (spriteOk(7835, Y - 3, 70)) sp += KP.prop("milkBox", mb.x, mb.y, mb.s, {}, TT);
+  const bc = pj(8250, Y - 4, 0); if (spriteOk(8250, Y - 4, 0)) sp += KP.prop("bicycle", bc.x, bc.y, bc.s, { dir: 1 }, TT);
   void np;
   // morning glories on the E end: vine up the post, leaves, 7 flowers
   let g = "";
@@ -445,7 +446,7 @@ function home() {
   add("back", z, sp);
   if (O.bar) {
     const b = pj(O.bar === "lean" ? 7438 : 7600, Y - 6, O.bar === "lean" ? 0 : 95);
-    add("back", z - 1, KP.prop("bar", b.x, b.y, b.s, { state: O.bar, rot: O.bar === "lean" ? 78 : 0 }, TT));
+    if (b.z > 60) add("back", z - 1, KP.prop("bar", b.x, b.y, b.s, { state: O.bar, rot: O.bar === "lean" ? 78 : 0 }, TT));
   }
   // tiled hood over the door (fascia + soffit + roof edge), then the main roof (hip), eave 245 at y 4340, ridge 520 at y 4800
   let h = path([[7380, Y - 100, 196], [7820, Y - 100, 196], [7820, Y - 100, 214], [7380, Y - 100, 214]], lit(M.roofT, [7600, Y - 100, 205], [0, -1, 0]), inkA(sw));
@@ -519,8 +520,8 @@ function boxScene() {
   const open = clamp(O.door ?? 0);
   // floor + ceiling: always behind the people (mid ord 0); floor lit by the tube
   const tl = clamp(LV.tube);
-  add("mid", 1e6, path([[x0, y0, 0.3], [x1, y0, 0.3], [x1, y1, 0.3], [x0, y1, 0.3]], mix(mix(M.road, M.block, 0.3), E.tubePool, 0.32 * tl), ""), 0);
-  add("mid", 1e6 - 1, path([[x0 + 4, y0 + 4, 0.5], [x1 - 4, y0 + 4, 0.5], [x1 - 4, y1 - 4, 0.5], [x0 + 4, y1 - 4, 0.5]], mix(M.road, E.tubePool, 0.45 * tl), `opacity=".5"`), 0);
+  add("mid", 1e6, path([[x0, y0, 0.3], [x1, y0, 0.3], [x1, y1, 0.3], [x0, y1, 0.3]], mix(mix(M.road, INK, 0.3), E.tubePool, 0.06 * tl), ""), 0);
+  add("mid", 1e6 - 1, path([[x0 + 4, y0 + 4, 0.5], [x1 - 4, y0 + 4, 0.5], [x1 - 4, y1 - 4, 0.5], [x0 + 4, y1 - 4, 0.5]], mix(mix(M.road, INK, 0.3), E.tubePool, 0.12 * tl), `opacity=".5"`), 0);
   // panes
   for (const [name, [a, b, c]] of Object.entries(faces)) {
     if (name === "S" && open > 0.02) continue;
@@ -549,7 +550,7 @@ function boxScene() {
   add("glass", dep(bx, by, 4), plinth, 1);
   // cap: 4 faces (overhang 5), far faces to mid, near faces + top to glass; soffit in mid
   const cx0 = x0 - 5, cx1 = x1 + 5, cy0 = y0 - 5, cy1 = y1 + 5, ch0 = 200, ch1 = 215;
-  add("mid", dep(bx, by, 199) + 1, path([[cx0, cy0, ch0], [cx1, cy0, ch0], [cx1, cy1, ch0], [cx0, cy1, ch0]], lit(mix(M.red, INK, 0.45), [bx, by, 200], [0, 0, -1], 0.8), ""), 1);
+  add("mid", dep(bx, by, 199) + 1, path([[cx0, cy0, ch0], [cx1, cy0, ch0], [cx1, cy1, ch0], [cx0, cy1, ch0]], lit(mix(M.red, INK, 0.45), [bx, by, 200], [0, 0, -1], 0.2), ""), 1);
   const capFaces = [["N", C[1] < cy0, [[cx0, cy0, ch0], [cx1, cy0, ch0], [cx1 - 6, cy0 + 6, ch1], [cx0 + 6, cy0 + 6, ch1]], [0, -1, 0.3], [bx, cy0, 207]], ["S", C[1] > cy1, [[cx0, cy1, ch0], [cx1, cy1, ch0], [cx1 - 6, cy1 - 6, ch1], [cx0 + 6, cy1 - 6, ch1]], [0, 1, 0.3], [bx, cy1, 207]],
     ["W", C[0] < cx0, [[cx0, cy0, ch0], [cx0, cy1, ch0], [cx0 + 6, cy1 - 6, ch1], [cx0 + 6, cy0 + 6, ch1]], [-1, 0, 0.3], [cx0, by, 207]], ["E", C[0] > cx1, [[cx1, cy0, ch0], [cx1, cy1, ch0], [cx1 - 6, cy1 - 6, ch1], [cx1 - 6, cy0 + 6, ch1]], [1, 0, 0.3], [cx1, by, 207]]];
   for (const [nm, vis, q, nr, cen] of capFaces) {
@@ -559,11 +560,11 @@ function boxScene() {
   if (C[2] > ch1) add("glass", dep(bx, by, ch1), path([[cx0 + 6, cy0 + 6, ch1], [cx1 - 6, cy0 + 6, ch1], [cx1 - 6, cy1 - 6, ch1], [cx0 + 6, cy1 - 6, ch1]], lit(M.red, [bx, by, ch1], [0, 0, 1]), inkA(lw(0.4, zc))), 1);
   // inside: tube under the cap, shelf + phone + coins + directory on the N wall, moths
   const tb = pj(bx, by, 196);
-  add("mid", zc - 8, KP.prop("tube", tb.x, tb.y, tb.s, { type: "box", level: LV.tube }, TT), 2);
+  if (tb.z > 25) add("mid", zc - 8, KP.prop("tube", tb.x, tb.y, tb.s, { type: "box", level: LV.tube }, TT), 2);
   const sh = slab(x0 + 8, x1 - 8, y0 + 2, y0 + 27, 92, 95, M.wood, { lit: 1 });
   add("mid", dep(bx, y0 + 12, 94) + 2, sh, 2);
   const ph = pj(bx, y0 + 16, 95);
-  add("mid", dep(bx, y0 + 12, 100), KP.prop("phone", ph.x, ph.y, ph.s, { receiver: (O.receiver ?? 0) > 0.5 ? "ear" : "hung", coins: 3 }, TT), 2);
+  if (ph.z > 25) add("mid", dep(bx, y0 + 12, 100), KP.prop("phone", ph.x, ph.y, ph.s, { receiver: (O.receiver ?? 0) > 0.5 ? "ear" : "hung", coins: 3 }, TT), 2);
   // directory on a chain: a flat red book hung under the shelf at the E end
   const dz = dep(x1 - 14, y0 + 4, 70);
   add("mid", dz, line3([x1 - 14, y0 + 4, 92], [x1 - 14, y0 + 4, 82], M.pole, 0.5, 0.9, zc) + slab(x1 - 22, x1 - 8, y0 + 2, y0 + 5, 52, 82, mix(M.board, M.red, 0.4), { lit: 1 }), 2);
@@ -581,8 +582,12 @@ function boxScene() {
 function lights() {
   let s = "";
   const tl = clamp(LV.tube), l5 = clamp(LV.L5), l4 = clamp(LV.L4), pl = clamp(LV.pendant);
-  if (tl > 0.02) s += pool(7950, -300, [420, 260, 140], E.tubePool, [0.1 * tl, 0.14 * tl, 0.2 * tl], 301);
-  if (l5 > 0.02) s += pool(7700, 4050, [420, 260, 140], E.tubePool, [0.1 * l5, 0.14 * l5, 0.2 * l5], 302);
+  const inBox = clamp(dep(7950, -300, 100) / 220, 0.25, 1);   // camera inside the box: the ground pool under it is mostly out of frame, keep it faint
+  if (tl > 0.02) s += pool(7950, -300, [420, 260, 140], E.tubePool, [0.13 * tl * inBox, 0.18 * tl * inBox, 0.26 * tl * inBox], 301);
+  if (l5 > 0.02) s += pool(7700, 4050, [420, 260, 140], E.tubePool, [0.12 * l5, 0.17 * l5, 0.24 * l5], 302);
+  // the moon comes down the lane from the south: a faint pale strip on the ground (flat blobs along the axis)
+  const mo = clamp(LV.moon ?? 0.9);
+  for (let y = 700; y < 4000; y += 520) if (dep(7600, y, 0) > 150) s += pool(7600, y, [300, 190, 100], E.tube, [0.08 * mo, 0.11 * mo, 0.14 * mo], 330 + y);
   if (l4 > 0.02 && !O._street) s += pool(7400, -130, [420, 260, 140], E.bulbPool, [0.08 * l4, 0.12 * l4, 0.18 * l4], 303);
   if (pl > 0.02) s += pool(7600, 4340, [300, 180, 90], E.pool, [0.1 * pl, 0.16 * pl, 0.24 * pl], 304);
   // the discs: the box tube and the L5 tube (bulb disc <= 40 px)
@@ -611,12 +616,12 @@ function build(c, t, o, mode) {
   MISSING = [];
   LAY = { back: [], mid: [], glass: [], front: [] };
   SRC = [{ p: [7400, -130, 460], col: E.bulbPool, R: 1100, a: LV.L4 }, { p: [7950, -300, 196], col: E.tubePool, R: 800, a: LV.tube }, { p: [7700, 4050, 430], col: E.tubePool, R: 900, a: LV.L5 },
-    { p: [7600, 4380, 100], col: E.pool, R: 600, a: LV.pendant * 0.8 }, { p: [7600 - 1700, 5600 - 1700, 5000], col: E.tube, R: 20000, a: 0.18 * (LV.moon ?? 0.9) }];
+    { p: [7600, 4380, 100], col: E.pool, R: 600, a: LV.pendant * 0.8 }, { p: [7600 - 1700, 5600 - 1700, 5000], col: E.tube, R: 20000, a: 0.34 * (LV.moon ?? 0.9) }];
   // the moon lights faces turned south-ish: direction from KW.moonDir, placed far
   const md = KW.moonDir(o.moonEl ?? 18); SRC[4].p = [CAM.C[0] + md[0] * 6000, CAM.C[1] + md[1] * 6000, CAM.C[2] + md[2] * 6000]; SRC[4].R = 12000;
   // street() from K5 (box() only; wired last, tolerant of a missing or different file)
   let street = null; O._street = false;
-  if (mode === "box" && STREET && typeof STREET.street === "function") { try { street = STREET.street(c, t, { view: V, threat: o.threat }); O._street = !!street; } catch { street = null; O._street = false; } }
+  if (mode === "box" && !o.noStreet && STREET && typeof STREET.street === "function") { try { street = STREET.street(c, t, { view: V, threat: o.threat, lights: o.light || KW.LIGHT, moonEl: o.moonEl }); O._street = !!street; } catch { street = null; O._street = false; } }
   let back = "";
   if (!O._street) { back += sky(); farTown(); }
   back += ground();
