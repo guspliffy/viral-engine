@@ -5,7 +5,7 @@
 //   resetIds();                                       // once per frame
 //   svg += drawLayered(p, pose, { x, y, k, yaw, on: "floor" });   // = drawStock + the layers (same signature, same logs); no layers = drawStock
 //   svg += headInBed(t, { person: p, x, y, k, dir, door }); // a head on the pillow under a quilt (no body, no arms)
-// Layers (all need k >= 70 unless named):
+// Layers (all need k >= 70 unless named; schoolHat + randoseru draw from k 12, sailorCollar from k 25, candyCheek k >= 120; o.cheek is the girl's OWN side):
 //   freckles6         child/any: 6 freckles per cheek over the blush (4 px at k 150), k >= 100, front + 3/4 only.
 //   spikes            any (made for child hair "spiky"): 5 hair spikes breaking the crown by 0.085 hh, seeded lean.
 //   nightshirtClosed  child garment nightshirt: the skirt repainted closed (no flap lines), 3 fold lines in topS, trim in c.accent (6 px) at neck,
@@ -219,7 +219,7 @@ function packBob(G) {
   return -BOB * k * run * clamp(b / 0.15, -1, 1);
 }
 function schoolHat(person, G, c) {
-  const { k } = G; if (k < 40 || person.kind !== "child") return "";
+  const { k } = G; if (k < 12 || person.kind !== "child") return "";
   const F = headOf(person, G), hw = person.def.heads[person.id.head].w / 0.88, R = 0.594 * hw, dw = R - 0.16, H = 0.34, ryb = 0.04, ryo = 0.05;   // 1.35 x head wide, brim 0.16 deep, dome 0.34 high
   const sag = 0.16 * Math.tan(25 * D2R), c0 = -0.54, g = (x) => Math.exp(-((x / 0.28) ** 2));   // brim slopes down 25 deg; front edge (with the dips) lands at -0.40 = 0.10 above the brows (-0.29... -0.30)
   const edge = [], dome = [], cres = [];
@@ -262,7 +262,7 @@ function packHull(R, k, B, G, Zs = [0.3, 0.9]) {
 }
 function packBody(person, G, c, back) {
   const { R, k } = G, P = person.fig.P, B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), dy = packBob(G);
-  const hl = packHull(R, k, B, G); let s = poly(hl, sc(c, "pack"), sc(c, "packS"), k, { smooth: false, band: 0.3 });
+  const hl = packHull(R, k, B, G); let s = poly(hl, sc(c, "pack"), sc(c, "packS"), k, k >= 40 ? { smooth: false, band: 0.3 } : { tension: 0.12, band: 0.3 });
   if (cY < -0.1) {   // the back face towards us: flap to the bottom, one brass clasp
     const wX = 0.4, face = (d, X) => { const q = B.at(d, X * cY - 0.9 * sY); return [q[0], q[1] + dy]; };
     const fl = [face(0.2, -wX * 0.82), face(0.2, wX * 0.82), face(1.0, wX * 0.82), face(1.0, -wX * 0.82)];
@@ -277,9 +277,9 @@ function packBody(person, G, c, back) {
   }
   return s;
 }
-function randoseruUnder(person, G, c) { const { R, k } = G; return k < 40 || Math.cos((R.Y ?? 0) * D2R) < -0.1 ? "" : packBody(person, G, c, true); }
+function randoseruUnder(person, G, c) { const { R, k } = G; return k < 12 || Math.cos((R.Y ?? 0) * D2R) < -0.1 ? "" : packBody(person, G, c, true); }
 function randoseru(person, G, c) {
-  const { R, k } = G, P = person.fig.P; if (k < 40) return "";
+  const { R, k } = G, P = person.fig.P; if (k < 12) return "";
   const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3;
   if (cY < -0.1) return packBody(person, G, c, false);
   // two chest straps (front + 3/4 + profile), the near arms masked so no strap crosses a sleeve
@@ -292,7 +292,7 @@ function randoseru(person, G, c) {
   return mk + `<g mask="url(#${mid})">${st}</g>`;
 }
 function sailorCollar(person, G, c) {
-  const { R, k } = G, P = person.fig.P; if (k < 40) return "";
+  const { R, k } = G, P = person.fig.P; if (k < 25) return "";
   const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3, backV = cY < -0.25, nw = B.wid(0.15, 0.14), sw = B.wid(0.42, 0.28);
   const fr = (d, D) => B.at(d, sY * D * 0.95), lw = Math.max(1.2, 0.02 * k), st = Math.max(1.5, 0.03 * k), col = sc(c, "collar"), strp = person.colours.stripe ?? c.top ?? SCHOOL.stripe;
   const NL = B.at(-0.03, -nw), NR = B.at(-0.03, nw), SL = B.at(0.07, -sw), SR = B.at(0.07, sw);
@@ -323,7 +323,11 @@ function sailorCollar(person, G, c) {
 function candyCheek(person, G, c) {
   const { k, pose } = G, side = person.cheek ?? "right"; if (k < 120 || side === "off") return "";
   const F = headOf(person, G); if (F.back) return "";
-  const sd = side === "left" ? -1 : 1; if (F.as > 0.6 && sd !== F.f) return "";
+  // ANATOMICAL: o.cheek is the girl's OWN right / left cheek. Her right is screen-left when she faces us, screen-right in profile facing right
+  // (right vector = (-cos yaw, sin yaw) in screen-x / depth); a yaw flip moves it to the far side (hidden), never mirrors it.
+  const own = side === "left" ? -1 : 1, yw = F.yaw * D2R, cYw = Math.cos(yw), depth = own * Math.sin(yw) + 0.25 * cYw;
+  if (depth < 0.1) return "";
+  const sd = Math.abs(cYw) > 0.2 ? -own * Math.sign(cYw) : F.f;
   // on the face outline (the bob's inner edge, fcx +- 0.33 cf), centre 0.18 below the eye line (-0.06), 0.12 hh bump, the blush disc on it
   const ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (exprOf(pose).up ?? 0) * 0.06, cx = F.fcx + sd * 0.33 * F.cf, cyy = 0.12 + ny;
   const p = F.p(cx + sd * 0.03, cyy), p2 = F.p(cx - sd * 0.05, cyy), rx = 0.09 * k, ry = 0.08 * k;
@@ -331,6 +335,14 @@ function candyCheek(person, G, c) {
   s += `<ellipse cx="${n(p2[0])}" cy="${n(p2[1])}" rx="${n(rx * 0.95)}" ry="${n(ry * 0.9)}" fill="${c.skin}"/>`;
   s += ellipse(F.p(cx + sd * 0.01, cyy + 0.01), 0.055 * k, 0.045 * k, c.blush ?? "#e98a8a", { op: 0.55 });
   return s;
+}
+// back views (head yaw beyond 120): a continuous neck from the back of the head to the collar, drawn behind head, hair and dress top, so a
+// forward-leaning run never opens a gap of background between the bob and the collar
+function napeUnder(person, G, c) {
+  const { R, k } = G; if (k < 12) return "";
+  const F = headOf(person, G); if (!F.back) return "";
+  const B = bodyFrame(R, k, person.fig.P), a = F.p(-0.2, 0.3), b = F.p(0.2, 0.3), q = [B.at(0.12, -0.21), B.at(0.12, 0.21)];
+  return `<path d="${pathD([a, b, q[1], q[0]])}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(Math.max(1, 0.02 * k))}" stroke-linejoin="round"/>`;
 }
 function colours(person, map = {}) {
   const C = (v) => (v == null ? null : v[0] === "#" ? v : map[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
@@ -341,11 +353,12 @@ function colours(person, map = {}) {
 export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat };
 export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
-export const BACK_LAYERS = { randoseru: randoseruUnder };
+const LOW_K = ["randoseru", "sailorCollar", "schoolHat"];
+export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
-  const want = LAYER_ORDER.filter((name) => person.layers?.includes(name));
-  if (!want.length || (at.k ?? 100) < 70) return drawStock(person, pose, at, o);
+  const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn
+  if (!want.length) return drawStock(person, pose, at, o);
   const G = geometry(person, pose, at), c = colours(person, o.map);
   const layer = want.map((name) => LAYERS[name](person, G, c)).join(""), back = want.map((name) => BACK_LAYERS[name]?.(person, G, c) ?? "").join("");
   return drawStock(person, pose, at, { ...o, over: (o.over ?? "") + layer, ...(back ? { under: (o.under ?? "") + back } : {}) });

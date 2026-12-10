@@ -32,3 +32,5 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
   `actor({ ...p, kind: "woman" })`. Kuchisake-onna (`legend-kuchi-creature.mjs`) sits on it. (Kuchisake, 10 Dec 2026)
 - K2 fix (10 Dec 2026): child slots appended `hair: "bob"` (blunt fringe 0.05 over the brows, bob to the jaw, both ears covered) and `garment: "school"` (navy A-line, hem 1.35 x hip, 5 pleat lines);
   girl-school now uses both. schoolHat = cloth hat (dome 0.34, 6 gore seams, brim 0.16 sloping 25 deg with 2 dips, chin strap); sailorCollar = two flat flaps with V to 0.38 below the neck + white cuff bands; randoseru 0.5 deep in profile; candyCheek sits on the bob's face edge.
+- K2 fix 2 (10 Dec 2026): `preset("girl-school", { cheek })` is now ANATOMICAL: "right" / "left" = the girl's own cheek (her right is screen-left facing us); a yaw flip hides it, never mirrors it. `schoolHat` + `randoseru` draw from k 12 (plain shapes below k 40), `sailorCollar` from k 25 (`drawLayered` runs only these three below k 70). Back views (|yaw| > 120) get a continuous neck behind head and collar.
+
