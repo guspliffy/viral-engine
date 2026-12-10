@@ -315,3 +315,224 @@ export function settleSide_(x, y, s, o = {}) {
   }
   return g;
 }
+
+// ---------------- CASEMENT (deep splayed window, 40 x 50 cm glass, 2 x 3 panes, 8 px came) ----------------
+// (x, y) = bottom centre of the glass (the sill line), s px/cm wall scale. o { gw, gh px (default 40 s, 50 s), came 8, litSide 1 (right jamb catches the Hand's light) | -1, moon [col 0..1, row 0..1] disc or null,
+//   crack 0..1 (a crack across pane [1,1]), inside "" (svg drawn behind the came: B3's cut-outs), glass colour, seed }
+// casementGeom(x, y, s, o) -> { gl, gr, gt, gb, cx, cy, pane(c, r) centre, crack: [pts] }
+export function casementGeom(x, y, s, o = {}) {
+  const gw = o.gw ?? 40 * s, gh = o.gh ?? 50 * s, gl = x - gw / 2, gr = x + gw / 2, gb = y, gt = y - gh;
+  const pane = (c, r) => [gl + (c + 0.5) * gw / 2, gt + (r + 0.5) * gh / 3];
+  const cp = [[0.62, 0.36], [0.52, 0.47], [0.6, 0.55], [0.47, 0.66], [0.55, 0.78]].map(([a, b]) => [gl + a * gw, gt + b * gh]);   // the crack, in the lower-middle panes
+  return { gl, gr, gt, gb, gw, gh, cx: x, cy: (gt + gb) / 2, pane, crack: cp };
+}
+export function casement(x, y, s, o = {}) {
+  const G = casementGeom(x, y, s, o), { gl, gr, gt, gb, gw, gh } = G, sd = o.seed ?? 100, sp = 0.18 * gw, came = o.came ?? 8, ls = o.litSide ?? 1;
+  const base = lighter(M.wall, 0.06), oTL = [gl - sp, gt - sp * 0.8], oTR = [gr + sp, gt - sp * 0.8], oBL = [gl - sp, gb + sp * 0.6], oBR = [gr + sp, gb + sp * 0.6];
+  let g = pf([oTL, oTR, oBR, oBL], mix(M.wallT, M.under, 0.3), M.wallT, sd, { wob: 1.5, per: 60, ink: 4 });
+  g += pf([oTL, oTR, [gr, gt], [gl, gt]], darker(M.wall, 0.3), M.wallT, sd + 1, { wob: 0.8, ink: 3 });
+  g += pf([oTL, [gl, gt], [gl, gb], oBL], ls < 0 ? lighter(base, 0.18) : darker(base, 0.18), M.wallT, sd + 2, { wob: 0.8, ink: 3 });
+  g += pf([oTR, [gr, gt], [gr, gb], oBR], ls > 0 ? lighter(base, 0.18) : darker(base, 0.18), M.wallT, sd + 3, { wob: 0.8, ink: 3 });
+  g += pf([oBL, oBR, [gr + sp * 0.4, gb + sp * 0.1], [gl - sp * 0.4, gb + sp * 0.1]], lighter(M.wall, 0.16), M.wallT, sd + 4, { wob: 0.8, ink: 3.5, pa: 0.14 });   // the deep sill top
+  g += `<rect x="${n(gl - 9)}" y="${n(gt - 9)}" width="${n(gw + 18)}" height="${n(gh + 18)}" fill="${M.wood}" stroke="${M.ink}" stroke-width="4"/>`;
+  g += `<rect x="${n(gl)}" y="${n(gt)}" width="${n(gw)}" height="${n(gh)}" fill="${o.glass ?? mix(M.sky, M.moonHalo, 0.3)}"/>`;
+  g += `<path d="M${n(gl)},${n(gt + gh * 0.5)}L${n(gr)},${n(gt + gh * 0.1)}L${n(gr)},${n(gt)}L${n(gl)},${n(gt)}Z" fill="${M.moonHalo}" opacity=".16"/>`;
+  if (o.moon) { const c = [gl + o.moon[0] * gw, gt + o.moon[1] * gh]; g += `<circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(gw * 0.2)}" fill="${M.moonHalo}" opacity=".35"/><circle cx="${n(c[0])}" cy="${n(c[1])}" r="${n(gw * 0.12)}" fill="${M.moonDisc}"/>`; }
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const q = G.pane(c, r); g += stroke(`M${Q([q[0] - gw * 0.14, q[1] + gh * 0.08])}l${n(gw * 0.12)},${n(-gh * 0.1)}`, "#ffffff", 5, 0.14); }
+  g += o.inside ?? "";
+  g += stroke(`M${n(gl + gw / 2)},${n(gt)}V${n(gb)}M${n(gl)},${n(gt + gh / 3)}H${n(gr)}M${n(gl)},${n(gt + 2 * gh / 3)}H${n(gr)}`, M.ink, came + 3) + stroke(`M${n(gl + gw / 2)},${n(gt)}V${n(gb)}M${n(gl)},${n(gt + gh / 3)}H${n(gr)}M${n(gl)},${n(gt + 2 * gh / 3)}H${n(gr)}`, lighter(M.iron, 0.22), came);
+  const cr = o.crack ?? 0;
+  if (cr > 0.02) { const m = Math.max(2, Math.round(G.crack.length * cr)), pts = G.crack.slice(0, m), d = "M" + pts.map(Q).join("L"); g += stroke(d, M.ink, 9) + stroke(d, M.moonCut, 4.5) + stroke(`M${Q(pts[1] ?? pts[0])}l${n(-gw * 0.14)},${n(gh * 0.03)}M${Q(pts[2] ?? pts[0])}l${n(gw * 0.12)},${n(gh * 0.05)}`, M.moonCut, 3, 0.9); }
+  return g;
+}
+
+// ---------------- HEARTH (stone breast, mouth 150 x 115, mantel 150, crane + kettle, dogs, bellows) ----------------
+// (x, y) = mouth centre on the floor, s px/cm. o { sx 1 (horizontal squeeze for an oblique view), fire 0.85 (flame level; <= .3 coals only), t 0, fs (fire size px, 31 s), embers 0..1 (coal bed glow), seed }
+// the hearth's own glow blobs are NOT in here (they go in `light`: LIGHT.fire); anchors: mouth centre [x, y - 14 s] = the fire base, mantel y - 150 s.
+export function hearth(x, y, s, o = {}) {
+  const sx = o.sx ?? 1, X = (u) => x + u * s * sx, V = (v) => y - v * s, f = o.fire ?? 0.85, t = o.t ?? 0, sd = o.seed ?? 80, row = 14, cw = [8.5 * s * sx, 16 * s * sx];
+  const st = { fill: M.stone, tone: M.stoneT, tone2: lighter(M.stone, 0.12), hi: lighter(M.stone, 0.3), lo: M.stoneT, w: cw, j: 1.4 * s / 8, ink: Math.max(3, 0.5 * s) };
+  let g = pf([[X(-75), V(0)], [X(75), V(0)], [X(75), V(100)], [X(52), V(113)], [X(-52), V(113)], [X(-75), V(100)]], mix(M.hearth, M.under, 0.55), M.under, sd, { wob: 0.8, ink: 0, pa: 0.4 });
+  g += `<path d="${PD([[X(-75), V(70)], [X(75), V(70)], [X(75), V(100)], [X(52), V(113)], [X(-52), V(113)], [X(-75), V(100)]])}" fill="${M.under}" opacity=".45"/>`;
+  g += `<path d="${PD([[X(-75), V(0)], [X(75), V(0)], [X(60), V(8)], [X(-60), V(8)]])}" fill="${M.under}" opacity=".6"/>`;
+  for (let r = 0; r < 8; r++) { const v0 = r * row, v1 = Math.min(113, v0 + row); g += course(X(-105), X(-75), V(v1), V(v0), sd + r, { ...st, off: r % 2 * 4 * s * sx }) + course(X(75), X(105), V(v1), V(v0), sd + 20 + r, { ...st, off: r % 2 * 3 * s * sx }); }
+  g += pf([[X(-84), V(125)], [X(84), V(125)], [X(84), V(113)], [X(-84), V(113)]], M.wood, M.woodT, sd + 40, { wob: 1, per: 80, ink: Math.max(3, 0.5 * s), dabs: 14 });
+  for (let r = 0; r < 3; r++) { const v0 = 125 + r * row, v1 = Math.min(150, v0 + row); g += course(X(-105), X(105), V(v1), V(v0), sd + 50 + r, { ...st, off: r * 5 * s * sx }); }
+  for (let r = 0; r < 5; r++) { const v0 = 156 + r * row, v1 = v0 + row, hw = 92 - r * 3; g += course(X(-hw), X(hw), V(v1), V(v0), sd + 60 + r, { ...st, off: r * 4 * s * sx }); }
+  g += pf([[X(-116), V(154)], [X(116), V(154)], [X(112), V(148)], [X(-112), V(148)]], M.wood, M.woodT, sd + 70, { wob: 0.8, per: 80, ink: Math.max(3, 0.5 * s), dabs: 10 });
+  // mantel: 3 plates on edge (blue-banded), 2 candlesticks with unlit candles, a pewter jug
+  for (let i = 0; i < 3; i++) { const c = [X(-62 + i * 17), V(154 + 9)]; g += pf(ellPts(c[0], c[1], 8 * s * sx, 8 * s, 14), lighter(M.pewter, 0.2), M.stone, sd + 80 + i, { wob: 0, ink: Math.max(2.5, 0.4 * s) }) + `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(5.2 * s * sx)}" ry="${n(5.2 * s)}" fill="none" stroke="${M.jugBand}" stroke-width="${n(Math.max(2, 0.9 * s))}"/>`; }
+  for (const u of [-96, 96]) { g += pf([[X(u - 3.5), V(154)], [X(u + 3.5), V(154)], [X(u + 1), V(166)], [X(u - 1), V(166)]], M.pewter, M.stone, sd + 85 + u, { wob: 0.4, ink: Math.max(2.5, 0.4 * s) }) + pf([[X(u - 1.6), V(166)], [X(u + 1.6), V(166)], [X(u + 1.6), V(178)], [X(u - 1.6), V(178)]], M.sheet, M.sheetT, sd + 87 + u, { wob: 0.3, ink: Math.max(2, 0.35 * s) }); }
+  g += pf([[X(40), V(154)], [X(54), V(154)], [X(53), V(165)], [X(50), V(171)], [X(44), V(171)], [X(41), V(165)]], M.pewter, M.stone, sd + 90, { wob: 0.5, ink: Math.max(2.5, 0.4 * s) });
+  // inside: crane + kettle, dogs + logs, coals, fire
+  const ib = Math.max(4, 0.85 * s), ir = (d) => stroke(d, M.ink, ib + 3) + stroke(d, M.iron, ib) + stroke(d, lighter(M.iron, 0.3), ib * 0.3, 0.6);
+  g += ir(`M${Q([X(-68), V(6)])}L${Q([X(-68), V(106)])}`) + ir(`M${Q([X(-68), V(104)])}L${Q([X(14), V(104)])}`) + ir(`M${Q([X(-68), V(78)])}L${Q([X(-6), V(104)])}`) + ir(`M${Q([X(12), V(104)])}L${Q([X(12), V(84)])}`);
+  g += pf([[X(0), V(84)], [X(24), V(84)], [X(28), V(70)], [X(26), V(60)], [X(-2), V(60)], [X(-4), V(70)]], M.copper, darker(M.copper, 0.35), sd + 100, { wob: 0.6, ink: Math.max(3, 0.5 * s), pa: 0.3 }) + pf([[X(-4), V(70)], [X(-10), V(77)], [X(-8), V(79)], [X(-1), V(74)]], M.copper, darker(M.copper, 0.35), sd + 101, { wob: 0.3, ink: 2.5 });
+  g += stroke(`M${Q([X(1), V(84)])}Q${Q([X(12), V(95)])} ${Q([X(23), V(84)])}`, M.iron, ib * 0.7);
+  g += pf([[X(-34), V(14)], [X(34), V(14)], [X(34), V(8)], [X(-34), V(8)]], M.woodT, darker(M.woodT, 0.3), sd + 104, { wob: 1, ink: 0 });
+  if (o.embers !== 0) { const em = clamp(o.embers ?? (f > 0.3 ? 0.7 : 1), 0, 1); for (let i = 0; i < 9; i++) { const u = -38 + i * 9.5, c = [X(u), V(5 + (i % 2) * 3)]; g += pf(ellPts(c[0], c[1], 6.2 * s * sx, 3.4 * s, 10), mix(M.ember, M.hearthT, 0.55 - 0.45 * em), M.under, sd + 110 + i, { wob: 0, ink: 2.5 }) + `<path d="M${Q([c[0] - 4 * s * sx, c[1] - 2 * s])}Q${Q([c[0], c[1] - 3.6 * s])} ${Q([c[0] + 4 * s * sx, c[1] - 2 * s])}" fill="none" stroke="${M.blazeEdge}" stroke-width="${n(Math.max(2.5, 0.6 * s))}" opacity="${n(0.35 + 0.5 * em)}" stroke-linecap="round"/>`; } }
+  for (const u of [-38, 38]) g += ir(`M${Q([X(u), V(2)])}L${Q([X(u), V(24)])}`) + `<circle cx="${n(X(u))}" cy="${n(V(26))}" r="${n(2.2 * s)}" fill="${M.iron}" stroke="${M.ink}" stroke-width="3"/>`;
+  for (let i = 0; i < 2; i++) g += pf(ellPts(X(-14 + i * 28), V(20 + i * 3), 24 * s * sx, 5 * s, 12), M.woodT, darker(M.woodT, 0.4), sd + 120 + i, { wob: 0, ink: Math.max(3, 0.5 * s), pa: 0.3 });
+  if (f > 0.3) g += fire(LK, X(0), V(22), o.fs ?? 31 * s, t, clamp(f, 0, 1), sd);
+  if (o.bellows !== false) { const bx = X(-122), pts = [[bx, V(88)], [bx + 4 * s * sx, V(96)], [bx + 7 * s * sx, V(80)], [bx + 4 * s * sx, V(58)], [bx - 4 * s * sx, V(62)], [bx - 5 * s * sx, V(80)]]; g += pf(pts, M.settle, M.settleT, sd + 130, { wob: 0.5, ink: Math.max(3, 0.5 * s) }) + ir(`M${Q([bx, V(60)])}L${Q([bx - 1 * s * sx, V(46)])}`) + `<circle cx="${n(bx + 1.5 * s * sx)}" cy="${n(V(98))}" r="${n(1.1 * s)}" fill="${M.iron}"/>`; }
+  return g;
+}
+
+// ---------------- the far barred door (planks, ledges, Z brace, hinges, latch, bar, horseshoe, lantern, cloak peg): 88 x 185, a stage prop at s ~ 4 in settleSide ----------------
+// (x, y) = door centre x, floor y. o { bar 0 (deg: 0 = barred across the hooks at 102 cm, 90 = stowed upright on the pivot), lantern true }
+// anchors: pivot staple [x - 52 s, y - 102 s], open hook [x + 52 s, y - 102 s], bar grip knob upright (pivot.x, y - 127 s)
+export function doorFar(x, y, s, o = {}) {
+  const p = cmP(x, y, s), sd = o.seed ?? 130, ik = Math.max(3, 0.6 * s);
+  let g = pf([p(-56, 0), p(56, 0), p(56, 203), p(-56, 203)], mix(M.wall, M.stone, 0.4), M.stoneT, sd, { wob: 1, per: 60, ink: ik, pa: 0.2 });
+  g += pf([p(-50, 0), p(50, 0), p(50, 192), p(-50, 192)], M.wood, M.woodT, sd + 1, { wob: 0.8, ink: ik, dabs: 10 });
+  for (let i = 0; i < 5; i++) g += pf([p(-44 + i * 17.6, 0), p(-44 + (i + 1) * 17.6, 0), p(-44 + (i + 1) * 17.6, 185), p(-44 + i * 17.6, 185)], i % 2 ? M.door : mix(M.door, M.doorT, 0.25), M.doorT, sd + 2 + i, { wob: 0.6, ink: ik * 0.8, pa: 0.25, dabs: 10 });
+  for (const v of [32, 150]) g += pf([p(-44, v + 9), p(44, v + 9), p(44, v - 9), p(-44, v - 9)], M.doorT, darker(M.doorT, 0.3), sd + 10 + v, { wob: 0.6, ink: ik * 0.8 });
+  g += pf([p(-40, 41), p(-30, 41), p(40, 141), p(30, 141)], M.doorT, darker(M.doorT, 0.3), sd + 11, { wob: 0.4, ink: ik * 0.8 });
+  const ir = (d, w) => stroke(d, M.ink, w + 3) + stroke(d, M.iron, w);
+  for (const v of [150, 32]) g += ir(`M${Q(p(44, v))}L${Q(p(2, v))}`, Math.max(5, 2.4 * s)) + `<circle cx="${n(p(44, v)[0])}" cy="${n(p(44, v)[1])}" r="${n(1.8 * s)}" fill="${M.iron}" stroke="${M.ink}" stroke-width="3"/>`;
+  g += pf([p(-40, 106), p(-26, 106), p(-26, 98), p(-40, 98)], M.iron, lighter(M.iron, 0.2), sd + 12, { wob: 0.3, ink: 3 }) + ir(`M${Q(p(-38, 103))}L${Q(p(-18, 112))}`, Math.max(4, 1.2 * s));
+  // horseshoe over the lintel (open up)
+  g += stroke(`M${Q(p(-5, 214))}C${Q(p(-9, 204))} ${Q(p(9, 204))} ${Q(p(5, 214))}`, M.ink, Math.max(6, 2.4 * s) + 3) + stroke(`M${Q(p(-5, 214))}C${Q(p(-9, 204))} ${Q(p(9, 204))} ${Q(p(5, 214))}`, lighter(M.iron, 0.25), Math.max(6, 2.4 * s));
+  // unlit lantern left, cloak peg right with a dark cloak
+  if (o.lantern !== false) {
+    g += ir(`M${Q(p(-80, 170))}L${Q(p(-80, 156))}`, 5) + pf([p(-87, 156), p(-73, 156), p(-75, 130), p(-85, 130)], M.iron, lighter(M.iron, 0.2), sd + 14, { wob: 0.3, ink: ik * 0.7 }) + pf([p(-83, 152), p(-77, 152), p(-77, 134), p(-83, 134)], mix(M.window, M.under, 0.7), M.under, sd + 15, { wob: 0, ink: 0 });
+    g += ir(`M${Q(p(70, 150))}L${Q(p(70, 142))}`, 6) + pf([p(64, 146), p(76, 146), p(80, 104), p(60, 100)], M.cloth3, M.cloth3T, sd + 16, { wob: 0.8, ink: ik * 0.8, pa: 0.3 });
+  }
+  const ang = o.bar ?? 0, pv = p(-52, 102), bar = pf([[pv[0] - 3 * s, pv[1] - 3.2 * s], [pv[0] + 100 * s, pv[1] - 3.2 * s], [pv[0] + 100 * s, pv[1] + 3.2 * s], [pv[0] - 3 * s, pv[1] + 3.2 * s]], lighter(M.wood, 0.05), M.woodT, sd + 17, { wob: 0.6, ink: ik, dabs: 8 }) + `<circle cx="${n(pv[0] + 25 * s)}" cy="${n(pv[1] - 3.2 * s - 1.6 * s)}" r="${n(2.6 * s)}" fill="${M.wood}" stroke="${M.ink}" stroke-width="${n(ik * 0.8)}"/>`;
+  g += `<circle cx="${n(pv[0])}" cy="${n(pv[1])}" r="${n(2.6 * s)}" fill="${M.iron}" stroke="${M.ink}" stroke-width="3"/>` + ir(`M${Q(p(52, 109))}L${Q(p(52, 102))}L${Q(p(46, 96))}`, Math.max(4, 1.5 * s)) + tilt(bar, -ang, pv[0], pv[1]);
+  return g;
+}
+
+export const placeholder = (x, y, w, h, seed = 99) => pf([[x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y], [x - w / 2, y]], "#8c8c8c", "#707070", seed, { wob: 0, ink: 3 });   // grey slot (B3's cut-outs / gloved arm): base centre (x, y)
+export const PROPS = { mug, jug, loaf, bucket, bench, settleFront, settleSide_, settleGeom, casement, casementGeom, hearth, doorFar, fielded, tulip, course, placeholder };
+
+// ---------------- floor + wall helpers ----------------
+// flagstones in perspective: rows = y list (top first, growing gaps), vanishing point vp, wF = flag width at the first row; cull = [xmin, xmax] screen px
+function flags(rows, vp, wF, seed, cull = [-800, 1900]) {
+  let g = ""; const y0r = rows[0], kk = (y) => (y - vp[1]) / (y0r - vp[1]), tones = [M.floor, mix(M.floor, M.floorT, 0.45), lighter(M.floor, 0.07), mix(M.floor, M.wall, 0.1)];
+  for (let r = 0; r < rows.length - 1; r++) {
+    const ya = rows[r], yb = rows[r + 1], ka = kk(ya), kb = kk(yb), off = (r % 2) * wF * 0.5 + hash(seed + r) * wF * 0.3;
+    for (let c = -14; c < 18; c++) {
+      const xr0 = vp[0] + c * wF - off, xr1 = xr0 + wF * (0.85 + 0.3 * hash(seed + r * 13 + c)), X = (xr, k) => vp[0] + (xr - vp[0]) * k;
+      const q = [[X(xr0, ka), ya], [X(xr1, ka), ya], [X(xr1, kb), yb], [X(xr0, kb), yb]], lo = Math.min(q[0][0], q[3][0]), hi = Math.max(q[1][0], q[2][0]);
+      if (hi < cull[0] || lo > cull[1]) continue;
+      g += pf(q, tones[Math.floor(hash(seed + r * 31 + c * 7) * tones.length)], M.floorT, seed + r * 50 + c, { wob: 1.8, per: 120, ink: 3.5, pa: 0.2 });
+    }
+  }
+  return g;
+}
+// a rag rug oval: braided rings in 5 colours
+function rug(cx, cy, rx, ry, seed) {
+  const cs = [M.blanket, M.sheet, M.cloth4, M.cloth3, M.pillow]; let g = "";
+  for (let i = 0; i < 6; i++) { const f = 1 - i * 0.15; g += pf(ellPts(cx, cy, rx * f, ry * f, 22), cs[i % cs.length], darker(cs[i % cs.length], 0.35), seed + i, { wob: 1.5, per: 80, ink: 3.5, pa: 0.25 }) + `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx * (f - 0.07))}" ry="${n(ry * (f - 0.07))}" fill="none" stroke="${M.ink}" stroke-width="5" stroke-dasharray="14 12" opacity=".28"/>`; }
+  return g;
+}
+const wallPoly = (x0, y0, x1, y1, seed, o = {}) => pf([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], o.fill ?? M.wall, o.tone ?? M.wallT, seed, { wob: 0, ink: 0, dabs: o.dabs ?? 70, dl: 90, dw: 8, pa: 0.3 });
+const E = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+
+// ---------------- VIEW settle (FRAME 0): from the hearth, low, looking south at the settle front; s 17.6 px/cm ----------------
+// (C, o) o { t 0, fire .85 (light level f), hand 0..1 (the Hand's set fall), handAt [780,700] (world px of the flame row), sweep (0..1: handAt runs R -> L, shot 1), gutter 0..1, blaze 0..1, dark 0..1 (fall -> 0), extra "" }
+// back: wall, flags, rag rug; mid: the settle (back panels, heart cut, wings, shawl, patchwork seat, apron); front: ""; light: FIRE + HAND (+ BLAZE)
+// A (home px, zoom 1): eye [470,830] (her eye), seat [470,1920] (seat top, front edge), floor 2598, heart, heartH, wingX [0,110], fire [-260,1150], knee, foot [330,2598], thief [1250,1700], rug, panel centres, handAt
+export function settle(C, o = {}) {
+  const S = 17.6, floorY = 2598, cx = 85 * S, G = settleGeom(cx, floorY, S), f = o.fire ?? 0.85, dk = 1 - (o.dark ?? 0);
+  const handAt = o.handAt ?? (o.sweep != null ? [lerp(1000, 200, E(o.sweep)), 700] : [780, 700]);
+  let wall = wallPoly(-1800, -700, 3300, floorY + 40, 11, { dabs: 80 });
+  wall += `<path d="${PD([[-1800, 1300], [-250, 1300], [-250, floorY + 40], [-1800, floorY + 40]])}" fill="${M.wallT}" opacity=".25"/>`;
+  let floor = flags([floorY, 2700, 2830, 2990, 3190, 3440, 3750, 4100], [540, 1366], 880, 7, [-900, 2000]) + rug(540, 3290, 820, 250, 17);
+  floor += `<path d="${PD([[-1800, floorY], [3300, floorY], [3300, floorY + 70], [-1800, floorY + 70]])}" fill="${M.under}" opacity=".45"/>`;
+  const mid = settleFront(cx, floorY, S) + (o.extra ?? "");
+  let light = LIGHT.fire(C, [-260, 1150], f * dk) + LIGHT.hand(C, handAt, { a: (o.hand ?? 0) * dk, gutter: o.gutter ?? 0 });
+  if (o.blaze) light += LIGHT.blaze(C, handAt, o.blaze);
+  const A = { eye: [470, 830], seat: [470, G.seatY], seatY: G.seatY, floor: floorY, flags: floorY, heart: G.heart, heartH: G.heartH, wingX: G.wingX, fire: [-260, 1150], knee: [470, G.seatY], foot: [330, floorY], thief: [1250, 1700], rug: [540, 3290], panels: G.panels.map((q) => q.cx), handAt, s: S };
+  return { back: layer(C, 0.85, wall) + layer(C, 1, floor), mid: layer(C, 1, mid), front: "", light, A };
+}
+
+// ---------------- VIEW settleSide: the room's west half looking east, medium; s 8 at the settle, flat stage (all floor contacts on y 1760) ----------------
+// o { t 0, fire .85 (light + flame level; <= .45 low, .35 embers, .15 coals only), hand 0..1, handAt [260,1150], gutter, doorLight 0..1 (pool on the door's right half, shot 17b), bar 0 (deg: 0 barred .. 90 upright), blaze, dark, extra }
+// back: east wall + door + bench + bucket, north wall + hearth, flags, rug; mid: the settle (west end board, patchwork seat, shawl); light
+// A: seat [340,1452] front edge top (back of the seat at x 676), seatBack 676, floor 1760, fire [60,1640], fireMouth, thief [230,1760] (stands left of her), door [820,1760], barPivot [612,1352], barHook [1028,1352], bench top [1120,1520], bucket, bucketBail, boots [230,1760]
+export function settleSide(C, o = {}) {
+  const FY = 1760, S = 8, f = o.fire ?? 0.85, dk = 1 - (o.dark ?? 0), t = o.t ?? 0, handAt = o.handAt ?? [260, 1150];
+  const dx = 820, dS = 4, bx = 1130, bench_y = FY, benchTop = FY - 60 * dS;
+  let wall = wallPoly(-600, -800, 1700, FY + 20, 111, { dabs: 80 });
+  wall += `<path d="${PD([[-600, -800], [420, -800], [420, FY + 20], [-600, FY + 20]])}" fill="${M.wallT}" opacity=".55"/><path d="M420,-800V${FY + 20}" stroke="${M.ink}" stroke-width="6" opacity=".6"/>`;
+  wall += `<path d="${PD([[420, -800], [1700, -800], [1700, 860], [420, 860]])}" fill="${M.under}" opacity=".55"/>`;
+  wall += pf([[836, 860], [916, 860], [1283, 0], [1067, 0]], M.beam, M.woodT, 112, { wob: 1, per: 90, ink: 4, dabs: 12 });
+  // herb bunches on the beam end are in B2's views; here: wall courses of limewash over stone left to dabs.
+  let back = wall + doorFar(dx, FY, dS, { bar: o.bar ?? 0 });
+  back += bench(bx, bench_y, dS, { w: 70, k: 0.4 }) + bucket(bx - 22, benchTop - 6, dS, { k: 0.4, bail: 30, lean: 6 });
+  back += hearth(60, FY, 6.5, { sx: 0.36, fire: f * dk > 0.3 ? f : 0.3, t, embers: o.embers });
+  let floor = flags([FY, 1850, 1960, 2100, 2260, 2450, 2700], [700, 1366], 400, 8, [-900, 1900]) + rug(260, 1960, 360, 70, 18);
+  floor += `<path d="${PD([[-600, FY], [1700, FY], [1700, FY + 40], [-600, FY + 40]])}" fill="${M.under}" opacity=".4"/>`;
+  const mid = settleSide_(340, FY, S, { dir: 1 }) + (o.extra ?? "");
+  let light = LIGHT.fire(C, [60, 1600], f * dk) + LIGHT.hand(C, handAt, { a: (o.hand ?? 0) * dk, gutter: o.gutter ?? 0 });
+  if (o.doorLight) light += blobs(C, [900, 1000], [700, 400], M.glory, [0.12, 0.16], 49, 1, o.doorLight);
+  if (o.blaze) light += LIGHT.blaze(C, handAt, o.blaze);
+  const pv = [dx - 52 * dS, FY - 102 * dS], hk = [dx + 52 * dS, FY - 102 * dS], bu = [bx - 22, benchTop - 6];
+  const A = { seat: [340, FY - 38.5 * S], seatBack: 676, floor: FY, fire: [60, 1640], fireMouth: [60, FY], thief: [230, FY], boots: [230, FY], door: [dx, FY], barPivot: pv, barHook: hk, barKnobUp: [pv[0], FY - 127 * dS], bench: [bx, benchTop], bucket: bu, bucketBail: [bu[0] + 6, bu[1] - 30 * dS], handAt, s: S };
+  return { back: layer(C, 1, back) + layer(C, 1, floor), mid: layer(C, 1, mid), front: "", light, A };
+}
+
+// ---------------- VIEW table: looking east, high 3/4 down; s 10 at the table front ----------------
+// o { t 0, fire .85, hand 0..1, handAt [540,1420], gutter, blaze 0..1 (23-24b), dark 0..1 (25: fall goes to 0 + moon shafts), shaftA .24, window "moon"|"dark", moon true, crack 0..1 (window A), peek "A"|"B"|"AB" (grey cut-out slots),
+//   gloved 0|1 (grey arm through A to the Hand), steam 0..1 (bucket), mug {fill 1, angle 0, spill 0, dir 1}, jug {angle 0, spill 0, dir -1}, bucket {water 1, tilt 0, lean 0, bail 30}, extra }
+// back: wall, herbs, both casements, bench + bucket; mid: table top (planks), mug, jug, loaf + board + knife, apron; front: runner cloth, grey arm; light
+// A: top {back 1240, front 1653, poly}, contact [540,1420], mug [720,1400], jug [360,1380], jugHandle [465,1180], loaf [870,1290], winA {x 1080 (z 70, right)}, winB {x 0 (z 190, left)}, glass rects, crack pts, peekA/peekB slots, arm {from,to},
+//   bucket [-300,1516], bucketBail [-300,1246], bench top y 1417..1590, handFloor (where the Hand lies)
+export function table(C, o = {}) {
+  const t = o.t ?? 0, f = o.fire ?? 0.85, dk = 1 - (o.dark ?? 0), S = 10, WS = 9, k = 0.55, mo = o.mug ?? {}, jo = o.jug ?? {}, bo = o.bucket ?? {};
+  const BL = [-120, 1240], BR = [1210, 1240], FR = [1300, 1653], FL = [-210, 1653], GY = 760, gw = 360, gh = 420, xA = 1080, xB = 0;
+  const gA = casementGeom(xA, GY, WS, { gw, gh }), gB = casementGeom(xB, GY, WS, { gw, gh }), dark = o.window === "dark";
+  const slot = (g) => ({ cx: g.cx, bottom: g.gb, w: 210, h: 290 });
+  const inA = /A/.test(o.peek ?? "") ? placeholder(xA, GY - 20, 210, 290, 301) : "", inB = /B/.test(o.peek ?? "") ? placeholder(xB, GY - 20, 210, 290, 302) : "";
+  let back = wallPoly(-1800, -500, 2800, 2400, 201, { dabs: 90 });
+  back += `<path d="${PD([[-1800, -500], [2800, -500], [2800, 90], [-1800, 90]])}" fill="${M.under}" opacity=".4"/>`;
+  back += casement(xB, GY, WS, { gw, gh, litSide: 1, moon: o.moon === false ? null : [0.65, 0.22], inside: inB, seed: 210 });
+  back += casement(xA, GY, WS, { gw, gh, litSide: -1, moon: o.moon === false ? null : [0.35, 0.2], crack: o.crack ?? 0, inside: inA, seed: 220 });
+  // herbs between the windows on a peg rail
+  back += pf([[330, 292], [750, 292], [750, 312], [330, 312]], M.wood, M.woodT, 230, { wob: 1, ink: 4, dabs: 8 });
+  [[420, 0], [540, 1], [660, 2]].forEach(([hx, i]) => {
+    const cols = [M.heathL, M.bread, M.leaf]; let b = stroke(`M${n(hx)},312V${n(340)}`, M.rope ?? M.woodT, 6);
+    b += pf([[hx - 8, 336], [hx + 8, 336], [hx + 30 + i * 3, 530 + i * 18], [hx - 30 - i * 3, 530 + i * 18]], mix(cols[i], M.wallT, 0.25), M.wallT, 240 + i, { wob: 2, per: 40, ink: 3.5, pa: 0.3 });
+    for (let j = 0; j < 7; j++) b += `<circle cx="${n(hx + jit(250 + i * 9 + j, 26))}" cy="${n(430 + j * 18 + jit(260 + j, 8))}" r="${n(9 + hash(270 + j) * 6)}" fill="${i === 1 ? M.bloom : cols[i]}" opacity=".85"/>`;
+    b += pf([[hx - 11, 330], [hx + 11, 330], [hx + 8, 352], [hx - 8, 352]], M.sheet, M.sheetT, 280 + i, { wob: 0.4, ink: 2.5 });
+    back += b;
+  });
+  // bench + bucket at the left, behind the table end
+  const bY = 1590 + 60 * WS, bkx = -300, bkY = 1590 - 15 * WS * k;
+  back += bench(-470, bY, WS, { w: 56, k }) + bucket(bkx, bkY, WS, { k, bail: bo.bail ?? 30, lean: bo.lean ?? 0, water: bo.water ?? 1, tilt: bo.tilt ?? 0, steam: o.steam ?? 0, t, seed: 41 });
+  // the table: top plane in planks, front apron, the dark under
+  let mid = pf([[FL[0] + 40, FL[1] + 80], [FR[0] - 40, FR[1] + 80], [FR[0] - 40, 2400], [FL[0] + 40, 2400]], mix(M.under, M.floorT, 0.3), M.under, 300, { wob: 0, ink: 0 });
+  mid += pf([BL, [BL[0], BL[1] + 50], [FL[0], FL[1] + 88], FL], darker(M.wood, 0.35), M.woodT, 301, { wob: 1, ink: 4 });
+  mid += pf([FL, FR, [FR[0], FR[1] + 90], [FL[0], FL[1] + 90]], darker(M.wood, 0.28), M.woodT, 302, { wob: 1.2, per: 100, ink: 4.5, dabs: 20 });
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4, b = (i + 1) / 4, L = (v, e) => [lerp(BL[0], FL[0], v), lerp(BL[1], FL[1], v)], R = (v) => [lerp(BR[0], FR[0], v), lerp(BR[1], FR[1], v)];
+    mid += pf([L(a), R(a), R(b), L(b)], [M.wood, lighter(M.wood, 0.07), mix(M.wood, M.settle, 0.4), lighter(M.wood, 0.03)][i], M.woodT, 310 + i, { wob: 1.2, per: 140, ink: 3.5, pa: 0.25, dabs: 30, dl: 100, dw: 4 });
+  }
+  const knots = [[200, 1330], [980, 1580], [560, 1560]]; knots.forEach(([kx, ky], i) => { mid += `<ellipse cx="${kx}" cy="${ky}" rx="26" ry="9" fill="${M.woodT}" opacity=".55"/><ellipse cx="${kx}" cy="${ky}" rx="12" ry="4" fill="${M.under}" opacity=".5"/>`; });
+  mid += `<path d="${PD([[BL[0], BL[1]], [BR[0], BR[1]], [BR[0], BR[1] + 26], [BL[0], BL[1] + 26]])}" fill="${M.under}" opacity=".32"/>`;   // wall shadow along the back edge
+  const J = [360, 1380], Mg = [720, 1400], Lf = [870, 1290];
+  mid += loaf(Lf[0], Lf[1], S, { k, seed: 31 });
+  mid += `<ellipse cx="${Mg[0] + 14}" cy="${Mg[1] + 6}" rx="62" ry="18" fill="${M.under}" opacity=".4"/>` + mug(Mg[0], Mg[1], S, { k, seed: 11, ...mo });
+  mid += `<ellipse cx="${J[0] + 6}" cy="${J[1] + 6}" rx="88" ry="22" fill="${M.under}" opacity=".4"/>` + jug(J[0], J[1], S, { k, seed: 21, ...jo });
+  mid += o.extra ?? "";
+  // front: runner cloth hanging off the front edge, grey arm through A
+  let front = `<path d="${PD([[690, FR[1] - 36], [1010, FR[1] - 36 + 4], [1020, FR[1] + 250], [700, FR[1] + 246]])}" fill="${M.sheet}" stroke="${M.ink}" stroke-width="4"/>`;
+  front += pf([[698, FR[1] + 130], [1014, FR[1] + 134], [1018, FR[1] + 190], [702, FR[1] + 186]], M.jugBand, mix(M.jugBand, M.iron, 0.4), 320, { wob: 1, ink: 3, pa: 0.2 });
+  for (let i = 0; i < 6; i++) front += `<path d="M${n(720 + i * 52)},${n(FR[1] + 160)}l16,-16l16,16l-16,16Z" fill="${M.sheet}" opacity=".9"/>`;
+  for (let i = 0; i < 9; i++) front += stroke(`M${n(710 + i * 38)},${n(FR[1] + 246)}v${n(26 + hash(330 + i) * 14)}`, M.sheet, 7);
+  const crk = gA.crack[4], hand = o.handAt ?? [540, 1420], armTo = [hand[0] + 90, hand[1] - 70];
+  if (o.gloved) { const ax = armTo[0] - crk[0], ay = armTo[1] - crk[1], L = Math.hypot(ax, ay), nx = -ay / L * 55, ny = ax / L * 55; front += pf([[crk[0] + nx, crk[1] + ny], [armTo[0] + nx * 0.8, armTo[1] + ny * 0.8], [armTo[0] - nx * 0.8, armTo[1] - ny * 0.8], [crk[0] - nx, crk[1] - ny]], "#8c8c8c", "#707070", 340, { wob: 0, ink: 3 }); }
+  // light
+  const wins = [[xB, 640], [xA, 640]];
+  let light = LIGHT.fire(C, [-900, 1000], f * dk, { k: 0.8 }) + LIGHT.hand(C, hand, { a: (o.hand ?? 0) * dk, table: true, wall: [540, 700], gutter: o.gutter ?? 0 });
+  if (o.blaze) light += LIGHT.blaze(C, [540, 1250], o.blaze, { beams: [540, 300] });
+  if (o.dark) {
+    const sa = (o.shaftA ?? 0.24) * o.dark;
+    light += LIGHT.dark(C, wins, { a: o.dark });
+    for (const [wx, sg] of [[xB, 1], [xA, 1]]) light += LIGHT.shaft(C, [[wx - 180, GY], [wx + 180, GY], [wx + 180 - 330, 1960], [wx - 180 - 330, 1960]], sa) + LIGHT.shaft(C, [[wx - 180, GY], [wx + 180, GY], [wx + 180 - 330, 1960], [wx - 180 - 330, 1960]].map(([a, b]) => [a + 0, b]), 0);
+  }
+  const A = { top: { back: 1240, front: 1653, poly: [BL, BR, FR, FL] }, contact: [540, 1420], handFloor: [540, 1420], mug: Mg, jug: J, jugHandle: [J[0] + 10.5 * S, J[1] - 20 * S], loaf: Lf, winA: { x: xA, z: 70, glass: [gA.gl, gA.gt, gA.gr, gA.gb] }, winB: { x: xB, z: 190, glass: [gB.gl, gB.gt, gB.gr, gB.gb] }, crack: gA.crack, peekA: [xA, GY - 20, 210, 290], peekB: [xB, GY - 20, 210, 290], arm: { from: crk, to: armTo }, bucket: [bkx, bkY], bucketBail: [bkx + (bo.lean ?? 0) * WS, bkY - (bo.bail ?? 30) * WS], bench: { x: -470, topFront: 1590, topBack: 1417 }, s: S, wallS: WS };
+  return { back: layer(C, 1, back), mid: layer(C, 1, mid), front: layer(C, 1, front), light, A };
+}
