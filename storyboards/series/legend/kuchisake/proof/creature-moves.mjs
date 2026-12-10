@@ -31,15 +31,15 @@ const SHOTS = [
     return g + KC.draw(her, s.pose, { x, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st, { held });
   } },
   { id: "shadow", dur: 2.0, crop: [0, 1240, 1080, 560], draw: (u) => {
-    const gx = 760 - u * 60, k = 36;
-    return `<rect x="0" y="1380" width="${W}" height="320" fill="#4a4288"/>` + KC.shadow(her, u, { x: -300 + u * 1.6 * 240, y: 1560, k }, { len: 3, ang: 0, dir: 1, open: KC.snips(u, [0.9]) }) +
+    const gx = 760, k = 70;
+    return `<rect x="0" y="1380" width="${W}" height="320" fill="#4a4288"/>` + KC.shadow(her, u, { x: -1560 + u * 1.6 * 260, y: 1560, k }, { len: 3, ang: 2, dir: 1, open: KC.snips(u, [1.2]) }) +
       drawStock(girl, GA.rest(u).pose, { x: gx, y: 1580, k: 70, yaw: -90, on: "street" });
   } },
   { id: "doorShadow", dur: 2.4, crop: [100, 560, 920, 1000], draw: (u) => {
     const [px, py, pw, ph] = PAPER; let g = `<rect x="${px - 30}" y="${py - 30}" width="${pw + 60}" height="${ph + 60}" fill="#3a2418"/><rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="#f2d9a0"/>`;
     for (let i = 1; i < 4; i++) g += `<path d="M${px + (pw * i) / 4},${py} v${ph}" stroke="#3a2418" stroke-width="8"/>`;
     for (let i = 1; i < 5; i++) g += `<path d="M${px},${py + (ph * i) / 5} h${pw}" stroke="#3a2418" stroke-width="8"/>`;
-    return g + KC.doorShadow(her, u - 0.2, { x: 830, y: 1500, k: 130, on: "floor" }, { clip: PAPER, drop: 0.5, dir: -1 });
+    return g + KC.doorShadow(her, u - 0.2, { x: 830, y: 1500, k: 130 }, { clip: PAPER, drop: 0.5, dir: -1 });
   } },
   { id: "snip", dur: 1.4, crop: [0, 430, 1080, 1100], draw: (u) => { const s = KC.stand(her, 0.5, { yaw: 35, carry: "low" }); return KC.draw(her, s.pose, { x: 330, y: 950 + 4.25 * 330, k: 330, yaw: s.yaw }, { ...s.st, blink: 0, sway: u * 1.9, shears: { ...s.st.shears, open: KC.snips(u, [0.3, 0.9]) } }); } },
 ];
@@ -51,7 +51,7 @@ export const shotAt = (t) => TIMELINE.find((s) => t < s.end) ?? TIMELINE.at(-1);
 
 export function draw(t) {
   resetIds();
-  const sh = SHOTS.find((s) => t < s.end) ?? SHOTS.at(-1), u = t - sh.at;
+  const sh = SHOTS[TIMELINE.indexOf(shotAt(t))], u = t - sh.at;
   logSurface({ id: "floor", a: [0, FLOOR], b: [W, FLOOR] }); logSurface({ id: "street", a: [0, 1580], b: [W, 1580] });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${BG}"/><rect x="0" y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="${GROUND}"/>${sh.draw(u)}</svg>`;
 }

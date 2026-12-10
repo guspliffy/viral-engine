@@ -11,7 +11,7 @@ const FB = await import("./creature-faces.mjs"), MB = await import("./creature-m
 const args = process.argv.slice(2), oi = args.indexOf("--out"), OUT = oi >= 0 ? args[oi + 1] : "/mnt/project-files/videos/folklore-legend/kuchisake/sheets/";
 const only = args.filter((a, i) => !a.startsWith("--") && (oi < 0 || i !== oi + 1));
 const shot = (B, id) => B.TIMELINE.find((s) => s.id === id || s.id.startsWith(id));
-const span = (B, id, cnt, crop, a = 0, b = 1) => { const s = shot(B, id); return Array.from({ length: cnt }, (_, i) => ({ t: s.at + (s.end - s.at - 1 / 30) * (a + ((b - a) * i) / (cnt - 1)), crop })); };
+const span = (B, id, cnt, crop, a = 0, b = 1) => { const s = shot(B, id); return Array.from({ length: cnt }, (_, i) => ({ t: s.at + 0.001 + (s.end - s.at - 1 / 30) * (a + ((b - a) * i) / (cnt - 1)), crop })); };
 const FACE = [290, 470, 500, 640], BODY = MB.CROP;
 const SHEETS = {
   "creature-faces": { B: FB, cols: 5, cellW: 240, cells: ["face1", "face2", "face3", "face4", "face5"].map((id) => ({ t: shot(FB, id).at + 0.5, crop: FACE })) },
@@ -19,6 +19,7 @@ const SHEETS = {
   "creature-mask-stretch": { B: FB, cols: 6, cellW: 200, cells: span(FB, "stretch", 6, FACE, 0.15, 0.7).concat(span(FB, "unmask-close", 6, [140, 330, 800, 1024], 0.1, 0.95)) },
   "creature-lineup": { B: FB, cols: 1, cellW: 800, cells: [{ t: shot(FB, "lineup").at + 0.5, crop: [0, 420, 1080, 1360] }] },
   "creature-views": { B: MB, cols: 1, cellW: 1200, cells: [{ t: shot(MB, "views").at + 0.4, crop: [0, 700, 1080, 1080] }] },
+  "creature-keys": { B: MB, cols: 2, cellW: 600, cells: [{ t: shot(MB, "bend").at + 1.9, crop: [120, 760, 900, 960] }, { t: shot(MB, "kneelPick").at + 2.47, crop: [100, 1000, 900, 960] }] },
   "creature-bend": { B: MB, cols: 5, cellW: 240, cells: span(MB, "bend", 10, BODY.bend, 0, 0.75) },
   "creature-unmask": { B: MB, cols: 5, cellW: 240, cells: span(MB, "unmask", 10, BODY.unmask, 0.05, 0.75) },
   "creature-tilt": { B: MB, cols: 5, cellW: 240, cells: span(MB, "tilt", 10, BODY.tilt, 0, 0.9) },

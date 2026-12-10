@@ -23,7 +23,7 @@
 //   sil      colour: draw everything as one flat silhouette of that colour (the shadows use it)
 // Moves (t in s from the move's start; o.dir 1 = she faces screen right, -1 left; o.yaw overrides the view; o.face, o.carry too):
 //   KC.stand(her, t, { yaw, dir, carry, face })      upright idle: breath, blink every 3.4 s, hair sway. Any yaw (0, +-35, +-90, 180 proven).
-//        carry = where the shears are: "down" (default: arm hangs, blades down) | "low" (wrist at 4.2 hh in front, blades toward the
+//        carry = where the shears are: "down" (default: arm hangs, blades down) | "low" (wrist at 3.95 hh in front, blades toward the
 //        facing side) | "back" (hand on the spine 0.35 above the hip, blades up) | "up" (raised beside the head) | "none"
 //   KC.bend(her, t, { dur 1.1, u, carry "back" })     the hip hinge 0 -> 82 deg (o.u 0..1 sets it directly), knees locked, back straight,
 //        face vertical, head centre lands 4.5 hh above the floor; free arm hangs straight down. Side views only (yaw +-90 = 90 * dir).
@@ -31,13 +31,13 @@
 //        face 1 -> 3. Views |yaw| <= 45 (default 35 * dir).
 //   KC.tilt(her, t, { side -1, from 4, t0 })          frozen pose; head rolls 38 deg in 5 f (side -1 = top to screen left), creeps +4 over
 //        45 f; slow blink at 30 f; only the hair moves; face from -> 5; shears stay open.
-//   KC.kneelPick(her, t, { n 5, dir -1 })             0.5 s both knees down (trunk 55 deg, coat fans, hair on the ground, shears laid open
+//   KC.kneelPick(her, t, { n 5, dir -1, down 0.5 })   0.5 s both knees down (trunk 55 deg, coat fans, hair on the ground, shears laid open
 //        by the knee), then 24 f per candy (pinch, lift to the eye, head tips 8 deg left / right, into the cupped far hand), 20 f freeze,
 //        head snaps up. Returns also candies: [{ where: "ground" | "pinch" | "cup", dx, dy (hh from the origin, ground ones) }],
 //        pinchHand, cupHand, inCup, dur. Draw the candies yourself: ground at [x + dx * k, y - dy * k], the others through o.held.
 //   KC.snip(t)  -> shears open deg: 55 -> 0 in 3 f, closed 4 f, open again in 10 f (t < 0 or > 17 f: 55). KC.snips(t, [t0, ...]).
 //   KC.hemSwing(t) -> st.hem after a stop at t = 0.
-//   KC.shadow(her, t, at, { len 3, ang 0, flat 0.3, col "#1a1730", op 0.8, open, dir }) -> svg: her flat shadow on the ground, root at
+//   KC.shadow(her, t, at, { len 3, ang 0, flat 0.9, col "#1a1730", op 0.8, open, dir }) -> svg: her flat shadow on the ground, root at
 //        at.{x,y}, head toward screen angle `ang`, len x her height long (7.8 * k * len px), with hair and raised open shears.
 //   KC.doorShadow(her, t, at, { clip: [x, y, w, h], drop 0, snipAt 50 f, col "#2a2440", op 0.85, dir }) -> svg: her shadow on the paper
 //        door, clipped to the paper: upright at t 0 (head above the frame: the builder places at.y), over 40 f she slides down `drop` hh
@@ -60,7 +60,7 @@ import TALL from "./folklore/stock/tall.mjs";
 import { actor } from "./folklore/stock/actions.mjs";
 import { kneel as kitKneel } from "./kit/moves.mjs";
 import { torso, solve as kitSolve, mv, add } from "./kit/skeleton.mjs";
-import { INK, n, D2R, clamp, lerp, lerp2, uid, pathD, smoothD, shape, poly, line, ellipse, inkW, lineW, P2, sgn, headFrame, headLocal, toScreen,
+import { INK, n, D2R, clamp, lerp, lerp2, uid, pathD, smoothD, shape, poly, line, ellipse, mitten, inkW, lineW, P2, sgn, headFrame, headLocal, toScreen,
   earSvg, bodyFrame } from "./folklore/stock/draw.mjs";
 
 export const COL = { skin: "#f1d9c6", skinS: "#d9b9a6", nose: "#c9a08c", hair: "#15111c", hair2: "#1f1929", hairS: "#0d0a12", sheen: "#3d3560",
@@ -120,7 +120,7 @@ function eyeSvg(c, W, H, dir, e, k, col, tilt) {
     return s + "</g>";
   }
   const d = `${up} Q${n(cl)},${n(bq)} ${n(inner[0])},${n(inner[1])} Z`, id = uid("e");
-  const r = Math.min(0.235 * W, 0.66 * H) * (1 - 0.3 * r0), ix = c[0] + e.look * 0.4 * a, iy = lerp(c[1] - 0.1 * H, c[1] + 0.12 * H, r0);
+  const r = Math.min(0.26 * W, 0.78 * H) * (1 - 0.34 * r0), ix = c[0] + e.look * 0.4 * a, iy = lerp(c[1] - 0.1 * H, c[1] + 0.12 * H, r0);
   s += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${col.white}"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${col.iris}"/>` +
     `<circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.5)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.38)}" cy="${n(iy - r * 0.38)}" r="${n(Math.max(1, r * 0.2))}" fill="#fff"/></g>`;
   s += `<path d="M${n(outer[0])},${n(outer[1])} Q${n(cl)},${n(bq)} ${n(inner[0])},${n(inner[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1, lw * 0.35))}" stroke-linecap="round" opacity="0.7"/>`;
@@ -183,7 +183,7 @@ function maskSvg(F, M, fs, k, c, nodY, chinY) {
   for (const sd of [-1, 1]) {
     if (M.prof && sd === f) continue;
     const x0 = sd < 0 ? xl : xr, ex = M.prof ? -f * 0.12 : sd * 0.42;
-    for (const [y0, y1] of [[yt + 0.04, lerp(-0.03, 0.2, md)], [yb - 0.1, lerp(0.07, 0.28, md)]]) s += line([FP(x0, y0), F.p(M.prof ? ex : M.X(sd * 0.39) + sd * 0.03, y1)], INK, sw * 2.2) + line([FP(x0, y0), F.p(M.prof ? ex : M.X(sd * 0.39) + sd * 0.03, y1)], c.maskS, sw);
+    if (md < 0.55) for (const [y0, y1] of [[yt + 0.04, lerp(-0.03, 0.2, md)], [yb - 0.1, lerp(0.07, 0.28, md)]]) s += line([FP(x0, y0), F.p(M.prof ? ex : M.X(sd * 0.39) + sd * 0.03, y1)], INK, sw * 2.2) + line([FP(x0, y0), F.p(M.prof ? ex : M.X(sd * 0.39) + sd * 0.03, y1)], c.maskS, sw);
   }
   s += shape(d, pts, c.mask, c.maskS, k, { band: 0.24 });
   if (k >= 60) {   // the weave: a grid clipped to the mask (step 0.035; coarser when small); it squashes as the mask is pulled down
@@ -235,21 +235,30 @@ function capPts(F, M, yb) {
 function strandList(ctx, st, floorY) {
   const { F, k, R, bw } = ctx, Yh = F.yaw * D2R, lag = st.lag ?? [0, 0], ph = st.sway, amp = st.swayAmp ?? 1, pvx = R.torso.pelvis[0], out = { front: [], back: [] };
   const fan = (1 - bw) * lerp(1, 0.55, F.as), r2b = 0.39 - 0.05 * Math.max(0, F.cy);
+  const M = ctx.M, shx = -0.05 * F.s, rim = F.rx * 1.1 - 0.02;
   const one = (a1, a2, grp, j, idx) => {
-    const r1 = grp === "c" ? 0.455 : 0.44, r2 = grp === "c" ? 0.42 : r2b;
-    const x1 = r1 * Math.sin(Yh + a1 * D2R) - 0.05 * F.s * (grp === "b" ? 1 : 0.3), x2 = r2 * Math.sin(Yh + a2 * D2R), dep = Math.cos(Yh + (grp === "c" ? (a1 + a2) / 2 : a1) * D2R);
-    const y0 = grp === "c" ? -0.02 : 0.08, A = F.p(x1, y0), len = HAIR_LEN - y0 - 0.07 * hash(idx, 5), N = 8, axis = [], w0 = grp === "c" ? 0.06 : 0.095, w1 = grp === "c" ? 0.09 : 0.125;
+    const sd = sgn(a1), r2 = grp === "c" ? 0.42 : r2b, x2 = r2 * Math.sin(Yh + a2 * D2R);
+    let x1, front, y0 = grp === "c" ? -0.1 : 0, edge = null, push = 0;
+    if (grp === "b" || F.back) { x1 = (grp === "c" ? 0.43 : 0.4) * Math.sin(Yh + a1 * D2R) + shx * (grp === "b" ? 1 : 0.3); front = grp === "b" ? Math.cos(Yh + a1 * D2R) > -0.05 : false; }
+    else if (M.prof) { const nearC = sd === -F.f; x1 = F.f * ((nearC ? 0.1 : 0.06) - 0.028 * j); front = nearC; }   // profile: the near curtain starts 0.15 behind the eye
+    else { x1 = clamp(lerp(M.X(sd * 0.345), sd * rim + shx, j / 5), -rim + shx, rim + shx); front = true; edge = [F.p(M.X(sd * 0.345), -0.25), F.p(M.X(sd * 0.345), 0.52), (x1 - M.X(sd * 0.345)) * sd * k]; }   // front, 3/4: from the face window out to the cap rim
+    const A = F.p(x1, y0), len = HAIR_LEN - y0 - 0.07 * hash(idx, 5), N = 8, axis = [], w0 = grp === "c" ? 0.06 : 0.095, w1 = grp === "c" ? 0.09 : 0.125;
     const dirG = sgn(A[0] - pvx || F.f);
     for (let i = 0; i <= N; i++) {
       const u = i / N, d = len * u, e = ease((d - 0.4) / 0.75);
       let x = A[0] + (x2 - x1) * k * e * fan + lag[0] * k * Math.pow(u, 1.5) + (ph != null ? Math.sin(ph + idx * 0.6) * 0.018 * amp * k * u * u : 0);
       let y = A[1] + d * k + lag[1] * k * Math.pow(u, 1.5);
+      if (edge) {   // a rolled head: the curtain drapes over the cheek, it never hangs across the face window
+        const [e0, e1, oj] = edge, v = (y - e0[1]) / ((e1[1] - e0[1]) || 1);
+        if (v >= 0 && v <= 1) push = Math.max(push, sd * (lerp(e0[0], e1[0], v) + sd * oj - (A[0] + lag[0] * k * Math.pow(u, 1.5))));
+        x += sd * push * (1 - 0.5 * e * fan);
+      }
       const fy = floorY - (0.02 + 0.012 * (idx % 3)) * k;
       if (y > fy) { x += dirG * (y - fy) * 0.9; y = fy - 0.004 * k * Math.sin(u * 20 + idx); }
       axis.push([x, y]);
     }
     const item = { axis, widths: axis.map((_, i) => lerp(w0, w1, i / N) * k), alt: idx % 2, idx };
-    (dep > -0.05 ? out.front : out.back).push(item);
+    (front ? out.front : out.back).push(item);
   };
   let idx = 0;
   for (const sd of [1, -1]) for (let j = 0; j < 6; j++) one(sd * (76 + 3.2 * j), sd * (34 + 11.6 * j), "c", j, idx++);
@@ -308,16 +317,23 @@ function coatSvg(ctx, st) {
   const cx = (lo.hem[0] + hi.hem[0]) / 2 + (st.hem ?? 0) * k, hw = B.wid(0.64, 0.52) * k;
   let xl = Math.min(lo.hem[0] - lh - 0.1 * k, cx - hw), xr = Math.max(hi.hem[0] + lh + 0.1 * k, cx + hw), yl = lo.hem[1], yr = hi.hem[1];
   const floorY = ctx.at.y;
-  if (wKn) {
-    const xs = legs.flatMap((g) => [g.kn[0], g.an[0]]), mid = (Math.min(...xs) + Math.max(...xs)) / 2, half = Math.max(0.8 * k, (Math.max(...xs) - Math.min(...xs)) / 2 + lh + 0.25 * k);
-    xl = lerp(xl, Math.min(xl, mid - half), wKn); xr = lerp(xr, Math.max(xr, mid + half), wKn); yl = lerp(yl, floorY - 0.02 * k, wKn); yr = lerp(yr, floorY - 0.02 * k, wKn);
+  if (wKn) {   // the pool: hem on the floor under knees, shins and toes (the stock rule), at least 1.6 hh wide
+    const pts = ["L", "R"].flatMap((S) => ["knee", "ankle", "toe", "heel", "ball"].map((j) => Pp[j + S]).filter(Boolean)), xs = pts.map((q) => q[0]);
+    const fy = Math.max(...["L", "R"].flatMap((S) => [Pp["toe" + S]?.[1], Pp["ball" + S]?.[1], Pp["knee" + S][1] + lh]).filter(Number.isFinite)) + 0.02 * k;
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2, half = Math.max(0.8 * k, (Math.max(...xs) - Math.min(...xs)) / 2 + lh + 0.15 * k);
+    xl = lerp(xl, Math.min(xl, mid - half), wKn); xr = lerp(xr, Math.max(xr, mid + half), wKn); yl = lerp(yl, fy, wKn); yr = lerp(yr, fy, wKn);
   }
   const hL = [pv[0] - wh, pv[1] + 0.12 * k], hR = [pv[0] + wh, pv[1] + 0.12 * k], kxs = legs.map((g) => g.kn[0]), ky = Math.min((legs[0].kn[1] + legs[1].kn[1]) / 2, lerp(hL[1], Math.min(yl, yr), 0.6));
   const kl = Math.min(Math.min(...kxs) - lh - 0.12 * k, lerp(hL[0], xl, 0.58)), kr = Math.max(Math.max(...kxs) + lh + 0.12 * k, lerp(hR[0], xr, 0.58));
   const sag = 1 - 0.8 * wKn, sp = [wL];
+  let kL = [kl, ky], kR = [kr, ky];
+  if (wKn) {   // the coat drapes over the tucked feet behind the seat (no shoe sticks out of the pool)
+    const ft = ["L", "R"].flatMap((S) => [Pp["heel" + S], Pp["ankle" + S]]).filter(Boolean), top = Math.min(...ft.map((q) => q[1])) - 0.3 * k;
+    if (-sgn(fw || 1) > 0) kR = lerp2(kR, [Math.max(...ft.map((q) => q[0])) + 0.26 * k, top], wKn); else kL = lerp2(kL, [Math.min(...ft.map((q) => q[0])) - 0.26 * k, top], wKn);
+  }
   const bs = -sgn(fw || 1), cor = bw > 0.15 ? [pv[0] + bs * wh * 0.95, pv[1] - 0.26 * k * bw] : null;   // the seat: the round corner behind the pelvis in a bend
   if (cor && bs < 0) sp.push(cor);
-  sp.push(hL, [kl, ky], [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k * sag], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k * sag], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k * sag], [xr, yr], [kr, ky], hR);
+  sp.push(hL, kL, [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k * sag], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k * sag], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k * sag], [xr, yr], kR, hR);
   if (cor && bs > 0) sp.push(cor);
   sp.push(wR);
   let skirt = poly(sp, c.coat, c.coatS, k, { tension: 0.3 });
@@ -338,7 +354,7 @@ function coatSvg(ctx, st) {
   // belt + buckle, 2 x 3 buttons, the wrap line
   top += poly(B.rows([[2.0, 0.375, 0.24], [2.17, 0.39, 0.25]], 0), c.coatS, c.coatD, k, { smooth: false, band: 0.22 });
   if (k >= 40) {
-    if (!back) top += line([TP(0.62, 0.02, 0.3), TP(1.3, 0.1, 0.29), TP(2.0, 0.1, 0.24)], c.coatS, lineW(k) * 1.2, { smooth: true });
+    if (!back) top += line([TP(0.72, 0.02, 0.3), TP(1.3, 0.1, 0.29), TP(2.0, 0.1, 0.24)], c.coatS, lineW(k) * 1.2, { smooth: true });
     else top += line([B.at(0.3, 0), B.at(1.95, 0)], c.coatS, lineW(k) * 1.2) + line([TP(0.42, -0.5, -0.1), TP(0.5, 0, -0.26), TP(0.42, 0.5, -0.1)], c.coatS, lineW(k) * 1.2, { smooth: true });
     for (const bx of [-0.13, 0.13]) for (const d of [0.98, 1.36, 1.74]) if (dep(bx, 0.27) > 0.06) top += dot(TP(d, bx, d < 1.2 ? 0.29 : 0.26), Math.max(1.2, 0.036 * k), c.button);
     if (dep(0, 0.24) > 0.06) { const b = TP(2.085, 0, 0.245), w = 0.085 * k * (0.45 + 0.55 * Math.abs(cY)), h = 0.1 * k; top += `<rect x="${n(b[0] - w)}" y="${n(b[1] - h)}" width="${n(2 * w)}" height="${n(2 * h)}" rx="${n(0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(0.05 * k + 2)}"/><rect x="${n(b[0] - w)}" y="${n(b[1] - h)}" width="${n(2 * w)}" height="${n(2 * h)}" rx="${n(0.02 * k)}" fill="none" stroke="${c.buckle}" stroke-width="${n(0.05 * k)}"/>`; }
@@ -347,11 +363,11 @@ function coatSvg(ctx, st) {
   const cw = B.wid(0.25, 0.22), band = poly([B.at(0.12, -cw * 1.25), B.at(-0.22, -cw * 0.95), B.at(-0.27, 0), B.at(-0.22, cw * 0.95), B.at(0.12, cw * 1.25)], back ? c.coat : c.coatD, back ? c.coatS : null, k, { tension: 0.25 });
   let lapels = "";
   if (!back) {
-    const neckV = [TP(-0.02, -0.12, 0.1), TP(0.64, 0.02, 0.3), TP(-0.02, 0.12, 0.1)];
+    const neckV = [TP(-0.02, -0.12, 0.1), TP(0.7, 0.02, 0.3), TP(-0.02, 0.12, 0.1)];
     lapels += `<path d="${pathD(neckV)}" fill="${c.skinS}"/>`;
     for (const sd of [-1, 1].sort((a, b) => dep(a, 0) - dep(b, 0))) {
       if (dep(sd * 0.3, 0.15) < -0.12) continue;
-      const w = [TP(0.0, sd * 0.11, 0.1), TP(-0.25, sd * 0.2, 0.12), TP(-0.02, sd * 0.53, 0.1), TP(0.27, sd * 0.37, 0.2), TP(0.68, 0.02 + sd * 0.01, 0.3)];
+      const aS = Math.abs(sY), w = [TP(0.0, sd * 0.11, 0.1), TP(-0.28, sd * 0.22, 0.12 + 0.1 * aS), TP(-0.06, sd * 0.8, 0.06 + 0.55 * aS), TP(0.36, sd * 0.5, 0.2 + 0.2 * aS), TP(0.74, 0.02 + sd * 0.01, 0.3)];
       lapels += poly(w, c.coat, sd * (cY || 1) > 0 ? c.coatS : null, k, { smooth: false, band: 0.4 }) + line([w[2], lerp2(w[0], w[4], 0.4)], c.coatS, lineW(k));
     }
   } else lapels += poly([TP(-0.2, -0.24, -0.1), TP(-0.25, 0, -0.14), TP(-0.2, 0.24, -0.1), TP(0.2, 0.4, -0.2), TP(0.14, 0, -0.26), TP(0.2, -0.4, -0.2)], c.coat, c.coatS, k, { tension: 0.2 });
@@ -364,6 +380,45 @@ function cuffSvg(ctx, S) {
   return `<path d="${smoothD(tubeOutline([a, b], [aw * 1.2, aw * 1.2]), true, 0.2)}" fill="${c.coatS}" stroke="${c.coatD}" stroke-width="${n(lineW(k))}"/>` + ellipse(m, 0.04 * k, 0.04 * k, c.buckle, { stroke: INK, sw: Math.max(0.6, 0.012 * k) });
 }
 
+// an arm whose elbow points at the camera (the hand on the spine in a side view, the low carry in a front view): both bones are drawn at
+// f of their length (never shorter than the shoulder-wrist distance needs), the log entry says so (fore), like the stock fold layout
+function shortArm(ctx, S, spec) {
+  let f = typeof spec === "object" ? spec.f : spec, g = (spec.f2 ?? f) / f;   // g: the forearm's own factor (a hand at the face: upper arm 0.7, forearm 0.97, the stock fold's numbers)
+  const { R, k, P } = ctx, sh = P2(R.P["shoulder" + S]), wr = P2(R.P["wrist" + S]), el0 = R.P["elbow" + S];
+  const dx = wr[0] - sh[0], dy = wr[1] - sh[1], D = Math.hypot(dx, dy) || 1;
+  f = clamp(Math.max(f, (D / k + 0.12) / (P.ua + P.fa * g)), 0.6, 1); if (f > 0.995 && g > 0.995) return;
+  const L1 = P.ua * k * f, L2 = P.fa * k * Math.min(1, f * g), a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), ux = dx / D, uy = dy / D;
+  let h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  let sdn = Math.sign((el0[0] - sh[0]) * -uy + (el0[1] - sh[1]) * ux) || 1;
+  // spec.back: the elbow stays on her back side all through a bend (the solved side flips when the wrist passes the shoulder's height)
+  const T = R.torso, tu = [T.neck[0] - T.pelvis[0], T.neck[1] - T.pelvis[1]], fwS = Math.sin(R.Y * D2R);
+  if (spec.back && Math.abs(fwS) > 0.3) { const bn = (-tu[1]) * fwS <= 0 ? [-tu[1], tu[0]] : [tu[1], -tu[0]]; sdn = Math.sign(-uy * bn[0] + ux * bn[1]) || sdn; }
+  if (spec.out) { const e1 = sh[0] + ux * a - uy * h, e2 = sh[0] + ux * a + uy * h; sdn = (e1 - e2) * spec.out >= 0 ? 1 : -1; }   // spec.out (+-1): the elbow on that screen side
+  // the elbow never stands over the shoulder while the wrist is below it: the arch flattens, and opens again as the wrist rises past the shoulder
+  if (ux * sdn < 0) h = Math.min(h, Math.max(0, (uy * a + 0.07 * k + 4 * Math.max(0, sh[1] - wr[1])) / (-ux * sdn)));
+  const el = [sh[0] + ux * a - uy * h * sdn, sh[1] + uy * a + ux * h * sdn];
+  R.P["elbow" + S] = [el[0], el[1], el0[2]];
+  const own = `${ctx.owner}.${S}`, L = globalThis.__ARMLOG;
+  if (Array.isArray(L)) for (let i = L.length - 1; i >= 0; i--) if (L[i].owner === own) { Object.assign(L[i], { elbow: el, fore: +f.toFixed(3) }); break; }
+  // the hand follows the new forearm: its log entry too (handcheck reads tip and grip)
+  const hp = ctx.pose.hands?.[S]?.pose ?? "open", m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp), H = globalThis.__HANDLOG;
+  if (Array.isArray(H)) for (let i = H.length - 1; i >= 0; i--) if (H[i].owner === own) { Object.assign(H[i], { tip: m.tip, grip: m.grip }); break; }
+}
+
+// an arm laid out on screen by angles (the unmask): spec { w 0..1 from the solved arm, a1 upper arm from straight down (deg, + = away from
+// the body), a2 forearm from straight down (+ = toward the body, 180 = up), f1 / f2 bone factors at w 1, dip: forearm shortening mid-sweep
+// (it points at the camera while it passes the chest) }. Bones keep their ratio (0.78..1.3); the arm and hand log entries are rewritten.
+function layArm(ctx, S, spec) {
+  const { R, k, P } = ctx, sh = P2(R.P["shoulder" + S]), el0 = P2(R.P["elbow" + S]), wr0 = P2(R.P["wrist" + S]), sx = sgn(sh[0] - R.torso.neck[0] || (S === "L" ? 1 : -1)), w = clamp(spec.w ?? 1);
+  const t0 = Math.atan2((el0[0] - sh[0]) * sx, el0[1] - sh[1]), p0 = Math.atan2(-(wr0[0] - el0[0]) * sx, wr0[1] - el0[1]);
+  const t1 = lerp(t0, spec.a1 * D2R, w), p1 = lerp(p0, spec.a2 * D2R, w), L1 = P.ua * k * lerp(1, spec.f1 ?? 1, w), L2 = P.fa * k * (lerp(1, spec.f2 ?? 1, w) - (spec.dip ?? 0) * Math.sin(Math.PI * w));
+  const el = [sh[0] + L1 * Math.sin(t1) * sx, sh[1] + L1 * Math.cos(t1)], wr = [el[0] - L2 * Math.sin(p1) * sx, el[1] + L2 * Math.cos(p1)], z = R.P.chest[2] + 1;
+  R.P["elbow" + S] = [el[0], el[1], z]; R.P["wrist" + S] = [wr[0], wr[1], z];
+  const own = `${ctx.owner}.${S}`, L = globalThis.__ARMLOG, H = globalThis.__HANDLOG, m = mitten(el, wr, P.hand * k, "open");
+  if (Array.isArray(L)) for (let i = L.length - 1; i >= 0; i--) if (L[i].owner === own) { Object.assign(L[i], { elbow: el, wrist: wr, cuff: wr, glove: wr, fore: +Math.min(L1 / (P.ua * k), L2 / (P.fa * k), 0.998).toFixed(3), under: false }); break; }
+  if (Array.isArray(H)) for (let i = H.length - 1; i >= 0; i--) if (H[i].owner === own) { Object.assign(H[i], { wrist: wr, tip: m.tip, grip: m.grip }); break; }
+}
+
 // ---------------------------------------------------------------- draw
 const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG", "__CONTACTLOG"];
 const silOf = (svg, col) => svg.replace(/(fill|stroke)="(#[0-9a-fA-F]{3,8})"/g, `$1="${col}"`).replace(/ opacity="[^"]*"/g, "");
@@ -374,11 +429,11 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   const R = person.fig.solve(pose, at2);
   const F = headFrame(R, k, HEAD), B = bodyFrame(R, k, P), fold = pose.fold ?? {}, fs = faceState(st, pose), bw = clamp((pose.pitch ?? 0) / 60);
   F.nod = (pose.head?.nod ?? 0) * (1 - bw);
-  const ctx = { R, k, P, F, B, c, id: person.id, pose, e: {}, fold, owner: person.owner, at: at2, sp: {}, bw };
-  for (const S of ["L", "R"]) if (fold[S]) _internal.foldArm(ctx, S, fold[S]);
+  const M = faceMap(F), ctx = { R, k, P, F, B, c, id: person.id, pose, e: {}, fold, owner: person.owner, at: at2, sp: {}, bw, M };
+  for (const S of ["L", "R"]) { if (fold[S]) _internal.foldArm(ctx, S, fold[S]); else if (pose.lay?.[S]) layArm(ctx, S, pose.lay[S]); else if (pose.hands?.[S]?.short) shortArm(ctx, S, pose.hands[S].short); }
   const fit = { sleeve: { fill: "coat", shade: "coatS", to: 0.9 } }, legCtx = { ...ctx, c: { ...c, skin: c.stock, skinS: c.stockS } };
   const front = Math.abs(Math.sin(R.Y * D2R)) < 0.3, armP = (S) => R.parts.find((p) => p.name === "arm" + S);
-  const isFar = (S) => !fold[S] && (front ? R.P["wrist" + S][2] < R.P.chest[2] - 0.2 : R.far(armP(S)));
+  const isFar = (S) => !fold[S] && !pose.lay?.[S] && (front ? R.P["wrist" + S][2] < R.P.chest[2] - 0.2 : R.far(armP(S)));
   const footOf = (S) => R.parts.find((p) => p.name === "foot" + S), legOrder = R.parts.filter((p) => p.name.startsWith("leg")).map((p) => p.side);
   const sh = st.shears ?? null, hands = {};
   const handOf = (S) => {
@@ -392,7 +447,7 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   let svg = "";
   for (const S of ["L", "R"].filter(isFar).sort((a, b) => armP(a).depth - armP(b).depth)) svg += armSvg(S);
   for (const S of legOrder) svg += _internal.legSvg(legCtx, S, { legs: "skin" }, footOf(S));
-  if (sh?.laid) svg += `<g transform="translate(${n(at2.x + sh.laid[0] * k)} ${n(at2.y - sh.laid[1] * k)}) scale(1 0.42)">${shearsSvg([0, 0], sh.dir ?? 0, k, sh.open ?? 55, c)}</g>`;
+  if (sh?.laid) svg += `<g transform="translate(${n(at2.x + sh.laid[0] * k)} ${n(at2.y - sh.laid[1] * k)}) scale(1 0.5)">${shearsSvg([0, 0], sh.dir ?? 0, k, sh.open ?? 55, c)}</g>`;
   svg += o.under ?? "";
   const floorY = at2.y, hair = strandList(ctx, st, floorY), coat = coatSvg(ctx, st);
   svg += strandInk(hair.back, k) + strandFill(hair.back, k, c) + coat.skirt + coat.band;
@@ -401,8 +456,8 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   svg += `<path d="${smoothD(tubeOutline([[nk[0], nk[1] + 0.06 * k], sb], [nw * 1.08, nw]), true, 0.2)}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(inkW(k))}"/>`;
   svg += coat.top + coat.lapels;
   // ---- head
-  const M = faceMap(F), jawDrop = 0.16 * fs.jaw, Fh = { ...F, chin: F.chin + jawDrop / F.ry }, hl = headLocal(Fh), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35);
-  const chinY = F.chin * F.ry + jawDrop, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06, yb = F.back ? 0.5 : 0.44, cap = capPts(F, M, yb), capS = toScreen(F, cap.pts), capD = pathD(capS);
+  const jawDrop = 0.16 * fs.jaw, Fh = { ...F, chin: F.chin + jawDrop / F.ry }, hl = headLocal(Fh), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35);
+  const chinY = F.chin * F.ry + jawDrop, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06, yb = F.back ? 0.22 : 0.12, cap = capPts(F, M, yb), capS = toScreen(F, cap.pts), capD = pathD(capS);
   logHead({ owner: person.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: 0.9 * k, jaw: F.p(0, chinY), neckTop: sb, neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
   svg += shape(hd, hs, c.skin, null, k);
   if (!F.back) {
@@ -463,8 +518,8 @@ function carry(P, p, S, mode, yaw) {
   if (!mode || mode === "none") return null;
   const sd = sdOf(S), T = torso(p, P), sh = S === "L" ? T.sL : T.sR, sY = Math.sin(yaw * D2R), fc = sgn(sY || 1), h = { pose: "grip", holds: "shears" };
   p.hands = { ...(p.hands ?? {}) };
-  if (mode === "back") { p.hands[S] = { ...h, at: add(T.root, mv(T.Rl, [sd * 0.05, 0.35, -0.36])), elbow: add(T.root, mv(T.Rl, [sd * 1.3, 1.4, -1.8])) }; return { hand: S, dir: -90 - 8 * fc * Math.abs(sY) }; }
-  if (mode === "low") { p.hands[S] = { ...h, at: [sh[0] + sd * 0.02, 4.25, sh[2] + 0.62], elbow: add(sh, [sd * 0.5, -1, -1.2]) }; return { hand: S, dir: 90 - fc * 78 * Math.abs(sY) - (Math.abs(sY) < 0.3 ? sd * 25 : 0) }; }
+  if (mode === "back") { p.hands[S] = { ...h, short: { f: lerp(1, 0.6, Math.abs(sY)), back: true }, at: add(T.root, mv(T.Rl, [sd * 0.05, 0.35, -0.36])), elbow: add(T.root, mv(T.Rl, [sd * 1.3, 1.4, -1.8])) }; return { hand: S, dir: -90 - 8 * fc * Math.abs(sY) }; }
+  if (mode === "low") { p.hands[S] = { ...h, short: lerp(1, 0.6, Math.sqrt(1 - sY * sY)), at: [sh[0] + sd * 0.02, 3.95, sh[2] + 0.62], elbow: add(sh, [sd * 0.5, -1, -1.2]) }; return { hand: S, dir: 90 - fc * 78 * Math.abs(sY) - (Math.abs(sY) < 0.3 ? sd * 25 : 0) }; }
   if (mode === "up") { p.hands[S] = { ...h, at: [sh[0] + sd * 0.12, sh[1] + 0.3, sh[2] + 0.95], elbow: add(sh, [sd * 0.6, -1.2, -0.2]) }; return { hand: S, dir: -90 + fc * 14 * Math.abs(sY) }; }
   p.hands[S] = { ...(p.hands[S] ?? {}), ...h };   // "down": the hanging arm
   return { hand: S, dir: 90 };
@@ -502,7 +557,9 @@ export function unmask(person, t, o = {}) {
   const dir = o.dir ?? 1, yaw = o.yaw ?? 35 * dir, P = person.fig.P, S = o.hand ?? nearS(yaw);
   const f = (tt) => {
     const p = restPose(person, tt, dir), a = ease(tt / (10 * F30)), b = ease((tt - 10 * F30) / (8 * F30));
-    if (a > 0) p.fold = { [S]: { w: a, dx: 0.2, dy: lerp(0.14, 0.5, b) } };
+    // the arm is laid out by angles (draw: layArm): the elbow swings 27 deg out, the forearm sweeps up in front of the chest to the cheek
+    // (hand beside the head, thumb at the mask string), then turns 28 deg down with the mask until the hand lies under the chin
+    if (a > 0) { p.lay = { [S]: { w: a, a1: 26.6, a2: 168 - 28 * b, f1: 0.77, f2: 0.97, dip: 0.22 } }; p.hands = { ...(p.hands ?? {}), [S]: { ...(p.hands?.[S] ?? {}), pose: "open", touch: { id: person.owner } } }; }
     const sh = carry(P, p, otherS(S), o.carry ?? "low", yaw);
     return { pose: p, yaw, st: { face: o.face ?? lerp(1, 3, b), mask: b, shears: sh ? { ...sh, open: o.open ?? 55 } : null, blink: 0, sway: tt * 1.9 } };
   };
@@ -519,17 +576,17 @@ export function tilt(person, t, o = {}) {
 }
 
 export function kneelPick(person, t, o = {}) {
-  const dir = o.dir ?? -1, yaw = o.yaw ?? 70 * dir, P = person.fig.P, cnt = o.n ?? 5, near = o.hand ?? nearS(yaw), far = otherS(near), kd = 0.5, per = 0.8;
+  const dir = o.dir ?? -1, yaw = o.yaw ?? 70 * dir, P = person.fig.P, cnt = o.n ?? 5, near = o.hand ?? nearS(yaw), far = otherS(near), kd = o.down ?? 0.5, per = 0.8;
   const sN = sdOf(near), sF = sdOf(far), end = kd + cnt * per, Y = yaw * D2R, scr = (g) => ({ dx: g[0] * Math.cos(Y) + g[2] * Math.sin(Y), dy: g[1] });
-  const ZS = [1.0, 0.55, 1.25, 0.75, 0.35, 1.1, 0.6];
+  const ZS = [1.3, 0.85, 1.55, 1.05, 0.65, 1.4, 0.9];
   const f = (tt) => {
     const p = kitKneel(Math.max(0, tt), { t0: 0, dur: kd, dir: "down", knees: "both", near, lean: 1 }, P), v = ease(tt / kd);
     const T = torso(p, P), J = kitSolve(p, P).J, shN = near === "L" ? T.sL : T.sR, shF = far === "L" ? T.sL : T.sR, reach = 0.965 * (P.ua + P.fa);
     const cap = (sh, q) => { const d = [q[0] - sh[0], q[1] - sh[1], q[2] - sh[2]], l = Math.hypot(...d); return l > reach ? [sh[0] + (d[0] * reach) / l, sh[1] + (d[1] * reach) / l, sh[2] + (d[2] * reach) / l] : q; };
     const kz = J["knee" + near][2], G = (i) => [sN * 0.16, 0.1, kz + ZS[i % ZS.length]], Gw = (i) => cap(shN, add(G(i), [0, 0.5, -0.12]));
     const hangN = add(shN, [sN * 0.05, -reach, 0]), hangF = add(shF, [sF * 0.05, -reach, 0]);
-    const C = cap(shF, [sF * 0.12, Math.max(1.15, shF[1] - 1.5), shF[2] + 0.45]), H = cap(shN, add(C, [sN * 0.1 - sF * 0.12, 0.55, 0.05]));
-    const lay = [sN * 0.5, 0.0, kz + 0.2], layW = cap(shN, add(lay, [0, 0.5, -0.35])), eyeW = cap(shN, [sN * 0.1, T.head[1] - 0.42, T.head[2] + 0.72]);
+    const C = cap(shF, [sF * 0.12, Math.max(1.15, shF[1] - 1.35), shF[2] + 0.95]), H = cap(shN, add(C, [sN * 0.1 - sF * 0.12, 0.5, 0.05]));
+    const lay = [sN * 0.5, 0.0, kz + 0.12], layW = cap(shN, add(lay, [0, 0.5, -0.35])), eyeW = cap(shN, [sN * 0.1, T.head[1] - 0.5, T.head[2] + 1.1]);
     let nod = lerp(8, 22, v), ht = 0, hy = 0, hN, pinch = false, shears;
     const i = Math.floor((tt - kd) / per), u = (tt - kd) / per - i;
     if (tt < kd) { hN = lerp3(hangN, layW, ease(tt / kd)); shears = v < 0.85 ? { hand: near, dir: lerp(90, dir > 0 ? 20 : 160, v) } : null; }
@@ -546,7 +603,7 @@ export function kneelPick(person, t, o = {}) {
     p.hands = { [near]: { at: hN, elbow: add(shN, [sN * 0.5, -1.4, -0.8]), pose: tt < kd && shears ? "grip" : pinch ? "pinch" : "open", ...(tt < kd && shears ? { holds: "shears" } : {}) },
       [far]: { at: lerp3(hangF, C, v), elbow: add(shF, [sF * 0.5, -1.4, -0.9]), pose: "open" } };
     p.head = { ...(p.head ?? {}), nod, tilt: ht, yaw: hy }; p.cloth = { run: 0, kneel: v, sit: 0 };
-    const lz = scr(lay), stS = shears ? { ...shears, open: 55 } : { laid: [lz.dx, 0.03], dir: dir > 0 ? 8 : 172, open: 55 };
+    const lz = scr(lay), stS = shears ? { ...shears, open: 55 } : { laid: [lz.dx, 0.06], dir: dir > 0 ? 8 : 172, open: 55 };
     const done = tt >= end ? cnt : i + (u >= 0.97 ? 1 : 0);
     const candies = Array.from({ length: cnt }, (_, j) => (j < done ? { where: "cup" } : tt >= kd && j === i && u >= 0.25 ? { where: "pinch" } : { where: "ground", ...scr(G(j)) }));
     return { pose: p, yaw, st: { face: o.face ?? 3, shears: stS, blink: 0, sway: tt * 1.9 }, candies, pinchHand: near, cupHand: far, inCup: done, dur: end + 23 * F30 };
@@ -562,7 +619,7 @@ export const hemSwing = (t, amp = 0.14) => (t < 0 ? 0 : amp * Math.exp(-t / 0.09
 
 // her shadow on the ground: the silhouette laid along screen angle `ang` from the root at.{x,y}
 export function shadow(person, t, at, o = {}) {
-  const dir = o.dir ?? 1, k = at.k ?? 100, s = stand(person, t, { yaw: 90 * dir, carry: "up", open: o.open ?? 55 }), A = (o.ang ?? 0) * D2R, len = o.len ?? 3, flat = o.flat ?? 0.3;
+  const dir = o.dir ?? 1, k = at.k ?? 100, s = stand(person, t, { yaw: 90 * dir, carry: "up", open: o.open ?? 55 }), A = (o.ang ?? 0) * D2R, len = o.len ?? 3, flat = o.flat ?? 0.9;
   const body = draw(person, s.pose, { x: 0, y: 0, k, yaw: s.yaw }, { ...s.st, sil: o.col ?? "#1a1730" }, { silent: true });
   const lx = Math.cos(A) * len, ly = Math.sin(A) * len, dx = o.skew ?? 0, dy = flat;
   return `<g transform="matrix(${n(dx)} ${dy} ${(-lx).toFixed(3)} ${(-ly).toFixed(3)} ${n(at.x)} ${n(at.y)})" opacity="${o.op ?? 0.8}">${body}</g>`;
@@ -572,7 +629,7 @@ export function shadow(person, t, at, o = {}) {
 export function doorShadow(person, t, at, o = {}) {
   const dir = o.dir ?? -1, yaw = 90 * dir, k = at.k ?? 100, P = person.fig.P, u = ease(t / (40 * F30)), near = nearS(yaw), sd = sdOf(near), snipAt = o.snipAt ?? 50 * F30;
   const f = (tt) => {
-    const s = bend(person, tt, { dir, u: ease(tt / (40 * F30)), carry: "none" }), p = s.pose, T = torso(p, P), sh = near === "L" ? T.sL : T.sR, w = ease((tt - 18 * F30) / (20 * F30));
+    const s = bend(person, tt, { dir, u: ease(tt / (40 * F30)), carry: "none" }), p = s.pose, T = torso(p, P), sh = near === "L" ? T.sL : T.sR, w = ease(tt / (52 * F30));
     const hang = add(sh, [sd * 0.05, -(P.ua + P.fa) * 0.985, 0]), up = [sd * 0.1, T.head[1] - 0.25, T.head[2] + 1.05];
     p.hands = { ...p.hands, [near]: { at: lerp3(hang, up, w), elbow: add(sh, [sd * 0.4, -1.2, -0.4]), pose: "grip", holds: "shears" } };
     s.st = { ...s.st, face: 1, shears: { hand: near, dir: lerp(90, -90 + dir * 12, w), open: snip(tt - snipAt) } };
