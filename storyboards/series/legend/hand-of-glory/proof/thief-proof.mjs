@@ -2,7 +2,7 @@
 //   node tools/svg2d/limbgate.mjs storyboards/series/legend/hand-of-glory/proof/thief-proof.mjs      (armcheck / legcheck / facecheck --every 0.1 the same)
 //   node storyboards/series/legend/hand-of-glory/proof/thief-proof.mjs [views|strips|father ...]
 //     -> thief-views.png   thief at yaw 0 / 35 / 90 / 180, granny (top) and man (bottom), k 300
-//     -> thief-strips.png  walk (centred), kneel: 8 frames each, k 110;  thief-reach.png  reach holding the lit Hand: 6 frames, k 200
+//     -> thief-strips.png  walk (centred), kneel: 8 frames each, k 110;  thief-reach.png  reach holding the lit Hand: 5 frames, k 200
 //     -> hand-light-people.png  the Hand's light on a person: blobs + rim (gloryRim) + lit face side (gloryFace), father at k 300
 //     -> father-views.png  father at yaw 0 / 90, k 300 + sit asleep -> snap awake, k 150
 // Shots: thief stand, walk, turn, lookUp (the man face comes with the head lifting), reach (Hand in `held`, knife 0.6), kneel (knife 1); father stand, turn, sit.
@@ -19,7 +19,9 @@ export const W = 1080, H = 1920, FPS = 30, HEAD = "", FLOOR = 1700;
 const WALL = "#4a3552", WARM = "#7d4a52", BOARDS = "#3a2a3a", GREY = "#e6dccb";
 const thief = makeStock("man", { owner: "thief", head: "square", hair: "bonnet", face: "powder", garment: "gown", palette: "soot" });
 const father = makeStock("man", { owner: "father", head: "round", hair: "nightcap", face: "beard", garment: "nightshirt", palette: "linen" });
-const TH = { person: thief, A: actor(thief, { dir: 1 }), k: 200, x: 470 }, FA = { person: father, A: actor(father, { dir: 1 }), k: 200, x: 500 };
+// k 84 = the scale the stock actions were approved at (stock/proof/board.mjs): the *_POP limits are in px, so the same walk / turn / kneel / sit at
+// k 200 trips ARM_POP / LEG_POP (measured 10 Dec: ankle 130 px in 1/12 s in the walk). The sheets below draw the same poses at k 110-300.
+const TH = { person: thief, A: actor(thief, { dir: 1 }), k: 84, x: 470 }, FA = { person: father, A: actor(father, { dir: 1 }), k: 84, x: 500 };
 const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 // granny = watched: nod +14 (rest stand is +8), tilt 4; the man face needs no flag: it follows the nod (man.mjs manOf)
 const granny = (p) => ({ ...p, head: { ...(p.head ?? {}), nod: (p.head?.nod ?? 0) + 6, tilt: 4 } });
@@ -50,7 +52,7 @@ function stool(m) {
 }
 // father asleep on the seat (nod +20, lids shut, beard notch open, tassel forward), snapping awake 2.6 s into the sit
 const WAKE = 2.6;
-const sleeper = (p, u) => { const a = clamp((u - WAKE) * 30 / 5), aw = a * a * (3 - 2 * a); return { ...p, head: { ...(p.head ?? {}), nod: 20 + (-4 - 20) * aw * (1 + 0.15 * Math.sin(aw * Math.PI)) }, tailSide: 1, tail: 10 * Math.sin(aw * Math.PI), expr: { state: "calm", blink: u < WAKE ? 1 : clamp(1 - (u - WAKE) * 15), talk: u < WAKE ? 0.12 : 0 } }; };
+const sleeper = (p, u) => { const a = clamp((u - WAKE) * 30 / 5), aw = a * a * (3 - 2 * a), sat = clamp(p.cloth?.sit ?? 1), n0 = p.head?.nod ?? 8, asleep = n0 + (20 - n0) * sat; return { ...p, head: { ...(p.head ?? {}), nod: asleep + (-4 - asleep) * aw * (1 + 0.15 * Math.sin(aw * Math.PI)) * (u < WAKE + 1 ? 1 : 0) + (u >= WAKE + 1 ? (n0 - asleep) : 0) }, tailSide: 1, tail: 10 * Math.sin(aw * Math.PI), expr: { state: "calm", blink: u < WAKE ? 1 : clamp(1 - (u - WAKE) * 15), talk: u < WAKE ? 0.12 : 0 } }; };
 
 const SHOTS = [], shot = (id, m, clip, o = {}) => SHOTS.push({ id, m, clip, ...o });
 shot("thief.stand", TH, TH.A.stand(2.4), { fix: granny });
@@ -69,7 +71,8 @@ const shotAt = (t) => SHOTS.find((s) => t < s.end) ?? SHOTS.at(-1);
 const wallBg = (w, h, fy) => `<rect width="${w}" height="${h}" fill="${WALL}"/><path d="M${w * 0.1},${fy} L${w * 0.2},${fy * 0.2} L${w * 0.8},${fy * 0.12} L${w * 0.92},${fy} Z" fill="${WARM}"/><rect y="${fy}" width="${w}" height="${h - fy}" fill="${BOARDS}"/>`;
 // one figure of a shot at shot time u (also used by the strips)
 function figure(sh, u, x0, fy, k, centred = false) {
-  const s = play(u, sh.clip), pose = sh.fix ? sh.fix(s.pose, u) : s.pose, at = { x: x0 + (centred ? 0 : s.x * k), y: fy, k, yaw: s.yaw, on: "floor" };
+  const s = play(u, sh.clip), pose = sh.fix ? sh.fix(s.pose, u) : s.pose, at = { x: x0 + s.x * k, y: fy, k, yaw: s.yaw, on: "floor" };
+  if (centred) at.x += x0 - probe(sh.m.person, pose, at).head[0];   // strips: the head stays on the cell's centre line
   if (sh.held) { const dur = sh.clip.dur, w = clamp(Math.min((u - 0.25) / 0.75, (dur - 0.2 - u) / 0.75)); return withHand({ ...sh.m, k }, pose, at, sh.at + u, w * w * (3 - 2 * w)); }
   return { light: "", svg: drawStock(sh.m.person, pose, at) };
 }
@@ -100,9 +103,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     jobs.push(["thief-strips.png", 8 * CW, 2 * CH, g]);
   }
   if (!want.length || want.includes("reach")) {
-    const CW = 800, CH = 1640, K = 200, fy = CH - 60, sh = SHOTS.find((s) => s.id === "thief.reach"); resetIds(); let g = wallBg(6 * CW, CH, CH);
-    for (let i = 0; i < 6; i++) { const u = (sh.clip.dur * (i + 0.5)) / 6, f = figure(sh, u, i * CW + 260, fy, K); g += `<svg x="${i * CW}" y="0" width="${CW}" height="${CH}" viewBox="${i * CW} 0 ${CW} ${CH}"><rect x="${i * CW}" y="${fy}" width="${CW}" height="60" fill="${BOARDS}"/>${f.light}${f.svg}</svg>` + label(`reach ${u.toFixed(2)} s`, i * CW + 14, 40); }
-    jobs.push(["thief-reach.png", 6 * CW, CH, g]);
+    const CW = 960, CH = 1640, K = 200, fy = CH - 60, sh = SHOTS.find((s) => s.id === "thief.reach"); resetIds(); let g = wallBg(5 * CW, CH, CH);
+    for (let i = 0; i < 5; i++) { const u = (sh.clip.dur * (i + 0.5)) / 5, f = figure(sh, u, i * CW + 200, fy, K); g += `<svg x="${i * CW}" y="0" width="${CW}" height="${CH}" viewBox="${i * CW} 0 ${CW} ${CH}"><rect x="${i * CW}" y="${fy}" width="${CW}" height="60" fill="${BOARDS}"/>${f.light}${f.svg}</svg>` + label(`reach ${u.toFixed(2)} s`, i * CW + 14, 40); }
+    jobs.push(["thief-reach.png", 5 * CW, CH, g]);
   }
   if (!want.length || want.includes("light")) {   // the Hand 0.7 hh from a face: light blobs under the figure, rim on the contour that faces it, the lit face side
     const CW = 1100, CH = 1100, K = 300; resetIds(); let g = "";

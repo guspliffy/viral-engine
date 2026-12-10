@@ -190,6 +190,7 @@ function outfit(ctx) {
   if (g === "gown") return gown(ctx);
   if (g === "nightshirt") {   // Hand of Glory DESIGN 3.2: the knee coat closed in front, placket + 3 buttons, open V collar, bare shins and feet
     const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });
+    const wSit = clamp(ctx.pose.cloth?.sit ?? 0); if (wSit) for (let i = 3; i <= 7; i++) sk[i] = [sk[i][0], sk[i][1] + 0.13 * k * wSit];   // seated: the shirt hangs over the thighs (the stock sit hem left their under side bare)
     top += group([body(upper, c.top, c.topS), { d: smoothD(sk, true, 0.2), pts: sk, fill: c.top, shade: c.topS, band: 0.3 }], k);
     if (front) {
       const v = [B.at(-0.02, -0.12 * fwdF), B.at(-0.02, 0.12 * fwdF), B.at(0.3, 0)];
