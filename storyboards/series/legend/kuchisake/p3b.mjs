@@ -26,6 +26,7 @@ const H28 = actor(girl, { dir: 1 }).hideFace(3.8), H28L = actor(girlL, { dir: 1 
 const G29 = actor(girl, { dir: -1 }).stand(3), N29 = actor(gran, { dir: -1 }).point(3.0);
 const G30 = actor(girl, { dir: -1 }).stand(3.5), N30 = actor(gran, { dir: -1 }).stand(3.5);
 
+const HAND = false;
 const T_CLICK = 69.10 - 0.10;   // 69.00 the click; the eyes go wide at 69.10
 
 function probe(fn) { const prev = globalThis.__HEADLOG; globalThis.__HEADLOG = []; fn(); const h = globalThis.__HEADLOG; globalThis.__HEADLOG = prev; return h; }
@@ -56,7 +57,8 @@ function clipped(S, svg) {
 function draw28(t, x) {
   return frame(x, t, 28, { view: "H-GIRL", pendant: 1, bar: 1 }, (S) => {
     const click = t >= T_CLICK, gp = click ? girl : girlL;
-    const hand = t >= 69.10 ? (click ? H28 : H28L) : null;
+    // SPEC FALLBACK (SHOT 28 ACTING): the hand to the cheek (A.hideFace tc 0..0.45) fails armcheck at k 374 (ARM_POP, CROSS, ARM_RATIO) and does not reach the cheek: dropped, click + eyes kept. HAND = true brings it back.
+    const hand = HAND && t >= 69.10 ? (click ? H28 : H28L) : null;
     const s = hand ? play(clamp((t - 69.10) * 0.9, 0, 0.45), hand) : play(x.u, click ? G28 : G28L), p = s.pose;
     const look = t >= 70.15 ? 0.6 * smooth((t - 70.15) / 0.25) : 0;
     const pose = { ...p, expr: t >= 69.10 ? { state: "fear", look } : { state: "calm", look: 0 } };
@@ -82,7 +84,7 @@ function draw29(t, x) {
       const k = at3(S, [7600, 4400, 0]).k * 1.02, left = S.cam.project([KH.PLACE.DOOR.x0, 4400, 0]);
       const sx = left.x + k * lerp(-0.4, 0.6, clamp((t - 73.30) / (x.t1 - 73.30)));
       const feet = S.cam.project([7600, 4400, 0]);
-      under = clipped(S, KC.doorShadow(her, 0, { x: sx, y: feet.y, k }, { dir: -1 })) + S.paper;
+      under = clipped(S, KC.doorShadow(her, 0, { x: sx, y: feet.y, k }, { dir: -1, silent: true })) + S.paper;
     }
     const ga = S.at.girl, gat = { x: ga.x, y: ga.y, k: ga.khh, yaw: 180, on: "floor" };
     const gs = drawLayered(girl, play(u, G29).pose, gat);
@@ -101,7 +103,7 @@ function draw30(t, x) {
     const k = at3(S, [7600, 4400, 0]).k * 1.02;
     const x0 = S.cam.project([7380, 4400, 0]).x, x1 = S.cam.project([7600, 4400, 0]).x, feet = S.cam.project([7600, 4400, 0]);
     const sx = lerp(x0, x1, easeOut((t - x.t0) / 1.0));
-    const under = clipped(S, KC.doorShadow(her, 0, { x: sx, y: feet.y, k }, { dir: -1 })) + S.paper;
+    const under = clipped(S, KC.doorShadow(her, 0, { x: sx, y: feet.y, k }, { dir: -1, silent: true })) + S.paper;
     const ga = S.at.girl, gat = { x: ga.x, y: ga.y, k: ga.khh, yaw: 180, on: "floor" };
     const gp0 = play(u, G30).pose, w = 1.6, hy = lerp(-20, 0, smooth((t - x.t0) / (74.7 - x.t0)));
     const gpose = { ...gp0, breathAmp: (gp0.breathAmp ?? 0.05) * w, breathSh: (gp0.breathSh ?? 0.05) * w, head: { ...gp0.head, yaw: (gp0.head?.yaw ?? 0) + hy } };
