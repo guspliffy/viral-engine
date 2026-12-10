@@ -13,7 +13,10 @@ import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import * as RS from "./legend-rawhead-sets.mjs";
-import { LK, threatOf, LT, SHOT_T } from "./legend-rawhead-look.mjs";
+import { LK, threatOf, LT, SHOT_T, pools } from "./legend-rawhead-look.mjs";
+import { resetIds as stockReset } from "./folklore/stock/stock.mjs";
+import { actor, play } from "./folklore/stock/actions.mjs";
+import { tom, drawPerson } from "./legend-rawhead-people.mjs";
 import * as RC from "./legend-rawhead-creature.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -21,14 +24,29 @@ let acc = 0;
 export const TIMELINE = RC.BEATS.face.map((id) => { const b = { id, at: acc, end: Math.round((acc + RC.BEAT_DUR[id]) * 100) / 100 }; acc = b.end; return b; });
 export const DUR = acc;
 
+// Tom on tread 5 (top 118): feet, candle flame (hand + 12 cm); the candle's spill on the face + the door's free edge
+const TOMP = tom(), AT = actor(TOMP, { dir: 1 });
+export const TOM_FEET = [218, 42, 118], TOM_FLAME = [236, 56, 203], FACE_SPILL = [293, 84, 66];
+export const POOL_TOM = {}, POOL_FACE = { r: 42, core: 20, k: 2.2, seed: 31 };
+
 export function frame(beat, t, o = {}) {
   const n = RC.BEAT_SHOT[beat], T = SHOT_T[n - 1] + t, u = Math.min(1, t / RC.BEAT_DUR[beat]), sh = RS.SHOTS[n];
-  const c = RS.cam(sh.view, u, sh), dr = RC.faceDoor(beat, t);
+  const c = RS.cam(sh.view, u, { ...sh, ...(o.cam ?? {}) }), dr = { ...RC.faceDoor(beat, t), ...(o.door ?? {}) };
   RS.resetIds(); RC.resetIds(); LK.mood(threatOf(n, T));
   const cand = Math.max(LT.level("candleTom", T), LT.level("candleGran", T)), fire = LT.level("fire", T);
   const r = RS.room(LK, c, T, { crack: dr.crack, swing: dr.swing, lip: Math.min(1, cand + fire * 0.5) });
-  const f = RC.rawhead(LK, c, t, beat, { mask: o.mask });
-  const body = o.mask === false ? `<rect width="${W}" height="${H}" fill="#0d0714"/>${f.svg}${f.fog}` : `${r.back}${r.inside}${f.svg}${r.leaf}${f.fog}${r.front}`;
+  const f = RC.rawhead(LK, c, t, beat, { mask: o.mask, ...dr, ...(o.st ?? {}) });
+  // shot 1: Tom halfway up (PLACEHOLDER pose: stock stand on tread 5; the people thread owns his acting) + his candle's warm pool
+  let people = "", pool = "", spill = "";
+  if (beat === "eye" && o.mask !== false) {
+    const ft = c.project(TOM_FEET), fl = c.project(TOM_FLAME);
+    try { stockReset(); globalThis.__ARMLOG ??= []; const sT = play(0.4, AT.stand(3)); people = drawPerson(TOMP, sT.pose, { x: ft.x, y: ft.y, k: ft.s * 24, yaw: sT.yaw }); }
+    catch (e) { people = `<ellipse cx="${ft.x}" cy="${ft.y - 60 * ft.s}" rx="${14 * ft.s}" ry="${60 * ft.s}" fill="#8a8690"/>`; }
+    people += `<path d="M${fl.x},${fl.y - 5.5 * fl.s}Q${fl.x + 2.2 * fl.s},${fl.y - 1 * fl.s} ${fl.x},${fl.y + 1.2 * fl.s}Q${fl.x - 2.2 * fl.s},${fl.y - 1 * fl.s} ${fl.x},${fl.y - 5.5 * fl.s}Z" fill="${LK.M.flame}"/>`;
+    pool = pools(LK, c, T, [{ light: "candleTom", plan: TOM_FLAME, ...POOL_TOM }]);
+    spill = pools(LK, c, T, [{ light: "candleTom", plan: FACE_SPILL, ...POOL_FACE }]);   // on the leaf + jamb, UNDER the face (the face is masked to the gap, so it may follow the leaf)
+  }
+  const body = o.mask === false ? `<rect width="${W}" height="${H}" fill="#0d0714"/>${f.svg}${f.fog}` : `${r.back}${r.inside}${beat === "eye" ? `${r.leaf}${spill}${f.svg}` : `${f.svg}${r.leaf}`}${f.fog}${people}${r.front}${pool}`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${body}${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(T * FPS))}</svg>`, f };
 }
 export function draw(t) {

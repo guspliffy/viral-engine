@@ -53,7 +53,7 @@
 import { hash, INK } from "./legend.mjs";
 import { logArm, logHand, logHead } from "./limbs.mjs";
 import { gripTarget, logProp } from "./contacts.mjs";
-import { slitMask, GEO } from "./legend-rawhead-sets.mjs";
+import { slitMask, GEO, SHOTS } from "./legend-rawhead-sets.mjs";
 import { LT, RH, RH_ALPHA, SHOT_T as BOARD_T } from "./legend-rawhead-look.mjs";
 
 let UID = 0;
@@ -153,7 +153,7 @@ const TOM = [1.2, -1.2];   // gaze offset (cm in the socket) on Tom: 1.7 up-righ
 export function facePose(beat, t, st = {}) {
   const f = t / FR, p = { yaw: 20, pitch: 14, tilt: 8, rise: 0, back: 0, gaze: [0, 0], lit: 1, mouth: { d: 0, sl: 0, tg: null }, fogAge: -1, inhale: 0, upF: 0, half: 0, dot: 1 };
   if (beat === "eye") {
-    const r = sm(seg(t, 0.6, 2.4)); p.rise = 9 * r; p.pitch = 14 + 8 * r;
+    const r = sm(seg(t, 0.6, 2.4)); p.rise = 9 * r; p.pitch = -22 + 8 * r; p.yaw = 24; p.scale = 1.12;   // frame0 camera is low (h 12): the face tips DOWN at the viewer, drawn 12 % larger
     const u = sm(seg(f, 12, 20)); p.gaze = f < 20 ? [TOM[0] * u, TOM[1] * u] : f < 21 ? [TOM[0] * 1.12, TOM[1] * 1.12] : TOM.slice();
     p.inhale = t < 1.2 ? Math.sin(Math.PI * t / 1.2) : 0; p.fogAge = t - 1.2;
   } else if (beat === "slide") {
@@ -167,6 +167,7 @@ export function facePose(beat, t, st = {}) {
     p.yaw = lerp(20, st.yaw1 ?? 35, h); p.pitch = lerp(22, 40, h); p.tilt = lerp(8, -6, h); p.upF = h; p.half = sm(seg(f, 8, 34));
     p.inhale = seg(f, 30, 45) > 0 && f < 45 ? 1 : 0; p.lit = 1 - seg(f, 40, 45);
   }
+  for (const k of ["yaw", "pitch", "tilt", "scale", "rise", "back"]) if (st[k] != null) p[k] = st[k];
   if (st.lit != null) p.lit = st.lit;
   if (st.fogAge != null) p.fogAge = st.fogAge;
   return p;
@@ -176,7 +177,7 @@ function headXf(cam, A, p) {
   const cy = Math.cos(p.yaw * D2R), sy = Math.sin(p.yaw * D2R), cp = Math.cos(p.pitch * D2R), sp = Math.sin(p.pitch * D2R), ct = Math.cos(p.tilt * D2R), stl = Math.sin(p.tilt * D2R);
   const PV = [0, 1, -8];
   const rd = (q) => { let [x, y, z] = q; [x, y] = [x * ct - y * stl, x * stl + y * ct]; [y, z] = [y * cp - z * sp, y * sp + z * cp]; [x, z] = [x * cy + z * sy, -x * sy + z * cy]; return [x, y, z]; };
-  const world = (q) => { const r = add(rd(sub(q, PV)), PV); return [A[0] + r[0], A[1] + r[2], A[2] - r[1]]; };
+  const K = p.scale ?? 1, world = (q) => { const r = mul(add(rd(sub(q, PV)), PV), K); return [A[0] + r[0], A[1] + r[2], A[2] - r[1]]; };
   const dirW = (q) => { const r = rd(q); return [r[0], r[2], -r[1]]; };
   const P = (q) => cam.project(world(q));
   const facing = (q, nl) => dot(nrm(dirW(nl)), nrm(sub(cam.C, world(q))));
@@ -198,7 +199,7 @@ function resample(P, n) {
 export { palette, lightOf, filmT, mixc, smoothD, hull2, ribbon, resample, pw, jit, leafPts, leafD };
 
 // the set door for a face beat: crack 1.0 = 14 cm (shots 1, 2, 26), 0.64 = 9 cm (shot 17); shot 26 f30-45 swings 14 -> 40 cm
-export function faceDoor(beat, t) { return { crack: beat === "speak" ? 0.64 : 1, swing: beat === "up" ? 0.68 * sm(seg(t / FR, 30, 45)) : 0 }; }
+export function faceDoor(beat, t) { return { crack: beat === "speak" ? 0.64 : 1, swing: beat === "up" ? 0.68 * sm(seg(t / FR, 30, 45)) : beat === "eye" ? SHOTS[1].swing ?? 0 : 0 }; }
 
 // teeth (1.4, drawn a little larger as on the approved sheet): [width, length] from the centre outward, per side
 const UP_T = [[1.5, 2.65], [1.25, 2.35], [1.3, 2.95], [1.1, 2.1], [1.1, 2.05], [1.45, 1.85]], LO_T = [[1.15, 2.15], [1.15, 2.15], [1.3, 2.45], [1.25, 1.9], [1.3, 1.8]];
@@ -208,9 +209,10 @@ export function rawhead(LK, cam, t, beat = "eye", st = {}) {
   const suf = st.light ?? lightOf(beat), C0 = palette(LK, suf), T = filmT(beat, t), f = Math.round(t / FR);
   const p = facePose(beat, t, st), lit = cl(p.lit);
   const glow = cl(st.glow ?? (beat === "speak" || beat === "up" ? 1 : LT.level("eyes", T) / 0.8), 0.25, 1) * (1 - 0.3 * p.inhale * (beat === "up" ? 0 : 1));
-  const C = (k) => mixc(C0[k], C0.SkinD, 1 - lit), Cn = (k) => mixc(C(k), C0.black, (1 - lit) * 0.9);
-  const A0 = [st.ax ?? 291, st.ay ?? 74, st.ah ?? 60], A = [A0[0], A0[1] - p.back, A0[2] + p.rise];
-  const X = headXf(cam, A, p), s0 = X.P([0, 0, 0]).s, lw = Math.max(6, 0.42 * s0), boil = Math.floor(f / 4);
+  const warm = suf === "" ? 0.2 * lit : 0, WARMK = { Skin: 1, SkinL: 1.4, SkinS: 0.35 }, flameC = LK?.M?.glowFire ?? "#FF9A48";   // Tom's candle: raw red -> warm, lights only
+  const C = (k) => mixc(mixc(C0[k], flameC, warm * (WARMK[k] ?? 0)), C0.SkinD, 1 - lit), Cn = (k) => mixc(C(k), C0.black, 0.5 + (1 - lit) * 0.45);
+  const A0 = [st.ax ?? (beat === "eye" ? 288 : 291), st.ay ?? (beat === "eye" ? 80 : 74), st.ah ?? 60], A = [A0[0], A0[1] - p.back, A0[2] + p.rise];
+  const X = headXf(cam, A, p), s0 = X.P([0, 0, 0]).s * (p.scale ?? 1), lw = Math.max(6, 0.42 * s0), boil = Math.floor(f / 4);
   const drop = p.mouth.d, slideZ = p.mouth.sl, upF = p.upF;
   const jw = (y) => cl((y - 8) / 4);
   const L = (x, y, dz = 0, jaw = false) => { const j = jaw ? 1 : 0; return [x * (j && y > 12 ? 1 - 0.03 * drop : 1), y + j * drop, surfZ(x, y) + dz + j * slideZ * 0.6]; };
@@ -223,18 +225,19 @@ export function rawhead(LK, cam, t, beat = "eye", st = {}) {
   // --- 1 cupboard black (inside the mask only the opening shows it)
   if (st.black !== false) s += `<rect x="-60" y="-60" width="1200" height="2040" fill="${C0.black}"/>`;
   // --- 2 hair behind the head: 4 lank strands hanging from the back of the crown (world down), sway +-0.4 cm at 0.25 Hz
-  const sway = 0.4 * Math.sin(2 * Math.PI * 0.25 * T), hairC = mixc(C0.hair, C0.black, 0.6 * (1 - lit));
-  for (const [hx, hy, hz, len, dx] of [[10.2, -7.5, -10, 30, 2.2], [11.4, -3, -9, 24, 3.4], [7.5, -11.5, -11, 36, 4.6], [-10.6, -6, -10, 26, -2.4]]) {
+  const sway = 0.4 * Math.sin(2 * Math.PI * 0.25 * T), hairC = mixc(C0.hair, C0.black, 0.6 * (1 - lit)), hairB = mixc(mixc(C0.hair, C0.Rim, 0.3), C0.black, 0.8 * (1 - lit));
+  for (const [hx, hy, hz, len, dx] of [[10.2, -7.5, -10, 30, 2.2], [11.4, -3, -9, 24, 3.4], [7.5, -11.5, -11, 36, 4.6], [-10.6, -6, -10, 26, -2.4], [-11.6, -2, -8, 22, -3.6], [-8, -11.5, -10, 34, -4.4], [12.2, 1, -7, 19, 4.8]]) {
     const w0 = X.world([hx, hy, hz]), q = []; for (let i = 0; i <= 6; i++) { const u = i / 6; q.push(XY(cam.project([w0[0] + dx * u * u + sway * u + jit(hx * 9 + i, 0.5) * u, w0[1], w0[2] - len * u]))); }
-    s += `<path d="${smoothD(q, false)}" fill="none" stroke="${hairC}" stroke-width="${F2(Math.max(2, 0.3 * s0))}" stroke-linecap="round"/>`;
+    s += `<path d="${smoothD(q, false)}" fill="none" stroke="${hairB}" stroke-width="${F2(Math.max(2, 0.3 * s0))}" stroke-linecap="round"/>`;
   }
   // --- 3 neck under the jaw (as on the sheet): a trunk of 4 cords, its base fixed in the cupboard (it does not turn with the head)
-  { const top = X.world([0, 11, -7]), base = [A0[0] - 1.5, A0[1] - p.back - 9, A0[2] - 36 + p.rise * 0.4], cl3 = []; for (let i = 0; i <= 5; i++) cl3.push(lerp3(top, base, i / 5));
+  { const top = X.world([0, 11, -7]), base = [A0[0] - 1.5, A0[1] - p.back - 9, A0[2] - 30 + p.rise * 0.4], cl3 = []; for (let i = 0; i <= 5; i++) cl3.push(lerp3(top, base, i / 5));
     const sp = cl3.map((q) => XY(cam.project(q))), ks = cl3.map((q) => cam.project(q).s), kw = (u) => ks[Math.min(5, Math.round(u * 5))];
-    const trunk = ribbon(sp, (u) => 4.7 * kw(u), (u) => 4.7 * kw(u), false, false).poly;
+    const trunk = ribbon(sp, (u) => (4.4 - 0.9 * u) * kw(u), (u) => (4.4 - 0.9 * u) * kw(u), false, false).poly;
     s += path(smoothD(trunk, true, 0.3), Cn("SkinD"), ` stroke="${INK}" stroke-width="${F2(lw)}" stroke-linejoin="round"`);
-    for (const o of [-3.4, -1.15, 1.1, 3.35]) { const c = sp.map((q, i) => { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(5, i + 1)], d = n2([b[0] - a[0], b[1] - a[1]]); return [q[0] - d[1] * o * ks[i], q[1] + d[0] * o * ks[i]]; });
-      s += path(smoothD(ribbon(c, (u) => (0.8 + 0.12 * jit(o * 7, 1)) * kw(u), (u) => 0.8 * kw(u), false, false).poly, true, 0.3), Cn(o > 0 ? "Skin" : "SkinS")); } }
+    for (const o of [-3.0, -1.0, 1.0, 2.9]) { const c = sp.map((q, i) => { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(5, i + 1)], d = n2([b[0] - a[0], b[1] - a[1]]); return [q[0] - d[1] * o * ks[i], q[1] + d[0] * o * ks[i]]; });
+      s += path(smoothD(ribbon(c, (u) => (0.62 + 0.1 * jit(o * 7, 1)) * kw(u), (u) => 0.62 * kw(u), false, false).poly, true, 0.3), Cn(o > 0 ? "Skin" : "SkinS")); }
+    s += path(smoothD(ribbon(sp.slice(2), (u) => 5.4 * kw(u), (u) => 5.4 * kw(u), false, false).poly, true, 0.3), C0.black, ` opacity="0.55"`); }
   // --- 4 head: ONE silhouette (hull of the lofted skull + jaw), hand-cut wobble 0.15 cm, a slow 4-frame line boil of 0.04 cm
   const ringPts = (y, n = 24, from = 0) => { const r = rowAt(y), j = jw(y), yy = y + j * drop, hw = r.hw * (y > 12 ? 1 - 0.03 * drop : 1), zf = r.zf + j * slideZ * 0.6, zm = (zf + r.zb) / 2, hd = (zf - r.zb) / 2, o = [];
     for (let i = from; i < n; i++) { const a = i / n * 2 * Math.PI; o.push(XY(X.P([hw * Math.cos(a), yy, zm + hd * Math.sin(a)]))); } return o; };
@@ -265,11 +268,11 @@ export function rawhead(LK, cam, t, beat = "eye", st = {}) {
   for (const sx of [-1, 1]) for (let i = 0; i < 8; i++) { const y = 3.4 + i * 1.6; marks.push([sx * (rowAt(y).hw - 1.5), y, Math.PI / 2 + sx * 0.32, 400 + sx * 10 + i]); if (i < 6) marks.push([sx * (rowAt(y + 0.8).hw - 3.4), y + 0.8, Math.PI / 2 + sx * 0.45, 450 + sx * 10 + i]); }
   for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + (i - 3) * 0.3; marks.push([Math.sin((i - 3) * 0.3) * 4.4, 15.95 - 0.5 * Math.abs(i - 3) * 0.5, a, 500 + i, true]); }
   const inSock = (x, y) => sockets.some((so) => ((x - so.c[0]) / (so.w / 2 + 0.75)) ** 2 + ((y - so.c[1]) / (2.2 + 0.7)) ** 2 < 1);
-  const kept = [];
+  const kept = [], markC = mixc(C("SkinS"), C("SkinD"), 0.3);
   for (const m of marks) { const [x, y, a, sd, jaw] = m;
     if (Math.abs(x) > rowAt(y).hw - 0.7 || y < -12.3 || y > 16.6 || inSock(x, y) || (Math.abs(x) < 2.5 && y > 2.4 && y < 8.8) || (Math.abs(x) < mhw + 0.5 && y > ue(x) - 0.6 && y < le(x) + 0.6)) continue;
-    if (kept.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.4) || !vis(x, y)) continue;
-    kept.push(m); const k = 1 + jit(sd, 0.2); g += path(leafD(leafPts([x, y], a + jit(sd + 3, 0.12), 1.65 * k, 0.72 * k).map(([qx, qy]) => LP(qx, qy, 0.04, !!jaw || y > 13))), C("SkinS")); }
+    if (kept.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.95) || !vis(x, y)) continue;
+    kept.push(m); const k = 1 + jit(sd, 0.2); g += path(leafD(leafPts([x, y], a + jit(sd + 3, 0.12), 2.3 * k, 1.02 * k).map(([qx, qy]) => LP(qx, qy, 0.04, !!jaw || y > 13))), markC); }
   // seams: zigzag stitches on the cranium (crown to brow centre, crown to each temple), deep shade
   for (const [a, b, sd] of [[[0.4, -12.6], [0.2, -7.6], 600], [[-0.8, -12.4], [-8.6, -7.4], 620], [[1.2, -12.4], [8.8, -7.2], 640]]) {
     const n = 9 + Math.floor(hash(sd) * 3), q = [], d = n2([b[0] - a[0], b[1] - a[1]]); for (let i = 0; i <= 2 * n; i++) { const u = i / (2 * n), o = i % 2 ? 0.35 : -0.35; q.push([lerp(a[0], b[0], u) - o * d[1], lerp(a[1], b[1], u) + o * d[0]]); }
@@ -318,8 +321,8 @@ export function rawhead(LK, cam, t, beat = "eye", st = {}) {
   const scal = (fn, n, jaw, sgn) => { const q = []; for (let i = 0; i <= n; i++) { const x = -mhw + 2 * mhw * i / n; q.push(LP(x, fn(x), 0.08, jaw)); if (i < n) { const xm = x + mhw / n; q.push(LP(xm, fn(xm) + sgn * 0.32, 0.08, jaw)); } } return line(q, C("SkinD"), 0.26 * s0); };
   g += scal(ue, 14, false, 1) + scal(le, 12, true, -1);
   // hair on the face: 3 thin strands stuck across the forehead, 2 hanging past the left socket (sway, tips only)
-  for (const h of [[[-2.2, -12.6], [0.3, -9.4], [2.2, -6.4]], [[1.6, -12.8], [4.2, -10], [6.6, -7.4]], [[-4.6, -12.2], [-3.6, -9], [-2.4, -6.2]], [[-8.9, -9.4], [-9.3, -3.5], [-8.9 + sway, 1.6], [-8.4 + sway * 1.4, 4.6]], [[-10.2, -7.6], [-10.5, -1.5], [-10.2 + sway * 1.2, 3.8]]])
-    g += `<path d="${smoothD(h.map(([x, y]) => LP(x, y, 0.3)), false)}" fill="none" stroke="${hairC}" stroke-width="${F2(Math.max(2, 0.28 * s0))}" stroke-linecap="round"/>`;
+  for (const h of [[[-2.2, -12.6], [0.3, -9.4], [2.2, -6.4]], [[1.6, -12.8], [4.2, -10], [6.6, -7.4]], [[-4.6, -12.2], [-3.6, -9], [-2.4, -6.2]], [[-8.9, -9.4], [-9.3, -3.5], [-8.9 + sway, 1.6], [-8.4 + sway * 1.4, 4.6]], [[-10.2, -7.6], [-10.5, -1.5], [-10.2 + sway * 1.2, 3.8]], [[-6.4, -11.6], [-7.4, -5.5], [-7.0 + sway, 0.5], [-7.6 + sway * 1.5, 7.4]], [[-1.2, -12.9], [-2.6, -8.2], [-1.6 + sway * 0.6, -3.6]], [[7.6, -11], [9.4, -5], [9.0 + sway, 1.5], [9.6 + sway * 1.4, 6.2]]])
+    g += `<path d="${smoothD(h.map(([x, y]) => LP(x, y, 0.3)), false)}" fill="none" stroke="${hairC}" stroke-width="${F2(Math.max(2.4, 0.34 * s0))}" stroke-linecap="round"/>`;
   // glints: small hard pale dashes (brow 2, cheekbones 2, nose rim 1, chin 1; teeth 3 below), each drifts 0.3 cm over 3.2 s
   const drift = 0.3 * Math.sin(2 * Math.PI * T / 3.2), glintOp = 1 - 0.3 * p.inhale;
   for (const [x, y, l, a] of [[-4.2, -4.6, 0.9, 0.1], [5.4, -8.6, 1.5, -0.5], [-10.2, 3.8, 1.0, 1.2], [9.9, 3.9, 1.4, -1.2], [2.3, 5.2, 0.8, 1.3], [1.5, 16.1, 0.9, 0.2]]) if (vis(x, y)) { const d = [Math.cos(a), Math.sin(a)], c = [x + d[0] * drift, y + d[1] * drift];
@@ -342,11 +345,11 @@ export function rawhead(LK, cam, t, beat = "eye", st = {}) {
       if (nn[1] < -0.5 && nn[0] > -0.35) { if (!run.length) run.push(a); run.push(b); } else flush(); }
     flush(); }
   // eyes: PINPOINT dots (1.0 cm, no pupil, no lid) + 2 hand-cut glow shapes; brightest when the room is darkest; in "slide" they lag 4 f
-  const pe = beat === "slide" ? facePose(beat, Math.max(0, t - 4 * FR), st) : p, XE = pe === p ? X : headXf(cam, [A0[0], A0[1] - pe.back, A0[2] + pe.rise], pe);
+  const pe = beat === "slide" ? facePose(beat, Math.max(0, t - 4 * FR), st) : p, XE = X, lagY = cl(-(pe.rise - p.rise) * 0.45, -1.1, 1.1);   // the lag = a slide inside the socket, never out of it
   const eyes = [];
   for (const so of sockets) {
     if (!so.vis) continue;
-    const ky = so.h / 4.4, ec = [so.c[0] + cl(pe.gaze[0], -1.7, 1.7) + (so.sx < 0 ? 0.15 : -0.1), so.c[1] + cl(pe.gaze[1], -1.3, 1.3) * ky - 0.1 * ky];
+    const ky = so.h / 4.4, ec = [so.c[0] + cl(pe.gaze[0], -1.7, 1.7) + (so.sx < 0 ? 0.15 : -0.1), so.c[1] + cl(cl(pe.gaze[1], -1.3, 1.3) + lagY, -1.3, 1.3) * ky - 0.1 * ky];
     const q = XE.P(L(ec[0], ec[1], 0.1)), k = q.s, gd = n2([pe.gaze[0] + 1e-3, pe.gaze[1]]), op = pe.dot;
     const cut = (r, n, sd) => { const o = []; for (let i = 0; i < n; i++) { const a = (i + jit(sd + i, 0.25)) / n * 2 * Math.PI, rr = r * (1 + jit(sd + 40 + i, 0.16)); o.push([q.x + 0.2 * k * gd[0] + rr * Math.cos(a), q.y + 0.2 * k * gd[1] + rr * Math.sin(a)]); } return o; };
     if (C0.A.glow1 > 0 && glow > 0.01) s += `<g style="mix-blend-mode:screen">${path(smoothD(cut(2.1 * k, 8, 1000 + so.sx * 50)), C0.Glow2, ` opacity="${F2(Math.min(1, C0.A.glow2 * 1.6) * glow * op)}"`)}${path(smoothD(cut(1.1 * k, 7, 1100 + so.sx * 50)), C0.Glow1, ` opacity="${F2(Math.min(1, C0.A.glow1 * 1.6) * glow * op)}"`)}</g>`;
