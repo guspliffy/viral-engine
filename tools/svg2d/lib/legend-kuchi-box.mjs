@@ -19,8 +19,10 @@
 //   o.press     a pane name that is forced into the glass layer (default "W" in view P-GLASS: the pane a face presses on).
 //   o.light     a KW.light(T) timeline (default KW.LIGHT: placeholder times; the board passes its own).   o.doorGlow 0..1 (default 0: the paper door glows blue after shot 29).
 //   o.homeDoor  0..1 (default 0): the home's right sliding leaf (90 cm) slides left behind the left leaf; the opening shows the warm genkan (iwall / window warm, pebble floor, step up 35) and a warm trapezoid (<= 20 %) spills on the lane (back).
+//   o.poolsUnder  true = the ground light pools (tube / L5 / L4 / door / moon strip, screen blend) are returned in S.ground (draw it right after S.back, BEFORE the people) instead of S.light; default false (S.ground is "" and the pools stay in S.light).
+//                 Pools are nested ground polygons clipped at the near plane, so each slides off the lower frame edge instead of switching off.
 //   o.bar       "lean" | "across" (the bar by the home door, shots 26+; default none).   o.moonEl degrees (default 18).
-//   Returns { back, mid, glass, front, light, at, cam, k, view, missing }: cam = KW.camera(view); k(x, y, h = 0) = stock k (25.5 * px per cm) at a plan point.
+//   Returns { back, ground, mid, glass, front, light, at, cam, k, view, missing }: cam = KW.camera(view); k(x, y, h = 0) = stock k (25.5 * px per cm) at a plan point.
 //     at.<name> = { x, y, kcm, khh, k } the screen point and the px per cm there: girlInside (feet) phone (the phone, N wall) ear (her ear, receiver at ear) wGlass (W pane centre) grin (her grin point on the W glass)
 //     homeSill / homeDoorIn (the home door opening's centre on the sill / 40 cm inside it, for the grandmother; they follow o.homeDoor) door (S face, ground) kneel (her feet in 22) palm (the candy hand in 24) laneGirl (feet in 23) houseDoor (the door sill) L5 (the tube head) doorMid (door paper, h 90) tubeBox (box tube).
 // BOX MATERIAL (FABLE-CHECK item 15, key-I6): LK has no key for these, so they are literal constants BOX below (the only hex in this file): posts #3f8f98 + light edge #7fc4c8, cap #c8386a / #8e2450, kick panel h 0-40 cream #e8dcc0 with a blue #3a5aa0 leaf every 15 cm.
@@ -619,24 +621,34 @@ function boxScene() {
 }
 
 // ---------------------------------------------------------------- lights (screen blend)
-function lights() {
+// a ground pool as nested ground polygons clipped to the near plane (so a pool slides off the lower frame edge instead of switching off): radii cm, screen blend
+function poolG(x, y, radii, col, alphas, seed) {
   let s = "";
+  radii.forEach((r, j) => {
+    const q = gpoly(Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, rr = r * (1 + jit(seed + j * 31 + i, 0.05)); return [x + Math.cos(a) * rr, y + Math.sin(a) * rr]; }));
+    if (q.length > 2) s += `<path d="${D(q)}" fill="${col}" opacity="${n(alphas[j])}" style="mix-blend-mode:screen"/>`;
+  });
+  return s;
+}
+function lights() {
+  let s = "", gp = "";
   const tl = clamp(LV.tube), l5 = clamp(LV.L5), l4 = clamp(LV.L4), pl = clamp(LV.pendant);
   const inBox = clamp(dep(7950, -300, 100) / 220, 0.25, 1);   // camera inside the box: the ground pool under it is mostly out of frame, keep it faint
-  if (tl > 0.02) s += pool(7950, -300, [420, 260, 140], E.tubePool, [0.08 * tl * inBox, 0.14 * tl * inBox, 0.22 * tl * inBox], 301);
-  if (l5 > 0.02) s += pool(7700, 4050, [420, 260, 140], E.tubePool, [0.08 * l5, 0.14 * l5, 0.22 * l5], 302);
+  if (tl > 0.02) gp += poolG(7950, -300, [420, 260, 140], E.tubePool, [0.08 * tl * inBox, 0.14 * tl * inBox, 0.22 * tl * inBox], 301);
+  if (l5 > 0.02) gp += poolG(7700, 4050, [420, 260, 140], E.tubePool, [0.08 * l5, 0.14 * l5, 0.22 * l5], 302);
   // the moon comes down the lane from the south: a faint pale strip on the ground (flat blobs along the axis)
   const mo = clamp(LV.moon ?? 0.9);
-  for (let y = 700; y < 4000; y += 520) if (dep(7600, y, 0) > 150) s += pool(7600, y, [300, 190, 100], E.tube, [0.08 * mo, 0.11 * mo, 0.14 * mo], 330 + y);
-  if (l4 > 0.02 && !O._street) s += pool(7400, -130, [420, 260, 140], E.bulbPool, [0.08 * l4, 0.12 * l4, 0.18 * l4], 303);
-  if (pl > 0.02) s += pool(7600, 4340, [300, 180, 90], E.pool, [0.1 * pl, 0.16 * pl, 0.24 * pl], 304);
+  for (let y = 200; y < 4300; y += 520) gp += poolG(7600, y, [300, 190, 100], E.tube, [0.08 * mo, 0.11 * mo, 0.14 * mo], 330 + y);
+  if (l4 > 0.02 && !O._street) gp += poolG(7400, -130, [420, 260, 140], E.bulbPool, [0.08 * l4, 0.12 * l4, 0.18 * l4], 303);
+  if (pl > 0.02) gp += poolG(7600, 4340, [300, 180, 90], E.pool, [0.1 * pl, 0.16 * pl, 0.24 * pl], 304);
   // the discs: the box tube and the L5 tube (bulb disc <= 40 px)
   const disc = (x, y, h, lv, sd, big) => { const q = pj(x, y, h); if (q.z < 30 || lv < 0.02) return ""; const r = clamp(q.s * big, 5, 36); return LK.lightBlobs(q.x, q.y, [r * 2.6, r * 1.6, r], E.tube, [0.07 * lv, 0.14 * lv, 0.3 * lv], sd, 0.55); };
   s += disc(7950, -300, 196, tl, 311, 9) + disc(7700, 4050, 432, l5, 312, 14);
   // window + door glow on the home front
   const wq = pj(7310, 4399, 124); if (wq.z > 60) s += LK.lightBlobs(wq.x, wq.y, [90 * wq.s, 60 * wq.s], E.window, [0.07, 0.1], 321, 0.8);
   const dq = pj(7600, 4399, 92); if (dq.z > 60 && pl > 0.02) s += LK.lightBlobs(dq.x, dq.y, [200 * dq.s, 130 * dq.s, 80 * dq.s], mix(E.pendant, E.doorGlow, clamp(O.doorGlow ?? 0)), [0.05 * pl, 0.07 * pl, 0.09 * pl], 322, 0.9);
-  return s;
+  if (O.poolsUnder) return { ground: gp, light: s };
+  return { ground: "", light: gp + s };
 }
 
 // ---------------------------------------------------------------- anchors
@@ -666,7 +678,7 @@ function build(c, t, o, mode) {
   if (!O._street) { back += sky(); farTown(); }
   back += ground();
   laneWorld(); neighbours(); wires(); lampL4(); lampL5(); home(); boxScene();
-  let light = lights();
+  const LT = lights(); let light = LT.light;
   if (street) { light += street.light || ""; }
   const bk = (O._street ? (street.back || "") + (street.mid || "") : "") + back + flat("back");
   const wrap = (svg) => {
@@ -676,7 +688,7 @@ function build(c, t, o, mode) {
   const k = (x, y, h = 0) => 25.5 * CAM.project([x, y, h]).s;
   const hdc = clamp(o.homeDoor ?? 0), hcx = hdc > 0.01 ? 7690 - 45 * hdc : 7645;
   const at = {}; for (const [nm, P] of Object.entries({ ...AT, homeSill: [hcx, 4400, 0], homeDoorIn: [hcx, 4440, 0] })) { const q = CAM.project(P); at[nm] = { x: q.x, y: q.y, kcm: q.s, khh: 25.5 * q.s, k: 25.5 * q.s }; }
-  return { back: wrap(bk + (street && street.front ? "" : "")), mid: wrap(flat("mid")), glass: wrap(flat("glass")), front: wrap(flat("front") + (street ? street.front || "" : "")), light: wrap(light), at, cam: CAM, k, view: V, missing: MISSING };
+  return { back: wrap(bk + (street && street.front ? "" : "")), ground: wrap(LT.ground), mid: wrap(flat("mid")), glass: wrap(flat("glass")), front: wrap(flat("front") + (street ? street.front || "" : "")), light: wrap(light), at, cam: CAM, k, view: V, missing: MISSING };
 }
 export const box = (c, t = 0, o = {}) => build(c, t, o, "box");
 export const lane = (c, t = 0, o = {}) => build(c, t, o, "lane");
