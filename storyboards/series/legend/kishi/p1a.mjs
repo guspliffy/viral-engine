@@ -29,7 +29,7 @@ function probe(fn) {
 // the wrong wind of night 1 (spec rules): sway phase, amplitude, breathing parting
 const wind = (t, face = 0) => ({ sway: t < 0.3 ? null : 2 * PI * 0.5 * (t - 0.3), swayAmp: 1 + 1.5 * smooth((t - 0.3) / 0.7),
   part: 0.06 + 0.06 * Math.sin(2 * PI * 0.5 * (t - 0.3)) + 0.15 * clamp(face, 0, 1) });
-const LIGHT = (T) => { const m = {}; T.forEach((t, i) => (m[i + 1] = t)); m.END = 97.09; return KW.light(m); };
+const LIGHT = (T) => KW.light(T);   // board T is already the KW.SHOT_T form { 1: t0 .. 30: t0, END }
 
 // the frame: set, then `people(S)` (returns svg drawn between S.back and S.mid), light, grade
 function frame(x, t, view, threat, people, seed) {
@@ -79,20 +79,23 @@ function draw2(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 3
 function draw3(t, x) {
-  const u = x.u, e = smooth(u / 2.43), view = KW.view("Y-GIRL", { cy: lerp(1060, 1030, e) });
-  const th = lerp(-0.1, 0.2, clamp((t - 5.27) / (6.8 - 5.27)));
+  const u = x.u, e = smooth(u / 2.43), th = lerp(-0.1, 0.2, clamp((t - 5.27) / (6.8 - 5.27)));
+  // girl looks down at her beads until 6.90, then up toward him (screen right, above frame): the lookUp values (nod -18, up 1) layered on the seat
+  const gp = play(t + 2.0, GSIT), r = smooth((t - 6.9) / 0.4), hd = gp.pose.head ?? {};
+  const gpose = { ...gp.pose, head: { ...hd, nod: (hd.nod ?? 0) + lerp(8, -18, r) }, expr: { state: "calm", up: r, look: 0.8 * r } };
+  // the seated head sits ~130 px above the h 100 anchor: cy is chosen so her head centre is at y 824 -> 794 (spec: out of the caption band)
+  const v0 = KW.view("Y-GIRL", { cy: 1060 }), q0 = KW.camera(v0).project(KW.at(KW.PLAN.SPOTS.girlStool[0], KW.PLAN.SPOTS.girlStool[1], 0));
+  const h0 = headOf(probe(() => drawStock(girl, gpose, { x: q0.x, y: q0.y, k: 25.5 * q0.s, yaw: 0, on: "floor" })), "girl").head[1];
+  const view = KW.view("Y-GIRL", { cy: 1060 + (824 - 30 * e - h0) });
   return frame(x, t, view, th, (S) => {
-    const gk = S.at.girlStool.khh, gp = play(t + 2.0, GSIT);
-    // girl looks down at her beads until 6.90, then up toward him (screen right, above frame): the lookUp values (nod -18, up 1) layered on the seat
-    const r = smooth((t - 6.9) / 0.4), hd = gp.pose.head ?? {};
-    const gpose = { ...gp.pose, head: { ...hd, nod: (hd.nod ?? 0) + lerp(8, -18, r) }, expr: { state: "calm", up: r, look: 0.8 * r } };
+    const gk = S.at.girlStool.khh;
     const gAt = { x: S.at.girlStool.x, y: S.at.girlStool.y, k: gk, yaw: 0, on: "floor" };
     // Kishi: only the locks (yaw 150, k 306), head centre at (1120, 560 + the drift of the view)
     const kk = 306, kAt0 = { x: 1120, y: 560 + 6.8 * kk, k: kk, yaw: 150, on: "floor" };
-    const slide = t < 6.8 ? smooth((t - 6.2) / 0.3) - smooth((t - 6.5) / 0.3) : 0;
-    const st = t < 6.8 ? { face: 0, front: "sweet", sway: 0, swayAmp: 1 + 4 * slide, part: 0.06 } : { face: 0, front: "sweet", sway: null, part: 0.06 };
+    const amp = 1 + 4 * smooth((t - 6.2) / 0.3) - 5 * smooth((t - 6.5) / 0.3);   // swayAmp 1 -> 5 (6.20-6.50) -> 0 (6.50-6.80), phase fixed 0
+    const st = t < 6.8 ? { face: 0, front: "sweet", sway: 0, swayAmp: amp, part: 0.06 } : { face: 0, front: "sweet", sway: null, part: 0.06 };
     const kh = headOf(probe(() => KC.draw(kishi, play(t, K_STAND).pose, kAt0, st)), "kishi");
-    const kAt = { ...kAt0, x: kAt0.x + (1120 - kh.head[0]), y: kAt0.y + (560 + (1060 - view.cy) - kh.head[1]) };
+    const kAt = { ...kAt0, x: kAt0.x + (1120 - kh.head[0]), y: kAt0.y + (560 - 30 * e - kh.head[1]) };
     const gh = headOf(probe(() => drawStock(girl, gpose, gAt)), "girl");
     x.face(gh.head[0], gh.head[1], 60);
     return KC.draw(kishi, play(t, K_STAND).pose, kAt, st) + drawStock(girl, gpose, gAt);
