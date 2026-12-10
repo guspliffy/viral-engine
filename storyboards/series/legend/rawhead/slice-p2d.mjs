@@ -27,9 +27,9 @@ function draw17(t, X) {
   const c = RS.cam("crackClose", 0, { push: null, F: lerp(1500, 1650, ease(u / dur)) });
   RS.resetIds(); RC.resetIds(); LK.mood(threatOf(17, t));
   const cand = LT.level("candleTom", t), fire = LT.level("fire", t);
-  const dr = { ...RC.faceDoor("speak", u) };
+  const dr = { ...RC.faceDoor("speak", u), swing: 0.3 };   // fix1 p2d: swing 0.3 opens the crack so eye + mouth read big
   const r = RS.room(LK, c, t, { crack: dr.crack, swing: dr.swing, lip: Math.min(1, cand * 0.3 + fire * 0.6) });
-  const f = RC.rawhead(LK, c, u, "speak", { ...dr, ax: 296, mouth: MOUTH17, glow: lerp(0.6, 1, ease(seg(u, 1.09, 0.12))) });
+  const f = RC.rawhead(LK, c, u, "speak", { ...dr, ax: 286, mouth: MOUTH17, glow: lerp(0.6, 1, ease(seg(u, 1.09, 0.12))) });
   const hp = c.project([330, 40, 0]);
   const bn = RS.slitMask(c, dr.crack, dr.swing).wrap(bones({ id: "s17bones", k: hp.s, x: hp.x, y: hp.y, roll: 1 }));
   const pool = pools(LK, c, t, [{ light: "candleTom", plan: [240, 50, 175], k: 0.3 }]);
