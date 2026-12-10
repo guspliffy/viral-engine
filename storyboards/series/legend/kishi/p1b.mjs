@@ -55,7 +55,8 @@ function shot5(t, x) {
     const tc = t - 10.15 + 0.30, pose = play(tc, KREACH).pose, w = wind(t, 0);
     const at = { x: P5.dx + (cx - 540), y: P5.fy, k: K5, yaw: YAW5, on: "floor" };
     const c = capture(() => KC.draw(KISHI, pose, at, { face: 0, front: "sweet", rim: false, ...w }));
-    const g = reachHand(c.hands).grip, gx = at.x + g[0], gy = at.y + g[1];
+    const h5 = headOf(c, "kishi"); if (inFrame(h5)) x.face(h5[0], h5[1], 60);   // OPEN: at yaw 90 the face stays in frame at the left edge
+    const g = reachHand(c.hands).grip, gx = g[0], gy = g[1];   // the hand log is absolute screen px
     // gourd body point (0,-9) on the palm: origin 9 cm (k px each) below the grip; drawn first so the fingers lie over its base
     return gourd(gx, gy + 9 * 14, 14, { honey: clamp(u), lit: 1 }, t) + c.svg;
   });
