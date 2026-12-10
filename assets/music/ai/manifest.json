@@ -15944,6 +15944,309 @@
      "loudnessLUFS": -15.9
     }
    ]
+  },
+  {
+   "id": "ks-likembe-hush",
+   "kind": "music",
+   "files": [
+    "ks-likembe-hush/ks-likembe-hush-01.ogg",
+    "ks-likembe-hush/ks-likembe-hush-02.ogg",
+    "ks-likembe-hush/ks-likembe-hush-03.ogg",
+    "ks-likembe-hush/ks-likembe-hush-04.ogg"
+   ],
+   "tags": [
+    "myth"
+   ],
+   "mood": "myth",
+   "bpm": 66.0,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 66,
+   "loopable": false,
+   "durationSec": 13.079,
+   "prompt": [
+    "66 BPM, A minor. A solo likembe African thumb piano playing a soft hypnotic pattern, close, with low sustained cellos underneath, hushed night, a secret. Recorded live, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic folklore film score.",
+    "66 BPM, A minor. Gentle mbira thumb piano notes over quiet warm string section, intimate, mysterious, nighttime by a fire. Recorded live, real instruments. No synth, no hum. No vocals."
+   ],
+   "seed": [
+    8201,
+    8202,
+    8201,
+    8202
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ks-likembe-hush/ks-likembe-hush-01.ogg",
+     "seed": 8201,
+     "durationSec": 14.559,
+     "bars": 4,
+     "bpm": 65.9,
+     "beatSpread": 0.008,
+     "steadyBeat": true,
+     "clap": -0.029,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-likembe-hush/ks-likembe-hush-02.ogg",
+     "seed": 8202,
+     "durationSec": 11.598,
+     "bars": 4,
+     "bpm": 82.8,
+     "beatSpread": 0.05,
+     "steadyBeat": true,
+     "clap": 0.002,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-likembe-hush/ks-likembe-hush-03.ogg",
+     "seed": 8201,
+     "durationSec": 7.256,
+     "bars": 2,
+     "bpm": 66.1,
+     "beatSpread": 0.133,
+     "steadyBeat": false,
+     "clap": -0.044,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-likembe-hush/ks-likembe-hush-04.ogg",
+     "seed": 8202,
+     "durationSec": 15.627,
+     "bars": 4,
+     "bpm": 61.4,
+     "beatSpread": 0.112,
+     "steadyBeat": false,
+     "clap": 0.017,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ks-likembe-creep",
+   "kind": "music",
+   "files": [
+    "ks-likembe-creep/ks-likembe-creep-01.ogg",
+    "ks-likembe-creep/ks-likembe-creep-02.ogg",
+    "ks-likembe-creep/ks-likembe-creep-03.ogg",
+    "ks-likembe-creep/ks-likembe-creep-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 59.9,
+   "bars": 4,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": true,
+   "durationSec": 16.034,
+   "prompt": [
+    "60 BPM, A minor. A likembe thumb piano repeating a slow uneasy figure, creeping pizzicato strings and a low clarinet, something is wrong in the room. Recorded live, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic folklore horror score.",
+    "60 BPM, A minor. Sparse thumb piano and careful pizzicato cellos, quiet suspense, dread growing. Recorded live, real instruments. No synth. No vocals."
+   ],
+   "seed": [
+    8211,
+    8212,
+    8211,
+    8212
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ks-likembe-creep/ks-likembe-creep-01.ogg",
+     "seed": 8211,
+     "durationSec": 17.984,
+     "bars": 4,
+     "bpm": 53.4,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.011,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-likembe-creep/ks-likembe-creep-02.ogg",
+     "seed": 8212,
+     "durationSec": 15.999,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.048,
+     "steadyBeat": true,
+     "clap": -0.019,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-likembe-creep/ks-likembe-creep-03.ogg",
+     "seed": 8211,
+     "durationSec": 15.999,
+     "bars": 4,
+     "bpm": 60.0,
+     "beatSpread": 0.009,
+     "steadyBeat": true,
+     "clap": -0.04,
+     "loudnessLUFS": -17.6
+    },
+    {
+     "file": "ks-likembe-creep/ks-likembe-creep-04.ogg",
+     "seed": 8212,
+     "durationSec": 16.068,
+     "bars": 4,
+     "bpm": 59.7,
+     "beatSpread": 0.021,
+     "steadyBeat": true,
+     "clap": -0.021,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ks-drum-build",
+   "kind": "music",
+   "files": [
+    "ks-drum-build/ks-drum-build-01.ogg",
+    "ks-drum-build/ks-drum-build-02.ogg",
+    "ks-drum-build/ks-drum-build-03.ogg"
+   ],
+   "tags": [
+    "tension"
+   ],
+   "mood": "tension",
+   "bpm": 76.6,
+   "bars": 1,
+   "key": null,
+   "askedBpm": 92,
+   "loopable": false,
+   "durationSec": 6.269,
+   "prompt": [
+    "92 BPM, A minor. Low hand drums from Angola building steadily under tremolo strings rising in pitch, tension before an attack. Recorded live, real instruments. No synth, no electronic hum. No vocals. Cinematic folklore horror score.",
+    "92 BPM, A minor. A deep ngoma drum pulse with tense tremolo violins climbing, building suspense. Recorded live, real instruments. No synth. No vocals."
+   ],
+   "seed": [
+    8221,
+    8221,
+    8222
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ks-drum-build/ks-drum-build-01.ogg",
+     "seed": 8221,
+     "durationSec": 2.032,
+     "bars": 1,
+     "bpm": 118.1,
+     "beatSpread": 0.099,
+     "steadyBeat": false,
+     "clap": -0.104,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-drum-build/ks-drum-build-02.ogg",
+     "seed": 8221,
+     "durationSec": 6.269,
+     "bars": 2,
+     "bpm": 76.6,
+     "beatSpread": 0.071,
+     "steadyBeat": false,
+     "clap": -0.001,
+     "loudnessLUFS": -16.7
+    },
+    {
+     "file": "ks-drum-build/ks-drum-build-03.ogg",
+     "seed": 8222,
+     "durationSec": 7.512,
+     "bars": 2,
+     "bpm": 63.9,
+     "beatSpread": 0.11,
+     "steadyBeat": false,
+     "clap": -0.016,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "ks-door-dread",
+   "kind": "music",
+   "files": [
+    "ks-door-dread/ks-door-dread-01.ogg",
+    "ks-door-dread/ks-door-dread-02.ogg",
+    "ks-door-dread/ks-door-dread-03.ogg",
+    "ks-door-dread/ks-door-dread-04.ogg"
+   ],
+   "tags": [
+    "horror"
+   ],
+   "mood": "horror",
+   "bpm": 59.2,
+   "bars": 2,
+   "key": null,
+   "askedBpm": 52,
+   "loopable": false,
+   "durationSec": 10.483,
+   "prompt": [
+    "52 BPM, A minor. Very quiet low strings holding a dark chord with one high violin note above, a lone thumb piano note now and then, fear behind a closed door at night. Recorded live, real instruments. No synth, no electronic hum. No vocals. Cinematic folklore horror score.",
+    "52 BPM, A minor. Soft dread: muted cellos and a thin high violin, sparse thumb piano, waiting in the dark. Recorded live, real instruments. No synth. No vocals."
+   ],
+   "seed": [
+    8231,
+    8232,
+    8231,
+    8232
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "ks-door-dread/ks-door-dread-01.ogg",
+     "seed": 8231,
+     "durationSec": 11.807,
+     "bars": 4,
+     "bpm": 81.3,
+     "beatSpread": 0.06,
+     "steadyBeat": true,
+     "clap": -0.112,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-door-dread/ks-door-dread-02.ogg",
+     "seed": 8232,
+     "durationSec": 14.559,
+     "bars": 4,
+     "bpm": 65.9,
+     "beatSpread": 0.07,
+     "steadyBeat": false,
+     "clap": -0.082,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-door-dread/ks-door-dread-03.ogg",
+     "seed": 8231,
+     "durationSec": 9.137,
+     "bars": 2,
+     "bpm": 52.5,
+     "beatSpread": 0.01,
+     "steadyBeat": true,
+     "clap": -0.11,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "ks-door-dread/ks-door-dread-04.ogg",
+     "seed": 8232,
+     "durationSec": 9.16,
+     "bars": 2,
+     "bpm": 52.4,
+     "beatSpread": 0.014,
+     "steadyBeat": true,
+     "clap": -0.1,
+     "loudnessLUFS": -17.8
+    }
+   ]
   }
  ]
 }

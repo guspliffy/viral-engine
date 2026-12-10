@@ -136,7 +136,8 @@ The first look we found: the dancing plague test and Hinterkaifeck (29 Nov). Ref
 
 - Final = Jonny's OK'd draft at 1.08x, one subtitled version, the same file to TikTok and Reels; YouTube Shorts only
   for a video with a good TikTok retention graph. Claude posts nothing.
-- Cover painted in Codex on Jonny's PC from a prompt + 2-3 clean frames, lettered here (title only, bone style), plus
-  a clean copy.
+- Cover: its own idea from this story (a motif, viewpoint or object only this video has, never the last covers' layout),
+  painted whole in Codex on Jonny's PC, the title lettered by Codex to fit the topic (Jonny 10 Dec 2026); bone lettering
+  here (`tools/cover-title.py`) only as the fallback; plus a clean copy.
 - Post pack (`docs/rules/posting.md`): title, caption, tags `#truecrime #animation` + one case tag, poll, playlist "Weird crimes", slot, the 0 s AI label.
 - Ledger row with real numbers. No fix PR and no new rule per video.

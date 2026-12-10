@@ -179,7 +179,7 @@ export function drawStock(person, pose0 = {}, at = {}, o = {}) {
   logHead({ owner: person.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: def.heads[id.head].w * k, jaw: F.p(0, F.chin * F.ry), neckTop: sb, neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
   svg += shape(hd, hs, c.skin, null, k) + earSvg(F, c, sp.earFrom ?? 0.3);
   if (hair.cap && !F.back) { const cid = uid("h"); svg += `<clipPath id="${cid}"><path d="${hd}"/></clipPath><path d="${smoothD(toScreen(F, hair.cap), true, 0.3)}" transform="translate(0,${n(0.06 * k)})" fill="${c.skinS}" clip-path="url(#${cid})"/>`; }
-  if (!F.back) { const fb = faceSvg(F, sp, { brow: c.brow ?? c.hair, mouth: c.mouth }, e); svg += fb.svg + (def.face(F, c, fb, ctx) ?? ""); }
+  if (!F.back) { const fb = faceSvg(F, sp, { brow: c.brow ?? c.hair, mouth: c.mouth, nose: c.nose, blush: c.blush }, e); svg += fb.svg + (def.face(F, c, fb, ctx) ?? ""); }
   if (hair.cap) { const sc = toScreen(F, hair.cap); svg += shape(smoothD(sc, true, 0.3), sc, c[hair.fill ?? "hair"], c[hair.shade ?? "hairS"], k, { band: 0.3 }); }
   svg += hair.front ?? "";
   svg += fit.capsMid ?? "";

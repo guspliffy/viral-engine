@@ -27802,6 +27802,472 @@
      "loudnessLUFS": -25.4
     }
    ]
+  },
+  {
+   "id": "ks-hyena-laugh",
+   "kind": "sfx",
+   "files": [
+    "ks-hyena-laugh/ks-hyena-laugh-01.wav",
+    "ks-hyena-laugh/ks-hyena-laugh-02.wav",
+    "ks-hyena-laugh/ks-hyena-laugh-03.wav",
+    "ks-hyena-laugh/ks-hyena-laugh-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hyena",
+    "laugh",
+    "giggle",
+    "animal"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a spotted hyena giggling laugh, close, a fast high cackling series of whoops and giggles, real animal recording at night, no music",
+    "the eerie laughing call of a spotted hyena close to the microphone, realistic wildlife field recording, no music"
+   ],
+   "seed": [
+    8103,
+    8101,
+    8103,
+    8101
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -17.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ks-hyena-laugh/ks-hyena-laugh-01.wav",
+     "take": "p1-s8103",
+     "prompt": "the eerie laughing call of a spotted hyena close to the microphone, realistic wildlife field recording, no music",
+     "seed": 8103,
+     "startSec": 0.541,
+     "durationSec": 3.0,
+     "clap": 0.328,
+     "snrDb": 54.4,
+     "loudnessLUFS": -19.9
+    },
+    {
+     "file": "ks-hyena-laugh/ks-hyena-laugh-02.wav",
+     "take": "p1-s8101",
+     "prompt": "the eerie laughing call of a spotted hyena close to the microphone, realistic wildlife field recording, no music",
+     "seed": 8101,
+     "startSec": 1.55,
+     "durationSec": 3.0,
+     "clap": 0.314,
+     "snrDb": 67.2,
+     "loudnessLUFS": -17.8
+    },
+    {
+     "file": "ks-hyena-laugh/ks-hyena-laugh-03.wav",
+     "take": "p0-s8103",
+     "prompt": "a spotted hyena giggling laugh, close, a fast high cackling series of whoops and giggles, real animal recording at night, no music",
+     "seed": 8103,
+     "startSec": 0.507,
+     "durationSec": 3.0,
+     "clap": 0.297,
+     "snrDb": 46.9,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "ks-hyena-laugh/ks-hyena-laugh-04.wav",
+     "take": "p0-s8101",
+     "prompt": "a spotted hyena giggling laugh, close, a fast high cackling series of whoops and giggles, real animal recording at night, no music",
+     "seed": 8101,
+     "startSec": 1.548,
+     "durationSec": 2.503,
+     "clap": 0.266,
+     "snrDb": 55.4,
+     "loudnessLUFS": -15.0
+    }
+   ]
+  },
+  {
+   "id": "ks-hyena-far",
+   "kind": "sfx",
+   "files": [
+    "ks-hyena-far/ks-hyena-far-01.wav",
+    "ks-hyena-far/ks-hyena-far-02.wav",
+    "ks-hyena-far/ks-hyena-far-03.wav",
+    "ks-hyena-far/ks-hyena-far-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hyena",
+    "whoop",
+    "far",
+    "night"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a single distant spotted hyena whoop rising in pitch across an African savanna at night, far away, realistic field recording, crickets, no music",
+    "a far off hyena call echoing at night in the bush, one rising whoop, realistic, no music"
+   ],
+   "seed": [
+    8111,
+    8112,
+    8113,
+    8112
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ks-hyena-far/ks-hyena-far-01.wav",
+     "take": "p1-s8111",
+     "prompt": "a far off hyena call echoing at night in the bush, one rising whoop, realistic, no music",
+     "seed": 8111,
+     "startSec": 1.013,
+     "durationSec": 3.0,
+     "clap": 0.013,
+     "snrDb": 59.0,
+     "loudnessLUFS": -20.4
+    },
+    {
+     "file": "ks-hyena-far/ks-hyena-far-02.wav",
+     "take": "p0-s8112",
+     "prompt": "a single distant spotted hyena whoop rising in pitch across an African savanna at night, far away, realistic field recording, crickets, no music",
+     "seed": 8112,
+     "startSec": 0.221,
+     "durationSec": 3.0,
+     "clap": -0.02,
+     "snrDb": 26.6,
+     "loudnessLUFS": -15.1
+    },
+    {
+     "file": "ks-hyena-far/ks-hyena-far-03.wav",
+     "take": "p1-s8113",
+     "prompt": "a far off hyena call echoing at night in the bush, one rising whoop, realistic, no music",
+     "seed": 8113,
+     "startSec": 0.907,
+     "durationSec": 3.0,
+     "clap": -0.037,
+     "snrDb": 75.1,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "ks-hyena-far/ks-hyena-far-04.wav",
+     "take": "p1-s8112",
+     "prompt": "a far off hyena call echoing at night in the bush, one rising whoop, realistic, no music",
+     "seed": 8112,
+     "startSec": 0.983,
+     "durationSec": 3.0,
+     "clap": -0.081,
+     "snrDb": 61.0,
+     "loudnessLUFS": -14.5
+    }
+   ]
+  },
+  {
+   "id": "ks-beads",
+   "kind": "sfx",
+   "files": [
+    "ks-beads/ks-beads-01.wav",
+    "ks-beads/ks-beads-02.wav",
+    "ks-beads/ks-beads-03.wav",
+    "ks-beads/ks-beads-04.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "beads",
+    "scatter",
+    "string",
+    "snap"
+   ],
+   "durationSec": 1.496,
+   "prompt": [
+    "a string of glass beads snapping and the small beads scattering and bouncing on hard dry earth, close, realistic foley, no music",
+    "a necklace breaking and beads falling and rolling on packed dirt, close microphone, realistic, no music"
+   ],
+   "seed": [
+    8121,
+    8121,
+    8123,
+    8123
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ks-beads/ks-beads-01.wav",
+     "take": "p0-s8121",
+     "prompt": "a string of glass beads snapping and the small beads scattering and bouncing on hard dry earth, close, realistic foley, no music",
+     "seed": 8121,
+     "startSec": 6.706,
+     "durationSec": 1.514,
+     "clap": 0.13,
+     "snrDb": 67.2,
+     "loudnessLUFS": -22.2
+    },
+    {
+     "file": "ks-beads/ks-beads-02.wav",
+     "take": "p0-s8121",
+     "prompt": "a string of glass beads snapping and the small beads scattering and bouncing on hard dry earth, close, realistic foley, no music",
+     "seed": 8121,
+     "startSec": 4.975,
+     "durationSec": 1.503,
+     "clap": 0.129,
+     "snrDb": 73.6,
+     "loudnessLUFS": -29.7
+    },
+    {
+     "file": "ks-beads/ks-beads-03.wav",
+     "take": "p0-s8123",
+     "prompt": "a string of glass beads snapping and the small beads scattering and bouncing on hard dry earth, close, realistic foley, no music",
+     "seed": 8123,
+     "startSec": 0.11,
+     "durationSec": 0.807,
+     "clap": 0.12,
+     "snrDb": 70.7,
+     "loudnessLUFS": -24.8
+    },
+    {
+     "file": "ks-beads/ks-beads-04.wav",
+     "take": "p0-s8123",
+     "prompt": "a string of glass beads snapping and the small beads scattering and bouncing on hard dry earth, close, realistic foley, no music",
+     "seed": 8123,
+     "startSec": 4.83,
+     "durationSec": 1.489,
+     "clap": 0.114,
+     "snrDb": 69.8,
+     "loudnessLUFS": -26.8
+    }
+   ]
+  },
+  {
+   "id": "ks-cloth-rip",
+   "kind": "sfx",
+   "files": [
+    "ks-cloth-rip/ks-cloth-rip-01.wav",
+    "ks-cloth-rip/ks-cloth-rip-02.wav",
+    "ks-cloth-rip/ks-cloth-rip-03.wav",
+    "ks-cloth-rip/ks-cloth-rip-04.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "cloth",
+    "rip",
+    "tear"
+   ],
+   "durationSec": 1.081,
+   "prompt": [
+    "a cotton cloth wrap torn away fast, one sharp ripping tear, close, realistic foley, no music",
+    "fabric ripping quickly, one short violent tear of a cotton shawl, realistic, no music"
+   ],
+   "seed": [
+    8132,
+    8133,
+    8131,
+    8131
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ks-cloth-rip/ks-cloth-rip-01.wav",
+     "take": "p0-s8132",
+     "prompt": "a cotton cloth wrap torn away fast, one sharp ripping tear, close, realistic foley, no music",
+     "seed": 8132,
+     "startSec": 0.15,
+     "durationSec": 1.002,
+     "clap": 0.194,
+     "snrDb": 65.5,
+     "loudnessLUFS": -23.3
+    },
+    {
+     "file": "ks-cloth-rip/ks-cloth-rip-02.wav",
+     "take": "p0-s8133",
+     "prompt": "a cotton cloth wrap torn away fast, one sharp ripping tear, close, realistic foley, no music",
+     "seed": 8133,
+     "startSec": 2.105,
+     "durationSec": 1.16,
+     "clap": 0.187,
+     "snrDb": 72.2,
+     "loudnessLUFS": -19.8
+    },
+    {
+     "file": "ks-cloth-rip/ks-cloth-rip-03.wav",
+     "take": "p1-s8131",
+     "prompt": "fabric ripping quickly, one short violent tear of a cotton shawl, realistic, no music",
+     "seed": 8131,
+     "startSec": 1.55,
+     "durationSec": 0.72,
+     "clap": 0.18,
+     "snrDb": 51.9,
+     "loudnessLUFS": -22.5
+    },
+    {
+     "file": "ks-cloth-rip/ks-cloth-rip-04.wav",
+     "take": "p0-s8131",
+     "prompt": "a cotton cloth wrap torn away fast, one sharp ripping tear, close, realistic foley, no music",
+     "seed": 8131,
+     "startSec": 4.611,
+     "durationSec": 1.2,
+     "clap": 0.152,
+     "snrDb": 66.4,
+     "loudnessLUFS": -16.8
+    }
+   ]
+  },
+  {
+   "id": "ks-bar",
+   "kind": "sfx",
+   "files": [
+    "ks-bar/ks-bar-01.wav",
+    "ks-bar/ks-bar-02.wav",
+    "ks-bar/ks-bar-03.wav",
+    "ks-bar/ks-bar-04.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "door",
+    "bar",
+    "wood",
+    "slam"
+   ],
+   "durationSec": 1.2,
+   "prompt": [
+    "a heavy wooden beam dropped hard into wooden brackets across a door, one loud wooden thud and rattle, close, realistic, no music",
+    "a thick wooden bar slammed across a hut door, heavy wood knock, realistic foley, no music"
+   ],
+   "seed": [
+    8142,
+    8142,
+    8141,
+    8141
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -20.1,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ks-bar/ks-bar-01.wav",
+     "take": "p0-s8142",
+     "prompt": "a heavy wooden beam dropped hard into wooden brackets across a door, one loud wooden thud and rattle, close, realistic, no music",
+     "seed": 8142,
+     "startSec": 0.392,
+     "durationSec": 1.2,
+     "clap": 0.117,
+     "snrDb": 55.7,
+     "loudnessLUFS": -18.1
+    },
+    {
+     "file": "ks-bar/ks-bar-02.wav",
+     "take": "p0-s8142",
+     "prompt": "a heavy wooden beam dropped hard into wooden brackets across a door, one loud wooden thud and rattle, close, realistic, no music",
+     "seed": 8142,
+     "startSec": 6.251,
+     "durationSec": 1.2,
+     "clap": 0.085,
+     "snrDb": 56.0,
+     "loudnessLUFS": -18.6
+    },
+    {
+     "file": "ks-bar/ks-bar-03.wav",
+     "take": "p0-s8141",
+     "prompt": "a heavy wooden beam dropped hard into wooden brackets across a door, one loud wooden thud and rattle, close, realistic, no music",
+     "seed": 8141,
+     "startSec": 0.385,
+     "durationSec": 1.153,
+     "clap": 0.077,
+     "snrDb": 58.2,
+     "loudnessLUFS": -21.9
+    },
+    {
+     "file": "ks-bar/ks-bar-04.wav",
+     "take": "p0-s8141",
+     "prompt": "a heavy wooden beam dropped hard into wooden brackets across a door, one loud wooden thud and rattle, close, realistic, no music",
+     "seed": 8141,
+     "startSec": 4.371,
+     "durationSec": 1.2,
+     "clap": 0.056,
+     "snrDb": 58.7,
+     "loudnessLUFS": -21.7
+    }
+   ]
+  },
+  {
+   "id": "ks-hens",
+   "kind": "sfx",
+   "files": [
+    "ks-hens/ks-hens-01.wav",
+    "ks-hens/ks-hens-02.wav",
+    "ks-hens/ks-hens-03.wav",
+    "ks-hens/ks-hens-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "hens",
+    "chicken",
+    "cluck"
+   ],
+   "durationSec": 1.797,
+   "prompt": [
+    "a few hens in a basket clucking softly then going quiet, close, realistic farm recording at night, no music",
+    "quiet nervous clucking of chickens in a woven basket, realistic, no music"
+   ],
+   "seed": [
+    8152,
+    8153,
+    8153,
+    8151
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "ks-hens/ks-hens-01.wav",
+     "take": "p1-s8152",
+     "prompt": "quiet nervous clucking of chickens in a woven basket, realistic, no music",
+     "seed": 8152,
+     "startSec": 8.331,
+     "durationSec": 1.163,
+     "clap": -0.036,
+     "snrDb": 49.9,
+     "loudnessLUFS": -18.2
+    },
+    {
+     "file": "ks-hens/ks-hens-02.wav",
+     "take": "p0-s8153",
+     "prompt": "a few hens in a basket clucking softly then going quiet, close, realistic farm recording at night, no music",
+     "seed": 8153,
+     "startSec": 5.622,
+     "durationSec": 2.432,
+     "clap": -0.068,
+     "snrDb": 37.9,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "ks-hens/ks-hens-03.wav",
+     "take": "p1-s8153",
+     "prompt": "quiet nervous clucking of chickens in a woven basket, realistic, no music",
+     "seed": 8153,
+     "startSec": 0.204,
+     "durationSec": 2.5,
+     "clap": -0.085,
+     "snrDb": 61.4,
+     "loudnessLUFS": -16.4
+    },
+    {
+     "file": "ks-hens/ks-hens-04.wav",
+     "take": "p1-s8151",
+     "prompt": "quiet nervous clucking of chickens in a woven basket, realistic, no music",
+     "seed": 8151,
+     "startSec": 4.063,
+     "durationSec": 1.162,
+     "clap": -0.095,
+     "snrDb": 64.6,
+     "loudnessLUFS": -15.0
+    }
+   ]
   }
  ]
 }

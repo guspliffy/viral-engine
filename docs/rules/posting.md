@@ -34,8 +34,9 @@ OPENER: A or B · STAKE LINE: "<the first narrator line>"
 - **Poll**: the question + 2 options matching line 2, pinned right after posting.
 - **Playlist** per series; **slot** 07-09 or 22-24 Berlin.
 - **Cover** = the video's biggest (10x) moment with no text on it. **Every thumbnail and cover is painted in Codex**
-  (producer, 28 Nov 2026), never cut from a render frame: a prompt plus 2-3 clean, captions-off frames as references
-  (recipe in `docs/rules/images.md`), then the house lettering on top; deliver the clean picture too.
+  (producer, 28 Nov 2026), never cut from a render frame (recipe in `docs/rules/images.md`); deliver the clean picture
+  too. Each cover has its OWN idea fitting the video's topic, never the same layout as the last covers, and Codex
+  paints the title into it, lettered to fit (producer, 10 Dec 2026).
 - **Cover lettering = the title, creepy** (producer, 1 Dec 2026, Axeman: "the lettering should be the title of this
   video", "it should look a bit creepy"; picked the "bone" style): crime + folklore covers carry only the video's
   title in worn old-print caps (IM Fell English SC, bone white + blood red, black outline + dark glow, darkened top),
