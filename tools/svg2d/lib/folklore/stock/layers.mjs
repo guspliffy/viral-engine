@@ -220,24 +220,42 @@ function packBob(G) {
 }
 function schoolHat(person, G, c) {
   const { k } = G; if (k < 40 || person.kind !== "child") return "";
-  const F = headOf(person, G), cy = -0.44, rx = 0.55 * (person.def.heads[person.id.head].w / 0.88), ry = 0.12;   // brim: 1.25 x head width, 0.12 deep, front edge at -0.32 (0.10 over the brows)
-  const brim = [], dome = [];
-  for (let i = 0; i < 28; i++) { const a = (i / 28) * 2 * Math.PI, cx = Math.cos(a); brim.push([rx * cx, cy + ry * Math.sin(a) + 0.08 * cx * cx * (Math.sin(a) > -0.3 ? 1 : 0.4)]); }
-  const dw = 0.5 * (person.def.heads[person.id.head].w / 0.88) * 1.02;
-  for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI, cs = Math.cos(a), sn = Math.sin(a); dome.push([dw * cs, cy + 0.02 + 0.07 * cs * cs * (1 - sn) - 0.5 * Math.pow(sn, 0.85)]); }
-  const bs = toScreen(F, brim), ds = toScreen(F, dome);
+  const F = headOf(person, G), hw = person.def.heads[person.id.head].w / 0.88, R = 0.594 * hw, dw = R - 0.16, H = 0.34, ryb = 0.04, ryo = 0.05;   // 1.35 x head wide, brim 0.16 deep, dome 0.34 high
+  const sag = 0.16 * Math.tan(25 * D2R), c0 = -0.54, g = (x) => Math.exp(-((x / 0.28) ** 2));   // brim slopes down 25 deg; front edge (with the dips) lands at -0.40 = 0.10 above the brows (-0.29... -0.30)
+  const edge = [], dome = [], cres = [];
+  for (let i = 0; i < 36; i++) { const a = (i / 36) * 2 * Math.PI, sn = Math.sin(a); edge.push([R * Math.cos(a), c0 + sag + ryo * sn + (sn > 0 ? 0.02 * (g(a - Math.PI / 3) + g(a - 2 * Math.PI / 3)) : 0)]); }
+  for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI; dome.push([dw * Math.cos(a), c0 - H * Math.sin(a)]); }
+  for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; dome.push([dw * Math.cos(b), c0 + ryb * Math.sin(b)]); }
+  for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; cres.push([dw * Math.cos(b), c0 + ryb * Math.sin(b)]); }
+  for (let i = 12; i >= 0; i--) { const b = Math.PI - (i / 12) * Math.PI; cres.push([dw * Math.cos(b), c0 + ryb * Math.sin(b) + 0.035 * Math.sin(b)]); }
+  const es = toScreen(F, edge), ds = toScreen(F, dome), cs = toScreen(F, cres), hat = sc(c, "hat"), hatS = sc(c, "hatS"), lw = Math.max(1, 0.02 * k);
   let s = "";
-  if (F.back) {   // bowl hair to the jaw seen from behind (the stock bowl cap stops at the ears): the head contour above 0.3, in hair colour
+  if (F.back && person.id.hair !== "bob") {   // bowl hair to the jaw seen from behind (the stock bowl cap stops at the ears): the head contour above 0.3, in hair colour
     const hp = headLocal(F, { grow: 1.03 }).filter((q) => q[1] <= 0.3), hs = toScreen(F, hp);
     s += shape(smoothD(hs, true, 0.2), hs, c.hair, c.hairS, k, { band: 0.3 });
   }
-  s += shape(smoothD(bs, true, 0.4), bs, sc(c, "hat"), sc(c, "hatS"), k, { band: 0.3 });
-  s += shape(smoothD(ds, true, 0.3), ds, sc(c, "hat"), sc(c, "hatS"), k, { band: 0.3 });
-  if (k >= 70) s += line(toScreen(F, [[-dw * 0.8, cy - 0.17], [-dw * 0.45, cy - 0.34], [-dw * 0.05, cy - 0.4]]), mix(sc(c, "hat"), "#ffffff", 0.45), Math.max(1.5, 0.03 * k), { smooth: true });
+  if (!F.back && k >= 40) {   // white elastic chin strap 0.012 along the head outline (ear height to under the chin)
+    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), ord = [...lo.filter((q) => q[0] * F.f >= 0 || q[1] > 0.3)];
+    const sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.012 * k);
+    s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, sc(c, "collar"), w, { smooth: true });
+  }
+  s += shape(smoothD(es, true, 0.4), es, hat, null, k, { band: 0 });
+  s += `<path d="${smoothD(cs, true, 0.3)}" fill="${hatS}"/>`;
+  s += shape(smoothD(ds, true, 0.3), ds, hat, null, k, { band: 0 });
+  if (k >= 40) {   // 6 gore seams from the 0.04 top button (head-fixed longitudes, turned with the yaw)
+    const yw = F.yaw * D2R, sw = Math.max(1, 0.014 * k);
+    for (let i = 0; i < 6; i++) {
+      const lam = (30 + 60 * i) * D2R + yw, z = Math.cos(lam); if (z < 0.05) continue;
+      const pts = []; for (let j = 0; j <= 8; j++) { const th = (j / 8) * (Math.PI / 2); pts.push([dw * Math.sin(th) * Math.sin(lam), c0 - H * Math.cos(th) + ryb * Math.sin(th) * z]); }
+      s += line(toScreen(F, pts), hatS, sw, { smooth: true });
+    }
+    s += ellipse(F.p(0, c0 - H + 0.005), 0.04 * k * 0.5 + 1, 0.025 * k + 0.5, hatS, { stroke: INK, sw: Math.max(1, 0.012 * k) });
+    s += line(toScreen(F, [[-dw * 0.8, c0 - 0.1], [-dw * 0.5, c0 - 0.22], [-dw * 0.1, c0 - 0.29]]), mix(hat, "#ffffff", 0.45), Math.max(1.5, 0.03 * k), { smooth: true });
+  }
   return s;
 }
 // the pack: 8 box corners (X lateral +-0.4, Z toward the back 0.22 .. 0.72, d 0.12 .. 1.07 below the neck) projected with the body yaw
-function packHull(R, k, B, G, Zs = [0.22, 0.72]) {
+function packHull(R, k, B, G, Zs = [0.3, 0.9]) {
   const Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), dy = packBob(G), pts = [];
   for (const d of [0.12, 1.07]) for (const X of [-0.4, 0.4]) for (const Z of Zs) { const q = B.at(d, X * cY - Z * sY); pts.push([q[0], q[1] + dy]); }
   return hull(pts);
@@ -246,7 +264,7 @@ function packBody(person, G, c, back) {
   const { R, k } = G, P = person.fig.P, B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), dy = packBob(G);
   const hl = packHull(R, k, B, G); let s = poly(hl, sc(c, "pack"), sc(c, "packS"), k, { smooth: false, band: 0.3 });
   if (cY < -0.1) {   // the back face towards us: flap to the bottom, one brass clasp
-    const wX = 0.4, face = (d, X) => { const q = B.at(d, X * cY - 0.72 * sY); return [q[0], q[1] + dy]; };
+    const wX = 0.4, face = (d, X) => { const q = B.at(d, X * cY - 0.9 * sY); return [q[0], q[1] + dy]; };
     const fl = [face(0.2, -wX * 0.82), face(0.2, wX * 0.82), face(1.0, wX * 0.82), face(1.0, -wX * 0.82)];
     s += poly(fl, sc(c, "pack"), null, k, { tension: 0.1, w: Math.max(1.2, 0.02 * k) });
     s += line([face(0.33, -wX * 0.7), face(0.33, wX * 0.7)], sc(c, "packS"), Math.max(1.2, 0.02 * k));
@@ -275,25 +293,43 @@ function randoseru(person, G, c) {
 }
 function sailorCollar(person, G, c) {
   const { R, k } = G, P = person.fig.P; if (k < 40) return "";
-  const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3, backV = cY < -0.25, nw = B.wid(0.19, 0.16), sw = B.wid(0.42, 0.28);
-  const fr = (d, D) => B.at(d, sY * D * 0.95);
-  const pts = backV ? [B.at(-0.04, -nw), B.at(0.06, -sw), B.at(0.3, -sw * 0.92), B.at(0.32, 0), B.at(0.3, sw * 0.92), B.at(0.06, sw), B.at(-0.04, nw)]
-    : [B.at(-0.04, -nw), B.at(0.06, -sw), B.at(0.14, -sw * 1.0), fr(0.3, 0.27), B.at(0.14, sw), B.at(0.06, sw), B.at(-0.04, nw)];
-  const inner = backV ? [B.at(0.26, -sw * 0.86), B.at(0.28, 0), B.at(0.26, sw * 0.86)] : [B.at(0.1, -sw * 0.92), fr(0.25, 0.22), B.at(0.1, sw * 0.92)];
+  const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3, backV = cY < -0.25, nw = B.wid(0.15, 0.14), sw = B.wid(0.42, 0.28);
+  const fr = (d, D) => B.at(d, sY * D * 0.95), lw = Math.max(1.2, 0.02 * k), st = Math.max(1.5, 0.03 * k), col = sc(c, "collar"), strp = person.colours.stripe ?? c.top ?? SCHOOL.stripe;
+  const NL = B.at(-0.03, -nw), NR = B.at(-0.03, nw), SL = B.at(0.07, -sw), SR = B.at(0.07, sw);
+  const flap = (pts, fill) => `<path d="${pathD(pts)}" fill="${fill}" stroke="${INK}" stroke-width="${n(lw)}" stroke-linejoin="round"/>`;
+  let s = "";
+  if (backV) {   // from behind: one flat square flap 0.30 deep, the stripe along its lower edge
+    const BL = B.at(0.3, -sw * 0.92), BR = B.at(0.3, sw * 0.92);
+    s += flap([NL, SL, BL, BR, SR, NR], col);
+    s += line([B.at(0.1, -(sw - 0.04)), B.at(0.26, -(sw * 0.92 - 0.04)), B.at(0.26, sw * 0.92 - 0.04), B.at(0.1, sw - 0.04)], strp, st);
+  } else {   // front / 3/4 / profile: two flat flaps, V opening to 0.30 below the chin (0.38 below the neck), stripe 0.04 inside the lower edge
+    const BL = B.at(0.27, -sw * 0.92), BR = B.at(0.27, sw * 0.92), T = fr(0.38, 0.26);
+    s += flap([NL, SL, BL, T], col) + flap([NR, SR, BR, T], col);
+    s += line([B.at(0.11, -(sw - 0.04)), B.at(0.23, -(sw * 0.92 - 0.04)), fr(0.33, 0.24), B.at(0.23, sw * 0.92 - 0.04), B.at(0.11, sw - 0.04)], strp, st, { smooth: true });
+  }
   const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.16) + headHole(person, G, c));
-  let s = poly(pts, sc(c, "collar"), sc(c, "collarS"), k, { tension: 0.2, band: 0.3 });
-  s += line(inner, sc(c, "stripe") === SCHOOL.stripe && c.top ? c.top : sc(c, "stripe"), Math.max(1.5, 0.028 * k), { smooth: true });
-  return mk + `<g mask="url(#${mid})">${s}</g>`;
+  let out = mk + `<g mask="url(#${mid})">${s}</g>`;
+  // white cuff band 0.06 at each sleeve end (near arms)
+  const aw = P.armW * k;
+  for (const S of ["L", "R"]) {
+    const arm = R.parts.find((q) => q.name === "arm" + S);
+    if (!arm || (!front && R.far(arm))) continue;
+    const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), m = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / m, (wr[1] - el[1]) / m], nx = [-u[1], u[0]], h = aw * 0.62;
+    const p1 = [wr[0] - u[0] * 0.1 * k, wr[1] - u[1] * 0.1 * k], p2 = [wr[0] - u[0] * 0.04 * k, wr[1] - u[1] * 0.04 * k];
+    out += flap([[p1[0] - nx[0] * h, p1[1] - nx[1] * h], [p2[0] - nx[0] * h, p2[1] - nx[1] * h], [p2[0] + nx[0] * h, p2[1] + nx[1] * h], [p1[0] + nx[0] * h, p1[1] + nx[1] * h]], col);
+  }
+  return out;
 }
 function candyCheek(person, G, c) {
   const { k, pose } = G, side = person.cheek ?? "right"; if (k < 120 || side === "off") return "";
   const F = headOf(person, G); if (F.back) return "";
   const sd = side === "left" ? -1 : 1; if (F.as > 0.6 && sd !== F.f) return "";
-  const ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (exprOf(pose).up ?? 0) * 0.06, cx = sd * (F.rx * (1 - 0.1 * F.as) - 0.01), cyy = 0.27 + ny;
-  const p = F.p(cx + sd * 0.05, cyy), p2 = F.p(cx - sd * 0.03, cyy);
-  let s = `<ellipse cx="${n(p[0])}" cy="${n(p[1])}" rx="${n(0.095 * k)}" ry="${n(0.085 * k)}" fill="${c.skin}" stroke="${INK}" stroke-width="${n(inkW(k))}"/>`;
-  s += `<ellipse cx="${n(p2[0])}" cy="${n(p2[1])}" rx="${n(0.085 * k)}" ry="${n(0.075 * k)}" fill="${c.skin}"/>`;
-  s += ellipse(F.p(cx + sd * 0.03, cyy + 0.005), 0.055 * k, 0.045 * k, c.blush ?? "#e98a8a", { op: 0.55 });
+  // on the face outline (the bob's inner edge, fcx +- 0.33 cf), centre 0.18 below the eye line (-0.06), 0.12 hh bump, the blush disc on it
+  const ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (exprOf(pose).up ?? 0) * 0.06, cx = F.fcx + sd * 0.33 * F.cf, cyy = 0.12 + ny;
+  const p = F.p(cx + sd * 0.03, cyy), p2 = F.p(cx - sd * 0.05, cyy), rx = 0.09 * k, ry = 0.08 * k;
+  let s = `<ellipse cx="${n(p[0])}" cy="${n(p[1])}" rx="${n(rx)}" ry="${n(ry)}" fill="${c.skin}" stroke="${INK}" stroke-width="${n(inkW(k))}"/>`;
+  s += `<ellipse cx="${n(p2[0])}" cy="${n(p2[1])}" rx="${n(rx * 0.95)}" ry="${n(ry * 0.9)}" fill="${c.skin}"/>`;
+  s += ellipse(F.p(cx + sd * 0.01, cyy + 0.01), 0.055 * k, 0.045 * k, c.blush ?? "#e98a8a", { op: 0.55 });
   return s;
 }
 function colours(person, map = {}) {

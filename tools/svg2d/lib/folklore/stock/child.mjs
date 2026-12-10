@@ -6,7 +6,7 @@
 //   hair: spiky (cap to 0.05 below the eye line at the sides, 5 fringe spikes, cowlick, sheen) | bowl | braids (two short braids, end
 //         0.55 below the head centre = above the shoulders; drawn behind the head, in front only when the back of the head faces us)
 //   face: freckles | toothgap | plaster;  garment: jacket (boxy quilted, collar 0.12, 4 quilt lines, zip) | tunic (+ sash) |
-//         nightshirt (knee nightshirt on skirt rules, bare shins);  palette: red | mustard | teal (the garment colour "top")
+//         nightshirt (knee nightshirt on skirt rules, bare shins) | school (navy A-line dress, appended 10 Dec 2026; hair slot bob = blunt fringe + jaw bob, appended);  palette: red | mustard | teal (the garment colour "top")
 // Colour keys: skin, hair, sheen, top, bot (trousers), shoe, sole, accent, mouth (+ "<key>S" shades). Fringe spike tips sit 0.12 above
 // the visible eye top (-0.32 hh local, brows stay clear), so the brows (0.2 above the eye centre) stay visible: DESIGN "0.12 above the eyes" read so.
 import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, inkW, lineW, toScreen, capLocal, skirtPts } from "./draw.mjs";
@@ -14,8 +14,8 @@ import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoot
 const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1.3, ankle: 0.22, sw: 0.46, hw: 0.24, ua: 1.0, fa: 0.92,
   hand: 0.56, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
 const heads = { round: { w: 0.88, chin: 1.06, jaw: 0.45 }, long: { w: 0.82, chin: 1.12, jaw: 0.45 }, wide: { w: 0.88, chin: 0.98, jaw: 0.55 } };
-const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids"], face: ["freckles", "toothgap", "plaster"],
-  garment: ["jacket", "tunic", "nightshirt"], palette: ["red", "mustard", "teal"] };
+const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "bob"], face: ["freckles", "toothgap", "plaster"],
+  garment: ["jacket", "tunic", "nightshirt", "school"], palette: ["red", "mustard", "teal"] };
 const colours = { skin: "#f3cdb0", skinS: "#e2b89c", hair: "#1d1829", sheen: "#463e66", bot: "#ece0c4", botS: "#d9cba9", shoe: "#f2eff6",
   sole: "#bdb6cc", accent: "#c9a24a", mouth: "#6a2a38" };
 const palettes = { red: { top: "#e8476a", topS: "#bd2f50" }, mustard: { top: "#d9a441", topS: "#b5822e" }, teal: { top: "#2f8f8a", topS: "#216b6c" } };
@@ -63,6 +63,11 @@ function hair(F, c, ctx) {
   } else if (v === "bowl") {
     out.cap = capLocal(F, { vol: 1.12, side: 0.05, awaySide: 0.05, nape: 0.24, backY: 0.04, fringe: straight });
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
+  } else if (v === "bob") {
+    // straight blunt fringe 0.05 above the brows (brow line -0.29), bob to the jaw (0.40) on both sides and at the back: both ears covered (K2 fix, 10 Dec 2026)
+    const blunt = (F2, tA, tF) => { const y = -0.34 + nyOf(F2); return [[tA[0], y], [tF[0], y]]; };
+    out.cap = capLocal(F, { vol: 1.12, side: 0.4, awaySide: 0.4, nape: 0.42, backY: 0.42, fringe: blunt });
+    if (k >= 40) out.front += line(toScreen(F, [[-0.3, -0.5], [-0.18, -0.55], [-0.05, -0.57]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else {
     out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.3 + nyOf(F), part: true });
     for (const X of [-0.47, 0.47]) { const b = braid(F, c, X, -0.2); if (b.depth > 0.05) out.front += b.s; else out.back += b.s; }
@@ -127,6 +132,18 @@ function outfit(ctx) {
       if (Math.abs(sY) < 0.95) { const tx = -0.6 * w0 * sgn(cY || 1), t0 = B.at(s1 - 0.02, tx); top += poly([t0, B.at(s1 - 0.02, tx + 0.09), B.at(s1 + 0.3, tx + 0.07), B.at(s1 + 0.27, tx - 0.02)], c.accent, null, k, { tension: 0.2, w: Math.max(1.5, 0.025 * k) }); }
     }
     return { legs: "trousers", boots: 0, ticks: true, sleeve, top, skirt, capsFar: "", capsMid: "", over };
+  }
+  if (g === "school") {   // navy school dress (K2 fix): the nightshirt rules above the hip, then an A-line skirt, hem 1.35 x hip width, 5 pleat lines, no neck trim
+    const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
+    const hipH = Math.abs(pts[9][0] - pts[1][0]) / 2, hemH = Math.abs(pts[7][0] - pts[3][0]) / 2 || 1, cx = (pts[3][0] + pts[7][0]) / 2, sc = clamp(1.35 * hipH / hemH, 1, 1.7);
+    const hm = [3, 4, 5, 6, 7].map((i) => [cx + (pts[i][0] - cx) * sc, pts[i][1]]);
+    const out2 = [pts[0], pts[1], lerp2(pts[1], hm[0], 0.5), ...hm, lerp2(pts[9], hm[4], 0.5), pts[9], pts[10]];
+    skirt += poly(out2, c.top, c.topS, k, { tension: 0.25, band: 0.3 });
+    if (k >= 50) for (const u of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+      const a = lerp2(pts[1], pts[9], u), fi = u * 4, i0 = Math.min(3, Math.floor(fi)), b = lerp2(hm[i0], hm[i0 + 1], fi - i0);
+      skirt += line([lerp2(a, b, 0.06), lerp2(a, b, 0.9)], c.topS, iw);
+    }
+    return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt, capsFar: "", capsMid: "", over };
   }
   // knee nightshirt: one piece on the skirt rules (shoulder to just below the knee), round neck trim, bare shins
   const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
