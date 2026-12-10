@@ -85,7 +85,7 @@ export const VIEWS = {
   slitPeek: V([262, 175, 45], -62, 2, 1700, { shots: [4] }),
   eveJug: V([235, 330, 50], -95, 5, 1300, { crack: 0.1, shots: [5] }),
   eveKneel: V([395, 160, 55], -160, 6, 1350, { drift: [-15, 0, 0], crack: 0.15, shots: [6] }),
-  slitOut: V([300, 70, 74], 138, 3, 1150, { push: [1150, 1300], crack: 0.2, shots: [7] }),
+  slitOut: V([318, 70, 74], 144, 3, 1150, { push: [1150, 1300], crack: 0.2, shots: [7] }),
   catLie: V([320, 395, 70], -82, 6, 1000, { crack: 0.2, shots: [8] }),
   granLook: V([90, 235, 120], -22, 8, 1100, { push: [1100, 1250], crack: 0.3, shots: [9, 10] }),
   bedSide: V([255, 350, 85], 5, 12, 1150, { drift: [20, 0, 0], crack: 0.35, shots: [11, 14] }),
