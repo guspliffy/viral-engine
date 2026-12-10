@@ -14,3 +14,6 @@
 - S28 (p3b): hand to the cheek dropped (armcheck fail at k 374); the click + eyes carry it: ACCEPTED (plain stand). Calm eyes look slightly up.
 - S19 (p2c): FIX: the set draws the black phone with the receiver HUNG while grandma holds one -> KH.home needs o.receiver "off" (K7) + p2c passes it.
   S19 cord reads as entering her lips (FIX: route the cord to below the jaw). S21 candies 5-12 px dots (far): accept. S20 press-in pops: intended.
+- S22 (p2d): kneel pops (K1 intended); FACE_CROSS pinch-to-eye intended; the girl passes behind the woman's head 46.6-46.8. Girl k 66.
+- S24 (p2d): ARM_POP 862 px on the pinch hand (re-entry each pick); road candy px provisional (ROAD24). Sleeves read as long tubes. Sol to judge.
+- S23 (p2d): stock back-view run CROSS 0.55 / FOOT_OFF 0.38.
