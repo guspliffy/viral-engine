@@ -33,10 +33,16 @@ function fig(person, pose, at) {
   return { svg, head: h ? h.head : null };
 }
 // the girl on the seat (R7): floor point from the seat point, then her pose with the face the shot gives (R5)
-function girlAt(C, seat, kh, t, expr, headOv) {
+// headHome (shots 10, 11): the spec gives her head centre (470, 861) home; the R7 seat formula puts it ~86 px higher (head 2.16 hh over the hip), so
+// when headHome is given the figure is shifted so the head lands there (the seat line is off frame in 10 and 11). OPEN item in the report.
+function girlAt(C, seat, kh, t, expr, headHome) {
   const sw = GA.seatW(), floorHome = [seat[0] - sw[0] * kh, seat[1] + sw[1] * kh], s = play(t + 1.65, GSIT);
-  s.pose = { ...s.pose, expr, ...(headOv ? { head: { ...(s.pose.head ?? {}), ...headOv } } : {}) };
-  return { pose: s.pose, at: { ...place(C, floorHome, 1, kh), yaw: s.yaw, on: "floor" } };
+  // the sit clip's head is { nod 0, tilt 0 }, which stops fakeSleep's own default (nod 10, tilt 8 x wing): so drop nod/tilt for fakeSleep and give tremble the same numbers
+  const { nod, tilt, ...h0 } = s.pose.head ?? {}, head = expr.state === "tremble" ? { ...h0, nod: 10, tilt: 8 * -1 } : h0;
+  s.pose = { ...s.pose, expr, head };
+  let at = { ...place(C, floorHome, 1, kh), yaw: s.yaw, on: "floor" };
+  if (headHome) { const h = fig(girl, s.pose, at).head, w = toScreen(C, headHome); at = { ...at, x: at.x + w[0] - h[0], y: at.y + w[1] - h[1] }; }
+  return { pose: s.pose, at };
 }
 // R2 tail
 const tail = (S, seed) => S.front + S.light + LK.grade() + LK.vignette() + LK.grain(seed);
@@ -59,8 +65,9 @@ function draw8(t, x) {
   const T = fig(thief, ts.pose, tAt), G = fig(girl, gs.pose, gs.at);
   x.face(T.head[0], T.head[1], 0.45 * kT); x.face(G.head[0], G.head[1], 0.45 * 237 * C.z);
   logSurface({ id: "floor", a: [0, toScreen(C, [0, A.floor])[1]], b: [1080, toScreen(C, [0, A.floor])[1]] });
-  return S.back + S.mid + H.light + rim(G.svg, "rg8", G.head, 237 * C.z, H) + glow("fg8", G.head, 237 * C.z, H)
-    + H.back + rim(T.svg, "rt8", T.head, kT, H) + glow("ft8", T.head, kT, H) + H.front + tail(S, 8 * 1000 + Math.round(t * 30));
+  // ORDER: with R7 her head (x 344) sits inside his body (x 232 + yaw 35); drawn behind him she is hidden, so she is drawn over him (OPEN: staging, see report)
+  return S.back + S.mid + H.light + H.back + rim(T.svg, "rt8", T.head, kT, H) + glow("ft8", T.head, kT, H) + H.front
+    + rim(G.svg, "rg8", G.head, 237 * C.z, H) + glow("fg8", G.head, 237 * C.z, H) + tail(S, 8 * 1000 + Math.round(t * 30));
 }
 
 // ------------------------------------------------------------------------------------------------ shot 9
@@ -79,6 +86,7 @@ function draw9(t, x) {
   const gs = girlAt(C, A.seat, 237, t, { state: "fakeSleep", wing: -1 });
   const T = fig(thief, ts.pose, tAt), G = fig(girl, gs.pose, gs.at);
   logSurface({ id: "floor", a: [0, toScreen(C, [0, A.floor])[1]], b: [1080, toScreen(C, [0, A.floor])[1]] });
+  // ORDER (9): girl BEHIND him here (drawn over him her bare feet would hide his boots, the beat of the shot)
   return S.back + S.mid + H.light + rim(G.svg, "rg9", G.head, 237 * C.z, H)
     + H.back + rim(T.svg, "rt9", T.head, kT, H) + H.front + tail(S, 9 * 1000 + Math.round(t * 30));
 }
@@ -92,8 +100,8 @@ function draw10(t, x) {
   const A = settle(C, { t, fire: 0.85, hand: 1, handAt }).A; resetIds();
   const S = settle(C, { t, fire: 0.85, hand: 1, handAt });
   const from = toScreen(C, handAt);
-  // A: fakeSleep (wing -1); B: tremble (no tear). Tremble has no head default: keep the fakeSleep head (nod 10, tilt -8) so the head does not pop.
-  const gs = girlAt(C, A.seat, 520, t, B ? { state: "tremble", t: x.u } : { state: "fakeSleep", wing: -1 }, B ? { nod: 10, tilt: -8 } : null);
+  // A: fakeSleep (wing -1); B: tremble (no tear)
+  const gs = girlAt(C, A.seat, 520, t, B ? { state: "tremble", t: x.u } : { state: "fakeSleep", wing: -1 }, [470, 861]);
   const G = fig(girl, gs.pose, gs.at), kG = 520 * C.z;
   x.face(G.head[0], G.head[1], 0.45 * kG);
   logSurface({ id: "floor", a: [0, toScreen(C, [0, A.floor])[1]], b: [1080, toScreen(C, [0, A.floor])[1]] });
@@ -115,7 +123,7 @@ function draw11(t, x) {
   const g = gripOf(thief, ts.pose, tAt, "L");
   const H = handOfGlory({ x: g[0], y: g[1], L: 0.9 * kT, state: "held", fire: "lit4", view: "back", t });
   const S = settle(C, { t, fire: 0.85, hand: 1, handAt: homeOf(C, H.flameRow) });
-  const gs = girlAt(C, A.seat, 520, t, { state: "fakeSleep", wing: -1 });
+  const gs = girlAt(C, A.seat, 520, t, { state: "fakeSleep", wing: -1 }, [470, 861]);
   const T = fig(thief, ts.pose, tAt), G = fig(girl, gs.pose, gs.at), kG = 520 * C.z;
   x.face(T.head[0], T.head[1], 0.45 * kT); x.face(G.head[0], G.head[1], 0.45 * kG);
   logSurface({ id: "floor", a: [0, toScreen(C, [0, A.floor])[1]], b: [1080, toScreen(C, [0, A.floor])[1]] });
