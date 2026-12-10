@@ -42,7 +42,7 @@ const mood = (n, x, t) => { const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t
 // ------------------------------------------------------------------------------------------------ shot 1
 function draw1(t, x) {
   const th = mood(1, x, t), u = t - x.t0, e = ease(u / (x.t1 - x.t0));
-  const view = KW.viewAt(t, beats(x)); view.C = [lerp(-40, -130, e), view.C[1], view.C[2]];
+  const view = KW.viewAt(t, beats(x)); view.C = [-130, view.C[1], view.C[2]];   // C.x -40 -> -130 = the override (the spec px 910 -> 963 only fit a fixed -130)
   const S = KS.street(null, t, { view, shot: 1, threat: th, lights: light(x) });
   const wf = S.cam.project([-181, -20, 0]), kw = S.k(-181, -20), gf = S.cam.project([-70, -20, 0]), kg = S.k(-70, -20);
   // woman: bent from the waist, held at 82 deg from frame 0, facing screen right; shears on the back
@@ -90,13 +90,15 @@ function draw3(t, x) {
   const h0 = headOf(() => drawLayered(girl, pose, at0), "girl");
   const at = { ...at0, x: 540 + (540 - (h0?.[0] ?? 540)), y: 1129 - (h0?.[1] ?? 0) };
   let svg = drawLayered(girl, pose, at);
-  // strap at the frame bottom: origin below her chin + 1.05 hh
-  svg += KP.prop("candyBag", 540 + 0.10 * k, 1129 + (0.52 + 1.05) * k * 0.0 + 1.05 * k + 0.0, k / 25.5, { state: "strap", n: 9 }, t);
+  // strap at the frame bottom: origin head centre + 1.05 hh (chin + 1.05 hh = y 1966 would be off frame: ASSUMPTION, see report)
+  svg += KP.prop("candyBag", 540 + 0.10 * k, 1129 + 1.05 * k, k / 25.5, { state: "strap", n: 9 }, t);
   x.face(540, 1129, 60);
-  // the mitten: enters frame left at 4.90, reaches to (230,1250) by 5.90, then held
+  // the mitten: enters frame left at 4.90, reaches by 5.90, then held. DEPARTURE (spec: wrist (230,1250), scale 1.25): that hand is 375 px long, its fingers cover her left eye
+  // (tip x 595 vs cheek 410); scale 0.7 + wrist (60,1280) puts the fingertips ~110 px short of the cheek blush (spec CHECK / NOT lines win). Director to confirm.
+  const HAND = { from: [-60, 1330], to: [60, 1280], scale: 0.7 };
   if (t >= 4.90) {
-    const m = ease((t - 4.90) / 1.00), hand = { x: lerp(-60, 230, m), y: lerp(1330, 1250, m) };
-    svg += attachedArm({ owner: "kuchi", root: { edge: "left", at: 0.70 }, hand, scale: 1.25, pose: "open", sleeve: KC.COL.coat, skin: KC.COL.skin, cuff: true });
+    const m = ease((t - 4.90) / 1.00), hand = { x: lerp(HAND.from[0], HAND.to[0], m), y: lerp(HAND.from[1], HAND.to[1], m) };
+    svg += attachedArm({ owner: "kuchi", root: { edge: "left", at: 0.70 }, hand, scale: HAND.scale, pose: "open", sleeve: KC.COL.coat, skin: KC.COL.skin, cuff: true });
   }
   return finish(S, svg, Math.round(t * 30));
 }
