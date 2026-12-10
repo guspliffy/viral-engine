@@ -19,7 +19,7 @@
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
-  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, headLocal } from "./draw.mjs";
+  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly } from "./draw.mjs";
 import { logHead } from "../../limbs.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
@@ -293,7 +293,7 @@ function colours(person, map = {}) {
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
 export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat };
 export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat"];
-// layers that are BEHIND the body (drawn into drawStock's , between the far limbs and the body) in front / 3/4 / profile views
+// layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
 export const BACK_LAYERS = { randoseru: randoseruUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
