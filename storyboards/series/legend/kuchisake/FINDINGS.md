@@ -37,3 +37,8 @@
 - FOOT_UP is judged side-on only: the stock kneel passes at yaw 35, not 70. Sheet cells need per-cell id prefixes.
 - Intended gate findings: ARM_POP on unmask (10 f + 8 f), 24 f per candy; LEG_POP/FOOT_OFF kneel 15 f (o.down slows); FOOT_UP toe-tucked kneel feet under the coat.
 - Bend is side view only; unmask |yaw| <= 45. Face-state shots k >= 440. Hem swing coded (KC.hemSwing), not on a sheet.
+## Fix batch (sets, after FABLE-CHECK)
+- Street (3558169): o.poles = { L1: x } moves a pole (frame-0 staging: L1 pole px 960-1010). A-TALL extras (wires, moon, eave) are screen-space fakes.
+  Opaque roadLit pools make A-WALL / A-BLADES the brightest views. Shot 16 A-SHADOW set-only luminance 17.4 (people + shadow add little): lift in the slice with the L3 road wash.
+- Props (cc59ed2): pole / vending / dagashi take st.yaw (+ st.side); crossarm stub within 35 deg of 90. Box (3cc6ddf): BOX colours literal constants.
+- Home (cb33994): warm cells 54-70 % luminance (above the 32-38 target: accepted as the relief beat, the people must still read on it).
