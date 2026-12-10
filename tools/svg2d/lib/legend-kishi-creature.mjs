@@ -19,11 +19,11 @@
 //   rim    colour or true (#9fb0e6; default off): the moon rim on the upper screen-left hair contour, back views
 //   lod    "hero" | "medium" | "wide" (default by k: >= 470, >= 300, below; DESIGN 2.8: medium adds an amber disc behind each eye and drops
 //          whiskers, dots and small spots; wide is meant for states 0-1 only)
-// Size: hair 1.04 hh wide (1.45 flared), top -0.62, lock ends +0.62 round the head centre; hyena face 0.62 x 0.80 (chin +0.66 at full gape);
-// ears to -0.57. Origin = the stock figure's (floor point under the pelvis). Nothing is held. Back face shows from |yaw| ~ 87 (profile: half
+// Size: hair 1.04 hh wide (2.1 flared at state 3: use k <= 400 there), top -0.62, lock ends +0.62 round the head centre; hyena face 0.64 x 0.80 (chin +0.66 at full gape);
+// ears 0.30 x 0.32 at (+-0.36, -0.38), to -0.56. Origin = the stock figure's (floor point under the pelvis). Nothing is held. Back face shows from |yaw| ~ 87 (profile: half
 // face on the contour) to 180; in front views only the locks, the flared hair and the raised ears show past the head.
 // Layers: front views = everything in the stock back-hair layer; back views (|yaw| > 120) = over neck and collar, under the near arm.
-// Also logs a second head (logHead) the size of the hair mass (width 1.04 hh, 1.64 from state 2) so facecheck guards the hair, not the skull.
+// Also logs a second head (logHead) the size of the hair mass (width 1.04 hh, to 2.08 with the state-3 throw) so facecheck guards the hair, not the skull.
 // Deterministic: hashes only. Colours of the face: COL below (DESIGN 2.3); hair, bead, sheen come from the person's palette.
 import { makeStock, drawStock } from "./folklore/stock/stock.mjs";
 import MAN from "./folklore/stock/man.mjs";
@@ -182,24 +182,29 @@ function buildLocks(G, S, c) {
 }
 function locksSvg(list, G, S, c, lod) {
   const k = G.k, lw = lineW(k), lit = mix(c.hair, c.sheen ?? "#3a3152", 0.5), tick = c.sheen ? mix(c.hair, c.sheen, 0.28) : c.hairS;
+  // FX-K item 8: every lock = a lighter tone on its lit 40 % (screen left; the upper side once it is thrown flat), 7 chevron ticks, a 0.022 edge line
+  const eW = Math.max(1.2, 0.022 * k), LIT = "#2a2136", TICK = "#0d0a14";
   let s = "";
   for (const L of list) s += strokeP(L.dInk, INK, 2 * inkW(k));
   for (const L of list) {
     s += fillP(L.d, c.hair);
+    { const N = L.Cs.length, nrm = (j) => { const a = L.Cs[Math.max(0, j - 1)], b = L.Cs[Math.min(N - 1, j + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; };
+      const nm = nrm(N >> 1), side = -nm[0] - 0.6 * nm[1] > 0 ? 1 : -1, offs = (fr) => L.Cs.map((p, j) => { const q = nrm(j), h = L.W[j] / 2 * fr * side; return [p[0] + q[0] * h, p[1] + q[1] * h]; }).slice(1);
+      s += fillP(smoothD(offs(0.96).concat(offs(0.2).reverse()), true, 0.2), LIT); }
     const nL = L.rb.L.length, edgeR = L.rb.pts.slice(nL + 1), edgeL = L.rb.L;   // R is stored reversed (end -> root)
-    s += strokeP(smoothD(edgeL, false, 0.3), COL.dark, lw * 1.2) + strokeP(smoothD(edgeR, false, 0.3), COL.dark, lw * 1.2);
+    s += strokeP(smoothD(edgeL, false, 0.3), COL.dark, eW) + strokeP(smoothD(edgeR, false, 0.3), COL.dark, eW);
     const at = (v) => { const u = v * NS, j = Math.min(NS - 1, Math.floor(u)), f = u - j, a = L.Cs[j], b = L.Cs[j + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       return { c: [lerp(a[0], b[0], f), lerp(a[1], b[1], f)], t: [(b[0] - a[0]) / d, (b[1] - a[1]) / d], w: lerp(L.W[j], L.W[j + 1], f) }; };
-    if (k >= 110) for (const v of [0.16, 0.36, 0.56, 0.76]) {   // twist chevrons
+    if (k >= 110) for (const v of [0.1, 0.225, 0.35, 0.475, 0.6, 0.725, 0.85]) {   // twist chevrons
       const q = at(v), h = q.w * 0.36, nx = -q.t[1], ny = q.t[0], dn = 0.03 * k;
-      s += strokeP(`M${n(q.c[0] + nx * h - q.t[0] * dn * 0.4)},${n(q.c[1] + ny * h - q.t[1] * dn * 0.4)} L${n(q.c[0] + q.t[0] * dn * 0.6)},${n(q.c[1] + q.t[1] * dn * 0.6)} L${n(q.c[0] - nx * h - q.t[0] * dn * 0.4)},${n(q.c[1] - ny * h - q.t[1] * dn * 0.4)}`, tick, lw);
+      s += strokeP(`M${n(q.c[0] + nx * h - q.t[0] * dn * 0.4)},${n(q.c[1] + ny * h - q.t[1] * dn * 0.4)} L${n(q.c[0] + q.t[0] * dn * 0.6)},${n(q.c[1] + q.t[1] * dn * 0.6)} L${n(q.c[0] - nx * h - q.t[0] * dn * 0.4)},${n(q.c[1] - ny * h - q.t[1] * dn * 0.4)}`, TICK, Math.max(1, 0.022 * k));
     }
     if (k >= 110 && L.sg < 0 && L.i >= 3) {   // sheen on the 3 locks nearest the light (screen left)
       const a = at(0.3), b = at(0.4), e = at(0.5), off = (q) => [q.c[0] - q.t[1] * -q.w * 0.22, q.c[1] + q.t[0] * -q.w * 0.22];
       s += strokeP(smoothD([off(a), off(b), off(e)], false, 0.3), c.sheen ?? "#3a3152", Math.max(1.2, 0.02 * k));
-    } else if (k >= 200) { const a = at(0.26), b = at(0.44), off = (q) => [q.c[0] - q.t[1] * -q.w * 0.24, q.c[1] + q.t[0] * -q.w * 0.24]; s += strokeP(pathD([off(a), off(b)], false), lit, Math.max(1, 0.01 * k), ' opacity="0.5"'); }
+    }
     if (L.bead) {
-      const e = at(0.97), rx = Math.max(1.6, 0.036 * k * Math.max(0.7, L.sc)), ry = Math.max(1.4, 0.03 * k);
+      const e = at(0.995), rx = Math.max(1.8, 0.05 * k * Math.max(0.8, L.sc)), ry = Math.max(1.8, 0.05 * k);   // r 0.05, on the tip
       s += ellipse(e.c, rx, ry, c.bead ?? "#c9a24a", { stroke: INK, sw: Math.max(0.8, lw * 0.9) });
       if (k >= 110) s += strokeP(`M${n(e.c[0] - rx * 0.1)},${n(e.c[1] + ry * 0.55)} Q${n(e.c[0] + rx * 0.6)},${n(e.c[1] + ry * 0.5)} ${n(e.c[0] + rx * 0.62)},${n(e.c[1] - ry * 0.1)}`, c.beadS ?? "#9a7a30", lw) +
         ellipse([e.c[0] - rx * 0.35, e.c[1] - ry * 0.35], rx * 0.22, ry * 0.22, mix(c.bead ?? "#c9a24a", "#ffffff", 0.55));
@@ -228,12 +233,14 @@ function longitudes(G, S) {
 
 // ---------------------------------------------------------------- the hyena face (DESIGN 2.2), face coords at yaw 180
 const lipY = (x) => { const ax = Math.abs(x); return ax <= 0.03 ? 0.225 + 0.02 * ax / 0.03 : 0.245 - 0.075 * Math.pow(Math.min(1, (ax - 0.03) / 0.18), 1.3); };
-const SPOTS = (() => {
+const SPOTS = (() => {   // FX-K item 4a: 26 spots in rows, r 0.022-0.045 (forehead 5 / 6 / 3, 1 per temple, 5 per cheek); keep = the 14 biggest (medium, wide)
   const o = [];
-  for (const [y, xs] of [[-0.345, [-0.15, -0.075, 0, 0.075, 0.15]], [-0.29, [-0.18, -0.105, -0.035, 0.035, 0.105, 0.18]], [-0.235, [-0.235, -0.07, 0, 0.07, 0.235]]]) for (const x of xs) o.push([x, y, 0.02 + 0.008 * Math.abs(x) / 0.2]);
-  for (const sg of [-1, 1]) for (const [x, y] of [[0.265, -0.03], [0.285, 0.035], [0.238, 0.0], [0.225, 0.06], [0.275, 0.09]]) o.push([sg * x, y, 0.016 + 0.05 * (x - 0.2)]);
-  return o.map(([x, y, r], i) => { const np = 3 + Math.floor(hash(i, 1) * 3), rr = clamp(r * (0.85 + 0.3 * hash(i, 2)), 0.014, 0.032), a0 = hash(i, 4) * 6.28;
-    return { r: rr, pts: Array.from({ length: np + 2 }, (_, j) => { const a = a0 + (j / (np + 2)) * 6.283, q = rr * (0.75 + 0.5 * hash(i * 9 + j, 5)); return [x + (hash(i, 6) - 0.5) * 0.02 + q * Math.cos(a), y + (hash(i, 8) - 0.5) * 0.014 + q * Math.sin(a) * 0.85]; }) }; });
+  for (const [y, xs, r] of [[-0.35, [-0.14, -0.07, 0, 0.07, 0.14], 0.023], [-0.295, [-0.18, -0.105, -0.035, 0.035, 0.105, 0.18], 0.03], [-0.24, [-0.07, 0, 0.07], 0.024], [-0.13, [-0.268, 0.268], 0.034]]) for (const x of xs) o.push([x, y, r]);
+  for (const sg of [-1, 1]) for (const [x, y, r] of [[0.272, -0.04, 0.038], [0.29, 0.05, 0.045], [0.262, 0.14, 0.04], [0.24, 0.045, 0.026], [0.228, 0.2, 0.028]]) o.push([sg * x, y, r]);
+  const cutR = o.map((q) => q[2]).sort((a, b) => b - a)[13];
+  return o.map(([x, y, r], i) => { const np = 3 + Math.floor(hash(i, 1) * 3), a0 = hash(i, 4) * 6.28;
+    return { r, keep: r >= cutR, c: [x + (hash(i, 6) - 0.5) * 0.012, y + (hash(i, 8) - 0.5) * 0.008],
+      pts: Array.from({ length: np + 2 }, (_, j) => { const a = a0 + (j / (np + 2)) * 6.283, q = r * (0.85 + 0.3 * hash(i * 9 + j, 5)); return [q * Math.cos(a), q * Math.sin(a) * 0.9]; }) }; });
 })();
 
 function faceSvg(G, S, lod, only) {
@@ -267,10 +274,12 @@ function faceSvg(G, S, lod, only) {
   return s; };
   if (only === "eyes") return eyes(false);
   // 1 fur mask + ruff scallops + contour
-  const maskHalf = [[0, -0.4], [0.12, -0.388], [0.24, -0.34], [0.292, -0.2], [0.31 + bg, -0.06], [0.305 + bg, 0.05], [0.27 + bg * 0.5, 0.16], [0.225, 0.24], [0.17, 0.3], [0.09, 0.375], [0, 0.4]];
+  const maskHalf = [[0, -0.4], [0.12, -0.388], [0.24, -0.34], [0.292, -0.2], [0.32 + bg, -0.06], [0.312 + bg, 0.05], [0.27 + bg * 0.5, 0.16], [0.225, 0.24], [0.17, 0.3], [0.09, 0.375], [0, 0.4]];
   const mask = sym(G, maskHalf, mp), cid = uid("km");
   let ruff = "";
-  for (const sg of G.order) for (let j = 0; j < 5; j++) { const y = -0.09 + 0.07 * j, x0 = (y < 0.05 ? 0.3 : 0.3 - (y - 0.05) * 0.32) + bg, t = [[x0 - 0.03, y - 0.028], [x0 + 0.045, y + 0.04], [x0 - 0.03, y + 0.032]].map((q) => mp(sg * q[0], q[1])); ruff += pathD(t) + " "; }
+  for (const sg of G.order) for (let j = 0; j < 5; j++) {   // FX-K item 4b: 5 cheek tufts with round ends (tip r 0.015), none above y -0.10
+    const y = -0.06 + 0.07 * j, x0 = (y < 0.05 ? 0.312 : 0.312 - (y - 0.05) * 0.42) + bg;
+    ruff += smoothD([[x0 - 0.04, y - 0.034], [x0 + 0.02, y - 0.026], [x0 + 0.045, y - 0.004], [x0 + 0.058, y + 0.014], [x0 + 0.043, y + 0.03], [x0 - 0.04, y + 0.034]].map((q) => mp(sg * q[0], q[1])), true, 0.3) + " "; }
   s += strokeP(ruff, COL.rim, 2 * wC) + mask.map((p) => strokeP(pathD(p), COL.rim, 2 * wC)).join("") + fillP(ruff, COL.fur) + mask.map((p) => fillP(pathD(p), COL.fur)).join("");
   s += `<clipPath id="${cid}">${mask.map((p) => `<path d="${pathD(p)}"/>`).join("")}</clipPath>`;
   // 2 hard shade on the screen-right 30 %, pale patches, brow shade
@@ -279,12 +288,15 @@ function faceSvg(G, S, lod, only) {
   const ell = (cx, cy, rx, ry, m = mp) => Array.from({ length: 10 }, (_, i) => [cx + rx * Math.cos(i * 0.6283), cy + ry * Math.sin(i * 0.6283)]);
   for (const sg of G.order) on += blob(G, mp, ell(sg * 0.155, -0.05, 0.075, 0.04), COL.pale) + blob(G, mp, ell(sg * 0.14, -0.245, 0.024, 0.02), COL.pale);
   // 3 spots
-  for (const sp of SPOTS) if (hero || sp.r * k >= 6) on += blob(G, mp, sp.pts, COL.spot);
+  const sMin = k >= 300 ? 7 : Math.min(7, 0.045 * k);   // minimum drawn radius, px (the 14 biggest below hero)
+  for (const sp of SPOTS) if (hero || sp.keep) { const f = hero ? 1 : Math.min(1.5, Math.max(1, sMin / (sp.r * k))); on += blob(G, mp, sp.pts.map((q) => [sp.c[0] + q[0] * f, sp.c[1] + q[1] * f]), COL.spot); }
   s += `<g clip-path="url(#${cid})">${on}</g>`;
   // 4 muzzle shield, tear stripes, nose wrinkles
-  const shield = sym(G, [[0, -0.1], [0.06, -0.05], [0.105, 0.03], [0.15, 0.11], [0.185, 0.16], [0.2, 0.185], [0.1, 0.232], [0.03, 0.245], [0, 0.225]], mp);
-  s += symSvg(shield, COL.muzzle);
-  for (const sg of G.order) s += blob(G, mp, [[0.07, -0.135], [0.098, -0.128], [0.118, -0.03], [0.13, 0.07], [0.1, 0.07], [0.086, -0.04]].map((q) => [sg * q[0], q[1]]), COL.rim);
+  // FX-K item 4c: the shield starts at y 0.00, 0.34 wide at the nose; the bridge above it is fur with one shade wedge
+  const shield = sym(G, [[0, 0.0], [0.07, 0.012], [0.125, 0.05], [0.16, 0.1], [0.172, 0.13], [0.19, 0.165], [0.2, 0.185], [0.1, 0.232], [0.03, 0.245], [0, 0.225]], mp);
+  s += symSvg(sym(G, [[0, -0.15], [0.028, -0.1], [0.07, 0.012], [0, 0.012]], mp), COL.furS) + symSvg(shield, COL.muzzle);
+  // the eye mask: a spot-brown patch 0.20 x 0.11 round each eye at 70 %, running down as the tear stripe to the mouth corner
+  for (const sg of G.order) s += `<g opacity="0.7">` + blob(G, mp, ell(sg * 0.15, -0.14, 0.1, 0.055), COL.spot) + blob(G, mp, [[0.1, -0.1], [0.2, -0.1], [0.215, 0.0], [0.234, 0.15], [0.205, 0.165], [0.17, 0.02]].map((q) => [sg * q[0], q[1]]), COL.spot) + "</g>";
   if (S.thr > 0.3) for (const [y, w] of [[0.045, 0.06], [0.005, 0.05], [-0.035, 0.04]]) s += strokeP(smoothD([[-w, y + 0.012], [0, y - 0.008], [w, y + 0.012]].map((q) => mz(0.004)(q[0], q[1])), false, 0.4), COL.rim, w18, ` opacity="${n(S.thr)}"`);
   // 5 mouth: inside, throat, tongue, lower teeth, lower jaw + lip
   const XS = [-0.212, -0.19, -0.16, -0.12, -0.08, -0.04, 0, 0.04, 0.08, 0.12, 0.16, 0.19, 0.212];
@@ -293,18 +305,18 @@ function faceSvg(G, S, lod, only) {
       : kind === "can" ? [[x - w / 2, y0], [x + w / 2, y0], [x + w * 0.42, y0 + d * h * 0.45], [x + (x < 0 ? 0.004 : -0.004), y0 + d * h], [x - w * 0.42, y0 + d * h * 0.45]]
         : [[x - w / 2, y0], [x + w / 2, y0], [x + w * 0.3, y0 + d * h * 0.7], [x, y0 + d * h], [x - w * 0.3, y0 + d * h * 0.7]];
     const sc = pts.map((q) => m(q[0], q[1])), dd = smoothD(sc, true, kind === "inc" ? 0.15 : 0.2), a = m(x + w * 0.2, y0 + d * h * 0.2), b = m(x + w * 0.16, y0 + d * h * 0.62);
-    return fillP(dd, COL.tooth, ` stroke="${COL.rim}" stroke-width="${n(w18 * 0.8)}" stroke-linejoin="round"`) + (hero || k >= 300 ? strokeP(pathD([a, b], false), COL.toothS, w12) : "");
+    return fillP(dd, COL.tooth, ` stroke="${COL.rim}" stroke-width="${n(k >= 150 ? w18 : 0.018 * k)}" stroke-linejoin="round"`) + (hero || k >= 300 ? strokeP(pathD([a, b], false), COL.toothS, w12) : "");
   };
   if (open(0) > 0.004) {
     const mid = uid("km"), inner = XS.map((x) => mp(x, lipY(x) - 0.004)).concat(XS.slice().reverse().map((x) => mr(x, rimY(x) + 0.012))), dIn = pathD(inner);
     s += `<clipPath id="${mid}"><path d="${dIn}"/></clipPath>` + fillP(dIn, COL.mouth) + `<g clip-path="url(#${mid})">`;
     if (J > 0.15) {
-      const ty = lipY(0) + open(0) * 0.42, tg = rimY(0) - 0.055 - 0.02 * (S.lift ? 1 : 0), jm = Math.min(1, J * 1.7);
+      const ty = lipY(0) + open(0) * 0.42, tg = rimY(0) - 0.095 - 0.02 * (S.lift ? 1 : 0), jm = Math.min(1, J * 1.7);
       s += fillP(smoothD(ell(0, ty, 0.05 * jm, 0.04 * jm).map((q) => mr(q[0], q[1])), true, 0.35), COL.throat);
       const tn = sym(G, [[0, tg - 0.07 * jm], [0.05 * jm, tg - 0.062 * jm], [0.08 * jm, tg - 0.01], [0.07 * jm, tg + 0.05], [0, tg + 0.07]], mr);
       s += symSvg(tn, COL.tongue) + strokeP(pathD([mr(0, tg - 0.05 * jm), mr(0, tg + 0.05)], false), COL.tongueL, w18);
     }
-    for (const [x, w, h, kind] of [[0.011, 0.022, 0.03, "inc"], [0.033, 0.022, 0.03, "inc"], [0.055, 0.022, 0.028, "inc"], [0.086, 0.03, 0.056, "can"], [0.126, 0.034, 0.034, "cone"], [0.162, 0.034, 0.03, "cone"]])
+    for (const [x, w, h, kind] of [[0.015, 0.03, 0.035, "inc"], [0.045, 0.03, 0.035, "inc"], [0.073, 0.026, 0.032, "inc"], [0.105, 0.04, 0.08, "can"], [0.145, 0.034, 0.05, "cone"], [0.18, 0.03, 0.038, "cone"]])
       for (const sg of G.order) s += tooth(mr, sg * x, rimY(x) + 0.008, w, h * Math.min(1, open(x) / 0.05), kind, -1);
     s += "</g>";
   }
@@ -330,13 +342,13 @@ function faceSvg(G, S, lod, only) {
     const gum = XS.slice(1, -1).map((x) => mp(x, lipY(x) + 0.002)).concat(XS.slice(1, -1).reverse().map((x) => mp(x, lipY(x) + 0.004 + 0.024 * T * (1 - (x / 0.2) ** 2))));
     s += fillP(pathD(gum), COL.gum);
     const inc3 = !hero && k < 300;
-    for (const [x, w, h, kind] of [[0.0125, 0.025, 0.03, "inc"], [0.0375, 0.025, 0.03, "inc"], [0.0625, 0.025, 0.028, "inc"], [0.105, 0.036, 0.075, "can"], [0.142, 0.032, 0.036, "cone"], [0.172, 0.03, 0.032, "cone"], [0.196, 0.024, 0.024, "cone"]])
+    for (const [x, w, h, kind] of [[0.0175, 0.035, 0.04, "inc"], [0.0525, 0.035, 0.04, "inc"], [0.086, 0.032, 0.036, "inc"], [0.128, 0.045, 0.1, "can"], [0.168, 0.034, 0.05, "cone"], [0.198, 0.026, 0.036, "cone"]])
       for (const sg of G.order) s += tooth(mp, sg * x, lipY(x) + 0.016 * T * (1 - (x / 0.22) ** 2), w, h * smooth(T * 1.2), kind, 1);
   }
   const lip = [-0.25, -0.212, -0.16, -0.1, -0.03, 0, 0.03, 0.1, 0.16, 0.212, 0.25].map((x) => mp(x, Math.abs(x) > 0.22 ? 0.155 : lipY(x)));
   s += strokeP(smoothD(lip, false, 0.25), COL.rim, Math.max(1.5, 0.022 * k));
   // 7 nose
-  const nz = mz(0.015), nose = sym(G, [[0, 0.097], [0.04, 0.1], [0.07, 0.115], [0.05, 0.16], [0.015, 0.18], [0, 0.176]], nz, 3);
+  const nz = mz(0.015), nose = sym(G, [[0, 0.092], [0.045, 0.095], [0.08, 0.112], [0.058, 0.16], [0.018, 0.182], [0, 0.178]], nz, 3);   // pad 0.16 x 0.09
   s += symSvg(nose, COL.nose);
   for (const sg of G.order) s += strokeP(smoothD([[0.018, 0.14], [0.036, 0.132], [0.044, 0.15]].map((q) => nz(sg * q[0], q[1])), false, 0.4), COL.nostril, Math.max(1.5, 0.02 * k));
   s += strokeP(pathD([nz(-0.035, 0.113), nz(0.022, 0.108)], false), COL.noseHi, w18) + strokeP(pathD([nz(0, 0.178), mp(0, 0.224)], false), COL.nostril, w18);
@@ -369,12 +381,13 @@ function crestSvg(G, S) {
     d += pathD([[x - 0.034, -0.36], [x + lean * g, -0.4 - h * g], [x + 0.034, -0.36]].map((q) => G.M(q[0], q[1], 0.06))) + " ";
   return strokeP(d, COL.rim, Math.max(2, 0.02 * G.k)) + fillP(d, COL.spot);
 }
-// one ear (DESIGN 2.2): 0.26 x 0.30 at (+-0.33, -0.42) when up; cupped outward so it still has width in profile; from the front only its back shows
+// one ear (DESIGN 2.2, FX-K item 4e): 0.30 x 0.32 at (+-0.36, -0.38) when up, tilted 20 deg outward, notch 0.05; cupped outward so it still has width in profile; from the front only its back shows
 function earSvg(G, S, sg, over) {
   const E = clamp(S.E, 0, 1.15), k = G.k; if (E < 0.05) return "";
-  const sc = 0.7 + 0.3 * Math.min(1, E), cx = 0.33, cy = -0.42 + 0.09 * (1 - Math.min(E, 1.1)), rx = 0.13 * sc * (S.flick === sg ? 0.72 : 1), ry = 0.15 * sc;
-  const m = (x, y) => G.M(sg * x, y, -0.04 - 0.7 * (x - cx)), pts = [];
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; let r = 1; if (sg < 0 && i === 10) r = 0.72; pts.push(m(cx + rx * r * Math.cos(a), cy + ry * r * Math.sin(a))); }   // i 10 = upper outer rim: the notch on his right ear
+  const sc = 0.7 + 0.3 * Math.min(1, E), cx = 0.36, cy = -0.38 + 0.09 * (1 - Math.min(E, 1.1)), rx = 0.15 * sc * (S.flick === sg ? 0.72 : 1), ry = 0.16 * sc;
+  const tl = 20 * D2R * Math.min(1, E), ct = Math.cos(tl), sl = Math.sin(tl), pts = [];
+  const m = (x, y) => { const dx = x - cx, dy = y - cy, x2 = cx + dx * ct - dy * sl, y2 = cy + dx * sl + dy * ct; return G.M(sg * x2, y2, -0.04 - 0.7 * (x2 - cx)); };
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283; let r = 1; if (sg < 0 && i === 10) r = 0.68; pts.push(m(cx + rx * r * Math.cos(a), cy + ry * r * Math.sin(a))); }   // i 10 = upper outer rim: the notch on his right ear
   const d = smoothD(pts, true, sg < 0 ? 0.28 : 0.35), wC = Math.max(3, 0.03 * k);
   let s = strokeP(d, COL.rim, 2 * wC) + fillP(d, G.cb < 0 ? COL.fur : COL.earRim);
   if (G.cb >= 0) {
@@ -412,7 +425,7 @@ function kishiHair(F, c, ctx) {
     if (G.cb >= 0) front += (earsOver ? ears(true) : "") + (faceOn ? crestSvg(G, S) : "");
   }
   // the hair mass as a second head for the face-cross gate (DESIGN 4)
-  logHead({ owner: ctx.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: (S.s > 2 ? 1.64 : 1.04) * k, jaw: F.p(0, F.chin * F.ry), neckTop: F.p(0, 0.32), neckBase: P2(ctx.R.torso.neck), k: 1,
+  logHead({ owner: ctx.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: (1.04 + 1.04 * S.thr) * k, jaw: F.p(0, F.chin * F.ry), neckTop: F.p(0, 0.32), neckBase: P2(ctx.R.torso.neck), k: 1,
     view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
   return { cap, fill: "hair", shade: "hairS", back, front };
 }

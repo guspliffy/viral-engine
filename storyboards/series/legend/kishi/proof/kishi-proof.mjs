@@ -22,8 +22,8 @@ let g = `<rect width="${W}" height="${H}" fill="#2a2466"/>`;
 resetIds();
 [0, 35, 90, 145, 180].forEach((yaw, c) => { g += draw({ x: 120 + c * 240, y: 470, k: 62, yaw, on: "floor" }, { face: 0 }, `y${yaw}`); });
 [0, 1, 2, 3].forEach((s, c) => { g += draw({ x: 150 + c * 300, y: 950, k: 62, yaw: 180, on: "floor" }, { face: s, t: 0.5, laugh: s === 3 ? 1 : 0 }, `s${s}`); });
-const heads = [[180, 1], [160, 2], [180, 3]];
-heads.forEach(([yaw, s], c) => { g += `<svg x="${c * 400}" y="1000" width="400" height="500" viewBox="${c * 400} 1000 400 500">` + draw({ x: c * 400 + 200, y: 1000 + 250 + 6.8 * 210 - 0.5 * 210, k: 210, yaw, on: "floor" }, { face: s, t: 0.5, laugh: s === 3 ? 1 : 0 }, `h${s}`) + `</svg>`; });
+const heads = [[180, 1, 210], [160, 2, 210], [180, 3, 175]];   // state 3 at k 175: the thrown hair (2.1 hh) fits the 400 px cell
+heads.forEach(([yaw, s, hk], c) => { g += `<svg x="${c * 400}" y="1000" width="400" height="500" viewBox="${c * 400} 1000 400 500">` + draw({ x: c * 400 + 200, y: 1000 + 250 + 6.8 * hk - 0.5 * hk, k: hk, yaw, on: "floor" }, { face: s, t: 0.5, laugh: s === 3 ? 1 : 0 }, `h${s}`) + `</svg>`; });
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${g}</svg>`;
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("/opt/node-tools/node_modules/playwright")); }

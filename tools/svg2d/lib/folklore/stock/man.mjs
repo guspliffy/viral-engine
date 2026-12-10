@@ -42,7 +42,8 @@ const faceSpec = (id) => (id?.face === "clean" ? { eye: [0.22, 0.12], blush: fal
   : { eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#3a2418" });
 const hashN = (i, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
 // the trim band (Kishi DESIGN 2.9): along the screen polyline `pts`, `w` hh wide: two edge lines, diamonds 0.05 alternating with dots r 0.01,
-// 5 % seeded size wobble; under 5 px it is one solid line. o.seed keeps two bands on one figure different.
+// 5 % seeded size wobble; under 5 px it is one solid line. o.seed keeps two bands on one figure different. o.dia = diamond width in hh (default 0.05;
+// the Kishi's bands pass 0.08, FABLE-CHECK item 8: the pitch then grows to 1.7 x dia and the diamond height is capped at 1.1 x dia).
 export function trimBand(pts, w, col, k, o = {}) {
   if (pts.length < 2) return "";
   if (w * k < 5) return line(pts, col, Math.max(1.2, w * k * 0.7), { smooth: pts.length > 2 });
@@ -52,7 +53,7 @@ export function trimBand(pts, w, col, k, o = {}) {
     return { c: [lerp(p[0], q[0], f), lerp(p[1], q[1], f)], t: [tx, ty], nrm: [-ty, tx] }; };
   const N = Math.max(2, Math.round(L / (0.03 * k))), off = (sg) => Array.from({ length: N + 1 }, (_, i) => { const a = at((i / N) * L); return [a.c[0] + a.nrm[0] * sg * w * k * 0.5, a.c[1] + a.nrm[1] * sg * w * k * 0.5]; });
   let s = line(off(-1), col, Math.max(1, 0.012 * k)) + line(off(1), col, Math.max(1, 0.012 * k));
-  const step = 0.1 * k, cnt = Math.max(1, Math.floor(L / step)), pad = (L - cnt * step) / 2, dw = Math.min(0.05, w * 0.8) * k * 0.5, dh = w * k * 0.32;
+  const dia = o.dia ?? 0.05, step = Math.max(0.1, dia * 1.7) * k, cnt = Math.max(1, Math.floor(L / step)), pad = (L - cnt * step) / 2, dw = Math.min(dia, w * 0.8) * k * 0.5, dh = Math.min(w * 0.32, o.dia ? dia * 0.55 : 1) * k;
   for (let i = 0; i < cnt; i++) {
     const a = at(pad + (i + 0.5) * step), z = 1 + (hashN(i, o.seed ?? 0) - 0.5) * 0.1, P = (u, v) => [a.c[0] + a.t[0] * u * z + a.nrm[0] * v * z, a.c[1] + a.t[1] * u * z + a.nrm[1] * v * z];
     s += `<path d="${["M", "L", "L", "L"].map((c2, j) => { const q = P(...[[-dw, 0], [0, -dh], [dw, 0], [0, dh]][j]); return `${c2}${n(q[0])},${n(q[1])}`; }).join(" ")} Z" fill="${col}"/>`;
@@ -178,12 +179,16 @@ function outfit(ctx) {
     const sk = skirtPts(R, k, B, P, { from: 1.9, wTop: 0.53, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth }), skD = smoothD(sk, true, 0.2);
     top += group([body(upper, c.top, c.topS, 0.02), { d: skD, pts: sk, fill: wrap, shade: wrapS, band: 0.3 }], k);
     const cid = uid("w"), up = (q, d) => [q[0], q[1] - d * k];
-    let onWrap = trimBand([3, 4, 5, 6, 7].map((i) => up(sk[i], 0.11)), 0.1, trimW, k, { seed: 3 });
+    let onWrap = trimBand([3, 4, 5, 6, 7].map((i) => up(sk[i], 0.14)), 0.16, trimW, k, { seed: 3, dia: 0.08 });   // FABLE-CHECK item 8: wrap band 0.16, neck and cuffs 0.10, diamonds 0.08
+    if (front) {   // the band continues up the diagonal overlap edge (its lower edge on that line)
+      const e = [B.at(2.0, 0.3 * fwdF), lerp2(B.at(L + 0.3, 0.1 * fwdF), sk[3], 0.5), up(sk[3], 0.14)], dx = e[2][0] - e[0][0], dy = e[2][1] - e[0][1], dl = Math.hypot(dx, dy) || 1, sg = -dx / dl > 0 ? -1 : 1;
+      onWrap += trimBand(e.map((q) => [q[0] + sg * (dy / dl) * 0.08 * k, q[1] - sg * (dx / dl) * 0.08 * k]), 0.16, trimW, k, { seed: 4, dia: 0.08 });
+    }
     if (front) onWrap += line([B.at(2.0, 0.3 * fwdF), lerp2(B.at(L + 0.3, 0.1 * fwdF), sk[3], 0.5), up(sk[3], 0.02)], wrapS, lineW(k) * 1.3, { smooth: true });   // the overlap edge: left hip to the far hem corner
     top += `<clipPath id="${cid}"><path d="${skD}"/></clipPath><g clip-path="url(#${cid})">${onWrap}</g>`;
     // neck trim: a shallow U that deepens toward the front
     const w0 = B.wid(0.2, 0.18) * 0.95, dip = 0.05 + 0.09 * Math.max(0, fwdF);
-    top += trimBand([[-1, 0], [-0.6, 0.62], [0, 1], [0.6, 0.62], [1, 0]].map(([u, v]) => B.at(0.035 + dip * v, u * w0)), 0.06, trim, k, { seed: 1 });
+    top += trimBand([[-1, 0], [-0.6, 0.62], [0, 1], [0.6, 0.62], [1, 0]].map(([u, v]) => B.at(0.055 + dip * v, u * w0)), 0.1, trim, k, { seed: 1, dia: 0.08 });
     // sash + the knot and 2 tails on his left hip (screen right from the front; hidden from behind)
     top += band(upper.concat(tunicRows.slice(6)), 1.88, 2.02, c.belt) + ln([[1.88, -halfAt(tunicRows, 1.88)], [1.88, halfAt(tunicRows, 1.88)]], c.beltS, 1) + ln([[2.02, -halfAt(tunicRows, 2.02)], [2.02, halfAt(tunicRows, 2.02)]], c.beltS, 1);
     if (Math.cos(Y + 45 * D2R) > -0.15) {
@@ -195,9 +200,9 @@ function outfit(ctx) {
     // cuff trim: far arms under the torso (skirt layer), near arms on top (over)
     const sideView = Math.abs(Math.sin(Y)) >= 0.3, cuff = { far: "", near: "" };
     for (const S of ["L", "R"]) {
-      const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), m = lerp2(el, wr, 0.85 - 0.035 / P.fa);
+      const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), m = lerp2(el, wr, 0.85 - 0.055 / P.fa);
       const d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, nx = -(wr[1] - el[1]) / d, ny = (wr[0] - el[0]) / d, hw2 = 0.5 * P.armW * k * 1.1 - 0.02 * k;
-      cuff[!ctx.fold[S] && sideView && part && R.far(part) ? "far" : "near"] += trimBand([[m[0] - nx * hw2, m[1] - ny * hw2], [m[0] + nx * hw2, m[1] + ny * hw2]], 0.06, trim, k, { seed: 5 });
+      cuff[!ctx.fold[S] && sideView && part && R.far(part) ? "far" : "near"] += trimBand([[m[0] - nx * hw2, m[1] - ny * hw2], [m[0] + nx * hw2, m[1] + ny * hw2]], 0.1, trim, k, { seed: 5, dia: 0.08 });
     }
     return { legs: "trousers", boots: 0, ticks: true, sleeve, top, skirt: cuff.far, capsFar: "", capsMid: "", over: cuff.near };
   }
