@@ -453,7 +453,7 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   let svg = "";
   for (const S of ["L", "R"].filter(isFar).sort((a, b) => armP(a).depth - armP(b).depth)) svg += armSvg(S);
   for (const S of legOrder) svg += _internal.legSvg(legCtx, S, { legs: "skin" }, footOf(S));
-  if (sh?.laid) svg += `<g transform="translate(${n(at2.x + sh.laid[0] * k)} ${n(at2.y - sh.laid[1] * k)}) scale(1 0.5)">${shearsSvg([0, 0], sh.dir ?? 0, k, sh.open ?? 55, c)}</g>`;
+  if (sh?.laid) svg += ellipse([at2.x + (sh.laid[0] + 0.5 * Math.cos((sh.dir ?? 0) * D2R)) * k, at2.y - (sh.laid[1] - 0.05) * k], 0.95 * k, 0.1 * k, "#0b0710", { op: 0.25 }) + `<g transform="translate(${n(at2.x + sh.laid[0] * k)} ${n(at2.y - sh.laid[1] * k)}) scale(1 0.5)">${shearsSvg([0, 0], sh.dir ?? 0, k, sh.open ?? 55, c)}</g>`;
   svg += o.under ?? "";
   const floorY = at2.y, hair = strandList(ctx, st, floorY), coat = coatSvg(ctx, st);
   svg += strandInk(hair.back, k) + strandFill(hair.back, k, c) + coat.skirt + coat.band;
