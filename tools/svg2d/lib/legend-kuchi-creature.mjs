@@ -57,7 +57,7 @@
 //   ~3.7 high (head centre 3.2) and 4.6 long with the coat fan and the laid shears. Phone sizes: face-state shots k >= 550 (head 430 px, eye 110 px; at k 440 the eye is 88 px); shears act at k >= 138.
 // Held: the shears, by the bows (the grip sits between the bows, 0.44 behind the pivot); the hand is drawn over the bows.
 // Layers far to near: far arm (+ its shears), legs, o.under, back hair, coat skirt, collar band, neck, coat top, lapels, the far curtain of a turned head, head, face,
-//   mask, front hair + cap, near arm (+ its shears), o.over. Back views: the hair covers the head; the hand on the spine is on top.
+//   mask, front hair + cap, near arm (+ its shears), o.over. Her shoes are her own pumps (heel block, pointed toe), drawn on the stock foot joints. Back views: the hair covers the head; the hand on the spine is on top.
 // The moves put their own arm layouts in the pose (pose.lay: the unmask arm by angles; pose.hands[S].short: an elbow that points at the
 //   camera is drawn with short bones, declared to armcheck as `fore`; pose.hands[S].fore: the cup arm's level forearm; pose.hands[S].front:
 //   that far hand and its o.held are drawn over the hair): pass the pose on as it is.
@@ -395,15 +395,17 @@ function coatSvg(ctx, st) {
   if (k >= 40) {
     if (!back && sagA <= 0.01) top += line([TP(0.72, 0.02, 0.3), TP(1.3, 0.1, 0.29), TP(2.0, 0.1, 0.24)], c.coatS, lineW(k) * 1.2, { smooth: true });
     else top += line([B.at(0.3, 0), B.at(1.95, 0)], c.coatS, lineW(k) * 1.2) + line([TP(0.42, -0.5, -0.1), TP(0.5, 0, -0.26), TP(0.42, 0.5, -0.1)], c.coatS, lineW(k) * 1.2, { smooth: true });
-    for (const bx of [-0.13, 0.13]) for (const d of [0.98, 1.36, 1.74]) if (dep(bx, 0.27) > 0.06 && sagA <= 0.05) top += dot(TP(d, bx, d < 1.2 ? 0.29 : 0.26), Math.max(1.2, 0.036 * k), c.button);
-    if (dep(0, 0.24) > 0.06) { const b = TP(2.085, 0, 0.245), w = 0.085 * k * (0.45 + 0.55 * Math.abs(cY)), h = 0.1 * k; top += `<rect x="${n(b[0] - w)}" y="${n(b[1] - h)}" width="${n(2 * w)}" height="${n(2 * h)}" rx="${n(0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(0.05 * k + 2)}"/><rect x="${n(b[0] - w)}" y="${n(b[1] - h)}" width="${n(2 * w)}" height="${n(2 * h)}" rx="${n(0.02 * k)}" fill="none" stroke="${c.buckle}" stroke-width="${n(0.05 * k)}"/>`; }
+    for (const bx of [-0.14, 0.14]) for (const d of [0.98, 1.36, 1.74]) if (dep(bx, 0.27) > 0.06 && sagA <= 0.05) top += dot(TP(d, bx, d < 1.2 ? 0.29 : 0.26), Math.max(1.2, 0.035 * k), c.button);   // 2 x 3, dia 0.07
+    if (dep(0, 0.24) > 0.06) { const b = TP(2.085, 0, 0.245), w = 0.08 * k * (0.45 + 0.55 * Math.abs(cY)), h = 0.065 * k, iw = Math.max(0.6, 0.012 * k);   // the belt buckle: 0.16 x 0.13
+      top += `<rect x="${n(b[0] - w)}" y="${n(b[1] - h)}" width="${n(2 * w)}" height="${n(2 * h)}" rx="${n(0.012 * k)}" fill="${c.buckle}" stroke="${INK}" stroke-width="${n(iw * 1.5)}"/><rect x="${n(b[0] - w * 0.55)}" y="${n(b[1] - h * 0.5)}" width="${n(w * 1.1)}" height="${n(h)}" fill="${c.coatD}"/>` + line([[b[0], b[1] - h * 0.5], [b[0], b[1] + h * 0.5]], c.buckle, Math.max(0.8, 0.02 * k)); }
   }
   // ---- collar: a band standing round the neck (behind it), then the two lapel wings up to the jaw line
   const cw = B.wid(0.25, 0.22), band = poly([B.at(0.12, -cw * 1.25), B.at(-0.22, -cw * 0.95), B.at(-0.27, 0), B.at(-0.22, cw * 0.95), B.at(0.12, cw * 1.25)], back ? c.coat : c.coatD, back ? c.coatS : null, k, { tension: 0.25 });
   let lapels = "";
   if (!back) {
-    const neckV = [TP(-0.02, -0.12, 0.1), TP(0.7, 0.02, 0.3), TP(-0.02, 0.12, 0.1)];
-    lapels += `<path d="${pathD(neckV)}" fill="${c.skinS}"/>`;
+    // the collar V: a dark high neck from 0.12 hh below the jaw
+    const neckV = [TP(0.03, -0.14, 0.1), TP(-0.01, -0.07, 0.15), TP(-0.02, 0, 0.17), TP(-0.01, 0.07, 0.15), TP(0.03, 0.14, 0.1), TP(0.7, 0.02, 0.3)];
+    lapels += `<path d="${pathD(neckV)}" fill="${c.stock}"/>` + line(neckV.slice(0, 5), c.stockS, Math.max(1, lineW(k) * 1.6), { smooth: true }) + (k >= 100 ? line([TP(0.1, -0.1, 0.12), TP(0.07, 0, 0.19), TP(0.1, 0.1, 0.12)], c.stockS, lineW(k), { smooth: true }) : "");
     for (const sd of [-1, 1].sort((a, b) => dep(a, 0) - dep(b, 0))) {
       if (dep(sd * 0.3, 0.15) < -0.12) continue;
       const aS = Math.abs(sY), w = [TP(0.0, sd * 0.11, 0.1), TP(-0.28, sd * 0.22, 0.12 + 0.1 * aS), TP(-0.06, sd * 0.8, 0.06 + 0.55 * aS), TP(0.36, sd * 0.5, 0.2 + 0.2 * aS), TP(0.74, 0.02 + sd * 0.01, 0.3)];
@@ -412,11 +414,32 @@ function coatSvg(ctx, st) {
   } else lapels += poly([TP(-0.2, -0.24, -0.1), TP(-0.25, 0, -0.14), TP(-0.2, 0.24, -0.1), TP(0.2, 0.4, -0.2), TP(0.14, 0, -0.26), TP(0.2, -0.4, -0.2)], c.coat, c.coatS, k, { tension: 0.2 });
   return { skirt, top, band, lapels };
 }
-// the cuff strap + buckle on a sleeve
+// the cuff strap on a sleeve: a band 0.10 hh wide, 0.22 above the sleeve end, with a rectangular buckle 0.09 x 0.07
 function cuffSvg(ctx, S) {
   const { R, k, P, c } = ctx; if (k < 50) return "";
-  const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k, a = lerp2(el, wr, 0.66), b = lerp2(el, wr, 0.74), m = lerp2(a, b, 0.5);
-  return `<path d="${smoothD(tubeOutline([a, b], [aw * 1.2, aw * 1.2]), true, 0.2)}" fill="${c.coatS}" stroke="${c.coatD}" stroke-width="${n(lineW(k))}"/>` + ellipse(m, 0.04 * k, 0.04 * k, c.buckle, { stroke: INK, sw: Math.max(0.6, 0.012 * k) });
+  const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k, a = lerp2(el, wr, 0.705), b = lerp2(el, wr, 0.777), m = lerp2(a, b, 0.5);
+  const fl = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, e1 = [(wr[0] - el[0]) / fl, (wr[1] - el[1]) / fl], e2 = [-e1[1], e1[0]], q = (u, v) => [m[0] + e1[0] * u * k + e2[0] * v * k, m[1] + e1[1] * u * k + e2[1] * v * k];
+  const hl = Math.hypot(b[0] - a[0], b[1] - a[1]) / (2 * k), hwd = (aw * 0.6) / k;
+  return `<path d="${pathD([q(-hl, -hwd), q(hl, -hwd), q(hl, hwd), q(-hl, hwd)])}" fill="${c.coatS}" stroke="${c.coatD}" stroke-width="${n(lineW(k))}" stroke-linejoin="round"/>` +
+    `<path d="${pathD([q(-0.035, -0.045), q(0.035, -0.045), q(0.035, 0.045), q(-0.035, 0.045)])}" fill="${c.buckle}" stroke="${INK}" stroke-width="${n(Math.max(0.6, 0.012 * k))}" stroke-linejoin="round"/>` + line([q(0, -0.045), q(0, 0.045)], c.coatD, Math.max(0.6, 0.012 * k));
+}
+// the pump on a foot (side and 3/4 views): pointed toe, block heel 0.16 high x 0.10 wide, low-cut vamp: 0.2 hh of stocking instep shows.
+// Drawn on the flat stock foot (heel, ball, toe joints): the raised heel is the shoe's own shape. Front / back views: the stock foot shape + the vamp cut.
+function pumpSvg(ctx, S, foot) {
+  const { R, k, P, c } = ctx, he = R.P["heel" + S], to = R.P["toe" + S], an = R.P["ankle" + S]; if (!foot) return "";
+  const stockFoot = () => shape(smoothD(foot.outline, true, 0.3), foot.outline, c.shoe, c.shoeS, k, { band: 0.35 });
+  if (!he || !to || !an) return stockFoot();
+  const L = Math.hypot(to[0] - he[0], to[1] - he[1]), fs = L / (P.foot * k);
+  if (fs < 0.45) {   // toward / away from the camera
+    const xs = foot.outline.map((p) => p[0]), ys = foot.outline.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), id = uid("p");
+    return stockFoot() + `<clipPath id="${id}"><path d="${smoothD(foot.outline, true, 0.3)}"/></clipPath>` + `<g clip-path="url(#${id})">${ellipse([(x0 + x1) / 2, y0 + 0.05 * (y1 - y0)], 0.3 * (x1 - x0), 0.5 * (y1 - y0), c.stock)}</g>`;
+  }
+  const e1 = [(to[0] - he[0]) / L, (to[1] - he[1]) / L]; let e2 = [e1[1], -e1[0]]; if ((an[0] - he[0]) * e2[0] + (an[1] - he[1]) * e2[1] < 0) e2 = [-e2[0], -e2[1]];
+  const q = (u, v) => [he[0] + e1[0] * u * L + e2[0] * v * k, he[1] + e1[1] * u * L + e2[1] * v * k], hw = (0.10 * k * Math.max(0.6, fs)) / L;
+  const heel = [q(-0.03, 0.17), q(-0.03, 0), q(-0.03 + hw, 0), q(-0.03 + hw * 0.92, 0.17)];
+  const instep = [q(0.16, 0.3), q(0.36, 0.3), q(0.58, 0.115), q(0.32, 0.15), q(0.06, 0.24)];
+  const shoe = [q(1.07, 0.012), q(0.55, 0), q(0.3, 0.075), q(0.13, 0.155), q(-0.03, 0.16), q(-0.055, 0.25), q(0.09, 0.275), q(0.32, 0.175), q(0.55, 0.125), q(0.78, 0.105)];
+  return poly(heel, c.shoeS, null, k, { smooth: false }) + poly(instep, c.stock, null, k, { tension: 0.2 }) + poly(shoe, c.shoe, c.shoeS, k, { tension: 0.18, band: 0.3 });
 }
 
 // an arm whose elbow points at the camera (the hand on the spine in a side view, the low carry in a front view): both bones are drawn at
@@ -496,7 +519,7 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   };
   let svg = "";
   for (const S of ["L", "R"].filter(isFar).sort((a, b) => armP(a).depth - armP(b).depth)) svg += armSvg(S);
-  for (const S of legOrder) svg += _internal.legSvg(legCtx, S, { legs: "skin" }, footOf(S));
+  for (const S of legOrder) svg += _internal.legSvg(legCtx, S, { legs: "skin" }, null) + pumpSvg(ctx, S, footOf(S));
   if (sh?.laid) svg += ellipse([at2.x + (sh.laid[0] + 0.5 * Math.cos((sh.dir ?? 0) * D2R)) * k, at2.y - (sh.laid[1] - 0.05) * k], 0.95 * k, 0.1 * k, "#0b0710", { op: 0.25 }) + `<g transform="translate(${n(at2.x + sh.laid[0] * k)} ${n(at2.y - sh.laid[1] * k)}) scale(1 0.5)">${shearsSvg([0, 0], sh.dir ?? 0, k, sh.open ?? 55, c)}</g>`;
   svg += o.under ?? "";
   const floorY = at2.y, hair = strandList(ctx, st, floorY), coat = coatSvg(ctx, st);
