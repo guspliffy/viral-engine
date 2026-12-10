@@ -30,7 +30,7 @@ const finish = (shot) => LK.grade() + LK.vignette() + LK.grain(shot);
 
 // ================================================================================================ SHOT 21
 const CL = cling(KT, { slideAt: 0.30, dur: 1.07, scream: [0.0, 0.52], yaw: 30 });
-const CAM21 = (t) => RS.cam("clingDown", cl((t - T21) / (T22 - T21)), { push: [1300, 1360], cy: 960 + 4 * tent(t, 62.56, 62.61, 62.66) });
+const CAM21 = (t) => RS.cam("clingDown", cl((t - T21) / (T22 - T21)), { push: [1300, 1360], pitch: 50, ...(process.env.P21 ? JSON.parse(process.env.P21) : {}), cy: 960 + 4 * tent(t, 62.56, 62.61, 62.66) });
 function draw21(t, X) {
   setUp(21, t);
   const c = CAM21(t), u = t - T21;
@@ -44,9 +44,14 @@ function draw21(t, X) {
   // the whole flight collapses to y ~ 1384 in this camera: put the hand line ON the (sliding) tread nosing every frame (contactcheck)
   const uu = st.cling.u, Hn = c.project([226 - 20 * uu, 35, 141.6 - 23.6 * uu]), k = Hn.s * HH_T, Rr = 23.6 / HH_T * (1 - uu);
   const at = { x: Hn.x + (20 / HH_T) * uu * Math.sin(30 * Math.PI / 180) * k, y: Hn.y + Rr * k, k };
-  let s = LK.defs() + r.back;
-  s += drawCling(TM, drawStock, st, at, {});
-  s += r.front;
+  let s = "";
+  // fix1: the rail/post slab (r.front) filled half the frame in this camera: not drawn. Fingers hook over the far tread edge: the room is redrawn, clipped to
+  // the strip above the projected nosing beside each hand, so the mittens end at the lip (no raised-arm read). The red arm is NOT shown here: in this
+  // camera the ankle sits behind Tom's head and the arm is a 40 px sliver (see report); the drag carries the pull.
+  const N0 = c.project([226 - 20 * uu, -40, 141.6 - 23.6 * uu]), N1 = c.project([226 - 20 * uu, 120, 141.6 - 23.6 * uu]);
+  const ly = (x) => N0.y + (N1.y - N0.y) * (x - N0.x) / (N1.x - N0.x), cp = (x0, x1) => `${x0},${ly(x0).toFixed(1)} ${x1},${ly(x1).toFixed(1)} ${x1},${(ly(x1) - 160).toFixed(1)} ${x0},${(ly(x0) - 160).toFixed(1)}`;
+  s = LK.defs() + r.back + drawCling(TM, drawStock, st, at, {});
+  s += `<defs><clipPath id="p3a21c"><polygon points="${cp(0, 0.38 * 1080)}"/><polygon points="${cp(0.72 * 1080, 1080)}"/></clipPath></defs><g clip-path="url(#p3a21c)">${r.back}</g>`;
   const J = solve(p, TM.fig.P).J, hd = project(J.head, { ...at, yaw: st.Y }, st.Y, J.pelvis);
   X.face(hd[0], hd[1], 0.55 * k);
   // granny's door light: warm rim from the screen top on his hair, 0 -> 0.5 over 62.56-62.96; her candle fills in from 62.96
