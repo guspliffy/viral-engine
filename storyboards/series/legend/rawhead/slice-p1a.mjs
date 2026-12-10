@@ -8,6 +8,7 @@ import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.
 import { tom, drawPerson } from "../../../../tools/svg2d/lib/legend-rawhead-people.mjs";
 import { stairs, armTo, logStairFeet, STAIR, CM } from "../../../../tools/svg2d/lib/legend-rawhead-actions.mjs";
 import { candleStub, bones, GRIPS, flameLean, LAST } from "../../../../tools/svg2d/lib/legend-rawhead-props.mjs";
+import { project } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
 import { heldProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 import * as RC from "../../../../tools/svg2d/lib/legend-rawhead-creature.mjs";
 
@@ -37,22 +38,26 @@ function tomFigure(c, u, T, o = {}) {
   if (hr) { const tr = 0.4 / CM.child * Math.sin(2 * Math.PI * 6 * u); pose.hands = { ...pose.hands, R: { ...hr, at: [hr.at[0], hr.at[1] + tr, hr.at[2]] } }; }
   pose.expr = { state: "fear", look: o.look ?? 0.7, blink: blinkAt(u) };
   const kk = k * (1 + 0.0035 * Math.sin(2 * Math.PI * 0.3 * u));
-  const at = { x: ft.x - st.x * k, y: ft.y + 5 * R * k, k: kk, yaw: st.yaw };
+  const I = HOST.info, P0 = project([0, I.h(5), I.c(5)], { x: 0, y: 0, k: kk }, st.yaw, pose.root);   // where the tread-5 ball lands for at = origin
+  const at = { x: ft.x - P0[0], y: ft.y - P0[1], k: kk, yaw: st.yaw }; void R;
   stockReset();
   const log = (globalThis.__HANDLOG ??= []), n0 = log.length;
+  const hl = (globalThis.__HEADLOG ??= []), h0 = hl.length;
   const svg = drawPerson(TOMP, pose, at);
+  const head = hl.slice(h0).find((h) => h.owner === "tom") ?? null;
   logStairFeet(TOMP, pose, at, st.yaw, CLIP);
-  const hand = log.slice(n0).reverse().find((h) => h.owner === TOMP.owner && h.pose === "pinch") ?? null;
-  return { svg, hand, ft, k: kk };
+  const hand = log.slice(n0).reverse().find((h) => h.owner === "tom.R") ?? null;
+  return { svg, hand, ft, k: kk, head };
 }
 
 const dimTom = (svg, id) =>
   `<filter id="${id}" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="0.70"/><feFuncG type="linear" slope="0.60"/><feFuncB type="linear" slope="0.50"/></feComponentTransfer></filter><g filter="url(#${id})">${svg}</g>`;
 
 // ------------------------------------------------------------------ shot 1
+const CY1 = 1290;   // lens shift: frame0 as committed puts Tom's head at y ~390 (inside the caption band); +330 px drops it to ~720 and the face to the spec's lower centre
 function shot1(t, x) {
   const u = t - x.t0, p = clamp(u / (x.t1 - x.t0));
-  const c = RS.cam("frame0", p, RS.SHOTS[1]);
+  const c = RS.cam("frame0", p, { ...RS.SHOTS[1], cy: CY1 });
   RS.resetIds(); RC.resetIds(); LK.mood(threatOf(1, t));
   const cand = LT.level("candleTom", t), fire = LT.level("fire", t);
   const dr = { ...RC.faceDoor("eye", u) };
@@ -68,11 +73,11 @@ function shot1(t, x) {
     if (LAST.stub?.flame) poolPt = { x: LAST.stub.flame[0], y: LAST.stub.flame[1], s: tm.ft.s };
   }
   const cam2 = { project: () => poolPt };
-  pool = pools(LK, cam2, t, [{ light: "candleTom", plan: CAND_PLAN }]);
-  const spill = pools(LK, c, t, [{ light: "candleTom", plan: [293, 84, 66], r: 42, core: 20, k: 2.2, seed: 31 }]);
+  pool = pools(LK, cam2, t, [{ light: "candleTom", plan: CAND_PLAN, r: 85, core: 28, k: 1 }]);
+  const spill = pools(LK, c, t, [{ light: "candleTom", plan: [293, 84, 66], r: 24, core: 10, k: 1.4, seed: 31 }]);
   const bonesGlint = r.back; void bonesGlint;
-  x.face(tm.ft.x + 40, tm.ft.y - 4.6 * tm.k, 70);
-  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${spill}${f.fog}${dimTom(tm.svg + candle, "tomdim1")}${r.front}${pool}${f.svg}${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(t * FPS))}`;
+  if (tm.head) x.face(tm.head.head[0], tm.head.head[1], tm.head.headH * 0.6);
+  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${spill}${pool}${f.fog}${r.front}${dimTom(tm.svg, "tomdim1")}${candle}${f.svg}${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(t * FPS))}`;
 }
 
 // ------------------------------------------------------------------ shot 2
