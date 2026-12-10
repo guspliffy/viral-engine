@@ -19,7 +19,7 @@
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
-  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly } from "./draw.mjs";
+  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, headLocal } from "./draw.mjs";
 import { logHead } from "../../limbs.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
@@ -184,21 +184,124 @@ function nightshirtClosed(person, G, c) {
   }
   return out;
 }
+// ------------------------------------------------------------------------------------------------ school look (Kuchisake, 10 Dec 2026)
+// schoolHat, randoseru, sailorCollar, candyCheek: made for preset "girl-school" (child), work on any child / elder body. Colour keys (all optional):
+// hat #f2c21f hatS #c9971a | pack #d2243c packS #a01829 brass #d9a441 | collar #f4f2ec collarS #d6d0c4 (+ stripe = c.top, else navy) | cheekBlush.
+const SCHOOL = { hat: "#f2c21f", hatS: "#c9971a", pack: "#d2243c", packS: "#a01829", brass: "#d9a441", collar: "#f4f2ec", collarS: "#d6d0c4", stripe: "#27306b" };
+const sc = (c, key) => c[key] ?? SCHOOL[key];
+const maskOf = (hole) => { const id = uid("sm"); return [`<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><rect x="-5000" y="-5000" width="20000" height="20000" fill="#fff"/>${hole}</mask>`, id]; };
+// the near arms (from 0.18 hh below the shoulder) and optionally the head + hair as mask holes, so a flat layer never crosses a sleeve, hand or face
+function armHoles(R, k, P, front, from = 0.18) {
+  let hole = ""; const aw = P.armW * k;
+  for (const S of ["L", "R"]) {
+    const arm = R.parts.find((q) => q.name === "arm" + S);
+    if (!arm || (!front && R.far(arm))) continue;
+    const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), m = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, u = [(el[0] - sh[0]) / m, (el[1] - sh[1]) / m];
+    const a = [sh[0] + u[0] * from * k, sh[1] + u[1] * from * k];
+    hole += `<path d="${smoothD(tubeOutline([a, el, wr, [wr[0] + (wr[0] - el[0]) * 0.25, wr[1] + (wr[1] - el[1]) * 0.25]], [aw * 1.4, aw * 1.3, aw * 1.15, aw * 1.4]), true, 0.2)}" fill="#000"/>`;
+  }
+  return hole;
+}
+function headHole(person, G, c) {
+  const { R, k, pose } = G, def = person.def, id = person.id, F = headOf(person, G), ex = exprOf(pose);
+  const hs = toScreen(F, headLocal(F, { grow: 1.02 })); let h = `<path d="${smoothD(hs, true, 0.35)}" fill="#000"/>`;
+  const hair = def.hair(F, c, { k, id, pose, e: ex, owner: person.owner, c, R });
+  if (hair.cap) h += `<path d="${smoothD(toScreen(F, hair.cap), true, 0.3)}" fill="#000"/>`;
+  return h;
+}
+const BOB = 0.04;   // randoseru bob in a run, hh (DESIGN 2)
+// the pack's vertical bob: pose.cloth.run (0..1) x the stock run cycle's trunk bounce, delayed by one frame (pose.packBob overrides, hh)
+function packBob(G) { return (G.pose.packBob ?? 0) * G.k; }
+function schoolHat(person, G, c) {
+  const { k } = G; if (k < 40 || person.kind !== "child") return "";
+  const F = headOf(person, G), cy = -0.44, rx = 0.55 * (person.def.heads[person.id.head].w / 0.88), ry = 0.12;   // brim: 1.25 x head width, 0.12 deep, front edge at -0.32 (0.10 over the brows)
+  const brim = [], dome = [];
+  for (let i = 0; i < 28; i++) { const a = (i / 28) * 2 * Math.PI; brim.push([rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+  const dw = 0.5 * (person.def.heads[person.id.head].w / 0.88) * 1.02;
+  for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI, cs = Math.cos(a), sn = Math.sin(a); dome.push([dw * cs, cy + 0.02 - 0.5 * Math.pow(sn, 0.85)]); }
+  const bs = toScreen(F, brim), ds = toScreen(F, dome);
+  let s = shape(smoothD(bs, true, 0.4), bs, sc(c, "hat"), sc(c, "hatS"), k, { band: 0.3 });
+  s += shape(smoothD(ds, true, 0.3), ds, sc(c, "hat"), sc(c, "hatS"), k, { band: 0.3 });
+  if (k >= 70) s += line(toScreen(F, [[-dw * 0.8, cy - 0.17], [-dw * 0.45, cy - 0.34], [-dw * 0.05, cy - 0.4]]), mix(sc(c, "hat"), "#ffffff", 0.45), Math.max(1.5, 0.03 * k), { smooth: true });
+  return s;
+}
+// the pack: 8 box corners (X lateral +-0.4, Z toward the back 0.22 .. 0.72, d 0.12 .. 1.07 below the neck) projected with the body yaw
+function packHull(R, k, B, G, Zs = [0.22, 0.72]) {
+  const Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), dy = packBob(G), pts = [];
+  for (const d of [0.12, 1.07]) for (const X of [-0.4, 0.4]) for (const Z of Zs) { const q = B.at(d, X * cY - Z * sY); pts.push([q[0], q[1] + dy]); }
+  return hull(pts);
+}
+function packBody(person, G, c, back) {
+  const { R, k } = G, P = person.fig.P, B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), dy = packBob(G);
+  const hl = packHull(R, k, B, G); let s = poly(hl, sc(c, "pack"), sc(c, "packS"), k, { smooth: false, band: 0.3 });
+  if (cY < -0.1) {   // the back face towards us: flap to the bottom, one brass clasp
+    const wX = 0.4, face = (d, X) => { const q = B.at(d, X * cY - 0.72 * sY); return [q[0], q[1] + dy]; };
+    const fl = [face(0.2, -wX * 0.82), face(0.2, wX * 0.82), face(1.0, wX * 0.82), face(1.0, -wX * 0.82)];
+    s += poly(fl, sc(c, "pack"), null, k, { tension: 0.1, w: Math.max(1.2, 0.02 * k) });
+    s += line([face(0.33, -wX * 0.7), face(0.33, wX * 0.7)], sc(c, "packS"), Math.max(1.2, 0.02 * k));
+    const cl = [face(0.66, -0.07), face(0.66, 0.07), face(0.86, 0.07), face(0.86, -0.07)];
+    s += poly(cl, sc(c, "brass"), null, k, { tension: 0.1, w: Math.max(1.2, 0.02 * k) });
+    if (k >= 70) s += ellipse(face(0.76, 0), 0.012 * k, 0.012 * k, INK);
+  } else if (k >= 70) {   // side panel: a shade line where the flap edge turns
+    const a = B.at(0.2, -sY * 0.55), b = B.at(1.0, -sY * 0.55);
+    s += line([[a[0], a[1] + dy], [b[0], b[1] + dy]], sc(c, "packS"), Math.max(1.2, 0.02 * k));
+  }
+  return s;
+}
+function randoseruUnder(person, G, c) { const { R, k } = G; return k < 40 || Math.cos((R.Y ?? 0) * D2R) < -0.1 ? "" : packBody(person, G, c, true); }
+function randoseru(person, G, c) {
+  const { R, k } = G, P = person.fig.P; if (k < 40) return "";
+  const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3;
+  if (cY < -0.1) return packBody(person, G, c, false);
+  // two chest straps (front + 3/4 + profile), the near arms masked so no strap crosses a sleeve
+  const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.12)), sw = Math.max(2.5, 0.075 * k);
+  let st = "";
+  for (const sd of [-1, 1]) {
+    const pts = [[0.2, -0.02, -0.02], [0.22, 0.3, -0.2], [0.34, 0.62, -0.12]].map(([X, d, Z]) => { const q = B.at(d, sd * X * cY - Z * sY); return q; });
+    st += line(pts, INK, sw + 2.4, { smooth: true }) + line(pts, sc(c, "pack"), sw, { smooth: true });
+  }
+  return mk + `<g mask="url(#${mid})">${st}</g>`;
+}
+function sailorCollar(person, G, c) {
+  const { R, k } = G, P = person.fig.P; if (k < 40) return "";
+  const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3, backV = cY < -0.25, nw = B.wid(0.19, 0.16), sw = B.wid(0.42, 0.28);
+  const fr = (d, D) => B.at(d, sY * D * 0.95);
+  const pts = backV ? [B.at(-0.04, -nw), B.at(0.06, -sw), B.at(0.3, -sw * 0.92), B.at(0.32, 0), B.at(0.3, sw * 0.92), B.at(0.06, sw), B.at(-0.04, nw)]
+    : [B.at(-0.04, -nw), B.at(0.06, -sw), B.at(0.14, -sw * 1.0), fr(0.3, 0.27), B.at(0.14, sw), B.at(0.06, sw), B.at(-0.04, nw)];
+  const inner = backV ? [B.at(0.26, -sw * 0.86), B.at(0.28, 0), B.at(0.26, sw * 0.86)] : [B.at(0.1, -sw * 0.92), fr(0.25, 0.22), B.at(0.1, sw * 0.92)];
+  const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.16) + headHole(person, G, c));
+  let s = poly(pts, sc(c, "collar"), sc(c, "collarS"), k, { tension: 0.2, band: 0.3 });
+  s += line(inner, sc(c, "stripe") === SCHOOL.stripe && c.top ? c.top : sc(c, "stripe"), Math.max(1.5, 0.028 * k), { smooth: true });
+  return mk + `<g mask="url(#${mid})">${s}</g>`;
+}
+function candyCheek(person, G, c) {
+  const { k, pose } = G, side = person.cheek ?? "right"; if (k < 120 || side === "off") return "";
+  const F = headOf(person, G); if (F.back) return "";
+  const sd = side === "left" ? -1 : 1; if (F.as > 0.6 && sd !== F.f) return "";
+  const ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (exprOf(pose).up ?? 0) * 0.06, cx = sd * (F.rx * (1 - 0.1 * F.as) - 0.01), cyy = 0.2 + ny, r = 0.12 * 0.5 + 0.02;
+  const p = F.p(cx + sd * 0.05, cyy), p2 = F.p(cx - sd * 0.03, cyy);
+  let s = `<ellipse cx="${n(p[0])}" cy="${n(p[1])}" rx="${n(0.095 * k)}" ry="${n(0.085 * k)}" fill="${c.skin}" stroke="${INK}" stroke-width="${n(inkW(k))}"/>`;
+  s += `<ellipse cx="${n(p2[0])}" cy="${n(p2[1])}" rx="${n(0.085 * k)}" ry="${n(0.075 * k)}" fill="${c.skin}"/>`;
+  s += ellipse(F.p(cx + sd * 0.03, cyy + 0.005), 0.055 * k, 0.045 * k, c.blush ?? "#e98a8a", { op: 0.55 });
+  return s;
+}
 function colours(person, map = {}) {
   const C = (v) => (v == null ? null : v[0] === "#" ? v : map[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
   return c;
 }
-// the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool)
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool"];
+// the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat"];
+// layers that are BEHIND the body (drawn into drawStock's , between the far limbs and the body) in front / 3/4 / profile views
+export const BACK_LAYERS = { randoseru: randoseruUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
   const want = LAYER_ORDER.filter((name) => person.layers?.includes(name));
   if (!want.length || (at.k ?? 100) < 70) return drawStock(person, pose, at, o);
   const G = geometry(person, pose, at), c = colours(person, o.map);
-  const layer = want.map((name) => LAYERS[name](person, G, c)).join("");
-  return drawStock(person, pose, at, { ...o, over: (o.over ?? "") + layer });
+  const layer = want.map((name) => LAYERS[name](person, G, c)).join(""), back = want.map((name) => BACK_LAYERS[name]?.(person, G, c) ?? "").join("");
+  return drawStock(person, pose, at, { ...o, over: (o.over ?? "") + layer, ...(back ? { under: (o.under ?? "") + back } : {}) });
 }
 
 // ------------------------------------------------------------------------------------------------ a head on the pillow (any stock person)
