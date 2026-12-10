@@ -36,14 +36,14 @@ function draw15a(t, X) {
   const u = cl((t - T_15A) / (T_15B - T_15A)), c = RS.cam("stoolInsert", u, { push: [1800, 1880] });
   const yaw = c.v.yaw * D2R, R = [-Math.sin(yaw), Math.cos(yaw)];   // plan direction of screen right
   // candle base path: in from frame right 47.95-48.85 while lowering 48.0-48.85 (<= 60 cm/s); set down at 48.85
-  const dx = 17 * (1 - ease((t - T_15A) / 0.9)), lift = 9 * (1 - ease((t - 48.0) / 0.85));
+  const dx = 10 * (1 - ease((t - T_15A) / 0.9)), lift = 6 * (1 - ease((t - 48.0) / 0.85));
   const Pc = [STOOL.x + R[0] * dx, STOOL.y + R[1] * dx, STOOL.h + lift];
   const r = RS.room(LK, c, t, { crack: 0.35, lip: 0.5 });
   const sf = RG.furnSurfaces(c);
   let s = LK.defs() + r.back + furniture(c, t) + RG.bed(c, { layer: "back" });
   const Pb = c.project(Pc), k = Pb.s, held = t < 48.9;
   // the stub: lit already on entry; flame leans back while carried, settles (damped) after 48.85
-  const sd = t - 48.85, lean = t < 48.85 ? 9 * dx / 17 : -12 * Math.exp(-sd * 4.5) * Math.cos(sd * 11);
+  const sd = t - 48.85, lean = t < 48.85 ? 9 * dx / 10 : -12 * Math.exp(-sd * 4.5) * Math.cos(sd * 11);
   const G = [Pb.x + 3.0 * k, Pb.y - 1.0 * k];
   const stubSt = { id: "s15a", k, t, state: "lean", leanDeg: lean, lit: 1 };
   s += t < 48.85 ? candleStub({ ...stubSt, hand: { grip: G, ang: 0 }, by: "gran.R", turn: false }) : candleStub({ ...stubSt, on: sf.stool, x: Pb.x });
