@@ -9,8 +9,9 @@ medium from the board on. Ask Jonny for this thread's Sol go at the start.
 **1. Design: the base first.** People = the base's stock cast (new head + clothes on a stock body; a new body only
 when the story needs one, built as a reusable stock body); sets, props and light from the base's set bank. New
 designs only for what the base lacks, always the monster: Fable (`creative-director`) designs people and creatures
-from T1's Codex sheet, an Opus `helper` writes any new set, prop or light. Builders, one per subject, ONE wave (the
-monster to ONE Opus builder, `opus-rule: hero`). Then ONE Fable check of the combined sheets (`FABLE-CHECK.md`, max
+from T1's Codex sheet, an Opus `helper` writes any new set, prop or light. Builders, one per subject, ONE wave; the
+monster is coded by Fable itself (a `claude` agent on model `fable`, prompt starting `jonny-ok: Fable builds the
+creature`; Jonny 10 Dec 2026), never by an Opus or Sonnet builder. Then ONE Fable check of the combined sheets (`FABLE-CHECK.md`, max
 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch. A left-over gets an owner in the shot spec: a fix in one
 slice, a staging workaround, or a named departure on Jonny's draft card.
 
