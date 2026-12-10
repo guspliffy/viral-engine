@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Self-test for the cost hooks in .claude/hooks (3 Dec 2026): no-long-wait.mjs refuses only long foreground waits
-// inside agents; agent-context.mjs finds an agent's transcript, reads its context size and speaks once per level.
+// inside agents; agent-context.mjs finds an agent's transcript and guards reads; no context cap (Jonny 10 Dec 2026).
 // `node tools/hooks/selftest.mjs` (seconds, no network). Exit 1 on a failed case.
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { verdict } from "../../.claude/hooks/no-long-wait.mjs";
-import { agentTranscript, lastContext, note, stop, tally, writeFirst, isBuilder, wholeRead, bigImage, isWrite, isRead, roleOf, imageCap, handoffGuard, bgGuard, fableCheck } from "../../.claude/hooks/agent-context.mjs";
+import * as agentContext from "../../.claude/hooks/agent-context.mjs";
+import { agentTranscript, tally, writeFirst, isBuilder, wholeRead, bigImage, isWrite, isRead, roleOf, imageCap, handoffGuard, bgGuard, fableCheck } from "../../.claude/hooks/agent-context.mjs";
 import { execFileSync } from "node:child_process";
 import { verdict as modelVerdict } from "../../.claude/hooks/agent-model.mjs";
 import { readFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
@@ -36,19 +37,7 @@ ok("transcript path from the thread's", agentTranscript("/p/s1.jsonl", "abc") ==
 ok("transcript path kept when already the agent's", agentTranscript("/p/s1/subagents/agent-abc.jsonl", "abc") === "/p/s1/subagents/agent-abc.jsonl");
 
 const dir = mkdtempSync(join(tmpdir(), "hooks-selftest-"));
-const tr = join(dir, "agent.jsonl");
-const line = (cr) => JSON.stringify({ type: "assistant", isSidechain: true, message: { usage: { input_tokens: 2, cache_read_input_tokens: cr, cache_creation_input_tokens: 500 } } });
-writeFileSync(tr, [line(90000), JSON.stringify({ type: "user" }), line(131000), JSON.stringify({ type: "user", x: "no usage" })].join("\n") + "\n");
-ok("context read from the last assistant usage", lastContext(tr) === 131502);
-ok("silent under the cap (no 80k note any more)", note(81000, "t1", dir) === "" && note(119000, "t1", dir) === "");
-ok("speaks at the cap", note(131502, "t1", dir).startsWith("AGENT CONTEXT 132k"));
-ok("120k: write + commit, never stop empty", note(170000, "t9", dir).includes("Never stop with nothing"));
-ok("one note per agent (no repeats every 40k)", note(140000, "t1", dir) === "" && note(161000, "t1", dir) === "");
-ok("hard stop: runs under 160k", stop(159000, "Bash", "node board.mjs") === "");
-ok("hard stop: denies a tool at 160k", stop(160500, "Read").startsWith("AGENT CONTEXT 161k, PAST THE HARD STOP"));
-ok("hard stop: denies Bash work", stop(200000, "Bash", "node board.mjs") !== "");
-ok("hard stop: lets git commit through", stop(200000, "Bash", "git commit -am 'p2 items 1-4'") === "");
-ok("hard stop: no chained work behind git", stop(200000, "Bash", "git add -A && node board.mjs") !== "");
+ok("no agent context cap: builders finish their brief (Jonny 10 Dec 2026)", !("stop" in agentContext) && !("note" in agentContext));
 
 // write first, slice reads, image size (4 Dec 2026)
 const use = (name, input) => JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name, input }] } });
@@ -86,14 +75,6 @@ ok("1 isBuilder: typed builder", isBuilder("builder", "x") && !isBuilder("creati
 ok("1 isBuilder: untyped only by a TASK T prompt start", isBuilder("", "  TASK T3: board") && !isBuilder("", "Fable: the builder will use this. OWN: x") && !isBuilder("", "see TASK T3"));
 ok("1 roleOf", roleOf("reviewer") === "reviewer" && roleOf("creative-director") === "creative-director" && roleOf("", "TASK T2") === "builder" && roleOf("clerk") === "helper");
 // 2. role-specific lines
-const rd = mkdtempSync(join(tmpdir(), "hooks-role-"));
-ok("2 fable: silent at 100k (no 80k write note)", note(100000, "f1", rd, "creative-director") === "" && note(150000, "f1", rd, "creative-director") === "");
-ok("2 fable: note starts at 160k", note(165000, "f1", rd, "reviewer").startsWith("AGENT CONTEXT 165k (cap 160k, hard stop 200k"));
-ok("2 builder note names its hard stop", note(121000, "b9", rd, "builder").startsWith("AGENT CONTEXT 121k (cap 120k, hard stop 160k"));
-ok("2 fable: 120k note not given, builder still gets it", note(125000, "f2", rd, "reviewer") === "" && note(125000, "b2", rd, "builder").startsWith("AGENT CONTEXT 125k (cap 120k"));
-ok("2 fable: no stop at 180k, stop at 200k", stop(180000, "Read", "", "creative-director") === "" && stop(200500, "Read", "", "reviewer").includes("HARD STOP (200k"));
-ok("2 builder stop still 160k", stop(165000, "Read", "", "builder") !== "" && stop(165000, "Read", "", "helper") !== "");
-ok("2 helper: silent at 85k, note at 120k", note(85000, "h1", rd, "helper") === "" && note(121000, "h1", rd, "helper").includes("commit"));
 ok("2 image cap 1600 for fable, 1200 for the rest", imageCap("creative-director") === 1600 && imageCap("reviewer") === 1600 && imageCap("builder") === 1200 && imageCap("thread") === 1200);
 const png15 = join(dir, "sheet15.png");
 execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=red:s=1500x900", "-frames:v", "1", "-y", png15]);
@@ -129,10 +110,6 @@ ok("5 Write of HANDOFF.md at 8000 bytes passes", handoffGuard("Write", { file_pa
 ok("5 Edit that makes HANDOFF.md over 8000 denied, a shrinking one passes", handoffGuard("Edit", { file_path: hf, old_string: "aa", new_string: "b".repeat(150) }, hdir) !== "" && handoffGuard("Edit", { file_path: hf, old_string: "a".repeat(100), new_string: "b".repeat(150) }, hdir) === "" && handoffGuard("Edit", { file_path: hf, old_string: "a".repeat(10), new_string: "b".repeat(300) }, hdir) !== "");
 ok("5 other files not touched by the 8 KB cap", handoffGuard("Write", { file_path: "/r/NOTES.md", content: "x".repeat(20000) }, hdir) === "");
 ok("5 builder may not write HANDOFF.md or NOTES.md", handoffGuard("Write", { file_path: "/r/x/NOTES.md", content: "x" }, "", true).includes("docs/templates/HANDOFF.md") && handoffGuard("Edit", { file_path: "/r/HANDOFF.md", old_string: "a", new_string: "b" }, hdir, true) !== "" && handoffGuard("Write", { file_path: "/r/own.mjs", content: "x" }, "", true) === "");
-// 6. no thread context limit (Jonny 9 Dec 2026): the thread spawns agents at any size
-const mtr = join(dir, "main.jsonl");
-writeFileSync(mtr, [JSON.stringify({ type: "assistant", message: { usage: { input_tokens: 1, cache_read_input_tokens: 155000 } } }), JSON.stringify({ type: "assistant", isSidechain: true, message: { usage: { input_tokens: 1, cache_read_input_tokens: 9000 } } })].join("\n") + "\n");
-ok("6 lastContext skips sidechain lines for the thread", lastContext(mtr, true) === 155001 && lastContext(mtr) === 9001);
 // 7. foreground builders
 const sp = (subagent_type, extra = {}, prompt = "TASK T1") => ({ subagent_type, prompt, ...extra });
 ok("7 background builder denied", bgGuard("Agent", sp("builder", { run_in_background: true })).includes("ONE message, run_in_background false"));

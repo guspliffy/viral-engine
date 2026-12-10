@@ -19,15 +19,14 @@ chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gat
    brief does not name (READ line), with nothing written, its reads are refused. Briefs are 2-4 shots or at most 5
    items, so a job fits under 80k (`docs/templates/BRIEF.md`).
 2. **Commit, never lose.** Builders commit only their OWN files (`git add <own>`, then `git commit -m "wip <task>" --
-   <own>`); never push. At 120k one note: no more reads, write the item, commit, report with LEARNED bullets. From
-   160k every call is refused except `git add` / `git commit`.
+   <own>`); never push. No context limit: a builder finishes its brief (Jonny 10 Dec 2026).
 3. **Slice reads.** No whole Read of a code file over 300 lines or a text file over 12 KB: grep -n, then offset +
    limit. Exempt: files on the brief's READ line, Fable (`creative-director`), the `reviewer`, helpers.
 4. **Small images.** Over 1200 px long edge refused (`node tools/preview.mjs <img> --max 1200`; for detail crop the
    cell); Fable and the reviewer 1600 px. Computed checks first; builders look at their own sheet once; the director
    one 1200 px overview sheet per batch or part, and only the cells a decision needs.
-5. **Foreground waves of up to 6**, all in ONE message: one wake with all reports. A finished builder is not resumed
-   after 5 minutes idle: a fresh one gets its LEARNED bullets.
+5. **Foreground waves of up to 6**, all in ONE message: one wake with all reports. An unfinished builder is
+   continued with SendMessage, never replaced by a fresh one.
 6. **One check pass, one fix pass** (`CLAUDE.md`, Jonny 9 Dec 2026): per design subject one build, the one Fable
    check, one fix batch; per board the computed checks + ONE Sol batch for the whole film, one fix batch grouped by
    slice file, then the farm render (`cards/build.md`). An item a Sonnet builder failed goes to ONE Opus builder
@@ -60,8 +59,7 @@ chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gat
 One escape word for every guard: `jonny-ok: <Jonny's words>`, only for a step Jonny asked for.
 
 - **h1 files:** `HANDOFF.md` over 8 KB refused; a builder's write to `HANDOFF.md` or `NOTES.md` refused.
-- **h2 context:** no thread limit (Jonny 9 Dec 2026: one thread per task, auto-compact, no hand-off chains). Agents:
-  rule 2 above (Fable and reviewer: note 160k, stop 200k).
+- **h2 context:** no limit for threads or agents (Jonny 9 + 10 Dec 2026); auto-compact handles size.
 - **h3 spawns:** builders only in foreground waves; a second `creative-director` check on a clip that has
   `FABLE-CHECK.md` refused; the model per role (Sonnet `builder` and `clerk`, Opus builder only by `opus-rule:`).
 - **h5 reads:** rules 1, 3 and 4 above. A builder is known by its agent type (untyped: a prompt starting "TASK T").
