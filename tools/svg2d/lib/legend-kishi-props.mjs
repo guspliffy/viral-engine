@@ -62,7 +62,7 @@ function shape(pts, fill, tone, ln, seed, o = {}) {
 }
 const mirror = (half) => [...half.slice().reverse().map(([a, b]) => [-a, b]), ...half];
 // warm fire light on one half of an object (st.lit -1 left | 1 right), as a clipped patch inside shape(): box = local cm [x0, x1, y0, y1]
-const litIn = (x, y, k, st, w, h0, h1) => !st.lit ? "" : `<rect x="${n(st.lit > 0 ? x + w * 0.1 * k : x - w * k)}" y="${n(y - h0 * k)}" width="${n(w * 0.9 * k)}" height="${n((h0 - h1) * k)}" fill="${M.yardLit}" opacity="${st.litA ?? 0.3}"/>`;
+const litIn = (x, y, k, st, w, h0, h1) => !st.lit ? "" : `<ellipse cx="${n(x + st.lit * w * 0.95 * k)}" cy="${n(y - (h0 + h1) / 2 * k)}" rx="${n(w * 0.75 * k)}" ry="${n((h0 - h1) * 0.75 * k)}" fill="${M.yardLit}" opacity="${st.litA ?? 0.3}"/>`;
 const flame = (cx, by, h, k, t, seed, cols = [M.fire, M.fireHot, M.fireCore], tilt = 0) => {   // nested teardrops, base (cx, by) px, height h px
   const sw = Math.sin(t * 9 + seed) * 0.06 + jit(Math.floor(t * 12) + seed, 0.03), tp = tilt + sw, w = h * 0.34;
   return cols.map((c, i) => { const hh = h * (1 - i * 0.34), ww = w * (1 - i * 0.36), by2 = by - i * h * 0.02, tx = cx + tp * hh;
@@ -172,7 +172,6 @@ function hen(x, y, k, o = {}) {
   s += shape(body, C.b, C.t, C.l, seed, { raw: true, smooth: true, ink: px(k, 0.3, 2.2), in: inn + litIn(x, y, k, { lit: o.lit, litA: 0.25 }, 17, 33, 0), pa: 0.5 });
   const wing = [[-10, -15.5], [-3, -19], [5, -16], [7, -10], [2, -6], [-6, -7], [-12, -10]];
   s += shape(PL(wing), C.t, C.l, C.l, seed + 1, { raw: true, smooth: true, ink: px(k, 0.2, 1.6), np: 0, in: [0, 1, 2].map((i) => line([P(-9 + i * 5, -14 + i * 0.8), P(-8 + i * 5, -8.6)], C.l, px(k, 0.22, 1), 0.5)).join("") });
-  if (car) for (let i = 0; i < 3; i++) s += line([P(-9 - i * 1.4, -9.5 + i * 2.2), P(-14 - i * 1.8, -4 + i * 3.2)], C.t, px(k, 0.7, 1.5), 0.9);
   // head
   const comb = fr ? [[-0.9, -2.8], [-0.8, -5.4], [0, -4.2], [0.8, -5.6], [0.9, -2.8]] : [[-1.8, -2.5], [-1.4, -5.2], [-0.2, -3.7], [0.7, -5.8], [1.6, -3.9], [2.5, -4.6], [2.4, -2.2]].map(([a, b]) => [a * sg, b]);
   s += shape(ell(hx, hy, 3.3 * k, 3.1 * k, seed + 2, 12, 0.03), C.b, C.t, C.l, seed + 2, { raw: true, smooth: true, ink: px(k, 0.2, 1.8), np: 0 });
@@ -192,8 +191,8 @@ PR.henBasket = (x, y, k, st = {}) => {
   const half = [[30, -8], [29.5, -22], [24, -34], [13, -41], [0, -43.5]], wAt = (h) => { for (let i = 0; i < half.length - 1; i++) { const a = half[i], b = half[i + 1]; if (h <= a[1] && h >= b[1]) return lerp(a[0], b[0], (a[1] - h) / (a[1] - b[1])); } return 0; };
   let s = gnd(x, y, k, 33, 5);
   s += `<path d="${blobD(PL2(mirror(half).map(([a, b]) => [a, b]), P))}" fill="${M.yardShadow}" opacity=".85"/>`;
-  const yaws = Array.isArray(st.headYaw) ? st.headYaw : [st.headYaw ?? 0, st.headYaw ?? 0, st.headYaw ?? 0], HS = [[0, -11, 0.7, 1, 2], [-13, -8, 0.82, 1, 0], [14, -8, 0.82, -1, 1]].slice(0, nh);
-  HS.forEach(([hx, hy, sc, dir, kind], i) => { const o = { pose: "sit", dir, kind, seed: seed + 10 + i * 7, yaw: yaws[i] ?? 0, look: st.look, t, lit: st.lit }; s += hen(x + hx * k, y + (hy + 8 * sc) * k, k * sc, o); });
+  const yaws = Array.isArray(st.headYaw) ? st.headYaw : [st.headYaw ?? 0, st.headYaw ?? 0, st.headYaw ?? 0], HS = [[1, -16, 0.46, 1, 2], [-12.5, -9, 0.55, 1, 0], [12.5, -9, 0.55, -1, 1]].slice(0, nh);
+  HS.forEach(([hx, hy, sc, dir, kind], i) => { const o = { pose: "sit", dir, kind, seed: seed + 10 + i * 7, yaw: yaws[i] ?? 0, look: st.look, t, lit: st.lit }; s += hen(x + hx * k, y + (hy + 5 * sc) * k, k * sc, o); });
   // open weave: ribs meridians + hoops, thin so the hens read through
   for (let i = -5; i <= 5; i++) { const bx = i * 5.6; s += `<path d="M${n(x + bx * k)},${n(y - 8 * k)} Q${n(x + bx * 1.06 * k)},${n(y - 30 * k)} ${n(x + bx * 0.1 * k)},${n(y - 43.2 * k)}" fill="none" stroke="${M.basketL}" stroke-width="${n(px(k, 0.8, 1.6))}" opacity=".9"/><path d="M${n(x + bx * k)},${n(y - 8 * k)} Q${n(x + bx * 1.06 * k)},${n(y - 30 * k)} ${n(x + bx * 0.1 * k)},${n(y - 43.2 * k)}" fill="none" stroke="${M.basket}" stroke-width="${n(px(k, 0.45, 1))}"/>`; }
   for (const h of [-17, -26, -34, -40]) { const w = wAt(h) * 0.99; s += `<path d="M${n(x - w * k)},${n(y + h * k)} Q${n(x)},${n(y + (h + 3.2) * k)} ${n(x + w * k)},${n(y + h * k)}" fill="none" stroke="${M.basketL}" stroke-width="${n(px(k, 0.8, 1.6))}" opacity=".9"/><path d="M${n(x - w * k)},${n(y + h * k)} Q${n(x)},${n(y + (h + 3.2) * k)} ${n(x + w * k)},${n(y + h * k)}" fill="none" stroke="${M.basket}" stroke-width="${n(px(k, 0.45, 1))}"/>`; }
@@ -262,7 +261,7 @@ PR.milletBundle = (x, y, k, st = {}) => {
   const seed = st.seed ?? 141, N = st.n ?? 7, cord = st.cord ?? 12, P = (a, b) => [x + a * k, y + b * k]; let s = "";
   for (let i = 0; i < N; i++) { const u = N > 1 ? i / (N - 1) - 0.5 : 0, ex = u * 22 + jit(seed + i, 1.5), hy = 46 + hash(seed + i * 3) * 8, len = 20 + hash(seed + i * 5) * 8;
     s += `<path d="M${n(x + u * 3 * k)},${n(y + 13 * k)} Q${n(x + u * 14 * k)},${n(y + 30 * k)} ${n(x + ex * k)},${n(y + hy * k)}" fill="none" stroke="${M.milletHeadL}" stroke-width="${n(px(k, 0.5, 1.4))}"/>`;
-    s += shape(ell(x + ex * k, y + (hy + len / 2) * k, 3.1 * k, len / 2 * k, seed + i, 12, 0.07), M.milletHead, M.milletHeadT, M.milletHeadL, seed + i, { raw: true, smooth: true, ink: px(k, 0.16, 1.4), np: 1, in: [0, 1, 2, 3, 4].map((j) => line([P(ex - 2.6, hy + j * len / 5), P(ex + 2.6, hy + j * len / 5 + 2)], M.milletHeadL, px(k, 0.2, 1), 0.5)).join("") }); }
+    s += shape(ell(x + ex * k, y + (hy + len / 2) * k, 2.3 * k, len / 2 * k, seed + i, 12, 0.07), M.milletHead, M.milletHeadT, M.milletHeadL, seed + i, { raw: true, smooth: true, ink: px(k, 0.16, 1.4), np: 1, in: [0, 1, 2, 3, 4].map((j) => line([P(ex - 2.6, hy + j * len / 5), P(ex + 2.6, hy + j * len / 5 + 2)], M.milletHeadL, px(k, 0.2, 1), 0.5)).join("") }); }
   for (let i = 0; i < 6; i++) { const ex = (i / 5 - 0.5) * 6; s += line([P(ex, 5 + hash(seed + i) * 6), P(ex * 1.2, 13)], M.milletHeadT, px(k, 0.5, 1.4)); }
   s += line([P(0, -cord), P(0, 5)], M.woodL, px(k, 0.5, 1.6));
   s += shape([P(-4.4, 11.4), P(4.4, 11.4), P(4.8, 14.6), P(-4.8, 14.6)], M.ochre, M.ochreT, M.ochreL, seed + 20, { raw: true, ink: px(k, 0.15, 1.2), np: 0 });
@@ -271,7 +270,7 @@ PR.milletBundle = (x, y, k, st = {}) => {
 PR.herbBundle = (x, y, k, st = {}) => {
   const seed = st.seed ?? 151, P = (a, b) => [x + a * k, y + b * k], hc = mix(M.leaf, M.kaolin, 0.3), hcT = mix(M.leafT, M.kaolin, 0.15), hcL = M.leafL; let s = "";
   for (let i = 0; i < 9; i++) { const u = i / 8 - 0.5, wilt = i === 1 || i === 6, ex = u * 20 + jit(seed + i, 2) + (wilt ? u * 4 : 0), ey = 25 + hash(seed + i * 3) * 9 - (wilt ? 6 : 0), stem = [P(u * 3, -6), P(u * 9, 8), P(ex, ey)];
-    s += `<path d="M${n(stem[0][0])},${n(stem[0][1])} Q${n(stem[1][0])},${n(stem[1][1])} ${n(stem[2][0])},${n(stem[2][1])}" fill="none" stroke="${hcL}" stroke-width="${n(px(k, 0.6, 1.5))}"/>`;
+    s += `<path d="M${n(stem[0][0])},${n(stem[0][1])} Q${n(stem[1][0])},${n(stem[1][1])} ${n(stem[2][0])},${n(stem[2][1])}" fill="none" stroke="${hcT}" stroke-width="${n(px(k, 0.6, 1.5))}"/>`;
     for (let j = 0; j < 4; j++) { const f = 0.35 + j * 0.2, q = [lerp(lerp(stem[0][0], stem[1][0], f), lerp(stem[1][0], stem[2][0], f), f), lerp(lerp(stem[0][1], stem[1][1], f), lerp(stem[1][1], stem[2][1], f), f)], sd = (j % 2 ? 1 : -1) * (wilt ? 1.4 : 1);
       s += shape(ell(q[0] + sd * 1.8 * k, q[1] + (wilt ? 1.8 : 0.6) * k, 2.2 * k, 0.8 * k, seed + i * 7 + j, 8, 0.1, sd * (wilt ? 0.9 : 0.5)), wilt ? mix(hc, M.basket, 0.5) : hc, hcT, hcL, seed + i * 7 + j, { raw: true, smooth: true, ink: px(k, 0.1, 1), np: 0 }); } }
   for (let b = 0; b < 2; b++) { const yy = -3 + b * 2.4, pd = `M${n(x - 4.2 * k)},${n(y + yy * k)} Q${n(x)},${n(y + (yy + 1.1) * k)} ${n(x + 4.2 * k)},${n(y + yy * k)}`; s += `<path d="${pd}" fill="none" stroke="${M.woodL}" stroke-width="${n(px(k, 1.2, 3))}" stroke-linecap="round"/><path d="${pd}" fill="none" stroke="${M.basket}" stroke-width="${n(px(k, 0.7, 1.8))}" stroke-linecap="round"/>`; }
@@ -372,11 +371,11 @@ PR.footprints = (x, y, k, st = {}) => {
   const sq = st.sq ?? 0.5, N = st.n ?? 6, step = st.step ?? 55, seed = st.seed ?? 221, up = st.dir !== "down", leftFirst = st.first !== "R"; let s = "";
   for (let i = N - 1; i >= 0; i--) {
     const left = (i % 2 === 0) === leftFirst, sgx = left ? -1 : 1, cx = x + sgx * 8 * k + jit(seed + i * 3, 1.2) * k, cy = y + (up ? -1 : 1) * i * step * sq * k, a = 0.9 - i * 0.05, fy = up ? 1 : -1;
-    const Q = (u, v) => [cx + u * -sgx * k, cy + v * fy * sq * k];   // u: toward the inside (big toe), v: toward the toes (+ = forward)
-    const heel = ell(...Q(0, 0).map((v, j) => v), 3.4 * k, 4.2 * k * sq, seed + i, 10, 0.05), arch = ell(...Q(-0.5, -8), 2.7 * k, 5 * k * sq, seed + i + 1, 10, 0.05), ball = ell(...Q(0, -16), 4.2 * k, 3.6 * k * sq, seed + i + 2, 10, 0.05);
+    const Q = (u, v) => [cx + u * sgx * k, cy + v * fy * sq * k];   // u: toward the inside (big toe), v: toward the toes (+ = forward)
+    const heel = ell(...Q(0.2, -1.5), 3.4 * k, 4.6 * k * sq, seed + i, 10, 0.05), arch = ell(...Q(0.3, -9), 3 * k, 6.8 * k * sq, seed + i + 1, 10, 0.05), ball = ell(...Q(0, -16.5), 4.3 * k, 3.8 * k * sq, seed + i + 2, 10, 0.05);
     const fix = (e) => e.map(([a, b]) => [a, b]);
     const g = (fn) => [heel, arch, ball].map((e) => `<path d="${blobD(fix(e))}" ${fn}/>`).join("");
-    const toes = [[-2.5, -22, 1.7], [-0.4, -22.6, 1.2], [1.3, -21.8, 1.05], [2.7, -20.6, 0.95], [3.8, -19.4, 0.8]].map(([u, v, r]) => { const c = Q(u * 1, -v), rr = r * k; return [c[0], c[1], rr]; });
+    const toes = [[-2.5, -22, 1.7], [-0.4, -22.6, 1.2], [1.3, -21.8, 1.05], [2.7, -20.6, 0.95], [3.8, -19.4, 0.8]].map(([u, v, r]) => [u, -Math.abs(v), r]).map(([u, v, r]) => { const c = Q(u * 1, v), rr = r * k; return [c[0], c[1], rr]; });
     const gy = Math.max(0.6, 0.5 * k * sq);
     s += `<g opacity="${n(a)}"><g transform="translate(0 ${n(gy)})">${g(`fill="${M.yardLit}" opacity=".5"`)}${toes.map(([a_, b_, r_]) => `<ellipse cx="${n(a_)}" cy="${n(b_)}" rx="${n(r_)}" ry="${n(r_ * Math.max(0.6, sq))}" fill="${M.yardLit}" opacity=".5"/>`).join("")}</g>${g(`fill="${M.yardShadow}"`)}${toes.map(([a_, b_, r_]) => `<ellipse cx="${n(a_)}" cy="${n(b_)}" rx="${n(r_)}" ry="${n(r_ * Math.max(0.6, sq))}" fill="${M.yardShadow}"/>`).join("")}</g>`;
   }

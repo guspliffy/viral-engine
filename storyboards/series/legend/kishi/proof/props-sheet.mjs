@@ -9,10 +9,11 @@ let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromiu
 const OUT = process.argv[2] || new URL("./", import.meta.url).pathname;
 // [kind, st, cx, baseline y, label]
 const K4 = [
-  ["stool", {}, 70, 250], ["stool2", { lit: 1 }, 170, 250], ["threeStones", { fire: 0.7 }, 300, 250], ["blackPot", { glow: 1 }, 420, 250], ["honeyGourd", { honey: 1 }, 500, 250],
-  ["henBasket", { headYaw: [0.9, -0.9, 0] }, 610, 250], ["hen", { dir: 1, yaw: 0.6 }, 740, 218], ["hen", { dir: -1, pose: "sit", yaw: 0, kind: 1 }, 810, 250], ["mortar", {}, 900, 250], ["pestle", { rot: 12 }, 1000, 250], ["pot", {}, 1110, 250],
-  ["smallPot", {}, 70, 480], ["broom", {}, 150, 480], ["gourdHang", { n: 3 }, 270, 330], ["milletBundle", {}, 400, 345], ["grindStone", {}, 520, 480], ["winnow", {}, 680, 480], ["spindle", { thread: [12, -24] }, 780, 480], ["bar", { rot: 0 }, 900, 440], ["bar", { state: "lean" }, 1010, 470], ["herbBundle", {}, 1110, 340],
-  ["beads", { state: "worn" }, 80, 700], ["beads", { state: "rolling", u: 0.55, to: [0, -150] }, 190, 730], ["beads", { state: "onGround" }, 330, 700], ["lusona", {}, 500, 690], ["footprints", { n: 6, step: 40 }, 700, 770], ["lusona", { draw: 0.5 }, 880, 690], ["threeStones", { fire: 0.5, still: true, sq: 0.55 }, 1060, 700],
+  ["stool", {}, 70, 250], ["stool2", { lit: 1 }, 190, 250], ["threeStones", { fire: 0.7 }, 340, 250], ["blackPot", { glow: 1 }, 490, 250], ["honeyGourd", { honey: 1 }, 590, 250],
+  ["henBasket", { headYaw: [0.9, -0.9, 0] }, 740, 250], ["mortar", {}, 940, 250], ["pot", {}, 1090, 250],
+  ["hen", { dir: 1, yaw: 0.6 }, 100, 500], ["hen", { dir: -1, pose: "sit", yaw: 0, kind: 1 }, 230, 520], ["smallPot", {}, 340, 520], ["broom", {}, 430, 520], ["grindStone", {}, 600, 520], ["winnow", {}, 880, 520], ["spindle", { thread: [12, -24] }, 1030, 520], ["herbBundle", {}, 1150, 330],
+  ["gourdHang", { n: 3 }, 170, 590], ["milletBundle", {}, 330, 590], ["bar", { rot: 0 }, 760, 650], ["bar", { state: "lean" }, 1030, 790],
+  ["beads", { state: "worn" }, 90, 1100], ["beads", { state: "rolling", u: 0.55, to: [0, -150] }, 230, 1130], ["beads", { state: "onGround" }, 400, 1100], ["lusona", {}, 640, 1090], ["footprints", { n: 6, step: 40 }, 840, 1180], ["lusona", { draw: 0.5 }, 940, 1000], ["pestle", { rot: 0 }, 1150, 1190],
 ];
 const K12 = [
   ["henBasket", { headYaw: [0.9, -0.9, 0.2] }, 370, 600], ["hen", { dir: 1, yaw: 0.2, s: 0.8 }, 990, 400],
@@ -31,5 +32,5 @@ async function sheet(name, list, k, th, W, H, br) {
   writeFileSync(OUT + name, await pg.screenshot({ type: "png" })); await pg.close(); console.log("wrote", OUT + name);
 }
 const br = await chromium.launch();
-for (const [tn, th] of [["t0", 0], ["t08", 0.8]]) { await sheet(`props-sheet-k4-${tn}.png`, K4, k4, th, 1200, 820, br); await sheet(`props-sheet-k12-${tn}.png`, K12, k12, th, 1200, 1200, br); }
+for (const [tn, th] of [["t0", 0], ["t08", 0.8]]) { await sheet(`props-sheet-k4-${tn}.png`, K4, k4, th, 1200, 1200, br); await sheet(`props-sheet-k12-${tn}.png`, K12, k12, th, 1200, 1200, br); }
 await br.close();
