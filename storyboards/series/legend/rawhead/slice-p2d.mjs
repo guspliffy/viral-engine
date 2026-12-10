@@ -44,8 +44,9 @@ const SIT = TA.sit(4.2), SIT_AT = 0.45 + 1.2 + 0.4;   // the pose after the sit-
 const hold = (Y) => ({ name: "sithold", dur: 6, info: SIT.info, at: () => { const s = SIT.at(SIT_AT); return { ...s, pose: structuredClone(s.pose), Y, x: 0 }; } });
 const screenYaw = (c, worldYaw) => 180 - (worldYaw - c.v.yaw);
 // OVERRIDE (departure): the stock bedSit view (C 330,285,75 yaw 50) puts Tom's head at x 250 (cropped at the left edge, 270 px); C moved to (350,300,75),
-// yaw 36, pitch -6 centres the head at ~(560, 1000) and makes it >= 330 px (the spec's target)
-const camOf = (t) => RS.cam("bedSit", 0, { push: null, C: [350, 300, 75], yaw: 36, pitch: -6, F: lerp(1300, 1380, ease((t - T18) / (T_END - T18))) });
+// yaw 31, pitch -11 centres the head at ~(555, 1000) and makes it >= 330 px (the spec's target)
+const camOf = (t) => RS.cam("bedSit", 0, { push: null, C: [350, 300, 75], yaw: 31, pitch: -11, F: lerp(1300, 1380, ease((t - T18) / (T_END - T18))) });
+const PEL_X = 412, PEL_H = 6;   // pelvis x 412 (spec 425): bedCover "sit" has the hips at x ~410, so the legs go under the quilt
 const HIDE = {};
 function hide(Y) { return (HIDE[Y] ??= hideFaceMouth(TA, { host: hold(Y), t0: 0.46, ramp: 0.15, t1: 50 })); }
 
@@ -57,7 +58,7 @@ function draw18(t, X) {
   const r = RS.room(LK, c, t, { crack: 0.55 });
   const sf = RG.furnSurfaces(c);
   // Tom: pelvis at plan (425, 358) on the mattress (h 34); the figure origin sits (hip knee-high) below; rises its last 0.35 hh in 4 f, hidden under the quilt
-  const rise = 0.35 * HH * (1 - ease(seg(u, 0, 4 / 30))), O = c.project([425, 358, 8 - rise]), k = O.s * HH;
+  const rise = 0.35 * HH * (1 - ease(seg(u, 0, 4 / 30))), O = c.project([PEL_X, 358, PEL_H - rise]), k = O.s * HH;
   const s = hide(Y).at(cl(u, 0, 5.9)), pose = s.pose;
   const blink = t >= 57.4 && t < 57.52 ? 1 : 0;
   pose.head = { yaw: -20 - Y, tilt: 0, nod: 0 };   // screen yaw -20: toward the cupboard, screen left (behind the camera)
