@@ -65,6 +65,26 @@ function draw28(t) {
 }
 
 // ================================================================================================ SHOT 29
+// fix1: stock mouth at talk 0 is a smile curve and the stock brows arch up, so Tom's drawn face is post-edited: the mouth path (stroke #6a2a38) becomes a flat
+// shut line with the ends dipping (a frown, control point above the ends); the two brows (stroke = brow colour, M..Q..) get the inner end raised, the outer lowered.
+const MOUTH_RE = /<path d="M([-\d.]+),([-\d.]+) Q([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+)" fill="none" stroke="#6a2a38"/g;
+const BROW_RE = /<path d="M([-\d.]+),([-\d.]+) Q([-\d.]+),([-\d.]+) ([-\d.]+),([-\d.]+)" fill="none" stroke="#6b4a2e"/g;
+const f1 = (v) => (+v).toFixed(1);
+function sadFace(svg) {
+  svg = svg.replace(MOUTH_RE, (m, ax, ay, cx, cy, bx, by) => {
+    const w = Math.abs(bx - ax), my = (+ay + +by) / 2;
+    return m.replace(/d="[^"]*"/, `d="M${f1(ax)},${f1(+ay + 0.07 * w)} Q${f1(cx)},${f1(my - 0.12 * w)} ${f1(bx)},${f1(+by + 0.07 * w)}"`);   // ends dip, middle up = a sad shut mouth
+  });
+  const br = [...svg.matchAll(BROW_RE)];
+  if (br.length !== 2) return svg;
+  const mid = br.reduce((a, m) => a + (+m[1] + +m[5]) / 2, 0) / 2;
+  let i = 0;
+  return svg.replace(BROW_RE, (m, ax, ay, cx, cy, bx, by) => {
+    const inA = Math.abs(ax - mid) < Math.abs(bx - mid), len = Math.hypot(bx - ax, by - ay);
+    const iy = (inA ? ay : by) - 0.2 * len, oy = (inA ? by : ay) + 0.1 * len, p = inA ? [ax, iy, bx, oy] : [ax, oy, bx, iy];
+    return m.replace(/d="[^"]*"/, `d="M${f1(p[0])},${f1(p[1])} Q${f1(cx)},${f1((p[1] + p[3]) / 2 - 0.03 * len)} ${f1(p[2])},${f1(p[3])}"`);
+  });
+}
 const TM = tom("tom"), TA = actor(TM, { dir: 1 });
 const SIT = TA.sit(4.2), SIT_AT = 0.45 + 1.2 + 0.4;   // the pose after the sit-down, held
 const STOOL_AT = [330, 150], YB = 30, YH = 22;          // screen body yaw (3/4 to the camera, faces screen-right), head screen yaw
@@ -85,7 +105,7 @@ function draw29(t, X) {
   X.face(R.head.x, R.head.y, 0.55 * k);
   const stool = RF.stool(c, { at: STOOL_AT, ...MORN });
   let s = LK.defs() + `<rect width="1080" height="1920" fill="#0c0a0c"/>` +
-    contrast(r.back + r.inside + r.leaf + r.front + stool + drawPerson(TM, pose, at) + winPool(c, t) + motes(c, t, [280, 400, 100, 210, 40, 150], 30, 5));
+    contrast(r.back + r.inside + r.leaf + r.front + stool + sadFace(drawPerson(TM, pose, at)) + winPool(c, t) + motes(c, t, [280, 400, 100, 210, 40, 150], 30, 5));
   return s + LK.grade() + LK.vignette() + LK.grain(29);
 }
 
