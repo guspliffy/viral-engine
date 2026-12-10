@@ -1,7 +1,25 @@
-// Rawhead and Bloody Bones: the cottage's HEARTH + FURNITURE (T-B2, 10 Dec 2026). WIP header, full USAGE is written at the end of the build.
-// Painterly folklore look (paper 4): hand-cut wobbling outlines, tone patches inside every shape, seeded grain strokes, swelling ink; every colour = LK.M key.
-// Units: plan cm (x east, y south, h up, origin = the room's inner NW corner on the floor); screen px 1080 x 1920; c = a camera with project([x, y, h]) -> {x, y, s, z}
-// (the Adze camera(): this file exports an identical copy as `camera`; B1's cam() works too when it has .project and .v.yaw, .C).
+// Rawhead and Bloody Bones: the cottage's HEARTH + DRESSER + BEAM HERBS + stool and rag rug (T-B2a, 10 Dec 2026). Chair, shawls, bed, quilt: T-B2b, own file.
+// Painterly folklore look (paper 4): hand-cut wobbling outlines, 2-3 tone patches inside every shape, seeded grain strokes, swelling ink; every colour = LK.M key.
+// Units: plan cm (x east 0-480, y south 0-400, h up, origin = the room's inner NW corner on the floor); screen px 1080 x 1920. Deterministic (hash seeds, no Math.random).
+// A camera `c` = anything with project([x, y, h]) -> {x, y, s, z} and v.yaw / C (B1's RS.cam() works; this file's `camera(view)` is an identical copy).
+//
+// ============================== USAGE (every export) ==============================
+// import * as RF from "./legend-rawhead-furniture.mjs";   PER FRAME: RF.resetIds(); then append in this order, all after RS room().back and before people:
+//   RF.rug(c, st) -> RF.dresser(c, st) -> RF.hearth(c, t, st) -> RF.stool(c, st) -> RF.beamHerbs(c, t, st)     (each returns an SVG string; the caller sorts them against people)
+// st (all optional): { amb .12 (.14 hearth), lit 1, reach 260 (200 for dresser + herbs: light fall-off cm), light FIRE_AT, fire 1 (hearth only: 0..1 flame level; 0 = cold ash),
+//   frontT .3 + .1 fire (hearth: tone 0..1 of faces looking into the room), mantelT frontT + .08, at [x, y] (stool only) }.   t = seconds (flame flicker, herb sway).
+// hearth(c, t = 0, st)   E wall. Stone breast x 430..480, y 120..300, h 0..225 (soot cloud round the opening), opening y 150..260, h 0..100 (soot back + cheeks + ceiling, fire glow),
+//   slab x 395..480, y 140..280, h 6; oak lintel h 100..114; mantel x 418..434, h 126..132 with 2 Staffordshire dogs (white + rust, face each other), tinder box (421..431, 188..206),
+//   spill jar (426, 232); crane (post y 153, arm to the pot) + chain + black pot O30 at (458, 205, h 25..55); kettle on the slab (420, 250); bellows on a nail (430, 135, 90);
+//   hob seat x 400..430, y 262..300, h 42 + the cat's rag + dent on top. fire(): ash bed, 2 logs, glow, tongues at FIRE_AT, a small front flame over the pot. NOT drawn: brass candlestick (B3).
+// dresser(c, st)  W wall x 0..45, y 150..280. Base h 0..85 (2 panelled doors, 2 brass knobs), top board 85..90 (overhang 3), open rack x 0..25 h 90..200: shelf boards h 116 / 143 / 169
+//   (+3 thick), cap 197..201; 3 rails x 5 plates (O23, leaning 10 deg, plateW + plateB rim), 6 mugs on hooks under the top shelf, the white crocheted mat at JUG_AT.
+//   The bay under the lowest shelf (h 90..116) is open for B3's jug.
+// beamHerbs(c, t = 0, st)  3 herb bundles hung from the summer beam underside (y 200, h 193) at x 112 / 128 / 200 (the third lavender-tinged) + the ham bag at x 160 (cord 18 cm, bag about h 138..175).
+//   Each swings <= 1.6 deg about its hang point (t seconds).
+// stool(c, st)  three-legged stool at STOOL {x 440, y 295, h 31, r 14}.   rug(c, st)  oval rag rug at (360, 292.5), 120 x 45.   (BED = {x 300..470, y 318..398 ...} constants are for T-B2b.)
+// Constants: FIRE_AT [458, 205, 20] (the fire's tongue base, B4's light source), JUG_AT [24, 215, 90], HEARTH {...}, DRESSER {...}, BED, STOOL.
+// Kit exports: camera(view), resetIds(), grain(count, alpha, k) detail kind. Internal kit (not exported): shape, mkFace, boxAt, drawFaces, frame, board, stones, planks, part, stk.
 import { makeLook, BASE_SRC, INK } from "./folklore/look.mjs";
 import { fire as fireTongues } from "./folklore/sets.mjs";
 import { surface } from "./contacts.mjs";
