@@ -101,7 +101,7 @@ function shot23a(t, x) {
   const flames = [FIRE];
   let pool = pools(LK, c, t, flames);
   if (cd.flame) pool += pools(LK, { project: () => ({ x: cd.flame[0], y: cd.flame[1], s: g.k / CMG }) }, t, [{ light: "candleGran", plan: [0, 0, 0], r: 85, core: 28 }]);
-  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${pool}${g.svg}${cd.svg}${r.front}${finish(t, 23)}`;
+  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${pool}${r.front}${g.svg}${cd.svg}${finish(t, 23)}`;
 }
 
 // ---------------------------------------------------------------- shot 23b: the ankle crop
@@ -148,7 +148,7 @@ function shot24a(t, x) {
   const cd = candle(g, t, "c24", -3 + 2 * Math.sin(2 * Math.PI * 0.7 * t));
   let pool = pools(LK, c, t, [FIRE]);
   if (cd.flame) pool += pools(LK, { project: () => ({ x: cd.flame[0], y: cd.flame[1], s: g.k / CMG }) }, t, [{ light: "candleGran", plan: [0, 0, 0], r: 85, core: 28 }]);
-  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${pool}${g.svg}${cd.svg}${r.front}${finish(t, 24)}`;
+  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${pool}${r.front}${g.svg}${cd.svg}${finish(t, 24)}`;
 }
 
 const draw23 = (t, x) => (t < T23B ? shot23a(t, x) : shot23b(t, x));
