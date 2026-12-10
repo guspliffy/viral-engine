@@ -1,0 +1,256 @@
+// Folklore stock: identity LAYERS drawn over a stock person (from Rawhead and Bloody Bones, 10 Dec 2026; Fable DESIGN + FABLE-CHECK 10 / 13 there).
+// The stock body files stay untouched: a layer re-runs the figure's solve for geometry (its log entries are cut off again) and draws on top.
+//   import { drawLayered, headInBed, LAYERS } from "./folklore/stock/layers.mjs";
+//   const p = preset("boy-nightshirt");               // presets.mjs sets p.layers; or by hand: p.layers = ["toes", "freckles6"]
+//   resetIds();                                       // once per frame
+//   svg += drawLayered(p, pose, { x, y, k, yaw, on: "floor" });   // = drawStock + the layers (same signature, same logs); no layers = drawStock
+//   svg += headInBed(t, { person: p, x, y, k, dir, door }); // a head on the pillow under a quilt (no body, no arms)
+// Layers (all need k >= 70 unless named):
+//   freckles6         child/any: 6 freckles per cheek over the blush (4 px at k 150), k >= 100, front + 3/4 only.
+//   spikes            any (made for child hair "spiky"): 5 hair spikes breaking the crown by 0.085 hh, seeded lean.
+//   nightshirtClosed  child garment nightshirt: the skirt repainted closed (no flap lines), 3 fold lines in topS, trim in c.accent (6 px) at neck,
+//                     cuffs and hem, a 0.33 hh neck slit (front views); arms masked so nothing crosses a sleeve.
+//   toes              any bare-footed person (shoe = skin): 4 toe ticks 0.05 hh + a heel curve in skinS, only at k >= 150.
+//   wool              elder garment robe: the shawl knitted (5 rows of leaf-V stitches 0.10 hh, a lit and a shade patch, fringe of 14 strokes).
+// headInBed(t, st): the person's head rolled 75 deg on a pillow, the quilt collar rising from the chin to the nose line in fear.
+//   st: person (required), x, y = head centre px, k (150), dir +1 | -1 (chin to screen left / right), door +1 | -1 (turns toward screen down / up),
+//   turn (deg <= 25), turnAt (0.3 s), turnDur (0.6), rise (1.6 s), riseDur (0.5), look, quilt { a, b, c, shade, ink }, cover (false = edge +
+//   knuckles only), expr, breath (0.006 hh). The person's freckles6 / spikes layers are drawn on the head too.
+// Deterministic: seeded, no Math.random, no wall clock.
+import { drawStock } from "./stock.mjs";
+import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
+  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly } from "./draw.mjs";
+import { logHead } from "../../limbs.mjs";
+import { tubeOutline } from "../../folklimbs.mjs";
+
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const seg = (t, a, d) => ease((t - a) / d);
+const hash = (i, s = 0) => { const v = Math.sin((i + 1) * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
+
+const SHAWL = { W: 0.74, D: 0.44, W2: 0.8, D2: 0.5, bot: 0.59, front: 0.8, back: 0.64, capLen: 0.62 };   // = elder.mjs SHAWL
+const inPoly = (p, q) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > p[1]) !== (q[j][1] > p[1]) && p[0] < ((q[j][0] - q[i][0]) * (p[1] - q[i][1])) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
+const lowEdge = (q, x) => { let y = null; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; if ((a[0] - x) * (b[0] - x) <= 0 && a[0] !== b[0]) { const yy = a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); if (y == null || yy > y) y = yy; } } return y; };
+
+// run the figure's solve again for geometry only; its log entries are cut off
+function geometry(person, pose0, at) {
+  const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1));
+  const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined }, pose = def.pose ? def.pose(pose0, at2) : pose0;
+  const R = person.fig.solve(pose, at2);
+  names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
+  return { R, k: at2.k, pose };
+}
+function toeTicks(person, G, c) {
+  const { R, k } = G; let s = "";
+  if (k < 150) return s;
+  for (const S of ["L", "R"]) {
+    const foot = R.parts.find((p) => p.name === "foot" + S), to = R.P["toe" + S], ba = R.P["ball" + S], he = R.P["heel" + S];
+    if (!foot || !to || !ba || !he) continue;
+    let fx = to[0] - ba[0], fy = to[1] - ba[1]; const fl = Math.hypot(fx, fy);
+    if (fl < 0.05 * k) { fx = Math.cos(((R.Y ?? 0) - 90) * D2R) * 0 + 1; fy = 0; } else { fx /= fl; fy /= fl; }
+    const nx = -fy, ny = fx, near = foot.outline.filter((q) => Math.hypot(q[0] - to[0], q[1] - to[1]) < 0.2 * k);
+    let lo = -0.04 * k, hi = 0.04 * k;
+    if (near.length > 2) { const pr = near.map((q) => (q[0] - to[0]) * nx + (q[1] - to[1]) * ny); lo = Math.min(...pr); hi = Math.max(...pr); }
+    const w = hi - lo, L = 0.05 * k;
+    for (let i = 0; i < 4; i++) {
+      const u = lo + w * (0.14 + 0.24 * i), bx = to[0] + nx * u - fx * 0.012 * k, by = to[1] + ny * u - fy * 0.012 * k;
+      s += line([[bx, by], [bx - fx * L, by - fy * L]], c.skinS, lineW(k) * 1.1);
+    }
+    const hb = [he[0] + fx * 0.03 * k, he[1] - 0.05 * k];
+    s += line([[hb[0] + fx * 0.02 * k, hb[1] - 0.09 * k], [hb[0] - fx * 0.05 * k, hb[1]], [hb[0] - fx * 0.03 * k, hb[1] + 0.07 * k]], c.skinS, lineW(k) * 1.2, { smooth: true });
+  }
+  return s;
+}
+function wool(person, G, c) {
+  const { R, k, pose } = G, P = person.fig.P;
+  if (k < 70 || person.kind !== "elder" || person.id.garment !== "robe") return "";
+  const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), g = SHAWL;
+  const X = (W, D, th) => W * Math.sin(th) * cY + D * Math.cos(th) * sY;
+  const dF = g.bot + (g.front - g.bot) * clamp((cY + 0.5) / 0.5), dB = g.bot + (g.back - g.bot) * clamp((0.5 - cY) / 0.5), pts = [];
+  for (let i = 0; i < 24; i++) {
+    const th = (i / 24) * 2 * Math.PI, cc = Math.cos(th), dd = g.bot + (cc > 0 ? dF - g.bot : dB - g.bot) * cc * cc;
+    pts.push(B.at(-0.05, X(0.19, 0.17, th)), B.at(0.13, X(g.W, g.D, th)), B.at(dd, X(g.W2, g.D2, th)));
+  }
+  const hl = hull(pts), cid = uid("wl"), mid = uid("wm"), front = Math.abs(sY) < 0.3, aw = P.armW * k;
+  // mask: the near arms below the cape's own cap (stock draws the cape over the arm root, capLen) so stitches never cross a sleeve
+  let hole = "";
+  for (const S of ["L", "R"]) {
+    const arm = R.parts.find((p) => p.name === "arm" + S);
+    if (!arm || (!front && R.far(arm))) continue;
+    const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), m = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, u = [(el[0] - sh[0]) / m, (el[1] - sh[1]) / m];
+    const a = [sh[0] + u[0] * g.capLen * k, sh[1] + u[1] * g.capLen * k];
+    hole += `<path d="${smoothD(tubeOutline([a, el, wr], [aw * 1.4, aw * 1.3, aw * 1.1]), true, 0.2)}" fill="#000"/>`;
+  }
+  const mask = `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><rect x="-5000" y="-5000" width="20000" height="20000" fill="#fff"/>${hole}</mask>`;
+  // soft knitted wool (FABLE-CHECK 10): 5 rows of V / leaf stitches 0.10 hh, one light patch on the lit shoulder, one shade patch, a fringe of 14 strokes
+  const col = c.shawlS ?? shadeOf(c.shawl), lw = Math.max(1.4, 0.03 * k), v = 0.10 * k;
+  const dMax = dF - 0.06, d0 = 0.22, dRow = (dMax - d0) / 4, sx = 0.17;
+  const blob = (d, o, rx, ry, rot, fill, op) => { const q = B.at(d, o); return `<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(rx * k)}" ry="${n(ry * k)}" transform="rotate(${rot} ${n(q[0])} ${n(q[1])})" fill="${fill}" opacity="${op}"/>`; };
+  let st = "";
+  for (let r = 0; r < 5; r++) {
+    const d = d0 + r * dRow;
+    for (let o = -1.0 + (r % 2) * sx / 2; o <= 1.0; o += sx) {
+      const p = B.at(d, o);
+      if (!inPoly([p[0], p[1]], hl) || !inPoly([p[0] - v * 0.6, p[1] - v * 0.5], hl) || !inPoly([p[0] + v * 0.6, p[1] + v * 0.5], hl)) continue;
+      // a leaf-V: two curved strokes meeting at the bottom point, 0.10 hh wide and tall
+      st += `M${n(p[0] - v * 0.42)},${n(p[1] - v * 0.5)} Q${n(p[0] - v * 0.3)},${n(p[1] + v * 0.1)} ${n(p[0])},${n(p[1] + v * 0.5)} Q${n(p[0] + v * 0.3)},${n(p[1] + v * 0.1)} ${n(p[0] + v * 0.42)},${n(p[1] - v * 0.5)} `;
+    }
+  }
+  const lit = blob(0.3, -0.5, 0.3, 0.13, -12, "#b4b0a8", 0.9), shade = blob(0.52, 0.5, 0.34, 0.14, 10, col, 0.5);
+  let out = `${mask}<clipPath id="${cid}"><path d="${pathD(hl)}"/></clipPath><g mask="url(#${mid})"><g clip-path="url(#${cid})">${lit}${shade}<path d="${st}" fill="none" stroke="${col}" stroke-width="${n(lw)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  // fringe: 14 strokes 0.12 hh long, 6 px wide (thinner at small k), on the lower edge of the hull
+  const xs = hl.map((q) => q[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), fw = clamp(0.04 * k, 2.5, 6);
+  let fr = "";
+  for (let i = 0; i < 14; i++) {
+    const x = lerp(x0 + 0.04 * (x1 - x0), x1 - 0.04 * (x1 - x0), i / 13), y = lowEdge(hl, x);
+    if (y == null) continue;
+    const L = 0.12 * k * (0.9 + 0.2 * hash(i, 3)), lean = (hash(i, 7) - 0.5) * 0.03 * k;
+    fr += `M${n(x)},${n(y - 0.02 * k)} Q${n(x + lean * 0.5)},${n(y + L * 0.5)} ${n(x + lean)},${n(y + L)} `;
+  }
+  out += `<path d="${fr}" fill="none" stroke="${INK}" stroke-width="${n(fw + 2.2)}" stroke-linecap="round"/><path d="${fr}" fill="none" stroke="${c.shawl}" stroke-width="${n(fw)}" stroke-linecap="round"/><path d="${fr}" fill="none" stroke="${col}" stroke-width="${n(Math.max(0.8, fw * 0.18))}" stroke-linecap="round" opacity="0.7"/></g>`;
+  return out;
+}
+// Tom's identity layer (FABLE-CHECK 13): freckles over the blush (6 per cheek, 4 px at k 150), 5 hair spikes breaking the crown by 0.08 hh,
+// and the CLOSED nightshirt: the stock skirt polygon is repainted (hides the two flap lines), arms masked out, then 3 fold lines #cfc3a8,
+// one 0.33 hh neck slit (6 cm of a 18 cm head), trim #6f8fb0 6 px at neck, cuffs and hem.
+const FRECK = [[0.17, 0.06], [0.24, 0.05], [0.30, 0.08], [0.20, 0.11], [0.27, 0.13], [0.33, 0.12]];
+function freckles(F, k, nodY = 0) {
+  let s = "";
+  const fx = (x) => F.fcx + x * F.cf;
+  for (const side of [-1, 1]) {
+    if (side !== F.f && F.as > 0.6) continue;
+    for (const [dx, dy] of FRECK) s += ellipse(F.p(fx(side * dx), dy + nodY), Math.max(1.2, 4 / 2 * k / 150), Math.max(1.2, 4 / 2 * k / 150), "#c98a6a");
+  }
+  return s;
+}
+function spikes(F, c, k) {
+  const vol = 1.1, rx = F.rx * vol, ry = 1.05 * F.ry * vol, H = 0.085, hw = 0.06;
+  let s = "";
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i - 2) * 0.4, cx = Math.cos(a), sn = Math.sin(a), base = [rx * cx, ry * sn], nrm = [cx / rx, sn / ry], nl = Math.hypot(...nrm), u = [nrm[0] / nl, nrm[1] / nl], t = [-u[1], u[0]];
+    const lean = (i - 2) * 0.03 + (hash(i, 5) - 0.5) * 0.04, tip = [base[0] + u[0] * H + t[0] * lean, base[1] + u[1] * H + t[1] * lean];
+    const b0 = [base[0] - t[0] * hw - u[0] * 0.035, base[1] - t[1] * hw - u[1] * 0.035], b1 = [base[0] + t[0] * hw - u[0] * 0.035, base[1] + t[1] * hw - u[1] * 0.035];
+    const tri = toScreen(F, [b0, tip, b1]);
+    s += `<path d="${pathD(tri)}" fill="${c.hair}" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.026 * k))}" stroke-linejoin="round"/>`;
+  }
+  // cover the cap outline between the spike bases with the hair colour, so each spike grows out of the hair
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i - 2) * 0.4, base = [rx * Math.cos(a), ry * Math.sin(a)];
+    s += ellipse(F.p(base[0], base[1] + 0.02), Math.max(1.5, 0.045 * k), Math.max(1.5, 0.03 * k), c.hair);
+  }
+  return s;
+}
+const headOf = (person, G) => headFrame(G.R, G.k, person.def.heads[person.id.head]);
+function frecklesLayer(person, G) {
+  const { k, pose } = G; if (k < 100) return "";
+  const F = headOf(person, G), ex = exprOf(pose);
+  return F.back ? "" : freckles(F, k, clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (ex.up ?? 0) * 0.06);
+}
+function spikesLayer(person, G, c) { return G.k < 70 ? "" : spikes(headOf(person, G), c, G.k); }
+function nightshirtClosed(person, G, c) {
+  const { R, k, pose } = G, P = person.fig.P, id = person.id;
+  if (k < 70 || person.kind !== "child" || id.garment !== "nightshirt") return "";
+  let out = "";
+  const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3, aw = P.armW * k, tw = clamp(0.05 * k, 3, 6);
+  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: pose.cloth });
+  let hole = "", cuffs = "";
+  for (const S of ["L", "R"]) {
+    const arm = R.parts.find((q) => q.name === "arm" + S);
+    if (!arm || (!front && R.far(arm))) continue;
+    const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), m = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / m, (wr[1] - el[1]) / m];
+    hole += `<path d="${smoothD(tubeOutline([sh, el, wr, [wr[0] + u[0] * 0.2 * k, wr[1] + u[1] * 0.2 * k]], [aw * 1.5, aw * 1.3, aw * 1.15, aw * 1.5]), true, 0.2)}" fill="#000"/>`;
+    // cuff: a band across the forearm just before the hand
+    const cp = [wr[0] - u[0] * 0.04 * k, wr[1] - u[1] * 0.04 * k], nx = [-u[1], u[0]], hw = aw * 0.62;
+    cuffs += line([[cp[0] - nx[0] * hw, cp[1] - nx[1] * hw], [cp[0] + nx[0] * hw, cp[1] + nx[1] * hw]], INK, tw + 2.2) + line([[cp[0] - nx[0] * hw, cp[1] - nx[1] * hw], [cp[0] + nx[0] * hw, cp[1] + nx[1] * hw]], c.accent, tw);
+  }
+  const mid = uid("nm");
+  out += `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><rect x="-5000" y="-5000" width="20000" height="20000" fill="#fff"/>${hole}</mask><g mask="url(#${mid})">`;
+  out += poly(pts, c.top, c.topS, k, { tension: 0.25, band: 0.3 });
+  // 3 fold lines from the chest to just above the hem (the stock lines 0.35 / 0.65 are painted over)
+  const lo = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  for (const [u, sw] of [[0.22, -0.012], [0.5, 0.01], [0.78, -0.008]]) {
+    const a = lo(pts[1], pts[9], u), b = lo(pts[4], pts[6], u < 0.5 ? 0.12 : u > 0.6 ? 0.88 : 0.5), a2 = lo(a, b, 0.1), b2 = lo(a, b, 0.86), m2 = lo(a, b, 0.5);
+    out += line([a2, [m2[0] + sw * k, m2[1]], b2], c.topS, Math.max(1.3, 0.022 * k), { smooth: true });
+  }
+  // hem trim, a little above the hem edge
+  const hem = [pts[3], pts[4], pts[5], pts[6], pts[7]].map((q) => [q[0], q[1] - tw * 0.8]);
+  out += line(hem, c.accent, tw, { smooth: true });
+  out += `</g>` + cuffs;
+  // neck: the round trim at 6 px and the short slit (front views)
+  const nk = [B.at(-0.02, -B.wid(0.19, 0.16)), B.at(0.07, 0), B.at(-0.02, B.wid(0.19, 0.16))];
+  out += line(nk, INK, tw + 2.2, { smooth: true }) + line(nk, c.accent, tw, { smooth: true });
+  if (cY > 0.25) {
+    const f0 = B.at(0.07, sY * 0.12), f1 = B.at(0.07 + 0.33, sY * 0.12);
+    out += line([f0, f1], INK, Math.max(2, 0.03 * k)) + line([f0, f1], c.topS, Math.max(1, 0.012 * k));
+  }
+  return out;
+}
+function colours(person, map = {}) {
+  const C = (v) => (v == null ? null : v[0] === "#" ? v : map[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
+  for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
+  return c;
+}
+// the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool)
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool"];
+// person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
+export function drawLayered(person, pose = {}, at = {}, o = {}) {
+  const want = LAYER_ORDER.filter((name) => person.layers?.includes(name));
+  if (!want.length || (at.k ?? 100) < 70) return drawStock(person, pose, at, o);
+  const G = geometry(person, pose, at), c = colours(person, o.map);
+  const layer = want.map((name) => LAYERS[name](person, G, c)).join("");
+  return drawStock(person, pose, at, { ...o, over: (o.over ?? "") + layer });
+}
+
+// ------------------------------------------------------------------------------------------------ a head on the pillow (any stock person)
+const QUILT = { a: "#A8543C", b: "#C8A060", c: "#5E7A6A", shade: "#8E4632", ink: "#4A2C30" };
+export function headInBed(t, st = {}) {
+  if (!st.person) throw new Error("headInBed: st.person (a makeStock / preset person) is required");
+  const T = st.person, LY = T.layers ?? [], k = st.k ?? 150, dir = st.dir ?? 1, door = st.door ?? 1, q = { ...QUILT, ...(st.quilt ?? {}) };
+  const turn = Math.min(25, st.turn ?? 25), tA = st.turnAt ?? 0.3, tD = st.turnDur ?? 0.6, rise = st.rise ?? 1.6, rD = st.riseDur ?? 0.5;
+  const yawU = seg(t, tA, tD), riseU = seg(t, rise, rD), fearU = seg(t, rise + 0.1, 0.15), cupU = seg(t, rise, rD);
+  const lookEnd = st.look ?? door, look = lerp(0.6 * door * yawU, lookEnd, cupU);
+  const blink = fearU > 0 ? 0 : [2.5, 3.9].some((b) => t >= b && t < b + 0.12) ? 1 : 0;
+  const e = st.expr ?? (fearU > 0.5 ? { state: "fear", look, blink } : { state: "calm", look, blink });
+  const yaw = door * turn * yawU, breath = (st.breath ?? 0.006) * Math.sin(t * 2 * Math.PI / 3.6) * k;
+  const pose = { expr: e }, c = colours(T), def = T.def, id = T.id, sp = def.faceSpec(id);
+  const R = { head: { x: (st.x ?? 540), y: (st.y ?? 960) + breath, yaw, tilt: 75 * dir, nod: 0 } };
+  const F = headFrame(R, k, def.heads[id.head]), ex = exprOf(pose), ctx = { k, id, pose, e: ex, owner: T.owner, c };
+  const hair = def.hair(F, c, ctx), P = T.fig.P;
+  // neck stub toward the body (local +y), hidden under the quilt
+  const nw = 0.5 * P.neckW * k, a = F.p(0, 0.3), b = F.p(0, 0.95);
+  const ax = [b[0] - a[0], b[1] - a[1]], al = Math.hypot(...ax), nr = [-ax[1] / al, ax[0] / al];
+  let s = `<path d="${pathD([[a[0] + nr[0] * nw, a[1] + nr[1] * nw], [b[0] + nr[0] * nw * 1.1, b[1] + nr[1] * nw * 1.1], [b[0] - nr[0] * nw * 1.1, b[1] - nr[1] * nw * 1.1], [a[0] - nr[0] * nw, a[1] - nr[1] * nw]])}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+  const hs = toScreen(F, headLocal(F)), hd = smoothD(hs, true, 0.35);
+  logHead({ owner: T.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: def.heads[id.head].w * k, jaw: F.p(0, F.chin * F.ry), neckTop: a, neckBase: b, k: 1, view: "front" });
+  s += shape(hd, hs, c.skin, null, k) + earSvg(F, c, sp.earFrom ?? 0.3);
+  if (hair.cap) { const cl = uid("h"); s += `<clipPath id="${cl}"><path d="${hd}"/></clipPath><path d="${smoothD(toScreen(F, hair.cap), true, 0.3)}" transform="translate(0,${n(0.06 * k)})" fill="${c.skinS}" clip-path="url(#${cl})"/>`; }
+  const fb = faceSvg(F, sp, { brow: c.brow ?? c.hair, mouth: c.mouth }, ex);
+  s += fb.svg + (def.face(F, c, fb, ctx) ?? "") + (LY.includes("freckles6") ? freckles(F, k, fb.nodY ?? 0) : "");
+  if (hair.cap) { const sc = toScreen(F, hair.cap); s += shape(smoothD(sc, true, 0.3), sc, c[hair.fill ?? "hair"], c[hair.shade ?? "hairS"], k, { band: 0.3 }); }
+  s += (hair.front ?? "") + (LY.includes("spikes") ? spikes(F, c, k) : "");
+  // the quilt collar: edge at local y e0 -> e1 (nose line = 0.1 hh under the eye centres), in the head's rolled frame
+  const eyeY = fb.ey, e0 = 0.62, e1 = eyeY + 0.1, ey = lerp(e0, e1, riseU), fx = 0;   // collar centred on the head (not the yaw-shifted face centre)
+  const edge = [[-1.0, 0.1], [-0.68, 0.06], [-0.3, 0.015], [0.1, -0.01], [0.5, 0.015], [0.85, 0.06], [1.0, 0.1]].map(([x, dy]) => [fx + x, ey + dy]);
+  const wrap = st.cover === false ? [] : [[fx + 1.0, 1.1], [fx + 0.75, 1.4], [fx - 0.75, 1.4], [fx - 1.0, 1.1]];
+  if (st.cover !== false) {
+    const body = [...edge, ...wrap], sc = toScreen(F, body), d = smoothD(sc, true, 0.18), cid = uid("qc");
+    s += `<path d="${d}" fill="none" stroke="${q.ink}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/><path d="${d}" fill="${q.a}"/><clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">`;
+    const cols = [q.a, q.b, q.c], P0 = 0.42;
+    for (let i = -3; i < 3; i++) for (let j = -1; j < 4; j++) {
+      const x0 = fx + (i + 0.5) * P0, y0 = ey - 0.2 + j * P0, v = (i * 7 + j * 3 + 21) % 3, p4 = toScreen(F, [[x0, y0], [x0 + P0, y0], [x0 + P0, y0 + P0], [x0, y0 + P0]]);
+      if (v) s += `<path d="${pathD(p4)}" fill="${cols[v]}"/>`;
+      s += `<path d="${pathD(p4)}" fill="none" stroke="${q.shade}" stroke-width="${n(Math.max(1, 0.014 * k))}"/>`;
+    }
+    s += `<path d="${pathD(toScreen(F, [[fx - 1.0, ey + 0.4], [fx + 1.0, ey + 0.4], [fx + 1.0, 3], [fx - 1.0, 3]]))}" fill="${q.shade}" opacity="0.22"/></g>`;
+    s += line(toScreen(F, edge.slice(1, -1)), q.shade, Math.max(1.5, 0.03 * k), { smooth: true });   // a darker rolled hem
+  }
+  // two knuckle bumps under the cloth, riding the edge (no arms): rounded, a crease between
+  for (const sd of [-1, 1]) {
+    const cx = fx + sd * 0.42, cy = ey + 0.05, bump = toScreen(F, [[cx - 0.17, cy + 0.06], [cx - 0.15, cy - 0.04], [cx - 0.05, cy - 0.1], [cx + 0.07, cy - 0.1], [cx + 0.16, cy - 0.04], [cx + 0.18, cy + 0.06]]);
+    const bd = smoothD(bump, true, 0.4);
+    s += `<path d="${bd}" fill="none" stroke="${q.ink}" stroke-width="${n(2 * inkW(k) * 0.8)}" stroke-linejoin="round"/><path d="${bd}" fill="${q.a}"/>`;
+    s += line(toScreen(F, [[cx - 0.04, cy - 0.08], [cx - 0.03, cy + 0.04]]), q.shade, lineW(k)) + line(toScreen(F, [[cx + 0.07, cy - 0.07], [cx + 0.07, cy + 0.04]]), q.shade, lineW(k));
+    s += line(toScreen(F, [[cx - 0.14, cy + 0.06], [cx + 0.17, cy + 0.06]]), q.shade, Math.max(1, 0.02 * k));
+  }
+  return s;
+}
