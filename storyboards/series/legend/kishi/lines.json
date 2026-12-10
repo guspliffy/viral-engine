@@ -1,0 +1,189 @@
+{
+ "_about": "Kishi (folklore, recipe A, all code), lines v2 (swipe review 1 applied: cut L11, L13, L14, L28; stake in L08) for STORY.md, 10 Dec 2026. Hook H1, ending E1 (starred, picks pending). Speakers: N narrator, K the Kishi (sweet young man; the last line from the hyena mouth in the same voice), W the young woman (~18), S her little sister (~8), G grandmother.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "K": {
+   "ref": "engine/voice/targets/gunslinger-ref.wav",
+   "style": "smooth, warm, charming young man, smiling as he speaks; never sinister"
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a young woman of eighteen, warm, a little proud, brave at the end"
+  },
+  "S": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of eight, clear and serious, not cute"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old grandmother, low and calm, then dead serious"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "The Kishi has the kindest smile in the village.",
+   "warm, almost admiring; the turn comes in the next line"
+  ],
+  [
+   "L02",
+   "N",
+   "Never ask him to turn around.",
+   "low, certain; a warning; 'never' lands"
+  ],
+  [
+   "L03",
+   "N",
+   "A girl fell in love with him.",
+   "light"
+  ],
+  [
+   "L04",
+   "N",
+   "Her little sister didn't.",
+   "dry, short"
+  ],
+  [
+   "L05",
+   "N",
+   "The first night, he brought honey.",
+   "storyteller"
+  ],
+  [
+   "L06",
+   "K",
+   "Goodnight.",
+   "soft, smiling, a little too slow"
+  ],
+  [
+   "L07",
+   "N",
+   "And he left walking backwards. Smiling. All the way into the dark.",
+   "slower on the last words"
+  ],
+  [
+   "L08",
+   "N",
+   "In Angola, they say a Kishi wants one thing: a girl who will walk home with him. None of them came back.",
+   "matter of fact; the last sentence low and slow"
+  ],
+  [
+   "L09",
+   "N",
+   "The second night, he sat with his back against the wall.",
+   "storyteller"
+  ],
+  [
+   "L10",
+   "N",
+   "There was no wind. But his hair kept moving.",
+   "quieter on the second sentence"
+  ],
+  [
+   "L12",
+   "S",
+   "Grandma. His hair has eyes.",
+   "a whisper, serious"
+  ],
+  [
+   "L15",
+   "G",
+   "Then he has two faces. And the one at the back is hungry.",
+   "dead serious, slow"
+  ],
+  [
+   "L16",
+   "N",
+   "The third night, he asked her to walk home with him.",
+   "faster, the stakes"
+  ],
+  [
+   "L17",
+   "K",
+   "Come with me. It isn't far.",
+   "warm, inviting"
+  ],
+  [
+   "L18",
+   "N",
+   "Her little sister squeezed her hand.",
+   "low"
+  ],
+  [
+   "L19",
+   "W",
+   "You walk first. I'll follow.",
+   "light, testing"
+  ],
+  [
+   "L20",
+   "N",
+   "He smiled. He didn't move.",
+   "slow"
+  ],
+  [
+   "L21",
+   "N",
+   "So she snapped her beads, and they rolled behind him.",
+   "quick"
+  ],
+  [
+   "L22",
+   "W",
+   "Oh. My beads. Could you turn around?",
+   "sweet, a trap"
+  ],
+  [
+   "L23",
+   "N",
+   "He didn't turn around. He didn't have to.",
+   "the second sentence drops"
+  ],
+  [
+   "L24",
+   "N",
+   "The back of his head laughed.",
+   "close, almost a whisper; then the laugh SFX"
+  ],
+  [
+   "L25",
+   "N",
+   "She ran. Her sister ran. The jaws caught her wrap, and she let it go.",
+   "fast, breathless"
+  ],
+  [
+   "L26",
+   "N",
+   "Grandma barred the door.",
+   "short, hard"
+  ],
+  [
+   "L27",
+   "K",
+   "Open the door. I only want to say goodnight.",
+   "sweet, through the wood, never angry"
+  ],
+  [
+   "L28",
+   "N",
+   "Her hand went to the bar. Grandma caught it.",
+   "quiet, slow; dread"
+  ],
+  [
+   "L29",
+   "N",
+   "So, for the first time, he turned his back on them.",
+   "slow"
+  ],
+  [
+   "L30",
+   "K",
+   "Goodnight.",
+   "the same soft voice as L06, now from the hyena mouth; a smile in it"
+  ]
+ ]
+}

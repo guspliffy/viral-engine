@@ -159,6 +159,7 @@ export function exprOf(pose = {}) {
   return { state, fear, scream, stern: state === "stern", talk: e.talk ?? pose.talk ?? (state === "talk" ? 0.5 : 0), look: e.look ?? pose.look ?? 0,
     up: e.up ?? (state === "lookUp" ? 1 : 0), blink: scream ? 0 : (e.blink ?? pose.blink ?? 0) };
 }
+// col = { brow, mouth, nose (default #c48a74), blush (default #f08a96 at 45 %; a given key draws at 40 %) } (Kishi DESIGN 3.1: dark skins)
 // the face block (DESIGN 1 + 3.6): eyes, brows, nose, mouth, blush, ear; returns { svg, pts } (pts = feature points for extras)
 export function faceSvg(F, sp, col, e) {
   const k = F.k, s = F.s, as = F.as, f = F.f, up = e.up, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - up * 0.06, sq = up ? 0.9 : 1;
@@ -181,10 +182,10 @@ export function faceSvg(F, sp, col, e) {
   if (k >= 70 && Math.abs(F.yaw) <= 60) {
     const nx = fx(0.02 * f) + s * 0.04, w = 0.035 * (1 + 0.8 * as);
     const a = F.p(nx, 0.06 + nodY), b = F.p(nx + f * w, 0.15 + nodY), c2 = F.p(nx - f * 0.01, 0.17 + nodY);
-    svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(b[0])},${n(b[1] - 0.03 * k)} ${n(b[0])},${n(b[1])} Q${n(b[0])},${n(c2[1])} ${n(c2[0])},${n(c2[1])}" fill="none" stroke="#c48a74" stroke-width="${n(lineW(k) * 1.3)}" stroke-linecap="round"/>`;
+    svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(b[0])},${n(b[1] - 0.03 * k)} ${n(b[0])},${n(b[1])} Q${n(b[0])},${n(c2[1])} ${n(c2[0])},${n(c2[1])}" fill="none" stroke="${col.nose ?? "#c48a74"}" stroke-width="${n(lineW(k) * 1.3)}" stroke-linecap="round"/>`;
   }
   // blush
-  if (sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; const c = F.p(fx(side * 0.25), 0.14 + nodY); svg += ellipse(c, 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
+  if (sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; const c = F.p(fx(side * 0.25), 0.14 + nodY); svg += ellipse(c, 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, col.blush ?? "#f08a96", { op: col.blush ? 0.4 : 0.45 }); }
   // mouth
   const mw = 0.08 * (1 - 0.35 * as), mc = F.p(fx(0) + s * 0.03, my);
   if (e.scream) svg += ellipse(mc, 0.08 * k * (1 - 0.3 * as), 0.13 * k, "#5a1f30") + ellipse([mc[0], mc[1] + 0.07 * k], 0.045 * k, 0.03 * k, "#b8505e");
