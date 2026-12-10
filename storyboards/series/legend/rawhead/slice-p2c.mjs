@@ -133,7 +133,7 @@ function nailTips(c, crack, a, swing) {
 }
 function fogBreath(c, t, crack, swing) {   // fix1: a breath out of the gap with each opening (two), drifting into the room
   const cyc = (t - T_16) / 0.915, p = cyc - Math.floor(cyc), a = Math.sin(Math.PI * p) * ease((t - 52.6) / 0.35); if (a <= 0.02) return "";
-  const s0 = c.project(leafAt(crack, 56, 3, swing)), len = lerp(14, 42, ease(p)) * (1 + 0.15 * Math.floor(cyc));
+  const s0 = c.project([CRACK[0] + 4, CRACK[1] + 1, 56]), len = lerp(14, 42, ease(p)) * (1 + 0.15 * Math.floor(cyc));
   const e = c.project([CRACK[0] + 3, CRACK[1] + len, 56 + 4 * p]), q = s0.s;
   const col = LK.M.fog ?? "#B8BCC8";
   let o = "";
@@ -142,7 +142,7 @@ function fogBreath(c, t, crack, swing) {   // fix1: a breath out of the gap with
 }
 function draw16(t, X) {
   setUp(t, 16);
-  const u = cl((t - T_16) / (T_END - T_16)), c = RS.cam("bedToDoor", u, { push: [1100, 1900], cx: 450, cy: 900 });   // fix1: hard push in on the door
+  const u = cl((t - T_16) / (T_END - T_16)), Fd = lerp(1500, 3000, ease(u)), c = RS.cam("bedToDoor", u, { push: [1500, 3000], cx: 540 - 135 * Fd / 1050, cy: 1000 - 52 * Fd / 1050 });   // fix1: hard push in on the door
   const cyc = (t - T_16) / 0.915, swing = 0.12 + 0.08 * (0.5 - 0.5 * Math.cos(2 * Math.PI * cl(cyc, 0, 2)));   // fix1: swing 0.12 -> 0.2 -> 0.12, twice (0.915 s each)
   const crack = 0.45;
   const lean = ease((t - 52.5) / 0.7);   // the candle flame leans toward the door while the breath goes in
