@@ -1,24 +1,32 @@
 // The Hand of Glory: set core + the inn kitchen S1 views settle, settleSide, table (builder B1, 10 Dec 2026). DESIGN-SETS.md sections 0-3, 5-7.
 // Folklore Lechuza look on folklore/look.mjs makeLook; no crime code. B2 (door, stairs, chair) and B3 (outdoors, silhouettes) import LK + props from here.
 // ============================== USAGE ==============================
-//   import { LK, STATE, SHOT_MOOD, moodFor, settle, settleSide, table, PROPS, LIGHT } from "./legend-glory-sets.mjs";
-//   per frame:  resetIds(); LK.mood(moodFor("7").th);           (FIRST; one mood per frame)
-//     const C = camBeats(t, [...]); const S = settle(LK-less: C, { t, fire: .85, hand: 1, handAt: [780, 700] });
-//     svg = <defs>LK.defs()</defs> + S.back + S.mid + people/Hand + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(seed)
-//   Every view returns { back, mid, front, light, A }; A = anchors in HOME-frame px at zoom 1 (use toScreen(C, A.x) / place(C, A.x, 1, k)).
-// EXPORTS
-//   LK  makeLook (name "glory"), palette per section 5. STATE { FIRE .3 HAND .7 BLAZE 1 DARK .7 LANTERN -.2 DAWN .3 FAR .8 }.
-//   SHOT_MOOD { "1": { view, th, light, cam } ... "32" }  the section 6 table; moodFor(shot) -> { th, view, light, cam }.
-//   resetIds()  per frame (folklore resetSetIds).
-//   VIEWS (all take (C, o); C from cam()/camBeats(); o common keys below):
-//     settle(C, o)      FRAME 0 view, s 17.6 px/cm (section 3).     o: t 0, fire .85, hand 0, handAt [780,700], sweep -, dark 0, blaze 0, embers 0, extra ""
-//     settleSide(C, o)  s 8, fire mouth at the left edge.           same o
-//     table(C, o)       s 10, looking east, high 3/4 down.          o + mug {fill 1, angle 0, spill 0}, jug {angle 0, spill 0}, window "moon"|"cut"|"dark", gloved 0|1 (grey placeholder), crack 0..1
-//   LIGHT  state helpers (all return screen-space svg, screen blend; the sets draw only beyond the Hand's own blobs):
-//     LIGHT.fire(C, at, f, o)  LIGHT.hand(C, at, o)  LIGHT.spread(C, kind, u)  LIGHT.blaze(C, at, u, o)  LIGHT.dark(C, wins, o)  LIGHT.shaft(C, pts, a)
-//   PROPS (x, y, s, o) -> svg string in world px; (x, y) = base centre, s = px per cm:
-//     mug  jug  loaf  bucket  bench  settleFront  settleSide_  casement  hearth  placeholder
-// (full option lists and anchor names: see each function's header below)
+//   import { LK, SHOT_MOOD, moodFor, resetIds, cam, camBeats, toScreen, place, settle, settleSide, table, PROPS, LIGHT } from "./legend-glory-sets.mjs";
+//   per frame: resetIds(); LK.mood(moodFor("7").th) FIRST; const C = camBeats(t, [[0, { z: 1 }], [1.6, { z: 1.35, x: 470, y: 830 }]]); const S = settle(C, { t, hand: 1, sweep: u });
+//   svg = <defs>LK.defs()</defs> + S.back + S.mid + people/Hand (at place(C, S.A.seat, 1, k)) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(seed)
+//   Every view returns { back, mid, front, light, A }. A = anchors in HOME-frame px at zoom 1 (screen: toScreen(C, A.x)). All layers are depth 1 (no parallax) except settle's wall (.85).
+//   Light blobs only ever live in `light` (screen blend does not survive inside a layer group). The sets draw only the light beyond the Hand's own blobs.
+// COMMON OPTIONS (every view; default): t 0 (seconds; moves flames only) | fire .85 (FIRE level f: light x f; hearth flames show above .3, coals only at <= .3; .45 after the slam, .35 embers, .15 coals)
+//   hand 0 (HAND set fall 0..1, x1.3 = decay boost) | handAt (world px of the flame row; settle [780,700] or sweep 0..1 = R -> L, settleSide [260,1150], table [540,1420]) | gutter 0 (HAND dips: -15 % radius, -30 % alpha)
+//   blaze 0 (BLAZE 0..1, design alphas x .6, `LIGHT.blaze o.k` to change) | dark 0 (DARK 0..1: fire + hand fall go to 0; table adds moon shafts) | extra "" (svg inserted in `mid`)
+// VIEWS (C, o):
+//   settle      FRAME 0, s 17.6 px/cm. back: limewash wall, flags + rag rug; mid: the settle (3 fielded back panels with grain + tulips, rail with the HEART cut at (586,231) h 158, hood, west wing x 0-110 with her
+//               shawl, patchwork seat top, apron); A { eye [470,830], seat [470,1920] (seat top, front edge; knee), floor 2598, foot [330,2598], thief [1250,1700], heart, heartH, wingX [0,110], fire [-260,1150], rug, panels[3] cx, handAt, s }
+//   settleSide  s 8 (settle) / 4 (east wall), flat stage: every floor contact on y 1760. back: ceiling boards + z 360 beam + herbs + flitch, east wall, barred door (x 820), bench + bucket (x 1130), north wall + hearth at the left edge,
+//               flags + rug; mid: the settle's west end board in profile (back to the right, x 340-676, she is drawn OVER it), patchwork seat, shawl. o + doorLight 0..1 (pool on the door, 17b), bar 0..90 (deg, 90 = upright),
+//               A { seat [340,1452] (front edge top), seatBack 676, floor 1760, fire [60,1640], fireMouth, thief/boots [230,1760], door, barPivot [612,1352], barHook [1028,1352], barKnobUp, bench, bucket, bucketBail, handAt, s }
+//   table       looking east, high 3/4 down, s 10 (wall 9). Left of the screen = north (the bench + bucket), right = south (window A, z 70, at x 1080; window B, z 190, at x 0).
+//               o + window "moon"|"dark", moon true, crack 0..1 (window A), peek "A"|"B"|"AB" (grey cut-out slots 210 x 290 in the glass: B3's silhouettes go there), gloved 0|1 (grey arm A-crack -> the Hand), steam 0..1,
+//               shaftA .24 (DARK shaft alpha; .34 if too dark), mug {fill 1, angle, pivot, spill, dir}, jug {angle, pivot, spill, dir}, bucket {water 1, tilt, lean, bail 30}
+//               A { top {back 1240, front 1653, poly}, contact [540,1420], mug [720,1400], jug [360,1380], jugHandle [465,1180], loaf [870,1290], winA / winB {x, z, glass [l,t,r,b]}, crack [5 pts],
+//                   peekA / peekB [cx, bottom, w, h], arm {from, to}, bucket [-300,1516], bucketBail [-300,1246], bench {x -470, topFront 1590, topBack 1417}, s, wallS }
+// LIGHT (screen-space svg; at = world px): fire(C, at, f, {k, sq, a}) | hand(C, at, {a, dx, table, wall, gutter, k}) | spread(C, "stair"|"opening", u, at?) | blaze(C, at, u, {beams, k .6}) | dark(C, wins, {a}) | shaft(C, pts, a .24) | poly(C, pts, col, a)
+// PROPS (x, y, s, o) -> svg string, (x, y) = base centre, s = px/cm, u right / v up in cm; k = ellipse flattening of the top face (.45; table view .55):
+//   mug (14 cm pewter tankard, amber beer + cream head; fill 1, angle, pivot, spill, dir) | jug (22 cm stoneware, blue band, milk; angle, pivot, spill, dir) | loaf (board 36 x 22 + loaf + knife) | bucket (28 cm, hoops, water, bail; water, bail 30, lean, tilt, steam, t)
+//   bench (top 60 cm; w 70) | settleFront / settleGeom (170 x 150 box settle front) | settleSide_ (west end board profile) | casement / casementGeom (40 x 50 glass, 2 x 3 panes, 8 px came; litSide, moon, crack, inside)
+//   hearth (stone breast, mouth 150 x 115, mantel 150, crane + kettle, dogs, bellows; sx squeeze, fire, embers, fs) | doorFar (88 x 185 barred door; bar 0..90) | fielded, tulip, course | placeholder(x, y, w, h) grey slot | grip(kind, x, y, s, o) hand-contact anchors
+// Palette = makeLook section 5; LK.M keys incl. glory gloryRoot gloryHalo blaze blazeEdge milk smoke ember lantern muzzle muzzleHot moonHalo jugBand pewter beer bread iron copper settle heath bloom track dawnSky dawnLow mist gibbet cutout.
+// STATE { FIRE .3 HAND .7 BLAZE 1 DARK .7 LANTERN -.2 DAWN .3 FAR .8 }; SHOT_MOOD / moodFor(shot) = DESIGN-SETS section 6 (view, th, light, cam). Proof: node storyboards/series/legend/hand-of-glory/gs-sheets-b1.mjs --marks
 import { makeLook, BASE_SRC, W, H, n, hash, lerp, clamp, mix, lightBlobs, patches, dabs, wob, smoothPath, ink } from "./folklore/look.mjs";
 import { cam, camBeats, toScreen, place, fire, flat, layer, resetSetIds } from "./folklore/sets.mjs";
 export { cam, camBeats, toScreen, place, fire };
@@ -419,7 +427,14 @@ export function doorFar(x, y, s, o = {}) {
 }
 
 export const placeholder = (x, y, w, h, seed = 99) => pf([[x - w / 2, y - h], [x + w / 2, y - h], [x + w / 2, y], [x - w / 2, y]], "#8c8c8c", "#707070", seed, { wob: 0, ink: 3 });   // grey slot (B3's cut-outs / gloved arm): base centre (x, y)
-export const PROPS = { mug, jug, loaf, bucket, bench, settleFront, settleSide_, settleGeom, casement, casementGeom, hearth, doorFar, fielded, tulip, course, placeholder };
+// hand-contact anchors (px) for the board's gripTarget: where a hand closes on each held prop (svg2d has no grip bench; contacts are computed from these)
+export function grip(kind, x, y, s, o = {}) {
+  if (kind === "bucket") return { bail: [x + (o.lean ?? 0) * s, y - (o.bail ?? 30) * s], rim: [x, y - 28 * s] };
+  if (kind === "jug") return { handle: [x + 10.8 * s, y - 12 * s], handleTop: [x + 10.5 * s, y - 20 * s], neck: [x, y - 19 * s] };
+  if (kind === "mug") return { handle: [x + 10.2 * s, y - 7.5 * s], body: [x, y - 7 * s] };
+  return {};
+}
+export const PROPS = { grip, mug, jug, loaf, bucket, bench, settleFront, settleSide_, settleGeom, casement, casementGeom, hearth, doorFar, fielded, tulip, course, placeholder };
 
 // ---------------- floor + wall helpers ----------------
 // flagstones in perspective: rows = y list (top first, growing gaps), vanishing point vp, wF = flag width at the first row; cull = [xmin, xmax] screen px
@@ -479,8 +494,11 @@ export function settleSide(C, o = {}) {
   const dx = 820, dS = 4, bx = 1130, bench_y = FY, benchTop = FY - 60 * dS;
   let wall = limewash(-600, -800, 1700, FY + 20, 111, { rowH: 110 });
   wall += `<path d="${PD([[-600, -800], [420, -800], [420, FY + 20], [-600, FY + 20]])}" fill="${M.wallT}" opacity=".55"/><path d="M420,-800V${FY + 20}" stroke="${M.ink}" stroke-width="6" opacity=".6"/>`;
-  wall += `<path d="${PD([[420, -800], [1700, -800], [1700, 860], [420, 860]])}" fill="${M.under}" opacity=".55"/>`;
-  wall += pf([[836, 860], [916, 860], [1283, 0], [1067, 0]], M.beam, M.woodT, 112, { wob: 1, per: 90, ink: 4, dabs: 12 });
+  
+  // ceiling boards converging on the vanishing point (700, 1366) + the z 360 beam
+  for (let i = 0; i < 14; i++) { const xa = 420 + i * 98, xb = xa + 98, X = (x) => 700 + (x - 700) * 2.7; wall += pf([[xa, 860], [xb, 860], [X(xb), 0], [X(xa), 0]], i % 2 ? mix(M.wood, M.under, 0.55) : mix(M.woodT, M.under, 0.4), M.woodT, 115 + i, { wob: 0.8, per: 120, ink: 4, dabs: 10, pa: 0.2 }); }
+  wall += `<path d="${PD([[420, 700], [1700, 700], [1700, 860], [420, 860]])}" fill="${M.under}" opacity=".18"/>`;
+  wall += pf([[836, 860], [916, 860], [1283, 0], [1067, 0]], M.beam, M.woodT, 112, { wob: 1, per: 90, ink: 5, dabs: 12 });
   // beam furniture: three herb bunches + a flitch of bacon hanging from the beam (z 360) above the door
   [[968, 0, 250], [1016, 1, 290], [1064, 2, 230]].forEach(([hx, i, len]) => { const cols = [M.heathL, M.bread, M.leaf]; wall += stroke(`M${n(hx)},${n(430)}V${n(470)}`, M.woodT, 5) + pf([[hx - 7, 466], [hx + 7, 466], [hx + 26, 466 + len], [hx - 26, 466 + len]], mix(cols[i], M.wallT, 0.2), M.wallT, 130 + i, { wob: 2, per: 40, ink: 3.5, pa: 0.3 }); for (let j = 0; j < 6; j++) wall += `<circle cx="${n(hx + jit(140 + i * 9 + j, 20))}" cy="${n(466 + len * 0.45 + j * (len * 0.08))}" r="${n(8 + hash(150 + j) * 5)}" fill="${i === 1 ? M.bloom : cols[i]}" opacity=".85"/>`; });
   wall += stroke(`M${n(900)},${n(440)}V${n(520)}`, M.woodT, 5) + pf([[868, 520], [934, 520], [942, 680], [926, 760], [880, 756], [862, 650]], mix(M.copper, M.sheet, 0.45), M.blanketT, 160, { wob: 2, per: 40, ink: 4, pa: 0.3 }) + stroke(`M${n(872)},${n(580)}Q${n(900)},${n(560)} ${n(932)},${n(584)}`, M.sheet, 8, 0.7);
