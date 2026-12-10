@@ -78,14 +78,14 @@ function draw29(t, X) {
   const s0 = SIT.at(SIT_AT), pose = structuredClone(s0.pose);
   const blink = tent(t, 88.30, 88.36, 88.46);
   pose.head = { yaw: YH - YB, tilt: 5 * ease(seg(t, 88.5, 88.9)) * (1 - 0.3 * seg(t, 88.9, 89.2)), nod: 4 };
-  pose.expr = { state: "calm", look: 0.85, up: -0.2, blink };                  // irises on the door (screen-right, lower), mouth shut
+  pose.expr = { state: "talk", talk: 0, look: 0.85, up: -0.2, blink };                  // irises on the door (screen-right, lower), mouth shut
   pose.breath = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.3 * u); pose.breathAmp = 0.02;
   const at = { x: O.x, y: O.y, k, yaw: YB };
   const R = TM.fig.solve(pose, at);
   X.face(R.head.x, R.head.y, 0.55 * k);
   const stool = RF.stool(c, { at: STOOL_AT, ...MORN });
   let s = LK.defs() + `<rect width="1080" height="1920" fill="#0c0a0c"/>` +
-    contrast(r.back + r.inside + r.leaf + stool + drawPerson(TM, pose, at) + r.front + winPool(c, t) + motes(c, t, [280, 400, 100, 210, 40, 150], 30, 5));
+    contrast(r.back + r.inside + r.leaf + r.front + stool + drawPerson(TM, pose, at) + winPool(c, t) + motes(c, t, [280, 400, 100, 210, 40, 150], 30, 5));
   return s + LK.grade() + LK.vignette() + LK.grain(29);
 }
 
