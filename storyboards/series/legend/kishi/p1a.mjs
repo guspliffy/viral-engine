@@ -103,38 +103,46 @@ function draw2b(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 3
+// FIX-OPEN: the back of his head in the right foreground (cut by the frame edge, head ~430 px, centre y 1050), the hyena eyes open at 6.55, the grin at 7.05; push in F x1.15
 function draw3(t, x) {
-  const u = x.u, e = smooth(u / 2.43), th = lerp(-0.1, 0.2, clamp((t - 5.27) / (6.8 - 5.27)));
+  const u = x.u, e = smooth(u / 2.43), z = 1 + 0.15 * e;
   // girl looks down at her beads until 6.90, then up toward him (screen right, above frame): the lookUp values (nod -18, up 1) layered on the seat
   const gp = play(t + 2.0, GSIT), r = smooth((t - 6.9) / 0.4), hd = gp.pose.head ?? {};
   const gpose = { ...gp.pose, head: { ...hd, nod: (hd.nod ?? 0) + lerp(8, -18, r) }, expr: { state: "calm", up: r, look: 0.8 * r } };
   // the seated head sits ~130 px above the h 100 anchor: cy is chosen so her head centre is at y 824 -> 794 (spec: out of the caption band)
-  const v0 = KW.view("Y-GIRL", { cy: 1060 }), q0 = KW.camera(v0).project(KW.at(KW.PLAN.SPOTS.girlStool[0], KW.PLAN.SPOTS.girlStool[1], 0));
+  const v0 = KW.view("Y-GIRL", { cy: 1060, F: 1500 * z }), q0 = KW.camera(v0).project(KW.at(KW.PLAN.SPOTS.girlStool[0], KW.PLAN.SPOTS.girlStool[1], 0));
   const h0 = headOf(probe(() => drawStock(girl, gpose, { x: q0.x, y: q0.y, k: 25.5 * q0.s, yaw: 0, on: "floor" })), "girl").head[1];
-  const view = KW.view("Y-GIRL", { cy: 1060 + (824 - 30 * e - h0) });
+  const view = KW.view("Y-GIRL", { cy: 1060 + (824 - 30 * e - h0), F: 1500 * z });
+  const th = lerp(-0.1, 0.2, clamp((t - 5.27) / (6.8 - 5.27)));
   return frame(x, t, view, th, (S) => {
     const gk = S.at.girlStool.khh;
     const gAt = { x: S.at.girlStool.x, y: S.at.girlStool.y, k: gk, yaw: 0, on: "floor" };
-    // Kishi: only the locks (yaw 150, k 306), head centre at (1120, 560 + the drift of the view)
-    const kk = 306, kAt0 = { x: 1120, y: 560 + 6.8 * kk, k: kk, yaw: 150, on: "floor" };
+    // Kishi: only the locks (yaw 150), head centre at (1040, 1050): hair cut by the right frame edge, drawn over the girl (foreground)
+    const kk = 430 * z, kAt0 = { x: 1040, y: 1050 + 6.8 * kk, k: kk, yaw: 150, on: "floor" };
     const amp = 1 + 4 * smooth((t - 6.2) / 0.3) - 5 * smooth((t - 6.5) / 0.3);   // swayAmp 1 -> 5 (6.20-6.50) -> 0 (6.50-6.80), phase fixed 0
-    const st = t < 6.8 ? { face: 0, front: "sweet", sway: 0, swayAmp: amp, part: 0.06 } : { face: 0, front: "sweet", sway: null, part: 0.06 };
+    const face = KC.faceAt(t, [[6.55, 1], [7.05, 1.6]]), part = 0.06 + 0.15 * clamp(face, 0, 1);
+    const st = t < 6.8 ? { face, front: "sweet", sway: 0, swayAmp: amp, part } : { face, front: "sweet", sway: null, part };
     const kh = headOf(probe(() => KC.draw(kishi, play(t, K_STAND).pose, kAt0, st)), "kishi");
-    const kAt = { ...kAt0, x: kAt0.x + (1120 - kh.head[0]), y: kAt0.y + (560 - 30 * e - kh.head[1]) };
+    const kAt = { ...kAt0, x: kAt0.x + (1040 - kh.head[0]), y: kAt0.y + (1050 - kh.head[1]) };
     const gh = headOf(probe(() => drawStock(girl, gpose, gAt)), "girl");
     x.face(gh.head[0], gh.head[1], 60);
-    return KC.draw(kishi, play(t, K_STAND).pose, kAt, st) + drawStock(girl, gpose, gAt);
+    return drawStock(girl, gpose, gAt) + KC.draw(kishi, play(t, K_STAND).pose, kAt, st);
   }, 3);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 4
+// FIX-OPEN: push in from the wide to her face over 7.7-9.0 (her head slides to (540, 1000)); fear from 8.6; the hen's head turns to the yard (screen right) at 8.4
+const Z4 = 2.1;
 function draw4(t, x) {
-  const u = x.u, e = smooth(u / 2.45), view = KW.view("Y-DOOR", { F: lerp(2300, 2450, e) });
+  const w = smooth((t - 7.7) / 1.3), view0 = KW.view("Y-DOOR", { F: 2300 });
+  const sdraw = (S) => { const d = S.at.doorway; return drawStock(sister, { ...play(t - 7.7, S_STAND4).pose, expr: { state: "calm", look: -0.8 } }, { x: d.x, y: d.y, k: d.khh, yaw: -30, on: "floor" }); };
+  const hp = headIn(t, view0, "sister", sdraw);
+  const view = zoomView(view0, { x: hp.head[0], y: hp.head[1] }, lerp(1, Z4, w), { x: 540, y: 1000 }, w);
   return frame(x, t, view, 0.2, (S) => {
     const d = S.at.doorway, k = d.khh, sp = play(t - 7.7, S_STAND4);
-    const sAt = { x: d.x, y: d.y, k, yaw: -30, on: "floor" }, sh = { ...sp.pose, expr: { state: "calm", look: -0.8 } };
-    const him = KW.anchor(view, "him1");
-    const hen = KP.prop("hen", d.x + 0.35 * k, d.y - 2.5 * k, d.kcm, { pose: "carried", dir: -1, kind: 1, look: [him.x, him.y], s: 1 }, t);
+    const sAt = { x: d.x, y: d.y, k, yaw: -30, on: "floor" }, sh = { ...sp.pose, expr: { state: t < 8.6 ? "calm" : "fear", look: -0.8 } };
+    const him = KW.anchor(view, "him1"), hx = d.x + 0.35 * k, hy = d.y - 2.5 * k, rt = smooth((t - 8.4) / 0.25);
+    const hen = KP.prop("hen", hx, hy, d.kcm, { pose: "carried", dir: -1, kind: 1, look: [lerp(him.x, hx + 1400, rt), lerp(him.y, hy - 120, rt)], s: 1 }, t);
     const hs = probe(() => drawStock(sister, sh, sAt)), a = headOf(hs, "sister");
     x.face(a.head[0], a.head[1], 50);
     return drawStock(sister, sh, sAt) + hen;
