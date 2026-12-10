@@ -58,14 +58,14 @@ function draw12(t, x) {
     breath: { nose, k: g.k, phase: 0, hold: t >= 31.90 } };
   const H = handOfGlory(hOpt);
   // R9 holder: thief reach (dir -1, grip "R"), shifted so his grip lands on the Hand (origin + 0.07 L along the rag, rotated)
-  const k = L / 0.9, s = play(t + 1.2, KREACH), hands = { ...s.pose.hands, R: { ...s.pose.hands.R, pose: "grip" } }, pose = { ...s.pose, hands };
+  const k = L / 0.9, s = play(x.u + 1.2, KREACH), hands = { ...s.pose.hands, R: { ...s.pose.hands.R, pose: "grip" } }, pose = { ...s.pose, hands };
   const d = -HOLD_AT[1] * L, target = [ox - d * Math.sin(rot * D2R), oy + d * Math.cos(rot * D2R)];   // grip point = origin + the fist offset (0.07 L down the rag), rotated
   let at = { x: 1700, y: 2600, k, yaw: s.yaw, on: "floor" };
   const gr = probe(() => drawStock(thief, pose, at)).hands.find((h) => h.owner === "thief.R").grip;
   at = { ...at, x: at.x + target[0] - gr[0], y: at.y + target[1] - gr[1] };
   const th = probe(() => drawStock(thief, pose, at));
   const hd = th.head.head, out = Math.max(hd[0] - 1080, -hd[0], hd[1] - 1920, -hd[1]) / k;
-  if (x?.log) x.log("shot12 thief head", hd, "outside by hh", out.toFixed(2));
+  if (out < 0.6) throw new Error("shot 12: thief head only " + out.toFixed(2) + " hh outside the frame");
   x.face(g.head[0], g.head[1], 60);
   logSurface({ id: "floor", a: [0, g.floorY], b: [1080, g.floorY] });
   const holder = gloryRim(drawStock(thief, pose, at), { id: "rt" + id, at: hd, from: H.flameRow, k, level: H.level, reach: 3 * k });
