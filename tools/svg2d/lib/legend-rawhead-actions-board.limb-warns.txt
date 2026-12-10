@@ -1,0 +1,1 @@
+intended * HAND_SIZE kid.R#0 the stock child hand is 0.44 head heights by design (stock/draw, not an action); 0.01 under the limit
