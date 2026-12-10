@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v2, 9 Dec 2026)
+# Building paper: folklore channel (v3, 10 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).
@@ -141,8 +141,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   A builder's FIXED names its strip frame; a glitch Jonny reports is described back (time, what, why), fixed, and
   shown in a before/after strip.
 - Recipe A per video (Jonny 9 Dec 2026, target 2-3 % of his week): the legend's look module (Lechuza way: one lib, beat
-  colour moods); people = stock cast + new identity only; the monster from a Codex sheet coded by one Opus builder on a
-  creatures skeleton, one Fable check; limbgate + armcheck/legcheck `--every 0.1` + facecheck at 0 before the render;
+  colour moods); people = stock cast + new identity only; the monster designed AND coded by Fable 5.2 itself from the Codex
+  sheet Jonny OKed, on a creatures skeleton (Jonny 10 Dec 2026: never an Opus or Sonnet builder), one Fable check; limbgate + armcheck/legcheck `--every 0.1` + facecheck at 0 before the render;
   one check pass, one fix pass, 2 threads.
 - Fable checks the combined design sheets once, side by side with the reference sheets; "below Lechuza" is a FIX.
 

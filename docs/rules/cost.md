@@ -44,7 +44,8 @@ chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gat
   code from a filled spec and never choose staging, camera, acting or timing (a builder that would guess reports
   BLOCKED); the `clerk` (Sonnet, medium) does chores. Never a general-purpose agent.
 - Effort: T1 and design high (thread, Fable, helpers, design builders); board, renders and delivery medium.
-- An Opus builder only by rule, prompt line `opus-rule: hero` (the main scary character / criminal from round 1),
+- An Opus builder only by rule, prompt line `opus-rule: hero` (the criminal in crime from round 1; a folklore
+  monster is coded by Fable itself, Jonny 10 Dec 2026),
   `opus-rule: lib-root` (a fault in 2+ slices, fixed once in the shared lib) or `opus-rule: failed-twice`.
 - Typed agents and hooks reach cloud threads through `tools/setup/cloud-setup.sh` (the environment's Setup script).
 
