@@ -117,10 +117,11 @@ function fireState(fire, fr, t, seed) {
   if (fire === "unlit") return F;
   const ge = (t - lastEvent(seed * 100 + 91, 1.7, 2.9, t)) * 30;
   F.gut = fire === "blaze" || fire === "hissOut" ? 0 : ge < 3 ? 1 : ge < 8 ? 1 - (ge - 3) / 5 : 0;
+  if ((fire === "lit4" && fr < 30) || (fire === "sputter" && fr < 40)) F.gut = 0;   // the one-shot is the event: no random gutter on top of it
   const g = 1 - 0.3 * F.gut;
   if (fire === "lit4") {
     [15, 10, 5, 0].forEach((f0, i) => { const u = fr - f0; F.flash[i] = u >= 0 && u < 2 ? 1 : 0; F.sc[i] = u < 1 ? 0 : u < 7 ? 1.2 * ease((u - 1) / 6) : u < 11 ? lerp(1.2, 1, ease((u - 7) / 4)) : 1; });
-    F.gut = fr < 30 ? 0 : F.gut; F.sc = F.sc.map((v) => v * (fr < 30 ? 1 : g));
+    F.sc = F.sc.map((v) => v * g);
   } else if (fire === "sputter") {
     const dip = fr < 6 || fr > 14 ? 1 : fr < 8 ? lerp(1, 0.75, (fr - 6) / 2) : fr < 12 ? 0.75 : lerp(0.75, 1, (fr - 12) / 2);
     F.sc = F.sc.map(() => dip * g);
@@ -134,7 +135,7 @@ function fireState(fire, fr, t, seed) {
     for (let i = 0; i < 4; i++) { const u = fr - 3 * i; F.sc[i] = clamp(1 - u / 4); F.puff[i] = u >= 2 && u < 22 ? (u - 2) / 20 : -1; F.curl[i] = u >= 8 && u < 53 ? (u - 8) / 45 : -1; F.tipEmber[i] = u >= 3 && u < 43 ? (u - 3) / 40 : -1; }
     F.milk = clamp(fr / 8); F.out = true;
   }
-  F.level = fire === "hissOut" ? clamp(1 - fr / 8) : fire === "blaze" ? 1 : clamp(F.sc.reduce((a, b) => a + Math.min(1, b), 0) / 4) * (1 - 0.3 * F.gut) / (fire === "lit4" && fr < 30 ? 1 : g);
+  F.level = fire === "hissOut" ? clamp(1 - fr / 8) : fire === "blaze" ? 1 : clamp(F.sc.reduce((a, b) => a + Math.min(1, b / g), 0) / 4);
   return F;
 }
 // one candle flame: teardrop of 3 nested shapes + the teal root crescent; root = bottom centre, world-up, lean = tip offset px
