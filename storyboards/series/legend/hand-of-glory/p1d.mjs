@@ -32,6 +32,12 @@ function fig(person, pose, at) {
   const h = log.find((e) => e.owner === person.owner);
   return { svg, head: h ? h.head : null };
 }
+// a trial draw that must not log feet / surfaces / hands (only the head log stays open): its probe position is not a real contact
+function quiet(fn) {
+  const names = Object.keys(globalThis).filter((k) => /^__.*LOG$/.test(k) && k !== "__HEADLOG"), keep = names.map((k) => globalThis[k]);
+  names.forEach((k) => { globalThis[k] = null; });
+  try { return fn(); } finally { names.forEach((k, i) => { globalThis[k] = keep[i]; }); }
+}
 // the girl on the seat (R7): floor point from the seat point, then her pose with the face the shot gives (R5)
 // headHome (shots 10, 11): the spec gives her head centre (470, 861) home; the R7 seat formula puts it ~86 px higher (head 2.16 hh over the hip), so
 // when headHome is given the figure is shifted so the head lands there (the seat line is off frame in 10 and 11). OPEN item in the report.
@@ -41,7 +47,7 @@ function girlAt(C, seat, kh, t, expr, headHome) {
   const { nod, tilt, ...h0 } = s.pose.head ?? {}, head = expr.state === "tremble" ? { ...h0, nod: 10, tilt: 8 * -1 } : h0;
   s.pose = { ...s.pose, expr, head };
   let at = { ...place(C, floorHome, 1, kh), yaw: s.yaw, on: "floor" };
-  if (headHome) { const h = fig(girl, s.pose, at).head, w = toScreen(C, headHome); at = { ...at, x: at.x + w[0] - h[0], y: at.y + w[1] - h[1] }; }
+  if (headHome) { const h = quiet(() => fig(girl, s.pose, at)).head, w = toScreen(C, headHome); at = { ...at, x: at.x + w[0] - h[0], y: at.y + w[1] - h[1] }; }
   return { pose: s.pose, at };
 }
 // R2 tail
@@ -57,7 +63,8 @@ function draw8(t, x) {
   // thief: stand, dir 1, tc = t - 22.40, clip yaw; head nod +14 -> -6 over 23.00-23.40
   const kT = 210 * C.z, ts = play(t - 22.40, TSTAND_R), nod = lerp(14, -6, E((t - 23.00) / 0.40));
   const tAt = { ...place(C, A.thief, 1, 210), yaw: ts.yaw, on: "floor" };
-  ts.pose = { ...ts.pose, head: { ...(ts.pose.head ?? {}), nod }, hands: { ...(ts.pose.hands ?? {}), R: { ...(ts.pose.hands?.R ?? {}), pose: "grip" } } };
+  // FIX-1 (Sol 2): after the straighten the face must not go to the man stare: pose.man 0.1 keeps the granny lids low, eyes on the girl below
+  ts.pose = { ...ts.pose, man: 0.1, head: { ...(ts.pose.head ?? {}), nod }, hands: { ...(ts.pose.hands ?? {}), R: { ...(ts.pose.hands?.R ?? {}), pose: "grip" } } };
   const g = gripOf(thief, ts.pose, tAt, "R");
   const H = handOfGlory({ x: g[0], y: g[1], L: 189 * C.z, state: "held", fire: "lit4", view: "back", t });
   const S = settleSide(C, { t, fire: 0.85, hand: 1, handAt: homeOf(C, H.flameRow), bar: 0 });
@@ -84,6 +91,7 @@ function draw9(t, x) {
   const H = handOfGlory({ x: g[0], y: g[1], L: 189 * C.z, state: "held", fire: "lit4", view: "back", t });
   const S = settleSide(C, { t, fire: 0.85, hand: 1, handAt: homeOf(C, H.flameRow), bar: 0 });
   const gs = girlAt(C, A.seat, 237, t, { state: "fakeSleep", wing: -1 });
+  if (!B) gs.at = { ...gs.at, x: gs.at.x - 150 * C.z };   // FIX-1 (Sol 9): her foot back / screen left, a clear gap from his boot (framing A only; B shows no girl)
   const T = fig(thief, ts.pose, tAt), G = fig(girl, gs.pose, gs.at);
   logSurface({ id: "floor", a: [0, toScreen(C, [0, A.floor])[1]], b: [1080, toScreen(C, [0, A.floor])[1]] });
   // ORDER (9): girl BEHIND him here (drawn over him her bare feet would hide his boots, the beat of the shot)
@@ -119,7 +127,7 @@ function draw11(t, x) {
   const kT = 320, ts = play(t - 29.30, TSTAND_L), want = [700, lerp(860, 960, E((t - 29.30) / 0.45))];
   ts.pose = { ...ts.pose, head: { ...(ts.pose.head ?? {}), nod: -6 }, expr: { state: "talk", talk: x.talk("L10", t) }, hands: { ...(ts.pose.hands ?? {}), L: { ...(ts.pose.hands?.L ?? {}), pose: "grip" } } };
   let tAt = { x: want[0], y: 1500, k: kT, yaw: -45, on: "floor" };
-  const trial = fig(thief, ts.pose, tAt).head; tAt = { ...tAt, x: tAt.x + want[0] - trial[0], y: tAt.y + want[1] - trial[1] };
+  const trial = quiet(() => fig(thief, ts.pose, tAt)).head; tAt = { ...tAt, x: tAt.x + want[0] - trial[0], y: tAt.y + want[1] - trial[1] };
   const g = gripOf(thief, ts.pose, tAt, "L");
   const H = handOfGlory({ x: g[0], y: g[1], L: 0.9 * kT, state: "held", fire: "lit4", view: "back", t });
   const S = settle(C, { t, fire: 0.85, hand: 1, handAt: homeOf(C, H.flameRow) });
