@@ -130,7 +130,8 @@ function room4(S, t, x, c, o = {}) {
 }
 
 // ================================================================ SHOT 10  26.32-29.92: all four readable, each >= 330 px tall
-const V10 = (T) => beatsOf([[T[10], T[11], KW.view("R-WIDE", { F: 1500, yaw: -72, cy: 900 }), { F: 1560 }]]);
+const W4 = aimView(KW.view("R-WIDE", { F: 1250, yaw: -72 }), HEAD_G, 175, 1080);   // all four in frame
+const V10 = (T) => beatsOf([[T[10], T[11], W4, { F: 1290, cx: W4.cx, cy: W4.cy }]]);
 function draw10(t, x) {
   const view = KW.viewAt(t, V10(x.T));
   return frame(x, t, { threat: th(10, x, t), view, people: (S) => room4(S, t, x, x.t0, { amp: 1.0, spin: true, rot: 0 }) });
@@ -160,7 +161,7 @@ function draw11(t, x) {
 
 // ================================================================ SHOT 12  34.00-38.10 grandma from the front, the sister whispers at her ear
 const R_GRAN_C = KW.camera(KW.view("R-GRAN")), SIS12 = (() => { const th0 = KW.view("R-GRAN").yaw * Math.PI / 180, r = [-Math.sin(th0), Math.cos(th0)], f = [Math.cos(th0), Math.sin(th0)], a = 30, b = 8; return [HEAD_G[0] - r[0] * a - f[0] * b * -1, HEAD_G[1] - r[1] * a - f[1] * b * -1]; })();
-const V12 = (T) => { const A = aimView(KW.view("R-GRAN", { F: 1800 }), HEAD_G, 640, 900); return beatsOf([[T[12], T[13], A, { F: 1900 }]]); };
+const V12 = (T) => { const A = aimView(KW.view("R-GRAN", { F: 1800 }), HEAD_G, 640, 1110); return beatsOf([[T[12], T[13], A, { F: 1900 }]]); };
 function draw12(t, x) {
   const view = KW.viewAt(t, V12(x.T)), u = t - x.t0;
   return frame(x, t, { threat: th(12, x, t), view, people: (S) => {
@@ -174,9 +175,9 @@ function draw12(t, x) {
 
 // ================================================================ SHOT 13  38.10-43.61 (13a grandma, 13b the girl, 13c him)
 const CUT_A = 40.00 - 38.10, CUT_B = 41.80 - 38.10;
-const V13 = (T) => { const a = T[13], gr = aimView(KW.view("R-GRAN", { F: 2500 }), HEAD_G, 540, 900), gg = aimView(KW.view("R-GRIND", { C: [-90, -215, 105], yaw: 43.7, pitch: 19.9, F: 2700 }), HEAD_GIRL, 540, 950);
-  const w = aimView(KW.view("R-WIDE", { F: 1500, yaw: -72, cy: 900 }), HEAD_K, 760, 880);
-  return beatsOf([[a, a + CUT_A, gr, { F: 2620, cx: gr.cx, cy: gr.cy }], [a + CUT_A, a + CUT_B, gg, { F: 2780 }], [a + CUT_B, T[14], w, { F: 1800, cx: w.cx, cy: w.cy }]]); };
+const V13 = (T) => { const a = T[13], gr = aimView(KW.view("R-GRAN", { F: 2500 }), HEAD_G, 540, 1170), gg = aimView(KW.view("R-GRIND", { C: [-90, -215, 105], yaw: 43.7, pitch: 19.9, F: 2700 }), HEAD_GIRL, 540, 950);
+  const w = aimView(KW.view("R-WIDE", { F: 1290, yaw: -72 }), HEAD_G, 175, 1080), w2 = aimView(KW.view("R-WIDE", { F: 1500, yaw: -72 }), HEAD_K, 640, 900);
+  return beatsOf([[a, a + CUT_A, gr, { F: 2620, cx: gr.cx, cy: gr.cy }], [a + CUT_A, a + CUT_B, gg, { F: 2780 }], [a + CUT_B, T[14], w, { F: 1500, cx: w2.cx, cy: w2.cy }]]); };
 function draw13(t, x) {
   const view = KW.viewAt(t, V13(x.T)), u = t - x.t0, T = th(13, x, t);
   if (u < CUT_A) {   // 13a: grandma close, the spindle hand still, the warm light leaves her face
