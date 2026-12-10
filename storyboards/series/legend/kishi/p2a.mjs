@@ -68,6 +68,7 @@ function seatFit(A, pt, stoolSt = {}) {
   const stool = `<g transform="translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(${sq.toFixed(3)} 1) translate(${(-pt.x).toFixed(1)} ${(-pt.y).toFixed(1)})">${KPR.prop("stool", pt.x, pt.y, pt.s * sc, stoolSt, 0)}</g>`;
   return { xoff: -sw[0] * kk, stool, seatCm };
 }
+const ap = (a) => ({ x: a.x, y: a.y, s: a.k });   // room at.<name> {x, y, k px/cm} -> the ground point shape the helpers take
 const near = (items) => items.sort((a, b) => b.z - a.z).map((i) => i.svg).join("");
 
 // ---------------------------------------------------------------- the frame
@@ -83,11 +84,11 @@ const beatsOf = (list) => list.map(([t0, t1, view, to, extra]) => ({ t0, t1, vie
 // the people of the room (shots 10, 13c): Kishi on his stool, girl kneeling, grandma seated with the spindle, sister standing
 const KST = (t, swayAmp, part = 0) => ({ face: 0, front: "sweet", sway: t * 1.1, swayAmp, ...(part ? { part } : {}) });
 function kishiSeated(S, t, t0, st) {
-  const pt = S.at.kStool, fit = seatFit(AK, pt), f = fig({ p: kishi, clips: [CLIP.kSit], tl: t - (t0 - 2.5), pt, xoff: fit.xoff, st, face: false }, { face() {} });
+  const pt = ap(S.at.kStool), fit = seatFit(AK, pt), f = fig({ p: kishi, clips: [CLIP.kSit], tl: t - (t0 - 2.5), pt, xoff: fit.xoff, st, face: false }, { face() {} });
   return { svg: fit.stool + f.svg, J: f.J, k: f.k, at: f.at, z: S.cam.depth(KW.at(138, -116, 0)) };
 }
 function grannySeat(S, t, t0, o = {}) {
-  const pt = S.at.granny, fit = seatFit(AN, pt, { granny: true }), f = fig({ p: granny, clips: [CLIP.nSit], tl: t - (t0 - 2.5), pt, xoff: fit.xoff, talk: o.talk ?? 0, face: false }, { face() {} });
+  const pt = ap(S.at.granny), fit = seatFit(AN, pt, { granny: true }), f = fig({ p: granny, clips: [CLIP.nSit], tl: t - (t0 - 2.5), pt, xoff: fit.xoff, talk: o.talk ?? 0, face: false }, { face() {} });
   return { f, stool: fit.stool };
 }
 // the spindle: its hold point (0,-22) on grandma's screen-right wrist
@@ -103,7 +104,7 @@ function draw10(t, x) {
   const view = KW.viewAt(t, V10(x.T));
   return frame(x, t, { threat: 0.0, view, people: (S) => {
     const k = kishiSeated(S, t, x.t0, KST(t, 1.0)); x.face(k.J.F.x, k.J.F.y, 0.5 * k.k);
-    const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (x.t0 - 2.0), pt: S.at.girlKneel }, x), gz = S.cam.depth(KW.at(20, -88, 0));
+    const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (x.t0 - 2.0), pt: ap(S.at.girlKneel) }, x), gz = S.cam.depth(KW.at(20, -88, 0));
     const n = grannySeat(S, t, x.t0), nz = S.cam.depth(KW.at(-70, -30, 0)); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
     const sp = plan(S.cam, -20, -60), s = fig({ p: sister, clips: [CLIP.sStandL], tl: t - x.t0, pt: sp }, x);
     return [k, { z: gz, svg: g.svg }, { z: nz, svg: n.stool + n.f.svg + spindle(S, n, t, true, 0) }, { z: sp.z, svg: s.svg }, gourd(S, t)];
@@ -152,7 +153,7 @@ function draw13(t, x) {
   }
   if (u < CUT_B) {   // 13b
     return frame(x, t, { threat: 0.85, view, people: (S) => {
-      const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (x.t0 + CUT_A - 2.0), pt: S.at.girlKneel, xoff: 0 }, x);
+      const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (x.t0 + CUT_A - 2.0), pt: ap(S.at.girlKneel), xoff: 0 }, x);
       return g.svg;
     } });
   }
@@ -161,7 +162,7 @@ function draw13(t, x) {
   const amp = u2 < 0.65 ? 1.0 : u2 < 1.5 ? (u2 < 1.0 ? lerp(1.0, 1.6, (u2 - 0.65) / 0.35) : lerp(1.6, 1.0, (u2 - 1.0) / 0.5)) : 1.0;
   return frame(x, t, { threat: 0.85, view, people: (S) => {
     const k = kishiSeated(S, t, c, KST(t, amp, swell)); x.face(k.J.F.x, k.J.F.y, 0.5 * k.k);
-    const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (c - 2.0), pt: S.at.girlKneel }, x), gz = S.cam.depth(KW.at(20, -88, 0));
+    const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (c - 2.0), pt: ap(S.at.girlKneel) }, x), gz = S.cam.depth(KW.at(20, -88, 0));
     const n = grannySeat(S, t, c), nz = S.cam.depth(KW.at(-70, -30, 0)); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
     const sp = plan(S.cam, -20, -60), s = fig({ p: sister, clips: [CLIP.sStandL], tl: t - c, pt: sp }, x);
     return [k, { z: gz, svg: g.svg }, { z: nz, svg: n.stool + n.f.svg }, { z: sp.z, svg: s.svg }, gourd(S, t)];
