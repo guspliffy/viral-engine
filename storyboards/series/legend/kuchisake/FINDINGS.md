@@ -45,3 +45,7 @@
 ## Slices (wave 1)
 - p1c: A-BACK she7 head 524,945 (k 19); A-FRONT girl8 head 773,876, woman head 360,925. candyCheek draws only at k >= 120.
   Stock expr.look is horizontal only (no look down). out/legend-kuchisake/vo must hold words.json too (copied 13:52 UTC).
+- p2a: she10 / she* anchor k = the FEET k; head k = KW.camera(view).project([x, y, 186]).s * 25.5. KC.tilt shifts the head ~0.4 hh between
+  rest and settled: plant the body from one pose (TILT_REF). Talking girl: expr up:1 = iris-up look.
+- Creature st.jaw showed teeth from 0.05 in every face: Fable is fixing it (lips/slit open dark without teeth in faces 1-3, 5).
+- Mix (130015a): out/legend-kuchisake/mix.wav 88.05 s; quiet crickets bed under all; L02 end -> L03 start gap 0.14 s.
