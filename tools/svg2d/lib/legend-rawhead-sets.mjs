@@ -39,7 +39,9 @@ import { n, lerp, clamp, hash, mix } from "./legend.mjs";
 import { surface } from "./contacts.mjs";
 
 let UID = 0;
-export const resetIds = () => { UID = 0; };
+let INKN = 0;
+export const resetIds = () => { UID = 0; INKN = 0; };
+const INK_C = "#17121f";   // T-X8: the set ink (6-8 px swelling on door, stringer, nosings, rail, posts, beams; 4 px on joints and stones)
 const uid = (p) => `rh${p}${UID++}`;
 const jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const D = (q, close = true) => "M" + q.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + (close ? "Z" : "");
@@ -134,6 +136,7 @@ function face(LK, c, P3, fill, o = {}) {
   const d = D(q), op = o.alpha != null && o.alpha < 1 ? ` opacity="${n(o.alpha)}"` : ""; let s;
   if (o.np) { const cid = uid("c"); s = `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"${op}/><g clip-path="url(#${cid})"${op}>${LK.patches(bbox(q), o.cols ?? [o.tone ?? fill], o.seed ?? 1, o.np, o.pa ?? 0.3)}${o.in ?? ""}</g>`; }
   else s = `<path d="${d}" fill="${fill}"${op}/>`;
+  if (o.sw) s += LK.ink(d, o.sw, 11 + INKN++, 1, INK_C);
   if (o.ink) s += `<path d="${d}" fill="none" stroke="${o.line ?? LK.INK}" stroke-width="${n(o.ink)}" stroke-linejoin="round" opacity="${o.inkA ?? 0.6}"/>`;
   return s;
 }
@@ -143,6 +146,7 @@ function segPts(c, a, b, zn = 4) {
   return [c.project(A), c.project(B)];
 }
 const ln = (c, a, b, col, wcm, minpx = 1, al = 1) => { const q = segPts(c, a, b); if (!q) return ""; const s = (q[0].s + q[1].s) / 2; return `<path d="M${n(q[0].x)},${n(q[0].y)}L${n(q[1].x)},${n(q[1].y)}" stroke="${col}" stroke-width="${n(Math.max(minpx, wcm * s))}" stroke-linecap="round" fill="none"${al < 1 ? ` opacity="${n(al)}"` : ""}/>`; };
+const inkSeg = (LK, c, a, b, w) => { const q = segPts(c, a, b); return q ? LK.ink(`M${n(q[0].x)},${n(q[0].y)}L${n(q[1].x)},${n(q[1].y)}`, w, 31 + INKN++, 1, INK_C) : ""; };
 const pl = (c, pts, col, wcm, minpx = 1, al = 1) => { let s = ""; for (let i = 0; i + 1 < pts.length; i++) s += ln(c, pts[i], pts[i + 1], col, wcm, minpx, al); return s; };
 const boxFaces = (x0, x1, y0, y1, h0, h1) => [
   ["N", [0, -1, 0], [[x0, y0, h0], [x1, y0, h0], [x1, y0, h1], [x0, y0, h1]]], ["S", [0, 1, 0], [[x0, y1, h0], [x1, y1, h0], [x1, y1, h1], [x0, y1, h1]]],
@@ -151,7 +155,7 @@ const boxFaces = (x0, x1, y0, y1, h0, h1) => [
 const seen = (c, nr, p) => (c.C[0] - p[0]) * nr[0] + (c.C[1] - p[1]) * nr[1] + (c.C[2] - p[2]) * nr[2] > 0;
 function box(LK, c, b, cols, o = {}) {   // cols { T, S, W, E, B, N } colour per face or one colour; visible faces only
   let s = ""; const one = typeof cols === "string";
-  for (const [nm, nr, P] of boxFaces(...b)) { if (!seen(c, nr, P[0])) continue; s += face(LK, c, P, one ? cols : (cols[nm] ?? cols.S), { ink: o.ink, line: o.line, inkA: o.inkA, ...(o.each?.[nm] ?? {}) }); }
+  for (const [nm, nr, P] of boxFaces(...b)) { if (!seen(c, nr, P[0])) continue; s += face(LK, c, P, one ? cols : (cols[nm] ?? cols.S), { ink: o.ink, line: o.line, inkA: o.inkA, sw: o.sw, ...(o.each?.[nm] ?? {}) }); }
   return s;
 }
 const shade = (LK, a, b, k) => LK.mix(a, b, k);
