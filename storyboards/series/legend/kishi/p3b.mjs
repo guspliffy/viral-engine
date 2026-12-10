@@ -77,15 +77,15 @@ function s23(t, x) {
 
 // ---------------------------------------------------------------- shot 24  77.50-80.26: close; she runs past, the jaws bite at "caught", the cloth hangs from the jaws
 const A24 = { k: actor(KISHI), g: actor(GIRL, { dir: 1 }) }, C24k = A24.k.stand(2.9), C24g = A24.g.run(RUN_STEPS);
-const KX = 600, KY0 = 1100, KK = 520;                              // Kishi's head at (KX, KY0), head height 520 px (spec: >= 500)
-const GX = (u) => lerp(-160, 1300, ease(u / 2.0)), GK = 300;       // she crosses screen left to right
+const KX = 560, KY0 = 1080, KK = 520;                              // Kishi's head at (KX, KY0), head height 520 px (spec: >= 500)
+const GX = (u) => lerp(-160, 1300, ease(u / 2.0)), GK = 380;       // she crosses screen left to right
 function s24(t, x) {
   const u = x.u, view = KW.view("Y-RUN", { ...CAMY, F: lerp(1300, 1400, u / 2.76) }), tw = x.word("L25", "caught") - x.t0, up = u - tw;
   return yardFrame(t, 0.9, { view }, () => {
-    const r = play(u + 2.4, C24g), gy = 1000 + 0 * u;
-    x.face(GX(u), gy - 1.0 * GK, 0.5 * GK);
+    const r = play(u + 2.4, C24g), gy = 1450;
+    x.face(GX(u), gy, 0.5 * GK); x.face(KX, KY0, 0.45 * KK);
     const st = { face: 3, jaw: up < 0 ? lerp(0.4, 1, ease(1 - Math.abs(up + 0.25) / 0.25)) : lerp(1, 0.2, ease(up / 0.1)), part: 0.5, rim: true, t: u, look: 0 };
-    const hd = withHeads(() => KC.draw(KISHI, play(u, C24k).pose, { x: KX, y: KY0 + 4.9 * KK, k: KK, yaw: BACKV, on: "floor" }, st));
+    const hd = withHeads(() => KC.draw(KISHI, play(u, C24k).pose, { x: KX, y: KY0 + 5.8 * KK, k: KK, yaw: BACKV, on: "floor" }, st));
     const hl = hd.mine.find((q) => String(q.owner).startsWith("kishi")) ?? hd.mine[0];
     const hc = hl ? hl.head : [KX, KY0], hh = hl?.headH ?? KK, jawPt = [hc[0], hc[1] + 0.4 * hh];
     const torn = up >= 0;
@@ -109,8 +109,8 @@ function roomFrame(t, th, ro, people, over, sh = [0, 0]) {
   return wrapG(S.back + (over?.back?.(S) ?? "") + people(S) + S.mid + S.front + S.light, sh) + LK.grade() + LK.vignette() + LK.grain(25);
 }
 const rp = (cam, px, py, h = 0) => { const q = cam.project([px, py, h]); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
-const POS25 = { gran: [-58, 180, 90], girl: [46, 190, 0], sis: [70, 180, 0] };       // S25: grandma at screen left in profile toward the door, the girls at screen right, facing camera
-const POS26 = { gran: [0, 178, 0], girl: [-40, 182, 0], sis: [42, 182, 0] };         // S26: grandma between the girls, all facing camera
+const POS25 = { gran: [58, 180, 90], girl: [-42, 190, 0], sis: [-64, 180, 0] };       // S25: grandma at screen left in profile toward the door, the girls at screen right, facing camera
+const POS26 = { gran: [0, 178, 0], girl: [40, 182, 0], sis: [-42, 182, 0] };         // S26: grandma between the girls, all facing camera
 const A25 = { g: actor(GIRL, { dir: 1 }), n: actor(GRAN, { dir: 1 }), s: actor(SIS, { dir: 1 }) };
 const T_SLAM = 1.6;                                               // local: the reach clip's max hand distance from the shoulder (probe: plateau 1.0-1.6 s, max at 1.6 s)
 const C25n = [A25.n.reach(2.6), A25.n.stand(2.0)], C25g = A25.g.stand(2.7), C25s = A25.s.stand(2.7);
