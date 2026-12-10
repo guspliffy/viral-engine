@@ -108,7 +108,7 @@ export const VIEWS = {
 const S_ = (view, t, o = {}) => ({ view, t, ...o });
 export const SHOTS = {
   1: S_("frame0", 0.0, { push: [1020, 1100], crack: 1, swing: 0.15 }), 2: S_("crackClose", 2.6), 3: S_("floorHeel", 5.3, { C: [226, 180, 36], yaw: -66, pitch: 22, push: [1000, 1080] }), 4: S_("slitPeek", 9.0, { push: null }),
-  5: S_("eveJug", 11.4, { push: null, crack: 0.1 }), 6: S_("eveKneel", 16.4, { crack: 0.15 }), 7: S_("slitOut", 20.3, { crack: 0.2, C: [340, 54, 72], yaw: 144, pitch: 6, push: [1150, 1300] }),
+  5: S_("eveJug", 11.4, { push: null, crack: 0.1 }), 6: S_("eveKneel", 16.4, { crack: 0.15, C: [360, 150, 34], yaw: -131, pitch: 13, push: [1800, 1950] }), 7: S_("slitOut", 20.3, { crack: 0.2, C: [340, 54, 72], yaw: 144, pitch: 6, push: [1150, 1300] }),
   8: S_("catLie", 22.0, { crack: 0.2 }), 9: S_("granLook", 24.0, { push: [1100, 1250], crack: 0.3 }), 10: S_("granLook", 27.2, { push: [1250, 1350], crack: 0.3 }),
   11: S_("bedSide", 30.7, { crack: 0.35 }), 12: S_("bedToDoor", 35.6, { crack: 0.35 }), 13: S_("bedClose", 36.6, { crack: 0.35 }),
   14: S_("bedSide", 40.6, { push: [1500, 1500], drift: null, crack: 0.35 }), "15a": S_("stoolInsert", 41.9, { crack: 0.35 }), "15b": S_("roomNW", 43.1, { push: null, crack: 0.35 }),

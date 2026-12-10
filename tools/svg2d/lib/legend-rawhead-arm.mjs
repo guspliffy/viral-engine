@@ -14,8 +14,9 @@
 //         "nail"    shot 7 (camera inside the cupboard): the hand from inside, three fingertips + nails curled over the door's free edge
 //                   at h 55.6 / 60 / 64.4; at target.jug (1.0 s) the index (top) lifts 1 cm (4 f), taps (2 f), slides 2 cm down (10 f),
 //                   pale scratch on the edge. All in `front`.
-//         "pinch"   shot 6: thumb + index nail tips out of the slit close on target.shard [x, y, h] at target.at (0.8 s) in 3 f, jerk 6 cm
-//                   inward in 3 f (pinchShard(t, target) = the shard's offset for the props board). back = slitMask'd fingertips.
+//         "pinch"   shot 6: three fingertips (thumb under, index + middle over) come 10 cm out of the slit, close on target.shard [x, y, h]
+//                   (default 9.5 cm out, pinchAt(t, target) -> { sh0, G }) at target.at (0.8 s) in 3 f, jerk it 12.5 cm inward in 4 f
+//                   (pinchShard(t, target) = the shard's offset). back = slitMask'd part in the gap, front = the part outside the door.
 //         "strike"  shot 20 (1.2 s): f0-13 nails, then fingers, creep out of window 4 lengthwise (130 deg, 1.4 cm / f), f13-18 THE STRIKE
 //                   (elbow out to E, forearm swings ~80 deg down onto the ankle; the only ARM_POP), f18-25 close (index, middle, little,
 //                   thumb, 1 f apart), f24-28 tug 1 (6 cm down the nosing slope).
@@ -193,7 +194,7 @@ export function tugOffset(beat, t, target = {}) {
   const d = beat === "strike" ? d1 * sm(seg(t, 24 * FR, 28 * FR)) : beat === "drag" ? d1 + d2 * sm(seg(t, 0.5, 0.5 + Math.max(4 * FR, dr * 1.5))) : beat === "hold" || beat === "release" ? d1 + d2 : 0;
   return [-SLOPE[0] * d, 0, -SLOPE[1] * d];
 }
-export function pinchShard(t, target = {}) { const at = target.at ?? 0.8, u = sm(seg(t, at + 3 * FR, at + 6 * FR)); return [0.4 * u, -6 * u, 0.3 * u]; }
+export function pinchShard(t, target = {}) { const at = target.at ?? 0.8, u = sm(seg(t, at + 3 * FR, at + 7 * FR)); return [0.5 * u, -12.5 * u, 0.3 * u]; }
 
 // occluders between the camera and the arm plane y = ya on the stairs: side profile (with its open slots) + the near part of each tread
 function stairMask(c, ya, svg) {
@@ -329,23 +330,28 @@ function nailBeat(LK, c, t, target) {
   logHand({ owner: "rawhead.nail", wrist: [w.x, w.y], tip: [tp.x, tp.y], pose: "hook", big: true, cover: "door edge" });
   return out("", scr + handSvg, { S: null, E: null, W: wristP }, { W: [w.x, w.y, w.s], tip: [tp.x, tp.y] }, L3.map((x) => x.nail));
 }
+// pinchAt(t, target) -> { sh0, G }: the shard's rest point and where it is now (world cm), for the props / stand-in
+export function pinchAt(t, target = {}) { const crack = target.crack ?? 0.15, sh0 = target.shard ?? add(leafEdge({ crack }, 12, -0.2), [1.1, 9.5, 0]); return { sh0, G: add(sh0, pinchShard(t, target)) }; }
 function pinchBeat(LK, c, t, target) {
-  const pal = palette(LK, target.light ?? "E"), at = target.at ?? 0.8, crack = target.crack ?? 0.15, sh0 = target.shard ?? add(leafEdge({ crack }, 12, -0.2), [1.1, 3.2, 0]);
-  const cls = sm(seg(t, at, at + 3 * FR)), jerk = pinchShard(t, target), creep = 3.5 * (1 - sm(seg(t, 0.1, at - 0.05))), gap = lerp(2.4, 0.25, cls), inw = nrm([0.07, -1, 0]);
-  const G = add(add(sh0, jerk), mul(inw, creep)), th = GEO.leafAngle(crack, target.swing ?? 0) * D2R, outside = (p) => p[1] > 83 + (p[0] - 250) * Math.tan(th) + 0.2;
-  const mk = (sg, id) => { const tipP = add(add(G, mul(inw, 5.2)), [0, 0, sg * (gap + 1.6)]), root = add(tipP, add(mul(inw, 13), [1.5, 0, sg * 3])), d = nrm(sub(tipP, root)), P = [root, lerp3(root, tipP, 0.5), tipP], N = [sub(tipP, mul(d, 1.2))];
-    for (let j = 1; j <= 5; j++) { const u = j / 5; N.push(add(add(tipP, mul(inw, -5.2 * u)), [0, 0, -sg * (1.6 * u * u + (1 - u) * 0) + sg * 0 - sg * 0.0 + sg * (gap) * (0) - sg * 0])); }
-    N.forEach((p, j) => { p[2] = lerp(tipP[2], G[2] + sg * gap * 0.5, Math.pow(j / 5, 1.5)); });
-    return { P, N, w0: 2.6, w1: 2.2, leaves: 2, seed: id === "thumb" ? 15 : 13, id }; };
-  const lobes = [mk(-1, "thumb"), mk(1, "index")];
+  const pal = palette(LK, target.light ?? "E"), at = target.at ?? 0.8, crack = target.crack ?? 0.15, { G: Gs } = pinchAt(t, target);
+  const cls = sm(seg(t, at, at + 3 * FR)), creep = 12 * (1 - sm(seg(t, 0.1, at - 0.08))), gap = lerp(2.6, 0.25, cls), inw = nrm([0.07, -1, 0]), outw = mul(inw, -1);
+  const G = add(Gs, mul(inw, creep)), th = GEO.leafAngle(crack, target.swing ?? 0) * D2R, outside = (p) => p[1] > 83 + (p[0] - 250) * Math.tan(th) + 0.2;
+  // thumb under the shard, index over it, middle above the index: tips 1 cm past the grip point, nails hook back onto the shard
+  const mk = (sg, lv, id) => { const off = sg * (gap + 3.6) + lv * 3.5, tipP = add(add(G, mul(outw, 1 - 1.6 * lv)), [0.35 * lv, 0, off]), root = add(tipP, add(mul(inw, 20), [1.2, 0, sg * 2.5 + lv * 1.5])), P = [], N = [];
+    for (let j = 0; j <= 8; j++) { const u = j / 8; P.push(add(lerp3(root, tipP, u), [0, 0, sg * 1.3 * Math.sin(Math.PI * u)])); }
+    const land = lv ? off - sg * (gap * 0.5 + 3.4) : sg * gap * 0.5;   // where the nail tip ends (h off G): on the shard, the middle's on the index
+    for (let j = 0; j <= 5; j++) { const u = j / 5; N.push(add(add(tipP, mul(outw, -1.2 + 1.6 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 1.2 * u)), [0, 0, (land - off) * Math.pow(u, 1.4)])); }
+    return { P, N, w0: 2.9, w1: 2.3, leaves: 4, seed: id === "thumb" ? 15 : id === "index" ? 13 : 12, id }; };
+  const lobes = [mk(1, 1, "middle"), mk(-1, 0, "thumb"), mk(1, 0, "index")];
   let back = lobes.map((l) => lobeSvg(c, l, pal, {}).svg).join(""), front = "";
-  for (const l of lobes) { const cv = curve3(l.N, l.N.map((_, i) => i), 4), keep = cv.P.filter(outside); if (keep.length > 2) { const i0 = cv.P.length - keep.length, P = keep, n = cv.P.length - 1;
-      const tb = tube(c, P, P.map((_, i) => 2.2 * Math.pow(1 - (i0 + i) / n, 0.7) + 0.12), { point: true }), lw = lwOf(tb.k) * 0.8, m = tb.sp.length, j0 = Math.max(0, m - Math.round(n * 0.22) - 1);
-      front += `<path d="${tb.d}" fill="${pal.Nail}" stroke="${INK}" stroke-width="${F2(lw)}" stroke-linejoin="round"/><path d="M${tb.L.slice(j0).concat([tb.sp[m - 1]], tb.R.slice(j0).reverse()).map(pt).join("L")}Z" fill="${pal.NailTip}"/><path d="M${pt(tb.sp[0])}L${pt(tb.sp[Math.min(m - 1, 4)])}" stroke="${pal.NailGlint}" stroke-width="${F2(lw * 1.3)}" stroke-linecap="round" fill="none"/>`; } }
+  for (const l of lobes) { const j0 = l.P.findIndex(outside); if (j0 < 0) { if (l.N.some(outside)) front += nailSvg(c, l.N.filter(outside), pal).svg; continue; }
+    const P = l.P.slice(Math.max(0, j0 - 1)); if (j0 > 0) { const a = l.P[j0 - 1], b = l.P[j0], lim = (q) => q[1] - (83 + (q[0] - 250) * Math.tan(th) + 0.2), u = lim(a) / (lim(a) - lim(b)); P[0] = lerp3(a, b, u); }
+    if (P.length < 2) continue;
+    front += lobeSvg(c, { ...l, P, w0: lerp(l.w0, l.w1, Math.max(0, j0 - 1) / 8), leaves: Math.min(4, P.length - 1) }, pal, {}).svg; }
   if (target.mask !== false) back = slitMask(c, crack, target.swing ?? 0).wrap(back);
-  const g = c.project(G), w = c.project(lobes[1].P[0]);
+  const g = c.project(G), w = c.project(lobes[2].P[2]);
   logHand({ owner: "rawhead.pinch", wrist: [w.x, w.y], tip: [g.x, g.y], grip: [g.x, g.y], pose: "pinch", big: true, cover: "crack", holds: cls > 0.9 ? "shard" : undefined });
-  return out(back, front, { S: null, E: null, W: lobes[1].P[0] }, { tip: [g.x, g.y], shard: [g.x, g.y] }, [], cls);
+  return out(back, front, { S: null, E: null, W: lobes[2].P[2] }, { tip: [g.x, g.y], shard: [g.x, g.y] }, [], cls);
 }
 
 export function arm(LK, c, t, beat = "strike", target = {}, only = false) {

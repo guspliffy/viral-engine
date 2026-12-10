@@ -22,12 +22,20 @@ function shin(c, A) {
   const P = (x, h) => { const z = c.project([x, A[1], h]); return `${z.x.toFixed(1)},${z.y.toFixed(1)}`; }, x = A[0], s = A[2] - 7;
   return `<path d="M${P(x - 2.8, s + 44)}L${P(x - 2.8, s + 3)}L${P(x - 4.2, s)}L${P(x + 14, s)}L${P(x + 15, s + 2.5)}L${P(x + 3.4, s + 7)}L${P(x + 3.2, s + 44)}Z" fill="#8f8d92" stroke="#1a1328" stroke-width="3" stroke-linejoin="round"/>`;
 }
+// grey stand-in mitten + pale jug piece at the slit (shot 6), world cm; the mitten lets go when the piece is jerked in
+function shard(c, t) {
+  const { sh0, G } = RA.pinchAt(t, { crack: CRACK.pinch }), P = (p) => { const z = c.project(p); return `${z.x.toFixed(1)},${z.y.toFixed(1)}`; }, o = (q, d) => [q[0] + d[0], q[1] + d[1], q[2] + d[2]];
+  const m0 = c.project(o(sh0, [-13, 22, -7])), m1 = c.project(o(sh0, [-4.6, 3.4, -0.8])), th = c.project(o(sh0, [-2.6, 1.6, 1.6]));
+  return `<path d="M${m0.x.toFixed(1)},${m0.y.toFixed(1)}L${m1.x.toFixed(1)},${m1.y.toFixed(1)}" stroke="#1a1328" stroke-width="${(7.5 * m1.s + 6).toFixed(1)}" stroke-linecap="round"/><path d="M${m0.x.toFixed(1)},${m0.y.toFixed(1)}L${m1.x.toFixed(1)},${m1.y.toFixed(1)}" stroke="#8f8d92" stroke-width="${(7.5 * m1.s).toFixed(1)}" stroke-linecap="round"/>`
+    + `<circle cx="${th.x.toFixed(1)}" cy="${th.y.toFixed(1)}" r="${(2.6 * th.s).toFixed(1)}" fill="#8f8d92" stroke="#1a1328" stroke-width="3"/>`
+    + (G[1] < 86 ? "" : `<path d="M${P(o(G, [-2.6, -0.6, -1.3]))}L${P(o(G, [3.2, 2.2, -1.8]))}L${P(o(G, [3.6, 2.6, 1.4]))}L${P(o(G, [0.4, 0.6, 2.3]))}L${P(o(G, [-2.2, -0.4, 1.1]))}Z" fill="#d9cdb4" stroke="#1a1328" stroke-width="3" stroke-linejoin="round"/>`);
+}
 export function frame(beat, t) {
   const n = RA.BEAT_SHOT[beat], sh = RS.SHOTS[n], T = sh.t + t, u = Math.min(1, t / RA.BEAT_DUR[beat]), c = RS.cam(sh.view, u, sh), crack = CRACK[beat] ?? 0.55;
   RS.resetIds(); RA.resetIds(); LK.mood(threatOf(n, T));
   const r = RS.room(LK, c, T, { crack, lip: 0.6 }), a = RA.arm(LK, c, t, beat, { crack });
   const stairs = ["strike", "drag", "release"].includes(beat), A = [RA.ANKLE0[0] + RA.tugOffset(beat, t)[0], RA.ANKLE0[1], RA.ANKLE0[2] + RA.tugOffset(beat, t)[2]];
-  const body = stairs ? `${r.back}${r.inside}${r.leaf}${a.back}${shin(c, A)}${a.front}${r.front}` : `${r.back}${r.inside}${a.back}${r.leaf}${a.front}${r.front}`;
+  const body = stairs ? `${r.back}${r.inside}${r.leaf}${a.back}${shin(c, A)}${a.front}${r.front}` : `${r.back}${r.inside}${a.back}${r.leaf}${beat === "pinch" ? shard(c, t) : ""}${a.front}${r.front}`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${body}${LK.grade()}${LK.vignette()}</svg>`, a };
 }
 export function draw(t) {
@@ -35,7 +43,7 @@ export function draw(t) {
   const b = TIMELINE[i];
   return frame(b.id, Math.min(t - b.at, b.end - b.at - 1 / FPS)).svg;
 }
-export const SHEET_T = { under: [0.5, 1.2, 2.2, 3.5, 4.4], nail: [0.5, 1.1, 1.18, 1.4, 1.9], pinch: [0.2, 0.7, 0.9, 1.0, 1.4], strike: [0.2, 0.42, 0.53, 0.7, 1.1], drag: [0.2, 0.5, 0.6, 0.75, 1.2], release: [0.3, 0.65, 1.2, 1.7, 2.25] };
+export const SHEET_T = { under: [0.5, 1.2, 2.2, 3.5, 4.4], nail: [0.5, 1.1, 1.18, 1.4, 1.9], pinch: [0.3, 0.6, 0.8, 0.93, 1.4], strike: [0.2, 0.42, 0.53, 0.7, 1.1], drag: [0.2, 0.5, 0.6, 0.75, 1.2], release: [0.3, 0.65, 1.2, 1.7, 2.25] };
 async function sheet() {
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
   const out = "/home/user/viral-engine/out/rawhead/creature"; mkdirSync(out, { recursive: true });
