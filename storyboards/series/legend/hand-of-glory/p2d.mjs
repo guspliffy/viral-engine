@@ -50,6 +50,7 @@ function draw19(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 20
+// director fix 10 Dec: camera panned to x 780, z <= 1.45 so both heads sit inside x 120-960 and her k <= 300
 // girl's floor x (home px), solved once: her reach mitten (far arm "R", dir -1) lands on his near shoulder
 const KG = 207, FLOOR_Y = 1640, C0 = { z: 1, x: 540, y: 960 };
 let GX = null, GY = null;
@@ -64,8 +65,8 @@ function girlSolved(A) {
 function draw20(t, x) {
   const th = moodFor("20").th, inA = t < 53.70;
   LK.mood(th);
-  const C = inA ? camBeats(t, [[51.90, { z: 1.5, x: 640, y: 850 }], [53.70, { z: 1.55, x: 640, y: 850 }]])
-                : camBeats(t, [[53.70, { z: 1.75, x: 520, y: 820 }], [55.60, { z: 1.8, x: 520, y: 820 }]]);
+  const C = inA ? camBeats(t, [[51.90, { z: 1.38, x: 780, y: 850 }], [53.70, { z: 1.42, x: 780, y: 850 }]])
+                : camBeats(t, [[53.70, { z: 1.42, x: 780, y: 850 }], [55.60, { z: 1.45, x: 780, y: 850 }]]);
   resetIds(); stockReset();
   const S = HOUSE.chair(LK, C, { light: { spread: 1 } }), A = S.A;
   girlSolved(A);
@@ -111,7 +112,7 @@ function draw21B(t, x) {
   const c = toScreen(C, S.A.contact);
   const H = handOfGlory({ x: c[0], y: c[1], state: "table", fire: "lit4", dir: -1, tableY: c[1], L: 236 * C.z, t, id: "hg21" });
   // gang busts (B3 gang "win"), clipped to the glass boxes: ids 1, 4 at casement A, ids 2, 3, 5 at casement B, spaced evenly
-  const k = 100 * C.z, busts = [[S.A.winA.glass, [1, 4]], [S.A.winB.glass, [2, 3, 5]]].map(([gl, ids]) => {
+  const k = 120, busts = [[S.A.winA.glass, [1, 4]], [S.A.winB.glass, [2, 3, 5]]].map(([gl, ids]) => {
     const p0 = toScreen(C, [gl[0], gl[1]]), p1 = toScreen(C, [gl[2], gl[3]]), cid = "gw21_" + ids[0];
     const items = ids.map((id, j) => {
       const t0 = 57.60 + (4 / 30) * (id - 1), r = E((t - t0) / (10 / 30));
