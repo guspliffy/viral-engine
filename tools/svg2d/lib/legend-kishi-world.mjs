@@ -10,14 +10,14 @@
 //   KW.camera(view)    the Adze camera() copied verbatim: { project, poly(P3, zn = 14), depth, F, C, v }.
 //   KW.VIEWS           { "Y-BEHIND": { C, yaw, pitch, F, cx: 540, cy }, ... } all 23 named views of section 3 (+ R-GRIND, R-BAR). KW.view(name, over) = a copy with overrides.
 //   KW.PUSH            { shot: { view, to } } the moves inside a shot (push F 1500 -> 1750 etc.); `to` = a view name or a partial { C, yaw, pitch, F, cx, cy }.
-//   KW.SHOT_T          posted start time of each shot (STORY.md table, word estimates, END = 76 assumed); the board passes its own real times.
+//   KW.SHOT_T          start time of each shot = timing.json t0 (1x voices), END = timing.json end 97.09; the board passes its own real times.
 //   KW.shotBeats(T = SHOT_T)  -> beats [{ t0, t1, view, to?, shot }] one per shot (shot 13 is 3 cuts: R-GRAN, R-GRIND, R-WIDE).
 //   KW.viewAt(t, beats = shotBeats()) -> the view object at posted time t (lerp of C, yaw, pitch, F, cx, cy; smoothstep; name = the beat's view).
 //   KW.cameraAt(t, beats)  = camera(viewAt(t, beats)).
 //   KW.light(T = SHOT_T)  a lightTimeline: yardFire (1 shots 1-5, .4 end of 7, off in 9), embers (.25, 14-24), hearth (.9 10-13, .5 25-30), moon (.8 -> 1.0 at 14),
 //                         crack (.4 10-13, 1 25-30), crackWarm (.6 shots 27, 29, 30). KW.LIGHT = light(SHOT_T). L.level(name, t).
-//   KW.MOON            { 1: { az 105, el 26 }, 3: { az 100, el 40 } } (az 0 east, 90 south). KW.nightAt(t) -> 1 | 3.   KW.moonDir(night) -> [x, y, h] unit vector.
-//   KW.moonAt(cam, night) -> { x, y, R, visible } screen centre + disc radius R = clamp(70 * F / 1100, 60, 140); visible = in front of the camera and above the horizon of the view.
+//   KW.MOON            { 1: { az 105, el 26 }, 3: { az 100, el 40 } } (az 0 east, 90 south); a view may carry moonAz / moonEl (Y-BEHIND: 66 / 36, frame 0 moon high left): moonAt only, the light direction stays. KW.nightAt(t) -> 1 | 3.   KW.moonDir(night) -> [x, y, h] unit vector.
+//   KW.moonAt(cam, night) -> { x, y, R, visible } screen centre + disc radius R = clamp(110 * F / 1100, 100, 150); visible = in front of the camera and above the horizon of the view.
 //   KW.ANCHORS         3D points projected for the table below: door*, fire, gap, girlStool, him1 / him3 (head), girl3, sis3, beadsEnd, granny, hearth, grind, doorIn ...
 //   KW.anchor(view, name) -> { x, y, s } ; KW.viewTable(names?) -> rows [{ view, anchor: [x, y, s] }] (the table below is printed by it).
 //   KW.beads(u) -> [x, y, h] the string rolling from (10,420) to (0,320) (shot 19), u 0..1.
@@ -66,7 +66,7 @@ export const PLAN = {
   FIRE_YARD: { x: 110, y: 590, stone: [22, 18, 16], triR: 20, ashR: 45, pot: { x: 150, y: 615, d: 36 }, flameH: [35, 50] },
   YARD: {
     stool1: { x: -10, y: 660, d: 30, h: 24 }, stool2: { x: 230, y: 520 }, gourd: { x: 75, y: 575, w: 18, h: 26 }, henBasket: { x: 140, y: 230, d: 60, h: 45 },
-    lusona: { x: 60, y: 720, w: 80, d: 60 }, beads: { from: [10, 420], to: [0, 320], count: 14 }, mortar: { x: -260, y: 430, d: 40, h: 55, pestle: 150 },
+    lusona: { x: 60, y: 720, w: 80, d: 60 }, beads: { from: [10, 420], to: [0, 320], count: 14 }, mortar: { x: -300, y: 520, d: 40, h: 55, pestle: 150 },
     potCluster: { x: -180, y: 180, d: [50, 35, 25] }, broom: { x: -90, y: 215 },
   },
   FENCE: { cx: 0, cy: 350, r: 650, h: [130, 165], d: [4, 7], gapSpacing: [9, 14], lean: 4, ties: [45, 110] },
@@ -113,7 +113,7 @@ const V = (C, yaw, pitch, F, cy = 960) => ({ C, yaw, pitch, F, cx: 540, cy });
 const aim = (C, P) => { const d = [P[0] - C[0], P[1] - C[1], P[2] - C[2]], h = Math.hypot(d[0], d[1]); return { yaw: Math.atan2(d[1], d[0]) * 180 / Math.PI, pitch: -Math.atan2(d[2], h) * 180 / Math.PI }; };
 const GRAN = aim([40, 30, 110], [-70, -30, 75]);
 export const VIEWS = {
-  "Y-BEHIND": V([18, 418, 200], 92, 16, 1500, 900), "Y-FACE": V([-10, 650, 150], -88, -2, 1900, 900), "Y-GIRL": V([15, 500, 150], 90, 22, 1500),
+  "Y-BEHIND": { ...V([-10, 420, 200], 78, 16, 1500, 900), moonAz: 66, moonEl: 36 }, "Y-FACE": V([-10, 650, 150], -88, -2, 1900, 900), "Y-GIRL": V([15, 500, 150], 90, 22, 1500),
   "Y-DOOR": V([70, 540, 115], -95, 0, 2300, 960), "Y-INSERT": V([60, 500, 70], 70, 35, 1400), "Y-TWO": V([430, 545, 120], 180, 3, 1500, 1000),
   "Y-LOW": V([230, 300, 55], 102, -7, 1100, 1150), "G-BACK": V([12, 1070, 172], -92, 6, 1450, 980), "G-OUT": V([0, 1260, 150], -90, 0, 2000, 900),
   "Y-BETWEEN": V([-40, 640, 150], -95, 0, 1700), "Y-FACE3": V([10, 580, 160], -90, -1, 2100, 900), "Y-HANDS": V([-10, 520, 110], 0, 10, 1800),
@@ -132,8 +132,7 @@ export const PUSH = {
 export const view = (name, over = {}) => { const v = VIEWS[name]; if (!v) throw new Error(`kishi world: no view "${name}" (have: ${Object.keys(VIEWS).join(", ")})`); return { ...v, C: [...v.C], name, ...over }; };
 
 // ---------------------------------------------------------------- time: shots -> beats -> the camera at t
-export const SHOT_T = { 1: 0, 2: 2.8, 3: 5.0, 4: 6.8, 5: 8.3, 6: 9.8, 7: 10.8, 8: 13.2, 9: 15.8, 10: 21.5, 11: 24.8, 12: 28.0, 13: 29.6, 14: 34.4, 15: 37.6, 16: 39.4, 17: 40.8, 18: 42.6,
-  19: 45.0, 20: 47.4, 21: 49.8, 22: 52.8, 23: 55.0, 24: 57.6, 25: 59.6, 26: 61.0, 27: 63.0, 28: 66.6, 29: 69.6, 30: 73.0, END: 76.0 };
+export const SHOT_T = { 1: 0, 2: 3.07, 3: 5.27, 4: 7.7, 5: 10.15, 6: 11.92, 7: 13.49, 8: 15.46, 9: 18.99, 10: 26.32, 11: 29.92, 12: 34.0, 13: 38.1, 14: 43.61, 15: 47.4, 16: 49.85, 17: 52.2, 18: 55.04, 19: 59.4, 20: 62.97, 21: 67.09, 22: 70.62, 23: 75.1, 24: 77.5, 25: 80.26, 26: 82.84, 27: 84.84, 28: 88.21, 29: 91.59, 30: 95.43, END: 97.09 };   // = storyboards/series/legend/kishi/timing.json (1x, 10 Dec 2026): t0 per shot, END = "end"
 const VIEW_OF = { 1: "Y-BEHIND", 2: "Y-FACE", 3: "Y-GIRL", 4: "Y-DOOR", 5: "Y-INSERT", 6: "Y-TWO", 7: "Y-LOW", 8: "G-BACK", 9: "G-OUT", 10: "R-WIDE", 11: "R-WALL", 12: "R-GRAN", 14: "Y-BETWEEN", 15: "Y-FACE3",
   16: "Y-HANDS", 17: "Y-GIRL3", 18: "Y-FACE3", 19: "Y-BEADS", 20: "Y-BETWEEN", 21: "Y-BEHIND3", 22: "Y-BEHIND3", 23: "Y-RUN", 24: "Y-DOOR", 25: "R-DOOR", 26: "R-DOOR", 27: "R-CRACKFACE", 28: "R-BAR",
   29: "R-CRACKWIDE", 30: "R-CRACKTELE" };
@@ -171,10 +170,10 @@ export function light(T = SHOT_T) {
 export const LIGHT = light();
 export const MOON = { 1: { az: 105, el: 26 }, 3: { az: 100, el: 40 } };
 export const nightAt = (t, T = SHOT_T) => (t >= T[14] ? 3 : 1);
-export function moonDir(night = 1) { const { az, el } = MOON[night], a = az * Math.PI / 180, e = el * Math.PI / 180; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; }
+export function moonDir(night = 1, o = null) { const { az, el } = o || MOON[night], a = az * Math.PI / 180, e = el * Math.PI / 180; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; }
 export function moonAt(cam, night = 1) {
-  const d = moonDir(night), C = cam.C, P = [C[0] + d[0] * 1e5, C[1] + d[1] * 1e5, C[2] + d[2] * 1e5], q = cam.project(P);
-  return { x: q.x, y: q.y, R: clamp(70 * cam.F / 1100, 60, 140), visible: cam.depth(P) > 0 && q.y > -200 && q.y < 1920 + 200 && q.x > -200 && q.x < 1280 };
+  const d = moonDir(night, cam.v && cam.v.moonAz != null ? { az: cam.v.moonAz, el: cam.v.moonEl ?? MOON[night].el } : null), C = cam.C, P = [C[0] + d[0] * 1e5, C[1] + d[1] * 1e5, C[2] + d[2] * 1e5], q = cam.project(P);
+  return { x: q.x, y: q.y, R: clamp(110 * cam.F / 1100, 100, 150), visible: cam.depth(P) > 0 && q.y > -200 && q.y < 1920 + 200 && q.x > -200 && q.x < 1280 };
 }
 
 // ---------------------------------------------------------------- anchors (3D points) and the views table

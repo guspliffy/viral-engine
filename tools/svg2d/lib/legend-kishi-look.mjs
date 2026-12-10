@@ -19,7 +19,7 @@
 //   wob patches dabs blades smoothPath taperPts taper paint compact n lerp clamp hash mix W H INK   the folklore painterly marks, as is.
 //   resetIds() / uid(prefix)   per-frame id counter ("kz<prefix><n>") for clipPaths.
 //   alpha        { fire(), moon(), halo() -> [r1,r2,r3] } painted-light opacities at the current threat (section 2: fire pool .10/.13/.18,
-//                moon pool .06/.06/.09 (relief/calm/threat: ASSUMED, the design lists two values), moon halo rings .05/.04/.035).
+//                moon pool .06/.06/.09 (relief/calm/threat: ASSUMED, the design lists two values), moon halo rings .16/.13/.10 (FABLE-CHECK 3; were .05/.04/.035)).
 //   keys         every palette key name.
 // KEYS (all after mood(); T = tone key mix(x, #1a1040, .28), L = line key mix(x, INK, .65), derived for every non-light key, e.g. mudT, mudL):
 //   sky0 sky1 sky2 skyHaze moon moonHalo hill hillFar farTree baobab leaf millet milletHead yard yardShadow path yardLit mud mudLit thatch thatchU
@@ -38,15 +38,15 @@ const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 const TONE = "#1a1040";
 // [key, relief, calm, threat]  or [key, relief, calm, half, threat]
 const TABLE = [
-  ["sky0", "#2a1050", "#120c48", "#04122a"], ["sky1", "#4a1a80", "#24208a", "#082e4e"], ["sky2", "#9a3a8a", "#5a2aa0", "#0f5060"],
-  ["skyHaze", "#ff9a5a", "#c88ad8", "#8fd8c0"], ["moon", "#fff0c8", "#fff4d8", "#eaffe0"], ["moonHalo", "#ffd8a0", "#e0d0f0", "#b0f0d0"],
+  ["sky0", "#2a1050", "#120c48", "#04122a"], ["sky1", "#4a1a80", "#24208a", "#082e4e"], ["sky2", "#9a3a8a", "#2e2a94", "#0f5060"],
+  ["skyHaze", "#ff9a5a", "#7d78d8", "#8fd8c0"], ["moon", "#fff0c8", "#fff4d8", "#eaffe0"], ["moonHalo", "#ffd8a0", "#e0d0f0", "#b0f0d0"],
   ["hill", "#5a2a7a", "#33256e", "#0c3a50"], ["hillFar", "#7a3a8a", "#4a3388", "#14505e"], ["farTree", "#3a1f5a", "#241c5a", "#08303e"],
-  ["baobab", "#6a3a5a", "#3e2a66", "#12324a"], ["leaf", "#3a3a5a", "#23305a", "#0a3a40"],
-  ["millet", "#6a4a5a", "#3f3a6a", "#10404a"], ["milletHead", "#f0b060", "#d8b080", "#9ad0a8"],
-  ["yard", "#b8503a", "#7a3a78", "#1f4a62"], ["yardShadow", "#6a2a4a", "#44255e", "#102a44"], ["path", "#c87a5a", "#9a6a9a", "#3a6a7a"],
-  ["yardLit", "#f08a3a", "#d8703a", "#b05a4a"], ["mud", "#c86a4a", "#9a5078", "#2a5070"], ["mudLit", "#ffa060", "#f08a50", "#d07a5a"],
-  ["thatch", "#d8904a", "#a8706a", "#3a5a62"], ["thatchU", "#5a2a3a", "#3a2048", "#0c1c30"],
-  ["fence", "#8a5040", "#6a4060", "#1c3a50"], ["fenceLit", "#e09050", "#c07a50", "#9a6a50"],
+  ["baobab", "#6a3a5a", "#523046", "#12324a"], ["leaf", "#3a3a5a", "#1f6a70", "#0a3a40"],
+  ["millet", "#6a4a5a", "#245a62", "#10404a"], ["milletHead", "#f0b060", "#e0b45a", "#9ad0a8"],
+  ["yard", "#b8503a", "#6e2e4a", "#1f4a62"], ["yardShadow", "#6a2a4a", "#3c1e44", "#102a44"], ["path", "#c87a5a", "#8e4e5c", "#3a6a7a"],
+  ["yardLit", "#f08a3a", "#d8703a", "#b05a4a"], ["mud", "#c86a4a", "#a8463a", "#2a5070"], ["mudLit", "#ffa060", "#f08a50", "#d07a5a"],
+  ["thatch", "#d8904a", "#b8893e", "#3a5a62"], ["thatchU", "#5a2a3a", "#3a2048", "#0c1c30"],
+  ["fence", "#8a5040", "#7a4638", "#1c3a50"], ["fenceLit", "#e09050", "#c07a50", "#9a6a50"],
   ["door", "#9a5a3a", "#7a4a5a", "#24405a"], ["wood", "#a8603a", "#80484a", "#284058"],
   ["iwall", "#ffb44a", "#f0902f", "#b84a7a", "#3a4a9a"], ["iwallLit", "#ffd070", "#ffc050", "#ffa860", "#e8a060"], ["iwallS", "#c0503a", "#a8404a", "#6a2a7a", "#1e2a66"],
   ["roofIn", "#5a2a2a", "#4a2438", "#2a1a48", "#0e1638"], ["rafter", "#8a4a2a", "#6a3a3a", "#3a2a50", "#142040"], ["floorIn", "#d8703a", "#c0603a", "#8a3a6a", "#2a3a78"],
@@ -123,5 +123,5 @@ export const shotThreat = (num, u = 0) => { const s = SHOT[num]; return s.th1 ==
 const tri = (a, b, c) => () => { const t = TH; return t < 0 ? lerp(b, a, -t) : lerp(b, c, t); };
 export const alpha = {
   fire: tri(0.10, 0.13, 0.18), moon: tri(0.06, 0.06, 0.09),
-  halo: () => [tri(0.05, 0.04, 0.035)(), tri(0.05, 0.04, 0.035)() * 0.8, tri(0.05, 0.04, 0.035)() * 0.6],
+  halo: () => [tri(0.16, 0.13, 0.10)(), tri(0.16, 0.13, 0.10)() * 0.8, tri(0.16, 0.13, 0.10)() * 0.6],
 };
