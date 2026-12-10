@@ -29,7 +29,7 @@ function draw17(t, X) {
   const cand = LT.level("candleTom", t), fire = LT.level("fire", t);
   const dr = { ...RC.faceDoor("speak", u) };
   const r = RS.room(LK, c, t, { crack: dr.crack, swing: dr.swing, lip: Math.min(1, cand * 0.3 + fire * 0.6) });
-  const f = RC.rawhead(LK, c, u, "speak", { ...dr, mouth: MOUTH17, glow: lerp(0.6, 1, ease(seg(u, 1.09, 0.12))) });
+  const f = RC.rawhead(LK, c, u, "speak", { ...dr, ax: 296, mouth: MOUTH17, glow: lerp(0.6, 1, ease(seg(u, 1.09, 0.12))) });
   const hp = c.project([330, 40, 0]);
   const bn = RS.slitMask(c, dr.crack, dr.swing).wrap(bones({ id: "s17bones", k: hp.s, x: hp.x, y: hp.y, roll: 1 }));
   const pool = pools(LK, c, t, [{ light: "candleTom", plan: [240, 50, 175], k: 0.3 }]);
@@ -43,7 +43,9 @@ const TM = tom("tom"), TA = actor(TM, { dir: 1 });
 const SIT = TA.sit(4.2), SIT_AT = 0.45 + 1.2 + 0.4;   // the pose after the sit-down, held
 const hold = (Y) => ({ name: "sithold", dur: 6, info: SIT.info, at: () => { const s = SIT.at(SIT_AT); return { ...s, pose: structuredClone(s.pose), Y, x: 0 }; } });
 const screenYaw = (c, worldYaw) => 180 - (worldYaw - c.v.yaw);
-const camOf = (t) => RS.cam("bedSit", 0, { push: null, F: lerp(1300, 1380, ease((t - T18) / (T_END - T18))) });
+// OVERRIDE (departure): the stock bedSit view (C 330,285,75 yaw 50) puts Tom's head at x 250 (cropped at the left edge, 270 px); C moved to (350,300,75),
+// yaw 36, pitch -6 centres the head at ~(560, 1000) and makes it >= 330 px (the spec's target)
+const camOf = (t) => RS.cam("bedSit", 0, { push: null, C: [350, 300, 75], yaw: 36, pitch: -6, F: lerp(1300, 1380, ease((t - T18) / (T_END - T18))) });
 const HIDE = {};
 function hide(Y) { return (HIDE[Y] ??= hideFaceMouth(TA, { host: hold(Y), t0: 0.46, ramp: 0.15, t1: 50 })); }
 
