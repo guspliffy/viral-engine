@@ -8,3 +8,5 @@
 - S16 (p2b): the shadow tip never reaches the girl's feet (L3 y -130 geometry); woman head y ~865 (spec 707-851). Run ARM/LEG_POP 31.5-32.1 (board travel): intended.
 - S18 (p2b): local pink handset at the far ear (P-CLOSE culls the box phone).
 - S04 (p1b): the turn dropped (pop at k 400): shot ends on the look. S05 run exit ARM/LEG_POP 8.87-9.07 (k 113, leaving frame): intended.
+- S01-03 (p1a): hat = the K2 cloth hat (reads as the real Japanese yellow school hat): ACCEPTED by the director. Shot 3 mitten arm at scale 0.6, wrist (100,1275): accepted.
+  Shot 1 bend still reads as a "table" until the Fable bend fix lands: re-check on the check-pass sheet.
