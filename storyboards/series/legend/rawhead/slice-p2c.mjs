@@ -77,7 +77,7 @@ function eyeDot(c, t) {
 
 function draw15b(t, X) {
   setUp(t, "15b");
-  const u = cl((t - T_15B) / (T_16 - T_15B)), c = RS.cam("roomNW", u, { push: [850, 900], drift: [0, 0, 15] });
+  const u = cl((t - T_15B) / (T_16 - T_15B)), c = RS.cam("roomNW", u, { push: [1250, 1330], drift: [0, 0, 15], cx: 40, cy: 1790 });   // fix1: Granny climbs mid-frame (face y 700-1300), not tiny top right
   const cand = Math.max(LT.level("candleGran", t), LT.level("candleTom", t)), fire = LT.level("fire", t);
   const r = RS.room(LK, c, t, { crack: 0.35, lip: Math.min(1, cand * 0.7 + fire * 0.5) });
   RS.surfaces(c);
@@ -106,7 +106,11 @@ function draw15b(t, X) {
   if (hand) {
     const lean = 6 * Math.sin(2 * Math.PI * 0.9 * t) * 0.5 + (t > 50.4 && t < 52 ? -5 : 0);
     s += candleBrass({ id: "g15b", k: S.s, t, state: "lean", leanDeg: lean, hand: { grip: hand.grip, ang: 0 }, by: "gran.L", turn: false });
-    if (LAST.brass?.flame) pool += ptPool({ x: LAST.brass.flame[0], y: LAST.brass.flame[1], s: S.s }, [world[0], world[1], world[2] + 120], t, "candleGran");
+    if (LAST.brass?.flame) {   // fix1: gold candle glow on her and on the treads she climbs (flickers with the flame)
+      const fl = 1 + 0.06 * Math.sin(t * 17) + 0.04 * Math.sin(t * 29 + 1), fp = LAST.brass.flame, tr = c.project([world[0] + 10, world[1], Math.max(0, world[2] - 95)]);
+      pool += ptPool({ x: fp[0], y: fp[1], s: S.s }, [world[0], world[1], world[2] + 120], t, "candleGran", { r: 85 * fl, core: 28, k: 0.9 });
+      pool += ptPool({ x: tr.x, y: tr.y, s: tr.s }, [world[0] + 10, world[1], Math.max(0, world[2] - 95) + 10], t, "candleGran", { r: 70 * fl, core: 22, k: 0.75 });
+    }
   }
   pool += pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT }]);
   s += pool + eyeDot(c, t);
@@ -116,37 +120,37 @@ function draw15b(t, X) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 16: the door breathes (bedToDoor POV)
-const leafAt = (crack, h, off) => { const th = RS.GEO.leafAngle(crack, 0) * D2R; return [250 + 48 * Math.cos(th) + off * Math.sin(th), 83 + 48 * Math.sin(th) - off * Math.cos(th), h]; };
-function nailTips(c, crack, a) {
+const leafAt = (crack, h, off, swing = 0) => { const th = RS.GEO.leafAngle(crack, swing) * D2R; return [250 + 48 * Math.cos(th) + off * Math.sin(th), 83 + 48 * Math.sin(th) - off * Math.cos(th), h]; };
+function nailTips(c, crack, a, swing) {
   if (a <= 0.01) return "";
   let s = "";
   for (const h of [59.2, 63.4]) {
-    const b = c.project(leafAt(crack, h, 0.6)), tp = c.project(leafAt(crack, h + 1.5, 0.6)), q = b.s;
+    const b = c.project(leafAt(crack, h, 0.6, swing)), tp = c.project(leafAt(crack, h + 1.5, 0.6, swing)), q = b.s;
     s += `<g opacity="${a.toFixed(2)}"><ellipse cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" rx="${(1.0 * q).toFixed(1)}" ry="${(1.5 * q).toFixed(1)}" fill="#5a4a44" stroke="#14100c" stroke-width="2"/>`
       + `<ellipse cx="${((b.x + tp.x) / 2).toFixed(1)}" cy="${((b.y + tp.y) / 2 - 0.2 * q).toFixed(1)}" rx="${(0.62 * q).toFixed(1)}" ry="${(1.0 * q).toFixed(1)}" fill="#cdbfa6" stroke="#14100c" stroke-width="1.6"/></g>`;
   }
   return s;
 }
-function fogBreath(c, t, crack) {
-  const u = (t - 53.5) / 1.5; if (u <= 0) return "";
-  const s0 = c.project(leafAt(crack, 56, 3)), len = lerp(25, 40, cl(u)) * ease(u * 1.6);
-  const e = c.project([CRACK[0] + 3, CRACK[1] + len, 56]), q = s0.s;
+function fogBreath(c, t, crack, swing) {   // fix1: a breath out of the gap with each opening (two), drifting into the room
+  const cyc = (t - T_16) / 0.915, p = cyc - Math.floor(cyc), a = Math.sin(Math.PI * p) * ease((t - 52.6) / 0.35); if (a <= 0.02) return "";
+  const s0 = c.project(leafAt(crack, 56, 3, swing)), len = lerp(14, 42, ease(p)) * (1 + 0.15 * Math.floor(cyc));
+  const e = c.project([CRACK[0] + 3, CRACK[1] + len, 56 + 4 * p]), q = s0.s;
   const col = LK.M.fog ?? "#B8BCC8";
   let o = "";
-  for (let i = 0; i < 4; i++) { const f = (i + 1) / 4, x = lerp(s0.x, e.x, f), y = lerp(s0.y, e.y, f) - i * 0.4 * q; o += LK.lightBlobs(x, y, [(2.2 + 2.6 * f) * q, (1.4 + 1.8 * f) * q], col, [0.10 * (1 - 0.5 * f), 0.07], 40 + i, 0.8); }
+  for (let i = 0; i < 5; i++) { const f = (i + 1) / 5, x = lerp(s0.x, e.x, f), y = lerp(s0.y, e.y, f) - i * 0.5 * q; o += LK.lightBlobs(x, y, [(2.4 + 3.2 * f) * q, (1.6 + 2.2 * f) * q], col, [0.20 * a * (1 - 0.5 * f), 0.12 * a], 40 + i, 0.8); }
   return o;
 }
 function draw16(t, X) {
   setUp(t, 16);
-  const u = cl((t - T_16) / (T_END - T_16)), c = RS.cam("bedToDoor", u, { push: [1050, 1300] });
-  const breath = 0.022 * (t < 53.7 ? Math.sin(Math.PI * cl((t - 52.5) / 1.2)) : -0.8 * Math.sin(Math.PI * cl((t - 53.7) / 2.0)));   // in 52.5-53.7 widens, out 53.7-55.7 narrows
-  const crack = 0.35 + 0.2 * cl((t - 52.8) / 1.2) + breath;
+  const u = cl((t - T_16) / (T_END - T_16)), c = RS.cam("bedToDoor", u, { push: [1100, 1900], cx: 450, cy: 900 });   // fix1: hard push in on the door
+  const cyc = (t - T_16) / 0.915, swing = 0.12 + 0.08 * (0.5 - 0.5 * Math.cos(2 * Math.PI * cl(cyc, 0, 2)));   // fix1: swing 0.12 -> 0.2 -> 0.12, twice (0.915 s each)
+  const crack = 0.45;
   const lean = ease((t - 52.5) / 0.7);   // the candle flame leans toward the door while the breath goes in
   const lip = Math.min(1, LT.level("candleTom", t) * 0.5 + LT.level("fire", t) * 0.5 + 0.2 * lean);
-  const r = RS.room(LK, c, t, { crack, lip });
+  const r = RS.room(LK, c, t, { crack, swing, lip });
   let s = LK.defs() + r.back + furniture(c, t) + RG.bed(c, { layer: "back" }) + RG.bedCover(c, {});
   s += pools(LK, c, t, [{ light: "fire", plan: RF.FIRE_AT }, { light: "candleTom", plan: [STOOL.x - 6 * lean, STOOL.y - 8 * lean, STOOL.h + 8] }]);   // granDoor key (0.3 at 53.0) has no pool in look.mjs POOL: left out
-  s += r.inside + r.leaf + r.front + fogBreath(c, t, crack) + nailTips(c, crack, ease((t - 52.6) / 0.25));
+  s += r.inside + r.leaf + r.front + fogBreath(c, t, crack, swing) + nailTips(c, crack, ease((t - 52.6) / 0.25), swing);
   return s + LK.grade() + LK.vignette() + LK.grain(16 + Math.round(t * 30));
 }
 
