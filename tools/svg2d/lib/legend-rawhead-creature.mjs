@@ -3,6 +3,13 @@
 // Only these pieces are ever drawn: the face in the crack, hand pieces, one arm; the crouch is for the Codex sheet / glimpses.
 // Deterministic: hash() seeds + t only. No own arm solver for the strike (keyframed joints, 2-bone IK only between fixed joint pairs).
 //
+// FACE = Fable (design + code, 10 Dec 2026), drawn to the approved sheet design/codex/rawhead-sheet-b: ONE skull silhouette, wine-red leaf marks
+// (shade tone, never orange), big tilted socket wedges with PINPOINT eye dots (no pupil, no lid), no lips, long bare human teeth, neck cords under
+// the jaw. Board: legend-rawhead-face-board.mjs. The ARM lives in legend-rawhead-arm.mjs and imports from here: palette, lightOf, filmT, mixc,
+// smoothD, hull2, ribbon, resample, pw, jit, leafPts, leafD (stable names). t = seconds in the shot; film time = look.mjs SHOT_T (board seconds).
+// faceDoor(beat, t) -> { crack, swing } the set door for a face beat (crack 1.0 = 14 cm; 0.64 in shot 17; shot 26 swings to 40 cm): pass it to room().
+// L16_TIMES = vo/L16.words.json x L16_STRETCH 1.25 from the start of shot 17 (board 54.29). rawhead() also returns faceH, box [x0,y0,x1,y1], crack, swing.
+//
 // ============================== USAGE ==============================
 // import * as RC from "./legend-rawhead-creature.mjs";   RC.resetIds() once per <svg>.
 // UNITS  world = the set's plan cm (x east, y south, h up; legend-rawhead-sets GEO); creature space cm (head: origin between the sockets,
@@ -16,10 +23,10 @@
 //         "speak" shot 17 (2.2 s, fire light): mouth shapes of L16 (1.6), eyes on Tom's bed, glow 1.
 //         "up"    shot 26 (1.5 s): f0-6 dots snap up to Granny, f4-34 yaw 20 -> st.yaw1 (35: toward Granny UPPER RIGHT), pitch 22 -> 40,
 //                 tilt 8 -> -6, tooth row bows, sockets -> slits; f30-45 in-breath; lit 1 -> 0 over f40-45: two eye dots + 5 tooth glints stay.
-//   st    crack 0.55 / swing 0 (the set door; slitMask + the door-edge shadow band), ax 291 / ay 74 / ah 60 (world point of the head
+//   st    crack / swing (default faceDoor(beat, t); the set door; slitMask + the door-edge shadow band), ax 291 / ay 74 / ah 60 (world point of the head
 //         origin at rest, cm; the head stands 6 behind the door plane y 83), light "" | "F" | "M" (palette 1.2; default by beat),
 //         glow (0..1, default LT.level("eyes", film t) / 0.8), lit (0..1 override), mouth [[t, shape], ...] (speak; default L16_TIMES = vo L16.words.json
-//         + L16_AT 0.05 s), fogAge s (override), mask false (draw unmasked), yaw1 35.
+//         + L16_AT 0.05 s), fogAge s (override), mask false (draw unmasked), black false (no cupboard-black rect), yaw1 35.
 // arm(LK, cam, t, beat, target = {}) -> { back, front, toString(), W, E, S (world), px {S, E, W, tip} }  back = arm + palm + finger roots
 //        (draw it BEFORE Tom / the stair treads that cover it), front = fingertips, thumb, nails over the shin (draw AFTER Tom's leg).
 //   beat  "under"   shot 3 (3.7 s) + shot 4 (t 3.7-4.5): fingers under the door (1.9): middle +4 f index +8 f little, 3 pulls of 5 cm,
@@ -47,15 +54,14 @@ import { hash, INK } from "./legend.mjs";
 import { logArm, logHand, logHead } from "./limbs.mjs";
 import { gripTarget, logProp } from "./contacts.mjs";
 import { slitMask, GEO } from "./legend-rawhead-sets.mjs";
-import { LT, RH, RH_ALPHA } from "./legend-rawhead-look.mjs";
+import { LT, RH, RH_ALPHA, SHOT_T as BOARD_T } from "./legend-rawhead-look.mjs";
 
 let UID = 0;
 export const resetIds = () => { UID = 0; };
 const uid = (p) => `rc${p}${UID++}`;
 export const BEATS = { face: ["eye", "slide", "speak", "up"], arm: ["under", "pinch", "nail", "strike", "drag", "hold", "release"] };
-export const BEAT_DUR = { eye: 2.6, slide: 2.7, speak: 2.2, up: 1.5, under: 4.5, pinch: 1.6, nail: 2.0, strike: 1.2, drag: 1.3, hold: 3.2, release: 2.3 };
+export const BEAT_DUR = { eye: 2.69, slide: 2.95, speak: 1.56, up: 1.5, under: 4.5, pinch: 1.6, nail: 2.0, strike: 1.2, drag: 1.3, hold: 3.2, release: 2.3 };
 export const BEAT_SHOT = { eye: 1, slide: 2, speak: 17, up: 26, under: 3, pinch: 6, nail: 7, strike: 20, drag: 21, hold: 22, release: 25 };
-const SHOT_T = { 1: 0, 2: 2.6, 3: 5.3, 6: 16.4, 7: 20.3, 17: 47.6, 20: 53.9, 21: 55.1, 22: 56.4, 25: 68.3, 26: 70.6 };
 
 // ---------------------------------------------------------------- small helpers
 const D2R = Math.PI / 180, FR = 1 / 30;
@@ -113,7 +119,8 @@ function palette(LK, suf = "") {
   return o;
 }
 const lightOf = (beat) => (beat === "speak" ? "F" : beat === "pinch" || beat === "nail" ? "E" : "");
-const filmT = (beat, t) => (SHOT_T[BEAT_SHOT[beat]] ?? 0) + t;
+// board seconds (look.mjs SHOT_T, TIMING.md): shot n starts at BOARD_T[n - 1]
+const filmT = (beat, t) => (BOARD_T[(BEAT_SHOT[beat] ?? 1) - 1] ?? 0) + t;
 
 // ================================================================ THE FACE (1.3-1.7)
 // rows: y, half width, front z (at x 0), back z   (crown -13, chin +17; cranium 12 at -6, temples 10.2 at +1, cheekbones 11.5 at +4.5,
@@ -131,9 +138,9 @@ const surfZ = (x, y) => { const r = rowAt(y), zm = (r.zf + r.zb) / 2, q = cl(1 -
 export const SHAPES = { shut: { d: 0 }, breath: { d: 0.6 }, TH: { d: 0.9, tg: "TH" }, T: { d: 1.4, tg: "T" }, A: { d: 3.6, tg: "A" }, O: { d: 2.4, sl: 0.5 }, V: { d: 0.5, sl: -0.7 }, R: { d: 1.2, tg: "R" } };
 // "The cat knocked it over" TH-breath / T-A-T / T-A-T-T / breath-T / O-V-R; R held 0.4 s, then shut over 10 f.
 // Times = vo/L16.words.json (Whisper: The 0-.174, cat .174-.417, knocked .417-.696, it .696-.87, over .87-1.113) + L16_AT (line start in shot 17).
-export const L16_AT = 0.05;
+export const L16_AT = 0, L16_STRETCH = 1.25;   // L16 starts with shot 17 (board 54.29) and is slowed 0.8x in the mix
 export const L16_TIMES = [[0, "TH"], [0.11, "breath"], [0.174, "T"], [0.25, "A"], [0.36, "T"], [0.417, "T"], [0.49, "A"], [0.59, "T"], [0.65, "T"], [0.70, "breath"], [0.80, "T"],
-  [0.87, "O"], [0.98, "V"], [1.05, "R"], [1.45, "shut"]].map(([t, k]) => [Math.round((t + L16_AT) * 1000) / 1000, k]);
+  [0.87, "O"], [0.98, "V"], [1.05, "R"], [1.45, "shut"]].map(([t, k]) => [Math.round((t * L16_STRETCH + L16_AT) * 1000) / 1000, k]);
 export function mouthAt(t, list = L16_TIMES) {
   let i = -1; for (let j = 0; j < list.length; j++) if (t >= list[j][0]) i = j;
   if (i < 0) return { d: 0, sl: 0, tg: null };
@@ -144,7 +151,7 @@ export function mouthAt(t, list = L16_TIMES) {
 // the pose of the face for a beat at t (s from the shot start)
 const TOM = [1.2, -1.2];   // gaze offset (cm in the socket) on Tom: 1.7 up-right (shot 1 end pose)
 export function facePose(beat, t, st = {}) {
-  const f = t / FR, p = { yaw: 20, pitch: 14, tilt: 8, rise: 0, back: 0, gaze: [0, 0], lit: 1, mouth: { d: 0, sl: 0, tg: null }, fogAge: -1, inhale: 0, upF: 0, dot: 1 };
+  const f = t / FR, p = { yaw: 20, pitch: 14, tilt: 8, rise: 0, back: 0, gaze: [0, 0], lit: 1, mouth: { d: 0, sl: 0, tg: null }, fogAge: -1, inhale: 0, upF: 0, half: 0, dot: 1 };
   if (beat === "eye") {
     const r = sm(seg(t, 0.6, 2.4)); p.rise = 9 * r; p.pitch = 14 + 8 * r;
     const u = sm(seg(f, 12, 20)); p.gaze = f < 20 ? [TOM[0] * u, TOM[1] * u] : f < 21 ? [TOM[0] * 1.12, TOM[1] * 1.12] : TOM.slice();
@@ -157,7 +164,7 @@ export function facePose(beat, t, st = {}) {
   } else if (beat === "up") {
     const g = sm(seg(f, 0, 6)), h = sm(seg(f, 4, 34)); p.rise = 9;
     p.gaze = [lerp(TOM[0], 1.45, g), lerp(TOM[1], -1.6, g)];
-    p.yaw = lerp(20, st.yaw1 ?? 35, h); p.pitch = lerp(22, 40, h); p.tilt = lerp(8, -6, h); p.upF = h;
+    p.yaw = lerp(20, st.yaw1 ?? 35, h); p.pitch = lerp(22, 40, h); p.tilt = lerp(8, -6, h); p.upF = h; p.half = sm(seg(f, 8, 34));
     p.inhale = seg(f, 30, 45) > 0 && f < 45 ? 1 : 0; p.lit = 1 - seg(f, 40, 45);
   }
   if (st.lit != null) p.lit = st.lit;
@@ -177,173 +184,194 @@ function headXf(cam, A, p) {
 }
 const normalAt = (x, y) => { const r = rowAt(y); return nrm([(x / r.hw) * 1.1, y < -7 ? -0.6 : y > 13.5 ? 0.5 : 0, Math.sqrt(cl(1 - (x / r.hw) ** 2)) + 0.25]); };
 
-// leaf mark (0.9 x 0.4, sizes vary 20 %) in local cm
+// ---------------------------------------------------------------- shared drawing helpers (the arm lib imports these: names are stable)
+// leafPts(c, ang, L, Wd) -> [tip, side, tip, side] (any 2D space); leafD(those 4 points, already in screen px) -> a POINTED leaf path (2 arcs).
 const leafPts = (c, ang, L, Wd) => { const d = [Math.cos(ang), Math.sin(ang)], n = [-d[1], d[0]]; return [[c[0] - d[0] * L / 2, c[1] - d[1] * L / 2], [c[0] + n[0] * Wd / 2, c[1] + n[1] * Wd / 2], [c[0] + d[0] * L / 2, c[1] + d[1] * L / 2], [c[0] - n[0] * Wd / 2, c[1] - n[1] * Wd / 2]]; };
+const leafD = ([a, n1, b, n2]) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], c1 = [2 * n1[0] - m[0], 2 * n1[1] - m[1]], c2 = [2 * n2[0] - m[0], 2 * n2[1] - m[1]]; return `M${pt(a)}Q${pt(c1)} ${pt(b)}Q${pt(c2)} ${pt(a)}Z`; };
+// closed polyline -> n points evenly spaced along it
+function resample(P, n) {
+  const m = P.length, len = [0]; for (let i = 0; i < m; i++) { const a = P[i], b = P[(i + 1) % m]; len.push(len[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  const tot = len[m], o = []; let j = 0;
+  for (let i = 0; i < n; i++) { const d = tot * i / n; while (j < m - 1 && len[j + 1] < d) j++; const a = P[j], b = P[(j + 1) % m], u = (d - len[j]) / Math.max(1e-6, len[j + 1] - len[j]); o.push([lerp(a[0], b[0], u), lerp(a[1], b[1], u)]); }
+  return o;
+}
+export { palette, lightOf, filmT, mixc, smoothD, hull2, ribbon, resample, pw, jit, leafPts, leafD };
+
+// the set door for a face beat: crack 1.0 = 14 cm (shots 1, 2, 26), 0.64 = 9 cm (shot 17); shot 26 f30-45 swings 14 -> 40 cm
+export function faceDoor(beat, t) { return { crack: beat === "speak" ? 0.64 : 1, swing: beat === "up" ? 0.68 * sm(seg(t / FR, 30, 45)) : 0 }; }
+
+// teeth (1.4, drawn a little larger as on the approved sheet): [width, length] from the centre outward, per side
+const UP_T = [[1.5, 2.65], [1.25, 2.35], [1.3, 2.95], [1.1, 2.1], [1.1, 2.05], [1.45, 1.85]], LO_T = [[1.15, 2.15], [1.15, 2.15], [1.3, 2.45], [1.25, 1.9], [1.3, 1.8]];
+const SOCK = [[-2.55, -0.75], [-0.7, -2.25], [1.75, -1.6], [2.65, 0.55], [0.8, 2.15], [-1.55, 1.55]];   // socket wedge for sx +1 (inner corner first), cm round its centre
 
 export function rawhead(LK, cam, t, beat = "eye", st = {}) {
   const suf = st.light ?? lightOf(beat), C0 = palette(LK, suf), T = filmT(beat, t), f = Math.round(t / FR);
   const p = facePose(beat, t, st), lit = cl(p.lit);
-  const glow = cl(st.glow ?? (beat === "speak" || beat === "up" ? Math.max(0.9, LT.level("eyes", T)) / 0.9 : LT.level("eyes", T) / 0.8)) * (1 - 0.3 * p.inhale * (beat === "up" ? 0 : 1));
-  const C = (k) => mixc(C0[k], C0.SkinD, 1 - lit);
+  const glow = cl(st.glow ?? (beat === "speak" || beat === "up" ? 1 : LT.level("eyes", T) / 0.8), 0.25, 1) * (1 - 0.3 * p.inhale * (beat === "up" ? 0 : 1));
+  const C = (k) => mixc(C0[k], C0.SkinD, 1 - lit), Cn = (k) => mixc(C(k), C0.black, (1 - lit) * 0.9);
   const A0 = [st.ax ?? 291, st.ay ?? 74, st.ah ?? 60], A = [A0[0], A0[1] - p.back, A0[2] + p.rise];
-  const X = headXf(cam, A, p), s0 = X.P([0, 0, 0]).s, lw = Math.max(6, 0.42 * s0);
+  const X = headXf(cam, A, p), s0 = X.P([0, 0, 0]).s, lw = Math.max(6, 0.42 * s0), boil = Math.floor(f / 4);
   const drop = p.mouth.d, slideZ = p.mouth.sl, upF = p.upF;
-  // jaw: points below the hinge move with the drop (chin narrows 3 % per cm)
   const jw = (y) => cl((y - 8) / 4);
   const L = (x, y, dz = 0, jaw = false) => { const j = jaw ? 1 : 0; return [x * (j && y > 12 ? 1 - 0.03 * drop : 1), y + j * drop, surfZ(x, y) + dz + j * slideZ * 0.6]; };
   const LP = (x, y, dz, jaw) => XY(X.P(L(x, y, dz, jaw)));
   const vis = (x, y) => X.facing(L(x, y), normalAt(x, y)) > 0.04;
-  const sh = (pts, jaw = false, dz = 0.05) => smoothD(pts.map(([x, y]) => LP(x, y, dz, jaw)));
+  const sh = (pts, jaw = false, dz = 0.05, k = 0.5) => smoothD(pts.map(([x, y]) => LP(x, y, dz, jaw)), true, k);
   const wob = (pts, seed, a = 0.15) => pts.map(([x, y], i) => [x + jit(seed + i * 1.7, a), y + jit(seed + i * 2.3 + 9, a)]);
+  const line = (pts, col, w, o = "") => `<path d="M${pts.map(pt).join("L")}" fill="none" stroke="${col}" stroke-width="${F2(w)}" stroke-linecap="round" stroke-linejoin="round"${o}/>`;
   let s = "";
   // --- 1 cupboard black (inside the mask only the opening shows it)
-  s += `<rect x="-60" y="-60" width="1200" height="2040" fill="${C0.black}"/>`;
-  // --- 2 neck (leaves the skull at the back-top) + cords
-  const NK = [[0, -5, -14], [0, -14, -20], [0, -24, -26], [0, -34, -31]], ringN = (c, r) => { const o = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI; o.push(XY(X.P([c[0] + r * Math.cos(a), c[1], c[2] + r * Math.sin(a)]))); } return o; };
-  let neckInk = "", neckFill = "";
-  for (let i = 0; i < NK.length - 1; i++) { const d = smoothD(hull2(ringN(NK[i], 4.6).concat(ringN(NK[i + 1], 4.4)))); neckInk += path(d, INK, ` stroke="${INK}" stroke-width="${F2(2 * lw)}"`); neckFill += path(d, C("SkinS")); }
-  s += neckInk + neckFill;
-  // --- 3 head: union of lofted ring bands (ink stroke under, fill over = one contour)
-  const ys = []; for (let y = -13; y <= 17; y += 1) ys.push(y);
-  const ring = (y) => { const r = rowAt(y), j = jw(y), yy = y + j * drop, hw = r.hw * (y > 12 ? 1 - 0.03 * drop : 1), zf = r.zf + j * slideZ * 0.6, zm = (zf + r.zb) / 2, hd = (zf - r.zb) / 2, o = [];
-    for (let i = 0; i < 20; i++) { const a = i / 20 * 2 * Math.PI; o.push(XY(X.P([hw * Math.cos(a), yy, zm + hd * Math.sin(a)]))); } return o; };
-  const rings = ys.map(ring), bands = [];
-  for (let i = 0; i < rings.length - 1; i++) bands.push(smoothD(hull2(rings[i].concat(rings[i + 1])), true, 0.3));
-  const clipId = uid("hc");
-  s += `<clipPath id="${clipId}">${bands.map((d) => `<path d="${d}"/>`).join("")}</clipPath>`;
-  s += `<g stroke-linejoin="round">${bands.map((d) => path(d, INK, ` stroke="${INK}" stroke-width="${F2(2 * lw)}"`)).join("")}${bands.map((d) => path(d, C("Skin"))).join("")}</g>`;
-  let g = "";   // everything clipped to the head
-  // jaw underside (seen when the face turns up)
-  if (upF > 0.05) { const under = hull2(ring(17).concat(ring(14).filter((_, i) => i >= 10), ring(12).filter((_, i) => i >= 10))); g += path(smoothD(under), C("SkinD"), ` opacity="${F2(0.9 * upF)}"`); }
-  // tone patches: shade on the side away from the light (-x), one light patch (+x brow + cheekbone)
-  const shadeP = []; for (let y = -12; y <= 16; y += 2) shadeP.push([-rowAt(y).hw * 0.58 + jit(y, 0.3), y]); for (let y = 16; y >= -12; y -= 2) shadeP.push([-rowAt(y).hw * 1.05, y]);
-  g += path(sh(wob(shadeP, 11)), C("SkinS"));
-  g += path(sh(wob([[2.8, -7.2], [6.5, -8.4], [9.6, -6.6], [8.2, -5.2], [4.2, -5.3]], 21)), C("SkinL"));
-  g += path(sh(wob([[7.4, 3.4], [10.2, 3.6], [10.8, 5.2], [8.2, 5.4]], 31)), C("SkinL"));
-  for (const sx of [-1, 1]) g += path(sh(wob([[sx * 8.6, 5], [sx * 9.6, 8.5], [sx * 8.2, 13], [sx * 6.9, 9]], 41 + sx)), C("SkinS"), ` opacity="0.85"`);
-  // pattern: leaf marks (shade tone), drawn once each, sizes vary 20 %
-  const marks = [];
-  for (const sx of [-1, 1]) { const c = [sx * 5.2, sx < 0 ? 0.3 : 0];
-    [[9, 3.55, 3.15], [13, 4.75, 4.2]].forEach(([nm, rx, ry], ri) => { for (let i = 0; i < nm; i++) { const a = (i + 0.5 * ri) / nm * 2 * Math.PI; marks.push([c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a), a + Math.PI / 2, sx * 100 + ri * 20 + i]); } }); }
-  [[7, -4.6, 7.5], [9, -6.6, 9.2], [9, -8.6, 9.8]].forEach(([nm, y, hw], ri) => { for (let i = 0; i < nm; i++) { const x = -hw + 2 * hw * i / (nm - 1); marks.push([x, y + jit(ri * 30 + i, 0.25), 0.15 * jit(ri * 7 + i, 1), 300 + ri * 20 + i]); } });
-  for (const sx of [-1, 1]) { for (let i = 0; i < 6; i++) marks.push([sx * 9.5, 1.8 + i * 1.25, Math.PI / 2 + sx * 0.2, 400 + sx * 10 + i]); for (let i = 0; i < 5; i++) marks.push([sx * 7.7, 2.6 + i * 1.3, Math.PI / 2 - sx * 0.15, 450 + sx * 10 + i]); }
-  for (const [x, y, a, sd] of marks) if (vis(x, y)) { const k = 1 + jit(sd, 0.2); g += path(sh(leafPts([x, y], a, 0.9 * k, 0.4 * k)), C("SkinS")); }
-  for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + (i - 3) * 0.32, c = [Math.cos(a) * 1.9, 15.3 + Math.sin(a) * 0.4 - 0.9]; if (vis(c[0], c[1])) { const k = 1 + jit(500 + i, 0.2); g += path(sh(leafPts(c, a, 0.9 * k, 0.4 * k), true), C("SkinS")); } }
-  // seams: crown to brow centre, crown to each temple (10 teeth, 0.35 wide, deep shade)
-  for (const [a, b, sd] of [[[0, -12.8], [0, -3.8], 600], [[-0.6, -12.6], [-10.2, -3.2], 620], [[0.6, -12.6], [10.2, -3.2], 640]]) {
-    const n = 9 + Math.floor(hash(sd) * 3), q = []; for (let i = 0; i <= 2 * n; i++) { const u = i / (2 * n), d = n2([b[0] - a[0], b[1] - a[1]]); q.push([lerp(a[0], b[0], u) + (i % 2 ? 0.35 : -0.35) * -d[1], lerp(a[1], b[1], u) + (i % 2 ? 0.35 : -0.35) * d[0]]); }
-    const vq = q.filter(([x, y]) => vis(x, y)); if (vq.length > 2) g += `<path d="M${vq.map(([x, y]) => pt(LP(x, y, 0.05))).join("L")}" fill="none" stroke="${C("SkinD")}" stroke-width="${F2(0.26 * s0)}" stroke-linejoin="round"/>`;
+  if (st.black !== false) s += `<rect x="-60" y="-60" width="1200" height="2040" fill="${C0.black}"/>`;
+  // --- 2 hair behind the head: 4 lank strands hanging from the back of the crown (world down), sway +-0.4 cm at 0.25 Hz
+  const sway = 0.4 * Math.sin(2 * Math.PI * 0.25 * T), hairC = mixc(C0.hair, C0.black, 0.6 * (1 - lit));
+  for (const [hx, hy, hz, len, dx] of [[10.2, -7.5, -10, 30, 2.2], [11.4, -3, -9, 24, 3.4], [7.5, -11.5, -11, 36, 4.6], [-10.6, -6, -10, 26, -2.4]]) {
+    const w0 = X.world([hx, hy, hz]), q = []; for (let i = 0; i <= 6; i++) { const u = i / 6; q.push(XY(cam.project([w0[0] + dx * u * u + sway * u + jit(hx * 9 + i, 0.5) * u, w0[1], w0[2] - len * u]))); }
+    s += `<path d="${smoothD(q, false)}" fill="none" stroke="${hairC}" stroke-width="${F2(Math.max(2, 0.3 * s0))}" stroke-linecap="round"/>`;
   }
-  // light zones in the crack: the cranium (top 15 %) in deep shade melting into the cupboard black
-  const capP = (y0) => { const o = []; for (let x = -14; x <= 14; x += 2) o.push([x, y0]); o.push([14, -16], [-14, -16]); return o; };
-  g += path(smoothD(capP(-8.6).map(([x, y]) => LP(x, Math.max(y, -13), 0.2))), C0.SkinD, ` opacity="0.8"`);
-  g += path(smoothD(capP(-11.2).map(([x, y]) => LP(x, Math.max(y, -13), 0.3))), C0.black, ` opacity="0.55"`);
-  // sockets: rounded wedges, outer corners 12 deg lower, left 0.3 lower + 4 % wider; brow ridge light band; deep-shade crescent on the lower rim
-  const slit = lerp(1, 0.59, upF), sockets = [];
-  for (const sx of [-1, 1]) {
-    const c = [sx * 5.2, sx < 0 ? 0.3 : 0], w = 5.0 * (sx < 0 ? 1.04 : 1), h = 4.4 * slit, ox = c[0] + sx * w / 2, ix = c[0] - sx * w / 2;
-    const pts = [[ix, c[1] - 0.2], [c[0] - sx * w * 0.2, c[1] - h / 2], [c[0] + sx * w * 0.22, c[1] - h / 2 + 0.15], [ox, c[1] + 0.53], [c[0] + sx * w * 0.15, c[1] + h / 2], [c[0] - sx * w * 0.25, c[1] + h / 2 - 0.2]];
-    sockets.push({ sx, c, w, h, pts, vis: vis(c[0], c[1]) });
-    if (!vis(c[0], c[1]) && !vis(ox, c[1])) continue;
-    g += path(sh(wob([[ix - sx * 0.3, c[1] - 0.9], [c[0], c[1] - h / 2 - 1.5], [ox + sx * 0.4, c[1] - 0.6], [ox, c[1] - 0.1], [c[0], c[1] - h / 2 - 0.4], [ix, c[1] - 0.6]], 700 + sx)), C("SkinL"));
-    g += path(sh(wob(pts, 720 + sx, 0.1)), C("Dark"), ` stroke="${INK}" stroke-width="${F2(0.48 * s0)}" stroke-linejoin="round"`);
-    g += path(sh([[c[0] - sx * w * 0.3, c[1] + h / 2 - 0.55], [c[0] + sx * w * 0.15, c[1] + h / 2 - 0.25], [ox - sx * 0.4, c[1] + 0.5], [c[0] + sx * w * 0.1, c[1] + h / 2 - 0.75]], false, 0.1), C("SkinD"));
+  // --- 3 neck under the jaw (as on the sheet): a trunk of 4 cords, its base fixed in the cupboard (it does not turn with the head)
+  { const top = X.world([0, 11, -7]), base = [A0[0] - 1.5, A0[1] - p.back - 9, A0[2] - 36 + p.rise * 0.4], cl3 = []; for (let i = 0; i <= 5; i++) cl3.push(lerp3(top, base, i / 5));
+    const sp = cl3.map((q) => XY(cam.project(q))), ks = cl3.map((q) => cam.project(q).s), kw = (u) => ks[Math.min(5, Math.round(u * 5))];
+    const trunk = ribbon(sp, (u) => 4.7 * kw(u), (u) => 4.7 * kw(u), false, false).poly;
+    s += path(smoothD(trunk, true, 0.3), Cn("SkinD"), ` stroke="${INK}" stroke-width="${F2(lw)}" stroke-linejoin="round"`);
+    for (const o of [-3.4, -1.15, 1.1, 3.35]) { const c = sp.map((q, i) => { const a = sp[Math.max(0, i - 1)], b = sp[Math.min(5, i + 1)], d = n2([b[0] - a[0], b[1] - a[1]]); return [q[0] - d[1] * o * ks[i], q[1] + d[0] * o * ks[i]]; });
+      s += path(smoothD(ribbon(c, (u) => (0.8 + 0.12 * jit(o * 7, 1)) * kw(u), (u) => 0.8 * kw(u), false, false).poly, true, 0.3), Cn(o > 0 ? "Skin" : "SkinS")); } }
+  // --- 4 head: ONE silhouette (hull of the lofted skull + jaw), hand-cut wobble 0.15 cm, a slow 4-frame line boil of 0.04 cm
+  const ringPts = (y, n = 24, from = 0) => { const r = rowAt(y), j = jw(y), yy = y + j * drop, hw = r.hw * (y > 12 ? 1 - 0.03 * drop : 1), zf = r.zf + j * slideZ * 0.6, zm = (zf + r.zb) / 2, hd = (zf - r.zb) / 2, o = [];
+    for (let i = from; i < n; i++) { const a = i / n * 2 * Math.PI; o.push(XY(X.P([hw * Math.cos(a), yy, zm + hd * Math.sin(a)]))); } return o; };
+  const cloud = []; for (let y = -13; y <= 17.01; y += 0.5) cloud.push(...ringPts(y));
+  const outline = resample(hull2(cloud), 44).map((q, i) => [q[0] + jit(7000 + i, 0.13 * s0) + jit(7100 + i + boil * 53, 0.04 * s0), q[1] + jit(7200 + i, 0.13 * s0) + jit(7300 + i + boil * 59, 0.04 * s0)]);
+  const headD = smoothD(outline), clipId = uid("hc");
+  s += `<clipPath id="${clipId}"><path d="${headD}"/></clipPath>`;
+  s += path(headD, C("Skin"), ` stroke="${INK}" stroke-width="${F2(2 * lw)}" stroke-linejoin="round" paint-order="stroke"`);
+  let g = "";   // everything clipped to the head
+  // jaw underside (seen when the face turns up): a deep-shade crescent
+  if (upF > 0.05) g += path(smoothD(hull2(ringPts(17).concat(ringPts(15.5, 24, 12), ringPts(14, 24, 12), ringPts(12, 24, 12)))), C("SkinD"), ` opacity="${F2(0.95 * upF)}"`);
+  // tone patches (hand-cut, flat): shade on the door side (-x, away from the candle), one light patch on the brow + one on the cheekbone, cheek hollows
+  const toneS = mixc(C("Skin"), C("SkinS"), 0.6);
+  const shadeP = []; for (let y = -12; y <= 16; y += 2) shadeP.push([-rowAt(y).hw * (0.5 + 0.12 * Math.sin(y * 0.6)) + jit(y, 0.3), y]); for (let y = 16; y >= -12; y -= 2) shadeP.push([-rowAt(y).hw * 1.05, y]);
+  g += path(sh(wob(shadeP, 11)), toneS);
+  g += path(sh(wob([[1.8, -10.6], [6.2, -10.2], [9.6, -7.2], [8.6, -5.4], [4.6, -6.6], [2.2, -8.2]], 21)), mixc(C("Skin"), C("SkinL"), 0.7));
+  g += path(sh(wob([[7.2, 3.3], [10.2, 3.2], [10.9, 5.0], [8.4, 5.6]], 31)), mixc(C("Skin"), C("SkinL"), 0.7));
+  for (const sx of [-1, 1]) g += path(sh(wob([[sx * 8.9, 5.2], [sx * 9.7, 8.5], [sx * 8.3, 13.2], [sx * 7.3, 9.2]], 41 + sx)), toneS);
+  // mouth geometry (no lips): bite line 12 (ends 0.5 higher), upper / lower skin edge, per-tooth roots
+  const bite = (x) => 12 - 0.5 * (x / 7.5) ** 2, ue = (x) => bite(x) - 3.3 + 0.95 * (x / 8) ** 2, le = (x) => bite(x) + 2.85 - 0.75 * (x / 8) ** 2;
+  const mhw = 8.35, tuck = Math.max(0, -slideZ) / 0.7;
+  const sockets = [-1, 1].map((sx) => ({ sx, c: [sx * 5.2, sx < 0 ? 0.3 : 0], w: 5.3 * (sx < 0 ? 1.04 : 1), h: 4.4 * lerp(1, 0.59, upF) }));
+  // pattern: wine-red LEAF MARKS in the shade tone (never orange), each drawn once, sizes vary 20 %: 2 rings round each socket (radial),
+  // 4 fanned rows over brow + cranium, 2 columns down each cheek, a fan on the chin
+  const marks = [];
+  for (const so of sockets) [[10, 3.95, 3.55], [14, 5.45, 4.95]].forEach(([nm, rx, ry], ri) => { for (let i = 0; i < nm; i++) { const a = (i + 0.5 * ri) / nm * 2 * Math.PI; marks.push([so.c[0] + rx * Math.cos(a), so.c[1] + ry * Math.sin(a), a, so.sx * 100 + ri * 20 + i]); } });
+  [[9, 8.6], [11, 10.5], [11, 12.4], [9, 14.2]].forEach(([nm, R], ri) => { for (let i = 0; i < nm; i++) { const a = (-162 + 144 * (i + 0.5 * (ri % 2)) / (nm - 0.5)) * D2R; marks.push([R * Math.cos(a) * 0.95, 2.2 + R * Math.sin(a), a, 300 + ri * 20 + i]); } });
+  for (const sx of [-1, 1]) for (let i = 0; i < 8; i++) { const y = 3.4 + i * 1.6; marks.push([sx * (rowAt(y).hw - 1.5), y, Math.PI / 2 + sx * 0.32, 400 + sx * 10 + i]); if (i < 6) marks.push([sx * (rowAt(y + 0.8).hw - 3.4), y + 0.8, Math.PI / 2 + sx * 0.45, 450 + sx * 10 + i]); }
+  for (let i = 0; i < 7; i++) { const a = Math.PI / 2 + (i - 3) * 0.3; marks.push([Math.sin((i - 3) * 0.3) * 4.4, 15.95 - 0.5 * Math.abs(i - 3) * 0.5, a, 500 + i, true]); }
+  const inSock = (x, y) => sockets.some((so) => ((x - so.c[0]) / (so.w / 2 + 0.75)) ** 2 + ((y - so.c[1]) / (2.2 + 0.7)) ** 2 < 1);
+  const kept = [];
+  for (const m of marks) { const [x, y, a, sd, jaw] = m;
+    if (Math.abs(x) > rowAt(y).hw - 0.7 || y < -12.3 || y > 16.6 || inSock(x, y) || (Math.abs(x) < 2.5 && y > 2.4 && y < 8.8) || (Math.abs(x) < mhw + 0.5 && y > ue(x) - 0.6 && y < le(x) + 0.6)) continue;
+    if (kept.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.12) || !vis(x, y)) continue;
+    kept.push(m); const k = 1 + jit(sd, 0.2); g += path(leafD(leafPts([x, y], a + jit(sd + 3, 0.12), 1.3 * k, 0.56 * k).map(([qx, qy]) => LP(qx, qy, 0.04, !!jaw || y > 13))), C("SkinS")); }
+  // seams: zigzag stitches on the cranium (crown to brow centre, crown to each temple), deep shade
+  for (const [a, b, sd] of [[[0.4, -12.6], [0.2, -7.6], 600], [[-0.8, -12.4], [-8.6, -7.4], 620], [[1.2, -12.4], [8.8, -7.2], 640]]) {
+    const n = 9 + Math.floor(hash(sd) * 3), q = [], d = n2([b[0] - a[0], b[1] - a[1]]); for (let i = 0; i <= 2 * n; i++) { const u = i / (2 * n), o = i % 2 ? 0.35 : -0.35; q.push([lerp(a[0], b[0], u) - o * d[1], lerp(a[1], b[1], u) + o * d[0]]); }
+    const vq = q.filter(([x, y]) => vis(x, y)); if (vq.length > 2) g += line(vq.map(([x, y]) => LP(x, y, 0.05)), C("SkinD"), 0.24 * s0);
+  }
+  // light zone in the crack: the cranium top in deep shade melting into the cupboard black (not when the face turns up)
+  if (upF < 0.95) { const capP = (y0) => { const o = []; for (let x = -14; x <= 14; x += 2) o.push([x, y0 + 0.5 * Math.sin(x * 0.9)]); o.push([14, -16], [-14, -16]); return o; };
+    g += path(smoothD(capP(-9.6).map(([x, y]) => LP(x, Math.max(y, -13), 0.2))), C0.SkinD, ` opacity="${F2(0.5 * (1 - upF))}"`);
+    g += path(smoothD(capP(-11.6).map(([x, y]) => LP(x, Math.max(y, -13), 0.3))), C0.black, ` opacity="${F2(0.45 * (1 - upF))}"`); }
+  // sockets: big tilted wedges (never circles), left 0.3 lower + 4 % wider; brow ridge = a light band; deep-shade crescent on the lower rim
+  for (const so of sockets) { const { sx, c, w, h } = so, kx = w / 5.3, ky = h / 4.4;
+    so.pts = SOCK.map(([x, y]) => [c[0] + sx * x * kx, c[1] + y * ky]); so.vis = vis(c[0], c[1]) || vis(c[0] + sx * 2, c[1]);
+    if (!so.vis) continue;
+    g += path(sh(wob([[-2.9, -1.3], [-0.8, -3.2 * ky - 0.3], [2.1, -2.5 * ky - 0.2], [3.1, 0.1], [1.8, -1.6 * ky], [-0.7, -2.2 * ky]].map(([x, y]) => [c[0] + sx * x * kx, c[1] + y]), 700 + sx, 0.1)), C("SkinL"));
+    g += path(sh(wob(so.pts, 720 + sx, 0.08), false, 0.05, 0.42), C("Dark"), ` stroke="${INK}" stroke-width="${F2(0.4 * s0)}" stroke-linejoin="round"`);
+    g += path(sh([[-1.5, 1.1], [0.7, 1.7], [2.2, 0.5], [0.7, 1.25], [-1.0, 0.75]].map(([x, y]) => [c[0] + sx * x * kx, c[1] + y * ky]), false, 0.1), C("SkinD"));
   }
   // nose hole: inverted heart, y +3..+8.2, 3.6 wide, septum line
-  if (vis(0, 5.5)) {
-    const nh = [[0, 3], [1.15, 4.6], [1.8, 6.7], [1.3, 8.2], [0.25, 7.6], [0, 7.3], [-0.25, 7.6], [-1.3, 8.2], [-1.8, 6.7], [-1.15, 4.6]];
-    g += path(sh(wob(nh, 800, 0.08), false, 0.05), C("Dark"), ` stroke="${INK}" stroke-width="${F2(0.36 * s0)}" stroke-linejoin="round"`);
+  if (vis(0, 5.5) || vis(1.5, 6)) {
+    const nh = [[0, 3], [1.15, 4.6], [1.8, 6.7], [1.3, 8.2], [0.25, 7.6], [0, 7.2], [-0.25, 7.6], [-1.3, 8.2], [-1.8, 6.7], [-1.15, 4.6]];
+    g += path(sh(wob(nh, 800, 0.08), false, 0.05, 0.45), C("Dark"), ` stroke="${INK}" stroke-width="${F2(0.3 * s0)}" stroke-linejoin="round"`);
     g += path(sh([[0.4, 4.4], [1.3, 6.6], [0.9, 7.8], [0.35, 6.8]], false, 0.06), C("SkinD"));
-    g += `<path d="M${pt(LP(0, 7.4, 0.08))}L${pt(LP(0, 5.6, 0.08))}" stroke="${C("SkinD")}" stroke-width="${F2(0.3 * s0)}" stroke-linecap="round"/>`;
   }
-  // mouth: no lips; upper gum line 9.6 (8.6 at +-7.5), bite 12, lower gum 14.4; raw rim scallops; teeth 12 + 10
-  const bow = 1.2 * upF, gy = (x) => 9.6 - (x / 7.5) ** 2 - bow * (x / 7.5) ** 2, ue = (x) => gy(x) - 0.9;
-  const lg = (x) => 13.9 - 0.8 * (x / 6.5) ** 2, le = (x) => lg(x) + 0.9, tuck = Math.max(0, -slideZ) / 0.7;
-  const xs = []; for (let i = 0; i <= 20; i++) xs.push(-8.3 + 16.6 * i / 20);
-  const mouthPoly = xs.map((x) => LP(x, ue(x), 0.02)).concat(xs.slice().reverse().map((x) => LP(x, le(x), 0.02, true)));
-  g += path(smoothD(mouthPoly, true, 0.3), C("Dark"));
-  g += path(sh([[-4.5, 10.6], [4.5, 10.6], [3.5, 12.4 + drop * 0.8], [-3.5, 12.4 + drop * 0.8]], false), C0.Dark);
-  const tooth = (x, top, w, l, up, sd, chip) => { const lean = jit(sd, 3) * D2R, dir = up ? 1 : -1, tip = top + dir * l;
-    let q = [[x - w / 2, top], [x + w / 2, top], [x + w * 0.47, tip - dir * 0.45], [x + w * 0.2, tip], [x - w * 0.2, tip], [x - w * 0.47, tip - dir * 0.45]];
-    if (chip) q = [[x - w / 2, top], [x + w / 2, top], [x + w * 0.47, tip - dir * 0.45], [x + w * 0.2, tip], [x - w * 0.05, tip - dir * 0.4], [x - w * 0.47, tip - dir * 0.6]];
-    return q.map(([qx, qy]) => [x + (qx - x) * Math.cos(lean) - (qy - top) * Math.sin(lean), top + (qx - x) * Math.sin(lean) + (qy - top) * Math.cos(lean)]); };
-  const UP = [[1.35, 2.3], [1.1, 2.0], [1.2, 2.6], [1.0, 1.8], [1.0, 1.8], [1.4, 1.6]], LO = [[0.9, 1.9], [0.9, 1.9], [1.0, 2.2], [1.0, 1.6], [1.0, 1.6]];
-  const toothSvg = (q, jaw, up, sd) => { const qx = q.reduce((a, b) => a + b[0], 0) / q.length, qy = q.reduce((a, b) => a + b[1], 0) / q.length; if (!vis(qx, Math.min(qy, 12))) return "";
-    const d = sh(q, jaw, 0.06), x0 = q[0][0], x1 = q[1][0], top = q[0][1], dir = up ? 1 : -1;
-    return path(d, C("Teeth"), ` stroke="${C0.Dark}" stroke-width="${F2(0.3 * s0)}" stroke-linejoin="round"`) + path(sh([[x0, top], [lerp(x0, x1, 0.35), top], [lerp(x0, x1, 0.32), q[3][1] - dir * 0.3], [x0 + 0.06, q[5][1]]], jaw, 0.07), C("TeethS"))
-      + path(sh([[x0, top], [x1, top], [x1, top + dir * 0.5], [x0, top + dir * 0.5]], jaw, 0.08), C("TeethRoot")); };
+  // mouth: dark, tongue, lower gums + teeth (on the jaw), upper gums + teeth, raw rim scallops
+  const xs = []; for (let i = 0; i <= 20; i++) xs.push(-mhw + 2 * mhw * i / 20);
+  g += path(smoothD(xs.map((x) => LP(x, ue(x), 0.02)).concat(xs.slice().reverse().map((x) => LP(x, le(x), 0.02, true))), true, 0.3), C("Dark"));
+  const toothPts = (x, root, w, l, dir, sd, chip) => { const lean = jit(sd, 3) * D2R, tip = root + dir * l, a = 0.34 * dir, cs = Math.cos(lean), sn = Math.sin(lean);
+    const q = [[-w / 2, root + a], [-w * 0.27, root + a * 0.22], [0, root], [w * 0.27, root + a * 0.22], [w / 2, root + a], [w / 2, tip - dir * 0.4], [w * 0.34, tip], [-w * 0.34, tip], [-w / 2, tip - dir * 0.4]];
+    if (chip) { q[6] = [w * 0.1, tip - dir * 0.1]; q[7] = [-w * 0.12, tip - dir * 0.5]; q[8] = [-w / 2, tip - dir * 0.8]; }
+    return q.map(([qx, qy]) => [x + qx * cs - (qy - root) * sn, root + qx * sn + (qy - root) * cs]); };
+  const toothSvg = (x, root, w, l, dir, sd, jaw, chip) => { if (!vis(x, 11) && !vis(x - Math.sign(x) * 0.6, 11)) return ["", ""];
+    const a = 0.34 * dir, tip = root + dir * l, e = dir * 0.55;
+    const gum = path(sh([[x - w / 2 - 0.08, root + a + e], [x - w / 2 - 0.08, root + a - e * 0.4], [x - w * 0.25, root - e * 0.95], [x + w * 0.25, root - e * 0.95], [x + w / 2 + 0.08, root + a - e * 0.4], [x + w / 2 + 0.08, root + a + e]], jaw, 0.03), C("Gum"));
+    return [gum, path(sh(toothPts(x, root, w, l, dir, sd, chip), jaw, 0.06, 0.34), C("Teeth"), ` stroke="${C0.Dark}" stroke-width="${F2(0.2 * s0)}" stroke-linejoin="round"`)
+      + path(sh([[x - w / 2 + 0.08, root + a + dir * 0.1], [x - w * 0.14, root + a * 0.7 + dir * 0.1], [x - w * 0.2, tip - dir * 0.45], [x - w / 2 + 0.1, tip - dir * 0.5]], jaw, 0.07), C("TeethS"))
+      + path(sh([[x - w / 2 + 0.08, root + a + dir * 0.05], [x, root + dir * 0.08], [x + w / 2 - 0.08, root + a + dir * 0.05], [x + w / 2 - 0.08, root + a + dir * 0.5], [x, root + dir * 0.42], [x - w / 2 + 0.08, root + a + dir * 0.5]], jaw, 0.08), C("TeethRoot"))]; };
   let lowT = "", upT = "", lowGum = "", upGum = "", tongueBack = "", tongueFront = "";
-  // lower row (moves with the jaw; V tucks it behind the upper row)
-  for (const sx of [-1, 1]) { let acc = 0.05; LO.forEach(([w, l], i) => { const x = sx * (acc + w / 2); acc += w + 0.1; const top = lg(x) - tuck * 0.55; lowT += toothSvg(tooth(x, top, w, l, false, 900 + sx * 10 + i), true, false); }); }
-  { const q = xs.map((x) => [x, lg(x) - 0.3]).concat(xs.slice().reverse().map((x) => [x, le(x)])); lowGum = path(sh(q, true, 0.03), C("Gum")); }
-  for (const sx of [-1, 1]) { let acc = 0.05; UP.forEach(([w, l], i) => { const x = sx * (acc + w / 2); acc += w + 0.12; upT += toothSvg(tooth(x, gy(x), w, l, true, 950 + sx * 10 + i, sx < 0 && i === 2), false, true); }); }
-  { const top = xs.map((x) => [x, ue(x)]), bot = []; for (let i = 20; i >= 0; i--) { const x = xs[i]; bot.push([x, gy(x) + 0.25 + 0.3 * Math.abs(Math.sin(x * 2.3))]); } upGum = path(sh(top.concat(bot), false, 0.03), C("Gum")); }
-  const tg = p.mouth.tg;
-  if (tg === "T") tongueBack = path(sh([[-3, 12.1], [3, 12.1], [3.2, 12.9 + drop * 0.3], [-3.2, 12.9 + drop * 0.3]], false, 0.01), C("Tongue"));
-  if (tg === "A") tongueBack = path(sh([[-4, 12 + drop - 1.1], [0, 12 + drop - 1.7], [4, 12 + drop - 1.1], [3, 12 + drop - 0.2], [-3, 12 + drop - 0.2]], false, 0.01), C("Tongue")) + `<path d="M${pt(LP(-1.2, 12 + drop - 1.3, 0.05))}L${pt(LP(0.6, 12 + drop - 1.45, 0.05))}" stroke="${C("Glint")}" stroke-width="${F2(0.25 * s0)}" stroke-linecap="round"/>`;
-  if (tg === "R") tongueBack = path(sh([[-2.4, 12 + drop * 0.9], [0, 12 + drop * 0.25], [2.4, 12 + drop * 0.9], [1.2, 12 + drop * 0.7], [0, 12 + drop * 0.55], [-1.2, 12 + drop * 0.7]], false, 0.01), C("Tongue"));
-  if (tg === "TH") tongueFront = path(sh([[-1.1, 11.6], [1.1, 11.6], [1.0, 12.4 + drop * 0.6], [0, 12.7 + drop * 0.6], [-1.0, 12.4 + drop * 0.6]], false, 0.5), C("Tongue"), ` stroke="${C0.Dark}" stroke-width="${F2(0.2 * s0)}"`);
+  for (const sx of [-1, 1]) { let acc = 0.04; LO_T.forEach(([w, l], i) => { const x = sx * (acc + w / 2); acc += w + 0.07; const [gm, tt] = toothSvg(x, bite(x) + 0.08 + l - tuck * 0.6, w, l, -1, 900 + sx * 10 + i, true); lowGum += gm; lowT += tt; }); }
+  for (const sx of [-1, 1]) { let acc = 0.04; UP_T.forEach(([w, l], i) => { const x = sx * (acc + w / 2); acc += w + 0.07; const [gm, tt] = toothSvg(x, bite(x) - l, w, l, 1, 950 + sx * 10 + i, false, sx < 0 && i === 2); upGum += gm; upT += tt; }); }
+  const tg = p.mouth.tg, by = 12 + drop;
+  if (tg === "T") tongueBack = path(sh([[-3.2, 12.0], [3.2, 12.0], [3.4, 12.2 + drop * 0.6], [-3.4, 12.2 + drop * 0.6]], false, 0.01), C("Tongue"));
+  if (tg === "A") tongueBack = path(sh([[-4.2, by - 1.2], [0, by - 1.9], [4.2, by - 1.2], [3.2, by + 0.3], [-3.2, by + 0.3]], false, 0.01), C("Tongue")) + line([LP(-1.2, by - 1.4, 0.05), LP(0.6, by - 1.55, 0.05)], C("Glint"), 0.25 * s0);
+  if (tg === "R") tongueBack = path(sh([[-2.4, 12 + drop * 0.95], [0, 12 + drop * 0.2], [2.4, 12 + drop * 0.95], [1.2, 12 + drop * 0.75], [0, 12 + drop * 0.6], [-1.2, 12 + drop * 0.75]], false, 0.01), C("Tongue"));
+  if (tg === "TH") tongueFront = path(sh([[-1.15, 11.7], [1.15, 11.7], [1.05, 12.3 + drop * 0.7], [0, 12.7 + drop * 0.7], [-1.05, 12.3 + drop * 0.7]], false, 0.5), C("Tongue"), ` stroke="${C0.Dark}" stroke-width="${F2(0.2 * s0)}"`);
   g += tongueBack + lowGum + lowT + upGum + upT + tongueFront;
-  // raw rim: 14 scallops on the upper mouth edge, 12 on the lower (the skin simply ends there)
-  const scal = (fn, n, jaw, sgn) => { const q = []; for (let i = 0; i <= n; i++) { const x = -8.3 + 16.6 * i / n; q.push(LP(x, fn(x), 0.08, jaw)); if (i < n) { const xm = x + 8.3 / n; q.push(LP(xm, fn(xm) + sgn * 0.3, 0.08, jaw)); } } return `<path d="M${q.map(pt).join("L")}" fill="none" stroke="${C("SkinD")}" stroke-width="${F2(0.28 * s0)}" stroke-linejoin="round"/>`; };
+  const scal = (fn, n, jaw, sgn) => { const q = []; for (let i = 0; i <= n; i++) { const x = -mhw + 2 * mhw * i / n; q.push(LP(x, fn(x), 0.08, jaw)); if (i < n) { const xm = x + mhw / n; q.push(LP(xm, fn(xm) + sgn * 0.32, 0.08, jaw)); } } return line(q, C("SkinD"), 0.26 * s0); };
   g += scal(ue, 14, false, 1) + scal(le, 12, true, -1);
-  // hair: 5 lank strands (3 stuck across the forehead, 2 hanging past the left socket), sway +-0.4 at 0.25 Hz
-  const sway = 0.4 * Math.sin(2 * Math.PI * 0.25 * T);
-  const hair = [[[-2.2, -12.6], [0.5, -9], [2.8, -5.2]], [[0.8, -12.8], [3.6, -9.4], [5.8, -6]], [[-4.4, -12.2], [-3.2, -8.4], [-1.4, -5.0]], [[-8.6, -9.4], [-8.7, -3], [-8.0 + sway, 2.2], [-7.4 + sway * 1.4, 5.2]], [[-9.8, -7.6], [-10.2, -1.5], [-9.9 + sway * 1.2, 4.4]]];
-  for (const h of hair) { const q = []; for (let i = 0; i < h.length - 1; i++) for (let j = 0; j < 4; j++) q.push(lerp3([...h[i], 0], [...h[i + 1], 0], j / 4)); q.push([...h[h.length - 1], 0]);
-    const sp = q.map(([x, y]) => LP(x, y, 0.35)); g += path(smoothD(ribbon(sp, (u) => 0.16 * s0 * (1 - 0.4 * u)).poly), C0.hair === "#2a0c18" ? mixc(C0.hair, C0.black, 1 - lit) : C0.hair); }
-  // glints: 9 dashes (brow 2, cheekbones 2, nose rim 1, chin 1, teeth 3), each drifts 0.3 along its form over 3.2 s
-  const drift = 0.3 * Math.sin(2 * Math.PI * T / 3.2), gl = [[-4.6, -3.4, 0.8, 0.1], [5.6, -3.6, 1.2, -0.1], [-10.2, 3.8, 1.0, 1.2], [9.9, 3.6, 1.4, -1.2], [1.6, 4.4, 0.8, 1.3], [1.3, 16.0, 0.9, 0.3]];
-  const glintOp = 1 - 0.3 * p.inhale;
-  for (const [x, y, l, a] of gl) if (vis(x, y)) { const d = [Math.cos(a), Math.sin(a)], c = [x + d[0] * drift, y + d[1] * drift]; g += `<path d="M${pt(LP(c[0] - d[0] * l / 2, c[1] - d[1] * l / 2, 0.1, y > 12))}L${pt(LP(c[0] + d[0] * l / 2, c[1] + d[1] * l / 2, 0.1, y > 12))}" stroke="${C("Glint")}" stroke-width="${F2(0.25 * s0)}" stroke-linecap="round" opacity="${F2(glintOp)}"/>`; }
-  const toothGl = [[-0.7, 10.4], [0.75, 10.5], [-2.9, 10.3], [2.4, 10.2], [3.6, 10.1]];
-  const tgl = (k, op) => toothGl.slice(0, k).map(([x, y]) => vis(x, y) ? `<path d="M${pt(LP(x, y - 0.3 + drift * 0.5, 0.12))}L${pt(LP(x, y + 0.5 + drift * 0.5, 0.12))}" stroke="${C0.Glint}" stroke-width="${F2(0.25 * s0)}" stroke-linecap="round" opacity="${F2(op)}"/>` : "").join("");
-  g += tgl(3, glintOp * Math.max(0.3, lit));
-  // rim light on the top contours (cranium only), fades with lit
-  { const cr = hull2(rings.slice(0, 8).flat()), cx = cr.reduce((a, b) => a + b[0], 0) / cr.length, cyy = cr.reduce((a, b) => a + b[1], 0) / cr.length; let run = [], rim = "";
-    for (let i = 0; i < cr.length; i++) { const a = cr[i], b = cr[(i + 1) % cr.length], m = [(a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cyy], e = n2([b[0] - a[0], b[1] - a[1]]); let nn = [e[1], -e[0]]; if (nn[0] * m[0] + nn[1] * m[1] < 0) nn = [-nn[0], -nn[1]];
-      if (nn[1] < -0.45) { if (!run.length) run.push(a); run.push(b); } else if (run.length) { rim += `<path d="M${run.map(pt).join("L")}" fill="none" stroke="${C0.Rim}" stroke-width="${F2(C0.A.rim)}" stroke-linecap="round" opacity="${F2(0.75 * lit)}"/>`; run = []; } }
-    if (run.length) rim += `<path d="M${run.map(pt).join("L")}" fill="none" stroke="${C0.Rim}" stroke-width="${F2(C0.A.rim)}" stroke-linecap="round" opacity="${F2(0.75 * lit)}"/>`;
-    s += `<g clip-path="url(#${clipId})">${g}</g>`;
-    // darkness: he slides out of the candle's reach (lit -> 0 leaves the eyes + 5 tooth glints)
-    if (lit < 0.999) s += `<g clip-path="url(#${clipId})"><rect x="-60" y="-60" width="1200" height="2040" fill="${C0.black}" opacity="${F2(0.92 * (1 - lit) ** 1.5)}"/></g>`;
-    if (beat === "up" && lit < 0.6) s += tgl(5, 0.85 * (1 - lit));
-    // jaw-up neck cords (4) under the jaw
-    if (upF > 0.2) for (const x of [-3, -1, 1, 3]) s += `<path d="M${pt(XY(X.P([x, 16.2, -3])))}Q${pt(XY(X.P([x * 1.1, 12, -9])))} ${pt(XY(X.P([x * 1.2, 4, -13])))}" fill="none" stroke="${mixc(C0.SkinS, C0.black, 1 - lit)}" stroke-width="${F2(0.5 * s0)}" stroke-linecap="round" opacity="${F2(upF)}"/>`;
-    s += rim;
-  }
-  // eyes: glow (2 hand-cut shapes), dot 1.2 across, pupil 0.35; eyes are brightest when the room is darkest; in "slide" they lag 4 f
+  // hair on the face: 3 thin strands stuck across the forehead, 2 hanging past the left socket (sway, tips only)
+  for (const h of [[[-2.2, -12.6], [0.3, -9.4], [2.2, -6.4]], [[1.6, -12.8], [4.2, -10], [6.6, -7.4]], [[-4.6, -12.2], [-3.6, -9], [-2.4, -6.2]], [[-8.9, -9.4], [-9.3, -3.5], [-8.9 + sway, 1.6], [-8.4 + sway * 1.4, 4.6]], [[-10.2, -7.6], [-10.5, -1.5], [-10.2 + sway * 1.2, 3.8]]])
+    g += `<path d="${smoothD(h.map(([x, y]) => LP(x, y, 0.3)), false)}" fill="none" stroke="${hairC}" stroke-width="${F2(Math.max(2, 0.28 * s0))}" stroke-linecap="round"/>`;
+  // glints: small hard pale dashes (brow 2, cheekbones 2, nose rim 1, chin 1; teeth 3 below), each drifts 0.3 cm over 3.2 s
+  const drift = 0.3 * Math.sin(2 * Math.PI * T / 3.2), glintOp = 1 - 0.3 * p.inhale;
+  for (const [x, y, l, a] of [[-4.2, -4.6, 0.9, 0.1], [5.4, -8.6, 1.5, -0.5], [-10.2, 3.8, 1.0, 1.2], [9.9, 3.9, 1.4, -1.2], [2.3, 5.2, 0.8, 1.3], [1.5, 16.1, 0.9, 0.2]]) if (vis(x, y)) { const d = [Math.cos(a), Math.sin(a)], c = [x + d[0] * drift, y + d[1] * drift];
+    g += line([LP(c[0] - d[0] * l / 2, c[1] - d[1] * l / 2, 0.1, y > 12), LP(c[0] + d[0] * l / 2, c[1] + d[1] * l / 2, 0.1, y > 12)], C("Glint"), 0.25 * s0, ` opacity="${F2(glintOp)}"`); }
+  const toothGl = [[-0.75, 10.3], [0.8, 10.4], [3.3, 10.0], [-3.2, 10.1], [4.7, 10.3]];
+  const tgl = (k, op) => toothGl.slice(0, k).map(([x, y]) => vis(x, y) ? line([LP(x, y - 0.35 + drift * 0.5, 0.12), LP(x, y + 0.5 + drift * 0.5, 0.12)], C0.Glint, 0.24 * s0, ` opacity="${F2(op)}"`) : "").join("");
+  g += tgl(3, glintOp * Math.max(0.3, lit) * 0.9);
+  // shot 26: half the face goes dark (the side away from Granny's flame), a hand-cut terminator that creeps across with the turn
+  if (p.half > 0.02) { const xT = lerp(-13, 1.5, p.half), q = []; for (let y = -13; y <= 17; y += 2.5) q.push([xT + 1.1 * Math.sin(y * 0.55) + jit(880 + y, 0.4) + 0.12 * y, y]); q.push([-16, 19], [-16, -15]);
+    g += path(smoothD(q.map(([x, y]) => LP(cl(x, -13, 13), cl(y, -13, 17), 0.2)).concat([[-200, 2200], [-200, -200]]), true, 0.3), C0.Dark, ` opacity="0.74"`); }
+  s += `<g clip-path="url(#${clipId})">${g}`;
+  // darkness: he slides out of the candle's reach (lit -> 0 leaves the eye dots + 5 tooth glints)
+  if (lit < 0.999) s += `<rect x="-60" y="-60" width="1200" height="2040" fill="${C0.black}" opacity="${F2(0.94 * (1 - lit) ** 1.5)}"/>`;
+  s += `</g>`;
+  if (beat === "up" && lit < 0.6) s += tgl(5, 0.85 * (1 - lit));
+  // rim light on the top contours only, fades with lit
+  { const cx = outline.reduce((a, b) => a + b[0], 0) / outline.length, cy = outline.reduce((a, b) => a + b[1], 0) / outline.length; let run = [];
+    const flush = () => { if (run.length > 1) s += `<path d="${smoothD(run, false)}" fill="none" stroke="${C0.Rim}" stroke-width="${F2(C0.A.rim)}" stroke-linecap="round" opacity="${F2(0.8 * lit)}"/>`; run = []; };
+    for (let i = 0; i < outline.length; i++) { const a = outline[i], b = outline[(i + 1) % outline.length], m = [(a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy], e = n2([b[0] - a[0], b[1] - a[1]]); let nn = [e[1], -e[0]]; if (nn[0] * m[0] + nn[1] * m[1] < 0) nn = [-nn[0], -nn[1]];
+      if (nn[1] < -0.5 && nn[0] > -0.35) { if (!run.length) run.push(a); run.push(b); } else flush(); }
+    flush(); }
+  // eyes: PINPOINT dots (1.0 cm, no pupil, no lid) + 2 hand-cut glow shapes; brightest when the room is darkest; in "slide" they lag 4 f
   const pe = beat === "slide" ? facePose(beat, Math.max(0, t - 4 * FR), st) : p, XE = pe === p ? X : headXf(cam, [A0[0], A0[1] - pe.back, A0[2] + pe.rise], pe);
   const eyes = [];
   for (const so of sockets) {
-    if (!(XE.facing(L(so.c[0], so.c[1]), normalAt(so.c[0], so.c[1])) > 0.02)) continue;
-    const gy2 = cl(pe.gaze[1] * 1.3, -(so.h / 2 - 0.65), so.h / 2 - 0.65), gx2 = cl(pe.gaze[0] * 1.7 / 1.7, -1.7, 1.7);
-    const ec = [so.c[0] + gx2, so.c[1] + gy2], q = XE.P(L(ec[0], ec[1], 0.1)), k = q.s, gd = n2([pe.gaze[0] + 1e-3, pe.gaze[1]]);
+    if (!so.vis) continue;
+    const ky = so.h / 4.4, ec = [so.c[0] + cl(pe.gaze[0], -1.7, 1.7) + (so.sx < 0 ? 0.15 : -0.1), so.c[1] + cl(pe.gaze[1], -1.3, 1.3) * ky - 0.1 * ky];
+    const q = XE.P(L(ec[0], ec[1], 0.1)), k = q.s, gd = n2([pe.gaze[0] + 1e-3, pe.gaze[1]]), op = pe.dot;
     const cut = (r, n, sd) => { const o = []; for (let i = 0; i < n; i++) { const a = (i + jit(sd + i, 0.25)) / n * 2 * Math.PI, rr = r * (1 + jit(sd + 40 + i, 0.16)); o.push([q.x + 0.2 * k * gd[0] + rr * Math.cos(a), q.y + 0.2 * k * gd[1] + rr * Math.sin(a)]); } return o; };
-    const op = pe.dot;
-    if (C0.A.glow1 > 0 && glow > 0.01) s += path(smoothD(cut(2.1 * k, 8, 1000 + so.sx * 50)), C0.Glow2, ` opacity="${F2(C0.A.glow2 * glow * op)}"`) + path(smoothD(cut(1.1 * k, 7, 1100 + so.sx * 50)), C0.Glow1, ` opacity="${F2(C0.A.glow1 * glow * op)}"`);
-    const dot = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * Math.PI; dot.push([q.x + 0.6 * k * (1 + jit(1200 + so.sx * 9 + i, 0.07)) * Math.cos(a), q.y + 0.6 * k * (1 + jit(1300 + so.sx * 9 + i, 0.07)) * Math.sin(a)]); }
-    s += path(smoothD(dot), C0.Eye, ` opacity="${F2(op)}"`) + `<circle cx="${F2(q.x + 0.12 * k * gd[0])}" cy="${F2(q.y + 0.12 * k * gd[1])}" r="${F2(0.175 * k)}" fill="${C0.Pupil}" opacity="${F2(op)}"/>`;
+    if (C0.A.glow1 > 0 && glow > 0.01) s += `<g style="mix-blend-mode:screen">${path(smoothD(cut(2.1 * k, 8, 1000 + so.sx * 50)), C0.Glow2, ` opacity="${F2(Math.min(1, C0.A.glow2 * 1.6) * glow * op)}"`)}${path(smoothD(cut(1.1 * k, 7, 1100 + so.sx * 50)), C0.Glow1, ` opacity="${F2(Math.min(1, C0.A.glow1 * 1.6) * glow * op)}"`)}</g>`;
+    const dot = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * Math.PI; dot.push([q.x + 0.5 * k * (1 + jit(1200 + so.sx * 9 + i, 0.09)) * Math.cos(a), q.y + 0.5 * k * (1 + jit(1300 + so.sx * 9 + i, 0.09)) * Math.sin(a)]); }
+    s += path(smoothD(dot), C0.Eye, ` opacity="${F2(op)}"`);
     eyes.push([q.x, q.y]);
   }
   // door-edge shadow band (1.2 cm, Dark 60 %) down the door side of the crack
-  const crack = st.crack ?? 0.55, swing = st.swing ?? 0, th = GEO.leafAngle(crack, swing) * D2R, ex = 250 + 48 * Math.cos(th), ey = 83 + 48 * Math.sin(th);
+  const dr = faceDoor(beat, t), crack = st.crack ?? dr.crack, swing = st.swing ?? dr.swing, th = GEO.leafAngle(crack, swing) * D2R, ex = 250 + 48 * Math.cos(th), ey = 83 + 48 * Math.sin(th);
   { const a = cam.project([ex, ey, 0]), b = cam.project([ex, ey, 104]), j = cam.project([298, 83, 52]), m = cam.project([ex, ey, 52]), dd = n2([j.x - m.x, j.y - m.y]), w = 1.2 * m.s;
     s += `<path d="M${pt([a.x, a.y])}L${pt([b.x, b.y])}L${pt([b.x + dd[0] * w, b.y + dd[1] * w])}L${pt([a.x + dd[0] * w, a.y + dd[1] * w])}Z" fill="${C0.Dark}" opacity="0.6"/>`; }
   // fog (outside the crack: drawn after the door): 3 nested hand-cut lobes, 30 / 18 / 10 %, 25 -> 40 cm out, sinking 8, gone after 1.5 s
   let fog = "";
   if (p.fogAge >= 0 && p.fogAge < 1.5) {
-    const u = p.fogAge / 1.5, m0 = X.world([0, 12 + drop * 0.5, 4]), out = [0, 1, 0], boil = Math.floor(f / 3);
+    const u = p.fogAge / 1.5, m0 = X.world([0, 12 + drop * 0.5, 4]), out = [0, 1, 0], bo = Math.floor(f / 3);
     [[1, 0.3], [0.7, 0.18], [0.45, 0.1]].reverse().forEach(([sc, op], li) => {
       const r = lerp(6, 16, u) * (1.25 - 0.25 * sc) * (li === 2 ? 0.55 : li === 1 ? 0.8 : 1), c = add(m0, add(mul(out, lerp(10, 32, u) * (0.85 + 0.1 * li)), [lerp(-2, 3, u), 0, -8 * u + li * 0.6]));
       const q = cam.project(c), o = [];
-      for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * Math.PI, rr = (r + jit(boil * 31 + li * 7 + i, 0.4 * 2.5)) * q.s; o.push([q.x + rr * Math.cos(a) * 1.25, q.y + rr * Math.sin(a) * 0.8]); }
-      fog += path(smoothD(o), C0.Fog, ` opacity="${F2(op * (li === 0 ? 0.33 : li === 1 ? 0.6 : 1) * (1 - u) ** 0.8 * 3.3 / 3.3)}"`);
+      for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * Math.PI, rr = (r + jit(bo * 31 + li * 7 + i, 1)) * q.s; o.push([q.x + rr * Math.cos(a) * 1.25, q.y + rr * Math.sin(a) * 0.8]); }
+      fog += path(smoothD(o), C0.Fog, ` opacity="${F2(op * (li === 0 ? 0.33 : li === 1 ? 0.6 : 1) * (1 - u) ** 0.8)}"`);
     });
   }
   // logs: one head, hidden body (no shoulders drawn)
-  const h0 = X.P([0, 2, -8]), up = X.P([0, -10, -8]), dn = X.P([0, 16, -2]);
+  const h0 = X.P([0, 2, -8]), up = X.P([0, -10, -8]), dn = X.P([0, 16, -2]), cr = X.P([0, -13, -5]), ch = X.P([0, 17, 2.7]);
   logHead({ owner: "rawhead", head: [h0.x, h0.y], rot: Math.atan2(up.x - h0.x, -(up.y - h0.y)) / D2R, headH: 30 * s0, headW: 24 * s0, jaw: [dn.x, dn.y], neckTop: [h0.x, h0.y], neckBase: [h0.x, h0.y], k: 1, view: "front", hidden: true });
   const masked = st.mask === false ? s : slitMask(cam, crack, swing).wrap(s);
-  return { svg: masked, fog, eyes, k: s0, faceH: Math.hypot(X.P([0, -13, -5]).x - X.P([0, 17, 2.7]).x, X.P([0, -13, -5]).y - X.P([0, 17, 2.7]).y), toString() { return masked + fog; } };
+  return { svg: masked, fog, eyes, k: s0, crack, swing, faceH: Math.hypot(cr.x - ch.x, cr.y - ch.y), box: outline.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]), toString() { return masked + fog; } };
 }
