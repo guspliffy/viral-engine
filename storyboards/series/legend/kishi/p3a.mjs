@@ -20,9 +20,11 @@ const KISHI = KC.kishi(), GIRL = KP.girl(), SIS = KP.sister();
 const shake = (up) => (up < 0 || up >= 0.4 ? [0, 0] : [14 * Math.sin(2 * Math.PI * 11 * up) * (1 - up / 0.4), 10 * Math.sin(2 * Math.PI * 7 * up + 1) * (1 - up / 0.4)]);
 
 // the yard frame: mood first, set back, people (the callback), front, light, grade, vignette, grain
-function frame(t, th, yardOpts, people, sh = [0, 0]) {
+const RLIGHT = {};                                              // KW.light per board T (cached), the yard fire / ember levels over time
+function frame(t, th, yardOpts, people, sh = [0, 0], T = null) {
   resetIds(); LK.resetIds(); LK.mood(th);
-  const S = KY.yard(null, t, { night: 3, fire: 0, embers: 0.25, ...yardOpts });
+  const L = T ? (RLIGHT.L ??= KW.light(T)) : null;
+  const S = KY.yard(null, t, { night: 3, fire: L ? L.level("yardFire", t) : 0, embers: L ? L.level("embers", t) : 0.25, ...yardOpts });
   const scene = S.back + people(S) + S.mid + S.front + S.light;
   const g = sh[0] || sh[1] ? `<g transform="translate(${sh[0].toFixed(2)} ${sh[1].toFixed(2)})">${scene}</g>` : scene;
   return g + LK.grade() + LK.vignette() + LK.grain(7);
@@ -34,18 +36,19 @@ const headXY = (S, p, h) => { const q = S.cam.project(KW.at(p[0], p[1], h)); ret
 // ---------------------------------------------------------------- shot 19
 const A19 = actor(KISHI);
 function shot19(t, x) {
-  const u = x.u, view = KW.view("Y-BEADS", { C: [0, 480, 24], F: 1100 + 200 * seg(u, 1.6, 3.57) });
+  // FIX-1 F3: nearer + lower camera (y 440, was 480): the beads stay >= 24 px (s >= 13.3), his shins and feet fill the lower frame
+  const u = x.u, view = KW.view("Y-BEADS", { C: [0, 440, 24], F: 1500 + 200 * seg(u, 1.6, 3.57) });
   const beadsU = ease((u - 0.25) / 2.3);
   return frame(t, 0.5, { view, beadsU }, (S) => {
     const r = play(u, A19.stand(3.6)), a = place(S, "him3");
     return KC.draw(KISHI, r.pose, { x: a.x + r.x * a.k, y: a.y, k: a.k, yaw: 0, on: "floor" }, { face: 0 });
-  });
+  }, [0, 0], x.T);
 }
 
 // ---------------------------------------------------------------- shot 20
 const A20k = actor(KISHI), A20g = actor(GIRL);
 function shot20(t, x) {
-  const u = x.u, view = KW.view("Y-BETWEEN", { C: [-90, 640, 150], yaw: -71, F: mixn(1700, 2200, seg(u, 0.4, 4.12)) });
+  const u = x.u, view = KW.view("Y-BETWEEN", { C: [10, 640, 160], yaw: -97, cy: 840, F: mixn(1700, 2200, seg(u, 0.4, 4.12)) });   // FIX-1 F1: over her LEFT shoulder: her head lower-left (x 263 -> 181), his face right of it (x 683 -> 725, y ~770)
   return frame(t, 0.8, { view, beadsU: 1 }, (S) => {
     const rk = play(u, A20k.stand(4.2)), rg = play(u, A20g.stand(4.2)), ak = place(S, "him3"), ag = place(S, "girl3");
     const [hx, hy] = headXY(S, [0, 380], HEAD.him); x.face(hx, hy, 0.5 * ak.k);
@@ -53,7 +56,7 @@ function shot20(t, x) {
     // the girl is nearer the camera (OTS): him first, then her
     return KC.draw(KISHI, rk.pose, { x: ak.x + rk.x * ak.k, y: ak.y, k: ak.k, yaw: 0, on: "floor" }, st)
       + drawStock(GIRL, { ...rg.pose, expr: { state: "calm", look: 0 } }, { x: ag.x + rg.x * ag.k, y: ag.y, k: ag.k, yaw: 180, on: "floor" });
-  });
+  }, [0, 0], x.T);
 }
 
 // ---------------------------------------------------------------- shots 21 + 22 (same set, behind him)
@@ -71,7 +74,7 @@ function behind(t, x, view, th, rk, rg, rs, st, sh) {
     return drawStock(SIS, { ...rs.pose, expr: ex(rs, "s") }, { x: as.x + rs.x * as.k, y: as.y, k: as.k, yaw: 0, on: "floor" })
       + drawStock(GIRL, { ...rg.pose, expr: ex(rg, "g") }, { x: ag.x + rg.x * ag.k, y: ag.y, k: ag.k, yaw: 0, on: "floor" })
       + KC.draw(KISHI, rk.pose, { x: ak.x + rk.x * ak.k, y: ak.y, k: ak.k, yaw: 180, on: "floor" }, st);
-  }, sh);
+  }, sh, x.T);
 }
 const slide = (u) => 0.45 * seg(u, 1.2, 1.8);     // back-face gaze: 0 until u 1.2, +0.45 by 1.8
 
