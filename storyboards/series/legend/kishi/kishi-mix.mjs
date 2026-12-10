@@ -34,7 +34,8 @@ lp("night-insects", 0, 26.32, 0.18); lp("night-insects", 43.61, 80.26, 0.2); lp(
 lp("campfire-crackle", 0, T[9], 0.3); lp("campfire-crackle", T[10], T[14], 0.22, 1, "lowpass=f=4000,"); lp("campfire-crackle", T[25], DUR, 0.16, 1, "lowpass=f=3000,");
 // ---- score (STORY sound column)
 M("ks-likembe-hush", 0, WE("L06", "goodnight") + 0.2, 0.6, 0.05, 0.25, 0, "orchestra-suspense");       // 1-6: low strings + likembe, hushed; out after "Goodnight"
-one("ks-hens", T[4] + 0.3, 0.35, 1.5);                                                                     // 4: the hen in the sister's arms
+one("ks-hens", T[4] + 0.3, 0.35, 1.5);
+one("dr-breath", 4.4, 0.5, 1.0, 1, "lowpass=f=1500,"); one("wl-sting", 6.5, 0.35, 2.2, 0, "lowpass=f=1200,"); one("dr-strings", 8.55, 0.35, 1.6, 0, "highpass=f=500,");   // FIX-OPEN: the eye in shot 2, the eyes behind her in 3, the sister's fear in 4                                                                     // 4: the hen in the sister's arms
 one("dr-strings", T[7], 0.45, 2.0);                                                                        // 7: one high string
 one("dr-breath", T[8] + 0.6, 0.45, 1.2, 0, "lowpass=f=1800,");                                           // 8: breath in the hair
 one("ks-hyena-far", WD("L08", "none") - 1.2, 0.45, 3.0); M("orchestra-suspense", T[9], T[10], 0.4);       // 9: far whoop, strings low
