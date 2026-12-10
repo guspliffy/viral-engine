@@ -52,14 +52,14 @@ function draw19(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 20
 // girl's floor x (home px), solved once: her reach mitten (far arm "R", dir -1) lands on his near shoulder
 const KG = 207, FLOOR_Y = 1640, C0 = { z: 1, x: 540, y: 960 };
-let GX = null, GP = null;
+let GX = null, GY = null;
 function girlSolved(A) {
   if (GX != null) return;
   const s = play(G_TC, GREACH), pose = { ...s.pose, expr: "wide" };
   const tgt = [A.head[0] + 0.15 * 183, A.head[1] + 0.85 * 183];
   const at = { ...place(C0, [540, FLOOR_Y], 1, KG), yaw: s.yaw, on: "floor" };
   const g = gripOf(girl, pose, at, "R");
-  GX = 540 + (tgt[0] - g[0]); GP = { dy: tgt[1] - g[1], yaw: s.yaw };
+  GX = 540 + (tgt[0] - g[0]); GY = FLOOR_Y + (tgt[1] - g[1]);   // y solved too: spec floor 1640 puts the mitten 22 px high (CHECK +-10); feet stay off frame
 }
 function draw20(t, x) {
   const th = moodFor("20").th, inA = t < 53.70;
@@ -84,7 +84,7 @@ function draw20(t, x) {
   const face = inA ? (x.talk("L18", t) >= 0.15 ? "shout" : "wide") : "shout";
   const gp = { ...gs.pose, expr: face };
   const shake = inA && t >= 52.00 && t <= 53.60 ? 6 * Math.sin(2 * Math.PI * 5 * (t - 52.00)) : 0;
-  const gat0 = place(C, [GX, FLOOR_Y], 1, KG), gat = { ...gat0, x: gat0.x + shake, yaw: gs.yaw, on: "floor" };
+  const gat0 = place(C, [GX, GY], 1, KG), gat = { ...gat0, x: gat0.x + shake, yaw: gs.yaw, on: "floor" };
   const gh = probe(girl, gp, gat).head; x.face(gh[0], gh[1], 50);
   return S.back + S.mid + drawStock(father, fpose, fat) + drawStock(girl, gp, gat) + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(20);
 }
