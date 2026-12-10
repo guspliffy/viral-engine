@@ -18,10 +18,9 @@ const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 
 const her = KC.kuchi();
-const girlR = preset("girl-school", { owner: "girl", cheek: "right" });
 const girlL = preset("girl-school", { owner: "girl", cheek: "left" });
-const GA_L = actor(girlL, { dir: -1 }), GA_R = actor(girlR, { dir: 1 }), GA_C = actor(girlL, { dir: 1 }), GA_CR = actor(girlR, { dir: 1 });
-const STAND1 = GA_L.stand(1.55), STAND3L = GA_C.stand(2.5), STAND3R = GA_CR.stand(2.5);
+const GA_L = actor(girlL, { dir: -1 }), GA_C = actor(girlL, { dir: 1 });   // FIX-1 Sol 1: one cheek (her own LEFT, the candy side) through S01-S03; no preset swap at the click
+const STAND1 = GA_L.stand(1.55), STAND3 = GA_C.stand(2.5);
 
 let LT = null;
 const light = (x) => (LT ??= KW.light(x.T));
@@ -41,14 +40,16 @@ const finish = (S, mid, seed) => S.back + mid + S.mid + S.front + S.light + LK.g
 const mood = (n, x, t) => { const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0)); LK.resetIds(); KP.resetIds(); resetIds(); LK.mood(th); return th; };
 
 // ------------------------------------------------------------------------------------------------ shot 1
+// FIX-1 D4 (the bend read like a table): low camera, 3/4 yaw, the bend held at BEND_U of 82 deg (an arc, her head above the girl's)
+const LOWZ = 85, YAWOFF = 8, PITCHOFF = 0, BEND_U = 0.72;
 function draw1(t, x) {
   const th = mood(1, x, t), u = t - x.t0, e = ease(u / (x.t1 - x.t0));
-  const view = KW.viewAt(t, beats(x)); view.C = [-130, view.C[1], view.C[2]];   // C.x -40 -> -130 = the override (the spec px 910 -> 963 only fit a fixed -130)
+  const view = KW.viewAt(t, beats(x)); view.C = [-130, view.C[1], LOWZ]; view.yaw += YAWOFF; view.pitch += PITCHOFF; view.cx += view.F * Math.tan(YAWOFF * Math.PI / 180);   // C.x -40 -> -130 = the override (the spec px 910 -> 963 only fit a fixed -130)
   const S = KS.street(null, t, { view, shot: 1, threat: th, lights: light(x) });
   const wf = S.cam.project([-181, -20, 0]), kw = S.k(-181, -20), gf = S.cam.project([-70, -20, 0]), kg = S.k(-70, -20);
   logSurface({ id: "floor", a: [0, gf.y], b: [1080, gf.y] });
   // woman: bent from the waist, held at 82 deg from frame 0, facing screen right; shears on the back
-  const b = KC.bend(her, 1.5, { dir: 1, u: 1 });
+  const b = KC.bend(her, 1.5, { dir: 1, u: BEND_U });
   const open = u < 0.25 ? 0 : u < 0.40 ? 55 * ease((u - 0.25) / 0.15) : KC.snip(u - 1.00);
   const st = { ...b.st, face: 1, jaw: 0.35 * x.talk("L01", t), shears: { ...(b.st.shears ?? { hand: "R" }), open } };
   const wAt = { x: wf.x, y: wf.y, k: kw, yaw: b.yaw, on: "floor" };
@@ -62,7 +63,9 @@ function draw1(t, x) {
   const wh = KC.last?.head;
   if (wh) x.face(wh[0], wh[1], 60);
   if (gh) x.face(gh[0], gh[1], 60);
-  return finish(S, girlSvg + bag + womanSvg, Math.round(t * 30));
+  // FIX-1 D4: her mask lit by L1 (a soft lamp-colour pool on the gauze, screen blend)
+  const lit = wh ? LK.lightBlobs(wh[0] + 0.1 * kw, wh[1] + 0.1 * kw, [0.35 * kw, 0.6 * kw, 0.9 * kw], LK.E.bulbPool, [0.2, 0.12, 0.07], 7, 1) : "";
+  return finish(S, girlSvg + bag + womanSvg + lit, Math.round(t * 30));
 }
 
 // ------------------------------------------------------------------------------------------------ shot 2
@@ -83,7 +86,7 @@ function draw3(t, x) {
   const th = mood(3, x, t), u = t - x.t0;
   const view = KW.view("A-GIRL");
   const S = KS.street(null, t, { view, shot: 3, threat: th, lights: light(x) });
-  const click = t >= 4.55, girl = click ? girlR : girlL, GS = click ? STAND3R : STAND3L, k = 533;
+  const click = t >= 4.55, girl = girlL, GS = STAND3, k = 533;
   const gs = play(t + 2.2, GS);
   const look = t >= 4.95 ? { up: 0, down: ease((t - 4.95) / 0.15) } : { look: 0 };
   const expr = click ? { state: "fear", ...look } : { state: "calm", look: 0 };
