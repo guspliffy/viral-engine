@@ -148,7 +148,7 @@ function person(sp, pose, o = {}) {
   const legs = P.legs.map(([a, b]) => legPts(0, 0, L, a, b)), drop = Math.max(...legs.map((l) => l[2][1])), hipY = -drop;
   const lg = P.legs.map(([a, b]) => legPts(0, hipY, L, a, b)), items = [];
   lg.forEach((l, i) => {
-    items.push(["l", [l[0], l[1]], i ? 0.44 : 0.5], ["l", [l[1], l[2]], i ? 0.3 : 0.36]);
+    items.push(["l", [l[0], l[1]], i ? 0.52 : 0.58], ["l", [l[1], l[2]], i ? 0.38 : 0.44]);
     const f = l[2]; items.push(["p", [[f[0] - 0.14, f[1] - 0.3], [f[0] + 0.16, f[1] - 0.3], [f[0] + 0.55, f[1] - 0.06], [f[0] + 0.55, f[1] + 0.0], [f[0] - 0.2, f[1] + 0.0]]]);
   });
   const ys = hipY - torsoLen, up = [], fly = run ? 0.6 : 0.15, hx = sp.hunch ? 0.32 : 0.1, hy = ys - 0.5;
@@ -206,18 +206,18 @@ export function lanternMan(v, pose, x, y, k, rim = true, o = {}) {
 export function armPane(x, y, k, rim = true, o = {}) {
   const dir = o.dir ?? 1, rc = clamp(o.reach ?? 1, 0, 1.2), ang = o.ang ?? 28, wy = 0.3 + 1.4 * rc, a = dr(ang);
   const R = (p) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)], F = (pts) => pts.map(R);
-  const items = [["p", F([[-0.34, -3.4], [0.34, -3.4], [0.27, wy - 0.05], [-0.27, wy - 0.05]])], ["p", F([[-0.33, wy - 0.12], [0.33, wy - 0.12], [0.31, wy + 0.14], [-0.31, wy + 0.14]])],
+  const items = [["p", F([[-0.4, -2.3], [0.4, -2.3], [0.3, wy - 0.05], [-0.3, wy - 0.05]])], ["p", F([[-0.33, wy - 0.12], [0.33, wy - 0.12], [0.31, wy + 0.14], [-0.31, wy + 0.14]])],
     ["f", F([[-0.3, wy + 0.1], [0.3, wy + 0.1], [0.34, wy + 0.55], [-0.34, wy + 0.55]]), 0.18]];
-  [[-0.24, -14], [-0.08, -4], [0.08, 4], [0.24, 14]].forEach(([fx, fa], i) => items.push(["l", [[fx, wy + 0.5], [fx + fa * 0.012, wy + 0.85], [fx + fa * 0.03, wy + 1.15 - (i === 0 || i === 3 ? 0.12 : 0)]].map(R), 0.15]));
+  [[-0.24, -14], [-0.08, -4], [0.08, 4], [0.24, 14]].forEach(([fx, fa], i) => items.push(["l", [[fx, wy + 0.5], [fx + fa * 0.014, wy + 0.95], [fx + fa * 0.036, wy + 1.4 - (i === 0 || i === 3 ? 0.14 : 0)]].map(R), 0.17]));
   items.push(["l", [[0.3, wy + 0.3], [0.52, wy + 0.5], [0.5, wy + 0.78]].map(R), 0.16]);
   let sh = ""; if ((o.shards ?? 1) > 0) for (let i = 0; i < 9; i++) { const q = hash(i * 5 + 1) * Math.PI * 2, d = (0.5 + hash(i * 3) * 0.5) * k, sz = (0.06 + hash(i + 8) * 0.08) * k; sh += `<path d="M${r1(x + Math.cos(q) * d)},${r1(y + Math.sin(q) * d)}l${r1(sz)},${r1(sz * 0.4)}l${r1(-sz * 0.3)},${r1(sz)}Z" fill="${o.M?.moonCut ?? "#B8DFFF"}" opacity=".6"/>`; }
   return fig(items, x, y, k, dir, rim, CUT, sh);
 }
 export function crow(x, y, size, pose = "perch", dir = 1, o = {}) {
   const u = size, X = (a) => x + dir * a * u, Y = (b) => y + b * u, P = (pts) => poly(pts.map(([a, b]) => [X(a), Y(b)])), ps = pose === "perch";
-  const by = ps ? -0.2 : -0.1, ths = { w1: -72, w2: -8, w3: 52 }[pose] ?? 0;
-  const wing = (shift, sc) => { const a = dr(ths + shift), L = 0.62 * sc; const tx = Math.cos(a) * L - 0.02, ty = by + Math.sin(a) * L * (a < 0 ? 1 : 1), f = (t, w) => [-0.02 + Math.cos(a + t) * L * w, by + Math.sin(a + t) * L * w];
-    return `<path d="${P([[0.12, by - 0.06], f(0.0, 1.0), f(0.18, 0.9), f(0.34, 0.76), f(0.5, 0.58), [-0.22, by + 0.0], [-0.1, by - 0.12]])}" fill="${CUT}"/>`; };
+  const by = ps ? -0.2 : -0.1, ths = { w1: -105, w2: -12, w3: 42 }[pose] ?? 0;
+  const wing = (shift, sc) => { const a = dr(ths + shift), L = 0.85 * sc, f = (t, w) => [0.02 + Math.cos(a + t) * L * w, by + Math.sin(a + t) * L * w];
+    return `<path d="${P([[0.16, by - 0.07], f(0.0, 1.0), f(0.2, 0.94), f(0.42, 0.82), f(0.66, 0.62), [-0.34, by + 0.03], [-0.1, by - 0.1]])}" fill="${CUT}"/>`; };
   let s = "";
   if (ps) s += `<path d="M${r1(X(-0.04))},${r1(Y(-0.1))}V${r1(Y(0))}M${r1(X(0.06))},${r1(Y(-0.1))}V${r1(Y(0))}" stroke="${CUT}" stroke-width="${r1(u * 0.035)}" stroke-linecap="round"/><path d="M${r1(X(-0.1))},${r1(Y(0))}H${r1(X(0.0))}M${r1(X(0.0))},${r1(Y(0))}H${r1(X(0.1))}" stroke="${CUT}" stroke-width="${r1(u * 0.03)}" stroke-linecap="round"/>`;
   else s += wing(14, 1) ;
@@ -363,7 +363,7 @@ export function farmhouse(LK, C, o = {}) {
   let ex = "";
   [[60, 1500, 90], [-120, 1650, 110], [1010, 1480, 80], [1180, 1610, 100], [1330, 1420, 60], [-280, 1450, 70], [250, 1880, 130], [880, 1900, 120]].forEach(([x, y, r], i) => { ex += heather(M, x, y, r, 910 + i, { rim: null }); });
   const S2 = SETS.houseOutside(LK, C, { window: o.window ?? 1, t, moon: true, extra: ex });
-  let lt = S2.light + lightBlobs(...toScreen(C, [820, 360], 0.5), [520, 330].map((r) => r * C.z ** 0.5), M.moonHalo, [0.07 * lift, 0.1 * lift], 901, 1) + `<rect width="${W}" height="${H}" fill="${M.moonHalo}" opacity="${r1(0.15 * lift * 100) / 100}" style="mix-blend-mode:screen"/>`;
+  let lt = S2.light + lightBlobs(...toScreen(C, [820, 360], 0.5), [520, 330].map((r) => r * C.z ** 0.5), M.moonHalo, [0.07 * lift, 0.1 * lift], 901, 1) + `<rect width="${W}" height="${H}" fill="${M.moonHalo}" opacity="${r1(0.18 * lift * 100) / 100}" style="mix-blend-mode:screen"/>`;
   if (glow > 0) far.forEach((p, i) => { lt += lightBlobs(...toScreen(C, p), [70, 35].map((r) => r * C.z), M.glory, [0.15 * glow, 0.25 * glow], 920 + i, 0.5); });
   if (o.black) return { back: `<rect width="${W}" height="${H}" fill="#000"/>`, mid: "", front: "", light: glow > 0 ? far.map((p, i) => lightBlobs(...toScreen(C, p), [70, 35].map((r) => r * C.z), M.glory, [0.55 * glow, 0.85 * glow], 920 + i, 0.5)).join("") : "", A: { ...S.A, far } };
   return { back: `<rect x="-3000" y="-3000" width="7000" height="6000" fill="${M.sky}"/>` + S2.back + ground, mid: S2.mid, front: "", light: lt, A: { ...S2.A, far } };

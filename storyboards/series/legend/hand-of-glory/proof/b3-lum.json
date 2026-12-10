@@ -1,0 +1,66 @@
+{
+ "moor-16 th.9 MOON (the five rise)": {
+  "lum": 23.6,
+  "black": 9.9
+ },
+ "moor th.9 MOON empty (door plate)": {
+  "lum": 25,
+  "black": 0.1
+ },
+ "moor-28 th-.2 LANTERN": {
+  "lum": 33.4,
+  "black": 8.9
+ },
+ "innOutside th.6 MOON + gang": {
+  "lum": 23.1,
+  "black": 14.3
+ },
+ "innOutside th.6 MUZZLE shot 0": {
+  "lum": 54.1,
+  "black": 0
+ },
+ "innOutside th.6 MUZZLE shot 2": {
+  "lum": 40.4,
+  "black": 0
+ },
+ "innOutside th.6 MUZZLE shot 4": {
+  "lum": 27.3,
+  "black": 7.2
+ },
+ "innOutside th.6 MUZZLE shot 7": {
+  "lum": 23.1,
+  "black": 14.4
+ },
+ "farmhouse z1 th.8 FAR": {
+  "lum": 25.8,
+  "black": 0
+ },
+ "farmhouse z.55 (31)": {
+  "lum": 23.4,
+  "black": 0
+ },
+ "farmhouse z1.4 window out (31b)": {
+  "lum": 23.6,
+  "black": 0
+ },
+ "shot 32 black, glows": {
+  "lum": 0.3,
+  "black": 99.5
+ },
+ "gibbet th.3 (29)": {
+  "lum": 45.9,
+  "black": 2
+ },
+ "gibbet z1.3 crow w1 (29b)": {
+  "lum": 45.9,
+  "black": 1.9
+ },
+ "arm th.6 hide 1 (30)": {
+  "lum": 39.6,
+  "black": 14.9
+ },
+ "arm hide 0 push 1.12": {
+  "lum": 39,
+  "black": 16.1
+ }
+}
