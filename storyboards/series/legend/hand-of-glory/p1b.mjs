@@ -48,7 +48,7 @@ function draw3(t, x) {
   const k = L / 0.9, s = play(t + 1.2, T3);
   const pose = { ...s.pose, expr: { state: "calm" }, hands: { ...s.pose.hands, R: { ...s.pose.hands.R, pose: "grip" } } };
   const at0 = { x: 1100, y: 2400, k, yaw: s.yaw, on: "floor" };
-  const d = -HOLD_AT[1] * L, target = [hx - d * Math.sin(rot * D2R), hy + d * Math.cos(rot * D2R)];   // grip point on screen: 0.07 L below the rag centre, turning with rot
+  const d = 0.12 * L, target = [hx - d * Math.sin(rot * D2R), hy + d * Math.cos(rot * D2R)];   // grip point on screen: 0.12 L below the rag centre (director 10 Dec: rag + tails show), turning with rot
   const g0 = gripOf(thief, pose, at0, "R"), at = { ...at0, x: at0.x + target[0] - g0[0], y: at0.y + target[1] - g0[1] };
   const hd = headOf(thief, pose, at);
   const fig = gloryRim(drawStock(thief, pose, at), { id: "rim3", at: hd.head, from: H.flameRow, k, level: H.level, reach: 1.27 * k });
@@ -58,7 +58,7 @@ function draw3(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 4
 function draw4(t, x) {
   resetIds(); stockReset(); LK.mood(moodFor("4").th);
-  const C = camBeats(t, [[8.45, { z: 1 }], [10.40, { z: 1.06 }]]);
+  const C = camBeats(t, [[8.45, { z: 1, y: 960 - 150 }], [10.40, { z: 1.06, y: 960 - 150 / 1.06 }]]);   // whole scene 150 px lower (director: thief head out of the caption band)
   const S = HOUSE.stairsDown(LK, C, { light: { fire: 0.85, spread: E((t - 8.45) / 1.9), hand: 1 } }), A = S.A;
   // girl seated (R7): floor point from the seat, drawn BETWEEN S.back and S.mid
   const kh = A.kChild, sw = G.seatW(), floorHome = [A.girlSeat[0] - sw[0] * kh, A.girlSeat[1] + sw[1] * kh];
@@ -79,7 +79,7 @@ function draw4(t, x) {
   girlSvg += lit("", "g", gh, kh * C.z);
   let thiefSvg = gloryRim(drawStock(thief, tpose, tat), { id: "rimt4", at: th.head, from: H.flameRow, k, level: H.level });
   thiefSvg += lit("", "t", th, k);
-  return S.back + girlSvg + S.mid + H.light + H.back + thiefSvg + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(4);
+  return S.back + S.mid + S.front + H.light + girlSvg + H.back + thiefSvg + H.front + S.light + LK.grade() + LK.vignette() + LK.grain(4);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 4b
