@@ -19,7 +19,7 @@
 //            edge at most), the chin drops 0.16 x jaw and the gauze's lower edge rides it. The 26 + 26 teeth rows belong to face 4 only:
 //            teeth = 1 at face 4, 0 at face <= 3.5 and >= 4.5 (st.teeth 0..1 overrides)
 //   blink    0..1 (default: the move's / pose.blink)      look  -1..1 iris slide (default 0)
-//   shears   null | { hand: "L" | "R", open: deg 0..55 (default 55), dir: deg screen angle of the blades (0 right, -90 up, 90 down) }
+//   shears   null | { hand: "L" | "R", open: deg 0..55 (default 55), dir: deg screen angle of the blades (0 right, -90 up, 90 down), scale 1 }
 //            | { laid: [dx, dy] hh from the origin (+x screen right, +y up), dir, open }  = lying flat on the ground
 //   lag      [x, y] hh: how far the hair ends trail the head (the moves fill it: head position 4 f ago)   sway  rad phase of the idle sway
 //   hem      hh, + = screen right: coat hem swing (KC.hemSwing(t) after a stop: 6 f)
@@ -27,7 +27,8 @@
 // Moves (t in s from the move's start; o.dir 1 = she faces screen right, -1 left; o.yaw overrides the view; o.face, o.carry too):
 //   KC.stand(her, t, { yaw, dir, carry, face })      upright idle: breath, blink every 3.4 s, hair sway. Any yaw (0, +-35, +-90, 180 proven).
 //        carry = where the shears are: "down" (default: arm hangs, blades down) | "out" (raised out to the side, blades up) | "low" (wrist 3.95 hh up, 1.05 hh out on that hand's screen side = 0.15+
-//        outside the coat; blades down, 15 deg outward) | "back" (hand on the spine 0.35 above the hip, blades up) | "up" (raised beside the head) | "none"
+//        outside the coat; blades down, 15 deg outward) | "back" (hand on the spine 0.35 above the hip, blades up; side-view bend only, never from behind) | "up" (raised beside the head) |
+//        "high" (arm straight up, shears over the head) | "none"
 //   KC.bend(her, t, { dur 1.1, u, carry "back" })     the hip hinge 0 -> 82 deg (o.u 0..1 sets it directly), knees locked, back straight,
 //        face vertical, head centre lands 4.5 hh above the floor; both hands on the back (the free hand on the shears wrist, no arm hangs), the coat
 //        front hangs 0.25 hh under the trunk, the hair hangs as 6 lanes fanning 0.55 -> 0.95 hh with gaps at the tips. Side views only (yaw +-90 = 90 * dir).
@@ -46,11 +47,14 @@
 //   KC.snip(t)  -> shears open deg: 55 -> 0 in 3 f, closed 4 f, open again in 10 f (t < 0 or > 17 f: 55). KC.snips(t, [t0, ...]).
 //   KC.hemSwing(t) -> st.hem after a stop at t = 0.
 //   KC.shadow(her, t, at, { len 3, ang 0, flat 0.9, col "#1a1730", op 0.8, open, dir }) -> svg: her flat shadow on the ground, root at
-//        at.{x,y}, head toward screen angle `ang`, len x her height long (7.8 * k * len px) and flat x her width wide, front silhouette
-//        with hair and the shears raised out to one side (dir 1: the lower screen side at ang 0), open `open` deg as seen. No limb logs.
+//        at.{x,y}, head toward screen angle `ang`, len x her height long and flat x her width wide: front silhouette with hair, one arm
+//        straight up (dir 1: her left) holding the shears over her head, so in the shadow the open shears lie beyond the head on the
+//        body's line, attached to the arm (whole shadow 11.1 x len x k long). `open` = the shears' own angle 0..55, seen as 0..70 deg;
+//        the shears lie ~3 x len x k x 1.02 hh long (214 px at k 70, len 3) and 1.6 x k wide. No limb logs.
 //   KC.doorShadow(her, t, at, { clip: [x, y, w, h], drop 0, snipAt 50 f, col "#2a2440", op 0.85, dir }) -> svg: her shadow on the paper
-//        door, clipped to the paper: upright at t 0 (head above the frame: the builder places at.y), over 40 f she slides down `drop` hh
-//        and bends until the head with its hanging hair is at 4.5 - drop hh; the shears rise open before the face; snip.
+//        door, clipped to the paper, hard edge: upright at t 0 (head above the frame: the builder places at.y), over 40 f she slides down
+//        `drop` hh and bends (both hands off the hip: no arm hangs; hair in staggered lanes) until the head is at 4.5 - drop hh; the shears
+//        arm comes forward, bows at her chin height, blades up, shears drawn 1.3 x (2.1 hh long) and 55 open reads as 70 deg; snip.
 //   KC.shearsSvg(grip [x, y] px, dir deg, k, open deg) -> svg of the shears alone (close-ups, props on the ground).
 //   KC.headXY(her, pose, at) -> [x, y] px of the head centre (no draw); KC.atForHead(her, pose, { k, yaw }, [cx, cy]) -> the `at` that puts the
 //        head centre on [cx, cy] (the stand leans: at close-up k the head is up to 0.5 hh beside the origin).
@@ -525,7 +529,7 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   };
   const armSvg = (S) => {
     const h = handOf(S);
-    return (sh && sh.hand === S && !sh.laid ? shearsSvg(h.grip, sh.dir ?? 90, k, sh.open ?? 55, c) : "") + _internal.armSvg(ctx, S, fit) + cuffSvg(ctx, S) + (o.held?.[S] && !overS.includes(S) ? o.held[S](h) : "");
+    return (sh && sh.hand === S && !sh.laid ? shearsSvg(h.grip, sh.dir ?? 90, k * (sh.scale ?? 1), sh.open ?? 55, c) : "") + _internal.armSvg(ctx, S, fit) + cuffSvg(ctx, S) + (o.held?.[S] && !overS.includes(S) ? o.held[S](h) : "");
   };
   let svg = "";
   for (const S of ["L", "R"].filter(isFar).sort((a, b) => armP(a).depth - armP(b).depth)) svg += armSvg(S);
@@ -571,6 +575,7 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
     });
     svg += `<path d="${g}" fill="none" stroke="${c.sheen}" stroke-width="${n(Math.max(0.8, 0.01 * k))}" stroke-linecap="round" opacity="0.9"/>`;
   }
+  if (st.sil && M.prof && !F.back) svg += `<path d="${pathD([F.p(F.f * 0.28, -0.5), F.p(F.f * 0.46, -0.38), F.p(F.f * 0.5, FR + 0.01), F.p(F.f * 0.36, FR + 0.04)])}" fill="${c.hair}"/>`;   // shadow: the blunt fringe's corner
   for (const S of overS) svg += drawMitten(mitten(P2(R.P["elbow" + S]), P2(R.P["wrist" + S]), P.hand * k, "open", (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1)), c.skin, c.skinS, k) + (o.held?.[S] ? o.held[S](hands[S]) : "");
   for (const S of ["L", "R"].filter((S) => !isFar(S))) svg += armSvg(S);
   svg += o.over ?? "";
@@ -610,6 +615,7 @@ function carry(P, p, S, mode, yaw) {
     const cY = Math.cos(yaw * D2R), sS = Math.abs(cY) > 0.25 ? sgn(sd * cY) : fc, Dp = -sh[0] * sY + sh[2] * cY, X = T.root[0] * cY + T.root[2] * sY + sS * 1.05;
     p.hands[S] = { ...h, short: lerp(1, 0.6, Math.sqrt(1 - sY * sY)), at: [X * cY - Dp * sY, 3.95, X * sY + Dp * cY], elbow: add(sh, [sd * 0.5, -1, -1.2]) }; return { hand: S, dir: 90 - sS * 15 };
   }
+  if (mode === "high") { p.hands[S] = { ...h, at: [T.root[0] + sd * 0.2, sh[1] + 2.72, sh[2]], elbow: add(sh, [sd * 0.6, 1.3, -0.3]) }; return { hand: S, dir: -90 }; }   // overhead: the arm straight up, the blades above the head (the ground shadow)
   if (mode === "up") { p.hands[S] = { ...h, at: [sh[0] + sd * 0.12, sh[1] + 0.3, sh[2] + 0.95], elbow: add(sh, [sd * 0.6, -1.2, -0.2]) }; return { hand: S, dir: -90 + fc * 14 * Math.abs(sY) }; }
   if (mode === "out") { const cY = Math.cos(yaw * D2R); p.hands[S] = { ...h, at: [sh[0] + sd * 0.95, sh[1] + 0.45, sh[2] + 0.1], elbow: add(sh, [sd * 1.2, -1.0, -0.2]) }; return { hand: S, dir: -90 + sgn(sd * cY || 1) * 14 }; }
   p.hands[S] = { ...(p.hands[S] ?? {}), ...h };   // "down": the hanging arm
@@ -734,8 +740,9 @@ export const hemSwing = (t, amp = 0.14) => (t < 0 ? 0 : amp * Math.exp(-t / 0.09
 // her shadow on the ground: the silhouette laid along screen angle `ang` from the root at.{x,y}
 export function shadow(person, t, at, o = {}) {
   const dir = o.dir ?? 1, k = at.k ?? 100, A = (o.ang ?? 0) * D2R, len = o.len ?? 3, flat = o.flat ?? 0.9;
-  // front silhouette, the shears raised out to the side; the blades are drawn wider open so that they read `open` deg after the stretch
-  const wide = 2 * Math.atan((Math.tan(((o.open ?? 55) / 2) * D2R) * len) / flat) / D2R, s = stand(person, t, { yaw: 0, hand: dir > 0 ? "L" : "R", carry: "out", open: wide });
+  // front silhouette, the shears held up over her head: in the shadow they lie beyond the head, attached to the raised arm, on the body's line.
+  // The blades are drawn wider open so that the shears' own `open` (0..55) reads as 0..70 deg after the stretch
+  const wide = 2 * Math.atan((Math.tan((((o.open ?? 55) * 70) / 55 / 2) * D2R) * len) / flat) / D2R, s = stand(person, t, { yaw: 0, hand: dir > 0 ? "L" : "R", carry: "high", open: wide });
   const body = draw(person, s.pose, { x: 0, y: 0, k, yaw: s.yaw }, { ...s.st, sil: o.col ?? "#1a1730" }, { silent: true });
   const lx = Math.cos(A) * len, ly = Math.sin(A) * len, dx = o.skew ?? 0, dy = flat;
   return `<g transform="matrix(${n(dx)} ${dy} ${(-lx).toFixed(3)} ${(-ly).toFixed(3)} ${n(at.x)} ${n(at.y)})" opacity="${o.op ?? 0.8}">${body}</g>`;
@@ -746,9 +753,9 @@ export function doorShadow(person, t, at, o = {}) {
   const dir = o.dir ?? -1, yaw = 90 * dir, k = at.k ?? 100, P = person.fig.P, u = ease(t / (40 * F30)), near = nearS(yaw), sd = sdOf(near), snipAt = o.snipAt ?? 50 * F30;
   const f = (tt) => {
     const s = bend(person, tt, { dir, u: ease(tt / (40 * F30)), carry: "none" }), p = s.pose, T = torso(p, P), sh = near === "L" ? T.sL : T.sR, w = ease(tt / (52 * F30));
-    const hang = add(sh, [sd * 0.05, -(P.ua + P.fa) * 0.985, 0]), up = [sd * 0.1, T.head[1] - 0.25, T.head[2] + 1.05];
+    const hang = add(sh, [sd * 0.05, -(P.ua + P.fa) * 0.985, 0]), up = [sd * 0.1, T.head[1] - 0.8, T.head[2] + 1.2];   // the arm forward, the bows at her chin height
     p.hands = { ...p.hands, [near]: { at: lerp3(hang, up, w), elbow: add(sh, [sd * 0.4, -1.2, -0.4]), pose: "grip", holds: "shears" } };
-    s.st = { ...s.st, face: 1, shears: { hand: near, dir: lerp(90, -90 + dir * 12, w), open: snip(tt - snipAt) } };
+    s.st = { ...s.st, face: 1, shears: { hand: near, dir: lerp(90, -90 + dir * 12, w), open: (snip(tt - snipAt) * 70) / 55, scale: 1.3 } };   // on the paper the shears are 1.3 x and 55 reads as 70 deg
     return s;
   };
   const s = lagged(P, f, t, yaw), id = uid("ds"), cl = o.clip;
