@@ -34,10 +34,16 @@ export function draw(t) {
   let g = `<rect width="${W}" height="${H}" fill="#241a26"/>`;
   const svg = (b) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${b}</svg>`;
   if (sh.cling) {
-    const c = { x: sh.x, y: sh.y, k }, { R, run } = CLING;
-    for (let m = -4; m <= 4; m++) {   // tread m: top at y = m*R, nosing at z = (m+1)*run - run... tread 5 top y 0 spans z -run..0, tread 6 top y R spans 0..run
-      const a = project([0, m * R, (m - 1) * run], c, st.yaw), b = project([0, m * R, m * run], c, st.yaw), z = project([0, (m - 1) * R, m * run], c, st.yaw);
-      g += `<polygon points="${a[0]},${a[1]} ${b[0]},${b[1]} ${b[0]},${H} ${a[0]},${H}" fill="#4a3426" stroke="${INK}" stroke-width="3"/>` + line(a, b, "#a07850", 6) + line(b, z, "#2a1c16", 3);
+    const { R, run } = CLING, W2 = 2.7, cY = Math.cos(st.yaw * Math.PI / 180), sY = Math.sin(st.yaw * Math.PI / 180);
+    const sx = (x, z) => sh.x + (x * cY + z * sY) * k, sy = (y) => sh.y - y * k, TOP = 0.16 * k;   // ortho: a tread top has no height on screen, so it is drawn 0.16 hh deep (camera a little above)
+    const q = (pts, fill, stroke, w) => `<polygon points="${pts.map((v) => v[0].toFixed(1) + "," + v[1].toFixed(1)).join(" ")}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"/>`;
+    // the flight, 5.4 hh wide: tread m has its top at y = m*R, front edge (the nosing) at z = (m-1)*run; its riser drops from the nosing to the tread below.
+    // Far treads first, so each tread top covers the foot of the riser behind it. Hands grip the tread-6 nosing (m = 1: y = R, z = 0).
+    for (let m = 8; m >= -5; m--) {
+      const zf = (m - 1) * run, zr = m * run, yT = m * R, yB = (m - 1) * R;
+      g += q([[sx(-W2, zf), sy(yB)], [sx(W2, zf), sy(yB)], [sx(W2, zf), sy(yT)], [sx(-W2, zf), sy(yT)]], "#4a3426", INK, 3);
+      g += q([[sx(-W2, zf), sy(yT)], [sx(W2, zf), sy(yT)], [sx(W2, zr), sy(yT) - TOP], [sx(-W2, zr), sy(yT) - TOP]], "#7a5a3c", INK, 3);
+      g += line([sx(-W2, zf), sy(yT)], [sx(W2, zf), sy(yT)], "#c9a06a", 0.075 * k);   // the nosing: a rounded lip along the front edge
     }
     const cs = sh.clip.at(u);
     g += drawCling(KIDR.person, drawStock, cs, { x: sh.x, y: sh.y, k }, {});

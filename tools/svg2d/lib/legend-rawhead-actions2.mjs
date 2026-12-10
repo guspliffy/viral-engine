@@ -33,7 +33,7 @@ const CMc = 24, RISE = 23.6, GOING = 20;
 const norm = (s) => { const py = s.pose.yaw ?? 0; return py ? { ...s, Y: s.Y + py, pose: { ...s.pose, yaw: 0 } } : s; };
 const R_ = RISE / CMc, RUN = GOING / CMc, SL = Math.hypot(R_, RUN);
 // slope unit (up the flight) and the outward normal, as (z, y) in the figure frame
-export const CLING = { R: R_, run: RUN, u: [RUN / SL, R_ / SL], n: [-R_ / SL, RUN / SL], headDown: 0.9, gripX: 1.3, pitch: Math.atan2(RUN, R_) / D2R, nod: -22, lift: 10 };
+export const CLING = { R: R_, run: RUN, u: [RUN / SL, R_ / SL], n: [-R_ / SL, RUN / SL], headDown: 1.3, gripX: 1.3, pitch: Math.atan2(RUN, R_) / D2R, nod: -22, lift: 10 };
 
 // ====================================================================================== N3 hideFace at the mouth
 export function hideFaceMouth(A, o = {}) {
@@ -61,8 +61,9 @@ export function cling(A, o = {}) {
   const P = A.P, d = A.dir;
   if (A.person.kind !== "child") throw new Error("cling: child only");
   const dur = o.dur ?? 3.2, slideAt = o.slideAt ?? 1.2, sl = o.slide ?? 0.4, drag = o.drag ?? "auto", sc = o.scream ?? [2.0, 3.0], Y = (o.yaw ?? 35) * d, { R, run } = CLING, gx = o.gripX ?? CLING.gripX;
+  const release = o.release ?? false;   // true: the old drag (hands let go 0.1 s round the slide); default: both hands keep gripping the whole time (film, FABLE-CHECK 9)
   const uOf = (t) => (typeof drag === "number" ? drag : ease((t - slideAt) / sl));
-  const gripOf = (t) => (typeof drag === "number" ? (drag > 0 && drag < 1 ? 0 : 1) : t < slideAt - 0.1 || t > slideAt + sl + 0.1 ? 1 : 0);
+  const gripOf = (t) => (!release ? 1 : typeof drag === "number" ? (drag > 0 && drag < 1 ? 0 : 1) : t < slideAt - 0.1 || t > slideAt + sl + 0.1 ? 1 : 0);
   const clip = { name: "cling", dur, info: { rise: R, run, cm: CMc } };
   clip.at = (t) => {
     const p = clone(A.rest(t).pose), u = uOf(t), grip = gripOf(t), scr = clamp(ease((t - sc[0]) / 0.3) * (1 - ease((t - sc[1]) / 0.3)));
@@ -80,7 +81,7 @@ export function cling(A, o = {}) {
     for (const S of ["L", "R"]) {
       const sd = sdOf(S), sh = S === "L" ? Tt.sL : Tt.sR, gp = [sd * gx, by, bz], lift = sn(0, (1 - grip) * 0.16);
       g[S] = gp; free[S] = [gp[0], gp[1] + lift[1], gp[2] + lift[0]];
-      const tip = free[S], pole = [sd * 1, -0.32, 0.38];   // elbow out sideways and into the stair surface (forearm on the tread); the wrist is set in drawCling (gripTarget)
+      const tip = free[S], pole = [sd * 0.7, -0.8, 0.2];   // elbow out sideways and into the stair surface (forearm on the tread); the wrist is set in drawCling (gripTarget)
       const sc2 = unit(sub(tip, sh)), D = len(sub(tip, sh));
       p.hands[S] = { at: add(sh, mul(sc2, Math.min(D, 0.97 * (P.ua + P.fa)))), elbow: add(lerp3(sh, tip, 0.5), pole), pose: grip ? "grip" : "open", holds: grip ? "nosing" : undefined };
     }
@@ -106,7 +107,11 @@ export function drawCling(person, drawStock, state, at, o = {}) {
   // keep = the half-plane BEHIND the cut line (towards the head): flip the sign of the walk along ax
   const back = keep.map((q, i) => (i < 2 ? q : [q[0] - 2 * ax[0] * big, q[1] - 2 * ax[1] * big]));
   const w = 0.62 * k, end = [cut[0] + ax[0] * far, cut[1] + ax[1] * far], shirt = o.shirt ?? "#cfc4b0", dark = o.dark ?? "#07050a";
-  const body = drawStock(person, p, { ...at, yaw: Y }, o.draw);
+  // fear eyes (stock lids slope inner-low = a scowl): outer lid corner 0.1 hh lower than the stock slope (inner end up = worry, not scowl), the lid arches wide; brows stay in the fringe (hair colour)
+  const N = "(-?[\\d.]+)", fixEye = (svg) => svg
+    .replace(new RegExp(`M${N},${N} Q${N},${N} ${N},${N} Q${N},${N} ${N},${N} Z`, "g"), (m, a, b, c, d, e, f, g2, h, i2, j) => `M${a},${b} Q${c},${d} ${e},${(+f + 0.1 * k).toFixed(1)} Q${g2},${h} ${i2},${j} Z`)
+    .replace(new RegExp(`M${N},${N} Q${N},${N} ${N},${N} l`, "g"), (m, a, b, c, d, e, f) => `M${a},${b} Q${c},${d} ${e},${(+f + 0.1 * k).toFixed(1)} l`);
+  const body = fixEye(drawStock(person, p, { ...at, yaw: Y }, o.draw));
   const cloth = [[cut[0] + nx[0] * w, cut[1] + nx[1] * w], [cut[0] - nx[0] * w, cut[1] - nx[1] * w], [end[0] - nx[0] * w * 1.15, end[1] - nx[1] * w * 1.15], [end[0] + nx[0] * w * 1.15, end[1] + nx[1] * w * 1.15]];
   return `<defs><clipPath id="${id}c"><polygon points="${poly(back)}"/></clipPath><linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="${cut[0].toFixed(1)}" y1="${cut[1].toFixed(1)}" x2="${end[0].toFixed(1)}" y2="${end[1].toFixed(1)}"><stop offset="0" stop-color="${shirt}"/><stop offset="0.35" stop-color="${shirt}" stop-opacity="0.9"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>`
     + `<g clip-path="url(#${id}c)">${body}</g><polygon points="${poly(cloth)}" fill="url(#${id}g)"/>`;
