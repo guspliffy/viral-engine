@@ -55,13 +55,15 @@ function draw19(t, x) {
   const nod = 6 * Math.sin(Math.PI * clamp((t - 40.55) / 0.30));   // one slow nod on "Throw it"
   const pose = { ...g.pose, head: { ...(g.pose.head ?? {}), nod: (g.pose.head?.nod ?? 0) + nod },
     expr: tk > 0.03 ? { state: "talk", talk: tk, look: 0 } : { state: "calm", look: 0 } };   // mouth set hard between the words
-  const at = { x: A.x, y: A.y, k, yaw: -90, on: "floor" };
+  // the stock profile leans her head ~0.34 hh toward the phone: move the feet so the head centre lands on the spec head px (666, 884)
+  const at0 = { x: A.x, y: A.y, k, yaw: -90, on: "floor" }, h0 = probe(() => drawLayered(gran, pose, at0)).heads.find((h) => h.owner === "gran")?.head;
+  const at = h0 ? { ...at0, x: A.x + (666 - h0[0]), y: A.y + (884 - h0[1]) } : at0;
   const pr = probe(() => drawLayered(gran, pose, at)), hd = pr.heads.find((h) => h.owner === "gran")?.head;
   // black phone: the receiver at her FAR (right) ear, drawn UNDER her so the handset lies behind her head and no hand shows; the cord runs off frame left to the phone
   const P = S.at.phone, cm = P.kcm;
   let phone = "";
   if (hd) {
-    const ex = hd[0] + 0.12 * k, ey = hd[1] + 0.04 * k;
+    const ex = hd[0] + 0.22 * k, ey = hd[1] - 0.10 * k;
     phone = KP.prop("blackPhone", P.x, P.y, cm, { receiver: "ear", ear: [(ex - P.x) / cm, (ey - P.y) / cm], earAng: -80, pencil: "hang" }, t);
   }
   const svg = S.back + phone + drawLayered(gran, pose, at);
@@ -119,7 +121,15 @@ function draw21(t, x) {
   // the nine candies: flight from the door crack, all leaving at 45.10 (a .03 s stagger); one scatter call per candy so the lib's .15 s stagger does not apply
   let candies = "";
   if (t >= THROW) {
-    const proj = (X, Y, h) => { const d = S.cam.depth([X, Y, h]); if (d < 60) return { x: -400, y: -400, k: 0.01 }; const q = S.cam.project([X, Y, h]); return { x: q.x, y: q.y, k: q.s }; };
+    // the lib scatters round the origin at random angles and lands inside r 250: here the flight is re-aimed at the lens (offset x 2.9, every candy on the bearing to the camera, +-0.14 x
+    // the way across) so most fly toward and past it, dropping out below the frame, the short ones land on the street; culled nearer than 60 cm or wider than 40 px
+    const C = S.cam.C, bear = Math.atan2(C[1] - ORIGIN[1], C[0] - ORIGIN[0]), ux = Math.cos(bear), uy = Math.sin(bear);
+    const proj = (X, Y, h) => {
+      const dx = X - ORIGIN[0], dy = Y - ORIGIN[1], a = Math.atan2(dy, dx), r = Math.hypot(dx, dy) * 2.9, lat = (a / Math.PI) * 0.14 * r;
+      const P = [ORIGIN[0] + ux * r - uy * lat, ORIGIN[1] + uy * r + ux * lat, h], d = S.cam.depth(P);
+      if (d < 60) return { x: -400, y: -400, k: 0.01 };
+      const q = S.cam.project(P); return q.s * 2.2 > 40 ? { x: -400, y: -400, k: 0.01 } : { x: q.x, y: q.y, k: q.s };
+    };
     for (let i = 0; i < 9; i++) {
       const picked = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((j) => j !== i);
       candies += KP.prop("candyScatter", 0, 0, 1, { origin: ORIGIN, proj, wet: 0, lit: 0.4, picked, t0: -i * 0.12, seed: 3 }, t - THROW);
