@@ -56,6 +56,7 @@ function draw22(t, x) {
   const S = KB.box(null, t, { view, light: L, threat: th });
   const A = S.at.kneel, k = A.khh;
   const s = KC.kneelPick(her, pickT(t), { n: 9, dir: -1 });
+  if (pickT(t) >= 0.6 && s.pose.hands?.[s.pinchHand]) s.pose.hands[s.pinchHand].pose = "pinch";   // FIX-1 G3: no open <-> pinch swap while the hand moves (one fist pose from the first pick)
   const talk = x.talk("L16", t);
   const st = { ...s.st, face: 3, mask: 1, jaw: 0.3 * talk };
   const ck = k / 25.5, candyK = ck;   // px per cm at her
@@ -70,7 +71,7 @@ function draw22(t, x) {
     if (py > A.y) roadFront += cd(px, py, sc, { seed: 5 + j * 3, rot: 0 }); else road += cd(px, py, sc, { seed: 5 + j * 3, rot: 0 });
   });
   const held = {
-    [s.pinchHand]: (h) => (s.candies.some((c) => c.where === "pinch") ? cd(h.grip[0], h.grip[1], candyK * 1.0, { seed: 5, rot: 0, sq: 0.8 }) : ""),
+    [s.pinchHand]: (h) => (s.candies.some((c) => c.where === "pinch") ? cd(h.grip[0], h.grip[1], candyK * 1.0, { seed: 5, rot: 0, sq: 0.55 }) : ""),
     [s.cupHand]: (h) => { let o = ""; let n = 0; s.candies.forEach((c, j) => { if (c.where === "cup") { const f = n++; o += cd(h.grip[0] + (f % 3 - 1) * 1.7 * candyK, h.grip[1] - 0.2 * candyK - Math.floor(f / 3) * 0.5 * candyK, candyK, { seed: 5 + j * 3, rot: 0, sq: 0.5 }); } }); return o; },
   };
   let svg = S.back + S.mid + S.glass;
@@ -96,22 +97,27 @@ function draw23(t, x) {
   const th = begin(23, t, x), L = lightOf(x);
   BEATS ??= KW.shotBeats(x.T, { g23: [400, 2040] });
   const view = { ...KW.viewAt(t, BEATS), F: 1150 };
-  const S = KB.lane(null, t, { view, light: L, threat: th });
+  const S = KB.lane(null, t, { view, light: L, threat: th, poolsUnder: true });
   const gy = lerp(400, 2040, clamp((t - x.t0) / (x.t1 - x.t0))), gp = S.cam.project([7600, gy, 0]), gk = S.k(7600, gy);
   const g = play(t - x.t0 + 1.6, RUN16), turn = ease((t - 54.40) / 0.08) * (1 - ease((t - 54.59) / 0.08));
   const pose = { ...g.pose, head: { ...(g.pose.head ?? {}), yaw: 60 * turn } };
   const gat = { x: gp.x - (pose.root?.[2] ?? 0) * gk * Math.sin(180 * Math.PI / 180), y: gp.y, k: gk, yaw: 180, on: "floor" };
   const h = headOf("girl", () => drawLayered(girl0, pose, gat));
   if (h) x.face(h.head[0], h.head[1], 0.5 * gk);
-  return S.back + S.mid + S.glass + drawLayered(girl0, pose, gat) + S.front + wrap(S, t);
+  return S.back + S.ground + S.mid + S.glass + drawLayered(girl0, pose, gat) + S.front + wrap(S, t);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 24
 // PROVISIONAL (OPEN QUESTION to the director): in C-HANDS F 3120 (32 px/cm, 34 cm across) the candyRest points of candies 5-9 are 150-8000 px off frame, so the spec's
 // "road candies from candyRest" cannot be seen. These are in-frame screen px (index = candy number - 1) chosen only so the pinch hand has something to take; the director sets them.
-const ROAD24 = { 4: [200, 1150], 5: [330, 1250], 6: [700, 1450], 7: [230, 1050], 8: [880, 1600] };
+const ROAD24 = { 4: [200, 1000], 5: [330, 1080], 6: [470, 1220], 7: [230, 880], 8: [400, 1330] };   // nearer the palm: the pinch hand travels < 1100 px per leg
 const POSE_NEAR = "pinch", SC = 1.6, ROOT_Y = -1500;
 const nearRoot = { x: 0.30 * 1080, y: ROOT_Y }, farRoot = { x: 0.85 * 1080, y: ROOT_Y };   // far-off body roots: the arm enters from the top edge and the hand keeps its size (an edge root clamps the hand to the arm length)
+// FIX-1 D7: the sleeve ends at the wrist with a turned-up cuff: a second darker seam line a hand-width up the sleeve (hand units: +y runs from the wrist toward the root)
+function cuffLine(w, root) {
+  const ang = Math.atan2(w.x - root.x, -(w.y - root.y)) * 180 / Math.PI;
+  return `<g transform="translate(${w.x.toFixed(1)},${w.y.toFixed(1)}) rotate(${ang.toFixed(2)}) scale(${SC})"><path d="M-90,118 Q0,150 90,118" fill="none" stroke="${KC.COL.coatD}" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="M-92,104 Q0,134 92,104" fill="none" stroke="${KC.COL.coatS}" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>`;
+}
 function draw24(t, x) {
   const th = begin(24, t, x), L = lightOf(x);
   const view = KW.view("C-HANDS", { F: 3120 });
@@ -119,7 +125,7 @@ function draw24(t, x) {
   const palm = S.at.palm, cpx = (i) => { const q = ROAD24[i]; return { x: q[0], y: q[1], s: 32 }; };
   // far (cup) arm: still, palm up
   const cupWrist = { x: 720, y: 700 };
-  const farArm = attachedArm({ root: farRoot, hand: cupWrist, scale: SC, sleeve: KC.COL.coat, skin: KC.COL.skin, pose: "open", owner: "cup" });
+  const farArm = attachedArm({ root: farRoot, hand: cupWrist, scale: SC, sleeve: KC.COL.coat, skin: KC.COL.skin, pose: "open", owner: "cup" }) + cuffLine(cupWrist, farRoot);
   // where the palm centre is (hand frame: open palm ~ (0,-120) from the wrist along the arm)
   const ang = Math.atan2(cupWrist.x - farRoot.x, -(cupWrist.y - farRoot.y)), a = ang;
   const PC = { x: cupWrist.x + (0 * Math.cos(a) - -150 * Math.sin(a)) * SC, y: cupWrist.y + (0 * Math.sin(a) + -150 * Math.cos(a)) * SC };
@@ -129,7 +135,7 @@ function draw24(t, x) {
   const cyc = [{ k: 5, i: 4, c: CUP[4] }, { k: 6, i: 5, c: CUP[5] }, { k: 7, i: 6, c: CUP[6] }];
   let road = "", cup = "", near = "";
   const landing = (j) => ({ x: PC.x + cupSpot[j][0] * 1.0, y: PC.y + cupSpot[j][1] * 1.0 });
-  const TOP = -200;
+  const TOP = -90;
   for (let j = 0; j < 3; j++) {
     const cy = cyc[j];
     // road candy: on the road until the pinch reaches it (f 6)
@@ -147,16 +153,17 @@ function draw24(t, x) {
   for (let j = 0; j < 3; j++) { const cy = cyc[j], c0 = cy.c - 0.8; if (t >= c0 && t < cy.c + 6 / 30) act = { ...cy, c0, j }; }
   if (act) {
     const q = cpx(act.i), p = landing(act.j), f = (t - act.c0) * 30;
-    const road0 = [q.x, q.y], cupP = [p.x, p.y - 0.4 * 32], top1 = [q.x, TOP], top2 = [cupP[0], TOP];
+    const road0 = [q.x, q.y], cupP = [p.x, p.y], top1 = [q.x, TOP], top2 = [cupP[0], TOP], nx = cyc[act.j + 1] ? cpx(cyc[act.j + 1].i) : null, top3 = [nx ? nx.x : cupP[0], TOP];
     let G, carry = false;
     const mixp = (A, B, u) => [lerp(A[0], B[0], ease(u)), lerp(A[1], B[1], ease(u))];
     if (f < 6) G = mixp(top1, road0, f / 6);
     else if (f < 14) { G = mixp(road0, top1, (f - 6) / 8); carry = true; }
     else if (f < 24) { G = mixp(top2, cupP, (f - 14) / 10); carry = true; }
-    else { G = mixp(cupP, top2, (f - 24) / 6); }
+    else { G = mixp(cupP, top3, (f - 24) / 6); }   // leaves over 6 f toward the next candy's column (no jump while it is out of frame)
     const w = gripTarget({ grip: G, pose: POSE_NEAR, scale: SC, root: nearRoot });
     near += attachedArm({ root: nearRoot, hand: { x: w.x, y: w.y }, scale: SC, sleeve: KC.COL.coat, skin: KC.COL.skin, pose: POSE_NEAR, owner: "pinch" });
-    if (carry) near += KP.prop("candy", G[0], G[1], 32, { wet: 1, lit: 0.6, sq: 0.8, seed: 5 + act.i * 3, rot: 0 }, t);
+    if (carry) near += KP.prop("candy", G[0], G[1], 32, { wet: 1, lit: 0.6, sq: f < 14 ? 0.7 : lerp(0.7, 0.5, ease((f - 14) / 10)), seed: 5 + act.i * 3, rot: 0 }, t);   // one sprite per candy: road -> hand -> cup at the same size and the cup's own tilt (Sol 20)
+    near += cuffLine(w, nearRoot);
   }
   return S.back + S.mid + S.glass + road + farArm + cup + near + S.front + wrap(S, t);
 }
