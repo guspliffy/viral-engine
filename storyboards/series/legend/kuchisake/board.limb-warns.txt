@@ -1,0 +1,15 @@
+intended S10 ARM_POP kuchi.R unmask wrist on the design timing (FIX-1 p1d Sol 7 smooths the grip; pop stays on the drop)
+intended S11 ARM_POP kuchi.R unmask wrist on the design timing
+intended S10 HAND_POP kuchi.R unmask fingertip on the design timing
+intended S11 HAND_POP kuchi.R unmask fingertip on the design timing
+intended S20 HAND_IN_FACE kuchi.R fingertip on her own mask (touch kuchi)
+intended S23 CROSS girl.L back-view run: the midline is measured from behind
+intended S23 CROSS girl.R back-view run: the midline is measured from behind
+intended S25 CROSS girl.L back-view run from behind (yaw 180)
+intended S25 CROSS girl.R back-view run from behind (yaw 180)
+intended S03 HAND_EDGE kuchi the mitten arm enters from the frame edge
+intended S04 HAND_EDGE girl.R the glove reach enters from the frame edge
+intended S04 HAND_EDGE woman the glove reach enters from the frame edge
+intended S32 HAND_EDGE girl the hand enters from the frame edge
+intended S32 HAND_POP girl the hand enters from the frame edge
+intended S16 ARM_POP girl.R run, 61 px (limit 60)

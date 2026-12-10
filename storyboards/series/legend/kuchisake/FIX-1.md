@@ -104,3 +104,15 @@ Wave A (libs) lands first; wave B (slices) starts after and uses the new lib opt
 ## Intended (director triage -> board.limb-warns.txt)
 S10/S11 unmask ARM_POP + HAND_POP (design timing); S20 43.08 HAND_IN_FACE (her own mask); S23/S25 CROSS (back-view
 run, midline from behind); S03/S04/S32 HAND_EDGE + S32 HAND_POP (enter from the edge); S16 31.53 girl ARM_POP 61 px (run).
+
+## Wave A results (use these in wave B)
+- K3 (aca65d1): lamp dip: `KS.street(c, t, { view, shot, dip: { t, dur, depth } })`, t in the board's 1x time
+  (p1b shot 5: dip { t: 9.85, dur: 0.25, depth: 0.85 }; clear the woman at t + dur/2). The L1 blink floor is now 0.4.
+- K6 (ae17e91): pass `poolsUnder: true` to lane()/box(); draw `S.ground` right after S.back, BEFORE people.
+- K7 (7aded2c): `home({ receiver: "off" })` (anchor at.phoneCord); `home({ cordLen: cm })` (anchor at.pullEnd; o.pull stays
+  the pendant fade). `KH.gapSliver({ part: "hard" })` (slit, sill lines, candy) goes UNDER the people, `{ part: "spill" }`
+  (light fan) may stay over them. p3b/p3c: switch from the one gapSliver over people to hard-under + spill-over.
+- K2 (db97a8e): hat + randoseru drawn from k 12, collar from k 25; back-view neck closed. candyCheek is now ANATOMICAL:
+  `cheek: "left" | "right"` is the girl's OWN cheek (it was a screen side). Every slice that passes cheek: check the
+  bulge sits on the same screen side as in your current sheet for a front view; if not, swap the value. The candy is in
+  the girl's LEFT cheek in the story (one side through the whole video, Sol 1).
