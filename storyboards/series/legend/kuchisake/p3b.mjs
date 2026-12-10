@@ -60,7 +60,10 @@ function draw28(t, x) {
     const s = hand ? play(clamp((t - 69.10) * 0.9, 0, 0.45), hand) : play(x.u, click ? G28 : G28L), p = s.pose;
     const look = t >= 70.15 ? 0.6 * smooth((t - 70.15) / 0.25) : 0;
     const pose = { ...p, expr: t >= 69.10 ? { state: "fear", look } : { state: "calm", look: 0 } };
+    // the head lands on the design anchor (540, 857): the plan point leaves the stock head 117 px right, so the feet move by a fixed stand probe (only the head moves with the hand)
     const at = { x: S.at.girl.x, y: S.at.girl.y, k: S.at.girl.khh, yaw: 0, on: "floor" };
+    const h0 = headOf(probe(() => drawLayered(girl, play(0, G28).pose, at)), "girl");
+    at.x += 540 - h0.head[0]; at.y += 857 - h0.head[1];
     const gs = drawLayered(gp, pose, at);
     const gh = headOf(probe(() => drawLayered(gp, pose, at)), "girl");
     if (gh) { x.face(gh.head[0], gh.head[1], 80); globalThis.__P3B28 = { head: gh.head, k: at.k }; }
@@ -84,7 +87,7 @@ function draw29(t, x) {
     const ga = S.at.girl, gat = { x: ga.x, y: ga.y, k: ga.khh, yaw: 180, on: "floor" };
     const gs = drawLayered(girl, play(u, G29).pose, gat);
     const na = at3(S, [7660, 4630, 35]), nat = { x: na.x, y: na.y, k: na.k, yaw: -90, on: "floor" };
-    const np = play(Math.max(0, 1.4 - 1.6 * u), N29), npose = np.pose;
+    const np = play(Math.max(0, 1.4 - 1.6 * u), N29), npose = t >= 72.2 ? { ...np.pose, expr: { state: "calm", look: -0.6 * smooth((t - 72.2) / 0.3) } } : np.pose;   // head turns to the paper at 72.2
     const ns = drawLayered(gran, npose, nat);
     globalThis.__P3B29 = { girl: gat, gran: nat, grandYaw: np.yaw };
     return { under, people: gs + ns };
