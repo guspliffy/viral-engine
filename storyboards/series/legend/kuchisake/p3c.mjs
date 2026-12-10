@@ -48,7 +48,7 @@ function draw31(t, x) {
   const S = KH.home(null, t, { view: VH31, threat: th, pendant: 0, glow: 1, bar: 1 });
   const g = S.cam.project([7690, 4520, 0]), k = S.k(7690, 4520), tk = x.talk("L23", t);
   const p = breathed(play(t, N_STAND).pose, 0.5);
-  const pose = { ...p, blink: pulse(t, 79.45), expr: tk > 0.03 ? { state: "talk", talk: tk, look: 0.3 } : { state: "calm", look: 0.3 } };
+  const pose = { ...p, blink: pulse(t, 79.45), expr: tk > 0.03 ? { state: "stern", talk: tk, look: 0.3 } : { state: "stern", look: 0.3 } };   // DEPARTURE: the elder's "calm"/"talk" draw closed lid arcs (a smile); "stern" keeps the eyes open and unblinking
   const gat = { x: g.x, y: g.y, k, yaw: -35, on: "floor" };
   // her head centre on the design anchor (540, 808): measured from a probe draw, never by eye
   const h0 = probeHead(() => drawLayered(gran, pose, gat), "gran");
@@ -72,7 +72,7 @@ const ROOT = { edge: "bottom", at: 0.45 };
 function draw32(t, x) {
   const th = frameStart(x, t, 32);
   // the candy in the gap: cg 0 -> 1 over 80.60-80.90, 1 -> 0 over 81.40-81.65
-  const cg = t < 81.40 ? ease((t - 80.60) / 0.30) : 1 - clamp((t - 81.40) / 0.25);
+  const cg = t < 81.40 ? ease((t - 80.60) / 0.30) : 1 - ease((t - 81.48) / 0.10);
   const S = KH.home(null, t, { view: "H-GAP", threat: th, pendant: 0, glow: 1, bar: 1 });
   const cam = S.cam, hb = KH.PLACE.DOOR.gap, cxW = (u) => 7596 + (1 - u) * 16, cp = (u) => cam.project([cxW(u), 4400, hb / 2]);
   const ck = cp(1).s;   // px per cm at the gap (candy 34 px)
@@ -93,13 +93,13 @@ function draw32(t, x) {
   }
   // the pale mitten tips: in from the right at the candy's x (81.40-81.52), carry it back out right (81.52-81.65), clipped to the gap rect (nothing above it)
   let tips = "";
-  if (t >= 81.40 && t < 81.80) {
+  if (t >= 81.40 && t < 81.66) {
     const x0 = cam.project([7450, 4400, 0]).x, x1 = cam.project([7750, 4400, 0]).x, yT = cam.project([7600, 4400, hb]).y, yB = cam.project([7600, 4400, 0]).y, hgt = yB - yT;
-    const c1 = cp(1), tipX = t < 81.52 ? lerp(c1.x + 330, c1.x + 40, ease((t - 81.40) / 0.12)) : lerp(c1.x + 40, c1.x + 40 + 330, ease((t - 81.52) / 0.28)) - (t < 81.65 ? 0 : 0);
-    const id = LK.uid("mt"), skin = KC.COL.skin, skinS = KC.COL.skinS, r = hgt * 0.62;
-    tips = `<clipPath id="${id}"><rect x="${n1(x0)}" y="${n1(yT)}" width="${n1(x1 - x0)}" height="${n1(hgt)}"/></clipPath><g clip-path="url(#${id})">`
-      + [0, 1, 2].map((i) => `<path d="M${n1(tipX + 420)},${n1(yT + hgt * (0.05 + i * 0.3))} L${n1(tipX + r * 0.6)},${n1(yT + hgt * (0.05 + i * 0.3))} Q${n1(tipX - r * 0.15 * (1 - i * 0.4))},${n1(yT + hgt * (0.05 + i * 0.3))} ${n1(tipX - r * 0.25)},${n1(yT + hgt * (0.2 + i * 0.3))} Q${n1(tipX - r * 0.15 * (1 - i * 0.4))},${n1(yT + hgt * (0.35 + i * 0.3))} ${n1(tipX + r * 0.6)},${n1(yT + hgt * (0.35 + i * 0.3))} L${n1(tipX + 420)},${n1(yT + hgt * (0.35 + i * 0.3))} Z" fill="${skin}" stroke="${LK.INK}" stroke-width="2.4" stroke-linejoin="round"/>`).join("")
-      + `<path d="M${n1(tipX + r * 0.9)},${n1(yT + hgt * 0.06)} L${n1(tipX + r * 0.9)},${n1(yB)}" stroke="${skinS}" stroke-width="2" opacity=".7"/></g>`;
+    const c1 = cp(1), tipX = t < 81.48 ? lerp(c1.x + 330, c1.x + 10, ease((t - 81.40) / 0.08)) : t < 81.58 ? cp(cg).x + 10 : lerp(cp(0).x + 10, 1140, ease((t - 81.58) / 0.07));
+    const id = LK.uid("mt"), skin = KC.COL.skin, skinS = KC.COL.skinS, r = hgt * 0.62, cy = yT + hgt / 2;
+    // two blunt mitten tips (a far one in shade, a near one), each a rounded end running right out of the gap
+    const tip = (tx, rr, fill) => `<path d="M${n1(tx + 480)},${n1(cy - rr)} L${n1(tx + rr)},${n1(cy - rr)} A${n1(rr)},${n1(rr)} 0 0 0 ${n1(tx + rr)},${n1(cy + rr)} L${n1(tx + 480)},${n1(cy + rr)} Z" fill="${fill}" stroke="${LK.INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    tips = `<clipPath id="${id}"><rect x="${n1(x0)}" y="${n1(yT)}" width="${n1(x1 - x0)}" height="${n1(hgt)}"/></clipPath><g clip-path="url(#${id})">` + tip(tipX + r * 1.1, r * 0.95, skinS) + tip(tipX, r, skin) + "</g>";
   }
   const gap = KH.gapSliver({ S, candy: cg, glow: 1 });
   return S.back + S.paper + frameEnd(S, t, gap + held + arm + tips);
