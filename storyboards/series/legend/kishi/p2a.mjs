@@ -1,4 +1,4 @@
-// Kishi slice p2a = shots 10-13 (S2 room, second night + grandma's warning). Spec: SHOT-SPEC-P2.md + SPEC-DECISIONS.md (10 Dec 2026).
+// Kishi slice p2a = shots 10-13 (S2 room, second night + grandma's warning). Spec: FIX-1.md section p2a (10 Dec 2026, wins over SHOT-SPEC-P2 10-13).
 // Interface: export const shots = [{ shot, draw: (t, x) => svg }] (board.mjs header). Every number below is from the spec; computed bits are marked SOLVED.
 // Deterministic: no random, no clock; module-level solves (shot 11 reach, stool fit) run once at import.
 import * as LK from "../../../../tools/svg2d/lib/legend-kishi-look.mjs";
@@ -32,30 +32,39 @@ function jnt(person, pose, at) {
 function handC(person, J, S, k) { const w = J.wr(S), e = J.el(S), d = [w[0] - e[0], w[1] - e[1]], l = Math.hypot(d[0], d[1]) || 1, h = 0.44 * 0.88 * person.fig.P.hand * k; return [w[0] + d[0] / l * h, w[1] + d[1] / l * h]; }
 const plan = (cam, x, y, h = 0) => { const q = cam.project(KW.at(x, y, h)); return { x: q.x, y: q.y, s: q.s, z: cam.depth(KW.at(x, y, 0)) }; };
 
-// ---------------------------------------------------------------- shot 11 reach solve (SOLVED once, R-WALL-out view; screen points as the spec)
+
+// ---------------------------------------------------------------- shot 11b reach solve (SOLVED once at import; R-WALL-out view, screen points from the spec)
+// girl: full-reach hand lands on his hair (TARGET); the freeze is the clip time where the hand is ~11 cm short (spec 8-15 cm);
+// sister: 2-D grid search over plan points (any point in the room) so her full-reach hand lands on the girl's frozen wrist (gap <= 6 px).
 const DIR = [0.766, 0.643], VOUT = KW.view("R-WALL", { F: 1200, yaw: -58, cy: 900 }), CAMO = KW.camera(VOUT);
 const GP0 = [84, -161], SP0 = [78, -95], TARGET = [471, 1135];
 const atAt = (pt, p) => ({ x: pt.x, y: pt.y, k: 25.5 * pt.s, yaw: p.yaw, on: "floor" });
 const poseOf = (clip, tc) => play(tc, clip);
-function reachAt(person, clip, tc, planPt, d) { const pt = plan(CAMO, planPt[0] + DIR[0] * d, planPt[1] + DIR[1] * d), pl = poseOf(clip, tc), at = atAt(pt, pl), J = jnt(person, pl.pose, at); return { pt, at, J, hand: handC(person, J, "L", at.k), wr: J.wr("L") }; }
-// girl: slide along DIR so the FULL-reach hand (clip time 1.5) lands nearest TARGET
+function reachP(person, pl, pp) { const pt = plan(CAMO, pp[0], pp[1]), at = atAt(pt, pl), J = jnt(person, pl.pose, at); return { pt, at, J, hand: handC(person, J, "L", at.k), wr: J.wr("L") }; }
 let gd = 0, gErr = 1e9;
-for (let d = -15; d <= 15.001; d += 0.05) { const r = reachAt(girl, CLIP.gReach, 1.5, GP0, d), e = Math.hypot(r.hand[0] - TARGET[0], r.hand[1] - TARGET[1]); if (e < gErr) { gErr = e; gd = d; } }
-// sister: fixed plan point; the girl's clip time tc on the rise (0.25..1.0) where the girl's wrist is nearest the sister's full-reach hand; slide the sister if the gap > 6 px
-function catchAt(sd) { const s = reachAt(sister, CLIP.sReach, 1.5, SP0, sd); let best = { gap: 1e9, tc: 0.7 }; for (let tc = 0.25; tc <= 1.0001; tc += 0.005) { const g = reachAt(girl, CLIP.gReach, tc, GP0, gd).wr, gap = Math.hypot(g[0] - s.hand[0], g[1] - s.hand[1]); if (gap < best.gap) best = { gap, tc }; } return best; }
-let sd = 0, cb = catchAt(0);
-if (cb.gap > 6) { let bb = null; for (let d = -15; d <= 15.001; d += 0.25) { const c = catchAt(d); if (!bb || c.gap < bb.c.gap - 1e-9 || (Math.abs(c.gap - bb.c.gap) < 1e-9 && Math.abs(d) < Math.abs(bb.d))) bb = { d, c }; } sd = bb.d; cb = bb.c; }
-export const SOLVE11 = { ok: gErr <= 12 && cb.gap <= 6 && Math.abs(gd) < 14.9 && Math.abs(sd) < 14.9, girlSlide: +gd.toFixed(2), girlHandErr: +gErr.toFixed(1), sisterSlide: +sd.toFixed(2), tc: +cb.tc.toFixed(3), gap: +cb.gap.toFixed(1) };
-let girlStart = 1.0, tcL = girlStart + 2 * cb.tc;
-if (tcL < 2.4) { girlStart += 2.4 - tcL; tcL = 2.4; }
-const sisStart = tcL - 1.0;
-const GP = [GP0[0] + DIR[0] * gd, GP0[1] + DIR[1] * gd], SP = [SP0[0] + DIR[0] * sd, SP0[1] + DIR[1] * sd];
+{ const pl = poseOf(CLIP.gReach, 1.5); for (let d = -15; d <= 15.001; d += 0.05) { const r = reachP(girl, pl, [GP0[0] + DIR[0] * d, GP0[1] + DIR[1] * d]), e = Math.hypot(r.hand[0] - TARGET[0], r.hand[1] - TARGET[1]); if (e < gErr) { gErr = e; gd = d; } } }
+const GP = [GP0[0] + DIR[0] * gd, GP0[1] + DIR[1] * gd];
+let tcF = 1.0, hairCm = 0;
+for (let tc = 0.25; tc <= 1.0001; tc += 0.005) { const r = reachP(girl, poseOf(CLIP.gReach, tc), GP); hairCm = Math.hypot(r.hand[0] - TARGET[0], r.hand[1] - TARGET[1]) / r.pt.s; if (hairCm <= 11) { tcF = tc; break; } }
+const gWr = reachP(girl, poseOf(CLIP.gReach, tcF), GP).wr, sPl = poseOf(CLIP.sReach, 1.5);
+let SP = SP0, sGap = 1e9, sBest = 1e9;
+for (let px = SP0[0] - 80; px <= SP0[0] + 80.001; px += 2) for (let py = SP0[1] - 80; py <= SP0[1] + 80.001; py += 2) {
+  if (Math.hypot(px, py) > 190 || Math.hypot(px - GP[0], py - GP[1]) < 22) continue;
+  const r = reachP(sister, sPl, [px, py]), gap = Math.hypot(r.hand[0] - gWr[0], r.hand[1] - gWr[1]), sc = gap + 0.03 * Math.hypot(px - SP0[0], py - SP0[1]);
+  if (sc < sBest) { sBest = sc; sGap = gap; SP = [px, py]; }
+}
+export const SOLVE11 = { ok: gErr <= 12 && sGap <= 6 && hairCm >= 8 && hairCm <= 15, girlPlan: GP.map((v) => +v.toFixed(1)), girlHandErr: +gErr.toFixed(1), tcF: +tcF.toFixed(3), hairCm: +hairCm.toFixed(1), sisterPlan: SP.map((v) => +v.toFixed(1)), gap: +sGap.toFixed(1) };
+const U_FREEZE = 33.0 - 29.92, U_CATCH = 33.2 - 29.92;
+const girlTl = (u) => (u >= U_FREEZE ? tcF : Math.max(0, (u - (U_FREEZE - 2 * tcF)) * 0.5));
+const sisTl = (u) => (u >= U_CATCH ? 1.5 : Math.max(0, 1.5 - (U_CATCH - u) * 1.6));
 
 // ---------------------------------------------------------------- drawing a figure at a screen point
 // fig: { p person, clip(s), tl clip time, pt {x, y, s} (ground point, px/cm), xoff px, st (creature state), talk 0..1 } -> { svg, F }
 function fig(f, x) {
   const k = 25.5 * f.pt.s, pl = play(f.tl, ...f.clips), pose = { ...pl.pose };
   if (f.talk > 0.03) pose.expr = { state: "talk", talk: f.talk };
+  if (f.expr) pose.expr = f.expr;
+  if (f.head) pose.head = { ...pose.head, ...f.head };
   const at = { x: f.pt.x + (f.xoff ?? 0) + pl.x * k, y: f.pt.y, k, yaw: pl.yaw, on: "floor" };
   const svg = f.st ? KC.draw(f.p, pose, at, f.st) : drawStock(f.p, pose, at);
   const J = jnt(f.p, pose, at);
@@ -80,11 +89,17 @@ function frame(x, t, o) {
   return S.back + (Array.isArray(items) ? near(items) : items) + S.mid + S.front + S.light + LK.grade() + LK.vignette() + GRAIN(x.shot, t);
 }
 const beatsOf = (list) => list.map(([t0, t1, view, to, extra]) => ({ t0, t1, view, ...(to ? { to } : {}), ...(extra ?? {}) }));
+// aim a view: shift cx / cy so the world point P lands on screen (sx, sy); F stays
+const aimView = (v, P, sx, sy) => { const c = KW.camera({ ...v, cx: 0, cy: 0 }).project(KW.at(P[0], P[1], P[2])); return { ...v, cx: sx - c.x, cy: sy - c.y }; };
+const th = (n, x, t) => LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0));
+const DEBUG = !!process.env.P2A_DEBUG;
+const dbg = (...a) => { if (DEBUG) console.error(...a); };
+const HEAD_K = [138, -116, 125], HEAD_G = [-70, -30, 85], HEAD_GIRL = [20, -88, 85];
 
-// the people of the room (shots 10, 13c): Kishi on his stool, girl kneeling, grandma seated with the spindle, sister standing
+// the people of the room (shots 10, 13c): him on his stool, girl kneeling at the stone, grandma seated with the spindle, sister standing beside grandma
 const KST = (t, swayAmp, part = 0) => ({ face: 0, front: "sweet", sway: t * 1.1, swayAmp, ...(part ? { part } : {}) });
-function kishiSeated(S, t, t0, st) {
-  const pt = ap(S.at.kStool), fit = seatFit(AK, pt), f = fig({ p: kishi, clips: [CLIP.kSit], tl: t - (t0 - 2.5), pt, xoff: fit.xoff, st, face: false }, { face() {} });
+function kishiSeated(S, t, t0, st, expr) {
+  const pt = ap(S.at.kStool), fit = seatFit(AK, pt), f = fig({ p: kishi, clips: [CLIP.kSit], tl: t - (t0 - 2.5), pt, xoff: fit.xoff, st, face: false, expr }, { face() {} });
   return { svg: fit.stool + f.svg, J: f.J, k: f.k, at: f.at, z: S.cam.depth(KW.at(138, -116, 0)) };
 }
 function grannySeat(S, t, t0, o = {}) {
@@ -97,76 +112,83 @@ function spindle(S, g, t, spin, rot) {
   return KPR.prop("spindle", wr[0], wr[1] + 22 * s, s, { spin, rot, thread: [10, -26] }, t);
 }
 const gourd = (S, t) => { const q = plan(S.cam, 112, -96); return { z: q.z, svg: KPR.prop("honeyGourd", q.x, q.y, q.s, { honey: 0.3, lit: -1 }, t) }; };
-
-// ================================================================ SHOT 10
-const V10 = (T) => beatsOf([[T[10], T[11], "R-WIDE", { F: 1300, yaw: -72 }]]);
-function draw10(t, x) {
-  const view = KW.viewAt(t, V10(x.T));
-  return frame(x, t, { threat: 0.0, view, people: (S) => {
-    const k = kishiSeated(S, t, x.t0, KST(t, 1.0)); x.face(k.J.F.x, k.J.F.y, 0.5 * k.k);
-    const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (x.t0 - 2.0), pt: ap(S.at.girlKneel) }, x), gz = S.cam.depth(KW.at(20, -88, 0));
-    const n = grannySeat(S, t, x.t0), nz = S.cam.depth(KW.at(-70, -30, 0)); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
-    const sp = plan(S.cam, -20, -60), s = fig({ p: sister, clips: [CLIP.sStandL], tl: t - x.t0, pt: sp }, x);
-    return [k, { z: gz, svg: g.svg }, { z: nz, svg: n.stool + n.f.svg + spindle(S, n, t, true, 0) }, { z: sp.z, svg: s.svg }, gourd(S, t)];
-  } });
+const SIS10 = [-48, -58];   // sister standing beside grandma (R-WIDE shots)
+function room4(S, t, x, c, o = {}) {
+  const k = kishiSeated(S, t, c, KST(t, o.amp ?? 1.0, o.part ?? 0)); x.face(k.J.F.x, k.J.F.y, 0.5 * k.k);
+  const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (c - 2.0), pt: ap(S.at.girlKneel) }, x), gz = S.cam.depth(KW.at(20, -88, 0));
+  const n = grannySeat(S, t, c), nz = S.cam.depth(KW.at(-70, -30, 0)); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
+  const sp = plan(S.cam, SIS10[0], SIS10[1]), s = fig({ p: sister, clips: [CLIP.sStandR], tl: t - c, pt: sp }, x);
+  dbg("room4 t", t.toFixed(2), "head px: him", k.k.toFixed(0), "girl", g.k.toFixed(0), "gran", n.f.k.toFixed(0), "sis", s.k.toFixed(0), "y: him", k.J.F.y.toFixed(0), "girl", g.J.F.y.toFixed(0), "gran", n.f.J.F.y.toFixed(0), "sis", s.J.F.y.toFixed(0));
+  return [k, { z: gz, svg: g.svg }, { z: nz, svg: n.stool + n.f.svg + spindle(S, n, t, o.spin ?? false, o.rot ?? 0) }, { z: sp.z, svg: s.svg }, gourd(S, t)];
 }
 
-// ================================================================ SHOT 11
-const V11 = (T) => { const a = T[11], b = T[12], R = (o) => KW.view("R-WALL", o); return beatsOf([[a, a + 1.3, R({ F: 2000 }), { F: 2150 }], [a + 1.3, a + 2.4, R({ F: 2150 }), { F: 1200, yaw: -58, cy: 900 }], [a + 2.4, b, R({ F: 1200, yaw: -58, cy: 900 }), { F: 1300, yaw: -59, cy: 900 }]]); };
+// ================================================================ SHOT 10  26.32-29.92: all four readable, each >= 330 px tall
+const V10 = (T) => beatsOf([[T[10], T[11], KW.view("R-WIDE", { F: 1500, yaw: -72, cy: 900 }), { F: 1560 }]]);
+function draw10(t, x) {
+  const view = KW.viewAt(t, V10(x.T));
+  return frame(x, t, { threat: th(10, x, t), view, people: (S) => room4(S, t, x, x.t0, { amp: 1.0, spin: true, rot: 0 }) });
+}
+
+// ================================================================ SHOT 11  29.92-34.00 (11a him close, 11b the reach)
+const CUT11 = 31.90 - 29.92;
+const V11 = (T) => { const a = T[11], b = T[12], R = (o) => KW.view("R-WALL", o), A = aimView(R({ F: 2500 }), HEAD_K, 540, 1000);
+  return beatsOf([[a, a + CUT11, A, { F: 2560, cx: A.cx - 3 }], [a + CUT11, b, R({ F: 1200, yaw: -58, cy: 900 }), { F: 1300, yaw: -59, cy: 900 }]]); };
 function draw11(t, x) {
   const view = KW.viewAt(t, V11(x.T)), u = t - x.t0;
-  return frame(x, t, { threat: 0.75, view, still: true, people: (S) => {
+  if (u < CUT11) {   // 11a: head and hair against the wall, half-lidded eyes on the girl (screen left)
+    return frame(x, t, { threat: th(11, x, t), view, still: true, people: (S) => {
+      const k = kishiSeated(S, t, x.t0, KST(t, 1.8), { state: "calm", look: -0.9, blink: 0.4 }); x.face(k.J.F.x, k.J.F.y, 0.5 * k.k);
+      dbg("11a head k", k.k.toFixed(0), "x", k.J.F.x.toFixed(0), "y", k.J.F.y.toFixed(0));
+      return [k];
+    } });
+  }
+  return frame(x, t, { threat: th(11, x, t), view, still: true, people: (S) => {
     const k = kishiSeated(S, t, x.t0, KST(t, 1.8)); x.face(k.J.F.x, k.J.F.y, 0.5 * k.k);
     const gp = plan(S.cam, GP[0], GP[1]), sp = plan(S.cam, SP[0], SP[1]);
-    const gtl = u < tcL ? Math.max(0, (u - girlStart) * 0.5) : cb.tc;
-    // PLACEHOLDER while the spec's reach cannot be solved (SOLVE11.ok false): the two stand (A.stand), no reach, no contact
-    const g = SOLVE11.ok ? fig({ p: girl, clips: [CLIP.gReach], tl: gtl, pt: gp }, x) : fig({ p: girl, clips: [CLIP.gStand], tl: u, pt: plan(S.cam, GP0[0], GP0[1]) }, x);
-    const s = SOLVE11.ok ? fig({ p: sister, clips: [CLIP.sReach], tl: Math.max(0, u - sisStart), pt: sp }, x) : fig({ p: sister, clips: [CLIP.sStandR], tl: u, pt: plan(S.cam, SP0[0], SP0[1]) }, x);
+    const g = fig({ p: girl, clips: [CLIP.gReach], tl: girlTl(u), pt: gp }, x);
+    const s = fig({ p: sister, clips: [CLIP.sReach], tl: sisTl(u), pt: sp }, x);
     return [k, { z: gp.z, svg: g.svg }, { z: sp.z - 1e-3, svg: s.svg }];
   } });
 }
 
-// ================================================================ SHOT 12
-const V12 = (T) => beatsOf([[T[12], T[13], KW.view("R-GRAN", { F: 1500, cy: 1300 }), { F: 1600, cy: 1340 }]]);
+// ================================================================ SHOT 12  34.00-38.10 grandma from the front, the sister whispers at her ear
+const R_GRAN_C = KW.camera(KW.view("R-GRAN")), SIS12 = (() => { const th0 = KW.view("R-GRAN").yaw * Math.PI / 180, r = [-Math.sin(th0), Math.cos(th0)], f = [Math.cos(th0), Math.sin(th0)], a = 30, b = 8; return [HEAD_G[0] - r[0] * a - f[0] * b * -1, HEAD_G[1] - r[1] * a - f[1] * b * -1]; })();
+const V12 = (T) => { const A = aimView(KW.view("R-GRAN", { F: 1800 }), HEAD_G, 640, 900); return beatsOf([[T[12], T[13], A, { F: 1900 }]]); };
 function draw12(t, x) {
   const view = KW.viewAt(t, V12(x.T)), u = t - x.t0;
-  return frame(x, t, { threat: 0.5, view, people: (S) => {
-    const sp = plan(S.cam, -80, -62), s = fig({ p: sister, clips: [CLIP.sStandL], tl: u, pt: sp, talk: x.talk("L12", t) }, x);
+  return frame(x, t, { threat: th(12, x, t), view, people: (S) => {
+    const sp = plan(S.cam, SIS12[0], SIS12[1]), s = fig({ p: sister, clips: [CLIP.sStandR], tl: u, pt: sp, talk: 0.5 * x.talk("L12", t), head: { nod: 14, yaw: 12 } }, x);
     const n = grannySeat(S, t, x.t0); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
-    return s.svg + n.stool + n.f.svg + spindle(S, n, t, true, 8 * sm((u - 2.0) / 0.4));
+    dbg("12 t", t.toFixed(2), "gran y", n.f.J.F.y.toFixed(0), "x", n.f.J.F.x.toFixed(0), "k", n.f.k.toFixed(0), "sis x", s.J.F.x.toFixed(0), "y", s.J.F.y.toFixed(0));
+    const items = [{ z: sp.z, svg: s.svg }, { z: S.cam.depth(KW.at(-70, -30, 0)), svg: n.stool + n.f.svg + spindle(S, n, t, false, 0) }];
+    return items;
   } });
 }
 
-// ================================================================ SHOT 13 (13a grandma, 13b the girl at the stone, 13c him)
-const CUT_A = 1.9, CUT_B = 3.6;
-const V13 = (T) => { const a = T[13], g = KW.view("R-GRIND", { C: [-90, -215, 105], yaw: 43.7, pitch: 19.9, F: 1500, cy: 1110 });
-  return beatsOf([[a, a + CUT_A, KW.view("R-GRAN", { F: 1600, cy: 1340 }), { F: 1750, cy: 1380 }], [a + CUT_A, a + CUT_B, g, { F: 1650 }], [a + CUT_B, T[14], KW.view("R-WIDE", { F: 1300, yaw: -72 }), { F: 1500, yaw: -72 }]]); };
+// ================================================================ SHOT 13  38.10-43.61 (13a grandma, 13b the girl, 13c him)
+const CUT_A = 40.00 - 38.10, CUT_B = 41.80 - 38.10;
+const V13 = (T) => { const a = T[13], gr = aimView(KW.view("R-GRAN", { F: 2500 }), HEAD_G, 540, 900), gg = aimView(KW.view("R-GRIND", { C: [-90, -215, 105], yaw: 43.7, pitch: 19.9, F: 2700 }), HEAD_GIRL, 540, 950);
+  const w = aimView(KW.view("R-WIDE", { F: 1500, yaw: -72, cy: 900 }), HEAD_K, 760, 880);
+  return beatsOf([[a, a + CUT_A, gr, { F: 2620, cx: gr.cx, cy: gr.cy }], [a + CUT_A, a + CUT_B, gg, { F: 2780 }], [a + CUT_B, T[14], w, { F: 1800, cx: w.cx, cy: w.cy }]]); };
 function draw13(t, x) {
-  const view = KW.viewAt(t, V13(x.T)), u = t - x.t0;
-  if (u < CUT_A) {   // 13a
-    const th = u < 0.9 ? 0.2 : lerp(0.2, 0.85, lin((u - 0.9) / 0.8));
-    return frame(x, t, { threat: th, view, people: (S) => {
-      const n = grannySeat(S, t, x.t0 - 4.1, { talk: x.talk("L15", t) }); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
-      const spinning = u < 0.6, tt = spinning ? t : x.t0 + 0.6;
-      return n.stool + n.f.svg + spindle(S, n, tt, spinning, 8);
+  const view = KW.viewAt(t, V13(x.T)), u = t - x.t0, T = th(13, x, t);
+  if (u < CUT_A) {   // 13a: grandma close, the spindle hand still, the warm light leaves her face
+    return frame(x, t, { threat: T, view, people: (S) => {
+      const n = grannySeat(S, t, x.t0 - 4.1); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
+      dbg("13a gran head k", n.f.k.toFixed(0), "y", n.f.J.F.y.toFixed(0));
+      return n.stool + n.f.svg + spindle(S, n, x.t0, false, 8);
     } });
   }
-  if (u < CUT_B) {   // 13b
-    return frame(x, t, { threat: 0.85, view, people: (S) => {
-      const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (x.t0 + CUT_A - 2.0), pt: ap(S.at.girlKneel), xoff: 0 }, x);
+  if (u < CUT_B) {   // 13b: the girl at the stone, her eyes turn to screen right
+    const look = 0.8 * sm((u - CUT_A - 0.25) / 0.5);
+    return frame(x, t, { threat: T, view, people: (S) => {
+      const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (x.t0 + CUT_A - 2.0), pt: ap(S.at.girlKneel), expr: { state: "calm", look } }, x);
+      dbg("13b girl head k", g.k.toFixed(0), "y", g.J.F.y.toFixed(0));
       return g.svg;
     } });
   }
-  const u2 = u - CUT_B, hairSway = 1.0 + 0.6 * sm(lin((u2 - 0.0) / 1)) * 0, c = x.t0 + CUT_B;
-  const swell = (u2 < 0.65 ? 0 : u2 < 1.0 ? 0.35 * (u2 - 0.65) / 0.35 : u2 < 1.5 ? 0.35 * (1 - (u2 - 1.0) / 0.5) : 0);
-  const amp = u2 < 0.65 ? 1.0 : u2 < 1.5 ? (u2 < 1.0 ? lerp(1.0, 1.6, (u2 - 0.65) / 0.35) : lerp(1.6, 1.0, (u2 - 1.0) / 0.5)) : 1.0;
-  return frame(x, t, { threat: 0.85, view, people: (S) => {
-    const k = kishiSeated(S, t, c, KST(t, amp, swell)); x.face(k.J.F.x, k.J.F.y, 0.5 * k.k);
-    const g = fig({ p: girl, clips: [CLIP.gKneel], tl: t - (c - 2.0), pt: ap(S.at.girlKneel) }, x), gz = S.cam.depth(KW.at(20, -88, 0));
-    const n = grannySeat(S, t, c), nz = S.cam.depth(KW.at(-70, -30, 0)); x.face(n.f.J.F.x, n.f.J.F.y, 0.5 * n.f.k);
-    const sp = plan(S.cam, -20, -60), s = fig({ p: sister, clips: [CLIP.sStandL], tl: t - c, pt: sp }, x);
-    return [k, { z: gz, svg: g.svg }, { z: nz, svg: n.stool + n.f.svg }, { z: sp.z, svg: s.svg }, gourd(S, t)];
-  } });
+  const u2 = u - CUT_B, c = x.t0 + CUT_B, part = u2 >= 0.8 && u2 <= 1.6 ? 0.15 * Math.sin(Math.PI * (u2 - 0.8) / 0.8) : 0;   // hair swells once, 42.6 .. 43.4
+  return frame(x, t, { threat: T, view, people: (S) => room4(S, t, x, c, { amp: 1.0, part }) });
 }
 
 export const shots = [{ shot: 10, draw: draw10 }, { shot: 11, draw: draw11 }, { shot: 12, draw: draw12 }, { shot: 13, draw: draw13 }];
