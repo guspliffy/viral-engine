@@ -49,3 +49,7 @@
 - armTo takes a figure-frame target: from a screen point use unproject(px, at, ctx.s.Y, ctx.sh[2]). Tom's grip = handPoints(project(hand.at, at, yaw, root), hand.ang, P.hand*k/280, "pinch").grip.
 - Jug lib can't omit a pile piece: strip its <g> by clipPath id `<id>p<i>c` (dropPiece in slice-p1c); single pieces free with where:"hand", x, y, rot.
 - RS.cam pitch more negative = scene lower on screen. A.reach ramps up 0.25 s over 0.75 s, down over the last ~0.95 s.
+- LT already matches P1 light (windowEve 0.75->0.4 over 27.96-35.2, fire ~0.75). FIRE_AT from furniture.mjs; k ~0.92 on the fire pool.
+- Stock yaw in a perspective camera: S = wrap(180 - wrap(heading - bearing(camera->person))); at = {x,y} from c.project([X,Y,0]); k = cm per hh (child 24, elder 25.5) x s. Stock walk moves the pelvis via pose.root (keep `at` fixed). Elder walk(2) travels only ~14 cm over an 8.6 s clip.
+- bridge(A, B, u) (actions.mjs) = turn in place with stepping feet; A.turn() is 7 s long. armTo targets are tabled at 60 Hz: fast:true across a cut; `place` puts the wrist from gripTarget.
+- RS.cam("floorHeel", p) reproduces the P1 3a numbers; SHOTS[3] is Fable's other camera. Tom's stock figure faces screen-left at negative yaw; drawPerson ignores dir. Arm "under" tip distance steers via r(tau); its scratch lines are round-capped, opacity 0.55.
