@@ -31,3 +31,9 @@
 - Dagashi shop on the N side. Wires hang from the lib pole's insulators at h 514. A-SHADOW has an extra L3 road wash so the shadow reads.
 - Open: pole crossarm is a billboard (wrong end-on in cross-road views); dagashi + vending are squeezed billboards.
   Low luminance: A-RUN 24.9, A-TRACK 28.2, A-BACK 26.5, A-MASK 29.9; A-TALL 25.3, A-UNMASK 23.7; high A-WALL 36.9.
+## K1 creature (Fable; fd9e576..d29bf61)
+- actor() needs person.kind "woman": actor({ ...p, kind: "woman" }) for kind "tall".
+- Kit head nod clamps at -40; a hip hinge = pose.pitch 82 + pelvis 0.55 back. Flat arms at full bone length make 1 hh elbow triangles: short bones via the log's `fore`.
+- FOOT_UP is judged side-on only: the stock kneel passes at yaw 35, not 70. Sheet cells need per-cell id prefixes.
+- Intended gate findings: ARM_POP on unmask (10 f + 8 f), 24 f per candy; LEG_POP/FOOT_OFF kneel 15 f (o.down slows); FOOT_UP toe-tucked kneel feet under the coat.
+- Bend is side view only; unmask |yaw| <= 45. Face-state shots k >= 440. Hem swing coded (KC.hemSwing), not on a sheet.
