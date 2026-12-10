@@ -31,7 +31,7 @@ const act = (id, p, A, k, name, o = {}) => { const clip = A[name](...(o.args ?? 
 for (const a of ["stand", "run", "turn", "lookUp", "hideFace", "reach"]) act(`girl.${a}`, girl, gA, KG * 1.4, a);
 // close-up: head + shoulders at k 260, the candy cheek on the right, then on the left (the last shot's swap)
 SHOTS.push({ id: "girl.closeup", dur: 2.4, f: (u) => { const p = preset("girl-school", { owner: "girl2", cheek: u < 1.2 ? "right" : "left" }), s = play(u, gA.stand(2.4));
-  return drawLayered(p, s.pose, { x: 400, y: 1130 + 260 * 4.5 * 0.5, k: 260, yaw: 35 }) + drawLayered(p, s.pose, { x: 800, y: 1130 + 260 * 4.5 * 0.5, k: 260, yaw: 0 }); } });
+  return drawLayered(p, s.pose, { x: 300, y: 820 + 330 * 4.5, k: 330, yaw: 35 }) + drawLayered(p, s.pose, { x: 780, y: 820 + 330 * 4.5, k: 330, yaw: 0 }); } });
 for (const a of ["walk", "reach", "turn", "stand"]) act(`gran.${a}`, gran, nA, KN * 1.4, a);
 export const TIMELINE = []; let t0 = 0;
 for (const s of SHOTS) { s.at = t0; s.end = t0 + s.dur; TIMELINE.push({ id: s.id, at: +t0.toFixed(3), end: +s.end.toFixed(3) }); t0 += s.dur; }

@@ -37,7 +37,7 @@ function geometry(person, pose0, at) {
   const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined }, pose = def.pose ? def.pose(pose0, at2) : pose0;
   const R = person.fig.solve(pose, at2);
   names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
-  return { R, k: at2.k, pose };
+  return { R, k: at2.k, pose, hipRest: (at2.y ?? 0) - (person.fig.P.hip - person.fig.P.ankle) * at2.k };
 }
 function toeTicks(person, G, c) {
   const { R, k } = G; let s = "";
@@ -210,17 +210,28 @@ function headHole(person, G, c) {
   return h;
 }
 const BOB = 0.04;   // randoseru bob in a run, hh (DESIGN 2)
-// the pack's vertical bob: pose.cloth.run (0..1) x the stock run cycle's trunk bounce, delayed by one frame (pose.packBob overrides, hh)
-function packBob(G) { return (G.pose.packBob ?? 0) * G.k; }
+// the pack's vertical bob: the pack lags the trunk by about a frame, so in a run it rides against the trunk's bounce, +-0.04 hh (pose has no clock:
+// the trunk bounce = the pelvis height against its standing height, +-0.15 hh in the stock run; weight = pose.cloth.run; pose.packBob (hh) overrides)
+function packBob(G) {
+  const { R, k, pose } = G, P = R.P && R.torso ? R : null; if (pose.packBob != null) return pose.packBob * k;
+  const run = clamp(pose.cloth?.run ?? 0); if (!run || !P || G.hipRest == null) return 0;
+  const b = (R.torso.pelvis[1] - G.hipRest) / k;
+  return -BOB * k * run * clamp(b / 0.15, -1, 1);
+}
 function schoolHat(person, G, c) {
   const { k } = G; if (k < 40 || person.kind !== "child") return "";
   const F = headOf(person, G), cy = -0.44, rx = 0.55 * (person.def.heads[person.id.head].w / 0.88), ry = 0.12;   // brim: 1.25 x head width, 0.12 deep, front edge at -0.32 (0.10 over the brows)
   const brim = [], dome = [];
-  for (let i = 0; i < 28; i++) { const a = (i / 28) * 2 * Math.PI; brim.push([rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+  for (let i = 0; i < 28; i++) { const a = (i / 28) * 2 * Math.PI, cx = Math.cos(a); brim.push([rx * cx, cy + ry * Math.sin(a) + 0.08 * cx * cx * (Math.sin(a) > -0.3 ? 1 : 0.4)]); }
   const dw = 0.5 * (person.def.heads[person.id.head].w / 0.88) * 1.02;
-  for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI, cs = Math.cos(a), sn = Math.sin(a); dome.push([dw * cs, cy + 0.02 - 0.5 * Math.pow(sn, 0.85)]); }
+  for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI, cs = Math.cos(a), sn = Math.sin(a); dome.push([dw * cs, cy + 0.02 + 0.07 * cs * cs * (1 - sn) - 0.5 * Math.pow(sn, 0.85)]); }
   const bs = toScreen(F, brim), ds = toScreen(F, dome);
-  let s = shape(smoothD(bs, true, 0.4), bs, sc(c, "hat"), sc(c, "hatS"), k, { band: 0.3 });
+  let s = "";
+  if (F.back) {   // bowl hair to the jaw seen from behind (the stock bowl cap stops at the ears): the head contour above 0.3, in hair colour
+    const hp = headLocal(F, { grow: 1.03 }).filter((q) => q[1] <= 0.3), hs = toScreen(F, hp);
+    s += shape(smoothD(hs, true, 0.2), hs, c.hair, c.hairS, k, { band: 0.3 });
+  }
+  s += shape(smoothD(bs, true, 0.4), bs, sc(c, "hat"), sc(c, "hatS"), k, { band: 0.3 });
   s += shape(smoothD(ds, true, 0.3), ds, sc(c, "hat"), sc(c, "hatS"), k, { band: 0.3 });
   if (k >= 70) s += line(toScreen(F, [[-dw * 0.8, cy - 0.17], [-dw * 0.45, cy - 0.34], [-dw * 0.05, cy - 0.4]]), mix(sc(c, "hat"), "#ffffff", 0.45), Math.max(1.5, 0.03 * k), { smooth: true });
   return s;
@@ -257,7 +268,7 @@ function randoseru(person, G, c) {
   const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.12)), sw = Math.max(2.5, 0.075 * k);
   let st = "";
   for (const sd of [-1, 1]) {
-    const pts = [[0.2, -0.02, -0.02], [0.22, 0.3, -0.2], [0.34, 0.62, -0.12]].map(([X, d, Z]) => { const q = B.at(d, sd * X * cY - Z * sY); return q; });
+    const pts = [[0.2, -0.02, -0.02], [0.22, 0.3, -0.2], [0.24, 0.72, -0.2]].map(([X, d, Z]) => { const q = B.at(d, sd * X * cY - Z * sY); return q; });
     st += line(pts, INK, sw + 2.4, { smooth: true }) + line(pts, sc(c, "pack"), sw, { smooth: true });
   }
   return mk + `<g mask="url(#${mid})">${st}</g>`;
@@ -278,7 +289,7 @@ function candyCheek(person, G, c) {
   const { k, pose } = G, side = person.cheek ?? "right"; if (k < 120 || side === "off") return "";
   const F = headOf(person, G); if (F.back) return "";
   const sd = side === "left" ? -1 : 1; if (F.as > 0.6 && sd !== F.f) return "";
-  const ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (exprOf(pose).up ?? 0) * 0.06, cx = sd * (F.rx * (1 - 0.1 * F.as) - 0.01), cyy = 0.2 + ny, r = 0.12 * 0.5 + 0.02;
+  const ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (exprOf(pose).up ?? 0) * 0.06, cx = sd * (F.rx * (1 - 0.1 * F.as) - 0.01), cyy = 0.27 + ny;
   const p = F.p(cx + sd * 0.05, cyy), p2 = F.p(cx - sd * 0.03, cyy);
   let s = `<ellipse cx="${n(p[0])}" cy="${n(p[1])}" rx="${n(0.095 * k)}" ry="${n(0.085 * k)}" fill="${c.skin}" stroke="${INK}" stroke-width="${n(inkW(k))}"/>`;
   s += `<ellipse cx="${n(p2[0])}" cy="${n(p2[1])}" rx="${n(0.085 * k)}" ry="${n(0.075 * k)}" fill="${c.skin}"/>`;
