@@ -12,3 +12,5 @@ intended S16 HAND_EDGE girl.L  the hands insert: her arm enters from the frame e
 intended S22 HAND_IN_FACE girl.R  the girl stands BEHIND him: depth overlap in the peak, no touch
 intended S07 FOOT_BACK kishi.L  he walks BACKWARDS (the story beat of L07); the reversed walk clip
 intended S27 LEG_POP kishi.*  his ankles are off frame during the crack push; the push moves them, nothing visible
+intended S01 ARM_POP kishi.*  the 6-frame punch-in at 1.55 s (FIX-OPEN): the camera moves, his arms/feet are off frame or still
+intended S01 LEG_POP kishi.*  same punch-in; his legs are below the frame
