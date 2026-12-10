@@ -1,6 +1,6 @@
 // Kuchisake-onna, board slice p1b = shots 4-6 (SHOT-SPEC-P1.md lines 143-196; rules lines 8-78). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
 // Frame order (street, lib header): S.back -> people / creature -> S.mid -> S.front -> S.light -> LK.grade() -> LK.vignette() -> LK.grain(frame).
-// Shot 4: A-GIRL pull F 1500 -> 1100 (KW.PUSH[4]) on the girl (still stand, then the first turn stage), the shot 3 mitten arm held, the strap bag.
+// Shot 4: A-GIRL pull F 1500 -> 1100 (KW.PUSH[4]) on the girl (still stand; the turn is dropped, see draw4), the shot 3 mitten arm held, the strap bag.
 // Shot 5: A-RUN, the bent woman (side view, back carry, yaw 90) until 9.93 then the empty street; the girl runs along the plan path out left; bag bounces.
 // Shot 6: A-TRACK on the girl (C.x = girl x), run in stride, a glance back after the far snip (sound only), bag bounces.
 // Deterministic: no Math.random, no clock; every number from the spec.
@@ -23,7 +23,7 @@ const PI = Math.PI;
 const girl = preset("girl-school", { owner: "girl", cheek: "right" });   // shot 3 swapped to "right" at 4.55; shots 4-6 keep it
 const her = KC.kuchi();
 const GA = actor(girl, { dir: 1 }), GL = actor(girl, { dir: -1 });
-const G_STAND = GA.stand(2.4), G_TURN = GA.turn(), G_RUN4 = GL.run(4), G_RUN6 = GA.run(6);
+const G_STAND = GA.stand(2.4), G_RUN4 = GL.run(4), G_RUN6 = GA.run(6);
 
 let LT = null, BEATS = null, BEATS_T = null;
 const light = (x) => (LT ??= KW.light(x.T));
@@ -53,9 +53,9 @@ function draw4(t, x) {
   return frame(x, t, 4, view, null, (S) => {
     const a = S.at.face, gk = a.k;   // spec: face3 (540, 1129 -> 1084), k 533 -> 391: the girl's head centre sits ON the anchor (shift measured from a probe draw)
     // acting: still stand at yaw 0 (breath + blink, tc = t + 2.2); lips part 6.35-6.80 (silent); eyes slide right 6.80; first turn stage 7.45-7.85
-    let pose, yaw = 0;
-    if (t < 7.45) { const s = play(t + 2.2, G_STAND); pose = s.pose; }
-    else { const s = play(0.5 + (t - 7.45) * 1.25, G_TURN); pose = s.pose; yaw = s.yaw; }   // clip time 0.5 = front, 1.0 = the 3/4 stage end (0.4 s of picture time)
+    // TURN DROPPED (spec: "if the gates flag the turn, drop it and end on the look"): armcheck ARM_POP / legcheck LEG_POP flagged A.turn() stage 1 at k ~ 400 (7.37-7.67 s); the shot ends on the look
+    const pose0 = play(t + 2.2, G_STAND).pose, yaw = 0;
+    let pose = pose0;
     const talk = t >= 6.35 && t < 6.80, look = 0.7 * smooth((t - 6.80) / 0.1);
     pose = { ...pose, expr: { state: "fear", look, ...(talk ? { talk: 0.25 } : {}) } };
     const at0 = { x: a.x, y: a.y, k: gk, yaw, on: "floor" }, h0 = headOf(probe(() => drawLayered(girl, pose, at0)), "girl").head;
