@@ -35,7 +35,8 @@
 // Stairs: 9 open treads (24 x 80, 4.5 thick, NO risers: 19 cm slots, arm slot >= 16 cm), cut stringer on the room side, newel + mid post + top post, rail 76-85
 //   above the nosings, no balusters; stairwell hole x 120..310 (the landing starts at x 310, slab top h 236; DESIGN's hole x..380 overlaps the landing, 310 used).
 // Placeholders and the fallback palette live in legend-rawhead-views-board.mjs.
-import { n, lerp, clamp, hash, mix } from "./legend.mjs";
+import { n, lerp, hash, mix } from "./legend.mjs";
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)); // legend.mjs clamp is 1-arg
 import { surface } from "./contacts.mjs";
 
 let UID = 0;
