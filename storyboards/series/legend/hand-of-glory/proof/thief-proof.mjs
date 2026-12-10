@@ -13,7 +13,7 @@ import { dirname } from "node:path";
 import { makeStock, drawStock, resetIds } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { logSurface, heldProp } from "../../../../../tools/svg2d/lib/contacts.mjs";
-import { handOfGlory, gloryRim, gloryFace } from "../../../../../tools/svg2d/lib/folklore/cast/hand-of-glory.mjs";
+import { handOfGlory, gloryRim, gloryFace, HOLD_AT } from "../../../../../tools/svg2d/lib/folklore/cast/hand-of-glory.mjs";
 
 export const W = 1080, H = 1920, FPS = 30, HEAD = "", FLOOR = 1700;
 const WALL = "#4a3552", WARM = "#7d4a52", BOARDS = "#3a2a3a", GREY = "#e6dccb";
@@ -40,8 +40,8 @@ function withHand(m, pose, at, t, w, fire = "lit4") {
   const far = probe(m.person, pose, at).hands.sort((a, b) => Math.abs(b.grip[0] - at.x) - Math.abs(a.grip[0] - at.x))[0], S = far.owner.split(".")[1];
   const p2 = { ...pose, knife: 0.6 * w, hands: { ...pose.hands, [S]: { ...pose.hands[S], pose: w > 0.15 ? "grip" : "open" } } }, pr = probe(m.person, p2, at), g = pr.hands.find((e) => e.owner === far.owner).grip;
   if (w <= 0.15) return { light: "", svg: drawStock(m.person, p2, at) };
-  const hp = heldProp({ id: "glory", hand: { grip: g, ang: 0 }, by: far.owner, grip: [0, 0], k: 1, turn: false });
-  const Hd = handOfGlory({ x: hp.x, y: hp.y, L: 0.9 * at.k, state: "held", fire, t, id: "hg" + Math.round(t * 30) });
+  const Lh = 0.9 * at.k, hp = heldProp({ id: "glory", hand: { grip: g, ang: 0 }, by: far.owner, grip: [HOLD_AT[0] * Lh, -HOLD_AT[1] * Lh], k: 1, turn: false });   // the stock mitten grips the lower rag
+  const Hd = handOfGlory({ x: hp.x, y: hp.y, L: Lh, state: "held", fire, t, id: "hg" + Math.round(t * 30) });
   const fig = gloryRim(drawStock(m.person, p2, at), { id: "rim" + Math.round(t * 30), at: pr.head, from: Hd.flameRow, k: at.k, level: Hd.level, reach: 3 * at.k });
   return { light: Hd.light, svg: Hd.back + fig + gloryFace({ id: "gf" + Math.round(t * 30), head: pr.head, k: at.k, from: Hd.flameRow, level: Hd.level }) + Hd.front };
 }

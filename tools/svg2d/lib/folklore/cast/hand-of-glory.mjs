@@ -7,7 +7,9 @@
 //
 // ORIGIN = centre of the rag = gripTarget = (o.x, o.y). Local units are L (1.0 = rag's bottom tuft y -0.16 .. middle fingertip y +0.84),
 //   +y toward the fingertips, +x = thumb side. L = 0.9 hh of the man (k = L / 0.9). A hand HOLDS it round the rag, fist from y -0.09 to
-//   +0.07 (HOLD_SPAN): draw H.back, then the holder's grip mitten centred on (x, y), then H.front. The rag top 0.03 and the rope tails show.
+//   +0.07 (HOLD_SPAN): draw H.back, then the holder's grip mitten, then H.front. A STOCK grip mitten is 0.28 L tall (0.25 hh), taller than that span:
+//   put the Hand's point HOLD_AT (0, -0.07 L: 0.07 L below the rag centre) on the mitten's grip point, i.e. heldProp({ hand: { grip, ang: 0 },
+//   grip: [0, 0.07 * L], turn: false }) -> { x, y } = o.x, o.y. Then 0.03 of rag shows above the fist; the rope knot and tails are under the mitten.
 // TIME: the board passes t = clip seconds (drives flicker, lean, sparks, gutter; 30 fps) and st = seconds since THIS state began (drives the
 //   one-shot of lit4 / sputter / blaze / hissOut; leave it out for the settled state). SIZE: L in px: insert 780, frame 0 540, medium 190.
 //
@@ -41,7 +43,7 @@ export const GLORY = { ink: INK, leather: "#4a3540", leatherS: "#2e2030", lit: "
   rag: "#cbb98a", ragS: "#9c8a62", stain: "#8a744e", rope: "#8a6a3a", ropeS: "#5e4526", tallow: "#e6d6a8", tallowS: "#bfae80", char: "#120c14",
   ember: "#d8443a", emberS: "#7a2a2a", smoke: "#cfc8dc", smokeS: "#a79fba", milk: "#f4f2ec", glory: "#e9d36a", gloryMid: "#f8f0b0", core: "#ffffff",
   gloryRoot: "#5fb3c4", gloryHalo: "#efe39a", blaze: "#ffd98a", blazeEdge: "#f2a93b", peopleRim: "#f6f0b8", facePull: "#f6ecc0", shadow: "#1a1040" };
-export const HOLD_SPAN = [-0.09, 0.07];
+export const HOLD_SPAN = [-0.09, 0.07], HOLD_AT = [0, -0.07];
 const C = GLORY, D2R = Math.PI / 180, TAU = Math.PI * 2;
 const n = (v) => Math.round(v * 10) / 10, clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u)), lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
