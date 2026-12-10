@@ -46,7 +46,7 @@ export function frame(beat, t, o = {}) {
   RS.resetIds(); RC.resetIds(); LK.mood(threatOf(n, T));
   const cand = Math.max(LT.level("candleTom", T), LT.level("candleGran", T)), fire = LT.level("fire", T);
   const r = RS.room(LK, c, T, { crack: CRACK, swing: SW14, lip: Math.min(1, cand + fire * 0.5) });
-  const f = RC.rawhead(LK, c, t, beat, { crack: CRACK, swing: SW14 });
+  const f = RC.rawhead(LK, c, t, beat, { crack: CRACK, swing: SW14, mask: o.mask });
   const body = `${r.back}${r.inside}${f.svg}${r.leaf}${f.fog}${r.front}`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${body}${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(T * FPS))}</svg>`, f };
 }
@@ -81,6 +81,14 @@ async function sheet() {
     cells.push(`<div style="display:inline-block;width:${CW}px;margin:0 2px 2px 0;color:#ddd;font:12px sans-serif"><img src="file://${file}" width="${CW}" height="${CH}" style="display:block">${id} t=${t} (shot ${RC.BEAT_SHOT[id]}) face ${Math.round(fr.f.faceH)}px</div>`);
   }
   const SW = 4 * (CW + 2), SH = 4 * (CH + 18);
+  // open sheet: the same 16 frames UNMASKED, cropped round the face (the face design, without the crack)
+  const open = [];
+  for (const { id } of TIMELINE) for (const t of SHEET_T[id]) {
+    const fr = frame(id, t, { mask: false }), file = `${out}/face-open-${id}-${t}.jpg`, e = fr.f.eyes, cx = e.reduce((a, b) => a + b[0], 0) / (e.length || 1), cy = e.reduce((a, b) => a + b[1], 0) / (e.length || 1), z = fr.f.faceH * 1.5;
+    await shot(fr.svg.replace(/viewBox="[^"]*"/, `viewBox="${cx - z / 2} ${cy - z * 0.45} ${z} ${z}"`).replace(`width="${W}" height="${H}"`, `width="${CW}" height="${CW}"`), CW, CW, file);
+    open.push(`<div style="display:inline-block;width:${CW}px;margin:0 2px 2px 0;color:#ddd;font:12px sans-serif"><img src="file://${file}" width="${CW}" height="${CW}" style="display:block">open ${id} t=${t}</div>`);
+  }
+  await shot(`<div style="width:${SW}px;line-height:16px">${open.join("")}</div>`, SW, 4 * (CW + 18), `${out}/face-open-sheet.jpg`);
   await shot(`<div style="width:${SW}px;line-height:0">${cells.join("")}</div>`.replace(/line-height:0/, "line-height:16px"), SW, SH, `${out}/face-sheet.jpg`);
   await b.close();
   console.log("sheets written", out);
