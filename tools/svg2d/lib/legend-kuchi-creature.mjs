@@ -76,7 +76,7 @@ import { INK, n, D2R, clamp, lerp, lerp2, uid, pathD, smoothD, shape, poly, line
   earSvg, bodyFrame, drawMitten } from "./folklore/stock/draw.mjs";
 
 export const COL = { skin: "#f1d9c6", skinS: "#d9b9a6", nose: "#c9a08c", hair: "#15111c", hair2: "#1f1929", hairS: "#0d0a12", sheen: "#3d3560",
-  iris: "#2a1a22", white: "#f6f1e7", lid: "#c98a8f", markC: "#3a1f2a", mask: "#f4f2ec", maskS: "#d6d0c4", weave: "#bdb6cc",
+  iris: "#2a1a22", white: "#f6f1e7", lid: "#c98a8f", markC: "#3a1f2a", mask: "#f4f2ec", maskS: "#d6d0c4", weave: "#bdb6cc", grin: "#8f86a8", crease: "#a9a2b8",
   coat: "#cdb68c", coatS: "#a48d68", coatD: "#75634c", button: "#3a2a2a", buckle: "#d9a441", lining: "#8e2438",
   stock: "#2b2030", stockS: "#1d1522", shoe: "#8e2438", shoeS: "#5e1626", sole: "#5e1626",
   lips: "#b8475a", slit: "#3a1426", inside: "#1c0f1c", teeth: "#efe6d0", blade: "#aeb7c4", bladeS: "#737d8e", edge: "#e8edf2", handle: "#23202b", pivot: "#d9a441" };
@@ -170,8 +170,11 @@ function mouthSvg(F, M, fs, k, c, nodY, jawDrop) {
       if (td) s += `<path d="${td}" fill="${c.teeth}"/>`;
     }
   } else {
-    for (const sd of [-1, 1]) { const pts = xs.filter((x) => x * sd >= lw - 0.01).map((x) => FP(x, U(x))); if (pts.length > 1) s += line(pts, c.slit, Math.max(1.5, 0.025 * k), { smooth: true }); }
+    // the slit: 0.035 thick at the lip corner tapering to 0.02 at the ear (x = +-0.37)
+    for (const sd of [-1, 1]) { const sx = xs.filter((x) => x * sd >= lw - 0.01), th = (x) => lerp(0.035, 0.02, clamp((Math.abs(x) - lw) / (xe - lw))) / 2; if (sx.length > 1) s += `<path d="${pathD(sx.map((x) => FP(x, U(x) - th(x))).concat(sx.slice().reverse().map((x) => FP(x, U(x) + th(x)))))}" fill="${c.slit}" stroke="${c.slit}" stroke-width="${n(Math.max(0.6, 0.004 * k))}" stroke-linejoin="round"/>`; }
   }
+  // a shade line just under the slit, from the lip corners out
+  if (k >= 60) for (const sd of [-1, 1]) { const pts = xs.filter((x) => x * sd >= lw + 0.01).map((x) => FP(x, Lo(x) + (open ? 0.02 : 0.03))); if (pts.length > 1) s += line(pts, c.skinS, Math.max(0.8, 0.012 * k), { smooth: true }); }
   // lips: two bands on the centre 0.20 (they thin as the slit opens)
   const lx = xs.filter((x) => Math.abs(x) <= lw + 1e-6);
   if (lx.length > 2) {
@@ -212,9 +215,9 @@ function maskSvg(F, M, fs, k, c, nodY, chinY) {
       const xe = hw - 0.01, yg = (x) => 0.235 - 0.165 * Math.pow(Math.abs(x) / 0.37, 1.7), gx = [];
       for (let i = 0; i <= 24; i++) { const x = -xe + (2 * xe * i) / 24; if (x >= xl && x <= xr) gx.push(FP(x, yg(x))); }
       const op = n(fs.stretch * (1 - md / 0.6));
-      s += `<g clip-path="url(#${id})" opacity="${op}">` + line(gx, c.weave, Math.max(1.5, 0.03 * k), { smooth: true });
+      s += `<g clip-path="url(#${id})" opacity="${op}">` + line(gx, c.grin ?? "#8f86a8", Math.max(1.8, 0.04 * k), { smooth: true });   // the stretch line 0.04, 3 creases per side
       for (const sd of [-1, 1]) { if (M.prof && sd === f) continue; const x0 = sd * (hw - 0.02); if (x0 < xl - 0.03 || x0 > xr + 0.03) continue;
-        for (const dy of [-0.07, 0.09]) s += line([FP(x0, yg(x0) + dy), FP(x0 - sd * 0.07, yg(x0) + dy * 0.55), FP(x0 - sd * 0.13, yg(x0 - sd * 0.13) + dy * 0.35)], c.maskS, lineW(k) * 1.4, { smooth: true }); }
+        for (const dy of [-0.085, 0.06, 0.125]) s += line([FP(x0, yg(x0) + dy), FP(x0 - sd * 0.07, yg(x0) + dy * 0.6), FP(x0 - sd * 0.13, yg(x0 - sd * 0.13) + dy * 0.4)], c.crease ?? "#a9a2b8", Math.max(1, 0.015 * k), { smooth: true }); }
       s += "</g>";
     }
     if (md > 0.3) { s += `<g clip-path="url(#${id})" opacity="${n(clamp((md - 0.3) / 0.4))}">`; for (const u of [0.3, 0.62]) s += line([FP(L(0.06), lerp(yt, yb, u)), FP(xm, lerp(yt, yb, u) + 0.012), FP(L(0.94), lerp(yt, yb, u))], c.maskS, lineW(k) * 1.5, { smooth: true }); s += "</g>"; }
