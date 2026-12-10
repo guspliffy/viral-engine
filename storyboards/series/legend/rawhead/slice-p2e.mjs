@@ -74,9 +74,10 @@ function shot19(t, x) {
   }
   const pool = pools(LK, { project: () => poolPt }, t, [{ light: "candleTom", plan: CAND_PLAN, r: 85, core: 28, k: 1 }]);
   const spill = pools(LK, c, t, [{ light: "candleTom", plan: [293, 84, 66], r: 24, core: 10, k: 1.4, seed: 31 }]);
+  const empty = RS.slitMask(c, dr.crack, dr.swing).wrap(`<rect x="-200" y="-200" width="1500" height="2400" fill="#0a0809"/>`);   // the crack: dark and empty (no face, no fog, no glint)
   const head = c.project([218, 40, 118 + 82]);   // his head ~ 1.5 x the standing height above tread 5: the caption check wants faces at y >= 650
   x.face(head.x, Math.max(700, head.y), 60);
-  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${spill}${pool}${r.front}${dimTom(tm.svg, "tomdim19")}${candle}${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(t * FPS))}`;
+  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/>${r.back}${r.inside}${r.leaf}${spill}${pool}${r.front}${empty}${dimTom(tm.svg, "tomdim19")}${candle}${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(t * FPS))}`;
 }
 
 // ================================================================== shot 20: the strike
@@ -138,9 +139,14 @@ function shot20(t, x) {
   if (LAST.stub?.flame) poolPt = { x: LAST.stub.flame[0], y: LAST.stub.flame[1], s: tm.s.s };
   const lvl = LT.level("candleTom", t);
   const pool = poolPt && lvl > 0.02 ? pools(LK, { project: () => poolPt }, t, [{ light: "candleTom", plan: [200, 40, 100], r: 70, core: 22, k: 1 }]) : "";
+  // the arm comes from BEHIND the dark stringer (lower right): until the strike (u 0.48-0.54) everything right of its left edge is hidden, which covers the
+  // loose forearm piece at strike 0.15-0.25 s (OPEN, Fable arm); then the edge wipes away as the forearm swings out (no pop: it is the fast strike)
+  const dW = 1300 * seg(u, 0.48, 0.54), ex = (y) => 505 + (1917 - y) * 0.6045 + dW;
+  const clipId = "s20armclip", armClip = dW >= 1299 ? "" : `<clipPath id="${clipId}"><polygon points="-60,-60 ${ex(-60).toFixed(1)},-60 ${ex(1980).toFixed(1)},1980 -60,1980"/></clipPath>`;
+  const arm = (s) => (dW >= 1299 ? s : `<g clip-path="url(#${clipId})">${s}</g>`);
   const sh = (t0) => { const d = t - t0; return d >= 0 && d < 0.15 ? 4 * (1 - d / 0.15) : 0; };
   const sk = sh(61.66) + sh(62.06), dx = sk * Math.sin(t * 190), dy = sk * Math.cos(t * 230);
-  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/><g transform="translate(${dx.toFixed(2)} ${dy.toFixed(2)})">${r.back}${r.inside}${r.leaf}${a.back}${dimTom(tm.svg, "tomdim20")}${a.front}${pool}${r.front}${candle}</g>${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(t * FPS))}`;
+  return `${LK.defs()}<rect width="${W}" height="${H}" fill="#0c0a0c"/><g transform="translate(${dx.toFixed(2)} ${dy.toFixed(2)})">${r.back}${r.inside}${armClip}${r.leaf}${arm(a.back)}${dimTom(tm.svg, "tomdim20")}${arm(a.front)}${pool}${r.front}${candle}</g>${LK.grade()}${LK.vignette()}${LK.grain(1 + Math.round(t * FPS))}`;
 }
 
 export const shots = [{ shot: 19, draw: shot19 }, { shot: 20, draw: shot20 }];
