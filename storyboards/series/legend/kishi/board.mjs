@@ -4,7 +4,7 @@
 // Slices p1a p1b p2a p2b p3a p3b p3c (SHOT-SPEC-P1/2/3.md) each export
 //   shots = [{ shot: <n>, draw: (t, x) => svg }]    t = board time (1x s); x = the kit below
 // draw returns the whole frame body (set, people, creature, LK.grade/vignette/grain); the board adds the root, LK.defs() and captions.
-// Kit x: { u (shot-local s), t0, t1, shot, T (all shot t0s, for KW.light/shotBeats), face(x, y, r) (caption check),
+// Kit x: { u (shot-local s), t0, t1, shot, T ({ <shot n>: t0, END }, the KW.SHOT_T form: pass to KW.light / KW.shotBeats), face(x, y, r) (caption check),
 //   talk(id, t) (0..1 mouth from the voice envelope), word(id, w, k) (board time of a spoken word's start), wordEnd(id, w, k), LINE }.
 // A missing slice renders its shots black with the shot number (so parts can be built and rendered apart). KISHI_PART=1|2|3 limits TIMELINE.
 import { readFileSync, existsSync } from "node:fs";
@@ -16,7 +16,7 @@ const DIR = "storyboards/series/legend/kishi", VO = existsSync("out/legend-kishi
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const DUR = TIM.end;
-export const T = TIM.shots.map((s) => s.t0);
+export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });   // KW.SHOT_T form: { 1: t0, ..., 30: t0, END }
 
 function readWav(p) {
   const b = readFileSync(p); let o = 12, sr = 44100, data = null;
