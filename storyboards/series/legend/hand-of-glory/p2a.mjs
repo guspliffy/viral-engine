@@ -35,7 +35,7 @@ function probe(fn) {
 // the girl seated on the settle (R7): floor point from the seat, drawn with her expr
 function girlDraw(C, seat, kh, t, expr) {
   const sw = G.seatW(), floorHome = [seat[0] - sw[0] * kh, seat[1] + sw[1] * kh], at0 = place(C, floorHome, 1, kh);
-  const s = play(t + 1.65, GSIT), pose = { ...s.pose, expr }, at = { x: at0.x, y: at0.y, k: at0.k, yaw: s.yaw, on: "floor" };
+  const s = play(t + 1.65, GSIT), pose = { ...s.pose, expr }, at = { x: at0.x + s.x * at0.k, y: at0.y, k: at0.k, yaw: s.yaw, on: "floor" };
   const pr = probe(() => drawStock(girl, pose, at));
   return { pose, at, head: pr.head.head, k: at0.k, draw: () => drawStock(girl, pose, at), floorY: at0.y };
 }
@@ -84,7 +84,7 @@ function draw13A(t, x) {
   // thief held on one knee (tc 2.0), feet at [thief x - 40, 1760], kh 210; head nod +20 (granny face by R5); Hand in the near hand R (on the thigh)
   const tp = place(C, [S0.A.thief[0] - 40, 1760], 1, 210), s = play(2.0, KKNEEL), k = tp.k, L = 0.9 * k;
   const pose0 = { ...s.pose, head: { ...(s.pose.head ?? {}), nod: 20 }, hands: { ...s.pose.hands, R: { ...s.pose.hands.R, pose: "grip" } } };
-  const at = { x: tp.x, y: tp.y, k, yaw: s.yaw, on: "floor" };
+  const at = { x: tp.x + s.x * k, y: tp.y, k, yaw: s.yaw, on: "floor" };
   const pr = probe(() => drawStock(thief, pose0, at)), grip = pr.hands.find((h) => h.owner === "thief.R").grip;
   const H = handOfGlory({ x: grip[0], y: grip[1] + HOLD_AT[1] * L, L, state: "held", fire: "lit4", view: "back", t, id: "hg13" });
   x.face(g.head[0], g.head[1], 60); x.face(pr.head.head[0], pr.head.head[1], 60);
@@ -92,7 +92,8 @@ function draw13A(t, x) {
   const holder = gloryRim(drawStock(thief, pose0, at), { id: "rt" + id, at: pr.head.head, from: H.flameRow, k, level: H.level, reach: 1.27 * k })
     + gloryFace({ id: "gt" + id, head: pr.head.head, k, from: H.flameRow, level: H.level });
   const S = settleSide(C, { t, fire: 0.85, hand: 1, handAt: homeOf(C, H.flameRow) });
-  return S.back + S.mid + H.light + lit("13" + id, g, H) + H.back + holder + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(13);
+  // 13A: the Hand lies in FRONT of his lap, so it goes over the figure (the spec order H.back + holder hid its fingers behind his gown)
+  return S.back + S.mid + H.light + lit("13" + id, g, H) + holder + H.back + H.front + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(13);
 }
 function draw13B(t, x) {
   const id = Math.round(t * 30);
