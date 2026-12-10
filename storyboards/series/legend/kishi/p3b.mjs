@@ -34,6 +34,13 @@ function withHeads(fn) {
   const svg = fn(); globalThis.__HEADLOG = prev; if (Array.isArray(prev)) prev.push(...mine);
   return { svg, mine };
 }
+// DEV: the run clips carry their own body travel inside the pose (pelvis ~2 hh/s from the draw origin), on top of the spec's plan path. The plan path wins
+// (head positions of the spec), so the draw origin is shifted back by the pose's own pelvis offset: the pelvis then follows the plan point exactly.
+function planX(person, pose, at) {
+  const prev = globalThis.__LEGLOG, mine = []; globalThis.__LEGLOG = mine;
+  drawStock(person, pose, { ...at, x: 0 }); globalThis.__LEGLOG = prev;
+  const e = mine.find((q) => String(q.owner).startsWith(person.owner)); return at.x - (e ? e.pelvis[0] : 0);
+}
 const exprL = (pose, look) => ({ ...(pose.expr && typeof pose.expr === "object" ? pose.expr : { state: pose.expr ?? "calm" }), look });
 const at3 = (cam, px, py, h = 0) => { const q = cam.project(KW.at(px, py, h)); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
 
@@ -61,12 +68,13 @@ function s23(t, x) {
     const bitten = u >= TB;
     // caption probes: faces of the three (all y 750-940)
     x.face(ak.x, ak.y - 4.9 * ak.k, 0.5 * ak.k); x.face(ag.x, ag.y - 5.6 * ag.k, 0.5 * ag.k); x.face(as.x, as.y - 4.2 * as.k, 0.5 * as.k);
-    const sis = drawStock(SIS, { ...rs.pose, expr: exprL(rs.pose, 0) }, { x: as.x, y: as.y, k: as.k, yaw: -90, on: "floor" });
+    const psx = { ...rs.pose, expr: exprL(rs.pose, 0) }, sis = drawStock(SIS, psx, { x: planX(SIS, psx, { x: as.x, y: as.y, k: as.k, yaw: -90, on: "floor" }), y: as.y, k: as.k, yaw: -90, on: "floor" });
     const jaw = u < 1.2 ? 1 : 0;
     const st = { face: 3, laugh: u < 1.2 ? 1 : 0, jaw: u < TB ? 1 : lerp(1, 0.25, clamp((u - TB) / (3 * FR))), part: 1, rim: true, t: u, look: -0.6 * seg(u, 1.2, 1.5) };
     const hd = withHeads(() => KC.draw(KISHI, rk.pose, { x: ak.x, y: ak.y, k: ak.k, yaw: 90, on: "floor" }, st));
     const hl = hd.mine.find((q) => String(q.owner).startsWith("kishi")) ?? hd.mine[0];
-    const gl = withLegs(() => drawStock(GIRL, { ...rg.pose, wrap: bitten ? "gone" : "on", expr: exprL(rg.pose, 0) }, { x: ag.x, y: ag.y, k: ag.k, yaw: -90, on: "floor" }));
+    const pgx = { ...rg.pose, wrap: bitten ? "gone" : "on", expr: exprL(rg.pose, 0) }, gx = planX(GIRL, pgx, { x: ag.x, y: ag.y, k: ag.k, yaw: -90, on: "floor" });
+    const gl = withLegs(() => drawStock(GIRL, pgx, { x: gx, y: ag.y, k: ag.k, yaw: -90, on: "floor" }));
     const gp = gl.mine.find((q) => q.owner.startsWith("girl"))?.pelvis ?? [ag.x, ag.y - 2.05 * ag.k];
     let wrap = "";
     if (bitten) {   // pin = his jaw point = head centre + (-0.45 hh, +0.35 hh) at yaw +90
@@ -98,7 +106,8 @@ function s24(t, x) {
     // Kishi: off frame left, yaw 0, the bite jaw 0.25, hair parted
     const kd = KC.draw(KISHI, play(u, C24k).pose, { x: ak.x, y: ak.y, k: ak.k, yaw: 0, on: "floor" }, { face: 3, jaw: 0.25, part: 1, rim: true, t: u });
     x.face(a.x, a.y - 5.6 * a.k, 0.5 * a.k);
-    const gl = withLegs(() => drawStock(GIRL, { ...r.pose, wrap: ripped ? "torn" : "gone", expr: exprL(r.pose, 0) }, { x: a.x, y: a.y, k: a.k, yaw: yaw24(u), on: "floor" }));
+    const pgx = { ...r.pose, wrap: ripped ? "torn" : "gone", expr: exprL(r.pose, 0) }, gx = planX(GIRL, pgx, { x: a.x, y: a.y, k: a.k, yaw: yaw24(u), on: "floor" });
+    const gl = withLegs(() => drawStock(GIRL, pgx, { x: gx, y: a.y, k: a.k, yaw: yaw24(u), on: "floor" }));
     let girl = gl.svg;
     if (w[1] < 235) {   // inside the doorway: clip to the projected door opening (x +-36, h 0-165 at y 230)
       const q = [[-36, 0], [36, 0], [36, 165], [-36, 165]].map(([dx, h]) => cam.project(KW.at(dx, 230, h))), id = "kz24gd";
@@ -110,7 +119,8 @@ function s24(t, x) {
     else {
       // the rip frame: where she was at u = TR (knot, foot); the girl's part is world-locked (scaled with F about the view centre), the pinned part hangs from the screen pin
       const vR = view24(TR), camR = KW.camera(vR), g0 = girl24(TR, camR);
-      const kn = withLegs(() => drawStock(GIRL, { ...g0.r.pose, wrap: "torn" }, { x: g0.a.x, y: g0.a.y, k: g0.a.k, yaw: yaw24(TR), on: "floor" })).mine.find((q) => q.owner.startsWith("girl"));
+      const p0 = { ...g0.r.pose, wrap: "torn" }, x0 = planX(GIRL, p0, { x: g0.a.x, y: g0.a.y, k: g0.a.k, yaw: yaw24(TR), on: "floor" });
+      const kn = withLegs(() => drawStock(GIRL, p0, { x: x0, y: g0.a.y, k: g0.a.k, yaw: yaw24(TR), on: "floor" })).mine.find((q) => q.owner.startsWith("girl"));
       const knot = kn?.pelvis ?? [g0.a.x, g0.a.y - 2.05 * g0.a.k], e = clamp((u - TR) / RIP), kk = g0.a.k / HH;
       const lock = view.F / vR.F, cx = 540, cy = 1110;
       wrap = `<g transform="translate(${cx} ${cy}) scale(${lock.toFixed(4)}) translate(${-cx} ${-cy})">` + PR.prop("wrap", knot[0], knot[1], kk, { state: "torn", u: e, pin: PIN24, only: "girl", floor: g0.a.y - 4 * kk, seed: 311 }, t) + "</g>"

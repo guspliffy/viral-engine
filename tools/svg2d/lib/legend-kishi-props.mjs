@@ -37,7 +37,7 @@
 //               state "caught"  pin [px, py] (screen px): band stretched from the origin to the pin, sag .08 of its length, flutter on t | with hang true: the torn piece hangs from the origin
 //                               (jagged lower end), len cm (24), sway on t | state "torn": u 0..1 = the rip over 0.4 s, origin = the knot at the rip (hold it fixed), pin = the jaw point, split .6
 //                               (the girl's part origin -> split falls to st.floor (px y, default origin y + 130 px) and lies flat; the pinned part split -> pin swings down and hangs from the pin); u >= 1 = lying/hanging at rest
-//                               `lie` true (with u 1): ONLY the piece on the ground (for after the pinned part leaves the frame) | no hold (her hands never hold it)
+//                               `lie` true or only "girl": ONLY the girl's piece | only "pin": ONLY the pinned part (so the board can world-lock the one and screen-lock the other) | no hold (her hands never hold it)
 // resetIds()  clip ids; deterministic.
 // IN-HAND PROOF: not done for these props (no hand lib on this file); hold points above are the numbers a gripTarget needs.
 // DETAILS OF LOVE (DESIGN-SETS 1): carved zigzag on the girl's stool rim; zigzag-carved gourd neck with leaf plug; the hen basket's flat stone; kaolin dots on the pots; a calabash dipper; the herb charm that did not work.
@@ -442,13 +442,13 @@ PR.wrap = (x, y, k, st = {}) => {
   // the girl's part: origin -> split; it falls: its centre drops to the floor, the line turns flat (width squashed, lying)
   const c0 = [(x + M0[0]) / 2, (y + M0[1]) / 2], Lg = Math.hypot(M0[0] - x, M0[1] - y), a0 = Math.atan2(M0[1] - y, M0[0] - x);
   let s = "";
-  if (!st.lie || true) {
+  if (st.only !== "pin") {
     const af = Math.cos(a0) < 0 ? Math.PI : 0, aa = a0 + (((af - a0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * e;   // turn toward horizontal
     const cx = lerp(c0[0], c0[0] - 0.08 * Lg, e), cy = lerp(c0[1], floor, e * e), sq = lerp(1, 0.45, e), half = Lg / 2 * lerp(1, 0.92, e);
-    const pts = Array.from({ length: 9 }, (_, i) => { const f = (i / 8 - 0.5) * 2 * half, w = Math.sin(i * 1.3 + 0.5) * 0.05 * Lg * e; return [cx + Math.cos(aa) * f - Math.sin(aa) * w, cy + (Math.sin(aa) * f + Math.cos(aa) * w) * (u >= 1 ? sq : 1)]; });
-    s += wrapBand(pts, hw * lerp(1, 0.8, e), seed + 5, { jag0: true, jag1: false, taper: 1 });
+    const pts = Array.from({ length: 9 }, (_, i) => { const f = (i / 8 - 0.5) * 2 * half, w = Math.sin(i * 1.3 + 0.5) * 0.05 * Lg * e; return [cx + Math.cos(aa) * f - Math.sin(aa) * w, cy + (Math.sin(aa) * f + Math.cos(aa) * w) * sq]; });
+    s += wrapBand(pts, hw * lerp(1, 0.8, e), seed + 5, { jag1: true, taper: 1 });
   }
-  if (!st.lie) {   // the pinned part: split -> pin; its free (torn) end swings down about the pin and hangs
+  if (!st.lie && st.only !== "girl") {   // the pinned part: split -> pin; its free (torn) end swings down about the pin and hangs
     const Lp = Math.hypot(P[0] - M0[0], P[1] - M0[1]), a1 = Math.atan2(M0[1] - P[1], M0[0] - P[0]), down = Math.PI / 2;
     const d = ((down - a1 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI, over = e + 0.12 * Math.sin(Math.PI * clamp(u * 1.25)) , ang = a1 + d * over;
     const N = 9, pts = Array.from({ length: N }, (_, i) => { const f = i / (N - 1), sw = 0.07 * Lp * Math.sin(t * 6 + f * 2.5) * f * f * clamp(u * 3); return [P[0] + Math.cos(ang) * Lp * f + sw, P[1] + Math.sin(ang) * Lp * f]; });
