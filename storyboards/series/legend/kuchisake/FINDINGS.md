@@ -17,3 +17,7 @@
 - candyAt(i, t, st) -> { X, Y, h, rot, spin, vis, rest }; candyRest(i, st) = the pick-up point. candyScatter t = s from the throw, h0 100 cm.
 - Candy at k 24 = 58 px wide: the pick-up shot needs k >= 30 for 70 px.
 - Open: bag "empty" is a plain crumpled shape; handset cups read slightly like ears.
+## K7 home (3149a25)
+- Call order: S.back, paperShadow(pts, { S }) (ends with S.paper), people, S.front, gapSliver({ S }), S.light.
+- Pendant sprite origin = the ceiling fixing (h 262). Luminance comes from shade() ambient: AMB .03 warm, +.42 x glow.
+- H-DOOR: the step hides the girl's ankles. Open: H-GIRL / H-GAP stay bright (paper fills frame); blue H-WIDE/PHONE/GRAN 2-5 pts dark.
