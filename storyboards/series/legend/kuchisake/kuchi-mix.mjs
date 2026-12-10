@@ -91,9 +91,10 @@ M("cl-pulse", S[20] + 1.0, S[22], 0.7, 0.4, 0.05, 0);                           
 M("cl-pulse", S[22], S[26], 0.9, 0.05, 0.05, 0); M("st-build-pulse", S[22], S[26], 0.65, 0.05, 0.05, 0);  // 22-25 taiko + count
 M("cl-strings", S[23], S[26], 0.6, 0.8, 0.05, 0); M("cl-swell", S[24], S[26], 0.55, 0.8, 0.05, 0);       // 23-25 building to the slam
 M("yo-lamp", S[27], C.CLICK[2] + 0.2, 0.75, 0.6, 0.15, 0);                             // 27 warm koto relief
-M("hs-low-strings", C.CLICK[2], S[33], 0.4, 0.15, 0.4, 1);                              // 28-32 held low string (the planned silence keeps it)
+M("hs-low-strings", C.CLICK[2], S[29], 0.14, 0.15, 0.3, 1);                             // 28 click, then silence: the held low string only, very low
+M("hs-low-strings", S[29], S[33], 0.4, 0.8, 0.4, 1);                                    // 29-32 music out: the low string alone, rising a little
 one("cl-rise", S[30], 0.5, 3.0, 1, "", 0.6);                                            // 30 one high note, the shadow slides in
-M("cl-high", S[31], S[33], 0.4, 0.8, 0.4, 1);                                           // 31-32 thin and cold
+M("cl-high", S[31], S[33], 0.55, 0.8, 0.4, 1);                                           // 31-32 thin and cold
 M("dr-strings", S[33], 87.4, 0.6, 0.5, 0.05, 0);                                        // 33-34 one held string, cut with the SNIP
 one("cl-rise", S[34], 0.6, 87.4 - S[34], 0, "afade=t=in:d=1.0,", 0.05);                 // 34 rising to the SNIP
 const k = ins.length / 2;
