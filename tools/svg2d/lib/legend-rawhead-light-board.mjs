@@ -42,7 +42,7 @@ for (const m of MOODS) {
     c += `<rect y="${SH * 4}" width="${CW}" height="${STRIP}" fill="${LK.M.wash}"/><rect y="${SH * 4 + STRIP - 12}" width="${CW}" height="12" fill="${LK.M.flag}"/>`;
     for (const [col, name, fx, fy, R] of m.lights) {
       const lv = LT.level(name, m.t);
-      c += LK.lightBlobs(CW * fx, SH * 4 + STRIP * fy, [R, R * 0.68, R * 0.32], LK.M[col], [0.07 * lv * 1.6, 0.12 * lv * 1.6, 0.2 * lv * 1.6], 5, 0.5);
+      c += LK.lightBlobs(CW * fx, SH * 4 + STRIP * fy, [R, R * 0.68, R * 0.32], LK.M[col], (col === "eveLight" || col === "mornLight" ? [0.112, 0.192, 0.32] : [0.2, 0.35, 0.55]).map((a) => a * lv), 5, 0.5);
     }
     c += LK.grade().replace(/width="1080" height="1920"/, `width="${CW}" height="${CH}"`);
     c += `<text x="4" y="${SH * 4 + 11}" font-size="10" fill="#fff" stroke="#000" stroke-width="2" paint-order="stroke" font-family="monospace">threat ${lab === "own" ? m.own : lab}</text>`;

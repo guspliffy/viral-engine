@@ -52,18 +52,18 @@ import { fileURLToPath } from "node:url";
 const e = (hex) => ["e", hex];
 // [relief, calm, threat] (section 3)
 const SRC = {
-  wash: ["#C9A57A", "#A9875F", "#5E5048"], washT: ["#9C7A55", "#7D6248", "#3E3640"], rubble: ["#8E7458", "#6F5944", "#3B3138"],
-  soot: ["#4A3A30", "#3A2E28", "#221C22"], beam: ["#6A4A30", "#4F3826", "#2A2024"], beamT: ["#8C6A48", "#6E5238", "#3A2E2C"],
-  boards: ["#5C4430", "#463426", "#241C20"], flag: ["#8F7B62", "#6E604E", "#3A3640"], flagJ: ["#4A3C30", "#3A3028", "#1E1A20"],
-  stair: ["#A27A4E", "#85633E", "#46362E"], stairT: ["#C49A68", "#A47E52", "#5E4A3A"], crack: ["#2A1E1A", "#1E1618", "#150F14"],
-  plank: ["#7C6044", "#604A36", "#33292C"], plankT: ["#9A7A56", "#7C6046", "#44383A"], bone: ["#E6D6B4", "#D2BE98", "#A8A08C"],
+  wash: ["#C9A57A", "#8A6F8E", "#4E4A7C"], washT: ["#9C7A55", "#6A5478", "#36335E"], rubble: ["#8E7458", "#A08CB4", "#6A62A0"],
+  soot: ["#4A3A30", "#3A2E28", "#221C22"], beam: ["#6A4A30", "#5A3040", "#3A2444"], beamT: ["#8C6A48", "#6E5238", "#3A2E2C"],
+  boards: ["#5C4430", "#4A2838", "#2C1C38"], flag: ["#8F7B62", "#6E6488", "#3C3C6A"], flagJ: ["#4A3C30", "#3A2E48", "#1E1A34"],
+  stair: ["#A27A4E", "#8A5240", "#4A2E48"], stairT: ["#C49A68", "#B87848", "#6A4460"], crack: ["#2A1E1A", "#150F1E", "#0D0714"],
+  plank: ["#7C6044", "#6E3A40", "#40243E"], plankT: ["#9A7A56", "#94523E", "#5A3450"], bone: ["#E6D6B4", "#D2BE98", "#A8A08C"],
   boneT: ["#B8A27E", "#9E8A6A", "#6E6660"], dresser: ["#7E5A3A", "#65472E", "#33282A"], dresserT: ["#A07A52", "#82603E", "#46383A"],
   plateW: ["#F0E6D2", "#DCCDB2", "#9C98A0"], plateB: ["#3E5E9A", "#34508A", "#263656"], jug: ["#2E5CB0", "#27509E", "#1C3468"],
   jugT: ["#5C86D0", "#4A72BE", "#2E4A84"], jugBand: ["#F2E6C8", "#E2D2B0", "#A8A2A0"], shawl: ["#9C968C", "#858078", "#4E4C52"],
   quilt1: ["#A8543C", "#8E4632", "#4A2C30"], quilt2: ["#C8A060", "#A88448", "#56483E"], quilt3: ["#5E7A6A", "#4E6658", "#2E3A3A"],
   iron: ["#3A3330", "#2C2624", "#18161A"], herb: ["#7E8A4E", "#64703E", "#363A2E"],
   // lights: constants
-  flame: e("#FFC870"), flameCore: e("#FFF2C8"), ember: e("#E0602A"), glowFire: e("#FF9A48"), glowCandle: e("#FFD08A"),
+  flame: e("#FFC870"), flameCore: e("#FFF2C8"), ember: e("#E0602A"), glowFire: e("#FF7A30"), glowCandle: e("#FFB040"),
   eveLight: e("#FFB866"), mornLight: e("#C8CCD0"),
 };
 
@@ -97,7 +97,7 @@ export const rhLight = (shot) => { const s = shotId(shot); return s >= 15 && s <
 export const STATE = { EVE: -0.4, CANDLE: -0.25, NIGHT: 0.35, DARK: 0.85, MORN: 0.35 };
 export const LK = makeLook({
   name: "rawhead", src: { ...BASE_SRC, ...SRC }, state: STATE,
-  grade: { cold: "#2A3048", coldAmt: 0.28, warm: "#FFB060", warmAmt: 0.18 }, vig: 0.18,
+  grade: { cold: "#7C8AA0", coldAmt: 0.45, warm: "#FFB060", warmAmt: 0.35 }, vig: 0.18,
 });
 
 // ---------------------------------------------------------------- shots + threat
@@ -143,8 +143,8 @@ export const LT = lightTimeline({   // board seconds (header): 36.25-62.26 liter
 
 // ---------------------------------------------------------------- pools
 const POOL = {
-  candleTom: { col: "glowCandle", R: 140, core: 45, a: [0.07, 0.12, 0.2], sq: 1 }, candleGran: { col: "glowCandle", R: 140, core: 45, a: [0.07, 0.12, 0.2], sq: 1 },
-  candleFloor: { col: "glowCandle", R: 140, core: 45, a: [0.07, 0.12, 0.2], sq: 1 },
+  candleTom: { col: "glowCandle", R: 140, core: 45, a: [0.2, 0.35, 0.55], sq: 1 }, candleGran: { col: "glowCandle", R: 140, core: 45, a: [0.2, 0.35, 0.55], sq: 1 },
+  candleFloor: { col: "glowCandle", R: 140, core: 45, a: [0.2, 0.35, 0.55], sq: 1 },
   fire: { col: "glowFire", R: 200, core: 70, a: [0.06, 0.1, 0.17], sq: 1 },
   windowEve: { col: "eveLight", R: 180, core: 0, a: [0.08, 0.12, 0.16], sq: 0.8 }, windowMorn: { col: "mornLight", R: 180, core: 0, a: [0.08, 0.12, 0.16], sq: 0.8 },
 };
