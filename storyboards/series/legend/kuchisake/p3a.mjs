@@ -21,6 +21,7 @@ const girlL = preset("girl-school", { owner: "girl", cheek: "left" });
 const gran = preset("granny-kappogi", { owner: "gran" });
 const GA = actor(girlL, { dir: 1 }), GA_RUN = GA.run(4), GA_STAND = GA.stand(2.4), GA_REACH = GA.reach(2.6);
 const NA_R = actor(gran, { dir: 1 }), NA_L = actor(gran, { dir: -1 });
+const NR_STAND = NA_R.stand(2.4), NR_REACH = NA_R.reach(2.6), NL_STAND = NA_L.stand(2.4), NL_REACH = NA_L.reach(2.6), NL_REACH27 = NA_L.reach(3.2);   // 27: reach 3.2 s (2.6 lets the hand sink from 68.25; the spec wants it held to the cut)
 let LIGHT = null;
 
 const frameStart = (x, t, n) => { resetIds(); LK.resetIds(); KP.resetIds(); const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0)); LK.mood(th); LIGHT ??= KW.light(x.T); return th; };
@@ -64,9 +65,9 @@ function draw25(t, x) {
   }
   // grandmother: in the doorway from 63.55, reaches toward the girl on "Quick."
   if (t >= T25.open) {
-    const a = at3(S, S.at.homeDoorIn.x != null ? 7668 : 7668, 4440);
+    const a = at3(S, 7668, 4440);   // 23 cm east of the opening centre 7645 so the girl passes on her west side
     const tk = x.talk("L19", t);
-    const tc = t - T25.reach, gp = tc >= 0 ? play(tc, NA_R.reach(2.6)) : play(t - T25.open, NA_R.stand(2.4));
+    const tc = t - T25.reach, gp = tc >= 0 ? play(tc, NR_REACH) : play(t - T25.open, NR_STAND);
     const pose = { ...gp.pose, expr: tk > 0.03 ? { state: "talk", talk: tk } : gp.pose.expr };
     const r = drawProbe(gran, pose, { x: a.x, y: a.y, k: a.k, yaw: 0, on: "floor" });
     items.push({ y: 4440, svg: r.svg });
@@ -89,7 +90,8 @@ function draw26(t, x) {
   svg += drawLayered(girlL, gpose, { x: ga.x, y: ga.y, k: ga.khh, yaw: 180, on: "floor" });
   // grandmother at the genkan (7690,4520), 3/4 to screen left, hand to the bar
   const na = at3(S, 7690, 4520), tc = t - 65.20;
-  const np = tc >= 0 ? play(tc, NA_L.reach(2.6)) : play(t, NA_L.stand(2.4));
+  na.x -= 7.5; na.y += 0.5;   // contact nudge (px, measured): the reach wrist lands on the bar's right hands point (595, 1026) <= 1 px
+  const np = tc >= 0 ? play(tc, NL_REACH) : play(t, NL_STAND);
   const r = drawProbe(gran, np.pose, { x: na.x, y: na.y, k: na.k, yaw: -35, on: "floor" });
   probe.last = { hands: r.hands, bar: S.at.bar, na };
   svg += r.svg;
@@ -106,7 +108,8 @@ function draw27(t, x) {
   const nod = 8 * ease((t - 66.9) / 0.3);
   const gpose = { ...gp.pose, breath: 1, breathAmp: 0.05 * bz, head: { ...(gp.pose.head ?? {}), nod }, expr: "calm" };
   svg += drawLayered(girlL, gpose, { x: ga.x, y: ga.y, k: ga.khh, on: "floor" });
-  const na = at3(S, 7690, 4520), np = play(t - 66.60, NA_L.reach(2.6));
+  const na = at3(S, 7690, 4520), np = play(t - 66.60, NL_REACH27);
+  na.x -= 16.3; na.y += 12.0;   // contact nudge (px, measured held 67.8-68.7): the reach wrist lands on the girl's near (screen-right) shoulder joint
   const r = drawProbe(gran, np.pose, { x: na.x, y: na.y, k: na.k, on: "floor" });
   probe.last = { hands: r.hands, girl: ga, na };
   svg += r.svg;
