@@ -41,11 +41,11 @@ function draw27(t, x) {
   const slots = innOutside(LK, C, {}).A.slots, fr = Math.floor((t - 73.70) * 30 + 1e-6);
   const figs = [];
   slots.forEach((sl, i) => {
-    const id = i + 1, dir = sl.x < 540 ? -1 : 1;
+    const id = i + 1, dir = sl.x < 540 ? -1 : 1, sy = id === 4 ? 1660 : sl.y;   // director: #4 fully in frame (slot y 1690 put his feet on the edge)
     const xx = sl.x + (t >= 73.80 ? dir * 420 * (t - 73.80) : 0);
     const pose = t < 73.75 ? "stand" : (Math.floor((t - 73.75) * 30 / 8) % 2 ? "run2" : "run1");
     const rim = fr === 0 || fr === 1 ? { col: "#FFA040", side: 1, w: 4 } : true;
-    figs.push({ y: sl.y, svg: gang(id, pose, xx, sl.y, 115, rim, { dir, lantern: id === 3 ? (t < 73.80 ? 1 : 0) : 1 }) });
+    figs.push({ y: sy, svg: gang(id, pose, xx, sy, 115, rim, { dir, lantern: id === 3 ? (t < 73.80 ? 1 : 0) : 1 }) });
     if (id === 3 && t >= 73.80) figs.push({ y: sl.y - 1, svg: droppedLantern(sl.x + dir * 0.95 * 115, sl.y, 115) });   // the box stays where he stood
   });
   const S = innOutside(LK, C, { light: t < 73.70 ? "MOON" : "MUZZLE", shot: fr, smoke: 1, t, figs });
@@ -70,7 +70,7 @@ const MEN = [[0, [-100, 1560], [300, 1600]], [1, [1180, 1540], [800, 1590]], [2,
 function draw28B(t, x) {
   const th = moodFor("28").th;
   LK.mood(th); resetIds(); stockReset();
-  const C = camBeats(t, [[76.30, { z: 1.1, x: 540, y: 1450 }], [77.90, { z: 1.2, x: 540, y: 1480 }]]), u = clamp((t - 76.30) / 1.6);
+  const C = camBeats(t, [[76.30, { z: 1.1, x: 540, y: 1268 }], [77.90, { z: 1.2, x: 540, y: 1313 }]]), u = clamp((t - 76.30) / 1.6);   // director: scene 200 px lower on screen (was y 1450 / 1480)
   const pose = Math.floor((t - 76.30) * 30 / 8) % 2 ? "walk2" : "walk1";
   const men = MEN.map(([v, a, b]) => {
     const px = lerp(a[0], b[0], u), py = lerp(a[1], b[1], u), dir = b[0] >= a[0] ? 1 : -1;
