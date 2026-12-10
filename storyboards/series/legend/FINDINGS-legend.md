@@ -46,3 +46,6 @@
 - Screen yaw of a body = 180 - (worldYaw - cam.v.yaw); head screen yaw = Y + pose.head.yaw (set pose.head.yaw = wanted - Y).
 - Granny "calm" draws closed lid arcs; use {state:"talk", talk, look} (iris look is horizontal only). tomPillow: rise: 1e9 stops the quilt rise; expr {state:"calm", look, blink} (blink 0.3 = half lids); its t is absolute (turnAt in board time).
 - candleBrass leanDeg -30..30 (negative = flame screen left); place with {on: RG.furnSurfaces(c).ledge, s: 0.5, k: cam.project(ledge).s}. One board.draw ~150 ms, 1.1 MB svg.
+- armTo takes a figure-frame target: from a screen point use unproject(px, at, ctx.s.Y, ctx.sh[2]). Tom's grip = handPoints(project(hand.at, at, yaw, root), hand.ang, P.hand*k/280, "pinch").grip.
+- Jug lib can't omit a pile piece: strip its <g> by clipPath id `<id>p<i>c` (dropPiece in slice-p1c); single pieces free with where:"hand", x, y, rot.
+- RS.cam pitch more negative = scene lower on screen. A.reach ramps up 0.25 s over 0.75 s, down over the last ~0.95 s.
