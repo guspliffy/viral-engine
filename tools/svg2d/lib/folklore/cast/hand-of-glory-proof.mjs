@@ -68,6 +68,13 @@ for (const [st, step] of Object.entries(STRIPS)) {
   for (let i = 0; i < 24; i++) g += cell((i % 8) * W, Math.floor(i / 8) * H, W, H, 300, { state: st, t: 2 + (i * step) / 30, st: (i * step) / 30, awake: 1 }, `${st} f ${i * step}`);
   jobs.push([`hand-strip-${st}.png`, 8 * W, 3 * H, g]);
 }
+if (!want.length || want.includes("table")) {   // Fable check 9: the table curl lit, at L 280; the 4 flame roots must stand >= 0.04 L apart
+  const W = 620, H = 520, L = 280; let g = "";
+  [["table unlit", { state: "table", t: 1 }], ["table lit4", { state: "table", fire: "lit4", t: 1.2 }], ["table blaze", { state: "table", fire: "blaze", t: 1.37 }], ["table hissOut f 16", { state: "table", fire: "hissOut", t: 1.5, st: 16 / 30 }], ["held rot 12", { state: "held", t: 1.63, rot: 12 }]].forEach(([name, o], i) => { g += cell(i * W, 0, W, H, L, o, `${name}  L ${L}`); });
+  const fl = handOfGlory({ state: "table", fire: "lit4", t: 1.2, x: 0, tableY: 0, L }).flames.map((q) => q.root), ds = fl.slice(1).map((q, i) => Math.hypot(q[0] - fl[i][0], q[1] - fl[i][1]) / L);
+  console.log("table lit4 flame roots apart (L):", ds.map((v) => v.toFixed(3)).join(" "), "dx:", fl.slice(1).map((q, i) => (Math.abs(q[0] - fl[i][0]) / L).toFixed(3)).join(" "), Math.min(...ds) >= 0.04 ? "OK" : "FAIL < 0.04");
+  jobs.push(["hand-table.png", 5 * W, H, g]);
+}
 const browser = await chromium.launch();
 for (const [file, W, H, g] of jobs) {
   const pg = await browser.newPage({ viewport: { width: W, height: H } });

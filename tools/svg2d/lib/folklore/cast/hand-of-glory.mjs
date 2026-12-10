@@ -9,7 +9,7 @@
 //   +y toward the fingertips, +x = thumb side. L = 0.9 hh of the man (k = L / 0.9). A hand HOLDS it round the rag, fist from y -0.09 to
 //   +0.07 (HOLD_SPAN): draw H.back, then the holder's grip mitten, then H.front. A STOCK grip mitten is 0.28 L tall (0.25 hh), taller than that span:
 //   put the Hand's point HOLD_AT (0, -0.07 L: 0.07 L below the rag centre) on the mitten's grip point, i.e. heldProp({ hand: { grip, ang: 0 },
-//   grip: [0, 0.07 * L], turn: false }) -> { x, y } = o.x, o.y. Then 0.03 of rag shows above the fist; the rope knot and tails are under the mitten.
+//   grip: [0, 0.07 * L], turn: false }) -> { x, y } = o.x, o.y. Then 0.03 of rag shows above the fist; the rope knot is under the mitten; both rope tails are drawn in `front` (after the mitten), 0.10 / 0.07 L below the fist.
 // TIME: the board passes t = clip seconds (drives flicker, lean, sparks, gutter; 30 fps) and st = seconds since THIS state began (drives the
 //   one-shot of lit4 / sputter / blaze / hissOut; leave it out for the settled state). SIZE: L in px: insert 780, frame 0 540, medium 190.
 //
@@ -33,7 +33,7 @@
 // returns { back, front, light, svg, grip: [x, y], tips: { index, middle, ring, little, thumb }, flames: [{ finger, root, tip, h }],
 //   flameRow: [x, y] (centre of the fire = centre of the light), level (0..1 light), rot, base (table: y of the wood), box: [x0, y0, x1, y1] }
 // handLight({ at, k, level: 1, blaze: 0, gutter: 0, t, seed })   the three hard 12-corner blobs alone (screen blend), DESIGN 1.5
-// gloryRim(figureSvg, { id, at: [x, y] of the figure (head), from: H.flameRow, k, level: H.level, reach: 1.27 * k })
+// gloryRim(figureSvg, { id, at: [x, y] of the figure (head), from: H.flameRow, k, level: H.level, reach: 1.0 * k })
 //   -> the figure with a 0.02 hh rim #f6f0b8 on the contour that faces the Hand (unchanged outside the outer blob)
 // gloryFace({ id, head: [x, y], k, from: H.flameRow, level: H.level, within: 0.8 (hh, + 0.5 hh of head), rx: 0.36, ry: 0.44 })
 //   -> a hard patch, 35 % #f6ecc0, on the side of the face that looks at the Hand (within 0.8 hh; from below: jaw lit, brow not). Draw it over the figure.
@@ -176,16 +176,16 @@ function scallop(c, r, bumps, ph) {
 }
 const blob12 = (c, r, seed, b, wob) => "M" + Array.from({ length: 12 }, (_, i) => { const rr = r * (1 + 0.08 * (hash(seed, i, 5) - 0.5)) * (1 + wob * 2 * (hash(seed, 99, b) - 0.5)), a = (i + 0.5 * hash(seed, i, 9)) * (TAU / 12); return pt([c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a)]); }).join(" L") + " Z";
 
-// the light the Hand throws (DESIGN 1.5): 3 hard 12-corner blobs, screen blend; radii at k 600 = 200 / 420 / 760 px
+// the light the Hand throws (DESIGN 1.5): 3 hard 12-corner blobs, screen blend; radii at k 600 = 200 / 420 / 600 px (outer 760 -> 600 at 10 %, Fable check 10)
 export function handLight(o = {}) {
   const at = o.at ?? [0, 0], k = o.k ?? 600, lv = clamp(o.level ?? 1), bz = clamp(o.blaze ?? 0), gut = clamp(o.gutter ?? 0), seed = o.seed ?? 7, b = Math.floor(((o.t ?? 0) * 30) / 4);
   if (lv <= 0.01) return "";
   const col = mix(C.gloryHalo, C.blaze, bz), sc = (k / 600) * lerp(1, 1.8, bz) * (1 - 0.15 * gut) * lerp(0.55, 1, lv), op = lv * (1 - 0.3 * gut);
-  return `<g style="mix-blend-mode:screen">` + [[760, 0.14, 0.03, 3], [420, 0.22, 0.04, 2], [200, lerp(0.4, 0.7, bz), 0.05, 1]].map(([r, a, wob, s]) => fillP(blob12(at, r * sc, seed + s, b, wob), col, a * op)).join("") + `</g>`;
+  return `<g style="mix-blend-mode:screen">` + [[600, 0.10, 0.03, 3], [420, 0.22, 0.04, 2], [200, lerp(0.4, 0.7, bz), 0.05, 1]].map(([r, a, wob, s]) => fillP(blob12(at, r * sc, seed + s, b, wob), col, a * op)).join("") + `</g>`;
 }
 export function gloryRim(svg, o = {}) {
   const k = o.k ?? 210, at = o.at ?? [0, 0], from = o.from ?? [0, 0], lv = clamp(o.level ?? 1), dx = from[0] - at[0], dy = from[1] - at[1], d = Math.hypot(dx, dy) || 1;
-  if (lv <= 0.02 || d > (o.reach ?? 1.27 * k)) return svg;
+  if (lv <= 0.02 || d > (o.reach ?? 1.0 * k)) return svg;
   const w = Math.max(1.5, 0.02 * k), id = o.id ?? `gr${Math.round(at[0])}_${Math.round(at[1])}`;
   return `<filter id="${id}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="${n((-dx / d) * w)}" dy="${n((-dy / d) * w)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="r"/><feFlood flood-color="${C.peopleRim}" flood-opacity="${n(lv * 100) / 100}"/><feComposite in2="r" operator="in" result="rim"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="rim"/></feMerge></filter><g filter="url(#${id})">${svg}</g>`;
 }
@@ -216,8 +216,18 @@ export function handOfGlory(o = {}) {
   if (state === "far") return farHand(o, x, y, t, seed);
   const view = table ? "palm" : (o.view ?? "back"), m = view === "back" ? -1 : 1, palm = view === "palm", lvl = o.detail ?? (L >= 650 ? 3 : L >= 300 ? 2 : 1);
   const F = fireState(fire, fr, t, seed), lim = state === "held" ? 20 : F.lit && !F.out ? 35 : 180, rot = clamp(o.rot ?? 0, -lim, lim), cr = Math.cos(rot * D2R), sr = Math.sin(rot * D2R);
+  // table (Fable check 9): the dead-spider curl. The Hand lies on its back along the wood; each finger's last two segments pitch 30 and 45 deg up
+  // (scaled so every fingertip stands 0.12 L off the wood), the thumb 15 / 26 (tip 0.10 L). A local point rides with the digit it lies on
+  // (nearest axis: full within 2 half-widths, none past 3.4), so nails, wicks, drips and flame roots follow the curl; the palm stays flat.
+  let curlC = null;
+  const curlOf = (d) => { const th = d.def.name === "thumb", pit = th ? [15, 26] : [0, 30, 45], sn0 = pit.map((a) => Math.sin(a * D2R)), raw = sn0.reduce((v, q, i) => v + (d.cum[i + 1] - d.cum[i]) * q, 0), g = (th ? 0.10 : 0.12) / raw;
+    const sn = sn0.map((q) => Math.min(0.95, q * g)), cs = sn.map((q) => Math.sqrt(1 - q * q)), dr = pit.map((_, i) => d.dir((d.cum[i] + d.cum[i + 1]) / 2));
+    return (s) => { const p = d.at(Math.min(s, 0)).slice(); let h = 0; for (let i = 0; i < pit.length; i++) { const ds = clamp(s - d.cum[i], 0, i === pit.length - 1 ? 9 : d.cum[i + 1] - d.cum[i]); p[0] += dr[i][0] * ds * cs[i]; p[1] += dr[i][1] * ds * cs[i]; h += ds * sn[i]; } return [p[0], p[1], h]; }; };
+  const onDigit = (p) => { let best = null; dg.forEach((d, j) => { let s = 0, bd = 1e9; for (let i = 0; i <= 12; i++) { const q = d.at((d.len * i) / 12), dd = Math.hypot(p[0] - q[0], p[1] - q[1]); if (dd < bd) { bd = dd; s = (d.len * i) / 12; } }
+    for (let it = 0; it < 2; it++) { const q = d.at(s), tn = d.dir(s); s = clamp(s + (p[0] - q[0]) * tn[0] + (p[1] - q[1]) * tn[1], -0.06, d.len + 0.2); }
+    const q = d.at(s), off = [p[0] - q[0], p[1] - q[1]], r = Math.hypot(off[0], off[1]) / d.hw(Math.min(s, d.len)); if (!best || r < best.r) best = { j, s, off, r }; }); return best; };
   const S = table
-    ? ([lx, ly]) => { const al = ly <= 0.44 ? ly : 0.44 + (ly - 0.44) * (0.92 - 0.5 * (ly - 0.44)), lift = ly <= 0.4 ? 0 : 0.085 * ((ly - 0.4) / 0.44) ** 2; return [x + dir * al * L, y + dir * lx * 0.55 * L - lift * L]; }
+    ? (p) => { const b = onDigit(p), w = clamp((3.4 - b.r) / 1.4), c = (curlC ??= dg.map(curlOf))[b.j](b.s), lx = lerp(p[0], c[0] + b.off[0], w), ly = lerp(p[1], c[1] + b.off[1], w); return [x + dir * ly * L, y + dir * lx * 0.55 * L - c[2] * w * L]; }
     : ([lx, ly]) => { const px = m * lx * L, py = -ly * L; return [x + px * cr - py * sr, y + px * sr + py * cr]; };
   const Sm = (pts) => pts.map(S), iw = clamp(0.012 * L, 2, 9), pw = Math.max(1.5, 0.006 * L), lineCol = mix(C.leatherS, INK, 0.35), id = `${o.id ?? "hg"}${Math.round(x)}_${Math.round(y)}_${Math.round(L)}`;
   const awakeSide = (o.awake ?? -1) * m * (table ? 0 : 1) >= 0 ? 1 : -1, dg = DIGITS.map((d) => digit(d, d.name === "thumb" ? F.jerk * awakeSide : 0)), fingers = dg.slice(0, 4), thumb = dg[4];
@@ -278,7 +288,8 @@ export function handOfGlory(o = {}) {
   });
   if (!palm) { const d = fingers[1], pts = [0, 0.2, 0.4, 0.6, 0.8, 1].map((q) => d.side(d.len - 0.006 - d.len * q, 0.72 - 0.25 * q + 0.08 * Math.sin(q * 5))); pts.push([0.066, 0.385], [0.058, 0.34], [0.064, 0.3]); back += drip(pts, tw * 0.85); }
   if (F.out) {   // milk: 6 beads on the fingers + 1 white run down the back
-    for (let i = 0; i < 6; i++) { const d = fingers[i % 4], c = S(d.side(d.len * (0.22 + 0.5 * hash(seed, i, 31)), 0.9 * (hash(seed, i, 32) - 0.5))); if (F.milk > i / 8) back += dot(c, 0.011 * L, C.milk, 1, 0.015 * L) + dot([c[0] + 0.003 * L, c[1] + 0.006 * L], 0.004 * L, C.smokeS); }
+    const bs = []; for (let i = 0; i < 6; i++) { const d = fingers[i % 4]; let sb = d.len * (0.22 + 0.5 * hash(seed, i, 31)); if (i >= 4 && Math.abs(sb - bs[i - 4]) < 0.08) sb = bs[i - 4] + (bs[i - 4] > d.len * 0.5 ? -0.09 : 0.09);   // never two beads within 0.06 L on one finger (they read as eyes)
+      bs.push(sb); const c = S(d.side(sb, 0.9 * (hash(seed, i, 32) - 0.5))); if (F.milk > i / 8) back += dot(c, 0.011 * L, C.milk, 1, 0.015 * L) + dot([c[0] + 0.003 * L, c[1] + 0.006 * L], 0.004 * L, C.smokeS); }
     const run = [[0.0, 0.42], [-0.012, 0.36], [0.004, 0.3], [-0.006, 0.24], [0.002, 0.2]].map((q, i, a) => [q[0], lerp(a[0][1], q[1], F.milk)]), sp = Sm(run);
     back += stroke(smooth(sp, false), C.smokeS, tw * 1.5) + stroke(smooth(sp, false), C.milk, tw * 1.1) + dot(sp.at(-1), tw * 0.95, C.milk);
   }
@@ -299,16 +310,22 @@ export function handOfGlory(o = {}) {
     back += stroke(dd, INK, rw2 + 2 * ri) + stroke(dd, C.rope, rw2);
     if (lvl >= 2) for (let u = 0.04; u < 1; u += 0.064) { const q = [lerp(-0.156, 0.156, u), yc + 0.012 - 0.024 * 2 * u * (1 - u) * 2 + (0.008 - 0.012) * u * u]; back += stroke(`M${pt(S([q[0] - 0.006, q[1] + 0.009]))} L${pt(S([q[0] + 0.006, q[1] - 0.009]))}`, C.ropeS, pw); } }
   { const K = S([0.152, 0.0]), ex = S([1, 0])[0] - S([0, 0])[0] >= 0 ? 1 : -1, out = table ? [-dir, 0.4] : [ex, 1];
-    for (const [ox, oy, cxo] of [[0.078, 0.066, 0.075], [0.03, 0.062, 0.04]]) { const e = [K[0] + out[0] * ox * L, K[1] + oy * out[1] * L], c = [K[0] + out[0] * cxo * L, K[1] - 0.012 * L], dd = `M${pt(K)} Q${pt(c)} ${pt(e)}`;
+    if (state !== "held") for (const [ox, oy, cxo] of [[0.078, 0.066, 0.075], [0.03, 0.062, 0.04]]) { const e = [K[0] + out[0] * ox * L, K[1] + oy * out[1] * L], c = [K[0] + out[0] * cxo * L, K[1] - 0.012 * L], dd = `M${pt(K)} Q${pt(c)} ${pt(e)}`;
       back += stroke(dd, INK, 0.018 * L + 2 * ri) + stroke(dd, C.rope, 0.018 * L);
       for (const a of [-0.5, 0, 0.5]) back += stroke(`M${pt(e)} L${pt([e[0] + (out[0] * 0.012 + a * 0.02) * L, e[1] + 0.028 * L * (1 - Math.abs(a) * 0.3)])}`, a ? C.ropeS : C.rope, Math.max(1.2, 0.007 * L)); }
     const kd = smooth([[-0.03, -0.01], [-0.012, -0.038], [0.02, -0.034], [0.034, 0], [0.016, 0.036], [-0.02, 0.032]].map((q) => [K[0] + q[0] * L, K[1] + q[1] * L]));
     back += stroke(kd, INK, 2 * ri) + fillP(kd, C.rope) + stroke(`M${pt([K[0] - 0.02 * L, K[1] + 0.004 * L])} Q${pt([K[0] - 0.004 * L, K[1] - 0.03 * L])} ${pt([K[0] + 0.004 * L, K[1]])} Q${pt([K[0] + 0.012 * L, K[1] + 0.03 * L])} ${pt([K[0] + 0.024 * L, K[1] - 0.002 * L])}`, C.ropeS, pw * 1.4); }
 
+  // held (Fable check 9): the fist hides knot and tails, so both tails are drawn AFTER the mitten, hanging 0.10 and 0.07 L below the fist (its lower
+  // edge = y -0.21) on the thumb side
+  let heldTails = "";
+  if (state === "held") for (const [x0, y1, bend] of [[0.118, -0.31, 0.014], [0.07, -0.28, -0.01]]) { const a = S([x0, -0.19]), c = S([x0 + bend, (y1 - 0.19) / 2]), e = S([x0 + bend * 0.4, y1]), dd = `M${pt(a)} Q${pt(c)} ${pt(e)}`;
+    heldTails += stroke(dd, INK, 0.018 * L + 2 * ri) + stroke(dd, C.rope, 0.018 * L);
+    for (const u of [-0.5, 0, 0.5]) heldTails += stroke(`M${pt(e)} L${pt(S([x0 + bend * 0.4 + u * 0.02, y1 - 0.028 * (1 - Math.abs(u) * 0.3)]))}`, u ? C.ropeS : C.rope, Math.max(1.2, 0.007 * L)); }
   // ---- fire (no ink): halos, flames or the comb, sparks, smoke, embers
   const big = L < 250 ? 1.25 : 1, h0 = 0.16 * L * big, w0 = 0.07 * L * big, up = (p, d) => [p[0], p[1] - d];
   const roots = wickTop.slice(0, 4).map((p) => [p[0], p[1] + 0.01 * L]), tips = Object.fromEntries(dg.map((d) => [d.def.name, S(d.tip)]));
-  let front = "", flames = [], near = -1;
+  let front = heldTails, flames = [], near = -1;
   if (o.breath?.nose) { let best = 0.5 * (o.breath.k ?? k); roots.forEach((r, i) => { const d = Math.hypot(r[0] - o.breath.nose[0], r[1] - h0 * 0.5 - o.breath.nose[1]); if (d < best && F.sc[i] > 0.3) { best = d; near = i; } }); }
   const dragX = clamp(-vel[0] * 0.08, -Math.tan(25 * D2R) * h0, Math.tan(25 * D2R) * h0);
   if (F.blaze > 0) {
