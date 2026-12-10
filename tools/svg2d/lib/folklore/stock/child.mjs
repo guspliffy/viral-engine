@@ -90,7 +90,7 @@ function strands(F, c) {
   let s = ""; const ny = nyOf(F);
   for (const side of [-1, 1]) {
     if (side !== F.f && F.as > 0.6) continue;
-    const near = side === F.f, xt = F.fcx + side * 0.355 * F.cf, L = near ? 0.2 : 0.13;
+    const near = side === F.f, xt = F.fcx + side * 0.375 * F.cf, L = near ? 0.17 : 0.11;
     s += line(toScreen(F, [[xt, -0.2 + ny], [xt + side * 0.012, -0.06 + ny], [xt + side * 0.012, L * 0.5 + ny], [xt - side * 0.004, L + ny]]), c.hair, Math.max(1.5, 0.026 * F.k), { smooth: true });
   }
   return s;
@@ -186,6 +186,16 @@ function girlFace(F, c, fb, ctx) {
     const b0 = F.p(x0, by + inD), b1 = F.p(x1, by + outD), bm = F.p(xm, by - 0.025 + (inD + outD) / 2);
     out += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.browC ?? c.hair}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
   }
+  // calm / talk / stern open eyes: the stock iris sits at the lid (whites below, reads "looking up"); hers sits mid-eye. lookUp, fear, scream stay stock
+  if (!gs && !e.fear && !e.up) for (const q of fb.eyes) {
+    const dir = q.side, xc = fb.fx(q.side * 0.18), wl = q.w;
+    out += rect(Math.min(xc - dir * (wl / 2 + 0.035), xc + dir * (wl / 2 + 0.05)), Math.max(xc - dir * (wl / 2 + 0.035), xc + dir * (wl / 2 + 0.05)), ey - 0.27, ey + 0.11);
+    const a = q.w * k / 2, H = sp.eye[1] * k, c0 = q.c, inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], top = c0[1] - 1.1 * H, bot = c0[1] + 0.9 * H, id = uid("ce");
+    const d = `M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(top)} ${n(outer[0])},${n(outer[1])} Q${n(c0[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`;
+    const r = 0.21 * q.w * k, lidY = (inner[1] + 2 * top + outer[1]) / 4, baseY = (inner[1] + 2 * bot + outer[1]) / 4, iy = (lidY + baseY) / 2 + 0.1 * r, ix = c0[0] + e.look * 0.45 * a;
+    out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.45)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.35)}" cy="${n(iy - r * 0.35)}" r="${n(Math.max(1, r * 0.25))}" fill="#fff"/></g>` +
+      `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(top)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
   if (gs === "tremble" || gs === "slit") for (const q of fb.eyes) {
     const a = q.w * k / 2, dir = q.side, H = sp.eye[1] * k, inner = [q.c[0], q.c[1]], near = q.side === f;
     if (gs === "slit" && !near) continue;
@@ -213,7 +223,7 @@ function girlFace(F, c, fb, ctx) {
     const q = fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0];
     if (q) {
       const tt = ex.tear * 30, grow = clamp(tt / 10), roll = clamp((tt - 10) / 18), fade = 1 - clamp((tt - 28) / 6), dir = q.side, a = q.w * k / 2, r = lerp(0.012, 0.02, grow) * k;
-      const ez = roll * roll * (3 - 2 * roll), [px, py] = at(q.c, dir * (a + 0.012 * k + 0.012 * k * ez), 0.012 * k + 0.22 * k * ez);
+      const ez = roll * roll * (3 - 2 * roll), [px, py] = at(q.c, dir * (a - 0.012 * k), 0.025 * k + 0.22 * k * ez);
       if (fade > 0) out += `<g opacity="${n(fade)}">` + ellipse([px, py], r * 0.85, r * (1 + 0.25 * roll), c.tear ?? "#dfeaf5", { stroke: "#9fb0c8", sw: Math.max(1, 0.006 * k) }) + ellipse([px - r * 0.25, py - r * 0.3], r * 0.28, r * 0.28, "#fff2b0") + "</g>";
     }
   }

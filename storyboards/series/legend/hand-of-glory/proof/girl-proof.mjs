@@ -27,7 +27,7 @@ function centred(pose, at, cx, cy) {
   globalThis.__HEADLOG = []; globalThis.__ARMLOG = []; globalThis.__LEGLOG = []; globalThis.__HANDLOG = [];
   drawStock(girl, pose, at); const h = globalThis.__HEADLOG.at(-1).head;
   [globalThis.__HEADLOG, globalThis.__ARMLOG, globalThis.__LEGLOG, globalThis.__HANDLOG] = keep;
-  return drawStock(girl, pose, { ...at, x: at.x + cx - h[0], y: at.y + cy - h[1] });
+  return drawStock(girl, pose, { ...at, x: at.x + cx - h[0], y: cy == null ? at.y : at.y + cy - h[1] });
 }
 
 // ---- timeline
@@ -115,8 +115,8 @@ if (process.argv[1]?.endsWith("girl-proof.mjs")) {
   const strip = (a, n) => {
     const clip = A[a](), cw = 190, k = 100, ch = 5.4 * k + 80; let g = "";
     for (let i = 0; i < n; i++) {
-      const u = (i / (n - 1)) * clip.dur, s = play(u, clip), x = 540 + s.x * k;
-      g += `<svg x="${i * cw}" y="0" width="${cw}" height="${ch}" viewBox="${x - cw / 2} ${FLOOR - 5.4 * k - 10} ${cw} ${ch}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/><rect x="-99999" y="${FLOOR}" width="199999" height="999" fill="#3a2a30"/>${(a === "sit" ? stoolAt(540, k) : "")}${drawStock(girl, s.pose, { x, y: FLOOR, k, yaw: s.yaw, on: "floor" })}</svg>`;
+      const u = (i / (n - 1)) * clip.dur, s = play(u, clip), x = 540;
+      g += `<svg x="${i * cw}" y="0" width="${cw}" height="${ch}" viewBox="${x - cw / 2} ${FLOOR - 5.4 * k - 10} ${cw} ${ch}"><rect x="-99999" y="-99999" width="199999" height="199999" fill="${BG}"/><rect x="-99999" y="${FLOOR}" width="199999" height="999" fill="#3a2a30"/>${(a === "sit" ? stoolAt(540, k) : "")}${centred(s.pose, { x, y: FLOOR, k, yaw: s.yaw, on: "floor" }, x, null)}</svg>`;
     }
     return { g, w: n * cw, h: ch };
   };
