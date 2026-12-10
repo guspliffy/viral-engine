@@ -37,7 +37,8 @@
 //   KC.tilt(her, t, { side -1, from 4, t0 })          frozen pose; head rolls 38 deg in 5 f (side -1 = top to screen left), creeps +4 over
 //        45 f; slow blink at 30 f; only the hair moves; face from -> 5; shears stay open.
 //   KC.kneelPick(her, t, { n 5, dir -1, down 0.5 })   0.5 s both knees down (rest: trunk 38 deg, head nod 25 = head centre over the knee
-//        front, coat fans, hair hangs in front of the trunk with its tips on the ground, shears laid open 1 hh in front of the knees),
+//        front, coat fans, hair hangs in front of the trunk with its tips on the ground, shears laid open 1 hh in front of the knees;
+//        as the hips settle the feet roll from the tucked toes to instep-down, toes pointing back along the floor: seiza),
 //        then 24 f per candy: trunk dips 38 -> 55 in 6 f, pinch 0.5 .. 0.8 hh in front of the knees, up by f 14, the candy held 0.45 hh
 //        in front of the nose at eye height to f 24 (head tips 8 deg left / right); it drops into the cupped far hand as the hand goes
 //        down for the next one. The last candy stays at her eye through the 20 f freeze; head snaps up. The cup hand (far, palm up, 1.9
@@ -69,7 +70,7 @@
 //   camera is drawn with short bones, declared to armcheck as `fore`; pose.hands[S].fore: the cup arm's level forearm; pose.hands[S].front:
 //   that far hand and its o.held are drawn over the hair): pass the pose on as it is.
 // Gates (proof boards, --every 0.1): limbgate / armcheck / legcheck / facecheck are clean except speed (ARM_POP / LEG_POP on unmask 10 f,
-//   kneel 15 f, 24 f per candy: the DESIGN timings; slower with o.down) and FOOT_UP in the kneel (toe-tucked feet, under the coat pool).
+//   kneel 15 f, 24 f per candy: the DESIGN timings; slower with o.down) (the kneel's feet lie instep-down, toes back: no FOOT_UP).
 // Logs: arms, hands, legs, feet through folkFigure (stock limb code), one head (logHead, hair-mass width) per draw.
 // Deterministic: hashes only. Colours: COL below (DESIGN 1).
 import { folkFigure, tubeOutline } from "./folklimbs.mjs";
@@ -78,7 +79,7 @@ import { _internal } from "./folklore/stock/stock.mjs";
 import TALL from "./folklore/stock/tall.mjs";
 import { actor } from "./folklore/stock/actions.mjs";
 import { kneel as kitKneel } from "./kit/moves.mjs";
-import { torso, solve as kitSolve, mv, add } from "./kit/skeleton.mjs";
+import { torso, solve as kitSolve, mv, add, footFrame } from "./kit/skeleton.mjs";
 import { INK, n, D2R, clamp, lerp, lerp2, uid, pathD, smoothD, shape, poly, line, ellipse, mitten, inkW, lineW, P2, sgn, headFrame, headLocal, toScreen,
   earSvg, bodyFrame, drawMitten } from "./folklore/stock/draw.mjs";
 
@@ -370,7 +371,7 @@ function coatSvg(ctx, st) {
   const sag = 1 - 0.8 * wKn, sp = [wL];
   let kL = [[kl, ky]], kR = [[kr, ky]];
   if (wKn) {   // the coat drapes over the tucked feet behind the seat: a round hump, no shoe sticks out of the pool
-    const ft = ["L", "R"].flatMap((S) => [Pp["heel" + S], Pp["ankle" + S]]).filter(Boolean), top = Math.min(...ft.map((q) => q[1])) - 0.14 * k;
+    const ft = ["L", "R"].flatMap((S) => [Pp["heel" + S], Pp["ankle" + S], ...((pose.feet?.[S]?.pitch ?? 0) > 120 ? [Pp["ball" + S], Pp["toe" + S]] : [])]).filter(Boolean), top = Math.min(...ft.map((q) => q[1])) - 0.14 * k;
     if (-sgn(fw || 1) > 0) { const hx = Math.max(...ft.map((q) => q[0])); kR = [lerp2([kr, ky], [hx + 0.34 * k, top + 0.4 * k], wKn), lerp2([kr, ky], [hx + 0.06 * k, top], wKn)]; }
     else { const hx = Math.min(...ft.map((q) => q[0])); kL = [lerp2([kl, ky], [hx - 0.06 * k, top], wKn), lerp2([kl, ky], [hx - 0.34 * k, top + 0.4 * k], wKn)]; }
   }
@@ -521,6 +522,10 @@ export function draw(person, pose = {}, at = {}, st = {}, o = {}) {
   F.nod = (pose.head?.nod ?? 0) * (1 - bw);
   const M = faceMap(F), ctx = { R, k, P, F, B, c, id: person.id, pose, e: {}, fold, owner: person.owner, at: at2, sp: {}, bw, M };
   for (const S of ["L", "R"]) { if (fold[S]) _internal.foldArm(ctx, S, fold[S]); else if (pose.lay?.[S]) layArm(ctx, S, pose.lay[S]); else if (pose.hands?.[S]?.fore) foreArm(ctx, S, pose.hands[S].fore); else if (pose.hands?.[S]?.short) shortArm(ctx, S, pose.hands[S].short); }
+  for (const S of ["L", "R"]) if ((pose.feet?.[S]?.pitch ?? 0) > 120) {   // an instep-down foot (the kneel): its toes point back, away from the knee; the leg log says so (legcheck toeFwd)
+    const LL = globalThis.__LEGLOG, own = `${person.owner}.${S}`;
+    if (Array.isArray(LL)) for (let i = LL.length - 1; i >= 0; i--) if (LL[i].owner === own) { if (LL[i].fwd) LL[i].toeFwd = [-LL[i].fwd[0], -LL[i].fwd[1]]; break; }
+  }
   const fit = { sleeve: { fill: "coat", shade: "coatS", to: 0.9 } }, legCtx = { ...ctx, c: { ...c, skin: c.stock, skinS: c.stockS } };
   const front = Math.abs(Math.sin(R.Y * D2R)) < 0.3, armP = (S) => R.parts.find((p) => p.name === "arm" + S);
   const isFar = (S) => !fold[S] && !pose.lay?.[S] && (front ? R.P["wrist" + S][2] < R.P.chest[2] - 0.2 : R.far(armP(S)));
@@ -682,6 +687,18 @@ export function tilt(person, t, o = {}) {
     lag: [sw, 0], sway: t * 1.9, swayAmp: 1.6 } };
 }
 
+// the kneel's feet: the kit kneels on tucked toes (foot pitch 70: the toes point up the shin). As the hips settle (w 0..1) each foot rolls
+// over its toes and lies instep-down behind her, toes pointing back along the floor (seiza); the ankle swings about the planted knee, so
+// the shin keeps its length and comes to lie on the floor. The foot is then free (not planted: its sole faces up, 0.38 hh above the floor).
+function seizaFeet(p, P, w) {
+  if (w <= 0) return;
+  for (const S of ["L", "R"]) {
+    const ft = p.feet?.[S], K = p.contacts?.["knee" + S]?.p; if (!ft?.ball || !K) continue;
+    const A0 = footFrame(ft, P).ankle, r = Math.hypot(A0[1] - 0.12, K[2] - A0[2]) || 1, ph = lerp(Math.atan2(A0[1] - 0.12, K[2] - A0[2]), Math.asin(-0.02 / r), w);
+    const pt = lerp(ft.pitch ?? 0, 180, w) * D2R, a = 0.47 * P.foot, A = [A0[0], 0.12 + r * Math.sin(ph), K[2] - r * Math.cos(ph)];
+    p.feet[S] = { ball: [A[0], Math.max(0, A[1] - (a * Math.sin(pt) + P.ankle * Math.cos(pt))), A[2] - (-a * Math.cos(pt) + P.ankle * Math.sin(pt))], pitch: pt / D2R, planted: false, flat: true, yaw: ft.yaw ?? 0 };
+  }
+}
 export function kneelPick(person, t, o = {}) {
   const dir = o.dir ?? -1, yaw = o.yaw ?? 70 * dir, P = person.fig.P, cnt = o.n ?? 5, near = o.hand ?? nearS(yaw), far = otherS(near), kd = o.down ?? 0.5, per = 0.8;
   const sN = sdOf(near), sF = sdOf(far), end = kd + cnt * per, Y = yaw * D2R, scr = (g) => ({ dx: g[0] * Math.cos(Y) + g[2] * Math.sin(Y), dy: g[1] });
@@ -692,6 +709,7 @@ export function kneelPick(person, t, o = {}) {
     const i = Math.floor((tt - kd) / per), u = (tt - kd) / per - i, on = tt >= kd && tt < end;
     const dip = on ? (u < 0.25 ? ease(u / 0.25) : u < 0.333 ? 1 : 1 - ease((u - 0.333) / 0.25)) : 0;   // 38 -> 55 in 6 f, the pinch, back to 38 by f 14
     const p = kitKneel(Math.max(0, tt), KN, P), v = ease(tt / kd);
+    seizaFeet(p, P, ease((v - 0.75) / 0.25));
     p.pitch = (p.pitch ?? 0) + (DIP - REST) * dip;
     let nod = lerp(8, 25, v), ht = 0, hN, shears, inHand = -1, done = 0;
     const look = !on ? (tt >= end && cnt > 0 ? 1 : 0) : u < 0.3 ? (i > 0 ? 1 - ease(u / 0.16) : 0) : ease((u - 0.42) / 0.16);
