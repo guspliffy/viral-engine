@@ -1,0 +1,186 @@
+{
+ "_about": "Rawhead and Bloody Bones (folklore, recipe A), lines from STORY.md v2 (locked 10 Dec 10:30 Berlin). Speakers: N narrator, T Tom (~9), G Granny (~75, West Country), R Rawhead = Tom's voice processed. VoxCPM2 only, never Kokoro.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "a calm older English storyteller by the fire, low and close, intrigued; read 15 % faster"
+  },
+  "T": {
+   "ref": "engine/voice/targets/tato-ref.wav",
+   "style": "an English boy of nine, small and scared, trying to sound sure"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old West Country farm grandmother, warm and low, then dead serious"
+  },
+  "R": {
+   "ref": "engine/voice/targets/tato-ref.wav",
+   "style": "an English boy of nine, flat and slow, almost a whisper",
+   "note": "Rawhead speaks in TOM'S voice: same ref as T; the mix slows it ~0.8x, pitches -3 st and adds a wet low-pass (processed in the mix, not here)"
+  },
+  "Nb": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "a calm older English storyteller by the fire, low and close, intrigued; read 15 % faster",
+   "af": "highpass=f=90,treble=g=8:f=2500,equalizer=f=5000:t=q:w=1:g=3",
+   "note": "N with a brightening EQ for takes voicebright called MUFFLED (L02, L09)"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Ever lied to your mum? ... He heard it.",
+   "a quiet question, then a cold certainty"
+  ],
+  [
+   "L02",
+   "Nb",
+   "In England, they called him Rawhead and Bloody Bones.",
+   "low, each word of the name weighed"
+  ],
+  [
+   "L03",
+   "N",
+   "He lives in the cupboard under the stairs... on the bones of children who lie.",
+   "close, slow on the last words"
+  ],
+  [
+   "L04",
+   "N",
+   "And that night, Tom had told one.",
+   "plain, a small turn"
+  ],
+  [
+   "L05",
+   "N",
+   "Earlier that evening, Tom broke Granny's blue jug. Grandad's last gift.",
+   "storyteller, a little sad on the last words"
+  ],
+  [
+   "L06",
+   "N",
+   "He pushed the pieces through the crack of the cupboard...",
+   "hushed, conspiratorial"
+  ],
+  [
+   "L07",
+   "G",
+   "Tom? Where's Grandad's jug?",
+   "warm, puzzled, calling across the room"
+  ],
+  [
+   "L08",
+   "T",
+   "The cat knocked it over.",
+   "too quick, a small lie"
+  ],
+  [
+   "L09",
+   "Nb",
+   "Granny looked at the cupboard. Then back at him.",
+   "slow, a pause between the sentences"
+  ],
+  [
+   "L10",
+   "G",
+   "Whatever you hear tonight... never look through that crack.",
+   "quiet, dead serious"
+  ],
+  [
+   "L11",
+   "N",
+   "Granny hummed him to sleep. Halfway, she stopped.",
+   "soft, then a hitch"
+  ],
+  [
+   "L12",
+   "G",
+   "He only takes liars, Tom. Anything you want to tell me?",
+   "gentle, waiting, kind"
+  ],
+  [
+   "L13",
+   "N",
+   "Tom said nothing.",
+   "flat"
+  ],
+  [
+   "L14",
+   "N",
+   "She kissed his head, left him the candle, and went up to bed.",
+   "soft, calm"
+  ],
+  [
+   "L15",
+   "N",
+   "The breathing got louder.",
+   "low, tense"
+  ],
+  [
+   "L16",
+   "R",
+   "The cat knocked it over...",
+   "whisper, slow, flat"
+  ],
+  [
+   "L17",
+   "N",
+   "It was saying his lie. In his voice.",
+   "horrified, hushed"
+  ],
+  [
+   "L18",
+   "N",
+   "Tom grabbed the candle and ran for the stairs.",
+   "fast, urgent"
+  ],
+  [
+   "L19",
+   "T",
+   "Granny!",
+   "a scream for help"
+  ],
+  [
+   "L20",
+   "N",
+   "Granny came down with the candle... and saw the hand.",
+   "tense, slowing on the last words"
+  ],
+  [
+   "L21",
+   "G",
+   "Let him go! He didn't lie! I broke the jug!",
+   "shouting, brave, desperate"
+  ],
+  [
+   "L22",
+   "N",
+   "It was a lie. The first she ever told. Now the lie was hers.",
+   "slow, heavy, each sentence apart"
+  ],
+  [
+   "L23",
+   "N",
+   "The hand let go of Tom.",
+   "quiet relief"
+  ],
+  [
+   "L24",
+   "N",
+   "In the morning, Granny's chair was empty.",
+   "quiet, hollow"
+  ],
+  [
+   "L25",
+   "N",
+   "Her shawl lay on the stairs.",
+   "quiet"
+  ],
+  [
+   "L26",
+   "N",
+   "Tom never lied again. But some nights, from the cupboard under the stairs... he still hears her singing.",
+   "soft, slow, the last words almost a whisper"
+  ]
+ ]
+}
