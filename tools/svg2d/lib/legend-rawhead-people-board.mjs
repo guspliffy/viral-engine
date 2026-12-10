@@ -62,8 +62,8 @@ async function sheet() {
   // expression rows: head close-ups, k 190 (Tom) / 202 (Granny), 3/4 view; bodies cropped by the row
   const ex = [[2, T, A1, 150, Object.entries(EXPR.tom), "Tom"], [3, G, A2, 160, Object.entries(EXPR.granny), "Granny"]];
   for (const [r, P, A, k, list, nm] of ex) list.forEach(([name, e], c) => {
-    const x = c * CW + CW / 2, y = r * RH + 700 - (r === 3 ? 60 : 0), pose = { ...A.rest(0).pose, expr: e };
-    g += `<svg x="${c * CW}" y="${r * RH}" width="${CW}" height="${RH}" viewBox="${c * CW} ${r * RH} ${CW} ${RH}">` + drawPerson(P, pose, { x, y: y, k, yaw: 20, on: "floor" }) + `</svg>` + label(`${nm} ${name}`, x, r * RH + RH - 14);
+    const x = c * CW + CW / 2, y = r * RH + (r === 2 ? 860 : 1010), pose = { ...A.rest(0).pose, expr: e };
+    g += `<svg x="${c * CW}" y="${r * RH}" width="${CW}" height="${RH}" viewBox="${c * CW} ${r * RH} ${CW} ${RH}" overflow="hidden">` + drawPerson(P, pose, { x, y: y, k, yaw: 20, on: "floor" }) + `</svg>` + label(`${nm} ${name}`, x, r * RH + RH - 14);
   });
   await shot(`<svg xmlns="http://www.w3.org/2000/svg" width="${CW * 4}" height="${RH * 4}">${g}</svg>`, CW * 4, RH * 4, `${out}/sheet-full.jpg`);
   // sheet 2: pillow x3 + cat x3
