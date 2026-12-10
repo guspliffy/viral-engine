@@ -3,3 +3,7 @@
 - S09 (p1c): candy-cheek swap at 17.70 invisible at k 115: accept (no close).
 - S07 luminance ~26 % (A-BACK low, known K5).
 - S15 (p2a): jaw capped at 0.049 to hide teeth; after the creature jaw fix, raise to 0.3 x talk (fix pass).
+- S10-11 (p1d): ARM_POP unmask wrist (design timing): intended. S11 21.0-22.2 the unmask hand rests over her lower-left jaw. S10 she is small in frame.
+- S12 (p1d): head y 962, 4 px over the caption limit: accept.
+- S16 (p2b): the shadow tip never reaches the girl's feet (L3 y -130 geometry); woman head y ~865 (spec 707-851). Run ARM/LEG_POP 31.5-32.1 (board travel): intended.
+- S18 (p2b): local pink handset at the far ear (P-CLOSE culls the box phone).

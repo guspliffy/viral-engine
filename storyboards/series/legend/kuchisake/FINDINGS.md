@@ -49,3 +49,5 @@
   rest and settled: plant the body from one pose (TILT_REF). Talking girl: expr up:1 = iris-up look.
 - Creature st.jaw showed teeth from 0.05 in every face: Fable is fixing it (lips/slit open dark without teeth in faces 1-3, 5).
 - Mix (130015a): out/legend-kuchisake/mix.wav 88.05 s; quiet crickets bed under all; L02 end -> L03 start gap 0.14 s.
+- p1d: KC.stand carry "low" with the default hand holds the shears in the opposite hand to KC.unmask: pass hand "L" at yaw +35.
+- p2b: the stock run pose carries its own travel in root[2] (~3.15 hh): subtract root[2]*k*sin(yaw) from at.x. Blank __ARMLOG/__LEGLOG/__HANDLOG during probe draws.
