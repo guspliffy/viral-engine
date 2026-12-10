@@ -30,7 +30,13 @@
 // ---- DESIGN PX vs HERE (viewTable; the full table is in design/anchors-world.json). People positions were SOLVED from the design px with the camera below (each one logged as SPOTS / ANCHORS), so the
 // ---- design px that fixed an anchor is reproduced by construction; the checks are the plan points that were NOT used to solve (L1..L4 heads, box, door, L5, front, gap) and the cross-shot consistency
 // ---- (girl y -20 in shots 1-3 and 8, she (-91,-20) in 1 and 5, she (5780,10) in 16 = the design).
-// ---- NOT reproduced (numbers in design/anchors-world.json): see the NOTE lines at the end of this header.
+// ---- NOT reproduced (57 design px compared, design/anchors-world.json "compare"; 53 within a few px):
+// ----   A-WALL girl head: design y 647, here 556 (feet 1102 exact): a standing girl (h 125) at y -165 is 91 px (20 % of her 546 px) taller than the design's 455 px; she must be ~105 cm (leaning / sagging at the wall) for 647.
+// ----   A-TRACK: the design's C.x = girl.x + 60 puts the girl at px 324, its girl px (540) needs C.x = girl.x: track() uses the px (lead = 60 optional).
+// ----   C-HANDS: palm centred at k 14 means z 114 = 10.8 cm BELOW the ground from h 70 at 45 deg; palm put at (7450,40,2) -> k 16.4 (17 % over), centred.
+// ----   A-TALL: she hip 1806 (design 1747, 3 %); L3 head at px y -45 (design "just above (rim)"): head is just OUT of the frame top; A-SHADOW she head 407 (design 441, 7 %).
+// ----   A-BACK: design lamp 464,738 is the L4 HEAD (reproduced exactly); the L4 pool on the ground is 464,1083; she7 mask 517,941 (design 934).
+// ----   H-PHONE / H-GIRL / H-GRAN: no C in the design (placeholders). 4 A-GIRL F 1100 and 14 A-TALL F 1300 are read as a pull-back move / a static F override.
 import { lightTimeline } from "./lighttime.mjs";
 const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -70,7 +76,7 @@ export const PLAN = {
   CANDY_SCATTER: { c: [7480, 20], r: 250, n: 9, dt: 0.15 },
   MOON_AZ: 100,
   SPOTS: {   // people on the plan, [x, y] feet (cm); solved from the design px (DESIGN-SETS 3), see ANCHORS
-    girl1: [20, -20], she1: [-91, -20], girl5: [150, 89], she5: [-93, -20], girl6y: 0, girl7: [5000, -10], she7: [7400, -60], girl8: [5050, -20], mask8: [5025, -20], girl9: [5000, -155], she10: [5000, -47],
+    girl1: [20, -20], she1: [-91, -20], girl5: [150, 89], she5: [-93, -20], girl6y: 0, girl7: [5000, -10], she7: [7400, -60], girl8: [5050, -20], mask8: [5025, -20], girl9: [5000, -165], she10: [5000, -47],
     girl16: [6000, 10], she16: [5780, 10], she17: [7410, -216], girlBox: [7950, -310], she22: [7450, 0], girl22: [7700, 121], girl24: [7600, 1300], girl26: [7600, 4520],
   },
 };
@@ -81,7 +87,8 @@ const V = (C, yaw, pitch, F, cy = 960) => ({ C, yaw, pitch, F, cx: 540, cy });
 const aim = (C, P) => { const d = [P[0] - C[0], P[1] - C[1], P[2] - C[2]], h = Math.hypot(d[0], d[1]); return { yaw: Math.atan2(d[1], d[0]) * 180 / Math.PI, pitch: -Math.atan2(d[2], h) * 180 / Math.PI }; };
 const aimView = (C, P, k) => { const a = aim(C, P), z = Math.hypot(P[0] - C[0], P[1] - C[1], P[2] - C[2]); return { C, yaw: a.yaw, pitch: a.pitch, F: Math.round(k * z), cx: 540, cy: 960 }; };
 const G_TRACK = 3060, G_LANE = 1300;
-export const track = (name, g) => (name === "A-TRACK" ? V([g.x + 60, 420, 110], -90, -2, 1500, 1000) : V([7600, g.y - 300, 120], 90, -1, 1400, 960));
+// A-TRACK: the design writes C.x = girl.x + 60, but its px (girl at x 540) need C.x = girl.x (the +60 puts her at px 324): the px win, `lead` (default 0) is the +60 if the director wants it.
+export const track = (name, g, lead = 0) => (name === "A-TRACK" ? V([g.x + lead, 420, 110], -90, -2, 1500, 1000) : V([7600, g.y - 300, 120], 90, -1, 1400, 960));
 export const VIEWS = {
   "A-SIDE": V([-40, 360, 125], -90, -6, 1750, 1060), "A-MASK": V([30, -20, 100], 180, -5, 1300, 960), "A-GIRL": V([-50, -20, 118], 0, 8, 1500, 960),
   "A-RUN": V([700, 60, 45], 184, -4, 1300, 1250), "A-TRACK": track("A-TRACK", { x: G_TRACK }), "A-BACK": V([4870, -29, 120], 0, -1, 1900, 960),
@@ -94,7 +101,7 @@ export const VIEWS = {
   "H-OUT": V([7600, 3900, 130], 90, 0, 1500, 1000), "H-DOOR": V([7600, 5000, 125], -90, 0, 1300, 960), "H-WIDE": V([7380, 5100, 150], -70, 6, 1000, 960),
   "H-GAP": V([7600, 4470, 12], -90, 5, 1100, 1000), "H-SHADOW": V([7600, 4900, 110], -90, 0, 1300, 960),
   // PLACEHOLDERS (section 3 names them with "face >= 324 px" only): aimed at the face, F from the distance so k = 12.7 px/cm (324 px / hh 25.5). The director fixes C and the face.
-  "H-PHONE": aimView([7650, 4620, 112], [7770, 4680, 110], 12.7), "H-GIRL": aimView([7600, 4760, 105], [7600, 4500, 105], 12.7), "H-GRAN": aimView([7500, 4750, 120], [7350, 4700, 125], 12.7),
+  "H-PHONE": aimView([7650, 4620, 112], [7770, 4680, 110], 12.7), "H-GIRL": aimView([7600, 4650, 105], [7600, 4500, 105], 12.7), "H-GRAN": aimView([7500, 4750, 120], [7350, 4700, 125], 12.7),
 };
 export const PLACEHOLDER_VIEWS = ["H-PHONE", "H-GIRL", "H-GRAN"];
 export const view = (name, over = {}) => { const v = VIEWS[name]; if (!v) throw new Error(`kuchi world: no view "${name}" (have: ${Object.keys(VIEWS).join(", ")})`); return { ...v, C: [...v.C], name, ...over }; };
@@ -167,14 +174,14 @@ export const ANCHORS = {
   girl6Feet: [G_TRACK, S.girl6y, 0], girl6Head: [G_TRACK, S.girl6y, 125], girl7Head: [5000, -10, 112], she7Mask: [7400, -60, 190],
   mask8: [5025, -20, 108], face8: [5050, -20, 106], girl9Feet: [S.girl9[0], S.girl9[1], 0], girl9Head: [S.girl9[0], S.girl9[1], 125], she10Head: [5000, -47, 199], she10Hip: [5000, -47, 100],
   mouth12: [5059.5, 4.5, 106], girl16Feet: [S.girl16[0], S.girl16[1], 0], she16Feet: [S.she16[0], S.she16[1], 0], she16Head: [S.she16[0], S.she16[1], 199],
-  girlBoxHead: [7950, -310, 112], she17Feet: [S.she17[0], S.she17[1], 0], she17Head: [S.she17[0], S.she17[1], 199], faceBox: [7950, -300, 115], grin20: [7903, -320, 148],
-  she22Feet: [S.she22[0], S.she22[1], 0], she22Head: [S.she22[0], S.she22[1], 139], girl22Feet: [S.girl22[0], S.girl22[1], 0], girl22Head: [S.girl22[0], S.girl22[1], 125], palm: [7480, 40, 4],
+  girlBoxHead: [7950, -310, 112], she17Feet: [S.she17[0], S.she17[1], 0], she17Head: [S.she17[0], S.she17[1], 199], faceBox: [7950, -300, 115], grin20: [7903, -320, 150],
+  she22Feet: [S.she22[0], S.she22[1], 0], she22Head: [S.she22[0], S.she22[1], 139], girl22Feet: [S.girl22[0], S.girl22[1], 0], girl22Head: [S.girl22[0], S.girl22[1], 125], palm: [7450, 40, 2],
   girl24Feet: [S.girl24[0], S.girl24[1], 0], girl24Head: [S.girl24[0], S.girl24[1], 125], girl26Feet: [S.girl26[0], S.girl26[1], 0], girl26Head: [S.girl26[0], S.girl26[1], 125],
   girlDoorHead: [7600, 4408, 110],
 };
 export const VIEW_ANCHORS = {
   "A-SIDE": ["girl1Feet", "girl1Head", "she1Feet", "mask1", "lampL1"], "A-MASK": ["mask2"], "A-GIRL": ["face3"], "A-RUN": ["girl5Feet", "girl5Head", "she5Feet"], "A-TRACK": ["girl6Feet", "girl6Head"],
-  "A-BACK": ["girl7Head", "she7Mask", "poolL4"], "A-FRONT": ["mask8", "face8"], "A-WALL": ["girl9Feet", "girl9Head"], "A-TALL": ["she10Head", "she10Hip", "lampL3"], "A-UNMASK": ["she10Head"],
+  "A-BACK": ["girl7Head", "she7Mask", "lampL4", "poolL4"], "A-FRONT": ["mask8", "face8"], "A-WALL": ["girl9Feet", "girl9Head"], "A-TALL": ["she10Head", "she10Hip", "lampL3"], "A-UNMASK": ["she10Head"],
   "A-BLADES": ["mouth12"], "A-TWO": ["mask8", "face8"], "A-SHADOW": ["girl16Feet", "she16Feet", "she16Head"], "P-OUT": ["boxBase", "boxTop", "girlBoxHead", "she17Feet", "she17Head"],
   "P-CLOSE": ["faceBox"], "P-GLASS": ["grin20"], "P-THROW": ["boxDoorBase", "boxDoorTop"], "C-KNEEL": ["she22Feet", "she22Head", "boxTop", "girl22Feet", "girl22Head"], "C-HANDS": ["palm"],
   "R-LANE": ["girl24Feet", "girl24Head", "doorBase", "doorTop", "lampL5"], "H-OUT": ["frontL", "frontR", "doorBase", "doorTop", "lampL5"], "H-DOOR": ["frontL", "frontR", "doorTop", "sill", "girl26Feet", "girl26Head"],
