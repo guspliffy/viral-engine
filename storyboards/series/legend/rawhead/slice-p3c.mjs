@@ -69,8 +69,8 @@ const PP = (() => {   // principal point: her face centre at (521, 884) at the m
 })();
 const CAM24C = (t) => camP(seg(t, T24C, 76.63), PP);
 // figure origin so that the head centre rides the projected head point (the figure is drawn upright on screen); HOFF = head centre height in hh
-const HOFF = 5.55;
-const atG = (t) => { const c = CAM24C(t), q = c.project([G7[0], G7[1], G7[2] + HEAD_H]), k = q.s * HH_G; return { x: q.x, y: q.y + HOFF * k, k }; };
+const HOFF = 5.01, XOFF = 0.48;   // measured: the solved head sits 5.01 hh above and 0.48 hh left of the origin
+const atG = (t) => { const c = CAM24C(t), q = c.project([G7[0], G7[1], G7[2] + HEAD_H]), k = q.s * HH_G; return { x: q.x + XOFF * k, y: q.y + HOFF * k, k }; };
 const host = { name: "standhold", dur: 5, at: (t) => { const s = GA.stand(5).at(t); return { ...s, pose: structuredClone(s.pose), Y: GY, x: 0 }; } };
 const ARM_R = armTo(GA, host, "R", PRESET.carry, { pose: "hold", holds: "brass", ramp: 0, w: () => 1, place: (u) => atG(u + T24C) });
 const gripOf = (st, at, side = "R", pose = "hold") => {
