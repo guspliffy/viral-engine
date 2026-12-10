@@ -131,7 +131,7 @@ const blob = (G, mp, pts, fill, extra) => fillP(smoothD(pts.map((q) => mp(q[0], 
 const LW = 0.104, YC = 0.05, RYD = 0.67, AW = 0.52, NS = 9;
 const wOf = (y) => (y <= YC ? Math.sqrt(Math.max(0, 1 - ((YC - y) / RYD) ** 2)) : 1 - 0.1 * ((y - YC) / 0.57) ** 2);   // the mass profile: dome, then a slight taper
 const rootY = (x) => -0.05 - 0.41 * Math.sqrt(Math.max(0, 1 - (x / 0.46) ** 2));                                       // the root arc
-const HX = [0.034, 0.105, 0.187, 0.283, 0.398], PARTX = [0.14, 0.2, 0.26, 0.33, 0.41], A2 = [14, 7, 0, 0, 0], A3 = [38, 34, 28, 20, 12];
+const HX = [0.034, 0.105, 0.187, 0.283, 0.398], PARTX = [0.14, 0.2, 0.26, 0.33, 0.41], A2 = [14, 7, 0, 0, 0], A3 = [70, 56, 42, 28, 14];   // FX-K item 8: the throw, degrees from straight down (root -> tip chord)
 const endY = (i) => 0.62 - 0.006 * (i - 1) ** 2;
 const BEADS = { "-1": [1, 3, 5], 1: [2, 4, 5] };   // L1, L3, L5, R2, R4, R5
 
