@@ -38,9 +38,10 @@ const REACH = AJ.reach(3), KNEEL5 = AJ.kneel(8), KNEEL6 = AK.kneel(14);
 const cam5 = (t) => (t < CUT5
   ? RS.cam("eveJug", seg(t, T5, CUT5), { yaw: -92, pitch: -9, push: [1300, 1400], drift: null, crack: 0.1 })
   : RS.cam("eveJug", seg(t, CUT5, 20.4), { C: [235, 350, 50], yaw: -92, pitch: -4, push: [1400, 1480], drift: null, crack: 0.1 }));   // 5b: spec F 1750 cannot hold face + pieces (see report)
+const CY6A = 600;   // 6a: F 1350 -> 1080 (-20 %), face whole
 const cam6 = (t) => (t < CUT6
-  ? RS.cam("eveKneel", seg(t, T6, CUT6), { pitch: 2, F: 1350, push: null, drift: [-15, 0, 0], crack: 0.15 })
-  : RS.cam("eveKneel", seg(t, CUT6, 23.5), { C: [335, 125, 52], yaw: -132, pitch: 10, push: [2200, 2300], drift: null, crack: 0.15 }));
+  ? RS.cam("eveKneel", seg(t, T6, CUT6), { pitch: 2, F: 1080, cy: CY6A, push: null, drift: [-15, 0, 0], crack: 0.15 })
+  : RS.cam("eveKneel", seg(t, CUT6, 23.5), { C: [335, 125, 52], yaw: -132, pitch: 10, push: [1600, 1700], drift: null, crack: 0.15 }));
 
 const scr = (c, p) => { const q = c.project(p); return [q.x, q.y, q.s]; };
 const figAt = (c, plan) => { const q = c.project(plan); return { x: q.x, y: q.y, k: CH * q.s }; };
@@ -119,7 +120,8 @@ function draw5(t, x) {
 // ================================================================ SHOT 6
 const th6 = () => RS.GEO.leafAngle(0.15, 0) * D2R;
 const SHARD0 = (() => { const th = th6(), h = 38; return [250 + 48 * Math.cos(th) - 0.2 * Math.sin(th) + 1.1, 83 + 48 * Math.sin(th) + 0.2 * Math.cos(th) + 9.5, h]; })();
-const PINCH = { crack: 0.15, at: 0.8, shard: SHARD0, light: "E" }, PBEAT0 = 22.10 - 0.8;   // beat t = board t - 21.30: the nails close on "crack"@22.10
+const SHARD1 = [SHARD0[0], SHARD0[1] - 7, SHARD0[2]];   // the pinch point: 2.5 cm outside the slit, the shard half in the dark crack
+const PINCH = { crack: 0.15, at: 0.8, shard: SHARD1, light: "E" }, PBEAT0 = 22.10 - 0.8;   // beat t = board t - 21.30: the nails close on "crack"@22.10
 
 // where Tom's hand wants to be, world cm, by time: pile -> slit (20.10-20.70), back (20.70-21.30), pile -> slit (21.30-21.90)
 function hand6(t) {
@@ -128,8 +130,8 @@ function hand6(t) {
   void a; return lerp3(pile, [SLIT[0], SLIT[1] + 6, SLIT[2]], u);
 }
 function eye6(t) {
-  const glance = seg(t, 21.20, 21.30);   // over his left shoulder toward the yard door, stays through the pull
-  return { state: "fear", look: -0.5 * glance + 0.3 * (1 - glance) * (t < 20.7 ? 1 : 0), up: -0.4 * (1 - glance), blink: blinkOf(t, [20.9, 22.9]) };
+  const crack = seg(t, 20.60, 20.75);   // eyes on the crack of the cupboard door (screen right), down at the pile only while the hand fetches a piece
+  return { state: "fear", look: 0.7 * crack + 0.2 * (1 - crack), up: -0.35 * (1 - crack), blink: blinkOf(t, [20.9, 22.9]) };
 }
 
 function draw6(t, x) {
@@ -143,7 +145,7 @@ function draw6(t, x) {
     const tgt = (tt, cx) => { const ab = T6 + tt, cc = cam6(ab), s = scr(cc, hand6(ab)), at = figAt(cc, TOM6); return unproject([s[0], s[1]], at, cx.s.Y, cx.sh[2]); };
     const clip = armTo(AK, KNEEL6, "R", tgt, { pose: "pinch", holds: "piece", ramp: 0, place: (tt) => placeAt(tt), w: () => 1 });
     const tk = t - T6, st = play(1.65 + tk, clip), p = st.pose, a = placeAt(tk);
-    p.head = { ...p.head, yaw: lerp(0, 22, seg(t, 21.20, 21.30)) }; p.expr = eye6(t); p.blink = p.expr.blink;
+    p.head = { ...p.head, yaw: lerp(0, 22, seg(t, 20.60, 20.80)) }; p.expr = eye6(t); p.blink = p.expr.blink;
     const person = drawPerson(AK.person, p, { x: a.x + st.x * a.k, y: a.y, k: a.k, yaw: st.yaw, on: "floor" });
     const g = gripOf(AK.P, st, a);
     // piece 5 rides the hand until it is posted inside 20.70; piece 6 sits on the pile, then rides the hand from 21.30
@@ -157,14 +159,22 @@ function draw6(t, x) {
     void floor; void at0;
   } else {
     const tr = t - PBEAT0, arm = RA.arm(LK, c, tr, "pinch", PINCH), { G } = RA.pinchAt(tr, PINCH), G0 = RA.pinchAt(0.9, PINCH).G;
-    const hold = t < 22.20 ? G : G0, drop = sm(seg(t, 22.60, 23.00)) * 420;   // his fingers stay pinched 0.3 s, then the hand drops to the thigh
+    const push = 11 * (1 - sm(seg(t, 21.75, 22.05))), P0 = (p) => [p[0], p[1] + push, p[2]];   // Tom pushes the shard INTO the crack (11 cm -> 0) before the nails close
+    const hold = t < 22.20 ? P0(G) : G0, drop = sm(seg(t, 22.60, 23.00)) * 420;   // his fingers stay pinched 0.3 s, then the hand drops to the thigh
     const gs = scr(c, hold), w0 = scr(c, [hold[0] + 10, hold[1] + 16, hold[2] - 8]), s = gs[2], sc = (CH * s * 0.32) / 280;
     const ang = Math.atan2(gs[0] - w0[0], -(gs[1] - w0[1])) / D2R, gt = gripTarget({ grip: [gs[0], gs[1] + drop], pose: "pinch", scale: sc, ang });
     const dx = Math.sin(ang * D2R), dy = -Math.cos(ang * D2R);
     const sleeve = `<path d="M${f1(gt.x)},${f1(gt.y)}L${f1(gt.x - dx * 1100)},${f1(gt.y - dy * 1100)}" stroke="#17121f" stroke-width="${f1(CH * s * 0.5 + 8)}" stroke-linecap="round"/><path d="M${f1(gt.x)},${f1(gt.y)}L${f1(gt.x - dx * 1100)},${f1(gt.y - dy * 1100)}" stroke="${LK.M.tomTop}" stroke-width="${f1(CH * s * 0.5)}" stroke-linecap="round"/>`;
     const hand = mittHand({ hand: { x: gt.x, y: gt.y }, ang, scale: gt.scale, pose: "pinch", skin: LK.M.tomSkin, owner: "tom.R", holds: t < 22.20 ? "piece" : undefined });
-    const sp = scr(c, G), shard = t < 22.60 || true ? jug({ id: "jq6", state: "pieces", where: "hand", piece: 6, x: sp[0], y: sp[1], rot: 25, k: sp[2], free: "held by the nail" }) : "";
-    body = `${r.back}${r.inside}${arm.back}${r.leaf}${sleeve}${hand}${shard}${arm.front}${r.front}`;
+    const sp = scr(c, t < 22.20 ? P0(G) : G), sj = (id) => jug({ id, state: "pieces", where: "hand", piece: 6, x: sp[0], y: sp[1], rot: 25, k: sp[2], free: "held by the nail" });
+    // the shard shows only on the outside of the door plane; the part past it is seen only through the dark gap (slitMask), behind the leaf
+    const th = RS.GEO.leafAngle(0.15, 0) * D2R, yl = (px) => 83 + (px - 250) * Math.tan(th) + 0.2;
+    const pa = c.project([300, yl(300), -300]), pb = c.project([300, yl(300), 400]), pin = c.project([300, yl(300) + 8, 60]);   // the door plane's screen line; the outside is the side of pin
+    let nx = -(pb.y - pa.y), ny = pb.x - pa.x; const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl; if ((pin.x - pa.x) * nx + (pin.y - pa.y) * ny < 0) { nx = -nx; ny = -ny; }
+    const out = `<clipPath id="shOut"><polygon points="${f1(pa.x)},${f1(pa.y)} ${f1(pb.x)},${f1(pb.y)} ${f1(pb.x + nx * 3000)},${f1(pb.y + ny * 3000)} ${f1(pa.x + nx * 3000)},${f1(pa.y + ny * 3000)}"/></clipPath>`;
+    const gone = t >= 22.35;   // the nails have jerked it 12.5 cm into the cupboard
+    const shard = gone ? "" : `${out}<g clip-path="url(#shOut)">${sj("jq6a")}</g>`, shardIn = gone ? "" : RS.slitMask(c, 0.15, 0).wrap(sj("jq6b"));
+    body = `${r.back}${r.inside}${shardIn}${arm.back}${r.leaf}${sleeve}${hand}${shard}${arm.front}${r.front}`;
   }
   return finish(t, c, `<rect width="${W}" height="${H}" fill="#0c0a0c"/>${body}${lights(c, t, lerp(1, 0.9, seg(t, T6, 23.5)))}`);
 }
