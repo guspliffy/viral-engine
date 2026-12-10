@@ -1,0 +1,111 @@
+// Kuchisake-onna, board slice p1b = shots 4-6 (SHOT-SPEC-P1.md lines 143-196; rules lines 8-78). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
+// Frame order (street, lib header): S.back -> people / creature -> S.mid -> S.front -> S.light -> LK.grade() -> LK.vignette() -> LK.grain(frame).
+// Shot 4: A-GIRL pull F 1500 -> 1100 (KW.PUSH[4]) on the girl (still stand, then the first turn stage), the shot 3 mitten arm held, the strap bag.
+// Shot 5: A-RUN, the bent woman (side view, back carry, yaw 90) until 9.93 then the empty street; the girl runs along the plan path out left; bag bounces.
+// Shot 6: A-TRACK on the girl (C.x = girl x), run in stride, a glance back after the far snip (sound only), bag bounces.
+// Deterministic: no Math.random, no clock; every number from the spec.
+import * as LK from "../../../../tools/svg2d/lib/legend-kuchi-look.mjs";
+import * as KS from "../../../../tools/svg2d/lib/legend-kuchi-street.mjs";
+import * as KW from "../../../../tools/svg2d/lib/legend-kuchi-world.mjs";
+import * as KC from "../../../../tools/svg2d/lib/legend-kuchi-creature.mjs";
+import * as KP from "../../../../tools/svg2d/lib/legend-kuchi-props.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { attachedArm } from "../../../../tools/svg2d/lib/limbs.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const PI = Math.PI;
+
+const girl = preset("girl-school", { owner: "girl", cheek: "right" });   // shot 3 swapped to "right" at 4.55; shots 4-6 keep it
+const her = KC.kuchi();
+const GA = actor(girl, { dir: 1 }), GL = actor(girl, { dir: -1 });
+const G_STAND = GA.stand(2.4), G_TURN = GA.turn(), G_RUN4 = GL.run(4), G_RUN6 = GA.run(6);
+
+let LT = null, BEATS = null, BEATS_T = null;
+const light = (x) => (LT ??= KW.light(x.T));
+const beats = (x) => (BEATS && BEATS_T === x.T ? BEATS : (BEATS_T = x.T, BEATS = KW.shotBeats(x.T, { g6: [2200, 2740] })));
+
+// run a draw with the head log open and return the heads logged
+function probe(fn) { const prev = globalThis.__HEADLOG; globalThis.__HEADLOG = []; fn(); const h = globalThis.__HEADLOG; globalThis.__HEADLOG = prev; return h; }
+const headOf = (heads, owner) => heads.find((h) => h.owner === owner);
+
+// the frame: mood first, set, `people(S)` (svg between S.back and S.mid), light, grade
+function frame(x, t, n, view, spots, people) {
+  resetIds(); LK.resetIds(); KP.resetIds();
+  const th = LK.shotThreat(n, (t - x.t0) / (x.t1 - x.t0)); LK.mood(th);
+  const S = KS.street(null, t, { view, shot: n, threat: th, lights: light(x), spots });
+  return S.back + people(S) + S.mid + S.front + S.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+}
+
+// ------------------------------------------------------------------------------------------------ shot 4
+// the shot 3 arm: root left edge at 0.70, wrist (230, 1250) scale 1.25 at the shot 3 end; here scaled about (540, 960) by the pull F / 1500
+const ARM3 = { x: 230, y: 1250, scale: 1.25 };
+function draw4(t, x) {
+  const u = x.u, view = KW.viewAt(t, beats(x)), f = view.F / 1500;
+  return frame(x, t, 4, view, null, (S) => {
+    const a = S.at.girl1, gk = a.k;
+    // acting: still stand at yaw 0 (breath + blink, tc = t + 2.2); lips part 6.35-6.80 (silent); eyes slide right 6.80; first turn stage 7.45-7.85
+    let pose, yaw = 0;
+    if (t < 7.45) { const s = play(t + 2.2, G_STAND); pose = s.pose; }
+    else { const s = play(0.5 + (t - 7.45) * 1.25, G_TURN); pose = s.pose; yaw = s.yaw; }   // clip time 0.5 = front, 1.0 = the 3/4 stage end (0.4 s of picture time)
+    const talk = t >= 6.35 && t < 6.80, look = 0.7 * smooth((t - 6.80) / 0.1);
+    pose = { ...pose, expr: { state: "fear", look, ...(talk ? { talk: 0.25 } : {}) } };
+    const at = { x: a.x, y: a.y, k: gk, yaw, on: "floor" };
+    const gh = headOf(probe(() => drawLayered(girl, pose, at)), "girl");
+    x.face(gh.head[0], gh.head[1], 60);
+    const p = drawLayered(girl, pose, at);
+    // candy bag on the strap below her chin (shot 3 place: chin + 1.05 hh), the prop k = girl k / 25.5
+    const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 0.52 * gk + 1.05 * gk, gk / 25.5, { state: "strap" }, t);
+    // the mitten arm, held still at the same world place: wrist about (540, 960) scaled by f, hand scaled by f
+    const wx = 540 + (ARM3.x - 540) * f, wy = 960 + (ARM3.y - 960) * f;
+    const arm = attachedArm({ root: { edge: "left", at: 0.70 }, hand: { x: wx, y: wy }, scale: ARM3.scale * f, pose: "open", sleeve: KC.COL.coat, skin: KC.COL.skin, cuff: true, owner: "woman" });
+    return p + bag + arm;
+  });
+}
+
+// ------------------------------------------------------------------------------------------------ shot 5
+const P5 = [[150, 89], [480, 185]], T5RUN = 7.95, T5CUT = 9.95;
+function draw5(t, x) {
+  const view = KW.viewAt(t, beats(x));
+  return frame(x, t, 5, view, null, (S) => {
+    let out = "";
+    // the bent woman: side view of the bend held (u 1), dir 1, back carry, shears closed; gone from 9.95 (one-frame cut-out)
+    if (t < T5CUT) {
+      const a = S.at.she5, s = KC.bend(her, t - 6, { u: 1, carry: "back", dir: 1, open: 0 });
+      out += KC.draw(her, s.pose, { x: a.x, y: a.y, k: a.k, yaw: s.yaw, on: "floor" }, { ...s.st, look: 0 });
+    }
+    // the girl: along the plan path at 245 cm/s, k per frame from the camera; not drawn once off frame left
+    const w = clamp((t - T5RUN) / (9.35 - T5RUN)), px = lerp(P5[0][0], P5[1][0], w), py = lerp(P5[0][1], P5[1][1], w);
+    const q = S.cam.project([px, py, 0]), k = 25.5 * q.s, s = play(t - T5RUN, G_RUN4);
+    if (q.x + 1.3 * k > 0 && q.x - 1.3 * k < 1080) {
+      const at = { x: q.x, y: q.y, k, yaw: s.yaw, on: "floor" };
+      const gh = headOf(probe(() => drawLayered(girl, s.pose, at)), "girl");
+      x.face(gh.head[0], gh.head[1], 40);
+      const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 0.52 * k + 1.05 * k, k / 25.5, { state: "strap", rot: 8 * Math.sin(2 * PI * (t - T5RUN) / 0.733) }, t);
+      out += drawLayered(girl, s.pose, at) + bag;
+    }
+    return out;
+  });
+}
+
+// ------------------------------------------------------------------------------------------------ shot 6
+function draw6(t, x) {
+  const view = KW.viewAt(t, beats(x)), gx = lerp(2200, 2740, clamp((t - x.t0) / (x.t1 - x.t0)));
+  return frame(x, t, 6, view, { girl: [gx, 0] }, (S) => {
+    const a = S.at.girl, k = a.k, s = play(t - x.t0 + 1.6, G_RUN6);
+    // glance back after the far snip: head yaw -40 for 8 f from 11.65 (2 f in, 4 f hold, 2 f out), then ahead
+    const g = smooth((t - 11.65) / (2 / 30)) * (1 - smooth((t - 11.65 - 6 / 30) / (2 / 30)));
+    const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) - 40 * g } };
+    const at = { x: a.x, y: a.y, k, yaw: s.yaw, on: "floor" };
+    const gh = headOf(probe(() => drawLayered(girl, pose, at)), "girl");
+    x.face(gh.head[0], gh.head[1], 60);
+    const bag = KP.prop("candyBag", gh.head[0], gh.head[1] + 0.52 * k + 1.05 * k, k / 25.5, { state: "strap", rot: 8 * Math.sin(2 * PI * (t - T5RUN) / 0.733) }, t);
+    return drawLayered(girl, pose, at) + bag;
+  });
+}
+
+export const shots = [{ shot: 4, draw: draw4 }, { shot: 5, draw: draw5 }, { shot: 6, draw: draw6 }];
