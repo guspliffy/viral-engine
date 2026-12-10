@@ -21,10 +21,10 @@ const AK = actor(KISHI, { dir: 1 }), AKL = actor(KISHI, { dir: -1 }), AG = actor
 const SIT = AG.sit(15.49), GREACH = AG.reach(2.6), KREACH = AK.reach(2.6), KSTAND6 = AKL.stand(1.57), KWALK = AK.walk(2), KSTAND8 = AK.stand(3.53), SSTAND = AS.stand(3.53), GSTAND9 = AG.stand(7.33);
 
 // ---------------------------------------------------------------- helpers
-// SPEC-P1 rules: wrong wind from board time 0.30; breathing part. KW.light wants T keyed 1..30 + END (the board's x.T is a 0-based array): rebuild it.
+// SPEC-P1 rules: wrong wind from board time 0.30; breathing part. x.T is already the KW.SHOT_T form { 1..30, END }.
 const wind = (t, face = 0) => ({ sway: t >= 0.30 ? PI2 * 0.5 * (t - 0.30) : null, swayAmp: 1 + 1.5 * sm((t - 0.30) / 0.7), part: 0.06 + 0.06 * Math.sin(PI2 * 0.5 * (t - 0.30)) + 0.15 * clamp(face, 0, 1) });
 let LT = null;
-const fireAt = (x, t) => { if (!LT) { const TT = Object.fromEntries(x.T.map((v, i) => [i + 1, v])); TT.END = KW.SHOT_T.END; LT = KW.light(TT); } return LT.level("yardFire", t); };
+const fireAt = (x, t) => { if (!LT) LT = KW.light(x.T); return LT.level("yardFire", t); };
 // run fn with __HEADLOG / __HANDLOG captured (and forwarded to whoever else collects them: armcheck, facecheck)
 function capture(fn) {
   const pH = globalThis.__HEADLOG, pN = globalThis.__HANDLOG, H = [], N = [];
