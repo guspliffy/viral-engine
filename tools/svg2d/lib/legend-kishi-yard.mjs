@@ -218,6 +218,12 @@ function ground(t) {
     for (let j = 0; j < nb; j++) { const f = (j - (nb - 1) / 2) / ((nb - 1) / 2), bl = hh * (0.75 + 0.35 * hash(k * 9 + j)); s += `<path d="M${n(q.x + f * hh * 0.08)},${n(q.y)} Q${n(q.x + f * hh * 0.25)},${n(q.y - bl * 0.6)} ${n(q.x + f * hh * 0.55)},${n(q.y - bl)}" fill="none" stroke="${j % 2 ? mix(M.thatch, M.path, 0.4) : mix(M.thatch, M.yardShadow, 0.3)}" stroke-width="${n(Math.max(1.5, 1.3 * q.s))}" stroke-linecap="round"/>`; } }
   for (let i = 0; i < 300; i++) { const x = jit(i * 3 + 1, 1300), y = -500 + 2200 * hash(i * 3 + 2), a = CAM.project(P3(x, y, 0.3)), b = CAM.project(P3(x + 22 + 20 * hash(i), y + jit(i + 4, 6), 0.3)); if (dep(x, y) < 40 || !onScr(a, 60)) continue;
     s += `<path d="M${n(a.x)},${n(a.y)} L${n(b.x)},${n(b.y)}" stroke="${hash(i + 7) > 0.5 ? M.yardT : mix(M.yard, M.path, 0.5)}" stroke-width="${n(clamp(4 * a.s, 1.5, 8))}" stroke-linecap="round" opacity=".4"/>`; }
+  // grit + scratch fill so no 300 x 300 px stretch of ground is bare (close views): one seeded mark per 150 px cell, sized from the row's px per cm
+  { const hy = horizonY(), ch = Math.max(60, CAM.C[2]);
+    for (let cy = 0; cy < H; cy += 150) for (let cx = 0; cx < W; cx += 150) { const i = cx * 3 + cy * 7 + 11, x = cx + 20 + 110 * hash(i), y = cy + 20 + 110 * hash(i + 1); if (y < hy + 40 || y > H * 0.96) continue;
+      const k = (y - hy) / ch, sz = clamp(5 * k, 3, 16); MARKS.push([x, y]);
+      if (hash(i + 2) > 0.4) s += `<ellipse cx="${n(x + sz * 0.3)}" cy="${n(y + sz * 0.3)}" rx="${n(sz * 1.1)}" ry="${n(sz * 0.55)}" fill="${M.yardShadow}" opacity=".5"/><ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(sz)}" ry="${n(sz * 0.6)}" fill="${hash(i + 3) > 0.5 ? mix(M.path, M.stone, 0.4) : mix(M.yard, M.stone, 0.5)}"/><ellipse cx="${n(x - sz * 0.25)}" cy="${n(y - sz * 0.2)}" rx="${n(sz * 0.4)}" ry="${n(sz * 0.2)}" fill="${M.kaolin}" opacity=".3"/>`;
+      else s += `<path d="M${n(x - sz * 2)},${n(y)} q${n(sz * 1.5)},${n(-sz * 0.8)} ${n(sz * 4)},${n(sz * 0.2)} M${n(x - sz * 1.6)},${n(y + sz * 0.9)} q${n(sz * 1.4)},${n(-sz * 0.6)} ${n(sz * 3.4)},${n(sz * 0.1)}" fill="none" stroke="${M.yardT}" stroke-width="${n(Math.max(4, sz * 0.5))}" stroke-linecap="round" opacity=".55"/>`; } }
   return s;
 }
 function flatThings(o) {
@@ -258,7 +264,7 @@ function fence() {
   // gateposts (forked tops): `fence` colour, 3 tone patches, 8-10 bark strokes, light only as a 4 px rim on the fire or moon side; herb bundle on the west post at h 140
   for (const px of GP.posts.x) { const z = dep(px, 998, 90), b = CAM.project(P3(px, 998, 0)), tp = CAM.project(P3(px, 998, GP.posts.h)); if (z < 40) continue; const w = Math.max(6, 12 * b.s);
     add(z + 4, `<path d="${blob(ellp(b.x + 4 * b.s, b.y + 2 * b.s, 20 * b.s, 7 * b.s, px, 10, 0.12))}" fill="${M.yardShadow}" opacity=".45"/>`); MARKS.push([b.x, b.y]);
-    const fq = pj(FIREP[0], FIREP[1], 0), rimS = FL() > 0.2 ? (fq.x > b.x ? 1 : -1) : mSide(), pc = fade(M.fence, z, 0.3), tone = [mix(pc, M.yardShadow, 0.4), pc, mix(pc, M.fenceLit, 0.25)];
+    const fq = pj(FIREP[0], FIREP[1], 0), rimS = FL() > 0.2 ? (fq.x > b.x ? 1 : -1) : mSide(), pc = mix(fade(M.fence, z, 0.3), M.yardShadow, 0.2), tone = [mix(pc, M.yardShadow, 0.45), pc, mix(pc, M.fenceLit, 0.12)];
     const wx = (u, y0) => (b.x + (tp.x - b.x) * y0) + u * w * (1 - 0.16 * y0), wy = (y0) => b.y + (tp.y - b.y) * y0;
     let sv = `<path d="M${n(b.x - w / 2)},${n(b.y)} L${n(tp.x - w * 0.42)},${n(tp.y)} L${n(tp.x + w * 0.42)},${n(tp.y)} L${n(b.x + w / 2)},${n(b.y)}Z" fill="${tone[1]}" stroke="${M.fenceL}" stroke-width="${n(Math.max(1.5, w * 0.08))}"/>`;
     const patch = (u0, u1, y0, y1, col, al) => `<path d="M${n(wx(u0, y0))},${n(wy(y0))} L${n(wx(u1, y0 + 0.04))},${n(wy(y0 + 0.04))} L${n(wx(u1, y1))},${n(wy(y1))} L${n(wx(u0, y1 - 0.03))},${n(wy(y1 - 0.03))}Z" fill="${col}" opacity="${al}"/>`;

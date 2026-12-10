@@ -14,8 +14,9 @@ const browser = await chromium.launch(), pg = await browser.newPage({ viewport: 
 const stats = []; const anchors = {}, cells = [];
 for (const nm of names) for (const th of [0, 0.8]) {
   const [night, fire, fp, bu] = CFG[nm]; LK.resetIds(); LK.mood(th);
-  const S = KY.yard({}, 1.3, { view: nm, night, fire, footprints: fp, beadsU: bu });
+  const S = KY.yard({}, 1.3, { view: nm, night, fire, footprints: fp, beadsU: bu, door: night === 3 ? 0 : 1 });
   if (th === 0) anchors[nm] = S.at;
+  if (th === 0) { const sparse = []; for (let cy = 0; cy < 1920; cy += 300) for (let cx = 0; cx < 1080; cx += 300) { const mid = cy + 150; if (mid < S.hy + 100 || mid > 1920 - 100) continue; const c = S.marks.filter(([x, y]) => x >= cx && x < cx + 300 && y >= cy && y < cy + 300).length; if (c < 3) sparse.push(`${cx},${cy}:${c}`); } if (sparse.length) console.log(`  sparse 300x300 ground cells ${nm}: ${sparse.join(" ")}`); }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${LK.defs()}${S.back}${S.mid}${S.front}${S.light}${LK.grade()}${LK.vignette()}${LK.grain(3)}</svg>`;
   await pg.setContent(`<body style="margin:0;background:#000">${svg}</body>`);
   const png = await pg.screenshot({ type: "png" }), b64 = png.toString("base64");
