@@ -37,7 +37,9 @@ const FIREP = [PL.FIRE_YARD.x, PL.FIRE_YARD.y];
 const pathX = (y) => { const P = PL.PATH; for (let i = 0; i < P.length - 1; i++) if (y <= P[i + 1][1]) return lerp(P[i][0], P[i + 1][0], clamp((y - P[i][1]) / (P[i + 1][1] - P[i][1]))); return P[P.length - 1][0]; };
 
 // ---------------------------------------------------------------- per-call state (module level; yard() sets it, nothing reads a clock)
-let CAM, T0, NIGHT, FIRE, EMB, MH, RIGHT, ITEMS, MISSING, SEED;
+let CAM, T0, NIGHT, FIRE, EMB, MH, RIGHT, ITEMS, MISSING, SEED, VNAME = "";
+const BIG6 = () => ["Y-BEHIND", "Y-GIRL", "Y-GIRL3", "G-OUT"].includes(VNAME);   // views where fence sticks / posts / millet never drop under 6 px
+const mSide = () => (RIGHT[0] * MH[0] + RIGHT[1] * MH[1] > 0 ? 1 : -1);
 const P3 = (x, y, h = 0) => KW.at(x, y, h);
 const pj = (x, y, h = 0) => CAM.project(P3(x, y, h));
 const dep = (x, y, h = 0) => CAM.depth(P3(x, y, h));
@@ -125,18 +127,30 @@ function hills() {
 const BAO = PL.BAOBAB;
 const STALKS = (() => { const out = []; for (let gx = -2000; gx <= 2000; gx += 36) for (let gy = -1200; gy <= 1800; gy += 36) { const i = (gx + 3000) * 17 + (gy + 2000), x = gx + jit(i, 15), y = gy + jit(i + 1, 15), R = Math.hypot(x, y - 350);
   if (R < 790 || R > 1750 || (y > 1000 && Math.abs(x - pathX(y)) < 120) || Math.hypot(x - BAO.x, y - BAO.y) < 330) continue; out.push([x, y, i]); } return out; })();
+function milletOne(x, y, g, h, lean, i, z, b, tp) {     // one broad-leaved plant: stalk >= 6 px, 3-4 leaves 40-60 x 5 cm, panicle 28-36 x 9 cm, 10-14 grain dabs in 2 tones, tip drooping 15 degrees
+  const ms = mSide(), col = fade(mix(M.millet, M.milletT, 0.25 * hash(i + 8)), z), dk = mix(col, M.yardShadow, 0.35), lt = mix(col, M.moonPool, 0.22), s = b.s;
+  const sw = Math.max(6, 4 * s), mx = (b.x + tp.x) / 2; let sv = `<path d="M${n(b.x)},${n(b.y)} Q${n(mx)},${n((b.y + tp.y) / 2)} ${n(tp.x)},${n(tp.y)}" fill="none" stroke="${dk}" stroke-width="${n(sw)}" stroke-linecap="round"/><path d="M${n(b.x + ms * sw * 0.2)},${n(b.y)} Q${n(mx + ms * sw * 0.2)},${n((b.y + tp.y) / 2)} ${n(tp.x + ms * sw * 0.2)},${n(tp.y)}" fill="none" stroke="${lt}" stroke-width="${n(sw * 0.35)}" stroke-linecap="round" opacity=".8"/>`;
+  const nl = 3 + (hash(i + 21) > 0.5 ? 1 : 0);
+  for (let j = 0; j < nl; j++) { const u = 0.22 + 0.17 * j, side = (j + i) % 2 ? 1 : -1, ly = lerp(b.y, tp.y, u), lx = lerp(b.x, tp.x, u), L = (40 + 20 * hash(i + 30 + j)) * s, wd = Math.max(3, 5 * s);
+    sv += `<path d="M${n(lx)},${n(ly)} Q${n(lx + side * L * 0.55)},${n(ly - L * 0.42)} ${n(lx + side * L)},${n(ly + L * 0.12)} Q${n(lx + side * L * 0.5)},${n(ly - L * 0.28 + wd)} ${n(lx)},${n(ly + wd * 0.5)}Z" fill="${j % 2 ? col : lt}" stroke="${dk}" stroke-width="1"/>`; }
+  const pl = (28 + 8 * hash(i + 9)) * s, pw = Math.max(7, 9 * s), dx = Math.sin(dr(15)) * pl, tx = tp.x + dx, ty = tp.y - pl * Math.cos(dr(15)), hc = fade(M.milletHead, z, 0.3), hd = M.milletHeadT;
+  sv += `<path d="M${n(tp.x)},${n(tp.y + pl * 0.08)} Q${n(tp.x - pw * 0.7 + dx * 0.3)},${n(tp.y - pl * 0.5)} ${n(tx)},${n(ty)} Q${n(tp.x + pw * 0.8 + dx * 0.4)},${n(tp.y - pl * 0.45)} ${n(tp.x)},${n(tp.y + pl * 0.08)}Z" fill="${hc}" stroke="${hd}" stroke-width="1"/>`;
+  const ng = 10 + Math.floor(5 * hash(i + 40)); for (let k = 0; k < ng; k++) { const u = (k + 0.5) / ng, ax = tp.x + dx * u * u + (k % 2 ? 1 : -1) * pw * 0.28 * Math.sin(u * 3.1), ay = tp.y - pl * u * 0.92; sv += `<ellipse cx="${n(ax)}" cy="${n(ay)}" rx="${n(Math.max(1.6, pw * 0.16))}" ry="${n(Math.max(1.3, pw * 0.12))}" fill="${k % 2 ? hd : mix(hc, "#fff6d0", 0.35)}"/>`; }
+  return sv;
+}
 function milletStalks() {
   const C = CAM.C, mc = fade(M.millet, 2000), mh = M.milletHead;
   for (const [x, y, i] of STALKS) {
     const z = dep(x, y, 0); if (z < 140 || z > 5200) continue;
     const g = G(x, y), h = 170 + 60 * hash(i + 3), lean = jit(i + 5, 16), b = CAM.project([x, y, g]), tp = CAM.project([x + lean, y, g + h]);
     if (b.x < -80 || b.x > W + 80 || tp.y > H + 40 || b.y < -60) continue;
-    const sw = Math.max(1.6, 2.4 * b.s), col = fade(mix(M.millet, M.millet === mc ? M.milletT : M.millet, 0.2 * hash(i + 8)), z), mx = (b.x + tp.x) / 2 + lean * 0.3 * b.s;
+    if (Math.hypot(x, y - 350) < 885) { add(z, milletOne(x, y, g, h, lean, i, z, b, tp)); continue; }       // the nearest 2 rows: individuals
+    const sw = Math.max(BIG6() ? 3 : 2, 3.4 * b.s), col = fade(mix(M.millet, M.millet === mc ? M.milletT : M.millet, 0.2 * hash(i + 8)), z), mx = (b.x + tp.x) / 2 + lean * 0.3 * b.s;
     let sv = `<path d="M${n(b.x)},${n(b.y)} Q${n(mx)},${n((b.y + tp.y) / 2)} ${n(tp.x)},${n(tp.y)}" fill="none" stroke="${col}" stroke-width="${n(sw)}" stroke-linecap="round"/>`;
     const lb = h * 0.55 * b.s; let lv = "";
     for (let j = 0; j < 2; j++) { const side = j ? 1 : -1, ly = b.y - lb * (0.5 + 0.25 * j), lx = lerp(b.x, tp.x, 0.5 + 0.25 * j); lv += `M${n(lx)},${n(ly)} q${n(side * 38 * b.s)},${n(-lb * 0.1)} ${n(side * 62 * b.s)},${n(lb * 0.12)} q${n(-side * 30 * b.s)},${n(-lb * 0.04)} ${n(-side * 62 * b.s)},${n(-lb * 0.12)}Z `; }
     sv += `<path d="${lv}" fill="${col}"/>`;
-    const pl = (20 + 8 * hash(i + 9)) * b.s, pw = Math.max(2.6, 5.5 * b.s), ang = Math.atan2(tp.x - mx, mx === tp.x ? 1 : (mx - tp.y) * 0 + 40) * 0;
+    const pl = (24 + 10 * hash(i + 9)) * b.s, pw = Math.max(3.4, 7 * b.s), ang = Math.atan2(tp.x - mx, mx === tp.x ? 1 : (mx - tp.y) * 0 + 40) * 0;
     sv += `<path d="M${n(tp.x)},${n(tp.y + pl * 0.1)} q${n(-pw)},${n(-pl * 0.5)} ${n(0)},${n(-pl)} q${n(pw)},${n(pl * 0.5)} ${n(0)},${n(pl)}Z" fill="${fade(mh, z, 0.35)}" opacity="${n(0.92)}"/>`;
     if (pl > 9) sv += `<path d="M${n(tp.x - pw * 0.2)},${n(tp.y)} v${n(-pl * 0.8)}" stroke="${M.milletHeadT}" stroke-width="${n(Math.max(0.8, pw * 0.22))}" opacity=".6"/>`;
     add(z, sv);
@@ -144,11 +158,13 @@ function milletStalks() {
 }
 function milletBand() {            // the painted band: a ring of dense stalk heads at R 1950 round the fence centre, a gap where the path leaves
   let s = ""; const R = 1950, N = 180;
+  { const R2 = 2080, q2 = (a, h) => { const x = R2 * Math.cos(dr(a)), y = 350 + R2 * Math.sin(dr(a)); return [x, y, G(x, y) + h]; };
+    for (let i = 0; i < N; i += 2) { const a0 = i / N * 360, a1 = (i + 2) / N * 360; if (a0 > 78 && a1 < 91) continue; const hh = 300 + 50 * Math.sin(i * 0.23), pp = CAM.poly([q2(a0, 0), q2(a1, 0), q2(a1, hh), q2(a0, hh)], 40); if (pp.length < 3) continue; const z = CAM.depth(q2((a0 + a1) / 2, 100)); s += `<path d="${D(pp)}" fill="${mix(fade(M.millet, z, 0.5), M.yardShadow, 0.35)}" stroke="${mix(fade(M.millet, z, 0.5), M.yardShadow, 0.35)}" stroke-width="1"/>`; } }
   for (let i = 0; i < N; i++) {
     const a0 = i / N * 360, a1 = (i + 1) / N * 360; if (a0 > 80 && a1 < 89) continue;
     const q = (a, h) => { const x = R * Math.cos(dr(a)), y = 350 + R * Math.sin(dr(a)); return [x, y, G(x, y) + h]; };
     const hh = 230 + 40 * Math.sin(i * 0.37) + jit(i + 400, 20), P = [q(a0, 0), q(a1, 0), q(a1, hh), q(a0, hh)], pp = CAM.poly(P, 40); if (pp.length < 3) continue;
-    const z = CAM.depth(q((a0 + a1) / 2, 100)); s += `<path d="${D(pp)}" fill="${fade(M.millet, z, 0.5)}" stroke="${fade(M.millet, z, 0.5)}" stroke-width="1"/>`;
+    const z = CAM.depth(q((a0 + a1) / 2, 100)); s += `<path d="${D(pp)}" fill="${mix(fade(M.millet, z, 0.5), M.moonPool, 0.06)}" stroke="${fade(M.millet, z, 0.5)}" stroke-width="1"/>`;
     const tq = CAM.project(q(a0, hh)); if (z > 100 && tq.x > -40 && tq.x < W + 40 && i % 2 === 0) { const r = Math.max(2.5, 16 * tq.s); s += `<ellipse cx="${n(tq.x)}" cy="${n(tq.y - r * 0.4)}" rx="${n(r * 0.42)}" ry="${n(r)}" fill="${fade(M.milletHead, z, 0.4)}" opacity=".85"/>`; }
   }
   return s;
@@ -202,23 +218,36 @@ function flatThings(o) {
 
 // ---------------------------------------------------------------- the stick fence (circle (0,350) r 650) + the gap + gateposts + herb bundle
 function fence() {
-  const FN = PL.FENCE, GP = PL.GAP, step = 11.5, N = Math.round(2 * Math.PI * FN.r / step);
+  const FN = PL.FENCE, GP = PL.GAP, step = 17, N = Math.round(2 * Math.PI * FN.r / step), minW = BIG6() ? 6 : 3, ms = mSide();
   for (let i = 0; i < N; i++) {
-    const a = i / N * 360, x = FN.cx + FN.r * Math.cos(dr(a)) + jit(i + 5, 2), y = FN.cy + FN.r * Math.sin(dr(a)) + jit(i + 6, 2); if (y > 940 && Math.abs(x) < GP.x1 + 4) continue;
-    const z = dep(x, y, 60); if (z < 60) continue; const g = G(x, y), h = 130 + 35 * hash(i + 9), d = 4 + 3 * hash(i + 11), lx = jit(i + 13, 5), ly = jit(i + 14, 5);
+    const a = i / N * 360, x = FN.cx + FN.r * Math.cos(dr(a)) + jit(i + 5, 3), y = FN.cy + FN.r * Math.sin(dr(a)) + jit(i + 6, 3); if (y > 940 && Math.abs(x) < GP.x1 + 4) continue;
+    const z = dep(x, y, 60); if (z < 60) continue; const g = G(x, y), h = 130 + 35 * hash(i + 9), d = 7 + 4 * hash(i + 11), lx = jit(i + 13, 5), ly = jit(i + 14, 5);
     const b = CAM.project([x, y, g]), tp = CAM.project([x + lx, y + ly, g + h]); if (b.x < -60 || b.x > W + 60 || b.y < -80 || tp.y > H + 40) continue;
-    const w = Math.max(2.2, d * b.s), warmF = warm(x, y, 480), col = mix(fade(M.fence, z, 0.4), M.fenceLit, warmF * 0.75), fork = hash(i + 15) > 0.5;
-    let sv = `<path d="M${n(b.x - w / 2)},${n(b.y)} L${n(tp.x - w * 0.35)},${n(tp.y)} L${n(tp.x + w * 0.35)},${n(tp.y)} L${n(b.x + w / 2)},${n(b.y)}Z" fill="${col}" stroke="${M.fenceL}" stroke-width="1"/>`;
-    sv += `<path d="M${n(b.x + w * 0.22)},${n(b.y)} L${n(tp.x + w * 0.14)},${n(tp.y)}" stroke="${mix(M.fenceLit, M.moonPool, 0.3)}" stroke-width="${n(Math.max(1, w * 0.2))}" opacity=".6"/>`;
-    if (fork) sv += `<path d="M${n(tp.x)},${n(tp.y + 4 * b.s)} l${n(-w * 0.9)},${n(-9 * b.s)} M${n(tp.x)},${n(tp.y + 4 * b.s)} l${n(w * 0.8)},${n(-8 * b.s)}" stroke="${col}" stroke-width="${n(Math.max(1.4, w * 0.45))}" stroke-linecap="round"/>`;
+    const w = Math.max(minW, d * b.s), warmF = warm(x, y, 480), col = mix(fade(M.fence, z, 0.4), M.fenceLit, warmF * 0.45), sh = mix(col, M.yardShadow, 0.45), hi = mix(col, M.moonPool, 0.4 + 0.3 * warmF), fork = hash(i + 15) > 0.5;
+    const tw = w * 0.75, x0 = b.x - w / 2, x1 = b.x + w / 2, t0 = tp.x - tw / 2, t1 = tp.x + tw / 2, xm = (b.x + tp.x) / 2, tm = (x0 + x1) / 2;
+    let sv = `<path d="M${n(x0)},${n(b.y)} L${n(t0)},${n(tp.y)} L${n(t1)},${n(tp.y)} L${n(x1)},${n(b.y)}Z" fill="${col}" stroke="${M.fenceL}" stroke-width="1" stroke-linejoin="round"/>`;
+    // shade side = the side away from the moon (a lit-side strip stays at the moon edge)
+    const sx0 = ms > 0 ? x0 : b.x, sx1 = ms > 0 ? b.x : x1, st0 = ms > 0 ? t0 : tp.x, st1 = ms > 0 ? tp.x : t1;
+    sv += `<path d="M${n(sx0)},${n(b.y)} L${n(st0)},${n(tp.y)} L${n(st1)},${n(tp.y)} L${n(sx1)},${n(b.y)}Z" fill="${sh}" opacity=".75"/>`;
+    sv += `<path d="M${n(b.x + ms * w * 0.3)},${n(b.y)} L${n(tp.x + ms * tw * 0.3)},${n(tp.y)}" stroke="${hi}" stroke-width="${n(Math.max(1.5, w * 0.2))}" opacity=".85"/>`;
+    if (fork) sv += `<path d="M${n(tp.x)},${n(tp.y + 5 * b.s)} l${n(-w * 0.9)},${n(-11 * b.s)} M${n(tp.x)},${n(tp.y + 5 * b.s)} l${n(w * 0.8)},${n(-10 * b.s)}" stroke="${col}" stroke-width="${n(Math.max(2.4, w * 0.5))}" stroke-linecap="round"/>`;
+    if (i % 3 === 0) for (const th of FN.ties) { const q = CAM.project([x, y, g + th]), e = Math.max(w * 0.9, 4 * b.s), v = Math.max(3, 4 * b.s); sv += `<path d="M${n(q.x - e)},${n(q.y - v)} L${n(q.x + e)},${n(q.y + v)} M${n(q.x + e)},${n(q.y - v)} L${n(q.x - e)},${n(q.y + v)}" stroke="${M.woodT}" stroke-width="${n(Math.max(1.6, 1.6 * b.s))}" stroke-linecap="round"/>`; }
     add(z, sv, { fence: 1 });
   }
-  // the 2 bark ties (h 45, h 110) as continuous bands
+  // the 2 lashing rails (h 45, h 110), 5 cm thick, continuous bands
   for (const th of FN.ties) for (let a0 = 0; a0 < 360; a0 += 6) { const pts = []; let zz = 1e9; for (let j = 0; j <= 4; j++) { const a = a0 + j * 1.5, x = FN.r * Math.cos(dr(a)), y = FN.cy + FN.r * Math.sin(dr(a)); if (y > 940 && Math.abs(x) < GP.x1 + 4) { pts.length = 0; break; } const q = CAM.project(P3(x, y, th)); zz = Math.min(zz, q.z); pts.push(q); }
-    if (pts.length < 5 || zz < 80 || !onScr(pts[2], 60)) continue; add(zz, `<path d="M${pts.map((p) => `${n(p.x)},${n(p.y)}`).join(" L")}" fill="none" stroke="${M.woodT}" stroke-width="${n(clamp(3.2 * pts[2].s, 2, 9))}" stroke-linecap="round" opacity=".85"/>`); }
-  // gateposts (forked tops) + the herb bundle tied to the west post at h 140
-  for (const px of GP.posts.x) { const z = dep(px, 998, 90), b = CAM.project(P3(px, 998, 0)), tp = CAM.project(P3(px, 998, GP.posts.h)); if (z < 40) continue; const w = Math.max(3, 12 * b.s);
-    let sv = `<path d="M${n(b.x - w / 2)},${n(b.y)} L${n(tp.x - w * 0.42)},${n(tp.y)} L${n(tp.x + w * 0.42)},${n(tp.y)} L${n(b.x + w / 2)},${n(b.y)}Z" fill="${M.fenceLit}" stroke="${M.fenceL}" stroke-width="${n(Math.max(1.5, w * 0.08))}"/><path d="M${n(tp.x)},${n(tp.y + 6 * b.s)} l${n(-w * 0.8)},${n(-22 * b.s)} M${n(tp.x)},${n(tp.y + 6 * b.s)} l${n(w * 0.7)},${n(-20 * b.s)}" stroke="${M.fenceLit}" stroke-width="${n(Math.max(2, w * 0.4))}" stroke-linecap="round"/>`;
+    if (pts.length < 5 || zz < 80 || !onScr(pts[2], 60)) continue; const rw = clamp(5 * pts[2].s, 3, 12), pd = `M${pts.map((p) => `${n(p.x)},${n(p.y)}`).join(" L")}`;
+    add(zz, `<path d="${pd}" fill="none" stroke="${M.woodT}" stroke-width="${n(rw)}" stroke-linecap="round" opacity=".92"/><path d="${pd}" fill="none" stroke="${mix(M.woodT, M.moonPool, 0.3)}" stroke-width="${n(Math.max(1, rw * 0.25))}" transform="translate(0,${n(-rw * 0.25)})" opacity=".6"/>`); }
+  // gateposts (forked tops): `fence` colour, 3 tone patches, 8-10 bark strokes, light only as a 4 px rim on the fire or moon side; herb bundle on the west post at h 140
+  for (const px of GP.posts.x) { const z = dep(px, 998, 90), b = CAM.project(P3(px, 998, 0)), tp = CAM.project(P3(px, 998, GP.posts.h)); if (z < 40) continue; const w = Math.max(6, 12 * b.s);
+    const fq = pj(FIREP[0], FIREP[1], 0), rimS = FL() > 0.2 ? (fq.x > b.x ? 1 : -1) : mSide(), pc = fade(M.fence, z, 0.3), tone = [mix(pc, M.yardShadow, 0.4), pc, mix(pc, M.fenceLit, 0.25)];
+    const wx = (u, y0) => (b.x + (tp.x - b.x) * y0) + u * w * (1 - 0.16 * y0), wy = (y0) => b.y + (tp.y - b.y) * y0;
+    let sv = `<path d="M${n(b.x - w / 2)},${n(b.y)} L${n(tp.x - w * 0.42)},${n(tp.y)} L${n(tp.x + w * 0.42)},${n(tp.y)} L${n(b.x + w / 2)},${n(b.y)}Z" fill="${tone[1]}" stroke="${M.fenceL}" stroke-width="${n(Math.max(1.5, w * 0.08))}"/>`;
+    const patch = (u0, u1, y0, y1, col, al) => `<path d="M${n(wx(u0, y0))},${n(wy(y0))} L${n(wx(u1, y0 + 0.04))},${n(wy(y0 + 0.04))} L${n(wx(u1, y1))},${n(wy(y1))} L${n(wx(u0, y1 - 0.03))},${n(wy(y1 - 0.03))}Z" fill="${col}" opacity="${al}"/>`;
+    sv += patch(-0.5, -0.12, 0, 0.92, tone[0], 0.7) + patch(0.12, 0.5, 0.08, 1, tone[2], 0.6) + patch(-0.15, 0.2, 0.38, 0.66, tone[0], 0.5);
+    for (let k = 0; k < 9; k++) { const u = jit(px + k * 5, 0.38), y0 = 0.05 + 0.85 * hash(px + k * 7), y1 = Math.min(0.98, y0 + 0.12 + 0.2 * hash(px + k)); sv += `<path d="M${n(wx(u, y0))},${n(wy(y0))} L${n(wx(u + jit(px + k, 0.06), y1))},${n(wy(y1))}" stroke="${M.fenceL}" stroke-width="${n(Math.max(1, w * 0.07))}" opacity=".7" stroke-linecap="round"/>`; }
+    sv += `<path d="M${n(wx(rimS * 0.5, 0))},${n(b.y)} L${n(wx(rimS * 0.5, 1) )},${n(tp.y)}" stroke="${mix(M.fenceLit, FL() > 0.2 ? M.firePool : M.moonPool, 0.3)}" stroke-width="4" opacity=".8" transform="translate(${n(-rimS * 2)},0)"/>`;
+    sv += `<path d="M${n(tp.x)},${n(tp.y + 6 * b.s)} l${n(-w * 0.8)},${n(-22 * b.s)} M${n(tp.x)},${n(tp.y + 6 * b.s)} l${n(w * 0.7)},${n(-20 * b.s)}" stroke="${pc}" stroke-width="${n(Math.max(3, w * 0.4))}" stroke-linecap="round"/>`;
     if (px < 0) { const hq = CAM.project(P3(px, 998, GP.herbs.h)); for (let j = 0; j < 6; j++) sv += `<path d="M${n(hq.x)},${n(hq.y)} q${n((j - 2.5) * 5 * b.s)},${n(-12 * b.s)} ${n((j - 2.5) * 9 * b.s)},${n(-32 * b.s)}" stroke="${j % 2 ? M.leaf : M.baobab}" stroke-width="${n(Math.max(1.6, 3 * b.s))}" fill="none" stroke-linecap="round"/>`; sv += `<rect x="${n(hq.x - w * 0.6)}" y="${n(hq.y - 2 * b.s)}" width="${n(w * 1.2)}" height="${n(Math.max(2, 4 * b.s))}" fill="${M.ochre}"/>`; }
     add(z, sv, { near: z < 120 }); }
 }
@@ -332,7 +361,7 @@ function anchors() {
 // ---------------------------------------------------------------- yard(c, t, o)
 export function yard(c, t = 0, o = {}) {
   const view = typeof o.view === "string" ? KW.view(o.view) : o.view; if (!view) throw new Error("yard: o.view required");
-  CAM = KW.camera(view); T0 = t; NIGHT = o.night ?? 1; SEED = o.seed ?? 1; ITEMS = []; MISSING = [];
+  CAM = KW.camera(view); T0 = t; VNAME = typeof o.view === "string" ? o.view : (view.name ?? ""); NIGHT = o.night ?? 1; SEED = o.seed ?? 1; ITEMS = []; MISSING = [];
   FIRE = o.fire ?? (NIGHT === 3 ? 0 : 1); EMB = o.embers ?? (NIGHT === 3 ? 0.25 : 0);
   if (o.threat != null) LK.mood(o.threat);
   const md = KW.moonDir(NIGHT), hl = Math.hypot(md[0], md[1]); MH = [md[0] / hl, md[1] / hl]; const th = dr(view.yaw); RIGHT = [-Math.sin(th), Math.cos(th)];
