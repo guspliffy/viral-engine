@@ -21,3 +21,8 @@
 - Call order: S.back, paperShadow(pts, { S }) (ends with S.paper), people, S.front, gapSliver({ S }), S.light.
 - Pendant sprite origin = the ceiling fixing (h 262). Luminance comes from shade() ambient: AMB .03 warm, +.42 x glow.
 - H-DOOR: the step hides the girl's ankles. Open: H-GIRL / H-GAP stay bright (paper fills frame); blue H-WIDE/PHONE/GRAN 2-5 pts dark.
+## K6 box + lane (ecc7b2a, 10b4715)
+- Cull every sprite / anchor with depth < 60 (project() clamps z to 1; huge coords = 2 MB SVG).
+- Box far half in `mid`, near half in `glass`; o.press puts one pane (W in P-GLASS) in glass for the face press.
+- Lane moonlight = ground pools r 300/190/100 every 520 cm. o.noStreet / o.noShadow for debugging.
+- P-CLOSE camera is inside the box: phone + tube behind are culled. Open: K5 lamp-cone wedges heavy in C-KNEEL / P-OUT.
