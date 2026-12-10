@@ -10,6 +10,7 @@
 //   view    a VIEWS name of legend-kuchi-world.mjs ("A-SIDE", ... "A-SHADOW", also P-*/C-* where road A shows) or a view object { C, yaw, pitch, F, cx, cy } (KW.viewAt(t, beats)).
 //   threat  if given: LK.mood(threat) is called here; if absent o.shot sets it from LK.SHOT_TH; if neither, the mood the board set stays.   shot (1..34) also picks the default afterglow (1 shots 1-7, .5 shots 8-16, else 0).
 //   lights  { L1, L2, L3, L4 (0..1), afterglow (0..1), moon (0..1) } or a KW.light() timeline (read with .level(name, t)). Defaults: all lamps 1, afterglow as above, moon .5.
+//   dip     { t, dur, depth }: a short lamp dip in 1x seconds on the street's t (all lamps; sin^2 bump, darkest at t + dur / 2; e.g. { t: 9.15, dur: 0.25, depth: 0.85 }). Without it every lamp is max(0.4, light level): the L1 blink never goes fully off (KW.lampLevel).
 //   poles   { L1: x, L2: x, L3: x, L4: x } plan x (cm) of a lamp pole + head + pool (default 0 / 2500 / 5000 / 7400): STAGING of the frame-0 pair, e.g. street(c, t, { view: "A-SIDE", poles: { L1: 112 } }) puts L1's pole at px ~985 (A-SIDE C.x -40, y -240: px = 540 + 2.92 (x + 40)).
 //   backdrop  default true for A-SIDE: one lit house (3 lit windows), eave with tile caps, camellia shrub (5 blooms) at the right third, darker wall without vertical joints. Views with pitch <= -25 get wires, clouds, moon, L3 pole + head, eave + lit window in screen space; A-MASK / A-RUN wires + clouds.
 //   split   a depth in cm: props nearer than this go to S.mid (drawn AFTER the people).   seed  changes the hand-cut marks (1).   moonEl  moon elevation (KW.MOON.el0).
@@ -62,7 +63,9 @@ const S_MIN = -4300, S_MAX = 8300;
 
 // ---------------------------------------------------------------- per-call state
 let BACKDROP = false, CAM, ITEMS, MISSING, SEED, VN, T0, LV, TH, SPLIT, GROUND = "", BASEY = 0, LASTCAM = null;
-const lvl = (k, d) => (LV == null ? d : typeof LV.level === "function" ? LV.level(k, T0) : (LV[k] ?? d));
+const lvl0 = (k, d) => (LV == null ? d : typeof LV.level === "function" ? LV.level(k, T0) : (LV[k] ?? d));
+let DIP = null;   // o.dip { t, dur, depth } (1x seconds, FIX-1 A3.1): a short lamp dip; every lamp L1..L4 reads ONE curve (KW.lampLevel: floor 0.4) for bulb + cone + pool
+const lvl = (k, d) => (/^L[1-4]$/.test(k) ? KW.lampLevel(lvl0(k, d), T0, DIP) : lvl0(k, d));
 const add = (z, svg, o = {}) => { if (svg) ITEMS.push({ z, svg, ...o }); };
 const dep = (P) => CAM.depth(P);
 const pj = (x, y, h = 0) => CAM.project([x, y, h]);
@@ -485,7 +488,7 @@ function anchorsOf(o) {
 // ---------------------------------------------------------------- street(c, t, o)
 export function street(c, t = 0, o = {}) {
   const view = typeof o.view === "string" ? KW.view(o.view) : o.view; if (!view) throw new Error("street: o.view required");
-  CAM = KW.camera(view); LASTCAM = CAM; T0 = t; ITEMS = []; MISSING = []; SEED = o.seed ?? 1; VN = typeof o.view === "string" ? o.view : (view.name ?? ""); SPLIT = o.split; LV = o.lights ?? null; VIEWMOON = o.moonEl ?? KW.MOON.el0;
+  CAM = KW.camera(view); LASTCAM = CAM; T0 = t; ITEMS = []; MISSING = []; SEED = o.seed ?? 1; VN = typeof o.view === "string" ? o.view : (view.name ?? ""); SPLIT = o.split; LV = o.lights ?? null; DIP = o.dip ?? null; VIEWMOON = o.moonEl ?? KW.MOON.el0;
   const th = o.threat ?? (o.shot ? LK.SHOT_TH[o.shot] : undefined); if (th != null) LK.mood(th); TH = LK.threat();
   if (o.lights == null) { const ag = o.shot ? (o.shot <= 7 ? 1 : o.shot <= 16 ? 0.5 : 0) : (TH <= 0.45 ? 1 : 0.5); LV = { afterglow: ag, moon: 0.5 }; }
   else if (typeof o.lights.level !== "function" && o.lights.afterglow == null) LV = { ...o.lights, afterglow: o.shot ? (o.shot <= 7 ? 1 : o.shot <= 16 ? 0.5 : 0) : 1 };

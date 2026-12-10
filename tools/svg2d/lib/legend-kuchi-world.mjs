@@ -20,6 +20,7 @@
 //   KW.FPS = 30, KW.light(T = SHOT_T, o = {}) a lightTimeline (section 2 "Timeline"): afterglow (1 shots 1-7, .5 shots 8-16, 0 from 17), L1 (blink on .6 frames 0-2, off 3-6, on 7-9, off 10-11, then 1 from frame 12 = .4 s,
 //                      frames counted from T[1]; sample at t = T[1] + f / 30 and it is exact), L2 L3 L4 L5 = 1, tube (box tube 1 shots 17-24), pendant (1 shot 19 and 25-28; off in shot 29 on the cord pull:
 //                      1 for 4 f from o.pull = T[29] + 0, then 6 f filament fade to 0), moon (.5 -> .9 at shot 17).  KW.LIGHT = light(SHOT_T).  L.level(name, t) -> 0..1.
+//   KW.lampLevel(base, t, dip) / KW.LAMP_FLOOR (0.4): the ONE intensity curve of a street lamp (bulb, cone, pool): floor 0.4 under the blink, plus dip { t, dur, depth } (1x s, sin^2 bump, darkest at t + dur/2).
 //   KW.MOON            { az 100, el0 14, el1 22 } (az 0 east, 90 south). KW.moonEl(t, T) = el lerped over the video.   KW.moonDir(el).
 //   KW.moonAt(cam, el = 14) -> { x, y, R, visible } screen centre + disc radius R = clamp(110 * F / 1100, 100, 150); visible = in front of the camera and on frame (+- 200 px).
 //   KW.ANCHORS         3D points (cm): plan points (lampL1..5, box*, home*, door*, gap, pendant, phone) + the people anchors of section 3 (girl1, she1, mask1, face3 ...); see below.
@@ -152,6 +153,15 @@ export function light(T = SHOT_T, o = {}) {
   });
 }
 export const LIGHT = light();
+// ONE shared lamp intensity for bulb + cone + ground pool of a street lamp (FIX-1 A3.1, 10 Dec 2026): the timeline level (the L1 blink) never takes a lamp below LAMP_FLOOR 0.4 of full,
+// and an optional dip { t, dur, depth } (1x seconds, deterministic) multiplies it by 1 - depth * sin^2(pi * (tt - t) / dur) over [t, t + dur] (darkest at t + dur / 2; the dip may go below the floor).
+// lampLevel(base, tt, dip) -> 0..1. legend-kuchi-street.mjs calls it for L1..L4 through street(c, t, { lights, dip }); a slice passes the dip as street(c, t, { ..., dip: { t: 9.15, dur: 0.25, depth: 0.85 } }).
+export const LAMP_FLOOR = 0.4;
+export function lampLevel(base = 1, tt = 0, dip = null) {
+  let v = Math.max(LAMP_FLOOR, clamp(base));
+  if (dip && tt >= dip.t && tt <= dip.t + dip.dur) v *= 1 - (dip.depth ?? 0.85) * Math.pow(Math.sin(Math.PI * (tt - dip.t) / (dip.dur || 1)), 2);
+  return v;
+}
 export const MOON = { az: 100, el0: 14, el1: 22 };
 export const moonEl = (t, T = SHOT_T) => lerp(MOON.el0, MOON.el1, clamp((t - T[1]) / (T.END - T[1])));
 export function moonDir(el = MOON.el0) { const a = MOON.az * Math.PI / 180, e = el * Math.PI / 180; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; }
