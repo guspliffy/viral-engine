@@ -1,6 +1,6 @@
-// Kishi slice p3b = shots 23-26 (SHOT-SPEC-P3.md + SPEC-DECISIONS.md, 10 Dec 2026): the jaws take her wrap tail, the girls run in, grandma slams the bar, the calm beat.
-// Built from the director's spec only: every view, key, time and size below is typed from SHOT-SPEC-P3.md. Deviations are marked DEV.
-//   23 Y-RUN side view, bite at u 1.95 + 4 f punch-in   24 Y-DOOR, the wrap tears at u 0.35, she goes in, door shuts   25 R-DOOR, the bar slam   26 R-DOOR calm beat
+// Kishi slice p3b = shots 23-26 (FIX-1.md section p3b, 10 Dec 2026): the chase. He follows walking backwards, hyena face leading (KC yaw 180); the jaws tear the girl wrap tail away at "caught"; grandma bars the door; the calm beat.
+// Camera of 23/24: at the house looking out over the yard (world +y), the girls run at it. 25/26 R-DOOR from inside. Kept from the draft: planX run-travel cancel, the bar swing, the wrap prop calls.
+//   23 Y-RUN pushed in, jaws snap at u 1.1 / 1.9   24 close, the jaws take the wrap at word L25 "caught"   25 R-DOOR, the bar slam   26 R-DOOR calm beat
 import * as LK from "../../../../tools/svg2d/lib/legend-kishi-look.mjs";
 import * as KW from "../../../../tools/svg2d/lib/legend-kishi-world.mjs";
 import * as KY from "../../../../tools/svg2d/lib/legend-kishi-yard.mjs";
@@ -44,89 +44,60 @@ function planX(person, pose, at) {
 const exprL = (pose, look) => ({ ...(pose.expr && typeof pose.expr === "object" ? pose.expr : { state: pose.expr ?? "calm" }), look });
 const at3 = (cam, px, py, h = 0) => { const q = cam.project(KW.at(px, py, h)); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
 
-// ---------------------------------------------------------------- yard frame (shots 23, 24)
+// ---------------------------------------------------------------- yard frame (shots 23, 24): a camera at the house looking out over the yard (+y), the girls run toward it
 function yardFrame(t, th, yardOpts, scene, sh = [0, 0]) {
   resetIds(); LK.resetIds(); LK.mood(th);
   const S = KY.yard(null, t, { night: 3, fire: 0, embers: 0.25, beadsU: 1, ...yardOpts });
   return wrapG(S.back + scene(S) + S.mid + S.front + S.light, sh) + LK.grade() + LK.vignette() + LK.grain(23);
 }
+const CAMY = { C: [0, 250, 120], yaw: 90, pitch: 2 };               // FIX-1 p3b: toward the camera / the house
+const FACE = 0, BACKV = 180;                                         // stock yaw: 0 = front to camera, 180 = back to camera (hyena face to camera, FIX-1)
+const GJ = 0.4, SNAP = [1.1, 1.9];                                   // S23 jaw 0.4 -> 1 -> 0.4 at 76.2 and 77.0 (u 1.1, 1.9)
+const jaw23 = (u) => GJ + (1 - GJ) * Math.max(0, ...SNAP.map((s) => 1 - Math.abs(u - s) / 0.2));
 
-// ---------------------------------------------------------------- shot 23  75.10-77.50: the girls run past him, the jaws catch her wrap
-const TB = 1.95;                                                   // T_bite, local (77.05 - 75.10)
-const A23 = { k: actor(KISHI), g: actor(GIRL, { dir: -1 }), s: actor(SIS, { dir: -1 }) };
-// DEV: A.run(steps 2) is a 0.8 s "out" leg and then turns round; the girl needs the legs for 2.25 s here and 1.6 s more in shot 24, so steps 12 (out leg 4.8 s)
-const RUN_STEPS = 12;
-const C23g = [A23.g.stand(0.15), A23.g.run(RUN_STEPS)], C23s = A23.s.run(RUN_STEPS), C23k = A23.k.stand(2.6);
-const Wsis = (u) => [lerp(38, 20, clamp(u / 1.9)), lerp(520, 250, clamp(u / 1.9))];
-const Wgirl = (u) => [-25, lerp(520, 300, clamp((u - 0.15) / 2.25))];
-
+// ---------------------------------------------------------------- shot 23  75.10-77.50: the girls run at the camera, he follows walking backwards, the jaws snapping
+const A23 = { k: actor(KISHI), g: actor(GIRL, { dir: 1 }), s: actor(SIS, { dir: 1 }) };
+const RUN_STEPS = 12;                                              // DEV: the run clip's out leg is steps x 0.4 s; the girls need the legs for 2.4 s + shot 24
+const C23g = A23.g.run(RUN_STEPS), C23s = A23.s.run(RUN_STEPS), C23k = A23.k.stand(2.6);
+const depth = (d) => 250 + d;                                      // world y of a point d cm in front of the camera
 function s23(t, x) {
-  const u = x.u, F = 1300 + 100 * ease((u - TB) / (4 * FR)), view = KW.view("Y-RUN", { F });
+  const u = x.u, view = KW.view("Y-RUN", { ...CAMY, F: 1300 }), w = clamp(u / 2.4);
   return yardFrame(t, 1.0, { view }, (S) => {
-    const cam = S.cam, ak = at3(cam, 0, 380), ps = Wsis(u), pg = Wgirl(u), as = at3(cam, ps[0], ps[1]), ag = at3(cam, pg[0], pg[1]);
-    const rk = play(u, C23k), rs = play(u, C23s), rg = play(u, ...C23g);
-    const bitten = u >= TB;
-    // caption probes: faces of the three (all y 750-940)
-    x.face(ak.x, ak.y - 4.9 * ak.k, 0.5 * ak.k); x.face(ag.x, ag.y - 5.6 * ag.k, 0.5 * ag.k); x.face(as.x, as.y - 4.2 * as.k, 0.5 * as.k);
-    const psx = { ...rs.pose, expr: exprL(rs.pose, 0) }, sis = drawStock(SIS, psx, { x: planX(SIS, psx, { x: as.x, y: as.y, k: as.k, yaw: -90, on: "floor" }), y: as.y, k: as.k, yaw: -90, on: "floor" });
-    const jaw = u < 1.2 ? 1 : 0;
-    const st = { face: 3, laugh: u < 1.2 ? 1 : 0, jaw: u < TB ? 1 : lerp(1, 0.25, clamp((u - TB) / (3 * FR))), part: 1, rim: true, t: u, look: -0.6 * seg(u, 1.2, 1.5) };
-    const hd = withHeads(() => KC.draw(KISHI, rk.pose, { x: ak.x, y: ak.y, k: ak.k, yaw: 90, on: "floor" }, st));
-    const hl = hd.mine.find((q) => String(q.owner).startsWith("kishi")) ?? hd.mine[0];
-    const pgx = { ...rg.pose, wrap: bitten ? "gone" : "on", expr: exprL(rg.pose, 0) }, gx = planX(GIRL, pgx, { x: ag.x, y: ag.y, k: ag.k, yaw: -90, on: "floor" });
-    const gl = withLegs(() => drawStock(GIRL, pgx, { x: gx, y: ag.y, k: ag.k, yaw: -90, on: "floor" }));
-    const gp = gl.mine.find((q) => q.owner.startsWith("girl"))?.pelvis ?? [ag.x, ag.y - 2.05 * ag.k];
-    let wrap = "";
-    if (bitten) {   // pin = his jaw point = head centre + (-0.45 hh, +0.35 hh) at yaw +90
-      const hc = hl ? hl.head : [ak.x, ak.y - 4.9 * ak.k], hh = hl?.headH ?? ak.k;
-      wrap = PR.prop("wrap", gp[0], gp[1], ag.k / HH, { state: "caught", pin: [hc[0] - 0.45 * hh, hc[1] + 0.35 * hh], seed: 311 }, t);
-    }
-    return sis + hd.svg + gl.svg + wrap;
+    const cam = S.cam, ak = at3(cam, 6, depth(lerp(620, 477, w))), ag = at3(cam, lerp(-50, -62, w), depth(lerp(480, 360, w))), as = at3(cam, lerp(62, 85, w), depth(lerp(540, 410, w)));
+    const rk = play(u, C23k), rs = play(u, C23s), rg = play(u, C23g);
+    x.face(ak.x, ak.y - 5.0 * ak.k, 0.5 * ak.k); x.face(ag.x, ag.y - 5.6 * ag.k, 0.5 * ag.k); x.face(as.x, as.y - 4.2 * as.k, 0.5 * as.k);
+    const ps = { ...rs.pose, expr: { ...(typeof rs.pose.expr === "object" ? rs.pose.expr : { state: rs.pose.expr ?? "calm" }), state: "fear" } };
+    const pg = { ...rg.pose, wrap: "on", expr: { ...(typeof rg.pose.expr === "object" ? rg.pose.expr : { state: rg.pose.expr ?? "calm" }), state: "fear" } };
+    const kd = KC.draw(KISHI, rk.pose, { x: ak.x, y: ak.y, k: ak.k, yaw: BACKV, on: "floor" }, { face: 3, jaw: jaw23(u), part: 1, rim: true, t: u, look: 0.3 * Math.sin(u * 5) });
+    const sis = drawStock(SIS, ps, { x: planX(SIS, ps, { x: as.x, y: as.y, k: as.k, yaw: FACE, on: "floor" }), y: as.y, k: as.k, yaw: FACE, on: "floor" });
+    const girl = drawStock(GIRL, pg, { x: planX(GIRL, pg, { x: ag.x, y: ag.y, k: ag.k, yaw: FACE, on: "floor" }), y: ag.y, k: ag.k, yaw: FACE, on: "floor" });
+    return kd + sis + girl;
   });
 }
 
-// ---------------------------------------------------------------- shot 24  77.50-80.26: it tears; she runs through the open door; the door shuts
-const TR = 0.35, RIP = 0.4;                                        // rip key u, rip length
-const C24g = [A23.g.stand(0.15), A23.g.run(RUN_STEPS)];
-const A24 = { k: actor(KISHI), g: actor(GIRL, { dir: -1 }) }, C24k = A24.k.stand(2.9), C24stand = A24.g.stand(2.0);
-const view24 = (u) => KW.view("Y-DOOR", { cy: 1110, F: lerp(2300, 2500, ease(u / 2.76)) });
-const Wgirl24 = (u) => (u < 1.6 ? [lerp(-25, 0, u / 1.6), lerp(330, 232, u / 1.6)] : [0, lerp(232, 200, clamp((u - 1.6) / 0.4))]);
-const yaw24 = (u) => lerp(-90, -180, ease(u / 1.2));
-const PIN24 = [0, 700];
-
-// the girl at shot-24 time u: pose, screen foot + k, pelvis (the knot); camera from the view of that u
-function girl24(u, cam, expr = true) {
-  const w = Wgirl24(u), a = at3(cam, w[0], w[1]), r = u < 1.6 ? play(u + 2.25, ...C24g) : play(u - 1.6, C24stand);
-  return { w, a, r };
-}
+// ---------------------------------------------------------------- shot 24  77.50-80.26: close; she runs past, the jaws bite at "caught", the cloth hangs from the jaws
+const A24 = { k: actor(KISHI), g: actor(GIRL, { dir: 1 }) }, C24k = A24.k.stand(2.9), C24g = A24.g.run(RUN_STEPS);
+const KX = 600, KY0 = 1100, KK = 520;                              // Kishi's head at (KX, KY0), head height 520 px (spec: >= 500)
+const GX = (u) => lerp(-160, 1300, ease(u / 2.0)), GK = 300;       // she crosses screen left to right
 function s24(t, x) {
-  const u = x.u, view = view24(u), door = u < 2.1 ? 1 : 1 - ease((u - 2.1) / 0.5);
-  return yardFrame(t, 0.9, { view, door }, (S) => {
-    const cam = S.cam, ak = at3(cam, 0, 380), { w, a, r } = girl24(u, cam), ripped = u >= TR;
-    // Kishi: off frame left, yaw 0, the bite jaw 0.25, hair parted
-    const kd = KC.draw(KISHI, play(u, C24k).pose, { x: ak.x, y: ak.y, k: ak.k, yaw: 0, on: "floor" }, { face: 3, jaw: 0.25, part: 1, rim: true, t: u });
-    x.face(a.x, a.y - 5.6 * a.k, 0.5 * a.k);
-    const pgx = { ...r.pose, wrap: ripped ? "torn" : "gone", expr: exprL(r.pose, 0) }, gx = planX(GIRL, pgx, { x: a.x, y: a.y, k: a.k, yaw: yaw24(u), on: "floor" });
-    const gl = withLegs(() => drawStock(GIRL, pgx, { x: gx, y: a.y, k: a.k, yaw: yaw24(u), on: "floor" }));
-    let girl = gl.svg;
-    if (w[1] < 235) {   // inside the doorway: clip to the projected door opening (x +-36, h 0-165 at y 230)
-      const q = [[-36, 0], [36, 0], [36, 165], [-36, 165]].map(([dx, h]) => cam.project(KW.at(dx, 230, h))), id = "kz24gd";
-      girl = `<clipPath id="${id}"><path d="M${q.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${girl}</g>`;
-    }
-    const pelvisNow = gl.mine.find((q) => q.owner.startsWith("girl"))?.pelvis ?? [a.x, a.y - 2.05 * a.k];
+  const u = x.u, view = KW.view("Y-RUN", { ...CAMY, F: lerp(1300, 1400, u / 2.76) }), tw = x.word("L25", "caught") - x.t0, up = u - tw;
+  return yardFrame(t, 0.9, { view }, () => {
+    const r = play(u + 2.4, C24g), gy = 1000 + 0 * u;
+    x.face(GX(u), gy - 1.0 * GK, 0.5 * GK);
+    const st = { face: 3, jaw: up < 0 ? lerp(0.4, 1, ease(1 - Math.abs(up + 0.25) / 0.25)) : lerp(1, 0.2, ease(up / 0.1)), part: 0.5, rim: true, t: u, look: 0 };
+    const hd = withHeads(() => KC.draw(KISHI, play(u, C24k).pose, { x: KX, y: KY0 + 4.9 * KK, k: KK, yaw: BACKV, on: "floor" }, st));
+    const hl = hd.mine.find((q) => String(q.owner).startsWith("kishi")) ?? hd.mine[0];
+    const hc = hl ? hl.head : [KX, KY0], hh = hl?.headH ?? KK, jawPt = [hc[0], hc[1] + 0.4 * hh];
+    const torn = up >= 0;
+    const pg = { ...r.pose, wrap: torn ? "torn" : "on", expr: { ...(typeof r.pose.expr === "object" ? r.pose.expr : { state: r.pose.expr ?? "calm" }), state: "fear" } };
+    const at = { x: GX(u), y: gy + 5.6 * GK, k: GK, yaw: 90, on: "floor" };
+    const gl = withLegs(() => drawStock(GIRL, pg, { ...at, x: planX(GIRL, pg, at) }));
     let wrap = "";
-    if (!ripped) wrap = PR.prop("wrap", pelvisNow[0], pelvisNow[1], a.k / HH, { state: "caught", pin: PIN24, seed: 311 }, t);
-    else {
-      // the rip frame: where she was at u = TR (knot, foot); the girl's part is world-locked (scaled with F about the view centre), the pinned part hangs from the screen pin
-      const vR = view24(TR), camR = KW.camera(vR), g0 = girl24(TR, camR);
-      const p0 = { ...g0.r.pose, wrap: "torn" }, x0 = planX(GIRL, p0, { x: g0.a.x, y: g0.a.y, k: g0.a.k, yaw: yaw24(TR), on: "floor" });
-      const kn = withLegs(() => drawStock(GIRL, p0, { x: x0, y: g0.a.y, k: g0.a.k, yaw: yaw24(TR), on: "floor" })).mine.find((q) => q.owner.startsWith("girl"));
-      const knot = kn?.pelvis ?? [g0.a.x, g0.a.y - 2.05 * g0.a.k], e = clamp((u - TR) / RIP), kk = g0.a.k / HH;
-      const lock = view.F / vR.F, cx = 540, cy = 1110;
-      wrap = `<g transform="translate(${cx} ${cy}) scale(${lock.toFixed(4)}) translate(${-cx} ${-cy})">` + PR.prop("wrap", knot[0], knot[1], kk, { state: "torn", u: e, pin: PIN24, only: "girl", floor: g0.a.y - 4 * kk, seed: 311 }, t) + "</g>"
-        + PR.prop("wrap", knot[0], knot[1], kk, { state: "torn", u: e, pin: PIN24, only: "pin", seed: 311 }, t);
+    if (torn) {
+      const gp = gl.mine.find((q) => q.owner.startsWith("girl"))?.pelvis ?? [at.x, at.y - 2.05 * at.k];
+      wrap = up < 4 * FR ? PR.prop("wrap", gp[0], gp[1], GK / HH, { state: "caught", pin: jawPt, seed: 311 }, t) : PR.prop("wrap", jawPt[0], jawPt[1], KK / HH * 0.55, { state: "caught", hang: true, len: 40, seed: 311 }, t);
     }
-    return kd + girl + wrap;
+    return hd.svg + gl.svg + wrap;
   });
 }
 
@@ -138,36 +109,37 @@ function roomFrame(t, th, ro, people, over, sh = [0, 0]) {
   return wrapG(S.back + (over?.back?.(S) ?? "") + people(S) + S.mid + S.front + S.light, sh) + LK.grade() + LK.vignette() + LK.grain(25);
 }
 const rp = (cam, px, py, h = 0) => { const q = cam.project([px, py, h]); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
-const POS = { girl: [25, 174, 20], gran: [0, 176, 0], sis: [-25, 172, -20] };
+const POS25 = { gran: [-58, 180, 90], girl: [46, 190, 0], sis: [70, 180, 0] };       // S25: grandma at screen left in profile toward the door, the girls at screen right, facing camera
+const POS26 = { gran: [0, 178, 0], girl: [-40, 182, 0], sis: [42, 182, 0] };         // S26: grandma between the girls, all facing camera
 const A25 = { g: actor(GIRL, { dir: 1 }), n: actor(GRAN, { dir: 1 }), s: actor(SIS, { dir: 1 }) };
 const T_SLAM = 1.6;                                               // local: the reach clip's max hand distance from the shoulder (probe: plateau 1.0-1.6 s, max at 1.6 s)
 const C25n = [A25.n.reach(2.6), A25.n.stand(2.0)], C25g = A25.g.stand(2.7), C25s = A25.s.stand(2.7);
+const fear = (pose, look = 0) => ({ ...pose, expr: { ...(typeof pose.expr === "object" ? pose.expr : { state: pose.expr ?? "calm" }), state: "fear", look } });
 
-function threeBacks(S, rg, rn, rs, lookG, x, lookN = 0, lookS = 0) {
-  const cam = S.cam, g = rp(cam, POS.girl[0], POS.girl[1]), n = rp(cam, POS.gran[0], POS.gran[1]), s = rp(cam, POS.sis[0], POS.sis[1]);
+function people3(S, P, rg, rn, rs, x, o = {}) {
+  const cam = S.cam, g = rp(cam, P.girl[0], P.girl[1]), n = rp(cam, P.gran[0], P.gran[1]), s = rp(cam, P.sis[0], P.sis[1]);
   x.face(g.x, g.y - 5.5 * g.k, 0.5 * g.k); x.face(n.x, n.y - 5.0 * n.k, 0.5 * n.k); x.face(s.x, s.y - 4.2 * s.k, 0.5 * s.k);
-  const dr = (P, pose, a, yaw, look) => drawStock(P, { ...pose, expr: exprL(pose, look) }, { x: a.x, y: a.y, k: a.k, yaw, on: "floor" });
-  return dr(GIRL, rg.pose, g, POS.girl[2], lookG) + dr(SIS, rs.pose, s, POS.sis[2], lookS) + dr(GRAN, rn.pose, n, POS.gran[2], lookN);
+  const dr = (Pp, pose, a, yaw) => drawStock(Pp, pose, { x: a.x, y: a.y, k: a.k, yaw, on: "floor" });
+  return dr(GRAN, { ...rn.pose, expr: exprL(rn.pose, o.lookN ?? 0) }, n, o.yawN ?? P.gran[2]) + dr(SIS, fear(rs.pose, o.lookS ?? 0), s, P.sis[2]) + dr(GIRL, fear(rg.pose, o.lookG ?? 0), g, P.girl[2]);
 }
 
-// ---------------------------------------------------------------- shot 25  80.26-82.84: grandma slams the bar
+// ---------------------------------------------------------------- shot 25  80.26-82.84: grandma slams the bar (from inside, the door and the bar clear)
 function s25(t, x) {
-  const u = x.u, up = u - T_SLAM, view = KW.view("R-DOOR", { F: u < T_SLAM + 0.4 ? 1300 : lerp(1300, 1450, ease((u - T_SLAM - 0.4) / (2.59 - T_SLAM - 0.4))) });
-  const lookG = 0.6 * seg(u, 0.3, 0.45) * (1 - seg(u, 1.0, 1.1));
+  const u = x.u, up = u - T_SLAM, view = KW.view("R-DOOR", { F: u < T_SLAM + 0.4 ? 1000 : lerp(1000, 1060, ease((u - T_SLAM - 0.4) / (2.59 - T_SLAM - 0.4))) });
   const slamU = clamp(up / (4 * FR)), mid = up >= 0 && up < 4 * FR;          // the bar's 4 frame swing: own prop between lean and across
   const bar = up < 0 ? "lean" : "across";
-  const people = (S) => threeBacks(S, play(u, C25g), play(u, ...C25n), play(u, C25s), lookG, x);
+  const people = (S) => people3(S, POS25, play(u, C25g), play(u, ...C25n), play(u, C25s), x, { lookG: 0.5 * seg(u, 0.3, 0.45) * (1 - seg(u, 1.0, 1.1)) });
   const over = { back: (S) => { if (!mid) return ""; const a = S.cam.project([-68, 179, 58]), b = S.cam.project([0, DOORY - 6, 95]), w = ease(slamU);
     return PR.prop("bar", lerp(a.x, b.x, w), lerp(a.y, b.y, w), lerp(a.s, b.s, w), { rot: lerp(78, 0, w) }, t); } };
   return roomFrame(t, 0.9, { view, bar: mid ? false : bar }, people, over, shake(up, 0.5));
 }
 
-// ---------------------------------------------------------------- shot 26  82.84-84.84: the calm beat (no shake, no new action)
+// ---------------------------------------------------------------- shot 26  82.84-84.84: the calm beat: slow push in, grandma turns to camera between the girls (no caption, no new action)
 const A26 = { g: actor(GIRL, { dir: 1 }), n: actor(GRAN, { dir: 1 }), s: actor(SIS, { dir: 1 }) };
 const C26 = { g: A26.g.stand(2.4), n: A26.n.stand(2.4), s: A26.s.stand(2.4) };
 function s26(t, x) {
-  const u = x.u, view = KW.view("R-DOOR", { F: lerp(1600, 1700, ease(u / 2.0)) });
-  return roomFrame(t, 0.6, { view, bar: "across" }, (S) => threeBacks(S, play(u, C26.g), play(u, C26.n), play(u, C26.s), 0.6, x));
+  const u = x.u, view = KW.view("R-DOOR", { F: lerp(1000, 1200, ease(u / 2.0)) });
+  return roomFrame(t, 0.6, { view, bar: "across" }, (S) => people3(S, POS26, play(u, C26.g), play(u, C26.n), play(u, C26.s), x, { yawN: lerp(90, 0, seg(u, 0.1, 0.8)), lookG: 0.2, lookS: -0.2 }));
 }
 
 export const shots = [{ shot: 23, draw: s23 }, { shot: 24, draw: s24 }, { shot: 25, draw: s25 }, { shot: 26, draw: s26 }];
