@@ -62,7 +62,7 @@ function fitRoot(P, p, cap, ankleOf) {
 // a polyline [[z, y, pitch], ...] corner-cut twice (Chaikin), sampled by arc length with a smooth ease
 function pathAt(pts, u) {
   let q = pts;
-  for (let r = 0; r < 2; r++) { const o = [q[0]]; for (let i = 0; i < q.length - 1; i++) { o.push(q[i].map((v, j) => 0.75 * v + 0.25 * q[i + 1][j]), q[i].map((v, j) => 0.25 * v + 0.75 * q[i + 1][j])); } o.push(q.at(-1)); q = o; }
+  for (let r = 0; r < 1; r++) { const o = [q[0]]; for (let i = 0; i < q.length - 1; i++) { o.push(q[i].map((v, j) => 0.75 * v + 0.25 * q[i + 1][j]), q[i].map((v, j) => 0.25 * v + 0.75 * q[i + 1][j])); } o.push(q.at(-1)); q = o; }
   const seg = q.slice(1).map((b, i) => Math.hypot(b[0] - q[i][0], b[1] - q[i][1])), L = seg.reduce((a, b) => a + b, 0) || 1;
   let s = (0.4 * ease(u) + 0.6 * u) * L, i = 0;   // gentler than a smoothstep: the peak speed of the swing foot drops by a sixth (legcheck LEG_POP)
   while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
@@ -87,11 +87,11 @@ export function stairs(A, o = {}) {
     const hA = h(j0), hB = h(j1), zA = c(j0), zB = c(j1), i = Math.min(j0, j1) + 1;
     let pts;
     if (up) {
-      const y1 = (j1 - j0 === 2 ? h(i) : hA) + m + 0.04, zt = zn(j1) - 0.28 * F - 0.04;   // the toe stops 4 hundredths short of the landing tread's nosing while it climbs
-      pts = [[zA, hA, 0], [zA + 0.02, y1, 8], [Math.min(zt, zB - 0.1), hB + m + 0.04, 8], [zB - 0.01, hB + m + 0.04, 8], [zB, hB, 0]];
+      const y1 = (j1 - j0 === 2 ? h(i) : hA) + m + 0.13, zt = zn(j1) - 0.28 * F - 0.1;   // the toe stops 4 hundredths short of the landing tread's nosing while it climbs
+      pts = [[zA, hA, 0], [zA, y1 - 0.12, 8], [zA, y1, 8], [Math.min(zt, zB - 0.1), hB + m + 0.13, 8], [zB - 0.12, hB + m + 0.13, 8], [zB, hB + m + 0.13, 8], [zB, hB, 0]];
     } else {
-      const y1 = hA + m + 0.04, zh = zn(j0 + 1) + 0.72 * F + 0.04;   // the heel stays over its own tread until it is past the lip
-      pts = [[zA, hA, 0], [zA + 0.02, y1, 6], [Math.max(zh, zA + 0.3), y1, 14], [zB - 0.02, hB + 0.95, 35], [zB, hB, 0]];
+      const y1 = hA + m + 0.14, zh = zn(j0 + 1) + 0.72 * F + 0.16;   // the heel stays over its own tread until it is past the lip
+      pts = [[zA, hA, 0], [zA, y1, 6], [Math.max(zh, zA + 0.3) - 0.12, y1, 10], [Math.max(zh, zA + 0.3), y1, 14], [zB - 0.02, hB + 1.2, 35], [zB, hB, 0]];
     }
     return pathAt(pts, a);
   };
@@ -107,7 +107,7 @@ export function stairs(A, o = {}) {
       if (closing) {   // the foot left on tread N-1 steps beside the other one
         const rear = (N - 1) % 2 === par ? "up" : "stay";   // the foot that swung last stays on N
         if (rear === "stay") tr = { ball: [sd * g, h(N), c(N) + (S === lead ? 0.0 : 0.06)], pitch: 0, planted: true, on: N };
-        else { const q = swing(N - 1, N, s); tr = { ball: [sd * g, q[1], q[0] + 0.06 * ease(s)], pitch: q[2], planted: s <= 0.04 || s >= 0.96, on: s < 0.5 ? N - 1 : N }; if (s >= 0.96) tr.ball[1] = h(N); }
+        else { const q = swing(N - 1, N, s); tr = { ball: [sd * g, q[1], q[0] + 0.06 * ease(clamp((s - 0.5) / 0.5))], pitch: q[2], planted: s <= 0.04 || s >= 0.96, on: s < 0.5 ? N - 1 : N }; if (s >= 0.96) tr.ball[1] = h(N); }
       } else if (i % 2 === par) {
         const j0 = Math.max(i - 1, 0), j1 = i + 1, q = swing(j0, j1 === 1 ? 1 : j1, clamp((s - 0.04) / 0.92));
         tr = { ball: [sd * g, q[1], q[0]], pitch: q[2], planted: s <= 0.04 || s >= 0.96, on: s < 0.5 ? j0 : j1 };
@@ -173,18 +173,24 @@ export function logStairFeet(person, pose, at, Y, clip) {
     logFoot({ owner: `${person.owner}.${S}`, at: [b[0], b[1]], planted: f.planted !== false && J["ball" + S][1] <= clip.info.h(jn) + 0.02, on: id });
   }
 }
-// the nosing check: the lowest sole point (heel, ball, toe) of a swinging foot while it crosses a nosing, in cm over that nosing line
+// the nosing check: a sole point (heel, ball, toe) of a swinging foot that CROSSES a nosing's z (between two 60 Hz samples), in cm over that
+// nosing's upper tread. A point that only sits near a riser is not a crossing (the toe stops 0.04 hh short of the riser while it climbs).
 export function nosingClear(A, clip, step = 1 / 60) {
-  const { zn, h, steps, sg, cm } = clip.info, P = A.P; let worst = Infinity, at = null;
-  for (let t = 0; t <= clip.dur; t += step) {
-    const pose = clip.at(t).pose, Jn = solve(pose, P).J;
-    for (const S of ["L", "R"]) {
-      const f = pose.feet[S]; if (f.planted !== false) continue;
+  const { zn, h, steps, cm } = clip.info, P = A.P; let worst = Infinity, at = null, prev = null;
+  for (let t = 0; t <= clip.dur + 1e-9; t += step) {
+    const pose = clip.at(t).pose, Jn = solve(pose, P).J, cur = {};
+    for (const S of ["L", "R"]) for (const key of ["heel", "ball", "toe"]) cur[S + key] = Jn[key + S];
+    if (prev) for (const S of ["L", "R"]) {
+      if (pose.feet[S].planted !== false) continue;
       for (const key of ["heel", "ball", "toe"]) {
-        const pt = Jn[key + S], z = pt[2];
-        for (let j = 1; j <= steps + 1; j++) { const lipZ = zn(j), hi = Math.max(h(j - 1), h(j)); if (Math.abs(z - lipZ) < 0.05 && pt[1] < hi + 2.5) { const cl = (pt[1] - hi) * cm; if (cl < worst) { worst = cl; at = { t: +t.toFixed(2), foot: S + key, nosing: j }; } } }
+        const a = prev[S + key], b = cur[S + key];
+        for (let j = 1; j <= steps; j++) {   // the top tread is the last nosing (the surface after it is the landing)
+          const lip = zn(j), hi = Math.max(h(j - 1), h(j));
+          if ((a[2] - lip) * (b[2] - lip) <= 0 && a[2] !== b[2]) { const u = (lip - a[2]) / (b[2] - a[2]), y = a[1] + (b[1] - a[1]) * u, cl = (y - hi) * cm; if (cl < worst) { worst = cl; at = { t: +t.toFixed(2), foot: S + key, nosing: j }; } }
+        }
       }
     }
+    prev = cur;
   }
   return { min: worst, at };
 }
