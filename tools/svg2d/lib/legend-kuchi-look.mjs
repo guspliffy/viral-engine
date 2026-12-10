@@ -33,11 +33,11 @@ const TONE = "#1a1040";
 const GRADE = { cold: "#b6d8f0", warm: "#ff7a1a", warmAmt: 0.2 };
 // [key, relief, calm, threat]  or [key, relief, calm, half (th .5), threat]
 const TABLE = [
-  ["sky0", "#3a2060", "#24205a", "#061430"], ["sky1", "#8a3a7a", "#4a3a8a", "#0e3050"], ["sky2", "#ffa860", "#d07a7a", "#2a6a78"],
-  ["roof", "#5a4a7a", "#34306a", "#0e2a44"], ["plaster", "#e8b890", "#b89ab0", "#3a6070"], ["board", "#6a3a4a", "#3e2a50", "#0e2236"],
-  ["block", "#c89a8a", "#8a7a9a", "#2a4a5a"], ["road", "#6a4a6a", "#3e3a62", "#142a40"], ["roadLit", "#f0b070", "#d89a6a", "#a88a6a"],
-  ["pole", "#b8a0a0", "#8a849a", "#3a5a66"], ["tree", "#4a3a5a", "#2a2a5a", "#0a2a36"], ["red", "#e04a3a", "#b83a4a", "#6a2a4a"],
-  ["glass", "#a8c8e0", "#8aa0c8", "#4a7a8a"], ["pink", "#ff9ab8", "#f08aa8", "#c07a98"], ["candy", "#ffb030", "#f0a030", "#c08040"],
+  ["sky0", "#3a2060", "#24205a", "#14123f"], ["sky1", "#8a3a7a", "#4a3a8a", "#221c5e"], ["sky2", "#ffa860", "#d07a7a", "#40307e"],
+  ["roof", "#5a4a7a", "#34306a", "#1e2260"], ["plaster", "#e8b890", "#5a4f92", "#46428a"], ["board", "#6a3a4a", "#3e2a50", "#1a1746"],
+  ["block", "#c89a8a", "#4a4486", "#37336f"], ["road", "#6a4a6a", "#3e3a62", "#231f55"], ["roadLit", "#f0b070", "#d89a6a", "#d09654"],
+  ["pole", "#b8a0a0", "#8a849a", "#4a4580"], ["tree", "#4a3a5a", "#2a2a5a", "#12283f"], ["red", "#e04a3a", "#b83a4a", "#a02c48"],
+  ["glass", "#a8c8e0", "#8aa0c8", "#4f8a9c"], ["pink", "#ff9ab8", "#f08aa8", "#e0789f"], ["candy", "#ffb030", "#f0a030", "#e09a2e"],
   ["iwall", "#ffcf8a", "#f0a860", "#9a6a8a", "#2a3a78"], ["wood", "#c8783a", "#a05a3a", "#5a3a5a", "#1a2a50"], ["tataki", "#9a7a6a", "#7a6a6a", "#3a4a6a", "#142440"],
   ["paper", "#fff0d0", "#f4dcb0", "#8a8ab0"],
 ];
