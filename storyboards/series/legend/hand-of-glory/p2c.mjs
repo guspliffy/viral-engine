@@ -42,7 +42,7 @@ const fireAt = (t) => lerp(0.85, 0.45, E((t - 48.50) / 0.4));
 
 // ------------------------------------------------------------------------------------------------ shot 17
 const KH = 520;   // girl home k (screen k = 520 * 2.12 = 1102: R14 eye ECU)
-const CAM17Y = 540 - 42;   // director note: the stock girl sits ~90 px higher than the spec assumed: scene 90 screen px lower (z 2.12 -> 42 home px)
+const CAM17Y = 540 - 103;   // spec y 540 lowered 103 home px (= ~222 screen px at z 2.12-2.2): director note (stock girl sits ~90 px higher than the spec assumed) + measured so the eye row lands y 1560-1610 (spec CHECK), mouth below 1940
 function draw17(t, x) {
   const th = moodFor("17").th;
   LK.mood(th);
@@ -73,7 +73,7 @@ function draw17bA(t) {
 const GK = 207, DOOR_X0 = 232, MIT = [DOOR_X0 + 30];
 function draw17bB(t, x) {
   LK.mood(moodFor("17b").th); resetIds(); stockReset();
-  const C = { z: 1.0 }, open = 1 - E((t - 48.25) / 0.2);
+  const C = { z: 1.0, x: 540, y: 960 }, open = 1 - E((t - 48.25) / 0.2);
   // thief outside, inside the moor plate (clipped by the opening): stand, yaw 180, feet (540, 1690), k 170
   const ts = play(t - 47.40, T_STAND), tAt = { ...place(HOME, [540, 1690], 1, 170), yaw: 180, on: "floor" };
   const tSvg = () => drawStock(thief, { ...ts.pose, expr: { state: "calm" } }, tAt);
