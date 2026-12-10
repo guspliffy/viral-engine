@@ -5,7 +5,7 @@
 //   then in ONE <svg> with LK.defs():  back -> people -> front -> light (screen) -> LK.grade() -> LK.vignette() -> LK.grain(seed)
 // EXPORTS
 //   M            colours after the last mood(); same object always. Every set / prop / person colour comes from here, no hex elsewhere.
-//   mood(th)     th -1 (warm relief) .. 0 calm .. 1 (cold threat), clamped; returns M; also sets PAL.kishi (sky gradient for defs()).
+//   mood(th)     (own implementation: the shared makeLook mood clamps negatives to 0, see below) th -1 (warm relief) .. 0 calm .. 1 (cold threat), clamped; returns M; also sets PAL.kishi (sky gradient for defs()).
 //   threat()     the threat of the last mood().
 //   STATE        default threat per light state (mood(LK.STATE.FIRE1)):
 //                  FIRE1 .15  MOON1 .6  HEARTH 0  MOON3 .4  DOOR .8  CRACK .8
@@ -29,7 +29,11 @@
 //   plus the folklore BASE_SRC keys (skin, hair, cloth1.., hide, eye ...) so stock people and the creature need no new words.
 // iwall / iwallLit / iwallS / roofIn / rafter / floorIn have 4 stops [relief, calm, half (th .5), threat].
 // Deterministic: hash seeds only; no Math.random, no clock.
-import { makeLook, BASE_SRC, INK, W, H, n, lerp, clamp, hash, mix } from "./folklore/look.mjs";
+import { makeLook, BASE_SRC, INK, W, H, n, lerp, hash, mix, stops, blend } from "./folklore/look.mjs";
+import { PAL } from "./legend.mjs";
+// legend.mjs clamp is clamp(u) = 0..1 only; makeLook's mood() calls clamp(threat, -1, 1), so in the shared makeLook a RELIEF (negative) threat is clamped to 0 (found by this swatch).
+// So this file runs its own mood / threat / grade on the same stops()/blend() and uses makeLook only for the stateless painterly marks + defs.
+const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 
 const TONE = "#1a1040";
 // [key, relief, calm, threat]  or [key, relief, calm, half, threat]
@@ -90,7 +94,21 @@ const L = makeLook({
   grade: { cold: "#b6d8f0", coldAmt: 1, warm: "#ff7a1a", warmAmt: 0.2 }, vig: 0.15,
 });
 
-export const M = L.M, mood = L.mood, threat = L.threat, STATE = L.STATE, defs = L.defs, grade = L.grade, vignette = L.vignette, grain = L.grain, keys = L.keys;
+const MOODS = {}; for (const k in src) MOODS[k] = stops(src[k]);
+export const M = {}; let TH = 0;
+export function mood(th = 0) {
+  TH = clamp(th, -1, 1);
+  for (const k in MOODS) M[k] = blend(MOODS[k], TH);
+  PAL.kishi = { sky: [M.sky0, M.sky1, M.sky2, mix(M.sky2, M.skyHaze, 0.6), M.skyHaze], fog: M.hillFar, fogC: M.skyHaze, hills: [M.hill, M.hillFar], pag: [M.hill, M.hillFar], moon: false, stars: false };
+  return M;
+}
+mood(0);
+export const threat = () => TH, STATE = L.STATE, defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
+export function grade() {
+  if (TH > 0.02) return `<rect width="${W}" height="${H}" fill="${mix("#ffffff", "#b6d8f0", Math.min(1, TH))}" style="mix-blend-mode:multiply"/>`;
+  if (TH < -0.02) return `<rect width="${W}" height="${H}" fill="#ff7a1a" opacity="${n(-TH * 0.2)}" style="mix-blend-mode:screen"/>`;
+  return "";
+}
 export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
 export { INK, W, H, n, lerp, clamp, hash, mix };
 
@@ -102,7 +120,7 @@ export const uid = (p = "") => `kz${p}${UID++}`;
 export const shotThreat = (num, u = 0) => { const s = SHOT[num]; return s.th1 == null ? s.th : lerp(s.th, s.th1, clamp(u)); };
 
 // painted-light opacities at the current threat (relief -1 / calm 0 / threat 1; linear between)
-const tri = (a, b, c) => () => { const t = L.threat(); return t < 0 ? lerp(b, a, -t) : lerp(b, c, t); };
+const tri = (a, b, c) => () => { const t = TH; return t < 0 ? lerp(b, a, -t) : lerp(b, c, t); };
 export const alpha = {
   fire: tri(0.10, 0.13, 0.18), moon: tri(0.06, 0.06, 0.09),
   halo: () => [tri(0.05, 0.04, 0.035)(), tri(0.05, 0.04, 0.035)() * 0.8, tri(0.05, 0.04, 0.035)() * 0.6],
