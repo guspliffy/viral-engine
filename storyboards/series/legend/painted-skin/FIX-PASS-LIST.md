@@ -36,3 +36,11 @@
 - p3b shot 37: the madman's arm wraps behind Chen's head to reach her mouth from her far side. Put him beside her on screen
   right, his arm in front of his own body reaching to just below her chin from the right; nothing crosses her head.
 - p3b shot 39: Chen and Wang are tiny in a wide room; bring the camera in (Chen's head >= 160 px) so the crying and the choke read.
+- p2d shot 28 (I10, image-ladder beat): the Taoist hides the demon. Use the PSKIN_ALT staging as the base and go further: camera
+  closer, the Taoist at the left third (sword arm visible), the crone / slide-off / demon dropping to all fours in the centre-right,
+  demon >= 700 px long on all fours, the skin pile and the falling brush readable; nothing overlaps her face.
+- p2d shot 29: the screen silhouettes are small and the smoke reads as green lettuce heaps. Silhouettes big on the screen (her
+  lunge ~ 50 % frame height); smoke = flat layered green-grey rolling shapes spreading over the floor (PS.smokeBurst, no leafy
+  clumps), 9 shapes per DESIGN.
+- p2d shot 30: the smoke stream is a thin green line from off frame; the cloud must be in frame left of the gourd and visibly
+  shrink into it (stream 0.5 -> 0.06 wide), gourd jumps 3 times.
