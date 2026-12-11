@@ -1,12 +1,12 @@
 # Pre-Sol check: out/legend-jersey-devil/final/final-1x.mp4
 
-190 findings (scalecheck 0, framecheck 1, armcheck 12, headcheck 33, handcheck 41, legcheck 16, contactcheck 14, cutcheck 13, motioncheck 59, soundcheck 0, openingcheck 1). Fix each, or add "intended: <why>" to its line; the intended ones go into the Sol prompt as known.
+189 findings (scalecheck 0, framecheck 0, armcheck 12, headcheck 33, handcheck 41, legcheck 16, contactcheck 14, cutcheck 13, motioncheck 59, soundcheck 0, openingcheck 1). Fix each, or add "intended: <why>" to its line; the intended ones go into the Sol prompt as known.
 
 ## LOOK FIRST: the 10 biggest pose jumps inside shots
 
 Burst sheets: /home/user/viral-engine/storyboards/series/legend/jersey-devil/look-first/item-FIX<n>.jpg. Each is a real in-between to add, a planned cut (mark the motioncheck line "intended"), or fine.
 
-1. 4.23-4.27 s  shot S02  diff 33.94 + HEAD NECK_POP
+1. 4.23-4.27 s  shot S02  diff 33.95 + HEAD NECK_POP
 2. 17.27-17.30 s  shot S07  diff 32.67 + HEAD NECK_POP
 3. 22.43-22.47 s  shot S08  diff 32.17
 4. 23.23-23.50 s  shot S08  diff 32.08
@@ -23,11 +23,10 @@ Burst sheets: /home/user/viral-engine/storyboards/series/legend/jersey-devil/loo
 scalecheck: 0 scale() call(s) rounded to 0.1 in 2 file(s)
 ```
 
-## framecheck (exit 1)
+## framecheck (exit 0)
 
 ```
-30.60-33.90  FAIL FACE_EDGE     f1 face up to 96% outside the frame  [shot S10]
-framecheck storyboards/series/legend/jersey-devil/board.mjs: 823 samples, 1 FAIL, 0 WARN -> FAIL
+framecheck storyboards/series/legend/jersey-devil/board.mjs: 823 samples, 0 FAIL, 0 WARN -> PASS
 ```
 
 ## armcheck (exit 0)
@@ -202,9 +201,9 @@ cutcheck: 13 findings at 6 of 28 cuts (0 time jumps skipped)
 
 ```
 0.03-0.17 s  WARN SNAP  shot S01  diff 6.73 = 12.5 x 0.54 (median before)
-2.53-2.67 s  WARN SNAP  shot S02  diff 7.98 = 21.0 x 0.38 (median before)
-4.23-4.27 s  WARN SNAP  shot S02  diff 33.94 = 167.2 x 0.20 (median before)
-5.63-5.83 s  WARN SNAP  shot S02  diff 5.48 = 11.7 x 0.47 (median before)
+2.53-2.67 s  WARN SNAP  shot S02  diff 7.98 = 20.9 x 0.38 (median before)
+4.23-4.27 s  WARN SNAP  shot S02  diff 33.95 = 170.9 x 0.20 (median before)
+5.63-5.83 s  WARN SNAP  shot S02  diff 5.48 = 11.5 x 0.48 (median before)
 6.73-6.77 s  WARN SNAP  shot S03  diff 0.94 = 4.3 x 0.22 (median before)
 7.67-7.70 s  WARN SNAP  shot S04  diff 5.09 = 4.2 x 1.22 (median before)
 8.17-8.20 s  WARN SNAP  shot S04  diff 48.73 = 4.2 x 11.63 (median before)
@@ -219,7 +218,7 @@ cutcheck: 13 findings at 6 of 28 cuts (0 time jumps skipped)
 25.03-25.07 s  WARN CUT_POP  shot cut@25.13  2 frames before the cut at 25.13 s: diff 4.94 = 4.0 x
 25.10-25.13 s  WARN SNAP  shot S08  diff 9.36 = 8.3 x 1.13 (median before)
 28.17-28.40 s  WARN SNAP  shot S09  diff 44.82 = 97.7 x 0.46 (median before)
-30.60-33.90 s  WARN DEAD_HOLD  shot S10  3.3 s with every diff < 0.4 (max 0.37)
+30.60-33.90 s  WARN DEAD_HOLD  shot S10  3.3 s with every diff < 0.4 (max 0.38)
 35.10-35.20 s  WARN SNAP  shot S11  diff 11.18 = 38.8 x 0.29 (median before)
 35.27-35.33 s  WARN SNAP  shot S11  diff 8.10 = 22.1 x 0.37 (median before)
 35.30-35.33 s  WARN CUT_POP  shot cut@35.3  1 frame after the cut at 35.3 s: diff 3.61 = 15.2 x
@@ -231,7 +230,7 @@ cutcheck: 13 findings at 6 of 28 cuts (0 time jumps skipped)
 37.60-37.73 s  WARN SNAP  shot S12  diff 7.32 = 26.7 x 0.27 (median before)
 40.27-40.30 s  WARN SNAP  shot S13  diff 22.54 = 92.3 x 0.24 (median before)
 40.57-40.60 s  WARN SNAP  shot S13  diff 0.62 = 5.7 x 0.11 (median before)
-41.23-41.30 s  WARN SNAP  shot S14  diff 1.74 = 41.9 x 0.04 (median before)
+41.23-41.30 s  WARN SNAP  shot S14  diff 1.74 = 41.7 x 0.04 (median before)
 41.60-41.83 s  WARN SNAP  shot S14  diff 1.10 = 8.4 x 0.13 (median before)
 50.37-50.43 s  WARN SNAP  shot S18  diff 1.46 = 4.8 x 0.30 (median before)
 51.60-53.20 s  WARN DEAD_HOLD  shot S18  1.6 s with every diff < 0.4 (max 0.20)
@@ -255,12 +254,12 @@ cutcheck: 13 findings at 6 of 28 cuts (0 time jumps skipped)
 65.63-65.73 s  WARN SNAP  shot S24  diff 7.61 = 7.9 x 0.97 (median before)
 67.33-67.37 s  WARN SNAP  shot S24  diff 16.47 = 14.7 x 1.12 (median before)
 69.47-69.73 s  WARN SNAP  shot S25  diff 39.54 = 134.0 x 0.30 (median before)
-71.43-71.47 s  WARN SNAP  shot S26  diff 1.07 = 4.8 x 0.22 (median before)
+71.40-71.47 s  WARN SNAP  shot S26  diff 1.07 = 4.9 x 0.22 (median before)
 73.87-73.90 s  WARN SNAP  shot S27  diff 44.49 = 2576.7 x 0.02 (median before)
 74.13-74.17 s  WARN SNAP  shot S27  diff 0.56 = 6.4 x 0.09 (median before)
 75.93-75.97 s  WARN SNAP  shot S28  diff 23.88 = 55.0 x 0.43 (median before)
 81.57-81.60 s  WARN SNAP  shot S29  diff 115.05 = 124.7 x 0.92 (median before)
-motioncheck: 59 findings (48 SNAP, 2 DEAD_HOLD, 9 CUT_POP) over 82.3 s, 29 shots, 6.4 s
+motioncheck: 59 findings (48 SNAP, 2 DEAD_HOLD, 9 CUT_POP) over 82.3 s, 29 shots, 6.3 s
 ```
 
 ## soundcheck (exit 0)

@@ -1,7 +1,7 @@
 # Burst sheets per item (check every frame before calling an item fixed)
 
-- [ ] FIX1: item-FIX1.jpg (4.23-4.27, 33.94 s)  
-  FIX 1 shot S02 4.23-4.27 s pose jump, diff 33.94
+- [ ] FIX1: item-FIX1.jpg (4.23-4.27, 33.95 s)  
+  FIX 1 shot S02 4.23-4.27 s pose jump, diff 33.95
 - [ ] FIX2: item-FIX2.jpg (17.27-17.3, 32.67 s)  
   FIX 2 shot S07 17.27-17.30 s pose jump, diff 32.67
 - [ ] FIX3: item-FIX3.jpg (22.43-22.47, 32.17 s)  

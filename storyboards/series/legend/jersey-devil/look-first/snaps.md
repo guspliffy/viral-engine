@@ -1,4 +1,4 @@
-FIX 1 shot S02 4.23-4.27 s pose jump, diff 33.94
+FIX 1 shot S02 4.23-4.27 s pose jump, diff 33.95
 FIX 2 shot S07 17.27-17.30 s pose jump, diff 32.67
 FIX 3 shot S08 22.43-22.47 s pose jump, diff 32.17
 FIX 4 shot S08 23.23-23.50 s pose jump, diff 32.08
