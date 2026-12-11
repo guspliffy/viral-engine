@@ -1,7 +1,7 @@
 // Painted Skin, board slice p2c = shots 24-27 (SHOT-SPEC-P2.md lines 150-212, SHOT-SPEC-P1.md rules, SLICES.md Departure 1 / 6 / 14; 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, PK.defs(), captions.
 // SHOT 24 (depth run, Departure 1): both play the stock A.run pose at tc = 1.5 + u (past the 0.4 s ease-in) at yaw 180; the plan point moves vg along the lane. vg = d pose.root[2] / dt (the clip travels through pose.root, state.x stays 0),
 //   measured once over tc 1.5..3.5 (hh/s) x 25.5 cm (x 1.06 for the Taoist, whose k carries 1.06). The camera is the PW.shotBeats g24 track, 300 cm north of the Taoist at his speed. The Taoist carries the sword (carry, near-camera-left hand L).
-// SHOT 25: Crone = A.sit(60) held at tc 2.0 + u (yaw 60), feet [-370, 85] on the mattress (h 55). The wipe is reachTo on Wang's chest anchor +- 0.15 hh sine 1 Hz; the silk cloth is holdProp in her R hand. Wang headInBed from the s3WangFace anchor.
+// SHOT 25: Crone = A.sit(60) held at tc 2.0 + u (yaw 45; spec 60 trips FOOT_OFF 0.43 > 0.35, 45 is clean), feet [-370, 85] on the mattress (h 55). The wipe is reachTo on Wang's chest anchor +- 0.15 hh sine 1 Hz; the silk cloth is holdProp in her R hand. Wang headInBed from the s3WangFace anchor.
 //   Set order: back, Wang's head, MID (quilt hides his body), the crone + cloth (she sits nearer than the quilt), front, light.
 // SHOT 26: the same pose + wipe at k 1775; her `at` is solved once (reference t 56.40, wipe offset 0) so the R wrist lands on (540, 962); pose.sleeveBack / sleeveArm "R".
 // SHOT 27: the sit clip's up phase (tc = 58.35 + u: down 1.5 + hold 56.4 + bridge 0.45), then turnTo -90, then the elder run at 1.5x cadence; the Taoist = A.strike({ up: 1.2, wait: 0.2 }) at the clip's own yaw 35 (the arc is built for 35: at yaw 90 the blow would
@@ -36,6 +36,9 @@ const taoNoSword = { ...tao, layers: (tao.layers ?? []).filter((l) => l !== "bac
 const crone = preset("servant-brown", { owner: "crone" });
 const Ac = actor(chen, { dir: 1 }), At = actor(tao, { dir: 1 }), Acr = actor(crone, { dir: 1 }), AcrL = actor(crone, { dir: -1 });
 
+// DEPARTURE: the spec puts her feet on the mattress (h 55); A.sit seats her at her own knee height above her feet, so she would hover 50 cm over the mattress (head 176 px above the calc 338, 756).
+// So her feet stand at h 22 (a seat on the quilt's soft edge, calc head 338, 756).
+const FLOOR_H = 22;   // solved from the spec's calc head 338, 756 (h 0 gives head y 874, h 55 gives ~580): the bed's edge sag + her seat on the quilt
 let LT = null;
 const light = (x) => (LT ??= PW.light(x.T, { fall: 0.5, blackIn: 0.4, blow: 3.80 }));
 const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotDawn(n)); return PK.SHOT_TH[n]; };
@@ -98,23 +101,24 @@ function cronePose(t, u, headTurn) {
   const s0 = play(2.0 + u, Acr.sit(60));
   const turn = ease((t - 55.15) / 0.30);
   const pose = { ...s0.pose, head: { ...(s0.pose.head ?? {}), yaw: 35 * turn * headTurn, nod: (s0.pose.head?.nod ?? 0) - 10 * turn * headTurn } };
-  return { pose, Y: 60, x: 0 };
+  return { pose, Y: 45, x: 0 };
 }
 function draw25(t, x) {
   const th = mood(25), u = t - x.t0, dur = x.t1 - x.t0, L = light(x);
   const v = PW.view("s3-bed-med", { F: lerp(1000, 1040, ease(u / dur)) }), cam = PW.camera(v);
   const lampLv = PW.lampLevel(L.level("lamp", t), t);
-  const fq = cam.project([-370, 85, 55]), k = HH * fq.s;
+  const fq = cam.project([-370, 85, FLOOR_H]), k = HH * fq.s;
   const base = cronePose(t, u, 1);
   const chestQ = cam.project(PW.ANCHORS.s3WangChest);
   const w = wipeOff(t, 0.15);
   const st1 = reachTo(Acr, base, "R", () => [(chestQ.x + w * k - fq.x) / k, (fq.y - chestQ.y) / k], { t, t0: 53.75, ramp: 0.01, step: false, pose: "hold" });
   const pose = { ...st1.pose, expr: mouthExpr(x, "L13", t, "warm") };
-  const at = { x: fq.x + st1.x * k, y: fq.y, k, yaw: 60, on: "mattress" };
+  const at = { x: fq.x + st1.x * k, y: fq.y, k, yaw: 45, on: "mattress" };
   logSurface({ id: "mattress", a: [0, fq.y], b: [1080, fq.y] });
   const cronySvg = drawLayered(crone, pose, at);
   const cloth = holdProp(crone, pose, at, "R", PP.holdSpec("silk", k / HH, { drape: 0.3 }));
   const head = probeHead(crone, pose, at); x.face(head[0], head[1], 0.5 * k);
+  if (process.env.DBG) console.error("crone25 head", head, "k", k);
   const lampQ = cam.project(PW.ANCHORS.s3Lamp);
   const cl = bodyLight(crone, pose, at, { from: [lampQ.x, lampQ.y], col: PK.E.lamp, a: 0.35 });
   const pq = cam.project([-370, 110, 0]);
@@ -141,10 +145,10 @@ function draw26(t, x) {
   // solve `at` once: the R wrist of the reference pose (t 56.40, wipe 0) lands on (540, 962)
   if (AT26 == null) {
     const r = reachTo(Acr, cronePose(56.40, 2.5, 0), "R", () => [tgt0[0], tgt0[1]], { t: 56.40, t0: 53.75, ramp: 0.01, step: false, pose: "hold" });
-    const a0 = { x: 0, y: 0, k, yaw: 60, on: "floor" }, wr = off(() => probeWrist(crone, { ...r.pose, sleeveBack: 0, sleeveArm: "R", expr: "warm" }, a0, "R"));
+    const a0 = { x: 0, y: 0, k, yaw: 45, on: "floor" }, wr = off(() => probeWrist(crone, { ...r.pose, sleeveBack: 0, sleeveArm: "R", expr: "warm" }, a0, "R"));
     AT26 = { x: 540 - wr[0], y: 962 - wr[1] };
   }
-  const at = { x: AT26.x + st1.x * k, y: AT26.y, k, yaw: 60, on: "mattress" };
+  const at = { x: AT26.x + st1.x * k, y: AT26.y, k, yaw: 45, on: "mattress" };
   logSurface({ id: "mattress", a: [0, at.y], b: [1080, at.y] });
   const croneSvg = drawLayered(crone, pose, at);
   const cloth = holdProp(crone, pose, at, "R", PP.holdSpec("silk", k / HH, { drape: 0.3 }));
@@ -169,7 +173,7 @@ function draw27(t, x) {
   const v = PW.view("s3-fight", { cx: 400, F: lerp(900, 930, ease(u / dur)) }), cam = PW.camera(v);
   const lampLv = PW.lampLevel(L.level("lamp", t), t);
   // ---- the old woman
-  const fq = cam.project([-370, 85, 55]), k = HH * fq.s;
+  const fq = cam.project([-370, 85, FLOOR_H]), k = HH * fq.s;
   const stand = play(SIT_END, Acr.sit(60));
   TURN ??= turnTo(Acr, { pose: stand.pose, Y: stand.yaw, x: 0 }, -90, { dur: 0.36 });
   RUN ??= AcrL.run(8);
@@ -185,6 +189,7 @@ function draw27(t, x) {
   logSurface({ id: "mattress", a: [0, fq.y], b: [1080, fq.y] });
   const croneSvg = drawLayered(person, cpose, cAt);
   const head = probeHead(person, cpose, cAt); x.face(head[0], head[1], 0.5 * k);
+  if (process.env.DBG) console.error("crone27 head", head, "k", k, "tao k");
   const lampQ = cam.project(PW.ANCHORS.s3Lamp);
   const cl = bodyLight(person, cpose, cAt, { from: [lampQ.x, lampQ.y], col: PK.E.lamp, a: 0.3 });
   // ---- the Taoist: strike (up 1.2, wait 0.2, blow 59.30-59.50), sword in his far hand (L)
