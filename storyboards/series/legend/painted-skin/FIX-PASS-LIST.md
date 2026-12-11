@@ -7,3 +7,11 @@
 - p2b shot 21: Wang's head reads as a severed head lying at the lower right beside the bed. He must lie IN the bed: head on the
   pillow, quilt to the chin, body under the quilt, eyes open; same bed position as shots 12/15.
 - p2b shot 23: the drawn sword passes through his beard at 51.40: draw it out to the side, never across the face.
+- SHARED LIB (layers.mjs hairPin): at close sizes (k >= 300) the hairPin draws as a huge pale bar across the whole head (p1a
+  shot 3, p1b shots 4-5). Scale it with k like the hair loops: a slim white jade pin ~0.9 hh long through the loops, bead at one end.
+- p1b shot 4: Wang reads as a small whole man standing in the hole. The story picture is WANG'S EYE IN THE HOLE: his face close
+  behind the paper so the hole shows one eye + brow + part of his face (face ~1.6x the hole width), 1 stock blink.
+- p1b shot 5: the split at her mouth corner is a speck (~30 px). Spec: tear >= 90 px long, 3 saw teeth >= 28 px each, green
+  edge, opening over f10-24; it must read at once (image-ladder beat I4).
+- p1b shot 6: Wang is ~70 px tall in an empty wide frame. Bring the camera in (Wang >= 300 px tall) so the run, the moon gate
+  and the glowing study window with her still silhouette read on a phone.
