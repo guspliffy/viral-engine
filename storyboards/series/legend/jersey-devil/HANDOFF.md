@@ -1,5 +1,7 @@
 # HANDOFF: legend-jersey-devil (The Jersey Devil / Leeds Devil; recipe A, all code)
 
+STATUS: DELIVERED 12 Dec 2026 ~00:45 Berlin by "Build the Jersey Devil video" (DELIVERY.md; final in the mount final/). Clip PR waits for "merge it".
+
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else. The building paper
 `docs/series/folklore-paper.md` (v5) by section when a step needs it.
 
