@@ -130,9 +130,11 @@ const add = (r) => runs.push(r);
     surf("stool", ft.x, ft.y, 200);
     const near = Math.sin(Y * Math.PI / 180) >= 0 ? "R" : "L", far = near === "R" ? "L" : "R", e = clamp(u / 0.35), ee = e * e * (3 - 2 * e);
     const shoeSpec = prop("jd-horseshoe").hold(k / HH * 1, { grip: "mid" }), hamSpec = prop("jd-hammer").hold(k / HH * 1, {});
-    const tn = () => [(hole.x - ft.x) / k, (ft.y - hole.y) / k], tH = () => [(nl.x - ft.x) / k + 0.1, (ft.y - nl.y) / k + 0.45 * (1 - 0.8 * Math.abs(Math.sin(u * 14)))];
-    const s1 = reachTo(A, st0, near, () => { const a = tn(); const r = A.rest(0); return [a[0] * ee + 0.35 * (1 - ee), a[1] * ee + 2.4 * (1 - ee)]; }, { t: u, t0: 0, ramp: 0.3, step: false });
-    const s2 = reachTo(A, s1, far, () => { const a = tH(); return [a[0] * ee + -0.35 * (1 - ee), a[1] * ee + 2.2 * (1 - ee)]; }, { t: u, t0: 0, ramp: 0.3, step: false });
+    const tn = () => [(hole.x - ft.x) / k, (ft.y - hole.y) / k], tH = () => [(nl.x - ft.x) / k + 0.1, (ft.y - nl.y) / k];
+    // the shoe hand is ALREADY at the hole when the shot opens (SHOT-SPEC FALLBACK B: the two-hand lintel reach pops a back-view elbow in 0.15 s); the hammer hand lifts and strikes 0.45 hh above / on the nail head
+    const s1 = reachTo(A, st0, near, tn, { t: 1, t0: -2, ramp: 0.5, step: false });
+    const blow = 0.5 - 0.5 * Math.cos(u * 2 * Math.PI / 0.4);
+    const s2 = reachTo(A, s1, far, () => { const a = tH(); return [a[0], a[1] - 0.45 * (1 - blow) + 0.45]; }, { t: 1, t0: -2, ramp: 0.5, step: false });
     const hs = holdProp(girl, s2.pose, at, near, shoeSpec), hm = holdProp(girl, s2.pose, at, far, hamSpec);
     return { floor: R.poolAt([95, 360], { r: 45 }), onFloor: drawLayered(girl, s2.pose, at) + hs.svg + hm.svg + rim(R, girl, s2.pose, at, 5) };
   } });
