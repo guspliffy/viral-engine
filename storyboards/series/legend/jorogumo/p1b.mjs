@@ -25,7 +25,7 @@ const AN = FW.ANCHORS;
 
 // slice camera (Departure 20): same look() math as the lib, resolved numbers
 const F_GRAB = { C: [-140, -60, 135], yaw: -75.1, pitch: 7.3, F: 1050, cx: 600, cy: 860, wl: 1300, th: 0.45, dawn: 0 };
-const FA = [AN.rockEdge[0] - 45, AN.rockEdge[1], 30];          // the father's kneel spot on the rock (shots 5, 6, 8A)
+const FA = [AN.rockEdge[0] - 45, AN.rockEdge[1] + 55, AN.rockEdge[2]];   // D3: rockEdge + [-45, +55, 0], beside her shoulder, land side;          // the father's kneel spot on the rock (shots 5, 6, 8A)
 const FB = [AN.stump[0], AN.stump[1] + 70, 25];                 // 8B: land side of the stump
 const FC = [AN.rockEdge[0] - 45, AN.rockEdge[1], 30];          // 8C: at her feet (spec gives no plan point: same rock spot as 5)
 
@@ -76,6 +76,7 @@ const entryOf = (out, an, wly) => { const u = Math.abs(an[1] - out[1]) < 1 ? 1 :
 function dadAt(v, P, K, A, tt, hands, o = {}) {
   const q = pt(v, P), k = 25.5 * q.s, org = [q.x, q.y];
   let st = { ...K.at(tt) };
+  if (o.pitch) st = { ...st, pose: { ...st.pose, pitch: (st.pose.pitch ?? 0) + o.pitch } };   // Sol 5: shoulders pitch about the hip, the planted knee stays
   for (const h of hands) {
     const tg = (ut) => { const p = h.target(ut); return [(p[0] - org[0]) / k, (org[1] - p[1]) / k]; };
     st = reachTo(A, st, h.side, tg, { t: h.ut, t0: h.t0, ramp: h.ramp, step: h.step ?? false, lean: h.lean ?? 8, pose: h.pose ?? "hold" });
@@ -105,7 +106,7 @@ function draw5(t, x) {
   const hands = [{ side: "L", target: wrist, t0: 0.30, ramp: 0.25, ut: u }];
   const F = dadAt(v, FA, KN, Ad, ttOf(t), hands, { expr: "fear" });
   // the axe: in his R hand until .20, then dropped onto the rock lip, slides off and sinks (plop 8.75)
-  const corner = pt(v, AN.rockEdge), kcm = kd / 25.5, wly = pt(v, [AN.axePlop[0], AN.axePlop[1], 0]).y;
+  const corner = pt(v, AN.rockEdge), kcm = kd / 25.5, wly = pt(v, [AN.rockEdge[0], AN.rockEdge[1], 0]).y;   // the water straight under the lip (the lib axe falls DOWN the screen: AN.axePlop is far behind the lip, 10 px above it, so the plop was immediate and the axe sank over the rock)
   let axe = "", plopPx = null;
   const axeSt = (sx, tS) => ({ state: "sliding", dir: 1, rock: { x: corner.x, y: corner.y }, water: wly, t0: tS });
   const sx = fq.x + 0.45 * kd;   // where the dropped axe starts, on the rock top, left of the lip
@@ -119,11 +120,15 @@ function draw5(t, x) {
   const wlq = FW.waterLine(v, g.lim.ankle[0] - 400, 1500, t, g.wl);
   svg += line + `<g clip-path="url(#${wlq.clipId})">${body()}</g>` + bodyLight(body, g.s.pose, g.s.at, { from: [-300, 500], col: E.sun, a: 0.30 }) + wlq.svg;
   svg += man() + bodyLight(man, F.pose, F.at, { from: [-300, 500], col: E.sun, a: 0.30 });
+  let axeSvg = "";
   if (u < AXE_T0) svg += holdProp(dad, F.pose, F.at, "R", JP.holdSpec("axe", kcm, { state: "held", dir: 1 })).svg;
-  else svg += JP.prop("axe", sx, corner.y, kcm, axeSt(sx, tS), t);
+  else axeSvg = JP.prop("axe", sx, corner.y, kcm, axeSt(sx, tS), t);   // Sol 4: drawn over the foreground reeds, so the slide and the plop are never lost behind them
   const R = legRings(g.lim.ankle[0], g.wl, g.k, t, x.t0 + 0.1);
   if (plopPx) R.push({ x: plopPx[0], y: plopPx[1], t0: tS + tP, k: 0.12 * g.k, n: 3, life: 2.2 });
-  svg += FW.rings(R, t) + S.front + S.light;
+  // Sol 4: the splash column HELD 0.3 s at the plop (then 0.1 s fade), over the rings
+  let splash = "";
+  if (plopPx) { const a = t - (tS + tP), hh = 0.9 * kd; if (a >= 0 && a < 0.4) { const op = a < 0.3 ? 0.95 : 0.95 * (1 - (a - 0.3) / 0.1), [px, py] = plopPx; splash = `<g opacity="${op.toFixed(2)}" fill="#e6efff" stroke="#9fb8e8" stroke-width="2"><path d="M${px - 0.28 * hh} ${py} L${px - 0.12 * hh} ${py - 1.0 * hh} L${px} ${py - 0.55 * hh} L${px + 0.1 * hh} ${py - 1.15 * hh} L${px + 0.2 * hh} ${py - 0.5 * hh} L${px + 0.34 * hh} ${py - 0.8 * hh} L${px + 0.3 * hh} ${py} Z"/><ellipse cx="${px}" cy="${py}" rx="${0.5 * hh}" ry="${0.14 * hh}"/></g>`; } }
+  svg += FW.rings(R, t) + S.front + axeSvg + splash + S.light;
   faces(x);
   svg += air({ x: 140, y: 380, r: 320, col: E.sun, a: 0.06, faces: faceBoxes() });
   return svg + finish(t);
@@ -154,7 +159,8 @@ function draw6(t, x) {
   for (let i = 0; i <= 100; i++) { const f = i / 100, p = [lerp(entry[0], D.out[0], f), lerp(entry[1], D.out[1], f)], e = p[1] < sh[1] ? 1e8 : Math.abs(Math.hypot(p[0] - sh[0], p[1] - sh[1]) - 1.8 * kd); if (e < bestE - 1e-9) { bestE = e; f0 = f; } }
   const rT = (tt) => { const e = entry, o = D.out, b = [lerp(e[0], o[0], f0), lerp(e[1], o[1], f0)], d = pushAt(tt) * kd; return [b[0] + dirv[0] * d, b[1] + dirv[1] * d]; };
   const hands = [{ side: "L", target: () => g.s.wrist, t0: -5, ramp: 0.25, ut }, { side: "R", target: () => rT(t), t0: 0.05, ramp: 0.20, ut: u }];
-  const F = dadAt(v, FA, KN, Ad, ttOf(t), hands, { expr: scream || TW6.some((tw) => t - tw >= 0 && t - tw < 0.2) ? "fear" : "stern" });
+  const pitchAt = TW6.reduce((a, tw) => { const q = t - tw; return q < 0 ? a : a + 12 * sm(q / 0.1) - 12 * sm((q - 0.1) / 0.3); }, 0);   // +12 deg toward the pool over 3 f, back over 0.3 s
+  const F = dadAt(v, FA, KN, Ad, ttOf(t), hands, { pitch: pitchAt, expr: scream || TW6.some((tw) => t - tw >= 0 && t - tw < 0.2) ? "fear" : "stern" });
   const body = () => drawLie(girl, g.s), man = () => F.svg();
   const wlq = FW.waterLine(v, g.lim.ankle[0] - 400, 1500, t, g.wl);
   let svg = S.back + D.back + D.body + D.front + S.veil + S.mid;
@@ -174,14 +180,21 @@ function draw6(t, x) {
 const V7_0 = FW.VIEWS["F-GAP"];
 function draw7(t, x) {
   begin();
-  const u = t - x.t0, th = 1.0, gp0 = FW.anchor(V7_0, "gap");
-  const v = reframe(V7_0, lerp(1.0, 1.06, sm(u / 1.5)), AN.gap, [gp0.x, gp0.y]);
+  const u = t - x.t0, th = 1.0;
+  // D5: reframe(F-GAP, 2.0, gap, (540, 900)) -> face k ~180; a slow push 2.0 -> 2.1 over the shot
+  const v = reframe(V7_0, lerp(2.0, 2.1, sm(u / 1.5)), FW.ANCHORS.gap, [540, 900]);
   const S = FW.pool(v, t, { dawn: 0, threat: th, seed: 1 });
   const gp = FW.anchor(v, "gap"), kw = gp.k;
   const f = (u - 0.70) * 30, blink = f < 0 || f > 5 ? 0 : f < 2 ? f / 2 : 1 - (f - 2) / 3;
   const D = J.drawJoro({ x: gp.x, y: gp.y + 7.3 * kw, k: kw, yaw: 0, t, face: "sweet", dim: 0, blink, look: -0.5, hands: J.joroSpin(t, "pull"), threat: 0.5 });
-  const out = D.out, dl = [out[0] - 80, 2100], taut = TH.thread([out, dl], "taut", t, { k: 4, hh: kw, threat: 1 });
-  let svg = S.back + D.back + D.body + D.front + S.veil + S.mid + taut;
+  // Sol 6: her hands alternate a high grip and a low pull (joroSpin pull phase); the strand starts at the GRIPPING (higher) hand, blending between the hands
+  // as they swap, and runs down to the lamp-side corner. In front of her only outside the face band (a clip that cuts the head out), never across her face.
+  const hL = D.hands.L.tip, hR = D.hands.R.tip, wR = sm(clamp(0.5 + (hL[1] - hR[1]) / (0.5 * kw)));   // wR 1: the R hand is the higher one
+  const start = [lerp(hL[0], hR[0], wR) * 0.6 + D.out[0] * 0.4, lerp(hL[1], hR[1], wR) * 0.6 + D.out[1] * 0.4], dl = [D.out[0] - 80, 2100];
+  const taut = TH.thread([start, dl], "taut", t, { k: 4, hh: kw, threat: 1 });
+  const fc = [(D.crown[0] + D.chin[0]) / 2, (D.crown[1] + D.chin[1]) / 2], fr = Math.hypot(D.crown[0] - D.chin[0], D.crown[1] - D.chin[1]) / 2 + 0.25 * kw, FACEBAND = "p1b7face";
+  const clip = `<clipPath id="${FACEBAND}"><path clip-rule="evenodd" d="M-200 -200H1400V2400H-200Z M${(fc[0] - 0.9 * kw).toFixed(1)} ${(fc[1] - fr).toFixed(1)}H${(fc[0] + 0.9 * kw).toFixed(1)}V${(fc[1] + fr).toFixed(1)}H${(fc[0] - 0.9 * kw).toFixed(1)}Z"/></clipPath>`;
+  let svg = S.back + D.back + D.body + D.front + S.veil + S.mid + clip + `<g clip-path="url(#${FACEBAND})">${taut}</g>`;
   svg += FW.rings([], t) + S.front + S.light;
   faces(x);
   return svg + finish(t);
@@ -228,7 +241,10 @@ function draw8B(t, x) {
   const loops = TH.thread([out, head], "loops", t, { k: 5, hh, ...sl, wind, tight: 0.2, threat: 1 });
   const tip = (tt) => TH.threadPath([out, head], "loops", tt, { k: 5, hh, ...sl, wind: clamp((tt - x.cut[0] - 0.10) / 1.0), tight: 0.2 }).tip;
   const knot = tip(x.cut[0] + 1.2);
-  const hands = [{ side: "R", target: () => (uB < 1.10 ? tip(t) : knot), t0: 0.05, ramp: 0.12, ut: uB, pose: "hold" }, { side: "L", target: () => knot, t0: 1.0, ramp: 0.12, ut: uB, pose: "hold" }];
+  // D6: the R hand follows the wrap only while the head is on a FRONT arc (helix front = cos(turns 2pi wind + 0.9) >= 0); behind the stump it holds the last front point
+  const wAt = (tt) => clamp((tt - x.cut[0] - 0.10) / 1.0), frontAt = (tt) => Math.cos(3 * 2 * Math.PI * wAt(tt) + 0.9) >= 0;
+  const handTip = (tt) => { let q = tt; for (let i = 0; i < 90 && !frontAt(q); i++) q -= 1 / 30; return tip(q); };
+  const hands = [{ side: "R", target: () => (uB < 1.10 ? handTip(t) : knot), t0: 0.05, ramp: 0.12, ut: uB, pose: "hold" }, { side: "L", target: () => knot, t0: 1.0, ramp: 0.12, ut: uB, pose: "hold" }];
   const F = dadAt(v, FB, KNL, AdL, ttOf(t), hands, { expr: "stern" });
   const man = () => F.svg();
   let svg = S.back + D.back + D.body + D.front + S.veil + S.mid;
@@ -242,7 +258,7 @@ function draw8C(t, x) {
   begin();
   const uC = t - x.cut[1], th = 1.0, v = reframe(V8C_0, 0.40, AN.ankle, [560, 1250]), ut = t - T0;
   const S = FW.pool(v, t, { dawn: 0, threat: th, seed: 1 });
-  const FCp = [AN.ankle[0] - 35, AN.ankle[1] + 40, AN.ankle[2]];   // D7: kneel point = ankle + [-35, +40, 0] along her shins
+  const FCp = [AN.ankle[0] - 35, AN.ankle[1] + 40, AN.rockEdge[2]];   // D7: kneel point = ankle + [-35, +40, 0] along her shins
   const fq = pt(v, FCp), kd = 25.5 * fq.s;
   const grabAt = [fq.x + 0.6 * kd, fq.y - 2.6 * kd];
   const g = girlG(v, t, { slide: 0.45, sink: (tt) => lerp(1.0, 0.6, sm((tt - x.cut[1]) / 0.8)), wake: 0.7, grabAt, lids: "open", expr: "fear" });
