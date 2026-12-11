@@ -148,8 +148,9 @@ function draw26(t, x) {
   const tgt0 = [0.55, 2.1];   // a fixed hh point in front of / above the pelvis: the pose is what matters; `at` then moves the wrist onto (540, 962)
   const wob = (tt) => Math.sin(2 * Math.PI * (tt - 53.75)) * 0.05;   // +-0.05 hh
   const st1 = reachTo(Acr, base, "R", () => [tgt0[0] + wob(t), tgt0[1]], { t, t0: 53.75, ramp: 0.01, step: false, pose: "hold" });
-  const sb = ease((t - 56.60) / 0.47);
-  const pose = { ...st1.pose, sleeveBack: sb, sleeveArm: "R", expr: "warm" };
+  const sb = Math.max(0.004, ease((t - 56.60) / 0.47));   // FIX P SNAP 56.60-56.77: the greenWrist layer (cuff + glove edge) only draws at sleeveBack > 0 and popped in there: it is in from the first frame
+  // FIX P HAND_EDGE (crone.L 56.42-57.85): her far hand's wrist sat at the bottom edge with the hand outside the frame ("loose at the edge"): the left hand goes 0.2 hh lower, so the whole hand is out of frame
+  const hL = st1.pose.hands?.L, pose = { ...st1.pose, hands: { ...st1.pose.hands, ...(hL ? { L: { ...hL, at: [hL.at[0], hL.at[1] - 0.2, hL.at[2]] } } : {}) }, sleeveBack: sb, sleeveArm: "R", expr: "warm" };
   // solve `at` once: the R wrist of the reference pose (t 56.40, wipe 0) lands on (540, 962)
   if (AT26 == null) {
     const r = reachTo(Acr, cronePose(56.40, 2.5, 0), "R", () => [tgt0[0], tgt0[1]], { t: 56.40, t0: 53.75, ramp: 0.01, step: false, pose: "hold" });
