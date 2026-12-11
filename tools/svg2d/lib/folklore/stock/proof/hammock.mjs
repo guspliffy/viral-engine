@@ -97,20 +97,21 @@ export function draw(t) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${sh.f(Math.min(t - sh.at, sh.dur))}</svg>`;
 }
 
-// the sheet (only when HAMMOCK_SHEET=1: the gates import this file without it)
+// the sheet (only when HAMMOCK_SHEET=1: the gates import this file without it): 16 panels (shot id, u, top | bottom half), 300 x 200 each
 if (process.env.HAMMOCK_SHEET) {
   const { createRequire } = await import("node:module"), { writeFileSync, mkdtempSync, mkdirSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { dirname } = await import("node:path");
   const out = process.argv[2] ?? "/mnt/project-files/videos/folklore-legend/silbon/sheets/stock-hammock.jpg";
-  const PICK = [["sit.child", 1.0], ["sit.elder", 1.0], ["lie", 1.0], ["getoff", 0.9], ["getoff", 1.75], ["getoff", 2.2], ["getoff", 3.0], ["earCup", 0.6], ["earCup", 1.8]];
-  const frames = PICK.map(([id, u]) => TIMELINE.find((s) => s.id === id).at + u);
+  const PICK = [["sit.child", 1, 0], ["sit.child", 1, 1], ["sit.elder", 1, 0], ["sit.elder", 1, 1], ["lie", 1, 0], ["lie", 1, 1], ["getoff", 1.0, 0], ["getoff", 1.6, 0],
+    ["getoff", 2.2, 0], ["getoff", 3.0, 0], ["getoff", 1.0, 1], ["getoff", 1.6, 1], ["getoff", 2.2, 1], ["getoff", 3.0, 1], ["earCup", 2.0, 0], ["earCup", 2.0, 1]];
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch();
-  const dir = mkdtempSync(`${tmpdir()}/hammock-`), CW = 216, CH = 384, cols = 5, rows = Math.ceil(frames.length / cols), pg = await b.newPage({ viewport: { width: W, height: H } });
+  const dir = mkdtempSync(`${tmpdir()}/hammock-`), CW = 300, CH = 200, cols = 4, rows = Math.ceil(PICK.length / cols), pg = await b.newPage({ viewport: { width: W, height: H } });
   let cells = "";
-  for (let i = 0; i < frames.length; i++) {
-    writeFileSync(`${dir}/f.html`, `<body style="margin:0">${draw(frames[i])}</body>`);
+  for (let i = 0; i < PICK.length; i++) {
+    const [id, u, half] = PICK[i];
+    writeFileSync(`${dir}/f.html`, `<body style="margin:0">${draw(TIMELINE.find((s) => s.id === id).at + u)}</body>`);
     await pg.goto(`file://${dir}/f.html`, { waitUntil: "load" });
-    const png = (await pg.screenshot({ type: "jpeg", quality: 88 })).toString("base64");
-    cells += `<img src="data:image/jpeg;base64,${png}" style="position:absolute;left:${(i % cols) * CW}px;top:${Math.floor(i / cols) * CH}px;width:${CW}px;height:${CH}px">`;
+    const png = (await pg.screenshot({ type: "jpeg", quality: 90, clip: { x: 0, y: half * PH + 180, width: W, height: 720 } })).toString("base64");
+    cells += `<img src="data:image/jpeg;base64,${png}" style="position:absolute;left:${(i % cols) * CW}px;top:${Math.floor(i / cols) * CH}px;width:${CW - 2}px;height:${CH - 2}px">`;
   }
   const pg2 = await b.newPage({ viewport: { width: cols * CW, height: rows * CH } });
   writeFileSync(`${dir}/s.html`, `<body style="margin:0;background:#222">${cells}</body>`);

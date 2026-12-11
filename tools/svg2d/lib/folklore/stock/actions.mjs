@@ -344,7 +344,7 @@ export function actor(person, o = {}) {
   } }]);
 
   // earCup (K3, 11 Dec 2026, El Silbon): one hand cupped behind the ear, palm forward, fingers up. Same path as hideFace (hand to the chest, then the
-  // fold layout rises, timings the same: in 1.2 s, hold, out 1.2 s) but the wrist goes to the jaw corner BEHIND the ear (head-local: 0.35 behind the ear, o.wristY below the head centre) instead of
+  // fold layout rises, a little slower: in 1.3 s, hold, out 1.3 s) but the wrist goes to the jaw corner BEHIND the ear (head-local: 0.35 behind the ear, o.wristY below the head centre) instead of
   // over the eyes. Head rolls 8 deg toward the hand, torso leans 4 deg forward, expr calm. o.side "near" (the ear we
   // see, default) | "far"; o.yaw (deg, default the rest yaw; capped at +-82: the fold layout picks its side from the shoulder vs the neck on screen, which flips at exactly 90): front / 3/4 / profile (a step bridges there); o.roll 1 (head roll weight).
   A.earCup = (dur = 3.6, o = {}) => {
@@ -353,8 +353,8 @@ export function actor(person, o = {}) {
     const earSide = (o.side ?? "near") === "far" ? fF : -fF, earX = earSide * (hs / 2) * (asY >= 0.85 ? 1 - 0.72 * asY : 1), tx = earX + earSide * (o.behind ?? 0.35);
     const dx = (tx - 0.3 * sY * hs - side * 0.2 * (1 - 0.55 * asY)) * side, IN = 0.9;
     const sd0 = sdOf(S), E = (t) => {
-      const p = restPose(t), up = ramp(t, 0.05, dur - 0.05, 0.4), T = torso(p, P), sh = S === "L" ? T.sL : T.sR;   // hideFace's own timing (in 1.2 s)
-      const mixW = ease((t - 0.3) / 0.35) * (1 - ease((t - (dur - 0.7)) / 0.35)), fold = ease((t - 0.6) / 0.6) * (1 - ease((t - (dur - 1.3)) / 0.6));
+      const p = restPose(t), up = ramp(t, 0.05, dur - 0.05, 0.5), T = torso(p, P), sh = S === "L" ? T.sL : T.sR;   // hideFace's path, a little slower (in 1.3 s)
+      const mixW = ease((t - 0.35) / 0.5) * (1 - ease((t - (dur - 0.85)) / 0.5)), fold = ease((t - 0.7) / 0.6) * (1 - ease((t - (dur - 1.3)) / 0.6));
       const at = add(sh, [-sd0 * (o.cx ?? 0.25), -(o.cy ?? 0.75), o.cz ?? 0.45]);
       p.hands[S] = layer(p.hands[S], { at, elbow: flatPole(sh, at, S === farS ? sdOf(S) : -sdOf(S)) }, up);   // the chest hand folds its elbow outward, as hideFace does
       if (mixW > 0) p.fold = { [S]: { dx: o.dx ?? dx, dy: 0.75 * (1 - fold) + (o.wristY ?? 0.3) - chinY, w: mixW } };
@@ -384,7 +384,7 @@ export function actor(person, o = {}) {
       }
       return q;
     };
-    const finish = (p, t) => { const q = trail(clone(p)); q.expr = "calm"; q.cloth = { run: 0, kneel: 1, sit: 0 }; q.sway = 0; q.blink = rest(t).pose.blink; return q; };
+    const finish = (p, t) => { const q = trail(clone(p)); for (const S of ["L", "R"]) if (q.hands[S]) q.hands[S] = { ...q.hands[S], pose: "open" }; q.expr = "calm"; q.cloth = { run: 0, kneel: 1, sit: 0 }; q.sway = 0; q.blink = rest(t).pose.blink; return q; };
     const rimOf = (st) => {   // the straight-arm point ahead of the near shoulder (world lane hh)
       const T0 = torso(st.pose, P), sh = hS === "L" ? T0.sL : T0.sR, La = 0.97 * (P.ua + P.fa), y = 0.12, dy = sh[1] - y, fw = Math.sqrt(Math.max(0, La * La - dy * dy));
       return [st.x + (Yc >= 0 ? 1 : -1) * (sh[2] * 1 + fw) + 0, y];
@@ -393,7 +393,7 @@ export function actor(person, o = {}) {
       if (!rimOn) return st;
       const rim = o.rim === true ? rimOf(st) : o.rim(t, st), pose = clone(st.pose), T1 = torso(pose, P), sh = hS === "L" ? T1.sL : T1.sR, sgn = Yc >= 0 ? 1 : -1;
       const tg = [sh[0], rim[1] + 0.04, (rim[0] - st.x) * sgn - 0.3 * P.hand], dv = sub(tg, sh), L = len(dv), La = 0.97 * (P.ua + P.fa), wrist = L > La ? add(sh, mul(dv, La / L)) : tg;
-      pose.hands = { ...pose.hands, [hS]: { at: wrist, elbow: add(lerp3(sh, wrist, 0.5), [sdOf(hS) * 0.35, 0, 0]), pose: "hold" } };
+      pose.hands = { ...pose.hands, [hS]: { at: wrist, elbow: add(lerp3(sh, wrist, 0.5), [sdOf(hS) * 0.35, 0, 0]), pose: "open" } };
       return { ...st, pose };
     };
     const C = (t) => { const t1 = Math.min(t, tEnd), p = finish(base(t1), t), st = { pose: p, Y: Yc, x: x0 }; return place(st, t); };
