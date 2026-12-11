@@ -53,9 +53,13 @@ function atForHead(person, pose, yaw, k, to) {
 
 // ------------------------------------------------------------------------------------------------ shot 4
 const TURN0 = 6.45, TURNDUR = 1.5, TURNLEAD = 0.1;   // spec fallback (ARM_POP at k 370 with dur 1.1 from 6.48): dur 1.5 starting 6.45
+// S3 (7.62-7.70): the stock draw flips the head + collar from the 3/4 look to the BACK look at |yaw| > 120 (child.mjs, no 3/4-back look), which read as a profile -> back jump;
+// the turn now ends at -118 (back 3/4, cheek line toward the hole, as the spec says) so every frame is drawn in the 3/4 look and the yaw steps stay <= 5 deg/frame
+const TURN_END = -118;
 let CLIP4 = null, AT4 = null;
+const W4K = 1150, W4DX = -200, W4DY = 50;   // Wang's face scale (px per hh) and head-centre offset from the hole centre (tuned from stills)
 function girl4(t) {
-  CLIP4 ??= turnTo(Ag, Ag.rest(0), -150, { via: "front", dur: TURNDUR, lead: TURNLEAD });
+  CLIP4 ??= turnTo(Ag, Ag.rest(0), TURN_END, { via: "front", dur: TURNDUR, lead: TURNLEAD });
   const s = play(t - TURN0, CLIP4), tu = ease((t - TURN0) / (TURNDUR + TURNLEAD));
   // expr: sweet until 7.68, then held (no blink); look: screen right until 6.48, then follows the turn to the hole
   const held = t >= TURN0 + TURNDUR + TURNLEAD - 0.02;
@@ -69,14 +73,11 @@ function draw4(t, x) {
   const h = SD.hole(v);
   const k = 370, hc = [h.c[0] + 350, h.c[1] - 310];   // DEPARTURE: spec hole.x + 290; the reworked hole is 289 px half-wide, at +290 the head (130 px radius) is 0-10 px from its outline, at +350 it is >= 45 (measured)
   AT4 ??= atForHead(girl, Ag.rest(0).pose, 35, k, hc);
-  // ---- Wang's eye in the hole (slots.back): front view yaw 0, head centre = hole centre + [0, -0.06 k], k = 25.5 s at [-2, 8, 135]
-  const wq = cam.project([-2, 8, 135]), wk = HH * wq.s;
-  const wpose = { ...play(1.0 + u, Aw.stand(4)).pose, expr: { state: "calm", look: 0.3, blink: t >= 7.00 && t < 7.13 ? Math.sin(((t - 7.00) / 0.13) * Math.PI) : 0 } };
-  let wangSvg = "";
-  if (cam.depth([-2, 8, 135]) > 60) {
-    const wat = atForHead(wang, wpose, 0, wk, [h.c[0], h.c[1] - 0.06 * wk]);
-    wangSvg = drawLayered(wang, wpose, wat);
-  }
+  // ---- Wang's eye in the hole (slots.back; FIX-PASS D4): his face close behind the paper, face ~1.6 x the hole width (k WK), front view; the face is shifted so ONE eye sits on the hole centre
+  // (the other eye + the rest of the face stay behind the paper, hidden by the wall layer); one stock blink 7.00-7.13
+  const WK = W4K, wpose = { ...play(1.0 + u, Aw.stand(4)).pose, expr: { state: "calm", look: 0.3, blink: t >= 7.00 && t < 7.13 ? Math.sin(((t - 7.00) / 0.13) * Math.PI) : 0 } };
+  const wat = atForHead(wang, wpose, 0, WK, [h.c[0] + W4DX, h.c[1] + W4DY]);
+  const wangSvg = drawLayered(wang, wpose, wat);
   // ---- the girl (slots.mid): turn clip from 6.48, `at` fixed from her rest head
   const gs = girl4(t);
   let at = { ...AT4, yaw: gs.yaw, x: AT4.x + gs.x * k };
@@ -92,18 +93,44 @@ function draw4(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 5
 const T_SPLIT = 8.78;
+// FIX-PASS D5 + S21: the lib splitCorner draws a ~30 px wedge that reads as a green speck at phone size, so the tear is drawn here (pose.split stays 0): from her LEFT mouth corner (screen right),
+// 25 deg up and out, 235 px long, 126 px open at 55 % of its length, #1c0f1c inside, 3 saw teeth (44 px, cream) hanging from the upper edge, a 6 px demon-green edge, the lip colour running on along the lower edge.
+// sp 0..1 = ease over 0.47 s from 8.78 (f10-24): the slit runs out first (length 0 -> 1 over sp 0..0.45), then it opens; no tear is drawn below sp 0.04 (no lone speck).
+const TEAR = { dx: 0.083, dy: 0.317, L: 0.26, H: 0.14, TH: 0.058, TW: 0.044, A: 25 * Math.PI / 180 };   // in k units from the head centre (k 900: 75/285 px offset, 190 x 100 px, teeth 52 px)
+function tearSvg(corner, k, sp) {
+  if (sp < 0.04) return "";
+  const lenU = Math.min(1, sp / 0.45), open = ease((sp - 0.15) / 0.85), L = TEAR.L * k * lenU, Hh = (TEAR.H * k * open) / 2, a = TEAR.A;
+  const u = [Math.cos(a), -Math.sin(a)], nv = [Math.sin(a), Math.cos(a)];   // along the tear (up and out), and its normal (down and out)
+  const pt = (t, side) => { const h = Hh * Math.pow(t <= 0.55 ? t / 0.55 : (1 - t) / 0.45, 0.85) * side; return [corner[0] + u[0] * L * t + nv[0] * h, corner[1] + u[1] * L * t + nv[1] * h]; };
+  const up = [], dn = [];
+  for (let i = 0; i <= 12; i++) { up.push(pt(i / 12, -1)); dn.push(pt(i / 12, 1)); }
+  const f = (q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`, d = "M" + up.concat(dn.slice(0, -1).reverse()).map(f).join(" L") + " Z";
+  const cid = PK.uid("tear");
+  let o = `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="#1c0f1c"/><g clip-path="url(#${cid})">`;
+  for (const t of [0.3, 0.52, 0.74]) {   // 3 saw teeth from the upper edge, tips pointing in
+    const b = pt(t, -1), tw = TEAR.TW * k * 0.5, th = TEAR.TH * k * Math.min(1, open * 1.4);
+    if (th < 4) continue;
+    const tri = [[b[0] - tw - 2, b[1] - 6], [b[0] + tw - 2, b[1] - 6], [b[0] + nv[0] * th * 0.3 - 3, b[1] + th]];
+    o += `<path d="M${tri.map(f).join(" L")} Z" fill="#efe6d0" stroke="#1c0f1c" stroke-width="${(0.0035 * k).toFixed(1)}" stroke-linejoin="round"/>`;
+  }
+  o += `</g><path d="${d}" fill="none" stroke="#5f9a52" stroke-width="${Math.max(3, 0.007 * k).toFixed(1)}" stroke-linejoin="round"/>`;
+  o += `<path d="M${dn.slice(0, 6).map((q) => f([q[0] + nv[0] * 8, q[1] + nv[1] * 8])).join(" L")}" fill="none" stroke="#a8505e" stroke-width="${(0.02 * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;   // the lip runs on along the lower edge
+  return o;
+}
 function draw5(t, x) {
   const th = mood(5), u = t - x.t0, L = light(x), dur = x.t1 - x.t0;
   const v = PW.view("s1-face-big", { F: lerp(6450, 6700, ease(u / dur)), cy: 1500 }), cam = PW.camera(v);
   const lv = PW.lampLevel(L.level("candle1", t), t);
   const k = 900, s0 = play(u + 1.0, Ag.stand(4)), split = ease((t - T_SPLIT) / 0.47);
-  const pose = { ...s0.pose, expr: { state: "calm", look: 0, blink: 0 }, blink: 0, split };
+  const pose = { ...s0.pose, expr: { state: "calm", look: 0, blink: 0 }, blink: 0, split: 0 };
   const at = atForHead(girl, pose, 0, k, [540, 1300]);
   const gSvg = drawLayered(girl, pose, at);
+  const hp = headProbe(girl, pose, at);
+  const tear = tearSvg([hp[0] + TEAR.dx * k, hp[1] + TEAR.dy * k], k, split);
   const gLit = bodyLight(girl, pose, at, { from: [200, 1920], col: PK.E.candle, a: 0.3 });
   x.face(540, 1300, 0.5 * k);
   const fb5 = faceBox(girl, pose, at), S = SD.layers(v, t, { candle: lv, t, faces: fb5 ? [fb5] : [] });
-  const set = S.back + gSvg + gLit + S.mid + S.wall + S.yard + S.front + S.light;
+  const set = S.back + gSvg + tear + gLit + S.mid + S.wall + S.yard + S.front + S.light;
   return finish(set, t);
 }
 
