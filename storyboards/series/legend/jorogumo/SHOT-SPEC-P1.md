@@ -162,3 +162,89 @@ SOUND: TWANG 12.45 faint, thread rasp on the bark 13.10-14.10 (thread_creak), L0
 NOT: no loops through his hand or through the stump (back / front arcs); no hand-set ankle spot.
 CHECK: (B) wraps visible 3 times, the hand on the wrap point within 4 px per frame; (C) loops gone by 15.10, his hand on the ankle (gap 0).
 ```
+
+```
+SHOT 9  15.35-17.50 s  [p1c]  (no line; TWANG 15.45 full; groan 15.35-15.85; rip + taiko 15.85; stones 16.00; splash 17.05)
+STORY: I5: the thread snaps tight; the stump groans, rips out of the ground, roots and stones flying, and is dragged across the rock into the
+  falls: gone.
+THREAT SIGN: the thread + the stump torn out.
+BEFORE NEXT BEAT: the splash at the falls foot (17.05) and the empty torn hole, 0.4 s.
+WHERE: view F-STUMP by name (wider than 8B: a new framing). `W = FW.pool(v, t, { stumpGone })`: stumpGone 0 -> 0.05 over u 0.10-0.50
+  (the groan: the stump shakes, contract) then 0.05 -> 1 over u 0.50-1.70 (rips out at u 0.50, roots / stones / chunks fly, dragged across
+  the rock into the falls, gone at u 1.70 = the splash). If stumpGone does not move the stump to the falls: BLOCKED (W1 owns it).
+  Father + girl: clear of the stump's path on the rock, he kneels clutching her: `embrace(Ad, Ag, u + 2, { phase: "clutch", yaw: <3/4 toward
+  the camera, the stock yaw the view gives for plan facing = toward the falls + 180> })` at FW.ANCHORS.rockEdge + [-60, 40, 0] cm
+  (Departure 3: the cut moved them), k <= 130. Both heads turn to the stump at u 0.50 (head.yaw ramp 6 f, his first).
+THREAD: from spin.out to the stump: "tighten" tight 0 -> 1 over 4 f at u 0.05, pluckAt [15.45], then "taut"; its end = the stump's moving
+  point (W.at.stump or the header's name, contract) every frame; the stump loops ride on the stump (TH.stumpLoops on its moving ellipse) until
+  it enters the falls (u 1.70), then the line ends in the foam.
+CAMERA: shake 10 px u 0.50-0.70 (rip), 6 px at u 1.70. LIGHT: th 1.0. RINGS: the stump's entry (u 1.70, big k), the falls foot.
+SOUND: TWANG 15.45, groan, rip + taiko 15.85, stones 16.00, splash 17.05. REF: STORY 9.
+NOT: no gore; chunks are bark, roots, stones, earth only. CHECK: strip 15.4 / 15.6 / 15.9 / 16.3 / 16.8 / 17.1 / 17.45: the stump travels
+  into the falls (not a fade); the hole stays; the pair does not move.
+
+SHOT 10  17.50-19.25 s  [p1c]  (no line; music out; only the falls; breaths)
+STORY: calm beat: he clutches the girl on the rock; both breathe hard.
+THREAT SIGN: the falls behind them with the dim woman standing in the gap (dim 1, hands still), unseen by them; the torn hole beside them.
+BEFORE NEXT BEAT: two breaths (chest rise 2 x 0.8 s), then hold 0.15 s.
+WHERE: reframe(FW.VIEWS["F-FACE"], 0.75, the embrace point (her head plan point), (520, 1200)). The pair: embrace clutch continues (same spot as
+  9); breath amplitude x 1.6 (both), his chin on her head. The woman: drawJoro dim 1 at the gap, hands "pause" (still), behind the falls.
+ACTING: still pose (k may exceed 130), breath, her lids blink once (u 0.9), her expr "fear", his "stern". CAMERA: drift F +3 %.
+LIGHT: th 0.30 (gold returns weakly), floorPool under them. RINGS: the falls foot, the hole's trickle (none: dry rock).
+SOUND: music out 17.50-19.25; falls; breath_father + breath_girl. NOT: no tears drawn; no music.
+CHECK: the woman's shape reads as a person-shape in the gap at phone size (dim, no features); the pair breathes.
+
+SHOT 11  19.25-21.45 s  [p1c]  (L04 at 19.45, W: "Clever... clever." words 19.45-20.00 and 20.75-21.30)
+STORY: from behind the water, soft and sweet: "Clever... clever." Both look at the falls; she is there, smiling.
+THREAT SIGN: (A) the falls + gap filling the background; (B) her face in the gap, talking.
+WHERE: two framings (cut 20.55).
+  (A) 19.25-20.55 view F-LOW: the pair (embrace clutch, at the same spot) in the foreground, the falls behind; on the first "Clever" (19.45)
+      his head turns to the falls (head.yaw to the falls over 8 f), hers 3 f later; their faces outside y 200-640 (L04 plays; reframe(F-LOW,
+      1.0, her head plan point, (380, 1250)) if needed and say so). No mouth moves (she is off screen).
+  (B) 20.55-21.45 view F-GAP (as 7, push F x 1.08 so it is a new framing): her face `sweet`, `st.talk = x.talk("L04", t)` on the second
+      "clever" (20.75-21.30), hands still (joroSpin "pause" held); face centre y >= 700 (reframe(F-GAP, 1.08, FW.ANCHORS.gap, (540, 900))).
+ACTING: (A) the girl presses closer (embrace clutch, her head turns), breath stops on the word. (B) one slow blink after the word.
+LIGHT: th .80. RINGS: the falls foot. SOUND: L04 (her voice close; the mix puts it "behind water"), falls.
+NOT: no mouth on screen in (A); never teeth in (B). CHECK: (B) mouth opens on "clever" (talk), closes at voEnd (21.25); facecheck 0.
+
+SHOT 12  21.45-23.85 s  [p1c]  (no line; low shakuhachi 21.45; hand_under 23.10)
+STORY: wide: he carries her away down the path; in the falls the woman's shape stands watching; in the pool a pale hand closes on the floating
+  red sandal and draws it under.
+THREAT SIGN: the woman's dim shape in the gap + the pale hand.
+BEFORE NEXT BEAT: the sandal gone under and its ring spreading, 0.4 s.
+WHERE: view F-WIDE (dusk). The pair: `embrace(Ad, Ag, u, { phase: "walk", ... })` on `walkTo(Ad, from, x1)` from the rock along
+  FW.ANCHORS.path (BACK view, k <= 40), away from the camera. The woman: drawJoro dim 1 at the gap, yaw toward the path (still).
+  The sandal: `JP.prop("sandal", ..., { state: "float" })` at the END of the sandalFloat path (bobbing in place near the falls foot). The hand:
+  `J.joroHand(t - 22.30, { at: sandal point })` rises at u 0.85 (22.30), closes on it, goes down in 20 f (gone at 23.10 = u 1.65); the sandal
+  goes under WITH the hand (JP float -> the hand's grip; contract); both cut at FW.waterLine.
+CAMERA: hold + drift F +3 %. LIGHT: th .60 (gold low, violet in the falls). RINGS: the hand (u 0.85, 1.65), the falls foot.
+SOUND: low shakuhachi 21.45, hand_under 23.10, falls, far footsteps (none: k 40). NOT: no face on the woman (dim 1); the hand never above the
+  wrist + 0.6 sleeve. CHECK: the walk's feet planted (legcheck), the sandal reads red until it goes under.
+
+SHOT 13  23.85-25.35 s  [p1d]  (L05 at 23.95, N: "He went back for his axe. He should have bought a new one."; pole dips 24.15 / 24.65 / 25.15)
+STORY: grey dawn: the father alone at the pool's edge, probing the water with a long bamboo pole.
+THREAT SIGN: a slow ring rising in the middle of the pool at FW.ANCHORS.riseAt every 0.8 s (something below), the dark gap in the falls.
+BEFORE NEXT BEAT: the third dip (25.15), 0.2 s.
+WHERE: view F-WIDE, dawn 1. Father: stand at FW.ANCHORS.fatherBank (3/4 from behind, facing the pool), k = anchor k. The pole (300 cm):
+  `holdProp(dad, pose, at, "R", poleProp)` (JP pole, grip 1) + L hand `reachTo(..., "L", () => JP grip 2 point)`; the pole angle is set by
+  the R hand target: it dips (tip 30 cm down into the water) at each cues.pole_dips time (down 8 f, up 10 f), tip rings (JP returns the tip).
+ACTING: stand clip held, breath; head down to the water. CAMERA: hold + push F +4 %. LIGHT: th .40, dawn 1 (grey-rose, mist band, no sun).
+RINGS: pole tip (each dip), riseAt (u 0.10, 0.90), falls foot. SOUND: L05, falls, birds far, pole dips.
+NOT: no sun disc, no pink, no blossom. CHECK: both hands on the pole every frame (contactcheck), the tip enters the water at each dip.
+
+SHOT 14  25.35-28.35 s  [p1d]  (L05 continues to 26.75; water rush 25.45; one koto note 25.72)
+STORY: I6: the pool bulges; a beautiful woman rises to the waist, hair and kimono bone DRY while the water streams round her, his axe held out
+  flat on both palms. He freezes.
+THREAT SIGN: the bulge, then her.
+BEFORE NEXT BEAT: her held-out axe still for 1.0 s and his frozen back.
+WHERE: view F-RISE, dawn 1. TARGET key-I6: the woman mid-right x 520-820, water line y ~1150; the falls behind her, top centre-right; the father
+  3/4 from behind in the left foreground, feet ~(300, 1850), k ~120. The bulge: `FW.swell(x, y, J.bulge(u - 0.10), t)` at FW.ANCHORS.riseAt
+  (8 f from u 0.10); the rise: `st = J.joroRise(u - 0.37, o)` (26 f, ease out) -> drawJoro({ ...st, yaw: 0, face: "sweet", hands: "palms" })
+  cut at FW.waterLine (her clip), dry flag on. The axe: `JP.prop("axe", ..., { state: "palms" })` on her two palm contact points (F1 gives
+  them). Father: stand at fatherBank, pole held (as 13, no dips), he FREEZES at u 0.37: breath stops, head still, R hand target fixed.
+CAMERA: hold; tiny push F +3 % from u 1.3. LIGHT: th .80, dawn 1; her kimono the only warm colour. RINGS: swell (u 0.10), her waist (every
+  0.5 s from u 0.40), pole tip, falls foot. SOUND: water rush 25.45, koto note 25.72, L05.
+NOT: no leg under the water (it spoils 17); no water ON her (dry); hair straight through the water line, never spread on it; no sun.
+CHECK: strip 25.35 / 25.45 / 25.6 / 25.8 / 26.1 / 26.6 / 27.5 / 28.3: bulge before the head; she ends to the waist; the axe flat on both palms
+  (two contacts); his figure ~k 120 bottom-left; layout within 10 % of the TARGET.
+```
