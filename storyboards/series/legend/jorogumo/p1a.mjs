@@ -77,7 +77,9 @@ function draw1(t, x) {
   const cs = FW.anchor(v, "cliffShadow"), kb = cs.h / (7.8 * 2.2);
   const cliffD = `M${(cs.x - cs.w / 2).toFixed(1)},${(cs.y - cs.h / 2).toFixed(1)} H${(cs.x + cs.w / 2).toFixed(1)} V${(cs.y + cs.h / 2 + 20).toFixed(1)} H${(cs.x - cs.w / 2).toFixed(1)} Z`;
   const Bd = JL.joroProfileBody(t, { x: cs.x, y: cs.y + cs.h / 2, k: kb, mode: "spin" });
-  const shadow = JL.joroShadow(Bd, "cliff", { at: [cs.x, cs.y + cs.h / 2], t, open: 1, flex: true, within: cliffD });
+  const gold = `<defs><radialGradient id="p1aCliffGold" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f0b060" stop-opacity="0.55"/><stop offset="1" stop-color="#f0b060" stop-opacity="0"/></radialGradient></defs>` +
+    `<ellipse cx="${cs.x.toFixed(1)}" cy="${cs.y.toFixed(1)}" rx="${(0.62 * cs.w).toFixed(1)}" ry="${(0.6 * cs.h).toFixed(1)}" fill="url(#p1aCliffGold)"/>`;   // D1: warm gold light under the shadow so it reads as a dark woman, not a tree
+  const shadow = gold + JL.joroShadow(Bd, "cliff", { at: [cs.x, cs.y + cs.h / 2], t, open: 1, flex: true, within: cliffD, colour: "#120a18", opacity: 0.85 });
   const lim = limbOf(g), out = D.out;
   const head = TH.loopHead(out, lim, { turns: 5 });
   const wind = lerp(0.6, 1.0, clamp(u / 0.30));
