@@ -144,6 +144,35 @@ function drawGirlHide(view, t, t0) {
 function barState(t) { const u = clamp((t - DROP0) / (DROP1 - DROP0)); return u <= 0 ? { state: "drop", u: 0, pivot: "E" } : u >= 1 ? { state: "brackets" } : { state: "drop", u, pivot: "E" }; }
 const AJI_S = (R) => R.at.ajiNail;
 
+
+// ---- shot 6 door: the leaf swung ajar about its W hinge (x -45) toward the porch, the night through the opening; the dust of the slam
+const SLAM0 = 10.82, SLAM1 = 10.95, AJAR = 25;
+const ajarAng = (t) => AJAR * (1 - clamp((t - SLAM0) / (SLAM1 - SLAM0)) ** 2);
+function ajarDoor(view, ang) {
+  if (ang < 0.4) return "";
+  const q = P3(view), a = ang * Math.PI / 180, Y = -1.5, X0 = -45, X1 = 47, Lw = X1 - X0, xe = X0 + Lw * Math.cos(a), ye = Y + Lw * Math.sin(a);
+  const M = LK.M, wood = LK.mix(M.post, M.clay, 0.45), dark = LK.mix(wood, LK.INK, 0.5);
+  const P = (pts) => "M" + pts.map((p) => { const c = q(...p); return `${c.x.toFixed(1)} ${c.y.toFixed(1)}`; }).join("L") + "Z";
+  const id = LK.uid("dr"), rect = [[X0, Y, 0], [X1, Y, 0], [X1, Y, 169], [X0, Y, 169]], at = (tt, h) => [X0 + tt * (xe - X0), Y + tt * (ye - Y), h];
+  let s = `<clipPath id="${id}"><path d="${P(rect)}"/></clipPath><g clip-path="url(#${id})"><path d="${P(rect)}" fill="${LK.mix(M.moon, M.plain, 0.45)}" opacity=".92"/>`;   // the night through the opening
+  const edges = [-45, -26.6, -8.2, 10.2, 28.6, 47];
+  edges.slice(0, -1).forEach((e0, i) => { const t0 = (e0 - X0) / Lw, t1 = (edges[i + 1] - X0) / Lw; s += `<path d="${P([at(t0, 0), at(t1, 0), at(t1, 169), at(t0, 169)])}" fill="${LK.mix(wood, dark, 0.25 + 0.1 * (i % 2))}"/>`; });
+  for (const [h0, h1] of [[26, 37], [133, 144]]) s += `<path d="${P([at(0, h0), at(1, h0), at(1, h1), at(0, h1)])}" fill="${LK.mix(wood, dark, 0.6)}"/>`;
+  s += `<path d="${P([at(0.96, 0), at(1, 0), at(1, 169), at(0.96, 169)])}" fill="${M.moon}" opacity=".5"/>`;   // the cold edge of the leaf
+  return s + "</g>";
+}
+function dust6(view, u) {   // u s after the impact: 16 specks off the lintel and the jambs, falling and fading over 0.6 s (positions from the index)
+  if (u < 0 || u > 0.6) return "";
+  const q = P3(view), life = 1 - u / 0.6, fr = (v) => v - Math.floor(v);
+  let s = "";
+  for (let i = 0; i < 16; i++) {
+    const r1 = fr(Math.sin(i * 12.9898) * 43758.5453), r2 = fr(Math.sin(i * 78.233) * 43758.5453), r3 = fr(Math.sin(i * 39.346) * 43758.5453);
+    const c = q(-45 + 92 * r1, -3, 150 + 24 * r2 - 30 * u * (0.5 + r3));
+    s += `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${((1.6 + 3 * r3) * c.s * (0.6 + u)).toFixed(1)}" fill="${LK.mix(LK.M.lime, LK.M.cane, 0.5)}" opacity="${(0.5 * life).toFixed(2)}"/>`;
+  }
+  return s;
+}
+
 function draw6(t, x) {
   const u = t - x.t0, dur = x.t1 - x.t0, A = t < CUT6;
   const th = A ? 0.6 : 0.5;
@@ -160,15 +189,18 @@ function draw6(t, x) {
     const gq = q(...HAT.gran), kg = 25.5 * gq.s, st0 = granState(t);
     const gripOf = (tt) => { const p = PR.gripPoint("bar", barState(tt), "endE").p; return [bc.x + p[0] * kb, bc.y + p[1] * kb]; };
     const rel = DROP0 + 0.5 * (DROP1 - DROP0);
-    const grip = (tt) => gripOf(Math.min(tt, rel));
-    const tgt6 = grip;   // after the release the hand stays where the bar end was (a sinking target flipped the stock elbow solver for one frame, ARM_POP 167 px)
-    const gst = reachTo(gActor, st0, "R", toHH(gq, kg, tgt6), { t, t0: x.t0 - 1, ramp: 0.2, pose: "hold" });
+    // FIX PASS: the hand on the bar end until the release, then it returns to her side (HANG on the grip's side of the shoulder) over 0.4 s: no held-out hand; open at the cut, closes on the bar 6 f in
+    const home = HANG(gq, kg, 0.7), back = path([[rel, gripOf(rel)], [rel + 0.4, home]]);
+    const tgt6 = (tt) => (tt <= rel ? gripOf(tt) : back(tt));
+    const pose6 = t < x.t0 + 0.2 || t > rel ? "open" : "hold";
+    const gst = reachTo(gActor, st0, "R", toHH(gq, kg, tgt6), { t, t0: x.t0 - 1, ramp: 0.2, pose: pose6 });
     const girl = drawGirlHide(view, t, x.t0);
-    // the plank door slams on the cut: a 3 f shake, then the door still shaking from outside (2 px, 6 f)
-    const f = (t - 10.83) * 30, f2 = (t - 11.20) * 30;
-    const dx = f >= 0 && f < 3 ? 5 * (f % 2 < 1 ? 1 : -1) * (1 - f / 4) : f2 >= 0 && f2 < 6 ? 2 * (Math.floor(f2) % 2 ? -1 : 1) : 0;
+    // FIX PASS (Sol 16): the leaf starts ajar (25 deg), closes over 4 f (10.82-10.95, accelerating) and hits at 10.95: a 2 px frame shake over 4 f + dust; then the door still shaking from outside (2 px, 6 f at 11.20)
+    const f2 = (t - 11.20) * 30, dx = f2 >= 0 && f2 < 6 ? 2 * (Math.floor(f2) % 2 ? -1 : 1) : 0;
     const aji = PR.prop("aji", R.at.ajiNail.x, R.at.ajiNail.y, R.at.ajiNail.s, { state: "onNail", id: "aji" }, t);
-    svg += `<g transform="translate(${dx.toFixed(1)} 0)">${R.mid}</g>` + aji + PR.prop("bar", bc.x, bc.y, kb, { ...bst, id: "bar" }, t) + girl.svg + drawGran(gst, gq, kg) + R.front + cutGlow(R.light);
+    svg += `<g transform="translate(${dx.toFixed(1)} 0)">${R.mid}${ajarDoor(view, ajarAng(t))}</g>` + aji + PR.prop("bar", bc.x, bc.y, kb, { ...bst, id: "bar" }, t) + girl.svg + drawGran(gst, gq, kg) + R.front + cutGlow(R.light) + dust6(view, t - SLAM1);
+    const fr = (t - SLAM1) * 30;
+    if (fr >= 0 && fr < 4) svg = `<g transform="translate(${(2 * (Math.floor(fr) % 2 ? -1 : 1) * (1 - fr / 5)).toFixed(1)} 0)">${svg}</g>`;
   } else {
     const cp = R.at.tablePlate;
     svg += R.mid + PR.prop("candle", cp.x, cp.y, cp.s, { ...PR.candleFromLight(L), id: "candle" }, t) + R.front + R.light;
@@ -200,8 +232,8 @@ function draw7(t, x) {
     svg += aji7(R, t, null);
   } else {
     const gq = q(...HAT.gran), kg = 25.5 * gq.s, base = { ...gActor.rest(t), Y: GRAN_Y };
-    const nail = [R.at.ajiNail.x, R.at.ajiNail.y], fist = [cm.x + FDIR * 1.8 * kc, cm.y - 0.1 * kc], hang = HANG(gq, kg, -0.3), chest = [gq.x + 0.1 * kg, gq.y - 4.6 * kg];
-    // the hand is already on the nail at the cut (the reach up happened in 7A); rip 13.35, fist to the chest, out to the crack for the slap 13.60, hold, back to the hang by 14.6
+    const lo = q(0, -4.6, 108), nail = [lo.x, lo.y], fist = [cm.x + FDIR * 1.8 * kc, cm.y - 0.1 * kc], hang = HANG(gq, kg, -0.3), chest = [gq.x + 0.1 * kg, gq.y - 4.6 * kg];
+    // FIX PASS: the hand takes the string's LOW end (h 108, under her chin line, not up at the nail: her arm never crosses her own face); it is already there at the cut (the reach happened in 7A); rip 13.35, fist to the chest, out to the crack for the slap 13.60, hold, back to the hang by 14.6
     const tgt = toHH(gq, kg, path([[CUT7, nail], [RIP, nail], [SLAP0, fist], [14.0, fist], [14.6, hang]]));
     const gst = reachTo(gActor, base, SIDE7, tgt, { t, t0: CUT7 - 1, ramp: 0.2 });
     const talk = x.talk("L05", t);
