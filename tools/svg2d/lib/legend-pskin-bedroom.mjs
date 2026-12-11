@@ -21,7 +21,11 @@
 //   o.split   a depth in cm: set parts nearer than this go to S.mid (drawn AFTER the people).   o.quiltFront true: quilt + pillows go to S.mid (they cover a person lying in bed).   o.faces [faceBoxes] keeps halos off faces.
 //   Returns { back, mid, front, light, at, cam, k, view, name, glow, parts }:  at.<name> = { x, y, kcm, khh, k } screen px of every PW.ANCHORS s3* point and PW.PLAN.S3.SPOTS point (feet h 0); k(x, y, h) stock k there;
 //   light = flame halos (painted, screen blend, faces cut out) for the lamp + candle; the floor pools (lamp, candle, door fan, dawn window) are already inside `back`, under the furniture and the people.
-// EXPORTS  bedroom(view, t, o), mirror(view, content, o), mirrorGeom(view), PLACE (plan extras: wall thickness 12, paper planes, wainscot 95), LIGHT_POS.
+// X3 (11 Dec 2026, FABLE-CHECK 5 + 6): the room has its own palette M (from PK.M, then WARM by the lamp: lamp 1 = wood #7a4a32 / walls #c99a6a at ANY threat; lamp .35 = part way; lamp out = lifted toward moon-lilac,
+//   mean luma >= 22 %); curtains crimson #7a2f4a, quilt #6a4a7a, gold #c9a24a, cream #f4ead8. New painted parts (no new options): floor boards 18 cm, bolsters, scalloped quilt + 9 cloud scrolls, 3-panel screen, 2 wall scrolls (north + south
+//   behind the mirror), shelf + 3 blue-white jars (east wall, north of the door), rug cloud border, bed feet, valance scallops, 6-fold curtains + 30 cm tassel, mirror rim + 8 knobs + carved stand, ONE flat moon shape on the floor.
+//   VIEW NOTE: s3-chen-below (C -400,40,66) only sees the south wall; for boards + carved bed base + quilt edge use e.g. C [-380,175,110] aimed at [-405,100,25], F 1500 (tested in the bench).
+// EXPORTS  bedroom(view, t, o), mirror(view, content, o), mirrorGeom(view), PLACE, WARM (plan extras: wall thickness 12, paper planes, wainscot 95), LIGHT_POS.
 // Layout: east wall x 0..12 with the door y +-85 h 0..200; west x -520 (bed head); north y -240 (screen at y -208); south y 240 (window x -180..-60 h 90..200; dressing table x -325..-175, mirror c -250,212,102 r 18).
 // Deterministic: no random, no wall clock.
 import * as PK from "./legend-pskin-look.mjs";
