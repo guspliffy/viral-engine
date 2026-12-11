@@ -1,0 +1,20 @@
+# Hand of Glory limb triage (build thread, 10 Dec). Confirm run after the one fix pass; frames looked at by the director.
+intended S01 ARM_POP thief.*  the Hand path moves from frame 0 (spec R1): his arm follows it at 1.19 s, 0.76 px over the limit
+intended S01 LEG_POP thief.*  same move: his ankles are off frame under the Hand
+intended S01 HAND_EDGE thief.R  the Hand enters from the frame edge by design (his arm is off frame)
+intended S03 *_POP thief.*  the A/B framing cut at 6.25 s inside the shot (spec), not a joint break
+intended S03 HAND_EDGE thief.*  framing A: his hand holds the Hand in from the frame edge
+intended S04 FOOT_FLOAT thief.*  he stands on the stairs (stairsDown); the check reads the room floor line
+intended S09 FOOT_SLIDE *  the A/B framing cut at 25.92 s; the girl is hidden in B
+intended S12 HAND_EDGE thief.R  the Hand rises into the frame from the edge at her face (insert)
+intended S13 FOOT_SLIDE girl.R  3.05 px (limit 3) from the camera zoom easing over a planted foot
+intended S17b FOOT_SINK thief.*  his feet are hidden behind the opening door leaf (opening clip)
+intended S20 ARM_POP girl.*  shot start at 51.92: the cut from 19 lands her mid-reach
+intended S22 HAND_EDGE girl.L  her far hand is out of frame while she carries the bucket
+intended S22 HAND_SIZE girl.R  0.44 hh vs 0.45: the mitten holding the bucket handle, seen side-on
+intended S23 HAND_EDGE girl.R  her arm runs to the edge as she swings the bucket (0.49 vs 0.5)
+intended S24b HAND_SIZE girl.R  0.44 hh: the mitten on the jug handle, side-on
+intended S25 HAND_SIZE girl.R  same mitten on the jug handle while she pours
+intended S26 FOOT_SLIDE father.*  the A/B framing cut at 69.82 s
+intended S26b FOOT_SLIDE father.*  his feet are below the frame edge during the reach (frame 72.3 looked at); the slide is not visible
+intended S26b FOOT_FLOAT father.*  his feet are below the frame in the reach for the gun; the check reads an off-frame floor

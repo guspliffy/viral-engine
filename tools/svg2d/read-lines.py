@@ -45,7 +45,7 @@ for lid, who, text, tone in spec["lines"]:
         v = {**v, "gain_db": 8}; print(f"  {lid}: whispered line, +8 dB over the narrator (set the voice's gain_db to change it)", flush=True)
     best = None
     for k in range(4):
-        seed = 1000 + int(lid[1:]) * 7 + k * 101
+        seed = 1000 + int(re.sub(r"\D", "", lid)) * 7 + (50 if re.search(r"[a-z]$", lid) else 0) + k * 101   # ids like L03b (Hand of Glory, 10 Dec)
         torch.manual_seed(seed); np.random.seed(seed)
         w = np.asarray(m.generate(text=f"({style}){said}", reference_wav_path=v["ref"], inference_timesteps=v.get("steps", 10), cfg_value=v.get("cfg", 2.0)), np.float32)
         words = hear(w)
