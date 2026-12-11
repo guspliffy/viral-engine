@@ -16,6 +16,7 @@ import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.m
 import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { hammock, hammockLie, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
 import { faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -84,6 +85,13 @@ function armShadow(view, hand3, a = 0.34) {
   const P = [[A[0] + nx * w0, A[1] + ny * w0], [B[0] + nx * w1, B[1] + ny * w1], [B[0] - nx * w1, B[1] - ny * w1], [A[0] - nx * w0, A[1] - ny * w0]].map((p) => px(view, [p[0], p[1], 0]));
   return `<polygon points="${P.map((p) => `${f1(p.x)},${f1(p.y)}`).join(" ")}" fill="${LK.E.shadowGround}" opacity="${a}"/>`;
 }
+const floorLog = (y) => logSurface({ id: "floor", a: [-200, y], b: [1300, y] });
+// 21: the shadow of his arm on the north wall (plan y -450), swinging toward bone 103 on the lay (57.45-57.80) and hanging still after
+function wallShadow(view, t) {
+  const sw = Math.sin(Math.PI * clamp((t - 57.45) / 0.35)) * (t < 57.8 ? 1 : 0), xt = 88 - 12 * sw, xh = 70 - 26 * sw;
+  const P = [[xt - 7, 158], [xt + 7, 158], [xh + 3, 92], [xh - 3, 92], [xh - 9, 78], [xh - 3, 82], [xh + 1, 76], [xh + 5, 84], [xh + 9, 76], [xh + 6, 92]].map(([x, h]) => px(view, [x, -450, h]));
+  return `<polygon points="${P.map((p) => `${f1(p.x)},${f1(p.y)}`).join(" ")}" fill="${LK.E.shadowGround}" opacity="0.42"/>`;
+}
 const groundShadow = (x, y, k, w = 1.6) => `<ellipse cx="${f1(x)}" cy="${f1(y + 0.03 * k)}" rx="${f1(w * k)}" ry="${f1(0.16 * k)}" fill="${LK.E.shadowGround}" opacity="0.42"/>`;
 
 const dbg = (n, t, D) => { if (process.env.P3A_DBG && D.hands?.near) { const h = D.hands.near; console.error(`S${n} t=${t.toFixed(2)} short=${!!h.short} tip=${h.tip && h.tip.map((v) => Math.round(v))}`); } };
@@ -150,13 +158,13 @@ function draw21(t, x) {
   st = reachTo(gA, st, "L", target, { t, t0: T_REACH, ramp: 0.3, step: STEP, lean: 8 });
   const g = stateOf(st);
   // looks and acting (head yaw: negative = toward screen left = the table; positive = grandma on screen right)
-  const look = (a) => ease((t - a) / 0.3);
-  const hy = -10 * (1 - look(58.10) + look(58.40) * 0.0) + 22 * look(58.10) * (1 - look(58.40)) - 6 * look(58.40);
-  const cal = ease((t - 58.35) / 0.3), breath = 0;
-  g.pose.head = { ...(g.pose.head ?? {}), yaw: u < 0.2 ? -12 : hy, nod: 8 };
+  // looks: 57.40 the candle (toward the table, negative yaw), 58.10 grandma (screen right, 0.3 s turn), 58.40 back to the plate
+  const hy = -12 + 34 * ease((t - 58.10) / 0.3) - 34 * ease((t - 58.40) / 0.25) - 4 * ease((t - 58.40) / 0.25);
+  const cal = ease((t - 58.30) / 0.2);
+  g.pose.head = { ...(g.pose.head ?? {}), yaw: hy, nod: 8 };
   g.pose.expr = cal > 0.5 ? { state: "calm" } : { state: "fear" };
-  if (Math.abs(t - 58.2) < 0.15) g.pose.expr = { state: "fear", up: 0 };
   // plate in hand from T_HELD
+  floorLog(gf.y);
   let girlDraw = girlSvg(g, gf.x, gf.y, kG), plateHeld = "";
   const atG = { x: gf.x + g.x * kG, y: gf.y, k: kG, yaw: g.yaw, on: "floor" };
   if (t >= T_HELD) {
@@ -166,7 +174,7 @@ function draw21(t, x) {
   }
   const tablePart = (t < T_HELD ? PR.prop("plate", tp.x, tp.y, sp, { state: "table", pitch: pit }) : "") + PR.prop("candle", tp.x, tp.y, sp, { state: "out", smoke: 0, plate: false }, t);
   const wt = RM.wallTop(view);
-  const svg = R.back + D.back + wt.svg + wt.fringe + sh + sk.back + sk.front + PR.boneRow(rowN(t, x), view, {}) + (A.laying ? "" : "") + R.mid + tablePart + groundShadow(gf.x, gf.y, kG) + girlDraw + plateHeld + D.front + tail(R, t);
+  const svg = R.back + wallShadow(view, t) + D.back + wt.svg + wt.fringe + sh + sk.back + sk.front + PR.boneRow(rowN(t, x), view, {}) + (A.laying ? "" : "") + R.mid + tablePart + groundShadow(gf.x, gf.y, kG) + girlDraw + plateHeld + D.front + tail(R, t);
   faces(x);
   return svg;
 }
@@ -185,6 +193,7 @@ function crawlShot(n, t, x, th, view, u) {
   const g = { ...cs.s, x: 0 };
   g.pose = { ...g.pose };
   const L = cs.L;
+  floorLog(L.oy);
   let gSvg = groundShadow(L.ox - cs.s.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);
   const plate = floorPlate(view, cs.plate.x, cs.plate.y, L.s);
   // grandma in her hammock
@@ -208,7 +217,7 @@ function crawlShot(n, t, x, th, view, u) {
   for (const b of [199, 200, 201, 202, 203, 204]) { const cl = x.TIM.bones.n_at.find((e) => e[1] === b); if (cl && t >= cl[0] + 5 / 30 - 1e-9) laid += laidSvg(view, b, G); }
   const wt = RM.wallTop(view);
   const sh = armShadow(view, A.s ? [slotOf(A.laying).p3[0], -392, 40] : [60, -392, 40], 0.34);
-  const svg = R.back + D.back + wt.svg + wt.fringe + sh + sk.back + sk.front + PR.boneRow(rowN(t, x), view, {}) + laid + (A.bone ?? "") + (A.dust ?? "") + R.mid + ham + plate + gSvg + D.front + tail(R, t);
+  const svg = R.back + wallShadow(view, t) + D.back + wt.svg + wt.fringe + sh + sk.back + sk.front + PR.boneRow(rowN(t, x), view, {}) + laid + (A.bone ?? "") + (A.dust ?? "") + R.mid + ham + plate + gSvg + D.front + tail(R, t);
   faces(x);
   return svg;
 }
@@ -240,6 +249,7 @@ function draw24(t, x) {
   const g = { ...E.g, pose: { ...E.g.pose } };
   g.pose.head = { ...g.pose.head, nod: g.pose.head.nod + 90 * back, dy: (g.pose.head.dy ?? 0) - back };
   g.pose.expr = talk > 0.03 ? { state: "tearful", talk } : { state: "tearful", blink: fl ? 1 : 0 };
+  floorLog(L.oy);
   const gSvg = groundShadow(L.ox - E.g.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);
   const plate = floorPlate(view, E.plate.x, E.plate.y, L.s);
   // bone 205: layBone start 65.15, clack 65.65
@@ -259,6 +269,7 @@ function draw25(t, x) {
   const E = endFrame(view), L = E.L, pq = px(view, PLATE);
   const g = { ...E.g, pose: { ...E.g.pose } };
   g.pose.expr = { state: "tearful" };
+  floorLog(L.oy);
   const gSvg = groundShadow(L.ox - E.g.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);
   const plate = floorPlate(view, E.plate.x, E.plate.y, L.s);
   const kind = PR.rowSlot(205).kind;
