@@ -65,7 +65,7 @@ export function brush(st = {}) {
   s += shape(st, `M${-hw - 0.1},${y1 - 1.5} L${hw + 0.1},${y1 - 1.5} L${hw + 0.1},${y1 + 0.5} L${-hw - 0.1},${y1 + 0.5}Z`, gold(), 1.5);
   s += `<path d="M${-hw - 0.1},${y1 - 0.5} L${hw + 0.1},${y1 - 0.5}" stroke="${goldD()}" stroke-width="0.14" fill="none"/><path d="M${-hw + 0.1},${y1 - 1.3} L${-hw + 0.1},${y1 + 0.3}" stroke="${mix(gold(), M.paper, 0.6)}" stroke-width="0.2"/>`;
   // the bristles (X3 fix, 11 Dec 2026): cream base on the first 45 % of their length, crimson #d0303c tip on the last 55 % (red = the film's signal colour), one highlight
-  const bd = `M${-hw + 0.05},${y1 + 0.5} C${-hw - 0.35},${n(y1 + 0.5 + Lb * 0.36)} ${-0.25},${n(y1 + 0.5 + Lb * 0.7)} 0,${n(y1 + 0.5 + Lb)} C0.25,${n(y1 + 0.5 + Lb * 0.7)} ${hw + 0.35},${n(y1 + 0.5 + Lb * 0.36)} ${hw - 0.05},${y1 + 0.5}Z`;
+  const bd = `M${-hw + 0.05},${y1 + 0.5} C${-hw - 0.4},${n(y1 + 0.5 + Lb * 0.3)} -0.6,${n(y1 + 0.5 + Lb * 0.78)} 0,${n(y1 + 0.5 + Lb)} C0.6,${n(y1 + 0.5 + Lb * 0.78)} ${hw + 0.4},${n(y1 + 0.5 + Lb * 0.3)} ${hw - 0.05},${y1 + 0.5}Z`;
   const split = y1 + 0.5 + 0.45 * Lb, cid = PK.uid("bt"), tipC = mix("#d0303c", INK, 0.06 * Math.max(0, Math.min(1, PK.threat()))), tipD = mix("#d0303c", INK, 0.4);
   s += `<path d="${bd}" fill="#f4ead8"/>`;
   s += `<clipPath id="${cid}"><rect x="-2" y="${n(split)}" width="4" height="12"/></clipPath><path d="${bd}" fill="${tipC}" clip-path="url(#${cid})"/>`;
