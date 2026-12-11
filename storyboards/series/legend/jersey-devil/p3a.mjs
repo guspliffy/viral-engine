@@ -27,7 +27,7 @@ const seg = (t, list) => { let r = list[0]; for (const [k, a] of list) if (t >= 
 const MA = actor(mother, { dir: -1 }), KN = MA.kneel(8), tK = 2.4;
 const GA = actor(girl, { dir: 1 });
 const BUCKET = [420, 248, 6], BAIL = 38, MK = [395, 232, 0];   // plan cm: the bucket base on the slab, bail apex above it; Mother's knees
-const CHEST = 3.1;                                              // hh above the floor: the bail hand at her chest
+const CHEST = 2.6;                                              // hh above the floor: the bail hand at her chest
 
 // the bucket's pouring-lip offset from the bail hand (cm, screen) at tilt rot (deg): the rim corner lowest on screen (same rule as the prop's pourLip)
 const lipOff = (rot) => { const a = rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[-14.6, 10], [14.6, 10]].map(([u, v]) => [u * c - v * s, u * s + v * c]).reduce((p, q) => (q[1] > p[1] ? q : p)); };
@@ -48,12 +48,12 @@ function mother22(R, t, expr, o = {}) {
   if (t >= 59.0) {
     const lo = lp(-110), want = (mouth.x - (lo[0] * pk * 0.9)) , ox = (want - ft.x) / k;   // the lip over the opening
     const up = ease((t - 59.0) / 0.47), dn = ease((t - 59.95) / 0.3);
-    tgt = [lerp(chestT[0], ox, up), lerp(chestT[1], chestT[1] + 0.5, up)];
+    tgt = [lerp(chestT[0], clamp(ox, chestT[0] - 0.9, chestT[0] + 0.9), up), lerp(chestT[1], chestT[1] + 0.3, up)];
     tgt = [lerp(tgt[0], restT[0], dn), lerp(tgt[1], restT[1], dn)];
   }
   const rotNow = t >= 59.95 ? rot * (1 - ease((t - 59.95) / 0.3)) + -90 * ease((t - 59.95) / 0.3) * 0 : rot;
   const pour = t >= 59.33 && t < 60.0 ? ease((t - 59.33) / 0.15) * (1 - ease((t - 59.85) / 0.15)) : 0;
-  const holding = t >= 56.40 && t < 60.45;
+  const holding = t >= 55.50 && t < 60.45;
   let svg, pose, hb = null, bucket = "";
   const st0 = { pose: s0.pose, Y: s0.Y, x: s0.x };
   const cp = prop("jd-bucket"), spec0 = cp.hold(pk, { grip: "bail", water: t >= 59.2 ? 0.4 : 1, rot: rotNow, pour, bail: BAIL });
@@ -61,7 +61,7 @@ function mother22(R, t, expr, o = {}) {
   const e = holding ? 1 : 0;
   if (holding) {
     // t0 56.40, ramp 0.25 = the near hand on the bail at 56.65; after 60.20 the hands let go (ramp out)
-    hb = holdBoth(MA, st0, at, spec, { target: () => tgt, t, t0: 56.40, ramp: 0.25, reach: { t1: 60.45 } });
+    hb = holdBoth(MA, st0, at, spec, { target: () => tgt, t, t0: 55.50, ramp: 1.15, reach: { t1: 60.45 } });
     pose = { ...hb.pose, expr };
   } else pose = { ...st0.pose, expr };
   if (o.head) pose = withHead(pose, o.head);
@@ -142,10 +142,10 @@ function shot23(t, x) {
     }
     return frame(R, clump);
   }
-  const u = t - 64.6, R = mk("F-DOOR", t, 23, clamp(u / 1.0), { push: [840, 840] });
+  const u = t - 64.6, R = mk("F-DOOR", t, 23, clamp(u / 1.0), { push: [840, 840] }); const R0 = t < 65.10 ? R : mk("F-DOOR", 64.9, 23, clamp(u / 1.0), { push: [840, 840] }); const R1 = mk("F-DOOR", t, 23, clamp(u / 1.0), { push: [840, 840] });
   const ft = pxAt(R, [95, 360, 31]), k = ft.k, at = { x: ft.x, y: ft.y, k, yaw: GY, on: "stool" };
   surf("stool", ft.x, ft.y, 200);
-  const an = R.door.anchors, st0 = { ...GA.rest(0), Y: GY };
+  const an = R0.door.anchors, st0 = { ...GA.rest(0), Y: GY };
   const near = Math.sin(GY * Math.PI / 180) >= 0 ? "R" : "L", far = near === "R" ? "L" : "R";
   // near hand -> the branch anchor with the larger raw x (the hand on the screen-right side); the far hand -> the other
   const aN = an.shoeR.x >= an.shoeL.x ? an.shoeR : an.shoeL, aF = aN === an.shoeR ? an.shoeL : an.shoeR, nearIsR = aN === an.shoeR;
@@ -170,7 +170,7 @@ function shot23(t, x) {
   }
   x.face(at.x, at.y - 4.6 * k, 0.45 * k);
   void shoe;
-  return frame(R, R.poolAt([95, 360], { r: 45 }) + svg + rim(R, girl, pose, at, 5));
+  return frame(R1, R1.poolAt([95, 360], { r: 45 }) + svg + rim(R, girl, pose, at, 5));
 }
 
 export const shots = [{ shot: 21, draw: shot21 }, { shot: 22, draw: shot22 }, { shot: 23, draw: shot23 }];
