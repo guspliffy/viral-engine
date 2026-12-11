@@ -146,7 +146,7 @@ function draw21(t, x) {
   const sk = sackOf(view), lip = sk.lip;
   const A = armFor(t, view, G, lip, { bones: [{ b: 103, clack: x.T[21] + 0.5 }], firstPrev: 1, prevB: 102 }, null);
   const s = A.s ?? S.gapRest(t, { at: G.at, dir: G.dir, hand: A.relFrom, fingers: "hang" });
-  const D = S.draw(s, G.at, { silent: true });
+  const D = S.draw(s, G.at, { silent: true }); dbg(21, t, D);
   const h3 = [slotOf(103).p3[0], slotOf(103).p3[1], 40];
   const sh = armShadow(view, h3, 0.36);
   // the plate on the table until it is in her hand; the stub stays
