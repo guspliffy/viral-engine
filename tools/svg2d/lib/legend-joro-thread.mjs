@@ -45,6 +45,7 @@
 //   segmentOf(limbs, name, o) -> { a, b, r }  limbs = limbsOf(person, pose, at); name "legL" | "legR" | "shinL" | "shinR" (knee-ankle) | "thighL" |
 //     "forearmL" | "forearmR" (elbow-wrist) | "armL" ... ; o.frac as above (default whole segment), o.r (px).
 //   limbsOf(person, pose, at) -> { legL: { hip, knee, ankle, heel, toe, fore }, legR, armL: { shoulder, elbow, wrist }, armR, k, legW } screen px, no svg drawn.
+//   loopHead(from, around, o) -> [x, y] where the line meets the limb when winding starts (end a taut / slack line here: no jump into loops).
 //   stumpLoops(c, rx, ry, h, turns = 3) -> { around: { c, rx, ry, h }, turns }  spread into o:  thread(pts, "loops", t, { ...stumpLoops(...), wind }).
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u;
@@ -292,4 +293,7 @@ export function ankleOf(person, pose, side, at = {}, o = {}) {
   const seg = { a: mixP(L.ankle, L.knee, f0), b: mixP(L.ankle, L.knee, f1_), r: o.r ?? 0.27 * limbs.legW * limbs.k };
   return { ...seg, ankle: L.ankle, knee: L.knee, toe: L.toe, heel: L.heel, fore: L.fore, side: S, k: limbs.k };
 }
+// the point where the standing line meets the limb / stump when the winding starts (wind 0): end a taut or slack line here so loops follow without a jump
+//   loopHead(from, around, o) -> [x, y]; around as in thread (limb segment or cylinder), o.turns / o.span as in thread, from = pts[0].
+export function loopHead(from, around, o = {}) { return helix({ ...o, around, wind: 0 }, from, pal(o).k, 0).head; }
 export function stumpLoops(c, rx, ry, h, turns = 3) { return { around: { c, rx, ry, h }, turns }; }
