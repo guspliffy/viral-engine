@@ -6,7 +6,7 @@
 import { logSurface } from "../../../contacts.mjs";
 import { makeStock, drawStock, resetIds } from "../stock.mjs";
 import { actor, play } from "../actions.mjs";
-import { walkTo, onSurface, stairs, stairGeom, logStairs } from "../feet.mjs";
+import { walkTo, onSurface, stairs, stairGeom, logStairs, shadowX } from "../feet.mjs";
 
 export const W = 1080, H = 1920, FPS = 30, HEAD = "";
 export const FLOOR = 1580;
@@ -72,7 +72,7 @@ export function draw(t) {
     const x = px(m, s.x);
     if (sh.stairs) { back += stairsSvg(m); logStairs(geom, sClipState(u), { k: m.k, origin: [m.x, FLOOR], owner: m.person.owner }); }
     else if (sh.cart) back += cartSvg(u, m);
-    fig += (sh.stairs ? "" : `<ellipse cx="${x.toFixed(1)}" cy="${FLOOR}" rx="${(0.9 * m.k).toFixed(1)}" ry="${(0.1 * m.k).toFixed(1)}" fill="#000" opacity="0.2"/>`) + drawStock(m.person, s.pose, { x, y: FLOOR, k: m.k, yaw: s.yaw, on: sh.cart ? "cart" : sh.stairs ? undefined : "floor" });
+    fig += (sh.stairs ? "" : `<ellipse cx="${px(m, shadowX(s)).toFixed(1)}" cy="${FLOOR}" rx="${(0.9 * m.k).toFixed(1)}" ry="${(0.1 * m.k).toFixed(1)}" fill="#000" opacity="0.2"/>`) + drawStock(m.person, s.pose, { x, y: FLOOR, k: m.k, yaw: s.yaw, on: sh.cart ? "cart" : sh.stairs ? undefined : "floor" });
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#e9dcc6"/><rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="#b99c78"/>${back}${fig}</svg>`;
 }
@@ -98,6 +98,20 @@ if (process.argv[1]?.endsWith("feet-board.mjs")) {
     const e = clip.at(clip.dur);
     console.log(`${name}: max planted-foot move per frame ${slide.toFixed(4)} hh; ${name === "stairs" ? `max planted foot off its tread ${maxY.toFixed(4)} hh; ` : ""}ends at x ${e.x.toFixed(3)} hh`);
   }
+  // shadow check (F1): the floor shadow's centre x within 0.25 hh of the mean foot x (heel-toe middle of both feet) at every 1/30 s frame of the walk/cart shots
+  globalThis.__LEGLOG = [];
+  for (const sh of SHOTS.filter((q) => !q.stairs)) {
+    let worst = 0, at = 0;
+    for (let f = 0; f <= sh.dur * 30; f++) {
+      const t = Math.min(sh.at + f / 30, sh.end - 1e-4); globalThis.__LEGLOG.length = 0;
+      const svg = draw(t), m = sh.m, cx = +svg.match(/<ellipse cx="([-\d.]+)" cy="1580"/)?.[1], legs = globalThis.__LEGLOG;
+      if (legs.length < 2) continue;
+      const d = Math.abs(cx - legs.reduce((a, l) => a + (l.heel[0] + l.toe[0]) / 2, 0) / legs.length) / m.k;
+      if (d > worst) { worst = d; at = t - sh.at; }
+    }
+    console.log(`shadow ${sh.id}: max |shadow x - mean foot x| ${worst.toFixed(3)} hh (at ${at.toFixed(2)} s; limit 0.25)`);
+  }
+  globalThis.__LEGLOG = undefined;
   if (process.argv.includes("--strip")) await strip();
 }
 

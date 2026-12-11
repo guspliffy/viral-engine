@@ -25,6 +25,10 @@
 //       and slides along it (an open mitten, its grip point from gripTarget, hand ahead o.handAhead 0.35 hh); needs o.k and o.origin [x px, y px] (lane origin).
 //       Levels: 0 = start platform, 1..n-1 treads, n = end landing. geom = stairGeom(...) with .levels [{ j, a, b, y }] (hh), .E0, .xEnd.
 //   stairGeom(cfg) -> geometry for drawing and logging: { sd, rise, run, n, levels, H(j), E0, xL, rail(hr) }
+//   shadowX(state) -> the lane x (hh) for an on-floor shadow under a clip state or play() result: halfway between the pelvis and the mean of both
+//       foot balls. walkTo keeps state.x at the start until its settle and walks the root through pose.root, so a shadow drawn at state.x lags the
+//       body by up to the whole walk; the pelvis alone swings 0.3-0.5 hh off the feet in a stride, so it is blended with them. Draw the shadow at
+//       origin + shadowX(s) * k (feet-board: within 0.2 hh of the mean foot x every frame).
 //   logStairs(geom, state, { k, origin: [x px, y px], owner }) -> logs every tread (logSurface) and both feet (logFoot, planted, on: tread id) of a
 //       stairs state, in screen px. drawStock folklimbs logs ONE `on` surface per figure, so a figure on different treads is logged here instead
 //       (draw it with no `on`). Call once per draw, after play().
@@ -49,6 +53,10 @@ const seq = (name, segs) => {
   const dur = segs.reduce((a, s) => a + s.dur, 0);
   return { name, dur, at(t) { let t0 = 0; for (const s of segs) { if (t < t0 + s.dur || s === segs.at(-1)) return s.f(clamp(t - t0, 0, s.dur)); t0 += s.dur; } } };
 };
+export function shadowX(s) {
+  const n = norm({ ...s, Y: s.Y ?? s.yaw ?? 0 });   // a clip state (Y) or a play() result (yaw)
+  return (toW(n, n.pose.root)[0] + (toW(n, n.pose.feet.L.ball)[0] + toW(n, n.pose.feet.R.ball)[0]) / 2) / 2;
+}
 const sdOf = (S) => (S === "L" ? 1 : -1);
 // through the front view of a turn the arms hang straight (a bent flat arm flips its elbow side; same as actions.mjs straight)
 function straight(r, u, P) {
