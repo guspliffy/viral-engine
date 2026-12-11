@@ -1,0 +1,112 @@
+// El Silbon, board slice p1a = shots 1-4 (SHOT-SPEC-P1.md lines 104-180, 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
+// Porch frame order: SP.back -> SP.light -> him D.back -> hammock + girl (drawHammock) -> him D.front -> SP.mid -> SP.front -> SP.glow -> grade, vignette, grain.
+// Every position is a plan point through the view (SW.camera(view).project); stock k = 25.5 * s at the person's feet point. Times come from x (T, TIM.cues), never typed twice.
+import * as LK from "../../../../tools/svg2d/lib/legend-silbon-look.mjs";
+import * as SW from "../../../../tools/svg2d/lib/legend-silbon-world.mjs";
+import * as SP from "../../../../tools/svg2d/lib/legend-silbon-porch.mjs";
+import * as S from "../../../../tools/svg2d/lib/folklore/cast/silbon.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { resetIds, drawStock } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { hammock, hammockSit, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
+import { faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+
+const girl = preset("girl-llano", { owner: "girl", hat: "on" });
+const gran = preset("abuela-shawl", { owner: "gran" });
+const gA = actor(girl, { dir: -1 });      // dir -1: faces screen left (spec shot 1)
+const nA = actor(gran, { dir: -1 });
+const EAR = nA.earCup(3.6, { yaw: -82 });  // profile, facing INTO the house; clip t 0.45 + 1.3 = the cup is up, the hold follows
+const EAR_T0 = 1.85;                       // clip time at u 0 of shot 3 (the hand is at the ear from the first frame)
+
+const HIM = { pelvisFeet: [-40, 140, 0], head: [-25, 195, 125], ropeAt: [-115, 225, 148], girlSeat: [-8, 225, 0], hooks: SW.PLAN.PORCH.chinchorro.hooks, rise: SW.PLAN.MARKS.himRise };
+
+const begin = (n) => { resetIds(); LK.resetIds(); const th = LK.shotThreat(n); LK.mood(th); return th; };
+const cuesOf = (x) => x.TIM.cues;
+const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); };
+
+// the porch rig of shots 1-3: view -> { Sx, cam, q (screen of a plan point), girl, him }
+function rig(n, t, x, view, th, o = {}) {
+  const cam = SW.camera(view), q = (px, py, ph = 0) => cam.project([px, py, ph]);
+  const Sx = SP.porch(view, t, { shot: n, threat: th });
+  // him: eaveBend continues from t = 0, head on the plan point, feet at the fold mark
+  const rope = q(...HIM.ropeAt), head = q(...HIM.head), kHim = 25.5 * q(...HIM.pelvisFeet).s;
+  const lower = o.lower ?? 0;
+  const note = o.notes ? S.notePulse(t, o.notes) : 0;
+  const s = S.eaveBend(t, { dir: 1, ropeAt: [rope.x, rope.y], face: o.face ?? "whistle", note, lower });
+  const at = S.atForHead(s, kHim, [head.x, head.y], s.yaw);
+  const D = S.draw({ ...s, st: { ...s.st, ...(o.rim ? { rim: o.rim } : {}) } }, at);
+  // her: hammockSit in the chinchorro, seat at the screen x of plan (-8, 225)
+  const gf = q(...HIM.girlSeat), kG = 25.5 * gf.s, a = q(...HIM.hooks[0]), b = q(...HIM.hooks[1]);
+  const H = hammock([a.x, a.y], [b.x, b.y], 1, { k: kG, floor: gf.y, seat: 1.9, seatX: gf.x, sway: hammockSwing(t), colour: LK.M.hamGirl, legs: -1 });
+  let gs = hammockSit(gA, H, t, { dangle: true, ...(o.sit ?? {}) });
+  gs = { ...gs, pose: { ...gs.pose, expr: o.expr ?? "calm", ...(o.head ? { head: { ...gs.pose.head, ...o.head } } : {}) } };
+  return { Sx, cam, q, D, H, gs, kG, gf, s };
+}
+const porchFinish = (R, mid, t) => R.Sx.back + R.Sx.light + R.D.back + mid + R.D.front + R.Sx.mid + R.Sx.front + R.Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+
+// ------------------------------------------------------------------------------------------------ shot 1
+function draw1(t, x) {
+  const th = begin(1), u = t - x.t0, dur = x.t1 - x.t0, cues = cuesOf(x), view = SW.shotView(1, u / dur);
+  const gnotes = cues.whistle_girl.notes;
+  const expr = u < 0.70 ? { state: "whistle", talk: S.notePulse(t, gnotes) } : { state: "calm" };
+  const R = rig(1, t, x, view, th, { notes: null, face: "whistle", expr });
+  const svg = porchFinish(R, drawHammock(girl, R.H, R.gs), t);
+  faces(x);
+  return svg;
+}
+
+// ------------------------------------------------------------------------------------------------ shot 2
+function draw2(t, x) {
+  const th = begin(2), u = t - x.t0, dur = x.t1 - x.t0, cues = cuesOf(x);
+  const view = SW.viewAt("P-YARD", { F: 2400, cx: 760, cy: 950, to: { F: 2470 }, u: u / dur });
+  const nts = cues.whistle.find((w) => w.shot === 2).notes;
+  const blink = Math.abs(t - 2.9) < 0.07 ? 1 : 0;
+  const R = rig(2, t, x, view, th, { notes: nts, face: "whistle", expr: { state: "calm", blink } });
+  const svg = porchFinish(R, drawHammock(girl, R.H, R.gs), t);
+  faces(x);
+  return svg;
+}
+
+// ------------------------------------------------------------------------------------------------ shot 3
+const CUT_B = 5.55;   // (A) -> (B) cut-in, spec: 3.70-5.55 / 5.55-6.65
+const GRAN_FEET = [-5, -35, 0];
+function draw3(t, x) {
+  const th = begin(3), u = t - x.t0, B = t >= CUT_B;
+  const view = B ? SW.view("P-GIRL", { F: 2100, cx: 640, cy: 1000 + 0 }) : SW.viewAt("P-GIRL", { cx: 640, F: 1500, to: { F: 1560 }, u: (t - x.t0) / (CUT_B - x.t0) });
+  const lower = ease((t - 3.90) / 1.50);
+  const talk = x.talk("L02", t);
+  const expr = talk > 0.03 ? { state: "talk", talk, look: 0 } : { state: "calm" };
+  // her head turns toward him in the last 10 f of the shot (head leads, body stays)
+  const turn0 = x.t1 - 10 / 30, hy = 60 * ease((t - turn0) / (10 / 30));
+  const R = rig(3, t, x, view, th, { lower, face: "shadow", expr, rim: { col: "#cfe0f5", side: 1 }, head: { yaw: hy } });
+  // grandma in the lit doorway (A only): earCup held, one step deeper 4.6-5.4
+  let gSvg = "";
+  if (!B) {
+    const gf = R.q(...GRAN_FEET), kg = 25.5 * gf.s, pl = play(EAR_T0 + u, EAR), dx = -0.4 * ease((t - 4.6) / 0.8);
+    gSvg = drawLayered(gran, pl.pose, { x: gf.x + (pl.x + dx) * kg, y: gf.y, k: kg, yaw: pl.yaw, on: "floor" });
+  }
+  const svg = R.Sx.back + R.Sx.light + gSvg + R.D.back + drawHammock(girl, R.H, R.gs) + R.D.front + R.Sx.mid + R.Sx.front + R.Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+  faces(x);
+  return svg;
+}
+
+// ------------------------------------------------------------------------------------------------ shot 4
+const RISE_T = 6.85, STAND_T = 8.05, TURN = 70;
+function draw4(t, x) {
+  const th = begin(4), view = SW.view("P-LOW"), cam = SW.camera(view), q = (px, py, ph = 0) => cam.project([px, py, ph]);
+  const Sx = SP.porch(view, t, { shot: 4, threat: th, roofFront: false });
+  const f = q(HIM.rise[0], HIM.rise[1], 0), k = 25.5 * f.s, o = { yaw: 150, turn: TURN };
+  const s = t < STAND_T ? S.rise(Math.max(0, t - RISE_T), o)
+    : S.blend(S.rise(1.2, o), S.stand(t - STAND_T, { yaw: 150, face: "stare", headYaw: -TURN, nod: 9, rattleAt: [8.10 - STAND_T] }), (t - STAND_T) / 0.1);
+  const D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: f.x, y: f.y, k }, { elev: -25 });
+  const svg = Sx.back + Sx.light + D.back + D.front + Sx.mid + Sx.front + Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+  faces(x);
+  return svg;
+}
+
+export const shots = [{ shot: 1, draw: draw1 }, { shot: 2, draw: draw2 }, { shot: 3, draw: draw3 }, { shot: 4, draw: draw4 }];
