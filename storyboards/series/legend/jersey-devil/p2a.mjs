@@ -71,7 +71,7 @@ export const shots = [
     resetIds();
     const u = t - x.t0, shutter = shutterAt(t);
     const R = jdRoom("JD-WINDOW", t, { sets: x.TIM.sets, seed: 14, over: { pitch: 12 }, shutter });
-    const shut = t >= 41.60, dv = devil(R, t).svg;
+    const shut = t >= 41.60, dv = shut ? "" : devil(R, t).svg;   // behind the shut leaf: not drawn (no ghost logs)
     // the girl kneels (one knee) on the bed's W end, facing final LEFT (raw right: dir +1), her near hand to the leaf's free edge (screen target = R.shutterEdge, follows the leaf)
     const A = GA, K = A.kneel(6), s0 = K.at(2.25), ft = px(R, [310, 340, 36]), k = ft.k, at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "bedG" };
     logSurface({ id: "bedG", a: [ft.x - 500, ft.y], b: [ft.x + 500, ft.y] });
