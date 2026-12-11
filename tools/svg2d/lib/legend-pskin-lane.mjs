@@ -57,7 +57,11 @@ function poly(c, P3, fill, o = {}) {
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), box = [Math.max(FR[0], Math.min(...xs)), Math.max(FR[1], Math.min(...ys)), Math.min(FR[2], Math.max(...xs)), Math.min(FR[3], Math.max(...ys))];
     if (box[2] - box[0] > 6 && box[3] - box[1] > 6) {
       const id = PK.uid("c"), [cols, np = 3, nd = 0, dl = 30, pa = 0.3] = o.tex, sd = o.seed ?? 1;
-      s += `<clipPath id="${id}"><path d="${PD(pts)}"/></clipPath><g clip-path="url(#${id})">${PK.patches(box, cols, sd, np, pa)}${nd ? PK.dabs(box, nd, sd + 5, cols, dl, Math.max(2, dl / 6), 0.35) : ""}</g>`;
+      // tiles of <= 260 px so a big near surface gets many small tone patches, not one huge ellipse
+      const nx = Math.max(1, Math.ceil((box[2] - box[0]) / 260)), ny = Math.max(1, Math.ceil((box[3] - box[1]) / 260)); let tx = "";
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const cb = [box[0] + (box[2] - box[0]) * i / nx, box[1] + (box[3] - box[1]) * j / ny, box[0] + (box[2] - box[0]) * (i + 1) / nx, box[1] + (box[3] - box[1]) * (j + 1) / ny], k = sd + (i * 7 + j * 13) * 11;
+        tx += PK.patches(cb, cols, k, nx * ny > 1 ? 1 : np, pa) + (nd ? PK.dabs(cb, Math.max(2, Math.round(nd / (nx * ny) + 1)), k + 5, cols, dl, Math.max(2, dl / 6), 0.35) : ""); }
+      s += `<clipPath id="${id}"><path d="${PD(pts)}"/></clipPath><g clip-path="url(#${id})">${tx}</g>`;
     }
   }
   return s;
@@ -80,7 +84,7 @@ function sky(c) {
 function ground(c) {
   const sq = S2.SQUARE, ln = S2.LANE, L = 4200;
   const outline = [[sq.x[0], 0, 0], [sq.x[1], 0, 0], [sq.x[1], 900, 0], [ln.x[1], 900, 0], [ln.x[1], L, 0], [ln.x[0], L, 0], [ln.x[0], 900, 0], [sq.x[0], 900, 0]];
-  let s = poly(c, outline, M.lane, { seed: 3, tex: [[M.laneT, M.laneL, M.lane], 8, 0, 0, 0.3] });
+  let s = poly(c, outline, M.lane, { seed: 3, tex: [[M.laneT, M.laneL, M.lane], 8, 0, 0, 0.11] });
   // slabs: cross joints every 120 cm in the lane, every 150 in the square, a centre seam; puddles
   const line = (a, b, w, col, al) => { const d = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]) ? [0, w / 2, 0] : [w / 2, 0, 0]; return poly(c, [[a[0] - d[0], a[1] - d[1], 0], [b[0] - d[0], b[1] - d[1], 0], [b[0] + d[0], b[1] + d[1], 0], [a[0] + d[0], a[1] + d[1], 0]], col, { a: al }); };
   for (let y = 960; y < L; y += 120) s += line([ln.x[0], y + jit(y, 14), 0], [ln.x[1], y + jit(y + 1, 14), 0], 2.5, M.laneL, 0.45);
@@ -169,6 +173,8 @@ function blob(c, x, y, rx, ry, fill, seed, o = {}) {
   if (o.lit !== false) s += `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><ellipse cx="${n(x - rx * 0.18)}" cy="${n(y - ry * 0.24)}" rx="${n(rx * 0.68)}" ry="${n(ry * 0.62)}" fill="${mix(fill, o.hi ?? E.moon, o.hiA ?? 0.14)}"/><path d="M${n(x - rx * 1.1)},${n(y + ry * 0.55)} Q${n(x)},${n(y + ry * 0.3)} ${n(x + rx * 1.1)},${n(y + ry * 0.6)} L${n(x + rx * 1.1)},${n(y + ry * 1.2)} L${n(x - rx * 1.1)},${n(y + ry * 1.2)} Z" fill="${PK.INK}" opacity="0.22"/></g>`;
   return s;
 }
+// 3 dark fold strokes across a rag / sack lump
+const folds = (x, y, rx, ry, sd) => [0, 1, 2].map((k) => `<path d="M${n(x - rx * (0.6 - 0.5 * hash(sd + k)))},${n(y - ry * (0.5 - 0.5 * hash(sd + k + 4)))} q${n(rx * 0.5)},${n(ry * (0.3 + 0.4 * hash(sd + k + 8)))} ${n(rx * (0.7 + 0.4 * hash(sd + k + 2)))},${n(ry * (0.2 + 0.6 * hash(sd + k + 6)))}" stroke="${PK.INK}" stroke-width="${n(Math.max(1.5, rx * 0.05))}" stroke-linecap="round" fill="none" opacity="0.3"/>`).join("");
 // cylinder basket / barrel / pot: base (x, y, h0), top h1, radii r0 r1 (cm); weave dabs when o.weave
 function cyl(c, x, y, h0, h1, r0, r1, fill, o = {}) {
   const q0 = c.P(x, y, h0), q1 = c.P(x, y, h1), hd = Math.max(40, Math.hypot(x - c.C[0], y - c.C[1]));
@@ -250,7 +256,7 @@ function lantern(c, x, y, hc, ph, size = 1, key = 0) {
   s += `<rect x="${n(cx - rx * 0.45)}" y="${n(cy + ry - 2 * q.s)}" width="${n(rx * 0.9)}" height="${n(6 * q.s)}" fill="${M.shutterL}"/>`;
   for (const k of [-0.25, 0, 0.25]) s += `<path d="M${n(cx + k * rx)},${n(cy + ry + 3 * q.s)} q${n(k * rx * 0.2)},${n(14 * q.s)} ${n(k * rx * 0.3 + Math.sin(c.t * 1.5 + ph + k * 5) * 1.5)},${n(26 * q.s)}" stroke="${mix(M.charm, M.shutterL, 0.3)}" stroke-width="${n(Math.max(1.2, 1.8 * q.s))}" fill="none"/>`;
   s += `</g>`;
-  if (lit > 0.02) { c.lights.push({ x: cx, y: cy, r: 95 * size * q.s * (0.92 + 0.08 * Math.sin(c.t * 5 + ph * 3)), a: 0.2 * lit, near: q.z }); }
+  if (lit > 0.02) { c.lights.push({ x: cx, y: cy, r: 150 * size * q.s * (0.94 + 0.06 * Math.sin(c.t * 5 + ph * 3)), a: 0.26 * lit, near: q.z }); }
   return s;
 }
 function lanterns(c) {
@@ -274,8 +280,8 @@ function stall(c) {
   // legs: crossed folding legs front + back, in the table's shadow
   for (const y of [y0 + 4, y1 - 4]) { m += poly(c, [T(x0 + 6, y, 0), T(x0 + 14, y, 0), T(x1 - 4, y, th - 6), T(x1 - 12, y, th - 6)], M.shutterL) + poly(c, [T(x1 - 6, y, 0), T(x1 - 14, y, 0), T(x0 + 4, y, th - 6), T(x0 + 12, y, th - 6)], M.shutterL); }
   // cloth: top + front + sides, plain cloud print
-  m += poly(c, [T(x0 - 2, y0, th + 2), T(x1 + 2, y0, th + 2), T(x1 + 2, y1 + 2, th + 2), T(x0 - 2, y1 + 2, th + 2)], M.cloth, { tex: [[M.clothT, M.cloud], 3, 8, 22, 0.25] });
-  m += poly(c, [T(x0 - 2, y1 + 2, th + 2), T(x1 + 2, y1 + 2, th + 2), T(x1 + 2, y1 + 3, 34), T(x0 - 2, y1 + 3, 34)], mix(M.cloth, M.shutterL, 0.1), { wob: 1, per: 30, tex: [[M.clothT, M.cloth], 2, 10, 20, 0.2] });
+  m += poly(c, [T(x0 - 2, y0, th + 2), T(x1 + 2, y0, th + 2), T(x1 + 2, y1 + 2, th + 2), T(x0 - 2, y1 + 2, th + 2)], mix(M.cloth, M.shutterL, 0.2), { tex: [[M.clothT, M.cloud], 3, 8, 22, 0.25] });
+  m += poly(c, [T(x0 - 2, y1 + 2, th + 2), T(x1 + 2, y1 + 2, th + 2), T(x1 + 2, y1 + 3, 34), T(x0 - 2, y1 + 3, 34)], mix(M.cloth, M.shutterL, 0.28), { wob: 1, per: 30, tex: [[M.clothT, M.cloth], 2, 10, 20, 0.2] });
   m += poly(c, [T(x1 + 2, y0, th + 2), T(x1 + 3, y1 + 2, th + 2), T(x1 + 3, y1 + 3, 40), T(x1 + 3, y0, 40)], mix(M.cloth, M.shutterL, 0.25));
   m += poly(c, [T(x0 - 3, y0, th + 2), T(x0 - 3, y1 + 2, th + 2), T(x0 - 3, y1 + 3, 40), T(x0 - 3, y0, 40)], mix(M.cloth, M.shutterL, 0.4));
   // cloud print: a row of two-loop clouds across the front cloth + the sides
@@ -340,8 +346,8 @@ function heap(c) {
   add(c, zc + 2, "back", body);
   const put = (x, y, hh, svg, hTop, k = 0) => { const z = c.z(x, y, hh); items.push({ z: z + k, layer: z < zc - 14 && hTop <= 52 ? "mid" : "back", svg }); };
   // sack / rag lumps
-  const lumps = [[-48, -22, 22, 30, 18, M.heapT], [-10, -34, 20, 26, 16, M.cloth], [30, -26, 24, 32, 20, M.heapL], [52, 6, 18, 24, 16, M.heapT], [-44, 20, 16, 22, 15, M.heapL], [-16, 30, 14, 20, 14, M.cloth], [26, 34, 15, 22, 15, M.heapT], [-28, -4, 40, 28, 18, M.heap], [10, 6, 46, 32, 20, M.heapT], [-4, -12, 56, 24, 12, mix(M.charm, M.heapL, 0.55)]];
-  lumps.forEach(([dx, dy, hh, rx, ry, col], i) => { const q = c.P(hx + dx, hy + dy, hh); if (q.z > 20) put(hx + dx, hy + dy, hh, blob(c, q.x, q.y, rx * q.s, ry * q.s * 0.92, col, c.seed * 5 + i, { hiA: 0.16 }), hh + ry, 0); });
+  const lumps = [[-48, -22, 22, 30, 18, M.basketT], [-10, -34, 20, 26, 16, M.cloth], [30, -26, 24, 32, 20, M.heapL], [52, 6, 18, 24, 16, mix(M.charm, M.heapL, 0.6)], [-44, 20, 16, 22, 15, M.heapL], [-16, 30, 14, 20, 14, mix(M.cloth, M.heap, 0.4)], [26, 34, 15, 22, 15, M.basketT], [-28, -4, 40, 28, 18, M.heap], [10, 6, 46, 32, 20, M.heapT], [-4, -12, 56, 24, 12, mix(M.charm, M.heapL, 0.55)]];
+  lumps.forEach(([dx, dy, hh, rx, ry, col], i) => { const q = c.P(hx + dx, hy + dy, hh); if (q.z > 20) put(hx + dx, hy + dy, hh, blob(c, q.x, q.y, rx * q.s, ry * q.s * 0.92, col, c.seed * 5 + i, { hiA: 0.2, j: 0.16 }) + folds(q.x, q.y, rx * q.s, ry * q.s, c.seed * 3 + i), hh + ry, 0); });
   // baskets: standing, toppled, one on top with a hole
   put(hx + 54, hy + 52, 0, cyl(c, hx + 54, hy + 52, 0, 34, 20, 27, M.basket, { weave: M.basketT, top: M.templeIn, topA: 0.5 }), 34, 6);
   put(hx - 62, hy + 40, 0, cyl(c, hx - 62, hy + 40, 0, 30, 18, 24, M.basketT, { weave: M.basketL, top: M.templeIn, topA: 0.5 }), 30, 6);
@@ -354,9 +360,9 @@ function heap(c) {
   for (let i = 0; i < 9; i++) { const x = hx - 90 + hash(c.seed + i * 3) * 190, y = hy + 40 + hash(c.seed + i * 3 + 1) * 70, q = c.P(x, y, 0); if (q.z > 20) { const r = (3 + 4 * hash(c.seed + i)) * q.s; put(x, y, 0, `<path d="M${n(q.x - r * 1.5)},${n(q.y)} L${n(q.x)},${n(q.y - r * 1.1)} L${n(q.x + r * 1.4)},${n(q.y - r * 0.1)} L${n(q.x + r * 0.5)},${n(q.y + r * 0.6)} Z" fill="${i % 2 ? M.jar : M.jarT}"/>`, 5, 0); } }
   // a broken cart wheel leaning on the east side, a few sticks and a snapped broom
   { const q = c.P(hx + 92, hy + 18, 0), r = 36 * q.s; if (q.z > 20) put(hx + 92, hy + 18, 0, `<g opacity="0.95"><circle cx="${n(q.x)}" cy="${n(q.y - r)}" r="${n(r)}" fill="none" stroke="${M.shutter}" stroke-width="${n(4 * q.s)}"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${n(q.x)},${n(q.y - r)} l${n(Math.cos(k * 1.4 + 0.3) * r)},${n(Math.sin(k * 1.4 + 0.3) * r)}" stroke="${M.shutterT}" stroke-width="${n(2.6 * q.s)}"/>`).join("")}<circle cx="${n(q.x)}" cy="${n(q.y - r)}" r="${n(5 * q.s)}" fill="${M.shutterL}"/></g>`, 70, 5); }
-  for (let i = 0; i < 5; i++) { const q = c.P(hx - 40 + i * 20, hy + 8, 56 + (i % 2) * 6), q2 = c.P(hx - 40 + i * 20 + (i - 2) * 12, hy + 8, 112 - i * 4); if (q.z > 20) put(hx - 40 + i * 20, hy + 8, 56, `<path d="M${n(q.x)},${n(q.y)} L${n(q2.x)},${n(q2.y)}" stroke="${i % 2 ? M.shutterT : M.basketT}" stroke-width="${n(Math.max(1.6, 2.4 * q.s))}" stroke-linecap="round"/>`, 56, 8); }
+  for (let i = 0; i < 4; i++) { const q = c.P(hx - 40 + i * 24, hy + 8, 56 + (i % 2) * 6), q2 = c.P(hx - 40 + i * 20 + (i - 2) * 12, hy + 8, 112 - i * 4); if (q.z > 20) put(hx - 40 + i * 20, hy + 8, 56, `<path d="M${n(q.x)},${n(q.y)} L${n(q2.x)},${n(q2.y)}" stroke="${i % 2 ? M.shutterT : M.basketT}" stroke-width="${n(Math.max(1.2, 1.3 * q.s))}" stroke-linecap="round"/>`, 56, 8); }
   // rags: a pad of straw + cloth on top where he sits / lies
-  { const q = c.P(hx, hy, top), r = 52 * q.s; if (q.z > 20) items.push({ z: zc - 3, layer: "back", svg: blob(c, q.x, q.y, r, 15 * q.s, M.basketT, c.seed + 77, { hiA: 0.1 }) + PK.dabs([q.x - r, q.y - 10 * q.s, q.x + r, q.y + 10 * q.s], 18, c.seed + 6, [M.basket, M.cloud, M.basketL], 20 * q.s, 2.4, 0.55) }); }
+  { const q = c.P(hx, hy, top), r = 52 * q.s; if (q.z > 20) items.push({ z: zc - 3, layer: "back", svg: blob(c, q.x, q.y, r, 15 * q.s, M.basketT, c.seed + 77, { hiA: 0.1, j: 0.2 }) + blob(c, q.x - r * 0.35, q.y - 4 * q.s, r * 0.45, 9 * q.s, mix(M.basket, M.heapL, 0.35), c.seed + 79, { hiA: 0.14, j: 0.2 }) + PK.dabs([q.x - r, q.y - 10 * q.s, q.x + r, q.y + 10 * q.s], 18, c.seed + 6, [M.basket, M.cloud, M.basketL], 20 * q.s, 2.4, 0.55) }); }
   for (const it of items) add(c, it.z, it.layer, it.svg);
 }
 
@@ -376,6 +382,9 @@ function temple(c) {
   // the wall: left of the door, right, the lintel zone above
   const wallTex = { seed: c.seed + 31, wob: 1.2, tex: [[M.templeWall, M.plasterT, M.shutterT], 5, 18, 40, 0.2] };
   s += poly(c, R(W0, -dw - 14, 0, hT), M.templeWall, wallTex) + poly(c, R(dw + 14, W1, 0, hT), M.templeWall, wallTex) + poly(c, R(-dw - 14, dw + 14, T.h + sill + 4, hT), M.templeWall, wallTex);
+  s += poly(c, R(W0, W1, 0, 34), M.laneL, { a: 0.55 });
+  for (const x of [-380, -230, 230, 380]) s += poly(c, R(x - 9, x + 9, 0, hT - 10, 5), M.shutterL, { wob: 0.6, a: 0.92 }) + poly(c, R(x - 14, x + 14, hT - 40, hT - 10, 6), M.shutterL, { a: 0.9 });
+  for (let i = 0; i < 16; i++) { const x = W0 + 40 + hash(c.seed + i * 5) * 840, hh = 60 + hash(c.seed + i * 5 + 1) * 250; if (Math.abs(x) > dw + 30) s += poly(c, R(x, x + 20 + 30 * hash(i + c.seed), hh, hh + 6 + 14 * hash(i + 9), 2), M.templeWall === "" ? M.shutterT : M.plasterT, { a: 0.35 }); }
   for (const sg of [-1, 1]) { const a = sg * (dw + 4); s += poly(c, R(a - 12, a + 12, 0, T.h + sill + 6, 8), M.shutterL, { wob: 0.6 }) + poly(c, R(a - 16, a + 16, 0, 24, 9), M.laneL); }                       // door posts
   s += poly(c, R(-dw - 18, dw + 18, T.h + sill - 6, T.h + sill + 14, 8), M.shutterL) + poly(c, R(-dw - 4, dw + 4, T.h + sill + 20, T.h + sill + 56, 6), M.shutterL) + poly(c, R(-dw, dw, T.h + sill + 24, T.h + sill + 52, 7), M.shutterT);   // lintel + a blank plaque
   for (const sg of [-1, 1]) { const x = sg * (dw - 2); s += poly(c, [[x, 0, sill], [x, -70, sill], [x, -70, T.h + sill - 6], [x, 0, T.h + sill - 6]], mix(M.shutterL, M.shutter, 0.3)); }                                // door leaves swung back inside
@@ -397,9 +406,10 @@ function mist(c, only) {
   const far = only === "square" ? Math.hypot(v.C[0], v.C[1]) : 1;
   const ds = (v.yaw === 90 ? [1100, 1900, 2800, 3600] : [0.55, 0.78, 0.94].map((k) => k * Math.max(520, Math.hypot(v.C[0], v.C[1])))).map((d) => d);
   ds.forEach((d, i) => {
-    const hh = [42, 62, 90, 110][i] * (0.6 + 0.6 * c.dawn), top = Array.from({ length: 13 }, (_, j) => { const u = (j / 12 - 0.5) * 2400; return [v.C[0] + f[0] * d + r[0] * u, v.C[1] + f[1] * d + r[1] * u, hh * (0.65 + 0.7 * hash(c.seed * 13 + i * 31 + j))]; });
-    const P3 = [[v.C[0] + f[0] * d - r[0] * 1200, v.C[1] + f[1] * d - r[1] * 1200, 0], ...top, [v.C[0] + f[0] * d + r[0] * 1200, v.C[1] + f[1] * d + r[1] * 1200, 0]];
-    add(c, d + 5, "back", poly(c, P3, M.mist, { a: 0.18 + 0.1 * c.dawn }));
+    for (const [lay, ha, al] of [[0, 1, 0.2], [1, 0.55, 0.18]]) {
+      const hh = [42, 62, 90, 110][i] * (0.6 + 0.6 * c.dawn) * ha, N = 28, top = Array.from({ length: N + 1 }, (_, j) => { const u = (j / N - 0.5) * 2400; return [v.C[0] + f[0] * d + r[0] * u, v.C[1] + f[1] * d + r[1] * u, hh * (0.45 + 0.9 * (0.5 + 0.5 * Math.sin(j * 0.9 + i * 2.3 + lay + c.seed)) * (0.7 + 0.5 * hash(c.seed * 13 + i * 31 + j + lay * 7)))]; });
+      const P3 = [[v.C[0] + f[0] * d - r[0] * 1200, v.C[1] + f[1] * d - r[1] * 1200, 0], ...top, [v.C[0] + f[0] * d + r[0] * 1200, v.C[1] + f[1] * d + r[1] * 1200, 0]];
+      add(c, d + 5 - lay, "back", poly(c, P3, M.mist, { a: (al + 0.08 * c.dawn) })); }
   });
   void far;
 }
@@ -432,10 +442,9 @@ function build(view, t = 0, o = {}, only = null) {
   if (!only || only === "temple") temple(c);
   if (!only) mist(c, "square");
   // ground pools sit right on the ground (after the ground, before every wall / prop)
-  const poolSvg = () => c.pools.map((p) => floorPool({ x: p.x, y: p.y, rx: p.rx, ry: p.ry, col: E.lanternPool, a: p.a })).join("");
+  const poolSvg = () => c.pools.map((p) => floorPool({ x: p.x, y: p.y, rx: p.rx, ry: p.ry, col: E.lanternPool, a: p.a }) + floorPool({ x: p.x, y: p.y, rx: p.rx * 0.6, ry: p.ry * 0.6, col: E.lanternPool, a: p.a * 0.8 })).join("");
   const grp = (layer) => c.items.filter((i) => i.layer === layer).sort((a, b) => b.z - a.z).map((i) => i.svg).join("");
   let back = grp("back");
-  if (!only && c.pools.length) { const g = c.items.filter((i) => i.layer === "back" && i.z >= 1e8).length; void g; const cut = back.indexOf("<!--pools-->"); void cut; }
   const poolMark = poolSvg();
   const backSorted = c.items.filter((i) => i.layer === "back").sort((a, b) => b.z - a.z), gi = backSorted.findIndex((i) => i.z < 1e8);
   back = backSorted.slice(0, gi < 0 ? backSorted.length : gi).map((i) => i.svg).join("") + poolMark + (gi < 0 ? "" : backSorted.slice(gi).map((i) => i.svg).join(""));
