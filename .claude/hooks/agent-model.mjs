@@ -46,12 +46,15 @@ export function verdict(input) {
 async function main() {
   let raw = "";
   for await (const c of process.stdin) raw += c;
-  const why = verdict(JSON.parse(raw || "{}"));
-  if (why) {
-    console.log(JSON.stringify({
-      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: why },
-    }));
-  }
+  const input = JSON.parse(raw || "{}");
+  const why = verdict(input);
+  const out = (extra) => console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", ...extra } }));
+  if (why) return out({ permissionDecision: "deny", permissionDecisionReason: why });
+  // spend meter (spend.mjs, folklore review 10 Dec 2026); loaded lazily so an old hook copy without it still runs
+  let m = null;
+  try { m = (await import("./spend.mjs")).meter(input); } catch {}
+  if (m && m.deny) return out({ permissionDecision: "deny", permissionDecisionReason: m.deny });
+  if (m && m.note) out({ additionalContext: m.note });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(() => {}); // never block on a hook error

@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v3, 10 Dec 2026)
+# Building paper: folklore channel (v4, 10 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).

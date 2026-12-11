@@ -25,19 +25,18 @@ ONE Sol batch for the whole film on the PC; the director's one 1200 px sheet per
 Codex job (prompt + 2-3 clean frames).
 
 **4. ONE fix pass:** the director decides every item's how and groups them by slice file; one fresh builder per
-file, one wave. A fault in 2+ slices is a shared-lib bug: ONE Opus builder fixes the lib (`opus-rule: lib-root`).
-No second check round: what is still open is hidden by staging, cut, or named on the draft card. Paste the
-builders' LEARNED bullets into the findings file.
+file, one wave; Fable's items: a fresh Fable, effort medium. A fault in 2+ slices is a shared-lib bug: ONE Opus
+builder fixes the lib (`opus-rule: lib-root`). No second check round: what is still open is hidden by staging, cut,
+or named on the draft card. Paste the builders' LEARNED bullets into the findings file.
 
 **5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>` (wakes the thread, never
 a wait loop); precheck clean; `node tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: the video, the
 named departures, the taste items.
 
-**6. Delivery** (the `clerk` does the chores from a checklist with exact titles, numbers and paths): covers lettered
-(`python3 tools/cover-title.py`, "bone" style, `covers/INDEX.md`), lettered + clean to the covers folder; post pack
-(`docs/rules/posting.md`); gate report to Jonny of at most 200 words, the rest in `DELIVERY.md`; ledger row
-(`node tools/ledger.mjs add`, cost per session from `get_session`, cost logs `/mnt/project-files/cost/logs/`); the
-clip PR. No fix PR or rule change per video: notes go in the ledger row for the channel's review.
+**6. Delivery** (the `clerk` does the chores from a checklist): the Codex cover with the title painted into the
+scene, no lettering after, `covers/INDEX.md`; post pack (`docs/rules/posting.md`); gate report to Jonny of at most
+200 words, the rest in `DELIVERY.md`; ledger row (`node tools/ledger.mjs add`, cost of BOTH threads from
+`get_session`); the clip PR. No fix PR or rule change per video: notes go in the ledger row for the review.
 
 **Who:** the thread decides and talks to Jonny; Fable: new people and creatures + the one check; Opus helper: specs;
 Sonnet builders: all code, never a creative choice; Sol/Codex (free): art, the check batch, covers; the clerk: chores.

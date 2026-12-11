@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { verdict as modelVerdict } from "../../.claude/hooks/agent-model.mjs";
 import { readFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
 
+const here0 = new URL("../../", import.meta.url).pathname;
 let bad = 0;
 const ok = (name, cond) => { if (!cond) bad++; console.log(`${cond ? "ok  " : "FAIL"} ${name}`); };
 const bash = (command, extra = {}, agent = "a1") => ({ agent_id: agent, tool_name: "Bash", tool_input: { command, ...extra } });
@@ -171,6 +172,43 @@ ok("builder opus-rule on fable refused", !!modelVerdict(spawn("builder", "claude
 ok("clerk opus-rule refused", !!modelVerdict(spawn("clerk", "opus", "opus-rule: hero")));
 ok("Explore untouched", modelVerdict(spawn("Explore")) === null);
 ok("other tools pass", modelVerdict({ tool_name: "Bash", tool_input: {} }) === null);
+
+// spend.mjs: the spend meter and the call-back guard (folklore review 10 Dec 2026)
+{
+  const sp = await import("../../.claude/hooks/spend.mjs");
+  const near = (a, b) => Math.abs(a - b) < 0.001;
+  // a real Kuchisake-onna turn (Opus): $1.4553362 in its usage record
+  ok("spend: Opus price matches a measured record", near(sp.usageCost("claude-opus-5-5", { input_tokens: 51, cache_read_input_tokens: 5603441, output_tokens: 8841, cache_creation: { ephemeral_1h_input_tokens: 19703, ephemeral_5m_input_tokens: 0 } }), 1.4553362));
+  ok("spend: Sonnet price matches the Kuchisake builders ($36.81)", Math.abs(sp.usageCost("claude-sonnet-5-5", { input_tokens: 2042, cache_read_input_tokens: 102983981, output_tokens: 1171357, cache_creation: { ephemeral_5m_input_tokens: 5917215, ephemeral_1h_input_tokens: 0 } }) - 36.809) < 0.05);
+  ok("spend: Fable price matches the Kuchisake creature work ($41.56)", Math.abs(sp.usageCost("claude-fable-5-2", { input_tokens: 6117, cache_read_input_tokens: 26910144, output_tokens: 487300, cache_creation: { ephemeral_5m_input_tokens: 1525791, ephemeral_1h_input_tokens: 86025 } }) - 41.557) < 0.1);
+  const root = mkdtempSync(join(tmpdir(), "spend-"));
+  const main = join(root, "s1.jsonl"), sub = join(root, "s1", "subagents");
+  mkdirSync(sub, { recursive: true });
+  const line = (id, model, u) => JSON.stringify({ type: "assistant", message: { id, model, usage: u } });
+  const big = { input_tokens: 2, cache_read_input_tokens: 0, output_tokens: 0, cache_creation: { ephemeral_1h_input_tokens: 3000000, ephemeral_5m_input_tokens: 0 } };
+  // $24 thread (one message streamed into two lines counts once) + a $10 builder with 150k context = $34
+  writeFileSync(main, [line("m1", "claude-opus-5-5", big), line("m1", "claude-opus-5-5", big)].join("\n") + "\n");
+  writeFileSync(join(sub, "agent-b1.jsonl"), line("m2", "claude-sonnet-5-5", { input_tokens: 0, cache_read_input_tokens: 150000, output_tokens: 1000000, cache_creation: { ephemeral_5m_input_tokens: 0 } }) + "\n");
+  ok("spend: thread + agents summed, each message once", near(sp.threadSpend(main), 24 + 0.015 + 10));
+  const spawn = (extra = {}, prompt = "TASK T1") => ({ tool_name: "Agent", transcript_path: main, tool_input: { subagent_type: "builder", prompt, ...extra } });
+  ok("spend: under the cap a spawn gets the meter line", /Spend meter: .*\$34\.02 of its \$44\.00/.test(sp.meter(spawn()).note) && !sp.meter(spawn()).deny);
+  ok("spend: over the cap a new agent is refused", !!sp.meter(spawn(), 50).deny);
+  ok("spend: over the cap the clerk still runs", !sp.meter(spawn({ subagent_type: "clerk" }), 50).deny);
+  ok("spend: over the cap Jonny's go lets it run", !sp.meter(spawn({}, "jonny-ok: Jonny 'go on, 3 builders'"), 50).deny);
+  ok("spend: agents themselves are not metered", sp.meter({ ...spawn(), agent_id: "x" }, 50) === null);
+  const back = (msg = "fix items 3, 7") => ({ tool_name: "SendMessage", transcript_path: main, tool_input: { to: "b1", message: msg } });
+  const later = Date.now() + 6 * 60 * 1000;
+  ok("call-back: a big agent idle 6 min is refused", sp.callBack(back(), later).startsWith("Refused"));
+  ok("call-back: within 5 min it passes", sp.callBack(back(), Date.now()) === "");
+  ok("call-back: jonny-ok passes", sp.callBack(back("jonny-ok: Jonny asked"), later) === "");
+  ok("call-back: unknown agent passes", sp.callBack({ ...back(), tool_input: { to: "zz", message: "x" } }, later) === "");
+  writeFileSync(join(sub, "agent-s1.jsonl"), line("m3", "claude-sonnet-5-5", { input_tokens: 0, cache_read_input_tokens: 40000, output_tokens: 10 }) + "\n");
+  ok("call-back: a small agent passes", sp.callBack({ ...back(), tool_input: { to: "s1", message: "x" } }, later) === "");
+  // wired into the hooks the cloud settings already run (no new hook name needed)
+  const run = (hook, input) => execFileSync(process.execPath, [here0 + ".claude/hooks/" + hook], { input: JSON.stringify(input) }).toString();
+  ok("agent-model.mjs prints the meter line", run("agent-model.mjs", spawn()).includes("Spend meter"));
+  ok("agent-model.mjs refuses over the cap", (() => { process.env.SPEND_CAP_USD = "10"; const o = run("agent-model.mjs", spawn()); delete process.env.SPEND_CAP_USD; return o.includes('"deny"'); })());
+}
 
 // tools/setup/cloud-setup.sh installs every agent in .claude/agents
 const here = new URL("../../", import.meta.url).pathname;
