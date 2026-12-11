@@ -41,6 +41,7 @@ const yawIn = (v, feet, phi) => {
 const girl = preset("girl-redskirt", { owner: "girl" }), dad = preset("man-woodcutter", { owner: "dad" }), gran = preset("granny-kappogi", { owner: "gran" });
 const CAST = { girl, father: dad, gran }, CLIP = {};
 const clipOf = (who, dir) => (CLIP[who + dir] ??= (() => { const A = actor(CAST[who], { dir }); return { A, K: A.kneel(80) }; })());
+const STEP_20 = false;   // spec: step false. OPEN (report): her arm is ~4 hh beyond his reach from his kneel spot; true = the stock bridge step, he shifts toward her
 const TC0 = 2.4;   // clip time inside the kneel hold (down 1.2-1.6 s + 0.45)
 
 // dry draw with the logs open (arm / head / hand points of a pose), logs of the real frame untouched
@@ -60,13 +61,13 @@ function person(who, cam, spot, t, o) {
   const origin = [q.x, q.y];
   if (o.reach) {
     const R = o.reach, tg = (tt) => { const p = R.target(tt); return [(p[0] - origin[0]) / k, (origin[1] - p[1]) / k]; };
-    st = reachTo(A, st, R.side, tg, { t: R.tt ?? t, t0: R.t0, ramp: R.ramp, step: false, pose: R.pose ?? "hold" });
+    st = reachTo(A, st, R.side, tg, { t: R.tt ?? t, t0: R.t0, ramp: R.ramp, step: R.step ?? false, pose: R.pose ?? "hold" });
   }
   const pose = { ...st.pose, blink: Math.max(st.pose.blink ?? 0, blink(t, o.ph ?? 0)),
     head: { ...st.pose.head, yaw: o.head?.yaw ?? 0, nod: (st.pose.head?.nod ?? 0) + (o.head?.nod ?? 0) },
     expr: o.talk > 0.03 ? { state: "talk", talk: o.talk, ...(o.exprKeep ?? {}) } : o.expr ?? "calm" };
-  const at = { x: q.x + (st.x ?? 0) * k, y: q.y, k, yaw: st.Y, on: "floor" };
-  logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
+  const FL = "floor-" + who, at = { x: q.x + (st.x ?? 0) * k, y: q.y, k, yaw: st.Y, on: FL };
+  const FL2 = "floor-" + who; logSurface({ id: FL, a: [0, q.y], b: [1080, q.y] });
   const pr = probe(() => drawStock(CAST[who], pose, at));
   return { pose, at, k, svg: drawStock(CAST[who], pose, at), person: CAST[who], who, head: pr.head };
 }
@@ -88,6 +89,7 @@ function frame(t, x, v, c) {
   out += floorPool({ x: tq.x, y: tq.y, rx: POOL_CM * tq.s, col: KLK.E.pool, a: 0.5 });
   if (c.sandal) { const q = cam.project(SANDAL); out += JP.prop("sandal", q.x, q.y, q.s, { state: "step" }, t); }
   // the table is drawn in S.mid (split just behind its far edge): people nearer the camera than the table go after it, the others before it
+  if (c.threadBehind && c.thread) out += c.thread(cam);   // the door-gap tip is behind everyone in the room
   const tDepth = cam.depth(TABLE), front = [];
   for (const who of c.who ?? ["father", "gran", "girl"]) {
     const sp = SPOT[who];
@@ -98,7 +100,7 @@ function frame(t, x, v, c) {
   }
   out += S.mid;
   for (const P of front) out += P.svg + lampLight(P, bulb);
-  out += (c.thread ? c.thread(cam) : "") + S.front + S.light;
+  out += (!c.threadBehind && c.thread ? c.thread(cam) : "") + S.front + S.light;
   out += air({ x: bulb.x, y: bulb.y, r: 300, col: KLK.E.bulb, a: 0.16, faces: faceBoxes() });
   return out + KLK.grade() + KLK.vignette() + KLK.grain(Math.round(t * 30));
 }
@@ -112,7 +114,7 @@ function draw18(t, x) {
   const u = t - x.t0, base = V_TABLE, gq = KW.camera(base).project(GAP), v = reframe(base, lerp(1.0, 1.05, sm(u / 2.8)), GAP, [gq.x, gq.y]);
   const teaTarget = (cam) => (tt) => { const p = cam.project(HANDLE); return [p.x, p.y]; };
   return frame(t, x, { ...v, name: "H-TABLE" }, {
-    sandal: true, thread: (cam) => gapThread(cam, u, 3),
+    sandal: true, threadBehind: true, thread: (cam) => gapThread(cam, u, 3),
     people: {
       father: () => ({ ph: 0.5, head: { nod: 8 }, expr: "calm" }),
       gran: (cam) => ({ ph: 1.7, expr: "calm", reach: { side: "R", target: teaTarget(cam), tt: u, t0: 0.2, ramp: 0.4 } }),
@@ -130,7 +132,7 @@ function draw19(t, x) {
       people: { gran: () => ({ yaw: -16, talk: x.talk("L10", t), expr: "calm", head: { yaw: hy, nod: nd }, ph: 0.4 }) } });
   }
   // B: the genkan close: the sandal on the step, the tip in the gap behind it, nobody
-  return frame(t, x, { ...JH.VIEWS["H-GENKAN"], name: "H-GENKAN" }, { sandal: true, who: [], people: {}, thread: (cam) => gapThread(cam, tg, 3) });
+  return frame(t, x, { ...JH.VIEWS["H-GENKAN"], name: "H-GENKAN" }, { sandal: true, threadBehind: true, who: [], people: {}, thread: (cam) => gapThread(cam, tg, 3) });
 }
 
 // ---------------------------------------------------------------- shot 20
@@ -153,7 +155,7 @@ function draw20(t, x) {
     people: {
       father: (cam) => {
         const yaw = -38;
-        return { yaw, talk: tf, expr: "stern", ph: 0.9, reach: { side: "L", target: armPt(cam, 37), tt: u, t0: 1.45, ramp: 0.25, pose: "hold" } };
+        return { yaw, talk: tf, expr: "stern", ph: 0.9, reach: { side: "L", target: armPt(cam, 37), tt: u, t0: 1.45, ramp: 0.25, step: STEP_20, pose: "hold" } };
       },
       girl: () => ({ yaw: 37, talk: tg, expr: scared ? "fear" : "calm", head: { yaw: hGirl }, ph: 2.2 }),
       gran: () => ({ expr: "calm" }),
