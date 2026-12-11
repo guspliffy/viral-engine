@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v4, 10 Dec 2026)
+# Building paper: folklore channel (v5, 11 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).
@@ -58,8 +58,13 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
   power word (Never, Not, Don't); no number in the first line, the command or claim before any question; no opening line explains
   the rule, show it working. The hook works cold (common knowledge, ideally aimed at "you"); nothing between the hook and
   the threat.
-- No place, date or backstory before ~20 s unless it plays over the threat; a flashback lands on someone who wants
-  something ("That night, a mother was so tired...") (`node tools/svg2d/hookcheck.mjs` on the script checks 0-10 s;
+- The legend's sound: when the threat has one (bells, tik-tik, a scissors snip, a rhyme, a crackle), line 1 names or
+  plays it, and the ending pays it off. The ending still comes fast and fits the story; it is never a fixed formula
+  such as "it comes back".
+- No place, date or backstory before ~20 s unless it plays over the threat. The country may be the very first words
+  when it is part of the rule sentence ("In Austria, if you hear bells at night, don't open the door."). This is allowed,
+  never a template: every video gets its own hook, and no two videos in a row open the same way. A flashback lands on
+  someone who wants something ("That night, a mother was so tired...") (`node tools/svg2d/hookcheck.mjs` on the script checks 0-10 s;
   read 10-20 s by hand).
   script). No lettering of ours burned in; no banner, no title card.
 
@@ -108,6 +113,11 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   `tools/svg2d/lib/folklore/stock/` (child, woman, man, elder on folkFigure, Lechuza look). A video makes its people with
   `makeStock(kind, { owner, head, hair, face, garment, palette })` (new identity only, never a new body or redraw) and moves
   them only with the approved actions in `stock/ACTIONS.md`. A new action or slot joins the stock with its own proof board.
+- Base v2 (11 Dec 2026): the story thread picks sets from the set bank at lock (`/mnt/project-files/videos/folklore-legend/base-v2/proof/set-bank.png`,
+  `tools/svg2d/lib/folklore/sets/README.md`); a video builds a set only when the bank has none. Every board takes mouths from
+  `folklore/talk.mjs`, light from `folklore/light.mjs` (pools on the floor under people, never a shape over a face), and moves people
+  only with the stock actions plus turnTo / reachTo / holdProp / carry / walkTo / onSurface / stairs: a slice never sets a yaw jump, a
+  hand spot or a body slide by hand.
 
 ## 6. Sound, voice, captions
 
