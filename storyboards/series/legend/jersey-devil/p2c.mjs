@@ -38,8 +38,8 @@ function shot20(t, x) {
   const Y0 = 180;                                                       // back to us, facing the door
   let s0 = { ...GA.rest(0), Y: Y0 };
   const tgt = (g) => () => [(g.x - fg.x) / k, (fg.y - g.y) / k];
-  s0 = reachTo(GA, s0, "L", tgt(near1), { t, t0: 54.90, t1: 56.00, ramp: 0.2, step: false, comfort: 1 });
-  s0 = reachTo(GA, s0, "R", tgt(far1), { t, t0: 54.90, t1: 56.00, ramp: 0.2, step: false, comfort: 1 });
+  s0 = reachTo(GA, s0, "L", tgt(near1), { t, t0: 54.90, t1: 56.00, ramp: 0.33, pose: "hold", step: false, comfort: 1 });
+  s0 = reachTo(GA, s0, "R", tgt(far1), { t, t0: 54.90, t1: 56.00, ramp: 0.33, pose: "hold", step: false, comfort: 1 });
   // turn 55.90-56.40 (front): from the reached state
   let pose = s0.pose, Y = s0.Y, xo = s0.x ?? 0;
   if (t >= 55.90) {
