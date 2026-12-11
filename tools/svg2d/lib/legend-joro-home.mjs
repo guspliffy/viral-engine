@@ -53,19 +53,19 @@ const aimYP = (C, P) => { const d = [P[0] - C[0], P[1] - C[1], P[2] - C[2]]; ret
 const AIM = (C, P, F, cy = 960) => { const a = aimYP(C, P); return V(C, +a.yaw.toFixed(1), +a.pitch.toFixed(1), F, cy); };
 export const VIEWS = {
   // shot 28 [I10]: from just behind the girl's pillow, up the room toward the door, lamp low-centre, rafters + planks fill the frame
-  "H-UP": V([7600, 4950, 62], -90, -56, 700, 960),
+  "H-UP": V([7600, 4950, 62], -90, -45, 1400, 960),
   // shot 39 [I14]: from the ceiling corner (NW, over the door wall) down at the lamp pool: father + girl at its centre, grandma at the lamp by the tansu
-  "H-HIGH": AIM([7330, 4425, 250], [7585, 4740, 35], 1250, 930),
+  "H-HIGH": AIM([7330, 4425, 250], [7575, 4725, 40], 1900, 940),
   // shots 18-21: from behind the girl's seat across the dinner table, the barred door and its gap far behind
   "H-TABLE": V([7600, 5030, 118], -90, 5, 1250, 1000),
   // shots 22-26: low from the pillow end across the three futons toward the door
-  "H-FUTONS": V([7600, 5235, 78], -90, 3, 1000, 960),
+  "H-FUTONS": V([7600, 5150, 68], -90, 5, 880, 960),
   // shots 30-31: low from the W side toward the dark corner NE (the girl dragged feet first)
-  "H-CORNER": AIM([7380, 4850, 52], [7740, 4640, 45], 1250, 960),
+  "H-CORNER": AIM([7345, 4950, 85], [7700, 4690, 40], 1350, 960),
   // shots 23-25: his futon and the wall he sits against (night 2), from the E, close
-  "H-FATHER": AIM([7585, 4870, 85], [7380, 4790, 75], 1700, 960),
+  "H-FATHER": AIM([7585, 4870, 85], [7335, 4800, 70], 2300, 960),
   // shot 22 + the sandal: the step edge with the sandal spot and the door gap beyond, close, low
-  "H-GENKAN": AIM([7650, 4715, 62], [7560, 4500, 22], 1250, 980),
+  "H-GENKAN": AIM([7625, 4705, 108], [7540, 4500, 20], 1300, 980),
 };
 export const viewOf = (v) => (typeof v === "string" ? { ...(VIEWS[v] ?? KW.view(v)), name: v } : v);
 
@@ -201,7 +201,7 @@ const stroke2 = (a, b, w, col, ink) => {   // a thin round rod between two plan 
 
 // ---------------------------------------------------------------- the ceiling boards
 function boards(seed) {
-  const { X0, X1, YF, YS, CEIL } = P0, NP = 18, W = X1 - X0, pw = W / NP, SEGS = 10, base = mix(M.iwall, M.wood, 0.55);
+  const { X0, X1, YF, YS, CEIL } = P0, NP = 18, W = X1 - X0, pw = W / NP, SEGS = 10, base = mix(M.wood, M.beam, 0.5);   // darker than KH's plain ceiling: aged planks
   let s = "";
   for (let i = 0; i < NP; i++) {
     const x0 = X0 + i * pw, x1 = x0 + pw, tone = (hash(seed + i * 7) - 0.5) * 0.22, pb = mix(base, tone > 0 ? M.paper : M.tree, Math.abs(tone));
