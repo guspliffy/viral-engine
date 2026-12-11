@@ -77,3 +77,4 @@ A new thread reads this file + its card `docs/rules/cards/build.md`, nothing els
 ## Cost of T1
 - $11.35 measured (get_session cost_usd at lock, 11 Dec 12:56 Berlin; includes the Fable designer, the Opus
   sets helper and the swipe reviewer) = ~0.8 % of the week. Build budget left under the 4 % cap: ~$44.
+DELIVERED 11 Dec 2026 ~17:40 Berlin: /mnt/project-files/videos/folklore-legend/silbon/final/el-silbon-final-1.08x.mp4; PR pending Jonny's merge it
