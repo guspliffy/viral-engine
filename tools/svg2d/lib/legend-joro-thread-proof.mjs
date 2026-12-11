@@ -32,6 +32,7 @@ export const MODES = [
   { id: "loops-stump", label: "stump loops 3 turns (k 3)", dur: 1.6, draw: (t) => { const o = { k: 3, threat: 1, ...stumpLoops([112, 54], 38, 11, 62, 3), wind: ramp(t, 0.1, 1.5) }, th = thread([[10, 24], loopHead([10, 24], o.around, o)], "loops", t, o); return bgS(195, 130) + th.back + stump(o.around.c, 38, 11, 62) + th.front; } },
   { id: "creep", label: "creep + hook (k 3)", dur: 3, draw: (t) => bgS(195, 130, 96) + thread([[10, 104], [95, 112], [180, 102]], "creep", t, { k: 3, threat: 1, speed: 62, len0: 6, hook: ramp(t, 2.5, 3.0) }) },
   { id: "pluck", label: "pluck at 0.2 s", dur: 0.6, ts: [0.15, 0.2, 0.2833, 0.3667, 0.45, 0.6], draw: (t) => bgS(195, 130) + thread([MA, MB], "pluck", t, { k: 3, threat: 1, pluckAt: 0.2 }) },
+  { id: "pluck2", label: "pluck at [0.1, 0.5] s", dur: 0.8, ts: [0.1, 0.2, 0.4, 0.5, 0.6, 0.8], draw: (t) => bgS(195, 130) + thread([MA, MB], "pluck", t, { k: 3, threat: 1, pluckAt: [0.1, 0.5] }) },
   { id: "snap", label: "snap at 0.3 s", dur: 1.1, ts: [0.2, 0.3, 0.3833, 0.4667, 0.6, 1.1], draw: (t) => bgS(195, 130, 118) + thread([[12, 30], [185, 56]], "snap", t, { k: 3, threat: 1, snapAt: 0.3, snapU: 0.45, floor: 118 }) },
 ].map((s) => ({ w: 195, h: 130, n: 6, ...s }));
 

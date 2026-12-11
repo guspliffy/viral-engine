@@ -29,7 +29,7 @@
 //     sag          slack sag in px at mid (default 0.14 x the chord, max 90);  sagTaut  taut sag (0.012 x chord, max 6)
 //     sway 1       slack sway (0 = still)
 //     tight 1      loops: 0 slack .. 1 taut (the loops grip: radius shrinks 10 %, the line straightens)
-//     pluckAt      seconds: the whole line vibrates, 10 Hz (3 frames a cycle at 30 fps), decaying in pluckDur 0.3 s, amp (default 0.03 x chord, 2..7 px);
+//     pluckAt      seconds (or an array of seconds: each one plucks, the latest at or before t rings): the whole line vibrates, 10 Hz (3 frames a cycle at 30 fps), decaying in pluckDur 0.3 s, amp (default 0.03 x chord, 2..7 px);
 //                  while it rings the line is drawn twice (the two extremes) so a still shows it
 //     snapAt snapU floor    (see snap)
 //     around       loops: a limb segment { a: [x, y], b: [x, y], r } (ankleOf / segmentOf return exactly this) or a cylinder (the stump)
@@ -116,9 +116,12 @@ function lineFor(base, mode, t, o) {
 }
 
 // the vibration of a plucked line (a koto string): the whole line, decaying. Returns the displaced path and the two extremes' amplitude
+// pluckAt: one time or an array of times (L3, 11 Dec 2026): each time plucks; the latest one at or before t rings (a new pluck restarts the ring)
+const pluckTime = (at, t) => { if (at == null) return null; if (!Array.isArray(at)) return at; let b = null; for (const a of at) if (a != null && a <= t && (b == null || a > b)) b = a; return b; };
 function pluckOn(path, t, o) {
-  if (o.pluckAt == null || t < o.pluckAt) return { path, amp: 0 };
-  const tau = t - o.pluckAt, dur = o.pluckDur ?? 0.3, chord = dist(path[0], path[path.length - 1]);
+  const pAt = pluckTime(o.pluckAt, t);
+  if (pAt == null || t < pAt) return { path, amp: 0 };
+  const tau = t - pAt, dur = o.pluckDur ?? 0.3, chord = dist(path[0], path[path.length - 1]);
   if (tau > dur) return { path, amp: 0 };
   const A = (o.amp ?? clamp(0.03 * chord, 2, 7)), env = A * Math.exp(-4.2 * tau / dur) * (1 - sm((tau - 0.8 * dur) / (0.2 * dur))), ph = Math.cos(2 * Math.PI * 10 * tau);
   const N = path.length - 1, ns = normals(path), seedP = o.seed ?? 1;
