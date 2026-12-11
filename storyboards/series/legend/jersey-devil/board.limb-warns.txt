@@ -1,0 +1,7 @@
+# Jersey Devil: the director's intended lines (limbgate / slicecheck / headcheck). Cut pops at framing cuts are added
+# per shot after the one check pass, from the triage list (never a blanket "*_POP *" line).
+intended * HEAD_TILT devil  horse-skull head hangs across the neck by design (Fable creature, FABLE-CHECK.md)
+intended * HAND_SIZE girl.L  stock child hand by design, 0.44 head heights against the 0.45 gate
+intended * HAND_SIZE girl.R  stock child hand by design, 0.44 head heights against the 0.45 gate
+intended S24 *_POP devil*  dropIn: he falls out of the chimney mouth in one frame, then stepOut on one clock
+intended S24 HAND_EDGE devil.R  first frame of the dropIn, the hand is cut by the hearth mouth clip
