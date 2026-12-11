@@ -19,7 +19,7 @@ const sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const rampT = (t, a, dur) => sm((t - a) / dur);   // 0 before a, 1 after a + dur
 
 // ---------------------------------------------------------------- plan numbers (SLICES act-3 plan, DESIGN)
-const SPOT = { father: [7515, 4760, 35], gran: [7685, 4760, 35], girl: [7600, 4840, 35] };
+const SPOT = { father: [7559, 4801, 35], gran: [7707, 4740, 35], girl: [7582, 4822, 35] };   // FX D9: dad 60 cm closer to her (beside the table's SW corner, on the tatami); D10: gran 30 cm farther from the girl
 const FACING = { father: 0, gran: 180, girl: 270 };   // plan degrees (E = 0, S = 90)
 const GAP = [7640, 4400, 1.25], GAP_IN = [7640, 4406, 1.25], SANDAL = [7520, 4585, 35], BULB = [7600, 4650, 213], TABLE = [7600, 4760, 35];
 const HANDLE = [7612, 4748, 74.5];   // the teapot's E handle (JH table set: px + 12, py = cy - 12, T + 6.5); no JH anchor exists for it
@@ -27,7 +27,8 @@ const CT0 = [7560, 4790, 262];       // the lowering thread's fixing (spec 20: b
 
 // ---------------------------------------------------------------- views (spec objects) + reframe (SLICES)
 const V19 = { C: [7545, 4800, 105], yaw: -15.9, pitch: -5.9, F: 1000, cx: 601, cy: 1060 };
-const V20 = { C: [7665, 4690, 100], yaw: 134.3, pitch: -3.7, F: 900, cx: 539, cy: 1060 };
+// FX: C moved 3 cm along the view axis (7665,4690 -> 7662.9,4692.1): the lib puts the table in the FRONT layer only at depth < 90 (it was 91.1, so the people were drawn over it, Sol 18); no visible change
+const V20 = { C: [7662.9, 4692.1, 100], yaw: 134.3, pitch: -3.7, F: 900, cx: 539, cy: 1060 };
 const reframe = (v, sc, P, px) => { const w = { ...v, F: v.F * sc }, q = KW.camera(w).project(P); return { ...w, cx: w.cx + px[0] - q.x, cy: w.cy + px[1] - q.y }; };
 const V_TABLE = { ...JH.VIEWS["H-TABLE"], name: "H-TABLE" }, V_WIDE = { ...KW.VIEWS["H-WIDE"], name: "H-WIDE" };
 
@@ -41,7 +42,7 @@ const yawIn = (v, feet, phi) => {
 const girl = preset("girl-redskirt", { owner: "girl" }), dad = preset("man-woodcutter", { owner: "dad" }), gran = preset("granny-kappogi", { owner: "gran" });
 const CAST = { girl, father: dad, gran }, CLIP = {};
 const clipOf = (who, dir) => (CLIP[who + dir] ??= (() => { const A = actor(CAST[who], { dir }); return { A, K: A.kneel(80) }; })());
-const STEP_20 = true;   // director 11 Dec: the stock bridge step moves him toward her (her arm is beyond his reach from his spot)
+const STEP_20 = false;   // FX D9 / Sol 18: no bridge step (it popped him at 42.89): his spot is close enough, lean 10
 const TC0 = 2.4;   // clip time inside the kneel hold (down 1.2-1.6 s + 0.45)
 
 // dry draw with the logs open (arm / head / hand points of a pose), logs of the real frame untouched
@@ -61,7 +62,7 @@ function person(who, cam, spot, t, o) {
   const origin = [q.x, q.y];
   if (o.reach) {
     const R = o.reach, tg = (tt) => { const p = R.target(tt); return [(p[0] - origin[0]) / k, (origin[1] - p[1]) / k]; };
-    st = reachTo(A, st, R.side, tg, { t: R.tt ?? t, t0: R.t0, ramp: R.ramp, step: R.step ?? false, pose: R.pose ?? "hold" });
+    st = reachTo(A, st, R.side, tg, { t: R.tt ?? t, t0: R.t0, ramp: R.ramp, step: R.step ?? false, lean: R.lean, pose: R.pose ?? "hold" });
   }
   const pose = { ...st.pose, blink: Math.max(st.pose.blink ?? 0, blink(t, o.ph ?? 0)),
     head: { ...st.pose.head, yaw: o.head?.yaw ?? 0, nod: (st.pose.head?.nod ?? 0) + (o.head?.nod ?? 0) },
@@ -166,7 +167,7 @@ function draw20(t, x) {
     people: {
       father: (cam) => {
         const yaw = -38;
-        return { yaw, talk: tf, expr: "stern", ph: 0.9, reach: { side: "L", target: armPt(cam, 37), tt: u, t0: 1.45, ramp: 0.25, step: STEP_20, pose: "hold" } };
+        return { yaw, talk: tf, expr: "stern", ph: 0.9, reach: { side: "L", target: armPt(cam, 37), tt: u, t0: 1.1, ramp: 0.6, step: STEP_20, lean: 10, pose: "hold" } };
       },
       girl: () => ({ yaw: 37, talk: tg, expr: scared ? "fear" : "calm", head: { yaw: hGirl }, ph: 2.2 }),
       gran: () => ({ expr: "calm" }),
@@ -178,7 +179,8 @@ function draw20(t, x) {
 // ---------------------------------------------------------------- shot 21
 function draw21(t, x) {
   const u = t - x.t0, base = V_WIDE, bq = KW.camera(base).project(BULB), v = reframe(base, lerp(1000, 1080, sm(u / 3.0)) / 1000, BULB, [bq.x, bq.y]);
-  const look = (a) => ({ nod: -18 * rampT(u, a, 8 / 30), up: u >= a });
+  const look = (a) => ({ nod: -18 * rampT(u, a, 6 / 30), up: u >= a });   // FX Sol 19: chins tip over 6 f, staggered 2 f, starting when the thread has retracted (2.0 + 4 f)
+  const R0 = 2.0 + 4 / 30;
   const lu = (a) => (u >= a ? { state: "lookUp", up: 1 } : "calm");
   const hEnd = u >= 2.0 ? lerp(190, 262, clamp((u - 2.0) / (4 / 30))) : lerp(200, 190, sm(u / 1.1));
   return frame(t, x, { ...v, name: "H-WIDE" }, {
@@ -188,9 +190,9 @@ function draw21(t, x) {
       return TH.thread([[a.x, a.y], [b.x, b.y]], "taut", u, { k: 3, hh: 70, pluckAt: (x.TIM.cues.twang ?? []).filter((q) => q >= x.t0 && q < x.t1).map((q) => q - x.t0)[0], glintAt: 0.3 });
     },
     people: {
-      father: () => ({ expr: lu(2.06), head: look(2.06), ph: 0.3 }),
-      gran: () => ({ expr: lu(2.06 + 3 / 30), head: { yaw: 40 * rampT(u, 0.1, 0.4), nod: -18 * rampT(u, 2.06 + 3 / 30, 8 / 30) }, ph: 1.2 + 0 }),
-      girl: () => ({ expr: lu(2.06 + 6 / 30), head: look(2.06 + 6 / 30), ph: 2.4 }),
+      father: () => ({ expr: lu(R0), head: look(R0), ph: 0.3 }),
+      gran: () => ({ expr: lu(R0 + 2 / 30), head: { yaw: 40 * rampT(u, 0.1, 0.4), nod: -18 * rampT(u, R0 + 2 / 30, 6 / 30) }, ph: 1.2 + 0 }),
+      girl: () => ({ expr: lu(R0 + 4 / 30), head: look(R0 + 4 / 30), ph: 2.4 }),
     },
   });
 }
