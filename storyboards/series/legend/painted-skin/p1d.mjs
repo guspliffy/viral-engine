@@ -27,8 +27,6 @@ const HH = 25.5;
 const wang = preset("scholar-blue", { owner: "wang" });
 const chen = preset("wife-pine", { owner: "chen" });
 const girl = preset("girl-loops", { owner: "girl" });
-// stock gap: headInBed's face ctx has no `sp`, which scholarFace (Wang's head) reads: a local copy of Wang whose def.face adds it (layers.mjs is not ours to change)
-const wangBed = { ...wang, def: { ...wang.def, face: (F, c, fb, ctx) => wang.def.face(F, c, fb, { ...ctx, sp: wang.def.faceSpec(ctx.id) }) } };
 const AW = actor(wang, { dir: -1 }), AC = actor(chen, { dir: 1 }), AG = actor(girl, { dir: 1 });
 
 let LT = null;
@@ -209,7 +207,7 @@ function draw15(t, x) {
   const ch = headOf(chen, cPose, c0.at); if (ch) x.face(ch[0], ch[1], 0.45 * c0.k);
   const hq = cam.project(PW.ANCHORS.s3WangFace);
   const wExpr = laugh ? { state: "talk", talk: 0.35 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 5 * (t - 35.30))), look: 0.3 } : { state: "calm", look: 0.3, blink: t >= 35.95 && t < 36.07 ? 1 : 0 };
-  const wangSvg = headInBed(t, { person: wangBed, x: hq.x, y: hq.y, k: 194, dir: 1, door: -1, cover: true, rise: 1e6, expr: wExpr });
+  const wangSvg = headInBed(t, { person: wang, x: hq.x, y: hq.y, k: 194, dir: 1, door: -1, cover: true, rise: 1e6, expr: wExpr, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, PW.lampLevel(0.35, t) * (1 - 0.7 * PK.dawnAmt())) }, body: ((f) => ({ to: [f.x, f.y], kTo: 194 * f.s / hq.s }))(cam.project([-318, 40, 52])) });   // L1: the sleeper, feet at the bed's foot end
   x.face(hq.x, hq.y, 0.45 * 194);
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, faces: faceBoxes() });
   return finish(S.back + chenSvg + S.mid + wangSvg + S.front + S.light, t);

@@ -28,8 +28,6 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const HH = 25.5, LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
 
 const wang = preset("scholar-blue", { owner: "wang" });
-// LIB GAP: headInBed's face ctx has no `sp`, which man.mjs scholarFace (Wang's head) reads: a person copy whose def.face adds it
-const wangBed = { ...wang, def: { ...wang.def, face: (F, c, fb, ctx) => wang.def.face(F, c, fb, { ...ctx, sp: wang.def.faceSpec(ctx.id) }) } };
 const chen = preset("wife-pine", { owner: "chen" });
 const tao = preset("taoist-grey", { owner: "taoist" });
 const taoNoSword = { ...tao, layers: (tao.layers ?? []).filter((l) => l !== "backSword") };   // the sheath-only state is not in layers.mjs (see header)
@@ -106,7 +104,7 @@ function draw21(t, x) {
   const chenLight = bodyLight(chen, pose, at, { from: [lampP.x, lampP.y], col: PK.E.lamp, a: 0.3 });
   // Wang: head on the pillow, eyes open, no blink, the quilt to the chin (spec numbers 785, 1539, k 209 at F 940)
   const wq = cam.project(PW.ANCHORS.s3WangFace), wk = 209 * (v.F / 940);
-  const wangSvg = headInBed(u, { person: wangBed, rise: 99, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true });
+  const wangSvg = headInBed(u, { person: wang, rise: 99, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, lampLv * (1 - 0.7 * PK.dawnAmt())) }, body: true });   // L1: the sleeper along the staged roll (dir -1)
   x.face(wq.x, wq.y, 0.5 * wk);
   const S = PB.bedroom(v, t, { lamp: lampLv, lampFallen: 0, door: 1, faces: faceBoxes(), quiltFront: true });
   void th; void w;

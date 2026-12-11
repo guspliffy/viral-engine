@@ -3,7 +3,7 @@
 // 40 Chen from below: the dark shape falls from her mouth, the heart glow pulses, both hands press the silk on Wang's open robe; 41 dawn: Wang opens his eyes, Chen sob-laughs;
 // 42 candle night: Chen at the dressing table (brush at the brow), Wang sits up watching; 43 Wang's face, cut to the bronze mirror (the red brush tip); 44 she turns, smiles, blows out the candle.
 // Frame order: set back -> floor pool -> people far to near (each with bodyLight) -> set mid -> held props -> set front -> set light (faces) -> PK.grade / vignette / grain.
-// LOCAL HELPERS (lib gaps, reported): probeHead / placed (head-target placement from a probe draw), wangBed (headInBed hands the scholar face no ctx.sp), beat (the heart pulse).
+// LOCAL HELPERS (lib gaps, reported): probeHead / placed (head-target placement from a probe draw), beat (the heart pulse).
 import * as PK from "../../../../tools/svg2d/lib/legend-pskin-look.mjs";
 import * as PW from "../../../../tools/svg2d/lib/legend-pskin-world.mjs";
 import * as PB from "../../../../tools/svg2d/lib/legend-pskin-bedroom.mjs";
@@ -24,7 +24,6 @@ const HH = 25.5;
 
 const chen = preset("wife-pine", { owner: "chen" });
 const wang = preset("scholar-blue", { owner: "wang" });
-const wangBed = { ...wang, def: { ...wang.def, face: (F, c, fb, ctx) => wang.def.face(F, c, fb, { ...ctx, sp: wang.def.faceSpec(ctx.id) }) } };
 const Ac = actor(chen, { dir: 1 }), Aw = actor(wang, { dir: -1 });
 const KNEEL = Ac.kneel(60), SIT_C = Ac.sit(60), SIT_W = Aw.sit(60);
 
@@ -89,7 +88,7 @@ function draw41(t, x) {
   // Wang: head in bed (calc 690, 959, k 186), eyes shut until 91.00, lids open 91.00-91.33, look to screen left from 91.35, weak voice on L19
   const open = seg(t, 91.00, 91.33), tk = x.talk("L19", t), look = -seg(t, 91.35, 91.55);
   const wexpr = tk > 0.03 ? { state: "talk", talk: 0.6 * tk, blink: 1 - open, look } : { state: "calm", blink: 1 - open, look };
-  const wsvg = headInBed(0, { person: wangBed, x: 690, y: 959, k: 186, dir: -1, door: 1, turn: 0, rise: 99, expr: wexpr });
+  const wsvg = headInBed(0, { person: wang, x: 690, y: 959, k: 186, dir: -1, door: 1, turn: 0, rise: 99, expr: wexpr, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, 0.5 * (1 - 0.7 * PK.dawnAmt())) }, body: ((f) => ({ to: [f.x, f.y], kTo: 186 * f.s / cam.project(PW.ANCHORS.s3WangFace).s }))(cam.project([-318, 40, 52])) });   // L1: the sleeper, feet at the bed's foot end
   // Chen: kneeling at [-400, 115], held kneel, yaw +60
   const q = cam.project([-400, 115, 0]), k = HH * q.s, ks = play(2.1 + u, KNEEL);
   const sob = t >= 92.50 ? { state: "talk", talk: 0.4 + 0.3 * Math.sin(2 * Math.PI * 4 * t) } : "calm";
