@@ -155,11 +155,11 @@ function draw17(t, x) {
   const th = begin(17), view = SW.shotView(17), u = t - x.t0, dur = x.t1 - x.t0;
   const v2 = { ...view, F: view.F * (1 + 0.08 * ease(u / dur)) };
   const C = ctxOf(v2), gf = C.q(SW.ANCHORS.granFace), kg = HH * gf.s;
-  // grandma SITS in her loaded sling (Sol 6; HM.roomHammock gran at H-GRAN x -107.5: the cloth runs under and in front of her), the near hand cupped at her ear
+  // grandma SITS in her loaded sling (Sol 6; HM.roomHammock gran at x -60 (-107.5 put the face at the frame edge, -35 a narrow V with the rope across her face): the cloth runs under and in front of her), the near hand cupped at her ear
   const talk = x.talk("L13", t), blink = Math.max(0, 1 - Math.abs(t - 46.6) / 0.2);
   const look = t < 45.75 ? { look: -0.5 } : { look: 0.9 };
   const expr = { state: "tearful", talk, ...look, blink };
-  const base = { pose: "sit", x: -107.5, expr }, f0 = quiet(() => HM.roomHammock(v2, "gran", t, base)).face;
+  const base = { pose: "sit", x: -60, expr }, f0 = quiet(() => HM.roomHammock(v2, "gran", t, base)).face;
   const earAt = f0 ? { x: f0.x - 1.0 * f0.r, y: f0.y + 0.1 * f0.r } : null;
   const G = HM.roomHammock(v2, "gran", t, earAt ? { ...base, hand: earAt, handT0: -100, handRamp: 0.01 } : base);
   const fl = C.r(SW.PLAN.FLAME);
