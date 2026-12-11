@@ -86,41 +86,42 @@ function draw20(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 21
-const CAM21 = { C: [-548, 15, 185], P: [-300, 0, 50] };
+// F-fix2 (Sol N12): the camera is at the FOOT side of the bed (east, a little north of the bed axis, 150 cm up, aimed at the pillow end) like shot 15, so Wang's head lies UPRIGHT on the pillow
+// (crown toward the headboard, chin toward us, neck tilted 34 deg toward his feet, as in 15) instead of upside down; Chen sits at the bed edge on the north side (as 15) and the lamp is in frame at the right
+const LAMP_HAND = "L", HEAD_LAMP = 25, HEAD_WANG = -25;   // her hand on the lamp (screen right) and head yaw (deg, + toward the lamp) before / after the turn to Wang (screen left)
+const CAM21 = { C: [-40, -50, 150], P: [-380, -38, 85] };
 // a named view with the camera moved to C and re-aimed at P (same aim formula as legend-pskin-world look())
 function aimView(name, { C, P }, F) {
   const v0 = PW.view(name, { F }), d = [P[0] - C[0], P[1] - C[1], P[2] - C[2]], h = Math.hypot(d[0], d[1]);
   return { ...v0, C, yaw: (Math.atan2(d[1], d[0]) * 180) / Math.PI, pitch: (-Math.atan2(d[2], h) * 180) / Math.PI };
 }
+const CHEN21_FEET = [-420, -35, 55];   // as p1d CHEN_FEET: she sits on the bed edge, north of Wang
 function draw21(t, x) {
-  const th = mood(21), u = t - x.t0, dur = x.t1 - x.t0, k0 = 172;
-  // F-p2b (S12): the camera is lifted over the headboard (C h 150 -> 185, aim lowered to the bed) so Wang's head on the pillow shows above the foreground rail; same x, F as the spec
-  const F21 = lerp(940, 980, ease(u / dur)), v = aimView("s3-door-out", CAM21, F21), cam = PW.camera(v), cam0 = PW.camera(PW.view("s3-door-out", { F: F21 }));
+  const th = mood(21), u = t - x.t0, dur = x.t1 - x.t0;
+  const F21 = lerp(2300, 2360, ease(u / dur)), v = aimView("s3-bed-two", CAM21, F21), cam = PW.camera(v);
   const lampLv = PW.lampLevel(lerp(0.3, 1, ease((t - 46.30) / 0.20)), t);
-  // Chen sits on the bed edge as 11: held sit, yaw 150, head target = her s3ChenHead anchor (calc 226, 917 at F 940)
-  const hq = cam.project(PW.ANCHORS.s3ChenHead), k = k0 * (hq.s / cam0.project(PW.ANCHORS.s3ChenHead).s) * (F21 / 940);
-  const s0 = play(2.0 + u, Ac3.sit(60)), hang = { pose: s0.pose, Y: 150, x: 0 };
+  // Chen: held sit (tc 2.0 + u) at yaw -35 (toward Wang, 3/4 to us, as shot 15); head target = her s3ChenHead anchor
+  const hq = cam.project(PW.ANCHORS.s3ChenHead), fq = cam.project(CHEN21_FEET), k = HH * fq.s;
+  const s0 = play(2.0 + u, Ac.sit(60)), hang = { pose: s0.pose, Y: -35, x: 0 };
   const lampP = cam.project([-330, -105, 88]);
-  const foot0 = cam.project([-420, -35, 55]);
-  const at00 = { x: foot0.x, y: foot0.y, k, yaw: 150, on: "floor" };
+  const at00 = { x: fq.x, y: fq.y, k, yaw: -35, on: "floor" };
   const atH = atForHead(chen, hang.pose, at00, hq.x, hq.y);
-  // her near hand (screen-left in the back view = L) on the lamp dish 46.30-46.60, she keeps the hand on the lamp (no return: the arm return flips the elbow IK, 266 px pop; she turns to Wang with the hand still up)
-  const w = ease((t - 46.30) / 0.15) * (1 - ease((t - 46.60) / 0.35));
-  let st1 = reachTo(Ac3, hang, "L", () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 45.70, ramp: 0.65, step: false, pose: "hold" });
+  // her hand on the lamp dish 46.30-46.60, kept up while she turns to Wang
+  let st1 = reachTo(Ac, hang, LAMP_HAND, () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 45.70, ramp: 0.65, step: false, pose: "hold" });
   const turn = ease((t - 47.00) / 0.30), fear = t >= 47.00;
-  const pose = { ...st1.pose, head: { ...(st1.pose.head ?? {}), yaw: 30 * turn }, expr: fear ? "fear" : "calm" };
-  const at = { ...atH, yaw: 150 };
+  const pose = { ...st1.pose, head: { ...(st1.pose.head ?? {}), yaw: HEAD_LAMP * (1 - turn) + HEAD_WANG * turn }, expr: fear ? "fear" : "calm" };
+  const at = { ...atH, yaw: -35 };
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
   const chenSvg = drawLayered(chen, pose, at);
   x.face(hq.x, hq.y, 0.5 * k);
   const chenLight = bodyLight(chen, pose, at, { from: [lampP.x, lampP.y], col: PK.E.lamp, a: 0.3 });
-  // Wang LIES IN the bed (as shot 15): head on the pillow at the headboard, body under the quilt along the bed to the feet end (cm anchors, same bed spot), eyes open, no blink
+  // Wang LIES IN the bed (as shot 15, same spot): head on the pillow, body under the quilt along the bed to the feet end (cm anchors), eyes open, no blink
   const wq = cam.project([-468, 40, 70]), wk = 24 * wq.s, wf = cam.project([-318, 40, 52]);
-  const wangSvg = headInBed(u, { person: wang, rise: 99, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, lampLv * (1 - 0.7 * PK.dawnAmt())) }, body: { to: [wf.x, wf.y], kTo: 24 * wf.s } });
+  const wangSvg = headInBed(u, { person: wang, rise: 99, x: wq.x, y: wq.y, k: wk, dir: 1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, lampLv * (1 - 0.7 * PK.dawnAmt())) }, body: { to: [wf.x, wf.y], kTo: 24 * wf.s } });
   x.face(wq.x, wq.y, 0.5 * wk);
   const S = PB.bedroom(v, t, { lamp: lampLv, lampFallen: 0, door: 1, faces: faceBoxes(), quiltFront: true });
-  void th; void w;
-  return finish(S.back + S.mid + chenSvg + chenLight + S.front + wangSvg + S.light, t);   // Chen sits on the quilt layer; Wang rests ON the bolster (drawn over it) and clear of the headboard rail
+  void th;
+  return finish(S.back + chenSvg + chenLight + S.mid + wangSvg + S.front + S.light, t);   // as shot 15: Chen behind the quilt layer, Wang on it
 }
 
 // ------------------------------------------------------------------------------------------------ shot 22
