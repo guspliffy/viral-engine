@@ -171,9 +171,10 @@ function draw9(t, x) {
   const tap = (tt) => { const pl = Math.max(pulse(22.31), pulse(22.44)); return [-1.3 + 0.12 * pl, P9.shoulder - 0.7 - 0.22 * pl, 1.5]; };
   const near = reachTo(At, tb, "R", () => { const [a, b, c] = tap(t); return [a, b, c]; }, { t, t0: 21.90, t1: 22.95, ramp: 0.3, pose: "point", step: false });
   const mouth = mouthExpr(x, "L07", t, { state: "stern" });
-  const pose = { ...near.pose, expr: { ...mouth, look: 0, blink: 0 } };
+  // FIX PASS (CUT_NEW 22.95): the whisk is in his far (L) hand all through shot 9, hanging at his side behind the stall table, so shot 10 starts with it already in that hand (only the handle top shows above the cloth)
+  const lh = near.pose.hands?.L, pose = { ...near.pose, hands: { ...near.pose.hands, ...(lh ? { L: { ...lh, pose: "hold" } } : {}) }, expr: { ...mouth, look: 0, blink: 0 } };
   const at = { ...AT9, x: AT9.x + near.x * k, yaw: near.Y };
-  const tSvg = drawLayered(tao, pose, at);
+  const tSvg = drawLayered(tao, pose, at) + holdProp(tao, pose, at, "L", { ...PP.holdSpec("whisk", k / HH, { swing: 0, n: 28 }), turn: false, rot0: 0 }).svg;
   const tLit = bodyLight(tao, pose, at, { from: [200, 300], col: PK.E.lantern, a: 0.25 });
   const boxes = []; addFace(x, boxes, tao, pose, at, 0.5 * k);
   const set = P.back + tSvg + tLit + P.mid + P.front + P.light(boxes);
@@ -181,8 +182,8 @@ function draw9(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 10
-const T_OFFER = 23.05, T_GRAB = 23.90, T_HAND = 24.50;
-const swingOf = (t) => (t < T_OFFER ? 0 : 0.6 * Math.sin(2 * Math.PI * 1.2 * t) * Math.exp(-(t - T_OFFER) / 1.2));
+const T_OFFER = 23.05, T_GRAB = 23.55, T_HAND = 24.50, T_REACH = 22.95;   // FIX PASS: the Taoist's reach starts with the shot (ramp 0.9, was 0.4: PROP_POP 143 px at 23.22), Wang's hands go in from 23.55 (ramp 0.55, was 23.90 / 0.35: the SNAP); the whisk grows from the Taoist's scale x1.3 (hair readable) to Wang's over the same time
+const swingOf = (t) => (t < T_OFFER ? 0 : 0.9 * Math.sin(2 * Math.PI * 1.2 * t) * Math.exp(-(t - T_OFFER) / 1.2));
 let AW10 = null;
 function draw10(t, x) {
   const th = mood(10), u = t - x.t0, dur = x.t1 - x.t0;
@@ -192,12 +193,12 @@ function draw10(t, x) {
   const tq = cam.project([-250, 360, 0]), tk = HH * tq.s * 1.06, wk = 300;
   const kT = tk / HH;                                                         // Taoist's px per cm
   const kW = wk / HH;                                                         // Wang's px per cm
-  const kk = (tt) => lerp(kT, kW, ease((tt - T_GRAB) / (T_HAND - T_GRAB)));  // the whisk's scale: the Taoist's until 23.90, Wang's from 24.50
-  const spec = (tt, gy = 0) => { const s = PP.holdSpec("whisk", kk(tt), { swing: swingOf(tt), n: 16 }); return { ...s, grip: [0, gy * kk(tt)], turn: false, rot0: 0 }; };   // turn:false, rot0 0: the whisk hangs vertical (the hand angle of a forward reach would lay it flat)
+  const kk = (tt) => lerp(kT * 1.3, kW, ease((tt - T_GRAB) / (T_HAND - T_GRAB)));  // the whisk's scale: the Taoist's until 23.90, Wang's from 24.50
+  const spec = (tt, gy = 0) => { const s = PP.holdSpec("whisk", kk(tt), { swing: swingOf(tt), n: 28 }); return { ...s, grip: [0, gy * kk(tt)], turn: false, rot0: 0 }; };   // turn:false, rot0 0: the whisk hangs vertical (the hand angle of a forward reach would lay it flat)
   // ---- the Taoist
   const tState = (tt) => {
     const ts = play(tt, At.stand(60)), tb = { pose: ts.pose, Y: -35, x: 0 }, orig = { x: tq.x, y: tq.y };
-    let s = reachTo(At, tb, "L", () => laneOf(orig, tk, [H.x, H.y]), { t: tt, t0: T_OFFER, t1: 24.90, ramp: 0.4, pose: "hold", step: false });
+    let s = reachTo(At, tb, "L", () => laneOf(orig, tk, [H.x, H.y]), { t: tt, t0: T_REACH, t1: 25.40, ramp: 0.9, pose: "hold", step: false });
     const pose = { ...s.pose, expr: { ...mouthExpr(x, "L08", tt, { state: "stern" }) } };
     return { pose, at: { x: tq.x + s.x * tk, y: tq.y, k: tk, yaw: s.Y, on: "floor10t" } };
   };
@@ -222,11 +223,11 @@ function draw10(t, x) {
   const ws = play(t, Aw.stand(60)), wb = { pose: ws.pose, Y: 125, x: 0 };
   let ends;
   if (t < T_HAND) { const w = tw(t, T, t < T_HAND); ends = endsOf(w, t); whiskSvg = w.svg; }
-  else { const d = 0.3 * wk * ease((t - 25.00) / 0.6); ends = { up: [frozen.up[0] - d, frozen.up[1]], dn: [frozen.dn[0] - d, frozen.dn[1]], rot: frozen.rot }; }
+  else { const e = ease((t - 25.00) / 0.6), d = 0.45 * wk * e, dy = 0.28 * wk * e; ends = { up: [frozen.up[0] - d, frozen.up[1] + dy], dn: [frozen.dn[0] - d, frozen.dn[1] + dy], rot: frozen.rot }; }   // FIX PASS: both hands draw the whisk toward his chest (left 0.45 wk, down 0.28 wk) and it ENDS there in his RIGHT hand: p1d's shot 11 starts from this
   const wo = { x: AW10.x, y: AW10.y };
   const lane = (p) => laneOf(AW10, wk, p);
-  let w1 = reachTo(Aw, wb, "R", () => lane(ends.up), { t, t0: T_GRAB, ramp: 0.35, pose: "hold", step: false });
-  w1 = reachTo(Aw, w1, "L", () => lane(ends.dn), { t, t0: T_GRAB, ramp: 0.35, pose: "hold", step: false });
+  let w1 = reachTo(Aw, wb, "R", () => lane(ends.up), { t, t0: T_GRAB, ramp: 0.55, pose: "hold", step: false });
+  w1 = reachTo(Aw, w1, "L", () => lane(ends.dn), { t, t0: T_GRAB, ramp: 0.55, pose: "hold", step: false });
   const wpose = { ...w1.pose, expr: { state: "calm", look: 0 } };
   const wat = { ...AW10, x: AW10.x + w1.x * wk, yaw: w1.Y };
   if (t >= T_HAND) { const w = holdProp(wang, wpose, wat, "R", spec(t, -7)); whiskSvg = w.svg; }
