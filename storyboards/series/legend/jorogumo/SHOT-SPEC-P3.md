@@ -175,3 +175,6 @@ CHECK: strip 89.5 / 89.8 / 90.1 / 90.5 / 91.0 / 91.5 / 92.0 / 92.5 / 92.74: face
 18. The ceiling thread over the girl's pillow (23-27) and the lowering thread over the table (20-21) are H1's plants (danger in the quiet shots;
     STORY names only "above the lamp" in 21): they hang where she hangs in 28.
 19. Length: END 93.45 at 1x = 86.5 s posted (target ~86): no padding.
+20. Shots 5, 6, 8A, 8C (director, measured after the falls fix): F-LOW / F-STUMP put the pair at k 300-550 or off frame. 5 + 8A use a slice
+    camera F-GRAB = look([-140,-60,135],[30,-700,50],1050,[600,860]) {wl 1300, th .45} (father k 119, girl k ~107, stump x 202, gap in frame);
+    6 = reframe(F-GRAB, 1.2, father plan point, (660,1150)) (k ~142, stump x ~78); 8B as written; 8C = reframe(F-ANKLE, 0.40, ankle, (560,1250)) (k 133).
