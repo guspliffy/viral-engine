@@ -63,9 +63,9 @@ const mouthExpr = (x, id, t, base) => { const m = x.talk(id, t); return m > 0.03
 // ------------------------------------------------------------------------------------------------ shot 7
 const T7 = 4.35;
 // FIX PASS p1c shot 7 (Sol 7, director answer 2): knee-up framing, no feet in frame; Wang at head (300, 1010) k 200 (boots start ~ y 1940); the arms pump at his sides (armsOut: the pump as hand height at his sides, never across the chest).
-const K7 = 210, WH7x = 410, GX7 = -110;
+const K7 = 210, WH7x = 440, GX7 = -110;
 let AT7 = null;
-const armsOut = (p) => { const h = {}; for (const n of ["L", "R"]) { const q = p.hands?.[n]; if (!q) { h[n] = q; continue; } const sg = n === "L" ? 1 : -1, r = p.root, u = clamp((q.at[2] - r[2] - 1.1) / 1.0, -0.6, 1.4); h[n] = { ...q, at: [sg * (0.95 + 0.08 * u), r[1] + 0.35 + 0.55 * u, r[2] + 0.1], elbow: [sg * 1.1, r[1] + 0.7, r[2] - 0.2] }; } return p.hands ? { ...p, hands: h } : p; };   // the stock run swings the hands 2-3.8 hh FORWARD (z): at yaw 0 the flat arm folds across the chest; here the swing (z) becomes the hand's height (3.3 +- 0.55 hh) at his sides, elbow pole outward
+const armsOut = (p) => { const h = {}; for (const n of ["L", "R"]) { const q = p.hands?.[n]; if (!q) { h[n] = q; continue; } const sg = n === "L" ? 1 : -1, r = p.root, u = clamp((q.at[2] - r[2] - 1.1) / 1.0, -0.2, 1.4); h[n] = { ...q, at: [sg * (0.95 + 0.08 * u), r[1] + 0.65 + 0.5 * u, r[2] + 0.1], elbow: [sg * 2.0, r[1] + 0.6, r[2] - 0.2] }; } return p.hands ? { ...p, hands: h } : p; };   // the stock run swings the hands 2-3.8 hh FORWARD (z): at yaw 0 the flat arm folds across the chest; here the swing (z) becomes the hand's height (3.3 +- 0.55 hh) at his sides, elbow pole outward
 const WX7 = -45;   // DEPARTURE: spec has Wang on the lane axis (x 0, head 540,795): at k 120 his body (+-190 px) hides the girl, who walks +-54 px about the axis 1.6 km behind him. Wang runs 45 cm west of the axis (head x ~ 330); the girl stays on the axis.
 const RUN_TC0 = 0.8;   // DEPARTURE: the clip starts from the rest stand (0.4 s gait ease-in): at tc 0 Wang would STAND on the cut from shot 6 (BEFORE NEXT BEAT says still running). Start 0.8 s in; the out leg (5.2 s) still covers 0.8 + 4.35. vg is unchanged (steady gait).
 let VGv = null;
@@ -168,8 +168,8 @@ function draw9(t, x) {
   const tb = { pose: still, Y: -15, x: 0 };
   // two taps (4 f each) on "heart": z forward 0.85 hh + 0.10 hh x pulse, at shoulder height - 0.4 hh in front of the chest
   const pulse = (a) => { const f = (t - a) * 30; return f >= 0 && f < 4 ? Math.sin((f / 4) * Math.PI) : 0; };
-  // FIX PASS (Sol 15): the old point (0, chest, 0.85) lay on his own chest + beard. Now the hand goes OUT to his near side (x -1.2 hh, screen left of the body), at chest-low (shoulder - 0.8 hh, above the table banner) and forward 1.5 hh = toward the lens = Wang's chest; each tap jabs 0.22 hh down and 0.12 in (more and the elbow flips across the chest).
-  const tap = (tt) => { const pl = Math.max(pulse(22.31), pulse(22.44)); return [-1.3 + 0.12 * pl, P9.shoulder - 0.7 - 0.22 * pl, 1.5]; };
+  // FIX PASS (Sol 15): the old point (0, chest, 0.85) lay on his own chest + beard. Now the hand goes OUT to his near side (x -1.2 hh, screen left of the body), at chest-low (shoulder - 0.8 hh, above the table banner) and forward 1.5 hh = toward the lens = Wang's chest; each tap jabs 0.15 hh down and 0.08 in (more and the elbow flips across the chest).
+  const tap = (tt) => { const pl = Math.max(pulse(22.31), pulse(22.44)); return [-1.3 + 0.08 * pl, P9.shoulder - 0.7 - 0.15 * pl, 1.5]; };
   const near = reachTo(At, tb, "R", () => { const [a, b, c] = tap(t); return [a, b, c]; }, { t, t0: 21.90, t1: 22.95, ramp: 0.3, pose: "point", step: false });
   const mouth = mouthExpr(x, "L07", t, { state: "stern" });
   // FIX PASS (CUT_NEW 22.95): the whisk is in his far (L) hand all through shot 9, hanging at his side behind the stall table, so shot 10 starts with it already in that hand (only the handle top shows above the cloth)
