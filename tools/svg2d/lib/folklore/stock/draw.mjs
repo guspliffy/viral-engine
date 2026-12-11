@@ -199,7 +199,7 @@ export function faceSvg(F, sp, col, e) {
     svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(b[0])},${n(b[1] - 0.03 * k)} ${n(b[0])},${n(b[1])} Q${n(b[0])},${n(c2[1])} ${n(c2[0])},${n(c2[1])}" fill="none" stroke="${col.nose ?? "#c48a74"}" stroke-width="${n(lineW(k) * 1.3)}" stroke-linecap="round"/>`;
   }
   // blush
-  if (sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; const c = F.p(F.fcx + side * 0.25 * F.cf * sq, 0.14 + nodY); svg += ellipse(c, 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, col.blush ?? "#f08a96", { op: col.blush ? 0.4 : 0.45 }); }
+  if (sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; const c = F.p(F.fcx + side * 0.25 * F.cf * sq, 0.14 + nodY); svg += ellipse(c, 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, col.blush ?? "#f08a96", { op: sp.blushOp ?? (col.blush ? 0.4 : 0.45) }); }
   // mouth
   const mw = 0.08 * (1 - 0.35 * as), mc = F.p(fx(0) + s * (e.scream ? 0.015 : 0.03), my);
   if (e.scream) svg += ellipse(mc, 0.075 * k * (1 - 0.25 * as), 0.105 * k, "#5a1f30") + ellipse([mc[0], mc[1] + 0.055 * k], 0.04 * k * (1 - 0.25 * as), 0.026 * k, "#b8505e");

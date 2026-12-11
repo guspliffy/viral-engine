@@ -488,9 +488,9 @@ export function actor(person, o = {}) {
   const headSizes = () => { const h = person.def.heads?.[person.id.head] ?? { w: 0.9, chin: 0.8 }; return { hs: h.w, chinY: h.chin / (1.05 + h.chin) }; };
   const worldPt = (s, q) => { const w = toW(s, q); return [w[0], w[1]]; };
   // flatPole at ANY yaw Y: the elbow in the PICTURE plane, perpendicular to the shoulder-wrist line, on the side that droops / goes back for side = dir (the stock kneel's thigh hands use d)
-  const flatPoleY = (sh, at, side, Y) => {
+  const flatPoleY = (sh, at, side, Y, m = 2) => {
     const c = Math.cos(Y * D2R), s = Math.sin(Y * D2R), scr = (q) => [q[0] * c + q[2] * s, -q[1]], a = scr(sh), b = scr(at), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -((b[1] - a[1]) / L) * side, ny = ((b[0] - a[0]) / L) * side;
-    return add(lerp3(sh, at, 0.5), [2 * nx * c, -2 * ny, 2 * nx * s]);
+    return add(lerp3(sh, at, 0.5), [m * nx * c, -m * ny, m * nx * s]);
   };
 
   // rockBundle(H 4, { yaw, expr, lean 8, keep, down, up }): SITTING (bed edge), both forearms cradle an empty blanket in front of the belly (wrists 0.28 apart, the forearms level,
@@ -575,12 +575,13 @@ export function actor(person, o = {}) {
   // keep: true holds the arms for lapHold { from: "open" }. Person: woman, child (any).
   const openPose = (p, S, w, o = {}, Y = Yr) => {   // the direction is set in the PICTURE (toward the side she faces, 30 deg below level, o.out toward / away from us), then turned into her frame: a 3/4 view keeps the arms off the camera axis
     const T = torso(p, P), sh = S === "L" ? T.sL : T.sR, sd = sdOf(S), La = P.ua + P.fa, bl = (o.below ?? 30) * D2R, f = Math.sign(Math.sin(Y * D2R)) || 1, near = Math.sin(Y * D2R) >= 0 ? "R" : "L";
-    const vw = unit([f * Math.cos(bl), -Math.sin(bl), (S === near ? 1 : -1) * (o.out ?? 0.5) * 0.5]), v = mv(Ry(-Y), vw), wr = add(sh, mul(v, (o.reach ?? 0.85) * La));
+    const vw = unit([f * Math.cos(bl), -Math.sin(bl), (S === near ? 1 : -1) * (o.out ?? 1) * 0.5]), v = mv(Ry(-Y), vw), wr = add(sh, mul(v, (o.reach ?? 0.85) * La));
+    if (S !== near) wr[1] += 0.15 * Math.sin(Y * D2R) ** 2 * w;   // X2: in profile the far arm 0.15 higher so two arms read
     p.hands[S] = layer(p.hands[S], { at: wr, elbow: flatPoleY(sh, wr, d, Y), pose: "open", dir: v }, w);
   };
   A.openArms = (H = 3, o = {}) => phased("openArms", baseKneel(H), o, (s, u) => {
     const p = s.pose, w = wInOut(u, H, o);
-    p.pitch = (p.pitch ?? 0) + 6 * w;
+    p.pitch = (p.pitch ?? 0) + 8 * w;
     for (const S of ["L", "R"]) openPose(p, S, w, o, s.Y);
     if (o.expr) p.expr = o.expr;
     return s;
@@ -591,6 +592,7 @@ export function actor(person, o = {}) {
   // goes over his neck (the wrist target 0.35 size toward the neck end, 0.3 size up), the FAR mitten on his poll (0.12 size toward the neck, 0.33 size up) by reachTo (the grips land on the
   // points); her head nods 22 and rolls 20 toward him (tilt, front / 3/4), her trunk rocks 3 deg every 2 s (60 f), leaning 8 deg forward. head omitted: clip.lap(0) = the default point
   // on her thighs. `from: "open"` starts in openArms' pose (chain kneel -> openArms { keep } -> lapHold). The creature is pinned to the same head point; this draws no head.
+  const LAPM = Number(process.env.LAPM ?? 0.3);
   A.lapHold = (H = 4, o = {}) => {
     const base = baseKneel(H), size = o.size ?? 1.8, Yt = o.yaw === undefined ? Yr : o.yaw, sY = Math.sin(Yt * D2R);
     const lapAt = () => { const s0 = base.c.at(base.tH + 0.5), J = solve(s0.pose, P).J, m = mul(add(add(J.hipL, J.hipR), add(J.kneeL, J.kneeR)), 0.25), w = worldPt({ ...s0, Y: Yt }, m); return [w[0], w[1] + 0.2 + 0.15 * size]; };
@@ -601,12 +603,12 @@ export function actor(person, o = {}) {
       p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 22 * w, tilt: (p.head?.tilt ?? 0) + 20 * fy * w * (1 - 0.7 * Math.abs(sY)) };
       const open = o.from === "open" ? 1 - ease(u / 0.8) : 0;
       let st = { ...s, pose: p };
-      st.pose.pitch = (p.pitch ?? 0) + (o.lean ?? 8) * w + rock + (o.from === "open" ? 6 * open : 0);
+      st.pose.pitch = (p.pitch ?? 0) + (o.lean ?? 15) * w + rock + (o.from === "open" ? 6 * open : 0);
       const tg = (S) => () => (S === nearS ? [C[0] + nk * 0.35 * size, C[1] + 0.3 * size] : [C[0] + nk * 0.12 * size, C[1] + 0.33 * size]);
       for (const S of [nearS, farS]) st = reachTo(A, st, S, tg(S), { t: u, t0: 0, t1: o.keep ? Infinity : H, ramp: 0.6, pose: "open", step: false, lean: 6 });
       for (const S of [nearS, farS]) {   // the elbows hang BEHIND (the stock kneel's thigh pole), not the picture-plane bulge reachTo picks for a reach ahead; from "open" the pole is openArms' (below) and slides to this one
         const T = torso(st.pose, P), sh = S === "L" ? T.sL : T.sR, h = st.pose.hands[S], sd = sdOf(S);
-        const mine = flatPoleY(sh, h.at, d, st.Y);
+        const mine = flatPoleY(sh, h.at, d, st.Y, LAPM);
         st.pose.hands[S] = { ...h, elbow: layer(h.elbow, mine, ease(u / 0.5)) };
       }
       if (open > 0) for (const S of ["L", "R"]) openPose(st.pose, S, open, o, st.Y);
