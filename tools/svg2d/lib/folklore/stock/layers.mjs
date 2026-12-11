@@ -689,15 +689,15 @@ function plaitFront(person, G, c) {
 const withoutBackPlait = (person) => ({ ...person, def: { ...person.def, hair: (F, c, ctx) => { const h = person.def.hair(F, c, ctx); return plaitShown(F) ? { ...h, back: "" } : h; } } });
 
 // ------------------------------------------------------------------------------------------------ tenugui (Jorogumo, 11 Dec 2026, K1; DESIGN 3 + I6)
-// tenugui: any person (made for the man / woodcutter). A cotton towel tied round the head, knot at the back: band 0.16 hh high at the forehead (head-local y -0.46 .. -0.30,
+// tenugui: any person (made for the man / woodcutter). A cotton towel tied round the head, knot at the back: band 0.16 hh high at the forehead (head-local y -0.35 .. -0.19, just over the brows,
 // rim 0.05 wider than the skull, dips 0.03 at the front; hair shows above it), cream #efe9da / #d6cfbd (keys tenu, tenuS), two rows of indigo dots r 0.02 every 0.11 along the
 // band #34466b (key tenuDot; from k 50; the rows stagger, the dots ride round with the yaw and squash at the sides), a SMALL knot 0.10 at the back (no bow), two tails 0.22 and
-// 0.28 long, 0.09 wide, hanging from the knot with a +-6 deg splay. EVERY yaw: front half of the band over the head, knot + tails behind the head until they come round
+// 0.28 long, 0.09 wide, hanging from the knot with a +-14 deg splay. EVERY yaw: front half of the band over the head, knot + tails behind the head until they come round
 // (|yaw| > ~90 they show beyond the skull; from behind they lie over the nape). Tails lag in a run: pose.lag (hh, + = screen right, tip offset; the clip feeds the 3 f lag),
 // else -face side x 0.12 x pose.cloth.run. Near arms mask the band (a raised hand stays in front). Draws from k 12 (no dots below k 50).
 const TENU = { tenu: "#efe9da", tenuS: "#d6cfbd", tenuDot: "#34466b" };
 const tn = (c, key) => c[key] ?? TENU[key];
-const TY0 = -0.46, TY1 = -0.30, TRIM = 1.05;
+const TY0 = -0.35, TY1 = -0.19, TRIM = 1.05;
 function tenuguiGeo(person, G) {
   const F = headOf(person, G), yaw = F.yaw * D2R, R = F.rx * TRIM, yc = (TY0 + TY1) / 2;
   const bK = -Math.PI / 2 - yaw;   // ring angle of the knot (back of the head) measured as the screen angle: x = R cos b, depth = sin b
@@ -708,11 +708,11 @@ function tenuguiKnot(person, G, c, geo) {
   const kx = (R + 0.03) * Math.cos(bK), ky = yc + 0.03 * Math.sin(bK) * 0 - 0.0, col = tn(c, "tenu"), colS = tn(c, "tenuS");
   const P = (x, y) => F.p(kx + x, ky + y);
   let s = "";
-  const tails = [[0.28, -6, 0.5], [0.22, 7, 0.8]];
-  for (const [len, deg, sh] of tails) {
+  const tails = [[0.28, -13, 0.5, -0.025], [0.22, 15, 0.8, 0.025]];
+  for (const [len, deg, sh, bx] of tails) {
     const a = deg * D2R, st = [0, 0.33, 0.66, 1], L = [], Rr = [];
     for (const u of st) {
-      const w = lerp(0.04, 0.045, u), cx = Math.sin(a) * len * u + lag * Math.pow(u, 1.5) * (1 + sh * 0.3), cy = 0.02 + Math.cos(a) * len * u;
+      const w = lerp(0.04, 0.045, u), cx = bx + Math.sin(a) * len * u + lag * Math.pow(u, 1.5) * (1 + sh * 0.3), cy = 0.02 + Math.cos(a) * len * u;
       const wob = 0.012 * Math.sin(u * 5 + deg);
       L.push(P(cx - w + wob, cy)); Rr.push(P(cx + w + wob, cy));
     }

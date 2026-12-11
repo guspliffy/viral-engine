@@ -39,7 +39,7 @@ const prop = { H: 6.8, head: 6.3, neck: 5.7, shoulder: 5.52, hip: 3.45, knee: 1.
   ua: 1.3, fa: 1.16, hand: 0.7, foot: 0.95, armW: 0.3, legW: 0.4, neckW: 0.3, hunch: 0 };
 const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 },
   fine: { w: 0.78, chin: 1.04, jaw: 0.5 }, scholar: { w: 0.84, chin: 1.04, jaw: 0.58 } };   // scholar (FABLE-CHECK 15 item 11, Wang): 8 % wider, a squarer jaw
-const slots = { head: ["square", "long", "round", "fine", "scholar"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild"], face: ["stubble", "moustache", "beard", "clean", "powder"],
+const slots = { head: ["square", "long", "round", "fine", "scholar"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild", "short"], face: ["stubble", "moustache", "beard", "clean", "powder"],
   garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt", "robe"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen", "woodcutter"] };
 const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d1d36", shoe: "#3a2a2a", hat: "#7d1d36", mouth: "#6a2a38",
   coat: "#5a4636", vest: "#4b3a5e" };
@@ -128,6 +128,8 @@ function hairOf(F, c, ctx) {
   if (h === "receding") {
     return { cap: capLocal(F, { vol: 1.04, side: -0.2 + ny, nape: 0.16, fringe: line3(-0.37 + ny, 0.1), temple: -0.36 + ny, backY: -0.12 }), fill: "hair", shade: "hairS" };
   }
+  // short (Jorogumo K1, 11 Dec 2026): the crop, but from behind the hair runs down to the nape (backY +0.14) instead of ending above the ear
+  if (h === "short") return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: 0.14 }), fill: "hair", shade: "hairS" };
   // crop: ends 0.1 above the ear (ear top at -0.07) -> side -0.17; temples -0.35 so the brows (0.23 above the eyes) stay clear on look up
   return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: -0.17 }), fill: "hair", shade: "hairS" };
 }

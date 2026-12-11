@@ -42,7 +42,7 @@
 //   girl-redskirt     child round/bob/plain/blusa (palette redskirt): white blouse, 7 grey-white neck dots, red skirt to mid shin with a darker hem band, barefoot (layer toes: k >= 150), skin
 //                     #f2d6bf, black bob. Day clothes, girl of 8.                                           (Jorogumo girl, DESIGN 3)
 //   girl-palenight    same head / nightshirt (palette palenight): pale lilac knee nightshirt, barefoot, layer toes (close shots).   (Jorogumo girl, night)
-//   man-woodcutter    man square/crop/clean/tunic (palette woodcutter): indigo work shirt, dark sash, grey trousers, dark boots, layer tenugui (cream towel round the head, small knot, two tails,
+//   man-woodcutter    man square/short/clean/tunic (palette woodcutter): indigo work shirt, dark sash, grey trousers, dark boots, layer tenugui (cream towel round the head, small knot, two tails,
 //                     indigo dots). Her father.                                                              (Jorogumo, key I6)
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
 import { makeStock, SLOTS } from "./stock.mjs";
@@ -114,7 +114,7 @@ const DEFS = {
     colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
   "girl-palenight": () => ["child", { head: "round", hair: "bob", face: "plain", garment: "nightshirt", palette: "palenight",
     colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
-  "man-woodcutter": () => ["man", { head: "square", hair: "crop", face: "clean", garment: "tunic", palette: "woodcutter",
+  "man-woodcutter": () => ["man", { head: "square", hair: "short", face: "clean", garment: "tunic", palette: "woodcutter",
     colours: {} }, ["tenugui"]],
 };
 export const PRESETS = Object.keys(DEFS);
