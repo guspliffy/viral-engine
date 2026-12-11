@@ -106,13 +106,15 @@ function draw11(t, x) {
     let ws = state; const whiskInHand = t < HOOK_T;
     const wAt0 = { x: wq.x, y: wq.y, k: wk, yaw, on: "floor" };
     if (t < RUN_T0) {
-      const target = () => [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk];          // 0.5 s ramps (the elbow runs 70 px per 1/12 s at 0.3): in 26.70-27.20, out 27.30-27.80 (the turn 27.55-28.00 carries it)
-      ws = reachTo(AW, state, "L", target, { t, t0: 26.70, t1: 27.80, ramp: 0.5, pose: "open", step: false });
+      // F-fix: shot 10 ends with the whisk in Wang's RIGHT hand at his chest: shot 11 starts there (the hand is at the chest from frame 0), then the right arm carries it to the hook (26.85-27.25), he hangs it and lets go
+      const sg = Math.sign(hookQ.x - wq.x) || -1, chest = [sg * 0.45, 4.6];
+      const target = () => { const h = [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk], u2 = ease((t - 26.85) / 0.40); return [lerp(chest[0], h[0], u2), lerp(chest[1], h[1], u2)]; };
+      ws = reachTo(AW, state, "R", target, { t, t0: 26.35, t1: 27.80, ramp: 0.3, pose: "open", step: false });
     }
     const wAt = { ...wAt0, x: wq.x + ws.x * wk };
     floorLog(wAt.y);
     wangSvg = drawLayered(wang, ws.pose, wAt);
-    if (whiskInHand) wangSvg += holdProp(wang, ws.pose, wAt, "L", PP.holdSpec("whisk", wk / HH, { swing: 0 })).svg;
+    if (whiskInHand) wangSvg += holdProp(wang, ws.pose, wAt, "R", { ...PP.holdSpec("whisk", wk / HH, { swing: 0 }), turn: false, rot0: 0 }).svg;
     const dq = cam.project(PW.ANCHORS.s3DoorMid);
     wangSvg += bodyLight(wang, ws.pose, wAt, { from: [dq.x, dq.y], col: PK.E.moon, a: 0.2, mode: "multiply" });
   }
