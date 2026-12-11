@@ -51,3 +51,6 @@
 - planks, own lamp shade 220x110 at H-UP, `lived` option (per-view dressing list: --table), H-UP `dress` default on. Anchors unchanged. OPEN: H-FATHER only partial dressing (frame ~120 cm wide).
 - SLICE NOTES: act 3 builders pass { lamp: 1, boards: 1, lived: 1 } to joroHome in EVERY view (else lamp/ceiling differ between shots).
 - LEARNED: screen right is +x facing -y, -y facing -x; KH draws its pendant only at depth >= 25; shade() minLv floor keeps dark states readable.
+## X4 lie fix (3, 12 DONE)
+- lieSide on the rock (gaps 0-.05 hh, torso 4.6 deg), wake head+shoulders 25 deg; quilt rounded rect 2 hh, girl quilt "girl" #b8323a cream dots; axe haft on the knee mound; drag chest-on-mat. Hanging top leg bends 40 deg at rest only with x = edge - 1.3 k. OPEN: drag arms near straight; hair/hem lag crude.
+- LEARNED: scratchpad shared by sibling agents (use a private subdir); flatArm: elbow may not rise over the shoulder while the wrist is lower; free feet lift the ball (ankle +.17 hh): foot.flat true removes it; rolling a yawed figure turns depth into screen vertical.
