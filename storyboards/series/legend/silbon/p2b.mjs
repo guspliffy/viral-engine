@@ -99,10 +99,12 @@ function hammockOf(C, which, seatPlan, o = {}) {
   const Hm = SW.PLAN.HAMMOCKS[which], a = C.q(Hm.hookW), b = C.q(Hm.hookE), fl = C.q([seatPlan[0], seatPlan[1], 0]), k = HH * fl.s;
   return { H: hammock([a.x, a.y], [b.x, b.y], 1, { k, floor: fl.y, seat: o.seat, seatX: fl.x, sway: o.sway ?? 0, colour: which === "girl" ? LK.M.hamGirl : LK.M.hamGran, legs: o.legs ?? 0 }), k, fl };
 }
-const GIRL_SEAT = [60, -360, 0], GRAN_SEAT = [-48, -390, 0];   // pelvis plan points of the two sitters (inner ends of the hammocks, inside the H-HAMS frame)
+const GIRL_SEAT = [60, -360, 0], GRAN_SEAT = [-80, -390, 0];   // pelvis plan points of the two sitters (inner ends of the hammocks, inside the H-HAMS frame)
 function sitters(C, t, o = {}) {
-  if (C.cam.depth(GRAN_SEAT) < 40 || C.cam.depth(GIRL_KNEEL) < 40) return { gran: "", girl: "", g: null, n: null };   // cull: a person behind / beside the camera (z < 40 cm)
-  const sw = hammockSwing(t), g = hammockOf(C, "girl", GIRL_SEAT, { seat: 1.9, sway: sw, legs: -1 }), n = hammockOf(C, "gran", GRAN_SEAT, { seat: 1.5, sway: sw, legs: 1 });
+  if (C.cam.depth(GRAN_SEAT) < 150 || C.cam.depth(GIRL_KNEEL) < 150) return { gran: "", girl: "", g: null, n: null };   // cull: a person behind / beside the camera (z < 40 cm by the rule; 150 cm here: closer than that she is a giant at the frame edge during the H-TABLE pull-back)
+  const sw = hammockSwing(t); let g, n;
+  try { g = hammockOf(C, "girl", GIRL_SEAT, { seat: 1.9, sway: sw, legs: -1 }); n = hammockOf(C, "gran", GRAN_SEAT, { seat: 1.5, sway: sw, legs: 1 }); }
+  catch (e) { return { gran: "", girl: "", g: null, n: null }; }   // a hook behind the camera in the H-TABLE -> H-WIDE pull: the hammock cannot be solved, nobody is in frame there
   let gs = hammockSit(gSit, g.H, t, { dangle: true }), ns = hammockSit(nSit, n.H, t, { dangle: false });
   gs = { ...gs, pose: { ...gs.pose, expr: o.girlExpr ?? { state: "calm", look: -0.2 }, ...(o.girlHead ? { head: { ...gs.pose.head, ...o.girlHead } } : {}) } };
   ns = { ...ns, pose: { ...ns.pose, expr: o.granExpr ?? { state: "calm", look: 0.3 } } };
@@ -110,7 +112,7 @@ function sitters(C, t, o = {}) {
 }
 // the kneeling girl (shots 18-20), a still down frame at plan GIRL_KNEEL
 function kneeler(C, t, expr, head, o = {}) {
-  if (C.cam.depth(GIRL_KNEEL) < 40) return { svg: "", pose: null, at: null, k: 0, f: null };
+  if (C.cam.depth(GIRL_KNEEL) < 150) return { svg: "", pose: null, at: null, k: 0, f: null };
   const f = C.q(GIRL_KNEEL), k = HH * f.s, pl = play(KNEEL_T, KNEEL);
   const pose = { ...pl.pose, expr, head: { ...pl.pose.head, ...(head ?? {}) } };
   const at = { x: f.x + pl.x * k, y: f.y, k, yaw: pl.yaw, on: "floor" };
@@ -134,7 +136,8 @@ function finish(t, f) { return f.svg + cutFaces(f.light) + LK.grade() + LK.vigne
 const rowOf = (x, t, view) => { const { n, tc } = nOf(x, t); return n > 0 ? PR.boneRow(n, view, { age: t - tc, highlight: true }) : ""; };
 const sackSvg = (C) => C.sack.back + C.sack.front;
 // the creature in a gap move: s -> draw, its head and arm logs on
-const himOf = (s) => S.draw(s, s.at);
+export const DBG = {};   // last creature draw (numbers for the report: short hand, k)
+const himOf = (s) => { const D = S.draw(s, s.at); DBG.short = D.hands.near?.short ?? false; DBG.k = s.at.k; DBG.tip = D.hands.near?.tip; DBG.wrist = D.hands.near?.wrist; DBG.elbow = D.hands.near?.elbow; return D; };
 
 // ================================================================================================ shot 16
 function draw16(t, x) {
@@ -228,13 +231,19 @@ function draw19(t, x) {
 
 // ================================================================================================ shot 20
 function draw20(t, x) {
-  const th = begin(20), view = SW.shotView(20), C = ctxOf(view);
+  // H-ROW by name (F 700), over { C x -20 }: the world's row now runs WEST (bones 99-102 at plan x -146..-150), so the spec view had them 22 px off the left edge
+  const th = begin(20), view = SW.shotView(20); view.C = [-20, view.C[1], view.C[2]]; const C = ctxOf(view);
   const bones = [99, 100, 101, 102].map((i) => ({ i, clack: clackOf(x, i) }));
   const rest0 = releaseOf(C, 98, C.lip);
   const s = handFor(C, t, bones, rest0, { from0: C.lip, prev0: rest0 });
   const D = himOf(s);
   const row = rowOf(x, t, view);
-  const F = roomFrame(20, t, x, view, C, { D, row, sack: sackSvg(C), people: "" }, { th });
+  // his arm's shadow on the row along the moon (BLUE light, th .8): the arm drawn as one flat colour, moved along the floor away from the moon, multiply, hard edge, only over the floor
+  const md = SW.moonDir(), hl = Math.hypot(md[0], md[1]), F0 = C.q([40, -392, 0]), F1 = C.q([40 - md[0] / hl * 60, -392 - md[1] / hl * 60, 0]);
+  const sil = S.draw({ ...s, st: { ...s.st, sil: "#0a1024", legRim: false } }, s.at, { silent: true }), cid = LK.uid("sh");
+  const floorY = C.q([0, -430, 0]).y;
+  const shadow = `<clipPath id="${cid}"><rect x="0" y="${f2(floorY)}" width="1080" height="${f2(1920 - floorY)}"/></clipPath><g clip-path="url(#${cid})" style="mix-blend-mode:multiply" opacity="0.55"><g transform="translate(${f2(F1.x - F0.x)} ${f2(F1.y - F0.y)})">${sil.front}</g></g>`;
+  const F = roomFrame(20, t, x, view, C, { D, row, sack: sackSvg(C), under: shadow, people: "" }, { th });
   const svg = finish(t, { svg: F.svg + (s.bone?.svg ?? ""), light: F.light });
   faces(x); return svg;
 }
