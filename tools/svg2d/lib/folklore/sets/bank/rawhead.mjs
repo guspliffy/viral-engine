@@ -24,7 +24,7 @@
 //   draw(view, t, o) on a JD view, or on an old view when any of storm / flash / shutter / slat / insert is passed, uses the storm pipeline (drawStorm): the room, rug, slat bands on the floor, the storm window
 //     (parts/storm.mjs glass), the shutter leaf, furniture, bed, slat bands on the bed, fire pool, cold window pool, flash wash, cold sky fill, o.insert, grade + vignette + grain. Old views without those options draw as before (drawRoom, untouched).
 //   New options (JD default): storm 1 (rain + sway, 0 = still), flash 0 (0..1: white-violet lightning, a 3-frame .5 / 1 / .5 is the board's call), shutter 0 (0 open leaf drawn, 1 shut; undefined on an old view = no leaf),
-//     slat 0 (0..1 cold slat bands, only seen with the shutter shut), fire .45 (flame level, 0 = cold), threat .45, T (film seconds for flicker / rain; default t), body 0, rock 0, chair (1; JD-BED 0), seed 1,
+//     slat 0 (0..1 cold slat bands, only seen with the shutter shut), fire .45 (flame level, 0 = cold), threat .45, T (film seconds for flicker / rain; default t), body 0, rock 0, chair (1; JD-BED and JD-BUNDLE 0), seed 1,
 //     insert: (cam, T) => svg, drawn AFTER the room + furniture + bed + lights and BEFORE LK.grade / vignette / grain (hearth states, door parts and props go through the grade).
 //   s.cam(view, p = 0, over = {}) -> the view's camera { project([x,y,h]) -> {x,y,s,z}, poly, depth, C, F }: JD views, and the old views with their first shot's override: place parts and people in plan cm.
 //   Storm window: parts/storm.mjs repaints the opening (60 x 55 cm, 4 panes) as storm sky, 3 pines, rain, a bolt; the old splayed reveal is covered. The proof board is storyboards/series/legend/jersey-devil/proof/room-views.mjs.
@@ -104,7 +104,7 @@ const JV = (C, yaw, pitch, F, o = {}) => ({ C, yaw, pitch, F, cx: 540, cy: 960, 
 export const JD_VIEWS = {
   "JD-BED": JV([335, 120, 105], 92, 9, 880, { push: [880, 940], chair: 0, what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 320, 355, 36], ["mother", 451, 359, 36]] }),
   "JD-MOTHER": JV([350, 290, 85], 36, 12, 1400, { what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 451, 359, 36]] }),
-  "JD-BUNDLE": JV([315, 205, 45], 90, -12, 1000, { what: "low over the bed's W end looking up the S wall: the bundle in her hands, wings fill the top", marks: [["girl", 320, 355, 36]] }),
+  "JD-BUNDLE": JV([315, 205, 45], 90, -12, 1000, { chair: 0, what: "low over the bed's W end looking up the S wall: the bundle in her hands, wings fill the top", marks: [["girl", 320, 355, 36]] }),
   "JD-HEARTH": JV([300, 135, 45], 22, -8, 1100, { what: "low, looking E into the hearth opening, the flue mouth above: embers, sparks, steam, him dropping in", marks: [["he", 455, 205, 0]] }),
   "JD-FLOOR": JV([295, 230, 80], 80, 38, 1000, { what: "looking down at the boards in front of the bed: the empty blanket in soot snow, the bed behind", marks: [["blanket", 330, 285, 0]] }),
   "JD-DOOR": JV([240, 230, 110], 133, -8, 950, { what: "from the middle of the room at the yard door (S wall W end): door, bar, horseshoe nail at 182 cm, the stool", marks: [["girl", 95, 360, 31], ["mother", 190, 300, 0]] }),
