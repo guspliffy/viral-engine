@@ -37,6 +37,8 @@ const drawM = (R, m, expr, headYaw = 0, nod = 0) => {
   return { pose, svg: drawLayered(mother, pose, m.at) + m.bl + rim(R, mother, pose, m.at, 6.4) };
 };
 const MEXPR = (x, t, id, look, win) => { const tk = x.talk(id, t); return (win ? win(t) : 1) && tk > 0.03 ? { state: "talk", talk: tk, look } : { state: "calm", look }; };
+// vary the open-mouth amount so repeated poses do not read as one (deterministic, by time)
+const vary = (tk, t) => tk * (0.55 + 0.45 * Math.abs(Math.sin(t * 9.1 + 0.7)));
 const win = (x, id, i) => (t) => { const v = x.TIM.voiced[id]; return v.some(([a, b]) => t - x.LINE[id].at >= a - 0.05 && t - x.LINE[id].at <= b + 0.05) ? 1 : 0; };
 
 // the girl standing at G-ROOM, blanket held (7B) or empty (9A): STILL pose (k 177), head only
@@ -103,7 +105,7 @@ function shot9(t, x) {
     const R = jdRoom("F-TWO", t, { sets: x.TIM.sets, over: { push: [900, 940] }, p: u / 2.45, seed: 9 }), m = sit(R, RB8, tcl, { cradle: false });
     // Mother's head lifts to the girl on "And" (25.90, nod -15 over 10 f), holds
     const lift = sm((t - 25.90) / (10 / 30)), tk = w(t) ? x.talk("L08", t) : 0;
-    const md = drawM(R, m, { state: tk > 0.03 ? "talk" : "calm", talk: tk, look: -0.4 * lift }, 0, 0 - 15 * lift);
+    const md = drawM(R, m, { state: tk > 0.03 ? "talk" : "calm", talk: vary(tk, t), look: -0.4 * lift }, 0, 0 - 15 * lift);
     const blink = t > 26.97 && t < 27.07 ? 1 : 0;
     const g = girlStill(R, false, 0, 0, { state: "calm", look: 0, blink });
     const q = R.cam.project([420, 310, 108]); x.face(q.x, q.y, 55);
@@ -112,7 +114,7 @@ function shot9(t, x) {
   }
   const R = jdRoom("F-MSIT", t, { sets: x.TIM.sets, over: { push: [1300, 1400] }, p: (t - 28.2) / 2.35, seed: 9 }), m = sit(R, RB4, RB4.hold[0] + 1.0 + (t - 28.2), { cradle: true, id: 9 });
   const down = sm((t - 28.40) / 0.3), tk = w(t) ? x.talk("L08", t) : 0;
-  const md = drawM(R, m, { state: tk > 0.03 ? "talk" : "calm", talk: tk, look: -0.4 * (1 - down) + 0.3 * down }, 0, 0 - 15 * (1 - down) + 8 * down);
+  const md = drawM(R, m, { state: tk > 0.03 ? "talk" : "calm", talk: vary(tk, t), look: -0.4 * (1 - down) + 0.9 * down }, 0, 0 - 15 * (1 - down) + 22 * down);
   const q = R.cam.project([420, 310, 108]); x.face(q.x, q.y, 70);
   return frame(R, x, { floor: m.floor, on: md.svg });
 }
