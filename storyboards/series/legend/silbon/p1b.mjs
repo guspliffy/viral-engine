@@ -39,13 +39,15 @@ const gran = preset("abuela-shawl", { owner: "gran" });
 
 // ================================================================================================ SHOT 5 (porch, P-RUN)
 const T5 = 8.75, RISE = SW.PLAN.MARKS.himRise;
+// P-RUN as designed leaves her 280 px and hides her behind the door post / his legs at the door: over F 1400 (her 1.27x bigger) and cx 820 -> 850 (the door lands x ~370, he x ~500), drift 30 px toward the door
+const view5 = (u) => SW.viewAt("P-RUN", { F: 1400, cx: 820, to: { cx: 850 }, u });
 const RUN_STEPS = 5, SWIPE_T = 9.35, SWIPE_AIM_T = 9.62;
 const gA = actor(girlOn, { dir: -1 }), gB = actor(girlBack, { dir: -1 });
 const RUN_ON = gA.run(RUN_STEPS), RUN_BACK = gB.run(RUN_STEPS);
 // the run is timed on the clip: she turns toward the door in place (clip t 0-0.5 at 1x), then sprints 5 steps in 1.1 s (clip x1.77: a 12 f cycle), then the settle at 1x
-const TC_TURN = 0.5, TC_END = 2.6, U_RUN0 = 0.5, SPEED = 1.77;
+const TC_TURN = 0.5, TC_END = 2.6, U_RUN0 = 0.30, SPEED = 1.77;   // sprint from 9.05 (spec: bare feet 9.05-10.05), so she passes his x at 9.55-9.75 (spec: the duck)
 const U_RUN1 = U_RUN0 + (TC_END - TC_TURN) / SPEED;
-const tcOf = (u) => (u < U_RUN0 ? u : u < U_RUN1 ? TC_TURN + (u - U_RUN0) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
+const tcOf = (u) => (u < U_RUN0 ? u * TC_TURN / U_RUN0 : u < U_RUN1 ? TC_TURN + (u - U_RUN0) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
 const RUN_PATH = [[-8, 225, 0], [0, 20, 0], [0, -18, 0]], PATH_LEN = [205, 38];
 function pathAt(f) {   // fraction 0..1 of the run -> plan point
   const tot = PATH_LEN[0] + PATH_LEN[1], d = clamp(f) * tot;
@@ -61,8 +63,8 @@ function girlRun(view, u) {
 function draw5(t, x) {
   begin(LK.shotThreat(5));
   const u = t - T5, dur = x.t1 - x.t0, th = LK.shotThreat(5);
-  const view = SW.viewAt("P-RUN", { to: { cx: 570 }, u: u / dur }), q = P3(view);
-  const Sx = SP.porch(view, t, { shot: 5, threat: th });
+  const view = view5(u / dur), q = P3(view);
+  const Sx = SP.porch(view, t, { shot: 5, threat: th, roofFront: false });   // he stands in the yard (-180,360) in front of the roof, as shot 4: the roof is BEHIND him
   // the empty hammock still swinging (load 0)
   const gf = q(-8, 225, 0), a = q(...SW.PLAN.PORCH.chinchorro.hooks[0]), b = q(...SW.PLAN.PORCH.chinchorro.hooks[1]);
   const H = hammock([a.x, a.y], [b.x, b.y], 0, { k: 25.5 * gf.s, floor: gf.y, seat: 1.9, seatX: gf.x, sway: hammockSwing(t, { amp: 6, die: 1.5, t0: T5 }), colour: LK.M.hamGirl, legs: -1 });
@@ -84,7 +86,8 @@ function draw5(t, x) {
   const yaw = -35;
   const s = t < SWIPE_T ? S.stand(t - T5, { dir: -1, yaw, face: "stare" }) : S.swipe(t - SWIPE_T, { dir: -1, yaw, target, face: "stare" });
   const D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: hq.x, y: hq.y, k: kh });
-  const svg = Sx.back + Sx.light + H.back + H.front + (u > 1.75 ? girlSlip : girlSvg) + granSvg + D.back + D.front + Sx.mid + Sx.front + cutGlow(Sx.glow) + finish(t);
+  if (globalThis.__DBG5) globalThis.__DBG5({ t, hand: D.hands.near, girl: G.at, head: faceBoxes()[0] });
+  const svg = Sx.back + Sx.light + H.back + H.front + granSvg + Sx.mid + D.back + D.front + (u > 1.75 ? girlSlip : girlSvg) + Sx.front + cutGlow(Sx.glow) + finish(t);
   faces(x);
   return svg;
 }
@@ -93,13 +96,13 @@ let AIM = null;
 function headPx(view) {
   if (AIM) return AIM;
   const keep = globalThis.__HEADLOG; globalThis.__HEADLOG = [];
-  const G = girlRun(SW.viewAt("P-RUN", { to: { cx: 570 }, u: (SWIPE_AIM_T - T5) / 2.05 }), SWIPE_AIM_T - T5);
+  const G = girlRun(view5((SWIPE_AIM_T - T5) / 2.05), SWIPE_AIM_T - T5);
   drawLayered(G.person, G.pose, G.at);
   const fb = faceBoxes(); globalThis.__HEADLOG = keep;
   AIM = fb.length ? [fb[0].x, fb[0].y] : [G.at.x, G.at.y - 4.4 * G.k];
   return AIM;
 }
-const G_K = (view) => girlRun(SW.viewAt("P-RUN", { to: { cx: 570 }, u: (SWIPE_AIM_T - T5) / 2.05 }), SWIPE_AIM_T - T5).k;
+const G_K = (view) => girlRun(view5((SWIPE_AIM_T - T5) / 2.05), SWIPE_AIM_T - T5).k;
 
 // ================================================================================================ SHOT 6 + 7 shared (room)
 const HAT = { gran: [-30, -45, 0], girl: [40, -60, 0] };
@@ -126,7 +129,7 @@ function draw6(t, x) {
   const u = t - x.t0, dur = x.t1 - x.t0, A = t < CUT6;
   const th = A ? 0.6 : 0.5;
   begin(th);
-  const view = A ? SW.view("H-DOOR") : SW.viewAt("H-TABLE", { to: { F: 940 }, u: (t - CUT6) / (x.t1 - CUT6) });
+  const view = A ? SW.view("H-DOOR") : SW.viewAt("H-TABLE", { F: 1250, cx: 805, to: { F: 1290 }, u: (t - CUT6) / (x.t1 - CUT6) })   // over: plate 116 px at F 900 -> 161 px, candle 37 -> 51 px (F 900 +40 creep as spec, scaled to 1250 +40), plate centred;
   const L = SW.lightTimeline(6, u, { dur });
   const R = RM.room(view, t, { ...RM.optsFor(6, u, dur), threat: th, seed: 6, bar: false });
   let svg = R.back;
@@ -144,7 +147,7 @@ function draw6(t, x) {
     const f = (t - 10.83) * 30, f2 = (t - 11.20) * 30;
     const dx = f >= 0 && f < 3 ? 5 * (f % 2 < 1 ? 1 : -1) * (1 - f / 4) : f2 >= 0 && f2 < 6 ? 2 * (Math.floor(f2) % 2 ? -1 : 1) : 0;
     const aji = PR.prop("aji", R.at.ajiNail.x, R.at.ajiNail.y, R.at.ajiNail.s, { state: "onNail", id: "aji" }, t);
-    svg += girl.svg + `<g transform="translate(${dx.toFixed(1)} 0)">${R.mid}</g>` + aji + PR.prop("bar", bc.x, bc.y, kb, { ...bst, id: "bar" }, t) + drawGran(gst, gq, kg) + R.front + R.light;
+    svg += `<g transform="translate(${dx.toFixed(1)} 0)">${R.mid}</g>` + aji + PR.prop("bar", bc.x, bc.y, kb, { ...bst, id: "bar" }, t) + girl.svg + drawGran(gst, gq, kg) + R.front + cutGlow(R.light);
   } else {
     const cp = R.at.tablePlate;
     svg += R.mid + PR.prop("candle", cp.x, cp.y, cp.s, { ...PR.candleFromLight(L), id: "candle" }, t) + R.front + R.light;
@@ -155,24 +158,29 @@ function draw6(t, x) {
 }
 
 // ================================================================================================ SHOT 7
+const FDIR = 1;   // fingers run screen right from the crack, over the door leaf (dir 1), the same way in both framings; the ají then lashes back toward the crack (slap dir -FDIR)
+// OVER for 7B: in plain H-DOOR the girl at (40,-60) stands exactly in front of the crack (head x 444 vs crack 422) and hides the fingers + the slap, and the fingers are 90 px (phone size 110).
+// The camera slides 130 cm west (C x 20 -> -110, yaw 90 -> 78) so the crack lands right of her head, F 1600 (fingers k ~114), cx 840 centres the three of them.
+const OVER7B = { C: [-110, -330, 120], yaw: 78, F: 1600, cx: 840 };
 const CUT7 = 13.30, FING0 = 12.50, SLAP_T = 13.70, RIP = 13.35, SLAP0 = 13.60;
 function draw7(t, x) {
   const u = t - x.t0, A = t < CUT7, th = A ? 0.95 : 0.9;
   begin(th);
-  const view = A ? SW.viewAt("H-CRACK", { to: { F: 1380 }, u: (t - x.t0) / (CUT7 - x.t0) }) : SW.view("H-DOOR");
+  const view = A ? SW.viewAt("H-CRACK", { to: { F: 1380 }, u: (t - x.t0) / (CUT7 - x.t0) }) : SW.view("H-DOOR", OVER7B);
   const R = RM.room(view, t, { ...RM.optsFor(7, u, x.t1 - x.t0), threat: th, seed: 7 });
   const CK = RM.crack(view, t, { ...RM.optsFor(7, u, x.t1 - x.t0), threat: th, seed: 7 });
   const q = P3(view), cm = q(...SW.ANCHORS.crackMid), kc = 25.5 * cm.s;
-  const fing = (slap) => S.crackFingers(t - FING0, { at: [R.at.fingers.x, R.at.fingers.y], k: kc, dir: 1, curl: 1, slap, silent: false });
+  const fing = (slap) => S.crackFingers(t - FING0, { at: [R.at.fingers.x, R.at.fingers.y], k: kc, dir: FDIR, curl: 1, slap, silent: false });
   const F = fing(t >= SLAP_T ? SLAP_T - FING0 : null);
-  let svg = R.back + `<g transform="translate(${(F.shake || 0).toFixed(1)} 0)">${R.mid}</g>` + F.svg + (F.wisps || "") + CK.front;
+  let svg = R.back + `<g transform="translate(${(F.shake || 0).toFixed(1)} 0)">${R.mid}</g>`;
+  const fingSvg = F.svg + (F.wisps || "") + CK.front;
   if (A) {
     svg += aji7(R, t, null);
   } else {
     const gq = q(...HAT.gran), kg = 25.5 * gq.s, step = walkTo(gActor, { ...gActor.rest(0), Y: GRAN_Y }, -0.6, { dur: 0.3 });
     const base = t < CUT7 + 0.3 ? { ...step.at(Math.max(0, t - CUT7)), Y: GRAN_Y } : { ...gActor.rest(t), Y: GRAN_Y, x: -0.6 };
     const gx = (g) => [(g[0] - gq.x) / kg, (gq.y - g[1]) / kg];
-    const nail = [R.at.ajiNail.x, R.at.ajiNail.y], fist = [cm.x + 0.8 * 64 * cm.s, cm.y - 0.1 * kc];
+    const nail = [R.at.ajiNail.x, R.at.ajiNail.y], fist = [cm.x + FDIR * 1.8 * kc, cm.y - 0.1 * kc];
     const tgt = (tt) => (tt < RIP ? gx(nail) : gx([lerp(nail[0], fist[0], ease((tt - RIP) / 0.25)), lerp(nail[1], fist[1], ease((tt - RIP) / 0.25))]));
     const gst = reachTo(gActor, base, "R", tgt, { t, t0: CUT7, t1: 14.6, ramp: 0.2 });
     const talk = x.talk("L05", t);
@@ -180,7 +188,7 @@ function draw7(t, x) {
     const girl = drawGirlHide(view, t, x.t0 - 2);
     svg += girl.svg + drawGran(gst, gq, kg) + aji7(R, t, { gst, gq, kg, cm, fist });
   }
-  svg += R.front + CK.light + R.light + finish(t);
+  svg += R.front + cutGlow(R.light) + fingSvg + finish(t);
   faces(x);
   return svg;
 }
@@ -189,10 +197,11 @@ function aji7(R, t, g) {
   if (t < RIP) return PR.prop("aji", n.x, n.y, n.s, { state: "onNail", id: "aji" }, t);
   if (!g) return "";
   const kc = g.cm.s;
-  const pr = t < SLAP0 ? { state: "held", id: "aji" } : { state: "slap", u: clamp((t - SLAP0) / 0.2), dir: -1, id: "aji" };
+  const pr = t < SLAP0 ? { state: "held", id: "aji" } : { state: "slap", u: clamp((t - SLAP0) / 0.2), dir: -FDIR, id: "aji" };
   const hp = holdProp(gran, g.gst.pose, { x: g.gq.x + (g.gst.x ?? 0) * g.kg, y: g.gq.y, k: g.kg, yaw: wrapY(g.gst.Y), on: "floor" }, "R",
     { id: "aji", grip: [0, 3.2 * kc], draw: (px, py, rot) => PR.prop("aji", px, py, kc, { ...pr, rot }, t) });
   return hp.svg;
 }
 
 export const shots = [{ shot: 5, draw: draw5 }, { shot: 6, draw: draw6 }, { shot: 7, draw: draw7 }];
+export const __dbg = { girlRun, view5, T5 };
