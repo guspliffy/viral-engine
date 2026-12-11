@@ -42,7 +42,7 @@ export const SEQ = [
     let th;
     if (t < 1.0) th = thread([from, loopHead(from, base.around, base)], "slack", t, { k: 3, threat: 1, sag: 40 });
     else th = thread([from, [0, 0]], "loops", t, { ...base, wind, tight, sag: 40, ...(t > 3.9 ? { pluckAt: 4.0 } : {}) });
-    return bgS(540, 340, 290) + th.back + stump(c, 38, 11, 66) + th.front;
+    return bgS(540, 340, 290) + (th.back ?? th) + stump(c, 38, 11, 66) + (th.front ?? "");
   } },
   { id: "creep-hook-drag", label: "creep -> hook the sandal -> drag", dur: 5, draw: (t) => {
     const sx = 430 + 90 * ease(ramp(t, 3.4, 4.9)), pts = [[10, 266], [200, 280], [sx, 270]], sandal = `<ellipse cx="${sx + 12}" cy="272" rx="24" ry="8" fill="#a8312c"/><ellipse cx="${sx + 12}" cy="270" rx="21" ry="5" fill="#d8c9a0"/>`;
@@ -73,11 +73,11 @@ export function childScene(kind, yaw, k, x, y = 1700) {
   };
   return { draw, ank, k };
 }
-const mkRow = (id, label, kind, yaw, k, ts) => { const c = childScene(kind, yaw, k, 540); return { id, label, w: 1080, h: 1920, n: 6, ts, draw: (t) => `<rect width="1080" height="1920" fill="${NIGHT}"/><rect y="1700" width="1080" height="220" fill="${FLOOR}"/>` + c.draw(t), focus: (t) => c.ank(t).ankle, crop: k > 150 ? [210, 170] : [195, 150] }; };
+const mkRow = (id, label, kind, yaw, k, ts, x = 540) => { const c = childScene(kind, yaw, k, x); return { id, label, w: 1080, h: 1920, n: 6, ts, draw: (t) => `<rect width="1080" height="1920" fill="${NIGHT}"/><rect y="1700" width="1080" height="220" fill="${FLOOR}"/>` + c.draw(t), focus: (t) => c.ank(t).ankle, crop: k > 150 ? [210, 170] : [195, 150] }; };
 const wts = [1.9, 2.1, 2.3, 2.5, 2.7, 2.9], kts = [0.9, 1.2, 1.5, 1.8, 2.1, 2.4];
 export const ANKLE = [
   mkRow("walk-yaw0", "walk yaw 0", "walk", 0, 88, wts), mkRow("walk-yaw35", "walk yaw 35", "walk", 35, 88, wts), mkRow("walk-yaw90", "walk yaw 90", "walk", 90, 88, wts),
-  mkRow("kneel-yaw35", "kneel yaw 35 (foot lowers)", "kneel", 35, 88, kts), mkRow("kneel-yaw90", "kneel yaw 90", "kneel", 90, 88, kts), mkRow("close-walk35", "close k 200, walk yaw 35, thread k 5", "walk", 35, 200, wts),
+  mkRow("kneel-yaw35", "kneel yaw 35 (foot lowers)", "kneel", 35, 88, kts), mkRow("kneel-yaw90", "kneel yaw 90", "kneel", 90, 88, kts), mkRow("close-walk35", "close k 200, walk yaw 35, thread k 5", "walk", 35, 200, wts, 300),
 ];
 
 // ---------- the board (limbgate / headcheck): the chains x2, then the children's lanes ----------
@@ -86,7 +86,7 @@ const lanes = (L) => L.map(([kind, yaw, x]) => childScene(kind, yaw, 88, x));
 const WALK = lanes(LANES), KNEEL = lanes(KL);
 export const SHOTS = [
   ...SEQ.map((s) => ({ id: s.id, dur: s.dur, draw: (t) => `<rect width="1080" height="1920" fill="${NIGHT}"/><g transform="translate(0 500) scale(2)">${s.draw(t)}</g>` })),
-  { id: "ankle-walk", dur: ANKLE_DUR, draw: (t) => `<rect width="1080" height="1920" fill="${NIGHT}"/><rect y="1700" width="1080" height="220" fill="${FLOOR}"/>` + WALK.map((c) => c.draw(t)).join("") },
+  { id: "ankle-walk", dur: 4.2, draw: (t) => `<rect width="1080" height="1920" fill="${NIGHT}"/><rect y="1700" width="1080" height="220" fill="${FLOOR}"/>` + WALK.map((c) => c.draw(t)).join("") },
   { id: "ankle-kneel", dur: ANKLE_DUR, draw: (t) => `<rect width="1080" height="1920" fill="${NIGHT}"/><rect y="1700" width="1080" height="220" fill="${FLOOR}"/>` + KNEEL.map((c) => c.draw(t)).join("") },
 ];
 

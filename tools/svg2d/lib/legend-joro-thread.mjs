@@ -32,7 +32,7 @@
 //                  { c: [x, y] centre of the TOP ellipse, rx, ry, h } (stumpLoops builds it)
 //     turns 3      1..6;  wind 1  0..1 how far the winding has got (a 10 f turn: wind = clamp((t - t0) / (turns x 0.333), 0, 1));  span [0.05, 0.95]
 //                  (the part of a..b / the cylinder's height the loops cover);  elev  the loop ellipse flatness (limb 0.3, cylinder ry / rx)
-//     speed 30  len0 12  t0 0  wig 5  hook 0  (creep: px a second, px visible at t0, start s, wiggle amplitude px, hook 0..1)
+//     speed 30  len0 12  t0 0  wig 3.5  hook 0  (creep: px a second, px visible at t0, start s, wiggle amplitude px, hook 0..1)
 //   threadPath(pts, mode, t, o) -> { path: [[x, y]...], tip: [x, y], len } the centre line (for a sandal or a hand that has to meet the tip).
 //
 //   Loops layer order: back (arcs behind the limb) -> the limb -> front (arcs over it + the standing line: it goes into back while the winding
@@ -134,8 +134,8 @@ function creepPath(base, t, o) {
     acc += d; cut.push(base[i]);
   }
   const path = resample(cut.length < 2 ? [base[0], mixP(base[0], base[1], 0.01)] : cut, clamp(Math.round(Lv / 4), 6, 120)), ns = normals(path), N = path.length - 1;
-  const arrive = 1 - sm((Lv - 0.88 * L) / (0.12 * L + 1e-6)), A = (o.wig ?? 5) * arrive;
-  const out = path.map((q, i) => { const s = (N - i) / N * Lv, env = Math.exp(-s / 55), w = A * env * Math.sin(2 * Math.PI * (s / 26 - 1.3 * t + hash(2, seed))); return [q[0] + ns[i][0] * w, q[1] + ns[i][1] * w]; });
+  const arrive = 1 - sm((Lv - 0.88 * L) / (0.12 * L + 1e-6)), A = (o.wig ?? 3.5) * arrive;
+  const out = path.map((q, i) => { const s = (N - i) / N * Lv, env = Math.exp(-s / 38), w = A * env * Math.sin(2 * Math.PI * (s / 40 - 1.1 * t + hash(2, seed))); return [q[0] + ns[i][0] * w, q[1] + ns[i][1] * w]; });
   if ((o.hook ?? 0) > 0 && Lv >= L - 0.5) {   // the tip curls up and over (toward the screen's top: over the strap), radius 4.5 px, up to 230 deg
     const hk = clamp(o.hook, 0, 1), tip = out[out.length - 1], d = sub(tip, out[Math.max(0, out.length - 4)]), l = Math.hypot(d[0], d[1]) || 1, dir = [d[0] / l, d[1] / l];
     let nrm = [-dir[1], dir[0]]; if (nrm[1] > 0) nrm = [-nrm[0], -nrm[1]];
