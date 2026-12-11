@@ -14,3 +14,7 @@
 - F5 (stock, Mother worn face) reads stern: lid line droops at the OUTER corner (sad/tired), lids 22 %, inner brow up 0.05.
 - F6 (p1d, shot 10) girl + Mother heads overlap on the pillows: girl head plan (368,345) and Mother (318,362): >= 0.3 hh
   clear on screen.
+- F7 (p2c, shot 19 = image I6) the hooves under the door are plain black blocks: they must read as CLOVEN goat hooves (split
+  0.04 wide 0.2 deep, shine #b9b4c8 rim, fetlock hair tuft above, 70 px+ each), stepping in one then the other: through
+  doorLean's own hoof drawing (Fable lib) at the gap line.
+- intended: an ARM/HAND_POP on the first frame of a shot or framing (cut), e.g. shot 20 54.90-54.92, 13A->13B, 17.3, 28.2.
