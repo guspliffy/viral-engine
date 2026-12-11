@@ -42,3 +42,8 @@
 - director: 34A drop lands on the floor by her foot (not the wrist) = ACCEPTED; pans (cx/cy) accepted (spec calc assumed feet at h 70, tatami h 35).
 - LIB-ROOT embrace again (S34-36: girl.L CROSS arm under chin, HEAD_TILT dad/girl, FACE_CROSS dad.R upper arm -> girl). NECK_POP gran 84.50 at a cut (cut artefact: write intended).
 - check on sheet: 35 his head 213 px left of her face (spec right); 36B hand at her cheek (bead at face height).
+
+## p1b DONE (2019a7c, sheet sheets/p1b.jpg)
+- FIX PASS: 8B dad.R ARM/HAND_POP 13.83 (wrap point crosses the stump ellipse in 5 f: follow only front arcs, hide behind stump); NECK_POP 8.17-8.42 kneel 1.5x; FACE_CROSS his arms over her face 8.4-9.0 / 9.5-9.6 / 12.4-12.9 (F-GRAB: he is in front of her head: shift his spot +x so his arms pass below her face); 8C L hand does not reach the ankle + overlaps hips (spot: move along her legs); R hand not on the rock in 5/8A.
+- LIB/p1a: thread pluckAt is one number; p1a passes [2.75, 3.55] -> NaN (p1a fix item; or lib accepts arrays = lib item).
+- intended: cut pops 9.47 / 12.37 / 14.37, girl.R CROSS lying arm, FOOT_SLIDE 5.5 px from the shake.
