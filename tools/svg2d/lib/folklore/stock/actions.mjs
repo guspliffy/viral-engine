@@ -7,7 +7,7 @@
 // +90 faces screen right); x = offset from the rest spot in head heights (screen right +). pose.yaw is always folded into yaw.
 // Feet: every change of stance between two moves is a STEP (bridge below): a foot whose world spot changes lifts, travels and lands
 // one at a time; a foot that keeps its spot stays planted in world space, so nothing slides. Walk strides come from the leg (P.hip).
-import { stand, walk, turn, reach, kneel, sitToStand, layer } from "../../kit/moves.mjs";
+import { stand, walk, turn, reach, kneel, sitToStand, crawl as kitCrawl, layer } from "../../kit/moves.mjs";
 import { Ry, mv, torso, solve, add, sub, mul, unit, len, lerp, clamp, smooth, D2R } from "../../kit/skeleton.mjs";
 
 const ease = smooth, wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
@@ -364,6 +364,35 @@ export function actor(person, o = {}) {
     };
     if (Yt === Yr) return seq("earCup", [{ dur, f: E }]);
     return seq("earCup", [brSeg(0.45, (t) => rest(t), E(0)), { dur, f: E }, brSeg(0.45, E(dur), (t) => rest(t + 2))]);
+  };
+
+  // crawl (K3, 11 Dec 2026, El Silbon): child, PROFILE ONLY (yaw 90 x dir, travels the way she faces). Down to hands and knees (1.0 s, a bridge from the rest
+  // stand), o.cycles (2) cycles of the kit crawl (diagonal gait, 20 f a cycle, 0.5 hh a cycle, planted hands and knees never slide), up again (1.0 s) in the
+  // rest stand D = cycles x 0.5 hh further on: the clip ends at state x = o.from + D (give the next clip { ...A.rest(0), x }, as walkTo does).
+  // The skirt pools over the hips and knees (pose.cloth.kneel 1). The NEAR hand, if o.rim is given, stays on a point instead of crawling: o.rim(t, c) ->
+  // [x, y] (lane hh, x as state.x, y above the floor); with o.rim === true the clip makes its own rim point (a straight arm ahead of the near shoulder,
+  // 0.12 hh above the floor) and returns it from clip.rim(t) so the caller draws the plate from the same number. The arm is straight (0.97), never past.
+  A.crawl = (o = {}) => {
+    const N = o.cycles ?? 2, stride = 0.5, Tc = 20 / 30, speed = stride / Tc, Yc = 90 * d, x0 = o.from ?? 0, DOWN = o.down ?? 1.0, UP = o.up ?? 1.0, hS = near, rimOn = !!o.rim;
+    const base = (t) => kitCrawl(t, { speed, stride, steps: N, ramp: 0.5 }, P), dEnd = N * stride, tEnd = dEnd / speed + 0.5;
+    const finish = (p, t) => { const q = clone(p); q.expr = "calm"; q.cloth = { run: 0, kneel: 1, sit: 0 }; q.sway = 0; q.blink = rest(t).pose.blink; return q; };
+    const rimOf = (st) => {   // the straight-arm point ahead of the near shoulder (world lane hh)
+      const T0 = torso(st.pose, P), sh = hS === "L" ? T0.sL : T0.sR, La = 0.97 * (P.ua + P.fa), y = 0.12, dy = sh[1] - y, fw = Math.sqrt(Math.max(0, La * La - dy * dy));
+      return [st.x + (Yc >= 0 ? 1 : -1) * (sh[2] * 1 + fw) + 0, y];
+    };
+    const place = (st, t) => {   // the near hand on the rim point: wrist 0.3 hand behind it, the arm capped at 0.97 (straight), elbow bending out of the picture plane
+      if (!rimOn) return st;
+      const rim = o.rim === true ? rimOf(st) : o.rim(t, st), pose = clone(st.pose), T1 = torso(pose, P), sh = hS === "L" ? T1.sL : T1.sR, sgn = Yc >= 0 ? 1 : -1;
+      const tg = [sh[0], rim[1] + 0.04, (rim[0] - st.x) * sgn - 0.3 * P.hand], dv = sub(tg, sh), L = len(dv), La = 0.97 * (P.ua + P.fa), wrist = L > La ? add(sh, mul(dv, La / L)) : tg;
+      pose.hands = { ...pose.hands, [hS]: { at: wrist, elbow: add(lerp3(sh, wrist, 0.5), [sdOf(hS) * 0.35, 0, 0]), pose: "hold" } };
+      return { ...st, pose };
+    };
+    const C = (t) => { const t1 = Math.min(t, tEnd), p = finish(base(t1), t), st = { pose: p, Y: Yc, x: x0 }; return place(st, t); };
+    const Cr = (t) => C(t);
+    const R0 = (t) => ({ pose: restPose(t), Y: Yr, x: x0 }), R1 = (t) => ({ pose: restPose(t + 2), Y: Yr, x: x0 + dEnd });
+    const segs = [brSeg(DOWN, R0, Cr(0)), { dur: tEnd, f: Cr }, brSeg(UP, Cr(tEnd), R1)];
+    const c = seq("crawl", segs); c.D = dEnd; c.rim = (t) => { const tt = clamp(t - DOWN, 0, tEnd); return rimOn ? (o.rim === true ? rimOf(Cr(tt)) : o.rim(tt, Cr(tt))) : null; };
+    return c;
   };
 
   // identity-swap / lineup: stand at 3/4 with blinks every ~1.1 s
