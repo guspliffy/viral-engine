@@ -44,7 +44,13 @@ export function parsePrecheck(text) {
 export function parseSol(text) {
   const items = [];
   for (const raw of text.split("\n")) {
-    const m = raw.match(/^\s*(\d+)\.\s+\**([A-Z]+)\**\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*(.*)$/);
+    let m = raw.match(/^\s*(\d+)\.\s+\**([A-Z]+)\**\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*(.*)$/);
+    // Codex also answers "7. S03–S04 | 7.03–8.08 s | what | BLOCKING" (Jersey Devil r1): same fields, shots first, level last
+    const c = !m && raw.match(/^\s*(\d+)\.\s+(S\d+(?:\s*[–-]\s*S\d+)?(?:\s*\/\s*S?\d+)*)\s*\|\s*([^|]+)\|\s*(.*)\|\s*\**(BLOCKING|VISIBLE|MINOR)\**\s*$/);
+    if (c) {
+      const r = c[2].match(/S(\d+)\s*[–-]\s*S(\d+)/), ns = r ? Array.from({ length: +r[2] - +r[1] + 1 }, (_, k) => +r[1] + k) : [...c[2].matchAll(/S?(\d+)/g)].map((x) => +x[1]);
+      m = [raw, c[1], c[5], c[3], ns.map((n) => `shot-S${String(n).padStart(2, "0")}`).join(", "), c[4]];
+    }
     if (!m) continue;
     const spans = [...m[3].matchAll(/(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)/g)].map((x) => [num(x[1]), num(x[2])]);
     const shots = [...m[4].matchAll(/shot-S(\d+)/g)].map((x) => +x[1]);
@@ -101,7 +107,7 @@ export function render(slice, items, sol) {
   if (items.list.length) {
     out.push("## Check items (fix each, or add an intended line with its why to the board's limb-warns file)");
     for (const i of items.list.sort((a, b) => a.shot - b.shot || a.t0 - b.t0))
-      out.push(`- ${i.level} ${i.kind} S${i.shot} ${i.owner || "-"} ${i.t0}-${i.t1} s${i.sol ? ` (near Sol ${i.sol})` : ""}: ` +
+      out.push(`- ${i.level} ${i.kind} S${String(i.shot).padStart(2, "0")} ${i.owner || "-"} ${i.t0}-${i.t1} s${i.sol ? ` (near Sol ${i.sol})` : ""}: ` +
         `${i.lines[0].replace(/^\S+\s*s?\s+(FAIL|WARN)\s+\S+\s+/, "")}${i.lines.length > 1 ? ` (+${i.lines.length - 1} more of the same)` : ""}`);
   }
   return out.join("\n") + "\n";
