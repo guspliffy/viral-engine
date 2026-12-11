@@ -57,7 +57,7 @@ function futonPeople(view, t, x, opt) {
   const head = (P) => { const q = cam.project(P); return { x: q.x, y: q.y, k: q.s * 25.5 }; };
   const hk = head([7600, 4880, opt.headH ?? 58]), hg = head([7730, 4880, opt.headH ?? 58]);
   const wallP = at.wallSit, kd = wallP.k;
-  const mat = wallP.y, wallX = wallP.x - 0.35 * kd - 0.9 * kd;   // the W wall behind his back
+  const mat = wallP.y, wallX = wallP.x - 0.35 * kd - 0.9 * kd + 60;   // the W wall behind his back
   const sd = futonLie(AD, tt, { k: kd, pillow: [wallX + 0.9 * kd, mat - 0.85 * kd], mat, dir: 1, view: "side", quilt: "indigo", wall: wallX, sitUp: 0.5, wallSit: 1.5, axe: true, doze: 3.5, eyes: "shut" });
   const sg = futonLie(AN, t, { k: hg.k, pillow: [hg.x, hg.y], dir: 1, view: "above", quilt: "rust", eyes: "shut" });
   const sk = futonLie(AG, t, { k: hk.k, pillow: [hk.x, hk.y], dir: 1, view: "above", quilt: "girl", ...opt.girl });
