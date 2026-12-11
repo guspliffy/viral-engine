@@ -10,3 +10,4 @@
 - p1c DONE (3eeaa2c): 11A F-GRAB x1.4, stump wood lighter, breaths, S10 purple, sandal-grab close 22.40-23.00; Sol 11 walk direction away from camera (OPEN, accepted: they walk off into the dark); facecheck S9-12 0.
 - p3c DONE (7ffef93): ending face k 193 at (729,949), black eyes + smile read; shadow legs in frame (dir 135, leg 0.8); whole shade swings, cut on the swing extreme; corner same wall. (It ran git stash + pop once in the shared checkout: check git status at the end.)
 - p3a DONE (0f8559d): boots planted (walk, not a run), claw cycles, axe meets line, gran to the side, light after the cord pull; Sol 25 PARTLY (soft dark edge over her feet, line still to the ceiling corner: named leftover / Jonny judges).
+- p1b DONE (09ca46d): loops off by 14.95, free end 0.7 hh clear; I4 close k 180; wrap pop gone; OPEN: his arm over her face in 5/6/8A (her face mostly behind his body) and his L hand 170 px short of the ankle in 8C: named leftovers.
