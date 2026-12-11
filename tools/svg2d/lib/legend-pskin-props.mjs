@@ -21,7 +21,7 @@
 //   PP.flame(h, t, seed, level) -> svg at the origin (the wick tip), cm units: 4 flat teardrops (outer, mid, inner, core), flicker by t. Use it inside a <g transform scale(k)>.
 //   PP.holdSpec(kind, k, st = {}) -> the object stock/hold.mjs holdProp wants: { id, grip: [0, 0], k: 1, turn: true, rot0, draw(x, y, rot) }, the prop drawn at scale k, grip at [0, 0].  rot0 per kind in PP.ROT0
 //     (set by the in-hand proof, storyboards/series/legend/painted-skin/proof/props-bench.mjs).   PP.SIZE = { kind: { len, w, hero } } cm, for the board.
-// PP.silhouette(kind, st) = the same prop in the flat shadow colour (PK.E.shadowPaper) for the paper: whisk and sword, gourd, stick, brush.
+// PP.silhouette(kind, st) = the same prop in the flat shadow colour (PK.E.shadowPaper) for the paper (whisk + sword natively, the others by a colour-matrix filter).
 // Heart: NEVER an organ; the bedroom draws it only as a silhouette / a warm red glow from below frame (PK.E.heartGlow).
 // Deterministic: no random, no wall clock.
 import * as PK from "./legend-pskin-look.mjs";
@@ -31,10 +31,11 @@ const { M, E, n, hash, mix, INK } = PK;
 const wrap = (st, inner) => `<g transform="translate(${n(st.x || 0)} ${n(st.y || 0)}) rotate(${n(st.rot || 0)}) scale(${n(st.k || 1)})">${inner}</g>`;
 const px = (st, w) => n(w / (st.k || 1));                  // a line width in screen px, in cm units
 const P2 = (a) => "M" + a.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z";
-const jade = () => mix(M.jar, M.plaster, 0.5), jadeD = () => mix(M.jar, INK, 0.25), jadeL = () => mix(M.jar, M.plaster, 0.8);
-const gold = () => mix(E.lamp, M.bell, 0.5), goldD = () => mix(M.bell, INK, 0.45);
+const tcl = (c) => mix(c, M.shelf, 0.35 * Math.max(0, Math.min(1, PK.threat())));                  // props keep their own colour (they are the story) but sink a little in threat frames
+const jade = () => tcl(mix(mix(E.demonRim, M.paper, 0.3), M.jar, 0.22)), jadeD = () => mix(jade(), M.jar, 0.55), jadeL = () => mix(jade(), M.paper, 0.6);
+const gold = () => tcl(mix(E.lampPool, E.candle, 0.5)), goldD = () => mix(gold(), INK, 0.5);
 const redTip = () => mix(M.charm, M.lacquer, 0.25), redTipD = () => mix(M.lacquer, INK, 0.3);
-const peach = () => mix(M.mat, M.floor, 0.35), peachD = () => mix(M.floor, INK, 0.35), peachL = () => mix(M.mat, M.paper, 0.45);
+const peach = () => tcl(mix(mix(E.candle, M.floor, 0.55), M.mat, 0.25)), peachD = () => mix(peach(), INK, 0.5), peachL = () => mix(peach(), M.paper, 0.45);
 const hairC = () => mix(M.paper, M.plaster, 0.35), hairD = () => mix(M.paper, INK, 0.55);
 const wood = () => mix(M.floor, M.comb, 0.5), woodD = () => mix(M.comb, INK, 0.4);
 
@@ -138,7 +139,7 @@ export function sword(st = {}) {
 // ---------------------------------------------------------------- gourd (two bulbs, cork, cord)
 export function gourd(st = {}) {
   const ck = Math.max(0, Math.min(1, st.cork || 0)), jp = Math.max(0, Math.min(1, st.jump || 0));
-  const gc = () => mix(M.bell, M.quilt, 0.35), gcL = () => mix(gc(), M.paper, 0.45), gcD = () => mix(gc(), INK, 0.4);
+  const gc = () => tcl(mix(mix(E.lampPool, M.floor, 0.4), M.bell, 0.2)), gcL = () => mix(gc(), M.paper, 0.45), gcD = () => mix(gc(), INK, 0.4);
   let s = "";
   const dy = -5 * Math.sin(jp * Math.PI), tilt = 8 * Math.sin(jp * Math.PI * 2);
   s += `<g transform="translate(0 ${n(dy)}) rotate(${n(tilt)})">`;
@@ -207,7 +208,7 @@ export function candle(st = {}) {
 // ---------------------------------------------------------------- silk cloth
 export function silk(st = {}) {
   const sway = Math.max(-1, Math.min(1, st.sway || 0)), dr = st.drape == null ? 1 : Math.max(0, Math.min(1, st.drape));
-  const cl = () => mix(M.cloth, M.paper, 0.35), clD = () => mix(M.cloth, INK, 0.4), hem = () => mix(M.charm, M.lacquer, 0.2);
+  const cl = () => mix(M.quilt, M.paper, 0.5), clD = () => mix(M.cloth, INK, 0.4), hem = () => mix(M.charm, M.lacquer, 0.2);
   const W2 = 7 + 11 * dr, Ln = 14 + 38 * dr, sx = sway * 6 * dr;
   let s = "";
   const bodyD = `M${-W2 * 0.12},0 L${W2 * 0.12},0 C${n(W2 * 0.55)},${n(Ln * 0.2)} ${n(W2 * 0.7 + sx * 0.4)},${n(Ln * 0.6)} ${n(W2 * 0.5 + sx)},${n(Ln)} Q${n(sx * 0.9)},${n(Ln + 2.6)} ${n(-W2 * 0.5 + sx)},${n(Ln)} C${n(-W2 * 0.7 + sx * 0.4)},${n(Ln * 0.6)} ${n(-W2 * 0.55)},${n(Ln * 0.2)} ${-W2 * 0.12},0Z`;
@@ -240,6 +241,11 @@ export const PROPS = { brush, whisk, sword, gourd, lamp, candle, silk, stick };
 export const draw = (kind, st) => PROPS[kind](st);
 export const SIZE = { brush: { len: 24, w: 1.2, hero: 9.5 }, whisk: { len: 70, w: 12, hero: 5 }, sword: { len: 92, w: 14, hero: 3.6 }, gourd: { len: 31, w: 15, hero: 10 }, lamp: { len: 13, w: 13, hero: 14 },
   candle: { len: 16, w: 13, hero: 14 }, silk: { len: 52, w: 36, hero: 7 }, stick: { len: 128, w: 3, hero: 2.6 } };
-export const ROT0 = { brush: 0, whisk: 0, sword: 0, gourd: 0, lamp: 0, candle: 0, silk: 0, stick: 0 };   // tuned by the in-hand proof (props-bench.mjs)
+export const ROT0 = { brush: 180, whisk: 180, sword: 180, gourd: 180, lamp: 180, candle: 180, silk: 180, stick: 180 };   // 180 = the rest pose stays upright in a hand that hangs / carries forward (the stock hand angle is 180 then); a raised arm: pass st.rot0 (in-hand proof, props-bench.mjs)
 export const holdSpec = (kind, k, st = {}) => ({ id: kind, grip: [0, 0], k: 1, turn: true, rot0: st.rot0 ?? ROT0[kind] ?? 0, draw: (x, y, rot) => PROPS[kind]({ ...st, x, y, k, rot }) });
-export const silhouette = (kind, st = {}) => PROPS[kind]({ ...st, sil: E.shadowPaper });
+// flat shadow colour: whisk + sword draw it themselves (st.sil); the others go through a colour-matrix filter (every opaque pixel -> shadowPaper, no blur)
+export function silhouette(kind, st = {}) {
+  if (kind === "whisk" || kind === "sword") return PROPS[kind]({ ...st, sil: E.shadowPaper });
+  const id = PK.uid("sil"), c = E.shadowPaper, v = [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255).toFixed(3));
+  return `<defs><filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 ${v[0]}  0 0 0 0 ${v[1]}  0 0 0 0 ${v[2]}  0 0 0 1 0"/></filter></defs><g filter="url(#${id})">${PROPS[kind](st)}</g>`;
+}

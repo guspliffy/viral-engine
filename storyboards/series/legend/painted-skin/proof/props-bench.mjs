@@ -13,24 +13,24 @@ import { reachTo, holdProp } from "../../../../../tools/svg2d/lib/folklore/stock
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("/opt/node-tools/node_modules/playwright")); }
 const args = process.argv.slice(2), OUT = (args[0] && !args[0].startsWith("--") ? args[0] : new URL("./", import.meta.url).pathname).replace(/\/?$/, "/");
-const TH = args.includes("--mood") ? +args[args.indexOf("--mood") + 1] : 0;
+const TH = args.includes("--mood") ? +args[args.indexOf("--mood") + 1] : -0.3;
 PK.resetIds(); PK.mood(TH);
 const M = PK.M;
 const lab = (t, x, y) => `<text x="${x}" y="${y}" font-size="15" font-family="monospace" fill="#fff" stroke="#000" stroke-width="0.5" text-anchor="middle">${t}</text>`;
 const cellBg = () => `<rect width="300" height="300" fill="${M.bwall}"/><rect y="236" width="300" height="64" fill="${M.bfloor}"/>`;
 // ---- top: hero props, 4 x 2 cells of 300 x 300 (grip point marked with a small cross)
 const HERO = [
-  ["brush", { k: 9.5, rot: 90, x: 150, y: 150 }], ["whisk (swing .6)", { k: 3.7, x: 150, y: 70, swing: 0.6 }, "whisk"], ["whisk torn", { k: 6, x: 150, y: 60, torn: 1, swing: -0.3 }, "whisk"], ["sword", { k: 2.9, x: 150, y: 230 }, "sword"],
-  ["gourd cork in / out", { k: 7, x: 90, y: 160 }, "gourd"], ["lamp + stand fallen", { k: 12, x: 80, y: 150 }, "lamp"], ["candle + silk", { k: 12, x: 80, y: 150 }, "candle"], ["stick", { k: 2.3, x: 150, y: 120 }, "stick"],
+  ["brush", { k: 9.5, rot: 90, x: 150, y: 150 }], ["whisk (swing .6)", { k: 3.2, x: 150, y: 55, swing: 0.6 }, "whisk"], ["whisk torn", { k: 5, x: 150, y: 60, torn: 1, swing: -0.3 }, "whisk"], ["sword", { k: 2.4, x: 150, y: 200 }, "sword"],
+  ["gourd cork in / out", { k: 6, x: 90, y: 175 }, "gourd"], ["lamp + stand fallen", { k: 10, x: 130, y: 100 }, "lamp"], ["candle + silk", { k: 10, x: 80, y: 150 }, "candle"], ["stick", { k: 1.9, x: 150, y: 130 }, "stick"],
 ];
 let body = "", cells = [];
 HERO.forEach(([name, st, kind], i) => {
   kind = kind || name; const cx = (i % 4) * 300, cy = Math.floor(i / 4) * 300;
   let s = cellBg();
   const t = 0.4;
-  if (name.startsWith("gourd")) s += PP.gourd({ ...st, t }) + PP.gourd({ k: 7, x: 210, y: 160, cork: 0.7, jump: 0.5, t });
-  else if (name.startsWith("lamp")) s += PP.lamp({ ...st, t, level: 1 }) + PP.lampStand({ k: 1.45, x: 230, y: 285, t, level: 0.5 }) + PP.lamp({ k: 12, x: 80, y: 250, level: 0, t });
-  else if (name.startsWith("candle")) s += PP.candle({ ...st, t }) + PP.silk({ k: 3.2, x: 220, y: 40, sway: 0.5, t });
+  if (name.startsWith("gourd")) s += PP.gourd({ ...st, t }) + PP.gourd({ k: 6, x: 215, y: 175, cork: 0.7, jump: 0.5, t });
+  else if (name.startsWith("lamp")) s += PP.lamp({ ...st, t, level: 1 }) + PP.lampStand({ k: 1.45, x: 230, y: 285, t, level: 0.5 }) + PP.lamp({ k: 10, x: 130, y: 220, level: 0, t });
+  else if (name.startsWith("candle")) s += PP.candle({ ...st, t }) + PP.silk({ k: 2.8, x: 220, y: 40, sway: 0.5, t });
   else if (name.startsWith("whisk")) s += PP[kind]({ ...st, t }) + (name === "whisk (swing .6)" ? PP.whiskStrands(t, { x: 250, y: 150, k: 2.2, n: 4 }) : "");
   else s += PP[kind]({ ...st, t });
   s += `<path d="M${st.x - 5},${st.y} h10 M${st.x},${st.y - 5} v10" stroke="#f0f" stroke-width="1"/>`;
