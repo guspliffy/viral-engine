@@ -68,7 +68,7 @@ function grandma(cam, view, t, beadPx) {
   const A = dir === AN.dir ? AN : actor(gran, { dir }), K = A.kneel(80);
   let st = { ...K.at(TC0 + 0.3 * Math.sin(t * 0.3)), Y };   // held kneel, a slow breath 0.3
   const origin = [q.x, q.y], tg = (tt) => { const p = beadPx(tt); return [(p[0] - origin[0]) / k, (origin[1] - p[1]) / k]; };
-  st = reachTo(A, st, "L", tg, { t, t0: 0, ramp: 0.4, step: false, pose: "hold" });
+  st = reachTo(A, st, "L", tg, { t, t0: 0, ramp: 0.4, step: false, pose: "hold", touch: { id: "gran" } });   // as p3b: the raised arm beside her own head (own-head exemption)
   const pose = { ...st.pose, expr: "calm" };
   const at = { x: q.x + (st.x ?? 0) * k, y: q.y, k, yaw: st.Y, on: "floor-gran" };
   const hl = probeHead(() => drawStock(gran, pose, at));
