@@ -35,8 +35,8 @@
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
-  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten } from "./draw.mjs";
-import { logHead } from "../../limbs.mjs";
+  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten, drawMitten } from "./draw.mjs";
+import { logHead, logArm, logHand } from "../../limbs.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -824,8 +824,28 @@ export function headInBed(t, st = {}) {
     s += `<path d="${pathD(toScreen(F, [[fx - 1.0, ey + 0.4], [fx + 1.0, ey + 0.4], [fx + 1.0, 3], [fx - 1.0, 3]]))}" fill="${q.shade}" opacity="0.22"/></g>`;
     s += line(toScreen(F, edge.slice(1, -1)), q.shade, Math.max(1.5, 0.03 * k), { smooth: true });   // a darker rolled hem
   }
+  // st.arm (K3, 11 Dec 2026, Jersey Devil): one arm rises from under the quilt toward a point and goes back (Mother's hand toward the window). st.arm = { to: [x, y] px (the wrist's
+  // target, the hand stops at 0.97 of the arm), side: +1 | -1 (head-local x side the arm is on; default -dir, the side away from the chin), t0: 2 (s), up: 1.2, hold: 1, down: 1,
+  // u: 0..1 (a fixed progress, replaces the timeline), sleeve: hex (default the person's blouse / main / top) }. 2D FK from a shoulder under the quilt (0.9 hh past the chin on the neck
+  // axis) to a rest wrist on the quilt edge; the elbow droops (away from the head); mitten "open" (palm toward the target); the knuckle bump on that side is dropped while the arm is up.
+  // Logs its own arm + hand (armcheck / handcheck). Nothing is drawn at progress 0: earlier videos draw byte for byte the same.
+  const armSide = st.arm ? (st.arm.side ?? -dir) : 0, armU = st.arm ? st.arm.u ?? ease((t - (st.arm.t0 ?? 2)) / (st.arm.up ?? 1.2)) * (1 - ease((t - ((st.arm.t0 ?? 2) + (st.arm.up ?? 1.2) + (st.arm.hold ?? 1))) / (st.arm.down ?? 1))) : 0, armOn = armU > 0.01;
+  if (armOn && !st.body) {
+    const a = st.arm, S0 = F.p(armSide * 0.8, ey + 0.9), W0 = F.p(armSide * 0.55, ey + 0.4), ua = P.ua * k, fa = P.fa * k, aw = P.armW * k, e = ease(armU);
+    let W = [lerp(W0[0], a.to[0], e), lerp(W0[1], a.to[1], e) - 0.25 * k * Math.sin(Math.PI * e)];
+    const dv = [W[0] - S0[0], W[1] - S0[1]], dl = Math.hypot(...dv) || 1, cap = 0.97 * (ua + fa);
+    if (dl > cap) W = [S0[0] + dv[0] * cap / dl, S0[1] + dv[1] * cap / dl];
+    const d1 = Math.hypot(W[0] - S0[0], W[1] - S0[1]) || 1, a1 = (ua * ua - fa * fa + d1 * d1) / (2 * d1), h = Math.sqrt(Math.max(0, ua * ua - a1 * a1)), ux = [(W[0] - S0[0]) / d1, (W[1] - S0[1]) / d1], nx = [-ux[1], ux[0]];
+    const out = [S0[0] - F.x, 0.6 * k], sgn = nx[0] * out[0] + nx[1] * out[1] >= 0 ? 1 : -1, E = [S0[0] + ux[0] * a1 + nx[0] * h * sgn, S0[1] + ux[1] * a1 + nx[1] * h * sgn];
+    const sl = a.sleeve ?? c.blouse ?? c.main ?? c.top ?? "#e8dfc8", slS = a.sleeve ? shadeOf(a.sleeve) : c.blouseS ?? c.mainS ?? c.topS ?? shadeOf(sl), Wm = [E[0] + (W[0] - E[0]) * 0.85, E[1] + (W[1] - E[1]) * 0.85];
+    const mt = mitten(E, W, P.hand * k, "open", armSide >= 0 ? 1 : -1), own = `${T.owner}.${armSide >= 0 ? "L" : "R"}`;
+    s += tube([E, W], [aw * 0.9, aw * 0.8], c.skin, c.skinS, k) + tube([S0, E, Wm], [aw * 1.15, aw * 1.12, aw * 1.1], sl, slS, k) + drawMitten(mt, c.skin, c.skinS, k);
+    logArm({ owner: own, shoulder: S0, elbow: E, wrist: W, k: 1, headH: k, headW: def.heads[id.head].w * k, handLen: P.hand * k, sleeveW: aw * 1.15, cuff: Wm, glove: W, midX: F.x, under: false });
+    logHand({ owner: own, wrist: W, tip: mt.tip, grip: mt.grip, pose: "open", k: 1, headH: k, arm: true });
+  }
   // two knuckle bumps under the cloth, riding the edge (no arms): rounded, a crease between
   if (!st.body) for (const sd of [-1, 1]) {
+    if (armOn && sd === armSide) continue;
     const cx = fx + sd * 0.42, cy = ey + 0.05, bump = toScreen(F, [[cx - 0.17, cy + 0.06], [cx - 0.15, cy - 0.04], [cx - 0.05, cy - 0.1], [cx + 0.07, cy - 0.1], [cx + 0.16, cy - 0.04], [cx + 0.18, cy + 0.06]]);
     const bd = smoothD(bump, true, 0.4);
     s += `<path d="${bd}" fill="none" stroke="${q.ink}" stroke-width="${n(2 * inkW(k) * 0.8)}" stroke-linejoin="round"/><path d="${bd}" fill="${q.a}"/>`;

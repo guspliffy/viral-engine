@@ -37,7 +37,7 @@ pair("walk", gA.walk(), mA.walk());
 pair("turn", gA.turn(), mA.turn());
 pair("lookUp", gA.lookUp(), mA.lookUp());
 // reachTo: the near hand to a point up and ahead (world hh from the rest spot / floor), t0 0.2 .. 3.4
-const RT = { dur: 3.6, t0: 0.2, t1: 3.4, ramp: 0.6, handRamp: 1.0 };
+const RT = { dur: 4.4, t0: 0.2, t1: 4.2, ramp: 0.9, handRamp: 1.4 };
 SHOTS.push({ id: "reachTo", dur: RT.dur, f: (t) => {
   const sg = reachTo(gA, gA.rest(t), "R", () => [1.9, 4.1], { t, t0: RT.t0, t1: RT.t1, ramp: RT.ramp, handRamp: RT.handRamp });
   const sm = reachTo(mA, mA.rest(t), "R", () => [-2.2, 6.0], { t, t0: RT.t0, t1: RT.t1, ramp: RT.ramp, handRamp: RT.handRamp });
@@ -76,7 +76,7 @@ if (process.env.LEEDS_SHEET) {
   const out = process.argv[2] ?? "/mnt/project-files/videos/folklore-legend/jersey-devil/sheets/stock-leeds-look.jpg";
   const CW = 300, CH = 210, cells = [];
   const pc = (id, u, i) => ({ id, u, crop: [0, FLOOR - 720, 1080, 760], to: [(i % 4) * CW, Math.floor(i / 4) * CH, CW, CH] });
-  [["view.front", 0.4], ["view.34a", 0.4], ["view.34b", 0.4], ["view.profile", 0.4], ["view.back", 0.4], ["stand", 0.8], ["kneel", 1.8], ["sit", 2.2], ["walk", 0.9], ["turn", 1.0], ["lookUp", 1.5], ["reachTo", 2.2]]
+  [["view.front", 0.4], ["view.34a", 0.4], ["view.34b", 0.4], ["view.profile", 0.4], ["view.back", 0.4], ["stand", 0.8], ["kneel", 1.8], ["sit", 2.2], ["walk", 0.9], ["turn", 1.0], ["lookUp", 1.5], ["reachTo", 2.4]]
     .forEach(([id, u], i) => cells.push(pc(id, u, i)));
   const cc = (id, u, i) => ({ id, u, crop: [0, 330, 1080, 513], to: [(i % 2) * 600, 630 + Math.floor(i / 2) * 285, 600, 285] });
   [["close.girl-a", 1.0], ["close.girl-b", 1.6], ["close.mum-a", 1.0], ["close.mum-b", 1.0]].forEach(([id, u], i) => cells.push(cc(id, u, i)));
