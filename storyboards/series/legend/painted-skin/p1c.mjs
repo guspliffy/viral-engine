@@ -129,10 +129,11 @@ function draw8(t, x) {
   let s1 = reachTo(At, tb, "L", pN, { t, t0: 16.05, ramp: 0.4, pose: "open", step: false });
   s1 = reachTo(At, s1, "R", () => p1, { t, t0: 16.05, ramp: 0.4, pose: "open", step: false });
   const hy = -25 * tHead(17.00, 0.3);
-  const tpose = { ...s1.pose, head: { ...(s1.pose.head ?? {}), yaw: (s1.pose.head?.yaw ?? 0) + hy }, expr: { state: hy < -1 ? "stern" : "calm" } };
+  const l8 = s1.pose.hands?.L;   // FIX PASS (CUT_NEW 19.10): the whisk is in his near (L) hand from here on (shot 9 and 10 keep it there), hanging from it
+  const tpose = { ...s1.pose, hands: { ...s1.pose.hands, ...(l8 ? { L: { ...l8, pose: "hold" } } : {}) }, head: { ...(s1.pose.head ?? {}), yaw: (s1.pose.head?.yaw ?? 0) + hy }, expr: { state: hy < -1 ? "stern" : "calm" } };
   logSurface({ id: "floor8t", a: [0, tq.y], b: [1080, tq.y] });
   const tat = { x: tq.x + s1.x * tk, y: tq.y, k: tk, yaw: s1.Y, on: "floor8t" };
-  const tSvg = drawLayered(tao, tpose, tat);
+  const tSvg = drawLayered(tao, tpose, tat) + holdProp(tao, tpose, tat, "L", { ...PP.holdSpec("whisk", tk / HH, { swing: 0, n: 28 }), turn: false, rot0: 0 }).svg;
   const lq1 = cam.project([-300, 250, 320]), lq2 = cam.project([-300, 650, 320]);
   const tLit = bodyLight(tao, tpose, tat, { from: [lq1.x, lq1.y], col: PK.E.lantern, a: 0.3 });
   const tPool = floorPool({ x: tq.x, y: tq.y, rx: 1.4 * tk, col: PK.E.lanternPool, k: 0.8 });
@@ -200,7 +201,7 @@ function draw10(t, x) {
   const tState = (tt) => {
     const ts = play(tt, At.stand(60)), tb = { pose: ts.pose, Y: -35, x: 0 }, orig = { x: tq.x, y: tq.y };
     let s = reachTo(At, tb, "L", () => laneOf(orig, tk, [H.x, H.y]), { t: tt, t0: T_REACH, t1: 25.40, ramp: 0.9, pose: "hold", step: false });
-    const pose = { ...s.pose, expr: { ...mouthExpr(x, "L08", tt, { state: "stern" }) } };
+    const lh = s.pose.hands?.L, pose = { ...s.pose, hands: { ...s.pose.hands, ...(lh ? { L: { ...lh, pose: "hold" } } : {}) }, expr: { ...mouthExpr(x, "L08", tt, { state: "stern" }) } };   // the hand stays "hold" (the whisk is in it from shot 8 on: CUT_POSE 22.95)
     return { pose, at: { x: tq.x + s.x * tk, y: tq.y, k: tk, yaw: s.Y, on: "floor10t" } };
   };
   logSurface({ id: "floor10t", a: [0, tq.y], b: [1080, tq.y] });
