@@ -55,10 +55,10 @@ const RUN_ON = gA.run(RUN_STEPS), RUN_BACK = gB.run(RUN_STEPS);
 const TC_A = 0.75, TC_END = 2.6, SPEED = 1.37, U0 = 0.30;
 const U_RUN1 = U0 + (TC_END - TC_A) / SPEED;
 const tcOf = (u) => (u < U0 ? 0.5 + 0.25 * u / U0 : u < U_RUN1 ? TC_A + (u - U0) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
-const RUN_PATH = [[-8, 225, 0], [0, 20, 0], [0, -18, 0]], PATH_LEN = [205, 38];
+const RUN_PATH = [[-8, 225, 0], [0, 20, 0], [0, -4, 0]], PATH_LEN = [205, 24];   // she stops 31 cm in front of grandma (0,-35), not on her (spec: both at (0,-35))
 function pathAt(f) {   // fraction 0..1 of the run -> plan point
   const tot = PATH_LEN[0] + PATH_LEN[1], d = clamp(f) * tot;
-  return d <= PATH_LEN[0] ? [lerp(-8, 0, d / PATH_LEN[0]), lerp(225, 20, d / PATH_LEN[0]), 0] : [0, lerp(20, -18, (d - PATH_LEN[0]) / PATH_LEN[1]), 0];
+  return d <= PATH_LEN[0] ? [lerp(-8, 0, d / PATH_LEN[0]), lerp(225, 20, d / PATH_LEN[0]), 0] : [0, lerp(20, -4, (d - PATH_LEN[0]) / PATH_LEN[1]), 0];
 }
 function girlRun(view, u) {
   const q = P3(view), A = u < 0.8 ? gA : gB, clip = u < 0.8 ? RUN_ON : RUN_BACK, person = u < 0.8 ? girlOn : girlBack;
@@ -82,9 +82,9 @@ function draw5(t, x) {
   const gq = q(0, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
   const slip = -0.6 * ease((u - 1.60) / 0.45);
   const shoulder = (tt) => { const Gx = girlRun(view, tt); return [Gx.at.x + 0.15 * Gx.k, Gx.at.y - 3.9 * Gx.k]; };
-  const sh = shoulder(Math.max(u, 1.5));
+  const sh = shoulder(U_RUN1 + 0.1);   // her shoulder where she stops (a constant target: the hand never chases the runner)
   const tgt = () => [(sh[0] - gq.x) / kg, (gq.y - sh[1]) / kg];
-  const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.30, t1: T5 + 2.05, ramp: 0.25, step: false });
+  const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.25, t1: T5 + 2.05, ramp: 0.40, step: false });
   const granSvg = drawLayered(gran, gst.pose, { x: gq.x + (gst.x + slip) * kg, y: gq.y, k: kg, yaw: gst.Y, on: "floor" });
   const girlSlip = u > 1.60 ? drawLayered(G.person, G.pose, { ...G.at, x: G.at.x + slip * G.k }) : girlSvg;
   // him: stands at the rise mark, the swipe at 9.35 closes on air 0.5 hh behind her head at 9.62
