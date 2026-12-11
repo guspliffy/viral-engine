@@ -93,3 +93,4 @@ LEARNED:
 - `sets/parts/door.mjs` doorHardware returns hand anchors in screen px; bar 0..0.5 swings up about the W end, 0.5..1 leans out against the wall; horseshoe hangs by the 7th hole (arch). `bow` bends only the bar (the leaf is the bank's).
 - RS.cam pitch NEGATIVE looks UP. Looking at the S wall, screen-right is WEST.
 - Props `jd-horseshoe`, `jd-hammer`, `jd-logs`, `jd-bucket` (B1's pail can't tip) on the shelf (props/jersey-devil.mjs).
+- K2 look: presets `girl-linen`, `mother-mobcap` (layer shawlCross: `wool` is elder-only); SKIN.fair existed. Stand poses are 3/4 stances: the head sits up to 0.33 hh off the pelvis, centre close-ups from the head log. sp.open / sp.browIn in faceSpec tweak one face's lid + brow. reachTo ramp 0.6 gave ARM_POP on the woman; ramp 0.9 over 4 s gives 0. Use your OWN scratch subfolder (shared scratchpad).
