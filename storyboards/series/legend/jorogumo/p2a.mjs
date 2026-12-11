@@ -189,7 +189,7 @@ function draw21(t, x) {
     },
     people: {
       father: () => ({ expr: lu(2.06), head: look(2.06), ph: 0.3 }),
-      gran: (cam, q) => ({ reach: { side: "L", t0: -1, ramp: 0.4, tt: u, target: handShift(cam, "gran", u, [1.6, 0.9]) }, expr: lu(2.06 + 3 / 30), head: { yaw: 40 * rampT(u, 0.1, 0.4), nod: -18 * rampT(u, 2.06 + 3 / 30, 8 / 30) }, ph: 1.2 + 0 }),
+      gran: () => ({ expr: lu(2.06 + 3 / 30), head: { yaw: 40 * rampT(u, 0.1, 0.4), nod: -18 * rampT(u, 2.06 + 3 / 30, 8 / 30) }, ph: 1.2 + 0 }),
       girl: () => ({ expr: lu(2.06 + 6 / 30), head: look(2.06 + 6 / 30), ph: 2.4 }),
     },
   });
