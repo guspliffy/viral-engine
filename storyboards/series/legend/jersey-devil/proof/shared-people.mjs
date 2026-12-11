@@ -33,7 +33,7 @@ function kneelBundle(R, clip, A, tc, o = {}) {
   const hold = tc >= m.kneeled && tc < m.fall + 0.4 && !o.free;
   let svg = pool(R, [440, 352, 0], 60);
   if (!hold) return { svg: drawLayered(girl, s.pose, at), pose: s.pose, at, floor: svg };
-  const hb = holdBoth(A, { pose: s.pose, Y: s.yaw, x: s.x }, at, wool(k, f, o.id ?? 0), { target: o.target ?? (() => [f * 0.6, 3.1]), t: tc, t0: m.kneeled, reach: { t1: m.fall + 0.4 }, log: tc >= m.kneeled + 0.4 && tc < m.fall });
+  const hb = holdBoth(A, { pose: s.pose, Y: s.yaw, x: s.x }, at, wool(k, f, o.id ?? 0), { target: o.target ?? (() => [f * 0.4, 3.1]), t: tc, t0: m.kneeled, reach: { t1: m.fall + 0.4 }, log: tc >= m.kneeled + 0.4 && tc < m.fall });
   const show = tc >= m.kneeled + 0.4 && tc < m.fall;
   return { svg: drawLayered(girl, hb.pose, at) + (show ? hb.svg : ""), pose: hb.pose, at, floor: svg };
 }
@@ -84,7 +84,7 @@ const add = (r) => runs.push(r);
   add({ id: "3 F-LOWBED girl bundle STILL", shotKey: "3", view: "F-LOWBED", t0: 6.45, dur: 1.05, n: 3, run: (R) => still(R) });
   add({ id: "4A F-LOWBED girl bundle STILL", shotKey: "4A", view: "F-LOWBED", t0: 7.5, dur: 0.67, n: 4, run: (R) => still(R) });
   const A2 = GA(1), c2 = A2.fallBack({ lead: 0.55, fall: 0.4, stay: 1.2, recover: 0.8, yaw: 90 }), m2 = c2.marks;
-  add({ id: "4B F-HEADS girl bundle -> fallBack", shotKey: "4B", view: "F-HEADS", t0: 8.17, dur: 1.68, n: 4, run: (R, u) => { const g = kneelBundle(R, c2, A2, m2.kneeled + 0.4 + u, { id: 4 }); return { floor: g.floor, onFloor: g.svg + rim(R, girl, g.pose, g.at, 5) }; } });
+  add({ id: "4B F-HEADS girl bundle -> fallBack", shotKey: "4B", view: "F-HEADS", t0: 8.17, dur: 1.68, n: 4, run: (R, u) => { const g = kneelBundle(R, c2, A2, m2.kneeled + 0.4 + u, { id: 4, target: () => [A2.dir * 0.3, 2.9] }); return { floor: g.floor, onFloor: g.svg + rim(R, girl, g.pose, g.at, 5) }; } });
 }
 // --- 6 F-FLOOR: the girl kneels on the boards, reaches the blanket (contact u 0.67), lifts it to her chest; Mother sits, then the hand goes to her mouth (2 clips chained)
 {
@@ -93,10 +93,9 @@ const add = (r) => runs.push(r);
     const gp = [370, 280, 0], bl = [395, 295, 0], ft = pxAt(R, gp), k = ft.k, bq = pxAt(R, bl), s0 = K.at(tK), at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "floorG" };
     surf("floorG", ft.x, ft.y);
     const chest = [-0.35, 2.6], target = (tt) => { const a = clamp((tt - 0.67) / 0.63); const e = a * a * (3 - 2 * a); return [(bq.x - ft.x) / k * (1 - e) + chest[0] * e, (ft.y - bq.y) / k * (1 - e) + chest[1] * e]; };
-    const st = reachTo(A, s0, "L", target, { t: u, t0: 0.25, t1: 3.0, ramp: 0.42, step: false });
+    const st = reachTo(A, s0, "L", target, { t: u, t0: 0.25, ramp: 0.42, step: false });
     const held = u >= 0.67, spec = { id: "blanketG", grip: [0, 0], k: 1, turn: false, draw: (x, y) => blanketAt(k, [x, y], 6) };
-    const hp = holdProp(girl, st.pose, at, "L", spec);
-    const gsvg = drawLayered(girl, st.pose, at) + (held ? hp.svg : blanketAt(k, [bq.x, bq.y - 0.1 * k], 6));
+    const gsvg = drawLayered(girl, st.pose, at) + (held ? holdProp(girl, st.pose, at, "L", spec).svg : blanketAt(k, [bq.x, bq.y - 0.1 * k], 6));   // logged as held only from the contact
     const mt = hm.hold[0] + 2.15 + u, ms = sitting(R, M, [hm], mt, { feet: [420, 300, 0], noBlanket: true, on: "floorM", id: 6 });
     return { floor: pool(R, [370, 280, 0], 60) + ms.floor, onFloor: ms.svg + gsvg + rim(R, mother, ms.pose, ms.at, 6.4) + rim(R, girl, st.pose, at, 5) };
   } });

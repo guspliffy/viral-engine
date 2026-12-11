@@ -4,3 +4,5 @@ intended * FOOT_UP girl* the stock one-knee child kneel: rear foot on its toes, 
 intended * FOOT_BACK girl* the stock one-knee child kneel: the rear foot points back along the bed; in the fall it lies behind her (leeds-moves intended)
 intended * KNEE_BACK girl* reclined on her elbows (fallBack) the front leg lies forward and its knee rises; the check judges an upright leg (leeds-moves intended)
 intended * HAND_POP girl* one sample of the hand coming up to the chest with the blanket (72.8 px against the limit 70): handToMouth's one-sample precedent
+intended * NECK_POP girl* the 12 frame fallBack by design (director: trunk 70 deg back in 12 f, head nods up 40): the neck base travels about 125 px in 1/12 s at k 130
+intended * HEAD_TILT girl* in the fall the head stays upright (nods up 40) while the neck follows the trunk 58 deg back: the same by design, leeds-moves fallBack
