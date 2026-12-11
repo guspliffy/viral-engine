@@ -16,3 +16,4 @@ intended S9 *_POP *  framing cut F-TWO to F-MSIT at 28.2 inside the shot, not co
 intended S13 NECK_POP *  framing cut 13A to 13B at 40.27 inside the shot, not continuous
 intended S14 ARM_POP *  framing cut at 41.2 inside the shot, the arm starts from the new framing
 intended S14 HAND_POP *  framing cut at 41.2 inside the shot, the hand starts from the new framing
+intended S4 NECK_POP girl  the girl's recoil inside the burst moment, designed with the burst
