@@ -111,7 +111,7 @@ function draw7(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 8
 // DEPARTURE: walkTo ignores dur 0.75 (its lead-in turn 0.75 s + the walk + a 0.98 s settle = 3.48 s whatever o.dur says; walkTo clips never run shorter than ~2.2 s). To have Wang at his place by 17.00 (his grip starts then):
 // the clip starts at 0.75 (the turn-in skipped: yaw 90 from frame 0) and runs at 2.5x until its end (u = 1.09 s), then the stand clip at 1x. His 4 steps are the spec's quick stumble.
-const WALK_C0 = 1.0, WALK_S = 1.6;
+const WALK_C0 = 1.0, WALK_S = 1.6, W8X = 360;
 const wTime = (u, dur) => { const uEnd = (dur - WALK_C0) / WALK_S; return u < uEnd ? WALK_C0 + WALK_S * u : dur + (u - uEnd); };
 function draw8(t, x) {
   const th = mood(8), u = t - x.t0, dur = x.t1 - x.t0;
@@ -123,7 +123,9 @@ function draw8(t, x) {
   const tHead = (a, b) => ease((t - a) / b);
   const orig = { x: tq.x, y: tq.y };
   const p1 = laneOf(orig, tk, [tt.x - 0.15 * tk, tt.y]), p2 = laneOf(orig, tk, [tt.x + 0.15 * tk, tt.y]);
-  let s1 = reachTo(At, tb, "L", () => p2, { t, t0: 16.05, t1: 17.40, ramp: 0.4, pose: "open", step: false });
+  // FIX PASS: the near hand does NOT go back to rest (the sleeve would vanish behind the table): from 16.9 it rises to pL, the table left (Wang side), 0.75 tk above the cloth, and stays there to the end: the sleeve Wang grabs is held out between them in plain view
+  const pL = laneOf(orig, tk, [tt.x - 0.85 * tk, tt.y - 0.75 * tk]), pN = () => { const e = ease((t - 16.9) / 0.35); return [lerp(p2[0], pL[0], e), lerp(p2[1], pL[1], e), lerp(p2[2] ?? 0, pL[2] ?? 0, e)]; };
+  let s1 = reachTo(At, tb, "L", pN, { t, t0: 16.05, ramp: 0.4, pose: "open", step: false });
   s1 = reachTo(At, s1, "R", () => p1, { t, t0: 16.05, ramp: 0.4, pose: "open", step: false });
   const hy = -25 * tHead(17.00, 0.3);
   const tpose = { ...s1.pose, head: { ...(s1.pose.head ?? {}), yaw: (s1.pose.head?.yaw ?? 0) + hy }, expr: { state: hy < -1 ? "stern" : "calm" } };
@@ -136,7 +138,7 @@ function draw8(t, x) {
   const boxes = []; addFace(x, boxes, tao, tpose, tat, 0.45 * tk);
   const tArm = quiet(() => drawLayered(tao, tpose, tat)).arms.filter((a) => String(a.owner).endsWith(".L")).at(-1);   // the Taoist's near forearm (probe: elbow + wrist in px)
   // ---- Wang: stumbles in (walkTo 4 steps, 0.75 s, from the left), then stands; from 17.00 his near hand grips the Taoist's near forearm
-  const wq = cam.project([-215, 470, 0]), wk = HH * wq.s;   // spec LEFT-OVERS fallback (the walk pops at k 112): feet [-215, 470] (k 99)
+  const wq = { ...cam.project([-215, 470, 0]), x: W8X }, wk = HH * wq.s;   // FIX PASS: Wang stands LEFT (feet x W8X), the Taoist stays at his stall right (x ~ 597): both readable, a gap between them, his reach spans it   // spec LEFT-OVERS fallback (the walk pops at k 112): feet [-215, 470] (k 99)
   const wc = (Aw._w8 ??= walkTo(Aw, { ...Aw.rest(0), x: -3.0 }, 0, { dur: 0.75 })), wl = play(wTime(t - x.t0, wc.dur), wc, Aw.stand(60));
   const wb = { pose: wl.pose, Y: wl.yaw, x: wl.x }, worig = { x: wq.x, y: wq.y };
   const mid = () => { const a = tArm; return laneOf(worig, wk, [(a.elbow[0] + a.wrist[0]) / 2, (a.elbow[1] + a.wrist[1]) / 2]); };
@@ -165,7 +167,8 @@ function draw9(t, x) {
   const tb = { pose: still, Y: -15, x: 0 };
   // two taps (4 f each) on "heart": z forward 0.85 hh + 0.10 hh x pulse, at shoulder height - 0.4 hh in front of the chest
   const pulse = (a) => { const f = (t - a) * 30; return f >= 0 && f < 4 ? Math.sin((f / 4) * Math.PI) : 0; };
-  const tap = (tt) => { const pl = Math.max(pulse(22.31), pulse(22.44)); return [0, P9.shoulder - 0.4, 0.85 + 0.10 * pl]; };
+  // FIX PASS (Sol 15): the old point (0, chest, 0.85) lay on his own chest + beard. Now the hand goes OUT to his near side (x -1.2 hh, screen left of the body), at chest-low (shoulder - 0.8 hh, above the table banner) and forward 1.5 hh = toward the lens = Wang's chest; each tap jabs 0.22 hh down and 0.12 in (more and the elbow flips across the chest).
+  const tap = (tt) => { const pl = Math.max(pulse(22.31), pulse(22.44)); return [-1.3 + 0.12 * pl, P9.shoulder - 0.7 - 0.22 * pl, 1.5]; };
   const near = reachTo(At, tb, "R", () => { const [a, b, c] = tap(t); return [a, b, c]; }, { t, t0: 21.90, t1: 22.95, ramp: 0.3, pose: "point", step: false });
   const mouth = mouthExpr(x, "L07", t, { state: "stern" });
   const pose = { ...near.pose, expr: { ...mouth, look: 0, blink: 0 } };
