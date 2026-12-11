@@ -22,3 +22,8 @@
 ## p1d DONE with BLOCKED 15B (palms ~5 hh from his hands): director = she glides close on the cut (Departure 21: root 80 cm from his feet toward riseAt, tuned so handles <= 2.2 hh; reframe F-BANK <= 1.15x); resumed.
 - check pass: joro palms ARM_RATIO 2.52 / HAND_SIZE 0.39 (14, 15: lib creature -> Fable), NECK_POP at rise 14 / cut 15A-15B / sink 17, HAND_EDGE 17.
 - notes: riseAt y 1788 (moved by the falls fix); joroLegTip at u 0.50 starts before her head is under (u 0.77): leg rises early -> check on sheet; pole foreshortened 1.3 px/cm.
+
+## p3c DONE (458cdac), sheet sheets/p3c.jpg
+- check pass: embrace pose findings 37-39: girl.L CROSS 1.2/1.03 hw, dad HEAD_TILT 55/48 deg (limit 40), FACE_CROSS dad.R upper arm -> girl (37-39), gran.L arm over her own face in 39 (H-HIGH).
+- OPEN: 39 shadow weak; tatami shear runs right (away from the lamp at x 107) so bodies run off the right edge, legs read as grass blades: needs a dir/long decision (director, at the sheet).
+- V37/V38 heads moved > 10 % from calc (face 670,1091 vs 639,949). falseGirl has no o.talk: local falseMouth (draw smile 0 + own mouth).
