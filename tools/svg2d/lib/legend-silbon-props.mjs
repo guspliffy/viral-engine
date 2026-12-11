@@ -440,7 +440,7 @@ let SLOTS = null;
 // the row's geometry is READ from SW.PLAN.ROW at run time: y = R.y | R.line | the mean of R.lines; pitch = R.pitch | R.spacing (4); x = [west, east]; h.
 function rowGeo() {
   const R = SW.PLAN.ROW, ys = R.lines ?? [R.y ?? R.line ?? -418];
-  return { y: R.y ?? R.line ?? ys.reduce((a, v) => a + v, 0) / ys.length, pitch: R.pitch ?? R.spacing ?? 4, x0: R.x[0], x1: R.x[1], h: R.h ?? 2, wall: SW.PLAN.HOUSE.x0 + 14 };
+  return { y: R.y ?? R.line ?? ys.reduce((a, v) => a + v, 0) / ys.length, pitch: R.pitch ?? R.spacing ?? 4, x0: R.x[0], x1: R.eastX ?? R.x[1], h: R.h ?? 2, wall: SW.PLAN.HOUSE.x0 + 14 };
 }
 function slots() {
   if (SLOTS) return SLOTS;
@@ -456,15 +456,15 @@ function slots() {
     if (ci < starts.length && out.length >= starts[ci]) { for (let j = 0; j < 27 && out.length < ROW_N; j++) push("knuckle", false); ci++; continue; }
     if (ui >= units.length) { push("knuckle", false); continue; }
     const u = units[ui++];
-    if (u === "ribs") { push("rib", false); if (out.length < ROW_N) push("rib", true); } else push(u, false);
+    if (u === "ribs") { push("rib", true); if (out.length < ROW_N) push("rib", false); } else push(u, false);   // a rib pair bows APART
   }
   // bone i lies at x1 - pitch i (the row grows WEST from the east end); from bone ROW_CLOSE on it runs on to the west wall at an even, tighter step (out of frame in a close view; a pale band in H-WIDE)
   const xc = G.x1 - G.pitch * ROW_CLOSE, xw = Math.min(G.wall, xc - G.pitch);
   SLOTS = out.map((s, i) => {
-    const len = BONE[s.kind].len;
+    const len = BONE[s.kind].len;   // tilt = a slow lean + a small jitter: |tilt| <= 6.5 deg, neighbours differ by < 3 deg so they never cross
     if (i === body) return { kind: s.kind, len, p3: [last[0], last[1], last[2]], ang: -4, line: 0, mirror: false };
     const x = (i < ROW_CLOSE ? G.x1 - G.pitch * i : xc + (xw - xc) * (i - ROW_CLOSE) / (body - 1 - ROW_CLOSE)) + jit(i * 1.9 + 2, 0.3);
-    return { kind: s.kind, len, p3: [x, G.y + jit(i * 2.3 + 4, 0.9), G.h], ang: jit(i * 1.7 + 5, ROW_TILT * 0.75), line: 0, mirror: s.mirror };
+    return { kind: s.kind, len, p3: [x, G.y + jit(i * 2.3 + 4, 0.9), G.h], ang: ROW_TILT * 0.62 * Math.sin(i * 0.37 + 1.3) + jit(i * 1.7 + 5, ROW_TILT * 0.18), line: 0, mirror: s.mirror };
   });
   return SLOTS;
 }
@@ -493,6 +493,8 @@ export function boneRow(n, view, o = {}) {
     out += `<polygon points="${pts}" fill="${c.boneS}" stroke="${INK}" stroke-width="${f2(ink)}" stroke-linejoin="round"/>`;
     const m0 = pr(xa, G.y - hw * 0.35), m1 = pr(xb, G.y - hw * 0.35), m2 = pr(xa, G.y + hw * 0.1), m3 = pr(xb, G.y + hw * 0.1);
     out += `<polygon points="${f2(q[0].x)},${f2(q[0].y)} ${f2(q[1].x)},${f2(q[1].y)} ${f2(m3.x)},${f2(m3.y)} ${f2(m2.x)},${f2(m2.y)}" fill="${c.bone}"/>`;
+    const cy = (q[0].y + q[3].y) / 2, hpx = Math.abs(q[3].y - q[0].y), pp = Math.max(1.2, 1.47 * sc);   // stripes: one dash per bone of the tail
+    out += `<path d="M${f2(q[0].x)},${f2(cy)} L${f2(q[1].x)},${f2(cy)}" stroke="${c.boneS}" stroke-width="${f2(hpx * 0.8)}" stroke-dasharray="${f2(pp * 0.35)} ${f2(pp * 0.65)}" opacity="0.5"/>`;
     out += `<path d="M${f2(m0.x)},${f2(m0.y)} L${f2(m1.x)},${f2(m1.y)}" stroke="${c.boneH}" stroke-width="${f2(Math.max(1, 0.05 * sc))}" opacity="0.7"/>`;
   }
   const tfOf = (it) => `translate(${f2(it.q0.x)} ${f2(it.q0.y)}) rotate(${f2(it.ang)}) scale(${f2(it.sy)})`;
@@ -500,7 +502,7 @@ export function boneRow(n, view, o = {}) {
     const lw = lwOf(it.sy, 3.2), B = BONE[it.s.kind], eff = Math.max(it.sx * B.len / it.sy, B.r * 3);
     let g = ell(0.4, 0.9, eff / 2 + 0.6, 1.2, E.shadowGround, `opacity="${sh}"`);
     if (it.last && o.highlight) g += `<path d="M${f2(-eff / 2)},0 L${f2(eff / 2)},0" stroke="${E.moonPool}" stroke-width="${f2(B.w + 3.4)}" stroke-linecap="round" opacity="0.8"/>`;
-    g += boneSvg(c, it.s.kind, lw, { mirror: it.s.mirror, len: eff, curve: 0.3 });
+    g += boneSvg(c, it.s.kind, lw, { mirror: it.s.mirror, len: eff, curve: 0.2 });
     out += `<g transform="${tfOf(it)}">${g}</g>`;
   }
   const nw = items[items.length - 1];
