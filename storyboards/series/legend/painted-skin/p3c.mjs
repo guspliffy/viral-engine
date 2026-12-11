@@ -156,7 +156,7 @@ function draw42(t, x) {
 const chenM = preset("wife-pine", { owner: "chenMirror" }), AcM = actor(chenM, { dir: 1 }), SITM = AcM.sit(60);
 function mirrorContent(mg, t, shot, u) {
   const hk = shot === 43 ? 1.2 * mg.r : 0.9 * mg.r, hy = mg.y - 0.05 * mg.r, hs = { ...play(2.0, SITM), Y: 25 };
-  const at = { x: mg.x, y: hy + chenM.fig.P.head * hk, k: hk, yaw: 25, on: "floor" };
+  const at = placed(chenM, hs, mg.x, hy, hk, 25);
   const h = probeHead(chenM, hs.pose, at), stroke = shot === 43 ? seg(t, 97.60, 97.725) * (1 - seg(t, 97.725, 97.85)) : 0;
   const brow = toHH(at, h[0] + (0.38 + 0.15 * stroke) * hk, h[1] - 0.10 * hk, 0);
   const st = reachTo(AcM, { ...hs, pose: { ...hs.pose, expr: "calm" } }, "R", () => brow, { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chenMirror" } });
@@ -191,11 +191,11 @@ function draw43(t, x) {
 const W43 = {};
 
 // ================================================================================================ shot 44
-const C44 = {};
+const C44 = {}, SHIFT44 = 16;
 function draw44(t, x) {
   const th = mood(44), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), cd = L.level("candle3", t);
   const v = PW.view("s3-chen-turn", { cy: 1080, F: lerp(1300, 1340, ease(u / dur)) }), cam = PW.camera(v);
-  const q = cam.project([STOOL[0], STOOL[1], 0]), k = HH * q.s, s = play(2.0 + u, SIT_C);
+  const q = cam.project([STOOL[0] - SHIFT44, STOOL[1], 0]), k = HH * q.s, s = play(2.0 + u, SIT_C);   // SHIFT44 cm west: the candle shows beside her (spec: re-measure)
   const at = { x: q.x, y: q.y, k, yaw: 125, on: "floor" };
   const tk = x.talk("L20", t), hold = t >= 99.05;
   const expr = (t >= 101.95 && t < 102.08) ? { state: "talk", talk: 0.6 } : tk > 0.03 ? { state: "talk", talk: 0.6 * tk, blink: 0 } : hold ? { state: "calm", blink: 0 } : "calm";
