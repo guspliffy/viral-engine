@@ -10,6 +10,7 @@ import { preset, PRESETS } from "../../../../../tools/svg2d/lib/folklore/stock/p
 import { drawLayered } from "../../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { skinCloth, skinLast } from "../../../../../tools/svg2d/lib/folklore/stock/skin.mjs";
 import * as PS from "../../../../../tools/svg2d/lib/legend-pskin-creature.mjs";
+import * as PP from "../../../../../tools/svg2d/lib/legend-pskin-props.mjs";
 
 export const W = 1080, H = 1920, FPS = 30, HEAD = "";
 export const FLOOR = 1580;
@@ -40,20 +41,20 @@ for (const [face, yaw] of [["calm", 0], ["grin", 0], ["grind", 35], ["grunt", -3
 SHOTS.push({ id: "face.profile", dur: 0.6, f: (u) => { const q = PS.stand(her, u, { yaw: 90, face: "grind" }), k = 472, at = PS.atForHead(her, q.pose, { k, yaw: 90 }, [540, 820], { ...q.st, face: "calm" }); return PS.draw(her, q.pose, at, q.st) + label("grind, profile", 540, 1500, 40); } });
 // 3 skinWipe, shot 3 timing (72 f), head 620 px wide (k 890)
 SHOTS.push({ id: "skinWipe", dur: 2.4, f: (u) => { const k = 890, at = { x: 540, y: 860 + 5.9 * k, k, yaw: 0 }; return PS.skinWipe(her, girl, u, at); } });
-// 4 the held skin, 2 shakes at 3 Hz; her hands on the two grips
+// 4 the held skin, 2 shakes at 3 Hz; it hangs 0.9 hh to screen-left of her (PS.skinHold), her hands on the two grips 5.6 hh high, her grin clear of it
 SHOTS.push({ id: "shake", dur: 1.5, f: (u) => {
-  const k = 118, sk = { x: 540, y: FLOOR, k }, shake = Math.max(0, Math.min(1, (u - 0.3) / 0.1)) * Math.max(0, Math.min(1, (0.97 - u) / 0.1));
-  const cloth = skinCloth(girl, "held", u, { at: sk, shake, lift: 0.3 }), g = skinLast(), q = PS.stand(her, u, { yaw: 0, face: "grin", hunch: 0.3 });
-  q.pose.hands = { L: { px: [g.L[0] + 0.1 * k, g.L[1] + 0.3 * k], pose: "grip", holds: "skin" }, R: { px: [g.R[0] - 0.1 * k, g.R[1] + 0.3 * k], pose: "grip", holds: "skin" } };
+  const k = 118, hAt = { x: 600, y: FLOOR, k, yaw: 0, on: "floor" }, H = PS.skinHold(hAt), shake = Math.max(0, Math.min(1, (u - 0.3) / 0.1)) * Math.max(0, Math.min(1, (0.97 - u) / 0.1));
+  const cloth = skinCloth(girl, "held", u, { ...H, shake }), g = skinLast(), q = PS.stand(her, u, { yaw: 0, face: "grin", hunch: 0.3 });
+  q.pose.hands = { L: { px: [g.L[0] - 0.05 * k, g.L[1] + 0.34 * k], pose: "grip", holds: "skin", front: true }, R: { px: [g.R[0] + 0.05 * k, g.R[1] + 0.34 * k], pose: "grip", holds: "skin", front: true } };
   q.pose.side = 0; q.pose.roll = 0; q.pose.root = [0, q.pose.root[1], q.pose.root[2]];
   const st = { ...q.st, lag: [0, 0] };
-  // she stands behind it: her body is drawn first, then the skin, then her two hands again over its shoulders
-  const body = PS.draw(her, q.pose, { x: 540, y: FLOOR, k, yaw: 0, on: "floor" }, st), hands = PS.last.hands;
+  // the skin hangs beside her and in front of her right arm; her two hands are drawn again over its shoulders
+  const body = PS.draw(her, q.pose, hAt, st), hands = PS.last.hands;
   let over = ""; for (const S of ["L", "R"]) { const h = hands[S]; over += `<clipPath id="hc${S}"><circle cx="${h.grip[0].toFixed(1)}" cy="${h.grip[1].toFixed(1)}" r="${(0.5 * k).toFixed(1)}"/></clipPath>`; }
-  const again = PS.draw(her, q.pose, { x: 540, y: FLOOR, k, yaw: 0 }, st, { silent: true });
-  return floorShadow(540, k, 1.0) + body + cloth + `<g clip-path="url(#hcL)">${again}</g><g clip-path="url(#hcR)">${again.replace(/id="/g, 'id="z').replace(/url\(#/g, "url(#z").replace(/href="#/g, 'href="#z')}</g>` + over; } });
+  const again = PS.draw(her, q.pose, { ...hAt, on: undefined }, st, { silent: true, only: "arms" });
+  return floorShadow(600, k, 1.0) + body + cloth + `<g clip-path="url(#hcL)">${again}</g><g clip-path="url(#hcR)">${again.replace(/id="/g, 'id="z').replace(/url\(#/g, "url(#z").replace(/href="#/g, 'href="#z')}</g>` + over; } });
 // 5 the slide-off (shot 28): 10 f wipe + 6 f pile, then she stands free
-SHOTS.push({ id: "slideOff", dur: 1.0, f: (u) => { const k = 150, at = { x: 600, y: FLOOR, k, yaw: 35, on: "floor" }; return floorShadow(600, k) + PS.slideOff(her, crone, u - 4 * F30, at, { pose: cA.rest(0).pose, girl }); } });
+SHOTS.push({ id: "slideOff", dur: 1.0, f: (u) => { const k = 150, at = { x: 600, y: FLOOR, k, yaw: 35, on: "floor" }; return floorShadow(600, k) + PS.slideOff(her, crone, u - 4 * F30, at, { pose: cA.rest(0).pose, girl, brush: (b) => PP.brush({ x: b.x, y: b.y, k: b.k / 23, rot: b.rot }) }); } });
 // 6 allFours: drop 18 f, crawl 2 x 10 f, lunge 12 f
 SHOTS.push({ id: "allFours", dur: 1.9, f: (u) => { const k = 118, s = PS.allFours(her, u, { dir: 1 }); return PS.draw(her, s.pose, { x: 130, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st) + label(s.phase, 540, 1700, 34); } });
 SHOTS.push({ id: "allFours.34", dur: 1.4, f: (u) => { const k = 130, s = PS.allFours(her, u, { dir: -1, yaw: -55, lungeAt: Infinity }); return PS.draw(her, s.pose, { x: 800, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st) + label(s.phase + " 3/4", 540, 1700, 34); } });
@@ -100,7 +101,7 @@ if (process.env.PS_SHEETS) {
     ["faces2", [["face.grind", [0.3 + 2 / 30]], ["face.grunt", [0.2]], ["face.profile", [0.3]], ["face.profile", [0.3 + 2 / 30]]], [240, 510, 600, 600], 2],
     ["skinWipe", [["skinWipe", [0, 10, 18, 24, 27, 30, 36, 40, 44, 49, 55, 71].map((f) => f * F30)]], [60, 330, 960, 1100], 6],
     ["shake", [["shake", fr(6, 32, 10)]], [140, 560, 800, 1100], 5],
-    ["slideOff", [["slideOff", [0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 29].map((f) => f * F30)]], [150, 360, 900, 1300], 6],
+    ["slideOff", [["slideOff", [0, 4, 7, 10, 13, 16, 18, 20, 22, 24, 26, 29].map((f) => f * F30)]], [150, 360, 900, 1300], 6],
     ["allFours", [["allFours", [0, 5, 10, 14, 18, 23, 28, 33, 38, 42, 46, 50].map((f) => f * F30)]], [0, 700, 1080, 960], 4],
     ["allFours34", [["allFours.34", fr(0, 40, 8)]], [0, 760, 1080, 900], 4],
     ["smoke", [["smoke", fr(2, 46, 12)]], [0, 700, 1080, 960], 4],
