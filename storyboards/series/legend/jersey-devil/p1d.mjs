@@ -93,13 +93,13 @@ const sleeper = (R, person, head, foot, o) => {
   return headInBed(o.t, { person, x: h.x, y: h.y, k: h.k, dir: 1, door: 1, eyes: "open", body: { to: [f.x, f.y], kTo: f.k }, ...o.st });
 };
 function shot10(t, x) {
-  const u = t - x.t0, R = mk("F-BEDDOOR", t, 10, clamp(u / 3.45), { push: [850, 900] });
+  const u = t - x.t0, R = mk("F-BEDDOOR", t, 10, clamp(u / 3.45), { push: [850, 900], cx: 760 });
   const gUp = t >= 31.45, mUp = t >= 32.25;
   const mom = sleeper(R, mother, [315, 362, 46], [455, 368, 38], { t: u, st: { quiltUp: 0.2 + 0.02 * Math.sin(u * 2.4), expr: mUp ? { state: "lookUp", up: 1, blink: 0 } : { state: "calm", look: -0.6 + 0.4 * Math.sin(u * 1.7), blink: (u > 0.7 && u < 0.83) || (u > 1.9 && u < 2.0) ? 1 : 0 }, turn: mUp ? 10 : 0, turnAt: 1.7, turnDur: 0.25 } });
-  const gl = sleeper(R, girl, [388, 345, 60], [455, 368, 38], { t: u, st: { quiltUp: 0.2 + 0.015 * Math.sin(u * 2.9) + 0.6 * ease((t - 32.25) / 0.5), expr: gUp ? { state: "lookUp", up: 1, blink: 0 } : { state: "calm", look: 0.3 * Math.sin(u * 2.1), blink: (u > 1.3 && u < 1.42) ? 1 : 0 }, turn: gUp ? 10 : 0, turnAt: 0.9, turnDur: 0.25 } });
+  const gl = sleeper(R, girl, [376, 340, 60], [455, 368, 38], { t: u, st: { quiltUp: 0.2 + 0.015 * Math.sin(u * 2.9) + 0.6 * ease((t - 32.25) / 0.5), expr: gUp ? { state: "lookUp", up: 1, blink: 0 } : { state: "calm", look: 0.3 * Math.sin(u * 2.1), blink: (u > 1.3 && u < 1.42) ? 1 : 0 }, turn: gUp ? 10 : 0, turnAt: 0.9, turnDur: 0.25 } });
   const bq = pxAt(R, [400, 356, 42]);
   const bl = blanket("lap", 0, { at: [bq.x, bq.y], k: HH * bq.s, t, id: "bl10" }).svg;   // sets.blanket onQuilt: the rolled blanket on the quilt top under Mother's near hand
-  x.face(pxAt(R, [315, 362, 46]).x, pxAt(R, [315, 362, 46]).y, 40); x.face(pxAt(R, [388, 345, 60]).x, pxAt(R, [388, 345, 60]).y, 40);
+  x.face(pxAt(R, [315, 362, 46]).x, pxAt(R, [315, 362, 46]).y, 40); x.face(pxAt(R, [376, 340, 60]).x, pxAt(R, [376, 340, 60]).y, 40);
   return frame(R, { inBed: mom + gl, onFloor: bl });
 }
 
