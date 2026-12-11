@@ -51,6 +51,7 @@ const placed = (person, state, hx, hy, k, yaw) => {
   return { x: hx + (hx - h[0]), y: at0.y + (hy - h[1]), k, yaw, on: "floor", head0: [hx, hy] };
 };
 // the stick, upright in his R hand (p3a 34 spec: turn false, rot0 0); only the real draw calls it (heldProp logs)
+const holdR = (pose) => ({ ...pose, hands: { ...(pose.hands ?? {}), R: { ...(pose.hands?.R ?? {}), pose: "hold" } } });   // the R hand grips the stick (hand shape "hold", as in the 38 carry: no CUT_POSE)
 const stickR = (pose, at) => holdProp(mad, pose, at, "R", { ...PP.holdSpec("stick", at.k / HH, {}), turn: false, rot0: 30 }).svg;
 const toHH = (at, X, Y, z = 0) => [(X - at.x) / at.k, (at.y - Y) / at.k, z];
 
@@ -78,8 +79,8 @@ function draw36(t, x) {
   const P3 = [P1[0], P1[1] + PALM_DY - 1.1, 0.8];                                            // chest height, 0.8 hh toward the lens
   const target = (tt) => { const a = seg(tt, 79.60, 79.95), b = seg(tt, 79.95, 80.45); return [lerp(lerp(P1[0], P2[0], a), P3[0], b), lerp(lerp(P1[1], P2[1], a), P3[1], b), lerp(lerp(P1[2], P2[2], a), P3[2], b)]; };
   const stH = reachTo(Am, base, "L", target, { t, t0: 79.0, ramp: 0.5, pose: "open", step: false, touch: { id: "madman" } });
-  const man = drawLayered(mad, stH.pose, at) + stickR(stH.pose, at);   // the stick stays in his R hand (35 -> 36 -> 37 -> 38), the L hand spits / reaches
-  const lit = bodyLight(mad, stH.pose, at, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
+  const pm = holdR(stH.pose), man = drawLayered(mad, pm, at) + stickR(pm, at);   // the stick stays in his R hand (35 -> 36 -> 37 -> 38), the L hand spits / reaches
+  const lit = bodyLight(mad, pm, at, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
   x.face(at.head0[0], at.head0[1], 0.5 * k);
   const P = PL.laneParts(v, t, { dawn: PK.shotDawn(36), threat: th });
@@ -108,7 +109,7 @@ function draw37(t, x) {
   const HX = 130, HY = 0.55, tgt = toHH(mat, a.x + HX, a.y + HY * k, 0.2);   // just below her chin, right of the jaw: nothing crosses her head
   const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "L", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
   let man = "", manLit = "";
-  man = drawLayered(mad, mst.pose, mat) + stickR(mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
+  const pm = holdR(mst.pose); man = drawLayered(mad, pm, mat) + stickR(pm, mat); manLit = bodyLight(mad, pm, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   const wom = drawLayered(chen, pose, at) + holdProp(chen, pose, at, "R", { ...PP.holdSpec("silk", k / HH, { drape: 0.3 }), turn: false, rot0: 0 }).svg;   // the silk of S39 is already in her R hand (38 -> 39 CUT_NEW)
   const lit = bodyLight(chen, pose, at, { from: [150, 0], col: PK.E.moon, a: 0.3 });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
@@ -204,7 +205,7 @@ function draw39(t, x) {
   const at = { x: q.x, y: q.y, k, yaw: 60, on: "floor" };
   const base = { ...ks, Y: 60, pose: { ...ks.pose, pitch: 20 * retch, expr: t >= 87.05 ? "scream" : "calm" } };
   const wipe = (tt) => { const dxh = t < 86.85 ? 0.15 * Math.sin(2 * Math.PI * (tt - 85.45)) : 0; return toHH(at, chest[0] + dxh * k, chest[1], 0); };
-  const cs = reachTo(Ac3, base, "R", wipe, { t, t0: -1, ramp: 0.25, pose: "open", step: false });
+  const cs = reachTo(Ac3, base, "R", wipe, { t, t0: 85.43, ramp: 0.45, pose: "hold", step: false });
   const sil = PP.holdSpec("silk", k / HH, { drape: 0.3 });
   const hs = holdProp(chen, cs.pose, { ...at, x: at.x + cs.x * k }, "R", sil);
   const cat = { ...at, x: at.x + cs.x * k, yaw: cs.Y };
