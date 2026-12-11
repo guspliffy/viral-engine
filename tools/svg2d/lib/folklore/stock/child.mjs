@@ -15,8 +15,8 @@ import { tubeOutline } from "../../folklimbs.mjs";
 const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1.3, ankle: 0.22, sw: 0.46, hw: 0.24, ua: 1.0, fa: 0.92,
   hand: 0.56, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
 const heads = { round: { w: 0.88, chin: 1.06, jaw: 0.45 }, long: { w: 0.82, chin: 1.12, jaw: 0.45 }, wide: { w: 0.88, chin: 0.98, jaw: 0.55 } };
-const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "plait", "bob"], face: ["freckles", "toothgap", "plaster"],
-  garment: ["jacket", "tunic", "nightshirt", "nightshawl", "school"], palette: ["red", "mustard", "teal", "cream"] };
+const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "bob", "plait"], face: ["freckles", "toothgap", "plaster"],
+  garment: ["jacket", "tunic", "nightshirt", "school", "nightshawl"], palette: ["red", "mustard", "teal", "cream"] };
 const colours = { skin: "#f3cdb0", skinS: "#e2b89c", hair: "#1d1829", sheen: "#463e66", bot: "#ece0c4", botS: "#d9cba9", shoe: "#f2eff6",
   sole: "#bdb6cc", accent: "#c9a24a", mouth: "#6a2a38" };
 // cream = the girl of Hand of Glory (DESIGN 3.1): cream nightshirt + knitted shawl, bare feet in skin, plait hair, hazel iris. The stock brow
@@ -108,6 +108,11 @@ function hair(F, c, ctx) {
   } else if (v === "bowl") {
     out.cap = capLocal(F, { vol: 1.12, side: 0.05, awaySide: 0.05, nape: 0.24, backY: 0.04, fringe: straight });
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
+  } else if (v === "bob") {
+    // straight blunt fringe 0.05 above the brows (brow line -0.29), bob to the jaw (0.40) on both sides and at the back: both ears covered (K2 fix, 10 Dec 2026)
+    const blunt = (F2, tA, tF) => { const y = -0.34 + nyOf(F2); return [[tA[0], y], [tF[0], y]]; };
+    out.cap = capLocal(F, { vol: 1.12, side: 0.4, awaySide: 0.4, nape: 0.42, backY: 0.42, fringe: blunt });
+    if (k >= 40) out.front += line(toScreen(F, [[-0.3, -0.5], [-0.18, -0.55], [-0.05, -0.57]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else if (v === "plait") {   // hairline 0.14 higher than the other girls: forehead + brows show (the brows ride up to 0.39 above the eye line in fear)
     out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.44 + nyOf(F), temple: -0.2 + nyOf(F), part: true });
     if (F.back) {   // from behind (|yaw| > 120): hair down to the nape, the lower edge a U from (+-0.42, 0.05) to (0, 0.34); 4 comb lines to the plait root (0, 0.30)
@@ -120,11 +125,6 @@ function hair(F, c, ctx) {
     const p = plaitShape(F, c, ctx); if (p.front) out.front += p.s; else out.back += p.s;
     if (!F.back) out.front += strands(F, c);
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
-  } else if (v === "bob") {
-    // straight blunt fringe 0.05 above the brows (brow line -0.29), bob to the jaw (0.40) on both sides and at the back: both ears covered (K2 fix, 10 Dec 2026)
-    const blunt = (F2, tA, tF) => { const y = -0.34 + nyOf(F2); return [[tA[0], y], [tF[0], y]]; };
-    out.cap = capLocal(F, { vol: 1.12, side: 0.4, awaySide: 0.4, nape: 0.42, backY: 0.42, fringe: blunt });
-    if (k >= 40) out.front += line(toScreen(F, [[-0.3, -0.5], [-0.18, -0.55], [-0.05, -0.57]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else {
     out.cap = capLocal(F, { vol: 1.07, side: 0.0, nape: 0.26, backY: 0.04, fringe: -0.3 + nyOf(F), part: true });
     for (const X of [-0.47, 0.47]) { const b = braid(F, c, X, -0.2); if (b.depth > 0.05) out.front += b.s; else out.back += b.s; }
