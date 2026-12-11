@@ -109,7 +109,7 @@ function draw37(t, x) {
   const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "L", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
   let man = "", manLit = "";
   man = drawLayered(mad, mst.pose, mat) + stickR(mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
-  const wom = drawLayered(chen, pose, at);
+  const wom = drawLayered(chen, pose, at) + holdProp(chen, pose, at, "R", { ...PP.holdSpec("silk", k / HH, { drape: 0.3 }), turn: false, rot0: 0 }).svg;   // the silk of S39 is already in her R hand (38 -> 39 CUT_NEW)
   const lit = bodyLight(chen, pose, at, { from: [150, 0], col: PK.E.moon, a: 0.3 });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
   if (t < 81.12) { x.face(a.x, a.y, 0.5 * k); x.face(mat.x, mat.y - mad.fig.P.head * mk * 0.7, 0.5 * mk); }
@@ -191,7 +191,7 @@ function coverDark(cam, y) {
 // ================================================================================================ shot 39
 function draw39(t, x) {
   const th = mood(39), u = t - x.t0, dur = x.t1 - x.t0, L = light(x);
-  const v = PW.view("s3-bed-med", { cx: 640, F: lerp(1000, 1040, ease(u / dur)) }), cam = PW.camera(v);
+  const v = PW.view("s3-bed-med", { cx: 565, F: lerp(1400, 1456, ease(u / dur)) }), cam = PW.camera(v);
   const lamp = PW.lampLevel(L.level("lamp", t), t);
   // Wang: head in bed at s3WangFace, eyes open, no blink, no rise
   const wf = PW.anchor(v, "s3WangFace"), wk = HH * wf.s;
