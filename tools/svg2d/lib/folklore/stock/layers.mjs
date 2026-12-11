@@ -15,6 +15,8 @@
 //                     string a V on the chest; behind the body in front / 3/4) | "off"; keys straw, strawS, string; draws from k 12.
 //   plaitFront        child hair plait (girl-llano): the plait over the NEAR shoulder in front + 3/4 views (head |yaw| <= 70), 1.0 hh, gold bow 0.12 (key tie); the stock
 //                     behind-the-torso plait is dropped in those views; profile / back unchanged. pose.plait (deg) swings it. Draws from k 25.  (FABLE-CHECK 12, 11 Dec)
+//   shawlCross        woman (Mother Leeds, Jersey Devil K2): triangular shawl worn crossed over the chest (cape + two panels crossing 0.6 hh under the neck, pointed ends at the hips, 4 fringe
+//                     strokes each); from behind one drape with a knot at the waist. Keys shawl / shawlS. From k 70. Arms and head masked.
 //   wool              elder garment robe: the shawl knitted (5 rows of leaf-V stitches 0.10 hh, a lit and a shade patch, fringe of 14 strokes).
 //   Painted Skin (K2, 11 Dec 2026; k gates are inside each layer): crossCollar, hairPin, beltGourd, backSword, rags, splitCorner (pose.split), greenWrist (pose.sleeveBack, pose.sleeveArm): see the block
 //                     "Painted Skin look" below and the README section (X2: hairPin on hair loops = horizontal through both loop bases; splitCorner = a wedge with 3 teeth,
@@ -33,8 +35,8 @@
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
-  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten } from "./draw.mjs";
-import { logHead } from "../../limbs.mjs";
+  faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten, drawMitten } from "./draw.mjs";
+import { logHead, logArm, logHand } from "../../limbs.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -165,7 +167,7 @@ function nightshirtClosed(person, G, c) {
   if (k < 70 || person.kind !== "child" || id.garment !== "nightshirt") return "";
   let out = "";
   const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3, aw = P.armW * k, tw = clamp(0.05 * k, 3, 6);
-  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: pose.cloth });
+  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: pose.cloth, ...(c.hemLong ? { floor: Number(c.hemLong) } : {}) });   // hemLong: child.mjs
   let hole = "", cuffs = "";
   for (const S of ["L", "R"]) {
     const arm = R.parts.find((q) => q.name === "arm" + S);
@@ -399,6 +401,37 @@ function beardHole(person, G) {
 }
 const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
+
+// ------------------------------------------------------------------------------------------------ shawlCross (Jersey Devil K2, 11 Dec 2026, Mother Leeds)
+// A triangular shawl worn CROSSED over the chest on a WOMAN (the elder's `wool` is elder-only): a cape over both shoulders, two panels that cross at the breastbone 0.6 hh under the neck
+// and run to the opposite hip (the wearer's left panel over the right), pointed ends 1.45 hh under the neck with 4 fringe strokes, ends tied at the back. Back views: one triangle from the
+// shoulders to a point at the waist with the knot (0.12 hh) on it. Colour keys shawl #7a4a3a / shawlS #5a3428 (palette madder). Near arms and the head are masked out. From k 70.
+function shawlCross(person, G, c) {
+  const b = bodyBits(person, G), { R, k, B, P, cY, sY, front } = b; if (k < 70 || person.kind !== "woman") return "";
+  const col = c.shawl ?? "#7a4a3a", colS = c.shawlS ?? shadeOf(col), nw = B.wid(0.16, 0.14), sw = B.wid(0.58, 0.3), hw = B.wid(0.5, 0.28), ink = Math.max(1.4, 0.022 * k), lw = Math.max(1, 0.016 * k);
+  const pt = (d, X, Z = -0.22) => ptX(b, d, X, Z);   // X + = the wearer's left (screen right facing us), Z < 0 = in front
+  const poly2 = (pts, fill, sh) => { const sm = smoothD(pts, true, 0.18); return `<path d="${sm}" fill="none" stroke="${INK}" stroke-width="${n(2 * ink)}" stroke-linejoin="round"/><path d="${sm}" fill="${fill}"/>` + (sh ? sh : ""); };
+  let s = "";
+  if (cY < -0.25) {   // back: one drape, point at the waist, knot on it
+    const T = [pt(-0.04, -nw, 0.2), pt(0.02, -sw, 0.2), pt(0.55, -sw * 0.92, 0.22), pt(1.1, -hw * 0.5, 0.22), pt(1.5, 0, 0.22), pt(1.1, hw * 0.5, 0.22), pt(0.55, sw * 0.92, 0.22), pt(0.02, sw, 0.2), pt(-0.04, nw, 0.2)];
+    s += poly2(T, col);
+    s += line([pt(0.35, -sw * 0.5, 0.22), pt(0.8, -hw * 0.2, 0.22), pt(1.15, -0.02, 0.22)], colS, lw, { smooth: true }) + line([pt(0.35, sw * 0.5, 0.22), pt(0.8, hw * 0.2, 0.22), pt(1.15, 0.02, 0.22)], colS, lw, { smooth: true });
+    const kn = pt(1.05, 0, 0.26); s += ellipse(kn, 0.1 * k, 0.075 * k, col, { stroke: INK, sw: ink }) + line([[kn[0] - 0.06 * k, kn[1] - 0.01 * k], [kn[0] + 0.06 * k, kn[1] + 0.02 * k]], colS, lw);
+  } else {
+    // front / 3/4 / profile: the triangle over both shoulders (cape edge at the neck, points at the hips), then the wearer's left half laid across the right along a diagonal from the
+    // right collarbone to the left hip (the crossing), fringe on both lower points, two pattern bands per half
+    const tri = [pt(-0.04, -nw), pt(0.04, -sw, -0.1), pt(0.5, -sw * 1.02, -0.1), pt(1.2, -hw * 0.75), pt(1.46, -hw * 0.45), pt(1.5, 0.0), pt(1.46, hw * 0.45), pt(1.2, hw * 0.75), pt(0.5, sw * 1.02, -0.1), pt(0.04, sw, -0.08), pt(-0.04, nw)];
+    const upper = [pt(-0.04, nw), pt(0.04, sw, -0.08), pt(0.5, sw * 1.02, -0.1), pt(1.2, hw * 0.75), pt(1.46, hw * 0.45), pt(1.5, 0.0), pt(1.05, -hw * 0.1), pt(0.55, -nw * 1.1), pt(0.12, -nw * 0.9)];
+    const band = (sd, d0) => [pt(d0, -sd * sw * 0.8), pt(d0 + 0.45, -sd * sw * 0.2), pt(d0 + 0.85, sd * hw * 0.35)];
+    let fr = ""; for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { const a = pt(1.12 + 0.08 * i, sd * (hw * 0.78 - i * 0.12)), b2 = [a[0] + sd * 0.015 * k, a[1] + 0.13 * k]; fr += line([a, b2], INK, Math.max(2.2, 0.035 * k)) + line([a, b2], col, Math.max(1.2, 0.02 * k)); }
+    s += fr + poly2(tri, col) + line(band(1, 0.35), colS, lw, { smooth: true }) + line(band(1, 0.6), colS, lw, { smooth: true });
+    s += poly2(upper, col, line(band(-1, 0.35), colS, lw, { smooth: true }) + line(band(-1, 0.6), colS, lw, { smooth: true }));
+    const trim = c.shawlTrim ?? "#d9b98a";   // a thin pale border along the lower edges (the printed shawl of the key art)
+    s += line([pt(1.2, -hw * 0.66), pt(1.44, -hw * 0.4), pt(1.47, 0.0)], trim, lw * 1.3, { smooth: true }) + line([pt(1.47, 0.0), pt(1.44, hw * 0.4), pt(1.2, hw * 0.66)], trim, lw * 1.3, { smooth: true });
+  }
+  const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.16) + headHole(person, G, c));
+  return mk + `<g mask="url(#${mid})">${s}</g>`;
+}
 // a hair pin through the knot: topknot / loops / wild = across the crown knot (visible front, 3/4, back); bun = through the low nape bun (needs a side or back view)
 function hairPin(person, G, c) {
   const { k } = G; if (k < 40) return "";
@@ -694,8 +727,8 @@ function colours(person, map = {}) {
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
 const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];   // Painted Skin layers have their own k gates
 export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder };
@@ -761,11 +794,15 @@ export function headInBed(t, st = {}) {
   const bt = st.body?.to, hx = st.x ?? 540, hy = st.y ?? 960, tilt = bt ? Math.atan2(-((bt[0] ?? bt.x) - hx), (bt[1] ?? bt.y) - hy) / D2R : 75 * dir;   // st.body.to: the neck points at the feet
   const R = { head: { x: hx, y: hy + breath, yaw, tilt, nod: 0 } };
   const F = headFrame(R, k, def.heads[id.head]), ex = exprOf(pose), ctx = { k, id, pose, e: ex, owner: T.owner, c, sp };
+  // L1 (11 Dec 2026, Jersey Devil): the child's plait reads ctx.R.P (the stride swing) and pose.plait; in bed there are no legs, the plait lies on the pillow to
+  // one side, angled st.plait deg (default -30 * dir: from the nape down the pillow, curving toward the shoulders; 0 = straight screen-down), drawn behind the head. Other hairs: untouched (no R, no hair.back drawn).
+  const isPlait = id.hair === "plait";
+  if (isPlait) { ctx.R = { P: {} }; pose.plait = st.plait ?? -30 * dir; }
   const hair = def.hair(F, c, ctx), P = T.fig.P;
   // neck stub toward the body (local +y), hidden under the quilt
   const nw = 0.5 * P.neckW * k, a = F.p(0, 0.3), b = F.p(0, 0.95);
   const ax = [b[0] - a[0], b[1] - a[1]], al = Math.hypot(...ax), nr = [-ax[1] / al, ax[0] / al];
-  let s = `<path d="${pathD([[a[0] + nr[0] * nw, a[1] + nr[1] * nw], [b[0] + nr[0] * nw * 1.1, b[1] + nr[1] * nw * 1.1], [b[0] - nr[0] * nw * 1.1, b[1] - nr[1] * nw * 1.1], [a[0] - nr[0] * nw, a[1] - nr[1] * nw]])}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+  let s = (isPlait ? hair.back ?? "" : "") + `<path d="${pathD([[a[0] + nr[0] * nw, a[1] + nr[1] * nw], [b[0] + nr[0] * nw * 1.1, b[1] + nr[1] * nw * 1.1], [b[0] - nr[0] * nw * 1.1, b[1] - nr[1] * nw * 1.1], [a[0] - nr[0] * nw, a[1] - nr[1] * nw]])}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
   const hs = toScreen(F, headLocal(F)), hd = smoothD(hs, true, 0.35);
   logHead({ owner: T.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: def.heads[id.head].w * k, jaw: F.p(0, F.chin * F.ry), neckTop: a, neckBase: b, k: 1, view: "front" });
   s += shape(hd, hs, c.skin, null, k) + earSvg(F, c, sp.earFrom ?? 0.3);
@@ -791,8 +828,29 @@ export function headInBed(t, st = {}) {
     s += `<path d="${pathD(toScreen(F, [[fx - 1.0, ey + 0.4], [fx + 1.0, ey + 0.4], [fx + 1.0, 3], [fx - 1.0, 3]]))}" fill="${q.shade}" opacity="0.22"/></g>`;
     s += line(toScreen(F, edge.slice(1, -1)), q.shade, Math.max(1.5, 0.03 * k), { smooth: true });   // a darker rolled hem
   }
+  // st.arm (K3, 11 Dec 2026, Jersey Devil): one arm rises from under the quilt toward a point and goes back (Mother's hand toward the window). st.arm = { to: [x, y] px (the wrist's
+  // target, the hand stops at 0.97 of the arm), side: +1 | -1 (head-local x side the arm is on; default -dir, the side away from the chin), t0: 2 (s), up: 1.2, hold: 1, down: 1.2,
+  // u: 0..1 (a fixed progress, replaces the timeline), sleeve: hex (default the person's blouse / main / top) }. 2D FK from a shoulder under the quilt (0.9 hh past the chin on the neck
+  // axis) to a rest wrist on the quilt edge; the elbow bends away from the head (never over the face); mitten "open" (palm toward the target); the knuckle bump on that side is dropped while the arm is up.
+  // Logs its own arm + hand (armcheck / handcheck). Nothing is drawn at progress 0: earlier videos draw byte for byte the same.
+  const armSide = st.arm ? (st.arm.side ?? -dir) : 0, armU = st.arm ? st.arm.u ?? ease((t - (st.arm.t0 ?? 2)) / (st.arm.up ?? 1.2)) * (1 - ease((t - ((st.arm.t0 ?? 2) + (st.arm.up ?? 1.2) + (st.arm.hold ?? 1))) / (st.arm.down ?? 1.2))) : 0, armOn = armU > 0.01;
+  if (armOn && !st.body) {
+    const a = st.arm, S0 = F.p(armSide * 0.8, ey + 0.9), W0 = F.p(armSide * 0.55, ey + 0.4), ua = P.ua * k, fa = P.fa * k, aw = P.armW * k, e = ease(armU);
+    let W = [lerp(W0[0], a.to[0], e), lerp(W0[1], a.to[1], e) - 0.25 * k * Math.sin(Math.PI * e)];
+    const dv = [W[0] - S0[0], W[1] - S0[1]], dl = Math.hypot(...dv) || 1, cap = (a.reach ?? 0.95) * (ua + fa);
+    if (dl > cap) W = [S0[0] + dv[0] * cap / dl, S0[1] + dv[1] * cap / dl];
+    const d1 = Math.hypot(W[0] - S0[0], W[1] - S0[1]) || 1, a1 = (ua * ua - fa * fa + d1 * d1) / (2 * d1), h = Math.sqrt(Math.max(0, ua * ua - a1 * a1)), ux = [(W[0] - S0[0]) / d1, (W[1] - S0[1]) / d1], nx = [-ux[1], ux[0]];
+    const out = [S0[0] - F.x + 0.01, S0[1] - F.y + 0.3 * k], tv = [a.to[0] - S0[0], a.to[1] - S0[1]], tl = Math.hypot(...tv) || 1, sgn = (-tv[1] / tl) * out[0] + (tv[0] / tl) * out[1] >= 0 ? 1 : -1,   // the bend side is fixed by the FINAL line, so it never flips on the way
+     E = [S0[0] + ux[0] * a1 + nx[0] * h * sgn, S0[1] + ux[1] * a1 + nx[1] * h * sgn];
+    const sl = a.sleeve ?? c.blouse ?? c.main ?? c.top ?? "#e8dfc8", slS = a.sleeve ? shadeOf(a.sleeve) : c.blouseS ?? c.mainS ?? c.topS ?? shadeOf(sl), Wm = [E[0] + (W[0] - E[0]) * 0.98, E[1] + (W[1] - E[1]) * 0.98];
+    const mt = mitten(E, W, P.hand * k, "open", armSide >= 0 ? 1 : -1), own = `${T.owner}.${armSide >= 0 ? "L" : "R"}`;
+    s += tube([E, W], [aw * 0.9, aw * 0.8], c.skin, c.skinS, k) + tube([S0, E, Wm], [aw * 1.15, aw * 1.12, aw * 1.1], sl, slS, k) + drawMitten(mt, c.skin, c.skinS, k);
+    logArm({ owner: own, shoulder: S0, elbow: E, wrist: W, k: 1, headH: k, headW: def.heads[id.head].w * k, handLen: P.hand * k, sleeveW: aw * 1.15, cuff: Wm, glove: W, midX: F.x, under: false });
+    logHand({ owner: own, wrist: W, tip: mt.tip, grip: mt.grip, pose: "open", k: 1, headH: k, arm: true });
+  }
   // two knuckle bumps under the cloth, riding the edge (no arms): rounded, a crease between
   if (!st.body) for (const sd of [-1, 1]) {
+    if (armOn && sd === armSide) continue;
     const cx = fx + sd * 0.42, cy = ey + 0.05, bump = toScreen(F, [[cx - 0.17, cy + 0.06], [cx - 0.15, cy - 0.04], [cx - 0.05, cy - 0.1], [cx + 0.07, cy - 0.1], [cx + 0.16, cy - 0.04], [cx + 0.18, cy + 0.06]]);
     const bd = smoothD(bump, true, 0.4);
     s += `<path d="${bd}" fill="none" stroke="${q.ink}" stroke-width="${n(2 * inkW(k) * 0.8)}" stroke-linejoin="round"/><path d="${bd}" fill="${q.a}"/>`;

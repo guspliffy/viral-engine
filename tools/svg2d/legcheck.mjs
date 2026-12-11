@@ -54,7 +54,8 @@ export function judge(g) {
   if (heel && toe) {
     const fl = dist(heel, toe) || 1, ft = D(heel, toe);
     // drawnFold: the leg is a traced folded drawing (kneel), its ankle angle is the art
-    if (side >= SIDE && !g.drawnFold) { const a = angle(D(A, K), ft); if (a < ANKLE_MIN) out.push({ kind: "FOOT_UP", text: `ankle angle ${f2(a)} deg: the toes point up the shin (limit ${ANKLE_MIN})`, v: ANKLE_MIN - a }); }
+    // kind "goatLeg" (Jersey Devil, 11 Dec 2026): knee = the stifle, ankle = the hock; the hoof hangs from a cannon bone below the hock, so only the stifle is read (KNEE_BACK), never this ankle angle
+    if (side >= SIDE && !g.drawnFold && g.kind !== "goatLeg") { const a = angle(D(A, K), ft); if (a < ANKLE_MIN) out.push({ kind: "FOOT_UP", text: `ankle angle ${f2(a)} deg: the toes point up the shin (limit ${ANKLE_MIN})`, v: ANKLE_MIN - a }); }
     if (g.planted && (heel[1] - toe[1]) / fl > TOE_UP) out.push({ kind: "FOOT_UP", text: `planted foot, toe ${f2((heel[1] - toe[1]) / fl)} foot lengths above the heel (limit ${TOE_UP})`, v: (heel[1] - toe[1]) / fl });
   }
   return out;

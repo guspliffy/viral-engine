@@ -84,3 +84,11 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - skin.mjs (fix pass): o.eyes "holes" (default) = dark almond eye holes with a soft rim, no iris; "painted" = the worn face;
   the held skin gets loose hair falling past the shoulders.
 - Prop shelf (give-back 11 Dec 2026): Painted Skin (brush, whisk, sword, gourd, lamp, candle, silk, stick) and El Silbón (chili string, tin plate, candle, door bar, bone, water jar, gourd cup, saint print, hat, cuatro, gourds, cowhide stool) hand props are picked by name from `../props/index.mjs` (`prop("pskin-gourd").hold(k)` -> holdProp); their sets are in the set bank (`pskin-*`, `silbon-porch`, `silbon-room` with `.hammock()`, `silbon-backwall`).
+
+### Jersey Devil (11 Dec 2026): pick by name
+- Presets (`presets.mjs`): `girl-linen` (child round/plait/freckles/nightshirt, palette cream: ankle-length linen nightgown via colour key `hemLong`, the brave twelfth child, ~9) and `mother-mobcap` (woman oval/mobCap/worn/blouse, palette madder: linen mob cap, worn-out face, cream shift + madder bodice, Mother Leeds).
+- Slots: woman hair `mobCap` (pouch, 9-scallop frill, band), face `worn` (lids 22 % down + outer-corner droop `sp.droop`, inner brow up 0.05, under-eye wedges, 2 fine lines, no lip colour: tired and sad, not old; fix pass 11 Dec), palette `madder`; child colour key `hemLong`.
+- draw.mjs: pose.expr `smile` (any person, soft closed smile), `blushOp`, eyeSvg option `droop` (default 0: no other face changes).
+- layers.mjs: `shawlCross` (triangular shawl crossed over the chest, woman); `headInBed` takes `arm` (one arm out of the quilt reaching a target) and works with plait hair.
+- hold.mjs `holdBoth` (both hands on one prop, `grip2` in prop cm) + actions rockBundle, handToMouth, fallBack (child kneel), openArms, lapHold (ACTIONS.md "Jersey Devil / Leeds moves"). Proofs: proof/leeds-look.mjs, proof/leeds-moves.mjs.
+- creature (not a slot): the Jersey Devil is ../cast/jersey-devil.mjs (Fable: moves, wall shadow, blanket, door hooves, eye/mouth states; proof cast/jersey-devil-proof.mjs). Sets: bank `rawhead-room` + JD_VIEWS, parts hearth/door/storm/jd-room; props jd-horseshoe, jd-hammer, jd-logs, jd-bucket on the prop shelf.

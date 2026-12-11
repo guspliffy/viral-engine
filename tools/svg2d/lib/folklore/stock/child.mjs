@@ -7,6 +7,8 @@
 //         0.55 below the head centre = above the shoulders; drawn behind the head, in front only when the back of the head faces us)
 //   face: freckles | toothgap | plaster;  garment: jacket (boxy quilted, collar 0.12, 4 quilt lines, zip) | tunic (+ sash) |
 //         nightshirt (knee nightshirt on skirt rules, bare shins) | school (navy A-line dress, appended 10 Dec 2026; hair slot bob = blunt fringe + jaw bob, appended);  palette: red | mustard | teal (the garment colour "top")
+// Jersey Devil K2 (11 Dec 2026), opt-in colour keys, every older child draws as before: hemLong (number, hh above the floor; nightshirt hem 0.25 = ankle length, also in layer
+//   nightshirtClosed), tearBrow (any value: expr tearful draws the inner brow end up 0.05 on a girlFace brow); pose.expr "smile" (draw.mjs) works on every child.
 // Colour keys: skin, hair, sheen, top, bot (trousers), shoe, sole, accent, mouth (+ "<key>S" shades). Fringe spike tips sit 0.12 above
 // the visible eye top (-0.32 hh local, brows stay clear), so the brows (0.2 above the eye centre) stay visible: DESIGN "0.12 above the eyes" read so.
 import { INK, n, D2R, clamp, lerp, lerp2, sgn, poly, line, ellipse, shape, smoothD, pathD, inkW, lineW, toScreen, capLocal, skirtPts, hull, uid, P2, headLocal } from "./draw.mjs";
@@ -195,6 +197,7 @@ function girlFace(F, c, fb, ctx) {
     if (e.scream) { if (gs === "shout") { by = ey - 0.28; inD = 0.02; } else { by = ey - 0.23; inD = -0.05; } }   // shout: up 0.05, inner ends DOWN 0.02
     if (gs === "fakeSleep") inD = -0.015;
     if (gs === "tremble") inD = -0.04;
+    if (e.tearful && c.tearBrow) inD = -0.05;   // opt-in colour key tearBrow (Jersey Devil K2): tearful brows, inner end up 0.05
     if (gs === "slit") { inD = -0.015; if (near) by -= 0.01; }
     const x0 = fb.fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), x1 = fb.fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), xm = fb.fx(side * 0.18);
     const b0 = F.p(x0, by + inD), b1 = F.p(x1, by + outD), bm = F.p(xm, by - 0.025 + (inD + outD) / 2);
@@ -438,7 +441,8 @@ function outfit(ctx) {
     return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt, capsFar: "", capsMid: "", over };
   }
   // knee nightshirt: one piece on the skirt rules (shoulder to just below the knee), round neck trim, bare shins
-  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
+  // opt-in colour key hemLong (hh, number; Jersey Devil K2, 11 Dec 2026): the hem hangs that far above the floor (0.25 = ankle length); absent = unchanged
+  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth, ...(c.hemLong ? { floor: Number(c.hemLong) } : {}) });
   if (g === "nightshawl") skirt += feet(ctx, cY, sY);
   skirt += poly(pts, c.top, c.topS, k, { tension: 0.25, band: 0.3 });
   if (k >= 70) for (const u of [0.35, 0.65]) { const a = lerp2(pts[1], pts[9], u), b = lerp2(pts[4], pts[6], u < 0.5 ? 0.1 : 0.9); skirt += line([a, lerp2(a, b, 0.85)], c.topS, iw); }

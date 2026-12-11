@@ -12,6 +12,7 @@ import * as PK from "../../legend-pskin-look.mjs";
 import * as PP from "../../legend-pskin-props.mjs";
 import * as LS from "../../legend-silbon-look.mjs";
 import * as SXP from "../../legend-silbon-props.mjs";
+import { JD } from "./jersey-devil.mjs";
 
 const pskin = (kind, what, tags, keys, anchor = "centre") => ({
   id: `pskin-${kind}`, kind, video: "painted-skin", what, tags: [...tags, "china", "qing"], keys, size: PP.SIZE[kind], look: PK, anchor,
@@ -50,6 +51,7 @@ export const PROPS = [
   pskin("silk", "a hanging silk cloth 36 x 52 cm with a red hem, pinched at a corner (drape 0 = a bunched fist)", ["cloth", "silk", "fabric"], ["sway", "drape"]),
   pskin("stick", "a crooked walking stick with a forked knob, 128 cm; grip = hand height (48 cm below the top)", ["stick", "staff", "beggar", "walking"], []),
   ...SILBON,
+  ...JD,
 ];
 export function prop(id) {
   const e = PROPS.find((p) => p.id === id);
