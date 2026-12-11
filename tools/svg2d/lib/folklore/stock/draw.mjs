@@ -129,26 +129,35 @@ export function headLocal(F, o = {}) {
   return pts;
 }
 export const toScreen = (F, pts) => pts.map((q) => F.p(q[0], q[1]));
-// the almond eye (DESIGN 1): c = screen centre, W x H px box, dir +1 = outer corner at screen right; o: open, look, up, fear, iris, k
+// the almond eye (DESIGN 1; F1 face spec v2, 11 Dec 2026): c = screen centre, W x H px box, dir +1 = outer corner at screen right;
+// o: open, look, up, fear, iris, k, rw (the wide eye's width in px: both eyes take their iris height from it, default W), tw (fear: max height = the narrow eye's width, default W), fl (lash flick scale, default 1)
+// Iris = ellipse ry = clamp(0.60 V0, 0.19 Wr, 0.30 Wr) resting on the lower lid; lookUp lifts the lid and slides the pupil up;
+// 0.2 <= open < 0.6 is one fixed drawing (half eye with sclera #d8cbbf, or a peek line when the gap is < 3 px); fear = saucer (equal white all round).
 export function eyeSvg(c, W, H, dir, o = {}) {
-  const k = o.k, open = clamp(o.open ?? 1), a = W / 2, fear = !!o.fear;
-  if (fear) H *= 1.35;
-  const inner = [c[0] - dir * a, c[1]], outer = [c[0] + dir * a, c[1] - 0.03 * k], top = c[1] - 1.1 * H * (o.up ? 1.1 : 1), bot = c[1] + 0.9 * H;
-  if (open < 0.2) return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(c[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round"/>`;
-  const tq = lerp(bot - 0.2 * H, top, open), d = `M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} Q${n(c[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`, id = uid("e");
-  const r = 0.21 * W * (fear ? 0.8 : 1), lidY = (inner[1] + 2 * tq + outer[1]) / 4;
-  // iris placement (Fable 9 Dec #6): at rest the lid covers ~15 % of the iris; look up shifts it 0.15 H up but never past 40 % covered
-  // (>= 60 % visible, no blank whites). "Covered" is measured on the real shape: grid samples of the iris disc under the lid stroke / off the almond.
-  const lw = Math.max(1.5, 0.04 * k), up = clamp(o.up ?? 0);
-  const arch = (x) => { const t = clamp((x - inner[0]) / (outer[0] - inner[0])), u = 1 - t; return u * u * inner[1] + 2 * u * t * tq + t * t * outer[1]; };   // ~ the lid y at x (x is near-linear in t: control x = centre)
-  const base = (x) => { const t = clamp((x - inner[0]) / (outer[0] - inner[0])), u = 1 - t; return u * u * inner[1] + 2 * u * t * bot + t * t * outer[1]; };
-  const ix = c[0] + (o.look ?? 0) * 0.45 * a;
-  const cover = (iy) => { let hid = 0, all = 0; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const dx = (i / 3) * r, dy = (j / 3) * r; if (dx * dx + dy * dy > r * r) continue; all++; const px = ix + dx, py = iy + dy; if (py < arch(px) + lw / 2 || py > base(px)) hid++; } return hid / all; };
-  const at = (target) => { for (let i = 0; i <= 40; i++) { const y = lidY - r + (i / 40) * 3 * r; if (cover(y) <= target) return y; } return lidY + r; };
-  const restY = at(0.15), iy = fear ? c[1] - 0.05 * H : Math.max(at(0.4), restY - 0.15 * H * up);
-  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${o.iris ?? "#3a2418"}"/>` +
-    `<circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.45)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.35)}" cy="${n(iy - r * 0.35)}" r="${n(Math.max(1, r * 0.25))}" fill="#fff"/></g>` +
-    `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const k = o.k, open = clamp(o.open ?? 1), a = W / 2, fear = !!o.fear, up = clamp(o.up ?? 0);
+  const Wr = o.rw ?? W, H0 = H, lw = Math.max(1.5, 0.04 * k), half = open >= 0.2 && open < 0.6;   // F3 C1
+  if (fear) H = Math.min(Math.max(H0, Math.min(1.35 * H0, 0.75 * Wr)), o.tw ?? W);   // F3 E2: never taller than wide (tw = the narrow eye's width)
+  const inner = [c[0] - dir * a, c[1]], outer = [c[0] + dir * a, half ? c[1] + 0.01 * k : c[1] - 0.03 * k], bot = c[1] + 0.9 * H;
+  const mid = (y) => (inner[1] + 2 * y + outer[1]) / 4, lid = (yL) => 2 * (yL - lw / 2) - (inner[1] + outer[1]) / 2;
+  const yB = mid(bot), yB0 = c[1] + 0.45 * H0 - 0.0075 * k, V0 = Math.max(0.3 * H0, H0 - lw / 2);
+  const ry0 = clamp(0.60 * V0, 0.19 * Wr, 0.30 * Wr), Vc = Math.min(V0, 1.70 * ry0);
+  const ry = ry0 * (fear ? 0.8 : 1), rx = ry * W / Wr;
+  const top = fear ? c[1] - 1.1 * H : lid(yB0 - Vc - 0.06 * Vc * up);
+  if (open < 0.2) return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(c[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
+  const vis = fear ? Math.max(0.3 * H, H - lw / 2) : Vc, g = 0.50 * vis;
+  const ix = c[0] + (o.look ?? 0) * 0.30 * a, fl = half ? 0 : (o.fl ?? 1);   // F3 C4 + A4: no flick on a half lid or on the far eye at 3/4
+  if (half && g < 3) {   // peek line: the closed arc plus one ink bump
+    return `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(c[1] + 0.25 * H)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>` +
+      `<ellipse cx="${n(ix)}" cy="${n(c[1] + 0.125 * H + lw / 2)}" rx="${n(Math.max(1.5, 0.8 * rx))}" ry="${n(Math.max(1.5, 0.5 * lw))}" fill="${INK}"/>`;
+  }
+  const tq = half ? lid(yB - g) : lerp(bot - 0.2 * H, top, open), id = uid("e");
+  const d = `M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} Q${n(c[0])},${n(bot)} ${n(inner[0])},${n(inner[1])} Z`;
+  const lash = mid(tq) + lw / 2;   // the lash line's lower edge at the eye centre
+  const iy = fear ? (mid(c[1] - 1.1 * H) + lw / 2 + yB) / 2 : yB0 - 0.92 * ry - 0.08 * Vc * up, py = iy - 0.18 * ry * up;
+  const rc = Math.max(1, 0.25 * ry), cy = Math.max(iy - 0.35 * ry, lash + 1.3 * rc);
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${half ? "#d8cbbf" : "#f3ede6"}"/><g clip-path="url(#${id})"><ellipse cx="${n(ix)}" cy="${n(iy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${o.iris ?? "#3a2418"}"/>` +
+    `<ellipse cx="${n(ix)}" cy="${n(py)}" rx="${n(0.45 * rx)}" ry="${n(0.45 * ry)}" fill="#0b0710"/>${half ? "" : `<ellipse cx="${n(ix + 0.35 * rx)}" cy="${n(cy)}" rx="${n(rc * rx / ry)}" ry="${n(rc)}" fill="#fff"/>`}</g>` +
+    `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c[0])},${n(tq)} ${n(outer[0])},${n(outer[1])} l${n(dir * 0.03 * k * fl)},${n(-0.02 * k * fl)}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 // calm closed-ish eye: one lid arc (elder)
 export const lidArc = (c, W, k, dir) => `<path d="M${n(c[0] - W / 2)},${n(c[1])} Q${n(c[0])},${n(c[1] - 0.05 * k)} ${n(c[0] + W / 2)},${n(c[1] - 0.01 * k * dir)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.04 * k))}" stroke-linecap="round"/>`;
@@ -162,20 +171,23 @@ export function exprOf(pose = {}) {
 // col = { brow, mouth, nose (default #c48a74), blush (default #f08a96 at 45 %; a given key draws at 40 %) } (Kishi DESIGN 3.1: dark skins)
 // the face block (DESIGN 1 + 3.6): eyes, brows, nose, mouth, blush, ear; returns { svg, pts } (pts = feature points for extras)
 export function faceSvg(F, sp, col, e) {
-  const k = F.k, s = F.s, as = F.as, f = F.f, up = e.up, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - up * 0.06, sq = up ? 0.9 : 1;
-  const fx = (x) => F.fcx + x * F.cf * sq, ey = -0.06 + nodY, my = 0.3 + nodY + (e.scream ? 0.05 : 0);
+  const k = F.k, s = F.s, as = F.as, f = F.f, up = e.up, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - up * 0.06, sq = 1;   // F3 B1: lookUp no longer squeezes x
+  const B = clamp((0.90 - as) / 0.30), cfT = 1 - as * (0.55 - 0.20 * B);   // F3: B = 1 up to yaw 37, 0 from yaw 64; cfT = turned-side eye spread
+  const fx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf) * sq, ey = -0.06 + nodY, my = 0.3 + nodY + (e.scream ? 0.02 : 0);
   let svg = "";
   const eyes = [];
   for (const side of [-1, 1]) {
-    const near = side === f, w = sp.eye[0] * (near || as < 0.02 ? 1 - 0.15 * as : 1 - 0.6 * as);
+    const near = side === f, w = sp.eye[0] * (1 - 0.15 * as - 0.45 * as * (side === f ? B : 1 - B));   // F3 A1
     if (!near && Math.abs(F.yaw) > 65) continue;
     const c = F.p(fx(side * 0.18), ey), dir = side;
     eyes.push({ side, c, w });
     const calm = sp.calmLids && !e.fear && !e.stern;
-    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: 1 - e.blink, look: e.look, up, fear: e.fear, iris: sp.iris });
+    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: 1 - e.blink, look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
     // brow 0.23 above the eye centre (DESIGN 0.2 touched the eye top, round 4); look up lifts the whole face block (nodY), not the brow
-    const by = ey - 0.23 - (e.fear ? 0.07 : 0) + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.03 : 0;
-    const b0 = F.p(fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), by - inUp), b1 = F.p(fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), by), bm = F.p(fx(side * 0.18), by - 0.025 - inUp / 2);
+    const by = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : 0;   // F3 D1: fear lift 0, inner end up 0.05
+    let bx0 = fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), bx1 = fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]);
+    if (side === f && as >= 0.02) { const xLim = F.rx * Math.sqrt(Math.max(0, 1 - (by / (1.05 * F.ry)) ** 2)) - 0.02; bx1 = f * Math.min(f * bx1, xLim); if (Math.abs(bx1 - bx0) < 0.04) continue; }   // F3 D2: outer end stays inside the skull
+    const b0 = F.p(bx0, by - inUp), b1 = F.p(bx1, by), bm = F.p((bx0 + bx1) / 2, by - 0.025 - inUp / 2);
     svg += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${col.brow}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
   }
   // nose: one hook toward the facing side (front view: toward the light's far side, screen right)
@@ -185,11 +197,11 @@ export function faceSvg(F, sp, col, e) {
     svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(b[0])},${n(b[1] - 0.03 * k)} ${n(b[0])},${n(b[1])} Q${n(b[0])},${n(c2[1])} ${n(c2[0])},${n(c2[1])}" fill="none" stroke="${col.nose ?? "#c48a74"}" stroke-width="${n(lineW(k) * 1.3)}" stroke-linecap="round"/>`;
   }
   // blush
-  if (sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; const c = F.p(fx(side * 0.25), 0.14 + nodY); svg += ellipse(c, 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, col.blush ?? "#f08a96", { op: col.blush ? 0.4 : 0.45 }); }
+  if (sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; const c = F.p(F.fcx + side * 0.25 * F.cf * sq, 0.14 + nodY); svg += ellipse(c, 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, col.blush ?? "#f08a96", { op: col.blush ? 0.4 : 0.45 }); }
   // mouth
-  const mw = 0.08 * (1 - 0.35 * as), mc = F.p(fx(0) + s * 0.03, my);
-  if (e.scream) svg += ellipse(mc, 0.08 * k * (1 - 0.3 * as), 0.13 * k, "#5a1f30") + ellipse([mc[0], mc[1] + 0.07 * k], 0.045 * k, 0.03 * k, "#b8505e");
-  else if (e.fear) svg += ellipse(mc, 0.04 * k, 0.035 * k, "#5a1f30");
+  const mw = 0.08 * (1 - 0.35 * as), mc = F.p(fx(0) + s * (e.scream ? 0.015 : 0.03), my);
+  if (e.scream) svg += ellipse(mc, 0.075 * k * (1 - 0.25 * as), 0.105 * k, "#5a1f30") + ellipse([mc[0], mc[1] + 0.055 * k], 0.04 * k * (1 - 0.25 * as), 0.026 * k, "#b8505e");
+  else if (e.fear) svg += ellipse(mc, 0.045 * k * (1 - 0.25 * as), 0.055 * k, "#5a1f30");
   else if (e.talk > 0.05) { const op = (0.05 + 0.09 * clamp(e.talk)) * k, a = [mc[0] - mw * k, mc[1]], b = [mc[0] + mw * k, mc[1]]; svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(mc[0])},${n(mc[1] - 0.01 * k)} ${n(b[0])},${n(b[1])} Q${n(mc[0])},${n(mc[1] + 2 * op)} ${n(a[0])},${n(a[1])} Z" fill="#5a1f30"/>`; }
   else svg += quad([mc[0] - mw * k, mc[1] - 0.005 * k], [mc[0], mc[1] + 0.025 * k], [mc[0] + mw * k, mc[1] - 0.01 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k));
   return { svg, eyes, mouth: mc, ey, my, nodY, fx };
