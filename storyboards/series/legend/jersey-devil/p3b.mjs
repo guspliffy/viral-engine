@@ -99,7 +99,9 @@ function shot25(t, x) {
   const S0 = JD.rearScream(Math.max(0, tr), { at, face, yaw: 90, gap: 0.5, top: 8.4 });
   // Sol 10: the scream is alive in the jaw and throat and breaks toward the cry: jaw chatter 6.3 Hz (+-5 deg, growing), closing 9 deg over 70.45-71.10 with a quiver, the throat pulses (neck +-1.2 deg)
   const sc = ease((t - 69.55) / 0.3), cl = ease((t - 70.45) / 0.65), jaw = sc * (5 * Math.sin(2 * Math.PI * 6.3 * t) * (1 + 0.3 * cl) - 9 * cl + 1.5 * cl * Math.sin(2 * Math.PI * 17 * t));
-  const S = { ...S0, pose: { ...S0.pose, jaw: (S0.pose.jaw ?? 0) + jaw, neck: S0.pose.neck + sc * 1.2 * Math.sin(2 * Math.PI * 3.4 * t) } };
+  // the claws hang beside his head and ran into her head (HAND_IN_FACE 69.88-71.05): from the framing cut at 69.47 both arms are tucked at his chest (the TUCK arm of the creature file)
+  const tuck = t >= 69.47 ? { armL: { o: [0.04, -0.5, 0.52], hand: "tuck" }, armR: { o: [0.04, -0.5, 0.52], hand: "tuck" } } : {};
+  const S = { ...S0, pose: { ...S0.pose, ...tuck, jaw: (S0.pose.jaw ?? 0) + jaw, neck: S0.pose.neck + sc * 1.2 * Math.sin(2 * Math.PI * 3.4 * t) } };
   const D = JD.draw(S, at, { keepOut: [{ x: face[0], y: face[1], r: 0.6 * g.k }, { x: mq.x, y: mq.y, r: 0.6 * m.k }] });
   FIX(x, { x: face[0], y: face[1], r: 0.7 * g.k });
   const fl = JD.floorShadow(S, at, {});
