@@ -10,7 +10,7 @@
 //   back   floor (earth, broom arcs), the 4 whitewashed mud walls (lime to 150 cm, mud above, fallen-mud patches with the cane lattice showing), the back-wall GAP (h 158..184, bays between round rafters,
 //          the entry bay's broken rafter, dark or sky), wall-top log (solera), thatch underside (mesh with the SAG bulge, leaf strokes, rafters, battens, bejuco ties, frayed fringe) + falling DUST,
 //          saint print + rosary (E wall), felt hat + cuatro (W wall), tapara gourds on a rafter, the crack's bright slit field.  Nothing in it moves with the people.
-//   mid    props that stand between: the door (5 planks, crossbars, nails, straps, inner lintel), the bar brackets + the bar, the hammock posts (horcones), table + cowhide taburete.
+//   mid    props that stand between: the door (5 planks, crossbars, nails, straps, inner lintel), the bar brackets + the bar, the tie beam (h 180) + the two 2 cm ropes of the hammocks' inner ends (no posts), table + cowhide taburete.
 //   front  "" (nothing in this room is nearer than the people; the wall top is a separate piece: wallTop).
 //   light  screen layer: candle (floorPool on the earth, table top, wall, thatch), the moon band on the floor (SW.moonLine, MOON_ROOM) + cold floorPool over the bone row + cold wash on the wall under
 //          the gap, the crack's cold bloom; then multiply `expo` and screen `lift` so the frame holds the DESIGN-SETS 2 luminance (ROOM 30-36, CRACK 26-32, BLUE 22-28).
@@ -208,9 +208,9 @@ function gapSvg(P, o) {
   s += seg([bk + 2, YB - 3, B.gapTop - 15], [bk + 6, YB - 6, B.gapTop - 22], 2.2, P.rope, 0.9);   // bejuco still holding it
   return s;
 }
-function fringeSvg(P) {   // frayed leaf ends hanging at the thatch edge over the gap
+function fringeSvg(P) {   // frayed leaf ends hanging at the thatch edge over the gap; in the ENTRY bay (+-3 cm) they are <= 5 cm = 0.2 hh long, so the sky stays clean over his eyes (FABLE-CHECK 15a)
   let s = ""; const col = [P.leafD, P.leafL, M.thatchUT];
-  for (let i = 0; i < 150; i++) { const x = -300 + 4 * i + jit(RAND + i, 1.6), L = 6 + 10 * hash(RAND + i * 3 + 1), y = YB - jit(RAND + i * 5 + 2, 2) - 2; s += seg([x, y, B.gapTop + 1], [x + jit(RAND + i * 7 + 3, 2), y - 1, B.gapTop - L], 1.5 + 1.6 * hash(RAND + i * 9 + 4), col[i % 3], 0.9); }
+  for (let i = 0; i < 150; i++) { const x = -300 + 4 * i + jit(RAND + i, 1.6), L = (x > PLAN.ENTRY.x0 - 3 && x < PLAN.ENTRY.x1 + 3 ? 1.5 + 3.5 * hash(RAND + i * 3 + 1) : 6 + 10 * hash(RAND + i * 3 + 1)), y = YB - jit(RAND + i * 5 + 2, 2) - 2; s += seg([x, y, B.gapTop + 1], [x + jit(RAND + i * 7 + 3, 2), y - 1, B.gapTop - L], 1.5 + 1.6 * hash(RAND + i * 9 + 4), col[i % 3], 0.9); }
   s += seg([-300, YB - 1, B.gapTop + 1.5], [300, YB - 1, B.gapTop + 1.5], 3, P.leafD, 0.9);
   return s;
 }
@@ -372,6 +372,17 @@ function postSvg(P, [x, y, hook]) {
   for (let k = 0; k < 4; k++) s += seg([x - 8.6, y - 0.5, hook - 7 + k * 3.6], [x + 8.6, y - 0.5, hook - 5 + k * 3.6], 2.2, P.rope, 0.95);   // bejuco lashing at the hook
   return s;
 }
+// FABLE-CHECK 8: no post between the lens and the entry bay: the hammocks' inner ends hang on 2 cm ropes from an E-W tie beam (PLAN.TIEBEAM, h 180)
+function tieSvg(P) {
+  const T = PLAN.TIEBEAM; let s = "";
+  s += seg([T.x0, T.y, T.h], [T.x1, T.y, T.h], T.d, P.woodD, 1, "butt") + seg([T.x0, T.y - 0.5, T.h + 0.6], [T.x1, T.y - 0.5, T.h + 0.6], T.d * 0.72, P.wood, 1, "butt") + seg([T.x0, T.y - 1.5, T.h + 2.6], [T.x1, T.y - 1.5, T.h + 2.6], 1.2, P.woodH, 0.4, "butt");
+  for (let x = T.x0 + 30; x < T.x1; x += 47 + 9 * hash(RAND + x)) s += seg([x, T.y - 1.2, T.h - 3], [x + 9, T.y - 1.2, T.h + 2], 0.8, P.woodD, 0.6);
+  for (const [a, b] of PLAN.HAMMOCKS.ropes) {
+    s += seg(a, b, PLAN.HAMMOCKS.ropeD, P.rope, 1, "round");
+    s += seg([b[0] - 2.5, b[1] - 0.2, b[2] - 1], [b[0] + 2.5, b[1] - 0.2, b[2] + 3], 2.4, P.rope, 0.95) + seg([b[0] - 2.5, b[1] - 0.2, b[2] + 3], [b[0] + 2.5, b[1] - 0.2, b[2] - 1], 2.4, P.rope, 0.95);   // the bejuco wrap round the beam
+  }
+  return s;
+}
 function tableSvg(P) {
   const T = PLAN.TABLE, b = box3(T.x0, T.x1, T.y0, T.y1, T.h - 6, T.h), wd = mix(P.wood, P.woodH, 0.12);
   let s = "";
@@ -402,7 +413,7 @@ function pegsSvg(P) {   // hammock pegs on the side walls (hooks h 165 / 160)
 // per view [expo (multiply), lift (screen)] for a candle-lit frame (w) and a dark moon frame (b): measured with the proof against DESIGN-SETS 2 (ROOM 30-36, CRACK 26-32, BLUE 22-28); blended by the candle level.
 const GR = {
   "H-DOOR": { w: [1, 0.094], b: [1, 0.123] }, "H-CRACK": { w: [0.92, 0], b: [1, 0.118] }, "C-CRACK": { w: [1, 0.02], b: [1, 0.17] }, "H-TABLE": { w: [0.866, 0], b: [0.94, 0] },
-  "H-HAMS": { w: [1, 0.15], b: [1, 0.17] }, "H-WIDE": { w: [1, 0.255], b: [1, 0.225] }, "H-ROW": { w: [1, 0.02], b: [1, 0.036] }, "H-PLATE": { w: [0.844, 0], b: [1, 0.036] },
+  "H-HAMS": { w: [1, 0.15], b: [1, 0.17] }, "H-WIDE": { w: [1, 0.255], b: [1, 0.225] }, "H-ROW": { w: [0.845, 0], b: [0.92, 0] }, "H-PLATE": { w: [0.755, 0], b: [0.91, 0] },
   "H-LAST": { w: [1, 0.155], b: [1, 0.125] }, "H-GRAN": { w: [1, 0.08], b: [1, 0.04] }, "H-FACE": { w: [0.76, 0], b: [0.81, 0] },
 };
 function gradeFor(v, o) {
@@ -521,7 +532,7 @@ export function room(view, t = 0, o = {}) {
   const P = pal(), sag = o.sag ?? 0, W_ = o.width ?? 5.5;
   const f = slitField(P, o, v, t, W_);
   const back = shell(P, sag) + gapSvg(P, o) + ceilingSvg(P, o) + soleraSvg(P) + fringeSvg(P) + decorSvg(P) + dustSvg(o) + f.svg + lipsSvg(P, W_) + pegsSvg(P);
-  const mid = doorSvg(P, o) + postSvg(P, PLAN.HAMMOCKS.posts[0]) + postSvg(P, PLAN.HAMMOCKS.posts[1]) + tableSvg(P);
+  const mid = doorSvg(P, o) + PLAN.HAMMOCKS.posts.map((q) => postSvg(P, q)).join("") + tieSvg(P) + tableSvg(P);
   const { at, k } = anchors(v, v.name), lt = lightSvg(P, o), wt = { svg: soleraSvg(P), fringe: fringeSvg(P) };
   return { back, mid, front: "", light: lt, at, cam: CAM, k, wallTop: wt, mask: null };
 }

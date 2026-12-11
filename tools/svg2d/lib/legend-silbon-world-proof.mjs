@@ -85,8 +85,11 @@ export function scene(v, name = v.name) {
     const hx = Hm.head[0], hy = Hm.head[1], body = []; for (let i = 0; i <= 8; i++) { const x = hx + Hm.dir * Hm.len * i / 8; body.push([x, hy, SW.hammockH(which, x) + 12]); }
     path(body, "#e0d0b8", 9); ball(body[0], 11, "#e8d6bc");
   }
-  for (const [px, py, ph] of PLAN.HAMMOCKS.posts) line([px, py, 0], [px, py, ph + 10], "#6a5a46", 8);
-  for (const y of PLAN.ROW.lines) for (let x = PLAN.ROW.x[0]; x <= PLAN.ROW.x[1] + 1e-6; x += PLAN.ROW.spacing) line([x, y - 5, PLAN.ROW.h], [x, y + 5, PLAN.ROW.h], "#f4ecd8", 2.5);
+  // FABLE-CHECK 8: no posts; the inner ends hang on 2 cm ropes from the tie beam (h 180, E-W between the side walls)
+  const TB = PLAN.TIEBEAM; line([TB.x0, TB.y, TB.h], [TB.x1, TB.y, TB.h], "#6a5a46", 5);
+  for (const [a, b] of PLAN.HAMMOCKS.ropes) line(a, b, "#c8b48a", 2);
+  // FABLE-CHECK 6: ONE rank, a bone every 4 cm at right angles to the wall (along y), east end by the plate, running west
+  for (let x = PLAN.ROW.eastX; x >= PLAN.ROW.eastX - 100; x -= PLAN.ROW.spacing) line([x, PLAN.ROW.y - 12, PLAN.ROW.h], [x, PLAN.ROW.y + 12, PLAN.ROW.h], "#f4ecd8", 2.5);
   poly(ring([PLAN.PLATE[0], PLAN.PLATE[1], 1], 11), "#e8e8ee", 1, "#34508a", 1.5); line([PLAN.LASTBONE[0] - 6, PLAN.LASTBONE[1], 2], [PLAN.LASTBONE[0] + 6, PLAN.LASTBONE[1], 2], "#f4ecd8", 4);
   ball([PLAN.SACK[0], PLAN.SACK[1], 12], 12, "#7a5a3a");
   poly([[PLAN.TINAJA[0] - 22, PLAN.TINAJA[1], 0], [PLAN.TINAJA[0] + 22, PLAN.TINAJA[1], 0], [PLAN.TINAJA[0] + 22, PLAN.TINAJA[1], 60], [PLAN.TINAJA[0] - 22, PLAN.TINAJA[1], 60]], "#a0623a", 0.7);
