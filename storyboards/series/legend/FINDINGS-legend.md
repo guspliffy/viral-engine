@@ -87,3 +87,9 @@ LEARNED:
 - A pre-draw must silence all 5 check logs or armcheck shows ghosts.
 - Kneelers and stock actors need logSurface("floor").
 - RC can't push to the public repo without Jonny's OK: send files to the Library and copy.
+
+## Jersey Devil design wave (11 Dec 2026)
+- K5 parts: `sets/parts/hearth.mjs` hearth(cam, state, u, {T, seed, level, sparks, soot, dust}) -> {svg, over, light, flame, mouth, flue}; it draws the WHOLE hearth (use it instead of RF.hearth); feed `light` into pools(). A camera at h 40 reads fire 0.45 small (the pot hides it); wet/ember beds need a squash ~0.4.
+- `sets/parts/door.mjs` doorHardware returns hand anchors in screen px; bar 0..0.5 swings up about the W end, 0.5..1 leans out against the wall; horseshoe hangs by the 7th hole (arch). `bow` bends only the bar (the leaf is the bank's).
+- RS.cam pitch NEGATIVE looks UP. Looking at the S wall, screen-right is WEST.
+- Props `jd-horseshoe`, `jd-hammer`, `jd-logs`, `jd-bucket` (B1's pail can't tip) on the shelf (props/jersey-devil.mjs).
