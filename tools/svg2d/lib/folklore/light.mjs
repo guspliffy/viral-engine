@@ -1,11 +1,12 @@
 // Folklore light (base v2, T2, 11 Dec 2026): light in a frame is three layers and never a flat shape over a face.
 //   import { floorPool, bodyLight, air, faceBoxes } from "./folklore/light.mjs";
 //   order in a frame:  set ... floorPool(...) ... people (drawStock each, then its bodyLight) ... air(..., { faces: faceBoxes() }) ... grade, vignette
-// Everything is screen px on the 1080 x 1920 frame. Every falloff is a smoothstep (opacity a * (1 - u^2)^2, u = 0 centre .. 1 edge, 9 stops),
-// so there is no ring edge anywhere. Ids come from the stock uid() counter: call the stock resetIds() once per frame as always.
+// Everything is screen px on the 1080 x 1920 frame. Every falloff is smooth, so there is no ring edge anywhere: the floorPool / air falloff is a Gaussian eased to 0 at the edge
+// (opacity a * (exp(-3 u^2) - exp(-3)) / (1 - exp(-3)), u = 0 centre .. 1 edge, 17 stops; steepest slope 1.5 a per u, 0.3 a at the edge). Ids come from the stock uid() counter: call the stock resetIds() once per frame as always.
 //
 // floorPool({ x, y, rx, ry, col, a = 0.55, k = 1 })  -> svg (screen blend), BEFORE people.
-//   x, y centre on the floor; rx half width; ry half height (default 0.35 * rx: a floor seen at eye height); col hex; a peak opacity;
+//   x, y centre on the floor; rx half width; ry half height (a pool whose ry is under 560 * a px is stretched to ry = 560 * a, rx in step,
+//   because no falloff over fewer px than that is free of a visible ring step: rx 330 ry 115 a .55 draws as 2.7 x, rx 160 ry 56 as 5.5 x) (default 0.35 * rx: a floor seen at eye height); col hex; a peak opacity;
 //   k intensity multiplier (default 1; pass a flicker, 0 draws nothing). A person standing in it gets the pool under their feet only.
 // bodyLight(person, pose, at, { from, col, a = 0.35, mode = "screen", heads = 6.5 }, o = {})  -> svg, put it AFTER that person's drawStock.
 //   person / pose / at / o are exactly the drawStock (drawLayered) arguments, drawn again inside a mask of their own silhouette, so the wash
@@ -22,17 +23,19 @@
 import { uid, n } from "./stock/draw.mjs";
 import { drawLayered } from "./stock/layers.mjs";
 
-const STOPS = 9, GROW = 1.15, FEATHER = 0.08;
+const SOFT = 560;   // px of ry per unit of a that a pool needs for a ring-free (<= 1.5 % luminance step per 2 px) falloff; smaller pools are stretched to it
+const STOPS = 17, E3 = Math.exp(-3), GROW = 1.15, FEATHER = 0.08;
 const smooth = (t) => t * t * (3 - 2 * t);
 // opacity falloff stops for a radial gradient (offset 0 centre .. 1 edge)
 const radialStops = (col, a) => Array.from({ length: STOPS }, (_, i) => {
   const u = i / (STOPS - 1);
-  return `<stop offset="${n(u * 100) / 100}" stop-color="${col}" stop-opacity="${(a * (1 - u * u) ** 2).toFixed(4)}"/>`;
+  return `<stop offset="${n(u * 100) / 100}" stop-color="${col}" stop-opacity="${(a * (Math.exp(-3 * u * u) - E3) / (1 - E3)).toFixed(4)}"/>`;
 }).join("");
 
 export function floorPool({ x, y, rx, ry = 0.35 * rx, col, a = 0.55, k = 1 } = {}) {
   if (!(a * k > 0)) return "";
-  const id = uid("fp");
+  const id = uid("fp"), g = Math.max(1, (SOFT * Math.min(1, a)) / ry);   // reach: a small bright pool keeps its centre but its tail runs out further
+  rx *= g; ry *= g;
   return `<defs><radialGradient id="${id}" cx="0.5" cy="0.5" r="0.5">${radialStops(col, Math.min(1, a * k))}</radialGradient></defs>`
     + `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rx)}" ry="${n(ry)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`;
 }

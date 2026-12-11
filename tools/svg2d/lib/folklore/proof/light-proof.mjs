@@ -1,6 +1,6 @@
 // Folklore light proof (base v2, T2, 11 Dec 2026): a stock woman + child standing in a floorPool under a lamp (warm) or a moon (cold),
 // bodyLight from the lamp, an air glow around the lamp head overlapping the woman's head. 4 frames x 2 lights. Computed checks, exit 1 on a miss:
-//   (a) RING: the pool alone (no people), luminance along 3 radii (0, 90, 225 deg from the centre, out to 1.1 x the edge) every 2 px:
+//   (a) RING: the pool alone (no people; the proof pool, a small one rx 330 ry 115 and a tiny one rx 160 ry 56, both a 0.55), luminance along 3 radii (0, 90, 225 deg from the centre, out to 1.1 x the edge) every 2 px:
 //       the step between neighbours never exceeds 1.5 % of the max luminance of the samples
 //   (b) FACE: mean colour of each face box (faceBoxes, the logged head ellipse), frame with air vs without: <= 2 % of 255 per channel
 //   (c) HALO: frame with bodyLight vs without: no pixel outside the person's silhouette within 6 px of it changes (> 1 level); and the
@@ -28,10 +28,12 @@ const LIGHTS = {
   cold: { wall: "#222A52", floor: "#1B2038", pool: "#7088D0", poolA: 0.42, body: "#6C7DC8", bodyA: 0.55, mode: "multiply", air: "#A8BEF5", airA: 0.45, lampCol: "#E4ECFF", lampR: 40 },
 };
 const POOL = (f) => ({ x: f.lamp[0], y: 1610, rx: 680, ry: 238 });
+// the pools the RING check runs on: the proof pool (every frame) and a small and a tiny one (a 0.55, frame 1 of each light)
+const SMALL = { x: 540, y: 1610, rx: 330, ry: 115, a: 0.55 }, TINY = { x: 540, y: 1610, rx: 160, ry: 56, a: 0.55 };
 
-// one frame's svg. o: air, body, people (false = the pool on the bare set), sil (people only, solid white on black)
+// one frame's svg. o: air, body, people (false = the pool on the bare set), pool (override of the pool: { x, y, rx, ry, a }), sil (people only, solid white on black)
 function scene(f, th, o = {}) {
-  const { air: wantAir = true, body: wantBody = true, people = true, sil = false } = o, L = LIGHTS[th];
+  const { air: wantAir = true, body: wantBody = true, people = true, sil = false, pool } = o, L = LIGHTS[th];
   resetIds(); globalThis.__HEADLOG = []; globalThis.__ARMLOG = []; globalThis.__HANDLOG = []; globalThis.__LEGLOG = []; globalThis.__FOOTLOG = [];
   const lamp = f.lamp;
   const draw = (person, a, spot) => {
@@ -44,7 +46,7 @@ function scene(f, th, o = {}) {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#000"/><defs><filter id="wh" color-interpolation-filters="sRGB" x="0" y="0" width="${W}" height="${H}" filterUnits="userSpaceOnUse"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter></defs><g filter="url(#wh)">${g.map((x) => x.svg).join("")}</g></svg>`;
   }
   s += `<rect width="${W}" height="${H}" fill="${L.wall}"/><rect y="${WALL_Y}" width="${W}" height="${H - WALL_Y}" fill="${L.floor}"/>`;
-  s += floorPool({ ...POOL(f), col: L.pool, a: L.poolA });
+  s += floorPool({ ...(pool ?? POOL(f)), col: L.pool, a: pool?.a ?? L.poolA });
   let faces = [];
   if (people) {
     s += `<line x1="${lamp[0]}" y1="0" x2="${lamp[0]}" y2="${lamp[1] - L.lampR}" stroke="#15152B" stroke-width="5"/><circle cx="${lamp[0]}" cy="${lamp[1]}" r="${L.lampR}" fill="${L.lampCol}" stroke="#15152B" stroke-width="5"/>`;
@@ -79,10 +81,10 @@ const cells = [];
 for (const th of Object.keys(LIGHTS)) for (let fi = 0; fi < FRAMES.length; fi++) {
   const f = FRAMES[fi], tag = `${th} f${fi + 1}`;
   const full = scene(f, th), png = await shot(full.svg); cells.push(png);
-  // (a) RING on the bare pool
-  {
-    const px = await pixels(await shot(scene(f, th, { people: false }).svg)), P = POOL(f), samples = [];
-    let worst = 0, step = 0;
+  // (a) RING on the bare pool (the proof pool every frame; a small and a tiny pool on frame 1)
+  for (const [name, pool] of [["pool", POOL(f)], ...(fi === 0 ? [["small", SMALL], ["tiny", TINY]] : [])]) {
+    const px = await pixels(await shot(scene(f, th, { people: false, pool }).svg)), P = pool, samples = [];
+    let worst = 0;
     const lines = [];
     for (const deg of [0, 90, 225]) {
       const an = (deg * Math.PI) / 180, edge = 1 / Math.hypot(Math.cos(an) / P.rx, Math.sin(an) / P.ry), line = [];
@@ -95,8 +97,8 @@ for (const th of Object.keys(LIGHTS)) for (let fi = 0; fi < FRAMES.length; fi++)
     }
     const mx = Math.max(...samples);
     for (const line of lines) for (let i = 1; i < line.length; i++) worst = Math.max(worst, Math.abs(line[i] - line[i - 1]));
-    step = (worst / mx) * 100;
-    report(step <= 1.5, `RING ${tag}: max neighbour step ${worst.toFixed(2)} of max ${mx.toFixed(1)} = ${step.toFixed(2)} % (<= 1.5)`);
+    const step = (worst / mx) * 100;
+    report(step <= 1.5, `RING ${tag} ${name} (rx ${P.rx} ry ${P.ry}): max neighbour step ${worst.toFixed(2)} of max ${mx.toFixed(1)} = ${step.toFixed(2)} % (<= 1.5)`);
   }
   // (b) FACE: with air vs without
   {
