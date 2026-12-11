@@ -147,16 +147,19 @@ const crowd2 = makeStock("man", { owner: "crowd2", palette: "brick" }), A2 = act
 // Chen: walkTo (frame left -> her spot, 2.2 hh), cut after its last step (walk stops at tW), a 0.8 s bridge into the kneel clip (the clip's own 1 s settle would delay the kneel past the shot)
 const CH_X0 = 2.2, CW = walkTo(Ac, { ...Ac.rest(0), x: -CH_X0 }, 0, { dur: 1 }), KC = Ac.kneel(60);
 const CH_TW = (() => { for (let t = 0; t < CW.dur; t += 0.01) if (Math.abs(play(t, CW).pose.root[2]) >= CH_X0 - 0.02) return t; return CW.dur; })(), CH_BR = 0.8;
-const CH_APPROACH0 = { name: "approach", dur: CH_TW + CH_BR, at: (t) => (t <= CH_TW ? CW.at(t) : bridge(CW.at(CH_TW), KC.at(0), ease((t - CH_TW) / CH_BR))) };
-// F-fix2 (framecheck FACE_EDGE 74.80): the approach is played CH_SPD x faster (a quick, frightened step in), so her face crosses the left frame edge (~125 px of travel) in under one 10 fps sample instead of straddling it
-const CH_SPD = 1.7, CH_APPROACH = { name: "approach", dur: CH_APPROACH0.dur / CH_SPD, at: (t) => CH_APPROACH0.at(t * CH_SPD) };
-const T_CHEN = 73.28;                                // 0.55 s into her walk at the cut (travel starts at clip 0.9): she enters from the left edge at 73.75
-// the shoulder joint of the person's drawn arm nearest the madman (greatest screen x), measured from a test draw with the logs of the real draws kept apart
-function shoulderOf(person, pose, at) {
+const CH_APPROACH = { name: "approach", dur: CH_TW + CH_BR, at: (t) => (t <= CH_TW ? CW.at(t) : bridge(CW.at(CH_TW), KC.at(0), ease((t - CH_TW) / CH_BR))) };
+// F-fix2 (framecheck FACE_EDGE 74.80): the log of her face was the feet point, not the drawn head (the walk leans and travels, the head is ~200 px ahead of it): it is now the measured head (probeOf), and the walk starts 0.1 s earlier so the head is
+// fully in frame (x 87, r 66) from the first frame of the shot and she walks on to her spot
+const T_CHEN = 72.20;
+// the head centre and the shoulder joint nearest the madman (greatest screen x) of a drawn person, measured from a test draw with the logs of the real draws kept apart
+function probeOf(person, pose, at) {
   const LG = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], sv = LG.map((g) => globalThis[g]);
-  LG.forEach((g) => { globalThis[g] = null; }); globalThis.__ARMLOG = [];
-  try { drawLayered(person, pose, at); const a = globalThis.__ARMLOG.filter((e) => String(e.owner).startsWith(person.fig?.owner ?? person.owner)).map((e) => e.shoulder); return a.reduce((m, q) => (q[0] > m[0] ? q : m)); }
-  finally { LG.forEach((g, i) => { globalThis[g] = sv[i]; }); }
+  LG.forEach((g) => { globalThis[g] = null; }); globalThis.__ARMLOG = []; globalThis.__HEADLOG = [];
+  try {
+    drawLayered(person, pose, at);
+    const own = person.fig?.owner ?? person.owner, a = globalThis.__ARMLOG.filter((e) => String(e.owner).startsWith(own)).map((e) => e.shoulder);
+    return { head: globalThis.__HEADLOG.at(-1).head, shoulder: a.reduce((m, q) => (q[0] > m[0] ? q : m)) };
+  } finally { LG.forEach((g, i) => { globalThis[g] = sv[i]; }); }
 }
 function heap(t, x, v, n) {
   const th = mood(n), u = t - x.t0, cam = PW.camera(v), moon = PW.moonAt(cam), from = [Math.min(1500, Math.max(-400, moon.x)), moon.y];
@@ -180,7 +183,8 @@ function heap(t, x, v, n) {
   const cPose = { ...sC.pose, expr: "fear", pitch: (sC.pose.pitch ?? 0) + 9 * slump, side: (sC.pose.side ?? 0) + SIDE * hit, head: { ...(sC.pose.head ?? {}), nod: (sC.pose.head?.nod ?? 0) + 14 * hit + 6 * slump } };
   const cAt = { x: qC.x + sC.x * kC, y: qC.y, k: kC, yaw: sC.yaw, on: "floorC" };
   logSurface({ id: "floorC", a: [0, qC.y], b: [1080, qC.y] });
-  x.face(cAt.x, cAt.y - 4.4 * kC, 0.5 * kC);
+  const cPr = probeOf(chen, cPose, cAt);
+  x.face(cPr.head[0], cPr.head[1], 0.5 * kC);   // the drawn head (the walk leans and the root travels: the feet point is not under it)
   const chenSvg = drawLayered(chen, cPose, cAt) + cool(chen, cPose, cAt);
   // ---- the stick (R hand). 34: upright in the hand. 35: the hand rises 76.85-78.05 (the clip's wind-up), the stick settles HIGH BEHIND (long end up and back) by 78.2, then a 5 f overhead swing (T_SW0 -> T_IMP) whose long end ends ON
   // her shoulder (aimed from the hand to SHO each frame, the grip slid so the end reaches it), then it recoils off her within 4 f (not laid across her)
@@ -192,7 +196,7 @@ function heap(t, x, v, n) {
     const sv = globalThis.__PROPLOG; globalThis.__PROPLOG = null;
     let ref; try { ref = holdProp(mad, mPose, mAt, "R", spec({})); } finally { globalThis.__PROPLOG = sv; }
     const near = (a, b) => a + 360 * Math.round((b - a) / 360);                       // a, turned by whole turns to lie closest to b
-    const sho = shoulderOf(chen, cPose, cAt), dx = sho[0] - ref.x, dy = sho[1] - ref.y, D = Math.hypot(dx, dy);
+    const sho = cPr.shoulder, dx = sho[0] - ref.x, dy = sho[1] - ref.y, D = Math.hypot(dx, dy);
     const aimA = (Math.atan2(-dx, dy) * 180) / Math.PI;                                // long end -> her shoulder (rot r points the long end along (-sin r, cos r))
     const gy = 80 * kS - D;                                                            // grip slid along the stick so the long end stops at the shoulder
     const high = near(STICK_HIGH, ref.rot), wH = ease((t - 78.0) / 0.2);
