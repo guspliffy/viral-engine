@@ -5,7 +5,7 @@
 // THREE SETS, THREE LOCAL ORIGINS (a view only ever sees its own set; ANCHORS are prefixed s1 / s2 / s3):
 //   S1 study + courtyard: origin = centre of the study's south wall at the ground, ON the torn hole's vertical (courtyard south y > 0, study north y < 0, floor h 15 inside).
 //   S2 market:           origin = the temple door sill at the north end of the square (square y 0..900 x +-420, the lantern lane runs south y 900..4200, x +-170).
-//   S3 bedroom:          origin = the centre of the paper door sill in the south wall (room north y -480..0, x -300..300; the courtyard and the far study window are south, y > 0).
+//   S3 bedroom:          origin = the centre of the paper door sill in the EAST wall (room x -520..0, y -240..240; bed head at the west wall; the courtyard and the far study window are east, x > 0).
 // ============================== USAGE ==============================
 //   import * as PW from "./legend-pskin-world.mjs";
 //   PW.PLAN            every plan constant per set: S1 {WALL, WINDOW, HOLE (40 x 52, centre h 135), COURT, GATE (moon gate r 110 at x 620), JARS, PLUM, STUDY (table, candle, ink, shelf, mat, scroll jar), SPOTS}, S2 {SQUARE, LANE, STALL, HEAP, TEMPLE, LANTERNS, SHOPS, SPOTS},
@@ -24,18 +24,18 @@
 //                      o.g7 = [y0, y1] makes shot 7 a tracking move on Wang's y (default [3700, 1100], he runs north), o.g24 = [y0, y1] shot 24 (default [700, 3500], south). Both linear.
 //   PW.viewAt(t, beats = shotBeats()) -> the view object at posted time t (lerp of C, yaw, pitch, F, cx, cy; smoothstep; name = the beat's view).   PW.cameraAt(t, beats).
 //   PW.light(T = SHOT_T, o = {}) a lightTimeline, level 0..1 per source: candle1 (S1 candle + the glow in the study window: on shots 1-6, off from T[7]), studyWin (= candle1), moon (.9 night; .25 from T[34] pale before dawn; 0 at
-//                      T[41]; .9 again from T[42]), dawn (0; .7 shots 34-38; 1 at 41; 0 from T[42]), lantern (1; 0 from T[34]: S2 lanterns out at grey dawn), lamp (S3 oil lamp: on from T[11], LOW .35 from T[12]
+//                      T[41]; .9 again from T[42]), dawn (0; .7 shots 34-38; 0 in 39-40 (lamp room); 1 at 41; 0 from T[42]; = SHOT_DAWN in the look), lantern (1; 0 from T[34]: S2 lanterns out at grey dawn), lamp (S3 oil lamp: on from T[11], LOW .35 from T[12]
 //                      (Chen turns it low), OUT at T[19] + o.fall (default .5 s: it falls), relit 1 at T[21], .5 in 41, off at T[42]), candle3 (S3 dressing-table candle: on T[42] + o.blackIn (default .4 s: the
 //                      black frame first), out at T[44] + o.blow (default 1.0 s)), black (1 while the screen is the only near-black frame: T[42] .. + o.blackIn, and T[44] + o.blow .. END (0.8 s, then cut)).
 //                      PW.LIGHT = light(SHOT_T).  PW.LIGHT.level(name, t) -> 0..1.
 //   PW.lampLevel(base, t) the ONE intensity curve of a flame: low floor .3 (a lamp turned low is still a lamp), no dip.
-//   PW.MOON            { az 100, el0 14, el1 22 } (az 0 east, 90 south: the moon is south, a little west; it lights the S1 wall face, the S2 lane from behind a south-facing camera, the S3 door from OUTSIDE).
-//   PW.moonEl(t, T) = el lerped over the video.   PW.moonDir(el).   PW.moonAt(cam, el = 14) -> { x, y, R, visible } screen centre + disc radius R = clamp(110 * F / 1100, 100, 150).
+//   PW.MOON            { az 100, azS3 0, el0 14, el1 22 } (az 0 east, 90 south). S1 + S2: az 100 (south, a little west: it lights the study wall face; behind a north-looking camera). S3: azS3 0 (EAST, outside the door: it lights the paper door from outside).
+//   PW.moonEl(t, T) = el lerped over the video.   PW.moonDir(el, az).   PW.moonAt(cam, el = 14, az = MOON.az; S3 views pass MOON.azS3) -> { x, y, R, visible } screen centre + disc radius R = clamp(110 * F / 1100, 100, 150).
 //   PW.ANCHORS         3D points (cm): s1* / s2* / s3* plan points and the people spots (feet / head / hands / faces). PW.VIEW_ANCHORS { view: [names] } = what each view must show (viewTable checks them).
 //   PW.anchor(view, name) -> { x, y, s } ; PW.viewTable(names?) -> rows [{ view, set, shots, C, yaw, pitch, F, cy, anchors, inFrame, moon, line }] (printed into design/anchors-world.json).
 // NUMBERS I CHOSE (not in the design; the director can overrule): hole 40 x 52 cm ("size of a face", read generously so the whole demon is seen through it at 250 cm: visible patch at her plane ~ 55 x 70 cm);
 //   S1 window h 85..195 x +-70 in the south wall; her kneeling spot (20,-150) NORTH of the low table (20,-105), so the window sees her over the table; the moon gate sits in the same wall line east of the study (x 620) so shot 6 holds
-//   window + gate + runner in one wide; S3 the screen is NORTH of the bed (the demon, south of the bed, throws her shadow north onto it), the dressing table 90 cm east of the bed's foot so shot 42 sees Chen and Wang.
+//   window + gate + runner in one wide; S3 the door is in the EAST wall and the bed head at the WEST wall, so shots 11-14 look down the room's axis from behind the pillow; Chen sleeps on the north side, Wang on the south; the screen is NORTH of the bed; the dressing table on the south wall (Chen faces south) so shot 42 sees Chen and Wang; the window is in the south wall.
 // Deterministic: no random, no clock (nothing reads the time).
 import { lightTimeline } from "./lighttime.mjs";
 const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
@@ -74,7 +74,7 @@ export const PLAN = {
     HOLE: { c: [0, 0, 135], w: 40, h: 52, fibre: "6-9 px torn paper fibres" },
     COURT: { x: [-420, 900], y: [0, 900], ground: "packed earth", farWallY: 900 },
     GATE: { c: [620, 0, 125], r: 110, wall: "white plaster, grey tile coping h 250" },
-    JARS: [[330, 70], [-300, 55]], PLUM: [-340, 170],
+    JARS: [[150, 60], [-70, 55]], PLUM: [450, 170],
     STUDY: { x: [-320, 320], y: [-420, 0], table: { c: [20, -105], size: [100, 50], h: 38, lacquer: "dark red-brown" }, candle: [52, -105, 38], inkRed: [-12, -92, 38], inkBlack: [-4, -118, 38],
       brushRest: [8, -122, 38], mat: { c: [0, -130], size: [260, 190] }, shelf: [-150, -410], scrollJar: [190, -330], skinOnTable: [20, -105, 40] },
     SPOTS: { wangOut: [-24, 150], wangRun0: [-30, 90], wangRun1: [560, 60], demonKneel: [20, -150], demonStand: [20, -170] },
@@ -89,16 +89,16 @@ export const PLAN = {
     SPOTS: { taoist: [-250, 360], wang8: [-190, 560], chen22: [-205, 520], madman: [230, 300], chenKneel: [210, 400], crowd: [[60, 640], [-60, 760], [300, 620]], templeStep: [0, 60] },
   },
   S3: {
-    ROOM: { x: [-300, 300], y: [-480, 0], h: 280 },
-    DOOR: { x: [-85, 85], h: 200, y: 0, note: "sliding paper door, the moon (south, outside) lights it; shadows of anyone outside land on it" },
-    HOOK: { p: [100, 12, 175], note: "on the OUTER face of the east door post; the whisk hangs from it (its shadow on the paper)" },
-    BED: { x: [-290, -90], y: [-400, -250], head: "west wall", mattressH: 55, canopyH: 210, curtains: "dark, tied back" },
-    SCREEN: { c: [-190, -440], w: 220, h: 190, note: "tall paper screen NORTH of the bed, faces south; the shadows of 20 and 29 land on it" },
-    DRESSER: { c: [0, -455], size: [150, 50], h: 75, mirror: { c: [0, -458, 102], r: 18, stand: "round bronze mirror on a stand" }, stool: [0, -390, 45], candle: [48, -452, 78] },
-    LAMP: { c: [-70, -255], standH: 85, note: "oil lamp on a stand at the bed's foot, east side" },
-    WINDOW: { c: [300, -250], w: 120, h: [90, 200], note: "east wall, ice-crack lattice paper; dawn comes through it (41); the old woman bolts for it (27)" },
-    FAR_STUDY_WINDOW: [1050, 1450, 135],
-    SPOTS: { wangHang: [95, 42], chenSit: [-190, -300], wangBed: [-215, -310], demonAtBed: [-190, -215], oldWoman: [-150, -215], taoist: [-20, -190], girlDoor: [0, 15], chenDresser: [0, -390], chenKneel: [-190, -210] },
+    ROOM: { x: [-520, 0], y: [-240, 240], h: 280, note: "door in the EAST wall (x 0), bed head at the WEST wall: the room's long axis is the view axis of shots 11-14" },
+    DOOR: { y: [-85, 85], h: 200, x: 0, note: "sliding paper door in the east wall, the moon (east, outside) lights it; shadows of anyone outside land on it" },
+    HOOK: { p: [12, -92, 175], note: "on the OUTER face of the north door post; the whisk hangs from it (its shadow on the paper)" },
+    BED: { x: [-510, -310], y: [-75, 75], head: "west wall", mattressH: 55, canopyH: 210, curtains: "dark, tied back" },
+    SCREEN: { c: [-400, -210], w: 220, h: 190, note: "tall paper screen NORTH of the bed, faces south; the silhouettes of 20 and 29 land on it" },
+    DRESSER: { c: [-250, 215], size: [150, 50], h: 75, mirror: { c: [-250, 212, 102], r: 18, stand: "round bronze mirror on a stand" }, stool: [-250, 150, 45], candle: [-198, 208, 78], note: "south wall; Chen sits on the stool facing south" },
+    LAMP: { c: [-330, -105], standH: 85, note: "oil lamp on a stand at the bed's foot, north side (Chen's side)" },
+    WINDOW: { c: [-120, 240], w: 120, h: [90, 200], note: "south wall, ice-crack lattice paper; the grey-rose dawn comes through it (41); the old woman bolts for it (27)" },
+    FAR_STUDY_WINDOW: [1700, -60, 135],
+    SPOTS: { wangHang: [22, -62], chenSit: [-420, -35], wangLie: [-440, 40], wangSit42: [-350, 40], demonAtBed: [-400, 105], oldWoman: [-340, 105], taoist: [-290, 80], girlDoor: [-10, 0], chenDresser: [-250, 150], chenKneel: [-400, 115] },
   },
 };
 const S1 = PLAN.S1, S2 = PLAN.S2, S3 = PLAN.S3;
@@ -108,17 +108,18 @@ export const ANCHORS = {
   // S1
   s1Hole: S1.HOLE.c, s1HoleTop: [0, 0, 161], s1HoleBot: [0, 0, 109], s1WindowC: [0, 0, 140], s1Table: [20, -105, 38], s1Candle: S1.STUDY.candle, s1Skin: S1.STUDY.skinOnTable,
   s1DemonKneelHead: [20, -150, 100], s1DemonStandHead: [20, -170, 172], s1DemonStandFeet: [20, -170, 15], s1DemonChest: [20, -170, 125], s1DemonHandL: [-5, -160, 130],
-  s1WangHead: [-24, 150, 150], s1WangHand: [-12, 6, 118], s1GateC: S1.GATE.c, s1GateTop: [620, 0, 235], s1Wang6Start: [-30, 90, 85], s1Wang6End: [560, 60, 85], s1Jar: [330, 70, 45], s1Plum: [-340, 170, 150],
+  s1WangHead: [-24, 150, 150], s1WangHand: [-12, 6, 118], s1GateC: S1.GATE.c, s1GateTop: [620, 0, 235], s1Wang6Start: [-30, 90, 85], s1Wang6End: [560, 60, 85], s1Jar: [150, 60, 45], s1Plum: [450, 170, 150],
   s1ScrollJar: [190, -330, 40], s1Shelf: [-150, -410, 100],
   // S2
   s2Temple: [0, 0, 130], s2TempleTop: [0, 0, 260], s2StallTable: [-250, 420, 75], s2TaoistHead: [-250, 360, 160], s2TaoistHands: [-250, 400, 105], s2WangHead8: [-190, 560, 150], s2ChenHead22: [-205, 520, 140],
   s2WhiskHands: [-235, 450, 108], s2HeapTop: [230, 300, 65], s2MadmanHead: [230, 300, 85], s2ChenKneelHead: [210, 400, 90], s2ChenHands: [205, 395, 60], s2Crowd1: [60, 640, 150], s2Crowd2: [-60, 760, 150],
   s2Lantern1: [0, 1000, 330], s2Lantern3: [0, 1900, 330], s2Lantern6: [0, 3250, 330], s2LaneFar: [0, 3900, 120], s2WangRun: [0, 2400, 100],
   // S3
-  s3DoorMid: [0, 0, 100], s3DoorTop: [0, 0, 200], s3DoorFoot: [0, 0, 0], s3Hook: S3.HOOK.p, s3Whisk: [100, 14, 140], s3WangHang: [95, 42, 150], s3BedHead: [-270, -325, 75], s3BedMid: [-190, -325, 60], s3ChenHead: [-190, -300, 125],
-  s3WangFace: [-215, -310, 72], s3WangChest: [-190, -325, 62], s3Lamp: [-70, -255, 100], s3Screen: [-190, -440, 100], s3ScreenTop: [-190, -440, 190], s3Mirror: S3.DRESSER.mirror.c, s3DresserTop: [0, -455, 75], s3ChenBack: [0, -390, 105],
-  s3Candle3: S3.DRESSER.candle, s3Window: [300, -250, 145], s3OldWomanHead: [-150, -215, 125], s3OldWomanWrist: [-165, -250, 85], s3TaoistHead: [-20, -190, 165], s3DemonHead: [-190, -215, 175], s3GirlDoorHead: [0, 15, 150],
-  s3FarStudyWin: S3.FAR_STUDY_WINDOW, s3BrushFloor: [10, -230, 3], s3SkinRoll: [30, -215, 20], s3GourdHands: [20, -215, 100], s3ChenFace40: [-190, -215, 108], s3ChenDresserFace: [0, -420, 100],
+  s3DoorMid: [0, 0, 100], s3DoorTop: [0, 0, 200], s3DoorFoot: [0, 0, 0], s3Hook: S3.HOOK.p, s3Whisk: [14, -92, 140], s3WangHang: [22, -62, 150], s3FarStudyWin: S3.FAR_STUDY_WINDOW,
+  s3ChenHead: [-420, -35, 125], s3WangFace: [-440, 40, 72], s3WangChest: [-390, 40, 62], s3Lamp: [-330, -105, 100], s3Screen: [-400, -210, 100], s3ScreenTop: [-400, -210, 190],
+  s3Mirror: S3.DRESSER.mirror.c, s3DresserTop: [-250, 215, 75], s3ChenBack: [-250, 150, 105], s3Candle3: S3.DRESSER.candle, s3WangSit: [-350, 40, 105], s3Window: [-120, 240, 145],
+  s3OldWomanHead: [-340, 105, 125], s3OldWomanWrist: [-370, 80, 85], s3TaoistHead: [-290, 80, 165], s3DemonHead: [-400, 105, 175], s3GirlDoorHead: [-10, 0, 150],
+  s3BrushFloor: [-300, 70, 3], s3SkinRoll: [-320, 85, 20], s3GourdHands: [-290, 55, 100], s3ChenFace40: [-400, 110, 108], s3ChenDresserFace: [-250, 150, 100],
 };
 
 // ---------------------------------------------------------------- the views
@@ -142,31 +143,31 @@ const RAW = {
   "s2-lane-track": V("S2", [7, 24], "tracking: camera 3 m ahead (north) of the runner, looking south down the lantern lane; use track() / shotBeats g7, g24", track("s2-lane-track", { y: 2400 })),
   "s2-stall": V("S2", [8, 22], "the Taoist's stall: Wang / Chen runs in from the south and grabs / thrusts", look([-60, 700, 125], [-230, 430, 105], 1100)),
   "s2-taoist-close": V("S2", [9, 23], "the Taoist close, dead calm", look([-170, 545, 120], [-250, 360, 130], 2300)),
-  "s2-whisk": V("S2", [10], "two-shot on the hands: the whisk held out, Wang takes it in both hands", look([-130, 530, 115], A.s2WhiskHands, 1800)),
+  "s2-whisk": V("S2", [10], "two-shot on the hands: the whisk held out, Wang takes it in both hands", look([-110, 540, 115], A.s2WhiskHands, 1300)),
   "s2-heap-dawn": V("S2", [34], "grey before dawn: the heap, the madman, people stepping around, Chen kneeling", look([-60, 900, 110], [230, 300, 60], 1000)),
   "s2-heap-med": V("S2", [35], "he whacks her shoulder; the crowd laughs", look([90, 520, 110], [220, 330, 95], 1800)),
   "s2-madman-close": V("S2", [36], "he hawks and spits into his palm, holds it out", look([150, 430, 105], A.s2MadmanHead, 2400)),
   "s2-chen-close": V("S2", [37], "Chen close: tears, swallows", look([200, 540, 92], A.s2ChenKneelHead, 2600)),
   "s2-temple": V("S2", [38], "the madman walks into the temple doorway, she follows: empty", look([0, 520, 115], A.s2Temple, 1300)),
   // ---- S3 (bedroom)
-  "s3-door-out": V("S3", [11, 21, 33], "from the bed looking SE through the (open) door: Wang at the hook outside, the far study window dark; Chen + lamp at left foreground", look([-80, -200, 115], [60, 0, 110], 900)),
-  "s3-bed-to-door": V("S3", [12], "over the bed to the glowing paper door, the whisk's shadow on it", look([-190, -300, 100], A.s3DoorMid, 1000)),
-  "s3-door-paper": V("S3", [13, 14, 16, 17, 18], "square on the moonlit paper door: shadows, the whisk, the girl", look([0, -300, 110], [0, 0, 105], 1250)),
-  "s3-bed-two": V("S3", [15], "calm beat: Chen and Wang two-shot, faces", look([-100, -180, 112], [-195, -310, 85], 1500)),
-  "s3-bed-close": V("S3", [19, 32], "close at the bed: Chen screams / Chen kneels to the Taoist", look([-90, -190, 100], [-190, -300, 78], 1700)),
-  "s3-screen": V("S3", [20, 29], "only the paper screen north of the bed: the silhouettes", look([-190, -140, 130], [-190, -440, 105], 1300)),
-  "s3-bed-med": V("S3", [25, 39], "medium on the bed from the SE: the old woman / Chen bends over Wang's chest", look([20, -140, 125], [-190, -310, 70], 1000)),
-  "s3-fight": V("S3", [27, 28], "the Taoist swings, the old woman bolts for the east window; the skin slides off", look([40, -60, 115], [30, -230, 95], 1000)),
-  "s3-wrist": V("S3", [26], "close: her sleeve slides back, the green wrist", look([-110, -215, 100], A.s3OldWomanWrist, 2400)),
-  "s3-gourd": V("S3", [30], "the Taoist uncorks the gourd, the smoke streams in", look([110, -100, 95], A.s3GourdHands, 1500)),
-  "s3-skin-roll": V("S3", [31], "he rolls the skin up like a scroll (push past it, PUSH 31)", look([70, -140, 100], A.s3SkinRoll, 1500)),
-  "s3-brush-floor": V("S3", [31], "end of the push of shot 31: the floor, the red-tipped brush", look([30, -160, 50], A.s3BrushFloor, 2000)),
-  "s3-chen-below": V("S3", [40], "close on Chen's face from below, Wang's open robe at the bottom of frame", look([-190, -300, 66], A.s3ChenFace40, 1800)),
-  "s3-bed-dawn": V("S3", [41], "dawn: Wang's face on the pillow, the paper window's grey-rose light from the east", look([-60, -215, 100], A.s3WangFace, 1500)),
-  "s3-dressing-back": V("S3", [42], "that night: Chen at the dressing table, back to us, candle; Wang in bed (left) watching", look([30, -110, 120], [-70, -420, 85], 850)),
-  "s3-wang-face": V("S3", [43], "Wang's face: he hears it (first half of 43, cut / pan to s3-mirror)", look([-20, -320, 100], A.s3WangFace, 1700)),
-  "s3-mirror": V("S3", [43], "over Chen's shoulder into the bronze mirror: the jade brush painting her brows", look([0, -270, 118], A.s3Mirror, 2400)),
-  "s3-chen-turn": V("S3", [44], "Wang's POV from the pillow: she turns and smiles, blows out the candle", look([-185, -320, 85], [0, -400, 105], 1300)),
+  "s3-door-out": V("S3", [11, 21, 33], "from behind the bed head down the room's axis through the (open) door: Chen (north side) + lamp lower left, Wang at the hook outside, the far study window dark behind him", look([-545, 15, 150], [0, -10, 110], 900)),
+  "s3-bed-to-door": V("S3", [12], "from the pillow end to the glowing paper door, the whisk's shadow on it", look([-470, 10, 120], A.s3DoorMid, 1500)),
+  "s3-door-paper": V("S3", [13, 14, 16, 17, 18], "square on the moonlit paper door: shadows, the whisk, the girl", look([-300, 0, 110], [0, 0, 105], 1250)),
+  "s3-bed-two": V("S3", [15], "calm beat: Chen and Wang two-shot from the foot, faces", look([-250, -10, 115], [-410, 0, 85], 1500)),
+  "s3-bed-close": V("S3", [19, 32], "close at the bed: Chen screams / Chen kneels to the Taoist", look([-300, 60, 100], [-420, -35, 110], 1700)),
+  "s3-screen": V("S3", [20, 29], "only the paper screen north of the bed: the silhouettes (the bed edge shows low in frame)", look([-400, 130, 130], [-400, -210, 105], 1300)),
+  "s3-bed-med": V("S3", [25, 39], "medium on the bed from the SE: the old woman / Chen bends over Wang's chest", look([-200, 160, 125], [-400, 20, 70], 1000)),
+  "s3-fight": V("S3", [27, 28], "the Taoist swings, the old woman bolts for the south window; the skin slides off", look([-250, -140, 120], [-240, 150, 100], 900)),
+  "s3-wrist": V("S3", [26], "close: her sleeve slides back, the green wrist", look([-300, 140, 100], A.s3OldWomanWrist, 2400)),
+  "s3-gourd": V("S3", [30], "the Taoist uncorks the gourd, the smoke streams in", look([-130, 120, 95], A.s3GourdHands, 1500)),
+  "s3-skin-roll": V("S3", [31], "he rolls the skin up like a scroll (push past it, PUSH 31)", look([-210, 150, 100], A.s3SkinRoll, 1500)),
+  "s3-brush-floor": V("S3", [31], "end of the push of shot 31: the floor, the red-tipped brush", look([-260, 130, 50], A.s3BrushFloor, 2000)),
+  "s3-chen-below": V("S3", [40], "close on Chen's face from below, Wang's open robe at the bottom of frame", look([-400, 40, 66], A.s3ChenFace40, 1800)),
+  "s3-bed-dawn": V("S3", [41], "dawn: Wang's face on the pillow, the grey-rose paper window south", look([-330, -130, 100], A.s3WangFace, 1500)),
+  "s3-dressing-back": V("S3", [42], "that night: Chen at the dressing table, back to us, candle; Wang sitting up in bed (left) watching", look([-120, -60, 125], [-300, 150, 90], 850)),
+  "s3-wang-face": V("S3", [43], "Wang's face: he hears it (first half of 43, cut / pan to s3-mirror)", look([-250, -40, 110], A.s3WangSit, 1700)),
+  "s3-mirror": V("S3", [43], "over Chen's shoulder into the bronze mirror: the jade brush painting her brows", look([-250, 60, 118], A.s3Mirror, 2400)),
+  "s3-chen-turn": V("S3", [44], "Wang's POV from the bed: she turns and smiles, blows out the candle", look([-350, 40, 100], [-240, 160, 105], 1300)),
 };
 export const VIEWS = {}; for (const k in RAW) VIEWS[k] = RAW[k];
 export const view = (name, over = {}) => { const v = VIEWS[name]; if (!v) throw new Error(`pskin world: no view "${name}" (have: ${Object.keys(VIEWS).join(", ")})`); return { ...v, C: [...v.C], name, ...over }; };
@@ -212,7 +213,7 @@ export function light(T = SHOT_T, o = {}) {
     candle1: { keys: [[T[1], 1], [T[7] - s, 1], [T[7], 0], [e, 0]] },       // S1 candle, shots 1-6 (the study window still glows in 6)
     studyWin: { keys: [[T[1], 1], [T[7] - s, 1], [T[7], 0], [e, 0]] },      // the lit study window seen from outside (6); dark from 7 (and in 11)
     moon: { keys: [[T[1], 0.9], [T[34] - s, 0.9], [T[34], 0.25], [T[41] - s, 0.25], [T[41], 0], [T[42] - s, 0], [T[42], 0.9], [e, 0.9]] },
-    dawn: { keys: [[T[1], 0], [T[34] - s, 0], [T[34], 0.7], [T[38] + 2 - s, 0.7], [T[41] - s, 0.7], [T[41], 1], [T[42] - s, 1], [T[42], 0], [e, 0]] },
+    dawn: { keys: [[T[1], 0], [T[34] - s, 0], [T[34], 0.7], [T[39] - s, 0.7], [T[39], 0], [T[41] - s, 0], [T[41], 1], [T[42] - s, 1], [T[42], 0], [e, 0]] },
     lantern: { keys: [[T[1], 1], [T[34] - s, 1], [T[34], 0], [e, 0]] },
     // S3 oil lamp: on 11, low .35 from 12 (turned low), OUT when it falls in 19, relit in 21, .5 at dawn 41, off for the night scene 42
     lamp: { keys: [[T[11] - s, 0], [T[11], 1], [T[12] - s, 1], [T[12], 0.35], [T[19] + fall - s, 0.35], [T[19] + fall, 0], [T[21] - s, 0], [T[21], 1], [T[41] - s, 1], [T[41], 0.5], [T[42] - s, 0.5], [T[42], 0], [e, 0]] },
@@ -223,11 +224,11 @@ export function light(T = SHOT_T, o = {}) {
 export const LIGHT = light();
 export const LAMP_FLOOR = 0.3;
 export const lampLevel = (base = 1, tt = 0) => (base <= 0.02 ? 0 : Math.max(LAMP_FLOOR, clamp(base)));
-export const MOON = { az: 100, el0: 14, el1: 22 };
+export const MOON = { az: 100, azS3: 0, el0: 14, el1: 22 };
 export const moonEl = (t, T = SHOT_T) => lerp(MOON.el0, MOON.el1, clamp((t - T[1]) / (T.END - T[1])));
-export function moonDir(el = MOON.el0) { const a = MOON.az * Math.PI / 180, e = el * Math.PI / 180; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; }
-export function moonAt(cam, el = MOON.el0) {
-  const d = moonDir(el), C = cam.C, P = [C[0] + d[0] * 1e5, C[1] + d[1] * 1e5, C[2] + d[2] * 1e5], q = cam.project(P);
+export function moonDir(el = MOON.el0, az = MOON.az) { const a = az * Math.PI / 180, e = el * Math.PI / 180; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; }
+export function moonAt(cam, el = MOON.el0, az = MOON.az) {
+  const d = moonDir(el, az), C = cam.C, P = [C[0] + d[0] * 1e5, C[1] + d[1] * 1e5, C[2] + d[2] * 1e5], q = cam.project(P);
   return { x: q.x, y: q.y, R: clamp(110 * cam.F / 1100, 100, 150), visible: cam.depth(P) > 0 && q.y > -200 && q.y < 1920 + 200 && q.x > -200 && q.x < 1280 };
 }
 
@@ -236,12 +237,12 @@ export const VIEW_ANCHORS = {
   "s1-hole": ["s1Hole", "s1HoleTop", "s1HoleBot", "s1DemonKneelHead", "s1Table", "s1WangHead", "s1WangHand"], "s1-hole-end": ["s1Hole", "s1HoleTop", "s1HoleBot", "s1DemonKneelHead"],
   "s1-inside-med": ["s1DemonStandHead", "s1DemonStandFeet", "s1DemonChest"], "s1-close": ["s1DemonStandHead"], "s1-from-inside": ["s1Hole"], "s1-face-big": ["s1DemonStandHead"],
   "s1-courtyard-wide": ["s1WindowC", "s1GateC", "s1GateTop", "s1Wang6Start", "s1Wang6End", "s1Jar", "s1Plum"],
-  "s2-lane-track": ["s2WangRun", "s2Lantern3", "s2LaneFar"], "s2-stall": ["s2StallTable", "s2TaoistHead", "s2WangHead8", "s2ChenHead22"], "s2-taoist-close": ["s2TaoistHead"], "s2-whisk": ["s2WhiskHands", "s2TaoistHead"],
+  "s2-lane-track": ["s2WangRun", "s2Lantern6", "s2LaneFar"], "s2-stall": ["s2StallTable", "s2TaoistHead", "s2WangHead8", "s2ChenHead22"], "s2-taoist-close": ["s2TaoistHead"], "s2-whisk": ["s2WhiskHands", "s2TaoistHead"],
   "s2-heap-dawn": ["s2HeapTop", "s2MadmanHead", "s2ChenKneelHead", "s2Crowd1"], "s2-heap-med": ["s2MadmanHead", "s2ChenKneelHead"], "s2-madman-close": ["s2MadmanHead"], "s2-chen-close": ["s2ChenKneelHead"], "s2-temple": ["s2Temple", "s2TempleTop"],
-  "s3-door-out": ["s3DoorMid", "s3DoorTop", "s3Hook", "s3WangHang", "s3FarStudyWin", "s3ChenHead", "s3Lamp"], "s3-bed-to-door": ["s3DoorMid", "s3DoorTop", "s3Whisk"], "s3-door-paper": ["s3DoorMid", "s3DoorTop", "s3Whisk"],
-  "s3-bed-two": ["s3WangFace", "s3ChenHead"], "s3-bed-close": ["s3ChenHead", "s3Lamp"], "s3-screen": ["s3Screen", "s3ScreenTop"], "s3-bed-med": ["s3ChenHead", "s3WangChest", "s3Lamp"],
+  "s3-door-out": ["s3DoorMid", "s3DoorTop", "s3Hook", "s3WangHang", "s3FarStudyWin", "s3ChenHead"], "s3-bed-to-door": ["s3DoorMid", "s3DoorTop", "s3Whisk"], "s3-door-paper": ["s3DoorMid", "s3DoorTop", "s3Whisk"],
+  "s3-bed-two": ["s3WangFace", "s3ChenHead"], "s3-bed-close": ["s3ChenHead"], "s3-screen": ["s3Screen", "s3ScreenTop"], "s3-bed-med": ["s3ChenHead", "s3WangChest"],
   "s3-fight": ["s3OldWomanHead", "s3TaoistHead", "s3Window"], "s3-wrist": ["s3OldWomanWrist"], "s3-gourd": ["s3GourdHands"], "s3-skin-roll": ["s3SkinRoll"], "s3-brush-floor": ["s3BrushFloor"],
-  "s3-chen-below": ["s3ChenFace40"], "s3-bed-dawn": ["s3WangFace"], "s3-dressing-back": ["s3ChenBack", "s3Mirror", "s3Candle3", "s3WangFace"], "s3-wang-face": ["s3WangFace"], "s3-mirror": ["s3Mirror"], "s3-chen-turn": ["s3ChenDresserFace", "s3Candle3"],
+  "s3-chen-below": ["s3ChenFace40"], "s3-bed-dawn": ["s3WangFace"], "s3-dressing-back": ["s3ChenBack", "s3Mirror", "s3Candle3", "s3WangSit"], "s3-wang-face": ["s3WangSit"], "s3-mirror": ["s3Mirror"], "s3-chen-turn": ["s3ChenDresserFace", "s3Candle3"],
 };
 export function anchor(v, name) { const cam = camera(typeof v === "string" ? view(v) : v), q = cam.project(ANCHORS[name]); return { x: Math.round(q.x), y: Math.round(q.y), s: +q.s.toFixed(2) }; }
 const onFrame = (q) => q.x >= 0 && q.x <= 1080 && q.y >= 0 && q.y <= 1920;
@@ -249,7 +250,7 @@ export function viewTable(names = Object.keys(VIEWS)) {
   return names.map((nm) => {
     const v = view(nm), cam = camera(v), cells = [], shots = [...new Set([...Object.entries(VIEW_OF).filter(([, n]) => n === nm).map(([k]) => +k), ...(EXTRA_SHOTS[nm] || [])])].sort((a, b) => a - b);
     for (const k of VIEW_ANCHORS[nm] || []) { const P = ANCHORS[k]; const q = cam.project(P); cells.push([k, Math.round(q.x), Math.round(q.y), +q.s.toFixed(1), cam.depth(P) > 20 && onFrame(q)]); }
-    const m = moonAt(cam, MOON.el0);
+    const m = moonAt(cam, MOON.el0, v.set === "S3" ? MOON.azS3 : MOON.az);
     return { view: nm, set: v.set, shots, note: v.note, C: v.C, yaw: v.yaw, pitch: v.pitch, F: v.F, cy: v.cy, anchors: cells, inFrame: cells.every((c) => c[4]), moon: m.visible ? { x: Math.round(m.x), y: Math.round(m.y), R: Math.round(m.R) } : null,
       line: `${nm.padEnd(18)} shots ${shots.join(",")} C[${v.C.map((c) => Math.round(c))}] yaw ${v.yaw} pit ${v.pitch} F ${v.F} cy ${v.cy} | ` + cells.map((c) => `${c[0]} ${c[1]},${c[2]} k${c[3]}${c[4] ? "" : " OFF"}`).join(" | ") + (m.visible ? ` | moon ${Math.round(m.x)},${Math.round(m.y)} R${Math.round(m.R)}` : "") };
   });
