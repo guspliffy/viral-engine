@@ -40,8 +40,8 @@ let LT = null;
 const light = (x) => (LT ??= PW.light(x.T, { fall: 0.5, blackIn: 0.4, blow: 3.80 }));
 const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotDawn(n)); return PK.SHOT_TH[n]; };
 const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.round(t * 30));
-// a floor line LOCKED to the world: its start is the world point the thing stands on, so a camera creep / push / shake moves the line with the floor (a foot or a prop on it only "slides" when it really moves over the floor)
-const worldFloor = (id, cam, w) => { const a = cam.project(w), b = cam.project([w[0] + 100, w[1], w[2]]); logSurface({ id, a: [a.x, a.y], b: [b.x, b.y] }); };
+// a floor line LOCKED to the world: horizontal on screen, its start is the world point the thing stands on, so a camera creep / push / shake moves the line with the floor (a foot or a prop on it only "slides" when it really moves over the floor)
+const worldFloor = (id, cam, w) => { const a = cam.project(w); logSurface({ id, a: [a.x, a.y], b: [a.x + 1000, a.y] }); };
 const lampPx = (cam) => { const q = cam.project(PW.ANCHORS.s3Lamp); return [q.x, q.y]; };
 const room = (x, t, v, th, o = {}) => PB.bedroom(v, t, { lamp: PW.lampLevel(light(x).level("lamp", t), t), door: 1, th, faces: faceBoxes(), ...o });
 
@@ -83,7 +83,7 @@ function draw28(t, x) {
   let figSvg, lit;
   if (t < T_FOURS) { figSvg = slide(); lit = () => slide(); }
   else {
-    const s = PS.allFours(her, t - T_FOURS, { dir, yaw: -90, drop: E28.drop ?? 30, steps: 0, lungeAt: Infinity });
+    const s = PS.allFours(her, t - T_FOURS, { dir, yaw: -90, drop: E28.drop ?? 36, steps: 0, lungeAt: Infinity });
     const pile = skinCloth(crone, "pile", 1, { at: { x: pileX, y: cAt.y, k: kC }, lining: girl, dir: -dir });
     const fAt = { x: dX, y: cAt.y, k: kC, yaw: s.yaw, on: "floor" }, f = () => PS.draw(her, s.pose, fAt, s.st);
     figSvg = pile + f(); lit = () => pile + f();
@@ -126,7 +126,7 @@ function draw29(t, x) {
   // FIX PASS 11 Dec (Sol 28): the camera is IN on the paper (the paper fills the frame, 856 px tall), the silhouettes are BIG (the Taoist ~1050 px, her lunge ~ 750 px long), the burst + smoke roll along the floor strip in front of the screen
   const v = PW.view("s3-screen", { F: (E29.F ?? 2250) * lerp(1, 1.04, ease(u / dur)) }), cam = PW.camera(v);
   const lv = PW.lampLevel(light(x).level("lamp", t), t);
-  const dem = PS.allFours(her, t - 62.10 + 2.0, FOURS29), tt = At2.strike({ up: 0.4, wait: 0 }), tS = play(t - 62.10, tt);
+  const dem = PS.allFours(her, t - 62.10 + 2.0, FOURS29), tt = At2.strike({ up: 1.2, wait: 0 }), tS = play(t - 61.30, tt);   // the same blow at 62.50-62.70; the wind-up starts 0.8 s before the cut so the arm is already rising at 62.10 (armcheck: no 0.4 s wind-up)
   const paper = (ctx) => {
     if (t >= T_BURST) return "";                                               // at 62.60 her silhouette leaves the paper
     const k = ctx.k * HH * (E29.sk ?? 0.95), by = ctx.proj(0, E29.dh ?? 45)[1], bx = (du) => ctx.proj(-400 + du, 0)[0];
@@ -148,7 +148,7 @@ function draw29(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 30
 // the gourd's neck + cork in the prop's own frame (cm, from the grip): the cork centre (14 c, -18.7 - 24 c), the neck top (0, -17.5); the jump tilts / lifts the whole prop
 function gourdPoint(h, kcm, lx, ly, jump) {
-  const jp = clamp(jump), tilt = 9 * Math.sin(jp * Math.PI * 2) * D2R, dy = -8 * Math.sin(jp * Math.PI);
+  const jp = clamp(jump), tilt = 9 * Math.sin(jp * Math.PI * 2) * D2R, dy = -6.5 * Math.sin(jp * Math.PI);
   const ax = lx * Math.cos(tilt) - ly * Math.sin(tilt), ay = lx * Math.sin(tilt) + ly * Math.cos(tilt) + dy, r = h.rot * D2R;
   return [h.x + (ax * Math.cos(r) - ay * Math.sin(r)) * kcm, h.y + (ax * Math.sin(r) + ay * Math.cos(r)) * kcm];
 }
@@ -185,7 +185,7 @@ function draw30(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 31
 let BEATS31 = null;
-const beats31 = (x) => (BEATS31 ??= [{ t0: x.t0, t1: x.t0 + 1.0, view: "s3-skin-roll", shot: 31 }, { t0: x.t0 + 1.0, t1: x.t1, view: "s3-skin-roll", to: "s3-brush-floor", shot: 31 }]);
+const beats31 = (x) => (BEATS31 ??= [{ t0: x.t0, t1: x.t0 + 0.25, view: "s3-skin-roll", shot: 31 }, { t0: x.t0 + 0.25, t1: x.t0 + 1.5, view: "s3-skin-roll", to: "s3-brush-floor", shot: 31 }, { t0: x.t0 + 1.5, t1: x.t1, view: "s3-brush-floor", shot: 31 }]);
 function draw31(t, x) {
   const th = mood(31), u = t - x.t0;
   const v = PW.viewAt(t, beats31(x)), cam = PW.camera(v);
