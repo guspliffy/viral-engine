@@ -15,6 +15,19 @@
 // Plan: cm, origin = the room's inner NW corner (x east 0-480, y south 0-400, h up). Stairs x 106-310 along y 0-80 (rise 23.6, going 20), cupboard door x 250-298 at y 83.
 // people spots: plan points where the video stood people (Tom on stair 5 (218,40,118), Tom at (248,165), Granny (208,218), stool (330,150), her chair stool (440,295),
 //   Tom on the bed edge (395,330)) projected through the view's own camera (shot override of the first shot); only spots with the head (163 cm up) in the frame are kept.
+// ---- JERSEY DEVIL ADDITIONS (K4, 11 Dec 2026): rawhead-room grows 11 views (same plan, same camera model), a storm window, a shutter with slat light, an insert hook, cam().
+//   New views (s.views[v].people = [[x, y, k]] feet px + head height k of the staging marks; s.views[v].marks = [{ who, plan: [x, y, h] }]; the camera + TARGET numbers are above JD_VIEWS below):
+//     JD-BED (shot 1) JD-MOTHER (2, 9) JD-BUNDLE (3, 4) JD-HEARTH (5, 11, 22-24) JD-FLOOR (6) JD-DOOR (8, 16-21) JD-DOOR-REV (20, 21) JD-GAP (19) JD-WINDOW (12-14) JD-ROOM (10, 15, 25-28) JD-LAP (29)
+//     JD-BED C (335,120,105) yaw 92 pitch 9 F 880 push 880-940, chair OFF; JD-MOTHER (350,290,85) 36/12/1400; JD-BUNDLE (315,205,45) 90/-12/1000; JD-HEARTH (300,135,45) 22/-8/1100;
+//     JD-FLOOR (295,230,80) 80/38/1000; JD-DOOR (240,230,110) 133/-8/950; JD-DOOR-REV (100,340,100) -25/0/900; JD-GAP (80,330,8) 90/0/1200; JD-WINDOW (320,265,100) 118/0/1150;
+//     JD-ROOM (12,50,165) 48/14/850; JD-LAP (280,310,75) -22/10/1300 push 1300-1380. (pitch + looks DOWN; yaw 0 east, 90 south.)
+//   draw(view, t, o) on a JD view, or on an old view when any of storm / flash / shutter / slat / insert is passed, uses the storm pipeline (drawStorm): the room, rug, slat bands on the floor, the storm window
+//     (parts/storm.mjs glass), the shutter leaf, furniture, bed, slat bands on the bed, fire pool, cold window pool, flash wash, cold sky fill, o.insert, grade + vignette + grain. Old views without those options draw as before (drawRoom, untouched).
+//   New options (JD default): storm 1 (rain + sway, 0 = still), flash 0 (0..1: white-violet lightning, a 3-frame .5 / 1 / .5 is the board's call), shutter 0 (0 open leaf drawn, 1 shut; undefined on an old view = no leaf),
+//     slat 0 (0..1 cold slat bands, only seen with the shutter shut), fire .45 (flame level, 0 = cold), threat .45, T (film seconds for flicker / rain; default t), body 0, rock 0, chair (1; JD-BED 0), seed 1,
+//     insert: (cam, T) => svg, drawn AFTER the room + furniture + bed + lights and BEFORE LK.grade / vignette / grain (hearth states, door parts and props go through the grade).
+//   s.cam(view, p = 0, over = {}) -> the view's camera { project([x,y,h]) -> {x,y,s,z}, poly, depth, C, F }: JD views, and the old views with their first shot's override: place parts and people in plan cm.
+//   Storm window: parts/storm.mjs repaints the opening (60 x 55 cm, 4 panes) as storm sky, 3 pines, rain, a bolt; the old splayed reveal is covered. The proof board is storyboards/series/legend/jersey-devil/proof/room-views.mjs.
 import * as RS from "../../../legend-rawhead-sets.mjs";
 import * as RF from "../../../legend-rawhead-furniture.mjs";
 import * as RF2 from "../../../legend-rawhead-furniture2.mjs";
@@ -74,6 +87,19 @@ function drawRoom(view, t = 0, o = {}) {
 // ============================== JERSEY DEVIL VIEWS (K4, 11 Dec 2026): the same room, 11 new views, a storm window ==============================
 // JD_VIEWS = { name: { C, yaw, pitch, F, cx, cy, push, drift, what, marks: [[who, x, y, h0]] } } on the SAME plan and camera model as RS.VIEWS (RS.cam takes the view object).
 // Each view's TARGET (1080 x 1920 px, numbers measured on the proof board room-views.mjs, fire low / shutter open) is in its comment. The old 12 views and drawRoom are untouched.
+// TARGETS (1080 x 1920 px at p = 0; measured with s.cam(view).project on the plan marks; the camera numbers below are the director's starting points, moved only as far as these needed):
+//   JD-BED     girl feet (565,1073) k 92 (kneeling on the W end), Mother's head (89,1042) at the pillow, window centre (873,766) x 779-967 with rain, the S wall free for the shadow x 0-760 y 130-1000,
+//              hearth = the hob at the left edge (the fire pool lights the left wall; the fire itself is east of the frame). The chair is OFF (it stood in front of the bed).
+//   JD-MOTHER  her head at the pillow (501,1110), k 275; the corner walls above her (y 0-900) free for the shadow's head and wings.
+//   JD-BUNDLE  girl (505,1236) k 176, the bundle near (505,900); the S wall above y 0-780 free (wings); the window sliver at the right edge (999,792).
+//   JD-HEARTH  fire base (578,1280); he lands (586,1423) k 173; breast stones + the flue up to y 0; the chair's rocker at the right edge.
+//   JD-FLOOR   the blanket mark (282,1228) k 264 on the rug / boards, the bed's side top-left y 0-700.
+//   JD-DOOR    horseshoe nail (544,807), the door column x ~300-800 below it, the open shutter at the left edge, the girl on the stool (631,1512) k 134.
+//   JD-DOOR-REV  hearth fire (608,1149), Mother at the hearth (702,1220) k 66 (bucket), girl in front (381,1709) k 191, the stair wall left.
+//   JD-GAP     door bottom on the horizon y ~ 960-1100, the two hooves (540,1173) at floor level.
+//   JD-WINDOW  window centre (712,808), his face on two panes (637,897) k 160; the shutter at the right edge. Mother is NOT in this frame (bed W end is 36 deg left at this F): see the report.
+//   JD-ROOM    bed (330,1010), hearth fire (96,1039) at the left edge, door (1074,697) at the right edge, window (710,843), Mother (317,1118) k 55, girl (242,1104) k 53, he (104,1077) k 49.
+//   JD-LAP     Mother on the rug (784,1550) k 274, hearth fire (351,1075) at the left, the bed top right.
 const JV = (C, yaw, pitch, F, o = {}) => ({ C, yaw, pitch, F, cx: 540, cy: 960, push: null, drift: null, crack: 0.1, ...o });
 export const JD_VIEWS = {
   "JD-BED": JV([335, 120, 105], 92, 9, 880, { push: [880, 940], chair: 0, what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 320, 355, 36], ["mother", 451, 359, 36]] }),
