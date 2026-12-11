@@ -18,3 +18,7 @@
 
 ## p2a DONE with BLOCKED shot 20 reach (~4.6 hh): director = STEP_20 true; door tip x 7640; S21 grandma arm off the girl's face; resumed.
 - check pass: 18 girl CROSS (back view), dad HAND_EDGE, FOOT_UP x3 stock kneel; 21 FOOT_UP.
+
+## p1d DONE with BLOCKED 15B (palms ~5 hh from his hands): director = she glides close on the cut (Departure 21: root 80 cm from his feet toward riseAt, tuned so handles <= 2.2 hh; reframe F-BANK <= 1.15x); resumed.
+- check pass: joro palms ARM_RATIO 2.52 / HAND_SIZE 0.39 (14, 15: lib creature -> Fable), NECK_POP at rise 14 / cut 15A-15B / sink 17, HAND_EDGE 17.
+- notes: riseAt y 1788 (moved by the falls fix); joroLegTip at u 0.50 starts before her head is under (u 0.77): leg rises early -> check on sheet; pole foreshortened 1.3 px/cm.

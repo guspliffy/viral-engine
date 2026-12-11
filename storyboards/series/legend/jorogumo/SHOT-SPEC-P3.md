@@ -178,3 +178,5 @@ CHECK: strip 89.5 / 89.8 / 90.1 / 90.5 / 91.0 / 91.5 / 92.0 / 92.5 / 92.74: face
 20. Shots 5, 6, 8A, 8C (director, measured after the falls fix): F-LOW / F-STUMP put the pair at k 300-550 or off frame. 5 + 8A use a slice
     camera F-GRAB = look([-140,-60,135],[30,-700,50],1050,[600,860]) {wl 1300, th .45} (father k 119, girl k ~107, stump x 202, gap in frame);
     6 = reframe(F-GRAB, 1.2, father plan point, (660,1150)) (k ~142, stump x ~78); 8B as written; 8C = reframe(F-ANKLE, 0.40, ankle, (560,1250)) (k 133).
+21. Shot 15B (director): F-BANK puts her palms ~5 hh from his hands: she has glided close on the cut 15A -> 15B (root on the line fatherBank ->
+    riseAt, ~80 cm from his feet, handles <= 2.2 hh from his shoulders); F-BANK reframed <= 1.15x on his chest if her face shows.
