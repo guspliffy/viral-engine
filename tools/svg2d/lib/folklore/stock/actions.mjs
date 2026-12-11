@@ -343,6 +343,29 @@ export function actor(person, o = {}) {
     return { pose: p, Y: Yr, x: 0 };
   } }]);
 
+  // earCup (K3, 11 Dec 2026, El Silbon): one hand cupped behind the ear, palm forward, fingers up. Same path as hideFace (hand to the chest, then the
+  // fold layout rises) but the wrist goes to the jaw corner BEHIND the ear (head-local: 0.2 behind the ear, o.wristY below the head centre) instead of
+  // over the eyes. Head rolls 8 deg toward the hand, torso leans 4 deg forward, expr calm; in 0.9 s, hold, out 0.9 s. o.side "near" (the ear we
+  // see, default) | "far"; o.yaw (deg, default the rest yaw): front / 3/4 / profile (a step bridges there); o.roll 1 (head roll weight).
+  A.earCup = (dur = 3.6, o = {}) => {
+    const Yt = o.yaw ?? Yr, hd0 = person.def.heads?.[person.id.head] ?? { w: 0.9, chin: 0.8 }, hs = hd0.w, chinY = hd0.chin / (1.05 + hd0.chin), sY = Math.sin(Yt * D2R), asY = Math.abs(sY), fF = asY < 0.02 ? 1 : Math.sign(sY);
+    const S = (o.side ?? "near") === "far" ? far : near, side = sdOf(S) * (Math.cos(Yt * D2R) >= 0 ? 1 : -1);
+    const earSide = (o.side ?? "near") === "far" ? fF : -fF, earX = earSide * (hs / 2) * (asY >= 0.85 ? 1 - 0.72 * asY : 1), tx = earX + earSide * (o.behind ?? 0.35);
+    const dx = (tx - 0.3 * sY * hs - side * 0.2 * (1 - 0.55 * asY)) * side, IN = 0.9;
+    const E = (t) => {
+      const p = restPose(t), up = ramp(t, 0.05, dur - 0.05, IN * 0.45), T = torso(p, P), sh = S === "L" ? T.sL : T.sR;
+      const mixW = ease((t - 0.2) / 0.3) * (1 - ease((t - (dur - 0.5)) / 0.3)), fold = ease((t - 0.35) / 0.55) * (1 - ease((t - (dur - 0.9)) / 0.55));
+      const at = add(sh, [-side * 0.25, -0.75, 0.45]);
+      p.hands[S] = layer(p.hands[S], { at, elbow: flatPole(sh, at, side) }, up);
+      if (mixW > 0) p.fold = { [S]: { dx: o.dx ?? dx, dy: 0.75 * (1 - fold) + (o.wristY ?? 0.3) - chinY, w: mixW } };
+      p.head = { ...p.head, tilt: (p.head.tilt ?? 0) + 8 * side * fold * (o.roll ?? 1) };
+      p.pitch = (p.pitch ?? 0) + 4 * fold; p.expr = "calm";
+      return { pose: p, Y: Yt, x: 0 };
+    };
+    if (Yt === Yr) return seq("earCup", [{ dur, f: E }]);
+    return seq("earCup", [brSeg(0.45, (t) => rest(t), E(0)), { dur, f: E }, brSeg(0.45, E(dur), (t) => rest(t + 2))]);
+  };
+
   // identity-swap / lineup: stand at 3/4 with blinks every ~1.1 s
   A.idle = (dur = 3, bl = [0.6, 1.7, 2.7]) => seq("stand", [{ dur, f: (t) => ({ pose: { ...upright(stand(t, { contra, blinks: bl }, P), P), expr: "calm", cloth: {} }, Y: Yr, x: 0 }) }]);
   return A;
