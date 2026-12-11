@@ -1,0 +1,31 @@
+## T4 thread (done)
+- legend-joro-thread.mjs; proof/shared-thread.mjs limbgate PASS (1 intended FOOT_UP stock kneel yaw 90 override), headcheck 2 HEAD_TILT on stock kneel (intended: stock pose). Sheets thread-modes/seq/ankle.jpg.
+- LEARNED: leg log (hip/knee/ankle/heel/toe px) filled by person.fig.solve alone; child shin r 0.27*legW*k sits on the ankle; loops = back arcs, limb, front arcs; loopHead(from, around) = where taut/slack lines end so loops start with no jump; creep into drag = hand over to "tighten" with sag 0. segmentOf(limbs, name) takes limbsOf() output. Stock walk(7) step-turn pop ~4.4 s.
+## H2 home (done)
+- legend-joro-home.mjs; parity kuchisake same; joroHome("H-DOOR") byte-identical to KH.home. Sheet home-views.jpg. H-UP cord to ceilingFace 4.7 hh.
+- Views: H-UP girlFace (540,1880,k331), bulb (540,1423), ceilingFace (540,429) | H-HIGH father (668,852), grandma (412,1089), lampPool (629,859) | H-TABLE father (155,1268), grandma (925,1268), girl (540,1421) | H-FUTONS F (286,1237) K (540,1237) G (794,1237), k ~50 | H-CORNER girl (499,974), father (611,1052), corner (482,947) | H-FATHER wallSit (612,1255) | H-GENKAN sandal (189,1064), gap (887,950).
+- LEARNED: KH ids differ per call (pendant sprite cut by id-agnostic regex); low genkan view needs camera h >= 105. quilts "none" = no futon; wedge draws into S.mid; swing leaves the floor pool in place.
+## P3 props (done)
+- legend-joro-props.mjs; shelf joro-sandal/axe/pole; shared-sandal limbgate 0; axe-hold PASS (2 intended stock strike blow pops); headcheck 2 HEAD_TILT intended (stock kneel/strike). OPEN: kneeling rear-foot sandal behind skirt not judged; no pale-hand proof. Strike grip [0,-10], rot0 0.
+- LEARNED: footPoints(person,pose,at,side) mimics drawStock's solve (R.P foot points [x,y,z hh]); stock child has shoes: barefoot needs blusa + llano-like palette (shoe = skin); edge-on soles need wall quads; reachTo two hands: chain states, targets < 0.97*(ua+fa) or the elbow flips; prop clip ids hashed.
+## F2 spider parts (done)
+- cast/jorogumo-legs.mjs: joroLeg, joroLegFK, joroCeiling, joroShadow, joroProfileBody, joroLegTip, JORO_LEGS. limbgate PASS all four boards (intended NO_ARMS, LEG_POP in timed unfolds); headcheck 0; legcheck 0 KNEE_BACK/LEG_RATIO.
+- Rest tip dirs 35/64/92/120 (rear legs crossed the abdomen with DESIGN's). Shadow knees .11/.08 hh.
+- SPEC NOTES: shot 28 at k 130 shows only femurs + knee 1: whole spider needs k <= 62; face y >= 700 (y 575 cuts the abdomen top). Cord rule: face centre >= 1.65 hh from cordX else C.shift. Shot 1: body = JL.joroProfileBody(t, {x, y, k}), place with at; lamp ignored on cliff. Shot 17: at [x, y]; under k 60 the leg is tiny.
+- LEARNED: a drawn figure becomes a shadow body through one feColorMatrix filter.
+## W1 falls (done)
+- legend-joro-look.mjs, legend-joro-falls.mjs, bank jorogumo-falls (10 views). Motion PASS but F-ANKLE .12 / F-BANK .04 weak. Layer order back, veil (curtain/foam/spray/mist; the woman goes BEFORE veil), mid, front, light. No F-SINK (use F-RISE). Woman at riseAt k 45 (key scale needs riseAt 2.5 m closer).
+- OPEN (builder): F-GAP strands flat; F-LOW / F-FACE rock bare; near water at F-ANKLE plain; F-WIDE patches blobby.
+- Views: F-FRAME0 girlHead 145,1529 ankle 515,1706 stump 112,1208 | F-ANKLE ankle 559,1009 k331 | F-FACE girlHead 520,950 k255 | F-EDGE stump 699,1030 | F-LOW ankle 946,1367 | F-GAP gap 540,821 k89 | F-STUMP stump 612,1016 | F-WIDE riseAt 503,1076 | F-RISE father 300,1849 k118, riseAt 670,1150 | F-BANK stump 488,1203.
+- LEARNED: Read caches by path (new preview name each time); look() with a screen px gives cameras fast, unproject() solves key-fixed spots; cameras near the shelf end up inside it; never smoothPath a near-clipped polygon.
+## H1 spec (done)
+- timing.json END 93.45 1x = 86.53 s posted; SLICES.md + SHOT-SPEC-P1..P3 + 10 slice briefs S-p1a..S-p3c + B0 + M1. 19 departures (SHOT-SPEC-P3 154-177). Director accepts D1-D5 defaults (38 = I13 mirrored; thread plants 20-21 and 23-27; 31 thread to NE ceiling corner; H2 views by name; M1 generates missing sounds).
+- LEARNED: JP.prop takes k in px per cm; joroRise returns .bulge; no stock "shout" expr; embrace only listed yaws.
+## K1 people + embrace (done)
+- presets girl-redskirt/girl-palenight/man-woodcutter, tenugui, stock/embrace.mjs; parity pass; joro-people gates pass; embrace limbgate PASS, contactcheck 0, facecheck 834 FACE_CROSS (arms passing the other head in the hug: not triaged).
+- OPEN: 10 one-frame elbow pops 60-93 px (headUp, stroke end, walk stand-up); walk dense at k 40. Her hands on his SHOULDERS (not back). New child face `plain`, man hair `short`.
+- LEARNED: flatArm lays arms flat in the picture plane; a hand within 0.4 hh of its shoulder on screen flips the elbow; hands need a palm offset 0.46 hh from the wrist target; far/near arm order switches below |sin yaw| .3 (back views need torso repaint); contactcheck pairs feet by log index (mute logs of a second drawing).
+## K2 lying moves (done)
+- stock/lie.mjs lieSide/futonLie/dragFeetFirst; gates pass (intended triaged); parity same. Sheets lie-moves*.jpg.
+- OPEN: prone legs straight (knees bend forward only); wallSit/axe/doze only in side + above34 views; caller picks sink/slide x; no hair/hem lag in the drag; feet plain; quilt end slightly pointed. Girl in proof = stand-in.
+- LEARNED: lying = at.rot rolling the figure about the pelvis (rot = h-90 for heading h); legPoles is an offset from the hip, z<0.3 clamped (prone legs straight); layout solves through a quiet wrapper or the gates see internal pops; girl slit/fakeSleep/shout lids need colour keys browC + brow:"none"; a head tilt needs dy compensation or HEAD_TILT.
