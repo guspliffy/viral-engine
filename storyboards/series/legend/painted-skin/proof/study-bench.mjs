@@ -11,7 +11,7 @@ import * as PS from "../../../../../tools/svg2d/lib/legend-pskin-study.mjs";
 import { resetIds as stockReset } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const OUT = arg("--out", "/mnt/project-files/videos/folklore-legend/painted-skin/sheets/set-study.jpg"), TILE = +arg("--tile", 168), T2 = +arg("--t2", 1.6), FULL = arg("--full", null), PEOPLE = process.argv.includes("--people");
+const OUT = arg("--out", "/mnt/project-files/videos/folklore-legend/painted-skin/sheets/set-study.jpg"), TILE = +arg("--tile", 166), T2 = +arg("--t2", 1.6), FULL = arg("--full", null), PEOPLE = process.argv.includes("--people");
 const VIEWS = (arg("--views", null) || Object.keys(PW.VIEWS).filter((k) => PW.VIEWS[k].set === "S1").join(",")).split(",");
 const TW = TILE, TH = Math.round(TILE * 1920 / 1080);
 const shotOf = (v) => PW.VIEWS[v].shots[0];
@@ -38,7 +38,7 @@ for (const view of VIEWS) {
   let a, b;
   try { a = frame(view, 0); b = frame(view, T2); } catch (e) { fails.push(`${view}: throws ${e.stack.split("\n").slice(0, 3).join(" | ")}`); continue; }
   const h = PS.hole(view); console.log(`${view.padEnd(18)} shot ${shotOf(view)} svg ${(a.length / 1024).toFixed(0)} KB  flame t0/t${T2} ${a === b ? "SAME" : "differs"}  hole c ${h.c} r ${h.rx}x${h.ry} s ${h.s}${h.ok ? "" : " (not drawn)"}`);
-  if (FULL === view) { await page.setViewportSize({ width: 540, height: 960 }); await page.setContent(`<body style="margin:0">${a.replace(`width="${TW}" height="${TH}"`, 'width="540" height="960"')}</body>`); await page.screenshot({ path: OUT.replace(/\.jpg$/, "") + `-full-${view}.png` }); await page.setViewportSize({ width: TW, height: TH }); }
+  if (FULL && (FULL === "all" || FULL.split(",").includes(view))) { await page.setViewportSize({ width: 540, height: 960 }); await page.setContent(`<body style="margin:0">${a.replace(`width="${TW}" height="${TH}"`, 'width="540" height="960"')}</body>`); await page.screenshot({ path: OUT.replace(/\.jpg$/, "") + `-full-${view}.png` }); await page.setViewportSize({ width: TW, height: TH }); }
   for (const [s, t] of [[a, 0], [b, T2]]) { await page.setContent(`<body style="margin:0;background:#f0f">${s}</body>`); tiles.push({ view, t, png: await page.screenshot({ type: "jpeg", quality: 88 }) }); }
 }
 await browser.close();

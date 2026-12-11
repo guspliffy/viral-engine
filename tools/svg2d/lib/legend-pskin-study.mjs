@@ -55,11 +55,12 @@ function ctxOf(view, t, o) {
   const md = PW.moonDir(PW.MOON.el0, PW.MOON.az);
   K.shade = (key, P, nrm, inside) => {       // colour of a surface point with normal nrm: M[key] lit .. M[key + "L"] dark, quantised into 6 hand-cut steps
     let f;
-    if (inside) { const d = [CANDLE[0] - P[0], CANDLE[1] - P[1], CANDLE[2] - P[2]], r = Math.hypot(...d) || 1, lam = clamp((d[0] * nrm[0] + d[1] * nrm[1] + d[2] * nrm[2]) / r * 0.5 + 0.5), att = clamp(1 - (r - 40) / 420);
-      f = clamp(0.1 + K.candle * att * (0.25 + 0.75 * lam) * 0.95); }
+    if (inside) { const d = [CANDLE[0] - P[0], CANDLE[1] - P[1], CANDLE[2] - P[2]], r = Math.hypot(...d) || 1, lam = clamp((d[0] * nrm[0] + d[1] * nrm[1] + d[2] * nrm[2]) / r * 0.5 + 0.5), att = clamp(1 - (r - 40) / 520);
+      f = clamp(0.1 + K.candle * att * (0.3 + 0.7 * lam) * 0.85); }
     else f = clamp(0.5 + 0.5 * (md[0] * nrm[0] + md[1] * nrm[1] + md[2] * nrm[2])) * 0.7 + 0.3;
     f = Math.round(f * 6) / 6;
-    return mix(M[key + "L"], M[key], f);
+    const c = mix(M[key + "L"], M[key], f);
+    return inside ? mix(c, E.candlePool, 0.62 * f * f * K.candle) : c;
   };
   return K;
 }
@@ -98,8 +99,8 @@ function lathe(K, cx, cy, h0, H, prof, key, inside, o = {}) {
   return out.join("") + sil.join("");
 }
 // a flat hand-cut blob on a plane of 3D points: tone patch
-const blob3 = (K, c, rx, ry, plane, col, a, seed, N = 12) => K.flat(Array.from({ length: N }, (_, i) => { const an = (i / N) * 6.2832, rr = 1 + jit(seed + i, 0.2), u = Math.cos(an) * rx * rr, w = Math.sin(an) * ry * rr;
-  return plane === "floor" ? [c[0] + u, c[1] + w, c[2]] : plane === "wallY" ? [c[0] + u, c[1], c[2] + w] : [c[0], c[1] + u, c[2] + w]; }), col, `opacity="${a}"`);
+const blob3 = (K, c, rx, ry, plane, col, a, seed, N = 12, scr = false) => K.flat(Array.from({ length: N }, (_, i) => { const an = (i / N) * 6.2832, rr = 1 + jit(seed + i, scr ? 0.05 : 0.2), u = Math.cos(an) * rx * rr, w = Math.sin(an) * ry * rr;
+  return plane === "floor" ? [c[0] + u, c[1] + w, c[2]] : plane === "wallY" ? [c[0] + u, c[1], c[2] + w] : [c[0], c[1] + u, c[2] + w]; }), col, `opacity="${a}"${scr ? ' style="mix-blend-mode:screen"' : ""}`);
 
 // ---------------------------------------------------------------- sky + moon
 function sky(K) {
@@ -116,7 +117,7 @@ function sky(K) {
 // ---------------------------------------------------------------- the hole (shared by the wall layer and hole())
 function holePts3() {
   const [hx, , hh] = S1.HOLE.c, rx = S1.HOLE.w / 2, ry = S1.HOLE.h / 2, out = [];
-  for (let i = 0; i < HOLE_N; i++) { const a = (i / HOLE_N) * 2 * Math.PI, r = 1 + 0.07 * Math.sin(2 * a + 0.7) + 0.05 * Math.sin(3 * a + 2) + (i % 2 ? 0.11 + 0.07 * hash(i * 3 + 1) : -0.04 * hash(i * 3 + 2));
+  for (let i = 0; i < HOLE_N; i++) { const a = (i / HOLE_N) * 2 * Math.PI, r = 1 + 0.07 * Math.sin(2 * a + 0.7) + 0.05 * Math.sin(3 * a + 2) + 0.17 * (hash(i * 3 + 1) - 0.45) + (i % 7 === 3 ? 0.14 : 0) + (i % 2 ? 0.04 : -0.03);
     out.push([hx + rx * r * Math.cos(a), 0, hh + ry * r * Math.sin(a)]); }
   return out;
 }
@@ -180,18 +181,29 @@ function studyWall(K) {
   const q = (pts, key) => K.flat(pts, fill(key, [0, 0, 150], nrm));
   // plinth + plaster infill
   s += K.flat([[W0, 0, 0], [W1, 0, 0], [W1, 0, 15], [W0, 0, 15]], inside ? fill("floor", [0, 0, 8], nrm) : M.tile);
-  s += q([[W0, 0, 15], [W1, 0, 15], [W1, 0, 280], [W0, 0, 280]], wallK);
+  { const o1 = K.cam.poly([[W0, 0, 15], [W1, 0, 15], [W1, 0, 280], [W0, 0, 280]]), o2 = K.cam.poly([[WIN.x0, 0, WIN.h0], [WIN.x1, 0, WIN.h0], [WIN.x1, 0, WIN.h1], [WIN.x0, 0, WIN.h1]]);
+    if (o1.length > 2) s += `<path fill-rule="evenodd" d="${D(o1)} ${o2.length > 2 ? D(o2) : ""}" fill="${fill(wallK, [0, 0, 150], nrm)}"/>`; }
   // plaster tone patches + stains (clip to the wall)
   const cid = PK.uid("w"), wq = K.cam.poly([[W0, 0, 15], [W1, 0, 15], [W1, 0, 280], [W0, 0, 280]]);
   if (wq.length > 2) { s += `<clipPath id="${cid}"><path d="${D(wq)}"/></clipPath><g clip-path="url(#${cid})">`;
     for (let i = 0; i < 16; i++) s += blob3(K, [jit(i * 5 + 1, 300), 0, 150 + jit(i * 5 + 2, 120)], 26 + 40 * hash(i * 5 + 3), 18 + 30 * hash(i * 5 + 4), "wallY", i % 3 ? (inside ? M.iwallT : M.plasterT) : (inside ? M.iwallL : M.plasterL), i % 3 ? 0.35 : 0.2, 9 + i);
     for (let i = 0; i < 40; i++) { const x = jit(i * 3 + 1, 310), h = 30 + hash(i * 3 + 2) * 240; s += K.ln([x, 0, h], [x + jit(i, 6), 0, h - 5 - 12 * hash(i * 3)], 1.4, inside ? M.iwallL : M.plasterL, 0.25); }
+    if (!inside) { for (let i = 0; i < 7; i++) s += blob3(K, [jit(i * 11 + 1, 290), 0, 120 + jit(i * 11 + 2, 110)], 30 + 40 * hash(i * 11 + 3), 18 + 22 * hash(i * 11 + 4), "wallY", mix(M.plaster, E.moon, 0.22), 0.3, 70 + i, 16);
+      for (let i = 0; i < 4; i++) s += K.flat([[W0, 0, 268 - i * 9], [W1, 0, 268 - i * 9], [W1, 0, 268 - i * 9 - 9], [W0, 0, 268 - i * 9 - 9]], M.plasterL, `opacity="${0.26 - i * 0.05}"`);    // damp under the lintel
+      for (let i = 0; i < 9; i++) { const x = jit(i * 13 + 5, 300); s += K.flat([[x - 3, 0, 262], [x + 3, 0, 262], [x + 1 + jit(i, 2), 0, 262 - 30 - 60 * hash(i * 13 + 6)], [x - 1, 0, 262 - 30 - 60 * hash(i * 13 + 6)]], M.plasterL, `opacity="0.3"`); }   // rain streaks
+      for (const x of [-48, -8, 36, 62]) { const w0 = 80 - 4 * hash(x + 9); s += K.flat([[x - 2, 0, 85], [x + 2, 0, 85], [x + 1, 0, w0 - 45 - 40 * hash(x)], [x - 1, 0, w0 - 45 - 40 * hash(x)]], M.plasterL, `opacity="0.28"`); }
+      for (const [bx, bh, bw, bhh, sd] of [[-250, 70, 46, 30, 1], [262, 190, 40, 36, 2], [-120, 40, 50, 22, 3]]) {   // plaster flaked off: bare brick courses
+        const pts = Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * 6.2832; return [bx + Math.cos(a) * bw * (0.8 + 0.4 * hash(sd * 17 + k)), 0, bh + Math.sin(a) * bhh * (0.8 + 0.4 * hash(sd * 19 + k))]; }), q = K.cam.poly(pts);
+        if (q.length > 2) { const id = PK.uid("br"); s += `<clipPath id="${id}"><path d="${PK.smoothPath(q)}"/></clipPath><path d="${PK.smoothPath(q)}" fill="${M.tile}" ${edge(INK, 1.4, 0.55)}/><g clip-path="url(#${id})">`;
+          for (let r = 0; r < 14; r++) { const h = bh - bhh + r * 5; s += K.ln([bx - bw * 1.3, 0, h], [bx + bw * 1.3, 0, h], Math.max(1, K.s([bx, 0, h]) * 0.5), M.tileL, 0.8); for (let c = -8; c < 9; c++) s += K.ln([bx + c * 10 + (r % 2) * 5, 0, h], [bx + c * 10 + (r % 2) * 5, 0, h + 5], Math.max(1, K.s([bx, 0, h]) * 0.5), M.tileL, 0.7); }
+          s += `</g>`; } } }
     s += `</g>`; }
+  if (!inside && K.candle > 0) { const c = K.pr([0, 0, 140]); s += PK.lightBlobs(c.x, c.y, [c.s * 150, c.s * 105, c.s * 75], E.candlePool, [0.07 * K.candle, 0.09 * K.candle, 0.1 * K.candle], 61, 0.85); }
   // window: paper (lit from behind by the candle when seen from outside), lattice, hole cut-out
-  const paperBase = inside ? M.paper : mix(M.paper, E.candle, 0.55 * K.candle), glow = inside ? E.moon : mix(E.candle, E.candlePool, 0.4);
+  const paperBase = inside ? mix(M.paper, M.iwall, 0.4) : mix(M.paper, mix(mix(E.candle, E.candlePool, 0.4), M.iwall, 0.2), K.candle), glow = inside ? E.moon : mix(E.candle, E.candlePool, 0.4);
   let win = paperSheet(K, paperBase, glow);
-  if (!inside && K.candle > 0) { const c = K.pr([0, 0, 140]); win += PK.lightBlobs(c.x, c.y, [c.s * 60, c.s * 38], E.candle, [0.16 * K.candle, 0.14 * K.candle], 77, 0.8); }
-  win += lattice(K, M.lattice, Math.max(2, K.s([0, 0, 140]) * 1.8));
+  if (!inside && K.candle > 0) { const c = K.pr([0, 0, 140]); win += PK.lightBlobs(c.x, c.y, [c.s * 62, c.s * 40, c.s * 22], E.candle, [0.14 * K.candle, 0.14 * K.candle, 0.14 * K.candle], 77, 0.8); }
+  win += lattice(K, M.lattice, Math.max(2, K.s([0, 0, 140]) * 1.4));
   // moonlit top edge of the bars (outside) -- a thin pale line under the dark bar
   const hp = holePts3().map((p) => K.cam.project(p));
   const hid = PK.uid("h"), ok = K.cam.depth(S1.HOLE.c) > 20;
@@ -212,9 +224,6 @@ function studyWall(K) {
       const tip = [p[0] + ux * len * k + jit(i, 3), p[1] + uy * len * k + jit(i + 50, 3)], nx = -uy * 2.2, ny = ux * 2.2;
       fib += `<path d="M${n(p[0] + nx)},${n(p[1] + ny)}Q${n((p[0] + tip[0]) / 2 + jit(i + 9, 2))},${n((p[1] + tip[1]) / 2 + jit(i + 19, 2))} ${n(tip[0])},${n(tip[1])}Q${n((p[0] + tip[0]) / 2)},${n((p[1] + tip[1]) / 2)} ${n(p[0] - nx)},${n(p[1] - ny)}Z" fill="${lit}" ${edge(INK, 1, 0.45)}/>`; });
     s += fib;
-    // a broken lattice stub or two poking into the hole
-    const ang = [0.9, 3.9, 5.3].map((a) => ({ x: c.x + Math.cos(a) * (K.s(S1.HOLE.c) * 21.5), y: c.y + Math.sin(a) * (K.s(S1.HOLE.c) * 27.5) }));
-    ang.forEach((p, i) => { const dx = c.x - p.x, dy = c.y - p.y, L = Math.hypot(dx, dy) || 1, len = 12 + 8 * i; s += `<path d="M${n(p.x)},${n(p.y)}L${n(p.x + (dx / L) * len)},${n(p.y + (dy / L) * len)}" stroke="${M.lattice}" stroke-width="${n(K.s(S1.HOLE.c) * 1.5)}" stroke-linecap="butt" opacity="0.95"/>`; });
   }
   // posts, lintel, sill (dark wood)
   for (const x of [-320, -75, 75, 320]) s += box(K, x - 7, x + 7, inside ? -6 : 0, inside ? 0 : 7, 15, 280, post, inside, { ink: INK });
@@ -233,8 +242,6 @@ function roof(K) {
   s += K.flat([[x0, yE, hE], [x1, yE, hE], [x1, yR, hR], [x0, yR, hR]], mix(M.tileL, M.tile, 0.55), edge(INK, 1.2, 0.6));
   for (let i = 1; i < 30; i++) { const x = lerp(x0, x1, i / 30); s += K.ln([x, yE, hE], [x, yR, hR], Math.max(1, K.s([x, yE, hE]) * 0.9), tcol(0.15), 0.8); }
   for (let j = 1; j < 9; j++) { const u = j / 9; s += K.ln([x0, lerp(yE, yR, u), lerp(hE, hR, u)], [x1, lerp(yE, yR, u), lerp(hE, hR, u)], Math.max(1, K.s([0, lerp(yE, yR, u), lerp(hE, hR, u)]) * 1.2), tcol(0.9), 0.35); }
-  // moon-lit tile highlights
-  for (let i = 0; i < 12; i++) s += blob3(K, [jit(i * 5 + 3, 300), lerp(yE, yR, hash(i * 5 + 4) * 0.7), 0], 30, 8, "floor", M.tileT, 0.0, 1).replace("opacity=\"0\"", "opacity=\"0\"");
   // fascia (the eave front), end tiles with a ring
   s += K.flat([[x0, yE, hE - 22], [x1, yE, hE - 22], [x1, yE, hE], [x0, yE, hE]], tcol(0.4), edge());
   for (let i = 0; i <= 46; i++) { const x = lerp(x0, x1, i / 46), c = K.pr([x, yE, hE - 6]), r = c.s * 7.6;
@@ -286,7 +293,7 @@ function ground(K) {
   const Y0 = 0, Y1 = 900, X0 = -420, X1 = 900;
   let s = K.flat([[X0, Y0, 0], [X1, Y0, 0], [X1, Y1, 0], [X0, Y1, 0]], M.earth);
   // the moon-lit stretches + the shadow of the eave along the wall + a worn path to the gate + cracks
-  s += blob3(K, [330, 330, 0], 520, 250, "floor", M.earthLit, 0.42, 11, 16) + blob3(K, [60, 520, 0], 260, 160, "floor", M.earthLit, 0.3, 17, 14) + blob3(K, [600, 150, 0], 220, 90, "floor", M.earthLit, 0.35, 23, 14);
+  s += blob3(K, [330, 330, 0], 520, 250, "floor", M.earthLit, 0.55, 11, 16) + blob3(K, [60, 520, 0], 260, 160, "floor", M.earthLit, 0.3, 17, 14) + blob3(K, [600, 150, 0], 220, 90, "floor", M.earthLit, 0.35, 23, 14);
   s += K.flat([[X0, 0, 0], [X1, 0, 0], [X1, 78, 0], [X0, 78, 0]], E.shadowGround, `opacity="0.28"`);
   s += K.flat([[-60, 40, 0], [620, 40, 0], [620, 130, 0], [-60, 130, 0]], M.earthLit, `opacity="0.16"`);
   for (let i = 0; i < 34; i++) { const x = jit(i * 5 + 1, 460) + 240, y = 30 + hash(i * 5 + 2) * 700, a = jit(i, 0.8);
@@ -297,7 +304,7 @@ function ground(K) {
   return s;
 }
 function farWalls(K) {
-  let s = K.flat([[-420, 900, 0], [900, 900, 0], [900, 900, 250], [-420, 900, 250]], M.plaster, edge(INK, 1, 0.5));
+  let s = K.flat([[-420, 900, 0], [900, 900, 0], [900, 900, 250], [-420, 900, 250]], M.plasterT, edge(INK, 1, 0.5));
   s += box(K, -423, 903, 896, 906, 250, 264, "tile", false);
   s += K.flat([[-420, 900, 264], [-260, 900, 264], [-260, 900, 380], [-420, 900, 380]], M.tileT) + K.flat([[400, 900, 264], [700, 900, 264], [640, 900, 360], [460, 900, 360]], M.tileT);
   return s;
@@ -327,7 +334,7 @@ function room(K) {
   // floor (planks) + mat
   s += K.flat([[X0, Y0, FL], [X1, Y0, FL], [X1, Y1, FL], [X0, Y1, FL]], sh("floor", [0, -150, FL], [0, 0, 1]));
   for (let x = X0 + 40; x < X1; x += 40) s += K.ln([x, Y0, FL], [x, Y1, FL], Math.max(1, K.s([x, -150, FL]) * 0.7), M.floorL, 0.3);
-  s += blob3(K, [52, -105, FL], 200, 150, "floor", E.candlePool, 0.12 * K.candle, 4, 16);
+  s += blob3(K, [52, -105, FL], 220, 160, "floor", E.candlePool, 0.14 * K.candle, 4, 24, true) + blob3(K, [52, -105, FL], 120, 90, "floor", E.candlePool, 0.16 * K.candle, 5, 24, true);
   const mx = ST.mat.c[0], my = ST.mat.c[1], mw = ST.mat.size[0] / 2, md = ST.mat.size[1] / 2;
   s += K.flat([[mx - mw, my - md, FL + 1], [mx + mw, my - md, FL + 1], [mx + mw, my + md, FL + 1], [mx - mw, my + md, FL + 1]], sh("mat", [mx, my, FL], [0, 0, 1]), edge(M.matL, 1.6, 0.7));
   for (let i = 1; i < 28; i++) { const x = mx - mw + (2 * mw * i) / 28; s += K.ln([x, my - md, FL + 1], [x, my + md, FL + 1], Math.max(1, K.s([x, my, FL]) * 1.2), i % 2 ? M.matL : M.matT, 0.35); }
@@ -339,7 +346,7 @@ function room(K) {
   s += wallFace([[X0, Y0, FL], [X0, Y1, FL], [X0, Y1, CE], [X0, Y0, CE]], [1, 0, 0], [X0, -200, 150]);
   s += wallFace([[X1, Y0, FL], [X1, Y1, FL], [X1, Y1, CE], [X1, Y0, CE]], [-1, 0, 0], [X1, -200, 150]);
   for (let i = 0; i < 12; i++) { const x = jit(i * 5 + 1, 300); s += blob3(K, [x, Y0, 60 + hash(i * 5 + 2) * 190], 30 + 40 * hash(i * 5 + 3), 20 + 30 * hash(i * 5 + 4), "wallY", i % 2 ? M.iwallL : M.iwallT, 0.28, 300 + i); }
-  s += blob3(K, [52, Y0, 70], 190, 120, "wallY", E.candlePool, 0.12 * K.candle, 31, 16);
+  s += blob3(K, [52, Y0, 90], 260, 150, "wallY", E.candlePool, 0.12 * K.candle, 31, 24, true) + blob3(K, [52, Y0, 90], 130, 80, "wallY", E.candlePool, 0.14 * K.candle, 32, 24, true);
   // ceiling + beams
   s += K.flat([[X0, Y0, CE], [X1, Y0, CE], [X1, Y1, CE], [X0, Y1, CE]], sh("wood", [0, -200, CE], [0, 0, -1]));
   for (const y of [-60, -170, -290, -410]) s += box(K, X0, X1, y - 9, y + 9, CE - 22, CE, "wood", true);
@@ -354,7 +361,7 @@ function room(K) {
     let x = sx - SW / 2 + 9;
     while (x < sx + SW / 2 - 34) {
       const r = hash(si * 31 + x), kind = r < 0.45 ? "stack" : r < 0.8 ? "upright" : "gap";
-      if (kind === "stack") { const w = 30 + 8 * hash(si * 7 + x), cnt = 2 + Math.floor(hash(x * 3 + si) * 3); for (let b = 0; b < cnt; b++) { const hb = h0 + b * 4.6, k = cov[(si * 3 + b + Math.floor(x)) % cov.length];
+      if (kind === "stack") { const w = 30 + 8 * hash(si * 7 + x), cnt = 2 + Math.floor(hash(x * 3 + si) * 3); for (let b = 0; b < cnt; b++) { const hb = h0 + b * 4.6, k = cov[(si * 3 + b + Math.abs(Math.floor(x))) % cov.length];
           s += K.flat([[x, yF - 1, hb], [x + w, yF - 1, hb], [x + w, yF - 1, hb + 4.4], [x, yF - 1, hb + 4.4]], sh(k, [x, yF, hb], [0, 1, 0]), edge(INK, 1, 0.55));
           s += K.flat([[x + 2, yF - 1, hb + 1.2], [x + w - 2, yF - 1, hb + 1.2], [x + w - 2, yF - 1, hb + 3.2], [x + 2, yF - 1, hb + 3.2]], sh("scroll", [x, yF, hb], [0, 1, 0]));
           for (const t of [0.22, 0.5, 0.78]) s += K.ln([x + w * 0.07, yF - 1, hb + 4.4 * t], [x + w * 0.07 + 1, yF - 1, hb + 4.4 * t], Math.max(1, K.s([x, yF, hb]) * 0.8), M.scroll, 0.9); }
@@ -400,7 +407,7 @@ function table(K) {
   for (const yf of [y1 - 3, y0 + 3]) if ((yf > K.C[1]) === (K.C[1] > yf) || true) for (let i = 0; i < 4; i++) { const cx = x0 + 16 + i * ((tw - 32) / 3), hh = TH - 8; for (const r of [3.2, 1.4]) s += K.poly([[cx - r, yf, hh - r], [cx + r, yf, hh - r], [cx + r, yf, hh + r], [cx - r, yf, hh + r], [cx - r, yf, hh - r]], M.lacquerT, 1.3, 0.65); }
   s += box(K, x0, x1, y0, y1, TH - 4, TH, "lacquer", true);                              // top slab
   s += K.flat([[x0 + 2, y0 + 2, TH + 0.1], [x1 - 2, y0 + 2, TH + 0.1], [x1 - 2, y1 - 2, TH + 0.1], [x0 + 2, y1 - 2, TH + 0.1]], mix(M.lacquer, E.candlePool, 0.12 * K.candle), "opacity=\"0.9\"");
-  s += blob3(K, [52, -105, TH + 0.2], 36, 20, "floor", E.candlePool, 0.22 * K.candle, 6, 14);
+  s += blob3(K, [52, -105, TH + 0.2], 44, 26, "floor", E.candlePool, 0.2 * K.candle, 6, 24, true) + blob3(K, [52, -105, TH + 0.2], 24, 14, "floor", E.candlePool, 0.2 * K.candle, 7, 24, true);
   // two ink dishes: porcelain, rim ring, the ink
   const dish = (x, y, ink, r) => { let o = "";
     const ring2 = (rr, h, col, extra = "") => K.flat(Array.from({ length: 18 }, (_, i) => [x + rr * Math.cos((i / 18) * 6.2832), y + rr * Math.sin((i / 18) * 6.2832), h]), col, extra);
@@ -448,8 +455,8 @@ export function layers(view, t = 0, o = {}) {
   const lv = K.candle;
   if (!K.out) { const f = K.pr([52, -105, 15]), s = f.s; if (lv > 0 && f.s > 0.3) lt += floorPool({ x: f.x, y: f.y, rx: 230 * s, ry: 80 * s, col: E.candlePool, a: 0.24 * lv });
     const c = K.pr(CANDLE); lt += air({ x: c.x, y: c.y, r: 120 * c.s, col: E.candlePool, a: 0.12 * lv, faces: o.faces || [] }); }
-  else if (K.wide || o.wide) { const g = K.pr([0, 95, 0]), s = g.s; if (lv > 0) lt += floorPool({ x: g.x, y: g.y, rx: 210 * s, ry: 60 * s, col: E.candlePool, a: 0.22 * lv }); const m = K.pr([300, 300, 0]); lt += floorPool({ x: m.x, y: m.y, rx: 330 * m.s, ry: 70 * m.s, col: E.moon, a: 0.1 });
-    const w = K.pr([0, 0, 140]); if (lv > 0) lt += air({ x: w.x, y: w.y, r: 110 * w.s, col: E.candle, a: 0.16 * lv, faces: o.faces || [] }); }
+  else if (K.wide || o.wide) { const g = K.pr([0, 95, 0]), s = g.s; if (lv > 0) lt += floorPool({ x: g.x, y: g.y, rx: 280 * s, ry: 130 * s, col: E.candlePool, a: 0.3 * lv }); const m = K.pr([300, 300, 0]); lt += floorPool({ x: m.x, y: m.y, rx: 330 * m.s, ry: 70 * m.s, col: E.moon, a: 0.1 });
+    const w = K.pr([0, 0, 140]); if (lv > 0) lt += air({ x: w.x, y: w.y, r: 190 * w.s, col: E.candle, a: 0.3 * lv, faces: o.faces || [] }); }
   L.light = lt;
   return L;
 }
