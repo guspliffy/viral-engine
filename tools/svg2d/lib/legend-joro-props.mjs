@@ -38,7 +38,7 @@
 //            "form" | "fall" | "gone", x0, y0 (where it forms), g (px/s2), tForm 0.45, tFall (s since formed it lands), land: [x, y] }.  The board lands it on a wrist by setting st.dropLand to the wrist y.
 //   st.wetDry: ignore.  Return values (LAST): centre, lowest (the lowest sole point = where the drop forms), post, arch (the strap's top), rings, drop.
 //
-// ---------------------------------------------------------------- AXE  (a woodcutter's axe: ash handle 70 cm, worn grip, grey iron head, bright cutting edge 16 cm long)
+// ---------------------------------------------------------------- AXE  (a woodcutter's axe: ash handle 71 cm x 3.2 thick with a slight S and a butt knob, its tip 2 cm past the head; grey iron head #6f7a86 / #4a535e, poll 3 cm behind the handle, blade 14 cm long flaring 6 -> 11 cm, bright edge band #e8eef2 1 cm, outline #15111c 3 px)
 //   Upright drawing (state "held", default): ORIGIN = the handle's BUTT end, the handle runs up (-y) 70 cm, the head sits at the top, the edge points to +x (st.dir -1 mirrors it).
 //   "held"   grip = the lower third of the handle  JP.gripPoint("axe", st) -> [0, -22] "hold" (the hand closes round the handle there).  The hold spec turns the axe with the hand (turn true, ROT0 180).
 //            For a run: carried in the near hand, head up and forward; for the blow: A.strike + holdProp (the same spec).
@@ -55,7 +55,7 @@
 //            waterline y px (default 90 cm under the corner), st.t0 0 (s the slide starts); t - t0: slide -> tips over the corner (CoM 1 cm past) -> pivots to 55 deg -> falls (g 980 cm/s2) turning ->
 //            enters the water (LAST.plop = [x, y] screen px where the head first meets the waterline; ring this) -> sinks slowly (starts at the entry speed, decays to 18 cm/s, rolls, tints teal and
 //            fades to 25 % by 60 cm under).  LAST.plop null before; LAST.tPlop = s since t0 of the plop (read it with t0 = 0 once: JP.points(...) at t big).
-//   Sizes: handle 70 cm, head 17 cm tall at the edge x 15 cm deep; butt knob 3.6 cm.
+//   Sizes (X7 fix, 11 Dec): handle 71 cm, 3.2 thick; head 6 cm tall at the eye, 11 cm at the edge, 14 cm out from the handle + poll 3 cm behind it; butt knob 4.8 cm wide. Grips and contacts unchanged.
 //
 // ---------------------------------------------------------------- POLE  (a 300 cm bamboo pole, olive-yellow, nodes every 35 cm, 3.6 cm thick at the butt, 2.2 at the tip)
 //   Origin = the BUTT end; the pole runs along +x at st.ang deg (clockwise from +x; 0 = to the right, 90 = straight down, -90 = straight up; default 0).  st.dir -1 mirrors (runs to -x).
@@ -315,30 +315,32 @@ function sandal(x, y, k, st, t) {
 }
 
 // ================================================================ AXE
-const AXE_COL = { wood: "#8a6a45", woodL: "#a98a62", woodD: "#5e4630", iron: "#7f878c", ironL: "#a9b2b6", ironD: "#565d63", edge: "#eef4f6", knob: "#6f5438" };
-// the upright axe in local cm: butt at (0, 0), handle up to y -70, head at the top, edge to +x
+const AXE_COL = { wood: "#8a6a45", woodL: "#a98a62", woodD: "#5e4630", iron: "#6f7a86", ironD: "#4a535e", edge: "#e8eef2", knob: "#6f5438" };
+// the upright axe in local cm: butt at (0, 0), handle up to y -71 (3.2 cm thick, a slight S, a knob at the butt), head at the top (poll 3 cm behind the handle, blade 14 cm long flaring 6 -> 11 cm), edge to +x
+const axeS = (y) => 0.5 * Math.sin((-y / 71) * Math.PI * 2);   // the handle's S-curve: the centre line's x at height y (|x| <= 0.5 cm)
 function axeShape(dark, tint = 0) {
   const c = (v) => tc(mix(v, "#1d3a40", tint)), ink = tint ? mix(INK, "#0e2024", tint) : INK;
-  const hdl = [[-1.8, 0.4], [-1.9, -3], [-1.4, -12], [-1.1, -30], [-1.25, -50], [-1.45, -62], [-1.5, -70], [1.5, -70], [1.35, -62], [1.1, -50], [0.95, -30], [1.2, -12], [1.9, -3], [1.8, 0.4]];
-  const head = [[-3.6, -71.5], [3.2, -72.2], [7.5, -74.5], [13.2, -76.2], [14.6, -70], [15.0, -67], [14.6, -63], [13.2, -57.8], [7.5, -59.5], [3.2, -62], [-3.6, -62.6], [-4.2, -67]];
+  const hw = (y) => 1.6 - 0.12 * Math.min(1, (-y) / 71) + 0.95 * Math.exp(-(((y + 1.6) / 1.7) ** 2)) - 0.25 * Math.exp(-(((y + 5.2) / 1.2) ** 2));
+  const ys = []; for (let y = -1.2; y >= -71; y -= (y > -12 ? 1.6 : 3.6)) ys.push(y); ys.push(-71);
+  const hdl = [[-2.4, 0.3], [0, 1.1], [2.4, 0.3], ...ys.map((y) => [axeS(y) + hw(y), y]), ...ys.slice().reverse().map((y) => [axeS(y) - hw(y), y])];
+  const head = [[-4.6, -69.2], [-1.6, -69.5], [1.6, -69], [8, -70], [14, -71], [15.9, -68], [16.4, -65.5], [15.9, -63], [14, -60], [8, -61.4], [1.6, -63], [-1.6, -62.7], [-4.6, -63.2], [-5, -66.2]];
+  const band = [[14, -71], [15.9, -68], [16.4, -65.5], [15.9, -63], [14, -60], [13, -60.3], [14.8, -63], [15.4, -65.5], [14.8, -68], [13, -70.7]];
   let s = `<path d="${path(hdl, true)}" fill="${c(dark ? AXE_COL.woodD : AXE_COL.wood)}" stroke="${ink}" stroke-width="LW" stroke-linejoin="round"/>`;
-  s += `<ellipse cx="0" cy="0.2" rx="2.1" ry="1.0" fill="${c(AXE_COL.knob)}" stroke="${ink}" stroke-width="LW"/>`;
   if (!dark) {
-    s += `<path d="M-1.9 -8L-1.55 -34" stroke="${c(AXE_COL.woodL)}" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.95"/>`;   // the worn, pale grip
-    s += `<path d="M0.2 -6L0.1 -30M-0.6 -38L-0.55 -58" stroke="${c(AXE_COL.woodD)}" stroke-width="0.28" fill="none" stroke-linecap="round" opacity="0.8"/>`;
-    s += `<path d="M-1.3 -14c0.5 0.6 1.3 0.4 1.9 0" stroke="${c(AXE_COL.woodD)}" stroke-width="0.3" fill="none" opacity="0.8"/>`;
+    s += `<path d="M${num(axeS(-8) - 1.0)} -8L${num(axeS(-36) - 1.0)} -36" stroke="${c(AXE_COL.woodL)}" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.95"/>`;   // the worn, pale grip
+    s += `<path d="M${num(axeS(-6) + 0.5)} -6L${num(axeS(-30) + 0.4)} -30M${num(axeS(-40) + 0.4)} -40L${num(axeS(-64) + 0.4)} -64" stroke="${c(AXE_COL.woodD)}" stroke-width="0.3" fill="none" stroke-linecap="round" opacity="0.8"/>`;
+    s += `<path d="M-1.6 -14c0.5 0.6 1.3 0.4 1.9 0" stroke="${c(AXE_COL.woodD)}" stroke-width="0.3" fill="none" opacity="0.8"/>`;
   }
-  s += `<path d="${path(head, true)}" fill="${c(dark ? AXE_COL.ironD : AXE_COL.iron)}" stroke="${ink}" stroke-width="LW" stroke-linejoin="round"/>`;
+  s += `<path d="${path(head, true)}" fill="${c(dark ? AXE_COL.ironD : AXE_COL.iron)}" stroke="none"/>`;
   if (!dark) {
-    s += `<path d="M-3.6 -71.5L3.2 -72.2L7.5 -74.5L13.2 -76.2L14.6 -70L15 -67L14.6 -63L13.2 -57.8L7.5 -59.5L3.2 -62L-3.6 -62.6Z" fill="none" stroke="${c(AXE_COL.ironL)}" stroke-width="0.35" transform="translate(0.25 0.35)" opacity="0.8"/>`;
-    s += `<path d="M13.2 -76.2L14.6 -70L15 -67L14.6 -63L13.2 -57.8" fill="none" stroke="${AXE_COL.edge}" stroke-width="0.95" stroke-linecap="round" stroke-linejoin="round"/>`;   // the bright cutting edge
-    s += `<path d="M8 -68.5L12.6 -67.8" stroke="${c(AXE_COL.ironD)}" stroke-width="0.3" fill="none" stroke-linecap="round" opacity="0.8"/>`;
-    s += `<path d="M-1.6 -72.2L-1.4 -73.2M1.2 -72.2L1.4 -73.2" stroke="${c(AXE_COL.woodD)}" stroke-width="0.35" fill="none" stroke-linecap="round"/>`;   // the wedge tops
-    s += `<path d="M-3.6 -62.6L3.2 -62L7.5 -59.5" fill="none" stroke="${c(AXE_COL.ironD)}" stroke-width="0.5" stroke-linecap="round" opacity="0.7"/>`;
+    s += `<path d="M-5 -66.2L-4.6 -63.2L-1.6 -62.7L1.6 -63L8 -61.4L14 -60L13 -60.3L8 -62.6L1.6 -64.4L-4.4 -64.4Z" fill="${c(AXE_COL.ironD)}" stroke="none" opacity="0.9"/>`;   // the shade side: poll and lower cheek
+    s += `<path d="${path(band, true)}" fill="${AXE_COL.edge}" stroke="none"/>`;   // the bright edge band, 1 cm
+    s += `<path d="M2 -66.4L11.4 -66.4" stroke="${c(AXE_COL.ironD)}" stroke-width="0.35" fill="none" stroke-linecap="round" opacity="0.7"/>`;
   }
+  s += `<path d="${path(head, true)}" fill="none" stroke="${ink}" stroke-width="LW" stroke-linejoin="round"/>`;
   return s;
 }
-const axeInk = (s, k) => s.replaceAll("LW", String(num(Math.max(1.4, Math.min(3.2, k * 0.3)) / k)));
+const axeInk = (s, k) => s.replaceAll("LW", String(num(Math.max(1.6, Math.min(3, k * 0.3)) / k)));   // outline 3 px (1.6 at tiny k)
 
 function axeSim(x, y, k, st, t) {
   // everything in cm from the rock corner (0, 0), y down; the axe origin starts at (x0, 0) on the rock top, sliding toward dir

@@ -147,6 +147,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   add("strap k 4", JP.prop("sandal", 95, 22, 4, { state: "strap" }, 0.3));
   add("wet step + drop", JP.prop("sandal", 95, 100, 5, { state: "step", yaw: 20, pitch: 0.35, wet: 1, drop: 0.7 }, 0));
   add("drag (toe lift)", (() => { const pull = (t) => [10 + 40 * t, 100]; return JP.prop("sandal", 120, 100, 4, { state: "drag", dir: -1, pull, sim0: 0, pitch: 0.3 }, 1.2) + `<circle cx="${pull(1.2)[0]}" cy="100" r="2" fill="#2f2"/>`; })());
+  add("axe head close k 8 (X7)", JP.prop("axe", 45, 594, 8, { state: "held" }, 0));
+  add("axe lying close k 3 (X7)", JP.prop("axe", 70, 80, 3, { state: "lying", pitch: 0.7 }, 0));
   add("axe held k 2.6", JP.prop("axe", 70, 140, 2.0, { state: "held" }, 0), 190, 150);
   add("axe lying k 2.2", JP.prop("axe", 75, 100, 2.2, { state: "lying" }, 0));
   add("axe palms k 2.2", JP.prop("axe", 75, 100, 2.2, { state: "palms" }, 0));
