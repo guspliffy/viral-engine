@@ -59,13 +59,13 @@ export const VIEWS = {
   // shots 18-21: from behind the girl's seat across the dinner table, the barred door and its gap far behind
   "H-TABLE": V([7600, 5030, 118], -90, 5, 1250, 1000),
   // shots 22-26: low from the pillow end across the three futons toward the door
-  "H-FUTONS": V([7600, 5150, 68], -90, 5, 880, 960),
+  "H-FUTONS": V([7600, 5150, 68], -90, 4, 880, 1250),
   // shots 30-31: low from the W side toward the dark corner NE (the girl dragged feet first)
   "H-CORNER": AIM([7345, 4950, 85], [7700, 4690, 40], 1350, 960),
   // shots 23-25: his futon and the wall he sits against (night 2), from the E, close
   "H-FATHER": AIM([7585, 4870, 85], [7335, 4800, 70], 2300, 960),
   // shot 22 + the sandal: the step edge with the sandal spot and the door gap beyond, close, low
-  "H-GENKAN": AIM([7625, 4705, 108], [7540, 4500, 20], 1300, 980),
+  "H-GENKAN": AIM([7625, 4705, 108], [7540, 4500, 20], 1150, 980),
 };
 export const viewOf = (v) => (typeof v === "string" ? { ...(VIEWS[v] ?? KW.view(v)), name: v } : v);
 
@@ -73,14 +73,14 @@ export const viewOf = (v) => (typeof v === "string" ? { ...(VIEWS[v] ?? KW.view(
 export const PEOPLE = {
   "H-TABLE": [["father", PLAN.KNEEL.father, 100], ["grandma", PLAN.KNEEL.grandma, 100], ["girl", PLAN.KNEEL.girl, 80]],
   "H-FUTONS": [["father", [FT.F, FT.foot, 43], 165], ["girl", [FT.K, FT.foot, 43], 125], ["grandma", [FT.G, FT.foot, 43], 143]],
-  "H-UP": [["girlHead", [FT.K, FT.pillowY, 50], 30]],
   "H-HIGH": [["father", [7585, 4790, 35], 100], ["grandma", [7560, 4665, 35], 100]],
   "H-CORNER": [["girl", [7640, 4720, 43], 125], ["father", [7590, 4790, 35], 100], ["girlIn", PLAN.CORNER, 125]],
   "H-FATHER": [["father", PLAN.WALLSIT, 120], ["grandma", [FT.G, FT.foot + 90, 43], 100]],
-  "H-GENKAN": [["girl", [7640, 4640, 35], 125]],
+  "H-GENKAN": [],   // the sandal (props builder) goes at at.sandal; nobody stands here
 };
 export function peopleAt(view) {
   const vo = viewOf(view), cam = KW.camera(vo), out = [];
+  if (vo.name === "H-UP") out.push({ id: "girlFace", x: 540, y: 1880, k: 331, plan: null, fixed: true });   // the real head is behind this lens: a fixed screen spot at the bottom edge
   for (const [id, p, ht = 125] of PEOPLE[vo.name] ?? []) {
     let q = cam.project(p), X = q.x, Y = q.y;
     if (q.z <= 5) { const hq = cam.project([p[0], p[1], p[2] + ht]); if (hq.z <= 5) continue; q = hq; X = hq.x; Y = hq.y + ht * hq.s; }
