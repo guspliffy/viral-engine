@@ -12,9 +12,9 @@ only for what the base lacks, always the monster: Fable (`creative-director`) de
 Codex sheet, an Opus `helper` writes any new set, prop or light. Builders, one per subject, ONE wave; the monster is
 coded by Fable itself (a `claude` agent on model `fable`, prompt starting `jonny-ok: Fable builds the creature`; Jonny
 10 Dec 2026), never by an Opus or Sonnet builder. A set a key image shows: the brief's TARGET line. Then ONE Fable
-check of the combined sheets (`FABLE-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch. A
-left-over gets an owner in the shot spec: a fix in one slice, a staging workaround, or a named departure on Jonny's
-draft card.
+check of the combined sheets (`FABLE-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch of
+BLOCKING items only (key image, shared piece); the rest go to the fix pass. A left-over's owner in the shot spec: a
+one-slice fix, staging, or a named departure on Jonny's draft card.
 
 **1b. Shared pieces before shots** (`docs/rules/cost.md` "Built once"): every piece 2+ slices use is ONE helper,
 proven on `proof/shared.mjs` over its whole range through `limbgate` + `headcheck`; its faults go in the fix batch
