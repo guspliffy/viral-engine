@@ -52,7 +52,7 @@ function shot20(t, x) {
   const q = R.cam.project([92, 378, 0]), k = HH * q.s, fg = { x: q.x, y: q.y };
   const an = R.door.anchors, near1 = an.barE ?? an.barGrip, far1 = an.barGrip;
   const Y0 = 180;                                                       // back to us, facing the door
-  const r0 = GA.rest(0), lean = 11 * ease((t - 54.95) / 0.4) * (1 - ease((t - 55.75) / 0.15));   // Sol 14: her weight goes into the door while the hands seat the bar
+  const r0 = GA.rest(0), lean = 8 * ease((t - 54.95) / 0.4) * (1 - ease((t - 55.45) / 0.15));   // Sol 14: her weight goes into the door while the hands seat the bar
   let s0 = { ...r0, Y: Y0, pose: { ...r0.pose, pitch: (r0.pose.pitch ?? 0) + lean } };
   const tgt = (g) => () => [(g.x - fg.x) / k, (fg.y - g.y) / k];
   s0 = reachTo(GA, s0, "L", tgt(near1), { t, t0: 54.90, t1: 56.00, ramp: 0.33, pose: "hold", step: false, comfort: 1 });
