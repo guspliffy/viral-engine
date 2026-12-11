@@ -42,6 +42,17 @@ function ceilingThread(S, t, hh) {
   return TH.thread([[a.x, a.y], [b.x, b.y]], "taut", t, { k: 4, hh, threat: 1, glintAt: 0.15 });
 }
 
+// the gap slit at a slanted view (Sol 20): KH.gapSliver paints the BOUNDING BOX of the slanted door foot (a bright block raised off the track);
+// clip its hard part to the true 2.5 cm parallelogram on the track and ink its two edges
+function slitHard(S) {
+  const DR = KH.PLACE.DOOR, Y = KH.PLACE.YF, pj = (x, h) => S.cam.project([x, Y, h]);
+  const q = [pj(DR.x0, 0), pj(DR.x1, 0), pj(DR.x1, DR.gap), pj(DR.x0, DR.gap)], pts = q.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+  const id = `p2bs${Math.round(S.cam.project([7600, Y, 0]).x)}_${Math.round(S.cam.project([7600, Y, 0]).y)}`;
+  const w = Math.max(1.2, 0.12 * q[0].s);
+  return `<clipPath id="${id}"><polygon points="${pts}"/></clipPath><g clip-path="url(#${id})">${KH.gapSliver({ S, part: "hard", candy: 0, glow: GLOW })}</g>`
+    + `<path d="M${q[0].x.toFixed(1)},${q[0].y.toFixed(1)}L${q[1].x.toFixed(1)},${q[1].y.toFixed(1)}M${q[3].x.toFixed(1)},${q[3].y.toFixed(1)}L${q[2].x.toFixed(1)},${q[2].y.toFixed(1)}" stroke="#0b0f1c" stroke-width="${w.toFixed(1)}" opacity=".8" fill="none"/>`;
+}
+
 // the blink: eyes shut for 4 f at each time
 const blink = (u, ts) => ts.some((b) => u >= b && u < b + 4 / 30);
 
@@ -99,7 +110,7 @@ function drawB22(t, x) {
     if (Math.hypot(postS[0] - gapP[0], postS[1] - gapP[1]) > 8) th = TH.thread(pts, "taut", uB, { k: 4, sagTaut: 0, hh, threat: 1, glintAt: 0.15, pluckAt: 0.4, pluckDur: 0.3 });
   }
   const sandalG = `${clip}<g clip-path="url(#${cid})"><g transform="translate(${C[0] - sc * C[0]} ${C[1] - sc * C[1]}) scale(${sc})"><g transform="translate(${dx} 0)">${sm0.svg}</g></g></g>`;
-  return `${S.back}${S.paper}${KH.gapSliver({ S, part: "hard", candy: 0, glow: GLOW })}${sandalG}${th}${KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW })}${closeFrame(S, t)}`;
+  return `${S.back}${S.paper}${slitHard(S)}${sandalG}${th}${KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW })}${closeFrame(S, t)}`;
 }
 
 function draw22(t, x) { return t < x.cut[0] ? drawA22(t, x) : drawB22(t, x); }
@@ -116,14 +127,14 @@ function draw23(t, x) {
   if (!B) {
     const st = futonLie(Ad, u, { k: fa.k, pillow: [fa.x, fa.y], quilt: "indigo", view: "side", eyes: blink(u, [1.2]) ? "shut" : "look", lookAt: [gapPx.x, gapPx.y] });
     g += KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW }) + drawFuton(dad, st);
-    const ax = px(S, [7405, 4790, 35]);
+    const ax = px(S, [7470 + 40, 4880, 0]);   // D13 as written: pillow plan point + [40, 0, 0], on the floor beside the futon (lands ~120 px below the 23A frame: see report)
     g += JP.prop("axe", ax.x, ax.y, ax.kcm, { state: "lying" }, t);
     x.face(st.head[0], st.head[1], 0.5 * fa.k);
   } else {
     const uB = t - x.cut[0];
-    const sD = futonLie(Ad, uB, { k: fa.k, pillow: [fa.x, fa.y], quilt: "indigo", view: "above", eyes: "look", lookAt: [gapPx.x, gapPx.y] });
-    const sK = futonLie(Ak, uB, { k: gi.k, pillow: [gi.x, gi.y], quilt: "girl", view: "above", eyes: "shut" });
-    const sG = futonLie(Agr, uB, { k: gr.k, pillow: [gr.x, gr.y], quilt: "rust", view: "above", eyes: uB >= 1.6 ? "open" : "shut" });
+    const sD = futonLie(Ad, uB, { k: fa.k, pillow: [fa.x, fa.y], quilt: "indigo", view: "above34", eyes: "look", lookAt: [gapPx.x, gapPx.y] });
+    const sK = futonLie(Ak, uB, { k: gi.k, pillow: [gi.x, gi.y], quilt: "girl", view: "above34", eyes: "shut" });
+    const sG = futonLie(Agr, uB, { k: gr.k, pillow: [gr.x, gr.y], quilt: "rust", view: "above34", eyes: uB >= 1.6 ? "open" : "shut" });
     g += drawFuton(dad, sD) + drawFuton(girl, sK) + drawFuton(gran, sG) + ceilingThread(S, t, gi.k);
     x.face(sD.head[0], sD.head[1], 0.5 * fa.k); x.face(sK.head[0], sK.head[1], 0.5 * gi.k); x.face(sG.head[0], sG.head[1], 0.5 * gr.k);
   }
@@ -136,8 +147,8 @@ function draw24(t, x) {
   const u = t - x.t0, S = setOf(V24, t);
   const gr = px(S, [7730, 4880, 50]), gi = px(S, [7600, 4880, 50]);
   const tk = x.talk("L15", t);
-  const stG = futonLie(Agr, u, { k: gr.k, pillow: [gr.x, gr.y], dir: -1, quilt: "rust", view: "side", eyes: "open", sitUp: 0.2, expr: tk > 0.03 ? { state: "talk", talk: tk } : "fear" });
-  const stK = futonLie(Ak, u, { k: gi.k, pillow: [gi.x, gi.y], dir: -1, quilt: "girl", view: "side", eyes: "shut" });
+  const stG = futonLie(Agr, u, { k: gr.k, pillow: [gr.x, gr.y], dir: -1, quilt: "rust", view: "above34", eyes: "open", sitUp: 0.2, sitDur: 18 / 30, expr: tk > 0.03 ? { state: "talk", talk: tk } : "fear" });
+  const stK = futonLie(Ak, u, { k: gi.k, pillow: [gi.x, gi.y], dir: -1, quilt: "girl", view: "above34", eyes: "shut" });
   let g = `${S.back}${S.paper}${drawFuton(gran, stG)}${drawFuton(girl, stK)}${ceilingThread(S, t, gi.k)}`;
   x.face(stG.head[0], stG.head[1], 0.5 * gr.k); x.face(stK.head[0], stK.head[1], 0.5 * gi.k);
   return g + closeFrame(S, t);
@@ -149,9 +160,9 @@ function draw25(t, x) {
   const u = t - x.t0, v = { ...V25, F: V25.F * lerp(1.0, 1.04, clamp(u / (x.t1 - x.t0))) };
   const S = setOf(v, t, { F: "empty", K: "on", G: "on" });
   const ws = px(S, [7330, 4790, 35]);
-  const st = futonLie(Ad, u, { k: ws.k, pillow: [ws.x + 0.9 * ws.k, ws.y], mat: ws.y, quilt: "indigo", view: "side", wallSit: -10, sitUp: -10, wall: ws.x, axe: true, eyes: u >= 0.55 ? "shut" : "open" });
+  const st = futonLie(Ad, u, { k: ws.k, pillow: [ws.x + 0.9 * ws.k, ws.y], mat: ws.y, quilt: "indigo", view: "side", wallSit: -10, sitUp: -10, wall: ws.x, axe: true, doze: 0.5, dozeDur: 10 / 30, dozeDeg: 25, eyes: u >= 0.55 ? "shut" : "open" });
   let g = `${S.back}${S.paper}${KH.gapSliver({ S, part: "hard", candy: 0, glow: GLOW })}${drawFuton(dad, st)}`;
-  const spec = JP.holdSpec("axe", ws.kcm, { state: "lying" });
+  const spec = JP.holdSpec("axe", ws.kcm, { state: "lying", turn: false, rot0: 0 });   // Sol 21: the haft level across the knees
   g += holdProp(dad, st.pose, st.at, st.near, spec).svg;
   // the thread tip waiting in the gap (as 18, moon-lit): a short end lying just inside, wavering
   const g1 = S.cam.project(GAPP), g2 = S.cam.project([7600, 4445, 0]), gk = 25.5 * g1.s;
