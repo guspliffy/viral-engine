@@ -67,14 +67,15 @@ function person(who, cam, spot, t, o) {
     expr: o.talk > 0.03 ? { state: "talk", talk: o.talk, ...(o.exprKeep ?? {}) } : o.expr ?? "calm" };
   const at = { x: q.x + (st.x ?? 0) * k, y: q.y, k, yaw: st.Y, on: "floor" };
   logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
-  return { pose, at, k, svg: drawStock(CAST[who], pose, at), person: CAST[who], who };
+  const pr = probe(() => drawStock(CAST[who], pose, at));
+  return { pose, at, k, svg: drawStock(CAST[who], pose, at), person: CAST[who], who, head: pr.head };
 }
 const lampLight = (P, bulbPx, a = 0.3) => {   // bodyLight from the bulb, only while the face is within 500 px of it
-  const h = globalThis.__HEADLOG.at(-1)?.head;
+  const h = P.head?.head;
   if (h && Math.hypot(h[0] - bulbPx.x, h[1] - bulbPx.y) > 500) return "";
   return bodyLight(P.person, P.pose, P.at, { from: [bulbPx.x, bulbPx.y], col: KLK.E.pendant, a, heads: 4.6 });
 };
-const faceOf = (x, who) => { const h = globalThis.__HEADLOG.findLast((e) => e.owner === CAST[who].owner); if (h && !h.hidden && h.view !== "back") x.face(h.head[0], h.head[1], 0.5 * (h.k ?? 60) * 1.2); return h; };
+const faceOf = (x, P) => { const h = P.head; if (h && !h.hidden && h.view !== "back") x.face(h.head[0], h.head[1], 0.5 * (h.k ?? 60) * 1.2); return h; };
 
 // ---------------------------------------------------------------- the frame
 const HOME = { table: 1, futons: 0, pendant: 1, boards: 1, lamp: 1, lived: 1 };   // LIB-NOTES: boards + lamp + lived in EVERY act 3 view
@@ -82,18 +83,22 @@ const POOL_CM = 340 / KW.camera(V_TABLE).project(TABLE).s;   // the lamp pool, r
 
 function frame(t, x, v, c) {
   resetIds(); KLK.resetIds(); KLK.mood(-0.5);
-  const S = JH.joroHome(v, t, { ...HOME, ...(c.home ?? {}) }), cam = S.cam, bulb = cam.project(BULB), tq = cam.project(TABLE);
+  const cam0 = KW.camera(v), S = JH.joroHome(v, t, { ...HOME, split: cam0.depth(TABLE) + 40, ...(c.home ?? {}) }), cam = S.cam, bulb = cam.project(BULB), tq = cam.project(TABLE);
   let out = S.back + S.paper;
   out += floorPool({ x: tq.x, y: tq.y, rx: POOL_CM * tq.s, col: KLK.E.pool, a: 0.5 });
   if (c.sandal) { const q = cam.project(SANDAL); out += JP.prop("sandal", q.x, q.y, q.s, { state: "step" }, t); }
-  const pl = [];
+  // the table is drawn in S.mid (split just behind its far edge): people nearer the camera than the table go after it, the others before it
+  const tDepth = cam.depth(TABLE), front = [];
   for (const who of c.who ?? ["father", "gran", "girl"]) {
-    const sp = SPOT[who], q = cam.project(sp);
+    const sp = SPOT[who];
     if (cam.depth(sp) < 60) continue;
-    const spec = c.people[who](cam, q), P = person(who, cam, sp, t, { yaw: yawIn(v, sp, FACING[who]), ...spec });
-    pl.push(P); out += P.svg + lampLight(P, bulb); faceOf(x, who);
+    const spec = c.people[who](cam, cam.project(sp)), P = person(who, cam, sp, t, { yaw: yawIn(v, sp, FACING[who]), ...spec });
+    faceOf(x, P);
+    if (cam.depth(sp) < tDepth - 10) front.push(P); else out += P.svg + lampLight(P, bulb);
   }
-  out += S.mid + (c.thread ? c.thread(cam) : "") + S.front + S.light;
+  out += S.mid;
+  for (const P of front) out += P.svg + lampLight(P, bulb);
+  out += (c.thread ? c.thread(cam) : "") + S.front + S.light;
   out += air({ x: bulb.x, y: bulb.y, r: 300, col: KLK.E.bulb, a: 0.16, faces: faceBoxes() });
   return out + KLK.grade() + KLK.vignette() + KLK.grain(Math.round(t * 30));
 }
