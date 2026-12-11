@@ -81,3 +81,6 @@ the week. Build budget left: ~$48 of the $56 cap; aim ~$20-35.
 
 ## Running
 - nothing (Codex runs done, Remote Control session on the PC stopped at the lock, voices complete in vo/).
+
+## DELIVERED 11 Dec 2026 ~17:00 Berlin
+final/painted-skin-1.08x.mp4 (95.3 s) + final/DELIVERY.md + cover/painted-skin-cover.png; clip PR on branch painted-skin-video waits for "merge it".
