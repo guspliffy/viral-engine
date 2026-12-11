@@ -28,3 +28,5 @@ intended S4 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshir
 intended S26 HAND_IN_FACE *  the shoe held up between them overlaps heads on screen by design (girl stands between)
 intended S27 HAND_IN_FACE *  the shoe held up between them overlaps heads on screen by design (girl stands between)
 intended S28 HEAD_POP devil  curlInLap head drop onto her lap, lib move timing
+intended S20 ARM_POP girl*  first frames of shot 20 at 54.90, the cut from 19, she starts from the new framing
+intended S20 HAND_POP girl*  first frames of shot 20 at 54.90, the cut from 19, she starts from the new framing
