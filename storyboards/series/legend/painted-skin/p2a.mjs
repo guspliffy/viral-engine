@@ -26,7 +26,7 @@ const HH = 25.5;
 const chen = preset("wife-pine", { owner: "chen" });
 const girl = preset("girl-loops", { owner: "girl" });
 const her = PS.demon();
-const AD = actor(her, { dir: 1 }), AC = actor(chen, { dir: 1 }), AG = actor(girl, { dir: 1 }), AGL = actor(girl, { dir: -1 });
+const AD = actor(her, { dir: -1 }), AC = actor(chen, { dir: 1 }), AG = actor(girl, { dir: 1 }), AGL = actor(girl, { dir: -1 });
 
 let LT = null;
 const light = (x) => (LT ??= PW.light(x.T, { fall: 0.5, blackIn: 0.4, blow: 3.80 }));
@@ -45,21 +45,23 @@ const flatShadow = (svg) => {
 };
 
 // ================================================================================================ shots 16 + 17: the demon's shadow on the door paper
-const WHISK_HY = -70, WHISK_H = 157.5;                                           // the whisk shadow's grip on the paper plane (PB: hook y -92 + 22, handle h 175 - 17.5); hair root = grip - 11 cm
+const WHISK_DX = 69, WHISK_HY = -92 + WHISK_DX, WHISK_H = 157.5;                                           // the whisk shadow's grip on the paper plane (PB: hook y -92 + whiskDx 69 = 35 % across the paper (F-fix), handle h 175 - 17.5); hair root = grip - 11 cm
 const DEMON_K = 0.85, STOP_T = 37.03, GRIND_T = 38.20, RISE_T = 37.79, RIP_T = 39.55;
 let DWALK = null, DWALK_STOP = 0;
-const DW_TC0 = 2.2, DW_RATE = 1.25;                                              // F-fix (Sol 8): a normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2), played 1.25x from clip t 2.2 at the cut 36.30: she slides in from outside the paper's left edge and plants under the whisk at ~37.6
+// F-fix (Sol 8, director 16-17 BLOCKING): the demon comes back from the paper's RIGHT edge facing left (toward the whisk shadow), grows 0.78 -> 1.0 as she nears, and plants centred (1.3 hh right of the whisk shadow, claws reach left onto it).
+// A normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2) played DW_RATE x from clip t DW_TC0 at the cut 36.30: no foot slide, planted at clip root z 4.0 (about 37.7).
+const DW_TC0 = 1.5, DW_RATE = 1.4, DW_STOPX = 1.3, DW_ZSTOP = 4.0;
 function demonWalk() {
   if (!DWALK) {
-    DWALK = walkTo(AD, { ...AD.rest(0), x: -4.0 }, 0.3, {});
-    for (let tc = 0; tc < DWALK.dur; tc += 1 / 60) { const s = play(tc, DWALK); if (Math.abs(s.x + 4) < 1e-3 && s.pose.root[2] > 4.29) { DWALK_STOP = tc; break; } }
+    DWALK = walkTo(AD, { ...AD.rest(0), x: DW_STOPX + DW_ZSTOP }, DW_STOPX + DW_ZSTOP - 4.3, {});
+    for (let tc = 0; tc < DWALK.dur; tc += 1 / 60) { const s = play(tc, DWALK); if (Math.abs(s.x - (DW_STOPX + DW_ZSTOP)) < 1e-3 && Math.abs(s.pose.root[2]) > DW_ZSTOP) { DWALK_STOP = tc; break; } }
   }
   return DWALK;
 }
 const demonState = (t) => { const W = demonWalk(); return play(clamp(DW_TC0 + DW_RATE * (t - 36.30), 0, DWALK_STOP), W); };
 const demonSt = (t) => {
   if (t < RISE_T) return { hunch: 0.6, face: "calm", blink: 0, t, lag: [0, 0] };
-  const r = PS.rise(her, t - RISE_T, { dur: 10 / 30, from: 0.6, to: 0, yaw: 90 });
+  const r = PS.rise(her, t - RISE_T, { dur: 10 / 30, from: 0.6, to: 0, yaw: -90 });
   return { ...r.st, hunch: r.st.hunch, face: t >= GRIND_T ? "grind" : "calm", blink: 0, t };
 };
 function demonShadow(t, ctx, over = {}) {
@@ -67,7 +69,7 @@ function demonShadow(t, ctx, over = {}) {
   const s = demonState(t), grip = ctx.proj(WHISK_HY, WHISK_H), root = ctx.proj(WHISK_HY, WHISK_H - 11);
   let pose = s.pose, st = demonSt(t);
   if (over.hands) { const r = over.hands({ s, x0, footY, k, grip, root }); pose = r.pose; }
-  const at = { x: x0 + s.x * k + (over.dx ?? 0) * k, y: footY, k, yaw: 90 };
+  const at = { x: x0 + s.x * k + (over.dx ?? 0) * k, y: footY, k, yaw: -90 };
   return { svg: PS.shadow(her, pose, at, st, { col: PK.E.shadowPaper }), x0, footY, k, grip, root, hands: PS.last?.hands };
 }
 function drawDoor(n, t, x, F0, F1, o) {
@@ -80,7 +82,7 @@ function draw16(t, x) {
   const th = mood(16), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s3-door-paper", { F: lerp(1340, 1400, ease(u / dur)) });
   const fn = (ctx) => demonShadow(t, ctx).svg;
-  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0 - 2.0, 0.1) }, doorShadow: fn, faces: faceBoxes() });
+  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0 - 2.0, 0.1) }, whiskDx: WHISK_DX, doorShadow: fn, faces: faceBoxes() });
   return finish(S.back + S.mid + S.front + S.light, t);
 }
 // 17: both claws on the whisk shadow (upper on the handle, lower on the hair root), the rip at 39.55
@@ -93,7 +95,7 @@ function draw17(t, x) {
     const r = demonShadow(t, ctx, { hands: (c) => {
       const tgtUp = () => [(c.grip[0] - c.x0) / c.k + RAPART.up[0] * rip, (c.footY - c.grip[1]) / c.k + RAPART.up[1] * rip];
       const tgtDn = () => [(c.grip[0] - c.x0) / c.k + RAPART.dn[0] * rip, (c.footY - c.root[1]) / c.k + RAPART.dn[1] * rip - 0.05];
-      let st1 = { pose: { ...c.s.pose, head: { ...(c.s.pose.head ?? {}), nod: (c.s.pose.head?.nod ?? 0) - 6 * ease((t - x.t0) / 0.25) } }, Y: 90, x: c.s.x };
+      let st1 = { pose: { ...c.s.pose, head: { ...(c.s.pose.head ?? {}), nod: (c.s.pose.head?.nod ?? 0) - 6 * ease((t - x.t0) / 0.25) } }, Y: -90, x: c.s.x };
       st1 = reachTo(AD, st1, "R", tgtUp, { t, t0: 39.30, ramp: 0.25, pose: "hold", step: false });
       st1 = reachTo(AD, st1, "L", tgtDn, { t, t0: 39.30, ramp: 0.25, pose: "hold", step: false });
       return { pose: st1.pose };
@@ -113,7 +115,7 @@ function draw17(t, x) {
     }
     return svg;
   };
-  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk: t < RIP_T ? { swing: 0.1 } : null, doorShadow: fn, faces: faceBoxes() });
+  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk: t < RIP_T ? { swing: 0.1 } : null, whiskDx: WHISK_DX, doorShadow: fn, faces: faceBoxes() });
   return finish(S.back + S.mid + S.front + S.light, t);
 }
 
