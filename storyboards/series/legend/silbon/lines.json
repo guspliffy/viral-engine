@@ -1,0 +1,127 @@
+{
+ "_about": "El Silbón (the Whistler), folklore, recipe A, all code. Lines v2 (= v1 + swipe review 1), 11 Dec 2026. Hook H1 starred (HOOKS.md). Speakers: N narrator, K the girl (9), G her grandmother (hard of hearing). He never speaks: only his WHISTLE (a real recorded whistle, the scale do-re-mi-fa-sol-la-si). VoxCPM2; narrator read 15 % faster. Counts read as one comma phrase, clearly spoken (Kuchisake lesson: whispered single words come back empty).",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "K": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of nine, clear, small, first curious then scared, not cute"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old grandmother, a little loud because she hears badly, low and calm, then dead serious"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never whistle at night.",
+   "low, close, slow"
+  ],
+  [
+   "L02",
+   "K",
+   "Someone's whistling back... far away.",
+   "curious, a small smile, outward"
+  ],
+  [
+   "L03",
+   "N",
+   "Far away means he's right behind you.",
+   "quiet, urgent"
+  ],
+  [
+   "L04",
+   "N",
+   "They call him El Silbón.",
+   "slow, dark"
+  ],
+  [
+   "L05",
+   "G",
+   "He hates chili.",
+   "fierce, out of breath, a little loud"
+  ],
+  [
+   "L06",
+   "G",
+   "Loud... good. He's far.",
+   "relieved, a little loud"
+  ],
+  [
+   "L07",
+   "G",
+   "If he gets in, he counts his bones.",
+   "low, grim, clearly spoken"
+  ],
+  [
+   "L08",
+   "G",
+   "Whoever doesn't hear the last one... never wakes up.",
+   "close, dead serious, clearly spoken"
+  ],
+  [
+   "L09",
+   "K",
+   "It's getting quieter.",
+   "relieved, soft"
+  ],
+  [
+   "L10",
+   "G",
+   "Quieter?",
+   "the smile drops, a breath"
+  ],
+  [
+   "L11",
+   "N",
+   "He killed his own father.",
+   "flat, dark"
+  ],
+  [
+   "L12",
+   "N",
+   "Now he counts his bones. All two hundred and six.",
+   "dark, slow"
+  ],
+  [
+   "L13",
+   "G",
+   "I can't hear them, mija.",
+   "close, shaking, she knows what it means, clearly spoken"
+  ],
+  [
+   "L14",
+   "K",
+   "One, two, three,",
+   "small, shaking, clearly spoken, counting"
+  ],
+  [
+   "L15",
+   "K",
+   "a hundred and one, a hundred and two,",
+   "tears, clearly spoken, counting faster"
+  ],
+  [
+   "L16",
+   "K",
+   "two hundred and five...",
+   "barely, clearly spoken"
+  ],
+  [
+   "L17",
+   "K",
+   "Two hundred and six.",
+   "crushed, a breath, clearly spoken"
+  ],
+  [
+   "L18",
+   "G",
+   "Is it over? I can't hear a thing.",
+   "smiling, warm, a little loud"
+  ]
+ ]
+}
