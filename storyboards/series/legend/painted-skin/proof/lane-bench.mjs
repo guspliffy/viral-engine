@@ -24,12 +24,17 @@ for (const [i, [view, dawn]] of list.entries()) {
   const th = dawn ? PK.SHOT_TH[34] : (TH[view] ?? 0.6);
   PK.mood(th, dawn);
   const t0 = Date.now();
-  let body; try { body = PL.lane(view, 1.3, { dawn }); } catch (e) { console.log(view, dawn, "THROW", e.stack.split("\n").slice(0, 4).join(" | ")); continue; }
+  let body, P; try { P = PL.laneParts(view, 1.3, { dawn }); body = PK.defs() + P.back + P.mid + P.front + P.light([]) + PK.grade() + PK.vignette() + PK.grain(3); } catch (e) { console.log(view, dawn, "THROW", e.stack.split("\n").slice(0, 4).join(" | ")); continue; }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${body}</svg>`;
   await pg.setContent(`<body style="margin:0;background:#000">${svg}</body>`);
   const png = await pg.screenshot({ type: "png" }), b64 = png.toString("base64");
-  const st = await pg.evaluate(async (b) => { const im = new Image(); im.src = "data:image/png;base64," + b; await im.decode(); const c = document.createElement("canvas"); c.width = 270; c.height = 480; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 270, 480); const d = g.getImageData(0, 0, 270, 480).data; let s = 0, nb = 0; for (let k = 0; k < d.length; k += 4) { const l = (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255; s += l; if (l < 0.04) nb++; } return { mean: Math.round(s / (d.length / 4) * 1000) / 10, nearBlack: Math.round(nb / (d.length / 4) * 1000) / 10 }; }, b64);
-  console.log(`${String(i).padStart(2)} ${view.padEnd(16)} dawn ${dawn} th ${th} mean ${st.mean}% nearBlack ${st.nearBlack}%  svg ${(svg.length / 1024).toFixed(0)} KB ${Date.now() - t0} ms`);
+  const st = await pg.evaluate(async ([b, pools]) => { const im = new Image(); im.src = "data:image/png;base64," + b; await im.decode(); const c = document.createElement("canvas"); c.width = 270; c.height = 480; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 270, 480); const d = g.getImageData(0, 0, 270, 480).data; let s = 0, nb = 0; for (let k = 0; k < d.length; k += 4) { const l = (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255; s += l; if (l < 0.04) nb++; } 
+    // item 10: mean luminance inside the inner step of every ground pool (screen polygons, scaled to 270 x 480)
+    const mk = document.createElement("canvas"); mk.width = 270; mk.height = 480; const mg = mk.getContext("2d"); mg.fillStyle = "#fff"; for (const pl of pools) { mg.beginPath(); pl.forEach((p, i) => (i ? mg.lineTo(p[0] / 4, p[1] / 4) : mg.moveTo(p[0] / 4, p[1] / 4))); mg.closePath(); mg.fill(); }
+    const md = mg.getImageData(0, 0, 270, 480).data; let ps = 0, pn = 0; for (let k = 0; k < d.length; k += 4) if (md[k] > 128) { ps += (0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]) / 255; pn++; }
+    return { mean: Math.round(s / (d.length / 4) * 1000) / 10, nearBlack: Math.round(nb / (d.length / 4) * 1000) / 10, pool: pn ? Math.round(ps / pn * 1000) / 10 : null, poolPx: pn * 16 }; }, [b64, P.pools]);
+  const lw = P.lanterns.filter((l) => l.x + l.w / 2 > 0 && l.x - l.w / 2 < 1080 && l.y + l.w * 0.57 > 0 && l.y - l.w * 0.57 < 1920).reduce((m, l) => Math.max(m, l.w), 0);
+  console.log(`${String(i).padStart(2)} ${view.padEnd(16)} dawn ${dawn} th ${th} mean ${st.mean}% nearBlack ${st.nearBlack}% pools ${st.pool}% (${st.poolPx} px) lantern ${lw} px  svg ${(svg.length / 1024).toFixed(0)} KB ${Date.now() - t0} ms`);
   writeFileSync(SCR + `lane-${String(i).padStart(2, "0")}-${view}-${dawn ? "dawn" : "night"}.png`, png);
   cells.push({ i, view, dawn, b64 });
 }

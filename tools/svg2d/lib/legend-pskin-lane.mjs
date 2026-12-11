@@ -22,6 +22,10 @@
 //            stall "open" | "packed" (default "open" at night, "packed" from dawn .5: charms and bells gone, cloth folded)  heap true/false (default true)
 //            frontZ cm        lantern strings / boards / props nearer than this depth go to `front` (default 300 for the tracking view, else 240).
 //            threat / shot    if given, PK.mood(threat | SHOT_TH[shot], dawn) is called here; else the board's mood stays.   seed 1 (hand-cut marks)   grain seed 3 }
+//   ITEM 10 (X4, 11 Dec): lantern 42 x 48 cm red/gold + 25 cm tassel + lit core (40 % of the body); per lantern a ground pool 2.4 x 1.0 m in 2 flat steps (clamped to the lane walls) and, for the x = +-95 / +-300 lanterns,
+//     a wall wash r 1.2 m; 3 shutter bays with a 4 px warm slit (SLITS); stall + taoist-close get one extra hung lantern each (HERO, world-fixed, cord out of frame; o.hero = [[x, y, h], ...] overrides);
+//     heap = low mound + 3 weave baskets (one upturned seat, top = madman anchor h 65) + 2 broken jars + shards + straw + 2 rags + 120 x 70 mat; burner = bronze tripod bowl with ash + 3 sticks; dawn sky #9aa4b4, mist 1.2 m #c4c8d0.
+//     laneParts() also returns pools (inner-step screen polygons) and lanterns ({ x, y, w } px) for the bench; nothing else of the API changed.
 // Deterministic: hash seeds only. Numbers I chose (not in the design): shop bays 300 cm; lanterns 40 cm wide; lantern string 358 cm at the walls, sag 12; stall lamp at (-182, 440, 105); the charm rack at the
 //   table's east end; the scroll (painted mountains) on the square's west wall at y 380; temple steps 3 x 13 cm over y 0..75; the incense burner at (70, 170).
 import * as PK from "./legend-pskin-look.mjs";
@@ -40,7 +44,7 @@ function ctx(view, t, o) {
   const dawn = clamp(o.dawn ?? PK.dawnAmt());
   const c = { v, cam, t, o, dawn, seed: o.seed ?? 1, items: [], eye: v.C[2], C: v.C,
     lant: o.lantern ?? clamp(1 - dawn / 0.6), moon: o.moon ?? (dawn > 0.5 ? 0.25 : 0.9),
-    packed: (o.stall ?? (dawn >= 0.5 ? "packed" : "open")) === "packed", frontZ: o.frontZ ?? (v.name === "s2-lane-track" || v.yaw === 90 ? 300 : 240), lights: [], pools: [] };
+    packed: (o.stall ?? (dawn >= 0.5 ? "packed" : "open")) === "packed", frontZ: o.frontZ ?? (v.name === "s2-lane-track" || v.yaw === 90 ? 300 : 240), lights: [], pools: [], gp: [], lw: [] };
   c.P = (x, y, h) => cam.project([x, y, h]);
   c.z = (x, y, h) => cam.depth([x, y, h]);
   return c;
@@ -76,7 +80,8 @@ const shade = (col, k, seed) => mix(col, k > 0 ? PK.INK : "#ffffff", Math.abs(k)
 // ---------------------------------------------------------------- sky + ground
 function sky(c) {
   const id = PK.uid("sk"), cl = c.dawn > 0.3 ? [[80, 520, 380, 36], [560, 340, 420, 30], [250, 700, 520, 40], [760, 640, 300, 28]] : [[120, 360, 420, 30], [640, 520, 380, 26]];
-  let s = `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1150">${[[0, M.sky0], [0.45, mix(M.sky0, M.sky1, 0.55)], [0.8, M.sky1], [1, M.sky2]].map(([o, k]) => `<stop offset="${o}" stop-color="${k}"/>`).join("")}</linearGradient></defs><rect width="${W}" height="${H}" fill="${M.sky0}"/><rect width="${W}" height="1150" fill="url(#${id})"/>`;
+  const dw = c.dawn > 0.3 ? Math.min(1, c.dawn / 0.7) * 0.82 : 0, sk = (k) => mix(k, LN.sky, dw);   // item 10: grey dawn sky #9aa4b4
+  let s = `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1150">${[[0, sk(M.sky0)], [0.45, sk(mix(M.sky0, M.sky1, 0.55))], [0.8, sk(M.sky1)], [1, sk(M.sky2)]].map(([o, k]) => `<stop offset="${o}" stop-color="${k}"/>`).join("")}</linearGradient></defs><rect width="${W}" height="${H}" fill="${sk(M.sky0)}"/><rect width="${W}" height="1150" fill="url(#${id})"/>`;
   cl.forEach(([x, y, w, hh], i) => { const pts = Array.from({ length: 12 }, (_, j) => { const a = j / 12 * Math.PI * 2; return { x: x + Math.cos(a) * w * (1 + jit(c.seed * 7 + i * 13 + j, 0.12)), y: y + Math.sin(a) * hh * (1 + jit(c.seed * 5 + i * 11 + j, 0.2)) }; });
     s += `<path d="${PK.smoothPath(pts, true, 0.5)}" fill="${mix(M.sky1, M.sky2, 0.5)}" opacity="${n(c.dawn > 0.3 ? 0.42 : 0.2)}"/>`; });
   return s;
@@ -108,7 +113,7 @@ function roofAndEave(c, F, u0, u1, h, seed, out = 60) {
   s += poly(c, [F.pt(u0, h + 12, out), F.pt(u1, h + 12, out), F.pt(u1, h + 17, out - 2), F.pt(u0, h + 17, out - 2)], mix(M.tile, E.moon, 0.45), { a: 0.7 * c.moon });   // moon rim along the eave
   return s;
 }
-function bay(c, F, u0, u1, kind, seed, side) {
+function bay(c, F, u0, u1, kind, seed, side, slit = false, washes = []) {
   const w = u1 - u0, R = (a, b, h0, h1, out = 0) => F.rect(a, b, h0, h1, out);
   let s = poly(c, R(u0, u1, 0, 300), M.plaster, { seed, wob: 1.2, tex: [[M.plasterT, M.shutterT, M.plasterL], 4, 14, 40, 0.22] });                                            // wall
   s += poly(c, R(u0, u1, 0, 22), M.laneL, { a: 0.7 });                                                                                         // plinth
@@ -119,6 +124,8 @@ function bay(c, F, u0, u1, kind, seed, side) {
       s += poly(c, R(a + 0.4, a + 1.6, 0, top), M.shutterL, { a: 0.6 }); }
     for (const [h0, h1] of [[56, 68], [168, 180]]) s += poly(c, R(u0 + 12, u1 - 12, h0, h1, 2), M.shutterL);
     const mid = (u0 + u1) / 2;
+    if (slit && c.lant > 0.02) { const sq = c.P(...F.pt(mid, 120, 0)), wc = Math.max(2.4, 4 / Math.max(0.3, sq.s));   // a warm slit between two shutter leaves, >= 4 px wide
+      s += poly(c, R(mid - wc * 1.9, mid + wc * 1.9, 6, 242, 1), E.lanternPool, { a: 0.22 * c.lant }) + poly(c, R(mid - wc / 2, mid + wc / 2, 8, 240, 1.5), LN.core, { a: 0.95 * c.lant }); }
     s += poly(c, R(mid - 22, mid + 22, 112, 124, 3), M.shutterL) + poly(c, R(mid - 1, mid + 1, 124, 150, 3), M.bell, { a: 0.7 });
     if (kind === "gate") { s += poly(c, R(mid - 60, mid + 60, 0, 250, 4), M.shutterL, { seed, tex: [[M.shutterT, M.shutter], 3, 6, 26, 0.3] });
       for (let i = -2; i <= 2; i++) for (const hh of [60, 110, 160, 210]) s += poly(c, R(mid + i * 22 - 3, mid + i * 22 + 3, hh - 3, hh + 3, 6), M.bell, { a: 0.55 });
@@ -139,10 +146,19 @@ function bay(c, F, u0, u1, kind, seed, side) {
   for (const u of [u0, u1]) s += poly(c, R(u - 8, u + 8, 0, 262, 6), M.shutterL, { wob: 0.6 });                                                  // posts
   s += poly(c, R(u0, u1, 250, 264, 8), M.shutterL, { a: 0.95 });                                                                              // lintel
   if (kind !== "gate") { const a = u0 + w / 2 - 28, b = a + 56; s += poly(c, R(a - 5, b + 5, 272, 296, 2), M.shutterL) + poly(c, R(a, b, 276, 292, 3), mix(M.paper, M.shutter, 0.55), { a: 0.7 }); s += poly(c, R(a + 27, a + 29, 276, 292, 4), M.shutterL, { a: 0.8 }); }
+  // a lantern's wall wash: radius 1.2 m, #a86a4a at 30 %, clipped to this bay's wall (u in u0..u1, h 0..300)
+  if (c.lant > 0.02) for (const [uc, hc] of washes) { if (uc + 120 < u0 || uc - 120 > u1) continue;
+    const ring = Array.from({ length: 26 }, (_, i) => { const a = i / 26 * Math.PI * 2; return F.pt(clamp(uc + Math.cos(a) * 120, u0, u1), clamp(hc + Math.sin(a) * 120, 1, 300), 1.2); });
+    s += poly(c, ring, LN.wash, { a: 0.3 * c.lant }); }
   s += roofAndEave(c, F, u0 - 4, u1 + 4, 300, seed);
   return s;
 }
+const SLITS = { LW: [4], LE: [6], SE: [0] };   // item 10: 3 shutter bays with a warm slit
 const KINDS = ["shutter", "paper", "shutter", "open", "shutter", "gate", "paper", "shutter", "open", "shutter", "paper"];
+// the lanterns whose light lands on a wall: [u, h] along this wall (lane: the lanterns at x = -95 / +95 on the west / east wall; square: x = -300 / +300 on the SW / SE wall)
+const washOf = (d) => { const out = []; if (!d.key.match(/^(LW|LE|SW|SE)$/)) return out;
+  for (const L of S2.LANTERNS) for (const [x, y] of L.at) { const lane = y >= 900, west = d.key.endsWith("W"); if ((lane ? d.key[0] === "L" : d.key[0] === "S") && (lane ? Math.abs(x) === 95 : Math.abs(x) === 300) && (x < 0) === west) out.push([y - d.P0[1], 240]); }
+  return out; };
 function bays(c) {
   const defs = [
     { P0: [-170, 900, 0], du: [0, 1, 0], nr: [1, 0, 0], len: 3300, side: -1, key: "LW" },
@@ -158,7 +174,7 @@ function bays(c) {
     for (let i = 0; i < nb; i++) {
       const u0 = i * bw, u1 = (i + 1) * bw, mid = F.pt((u0 + u1) / 2, 150, 0), seed = c.seed * 100 + di * 17 + i * 5;
       let kind = KINDS[(di * 3 + i) % KINDS.length]; if (d.key === "SW" && i === 1) kind = "shutter";
-      add(c, c.z(mid[0], mid[1], 150) + 1, "back", `<g>${bay(c, F, u0, u1, kind, seed, d.side)}</g>`);
+      add(c, c.z(mid[0], mid[1], 150) + 1, "back", `<g>${bay(c, F, u0, u1, kind, seed, d.side, (SLITS[d.key] ?? []).includes(i) && kind === "shutter", washOf(d))}</g>`);
     }
   });
   // the lane's end: the dark gap of a turning, a pale arch
@@ -182,24 +198,28 @@ function cyl(c, x, y, h0, h1, r0, r1, fill, o = {}) {
   const rx0 = r0 * q0.s, rx1 = r1 * q1.s, e0 = clamp(Math.abs(c.eye - h0) / hd, 0.04, 0.9), e1 = clamp(Math.abs(c.eye - h1) / hd, 0.04, 0.9), ry0 = rx0 * e0, ry1 = rx1 * e1;
   const body = `M${n(q1.x - rx1)},${n(q1.y)} L${n(q0.x - rx0)},${n(q0.y)} A${n(rx0)} ${n(ry0)} 0 0 0 ${n(q0.x + rx0)},${n(q0.y)} L${n(q1.x + rx1)},${n(q1.y)} Z`, id = PK.uid("y");
   let s = `<path d="${body}" fill="${fill}"/><clipPath id="${id}"><path d="${body}"/></clipPath><g clip-path="url(#${id})">`;
-  s += `<rect x="${n(q0.x - rx0 * 1.1)}" y="${n(Math.min(q1.y, q0.y))}" width="${n(rx0 * 1.1)}" height="${n(Math.abs(q0.y - q1.y) + ry0)}" fill="${mix(fill, E.moon, o.hiA ?? 0.1)}" opacity="0.9"/><rect x="${n(q0.x + rx0 * 0.35)}" y="${n(Math.min(q1.y, q0.y))}" width="${n(rx0 * 0.8)}" height="${n(Math.abs(q0.y - q1.y) + ry0)}" fill="${PK.INK}" opacity="0.26"/>`;
+  s += `<rect x="${n(q0.x - rx0 * 1.1)}" y="${n(Math.min(q1.y, q0.y))}" width="${n(rx0 * 1.1)}" height="${n(Math.abs(q0.y - q1.y) + ry0)}" fill="${mix(fill, E.moon, o.hiA ?? 0.1)}" opacity="0.9"/><rect x="${n(q0.x + rx0 * 0.35)}" y="${n(Math.min(q1.y, q0.y))}" width="${n(rx0 * 0.8)}" height="${n(Math.abs(q0.y - q1.y) + ry0)}" fill="${o.shade ?? PK.INK}" opacity="${o.shade ? 0.9 : 0.26}"/>`;
+  if (o.weave2) { const nb = Math.max(4, Math.round(Math.abs(h1 - h0) / 7)); for (let i = 0; i < nb; i += 2) { const f0 = i / nb, f1 = (i + 1) / nb, qa = c.P(x, y, h0 + (h1 - h0) * f0), qb = c.P(x, y, h0 + (h1 - h0) * f1), ra = (r0 + (r1 - r0) * f0) * qa.s, rb = (r0 + (r1 - r0) * f1) * qb.s, ea = e0 + (e1 - e0) * f0, eb = e0 + (e1 - e0) * f1;
+    s += `<path d="M${n(qb.x - rb)},${n(qb.y)} A${n(rb)} ${n(rb * eb)} 0 0 0 ${n(qb.x + rb)},${n(qb.y)} L${n(qa.x + ra)},${n(qa.y)} A${n(ra)} ${n(ra * ea)} 0 0 1 ${n(qa.x - ra)},${n(qa.y)} Z" fill="${o.weave2[1]}" opacity="0.85"/>`; }
+    const nv = 9; for (let i = 1; i < nv; i++) { const u = -1 + 2 * i / nv, qa = c.P(x, y, h0), qb = c.P(x, y, h1); s += `<path d="M${n(qa.x + u * rx0)},${n(qa.y + ry0 * Math.sqrt(1 - u * u))} L${n(qb.x + u * rx1)},${n(qb.y + ry1 * Math.sqrt(1 - u * u))}" stroke="${o.weave2[1]}" stroke-width="${n(Math.max(1, rx0 * 0.035))}" opacity="0.55"/>`; } }
   if (o.weave) { const hh = Math.abs(q0.y - q1.y); for (let i = 0; i < Math.max(4, hh / 7); i++) s += `<path d="M${n(q0.x - rx0)},${n(q1.y + i * 7)} q${n(rx0)},${n(ry0 * 1.4)} ${n(rx0 * 2)},0" stroke="${o.weave}" stroke-width="2" fill="none" opacity="0.5"/>`; }
   for (const f of o.bands ?? []) { const q = c.P(x, y, h0 + (h1 - h0) * f), r = (r0 + (r1 - r0) * f) * q.s; s += `<path d="M${n(q.x - r)},${n(q.y)} A${n(r)} ${n(r * e0)} 0 0 0 ${n(q.x + r)},${n(q.y)}" stroke="${o.bandCol ?? M.shutterL}" stroke-width="${n(Math.max(2, q.s * 3))}" fill="none"/>`; }
   s += `</g>`;
   if (c.eye > h1 - 3) s += `<ellipse cx="${n(q1.x)}" cy="${n(q1.y)}" rx="${n(rx1)}" ry="${n(ry1)}" fill="${o.top ?? PK.INK}" opacity="${o.topA ?? 0.85}"/><ellipse cx="${n(q1.x)}" cy="${n(q1.y)}" rx="${n(rx1)}" ry="${n(ry1)}" fill="none" stroke="${o.rim ?? mix(fill, "#ffffff", 0.18)}" stroke-width="${n(Math.max(1.5, q1.s * 2))}"/>`;
   return s;
 }
+const yyMax = (P) => Math.max(...P.map((p) => p.y));
 // a jar (belly profile), optionally broken (jagged mouth, dark inside)
 function jar(c, x, y, h0, Hc, R, fill, seed, broken) {
   const q = c.P(x, y, h0); if (q.z < 20) return "";
   const s0 = q.s, prof = [[0, 0.5], [0.08, 0.78], [0.35, 1], [0.62, 0.9], [0.84, 0.55], [0.96, 0.5]], L = [], Rr = [];
   prof.forEach(([hh, rr]) => { L.push({ x: q.x - rr * R * s0, y: q.y - hh * Hc * s0 }); Rr.push({ x: q.x + rr * R * s0, y: q.y - hh * Hc * s0 }); });
   let top = [];
-  if (broken) { const yy = q.y - Hc * s0 * (0.62 + 0.3 * hash(seed)); top = [{ x: q.x + R * 0.45 * s0, y: yy }, { x: q.x + R * 0.2 * s0, y: yy - 14 * s0 }, { x: q.x - R * 0.05 * s0, y: yy + 5 * s0 }, { x: q.x - R * 0.3 * s0, y: yy - 18 * s0 }, { x: q.x - R * 0.7 * s0, y: yy }]; }
+  if (broken) { const yy = q.y - Hc * s0 * (0.62 + 0.3 * hash(seed)); top = [{ x: q.x + R * 0.62 * s0, y: yy + 2 * s0 }, { x: q.x + R * 0.5 * s0, y: yy - 16 * s0 }, { x: q.x + R * 0.28 * s0, y: yy + 3 * s0 }, { x: q.x + R * 0.12 * s0, y: yy - 11 * s0 }, { x: q.x - R * 0.06 * s0, y: yy + 7 * s0 }, { x: q.x - R * 0.28 * s0, y: yy - 20 * s0 }, { x: q.x - R * 0.5 * s0, y: yy + 2 * s0 }, { x: q.x - R * 0.7 * s0, y: yy - 8 * s0 }]; }
   const ring = broken ? [...L.slice(0, 4), { x: q.x - R * 0.8 * s0, y: q.y - Hc * 0.6 * s0 }, ...top.reverse(), { x: q.x + R * 0.8 * s0, y: q.y - Hc * 0.6 * s0 }, ...Rr.slice(0, 4).reverse()] : [...L, ...Rr.reverse()];
-  const d = PK.smoothPath(ring, true, broken ? 0.18 : 0.45), id = PK.uid("j");
+  const d = PK.smoothPath(ring, true, broken ? 0.04 : 0.45), id = PK.uid("j");
   let s = `<path d="${d}" fill="${fill}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><ellipse cx="${n(q.x - R * 0.3 * s0)}" cy="${n(q.y - Hc * 0.4 * s0)}" rx="${n(R * 0.3 * s0)}" ry="${n(Hc * 0.28 * s0)}" fill="${mix(fill, E.moon, 0.18)}"/><rect x="${n(q.x + R * 0.3 * s0)}" y="${n(q.y - Hc * s0)}" width="${n(R * s0)}" height="${n(Hc * s0)}" fill="${PK.INK}" opacity="0.28"/></g>`;
-  if (broken) s += `<path d="${PK.smoothPath(top.concat([{ x: q.x, y: top[2].y + 14 * s0 }]), true, 0.1)}" fill="${M.templeIn}" opacity="0.9"/>`;
+  if (broken) s += `<path d="${PK.smoothPath(top.concat([{ x: q.x, y: yyMax(top) + 12 * s0 }]), true, 0.05)}" fill="${M.templeIn}" opacity="0.9"/>`;
   else s += `<ellipse cx="${n(q.x)}" cy="${n(q.y - Hc * 0.96 * s0)}" rx="${n(R * 0.5 * s0)}" ry="${n(R * 0.12 * s0)}" fill="${M.templeIn}"/>`;
   return s;
 }
@@ -241,36 +261,53 @@ function props(c) {
 }
 
 // ---------------------------------------------------------------- lanterns
-function lantern(c, x, y, hc, ph, size = 1, key = 0) {
-  const sw = Math.sin(c.t * 1.25 + ph) * 4, X = x + sw, q = c.P(X, y, hc), q2 = c.P(x, y, hc + 44);
+// Item 10 (X4): the paper lantern is 42 x 48 cm, red #c8323c / shade #8f2030, gold caps #c9a24a, tassel 25 cm, lit core #ffc46b over 40 % of the body (area ratio .64 x .64), dawn = out (#7a2f3a).
+const LN = { red: "#c8323c", shade: "#8f2030", gold: "#c9a24a", core: "#ffc46b", out: "#7a2f3a", wash: "#a86a4a", mist: "#c4c8d0", sky: "#9aa4b4" };
+function lantern(c, x, y, hc, ph, size = 1, key = 0, hang = null) {
+  const sw = Math.sin(c.t * 1.25 + ph) * 4, X = x + sw, q = c.P(X, y, hc), q2 = c.P(x, y, hang ?? hc + 44);
   if (q.z < 30) return "";
-  const rx = 20 * size * q.s, ry = 17 * size * q.s, cx = q.x, cy = q.y, lit = c.lant, ang = Math.sin(c.t * 1.25 + ph + 0.6) * 3, topY = cy - ry - 5 * q.s;
-  if (cx < -120 || cx > W + 120 || cy < -120 || cy > H + 120) return "";
-  const body = lit > 0.02 ? mix(M.charm, E.lantern, 0.35 + 0.65 * lit) : mix(M.charm, M.shutterL, 0.25), rib = mix(body, PK.INK, 0.45);
+  const k = q.s * size, rx = 21 * k, ry = 24 * k, cx = q.x, cy = q.y, lit = c.lant, ang = Math.sin(c.t * 1.25 + ph + 0.6) * 3, cap = 5.5 * k, topY = cy - ry;
+  if (cx < -120 - rx || cx > W + 120 + rx || cy < -120 - ry || cy > H + 120 + ry) return "";
+  const body = mix(LN.out, LN.red, lit), shade = mix(mix(LN.out, PK.INK, 0.3), LN.shade, lit), gold = mix(mix(LN.gold, PK.INK, 0.42), LN.gold, lit), rib = mix(body, PK.INK, 0.5), lw = Math.max(1.2, k * 1.1);
+  const barrel = (sx, sy, ox) => `M${n(cx + ox - 0.62 * rx * sx)},${n(cy - ry * sy)} C${n(cx + ox - 1.15 * rx * sx)},${n(cy - 0.6 * ry * sy)} ${n(cx + ox - 1.15 * rx * sx)},${n(cy + 0.6 * ry * sy)} ${n(cx + ox - 0.62 * rx * sx)},${n(cy + ry * sy)} L${n(cx + ox + 0.62 * rx * sx)},${n(cy + ry * sy)} C${n(cx + ox + 1.15 * rx * sx)},${n(cy + 0.6 * ry * sy)} ${n(cx + ox + 1.15 * rx * sx)},${n(cy - 0.6 * ry * sy)} ${n(cx + ox + 0.62 * rx * sx)},${n(cy - ry * sy)} Z`;
+  const id = PK.uid("ln");
   let s = `<g transform="rotate(${n(ang)} ${n(cx)} ${n(topY)})">`;
-  s += `<path d="M${n(q2.x)},${n(q2.y)} L${n(cx)},${n(topY - 4 * q.s)}" stroke="${M.shutterL}" stroke-width="${n(Math.max(1.2, q.s * 1.4))}"/>`;
-  s += `<rect x="${n(cx - rx * 0.4)}" y="${n(topY - 3 * q.s)}" width="${n(rx * 0.8)}" height="${n(7 * q.s)}" fill="${M.shutterL}"/>`;
-  s += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${body}"/>`;
-  s += `<ellipse cx="${n(cx - rx * 0.12)}" cy="${n(cy - ry * 0.1)}" rx="${n(rx * 0.7)}" ry="${n(ry * 0.72)}" fill="${lit > 0.02 ? mix(E.lanternPool, E.lantern, 0.5) : mix(body, E.moon, 0.1)}" opacity="${n(0.2 + 0.5 * lit)}"/>`;
-  for (const k of [-0.62, -0.25, 0.25, 0.62]) s += `<path d="M${n(cx + k * rx * 0.3)},${n(cy - ry)} Q${n(cx + k * rx * 1.25)},${n(cy)} ${n(cx + k * rx * 0.3)},${n(cy + ry)}" stroke="${rib}" stroke-width="${n(Math.max(1.2, q.s * 1.1))}" fill="none" opacity="0.7"/>`;
-  s += `<rect x="${n(cx - rx * 0.45)}" y="${n(cy + ry - 2 * q.s)}" width="${n(rx * 0.9)}" height="${n(6 * q.s)}" fill="${M.shutterL}"/>`;
-  for (const k of [-0.25, 0, 0.25]) s += `<path d="M${n(cx + k * rx)},${n(cy + ry + 3 * q.s)} q${n(k * rx * 0.2)},${n(14 * q.s)} ${n(k * rx * 0.3 + Math.sin(c.t * 1.5 + ph + k * 5) * 1.5)},${n(26 * q.s)}" stroke="${mix(M.charm, M.shutterL, 0.3)}" stroke-width="${n(Math.max(1.2, 1.8 * q.s))}" fill="none"/>`;
+  s += `<path d="M${n(q2.x)},${n(q2.y)} L${n(cx)},${n(topY - cap - 3 * k)}" stroke="${M.shutterL}" stroke-width="${n(Math.max(1.2, k * 1.2))}"/>`;
+  s += `<path d="${barrel(1, 1, 0)}" fill="${shade}"/><clipPath id="${id}"><path d="${barrel(1, 1, 0)}"/></clipPath><g clip-path="url(#${id})"><path d="${barrel(0.9, 1.04, -0.12 * rx)}" fill="${body}"/>`;
+  if (lit > 0.02) s += `<ellipse cx="${n(cx - rx * 0.08)}" cy="${n(cy)}" rx="${n(rx * 0.82)}" ry="${n(ry * 0.82)}" fill="${mix(LN.red, LN.core, 0.5)}" opacity="${n(0.9 * lit)}"/><ellipse cx="${n(cx - rx * 0.1)}" cy="${n(cy)}" rx="${n(rx * 0.64)}" ry="${n(ry * 0.64)}" fill="${LN.core}" opacity="${n(0.96 * lit)}"/>`;
+  for (const f of [-0.62, -0.22, 0.22, 0.62]) s += `<path d="M${n(cx + f * rx * 0.3)},${n(cy - ry)} Q${n(cx + f * rx * 1.5)},${n(cy)} ${n(cx + f * rx * 0.3)},${n(cy + ry)}" stroke="${rib}" stroke-width="${n(lw)}" fill="none" opacity="0.6"/>`;
   s += `</g>`;
-  if (lit > 0.02) { c.lights.push({ x: cx, y: cy, r: 150 * size * q.s * (0.94 + 0.06 * Math.sin(c.t * 5 + ph * 3)), a: 0.26 * lit, near: q.z }); }
+  const capP = (sgn) => { const y0 = sgn < 0 ? topY : cy + ry; return `<path d="M${n(cx - 0.52 * rx)},${n(y0)} L${n(cx + 0.52 * rx)},${n(y0)} L${n(cx + 0.4 * rx)},${n(y0 + sgn * cap)} L${n(cx - 0.4 * rx)},${n(y0 + sgn * cap)} Z" fill="${gold}" stroke="${mix(gold, PK.INK, 0.5)}" stroke-width="${n(Math.max(0.8, k * 0.5))}"/>`; };
+  s += capP(-1) + capP(1) + `<circle cx="${n(cx)}" cy="${n(topY - cap - 1.2 * k)}" r="${n(2.6 * k)}" fill="${gold}"/>`;
+  // tassel 25 cm: cord 6 + knot 3.5 + fringe 15.5
+  const by = cy + ry + cap, kn = by + 6 * k;
+  s += `<path d="M${n(cx)},${n(by)} L${n(cx)},${n(kn)}" stroke="${gold}" stroke-width="${n(Math.max(1.2, k * 1.1))}"/><ellipse cx="${n(cx)}" cy="${n(kn + 1.7 * k)}" rx="${n(2.4 * k)}" ry="${n(2.1 * k)}" fill="${gold}"/>`;
+  for (let i = -2; i <= 2; i++) s += `<path d="M${n(cx + i * 0.35 * k)},${n(kn + 3 * k)} q${n(i * 0.5 * k)},${n(8 * k)} ${n(i * 1.5 * k + Math.sin(c.t * 1.5 + ph + i * 2) * 0.9 * k)},${n(21.5 * k - 6 * k)}" stroke="${mix(LN.out, LN.red, lit)}" stroke-width="${n(Math.max(1.2, 1.2 * k))}" fill="none" stroke-linecap="round"/>`;
+  s += `</g>`;
+  c.lw.push({ x: Math.round(cx), y: Math.round(cy), w: Math.round(2 * rx) });
+  if (lit > 0.02) { c.lights.push({ x: cx, y: cy, r: Math.min(560, 150 * size * q.s * (0.94 + 0.06 * Math.sin(c.t * 5 + ph * 3))), a: 0.26 * lit, near: q.z }); }
   return s;
 }
+// a lantern's ground pool: 2.4 x 1.0 m, two flat steps (outer 25 %, inner 50 % of #ffc46b; drawn as unions in poolSvg so overlaps never stack); x kept inside the lane walls
+function groundPool(c, x, y) {
+  if (c.lant <= 0.02) return;
+  const lane = y > 960, ring = (k) => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2; let px = x + Math.cos(a) * 120 * k; if (lane) px = clamp(px, -170, 170); return [px, Math.max(4, y + Math.sin(a) * 50 * k), 0]; });
+  const d = (P3) => { const p = c.cam.poly(P3); return vis(p) ? PD(p) : ""; }, inner = ring(0.6);
+  c.gp.push({ o: d(ring(1)), i: d(inner), pts: c.cam.poly(inner).map((p) => [p[0], p[1]]) });
+}
+
 function lanterns(c) {
-  for (const L of S2.LANTERNS) {
+  S2.LANTERNS.forEach((L) => {
     const sq = L.y < 900, x0 = sq ? -420 : -170, x1 = sq ? 420 : 170, hw = sq ? 350 : L.stringH + 13, sag = sq ? 22 : 12, y = L.y;
     const cord = Array.from({ length: 9 }, (_, i) => { const x = x0 + (x1 - x0) * i / 8, u = (x / ((x1 - x0) / 2)); return c.P(x + Math.sin(c.t * 0.9 + y) * 2 * (1 - u * u), y, hw - sag * (1 - u * u)); });
     const zc = c.z(0, y, 340);
     if (cord.every((q) => q.z > 20)) add(c, zc + 4, zc < c.frontZ ? "front" : "back", `<path d="M${cord.map((q) => `${n(q.x)},${n(q.y)}`).join(" L")}" stroke="${M.shutterL}" stroke-width="${n(Math.max(1.4, cord[4].s * 1.8))}" fill="none"/>`);
-    L.at.forEach(([x, yy, h], i) => { const ph = y * 0.013 + i * 2.1, s = lantern(c, x, yy, h, ph, 1, i); add(c, c.z(x, yy, h), c.z(x, yy, h) < c.frontZ ? "front" : "back", s); });
-    // a warm pool on the ground under the string
-    if (c.lant > 0.02) { const q = c.P(0, y, 0), hd = Math.max(60, Math.abs(y - c.C[1])), rx = (sq ? 300 : 230) * q.s, e = clamp(c.eye / hd, 0.1, 0.9);
-      if (q.z > 30) c.pools.push({ x: q.x, y: q.y, rx, ry: rx * e, a: 0.34 * c.lant }); }
-  }
+    L.at.forEach(([x, yy, h], i) => { const ph = y * 0.013 + i * 2.1, s = lantern(c, x, yy, h, ph, 1, i); add(c, c.z(x, yy, h), c.z(x, yy, h) < c.frontZ ? "front" : "back", s); groundPool(c, x, yy); });
+  });
+  // near lanterns the plan has none of in the stall / taoist-close frames: a hung lantern at a fixed world spot, cord running up out of frame (nearest lantern >= 220 px wide there)
+  for (const [x, y, h] of c.o.hero ?? HERO[c.v.name] ?? []) { const z = c.z(x, y, h), s = lantern(c, x, y, h, 0.7 + x * 0.01, 1, 9, 420); add(c, z, z < c.frontZ ? "front" : "back", s); groundPool(c, x, y); }
 }
+const HERO = { "s2-stall": [[-206, 549, 262]], "s2-taoist-close": [[-378, 177, 262]] };   // solved with the view cameras: nearest lantern 236 px (stall) / 226 px (taoist-close) wide
 
 // ---------------------------------------------------------------- the stall
 function stall(c) {
@@ -330,39 +367,51 @@ function stall(c) {
 }
 
 // ---------------------------------------------------------------- the heap
+// Item 10 (X4): 3 baskets 40-60 cm with a 2-tone weave (#8a6a3c / #6b4f2a), one upturned = the madman's seat (45 cm, top at the madman anchor h 65), 2 broken jars #3f6f7a (jagged rim) + 4 shards, 14 straw strokes #c9a85a,
+// 2 rags (#5c6a6e / #7a4a32), a woven mat 120 x 70 cm #9a8458 with 9 frayed strands on the mound top; each drawn once. The mound under them is low (20 cm) so the objects, not a lump, make the pile.
+const HP = { weaveA: "#8a6a3c", weaveB: "#6b4f2a", jar: "#3f6f7a", straw: "#c9a85a", ragA: "#5c6a6e", ragB: "#7a4a32", mat: "#9a8458" };
+const tintH = (hex, k = 0.14) => mix(hex, M.heap, k);
 function heap(c) {
-  const [hx, hy] = S2.HEAP.c, [sx, sy] = S2.HEAP.size, top = S2.HEAP.h, zc = c.z(hx, hy, 30), items = [];
-  // body silhouette = hull of rings (ground ring, mid ring, top pad)
+  const [hx, hy] = S2.HEAP.c, [sx, sy] = S2.HEAP.size, top = S2.HEAP.h, zc = c.z(hx, hy, 30), items = [], pad = 20;
   const ring = (rx, ry, hh, k) => Array.from({ length: k }, (_, i) => { const a = i / k * Math.PI * 2, j = 1 + jit(i * 7 + 3, 0.09); return c.P(hx + Math.cos(a) * rx * j, hy + Math.sin(a) * ry * j, hh); });
-  const pts = [...ring(sx / 2, sy / 2, 0, 18), ...ring(sx * 0.36, sy * 0.38, top * 0.6, 14), ...ring(sx * 0.22, sy * 0.24, top, 10)];
+  const pts = [...ring(sx / 2, sy / 2, 0, 18), ...ring(sx * 0.42, sy * 0.42, pad * 0.6, 14), ...ring(sx * 0.4, sy * 0.38, pad, 12)];
   if (pts.some((q) => q.z < 20)) return;
   const hull = (P) => { const p = P.map((q) => [q.x, q.y]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
     for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
     for (const q of p.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
     return lo.slice(0, -1).concat(up.slice(0, -1)); };
-  const hp = hull(pts), d = PK.smoothPath(PK.wob(hp, c.seed * 9 + 1, 4, 40), true, 0.5), id = PK.uid("h");
+  const hp = hull(pts), d = PK.smoothPath(PK.wob(hp, c.seed * 9 + 1, 3, 40), true, 0.5), id = PK.uid("h");
   const xs = hp.map((p) => p[0]), ys = hp.map((p) => p[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-  let body = `<path d="${d}" fill="${M.heap}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${PK.patches(box, [M.heapT, M.heapL, M.basket, M.cloth], c.seed + 4, 7, 0.32)}${PK.dabs(box, 26, c.seed + 8, [M.heapL, M.heapT, M.shutterL], 22, 4, 0.4)}<rect x="${n(box[0])}" y="${n((box[1] + box[3]) / 2 + (box[3] - box[1]) * 0.15)}" width="${n(box[2] - box[0])}" height="${n((box[3] - box[1]))}" fill="${PK.INK}" opacity="0.2"/></g>`;
-  add(c, zc + 2, "back", body);
-  const put = (x, y, hh, svg, hTop, k = 0) => { const z = c.z(x, y, hh); items.push({ z: z + k, layer: z < zc - 14 && hTop <= 52 ? "mid" : "back", svg }); };
-  // sack / rag lumps
-  const lumps = [[-48, -22, 22, 30, 18, M.basketT], [-10, -34, 20, 26, 16, M.cloth], [30, -26, 24, 32, 20, M.heapL], [52, 6, 18, 24, 16, mix(M.charm, M.heapL, 0.6)], [-44, 20, 16, 22, 15, M.heapL], [-16, 30, 14, 20, 14, mix(M.cloth, M.heap, 0.4)], [26, 34, 15, 22, 15, M.basketT], [-28, -4, 40, 28, 18, M.heap], [10, 6, 46, 32, 20, M.heapT], [-4, -12, 56, 24, 12, mix(M.charm, M.heapL, 0.55)]];
-  lumps.forEach(([dx, dy, hh, rx, ry, col], i) => { const q = c.P(hx + dx, hy + dy, hh); if (q.z > 20) put(hx + dx, hy + dy, hh, blob(c, q.x, q.y, rx * q.s, ry * q.s * 0.92, col, c.seed * 5 + i, { hiA: 0.2, j: 0.16 }) + folds(q.x, q.y, rx * q.s, ry * q.s, c.seed * 3 + i), hh + ry, 0); });
-  // baskets: standing, toppled, one on top with a hole
-  put(hx + 54, hy + 52, 0, cyl(c, hx + 54, hy + 52, 0, 34, 20, 27, M.basket, { weave: M.basketT, top: M.templeIn, topA: 0.5 }), 34, 6);
-  put(hx - 62, hy + 40, 0, cyl(c, hx - 62, hy + 40, 0, 30, 18, 24, M.basketT, { weave: M.basketL, top: M.templeIn, topA: 0.5 }), 30, 6);
-  put(hx - 50, hy - 36, 22, cyl(c, hx - 50, hy - 36, 22, 54, 16, 22, M.basket, { weave: M.basketT, top: M.templeIn, topA: 0.5 }), 54, 1);
-  { const q = c.P(hx + 6, hy + 62, 14); if (q.z > 20) put(hx + 6, hy + 62, 14, `<g>${blob(c, q.x, q.y, 28 * q.s, 15 * q.s, M.basket, c.seed + 71, { hiA: 0.16 })}<ellipse cx="${n(q.x + 22 * q.s)}" cy="${n(q.y)}" rx="${n(6 * q.s)}" ry="${n(13 * q.s)}" fill="${M.templeIn}" opacity="0.85"/>${PK.dabs([q.x - 24 * q.s, q.y - 10 * q.s, q.x + 18 * q.s, q.y + 10 * q.s], 8, c.seed + 3, [M.basketT], 12 * q.s, 2, 0.5)}</g>`, 28, 7); }
-  // broken jars + shards
-  put(hx - 78, hy + 6, 0, jar(c, hx - 78, hy + 6, 0, 52, 22, M.jar, c.seed + 2, true), 52, 3);
-  put(hx + 30, hy - 56, 36, jar(c, hx + 30, hy - 56, 36, 44, 18, mix(M.jar, M.heapT, 0.4), c.seed + 9, true), 80, 0);
-  put(hx + 76, hy - 6, 0, jar(c, hx + 76, hy - 6, 0, 40, 20, mix(M.jar, M.plum, 0.3), c.seed + 12, false), 40, 3);
-  for (let i = 0; i < 9; i++) { const x = hx - 90 + hash(c.seed + i * 3) * 190, y = hy + 40 + hash(c.seed + i * 3 + 1) * 70, q = c.P(x, y, 0); if (q.z > 20) { const r = (3 + 4 * hash(c.seed + i)) * q.s; put(x, y, 0, `<path d="M${n(q.x - r * 1.5)},${n(q.y)} L${n(q.x)},${n(q.y - r * 1.1)} L${n(q.x + r * 1.4)},${n(q.y - r * 0.1)} L${n(q.x + r * 0.5)},${n(q.y + r * 0.6)} Z" fill="${i % 2 ? M.jar : M.jarT}"/>`, 5, 0); } }
-  // a broken cart wheel leaning on the east side, a few sticks and a snapped broom
-  { const q = c.P(hx + 92, hy + 18, 0), r = 36 * q.s; if (q.z > 20) put(hx + 92, hy + 18, 0, `<g opacity="0.95"><circle cx="${n(q.x)}" cy="${n(q.y - r)}" r="${n(r)}" fill="none" stroke="${M.shutter}" stroke-width="${n(4 * q.s)}"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${n(q.x)},${n(q.y - r)} l${n(Math.cos(k * 1.4 + 0.3) * r)},${n(Math.sin(k * 1.4 + 0.3) * r)}" stroke="${M.shutterT}" stroke-width="${n(2.6 * q.s)}"/>`).join("")}<circle cx="${n(q.x)}" cy="${n(q.y - r)}" r="${n(5 * q.s)}" fill="${M.shutterL}"/></g>`, 70, 5); }
-  for (let i = 0; i < 4; i++) { const q = c.P(hx - 40 + i * 24, hy + 8, 56 + (i % 2) * 6), q2 = c.P(hx - 40 + i * 20 + (i - 2) * 12, hy + 8, 112 - i * 4); if (q.z > 20) put(hx - 40 + i * 20, hy + 8, 56, `<path d="M${n(q.x)},${n(q.y)} L${n(q2.x)},${n(q2.y)}" stroke="${i % 2 ? M.shutterT : M.basketT}" stroke-width="${n(Math.max(1.2, 1.3 * q.s))}" stroke-linecap="round"/>`, 56, 8); }
-  // rags: a pad of straw + cloth on top where he sits / lies
-  { const q = c.P(hx, hy, top), r = 52 * q.s; if (q.z > 20) items.push({ z: zc - 3, layer: "back", svg: blob(c, q.x, q.y, r, 15 * q.s, M.basketT, c.seed + 77, { hiA: 0.1, j: 0.2 }) + blob(c, q.x - r * 0.35, q.y - 4 * q.s, r * 0.45, 9 * q.s, mix(M.basket, M.heapL, 0.35), c.seed + 79, { hiA: 0.14, j: 0.2 }) + PK.dabs([q.x - r, q.y - 10 * q.s, q.x + r, q.y + 10 * q.s], 18, c.seed + 6, [M.basket, M.cloud, M.basketL], 20 * q.s, 2.4, 0.55) }); }
+  add(c, zc + 90, "back", `<path d="${d}" fill="${M.heap}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${PK.patches(box, [M.heapT, M.heapL, M.basket], c.seed + 4, 4, 0.3)}${PK.dabs(box, 34, c.seed + 8, [tintH(HP.straw, 0.4), tintH(HP.weaveB, 0.3), tintH(HP.ragB, 0.3), M.heapL], 24, 4, 0.55)}<rect x="${n(box[0])}" y="${n((box[1] + box[3]) / 2 + (box[3] - box[1]) * 0.2)}" width="${n(box[2] - box[0])}" height="${n((box[3] - box[1]))}" fill="${PK.INK}" opacity="0.22"/></g>`);
+  const put = (x, y, hh, svg, hTop, k = 0) => { if (!svg) return; const z = c.z(x, y, hh); items.push({ z: z + k, layer: z < zc - 14 && hTop <= 52 ? "mid" : "back", svg }); };
+  const line = (a, b, col, w) => { const p = c.P(...a), q = c.P(...b); return p.z > 20 && q.z > 20 ? `<path d="M${n(p.x)},${n(p.y)} L${n(q.x)},${n(q.y)}" stroke="${col}" stroke-width="${n(Math.max(1.5, w * p.s))}" stroke-linecap="round" fill="none"/>` : ""; };
+  // the woven mat on the mound top: 120 x 70, stripes 8 cm in two tones, 9 frayed strands along the front edge
+  { const mA = tintH(HP.mat, 0.22), mB = mix(mA, PK.INK, 0.2); let m = "";
+    for (let i = 0; i < 15; i++) m += poly(c, [[hx - 60 + i * 8, hy - 35, pad + 0.3], [hx - 52 + i * 8, hy - 35, pad + 0.3], [hx - 52 + i * 8, hy + 35, pad + 0.3], [hx - 60 + i * 8, hy + 35, pad + 0.3]], i % 2 ? mB : mA);
+    for (let j = 1; j < 7; j++) m += line([hx - 60, hy - 35 + j * 10, pad + 0.5], [hx + 60, hy - 35 + j * 10, pad + 0.5], mix(mA, PK.INK, 0.28), 0.9);
+    for (let i = 0; i < 9; i++) { const x = hx - 54 + i * 13.5; m += line([x, hy + 35, pad + 0.3], [x + jit(i + 5, 4), hy + 35 + 9 + 7 * hash(i + 11), pad - 0.4 - 1.5 * hash(i + 3)], mix(mA, "#ffffff", 0.08), 1.1); }
+    put(hx, hy, pad, m, pad, -1); }
+  // the seat: an upturned basket, 45 cm (base on the mat at 20, top at the madman's h 65), mouth wider than its base
+  put(hx, hy, pad, cyl(c, hx, hy, pad, top, 29, 21, tintH(HP.weaveA), { weave2: [tintH(HP.weaveA), tintH(HP.weaveB)], top: tintH(HP.weaveB, 0.15), topA: 1, rim: mix(tintH(HP.weaveA), "#ffffff", 0.16), bands: [0.5], bandCol: tintH(HP.weaveB) }), top, -3);
+  // two more baskets, 50 and 60 cm, mouths open (dark inside)
+  put(hx - 62, hy + 34, 0, cyl(c, hx - 62, hy + 34, 0, 50, 22, 28, tintH(HP.weaveA), { weave2: [tintH(HP.weaveA), tintH(HP.weaveB)], top: M.templeIn, topA: 0.8, bands: [0.5], bandCol: tintH(HP.weaveB) }), 50, 6);
+  put(hx + 70, hy - 16, 0, cyl(c, hx + 70, hy - 16, 0, 60, 24, 31, tintH(HP.weaveA), { weave2: [tintH(HP.weaveA), tintH(HP.weaveB)], top: M.templeIn, topA: 0.8, bands: [0.3, 0.7], bandCol: tintH(HP.weaveB) }), 60, 2);
+  // two broken jars with jagged rims + four shards
+  put(hx - 90, hy + 2, 0, jar(c, hx - 90, hy + 2, 0, 46, 24, tintH(HP.jar, 0.18), c.seed + 2, true), 46, 3);
+  put(hx + 30, hy + 58, 0, jar(c, hx + 30, hy + 58, 0, 40, 20, tintH(HP.jar, 0.18), c.seed + 9, true), 40, 3);
+  [[-60, 66, 7], [2, 74, 9], [50, 66, 6], [-104, 28, 8]].forEach(([dx, dy, r], i) => { const q = c.P(hx + dx, hy + dy, 0); if (q.z > 20) { const R = r * q.s; put(hx + dx, hy + dy, 0, `<path d="M${n(q.x - R * 1.6)},${n(q.y)} L${n(q.x - R * 0.2)},${n(q.y - R * 1.3)} L${n(q.x + R * 1.5)},${n(q.y - R * 0.2)} L${n(q.x + R * 0.6)},${n(q.y + R * 0.7)} Z" fill="${i % 2 ? tintH(HP.jar, 0.18) : mix(tintH(HP.jar, 0.18), PK.INK, 0.3)}"/>`, 6, 0); } });
+  // 14 straw strokes: 5 out of the 50 cm basket, 4 out of the 60 cm basket, 5 on the mound; (cm) base x, y, h, tilt, azimuth, length
+  const straws = [];
+  for (let i = 0; i < 5; i++) straws.push([hx - 62 + (i - 2) * 6, hy + 34, 48, 14 + 9 * i, 200 + 40 * i, 30 + 6 * (i % 3)]);
+  for (let i = 0; i < 4; i++) straws.push([hx + 70 + (i - 1.5) * 8, hy - 16, 58, 12 + 10 * i, 330 + 25 * i, 34 + 5 * (i % 2)]);
+  for (let i = 0; i < 5; i++) straws.push([hx - 40 + i * 22, hy - 30 + 6 * (i % 2), pad, 55 + 8 * i, 80 + 50 * i, 22 + 5 * i]);
+  straws.forEach(([x, y, h, tilt, az, len], i) => { const a = tilt * Math.PI / 180, b = az * Math.PI / 180;
+    put(x, y, h, line([x, y, h], [x + Math.sin(a) * Math.cos(b) * len, y + Math.sin(a) * Math.sin(b) * len, h + Math.cos(a) * len], i % 3 ? tintH(HP.straw, 0.14) : mix(tintH(HP.straw, 0.14), tintH(HP.weaveB), 0.35), 1.5), h + 20, h === pad ? -2 : 1); });
+  // two rags: one draped over the mound's front shoulder, one flat on the ground in front; jagged hems + three fold strokes
+  { const A = [[hx + 8, hy + 22, pad + 0.5], [hx + 54, hy + 18, pad + 0.5], [hx + 64, hy + 38, 8], [hx + 56, hy + 48, 5], [hx + 50, hy + 60, 0.5], [hx + 38, hy + 50, 3], [hx + 28, hy + 63, 0.5], [hx + 16, hy + 50, 4], [hx + 4, hy + 40, 10]], ra = tintH(HP.ragA, 0.2);
+    put(hx + 30, hy + 40, 6, poly(c, A, ra) + line([hx + 20, hy + 26, pad], [hx + 22, hy + 56, 2], mix(ra, PK.INK, 0.3), 1.1) + line([hx + 36, hy + 24, pad], [hx + 40, hy + 52, 2], mix(ra, PK.INK, 0.3), 1.1) + line([hx + 48, hy + 24, pad], [hx + 54, hy + 44, 5], mix(ra, "#ffffff", 0.15), 1.1), 20, -2);
+    const B = [[hx - 22, hy + 56, 0.6], [hx + 2, hy + 50, 0.6], [hx + 14, hy + 60, 0.6], [hx + 8, hy + 70, 0.6], [hx - 6, hy + 66, 0.6], [hx - 16, hy + 76, 0.6], [hx - 30, hy + 66, 0.6]], rb = tintH(HP.ragB, 0.2);
+    put(hx - 8, hy + 64, 0, poly(c, B, rb) + line([hx - 18, hy + 60, 0.7], [hx + 8, hy + 66, 0.7], mix(rb, PK.INK, 0.3), 1) + line([hx - 12, hy + 70, 0.7], [hx + 4, hy + 56, 0.7], mix(rb, "#ffffff", 0.12), 1), 2, 7); }
   for (const it of items) add(c, it.z, it.layer, it.svg);
 }
 
@@ -391,27 +440,35 @@ function temple(c) {
   for (let k = 0; k < 3; k++) { const y0 = 75 - 25 * (k + 1), y1 = 75 - 25 * k; s += poly(c, [[-120, y1, 0], [120, y1, 0], [120, y1, sill - 13 * (2 - k)], [-120, y1, sill - 13 * (2 - k)]], mix(M.laneL, M.templeWall, 0.18 + k * 0.08), { seed: k }) + poly(c, [[-120, y0, sill - 13 * (2 - k)], [120, y0, sill - 13 * (2 - k)], [120, y1, sill - 13 * (2 - k)], [-120, y1, sill - 13 * (2 - k)]], mix(M.lane, M.templeWall, 0.25 + k * 0.1), { seed: k + 5, tex: [[M.laneT, M.laneL], 2, 0, 0, 0.3] }); }
   // eave + roof above the wall (plain grey tile, one slope)
   s += roofAndEave(c, F, -440 - W0, 440 - W0, hT, c.seed + 41, 90);
-  // incense burner (bronze, three legs) and the porch lanterns
+  // incense burner (item 10): bronze tripod #7a6a3a / #54482a, bowl 60 cm across (rim h 50), 3 legs of 25 cm, 2 ring handles, an ash mound, 3 sticks of 30 cm with tips #e0503a
   const ib = c.P(70, 170, 0), ibz = c.z(70, 170, 20);
-  let ibs = ""; if (ib.z > 20) { const r = 20 * ib.s; ibs = cyl(c, 70, 170, 24, 50, 22, 26, M.bell, { top: M.templeIn, topA: 0.8, bands: [0.5] }) + [-1, 0, 1].map((k) => `<path d="M${n(ib.x + k * r * 0.8)},${n(ib.y - 24 * ib.s)} l${n(k * r * 0.1)},${n(24 * ib.s)}" stroke="${M.bell}" stroke-width="${n(5 * ib.s)}" stroke-linecap="round"/>`).join(""); }
+  let ibs = ""; if (ib.z > 20) {
+    const br = mix("#7a6a3a", M.templeWall, 0.12), bd = mix("#54482a", M.templeIn, 0.15), s0 = ib.s, rimQ = c.P(70, 170, 50), r1 = 30 * rimQ.s, e1 = clamp(Math.abs(c.eye - 50) / Math.max(40, Math.hypot(70 - c.C[0], 170 - c.C[1])), 0.04, 0.9);
+    for (const a of [90, 210, 330]) { const t = a * Math.PI / 180, p0 = c.P(70 + Math.cos(t) * 16, 170 + Math.sin(t) * 16, 26), p1 = c.P(70 + Math.cos(t) * 25, 170 + Math.sin(t) * 25, 0);
+      ibs += `<path d="M${n(p0.x - 3.2 * p0.s)},${n(p0.y)} L${n(p0.x + 3.2 * p0.s)},${n(p0.y)} L${n(p1.x + 1.6 * p1.s)},${n(p1.y)} L${n(p1.x - 1.6 * p1.s)},${n(p1.y)} Z" fill="${a === 90 ? br : bd}"/>`; }
+    ibs += cyl(c, 70, 170, 25, 50, 21, 30, br, { shade: bd, top: bd, topA: 1, rim: mix(br, "#ffffff", 0.2), bands: [0.45], bandCol: bd, hiA: 0.16 });
+    for (const sg of [-1, 1]) { const hq = c.P(70 + sg * 33, 170, 45); ibs += `<ellipse cx="${n(hq.x)}" cy="${n(hq.y)}" rx="${n(6.5 * hq.s)}" ry="${n(7 * hq.s)}" fill="none" stroke="${br}" stroke-width="${n(2.4 * hq.s)}"/>`; }
+    const tq = c.P(70, 170, 50);
+    ibs += `<ellipse cx="${n(tq.x)}" cy="${n(tq.y)}" rx="${n(r1 * 0.86)}" ry="${n(r1 * e1 * 0.86)}" fill="${mix(M.templeWall, M.templeIn, 0.3)}"/><path d="M${n(tq.x - r1 * 0.62)},${n(tq.y)} Q${n(tq.x)},${n(tq.y - 11 * rimQ.s)} ${n(tq.x + r1 * 0.62)},${n(tq.y)} Q${n(tq.x)},${n(tq.y + r1 * e1 * 0.6)} ${n(tq.x - r1 * 0.62)},${n(tq.y)} Z" fill="${mix(M.templeWall, "#ffffff", 0.18)}"/>`;
+    [[-9, 0.05], [0, -0.04], [9, 0.07]].forEach(([dx, tl], i) => { const a = c.P(70 + dx * 0.8, 170, 52), b = c.P(70 + dx * 0.8 + tl * 30, 170, 82), tip = c.P(70 + dx * 0.8 + tl * 30 * 0.87, 170, 78);
+      ibs += `<path d="M${n(a.x)},${n(a.y)} L${n(b.x)},${n(b.y)}" stroke="${mix(M.shutterT, M.templeIn, 0.2)}" stroke-width="${n(Math.max(1.6, 1.3 * a.s))}" stroke-linecap="round"/><path d="M${n(tip.x)},${n(tip.y)} L${n(b.x)},${n(b.y)}" stroke="#e0503a" stroke-width="${n(Math.max(2, 1.9 * a.s))}" stroke-linecap="round"/>`; }); }
   add(c, zc, "back", `<g>${s}</g>`); add(c, ibz, ibz < c.frontZ ? "front" : "back", ibs);
-  for (const sg of [-1, 1]) { const x = sg * 160, z = c.z(x, 40, 300), l = lantern(c, x, 40, 300, 1.3 + sg, 1.15); add(c, z, z < c.frontZ ? "front" : "back", `<path d="M${n(c.P(x, 40, 392).x)},${n(c.P(x, 40, 392).y)} L${n(c.P(x, 40, 336).x)},${n(c.P(x, 40, 336).y)}" stroke="${M.shutterL}" stroke-width="2"/>` + l); }
+  for (const sg of [-1, 1]) { const x = sg * 160, z = c.z(x, 40, 300), l = lantern(c, x, 40, 300, 1.3 + sg, 1.15); groundPool(c, x, 40); add(c, z, z < c.frontZ ? "front" : "back", `<path d="M${n(c.P(x, 40, 392).x)},${n(c.P(x, 40, 392).y)} L${n(c.P(x, 40, 336).x)},${n(c.P(x, 40, 336).y)}" stroke="${M.shutterL}" stroke-width="2"/>` + l); }
   if (c.lant > 0.02) { const g = c.P(0, 150, 0), hd = Math.max(60, Math.hypot(c.C[0], 150 - c.C[1])), rx = 240 * g.s; if (g.z > 30) c.pools.push({ x: g.x, y: g.y, rx, ry: rx * clamp(c.eye / hd, 0.1, 0.9), a: 0.3 * c.lant }); }
 }
 
 // ---------------------------------------------------------------- dawn mist: hand-cut flat layers, sheets across the view
+// Item 10: the band is 1.2 m high, #c4c8d0, 40 % on its nearest sheet (fainter sheets behind it), full at dawn .7
 function mist(c, only) {
   if (c.dawn < 0.2) return;
-  const v = c.v, f = [Math.cos(v.yaw * Math.PI / 180), Math.sin(v.yaw * Math.PI / 180)], r = [-f[1], f[0]];
-  const far = only === "square" ? Math.hypot(v.C[0], v.C[1]) : 1;
-  const ds = (v.yaw === 90 ? [1100, 1900, 2800, 3600] : [0.55, 0.78, 0.94].map((k) => k * Math.max(520, Math.hypot(v.C[0], v.C[1])))).map((d) => d);
+  const v = c.v, f = [Math.cos(v.yaw * Math.PI / 180), Math.sin(v.yaw * Math.PI / 180)], r = [-f[1], f[0]], w = Math.min(1, c.dawn / 0.7), col = mix(M.mist, LN.mist, 0.85 * w);
+  const ds = (v.yaw === 90 ? [1100, 1900, 2800, 3600] : [0.55, 0.78, 0.94].map((k) => k * Math.max(520, Math.hypot(v.C[0], v.C[1])))).map((d) => d), AL = ds.length === 4 ? [0.14, 0.2, 0.28, 0.4] : [0.2, 0.3, 0.4], HH = ds.length === 4 ? [66, 84, 102, 120] : [84, 102, 120];
   ds.forEach((d, i) => {
-    for (const [lay, ha, al] of [[0, 1, 0.2], [1, 0.55, 0.18]]) {
-      const hh = [42, 62, 90, 110][i] * (0.6 + 0.6 * c.dawn) * ha, N = 28, top = Array.from({ length: N + 1 }, (_, j) => { const u = (j / N - 0.5) * 2400; return [v.C[0] + f[0] * d + r[0] * u, v.C[1] + f[1] * d + r[1] * u, hh * (0.45 + 0.9 * (0.5 + 0.5 * Math.sin(j * 0.9 + i * 2.3 + lay + c.seed)) * (0.7 + 0.5 * hash(c.seed * 13 + i * 31 + j + lay * 7)))]; });
+    for (const [lay, ha, al] of [[0, 1, 1], [1, 0.55, 0.5]]) {
+      const hh = HH[i] * (0.55 + 0.45 * w) * ha / 1.35, N = 28, top = Array.from({ length: N + 1 }, (_, j) => { const u = (j / N - 0.5) * 2400; return [v.C[0] + f[0] * d + r[0] * u, v.C[1] + f[1] * d + r[1] * u, hh * (0.45 + 0.9 * (0.5 + 0.5 * Math.sin(j * 0.9 + i * 2.3 + lay + c.seed)) * (0.7 + 0.5 * hash(c.seed * 13 + i * 31 + j + lay * 7)))]; });
       const P3 = [[v.C[0] + f[0] * d - r[0] * 1200, v.C[1] + f[1] * d - r[1] * 1200, 0], ...top, [v.C[0] + f[0] * d + r[0] * 1200, v.C[1] + f[1] * d + r[1] * 1200, 0]];
-      add(c, d + 5 - lay, "back", poly(c, P3, M.mist, { a: (al + 0.08 * c.dawn) })); }
+      add(c, d + 5 - lay, "back", poly(c, P3, col, { a: AL[i] * al * (0.5 + 0.5 * w) })); }
   });
-  void far;
 }
 
 // ---------------------------------------------------------------- the light layer (screen blend, after people)
@@ -442,13 +499,14 @@ function build(view, t = 0, o = {}, only = null) {
   if (!only || only === "temple") temple(c);
   if (!only) mist(c, "square");
   // ground pools sit right on the ground (after the ground, before every wall / prop)
-  const poolSvg = () => c.pools.map((p) => floorPool({ x: p.x, y: p.y, rx: p.rx, ry: p.ry, col: E.lanternPool, a: p.a }) + floorPool({ x: p.x, y: p.y, rx: p.rx * 0.6, ry: p.ry * 0.6, col: E.lanternPool, a: p.a * 0.8 })).join("");
+  const gpSvg = () => c.gp.length ? `<path d="${c.gp.map((g) => g.o).join(" ")}" fill="${LN.core}" opacity="${n(0.26 * c.lant)}"/><path d="${c.gp.map((g) => g.i).join(" ")}" fill="${LN.core}" opacity="${n(0.36 * c.lant)}"/>` : "";
+  const poolSvg = () => gpSvg() + c.pools.map((p) => floorPool({ x: p.x, y: p.y, rx: p.rx, ry: p.ry, col: E.lanternPool, a: p.a }) + floorPool({ x: p.x, y: p.y, rx: p.rx * 0.6, ry: p.ry * 0.6, col: E.lanternPool, a: p.a * 0.8 })).join("");
   const grp = (layer) => c.items.filter((i) => i.layer === layer).sort((a, b) => b.z - a.z).map((i) => i.svg).join("");
   let back = grp("back");
   const poolMark = poolSvg();
   const backSorted = c.items.filter((i) => i.layer === "back").sort((a, b) => b.z - a.z), gi = backSorted.findIndex((i) => i.z < 1e8);
   back = backSorted.slice(0, gi < 0 ? backSorted.length : gi).map((i) => i.svg).join("") + poolMark + (gi < 0 ? "" : backSorted.slice(gi).map((i) => i.svg).join(""));
-  return { back, mid: grp("mid"), front: grp("front"), light: (faces = []) => lightLayer(c, faces), at: ANCHORS(c.v), cam: c.cam, k: (x, y, h = 0) => c.P(x, y, h).s * 25.5, view: c.v };
+  return { back, mid: grp("mid"), front: grp("front"), light: (faces = []) => lightLayer(c, faces), at: ANCHORS(c.v), pools: c.gp.map((g) => g.pts), lanterns: c.lw, cam: c.cam, k: (x, y, h = 0) => c.P(x, y, h).s * 25.5, view: c.v };
 }
 export const laneParts = (view, t = 0, o = {}) => build(view, t, o, null);
 const stallOnly = (view, t = 0, o = {}) => build(view, t, o, "stall"), heapOnly = (view, t = 0, o = {}) => build(view, t, o, "heap"), templeOnly = (view, t = 0, o = {}) => build(view, t, o, "temple");
