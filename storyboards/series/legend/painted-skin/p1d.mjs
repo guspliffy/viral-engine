@@ -109,7 +109,7 @@ function draw11(t, x) {
       // F-fix: shot 10 ends with the whisk in Wang's RIGHT hand at his chest: shot 11 starts there (the hand is at the chest from frame 0), then the right arm carries it to the hook (26.85-27.25), he hangs it and lets go
       const sg = Math.sign(hookQ.x - wq.x) || -1, chest = [sg * 0.45, 4.6];
       const target = () => { const h = [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk], u2 = ease((t - 26.85) / 0.40); return [lerp(chest[0], h[0], u2), lerp(chest[1], h[1], u2)]; };
-      ws = reachTo(AW, state, "R", target, { t, t0: 26.30, t1: 28.00, ramp: 0.4, pose: "open", step: false });
+      ws = reachTo(AW, state, "R", target, { t, t0: 31.80, t1: 35.40, ramp: 0.9, pose: "open", step: false });
     }
     const wAt = { ...wAt0, x: wq.x + ws.x * wk };
     floorLog(wAt.y);
@@ -163,7 +163,7 @@ function shadowFor(t, x, v, hold) {
     const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = HH * ctx.k * lerp(0.80, 1.0, ease((t - 30.65) / 1.50));   // F-fix (Sol 8): the shadow grows 0.80 -> 1.0 as she nears the door
     const grip = ctx.proj(WHISK_HY, WHISK_H), s0 = girlState(t);
     let s = s0, svg = "";
-    if (t >= 32.00 && t < 34.55) {
+    if (t >= 31.80 && t < 34.70) {
       // reach to the whisk handle, jolted back at 33.10, shaking 33.20-33.60
       const tg = (tt) => {
         let dx = 0; if (tt >= 33.10) dx = 0.6 * ease((tt - 33.10) / 0.10) + (tt >= 33.20 && tt < 33.60 ? 0.05 * Math.sin(2 * Math.PI * 7.5 * (tt - 33.20)) : 0);
@@ -171,7 +171,7 @@ function shadowFor(t, x, v, hold) {
       };
       const nod = tt => (tt >= 33.10 && tt < 33.30 ? 8 * Math.sin(Math.PI * (tt - 33.10) / 0.20) : 0);
       const base = { pose: { ...s0.pose, head: { ...(s0.pose.head ?? {}), nod: (s0.pose.head?.nod ?? 0) + nod(t) } }, Y: s0.yaw, x: s0.x };
-      const r = reachTo(AG, base, "L", () => tg(t), { t, t0: 32.00, t1: 34.50, ramp: 0.9, pose: "open", step: false });
+      const r = reachTo(AG, base, "L", () => tg(t), { t, t0: 31.80, t1: 35.40, ramp: 0.9, pose: "open", step: false });
       s = { pose: r.pose, yaw: r.Y, x: r.x };
     }
     const at = { x: x0 + (s.x - GAP) * k, y: footY, k, yaw: s.yaw };

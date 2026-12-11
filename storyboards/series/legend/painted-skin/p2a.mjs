@@ -49,8 +49,8 @@ const WHISK_DX = 69, WHISK_HY = -92 + WHISK_DX, WHISK_H = 157.5;                
 const DEMON_K = 0.85, STOP_T = 37.03, GRIND_T = 38.20, RISE_T = 37.79, RIP_T = 39.55;
 let DWALK = null, DWALK_STOP = 0;
 // F-fix (Sol 8, director 16-17 BLOCKING): the demon comes back from the paper's RIGHT edge facing left (toward the whisk shadow), grows 0.78 -> 1.0 as she nears, and plants centred (1.3 hh right of the whisk shadow, claws reach left onto it).
-// A normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2) played at DW_RATE from clip t DW_TC0 at the cut 36.30: no foot slide, planted at clip root z 4.0 (about 38.4).
-const DW_TC0 = 1.25, DW_RATE = 1.0, DW_STOPX = 1.7, DW_ZSTOP = 4.0;
+// A normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2) played at DW_RATE from clip t DW_TC0 at the cut 36.30: no foot slide, planted at clip root z 4.0 (about 39.0).
+const DW_TC0 = 1.25, DW_RATE = 0.8, DW_STOPX = 1.7, DW_ZSTOP = 4.0;
 function demonWalk() {
   if (!DWALK) {
     DWALK = walkTo(AD, { ...AD.rest(0), x: DW_STOPX + DW_ZSTOP }, DW_STOPX + DW_ZSTOP - 4.3, {});
@@ -78,15 +78,16 @@ function drawDoor(n, t, x, F0, F1, o) {
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, faces: faceBoxes(), ...o(t) });
   return S;
 }
-// F-fix (Sol 24, ARM_POP 39.32): both claws start to close on the whisk shadow in shot 16 (from 38.50, 0.8 s ramp, so at the cut 39.30 they already rest on it), the rip stays at 39.55
-const CLAW_T0 = 38.50, CLAW_RAMP = 0.80;
+// F-fix (Sol 24, ARM_POP 39.32): both claws start to close on the whisk shadow in shot 16 (from 38.30, 1.0 s ramp, so at the cut 39.30 they already rest on it), the rip stays at 39.55
+const CLAW_T0 = 38.30, CLAW_RAMP = 1.00;
 function clawHands(t, rip) {
   return (c) => {
     const tgtUp = () => [(c.grip[0] - c.x0) / c.k + RAPART.up[0] * rip, (c.footY - c.grip[1]) / c.k + RAPART.up[1] * rip];
     const tgtDn = () => [(c.grip[0] - c.x0) / c.k + RAPART.dn[0] * rip, (c.footY - c.root[1]) / c.k + RAPART.dn[1] * rip - 0.05];
     let st1 = { pose: { ...c.s.pose, head: { ...(c.s.pose.head ?? {}), nod: (c.s.pose.head?.nod ?? 0) - 6 * ease((t - CLAW_T0) / 0.4) } }, Y: -90, x: c.s.x };
-    st1 = reachTo(AD, st1, "R", tgtUp, { t, t0: CLAW_T0, ramp: CLAW_RAMP, pose: "hold", step: false });
-    st1 = reachTo(AD, st1, "L", tgtDn, { t, t0: CLAW_T0, ramp: CLAW_RAMP, pose: "hold", step: false });
+    const cp = t < 39.25 ? "open" : "hold";                                          // the claws close on the whisk when the reach has arrived (no swap while the hand travels)
+    st1 = reachTo(AD, st1, "R", tgtUp, { t, t0: CLAW_T0, ramp: CLAW_RAMP, pose: cp, step: false });
+    st1 = reachTo(AD, st1, "L", tgtDn, { t, t0: CLAW_T0, ramp: CLAW_RAMP, pose: cp, step: false });
     return { pose: st1.pose };
   };
 }
