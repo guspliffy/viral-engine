@@ -30,6 +30,8 @@ function hipEnd() {
   for (let i = 0; i < 40; i++) { const m = (a + b) / 2; (R.cam.project([m, 215, 0]).x > 329 ? (a = m) : (b = m)); }   // raw x falls as plan x grows
   return (HIP_E = (a + b) / 2);
 }
+// Sol 15: a soft cold glow BEHIND a dark body (moonlight in the room / steam), so his step and Mother's open arms read as silhouettes. clip = [x, y, w, h] keeps it inside the hearth opening
+const glow = (id, cx, cy, rx, ry, a, col = "#8fa2e6", clip) => `<defs><radialGradient id="${id}g"><stop offset="0" stop-color="${col}" stop-opacity="${a.toFixed(3)}"/><stop offset="0.6" stop-color="${col}" stop-opacity="${(a * 0.45).toFixed(3)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>${clip ? `<clipPath id="${id}c"><rect x="${clip[0].toFixed(1)}" y="${clip[1].toFixed(1)}" width="${clip[2].toFixed(1)}" height="${clip[3].toFixed(1)}"/></clipPath>` : ""}</defs><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="url(#${id}g)"${clip ? ` clip-path="url(#${id}c)"` : ""}/>`;
 const FIX = (x, o) => x.face(o.x, o.y, o.r);
 
 // ---- Mother: kneels at M-RUG facing final RIGHT (raw dir -1); openArms keep from the kneel hold, ramp in from 67.45
@@ -47,10 +49,10 @@ function motherAt(R, t, expr) {
 // ---- the girl: stands at G-MID facing final RIGHT (raw dir -1), the horseshoe up in both hands (holdBoth)
 const GA = actor(girl, { dir: -1 });
 const shoeSpec = (k, f) => { const h = prop("jd-horseshoe").hold(k / HH, { grip: "L" }); return { ...h, grip2: [f * 9, 0] }; };
-function girlAt(R, u, expr) {
+function girlAt(R, u, expr, br = 0, tb = 0) {   // br 0..1: Sol 10, the braced pose gives under the scream (the shoe sinks 0.14 hh toward her chest, the arms tremble)
   const ft = pxAt(R, G_MID), k = ft.k, s0 = GA.rest(0), at = { x: ft.x + (s0.x ?? 0) * k, y: ft.y, k, yaw: s0.Y, on: "floorG" }, f = GA.dir;
   surf("floorG", ft.x, ft.y);
-  const e = ease(u / 0.35), target = () => [f * 0.45, 3.6 + (5.2 - 3.6) * e];
+  const e = ease(u / 0.35), target = () => [f * (0.45 - 0.05 * br), 3.6 + (5.2 - 3.6) * e - 0.14 * br + 0.045 * br * Math.sin(tb * 2 * Math.PI * 7.5)];
   const hb = holdBoth(GA, { ...s0 }, at, shoeSpec(k, f), { target, t: u, t0: -1, ramp: 0.01, log: true });
   const pose = { ...hb.pose, expr };
   return { svg: drawLayered(girl, pose, at) + hb.svg, pose, at, k, ft, pool: R.poolAt([370, 235, 0], { r: 55 }) };
@@ -69,7 +71,8 @@ function shot24(t, x) {
     const m = R.hearth.mouth, clip = f < 36 ? [m.x - 3.0 * k, m.y - 4.6 * k, 6.0 * k, 4.8 * k] : undefined;
     const D = JD.draw(S, at, clip ? { clip } : {});
     const ash = u < 26 / 30 ? JD.ashCloud(u, { at: [land.x, land.y], k }) : "";
-    const body = R.back + R.floor + R.mid + D.back + D.mid + D.front + ash + R.over + R.front + R.tail;
+    const gl = u >= 0.55 && u < 1.6 ? glow("p3ba", m.x, m.y - 2.4 * k, 3.2 * k, 3.4 * k, 0.34 * ease((u - 0.55) / 0.4) * (1 - ease((u - 1.2) / 0.4)), "#8fa2e6", [m.x - 3.0 * k, m.y - 4.6 * k, 6.0 * k, 4.8 * k]) : "";
+    const body = R.back + R.floor + R.mid + gl + D.back + D.mid + D.front + ash + R.over + R.front + R.tail;
     return u < 0.15 ? shakeG(body, 3, u) : body;
   }
   const R = jdRoom("F-CLX", t, { sets: x.TIM.sets, seed: 24 }), ex = hipEnd();
@@ -79,7 +82,8 @@ function shot24(t, x) {
   const mf = R.cam.project([330, 250, 112]); FIX(x, { x: mf.x, y: mf.y, r: 0.7 * m.k });
   const hf = JD.pointAt(so, at, "eye") ?? { x: hp.x, y: hp.y - 7 * hp.k }; FIX(x, { x: hf.x ?? hf[0], y: hf.y ?? hf[1], r: 0.6 * hp.k });
   const fl = JD.floorShadow(so, at, {});
-  return R.back + R.floor + (fl.svg ?? "") + m.pool + R.mid + D.back + m.svg + D.mid + D.front + rim(R, mother, m.pose, m.at, 6.4) + R.over + R.front + R.tail;
+  const gD = glow("p3bd", hp.x - 1.3 * hp.k, hp.y - 4.2 * hp.k, 4.6 * hp.k, 5.0 * hp.k, 0.34), gM = glow("p3bm", m.at.x, m.at.y - 3.0 * m.k, 2.6 * m.k, 3.4 * m.k, 0.28);
+  return R.back + R.floor + (fl.svg ?? "") + m.pool + R.mid + gD + gM + D.back + m.svg + D.mid + D.front + rim(R, mother, m.pose, m.at, 6.4) + R.over + R.front + R.tail;
 }
 
 // =============================================================== SHOT 25
@@ -89,10 +93,13 @@ function shot25(t, x) {
   const R = jdRoom(B ? "F-CLXC" : "F-CLX", t, { sets: x.TIM.sets, seed: 25 }), ex = hipEnd();
   const hp = pxAt(R, [ex, 215, 0]), at = { x: hp.x, y: hp.y, k: hp.k, walk: false };
   const fq = R.cam.project([370, 235, 120]), face = [fq.x, fq.y];
-  const g = girlAt(R, B ? 1.0 : u, { state: "fear", look: { x: 1, y: 0 } });
+  const br = ease((t - 70.2) / 0.9), g = girlAt(R, B ? 1.0 : u, { state: "fear", look: { x: 1, y: 0 } }, br, t);
   const m = motherAt(R, t, { state: "tearful", look: { x: 1, y: 0 } });
   const mq = R.cam.project([330, 250, 112]);
-  const S = JD.rearScream(Math.max(0, tr), { at, face, yaw: 90, gap: 0.5, top: 8.4 });
+  const S0 = JD.rearScream(Math.max(0, tr), { at, face, yaw: 90, gap: 0.5, top: 8.4 });
+  // Sol 10: the scream is alive in the jaw and throat and breaks toward the cry: jaw chatter 6.3 Hz (+-5 deg, growing), closing 9 deg over 70.45-71.10 with a quiver, the throat pulses (neck +-1.2 deg)
+  const sc = ease((t - 69.55) / 0.3), cl = ease((t - 70.45) / 0.65), jaw = sc * (5 * Math.sin(2 * Math.PI * 6.3 * t) * (1 + 0.3 * cl) - 9 * cl + 1.5 * cl * Math.sin(2 * Math.PI * 17 * t));
+  const S = { ...S0, pose: { ...S0.pose, jaw: (S0.pose.jaw ?? 0) + jaw, neck: S0.pose.neck + sc * 1.2 * Math.sin(2 * Math.PI * 3.4 * t) } };
   const D = JD.draw(S, at, { keepOut: [{ x: face[0], y: face[1], r: 0.6 * g.k }, { x: mq.x, y: mq.y, r: 0.6 * m.k }] });
   FIX(x, { x: face[0], y: face[1], r: 0.7 * g.k });
   const fl = JD.floorShadow(S, at, {});
