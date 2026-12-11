@@ -11,7 +11,7 @@ import * as PS from "../../../../tools/svg2d/lib/legend-pskin-creature.mjs";
 import * as PP from "../../../../tools/svg2d/lib/legend-pskin-props.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
-import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { actor, play, bridge } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo, holdProp, carry } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
@@ -128,20 +128,22 @@ function draw17(t, x) {
 }
 
 // ================================================================================================ shot 18: the door opens, the girl in the doorway with the brush
-const GIRL_FEET = [-10, 0], WALK18 = 41.90, WALK_RATE = 3, TIP_T = [41.55, 41.75];
+const GIRL_FEET = [-10, 0], WALK18 = 41.95, WALK_RATE = 3, BR_T0 = 41.60, STAND_HOLD = 0.85, BRUSH_S = 1.7, BRUSH_TILT = 35, TIP_T = [41.55, 41.75];
 let GC = null;                                                                   // carry(AG, [stand, walk], "R", brush): the brush stays in the near hand through both clips
-function girlCarry(k) { return carry(AG, [AG.stand(1.3), AG.walk(2)], "R", PP.holdSpec("brush", k / HH), { ramp: 0 }); }
+function girlCarry(k) { return carry(AG, [AG.stand(1.3), AG.walk(2)], "R", PP.holdSpec("brush", BRUSH_S * k / HH, { rot0: PP.ROT0.brush + BRUSH_TILT }), { ramp: 0 }); }
 function draw18(t, x) {
   const th = mood(18), u = t - x.t0, dur = x.t1 - x.t0, L = light(x);
   const v = PW.view("s3-door-paper", { F: lerp(1250, 1300, ease(u / dur)) }), cam = PW.camera(v);
-  const door = ease((t - 40.80) / 0.40);
+  const door = ease((t - 40.80) / 0.55);
   const base = cam.project([GIRL_FEET[0], GIRL_FEET[1], 0]), k0 = HH * base.s;
   const gc = (GC ??= girlCarry(k0));
   // Departure 1 + director answer 2: the walk clip's turn into profile takes clip t 0-0.7, then the root travels in the figure frame (root z; x stays). Played in place at yaw 0 from clip t 0.7 at WALK_RATE x
   // so the stride matches the ground speed on screen (the plan point moves exactly the root travel): no foot slides along the view axis.
   const tw = t - WALK18, walking = tw > 0, STAND_END = 1.3, TW0 = STAND_END + 0.7;
   const sW = gc.play(TW0 + WALK_RATE * Math.max(0, tw)), z0 = gc.play(TW0).pose.root[2];
-  const s = walking ? sW : gc.play(Math.min(u, 1.29));
+  // F-fix (LOOK FIRST 3, FOOT_SLIDE 41.82, SNAP 41.90): the stand is held from clip t 0.85 (its tail re-steps the feet), and bridge() steps her feet from that stand into the walk-in-place pose over 41.60-41.95: planted feet, no pop
+  const sA = gc.play(Math.min(u, STAND_HOLD)), sB = gc.play(TW0), bu = clamp((t - BR_T0) / (WALK18 - BR_T0));
+  const s = walking ? sW : t > BR_T0 ? ((b) => ({ pose: b.pose, yaw: b.Y, x: b.x }))(bridge({ pose: sA.pose, Y: sA.yaw, x: sA.x }, { pose: sB.pose, Y: sB.yaw, x: sB.x }, bu)) : sA;
   const travel = walking ? Math.abs(sW.pose.root[2] - z0) * HH : 0;
   const plan = [GIRL_FEET[0] - travel, GIRL_FEET[1]];
   const q = cam.project([plan[0], plan[1], 0]), k = HH * q.s;
@@ -151,14 +153,14 @@ function draw18(t, x) {
   const at0 = { x: q.x, y: q.y, k, yaw: 0, on: "floor" };
   // the hand lifts 0.15 hh on the SWISH (reachTo to the hand's own rest grip + 0.15 hh), the brush tip turns up 25 deg and back
   const bump = ease((t - TIP_T[0]) / 0.10) * (1 - ease((t - (TIP_T[1] - 0.10)) / 0.10));
-  const probe = holdProp(girl, pose0, at0, "R", PP.holdSpec("brush", k / HH, {}));
+  const probe = holdProp(girl, pose0, at0, "R", PP.holdSpec("brush", BRUSH_S * k / HH, { rot0: PP.ROT0.brush + BRUSH_TILT }));
   logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
   const rest = [probe.x, probe.y];
   const tg = () => [(rest[0] - at0.x) / k, (at0.y - rest[1]) / k + 0.15 * bump];
   if (bump > 0.001) st1 = reachTo(AG, st1, "R", tg, { t, t0: TIP_T[0], t1: TIP_T[1] + 0.10, ramp: 0.10, pose: "hold", step: false });
   const at = { ...at0, x: at0.x + st1.x * k };
   const body = drawLayered(girl, st1.pose, at);
-  const brush = holdProp(girl, st1.pose, at, "R", PP.holdSpec("brush", k / HH, { rot0: PP.ROT0.brush + 25 * bump })).svg;
+  const brush = holdProp(girl, st1.pose, at, "R", PP.holdSpec("brush", BRUSH_S * k / HH, { rot0: PP.ROT0.brush + BRUSH_TILT + 25 * bump })).svg;
   const warm = lerp(0.15, 0.35, ease((t - 41.30) / 0.50));
   const lit = bodyLight(girl, st1.pose, at, { from: [540, 300], col: PK.E.moon, a: 0.2, mode: "multiply" }) + bodyLight(girl, st1.pose, at, { from: [0, 1700], col: PK.E.lamp, a: warm });
   const hd = headOf(girl, st1.pose, at); if (hd) x.face(hd[0], hd[1], 0.45 * k);
@@ -188,7 +190,8 @@ function draw19(t, x) {
   }
   const at0 = { x: q.x + s.x * k + SHIFT.v[0] * k, y: q.y + SHIFT.v[1] * k, k, yaw, on: "bed" };
   logSurface({ id: "bed", a: [0, at0.y], b: [1080, at0.y] });
-  const lampOn = L.level("lamp", t), held = t < 42.80;
+  // F-fix (Sol 25, LOOK FIRST 2): the lamp does not blink out in one frame: it is released at 42.80, falls 8 f turning, the flame gutters out with it (0.35 -> 0 over 42.80-43.02) and the room's warm wash drains to blue with the same curve
+  const lampOn = t < 42.80 ? L.level("lamp", t) : 0.35 * (1 - ease((t - 42.80) / 0.22)), held = t < 42.80;
   const hd = headOf(chen, pose, at0);
   // the near hand holds the lamp dish at chest height (a point 1.9 hh under the head, 0.4 hh toward the lens) until 42.80
   const tgt = () => [(hd[0] - 0.4 * k - at0.x) / k, (at0.y - (hd[1] + 1.9 * k)) / k];
@@ -200,10 +203,10 @@ function draw19(t, x) {
   const lampSpec = (lv) => PP.holdSpec("lamp", k / HH, { level: lv, t });
   if (held) dish = holdProp(chen, st1.pose, at, "R", lampSpec(PW.lampLevel(lampOn, t))).svg;
   else {
-    // released at 42.80: the dish falls straight down for 4 f, turning 30 deg, out of the bottom of the frame
+    // released at 42.80: the dish falls straight down for 8 f (accelerating), turning 50 deg, out of the bottom of the frame
     const h0 = holdProp(chen, { ...st1.pose }, { ...at }, "R", lampSpec(PW.lampLevel(0.35, 42.80)));
-    const g = clamp((t - 42.80) / (4 / 30));
-    if (g < 1) dish = PP.lamp({ x: h0.x, y: lerp(h0.y, 2250, g * g), k: k / HH, rot: 30 * g + (h0.rot ?? 0), level: lampOn, t });
+    const g = clamp((t - 42.80) / (8 / 30));
+    if (g < 1) dish = PP.lamp({ x: h0.x, y: lerp(h0.y, 2250, g * g), k: k / HH, rot: 50 * g + (h0.rot ?? 0), level: lampOn, t });
   }
   logSurface({ id: "bed", a: [0, at.y], b: [1080, at.y] });
   const lampPx = cam.project(PW.ANCHORS.s3Lamp);
@@ -211,18 +214,20 @@ function draw19(t, x) {
   // the girl's moon shadow sweeps over Chen and the quilt right -> left, 60 %, over 42.45-43.30 (Departure 5): a walkTo pose at yaw -90 played at 1.6x
   const qq = cam.project([-400, 0, 55]), ks = HH * qq.s;
   const sh = girlSweep(t, ks, qq);
-  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(lampOn, t), door: 0, quiltFront: true, lampFallen: 1, faces: faceBoxes() });
+  const S = PB.bedroom(v, t, { th, lamp: lampOn < 0.3 ? lampOn : PW.lampLevel(lampOn, t), door: 0, quiltFront: true, lampFallen: 1, faces: faceBoxes() });
   hd && x.face(hd[0], hd[1], 0.45 * k);
   return finish(S.back + body + lit + S.mid + dish + sh + S.front + S.light, t);
 }
 let SW = null;
+// F-fix (director: 3 foot-locked steps toward the bed): the girl's moon shadow WALKS across the quilt right -> left, 1.5x the walkTo cadence from clip t 1.2 (the root travel carries it: the feet are locked to the travel), 3 steps over 42.45-43.52; it fades in over 0.12 s and out over 0.15 s (no pop at the cut)
+const SW_TC0 = 1.2, SW_RATE = 1.5, SW_T0 = 42.45, SW_T1 = 43.52;
 function girlSweep(t, k, q) {
-  if (t < 42.45 || t >= 43.40) return "";
-  // one frozen mid-stride walk pose (walkTo clip, yaw -90) carried right -> left over 42.45-43.30: the moon's shadow of her sweeps over the quilt (a played walk at that speed pops 258 / 521 px: armcheck / legcheck)
+  if (t < SW_T0 || t >= SW_T1 + 0.15) return "";
   SW ??= walkTo(AGL, { ...AGL.rest(0), x: 0 }, -4.0, {});
-  const s = play(1.8, SW), u = clamp((t - 42.45) / 0.85);
-  const at = { x: lerp(1400, -300, u) + s.x * k, y: q.y + 0.2 * k, k, yaw: s.yaw };
-  return `<g opacity="0.6" style="mix-blend-mode:multiply">${PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowGround, silent: true })}</g>`;
+  const s = play(SW_TC0 + SW_RATE * (t - SW_T0), SW), z0 = play(SW_TC0, SW).pose.root[2];
+  const at = { x: 1330 + (z0 - 0) * k * 0 + s.x * k, y: q.y + 0.2 * k, k, yaw: s.yaw };
+  const op = 0.6 * clamp((t - SW_T0) / 0.12) * (1 - clamp((t - SW_T1) / 0.15));
+  return `<g opacity="${op.toFixed(3)}" style="mix-blend-mode:multiply">${PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowGround, silent: true })}</g>`;
 }
 
 export const shots = [{ shot: 16, draw: draw16 }, { shot: 17, draw: draw17 }, { shot: 18, draw: draw18 }, { shot: 19, draw: draw19 }];
