@@ -50,3 +50,4 @@ intended * CUT_REACH *  same: new framing / time on the cut
 intended * CUT_TILT *  same
 intended * CUT_NEW *  same (a person or prop enters on the cut by design)
 intended * CUT_GONE *  same
+intended S38 DEAD_HOLD *  the frozen smile is the beat (only her mouth moves on the words)
