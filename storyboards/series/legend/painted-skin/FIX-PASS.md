@@ -144,3 +144,5 @@ the new shot starts where the old one ended (cutcheck); planted feet do not slid
   at k 900 (layers.mjs) -> lib follow-up. Lesson: creature grip 0.70 vs hand log 0.50 (hang props at wrist + 0.714*(grip-wrist)).
 - p3a 734d328..7b6871a: S30/S33/S31/S10 fixed. S19 PARTLY: stick strike reads as laid across the shoulder (impact weak).
   Intended: madman strike return pops, stick swing PROP_POP, walkTo stride pops at k 133. Chen kneels at his LEFT.
+- p1c: S7/S14/S16 fixed (waist-up run, whisk 420-800 px, ends in Wang's R hand). S15 PARTLY: the tap reads as pointing left,
+  not touching Wang. OPEN: S08 16.42 pops, S09 elbow flips 22.03-22.10 + 22.73-22.77, S10 hand-over elbow 115 at 23.7.
