@@ -2,7 +2,7 @@
 // front / 3/4 / profile / back, then run, turn, kneel, reach, walk (man), a scale ladder k 40 / 80 / 150 and head close-ups (tenugui knot from every side).
 // One TIMELINE shot each, plain wall + floor.
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/joro-people.mjs      (also armcheck / legcheck / facecheck --every 0.1, contactcheck)
-//   JORO_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/joro-people.mjs [out.jpg]      -> the sheet (+ "-b"); default folder: the Jorogumo sheets folder
+//   JORO_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/joro-people.mjs [out.jpg]      -> the sheet (+ "-b" and "-c" = the girls' faces at k 200); default folder: the Jorogumo sheets folder
 import { logSurface } from "../../../contacts.mjs";
 import { resetIds } from "../stock.mjs";
 import { actor, play } from "../actions.mjs";
@@ -31,6 +31,8 @@ for (const kk of [40, 80]) SHOTS.push({ id: `row.k${kk}`, dur: 0.8, f: () => ["g
 const HEADY = 640;   // head centre y of the close-ups: the figure's feet are far below the frame
 SHOTS.push({ id: "close.three", dur: 0.8, f: () => ["gR", "gN", "man"].map((id, i) => { const k = 150 * K[id] / 100; return drawLayered(P[id], A[id].stand(1).at(0.4).pose, { x: 190 + i * 350, y: HEADY + (id === "man" ? 6.3 : 4.5) * k, k, yaw: 35 }); }).join("") });
 SHOTS.push({ id: "close.father", dur: 0.8, f: () => [0, 35, 90, 180].map((yaw, i) => drawLayered(P.man, A.man.stand(1).at(0.4).pose, { x: 150 + i * 260, y: HEADY + 6.3 * 150, k: 150, yaw })).join("") });
+// X5 (11 Dec 2026): the girls' faces at k 200 (front + 3/4 of both): the bobFull fringe covers the brows, the soft sleeve caps are level with the shoulder line
+SHOTS.push({ id: "close.girls", dur: 0.8, f: () => [["gR", 0], ["gR", 35], ["gN", 0], ["gN", 35]].map(([id, yaw], i) => drawLayered(P[id], A[id].stand(1).at(0.4).pose, { x: 130 + i * 250, y: 400 + 4.5 * 200, k: 200, yaw })).join("") });
 export const TIMELINE = []; let t0 = 0;
 for (const s of SHOTS) { s.at = t0; s.end = t0 + s.dur; TIMELINE.push({ id: s.id, at: +t0.toFixed(3), end: +s.end.toFixed(3) }); t0 += s.dur; }
 export const DUR = +t0.toFixed(3);
@@ -55,6 +57,7 @@ if (process.env.JORO_SHEET) {
   SB.push({ id: "man.walk", u: 0.9, crop: mcrop(), to: [900, 0, 300, 375] }, { id: "man.lookUp", u: 1.5, crop: mcrop(), to: [900, 375, 300, 375] });
   SB.push({ id: "row.k40", u: 0.4, crop: [0, FLOOR - 400, 1080, 450], to: [0, 1125, 600, 250] }, { id: "row.k80", u: 0.4, crop: [0, FLOOR - 560, 1080, 610], to: [600, 1125, 600, 340] });
   SB.push({ id: "close.three", u: 0.4, crop: [0, 480, 1080, 520], to: [0, 1375, 600, 290] }, { id: "close.father", u: 0.4, crop: [0, 480, 1080, 520], to: [600, 1375, 600, 290] });
+  const SC = [{ id: "close.girls", u: 0.4, crop: [0, 150, 1080, 600], to: [0, 0, 1200, 667] }];
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: H } });
   const dir = mkdtempSync(`${tmpdir()}/joro-`), shots = {};
   const sheet = async (list, path, w, h) => {
@@ -70,5 +73,5 @@ if (process.env.JORO_SHEET) {
     await pg2.goto(`file://${dir}/s.html`, { waitUntil: "load" }); mkdirSync(dirname(path), { recursive: true });
     await pg2.screenshot({ path: path, type: "jpeg", quality: 90 }); console.log(path);
   };
-  await sheet(SA, out, 5 * CW, 4 * CH); await sheet(SB, outB, 1200, 1760); await b.close();
+  await sheet(SA, out, 5 * CW, 4 * CH); await sheet(SB, outB, 1200, 1760); await sheet(SC, out.replace(/\.jpg$/, "-c.jpg"), 1200, 667); await b.close();
 }

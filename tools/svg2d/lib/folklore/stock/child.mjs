@@ -115,8 +115,8 @@ function hair(F, c, ctx) {
     if (k >= 40) out.front += line(toScreen(F, [[-0.32, -0.3], [-0.22, -0.42], [-0.08, -0.47]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
   } else if (v === "bob" || v === "bobFull") {
     // straight blunt fringe 0.05 above the brows (brow line -0.29), bob to the jaw (0.40) on both sides and at the back: both ears covered (K2 fix, 10 Dec 2026)
-    // bobFull (Jorogumo X5, 11 Dec 2026): the fringe lower edge 0.05 above the UPPER LID (eye centre -0.06, half height 0.1 -> -0.21): full and straight between the side locks, the brows (at -0.29) are covered
-    const fy = v === "bobFull" ? -0.21 : -0.34;
+    // bobFull (Jorogumo X5, 11 Dec 2026): the fringe lower edge 0.05 above the UPPER LID (eye centre -0.06, half height 0.1 + the lash line -> -0.235): full and straight between the side locks, the brows (at -0.29) are covered
+    const fy = v === "bobFull" ? -0.235 : -0.34;
     const blunt = (F2, tA, tF) => { const y = fy + nyOf(F2); return [[tA[0], y], [tF[0], y]]; };
     out.cap = capLocal(F, { vol: 1.12, side: 0.4, awaySide: 0.4, nape: 0.42, backY: 0.42, fringe: blunt });
     if (k >= 40) out.front += line(toScreen(F, [[-0.3, -0.5], [-0.18, -0.55], [-0.05, -0.57]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
