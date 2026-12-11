@@ -16,6 +16,7 @@ import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.
 import { resetIds, drawStock } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { futonLie, drawFuton, dragFeetFirst, drawDrag } from "../../../../tools/svg2d/lib/folklore/stock/lie.mjs";
 import { embrace, drawEmbrace } from "../../../../tools/svg2d/lib/folklore/stock/embrace.mjs";
+import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
 import { reachTo, holdProp, carry } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { floorPool, bodyLight, air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 
@@ -65,6 +66,14 @@ const clipOut = (S, id, inner, wall = false) => {   // frame minus the wedge (fl
 };
 const shake = (t, at, amp = 10) => { const f = (t - at) * 30; if (f < 0 || f >= 4) return [0, 0]; return [amp * (f % 2 < 1 ? 1 : -1) * (1 - f / 4), 0.3 * amp * Math.sin(f * 2.4)]; };
 
+// Sol 25: the dark edge in FRONT of her (drawn after her, before the father): the wedge floor polygon copied back along her pull direction in 6 soft steps, so her feet, then shins, then hips
+// dim as they near the black and go out in it (the wedge itself swallows her through clipOut / S.mid)
+const penumbra = (S, fd, kG, id) => {
+  const poly = (a, dx, dy) => "M" + a.map((p) => f1(p[0] + dx) + "," + f1(p[1] + dy)).join(" L") + " Z";
+  let g = ""; for (let i = 1; i <= 6; i++) g += `<path d="${poly(S.corner.floor, -fd[0] * 0.3 * kG * i, -fd[1] * 0.3 * kG * i)}" fill="#0a0b1a" opacity="${f1(0.16 + 0.015 * (6 - i))}"/>`;
+  return `<defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${f1(0.25 * kG)}"/></filter></defs><g filter="url(#${id})">${g}</g>`;
+};
+
 // the sleeping grandma on her futon (shots 30-31 only: G "on"); pillow px = head centre
 function granFuton(view, t) {
   const q = pj(view, [7730, 4880, 58]), s = futonLie(AN1, t, { k: q.k, pillow: [q.x, q.y], dir: 1, view: "above", quilt: "rust", eyes: "shut" });
@@ -76,6 +85,7 @@ const axeSpec = (kcm, state) => JP.holdSpec("axe", kcm, { state, dir: 1 });
 
 // ------------------------------------------------------------------ the dragged girl (30, 31A, 31B share one chain)
 const TH_FOOT = () => 1.02 * (AG.P.thigh + AG.P.shin);
+const CLAW = 1.2;                 // s per claw cycle (Sol 24: a hand braced, the other reaching, two cycles over the 2.4 s drag; the lib default 16 f was a blur at this size)
 const SPEED = 1.6;                 // hh/s (spec)
 function girlChain(view, S, kG) {
   // spec: feet start (7640, 4690) and reach the wedge edge at u 2.40 at 1.6 hh/s: the lib's wedge (reach 178 cm) already covers that start, so the
@@ -91,12 +101,15 @@ function girlChain(view, S, kG) {
 const DRAG_U = 2.4;
 
 // ------------------------------------------------------------------ shot 30
+const DAD_DX = 3.1;   // hh he scrambles toward the girl (the old run's travel)
+// Sol 23: walkTo (stock feet.mjs): every stance boot stays fixed on the tatami while his hips travel over it; the clip is longer than the shot (min 3.48 s for 4 quick steps),
+// so the shot plays its LAST 2.4 s (it starts mid-scramble) and ends in the rest stand at his spot (DADEND)
 function dadRun(view, t, x, kD, endPx) {
-  const clip = AD.run(3), C = carry(AD, [clip], "R", axeSpec(kD / 25.5, "held")), c0 = 0.3, cE = c0 + (x.t1 - x.t0);
-  const s = C.play(c0 + clamp(t - x.t0, 0, x.t1 - x.t0)), sE = C.play(cE);
+  const W = walkTo(AD, { ...AD.rest(0), x: -DAD_DX }, 0, { dur: x.t1 - x.t0 }), C = carry(AD, [W], "R", axeSpec(kD / 25.5, "held")), c0 = Math.max(0, W.dur - (x.t1 - x.t0));
+  const s = C.play(c0 + clamp(t - x.t0, 0, x.t1 - x.t0)), sE = C.play(W.dur);
   const probe0 = { x: 0, y: endPx.y, k: kD, yaw: sE.yaw, on: "floor" };
   const hips = quiet(() => { const L = TH.limbsOf(dad, sE.pose, probe0); return (L.legL.hip[0] + L.legR.hip[0]) / 2; });
-  const at = { x: endPx.x - hips, y: endPx.y, k: kD, yaw: s.yaw, on: "floor" };
+  const at = { x: endPx.x - hips - sE.x * kD + s.x * kD, y: endPx.y, k: kD, yaw: s.yaw, on: "floor" };
   return { s, at, C };
 }
 function draw30(t, x) {
@@ -105,7 +118,7 @@ function draw30(t, x) {
   const S = JH.joroHome(view, t, homeO({ pendant: 0, glow: 0.6, corner: 1, threat: 0.95, quilts: { F: "empty", K: "empty", G: "on" } }));
   const g0 = pj(view, GIRL0), kG = g0.k, kD = pj(view, DADEND).k, dEnd = pj(view, DADEND);
   const ch = girlChain(view, S, kG);
-  const sg = dragFeetFirst(AG, t, { k: kG, view: "above", heading: ch.h, x: ch.pel0[0], pelY: ch.pel0[1], speed: SPEED, t0: x.t0, expr: "scream" });
+  const sg = dragFeetFirst(AG, t, { k: kG, view: "above", heading: ch.h, x: ch.pel0[0], pelY: ch.pel0[1], speed: SPEED, t0: x.t0, expr: "scream", period: CLAW });
   const D = dadRun(view, t, x, kD, dEnd);
   D.s.pose.expr = { state: "fear" };
   const limb = TH.ankleOf(girl, sg.pose, "L", sg.at), ctc = pj(view, CTC), top = [ctc.x, ctc.y];
@@ -114,6 +127,7 @@ function draw30(t, x) {
   let svg = S.back + S.paper;
   svg += granFuton(view, t);
   svg += clipOut(S, "p3a30c", loops.back + drawDrag(girl, sg), true) + loops.front;
+  svg += penumbra(S, ch.fd, kG, "p3aPen30");
   svg += TH.thread([top, TH.loopHead(top, limb)], "taut", t, { k: 3, hh: kG, threat: 1 });
   svg += drawStock(dad, D.s.pose, D.at);
   svg += D.C.hold(dad, D.s, D.at).svg;
@@ -138,7 +152,7 @@ const wedgeEdge = (view, S, kG) => {
 function girlA(view, S, t, x, kG) {
   const w = wedgeEdge(view, S, kG), SA = TH_FOOT() / (UWAIST - UFEET), tStop = x.t0 + UWAIST;
   const pel0 = [w.pelE[0] - w.fd[0] * SA * UFEET * kG, w.pelE[1] - w.fd[1] * SA * UFEET * kG], pelS = [w.pelE[0] + w.fd[0] * SA * (UWAIST - UFEET) * kG, w.pelE[1] + w.fd[1] * SA * (UWAIST - UFEET) * kG];
-  const base = { k: kG, view: "above", heading: w.h, t0: x.t0, expr: "fear" };
+  const base = { k: kG, view: "above", heading: w.h, t0: x.t0, expr: "fear", period: CLAW };
   const s = t < tStop ? dragFeetFirst(AG, t, { ...base, x: pel0[0], pelY: pel0[1], speed: SA }) : dragFeetFirst(AG, t, { ...base, x: pelS[0], pelY: pelS[1], speed: 0 });
   return { s, w, pelS };
 }
@@ -148,13 +162,13 @@ function frame31A(t, x) {
   const u = t - x.t0, view = CORNER();
   begin(0.95);
   const S = JH.joroHome(view, t, homeO({ pendant: 0, glow: 0.6, corner: 1, threat: 0.95, quilts: { F: "empty", K: "empty", G: "on" } }));
-  const kG = pj(view, GIRL0).k, dE = pj(view, DADEND), kD = dE.k, kcm = kD / 25.5;
-  const { s: sg, pelS } = girlA(view, S, t, x, kG);
+  const kG = pj(view, GIRL0).k, dE0 = pj(view, DADEND), kD = dE0.k, kcm = kD / 25.5, dE = { ...dE0, x: dE0.x + 100 };   // D17: his spot 100 px to screen right so the blade meets the line at impact
+  const { s: sg, pelS, w } = girlA(view, S, t, x, kG);
   const SK = ADm.strike(), st = play(Math.max(0, u - TUP), SK), at = { x: dE.x + st.x * kD, y: dE.y, k: kD, yaw: st.yaw, on: "floor" };
   st.pose.expr = { state: u < 0.9 ? "stern" : "fear" };
   const ax = holdProp(dad, st.pose, at, SIDE_STRIKE, axeSpec(kcm, "strike"));
   // the chop point: the line's point at the axe head's height at impact
-  const stI = play(TIMPACT - TUP, SK), atI = { x: dE.x + stI.x * kD, y: dE.y, k: kD, yaw: stI.yaw, on: "floor" }, headI = axeHead(holdProp(dad, stI.pose, atI, SIDE_STRIKE, axeSpec(kcm, "strike")), kcm);
+  const stI = play(TIMPACT - TUP, SK), atI = { x: dE.x + stI.x * kD, y: dE.y, k: kD, yaw: stI.yaw, on: "floor" }, headI = quiet(() => axeHead(holdProp(dad, stI.pose, atI, SIDE_STRIKE, axeSpec(kcm, "strike")), kcm));   // quiet: the impact ghost must not log a second axe (GRIP_GAP / PROP_POP)
   const limb = TH.ankleOf(girl, sg.pose, "L", sg.at), ctc = pj(view, CTC), top = [ctc.x, ctc.y], low = TH.loopHead(top, limb);
   const snapU = clamp((headI[1] - top[1]) / (low[1] - top[1]), 0.05, 0.95);
   const nr = (top_, low_) => { const d = [top_[0] - low_[0], top_[1] - low_[1]], l = Math.hypot(d[0], d[1]) || 1; return [low_[0] + d[0] / l * 10, low_[1] + d[1] / l * 10]; };
@@ -162,6 +176,7 @@ function frame31A(t, x) {
   const line = TH.thread([top, low], "snap", t, { k: 3, hh: kG, threat: 1, snapAt: x.TIM.cues.twang.find((q) => Math.abs(q[0] - 70.25) < 0.01)?.[0] ?? 70.25, snapU, pluckAt: 70.25 });
   let svg = S.back + S.paper + granFuton(view, t);
   svg += clipOut(S, "p3a31c", loops.back + drawDrag(girl, sg) + loops.front, true);
+  svg += penumbra(S, w.fd, kG, "p3aPen31");
   svg += drawStock(dad, st.pose, at) + ax.svg;
   svg += S.mid;
   svg += clipOut(S, "p3a31e", line);
