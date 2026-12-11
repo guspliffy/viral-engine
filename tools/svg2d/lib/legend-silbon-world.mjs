@@ -8,8 +8,8 @@
 //   import * as SW from "./legend-silbon-world.mjs";
 //   SW.PLAN            every plan constant, cm. S1: HOUSE, ROOF, CORREDOR (posts y 225), PORCH props (chinchorro, saddle rack, bench, tapara, broom), YARD (fence y 900, corral), MARKS (his folded mark
 //                      (-40,140), where he rises (-180,360)). S2 (director's REACH layout): BACKWALL (inner face y -451, solera h 158, gap h 158..184), BAYS (70-cm bays between rafters, ENTRY bay
-//                      x -10..80 with one broken rafter at x 35), SHOULDER [35,-440,175] + REACH 71 / REACH_GRAN 90, SACK (35,-405), ROW (3 lines y -425 / -405 / -385, x -30..100, bones 4 cm
-//                      apart across the line), PLATE (88,-372), LASTBONE (104,-378), TABLE (x 110..170, y -451..-411, h 72) + CANDLE (128,-430), HAMMOCKS (hooks, posts, low h 50, head ends), DOOR,
+//                      x -10..80 with one broken rafter at x 35), SHOULDER [35,-440,175] + REACH 71 / REACH_GRAN 90, SACK (35,-415), ROW (FABLE-CHECK 6: ONE rank on y -392, bones 4 cm apart and at right angles to the wall (along y),
+//                      east end x 64 next to the plate, runs WEST: bone i at x = 64 - 4 i; PLAN.ROW.y / eastX / dir -1 / spacing 4; row1 / row2 / row3 anchors are the same two points x -10 / 64), PLATE (80,-392), LASTBONE (96,-396), TABLE (x 110..170, y -451..-411, h 72) + CANDLE (128,-430), HAMMOCKS (hooks, low h 50, head ends; NO posts: ropes[] 2 cm from the inner hooks to TIEBEAM y -375 h 180 d 10, x -300..300), DOOR,
 //                      CRACK (E jamb x 50, h 70..165), AJI, BAR, TINAJA, SAINT, HAT, CUATRO.  Change a number in PLAN and ANCHORS / the reach check follow.
 //   SW.hammockH(which, x) -> h of the cloth under x ("gran" | "girl"; cubic sag, low h 50);  SW.hammockPts(which, n = 24) -> [[x, y, h]] the cloth curve.
 //   SW.thatchUnder(x, y, sag = 0) -> h of the thatch underside (back slope y < -230, front slope y > -230; the sag bulge lowers it by up to `sag` cm around (35, -330), pinned at the back wall).
@@ -42,7 +42,8 @@ export const HH = 25.5;
 
 // ---------------------------------------------------------------- the plan (cm)
 const SHOULDER = [35, -440, 175];
-const ROWX = [-10, 90];   // director 11 Dec: tightened after K4's reach check (his shoulder slides along the entry bay, SHOULDER_SLIDE)
+const ROWX = [-10, 64];   // FABLE-CHECK 6: ONE rank along the back wall, bones 4 cm apart, each at right angles to the wall (along y); the east end (x 64) sits one bone short of the plate rim (plate x 80, r 11) and the rank runs WEST (out of his reach past x -10 is fine: he lays the newest at the east end)
+const ROWY = -392;    // the rank's line = the plate's y
 export const PLAN = {
   HH,
   // S1 + shell. Interior x -300..300, y -451..0 (back wall inner face -451, 18 thick -> outer -469); S wall y 0..18; side walls 18 thick.
@@ -63,14 +64,16 @@ export const PLAN = {
   ENTRY: { x0: -10, x1: 80, brokenRafter: 35 },
   SHOULDER, SHOULDER_FLOOR: [SHOULDER[0], SHOULDER[1]], SHOULDER_SLIDE: [0, 70], REACH: 71, REACH_GRAN: 90, ARM: 195,
   SACK: [35, -415, 8],
-  ROW: { lines: [-430, -418, -406], x: ROWX, spacing: 4, h: 2 },
+  ROW: { y: ROWY, lines: [ROWY, ROWY, ROWY], x: ROWX, eastX: ROWX[1], dir: -1, spacing: 4, h: 2, alongY: true },   // ONE rank (lines kept as 3 equal entries for old readers); bone i stands at x = eastX - 4 i, runs along y (across the wall)
   PLATE: [80, -392, 2], LASTBONE: [96, -396, 2],
   TABLE: { x0: 105, x1: 165, y0: -451, y1: -411, h: 72 }, CANDLE: [122, -432, 73], FLAME: [122, -432, 84],
   HAMMOCKS: {
     gran: { hookW: [-290, -390, 165], hookE: [-15, -390, 165], low: 50, head: [-35, -390], dir: -1, len: 166 },   // head at the inner (E) end, body runs W; 6.5 hh
     girl: { hookW: [20, -360, 160], hookE: [290, -360, 160], low: 50, head: [45, -360], dir: 1, len: 127.5 },      // head at the inner (W) end, body runs E; 5 hh
-    posts: [[-15, -390, 165], [20, -360, 160]],                                                                    // horcones Ø16 at the inner hooks
+    posts: [],                                                                                                      // FABLE-CHECK 8: no post in the room; the inner ends hang on 2 cm ropes from the tie beam (TIEBEAM)
+    ropes: [[[-15, -390, 165], [-15, -375, 180]], [[20, -360, 160], [20, -375, 180]]], ropeD: 2,                    // [hook on the cloth end, point on the beam]
   },
+  TIEBEAM: { y: -375, h: 180, d: 10, x0: -300, x1: 300 },   // E-W beam between the side walls, centre h 180, passes behind the sight line to the entry bay (it projects above the gap from every room view)
   TINAJA: [-250, -40], SAINT: [300, -400, 150], HAT: [-300, -150, 140], CUATRO: [-300, -110, 112],   // HAT / CUATRO: positions assumed (DESIGN-SETS 1 gives only "W wall")
   GAPPOSE: { feet: [35, -545, 0], hip: [35, -530, 150], shoulder: SHOULDER, head: [35, -428, 178], hand: [35, -405, 10] },   // his 12 hh pose in the entry bay (blockout)
 };
@@ -117,12 +120,12 @@ export function camera(v) {
 const V = (C, yaw, pitch, F, cy = 960) => ({ C, yaw, pitch, F, cx: 540, cy });
 export const VIEWS = {
   // S1 (the porch): as designed (* measured with this camera, see viewTable)
-  "P-YARD": V([-170, 560, 80], -66, -19, 1300, 1050), "P-GIRL": V([-40, 470, 108], -70, -1, 1500, 1000), "P-LOW": V([-372, 693, 20], -60, -30, 1000, 1250), "P-RUN": V([-330, 560, 100], -40, 2, 1100, 1000),
+  "P-YARD": V([-170, 560, 80], -66, -19, 1300, 1050), "P-GIRL": V([-40, 470, 108], -70, -1, 1500, 1000), "P-LOW": V([-401, 743, 20], -60, -36, 1350, 690), "P-RUN": V([-330, 560, 100], -40, 2, 1100, 1000),
   // S2 (the room)
   "H-DOOR": V([20, -330, 120], 90, 0, 1300, 960), "H-CRACK": V([-40, -150, 125], 58, -2, 1300, 960), "C-CRACK": V([52, -6, 140], 90, 0, 1100, 960),
   "H-TABLE": V([20, -300, 110], -40, 12, 900, 1000), "H-HAMS": V([15, -120, 105], -90, 6, 900, 1100), "H-WIDE": V([15, -20, 110], -90, 6, 700, 1100),
-  "H-ROW": V([8, -225, 60], -90, 15, 900, 1000), "H-PLATE": V([45, -254, 41], -70, 17, 1320, 1000),
-  "H-LAST": V([-19, -67, 105], -92, -8, 1250, 1000), "H-GRAN": V([-19, -67, 105], -92, -8, 1800, 1000), "H-FACE": V([75, -215, 60], -90, 0, 1600, 1000),
+  "H-ROW": V([27, -235, 150], -90, 40, 1250, 1000), "H-PLATE": V([62, -262, 150], -80, 38, 1320, 780),
+  "H-LAST": V([-19, -67, 105], -92, -8, 1250, 740), "H-GRAN": V([-19, -67, 105], -92, -8, 1800, 838), "H-FACE": V([75, -215, 60], -90, 0, 1600, 1000),
   "PL-WIDE": V([40, 100, 130], 90, 4, 700, 1000),   // spare: the plain from the corredor (no v2 shot)
 };
 export const view = (name, over = {}) => { const v = VIEWS[name]; if (!v) throw new Error(`silbon world: no view "${name}" (have: ${Object.keys(VIEWS).join(", ")})`); return { ...v, C: [...v.C], name, ...over }; };
@@ -166,15 +169,15 @@ export const ANCHORS = {
   doorBase: [0, 0, 0], doorMid: [0, 0, 85], doorTop: [0, 0, 170],
   // room
   shoulder: SHOULDER, sack: PLAN.SACK,
-  row1W: [ROWX[0], PLAN.ROW.lines[0], 2], row1E: [ROWX[1], PLAN.ROW.lines[0], 2], row2W: [ROWX[0], PLAN.ROW.lines[1], 2], row2E: [ROWX[1], PLAN.ROW.lines[1], 2],
-  row3W: [ROWX[0], PLAN.ROW.lines[2], 2], row3E: [ROWX[1], PLAN.ROW.lines[2], 2], plate: PLAN.PLATE, lastBone: PLAN.LASTBONE,
+  row1W: [ROWX[0], ROWY, 2], row1E: [ROWX[1], ROWY, 2], row2W: [ROWX[0], ROWY, 2], row2E: [ROWX[1], ROWY, 2],   // one rank: row1 / row2 / row3 are the same two points (kept for the readers by name)
+  row3W: [ROWX[0], ROWY, 2], row3E: [ROWX[1], ROWY, 2], plate: PLAN.PLATE, lastBone: PLAN.LASTBONE,
   flame: PLAN.FLAME, tablePlate: PLAN.CANDLE, tableTop: [(PLAN.TABLE.x0 + PLAN.TABLE.x1) / 2, (PLAN.TABLE.y0 + PLAN.TABLE.y1) / 2, PLAN.TABLE.h],
   saint: PLAN.SAINT, aji: PLAN.AJI, bar: [0, 0, PLAN.DOOR.barH], crackTop: [PLAN.CRACK.x, 0, PLAN.CRACK.h1], crackMid: [PLAN.CRACK.x, 0, (PLAN.CRACK.h0 + PLAN.CRACK.h1) / 2], crackBot: [PLAN.CRACK.x, 0, PLAN.CRACK.h0],
   bayL: [PLAN.ENTRY.x0, PLAN.BACKWALL.yIn, 171], bayC: [(PLAN.ENTRY.x0 + PLAN.ENTRY.x1) / 2, PLAN.BACKWALL.yIn, 171], bayR: [PLAN.ENTRY.x1, PLAN.BACKWALL.yIn, 171],
   granFace: [HG.head[0], HG.head[1], hv("gran", HG.head[0])], granShoulder: [HG.head[0] + 15 * HG.dir, HG.head[1] - 22, hv("gran", HG.head[0] + 15 * HG.dir, 8)],
   girlFace2: [HL.head[0], HL.head[1], hv("girl", HL.head[0])], girlShoulder: [HL.head[0] + 15 * HL.dir, HL.head[1], hv("girl", HL.head[0] + 15 * HL.dir, 8)],
   handMeet: [8, -338, 100],
-  figFeet: [300, 4500, 0], figTop: [300, 4500, 326], eaveEdge: [52, 240, 190],   // C-CRACK: the figure seen through the crack (far on the plain), the eave edge
+  figFeet: [300, 1150, 0], figTop: [300, 1150, 326], eaveEdge: [52, 240, 190],   // C-CRACK: the figure seen through the crack (far on the plain), the eave edge
 };
 
 export function reach(v, a) {
