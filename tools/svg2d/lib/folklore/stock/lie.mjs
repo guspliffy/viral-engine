@@ -75,6 +75,7 @@ const RAD = { head: 0.52, shoulderL: 0.28, shoulderR: 0.28, chest: 0.3, waist: 0
 // lowest screen y of the body (px) over the joints in `names`, each plus its radius
 const lowest = (R, k, names) => Math.max(...names.map((nm) => R.P[nm][1] + (RAD[nm] ?? 0.2) * k));
 const JN = Object.keys(RAD);
+const TOP_POLE_IN = 0.4;   // lieSide top arm: the elbow pole lies this far (hh) inward of the shoulder, on the body side (L2: was 0.6 outward, the elbow flipped at the ELBOW_UP limit)
 
 // ================================================================== lieSide
 export function lieSide(A, t, o = {}) {
@@ -118,7 +119,10 @@ export function lieSide(A, t, o = {}) {
     const hBrest = { at: toFig(wS, at, Y, pivot, 0.55), elbow: toFig(eP, at, Y, pivot, 0.1), pose: "open", touch: { id: person.owner } };
     const push = [shS[0] - dir * 0.35 * k, surf - 0.14 * k];   // waking: she props herself on the hand under the shoulder, the elbow behind it
     const hB = w > 0 ? { at: toFig([lerp(wS[0], push[0], w), lerp(wS[1], push[1], w)], at, Y, pivot, lerp(0.55, 0.3, w)), elbow: toFig([lerp(eP[0], shS[0] + dir * 0.3 * k, w), lerp(eP[1], surf - 0.5 * k, w)], at, Y, pivot, lerp(0.1, -0.2, w)), pose: "open", touch: { id: person.owner } } : hBrest;
-    const wrT = [sT * 0.46, P.hip - 0.4, 0.4], hT = { at: wrT, elbow: add(shT, [sT * 0.6, -0.9, -0.1]), pose: "open" };
+    // L2 (11 Dec 2026): the top arm is nearly straight and its elbow bent to the TOP side, 0.1 hh under the stock's ELBOW_UP limit (folklimbs flatArm: wrist below the
+    // shoulder -> an elbow over shoulder - 0.1 hh is flipped down); the slide rotated the line until it crossed that limit (114 px ARM_POP, S03). The pole now lies on the
+    // body side (the elbow rests on her flank, under the line), so the guard never fires and the elbow follows the slide
+    const wrT = [sT * 0.46, P.hip - 0.4, 0.4], hT = { at: wrT, elbow: add(shT, [-sT * TOP_POLE_IN, -0.9, 0.2]), pose: "open" };
     if (w > 0 && o.grabAt) { const g = toFig(o.grabAt, at, Y, pivot, 0.3); hT.at = add(wrT, mul(sub(g, wrT), w)); hT.elbow = add(hT.elbow, mul(sub(add(shT, [sT * 0.5, 0.1, 0.6]), hT.elbow), w)); }
     p.hands = { [B]: hB, [T]: hT };
     return { at, p };
