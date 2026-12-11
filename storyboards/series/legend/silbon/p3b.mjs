@@ -96,7 +96,9 @@ function draw26(t, x) {
   const drop = held ? "" : PR.boneDropSvg(206, u0, view, { fromScreen: { x: hold[0], y: hold[1] }, from: [slot.p3[0], slot.p3[1], slot.p3[2] + 5], tip0: 12, frames: 11 });
   const row = PR.boneRow(205, view, { age: t - tm.bones.n_at[tm.bones.n_at.length - 2][0], highlight: false });
   const g = girlCrawl(view, { state: "tearful" }, {}, t);
-  return finish(R, sackOf(view) + row + L.back, plateSvg(view) + g.svg + (held ? s.bone.svg : drop), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  // depth: after the release his open hand lifts toward her face from behind the wall (plan y -396 against her lane y -385): she is nearer, so her head covers the hand and never the other way round
+  const behind = held ? "" : L.front;
+  return finish(R, sackOf(view) + row + L.back, behind + plateSvg(view) + g.svg + (held ? s.bone.svg : drop), t, { front: held ? L.front : "", fringe: L.fringe }) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 27
