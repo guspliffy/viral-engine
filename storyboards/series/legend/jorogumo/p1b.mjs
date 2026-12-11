@@ -44,7 +44,7 @@ const girl = preset("girl-redskirt", { owner: "girl" }), Ag = actor(girl, { dir:
 const dad = preset("man-woodcutter", { owner: "dad" }), Ad = actor(dad, { dir: 1 }), AdL = actor(dad, { dir: -1 });
 const KN = Ad.kneel(80), KNL = AdL.kneel(80);
 const T0 = 7.65;
-const ttOf = (t) => { const u = t - T0; return 3.3 * Math.min(u, 0.5) + Math.max(0, u - 0.5); };   // kneel clip time: down by u .5 (spec intent), then the hold runs at 1x   // shot 5 start: the kneel clip runs from here at 1.5 x through 5, 6 and 8A (one continuous hold)
+const ttOf = (t) => 1.5 * (t - T0);   // kneel clip time: 1.5 x from the cut (spec; 3.3 x made a NECK_POP), the hold runs on through 6 and 8A
 
 // ---------------------------------------------------------------- the girl on the rock, foot on the ankle anchor at slide 0.30 (S0)
 function girlG(v, t, o) {
@@ -102,7 +102,7 @@ function draw5(t, x) {
   const lim = g.lim, entry = entryOf(D.out, lim.ankle, g.wl);
   const line = TH.thread([D.out, entry], "taut", t, { k: 3.5, hh: g.k, pluckAt: 8.30, threat: 1 });
   // the father: kneel at 1.5 x from the cut; L on her wrist from u .30 (closed by .55); R holds the axe until .20, then rests on the rock
-  const hands = [{ side: "L", target: wrist, t0: 0.30, ramp: 0.25, ut: u }, { side: "R", target: () => [fq.x + 0.25 * kd, fq.y - 0.15 * kd], t0: AXE_T0, ramp: 0.20, ut: u, pose: "open" }];
+  const hands = [{ side: "L", target: wrist, t0: 0.30, ramp: 0.25, ut: u }];
   const F = dadAt(v, FA, KN, Ad, ttOf(t), hands, { expr: "fear" });
   // the axe: in his R hand until .20, then dropped onto the rock lip, slides off and sinks (plop 8.75)
   const corner = pt(v, AN.rockEdge), kcm = kd / 25.5, wly = pt(v, [AN.axePlop[0], AN.axePlop[1], 0]).y;
@@ -199,7 +199,7 @@ function draw8A(t, x) {
   const D = womanFar(v, t, "pause");
   const lim = g.lim, entry = entryOf(D.out, lim.ankle, g.wl);
   const line = TH.thread([D.out, entry], "tighten", t, { k: 4, hh: g.k, tight: 1 - clamp((u - 0.05) / 0.27), pluckAt: 12.45, threat: 1 });
-  const hands = [{ side: "L", target: () => g.s.wrist, t0: -5, ramp: 0.25, ut }, { side: "R", target: () => [fq.x + 0.25 * kd, fq.y - 0.15 * kd], t0: -5, ramp: 0.20, ut, pose: "open" }];
+  const hands = [{ side: "L", target: () => g.s.wrist, t0: -5, ramp: 0.25, ut }];
   const F = dadAt(v, FA, KN, Ad, ttOf(t), hands, { expr: "stern", headYaw: 35 * sm((u - 0.05) / (8 / 30)) });
   const body = () => drawLie(girl, g.s), man = () => F.svg();
   const wlq = FW.waterLine(v, g.lim.ankle[0] - 400, 1500, t, g.wl);
@@ -256,7 +256,7 @@ function draw8C(t, x) {
     const a = sm((uC - 0.65) / 0.2), end = [lerp(head[0], lip.x, a), lerp(head[1], lip.y, a)];
     thr.back = TH.thread([far, end], "tighten", t, { k: 5, hh: g.k, tight: 1 - a, sag: 40, threat: 1 });
   }
-  const F = dadAt(v, FCp, KN, Ad, ttOf(t), [{ side: "L", target: () => lim.ankle, t0: 0, ramp: 0.15, ut: uC, step: true }, { side: "R", target: () => [fq.x + 0.25 * kd, fq.y - 0.15 * kd], t0: -5, ramp: 0.2, ut: uC, pose: "open" }], { expr: "stern" });
+  const F = dadAt(v, FCp, KN, Ad, ttOf(t), [{ side: "L", target: () => lim.ankle, t0: 0, ramp: 0.15, ut: uC, step: true }, { side: "R", target: () => [fq.x + 0.9 * kd, fq.y - 0.15 * kd], t0: -5, ramp: 0.2, ut: uC, pose: "open" }], { expr: "stern" });
   const body = () => drawLie(girl, g.s), man = () => F.svg();
   const wlq = FW.waterLine(v, g.lim.ankle[0] - 400, 1500, t, g.wl);
   let svg = S.back + S.veil + S.mid;
