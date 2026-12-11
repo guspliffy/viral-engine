@@ -154,7 +154,7 @@ ok("9 cost log: a cold re-write has write > 50000", logLines[3].write === 70000 
 ok("9 cost log: no log dir created when the root is absent, and never fails", turn(160000, 1, "sess2", join(logRoot, "missing")) === "" && !existsSync(join(logRoot, "missing")));
 
 // agent-model.mjs: the right model per role
-const spawn = (subagent_type, model, prompt = "build shot 12") => ({ tool_name: "Agent", tool_input: { subagent_type, model, prompt } });
+const spawn = (subagent_type, model, prompt = "build shot 12", effort) => ({ tool_name: "Agent", tool_input: { subagent_type, model, prompt, ...(effort ? { effort } : {}) } });
 ok("typed builder passes", modelVerdict(spawn("builder")) === null);
 ok("builder on opus refused", !!modelVerdict(spawn("builder", "opus")));
 ok("clerk on claude-fable-5-2 refused", !!modelVerdict(spawn("clerk", "claude-fable-5-2")));
@@ -165,8 +165,12 @@ ok("claude + sonnet builder fallback passes", modelVerdict(spawn("claude", "sonn
 ok("claude + opus with builder role refused", !!modelVerdict(spawn("claude", "opus", "Read .claude/agents/builder.md first")));
 ok("claude + opus helper fallback passes", modelVerdict(spawn("claude", "opus", "Read .claude/agents/helper.md first")) === null);
 ok("jonny-ok escape passes, old opus-ok no longer", modelVerdict(spawn("builder", "opus", "jonny-ok: Jonny 3 Dec 'use opus for the king'")) === null && !!modelVerdict(spawn("builder", "opus", "opus-ok: x")));
-ok("builder opus-rule hero passes", modelVerdict(spawn("builder", "opus", "opus-rule: hero\nTASK T4 creature")) === null);
-ok("builder opus-rule lib-root passes", modelVerdict(spawn("builder", "opus", "opus-rule: lib-root mkCam")) === null);
+ok("builder opus-rule hero passes", modelVerdict(spawn("builder", "opus", "opus-rule: hero\nTASK T4 creature", "high")) === null);
+ok("builder opus-rule lib-root passes", modelVerdict(spawn("builder", "opus", "opus-rule: lib-root mkCam", "high")) === null);
+ok("effort: a lib fix without effort high refused", /effort "high"/.test(modelVerdict(spawn("builder", "opus", "opus-rule: lib-root mkCam")) || ""));
+ok("effort: a Sol BLOCKING fixer without effort high refused, with it passes", !!modelVerdict(spawn("builder", undefined, "fix p1c: Sol 7 BLOCKING boots")) && modelVerdict(spawn("builder", undefined, "fix p1c: Sol 7 BLOCKING boots", "high")) === null);
+ok("effort: a design-wave builder needs high", !!modelVerdict(spawn("builder", undefined, "stage: design\nTASK B study set")) && modelVerdict(spawn("builder", undefined, "stage: design\nTASK B", "high")) === null);
+ok("effort: a slice builder at the medium default passes", modelVerdict(spawn("builder", undefined, "TASK S-p2a shots 16-19")) === null);
 ok("builder opus-rule unknown reason refused", !!modelVerdict(spawn("builder", "opus", "opus-rule: faster")));
 ok("builder opus-rule on fable refused", !!modelVerdict(spawn("builder", "claude-fable-5-2", "opus-rule: hero")));
 ok("clerk opus-rule refused", !!modelVerdict(spawn("clerk", "opus", "opus-rule: hero")));
@@ -191,10 +195,8 @@ ok("other tools pass", modelVerdict({ tool_name: "Bash", tool_input: {} }) === n
   writeFileSync(join(sub, "agent-b1.jsonl"), line("m2", "claude-sonnet-5-5", { input_tokens: 0, cache_read_input_tokens: 150000, output_tokens: 1000000, cache_creation: { ephemeral_5m_input_tokens: 0 } }) + "\n");
   ok("spend: thread + agents summed, each message once", near(sp.threadSpend(main), 24 + 0.015 + 10));
   const spawn = (extra = {}, prompt = "TASK T1") => ({ tool_name: "Agent", transcript_path: main, tool_input: { subagent_type: "builder", prompt, ...extra } });
-  ok("spend: under the cap a spawn gets the meter line", /Spend meter: .*\$34\.02 of its \$44\.00/.test(sp.meter(spawn()).note) && !sp.meter(spawn()).deny);
-  ok("spend: over the cap a new agent is refused", !!sp.meter(spawn(), 50).deny);
-  ok("spend: over the cap the clerk still runs", !sp.meter(spawn({ subagent_type: "clerk" }), 50).deny);
-  ok("spend: over the cap Jonny's go lets it run", !sp.meter(spawn({}, "jonny-ok: Jonny 'go on, 3 builders'"), 50).deny);
+  ok("spend: a spawn gets the meter line with the phase targets", /Spend meter: .*\$34\.02\. Build targets per phase: design \$25\.00/.test(sp.meter(spawn()).note) && !sp.meter(spawn()).deny);
+  ok("spend: no cap, far past the targets a new agent still runs (Jonny 11 Dec 2026)", !sp.meter(spawn(), 500).deny && /\$500\.00/.test(sp.meter(spawn(), 500).note));
   ok("spend: agents themselves are not metered", sp.meter({ ...spawn(), agent_id: "x" }, 50) === null);
   const back = (msg = "fix items 3, 7") => ({ tool_name: "SendMessage", transcript_path: main, tool_input: { to: "b1", message: msg } });
   const later = Date.now() + 6 * 60 * 1000;
@@ -207,7 +209,7 @@ ok("other tools pass", modelVerdict({ tool_name: "Bash", tool_input: {} }) === n
   // wired into the hooks the cloud settings already run (no new hook name needed)
   const run = (hook, input) => execFileSync(process.execPath, [here0 + ".claude/hooks/" + hook], { input: JSON.stringify(input) }).toString();
   ok("agent-model.mjs prints the meter line", run("agent-model.mjs", spawn()).includes("Spend meter"));
-  ok("agent-model.mjs refuses over the cap", (() => { process.env.SPEND_CAP_USD = "10"; const o = run("agent-model.mjs", spawn()); delete process.env.SPEND_CAP_USD; return o.includes('"deny"'); })());
+  ok("agent-model.mjs never refuses for spend", !run("agent-model.mjs", spawn()).includes('"deny"'));
 }
 
 // tools/setup/cloud-setup.sh installs every agent in .claude/agents

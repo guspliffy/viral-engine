@@ -3,8 +3,9 @@
 Why: a thread pays for its whole context on every step, so cost = context size x steps, plus every cold wake (over
 5 minutes idle: the whole context is written to the cache again), plus work done twice. So: small starts, 2 threads
 (story + look, build + delivery) that each run to their natural end, batches that wake the thread once, and nothing
-done twice. The channel's paper is the quality bar and never a cost lever. Budget: 4 % of the week a video ($56);
-the meter (h3) stops a thread at $44. How to run a video: `docs/rules/cards/README.md` and your thread's card. These
+done twice. The channel's paper is the quality bar and never a cost lever. Budget: 4 % of the week a video ($56),
+aim 2-3 %. No step is capped (Jonny 11 Dec 2026): the meter (h3) shows the spend next to the build targets per phase
+(design $25, board $35, check + Sol $8, fix $15, render + delivery $5) and the delivery reports each phase's actual. How to run a video: `docs/rules/cards/README.md` and your thread's card. These
 caps change only at a channel review (`docs/rules/workflow.md`).
 
 ## Threads and hand-offs
@@ -42,7 +43,9 @@ chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gat
   (`creative-director`, high) designs people and creatures and does the one check; Sonnet `builder` agents write all
   code from a filled spec and never choose staging, camera, acting or timing (a builder that would guess reports
   BLOCKED); the `clerk` (Sonnet, medium) does chores. Never a general-purpose agent.
-- Effort: T1 and design high (thread, Fable, helpers, design builders); board, renders and delivery medium.
+- Effort: T1 and design high (thread, Fable, helpers, design builders: prompt line `stage: design`); builders default
+  to medium (slice builders type in the spec); a lib fix (`opus-rule:`) and a fixer of a Sol BLOCKING item pass
+  `effort: "high"` (h3 refuses them without it). Measured 11 Dec: builder thinking was ~$12-16 of each build.
 - An Opus builder only by rule, prompt line `opus-rule: hero` (the criminal in crime from round 1; a folklore
   monster is coded by Fable itself, Jonny 10 Dec 2026),
   `opus-rule: lib-root` (a fault in 2+ slices, fixed once in the shared lib) or `opus-rule: failed-twice`.
@@ -60,8 +63,8 @@ chains (Jonny, 9 Dec 2026). 2 threads a video, `HANDOFF.md`, Jonny's OK at a gat
 One escape word for every guard: `jonny-ok: <Jonny's words>`, only for a step Jonny asked for.
 
 - **h1 files:** `HANDOFF.md` over 8 KB refused; a builder's write to `HANDOFF.md` or `NOTES.md` refused.
-- **h3 spawns:** `spend.mjs` meter: no new agents past $44 until Jonny's card, no call-back of an agent idle 5 min+
-  at 100k+; builders only in foreground waves; a second Fable check (`FABLE-CHECK.md` exists) refused; the model per
+- **h3 spawns:** `spend.mjs` meter on every spawn (spend so far + phase targets, never a stop); no call-back of an
+  agent idle 5 min+ at 100k+; effort high for `stage: design`, `opus-rule:` and BLOCKING builders; builders only in foreground waves; a second Fable check (`FABLE-CHECK.md` exists) refused; the model per
   role (Sonnet `builder` and `clerk`, Opus builder only by `opus-rule:`).
 - **h5 reads:** rules 1, 3 and 4 above. A builder is known by its agent type (untyped: a prompt starting "TASK T").
 - **h6 waits and log:** no foreground wait over 280 s inside agents and no sleep loop in the thread (a heredoc or
