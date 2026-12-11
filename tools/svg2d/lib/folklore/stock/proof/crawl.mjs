@@ -37,15 +37,15 @@ export function draw(t) {
 if (process.env.CRAWL_SHEET) {
   const { createRequire } = await import("node:module"), { writeFileSync, mkdtempSync, mkdirSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { dirname } = await import("node:path");
   const out = process.argv[2] ?? "/mnt/project-files/videos/folklore-legend/silbon/sheets/stock-crawl.jpg";
-  const frames = [0.3, 0.7, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.8, 3.2, 3.6];
+  const PICK = [[0.4, 0], [0.9, 0], [1.3, 0], [1.7, 0], [1.95, 0], [2.15, 0], [2.35, 0], [2.55, 0], [2.8, 0], [3.1, 0], [3.7, 0], [4.6, 0], [1.7, 1], [2.35, 1], [3.1, 1], [4.6, 1]];   // [t, 0 top (facing right) | 1 bottom (facing left)]
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch();
-  const dir = mkdtempSync(`${tmpdir()}/crawl-`), CW = 300, CH = 267, cols = 4, rows = Math.ceil(frames.length / cols), pg = await b.newPage({ viewport: { width: W, height: H } });
+  const dir = mkdtempSync(`${tmpdir()}/crawl-`), CW = 300, CH = 200, cols = 4, rows = Math.ceil(PICK.length / cols), pg = await b.newPage({ viewport: { width: W, height: H } });
   let cells = "";
-  for (let i = 0; i < frames.length; i++) {
-    writeFileSync(`${dir}/f.html`, `<body style="margin:0">${draw(frames[i])}</body>`);
+  for (let i = 0; i < PICK.length; i++) {
+    writeFileSync(`${dir}/f.html`, `<body style="margin:0">${draw(PICK[i][0])}</body>`);
     await pg.goto(`file://${dir}/f.html`, { waitUntil: "load" });
-    const png = (await pg.screenshot({ type: "jpeg", quality: 88, clip: { x: 0, y: 300, width: W, height: 560 } })).toString("base64");
-    cells += `<img src="data:image/jpeg;base64,${png}" style="position:absolute;left:${(i % cols) * CW}px;top:${Math.floor(i / cols) * CH}px;width:${CW}px;height:${CH - 8}px">`;
+    const png = (await pg.screenshot({ type: "jpeg", quality: 90, clip: { x: 0, y: PICK[i][1] * PH + 150, width: W, height: 720 } })).toString("base64");
+    cells += `<img src="data:image/jpeg;base64,${png}" style="position:absolute;left:${(i % cols) * CW}px;top:${Math.floor(i / cols) * CH}px;width:${CW - 2}px;height:${CH - 2}px">`;
   }
   const pg2 = await b.newPage({ viewport: { width: cols * CW, height: rows * CH } });
   writeFileSync(`${dir}/s.html`, `<body style="margin:0;background:#222">${cells}</body>`);
