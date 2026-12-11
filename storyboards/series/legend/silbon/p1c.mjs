@@ -115,9 +115,9 @@ function draw9A(t, x, th, u) {
 const SWAY0 = 20.10;   // the swing starts here at amp 6 and dies to the 3 deg steady over 45 f (the amp is computed per frame, the lib's die goes to 0)
 const swayOf = (t) => ({ amp: 3 + 3 * (1 - ease((t - SWAY0) / 1.5)), T: 2, t0: SWAY0 });
 // the sit x of each sitter, taken ONCE from the widest framing of 9B + 10A (H-HAMS default), so a push never moves her
-const HAMS = SW.view("H-HAMS"), GRAN_X = HM.sitXFor(HAMS, "gran");
-// the girl at 132.5 (sitXFor) has her face 33 % over the right edge (FACE_EDGE): 105 keeps it in (the cloth clamps 20 cm from her hook); gran in H-GRAN at -90 keeps her face in through the push
-const GIRL_X = 105, GRAN_XB = -90;
+const HAMS = SW.view("H-HAMS", { cx: 505 }), GRAN_X = HM.sitXFor(HAMS, "gran");
+// the girl at 132.5 (sitXFor) has her face 33 % over the right edge (FACE_EDGE): x 125 (not nearer her hook: 105 threw her arm up, the cloth clamps 20 cm there) + the view 35 px left (cx 505) keep it in; gran in H-GRAN at -90 keeps her face in through the push
+const GIRL_X = 125, GRAN_XB = -90;
 // ONE interior grade for 8, 9, 10 (Sol 12: no peach wash): th GR_TH; the relief of 9B = th -0.15 eased in over 0.5 s from the cut, out over 0.5 s in 10A, plus a warm spill round the candle
 const GR_TH = 0.4, RELIEF_TH = -0.15, REL_IN = 20.10, REL_OUT = 21.40;
 const gradeTh = (t) => lerp(GR_TH, RELIEF_TH, ease((t - REL_IN) / 0.5) * (1 - ease((t - REL_OUT) / 0.5)));
@@ -142,8 +142,8 @@ function draw9B(t, x, th, u) {
 function draw10(t, x) {
   const u = t - x.t0, CUT = 24.80, A = t < CUT;
   begin(10);
-  // 10A keeps H-HAMS (both sitters fit only at F 900: the 1300 push of the spec drops the girl out), a small push inside the proven frame
-  const view = A ? SW.viewAt("H-HAMS", { to: { F: 925 }, u: u / (CUT - x.t0) }) : SW.viewAt("H-GRAN", { to: { F: 1800 * 1.08 }, u: (t - CUT) / (x.t1 - CUT) });
+  // 10A keeps H-HAMS held (both sitters fit only at F 900: any push of the spec's 1300 -> 1380 drops the girl's face out of the frame)
+  const view = A ? HAMS : SW.viewAt("H-GRAN", { to: { F: 1800 * 1.08 }, u: (t - CUT) / (x.t1 - CUT) });
   const R = roomOf(10, view, t, x, A ? gradeTh(t) : GR_TH);
   const hm = SW.ANCHORS.handMeet, swing = swayOf(t);
   const tg = Math.max(x.talk("L07", t), x.talk("L08", t));
