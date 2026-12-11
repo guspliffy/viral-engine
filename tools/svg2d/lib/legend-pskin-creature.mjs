@@ -11,7 +11,10 @@
 //   const A = actor(her, { dir: 1 }), q = play(t, A.walk(), A.kneel());            // stock actions (ACTIONS.md) work as on a woman:
 //   svg += PS.draw(her, q.pose, { x: x0 + q.x * k, y, k, yaw: q.yaw, on: "floor" }, { hunch: 0.8, face: "calm", t });
 // at = { x, y (ORIGIN = the floor point under the pelvis), k (px per head height hh), yaw (+90 faces screen right, 0 front, 180 back), on }.
-// o  = { under, over (svg), held: { L | R: (h) => svg } (drawn over that hand; h = { wrist, tip, grip, ang (rad), k }), silent: true (no limb logs) }.
+// o  = { under, over (svg), held: { L | R: (h) => svg } (drawn over that hand; h = { wrist, tip, grip, ang (rad), k }), silent: true (no limb logs),
+//        only: "arms" (just her two arms, e.g. over a prop she stands behind) }.
+// pose extras (beside the kit pose): hands[S].flat 0..1 (the hand lies flat on the floor), hands[S].front (a far hand drawn over the body),
+//   hands[S].px [x, y] (a hand target in screen px, stock), hands[S].lay2d { el: [dx, dy] } (elbow laid on screen, hh from the wrist; logs `fore`).
 // After each draw PS.last = { head: [x, y], hands: { L, R: { wrist, tip, grip, ang } }, floor } in px.
 //
 // st (every key optional):
@@ -31,24 +34,29 @@
 //   PS.inSkin(her, t, { yaw, dir })                           hunch 1 + knees 40: her head at a skin's height (head centre 5.6 hh)
 //   PS.rise(her, t, { dur 10 f, from 1, to 0, yaw })          out of the hunch to the full 7.0 hh (shot 17: from 0.6; shot 28: from 1)
 //   PS.allFours(her, t, { dir, yaw, drop 18 f, steps 2, step 10 f, lunge 12 f, lungeAt })   -> { pose, yaw, st, dur, phase }
-//        0 .. drop: from the standing hunch down, both hands land first (at 10 f), then the feet lock on the balls (4-point lock: hands and
-//        feet stay on their floor points while planted); rest pose: back arched, hips 2.2 hh high, head centre 1.3, hair on the floor.
-//        Then `steps` crawl steps of `step` f (diagonal pairs, 0.8 hh each), then (from lungeAt, default right after the crawl; Infinity = never)
-//        the lunge: 12 f, hands 1.6 hh forward, hair streams back. She travels INSIDE the pose (the origin stays): 0.8 x steps + 1.6 hh.
+//        0 .. drop: from the standing hunch down, both hands land first (at 10 f, 3 hh in front of her feet); the feet never leave their
+//        rest points in the drop (4-point lock: hands and feet stay on their floor points while planted, the heels come up); rest pose: back
+//        arched, hips 2.2 hh high, head centre 1.4, hair on the floor. Then `steps` crawl steps of `step` f (diagonal pairs; the body goes
+//        0.8 hh per step), then (from lungeAt, default right after the crawl; Infinity = never) the lunge: 12 f, a leap, hands 1.6 hh
+//        forward, hair streams back. She travels INSIDE the pose (the origin stays): 0.3 (drop) + 0.8 x steps + 1.6 hh; the head ends ~5.6 hh
+//        in front of the origin, so leave that room in frame.
 //        Face: st.face "grind" during the drop, "grunt" after (override: { ...s.st, face }). Views: profile and 3/4 (|yaw| 35 .. 145).
 //   PS.skinWipe(her, girl, t, at, o) -> svg    shot 3 (72 f): the girl's skin slides down over the demon's face. Two registered figures (both
 //        head centres on one point), one clip edge. girl = ANY stock person (preset("girl-loops") drops in); at = the GIRL's at ({ x, y, k, yaw }).
 //        0-10 f the hood sits over the crown; 10-46 the edge runs from +0.5 to -0.6 of the head centre (brows 18, eyes 24: amber shows in the
 //        eye holes 4 f, then the painted irises set in 3 f; nose 32; mouth 40; the grin closes 40-46, teeth last); 46-52 tuck under the chin;
-//        52-58 blink; 52-72 her left hand flattens a 0.3 fold at the cheek. Two green hands ride the edge (drawn on the girl's own stock arms).
+//        52-58 blink; 52-72 her left hand flattens a 0.3 fold at the cheek. Her two green hands ride the edge beside the cheeks, forearms
+//        rising from below (HER arms, logged as demon.L / .R; the girl's own arms hang at her sides and are cut out of the girl layer).
+//        Made for a head close-up (k >= 600): wider, her arms come out of the girl's shoulders bare and green.
 //        Edge = 3 waves, amplitude 0.03, cream rim 0.05 #f4ead8, shadow line 0.03 #355a3d.
 //        o = { pose (the girl's pose; default her stock rest), drawGirl: (person, pose, at) => svg (default drawLayered), f (frame override),
-//              hands: "green" (default) | "girl" | "none", back: colour behind the demon head inside the hood (default hair) }.
+//              hands: "green" (default) | "none" (no hands; the girl's arms hang), back: colour behind the demon head inside the hood (default hair) }.
 //        PS.wipeKeys(f) -> { e (edge, hh above the head centre), holes 0..1, grin 0..1, blink 0..1, fold 0..1, hood 0..1 } for a custom staging.
 //   PS.slideOff(her, crone, t, at, o) -> svg   shot 28 from the sword's landing + 4 f (t 0 = wipe start): 0-10 f the edge runs head to floor,
 //        the demon ABOVE it rising out of her hunch (+0.6 hh), the crone below it; the skin falls behind her like a coat off the shoulders
-//        (skinCloth "slide") and settles as the pile 10-16 f (skinCloth "pile", 1.3 hh behind her). crone = ANY stock person; at = the crone's at.
-//        o = { pose (crone pose), drawSkin (as drawGirl), f, face ("grind"), pileDx (hh, default -1.3 x facing), girl: stock person for the lining face }.
+//        (a cream silk cuff hangs inside out under the edge and grows) and settles as the pile 10-16 f (skinCloth "pile", sliding to 1.5 hh
+//        behind her). t < 0 = the crone whole. crone = ANY stock person; at = the crone's at; her arms stay inside the skin until f 7.
+//        o = { pose (crone pose), drawSkin (as drawGirl), f, face ("grind"), pileDx (hh, default -1.5 x facing), girl: stock person for the lining face }.
 //        Returns the svg; PS.last is the demon's.
 //   PS.wipe(topSvg, botSvg, edgeY px, [x0, x1] px, k, o) -> svg   the bare clip edge: topSvg above, botSvg below, rim on the edge
 //        (o = { ph: wave phase rad, bow: hh the middle hangs, rim: false to hide, yMin, yMax: px limits of the lower figure's window }).
@@ -68,6 +76,9 @@
 // Layers far to near: far arm, back hair, legs + feet, o.under, hem, neck, shift + belt, head (skin, ears, face), cap + crown spikes, front hair
 //   (the face is never covered: centre gap 0.5), near arm, o.over. Back views: the hair covers head and back.
 // Logs: arms, hands, legs, feet through folkFigure (stock limb code), one head (logHead, 0.70 wide) per draw. Deterministic: hashes only.
+// Gates (proof/creature-board.mjs, --every 0.1): clean except speed pops at the DESIGN timings (drop 18 f, lunge 12 f, wipe at k 890), ARM_RATIO
+//   in skinWipe (upper arms foreshortened toward the camera, declared `fore`), KNEE_BACK / FOOT_OFF on all fours (level trunk: the checks'
+//   "forward" points at the floor; the hands carry her), FACE_CROSS where an arm is hidden inside the skin.
 import { folkFigure, tubeOutline } from "./folklimbs.mjs";
 import { logHead } from "./limbs.mjs";
 import { _internal, drawStock } from "./folklore/stock/stock.mjs";

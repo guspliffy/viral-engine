@@ -1,8 +1,8 @@
 // Painted Skin F1 proof board: the demon (legend-pskin-creature.mjs) and the empty skins (stock/skin.mjs). One TIMELINE shot per move.
 //   node tools/svg2d/limbgate.mjs storyboards/series/legend/painted-skin/proof/creature-board.mjs   (also armcheck / legcheck / facecheck --every 0.1)
 //   PS_SHEETS=1 node storyboards/series/legend/painted-skin/proof/creature-board.mjs [outDir]       -> creature-*.jpg sheets
-// The skins are proven on stand-ins until the stock builder's presets exist: the girl = stock woman heart / lips in the DESIGN 2 colours,
-// the old woman = preset granny-kappogi. PS_GIRL / PS_CRONE = preset names swap them in.
+// The skins use the stock builder's presets girl-loops and servant-brown when presets.mjs has them (it does since 11 Dec); else stand-ins
+// (stock woman heart / lips in the DESIGN 2 colours, preset granny-kappogi). PS_GIRL / PS_CRONE = other preset names.
 import { logSurface } from "../../../../../tools/svg2d/lib/contacts.mjs";
 import { makeStock, drawStock, resetIds } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
@@ -55,8 +55,8 @@ SHOTS.push({ id: "shake", dur: 1.5, f: (u) => {
 // 5 the slide-off (shot 28): 10 f wipe + 6 f pile, then she stands free
 SHOTS.push({ id: "slideOff", dur: 1.0, f: (u) => { const k = 150, at = { x: 600, y: FLOOR, k, yaw: 35, on: "floor" }; return floorShadow(600, k) + PS.slideOff(her, crone, u - 4 * F30, at, { pose: cA.rest(0).pose, girl }); } });
 // 6 allFours: drop 18 f, crawl 2 x 10 f, lunge 12 f
-SHOTS.push({ id: "allFours", dur: 1.9, f: (u) => { const k = 150, s = PS.allFours(her, u, { dir: 1 }); return PS.draw(her, s.pose, { x: 230, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st) + label(s.phase, 540, 1700, 34); } });
-SHOTS.push({ id: "allFours.34", dur: 1.4, f: (u) => { const k = 150, s = PS.allFours(her, u, { dir: -1, yaw: -55, lungeAt: Infinity }); return PS.draw(her, s.pose, { x: 700, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st) + label(s.phase + " 3/4", 540, 1700, 34); } });
+SHOTS.push({ id: "allFours", dur: 1.9, f: (u) => { const k = 118, s = PS.allFours(her, u, { dir: 1 }); return PS.draw(her, s.pose, { x: 130, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st) + label(s.phase, 540, 1700, 34); } });
+SHOTS.push({ id: "allFours.34", dur: 1.4, f: (u) => { const k = 130, s = PS.allFours(her, u, { dir: -1, yaw: -55, lungeAt: Infinity }); return PS.draw(her, s.pose, { x: 800, y: FLOOR, k, yaw: s.yaw, on: "floor" }, s.st) + label(s.phase + " 3/4", 540, 1700, 34); } });
 // 7 smokeBurst + the stream into a point (the gourd's mouth)
 SHOTS.push({ id: "smoke", dur: 1.6, f: (u) => { const k = 130, s = PS.allFours(her, 1.2, { dir: 1, lungeAt: Infinity }), to = [900, 900];
   return (u < 0.1 ? PS.draw(her, s.pose, { x: 300, y: FLOOR, k, yaw: 90, on: "floor" }, { ...s.st, lag: [0, 0] }) : PS.smokeBurst(her, s.pose, u - 0.1, { x: 300, y: FLOOR, k, yaw: 90 }, { st: s.st, dir: 1, to, streamAt: 0.5 })) + `<circle cx="${to[0]}" cy="${to[1]}" r="10" fill="none" stroke="${GREY}"/>`; } });
@@ -101,7 +101,7 @@ if (process.env.PS_SHEETS) {
     ["skinWipe", [["skinWipe", [0, 10, 18, 24, 27, 30, 36, 40, 44, 49, 55, 71].map((f) => f * F30)]], [60, 330, 960, 1100], 6],
     ["shake", [["shake", fr(6, 32, 10)]], [140, 560, 800, 1100], 5],
     ["slideOff", [["slideOff", [0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 29].map((f) => f * F30)]], [150, 360, 900, 1300], 6],
-    ["allFours", [["allFours", [0, 5, 10, 14, 18, 23, 28, 33, 38, 42, 46, 50, 56].slice(0, 12).map((f) => f * F30)]], [0, 760, 1080, 900], 4],
+    ["allFours", [["allFours", [0, 5, 10, 14, 18, 23, 28, 33, 38, 42, 46, 50].map((f) => f * F30)]], [0, 700, 1080, 960], 4],
     ["allFours34", [["allFours.34", fr(0, 40, 8)]], [0, 760, 1080, 900], 4],
     ["smoke", [["smoke", fr(2, 46, 12)]], [0, 700, 1080, 960], 4],
     ["shadow", [["shadows", fr(0, 46, 10)]], [60, 300, 960, 1330], 5],
