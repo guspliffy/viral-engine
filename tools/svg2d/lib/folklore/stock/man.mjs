@@ -162,7 +162,7 @@ function wildHair(F, c, ny) {
   for (const q of side) L.push([cx - (q[0] + (q[0] > 0.6 ? 0.04 : 0)) * wv, q[1]]);
   const outline = [[cx, -0.62], ...R, [cx + 0.06, 0.72], [cx - 0.1, tuft(4, 0.74, 0.84)], ...L.slice().reverse()];
   const fall = shape(smoothD(S(outline), true, 0.12), S(outline), c.hair, c.hairS, k, { band: 0.3 });
-  const ct = [[-0.22, 0.34, 0], [0.04, 0.46, 1], [0.27, 0.3, 2]].map(([x, h, i]) => { const b = -1.05 * F.ry * 1.1 + 0.04 + ny * 0; const j = tuft(i + 5, 0.9, 1.15); return S([[cx + x - 0.07, b + 0.04], [cx + x + (i - 1) * 0.04, b - h * j], [cx + x + 0.08, b + 0.04]]); });
+  const ct = [[-0.2, 0.26, -0.2, 0], [0.0, 0.36, 0.18, 1], [0.2, 0.24, 0.3, 2]].map(([x, h, lean, i]) => { const b = -1.05 * F.ry * 1.1 + 0.07, j = tuft(i + 5, 0.85, 1.15); return S([[cx + x - 0.16, b + 0.04], [cx + x - 0.1 + lean * 0.3, b - h * j * 0.6], [cx + x + lean * 0.8, b - h * j * 0.95], [cx + x + lean, b - h * j], [cx + x + 0.02 + lean * 0.7, b - h * j * 0.5], [cx + x + 0.16, b + 0.04]]); });
   let top = ""; for (const t of ct) top += shape(smoothD(t, true, 0.25), t, c.hair, c.hairS, k, { band: 0.3 });
   return { cap, fill: "hair", shade: "hairS", back: F.back ? top : top + fall, front: F.back ? fall : "" };
 }
