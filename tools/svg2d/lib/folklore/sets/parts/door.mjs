@@ -94,7 +94,7 @@ export function doorHardware(c, o = {}) {
     const t0 = i / N, t1 = (i + 1) / N;
     const P = (t, side) => [px + L * t * ca + nx * side * B.tall / 2, B.front + dyAt(t), ph + L * t * sa + nh * side * B.tall / 2];
     const seg = [P(t0, 1), P(t1, 1), P(t1, -1), P(t0, -1)];
-    svg += prism(c, seg, B.deep, { front: i % 2 ? M.wood : mix(M.wood, M.woodT ?? M.wood, 0.25), side: mix(M.woodT ?? M.wood, M.crack, 0.25) }, { sw: 1.5 });
+    svg += prism(c, seg, B.deep, { front: mix(M.wood, M.woodT ?? M.wood, 0.25), side: mix(M.woodT ?? M.wood, M.crack, 0.25) }, { sw: 1.5 });
   }
   const along = (t, side = 0, y = B.front) => [px + L * t * ca + nx * side, y + dyAt(t), ph + L * t * sa + nh * side];
   const sq = (p) => pj(c, p);

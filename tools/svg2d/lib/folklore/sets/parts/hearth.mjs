@@ -24,7 +24,7 @@
 //          dust    [[x, y], ...] plan points on the CEILING (h 225) where dust falls from (default none); dustAmt 0..1 (default 1): 5 pale flecks per point, 14 cm/s, fade by h 110
 //          steamTint  colour of the steam / puff (default pale grey-blue from the look); pass the slat-band colour to light it
 //          st      extra options for RF.hearth (amb, lit, reach, frontT, mantelT)
-// Sizes (cm): opening y 150-260 x h 100; flame base [458, 205, 16]; flame height at level 1 = 38 cm (flare 92 = to the lintel); pot at [458, 205, 25]; soot flake 0.5-0.9 cm; steam puff 7-24 cm.
+// Sizes (cm): opening y 150-260 x h 100; flame base [458, 205, 16]; flame height at level 1 = 38 cm (flare 92 = to the lintel); pot at [458, 205, 25]; soot flake 0.8-1.4 cm; steam puff 7-24 cm.
 // Returns plain strings (no <svg> root, no ids). Deterministic: no Math.random, no clock.
 import * as RF from "../../../legend-rawhead-furniture.mjs";
 import { LK } from "../../../legend-rawhead-look.mjs";
@@ -38,15 +38,15 @@ const DEFAULT_LEVEL = { fire: 0.45, embers: 0.25, flare: 1, wet: 0, ashBurst: 0.
 export const STATES = Object.keys(DEFAULT_LEVEL);
 
 const pj = (c, p) => (c.depth(p) < 14 ? null : c.project(p));
-const disc = (q, r, fill, a) => (q ? `<ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(r * q.s)}" ry="${n(r * q.s * 0.92)}" fill="${fill}" opacity="${n(a)}"/>` : "");
+const disc = (q, r, fill, a, sq = 0.92) => (q ? `<ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(r * q.s)}" ry="${n(r * q.s * sq)}" fill="${fill}" opacity="${n(a)}"/>` : "");
 
 // the bed of the fire, drawn over the base hearth: glowing ember dots (embers / fire), black wet sludge (wet)
 function bed(c, state, level, T, seed, M) {
   let s = "";
   if (state === "wet") {
     const a = pj(c, [460, 205, 9]);
-    s += disc(a, 21, mix(M.soot, M.crack, 0.5), 0.96) + disc(pj(c, [458, 201, 12]), 13, M.crack, 0.9) + disc(pj(c, [463, 211, 11]), 10, mix(M.soot, M.crack, 0.3), 0.9);
-    for (let i = 0; i < 4; i++) s += disc(pj(c, [452 + i * 6, 196 + (i % 2) * 18, 15 + (i % 2) * 2]), 3.2, mix(M.iron, M.wash, 0.25), 0.35);   // wet sheen on the charred logs
+    s += disc(a, 21, mix(M.soot, M.crack, 0.5), 0.96, 0.4) + disc(pj(c, [458, 201, 12]), 13, M.crack, 0.9, 0.4) + disc(pj(c, [463, 211, 11]), 10, mix(M.soot, M.crack, 0.3), 0.9, 0.4);
+    for (let i = 0; i < 4; i++) s += disc(pj(c, [452 + i * 6, 196 + (i % 2) * 18, 15 + (i % 2) * 2]), 3.2, mix(M.iron, M.wash, 0.25), 0.35, 0.4);   // wet sheen on the charred logs
     return s;
   }
   const lv = clamp(level), n_ = 11;
@@ -62,12 +62,12 @@ function bed(c, state, level, T, seed, M) {
 const fleck = (q, r, fill, a) => (q ? `<circle cx="${n(q.x)}" cy="${n(q.y)}" r="${n(Math.max(1.2, r * q.s))}" fill="${fill}" opacity="${n(a)}"/>` : "");
 
 function sootSnow(c, amt, T, seed, M) {
-  let s = ""; const N = Math.round(34 * clamp(amt)), col = mix(M.soot, M.wash, 0.18);
+  let s = ""; const N = Math.round(34 * clamp(amt)), col = mix(M.soot, M.wash, 0.5);
   for (let i = 0; i < N; i++) {
     const per = 5.5 + hash(seed + i) * 2.5, ph = (T / per + hash(seed + i + 70)) % 1, y0 = 158 + hash(seed + i + 5) * 84;
     const h = 99 - ph * 99, x = 441 - ph * ph * 34 - Math.sin(T * 0.9 + i) * 2.5 + hash(seed + i + 9) * 4, y = y0 + Math.sin(T * 0.7 + i * 1.3) * 3 + ph * (hash(seed + i + 11) - 0.5) * 30;
     const fade = ph < 0.08 ? ph / 0.08 : ph > 0.92 ? (1 - ph) / 0.08 : 1;
-    s += fleck(pj(c, [x, y, Math.max(0.4, h)]), 0.5 + hash(seed + i + 13) * 0.4, col, 0.9 * fade * clamp(amt * 1.4));
+    s += fleck(pj(c, [x, y, Math.max(0.4, h)]), 0.8 + hash(seed + i + 13) * 0.6, col, 0.9 * fade * clamp(amt * 1.4));
   }
   return s;
 }
@@ -75,7 +75,7 @@ function ceilingDust(c, pts, amt, T, seed, M) {
   let s = ""; const col = mix(M.wash, "#ffffff", 0.35);
   pts.forEach(([px, py], j) => { for (let i = 0; i < 5; i++) {
     const k = seed + j * 17 + i, per = 4 + hash(k) * 2, ph = (T / per + hash(k + 3)) % 1, h = 225 - ph * 115;
-    s += fleck(pj(c, [px + (hash(k + 5) - 0.5) * 22 + Math.sin(T + k) * 1.5, py + (hash(k + 6) - 0.5) * 18, h]), 0.45 + hash(k + 8) * 0.4, col, 0.7 * (1 - ph) * clamp(amt));
+    s += fleck(pj(c, [px + (hash(k + 5) - 0.5) * 22 + Math.sin(T + k) * 1.5, py + (hash(k + 6) - 0.5) * 18, h]), 0.8 + hash(k + 8) * 0.6, col, 0.8 * (1 - ph) * clamp(amt));
   } });
   return s;
 }
