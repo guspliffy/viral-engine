@@ -25,9 +25,17 @@ const EAR_T0 = 1.85;                       // clip time at u 0 of shot 3 (the ha
 
 const HIM = { pelvisFeet: [-40, 140, 0], head: [-25, 195, 125], ropeAt: [-115, 225, 148], girlSeat: [-8, 225, 0], hooks: SW.PLAN.PORCH.chinchorro.hooks, rise: SW.PLAN.MARKS.himRise };
 
-const begin = (n) => { resetIds(); LK.resetIds(); const th = LK.shotThreat(n); LK.mood(th); return th; };
+// the head log is only on while a check tool runs: switch it on for this frame (faceBoxes needs it) and restore it in faces()
+let KEEP = null;
+const begin = (n) => { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) globalThis.__HEADLOG = []; resetIds(); LK.resetIds(); const th = LK.shotThreat(n); LK.mood(th); return th; };
 const cuesOf = (x) => x.TIM.cues;
-const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); };
+// no glow over a face (hard rule 6): the jamb glow is masked out of every face box (padded), computed after the people are drawn
+function cutGlow(glow) {
+  const fb = faceBoxes(); if (process.env.SIL_DBG) console.error("FB", JSON.stringify(fb.map((f) => [f.owner, Math.round(f.x), Math.round(f.y), Math.round(f.rx), Math.round(f.ry)]))); if (!glow || !fb.length) return glow;
+  const id = LK.uid("gm");
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><rect width="1080" height="1920" fill="#fff"/>${fb.map((f) => `<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="${(f.rx * 1.35).toFixed(1)}" ry="${(f.ry * 1.35).toFixed(1)}" fill="#000" transform="rotate(${(f.rot ?? 0).toFixed(1)} ${f.x.toFixed(1)} ${f.y.toFixed(1)})"/>`).join("")}</mask><g mask="url(#${id})">${glow}</g>`;
+}
+const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); if (!Array.isArray(KEEP)) globalThis.__HEADLOG = KEEP; };
 
 // the porch rig of shots 1-3: view -> { Sx, cam, q (screen of a plan point), girl, him }
 function rig(n, t, x, view, th, o = {}) {
@@ -47,7 +55,7 @@ function rig(n, t, x, view, th, o = {}) {
   gs = { ...gs, pose: { ...gs.pose, expr: o.expr ?? "calm", ...(o.head ? { head: { ...gs.pose.head, ...o.head } } : {}) } };
   return { Sx, cam, q, D, H, gs, kG, gf, s };
 }
-const porchFinish = (R, mid, t) => R.Sx.back + R.Sx.light + R.D.back + mid + R.D.front + R.Sx.mid + R.Sx.front + R.Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+const porchFinish = (R, mid, t) => R.Sx.back + R.Sx.light + R.D.back + mid + R.D.front + R.Sx.mid + R.Sx.front + cutGlow(R.Sx.glow) + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
 
 // ------------------------------------------------------------------------------------------------ shot 1
 function draw1(t, x) {
@@ -92,7 +100,7 @@ function draw3(t, x) {
     const gf = R.q(...GRAN_FEET), kg = 25.5 * gf.s, pl = play(EAR_T0 + u, EAR), dx = -0.4 * ease((t - 4.6) / 0.8);
     gSvg = drawLayered(gran, pl.pose, { x: gf.x + (pl.x + dx) * kg, y: gf.y, k: kg, yaw: pl.yaw, on: "floor" });
   }
-  const svg = R.Sx.back + R.Sx.light + gSvg + R.D.back + drawHammock(girl, R.H, R.gs) + R.D.front + R.Sx.mid + R.Sx.front + R.Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+  const svg = R.Sx.back + R.Sx.light + gSvg + R.D.back + drawHammock(girl, R.H, R.gs) + R.D.front + R.Sx.mid + R.Sx.front + cutGlow(R.Sx.glow) + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
   faces(x);
   return svg;
 }
@@ -114,7 +122,7 @@ function draw4(t, x) {
   const s = t < STAND_T ? S.rise(Math.max(0, t - RISE_T), o)
     : S.blend(S.rise(1.2, o), S.stand(t - STAND_T, { yaw: 150, face: "stare", headYaw: -TURN, nod: 9, rattleAt: [8.10 - STAND_T] }), (t - STAND_T) / 0.1);
   const D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: f.x, y: f.y, k }, { elev: -25 });
-  const svg = Sx.back + Sx.light + Sx.mid + girlSvg + D.back + D.front + Sx.front + Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+  const svg = Sx.back + Sx.light + Sx.mid + girlSvg + D.back + D.front + Sx.front + cutGlow(Sx.glow) + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
   faces(x);
   return svg;
 }
