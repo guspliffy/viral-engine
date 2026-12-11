@@ -16,6 +16,7 @@ import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawLayered, headInBed } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo, holdProp, carry } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
+import { torso } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
 import { turnTo } from "../../../../tools/svg2d/lib/folklore/stock/turn.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { floorPool, bodyLight, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
@@ -59,6 +60,10 @@ const VG = (() => {   // ground speed of the stock run, hh/s, over tc 1.5 .. 3.5
   return { t: m(tao, At), c: m(chen, Ac) };
 })();
 const VT = VG.t * HH * 1.06, VC = VG.c * HH;   // cm/s
+// FIX S9 / P CROSS (chen, 51.77-53.70): seen from behind the stock pump folds each forearm up in the picture plane and the flat arms cross over the back
+// (0.59 head widths over the midline). Local helper: both elbows and hands stay outside their own shoulder (x +-0.95 / +-0.85 hh), heights and depth from the clip.
+const outArms = (pose, per) => { const T = torso(pose, per.fig.P), h = pose.hands; return { ...h, ...Object.fromEntries(["L", "R"].map((S) => { const sx = S === "L" ? 1 : -1, a = h[S], sh = S === "L" ? T.sL : T.sR, pump = (a.at[1] - 3.6) * 0.3;
+  return [S, { ...a, at: [sx * (0.56 + 0.3), sh[1] - 2.17 + pump, sh[2] + (a.at[2] - 4.6) * 0.1], elbow: [sx * 1.25, sh[1] - 1.1, sh[2] - 1] }]; })) }; };
 let BEATS24 = null;
 const beats24 = (x) => (BEATS24 ??= PW.shotBeats(x.T, { g24: [950, 950 + VT * 2.0] }));
 const sword24 = (k) => PP.holdSpec("sword", k / HH, {});
@@ -80,7 +85,7 @@ function draw24(t, x) {
   logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
   // Chen leads: plan [30, 990 + VC u] (she pulls ahead)
   const cq = cam.project([30, 990 + VC * u, 0]), ck = HH * cq.s;
-  const cs = play(tc, Ac.run(8)), cpose = { ...cs.pose, expr: "fear" };
+  const cs = play(tc, Ac.run(8)), cpose = { ...cs.pose, expr: "fear", hands: outArms(cs.pose, chen) };
   const cAt = { x: cq.x, y: cq.y, k: ck, yaw: 180, on: "floorC" };
   logSurface({ id: "floorC", a: [0, cq.y], b: [1080, cq.y] });
   const lamp = [540, 260];
