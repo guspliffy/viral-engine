@@ -13,7 +13,7 @@ export const W = 1080, H = 1920, FPS = 30, HEAD = "";
 export const FLOOR = 1580;
 const WALL = "#d9cfc0", FLOORC = "#b9a88f", GREY = "#6e655c";
 const P = { gR: preset("girl-redskirt", { owner: "gR" }), gN: preset("girl-palenight", { owner: "gN" }), man: preset("man-woodcutter", { owner: "man" }), gran: preset("granny-kappogi", { owner: "gran" }) };
-const K = { gR: 94, gN: 94, man: 100, gran: 95 };   // head height px at the same depth (the child is 0.94 of the adults')
+const K = { gR: 89, gN: 89, man: 95, gran: 95 };   // head height px at the same depth (the child is 0.94 of the adults; the stock gates are tuned at k 88-95)
 const A = Object.fromEntries(Object.entries(P).map(([id, p]) => [id, actor(p, { dir: 1 })]));
 const shadow = (x, k, w = 0.9) => `<ellipse cx="${x.toFixed(1)}" cy="${FLOOR}" rx="${(w * k).toFixed(1)}" ry="${(0.1 * k).toFixed(1)}" fill="#000" opacity="0.18"/>`;
 const label = (t, x, y, sz = 26) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="${sz}" fill="${GREY}">${t}</text>`;

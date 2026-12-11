@@ -1,38 +1,40 @@
 // Folklore stock: EMBRACE (Jorogumo K1, 11 Dec 2026): a father kneels and holds his daughter to his chest. DESIGN rows 10, 12, 32-39.
-//   import { embrace, drawEmbrace, embraceSolve } from "./embrace.mjs";
-//   const F = actor(father, { dir: 1 }), K = actor(girl, { dir: 1 });          // father = man (kit P: man), girl = child; any man / child preset
-//   const s = embrace(F, K, t, { phase: "clutch", yaw: 35 });                   // t = seconds inside the phase (clamped to 0 .. s.dur)
-//   svg += drawEmbrace(father, girl, s, { x: 540, y: FLOOR, k: 100 });          // both people, in the right order, shadows not included
-//   // or by hand: drawLayered(father, s.F.pose, { x: x0 + s.F.x * k, y, k, yaw: s.F.yaw, on: "floor" }) and the girl with k * 0.94 and s.K.
-// PARAMS (o): phase "clutch" (default) | "kneel" | "headUp" | "stroke" | "walk"; yaw "overShoulder" | deg (the FATHER's yaw; default 35);
-//   exprF "calm", exprK "calm" (stock pose.expr values), kRatio 0.94 (child k / man k), dur (walk only, see below), head0 (walk: 0 = her face
-//   on his chest, 1 = her head on his shoulder, default 1), travel (walk: hh walked, default 3).
-// YAWS (father's body yaw, deg, +90 faces screen right): 35 / -35 (3/4 both sides: the pair is MIRRORED, his front knee is always the one
-//   on the far side from her; the girl always stands on the side of the shoulder she rests on), 90 / -90 (profile), 180 (back), "overShoulder"
-//   = 155 (camera behind and to the left of him: his shoulder + her face over it, looking at us; shots 37-38, draw at k ~150).
-//   Her head rests on the shoulder NEARER to the camera (sin yaw >= 0: his right), so his face is never behind her hair.
-// PHASES (30 fps in the brief: 12 f = 0.4 s, 18 f = 0.6 s). dur is returned in s.dur. Each phase ENDS exactly where the next one starts:
-//   kneel   1.8 s  the stock kneel HOLD (hands on thighs; start it from `F.kneel()` at its hold, t = 1.7 s) -> his arms open 0.5 s, she steps in
-//                  2 steps (L then R, planted feet, no slide) 0.4-1.3 s, his arms close round her back 1.3-1.8 s. Ends = clutch.
-//   clutch  any    both arms round her back (hands ON her back: near hand mid-back, other hand low, crossing), her face pressed to his chest,
-//                  his chin on her head (nod 22); breath 3.4 s. Constant pose: you may hold it as long as you like.
-//   headUp  0.4 s  12 f: she rises on her toes, her head lifts from his chest and rests on his shoulder facing past him (roll 22, face
-//                  looks along his back); his head turns and tilts to hers. Ends = stroke start.
-//   stroke  2.2 s  his far-side hand leaves her back 0.35 s, strokes her hair 2 x 18 f (down the back of her head, up again), returns 0.35 s.
-//                  Ends in the headUp end state (head on shoulder, both hands on her back).
-//   walk    ~5 s   `head0`: he stands (stock kneel rise 2.0 s, she is lifted onto his hip in the first 0.6 s, feet leave the floor, her arm round his
-//                  neck, her legs dangle), then walks `travel` hh straight AWAY from the camera (BACK view, yaw 180 whatever o.yaw, small k <= 40):
-//                  s.travel (hh) = how far he has walked from the start spot (the figure walks in place on screen: move the drawing yourself, e.g.
-//                  y -= travel * k * 0.1 and k *= 1 - 0.03 * travel); the cycle and the feet come from the stock walk (walkTo, feet planted).
-// RETURNS { F: { pose, yaw, x }, K: { pose, yaw, x }, order: ["F","K"] | ["K","F"] (draw the first one first), dur, phase, yaw, mirror (+1 | -1),
-//   pts: { handNear, handFar, cheek, hair, shoulder, back } in FATHER figure space (adult hh; origin = the floor under his rest pelvis) plus
-//   pts.screen(p, { x, y, k }) -> [px, py] (his draw origin x, y, k), travel }.
-//   x is in each person's OWN head heights from the shared origin (draw both at the same origin x0: px = x0 + x * k_own), exactly as play() returns.
-// DRAW ORDER (drawEmbrace): the nearer person is drawn last: her origin sits 0.45 hh in front of his chest, so she is nearer for |yaw| < ~65
-//   (his hands on her back are then hidden behind her, which is right), he is nearer from behind (her arms go round his neck, hidden behind him).
-// BODY RULES: feet never slide (father planted in the stock kneel; she steps only in the kneel phase, toes lift in headUp); turns via turnTo
-//   are NOT used: the pair has one yaw per call, so cut or turn the standing people first (turn.mjs) and start `kneel` at the new yaw.
-// UNITS: figure space of each person (the kit's: x = his left, z forward, one head height); the girl's heights are in HER hh, 0.94 of his.
+//   import { embrace, drawEmbrace } from "./embrace.mjs";
+//   const F = actor(father, { dir: 1 }), K = actor(girl, { dir: 1 });      // father = a man preset (kit P man), girl = a child preset; both drawn with drawLayered
+//   const s = embrace(F, K, t, { phase: "clutch", yaw: 35 });               // t = seconds INSIDE the phase (clamped to 0 .. s.dur)
+//   svg += drawEmbrace(father, girl, s, { x: 540, y: FLOOR, k: 100, center: true });   // both people, in the right order (no shadows)
+//   // by hand: drawLayered(father, s.F.pose, { x: x0 + s.F.x * k, y, k, yaw: s.F.yaw, on: "floor" }); the girl with k * 0.94, s.K; draw s.order[0] first.
+// PARAMS (o): phase "kneel" | "clutch" (default) | "headUp" | "stroke" | "walk"; yaw = the FATHER's body yaw in deg (+90 faces screen right; default 35)
+//   or "overShoulder" (= 155); head 0 | 1 (clutch only: 1 = her head stays on his shoulder, for after headUp / stroke); head0 0 | 1 (walk only: her face on his
+//   chest / head on his shoulder when it starts, default 1); travel (walk, hh, default 3); exprF, exprK ("calm": stock pose.expr values); kRatio 0.94 (child k / man k).
+// YAWS: 35 / -35 (3/4 both sides: the whole pair is MIRRORED, she always stands on the side of the shoulder she rests on, his front knee is on the other side),
+//   90 / -90 (profile), 180 (back), "overShoulder" = 155 (camera behind and to the left of him: his shoulder with her face over it, looking at us; draw at k ~150,
+//   shots 37-38). Her head rests on the shoulder NEARER to the camera (sin yaw >= 0: his right), so his face is never behind her hair. Front (0) is NOT supported
+//   (a one-knee kneel seen from the front is not approved, ACTIONS.md). A turn between two yaws is a cut: start the next phase at the new yaw.
+// PHASES (seconds; the brief's 30 fps frames: 12 f = 0.4 s, 18 f = 0.6 s). Each phase ENDS exactly where the next one starts (s.dur = its length):
+//   kneel   1.8  starts at the stock kneel HOLD (F.kneel() at t 1.7 s: one knee, hands on thighs): his arms open 0.5 s, she steps in (2 steps, L then R, planted
+//                feet, arms wide open then round his shoulders) 0.4-1.3 s, his arms close round her back 1.3-1.8 s. Ends = clutch.
+//   clutch  any  both arms round her back (hands ON her back: near hand mid-back, other hand low), her arms over his shoulders, her face against his chest, his chin
+//                on her head (nod 22), breath 3.4 s. A constant pose: hold it as long as you like. o.head 1 keeps her head on his shoulder (the end of headUp / stroke).
+//   headUp  0.4  (12 f) she rises on her toes (heels 38 deg), her head lifts from his chest and rests on his shoulder, tilted 22 deg, face looking past him along his
+//                back; his head turns 26 deg to hers and tilts. Ends = clutch { head: 1 } = stroke start.
+//   stroke  2.9  his far-side hand leaves her back (0.9 s, slow: a faster hand swings the flat elbow), strokes the back of her head 2 x 18 f = 1.2 s (down and up), returns
+//                0.7 s. Ends in the headUp end state (head on shoulder, both hands on her back).
+//   walk    ~5.7 BACK view, small k (<= 40): start it after a clutch / headUp played at yaw 125 (the walk turns him from 125 to 180 as he steps off). He stands (stock kneel
+//                rise 2.0 s); in the first 1.4 s she is lifted onto his RIGHT hip (she turns to face forward, feet leave the floor, thighs forward, one arm round his neck, the
+//                other on his shoulder) and his hands go under her seat / across her back; then walkTo (stock, feet planted) `travel` hh away from us. s.travel (hh) = how far he has
+//                walked; the figure walks in place on screen (Y 180: his walk is along the view axis): move the drawing yourself (e.g. y -= travel * k * 0.1, k *= 1 - 0.03 * travel).
+// RETURNS { F: { pose, yaw, x }, K: { pose, yaw, x }, order: ["F","K"] | ["K","F"] (draw the first one first), dur, phase, yaw, mirror (+1 | -1), travel,
+//   pts: { handNear, handFar, back, hair, cheek, shoulder } in FATHER figure space (adult hh, origin = the floor under his rest pelvis, +x his left, +z forward) plus
+//   pts.screen(p, { x, y, k }) -> [px, py] }. x is each person's OWN head heights from the shared origin (play()'s unit): px = x0 + x * k_own, k_girl = 0.94 k.
+// drawEmbrace(father, girl, s, { x, y, k, kRatio 0.94, on "floor", center false }): center: true puts the pair's middle at x instead of his floor origin (the yaw of the
+//   shot, so planted feet do not move: do not change `center` or the yaw inside a phase chain). From behind (|sin yaw| < 0.3) the stock draws every arm over the torso; the
+//   man's torso is repainted with hanging arms over the forearms that reach round her, so they lie behind him (their logs are muted).
+// ARM RULES: every elbow pole is flat in the picture plane on a fixed side per arm (the stock flat arm flips on the side of its projected elbow); she comes in with her arms
+//   wide open (a straight arm); her hands go on the tops of his shoulders, not his back (a hand along the view axis folds the flat arm). One-frame elbow flips of 60-90 px remain in
+//   the walk's stand-up and in headUp at k 100 (armcheck ARM_POP, see the proof notes).
+// BODY RULES: feet never slide (he is planted in the stock kneel, she steps only in `kneel`, her toes lift in headUp, the walk is the stock walkTo); the girl's pose is her own
+//   kit pose (own frame, rotated 180 deg and scaled 0.94 to his); no turnTo inside the embrace.
 import { kneel as kitKneel } from "../../kit/moves.mjs";
 import { solve, torso, ik2, footFrame, add, sub, mul, unit, len, lerp, clamp, smooth, Ry, mv, project, D2R } from "../../kit/skeleton.mjs";
 import { drawLayered } from "./layers.mjs";
@@ -43,7 +45,7 @@ const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 const win = (t, a, b) => ease((t - a) / (b - a));
 const KR_DEFAULT = 0.94;
 export const EMBRACE_YAW = { overShoulder: 155 };
-const DUR = { kneel: 1.8, clutch: 1.0, headUp: 0.4, stroke: 2.2 };
+const DUR = { kneel: 1.8, clutch: 1.0, headUp: 0.4, stroke: 2.9 };
 const wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
 
 // ---------------------------------------------------------------- the scene constants (father frame, adult hh)
@@ -136,7 +138,7 @@ function scene(F, K, o, s) {
   const shF = { L: TF.sL, R: TF.sR }, up = (v) => v;
   const thigh = (S) => baseThigh(F, S, m);
   const open = (S) => add(shF[S], [sdOf(S) * 0.55, -1.15, 0.75]);
-  const tgtBack = { [sS]: backPt(0.72, m * 0.04), [sO]: backPt(0.28, m * 0.2) };
+  const tgtBack = { [sS]: backPt(0.72, m * 0.04), [sO]: backPt(0.28, m * 0.1) };
   const poleBack = { [sS]: add(shF[sS], [-m * 1.2, -0.7, 0.15]), [sO]: add(shF[sO], [m * 1.2, -0.7, 0.15]) };
   const poleOpen = (S) => add(shF[S], [sdOf(S) * 1.0, -0.8, 0.1]);
   const hands = {};
@@ -147,18 +149,18 @@ function scene(F, K, o, s) {
       const pk = add(shF[S], [m * 0.9, -1.3, 0.5]), stroke = wristFor(PF, shF[S], hairPt(0.2 * Math.cos(s.sy), 0.46), pk);
       at = lerp3(at, stroke, ease(s.st)); pole = lerp3(pole, pk, ease(s.st));
     }
-    hands[S] = { ...(fp.hands?.[S] ?? {}), at, elbow: pole, pose: s.a > 0.5 ? "open" : fp.hands?.[S]?.pose ?? "open" };
+    hands[S] = { ...(fp.hands?.[S] ?? {}), at, elbow: pole, pose: s.a > 0.5 ? "open" : fp.hands?.[S]?.pose ?? "open", ...(S === sO && s.st > 0 ? { touch: { id: K.person.owner } } : {}) };   // the stroking hand meant to touch her head
   }
   fp.hands = hands;
   // ---- her arms: hands on his upper back, elbows out; before she arrives they hang, then reach for his shoulders
-  const kh = {}, reachW = win(s.p, 0.55, 1.0);
-  const hisBack = (S, dx) => add(shF[S], [dx, -0.3, -0.5]);
-  const worldTarget = { [sS]: hisBack(sS, m * 0.35), [sO]: hisBack(sO, -m * 0.3) };
+  const kh = {}, reachW = win(s.p, 0.3, 1.0);
+  // her hands: round his neck onto the tops of his shoulders (the sS one just behind the shoulder, under her cheek); a hand on his back would point along the view axis and fold the flat arm
+  const worldTarget = { [sS]: add(shF[sS], [-m * 0.05, 0.12, -0.18]), [sO]: add(TF.neck, [0, -0.25, -0.12]) };
   for (const SK of ["L", "R"]) {
     const sh = SK === "L" ? TK.sL : TK.sR, hisSide = (SK === "L") === (m > 0) ? sS : sO;   // her L is on his sS side when m > 0
-    const hang = add(sh, [sdOf(SK) * 0.12, -(PK.ua + PK.fa) * 0.97, 0.1]);
+    const hang = add(sh, [sdOf(SK) * 1.55, 0.55, 0.55]);   // she comes in with her arms wide open (a straight arm: the elbow side cannot flip)
     const elbowOut = add(sh, [sdOf(SK) * 1.0, -0.1, 0.55]), tgt = wristFor(PK, sh, toK(worldTarget[hisSide]), elbowOut);
-    kh[SK] = { at: lerp3(hang, tgt, reachW), elbow: lerp3(add(sh, [sdOf(SK) * 0.4, -1, -0.6]), elbowOut, reachW), pose: "open" };
+    kh[SK] = { at: lerp3(hang, tgt, reachW), elbow: lerp3(add(sh, [sdOf(SK) * 0.4, -1, -0.6]), elbowOut, reachW), pose: "open", touch: { id: hisSide === sS ? K.person.owner : F.person.owner } };   // her sS hand behind his shoulder lies under her own cheek; the other one is on his neck
   }
   kp.hands = kh;
   const px = (v) => v;
@@ -170,9 +172,52 @@ function scene(F, K, o, s) {
     handNear: fp.hands[sS].at, handFar: fp.hands[sO].at, back: backPt(0.5, 0), hair: hairPt(0.5), shoulder: shF[sS],
     cheek: add(shF[sS], [-m * 0.05, 0.28, 0.0]),
   };
-  const out = { F: { pose: fp, yaw: wrapY(Y), x: 0 }, K: { pose: kp, yaw: Yk, x: xK }, order: cz > 0 ? ["F", "K"] : ["K", "F"], Yf: Y, mirror: m, yaw: wrapY(Y), pts };
+  const out = { F: { pose: fp, yaw: wrapY(Y), x: 0 }, K: { pose: kp, yaw: Yk, x: xK }, order: cz > 0 ? ["F", "K"] : ["K", "F"], Yf: Y, mirror: m, yaw: wrapY(Y), pts, raw: { fp, kp, O, TF, TK, fromK, toK, hands, kh, shF } };
   pts.screen = (p, at) => { const r = project(p, { x: at.x, y: at.y, k: at.k }, Y); return [r[0], r[1]]; };
+  if (!o._noFlat) applyFlat(F, K, out, refSides(F, K, o));
   return out;
+}
+
+// ---------------------------------------------------------------- flat elbows (no side flips)
+// The stock draws a flat arm on the side its PROJECTED elbow lies; an elbow that crosses the shoulder-wrist line on screen flips the arm by up to 3 hh
+// in 1/12 s (armcheck ARM_POP). So every elbow pole is put IN THE PICTURE PLANE, off the shoulder-wrist line on a FIXED side per arm (chosen once, from
+// the clutch pose: outward and, for him, down; for her outward), which a moving hand can never change.
+const CLUTCH_REF = { ao: 0, a: 1, p: 1, h: 0.5, st: 0, sy: 0 };
+function flatPole(sh, at, Y, side, pref, neck) {
+  const c = Math.cos(Y * D2R), sn = Math.sin(Y * D2R), ex = [c, 0, sn], d = sub(at, sh), dx = d[0] * ex[0] + d[2] * ex[2], dy = d[1], L = Math.hypot(dx, dy);
+  const mid = lerp3(sh, at, 0.5), w = clamp((L - 0.2) / 0.5);
+  const dp = prefDir(sh, neck, Y, pref);                                    // where this arm's elbow likes to point on screen (x right, y up)
+  let vx = w * (-dy / (L || 1)) * side + (1 - w) * dp[0], vy = w * (dx / (L || 1)) * side + (1 - w) * dp[1];   // short line: the preferred direction; long line: off the line on the fixed side
+  const vl = Math.hypot(vx, vy); if (vl < 0.15) { vx = dp[0]; vy = dp[1]; } else { vx /= vl; vy /= vl; }
+  return add(mid, add(mul(ex, 2 * vx), [0, 2 * vy, 0]));
+}
+const prefDir = (sh, neck, Y, pref) => {   // pref = { ax, ay }: his elbows like to hang (down, a little out), hers go out
+  const c = Math.cos(Y * D2R), sn = Math.sin(Y * D2R), sx = (sh[0] - neck[0]) * c + (sh[2] - neck[2]) * sn, outX = Math.abs(sx) > 0.2 ? Math.sign(sx) : -Math.sign(sn || 1), l = Math.hypot(pref.ax, pref.ay);
+  return [outX * pref.ax / l, pref.ay / l];
+};
+const PREF = { F: { ax: 0.3, ay: -1 }, K: { ax: 0.8, ay: 0 } };
+const sideOf = (sh, at, neck, Y, pref) => {
+  const c = Math.cos(Y * D2R), sn = Math.sin(Y * D2R), ex = [c, 0, sn], d = sub(at, sh), dx = d[0] * ex[0] + d[2] * ex[2], dy = d[1], L = Math.hypot(dx, dy) || 1, v = prefDir(sh, neck, Y, pref);
+  return (-dy / L) * v[0] + (dx / L) * v[1] >= 0 ? 1 : -1;
+};
+const SIDES = new Map();
+function refSides(F, K, o) {
+  const key = `${yawOf(o.yaw)}|${o.walkRef ? "w" : "h"}|${F.person.owner}|${K.person.owner}`;
+  if (!SIDES.has(key)) {
+    const r = o.walkRef ?? scene(F, K, { ...o, _noFlat: true }, CLUTCH_REF), sd = {};
+    for (const [who, A, st] of [["F", F, r.F], ["K", K, r.K]]) {
+      const T = torso(st.pose, A.P), pref = PREF[who];
+      sd[who] = {}; for (const S of ["L", "R"]) sd[who][S] = sideOf(S === "L" ? T.sL : T.sR, st.pose.hands[S].at, T.neck, st.yaw, pref);
+    }
+    SIDES.set(key, sd);
+  }
+  return SIDES.get(key);
+}
+function applyFlat(F, K, out, sides) {
+  for (const [who, A, st] of [["F", F, out.F], ["K", K, out.K]]) {
+    const T = torso(st.pose, A.P), pref = PREF[who];
+    for (const S of ["L", "R"]) { const h = st.pose.hands[S]; h.elbow = flatPole(S === "L" ? T.sL : T.sR, h.at, st.yaw, sides[who][S], pref, T.neck); }
+  }
 }
 const mirC = (c) => c;   // contacts are bookkeeping for the kit's own checks; the planted feet carry the rule here
 
@@ -187,9 +232,9 @@ function sched(ph, t, o) {
   const d = DUR[ph];
   t = clamp(t, 0, d ?? t);
   if (ph === "kneel") return { ao: win(t, 0, 0.5) * (1 - win(t, 1.3, 1.8)), a: win(t, 1.3, 1.8), p: win(t, 0.4, 1.3), h: 0, st: 0, sy: 0 };
-  if (ph === "clutch") return { ao: 0, a: 1, p: 1, h: 0, st: 0, sy: 0 };
+  if (ph === "clutch") return { ao: 0, a: 1, p: 1, h: clamp(o.head ?? 0), st: 0, sy: 0 };   // o.head 1 = her head stays on his shoulder (after headUp / stroke)
   if (ph === "headUp") return { ao: 0, a: 1, p: 1, h: win(t, 0, 0.4), st: 0, sy: 0 };
-  if (ph === "stroke") { const e = win(t, 0, 0.35) * (1 - win(t, 1.85, 2.2)), sy = clamp((t - 0.35) / 1.2, 0, 1) * 4 * Math.PI; return { ao: 0, a: 1, p: 1, h: 1, st: e, sy }; }
+  if (ph === "stroke") { const e = win(t, 0, 0.9) * (1 - win(t, 2.2, 2.9)), sy = clamp((t - 0.9) / 1.2, 0, 1) * 4 * Math.PI; return { ao: 0, a: 1, p: 1, h: 1, st: e, sy }; }
   throw new Error(`embrace: unknown phase ${ph}`);
 }
 
@@ -203,12 +248,81 @@ export function embrace(F, K, t, o = {}) {
   return r;
 }
 
-function walkPhase(F, K, t, o) { throw new Error("embrace: walk phase not built yet"); }
+
+// ---------------------------------------------------------------- walk: he stands with her on his right hip and walks away (back view)
+const WALK = new WeakMap();
+const RISE = 2.0;
+function walkOf(F, travel) {
+  const key = `${travel}`;
+  if (!WALK.has(F)) WALK.set(F, {});
+  const c = WALK.get(F);
+  if (!c[key]) {
+    const kc = F.kneel(), rise = { clip: kc, t0: kc.dur - RISE };
+    const wc = walkTo(F, F.rest(0), travel), cut = wc.dur - 0.75;   // the walk with its settle (both feet planted at the end), without the stock's last turn back to rest (0.75 s for a man)
+    c[key] = { rise, wc, cut };
+  }
+  return c[key];
+}
+function blendPose(a, b, u) {
+  const L = (x, y) => lerp(x, y, u), V = (p, q) => p.map((v, i) => lerp(v, q[i], u)), out = clone(a);
+  out.root = V(a.root, b.root); for (const f of ["pitch", "side", "roll", "twist", "bend"]) out[f] = L(a[f] ?? 0, b[f] ?? 0);
+  out.head = { yaw: L(a.head?.yaw ?? 0, b.head?.yaw ?? 0), tilt: L(a.head?.tilt ?? 0, b.head?.tilt ?? 0), nod: L(a.head?.nod ?? 0, b.head?.nod ?? 0) };
+  out.feet = {}; out.hands = {};
+  for (const S of ["L", "R"]) {
+    const fa = a.feet[S], fb = b.feet[S];
+    out.feet[S] = { ball: V(fa.ball, fb.ball), pitch: L(fa.pitch ?? 0, fb.pitch ?? 0), planted: u < 0.001 ? fa.planted : false, yaw: L(fa.yaw ?? 0, fb.yaw ?? 0) };
+    out.hands[S] = { at: V(a.hands[S].at, b.hands[S].at), elbow: V(a.hands[S].elbow, b.hands[S].elbow), pose: u < 0.5 ? a.hands[S].pose : b.hands[S].pose, touch: b.hands[S].touch ?? a.hands[S].touch };
+  }
+  return out;
+}
+function walkPhase(F, K, t, o) {
+  const PF = F.P, PK = K.P, KR = o.kRatio ?? KR_DEFAULT, Yf = 125, m = 1, sS = "R", sO = "L", w = walkOf(F, o.travel ?? 3);
+  const tot = RISE + w.cut; t = clamp(t, 0, tot);
+  const hug = scene(F, K, { ...o, yaw: Yf }, { ao: 0, a: 1, p: 1, h: o.head0 ?? 1, st: 0, sy: 0 }).raw;
+  // ---- the father: stock rise, then the stock walk; yaw + 90 (the stock walk is in the lane: figure +z = screen right at Y 90; ours is away from us)
+  const st = t < RISE ? w.rise.clip.at(w.rise.t0 + t) : w.wc.at(t - RISE);
+  const fp = clone(st.pose), Y = st.Y + 90, lead = win(t, 0, 0.8);
+  fp.cloth = { ...(fp.cloth ?? {}), run: 0, sit: 0 };
+  fp.pitch = (fp.pitch ?? 0) + F_PITCH * (1 - lead) * (t < RISE ? 1 : 0); fp.head = { ...(fp.head ?? {}), nod: lerp(hug.fp.head.nod, (fp.head?.nod ?? 0) + 4, lead), yaw: lerp(hug.fp.head.yaw, 0, lead), tilt: lerp(hug.fp.head.tilt, 0, lead) };
+  fp.expr = o.exprF ?? "calm";
+  const TF = torso(fp, PF), Ru = TF.Ru, R = (v) => mv(Ru, v), at3 = (p, v) => add(p, R(v));
+  // ---- her carry pose (own frame: facing like him, rotY 0, origin under her pelvis)
+  const lift = win(t, 0.0, 1.4);
+  const Pp = at3(TF.root, [-0.72, 0.42, 0.28]), Oc = [Pp[0], 0, Pp[2]], toC = (p) => [(p[0] - Oc[0]) / KR, p[1] / KR, (p[2] - Oc[2]) / KR];
+  const ry = Pp[1] / KR, kc = clone(K.rest(0).pose);
+  kc.root = [0, ry, 0]; kc.pitch = -3; kc.side = 8; kc.roll = 0; kc.twist = 0; kc.bend = 0; kc.head = { yaw: 0, tilt: 8, nod: 4 };
+  const legs = { L: [0.24, 0], R: [-0.24, 0] };
+  kc.feet = {}; for (const S of ["L", "R"]) kc.feet[S] = { ball: [sdOf(S) * 0.24, ry - 1.08 - 0.22, 1.05 + 0.32], pitch: 28, planted: false, yaw: 0 };
+  kc.legPoles = { L: [0.05, -0.2, 1], R: [-0.05, -0.2, 1] }; kc.cloth = { run: 0, kneel: 0, sit: 1 }; kc.sway = 0; kc.expr = o.exprK ?? "calm";
+  const TK = torso(kc, PK), kHands = {};
+  const wIn = at3(TF.neck, [0, -0.1, 0.3]), wOut = at3(TF.sR, [-0.05, 0.0, 0.32]);
+  for (const SK of ["L", "R"]) {   // her L = +x = toward his chest (she sits on his right hip)
+    const sh = SK === "L" ? TK.sL : TK.sR, tgt = SK === "L" ? wIn : wOut, el = add(sh, [sdOf(SK) * 0.5, -0.3, 0.8]);
+    kHands[SK] = { at: wristFor(PK, sh, toC(tgt), el), elbow: el, pose: "open", touch: { id: K.person.owner } };
+  }
+  kc.hands = kHands;
+  const kp = blendPose(hug.kp, kc, lift);
+  // ---- his arms: from her back to under her seat (near arm) and across her back (far arm)
+  const shF = { L: TF.sL, R: TF.sR }, seat = add(Pp, [0, -0.38 * KR * 0.8, 0.0]), back = add(Pp, [0.0, 0.95 * KR, -0.26 * KR]);
+  const carryW = { R: wristFor(PF, shF.R, seat, add(shF.R, [-1.0, -0.8, 0.4])), L: wristFor(PF, shF.L, back, add(shF.L, [0.2, -0.6, 1.2])) };
+  const carryE = { R: add(shF.R, [-1.0, -0.8, 0.4]), L: add(shF.L, [0.2, -0.6, 1.2]) }, hands = {};
+  for (const S of ["L", "R"]) hands[S] = { ...(fp.hands?.[S] ?? {}), at: lerp3(hug.hands[S].at, carryW[S], lift), elbow: lerp3(hug.hands[S].elbow, carryE[S], lift), pose: "open" };
+  fp.hands = hands;
+  // ---- her origin and yaw: from her hug spot (facing him) to his hip (facing as he does)
+  const Oh = hug.O, Om = lerp3(Oh, Oc, lift), Yk = Y + 180 - 180 * lift;
+  const c = Math.cos(Y * D2R), sn = Math.sin(Y * D2R), dep = (q) => -q[0] * sn + q[2] * c;
+  const xK = (Om[0] * c + Om[2] * sn) / KR, cz = dep(Pp) - dep(TF.chest);
+  const bt = 3.4; fp.breath = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / bt); kp.breath = 0.5 - 0.5 * Math.cos(2 * Math.PI * (t * 1.15) / bt);
+  const travel = t < RISE ? 0 : Math.max(0, (fp.root?.[2] ?? 0) - (F.rest(0).pose.root?.[2] ?? 0));
+  const pts = { handNear: carryW.R, handFar: carryW.L, back, hair: at3(TK.head, [0, 0, 0]), shoulder: shF.R, cheek: at3(TF.neck, [-0.15, 0.1, 0.2]) };
+  pts.screen = (p, at2) => { const r = project(p, { x: at2.x, y: at2.y, k: at2.k }, Y); return [r[0], r[1]]; };
+  return { F: { pose: fp, yaw: wrapY(Y), x: 0 }, K: { pose: kp, yaw: wrapY(Yk), x: xK }, order: cz > 0 ? ["F", "K"] : ["K", "F"], Yf: Y, Yc: Yf, mirror: m, yaw: wrapY(Y), dur: tot, phase: "walk", travel, pts };
+}
 
 // ---------------------------------------------------------------- drawing
 export function drawEmbrace(father, girl, s, at) {
   const kk = (at.kRatio ?? KR_DEFAULT) * at.k, on = at.on ?? "floor";
-  const sh0 = at.center ? -((-0.15 * s.mirror) * Math.cos(s.Yf * D2R) + (-1.3) * Math.sin(s.Yf * D2R)) * at.k : 0;   // at.center: x is the pair's middle, not his floor origin
+  const sh0 = at.center ? -((-0.15 * s.mirror) * Math.cos((s.Yc ?? s.Yf) * D2R) + (-1.3) * Math.sin((s.Yc ?? s.Yf) * D2R)) * at.k : 0;   // at.center: x is the pair's middle, not his floor origin
   at = { ...at, x: at.x + sh0 };
   const atF = { x: at.x + s.F.x * at.k, y: at.y, k: at.k, yaw: s.F.yaw, on };
   const one = (who) => who === "F" ? drawLayered(father, s.F.pose, atF) + backRepaint(father, s, atF)
@@ -226,6 +340,9 @@ function backRepaint(father, s, at) {
   const inset = 0.16, hemY = T.root[1] - 0.45, bw = P.hw * 1.05;
   const poly = [add(T.sL, [-inset, 0.12, 0]), add(T.sR, [inset, 0.12, 0]), [-bw, hemY, T.root[2]], [bw, hemY, T.root[2]]].map(pr);
   const id = `emb${Math.round(at.x)}`;
-  return `<clipPath id="${id}"><path d="M${poly[0].map((v) => v.toFixed(1)).join(",")} ${poly.slice(1).map((q) => "L" + q.map((v) => v.toFixed(1)).join(",")).join(" ")} Z"/></clipPath><g clip-path="url(#${id})">${drawLayered(father, pose, at)}</g>`;
+  const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = LOGS.map((n) => globalThis[n]);   // the repaint is a second drawing of the same man: it must not log a second pair of arms and feet
+  LOGS.forEach((n) => { if (keep[LOGS.indexOf(n)]) globalThis[n] = []; });
+  let body; try { body = drawLayered(father, pose, at); } finally { LOGS.forEach((n, i) => { globalThis[n] = keep[i]; }); }
+  return `<clipPath id="${id}"><path d="M${poly[0].map((v) => v.toFixed(1)).join(",")} ${poly.slice(1).map((q) => "L" + q.map((v) => v.toFixed(1)).join(",")).join(" ")} Z"/></clipPath><g clip-path="url(#${id})">${body}</g>`;
 }
 export const embraceSolve = scene;
