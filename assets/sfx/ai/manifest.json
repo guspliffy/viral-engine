@@ -1536,7 +1536,7 @@
      "clap": 0.039,
      "snrDb": 69.6,
      "loudnessLUFS": -17,
-     "note": "trimmed to its two hits (0-1.4 s) by hand: d\u00f6 ... d\u00f6m"
+     "note": "trimmed to its two hits (0-1.4 s) by hand: dö ... döm"
     }
    ]
   },
@@ -28554,6 +28554,349 @@
      "clap": 0.088,
      "snrDb": 75.2,
      "loudnessLUFS": -18.4
+    }
+   ]
+  },
+  {
+   "id": "lip-whistle",
+   "kind": "sfx",
+   "files": [
+    "lip-whistle/lip-whistle-01.wav",
+    "lip-whistle/lip-whistle-02.wav",
+    "lip-whistle/lip-whistle-03.wav",
+    "lip-whistle/lip-whistle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whistle",
+    "human",
+    "lips",
+    "note",
+    "silbon"
+   ],
+   "durationSec": 0.325,
+   "prompt": [
+    "a person whistling one single clear note with their lips, a pure human whistle, solo, close up, dry, no music, no instruments, no echo",
+    "a man whistling a single sustained note through pursed lips, breathy human whistle, then silence, then another note, dry, close microphone, no music"
+   ],
+   "seed": [
+    6102,
+    6102,
+    6101,
+    6101
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -9.2,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "lip-whistle/lip-whistle-01.wav",
+     "take": "p1-s6102",
+     "prompt": "a man whistling a single sustained note through pursed lips, breathy human whistle, then silence, then another note, dry, close microphone, no music",
+     "seed": 6102,
+     "startSec": 4.502,
+     "durationSec": 0.308,
+     "clap": -0.049,
+     "snrDb": 59.9,
+     "loudnessLUFS": -9.7
+    },
+    {
+     "file": "lip-whistle/lip-whistle-02.wav",
+     "take": "p1-s6102",
+     "prompt": "a man whistling a single sustained note through pursed lips, breathy human whistle, then silence, then another note, dry, close microphone, no music",
+     "seed": 6102,
+     "startSec": 5.975,
+     "durationSec": 0.341,
+     "clap": -0.062,
+     "snrDb": 62.9,
+     "loudnessLUFS": -9.5
+    },
+    {
+     "file": "lip-whistle/lip-whistle-03.wav",
+     "take": "p1-s6101",
+     "prompt": "a man whistling a single sustained note through pursed lips, breathy human whistle, then silence, then another note, dry, close microphone, no music",
+     "seed": 6101,
+     "startSec": 1.757,
+     "durationSec": 0.309,
+     "clap": -0.064,
+     "snrDb": 74.4,
+     "loudnessLUFS": -7.8
+    },
+    {
+     "file": "lip-whistle/lip-whistle-04.wav",
+     "take": "p0-s6101",
+     "prompt": "a person whistling one single clear note with their lips, a pure human whistle, solo, close up, dry, no music, no instruments, no echo",
+     "seed": 6101,
+     "startSec": 3.59,
+     "durationSec": 0.555,
+     "clap": -0.067,
+     "snrDb": 70.1,
+     "loudnessLUFS": -9.0
+    }
+   ]
+  },
+  {
+   "id": "lip-whistle-scale",
+   "kind": "sfx",
+   "files": [
+    "lip-whistle-scale/lip-whistle-scale-01.wav",
+    "lip-whistle-scale/lip-whistle-scale-02.wav",
+    "lip-whistle-scale/lip-whistle-scale-03.wav",
+    "lip-whistle-scale/lip-whistle-scale-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whistle",
+    "human",
+    "lips",
+    "scale",
+    "silbon"
+   ],
+   "durationSec": 2.269,
+   "prompt": [
+    "a person whistling a slow rising scale of seven notes with their lips, do re mi fa sol la si, human whistling, solo, dry, close up, no music, no instruments",
+    "a man whistling a short rising melody, seven clear notes going up step by step, pursed lips, dry, solo, no music, no echo"
+   ],
+   "seed": [
+    6112,
+    6112,
+    6113,
+    6113
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -13.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "lip-whistle-scale/lip-whistle-scale-01.wav",
+     "take": "p1-s6112",
+     "prompt": "a man whistling a short rising melody, seven clear notes going up step by step, pursed lips, dry, solo, no music, no echo",
+     "seed": 6112,
+     "startSec": 0.307,
+     "durationSec": 2.178,
+     "clap": 0.122,
+     "snrDb": 65.2,
+     "loudnessLUFS": -15.7
+    },
+    {
+     "file": "lip-whistle-scale/lip-whistle-scale-02.wav",
+     "take": "p0-s6112",
+     "prompt": "a person whistling a slow rising scale of seven notes with their lips, do re mi fa sol la si, human whistling, solo, dry, close up, no music, no instruments",
+     "seed": 6112,
+     "startSec": 0.707,
+     "durationSec": 3.5,
+     "clap": 0.12,
+     "snrDb": 63.4,
+     "loudnessLUFS": -13.7
+    },
+    {
+     "file": "lip-whistle-scale/lip-whistle-scale-03.wav",
+     "take": "p1-s6113",
+     "prompt": "a man whistling a short rising melody, seven clear notes going up step by step, pursed lips, dry, solo, no music, no echo",
+     "seed": 6113,
+     "startSec": 4.084,
+     "durationSec": 2.36,
+     "clap": 0.116,
+     "snrDb": 67.8,
+     "loudnessLUFS": -11.4
+    },
+    {
+     "file": "lip-whistle-scale/lip-whistle-scale-04.wav",
+     "take": "p0-s6113",
+     "prompt": "a person whistling a slow rising scale of seven notes with their lips, do re mi fa sol la si, human whistling, solo, dry, close up, no music, no instruments",
+     "seed": 6113,
+     "startSec": 5.921,
+     "durationSec": 1.274,
+     "clap": 0.108,
+     "snrDb": 50.3,
+     "loudnessLUFS": -13.1
+    }
+   ]
+  },
+  {
+   "id": "bone-clack-earth",
+   "kind": "sfx",
+   "files": [
+    "bone-clack-earth/bone-clack-earth-01.wav",
+    "bone-clack-earth/bone-clack-earth-02.wav",
+    "bone-clack-earth/bone-clack-earth-03.wav",
+    "bone-clack-earth/bone-clack-earth-04.wav",
+    "bone-clack-earth/bone-clack-earth-05.wav",
+    "bone-clack-earth/bone-clack-earth-06.wav",
+    "bone-clack-earth/bone-clack-earth-07.wav",
+    "bone-clack-earth/bone-clack-earth-08.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "bone",
+    "clack",
+    "earth",
+    "dry",
+    "silbon"
+   ],
+   "durationSec": 0.114,
+   "prompt": [
+    "a dry bone being set down on hard packed earth, one dry knock at a time, a hollow dry clack of bone on dirt, close up, no echo, no music",
+    "one by one, dry bones laid down on a hard dirt floor, short dry bony clacks, quiet room, close microphone, no music, no wood"
+   ],
+   "seed": [
+    6202,
+    6202,
+    6201,
+    6201,
+    6201,
+    6201,
+    6201,
+    6202
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bone-clack-earth/bone-clack-earth-01.wav",
+     "take": "p1-s6202",
+     "prompt": "one by one, dry bones laid down on a hard dirt floor, short dry bony clacks, quiet room, close microphone, no music, no wood",
+     "seed": 6202,
+     "startSec": 2.367,
+     "durationSec": 0.358,
+     "clap": -0.088,
+     "snrDb": 66.7,
+     "loudnessLUFS": -26.5
+    },
+    {
+     "file": "bone-clack-earth/bone-clack-earth-02.wav",
+     "take": "p1-s6202",
+     "prompt": "one by one, dry bones laid down on a hard dirt floor, short dry bony clacks, quiet room, close microphone, no music, no wood",
+     "seed": 6202,
+     "startSec": 1.275,
+     "durationSec": 0.115,
+     "clap": -0.117,
+     "snrDb": 61.6,
+     "loudnessLUFS": -24.5
+    },
+    {
+     "file": "bone-clack-earth/bone-clack-earth-03.wav",
+     "take": "p0-s6201",
+     "prompt": "a dry bone being set down on hard packed earth, one dry knock at a time, a hollow dry clack of bone on dirt, close up, no echo, no music",
+     "seed": 6201,
+     "startSec": 2.466,
+     "durationSec": 0.08,
+     "clap": -0.124,
+     "snrDb": 79.4,
+     "loudnessLUFS": -25.9
+    },
+    {
+     "file": "bone-clack-earth/bone-clack-earth-04.wav",
+     "take": "p0-s6201",
+     "prompt": "a dry bone being set down on hard packed earth, one dry knock at a time, a hollow dry clack of bone on dirt, close up, no echo, no music",
+     "seed": 6201,
+     "startSec": 5.729,
+     "durationSec": 0.097,
+     "clap": -0.134,
+     "snrDb": 77.6,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "bone-clack-earth/bone-clack-earth-05.wav",
+     "take": "p1-s6201",
+     "prompt": "one by one, dry bones laid down on a hard dirt floor, short dry bony clacks, quiet room, close microphone, no music, no wood",
+     "seed": 6201,
+     "startSec": 1.096,
+     "durationSec": 0.216,
+     "clap": -0.142,
+     "snrDb": 68.1,
+     "loudnessLUFS": -25.7
+    },
+    {
+     "file": "bone-clack-earth/bone-clack-earth-06.wav",
+     "take": "p1-s6201",
+     "prompt": "one by one, dry bones laid down on a hard dirt floor, short dry bony clacks, quiet room, close microphone, no music, no wood",
+     "seed": 6201,
+     "startSec": 2.059,
+     "durationSec": 0.278,
+     "clap": -0.147,
+     "snrDb": 67.0,
+     "loudnessLUFS": -24.1
+    },
+    {
+     "file": "bone-clack-earth/bone-clack-earth-07.wav",
+     "take": "p1-s6201",
+     "prompt": "one by one, dry bones laid down on a hard dirt floor, short dry bony clacks, quiet room, close microphone, no music, no wood",
+     "seed": 6201,
+     "startSec": 4.645,
+     "durationSec": 0.112,
+     "clap": -0.159,
+     "snrDb": 70.4,
+     "loudnessLUFS": -25.1
+    },
+    {
+     "file": "bone-clack-earth/bone-clack-earth-08.wav",
+     "take": "p1-s6202",
+     "prompt": "one by one, dry bones laid down on a hard dirt floor, short dry bony clacks, quiet room, close microphone, no music, no wood",
+     "seed": 6202,
+     "startSec": 4.569,
+     "durationSec": 0.113,
+     "clap": -0.167,
+     "snrDb": 60.1,
+     "loudnessLUFS": -26.0
+    }
+   ]
+  },
+  {
+   "id": "bone-sack-drop",
+   "kind": "sfx",
+   "files": [
+    "bone-sack-drop/bone-sack-drop-01.wav",
+    "bone-sack-drop/bone-sack-drop-02.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "bones",
+    "sack",
+    "thud",
+    "rattle",
+    "drop",
+    "earth"
+   ],
+   "durationSec": 0.857,
+   "prompt": [
+    "a heavy cloth sack full of bones dropped onto a hard earth floor, one dull thud and then a rattle of bones settling, close up, no music",
+    "a burlap sack of dry bones falling on packed dirt, a heavy thump followed by a clattering rattle of bones, dry, no music"
+   ],
+   "seed": [
+    6301,
+    6302
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -25.6,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "bone-sack-drop/bone-sack-drop-01.wav",
+     "take": "p1-s6301",
+     "prompt": "a burlap sack of dry bones falling on packed dirt, a heavy thump followed by a clattering rattle of bones, dry, no music",
+     "seed": 6301,
+     "startSec": 4.735,
+     "durationSec": 0.904,
+     "clap": 0.285,
+     "snrDb": 71.8,
+     "loudnessLUFS": -25.3
+    },
+    {
+     "file": "bone-sack-drop/bone-sack-drop-02.wav",
+     "take": "p1-s6302",
+     "prompt": "a burlap sack of dry bones falling on packed dirt, a heavy thump followed by a clattering rattle of bones, dry, no music",
+     "seed": 6302,
+     "startSec": 4.71,
+     "durationSec": 0.81,
+     "clap": 0.06,
+     "snrDb": 86.3,
+     "loudnessLUFS": -26.0
     }
    ]
   }

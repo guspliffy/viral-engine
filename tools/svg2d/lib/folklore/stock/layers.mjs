@@ -11,6 +11,10 @@
 //   nightshirtClosed  child garment nightshirt: the skirt repainted closed (no flap lines), 3 fold lines in topS, trim in c.accent (6 px) at neck,
 //                     cuffs and hem, a 0.33 hh neck slit (front views); arms masked so nothing crosses a sleeve.
 //   toes              any bare-footed person (shoe = skin): 4 toe ticks 0.05 hh + a heel curve in skinS, only at k >= 150.
+//   strawHat          any (El Silbon girl, 11 Dec): wide straw hat; pose.hat / person.hat "on" (brim 0.10 above the brows) | "back" (disc on her back, crown out,
+//                     string a V on the chest; behind the body in front / 3/4) | "off"; keys straw, strawS, string; draws from k 12.
+//   plaitFront        child hair plait (girl-llano): the plait over the NEAR shoulder in front + 3/4 views (head |yaw| <= 70), 1.0 hh, gold bow 0.12 (key tie); the stock
+//                     behind-the-torso plait is dropped in those views; profile / back unchanged. pose.plait (deg) swings it. Draws from k 25.  (FABLE-CHECK 12, 11 Dec)
 //   wool              elder garment robe: the shawl knitted (5 rows of leaf-V stitches 0.10 hh, a lit and a shade patch, fringe of 14 strokes).
 //   Painted Skin (K2, 11 Dec 2026; k gates are inside each layer): crossCollar, hairPin, beltGourd, backSword, rags, splitCorner (pose.split), greenWrist (pose.sleeveBack, pose.sleeveArm): see the block
 //                     "Painted Skin look" below and the README section (X2: hairPin on hair loops = horizontal through both loop bases; splitCorner = a wedge with 3 teeth,
@@ -583,24 +587,126 @@ function greenWrist(person, G, c) {
   return s;
 }
 
+// ------------------------------------------------------------------------------------------------ straw hat (El Silbon, 11 Dec 2026, DESIGN 2)
+// strawHat: any person (child / elder tuned on the child). Straw #d8b565 / #b08c45 (keys straw, strawS), string #7c5e2f (key string). Crown 0.30 (12 Dec FABLE-CHECK 12; was 0.38), brim 1.6 x head width (was 1.35), 3 weave rings + 10 brim ticks. Mode = pose.hat ?? person.hat ?? "on": "on" = brim edge 0.10 above the brows (never over the eyes), chin string along the head outline;
+// "back" = a flat disc between the shoulder blades, crown out (behind the body in front / 3/4 views, over it from behind; a trapezoid in profile), the string a V
+// on the chest; "off" = nothing. Draws from k 12 (plain shapes below k 40).
+const STRAW = { straw: "#d8b565", strawS: "#b08c45", string: "#7c5e2f" };
+const stw = (c, key) => c[key] ?? STRAW[key];
+const hatMode = (person, G) => { const m = G.pose?.hat ?? person.hat ?? "on"; return m === "on" || m === "back" ? m : "off"; };
+function strawOn(person, G, c) {
+  const { k } = G, F = headOf(person, G), hw = person.def.heads[person.id.head].w / 2, R = 1.6 * hw, dw = 0.78 * hw, H = 0.30, ryo = 0.11, ryb = 0.04, c0 = -0.51;   // front edge c0 + ryo = -0.40 = 0.10 above the brows (-0.29)
+  const col = stw(c, "straw"), colS = stw(c, "strawS"), lw = Math.max(1, 0.02 * k), edge = [], dome = [], band = [];
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * 2 * Math.PI, x = R * Math.cos(a); edge.push([x, c0 + ryo * Math.sin(a) + 0.08 * (x / R) ** 2]); }
+  for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI; dome.push([dw * Math.cos(a), c0 - H * Math.pow(Math.sin(a), 0.75)]); }
+  for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; dome.push([dw * Math.cos(b), c0 + ryb * Math.sin(b)]); }
+  for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; band.push([dw * Math.cos(b), c0 + ryb * Math.sin(b) - 0.1]); }
+  for (let i = 12; i >= 0; i--) { const b = Math.PI - (i / 12) * Math.PI; band.push([dw * Math.cos(b), c0 + ryb * Math.sin(b)]); }
+  const es = toScreen(F, edge), ds = toScreen(F, dome), bs = toScreen(F, band);
+  let s = "";
+  if (!F.back && k >= 40) {   // chin string 0.012 along the head outline (ear height to under the chin), outside the face
+    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
+    s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, stw(c, "string"), w, { smooth: true });
+  }
+  s += shape(smoothD(es, true, 0.4), es, col, null, k, { band: 0 });
+  if (k >= 40) {   // 3 weave rings on the brim (the front half) + 10 short ticks across the rim (FABLE-CHECK 12: reads woven, not a bowler)
+    for (const m of [0.6, 0.76, 0.9]) {
+      const ring = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI, x = R * m * Math.cos(a); ring.push([x, c0 + ryo * m * Math.sin(a) + 0.08 * (x / R) ** 2]); }
+      s += line(toScreen(F, ring), colS, Math.max(1, 0.012 * k), { smooth: true });
+    }
+    const at = (m, a) => { const x = R * m * Math.cos(a); return [x, c0 + ryo * m * Math.sin(a) + 0.08 * (x / R) ** 2]; };
+    for (let i = 1; i <= 10; i++) { const a = (i / 11) * Math.PI; s += line(toScreen(F, [at(0.97, a), at(0.84, a)]), colS, Math.max(1, 0.014 * k)); }
+  }
+  s += shape(smoothD(ds, true, 0.3), ds, col, null, k, { band: 0 });
+  s += `<path d="${smoothD(bs, true, 0.3)}" fill="${colS}"/>`;
+  if (k >= 40) s += line(toScreen(F, [[-dw * 0.8, c0 - 0.1 - H * 0.25], [-dw * 0.5, c0 - H * 0.72], [-dw * 0.1, c0 - H * 0.9]]), mix(col, "#ffffff", 0.45), Math.max(1.5, 0.03 * k), { smooth: true });
+  return s;
+}
+// hat on the back: disc radius 0.55 at 0.62 below the neck, crown base 0.78 head wide, top 0.26 at 0.38 out (Z toward the back, as the randoseru's)
+function strawDisc(person, G, c) {
+  const { R, k } = G, B = bodyFrame(R, k, person.fig.P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), hw = person.def.heads[person.id.head].w / 2;
+  const Rb = 0.62, d0 = 0.62, Z0 = 0.22, dw = 0.78 * hw, H = 0.30, col = stw(c, "straw"), colS = stw(c, "strawS"), N = 28;
+  const at = (X, d, Z) => B.at(d, X * cY - Z * sY), circ = (r, Z, dd = d0, m = 1) => Array.from({ length: N }, (_, i) => { const a = (i / N) * 2 * Math.PI; return at(r * m * Math.cos(a), dd + r * Math.sin(a), Z); });
+  const brim = poly(hull(circ(Rb, Z0)), col, colS, k, { tension: 0.3, band: 0 });
+  let rings = ""; if (k >= 40) for (const m of [0.6, 0.76, 0.9]) rings += line([...circ(Rb * m, Z0), circ(Rb * m, Z0)[0]], colS, Math.max(1, 0.012 * k), { smooth: true });
+  const crown = poly(hull([...circ(dw, Z0), ...circ(0.78 * dw, Z0 + H)]), col, colS, k, { tension: 0.3, band: 0 });
+  let top = poly(hull(circ(0.78 * dw, Z0 + H)), col, null, k, { tension: 0.3, w: Math.max(1, 0.014 * k) });
+  if (k >= 40) top += line([...circ(0.4 * dw, Z0 + H), circ(0.4 * dw, Z0 + H)[0]], colS, Math.max(1, 0.012 * k), { smooth: true });
+  return cY >= 0 ? crown + brim + rings : brim + rings + crown + top;
+}
+function strawString(person, G, c) {   // the V on the chest: from the neck sides to a point 0.34 down the front line; masked by arms and head
+  const { R, k } = G, P = person.fig.P, B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y);
+  if (cY < -0.25 || k < 25) return "";
+  const nw = B.wid(0.15, 0.14), V = B.at(0.34, sY * 0.26 * 0.95), L = B.at(0.0, -nw), Rr = B.at(0.0, nw), w = Math.max(1.5, 0.016 * k);
+  const [mk, mid] = maskOf(armHoles(R, k, P, Math.abs(sY) < 0.3, 0.12) + headHole(person, G, c));
+  return mk + `<g mask="url(#${mid})">${line([L, V, Rr], INK, w + 1.6, { smooth: false })}${line([L, V, Rr], stw(c, "string"), w, { smooth: false })}</g>`;
+}
+function strawHat(person, G, c) {
+  const { k, R } = G; if (k < 12) return "";
+  const m = hatMode(person, G); if (m === "off") return "";
+  if (m === "on") return strawOn(person, G, c);
+  const cY = Math.cos((R.Y ?? 0) * D2R);
+  return (cY < -0.1 ? strawDisc(person, G, c) : "") + strawString(person, G, c);
+}
+function strawUnder(person, G, c) { const { R, k } = G; return k < 12 || hatMode(person, G) !== "back" || Math.cos((R.Y ?? 0) * D2R) < -0.1 ? "" : strawDisc(person, G, c); }
+
+// ------------------------------------------------------------------------------------------------ plait over the near shoulder (El Silbon girl, FABLE-CHECK 12)
+// plaitFront: child hair "plait" (girl-llano). In front and 3/4 views (head |yaw| <= 70, not the back) the plait hangs over the NEAR shoulder onto the chest, 1.0 hh long,
+// 0.17 -> 0.11 wide, 7 chevrons (k >= 60), a gold bow (key tie, #d9a441, 0.12 hh a loop) and a tuft at its end; the stock behind-the-torso plait is switched off then
+// (drawLayered hands the figure a person whose def.hair drops hair.back). Profile / back views keep the stock plait. The near shoulder is screen LEFT in front and for
+// yaw > 0 (she looks to screen right), screen right for yaw < -4. pose.plait (deg) swings it. Arms and head mask it. Draws from k 25 (shapes only below k 60).
+const plaitShown = (F) => !F.back && Math.abs(F.yaw) <= 70;
+function plaitFront(person, G, c) {
+  const { R, k, pose } = G; if (k < 25) return "";
+  const F = headOf(person, G); if (!plaitShown(F)) return "";
+  const P = person.fig.P, B = bodyFrame(R, k, P), sd = F.yaw < -4 ? 1 : -1, sw = (pose.plait ?? 0) * D2R, sY = Math.sin((R.Y ?? 0) * D2R);
+  const rows = [[-0.04, 0.19], [0.12, 0.25], [0.34, 0.285], [0.6, 0.285], [0.82, 0.275], [1.0, 0.27]];   // [down the torso (hh), lateral offset (hh)]
+  const N = 7, ctr = []; for (let i = 0; i <= N; i++) { const t = (i / N) * (rows.length - 1), j = Math.min(rows.length - 2, Math.floor(t)), u = t - j, d = lerp(rows[j][0], rows[j + 1][0], u), o = lerp(rows[j][1], rows[j + 1][1], u); ctr.push(B.at(d, sd * B.wid(o, 0.02))); }
+  const L = [], Rr = [], ax = [];
+  ctr.forEach((q, i) => {
+    const a = ctr[Math.max(0, i - 1)], b = ctr[Math.min(N, i + 1)], m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / m, ty = (b[1] - a[1]) / m, ang = sw * Math.pow(i / N, 1.3), cs = Math.cos(ang), sn = Math.sin(ang);
+    const px = q[0], w = lerp(0.17, 0.11, i / N) / 2 * k * (i === 0 ? 0.9 : i % 2 ? 1 : 0.88), nx = -ty * cs - tx * sn, ny = tx * cs - ty * sn;
+    ax.push({ p: [px, q[1]], nx, ny, w, tx, ty }); L.push([px - nx * w, q[1] - ny * w]); Rr.push([px + nx * w, q[1] + ny * w]);
+  });
+  const e = ax[N], tipP = [e.p[0] + e.tx * 0.08 * k, e.p[1] + e.ty * 0.08 * k], lw = Math.max(1, 0.014 * k);
+  const pts = [...L, [lerp(e.p[0], tipP[0], 0.5) - e.nx * e.w * 0.6, lerp(e.p[1], tipP[1], 0.5) - e.ny * e.w * 0.6], tipP, ...Rr.slice().reverse()];
+  const tuft = [[e.p[0] - e.nx * e.w * 0.9, e.p[1] - e.ny * e.w * 0.9], [tipP[0] + e.tx * 0.05 * k, tipP[1] + e.ty * 0.05 * k], [e.p[0] + e.nx * e.w * 0.9, e.p[1] + e.ny * e.w * 0.9]];
+  let g = shape(smoothD(tuft, true, 0.3), tuft, c.hair, c.hairS, k, {}) + shape(smoothD(pts, true, 0.3), pts, c.hair, c.hairS, k, { band: 0.35 });
+  if (k >= 60) {
+    for (let i = 1; i <= N; i++) { const a = ax[i - 1], b = ax[i], m = [(a.p[0] + b.p[0]) / 2, (a.p[1] + b.p[1]) / 2]; g += line([[m[0] - b.nx * b.w * 0.78, m[1] - b.ny * b.w * 0.78 - 0.015 * k], [b.p[0], b.p[1] + 0.02 * k * (i < N ? 1 : 0.4)], [m[0] + b.nx * b.w * 0.78, m[1] + b.ny * b.w * 0.78 - 0.015 * k]], c.hairS, lineW(k), { smooth: true }); }
+    g += line([[ax[1].p[0] - ax[1].nx * ax[1].w * 0.55, ax[1].p[1] - ax[1].ny * ax[1].w * 0.55], [ax[4].p[0] - ax[4].nx * ax[4].w * 0.55, ax[4].p[1] - ax[4].ny * ax[4].w * 0.55]], c.sheen, lineW(k), { smooth: true });
+  }
+  // the bow at the plait end: two loops 0.12 hh long + a knot + two short tails, gold (key tie)
+  const bw = 0.12 * k, tc = c.tie ?? "#d9a441", tcS = shadeOf(tc), bp = [lerp(e.p[0], tipP[0], 0.15), lerp(e.p[1], tipP[1], 0.15)], bsw = Math.max(1, 0.016 * k);
+  const loop = (sg) => { const o = [bp[0] + e.nx * sg * 0.015 * k, bp[1] + e.ny * sg * 0.015 * k], f = (a, b) => [o[0] + e.nx * sg * a * k + e.tx * b * k, o[1] + e.ny * sg * a * k + e.ty * b * k]; return [f(0, 0), f(0.07, -0.05), f(bw / k, -0.035), f(bw / k, 0.035), f(0.07, 0.05)]; };
+  for (const sg of [-1, 1]) { const lp = loop(sg); g += shape(smoothD(lp, true, 0.35), lp, tc, tcS, k, { band: 0.3 }); }
+  for (const sg of [-1, 1]) { const t0 = [bp[0] + e.tx * 0.01 * k, bp[1] + e.ty * 0.01 * k], t1 = [t0[0] + (e.tx + sg * e.nx * 0.5) * 0.09 * k, t0[1] + (e.ty + sg * e.ny * 0.5) * 0.09 * k]; g += line([t0, t1], INK, bsw + 1.4) + line([t0, t1], tc, bsw); }
+  g += ellipse(bp, 0.032 * k, 0.032 * k, tc, { stroke: INK, sw: bsw });
+  const [mk, mid] = maskOf(armHoles(R, k, P, Math.abs(sY) < 0.3, 0.12) + headHole(person, G, c));
+  return mk + `<g mask="url(#${mid})">${g}</g>`;
+}
+// drawLayered gives the figure a copy of the person whose hair has no behind-the-torso piece in the views where plaitFront draws its own
+const withoutBackPlait = (person) => ({ ...person, def: { ...person.def, hair: (F, c, ctx) => { const h = person.def.hair(F, c, ctx); return plaitShown(F) ? { ...h, back: "" } : h; } } });
+
 function colours(person, map = {}) {
   const C = (v) => (v == null ? null : v[0] === "#" ? v : map[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist"];
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
-const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist"];   // Painted Skin layers have their own k gates
-export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder };
+const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];   // Painted Skin layers have their own k gates
+export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
   const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn
   if (!want.length) return drawStock(person, pose, at, o);
   const G = geometry(person, pose, at), c = colours(person, o.map);
   const layer = want.map((name) => LAYERS[name](person, G, c)).join(""), back = want.map((name) => BACK_LAYERS[name]?.(person, G, c) ?? "").join("");
-  return drawStock(person, pose, at, { ...o, over: (o.over ?? "") + layer, ...(back ? { under: (o.under ?? "") + back } : {}) });
+  const who = want.includes("plaitFront") ? withoutBackPlait(person) : person;
+  return drawStock(who, pose, at, { ...o, over: (o.over ?? "") + layer, ...(back ? { under: (o.under ?? "") + back } : {}) });
 }
 
 // ------------------------------------------------------------------------------------------------ a head on the pillow (any stock person)

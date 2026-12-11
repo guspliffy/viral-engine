@@ -1,0 +1,8 @@
+# K1 El Silbon proof board 2 (gap moves): limb findings that are the design (DESIGN.md section 3)
+intended * NO_LEGS * only head, chest and the arm show in the roof gap; the legs are behind the wall
+intended layBone ARM_POP silbon.N DESIGN layBone: 20 f per bone from the sack to its slot (lift, swing, set), fast on purpose
+intended layBone HAND_POP silbon.N DESIGN layBone: 20 f per bone from the sack to its slot (lift, swing, set), fast on purpose
+# the next three are armcheck --every 0.1 findings (the gate samples coarser and may say "matches nothing")
+intended gapArm ARM_POP silbon.N the arm unfolds 4.6 hh down the wall in 28 f (DESIGN gapArm); the elbow comes over the wall top, 6 px over the limit
+intended untie ARM_POP silbon.N the pinch pulls the bow end 0.6 hh in 8 f (DESIGN untie), 5 px over the limit
+intended gapBend ARM_POP silbon.N f 16-22 the arm unfolds from behind the near shoulder; the elbow is still under the hat and shoulders there (looked at creature-move-gapBend)
