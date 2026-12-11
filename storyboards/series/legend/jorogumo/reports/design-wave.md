@@ -34,3 +34,7 @@
 - cast/jorogumo.mjs (+ proof). woman/faces gates 0; moves limbgate PASS (6 intended sink), armcheck 4 ARM_POP + headcheck 2 NECK_POP in rise/sink only (intended: whole figure travels 3.9 hh in 26 f). Not compared to key-I13. falseGirl returns {pose, draw, pts}. Palms = cupped hands under the axe at obi top.
 - NOTE: a prop in HER hand is drawn from drawJoro().hands.<side> (grip, ang); holdProp does not know her foreshortened arms.
 - LEARNED: the stock solver lays arms flat at full length; near-body hands need redrawn bones + corrected log entries.
+## M1 mix r1 (done)
+- jorogumo-mix.mjs; new sounds assets/sfx/ai/jg-{twang,falls,wire,stump,tatami,scream,hyoshigi,taiko,gravel}; mix-r1.wav 93.45 s, min RMS -34.3 dBFS, 16 TWANGs, -15.9 LUFS (target -14: check at final), -1.9 dBTP.
+- OPEN: L01 end 2.93 -> L02 at 3.05 (gap .12 < .15): move L02 +0.03 at the final mix. Jonny must listen to the twang + scream (unheard, picked by onset/ring). loudnorm ends .05 s short (post-pad).
+- LEARNED: soundgen sa3 build ~12 min; foreground wait limit 120 s.
