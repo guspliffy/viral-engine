@@ -24,3 +24,11 @@
   Wang's hand clearly grabs the Taoist's sleeve.
 - p1c shot 10: the whisk reads as an upside-down red tube; the hand-over must show the whisk's long pale hair swinging (I5),
   handle in the Taoist's hand, then in both of Wang's hands; whisk >= 350 px.
+- Wang in bed (p2b 21, p3c 41, any other headInBed use): reads as a head next to a striped tube. Draw him lying under the quilt:
+  head on the pillow, the quilt (bedroom quilt colours, folds) over a body-length lump to the chin; no striped bolster across him.
+- p3c shot 40 (I12): no red glow. Story: something drops out of frame from her mouth, THUMP, then a warm RED glow pulses up onto
+  her face from below (bright #ff6a4a rim under chin/cheeks, 1.0 -> 1.25 twice per 30 f, matching the heartbeat cue); her arms
+  must not zig-zag: both hands press down out of the frame bottom, forearms straight and parallel.
+- p3c shot 43: the mirror is small in frame; bring the camera in so the bronze mirror disc fills ~70 % of the frame width and
+  Chen's reflection paints her brow with the jade brush, red tip clearly visible (>= 24 px).
+- p3b shot 36: the madman's palm covers Chen's eyes and nose; keep it at mouth level (PALM_DY), never over the eyes.
