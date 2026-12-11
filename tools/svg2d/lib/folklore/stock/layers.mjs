@@ -12,6 +12,8 @@
 //                     cuffs and hem, a 0.33 hh neck slit (front views); arms masked so nothing crosses a sleeve.
 //   toes              any bare-footed person (shoe = skin): 4 toe ticks 0.05 hh + a heel curve in skinS, only at k >= 150.
 //   wool              elder garment robe: the shawl knitted (5 rows of leaf-V stitches 0.10 hh, a lit and a shade patch, fringe of 14 strokes).
+//   Painted Skin (K2, 11 Dec 2026; k gates are inside each layer): crossCollar, hairPin, beltGourd, backSword, rags, splitCorner (pose.split), greenWrist (pose.sleeveBack, pose.sleeveArm): see the block
+//                     "Painted Skin look" below and the README section; colour keys collar, pin, gourd, cord, sheath, hilt, rope, patch, smudge, green, cream, nail.
 // headInBed(t, st): the person's head rolled 75 deg on a pillow, the quilt collar rising from the chin to the nose line in fear.
 //   st: person (required), x, y = head centre px, k (150), dir +1 | -1 (chin to screen left / right), door +1 | -1 (turns toward screen down / up),
 //   turn (deg <= 25), turnAt (0.3 s), turnDur (0.6), rise (1.6 s), riseDur (0.5), look, quilt { a, b, c, shade, ink }, cover (false = edge +

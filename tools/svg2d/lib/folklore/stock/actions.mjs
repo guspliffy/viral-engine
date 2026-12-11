@@ -344,24 +344,24 @@ export function actor(person, o = {}) {
   } }]);
 
   // strike (Painted Skin K2, 11 Dec 2026; man + elder; a stick or sword in the screen-side (far) hand, drawn by holdProp): the hand swings back and up to overhead
-  // (up 0.5 s, the arm at 0.85 of its length), waits 0.2 s, comes DOWN to forward in 6 f on an arc round the shoulder (overhead -> forward, a little
+  // (up 1.2 s: faster than that the wrist moves more than 60 px per 1/12 s, armcheck ARM_POP; the arm at 0.85 of its length), waits 0.2 s, comes DOWN to forward in 6 f on an arc round the shoulder (overhead -> forward, a little
   // below horizontal, the arm at 0.97), holds 2 f, then drops to rest (back 0.6 s). o = { seated: true (sit down, strike, stand up), up, wait, back }.
   // expr stern, the head nods +6 into the blow. Both clips start and end at the rest stand like every action.
   A.strike = (o = {}) => {
-    const up = o.up ?? 0.5, wait = o.wait ?? 0.2, dn = 6 / 30, hd = 2 / 30, back = o.back ?? 0.6, tot = up + wait + dn + hd + back, fk = far === "L" ? "sL" : "sR", Lr = P.ua + P.fa;
+    const up = o.up ?? 1.2, wait = o.wait ?? 0.2, dn = 6 / 30, hd = 2 / 30, back = o.back ?? 0.6, tot = up + wait + dn + hd + back, fk = far === "L" ? "sL" : "sR", Lr = P.ua + P.fa;
     const shW = torso(restPose(0), P)[fk];
     // arc round the shoulder: th 0 = straight up, 100 deg = forward and 10 below horizontal (world dir, then into the figure frame like reach)
     const aim = (th, r) => { const a = th * D2R, dirF = mv(Ry(-Yr), unit([d * Math.sin(a), Math.cos(a), 0.15 * Math.sin(a)])); return { dirF, at: mv(Ry(0), mul(dirF, r * Lr)) }; };
     const arm = (p, t) => {
       const T = torso(p, P), sh = T[fk], hang = p.hands[far], t1 = up + wait, t2 = t1 + dn, t3 = t2 + hd;
       let th, r, w = 1;
-      if (t < up) { const u = ease(t / up); th = 180 + 180 * u; r = 0.97 - 0.12 * u; w = ease(t / 0.15); }   // wind-up: the hand swings BACK and up (180 = down, 270 = behind, 360 = overhead), never across the face
-      else if (t < t1) { th = 0; r = 0.85; }
-      else if (t < t2) { const u = ease((t - t1) / dn); th = 100 * u; r = 0.85 + 0.12 * u; }   // the blow: overhead -> forward, 6 f
+      if (t < up) { const u = ease(t / up); th = 180 + 125 * u; r = 0.97 - 0.12 * u; w = ease(t / 0.15); }   // wind-up: the hand swings BACK and up (180 = down, 270 = behind, 305 = overhead, leaning 55 back so the arm clears the head), never across the face
+      else if (t < t1) { th = -55; r = 0.85; }
+      else if (t < t2) { const u = ease((t - t1) / dn); th = -55 + 155 * u; r = 0.85 + 0.12 * u; }   // the blow: overhead -> forward, 6 f
       else if (t < t3) { th = 100; r = 0.97; }
       else { const u = ease((t - t3) / back); th = 100 + 80 * u; r = 0.97; w = 1 - ease((u - 0.5) / 0.5); }   // down again by the front, then into the rest hang
-      const a = aim(th, r), fwdArm = th >= 60 && th <= 180, elb = add(sh, add(mul(a.dirF, 0.5 * r * Lr), fwdArm ? [0, -0.5, -0.3] : [d * 0.4, -0.35, -0.4]));
-      p.hands = { ...p.hands, [far]: { ...layer(hang, { at: add(sh, a.at), elbow: elb }, w), pose: w > 0.3 ? "hold" : "open" } };
+      const a = aim(th, r), fwdArm = th >= 60 && th <= 180, elb = add(sh, add(mul(a.dirF, 0.5 * r * Lr), fwdArm ? [0, -0.5, -0.3] : [-d * 0.9, -0.2, -0.3]));
+      p.hands = { ...p.hands, [far]: { ...layer(hang, { at: add(sh, a.at), elbow: elb }, w), pose: t < t3 + 0.92 * back ? "hold" : "open" } };   // closed round the grip from the first frame (no open -> hold swap while the hand moves)
       p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 6 * ease((t - t1) / 0.3) * (1 - ease((t - t3) / back)) };
       p.expr = w > 0.3 ? "stern" : p.expr;
       return p;

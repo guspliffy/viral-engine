@@ -20,7 +20,7 @@ Feet never slide: every stance change is a step (bridge), the body turns with it
 | A.kneel() | | all | man, child one knee (rise in two steps: rear foot in, then up); woman, elder both knees (1.6 s down); pose.cloth.kneel |
 | A.hideFace(dur 3.8) | | all | hands up, fold layout over the face (fixed fold elbow), nod 10, near mitten peeks 0.12 |
 | A.idle(dur 3, blinks) | | all | upright 3/4 stand with blinks (identity swap, line-up) |
-| A.strike({ seated, up 0.5, wait 0.2, back 0.6 }) | seated: false | man, elder | screen-side hand raised overhead (arm 0.85, up 0.5 s), waits 0.2 s, DOWN to forward in 6 f on an arc round the shoulder (arm 0.97, a little below horizontal), holds 2 f, back to rest in 0.6 s; hand pose "hold", expr stern, nod +6; the stick or sword is drawn by `hold.mjs holdProp` (turn: true). `{ seated: true }` = sit down, strike, stand up (hold 0.4 s before + 0.5 s after). Painted Skin K2 |
+| A.strike({ seated, up 1.2, wait 0.2, back 0.6 }) | seated: false | man, elder | screen-side hand raised overhead (arm 0.85, up 1.2 s, swinging back and up), waits 0.2 s, DOWN to forward in 6 f on an arc round the shoulder (arm 0.97, a little below horizontal), holds 2 f, back to rest in 0.6 s; hand pose "hold", expr stern, nod +6; the stick or sword is drawn by `hold.mjs holdProp` (turn: true). `{ seated: true }` = sit down, strike, stand up (hold 0.4 s before + 0.5 s after). Painted Skin K2 |
 
 Not approved (DESIGN 4): elder run or jump, crossed arms, hand on hip, hands behind back, hugging, carrying, floor sit, lying,
 front-on sit / kneel. A new action is added here only after it passes limbgate + armcheck/legcheck --every 0.1 on a proof board.

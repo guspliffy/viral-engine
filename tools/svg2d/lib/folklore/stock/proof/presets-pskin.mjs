@@ -19,7 +19,7 @@ const KF = (name) => (name === "taoist-grey" ? 1.06 : 1);   // the Taoist stands
 const A = Object.fromEntries(Object.keys(P).map((n) => [n, actor(P[n], { dir: 1 })]));
 const label = (t, x, y, sz = 26) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="${sz}" fill="${GREY}">${t}</text>`;
 const shadow = (x, k, y = FLOOR, w = 0.9) => `<ellipse cx="${x.toFixed(1)}" cy="${y}" rx="${(w * k).toFixed(1)}" ry="${(0.1 * k).toFixed(1)}" fill="#000" opacity="0.18"/>`;
-const fig = (name, pose, x, k, yaw, y = FLOOR) => shadow(x, k * KF(name), y) + drawLayered(P[name], pose, { x, y, k: k * KF(name), yaw, on: "floor" });
+const fig = (name, pose, x, k, yaw, y = FLOOR, on = "floor") => shadow(x, k * KF(name), y) + drawLayered(P[name], pose, { x, y, k: k * KF(name), yaw, on });
 // props for the proof only (a prop file is out of scope): a staff and a straight sword, drawn up from the grip, turning with the hand
 const staff = (k) => ({ id: "stick", grip: [0, 0.3 * k], k: 1, turn: true, draw: (x, y, r) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${r.toFixed(1)})"><rect x="${-0.045 * k}" y="${-1.9 * k}" width="${0.09 * k}" height="${2.2 * k}" rx="${0.04 * k}" fill="#8a6038" stroke="#2a1d16" stroke-width="2"/></g>` });
 const sword = (k) => ({ id: "sword", grip: [0, 0.1 * k], k: 1, turn: true, draw: (x, y, r) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${r.toFixed(1)})"><rect x="${-0.035 * k}" y="${-0.1 * k}" width="${0.07 * k}" height="${0.4 * k}" fill="#7a3a2a" stroke="#2a1d16" stroke-width="2"/><rect x="${-0.14 * k}" y="${-0.16 * k}" width="${0.28 * k}" height="${0.06 * k}" fill="#d9a441" stroke="#2a1d16" stroke-width="2"/><path d="M${-0.06 * k},${-0.16 * k} L${-0.05 * k},${-1.6 * k} L0,${-1.75 * k} L${0.05 * k},${-1.6 * k} L${0.06 * k},${-0.16 * k} Z" fill="#cfd6e6" stroke="#2a1d16" stroke-width="2"/></g>` });
@@ -29,7 +29,7 @@ const SHOTS = [];
 const LU = ["stock", ...NAMES];
 SHOTS.push({ id: "lineup", dur: 1.5, crop: [0, 30, 1080, 880], f: () => [[0, 440, "front"], [35, 870, "3/4"]].map(([yaw, fy, nm]) => LU.map((n, i) => {
   const x = 77 + i * 154, pose = A[n].rest(0).pose;
-  return fig(n, pose, x, 52, yaw, fy) + (i === 0 ? label(nm, 40, fy + 28, 18) : "");
+  return fig(n, pose, x, 52, yaw, fy, `floor${fy}`) + (i === 0 ? label(nm, 40, fy + 28, 18) : "");
 }).join("") + LU.map((n, i) => label(n, 77 + i * 154, fy + 52, 13)).join("")).join("") });
 // each preset in 4 views
 for (const n of NAMES) SHOTS.push({ id: `views-${n}`, dur: 1.5, crop: [0, FLOOR - 650, 1080, 720], f: () => [[0, "front"], [35, "3/4"], [90, "profile"], [180, "back"]].map(([yaw, nm], i) => {
@@ -53,7 +53,7 @@ const wristAt = (person, pose, at, S) => {
   return R.P["wrist" + S];
 };
 SHOTS.push({ id: "wrist", dur: 1.6, crop: [190, 610, 700, 700], f: (u) => {
-  const n = "servant-brown", k = 1760, clip = A[n].reach(1.6), s = play(Math.min(u, clip.dur - 0.01), clip), far = "L", pose = { ...s.pose, sleeveBack: ease((u - 0.3) / (14 / 30)), sleeveArm: far };
+  const n = "servant-brown", k = 1760, clip = A[n].reach(2.6), s = play(1.2, clip)   /* the arm is held at the reach, only the sleeve moves */, far = "L", pose = { ...s.pose, sleeveBack: ease((u - 0.3) / (14 / 30)), sleeveArm: far };
   const at0 = { x: 0, y: 0, k, yaw: s.yaw }, w = wristAt(P[n], pose, at0, far);
   return drawLayered(P[n], pose, { x: 540 - w[0], y: 960 - w[1], k, yaw: s.yaw }); } });
 export const TIMELINE = []; let t0 = 0;
@@ -64,6 +64,7 @@ export const shotAt = (t) => SHOTS.find((s) => t < s.end) ?? SHOTS.at(-1);
 export function draw(t) {
   resetIds();
   logSurface({ id: "floor", a: [0, FLOOR], b: [W, FLOOR] });
+  for (const fy of [440, 870]) logSurface({ id: `floor${fy}`, a: [0, fy], b: [W, fy] });   // the two line-up rows
   const sh = shotAt(t), u = Math.min(sh.dur - 1e-6, t - sh.at);
   const bg = `<rect width="${W}" height="${H}" fill="${WALL}"/><rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="${FLOORC}"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}${sh.f(u)}${label(sh.id, 540, 60, 30)}</svg>`;
@@ -89,7 +90,7 @@ if (process.env.PSKIN_SHEET) {
   c = ""; for (let i = 0; i < 6; i++) c += cell(await shot(`views-${NAMES[i]}`, 0.5), (i % 2) * 600, Math.floor(i / 2) * 400, 600, 400);
   await sheet("stock-presets-views.jpg", 1200, 1200, c);
   // 3. strike: man standing / elder seated, 6 frames each; greenWrist close-up 4 frames
-  const T = [0.35, 0.7, 0.77, 0.83, 0.9, 1.2]; c = "";
+  const T = [0.5, 1.2, 1.4, 1.47, 1.53, 1.9]; c = "";
   for (let i = 0; i < 6; i++) { const s = await shot("strike-man", T[i]); s.crop = [140, FLOOR - 900, 800, 1000]; c += cell(s, i * 200, 0, 200, 250); }
   const ss = SHOTS.find((q) => q.id === "strike-elder-seated"), base = 0.45 + 1.5 + 0.4;
   for (let i = 0; i < 6; i++) { const s = await shot("strike-elder-seated", base + T[i]); s.crop = [140, FLOOR - 900, 800, 1000]; c += cell(s, i * 200, 250, 200, 250); }
