@@ -148,3 +148,6 @@ the new shot starts where the old one ended (cutcheck); planted feet do not slid
   not touching Wang. OPEN: S08 16.42 pops, S09 elbow flips 22.03-22.10 + 22.73-22.77, S10 hand-over elbow 115 at 23.7.
 - p3b 05fd429: S13/S32/D39 fixed, S38 FACE_EDGE gone. OPEN: S36 ARM_POP 197 / HAND_POP 239 (hand lifts from below frame).
   NEW BLOCKER from p3a's new camera: framecheck FAIL in S34 (and p1b/p2d saw FACE_EDGE in S34/S39) -> follow-up.
+- p1d2a fa1f5d5: all fixed; open S18 GRIP_GAP 10 px 41.62, S14 girl at the paper edge at the cut 34.65, shot 19 shadow steps
+  barely readable. Follow-up fix2 (5e193f6..f9d9b9b): shot 21 camera at the foot side (Wang upright, 125 px); S34 FACE_EDGE was a
+  wrong head log (fixed, framecheck 0 FAIL); S19 stick strike 5 f with duck + slump.
