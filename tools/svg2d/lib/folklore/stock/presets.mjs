@@ -22,6 +22,11 @@
 //                     (yellow, brim 1.25 x head), randoseru (red, behind the body in front / 3/4 / profile views), sailorCollar (white, navy stripe),
 //                     candyCheek (o.cheek "left" | "right" (default) | "off"; close-ups only, k >= 120). Japan 1979 schoolgirl.  (Kuchisake girl, key I4 / I6)
 //   granny-kappogi    elder round/bun/lines/dress: moss house dress + cream apron (reads as a kappogi), grey bun + dark comb (ribbon key).  (Kuchisake grandmother)
+//   girl-llano        child round/plait/freckles/blusa (palette llano): loose white blouse with a row of 7 ochre dots at the round neck, elbow sleeves, faded teal
+//                     skirt to mid shin (hem band 0.08), one long plait + ochre tie, bare feet, warm tan skin; layers strawHat, toes. preset("girl-llano", { owner, hat })
+//                     o.hat "on" (default) | "back" (hat on her back, string a V on the chest) | "off"; pose.hat per frame overrides. Venezuelan llanos girl, 9. (El Silbon, 11 Dec)
+//   abuela-shawl      elder round/bun/lines/robe: dark blue shawl (layer wool) over a long plum skirt-dress, cream lining at neck and cuffs, grey bun + ochre ribbon, warm tan
+//                     skin. preset("abuela-shawl", { owner }). (El Silbon grandmother)
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
 import { makeStock } from "./stock.mjs";
 
@@ -31,6 +36,7 @@ export const SKIN = {
   deepGolden: { skin: "#a5714b", skinS: "#855839", nose: "#774d33" },   // sister-nightshirt
   deepElder: { skin: "#8a5c40", skinS: "#6e4732", nose: "#62402c" },    // grandma-blanket
   deepMan: { skin: "#94603e", skinS: "#764a30", nose: "#6a4029" },      // man-pano (stock man palette wine)
+  warmTan: { skin: "#c98f62", skinS: "#a9734c", nose: "#96623f" },      // girl-llano, abuela-shawl (El Silbon, 11 Dec)
   fair: { skin: "#f3cdb0", skinS: "#e2b89c" },                          // boy-nightshirt, granny-shawl (stock skin)
 };
 const bare = (s) => ({ ...s, shoe: s.skin, shoeS: s.skinS, sole: s.skinS });
@@ -57,6 +63,11 @@ const DEFS = {
   "girl-school": () => ["child", { head: "round", hair: "bob", face: "toothgap", garment: "school", palette: "teal",
     colours: { top: "#27306b", topS: "#1b214d", accent: "#27306b", shoe: "#f2eff6", sole: "#bdb6cc", hat: "#f2c21f", hatS: "#c9971a", pack: "#d2243c", packS: "#a01829",
       brass: "#d9a441", collar: "#f4f2ec", collarS: "#d6d0c4", stripe: "#27306b" } }, ["schoolHat", "randoseru", "sailorCollar", "candyCheek"]],
+  "girl-llano": (o) => ["child", { head: "round", hair: "plait", face: "freckles", garment: "blusa", palette: "llano",
+    colours: { ...bare(SKIN.warmTan), blush: BLUSH, mouth: MOUTH, ...DARK_HAIR, tie: "#d9a441" } }, ["strawHat", "toes"], { hat: o.hat ?? "on" }],
+  "abuela-shawl": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "robe", palette: "indigo",
+    colours: { ...SKIN.warmTan, blush: BLUSH, mouth: MOUTH, hair: "#b9b4ae", hairS: "#8f8a86", brow: "#a9a49e", top: "#5a2a4a", topS: "#43203a", shawl: "#2b2f6b", shawlS: "#20234f",
+      lining: "#efe6d0", ribbon: "#d9a441", shoe: "#3a2f2a" } }, ["wool"]],
   "granny-kappogi": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "dress", palette: "moss",
     colours: { hair: "#b9b4ae", hairS: "#8f8a86", ribbon: "#3a2f45" } }, []],
 };
@@ -66,10 +77,11 @@ export const PRESETS = Object.keys(DEFS);
 export function preset(name, o = {}) {
   const def = DEFS[name];
   if (!def) throw new Error(`stock preset: unknown ${name}; choose one of ${PRESETS.join(" | ")}`);
-  const [kind, id, layers = []] = def(o);
+  const [kind, id, layers = [], extra = {}] = def(o);
   const p = makeStock(kind, { ...id, owner: o.owner ?? name, colours: { ...id.colours, ...(o.colours ?? {}) } });
   p.preset = name;
   p.layers = o.layers ?? layers;
+  Object.assign(p, extra);                      // girl-llano: p.hat
   if (o.cheek != null) p.cheek = o.cheek;   // girl-school: candyCheek side
   return p;
 }
