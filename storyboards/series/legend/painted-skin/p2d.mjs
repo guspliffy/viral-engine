@@ -44,12 +44,13 @@ const room = (x, t, v, th, o = {}) => PB.bedroom(v, t, { lamp: PW.lampLevel(ligh
 const BRUSH_REST = PW.ANCHORS.s3BrushFloor, BRUSH_ROT = 70;
 function brushAtRest(cam, t) {
   const q = cam.project(BRUSH_REST), k = q.s;
-  logProp({ id: "brush", at: [q.x, q.y], base: [q.x, q.y], on: "floor", free: "lying on the floor" });
+  logSurface({ id: "floorB", a: [0, q.y], b: [1080, q.y] });
+  logProp({ id: "brush", at: [q.x, q.y], base: [q.x, q.y], on: "floorB" });
   return PP.brush({ x: q.x, y: q.y, k, rot: BRUSH_ROT, t });
 }
 
 // ------------------------------------------------------------------------------------------------ shot 28
-const T_LAND = 60.17, T_SLIDE = 60.30, T_FOURS = 60.83;   // blow lands; slideOff t 0 (= landing + 4 f); the pile has settled (16 f)
+const T_LAND = 60.17, T_SLIDE = 60.30, T_FOURS = T_SLIDE + 20 * F30;   // blow lands; slideOff t 0 (= landing + 4 f); edge f 0-14, pile f 14-20 (Fable's 357c916 timing) -> all fours from 60.97 (drop 18 f ends 61.57)
 const CRONE_FEET = [-335, 120, 0], TAO_FEET = process.env.PSKIN_ALT ? [-225, 40, 0] : [-280, 40, 0];   // PSKIN_ALT=1 (sheet only): the spec point hides the demon behind the Taoist from 60.63, see the report
 const SHAKE = [[6, -3], [-6, 4], [3, -2]];                // 3 frames from the landing, +-6 px
 function shake28(t) { const f = Math.floor((t - T_LAND) / F30 + 1e-6); return f >= 0 && f < 3 ? SHAKE[f] : [0, 0]; }
@@ -79,24 +80,25 @@ function draw28(t, x) {
   }
   const pool = floorPool({ x: cAt.x, y: cAt.y, rx: 1.4 * kC, col: PK.E.lampPool, k: lv });
   const herLight = bodyLight(lit, null, { x: cAt.x, y: cAt.y, k: kC }, { from: lp, col: PK.E.lamp, a: 0.3 });
-  // ---- the brush: out of the sliding skin 60.57-60.90 (one bounce), then at rest
+  // ---- the brush: out of the empty sleeve f 12-22 of the slide-off (60.70-61.03: 6 f fall, 4 f bounce of 0.3 hh), then at rest on s3BrushFloor.
+  // The shot draws it (not slideOff's o.brush): the lib lands it beside the pile on the crone's floor line, shot 31 needs it at s3BrushFloor, rot 70.
   let brushSvg = "";
-  if (t >= 60.57) {
-    const q = cam.project(BRUSH_REST), s = clamp((t - 60.57) / 0.33), x0 = pileX - 0.3 * kC, y0 = cAt.y - 1.7 * kC;
+  if (t >= T_SLIDE + 12 * F30) {
+    const q = cam.project(BRUSH_REST), s = clamp((t - (T_SLIDE + 12 * F30)) / (10 * F30)), x0 = chx - dir * 0.5 * kC, y0 = cAt.y - 2.3 * kC;
     if (s >= 1) brushSvg = brushAtRest(cam, t);
     else {
       let yy, rot;
-      if (s < 0.6) { const a = s / 0.6; yy = lerp(y0, q.y, a * a); rot = lerp(15, BRUSH_ROT + 40, a); }                   // falls
-      else if (s < 0.8) { const a = (s - 0.6) / 0.2; yy = q.y - 0.5 * kC * Math.sin(Math.PI * a); rot = lerp(BRUSH_ROT + 40, BRUSH_ROT - 15, a); }   // the bounce
-      else { const a = (s - 0.8) / 0.2; yy = q.y; rot = lerp(BRUSH_ROT - 15, BRUSH_ROT, ease(a)); }
-      const xx = lerp(x0, q.x, ease(Math.min(1, s / 0.6)));
-      logProp({ id: "brush", at: [xx, yy], base: [xx, yy], free: "falling" });
+      if (s < 0.6) { const a = s / 0.6; yy = lerp(y0, q.y, a * a); rot = lerp(15, BRUSH_ROT + 40, a); }                                   // falls
+      else { const a = (s - 0.6) / 0.4; yy = q.y - 0.3 * kC * Math.sin(Math.PI * a); rot = lerp(BRUSH_ROT + 40, BRUSH_ROT, a) - 14 * Math.sin(Math.PI * a); }   // the one bounce
+      const xx = lerp(x0, q.x, ease(Math.min(1, s / 0.8)));
+      logProp({ id: "brush", at: [xx, yy], base: [xx, yy], free: "falling out of the skin" });
       brushSvg = PP.brush({ x: xx, y: yy, k: q.s, rot, t });
     }
   }
-  // ---- the Taoist: strike, up 0.4 wait 0; the clip starts at 59.57 so the blow (6 f) ENDS = lands at 60.17 (spec: "from 59.70" gives the landing at 60.30)
-  const qT = cam.project(TAO_FEET), kT = HH * qT.s * 1.06, sT = play(t - (T_LAND - 0.6), At.strike({ up: 0.4, wait: 0 }));
-  const tAt = { x: qT.x + sT.x * kT, y: qT.y, k: kT, yaw: sT.yaw, on: "floor" };
+  // ---- the Taoist: strike with up 1.2 wait 0 (Departure 14 fallback: armcheck fails the 0.4 s wind-up, so it starts 0.8 s earlier = the clip starts 58.77, no faster arm); the 6 f blow ENDS = lands at 60.17
+  const qT = cam.project(TAO_FEET), kT = HH * qT.s * 1.06, sT = play(t - (T_LAND - 1.4), At.strike({ up: 1.2, wait: 0 }));
+  logSurface({ id: "floorT", a: [0, qT.y], b: [1080, qT.y] });
+  const tAt = { x: qT.x + sT.x * kT, y: qT.y, k: kT, yaw: sT.yaw, on: "floorT" };
   const taoSvg = drawLayered(tao, sT.pose, tAt) + bodyLight(tao, sT.pose, tAt, { from: lp, col: PK.E.lamp, a: 0.3 });
   const sword = holdProp(tao, sT.pose, tAt, "L", PP.holdSpec("sword", kT / HH, { t }));
   const poolT = floorPool({ x: tAt.x, y: tAt.y, rx: 1.4 * kT, col: PK.E.lampPool, k: lv });
@@ -117,7 +119,7 @@ function draw29(t, x) {
     const foot = ctx.proj(0, 0)[1], k = HH * ctx.k * 1.15;
     const dAt = { x: 380, y: foot, k, yaw: dem.yaw }, tAt = { x: 800, y: foot, k: k * 1.06, yaw: tS.yaw };
     const d = PS.shadow(her, dem.pose, dAt, dem.st, { col: PK.E.shadowPaper, op: 0.85, silent: true });
-    const ts = PS.girlShadow(tao, tS.pose, tAt, { col: PK.E.shadowPaper, skirt: false, silent: true });
+    const ts = PS.girlShadow(tao, tS.pose, tAt, { col: PK.E.shadowPaper, skirt: false });
     const sw = holdProp(tao, tS.pose, tAt, "R", PP.holdSpec("sword", tAt.k / HH, { sil: PK.E.shadowPaper, t })).svg;
     return d + ts + sw;
   };
@@ -148,6 +150,7 @@ function draw30(t, x) {
   // near hand = the gourd's grip (hold); far hand = the cork (the reach starts 0.2 s before the cut: the hand is already there at 63.60, no pop)
   let st1 = reachTo(A3, base, "L", () => [(g.x - at0.x) / k, (at0.y - g.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at = { x: at0.x + st1.x * k, y: at0.y, k, yaw: st1.Y, on: "floor" };
+  logSurface({ id: "floor", a: [0, at0.y], b: [1080, at0.y] });
   // the gourd from the near hand (a probe of the cork point: the far hand needs it; the real draw is the one holdProp logs below)
   const spec = { ...PP.holdSpec("gourd", kcm, { cork, jump, t }), turn: false, rot0: 0 };   // the gourd hangs upright from the near hand whatever the forearm angle (neck + cork up)
   const probe = holdProp(tao2, st1.pose, at, "L", spec), cp = gourdPoint(probe, kcm, 14 * cork, -18.7 - 24 * cork, jump);
@@ -179,6 +182,7 @@ function draw31(t, x) {
   let st1 = reachTo(A3, base, "L", () => onRoll(0.45), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   st1 = reachTo(A3, st1, "R", () => onRoll(1.0), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at = { x: qT.x + st1.x * kT, y: qT.y, k: kT, yaw: st1.Y, on: "floor" };
+  logSurface({ id: "floor", a: [0, qT.y], b: [1080, qT.y] });
   const person = (cam.depth([-330, 20, 0]) > 60 ? drawLayered(tao2, st1.pose, at) + bodyLight(tao2, st1.pose, at, { from: lp, col: PK.E.lamp, a: 0.3 }) : "");
   const roll = skinCloth(crone, "roll", ease((t - 65.30) / 1.0), { at: { x: qR.x, y: qR.y, k: kR }, rot: 0, lining: girl });
   const pool = floorPool({ x: qT.x, y: qT.y, rx: 1.4 * kT, col: PK.E.lampPool, k: lv * 0.5 });
