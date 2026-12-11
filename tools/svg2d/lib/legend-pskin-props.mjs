@@ -6,7 +6,7 @@
 //     x, y   screen px of the GRIP POINT (origin of the drawing; the hand's grip lands here);  k = px per cm there (a hero brush: k 9.5 -> 220 px long);  rot = degrees, clockwise,
 //     0 = the prop in its REST pose below;  t = seconds (flames, strands, swing).   The kinds are also in PP.PROPS = { brush, whisk, sword, gourd, lamp, candle, silk, stick } and PP.draw(kind, st).
 //   GRIP POINT + REST POSE (cm, +y down; origin = the grip; the long axis is vertical at rot 0):
-//     brush   grip = middle of the handle.   Tip (red bristles) DOWN, 8 cm below the grip; the butt 9 cm above. Length 24, handle 1.2 thick.  Hero k 9.5 = 230 px.
+//     brush   grip = middle of the handle.   Bristles DOWN: cream base #f4ead8 on 45 % of their 9.8 cm, crimson tip #d0303c on 55 % (5.4 cm = 50 px at k 9.5), one highlight; butt 8.5 cm above the grip. Length 24, handle 1.2 thick.  Hero k 9.5 = 230 px.
 //     whisk   grip = middle of the red handle. HANGING pose: handle 22 cm (butt at -11), the hair hangs from the lower end (+11) down 40-50 cm. st { torn 0|1, swing -1..1 (pendulum, + = hair swings screen right),
 //             n 16 (strands), sil: a colour = draw it as a flat silhouette in that colour (the shadow on the door paper) }. torn: handle with a ragged end + 4 short ragged strands.
 //     sword   grip = middle of the grip (the red-wound hilt). Blade UP: pommel at +9, guard at -9, blade to -74. Peach wood, warm tan, carved guard. st { sil }.
@@ -54,7 +54,7 @@ const shape = (st, d, fill, w = 1.7) => `<path d="${d}" fill="${fill}" stroke="$
 
 // ---------------------------------------------------------------- jade brush
 export function brush(st = {}) {
-  const hw = 0.6, y0 = -9, y1 = 7.2;
+  const hw = 0.6, y0 = -8.5, y1 = 5.2, Lb = 9.8;   // Lb = bristle length (X3: red tip = 55 % = 5.4 cm = 50 px at the hero k 9.2-9.5)
   let s = "";
   s += shape(st, `M${-hw},${y0 + 0.5} Q${-hw},${y0} 0,${y0} Q${hw},${y0} ${hw},${y0 + 0.5} L${hw},${y1} L${-hw},${y1}Z`, jade());
   s += `<path d="M${-hw + 0.35},${y0 + 0.9} L${-hw + 0.35},${y1 - 0.2}" stroke="${jadeL()}" stroke-width="0.28" stroke-linecap="round" fill="none"/>`;             // the long highlight
@@ -64,10 +64,15 @@ export function brush(st = {}) {
   // the gold band
   s += shape(st, `M${-hw - 0.1},${y1 - 1.5} L${hw + 0.1},${y1 - 1.5} L${hw + 0.1},${y1 + 0.5} L${-hw - 0.1},${y1 + 0.5}Z`, gold(), 1.5);
   s += `<path d="M${-hw - 0.1},${y1 - 0.5} L${hw + 0.1},${y1 - 0.5}" stroke="${goldD()}" stroke-width="0.14" fill="none"/><path d="M${-hw + 0.1},${y1 - 1.3} L${-hw + 0.1},${y1 + 0.3}" stroke="${mix(gold(), M.paper, 0.6)}" stroke-width="0.2"/>`;
-  // the red bristles: a plump drop to a fine point
-  s += shape(st, `M${-hw + 0.05},${y1 + 0.5} C${-hw - 0.35},${y1 + 3} ${-0.25},${y1 + 5.2} 0,${y1 + 7.4} C0.25,${y1 + 5.2} ${hw + 0.35},${y1 + 3} ${hw - 0.05},${y1 + 0.5}Z`, redTip());
-  s += `<path d="M-0.18,${y1 + 0.9} Q-0.3,${y1 + 3.6} 0,${y1 + 6.8} M0.2,${y1 + 1} Q0.3,${y1 + 3.4} 0.05,${y1 + 5.6}" stroke="${redTipD()}" stroke-width="0.13" fill="none" opacity=".75"/>`;
-  s += `<path d="M${-hw + 0.3},${y1 + 0.7} Q${-hw + 0.1},${y1 + 2.4} -0.1,${y1 + 3.6}" stroke="${mix(redTip(), M.paper, 0.5)}" stroke-width="0.15" fill="none" opacity=".7"/>`;
+  // the bristles (X3 fix, 11 Dec 2026): cream base on the first 45 % of their length, crimson #d0303c tip on the last 55 % (red = the film's signal colour), one highlight
+  const bd = `M${-hw + 0.05},${y1 + 0.5} C${-hw - 0.35},${n(y1 + 0.5 + Lb * 0.36)} ${-0.25},${n(y1 + 0.5 + Lb * 0.7)} 0,${n(y1 + 0.5 + Lb)} C0.25,${n(y1 + 0.5 + Lb * 0.7)} ${hw + 0.35},${n(y1 + 0.5 + Lb * 0.36)} ${hw - 0.05},${y1 + 0.5}Z`;
+  const split = y1 + 0.5 + 0.45 * Lb, cid = PK.uid("bt"), tipC = mix("#d0303c", INK, 0.06 * Math.max(0, Math.min(1, PK.threat()))), tipD = mix("#d0303c", INK, 0.4);
+  s += `<path d="${bd}" fill="#f4ead8"/>`;
+  s += `<clipPath id="${cid}"><rect x="-2" y="${n(split)}" width="4" height="12"/></clipPath><path d="${bd}" fill="${tipC}" clip-path="url(#${cid})"/>`;
+  s += `<path d="M${-hw - 0.2},${n(split)} L${hw + 0.2},${n(split)}" stroke="${tipD}" stroke-width="0.12" opacity=".55" fill="none"/>`;
+  s += `<path d="M-0.18,${y1 + 0.9} Q-0.3,${n(y1 + Lb * 0.4)} -0.12,${n(y1 + Lb * 0.58)} M0.2,${y1 + 1} Q0.3,${n(y1 + Lb * 0.4)} 0.1,${n(y1 + Lb * 0.56)}" stroke="#d9cdb4" stroke-width="0.11" fill="none" opacity=".7"/>`;   // hair lines in the cream base
+  s += `<path d="M${-hw + 0.3},${n(split + 0.5)} Q${-hw + 0.25},${n(y1 + Lb * 0.75)} -0.12,${n(y1 + Lb * 0.85)}" stroke="${mix("#d0303c", M.paper, 0.55)}" stroke-width="0.16" fill="none" opacity=".85" stroke-linecap="round"/>`;   // the one highlight
+  s += `<path d="${bd}" fill="none" stroke="${INK}" stroke-width="${px(st, 1.7)}" stroke-linejoin="round" stroke-opacity=".85"/>`;
   return wrap(st, s);
 }
 
