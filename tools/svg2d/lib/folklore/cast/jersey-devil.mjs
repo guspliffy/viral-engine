@@ -1,23 +1,88 @@
-// The Jersey Devil (legend/jersey-devil DESIGN.md sections 1, 2, 4, 5; Fable 11 Dec 2026): a lean dark winged thing, 9.6 hh upright, with a long
+// The Jersey Devil (legend/jersey-devil DESIGN.md sections 1, 2, 4, 5; Fable, 11 Dec 2026): a lean dark winged thing, 9.6 hh upright, with a long
 // horse-skull head under hide, two banded goat horns, ember eyes, bat wings, goat legs on cloven hooves, a forked tail and short arms with THREE
-// claws + a thumb. One coded creature: a 3D skeleton (fixed bone lengths) drawn from any yaw, its own skin. Self-contained svg strings,
-// deterministic (hashes; no Math.random, no clock). USAGE HEADER: see the block above "MOVES" at the end of this comment.
+// claws + a thumb. One coded creature: a skeleton with fixed bone lengths drawn from any yaw, in its own skin. Self-contained svg strings,
+// deterministic (hashes; no Math.random, no clock). Slice builders use ONLY this header. Proof boards + sheets: cast/jersey-devil-proof.mjs.
 //
 //   import * as J from ".../folklore/cast/jersey-devil.mjs";
-//   const s = J.rearScream(t, { at, face: [x, y] });             // every move: (t seconds from the move's start, options) -> s
-//   const D = J.draw(s, at);                                      // at = { x, y, k, yaw?, s? }  -> { back, front, svg, layers, pts, box }
-//   svg += set + D.back + people + D.front;                       // people and set parts go BETWEEN D.back and D.front
+//   const s = J.rearScream(t, { at, face: [x, y] });             // every move: (t = seconds from the move's own start, options) -> state s
+//   const D = J.draw(s, at);                                      // at = { x, y, k, yaw?, s?, walk? } -> { back, mid, front, svg, layers, pts, ... }
+//   svg += set + D.back + D.mid + people + D.front;               // or D.svg for all three; set parts / people may go between any two
 //
-// UNITS: hh = one head height of the stock cast; k = px per hh. JD holds his sizes: poll 9.6 upright (horn tips 10.0), indoors he never stands
-//   upright (ceiling 8.8): J.stand = poll 7.9, rearScream = poll 8.4 with the horn tips on the beams (8.8). Shoulder 7.2, hip 4.9, stifle 3.8,
-//   hock 2.1, fetlock 0.5; thigh 1.2 / shin 1.9 / cannon 1.7; neck 1.6; head 1.9 x 0.75; upper arm 0.9 + forearm 0.9 + hand 0.75; wing 6.4 each.
-// ORIGIN: at = { x, y } = the FLOOR POINT UNDER HIS HIPS at the move's start (crouch / dropIn: the hearth floor point under his hips; curlInLap:
-//   the floor point he starts from, the lap point is an option), k, yaw (deg: 0 = faces the lens, +90 = faces screen right, -90 = left, 180 = back
-//   to the lens; 3/4 = +-35..55, back-3/4 = +-125..145; a move's own yaw is s.yaw, at.yaw overrides), s (uniform scale, 1 = full size; moves fill s.s).
-//   s.walk = hh he has travelled along his facing since the move began: draw adds it on screen (x += walk * k * sin(yaw)); a builder on a plan
-//   set moves `at` himself and passes at.walk = false.
-// LAYERS: D.back = far wing, tail, far leg, far arm, trunk, near leg, mane, neck, head, near arm; D.front = the near wing (front views: both
-//   wings sit in D.back). D.layers = { farWing, tail, farLeg, farArm, trunk, nearLeg, mane, neck, head, nearArm, nearWing } for any other split.
+// UNITS  hh = one head height of the stock cast, k = px per hh. JD = his sizes: poll 9.6 upright (horn tips 10.0); INDOORS he never stands upright
+//   (ceiling 8.8): J.stand / J.idle = hunched, poll 7.5; rearScream = poll 8.4, horn tips on the beams (8.8); crouch = horn tips 3.9 (hearth opening
+//   4.3 x 3.9: stage the crouch at a front-3/4 yaw, +-35..50, in profile he is 5.4 hh long). Trunk 2.4, neck 1.6, head 1.9 x 0.75, thigh 1.2 /
+//   shin 1.9 / cannon 1.7, arm 0.9 + 0.9 + hand 0.75, wing 6.4 each (folded hem about 4.5 above the floor when he stands), tail 4.5.
+//   PHONE SIZES: eye 0.2 hh wide = 26 px at k 130; scream teeth 0.065 hh = 8.5 px at k 130: a face that acts needs k >= 130. Hooves in the door gap k >= 180.
+// ORIGIN at = { x, y } = the FLOOR POINT UNDER HIS HIPS at the move's start, k, and optionally
+//   yaw (deg: 0 = faces the lens, +90 = faces screen right, -90 = left, 180 = back to the lens; 3/4 = +-35..55; a move's own yaw is s.yaw, at.yaw overrides),
+//   s (uniform scale; moves fill s.s), walk: false. s.walk = hh travelled along his facing since the move began: draw adds it on screen
+//   (x += walk * k * sin(yaw)); on a plan set move `at` yourself and pass at.walk = false. Moves that solve their own place return s.at: draw uses
+//   it when you pass no x / y (curlInLap, eyeOpen, windowPress, burst with o.bundle). J.atFor(s, at, "muzzle", [x, y]) -> the at that puts a named
+//   point on a screen point; J.pointAt(s, at, name) -> that point's px; J.toFig(at, yaw, [x, y]) -> figure coords of a screen point.
+// LAYERS (three-way split) side view: back = far wing + tail, mid = the whole body, front = near wing. Front view (|sin yaw| < 0.35): back = both
+//   wings + tail, mid = body, front = "". Back view: back = tail, mid = body, front = both wings. D.layers = { farWing, tail, farLeg, farArm, trunk,
+//   nearLeg, mane, neck, head, ears, nearArm, nearWing, all: { back, mid, front } } for any other split.
+// draw(s, at, o) OPTIONS  silent (false: true = draw without logging, for shadows / second copies), owner ("devil": the log name), id ("jd": clip-id
+//   prefix; give each copy in a frame its own), hide ([]: layer names left out; moves set s.hide themselves), keepOut ([{ x, y, r }] px discs the
+//   near wing is clipped out of: a face it must not cover), clip ([x, y, w, h] px or a path d: everything clipped to it, e.g. the hearth opening),
+//   st ({}: overrides s.st, see STATE).
+//   -> pts (px): hip, chest, shoulder, atlas, poll, brow, eye, eyeL, eyeR, headC, muzzle, nose, mouth, chin, jawRest (the underside that lies on a
+//   lap), hornTips, earTips, hoofL / hoofR, fetL/R, hockL/R, stifleL/R, handL / handR { wrist, elbow, tip, tips, thumb, short, dir }, wingL / wingR
+//   { root, elbow, wrist, tips, hem }, fork, forkTips, tailBase; plus k, yaw, near ("L" | "R"), view ("side" | "front" | "back"), origin.
+// STATE s = { t, pose, st, yaw, s, walk, stretch, at?, hide?, dur }. Change the face or light of any move with { ...s, st: { ...s.st, eye: "soft" } }:
+//   eye    "glare" (rest: heavy flat lid, outer corner up) | "soft" | "wet" | "half" | "shut" | { lid 0..1, tilt, c, dim, wet, look } | [a, b, u] blend
+//   mouth  "shut" | "scream" (jaw 40 deg, 14 teeth, dark throat) | "cry" (jaw 14, corners down) | { jaw, teeth, corner } | [a, b, u]
+//   ears   "rest" | "back" | "fwd" | "down" | "low" | [a, b, u]; earL / earR override one ear
+//   rim    "fire" (#f2a93b, to shot 21) | "cold" (#9fb0e6, from shot 22) | { col, side: 1 | -1 } | none      flecks: true = ember flecks in the mane
+//   sil    true | colour = flat silhouette; silEyes: true keeps the eyes; silMix 0..1 fades a silhouette over the lit figure
+//   drop 0..1 (ONE tear down the muzzle), press 0..1 (nose flat on glass), emberHem 0..1 (wing hems glow), eyeScale (1), breathT (s per breath,
+//   default 2.5), still: true (no every-frame life: only for a freeze), lag (mane lag, set by the moves).
+//   Every frame he LIVES by himself from s.t: breath, one ear flick, a wing-finger twitch, a fork twitch, the tail wave, the eye-centre flicker.
+// POSE (only to build a pose no move gives; J.POSES = upright, stand, rear, crouch, curled, lap; J.mixPose(a, b, u); J.blend(sA, sB, u) crossfades
+//   two states; J.aim(pose, [X, Y]) bends trunk + neck until the muzzle is ON a figure point): hip [X, Y] hh, lean, arch, neck, curl, pitch (deg),
+//   headYaw, roll, jaw, fold (true = legs may fold past the standing limits), hoofL / hoofR { at: [X, Y], ang, plant }, armL / armR { o: [out, along,
+//   fwd] | hh: [X, Y, Z] | wrist: [x, y] px | tip: [x, y] px (the claw tip ON that point), hand: "tuck" | "spread" | "tick", dir, holds, reach,
+//   touch: { id, at } }, wing / wingL / wingR { fan 0 folded .. 1 spread (overshoot to 1.08), lift, beat, flex: [4], size, turn, tilt }, tail { lift,
+//   curl, side, wave, to: [x, y] px (the fork goes there) }. Arms are FLAT (both bones full length on screen); legs solve from hip + hoof.
+//
+// MOVES  each J.move(t, { ...targets }) -> s; common options: yaw (or dir: 1 = faces screen right, -1 = left), rim, flecks, t0 (s added to s.t so the
+//   life hashes run on across moves: pass the shot's start). s.dur = the move's length in s; past it the move HOLDS its end (still alive).
+//   stand(t, { upright: false, fan: 0, headYaw: 0, eye, mouth, ears, pose })   a hold; upright: true = 9.6 (outdoors only)
+//   idle(t, { headYaw })              stand with a slow weight shift and head drift
+//   crouch(t, { top: 3.9, headYaw })  folded in the hearth, horn tips at `top` hh
+//   scream(t, { upright, fan: 1 })    a held scream: jaw 40, ears back, claws spread, head shake
+//   riseShadow(t, { swing: 50 })      shots 1 (72 f): ONLY for J.shadow: neck + head rise out of the bundle's shadow, the head swings down to Mother
+//   wingsOpenShadow(t, { swing })     shot 2 (40 f): goes on from riseShadow's end, both wings snap open broadside (fan 0 -> 1.06 -> 1 in 18 f)
+//   burst(t, { at, bundle: [x, y], face: [x, y], s0: 0.3, s1: 0.8, yaw })   shot 4 (60 f): out of the bundle. at = where his hooves land (also pass
+//                                     it to draw: use s.at), bundle = the bundle's middle px (he grows from there, scale 0.22 -> s1 by f 20), face =
+//                                     her face px: the thrust (f 24-27) stops the muzzle 0.6 hh short of it. Draw J.blanket("burst", ramp(t*30, 2, 14)).
+//   wheel(t, { yaw: -90 * dir (start), turn: 150, dist: 6, from: s, at, flue: [x, y] })   shot 5 (54 f): turns `turn` deg in 3 steps, runs `dist` hh
+//                                     (s.walk), crouches f 26-32, leaps f 32 (stretch 8 %); flue = the throat px the fork leaves through at f 52.
+//                                     from = burst's last state (the scale blends 0.8 -> 1 in 12 f). s.wEnd = dist.
+//   chimneyUp(t, { at, flue, yaw })   the same leap alone (28 f) from the hearth floor point `at`. Clip him to the opening with draw's `clip`.
+//   dropIn(t, { yaw, top })           shot 23 (30 f): lands in the hearth f 2-6 as a silhouette (silMix), cold rim from f 20. s.ash 0..1 = ash cloud.
+//   stepOut(t, { yaw, top })          shot 24 (60 f): ducks out, two hoof steps over the kerb, rises to poll 7.5. s.walk ends at 2.56 hh.
+//   rearScream(t, { at, face: [x, y], gap: 0.5, top: 8.4, yaw })   shot 25 (72 f): rears to `top`, wings open, f 22-25 the head comes DOWN on `face`
+//                                     (her forehead px; the muzzle stops `gap` hh short) screaming; holds with a head shake.
+//   cry(t, { same options })          shot 26 (60 f), from rearScream's hold: the jaw closes shaking, eyes "wet", ears down, wings 1 -> 0.6, ONE drop.
+//   curlInLap(t, { lap: [x, y], k, yaw, floorY, from: { s, at }, dist: 1.6, foot: [x, y], wingFar: 0.5, wingNear: 0.32 })   shot 28 (66 f): two
+//                                     steps, folds down, the underside of his jaw rests ON `lap` from f 48 (pts.jawRest), the fork stops 0.4 hh short
+//                                     of `foot`. Returns s.at: call J.draw(s, { k }) with no x / y. from = cry's last { s, at } so he starts there.
+//   eyeOpen(t, { same options, dur: 2.6, girl: [x, y] })   shot 29, on curlInLap's end: eye half -> shut -> opens 70 % at f 27, looks at the girl.
+//   windowPress(t, { at: { x, y, k } = the glass point under his nose, yaw: 35 * dir, taps: [s, ..], claw: [x, y], soften: s, blinkAt: s, glareAt: s })
+//                                     shots 12-14. Returns s.at, s.fog (svg: the breath, draw it OVER him, under the mullions), s.claw (px).
+// PIECES (not states)
+//   J.shadow(t, s, o) -> { svg, centre, scale, head, poll, wingTips }    his WALL SHADOW, shots 1-2: see the comment on the function (plan or screen)
+//   J.floorShadow(s, at, { fall: [0.45, 0.26], opacity: 0.45 }) -> { svg }   his flat shadow on the floor (the set clips it to its light bands)
+//   J.blanket(state, u, { at, k, rot, flip, t, id }) -> { svg, grips, hole, box }   "bundle" | "burst" | "floor" | "lap" | "head": see the function
+//   J.hoofKick(t, { at, k, rot, kick: 100 }) -> { svg, back, front, grips, hoof, out, dur }   shot 3: the bundle bulges twice, one hoof kicks out twice
+//   J.doorLean(t, { at: { x, y, k }, gap: 0.25, kickAt: s }) -> { back, shadows, svg, bow, jump, hooves, dur }   shots 19-20: hooves under the door
+//   J.flueScramble(t, { at, k, flareAt: s }) -> { svg, fork, ember, dur }   shot 11: only the tail in the flue
+//   J.smokeWisps(t, { at, k, n: 5 }) -> svg       J.handSvg / J.HANDS / J.life / J.solveLeg / J.ramp: internals, exported for the proof
+// CHECKS he logs through the stock limb logs (limbs.mjs) unless silent: arms + hands as `devil.L` / `devil.R` (creature: true), legs with kind
+//   "goatLeg" (knee = stifle, ankle = hock; legcheck reads only the stifle), the head as kind "hangHead": rot = the skull's own axis (atlas ->
+//   muzzle), so facecheck / handcheck see the real skull; headcheck's HEAD_TILT therefore always fires on him (a horse head hangs ACROSS its
+//   neck): write it as "intended: horse skull hangs from the atlas". The fall, the leap and the burst growth pop by design (ARM/LEG/NECK_POP).
 import { logArm, logLeg, logHand, logHead } from "../../limbs.mjs";
 
 export const JD = { H: 9.6, horn: 10.0, indoor: 8.4, shoulder: 7.2, hip: 4.9, trunk: 2.38, thigh: 1.2, shin: 1.9, cannon: 1.7, fet: 0.5, neck: 1.6, head: 1.9, headD: 0.75,
@@ -307,7 +372,13 @@ export function draw(s = {}, at0 = {}, o = {}) {
       let d0 = sp.dir != null ? sp.dir * D2R : Math.atan2(sp.tip[1] - s2[1], sp.tip[0] - s2[0]);
       for (let i = 0; i < 8; i++) { const H0 = handSvg([0, 0], d0, k, hp, curlSide(d0), "#000", null, handSc), tp = name === "tick" ? H0.tips[0] : H0.tip; Kk = ik([sp.tip[0] - tp[0], sp.tip[1] - tp[1]]); if (sp.dir != null || i === 7) break; const fa = Math.atan2(Kk.w[1] - Kk.el[1], Kk.w[0] - Kk.el[0]); d0 += 0.6 * Math.atan2(Math.sin(fa - d0), Math.cos(fa - d0)); }
       dirT = d0;
-    } else Kk = ik(sp.wrist ?? (sp.hh ? P2(sp.hh) : (() => { const q = sp.o ?? [0.04, -0.5, 0.52]; return P2([sock[0] - T.nd[0] * q[2] + T.a[0] * q[1], sock[1] - T.nd[1] * q[2] + T.a[1] * q[1], sock[2] + sg * q[0]]); })()));
+    } else if (sp.wrist || sp.hh) Kk = ik(sp.wrist ?? P2(sp.hh));
+    else {   // the pose's own offset from the shoulder; facing or leaving the lens a hanging arm hangs long (elbow near the body, never akimbo)
+      const q = sp.o ?? [0.04, -0.5, 0.52], w0 = P2([sock[0] - T.nd[0] * q[2] + T.a[0] * q[1], sock[1] - T.nd[1] * q[2] + T.a[1] * q[1], sock[2] + sg * q[0]]);
+      const hang = ramp(1 - Math.abs(sy), 0.35, 0.75) * ramp((w0[1] - s2[1]) / k, 0, 0.3), dm = 1.72 * LU, dx = w0[0] - s2[0];
+      if (hang > 0 && Math.hypot(dx, w0[1] - s2[1]) < dm) w0[1] = lerp(w0[1], s2[1] + Math.sqrt(Math.max(dm * dm - dx * dx, 0)), hang);
+      Kk = ik(w0);
+    }
     const el2 = Kk.el, w2 = Kk.w, short = Kk.short, fdA = Math.atan2(w2[1] - el2[1], w2[0] - el2[0]), fd = [Math.cos(fdA), Math.sin(fdA)];
     // the hand points along the forearm; `tuck` lets it hang (never more than 42 deg off the forearm)
     let dir = dirT ?? (sp.dir != null ? sp.dir * D2R : name === "tuck" ? Math.atan2(fd[1] * 0.5 + 0.8, fd[0] * 0.5) : fdA), dd = Math.atan2(Math.sin(dir - fdA), Math.cos(dir - fdA));
@@ -507,7 +578,7 @@ const DEF = { hip: [0, 4.9], lean: 15, arch: 0, neck: 8, curl: 42, pitch: 55, he
 export const POSES = {
   upright: { hip: [0, 4.9], lean: 8, arch: 0, neck: -12, curl: 30, pitch: 50, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                   // poll 9.6 (never indoors)
   stand: { hip: [0, 4.1], lean: 38, arch: 14, neck: 38, curl: 32, pitch: 56, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                     // hunched, poll 7.5
-  rear: { hip: [-0.3, 4.7], lean: 30, arch: -8, neck: 38, curl: 30, pitch: 30, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                   // poll 8.4, horn tips on the beams
+  rear: { hip: [-0.3, 4.6], lean: 30, arch: -8, neck: 38, curl: 30, pitch: 30, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                   // poll 8.4, horn tips on the beams
   crouch: { fold: true, hip: [0, 1.22], lean: 60, arch: 34, neck: 77, curl: -22, pitch: 26, hoofL: { at: [1.2, 0] }, hoofR: { at: [1.5, 0] }, wing: { fan: 0.08, lift: 16 }, tail: { lift: 30, curl: 0.8 } },   // horn tips 3.9
   curled: { fold: true, hip: [-1.1, 1.35], lean: 76, arch: 50, neck: 100, curl: 55, pitch: 125, hoofL: { at: [-0.1, 0] }, hoofR: { at: [0.3, 0] } },                   // in the bundle
   lap: { fold: true, hip: [0, 1.2], lean: 62, arch: 26, neck: 97, curl: 8, pitch: 14, hoofL: { at: [1.15, 0] }, hoofR: { at: [1.45, 0] }, tail: { lift: 40, curl: 0.9 } },   // head on a lap 1.6 hh up

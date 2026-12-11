@@ -99,8 +99,8 @@ export const SHEETS = {
   lineup: () => {
     resetIds(); const k = 100, fl = 1040; let g = `<rect width="1200" height="1100" fill="${ROOM}"/><rect y="${fl}" width="1200" height="60" fill="${GROUND}"/>`;
     for (const [hh, lab] of [[9.6, "9.6 upright"], [8.8, "ceiling 8.8"], [8.4, "8.4 indoors (rear)"], [7.5, "7.5 stand"], [6.4, "woman 6.4"]]) g += `<path d="M0,${fl - hh * k}H1200" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>` + txt(lab, 8, fl - hh * k - 6, 18);
-    g += J.draw(J.stand(0.5, { upright: true, yaw: 55 }), { x: 250, y: fl, k }, { silent: true, id: "l0" }).svg + J.draw(J.rearScream(F(18), { yaw: 90 }), { x: 560, y: fl, k }, { silent: true, id: "l1", hide: ["farWing", "nearWing"] }).svg + J.draw(J.stand(0.5, { yaw: -60 }), { x: 1090, y: fl, k }, { silent: true, id: "l2" }).svg;
-    try { g += drawLayered(woman(), { }, { x: 760, y: fl, k, yaw: 20, on: "floor" }) + drawLayered(girl(), { }, { x: 905, y: fl, k, yaw: -20, on: "floor" }); } catch (e) { g += txt("stock people failed: " + e.message, 600, 300, 20); }
+    g += J.draw(J.stand(0.5, { upright: true, yaw: 55 }), { x: 230, y: fl, k }, { silent: true, id: "l0" }).svg + J.draw(J.rearScream(F(18), { yaw: 90 }), { x: 540, y: fl, k }, { silent: true, id: "l1", hide: ["farWing", "nearWing"] }).svg;
+    try { g += drawLayered(woman(), { }, { x: 955, y: fl, k, yaw: 20, on: "floor" }) + drawLayered(girl(), { }, { x: 1100, y: fl, k, yaw: -20, on: "floor" }); } catch (e) { g += txt("stock people failed: " + e.message, 600, 300, 20); }
     return [1200, 1100, g];
   },
   faces: () => {   // phone size: k 130 (eye 26 px wide, scream teeth 8.5 px)
