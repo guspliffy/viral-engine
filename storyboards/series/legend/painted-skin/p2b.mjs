@@ -53,24 +53,27 @@ const solveP = (person, pose, at) => { const sv = LOGS.map((g) => globalThis[g])
 // a flat heart, origin = the point the claw holds (bottom tip), size s px wide; never an organ (no vessels, no colour)
 const heartSil = (x, y, s) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(1)})" d="M0,0 C-0.62,-0.38 -0.58,-0.92 -0.25,-0.97 C-0.1,-0.99 0,-0.88 0,-0.78 C0,-0.88 0.1,-0.99 0.25,-0.97 C0.58,-0.92 0.62,-0.38 0,0Z"/>`;
 const bump = (t, p, w = 0.1) => Math.max(0, 1 - Math.abs(t - p) / w);
+// F-p2b (D 20 + S26, key-I8): the camera stands 110 cm from the paper (C y -100, h 125, aimed at the paper centre) so the paper fills the frame and her shadow is ~60 % of its height; the heart rises over the whole shot and beats lub-dub (x1.18) every 24 f
+const CAM20 = { C: [-400, -100, 125], P: [-400, -210, 105] };
+const beat = (t, t0) => { const ph = ((t - t0) % 0.8 + 0.8) % 0.8; return Math.max(bump(ph, 0.06, 0.09), bump(ph, 0.26, 0.09)); };   // two pulses per 24 f
 function draw20(t, x) {
   const th = mood(20), u = t - x.t0, dur = x.t1 - x.t0;
-  const v = PW.view("s3-screen", { F: lerp(1300, 1360, ease(u / dur)) });
-  const FOOT = 0, X0 = 600, KS = 84;   // DEVIATION: at the spec k 111 the paper (4.3 hh tall) cuts her head and the raised claw; feet on the floor line (h 0, hidden under the paper foot) and k 84 fit head + claw + heart
+  const v = aimView("s3-screen", CAM20, lerp(1300, 1360, ease(u / dur)));
+  const FOOT = 0, X0 = 330;   // feet on the floor line (h 0, hidden under the bed shape); the figure is scaled to the paper (kS = 22 px per cm of paper scale) so head + claw + heart fit the paper
   const screenShadow = (ctx) => {
-    const kS = KS, foot = ctx.proj(-400, FOOT)[1];
+    const kS = 22 * ctx.k, foot = ctx.proj(-400, FOOT)[1];
     const s = PS.stand(her, u, { yaw: 90, hunch: 1 }), base = { pose: { ...s.pose, head: { ...(s.pose.head ?? {}), nod: -10 } }, Y: s.yaw, x: 0 };
     const at0 = { x: X0, y: foot, k: kS, yaw: 90 };
     const head0 = PS.headXY(her, base.pose, at0, s.st); if (process.env.DBG) console.error("head0", head0, "foot", foot, "kS", kS);
-    const chest = ctx.proj(-362, 66), up = [chest[0] + 0.5 * kS, head0[1] - 0.6 * kS];
-    const q = ease((t - 44.28) / 0.47);
-    const target = () => { const px = lerp(chest[0], up[0], q), py = lerp(chest[1], up[1], q); return [(px - X0) / kS, (foot - py) / kS]; };
+    const chest = ctx.proj(-362, 66), up = [X0 + 1.3 * kS, head0[1] + 0.7 * kS];
+    const q = ease((t - 44.28) / 0.47), q2 = ease((t - 44.75) / (x.t1 - 44.75));   // down + up 44.28-44.75, then on up to the shot's end
+    const target = () => { const px = lerp(chest[0], up[0], q) + 0.2 * kS * q2, py = lerp(chest[1], up[1], q) - 0.5 * kS * q2; return [(px - X0) / kS, (foot - py) / kS]; };
     const st1 = reachTo(Ah, base, "R", target, { t, t0: 43.95, ramp: 0.15, step: false });
     const at = { x: X0 + st1.x * kS, y: foot, k: kS, yaw: st1.Y };
     const body = PS.shadow(her, st1.pose, at, s.st, { col: PK.E.shadowPaper, op: 1, silent: true });
     const grip = PS.last.hands.R.grip;
     let heart = "";
-    if (t >= 44.28) { const pulse = [44.75, 45.05, 45.55, 45.85].reduce((a, p) => a + bump(t, p), 0); heart = heartSil(grip[0], grip[1] + 0.08 * kS, 0.85 * kS * (1 + 0.18 * Math.min(1, pulse))); }
+    if (t >= 44.28) heart = heartSil(grip[0], grip[1] + 0.08 * kS, 0.85 * kS * (1 + 0.18 * (t >= 44.75 ? beat(t, 44.75) : 0)));
     // the bed: the mattress edge across the paper and Wang's low hump under it (no limbs)
     const P = (u2, h) => ctx.proj(u2, h), pts = [[-520, 0], [-520, 55], [-500, 56], [-470, 66], [-430, 74], [-390, 76], [-350, 70], [-325, 58], [-300, 56], [-290, 55], [-290, 0]];
     const bed = `<path d="M${pts.map(([a, h]) => P(a, h).map((n) => n.toFixed(1)).join(",")).join("L")}Z"/>`;
@@ -81,12 +84,19 @@ function draw20(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 21
+const CAM21 = { C: [-548, 15, 185], P: [-300, 0, 50] };
+// a named view with the camera moved to C and re-aimed at P (same aim formula as legend-pskin-world look())
+function aimView(name, { C, P }, F) {
+  const v0 = PW.view(name, { F }), d = [P[0] - C[0], P[1] - C[1], P[2] - C[2]], h = Math.hypot(d[0], d[1]);
+  return { ...v0, C, yaw: (Math.atan2(d[1], d[0]) * 180) / Math.PI, pitch: (-Math.atan2(d[2], h) * 180) / Math.PI };
+}
 function draw21(t, x) {
   const th = mood(21), u = t - x.t0, dur = x.t1 - x.t0, k0 = 172;
-  const v = PW.view("s3-door-out", { F: lerp(940, 980, ease(u / dur)) }), cam = PW.camera(v);
+  // F-p2b (S12): the camera is lifted over the headboard (C h 150 -> 185, aim lowered to the bed) so Wang's head on the pillow shows above the foreground rail; same x, F as the spec
+  const F21 = lerp(940, 980, ease(u / dur)), v = aimView("s3-door-out", CAM21, F21), cam = PW.camera(v), cam0 = PW.camera(PW.view("s3-door-out", { F: F21 }));
   const lampLv = PW.lampLevel(lerp(0.3, 1, ease((t - 46.30) / 0.20)), t);
   // Chen sits on the bed edge as 11: held sit, yaw 150, head target = her s3ChenHead anchor (calc 226, 917 at F 940)
-  const hq = cam.project(PW.ANCHORS.s3ChenHead), k = k0 * (hq.s / cam.project(PW.ANCHORS.s3ChenHead).s) * (v.F / 940);
+  const hq = cam.project(PW.ANCHORS.s3ChenHead), k = k0 * (hq.s / cam0.project(PW.ANCHORS.s3ChenHead).s) * (F21 / 940);
   const s0 = play(2.0 + u, Ac3.sit(60)), hang = { pose: s0.pose, Y: 150, x: 0 };
   const lampP = cam.project([-330, -105, 88]);
   const foot0 = cam.project([-420, -35, 55]);
@@ -102,14 +112,13 @@ function draw21(t, x) {
   const chenSvg = drawLayered(chen, pose, at);
   x.face(hq.x, hq.y, 0.5 * k);
   const chenLight = bodyLight(chen, pose, at, { from: [lampP.x, lampP.y], col: PK.E.lamp, a: 0.3 });
-  // Wang: head on the pillow, eyes open, no blink, the quilt to the chin (spec numbers 785, 1539, k 209 at F 940)
-  const wq = cam.project(PW.ANCHORS.s3WangFace), wk = 209 * (v.F / 940);
-  const wangSvg = headInBed(u, { person: wang, rise: 99, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, lampLv * (1 - 0.7 * PK.dawnAmt())) }, body: true });   // L1: the sleeper along the staged roll (dir -1)
+  // Wang LIES IN the bed (as shot 15): head on the pillow at the headboard, body under the quilt along the bed to the feet end (cm anchors, same bed spot), eyes open, no blink
+  const wq = cam.project([-468, 40, 70]), wk = 24 * wq.s, wf = cam.project([-318, 40, 52]);
+  const wangSvg = headInBed(u, { person: wang, rise: 99, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, lampLv * (1 - 0.7 * PK.dawnAmt())) }, body: { to: [wf.x, wf.y], kTo: 24 * wf.s } });
   x.face(wq.x, wq.y, 0.5 * wk);
   const S = PB.bedroom(v, t, { lamp: lampLv, lampFallen: 0, door: 1, faces: faceBoxes(), quiltFront: true });
   void th; void w;
-  // DEVIATION: the bed's headboard (set front, camera behind it at x -545) hides Wang's face at the spec's calc point (796, 1564): his head is drawn over the front layer so the open eyes read
-  return finish(S.back + chenSvg + chenLight + S.mid + S.front + wangSvg + S.light, t);
+  return finish(S.back + S.mid + chenSvg + chenLight + S.front + wangSvg + S.light, t);   // Chen sits on the quilt layer; Wang rests ON the bolster (drawn over it) and clear of the headboard rail
 }
 
 // ------------------------------------------------------------------------------------------------ shot 22
