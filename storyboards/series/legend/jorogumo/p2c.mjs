@@ -114,7 +114,7 @@ function up(t, x, o = {}) {
   const lampLvl = o.lamp ?? 0.35;
   const S = JH.joroHome("H-UP", t, homeO({ pendant: lampLvl, threat: o.th ?? 0.6, futons: 0 }));
   const K = 100, face = [540, 675];
-  const C = JL.joroCeiling(t, { faceAt: face, k: K, twangAt: TWANG, cordX: S.at?.pendant?.x ?? 540, face: "black", edge: "in", owner: "joro" });
+  const C = JL.joroCeiling(t, { faceAt: face, k: K, twangAt: TWANG, face: "black", edge: "in", owner: "joro" });
   // the girl: head front, nod -18, eyes up; face centre (540, 1800) at k 240
   const kg = 240, pose = { yaw: 0, head: { nod: -18 }, expr: o.expr ?? { state: "fear", up: 1 } };
   const at0 = { x: 540, y: 1800 + 4 * kg, k: kg, yaw: 0, on: "floor" };
