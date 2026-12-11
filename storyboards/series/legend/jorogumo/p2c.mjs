@@ -58,9 +58,9 @@ function futonPeople(view, t, x, opt) {
   const hk = head([7600, 4880, opt.headH ?? 58]), hg = head([7730, 4880, opt.headH ?? 58]);
   const wallP = at.wallSit, kd = wallP.k;
   const mat = wallP.y, wallX = wallP.x - 0.35 * kd - 0.9 * kd + 60;   // the W wall behind his back
-  const sd = futonLie(AD, tt, { k: kd, pillow: [wallX + 0.9 * kd, mat - 0.85 * kd], mat, dir: 1, view: "side", quilt: "indigo", wall: wallX, sitUp: 0.5, wallSit: 1.5, axe: true, doze: 3.5, eyes: "shut" });
-  const sg = futonLie(AN, t, { k: hg.k, pillow: [hg.x, hg.y], dir: 1, view: "above", quilt: "rust", eyes: "shut" });
-  const sk = futonLie(AG, t, { k: hk.k, pillow: [hk.x, hk.y], dir: 1, view: "above", quilt: "girl", ...opt.girl });
+  const sd = futonLie(AD, tt, { k: kd, pillow: [wallX + 0.9 * kd, mat - 0.85 * kd], mat, dir: 1, view: "side", quilt: "indigo", wall: wallX, sitUp: 0.5, wallSit: 1.5, axe: true, doze: 6.1, dozeDur: 1.1, dozeDeg: 20, eyes: "shut" });
+  const sg = futonLie(AN, t, { k: hg.k, pillow: [hg.x, hg.y], dir: 1, view: "above34", quilt: "rust", eyes: "shut" });
+  const sk = futonLie(AG, t, { k: hk.k, pillow: [hk.x, hk.y], dir: 1, view: "above34", quilt: "girl", ...opt.girl });
   return { sd, sg, sk, hk, hg, kd };
 }
 
@@ -94,7 +94,7 @@ function draw27(t, x) {
   const cam = KW.camera(view), q = cam.project(FACE27), k = 149 * sc;
   const tk = x.talk("L16", t), opened = u >= 0.10;
   const sw = 3 * Math.sin(Math.PI * clamp((u - 1.3) / 0.3));   // a swallow after "Papa" (nod 3 deg)
-  const sk = futonLie(AG, t, { k, pillow: [q.x, q.y], dir: 1, view: "above", quilt: "girl", eyes: opened ? "open" : "shut", ...(opened ? { expr: { state: "fear", up: 1, ...(tk > 0.03 ? { talk: tk } : {}) } } : {}) });
+  const sk = futonLie(AG, t, { k, pillow: [q.x, q.y], dir: 1, view: "above34", quilt: "girl", eyes: opened ? "open" : "shut", ...(opened ? { expr: { state: "fear", up: 1, ...(tk > 0.03 ? { talk: tk } : {}) } } : {}) });
   sk.pose.head = { ...(sk.pose.head ?? {}), nod: (sk.pose.head?.nod ?? 0) + sw };
   let svg = S.back + S.paper;
   svg += drawFuton(girl, sk);
@@ -115,8 +115,8 @@ function up(t, x, o = {}) {
   const S = JH.joroHome("H-UP", t, homeO({ pendant: lampLvl, threat: o.th ?? 0.6, futons: 0 }));
   const K = 100, face = [540, 675];
   const C = JL.joroCeiling(t, { faceAt: face, k: K, twangAt: TWANG, face: "black", edge: "in", owner: "joro" });
-  // the girl: head front, nod -18, eyes up; face centre (540, 1800) at k 240
-  const kg = 240, pose = { yaw: 0, head: { nod: -18 }, expr: o.expr ?? { state: "fear", up: 1 } };
+  // the girl: head front, nod -12, eyes up; face centre (540, 1800) at k 240
+  const kg = 240, pose = { yaw: 0, head: { nod: -12 }, expr: o.expr ?? { state: "fear", up: 1 } };
   const at0 = { x: 540, y: 1800 + 4 * kg, k: kg, yaw: 0, on: "floor" };
   const h0 = probe(() => drawStock(girl, pose, at0)).find((h) => h.owner === "girl")?.head;
   const at = h0 ? { ...at0, x: at0.x + 540 - h0[0], y: at0.y + 1800 - h0[1] } : at0;
