@@ -143,10 +143,10 @@ function tcTable() {
 }
 const walkAt = (t) => { const T = tcTable(), f = clamp((t - 83.30) * 120, 0, T.length - 1.001), i = Math.floor(f), w = f - i; return { tc: lerp(T[i][1], T[i + 1][1], w), y: lerp(T[i][2], T[i + 1][2], w) }; };
 
-// Chen FOLLOWS him (F-fix S32, 11 Dec): the same depth walk (yaw 180) on the lane x +50 cm, from [50, 235] at the cut to the top step [50, 22] by 85.05 (the cadence is warped by one factor so the root z advance
+// Chen FOLLOWS him (F-fix S32, 11 Dec): the same depth walk (yaw 180) on the lane x +50 cm, from [50, 172] at the cut to the top step [50, 30] by 85.05 (the cadence is warped by one factor so the root z advance
 // matches, planted feet by construction), she halts there at the doorway (feet where the last step left them) while the dark has closed over him at 85.10: she is at the door when it is empty. The silk of S39 is in her R hand (carry).
 const CWD = Ac.walk(10), CROOTZ = (tc) => (play(0.7 + tc, CWD).pose.root?.[2] ?? 0), CC = carry(Ac, [CWD], "R", PP.holdSpec("silk", 1, { drape: 0.3 }));
-const CX = 50, CY0 = 235, CY1 = 22, CT0 = 83.30, CT1 = 85.05, CTC0 = 0.6, CSLOW = 84.75;
+const CX = 50, CY0 = 172, CY1 = 30, CT0 = 83.30, CT1 = 85.05, CTC0 = 0.6, CSLOW = 84.75;
 let CTT = null;     // [t, tc] every 1/120 s: constant cadence a, easing to a stop 84.75 -> 85.05
 function chenTable() {
   if (CTT) return CTT;
@@ -192,7 +192,7 @@ function coverDark(cam, y) {
 // ================================================================================================ shot 39
 function draw39(t, x) {
   const th = mood(39), u = t - x.t0, dur = x.t1 - x.t0, L = light(x);
-  const v = PW.view("s3-bed-med", { cx: 565, F: lerp(1400, 1456, ease(u / dur)) }), cam = PW.camera(v);
+  const v = PW.view("s3-bed-med", { cx: 610, F: lerp(1400, 1456, ease(u / dur)) }), cam = PW.camera(v);
   const lamp = PW.lampLevel(L.level("lamp", t), t);
   // Wang: head in bed at s3WangFace, eyes open, no blink, no rise
   const wf = PW.anchor(v, "s3WangFace"), wk = HH * wf.s;
