@@ -69,9 +69,9 @@ export const PLAN = {
   TABLE: { x0: 105, x1: 165, y0: -451, y1: -411, h: 72 }, CANDLE: [122, -432, 73], FLAME: [122, -432, 84],
   HAMMOCKS: {
     gran: { hookW: [-290, -390, 165], hookE: [-15, -390, 165], low: 50, head: [-35, -390], dir: -1, len: 166 },   // head at the inner (E) end, body runs W; 6.5 hh
-    girl: { hookW: [20, -360, 160], hookE: [290, -360, 160], low: 50, head: [45, -360], dir: 1, len: 127.5 },      // head at the inner (W) end, body runs E; 5 hh
+    girl: { hookW: [95, -360, 160], hookE: [290, -360, 160], low: 50, head: [120, -360], dir: 1, len: 127.5 },     // head at the inner (W) end, body runs E; 5 hh.  R1 (11 Dec): inner hook x 20 -> 95, out of the entry bay's sight line in every room view (it crossed the bay at x -15..80)
     posts: [],                                                                                                      // FABLE-CHECK 8: no post in the room; the inner ends hang on 2 cm ropes from the tie beam (TIEBEAM)
-    ropes: [[[-15, -390, 165], [-15, -375, 180]], [[20, -360, 160], [20, -375, 180]]], ropeD: 2,                    // [hook on the cloth end, point on the beam]
+    ropes: [[[-15, -390, 165], [-15, -375, 180]], [[95, -360, 160], [95, -375, 180]]], ropeD: 2,                    // [hook on the cloth end, point on the beam]
   },
   TIEBEAM: { y: -375, h: 180, d: 10, x0: -300, x1: 300 },   // E-W beam between the side walls, centre h 180, passes behind the sight line to the entry bay (it projects above the gap from every room view)
   TINAJA: [-250, -40], SAINT: [300, -400, 150], HAT: [-300, -150, 140], CUATRO: [-300, -110, 112],   // HAT / CUATRO: positions assumed (DESIGN-SETS 1 gives only "W wall")
@@ -175,7 +175,7 @@ export const ANCHORS = {
   saint: PLAN.SAINT, aji: PLAN.AJI, bar: [0, 0, PLAN.DOOR.barH], crackTop: [PLAN.CRACK.x, 0, PLAN.CRACK.h1], crackMid: [PLAN.CRACK.x, 0, (PLAN.CRACK.h0 + PLAN.CRACK.h1) / 2], crackBot: [PLAN.CRACK.x, 0, PLAN.CRACK.h0],
   bayL: [PLAN.ENTRY.x0, PLAN.BACKWALL.yIn, 171], bayC: [(PLAN.ENTRY.x0 + PLAN.ENTRY.x1) / 2, PLAN.BACKWALL.yIn, 171], bayR: [PLAN.ENTRY.x1, PLAN.BACKWALL.yIn, 171],
   granFace: [HG.head[0], HG.head[1], hv("gran", HG.head[0])], granShoulder: [HG.head[0] + 15 * HG.dir, HG.head[1] - 22, hv("gran", HG.head[0] + 15 * HG.dir, 8)],
-  girlFace2: [HL.head[0], HL.head[1], hv("girl", HL.head[0])], girlShoulder: [HL.head[0] + 15 * HL.dir, HL.head[1], hv("girl", HL.head[0] + 15 * HL.dir, 8)],
+  girlFace2: [45, -360, 121.5], girlShoulder: [60, -360, 96.3],   // R1 (11 Dec): frozen at the values of the old hook (x 20): H-FACE's focus and the slices read them; the girl's face in H-FACE is not in the hammock
   handMeet: [8, -338, 100],
   figFeet: [300, 1150, 0], figTop: [300, 1150, 326], eaveEdge: [52, 240, 190],   // C-CRACK: the figure seen through the crack (far on the plain), the eave edge
 };
