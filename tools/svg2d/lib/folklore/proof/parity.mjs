@@ -8,7 +8,8 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 const ROOT = new URL("../../../../../", import.meta.url).pathname, BASE = new URL("./parity-baseline.json", import.meta.url).pathname;
 const VIDEOS = { kishi: "storyboards/series/legend/kishi/board.mjs", rawhead: "storyboards/series/legend/rawhead/board.mjs",
-  "hand-of-glory": "storyboards/series/legend/hand-of-glory/board.mjs", kuchisake: "storyboards/series/legend/kuchisake/board.mjs" };
+  "hand-of-glory": "storyboards/series/legend/hand-of-glory/board.mjs", kuchisake: "storyboards/series/legend/kuchisake/board.mjs",
+  "painted-skin": "storyboards/series/legend/painted-skin/board.mjs" };   // added by the stock give-back 11 Dec 2026 (baseline = main 10a1434, the delivered render)
 const args = process.argv.slice(2), save = args.includes("--save"), pick = args.filter((a) => !a.startsWith("--"));
 process.chdir(ROOT);
 const base = existsSync(BASE) ? JSON.parse(readFileSync(BASE, "utf8")) : {};
