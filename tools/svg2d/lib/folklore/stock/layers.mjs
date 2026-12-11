@@ -11,6 +11,8 @@
 //   nightshirtClosed  child garment nightshirt: the skirt repainted closed (no flap lines), 3 fold lines in topS, trim in c.accent (6 px) at neck,
 //                     cuffs and hem, a 0.33 hh neck slit (front views); arms masked so nothing crosses a sleeve.
 //   toes              any bare-footed person (shoe = skin): 4 toe ticks 0.05 hh + a heel curve in skinS, only at k >= 150.
+//   strawHat          any (El Silbon girl, 11 Dec): wide straw hat; pose.hat / person.hat "on" (brim 0.10 above the brows) | "back" (disc on her back, crown out,
+//                     string a V on the chest; behind the body in front / 3/4) | "off"; keys straw, strawS, string; draws from k 12.
 //   wool              elder garment robe: the shawl knitted (5 rows of leaf-V stitches 0.10 hh, a lit and a shade patch, fringe of 14 strokes).
 // headInBed(t, st): the person's head rolled 75 deg on a pillow, the quilt collar rising from the chin to the nose line in fear.
 //   st: person (required), x, y = head centre px, k (150), dir +1 | -1 (chin to screen left / right), door +1 | -1 (turns toward screen down / up),
@@ -344,17 +346,77 @@ function napeUnder(person, G, c) {
   const B = bodyFrame(R, k, person.fig.P), a = F.p(-0.2, 0.3), b = F.p(0.2, 0.3), q = [B.at(0.12, -0.21), B.at(0.12, 0.21)];
   return `<path d="${pathD([a, b, q[1], q[0]])}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(Math.max(1, 0.02 * k))}" stroke-linejoin="round"/>`;
 }
+// ------------------------------------------------------------------------------------------------ straw hat (El Silbon, 11 Dec 2026, DESIGN 2)
+// strawHat: any person (child / elder tuned on the child). Straw #d8b565 / #b08c45 (keys straw, strawS), string #7c5e2f (key string). Crown 0.38, brim 0.22 deep,
+// 1.35 x head width. Mode = pose.hat ?? person.hat ?? "on": "on" = brim edge 0.10 above the brows (never over the eyes), chin string along the head outline;
+// "back" = a flat disc between the shoulder blades, crown out (behind the body in front / 3/4 views, over it from behind; a trapezoid in profile), the string a V
+// on the chest; "off" = nothing. Draws from k 12 (plain shapes below k 40).
+const STRAW = { straw: "#d8b565", strawS: "#b08c45", string: "#7c5e2f" };
+const stw = (c, key) => c[key] ?? STRAW[key];
+const hatMode = (person, G) => { const m = G.pose?.hat ?? person.hat ?? "on"; return m === "on" || m === "back" ? m : "off"; };
+function strawOn(person, G, c) {
+  const { k } = G, F = headOf(person, G), hw = person.def.heads[person.id.head].w / 2, R = 1.35 * hw, dw = 0.78 * hw, H = 0.38, ryo = 0.11, ryb = 0.04, c0 = -0.51;   // front edge c0 + ryo = -0.40 = 0.10 above the brows (-0.29)
+  const col = stw(c, "straw"), colS = stw(c, "strawS"), lw = Math.max(1, 0.02 * k), edge = [], dome = [], band = [];
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * 2 * Math.PI, x = R * Math.cos(a); edge.push([x, c0 + ryo * Math.sin(a) + 0.035 * (x / R) ** 2]); }
+  for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI; dome.push([dw * Math.cos(a), c0 - H * Math.pow(Math.sin(a), 0.75)]); }
+  for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; dome.push([dw * Math.cos(b), c0 + ryb * Math.sin(b)]); }
+  for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; band.push([dw * Math.cos(b), c0 + ryb * Math.sin(b) - 0.1]); }
+  for (let i = 12; i >= 0; i--) { const b = Math.PI - (i / 12) * Math.PI; band.push([dw * Math.cos(b), c0 + ryb * Math.sin(b)]); }
+  const es = toScreen(F, edge), ds = toScreen(F, dome), bs = toScreen(F, band);
+  let s = "";
+  if (!F.back && k >= 40) {   // chin string 0.012 along the head outline (ear height to under the chin), outside the face
+    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
+    s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, stw(c, "string"), w, { smooth: true });
+  }
+  s += shape(smoothD(es, true, 0.4), es, col, null, k, { band: 0 });
+  if (k >= 40) for (const m of [0.72, 0.88]) {   // 2 weave rings on the brim (the front half)
+    const ring = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI, x = R * m * Math.cos(a); ring.push([x, c0 + ryo * m * Math.sin(a) + 0.035 * (x / R) ** 2]); }
+    s += line(toScreen(F, ring), colS, Math.max(1, 0.012 * k), { smooth: true });
+  }
+  s += shape(smoothD(ds, true, 0.3), ds, col, null, k, { band: 0 });
+  s += `<path d="${smoothD(bs, true, 0.3)}" fill="${colS}"/>`;
+  if (k >= 40) s += line(toScreen(F, [[-dw * 0.8, c0 - 0.1 - H * 0.25], [-dw * 0.5, c0 - H * 0.72], [-dw * 0.1, c0 - H * 0.9]]), mix(col, "#ffffff", 0.45), Math.max(1.5, 0.03 * k), { smooth: true });
+  return s;
+}
+// hat on the back: disc radius 0.55 at 0.62 below the neck, crown base 0.78 head wide, top 0.26 at 0.38 out (Z toward the back, as the randoseru's)
+function strawDisc(person, G, c) {
+  const { R, k } = G, B = bodyFrame(R, k, person.fig.P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), hw = person.def.heads[person.id.head].w / 2;
+  const Rb = 0.55, d0 = 0.62, Z0 = 0.22, dw = 0.78 * hw, H = 0.38, col = stw(c, "straw"), colS = stw(c, "strawS"), N = 28;
+  const at = (X, d, Z) => B.at(d, X * cY - Z * sY), circ = (r, Z, dd = d0, m = 1) => Array.from({ length: N }, (_, i) => { const a = (i / N) * 2 * Math.PI; return at(r * m * Math.cos(a), dd + r * Math.sin(a), Z); });
+  const brim = poly(hull(circ(Rb, Z0)), col, colS, k, { tension: 0.3, band: 0 });
+  let rings = ""; if (k >= 40) for (const m of [0.72, 0.88]) rings += line([...circ(Rb * m, Z0), circ(Rb * m, Z0)[0]], colS, Math.max(1, 0.012 * k), { smooth: true });
+  const crown = poly(hull([...circ(dw, Z0), ...circ(0.78 * dw, Z0 + H)]), col, colS, k, { tension: 0.3, band: 0 });
+  let top = poly(hull(circ(0.78 * dw, Z0 + H)), col, null, k, { tension: 0.3, w: Math.max(1, 0.014 * k) });
+  if (k >= 40) top += line([...circ(0.4 * dw, Z0 + H), circ(0.4 * dw, Z0 + H)[0]], colS, Math.max(1, 0.012 * k), { smooth: true });
+  return cY >= 0 ? crown + brim + rings : brim + rings + crown + top;
+}
+function strawString(person, G, c) {   // the V on the chest: from the neck sides to a point 0.34 down the front line; masked by arms and head
+  const { R, k } = G, P = person.fig.P, B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y);
+  if (cY < -0.25 || k < 25) return "";
+  const nw = B.wid(0.15, 0.14), V = B.at(0.34, sY * 0.26 * 0.95), L = B.at(0.0, -nw), Rr = B.at(0.0, nw), w = Math.max(1.5, 0.016 * k);
+  const [mk, mid] = maskOf(armHoles(R, k, P, Math.abs(sY) < 0.3, 0.12) + headHole(person, G, c));
+  return mk + `<g mask="url(#${mid})">${line([L, V, Rr], INK, w + 1.6, { smooth: false })}${line([L, V, Rr], stw(c, "string"), w, { smooth: false })}</g>`;
+}
+function strawHat(person, G, c) {
+  const { k, R } = G; if (k < 12) return "";
+  const m = hatMode(person, G); if (m === "off") return "";
+  if (m === "on") return strawOn(person, G, c);
+  const cY = Math.cos((R.Y ?? 0) * D2R);
+  return (cY < -0.1 ? strawDisc(person, G, c) : "") + strawString(person, G, c);
+}
+function strawUnder(person, G, c) { const { R, k } = G; return k < 12 || hatMode(person, G) !== "back" || Math.cos((R.Y ?? 0) * D2R) < -0.1 ? "" : strawDisc(person, G, c); }
+
 function colours(person, map = {}) {
   const C = (v) => (v == null ? null : v[0] === "#" ? v : map[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat"];
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, strawHat };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "strawHat"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
-const LOW_K = ["randoseru", "sailorCollar", "schoolHat"];
-export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder };
+const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "strawHat"];
+export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, strawHat: strawUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
   const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn
