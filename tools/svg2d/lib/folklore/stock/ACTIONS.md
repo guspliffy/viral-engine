@@ -23,3 +23,14 @@ Feet never slide: every stance change is a step (bridge), the body turns with it
 
 Not approved (DESIGN 4): elder run or jump, crossed arms, hand on hip, hands behind back, hugging, carrying, floor sit, lying,
 front-on sit / kneel. A new action is added here only after it passes limbgate + armcheck/legcheck --every 0.1 on a proof board.
+
+## Base v2 moves (11 Dec 2026; each passed limbgate + armcheck/legcheck --every 0.1 + contactcheck + facecheck at 0 on its proof board)
+
+| call | file | what it fixes | proof |
+|---|---|---|---|
+| turnTo(A, from, toYaw, { via: "front" \| "back", dur }) | stock/turn.mjs | turns through every 3/4 band, head leads 0.1 s, feet step; never set a yaw jump by hand (Kuchisake S07) | proof/turn-board.mjs; `yawSnap()` flags a yaw jump > 15 deg with no cut |
+| reachTo(A, state, side, target(t), o) | stock/hold.mjs | the grip follows a moving point (latch, bar, handset); leans, then steps when out of reach (HoG 16, Kuchisake S08/S19/S26) | proof/hold-board.mjs |
+| holdProp(person, pose, at, side, prop), carry(A, clips, side, prop) | stock/hold.mjs | a prop drawn from the hand's own grip every frame, through walk / turn / sit | proof/hold-board.mjs |
+| walkTo(A, from, x1, o) | stock/feet.mjs | walks to a lane spot and stops; planted feet never slide (HoG 17b, Rawhead 4b) | proof/feet-board.mjs; draw the floor shadow at `shadowX(state)` |
+| onSurface(src, offset(t), o) | stock/feet.mjs | a body carried by a moving surface (cart, deck, floorboard) moves with it, feet locked | proof/feet-board.mjs |
+| stairs(A, { rise, run, n, dir }, o) | stock/feet.mjs | one step per tread, feet flat on treads, pelvis follows, optional rail hand (Rawhead 22a) | proof/feet-board.mjs |

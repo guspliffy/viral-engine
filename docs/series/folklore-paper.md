@@ -108,6 +108,11 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   `tools/svg2d/lib/folklore/stock/` (child, woman, man, elder on folkFigure, Lechuza look). A video makes its people with
   `makeStock(kind, { owner, head, hair, face, garment, palette })` (new identity only, never a new body or redraw) and moves
   them only with the approved actions in `stock/ACTIONS.md`. A new action or slot joins the stock with its own proof board.
+- Base v2 (11 Dec 2026): the story thread picks sets from the set bank at lock (`/mnt/project-files/videos/folklore-legend/base-v2/proof/set-bank.png`,
+  `tools/svg2d/lib/folklore/sets/README.md`); a video builds a set only when the bank has none. Every board takes mouths from
+  `folklore/talk.mjs`, light from `folklore/light.mjs` (pools on the floor under people, never a shape over a face), and moves people
+  only with the stock actions plus turnTo / reachTo / holdProp / carry / walkTo / onSurface / stairs: a slice never sets a yaw jump, a
+  hand spot or a body slide by hand.
 
 ## 6. Sound, voice, captions
 
