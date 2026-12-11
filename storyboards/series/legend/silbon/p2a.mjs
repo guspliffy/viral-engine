@@ -22,7 +22,7 @@ const girl = preset("girl-llano", { owner: "girl", hat: "back" });
 const gran = preset("abuela-shawl", { owner: "gran" });
 const gA = actor(girl, { dir: -1 });   // she faces screen left (toward grandma)
 const nA = actor(gran, { dir: 1 });    // grandma faces screen right (toward the girl)
-const EAR = nA.earCup(3.6, { yaw: 35 });   // her 3/4 yaw toward the girl (the rest yaw: no step); clip t 1.4 = the cup is up
+const EAR = nA.earCup(5, { yaw: 35 });   // her 3/4 yaw toward the girl (the rest yaw: no step); clip t 1.4 = the cup is up; dur 5 (not 3.6) so the hold lasts to clip t 3.7: no out move inside the 1.8 s shot
 const EAR_T0 = 1.4;
 
 // the plan: pelvis spots (cm) and the two rope anchors of each hammock (inner = the plan's cloth end, outer = a hook 150-160 cm on, 140 high)
@@ -105,7 +105,7 @@ function draw12(t, x) {
   drawLayered(gran, pose, { x: 0, y: 0, k, yaw: pl.yaw, on: "floor" });
   const hd = globalThis.__HEADLOG.filter((e) => e.owner === "gran").at(-1).head;
   ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"].forEach((l, i) => { globalThis[l] = keep[i]; });
-  const at = { x: gf.x - hd[0], y: gf.y - hd[1], k, yaw: pl.yaw, on: "floor" };
+  const at = { x: gf.x - hd[0], y: gf.y - hd[1], k, yaw: pl.yaw };   // no on: "floor" (she sits in the hammock; the feet are hidden)
   const body = () => drawLayered(gran, pose, at);
   const fl = SW.camera(view).project(SW.ANCHORS.flame);
   const rim = bodyLight(() => drawLayered(gran, pose, at), pose, at, { from: [fl.x, fl.y], col: LK.E.candle, a: 0.30 });
