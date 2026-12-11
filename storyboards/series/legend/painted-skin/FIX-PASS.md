@@ -139,3 +139,6 @@ the new shot starts where the old one ended (cutcheck); planted feet do not slid
   (hidden by skirt/quilt). No facecheck tool exists (brief named it wrongly).
 - p2c 492b793: S24 knee-up; open: S28 should use sword holdSpec rot0 230 to match the cut; crone's hand touches the Taoist's
   sleeve 59.5-59.7.
+- p1a e50c28f a9ac772: S01/S02 fixed (skinHold at 1.6 hh: 0.9 covered her face). OPEN, lib: S03 inside PS.skinWipe ARM_RATIO
+  0.32 4.07-4.97, ARM_POP, HAND_POP/SNAP 4.37-5.87, HAND_EDGE 5.23-6.40 -> creature follow-up; girl hairPin still a pale bar
+  at k 900 (layers.mjs) -> lib follow-up. Lesson: creature grip 0.70 vs hand log 0.50 (hang props at wrist + 0.714*(grip-wrist)).
