@@ -1,0 +1,103 @@
+// Set bank: RAWHEAD AND BLOODY BONES (England, folk tale). Wraps legend-rawhead-{sets,furniture,furniture2,props,look}.mjs; the video libs stay where they are.
+// ============================== USAGE ==============================
+//   import { SETS } from "./rawhead.mjs";       SETS = [ { id, video, what, country, tags, views, look, draw } ]  (see ../README.md)
+//   const s = SETS.find((e) => e.id === "rawhead-room");  s.views.bedSide.people -> [[x, y, k]] feet (screen px) + head height k (px, stock k = 25.5 * px per cm)
+//   svg body (NO <svg> root; carries LK.defs()) = s.draw("bedSide", t = 0, { threat, p, crack, swing, fire, winEve, winMorn, lip, seed })
+//   draw is self-contained: all resetIds, LK.mood(threat), the room (RS.room back / inside / leaf / front) + furniture in the video's order + painted light pools +
+//   LK.grade() + LK.vignette() + LK.grain(seed). It returns the EMPTY set: people stand at views[v].people.
+// Entries (2): rawhead-stairs (the cupboard under the stairs with THE door, open-tread stairs, landing: 12 views),
+//   rawhead-room (the furnished cottage room: hearth, dresser, box bed, rocking chair, stool, rug, herbs: 12 views).
+// Options (default): threat = the video's threat for the view's first shot (threatOf); t = SET seconds from the first shot's start (flames, herbs, chair: film clock
+//   = that shot's board start + t, so the light timeline LT gives the video's levels); p 0 (camera push / drift progress 0..1); crack = the view's crack (0..1 door gap);
+//   swing 0 (0..1 door leaf swing); fire = the hearth flame (default LT "fire" level at that time, floor .2 so the hearth is never cold unless 0 passed);
+//   winEve / winMorn = LT window levels; lip = LT candle / fire lip on the jamb; seed 1.
+//   rawhead-room draws bed back + cover and the chair (o.rock deg, default 0 still); the morning views (chairMorn, floorTom, shawlStairs) light the window, not the evening.
+// Plan: cm, origin = the room's inner NW corner (x east 0-480, y south 0-400, h up). Stairs x 106-310 along y 0-80 (rise 23.6, going 20), cupboard door x 250-298 at y 83.
+// people spots: plan points where the video stood people (Tom on stair 5 (218,40,118), Tom at (248,165), Granny (208,218), stool (330,150), her chair stool (440,295),
+//   Tom on the bed edge (395,330)) projected through the view's own camera (shot override of the first shot); only spots with the head (163 cm up) in the frame are kept.
+import * as RS from "../../../legend-rawhead-sets.mjs";
+import * as RF from "../../../legend-rawhead-furniture.mjs";
+import * as RF2 from "../../../legend-rawhead-furniture2.mjs";
+import { LK, threatOf, LT, pools, SHOT_T } from "../../../legend-rawhead-look.mjs";
+
+const HH = 25.5;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// first shot that used each view; board start of a shot (SHOT_T has 30 entries, 15a / 15b = shot 15)
+const firstShot = (v) => { const s = RS.VIEWS[v].shots; return s.slice().sort((a, b) => parseInt(a) - parseInt(b) || String(a).localeCompare(String(b)))[0]; };
+const board0 = (shot) => SHOT_T[parseInt(shot) - 1];
+const MORN = new Set(["chairMorn", "floorTom", "shawlStairs", "earDoor"]);
+
+const STAIRP = [[218, 40, 118], [170, 40, 70.8], [248, 165, 0], [208, 218, 0]];
+const ROOMP = [[248, 165, 0], [208, 218, 0], [330, 150, 0], [440, 295, 0], [395, 330, 0]];
+function spots(view, list) {
+  const sh = firstShot(view), cam = RS.cam(view, 0, RS.SHOTS[sh] ?? {}), out = [];
+  for (const [x, y, h0] of list) {
+    const f = cam.project([x, y, h0]), h = cam.project([x, y, h0 + 163]);
+    if (cam.depth([x, y, h0]) < 30 || h.x < 0 || h.x > 1080 || h.y < -40 || h.y > 1900 || f.y > 4200 || f.s * HH < 12 || f.s * HH > 700) continue;
+    out.push([Math.round(f.x), Math.round(f.y), +(HH * f.s).toFixed(1)]);
+  }
+  return out;
+}
+
+// common per-frame setup: shot, film time T, threat, camera, room()
+function frame(view, t, o) {
+  if (!RS.VIEWS[view]) throw new Error(`rawhead bank: no view "${view}" (have: ${Object.keys(RS.VIEWS).join(", ")})`);
+  const sh = firstShot(view), T = board0(sh) + t, sp = RS.SHOTS[sh] ?? {}, c = RS.cam(view, o.p ?? 0, sp);
+  RS.resetIds(); RF.resetIds(); RF2.resetIds(); LK.mood(o.threat ?? threatOf(sh, T));
+  const winEve = o.winEve ?? LT.level("windowEve", T), winMorn = o.winMorn ?? LT.level("windowMorn", T), fire = LT.level("fire", T);
+  const lip = o.lip ?? Math.min(1, Math.max(LT.level("candleTom", T), LT.level("candleGran", T)) * 0.7 + fire * 0.5);
+  const crack = o.crack ?? sp.crack ?? RS.VIEWS[view].crack, swing = o.swing ?? sp.swing ?? 0;
+  const r = RS.room(LK, c, T, { crack, swing, lip, winEve, winMorn, seed: o.seed ?? 1 });
+  return { c, r, T, sh, fire: o.fire ?? Math.max(fire, 0.2), light: [{ light: "fire", plan: RF.FIRE_AT }, { light: "windowEve", plan: [215, 395, 115], k: 0.75 }, { light: "windowMorn", plan: [220, 5, 120], k: 0.75 }] };
+}
+const tail = (o) => LK.grade() + LK.vignette() + LK.grain(o.seed ?? 1);
+
+// the cupboard under the stairs + the stairs + the landing (the bare shell, as the stair shots drew it; the hearth only in the views that look down into the room)
+function drawStairs(view, t = 0, o = {}) {
+  const F = frame(view, t, o), { c, r } = F, down = view === "clingDown" || view === "landingUp";
+  const furn = down ? RF.rug(c, {}) + RF.hearth(c, F.T, { fire: F.fire }) + RF.stool(c, {}) : "";
+  const shawl = view === "shawlStairs" ? RF2.shawlStairs(c, {}) : "";
+  const spill = pools(LK, c, F.T, [{ light: "candleTom", plan: [293, 84, 66], r: 24, core: 10, k: 1.4, seed: 31 }]);
+  return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${furn}${r.inside}${r.leaf}${shawl}${spill}${r.front}${pools(LK, c, F.T, F.light)}${tail(o)}`;
+}
+// the furnished room: rug, dresser, hearth + fire, stool, herbs, rocking chair, box bed (back + cover)
+function drawRoom(view, t = 0, o = {}) {
+  const F = frame(view, t, o), { c, r, T } = F;
+  const furn = RF.rug(c, {}) + RF.dresser(c, {}) + RF.hearth(c, T, { fire: F.fire }) + RF.stool(c, {}) + RF.beamHerbs(c, T, {}) + RF2.chair(c, T, { rock: o.rock ?? 0 });
+  const morn = MORN.has(view) ? { light: [220, 5, 120], amb: 0.3, lit: 0.45 } : {};
+  const bed = RF2.bed(c, { layer: "back", ...morn }), cover = RF2.bedCover(c, { body: o.body ?? 0, ...morn });
+  return `${LK.defs()}${r.back}${furn}${bed}${r.inside}${cover}${r.leaf}${r.front}${pools(LK, c, F.T, F.light)}${tail(o)}`;
+}
+
+const V = (names, text, list) => Object.fromEntries(names.map((v) => [v, { what: text[v], people: spots(v, list) }]));
+const ST = {
+  frame0: "low from the south-east looking up into the open crack of the cupboard door, the stairs rising upper left (Rawhead's eye in the gap)",
+  crackClose: "close on the cupboard door and its crack, jamb lit, at the crack's height", floorHeel: "floor level, the heel of the stairs and the door's bottom gap",
+  slitPeek: "from just in front of the cupboard door peeking through the slit", slitOut: "from inside the cupboard looking out through the slit toward the room",
+  ankle: "waist height at the stair foot looking up the stairs at an ankle on the treads", clingDown: "from above the stairs looking down at the room and the hearth",
+  landingUp: "from the stair foot looking up at the landing", granClose: "close on the grandmother's position by the cupboard, stairs left",
+  crackUp: "low at the crack looking up the door's crack to the top", earDoor: "morning, near the door's gap with the ear close to the crack",
+  shawlStairs: "morning: the grey shawl lying over treads 6-7 and hanging down into the crack",
+};
+const RM = {
+  eveJug: "evening: the jug on the dresser, window light, the room's west wall", eveKneel: "evening at the hearth, kneel height, from the east",
+  catLie: "low from the bed side to the hob where the cat lies", granLook: "from the dresser side looking into the room toward the hearth and the chair",
+  bedSide: "beside the box bed looking east to the hearth, bed in the foreground", bedToDoor: "from the bed's head back across the room to the cupboard door",
+  bedClose: "close on the bed edge and the quilt", stoolInsert: "tight on the three-legged stool by the hearth",
+  roomNW: "from the north-east corner across the whole room, hearth and bed", bedSit: "sitting height on the bed looking west across the rug",
+  chairMorn: "morning: the empty rocking chair with Granny's shawl, window light", floorTom: "morning, floor level by the hearth, the chair behind",
+};
+export const SETS = [
+  {
+    id: "rawhead-stairs", video: "rawhead", country: "England",
+    what: "Rawhead's cottage at night: the cupboard under the open-tread stairs, the cupboard door with its crack (leaf swings), stone wall, nine treads and the landing; dark, candle spill on the jamb, hearth glow; morning light for the last shots",
+    tags: ["interior", "stairs", "cupboard", "door", "crack", "night", "cottage", "england", "horror", "candle", "morning"],
+    views: V(Object.keys(ST), ST, STAIRP), look: LK, draw: drawStairs,
+  },
+  {
+    id: "rawhead-room", video: "rawhead", country: "England",
+    what: "the cottage's one room at night (La Lechuza look): stone hearth with fire and pot, welsh dresser with plates, beam herbs, rag rug, three-legged stool, rocking chair with shawl, box bed with patchwork quilt, the cupboard door in the wall; evening window or grey morning",
+    tags: ["interior", "room", "cottage", "england", "hearth", "fire", "bed", "chair", "dresser", "night", "evening", "morning"],
+    views: V(Object.keys(RM), RM, ROOMP), look: LK, draw: drawRoom,
+  },
+];
