@@ -1,0 +1,46 @@
+# Jorogumo limb triage (director, one check pass, 11 Dec 2026). intended = looked at on the slice sheets; real = goes to the fix pass.
+intended S01 CROSS girl.R  lieSide: the bottom arm folds under her cheek (design, key I1)
+intended S02 CROSS girl.R  lieSide cheek arm (design)
+intended S03 CROSS girl.R  lieSide cheek arm (design)
+intended S05 CROSS girl.R  lieSide cheek arm (design)
+intended S06 CROSS girl.R  lieSide cheek arm (design)
+intended S08 CROSS girl.R  lieSide cheek arm (design)
+intended S06 ARM_POP girl.L  first frame after the cut 5 -> 6 (9.47): new framing
+intended S06 HAND_POP girl.L  first frame after the cut 5 -> 6
+intended S08 ARM_POP girl.L  first frame after the cut 7 -> 8A (12.37)
+intended S08 HAND_POP girl.L  first frame after the cut 7 -> 8A
+intended S06 FOOT_SLIDE dad  5.5 px = the 6 px camera shake on the twang
+intended S08 FOOT_SLIDE dad  14.37 = the cut 8B -> 8C (Departure 3: his spot jumps on the cut)
+intended S12 CROSS girl.R  embrace walk: her arm round his neck crosses her body
+intended S18 CROSS girl.R  back view, hands in her lap
+intended S14 ARM_RATIO joro  her palms pose: the upper arm runs inside the long banded sleeve (Fable design)
+intended S15 ARM_RATIO joro  palms pose inside the sleeve (design)
+intended S14 HAND_SIZE joro  her small pale palms (design)
+intended S15 HAND_SIZE joro  her small pale palms (design)
+intended S30 HAND_SIZE girl.L  dragFeetFirst: the trailing hand foreshortened (lie lib note)
+intended S31 HAND_SIZE girl.L  dragFeetFirst trailing hand
+intended S17 HAND_EDGE joro.R  her hand going under the water (design: the sink)
+intended S18 HAND_EDGE dad.R  one frame at the frame edge, he sits at the left edge
+intended S11 HAND_EDGE dad.R  embrace close: his hand at the frame edge on her back
+intended S20 HAND_EDGE dad.L  one frame (41.32) as he leans in
+intended S18 FOOT_UP *  seiza / kneel at the table: the toes point back under the body (stock kneel)
+intended S21 FOOT_UP dad  seiza at the table (stock kneel)
+intended S32 ARM_POP girl  the 10 f embrace wrap behind his neck (X5: meant at 12 fps)
+intended S32 HAND_POP girl  the 10 f embrace wrap (X5)
+intended S34 CROSS girl.L  embrace: her arm round his neck crosses her body
+intended S35 CROSS girl.L  embrace arm round his neck
+intended S37 CROSS girl.L  embrace arm round his neck
+intended S38 CROSS girl.L  embrace arm round his neck
+intended S39 CROSS girl.L  embrace arm round his neck
+real S03 ARM_POP girl.L  lieSide slide ~0.22 pops the top elbow 114 px: lie lib (lib-root fixer)
+real S08 ARM_POP dad.R  8B wrap point jumps across the stump ellipse (p1b fixer)
+real S08 HAND_POP dad.R  same (p1b)
+real S20 ARM_POP dad  reachTo step start frame pops the whole body 42.89 (p2a fixer: no step, his spot moves)
+real S20 HAND_POP dad  same
+real S20 LEG_POP dad  same
+real S31 ARM_POP *  71.62 his L arm flips as the hands reach his body (p3a)
+real S31 HAND_POP *  71.62 (p3a)
+real S09 HAND_IN_FACE girl.R  embrace clutch: her fingers in her own head (lib-root embrace)
+real S10 HAND_IN_FACE girl.R  embrace clutch (lib-root)
+real S11 HAND_IN_FACE girl.R  embrace clutch (lib-root)
+real S32 HAND_IN_FACE girl.R  embrace (lib-root)
