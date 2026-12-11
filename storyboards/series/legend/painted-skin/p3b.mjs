@@ -15,7 +15,6 @@ import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawLayered, headInBed } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo, holdProp, carry } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
-import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { floorPool, bodyLight, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
@@ -29,6 +28,8 @@ const HH = 25.5;
 const mad = preset("beggar-rags", { owner: "madman" });
 const chen = preset("wife-pine", { owner: "chen" });
 const wang = preset("scholar-blue", { owner: "wang" });
+// headInBed (layers.mjs) hands the face hook no ctx.sp, which the scholar head needs (man.mjs scholarFace): a local wrapper of Wang's def adds it (lib gap, one line in the report)
+const wangBed = { ...wang, def: { ...wang.def, face: (F, c, fb, ctx) => wang.def.face(F, c, fb, { ...ctx, sp: wang.def.faceSpec(ctx.id) }) } };
 const Am = actor(mad, { dir: -1 }), Ac = actor(chen, { dir: -1 }), Ac3 = actor(chen, { dir: 1 });
 const SEATED = Am.strike({ seated: true }), KNEEL_C = Ac.kneel(60), KNEEL_C3 = Ac3.kneel(60);
 
@@ -106,7 +107,7 @@ function draw37(t, x) {
   const wom = drawLayered(chen, pose, at);
   const lit = bodyLight(chen, pose, at, { from: [150, 0], col: PK.E.moon, a: 0.3 });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
-  if (t < 81.12) x.face(a.x, a.y, 0.5 * k);
+  if (t < 81.12) { x.face(a.x, a.y, 0.5 * k); x.face(mat.x, mat.y - mad.fig.P.head * mk * 0.7, 0.5 * mk); }
   const P = PL.laneParts(v, t, { dawn: PK.shotDawn(37), threat: th });
   const set = P.back + man + manLit + wom + lit + P.mid + P.front + P.light(faceBoxes());
   return finish(set, t);
@@ -136,10 +137,17 @@ function tcTable() {
 }
 const walkAt = (t) => { const T = tcTable(), f = clamp((t - 83.30) * 120, 0, T.length - 1.001), i = Math.floor(f), w = f - i; return { tc: lerp(T[i][1], T[i + 1][1], w), y: lerp(T[i][2], T[i + 1][2], w) }; };
 
+// Chen's lateral walk: walkTo(.., { dur: 1.05 }) cannot fit 1.05 s (its lead-in bridge + settle make a 3.4 s clip), so the kit walk (A.walk out leg, yaw -90) is played at a cadence a that
+// brings the root z advance to exactly x0 hh by 85.45 (planted feet by construction, no foot slide); a is reported by chenRate()
+const CWALK = Ac.walk(8), CROOT = (tc) => (play(tc, CWALK).pose.root?.[2] ?? 0);
+const chenRate = (x0) => { let lo = 0.5, hi = 6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (CROOT(0.45 + m * 1.05) - CROOT(0.45) < x0) lo = m; else hi = m; } return (lo + hi) / 2; };
+const chenTc = (t, x0) => (t < 84.40 ? 0 : 0.45 + chenRate(x0) * (t - 84.40));
+export { chenRate };
+
 function draw38(t, x) {
   const th = mood(38), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s2-temple", { F: lerp(1300, 1360, ease(u / dur)) }), cam = PW.camera(v);
-  const w = walkAt(t), q = cam.project([0, w.y, 0]), mk = HH * q.s;
+  const w = walkAt(t), STEP = PW.PLAN.S2.TEMPLE.steps, hf = STEP * clamp((75 - w.y) / 75), q = cam.project([0, w.y, hf]), mk = HH * q.s;   // the 3 temple steps (y 0..75, 40 cm) as a ramp under his feet
   const ms = WCARRY.play(0.7 + w.tc), mat = { x: q.x, y: q.y, k: mk, yaw: 180, on: "floorM" };
   const mpose = { ...ms.pose, expr: "calm" };
   logSurface({ id: "floorM", a: [0, q.y], b: [1080, q.y] });
@@ -150,27 +158,22 @@ function draw38(t, x) {
   }
   // Chen: lateral walk [160, 130] -> [60, 130] 84.40-85.45 (dur 1.05), head toward the door from 85.10
   const q0 = cam.project([60, 130, 0]), q1 = cam.project([160, 130, 0]), ck = HH * q0.s, x0 = (q1.x - q0.x) / ck;
-  const clip = walkTo(Ac, { ...Ac.rest(0), x: x0 }, 0, { dur: 1.05 });
-  const cs = play(Math.max(0, t - 84.40), clip);
-  const cat = { x: q0.x + cs.x * ck, y: q0.y, k: ck, yaw: cs.yaw ?? cs.Y, on: "floorC" };
+  const cs = play(chenTc(t, x0), CWALK);   // x stays at the start; the root z of the walk pose carries her along the lane
+  const cat = { x: q0.x + x0 * ck, y: q0.y, k: ck, yaw: cs.yaw ?? cs.Y, on: "floorC" };
   const cpose = { ...cs.pose, head: { ...(cs.pose.head ?? {}), yaw: -40 * seg(t, 85.10, 85.40) }, expr: "fear" };
   logSurface({ id: "floorC", a: [0, q0.y], b: [1080, q0.y] });
   const chn = drawLayered(chen, cpose, cat) + bodyLight(chen, cpose, cat, { from: [900, 100], col: PK.E.moon, a: 0.25, mode: "multiply" });
-  x.face(cat.x, cat.y - chen.fig.P.head * ck, 0.5 * ck);
+  x.face(cat.x - (cs.pose.root?.[2] ?? 0) * ck, cat.y - chen.fig.P.head * ck, 0.5 * ck);
   const P = PL.laneParts(v, t, { dawn: PK.shotDawn(38), threat: th, frontZ: 400 });
-  const set = P.back + man + coverDark(cam, w.y, q, mk) + chn + P.mid + P.front + P.light(faceBoxes());
+  const set = P.back + man + coverDark(cam, w.y) + chn + P.mid + P.front + P.light(faceBoxes());
   return finish(set, t);
 }
-// the temple door opening (x +-dw - 8, h sill .. T.h + sill) as a dark polygon over the madman: from his feet upward as he passes y 0 (full at y -30)
-function coverDark(cam, y, q, mk) {
+// the temple door opening (x +-dw - 8, h sill .. T.h + sill) as a dark polygon over the madman, drawn after him: the dark layer closes over him as he passes y 0 (full at y -30); he is never faded
+function coverDark(cam, y) {
   if (y >= 0) return "";
   const T = PW.PLAN.S2.TEMPLE, dw = T.w / 2 - 8, sill = T.steps, c = clamp(-y / 30);
   const P = cam.poly([[-dw, 0, sill], [dw, 0, sill], [dw, 0, T.h + sill], [-dw, 0, T.h + sill]]);
-  const ys = P.map((p) => p[1]), top = Math.min(...ys), bot = Math.max(...ys);
-  const cutY = lerp(q.y, top - 20, c);                                          // the dark rises from his feet
-  const d = "M" + P.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L") + " Z";
-  const id = PK.uid("tc");
-  return `<clipPath id="${id}"><rect x="0" y="${cutY.toFixed(1)}" width="1080" height="${Math.max(0, bot + 40 - cutY).toFixed(1)}"/></clipPath><path d="${d}" fill="${PK.M.templeIn}" clip-path="url(#${id})"/>`;
+  return `<path d="M${P.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L")} Z" fill="${PK.M.templeIn}" opacity="${c.toFixed(3)}"/>`;
 }
 
 // ================================================================================================ shot 39
@@ -180,14 +183,14 @@ function draw39(t, x) {
   const lamp = PW.lampLevel(L.level("lamp", t), t);
   // Wang: head in bed at s3WangFace, eyes open, no blink, no rise
   const wf = PW.anchor(v, "s3WangFace"), wk = HH * wf.s;
-  const wsvg = headInBed(0, { person: wang, x: wf.x, y: wf.y, k: wk, dir: -1, door: 1, turn: 0, rise: 99, expr: { state: "calm", blink: 0, look: 0 } });
+  const wsvg = headInBed(0, { person: wangBed, x: wf.x, y: wf.y, k: wk, dir: -1, door: 1, turn: 0, rise: 99, expr: { state: "calm", blink: 0, look: 0 } });
   // Chen: kneel at [-400, 115], held (A.kneel(60) tc 2.1 + u), yaw +60
   const q = cam.project([-400, 115, 0]), k = HH * q.s;
   const ks = play(2.1 + u, KNEEL_C3), cw = cam.project([-390, 40, 62]);
   const chest = [cw.x, cw.y];
   const retch = seg(t, 87.05, 87.35);
   const at = { x: q.x, y: q.y, k, yaw: 60, on: "floor" };
-  const base = { ...ks, Y: 60, pose: { ...ks.pose, pitch: 20 * retch, expr: t >= 87.05 ? "scream" : { state: "fear" } } };
+  const base = { ...ks, Y: 60, pose: { ...ks.pose, pitch: 20 * retch, expr: t >= 87.05 ? "scream" : "calm" } };
   const wipe = (tt) => { const dxh = t < 86.85 ? 0.15 * Math.sin(2 * Math.PI * (tt - 85.45)) : 0; return toHH(at, chest[0] + dxh * k, chest[1], 0); };
   const cs = reachTo(Ac3, base, "R", wipe, { t, t0: -1, ramp: 0.25, pose: "open", step: false });
   const sil = PP.holdSpec("silk", k / HH, { drape: 0.3 });
