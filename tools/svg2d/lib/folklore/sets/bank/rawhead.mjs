@@ -110,7 +110,7 @@ function drawRoom(view, t = 0, o = {}) {
 //   JD-LAP     Mother on the rug (784,1550) k 274, hearth fire (351,1075) at the left, the bed top right.
 const JV = (C, yaw, pitch, F, o = {}) => ({ C, yaw, pitch, F, cx: 540, cy: 960, push: null, drift: null, crack: 0.1, ...o });
 export const JD_VIEWS = {
-  "JD-BED": JV([370, 80, 105], 84, 13, 880, { push: [880, 940], chair: 1, place: { bed: [-30, 0], chair: [-30, -55], rug: [35, -77], herbs: [0, 150, 270] }, what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 410, 352, 36], ["mother", 295, 362, 36]] }),
+  "JD-BED": JV([285, 80, 78], 90, 10.5, 1000, { push: [1000, 1070], chair: 0, place: { bed: [-100, 0], rug: [-75, -30], herbs: [0, 150, 270] }, what: "S0 re-frame (11 Dec): from the north of the room, straight at the S wall, the bed drawn view-locally 100 cm W so the pillow stands under the window: window in the top third, the quilt ~65 % of the width, Mother's head on the pillow at the W end (final left) under the window, the girl kneeling at the E end (final right) with the bundle, the S wall right of her free and lit warm for the shadow, herbs on the beam at the top, the hearth light as painted bands. STAGING: plan points in specs (pillow (325,362,36), girl (440,352,36)) go through jdRoom's R.cam, which carries the -100 shift", marks: [["girl", 340, 352, 36], ["mother", 225, 362, 36]] }),
   "JD-MOTHER": JV([350, 275, 90], 102, 18, 1150, { chair: 0, what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 325, 362, 36]] }),
   "JD-BUNDLE": JV([330, 200, 45], 54, -10, 1100, { chair: 0, what: "low by the bed looking up the S wall: the girl kneeling at the bed's E end with the bundle in her hands, wings fill the top", marks: [["girl", 440, 352, 36]] }),
   "JD-HEARTH": JV([300, 135, 45], 22, -8, 1100, { what: "low, looking E into the hearth opening, the flue mouth above: embers, sparks, steam, him dropping in", marks: [["he", 455, 205, 0]] }),
@@ -135,7 +135,7 @@ function jdSpots(view) {
   return out;
 }
 // beamHerbs billboards blow up when a hook (x 112 / 128 / 160 / 200, y 200, h 193) is behind or beside the camera: skip the herbs then (lib gap, local guard)
-const herbs = (c, T, st) => ([112, 128, 160, 200].every((x) => c.depth([x, 200, 193]) > 40) ? RF.beamHerbs(c, T, st) : "");
+const herbs = (c, T, st) => ([112, 128, 160, 200].every((x) => c.depth([x, 200, 193]) > 40 && Math.hypot(...[x, 200, 193].map((v, k) => v - c.C[k])) >= 120) ? RF.beamHerbs(c, T, st) : "");   // S0: no bunch within 120 cm of the camera (was only > 40 deep: giant blobs)
 const STORM_KEYS = ["storm", "flash", "shutter", "slat", "insert"];
 // view-local placement (K4b): a piece drawn through its own draw function with a camera shifted by (dx, dy): it appears at its plan spot + (dx, dy); its light shifts the other way
 const shiftCam = (c, dx = 0, dy = 0) => { const m = (p) => [p[0] + dx, p[1] + dy, p[2]]; return { ...c, C: [c.C[0] - dx, c.C[1] - dy, c.C[2]], project: (p) => c.project(m(p)), depth: (p) => c.depth(m(p)), poly: (P, zn) => c.poly(P.map(m), zn) }; };
