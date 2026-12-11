@@ -165,7 +165,7 @@ function nightshirtClosed(person, G, c) {
   if (k < 70 || person.kind !== "child" || id.garment !== "nightshirt") return "";
   let out = "";
   const B = bodyFrame(R, k, P), Y = (R.Y ?? 0) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), front = Math.abs(sY) < 0.3, aw = P.armW * k, tw = clamp(0.05 * k, 3, 6);
-  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: pose.cloth });
+  const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: pose.cloth, ...(c.hemLong ? { floor: Number(c.hemLong) } : {}) });   // hemLong: child.mjs
   let hole = "", cuffs = "";
   for (const S of ["L", "R"]) {
     const arm = R.parts.find((q) => q.name === "arm" + S);
