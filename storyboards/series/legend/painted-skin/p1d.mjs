@@ -114,7 +114,7 @@ function draw11(t, x) {
     wangSvg += bodyLight(wang, ws.pose, wAt, { from: [dq.x, dq.y], col: PK.E.moon, a: 0.2, mode: "multiply" });
   }
   const S = PB.bedroom(v, t, { th, lamp, door: 1, quiltFront: true, whisk: t >= HOOK_T ? { swing: swing(t, HOOK_T, 0.8) } : null, faces: faceBoxes() });
-  return finish(S.back + wangSvg + chenSvg + S.mid + S.front + S.light, t);
+  return finish(S.back + chenSvg + S.mid + wangSvg + S.front + S.light, t);
 }
 
 // ================================================================================================ shot 12
@@ -136,22 +136,19 @@ function draw12(t, x) {
 }
 
 // ================================================================================================ shots 13 + 14: the girl's shadow on the door paper
-// walkTo's own timing (feet.mjs): the clip is tIn 0.7 (turn into profile) + the walk + tOut (settle), 3.64 s for { dur: 1.40 } (the cycle T clamps at half: o.dur 1.40 is the walk, not the clip). The spec's "from 30.80" can only
-// mean the visible part, so the clip starts at 29.10: she enters the paper at 30.8 (clip t 1.7, the root runs 1.1-2.5), arrives under the whisk by 31.7 and has settled at 32.74; the exit (spec 33.80-34.35, dur 0.55) needs a 1.0 s turn through the front in walkTo, so the turn is a fast turnTo from the jerk
-// (33.10) and the walk-away starts at 33.55 (AG2 faces left: no flip).
-const JERK_T = 33.10, TURN_DUR = 0.35, EXIT_T = JERK_T + TURN_DUR + 0.1, WALK_X0 = -4.0, WALK_X1 = 0.3;
-const AG2 = actor(girl, { dir: -1 });
-let WALK = null, TURN = null, BACKWALK = null, WALK_T0 = 0;
+// walkTo's own timing (feet.mjs): the clip is tIn 0.7 (turn into profile) + the walk (the root runs from clip t 1.1 to 2.5 = the spec's dur 1.40) + tOut (settle): 3.64 s for { dur: 1.40 } (the cycle T clamps at half). The clip
+// starts at 29.10: she enters the paper at 30.8 (clip t 1.7), arrives under the whisk at 31.7 and has settled at 32.74. The exit (spec 33.80-34.35, dur 0.55) cannot be done in 0.55 s: walkTo against her facing turns
+// through the front for 0.99 s first, then the walk. It starts at the jerk (33.10: the recoil), she walks off from 34.1 and is at the paper's left edge at the cut 34.65 (OPEN for the director).
+const JERK_T = 33.10, WALK_X0 = -4.0, WALK_X1 = 0.3, WALK_T0 = 29.10;
+let WALK = null, BACKWALK = null;
 const girlState = (t) => {                                                    // the shadow girl's state at board time t (shots 13 + 14)
   if (!WALK) {
-    WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, { dur: 1.40 }); WALK_T0 = 29.10;
-    const e = play(WALK.dur, WALK); TURN = turnTo(AG, { pose: e.pose, Y: e.yaw, x: WALK_X1 }, -35, { dur: TURN_DUR });
-    BACKWALK = walkTo(AG2, { ...AG2.rest(0), x: WALK_X1 }, WALK_X0, { dur: 0.55 });
+    WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, { dur: 1.40 });
+    BACKWALK = walkTo(AG, { ...AG.rest(0), x: WALK_X1 }, WALK_X0, { dur: 0.55 });
   }
   if (t < WALK_T0) return { pose: AG.rest(0).pose, yaw: AG.rest(0).Y, x: WALK_X0 };
   if (t < JERK_T) return play(t - WALK_T0, WALK);
-  if (t < EXIT_T) return play(t - JERK_T, TURN);
-  return play(t - EXIT_T, BACKWALK);
+  return play(t - JERK_T, BACKWALK);
 };
 const WHISK_HY = -70, WHISK_H = 157.5;                                        // the whisk shadow's grip on the paper plane (PB: hook y -92 + 22, handle h 175 - 17.5)
 function shadowFor(t, x, v) {
@@ -210,7 +207,7 @@ function draw15(t, x) {
   const wangSvg = headInBed(t, { person: wangBed, x: hq.x, y: hq.y, k: 194, dir: 1, door: -1, cover: true, expr: wExpr });
   x.face(hq.x, hq.y, 0.45 * 194);
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, faces: faceBoxes() });
-  return finish(S.back + wangSvg + chenSvg + S.mid + S.front + S.light, t);
+  return finish(S.back + chenSvg + S.mid + wangSvg + S.front + S.light, t);
 }
 
 export const shots = [{ shot: 11, draw: draw11 }, { shot: 12, draw: draw12 }, { shot: 13, draw: draw13 }, { shot: 14, draw: draw14 }, { shot: 15, draw: draw15 }];
