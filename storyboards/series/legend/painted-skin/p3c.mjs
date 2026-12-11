@@ -15,6 +15,7 @@ import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/ho
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { floorPool, bodyLight, air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
+import { uid, n } from "../../../../tools/svg2d/lib/folklore/stock/draw.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -34,6 +35,9 @@ const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.roun
 // the heart pulse: 0.25 s at each heartbeat cue 88.25 + 0.8 n
 const beat = (t) => { if (t < 88.25) return 0; const c = 88.25 + 0.8 * Math.floor((t - 88.25) / 0.8), w = (t - c) / 0.25; return w < 1 ? Math.sin(Math.PI * w) : 0; };
 
+// heart glow, double beat (lub 0, dub +0.22 s) at each heartbeat cue 88.25 + 0.8 n: 1.0 at rest -> 1.25 at the peaks (FIX-PASS D40)
+const pls = (t, c, w) => { const q = (t - c) / w; return q > 0 && q < 1 ? Math.sin(Math.PI * q) ** 2 : 0; };
+const glow = (t) => { if (t < 88.20) return 0; const c = 88.25 + 0.8 * Math.floor((t - 88.25) / 0.8); return seg(t, 88.20, 88.40) * (1 + 0.25 * Math.max(pls(t, c - 0.04, 0.2), 0.8 * pls(t, c + 0.18, 0.2))); };
 const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
 function probeHead(person, pose, at) {
   const keep = LOGS.map((n) => globalThis[n]);
@@ -45,6 +49,20 @@ const placed = (person, state, hx, hy, k, yaw) => {
   const at0 = { x: hx, y: hy + person.fig.P.head * k, k, yaw, on: "floor" }, h = probeHead(person, state.pose, at0);
   return { x: hx + (hx - h[0]), y: at0.y + (hy - h[1]), k, yaw, on: "floor" };
 };
+// local lib gap: a glow from BELOW (bodyLight's gradient runs over the whole 7-head body, so a close-up face gets ~0): the person's own
+// silhouette as a mask, a vertical gradient in screen px: strongest under the chin, half strength on the body, 0 above the cheeks (normal blend: a screen of red barely moves pale skin)
+function underGlow(person, pose, at, { y: [yTop, yChin, yBody], col, a }) {
+  if (!(a > 0)) return "";
+  const keep = LOGS.map((l) => (Array.isArray(globalThis[l]) ? globalThis[l].length : -1)), k = at.k;
+  const body = drawLayered(person, pose, at);
+  LOGS.forEach((l, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[l])) globalThis[l].length = keep[i]; });
+  const X0 = at.x - 4 * k, Y0 = at.y - 10 * k, WW = 8 * k, HH2 = 11 * k, gid = uid("ug"), mid = uid("um"), fid = uid("uf");
+  const span = yBody - yTop, st = (y, o) => `<stop offset="${n((y - yTop) / span * 100) / 100}" stop-color="${col}" stop-opacity="${(a * o).toFixed(4)}"/>`;
+  return `<defs><filter id="${fid}" color-interpolation-filters="sRGB" x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(HH2)}" filterUnits="userSpaceOnUse"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>`
+    + `<mask id="${mid}" maskUnits="userSpaceOnUse" x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(HH2)}"><g filter="url(#${fid})">${body}</g></mask>`
+    + `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(yTop)}" x2="0" y2="${n(yBody)}">${st(yTop, 0)}${st(yTop + 0.55 * (yChin - yTop), 0.25)}${st(yChin, 1)}${st(yBody, 0.12)}</linearGradient></defs>`
+    + `<g style="mix-blend-mode:normal" mask="url(#${mid})"><rect x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(HH2)}" fill="url(#${gid})"/></g>`;
+}
 const toHH = (at, X, Y, z = 0) => [(X - at.x) / at.k, (at.y - Y) / at.k, z];
 // the room set from PB (people are drawn by the slice between back and mid)
 const room = (v, t, o) => PB.bedroom(v, t, o);
@@ -56,18 +74,30 @@ function draw40(t, x) {
   const v = PW.view("s3-chen-below", { F: lerp(1800, 1860, ease(u / dur)) });
   const k = 561, ks = { ...play(2.1 + u, KNEEL), Y: 0 };
   const expr = t < 88.00 ? { state: "shut" } : t < 88.15 ? { state: "talk", talk: 0.9, blink: 1 } : { state: "shut" };
-  const base = { ...ks, pose: { ...ks.pose, pitch: 20, head: { ...(ks.pose.head ?? {}), nod: 15 }, expr } };
-  C40.at ??= placed(chen, { ...play(2.1, KNEEL), pose: { ...play(2.1, KNEEL).pose, pitch: 20, head: { nod: 15 } }, Y: 0 }, 540, 900, k, 0);
+  const press = seg(t, 88.80, 89.15), pitch = lerp(12, 17, press);
+  const base = { ...ks, pose: { ...ks.pose, pitch, head: { ...(ks.pose.head ?? {}), nod: lerp(4, -1, press) }, expr } };
+  C40.at ??= placed(chen, { ...play(2.1, KNEEL), pose: { ...play(2.1, KNEEL).pose, pitch: 12, head: { nod: 4 } }, Y: 0 }, 540, 900, k, 0);
   const at = { ...C40.at };
-  // both hands to the frame bottom (x 440 R / 640 L, y 1900), 88.80 on, ramp 0.35; the silk bunched in the near hand
-  const rR = toHH(at, 440, 1900), rL = toHH(at, 640, 1900);
-  let st = reachTo(Ac, base, "R", () => rR, { t, t0: 88.80, ramp: 0.35, pose: "open", step: false });
-  st = reachTo(Ac, st, "L", () => rL, { t, t0: 88.80, ramp: 0.35, pose: "open", step: false });
+  // FIX-PASS D40 / S11: both forearms straight, parallel, pressing down out of the frame bottom. The hands are aimed far below the frame, straight
+  // under each shoulder (R 226 / L 854), arm cap 0.995 (a straight arm), from the first frame: no crossed -> spread blend, no elbow flip.
+  // The press = the lean (pitch 12 -> 17) 88.80-89.15.
+  const rR = toHH(at, 226 - 400, 2640), rL = toHH(at, 854 - 400, 2640), ro = { t, t0: -3, ramp: 0.05, pose: "open", step: false, reach: 0.995 };
+  let st = reachTo(Ac, base, "R", () => rR, ro);
+  st = reachTo(Ac, st, "L", () => rL, ro);
   const at2 = { ...at, x: at.x + st.x * k };
   const silk = holdProp(chen, st.pose, at2, "R", PP.holdSpec("silk", k / HH, { drape: 0 }));
   const wom = drawLayered(chen, st.pose, at2);
-  const b = beat(t);
-  const lit = bodyLight(chen, st.pose, at2, { from: [100, 0], col: PK.E.lamp, a: 0.3 }) + bodyLight(chen, st.pose, at2, { from: [540, 2100], col: PK.E.heartGlow, a: 0.18 + 0.22 * b });
+  const hd = probeHead(chen, st.pose, at2), g = glow(t);
+  // the glow from below: #ff6a4a under the chin and cheeks, 0 above the cheeks; 1.0 -> 1.25 on each beat (glow())
+  const lit = bodyLight(chen, st.pose, at2, { from: [100, 0], col: PK.E.lamp, a: 0.3 })
+    + underGlow(chen, st.pose, at2, { y: [hd[1] - 0.02 * k, hd[1] + 0.42 * k, 1920], col: "#ff6a4a", a: 0.55 * g });
+  // S5: the stock `shut` face paints the tear streaks only while the mouth is shut; while she talks (88.00-88.15) they are drawn here, over the mouth
+  let tears = "";
+  if (t >= 88.00 && t < 88.15) for (const sd of [-1, 1]) {
+    const tx = hd[0] + sd * 0.199 * k, ty0 = hd[1] - 0.012 * k, ty1 = hd[1] + 0.15 * k, dy = hd[1] + 0.187 * k;
+    tears += `<line x1="${n(tx - sd * 0.01 * k)}" y1="${n(ty0)}" x2="${n(tx)}" y2="${n(ty1)}" stroke="#bfe0ee" stroke-width="${n(0.022 * k)}" stroke-linecap="round"/>`
+      + `<path d="M${n(tx)},${n(dy - 0.035 * k)} Q${n(tx + 0.045 * k)},${n(dy + 0.01 * k)} ${n(tx)},${n(dy + 0.03 * k)} Q${n(tx - 0.045 * k)},${n(dy + 0.01 * k)} ${n(tx)},${n(dy - 0.035 * k)} Z" fill="#cfeaf4" stroke="#7fb3c9" stroke-width="${n(0.01 * k)}"/>`;
+  }
   logSurface({ id: "floor", a: [0, at2.y], b: [1080, at2.y] });
   // Wang's open robe: two lapel shapes across y 1700-1920 meeting in a V at x 540 (robe / robe shade keys, flat ink edge)
   const ink = PK.INK, top = wang.colours.top, topS = wang.colours.topS;
@@ -77,7 +107,7 @@ function draw40(t, x) {
   let fall = "";
   if (t >= 88.05 && t <= 88.15) { const w = (t - 88.05) / 0.10, y = lerp(900 + 0.3 * k, 2100, w * w); fall = `<ellipse cx="540" cy="${y.toFixed(1)}" rx="56" ry="56" fill="${PK.mix(PK.E.heartGlow, PK.INK, 0.75)}"/>`; }
   const S = room(v, t, { lamp, th, dawn: 0, faces: faceBoxes() });
-  const set = S.back + robe + wom + lit + silk.svg + fall + S.mid + S.front + S.light;
+  const set = S.back + robe + wom + lit + tears + silk.svg + fall + S.mid + S.front + S.light;
   return finish(set, t);
 }
 
