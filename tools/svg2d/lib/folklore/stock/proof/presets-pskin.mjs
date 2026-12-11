@@ -32,9 +32,9 @@ SHOTS.push({ id: "lineup", dur: 1.5, crop: [0, 30, 1080, 880], f: () => [[0, 440
   return fig(n, pose, x, 52, yaw, fy) + (i === 0 ? label(nm, 40, fy + 28, 18) : "");
 }).join("") + LU.map((n, i) => label(n, 77 + i * 154, fy + 52, 13)).join("")).join("") });
 // each preset in 4 views
-for (const n of NAMES) SHOTS.push({ id: `views-${n}`, dur: 1.5, crop: [0, FLOOR - 700, 1080, 790], f: () => [[0, "front"], [35, "3/4"], [90, "profile"], [180, "back"]].map(([yaw, nm], i) => {
+for (const n of NAMES) SHOTS.push({ id: `views-${n}`, dur: 1.5, crop: [0, FLOOR - 650, 1080, 720], f: () => [[0, "front"], [35, "3/4"], [90, "profile"], [180, "back"]].map(([yaw, nm], i) => {
   const x = 135 + i * 270; return fig(n, A[n].rest(0).pose, x, 88, yaw) + label(nm, x, FLOOR + 46);
-}).join("") + label(n, 540, FLOOR + 90, 34) });
+}).join("") + label(n, 540, FLOOR + 62, 30) });
 // strike: man with a staff, elder with a sword, standing and seated (the person centred at 540)
 const strike = (id, n, prop, seated) => { const clip = A[n].strike({ seated }), k = 100 * KF(n), x0 = 540; SHOTS.push({ id, dur: clip.dur + 0.1, f: (u) => {
   const s = play(u, clip), pose = s.pose, at = { x: x0 + s.x * k, y: FLOOR, k, yaw: s.yaw, on: "floor" };
@@ -52,8 +52,8 @@ const wristAt = (person, pose, at, S) => {
   names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
   return R.P["wrist" + S];
 };
-SHOTS.push({ id: "wrist", dur: 1.6, crop: [240, 660, 600, 600], f: (u) => {
-  const n = "servant-brown", k = 1760, clip = A[n].reach(1.6), s = play(Math.min(u, clip.dur - 0.01), clip), far = "L", pose = { ...s.pose, sleeveBack: ease((u - 0.3) / (14 / 30)) };
+SHOTS.push({ id: "wrist", dur: 1.6, crop: [190, 610, 700, 700], f: (u) => {
+  const n = "servant-brown", k = 1760, clip = A[n].reach(1.6), s = play(Math.min(u, clip.dur - 0.01), clip), far = "L", pose = { ...s.pose, sleeveBack: ease((u - 0.3) / (14 / 30)), sleeveArm: far };
   const at0 = { x: 0, y: 0, k, yaw: s.yaw }, w = wristAt(P[n], pose, at0, far);
   return drawLayered(P[n], pose, { x: 540 - w[0], y: 960 - w[1], k, yaw: s.yaw }); } });
 export const TIMELINE = []; let t0 = 0;

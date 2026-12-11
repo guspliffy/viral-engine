@@ -518,17 +518,17 @@ function splitCorner(person, G, c) {
   return s + `<path d="${d}" fill="none" stroke="${green}" stroke-width="${n(Math.max(1.2, 0.012 * k))}" stroke-linejoin="round"/>`;
 }
 
-// greenWrist (pose.sleeveBack 0..1, both near arms; pose.sleeveArm "L" | "R" = one): the cuff slides 0.3 hh up the forearm, the sleeve end and the wrist
+// greenWrist (pose.sleeveBack 0..1, both near arms; pose.sleeveArm "L" | "R" = that one only, even the far arm): the cuff slides 0.3 hh up the forearm, the sleeve end and the wrist
 // under it turn demon green (0.17 wide at the wrist), the hand skin ends in a wavy cream glove edge, 2 nail-tips (pc "nail") come through the mitten end.
 function greenWrist(person, G, c) {
   const { R, k, pose } = G, P = person.fig.P, sb = clamp(pose.sleeveBack ?? 0); if (!sb || k < 25) return "";
   const front = Math.abs(Math.sin((R.Y ?? 0) * D2R)) < 0.3, aw = P.armW * k, ink = Math.max(1.2, 0.022 * k), green = pc(c, "green"), greenS = pc(c, "greenS");
   let s = "";
-  for (const { S, arm } of nearArms(R, front)) {
-    if (pose.sleeveArm && pose.sleeveArm !== S) continue;
+  const arms = pose.sleeveArm ? [{ S: pose.sleeveArm, arm: R.parts.find((q) => q.name === "arm" + pose.sleeveArm) }].filter((a) => a.arm) : nearArms(R, front);   // a named arm is drawn even when it is the far one (reaching out of the picture plane)
+  for (const { S, arm } of arms) {
     const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), fl = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / fl, (wr[1] - el[1]) / fl], nx = [-u[1], u[0]];
     const se = lerp2(el, wr, 0.85), up = Math.min(0.3 * k * sb, 0.7 * (se[0] - el[0]) * u[0] + 0.7 * (se[1] - el[1]) * u[1]), C = [se[0] - u[0] * up, se[1] - u[1] * up];
-    s += tube([C, se, wr], [aw * 1.2, aw * 1.2, aw * 0.66], green, greenS, k);
+    s += tube([C, se, [wr[0] - u[0] * 0.06 * k, wr[1] - u[1] * 0.06 * k]], [aw * 1.2, aw * 1.2, aw * 0.66], green, greenS, k);   // ends under the glove edge
     s += tube([[C[0] - u[0] * 0.07 * k, C[1] - u[1] * 0.07 * k], C], [aw * 1.22, aw * 1.22], c.top ?? "#6b4a34", c.topS ?? "#523726", k);   // the cuff, now 0.3 up
     s += line([[C[0] + nx[0] * aw * 0.6, C[1] + nx[1] * aw * 0.6], [C[0] - nx[0] * aw * 0.6, C[1] - nx[1] * aw * 0.6]], c.topS ?? "#523726", Math.max(1, 0.014 * k));
     // glove edge: a cream band over the mitten base with 5 scallops on the hand side
