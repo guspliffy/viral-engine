@@ -20,11 +20,11 @@ const sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 
 // ---------------------------------------------------------------- plan numbers (SHOT-SPEC-P3 header, SLICES act-3 plan)
 const FK = [7520, 4720, 35], GK = [7640, 4640, 35], BULB = [7600, 4650, 213], BEAD = [7600, 4650, 159], AXE = [7480, 4775, 35];
-const V34 = { C: [7430, 4650, 55], yaw: 26.6, pitch: -7, F: 1700, cx: 541, cy: 999 };
-const V34B = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 560, cx: 412, cy: 1077 };
-const V35 = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 945, cx: 242, cy: 1149 };
-const V36 = { C: [7560, 4885, 150], yaw: -100.8, pitch: -4.6, F: 800, cx: 440, cy: 1061 };
-const V36B = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 2100, cx: 956, cy: 1103 };
+const V34 = { C: [7430, 4650, 55], yaw: 26.6, pitch: -7, F: 1700, cx: -217, cy: 522 }  // spec cx 541 cy 999; panned: the stock pair puts her near foot ~(1298, 1477), not (540, 1000) (spec foot h 70 is 35 cm above the tatami);
+const V34B = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 560, cx: 461, cy: 1004 }  // spec cx 412 cy 1077; panned (his head 49 px left / 73 px low);
+const V35 = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 945, cx: 123, cy: 957 }  // spec cx 242 cy 1149; panned so her face lands (560, 1020);
+const V36 = { C: [7560, 4885, 150], yaw: -100.8, pitch: -4.6, F: 800, cx: 471, cy: 987 }  // spec cx 440 cy 1061; panned so his face lands (440, 1060);
+const V36B = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 2100, cx: 863, cy: 1485 }  // spec cx 956 cy 1103; panned so her face lands (540, 1180);
 const yawIn = (v, feet, phi) => {
   const c = v.yaw * D2R, f = [Math.cos(phi * D2R), Math.sin(phi * D2R)], r = [-Math.sin(c), Math.cos(c)], tc = [v.C[0] - feet[0], v.C[1] - feet[1]], L = Math.hypot(tc[0], tc[1]);
   return Math.atan2(f[0] * r[0] + f[1] * r[1], (f[0] * tc[0] + f[1] * tc[1]) / L) / D2R;
@@ -36,7 +36,7 @@ const AF = actor(dad, { dir: 1 }), AK = actor(girl, { dir: 1 });
 const GRAN = {};
 const granClip = (dir) => (GRAN[dir] ??= (() => { const A = actor(gran, { dir }); return { A, K: A.kneel(80) }; })());
 const TC0 = 2.4;   // inside the kneel hold (as p2a)
-const HOME = { futons: 1, quilts: { F: "empty", K: "empty", G: "empty" }, pendant: 1, boards: 1, lamp: 1, lived: 1, corner: 0.6, cord: 1, cordLen: 25 };
+const HOME = { futons: 1, quilts: { F: "on", K: "on", G: "empty" }, pendant: 1, boards: 1, lamp: 1, lived: 1, corner: 0.6, cornerLayer: "back", cord: 1, cordLen: 25 };
 const blink = (t, a, d = 0.17) => { const q = (t - a) / d; return q > 0 && q < 1 ? Math.sin(q * Math.PI) : 0; };
 const breathBlink = (t, ph) => { const q = ((t + ph) % 3.4 + 3.4) % 3.4; return q < 0.17 ? Math.sin(q / 0.17 * Math.PI) : 0; };
 
@@ -46,7 +46,7 @@ function heads(fn) {   // dry draw with the logs open: the head entries of what 
   let h = []; try { fn(); h = globalThis.__HEADLOG; } finally { for (const [n, v] of keep) globalThis[n] = v; }
   return h;
 }
-const faces = (x, hs) => { for (const h of hs) if (h && !h.hidden && h.view !== "back") x.face(h.head[0], h.head[1], 0.5 * (h.k ?? 60) * 1.2); };
+const faces = (x, hs, k) => { for (const h of hs) if (h && !h.hidden && h.view !== "back") x.face(h.head[0], h.head[1], 0.6 * k); };   // head log k is 1: r from the figure k
 
 // ---------------------------------------------------------------- the pair at FK
 // c.emb(u) -> embrace state; c.hand = { side, tg(t, J) } his near hand (reachTo); c.sandal side; c.drop = { ... }
@@ -78,7 +78,7 @@ function grandma(cam, t, v, o) {
   const sp = GK, q = cam.project(sp), k = 25.5 * q.s, Y = yawIn(v, sp, 180), dir = Math.sin(Y * D2R) >= 0 ? 1 : -1, { A, K } = granClip(dir);
   let st = { ...K.at(TC0 + t), Y };
   const origin = [q.x, q.y], bead = () => { const b = cam.project(BEAD); return [(b.x - origin[0]) / k, (origin[1] - b.y) / k]; };
-  st = reachTo(A, st, "L", bead, { t, t0: -10, ramp: 0.4, step: false, pose: "hold" });
+  st = reachTo(A, st, "L", bead, { t, t0: -10, ramp: 0.4, step: false, pose: "hold", touch: { id: "gran" } });   // the bead hangs in front of her face in V36B
   const pose = { ...st.pose, blink: Math.max(st.pose.blink ?? 0, breathBlink(t, 1.1)), head: { ...st.pose.head, yaw: 0 }, expr: o.expr ?? "calm" };
   const at = { x: q.x + (st.x ?? 0) * k, y: q.y, k, yaw: st.Y, on: "floor-gran" };
   logSurface({ id: "floor-gran", a: [0, q.y], b: [1080, q.y] });
@@ -97,12 +97,12 @@ function frame(t, x, v, c) {
   const qg = cam.project(GK);
   if (c.gran && cam.depth(GK) > 60 && qg.x > -300 && qg.x < 1400) {
     G = grandma(cam, t, v, c.gran);
-    const hd = heads(() => drawStock(gran, G.pose, G.at)); faces(x, hd);
+    const hd = heads(() => drawStock(gran, G.pose, G.at)); faces(x, hd, G.k);
     G.out = G.svg + (lampOn(hd[0]) ? bodyLight(gran, G.pose, G.at, { from: [bulb.x, bulb.y], col: KLK.E.pendant, a: 0.30, heads: 4.6 }) : "") + (c.gran.white ? bodyLight(gran, G.pose, G.at, { from: [bulb.x, bulb.y], col: "#5F6FB0", mode: "multiply", a: c.gran.white, heads: 4.6 }) : "");
   }
   if (c.pair) {
     Pr = pairOf(cam, t, c.u, c.pair);
-    const hd = heads(() => Pr.draw()); faces(x, hd);
+    const hd = heads(() => Pr.draw()); faces(x, hd, 0.97 * Pr.k);
     const lit = c.pair.light ?? lampOn(hd.find((h) => !h.hidden));
     const pairSvg = Pr.draw() + (lit ? bodyLight(() => Pr.draw(), null, { x: Pr.q.x, y: Pr.q.y, k: Pr.k }, { from: [bulb.x, bulb.y], col: KLK.E.pendant, a: 0.30, heads: 4.6 }) : "");
     const front = G && cam.depth(GK) < cam.depth(FK);
@@ -110,7 +110,7 @@ function frame(t, x, v, c) {
     if (c.pair.sandal) {
       const side = c.pair.sandal, foot = Pr.footAt(side), st = { state: "onFoot", wet: 1, foot, pitch: 0, dir: foot.toe[0] >= foot.heel[0] ? 1 : -1 };
       if (c.pair.drop) {
-        const w = Pr.wrist; st.dropLand = w[1];
+        const w0 = Pr.wrist, fl = foot.heel[1] + 0.12 * foot.k, w = [w0[0], Math.max(w0[1], fl)]; st.dropLand = w[1];   // OPEN: his wrist is ABOVE her sole in the stock embrace: the drop lands on the floor beside the foot
         JP.prop("sandal", foot.heel[0], foot.heel[1], foot.k / 25.5, { ...st, drop: 0.1 }, t);
         const tF = JP.LAST.drop?.tFall ?? 0.4, F0 = c.pair.drop.landU - tF;
         st.drop = c.u - F0 >= 0 ? c.u - F0 : undefined;
