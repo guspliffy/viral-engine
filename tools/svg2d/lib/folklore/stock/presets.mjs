@@ -23,7 +23,8 @@
 //                     candyCheek (o.cheek "left" | "right" (default) | "off"; close-ups only, k >= 120). Japan 1979 schoolgirl.  (Kuchisake girl, key I4 / I6)
 //   granny-kappogi    elder round/bun/lines/dress: moss house dress + cream apron (reads as a kappogi), grey bun + dark comb (ribbon key).  (Kuchisake grandmother)
 //   girl-llano        child round/plait/freckles/blusa (palette llano): loose white blouse with a row of 7 ochre dots at the round neck, elbow sleeves, faded teal
-//                     skirt to mid shin (hem band 0.08), one long plait + ochre tie, bare feet, warm tan skin; layers strawHat, toes. preset("girl-llano", { owner, hat })
+//                     skirt to mid shin (hem band 0.08), one long plait + ochre tie, bare feet, warm tan skin; layers strawHat (brim 1.6 x head, crown 0.30), toes,
+//                     plaitFront (plait over the near shoulder in front / 3/4 views, gold bow); brows level (browC: the girl face redraws eyes + brows). preset("girl-llano", { owner, hat })
 //                     o.hat "on" (default) | "back" (hat on her back, string a V on the chest) | "off"; pose.hat per frame overrides. Venezuelan llanos girl, 9. (El Silbon, 11 Dec)
 //   abuela-shawl      elder round/bun/lines/robe: dark blue shawl (layer wool) over a long plum skirt-dress, cream lining at neck and cuffs, grey bun + ochre ribbon, warm tan
 //                     skin. preset("abuela-shawl", { owner }). (El Silbon grandmother)
@@ -64,7 +65,7 @@ const DEFS = {
     colours: { top: "#27306b", topS: "#1b214d", accent: "#27306b", shoe: "#f2eff6", sole: "#bdb6cc", hat: "#f2c21f", hatS: "#c9971a", pack: "#d2243c", packS: "#a01829",
       brass: "#d9a441", collar: "#f4f2ec", collarS: "#d6d0c4", stripe: "#27306b" } }, ["schoolHat", "randoseru", "sailorCollar", "candyCheek"]],
   "girl-llano": (o) => ["child", { head: "round", hair: "plait", face: "freckles", garment: "blusa", palette: "llano",
-    colours: { ...bare(SKIN.warmTan), blush: BLUSH, mouth: MOUTH, ...DARK_HAIR, tie: "#d9a441" } }, ["strawHat", "toes"], { hat: o.hat ?? "on" }],
+    colours: { ...bare(SKIN.warmTan), blush: BLUSH, mouth: MOUTH, ...DARK_HAIR, tie: "#d9a441", brow: "none", browC: "#1a1420" } }, ["strawHat", "toes", "plaitFront"], { hat: o.hat ?? "on" }],
   "abuela-shawl": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "robe", palette: "indigo",
     colours: { ...SKIN.warmTan, blush: BLUSH, mouth: MOUTH, hair: "#b9b4ae", hairS: "#8f8a86", brow: "#a9a49e", top: "#5a2a4a", topS: "#43203a", shawl: "#2b2f6b", shawlS: "#20234f",
       lining: "#efe6d0", ribbon: "#d9a441", shoe: "#3a2f2a" } }, ["wool"]],
