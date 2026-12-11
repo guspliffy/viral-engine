@@ -134,7 +134,7 @@ export function jdRoom(view, t = 0, o = {}) {
     return floorPool({ x: pq.x, y: pq.y, rx: Math.min(900, r), ry: Math.min(330, r * 0.36), col: warm ? "#FF9A40" : "#7F90D0", a: (q.a ?? 0.28) * (warm ? clamp(lvl / 0.45, 0.3, 1.4) : 0.6) });
   };
   // the storm's cold moon lift (S0: mean luminance >= 22 % in every frame, 25-40 % in shots 1-5): a screen wash, stronger the less the fire lights the room; o.lift overrides (0 = none)
-  const liftA = o.lift ?? ((lvl < 0.05 ? 0.24 : lvl < 0.6 ? 0.2 : 0.06) + (shot <= 5 ? 0.06 : 0)), liftSvg = liftA > 0.005 ? `<rect width="1080" height="1920" fill="#8D9CD6" opacity="${liftA.toFixed(3)}" style="mix-blend-mode:screen"/>` : "";
+  const liftA = o.lift ?? ((lvl < 0.05 ? 0.24 : lvl < 0.6 ? 0.2 : 0.06) + (shot <= 5 ? 0.02 : 0)), liftSvg = liftA > 0.005 ? `<rect width="1080" height="1920" fill="#8D9CD6" opacity="${liftA.toFixed(3)}" style="mix-blend-mode:screen"/>` : "";
   return {
     cam, camRoom: c, bedDx: bdx || 0, view: base, framing: F ? view : null, state: st,
     back: `${P.head}${P.rBack}${P.flWall}${P.rug}`, floor: `${P.flFloor}${P.bandsFloor}${P.floorPool}`,
