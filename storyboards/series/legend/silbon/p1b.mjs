@@ -46,7 +46,9 @@ const HANG = (gq, kg, dx) => [gq.x + dx * kg, gq.y - 2.9 * kg];   // where her h
 // ================================================================================================ SHOT 5 (porch, P-RUN)
 const T5 = 8.75, RISE = SW.PLAN.MARKS.himRise;
 // P-RUN as designed leaves her 280 px and hides her behind the door post / his legs at the door: over F 1400 (her 1.27x bigger) and cx 820 -> 850 (the door lands x ~370, he x ~500), drift 30 px toward the door
-const view5 = (u) => SW.viewAt("P-RUN", { F: 1400, cx: 820, to: { cx: 850 }, u });
+// FIX PASS: cy -120 (camera tilts up): his face, lowered by the lunge to y ~25 at 9.6-10.1, stays wholly above the frame top (FACE_EDGE f2 was 76 % out)
+const CY5 = SW.view("P-RUN").cy - 120;
+const view5 = (u) => SW.viewAt("P-RUN", { F: 1400, cx: 820, cy: CY5, to: { cx: 850 }, u });
 const RUN_STEPS = 5, SWIPE_T = 9.35, SWIPE_AIM_T = 9.62;
 const gA = actor(girlOn, { dir: -1 }), gB = actor(girlBack, { dir: -1 });
 const RUN_ON = gA.run(RUN_STEPS), RUN_BACK = gB.run(RUN_STEPS);
@@ -56,10 +58,11 @@ const TC_A = 0.75, TC_END = 2.6, SPEED = 1.5, UD = 0.45, T_OFF = 0.20, OFF = 2.0
 const U_RUN1 = UD + (TC_END - TC_A) / SPEED;
 const tcOf = (u) => (u < UD ? TC_A : u < U_RUN1 ? TC_A + (u - UD) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
 const R0 = play(TC_A, RUN_ON).pose.root?.[2] ?? 0;
-const RUN_PATH = [[-8, 225, 0], [0, 20, 0], [0, -4, 0]], PATH_LEN = [205, 24];   // she stops 31 cm in front of grandma (0,-35), not on her (spec: both at (0,-35))
+const XS = 15, GX = -25;   // FIX PASS: she stops BESIDE grandma (girl x 15, grandma x -25 = near her S06 spot (-30,-45), both in the doorway, 96 px apart), not in front of her: grandma's arms never cross the girl's face
+const PATH_LEN = [208, 24];   // she stops 31 cm in front of grandma (0,-35), not on her (spec: both at (0,-35))
 function pathAt(f) {   // fraction 0..1 of the run (after the dismount steps) -> plan point
   const tot = PATH_LEN[0] + PATH_LEN[1], d0 = OFF * 25.5, d = d0 + clamp(f) * (tot - d0);
-  return d <= PATH_LEN[0] ? [lerp(-8, 0, d / PATH_LEN[0]), lerp(225, 20, d / PATH_LEN[0]), 0] : [0, lerp(20, -4, (d - PATH_LEN[0]) / PATH_LEN[1]), 0];
+  return d <= PATH_LEN[0] ? [lerp(-8, XS, d / PATH_LEN[0]), lerp(225, 20, d / PATH_LEN[0]), 0] : [XS, lerp(20, -4, (d - PATH_LEN[0]) / PATH_LEN[1]), 0];
 }
 function runState(view, u) {
   const q = P3(view), A = u < 0.8 ? gA : gB, clip = u < 0.8 ? RUN_ON : RUN_BACK, person = u < 0.8 ? girlOn : girlBack;
@@ -86,13 +89,13 @@ function draw5(t, x) {
     const gs = hammockSit(gA, HS, t, { dangle: true, yaw: -35, expr: "fear" });
     const B0 = girlRun(view, UD);
     const A0 = { pose: { ...gs.pose, expr: "fear" }, Y: gs.state.Y, x: 0 }, B1 = { pose: B0.pose, Y: B0.at.yaw, x: (B0.at.x - gs.at.x) / B0.k };
-    const e = ease(u / UD), st = bridge(A0, B1, e, { first: "L", win: { L: [0.1, 0.5], R: [0.5, 0.92] } });
-    const at = { x: gs.at.x + st.x * B0.k + (1 - e) * (H.sh(gs.at.x, H.S(gs.at.x)) - HS.sh(gs.at.x, HS.S(gs.at.x))), y: gf.y, k: B0.k, yaw: st.Y, on: "floor" };
+    const e = u / UD, st = bridge(A0, B1, e, { first: "L", win: { L: [0.1, 0.5], R: [0.5, 0.92] } });
+    const at = { x: gs.at.x + st.x * B0.k + (1 - ease(e)) * (H.sh(gs.at.x, H.S(gs.at.x)) - HS.sh(gs.at.x, HS.S(gs.at.x))), y: gf.y, k: B0.k, yaw: st.Y, on: "floor" };
     if (e > 0.5) { girlSvg = drawLayered(girlOn, st.pose, at); } else { hamSvg = drawHammock(girlOn, H, { ...gs, pose: st.pose, at: { ...at, on: undefined } }); }
     G = { person: girlOn, pose: st.pose, at, k: B0.k };
   } else { G = girlRun(view, u); girlSvg = drawLayered(G.person, G.pose, G.at); }
   // grandma: in the doorway at (0,-35), facing out (3/4 toward the porch), takes the girl's near HAND at chest height u 1.30-2.05 (hand to hand, never across her face), the pair slips left out of the light by 10.80
-  const gq = q(0, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
+  const gq = q(GX, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
   const slip = -0.6 * ease((u - 1.60) / 0.45);
   const hand = (tt) => { const Gx = girlRun(view, tt); return [Gx.at.x - 0.55 * Gx.k, Gx.at.y - 2.9 * Gx.k]; };
   const sh = hand(U_RUN1 + 0.1);   // her hand where she stops (a constant target: the hand never chases the runner)
@@ -190,9 +193,9 @@ function draw6(t, x) {
     const gripOf = (tt) => { const p = PR.gripPoint("bar", barState(tt), "endE").p; return [bc.x + p[0] * kb, bc.y + p[1] * kb]; };
     const rel = DROP0 + 0.5 * (DROP1 - DROP0);
     // FIX PASS: the hand on the bar end until the release, then it returns to her side (HANG on the grip's side of the shoulder) over 0.4 s: no held-out hand; open at the cut, closes on the bar 6 f in
-    const home = HANG(gq, kg, 0.7), back = path([[rel, gripOf(rel)], [rel + 0.4, home]]);
+    const home = HANG(gq, kg, 0.7), back = path([[rel, gripOf(rel)], [rel + 0.46, home]]);
     const tgt6 = (tt) => (tt <= rel ? gripOf(tt) : back(tt));
-    const pose6 = t < x.t0 + 0.2 || t > rel ? "open" : "hold";
+    const pose6 = t < x.t0 + 0.2 || t > rel + 0.08 ? "open" : "hold";
     const gst = reachTo(gActor, st0, "R", toHH(gq, kg, tgt6), { t, t0: x.t0 - 1, ramp: 0.2, pose: pose6 });
     const girl = drawGirlHide(view, t, x.t0);
     // FIX PASS (Sol 16): the leaf starts ajar (25 deg), closes over 4 f (10.82-10.95, accelerating) and hits at 10.95: a 2 px frame shake over 4 f + dust; then the door still shaking from outside (2 px, 6 f at 11.20)
