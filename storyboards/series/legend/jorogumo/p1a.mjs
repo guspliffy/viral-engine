@@ -144,7 +144,8 @@ function draw3(t, x) {
   // lieSide with the head on the girlHead anchor; the foot (and its edge) sit off frame to the right
   const base = { k, y: 0, dir: 1, view: "side", footIn: 1, lids: "fakeSleep", pulse: x.TIM.lids.pulse, slide: { d: lerp(0.15, 0.30, u / 1.4), t0: t - 2, dur: 2 } };
   const surf = pt(v, [AN.girlHead[0], -292, 30]).y, edge = hd.x + 6.5 * k, water = surf + 0.42 * k;
-  const o1 = { ...base, y: surf, edge, water }, s0 = lieSide(Ag, t, { ...o1, x: 0 }), xx = hd.x - s0.headAt[0], s = lieSide(Ag, t, { ...o1, x: xx });
+  // the head sits on the anchor at the shot's first frame (slide 0.15); the slide then moves her toward the feet
+  const o1 = { ...base, y: surf, edge, water }, s0 = lieSide(Ag, x.t0, { ...o1, x: 0, slide: { d: 0.15, t0: x.t0 - 2, dur: 2 } }), xx = hd.x - s0.headAt[0], s = lieSide(Ag, t, { ...o1, x: xx });
   const lim = TH.ankleOf(girl, s.pose, "low", s.at), gp = FW.anchor(v, "gap");
   const far = [gp.x, gp.y], head = TH.loopHead(far, lim, { turns: 5 });
   const taut = TH.thread([far, head], "taut", t, { k: 5, hh: k, pluckAt: [], threat: 1 });
