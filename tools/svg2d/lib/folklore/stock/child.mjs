@@ -143,8 +143,8 @@ function face(F, c, fb, ctx) {
       if (side !== f && F.as > 0.6) continue;
       for (const [dx, dy] of [[0.2, 0.08], [0.26, 0.1], [0.23, 0.13]]) s += ellipse(F.p(fb.fx(side * dx), dy + ny), 0.014 * k, 0.012 * k, "#c48a74");
     }
-  } else if (v === "toothgap" && !e.fear && !e.up) {   // base v2 (Fable F2): teeth only in calm and talk; they floated in lookUp, fear, scream
-    const m = fb.mouth, tw = 0.032 * k * (1 - 0.3 * F.as), th = (e.scream || e.fear || e.talk > 0.05 ? 0.035 : 0.03) * k, g = 0.007 * k;
+  } else if (v === "toothgap" && !e.fear && !e.up && (e.talk > 0.05 || e.scream)) {   // base v2: teeth only inside an open mouth (talk); they floated in lookUp/fear and hung below the closed lip as buck teeth (Jonny 11 Dec)
+    const m = fb.mouth, fs = Math.min(1, 0.55 + e.talk), tw = 0.026 * k * (1 - 0.3 * F.as) * fs, th = 0.028 * k * fs, g = 0.006 * k;   // small, grow with the open mouth
     const y0 = m[1] - (e.scream ? 0.11 * k : e.fear ? 0.03 * k : e.talk > 0.05 ? 0.0 : -0.008 * k);
     for (const sd of [-1, 1]) {
       const x0 = m[0] + sd * g, x1 = x0 + sd * tw;
