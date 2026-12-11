@@ -16,7 +16,7 @@
 //   defs() grade() vignette() grain(seed, a = .04)   as the other legend looks: grade = cold multiply (white -> GRADE.cold by th) above th .02; dawn adds a grey-rose multiply.
 //   ink lightBlobs wob patches dabs blades smoothPath taperPts taper paint compact n lerp clamp hash mix W H INK  the folklore painterly marks, as is.
 //   resetIds() / uid(prefix)   per-frame id counter ("jo<prefix><n>") for clipPaths.   keys = every palette key name.
-// KEYS (after mood()): sky0 sky1 sky2 ridge | cliff cliffLit cliffDark moss mossLit rock rockLit rockDark stump stumpTop soil hole |
+// KEYS (after mood()): sky0 sky1 sky2 ridge | cliff cliffLit(dusk #f2b25c) cliffRock(#8a7458 dusk, the warm rock under the lit face) cliffDark gapHollow(#1a1f2a, the wet hollow in the gap) lichen leaf(floating leaves) moss mossLit rock rockLit rockDark stump stumpTop soil hole |
 //   fallW fallM fallD foam foamD spray mist | poolDeep poolMid poolPale poolFar reflect glint | trunk trunkLit needle needleLit fern fernLit berry | gold (her kimono) kimBlack + the folklore BASE_SRC keys (people).
 // Deterministic: hash seeds only; no random, no wall clock.
 import { makeLook, BASE_SRC, INK, W, H, n, lerp, hash, mix } from "./folklore/look.mjs";
@@ -28,7 +28,8 @@ const GRADE = { cold: "#b8b2ee", dawn: "#e8e2e8" };
 const TABLE = [
   ["sky0", "#3a2060", "#171530", "#a48e9a", "#6e6280"], ["sky1", "#8a3a7a", "#2c2060", "#b9a0a6", "#8a7a8e"], ["sky2", "#ffa860", "#4a3a86", "#c9a8a6", "#a08a98"],
   ["ridge", "#5a4a8a", "#2a2455", "#9a8ca4", "#6e6684"],
-  ["cliff", "#4a3a5a", "#2a2450", "#4a4a62", "#323a56"], ["cliffLit", "#f0a850", "#8a5a98", "#8a8aa0", "#5a6684"], ["cliffDark", "#2a2040", "#151230", "#2c3048", "#1c2238"],
+  ["cliff", "#4a3a5a", "#2a2450", "#4a4a62", "#323a56"], ["cliffLit", "#f2b25c", "#8a5a98", "#8a8aa0", "#5a6684"], ["cliffRock", "#8a7458", "#4a4468", "#6a6474", "#4a5068"],
+  ["gapHollow", "#1a1f2a", "#0c0e1c", "#1c2430", "#121a26"], ["lichen", "#c8c890", "#7a9a9a", "#a8bca4", "#6a8a8a"], ["leaf", "#d68a3a", "#8a5a78", "#b88a6a", "#7a6a7a"], ["cliffDark", "#2a2040", "#151230", "#2c3048", "#1c2238"],
   ["moss", "#4e6b3a", "#2a4a44", "#3e6a5a", "#2a4e4e"], ["mossLit", "#9ab040", "#5a7a70", "#6a9a80", "#4a7a74"],
   ["rock", "#b8804a", "#5e4a78", "#7a6a7e", "#5a5a72"], ["rockLit", "#e8a458", "#8a6a8e", "#9a8a94", "#6e6e88"], ["rockDark", "#6a4a5a", "#2e2650", "#4a4258", "#34344c"],
   ["stump", "#8a5230", "#40305a", "#5a4650", "#3e3e56"], ["stumpTop", "#e0a864", "#8a6a8a", "#a88a7a", "#7a6e80"], ["soil", "#4a3228", "#201a38", "#3a3040", "#262a3c"], ["hole", "#160e1c", "#0a0818", "#1a1422", "#101420"],
