@@ -50,7 +50,13 @@ function atForHead(person, pose, yaw, k, to) {
   const at = { x: to[0], y: to[1] + person.fig.P.head * k, k, yaw, on: "floor" }, h = headOf(person, pose, at);
   return { ...at, x: at.x + (to[0] - h[0]), y: at.y + (to[1] - h[1]) };
 }
-const faceOf = (owner) => faceBoxes().find((f) => f.owner === owner);
+// the face box of a drawn person from a QUIET probe (the board render sets no __HEADLOG, so faceBoxes() would be empty there): null for back views
+function faceBox(person, pose, at) {
+  const r = quiet(() => drawLayered(person, pose, at)), keep = globalThis.__HEADLOG;
+  globalThis.__HEADLOG = r.heads; const f = faceBoxes().find((b) => b.owner === String(person.owner ?? person.fig?.owner ?? r.heads.at(-1)?.owner)) ?? faceBoxes().at(-1); globalThis.__HEADLOG = keep;
+  return f ?? null;
+}
+const addFace = (x, boxes, person, pose, at, r) => { const f = faceBox(person, pose, at); if (f) { x.face(f.x, f.y, r); boxes.push(f); } };
 const laneOf = (at, k, p) => [(p[0] - at.x) / k, (at.y - p[1]) / k];                  // screen px -> the holder's lane (hh from the feet origin, y up)
 const mouthExpr = (x, id, t, base) => { const m = x.talk(id, t); return m > 0.03 ? { state: "talk", talk: m } : base; };
 
@@ -78,7 +84,7 @@ function draw7(t, x) {
   const wSvg = drawLayered(wang, pose, at);
   const wLit = bodyLight(wang, pose, at, { from: [lq.x, lq.y], col: PK.E.lantern, a: 0.3 });
   const wPool = floorPool({ x: q.x, y: q.y, rx: 1.4 * k, col: PK.E.lanternPool, k: 0.8 });
-  x.face(...(() => { const f = faceOf("wang"); return f ? [f.x, f.y, 0.45 * k] : [q.x, q.y - 6 * k, 0.45 * k]; })());
+  const boxes = []; addFace(x, boxes, wang, pose, at, 0.45 * k);
   // ---- the slim figure: walkTo from 13.60 in lane y 3700 (lantern 7), lit only inside the pool
   let gSvg = "", gPool = "", gLit = "";
   if (t >= 13.60) {
@@ -93,7 +99,7 @@ function draw7(t, x) {
     gLit = bodyLight(girl, gpose, gat, { from: [glq.x, glq.y], col: PK.E.lantern, a: 0.3 * lvl })
       + (lvl < 0.99 ? bodyLight(girl, gpose, gat, { from: [gx, gq.y], col: "#0d1030", a: 0.6 * (1 - lvl), mode: "multiply" }) : "");
   }
-  const set = P.back + gPool + gSvg + gLit + wPool + wSvg + wLit + P.mid + P.front + P.light(faceBoxes());
+  const set = P.back + gPool + gSvg + gLit + wPool + wSvg + wLit + P.mid + P.front + P.light(boxes);
   return finish(set, t);
 }
 
@@ -118,7 +124,7 @@ function draw8(t, x) {
   const lq1 = cam.project([-300, 250, 320]), lq2 = cam.project([-300, 650, 320]);
   const tLit = bodyLight(tao, tpose, tat, { from: [lq1.x, lq1.y], col: PK.E.lantern, a: 0.3 });
   const tPool = floorPool({ x: tq.x, y: tq.y, rx: 1.4 * tk, col: PK.E.lanternPool, k: 0.8 });
-  const tf = faceOf("taoist"); if (tf) x.face(tf.x, tf.y, 0.45 * tk);
+  const boxes = []; addFace(x, boxes, tao, tpose, tat, 0.45 * tk);
   const tArm = quiet(() => drawLayered(tao, tpose, tat)).arms.filter((a) => String(a.owner).endsWith(".L")).at(-1);   // the Taoist's near forearm (probe: elbow + wrist in px)
   // ---- Wang: stumbles in (walkTo 4 steps, 0.75 s, from the left), then stands; from 17.00 his near hand grips the Taoist's near forearm
   const wq = cam.project([-200, 500, 0]), wk = HH * wq.s;
@@ -133,8 +139,8 @@ function draw8(t, x) {
   const wSvg = drawLayered(wang, wpose, wat);
   const wLit = bodyLight(wang, wpose, wat, { from: [lq2.x, lq2.y], col: PK.E.lantern, a: 0.3 });
   const wPool = floorPool({ x: wq.x, y: wq.y, rx: 1.4 * wk, col: PK.E.lanternPool, k: 0.8 });
-  const wf = faceOf("wang"); if (wf) x.face(wf.x, wf.y, 0.45 * wk);
-  const set = P.back + tPool + tSvg + tLit + P.mid + wPool + wSvg + wLit + P.front + P.light(faceBoxes());
+  addFace(x, boxes, wang, wpose, wat, 0.45 * wk);
+  const set = P.back + tPool + tSvg + tLit + P.mid + wPool + wSvg + wLit + P.front + P.light(boxes);
   return finish(set, t);
 }
 
@@ -157,8 +163,8 @@ function draw9(t, x) {
   const at = { ...AT9, x: AT9.x + near.x * k, yaw: near.Y };
   const tSvg = drawLayered(tao, pose, at);
   const tLit = bodyLight(tao, pose, at, { from: [200, 300], col: PK.E.lantern, a: 0.25 });
-  const tf = faceOf("taoist"); if (tf) x.face(tf.x, tf.y, 0.5 * k);
-  const set = P.back + tSvg + tLit + P.mid + P.front + P.light(faceBoxes());
+  const boxes = []; addFace(x, boxes, tao, pose, at, 0.5 * k);
+  const set = P.back + tSvg + tLit + P.mid + P.front + P.light(boxes);
   return finish(set, t);
 }
 
@@ -187,7 +193,7 @@ function draw10(t, x) {
   const T = tState(t), tSvg = drawLayered(tao, T.pose, T.at);
   const tLit = bodyLight(tao, T.pose, T.at, { from: [cam.project([-250, 400, 330]).x, cam.project([-250, 400, 330]).y], col: PK.E.lantern, a: 0.3 });
   const tPool = floorPool({ x: tq.x, y: tq.y, rx: 1.4 * tk, col: PK.E.lanternPool, k: 0.8 });
-  const tf = faceOf("taoist"); if (tf) x.face(tf.x, tf.y, 0.45 * tk);
+  const boxes = []; addFace(x, boxes, tao, T.pose, T.at, 0.45 * tk);
   // ---- the whisk before the hand-over: where the handle ends are (grip middle +- 7 cm along the handle)
   const endsOf = (w, tt) => { const r = (w.rot * Math.PI) / 180, ux = Math.sin(r), uy = -Math.cos(r), d = 7 * kk(tt); return { up: [w.gx + ux * d, w.gy + uy * d], dn: [w.gx - ux * d, w.gy - uy * d], rot: w.rot }; };
   const tw = (tt, tS, real) => {
@@ -214,8 +220,8 @@ function draw10(t, x) {
   if (t >= T_HAND) { const w = holdProp(wang, wpose, wat, "R", spec(t, -7)); whiskSvg = w.svg; }
   const wSvg = drawLayered(wang, wpose, wat);
   const wLit = bodyLight(wang, wpose, wat, { from: [cam.project([-250, 400, 330]).x, cam.project([-250, 400, 330]).y], col: PK.E.lantern, a: 0.3 });
-  const wf = faceOf("wang"); if (wf) x.face(wf.x, wf.y, 0.5 * wk);
-  const set = P.back + tPool + tSvg + tLit + P.mid + wSvg + wLit + whiskSvg + P.front + P.light(faceBoxes());
+  addFace(x, boxes, wang, wpose, wat, 0.5 * wk);   // back 3/4: skipped when the stock draws the back of the head
+  const set = P.back + tPool + tSvg + tLit + P.mid + wSvg + wLit + whiskSvg + P.front + P.light(boxes);
   return finish(set, t);
 }
 

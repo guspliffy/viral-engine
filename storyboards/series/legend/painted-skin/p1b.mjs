@@ -39,6 +39,11 @@ function headProbe(person, pose, at) {
   try { drawLayered(person, pose, at); const L = globalThis.__HEADLOG; return L[L.length - 1].head.slice(); }
   finally { LOGS.forEach((n, i) => { globalThis[n] = keep[i]; }); }
 }
+// the face box of a drawn person from a quiet probe (the board render sets no __HEADLOG, so faceBoxes() is empty there); null for back views
+function faceBox(person, pose, at) {
+  const keep = LOGS.map((n) => globalThis[n]); LOGS.forEach((n) => { globalThis[n] = []; });
+  try { drawLayered(person, pose, at); return faceBoxes().at(-1) ?? null; } finally { LOGS.forEach((n, i) => { globalThis[n] = keep[i]; }); }
+}
 // `at` that puts the head centre of `pose` on `to` (feet off frame): origin y from the head height, then one probe correction
 function atForHead(person, pose, yaw, k, to) {
   let at = { x: to[0], y: to[1] + person.fig.P.head * k, k, yaw, on: "floor" };
@@ -78,10 +83,10 @@ function draw4(t, x) {
   { const hp = headProbe(girl, gs.pose, at); at = { ...at, x: at.x + hc[0] - hp[0], y: at.y + hc[1] - hp[1] }; }   // head target every frame (the turn swings the head about the body origin: it would sweep over the hole)
   const gSvg = drawLayered(girl, gs.pose, at);
   const gLit = bodyLight(girl, gs.pose, at, { from: [1080, 1500], col: PK.E.candle, a: 0.3 });
-  const S = SD.layers(v, t, { candle: lv, t, faces: faceBoxes() });
-  const set = S.back + wangSvg + S.mid + S.wall + S.yard + gSvg + gLit + S.front + S.light;   // the girl is nearer than the wall (slots.mid would put the wall over her)
-  const fb = faceBoxes().find((f) => f.owner === "girl");
+  const fb = faceBox(girl, gs.pose, at), boxes = fb ? [fb] : [];
   if (fb && t < 8.05) x.face(fb.x, fb.y, 0.45 * k);
+  const S = SD.layers(v, t, { candle: lv, t, faces: boxes });
+  const set = S.back + wangSvg + S.mid + S.wall + S.yard + gSvg + gLit + S.front + S.light;   // the girl is nearer than the wall (slots.mid would put the wall over her)
   return finish(set, t);
 }
 
@@ -97,7 +102,7 @@ function draw5(t, x) {
   const gSvg = drawLayered(girl, pose, at);
   const gLit = bodyLight(girl, pose, at, { from: [200, 1920], col: PK.E.candle, a: 0.3 });
   x.face(540, 1300, 0.5 * k);
-  const S = SD.layers(v, t, { candle: lv, t, faces: faceBoxes() });
+  const fb5 = faceBox(girl, pose, at), S = SD.layers(v, t, { candle: lv, t, faces: fb5 ? [fb5] : [] });
   const set = S.back + gSvg + gLit + S.mid + S.wall + S.yard + S.front + S.light;
   return finish(set, t);
 }
@@ -138,7 +143,7 @@ function draw6(t, x) {
   const gh = headProbe(girl, gpose, gat0);
   const gat = { ...gat0, x: wc.x - gh[0], y: wc.y - 10 - gh[1] };
   const sil = win > 0.01 ? PS.girlShadow(girl, gpose, gat, { col: PK.E.shadowPaper, silent: true }) : "";
-  const S = SD.layers(v, t, { candle: lv, t, wide: true, faces: faceBoxes() });
+  const fb6 = faceBox(wang, pose, at), S = SD.layers(v, t, { candle: lv, t, wide: true, faces: fb6 ? [fb6] : [] });
   const set = S.back + S.mid + S.wall + sil + S.yard + pool + wSvg + wLit + S.front + S.light;
   return finish(set, t);
 }
