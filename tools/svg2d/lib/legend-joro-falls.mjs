@@ -76,18 +76,30 @@ export function sandalPlan(t) {
 const SPOTS = { shelfW: [-310, -285, 30], shelfM: [-200, -262, 30], shelfE: [-80, -300, 30], shelfN: [-150, -355, 30], bankStump: [-260, -520, 25], bankN: [-215, -620, 25], clear: [-560, -60, 25], clearE: [-440, -110, 25], pathA: [-700, 150, 25], pathB: [-900, 420, 25] };
 
 // ---------------------------------------------------------------- the ten views (camera numbers solved from the keys; see VIEW_TABLE)
+// look-at helper: the camera sits at C, looks at `at`, and `at` lands on screen px `px` (cx, cy = px: the principal point carries the framing, no keystone)
+const look = (C, at, F, px, ex) => { const dx = at[0] - C[0], dy = at[1] - C[1], hz = Math.hypot(dx, dy); return { C, yaw: Math.round(Math.atan2(dy, dx) * 1800 / Math.PI) / 10, pitch: Math.round(Math.atan2(C[2] - at[2], hz) * 1800 / Math.PI) / 10, F, cx: px[0], cy: px[1], ...ex }; };
 export const VIEWS = {
-  "F-FRAME0": { C: [0, 0, 224], yaw: -90, pitch: 0, F: 1100, cx: 540, cy: 828, shot: 1, wl: 1520, th: 0.1, dawn: 0, what: "low 3/4 from the bank: rock lower third, falls + gap + cliff shadow above" },
-  "F-ANKLE": { C: [95, -150, 40], yaw: -133, pitch: 14, F: 1500, cx: 540, cy: 900, shot: 2, wl: 1500, th: 0.25, dawn: 0, what: "close on the rock edge at water level: the ankle and the loops" },
-  "F-FACE": { C: [-100, -150, 52], yaw: -90, pitch: 6, F: 1250, cx: 540, cy: 930, shot: 3, wl: 1650, th: 0.35, dawn: 0, what: "close on the rock: the sleeper's face" },
-  "F-EDGE": { C: [-960, -20, 150], yaw: -22, pitch: 2, F: 900, cx: 540, cy: 900, shot: 4, wl: 1500, th: 0.3, dawn: 0, what: "the clearing edge: chopping block, the pool and falls far" },
-  "F-LOW": { C: [-60, -215, 45], yaw: -62, pitch: 2, F: 1000, cx: 540, cy: 900, shot: 5, wl: 1250, th: 0.45, dawn: 0, what: "low over the pool from the rock, falls far" },
-  "F-GAP": { C: [181, -1190, 250], yaw: -90, pitch: 2, F: 1500, cx: 540, cy: 960, shot: 7, wl: 1700, th: 0.65, dawn: 0, what: "close through the gap in the falls" },
-  "F-STUMP": { C: [-330, -60, 95], yaw: -75, pitch: 3, F: 1250, cx: 540, cy: 900, shot: 8, wl: 1500, th: 0.85, dawn: 0, what: "stump + rock + falls" },
-  "F-WIDE": { C: [-700, 480, 360], yaw: -58, pitch: 9, F: 720, cx: 540, cy: 960, shot: 10, wl: 1500, th: 0.15, dawn: 0, what: "the whole pool from the path" },
-  "F-RISE": { C: [-215, -205, 287], yaw: -62, pitch: 0, F: 1100, cx: 540, cy: 640, shot: 14, wl: 1150, th: 0.45, dawn: 1, what: "dawn, across the pool from the bank: she rises mid-right, the father left foreground" },
-  "F-BANK": { C: [60, -150, 190], yaw: -150, pitch: 4, F: 1000, cx: 540, cy: 900, shot: 15, wl: 1500, th: 0.3, dawn: 1, what: "dawn: the father on the bank seen from the water" },
+  "F-FRAME0": { C: [0, 0, 224], yaw: -90, pitch: 0, F: 1100, cx: 540, cy: 828, shot: 1, wl: 1520, th: 0.1, dawn: 0, what: "low 3/4 from the bank: rock lower third, falls + gap + cliff shadow above (key I1)" },
+  "F-ANKLE": look([78, -150, 34], [-6, -268, 10], 1500, [560, 1010], { shot: 2, wl: 1330, th: 0.25, dawn: 0, what: "close on the rock edge at water level: the ankle, the loops, the sandal slipping" }),
+  "F-FACE": look([-100, -168, 52], [-105, -292, 40], 1250, [520, 930], { shot: 3, wl: 1700, th: 0.35, dawn: 0, what: "close on the rock: the sleeper's face" }),
+  "F-EDGE": look([-1000, 60, 165], [-250, -560, 60], 900, [600, 1030], { shot: 4, wl: 1500, th: 0.3, dawn: 0, what: "the clearing edge: chopping block, the path, the pool and the falls far" }),
+  "F-LOW": look([-10, -190, 40], [150, -900, 20], 1000, [600, 880], { shot: 5, wl: 1300, th: 0.45, dawn: 0, what: "low over the pool from the rock tip: legs in the water, falls far" }),
+  "F-GAP": look([181, -1060, 260], [181, -1486, 300], 1500, [540, 820], { shot: 7, wl: 1700, th: 0.65, dawn: 0, what: "close through the gap in the falls: her face at ANCHORS.gap" }),
+  "F-STUMP": look([-330, -60, 95], [-190, -520, 90], 1250, [560, 930], { shot: 8, wl: 1500, th: 0.85, dawn: 0, what: "stump + rock + falls" }),
+  "F-WIDE": look([-560, 150, 300], [250, -780, 40], 1000, [540, 1020], { shot: 10, wl: 1500, th: 0.15, dawn: 0, what: "the whole pool from the path" }),
+  "F-RISE": { C: [-215, -205, 287], yaw: -62, pitch: 0, F: 1100, cx: 540, cy: 640, shot: 14, wl: 1150, th: 0.45, dawn: 1, what: "dawn, across the pool from the bank: she rises mid-right, the father left foreground (key I6)" },
+  "F-BANK": look([60, -330, 150], [-150, -435, 125], 1000, [420, 1000], { shot: 15, wl: 1500, th: 0.3, dawn: 1, what: "dawn: the father on the bank seen from the water (3/4 front)" }),
 };
+// back-project a screen px of a view onto the plane h -> plan [x, y, h]
+export function unproject(view, px, py, h = 0) {
+  const v = typeof view === "string" ? VIEWS[view] : view, th = rad(v.yaw), pi = rad(v.pitch || 0), f = [Math.cos(th) * Math.cos(pi), Math.sin(th) * Math.cos(pi), -Math.sin(pi)], r = [-Math.sin(th), Math.cos(th), 0];
+  const u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]], a = (px - v.cx) / v.F, b = -(py - v.cy) / v.F, d = [f[0] + a * r[0] + b * u[0], f[1] + a * r[1] + b * u[1], f[2] + a * r[2] + b * u[2]], t = (h - v.C[2]) / d[2];
+  return [Math.round(v.C[0] + t * d[0]), Math.round(v.C[1] + t * d[1]), h];
+}
+// F-RISE fixes two things (key I6): she rises where the water line is y 1150 at x 670, the father's feet are at (300, 1850) on the bank
+ANCHORS.riseAt = unproject("F-RISE", 670, 1150, 0); ANCHORS.fatherBank = unproject("F-RISE", 300, 1850, PLAN.GROUND_H);
+ANCHORS.poleTip = [ANCHORS.fatherBank[0] + 80, ANCHORS.fatherBank[1] - 85, 0];
+SPOTS.bankRise = ANCHORS.fatherBank;
 export const VIEW_NAMES = Object.keys(VIEWS);
 export const MOOD_OF = Object.fromEntries(VIEW_NAMES.map((v) => [v, { th: VIEWS[v].th, dawn: VIEWS[v].dawn }]));
 const viewObj = (v) => (typeof v === "string" ? (VIEWS[v] ?? (() => { throw new Error(`falls: no view "${v}" (have: ${VIEW_NAMES.join(", ")})`); })()) : v);
@@ -120,7 +132,8 @@ const sk = (pts, col, w, a = 1, extra = "") => (pts.length > 1 ? `<path d="${D(p
 const clipG = (d, inner, extra = "") => { const id = LJ.uid("c"); return `<clipPath id="${id}"><path d="${d}"${extra}/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
 const ring3 = (cx, cy, h, rx, ry, N = 14, seed = 1, amp = 0.06) => Array.from({ length: N }, (_, i) => { const a = i / N * TAU, r = 1 + jit(seed + i * 3, amp); return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r, h]; });
 const inPoly = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-const scr = (P3) => P3.map((p) => { const q = CAM.project(p); return [q.x, q.y]; });
+const scr = (P3) => P3.map((p) => CAM.project(p)).filter((q) => q.z >= 14).map((q) => [q.x, q.y]);
+const ring = (pts, k = 5) => { const N = pts.length, out = []; for (let i = 0; i < N; i++) { const p0 = pts[(i + N - 1) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N]; for (let j = 0; j < k; j++) { const u = j / k, u2 = u * u, u3 = u2 * u; out.push([0, 1].map((c) => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * u + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * u2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * u3))); } } return out; };
 const wallPt = (u, h) => { const i = clamp(Math.floor(u), 0, PLAN.CHAIN.length - 2), f = u - i, a = PLAN.CHAIN[i], b = PLAN.CHAIN[i + 1]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), h]; };
 const lens = (P3a, P3b, w) => [P3a, [(P3a[0] + P3b[0]) / 2, (P3a[1] + P3b[1]) / 2 - w, (P3a[2] + P3b[2]) / 2], P3b, [(P3a[0] + P3b[0]) / 2, (P3a[1] + P3b[1]) / 2 + w, (P3a[2] + P3b[2]) / 2]];
 const blobAt = (cx, cy, r, seed, N = 12, amp = 0.12) => LJ.smoothPath(Array.from({ length: N }, (_, i) => { const a = i / N * TAU, rr = r * (1 + jit(seed + i * 7, amp)); return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; }), true, 0.5);
@@ -163,14 +176,25 @@ function forestWall(A, B, seed) {
   for (let i = 0; i < nt; i++) { const u = (i + 0.5 + jit(seed + i, 0.3)) / nt, w = 12 + 16 * hash(seed + i * 3), top = HT * (0.6 + 0.4 * hash(seed + i * 5));   // trunks
     s += fill(poly3([[at(u, 0)[0] - w, at(u, 0)[1], 0], [at(u, 0)[0] + w, at(u, 0)[1], 0], [at(u, 0)[0] + w * 0.8, at(u, 0)[1], top], [at(u, 0)[0] - w * 0.8, at(u, 0)[1], top]]), inkc(M.trunk, 0.5), 0.9); }
   for (let r = 0; r < 5; r++) { const hb = 380 + r * 440, nn = Math.round(len / 120);                                                                 // needle tuft rows
-    for (let i = 0; i < nn; i++) { const u0 = (i + jit(seed + r * 40 + i, 0.2)) / nn, u1 = (i + 1.15) / nn, um = (u0 + u1) / 2, col = hash(seed + r * 31 + i * 2) > 0.78 ? M.needleLit : (r % 2 ? M.needle : inkc(M.needle, 0.25));
+    for (let i = 0; i < nn; i++) { const u0 = (i + jit(seed + r * 40 + i, 0.2)) / nn, u1 = (i + 1.15) / nn, um = (u0 + u1) / 2, col = hash(seed + r * 31 + i * 2) > 0.93 ? M.needleLit : (r % 2 ? inkc(M.needle, 0.15) : inkc(M.needle, 0.4));
       s += fill(poly3([at(u0, hb), at(um, hb + 150 + 90 * hash(seed + i + r)), at(u1, hb)]), col, 0.95); }
     s += fill(poly3([at(0, hb - 40), at(1, hb - 40), at(1, hb + 10), at(0, hb + 10)]), r % 2 ? M.needle : inkc(M.needle, 0.3)); }
   return s;
 }
+function crown() {
+  const C = PLAN.CHAIN; let s = "";
+  for (let i = 0; i < 60; i++) {
+    const u = 0.1 + (C.length - 1.2) * i / 60 + jit(i, 0.03), P = wallPt(u, 0), x = P[0], y = P[1] - 90 - 120 * hash(i + 5), base = 900 + 60 * hash(i + 6), ht = 520 + 480 * hash(i + 7), w = 90 + 70 * hash(i + 8);
+    const q0 = CAM.project([x, y, base]); if (q0.z < 60) continue; let tr = "";
+    for (let k = 0; k < 4; k++) { const hb = base + ht * (k * 0.22), tip = base + ht * (k * 0.22 + 0.42), ww = w * (1 - k * 0.2), a = CAM.project([x - ww, y, hb]), b = CAM.project([x + ww, y, hb]), c = CAM.project([x, y, tip]);
+      tr += `<path d="M${n(a.x)},${n(a.y)}L${n(c.x)},${n(c.y)}L${n(b.x)},${n(b.y)}Q${n((a.x + b.x) / 2)},${n(a.y + (b.y - c.y) * 0.1)} ${n(a.x)},${n(a.y)}Z" fill="${k % 2 ? M.needle : inkc(M.needle, 0.25)}"/>`; }
+    s += tr;
+  }
+  return s;
+}
 // the cliff: u = chain vertex index (fractional), h up. The GOLD-LIT area (u .55 .. 3.18, h 40 .. 880) is smooth: the 8-leg shadow lands there (F2 draws it).
-const LIT = [[0.55, 60], [1.2, 40], [2.0, 30], [2.8, 40], [3.18, 60], [3.2, 300], [3.15, 620], [3.0, 780], [2.5, 890], [1.8, 905], [1.2, 800], [0.7, 560], [0.5, 300]];
-const inLit = (u, h) => u > 0.5 && u < 3.2 && h > 30 && h < 900;
+const LIT = [[1.55, 90], [2.2, 30], [2.9, 28], [3.15, 120], [3.18, 480], [3.1, 760], [2.7, 900], [2.1, 930], [1.65, 780], [1.5, 420]];
+const inLit = (u, h) => u > 1.45 && u < 3.2 && h > 20 && h < 930;
 function sub3(P) { const out = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; for (let j = 0; j < 4; j++) out.push(wallPt(lerp(a[0], b[0], j / 4), lerp(a[1], b[1], j / 4))); }); return out; }
 function cliff() {
   const C = PLAN.CHAIN; let s = "";
@@ -180,25 +204,28 @@ function cliff() {
     const us = []; for (let k = 0; k <= 10; k++) us.push(i + k / 10);
     const face = poly3([...us.map((u) => wallPt(u, 20)), ...us.slice().reverse().map((u) => wallPt(u, topAt(u)))]);
     s += fill(face, M.cliff);
+    for (let k = 0; k < 44; k++) { const u0 = i + k / 44; if (u0 > 1.45 && u0 < 3.2) continue; const tone = hash(i * 90 + k) > 0.5 ? mix(M.cliff, M.cliffDark, 0.35) : mix(M.cliff, M.cliffLit, 0.14), tp = topAt(u0) - 30 * hash(i * 90 + k + 1);
+      s += fill(poly3([wallPt(u0, 20), wallPt(u0 + 1 / 44, 20), wallPt(u0 + 1 / 44, tp), wallPt(u0, tp)]), tone, 0.6); }
     // wet strata: dark vertical streaks + pale sheen lines
     for (let k = 0; k < 30; k++) { const u = i + hash(i * 60 + k), h0 = 40 + 700 * hash(i * 60 + k + 1), len = 120 + 320 * hash(i * 60 + k + 2); if (inLit(u, h0) && inLit(u, h0 + len)) continue;
       s += fill(poly3([wallPt(u - 0.012, h0), wallPt(u + 0.012, h0), wallPt(u + 0.008, h0 + len), wallPt(u - 0.008, h0 + len)]), M.cliffDark, 0.55); }
     for (let k = 0; k < 14; k++) { const u = i + hash(i * 70 + k + 9), h0 = 60 + 700 * hash(i * 70 + k + 10); if (inLit(u, h0)) continue;
       s += sk(scr([wallPt(u, h0), wallPt(u + 0.004, h0 + 260 * hash(i + k + 3))]), M.fallM, 2.2, 0.22); }
   }
-  // the gold-lit wall (smooth, a few cut-paper tone patches only at its edge)
-  const litP = poly3(sub3(LIT.map(([u, h], i) => [u + jit(i * 5 + 1, 0.04), h + jit(i * 5 + 2, 25)]).map(([u, h]) => [u, h])).map(([x, y, h]) => [x, y, h]));
-  if (LJ.dawnOf() < 1) {
-    const litCol = M.cliffLit, pts = []; LIT.forEach(([u, h], i) => { const b = LIT[(i + 1) % LIT.length]; for (let j = 0; j < 4; j++) pts.push(wallPt(lerp(u, b[0], j / 4) + jit(i * 9 + j, 0.02), lerp(h, b[1], j / 4) + jit(i * 9 + j + 50, 16))); });
-    const d = D(poly3(pts)); s += `<path d="${d}" fill="${litCol}"/>`;
-    const inner = [[0.9, 160], [2.6, 150], [3.0, 400], [2.9, 760], [1.8, 840], [1.0, 640]].map(([u, h]) => wallPt(u, h)); s += clipG(d, fill(poly3(sub3([[0.9, 160], [2.6, 150], [3.0, 400], [2.9, 760], [1.8, 840], [1.0, 640]])), mix(litCol, M.sky2, 0.22), 0.55) + fill(poly3(sub3([[1.3, 300], [2.4, 280], [2.7, 560], [1.6, 720]])), mix(litCol, "#ffffff", 0.12), 0.4));
+    {
+    const litCol = M.cliffLit, edge = []; LIT.forEach(([u, h], i) => { const b2 = LIT[(i + 1) % LIT.length]; for (let j = 0; j < 3; j++) edge.push(wallPt(lerp(u, b2[0], j / 3) + jit(i * 9 + j, 0.015), lerp(h, b2[1], j / 3) + jit(i * 9 + j + 50, 14))); });
+    const d = LJ.smoothPath(poly3(edge), true, 0.45); s += `<path d="${d}" fill="${litCol}"/>`;
+    const inn = (pts, col, al) => `<path d="${LJ.smoothPath(poly3(pts.map(([u, h]) => wallPt(u, h))), true, 0.5)}" fill="${col}" opacity="${al}"/>`;
+    s += clipG(d, inn([[1.9, 200], [2.6, 160], [3.05, 300], [3.0, 760], [2.3, 840], [1.95, 640]], mix(litCol, M.sky2, 0.2), 0.5) + inn([[2.2, 300], [2.8, 280], [2.95, 560], [2.4, 720]], mix(litCol, "#ffffff", 0.14), 0.4) + inn([[1.5, 40], [3.2, 30], [3.2, 130], [1.5, 150]], M.cliffDark, 0.3));
   }
   // the dark hollow behind the falls
-  const F = PLAN.FALLS, hol = poly3([[F.x0 - 25, -1499, 0], [F.x1 + 25, -1499, 0], [F.x1 + 25, -1499, F.top + 20], [F.x0 - 25, -1499, F.top + 20]]);
+  const F = PLAN.FALLS, hol = poly3([[F.x0 - 8, -1499, 0], [F.x1 + 8, -1499, 0], [F.x1 + 8, -1499, F.top + 10], [F.x0 - 8, -1499, F.top + 10]]);
   s += fill(hol, M.cliffDark) + fill(poly3([[F.x0, -1498, 40], [F.x1, -1498, 40], [F.x1, -1498, 70], [F.x0, -1498, 70]]), M.cliff, 0.7);
+  for (let i = 0; i < 16; i++) { const side = i % 2 ? 1 : -1, x = (side > 0 ? PLAN.FALLS.x1 : PLAN.FALLS.x0) + side * (6 + 30 * hash(i + 700)), h = 30 + 880 * (Math.floor(i / 2) + hash(i + 701)) / 8, q = CAM.project([x, -1494, h]); if (q.z < 30) continue; const r = (36 + 44 * hash(i + 702)) * q.s;
+    s += `<path d="${scallop(q.x, q.y, r, 700 + i, 6, 0.2)}" fill="${mix(M.cliff, M.cliffLit, 0.16)}"/><path d="${blobAt(q.x - r * 0.1, q.y - r * 0.55, r * 0.6, 720 + i, 8, 0.2)}" fill="${M.moss}"/>`; }
   // moss ledges (not in the shadow zone) + hanging vines
-  for (let k = 0; k < 40; k++) {
-    const u = 0.2 + hash(k * 3 + 1) * (C.length - 1.6), h = 120 + 820 * hash(k * 3 + 2); if (u > 3.18 && u < 4.9 && h < 950) continue; if (inLit(u, h) && h > 100 && h < 850 && u > 1.5) continue;
+  for (let k = 0; k < 90; k++) {
+    const u = 0.2 + hash(k * 3 + 1) * (C.length - 1.6); let h = 120 + 820 * hash(k * 3 + 2); if (u > 3.18 && u < 4.9 && h < 950) continue; if (inLit(u, h) && h > 100 && h < 850) continue; if (k % 3 === 0) h = 960 + 40 * hash(k);
     const P = wallPt(u, h), q = CAM.project(P); if (q.z < 30 || q.x < -200 || q.x > W + 200) continue;
     const r = (30 + 50 * hash(k + 40)) * q.s; s += `<path d="${blobAt(q.x, q.y, r, k * 5, 10, 0.2)}" fill="${M.moss}"/><path d="${blobAt(q.x - r * 0.15, q.y - r * 0.2, r * 0.62, k * 5 + 1, 10, 0.2)}" fill="${M.mossLit}" opacity="0.85"/>`;
     for (let j = 0; j < 3; j++) { const x0 = q.x + (j - 1) * r * 0.6, len = (60 + 120 * hash(k * 4 + j)) * q.s; s += `<path d="${LJ.taper([[x0, q.y + r * 0.3], [x0 + 4, q.y + r * 0.3 + len / 2], [x0 - 2, q.y + r * 0.3 + len]], 6 * q.s * 3 + 1, 1, 0, k + j)}" fill="${M.moss}"/>`; }
@@ -214,9 +241,9 @@ function ground() {
   s += fill(poly3(ring3(-600, -70, gh + 0.5, 230, 150, 16, 41, 0.12)), mix(M.soil, M.rock, 0.35), 0.9);
   const Pa = PLAN.PATH, w = 60; const pl = [], pr_ = []; Pa.forEach((p, i) => { const a = Pa[Math.max(0, i - 1)], b = Pa[Math.min(Pa.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; pl.push([p[0] - dy / l * w, p[1] + dx / l * w, gh + 0.6]); pr_.push([p[0] + dy / l * w, p[1] - dx / l * w, gh + 0.6]); });
   s += fill(poly3([...pl, ...pr_.reverse()]), mix(M.soil, M.rock, 0.3), 0.95);
-  for (let i = 0; i < 150; i++) {   // moss + light patches (3D ellipses on the bank)
-    const x = lerp(-1450, 1450, hash(i * 3 + 100)), y = lerp(-1450, 1050, hash(i * 3 + 101)); if (!inPoly(x, y, GROUND) || inPoly(x, y, PLAN.SHORE)) continue;
-    const c = hash(i + 7), col = c < 0.4 ? M.mossLit : c < 0.7 ? M.moss : c < 0.85 ? M.rockDark : mix(M.rock, M.moss, 0.5); s += fill(poly3(ring3(x, y, gh + 0.4, 60 + 90 * hash(i + 11), 30 + 50 * hash(i + 12), 10, i * 5, 0.2)), col, 0.55);
+  for (let i = 0; i < 380; i++) {   // moss + light patches (3D ellipses on the bank)
+    const x = lerp(-1450, 1450, hash(i * 3 + 100)), y = lerp(-1450, 1050, hash(i * 3 + 101)); if (hash(i + 55) < 0.6 && Math.hypot(x + 300, y + 300) > 900) continue; if (!inPoly(x, y, GROUND) || inPoly(x, y, PLAN.SHORE)) continue;
+    const c = hash(i + 7), col = c < 0.4 ? M.mossLit : c < 0.7 ? M.moss : c < 0.85 ? M.rockDark : mix(M.rock, M.moss, 0.5); s += fill(poly3(ring3(x, y, gh + 0.4, 25 + 55 * hash(i + 11), 14 + 30 * hash(i + 12), 10, i * 5, 0.2)), col, 0.5);
   }
   return s;
 }
@@ -235,7 +262,7 @@ function fern(x, y, h, sc, seed) {
 }
 const FERNS = (() => { const out = []; for (let i = 0; i < 70; i++) { const x = lerp(-1300, 1300, hash(i * 7 + 300)), y = lerp(-1400, 1000, hash(i * 7 + 301)); if (!inPoly(x, y, GROUND) || inPoly(x, y, PLAN.SHORE) || inPoly(x, y, PLAN.SHELF)) continue; const dx = x - PLAN.POOL_C[0], dy = y - PLAN.POOL_C[1]; if (Math.hypot(dx * 0.8, dy) > 900 && hash(i + 5) > 0.35) continue; if (Math.hypot(x + 600, y + 70) < 260) continue; out.push([x, y, 0.7 + 0.8 * hash(i + 9), i]); }
   // fixed foreground clumps at the shelf's corners
-  out.push([380, -150, 1.5, 901], [-470, -150, 1.4, 902], [-470, -415, 1.1, 903], [-250, -430, 0.9, 904], [-160, -470, 0.8, 905], [-110, -430, 0.8, 906], [-150, -150, 1.1, 907]);
+  out.push([380, -150, 1.5, 901], [-470, -150, 1.4, 902], [-470, -430, 1.0, 903], [-60, -150, 1.0, 907]);
   return out; })();
 const margin = (q) => q.x < 190 || q.x > 890;
 function ferns(front) {
@@ -250,7 +277,6 @@ function trunk(x, y, r, seed) {
   s += fill([[bl.x, bl.y], [br.x, br.y], [tr.x, tr.y], [tl.x, tl.y]], M.trunk);
   const m1 = P(-r * 0.15, 20, 1), m2 = P(-r * 0.15, top, kt); s += fill([[bl.x, bl.y], [m1.x, m1.y], [m2.x, m2.y], [tl.x, tl.y]], M.trunkLit, 0.9 - 0.4 * LJ.dawnOf());
   for (let k = 0; k < 7; k++) { const o = -0.85 + 1.7 * hash(seed + k), a = P(o * r, 20, 1), b = P(o * r + jit(seed + k + 9, r * 0.1), 200 + 1900 * hash(seed + k + 4), lerp(1, kt, 0.4)); s += sk([[a.x, a.y], [b.x, b.y]], inkc(M.trunk, 0.6), Math.max(1.4, 3 * q0.s), 0.5); }
-  const g = CAM.project([x, y, 40]); s += `<path d="${blobAt(g.x, g.y, r * 1.3 * g.s, seed, 10, 0.2)}" fill="${M.moss}" opacity="0.9"/>`;
   for (let c = 0; c < 4; c++) { const ct = CAM.project([x + jit(seed + c, 120), y + jit(seed + c + 7, 120), 2300 + 300 * c % 2 * 1 + 120 * c]); if (ct.y > -400 && ct.y < H) { const rr = (260 + 80 * hash(seed + c)) * ct.s; s += `<path d="${scallop(ct.x, ct.y, rr, seed + c, 10, 0.18)}" fill="${c % 2 ? M.needle : inkc(M.needle, 0.2)}"/><path d="${scallop(ct.x - rr * 0.1, ct.y - rr * 0.18, rr * 0.7, seed + c + 3, 8, 0.2)}" fill="${M.needleLit}" opacity="0.85"/>`; } }
   return s;
 }
@@ -264,11 +290,13 @@ function shelf() {
     if ((nx * vx + ny * vy) * Math.sign(shelfArea()) > 0) faces.push([a, b, CAM.depth([mx, my, 10])]); });
   faces.sort((p, q) => q[2] - p[2]);
   for (const [a, b] of faces) { const f = poly3([[a[0], a[1], sh], [b[0], b[1], sh], [b[0], b[1], -5], [a[0], a[1], -5]]); s += fill(f, M.rockDark) + fill(poly3([[a[0], a[1], sh], [b[0], b[1], sh], [b[0], b[1], sh * 0.62], [a[0], a[1], sh * 0.62]]), mix(M.rockDark, M.rock, 0.4), 0.9);
-    s += sk(scr([[a[0], a[1], 2], [b[0], b[1], 2]]), M.poolPale, Math.max(2, 3.5 * CAM.project([a[0], a[1], 0]).s), 0.7); }
+    s += sk(scr([[a[0], a[1], 2], [b[0], b[1], 2]]), M.poolPale, clamp(3.5 * CAM.project([a[0], a[1], 0]).s, 2, 7), 0.7); }
   const top = poly3(SH.map(([x, y]) => [x, y, sh])), d = D(top);
   let inner = "";
   for (let i = 0; i < 22; i++) { const x = lerp(-450, -20, hash(i * 3 + 500)), y = lerp(-415, -190, hash(i * 3 + 501)); if (!inPoly(x, y, SH)) continue; const c = hash(i + 3); inner += fill(poly3(ring3(x, y, sh, 40 + 60 * hash(i + 2), 25 + 35 * hash(i + 4), 9, i * 7, 0.2)), c < 0.45 ? M.rockLit : c < 0.75 ? mix(M.rock, M.rockDark, 0.35) : M.moss, 0.55); }
   for (let i = 0; i < 6; i++) { const x = lerp(-420, -60, hash(i * 5 + 520)), y = lerp(-400, -210, hash(i * 5 + 521)); if (!inPoly(x, y, SH)) continue; inner += sk(scr([[x, y, sh], [x + 40 + 60 * hash(i + 8), y + jit(i + 1, 25), sh], [x + 100 * hash(i + 9), y + jit(i + 4, 45), sh]]), inkc(M.rockDark, 0.4), 2, 0.7); }
+  for (let i = 0; i < 260; i++) { const x = lerp(-450, -20, hash(i * 3 + 540)), y = lerp(-415, -190, hash(i * 3 + 541)); if (!inPoly(x, y, SH)) continue; const an = hash(i + 7) * 3.1, L = 6 + 20 * hash(i + 8), q = CAM.project([x, y, sh]), c = i % 3;
+    inner += sk(scr([[x, y, sh], [x + Math.cos(an) * L, y + Math.sin(an) * L * 0.6, sh]]), c === 0 ? M.rockDark : c === 1 ? M.rockLit : M.moss, clamp((1 + 2 * hash(i + 9)) * q.s, 1.2, 9), c === 2 ? 0.5 : 0.4); }
   s += `<path d="${d}" fill="${M.rock}"/>` + clipG(d, inner);
   // moss tufts along the back (north) edge and the west end
   [[-300, -418], [-210, -408], [-118, -392], [-420, -385], [-460, -300]].forEach(([x, y], i) => { const q = CAM.project([x, y, sh]); if (q.z < 30) return; const r = 40 * q.s; s += `<path d="${blobAt(q.x, q.y, r, 600 + i, 10, 0.25)}" fill="${M.moss}"/><path d="${blobAt(q.x - r * 0.2, q.y - r * 0.25, r * 0.6, 610 + i, 9, 0.2)}" fill="${M.mossLit}" opacity="0.8"/>`; });
@@ -290,20 +318,23 @@ function cutBlock() {
 // ================================================================ the water (base, falls, foam, spray, mist, glints)
 const poolBase = () => {
   const c = PLAN.POOL_C, Sh = PLAN.SHORE; let s = "";
-  const band = (f, col, seed) => fill(poly3(Sh.map(([x, y], i) => [c[0] + (x - c[0]) * f + jit(seed + i * 3, 14), c[1] + (y - c[1]) * f + jit(seed + i * 3 + 1, 14), 0])), col);
-  s += band(1.0, M.poolPale, 1) + band(0.935, M.poolFar, 2) + band(0.86, M.poolMid, 3) + band(0.7, mix(M.poolMid, M.poolDeep, 0.55), 4) + band(0.55, M.poolDeep, 5) + band(0.34, inkc(M.poolDeep, 0.35), 6);
-  s += sk(scr([...Sh.map(([x, y]) => [x, y, 0]), [Sh[0][0], Sh[0][1], 0]]), M.poolPale, 2.4, 0.6);
+  const band = (f, col, seed) => fill(poly3(ring(Sh.map(([x, y], i) => [c[0] + (x - c[0]) * f + jit(seed + i * 3, 16), c[1] + (y - c[1]) * f + jit(seed + i * 3 + 1, 16)]), 5).map(([x, y]) => [x, y, 0])), col);
+  s += band(1.0, M.poolPale, 1) + band(0.965, M.poolFar, 2) + band(0.9, M.poolMid, 3) + band(0.78, mix(M.poolMid, M.poolDeep, 0.4), 4) + band(0.62, mix(M.poolMid, M.poolDeep, 0.75), 5) + band(0.4, M.poolDeep, 6);
+  s += sk(scr([...ring(Sh, 5).map(([x, y]) => [x, y, 0])]), M.poolPale, 2.4, 0.6);
   return s;
 };
-const poolClip = () => { const d = D(poly3(PLAN.SHORE.map(([x, y]) => [x, y, 0]))); return d; };
+const poolClip = () => { const d = D(poly3(ring(PLAN.SHORE, 5).map(([x, y]) => [x, y, 0]))); return d; };
 function waterFx(t, dawn) {
   const Sh = PLAN.SHORE, c = PLAN.POOL_C; let s = "";
   const inPool = (x, y) => inPoly(x, y, Sh) && inPoly(c[0] + (x - c[0]) * 1.04, c[1] + (y - c[1]) * 1.04, Sh);
   // ripple dashes sliding sideways (alive): 3D lenses
   for (let i = 0; i < 130; i++) {
     const bx = lerp(-300, 980, hash(i * 3 + 800)), by = lerp(-1440, -120, hash(i * 3 + 801)), sp = 0.25 + 0.5 * hash(i + 810), x = bx + 26 * Math.sin(t * sp + i * 1.7), y = by + 6 * Math.sin(t * 0.7 + i); if (!inPool(x, y)) continue;
-    const len = 24 + 80 * hash(i + 820), a = lens([x - len / 2, y, 0], [x + len / 2, y, 0], 2.5 + 2 * hash(i + 830)), al = 0.18 + 0.32 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * 2.3)); s += fill(poly3(a), hash(i + 840) > 0.5 ? M.poolPale : M.poolFar, al);
+    const len = 40 + 120 * hash(i + 820), a = lens([x - len / 2, y, 0], [x + len / 2, y, 0], 4 + 3 * hash(i + 830)), al = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * 2.3)); s += fill(poly3(a), hash(i + 840) > 0.5 ? M.poolPale : M.poolFar, al);
   }
+  for (let i = 0; i < 9; i++) { const x = lerp(-100, 900, hash(i + 980)) + 40 * Math.sin(t * 0.35 + i * 1.3), y = lerp(-1250, -250, hash(i + 981)) + 10 * Math.sin(t * 0.5 + i); if (!inPool(x, y)) continue; s += fill(poly3(lens([x - 160, y, 0], [x + 160, y, 0], 11)), M.poolPale, 0.14 + 0.1 * Math.sin(t * 0.9 + i * 2)); }
+  { const fc = unproject(V, 540, Math.max(700, Math.min(1500, 960)), 0), ok = fc.every((q) => Number.isFinite(q)); if (ok) for (let i = 0; i < 150; i++) { const a = hash(i + 1100) * TAU, r = 30 + 300 * Math.sqrt(hash(i + 1101)), x = fc[0] + Math.cos(a) * r + 14 * Math.sin(t * (0.3 + 0.5 * hash(i)) + i), y = fc[1] + Math.sin(a) * r * 0.8; if (!inPool(x, y)) continue; const len = 18 + 70 * hash(i + 1102);
+      s += fill(poly3(lens([x - len / 2, y, 0], [x + len / 2, y, 0], 2.2 + 2.2 * hash(i + 1103))), hash(i + 1104) > 0.5 ? M.poolPale : M.glint, 0.2 + 0.3 * (0.5 + 0.5 * Math.sin(t * 1.5 + i * 2.1))); } }
   // the falls' reflection: a column of broken dashes below the foam, wobbling
   for (let i = 0; i < 46; i++) { const row = i % 11, x = PLAN.FALLS.x0 + (PLAN.FALLS.x1 - PLAN.FALLS.x0) * (0.12 + 0.76 * hash(i + 850)) + 14 * Math.sin(t * 1.9 + i * 1.1) , y = -1405 + row * 38 + 4 * Math.sin(t * 2.3 + i), len = 30 + 60 * hash(i + 860) * (1 - row / 14);
     s += fill(poly3(lens([x - len / 2, y, 0], [x + len / 2, y, 0], 4)), M.fallW, 0.16 + 0.22 * (1 - row / 12) * (0.6 + 0.4 * Math.sin(t * 2 + i))); }
@@ -330,7 +361,7 @@ function curtain(t, dawn) {
   const sheet = []; for (let h = 0; h <= TOP; h += 60) sheet.push(P(X0 + wl(h) + (h < 60 ? -30 : 0), h)); for (let h = TOP; h >= 0; h -= 60) sheet.push(P(X1 + wr(h) + (h < 60 ? 30 : 0), h));
   const win = ring3((g.x0 + g.x1) / 2, 0, 0, 1, 1, 12, 5, 0).map((_, i) => { const a = i / 12 * TAU, cx = (g.x0 + g.x1) / 2, ch = (g.h0 + g.h1) / 2; return P(cx + Math.cos(a) * (g.x1 - g.x0) / 2 * (1 + 0.05 * Math.sin(t * 2 + i)), ch + Math.sin(a) * (g.h1 - g.h0) / 2 * 1.04); });
   const sheetD = D(poly3(sheet)), winD = D(poly3(win));
-  s += `<path d="${sheetD} ${winD}" fill="${M.fallM}" fill-rule="evenodd"/>`;
+  s += `<path d="${sheetD} ${winD}" fill="${mix(M.fallM, M.fallW, 0.3)}" fill-rule="evenodd"/>`;
   const cid = LJ.uid("c"); s += `<clipPath id="${cid}"><path clip-rule="evenodd" d="M-9000,-9000H9000V9000H-9000Z ${winD}"/></clipPath><g clip-path="url(#${cid})">`;
   // shading bands: the edges of the sheet are deeper
   s += fill(poly3([P(X0 - 20, 0), P(X0 + 70, 0), P(X0 + 70, TOP), P(X0 - 20, TOP)]), M.fallD, 0.35);
@@ -345,14 +376,14 @@ function curtain(t, dawn) {
     }
     return q;
   };
-  s += streaks(15, 2, 30, [260, 560], 150, M.fallD, 0.45, 1000);
+  s += streaks(15, 2, 30, [260, 560], 150, M.fallD, 0.32, 1000);
   s += streaks(20, 2, 22, [160, 380], 250, M.fallW, 0.78, 2000);
   s += streaks(15, 2, 13, [90, 240], 380, M.fallW, 0.95, 3000);
   s += streaks(7, 1, 7, [50, 130], 520, M.foam, 0.95, 4000);
   s += `</g>`;
   // THE GAP: a faint wobbling veil + 3 thin strands so the dim shape behind shows through
-  s += fill(poly3(win), M.fallM, 0.2);
-  for (let k = 0; k < 4; k++) { const xs = lerp(g.x0 + 8, g.x1 - 8, (k + 0.5) / 4), top = g.h1 - 20 - ((t * (140 + 40 * k) + k * 97) % 460), hb = Math.max(g.h0 + 10, top - 170), ht = Math.min(g.h1 - 10, top); if (ht - hb < 14) continue;
+  s += fill(poly3(win), M.fallM, 0.3);
+  for (let k = 0; k < 6; k++) { const xs = lerp(g.x0 + 8, g.x1 - 8, (k + 0.5) / 6), top = g.h1 - 20 - ((t * (140 + 40 * k) + k * 97) % 460), hb = Math.max(g.h0 + 10, top - 170), ht = Math.min(g.h1 - 10, top); if (ht - hb < 14) continue;
     s += sk(poly3(Array.from({ length: 6 }, (_, i) => { const h = lerp(hb, ht, i / 5); return P(xs + 4 * Math.sin(h * 0.02 + t * 2 + k), h, 3); })), M.fallW, 3.5, 0.85); }
   // the lip: a ragged white band at the top that breathes
   const lip = []; for (let i = 0; i <= 14; i++) lip.push(P(lerp(X0, X1, i / 14) + jit(i, 6), TOP - 6 - 10 * Math.sin(t * 2 + i * 1.3), 4));
@@ -381,8 +412,8 @@ function spray(t, dawn) {
   return s;
 }
 function mist(t, dawn) {
-  let s = ""; const al = 0.13 + 0.4 * dawn;
-  for (let i = 0; i < 6; i++) { const y = lerp(-1380, -300, (i + 0.5) / 6) + 18 * Math.sin(t * 0.3 + i), x0 = -380 + 140 * Math.sin(t * 0.22 + i * 1.4) + 40 * i, len = 780 + 260 * hash(i + 950), top = 55 + 50 * dawn + 25 * hash(i + 951);
+  let s = ""; const al = 0.12 + 0.3 * dawn;
+  for (let i = 0; i < 6; i++) { const y = lerp(-1330, -430, (i + 0.5) / 6) + 18 * Math.sin(t * 0.3 + i), x0 = -380 + 140 * Math.sin(t * 0.22 + i * 1.4) + 40 * i, len = 780 + 260 * hash(i + 950), top = 22 + 30 * dawn + 14 * hash(i + 951);
     const pts = []; for (let k = 0; k <= 10; k++) pts.push([x0 + len * k / 10, y, 8 + top * (0.55 + 0.45 * Math.sin(k * 0.9 + i + t * 0.5)) * Math.sin(Math.PI * k / 10 + 0.15)]);
     const top3 = pts.map(([x, yy, h]) => [x, yy, h]), bot = pts.map(([x, yy]) => [x, yy + 14, 0]).reverse();
     s += fill(poly3([...top3, ...bot]), M.mist, al * (0.7 + 0.3 * hash(i + 952))); }
@@ -496,7 +527,7 @@ function lightLayer(t, dawn) {
   const shaft = (p0, d, w, len, al) => { const e = [p0[0] + d[0] * len, p0[1] + d[1] * len, p0[2] + d[2] * len], pp = [-d[1], d[0], 0], l = Math.hypot(pp[0], pp[1]) || 1;
     return fill(poly3([[p0[0] - pp[0] / l * w, p0[1] - pp[1] / l * w, p0[2]], [p0[0] + pp[0] / l * w, p0[1] + pp[1] / l * w, p0[2]], [e[0] + pp[0] / l * w * 1.3, e[1] + pp[1] / l * w * 1.3, e[2]], [e[0] - pp[0] / l * w * 1.3, e[1] - pp[1] / l * w * 1.3, e[2]]]), M.cliffLit, al * a * (0.8 + 0.2 * Math.sin(t * 0.6))); };
   const d = [0.62, -0.5, -0.6];
-  s += shaft([-1100, -300, 2300], d, 70, 2200, 0.2) + shaft([-800, -520, 2300], d, 48, 2000, 0.16) + shaft([-1300, -80, 2400], d, 55, 2200, 0.14);
+  s += shaft([-1100, -300, 2300], d, 60, 2200, 0.1) + shaft([-1100, -300, 2300], d, 26, 2200, 0.1) + shaft([-800, -520, 2300], d, 40, 2000, 0.09) + shaft([-1300, -80, 2400], d, 44, 2200, 0.08);
   const sh = PLAN.SHELF; s += fill(poly3(sh.filter((_, i) => i < 5 || i === 8).map(([x, y]) => [x - 10 + jit(x, 5), y, PLAN.SHELF_H + 0.5])), M.rockLit, 0.18 * a, ` style="mix-blend-mode:screen"`);
   return s;
 }
@@ -507,7 +538,7 @@ export function pool(view, t = 0, o = {}) {
   const gone_ = o.stumpGone ?? (dawn > 0.5 ? 1 : 0);
   const fx = { water: waterFx(t, LJ.dawnOf()), glints: glints(t, LJ.dawnOf()), curtain: curtain(t, LJ.dawnOf()), foam: foam(t, LJ.dawnOf()), spray: spray(t, LJ.dawnOf()), mist: mist(t, LJ.dawnOf()) };
   const ch = chunks(gone_), body = gone_ < 1 ? stumpBody(gone_) : "";
-  const back = sky() + ridge() + PLAN.FOREST.map((poly, i) => poly.slice(0, -1).map((a, j) => forestWall(a, poly[j + 1], 20 + i * 90 + j * 13)).join("")).join("") + cliff() + ground() + trunks(false) + ferns(false) + poolBase() + fx.water + fx.glints + stumpHole(gone_);
+  const back = sky() + ridge() + PLAN.FOREST.map((poly, i) => poly.slice(0, -1).map((a, j) => forestWall(a, poly[j + 1], 20 + i * 90 + j * 13)).join("")).join("") + crown() + cliff() + ground() + trunks(false) + ferns(false) + poolBase() + fx.water + fx.glints + stumpHole(gone_);
   const veil = fx.curtain + fx.foam + fx.spray + fx.mist;
   const mid = shelf() + cutBlock() + (o.stumpFront ? "" : body) + ch.rest;
   const front = ferns(true) + trunks(true) + (o.stumpFront ? body : "") + ch.fly;
