@@ -26,7 +26,7 @@ done
 hdir="$HOME/.claude/hooks"; hbase="https://raw.githubusercontent.com/guspliffy/viral-engine/main/.claude/hooks"
 mkdir -p "$hdir" || exit 0
 got=0
-for h in run context-size agent-context agent-model no-long-wait; do
+for h in run context-size agent-context agent-model no-long-wait spend; do
   if curl -fsSL --retry 2 --max-time 20 "$hbase/$h.mjs" -o "$hdir/$h.mjs.tmp"; then
     mv "$hdir/$h.mjs.tmp" "$hdir/$h.mjs"; got=$((got + 1))
   else
@@ -34,7 +34,7 @@ for h in run context-size agent-context agent-model no-long-wait; do
   fi
 done
 cfg="$HOME/.claude/settings.json"
-if [ "$got" = 5 ] && { [ ! -e "$cfg" ] || grep -q '"VIRAL_ENGINE_HOOKS"' "$cfg"; }; then
+if [ "$got" = 6 ] && { [ ! -e "$cfg" ] || grep -q '"VIRAL_ENGINE_HOOKS"' "$cfg"; }; then
   H='node \"$HOME/.claude/hooks/run.mjs\"'
   cat > "$cfg" <<JSON
 {
