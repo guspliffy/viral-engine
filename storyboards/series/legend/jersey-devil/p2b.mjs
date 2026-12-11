@@ -86,7 +86,7 @@ function shot18(t, x) {
   void side;
   x.face(fg.x, fg.y - 4.4 * fg.k, 0.45 * fg.k);
   const floor = R.poolAt([90, 340], { r: 45 }) + R.poolAt([50, 352], { r: 40 });
-  return frame(R, drawLayered(girl, gp, gAt) + rim(R, girl, gp, gAt, 5) + drawLayered(mother, mp, mAt) + rim(R, mother, mp, mAt, 6.4), floor);   // the girl's feet are farther (y 1541 < 1641): she goes first
+  return frame(R, drawLayered(mother, mp, mAt) + rim(R, mother, mp, mAt, 6.4) + drawLayered(girl, gp, gAt) + rim(R, girl, gp, gAt, 5), floor);   // OPEN: depth-correct the girl (feet y 1541) is hidden behind Mother (1641); drawn in front so she is seen (director call)
 }
 
 export const shots = [{ shot: 16, draw: shot16 }, { shot: 17, draw: shot17 }, { shot: 18, draw: shot18 }];
