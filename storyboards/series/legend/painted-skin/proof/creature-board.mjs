@@ -96,7 +96,8 @@ if (process.env.PS_SHEETS) {
   const fr = (a, b, nn) => Array.from({ length: nn }, (_, i) => (a + ((b - a) * i) / (nn - 1)) * F30);
   const SHEETS = [
     ["lineup", [["lineup", [0.5]]], [0, 100, 1080, 1790], 1],
-    ["faces", [["face.calm", [0.3]], ["face.grin", [0.3]], ["face.grind", [0.3]], ["face.grunt", [0.1]], ["face.grunt", [0.2]], ["face.profile", [0.3]]], [170, 440, 740, 840], 3],
+    ["faces", [["face.calm", [0.3]], ["face.grin", [0.3]], ["face.grind", [0.3]], ["face.grunt", [0.1]]], [240, 510, 600, 600], 2],
+    ["faces2", [["face.grind", [0.3 + 2 / 30]], ["face.grunt", [0.2]], ["face.profile", [0.3]], ["face.profile", [0.3 + 2 / 30]]], [240, 510, 600, 600], 2],
     ["skinWipe", [["skinWipe", [0, 10, 18, 24, 27, 30, 36, 40, 44, 49, 55, 71].map((f) => f * F30)]], [60, 330, 960, 1100], 6],
     ["shake", [["shake", fr(6, 32, 10)]], [140, 560, 800, 1100], 5],
     ["slideOff", [["slideOff", [0, 4, 6, 8, 10, 12, 14, 16, 18, 22, 26, 29].map((f) => f * F30)]], [150, 360, 900, 1300], 6],

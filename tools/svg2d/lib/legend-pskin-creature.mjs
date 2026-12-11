@@ -138,7 +138,7 @@ function faceMap(F) {
 // the hair-free window of the head (local x): front +-0.25 (centre gap 0.5), the face half in profile
 function faceWindow(F) {
   if (F.back) return null;
-  const a = lerp(-0.31, -0.13, F.as), b = lerp(0.31, 0.7, F.as);
+  const a = lerp(-0.31, -0.22, F.as), b = lerp(0.31, 0.7, F.as);
   return F.f > 0 ? [a, b] : [-b, -a];
 }
 
@@ -241,6 +241,7 @@ function armDraw(ctx, S, o) {
   let s = cl.ink + `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>` + cl.fill + `<path d="${d}" fill="${c.skin}"/>` + tubeShade(tb.axis, tb.widths, c.skinS);
   if (k >= 60) s += ellipse(el, aw * 0.2, aw * 0.2, c.light, { op: 0.6 });
   ctx.hands[S] = { wrist: wr, ang: cl.ang, k, grip: cl.grip, tip: cl.tip };
+  if (h.lay2d || flat) { const HL = globalThis.__HANDLOG, own = `${ctx.owner}.${S}`; if (Array.isArray(HL)) for (let i = HL.length - 1; i >= 0; i--) if (HL[i].owner === own) { Object.assign(HL[i], { tip: cl.tip, grip: cl.grip }); break; } }
   return s + (o.held?.[S] ? o.held[S](ctx.hands[S]) : "");
 }
 function footDraw(ctx, S) {
@@ -389,6 +390,9 @@ export function draw(person, pose0 = {}, at = {}, st = {}, o = {}) {
   const pose = hunched(pose0, h, fs), R = person.fig.solve(pose, at2), F = headFrame(R, k, HEAD), B = bodyFrame(R, k, P);
   F.nod = (pose0.head?.nod ?? 0) * 0.5 + fs.jerk * 1.5; F.jaw = HEAD.jaw;
   const M = faceMap(F), ctx = { R, k, P, F, B, c, id: person.id, pose, owner: person.owner, at: at2, hands: {} };
+  for (const S of ["L", "R"]) { const ly = pose.hands?.[S]?.lay2d; if (!ly) continue;   // pose.hands[S].lay2d = { el: [dx, dy] hh from the wrist to the elbow on screen (+x right, +y down) }
+    const wr = R.P["wrist" + S], sh = R.P["shoulder" + S], el = [wr[0] + ly.el[0] * k, wr[1] + ly.el[1] * k, wr[2]]; R.P["elbow" + S] = el;
+    const AL = globalThis.__ARMLOG, own = `${person.owner}.${S}`; if (Array.isArray(AL)) for (let i = AL.length - 1; i >= 0; i--) if (AL[i].owner === own) { Object.assign(AL[i], { elbow: P2(el), fore: +Math.min(1, Math.hypot(el[0] - sh[0], el[1] - sh[1]) / (P.ua * k)).toFixed(3), under: false }); break; } }
   const front = Math.abs(Math.sin(R.Y * D2R)) < 0.3, armP = (S) => R.parts.find((p) => p.name === "arm" + S);
   const isFar = (S) => (front ? R.P["wrist" + S][2] < R.P.chest[2] - 0.2 && !pose.hands?.[S]?.front : R.far(armP(S)) && !pose.hands?.[S]?.front);
   const legOrder = R.parts.filter((p) => p.name.startsWith("leg")).map((p) => p.side), floorY = at2.y, win = faceWindow(F), hair = strandList(F, st, floorY, win), sh = shiftSvg(ctx, st);
@@ -453,21 +457,21 @@ export function allFours(person, t, o = {}) {
   const dir = dirOf(o), yaw = o.yaw ?? 90 * dir, drop = (o.drop ?? 18) * F30, stepT = (o.step ?? 10) * F30, steps = o.steps ?? 2, lungeT = (o.lunge ?? 12) * F30;
   const crawlEnd = drop + steps * stepT, lungeAt = o.lungeAt ?? crawlEnd, dur = Number.isFinite(lungeAt) ? lungeAt + lungeT + 6 * F30 : crawlEnd;
   const f = (tt) => {
-    const p = restPose(person, Math.max(0, tt), dir), r0 = p.root, d = ease(tt / drop), SL = 0.8;
+    const p = restPose(person, Math.max(0, tt), dir), r0 = p.root, d = ease(tt / drop), SL = 0.8, fL = p.feet.L.ball, fR = p.feet.R.ball, z0 = (fL[2] + fR[2]) / 2, air = (tt - lungeAt) / lungeT > 0 && (tt - lungeAt) / lungeT < 1 ? Math.sin(Math.PI * clamp((tt - lungeAt) / lungeT)) : 0;
     // crawl phase: s = steps done (float); the body glides, diagonal pairs lift in turn (L hand + R foot, then R hand + L foot)
     const cs = clamp((tt - drop) / stepT, 0, steps), lu = ease((tt - lungeAt) / lungeT), zB = SL * cs + 1.6 * lu;
     const stepOf = (first) => { let z = 0, lift = 0; for (let i = 0; i < steps; i++) { const mine = (i % 2 === 0) === first, u = clamp(cs - i); if (mine) { z += SL * 2 * ease(u) * (steps === 1 ? 0.5 : 1) * (i >= steps - 1 && steps % 2 === 1 ? 0.5 : 1); lift = Math.max(lift, Math.sin(Math.PI * u)); } } return [Math.min(z, SL * steps), lift]; };
     const [zA, lA] = stepOf(true), [zC, lC] = stepOf(false);
-    p.root = [lerp(r0[0], 0, d), lerp(r0[1], 2.2 - 0.5 * lu, d), lerp(r0[2], -0.75, d) + zB];
+    p.root = [lerp(r0[0], 0, d), lerp(r0[1], 2.2 - 0.35 * lu, ease(Math.min(1, (tt / drop) * 1.35))) + 0.25 * air, lerp(r0[2], z0 + 0.3, d) + zB];
     p.pitch = lerp(0, 98 - 10 * lu, d); p.bend = lerp(0, 14, d) - 12 * lu; p.side = (p.side ?? 0) * (1 - d); p.roll = (p.roll ?? 0) * (1 - d); p.twist = 0;
     p.head = { yaw: 0, tilt: 0, nod: lerp(p.head?.nod ?? 0, -5 - 25 * lu, d), dy: 0 };
     const hd = ease((tt - 2 * F30) / (8 * F30));   // the hands are down at 10 f
-    const hz = 1.95, hand = (sd, z, lift) => ({ at: [sd * 0.42, lerp(2.4, 0.1 + 0.3 * lift, hd), lerp(0.6, hz + z + 1.6 * ease((tt - lungeAt) / (lungeT * 0.75)) + (lu > 0 && lu < 1 ? 0 : 0), hd)], elbow: [sd * 1.9, 2.6, 0.6 + zB], pose: "open", flat: hd * (1 - lift), planted: true });
+    const hz = z0 + 0.3 + 2.7, hand = (sd, z, lift) => ({ at: [sd * 0.42, lerp(2.4, 0.1 + 0.3 * lift, hd), lerp(0.6, hz + z + 1.6 * ease((tt - lungeAt) / (lungeT * 0.75)) + (lu > 0 && lu < 1 ? 0 : 0), hd)], elbow: [sd * 1.9, 2.6, z0 + 1.1 + zB], pose: "open", flat: hd * (1 - lift), planted: true });
     p.hands = { L: hand(1, zA, lA), R: hand(-1, zC, lC) };
     if (lu > 0 && lu < 1) { const up = Math.sin(Math.PI * clamp((tt - lungeAt) / (lungeT * 0.75))); for (const S of ["L", "R"]) { p.hands[S].at[1] += 0.55 * up; p.hands[S].flat = 1 - up; } }
-    const foot = (sd, z, lift) => ({ ball: [sd * 0.34, 0.28 * lift, lerp(sd > 0 ? 0.3 : 0.15, -1.25 + (sd > 0 ? 0.12 : -0.12), d) + z + 1.25 * lu], pitch: lerp(0, 38, d) + 20 * lift, planted: lift < 0.05, yaw: 0 });
+    const foot = (sd, z, lift) => { const b = sd > 0 ? fL : fR; return { ball: [b[0], 0.28 * lift + 0.3 * air, b[2] + z + 1.75 * lu], pitch: lerp(0, 86, d) + 4 * lift, planted: lift < 0.05 && air < 0.02, yaw: 0 }; };
     p.feet = { L: foot(1, zC, lC), R: foot(-1, zA, lA) };
-    p.legPoles = { L: [0.5, 1.6, 1.2 + zB], R: [-0.5, 1.6, 1.2 + zB] };
+    p.legPoles = { L: [0.5, 1.4, z0 + 2.4 + zB], R: [-0.5, 1.4, z0 + 2.4 + zB] };
     p.blink = 0;
     return { pose: p, yaw, st: { face: tt < drop ? faceMix("grind", "grunt", (tt - drop + 4 * F30) / (4 * F30)) : "grunt", hunch: REST_HUNCH * (1 - d), t: tt, lag: [0, 0] }, dur, phase: tt < drop ? "drop" : tt < crawlEnd ? "crawl" : lu > 0 ? "lunge" : "hold" };
   };
@@ -513,9 +517,9 @@ export function skinWipe(person, girl, t, at, o = {}) {
   ds.pose.side = 0; ds.pose.roll = 0; ds.pose.root = [0, ds.pose.root[1], ds.pose.root[2]];
   const dAt = atForHead(person, ds.pose, { k, yaw }, [hx, hyPx], dst);
   if (mode !== "none") {
-    const Td = torso(hunched(ds.pose, 1, { low: 0, jerk: 0 }), person.fig.P), dh = Td.head, ride = Math.max(K.e, -0.66) - 0.3, dn = ease((f - 52) / 10), ck = ease((f - 50) / 6), st0 = 1 - 0.35 * ease((f - 58) / 12);
-    const L = lerp3([dh[0] + 0.6, dh[1] + ride, dh[2] + 0.34], [dh[0] + 0.74, dh[1] - 0.62 - 0.12 * (1 - st0), dh[2] + 0.38], ck), Rr = lerp3([dh[0] - 0.6, dh[1] + ride, dh[2] + 0.34], [dh[0] - 0.6, Td.sR[1] - 2.3, dh[2] + 0.1], dn);
-    ds.pose.hands = { L: { at: L, elbow: [dh[0] + 2.2, dh[1] - 2.0, dh[2] + 0.2], pose: f < 50 ? "grip" : "open", touch: { id: girl.owner }, front: true }, R: { at: Rr, elbow: [dh[0] - 2.2, dh[1] - 2.0, dh[2] + 0.2], pose: dn > 0.3 ? "open" : "grip", touch: { id: girl.owner }, front: true } };
+    const Td = torso(hunched(ds.pose, 1, { low: 0, jerk: 0 }), person.fig.P), dh = Td.head, ride = Math.max(K.e, -0.3) - 0.45, dn = ease((f - 52) / 10), ck = ease((f - 50) / 6), st0 = 1 - 0.35 * ease((f - 58) / 12);
+    const L = lerp3([dh[0] + 0.43, dh[1] + ride, dh[2] + 0.34], [dh[0] + 0.5, dh[1] - 0.7 - 0.12 * (1 - st0), dh[2] + 0.38], ck), Rr = lerp3([dh[0] - 0.43, dh[1] + ride, dh[2] + 0.34], [dh[0] - 1.12, dh[1] - 0.9, dh[2] + 0.3], dn);
+    ds.pose.hands = { L: { at: L, elbow: [dh[0] + 1.0, dh[1] - 2.6, dh[2] + 0.2], pose: f < 50 ? "grip" : "open", touch: { id: girl.owner }, front: true, lay2d: { el: [0.3 * Math.cos(Y), 1.36] } }, R: { at: Rr, elbow: [dh[0] - 1.0, dh[1] - 2.6, dh[2] + 0.2], pose: dn > 0.3 ? "open" : "grip", touch: { id: girl.owner }, front: true, lay2d: { el: [-0.3 * Math.cos(Y), 1.36] } } };
   }
   const girlSvg = (o.drawGirl ?? drawAny)(girl, gp, gAt), demonSvg = draw(person, ds.pose, dAt, dst, { silent: true });
   const edgeY = hyPx - K.e * k, x0 = hx - 0.62 * k, x1 = hx + 0.62 * k, yN = hyPx + 1.0 * k, zid = uid("wz"), mid = uid("wm"), hid = uid("wh");
