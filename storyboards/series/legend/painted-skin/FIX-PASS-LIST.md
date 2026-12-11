@@ -15,3 +15,12 @@
   edge, opening over f10-24; it must read at once (image-ladder beat I4).
 - p1b shot 6: Wang is ~70 px tall in an empty wide frame. Bring the camera in (Wang >= 300 px tall) so the run, the moon gate
   and the glowing study window with her still silhouette read on a phone.
+- SHARED LIB (man.mjs head `scholar`): at back-3/4 yaws (~110-150) the head draws as a bald, featureless skin oval (p1c shot
+  10, Wang from behind). Back and back-3/4 views must show hair (topknot + wrap, hairline at the nape), ear, no face oval.
+- p1c shot 7: Wang's boots float as black blobs below him and the front-view run crosses the arms. Per the director answer:
+  frame him knee-up (feet out of frame) for the depth run; arms pump at his sides, never crossed; the slim figure far behind
+  must read for one moment under a lantern (>= 60 px tall, lit).
+- p1c shot 8: the Taoist is hidden behind Wang. Stage Wang to the left, the Taoist at his stall to the right, both readable;
+  Wang's hand clearly grabs the Taoist's sleeve.
+- p1c shot 10: the whisk reads as an upside-down red tube; the hand-over must show the whisk's long pale hair swinging (I5),
+  handle in the Taoist's hand, then in both of Wang's hands; whisk >= 350 px.
