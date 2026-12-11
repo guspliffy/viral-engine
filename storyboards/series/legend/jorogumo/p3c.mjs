@@ -34,11 +34,12 @@ const AD = actor(dad, { dir: 1 }), AG = actor(girl, { dir: 1 }), AN = actor(gran
 
 // ------------------------------------------------------------------ views (spec) and plan spots (SLICES.md END spots)
 const V37 = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 1085, cx: 155, cy: 1189 };
-const V38 = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 700, cx: 404, cy: 1045 };
+const V38 = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 1020, cx: 286, cy: 952 };   // D20: her face hh 192 (was 132); aimed (639, 949) then panned +90 so grandma stays in frame (face lands 729, 949)
 const FK = [7520, 4720, 35], GK = [7640, 4640, 35], BEAD = [7600, 4650, 159], BULB_FLOOR = [7600, 4650, 35], AXE = [7480, 4775, 35];
 const GRAN_PLAN = 180;
 const TC0 = 2.4;   // clip time inside the kneel hold (as p2a)
 const SHAPE = { smileT: 0.10 };
+const SHADOW = { dir: 135, long: 1.0, leg: 0.8, lean: [-40, 0], opacity: 0.7, colour: "#120a18" };   // D21: both floor shadows fall toward screen lower-left, away from the bulb (x 107)
 
 // yaw in a view of a plan facing (SLICES.md yawIn)
 const yawIn = (v, feet, phi) => {
@@ -59,7 +60,7 @@ function probeHead(fn) {   // only the head log is kept
 }
 const wrapUp = (S, t, faces) => S.light + air({ x: 540, y: 960, r: 1, a: 0, faces }) + KLK.grade() + KLK.vignette() + KLK.grain(Math.round(t * 30));
 const begin = () => { resetIds(); KLK.resetIds(); KLK.mood(-0.5); };
-const homeO = (extra) => ({ futons: 0, boards: 1, lamp: 1, lived: 1, cord: 1, cordLen: 25, ...extra });   // relit: pendant 1, cordLen 25 (KH o.cordLen)
+const homeO = (extra) => ({ futons: 0, boards: 1, lamp: 1, lived: 1, cord: 1, cordLen: 25, corner: 0.6, cornerLayer: "back", ...extra });   // corner = the same wall patch as 36 (p3b HOME)   // relit: pendant 1, cordLen 25 (KH o.cordLen)
 
 // grandma kneeling at GK (both knees, plan facing 180), LEFT hand on the pull-cord bead (reachTo step false); frozen: no blink
 function grandma(cam, view, t, beadPx) {
@@ -88,7 +89,7 @@ function falseMouth(fg, pose, at, yaw, talk, smile) {
 function frame(t, x, c) {
   begin();
   const v = c.view, lvl = c.lamp ?? 1;
-  const S = JH.joroHome(v, t, homeO({ pendant: lvl, swing: c.swing ?? 0, threat: -0.5 }));
+  const S = JH.joroHome(v, t + (c.tOff ?? 0), homeO({ pendant: lvl, swing: c.swing ?? 0, threat: -0.5 }));
   const cam = S.cam ?? KW.camera(v);
   const bulb0 = cam.project([7600, 4650, 213]), bulb = S.at?.swingBulb ?? bulb0, fl = cam.project(BULB_FLOOR);
   const poolC = { x: fl.x + (bulb.x - bulb0.x), y: fl.y };   // the pool follows the bulb's floor point (screen sideways swing)
@@ -109,10 +110,10 @@ function frame(t, x, c) {
   if (c.shadow != null) {
     const lamp = [poolC.x, poolC.y];
     const bodyF = muted(() => drawLayered(dad, s.F.pose, atF)), bodyK = muted(() => drawLayered(girl, s.K.pose, atK));
-    out += JL.joroShadow(bodyF, "tatami", { k: kF, anchor: [atF.x, atF.y], at: [atF.x, atF.y], crown: [atF.x, atF.y - 5.6 * kF], hh: 1.6, lamp, t, open: 0 });
+    out += JL.joroShadow(bodyF, "tatami", { k: kF, anchor: [atF.x, atF.y], at: [atF.x, atF.y], crown: [atF.x, atF.y - 5.6 * kF], hh: 1.6, lamp, t, open: 0, ...SHADOW });
     const hd = probeHead(() => drawLayered(girl, s.K.pose, atK)).at(-1);
     const crown = hd ? [hd.head[0], hd.head[1] - 0.5 * kk] : [atK.x, atK.y - 5 * kk];
-    out += JL.joroShadow(bodyK, "tatami", { k: kk, anchor: [atK.x, atK.y], at: [atK.x, atK.y], crown, hh: 1.2, lamp, t, open: c.shadow, flex: true, project: "tatami" });
+    out += JL.joroShadow(bodyK, "tatami", { k: kk, anchor: [atK.x, atK.y], at: [atK.x, atK.y], crown, hh: 1.2, lamp, t, open: c.shadow, flex: true, project: "tatami", ...SHADOW });
   }
   // the axe lying on the tatami
   const aq = cam.project(AXE);
@@ -158,10 +159,10 @@ function draw38(t, x) {
 // ------------------------------------------------------------------ shot 39 (H-HIGH)
 function draw39(t, x) {
   const u = t - x.t0, HIGH = JH.VIEWS["H-HIGH"];
-  const view = { ...HIGH, F: HIGH.F * lerp(1.0, 1.04, clamp(u / 2.8)) };
+  const view = { ...HIGH, F: HIGH.F * 0.80 * lerp(1.0, 1.04, clamp(u / 2.8)), cx: HIGH.cx + 40, cy: HIGH.cy + 340 };   // Sol 30: panned down + back so the whole shade shows
   const swing = 12 * ease((u - 1.8) / 0.4), lamp = KH.pendantFade(t, 92.45);
   const faceUp = ease((u - 0.30) * 30 / 10), open = ease((u - 1.0) * 30 / 20);
-  return frame(t, x, { view, yaw: 180, smile: 1, faceUp, shadow: open, swing, lamp, pool: 85, poolRy: 0.6 });
+  return frame(t, x, { view, yaw: 180, smile: 1, faceUp, shadow: open, swing, tOff: -0.65, lamp, pool: 85, poolRy: 0.6 });
 }
 
 export const shots = [{ shot: 37, draw: draw37 }, { shot: 38, draw: draw38 }, { shot: 39, draw: draw39 }];
