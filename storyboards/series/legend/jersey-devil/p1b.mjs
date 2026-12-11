@@ -31,11 +31,10 @@ function kneelGirl(R, A, clip, tc, o) {
   const at = { x: g.x + s.x * k, y: g.y, k, yaw: s.yaw, on: "bed" };
   surf("bed", g.x, g.y);
   const pool = R.poolAt([440, 352, 0], { r: 60 });
-  const expr = o.expr ? { ...s.pose, expr: o.expr } : s.pose;
-  if (tc < m.kneeled || tc >= m.fall + 0.4) return { svg: drawLayered(girl, { ...s.pose, expr: o.expr ?? s.pose.expr }, at), pose: s.pose, at, pool, k };
+    if (tc < m.kneeled || tc >= m.fall + 0.4) return { svg: drawLayered(girl, { ...s.pose, expr: o.expr ?? s.pose.expr }, at), pose: s.pose, at, pool, k };
   const wool = { id: "bundle" + o.id, grip: [0, 0], grip2: [f * 0.9 * k, 0], k: 1, turn: false, draw: (x, y) => o.prop ? o.prop(x + f * 0.45 * k, y, k) : "" };
   const hb = holdBoth(A, { pose: { ...s.pose, expr: o.expr ?? s.pose.expr }, Y: s.yaw, x: s.x }, at, wool, { target: o.target ?? (() => [f * 0.4, 3.1]), t: tc, t0: m.kneeled, ramp: 0.2, reach: { t1: m.fall + 0.4 }, log: !!o.log });
-  return { svg: drawLayered(girl, hb.pose, at) + (o.prop ? hb.svg : ""), pose: hb.pose, at, pool, k };
+  return { svg: drawLayered(girl, hb.pose, at) + (o.prop ? hb.svg : ""), pose: hb.pose, at, pool, k, ctr: [hb.x + f * 0.45 * k, hb.y] };
 }
 
 // ---- him: the hooves' plan point so that B lands them at final x 440 (raw 640) on the quilt; solved once on F-HEADS' camera
@@ -44,20 +43,18 @@ function hoofPlan() {
   if (HOOF) return HOOF;
   const R = jdRoom("F-HEADS", 8.2, { seed: 4 });
   let a = 330, b = 440;   // plan x west of the girl
-  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; (R.cam.project([m, 352, 36]).x < 640 ? (a = m) : (b = m)); }
+  for (let i = 0; i < 40; i++) { const m = (a + b) / 2; (R.cam.project([m, 352, 36]).x > 640 ? (a = m) : (b = m)); }
   return (HOOF = [(a + b) / 2, 352, 36]);
 }
-const FACE = (x, R, q, r = 0.7) => x.face(q.x, q.y, r * q.k);
+const FACE = (x, q, r = 0.7) => x.face(q.x, q.y, r * q.k);
 
 // =============================================================== SHOT 3
 function shot3(t, x) {
   const u = t - x.t0;
   resetIds();
   const R = jdRoom("F-LOWBED", t, { sets: x.TIM.sets, over: { push: [1100, 1140] }, p: ease(u / 1.05), seed: 3 });
-  const K = JD.hoofKick(u, { at: [0, 0], k: 1 });   // dur probe only
-  const g = kneelGirl(R, GA, CA, TCA, { id: 3, expr: { state: u < 0.63 ? "smile" : "fear" }, prop: (px, py, k) => { const H = JD.hoofKick(u, { at: [px, py], k, rot: 0 }); return H.svg; }, log: true });
-  void K;
-  FACE(x, R, { x: R.cam.project([440, 352, 128]).x, y: R.cam.project([440, 352, 128]).y, k: g.k });
+  const g = kneelGirl(R, GA, CA, TCA, { id: 3, expr: { state: u < 0.63 ? "smile" : "fear" }, prop: (px, py, k) => { const H = JD.hoofKick(u, { at: [px, py], k, rot: 0 }); return H.front + H.back; }, log: true });
+  { const q = R.cam.project([442, 352, 114]); FACE(x, { x: q.x, y: q.y, k: g.k }); }
   return R.back + R.floor + g.pool + R.mid + R.bedBack + R.cover + g.svg + rim(R, g.pose, g.at, 5) + R.over + R.front + R.tail;
 }
 
@@ -68,23 +65,18 @@ function shot4(t, x) {
   const R = jdRoom(A ? "F-LOWBED" : "F-HEADS", t, { sets: x.TIM.sets, seed: 4 });
   const hp = hoofPlan(), hq = pxAt(R, hp), gq = pxAt(R, GIRL_AT);
   const clip = A ? CA : CB, Ag = A ? GA : GB, tc = A ? TCA : tcB(t);
-  const rel = f >= 6;   // holdBoth lets go at f 6
   const expr = { state: "fear" };
   // the girl's face px (plan point above her knee): the muzzle target + keep-out disc
-  const faceQ = R.cam.project([GIRL_AT[0] - 4, 352, 128]), face = [faceQ.x, faceQ.y];
+  const faceQ = R.cam.project([442, 352, 114]), face = [faceQ.x, faceQ.y];
   // the bundle's middle px = between her mittens in A (hoofKick's anchor); in B it is gone
-  const g = kneelGirl(R, Ag, clip, tc, { id: 4, expr: A && f < 6 ? { state: "smile" === "x" ? "calm" : "fear" } : expr, target: A ? undefined : () => [Ag.dir * 0.3, 2.9], prop: A && f < 6 ? () => "" : null, log: false });
-  // bundle centre for the burst: 0.45 hh of the grip span in front of her near hand
-  const bc = [g.at.x + 0.45 * g.k + 0.4 * g.k * 0, faceQ.y + 0.95 * g.k * 0 + (pxAt(R, [440, 352, 36 + 3.1 * HH * 0.55]).y - gq.y) * 0];
-  const bun = R.cam.project([GIRL_AT[0] - 12, 352, 36 + 3.1 * 25.5 * 0.5]);
+  const g = kneelGirl(R, Ag, clip, tc, { id: 4, expr, target: A ? undefined : () => [Ag.dir * 0.3, 2.9], prop: A && f < 6 ? () => "" : null, log: false });
+  const ctr = g.ctr ?? [gq.x, gq.y - 3 * g.k], bun = { x: ctr[0], y: ctr[1] };   // the bundle's middle = between her mittens
   const S = JD.burst(u, { at: { x: hq.x, y: hq.y, k: hq.k }, bundle: [bun.x, bun.y], face, yaw: -90 });
   const D = JD.draw(S, { ...S.at, k: hq.k }, { keepOut: [{ x: face[0], y: face[1], r: 0.6 * g.k }] });
   // the wool: leaves her mittens at f 6, falls out of frame (g = 980 cm/s2 in the view's px)
   const dt = Math.max(0, u - 0.2), fall = 0.5 * 980 * dt * dt * gq.s, wob = Math.min(1, dt * 6);
   const BL = u < 1.0 ? JD.blanket("burst", clamp((f - 2) / 12), { at: [bun.x + 40 * wob * (A ? 1 : 0), bun.y + fall], k: g.k * 0.9, rot: 14 * wob, t: u, id: "p1b4" }).svg : "";
-  const dim = { x: face[0], y: face[1] };
-  void bc; void dim; void rel;
-  FACE(x, R, { x: face[0], y: face[1], k: g.k });
+    FACE(x, { x: face[0], y: face[1], k: g.k });
   const shake = !A && u >= 8.30 - x.t0 && u < 8.63 - x.t0 ? 2 * Math.sin((u - (8.30 - x.t0)) * 80) : 0;
   const body = R.back + R.floor + g.pool + R.mid + R.bedBack + R.cover + D.back + g.svg + BL + D.mid + D.front + rim(R, g.pose, g.at, 5) + R.over + R.front + R.tail;
   return shake ? `<g transform="translate(${shake.toFixed(2)} ${(shake * 0.6).toFixed(2)})">${body}</g>` : body;
@@ -96,7 +88,7 @@ function shot5(t, x) {
   resetIds();
   const R = jdRoom("JD-HEARTH", t, { sets: x.TIM.sets, over: { pitch }, seed: 5 });
   const land = pxAt(R, [455, 205, 0]), flue = R.hearth.flue, k = land.k;
-  const yaw0 = 90, dist = 6, yawEnd = yaw0 + 150;
+  const yaw0 = 60, dist = 6, yawEnd = yaw0 + 150;
   // he ends his run at the landing crouch; the walk adds dist * k * sin(yawEnd) on screen
   const startX = land.x - dist * k * Math.sin(yawEnd * Math.PI / 180);
   const at = { x: startX, y: land.y, k, walk: true };
@@ -112,7 +104,7 @@ function shot11(t, x) {
   resetIds();
   const R = jdRoom("JD-HEARTH", t, { sets: x.TIM.sets, over: { push: [1100, 1150] }, p: u / 2.7, seed: 11 });
   const flue = R.hearth.flue, k = 25.5 * flue.s;
-  const F = JD.flueScramble(u, { at: [flue.x, flue.y], k, flareAt: x.TIM.cues.sfx.flare ? 0 : 35.13 - 34.0 });
+  const F = JD.flueScramble(u, { at: [flue.x, flue.y], k, flareAt: 35.13 - 34.0 });
   return R.back + R.floor + R.mid + F.svg + R.over + R.front + R.tail;
 }
 
