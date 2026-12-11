@@ -104,7 +104,7 @@ function draw21(t, x) {
   const atH = atForHead(chen, hang.pose, at00, hq.x, hq.y);
   // her near hand (screen-left in the back view = L) on the lamp dish 46.30-46.60, back to rest by 46.95
   const w = ease((t - 46.30) / 0.15) * (1 - ease((t - 46.60) / 0.35));
-  let st1 = reachTo(Ac3, hang, "L", () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 46.00, t1: 47.10, ramp: 0.3, step: false, pose: "hold" });
+  let st1 = reachTo(Ac3, hang, "L", () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 45.70, t1: 47.20, ramp: 0.65, step: false, pose: "hold" });
   const turn = ease((t - 47.00) / 0.30), fear = t >= 47.00;
   const pose = { ...st1.pose, head: { ...(st1.pose.head ?? {}), yaw: 30 * turn }, expr: fear ? "fear" : "calm" };
   const at = { ...atH, yaw: 150 };
@@ -124,7 +124,7 @@ function draw21(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 22
 // F-p2b (S17): the hand-over is SHOWN. Chen's whisk reaches the Taoist's near (R, screen-left) hand at the meeting point; he reaches to the handle's butt (7 cm above her grip), touches at u 1.55, the whisk slides to his grip over 0.15 s, she lets go and her arm drops;
 // shot 23 starts with the whisk in the same hand at the same place against his shoulder (hand22 in hh from his feet)
-const T_REACH = 1.05, T_TOUCH = 1.72, T_SLIDE = 0.15, WB = 7;   // the Taoist's reach starts / touches / the whisk slides / px-per-cm offset of his grip above hers (cm)
+const T_REACH = 0.85, T_TOUCH = 1.5, T_SLIDE = 0.15, WB = 7;   // the Taoist's reach starts / touches / the whisk slides / px-per-cm offset of his grip above hers (cm)
 function g22(F) {
   const v = PW.view("s2-stall", { F }), cam = PW.camera(v);
   const tq = cam.project([-250, 360, 0]), tk = 1.06 * HH * tq.s, cq = cam.project([-205, 520, 0]), ck = HH * cq.s;
@@ -144,8 +144,9 @@ function draw22(t, x) {
   logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
   // Chen: quick run-in from frame left (walkTo 0.70 s), then the hand-over; her arm drops once he has the whisk
   const clip = walkTo(Ac, { ...Ac.rest(0), x: -3.0 }, 0, { dur: 0.70 });
-  const cs = play(u, clip), cb = { pose: cs.pose, Y: cs.yaw, x: cs.x };
-  const cst = reachTo(Ac, cb, "R", () => [(hand[0] - cq.x) / ck, (cq.y - hand[1]) / ck], { t: u, t0: 0.80, t1: dur + 0.05, ramp: 0.35, step: false, pose: "hold" });
+  // walkTo ignores the 0.70 s (its tIn + walk run ~1.9 s): the clip is played 0.9 s in, so she steps in from the frame edge at 47.60 and has arrived by ~48.5 (spec: quick run-in)
+  const cs = play(u + 0.9, clip), cb = { pose: cs.pose, Y: cs.yaw, x: cs.x };
+  const cst = reachTo(Ac, cb, "R", () => [(hand[0] - cq.x) / ck, (cq.y - hand[1]) / ck], { t: u, t0: 0.60, t1: dur + 0.05, ramp: 0.45, step: false, pose: "hold" });
   const cpose = { ...cst.pose, expr: mouthExpr(x, "L11", t, "fear") };
   const cAt = { x: cq.x + cst.x * ck, y: cq.y, k: ck, yaw: cst.Y, on: "floor" };
   logSurface({ id: "floor", a: [0, cq.y], b: [1080, cq.y] });
