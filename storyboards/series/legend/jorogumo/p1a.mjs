@@ -101,17 +101,18 @@ function draw1(t, x) {
 
 // ================================================================== SHOT 2 (2.55-4.95) I2
 const V2_0 = FW.VIEWS["F-ANKLE"], ANK2 = FW.anchor(V2_0, "ankle");
+const SLIDE2 = (u) => 0.10 + 0.75 * sm((u - 0.10) / 0.45) + 0.05 * sm(u / 2.40);
 const view2 = (u) => reframe(V2_0, lerp(1.0, 1.08, sm(u / 2.40)), AN.ankle, [ANK2.x, ANK2.y]);
 function draw2(t, x) {
   begin();
   const u = t - x.t0, v = view2(u), th = 0.85;
   const S = FW.pool(v, t, { dawn: 0, threat: th, seed: 1 });
-  const g = girlOn(v, t, x, lerp(0.10, 0.15, u / 2.40), 0.10);
+  const g = girlOn(v, t, x, SLIDE2(u), 0.10);   // Sol 1: the wrapped ankle is dragged 0.3 hh toward the pool (body slide 0.75 = ankle 0.4 x) BEFORE the sandal drifts (u .60)
   const lim = limbOf(g), gp = FW.anchor(v, "gap");
   const dx = gp.x - ANK2.x, dy = gp.y - ANK2.y, dl = Math.hypot(dx, dy) || 1, far = [lim.ankle[0] + dx / dl * 1500, lim.ankle[1] + dy / dl * 1500];
   const head = TH.loopHead(far, lim, { turns: 5 });
   const taut = TH.thread([far, head], "taut", t, { k: 5, hh: g.k, pluckAt: [2.75, 3.55], threat: 1 });
-  const loops = TH.thread([far, head], "loops", t, { k: 5, hh: g.k, around: lim, turns: 5, wind: 1, tight: sm((u - 0.2) / 0.6), threat: 1 });
+  const loops = TH.thread([far, head], "loops", t, { k: 5, hh: g.k, around: lim, turns: 5, wind: lerp(0.7, 1, clamp(u / 0.30)), tight: sm((u - 0.05) / 0.40), threat: 1 });   // Sol 1: the coils cinch first
   // sandal A: on the rock lip until the slip (u .60), then it falls to the water and floats on the current
   const kc = pt(v, AN.rockEdge).s, A = pt(v, [AN.rockEdge[0] - 10, AN.rockEdge[1], 30]), B = pt(v, [AN.rockEdge[0] - 26, AN.rockEdge[1] + 22, 30]);
   const fl = FW.sandalAt(v, 0);
@@ -137,6 +138,8 @@ function draw2(t, x) {
 
 // ================================================================== SHOT 3 (4.95-6.35) the spell
 const V3_0 = FW.VIEWS["F-FACE"];
+const SLIDE3 = (u) => 0.90 + 0.10 * sm((u - 0.35) / 0.60);   // Sol 2: the shoulder slips 0.1 hh along the rock, then settles
+const PULSE3 = [5.05, 5.45, 5.583, 5.85, 6.25];   // Sol 2: 5.45 and 5.583 run together = one clear eyelid flutter (8 f)
 const view3 = (u) => ({ ...V3_0, F: V3_0.F * (1 + 0.04 * sm(u / 1.4)) });
 function draw3(t, x) {
   begin();
@@ -144,10 +147,10 @@ function draw3(t, x) {
   const S = FW.pool(v, t, { dawn: 0, threat: th, seed: 1 });
   const hd = FW.anchor(v, "girlHead"), ank = FW.anchor(v, "ankle"), k = hd.k;
   // lieSide with the head on the girlHead anchor; the foot (and its edge) sit off frame to the right
-  const base = { k, y: 0, dir: 1, view: "side", footIn: 1, lids: "fakeSleep", pulse: x.TIM.lids.pulse, slide: { d: lerp(0.15, 0.30, u / 1.4), t0: t - 2, dur: 2 } };
+  const base = { k, y: 0, dir: 1, view: "side", footIn: 1, lids: "fakeSleep", pulse: PULSE3, slide: { d: SLIDE3(u), t0: t - 2, dur: 2 } };
   const surf = pt(v, [AN.girlHead[0], -292, 30]).y, edge = hd.x + 6.5 * k, water = surf + 0.42 * k;
   // the head sits on the anchor at the shot's first frame (slide 0.15); the slide then moves her toward the feet
-  const o1 = { ...base, y: surf, edge, water }, s0 = lieSide(Ag, x.t0, { ...o1, x: 0, slide: { d: 0.15, t0: x.t0 - 2, dur: 2 } }), xx = hd.x - s0.headAt[0], s = lieSide(Ag, t, { ...o1, x: xx });
+  const o1 = { ...base, y: surf, edge, water }, s0 = lieSide(Ag, x.t0, { ...o1, x: 0, slide: { d: SLIDE3(0), t0: x.t0 - 2, dur: 2 } }), xx = hd.x - s0.headAt[0], s = lieSide(Ag, t, { ...o1, x: xx });
   const lim = TH.ankleOf(girl, s.pose, "low", s.at), gp = FW.anchor(v, "gap");
   const far = [gp.x, gp.y], head = TH.loopHead(far, lim, { turns: 5 });
   const taut = TH.thread([far, head], "taut", t, { k: 5, hh: k, pluckAt: [], threat: 1 });
@@ -162,11 +165,13 @@ function draw3(t, x) {
 
 // ================================================================== SHOT 4 (6.35-7.65) the father runs
 const V4_0 = FW.VIEWS["F-EDGE"], DIRX = 1;
-const RUN = Ad.run(3), TC0 = 0.40;
+const RUN = Ad.run(3), TC0 = 0.85;   // Sol 3: start inside the full-speed steps (no standing ramp)
+const RZ4 = (t) => play(t, RUN).pose.root?.[2] ?? 0;
+const OFF4 = -RZ4(TC0 + 0.65) * 25.5;   // cm toward the rock from the block: his hips pass over the block at u .65
 // the camera follows him: cx shifts by (540 - his root screen x, 4 f ago) so he stays near the middle
 const KD4 = FW.anchor(V4_0, "block").k;
 const toRock4 = [AN.rockEdge[0] - AN.block[0], AN.rockEdge[1] - AN.block[1]], tl4 = Math.hypot(...toRock4);
-const P04 = [AN.block[0] + 60 * toRock4[0] / tl4, AN.block[1] + 60 * toRock4[1] / tl4, 25];
+const P04 = [AN.block[0] + OFF4 * toRock4[0] / tl4, AN.block[1] + OFF4 * toRock4[1] / tl4, 25];
 const baseX = (u) => pt(V4_0, P04).x + (play(TC0 + Math.max(0, u), RUN).pose.root?.[2] ?? 0) * KD4;
 const view4 = (u) => ({ ...V4_0, cx: V4_0.cx + 540 - baseX(u - 4 / 30) });
 const AXE_K = 0.0;   // set per frame (px per cm from the father's k)
@@ -177,7 +182,7 @@ function draw4(t, x) {
   // father: starts at the block + 60 cm toward the rock, k from the block anchor
   const bq = FW.anchor(V4_0, "block"), kd = bq.k;
   const toRock = [AN.rockEdge[0] - AN.block[0], AN.rockEdge[1] - AN.block[1]], tl = Math.hypot(...toRock);
-  const P0 = [AN.block[0] + 60 * toRock[0] / tl, AN.block[1] + 60 * toRock[1] / tl, 25], f0 = pt(V4_0, P0), f = pt(v, P0);
+  const P0 = [AN.block[0] + OFF4 * toRock[0] / tl, AN.block[1] + OFF4 * toRock[1] / tl, 25], f0 = pt(V4_0, P0), f = pt(v, P0);
   const kcm = kd / 25.5;
   const axe = JP.holdSpec("axe", kcm, { state: "held", dir: 1 });
   const C = carry(Ad, [RUN], "R", axe), r = C.play(TC0 + u);
