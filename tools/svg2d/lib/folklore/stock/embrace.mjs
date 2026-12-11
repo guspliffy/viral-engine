@@ -51,7 +51,7 @@ const wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
 // ---------------------------------------------------------------- the scene constants (father frame, adult hh)
 const KNEEL_HOLD = 1.7;                // s into the stock kneel clip where the one-knee hold is reached
 const GAP = 0.02;                      // air between his chest and hers
-const SIDE_OVER = 0.85;               // overShoulder: she stands further out, so her face is beside his head, not behind it
+const SIDE_OVER = 0.8;               // overShoulder: she stands further out, so her face is beside his head, not behind it
 const SIDE_X = 0.38;                   // she stands this far to the side of his centre (the shoulder side)
 const F_PITCH = 6, G_PITCH = [9, 13];  // his forward lean; hers at clutch / headUp
 const G_DROP = 0.4;                   // her crouch at clutch (child hh); headUp stands her up on her toes
@@ -146,8 +146,8 @@ function scene(F, K, o, s) {
   const toK = (p) => [-(p[0] - O[0]) / KR, p[1] / KR, -(p[2] - O[2]) / KR];     // father frame -> her frame
   const fromK = (q) => [O[0] - q[0] * KR, q[1] * KR, O[2] - q[2] * KR];          // her frame -> father frame
   const kp = girlPose(K, s.p, s.h);
-  kp.side = m * (over || back ? 5 : 14) * hu;   // the lean toward his shoulder (+x = her left = his sS side when m > 0)
-  kp.head = { yaw: m * (over ? OVER_HEAD : back ? -33 : 0) * hu, tilt: m * (over || back ? 6 : 22) * hu, nod: lerp(14, 0, hu) };   // over / back: her face 30-35 deg to the camera, roll <= 8
+  kp.side = m * (over || back ? 4 : 14) * hu;   // the lean toward his shoulder (+x = her left = his sS side when m > 0)
+  kp.head = { yaw: m * (over ? OVER_HEAD : back ? -33 : 0) * hu, tilt: m * (over || back ? 3 : 22) * hu, nod: lerp(14, 0, hu) };   // over / back: her face 30-35 deg to the camera, roll <= 8
   kp.expr = o.exprK ?? "calm";
   const TK = torso(kp, PK);
   const JK0 = solve(kp, PK).J;
@@ -340,10 +340,10 @@ function walkPhase(F, K, t, o) {
   const kp = blendPose(hug.kp, kc, lift);
   { const tk = torso(kp, PK), Ykk = Y + 180 - 180 * lift;   // her arms relative to her own shoulders, one fixed elbow side per arm (X5: no pops while she is lifted)
     for (const SK of ["L", "R"]) { const sh = SK === "L" ? tk.sL : tk.sR, rh = sub(hug.kp.hands[SK].at, SK === "L" ? hug.TK.sL : hug.TK.sR), rc = sub(kc.hands[SK].at, SK === "L" ? TK.sL : TK.sR);
-      const cK = Math.cos(Ykk * D2R), sK = Math.sin(Ykk * D2R), sc = (v) => [v[0] * cK + v[2] * sK, v[1]], a0 = sc(rh), a1 = SK === "L" ? [-0.45, 0.65] : [-0.85, 0.5];   // carried: both hands up toward his neck, a fixed SCREEN vector (no turning with his yaw)
+      const cK = Math.cos(Ykk * D2R), sK = Math.sin(Ykk * D2R), sc = (v) => [v[0] * cK + v[2] * sK, v[1]], a0 = sc(rh), a1 = SK === "L" ? [-0.45, 0.65] : [-1.05, 0.1];   // carried: both hands up toward his neck, a fixed SCREEN vector (no turning with his yaw)
       const t0 = Math.atan2(a0[1], a0[0]), t1 = Math.atan2(a1[1], a1[0]);
       let dd = ((t1 - t0 + Math.PI * 3) % (2 * Math.PI)) - Math.PI; const th = t0 + dd * lift, rr = Math.max(0.7, lerp(Math.hypot(...a0), Math.hypot(...a1), lift));   // the direction turns, never through zero (the elbow would flip)
-      const at = add(sh, [rr * Math.cos(th) * cK, rr * Math.sin(th), rr * Math.cos(th) * sK]); kp.hands[SK] = { ...kp.hands[SK], at, elbow: pole2(sh, at, Ykk, hug.sidesK[SK]) }; } }
+      const at = add(sh, [rr * Math.cos(th) * cK, rr * Math.sin(th), rr * Math.cos(th) * sK]); kp.hands[SK] = { ...kp.hands[SK], at, elbow: pole2(sh, at, Ykk, hug.sidesK[SK]), touch: { id: F.person.owner } }; } }
   // ---- his arms: from her back to under her seat (near arm) and across her back (far arm)
   const shF = { L: TF.sL, R: TF.sR }, seat = add(Pp, [0, -0.38 * KR * 0.8, 0.0]), back = add(Pp, [0.0, 0.95 * KR, -0.26 * KR]);
   const carryW = { R: wristFor(PF, shF.R, seat, add(shF.R, [-1.0, -0.8, 0.4])), L: wristFor(PF, shF.L, back, add(shF.L, [0.2, -0.6, 1.2])) };

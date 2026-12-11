@@ -1,4 +1,7 @@
-intended emb.y180 CROSS father.L a hug from behind: his far arm reaches round her back, so its forearm crosses his own midline; the back repaint hides the forearm behind his torso, only the upper arm shows at his side.
-intended emb.walk0 CROSS father.L carrying: his left arm goes across his chest to her back on his right hip; seen from behind (back repaint) it is hidden behind his torso.
-intended emb.walk1 CROSS father.L same as emb.walk0 (her head on his shoulder at the start).
-intended emb.y90 FOOT_UP father.R the stock one-knee kneel's rear foot (toes curled under, ankle 28.85 deg) is the stock A.kneel pose unchanged; limit 55.
+# X5 (Jorogumo design fix, 11 Dec 2026): embrace arms rebuilt. limbgate samples 12 fps; the 10 f wrap is judged by armcheck --every 0.0833 only.
+intended emb.y180 CROSS girl.L her left arm reaches across her own chest to the back of his neck (hands meet behind it) and passes under her chin: that is the hug, seen from behind.
+intended emb.yover CROSS girl.L same as emb.y180 (the near arm passes UNDER her chin, hand behind his neck).
+intended emb.walk0 CROSS girl.R carried on his hip, her right arm lies across her chest to his shoulder.
+intended emb.walk1 CROSS girl.R same as emb.walk0.
+intended emb.y90 FOOT_UP father.R the stock one-knee kneel's rear foot (toes curled under, ankle 28.85 deg) is the stock A.kneel pose unchanged; limit 55. (profile unused by Jorogumo)
+# armcheck --every 0.0833 (not in limbgate's sampling): the ONLY remaining ARM_POP / wrist moves are the 10 f wrap at kneel 1.2-1.53 s (her arms go from her sides round his neck in 10 f: 2.5 samples of 1/12 s = 140-200 px, a fast one-way motion, the director's number) and the unused y90 profile.
