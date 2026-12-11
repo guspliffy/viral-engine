@@ -146,8 +146,10 @@ const crowd2 = makeStock("man", { owner: "crowd2", palette: "brick" }), A2 = act
 // Chen: walkTo (frame left -> her spot, 2.2 hh), cut after its last step (walk stops at tW), a 0.8 s bridge into the kneel clip (the clip's own 1 s settle would delay the kneel past the shot)
 const CH_X0 = 2.2, CW = walkTo(Ac, { ...Ac.rest(0), x: -CH_X0 }, 0, { dur: 1 }), KC = Ac.kneel(60);
 const CH_TW = (() => { for (let t = 0; t < CW.dur; t += 0.01) if (Math.abs(play(t, CW).pose.root[2]) >= CH_X0 - 0.02) return t; return CW.dur; })(), CH_BR = 0.8;
-const CH_APPROACH = { name: "approach", dur: CH_TW + CH_BR, at: (t) => (t <= CH_TW ? CW.at(t) : bridge(CW.at(CH_TW), KC.at(0), ease((t - CH_TW) / CH_BR))) };
-const T_CHEN = 72.30;                                // 0.55 s into her walk at the cut (travel starts at clip 0.9): she enters from the left edge at 73.75
+const CH_APPROACH0 = { name: "approach", dur: CH_TW + CH_BR, at: (t) => (t <= CH_TW ? CW.at(t) : bridge(CW.at(CH_TW), KC.at(0), ease((t - CH_TW) / CH_BR))) };
+// F-fix2 (framecheck FACE_EDGE 74.80): the approach is played CH_SPD x faster (a quick, frightened step in), so her face crosses the left frame edge (~125 px of travel) in under one 10 fps sample instead of straddling it
+const CH_SPD = 1.7, CH_APPROACH = { name: "approach", dur: CH_APPROACH0.dur / CH_SPD, at: (t) => CH_APPROACH0.at(t * CH_SPD) };
+const T_CHEN = 73.28;                                // 0.55 s into her walk at the cut (travel starts at clip 0.9): she enters from the left edge at 73.75
 function heap(t, x, v, n) {
   const th = mood(n), u = t - x.t0, cam = PW.camera(v), moon = PW.moonAt(cam), from = [Math.min(1500, Math.max(-400, moon.x)), moon.y];
   const P = PL.laneParts(v, t, { dawn: PK.dawnAmt() });
