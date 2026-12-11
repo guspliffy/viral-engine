@@ -100,8 +100,12 @@ export function futonLie(A, t, o = {}) {
   const pel = [pillow[0] - rotv(d0, dir * angLie)[0], pelY];                      // the pelvis on screen: fixed for the whole move
   // ---- phases
   const uS = o.sitUp == null ? 0 : ease((t - o.sitUp) / (o.sitDur ?? 14 / 30)), kn = clamp(val(o.knees, t, o.wallSit != null ? ease((t - o.wallSit) / 0.8) : 0));
-  const angSit = o.sitAng ?? (o.wallSit != null ? -8 : -4), atPel = (rot) => ({ x: pel[0], y: pel[1] + P.hip * k, k, yaw: Y, rot, on: o.on }), pivot = [0, P.hip, 0];
-  const hipLie = (S) => project([sdOf(S) * P.hw, P.hip, 0], atPel(dir * angLie), Y, pivot);
+  const angSit = o.sitAng ?? (o.wallSit != null ? -8 : -4), pel0 = [...pel];
+  // o.wall (px x of the wall behind the head end): he scoots back until the back of his pelvis touches it, over o.scootDur (0.7 s) from the end of the sit-up; backX = that wall point
+  const scT = o.wall == null ? 0 : ease((t - ((o.sitUp ?? 0) + (o.sitDur ?? 14 / 30) * 0.6)) / (o.scootDur ?? 0.7)), scD = o.wall == null ? 0 : pel0[0] - (o.wall + dir * (rb + 0.12) * k);
+  pel[0] = pel0[0] - scD * scT;
+  const atPel = (rot) => ({ x: pel[0], y: pel[1] + P.hip * k, k, yaw: Y, rot, on: o.on }), pivot = [0, P.hip, 0];
+  const hipLie = (S) => { const q = project([sdOf(S) * P.hw, P.hip, 0], atPel(dir * angLie), Y, pivot); return q; };
   const pf = (rot) => footPitchFor(Y, rot, dir > 0 ? -75 : -105);   // the foot keeps its lying look on screen (toes up, 15 deg toward the feet end) while the body turns
   const make = (angN, dozeN, hands) => {
     const rot = dir * angN, at = atPel(rot), p = stand(t, { contra: dir, blinks: [] }, P);
@@ -142,7 +146,7 @@ export function futonLie(A, t, o = {}) {
   const hd = unit([hs[0] - ps[0], hs[1] - ps[1], 0]), hdir = rotv([hd[0], hd[1]], dir * angLie), dq = (P.waistH - P.hip + 0.55 * P.upper) * k;
   const s0 = [lerp(pel[0] + hdir[0] * dq, pel[0] + dir * 0.25 * k, uS), lerp(pel[1] + hdir[1] * dq, pel[1] - 0.05 * k, uS)];
   const st = [{ c: s0, th: lerp(0.3, 0.42, uS), w: 0.6 }, { c: [pel[0], pel[1] + 0.02 * k], th: lerp(0.36, 0.48, uS), w: 0.55 }, { c: mdp("kneeL", "kneeR"), th: 0.26, w: 0.45 }, { c: mdp("ankleL", "ankleR"), th: 0.2, w: 0.4 }, { c: mdp("toeL", "toeR"), th: 0.16, w: 0.3 }];
-  return { kind: "futonLie", pose: F.p, at: F.at, dir, view, mat, pel, ang, uS, knees: kn, dozeU, quilt: o.quilt ?? "indigo", head: pt("head"), pillow, knee: k0, backX: pel[0] - dir * (rb + 0.12) * k,
+  return { kind: "futonLie", pose: F.p, at: F.at, dir, view, mat, pel, ang, uS, knees: kn, dozeU, quilt: o.quilt ?? "indigo", head: pt("head"), pillow, knee: k0, backX: pel[0] - dir * (rb + 0.12) * k, scoot: scT,
     wrist: { L: pt("wristL"), R: pt("wristR") }, near: nearS, stations: st, Y, mat0: mat, state: { pose: F.p } };
 }
 
@@ -202,11 +206,11 @@ export function dragFeetFirst(A, t, o = {}) {
     p.expr = o.expr ?? "fear";
     p.head = { yaw: 0, nod: -12, tilt: view === "above" ? 0 : dir * 55 };
     p.feet = {}; p.legPoles = {};
-    const q = footPitchFor(Y, rot, Math.atan2(0.2, 1) / D2R * 0 + (dir > 0 ? 12 : 168));   // toes trail along the floor, pointing away from the head
+    const q = footPitchFor(Y, rot, dir > 0 ? 12 : 168);   // toes trail along the floor, pointing away from the head
     for (const S of ["L", "R"]) {
-      const hp = project([sdOf(S) * P.hw, P.hip, 0], at, Y, pivot), an = [hp[0] + fd[0] * 0.97 * th * k, view === "above" ? hp[1] + fd[1] * 0.97 * th * k : ankY];
+      const hp = project([sdOf(S) * P.hw, P.hip, 0], at, Y, pivot), an = [hp[0] + fd[0] * 1.02 * th * k, view === "above" ? hp[1] + fd[1] * 1.02 * th * k : ankY];
       p.feet[S] = { ball: ballFor(toFig(an, at, Y, pivot, hp[2]), q, P), pitch: q, planted: false, yaw: 0 };
-      p.legPoles[S] = toFig([(hp[0] + an[0]) / 2, (hp[1] + an[1]) / 2 - k], at, Y, pivot, hp[2]);
+      p.legPoles[S] = [0, 0, 0.3];   // knees only bend forward (down on a prone body): the legs are drawn straight
     }
     p.hands = {};
     const T0 = solve({ ...p, hands: {} }, P).T;
@@ -221,7 +225,7 @@ export function dragFeetFirst(A, t, o = {}) {
   };
   let atY = (view === "above" ? y0 : floor - 0.4 * k) + P.hip * k, F = build(atY), R;
   if (view !== "above") {
-    const names = JN.filter((nm) => !/^head|toe/.test(nm));
+    const names = JN.filter((nm) => !/^head|toe|wrist|elbow/.test(nm));   // the wrists are pinned to the floor on screen: the body settles on its own parts
     for (let i = 0; i < 4; i++) { R = person.fig.solve(F.p, F.at); atY += floor - lowest(R, k, names); F = build(atY); }
   }
   R = person.fig.solve(F.p, F.at);
