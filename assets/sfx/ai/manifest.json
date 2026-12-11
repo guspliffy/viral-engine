@@ -28268,6 +28268,294 @@
      "loudnessLUFS": -15.0
     }
    ]
+  },
+  {
+   "id": "brush-swish",
+   "kind": "sfx",
+   "files": [
+    "brush-swish/brush-swish-01.wav",
+    "brush-swish/brush-swish-02.wav",
+    "brush-swish/brush-swish-03.wav",
+    "brush-swish/brush-swish-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brush",
+    "paint",
+    "paper",
+    "calligraphy",
+    "swish"
+   ],
+   "durationSec": 0.6,
+   "prompt": [
+    "a single soft stroke of a calligraphy brush across rice paper, close, dry, quiet, one gentle swish, no music",
+    "one dry whispering pass of a soft ink brush on paper, very close recording, a brush stroke with a quiet bristle sound, no music, no voice"
+   ],
+   "seed": [
+    942,
+    942,
+    941,
+    941
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -21.4,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "brush-swish/brush-swish-01.wav",
+     "take": "p0-s942",
+     "prompt": "a single soft stroke of a calligraphy brush across rice paper, close, dry, quiet, one gentle swish, no music",
+     "seed": 942,
+     "startSec": 4.139,
+     "durationSec": 0.6,
+     "clap": -0.021,
+     "snrDb": 72.0,
+     "loudnessLUFS": -26.0
+    },
+    {
+     "file": "brush-swish/brush-swish-02.wav",
+     "take": "p1-s942",
+     "prompt": "one dry whispering pass of a soft ink brush on paper, very close recording, a brush stroke with a quiet bristle sound, no music, no voice",
+     "seed": 942,
+     "startSec": 0.258,
+     "durationSec": 0.6,
+     "clap": -0.032,
+     "snrDb": 36.7,
+     "loudnessLUFS": -20.5
+    },
+    {
+     "file": "brush-swish/brush-swish-03.wav",
+     "take": "p1-s941",
+     "prompt": "one dry whispering pass of a soft ink brush on paper, very close recording, a brush stroke with a quiet bristle sound, no music, no voice",
+     "seed": 941,
+     "startSec": 0.819,
+     "durationSec": 0.34,
+     "clap": -0.05,
+     "snrDb": 26.7,
+     "loudnessLUFS": -17.1
+    },
+    {
+     "file": "brush-swish/brush-swish-04.wav",
+     "take": "p0-s941",
+     "prompt": "a single soft stroke of a calligraphy brush across rice paper, close, dry, quiet, one gentle swish, no music",
+     "seed": 941,
+     "startSec": 6.925,
+     "durationSec": 0.6,
+     "clap": -0.067,
+     "snrDb": 64.8,
+     "loudnessLUFS": -22.4
+    }
+   ]
+  },
+  {
+   "id": "pig-grunt",
+   "kind": "sfx",
+   "files": [
+    "pig-grunt/pig-grunt-01.wav",
+    "pig-grunt/pig-grunt-02.wav",
+    "pig-grunt/pig-grunt-03.wav",
+    "pig-grunt/pig-grunt-04.wav",
+    "pig-grunt/pig-grunt-05.wav",
+    "pig-grunt/pig-grunt-06.wav",
+    "pig-grunt/pig-grunt-07.wav",
+    "pig-grunt/pig-grunt-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pig",
+    "grunt",
+    "animal",
+    "hog"
+   ],
+   "durationSec": 0.488,
+   "prompt": [
+    "a pig grunting, two or three rough low snorting grunts, close recording, farm animal, no music, no voice",
+    "rough low hog grunts and snorts, a big pig grunting with gaps between, close up, real animal, no music"
+   ],
+   "seed": [
+    944,
+    944,
+    944,
+    944,
+    944,
+    944,
+    943,
+    943
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -15.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "pig-grunt/pig-grunt-01.wav",
+     "take": "p0-s944",
+     "prompt": "a pig grunting, two or three rough low snorting grunts, close recording, farm animal, no music, no voice",
+     "seed": 944,
+     "startSec": 2.984,
+     "durationSec": 0.493,
+     "clap": 0.182,
+     "snrDb": 30.8,
+     "loudnessLUFS": -16.3
+    },
+    {
+     "file": "pig-grunt/pig-grunt-02.wav",
+     "take": "p1-s944",
+     "prompt": "rough low hog grunts and snorts, a big pig grunting with gaps between, close up, real animal, no music",
+     "seed": 944,
+     "startSec": 5.246,
+     "durationSec": 0.521,
+     "clap": 0.136,
+     "snrDb": 76.2,
+     "loudnessLUFS": -17.6
+    },
+    {
+     "file": "pig-grunt/pig-grunt-03.wav",
+     "take": "p0-s944",
+     "prompt": "a pig grunting, two or three rough low snorting grunts, close recording, farm animal, no music, no voice",
+     "seed": 944,
+     "startSec": 7.004,
+     "durationSec": 0.273,
+     "clap": 0.094,
+     "snrDb": 29.3,
+     "loudnessLUFS": -17.9
+    },
+    {
+     "file": "pig-grunt/pig-grunt-04.wav",
+     "take": "p0-s944",
+     "prompt": "a pig grunting, two or three rough low snorting grunts, close recording, farm animal, no music, no voice",
+     "seed": 944,
+     "startSec": 3.622,
+     "durationSec": 0.537,
+     "clap": 0.091,
+     "snrDb": 30.1,
+     "loudnessLUFS": -15.2
+    },
+    {
+     "file": "pig-grunt/pig-grunt-05.wav",
+     "take": "p1-s944",
+     "prompt": "rough low hog grunts and snorts, a big pig grunting with gaps between, close up, real animal, no music",
+     "seed": 944,
+     "startSec": 0.852,
+     "durationSec": 0.484,
+     "clap": 0.048,
+     "snrDb": 76.7,
+     "loudnessLUFS": -13.9
+    },
+    {
+     "file": "pig-grunt/pig-grunt-06.wav",
+     "take": "p1-s944",
+     "prompt": "rough low hog grunts and snorts, a big pig grunting with gaps between, close up, real animal, no music",
+     "seed": 944,
+     "startSec": 1.764,
+     "durationSec": 0.543,
+     "clap": 0.047,
+     "snrDb": 79.6,
+     "loudnessLUFS": -15.0
+    },
+    {
+     "file": "pig-grunt/pig-grunt-07.wav",
+     "take": "p1-s943",
+     "prompt": "rough low hog grunts and snorts, a big pig grunting with gaps between, close up, real animal, no music",
+     "seed": 943,
+     "startSec": 4.879,
+     "durationSec": 0.467,
+     "clap": -0.009,
+     "snrDb": 72.9,
+     "loudnessLUFS": -13.6
+    },
+    {
+     "file": "pig-grunt/pig-grunt-08.wav",
+     "take": "p0-s943",
+     "prompt": "a pig grunting, two or three rough low snorting grunts, close recording, farm animal, no music, no voice",
+     "seed": 943,
+     "startSec": 0.943,
+     "durationSec": 0.342,
+     "clap": -0.001,
+     "snrDb": 29.9,
+     "loudnessLUFS": -18.4
+    }
+   ]
+  },
+  {
+   "id": "gourd-howl",
+   "kind": "sfx",
+   "files": [
+    "gourd-howl/gourd-howl-01.wav",
+    "gourd-howl/gourd-howl-02.wav",
+    "gourd-howl/gourd-howl-03.wav",
+    "gourd-howl/gourd-howl-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "howl",
+    "gourd",
+    "bottle",
+    "cork",
+    "suction"
+   ],
+   "durationSec": 3.0,
+   "prompt": [
+    "a howling wind rushing and being sucked into a narrow glass bottle, rising whistling howl, ending with a sharp cork pop, close, no music",
+    "a ghostly howl pulled into a small narrow bottle and cut off by a cork popping into the neck, close recording, no music, no voice"
+   ],
+   "seed": [
+    946,
+    945,
+    946,
+    945
+   ],
+   "model": "stable-audio-3-small-sfx (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -11.8,
+   "replaces": null,
+   "takes": [
+    {
+     "file": "gourd-howl/gourd-howl-01.wav",
+     "take": "p1-s946",
+     "prompt": "a ghostly howl pulled into a small narrow bottle and cut off by a cork popping into the neck, close recording, no music, no voice",
+     "seed": 946,
+     "startSec": 0.692,
+     "durationSec": 3.0,
+     "clap": 0.262,
+     "snrDb": 46.4,
+     "loudnessLUFS": -7.9
+    },
+    {
+     "file": "gourd-howl/gourd-howl-02.wav",
+     "take": "p0-s945",
+     "prompt": "a howling wind rushing and being sucked into a narrow glass bottle, rising whistling howl, ending with a sharp cork pop, close, no music",
+     "seed": 945,
+     "startSec": 0.816,
+     "durationSec": 3.0,
+     "clap": 0.125,
+     "snrDb": 37.3,
+     "loudnessLUFS": -10.2
+    },
+    {
+     "file": "gourd-howl/gourd-howl-03.wav",
+     "take": "p0-s946",
+     "prompt": "a howling wind rushing and being sucked into a narrow glass bottle, rising whistling howl, ending with a sharp cork pop, close, no music",
+     "seed": 946,
+     "startSec": 1.033,
+     "durationSec": 3.0,
+     "clap": 0.109,
+     "snrDb": 59.7,
+     "loudnessLUFS": -13.5
+    },
+    {
+     "file": "gourd-howl/gourd-howl-04.wav",
+     "take": "p1-s945",
+     "prompt": "a ghostly howl pulled into a small narrow bottle and cut off by a cork popping into the neck, close recording, no music, no voice",
+     "seed": 945,
+     "startSec": 0.691,
+     "durationSec": 3.0,
+     "clap": 0.088,
+     "snrDb": 75.2,
+     "loudnessLUFS": -18.4
+    }
+   ]
   }
  ]
 }
