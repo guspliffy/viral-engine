@@ -8,7 +8,7 @@ import * as PB from "../../../../tools/svg2d/lib/legend-pskin-bedroom.mjs";
 import * as PL from "../../../../tools/svg2d/lib/legend-pskin-lane.mjs";
 import * as PP from "../../../../tools/svg2d/lib/legend-pskin-props.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
-import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { drawLayered, headInBed } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { turnTo } from "../../../../tools/svg2d/lib/folklore/stock/turn.mjs";
@@ -38,25 +38,35 @@ const room = (x, t, v, th, o = {}) => PB.bedroom(v, t, { lamp: PW.lampLevel(ligh
 const talkExpr = (x, id, t, rest = "calm") => { const m = x.talk(id, t); return m > 0.03 ? { state: "talk", talk: m } : rest; };
 
 // ------------------------------------------------------------------------------------------------ shot 32
-const CHEN32 = [-420, -105, 0];
+const CHEN32 = [-420, -105, 0], WANG_FACE = PW.ANCHORS.s3WangFace;
+// F-fix D32 + S30: a new camera from the south side of the bed (the Taoist's side; the p2c view s3-bed-med is the model): Wang's still face on the pillow near the lens, Chen kneeling behind the bed's north edge, whole head + shoulders in frame
+const aim = (C, P) => { const d = [P[0] - C[0], P[1] - C[1], P[2] - C[2]], h = Math.hypot(d[0], d[1]); return { yaw: Math.round(Math.atan2(d[1], d[0]) * 1800 / Math.PI) / 10, pitch: Math.round(Math.atan2(-d[2], h) * 1800 / Math.PI) / 10 }; };
+const C32 = [-60, 110, 118], A32 = aim(C32, [-430, -30, 85]);
+const view32 = (u, dur) => ({ ...PW.view("s3-bed-close"), C: C32, ...A32, cx: 520, cy: 1020, F: lerp(1900, 1940, ease(u / dur)) });
+const wang = preset("scholar-blue", { owner: "wang" });
+const wangBed = { ...wang, def: { ...wang.def, face: (F, c, fb, ctx) => wang.def.face(F, c, fb, { ...ctx, sp: wang.def.faceSpec(ctx.id) }) } };   // lib gap (as p2c / p3b): headInBed's face ctx has no sp
 function draw32(t, x) {
   const th = mood(32), u = t - x.t0, dur = x.t1 - x.t0, lv = PW.lampLevel(light(x).level("lamp", t), t);
-  const v = PW.view("s3-bed-close", { cx: 400, F: lerp(1700, 1740, ease(u / dur)) }), cam = PW.camera(v), lp = lampPx(cam);
+  const v = view32(u, dur), cam = PW.camera(v), lp = lampPx(cam);
   const q = cam.project(CHEN32), k = HH * q.s;
-  const s = play(2.1 + u, Ac.kneel(60));
-  const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: lerp(0, -70, ease((t - 67.55) / 0.40)) }, expr: talkExpr(x, "L15", t, { state: "fear" }) };
-  const base = { pose, Y: 145, x: 0 }, at0 = { x: q.x, y: q.y, k };
-  // both hands rest on the quilt's north edge (y -76, top h 50): screen x from the camera, the height in real cm (the camera looks down, so the screen y of a near point is not the figure's height)
-  const edge = (wx) => [(cam.project([wx, -80, 50]).x - at0.x) / k, 50 / HH];
-  let st1 = reachTo(Ac, base, "L", () => edge(-445), { t: u, t0: -0.25, ramp: 0.25, pose: "open", step: false });
-  st1 = reachTo(Ac, st1, "R", () => edge(-400), { t: u, t0: -0.25, ramp: 0.25, pose: "open", step: false });
-  const at = { x: q.x + st1.x * k, y: q.y, k, yaw: 145, on: "floor" };
+  const s = play(2.1 + u, Ac2.kneel(60));
+  const hy = lerp(0, 50, ease((t - 67.55) / 0.40));
+  const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: hy }, expr: talkExpr(x, "L15", t, { state: "fear" }) };
+  const base = { pose, Y: Ac2.rest(0).Y, x: 0 }, at0 = { x: q.x, y: q.y, k };
+  // both hands rest on the quilt's north edge (y -76, top h 50): screen x from the camera, the height in real cm
+  const edge = (wx) => [(cam.project([wx, -80, 50]).x - at0.x) / k, (q.y - cam.project([wx, -80, 50]).y) / k];
+  let st1 = reachTo(Ac2, base, "L", () => edge(-445), { t: u, t0: -0.25, ramp: 0.25, pose: "open", step: false });
+  st1 = reachTo(Ac2, st1, "R", () => edge(-400), { t: u, t0: -0.25, ramp: 0.25, pose: "open", step: false });
+  const at = { x: q.x + st1.x * k, y: q.y, k, yaw: st1.Y, on: "floor" };
   logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
   x.face(q.x - 0.08 * k, q.y - 4.14 * k, 0.5 * k);
+  const wq = cam.project(WANG_FACE), wk = HH * wq.s;
+  x.face(wq.x, wq.y, 0.5 * wk);
   const pool = floorPool({ x: q.x, y: Math.min(q.y, 1860), rx: 1.4 * k, col: PK.E.lampPool, k: lv });
   const person = drawLayered(chen, st1.pose, at) + bodyLight(chen, st1.pose, at, { from: lp, col: PK.E.lamp, a: 0.35 });
-  const S = room(x, t, v, th, { split: cam.depth([-420, -80, 0]) });
-  return finish(S.back + pool + person + S.mid + S.front + S.light, t);
+  const wangSvg = headInBed(u, { person: wangBed, rise: 99, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true });
+  const S = room(x, t, v, th, { quiltFront: true });
+  return finish(S.back + pool + person + wangSvg + S.mid + S.front + S.light, t);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 33
