@@ -10,7 +10,7 @@ import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawStock, resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
-import { embrace, drawEmbrace } from "../../../../tools/svg2d/lib/folklore/stock/embrace.mjs";
+import { embrace, drawEmbrace, embraceHeads } from "../../../../tools/svg2d/lib/folklore/stock/embrace.mjs";
 import { floorPool, bodyLight, air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 import { solve, project as skProject } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
 import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
@@ -53,6 +53,7 @@ const faces = (x, hs, k) => { for (const h of hs) if (h && !h.hidden && h.view !
 function pairOf(cam, t, u, c) {
   const q = cam.project(FK), k = 25.5 * q.s, kk = 0.94 * k;
   const s = embrace(AF, AK, c.emb.t, c.emb.o);
+  if (c.emb.breath) { const bf = (x) => 0.5 - 0.5 * Math.cos(2 * Math.PI * x / 3.4); s.F.pose.breath = bf(c.emb.breath.f); s.K.pose.breath = bf(c.emb.breath.k * 1.15); }   // clutch breath continuous with headUp (the stock adds +1.0 s to his clock inside headUp)
   const sh0 = -((-0.15 * s.mirror) * Math.cos((s.Yc ?? s.Yf) * D2R) + (-1.3) * Math.sin((s.Yc ?? s.Yf) * D2R)) * k;   // drawEmbrace "center"
   const atF = { x: q.x + sh0 + s.F.x * k, y: q.y, k, yaw: s.F.yaw, on: "floor" }, atK = { x: q.x + sh0 + s.K.x * kk, y: q.y, k: kk, yaw: s.K.yaw, on: "floor" };
   const P = dad.fig.P, J0 = solve(s.F.pose, P).J, pr = (p) => skProject(p, { x: atF.x, y: atF.y, k }, s.F.yaw);
@@ -61,7 +62,13 @@ function pairOf(cam, t, u, c) {
     const S = c.hand.side, kn = J0["knee" + S], hp = J0["hip" + S], dl = Math.hypot(hp[0] - kn[0], hp[1] - kn[1], hp[2] - kn[2]) || 1;
     const top = (p) => { const r = pr(p); return [(r[0] - atF.x) / k, (atF.y - r[1]) / k + 0.1]; };
     const knee = top(kn), thigh = top([kn[0] + (hp[0] - kn[0]) / dl * 0.25, kn[1] + (hp[1] - kn[1]) / dl * 0.25, kn[2] + (hp[2] - kn[2]) / dl * 0.25]);
-    const tg = (tt) => { const a = c.hand.wipe ? sm((tt - 0.05) / 0.35) * (1 - sm((tt - 0.40) / 0.40)) : 0; return [lerp(knee[0], thigh[0], a), lerp(knee[1], thigh[1], a)]; };
+    const loc = (sx, sy) => [(sx - atF.x) / k, (atF.y - sy) / k];   // screen px -> his floor-origin hh
+    const tgt = c.hand.to ? loc(c.hand.to[0], c.hand.to[1]) : null;
+    const tg = (tt) => {
+      if (tgt) { const a = sm((tt - 0.1) / 0.8); return [lerp(knee[0], tgt[0], a), lerp(knee[1], tgt[1], a)]; }   // 34A: his hand goes down to the floor under her foot (the drop lands on that wrist)
+      const a = c.hand.wipe ? 1 - sm((tt - 0.08) / 0.62) : 0;   // 34B: one brush of the wet wrist DOWN his trouser leg: thigh -> knee
+      return [lerp(knee[0], thigh[0], a), lerp(knee[1], thigh[1], a)];
+    };
     const st = reachTo(AF, { pose: s.F.pose, Y: s.F.yaw, x: s.F.x }, S, tg, { t: c.hand.t, t0: -10, ramp: 0.4, step: false, pose: "hold" });
     s.F.pose = st.pose;
     const J1 = solve(s.F.pose, P).J, w = pr(J1["wrist" + S]);
@@ -69,6 +76,7 @@ function pairOf(cam, t, u, c) {
   }
   if (c.fexpr) s.F.pose = { ...s.F.pose, expr: c.fexpr };
   if (c.kexpr || c.kblink) s.K.pose = { ...s.K.pose, expr: c.kexpr ?? s.K.pose.expr, blink: Math.max(s.K.pose.blink ?? 0, c.kblink ?? 0) };
+  embraceHeads(s, AF, AK);   // after reachTo / expr changes: head-neck <= 30 deg
   out.draw = () => drawEmbrace(dad, girl, s, { x: q.x, y: q.y, k, center: true });
   out.footAt = (side) => JP.footPoints(girl, s.K.pose, atK, side);
   return out;
@@ -110,17 +118,15 @@ function frame(t, x, v, c) {
     if (c.pair.sandal) {
       const side = c.pair.sandal, foot = Pr.footAt(side), st = { state: "onFoot", wet: 1, foot, pitch: 0, dir: foot.toe[0] >= foot.heel[0] ? 1 : -1 };
       if (c.pair.drop) {
-        const w0 = Pr.wrist, fl = foot.heel[1] + 0.12 * foot.k, w = [w0[0], Math.max(w0[1], fl)]; st.dropLand = w[1];   // OPEN: his wrist is ABOVE her sole in the stock embrace: the drop lands on the floor beside the foot
-        JP.prop("sandal", foot.heel[0], foot.heel[1], foot.k / 25.5, { ...st, drop: 0.1 }, t);
-        const tF = JP.LAST.drop?.tFall ?? 0.4, F0 = c.pair.drop.landU - tF;
-        st.drop = c.u - F0 >= 0 ? c.u - F0 : undefined;
         post = JP.prop("sandal", foot.heel[0], foot.heel[1], foot.k / 25.5, st, t);
-        const d = JP.LAST.drop;
-        if (d && d.phase === "fall") Pr.dropAt = [d.x, d.y];
-        const lu = c.u - c.pair.drop.landU;   // tiny splash: 3 droplets, 0.1 s
-        if (lu >= 0 && lu < 0.1) {
-          const a = lu / 0.1; let sp = "";
-          [[-1, 0.8], [0.1, 1.2], [1, 0.9]].forEach(([dx, hgt], i) => { const px = w[0] + dx * 26 * a * Pr.k / 350, py = w[1] - hgt * 40 * Math.sin(a * Math.PI * 0.8) * Pr.k / 350; sp += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(3.2 * (1 - 0.4 * a) * Math.max(0.5, Pr.k / 350)).toFixed(1)}" fill="#b9d3e6" opacity="${(0.9 * (1 - a)).toFixed(2)}"/>`; });
+        // a bright drop (#dff2ff, r 0.08 hh) falls from her wet dress against his dark cuff and lands on his wrist; the splash is 0.1 s
+        const w = Pr.wrist, tFall = 0.3, lu = c.u - c.pair.drop.landU, hh = Pr.k, r = 0.08 * hh * 0.75, x0 = w[0] + 0.12 * hh, y0 = w[1] - 0.55 * hh;
+        const fu = (c.u - (c.pair.drop.landU - tFall)) / tFall;
+        if (fu >= 0 && lu < 0) { const yy = y0 + (w[1] - y0) * fu * fu; post += `<ellipse cx="${(x0 + (w[0] - x0) * fu * fu).toFixed(1)}" cy="${yy.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 1.5).toFixed(1)}" fill="#dff2ff" stroke="#8fb4d4" stroke-width="2"/>`; }
+        if (lu >= 0 && lu < 0.35) {   // splash 0.1 s, then a bright wet blot on the cuff that fades
+          const a = Math.min(1, lu / 0.1); let sp = "";
+          if (lu < 0.1) [[-1, 0.8], [0.1, 1.2], [1, 0.9]].forEach(([dx, hgt]) => { sp += `<circle cx="${(w[0] + dx * 30 * a).toFixed(1)}" cy="${(w[1] - hgt * 36 * Math.sin(a * Math.PI * 0.8)).toFixed(1)}" r="${(r * 0.5 * (1 - 0.4 * a)).toFixed(1)}" fill="#dff2ff" opacity="${(1 - a).toFixed(2)}"/>`; });
+          sp += `<ellipse cx="${w[0].toFixed(1)}" cy="${w[1].toFixed(1)}" rx="${(r * 1.6 * a).toFixed(1)}" ry="${(r * 0.8 * a).toFixed(1)}" fill="#dff2ff" opacity="${(0.9 * (1 - sm((lu - 0.1) / 0.25))).toFixed(2)}"/>`;
           post += sp;
         }
       } else post = JP.prop("sandal", foot.heel[0], foot.heel[1], foot.k / 25.5, st, t);
@@ -133,6 +139,8 @@ function frame(t, x, v, c) {
 }
 
 // ---------------------------------------------------------------- shots
+// 36A: his free hand rises slowly (u 0 - 1.45), makes ONE slow pass over the top of her hair (1.0 s, u 1.45 - 2.45: the stock stroke 0.9 -> 1.5 = one down-up) and rests there at the cut (84.50)
+const stT = (u) => u < 1.45 ? 0.9 * u / 1.45 : u < 2.45 ? 0.9 + 0.6 * (u - 1.45) : 1.5;
 const SIDE_NEAR = { L: "L", R: "R" };
 export const dbg = { frame, V34, V34B, V35, V36, V36B, FK, GK, pairOf, yawIn };
 export const shots = [
@@ -140,21 +148,22 @@ export const shots = [
     const cutT = x.cut?.[0] ?? 78.15;
     if (t < cutT) {   // A: V34, foot close, still poses (breath)
       const u = t - x.t0;
-      return frame(t, x, V34, { u, pair: { emb: { t: u, o: { phase: "clutch", yaw: "overShoulder" } }, hand: { side: "R", t, wipe: false }, sandal: "L", drop: { landU: 1.25 } } });
+      return frame(t, x, V34, { u, pair: { emb: { t: u, o: { phase: "clutch", yaw: "overShoulder" } }, hand: { side: "R", t: u, wipe: false, to: [470, 800] }, sandal: "L", drop: { landU: 1.25 } } });
     }
     const uB = t - cutT;
     return frame(t, x, V34B, { u: uB, pair: { emb: { t: t - x.t0, o: { phase: "clutch", yaw: "overShoulder" } }, hand: { side: "R", t: uB, wipe: true }, sandal: "L" }, gran: {} });
   } },
   { shot: 35, draw: (t, x) => {
-    const u = t - x.t0, up = u < 0.10 ? { t: u, o: { phase: "clutch", yaw: "overShoulder" } } : u < 0.50 ? { t: u - 0.10, o: { phase: "headUp", yaw: "overShoulder" } } : { t: u, o: { phase: "clutch", yaw: "overShoulder", head: 1 } };
+    const u = t - x.t0, cl = { phase: "clutch", yaw: "overShoulder" };
+    const up = u < 0.10 ? { t: u, o: cl, breath: { f: u + 0.9, k: u - 0.1 } } : u < 0.50 ? { t: u - 0.10, o: { phase: "headUp", yaw: "overShoulder" } } : { t: u, o: { ...cl, head: 1 }, breath: { f: u + 0.9, k: u - 0.1 } };
     const tk = x.talk("L18", t);
-    return frame(t, x, V35, { u, pair: { emb: up, sandal: "L", light: true, kexpr: tk > 0.03 ? { state: "talk", talk: tk } : { state: "fear" }, kblink: blink(u, 1.0) }, gran: {} });
+    return frame(t, x, V35, { u, pair: { emb: up, sandal: "L", light: true, kexpr: tk > 0.03 ? { state: "talk", talk: tk } : { state: "fear" }, kblink: blink(u, 1.0) } });   // grandma stands 76 pct outside the frame here (FACE_EDGE): not drawn; the dark corner stays in the wall
   } },
   { shot: 36, draw: (t, x) => {
     const cutT = x.cut?.[0] ?? 84.5;
     if (t < cutT) {
       const u = t - x.t0, tk = x.talk("L19", t);
-      return frame(t, x, V36, { u, pair: { emb: { t: u, o: { phase: "stroke", yaw: 35 } }, sandal: "L", light: true, fexpr: tk > 0.03 ? { state: "talk", talk: tk } : "calm" }, gran: {} });
+      return frame(t, x, V36, { u, pair: { emb: { t: stT(u), o: { phase: "stroke", yaw: 35 } }, sandal: "L", light: true, fexpr: tk > 0.03 ? { state: "talk", talk: tk } : "calm" }, gran: {} });
     }
     const uB = t - cutT;
     return frame(t, x, V36B, { u: uB, gran: { expr: { state: "fear", talk: 0.25 }, white: 0.25 * sm(uB / 0.4) } });

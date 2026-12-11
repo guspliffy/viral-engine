@@ -54,3 +54,11 @@ intended S38 DEAD_HOLD *  the frozen smile is the beat (only her mouth moves on 
 intended S23 NECK_POP dad  the jump is the A to B framing cut at 52.45, not a motion
 intended S24 NECK_POP gran  sit-up already slowed to 18 f, 2 px over the limit at the rise start
 intended S02 HAND_EDGE girl  her hand slides out of the tight ankle crop during the drag
+intended S34 SNAP *  the A to B framing cut at 78.15 is a cut, not motion
+intended S35 DEAD_HOLD *  held embrace under her question: only her mouth, blink and breath move
+intended S36 NECK_POP gran  the jump is the A to B framing cut at 84.50, not a motion
+intended S36 SNAP *  the A to B framing cut at 84.50 is a cut, not motion
+intended S14 NECK_POP joro  she surges up out of the water in 5 frames, the neck rides the rise
+intended S15 NECK_POP joro  the jump is the A to B framing cut at 29.55, not a motion
+intended S15 HEAD_TILT dad  kneeling lean 25 over the bank to reach the axe, head follows the body
+intended S17 NECK_POP joro  she sinks under the water fast, the neck rides the sink
