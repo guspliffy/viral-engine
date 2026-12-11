@@ -132,20 +132,22 @@ function shot15(t, x) {
 // ---- shot 15B: the father on the bank (F-BANK), her palms + the axe at the frame bottom
 function shot15B(t, x) {
   const cut = x.cut[0] ?? 29.6, uB = t - cut, view = FW.VIEWS["F-BANK"], S = begin(view, t, 0.70);
-  const q = FW.anchor(view, "fatherBank"), at = { x: q.x, y: q.y, k: q.k, yaw: 30, on: "floor" }, kcm = q.k / HH;
-  const D15 = 80, fb = A.fatherBank, ra = A.riseAt, dl = Math.hypot(ra[0] - fb[0], ra[1] - fb[1]);
-  const hp = [fb[0] + (ra[0] - fb[0]) / dl * D15, fb[1] + (ra[1] - fb[1]) / dl * D15, 0];   // Departure 21: she has glided close to the bank
+  // Departure 21: he KNEELS on the bank lip (stock one-knee kneel, held), she has glided close to the bank
+  const E = process.env, LIP = +(E.P1D_L ?? 30), D15 = +(E.P1D_D ?? 0), RAISE = +(E.P1D_R ?? 0) / HH;
+  const fb = A.fatherBank, ra = A.riseAt, dl = Math.hypot(ra[0] - fb[0], ra[1] - fb[1]), ux = (ra[0] - fb[0]) / dl, uy = (ra[1] - fb[1]) / dl;
+  const lipP = [fb[0] + ux * LIP, fb[1] + uy * LIP, fb[2]], hp = [lipP[0] + ux * D15, lipP[1] + uy * D15, 0];
+  const q = FW.anchor(view, "fatherBank", lipP), at = { x: q.x, y: q.y, k: q.k, yaw: 30, on: "floor" }, kcm = q.k / HH;
   const rq = FW.anchor(view, "riseAt", hp), handed = uB >= 0.80;
-  const r = J.joroRise(9);
+  const r0 = J.joroRise(9), r = { ...r0, st: { ...r0.st, rise: r0.st.rise + RAISE } };
   const W = woman(view, t, { rs: r, axe: !handed, face: "sweet", blink: 0, tilt: 10, pt: hp });
   const hh = (p) => [(p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
   const nod = (uB >= 0.05 && uB < 0.35 ? 10 * Math.sin(Math.PI * (uB - 0.05) / 0.30) : 0) + (uB >= 0.60 && uB < 0.70 ? 4 * Math.sin(Math.PI * (uB - 0.60) / 0.10) : 0);
-  const rest = AD.rest(t, { expr: "fear", head: { nod } });
-  let st = { ...rest, Y: at.yaw };
+  const KC = AD.kneel(), ks = KC.at(0.45 + 1.2 + 0.3);
+  let st = { ...ks, Y: at.yaw, pose: { ...ks.pose, head: { ...(ks.pose.head ?? {}), nod } } };
   const P = W.D.palms;
   const shake = (k0) => 0.015 * at.k * Math.sin(2 * Math.PI * 9 * t + k0);
   const tA = () => [P.R[0] + shake(0.0), P.R[1] + shake(1.3)], tB = () => [P.L[0] + shake(2.1), P.L[1] + shake(3.4)];
-  const o0 = { t, t0: cut + 0.30, ramp: 0.30, pose: "hold", step: false };
+  const o0 = { t, t0: cut + 0.30, ramp: 0.30, pose: "hold", step: false, lean: 20 };
   st = reachTo(AD, st, "R", () => hh(tA()), o0);
   let svg, axe = "";
   const spec = JP.holdSpec("axe", kcm, { state: "held" });
@@ -154,15 +156,16 @@ function shot15B(t, x) {
     const h0 = holdProp(dad, st.pose, at, "R", spec);
     const hd = rot2([0, -42 * kcm], h0.rot), Ltg = [h0.x + hd[0], h0.y + hd[1]];
     st = reachTo(AD, st, "L", () => hh(Ltg), { ...o0, t0: cut + 0.30 });
-    floorLog(at.y);
+    floorLog(at.y); if (E.P1D_DBG) globalThis.__HANDLOG = [];
     svg = drawLayered(dad, st.pose, at); const h = holdProp(dad, st.pose, at, "R", spec); axe = h.svg;
   } else {
     st = reachTo(AD, st, "L", () => hh(tB()), o0);
-    floorLog(at.y);
+    floorLog(at.y); if (E.P1D_DBG) globalThis.__HANDLOG = [];
     svg = drawLayered(dad, st.pose, at);
     if (uB >= 0.30) axe = "";   // the axe lies on her palms (drawn with her)
   }
-  x.face(at.x, at.y - 6.8 * at.k, 0.5 * at.k);
+  x.face(at.x, at.y - 5.4 * at.k, 0.5 * at.k);
+  if (E.P1D_DBG) { const g = (globalThis.__HANDLOG ?? []).filter((e) => e.owner === "dad.R").at(-1); console.error("DBG", LIP, D15, E.P1D_R, g ? (Math.hypot(g.grip[0] - tA()[0], g.grip[1] - tA()[1]) / at.k).toFixed(2) : "nolog", "face", W.face.map(Math.round).join(",")); }
   const pole = JP.prop("pole", at.x - 250, at.y + 0.25 * at.k, 1.6, { ang: 6 }, t);   // Departure 4: the pole lies on the bank at his feet
   const rl = [];
   for (let i = 0; i < 5; i++) rl.push({ x: rq.x, y: rq.y, t0: x.t0 + 0.10 + 0.5 * i, k: 0.9 * rq.k, n: 2, life: 1.6 });
