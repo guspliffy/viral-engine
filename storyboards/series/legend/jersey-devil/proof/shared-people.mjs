@@ -120,6 +120,40 @@ const add = (r) => runs.push(r);
   add({ id: "9B F-MSIT Mother rockBundle STILL", shotKey: "9B", view: "F-MSIT", t0: 28.2, dur: 2.35, n: 9, p: (u) => u / 2.35, run: (R) => { const ms = sitting(R, M, [rb2], rb2.hold[0] + 1.0, { id: 9 }); return { floor: ms.floor, onFloor: ms.svg + rim(R, mother, ms.pose, ms.at, 6.4) }; } });
   add({ id: "8A F-MCL2 Mother rockBundle STILL (8C the same)", shotKey: "8A", view: "F-MCL2", t0: 21.2, dur: 1.25, n: 8, p: (u) => u / 1.25, run: (R) => { const ms = sitting(R, M, [rb2], rb2.hold[0] + 1.0, { id: 8 }); return { floor: ms.floor, onFloor: ms.svg + rim(R, mother, ms.pose, ms.at, 6.4) }; } });
 }
+// --- 8B F-DOOR: the girl on the stool at the door (95, 360, 31), back 3/4 to us; the shoe in the near hand reaches the nail, the hammer in the far hand (k ~118: moving ok)
+{
+  const A = GA(1), Y = 145, st0 = { ...A.rest(0), Y };
+  add({ id: "8B F-DOOR girl on stool: shoe to the nail, hammer", shotKey: "8B", view: "F-DOOR", t0: 22.45, dur: 0.8, n: 8, run: (R, u) => {
+    const ft = pxAt(R, [95, 360, 31]), k = ft.k, at = { x: ft.x, y: ft.y, k, yaw: Y, on: "stool" }, nl = R.door.anchors.nail, hole = R.door.anchors.hole ?? R.door.anchors.nail;
+    surf("stool", ft.x, ft.y, 200);
+    const near = Math.sin(Y * Math.PI / 180) >= 0 ? "R" : "L", far = near === "R" ? "L" : "R", e = clamp(u / 0.35), ee = e * e * (3 - 2 * e);
+    const shoeSpec = prop("jd-horseshoe").hold(k / HH * 1, { grip: "mid" }), hamSpec = prop("jd-hammer").hold(k / HH * 1, {});
+    const tn = () => [(hole.x - ft.x) / k, (ft.y - hole.y) / k], tH = () => [(nl.x - ft.x) / k + 0.1, (ft.y - nl.y) / k + 0.45 * (1 - 0.8 * Math.abs(Math.sin(u * 14)))];
+    const s1 = reachTo(A, st0, near, () => { const a = tn(); const r = A.rest(0); return [a[0] * ee + 0.35 * (1 - ee), a[1] * ee + 2.4 * (1 - ee)]; }, { t: u, t0: 0, ramp: 0.3, step: false });
+    const s2 = reachTo(A, s1, far, () => { const a = tH(); return [a[0] * ee + -0.35 * (1 - ee), a[1] * ee + 2.2 * (1 - ee)]; }, { t: u, t0: 0, ramp: 0.3, step: false });
+    const hs = holdProp(girl, s2.pose, at, near, shoeSpec), hm = holdProp(girl, s2.pose, at, far, hamSpec);
+    return { floor: R.poolAt([95, 360], { r: 45 }), onFloor: drawLayered(girl, s2.pose, at) + hs.svg + hm.svg + rim(R, girl, s2.pose, at, 5) };
+  } });
+}
+// --- 8D F-HEARTHTWO: the girl at (390, 250, 0) facing the hearth (final right), both hands on the two logs, the toss sweep; Mother in the back at M-SIT rocks (k ~96: moving ok)
+{
+  const A = GA(-1), M = MA(1), rb = M.rockBundle(6, { up: false, lean: 4 }), logs = (k, f) => ({ id: "logs", grip: [0, 0], grip2: [f * 0.8 * k, 0], k: 1, turn: false,
+    draw: (x, y) => `<path d="M${(x + f * 0.1 * k).toFixed(1)},${(y - 0.1 * k).toFixed(1)}L${(x + f * 0.9 * k).toFixed(1)},${(y - 0.1 * k).toFixed(1)}" stroke="#4a3426" stroke-width="${(0.3 * k).toFixed(1)}" stroke-linecap="round"/>` });
+  add({ id: "8D F-HEARTHTWO girl holdBoth logs + toss; Mother rocks", shotKey: "8D", view: "F-HEARTHTWO", t0: 24.6, dur: 1.15, n: 8, run: (R, u) => {
+    const g = standing(R, A, [390, 250, 0], 0, { on: "floorG" }), k = g.k, f = A.dir, sw = clamp((u - 0.03) / 0.2), tgt = () => [f * (0.55 + 0.5 * sw * sw * (3 - 2 * sw)), 2.6];
+    const hb = holdBoth(A, A.rest(0), g.at, logs(k, f), { target: tgt, t: u, t0: 0, ramp: 0.01, log: u < 0.1 });
+    const ms = sitting(R, M, [rb], rb.hold[0] + 0.5 + u, { id: 8 });
+    return { floor: ms.floor + pool(R, [390, 250, 0], 60), onFloor: ms.svg + drawLayered(girl, hb.pose, g.at) + (u < 0.1 ? hb.svg : "") + rim(R, mother, ms.pose, ms.at, 6.4) + rim(R, girl, hb.pose, g.at, 5) };
+  } });
+}
+// --- 15 F-HEARTHTWO: Mother sits rocking the empty blanket (k ~96), the girl at G-ROOM-W (300, 270, 0) STILL (k ~199), her back 3/4 to us
+{
+  const M = MA(1), rb = M.rockBundle(6, { up: false, lean: 4 }), A = GA(-1);
+  add({ id: "15 F-HEARTHTWO Mother rocks + girl STILL", shotKey: "15", view: "F-HEARTHTWO", t0: 43.3, dur: 3.25, n: 15, run: (R, u) => {
+    const g = standing(R, A, [300, 270, 0], 0), ms = sitting(R, M, [rb], rb.hold[0] + 0.5 + u, { id: 15 });
+    return { floor: ms.floor + pool(R, [300, 270, 0], 55), onFloor: ms.svg + drawLayered(girl, g.s.pose, g.at) + rim(R, mother, ms.pose, ms.at, 6.4) + rim(R, girl, g.s.pose, g.at, 5) };
+  } });
+}
 // --- 10 F-BEDDOOR: both lie in the bed at the W end (heads, bodies to (455, 368, 36))
 add({ id: "10 F-BEDDOOR both in bed", shotKey: "10", view: "F-BEDDOOR", t0: 30.55, dur: 3.45, n: 10, run: (R, u) => ({
   inBed: sleeper(R, mother, [325, 362, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "closed", quiltUp: 0.5 }) + sleeper(R, girl, [350, 338, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "open", quiltUp: 0.5 }), light: "" }) });

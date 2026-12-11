@@ -173,7 +173,7 @@ function stormParts(view, t = 0, o = {}) {
   const chairP = pl.chair ?? [0, 0], stoolP = pl.stool ?? [0, 0], rugP = pl.rug ?? [0, 0];
   const chair = (o.chair ?? JD_VIEWS[view]?.chair ?? 1) ? RF2.chair(chairP[0] || chairP[1] ? shiftCam(c, ...chairP) : c, T, { rock: o.rock ?? 0, ...lt, ...(chairP[0] || chairP[1] ? { light: lightFor(...chairP) } : {}) }) : "";
   const rug = rugP[0] || rugP[1] ? RF.rug(shiftCam(c, ...rugP), { ...lt, light: lightFor(...rugP) }) : RF.rug(c, lt);
-  const furn = RF.dresser(c, lt) + H.svg + RF.stool(c, { ...lt, ...(o.stool === "door" ? { at: [95, 360] } : pl.stool ? { at: [RF.STOOL.x + stoolP[0], RF.STOOL.y + stoolP[1]] } : {}) }) + herbsAt(c, T, lt, pl.herbs ?? [0]) + chair;
+  const furn = RF.dresser(c, lt) + (o.noHearth ? "" : H.svg) + RF.stool(c, { ...lt, ...(o.stool === "door" ? { at: [95, 360] } : pl.stool ? { at: [RF.STOOL.x + stoolP[0], RF.STOOL.y + stoolP[1]] } : {}) }) + herbsAt(c, T, lt, pl.herbs ?? [0]) + chair;
   const pillW = (o.pillow ?? (jd ? "W" : "E")) === "W", bdx = pl.bed?.[0] ?? 0, c1 = bdx ? shiftCam(c, bdx, 0) : c;   // the bed may sit view-locally at x + bdx (place.bed)
   const bc = pillW ? flipCam(c1) : c1, bl = pillW ? { ...lt, light: [BED_MX - RF.FIRE_AT[0] + bdx, RF.FIRE_AT[1], RF.FIRE_AT[2]] } : { ...lt, light: lightFor(bdx) };
   const bed = RF2.bed(bc, { layer: "back", ...bl }), cover = RF2.bedCover(bc, { body: o.body ?? 0, ...bl });

@@ -47,8 +47,8 @@ const TRUE = { place: {} };
 export const FRAMINGS = {
   "F-WIDE2": { base: "JD-BED", over: { push: [JD_VIEWS["JD-BED"].push[1] * 0.88, JD_VIEWS["JD-BED"].push[1] * 0.9] } },
   "F-MPIL": { base: "JD-MOTHER", over: { C: [390, 270, 80], yaw: 118, pitch: -6, F: 1150 }, ...TRUE },
-  "F-LOWBED": { base: "JD-BUNDLE", over: { C: [430, 250, 70], yaw: 90, pitch: -18, F: 1100 }, ...TRUE },
-  "F-HEADS": { base: "JD-BUNDLE", over: { C: [425, 215, 105], yaw: 90, pitch: 0, F: 700 }, ...TRUE },
+  "F-LOWBED": { base: "JD-BUNDLE", over: { C: [430, 250, 70], yaw: 90, pitch: -18, F: 1100 }, ...TRUE, noHearth: true },   // C (430, 250) is INSIDE the hearth breast (x 430-480, y 120-300): the breast is not drawn
+  "F-HEADS": { base: "JD-BUNDLE", over: { C: [425, 215, 105], yaw: 90, pitch: 0, F: 700 }, ...TRUE, noHearth: true },   // C 5 cm from the breast face: not drawn (a black slab over the bed otherwise)
   "F-FLOOR": { base: "JD-FLOOR", over: { C: [330, 190, 120], yaw: 52, pitch: 14, F: 620 }, ...TRUE },
   "F-MSIT": { base: "JD-BED", over: { C: [360, 230, 115], yaw: 55, pitch: 4, F: 1300, push: null }, ...TRUE },
   "F-TWO": { base: "JD-BED", over: { C: [300, 170, 120], yaw: 70, pitch: 6, F: 900, push: null }, ...TRUE },
@@ -116,7 +116,7 @@ export function jdRoom(view, t = 0, o = {}) {
   const fire = o.fire ?? (has || o.hearthState ? st.fire : 0.45);
   const opt = { T: o.T ?? t, p: o.p ?? 0, over, place, chair: o.chair ?? 0, seed: shot, fire, hearthState: hso, storm: o.storm ?? 1, flash: o.flash ?? st.flash, shutter: o.shutter ?? st.shutter, slat: o.slat ?? st.slat,
     stool: o.stool ?? st.stool, doorBar: o.doorBar ?? st.doorBar, doorBounce: o.doorBounce ?? st.doorBounce, doorJump: o.doorJump ?? st.doorJump, shoe: o.shoe ?? st.shoe, bow: o.bow ?? st.bow,
-    gapLight: o.gapLight ?? st.gapLight, threat: o.threat ?? st.threat ?? 0.45, firelight: o.firelight ?? 1 };
+    gapLight: o.gapLight ?? st.gapLight, noHearth: o.noHearth ?? F?.noHearth, threat: o.threat ?? st.threat ?? 0.45, firelight: o.firelight ?? 1 };
   if (opt.shoe === undefined) delete opt.shoe;
   const { P, c, H, D, bdx } = room.parts(base, t, opt);
   const cam = bdx ? shiftCam(c, bdx, 0) : c;
