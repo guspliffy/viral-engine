@@ -77,7 +77,10 @@ function cryAt(R, d, t) {
 function shot26(t, x) {
   resetIds();
   const u = t - T26, R = jdRoom("F-CRY", t, { sets: x.TIM.sets, over: { push: [1500, 1540] }, p: u / 2.1, seed: 26 });
-  const dE = dirE(R), c = cryAt(R, -dE, t), s = c.s, g = girlShoe(R, t, { jit: 0.02, rot: 0, dir: dE });
+  // Sol 10: the jaw + throat WORK through the scream -> newborn-cry change: 3 sobs (period 0.5 s -> 0.35 s) open and shut the jaw 14 -> 32 deg, the neck/head pulse with each (throat), teeth fade out by 71.9
+  const dE = dirE(R), c = cryAt(R, -dE, t), sob = Math.sin(Math.PI * 2 * u / (0.5 - 0.15 * sm(u / 1.6))) * 0.5 + 0.5, br = sm(u / 0.9) * (1 - 0.6 * sm((u - 1.2) / 0.6));
+  const s = { ...c.s, pose: { ...c.s.pose, neck: c.s.pose.neck + 3 * sob * br, pitch: c.s.pose.pitch - 2 * sob * br }, st: { ...c.s.st, mouth: { jaw: 14 + 18 * sob * br, teeth: 0.5 * (1 - sm(u / 0.8)), corner: 0.3 + 0.7 * sm(u / 0.6) } } };
+  const g = girlShoe(R, t, { jit: 0.02, rot: 0, dir: dE, nod: 5 * sm((u - 0.2) / 0.5), headYaw: 6 * sm((u - 0.2) / 0.5), target: () => [0.3 * dE, 5.3 - 0.3 * sm((u - 0.2) / 0.6)] });
   const D = JD.draw(s, {}, { id: "jd26", keepOut: [{ x: g.face.x, y: g.face.y, r: 0.55 * g.k }] }), fl = JD.floorShadow(s, s.at, {}).svg;
   x.face(g.face.x, g.face.y, 70); if (D.pts.eye) x.face(D.pts.eye[0], D.pts.eye[1], 40);
   return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + g.svg + g.prop + g.rimSvg + D.mid + D.front + R.over + R.front + R.tail;
