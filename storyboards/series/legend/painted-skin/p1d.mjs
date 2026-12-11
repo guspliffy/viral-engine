@@ -55,11 +55,11 @@ function chenSit(cam, u, yaw, pose2, calc) {
   const pose = { ...s.pose, ...pose2, head: { ...(s.pose.head ?? {}), ...(pose2.head ?? {}) } };
   if (!SHIFT[calc.shot]) {
     const c0 = PW.camera(PW.view(calc.view, { F: calc.F })), q0 = c0.project(CHEN_FEET), k0 = HH * q0.s, s0 = play(2.0, AC.sit(60));
-    const h = headOf(chen, s0.pose, { x: q0.x + s0.x * k0, y: q0.y, k: k0, yaw, on: "floor" });
+    const h = headOf(chen, s0.pose, { x: q0.x + s0.x * k0, y: q0.y, k: k0, yaw, on: "bed" });
     SHIFT[calc.shot] = [(calc.head[0] - h[0]) / k0, (calc.head[1] - h[1]) / k0];
   }
   const sh = SHIFT[calc.shot];
-  return { q, k, s, pose, at: { x: q.x + s.x * k + sh[0] * k, y: q.y + sh[1] * k, k, yaw, on: "floor" } };
+  return { q, k, s, pose, at: { x: q.x + s.x * k + sh[0] * k, y: q.y + sh[1] * k, k, yaw, on: "bed" } };
 }
 
 // ================================================================================================ shot 11
@@ -76,7 +76,7 @@ function draw11(t, x) {
   const c0 = chenSit(cam, u, 150, { expr, head: { yaw: 15 } }, { shot: 11, view: "s3-door-out", F: 900, head: [226, 917] });
   let cs = reachTo(AC, { pose: c0.pose, Y: 150, x: 0 }, "L", () => [(lampPx.x - c0.at.x) / c0.k, (c0.at.y - lampPx.y) / c0.k], { t: u, t0: -0.3, ramp: 0.25, pose: "open", step: false });
   const cAt = { ...c0.at, x: c0.at.x + (cs.x - c0.s.x) * c0.k };
-  floorLog(cAt.y);
+  logSurface({ id: "bed", a: [0, cAt.y], b: [1080, cAt.y] });
   const chenSvg = drawLayered(chen, cs.pose, cAt) + bodyLight(chen, cs.pose, cAt, { from: [lampPx.x, lampPx.y], col: PK.E.lamp, a: 0.35 });
   
   // ---- Wang outside: reach to the hook (whisk in the hand until 27.25), turn to the room, run toward us
@@ -102,9 +102,9 @@ function draw11(t, x) {
   if (cam.depth([plan[0], plan[1], 100]) > 60) {
     let ws = state; const whiskInHand = t < HOOK_T;
     const wAt0 = { x: wq.x, y: wq.y, k: wk, yaw, on: "floor" };
-    if (t < TURN_T0) {
-      const target = () => [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk];
-      ws = reachTo(AW, state, "L", target, { t, t0: 26.70, t1: TURN_T0, ramp: 0.3, pose: "open", step: false });
+    if (t < RUN_T0) {
+      const target = () => [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk];          // 0.5 s ramps (the elbow runs 70 px per 1/12 s at 0.3): in 26.70-27.20, out 27.30-27.80 (the turn 27.55-28.00 carries it)
+      ws = reachTo(AW, state, "L", target, { t, t0: 26.70, t1: 27.80, ramp: 0.5, pose: "open", step: false });
     }
     const wAt = { ...wAt0, x: wq.x + ws.x * wk };
     floorLog(wAt.y);
@@ -136,14 +136,14 @@ function draw12(t, x) {
 }
 
 // ================================================================================================ shots 13 + 14: the girl's shadow on the door paper
-// walkTo's own timing (feet.mjs): the clip is tIn 0.7 (turn into profile) + the walk (the root runs from clip t 1.1 to 2.5 = the spec's dur 1.40) + tOut (settle): 3.64 s for { dur: 1.40 } (the cycle T clamps at half). The clip
-// starts at 29.10: she enters the paper at 30.8 (clip t 1.7), arrives under the whisk at 31.7 and has settled at 32.74. The exit (spec 33.80-34.35, dur 0.55) cannot be done in 0.55 s: walkTo against her facing turns
+// walkTo's own timing (feet.mjs): the clip is tIn 0.7 (turn into profile) + the walk (the root runs from clip t 1.1 to 2.5 = the spec's dur 1.40) + tOut (settle): 4.81 s at the normal cycle (o.dur 1.40 would clamp the cycle to half = 2x cadence: LEG_POP 114 px at k 107; the walk is mostly off the paper). The clip
+// starts at 27.60: she enters the paper at 30.8 (clip t 3.2, root travel 3.3 hh), arrives under the whisk at 31.5 and has settled at 32.4. The exit (spec 33.80-34.35, dur 0.55) cannot be done in 0.55 s: walkTo against her facing turns
 // through the front for 0.99 s first, then the walk. It starts at the jerk (33.10: the recoil), she walks off from 34.1 and is at the paper's left edge at the cut 34.65 (OPEN for the director).
-const JERK_T = 33.10, WALK_X0 = -4.0, WALK_X1 = 0.3, WALK_T0 = 29.10;
+const JERK_T = 33.10, WALK_X0 = -4.0, WALK_X1 = 0.3, WALK_T0 = 27.60;
 let WALK = null, BACKWALK = null;
 const girlState = (t) => {                                                    // the shadow girl's state at board time t (shots 13 + 14)
   if (!WALK) {
-    WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, { dur: 1.40 });
+    WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, {});
     BACKWALK = walkTo(AG, { ...AG.rest(0), x: WALK_X1 }, WALK_X0, { dur: 0.55 });
   }
   if (t < WALK_T0) return { pose: AG.rest(0).pose, yaw: AG.rest(0).Y, x: WALK_X0 };
@@ -199,7 +199,7 @@ function draw15(t, x) {
   const c0 = chenSit(cam, u, -35, { expr: cExpr }, { shot: 15, view: "s3-bed-two", F: 1500, head: [867, 586] });
   const root = c0.pose.root ? [c0.pose.root[0], c0.pose.root[1] - 0.03 * Math.sin(Math.PI * clamp((t - 34.75) / 0.50)), c0.pose.root[2]] : c0.pose.root;
   const cPose = { ...c0.pose, root, head: { ...(c0.pose.head ?? {}), nod: (c0.pose.head?.nod ?? 0) - 8 * (1 - br) } };
-  floorLog(c0.at.y);
+  logSurface({ id: "bed", a: [0, c0.at.y], b: [1080, c0.at.y] });
   const chenSvg = drawLayered(chen, cPose, c0.at) + bodyLight(chen, cPose, c0.at, { from: [lampPx.x, lampPx.y], col: PK.E.lamp, a: 0.35 });
   const ch = headOf(chen, cPose, c0.at); if (ch) x.face(ch[0], ch[1], 0.45 * c0.k);
   const hq = cam.project(PW.ANCHORS.s3WangFace);
@@ -211,3 +211,4 @@ function draw15(t, x) {
 }
 
 export const shots = [{ shot: 11, draw: draw11 }, { shot: 12, draw: draw12 }, { shot: 13, draw: draw13 }, { shot: 14, draw: draw14 }, { shot: 15, draw: draw15 }];
+export const _girlState = girlState;   // for the yawSnap check only
