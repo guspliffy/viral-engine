@@ -104,6 +104,10 @@ function draw7(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 8
+// DEPARTURE: walkTo ignores dur 0.75 (its lead-in turn 0.75 s + the walk + a 0.98 s settle = 3.48 s whatever o.dur says; walkTo clips never run shorter than ~2.2 s). To have Wang at his place by 17.00 (his grip starts then):
+// the clip starts at 0.75 (the turn-in skipped: yaw 90 from frame 0) and runs at 2.5x until its end (u = 1.09 s), then the stand clip at 1x. His 4 steps are the spec's quick stumble.
+const WALK_C0 = 1.0, WALK_S = 1.6;
+const wTime = (u, dur) => { const uEnd = (dur - WALK_C0) / WALK_S; return u < uEnd ? WALK_C0 + WALK_S * u : dur + (u - uEnd); };
 function draw8(t, x) {
   const th = mood(8), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s2-stall", { F: lerp(1100, 1150, ease(u / dur)) }), cam = PW.camera(v);
@@ -127,8 +131,8 @@ function draw8(t, x) {
   const boxes = []; addFace(x, boxes, tao, tpose, tat, 0.45 * tk);
   const tArm = quiet(() => drawLayered(tao, tpose, tat)).arms.filter((a) => String(a.owner).endsWith(".L")).at(-1);   // the Taoist's near forearm (probe: elbow + wrist in px)
   // ---- Wang: stumbles in (walkTo 4 steps, 0.75 s, from the left), then stands; from 17.00 his near hand grips the Taoist's near forearm
-  const wq = cam.project([-200, 500, 0]), wk = HH * wq.s;
-  const wc = (Aw._w8 ??= walkTo(Aw, { ...Aw.rest(0), x: -3.0 }, 0, { dur: 0.75 })), wl = play(t - x.t0, wc, Aw.stand(60));
+  const wq = cam.project([-215, 470, 0]), wk = HH * wq.s;   // spec LEFT-OVERS fallback (the walk pops at k 112): feet [-215, 470] (k 99)
+  const wc = (Aw._w8 ??= walkTo(Aw, { ...Aw.rest(0), x: -3.0 }, 0, { dur: 0.75 })), wl = play(wTime(t - x.t0, wc.dur), wc, Aw.stand(60));
   const wb = { pose: wl.pose, Y: wl.yaw, x: wl.x }, worig = { x: wq.x, y: wq.y };
   const mid = () => { const a = tArm; return laneOf(worig, wk, [(a.elbow[0] + a.wrist[0]) / 2, (a.elbow[1] + a.wrist[1]) / 2]); };
   const w1 = reachTo(Aw, wb, "R", mid, { t, t0: 17.00, ramp: 0.3, pose: "hold", step: false });
