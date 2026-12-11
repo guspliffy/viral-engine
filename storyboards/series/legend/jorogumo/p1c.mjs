@@ -44,7 +44,8 @@ function pair(v, P, dir, tt, o = {}) {
 }
 
 // ================================================================== SHOT 9 (15.35-17.50) I5: the stump torn into the falls
-const V9 = FW.VIEWS["F-STUMP"];
+// PROVISIONAL (BLOCKED, reported): F-STUMP puts the pair spot at px (1604, 1274) = off frame; F-GRAB (Departure 20 camera of 5 / 8A) gives (682, 1331) k146, stump (202, 926) k68
+const V9 = { C: [-140, -60, 135], yaw: -75.1, pitch: 7.3, F: 1050, cx: 600, cy: 860, wl: 1300, th: 0.45, dawn: 0 };
 const stumpEllipse = (v) => {
   const top = pt(v, [AN.stump[0], AN.stump[1], 60]), bot = pt(v, [AN.stump[0], AN.stump[1], 0]), a = pt(v, [AN.stump[0], AN.stump[1] - 45, 60]), b = pt(v, [AN.stump[0], AN.stump[1] + 45, 60]);
   return { c: [top.x, top.y], rx: 45 * top.s, ry: Math.abs(b.y - a.y) / 2, h: bot.y - top.y };
@@ -121,7 +122,7 @@ function draw11A(t, x) {
   const q = pt(v, PH10), k = 25.5 * q.s;
   const s = embrace(Ad, Ag, u + 6, { phase: "clutch", yaw: 35, exprF: "stern", exprK: "fear" });
   const uw = t - x.word("L04", 0);   // first "Clever" (19.45): his head turns to the falls over 8 f, hers 3 f later
-  setHeads(s, turn(uw, 0, 30, 8), turn(uw, 3 / 30, 30, 8));
+  setHeads(s, turn(uw, 0, 20, 8), turn(uw, 3 / 30, 20, 8));
   const stop = clamp((uw + 0.1) / 0.1); s.F.pose.breath *= 1 - stop; s.K.pose.breath *= 1 - stop;   // breath stops on the word
   const man = () => drawEmbrace(dad, girl, s, { x: q.x, y: q.y, k });
   let svg = S.back + D.back + D.body + D.front + S.veil + S.mid;
