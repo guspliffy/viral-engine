@@ -52,7 +52,7 @@ before the bay: FABLE 8 lib fix (ropes); CHECK in 11, 13, 14, 22, 28-30 · L5 20
 L6 child earCup: only grandma cups her ear · L7 FABLE staging items 1, 2, 9, 10, 12, 14 placed in shots 1, 4, 5, 14, 22, 30.
 Named on Jonny's card if still visible after the fix pass: any crawl frame the gates flag; the cut-jumps of Departures 2, 5, 7.
 
-## Director decisions open (defaults in brackets; the slices are written to the defaults)
+## Director decisions (11 Dec: D1-D4 DECIDED = the defaults in brackets)
 - D1 the count: bones 1-3 fall in 16-17 (under L12 / L13: STORY's CLACK and "clack, clack"), so the girl's "one, two, three" (18) lands on
   bones 4-6; 101 / 102 / 205 / 206 are the true numbers (the row leaves frame west from n 30: nobody can count it). [accept]
   Alternative: drop the clacks of 16-17 to sound only with no new bones (STORY's sound column keeps them, the row then shows 1-3 in 18).
