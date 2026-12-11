@@ -13,7 +13,6 @@ import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { futonLie, drawFuton } from "../../../../tools/svg2d/lib/folklore/stock/lie.mjs";
-import { air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -35,7 +34,7 @@ function setOf(view, t, quilts = { F: "on", K: "on", G: "on" }, futons = 1) {
   return JH.joroHome(view, t, { threat: TH_NIGHT, pendant: 0, glow: GLOW, bar: 1, candy: 0, futons, quilts, lamp: 1, boards: 1, lived: 1 });
 }
 const px = (S, P) => { const q = S.cam.project(P); return { x: q.x, y: q.y, kcm: q.s, k: 25.5 * q.s }; };
-const closeFrame = (S, t, extra = "") => `${S.front}${extra}${S.light}${air({ x: 540, y: 960, r: 0, col: "#000", a: 0, faces: faceBoxes() })}${KLK.grade()}${KLK.vignette()}${KLK.grain(Math.round(t * 30))}`;
+const closeFrame = (S, t, extra = "") => `${S.front}${extra}${S.light}${KLK.grade()}${KLK.vignette()}${KLK.grain(Math.round(t * 30))}`;
 
 // the ceiling thread: from where she hangs down toward the girl's pillow, sways 1 cm (sine T 3 s)
 function ceilingThread(S, t, hh) {
@@ -56,30 +55,60 @@ function drawA22(t, x) {
   return `${S.back}${S.paper}${KH.gapSliver({ S, part: "hard", candy: 0, glow: GLOW })}${th}${KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW })}${closeFrame(S, t)}`;
 }
 
-const GEN = JH.VIEWS["H-GENKAN"];
-const SAND = { step: [7520, 4585, 35], foot: [7520, 4580, 0] };
+const GEN = JH.VIEWS["H-GENKAN"], GCAM = KW.camera(GEN);
+const rp = (P) => { const q = GCAM.project(P); return [q.x, q.y]; };   // reference screen px (H-GENKAN as written)
+const STEPP = [7520, 4585, 35], STEPF = [7520, 4580, 0], DOORX = 7590;
+const K0 = GCAM.project(STEPP).s;
+const POST0 = (() => { const c = rp(STEPP); return [c[0] + 7.5 * K0, c[1]]; })();
+// the strap-end path in plan cm (a value of uB): at rest on the step until the hook (0.40), slides to the edge, drops at 0.60, crosses the genkan, out through the gap at 1.65
+function pullPlan(uu) {
+  if (uu <= 0.4) return STEPP;
+  if (uu <= 0.6) { const e = sm((uu - 0.4) / 0.2); return [lerp(7520, 7524, e), lerp(4585, 4574, e), 35]; }
+  if (uu <= 0.8) { const e = (uu - 0.6) / 0.2; return [lerp(7524, 7540, e), lerp(4574, 4528, e), 35 * (1 - e * e)]; }
+  const e = (uu - 0.8) / 1.05;
+  return [lerp(7540, DOORX - 14, e), lerp(4528, 4375, e), 0];
+}
+const sandalSim = (uB) => {
+  const p0 = rp(pullPlan(0));
+  const pull = (q) => { const p = rp(pullPlan(q)); return [POST0[0] + p[0] - p0[0], POST0[1] + p[1] - p0[1]]; };
+  const door = rp([DOORX, 4400, 0]);
+  const svg = JP.prop("sandal", ...rp(STEPP), K0, { state: "drag", dir: 1, pull, floor: rp(STEPP)[1], pitch: 0.3, sill: { x: door[0] - 0.2 * K0, h: 3, dir: 1 } }, uB);
+  return { svg, centre: [...JP.LAST.centre], post: [...JP.LAST.post] };
+};
 function drawB22(t, x) {
-  const uB = t - x.cut[0];
-  // pan: keep the sandal at x 380-700 (cx follows the sandal's plan path, low-passed)
-  const base = GEN, cq = KW.camera(base);
-  const sandalPlan = (uu) => {   // plan cm of the strap point: on the step until the hook, slides to the edge, drops, crosses the genkan, out at the gap
-    const e = clamp((uu - 0.4) / 1.25, 0, 1.2);
-    return [lerp(7520, 7590, clamp((uu - 0.4) / 1.25)), lerp(4585, 4402, clamp((uu - 0.4) / 1.25)), uu < 0.6 ? 35 : 4];
-  };
-  let sx = 0, nn = 0; for (let d = -0.25; d <= 0.25; d += 0.05) { const p = sandalPlan(clamp(uB + d, 0, 1.85)), q = cq.project(p); sx += q.x; nn++; }
-  const view = { ...base, cx: base.cx + (540 - sx / nn) };
+  const uB = clamp(t - x.cut[0], 0, 1.85);
+  let sx = 0, nn = 0; for (let d = -0.3; d <= 0.3; d += 0.05) { sx += sandalSim(clamp(uB + d, 0, 1.85)).centre[0]; nn++; }
+  const dx = clamp(540 - sx / nn, -400, 400), view = { ...GEN, cx: GEN.cx + dx };
   const S = setOf(view, t, { F: "on", K: "on", G: "on" }, 0);
-  const sp = sandalPlan(uB), q = px(S, sp), gp = px(S, [7600, 4400, 0]);
-  const sandal = JP.prop("sandal", q.x, q.y, q.kcm, { state: "drag", dir: -1, pull: () => [q.x, q.y], floor: q.y }, uB);
-  return `${S.back}${S.paper}${KH.gapSliver({ S, part: "hard", candy: 0, glow: GLOW })}${sandal}${KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW })}${closeFrame(S, t)}`;
+  const sm0 = sandalSim(uB), post = [sm0.post[0] + dx, sm0.post[1]], C = [sm0.centre[0] + dx, sm0.centre[1]];
+  const kc = S.cam.project(pullPlan(uB)).s, sc = kc / K0;
+  const door = rp([DOORX, 4400, 0]), dl = [[-3000, 910 + (-3000 - 544) * 100 / 774], [4000, 910 + (4000 - 544) * 100 / 774]];
+  const cid = `p2bc${Math.round(t * 30)}`, clip = `<clipPath id="${cid}"><polygon points="${dl[0][0] + dx},${dl[0][1]} ${dl[1][0] + dx},${dl[1][1]} ${dl[1][0] + dx},4000 ${dl[0][0] + dx},4000"/></clipPath>`;
+  // sandal: sim in the reference frame at K0, scaled about its centre to the depth, shifted by the pan
+  // the post after scaling about the centre
+  const postS = [C[0] + sc * (post[0] - C[0]), C[1] + sc * (post[1] - C[1])];
+  const g0 = S.cam.project([7600, 4400, 0]), sf = S.cam.project(STEPF), st35 = S.cam.project([7520, 4580, 35]);
+  const gapP = [g0.x, g0.y + 1];
+  let th = "";
+  const hh = kc * 25.5;
+  if (uB < 0.4) {
+    const pts = [gapP, [sf.x, sf.y], [st35.x, st35.y], postS], L = TH.threadPath(pts, "creep", 99, { k: 4, speed: 1e4, hh }).len ?? 600, len0 = 0.12 * L;
+    th = TH.thread(pts, "creep", uB, { k: 4, speed: (L - len0) / 0.4, len0, hook: sm((uB - 0.22) / 0.18), hh, threat: 1, glintAt: 0.15, });
+  } else {
+    const pts = uB < 0.8 ? [gapP, [sf.x, sf.y], postS] : [gapP, postS];
+    if (Math.hypot(postS[0] - gapP[0], postS[1] - gapP[1]) > 8) th = TH.thread(pts, "taut", uB, { k: 4, sagTaut: 0, hh, threat: 1, glintAt: 0.15, pluckAt: 0.4, pluckDur: 0.3 });
+  }
+  const sandalG = `${clip}<g clip-path="url(#${cid})"><g transform="translate(${C[0] - sc * C[0]} ${C[1] - sc * C[1]}) scale(${sc})"><g transform="translate(${dx} 0)">${sm0.svg}</g></g></g>`;
+  return `${S.back}${S.paper}${KH.gapSliver({ S, part: "hard", candy: 0, glow: GLOW })}${sandalG}${th}${KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW })}${closeFrame(S, t)}`;
 }
 
 function draw22(t, x) { return t < x.cut[0] ? drawA22(t, x) : drawB22(t, x); }
 
 // ---------------------------------------------------------------- shot 23
+const FATHER_PX = 400;   // H-FATHER by name puts his pillow at x -309 (off screen): panned so the head sits at x 400 (reported)
 function draw23(t, x) {
   const u = t - x.t0, B = t >= x.cut[0];
-  const view = B ? "H-FUTONS" : "H-FATHER";
+  const view = B ? "H-FUTONS" : reframe(JH.VIEWS["H-FATHER"], 1, [7470, 4880, 50], [FATHER_PX, 1180]);
   const S = setOf(view, t);
   let g = `${S.back}${S.paper}`;
   const fa = px(S, [7470, 4880, 50]), gi = px(S, [7600, 4880, 50]), gr = px(S, [7730, 4880, 50]);
@@ -107,8 +136,8 @@ function draw24(t, x) {
   const u = t - x.t0, S = setOf(V24, t);
   const gr = px(S, [7730, 4880, 50]), gi = px(S, [7600, 4880, 50]);
   const tk = x.talk("L15", t);
-  const stG = futonLie(Agr, u, { k: gr.k, pillow: [gr.x, gr.y], quilt: "rust", view: "side", eyes: "open", sitUp: 0.2, expr: tk > 0.03 ? { state: "talk", talk: tk } : "fear" });
-  const stK = futonLie(Ak, u, { k: gi.k, pillow: [gi.x, gi.y], quilt: "girl", view: "side", eyes: "shut" });
+  const stG = futonLie(Agr, u, { k: gr.k, pillow: [gr.x, gr.y], dir: -1, quilt: "rust", view: "side", eyes: "open", sitUp: 0.2, expr: tk > 0.03 ? { state: "talk", talk: tk } : "fear" });
+  const stK = futonLie(Ak, u, { k: gi.k, pillow: [gi.x, gi.y], dir: -1, quilt: "girl", view: "side", eyes: "shut" });
   let g = `${S.back}${S.paper}${drawFuton(gran, stG)}${drawFuton(girl, stK)}${ceilingThread(S, t, gi.k)}`;
   x.face(stG.head[0], stG.head[1], 0.5 * gr.k); x.face(stK.head[0], stK.head[1], 0.5 * gi.k);
   return g + closeFrame(S, t);
