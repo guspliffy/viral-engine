@@ -45,7 +45,7 @@ const dirOf = (view) => (SW.reach(view, [0, -392, 0]).x < SW.reach(view, [100, -
 const gapOf = (view) => { const q = SW.reach(view, [35, -451, 158]); return { at: { x: q.x, y: q.y, k: 25.5 * q.s }, dir: dirOf(view) }; };
 const pitchOf = (view) => clamp(Math.sin(rad(view.pitch ?? 0)), 0.14, 1);
 const px = (view, P) => SW.reach(view, P);
-const paint = (kind, x, y, rot, k) => PR.bone(kind, x, y, rot, k);
+const paint = (kind, x, y, rot, k) => PR.bone(kind, x, y, rot, k / 25.5);   // S passes px per hh, PR.bone takes px per cm
 const wrapY = (y) => { while (y > 180) y -= 360; while (y < -180) y += 360; return y; };
 const noteList = (cue, t1) => { const out = []; const p = cue.step * 7 + cue.phrase_gap; for (let a = cue.notes_from; a < t1; a += p) for (let i = 0; i < 7; i++) out.push(a + i * cue.step); return out; };
 
@@ -86,6 +86,7 @@ function armShadow(view, hand3, a = 0.34) {
 }
 const groundShadow = (x, y, k, w = 1.6) => `<ellipse cx="${f1(x)}" cy="${f1(y + 0.03 * k)}" rx="${f1(w * k)}" ry="${f1(0.16 * k)}" fill="${LK.E.shadowGround}" opacity="0.42"/>`;
 
+const dbg = (n, t, D) => { if (process.env.P3A_DBG && D.hands?.near) { const h = D.hands.near; console.error(`S${n} t=${t.toFixed(2)} short=${!!h.short} tip=${h.tip && h.tip.map((v) => Math.round(v))}`); } };
 // the room frame pieces
 function roomOf(n, t, x, view, th) { return RM.room(view, t, { ...RM.optsFor(n, t - x.t0, x.t1 - x.t0), threat: th, seed: n }); }
 function tail(R, t) { return R.front + R.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30)); }
@@ -123,11 +124,15 @@ function armFor(t, view, G, lip, list, rest) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 21
+// deviation 3: at plan (150,-385) the table plate is 2.18 hh from her feet on screen and reachTo needs a 1.29 hh STEP (a kneeling child cannot step); at (130,-405) the step is 0.16 hh
+const KNEEL_AT = [130, -405, 0];
+const STEP = false;   // lean only: with the step the hand waits until t0 + 2 x ramp and the kneeling body would slide
+const CX22 = 288;   // pans plan x -62..228 into the frame at F 1050 (gran head at the left edge, her start at the right)
 const T_REACH = 58.40, T_HELD = 58.70, T_SLIDE_END = 59.40;
 function draw21(t, x) {
   const th = begin(21), u = t - x.t0, view = SW.view("H-TABLE", { F: 750 }), R = roomOf(21, t, x, view, th), G = gapOf(view);
   const cam = SW.camera(view);
-  const gf = px(view, [150, -385, 0]), kG = 25.5 * gf.s, tp = px(view, TABLE_PLATE), sp = tp.s, pit = pitchOf(view);
+  const gf = px(view, KNEEL_AT), kG = 25.5 * gf.s, tp = px(view, TABLE_PLATE), sp = tp.s, pit = pitchOf(view);
   // the arm laying bone 103 far to the west (off frame): the shadow of the arm on the floor is the sign
   const sk = sackOf(view), lip = sk.lip;
   const A = armFor(t, view, G, lip, { bones: [{ b: 103, clack: x.T[21] + 0.5 }], firstPrev: 1, prevB: 102 }, null);
@@ -137,12 +142,12 @@ function draw21(t, x) {
   const sh = armShadow(view, h3, 0.36);
   // the plate on the table until it is in her hand; the stub stays
   const slideU = ease((t - T_HELD) / (T_SLIDE_END - T_HELD));
-  const plateP = (uu) => { const P = uu < 0.6 ? [TABLE_PLATE[0] - 4 * ease(uu / 0.6), lerp(TABLE_PLATE[1], -411, ease(uu / 0.6)), TABLE_PLATE[2]] : [lerp(TABLE_PLATE[0] - 4, 128, ease((uu - 0.6) / 0.4)), lerp(-411, -400, ease((uu - 0.6) / 0.4)), lerp(TABLE_PLATE[2], 62, ease((uu - 0.6) / 0.4))]; return P; };
+  const plateP = (uu) => { const a = ease(uu / 0.6), b = ease((uu - 0.6) / 0.4); return uu < 0.6 ? [TABLE_PLATE[0], lerp(TABLE_PLATE[1], -413, a), TABLE_PLATE[2]] : [TABLE_PLATE[0], lerp(-413, -404, b), lerp(TABLE_PLATE[2], 64, b)]; };
   const pc = px(view, t < T_HELD ? TABLE_PLATE : plateP(slideU));
   const rimLocal = -1.1 + 11 * pit;
   const target = (tt) => { const P = px(view, tt < T_HELD ? TABLE_PLATE : plateP(ease((tt - T_HELD) / (T_SLIDE_END - T_HELD)))); return [(P.x - gf.x) / kG, (gf.y - (P.y + rimLocal * P.s)) / kG]; };
   let st = KNEEL.at(KNEEL_T + u);
-  st = reachTo(gA, st, "L", target, { t, t0: T_REACH, ramp: 0.3 });
+  st = reachTo(gA, st, "L", target, { t, t0: T_REACH, ramp: 0.3, step: STEP, lean: 8 });
   const g = stateOf(st);
   // looks and acting (head yaw: negative = toward screen left = the table; positive = grandma on screen right)
   const look = (a) => ease((t - a) / 0.3);
@@ -157,6 +162,7 @@ function draw21(t, x) {
   if (t >= T_HELD) {
     const pr = holdProp(girl, g.pose, atG, "L", { id: "plate", grip: [0, rimLocal], k: pc.s, draw: (xx, yy) => PR.prop("plate", xx, yy, pc.s, { state: "held", pitch: pit }) });
     plateHeld = pr.svg;
+    if (process.env.P3A_DBG) { const tg = target(t); console.error("21 t", t.toFixed(2), "grip err px", Math.round(Math.hypot(pr.x - (gf.x + tg[0] * kG), pr.y - (gf.y - tg[1] * kG - 0) - 0)), "stepx", st.x.toFixed(2)); }
   }
   const tablePart = (t < T_HELD ? PR.prop("plate", tp.x, tp.y, sp, { state: "table", pitch: pit }) : "") + PR.prop("candle", tp.x, tp.y, sp, { state: "out", smoke: 0, plate: false }, t);
   const wt = RM.wallTop(view);
@@ -167,7 +173,7 @@ function draw21(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 22
 function draw22(t, x) {
-  const th = begin(22), u = t - x.t0, view = SW.view("H-HAMS", { F: lerp(900, 960, ease(u / (x.t1 - x.t0))) });
+  const th = begin(22), u = t - x.t0, view = SW.view("H-HAMS", { F: lerp(1050, 1120, ease(u / (x.t1 - x.t0))), cx: CX22, cy: 1040 });
   return crawlShot(22, t, x, th, view, u);
 }
 // the crawl shots 22 / 23 share the lane and the arm; per-shot differences are in the view and the clip window
@@ -190,14 +196,13 @@ function crawlShot(n, t, x, th, view, u) {
   const lastB = n === 22 ? 198 : 201;
   const A = armFor(t, view, G, lip, { bones: bs.map((b, i) => ({ b, clack: clacks[i] })), firstPrev: 198, prevB: lastB }, null);
   let s = A.s;
-  const fb = faceBoxes(), head = fb.find((f) => true);
-  const hp = (tt) => { const f = faceBoxes().at(-1); return f ? [f.x, f.y - Math.max(f.rx, f.ry) * 1.9] : [L.ox, L.oy - 3 * L.k]; };
+  const hp = () => { const f = faceBoxes().find((q) => q.owner === "girl"); return f ? [f.x, f.y - f.ry * 1.25] : [L.ox, L.oy - 3 * L.k]; };
   if (!s) {
     if (n === 22 && t >= 62.0) { const rel = A.relFrom, hv = hp(t), uu = ease((t - 62.0) / 0.45); s = S.hover(t - 62.0, { at: G.at, dir: G.dir, over: (tt) => { const r0 = rel ? [rel[0], rel[1] + 0.45 * G.at.k] : hv; return [lerp(r0[0], hv[0], uu), lerp(r0[1], hv[1], uu)]; }, gapUp: 0.45 }); }
     else s = S.gapRest(t, { at: G.at, dir: G.dir, hand: A.relFrom, fingers: "hang" });
   }
   if (n === 22) { s = { ...s, st: { ...s.st, face: "gapWhistle", note: S.notePulse(t, noteList(x.TIM.cues.whistle.find((w) => w.shot === 22), x.t1)) } }; }
-  const D = S.draw(s, G.at, {});
+  const D = S.draw(s, G.at, {}); dbg(n, t, D);
   // laid bones: the ones done before this frame
   let laid = ""; const done = [...(n === 22 ? [] : [199, 200, 201]), ...(n === 22 ? [199, 200, 201] : [202, 203, 204])];
   for (const b of [199, 200, 201, 202, 203, 204]) { const cl = x.TIM.bones.n_at.find((e) => e[1] === b); if (cl && t >= cl[0] + 5 / 30 - 1e-9) laid += laidSvg(view, b, G); }
@@ -240,7 +245,7 @@ function draw24(t, x) {
   // bone 205: layBone start 65.15, clack 65.65
   const A = armFor(t, view, G, lip, { bones: [{ b: 205, clack }], firstPrev: 204, prevB: 204 }, null);
   let s = A.s; if (!s) s = S.gapRest(t, { at: G.at, dir: G.dir, hand: t > clack ? S.layBone(1, 205, boneOpts(view, 205, G, lip)).release : A.relFrom, fingers: "hang" });
-  const D = S.draw(s, G.at, {});
+  const D = S.draw(s, G.at, {}); dbg(24, t, D);
   let laid = ""; for (const b of [199, 200, 201, 202, 203, 204]) laid += laidSvg(view, b, G);
   if (t >= clack + 5 / 30) laid += laidSvg(view, 205, G);
   const wt = RM.wallTop(view);
@@ -258,7 +263,7 @@ function draw25(t, x) {
   const plate = floorPlate(view, E.plate.x, E.plate.y, L.s);
   const kind = PR.rowSlot(205).kind;
   const s = S.holdOver(t - x.T[25], { at: G.at, dir: G.dir, plateAt: [pq.x, pq.y], kind, bone: paint });
-  const D = S.draw(s, G.at, {});
+  const D = S.draw(s, G.at, {}); dbg(25, t, D);
   let laid = ""; for (const b of [199, 200, 201, 202, 203, 204, 205]) laid += laidSvg(view, b, G);
   const wt = RM.wallTop(view);
   const svg = R.back + D.back + wt.svg + wt.fringe + sk.back + sk.front + PR.boneRow(rowN(t, x), view, {}) + laid + R.mid + plate + gSvg + (s.bone.svg ?? "") + D.front + dust(view, t, x) + tail(R, t);
