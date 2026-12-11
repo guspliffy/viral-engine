@@ -16,7 +16,7 @@ import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { skinCloth, skinLast } from "../../../../tools/svg2d/lib/folklore/stock/skin.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { floorPool, bodyLight, air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
-import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
+import { logSurface, heldProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -66,14 +66,17 @@ function draw1(t, x) {
   st1 = reachTo(A, st1, "L", () => [(edge.x - at0.x) / k, (at0.y - edge.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "open", step: false });
   const at = { x: fq.x + st1.x * k, y: fq.y, k, yaw: st1.Y, on: "floor" };
   const dst = { hunch: 0.8, face: "calm", blink: PS.blinkAt(t), t, lag: [0, 0] };
-  const brush = { R: (h) => PP.brush({ x: h.grip[0], y: h.grip[1], k: h.k / HH, rot: (h.ang * 180) / Math.PI + PP.ROT0.brush }) };
-  const herDraw = () => PS.draw(her, st1.pose, at, dst, { held: brush });
-  const herSvg = herDraw(), head = PS.last.head;
+  // the brush hangs from the hand's own grip (heldProp logs it: contactcheck heldBy demon.R); `log` only on the real draw
+  const brushOf = (log) => ({ R: (h) => { const ang = (h.ang * 180) / Math.PI, r = log ? heldProp({ id: "brush", hand: { grip: [h.grip[0], h.grip[1]], ang }, by: "demon.R", grip: [0, 0], k: h.k / HH, turn: true, rot0: PP.ROT0.brush }) : { x: h.grip[0], y: h.grip[1], rot: ang + PP.ROT0.brush };
+    return PP.brush({ x: r.x, y: r.y, k: h.k / HH, rot: r.rot }); } });
+  logSurface({ id: "floor", a: [0, fq.y], b: [1080, fq.y] });
+  const herDraw = (log = false) => PS.draw(her, st1.pose, at, dst, { held: brushOf(log) });
+  const herSvg = herDraw(true), head = PS.last.head;
   // the table (set mid) and the skin cover her hands that reach over them: her two arms + the brush are drawn again after the skin (PS.draw o.only "arms")
-  const armsSvg = PS.draw(her, st1.pose, at, dst, { held: brush, only: "arms", silent: true });
+  const armsSvg = PS.draw(her, st1.pose, at, dst, { held: brushOf(false), only: "arms", silent: true });
   x.face(head[0], head[1], 0.45 * k);
   const candle = SD.anchorAt(v, "candle");
-  const herLight = bodyLight(herDraw, null, at, { from: [candle.x, candle.y], col: PK.E.candle, a: 0.35 });
+  const herLight = bodyLight(() => herDraw(false), null, at, { from: [candle.x, candle.y], col: PK.E.candle, a: 0.35 });
   const pool = floorPool({ x: fq.x, y: fq.y, rx: 1.4 * k, col: PK.E.candlePool, k: lv });
   // ---- Wang: back view, still stand, near hand flat on the paper (palm on the wall plane)
   let wangSvg = "";
@@ -90,7 +93,7 @@ function draw1(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 2
-const CY2 = 1230;   // spec cy 1040 puts her face at y ~476 in the caption band (reworked s1-inside-med, k 146): cy raised until face >= 660
+const CY2 = 1245;   // spec cy 1040 puts her face at y ~476 in the caption band (reworked s1-inside-med, k 146): cy raised until her face stays >= 660 (the idle bob spans 35 px)
 function draw2(t, x) {
   const th = mood(2), u = t - x.t0, L = light(x), dur = x.t1 - x.t0;
   const v = PW.view("s1-inside-med", { F: lerp(1000, 1050, ease(u / dur)), cy: CY2 }), cam = PW.camera(v);
@@ -109,6 +112,7 @@ function draw2(t, x) {
   let st1 = reachTo(A, base, "L", () => lane(G.L), { t: u, t0: -0.02, ramp: 0.01, step: false });
   st1 = reachTo(A, st1, "R", () => lane(G.R), { t: u, t0: -0.02, ramp: 0.01, step: false });
   const at = { x: fq.x + st1.x * k, y: fq.y, k, yaw: st1.Y, on: "floor" };
+  logSurface({ id: "floor", a: [0, fq.y], b: [1080, fq.y] });
   const herDraw = () => PS.draw(her, st1.pose, at, st, {});
   const herSvg = herDraw(), head = PS.last.head;
   x.face(head[0], head[1], 0.45 * k);
