@@ -95,10 +95,12 @@ function girlAtDoor(R, t, x, shot) {
   surf("floorG", ft.x, ft.y);
   const breath = Math.sin((t - 57.4) * 2 * Math.PI / 2.4), open = ease((t - 58.40) / (5 / 30));
   let expr;
-  const tk = shot === 22 ? x.talk("L15", t) : 0;
-  if (tk > 0.03) expr = { state: "fear", talk: tk, look: 0.8, blink: 0 };
-  else if (shot === 22 || t >= 58.4) expr = { state: "fear", look: 0.8, blink: 0, talk: t >= 58.6 && shot === 21 ? 0.12 : 0 };
-  else expr = { state: "calm", blink: 1, look: 0 };
+  const tk0 = shot === 22 ? x.talk("L15", t) : 0, wob = 0.8 + 0.2 * Math.sin(t * 38) * Math.sin(t * 13 + 1), tk = tk0 * wob;
+  const lid = 1 - ease((t - 58.30) / 0.12), gz = -0.7;   // eyelids open over 4 f; gaze at the hearth (raw left); lids never snap
+  const rest = 0.1 + 0.07 * Math.sin(t * 4.1) + 0.04 * Math.sin(t * 9.3);   // the held mouth breathes, never a fixed O
+  if (tk > 0.03) expr = { state: "fear", talk: tk, look: gz, blink: 0 };
+  else if (shot === 22 || t >= 58.4) expr = { state: "fear", look: gz, blink: shot === 21 && t < 58.45 ? lid : 0, talk: shot === 22 || t >= 58.6 ? rest : 0 };
+  else expr = { state: "calm", blink: lid, look: 0 };
   void open;
   const pose = withHead({ ...s.pose, expr, breath: 1, breathAmp: 0.025, breathSh: 0.05 }, 0, shot === 21 && t < 58.4 ? 1.5 * breath : 0);
   x.face(at.x, at.y - 4.6 * k, 0.45 * k);
@@ -121,7 +123,7 @@ function shot22(t, x) {
   }
   const p = clamp((t - 61.65) / 1.75), R = mk("F-MDARK", t, 22, p, { push: [1300, 1360] });
   const tk = x.talk("L16", t), turn = 25 * ease((t - 61.70) / (10 / 30));
-  const m = mother22(R, t, tk > 0.03 ? { state: "tearful", talk: tk, look: 0 } : { state: "tearful", look: 0 }, { head: turn });
+  const qt = tk * (0.5 + 0.12 * Math.sin(t * 7)), m = mother22(R, t, tk > 0.03 ? { state: "tearful", talk: qt, look: 0.3 } : { state: "tearful", talk: 0.04, look: 0.3 }, { head: turn });
   x.face(m.at.x, m.at.y - 4.4 * m.k, 0.45 * m.k);
   return frame(R, m.bucket + m.svg + rim(R, mother, m.pose, m.at, 6.4), R.poolAt(MK, { r: 55 }));
 }
