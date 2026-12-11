@@ -146,7 +146,7 @@ function draw12(t, x) {
 // walkTo's own timing (feet.mjs): the clip is tIn 0.7 (turn into profile) + the walk (the root runs from clip t 1.1 to 2.5 = the spec's dur 1.40) + tOut (settle): 4.81 s at the normal cycle (o.dur 1.40 would clamp the cycle to half = 2x cadence: LEG_POP 114 px at k 107; the walk is mostly off the paper). The clip
 // starts at 27.60: she enters the paper at 30.8 (clip t 3.2, root travel 3.3 hh), arrives under the whisk at 31.5 and has settled at 32.4. The exit (spec 33.80-34.35, dur 0.55) cannot be done in 0.55 s: walkTo against her facing turns
 // through the front for 0.99 s first, then the walk. It starts at the jerk (33.10: the recoil), she walks off from 34.1 and is at the paper's left edge at the cut 34.65 (OPEN for the director).
-const JERK_T = 33.10, WALK_X0 = -4.0, WALK_X1 = 0.3, WALK_T0 = 27.60;
+const JERK_T = 33.10, WALK_X0 = -4.0, WALK_X1 = 0.3, WALK_T0 = 28.00;   // F-fix (Sol 8): the clip starts 0.4 s later so she is still OUTSIDE the paper's left edge at the cut 30.65 and the steady-speed part of the walk (root 2.45 hh/s) slides her in
 let WALK = null, BACKWALK = null;
 const girlState = (t) => {                                                    // the shadow girl's state at board time t (shots 13 + 14)
   if (!WALK) {
@@ -160,7 +160,7 @@ const girlState = (t) => {                                                    //
 const WHISK_HY = -70, WHISK_H = 157.5;                                        // the whisk shadow's grip on the paper plane (PB: hook y -92 + 22, handle h 175 - 17.5)
 function shadowFor(t, x, v) {
   return (ctx) => {
-    const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = HH * ctx.k * 1.0;
+    const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = HH * ctx.k * lerp(0.80, 1.0, ease((t - 30.65) / 1.50));   // F-fix (Sol 8): the shadow grows 0.80 -> 1.0 as she nears the door
     const grip = ctx.proj(WHISK_HY, WHISK_H), s0 = girlState(t);
     let s = s0, svg = "";
     if (t >= 32.55 && t < 34.20) {
