@@ -61,7 +61,14 @@ function lockAxis(root, len, k, dirDeg, o = {}) {
   return fr.map((u, j) => { const s = sw * u * u + bow * Math.sin(Math.PI * u) * 0.5, lg = typeof lag === "function" ? lag(j) : [lag[0] * u, lag[1] * u];
     return [root[0] + (d[0] * len * u + nrm[0] * s + lg[0]) * k, root[1] + (d[1] * len * u + nrm[1] * s + lg[1]) * k]; });
 }
-const lockD = (axis, widths) => smoothD(tubeOutline(axis, widths), true, 0.3);
+// a lock's outline: the chain splined (Catmull-Rom), then a tube of the widths, as a plain polyline (its points are at most 12 px apart)
+function spline(pts, m = 6) {
+  const out = [], g = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < m; j++) { const u = j / m, p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+    out.push([0, 1].map((a) => 0.5 * (2 * p1[a] + (p2[a] - p0[a]) * u + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * u * u + (3 * p1[a] - p0[a] - 3 * p2[a] + p3[a]) * u * u * u))); }
+  out.push(pts[pts.length - 1]); return out;
+}
+const lockD = (axis, widths, m = 5) => { const A = spline(axis, m), Wd = []; for (let i = 0; i < axis.length - 1; i++) for (let j = 0; j < m; j++) Wd.push(lerp(widths[i], widths[i + 1], j / m)); Wd.push(widths[widths.length - 1]); return pathD(tubeOutline(A, Wd)); };
 
 // the head: returns its layers (locks, skin + face, cap) so drawJoro can order them with the body
 function headParts(x, y, k, state, o = {}) {
@@ -178,4 +185,347 @@ export function joroFace(x, y, k, state = "sweet", o = {}) {
   const h = headParts(x, y, k, state, o);
   joroFace.last = { crown: h.crown, chin: h.chin, eyes: h.eyes, mouth: h.mouth, lockRoots: h.lockRoots, lockTips: h.lockTips };
   return h.locks + h.skin + h.cap;
+}
+
+// ================================================================================================================ the woman (drawJoro)
+//   import { JORO, drawJoro, joroSpin, joroRise, joroSink, joroHand, falseGirl } from ".../folklore/cast/jorogumo.mjs";
+//   resetIds();                                                            // stock.mjs, once per svg
+//   const D = drawJoro({ x, y, k, yaw: 0, t, face: "sweet", hands: joroSpin(t, "pull") });
+//   svg += D.back + D.body + fallsWithGap + D.front;                       // or D.svg (= back + body + front)
+// UNITS: hh = one head; k = px per hh. She is H 7.8 (crown), head centre 7.3, shoulders 6.4, obi 6.05-5.45, hands hang to 3.4, hair to 2.1, hem on the floor (1.47 wide).
+// JORO = the person (makeStock "tall", owner "joro"; joro({ owner }) makes a second one). Stock actions work on her arms through
+//   actor({ ...JORO, kind: "woman" }) and holdProp(JORO, D.pose, D.at, side, prop); she has NO walk cycle: she glides (move st.x; joroGlide gives the lag).
+// st (every key optional but x, y, k):
+//   x, y       px: the FLOOR point under her pelvis. With st.rise (below) y = the WATER-LINE point she stands behind.
+//   k          px per hh           yaw  deg: 0 front, +90 profile facing screen right, -90 left, 180 back (proven 0, +-35, +-90, 180)
+//   t          s: idle hair sway (0.10 hh, T 3.2 s), hem sway 0.04, sleeve sway
+//   face       "sweet" | "held" | "black" (joroFace states)      held  0..1 blend sweet -> held (joroHeld(t - t0))      talk 0..1      blink 0..1 (joroBlink(t))
+//   look       -1..1      tilt  deg head roll (joroTilt(t - t0): 10 deg over 8 f)      nod  deg (+ down)      headYaw  deg added to yaw for the head alone (+-40)
+//   hands      "rest" (default: both hang) | a joroSpin(...) state | "palms" (both forearms in, palms up at 5.2 hh: the axe lies on D.palms) |
+//              "strap" (one hand at cheek height pinching the sandal strap: D.strap; st.strapHand "R" | "L", default the screen-left hand at yaw 0 = "R";
+//              st.lift 0..1 brings it up from the hip, joroLift(t) = 14 f) | { L: kitHand, R: kitHand } (a holdProp / reachTo pose's hands:
+//              { at: [x, y, z] hh figure space | px: [x, y], elbow, pose: "open" | "grip" | "hold" | "pinch" }; a missing side hangs)
+//   pose       a whole kit pose (an actor clip's s.pose) instead of her own stand: its arms, head and lean are used (hands is then ignored)
+//   dim        0..1: 1 = ONE flat dark shape (st.dimCol, default #232a3f), no face, no pattern (frame 0 behind the falls); between = the shape laid over her at that opacity
+//   lit        1 (default: light from screen left, shade band on her right side of the screen) | -1 | 0 (no shade bands)
+//   threat     0..1: the hair sways wider (0.10 -> 0.22) and the eight back points spread 0.25 hh, like legs
+//   lag        [x, y] hh on screen: hair tips trail by it (moves fill it)      swing  { L, R } deg the sleeves hang off plumb (+-8, moves fill it)      hem  hh hem swing
+//   lean       deg the torso leans back (joroSpin's pull sets 6)
+//   rise       hh of her above the water line (0 = the crown at the line, 3.9 = waist deep; joroRise / joroSink give it). y is then the water line and
+//              everything under it is clipped away (st.clip false = no clip; st.clip "M..." = your own clip path for all three parts)
+//   person     JORO      col  { key: hex } colour overrides (COL keys: the mood grade maps them)
+// o: { silent: true (no limb / head logs) }
+// Returns D = { back (hair mass), body (far arm, kimono, obi, collar, neck, front locks, head), front (near arm(s), sleeves, hands, spin strands), svg,
+//   head, crown, chin, mouth: [x, y] px, eyes, hands: { L, R: { wrist, tip, grip: [x, y], ang (rad), k, pose } }, out: [x, y] | null (the thread's start, spin states),
+//   palms: { L, R, mid: [x, y], ang deg } | null (lay the axe's handle on L -> R), strap: { at: [x, y] (the pinch point the strap hangs from), side: -1 | 1 (the free
+//   screen side next to her cheek) } | null, hem: [xLeft, xRight, y], waterY | null, box: [x0, y0, x1, y1], pose, at } (at = the stock `at` she was solved with).
+// In a back view (|yaw| > 120) the hair mass is in D.front (it covers her back). Logs: arms + hands through the stock solver (owner "joro.L" / "joro.R"), one logHead.
+import { makeStock } from "../stock/stock.mjs";
+import { mitten, lerp2, hull, faceSvg, exprOf, INK as INK_STOCK } from "../stock/draw.mjs";
+import { logHand } from "../../limbs.mjs";
+
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG", "__CONTACTLOG"];
+const quiet = (fn) => { const keep = LOGS.map((g) => globalThis[g]); LOGS.forEach((g) => { globalThis[g] = null; }); try { return fn(); } finally { LOGS.forEach((g, i) => { globalThis[g] = keep[i]; }); } };
+export function joro(o = {}) {
+  const p = makeStock("tall", { owner: o.owner ?? "joro", head: "oval", hair: "bob", face: "lips", garment: "dress",
+    colours: { skin: COL.skin, skinS: COL.skinS, hair: COL.hair, hairS: COL.hair, top: COL.gold, topS: COL.goldS, skirt: COL.gold, skirtS: COL.goldS, mouth: COL.lips, iris: COL.iris, ...(o.colours ?? {}) } });
+  p.joro = true;
+  return p;
+}
+export const JORO = joro();
+export const joroLift = (t) => ease(t / (14 * F30));                                   // st.lift for hands "strap": hip -> cheek over 14 f
+// a glide: x (hh) from `from` to `to` over dur s (ease in / out); returns { x, st: { lag, swing, hem } } (add st to yours; the hair and sleeves trail 4-6 f)
+export function joroGlide(t, o = {}) {
+  const from = o.from ?? 0, to = o.to ?? 2, dur = o.dur ?? 2, X = (tt) => lerp(from, to, ease(tt / dur)), x = X(t), v4 = X(t - 4 * F30) - x, v6 = X(t - 6 * F30) - x;
+  return { x, st: { lag: [clamp(v4 * 1.6, -0.6, 0.6), 0], swing: { L: clamp(v6 * 40, -8, 8), R: clamp(v6 * 40, -8, 8) }, hem: clamp(v4 * 0.5, -0.08, 0.08) } };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- the spinning hands
+// joroSpin(t, mode, o) -> a hands state for st.hands. t = s. mode = "spin" | "pull" | "pause", or a sequence [[t0, mode], ...] (t0 in s, rising):
+//   spin   both mittens circle hand over hand in opposite phase 1.9 hh below the crown (5.9 up), 0.5 apart, r 0.14, 16 f a turn
+//   pull   r 0.22, 12 f a turn, the torso leans 6 deg back
+//   pause  the hands stop where they are and lift 0.10 (the slack of shot 8); after 24 f the mode before it runs on (o.then names another)
+//   Radius, lean and lift ease over 6 f at every switch; the phase never jumps.
+// o: { reach 0.62 (hh the hands are in front of her spine), then: mode after a pause, dir 1 (-1 winds the other way) }
+// Returns { spin: true, mode, L, R: [x, y, z] hh figure space (x her left +, y above the floor, z forward), out: [x, y, z] (the thread's start: 0.35 in front
+//   of the hands, three strands from each hand meet there), torsoBack (deg), r, phase (rad), lift, moving }. drawJoro turns out into px: D.out. Without drawing:
+//   joroOut(st) -> [x, y] px for the same st.
+const SPIN = { spin: { r: 0.14, T: 16 * F30, back: 0, lift: 0, w: 1 }, pull: { r: 0.22, T: 12 * F30, back: 6, lift: 0, w: 1 }, pause: { r: null, T: 16 * F30, back: null, lift: 0.10, w: 0 } };
+export function joroSpin(t, mode = "spin", o = {}) {
+  const raw = Array.isArray(mode) ? mode.map(([a, m]) => [a, m]) : [[-1e3, mode]], segs = [];
+  let prev = "spin";
+  for (let i = 0; i < raw.length; i++) {   // a pause ends by itself after 24 f
+    const [a, m] = raw[i], nextAt = raw[i + 1]?.[0] ?? Infinity;
+    segs.push([a, m]);
+    if (m === "pause") { if (nextAt > a + 24 * F30 + 1e-6) segs.push([a + 24 * F30, o.then ?? prev]); } else prev = m;
+  }
+  if (segs[0][0] > t) segs.unshift([Math.min(t, segs[0][0]) - 1, segs[0][1] === "pause" ? "spin" : segs[0][1]]);
+  let phase = 0, cur = { r: SPIN.spin.r, back: 0, lift: 0 }, name = segs[0][1], moving = true;
+  for (let i = 0; i < segs.length; i++) {
+    const [a, m] = segs[i]; if (a > t) break;
+    const S = SPIN[m] ?? SPIN.spin, end = Math.min(t, segs[i + 1]?.[0] ?? Infinity), u = ease((end - a) / (6 * F30)), tgt = { r: S.r ?? cur.r, back: S.back ?? cur.back, lift: S.lift };
+    if (S.w) phase += (TAU * (end - Math.max(a, -100))) / S.T * (o.dir ?? 1);
+    cur = { r: lerp(cur.r, tgt.r, u), back: lerp(cur.back, tgt.back, u), lift: lerp(cur.lift, tgt.lift, u) }; name = m; moving = !!S.w;
+  }
+  const cy = 5.9 + cur.lift, z0 = o.reach ?? 0.62, hand = (sd, ph) => [sd * (0.25 - 0.35 * cur.r * Math.cos(ph)), cy + cur.r * Math.sin(ph), z0 + cur.r * Math.cos(ph)];
+  return { spin: true, mode: name, L: hand(1, phase), R: hand(-1, phase + Math.PI), out: [0, cy - 0.03, z0 + 0.35], torsoBack: cur.back, r: cur.r, phase, lift: cur.lift, moving };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- pose
+const HANG = (sd) => ({ at: [sd * 0.82, 3.52, 0.25], elbow: [sd * 3, 4.9, -0.5], pose: "open" });
+const PALM = (sd) => ({ at: [sd * 0.80, 5.25, 0.65], elbow: [sd * 3, 5.0, -1], pose: "open" });
+const STRAP_UP = (sd) => ({ at: [sd * 1.05, 6.55, 0.4], elbow: [sd * 0.9, 3.5, 0.0], pose: "pinch" });
+const STRAP_LOW = (sd) => ({ at: [sd * 0.78, 4.25, 0.45], elbow: [sd * 1.2, 4.9, -0.4], pose: "pinch" });
+const mixHand = (a, b, u) => ({ at: a.at.map((v, i) => lerp(v, b.at[i], u)), elbow: a.elbow.map((v, i) => lerp(v, b.elbow[i], u)), pose: u > 0.5 ? b.pose : a.pose });
+function handsOf(st) {
+  const h = st.hands ?? "rest", sdOf = (S) => (S === "L" ? 1 : -1);
+  if (h && typeof h === "object" && h.spin) { const one = (S) => ({ at: h[S], elbow: [sdOf(S) * 1.25, 4.9, -0.25], pose: "open" }); return { hands: { L: one("L"), R: one("R") }, back: h.torsoBack ?? 0, mode: "spin", spin: h }; }
+  if (h === "palms") return { hands: { L: PALM(1), R: PALM(-1) }, back: 0, mode: "palms" };
+  if (h === "strap") { const S = st.strapHand ?? "R", O = S === "L" ? "R" : "L", u = clamp(st.lift ?? 1); return { hands: { [S]: mixHand(STRAP_LOW(sdOf(S)), STRAP_UP(sdOf(S)), ease(u)), [O]: HANG(sdOf(O)) }, back: 0, mode: "strap", strapHand: S }; }
+  if (h && typeof h === "object") return { hands: { L: h.L ?? HANG(1), R: h.R ?? HANG(-1) }, back: 0, mode: "custom" };
+  return { hands: { L: HANG(1), R: HANG(-1) }, back: 0, mode: "rest" };
+}
+function poseOf(person, st, H) {
+  if (st.pose) return { ...st.pose, head: { ...(st.pose.head ?? {}), ...(st.tilt != null ? { tilt: st.tilt } : {}), ...(st.nod != null ? { nod: st.nod } : {}) } };
+  const P = person.fig.P, back = (st.lean ?? 0) + H.back;
+  return { root: [0, P.hip - 0.06, -0.012 * back], yaw: 0, twist: 0, pitch: -back, bend: 0, side: 0, roll: 0, head: { yaw: st.headYaw ?? 0, tilt: st.tilt ?? 0, nod: st.nod ?? 0 },
+    feet: { L: { ball: [0.19, 0, 0.45], pitch: 0, planted: true, yaw: 0 }, R: { ball: [-0.19, 0, 0.45], pitch: 0, planted: true, yaw: 0 } }, hands: H.hands, breath: 0, blink: 0, expr: "calm", talk: 0 };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- draw
+const KROWS = [[6.60, 0.14, 0.14], [6.53, 0.36, 0.22], [6.38, 0.58, 0.27], [6.05, 0.50, 0.30], [5.45, 0.47, 0.30], [4.05, 0.52, 0.36], [2.2, 0.56, 0.42], [0.9, 0.61, 0.48], [0.0, 0.735, 0.58]];
+const SKIRT_BANDS = [[0, 0.9], [1.9, 2.5], [3.3, 3.7]], SLEEVE_BANDS = [[0, 0.45], [0.8, 1.1]];
+const TIP_H = [2.1, 2.34, 2.16, 2.42, 2.38, 2.14, 2.3, 2.1], LOCK_D = [0.9, 0.2, 0.6, 0.0, 0.35, 0.75, 0.1, 1.0];
+function drawOnce(st, c, sil, o) {
+  const person = st.person ?? JORO, P = person.fig.P, k = st.k ?? 100, yaw = st.yaw ?? 0, t = st.t ?? 0, x0 = st.x ?? 0, rising = st.rise != null;
+  const floorY = rising ? (st.y ?? 0) + (P.H - st.rise) * k : (st.y ?? 0), at = { x: x0, y: floorY, k, yaw }, H = handsOf(st), pose = poseOf(person, st, H);
+  const R = o.silent ? quiet(() => person.fig.solve(pose, at)) : person.fig.solve(pose, at);
+  const Y = (R.Y ?? yaw) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), as = Math.abs(sY), ac = Math.abs(cY), isBack = cY < -0.5, lit = st.lit ?? 1, threat = clamp(st.threat ?? 0);
+  const proj = (q) => [x0 + (q[0] * cY + q[2] * sY) * k, floorY - q[1] * k], ink = inkOf(k), thin = Math.max(1, 0.012 * k);
+  const pelvis = P2(R.torso.pelvis), neck = P2(R.torso.neck), Lt = P.neck - P.hip, la = Math.atan2(neck[0] - pelvis[0], pelvis[1] - neck[1]), perp = [Math.cos(la), Math.sin(la)];
+  const hemSway = 0.04 * Math.sin((TAU * t) / 4.1) + (st.hem ?? 0);
+  const T = (h, off) => h >= P.hip ? [pelvis[0] + (neck[0] - pelvis[0]) * (h - P.hip) / Lt + perp[0] * off * k, pelvis[1] + (neck[1] - pelvis[1]) * (h - P.hip) / Lt + perp[1] * off * k]
+    : [pelvis[0] + (off + hemSway * (1 - h / P.hip) ** 2) * k, floorY - h * k];
+  const wid = (W, D) => Math.hypot(W * cY, D * sY), cOff = (D) => (cY > -0.2 ? sY * D : 0);
+  const dots = k >= 30 && !sil, webs = k >= 45 && !sil, shadeSide = lit >= 0 ? 1 : -1;
+  const defs = [];
+  let dotId = null;
+  if (dots) { dotId = uid("jd"); const g = 0.16 * k, r = Math.max(0.7, 0.018 * k); defs.push(`<pattern id="${dotId}" x="${n(x0)}" y="${n(floorY)}" width="${n(g)}" height="${n(2 * g)}" patternUnits="userSpaceOnUse"><circle cx="${n(g / 2)}" cy="${n(g / 2)}" r="${n(r)}" fill="${c.navy}"/><circle cx="0" cy="${n(1.5 * g)}" r="${n(r)}" fill="${c.navy}"/><circle cx="${n(g)}" cy="${n(1.5 * g)}" r="${n(r)}" fill="${c.navy}"/></pattern>`); }
+  // ---- kimono: one silhouette, pattern clipped inside
+  const rowsR = KROWS.map(([h, W, D]) => T(h, wid(W, D))), rowsL = KROWS.map(([h, W, D]) => T(h, -wid(W, D))).reverse();
+  const hemW = wid(0.735, 0.58), hemPts = [T(-0.045, hemW * 0.55), T(-0.06, 0), T(-0.045, -hemW * 0.55)];
+  const kPts = rowsR.concat(hemPts, rowsL), kD = smoothD(kPts, true, 0.22), kid = uid("jk");
+  const xs = kPts.map((q) => q[0]), bx0 = Math.min(...xs), bx1 = Math.max(...xs), shadeX = shadeSide > 0 ? bx1 - (bx1 - bx0) * 0.28 : bx0, shadeW = (bx1 - bx0) * 0.28;
+  const topY = T(6.7, 0)[1] - 0.2 * k, shadeRect = (fill) => (lit === 0 || sil ? "" : `<rect x="${n(shadeX)}" y="${n(topY)}" width="${n(shadeW)}" height="${n(floorY - topY + 0.2 * k)}" fill="${fill}"/>`);
+  let kim = `<clipPath id="${kid}"><path d="${kD}"/></clipPath>` + fillD(kD, c.gold, k, { out: c.out }) + `<g clip-path="url(#${kid})">` + shadeRect(c.goldS) + (dots ? `<rect x="${n(bx0 - 2)}" y="${n(topY)}" width="${n(bx1 - bx0 + 4)}" height="${n(floorY - topY + 0.2 * k)}" fill="url(#${dotId})"/>` : "");
+  const cxB = cOff(0.45);
+  for (const [h0, h1] of SKIRT_BANDS) {
+    const sag = 0.12, wB = 1.05, top = `M${pp(T(h1, -wB))} Q${pp(T(h1 - 2 * sag, cxB))} ${pp(T(h1, wB))}`, bot = `L${pp(T(h0 - (h0 <= 0 ? 0.3 : 0), wB))} Q${pp(T(h0 - 2 * sag - (h0 <= 0 ? 0.3 : 0), cxB))} ${pp(T(h0 - (h0 <= 0 ? 0.3 : 0), -wB))} Z`;
+    const bid = uid("jb");
+    kim += `<clipPath id="${bid}"><path d="${top} ${bot}"/></clipPath><path d="${top} ${bot}" fill="${c.navy}"/><g clip-path="url(#${bid})">` + shadeRect(c.navyS);
+    if (webs) {   // web lines: a fan + two scalloped rings
+      const hh = h1 - h0, fan = [], NF = 7;
+      for (let i = -NF; i <= NF; i++) { const a = T(h1 + 0.05, cxB + i * 0.105), b = T(h0 - 0.3, cxB + i * 0.17); fan.push([a, b]); kim += stroke(`M${pp(a)} L${pp(b)}`, c.web, thin, { op: 0.9 }); }
+      for (const fr of hh > 0.5 ? [0.38, 0.72] : [0.5]) {
+        let d = "";
+        for (let i = 0; i < fan.length - 1; i++) { const sagAt = (j) => { const u = (j - NF) / NF; return 2 * sag * (1 - u * u) * 0.5 * k; }, p = lerpP(fan[i][0], fan[i][1], fr * hh / (hh + 0.35) + 0.04), q = lerpP(fan[i + 1][0], fan[i + 1][1], fr * hh / (hh + 0.35) + 0.04);
+          const p2 = [p[0], p[1] + sagAt(i)], q2 = [q[0], q[1] + sagAt(i + 1)]; d += `${i ? "" : `M${pp(p2)}`} Q${n((p2[0] + q2[0]) / 2)},${n((p2[1] + q2[1]) / 2 + 0.07 * k)} ${pp(q2)}`; }
+        kim += stroke(d, c.web, thin, { op: 0.9 });
+      }
+    }
+    kim += `</g>` + stroke(top, c.web, Math.max(1, 0.02 * k)) + (h0 > 0 ? stroke(`M${pp(T(h0, wB))} Q${pp(T(h0 - 2 * sag, cxB))} ${pp(T(h0, -wB))}`, c.web, Math.max(1, 0.02 * k)) : "");
+  }
+  // the front panel's edge (left over right: the line runs down her right leg, the viewer's left)
+  if (!sil && cY > 0.1 && k >= 40) kim += stroke(`M${pp(T(5.45, cOff(0.3) - 0.10 * ac))} Q${pp(T(2.6, cOff(0.42) - 0.16 * ac))} ${pp(T(-0.05, cOff(0.5) - 0.2 * ac))}`, c.goldS, Math.max(1, 0.016 * k));
+  kim += `</g>`;
+  // ---- neck, collar wedges (a "y" from the viewer), obi
+  const F0 = R.head, hx = F0.x, hy = F0.y, tl = (F0.tilt ?? 0) * D2R, skullBase = [hx + rot2([0, 0.3 * k], tl)[0], hy + rot2([0, 0.3 * k], tl)[1]], nw = (P.neckW ?? 0.2) * k;
+  const nkB = T(6.5, cOff(0.05));
+  let chest = `<path d="${smoothD(tubeOutline([nkB, skullBase], [nw * 1.1, nw]), true, 0.2)}" fill="${c.skinS}" stroke="${c.out}" stroke-width="${n(ink)}"/>`;
+  if (!isBack) {
+    const cc = cOff(0.24), wS = Math.max(ac, 0.3), cl = `<g clip-path="url(#${kid})">`;
+    const wedge = (hw, hTop, hV, dx, fill) => { const d = `M${pp(T(hTop, cc - hw * wS))} L${pp(T(hV, cc + dx * wS))} L${pp(T(hTop, cc + hw * wS))} L${pp(T(hTop + 0.12, cc + hw * wS))} L${pp(T(hTop + 0.12, cc - hw * wS))} Z`; return `<path d="${d}" fill="${fill}" stroke="${c.out}" stroke-width="${n(thin * 1.2)}" stroke-linejoin="round"/>`; };
+    chest += cl + wedge(0.36, 6.60, 6.03, -0.05, c.goldS) + wedge(0.26, 6.62, 6.20, -0.03, c.collar) + wedge(0.16, 6.64, 6.36, 0, c.skin) +
+      (sil ? "" : stroke(`M${pp(T(6.36, cc))} L${pp(T(6.27, cc - 0.07 * wS))}`, c.collarS, thin * 1.2) + stroke(`M${pp(T(6.20, cc - 0.03 * wS))} L${pp(T(6.03, cc - 0.14 * wS))}`, c.out, thin * 1.2)) + `</g>`;
+    chest += `<path d="${smoothD(tubeOutline([T(6.56, cOff(0.05)), skullBase], [nw * 1.0, nw]), true, 0.2)}" fill="${c.skinS}"/>`;   // the neck over the collar's top edge
+  }
+  const ow = wid(0.50, 0.30) + 0.025, ow2 = wid(0.47, 0.30) + 0.025, obiPts = [T(6.07, -ow), T(6.07, ow), T(5.43, ow2), T(5.43, -ow2)], obiD = pathD(obiPts), oid = uid("jo");
+  let obi = `<clipPath id="${oid}"><path d="${obiD}"/></clipPath>` + fillD(obiD, c.obi, k, { out: c.out }) + `<g clip-path="url(#${oid})">` + (lit === 0 || sil ? "" : `<rect x="${n(shadeX)}" y="${n(obiPts[0][1] - 0.2 * k)}" width="${n(shadeW)}" height="${n(1.1 * k)}" fill="${c.obiS}"/>`) + `</g>`;
+  if (!sil) { obi += stroke(`M${pp(T(5.75, -ow))} L${pp(T(5.75, ow))}`, c.gold, Math.max(1.2, 0.05 * k), { cap: "butt" }); if (cY > 0.1) { const kn = T(5.75, cOff(0.3)); obi += `<circle cx="${n(kn[0])}" cy="${n(kn[1])}" r="${n(0.07 * k)}" fill="${c.gold}" stroke="${c.out}" stroke-width="${n(thin * 1.2)}"/>`; } }
+  // ---- arms: stock joints; own sleeve (tube + hanging bag), stock mitten shape in her skin
+  const hands = {}, front = as < 0.3, armPart = (S) => R.parts.find((q) => q.name === "arm" + S);
+  const isFar = (S) => (front ? false : R.far(armPart(S)));
+  const armSvg = (S) => {
+    const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k, hp = pose.hands?.[S]?.pose ?? "open", grip = hp === "grip" || hp === "hold" || hp === "pinch";
+    const ts = (S === "L" ? 1 : -1) * (cY >= 0 ? 1 : -1), m = mitten(el, wr, P.hand * k, grip ? "grip" : hp, ts), ang = Math.atan2(wr[1] - el[1], wr[0] - el[0]), Lh = P.hand * k * (grip ? 0.74 : 0.88);
+    hands[S] = { wrist: wr, ang, k, pose: hp, grip: [wr[0] + Math.cos(ang) * 0.5 * Lh, wr[1] + Math.sin(ang) * 0.5 * Lh], tip: [wr[0] + Math.cos(ang) * Lh, wr[1] + Math.sin(ang) * Lh], lobes: [m.tip, m.pts[6], m.pts[2]] };
+    const hw = Math.max(1.5, 0.02 * k), handD = smoothD(m.pts, true, 0.35), fore = smoothD(tubeOutline([lerp2(el, wr, 0.55), wr], [aw * 0.8, aw * 0.62]), true, 0.2);
+    let s = `<path d="${handD}" fill="none" stroke="${c.out}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/><path d="${fore}" fill="${c.skin}" stroke="${c.out}" stroke-width="${n(hw)}"/><path d="${handD}" fill="${c.skin}"/>` + (sil ? "" : stroke(pathD(m.crease, false), c.skinS, Math.max(1, 0.018 * k)));
+    // sleeve: a wide tube shoulder -> cuff, and the bag hanging 2.6 hh from the last 0.5 hh of the forearm
+    const fl = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / fl, (wr[1] - el[1]) / fl], cuff = lerp2(el, wr, 0.86);
+    const sw = ((st.swing?.[S] ?? 0) + 1.6 * Math.sin((TAU * (t - (S === "L" ? 0 : 0.7))) / 3.6)) * D2R, g = [-Math.sin(sw), Math.cos(sw)], hz = [g[1], -g[0]];
+    // the sleeve is CLOTH, not a tube: the hull of shoulder, elbow and cuff, so a bent arm shows one hanging wing and never a zigzag
+    const ring = (q, r, m = 8) => Array.from({ length: m }, (_, i) => [q[0] + r * Math.cos((TAU * i) / m), q[1] + r * Math.sin((TAU * i) / m)]), cpv = [-u[1], u[0]];
+    const tube = smoothD(hull(ring(sh, 0.17 * k).concat(ring(el, 0.19 * k), [[cuff[0] + cpv[0] * 0.21 * k, cuff[1] + cpv[1] * 0.21 * k], [cuff[0] - cpv[0] * 0.21 * k, cuff[1] - cpv[1] * 0.21 * k]])), true, 0.25);
+    const A = [cuff[0] + u[0] * 0.03 * k, cuff[1] + u[1] * 0.03 * k], along = Math.min(0.5 * k, fl * 0.8);
+    let Bq = [A[0] - u[0] * along, A[1] - u[1] * along];
+    // a hanging forearm (within 35 deg of plumb): the bag lies toward her body (front views) or her back (side views); else it falls under the forearm
+    const wperp = (Bq[0] - A[0]) * hz[0] + (Bq[1] - A[1]) * hz[1], hanging = u[0] * g[0] + u[1] * g[1] > 0.82, offX = (A[0] - pelvis[0]) / k;
+    const outS = hanging ? (Math.abs(offX) > 0.3 ? -sgn(offX) : as > 0.3 ? -sgn(sY) : (S === "L" ? -1 : 1) * sgn(cY || 1)) : sgn(wperp || 1);
+    if (hanging || Math.abs(wperp) < 0.5 * k) { const add = outS * 0.5 * k - wperp; Bq = [Bq[0] + hz[0] * add, Bq[1] + hz[1] * add]; }
+    // the top corners sit a sleeve half-width under the arm's axis, on the side the cloth falls to
+    const drop = 2.6 * k, dB = drop - ((Bq[0] - A[0]) * g[0] + (Bq[1] - A[1]) * g[1]), A2 = [A[0] + g[0] * drop, A[1] + g[1] * drop], B2 = [Bq[0] + g[0] * dB, Bq[1] + g[1] * dB];
+    const e2 = [(B2[0] - A2[0]), (B2[1] - A2[1])], bagPts = [Bq, A, lerpP(A, A2, 0.5), [A2[0] - g[0] * 0.16 * k, A2[1] - g[1] * 0.16 * k], [A2[0] + e2[0] * 0.14, A2[1] + e2[1] * 0.14], [A2[0] + e2[0] * 0.5, A2[1] + e2[1] * 0.5 + 0.03 * k], [B2[0] - e2[0] * 0.1, B2[1] - e2[1] * 0.1], [B2[0] - g[0] * 0.12 * k, B2[1] - g[1] * 0.12 * k], lerpP(Bq, B2, 0.5)];
+    const bagD = smoothD(bagPts, true, 0.25), gid = uid("js");
+    const ul = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, uu = [(el[0] - sh[0]) / ul, (el[1] - sh[1]) / ul], vv = [-uu[1], uu[0]], Lc = 20 * k, p0 = [sh[0] - uu[0] * 0.04 * k, sh[1] - uu[1] * 0.04 * k], tid = uid("jt");
+    const tg = `<clipPath id="${tid}"><path d="${pathD([[p0[0] + vv[0] * Lc, p0[1] + vv[1] * Lc], [p0[0] - vv[0] * Lc, p0[1] - vv[1] * Lc], [p0[0] - vv[0] * Lc + uu[0] * Lc, p0[1] - vv[1] * Lc + uu[1] * Lc], [p0[0] + vv[0] * Lc + uu[0] * Lc, p0[1] + vv[1] * Lc + uu[1] * Lc]])}"/></clipPath>`;
+    s += tg + `<path d="${bagD}" fill="none" stroke="${c.out}" stroke-width="${n(2 * ink)}" stroke-linejoin="round"/><path d="${tube}" fill="none" stroke="${c.out}" stroke-width="${n(2 * ink)}" stroke-linejoin="round" clip-path="url(#${tid})"/><path d="${bagD}" fill="${c.gold}"/>`;
+    if (!sil) {
+      s += `<clipPath id="${gid}"><path d="${bagD}"/></clipPath><g clip-path="url(#${gid})">` + (dots ? `<path d="${bagD}" fill="url(#${dotId})"/>` : "");
+      const big = 3 * k, ln = (d) => { const m0 = [A2[0] - g[0] * d * k, A2[1] - g[1] * d * k]; return [[m0[0] - hz[0] * big, m0[1] - hz[1] * big], [m0[0] + hz[0] * big, m0[1] + hz[1] * big]]; };
+      for (const [d0, d1] of SLEEVE_BANDS) {
+        const a = ln(d1), b = ln(d0 - (d0 <= 0 ? 0.3 : 0));
+        s += `<path d="${pathD([a[0], a[1], b[1], b[0]])}" fill="${c.navy}"/>` + stroke(pathD(a, false), c.web, Math.max(1, 0.02 * k)) + (d0 > 0 ? stroke(pathD(ln(d0), false), c.web, Math.max(1, 0.02 * k)) : "");
+        if (webs) { const mid = lerpP(A2, B2, 0.5), c0 = [mid[0] - g[0] * (d1 + 0.5) * k, mid[1] - g[1] * (d1 + 0.5) * k]; for (const dx of [-0.42, -0.2, 0, 0.2, 0.42]) { const far = [mid[0] + hz[0] * dx * 1.6 * k - g[0] * (d0 - 0.4) * k, mid[1] + hz[1] * dx * 1.6 * k - g[1] * (d0 - 0.4) * k]; s += stroke(`M${pp(c0)} L${pp(far)}`, c.web, thin, { op: 0.9 }); }
+          const mm = (d1 + Math.max(0, d0)) / 2, q0 = ln(mm); s += stroke(`M${pp(lerpP(q0[0], q0[1], 0.4))} Q${pp([mid[0] - g[0] * (mm - 0.1) * k, mid[1] - g[1] * (mm - 0.1) * k])} ${pp(lerpP(q0[0], q0[1], 0.6))}`, c.web, thin, { op: 0.9 }); }
+      }
+      s += `</g>`;
+    }
+    s += `<g clip-path="url(#${tid})"><path d="${tube}" fill="${c.gold}"/>${dots ? `<path d="${tube}" fill="url(#${dotId})"/>` : ""}</g>`;
+    if (!sil && k >= 40) { const cp = [-u[1], u[0]], q = 0.21 * k; s += stroke(`M${n(cuff[0] + cp[0] * q)},${n(cuff[1] + cp[1] * q)} L${n(cuff[0] - cp[0] * q)},${n(cuff[1] - cp[1] * q)}`, c.goldS, Math.max(1.2, 0.03 * k), { cap: "butt" }); }
+    return s;
+  };
+  // ---- hair: eight back locks (the mass), front locks come with the head
+  const headS = [hx, hy], restHeadX = x0, dxHead = (hx - restHeadX) / k, lag = st.lag ?? [0, 0], swayA = (st.sway ?? 0.10) * (1 + 1.2 * threat), wSc = lerp(1, 0.78, as);
+  let mass = "", massSheen = "";
+  const tips = [];
+  for (let i = 0; i < 8; i++) {
+    const u = (i - 3.5) / 3.5, d = 0.22 * LOCK_D[i], sw = swayA * Math.sin((TAU * (t - 0.4 * i)) / 3.2), w = [0, 0.03, 0.10, 0.4, 0.75, 1];
+    const pr = (lat, dep, h) => [x0 + (lat * cY + dep * sY) * k, floorY - h * k];
+    const root = [headS[0] + (u * 0.34 * cY - 0.16 * sY) * k, headS[1] - 0.10 * k], sp = threat * 0.25;
+    const axis = [root, pr(u * 0.60, -0.24 - 0.5 * d, 6.86), pr(u * 0.95, -0.30 - d, 6.35), pr(u * 1.10, -0.34 - d, 4.3), pr(u * (1.17 + 0.4 * sp), -0.36 - d, 3.0), pr(u * (1.20 + sp), -0.36 - d, TIP_H[i] + 0.5 * sp * Math.abs(u))]
+      .map((q, j) => (j === 0 ? q : [q[0] + (dxHead * (1 - w[j]) * 0.7 + sw * w[j] * w[j] + lag[0] * w[j]) * k, q[1] + lag[1] * w[j] * k]));
+    const ws = [0.24, 0.30, 0.34, 0.36, 0.33, 0].map((v) => v * wSc * k), dd = lockD(axis, ws);
+    mass += `<path d="${dd}" fill="${c.hair}" stroke="${c.hair}" stroke-width="${n(ink)}" stroke-linejoin="round"/>`; tips.push(axis[5]);
+    if (!sil && k >= 40) massSheen += stroke(smoothD([lerpP(axis[2], axis[3], 0.15), axis[3], axis[4], lerpP(axis[4], axis[5], 0.5)], false, 0.4), c.sheen, thin);
+  }
+  mass += massSheen;
+  // ---- head
+  const face = st.face ?? "sweet", hd = headParts(hx, hy, k, face, { yaw: F0.yaw ?? yaw, rot: F0.tilt ?? 0, nod: F0.nod ?? 0, held: st.held, talk: st.talk, blink: st.blink, look: st.look, t, sway: swayA, lag, sil, col: c,
+    owner: o.silent ? null : person.owner, neck: { top: skullBase, base: nkB } });
+  // ---- layers
+  const farS = ["L", "R"].filter(isFar), nearS = ["L", "R"].filter((S) => !isFar(S)).sort((a, b) => (armPart(a)?.depth ?? 0) - (armPart(b)?.depth ?? 0));
+  let body = farS.map(armSvg).join("") + kim + obi + chest + hd.locks + hd.skin + hd.cap, frontSvg = nearS.map(armSvg).join(""), backSvg = mass;
+  if (isBack) { backSvg = ""; frontSvg += mass; }
+  // spin: the thread's start and three strands from each hand (k 60+)
+  let outPx = null;
+  if (H.spin) { outPx = proj(H.spin.out); if (k >= 60 && !sil) for (const S of ["L", "R"]) for (const q of hands[S].lobes) frontSvg += stroke(`M${pp(q)} L${pp(outPx)}`, c.thread ?? "#e9eef6", Math.max(1, 0.008 * k), { op: 0.95 }); }
+  const out = { back: (defs.length ? `<defs>${defs.join("")}</defs>` : "") + backSvg, body, front: frontSvg, head: headS, crown: hd.crown, chin: hd.chin, mouth: hd.mouth, eyes: hd.eyes, hands, out: outPx, palms: null, strap: null,
+    hem: [T(0, -hemW)[0], T(0, hemW)[0], floorY], waterY: rising ? st.y : null, pose, at, tips, R };
+  if (H.mode === "palms") { const L = hands.L.grip, Rr = hands.R.grip, up = 0.07 * k; out.palms = { L: [L[0], L[1] - up], R: [Rr[0], Rr[1] - up], mid: [(L[0] + Rr[0]) / 2, (L[1] + Rr[1]) / 2 - up], ang: Math.atan2(L[1] - Rr[1], L[0] - Rr[0]) / D2R }; }
+  if (H.mode === "strap") { const h = hands[H.strapHand]; out.strap = { at: h.tip, hand: H.strapHand, side: sgn(hx - h.tip[0]) || 1 }; }
+  const bxs = kPts.concat(tips, [hd.crown], ["L", "R"].map((S) => hands[S].tip)); out.box = [Math.min(...bxs.map((q) => q[0])) - 0.6 * k, Math.min(...bxs.map((q) => q[1])) - 0.1 * k, Math.max(...bxs.map((q) => q[0])) + 0.6 * k, floorY + 0.1 * k];
+  return out;
+}
+const pp = (q) => `${n(q[0])},${n(q[1])}`;
+
+export function drawJoro(st = {}, o = {}) {
+  const dim = clamp(st.dim ?? 0), cBase = { ...COL, ...(st.col ?? {}) }, dimCol = st.dimCol ?? cBase.dim, cSil = Object.fromEntries(Object.keys(cBase).map((key) => [key, dimCol]));
+  let D;
+  if (dim >= 0.999) D = drawOnce(st, cSil, dimCol, o);
+  else { D = drawOnce(st, cBase, null, o); if (dim > 0.001) { const S = drawOnce(st, cSil, dimCol, { ...o, silent: true }); for (const key of ["back", "body", "front"]) if (S[key]) D[key] += `<g opacity="${n(dim * 100) / 100}">${S[key]}</g>`; } }
+  // the water line (rise / sink) or the caller's clip
+  const clipD = typeof st.clip === "string" ? st.clip : st.rise != null && st.clip !== false ? `M-20000,-20000 H40000 V${n(st.y)} H-20000 Z` : null;
+  if (clipD) { const id = uid("jw"); D.back = `<clipPath id="${id}"><path d="${clipD}"/></clipPath><g clip-path="url(#${id})">${D.back}</g>`; for (const key of ["body", "front"]) D[key] = `<g clip-path="url(#${id})">${D[key]}</g>`; }
+  D.svg = D.back + D.body + D.front;
+  delete D.R;
+  return D;
+}
+// the thread's start in px for a spin st, without drawing (same numbers as drawJoro(st).out)
+export function joroOut(st = {}) { return quiet(() => drawOnce(st, COL, COL.dim, { silent: true }).out); }
+
+// ---------------------------------------------------------------------------------------------------------------- rise, sink (shots 14, 17)
+// joroRise(t, o) -> { st, rise, bulge, done, dur }. t = s from the moment her crown breaks the water (t < 0: only the bulge). She comes up `o.up` (3.9) hh behind the
+//   water line in 26 f, ease out, the axe on both palms. Spread st into drawJoro with y = the WATER LINE: drawJoro({ x, y: waterY, k, yaw, t, face, ...r.st }).
+//   bulge 0..1 = the swell for the falls helper's water line at her x: 0 -> 1 over the 8 f BEFORE t = 0, back to 0 by f 10 as the water runs off round her.
+//   st = { rise (hh of her above the line), hands "palms", lag, swing, sway, dry: true }: she is DRY (no wet edge, no drops, no dark cloth); the hair hangs straight
+//   through the line and is cut by it, it never spreads on the water. o: { up 3.9, frames 26, hands "palms" }
+// joroSink(t, o) -> the same shape. From `o.from` (3.9) hh she goes down in 20 f (ease in), the black crown of her hair last, no splash: rise ends at -0.25.
+//   The hair lifts a little as she drops (the tips trail up to 12 f). o: { from 3.9, frames 20, hands (kept as given, default "rest") }. bulge is 0 (no swell, no splash).
+export function joroRise(t, o = {}) {
+  const up = o.up ?? 3.9, dur = (o.frames ?? 26) * F30, R = (tt) => up * easeOut(tt / dur), rise = t <= 0 ? 0 : R(t), v12 = R(Math.max(0, t)) - R(Math.max(0, t - 12 * F30)), v6 = R(Math.max(0, t)) - R(Math.max(0, t - 6 * F30));
+  const f = t / F30, bulge = f < -8 ? 0 : f < 0 ? ease((f + 8) / 8) : 1 - ease(f / 10), settle = t > dur ? Math.exp(-(t - dur) / 0.35) : 1;
+  return { st: { rise: t <= 0 ? -0.3 : rise, hands: o.hands ?? "palms", lag: [0, clamp(v12 * 0.12, 0, 0.3)], sway: 0.10 + 0.08 * clamp(v12) * settle, swing: { L: 5 * clamp(v6) * Math.sin(t * 9), R: -5 * clamp(v6) * Math.sin(t * 9 + 1) }, dry: true }, rise, bulge, done: t >= dur, dur };
+}
+export function joroSink(t, o = {}) {
+  const from = o.from ?? 3.9, dur = (o.frames ?? 20) * F30, R = (tt) => { const u = clamp(tt / dur); return from - (from + 0.25) * u * u; }, rise = R(Math.max(0, t)), v12 = R(Math.max(0, t - 12 * F30)) - rise, v6 = R(Math.max(0, t - 6 * F30)) - rise;
+  return { st: { rise, ...(o.hands ? { hands: o.hands } : {}), lag: [0, -clamp(v12 * 0.3, 0, 0.9)], sway: 0.10, swing: { L: 6 * clamp(v6), R: -6 * clamp(v6) }, dry: true }, rise, bulge: 0, done: t >= dur, dur };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- the pale hand (shot 12)
+// joroHand(t, o) -> { svg, grip: [x, y] px, closed 0..1, up (hh the wrist is above the water), done, dur }. A pale mitten on 0.6 hh of sleeve end comes up out of the
+//   water beside the floating sandal (8 f), closes on it (4 f), and goes down with it in 20 f. Everything under the water line is clipped away.
+//   o.at   [x, y] px: the point it closes on (the floating sandal's middle, on the water line)        o.k  px per hh (her scale)
+//   o.waterY  px (default o.at[1])      o.dir  1 | -1: the screen side the hand comes up on (default 1 = right of the sandal, leaning left over it)
+//   o.rise 8, o.close 4, o.down 20 (frames)      o.owner "joro" (logs the hand as "<owner>.hand")      o.clip false = no water clip      o.col colours
+//   grip = where the sandal is: o.at until the hand has closed, then it goes down with the hand (draw the sandal at grip, under this svg, with the same water clip).
+export function joroHand(t, o = {}) {
+  const k = o.k ?? 100, at = o.at ?? [0, 0], wy = o.waterY ?? at[1], dir = o.dir ?? 1, c = { ...COL, ...(o.col ?? {}) }, fr = t / F30, fR = o.rise ?? 8, fC = o.close ?? 4, fD = o.down ?? 20, dur = (fR + fC + fD) * F30;
+  const uR = easeOut(fr / fR), closed = ease((fr - fR) / fC), uD = fr <= fR + fC ? 0 : ((fr - fR - fC) / fD) ** 2, L = JORO.fig.P.hand * k * lerp(0.88, 0.74, closed);
+  // the hand leans over the sandal: 20 deg off plumb when it comes up, 55 when closed
+  const lean = lerp(20, 55, closed) * D2R, a = -Math.PI / 2 - dir * lean, d = [Math.cos(a), Math.sin(a)], sinkY = (uD * 1.9 + (1 - uR) * 1.3) * k;
+  const grip0 = [at[0], at[1] - 0.04 * k], gripP = [grip0[0], grip0[1] + sinkY], wr = [gripP[0] - d[0] * 0.5 * L, gripP[1] - d[1] * 0.5 * L], el = [wr[0] - d[0] * k, wr[1] - d[1] * k];
+  const m = mitten(el, wr, JORO.fig.P.hand * k, closed > 0.5 ? "grip" : "open", -dir), hw = Math.max(1.5, 0.02 * k), handD = smoothD(m.pts, true, 0.35), aw = JORO.fig.P.armW * k;
+  const cpv = [-d[1], d[0]], q = (al, w) => [wr[0] - d[0] * al * k + cpv[0] * w * k, wr[1] - d[1] * al * k + cpv[1] * w * k], slv = [q(0.10, 0.2), q(0.10, -0.2), q(0.7, -0.24), q(0.7, 0.24)], sd = pathD(slv), sid = uid("jq"), wid2 = uid("jv");
+  let s = `<path d="${handD}" fill="none" stroke="${c.out}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/><path d="${smoothD(tubeOutline([q(0.35, 0), wr], [aw * 0.8, aw * 0.62]), true, 0.2)}" fill="${c.skin}" stroke="${c.out}" stroke-width="${n(hw)}"/><path d="${handD}" fill="${c.skin}"/>` + stroke(pathD(m.crease, false), c.skinS, Math.max(1, 0.018 * k));
+  s += `<clipPath id="${sid}"><path d="${sd}"/></clipPath>` + fillD(sd, c.gold, k, { out: c.out }) + `<g clip-path="url(#${sid})"><path d="${pathD([q(0.42, 0.3), q(0.42, -0.3), q(0.8, -0.3), q(0.8, 0.3)])}" fill="${c.navy}"/>` + stroke(pathD([q(0.42, 0.3), q(0.42, -0.3)], false), c.web, Math.max(1, 0.02 * k)) + `</g>` + stroke(pathD([q(0.10, 0.2), q(0.10, -0.2)], false), c.goldS, Math.max(1.2, 0.03 * k), { cap: "butt" });
+  if (o.clip !== false) s = `<clipPath id="${wid2}"><path d="M-20000,-20000 H40000 V${n(wy)} H-20000 Z"/></clipPath><g clip-path="url(#${wid2})">${s}</g>`;
+  const tip = [wr[0] + d[0] * L, wr[1] + d[1] * L], gone = wr[1] - L > wy + 2;
+  if (!o.silent && fr >= 0 && !gone) logHand({ owner: (o.owner ?? "joro") + ".hand", wrist: P2(wr), tip: P2(tip), grip: P2(gripP), pose: closed > 0.5 ? "grip" : "open", headH: k, holds: closed > 0.5 ? "sandal" : undefined, cover: "the pool: only the hand and its sleeve end are above the water line" });
+  return { svg: fr < 0 || gone ? "" : s, grip: closed < 1 ? [at[0], at[1]] : [at[0], at[1] + uD * 1.9 * k], closed, up: (wy - wr[1]) / k, done: t >= dur, dur, wrist: wr, tip };
+}
+
+// ---------------------------------------------------------------------------------------------------------------- the false girl (shots 37-39)
+// falseGirl(person, o) -> a layer for the SAME stock girl (makeStock child / preset; her face stays her own until 37):
+//   const fg = falseGirl(girl, { eyes: t >= cut37 ? 1 : 0, smile: joroSmile(t - t38), faceUp: ease01 });
+//   const p2 = fg.pose(pose);                       // her pose with the blink frozen, the mouth calm and the head turned up (faceUp)
+//   svg += drawLayered(girl, p2, at) + fg.draw(p2, at);
+// o.eyes   0 | 1 (anything > 0 is ON: the black eyes are a CUT, never a fade): each eye = HER OWN stock eye outline at the current yaw, same width and height,
+//          made level (outer corner 0.008 hh above the inner one instead of 0.03), flat #0b0a10, one glint #8fa6c8 r 0.012, her lid line kept. Never enlarged.
+// o.smile  0..1: closed mouth 1 -> 1.33 x her calm mouth width, corners up 0 -> 0.03 hh (joroSmile(t) = the 12 f grow, then frozen). No teeth.
+// o.faceUp 0..1: the head nods up to the camera, 0 -> -18 deg (shot 39); eyes and smile ride with it.
+// With eyes or smile on she never blinks and her expression is held calm (pose() does it). draw() returns "" while both are 0 and in back views.
+// fg.pts(pose, at) -> { eyes: [{ c: [x, y], w }], mouth: [x, y] } px (for a light or a close-up crop). Head logs are the stock girl's own.
+export const joroSmile = (t) => ease(t / (12 * F30));
+export function falseGirl(person, o = {}) {
+  const eyes = (o.eyes ?? 0) > 0, smile = clamp(o.smile ?? 0), faceUp = clamp(o.faceUp ?? 0), on = eyes || smile > 0;
+  const pose = (p = {}) => ({ ...p, ...(on ? { blink: 0, talk: 0, expr: { state: "calm", blink: 0, talk: 0, look: typeof p.expr === "object" && p.expr ? p.expr.look ?? 0 : 0 } } : {}), head: { ...(p.head ?? {}), nod: lerp(p.head?.nod ?? 0, -18, faceUp) } });
+  const geo = (p, at) => {
+    const def = person.def, k = at.k ?? 100, at2 = { ...at, k }, p2 = def.pose ? def.pose(p, at2) : p, R = quiet(() => person.fig.solve(p2, at2)), F = headFrame(R, k, def.heads[person.id.head]), sp = def.faceSpec(person.id);
+    return { F, sp, k, fb: faceSvg(F, sp, { brow: "#000", mouth: "#000" }, exprOf(p2)), c: person.colours };
+  };
+  const draw = (p, at) => {
+    if (!on) return "";
+    const { F, sp, k, fb, c } = geo(p, at); if (F.back) return "";
+    const as = F.as, lw = Math.max(1.5, 0.04 * k), skin = c.skin, hid = uid("fg");
+    let s = `<clipPath id="${hid}"><path d="${smoothD(toScreen(F, headLocal(F)), true, 0.35)}"/></clipPath><g clip-path="url(#${hid})">`;
+    if (eyes) for (const e of fb.eyes) {
+      // the stock almond (eyeSvg, open 1): same box; only the outer corner comes down to level
+      const W = e.w * k, Hh = sp.eye[1] * k, a = W / 2, dir = e.side, cx = e.c[0], cy = e.c[1], Wr = sp.eye[0] * (1 - 0.15 * as) * k;
+      const inner = [cx - dir * a, cy], outer0 = [cx + dir * a, cy - 0.03 * k], outer = [cx + dir * a, cy - 0.008 * k], bot = cy + 0.9 * Hh;
+      const lid = (yL) => 2 * (yL - lw / 2) - (inner[1] + outer0[1]) / 2, yB0 = cy + 0.45 * Hh - 0.0075 * k, V0 = Math.max(0.3 * Hh, Hh - lw / 2), ry0 = clamp(0.60 * V0, 0.19 * Wr, 0.30 * Wr), Vc = Math.min(V0, 1.70 * ry0), tq = lid(yB0 - Vc);
+      const d0 = `M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer0)} Q${n(cx)},${n(bot)} ${pp(inner)} Z`, d1 = `M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer)} Q${n(cx)},${n(bot)} ${pp(inner)} Z`;
+      s += `<path d="${d0}" fill="${skin}" stroke="${skin}" stroke-width="${n(2.6 * lw)}" stroke-linejoin="round"/><path d="M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer0)} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${skin}" stroke-width="${n(2.2 * lw)}" stroke-linecap="round"/>` +
+        `<path d="${d1}" fill="${COL.black}"/><circle cx="${n(cx + 0.03 * k)}" cy="${n((tq + 2 * cy) / 3 + 0.01 * k)}" r="${n(Math.max(0.9, 0.012 * k))}" fill="${COL.glint}"/>` +
+        `<path d="M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer)}" fill="none" stroke="${INK_STOCK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
+    }
+    if (smile > 0) {
+      const mc = fb.mouth, mw0 = 0.08 * (1 - 0.35 * as) * k, mw = mw0 * lerp(1, 1.33, smile), up = 0.03 * k * smile, mwS = Math.max(1.5, (sp.mouthW ?? 0.022) * k);
+      s += `<ellipse cx="${n(mc[0])}" cy="${n(mc[1] + 0.008 * k)}" rx="${n(mw0 + 0.03 * k)}" ry="${n(0.04 * k)}" fill="${skin}"/>` +
+        `<path d="M${n(mc[0] - mw)},${n(mc[1] - 0.005 * k - up)} Q${n(mc[0])},${n(mc[1] + 0.025 * k + 1.3 * up)} ${n(mc[0] + mw)},${n(mc[1] - 0.008 * k - up)}" fill="none" stroke="${c.mouth ?? "#6a2a38"}" stroke-width="${n(mwS)}" stroke-linecap="round"/>`;
+    }
+    return s + `</g>`;
+  };
+  const pts = (p, at) => { const g = geo(p, at); return { eyes: g.fb.eyes.map((e) => ({ c: e.c, w: e.w * g.k })), mouth: g.fb.mouth }; };
+  return { pose, draw, pts, eyes, smile, faceUp };
 }
