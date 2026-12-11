@@ -91,14 +91,14 @@ const turn = (u, u0, d, f = 6) => d * sm((u - u0) / (f / 30));
 function setHeads(s, dF, dK) { s.F.pose.head = { ...(s.F.pose.head ?? {}), yaw: (s.F.pose.head?.yaw ?? 0) + dF }; s.K.pose.head = { ...(s.K.pose.head ?? {}), yaw: (s.K.pose.head?.yaw ?? 0) + dK }; }
 
 // ================================================================== SHOT 10 (17.50-19.25) calm beat: the pair breathes, the dim woman stands in the gap
-const V10 = FW.VIEWS["F-FACE"], P10 = [AN.rockEdge[0] - 60, AN.rockEdge[1] + 40, 30];
+const V10 = FW.VIEWS["F-FACE"], P10 = [AN.rockEdge[0] - 60, AN.rockEdge[1] + 40, 30], PH10 = [AN.girlHead[0], AN.girlHead[1], 30];   // 10 and 11A: the pair at the her-head plan point (the rockEdge spot is behind / off the F-FACE and F-LOW cameras)
 function draw10(t, x) {
   begin();
   const u = t - x.t0, th = 0.30;
-  const v = reframe(V10, 0.75 * (1 + 0.03 * clamp(u / 1.75)), P10, [520, 1200]);
+  const v = reframe(V10, 0.75 * (1 + 0.03 * clamp(u / 1.75)), PH10, [520, 1200]);
   const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: 1, seed: 1 });
   const D = womanFar(v, t, "pause");
-  const q = pt(v, P10), k = 25.5 * q.s;
+  const q = pt(v, PH10), k = 25.5 * q.s;
   const s = embrace(Ad, Ag, u + 5, { phase: "clutch", yaw: 35, exprF: "stern", exprK: "fear" });
   s.F.pose.breath = clamp((s.F.pose.breath ?? 0) * 1.6); s.K.pose.breath = clamp((s.K.pose.breath ?? 0) * 1.6);
   const f = (u - 0.9) * 30; s.K.pose.blink = f < 0 || f > 6 ? 0 : f < 2 ? f / 2 : 1 - (f - 2) / 4;
@@ -118,7 +118,7 @@ function draw11A(t, x) {
   const u = t - x.t0, th = 0.80, v = reframe(V11A, 1.0, PH, [380, 1250]);
   const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: 1, seed: 1 });
   const D = womanFar(v, t, "pause");
-  const q = pt(v, [PH[0], PH[1], 30]), k = 25.5 * q.s;
+  const q = pt(v, PH10), k = 25.5 * q.s;
   const s = embrace(Ad, Ag, u + 6, { phase: "clutch", yaw: 35, exprF: "stern", exprK: "fear" });
   const uw = t - x.word("L04", 0);   // first "Clever" (19.45): his head turns to the falls over 8 f, hers 3 f later
   setHeads(s, turn(uw, 0, 30, 8), turn(uw, 3 / 30, 30, 8));
