@@ -10,3 +10,11 @@
 
 ## X5 embrace + girl face DONE (d925b7e): wrap ARM_POP at 12 fps intended (10 f wrap); yaw 90 unused/not fixed; fringe bobFull -0.235 hh.
 - director look at sheets/embrace-fix.jpg: yaw 35/-35 wrap reads as stiff Z arms (taste, Sol round will judge); never use yaw 90 (arm over his face).
+
+## p1a DONE (0ddae1f), sheet sheets/p1a.jpg
+- FIX PASS: S03 girl.L ARM_POP 114 px at 5.70 (lieSide slide ~0.22: lie lib, lib-root if it shows in other slices); girl.R CROSS S01-S03 cheek arm under head (intended? judge on sheet).
+- S04 father off the pan window: director answer = follow-cam (cx follows his root x, 4 f lag) + run steps 3; resumed.
+- Notes: anchors differ from the drawn shelf (foot +0.55 k); sandal A drops 0.14 s; dim woman dimCol #5d71a0; profile body k 38.4.
+
+## p2a DONE with BLOCKED shot 20 reach (~4.6 hh): director = STEP_20 true; door tip x 7640; S21 grandma arm off the girl's face; resumed.
+- check pass: 18 girl CROSS (back view), dad HAND_EDGE, FOOT_UP x3 stock kneel; 21 FOOT_UP.
