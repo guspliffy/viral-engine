@@ -202,17 +202,22 @@ function girlFace(F, c, fb, ctx) {
   let blushAgain = false;
   // open eyes (calm / talk / stern, and fear / scream / wide / shout): redrawn by us, not the stock almond. One round upper lid arc, ink 0.018 hh, no corner
   // flick; calm opening 0.12 hh with the stock iris, wide opening x1.3 (0.156) with the iris 1.3 x so the white above and below it is 0.012 hh, pupil 0.4 + glint.
-  // lookUp keeps the stock eye (iris up on purpose).
-  if (!e.up && (!gs || gs === "wide" || gs === "shout")) for (const q of fb.eyes) {
+  // F1 spec (11 Dec 2026): iris ellipse ry = (wide 0.275 | 0.21) x Wr, side look 0.30 a, lookUp = her own eye with the iris up 0.12 hh and the pupil a further 0.18 ry;
+  // plain blink (no gs): open >= 0.6 open eye, 0.2..0.6 half eye (g = 0.68 hh, sclera #d8cbbf, no glint) or the peek line (g < 3 px), < 0.2 the stock closed arc.
+  const Wr = sp.eye[0] * (1 - 0.15 * as) * k, upv = clamp(e.up ?? 0), opn = gs ? 1 : 1 - (e.blink ?? 0), halfE = opn < 0.6;
+  if (opn >= 0.2 && (!gs || gs === "wide" || gs === "shout")) for (const q of fb.eyes) {
     const wide = !!e.fear, dir = q.side, xc = fb.fx(q.side * 0.18) + sx, wl = q.w, c0 = at(q.c, sx * k, 0), a = wl * k / 2;
     const xa = xc - dir * (wl / 2 + (wide ? 0.012 : 0.035)), xb = xc + dir * (wl / 2 + 0.05);
     out += rect(Math.min(xa, xb), Math.max(xa, xb), wide ? ey - 0.34 : ey - 0.27, wide ? ey + 0.21 : ey + 0.11);
     if (wide) blushAgain = true;
-    const inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], ym = (inner[1] + outer[1]) / 2, hh = (wide ? 0.078 : 0.06) * k, r = (wide ? 0.275 : 0.21) * wl * k;
-    const topC = ym - 2 * hh, botC = ym + 1.7 * hh, iy = ym + (wide ? 0 : 0.1 * hh), ix = c0[0] + e.look * 0.45 * a, id = uid("ce");
+    const inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], ym = (inner[1] + outer[1]) / 2, hh = (wide ? 0.078 : 0.06) * k, ry = (wide ? 0.275 : 0.21) * Wr, rx = ry * wl * k / Wr, lwG = Math.max(1.2, 0.018 * k);
+    const gG = 0.68 * hh, peek = halfE && gG < 3, up = wide ? 0 : upv;
+    const topC = halfE ? 2 * (ym + 0.85 * hh - gG - 0.009 * k) - ym : ym - 2 * hh, botC = ym + 1.7 * hh, iy = ym + (wide ? 0 : 0.1 * hh - 0.12 * hh * up), py = iy - 0.18 * ry * up, ix = c0[0] + e.look * 0.30 * a, id = uid("ce");
+    if (peek) { out += `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(c0[1] + 0.25 * sp.eye[1] * k)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(lwG)}" stroke-linecap="round"/>` +
+      `<ellipse cx="${n(ix)}" cy="${n(c0[1] + 0.125 * sp.eye[1] * k + lwG / 2)}" rx="${n(Math.max(1.5, 0.8 * rx))}" ry="${n(Math.max(1.5, 0.5 * lwG))}" fill="${INK}"/>`; continue; }
     const d = `M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(topC)} ${n(outer[0])},${n(outer[1])} Q${n(c0[0])},${n(botC)} ${n(inner[0])},${n(inner[1])} Z`;
-    out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f3ede6"/><g clip-path="url(#${id})"><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(ix)}" cy="${n(iy)}" r="${n(r * 0.4)}" fill="#0b0710"/><circle cx="${n(ix + r * 0.38)}" cy="${n(iy - r * 0.38)}" r="${n(Math.max(1, r * 0.22))}" fill="#fff"/></g>` +
-      `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(topC)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.2, 0.018 * k))}" stroke-linecap="round"/>` +
+    out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${halfE ? "#d8cbbf" : "#f3ede6"}"/><g clip-path="url(#${id})"><ellipse cx="${n(ix)}" cy="${n(iy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${sp.iris ?? "#6a4a2a"}"/><ellipse cx="${n(ix)}" cy="${n(py)}" rx="${n(rx * 0.4)}" ry="${n(ry * 0.4)}" fill="#0b0710"/>${halfE ? "" : `<ellipse cx="${n(ix + rx * 0.38)}" cy="${n(iy - ry * 0.38)}" rx="${n(Math.max(1, ry * 0.22) * rx / ry)}" ry="${n(Math.max(1, ry * 0.22))}" fill="#fff"/>`}</g>` +
+      `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(topC)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(lwG)}" stroke-linecap="round"/>` +
       `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(botC)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1, 0.008 * k))}" stroke-linecap="round" opacity="0.55"/>`;
   }
   if (gs === "tremble" || gs === "slit") for (const q of fb.eyes) {
@@ -237,9 +242,10 @@ function girlFace(F, c, fb, ctx) {
       const mid = Q(0.5), my0 = mid[1] - op / 2, cx0 = mid[0];
       out += `<path d="M${n(iP[0])},${n(iP[1])} Q${n(ctrlL[0])},${n(ctrlL[1])} ${n(oP[0])},${n(oP[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.03 * k))}" stroke-linecap="round"/>`;
       const d = `M${n(E0[0])},${n(E0[1])} Q${n(Cu[0])},${n(Cu[1])} ${n(E1[0])},${n(E1[1])} Q${n(Cs[0])},${n(Cs[1])} ${n(E0[0])},${n(E0[1])} Z`;
-      out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#f6ecc0"/><g clip-path="url(#${id})"><ellipse cx="${n(cx0)}" cy="${n(my0)}" rx="${n(0.045 * k * wk)}" ry="${n(0.03 * k)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(cx0)}" cy="${n(my0)}" r="${n(0.015 * k * wk)}" fill="#0b0710"/>`;
-      const fl = clamp(ex.flame ?? 1), bw = 0.05 * k * wk, bh = 0.012 * k * fl, bx = cx0 - bw / 2, yb = my0 + 0.006 * k;
-      if (fl > 0.05) { const top = [0, 0.7, 0.125, 1, 0.25, 0.7, 0.375, 1, 0.5, 0.7, 0.625, 1, 0.75, 0.7, 0.875, 1, 1, 0.7]; let pd = `M${n(bx)},${n(yb)}`; for (let i = 0; i < top.length; i += 2) pd += ` L${n(bx + top[i] * bw)},${n(yb - top[i + 1] * bh)}`; out += `<path d="${pd} L${n(bx + bw)},${n(yb)} Z" fill="#f8f0b0"/>`; }
+      if (op < 3) { out += `<ellipse cx="${n(cx0)}" cy="${n(mid[1] + Math.max(1.5, 0.03 * k) / 2)}" rx="${n(Math.max(1.5, 0.8 * 0.045 * k * wk))}" ry="${n(Math.max(1.5, 0.5 * Math.max(1.5, 0.03 * k)))}" fill="${INK}"/>`; continue; }
+      out += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#d8cbbf"/><g clip-path="url(#${id})"><ellipse cx="${n(cx0)}" cy="${n(my0)}" rx="${n(0.045 * k * wk)}" ry="${n(0.03 * k)}" fill="${sp.iris ?? "#6a4a2a"}"/><circle cx="${n(cx0)}" cy="${n(my0)}" r="${n(0.015 * k * wk)}" fill="#0b0710"/>`;
+      const fl = clamp(ex.flame ?? 1);
+      if (fl > 0.05) out += `<circle cx="${n(cx0)}" cy="${n(my0)}" r="${n(Math.max(1, 0.007 * k * fl))}" fill="#f8f0b0"/>`;   // one dot on the iris slice (F1)
       const lw = Math.max(1.2, 0.016 * k);
       out += `</g><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cu[0])},${n(Cu[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cs[0])},${n(Cs[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
     }
@@ -264,7 +270,7 @@ function girlFace(F, c, fb, ctx) {
     if (gs === "shout") {
       if (prof) {
         out += rect(mx0 - 0.03, mx1 + 0.03, my - 0.15, my + 0.2);
-        out += ellipse(F.p(mx, my), 0.08 * k * (1 - 0.3 * as), 0.13 * k, "#5a1f30") + ellipse(F.p(mx, my + 0.07), 0.045 * k, 0.03 * k, "#b8505e");
+        out += ellipse(F.p(mx, my), 0.075 * k * (1 - 0.45 * as), 0.105 * k, "#5a1f30") + ellipse(F.p(mx, my + 0.055), 0.04 * k * (1 - 0.45 * as), 0.026 * k, "#b8505e");
       }
     } else {
       out += rect(mx0, mx1, my - 0.055, my + 0.14);
