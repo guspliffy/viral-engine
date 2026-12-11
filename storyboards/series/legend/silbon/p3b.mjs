@@ -106,8 +106,8 @@ function draw27(t, x) {
   const expr = { state: "tearful", talk: tk, look: -0.4, blink: bl };
   const g = girlCrawl(view, expr, { nod: (CRAWL.pose.head?.nod ?? 0) + 8 });
   // the hand withdraws above: from where the arm still reaches, up over the wall top, then gone (the last bone lies in front of her face)
-  const wt = [at.x + dir * 1.2 * at.k, at.y - 0.1 * at.k], t0 = [at.x + dir * 0.6 * at.k, at.y + 5.0 * at.k], w = ease((t - 73.70) / 1.2);
-  const s = S.gapRest(t, { at, dir, hand: w < 1 ? [lerp(t0[0], wt[0], w), lerp(t0[1], wt[1], w)] : null, fingers: "hover", face: "gapFace" });
+  const wt = [at.x + dir * 1.4 * at.k, at.y - 0.1 * at.k], t0 = [at.x + dir * 1.4 * at.k, at.y + 5.0 * at.k], w = 0.7 * ease((t - 73.70) / 2.4);
+  const s = S.gapRest(t, { at, dir, hand: [lerp(t0[0], wt[0], w), lerp(t0[1], wt[1], w)], fingers: "hover", face: "gapFace" });
   const D = S.draw(s), L = gapLayers(D, WT);   // his face would sit at y ~336 inside the caption band while L17 plays: only the arm (D.front) is drawn
   const row = PR.boneRow(206, view, { age: t - tc, highlight: true });
   return finish(R, row, plateSvg(view, t) + g.svg, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
@@ -144,7 +144,7 @@ function draw30(t, x) {
   const D = S.draw(s), L = gapLayers(D, WT);
   const scream = t >= 83.00 ? { state: "scream" } : { state: "fear" };
   const row = PR.boneRow(206, view, { highlight: false });
-  return finish(R, row + L.back, granLie(view, t, { state: "calm", look: -0.5 }) + girlKneel(view, scream, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, row + L.back, granLie(view, t, { state: "calm", look: 0.5 }) + girlKneel(view, scream, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 export const shots = [{ shot: 26, draw: draw26 }, { shot: 27, draw: draw27 }, { shot: 28, draw: draw28 }, { shot: 29, draw: draw29 }, { shot: 30, draw: draw30 }];
