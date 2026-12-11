@@ -8,15 +8,17 @@
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/hammock.mjs      (also armcheck / legcheck / facecheck.mjs --every 0.1)
 //   HAMMOCK_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/hammock.mjs [out.jpg]    -> the sheet (default: the El Silbon sheets folder)
 import { logSurface } from "../../../contacts.mjs";
-import { makeStock, drawStock, resetIds } from "../stock.mjs";
+import { resetIds } from "../stock.mjs";
+import { preset } from "../presets.mjs";
+import { drawLayered } from "../layers.mjs";
 import { actor, play, bridge } from "../actions.mjs";
-import { hammock, hammockSit, hammockLie, drawHammock, hammockSwing } from "../hammock.mjs";
+import { hammock, hammockSit, hammockLie, drawHammock, hammockSwing, lieX, lieRim } from "../hammock.mjs";
 import { smooth } from "../../../kit/skeleton.mjs";
 
 export const W = 1080, H = 1920, FPS = 30, HEAD = "";
 const ease = smooth, PH = 960, FL = 820, WALL = "#2d2644", FLOORC = "#3a3050", GREY = "#cfc6d8";
 const HAMGIRL = "#b0605a", HAMGRAN = "#3a4a80";
-const girl = makeStock("child", { owner: "girl", hair: "bob", garment: "school" }), gran = makeStock("elder", { owner: "gran" });
+const girl = preset("girl-llano", { owner: "girl" }), gran = preset("abuela-shawl", { owner: "gran" });   // 12 Dec: the real cast (skirt on the cloth edge, hat, plait, shawl)
 const gA = actor(girl, { dir: 1 }), nA = actor(gran, { dir: -1 });
 const label = (t, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="${GREY}">${t}</text>`;
 const post = (x, y, fl) => `<rect x="${x - 14}" y="${y - 10}" width="28" height="${fl - y + 10}" fill="#4a3a3a" stroke="#1a1020" stroke-width="3"/>`;
@@ -45,14 +47,15 @@ const sitPanel = (name, p, A, k, seat, colour, o, y0, dangle) => {
 
 // ---- lie: head right / head left, 35 deg
 {
-  const k = 64, mk = (head, flip) => {
+  // both anchors 6.5 hh high, the low point 2.0 hh, her head 25 % of the span from the head-side anchor (cloth about 32 deg there), a deep cloth she lies IN
+  const k = 70, mk = (head) => {
     return (u, y0, name) => {
-      const a = flip ? [1050, y0 + FL - 110] : [30, y0 + FL - 110], b = flip ? [30, y0 + FL - 470] : [1050, y0 + FL - 470];
-      const sw = hammockSwing(u, { amp: 2 }), h = hammock(a, b, 1, { k, floor: y0 + FL, seat: 2.4, seatX: 540, sway: sw, colour: HAMGRAN });
-      return panel(y0, name, a, b, drawHammock(gran, h, hammockLie(nA, h, u, { head, x: undefined })));
+      const a = [30, y0 + FL - 6.5 * k], b = [1050, y0 + FL - 6.5 * k], px = lieX(nA, a, b, k, { head });
+      const sw = hammockSwing(u, { amp: 2 }), h = hammock(a, b, 1, { k, floor: y0 + FL, low: 2.0, seatX: px, sway: sw, colour: HAMGRAN, ...lieRim(px, k, head), bandH: 0.8, deep: 0.15 });
+      return panel(y0, name, a, b, drawHammock(gran, h, hammockLie(nA, h, u, { head })));
     };
   };
-  const l1 = mk("right", false), l2 = mk("left", true);
+  const l1 = mk("right"), l2 = mk("left");
   shot("lie", 4, (u) => { resetIds(); return l1(u, 0, "grandmother lies, head right") + l2(u, PH, "head left"); });
 }
 
@@ -71,7 +74,7 @@ const sitPanel = (name, p, A, k, seat, colour, o, y0, dangle) => {
       const s = hammockSit(A, hs, Math.min(u, TL), { ...o, dangle });
       if (u < TL) return panel(y0, name, a, b, drawHammock(p, h, { ...s, at: { ...s.at, x: s.at.x + h.sh(540, h.S(540)) - hs.sh(540, hs.S(540)) } }));
       const st = bridge(s.state, { ...A.rest(0), x: 0 }, ease((u - TL) / UP)), at = { x: s.at.x + st.x * k, y: y0 + FL, k, yaw: st.Y, on: y0 ? "floor2" : "floor" };
-      const standing = (u - TL) / UP > 0.5, fig = drawStock(p, st.pose, at);
+      const standing = (u - TL) / UP > 0.5, fig = drawLayered(p, st.pose, at);
       return panel(y0, name, a, b, standing ? h.back + h.front + fig : drawHammock(p, h, { ...s, pose: st.pose, at: { ...at, on: undefined } }));
     };
   };
@@ -82,7 +85,7 @@ const sitPanel = (name, p, A, k, seat, colour, o, y0, dangle) => {
 // ---- earCup: child (top), elder (bottom); front / 3/4 / profile, hold ~2 s (the clip is 4.5 s with the step into the front / profile view)
 {
   const dur = 3.6, lanes = [[180, 0, "front"], [540, 35, "3/4"], [900, 90, "profile"]];
-  const mk = (p, A, k, y0) => lanes.map(([x, yaw], i) => { const c = A.earCup(dur, { yaw: yaw === 35 ? undefined : yaw }); return (u) => { const s = play(u, c); return drawStock(p, s.pose, { x, y: y0 + FL, k, yaw: s.yaw, on: y0 ? "floor2" : "floor" }); }; });
+  const mk = (p, A, k, y0) => lanes.map(([x, yaw], i) => { const c = A.earCup(dur, { yaw: yaw === 35 ? undefined : yaw }); return (u) => { const s = play(u, c); return drawLayered(p, s.pose, { x, y: y0 + FL, k, yaw: s.yaw, on: y0 ? "floor2" : "floor" }); }; });
   const ca = mk(girl, actor(girl, { dir: 1 }), 88, 0), ea = mk(gran, actor(gran, { dir: 1 }), 95, PH);
   const lab = (y0) => lanes.map(([x, , t]) => label(t, x, y0 + FL + 60)).join("");
   shot("earCup", dur + 0.9 + 0.3, (u) => { resetIds(); return panel(0, "girl earCup", [-100, 0], [-100, 0], ca.map((f) => f(u)).join("") + lab(0)) + panel(PH, "grandmother earCup", [-100, 0], [-100, 0], ea.map((f) => f(u)).join("") + lab(PH)); });

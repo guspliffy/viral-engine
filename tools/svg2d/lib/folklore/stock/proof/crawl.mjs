@@ -4,12 +4,14 @@
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/crawl.mjs      (also armcheck / legcheck / facecheck.mjs --every 0.1)
 //   CRAWL_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/crawl.mjs [out.jpg]       -> the sheet (default: the El Silbon sheets folder)
 import { logSurface } from "../../../contacts.mjs";
-import { makeStock, drawStock, resetIds } from "../stock.mjs";
+import { resetIds } from "../stock.mjs";
+import { preset } from "../presets.mjs";
+import { drawLayered } from "../layers.mjs";
 import { actor, play } from "../actions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30, HEAD = "";
 const PH = 960, FL = 700, K = 110, WALL = "#2d2644", FLOORC = "#3a3050", GREY = "#cfc6d8";
-const girl = makeStock("child", { owner: "girl", hair: "bob", garment: "school" });
+const girl = preset("girl-llano", { owner: "girl" });   // 12 Dec: the real girl (skirt, hat, plait) pushes the plate
 const label = (t, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="${GREY}">${t}</text>`;
 const lanes = [{ dir: 1, x: 240, y0: 0, name: "crawl pushes the plate, facing right" }, { dir: -1, x: 840, y0: PH, name: "facing left" }];
 const clips = lanes.map((l) => { const A = actor(girl, { dir: l.dir }); return { ...l, A, c: A.crawl({ rim: true, cycles: 2 }) }; });
@@ -27,7 +29,7 @@ export function draw(t) {
   for (const l of clips) {
     const u = Math.min(t, l.c.dur), s = play(u, l.c), rim = l.c.rim(u) ?? [0, 0.12];
     logSurface({ id: "floor" + l.y0, a: [0, FL + l.y0], b: [W, FL + l.y0] });
-    const inner = `<ellipse cx="${(l.x + s.x * K).toFixed(1)}" cy="${FL}" rx="${(1.2 * K).toFixed(1)}" ry="${(0.1 * K).toFixed(1)}" fill="#000" opacity="0.2"/>` + plate(l, rim) + drawStock(girl, s.pose, { x: l.x + s.x * K, y: FL, k: K, yaw: s.yaw, on: "floor" });
+    const inner = `<ellipse cx="${(l.x + s.x * K).toFixed(1)}" cy="${FL}" rx="${(1.2 * K).toFixed(1)}" ry="${(0.1 * K).toFixed(1)}" fill="#000" opacity="0.2"/>` + plate(l, rim) + drawLayered(girl, s.pose, { x: l.x + s.x * K, y: FL, k: K, yaw: s.yaw, on: "floor" });
     svg += `<svg x="0" y="${l.y0}" width="${W}" height="${PH}" viewBox="0 0 ${W} ${PH}" overflow="hidden"><rect width="${W}" height="${PH}" fill="${WALL}"/><rect y="${FL}" width="${W}" height="${PH - FL}" fill="${FLOORC}"/>${inner}${label(l.name, 540, 60)}</svg>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${svg}</svg>`;

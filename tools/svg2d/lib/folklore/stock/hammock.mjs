@@ -30,8 +30,11 @@ import { torso, solve, add, sub, mul, len, unit, Ry, mv, clamp, smooth, D2R, pro
 import { stand } from "../../kit/moves.mjs";
 import { INK, n, smoothD, pathD, mix, shadeOf, uid, inkW } from "./draw.mjs";
 import { drawStock } from "./stock.mjs";
+import { drawLayered } from "./layers.mjs";
 
 const bump = (d, half) => (Math.abs(d) >= half ? 0 : Math.cos((Math.PI * d) / (2 * half)) ** 2);   // 1 at d = 0, 0 from |d| = half
+// the dent profile: (1 - u^2)^1.5, u = d / half width: no corner at the edge, and a bottom radius 0.65 half width^2 / depth ... = 0.6+ hh for 0.25 deep x 1.4 wide
+const dentOf = (d, half) => (Math.abs(d) >= half ? 0 : (1 - (d / half) ** 2) ** 1.5);
 const ease = smooth, lerp = (a, b, u) => a + (b - a) * u;
 const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
 const quiet = (fn) => { const keep = LOGS.map((l) => globalThis[l]); LOGS.forEach((l) => { globalThis[l] = []; }); try { return fn(); } finally { LOGS.forEach((l, i) => { globalThis[l] = keep[i]; }); } };
@@ -46,11 +49,13 @@ export function hammock(a, b, load = 1, o = {}) {
   const k = o.k ?? 88, floor = o.floor ?? 1580, seat = o.seat ?? 1.9, deg = o.sway ?? 0, [A, B] = a[0] <= b[0] ? [a, b] : [b, a];
   const seatX = o.seatX ?? (A[0] + B[0]) / 2, base = o.colour ?? "#b0605a", cream = o.cream ?? "#efe0b8", gold = o.gold ?? "#d9a441", baseS = shadeOf(base);
   const L = clamp(load), W = B[0] - A[0], chord = (x) => A[1] + ((B[1] - A[1]) * (x - A[0])) / W, uOf = (x) => (x - A[0]) / W, bandH = (o.bandH ?? 0.6) * k, fr = (o.fringe ?? 0.3) * k;
-  const dentD = 0.25 * k, dentW = 1.4 * k, us = uOf(seatX), sagFull = (floor - (seat - 0.14) * k - chord(seatX) - dentD) / (4 * us * (1 - us));
+  const dentD = 0.25 * k, dentW = 1.4 * k, us = uOf(seatX), low = o.low, sagFull = low != null ? floor - low * k - chord((A[0] + B[0]) / 2) : (floor - (seat - 0.14) * k - chord(seatX) - dentD) / (4 * us * (1 - us));
   if (!(sagFull > 0)) throw new Error(`hammock: anchors too low for seat ${seat} hh (sag ${sagFull.toFixed(1)} px): raise the anchors or lower the seat`);
   const sag = sagFull * (0.85 + 0.15 * L);
-  const S = (x) => chord(x) + sag * 4 * uOf(x) * (1 - uOf(x)) + dentD * L * bump(x - seatX, dentW / 2);
-  const legs = o.legs ?? 0, R = (x) => S(x) - (0.06 + 0.29 * L * bump(x - seatX, 0.7 * k)) * k + 0.42 * k * L * Math.abs(legs) * bump(x - (seatX + legs * 0.95 * k), 0.8 * k);   // legs +1 / -1: the thighs lie on the rim on that side and press it down
+  const S = (x) => chord(x) + sag * 4 * uOf(x) * (1 - uOf(x)) + dentD * L * dentOf(x - seatX, dentW / 2);
+  // near rim: 0.06 over the cloth, +0.29 over the hips (o.rim = [h, centre x px, half width hh] replaces that bump: the lie, a long wall 0.42 over the hips and knees); legs +1 / -1: the thighs lie on the rim on that side and press it down (0.22 hh over 3.2 hh, soft)
+  const rimB = o.rim ? (x) => o.rim[0] * bump(x - o.rim[1], o.rim[2] * k) : (x) => 0.29 * bump(x - seatX, 0.9 * k);
+  const legs = o.legs ?? 0, R = (x) => S(x) - (0.06 + L * rimB(x)) * k + 0.22 * k * L * Math.abs(legs) * bump(x - (seatX + legs * 0.95 * k), 1.6 * k);
   const F = (x) => R(x) - (0.1 + 0.15 * L * bump(x - seatX, 0.9 * k)) * k;
   const slope = (x) => (Math.atan2(S(x + 2) - S(x - 2), 4) * -180) / Math.PI;
   const tg = Math.tan(deg * D2R), sh = (x, y) => tg * (y - chord(x)), T = (p) => [p[0] + sh(p[0], p[1]), p[1]];
@@ -68,14 +73,15 @@ export function hammock(a, b, load = 1, o = {}) {
     `<path d="${farRim}" fill="none" stroke="${cream}" stroke-width="${n(0.05 * k)}" stroke-linecap="round" opacity="0.8"/>` +
     ropeSvg(T([A[0] + rope * 0.1, A[1] - 0.12 * k]), [ra[0], ra[1] - 0.12 * k]) + ropeSvg(T([B[0] - rope * 0.1, B[1] - 0.12 * k]), [rb[0], rb[1] - 0.12 * k]);
   // ---- front: the near band: top = the near rim R, bottom = R + bandH; stripes, a woven diamond strip, fringe, near rope strand
-  const bandAt = (x, f) => T([x, R(x) + bandH * f * taper(x)]);
+  const deepC = o.deepAt ?? seatX, bandHx = (x) => bandH + (o.deep ?? 0.3) * k * L * bump(x - deepC, 1.8 * k);   // the cloth hangs 0.3 hh deeper under the sitter: 0.9 hh deep (0.35 over the seat, belly 0.55 under it)
+  const bandAt = (x, f) => T([x, R(x) + bandHx(x) * f * taper(x)]);
   const strip = (f0, f1, fill, w = 0) => `<path d="${pathD([...xs.map((x) => bandAt(x, f0)), ...xs.map((x) => bandAt(x, f1)).reverse()])}" fill="${fill}"${w ? ` stroke="${INK}" stroke-width="${n(w)}" stroke-linejoin="round"` : ""}/>`;
   let front = strip(0, 1, base, inkW(k));
   front += strip(0, 0.16, cream) + strip(0.22, 0.34, gold) + strip(0.86, 1, cream) + strip(0.78, 0.84, gold);
   const dW = 0.38 * k;   // diamonds in the woven strip 0.36..0.76
   for (let x = x0 + dW * 0.5; x < x1 - dW * 0.3; x += dW) {
     const tp = taper(x); if (tp < 0.6) continue;
-    const c = bandAt(x, 0.56), hh = bandH * 0.2 * tp, hw = dW * 0.46;
+    const c = bandAt(x, 0.56), hh = bandHx(x) * 0.2 * tp, hw = dW * 0.46;
     front += `<path d="${pathD([[c[0], c[1] - hh], [c[0] + hw, c[1]], [c[0], c[1] + hh], [c[0] - hw, c[1]]])}" fill="${gold}" stroke="${baseS}" stroke-width="${n(0.015 * k)}"/>` +
       `<path d="${pathD([[c[0], c[1] - hh * 0.45], [c[0] + hw * 0.45, c[1]], [c[0], c[1] + hh * 0.45], [c[0] - hw * 0.45, c[1]]])}" fill="${base}"/>`;
   }
@@ -86,7 +92,8 @@ export function hammock(a, b, load = 1, o = {}) {
     tass += line(p, q, 0.085 * k, INK) + line(p, q, 0.045 * k, cream);
   }
   front = tass + front + ringSvg(ra) + ringSvg(rb) + ropeSvg(T([A[0] + rope * 0.1, A[1]]), ra) + ropeSvg(T([B[0] - rope * 0.1, B[1]]), rb);
-  return { back, front, S, R, F, slope, sh, k, floor, seatX, seat, A, B, load: L, sway: deg, colour: base, gold };
+  const seatOut = low != null ? (floor - S(seatX)) / k + 0.14 * L : seat;
+  return { back, front, S, R, F, slope, sh, k, floor, seatX, seat: seatOut, A, B, load: L, sway: deg, colour: base, gold };
 }
 
 // ---- helpers shared by the poses
@@ -127,6 +134,14 @@ export function hammockSit(A, H, t, o = {}) {
   return { pose: p, at: at0, kind: "sit", dangle, sgn, near: nS, rimX: xh, state: { pose: p, Y, x: 0 } };
 }
 
+// the pelvis x (px) for a lie whose HEAD is 25 % of the span from the head-side anchor: head-to-hip along the 35 deg torso, horizontal; build hammock(a, b, 1, { seatX: lieX(...), low: 2, rim: lieRim(...) })
+export function lieX(A, a, b, k, o = {}) {
+  const [L0, R0] = a[0] <= b[0] ? [a, b] : [b, a], right = (o.head ?? "right") !== "left", P = A.P, hx = right ? R0[0] - 0.25 * (R0[0] - L0[0]) : L0[0] + 0.25 * (R0[0] - L0[0]);
+  return hx + (right ? -1 : 1) * (P.head - P.hip) * Math.cos((o.incline ?? 35) * D2R) * k;
+}
+// the near wall of a lie (hammock option `rim`): 0.42 hh over the hips and knees, 0.06 at the head end; and where the belly hangs deepest (option deepAt)
+export const lieRim = (px, k, head = "right") => ({ rim: [0.42, px + (head === "left" ? 1 : -1) * 1.2 * k, 2.4], deepAt: px + (head === "left" ? 1 : -1) * 1.2 * k });
+
 export function hammockLie(A, H, t, o = {}) {
   const f = frameOf(A, H, o, o.head === "left" ? 90 : -90), { P, k, Y, xp, xp0, seatH } = f, hr = o.head === "left" ? -1 : 1;   // the head on the side hr (+1 right)
   const s0 = {}, inc = o.incline ?? 35, p = stand(t, { contra: A.dir, blinks: [1.1, 3.6] }, P);
@@ -143,11 +158,13 @@ export function hammockLie(A, H, t, o = {}) {
   s0.xf = xf;
   p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
   const T = torso(p, P), nS = nearOf(Y), fS = nS === "L" ? "R" : "L", sd = sdOf(nS), sh = nS === "L" ? T.sL : T.sR;
-  const wr = add(add(T.waist, mv(T.Ru, [sd * 0.5, 0.3, 0.45])), [0, 0, 0]);
-  p.hands = { ...p.hands, [nS]: { at: wr, elbow: add(sh, mv(T.Ru, [sd * 0.55, -0.7, -0.3])), pose: "open" } };
+  // the near arm hangs over the near edge: the wrist 0.5 hh under the rim, a hand-width ahead of the shoulder, the elbow out toward the viewer
+  const shS = project(sh, { x: xp, y: H.floor, k, yaw: Y }, Y), xw = shS[0] + body * 0.3 * k, yw = H.R(xw) + 0.5 * k, X = sd * 0.55;
+  const wr = [X, (H.floor - yw) / k, ((xw - xp) / k - X * Math.cos(Y * D2R)) / Math.sin(Y * D2R)];
+  p.hands = { ...p.hands, [nS]: { at: wr, elbow: [sd * 0.85, (sh[1] + wr[1]) / 2 + 0.05, (sh[2] + wr[2]) / 2], pose: "open" } };
   const shF = fS === "L" ? T.sL : T.sR;
   p.hands[fS] = { at: add(T.waist, mv(T.Ru, [sdOf(fS) * 0.35, 0.1, 0.5])), elbow: add(shF, mv(T.Ru, [sdOf(fS) * 0.5, -0.7, -0.3])), pose: "open" };
-  p.head = { ...p.head, yaw: o.headYaw ?? 40 * body, nod: o.nod ?? 10, tilt: o.tilt ?? 0 };
+  p.head = { ...p.head, yaw: o.headYaw ?? -40 * body, nod: o.nod ?? 10, tilt: o.tilt ?? 0 };
   const at = { x: xp, y: H.floor, k, yaw: Y };
   void hr;
   return { pose: p, at, kind: "lie", near: nS, xf: s0.xf, xp0, cover: o.cover ?? "#7a3a62", gold: o.gold ?? H.gold, state: { pose: p, Y, x: 0 } };
@@ -163,7 +180,7 @@ function coverSvg(person, s, H) {
   path.forEach((q, i) => {
     const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], d = unit([b[0] - a[0], b[1] - a[1], 0]);
     let nx = -d[1], ny = d[0]; if (ny > 0) { nx = -nx; ny = -ny; }
-    const w = (i === 0 ? 0.3 : i === path.length - 1 ? 0.3 : 0.45) * k;
+    const w = (i === 0 ? 0.3 : i === path.length - 1 ? 0.3 : 0.5) * k;   // the body a 0.5 bump in the cloth
     top.push([q[0] + nx * w, q[1] + ny * w]); bot.push([q[0] - nx * w * 0.9, q[1] - ny * w * 0.9]);
   });
   const rimPts = [path[0], path[path.length - 1]].map((q) => q), xA = path[0][0], xB = path[path.length - 1][0], pts2 = Array.from({ length: 9 }, (_, i) => { const x = lerp(xB, xA, i / 8); return T2([x, H.R(x) + 0.1 * k]); });
@@ -182,7 +199,8 @@ function coverSvg(person, s, H) {
 
 export function drawHammock(person, H, s) {
   const { pose, at } = s, k = at.k;
-  let svg = H.back + drawStock(person, pose, at);
+  const ds = person.layers?.length ? drawLayered : drawStock;
+  let svg = H.back + ds(person, pose, at);
   if (s.kind === "sit") {
     // the near band hides the hips and the start of the thighs; what hangs past the knees (shins, feet, skirt hem) is IN FRONT of it: the figure is
     // drawn again over the band, clipped to the region past the knees (dangling feet) or, for a robe or skirt that falls to the floor (feet flat), to
@@ -193,11 +211,11 @@ export function drawHammock(person, H, s) {
       const sgn = s.sgn, kn = ["L", "R"].map((S) => R.P["knee" + S]), kx = sgn > 0 ? Math.min(...kn.map((q) => q[0])) : Math.max(...kn.map((q) => q[0])), ky = Math.min(...kn.map((q) => q[1])), x0 = kx - sgn * 0.1 * k, x1 = x0 + sgn * 6 * k;
       cl = `<rect x="${n(Math.min(x0, x1))}" y="${n(ky - 0.05 * k)}" width="${n(Math.abs(x1 - x0))}" height="${n(8 * k)}"/>`;
     } else cl = `<rect x="-4000" y="${n(Math.min(R.P.hipL[1], R.P.hipR[1]) + 0.02 * k)}" width="8000" height="8000"/>`;
-    svg += H.front + `<clipPath id="${id}">${cl}</clipPath><g clip-path="url(#${id})">${quiet(() => drawStock(person, pose, at))}</g>`;
+    svg += H.front + `<clipPath id="${id}">${cl}</clipPath><g clip-path="url(#${id})">${quiet(() => ds(person, pose, at))}</g>`;
   } else {
     const R = person.fig.solve(pose, at), w = R.P["wrist" + s.near], id = uid("sc");
     svg += coverSvg(person, s, H) + H.front;
-    svg += `<clipPath id="${id}"><circle cx="${n(w[0])}" cy="${n(w[1])}" r="${n(0.5 * k)}"/></clipPath><g clip-path="url(#${id})">${quiet(() => drawStock(person, pose, at))}</g>`;
+    svg += `<clipPath id="${id}"><circle cx="${n(w[0])}" cy="${n(w[1])}" r="${n(0.7 * k)}"/></clipPath><g clip-path="url(#${id})">${quiet(() => ds(person, pose, at))}</g>`;
   }
   return svg;
 }
