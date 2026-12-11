@@ -1,0 +1,198 @@
+// El Silbon, board slice p1b = shots 5-7 (SHOT-SPEC-P1.md lines 181-230, 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
+// 5 porch (P-RUN): she runs under his arm into the house; 6 room (H-DOOR -> H-TABLE): slam, bar, candle; 7 crack (H-CRACK -> H-DOOR): fingers, the ají slap.
+// Every position is a plan point through the view (SW.camera(view).project); stock k = 25.5 * s at the person's feet point. Times from x (T, t0, t1) and the cues in x.TIM.
+import * as LK from "../../../../tools/svg2d/lib/legend-silbon-look.mjs";
+import * as SW from "../../../../tools/svg2d/lib/legend-silbon-world.mjs";
+import * as SP from "../../../../tools/svg2d/lib/legend-silbon-porch.mjs";
+import * as RM from "../../../../tools/svg2d/lib/legend-silbon-room.mjs";
+import * as PR from "../../../../tools/svg2d/lib/legend-silbon-props.mjs";
+import * as S from "../../../../tools/svg2d/lib/folklore/cast/silbon.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { hammock, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
+import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
+import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
+import { faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const P3 = (view) => { const cam = SW.camera(view); return (px, py, ph = 0) => cam.project([px, py, ph]); };
+
+// the head log is only on while a check tool runs: switch it on for this frame (faceBoxes needs it) and restore it in faces()
+let KEEP = null;
+const begin = (th) => { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) globalThis.__HEADLOG = []; resetIds(); LK.resetIds(); LK.mood(th); };
+const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); if (!Array.isArray(KEEP)) globalThis.__HEADLOG = KEEP; };
+function cutGlow(glow) {   // no glow over a face (hard rule 6): the jamb glow is masked out of every face box
+  const fb = faceBoxes(); if (!glow || !fb.length) return glow;
+  const id = LK.uid("gm");
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><rect width="1080" height="1920" fill="#fff"/>${fb.map((f) => `<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="${(f.rx * 1.35).toFixed(1)}" ry="${(f.ry * 1.35).toFixed(1)}" fill="#000" transform="rotate(${(f.rot ?? 0).toFixed(1)} ${f.x.toFixed(1)} ${f.y.toFixed(1)})"/>`).join("")}</mask><g mask="url(#${id})">${glow}</g>`;
+}
+const finish = (t) => LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+
+// the cast (the girl has her hat back from shot 6 on)
+const girlOn = preset("girl-llano", { owner: "girl", hat: "on" });
+const girlBack = preset("girl-llano", { owner: "girl", hat: "back" });
+const gran = preset("abuela-shawl", { owner: "gran" });
+
+// ================================================================================================ SHOT 5 (porch, P-RUN)
+const T5 = 8.75, RISE = SW.PLAN.MARKS.himRise;
+const RUN_STEPS = 5, SWIPE_T = 9.35, SWIPE_AIM_T = 9.62;
+const gA = actor(girlOn, { dir: -1 }), gB = actor(girlBack, { dir: -1 });
+const RUN_ON = gA.run(RUN_STEPS), RUN_BACK = gB.run(RUN_STEPS);
+// the run is timed on the clip: she turns toward the door in place (clip t 0-0.5 at 1x), then sprints 5 steps in 1.1 s (clip x1.77: a 12 f cycle), then the settle at 1x
+const TC_TURN = 0.5, TC_END = 2.6, U_RUN0 = 0.5, SPEED = 1.77;
+const U_RUN1 = U_RUN0 + (TC_END - TC_TURN) / SPEED;
+const tcOf = (u) => (u < U_RUN0 ? u : u < U_RUN1 ? TC_TURN + (u - U_RUN0) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
+const RUN_PATH = [[-8, 225, 0], [0, 20, 0], [0, -18, 0]], PATH_LEN = [205, 38];
+function pathAt(f) {   // fraction 0..1 of the run -> plan point
+  const tot = PATH_LEN[0] + PATH_LEN[1], d = clamp(f) * tot;
+  return d <= PATH_LEN[0] ? [lerp(-8, 0, d / PATH_LEN[0]), lerp(225, 20, d / PATH_LEN[0]), 0] : [0, lerp(20, -18, (d - PATH_LEN[0]) / PATH_LEN[1]), 0];
+}
+function girlRun(view, u) {
+  const q = P3(view), A = u < 0.8 ? gA : gB, clip = u < 0.8 ? RUN_ON : RUN_BACK, person = u < 0.8 ? girlOn : girlBack;
+  const tc = tcOf(u), s = play(tc, clip), end = play(TC_END, clip), D = end.pose.root[2] || 1;
+  const f = clamp((s.pose.root?.[2] ?? 0) / D), pl = pathAt(f), feet = q(...pl), k = 25.5 * feet.s;
+  const at = { x: feet.x + (s.pose.root?.[2] ?? 0) * k, y: feet.y, k, yaw: s.yaw, on: "floor" };   // dir -1: the clip's root travel carries her left; the path (not the clip) sets where the feet land
+  return { person, pose: { ...s.pose, expr: "fear" }, at, feet, k, f, tc };
+}
+function draw5(t, x) {
+  begin(LK.shotThreat(5));
+  const u = t - T5, dur = x.t1 - x.t0, th = LK.shotThreat(5);
+  const view = SW.viewAt("P-RUN", { to: { cx: 570 }, u: u / dur }), q = P3(view);
+  const Sx = SP.porch(view, t, { shot: 5, threat: th });
+  // the empty hammock still swinging (load 0)
+  const gf = q(-8, 225, 0), a = q(...SW.PLAN.PORCH.chinchorro.hooks[0]), b = q(...SW.PLAN.PORCH.chinchorro.hooks[1]);
+  const H = hammock([a.x, a.y], [b.x, b.y], 0, { k: 25.5 * gf.s, floor: gf.y, seat: 1.9, seatX: gf.x, sway: hammockSwing(t, { amp: 6, die: 1.5, t0: T5 }), colour: LK.M.hamGirl, legs: -1 });
+  // the girl
+  const G = girlRun(view, u);
+  const girlSvg = drawLayered(G.person, G.pose, G.at);
+  // grandma: in the doorway at (0,-35), facing out (3/4 toward the porch), reaches to the girl's near shoulder u 1.30-2.05, the pair slips left out of the light by 10.80
+  const gq = q(0, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
+  const slip = -0.9 * ease((u - 1.75) / 0.30);
+  const shoulder = (tt) => { const Gx = girlRun(view, tt); return [Gx.at.x + 0.15 * Gx.k, Gx.at.y - 3.9 * Gx.k]; };
+  const sh = shoulder(Math.max(u, 1.5));
+  const tgt = () => [(sh[0] - gq.x) / kg, (gq.y - sh[1]) / kg];
+  const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.30, t1: T5 + 2.05, ramp: 0.25 });
+  const granSvg = drawLayered(gran, gst.pose, { x: gq.x + (gst.x + slip) * kg, y: gq.y, k: kg, yaw: gst.Y, on: "floor" });
+  const girlSlip = u > 1.75 ? drawLayered(G.person, G.pose, { ...G.at, x: G.at.x + slip * G.k }) : girlSvg;
+  // him: stands at the rise mark, the swipe at 9.35 closes on air 0.5 hh behind her head at 9.62
+  const hq = q(RISE[0], RISE[1], 0), kh = 25.5 * hq.s, hp = headPx(view);
+  const target = [hp[0] + 0.5 * G_K(view), hp[1]];
+  const yaw = -35;
+  const s = t < SWIPE_T ? S.stand(t - T5, { dir: -1, yaw, face: "stare" }) : S.swipe(t - SWIPE_T, { dir: -1, yaw, target, face: "stare" });
+  const D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: hq.x, y: hq.y, k: kh });
+  const svg = Sx.back + Sx.light + H.back + H.front + (u > 1.75 ? girlSlip : girlSvg) + granSvg + D.back + D.front + Sx.mid + Sx.front + cutGlow(Sx.glow) + finish(t);
+  faces(x);
+  return svg;
+}
+// the girl's head px at the swipe aim time (head log of a quiet pre-draw; cached: a pure function of the view at that time)
+let AIM = null;
+function headPx(view) {
+  if (AIM) return AIM;
+  const keep = globalThis.__HEADLOG; globalThis.__HEADLOG = [];
+  const G = girlRun(SW.viewAt("P-RUN", { to: { cx: 570 }, u: (SWIPE_AIM_T - T5) / 2.05 }), SWIPE_AIM_T - T5);
+  drawLayered(G.person, G.pose, G.at);
+  const fb = faceBoxes(); globalThis.__HEADLOG = keep;
+  AIM = fb.length ? [fb[0].x, fb[0].y] : [G.at.x, G.at.y - 4.4 * G.k];
+  return AIM;
+}
+const G_K = (view) => girlRun(SW.viewAt("P-RUN", { to: { cx: 570 }, u: (SWIPE_AIM_T - T5) / 2.05 }), SWIPE_AIM_T - T5).k;
+
+// ================================================================================================ SHOT 6 + 7 shared (room)
+const HAT = { gran: [-30, -45, 0], girl: [40, -60, 0] };
+const CUT6 = 11.85, DROP0 = 11.25, DROP1 = 11.65;
+const gActor = actor(gran, { dir: 1 }), kActor = actor(girlBack, { dir: -1 });
+const GRAN_Y = 145;   // back 3/4 toward the door (stock yaw 180 = back)
+const HIDE = kActor.hideFace(9);
+function granState(t, o = {}) {   // grandma's state: rest facing the door, then the reach / step of the shot
+  const base = { ...gActor.rest(t), Y: GRAN_Y };
+  return base;
+}
+const wrapY = (y) => ((y + 180) % 360 + 360) % 360 - 180;
+function drawGran(st, feet, k) { return drawLayered(gran, st.pose, { x: feet.x + (st.x ?? 0) * k, y: feet.y, k, yaw: wrapY(st.Y), on: "floor" }); }
+function drawGirlHide(view, t, t0) {
+  const q = P3(view)(...HAT.girl), k = 25.5 * q.s, s = play(1.2 + (t - t0), HIDE);
+  return { svg: drawLayered(girlBack, { ...s.pose, expr: "fear" }, { x: q.x, y: q.y, k, yaw: s.yaw, on: "floor" }), k };
+}
+
+// the bar: upright in her fist at the E (screen right) end, falls 11.25-11.65 into the brackets
+function barState(t) { const u = clamp((t - DROP0) / (DROP1 - DROP0)); return u <= 0 ? { state: "drop", u: 0, pivot: "E" } : u >= 1 ? { state: "brackets" } : { state: "drop", u, pivot: "E" }; }
+const AJI_S = (R) => R.at.ajiNail;
+
+function draw6(t, x) {
+  const u = t - x.t0, dur = x.t1 - x.t0, A = t < CUT6;
+  const th = A ? 0.6 : 0.5;
+  begin(th);
+  const view = A ? SW.view("H-DOOR") : SW.viewAt("H-TABLE", { to: { F: 940 }, u: (t - CUT6) / (x.t1 - CUT6) });
+  const L = SW.lightTimeline(6, u, { dur });
+  const R = RM.room(view, t, { ...RM.optsFor(6, u, dur), threat: th, seed: 6, bar: false });
+  let svg = R.back;
+  if (A) {
+    const q = P3(view);
+    const bc = R.at.bar, kb = bc.s;
+    const bst = barState(t);
+    // grandma at (-30,-45), back 3/4 to us, her hand on the bar's pivot end until u .5 of the drop
+    const gq = q(...HAT.gran), kg = 25.5 * gq.s, st0 = granState(t);
+    const gripOf = (tt) => { const p = PR.gripPoint("bar", barState(tt), "endE").p; return [bc.x + p[0] * kb, bc.y + p[1] * kb]; };
+    const rel = DROP0 + 0.5 * (DROP1 - DROP0);
+    const gst = reachTo(gActor, st0, "R", (tt) => { const g = gripOf(Math.min(tt, rel)); return [(g[0] - gq.x) / kg, (gq.y - g[1]) / kg]; }, { t, t0: x.t0 - 1, t1: rel + 0.4, ramp: 0.2 });
+    const girl = drawGirlHide(view, t, x.t0);
+    // the plank door slams on the cut: a 3 f shake, then the door still shaking from outside (2 px, 6 f)
+    const f = (t - 10.83) * 30, f2 = (t - 11.20) * 30;
+    const dx = f >= 0 && f < 3 ? 5 * (f % 2 < 1 ? 1 : -1) * (1 - f / 4) : f2 >= 0 && f2 < 6 ? 2 * (Math.floor(f2) % 2 ? -1 : 1) : 0;
+    const aji = PR.prop("aji", R.at.ajiNail.x, R.at.ajiNail.y, R.at.ajiNail.s, { state: "onNail", id: "aji" }, t);
+    svg += girl.svg + `<g transform="translate(${dx.toFixed(1)} 0)">${R.mid}</g>` + aji + PR.prop("bar", bc.x, bc.y, kb, { ...bst, id: "bar" }, t) + drawGran(gst, gq, kg) + R.front + R.light;
+  } else {
+    const cp = R.at.tablePlate;
+    svg += R.mid + PR.prop("candle", cp.x, cp.y, cp.s, { ...PR.candleFromLight(L), id: "candle" }, t) + R.front + R.light;
+  }
+  svg += finish(t);
+  faces(x);
+  return svg;
+}
+
+// ================================================================================================ SHOT 7
+const CUT7 = 13.30, FING0 = 12.50, SLAP_T = 13.70, RIP = 13.35, SLAP0 = 13.60;
+function draw7(t, x) {
+  const u = t - x.t0, A = t < CUT7, th = A ? 0.95 : 0.9;
+  begin(th);
+  const view = A ? SW.viewAt("H-CRACK", { to: { F: 1380 }, u: (t - x.t0) / (CUT7 - x.t0) }) : SW.view("H-DOOR");
+  const R = RM.room(view, t, { ...RM.optsFor(7, u, x.t1 - x.t0), threat: th, seed: 7 });
+  const CK = RM.crack(view, t, { ...RM.optsFor(7, u, x.t1 - x.t0), threat: th, seed: 7 });
+  const q = P3(view), cm = q(...SW.ANCHORS.crackMid), kc = 25.5 * cm.s;
+  const fing = (slap) => S.crackFingers(t - FING0, { at: [R.at.fingers.x, R.at.fingers.y], k: kc, dir: 1, curl: 1, slap, silent: false });
+  const F = fing(t >= SLAP_T ? SLAP_T - FING0 : null);
+  let svg = R.back + `<g transform="translate(${(F.shake || 0).toFixed(1)} 0)">${R.mid}</g>` + F.svg + (F.wisps || "") + CK.front;
+  if (A) {
+    svg += aji7(R, t, null);
+  } else {
+    const gq = q(...HAT.gran), kg = 25.5 * gq.s, step = walkTo(gActor, { ...gActor.rest(0), Y: GRAN_Y }, -0.6, { dur: 0.3 });
+    const base = t < CUT7 + 0.3 ? { ...step.at(Math.max(0, t - CUT7)), Y: GRAN_Y } : { ...gActor.rest(t), Y: GRAN_Y, x: -0.6 };
+    const gx = (g) => [(g[0] - gq.x) / kg, (gq.y - g[1]) / kg];
+    const nail = [R.at.ajiNail.x, R.at.ajiNail.y], fist = [cm.x + 0.8 * 64 * cm.s, cm.y - 0.1 * kc];
+    const tgt = (tt) => (tt < RIP ? gx(nail) : gx([lerp(nail[0], fist[0], ease((tt - RIP) / 0.25)), lerp(nail[1], fist[1], ease((tt - RIP) / 0.25))]));
+    const gst = reachTo(gActor, base, "R", tgt, { t, t0: CUT7, t1: 14.6, ramp: 0.2 });
+    const talk = x.talk("L05", t);
+    if (talk > 0.03) gst.pose = { ...gst.pose, expr: { state: "talk", talk, look: 0 } };
+    const girl = drawGirlHide(view, t, x.t0 - 2);
+    svg += girl.svg + drawGran(gst, gq, kg) + aji7(R, t, { gst, gq, kg, cm, fist });
+  }
+  svg += R.front + CK.light + R.light + finish(t);
+  faces(x);
+  return svg;
+}
+function aji7(R, t, g) {
+  const n = R.at.ajiNail;
+  if (t < RIP) return PR.prop("aji", n.x, n.y, n.s, { state: "onNail", id: "aji" }, t);
+  if (!g) return "";
+  const kc = g.cm.s;
+  const pr = t < SLAP0 ? { state: "held", id: "aji" } : { state: "slap", u: clamp((t - SLAP0) / 0.2), dir: -1, id: "aji" };
+  const hp = holdProp(gran, g.gst.pose, { x: g.gq.x + (g.gst.x ?? 0) * g.kg, y: g.gq.y, k: g.kg, yaw: wrapY(g.gst.Y), on: "floor" }, "R",
+    { id: "aji", grip: [0, 3.2 * kc], draw: (px, py, rot) => PR.prop("aji", px, py, kc, { ...pr, rot }, t) });
+  return hp.svg;
+}
+
+export const shots = [{ shot: 5, draw: draw5 }, { shot: 6, draw: draw6 }, { shot: 7, draw: draw7 }];
