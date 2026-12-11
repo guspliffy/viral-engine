@@ -78,3 +78,13 @@ intended S13 HEAD_TILT girl p2a  reclined in the hammock before she looks up at 
 intended S14 HEAD_TILT silbon p2a  his head hangs upside down through the gap looking down (design, gapFace)
 intended S15 HEAD_TILT silbon p2a  his head hangs upside down above the frame (design, gapFace)
 intended S14 CUT_POSE silbon.N p2a  cut S14 -> S15: the hand rests hovering over the sack neck, S15 untie closes the pinch over 12 f after the cut (spec: pinch at f13); the lib untie hover sits 100 px from gapRest hover, so a hand-over inside the move would pop
+intended S05 ARM_POP silbon.R p1b the swipe lunge: the arm is thrown out in 8 f (spec FABLE 10); one 1/12 s sample at 95 px of the lib move, the girl is out of reach below it
+intended S05 HAND_SNAP silbon.L p1b the swipe lunge: hang -> swipe fingers during the throw (lib move, fromPose blend 8 f)
+intended S05 HAND_POP silbon.L p1b the swipe lunge: fingertip 75 px (limit 70) in one sample, the closing fist (lib move)
+intended S05 CUT_POSE silbon.L p1b cut S04 -> S05 from p1a: the yaw flips 150 -> -35 so near/far arm swap (the sack hand changes side); p1a's end pose
+intended S05 CUT_REACH silbon.L p1b cut S04 -> S05 from p1a: same yaw flip, the strap hand is the far arm in S05
+intended S05 CUT_REACH gran.R p1b cut S05 -> S06: free hand at her side in S05, already holding the upright bar in S06 (new angle, 0.4 s of story between); hand pose matches (open) at the cut
+intended S07 HAND_POP silbon.crack p1b the three fingers slide 0.9 hh in through the crack in 10 f (spec), the crack kit's tip speed
+intended S05 SURFACE_MISSING * p1b stock actors stand on the plan floor; the porch/room floor is not a logged surface (feet judged by legcheck: no finding)
+intended S06 SURFACE_MISSING * p1b same: stock actors on the room floor, no logSurface
+intended S07 SURFACE_MISSING * p1b same: stock actors on the room floor, no logSurface
