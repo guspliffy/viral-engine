@@ -87,13 +87,16 @@ function placeHead(person, pose, k, yaw, target) {   // x, y so that the head ce
   return quiet(() => { globalThis.__HEADLOG = []; drawLayered(person, pose, { x: 0, y: 0, k, yaw, on: "floor" }); const f = faceBoxes().at(-1); return { dx: target.x - (f?.x ?? 0), dy: target.y - (f?.y ?? 0) }; });
 }
 // R1 (FIX-PASS): both sitters and the empty girl hammock come from HM.roomHammock at the working x of the view (H-HAMS gran -117.5 / girl 132.5; H-WIDE gran -152.5)
-const SIT_XS = { "H-HAMS": { gran: -117.5, girl: 132.5 }, "H-WIDE": { gran: -152.5, girl: 192.5 }, "H-GRAN": { gran: -107.5, girl: 132.5 } };
+// H-HAMS gran -92.5, not the working -117.5: at -117.5 her hands sit on the frame edge in S18 (HAND_EDGE)
+const SIT_XS = { "H-HAMS": { gran: -92.5, girl: 132.5 }, "H-WIDE": { gran: -152.5, girl: 192.5 }, "H-GRAN": { gran: -107.5, girl: 132.5 } };
 function sitters(C, t, o = {}) {
   const GRAN_SEAT = [-80, -390, 0], xs = o.xs ?? SIT_XS[C.view.name] ?? SIT_XS["H-HAMS"];
   const out = { gran: "", girl: "" };
-  if (C.cam.depth(GRAN_SEAT) < 50) return out;   // behind the camera (z < 50 cm); in between she slides in from the frame edge as the camera pulls back (a cull at 150 cm popped her in at 52.3)
+  const dp = C.cam.depth(GRAN_SEAT), fade = clamp((dp - 150) / 120);
+  if (fade <= 0) return out;   // closer than 150 cm she is a giant at the frame edge: culled, faded in to 270 cm as the camera pulls back
   try {
     out.gran = HM.roomHammock(C.view, "gran", t, { pose: "sit", x: xs.gran, expr: o.granExpr ?? { state: "calm", look: 0.3 } }).svg;
+    if (fade < 1) out.gran = `<g opacity="${f2(fade)}">${out.gran}</g>`;   // slides in from the frame edge on the H-TABLE -> H-WIDE pull, faded over depth 150-270 cm (no pop)
     out.girl = HM.roomHammock(C.view, "girl", t, o.girlEmpty ? { pose: "empty", x: xs.girl } : { pose: "sit", x: xs.girl, expr: o.girlExpr ?? { state: "calm", look: -0.2 } }).svg;
   } catch (e) { return { gran: "", girl: "" }; }   // a hook behind the camera in the H-TABLE -> H-WIDE pull: nobody is in frame there
   return out;
@@ -209,12 +212,12 @@ function draw19(t, x) {
   const flame = C.r(SW.ANCHORS.flame), tgt = C.r([150, -440, 84]), k = C.k;
   const dx = tgt.x - flame.x, dy = tgt.y - flame.y, dl = Math.hypot(dx, dy) || 1, from = [flame.x - dx / dl * 0.4 * k, flame.y - dy / dl * 0.4 * k];
   const tSw = x.t0, swO = { at: C.at, dir: 1, from, to: [tgt.x, tgt.y], flameAt: [flame.x, flame.y] }, sw = S.sweep(t - tSw, swO);
-  const c7 = clackOf(x, 7), LEAD7 = 0.6, tL = c7 - 20 / 30 - LEAD7;   // bone 7: layBone starts its 0.6 s lead at tL, eased from the end of the sweep (Wave A: fromPose)
+  const c7 = clackOf(x, 7), LEAD7 = 0.8, tL = c7 - 20 / 30 - LEAD7; if (process.env.P2B_DBG && t === x.t0) console.error("SWEEP dur", sw.dur, "pass", sw.flame?.tPass, "tL", tL);   // bone 7: layBone starts its 0.6 s lead at tL, eased from the end of the sweep (Wave A: fromPose; lead 0.8 instead of 0.6: slower return, under the px cap as far as the camera pull allows)
   let s;
   if (t >= tL) s = S.layBone(t - (c7 - 20 / 30), 7, layOpts(C, 7, { fromPose: S.sweep(tL - tSw, swO), lead: LEAD7 }));
   else s = sw;   // the sweep runs until the lead of bone 7 begins (tL); layBone eases from the sweep state AT tL
-  // cut S18 -> S19 (50.80): his hand keeps the state it had in shot 18 (layBones' "pinch", open) for the first 5 f, then it is the sweep
-  if (t < x.t0 + 5 / 30 && s.gap?.hand) s = { ...s, gap: { ...s.gap, hand: { ...s.gap.hand, name: "pinch" } } };
+  // cuts S18 -> S19 (50.80) and S19 -> S20 (53.10): his hand keeps the one state "pinch" (layBones' open hand) through the sweep too, so the cut and the sweep -> layBone swap show no change of pose
+  if (s.gap?.hand && s.gap.hand.name === "sweep") s = { ...s, gap: { ...s.gap, hand: { ...s.gap.hand, name: "pinch" } } };
   const D = himOf(s);
   const sit = sitters(C, t, { girlEmpty: true, xs: SIT_XS["H-WIDE"], granExpr: { state: "calm", look: 0.2 } });
   const flinch = 8 * (0.5 - 0.5 * Math.cos(2 * Math.PI * clamp((t - 51.50) / (4 / 30))) ) * (t >= 51.5 && t < 51.5 + 4 / 30 ? 1 : 0), after = t >= 51.5 + 4 / 30 ? 8 * (1 - ease((t - 51.64) / 0.6)) : 0;
