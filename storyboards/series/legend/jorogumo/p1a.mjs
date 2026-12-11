@@ -160,12 +160,17 @@ function draw3(t, x) {
 
 // ================================================================== SHOT 4 (6.35-7.65) the father runs
 const V4_0 = FW.VIEWS["F-EDGE"], DIRX = 1;
-const view4 = (u, dur) => ({ ...V4_0, cx: V4_0.cx - DIRX * 180 * sm(u / dur) });
-const RUN = Ad.run(2), TC0 = 0.40;
+const RUN = Ad.run(3), TC0 = 0.40;
+// the camera follows him: cx shifts by (540 - his root screen x, 4 f ago) so he stays near the middle
+const KD4 = FW.anchor(V4_0, "block").k;
+const toRock4 = [AN.rockEdge[0] - AN.block[0], AN.rockEdge[1] - AN.block[1]], tl4 = Math.hypot(...toRock4);
+const P04 = [AN.block[0] + 60 * toRock4[0] / tl4, AN.block[1] + 60 * toRock4[1] / tl4, 25];
+const baseX = (u) => pt(V4_0, P04).x + (play(TC0 + Math.max(0, u), RUN).pose.root?.[2] ?? 0) * KD4;
+const view4 = (u) => ({ ...V4_0, cx: V4_0.cx + 540 - baseX(u - 4 / 30) });
 const AXE_K = 0.0;   // set per frame (px per cm from the father's k)
 function draw4(t, x) {
   begin();
-  const u = t - x.t0, dur = x.t1 - x.t0, v = view4(u, dur), th = 0.70;
+  const u = t - x.t0, dur = x.t1 - x.t0, v = view4(u), th = 0.70;
   const S = FW.pool(v, t, { dawn: 0, threat: th, seed: 1 });
   // father: starts at the block + 60 cm toward the rock, k from the block anchor
   const bq = FW.anchor(V4_0, "block"), kd = bq.k;
