@@ -29,3 +29,4 @@
 - stock/lie.mjs lieSide/futonLie/dragFeetFirst; gates pass (intended triaged); parity same. Sheets lie-moves*.jpg.
 - OPEN: prone legs straight (knees bend forward only); wallSit/axe/doze only in side + above34 views; caller picks sink/slide x; no hair/hem lag in the drag; feet plain; quilt end slightly pointed. Girl in proof = stand-in.
 - LEARNED: lying = at.rot rolling the figure about the pelvis (rot = h-90 for heading h); legPoles is an offset from the hip, z<0.3 clamped (prone legs straight); layout solves through a quiet wrapper or the gates see internal pops; girl slit/fakeSleep/shout lids need colour keys browC + brow:"none"; a head tilt needs dy compensation or HEAD_TILT.
+## B0 board core (done): board.mjs + proof/board-smoke.mjs; DUR 93.45, 39 shots black placeholders. LEARNED: cues.black is an array; `lines` = [[id, at]]; kit cut = shots[].cuts array.
