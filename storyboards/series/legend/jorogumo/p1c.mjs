@@ -61,11 +61,12 @@ function stumpPlan(g) {
 }
 function draw9(t, x) {
   begin();
-  const u = t - x.t0, th = 1.0;
+  const u = t - x.t0, th = 0.9;   // S09-S11 share th 0.9 / dawn 0 (Sol 10)
   let v = V9;
   if (u >= 0.50 && u <= 0.70) { const a = (u - 0.50) / 0.20, d = Math.sin(a * Math.PI) * 10; v = shakeAt(v, wob(u, d, 11, 0.4), wob(u, d, 9, 1.9)); }
   if (u >= 1.70 && u <= 1.85) { const a = (u - 1.70) / 0.15, d = Math.sin(a * Math.PI) * 6; v = shakeAt(v, wob(u, d, 11, 0.4), wob(u, d, 9, 1.9)); }
-  const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: stumpGoneAt(u), seed: 1 });
+  JLK.mood(th, 0); JLK.M.stump = "#a5734a"; JLK.M.stumpTop = "#e0b27a";   // Sol 8: fresh wood + roots lighter (roots share M.stump: lib has one colour for both)
+  const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: stumpGoneAt(u), seed: 1, keepMood: true });
   const D = womanFar(v, t, "pause");
   const P = [AN.rockEdge[0] - 60, AN.rockEdge[1] + 40, 30];
   const pr = pair(v, P, 1, u + 2);
@@ -80,7 +81,7 @@ function draw9(t, x) {
   const man = () => pr.svg();
   let svg = S.back + D.back + D.body + D.front + S.veil + S.mid;
   svg += floorPool({ x: pr.q.x, y: pr.q.y, rx: 260 * pr.k / 105, col: E.sun, a: 0.30 });
-  svg += line + loops.back + man() + bodyLight(man, pr.s.F.pose, { x: pr.q.x, y: pr.q.y, k: pr.k, on: "floor" }, { from: [-300, 500], col: E.sun, a: 0.30 }) + loops.front;
+  svg += line + loops.back + loops.front + man() + bodyLight(man, pr.s.F.pose, { x: pr.q.x, y: pr.q.y, k: pr.k, on: "floor" }, { from: [-300, 500], col: E.sun, a: 0.30 });   // Sol 8: the coils stay behind the pair
   svg += FW.rings([], t) + S.front + S.light;
   faces(x);
   return svg + finish(t);
@@ -95,13 +96,16 @@ function setHeads(s, dF, dK) { s.F.pose.head = { ...(s.F.pose.head ?? {}), yaw: 
 const V10 = FW.VIEWS["F-FACE"], P10 = [AN.rockEdge[0] - 60, AN.rockEdge[1] + 40, 30], PH10 = [AN.girlHead[0], AN.girlHead[1], 30];   // 10 and 11A: the pair at the her-head plan point (the rockEdge spot is behind / off the F-FACE and F-LOW cameras)
 function draw10(t, x) {
   begin();
-  const u = t - x.t0, th = 0.30;
+  const u = t - x.t0, th = 0.9;
   const v = reframe(V10, 0.75 * (1 + 0.03 * clamp(u / 1.75)), PH10, [520, 1200]);
   const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: 1, seed: 1 });
   const D = womanFar(v, t, "pause");
   const q = pt(v, PH10), k = 25.5 * q.s;
   const s = embrace(Ad, Ag, u + 5, { phase: "clutch", yaw: 35, exprF: "stern", exprK: "fear" });
-  s.F.pose.breath = clamp((s.F.pose.breath ?? 0) * 1.6); s.K.pose.breath = clamp((s.K.pose.breath ?? 0) * 1.6);
+  // Sol 9: two uneven breaths (1.1 s, 0.8 s) then settle; amplitude 0.04 hh via the breath channel
+  const br = u < 1.1 ? Math.sin(Math.PI * u / 1.1) : u < 1.9 ? Math.sin(Math.PI * (u - 1.1) / 0.8) * 0.85 : 0;
+  s.F.pose.breath = clamp(br); s.K.pose.breath = clamp(br * 0.9);
+  for (const p of [s.F.pose, s.K.pose]) { p.breathAmp = 0.04; p.breathSh = 0.04; }
   const f = (u - 0.9) * 30; s.K.pose.blink = f < 0 || f > 6 ? 0 : f < 2 ? f / 2 : 1 - (f - 2) / 4;
   const man = () => drawEmbrace(dad, girl, s, { x: q.x, y: q.y, k });
   let svg = S.back + D.back + D.body + D.front + S.veil + S.mid;
@@ -113,13 +117,13 @@ function draw10(t, x) {
 }
 
 // ================================================================== SHOT 11 (19.25-21.45) "Clever... clever.": A F-LOW the pair + falls, B F-GAP her face talking
-const V11A = FW.VIEWS["F-LOW"], V11B = FW.VIEWS["F-GAP"], PH = AN.girlHead;
+const V11A = V9, V11B = FW.VIEWS["F-GAP"], PH = AN.girlHead;
 function draw11A(t, x) {
   begin();
-  const u = t - x.t0, th = 0.80, v = reframe(V11A, 1.0, PH, [380, 1250]);
+  const u = t - x.t0, th = 0.9, v = reframe(V11A, 1.4, [P10[0], P10[1], 120], [560, 900]);   // D8: F-GRAB reframed on the pair's heads, girl head k ~200
   const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: 1, seed: 1 });
   const D = womanFar(v, t, "pause");
-  const q = pt(v, PH10), k = 25.5 * q.s;
+  const q = pt(v, P10), k = 25.5 * q.s;
   const s = embrace(Ad, Ag, u + 6, { phase: "clutch", yaw: 35, exprF: "stern", exprK: "fear" });
   const uw = t - x.word("L04", 0);   // first "Clever" (19.45): his head turns to the falls over 8 f, hers 3 f later
   setHeads(s, turn(uw, 0, 20, 8), turn(uw, 3 / 30, 20, 8));
@@ -134,7 +138,7 @@ function draw11A(t, x) {
 }
 function draw11B(t, x) {
   begin();
-  const uB = t - x.cut[0], th = 0.80, g0 = FW.anchor(V11B, "gap");
+  const uB = t - x.cut[0], th = 0.9, g0 = FW.anchor(V11B, "gap");
   const v = reframe(V11B, 1.08, AN.gap, [540, 900]);
   const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: 1, seed: 1 });
   const gp = FW.anchor(v, "gap"), kw = gp.k;
@@ -149,28 +153,44 @@ function draw11B(t, x) {
 function draw11(t, x) { return t < x.cut[0] ? draw11A(t, x) : draw11B(t, x); }
 
 // ================================================================== SHOT 12 (21.45-23.85) wide: he carries her away, the pale hand takes the sandal
-const V12 = FW.VIEWS["F-WIDE"], T_HAND = 22.30;
+const V12 = FW.VIEWS["F-WIDE"], T_HAND = 22.20, CL = [22.40, 23.00];   // Sol 12: close-up on the sandal 22.40-23.00 (0.6 s); hand rise 5 f, close 10 f, down 10 f so the whole grab + pull fits
+const PATH_A = [-700, 150, 25];   // Sol 11: the path to the SW (lib SPOTS pathA); they walk toward it
 function draw12(t, x) {
   begin();
-  const u = t - x.t0, th = 0.60, v0 = V12, sc = 1 + 0.03 * clamp(u / 2.4);
-  const v = reframe(v0, sc, P10, pt(v0, P10).x != null ? [pt(v0, P10).x, pt(v0, P10).y] : [540, 1000]);
-  const S = FW.pool(v, t, { dawn: 0, threat: th, stumpGone: 1, seed: 1 });
-  const D = womanFar(v, t, "pause", -40);
-  const q = pt(v, P10), k0 = 25.5 * q.s;
-  const s = embrace(Ad, Ag, u + 2.0, { phase: "walk", travel: 3 });
-  const trav = s.travel ?? 0, k = k0 * (1 - 0.03 * trav), yy = q.y - trav * k0 * 0.1;
-  const man = () => drawEmbrace(dad, girl, s, { x: q.x, y: yy, k });
-  const sq = FW.sandalAt(v, t - 3.15), kcm = sq.k / 25.5;
-  const hand = J.joroHand(t - T_HAND, { at: [sq.x, sq.y], k: sq.k, waterY: sq.y, owner: "joro" });
-  const wlq = FW.waterLine(v, sq.x - 200, sq.x + 200, t, sq.y);
-  const gx = hand.grip ?? [sq.x, sq.y];
-  const sandal = JP.prop("sandal", gx[0], gx[1], kcm, { state: "float", water: sq.y }, t);
+  const u = t - x.t0, th = 0.9, close = t >= CL[0] && t < CL[1];
+  const mkS = (v) => FW.pool(v, t, { dawn: 0, threat: th, stumpGone: 1, seed: 1 });
+  const sandalFx = (v, R) => {
+    const sq = FW.sandalAt(v, t - 3.15), kcm = sq.k / 25.5;
+    const hand = J.joroHand(t - T_HAND, { at: [sq.x, sq.y], k: sq.k, waterY: sq.y, owner: "joro", rise: 5, close: 10, down: 10 });
+    const wlq = FW.waterLine(v, sq.x - 200, sq.x + 200, t, sq.y);
+    const sink = clamp((t - T_HAND - 0.5) / 0.45);   // the hand drags it down (down phase 0.5-0.83 s after T_HAND): the sandal's own sink 0..1
+    const sandal = JP.prop("sandal", sq.x, sq.y, kcm, { state: "float", water: sq.y, sink }, t);
+    if (t >= T_HAND + 0.1) R.push({ x: sq.x, y: sq.y, t0: T_HAND + 0.1, k: 0.8 * sq.k, n: 3, life: 2.2 });
+    if (t >= 23.00) R.push({ x: sq.x, y: sq.y, t0: 23.00, k: sq.k, n: 3, life: 2.2 });
+    return wlq.wrap(sandal + (t >= T_HAND ? hand.svg : ""));
+  };
   const R = [];
-  if (u > 0.85) R.push({ x: sq.x, y: sq.y, t0: T_HAND, k: 0.8 * sq.k, n: 3, life: 2.2 });
-  if (u > 1.65) R.push({ x: sq.x, y: sq.y, t0: 23.10, k: sq.k, n: 3, life: 2.2 });
+  if (close) {
+    const sq0 = FW.sandalAt(V12, CL[0] - 3.15), sc = 450 / sq0.k;   // sandal point of the view follows the sandal (camera locked on it)
+    const v = reframe(V12, sc, FW.sandalPlan(t - 3.15), [540, 1450]);
+    const S = mkS(v);
+    let svg = S.back + S.veil + S.mid;
+    svg += sandalFx(v, R);
+    svg += FW.rings(R, t) + S.front + S.light;
+    faces(x);
+    return svg + finish(t);
+  }
+  const v0 = V12, sc = 1 + 0.03 * clamp(u / 2.4);
+  const v = reframe(v0, sc, P10, [pt(v0, P10).x, pt(v0, P10).y]);
+  const S = mkS(v);
+  const D = womanFar(v, t, "pause", -40);
+  const s = embrace(Ad, Ag, u + 2.0, { phase: "walk", travel: 6 });
+  // Sol 11: two+ planted steps, the pair drifts down the path toward the left frame edge (x -3.5 k per hh walked, 0.12 k down: the lib walk is in place, the drawing moves)
+  const trav = s.travel ?? 0, q0 = pt(v, P10), k = 25.5 * q0.s, q = { x: q0.x - trav * k * 3.5, y: q0.y + trav * k * 0.12 };
+  const man = () => drawEmbrace(dad, girl, s, { x: q.x, y: q.y, k });
   let svg = S.back + D.back + D.body + D.front + S.veil + S.mid;
-  svg += man() + bodyLight(man, s.F.pose, { x: q.x, y: yy, k, on: "floor" }, { from: [-300, 500], col: E.sun, a: 0.30 });
-  svg += wlq.wrap(sandal + (t >= T_HAND ? hand.svg : ""));
+  svg += man() + bodyLight(man, s.F.pose, { x: q.x, y: q.y, k, on: "floor" }, { from: [-300, 500], col: E.sun, a: 0.30 });
+  svg += sandalFx(v, R);
   svg += FW.rings(R, t) + S.front + S.light;
   faces(x);
   return svg + finish(t);
