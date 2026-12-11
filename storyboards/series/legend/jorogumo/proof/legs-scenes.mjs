@@ -92,7 +92,7 @@ function sheets(want) {
     // row D: the whole rig at k 30 (rest, half open, folded) and at k 60
     [[30, 1, "k 30 open 1"], [30, 0.5, "k 30 open .5"], [30, 0, "k 30 open 0"]].forEach(([k, op, lab], i) => { const C = joroCeiling(0, { x: 300, y: 300, k, open: op, owner: null }); g += tile(`<rect x="-100" y="-100" width="1200" height="1200" fill="${WOOD}"/>` + C.svg, [0, 100, 600, 525], i * 400, 800, 400, 350, lab); });
     { const C = joroCeiling(0, { x: 600, y: 330, k: 60, owner: null }); g += tile(`<rect x="-100" y="-100" width="1400" height="1200" fill="${WOOD}"/>` + C.svg, [0, 0, 1200, 760], 0, 1150, 553, 350, "k 60"); }
-    { const L = demoLeg([40, 150], 130, 1, "rest"); g += tile(`<rect x="0" y="0" width="1500" height="1500" fill="${WOOD}"/>` + L.svg, [0, 0, 700, 380], 553, 1150, 647, 350, "k 130 x 0.92: rings, edge line, knee 1"); }
+    { const L = demoLeg([40, 150], 130, 1, "rest"); g += tile(`<rect x="0" y="0" width="1500" height="1500" fill="${WOOD}"/>` + L.svg, [0, 0, 700, 380], 553, 1150, 647, 350, "k 130 x 0.92: rings, edge line (out), knee 1"); }
     jobs.push(["joro-legs.jpg", 1200, 1500, `<svg x="0" y="0" width="1200" height="1500" viewBox="0 -600 1200 2100" preserveAspectRatio="none">${g.replace('height="1500" fill', 'y="-600" height="2100" fill')}</svg>`.replace("<svg x", "<svg x")]); }
   if (on("ceiling")) { resetIds(); let g = `<rect width="1200" height="1422" fill="#000"/>`;
     [[130, 0, 430], [130, 0.5, 430], [130, 1, 430], [60, 0, 300], [60, 0.5, 300], [60, 1, 300]].forEach(([k, op, cx], i) => { const C = joroCeiling(1.7, { x: 540, y: k > 100 ? 620 : 560, k, open: op, cordX: cx, owner: null });

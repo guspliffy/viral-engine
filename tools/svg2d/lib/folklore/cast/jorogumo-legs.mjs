@@ -37,6 +37,9 @@
 // 1080 frame only femurs, knee 1 and half the tibias are inside: knees 1 sit within +-3.5 hh. ALL tips in frame needs k <= 62 (or o.leg 0.5).
 // o (all optional):
 //   x 540, y 560, k 130        rot 0  deg, turns the whole form        leg 1  scale on the three leg lengths (1 = DESIGN 2.6 / 3.2 / 3.0)
+//   faceAt null     [x, y] px: place her by the FACE centre instead (x, y = faceAt - [0, 1.2 k]). At k 130 the abdomen's rear end is 5.1 hh
+//                   (665 px) above the face centre and the hair ends 4.7 hh (610 px) below it: a face at y 700 keeps the whole abdomen in frame
+//   edge "in"       the legs' edge line: "in" = the concave side, toward the frame bottom (the lamp hangs below her) | "out" | "none"
 //   twangAt null    s: the legs unfold from that time, pair by pair (knees 120 deg -> rest in 8 f, pairs 2 f apart = 14 f in all). null = open
 //   open null       0..1: overrides the clock (0 folded, 1 all planted; the same 14 f schedule)        order "front" | "rear"  the pair that goes first
 //   sway 0.06       hh the body sways (T 2.6 s; tips stay planted, knees give)
@@ -89,7 +92,8 @@
 // is animated by hand). Everything below waterY is clipped. t = seconds from the leg's first frame; before 0 and after 30 f svg = "".
 //   x               px: the screen x of the KNEE (the top of the arch) = 1 m behind where she sank (about 4.9 hh at her k); or at: [x, y] (y = waterY)
 //   waterY          px: the caller's water line           k 44   her scale           dir +1   screen side she sank toward (+1 right): it slides that way
-//                   SIZE: the tibia is 0.18 k wide, the tarsus 0.12 k: under k 70 that is below 12 / 8 px on a 1080 frame (frame the beat closer)
+//   thick 1.4       x the ceiling leg's widths (tibia 0.25 k, tarsus 0.17 k at the knee): one wet leg alone has to read. 1 = the rig's own widths.
+//                   SIZE: under k 60 the tibia is below 15 px on a 1080 frame and the arch below 130 px high: frame the beat closer or pass a larger k
 //   arch 70         deg between tibia and tarsus at the knee while held       slope 18   deg her path dips below the surface
 //   wet "#a9d6c8"   the wet edge line (0.025 hh) and the short water-line ticks        owner null   logs it (logLeg) as owner
 //   ringAt: every time a part breaks the surface: "knee-up" (t about 1 f), "tip-out", "knee-in", "tip-in" (main: true = DESIGN's ONE ring, the
@@ -232,7 +236,7 @@ function abdomenSvg(k) {   // local px (hh x k), origin = body centre, rear = -y
   g += `<path d="${edges}" fill="none" stroke="${J.edge}" stroke-width="${r2(Math.max(0.02 * k, 0.8))}"/>`;
   let rad = ""; const yR = ABD.yc - ABD.b; for (const x of [-0.95, -0.48, 0, 0.48, 0.95]) rad += `M${S(x * 0.12)},${S(yR + 0.04)}L${S(x)},${S(yb(cum[7], x))}`;
   g += `<path d="${rad}" fill="none" stroke="${J.redS}" stroke-width="${r2(Math.max(0.025 * k, 0.8))}" stroke-linecap="round"/>`;
-  g += `<path d="M${S(-3)},${S(-5)}H${S(3)}V${S(1)}H${S(-3)}z${egg.replace(/([ML])(-?[\d.]+),/g, (_, c, x) => `${c}${r2(+x - 0.3 * k)},`)}" fill-rule="evenodd" fill="${J.ink}" opacity="0.2"/></g>`;
+  g += `<path d="M${S(-3)},${S(-5)}H${S(3)}V${S(1)}H${S(-3)}z${egg.replace(/,(-?[\d.]+)/g, (_, y) => `,${r2(+y + 0.32 * k)}`)}" fill-rule="evenodd" fill="${J.ink}" opacity="0.2"/></g>`;   // shade on the rear: she is lit from the lamp below
   return g + `<path d="${egg}" fill="none" stroke="${J.ink}" stroke-width="${r2(Math.max(0.03 * k, 1))}"/>`;
 }
 function thoraxSvg(k) {   // neck, collar V, the two lobes (over the abdomen's front end)
@@ -264,7 +268,7 @@ function lockSvg(chain, w0, k, sheen) {   // a tapering lock through 4 points (C
 
 export function joroCeiling(t, o = {}) {
   const k = o.k ?? 130, sw = o.sway ?? 0.06, lg = o.leg ?? 1, rot0 = o.rot ?? 0, owner = o.owner === undefined ? "joro" : o.owner;
-  let x0 = o.x ?? 540, shift = 0; const y0 = o.y ?? 560;
+  let x0 = o.faceAt?.[0] ?? o.x ?? 540, shift = 0; const y0 = o.faceAt ? o.faceAt[1] - HEADY * k : o.y ?? 560;
   const need = J.cordClear + J.faceHalf + sw;
   if (o.cordX != null) { const d = x0 - o.cordX; if (Math.abs(d) < need * k) { shift = (d === 0 ? (o.cordSide ?? 1) : Math.sign(d)) * need * k - d; x0 += shift; } }
   const poseAt = (tt) => ({ x: x0 + sw * k * Math.sin(TAU * tt / 2.6), y: y0 + 0.4 * sw * k * Math.sin(TAU * tt / 1.3 + 1.3), rot: rot0 + 1.2 * (sw / 0.06) * Math.sin(TAU * tt / 2.6 + 0.9) });
@@ -292,7 +296,7 @@ export function joroCeiling(t, o = {}) {
       const tipS = fkPts(hip, a0, s, b1, b2, L)[3], tipR = fkPts(hip, a0r + dr, s, b1r, b2r, L)[3], w = smooth(e);
       R = ikPts(hip, [tipS[0] + (plant[0] - tipR[0]) * w, tipS[1] + (plant[1] - tipR[1]) * w], s, L, b2 / b1, 124);
     }
-    const Lg = legOut(R, s, { k, owner: owner ? `${owner}.${sd > 0 ? "R" : "L"}${j}` : null, fig: owner }, L, W);
+    const Lg = legOut(R, s, { k, edge: o.edge ?? "in", owner: owner ? `${owner}.${sd > 0 ? "R" : "L"}${j}` : null, fig: owner }, L, W);
     legs[i] = Lg.svg; tips[i] = Lg.tip; knees[i] = Lg.knees; hips[i] = hip;
   }
   const back = [3, 7, 2, 6, 1, 5, 0, 4].map((i) => legs[i]).join("");
@@ -390,7 +394,7 @@ export function joroLegTip(t, o = {}) {
       prev = cur; }
     const last = events.filter((e) => e.what === "tip-in").at(-1) ?? events.at(-1); if (last) last.main = true; }
   if (t < 0 || t >= T3) return { svg: "", ringAt: events, cross: [], pts: at(clamp(t, 0, T3)), done: t >= T3 };
-  const pts = at(t), W = [J.width[1] * k, J.width[2] * k, 0], s = -dir, id = uid("jlt");
+  const pts = at(t), th = o.thick ?? 1.4, W = [J.width[1] * k * th, J.width[2] * k * th, 0], s = -dir, id = uid("jlt");
   const cross = []; for (let i = 0; i < 2; i++) { const a = pts[i], b = pts[i + 1]; if ((a[1] - wy) * (b[1] - wy) < 0) { const u = (wy - a[1]) / (b[1] - a[1]); cross.push({ x: lerp(a[0], b[0], u), w: lerp(W[i], W[i + 1], u), slant: Math.abs((b[0] - a[0]) / (b[1] - a[1])) }); } }
   const leg = limbSvg(pts, W, s, { k, edgeColour: o.wet ?? J.wet, edgeW: 0.025, ringList: ringList([0, L1, L2], [0, W[0], W[1]], k, 1) });
   let ticks = ""; for (const c of cross) { const hw = c.w / 2 * Math.min(3, Math.hypot(1, c.slant)) + 0.05 * k; ticks += `M${r2(c.x - hw)},${r2(wy - 0.012 * k)}H${r2(c.x + hw)}`; }
