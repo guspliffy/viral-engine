@@ -18,3 +18,13 @@ intended S14 ARM_POP *  framing cut at 41.2 inside the shot, the arm starts from
 intended S14 HAND_POP *  framing cut at 41.2 inside the shot, the hand starts from the new framing
 intended S4 NECK_POP girl  the girl's recoil inside the burst moment, designed with the burst
 intended S2 NECK_POP mother  framing cut A to B at 4.23 inside the shot, not continuous
+intended S24 FOOT_UP mother*  stock kneel on her heels, feet a few px in the dark wide, not readable
+intended S25 FOOT_UP mother*  stock kneel on her heels, feet under the skirt hem behind the girl
+intended S25 FOOT_SLIDE *  framing cut at 69.47 inside the shot, feet re-placed by the new camera
+intended S1 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S2 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S3 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S4 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S26 HAND_IN_FACE *  the shoe held up between them overlaps heads on screen by design (girl stands between)
+intended S27 HAND_IN_FACE *  the shoe held up between them overlaps heads on screen by design (girl stands between)
+intended S28 HEAD_POP devil  curlInLap head drop onto her lap, lib move timing
