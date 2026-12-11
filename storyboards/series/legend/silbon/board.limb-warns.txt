@@ -15,3 +15,15 @@ intended S10 HAND_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
 intended S10 HAND_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
 intended S10 LEG_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
 intended S10 LEG_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S03 ARM_POP silbon.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 ARM_POP silbon.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 ARM_POP girl.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 ARM_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP silbon.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP silbon.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP girl.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP silbon.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP silbon.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP girl.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
