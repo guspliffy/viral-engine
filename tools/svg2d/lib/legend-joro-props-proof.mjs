@@ -91,7 +91,7 @@ const A_run = (() => {
 })();
 const A_palms = (u) => {
   // a tall woman (dir 1) holds the axe flat on both open palms at chest height; the two palm contacts come from the axe
-  const XW = 190, base = [XW + 2.3 * KT, FLOOR - 4.6 * KT], ap = JP.points("axe", base[0], base[1], KTM, { state: "palms" }, u), [cA, cB] = ap.contacts;
+  const XW = 190, base = [XW + 1.3 * KT, FLOOR - 4.4 * KT], ap = JP.points("axe", base[0], base[1], KTM, { state: "palms" }, u), [cA, cB] = ap.contacts;
   const tgt = (c) => () => [(c[0] - XW) / KT, (FLOOR - c[1]) / KT];
   const w = ease(u / 0.8), mid = [(cA[0] + cB[0]) / 2, (cA[1] + cB[1]) / 2];
   let st = AT.rest(u);
@@ -103,8 +103,10 @@ const A_palms = (u) => {
 const A_knees = (() => { const clip = AM.sit(3.6); return { dur: clip.dur + 0.2, f: (u) => {
   const s = play(u, clip), XM = 210, at = { x: XM + s.x * KM, y: FLOOR, k: KM, yaw: s.yaw, on: "floor" };
   const seat = AM.seatW();
-  globalThis.__LEGLOG = [];
-  const fig = drawStock(man, s.pose, at), leg = globalThis.__LEGLOG.filter((e) => e.owner.startsWith("tomas")); globalThis.__LEGLOG = null;
+  const keepLeg = globalThis.__LEGLOG, own = [];
+  globalThis.__LEGLOG = own;
+  const fig = drawStock(man, s.pose, at), leg = own.filter((e) => e.owner.startsWith("tomas")); globalThis.__LEGLOG = keepLeg;
+  if (Array.isArray(keepLeg)) keepLeg.push(...own);
   let kneeY = FLOOR - 2.3 * KM, kneeX = XM + 1.0 * KM;
   if (leg.length) { kneeX = leg.reduce((a, e) => a + e.knee[0], 0) / leg.length; kneeY = Math.min(...leg.map((e) => e.knee[1])); }
   const sit = ease((u - 1.2) / 1.0) * (1 - ease((u - 2.9) / 0.6));
