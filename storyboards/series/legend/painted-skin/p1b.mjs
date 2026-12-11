@@ -136,11 +136,15 @@ function draw5(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 6
 const RUN_AT = 11.80, GATE_DX = 20;
+// FIX-PASS D6: the camera comes in (F 1000 -> 1300: Wang ~340 px tall instead of ~260) and the pan-drift grows 40 -> 205 cm (C.x 225 -> 430 over the 2.2 s shot, ease twice: the camera lingers on the window first, then catches up with him) so the window + her silhouette are
+// frame left at the start (x ~155) and the moon gate frame right at the end (x ~865); Wang starts right of the window and ends at the gate; the plan point is re-solved for this camera.
+const F6 = 1300, C6a = 225, C6b = 430, DUR6 = 2.2;
+const view6 = (u) => PW.view("s1-courtyard-wide", { F: F6, C: [C6a + (C6b - C6a) * ease(ease(u / DUR6)), 760, 85] });
 let CLIP6 = null, WX0 = null;
 const run6 = (t, x) => { CLIP6 ??= Aw.run(14); return play(2.0 * (t - x.t0), CLIP6); };
 function wx0(x) {   // world x (cm) of the run's plan point so that his head x at 11.80 is 20 px left of the gate centre (the run travels INSIDE the pose: pose.root, state.x stays 0)
   if (WX0 == null) {
-    const v = PW.view("s1-courtyard-wide", { C: [310 + 40 * ease((RUN_AT - x.t0) / 2.2), 760, 85] }), cam = PW.camera(v), G = PW.ANCHORS.s1GateC;
+    const v = view6(RUN_AT - x.t0), cam = PW.camera(v), G = PW.ANCHORS.s1GateC;
     const gq = cam.project(G), pr = cam.project([G[0], 75, 0]), s = run6(RUN_AT, x);
     const off = headProbe(wang, s.pose, { x: 0, y: 0, k: 100, yaw: s.yaw, on: "floor" })[0] / 100 * HH * pr.s;   // px the head sits right of the plan point at 11.80
     WX0 = G[0] + (gq.x - GATE_DX - off - pr.x) / pr.s;
@@ -149,7 +153,7 @@ function wx0(x) {   // world x (cm) of the run's plan point so that his head x a
 }
 function draw6(t, x) {
   const th = mood(6), u = t - x.t0, L = light(x);
-  const v = PW.view("s1-courtyard-wide", { C: [310 + 40 * ease(u / 2.2), 760, 85] }), cam = PW.camera(v);
+  const v = view6(u), cam = PW.camera(v);
   const lv = PW.lampLevel(L.level("candle1", t), t);
   const win = clamp(L.level("studyWin", t));
   // ---- Wang: run clip at 2x cadence, out leg only, yaw as the clip plays (profile, running east)
