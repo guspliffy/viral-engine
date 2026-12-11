@@ -24,10 +24,11 @@ const limb = (a, b, r) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.h
 const stump = (c, rx, ry, h) => `<path d="M${c[0] - rx} ${c[1]}V${c[1] + h}A${rx} ${ry} 0 0 0 ${c[0] + rx} ${c[1] + h}V${c[1]}Z" fill="${WOOD}"/><ellipse cx="${c[0]}" cy="${c[1]}" rx="${rx}" ry="${ry}" fill="#8a6446" stroke="${WOODS}"/>`;
 const MA = [12, 40], MB = [185, 66];
 export const MODES = [
-  { id: "taut", label: "taut (frame-0 wide, k 3)", dur: 2, draw: (t) => bgS(195, 130) + thread([MA, MB], "taut", t, { k: 3, threat: 1 }) },
+  { id: "taut", label: "taut (frame-0 wide, k 5)", dur: 2, draw: (t) => bgS(195, 130) + thread([MA, MB], "taut", t, { k: 5, threat: 1 }) },
+  { id: "taut-close", label: "taut close (hh 200: ticks, shade edge, glint 60 px)", dur: 2, draw: (t) => bgS(195, 130) + thread([MA, MB], "taut", t, { k: 5, threat: 1, hh: 200 }) },
   { id: "slack", label: "slack (sag 0.14)", dur: 2, draw: (t) => bgS(195, 130) + thread([MA, MB], "slack", t, { k: 3, threat: 1 }) },
   { id: "tighten", label: "tighten 0 -> 1", dur: 2, draw: (t) => bgS(195, 130) + thread([MA, MB], "tighten", t, { k: 3, threat: 1, tight: ramp(t, 0.1, 1.8) }) },
-  { id: "loops-limb", label: "loops 4 turns, wind 0 -> 1 (k 5)", dur: 1.9, draw: (t) => { const seg = { a: [90, 82], b: [158, 82], r: 11 }, o = { k: 5, threat: 1, around: seg, turns: 4, wind: ramp(t, 0.2, 1.6), tight: ramp(t, 0.4, 1.9) }, th = thread([MA, loopHead(MA, seg, o)], "loops", t, o); return bgS(195, 130) + th.back + limb(seg.a, seg.b, seg.r) + th.front; } },
+  { id: "loops-limb", label: "loops 4 turns, wind 0 -> 1 (k 5, hh 200)", dur: 1.9, draw: (t) => { const seg = { a: [90, 82], b: [158, 82], r: 11 }, o = { k: 5, threat: 1, hh: 200, around: seg, turns: 4, wind: ramp(t, 0.2, 1.6), tight: ramp(t, 0.4, 1.9) }, th = thread([MA, loopHead(MA, seg, o)], "loops", t, o); return bgS(195, 130) + th.back + limb(seg.a, seg.b, seg.r) + th.front; } },
   { id: "loops-stump", label: "stump loops 3 turns (k 3)", dur: 1.6, draw: (t) => { const o = { k: 3, threat: 1, ...stumpLoops([112, 54], 38, 11, 62, 3), wind: ramp(t, 0.1, 1.5) }, th = thread([[10, 24], loopHead([10, 24], o.around, o)], "loops", t, o); return bgS(195, 130) + th.back + stump(o.around.c, 38, 11, 62) + th.front; } },
   { id: "creep", label: "creep + hook (k 3)", dur: 3, draw: (t) => bgS(195, 130, 96) + thread([[10, 104], [95, 112], [180, 102]], "creep", t, { k: 3, threat: 1, speed: 62, len0: 6, hook: ramp(t, 2.5, 3.0) }) },
   { id: "pluck", label: "pluck at 0.2 s", dur: 0.6, ts: [0.15, 0.2, 0.2833, 0.3667, 0.45, 0.6], draw: (t) => bgS(195, 130) + thread([MA, MB], "pluck", t, { k: 3, threat: 1, pluckAt: 0.2 }) },
@@ -58,7 +59,7 @@ const CLIP = { walk: A.walk(7), kneel: A.kneel() };
 export const ANKLE_DUR = 4.6;
 // the story chain on the ankle: taut -> loops wind -> loops tighten -> pluck
 function chain(t, from, ank) {
-  const base = { k: ank.k > 150 ? 5 : 3.5, threat: 1, around: ank, turns: 3 }, head = loopHead(from, ank, base);
+  const base = { k: ank.k > 150 ? 5 : 3.5, threat: 1, hh: ank.k, around: ank }, head = loopHead(from, ank, base);
   if (t < 0.8) return thread([from, head], "taut", t, base);
   const wind = ramp(t, 0.8, 2.0), tight = t < 2.0 ? 0.3 : 0.3 + 0.7 * ease(ramp(t, 2.0, 2.8));
   return thread([from, head], "loops", t, { ...base, wind, tight, ...(t > 2.9 ? { pluckAt: 2.9 } : {}) });

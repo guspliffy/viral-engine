@@ -1,5 +1,6 @@
 // Jorogumo THE THREAD (T4, 11 Dec 2026): the monster's hand. ONE helper for every shot that has the thread (1, 2, 5-9, 18, 21, 22, 30, 31).
-// Silver-white, 3-5 px, a 1 px white core, glints that slide along it. Always the brightest thin thing in the frame, never thicker than 5 px.
+// Silver-white, 3-5 px, a 1 px white core, ONE glint that slides along it every 1.2 s. Always the brightest thin thing in the frame, never thicker than 5 px.
+//   X7 (11 Dec): close views (o.hh >= 150) add 2-ply twist ticks #a9b8d6 every 0.12 hh and a shade edge (25 % of the width, gravity side) on the line and on every loop; the glint is 0.3 hh long.
 //
 //   import { thread, threadPath, ankleOf, segmentOf, limbsOf, stumpLoops } from "./legend-joro-thread.mjs";
 //
@@ -19,9 +20,12 @@
 //           "snap"    taut until o.snapAt, then the two cut ends whip back and fall (o.snapU where, 0.5); o.floor clamps the fall (screen y)
 //     t     seconds (the shot's clock); every effect is a function of t, nothing is stored (deterministic: hashes only).
 //   o (all optional; px unless said)
-//     k 3          width of the body (1.5..5; the halo is k + 1.5, never over 5; the core is always 1 px). Frame 0 wide 3, ankle close 5.
+//     k 3          width of the body (1.5..5; the halo is k + 1.5, never over 5; the core is always 1 px). Frame 0 (F-FRAME0, wide): k 5 (at least 5 px wide); ankle close k 5.
+//     hh 0         px per HEAD of the figure the thread belongs to (the child's k): 0 = unknown. hh >= 150 = a close view (shots 2, 6): twist ticks + shade edge (line and loops) and
+//                  turns default 4 (4 snug ankle loops). The glint is 0.3 hh long (9 px when hh is 0).
 //     threat 0.5   0 grey-silver, 1 cool bright silver-white with a pale rim (use 1 on dark violet-black frames)
-//     seed 1       glint phases; glints 2 (count; 0 = none); glintLen 9 (px); the glints slide at about 0.3 of the line a second
+//     seed 1       (spare);  glints 1 (0 = none; more = staggered through the 1.2 s);  glintLen (px; default 0.3 hh, 9 without hh);  glintAt 0.15 (s of the first launch, must be < 0.6)
+//                  the glint travels from pts[0] (the falls end) to the last point in 0.9 s, once every 1.2 s, so every view shows it within 0.6 s of frame 0
 //     sag          slack sag in px at mid (default 0.14 x the chord, max 90);  sagTaut  taut sag (0.012 x chord, max 6)
 //     sway 1       slack sway (0 = still)
 //     tight 1      loops: 0 slack .. 1 taut (the loops grip: radius shrinks 10 %, the line straightens)
@@ -30,7 +34,7 @@
 //     snapAt snapU floor    (see snap)
 //     around       loops: a limb segment { a: [x, y], b: [x, y], r } (ankleOf / segmentOf return exactly this) or a cylinder (the stump)
 //                  { c: [x, y] centre of the TOP ellipse, rx, ry, h } (stumpLoops builds it)
-//     turns 3      1..6;  wind 1  0..1 how far the winding has got (a 10 f turn: wind = clamp((t - t0) / (turns x 0.333), 0, 1));  span [0.05, 0.95]
+//     turns 3 (4 when hh >= 150)  1..6;  wind 1  0..1 how far the winding has got (a 10 f turn: wind = clamp((t - t0) / (turns x 0.333), 0, 1));  span [0.05, 0.95]
 //                  (the part of a..b / the cylinder's height the loops cover);  elev  the loop ellipse flatness (limb 0.3, cylinder ry / rx)
 //     speed 30  len0 12  t0 0  wig 3.5  hook 0  (creep: px a second, px visible at t0, start s, wiggle amplitude px, hook 0..1)
 //   threadPath(pts, mode, t, o) -> { path: [[x, y]...], tip: [x, y], len } the centre line (for a sandal or a hand that has to meet the tip).
@@ -167,7 +171,7 @@ function snapPaths(base, t, o) {
 
 // ---------- loops ----------
 function helix(o, standFrom, w, t) {
-  const around = o.around, turns = clamp(o.turns ?? 3, 1, 6), wind = clamp(o.wind ?? 1, 0, 1), tight = clamp(o.tight ?? 1, 0, 1);
+  const around = o.around, turns = clamp(o.turns ?? ((o.hh ?? 0) >= 150 ? 4 : 3), 1, 6), wind = clamp(o.wind ?? 1, 0, 1), tight = clamp(o.tight ?? 1, 0, 1);
   let a, b, r, e;
   if (around.c) { a = around.c; b = [around.c[0], around.c[1] + around.h]; r = around.rx; e = o.elev ?? around.ry / around.rx; }
   else { a = around.a; b = around.b; r = around.r; e = o.elev ?? 0.3; }
@@ -208,25 +212,41 @@ function pathD(p) {
   return d;
 }
 const stroke = (p, w, c, op = 1) => `<path d="${pathD(p)}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${op}"` : ""}/>`;
-// a thread drawn as halo + body + 1 px core, with glints sliding along it
+// a thread drawn as halo + body + 1 px core, with the glint travelling along it; hh >= 150 (close views) adds the 2-ply twist ticks and the shade edge
+const CLOSE_HH = 150, GLINT_PERIOD = 1.2, GLINT_TRAVEL = 0.9, TICK_COL = "#a9b8d6";
 function ink(p, o, t, { back = false, ghost = null, glints = true } = {}) {
   if (!p || p.length < 2) return "";
-  const c = pal(o), halo = Math.min(5, c.k + 1.5);
+  const c = pal(o), halo = Math.min(5, c.k + 1.5), hh = o.hh ?? 0, close = hh >= CLOSE_HH;
   let s = "";
   if (ghost) s += stroke(ghost, c.k, c.body, 0.42);
-  if (back) return s + stroke(p, c.k * 0.85, c.back) + stroke(p, 1, mixC(c.back, "#ffffff", 0.35), 0.8);
+  if (back) return s + stroke(p, c.k * 0.85, c.back) + stroke(p, 1, mixC(c.back, "#ffffff", 0.35), 0.8) + (close ? shadeEdge(p, c, 0.85) : "");
   s += stroke(p, halo, c.halo, c.haloOp) + stroke(p, c.k, c.body) + stroke(p, 1, "#ffffff");
-  const n = glints ? (o.glints ?? 2) : 0, cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + dist(p[i - 1], p[i]));
-  const L = cum[cum.length - 1], gl = o.glintLen ?? 9, seed = o.seed ?? 1;
-  for (let g = 0; g < n && L > gl * 2; g++) {
-    const sp = 0.22 + 0.18 * hash(g + 3, seed), ph = (hash(g + 1, seed) + sp * t) % 1, br = Math.sin(Math.PI * ph), s0 = ph * L;
-    if (br < 0.12) continue;
-    const at = (d) => { let j = 1; while (j < cum.length - 1 && cum[j] < d) j++; return mixP(p[j - 1], p[j], clamp((d - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1), 0, 1)); };
-    const a = at(Math.max(0, s0 - gl / 2)), b = at(Math.min(L, s0 + gl / 2)), m = at(s0);
+  const cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + dist(p[i - 1], p[i]));
+  const L = cum[cum.length - 1], at = (d) => { let j = 1; while (j < cum.length - 1 && cum[j] < d) j++; return mixP(p[j - 1], p[j], clamp((d - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1), 0, 1)); };
+  if (close) {   // 2-ply twist: a slanted tick across the line every 0.12 hh, then the shade edge (25 % of the width, on the gravity side)
+    const step = 0.12 * hh, ns = normals(p), sg = Math.sign(ns[p.length >> 1][0] * gravN(p[0], p[p.length - 1])[0] + ns[p.length >> 1][1] * gravN(p[0], p[p.length - 1])[1]) || 1;
+    let tk = ""; for (let d = step * 0.5; d < L - 1; d += step) {
+      const m = at(d), i = Math.min(p.length - 2, Math.max(0, cum.findIndex((v) => v >= d) - 1)), tg = sub(p[i + 1], p[i]), tl = Math.hypot(tg[0], tg[1]) || 1, tu = [tg[0] / tl, tg[1] / tl], nn = [-tu[1] * sg, tu[0] * sg], hw = c.k * 0.5, sl = c.k * 0.42;
+      tk += `M${f1(m[0] - nn[0] * hw - tu[0] * sl)} ${f1(m[1] - nn[1] * hw - tu[1] * sl)}L${f1(m[0] + nn[0] * hw + tu[0] * sl)} ${f1(m[1] + nn[1] * hw + tu[1] * sl)}`;
+    }
+    if (tk) s += `<path d="${tk}" fill="none" stroke="${TICK_COL}" stroke-width="1.1" stroke-linecap="round"/>`;
+    s += shadeEdge(p, c, 1);
+  }
+  const n = glints ? (o.glints ?? 1) : 0, gl = Math.min(o.glintLen ?? (hh ? 0.3 * hh : 9), 0.4 * L), t0 = o.glintAt ?? 0.15;
+  for (let g = 0; g < n && L > 8; g++) {   // ONE glint every 1.2 s, from the falls end (pts[0]) to the far end, the first launched at glintAt (0.15 s)
+    const ph = ((((t - t0 - g * GLINT_PERIOD / n) % GLINT_PERIOD) + GLINT_PERIOD) % GLINT_PERIOD), u = ph / GLINT_TRAVEL;
+    if (u >= 1 || (t - t0 - g * GLINT_PERIOD / n) < 0) continue;
+    const br = Math.sin(Math.PI * u), s0 = u * L, a = at(Math.max(0, s0 - gl / 2)), b = at(Math.min(L, s0 + gl / 2)), m = at(s0);
+    if (br < 0.1) continue;
     s += stroke([a, m, b], Math.min(5, c.k + 0.6), "#ffffff", clamp(br * 1.3, 0, 1));
     if (g === 0) s += `<path d="M${f1(m[0] - 4.5)} ${f1(m[1])}H${f1(m[0] + 4.5)}M${f1(m[0])} ${f1(m[1] - 4.5)}V${f1(m[1] + 4.5)}" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity="${f1(br)}"/>`;
   }
   return s;
+}
+// the shade edge: 25 % of the body width, along the gravity side of the line
+function shadeEdge(p, c, k) {
+  const ns = normals(p), gn = gravN(p[0], p[p.length - 1]), mid = ns[p.length >> 1], sg = (mid[0] * gn[0] + mid[1] * gn[1]) >= 0 ? 1 : -1, w = c.k * k, off = w * 0.375;
+  return stroke(p.map((q, i) => [q[0] + ns[i][0] * sg * off, q[1] + ns[i][1] * sg * off]), w * 0.25, mixC(c.body, "#5d6a92", 0.62));
 }
 
 // ---------- the one function ----------
