@@ -94,7 +94,7 @@ const yawOf = (yaw) => (yaw === 35 ? undefined : yaw);
   shot("headInBed", 4.9, (u) => { resetIds(); return rs.map((r) => panel(r.y0, r.name, r.fs.map((f) => f(u)).join(""))).join(""); });
   // L1 (11 Dec 2026): girl-linen (plait) in bed, k 60 / 110 / 200, with the arm (row 1) and without (row 2, the plain head + knuckles)
   const gl = preset("girl-linen", { owner: "gbed" }), gl2 = preset("girl-linen", { owner: "gbed2" });
-  const grow = (y0, name, p, ex) => ({ y0, name, fs: [[60, 170, 1], [110, 460, -1], [200, 820, 1]].map(([k, x, d]) => mkIn(p, k, x, y0 + FL - 200, d, ex)) });
+  const grow = (y0, name, p, ex) => ({ y0, name, fs: [[60, 110, -1], [110, 430, 1], [200, 700, -1]].map(([k, x, d]) => mkIn(p, k, x, y0 + FL - 200, d, ex)) });
   const gs = [grow(0, "girl-linen: headInBed plait + arm (k 60 / 110 / 200)", gl, {}), grow(PH, "girl-linen: headInBed plait, no arm", gl2, { arm: undefined })];
   shot("headInBedPlait", 4.9, (u) => { resetIds(); return gs.map((r) => panel(r.y0, r.name, r.fs.map((f) => f(u)).join(""))).join(""); });
 }

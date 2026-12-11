@@ -795,9 +795,9 @@ export function headInBed(t, st = {}) {
   const R = { head: { x: hx, y: hy + breath, yaw, tilt, nod: 0 } };
   const F = headFrame(R, k, def.heads[id.head]), ex = exprOf(pose), ctx = { k, id, pose, e: ex, owner: T.owner, c, sp };
   // L1 (11 Dec 2026, Jersey Devil): the child's plait reads ctx.R.P (the stride swing) and pose.plait; in bed there are no legs, the plait lies on the pillow to
-  // one side, angled st.plait deg (default 0: screen-down from the nape) and drawn behind the head. Other hairs: untouched (no R, no hair.back drawn).
+  // one side, angled st.plait deg (default -30 * dir: from the nape down the pillow, curving toward the shoulders; 0 = straight screen-down), drawn behind the head. Other hairs: untouched (no R, no hair.back drawn).
   const isPlait = id.hair === "plait";
-  if (isPlait) { ctx.R = { P: {} }; pose.plait = st.plait ?? 0; }
+  if (isPlait) { ctx.R = { P: {} }; pose.plait = st.plait ?? -30 * dir; }
   const hair = def.hair(F, c, ctx), P = T.fig.P;
   // neck stub toward the body (local +y), hidden under the quilt
   const nw = 0.5 * P.neckW * k, a = F.p(0, 0.3), b = F.p(0, 0.95);
