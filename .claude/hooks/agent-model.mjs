@@ -10,7 +10,11 @@
 // A builder may also run on opus by rule (docs/rules/cost.md Roles, 4 Dec 2026): `opus-rule: hero` (the main scary
 // character / criminal from round 1), `opus-rule: lib-root` (a fault in 2+ slices fixed once in the shared lib),
 // `opus-rule: failed-twice` (an item a Sonnet builder failed twice). Clerks never.
+// Effort (cost analysis 11 Dec 2026): builders run at medium (.claude/agents/builder.md): slice builders type in the spec and
+// their thinking was ~$12-16 a video. The hard ones keep high and are refused without it: a design-wave builder (prompt line
+// `stage: design`), a lib fix (`opus-rule:`) and a fixer of a Sol BLOCKING item (the word BLOCKING in its prompt).
 const OPUS_RULE = /opus-rule:\s*(hero|lib-root|failed-twice)\b/i;
+const HARD = /stage:\s*design\b|opus-rule:|\bBLOCKING\b/;
 const BIG = /opus|fable/i;
 const CHEAP_ROLE = /\.claude\/agents\/(builder|clerk)\.md|\b(builder|clerk) role\b/i;
 
@@ -21,6 +25,11 @@ export function verdict(input) {
   const model = String(t.model || "");
   const prompt = String(t.prompt || "");
   if (/jonny-ok:/i.test(prompt)) return null;
+  if (type === "builder" && HARD.test(prompt) && String(t.effort || "") !== "high") {
+    return "Refused: this builder does hard work (a design-wave build, a lib fix or a Sol BLOCKING item) and runs at " +
+      'effort high: pass effort "high" on the Agent call. Slice builders and other fixers stay at the medium default ' +
+      "(docs/rules/cost.md \"Roles and models\").";
+  }
   if (type === "builder" && /opus/i.test(model) && OPUS_RULE.test(prompt)) return null;
   const tail =
     " (docs/rules/cost.md \"Typed agents and the model per role\"). If Jonny asked for a bigger model here, add " +
