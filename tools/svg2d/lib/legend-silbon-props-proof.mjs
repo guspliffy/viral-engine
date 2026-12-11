@@ -1,4 +1,4 @@
-// El Silbon: PROPS PROOF (builder K7, 11 Dec 2026). Every prop and state of legend-silbon-props.mjs at phone size, and the bone row at n = 1, 3, 101, 205, 206 in H-ROW and H-PLATE.
+// El Silbon: PROPS PROOF (builder K7, 11 Dec 2026). Every prop and state of legend-silbon-props.mjs at phone size, and the bone row at n = 1, 3, 30, 101, 205, 206 in H-ROW, H-PLATE and H-WIDE.
 // ============================== USAGE ==============================
 //   node tools/svg2d/lib/legend-silbon-props-proof.mjs [--out <props.jpg>] [--out-row <row.jpg>] [--mood 0.4]
 //        defaults: /mnt/project-files/videos/folklore-legend/silbon/sheets/props.jpg and .../props-row.jpg (network mount: write, re-read ~10 s later). Long edge <= 1200.
@@ -33,7 +33,6 @@ const CELLS = [
   ["bone long k 5 (pinch dot)", "bone", 5, { kind: "long" }, 0, [0.5, 0.5], "bone"],
   ["bone mid / short / knuckle", "bone", 5, { kind: "mid" }, 0, [0.5, 0.25], null, "bones"],
   ["bone ribs mirror pair k 6", "bone", 6, { kind: "rib" }, 0, [0.5, 0.45], null, "ribs"],
-  ["sack open + spill 6 (k 3)", "sack", 3, { spill: 6 }, 0, [0.42, 0.7], "sack"],
   ["tinaja + totuma (k 2)", "tinaja", 2, {}, 0, [0.5, 0.93]],
   ["saint print + rosary k 6", "saint", 6, {}, 0, [0.42, 0.04]],
   ["hat on nail k 5", "hat", 5, {}, 0, [0.5, 0.12]],
@@ -63,11 +62,11 @@ export function sheetSvg(mood = 0.4, cw = 200, cols = 6) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${LK.defs()}</defs>${s}</svg>`;
 }
 
-const ROWN = [1, 3, 101, 205, 206];
-export function rowSvg(mood = 0.9, tile = 216) {
+const ROWN = [1, 3, 30, 101, 205, 206], ROWV = ["H-ROW", "H-PLATE", "H-WIDE"];
+export function rowSvg(mood = 0.9, tile = 196) {
   LK.resetIds(); const M = LK.mood(mood), th = Math.round(tile * 1920 / 1080), lab = 16;
-  let s = `<rect width="${tile * 5}" height="${(th + lab) * 2}" fill="#111"/>`;
-  ["H-ROW", "H-PLATE"].forEach((vn, r) => ROWN.forEach((n, c) => {
+  let s = `<rect width="${tile * ROWN.length}" height="${(th + lab) * ROWV.length}" fill="#111"/>`;
+  ROWV.forEach((vn, r) => ROWN.forEach((n, c) => {
     const v = SW.view(vn), cam = SW.camera(v), pa = SW.ANCHORS.plate, q = cam.project(pa), pitch = Math.sin(v.pitch * Math.PI / 180) * 1.0 + 0.04;
     let g = `<rect width="${W}" height="${H}" fill="${M.earth}"/><rect y="0" width="${W}" height="${v.cy - 20}" fill="${M.lime}" opacity="0.5"/><rect y="${v.cy - 20}" width="${W}" height="6" fill="${M.mud}"/>`;
     g += `<g transform="translate(540 960)"><g>` + "" + `</g></g>`;
@@ -75,11 +74,11 @@ export function rowSvg(mood = 0.9, tile = 216) {
     g += SP.prop("plate", q.x, q.y, q.s, { state: "floor", pitch: Math.max(0.22, pitch) }, 0);
     s += `<g transform="translate(${c * tile},${r * (th + lab)})"><svg x="0" y="${lab}" width="${tile}" height="${th}" viewBox="0 0 ${W} ${H}" overflow="hidden"><clipPath id="cl${r}${c}"><rect width="${W}" height="${H}"/></clipPath><g clip-path="url(#cl${r}${c})">${g}</g></svg><text x="3" y="12" font-family="sans-serif" font-size="12" fill="#fff">${vn} n=${n}</text></g>`;
   }));
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${tile * 5}" height="${(th + lab) * 2}" viewBox="0 0 ${tile * 5} ${(th + lab) * 2}"><defs>${LK.defs()}</defs>${s}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${tile * ROWN.length}" height="${(th + lab) * ROWV.length}" viewBox="0 0 ${tile * ROWN.length} ${(th + lab) * ROWV.length}"><defs>${LK.defs()}</defs>${s}</svg>`;
 }
 export const draw = (t) => {
   const page = Math.min(PAGES.length - 1, Math.max(0, Math.floor(t)));
-  const inner = page === 0 ? sheetSvg(0.4, 180, 6).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") : rowSvg(0.9, 216).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+  const inner = page === 0 ? sheetSvg(0.4, 180, 6).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "") : rowSvg(0.9, 196).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#111"/>${inner}</svg>`;
 };
 
