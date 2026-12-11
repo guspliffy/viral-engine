@@ -61,6 +61,10 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 // ---------------------------------------------------------------- captions (upper third, band y 200-640)
 const KEY = /never|tell|jor|spider|bride|clever|axe|yours|saw|come|night|listened|sandal|lady|river|spoke|sleep|followed|ceiling|takes|woman|waterfall/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
+// caption y by time (Sol r1 22: S28 over the spider abdomen -> between her hair and the girl; precheck CAPTION_FACE S08C 14.45+ over his face -> low band)
+const CAP_Y = [[14.45, 15.35, 1640], [64.10, 66.10, 1150]];
+const capY = (t) => (CAP_Y.find(([a, b]) => t >= a && t < b) ?? [0, 0, OPT.y])[2];
+const optAt = (t) => ({ ...OPT, y: capY(t) });
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));   // a caption never carries over a cut (framecheck CAPTION_CARRY)
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { if (t >= BLACK_AT) return null; const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
@@ -84,10 +88,10 @@ function body(time) {
     : `<rect width="${W}" height="${H}" fill="#08060c"/><text x="540" y="1000" fill="#555" font-size="90" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>`;
   return { pic: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${(s.n <= 17 ? JLK : KLK).defs()}${inner}`, shot: s.id };
 }
-export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, OPT) : "", shot: b.shot, faces: FACES.slice() }; }
+export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(time)) : "", shot: b.shot, faces: FACES.slice() }; }
 export function probe(time) {
   const p = parts(time), q = phraseAt(time); let caption = null, captionLine = null;
-  if (SUBS.on && q && p.cap) { const b = capBox(q.ln.phrases[q.pi], OPT.y); caption = b; captionLine = q.ln.id; }
+  if (SUBS.on && q && p.cap) { const b = capBox(q.ln.phrases[q.pi], capY(time)); caption = b; captionLine = q.ln.id; }
   const talks = Object.fromEntries(Object.keys(TIM.onScreen).map((id) => [id, talk(id, time)]));
   return { shot: p.shot, faces: p.faces.map((f, i) => ({ id: "f" + i, ...f })), props: [], caption, captionLine, talks };
 }
