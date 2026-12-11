@@ -27,6 +27,7 @@
 //   sway 0.10    hh at the lock tip (0.20 after a head turn)      lag [0, 0]  hh on screen the lock TIPS trail by (the middle points take 1/3 and 2/3)
 //   sil null     colour: head + hair as ONE flat shape of that colour, no features (the dim shape behind the falls; shadows)
 //   owner null   string: logs the head for facecheck / headcheck (logHead); neck: { top: [x, y], base: [x, y] } px for that log
+//   splay 0      hh the front lock tips stand OUT from the face (drawJoro uses 0.26: the locks fall over her shoulders and leave the obi free)
 //   sheen true   the hair's sheen lines (#3d3560; dropped below k 40)
 // After each call joroFace.last = { crown, chin, eyes: [{ side, c: [x, y], w }], mouth: [x, y], lockRoots: [[x, y], ...], lockTips: [[x, y], ...] } in px.
 import { logHead } from "../../limbs.mjs";
@@ -58,7 +59,7 @@ export function joroBlink(t, seed = 0) {                                   // sw
 function lockAxis(root, len, k, dirDeg, o = {}) {
   const a = dirDeg * D2R, d = [Math.cos(a), Math.sin(a)], nrm = [-d[1], d[0]], lag = o.lag ?? [0, 0], fr = [0, 0.34, 0.68, 1];
   const sw = (o.sway ?? 0.10) * Math.sin((TAU * ((o.t ?? 0) - 0.4 * (o.i ?? 0))) / 3.2), bow = o.bow ?? 0;
-  return fr.map((u, j) => { const s = sw * u * u + bow * Math.sin(Math.PI * u) * 0.5, lg = typeof lag === "function" ? lag(j) : [lag[0] * u, lag[1] * u];
+  return fr.map((u, j) => { const s = sw * u * u + bow * Math.sin(Math.PI * u) * 0.5 + (o.splay ?? 0) * u, lg = typeof lag === "function" ? lag(j) : [lag[0] * u, lag[1] * u];
     return [root[0] + (d[0] * len * u + nrm[0] * s + lg[0]) * k, root[1] + (d[1] * len * u + nrm[1] * s + lg[1]) * k]; });
 }
 // a lock's outline: the chain splined (Catmull-Rom), then a tube of the widths, as a plain polyline (its points are at most 12 px apart)
@@ -102,7 +103,7 @@ function headParts(x, y, k, state, o = {}) {
   if (o.locks !== false && !F.back) for (const h of halves) {
     const sd = h.sd, facing = sd * f > 0 && as > 0.02, xo = facing ? lerp(0.39, hx(sd * 0.345) * sd + 0.035 * clamp(1 - 1.15 * as), wy(0.5)) : 0.39 * (1 + 0.06 * as), xr = facing ? sd * xo : lerp(sd * 0.39, (hx(sd * 0.34) + sd * 0.45 * (1 + 0.1 * as)) / 2, wy(0.5));
     const w0 = (facing ? 0.15 * clamp(1 - 1.0 * as, 0.3, 1) : 0.15) * k, root = F.p(xr, yEnd - 0.12), len = (o.lockLen ?? 2.0) + (0.58 - yEnd) + 0.12;
-    const ax = lockAxis(root, len, k, hairDir, { t, i: sd < 0 ? 0 : 1, sway: o.sway, lag: o.lag, bow: -sd * 0.05 * (1 - over) });
+    const ax = lockAxis(root, len, k, hairDir, { t, i: sd < 0 ? 0 : 1, sway: o.sway, lag: o.lag, bow: -sd * 0.05 * (1 - over), splay: -sd * (o.splay ?? 0) * (1 - over) * (facing ? clamp(1 - 1.4 * as) : 1) });
     locks.push({ sd, facing, ax, d: lockD(ax, [w0, w0 * 0.92, w0 * 0.62, 0]) }); lockRoots.push(root); lockTips.push(ax[3]);
   }
   const crown = F.p(0, -1.05 * F.ry), chin = F.p(0.19 * s * F.rx, F.chin * F.ry), out = { F, crown, chin, eyes: [], mouth: null, lockRoots, lockTips, over, yEnd };
@@ -192,7 +193,9 @@ export function joroFace(x, y, k, state = "sweet", o = {}) {
 //   resetIds();                                                            // stock.mjs, once per svg
 //   const D = drawJoro({ x, y, k, yaw: 0, t, face: "sweet", hands: joroSpin(t, "pull") });
 //   svg += D.back + D.body + fallsWithGap + D.front;                       // or D.svg (= back + body + front)
-// UNITS: hh = one head; k = px per hh. She is H 7.8 (crown), head centre 7.3, shoulders 6.4, obi 6.05-5.45, hands hang to 3.4, hair to 2.1, hem on the floor (1.47 wide).
+// UNITS: hh = one head; k = px per hh. She is H 7.8 (crown), head centre 7.3, shoulders 6.4 (1.6 wide in front), obi 6.05-5.45 (1.0 visible in front), hands hang to 3.4 (the whole mitten shows under the sleeve mouth),
+//   hair (FABLE-CHECK 9, replaces DESIGN 1.9 / 2.4): 1.05 wide at the ears, 1.4 at the shoulders, 1.9 at the hip, 2.4 at the ends (2.1 up), 3 sheen lines a side; hem on the floor (1.47 wide).
+//   Kimono dots: a faint field (r 0.012, 60 %) + full dots (r 0.018) in two rows along each band edge (0.10 and 0.22 hh from it).
 // JORO = the person (makeStock "tall", owner "joro"; joro({ owner }) makes a second one). Stock actions work on her arms through
 //   actor({ ...JORO, kind: "woman" }) (pass the clip's pose as st.pose). A prop in her hand: draw it from D.hands.<side> (grip, ang) - NOT holdProp, whose stock probe
 //   does not know her foreshortened arms. She has NO walk cycle: she glides (move st.x; joroGlide gives the lag).
@@ -202,7 +205,9 @@ export function joroFace(x, y, k, state = "sweet", o = {}) {
 //   t          s: idle hair sway (0.10 hh, T 3.2 s), hem sway 0.04, sleeve sway
 //   face       "sweet" | "held" | "black" (joroFace states)      held  0..1 blend sweet -> held (joroHeld(t - t0))      talk 0..1      blink 0..1 (joroBlink(t))
 //   look       -1..1      tilt  deg head roll (joroTilt(t - t0): 10 deg over 8 f)      nod  deg (+ down)      headYaw  deg added to yaw for the head alone (+-40)
-//   hands      "rest" (default: both hang) | a joroSpin(...) state | "palms" (elbows at her sides, forearms up and in, both hands cupped under the axe at the obi's top edge, 6.05 hh: the handle lies on D.palms) |
+//   hands      "rest" (default: both hang) | a joroSpin(...) state | "palms" (FABLE-CHECK 10: upper arms at her sides, forearms FORWARD at the lens, both open mittens rising palm up; their contact points are D.palms.L / R, 1.1 hh apart (x cos yaw on screen, the far palm 0.34 sin yaw higher: they are the props lib's two contact points) at the obi's
+//              top edge (6.05 hh up = 1.75 below the crown, 0.42 in front of her spine): JP.prop("axe", D.palms.mid[0], D.palms.mid[1], D.palms.kcm, { state: "palms", dir: 1, rot: D.palms.rot, yaw: D.palms.yaw }) drawn AFTER D.svg
+//              lays the handle on both palms, head to screen right, 2.9 hh long, the mittens showing under it; proven yaw 0, +-35 (90: both palms on one point, the axe end-on)) |
 //              "strap" (one hand at cheek height pinching the sandal strap: D.strap; st.strapHand "R" | "L", default the screen-left hand at yaw 0 = "R";
 //              st.lift 0..1 brings it up from her side in an arc, joroLift(t) = 34 f) | { L: kitHand, R: kitHand } (a holdProp / reachTo pose's hands:
 //              { at: [x, y, z] hh figure space | px: [x, y], elbow, pose: "open" | "grip" | "hold" | "pinch", short: 0.6..1, short2, elbowSide: "out" | "low" (see shortArm) }; a missing side hangs)
@@ -211,6 +216,7 @@ export function joroFace(x, y, k, state = "sweet", o = {}) {
 //   lit        1 (default: light from screen left, shade band on her right side of the screen) | -1 | 0 (no shade bands)
 //   threat     0..1: the hair sways wider (0.10 -> 0.22) and the eight back points spread 0.25 hh, like legs
 //   lag        [x, y] hh on screen: hair tips trail by it (moves fill it)      swing  { L, R } deg the sleeves hang off plumb (+-8, moves fill it)      hem  hh hem swing
+//   splay      0.26 hh the two front lock tips stand out from her face (they fall over the shoulders, clear of the obi)
 //   lean       deg the torso leans back (joroSpin's pull sets 6)
 //   rise       hh of her above the water line (0 = the crown at the line, 3.9 = waist deep; joroRise / joroSink give it). y is then the water line and
 //              everything under it is clipped away (st.clip false = no clip; st.clip "M..." = your own clip path for all three parts)
@@ -218,8 +224,8 @@ export function joroFace(x, y, k, state = "sweet", o = {}) {
 // o: { silent: true (no limb / head logs) }
 // Returns D = { back (hair mass), body (far arm, kimono, obi, collar, neck, front locks, head), front (near arm(s), sleeves, hands, spin strands), svg,
 //   head, crown, chin, mouth: [x, y] px, eyes, hands: { L, R: { wrist, tip, grip: [x, y], ang (rad), k, pose } }, out: [x, y] | null (the thread's start, spin states),
-//   palms: { L, R, mid: [x, y], ang deg } | null (lay the axe's handle on L -> R), strap: { at: [x, y] (the pinch point the strap hangs from), side: -1 | 1 (the free
-//   screen side next to her cheek) } | null, hem: [xLeft, xRight, y], waterY | null, box: [x0, y0, x1, y1], pose, at } (at = the stock `at` she was solved with).
+//   palms: { L, R (the two contact points, px), mid: [x, y] (the axe's origin), ang deg (the line R -> L on screen), rot 0 (the axe's st.rot: its slope in a turned view comes from st.yaw), kcm (px per cm for JP.prop: 1.1 hh = the axe's 28 cm between contacts),
+//   yaw deg (the axe's st.yaw) } | null, strap: { at: [x, y] (the pinch point the strap hangs from), side: -1 | 1 (the free screen side next to her cheek), kcm (px per cm: the sandal 0.8 hh long) } | null, hem: [xLeft, xRight, y], waterY | null, box: [x0, y0, x1, y1], pose, at } (at = the stock `at` she was solved with).
 // In a back view (|yaw| > 120) the hair mass is in D.front (it covers her back). Logs: arms + hands through the stock solver (owner "joro.L" / "joro.R"), one logHead.
 import { makeStock } from "../stock/stock.mjs";
 import { mitten, lerp2, hull, faceSvg, exprOf, INK as INK_STOCK } from "../stock/draw.mjs";
@@ -244,7 +250,7 @@ export function joroGlide(t, o = {}) {
 // ---------------------------------------------------------------------------------------------------------------- the spinning hands
 // joroSpin(t, mode, o) -> a hands state for st.hands. t = s. mode = "spin" | "pull" | "pause", or a sequence [[t0, mode], ...] (t0 in s, rising):
 //   spin   both mittens circle hand over hand in opposite phase 1.9 hh below the crown (5.9 up), 0.5 apart, r 0.14, 16 f a turn
-//   pull   r 0.22, 12 f a turn, the torso leans 6 deg back
+//   pull   r 0.22, 12 f a turn, the torso leans 6 deg back; the mittens are drawn at 0.8 x (eased with r)
 //   pause  the hands stop where they are and lift 0.10 (the slack of shot 8); after 24 f the mode before it runs on (o.then names another)
 //   Radius, lean and lift ease over 9 f at every switch; the phase never jumps.
 // o: { reach 0.62 (hh the hands are in front of her spine), then: mode after a pause, dir 1 (-1 winds the other way) }
@@ -277,7 +283,13 @@ export function joroSpin(t, mode = "spin", o = {}) {
 
 // ---------------------------------------------------------------------------------------------------------------- pose
 const HANG = (sd) => ({ at: [sd * 0.90, 3.54, 0.25], elbow: [sd * 3, 4.9, -0.5], pose: "open" });
-const PALM = (sd) => ({ at: [sd * 0.44, 5.95, 0.6], elbow: [sd * 1.6, 4.6, -0.2], pose: "hold", short: 0.667, short2: 0.55, handF: 0.88, elbowSide: "out" });
+// palms (FABLE-CHECK 10): the upper arm hangs at her side (drawn at 0.62), the forearm comes FORWARD at the lens (drawn at 0.22-0.3 of its length), the open mitten rises
+// from the wrist, palm up (handF 0.62: it points at the lens too); `on` = the contact point of that palm (figure hh): 0.55 either side of her spine, at the obi top
+const PALM_U = 0.72;
+// the palms hand's direction on screen (never the forearm's: a short forearm would swing it): straight up, leaning 12 deg in toward her spine (front, 3/4); at profile
+// it eases to flat and forward, 10 deg up (the palm lies under the handle), and the contact point moves 0.45 hh further forward
+const palmDir = (wr, midX, sY) => { const as = Math.abs(sY), up = -Math.PI / 2 - sgn(wr[0] - midX) * 12 * D2R, flat = sY >= 0 ? -10 * D2R : -170 * D2R; return up + (flat - up) * clamp((as - 0.6) / 0.4); };
+const PALM = (sd) => ({ at: [sd * 0.60, 5.78, 0.42], on: [sd * 0.55, 6.05, 0.42], elbow: [sd * 1.6, 4.6, -0.2], pose: "open", short: 0.62, short2: 0.24, min2: 0.2, handF: 0.62, elbowSide: "out" });
 const STRAP_UP = (sd, z = 0.4) => ({ at: [sd * 1.05, 6.55, z], elbow: [sd * 1.6, 4.6, 0.0], pose: "pinch", short: 0.74 });   // z: 0.4 beside her cheek (front, 3/4) .. 0.95 in front of her face (profile)
 const STRAP_LOW = (sd) => ({ at: [sd * 0.92, 3.7, 0.3], elbow: [sd * 3, 4.9, -0.5], pose: "pinch", short: 0.97 });
 // the strap hand's way up: an arc out past her side (the wrist stays outside the shoulder line, so the elbow never flips)
@@ -285,7 +297,7 @@ const strapAt = (sd, u, z) => { const a = STRAP_LOW(sd), b = STRAP_UP(sd, z), c 
 const mixHand = (a, b, u) => ({ at: a.at.map((v, i) => lerp(v, b.at[i], u)), elbow: a.elbow.map((v, i) => lerp(v, b.elbow[i], u)), pose: u > 0.5 ? b.pose : a.pose, short: lerp(a.short ?? 1, b.short ?? 1, u), short2: lerp(a.short2 ?? a.short ?? 1, b.short2 ?? b.short ?? 1, u), handF: lerp(a.handF ?? 1, b.handF ?? 1, u) });
 function handsOf(st) {
   const h = st.hands ?? "rest", sdOf = (S) => (S === "L" ? 1 : -1);
-  if (h && typeof h === "object" && h.spin) { const one = (S) => ({ at: h[S], elbow: [sdOf(S) * 1.6, 4.6, -0.2], pose: "open", short: 0.667, short2: 0.55, elbowSide: "out", anchor: [sdOf(S) * 0.25, h.out[1] + 0.03, h.out[2] - 0.35] }); return { hands: { L: one("L"), R: one("R") }, back: h.torsoBack ?? 0, mode: "spin", spin: h }; }
+  if (h && typeof h === "object" && h.spin) { const one = (S) => ({ at: h[S], elbow: [sdOf(S) * 1.6, 4.6, -0.2], pose: "open", short: 0.667, short2: 0.55, elbowSide: "out", size: lerp(1, 0.8, clamp(((h.r ?? 0.14) - 0.14) / 0.08)), anchor: [sdOf(S) * 0.25, h.out[1] + 0.03, h.out[2] - 0.35] }); return { hands: { L: one("L"), R: one("R") }, back: h.torsoBack ?? 0, mode: "spin", spin: h }; }
   if (h === "palms") return { hands: { L: PALM(1), R: PALM(-1) }, back: 0, mode: "palms" };
   if (h === "strap") { const S = st.strapHand ?? "R", O = S === "L" ? "R" : "L", u = clamp(st.lift ?? 1); return { hands: { [S]: strapAt(sdOf(S), ease(u), lerp(0.4, 0.95, clamp((Math.abs(Math.sin((st.yaw ?? 0) * D2R)) - 0.62) / 0.3))), [O]: HANG(sdOf(O)) }, back: 0, mode: "strap", strapHand: S }; }
   if (h && typeof h === "object") return { hands: { L: h.L ?? HANG(1), R: h.R ?? HANG(-1) }, back: 0, mode: "custom" };
@@ -301,11 +313,11 @@ function poseOf(person, st, H) {
 // ---------------------------------------------------------------------------------------------------------------- draw
 // An arm whose elbow points at the lens (hands at her chest in a front view): the stock solver lays every arm flat at full bone length, which
 // throws the elbow 1.4 hh out. Like the stock fold layout and Kuchisake's shortArm, the bones are drawn at f (upper, >= 0.6) and f2 (forearm, >= 0.5) of
-// their length, never shorter than the shoulder-wrist distance needs, upper / forearm <= 1.32; the arm + hand logs are told (fore). A hand spec asks for it with
+// their length, never shorter than the shoulder-wrist distance needs, upper / forearm <= 1.32 (a hand spec with min2 (palms: 0.2) sets the forearm's floor itself and drops that ratio); the arm + hand logs are told (fore). A hand spec asks for it with
 // short: f, short2: f2 (the values up to yaw 37; they ease to 1 at profile, where the arm is side-on).
-function shortArm(R, person, pose, S, f0, g0, k, silent, anchor = null) {
+function shortArm(R, person, pose, S, f0, g0, k, silent, anchor = null, lim = {}) {
   const P = person.fig.P, sh = P2(R.P["shoulder" + S]), wr = P2(R.P["wrist" + S]), el0 = R.P["elbow" + S], tg = anchor ?? wr, dx = tg[0] - sh[0], dy = tg[1] - sh[1], D = Math.hypot(dx, dy) || 1;
-  const f = clamp(Math.max(f0, (D / k + 0.12) / (P.ua + P.fa)), 0.6, 1), f2 = clamp(Math.max(g0, f * P.ua / (1.32 * P.fa)), 0.5, 1); if (f > 0.995 && f2 > 0.995) return;   // f2: the forearm's own factor, upper / forearm kept under 1.32
+  const f = clamp(Math.max(f0, (D / k + 0.12) / (P.ua + P.fa)), lim.min ?? 0.6, 1), f2 = clamp(lim.min2 != null ? Math.max(g0, (D / k + 0.06 - f * P.ua) / P.fa) : Math.max(g0, f * P.ua / (1.32 * P.fa)), lim.min2 ?? 0.5, 1); if (f > 0.995 && f2 > 0.995) return;   // f2: the forearm's own factor, upper / forearm kept under 1.32
   const L1 = P.ua * k * f, L2 = P.fa * k * f2, a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), ux = dx / D, uy = dy / D, h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
   const e1 = [sh[0] + ux * a - uy * h, sh[1] + uy * a + ux * h], e2 = [sh[0] + ux * a + uy * h, sh[1] + uy * a - ux * h], lower = e1[1] >= e2[1] ? e1 : e2;
   // which side the elbow takes is the hand spec's `elbowSide`, chosen so it never flips inside a move: "out" (spin, palms: the hands work near the shoulder's
@@ -333,15 +345,22 @@ const TIP_H = [2.1, 2.34, 2.16, 2.42, 2.38, 2.14, 2.3, 2.1], LOCK_D = [0.9, 0.2,
 function drawOnce(st, c, sil, o) {
   const person = st.person ?? JORO, P = person.fig.P, k = st.k ?? 100, yaw = st.yaw ?? 0, t = st.t ?? 0, x0 = st.x ?? 0, rising = st.rise != null;
   const floorY = rising ? (st.y ?? 0) + (P.H - st.rise) * k : (st.y ?? 0), at = { x: x0, y: floorY, k, yaw }, H = handsOf(st), pose = poseOf(person, st, H);
-  const R = o.silent ? quiet(() => person.fig.solve(pose, at)) : person.fig.solve(pose, at);
+  // the arms: stock solve, then the foreshortened layout (shortArm) for the hands that ask for it
+  const layArms = (silent) => { const R = silent ? quiet(() => person.fig.solve(pose, at)) : person.fig.solve(pose, at), Y = (R.Y ?? yaw) * D2R, as = Math.abs(Math.sin(Y)), split = {}, eV = clamp((as - 0.6) / 0.4);
+    for (const S of ["L", "R"]) { const hs = pose.hands?.[S]; if (!hs || (hs.short ?? 1) >= 0.995) continue;
+      // spin, the far arm of a 3/4 view: its hand circles right under its own shoulder on screen, where a two-bone layout swings wildly. Its elbow is laid out once
+      // from the circle's CENTRE (hs.anchor), on the body side, and follows the wrist by a third; the wing is drawn behind her body (split).
+      const farArm = as >= 0.3 && as < 0.8 && S === (Math.sin(Y) > 0 ? "L" : "R"), anchor = hs.anchor && farArm ? [x0 + (hs.anchor[0] * Math.cos(Y) + hs.anchor[2] * Math.sin(Y)) * k, floorY - hs.anchor[1] * k] : null;
+      if (anchor) split[S] = true;
+      shortArm(R, person, pose, S, lerp(hs.short, 1, eV), lerp(anchor ? hs.short : hs.short2 ?? hs.short, 1, eV), k, silent, anchor, hs); }
+    return { R, split }; };
+  // palms: each hand's CONTACT point (PALM_U along the mitten, where the axe handle rests) is put exactly on its target hs.on (two quiet passes move the wrist)
+  if (H.mode === "palms" && !st.pose) for (let it = 0; it < 2; it++) { const q = layArms(true), Yq = (q.R.Y ?? yaw) * D2R, cq = Math.cos(Yq), sq = Math.sin(Yq);
+    for (const S of ["L", "R"]) { const hs = pose.hands[S], el = q.R.P["elbow" + S], wr = q.R.P["wrist" + S], Lh = P.hand * k * lerp(hs.handF ?? 1, 1, clamp((Math.abs(sq) - 0.6) / 0.4)) * 0.88, a = palmDir(wr, q.R.torso.neck[0], sq), zOn = hs.on[2] + 0.45 * clamp((Math.abs(sq) - 0.6) / 0.4);
+      const c = [wr[0] + Math.cos(a) * PALM_U * Lh, wr[1] + Math.sin(a) * PALM_U * Lh], dx = (x0 + (hs.on[0] * cq + zOn * sq) * k - c[0]) / k, dy = (floorY - (hs.on[1] + hs.on[0] * 0.62 * sq) * k - c[1]) / k;   // + ...: the axe is seen from a little above (props pitch 0.62): the far palm stands higher on screen
+      hs.at = [hs.at[0] + dx * cq, hs.at[1] - dy, hs.at[2] + dx * sq]; } }
+  const { R, split } = layArms(!!o.silent);
   const Y = (R.Y ?? yaw) * D2R, cY = Math.cos(Y), sY = Math.sin(Y), as = Math.abs(sY);
-  const split = {}, eV = clamp((as - 0.6) / 0.4);
-  for (const S of ["L", "R"]) { const hs = pose.hands?.[S]; if (!hs || (hs.short ?? 1) >= 0.995) continue;
-    // spin, the far arm of a 3/4 view: its hand circles right under its own shoulder on screen, where a two-bone layout swings wildly. Its elbow is laid out once
-    // from the circle's CENTRE (hs.anchor), on the body side, and follows the wrist by a third; the wing is drawn behind her body (split).
-    const farArm = as >= 0.3 && as < 0.8 && S === (Math.sin(Y) > 0 ? "L" : "R"), anchor = hs.anchor && farArm ? [x0 + (hs.anchor[0] * Math.cos(Y) + hs.anchor[2] * Math.sin(Y)) * k, floorY - hs.anchor[1] * k] : null;
-    if (anchor) split[S] = true;
-    shortArm(R, person, pose, S, lerp(hs.short, 1, eV), lerp(anchor ? hs.short : hs.short2 ?? hs.short, 1, eV), k, !!o.silent, anchor); }
   const ac = Math.abs(cY), isBack = cY < -0.5, lit = st.lit ?? 1, threat = clamp(st.threat ?? 0);
   const proj = (q) => [x0 + (q[0] * cY + q[2] * sY) * k, floorY - q[1] * k], ink = inkOf(k), thin = Math.max(1, 0.012 * k);
   const pelvis = P2(R.torso.pelvis), neck = P2(R.torso.neck), Lt = P.neck - P.hip, la = Math.atan2(neck[0] - pelvis[0], pelvis[1] - neck[1]), perp = [Math.cos(la), Math.sin(la)];
@@ -352,7 +371,9 @@ function drawOnce(st, c, sil, o) {
   const dots = k >= 30 && !sil, webs = k >= 45 && !sil, shadeSide = lit >= 0 ? 1 : -1;
   const defs = [];
   let dotId = null;
-  if (dots) { dotId = uid("jd"); const g = 0.16 * k, r = Math.max(0.7, 0.018 * k); defs.push(`<pattern id="${dotId}" x="${n(x0)}" y="${n(floorY)}" width="${n(g)}" height="${n(2 * g)}" patternUnits="userSpaceOnUse"><circle cx="${n(g / 2)}" cy="${n(g / 2)}" r="${n(r)}" fill="${c.navy}"/><circle cx="0" cy="${n(1.5 * g)}" r="${n(r)}" fill="${c.navy}"/><circle cx="${n(g)}" cy="${n(1.5 * g)}" r="${n(r)}" fill="${c.navy}"/></pattern>`); }
+  if (dots) { dotId = uid("jd"); const g = 0.16 * k, r = Math.max(0.6, 0.012 * k); defs.push(`<pattern id="${dotId}" x="${n(x0)}" y="${n(floorY)}" width="${n(g)}" height="${n(2 * g)}" patternUnits="userSpaceOnUse"><g fill="${c.navy}" fill-opacity="0.6"><circle cx="${n(g / 2)}" cy="${n(g / 2)}" r="${n(r)}"/><circle cx="0" cy="${n(1.5 * g)}" r="${n(r)}"/><circle cx="${n(g)}" cy="${n(1.5 * g)}" r="${n(r)}"/></g></pattern>`); }
+  // the dot field is faint (r 0.012 at 60 %); full-strength dots (r 0.018) stand only in two rows along each band edge, 0.10 and 0.22 hh from it (FABLE-CHECK 9)
+  const rDot = Math.max(0.9, 0.018 * k), dotRow = (pts) => pts.map((q) => `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(rDot)}" fill="${c.navy}"/>`).join("");
   // ---- kimono: one silhouette, pattern clipped inside
   const rowsR = KROWS.map(([h, W, D]) => T(h, wid(W, D))), rowsL = KROWS.map(([h, W, D]) => T(h, -wid(W, D))).reverse();
   const hemW = wid(0.735, 0.58), hemPts = [T(-0.045, hemW * 0.55), T(-0.06, 0), T(-0.045, -hemW * 0.55)];
@@ -377,6 +398,10 @@ function drawOnce(st, c, sil, o) {
     }
     kim += `</g>` + stroke(top, c.web, Math.max(1, 0.02 * k)) + (h0 > 0 ? stroke(`M${pp(T(h0, wB))} Q${pp(T(h0 - 2 * sag, cxB))} ${pp(T(h0, -wB))}`, c.web, Math.max(1, 0.02 * k)) : "");
   }
+  if (dots) for (const [h0, h1] of SKIRT_BANDS) for (const [hE, dir] of [[h1, 1], ...(h0 > 0 ? [[h0, -1]] : [])]) for (const [off, st2] of [[0.10, 0], [0.22, 0.5]]) {
+    const h = hE + dir * off, a = T(h, -1.05), b = T(h, 1.05), m = T(h - 0.24, cxB), N = 13, row = [];
+    for (let i = 0; i < N; i++) { const u = (i + 0.5 * (1 - st2) + st2) / N - 0.5 / N + (st2 ? -0.5 / N : 0), v = clamp(u + (st2 ? 0.5 / N : 0)); row.push([(1 - v) * (1 - v) * a[0] + 2 * v * (1 - v) * m[0] + v * v * b[0], (1 - v) * (1 - v) * a[1] + 2 * v * (1 - v) * m[1] + v * v * b[1]]); }
+    kim += dotRow(row); }
   // the front panel's edge (left over right: the line runs down her right leg, the viewer's left)
   if (!sil && cY > 0.1 && k >= 40) kim += stroke(`M${pp(T(5.45, cOff(0.3) - 0.10 * ac))} Q${pp(T(2.6, cOff(0.42) - 0.16 * ac))} ${pp(T(-0.05, cOff(0.5) - 0.2 * ac))}`, c.goldS, Math.max(1, 0.016 * k));
   kim += `</g>`;
@@ -402,9 +427,9 @@ function drawOnce(st, c, sil, o) {
   const armSvg = (S, part = "full") => {
     const sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = P.armW * k, hp = pose.hands?.[S]?.pose ?? "open", grip = hp === "grip" || hp === "hold" || hp === "pinch";
     // handF < 1: the hand points at the lens with its forearm (palms): drawn that much shorter, and the hand log is told
-    const hF = lerp(pose.hands?.[S]?.handF ?? 1, 1, clamp((as - 0.6) / 0.4)), ts = (S === "L" ? 1 : -1) * (cY >= 0 ? 1 : -1), m = mitten(el, wr, P.hand * k * hF, grip ? "grip" : hp, ts), ang = Math.atan2(wr[1] - el[1], wr[0] - el[0]), Lh = P.hand * k * hF * (grip ? 0.74 : 0.88);
+    const hF = lerp(pose.hands?.[S]?.handF ?? 1, 1, clamp((as - 0.6) / 0.4)) * (pose.hands?.[S]?.size ?? 1), ts = (S === "L" ? 1 : -1) * (cY >= 0 ? 1 : -1), pDir = H.mode === "palms" && !st.pose ? palmDir(wr, neck[0], sY) : null, m = mitten(el, wr, P.hand * k * hF, grip ? "grip" : hp, ts, pDir), ang = pDir ?? Math.atan2(wr[1] - el[1], wr[0] - el[0]), Lh = P.hand * k * hF * (grip ? 0.74 : 0.88);
     if (!o.silent && hF < 0.995) { const Hl = globalThis.__HANDLOG, own = `${person.owner}.${S}`; if (Array.isArray(Hl)) for (let i = Hl.length - 1; i >= 0; i--) if (Hl[i].owner === own) { Object.assign(Hl[i], { tip: m.tip, grip: m.grip }); break; } }
-    hands[S] = { wrist: wr, ang, k, pose: hp, grip: [wr[0] + Math.cos(ang) * 0.5 * Lh, wr[1] + Math.sin(ang) * 0.5 * Lh], tip: [wr[0] + Math.cos(ang) * Lh, wr[1] + Math.sin(ang) * Lh], lobes: [m.tip, m.pts[6], m.pts[2]] };
+    hands[S] = { wrist: wr, ang, k, pose: hp, grip: [wr[0] + Math.cos(ang) * 0.5 * Lh, wr[1] + Math.sin(ang) * 0.5 * Lh], tip: [wr[0] + Math.cos(ang) * Lh, wr[1] + Math.sin(ang) * Lh], contact: [wr[0] + Math.cos(ang) * PALM_U * Lh, wr[1] + Math.sin(ang) * PALM_U * Lh], lobes: [m.tip, m.pts[6], m.pts[2]] };
     const hw = Math.max(1.5, 0.02 * k), handD = smoothD(m.pts, true, 0.35), fore = smoothD(tubeOutline([lerp2(el, wr, 0.55), wr], [aw * 0.8, aw * 0.62]), true, 0.2);
     let s = `<path d="${handD}" fill="none" stroke="${c.out}" stroke-width="${n(2 * hw)}" stroke-linejoin="round"/><path d="${fore}" fill="${c.skin}" stroke="${c.out}" stroke-width="${n(hw)}"/><path d="${handD}" fill="${c.skin}"/>` + (sil ? "" : stroke(pathD(m.crease, false), c.skinS, Math.max(1, 0.018 * k)));
     // sleeve: a wide tube shoulder -> cuff, and the bag hanging 2.6 hh from the last 0.5 hh of the forearm
@@ -412,7 +437,7 @@ function drawOnce(st, c, sil, o) {
     const sw = ((st.swing?.[S] ?? 0) + 1.6 * Math.sin((TAU * (t - (S === "L" ? 0 : 0.7))) / 3.6)) * D2R, g = [-Math.sin(sw), Math.cos(sw)], hz = [g[1], -g[0]];
     // the sleeve is CLOTH, not a tube: the hull of shoulder, elbow and cuff, so a bent arm shows one hanging wing and never a zigzag
     const ring = (q, r, m = 8) => Array.from({ length: m }, (_, i) => [q[0] + r * Math.cos((TAU * i) / m), q[1] + r * Math.sin((TAU * i) / m)]), cpv = [-u[1], u[0]];
-    const tube = smoothD(hull(ring(sh, 0.15 * k).concat(ring(el, 0.165 * k), [[cuff[0] + cpv[0] * 0.21 * k, cuff[1] + cpv[1] * 0.21 * k], [cuff[0] - cpv[0] * 0.21 * k, cuff[1] - cpv[1] * 0.21 * k]])), true, 0.25);
+    const shO = sgn(sh[0] - neck[0]) * 0.13 * ac * (Math.abs(sh[0] - neck[0]) > 0.05 * k ? 1 : 0) * k, tube = smoothD(hull(ring(sh, 0.15 * k).concat(ring([sh[0] + shO, sh[1] + 0.07 * k], 0.13 * k), ring(el, 0.165 * k), [[cuff[0] + cpv[0] * 0.21 * k, cuff[1] + cpv[1] * 0.21 * k], [cuff[0] - cpv[0] * 0.21 * k, cuff[1] - cpv[1] * 0.21 * k]])), true, 0.25);
     const A = [cuff[0] + u[0] * 0.03 * k, cuff[1] + u[1] * 0.03 * k], along = Math.min(0.5 * k, fl * 0.8);
     let Bq = [A[0] - u[0] * along, A[1] - u[1] * along];
     // a hanging forearm (within 35 deg of plumb): the bag lies toward her body (front views) or her back (side views); else it falls under the forearm
@@ -425,7 +450,8 @@ function drawOnce(st, c, sil, o) {
     const bagD = smoothD(bagPts, true, 0.25), gid = uid("js");
     const ul = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, uu = [(el[0] - sh[0]) / ul, (el[1] - sh[1]) / ul], vv = [-uu[1], uu[0]], Lc = 20 * k, p0 = [sh[0] - uu[0] * 0.04 * k, sh[1] - uu[1] * 0.04 * k], tid = uid("jt");
     const tg = `<clipPath id="${tid}"><path d="${pathD([[p0[0] + vv[0] * Lc, p0[1] + vv[1] * Lc], [p0[0] - vv[0] * Lc, p0[1] - vv[1] * Lc], [p0[0] - vv[0] * Lc + uu[0] * Lc, p0[1] - vv[1] * Lc + uu[1] * Lc], [p0[0] + vv[0] * Lc + uu[0] * Lc, p0[1] + vv[1] * Lc + uu[1] * Lc]])}"/></clipPath>`;
-    const handS = s, bagInk = `<path d="${bagD}" fill="none" stroke="${c.out}" stroke-width="${n(2 * ink)}" stroke-linejoin="round"/>`, tubeInk = tg + `<path d="${tube}" fill="none" stroke="${c.out}" stroke-width="${n(2 * ink)}" stroke-linejoin="round" clip-path="url(#${tid})"/>`;
+    const mid2 = uid("jm"), big2 = 4 * k, mq = (al, w) => [cuff[0] + u[0] * al + cpv[0] * w, cuff[1] + u[1] * al + cpv[1] * w];
+    const handS = `<clipPath id="${mid2}"><path d="${pathD([mq(0, big2), mq(0, -big2), mq(big2, -big2), mq(big2, big2)])}"/></clipPath><g clip-path="url(#${mid2})">${s}</g>`, bagInk = `<path d="${bagD}" fill="none" stroke="${c.out}" stroke-width="${n(2 * ink)}" stroke-linejoin="round"/>`, tubeInk = tg + `<path d="${tube}" fill="none" stroke="${c.out}" stroke-width="${n(2 * ink)}" stroke-linejoin="round" clip-path="url(#${tid})"/>`;
     s = `<path d="${bagD}" fill="${c.gold}"/>`;
     if (!sil) {
       s += `<clipPath id="${gid}"><path d="${bagD}"/></clipPath><g clip-path="url(#${gid})">` + (dots ? `<path d="${bagD}" fill="url(#${dotId})"/>` : "");
@@ -436,6 +462,7 @@ function drawOnce(st, c, sil, o) {
         if (webs) { const mid = lerpP(A2, B2, 0.5), c0 = [mid[0] - g[0] * (d1 + 0.5) * k, mid[1] - g[1] * (d1 + 0.5) * k]; for (const dx of [-0.42, -0.2, 0, 0.2, 0.42]) { const far = [mid[0] + hz[0] * dx * 1.6 * k - g[0] * (d0 - 0.4) * k, mid[1] + hz[1] * dx * 1.6 * k - g[1] * (d0 - 0.4) * k]; s += stroke(`M${pp(c0)} L${pp(far)}`, c.web, thin, { op: 0.9 }); }
           const mm = (d1 + Math.max(0, d0)) / 2, q0 = ln(mm); s += stroke(`M${pp(lerpP(q0[0], q0[1], 0.4))} Q${pp([mid[0] - g[0] * (mm - 0.1) * k, mid[1] - g[1] * (mm - 0.1) * k])} ${pp(lerpP(q0[0], q0[1], 0.6))}`, c.web, thin, { op: 0.9 }); }
       }
+      if (dots) for (const [d, st2] of [[0.55, 0], [0.70, 0.5], [1.20, 0], [1.32, 0.5]]) { const m0 = [A2[0] - g[0] * d * k, A2[1] - g[1] * d * k], row = []; for (let j = -5; j <= 5; j++) row.push([m0[0] + hz[0] * (j + st2) * 0.16 * k, m0[1] + hz[1] * (j + st2) * 0.16 * k]); s += dotRow(row); }
       s += `</g>`;
     }
     const bagFill = s; s = "";
@@ -444,7 +471,8 @@ function drawOnce(st, c, sil, o) {
     const tubeFill = s; s = "";
     if (!sil && k >= 40) { const cp = [-u[1], u[0]], q = 0.21 * k; s += stroke(`M${n(cuff[0] + cp[0] * q)},${n(cuff[1] + cp[1] * q)} L${n(cuff[0] - cp[0] * q)},${n(cuff[1] - cp[1] * q)}`, c.goldS, Math.max(1.2, 0.03 * k), { cap: "butt" }); }
     // part "behind" = the sleeve's wing alone (a far arm behind her body), "front" = its hand, cuff and hanging bag (drawn over the body), default = the whole arm
-    return part === "behind" ? tubeInk + tubeFill : part === "front" ? handS + bagInk + bagFill + s : handS + bagInk + tubeInk + bagFill + tubeFill + s;
+    // the hand comes OUT of the sleeve mouth, over the hanging bag (0.25 hh of mitten or more shows in every view)
+    return part === "behind" ? tubeInk + tubeFill : part === "front" ? bagInk + bagFill + handS + s : bagInk + tubeInk + bagFill + tubeFill + handS + s;
   };
   // ---- hair: eight back locks (the mass), front locks come with the head
   const headS = [hx, hy], restHeadX = x0, dxHead = (hx - restHeadX) / k, lag = st.lag ?? [0, 0], swayA = (st.sway ?? 0.10) * (1 + 1.2 * threat), wSc = lerp(1, 0.78, as);
@@ -454,15 +482,15 @@ function drawOnce(st, c, sil, o) {
     const u = (i - 3.5) / 3.5, d = 0.22 * LOCK_D[i], sw = swayA * Math.sin((TAU * (t - 0.4 * i)) / 3.2), w = [0, 0.03, 0.10, 0.4, 0.75, 1];
     const pr = (lat, dep, h) => [x0 + (lat * cY + dep * sY) * k, floorY - h * k];
     const root = [headS[0] + (u * 0.34 * cY - 0.16 * sY) * k, headS[1] - 0.10 * k], sp = threat * 0.25;
-    const axis = [root, pr(u * 0.60, -0.24 - 0.5 * d, 6.86), pr(u * 0.95, -0.30 - d, 6.35), pr(u * 1.10, -0.34 - d, 4.3), pr(u * (1.17 + 0.4 * sp), -0.36 - d, 3.0), pr(u * (1.20 + sp), -0.36 - d, TIP_H[i] + 0.5 * sp * Math.abs(u))]
+    const axis = [root, pr(u * 0.40, -0.24 - 0.5 * d, 6.92), pr(u * 0.56, -0.30 - d, 6.35), pr(u * 0.79, -0.34 - d, 4.05), pr(u * (1.02 + 0.4 * sp), -0.36 - d, 3.0), pr(u * (1.20 + sp), -0.36 - d, TIP_H[i] + 0.5 * sp * Math.abs(u))]
       .map((q, j) => (j === 0 ? q : [q[0] + (dxHead * (1 - w[j]) * 0.7 + sw * w[j] * w[j] + lag[0] * w[j]) * k, q[1] + lag[1] * w[j] * k]));
-    const ws = [0.24, 0.30, 0.34, 0.36, 0.33, 0].map((v) => v * wSc * k), dd = lockD(axis, ws);
+    const ws = [0.22, 0.25, 0.29, 0.33, 0.33, 0].map((v) => v * wSc * k), dd = lockD(axis, ws);
     mass += `<path d="${dd}" fill="${c.hair}" stroke="${c.hair}" stroke-width="${n(ink)}" stroke-linejoin="round"/>`; tips.push(axis[5]);
-    if (!sil && k >= 40) massSheen += stroke(smoothD([lerpP(axis[2], axis[3], 0.15), axis[3], axis[4], lerpP(axis[4], axis[5], 0.5)], false, 0.4), c.sheen, thin);
+    if (!sil && k >= 40 && i !== 3 && i !== 4) massSheen += stroke(smoothD([lerpP(axis[2], axis[3], 0.15), axis[3], axis[4], lerpP(axis[4], axis[5], 0.5)], false, 0.4), c.sheen, thin);
   }
   mass += massSheen;
   // ---- head
-  const face = st.face ?? "sweet", hd = headParts(hx, hy, k, face, { yaw: F0.yaw ?? yaw, rot: F0.tilt ?? 0, nod: F0.nod ?? 0, held: st.held, talk: st.talk, blink: st.blink, look: st.look, t, sway: swayA, lag, sil, col: c,
+  const face = st.face ?? "sweet", hd = headParts(hx, hy, k, face, { yaw: F0.yaw ?? yaw, rot: F0.tilt ?? 0, nod: F0.nod ?? 0, held: st.held, talk: st.talk, blink: st.blink, look: st.look, t, sway: swayA, lag, sil, col: c, splay: st.splay ?? 0.26,
     owner: o.silent ? null : person.owner, neck: { top: skullBase, base: nkB } });
   // ---- layers
   const farS = ["L", "R"].filter(isFar), nearS = ["L", "R"].filter((S) => !isFar(S)).sort((a, b) => (armPart(a)?.depth ?? 0) - (armPart(b)?.depth ?? 0));
@@ -474,8 +502,8 @@ function drawOnce(st, c, sil, o) {
   if (H.spin) { outPx = proj(H.spin.out); if (k >= 60 && !sil) for (const S of ["L", "R"]) for (const q of hands[S].lobes) frontSvg += stroke(`M${pp(q)} L${pp(outPx)}`, c.thread ?? "#e9eef6", Math.max(1, 0.008 * k), { op: 0.95 }); }
   const out = { back: (defs.length ? `<defs>${defs.join("")}</defs>` : "") + backSvg, body, front: frontSvg, head: headS, crown: hd.crown, chin: hd.chin, mouth: hd.mouth, eyes: hd.eyes, hands, out: outPx, palms: null, strap: null,
     hem: [T(0, -hemW)[0], T(0, hemW)[0], floorY], waterY: rising ? st.y : null, pose, at, tips, R };
-  if (H.mode === "palms") { const L = hands.L.grip, Rr = hands.R.grip, up = 0.07 * k; out.palms = { L: [L[0], L[1] - up], R: [Rr[0], Rr[1] - up], mid: [(L[0] + Rr[0]) / 2, (L[1] + Rr[1]) / 2 - up], ang: Math.atan2(L[1] - Rr[1], L[0] - Rr[0]) / D2R }; }
-  if (H.mode === "strap") { const h = hands[H.strapHand]; out.strap = { at: h.tip, hand: H.strapHand, side: sgn(hx - h.tip[0]) || 1 }; }
+  if (H.mode === "palms") { const L = hands.L.contact, Rr = hands.R.contact; out.palms = { L, R: Rr, mid: [(L[0] + Rr[0]) / 2, (L[1] + Rr[1]) / 2], ang: Math.atan2(L[1] - Rr[1], L[0] - Rr[0]) / D2R, rot: 0, kcm: 1.1 * k / 28, yaw: -Math.asin(clamp(sY, -1, 1)) / D2R * (cY < 0 ? -1 : 1) }; }
+  if (H.mode === "strap") { const h = hands[H.strapHand]; out.strap = { at: h.tip, hand: H.strapHand, side: sgn(hx - h.tip[0]) || 1, kcm: 0.8 * k / 24 }; }
   const bxs = kPts.concat(tips, [hd.crown], ["L", "R"].map((S) => hands[S].tip)); out.box = [Math.min(...bxs.map((q) => q[0])) - 0.6 * k, Math.min(...bxs.map((q) => q[1])) - 0.1 * k, Math.max(...bxs.map((q) => q[0])) + 0.6 * k, floorY + 0.1 * k];
   return out;
 }
@@ -516,13 +544,13 @@ export function joroSink(t, o = {}) {
 
 // ---------------------------------------------------------------------------------------------------------------- the pale hand (shot 12)
 // joroHand(t, o) -> { svg, grip: [x, y] px, closed 0..1, up (hh the wrist is above the water), done, dur }. A pale mitten on 0.6 hh of sleeve end comes up out of the
-//   water beside the floating sandal (8 f), closes on it (4 f), and goes down with it in 20 f. Everything under the water line is clipped away.
+//   water beside the floating sandal (8 f), closes on it over 20 f (FABLE-CHECK 10; was 4), and goes down with it in 20 f. Stage it at k 120 or more (the mitten is 0.63 hh: 76 px at k 120). Everything under the water line is clipped away.
 //   o.at   [x, y] px: the point it closes on (the floating sandal's middle, on the water line)        o.k  px per hh (her scale)
 //   o.waterY  px (default o.at[1])      o.dir  1 | -1: the screen side the hand comes up on (default 1 = right of the sandal, leaning left over it)
-//   o.rise 8, o.close 4, o.down 20 (frames)      o.owner "joro" (logs the hand as "<owner>.hand")      o.clip false = no water clip      o.col colours
+//   o.rise 8, o.close 20, o.down 20 (frames)      o.owner "joro" (logs the hand as "<owner>.hand")      o.clip false = no water clip      o.col colours
 //   grip = where the sandal is: o.at until the hand has closed, then it goes down with the hand (draw the sandal at grip, under this svg, with the same water clip).
 export function joroHand(t, o = {}) {
-  const k = o.k ?? 100, at = o.at ?? [0, 0], wy = o.waterY ?? at[1], dir = o.dir ?? 1, c = { ...COL, ...(o.col ?? {}) }, fr = t / F30, fR = o.rise ?? 8, fC = o.close ?? 4, fD = o.down ?? 20, dur = (fR + fC + fD) * F30;
+  const k = o.k ?? 100, at = o.at ?? [0, 0], wy = o.waterY ?? at[1], dir = o.dir ?? 1, c = { ...COL, ...(o.col ?? {}) }, fr = t / F30, fR = o.rise ?? 8, fC = o.close ?? 20, fD = o.down ?? 20, dur = (fR + fC + fD) * F30;
   const uR = easeOut(fr / fR), closed = ease((fr - fR) / fC), uD = fr <= fR + fC ? 0 : ((fr - fR - fC) / fD) ** 2, L = JORO.fig.P.hand * k * lerp(0.88, 0.74, closed);
   // the hand leans over the sandal: 20 deg off plumb when it comes up, 55 when closed
   const lean = lerp(20, 55, closed) * D2R, a = -Math.PI / 2 - dir * lean, d = [Math.cos(a), Math.sin(a)], sinkY = (uD * 1.9 + (1 - uR) * 1.3) * k;
@@ -542,16 +570,19 @@ export function joroHand(t, o = {}) {
 //   const fg = falseGirl(girl, { eyes: t >= cut37 ? 1 : 0, smile: joroSmile(t - t38), faceUp: ease01 });
 //   const p2 = fg.pose(pose);                       // her pose with the blink frozen, the mouth calm and the head turned up (faceUp)
 //   svg += drawLayered(girl, p2, at) + fg.draw(p2, at);
-// o.eyes   0 | 1 (anything > 0 is ON: the black eyes are a CUT, never a fade): each eye = HER OWN stock eye outline at the current yaw, same width and height,
-//          made level (outer corner 0.008 hh above the inner one instead of 0.03), flat #0b0a10, one glint #8fa6c8 r 0.012, her lid line kept. Never enlarged.
+// o.eyes   0 | 1 (anything > 0 is ON: the black eyes are a CUT, never a fade): pose() closes her own stock eyes (blink 1: draw the girl with fg.pose(pose)), draw() paints that lid arc out in her skin colour and lays each black eye on her
+//          IRIS centre: a LEVEL almond 0.21 hh wide x 0.12 high (smaller than her own 0.24 x 0.20 eye; 0.15 hh of skin between the two at yaw 0; narrower with the yaw
+//          like her own), flat #0b0a10, lid line 0.025 on its upper edge, no flick, one glint #8fa6c8 r 0.02 (FABLE-CHECK 6). Nothing is drawn above her own upper lid
+//          (her fringe stays over it).
 // o.smile  0..1: closed mouth 1 -> 1.33 x her calm mouth width, corners up 0 -> 0.03 hh (joroSmile(t) = the 12 f grow, then frozen). No teeth.
 // o.faceUp 0..1: the head nods up to the camera, 0 -> -18 deg (shot 39); eyes and smile ride with it.
-// With eyes or smile on she never blinks and her expression is held calm (pose() does it). draw() returns "" while both are 0 and in back views.
+// With eyes or smile on her expression is held calm and the lids never move (pose() does it; with eyes on her own lids stay shut under the black eyes). draw() returns "" while both are 0 and in back views.
 // fg.pts(pose, at) -> { eyes: [{ c: [x, y], w }], mouth: [x, y] } px (for a light or a close-up crop). Head logs are the stock girl's own.
+const FG_EYE = { w: 0.21, h: 0.12, lid: 0.025, glint: 0.02 };   // hh of the girl; her own eye is 0.24 x 0.20, eye centres 0.36 apart: 0.15 hh of skin between the two black eyes
 export const joroSmile = (t) => ease(t / (12 * F30));
 export function falseGirl(person, o = {}) {
   const eyes = (o.eyes ?? 0) > 0, smile = clamp(o.smile ?? 0), faceUp = clamp(o.faceUp ?? 0), on = eyes || smile > 0;
-  const pose = (p = {}) => ({ ...p, ...(on ? { blink: 0, talk: 0, expr: { state: "calm", blink: 0, talk: 0, look: typeof p.expr === "object" && p.expr ? p.expr.look ?? 0 : 0 } } : {}), head: { ...(p.head ?? {}), nod: lerp(p.head?.nod ?? 0, -18, faceUp) } });
+  const pose = (p = {}) => ({ ...p, ...(on ? { blink: eyes ? 1 : 0, talk: 0, expr: { state: "calm", blink: eyes ? 1 : 0, talk: 0, look: typeof p.expr === "object" && p.expr ? p.expr.look ?? 0 : 0 } } : {}), head: { ...(p.head ?? {}), nod: lerp(p.head?.nod ?? 0, -18, faceUp) } });
   const geo = (p, at) => {
     const def = person.def, k = at.k ?? 100, at2 = { ...at, k }, p2 = def.pose ? def.pose(p, at2) : p, R = quiet(() => person.fig.solve(p2, at2)), F = headFrame(R, k, def.heads[person.id.head]), sp = def.faceSpec(person.id);
     return { F, sp, k, fb: faceSvg(F, sp, { brow: "#000", mouth: "#000" }, exprOf(p2)), c: person.colours };
@@ -562,14 +593,18 @@ export function falseGirl(person, o = {}) {
     const as = F.as, lw = Math.max(1.5, 0.04 * k), skin = c.skin, hid = uid("fg");
     let s = `<clipPath id="${hid}"><path d="${smoothD(toScreen(F, headLocal(F)), true, 0.35)}"/></clipPath><g clip-path="url(#${hid})">`;
     if (eyes) for (const e of fb.eyes) {
-      // the stock almond (eyeSvg, open 1): same box; only the outer corner comes down to level
-      const W = e.w * k, Hh = sp.eye[1] * k, a = W / 2, dir = e.side, cx = e.c[0], cy = e.c[1], Wr = sp.eye[0] * (1 - 0.15 * as) * k;
-      const inner = [cx - dir * a, cy], outer0 = [cx + dir * a, cy - 0.03 * k], outer = [cx + dir * a, cy - 0.008 * k], bot = cy + 0.9 * Hh;
-      const lid = (yL) => 2 * (yL - lw / 2) - (inner[1] + outer0[1]) / 2, yB0 = cy + 0.45 * Hh - 0.0075 * k, V0 = Math.max(0.3 * Hh, Hh - lw / 2), ry0 = clamp(0.60 * V0, 0.19 * Wr, 0.30 * Wr), Vc = Math.min(V0, 1.70 * ry0), tq = lid(yB0 - Vc);
-      const d0 = `M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer0)} Q${n(cx)},${n(bot)} ${pp(inner)} Z`, d1 = `M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer)} Q${n(cx)},${n(bot)} ${pp(inner)} Z`;
-      s += `<path d="${d0}" fill="${skin}" stroke="${skin}" stroke-width="${n(1.35 * lw)}" stroke-linejoin="round"/><path d="M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer0)} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${skin}" stroke-width="${n(1.35 * lw)}" stroke-linecap="round"/>` +
-        `<path d="${d1}" fill="${COL.black}"/><circle cx="${n(cx + 0.03 * k)}" cy="${n((tq + 2 * cy) / 3 + 0.01 * k)}" r="${n(Math.max(0.9, 0.012 * k))}" fill="${COL.glint}"/>` +
-        `<path d="M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer)}" fill="none" stroke="${INK_STOCK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
+      // her own stock almond (eyeSvg, open 1) is painted out in skin (outline + flick), then the black eye is laid on her IRIS centre: level, smaller than her own eye
+      const W = e.w * k, Hh = sp.eye[1] * k, a = W / 2, dir = e.side, cx = e.c[0], cy = e.c[1], Wr = sp.eye[0] * (1 - 0.15 * as) * k, lw0 = Math.max(1.5, 0.04 * k);
+      const inner = [cx - dir * a, cy], outer0 = [cx + dir * a, cy - 0.03 * k], bot = cy + 0.9 * Hh;
+      const lid = (yL) => 2 * (yL - lw0 / 2) - (inner[1] + outer0[1]) / 2, yB0 = cy + 0.45 * Hh - 0.0075 * k, V0 = Math.max(0.3 * Hh, Hh - lw0 / 2), ry0 = clamp(0.60 * V0, 0.19 * Wr, 0.30 * Wr), Vc = Math.min(V0, 1.70 * ry0), tq = lid(yB0 - Vc);
+      // pose() has CLOSED her own eyes (blink 1: one lid arc, no white, no flick, nothing under her side locks): that arc is painted out in skin, on its own footprint
+      // (the outer end of the turned-away eye lies under her side lock at 3/4: no round cap there, or a skin knob shows on the hair)
+      const capR = 0.625 * lw0, hairSide = dir !== F.f && as > 0.15;
+      s += `<path d="M${pp(inner)} Q${n(cx)},${n(cy + 0.25 * Hh)} ${pp(outer0)}" fill="none" stroke="${skin}" stroke-width="${n(1.25 * lw0)}" stroke-linecap="butt"/><circle cx="${n(inner[0])}" cy="${n(inner[1])}" r="${n(capR)}" fill="${skin}"/>` + (hairSide ? "" : `<circle cx="${n(outer0[0])}" cy="${n(outer0[1])}" r="${n(capR)}" fill="${skin}"/>`);
+      const ws = e.w / sp.eye[0], hw = 0.5 * FG_EYE.w * ws * k, ix = cx + (typeof p.expr === "object" && p.expr ? p.expr.look ?? 0 : 0) * 0.30 * a, iy = yB0 - 0.92 * ry0, hU = 0.58 * FG_EYE.h * k, hL = 0.42 * FG_EYE.h * k;
+      const A = [ix - dir * hw, iy], B = [ix + dir * hw, iy], top = `Q${n(ix)},${n(iy - 2 * hU)} ${pp(B)}`;
+      s += `<path d="M${pp(A)} ${top} Q${n(ix)},${n(iy + 2 * hL)} ${pp(A)} Z" fill="${COL.black}"/><circle cx="${n(ix + 0.30 * hw)}" cy="${n(iy - 0.42 * hU)}" r="${n(Math.max(1.2, FG_EYE.glint * k))}" fill="${COL.glint}"/>` +
+        `<path d="M${pp(A)} ${top}" fill="none" stroke="${INK_STOCK}" stroke-width="${n(Math.max(1.2, FG_EYE.lid * k))}" stroke-linecap="butt"/>`;
     }
     if (smile > 0) {
       const mc = fb.mouth, mw0 = 0.08 * (1 - 0.35 * as) * k, mw = mw0 * lerp(1, 1.33, smile), up = 0.03 * k * smile, mwS = Math.max(1.5, (sp.mouthW ?? 0.022) * k);
