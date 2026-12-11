@@ -35,3 +35,20 @@ intended S27 FOOT_OFF girl p3b the crawl held: hands and knees carry her (legche
 intended S26->S27 CUT_POSE silbon.N p3b the same open hand across the cut (S27 eases in from setGently's last pose); the lib names it "pinch" in setGently and "hover" in gapRest
 intended S30 HAND_IN_FACE silbon.N p3b gapBend f 18-24: the near hand leaves his shoulder beside the chin under the brim (1 sample at 82.62)
 intended S30 SNAP silbon p3b 84.23 the cut to black on the last note
+intended S16 ARM_POP silbon.N p2b  in-shot cut 42.27 (H-ROW -> H-HAMS): two views, the elbow lands on its new screen spot
+intended S16 HAND_POP silbon.N p2b  same in-shot cut 42.27
+intended S16 HAND_SNAP silbon.N p2b  same in-shot cut 42.27 (rest hand of shot A -> rest hand of B, no motion across it)
+intended S19 ARM_POP silbon.N p2b  H-TABLE -> H-WIDE pull (scale 239 -> 49 px/hh in 1.4 s) carries the 0.8 s return from the flame to the sack: 180 px/elbow, 124 px/fingertip per 1/12 s over the cap
+intended S19 HAND_POP silbon.N p2b  same: the layBone return under the camera pull (lead 0.8 s instead of 0.6, sweep kept to 0.38 s)
+intended S19 ARM_POP girl.L p2b  stock still kneeling pose: its px move with the camera zoom (52.42-52.52), not the body
+intended S19 ARM_POP girl.R p2b  same camera zoom
+intended S19 HAND_POP girl.L p2b  same camera zoom
+intended S19 HAND_POP girl.R p2b  same camera zoom
+intended S19 LEG_POP girl.L p2b  same camera zoom
+intended S19 LEG_POP girl.R p2b  same camera zoom
+intended S19 FOOT_SLIDE girl.L p2b  planted knee/foot moves on screen only with the camera pull (floor point under the zoom)
+intended S19 FOOT_SLIDE girl.R p2b  same camera pull
+intended S19 ARM_POP gran.L p2b  gran slides in from the frame edge (faded, face fully in) as the camera pulls back: 76 px per 1/12 s
+intended S19 ARM_POP gran.R p2b  same
+intended S19 LEG_POP gran.L p2b  same
+intended S19 LEG_POP gran.R p2b  same

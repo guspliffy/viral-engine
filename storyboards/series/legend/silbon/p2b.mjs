@@ -11,6 +11,7 @@ import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import * as HM from "../../../../tools/svg2d/lib/legend-silbon-hammock.mjs";
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 import { faceBoxes, bodyLight } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -111,6 +112,7 @@ function kneeler(C, t, expr, head, o = {}) {
   const at = { x: f.x + pl.x * k, y: f.y, k, yaw: pl.yaw, on: "floor" };
   const fb = quiet(() => { globalThis.__HEADLOG = []; drawLayered(girl, pose, at); return faceBoxes().at(-1); }), r = fb ? Math.max(fb.rx, fb.ry) : 0;
   if (!fb || fb.x - r < 0 || fb.x + r > 1080 || fb.y - r < 0 || fb.y + r > 1920) return { svg: "", pose: null, at: null, k: 0, f: null };   // FACE_EDGE: fully in the frame or not drawn (she enters on the S19 pull)
+  logSurface({ id: "floor", a: [-300, f.y], b: [1400, f.y] });   // the floor she kneels on (contactcheck)
   const a = clamp(Math.min(fb.x - r, 1080 - fb.x - r) / 80), svg = drawLayered(girl, pose, at);   // slides in from the edge with a short fade (no pop)
   return { svg: a < 1 ? `<g opacity="${f2(a)}">${svg}</g>` : svg, pose, at, k, f };
 }
