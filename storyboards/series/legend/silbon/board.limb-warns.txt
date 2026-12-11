@@ -49,9 +49,9 @@ intended S19 LEG_POP girl.R p2b  same camera zoom
 intended S19 FOOT_SLIDE girl.L p2b  planted knee/foot moves on screen only with the camera pull (floor point under the zoom)
 intended S19 FOOT_SLIDE girl.R p2b  same camera pull
 intended S19 ARM_POP gran.L p2b  gran slides in from the frame edge (faded, face fully in) as the camera pulls back: 76 px per 1/12 s
-intended S19 ARM_POP gran.R p2b  same
-intended S19 LEG_POP gran.L p2b  same
-intended S19 LEG_POP gran.R p2b  same
+intended S19 ARM_POP gran.R p2b  same camera pull, gran in frame
+intended S19 LEG_POP gran.L p2b  same camera pull, gran in frame
+intended S19 LEG_POP gran.R p2b  same camera pull, gran in frame
 intended S11 HAND_SIZE girl.L p2a  stock child hand, design (0.44 head heights)
 intended S12 FACE_CROSS gran.R p2a  the earCup: her own hand cupped at her own ear (the story beat); upper arm and forearm stay inside the head ellipse + 0.1 hh by design
 intended S14 ARM_POP gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
@@ -87,4 +87,5 @@ intended S05 CUT_REACH gran.R p1b cut S05 -> S06: free hand at her side in S05, 
 intended S07 HAND_POP silbon.crack p1b the three fingers slide 0.9 hh in through the crack in 10 f (spec), the crack kit's tip speed
 intended S05 SURFACE_MISSING * p1b stock actors stand on the plan floor; the porch/room floor is not a logged surface (feet judged by legcheck: no finding)
 intended S06 SURFACE_MISSING * p1b same: stock actors on the room floor, no logSurface
-intended S07 SURFACE_MISSING * p1b same: stock actors on the room floor, no logSurface
+intended S06 ARM_POP gran.R p1b the bar drop: her hand falls with the bar (67 px in 1/12 s, cap 60), one sample
+intended S21 HAND_SNAP girl.L p3a reachTo closes the grip on the way to the plate rim (56 px, under the pop cap); reads as a reach

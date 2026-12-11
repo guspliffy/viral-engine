@@ -128,7 +128,7 @@ const himFront = (GC, D) => GC.room.wrap(D.front);
 const KNEEL_AT = [130, -405, 0];
 const STEP = false;   // lean only: with the step the hand waits until t0 + 2 x ramp and the kneeling body would slide
 const CX22 = 288;   // pans plan x -62..228 into the frame at F 1050 (gran head at the left edge, her start at the right)
-const T_REACH = 58.10, T_HELD = 58.70, T_SLIDE_END = 59.40;
+const T_REACH = 57.95, T_HELD = 58.70, T_SLIDE_END = 59.40;
 function draw21(t, x) {
   const th = begin(21), u = t - x.t0, view = SW.view("H-TABLE", { F: 750 }), R = roomOf(21, t, x, view, th), G = gapOf(view), GC = RM.gapClip(view);
   const gf = px(view, KNEEL_AT), kG = 25.5 * gf.s, tp = px(view, TABLE_PLATE), sp = tp.s, pit = pitchOf(view);
@@ -145,7 +145,7 @@ function draw21(t, x) {
   const rimLocal = -1.1 + 11 * pit;
   const target = (tt) => { const P = px(view, tt < T_HELD ? TABLE_PLATE : plateP(ease((tt - T_HELD) / (T_SLIDE_END - T_HELD)))); return [(P.x - gf.x) / kG, (gf.y - (P.y + rimLocal * P.s)) / kG]; };
   let st = KNEEL.at(KNEEL_T + u);
-  st = reachTo(gA, st, "L", target, { t, t0: T_REACH, ramp: 0.3, step: STEP, lean: 8 });
+  st = reachTo(gA, st, "L", target, { t, t0: T_REACH, ramp: 0.75, step: STEP, lean: 8 });
   const g = stateOf(st);
   // looks and acting (head yaw: negative = toward screen left = the table; positive = grandma on screen right)
   // looks: 57.40 the candle (toward the table, negative yaw), 58.10 grandma (screen right, 0.3 s turn), 58.40 back to the plate
