@@ -44,3 +44,6 @@
 - black eyes fill 0.21 x 0.12 hh (eye centres 0.36 apart), level, glint .02. Hair 1.05/1.4/2.4, shoulders 1.6, obi 1.0. Pale hand k 150 over 20 f close, joroHand now 48 f.
 - SLICE NOTES: draw the girl with fg.pose() (it shuts her own eyes); axe on palms: JP.prop("axe", D.palms.mid[0], D.palms.mid[1], D.palms.kcm, {state:"palms", dir:1, rot:D.palms.rot, yaw:D.palms.yaw}) after D.svg; sandal on strap uses D.strap.kcm. Palms proven at yaw 0 / +-35 only.
 - OPEN (leftover, owner legend-joro-props.mjs): sandal on the strap reads mostly cream at 0.8 hh (red must be >= half the area): goes to the board fix pass as a lib item.
+## X2 spider fix (2, 7, 13 DONE)
+- shadow: crafted profile body, legs .30/.20/.12, 652 px at k 38 x 2.2; leg span +-320 px exceeds the 560 px cliff: pass `within`. Ceiling k 100 face y 740, tips x 49-1031, legs 0.77 x DESIGN length (default `leg` .77). Leg tip k 120 arch 335 px, rings + wake inside T.svg.
+- SLICE NOTES: HEADY 1.2 -> 0.8 (faceAt offset 0.8 k: specs using o.x/o.y shift the face 0.4 hh); keep the lamp cord >= 1.65 hh from her x at k 100 (else shift 165 px + cropped tips); joroProfileBody returns a path (d) (drawn:true = old); joroLegTip: keep calling until waterDone (~57 f).
