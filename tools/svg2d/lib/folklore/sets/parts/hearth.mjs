@@ -1,0 +1,155 @@
+// Set part: the HEARTH STATE MACHINE of the rawhead-room (K5, 11 Dec 2026, built for the Jersey Devil, usable by any video that uses this room).
+// ============================== USAGE ==============================
+//   import { hearth } from "./folklore/sets/parts/hearth.mjs";
+//   LK.mood(threat) first (the caller owns resetIds + mood + grade, as the bank does).
+//   const h = hearth(cam, state, u, { T, seed, level, sparks, soot, dust, dustAmt, steamTint, st });
+//   h.svg    the whole hearth, drawn INSTEAD of RF.hearth (stone breast, opening, crane + pot, mantel, hob) + the fire / embers / wet bed of this state
+//   h.over   everything that floats in front: steam, ash puff, sparks, soot snow, ceiling dust. Draw it AFTER the set and BEFORE people (or after them for steam)
+//   h.light  { level 0..1, plan [458, 205, 20] (FIRE_AT), r, core } the fire's light this frame: feed pools(LK, cam, T, [{ light: "fire", plan: h.light.plan, k: h.light.k }])
+//            and the room grade (mean luminance); level 0 = no light (wet)
+//   h.flame  { x, y, s } screen px of the fire's base + px per cm there (null behind the camera)
+//   h.mouth  { x, y, s } screen px of the opening's centre (470, 205, 50): where steam / the Devil's arrival comes out; h.flue = the flue mouth (440, 205, 100)
+// cam      any camera with project([x, y, h]) -> { x, y, s } and depth([x, y, h]) in the room's plan cm (RS.cam(view, p, over)); plan: x east, y south, h up, origin NW inner corner.
+// state    "fire"     flames at o.level (default 0.45; 0..1), gold, the shadow source of shots 1-7
+//          "embers"   no flame: a glow bed of ember dots breathing at o.level (default 0.25)
+//          "flare"    flame roars up the opening to its lintel, level o.level (default 1), core white, sparks stream; u = seconds since the flare began (ramp 0.25 s)
+//          "wet"      OUT: black wet logs + ash sludge, no light; steam COLUMN for the first 2 s (u = seconds since the water landed) then 3 wisps for ever
+//          "ashBurst" grey puff 0.6 s from the opening (u = seconds since the burst; fire drops 0.6 -> 0 over 0.3 s unless o.level); after 0.6 s it draws nothing, call "wet"
+// u        seconds since THIS state began (flare ramp, steam column, ash puff); ignored by fire / embers.
+// o        T       seconds for flicker + particles (default u); every particle is hash(seed + i) and sines of T: same T = same frame
+//          seed    1 (particle seeds)
+//          level   flame / ember level override (see the states)
+//          sparks  0..1 (default 0; 1 = 14 sparks live: the embers burst of 7.4 s; flare forces >= 0.8): ember streaks rising from the fire, dying under the lintel
+//          soot    0..1 (default 0): SOOT SNOW, 34 flakes at 1, falling slowly (16 cm/s) from the flue mouth over the opening and drifting out into the room
+//          dust    [[x, y], ...] plan points on the CEILING (h 225) where dust falls from (default none); dustAmt 0..1 (default 1): 5 pale flecks per point, 14 cm/s, fade by h 110
+//          steamTint  colour of the steam / puff (default pale grey-blue from the look); pass the slat-band colour to light it
+//          st      extra options for RF.hearth (amb, lit, reach, frontT, mantelT)
+// Sizes (cm): opening y 150-260 x h 100; flame base [458, 205, 16]; flame height at level 1 = 38 cm (flare 92 = to the lintel); pot at [458, 205, 25]; soot flake 0.5-0.9 cm; steam puff 7-24 cm.
+// Returns plain strings (no <svg> root, no ids). Deterministic: no Math.random, no clock.
+import * as RF from "../../../legend-rawhead-furniture.mjs";
+import { LK } from "../../../legend-rawhead-look.mjs";
+import { fire as tongues } from "../../sets.mjs";
+import { n, hash, mix } from "../../look.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const E = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const FIRE = RF.FIRE_AT, MOUTH = [470, 205, 50], FLUE = [440, 205, 100];
+const DEFAULT_LEVEL = { fire: 0.45, embers: 0.25, flare: 1, wet: 0, ashBurst: 0.6 };
+export const STATES = Object.keys(DEFAULT_LEVEL);
+
+const pj = (c, p) => (c.depth(p) < 14 ? null : c.project(p));
+const disc = (q, r, fill, a) => (q ? `<ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(r * q.s)}" ry="${n(r * q.s * 0.92)}" fill="${fill}" opacity="${n(a)}"/>` : "");
+
+// the bed of the fire, drawn over the base hearth: glowing ember dots (embers / fire), black wet sludge (wet)
+function bed(c, state, level, T, seed, M) {
+  let s = "";
+  if (state === "wet") {
+    const a = pj(c, [460, 205, 9]);
+    s += disc(a, 21, mix(M.soot, M.crack, 0.5), 0.96) + disc(pj(c, [458, 201, 12]), 13, M.crack, 0.9) + disc(pj(c, [463, 211, 11]), 10, mix(M.soot, M.crack, 0.3), 0.9);
+    for (let i = 0; i < 4; i++) s += disc(pj(c, [452 + i * 6, 196 + (i % 2) * 18, 15 + (i % 2) * 2]), 3.2, mix(M.iron, M.wash, 0.25), 0.35);   // wet sheen on the charred logs
+    return s;
+  }
+  const lv = clamp(level), n_ = 11;
+  for (let i = 0; i < n_; i++) {
+    const x = 449 + hash(seed + i * 3) * 24, y = 192 + hash(seed + i * 3 + 1) * 26, h = 11 + hash(seed + i * 3 + 2) * 6;
+    const br = clamp(lv * (0.55 + 0.45 * Math.sin(T * (1.2 + hash(seed + i) * 1.6) + i * 2.1)) * 1.6, 0, 1);
+    s += disc(pj(c, [x, y, h]), 3.4 + hash(seed + i + 40) * 2, M.ember, 0.25 + 0.7 * br) + disc(pj(c, [x, y, h + 0.5]), 1.5, M.flame, 0.15 + 0.6 * br * br);
+  }
+  return s;
+}
+
+// one soot flake / dust fleck / spark = a small flat shape
+const fleck = (q, r, fill, a) => (q ? `<circle cx="${n(q.x)}" cy="${n(q.y)}" r="${n(Math.max(1.2, r * q.s))}" fill="${fill}" opacity="${n(a)}"/>` : "");
+
+function sootSnow(c, amt, T, seed, M) {
+  let s = ""; const N = Math.round(34 * clamp(amt)), col = mix(M.soot, M.wash, 0.18);
+  for (let i = 0; i < N; i++) {
+    const per = 5.5 + hash(seed + i) * 2.5, ph = (T / per + hash(seed + i + 70)) % 1, y0 = 158 + hash(seed + i + 5) * 84;
+    const h = 99 - ph * 99, x = 441 - ph * ph * 34 - Math.sin(T * 0.9 + i) * 2.5 + hash(seed + i + 9) * 4, y = y0 + Math.sin(T * 0.7 + i * 1.3) * 3 + ph * (hash(seed + i + 11) - 0.5) * 30;
+    const fade = ph < 0.08 ? ph / 0.08 : ph > 0.92 ? (1 - ph) / 0.08 : 1;
+    s += fleck(pj(c, [x, y, Math.max(0.4, h)]), 0.5 + hash(seed + i + 13) * 0.4, col, 0.9 * fade * clamp(amt * 1.4));
+  }
+  return s;
+}
+function ceilingDust(c, pts, amt, T, seed, M) {
+  let s = ""; const col = mix(M.wash, "#ffffff", 0.35);
+  pts.forEach(([px, py], j) => { for (let i = 0; i < 5; i++) {
+    const k = seed + j * 17 + i, per = 4 + hash(k) * 2, ph = (T / per + hash(k + 3)) % 1, h = 225 - ph * 115;
+    s += fleck(pj(c, [px + (hash(k + 5) - 0.5) * 22 + Math.sin(T + k) * 1.5, py + (hash(k + 6) - 0.5) * 18, h]), 0.45 + hash(k + 8) * 0.4, col, 0.7 * (1 - ph) * clamp(amt));
+  } });
+  return s;
+}
+function sparkStreaks(c, amt, T, seed, M) {
+  let s = ""; const N = Math.round(14 * clamp(amt));
+  for (let i = 0; i < N; i++) {
+    const per = 0.9 + hash(seed + i) * 0.7, ph = (T / per + hash(seed + i + 50)) % 1, dx = (hash(seed + i + 3) - 0.5) * 30, dy = (hash(seed + i + 4) - 0.5) * 40;
+    const f = (p) => [FIRE[0] - 6 * p * p * 8 * (0.4 + hash(seed + i + 7)) + dx * p * 0.5, FIRE[1] + dy * p + Math.sin(T * 5 + i) * 1.2, 20 + 74 * p];
+    const a = pj(c, f(ph)), b = pj(c, f(Math.max(0, ph - 0.08)));
+    if (a && b) s += `<path d="M${n(b.x)},${n(b.y)}L${n(a.x)},${n(a.y)}" stroke="${ph < 0.5 ? M.flameCore : M.flame}" stroke-width="${n(Math.max(1.6, 0.8 * a.s))}" stroke-linecap="round" opacity="${n(clamp(1.6 - ph * 1.6))}"/>`;
+  }
+  return s;
+}
+// steam column (first 2 s) then wisps; ash puff 0.6 s
+function steam(c, u, T, seed, tint) {
+  let s = "";
+  for (let i = 0; i < 16; i++) {          // the column: a puff every 0.125 s for 2 s, each lives 2.6 s
+    const t0 = i * 0.125, age = u - t0; if (age < 0 || age > 2.6) continue;
+    const hh = 14 + 50 * age + 6 * age * age, rise = Math.max(0, hh - 78), x = 457 - 9 * age - rise * 0.55 + (hash(seed + i) - 0.5) * 8, y = 205 + (hash(seed + i + 4) - 0.5) * 30 + Math.sin(age * 3 + i) * 5;
+    s += disc(pj(c, [x, y, Math.min(hh, 190)]), 7 + 9 * age + hash(seed + i + 9) * 3, tint, 0.62 * (1 - age / 2.6) * (age < 0.2 ? age / 0.2 : 1));
+  }
+  const w = u > 2 ? clamp((u - 2) / 0.6) : 0;      // wisps: three thin curls, for ever
+  for (let i = 0; i < 3 && w > 0; i++) {
+    const pts = [];
+    for (let j = 0; j <= 6; j++) { const hh = 14 + j * 11, sw = Math.sin(T * 1.3 + i * 2.1 + j * 0.9) * (2 + j * 1.4); const q = pj(c, [457 - j * 1.5 + sw * 0.3, 190 + i * 15 + sw, hh]); if (q) pts.push(q); }
+    if (pts.length > 2) s += `<path d="M${pts.map((q) => `${n(q.x)},${n(q.y)}`).join("L")}" fill="none" stroke="${tint}" stroke-width="${n(Math.max(3, 2.6 * pts[0].s))}" stroke-linecap="round" stroke-linejoin="round" opacity="${n(0.38 * w)}"/>`;
+  }
+  return s;
+}
+function ashPuff(c, u, seed, col) {
+  let s = ""; if (u < 0 || u > 0.62) return s;
+  const p = E(u / 0.6), fade = 1 - clamp((u - 0.35) / 0.27);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 6.283 + hash(seed + i) * 0.5, sp = 26 + hash(seed + i + 2) * 40;
+    const x = 446 - p * sp * (0.5 + 0.5 * Math.abs(Math.cos(a))), y = 205 + Math.cos(a) * 52 * (0.4 + p * 0.9) * 0.9, h = 52 + Math.sin(a) * 40 * p + p * 14;
+    s += disc(pj(c, [x, y, h]), 9 + 26 * p + hash(seed + i + 6) * 6, i % 3 ? col : mix(col, "#ffffff", 0.25), 0.82 * fade);
+  }
+  for (let i = 0; i < 10; i++) s += fleck(pj(c, [446 - p * (20 + hash(seed + i + 20) * 60), 190 + hash(seed + i + 21) * 30, 40 + hash(seed + i + 22) * 40 + p * 10]), 0.6, mix(col, M0().soot, 0.5), 0.8 * fade);
+  return s;
+}
+const M0 = () => LK.M;
+
+export function hearth(c, state = "fire", u = 0, o = {}) {
+  if (!DEFAULT_LEVEL.hasOwnProperty(state)) throw new Error(`hearth: unknown state "${state}" (have ${STATES.join(", ")})`);
+  const M = LK.M, T = o.T ?? u, seed = o.seed ?? 1;
+  let level = o.level ?? DEFAULT_LEVEL[state];
+  if (state === "ashBurst" && o.level == null) level = 0.6 * (1 - clamp(u / 0.3));
+  if (state === "flare") level = (o.level ?? 1) * (0.55 + 0.45 * E(u / 0.25));
+  if (state === "wet") level = 0;
+  const flameOn = (state === "fire" || state === "flare" || state === "ashBurst") && level > 0.02;
+  // the base hearth: its own tongues only at flame states; its glow rings follow `fire`
+  const baseFire = flameOn ? level : 0;
+  let svg = RF.hearth(c, T, { ...(o.st ?? {}), fire: baseFire });
+  svg += bed(c, state, state === "embers" ? level : flameOn ? Math.min(1, level + 0.2) : 0, T, seed * 7, M);
+  const fp = pj(c, FIRE);
+  if (state === "flare" && fp) {             // the roar: taller tongues + a hot core up to the lintel
+    const k = fp.s, hh = 92 * clamp(level);
+    svg += tongues(LK, fp.x, fp.y, hh * k * 0.9, T * 1.3, clamp(level), 5) + tongues(LK, fp.x - 8 * k, fp.y + 3 * k, hh * k * 0.62, T * 1.1 + 0.7, clamp(level) * 0.9, 9)
+      + tongues(LK, fp.x + 7 * k, fp.y - 2 * k, hh * k * 0.5, T * 1.6 + 1.9, clamp(level) * 0.85, 13)
+      + disc(pj(c, [458, 205, 48]), 9, M.flameCore, 0.55 * clamp(level)) + disc(pj(c, [458, 205, 80]), 5, M.flameCore, 0.4 * clamp(level));
+  }
+  if (state === "ashBurst" && fp && level > 0.02) svg += tongues(LK, fp.x, fp.y, 38 * fp.s * 0.6, T, level, 3);
+  const tint = o.steamTint ?? mix(mix(M.wash, "#ffffff", 0.3), M.flag, 0.15);
+  let over = "";
+  if (state === "wet") over += steam(c, u, T, seed * 5, tint);
+  if (state === "ashBurst") over += ashPuff(c, u, seed * 11, o.steamTint ?? mix(M.wash, "#9a9aa4", 0.5));
+  const sp = state === "flare" ? Math.max(o.sparks ?? 0, 0.8) : (o.sparks ?? 0);
+  if (sp > 0.02 && state !== "wet") over += sparkStreaks(c, sp, T, seed * 13, M);
+  if ((o.soot ?? 0) > 0.02) over += sootSnow(c, o.soot, T, seed * 17, M);
+  if (o.dust?.length) over += ceilingDust(c, o.dust, o.dustAmt ?? 1, T, seed * 19, M);
+  const flicker = state === "wet" ? 0 : 1 + 0.06 * Math.sin(T * 9.3) * (state === "embers" ? 0.3 : 1);
+  return {
+    svg, over, state,
+    light: { level: clamp(level * flicker), plan: FIRE.slice(), k: clamp(level * flicker), r: state === "flare" ? 230 : 200, core: state === "flare" ? 90 : 70 },
+    flame: fp ? { x: fp.x, y: fp.y, s: fp.s } : null, mouth: pj(c, MOUTH), flue: pj(c, FLUE),
+  };
+}
