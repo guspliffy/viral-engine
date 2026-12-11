@@ -65,7 +65,7 @@ if (process.argv[1]?.endsWith("turn-board.mjs")) {
 
 async function strip() {
   const { createRequire } = await import("node:module"), { writeFileSync, mkdtempSync, mkdirSync } = await import("node:fs"), { tmpdir } = await import("node:os");
-  const sh = SHOTS[1], K = 160, C = 250, CH = 1080, n = Math.ceil((sh.dur * FPS) / 2) + 1, rows = sh.who.length;
+  const sh = SHOTS[1], K = 160, C = 360, CH = 1250, n = Math.ceil((sh.dur * FPS) / 2) + 1, rows = sh.who.length;
   let g = `<rect width="${C * n}" height="${CH * rows}" fill="#e9dcc6"/>`;
   for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
     resetIds();
