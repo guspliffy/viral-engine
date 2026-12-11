@@ -136,7 +136,7 @@ const rowOf = (x, t, view) => { const { n, tc } = nOf(x, t); return n > 0 ? PR.b
 const sackSvg = (C) => C.sack.back + C.sack.front;
 // the creature in a gap move: s -> draw, its head and arm logs on
 export const DBG = {};   // last creature draw (numbers for the report: short hand, k)
-const himOf = (s) => { const D = S.draw(s, s.at); if (process.env.P2B_DBG) console.error("DBG", s.t?.toFixed?.(2), s.at.k.toFixed(0), JSON.stringify(D.hands.near?.wrist?.map?.((v) => Math.round(v))), JSON.stringify(D.hands.near?.elbow?.map?.((v) => Math.round(v)))); DBG.short = D.hands.near?.short ?? false; DBG.k = s.at.k; DBG.tip = D.hands.near?.tip; DBG.wrist = D.hands.near?.wrist; DBG.elbow = D.hands.near?.elbow; return D; };
+const himOf = (s) => { const D = S.draw(s, s.at); DBG.short = D.hands.near?.short ?? false; DBG.k = s.at.k; DBG.tip = D.hands.near?.tip; DBG.wrist = D.hands.near?.wrist; DBG.elbow = D.hands.near?.elbow; return D; };
 
 // ================================================================================================ shot 16
 function draw16(t, x) {
@@ -219,7 +219,7 @@ function draw19(t, x) {
   const flame = C.r(SW.ANCHORS.flame), tgt = C.r([150, -440, 84]), k = C.k;
   const dx = tgt.x - flame.x, dy = tgt.y - flame.y, dl = Math.hypot(dx, dy) || 1, from = [flame.x - dx / dl * 0.4 * k, flame.y - dy / dl * 0.4 * k];
   const tSw = x.t0, swO = { at: C.at, dir: 1, from, to: [tgt.x, tgt.y], flameAt: [flame.x, flame.y] }, sw = S.sweep(t - tSw, swO);
-  const c7 = clackOf(x, 7), LEAD7 = 0.8, tL = c7 - 20 / 30 - LEAD7; if (process.env.P2B_DBG && t === x.t0) console.error("SWEEP dur", sw.dur, "pass", sw.flame?.tPass, "tL", tL);   // bone 7: layBone starts its 0.6 s lead at tL, eased from the end of the sweep (Wave A: fromPose; lead 0.8 instead of 0.6: slower return, under the px cap as far as the camera pull allows)
+  const c7 = clackOf(x, 7), LEAD7 = 0.8, tL = c7 - 20 / 30 - LEAD7;   // bone 7: layBone starts its 0.6 s lead at tL, eased from the end of the sweep (Wave A: fromPose; lead 0.8 instead of 0.6: slower return, under the px cap as far as the camera pull allows)
   let s;
   if (t >= tL) s = S.layBone(t - (c7 - 20 / 30), 7, layOpts(C, 7, { fromPose: S.sweep(tL - tSw, swO), lead: LEAD7 }));
   else s = sw;   // the sweep runs until the lead of bone 7 begins (tL); layBone eases from the sweep state AT tL
