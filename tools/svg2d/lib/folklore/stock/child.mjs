@@ -5,7 +5,7 @@
 //   heads: round (w 0.88, chin 1.06) | long (oval w 0.82, chin 1.12) | wide (jaw, w 0.88, chin 0.98, jaw 0.55)
 //   hair: spiky (cap to 0.05 below the eye line at the sides, 5 fringe spikes, cowlick, sheen) | bowl | braids (two short braids, end
 //         0.55 below the head centre = above the shoulders; drawn behind the head, in front only when the back of the head faces us)
-//   face: freckles | toothgap | plaster;  garment: jacket (boxy quilted, collar 0.12, 4 quilt lines, zip) | tunic (+ sash) |
+//   face: freckles | toothgap | plaster | plain (K1 11 Dec: nothing added);  garment: jacket (boxy quilted, collar 0.12, 4 quilt lines, zip) | tunic (+ sash) |
 //         nightshirt (knee nightshirt on skirt rules, bare shins) | school (navy A-line dress, appended 10 Dec 2026; hair slot bob = blunt fringe + jaw bob, appended);  palette: red | mustard | teal (the garment colour "top")
 // Colour keys: skin, hair, sheen, top, bot (trousers), shoe, sole, accent, mouth (+ "<key>S" shades). Fringe spike tips sit 0.12 above
 // the visible eye top (-0.32 hh local, brows stay clear), so the brows (0.2 above the eye centre) stay visible: DESIGN "0.12 above the eyes" read so.
@@ -15,8 +15,8 @@ import { tubeOutline } from "../../folklimbs.mjs";
 const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1.3, ankle: 0.22, sw: 0.46, hw: 0.24, ua: 1.0, fa: 0.92,
   hand: 0.56, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
 const heads = { round: { w: 0.88, chin: 1.06, jaw: 0.45 }, long: { w: 0.82, chin: 1.12, jaw: 0.45 }, wide: { w: 0.88, chin: 0.98, jaw: 0.55 } };
-const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "bob", "plait"], face: ["freckles", "toothgap", "plaster"],
-  garment: ["jacket", "tunic", "nightshirt", "school", "nightshawl", "blusa"], palette: ["red", "mustard", "teal", "cream", "llano"] };
+const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "bob", "plait"], face: ["freckles", "toothgap", "plaster", "plain"],
+  garment: ["jacket", "tunic", "nightshirt", "school", "nightshawl", "blusa"], palette: ["red", "mustard", "teal", "cream", "llano", "redskirt", "palenight"] };
 const colours = { skin: "#f3cdb0", skinS: "#e2b89c", hair: "#1d1829", sheen: "#463e66", bot: "#ece0c4", botS: "#d9cba9", shoe: "#f2eff6",
   sole: "#bdb6cc", accent: "#c9a24a", mouth: "#6a2a38" };
 // cream = the girl of Hand of Glory (DESIGN 3.1): cream nightshirt + knitted shawl, bare feet in skin, plait hair, hazel iris. The stock brow
@@ -25,7 +25,10 @@ const palettes = { red: { top: "#e8476a", topS: "#bd2f50" }, mustard: { top: "#d
   cream: { top: "#efe6d2", topS: "#cfc3ad", shawl: "#b5532e", shawlS: "#8a3a20", hair: "#6a3a26", hairS: "#4a2618", sheen: "#a8683e", tie: "#f2a93b",
     shoe: "#f3cdb0", shoeS: "#e2b89c", sole: "#e2b89c", brow: "none", browC: "#4a2618", tear: "#dfeaf5" },
   // llano = the girl of El Silbon (11 Dec 2026, DESIGN 2): garment blusa = white blouse (top) + faded teal skirt, 7 ochre neck dots; shoe keys = warm tan skin (bare feet)
-  llano: { top: "#f1ebdc", topS: "#cfc6b0", skirt: "#6fa39b", skirtS: "#4f807a", dots: "#c98a2b", shoe: "#c98f62", shoeS: "#a9734c", sole: "#a9734c" } };
+  llano: { top: "#f1ebdc", topS: "#cfc6b0", skirt: "#6fa39b", skirtS: "#4f807a", dots: "#c98a2b", shoe: "#c98f62", shoeS: "#a9734c", sole: "#a9734c" },
+  // Jorogumo girl (11 Dec 2026, K1, DESIGN 3): redskirt = blusa in white (top) + red skirt (hem band = skirtS), neck dots grey-white; palenight = the nightshirt in pale lilac (accent = the neck trim). Both barefoot: shoe = skin (#f2d6bf / #dcb49c). face value `plain` = no freckles, no teeth, no plaster.
+  redskirt: { top: "#f4efe6", topS: "#d9d2c8", skirt: "#d23a34", skirtS: "#a3262a", dots: "#d9d2c8", skin: "#f2d6bf", skinS: "#dcb49c", shoe: "#f2d6bf", shoeS: "#dcb49c", sole: "#dcb49c" },
+  palenight: { top: "#e6e2ee", topS: "#c4c0d6", accent: "#c4c0d6", skin: "#f2d6bf", skinS: "#dcb49c", shoe: "#f2d6bf", shoeS: "#dcb49c", sole: "#dcb49c" } };
 
 const faceSpec = (id) => ({ eye: [0.24, 0.2], blush: true, calmLids: false, browW: 0.04, mouthW: 0.022, earFrom: Math.sin(20 * D2R), ...(id?.palette === "cream" ? { iris: "#6a4a2a" } : {}) });
 
