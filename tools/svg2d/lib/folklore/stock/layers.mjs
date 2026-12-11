@@ -13,7 +13,8 @@
 //   toes              any bare-footed person (shoe = skin): 4 toe ticks 0.05 hh + a heel curve in skinS, only at k >= 150.
 //   wool              elder garment robe: the shawl knitted (5 rows of leaf-V stitches 0.10 hh, a lit and a shade patch, fringe of 14 strokes).
 //   Painted Skin (K2, 11 Dec 2026; k gates are inside each layer): crossCollar, hairPin, beltGourd, backSword, rags, splitCorner (pose.split), greenWrist (pose.sleeveBack, pose.sleeveArm): see the block
-//                     "Painted Skin look" below and the README section; colour keys collar, pin, gourd, cord, sheath, hilt, rope, patch, smudge, green, cream, nail.
+//                     "Painted Skin look" below and the README section (X2: hairPin on hair loops = horizontal through both loop bases; splitCorner = a wedge with 3 teeth,
+//                     greenWrist rim 0.04 with 3 waves + a curled flap + 2 nail-tips 0.10); colour keys collar, pin, gourd, cord, sheath, hilt, rope, patch, smudge, green, cream, nail.
 // headInBed(t, st): the person's head rolled 75 deg on a pillow, the quilt collar rising from the chin to the nose line in fear.
 //   st: person (required), x, y = head centre px, k (150), dir +1 | -1 (chin to screen left / right), door +1 | -1 (turns toward screen down / up),
 //   turn (deg <= 25), turnAt (0.3 s), turnDur (0.6), rise (1.6 s), riseDur (0.5), look, quilt { a, b, c, shade, ink }, cover (false = edge +
@@ -517,19 +518,20 @@ function splitCorner(person, G, c) {
   const up = [], dn = [];
   for (let i = 0; i <= 10; i++) { const t = i / 10, p = ax(t), h = hw(t); up.push([p[0] - nrm[0] * h, p[1] - nrm[1] * h]); dn.push([p[0] + nrm[0] * h, p[1] + nrm[1] * h]); }
   const P = (q) => F.p(q[0], q[1]), loop = up.concat(dn.slice(0, -1).reverse()).map(P), green = pc(c, "green"), d = pathD(loop), lw = Math.max(1, 0.012 * k);
-  let s = `<path d="${d}" fill="#1c0f1c"/>`;
+  const cid = uid("sc");
+  let s = `<clipPath id="${cid}"><path d="${d}"/></clipPath><path d="${d}" fill="#1c0f1c"/><g clip-path="url(#${cid})">`;
   const tw = 0.016, th = 0.035 * sp;
-  for (let i = 0; i < 3; i++) {   // teeth: hang from the upper edge, evenly between 0.28 and 0.72 of the wedge
-    const t = 0.28 + i * 0.22, p = ax(t), h = hw(t), top0 = [p[0] - nrm[0] * h, p[1] - nrm[1] * h];
-    const tri = [[top0[0] - tw * sp, top0[1] - 0.003], [top0[0] + tw * sp, top0[1] - 0.003], [top0[0] + nrm[0] * th * 0.4, top0[1] + th]].map(P);
-    s += `<path d="${pathD(tri)}" fill="#efe6d0" stroke="#1c0f1c" stroke-width="${n(Math.max(0.6, 0.004 * k))}" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 3; i++) {   // teeth: hang from the upper edge, evenly between 0.3 and 0.74 of the wedge (clipped to it)
+    const t = 0.3 + i * 0.22, p = ax(t), h = hw(t), top0 = [p[0] - nrm[0] * h, p[1] - nrm[1] * h];
+    const tri = [[top0[0] - tw * sp - 0.004, top0[1] - 0.01], [top0[0] + tw * sp - 0.004, top0[1] - 0.01], [top0[0] + nrm[0] * th * 0.3 - 0.006, top0[1] + th]].map(P);
+    s += `<path d="${pathD(tri)}" fill="#efe6d0" stroke="#1c0f1c" stroke-width="${n(Math.max(0.6, 0.003 * k))}" stroke-linejoin="round"/>`;
   }
-  s += `<path d="${d}" fill="none" stroke="${green}" stroke-width="${n(lw)}" stroke-linejoin="round"/>`;
-  // the lip runs on along the lower edge (first 40 %, tapering with the wedge)
-  const lipW = Math.max(1.5, 0.026 * k);
-  s += line(dn.slice(0, 5).map(P), c.mouth ?? "#b8334a", lipW * 0.9, { smooth: false });
+  s += `</g><path d="${d}" fill="none" stroke="${green}" stroke-width="${n(lw)}" stroke-linejoin="round"/>`;
+  // the lip runs on along the lower edge (first 40 %), just outside it so the opening stays dark
+  const lipW = Math.max(1.5, 0.02 * k);
+  s += line(dn.slice(0, 5).map((q) => P([q[0] + nrm[0] * 0.01, q[1] + nrm[1] * 0.01])), c.mouth ?? "#b8334a", lipW, { smooth: false });
   // 2 skin flaps 0.015 where the skin has torn: one on each edge near the outer end, curling out
-  for (const [e, sg] of [[up, -1], [dn, 1]]) { const q = e[8], fl = [[q[0] - 0.012 * sp, q[1]], [q[0] + 0.012 * sp, q[1]], [q[0] + sg * nrm[0] * 0.015 * sp + Math.cos(a) * 0.01 * sp, q[1] + sg * nrm[1] * 0.015 * sp - Math.sin(a) * 0.006 * sp]].map(P); s += `<path d="${pathD(fl)}" fill="${c.skinS ?? "#dcb49c"}" stroke="${INK}" stroke-width="${n(Math.max(0.6, 0.004 * k))}" stroke-linejoin="round"/>`; }
+  for (const [e, sg] of [[up, -1], [dn, 1]]) { const q = e[8], fl = [[q[0] - 0.012 * sp, q[1]], [q[0] + 0.012 * sp, q[1]], [q[0] + sg * nrm[0] * 0.015 * sp + Math.cos(a) * 0.01 * sp, q[1] + sg * nrm[1] * 0.015 * sp - Math.sin(a) * 0.006 * sp]].map(P); s += `<path d="${pathD(fl)}" fill="${c.skinS ?? "#dcb49c"}" stroke="${INK}" stroke-width="${n(Math.max(0.6, 0.003 * k))}" stroke-linejoin="round"/>`; }
   return s;
 }
 
@@ -555,7 +557,7 @@ function greenWrist(person, G, c) {
     s += `<path d="${pathD(pts)}" fill="${pc(c, "cream")}" stroke="${INK}" stroke-width="${n(ink)}" stroke-linejoin="round"/>`;
     { const q0 = onEdge(0.2), q1 = onEdge(0.34);
       const tip = [(q0[0] + q1[0]) / 2 + u[0] * 0.06 * k + nx[0] * 0.025 * k, (q0[1] + q1[1]) / 2 + u[1] * 0.06 * k + nx[1] * 0.025 * k], cv = [(q0[0] + q1[0]) / 2 + u[0] * 0.05 * k - nx[0] * 0.01 * k, (q0[1] + q1[1]) / 2 + u[1] * 0.05 * k - nx[1] * 0.01 * k];
-      s += `<path d="M${n(q0[0])},${n(q0[1])} Q${n(cv[0])},${n(cv[1])} ${n(tip[0])},${n(tip[1])} Q${n(q1[0] + u[0] * 0.02 * k)},${n(q1[1] + u[1] * 0.02 * k)} ${n(q1[0])},${n(q1[1])} Z" fill="${pc(c, "cream")}" stroke="${INK}" stroke-width="${n(ink)}" stroke-linejoin="round"/>`; }
+      s += `<path d="M${n(q0[0])},${n(q0[1])} Q${n(cv[0])},${n(cv[1])} ${n(tip[0])},${n(tip[1])} Q${n(q1[0] + u[0] * 0.02 * k)},${n(q1[1] + u[1] * 0.02 * k)} ${n(q1[0])},${n(q1[1])} Z" fill="${pc(c, "cream")}" stroke="${INK}" stroke-width="${n(Math.max(1, 0.009 * k))}" stroke-linejoin="round"/>`; }
     const hp = pose.hands?.[S]?.pose ?? "open", m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, 1), tip = m.tip, W = 0.36 * P.hand * k;
     for (const sd of [-1, 1]) {
       const bs = [tip[0] + nx[0] * sd * W * 0.2 - u[0] * 0.02 * k, tip[1] + nx[1] * sd * W * 0.2 - u[1] * 0.02 * k], tp = [bs[0] + u[0] * 0.1 * k, bs[1] + u[1] * 0.1 * k], hwn = 0.022 * k;

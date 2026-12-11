@@ -15,14 +15,14 @@ export const FLOOR = 1580;
 const WALL = "#d9cfc0", FLOORC = "#b9a88f", GREY = "#6e655c";
 
 // ---- the four people (hex colours straight into makeStock colours; the presets of the video do the same later)
-const wang = makeStock("man", { owner: "wang", head: "fine", hair: "topknot", face: "clean", garment: "robe",
+const wang = makeStock("man", { owner: "wang", head: "scholar", hair: "topknot", face: "clean", garment: "robe",
   colours: { skin: "#efcaa8", skinS: "#d9ad8a", top: "#3f5f94", topS: "#2c4570", sash: "#22304f", wrap: "#22304f", shoe: "#1e1a22", hair: "#15111c", hairS: "#0d0a14" } });
 const taoist = makeStock("elder", { owner: "taoist", head: "round", hair: "topknot", face: "longbeard", garment: "robe",
-  colours: { skin: "#e6bd98", skinS: "#c99c78", top: "#8f9198", topS: "#6c6e78", shawl: "#a3a5ad", lining: "#1e1a22", liningS: "#14121a", wrap: "#1e1a22", hair: "#eeeae0", hairS: "#c9c1b3", brow: "#eeeae0", shoe: "#1e1a22" } });
+  colours: { skin: "#e6bd98", skinS: "#c99c78", top: "#8f9198", topS: "#6c6e78", shawl: "#a3a5ad", lining: "#1e1a22", liningS: "#14121a", trim: "#1e1a22", wrap: "#1e1a22", hair: "#eeeae0", hairS: "#c9c1b3", brow: "#eeeae0", shoe: "#1e1a22" } });
 const madman = makeStock("man", { owner: "madman", head: "square", hair: "wild", face: "beard", garment: "nightshirt", palette: "linen",
   colours: { skin: "#c99872", skinS: "#a97a58", top: "#8a7a5c", topS: "#665a42", hair: "#2a2228", hairS: "#18141a" } });
 const girl = makeStock("woman", { owner: "girl", head: "heart", hair: "loops", garment: "blouse",
-  colours: { skin: "#f2d6bf", skinS: "#dcb49c", blush: "#e7a39a", hair: "#15111c", hairS: "#0d0a14", sheen: "#3a3152", ribbon: "#9cc3a2", blush12: "#e7a39a" } });
+  colours: { skin: "#f2d6bf", skinS: "#dcb49c", blush: "#e7a39a", hair: "#15111c", hairS: "#0d0a14", sheen: "#3a3152", ribbon: "#9cc3a2", blush12: "#e7a39a", cuff: "#f4ead8", cuffS: "#d9cbb2", skirtBand: "#f4ead8", bandStyle: "cloud" } });
 const PEOPLE = { wang: [wang, 84], taoist: [taoist, 95], madman: [madman, 84], girl: [girl, 88] };
 
 const shadow = (x, k, w = 0.9) => `<ellipse cx="${x.toFixed(1)}" cy="${FLOOR}" rx="${(w * k).toFixed(1)}" ry="${(0.1 * k).toFixed(1)}" fill="#000" opacity="0.18"/>`;

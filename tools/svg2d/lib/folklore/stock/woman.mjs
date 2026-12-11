@@ -11,6 +11,12 @@
 //   palette  teal #2f8f8a | plum #6b2f5a | rust #b5532e  (key "main": skirt, dress, coat)
 // Colour keys (identity.colours or o.map may override; a missing "<key>S" shade is made by stock.mjs): skin, skinS, hair, hairS, sheen,
 //   blouse, blouseS, main, mainS, sash, scarf, bot (trousers under the coat), shoe, mouth.
+// Painted Skin girl (X2, FABLE-CHECK 15 item 3), all opt-in by colour key so every older woman draws byte for byte as before:
+//   hair loops   two thin STANDING loops on the crown (ring 0.22 wide x 0.26 high, 0.05 thick, a real hole, centres +-0.13, base 0.04 into the crown, drawn behind the cap;
+//                edge-on in profile) + the fall to the waist. The hairPin layer (layers.mjs) lies horizontal through both loop bases.
+//   cuff (hex)   blouse: wide sleeves to the wrist (bell 0.45 wide, cream cuff band 0.12 with 3 cloud scallops, colour = this key, cuffS the line) and the skirt hem 0.30
+//                above the floor, 0.78 half wide (1.5 x the hip); bandStyle "cloud": skirtBand 0.28 high, scalloped upper edge, 5 cloud scrolls in bandMark.
+//   blush12 (hex) blush discs 0.12 across at 60 % under each visible eye.
 // Hands: stock.mjs mittens (no prop held by default); a held prop hangs from the hand's grip (heldProp), never from its own origin.
 import { INK, n, lerp, lerp2, sgn, clamp, smoothD, shape, poly, line, ellipse, lineW, capLocal, toScreen, skirtPts, D2R, P2 } from "./draw.mjs";
 
@@ -62,7 +68,7 @@ function hair(F, c, ctx) {
     // hole the background shows through, centres +-0.13 from the midline, the base sunk 0.04 into the crown) and a straight fall behind the head to the waist (+2.1).
     // The loops sit behind the cap (drawn into back), so only their upper part shows; they are flat in the picture plane: edge-on (a sliver) in profile.
     out.cap = capLocal(F, { vol: 1.07, side: -0.14 + up, awaySide: 0.06, nape: 0.3, backY: 0.3, fringe: hl(-0.38, 0.05) });
-    const cx = -0.06 * s, wv0 = 0.4 + 0.6 * Math.abs(F.cy);
+    const cx = -0.06 * s, wv0 = 0.55 + 0.45 * Math.abs(F.cy);
     const crownY = (x) => -1.05 * F.ry * 1.07 * Math.sqrt(Math.max(0, 1 - ((x - cx) / (F.rx * 1.07)) ** 2));
     const loop = (L) => {
       const x = cx + L * 0.13 * F.cy, yb = crownY(x) + 0.04, rx = 0.11 * wv0, ry = 0.13, y = yb - ry, th = 0.05, rxi = rx - th * wv0, ryi = ry - th;

@@ -28,6 +28,8 @@
 //   FATHER makeStock("man", { owner: "father", head: "round", hair: "nightcap", face: "beard", garment: "nightshirt", palette: "linen" })
 //     hair nightcap (cap volume, rolled cuff 0.07, cone tail 0.45 + tassel on the away side; pose.tail deg swings it, pose.tailSide +1 = forward)
 //     garment nightshirt (knee coat closed, placket + 3 buttons, open V collar, bare shins and feet) | palette linen (cream; grey-brown beard)
+// X2 (FABLE-CHECK 15 item 11, Wang): head scholar (w 0.84 = 8 % wider, jaw 0.58, brows 0.05 straight, NO lash flick, shoulders +10 % in the cloth rows; face "clean" stays) and
+//   the robe sleeve is now straight: 0.50 wide, hanging 0.35 below the wrist, no flare. pose.lag (hh, + = screen right) trails the beard and the robe sleeve hem (actions strike).
 // Colour keys (hex, or names mapped by drawStock o.map): skin, hair, top (shirt), bot (trousers), belt, shoe, hat, coat, vest, mouth;
 //   each X has XS = its shade (28 % toward #1a1040 when not given). Always: trousers, mid-shin boots, 1 fold tick per knee (k >= 70).
 import { INK, n, D2R, clamp, lerp, lerp2, P2, mix, uid, pathD, smoothD, shape, group, line, ellipse, quad, inkW, lineW, headLocal, toScreen, capLocal, skirtPts, hull, mitten, sgn } from "./draw.mjs";
@@ -36,8 +38,8 @@ import { tubeOutline } from "../../folklimbs.mjs";
 const prop = { H: 6.8, head: 6.3, neck: 5.7, shoulder: 5.52, hip: 3.45, knee: 1.88, ankle: 0.28, sw: 0.66, hw: 0.36,
   ua: 1.3, fa: 1.16, hand: 0.7, foot: 0.95, armW: 0.3, legW: 0.4, neckW: 0.3, hunch: 0 };
 const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 },
-  fine: { w: 0.78, chin: 1.04, jaw: 0.5 } };
-const slots = { head: ["square", "long", "round", "fine"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild"], face: ["stubble", "moustache", "beard", "clean", "powder"],
+  fine: { w: 0.78, chin: 1.04, jaw: 0.5 }, scholar: { w: 0.84, chin: 1.04, jaw: 0.58 } };   // scholar (FABLE-CHECK 15 item 11, Wang): 8 % wider, a squarer jaw
+const slots = { head: ["square", "long", "round", "fine", "scholar"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild"], face: ["stubble", "moustache", "beard", "clean", "powder"],
   garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt", "robe"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen"] };
 const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d1d36", shoe: "#3a2a2a", hat: "#7d1d36", mouth: "#6a2a38",
   coat: "#5a4636", vest: "#4b3a5e" };
@@ -60,7 +62,7 @@ const palettes = {
 // colours a face slot brings with it whatever the palette (makeStock merges def.faceCol[id.face])
 const faceCol = { powder: { powder: "#e6cdb8", powderS: "#c9ab98", stubble: "#6e6a7c", brimShade: "#92818a", nose: "#b8917e", smile: "#8a4a52", irisG: "#6a7280", irisM: "#8f9aa8", whiteG: "#b9b0c4", whiteM: "#ece6de" } };
 
-const faceSpec = (id) => (id?.face === "powder" ? { eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#8f9aa8" } : id?.face === "clean" ? { eye: [0.22, 0.12], blush: false, calmLids: false, browW: 0.045, mouthW: 0.022, earFrom: 0.4, iris: "#2a1810" }
+const faceSpec = (id) => (id?.face === "powder" ? { eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#8f9aa8" } : id?.face === "clean" ? { eye: [0.22, 0.12], blush: false, calmLids: false, browW: id.head === "scholar" ? 0.05 : 0.045, mouthW: 0.022, earFrom: 0.4, iris: "#2a1810" }
   : { eye: [0.2, 0.11], blush: false, calmLids: false, browW: 0.05, mouthW: 0.022, earFrom: 0.4, iris: "#3a2418" });
 const hashN = (i, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7 + 17.3) * 43758.5453; return v - Math.floor(v); };
 // the trim band (Kishi DESIGN 2.9): along the screen polyline `pts`, `w` hh wide: two edge lines, diamonds 0.05 alternating with dots r 0.01,
@@ -137,7 +139,7 @@ export function topKnot(F, c, o = {}) {
   const egg = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 2 * Math.PI, sn = Math.sin(a); return [kx + rx * Math.cos(a) * (sn < 0 ? 0.82 : 1), ky + ry * sn]; });
   let front = shape(smoothD(S(egg), true, 0.35), S(egg), hairC, hairS, k, { band: 0.3 });
   if (k >= 70) front += line(S([[kx - 0.07, ky - 0.1], [kx - 0.02, ky - 0.02], [kx - 0.06, ky + 0.07]]), hairS, lineW(k), { smooth: true });
-  const by = ky + ry * 0.62, bw = rx * 1.18, bh = 0.075, band = S([[kx - bw, by - bh / 2], [kx + bw, by - bh / 2], [kx + bw * 1.04, by + bh / 2], [kx - bw * 1.04, by + bh / 2]]);
+  const by = ky + ry * 0.62, bw = rx * 1.18, bh = 0.08, band = S([[kx - bw, by - bh / 2], [kx + bw, by - bh / 2], [kx + bw * 1.04, by + bh / 2], [kx - bw * 1.04, by + bh / 2]]);
   front += shape(smoothD(band, true, 0.15), band, wrapC, wrapS, k, { band: 0.3 });
   // two cloth ends from the band, toward the back of the head (the away side of the face), short, one longer
   const tl = o.tail ?? 1, sd = -(F.back ? 1 : F.f), e1 = S([[kx + sd * bw * 0.8, by + 0.01], [kx + sd * (bw + 0.1), by + 0.1 * tl], [kx + sd * (bw + 0.06), by + 0.17 * tl], [kx + sd * (bw - 0.02), by + 0.05]]);
@@ -185,7 +187,24 @@ function jaw(F, y0, drop, grow) {
   return headLocal(F).filter((q) => q[1] >= y0 + (q[0] * F.f < 0 ? 0.12 * F.as : 0) && q[1] > 0)
     .map((q) => [q[0] * grow, q[1] + drop * clamp((q[1] - y0) / (yc - y0)) ** 2]);
 }
-function face(F, c, fb, ctx) {
+// head `scholar` (Wang, FABLE-CHECK 15 item 11): no lash flick and straight brows 0.05 thick. faceSvg (draw.mjs) draws both, so they are painted out in skin and the brow redrawn.
+function scholarFace(F, c, fb, ctx) {
+  const k = F.k, e = ctx.e, sp = ctx.sp; let out = "";
+  const lw = Math.max(1.5, 0.04 * k), nodY = fb.nodY, f = F.f, as = F.as;
+  for (const ev of fb.eyes) {
+    const sd = ev.side, a = ev.w * k / 2, o = [ev.c[0] + sd * a, ev.c[1] - 0.03 * k];
+    if (1 - e.blink >= 0.6) { const ux = sd * 0.03, uy = -0.02, ul = Math.hypot(ux, uy), q = [o[0] + (ux / ul) * lw * 0.55, o[1] + (uy / ul) * lw * 0.55], z = [o[0] + ux * k * 1.15, o[1] + uy * k * 1.15]; out += line([q, z], c.skin, lw + 2.5, {}); }
+    const by = fb.ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : 0, B = clamp((0.90 - as) / 0.30), cfT = 1 - as * (0.55 - 0.20 * B), fxx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf);
+    let bx0 = fxx(sd * 0.18) - sd * 0.1 * (ev.w / sp.eye[0]), bx1 = fxx(sd * 0.18) + sd * 0.1 * (ev.w / sp.eye[0]);
+    if (sd === f && as >= 0.02) { const xLim = F.rx * Math.sqrt(Math.max(0, 1 - (by / (1.05 * F.ry)) ** 2)) - 0.02; bx1 = f * Math.min(f * bx1, xLim); if (Math.abs(bx1 - bx0) < 0.04) continue; }
+    const b0 = F.p(bx0, by - inUp), b1 = F.p(bx1, by), bm = F.p((bx0 + bx1) / 2, by - 0.025 - inUp / 2), bw = Math.max(1.5, sp.browW * k);
+    out += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(bw + 3)}" stroke-linecap="round"/>`
+      + line([b0, b1], c.brow ?? c.hair, bw, {});
+  }
+  return out;
+}
+function face(F, c, fb, ctx) { return (ctx.id.head === "scholar" ? scholarFace(F, c, fb, ctx) : "") + (face0(F, c, fb, ctx) ?? ""); }
+function face0(F, c, fb, ctx) {
   const k = F.k, e = ctx.e, fx = fb.fx, y = fb.nodY, slot = ctx.id.face;
   if (slot === "powder") return powderFace(F, c, fb, ctx);
   if (slot === "moustache") {
@@ -214,7 +233,8 @@ function face(F, c, fb, ctx) {
   const beard = slot === "beard", lin = beard && ctx.id.palette === "linen";
   const up = lin ? [[0.37, 0.05], [0.28, 0.14], [0.19, 0.215], [0.105, 0.245], [0.05, 0.205], [0, 0.228], [-0.05, 0.205], [-0.105, 0.245], [-0.19, 0.215], [-0.28, 0.14], [-0.37, 0.05]]
     : beard ? [[0.25, 0.13], [0.13, 0.2], [0, 0.185], [-0.13, 0.2], [-0.25, 0.13]] : [[0.23, 0.27], [0.1, 0.33], [0, 0.34], [-0.1, 0.33], [-0.23, 0.27]];
-  const lo = jaw(F, lin ? 0.02 : beard ? 0.1 : 0.14, beard ? 0.08 : 0, beard ? 1.04 : 1);
+  let lo = jaw(F, lin ? 0.02 : beard ? 0.1 : 0.14, beard ? 0.08 : 0, beard ? 1.04 : 1);
+  if (beard && ctx.pose.lag) { const yc = F.chin * F.ry + 0.08; lo = lo.map((q) => [q[0] + ctx.pose.lag * clamp((q[1] - 0.15) / (yc - 0.15)) ** 2, q[1]]); }   // pose.lag (hh, + = screen right; actions strike): the beard trails the trunk
   // contour runs screen right -> left; close over the upper edge back from left to right
   const edge = up.slice().reverse().map((q) => [fx(q[0]), q[1] + y]);
   const pts = toScreen(F, lo.concat(edge)), d = smoothD(pts, true, 0.25);
@@ -231,8 +251,8 @@ function face(F, c, fb, ctx) {
 // torso rows [d hh below the neck, front half width, half depth]; the tunic ends 0.4 below the hip joints (d = L + 0.4)
 function outfit(ctx) {
   const { R, k, P, B, c, id } = ctx, L = B.L, g = id.garment, hwF = P.hw + 0.3;
-  const front = Math.cos((R.Y ?? 0) * D2R) > 0.3, fwdF = Math.cos((R.Y ?? 0) * D2R);
-  const tunicRows = [[0, 0.2, 0.18], [0.08, 0.48, 0.26], [0.22, 0.7, 0.3], [0.55, 0.66, 0.32], [1.2, 0.56, 0.31], [1.7, 0.52, 0.3], [L, hwF, 0.33], [L + 0.4, hwF + 0.04, 0.34]];
+  const front = Math.cos((R.Y ?? 0) * D2R) > 0.3, fwdF = Math.cos((R.Y ?? 0) * D2R), sw10 = id.head === "scholar" ? 1.1 : 1;   // head scholar: shoulders (cloth rows) +10 %
+  const tunicRows = [[0, 0.2, 0.18], [0.08, 0.48 * sw10, 0.26], [0.22, 0.7 * sw10, 0.3], [0.55, 0.66 * sw10, 0.32], [1.2, 0.56 * sw10, 0.31], [1.7, 0.52 * sw10, 0.3], [L, hwF, 0.33], [L + 0.4, hwF + 0.04, 0.34]];
   const halfAt = (rows, d) => { for (let i = 1; i < rows.length; i++) if (d <= rows[i][0]) { const u = (d - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0]); return B.wid(lerp(rows[i - 1][1], rows[i][1], u), lerp(rows[i - 1][2], rows[i][2], u)); } return B.wid(rows.at(-1)[1], rows.at(-1)[2]); };
   const band = (rows, d0, d1, col) => { const a = halfAt(rows, d0), b = halfAt(rows, d1); const pts = [B.at(d0, -a), B.at(d0, a), B.at(d1, b), B.at(d1, -b)]; return `<path d="M${pts.map((p) => `${n(p[0])},${n(p[1])}`).join(" L")} Z" fill="${col}"/>`; };
   const ln = (pts, col, w = 1) => line(pts.map(([d, o]) => B.at(d, o)), col, lineW(k) * w);
@@ -270,14 +290,16 @@ function outfit(ctx) {
       const kn = Array.from({ length: 10 }, (_, i) => [kc[0] + 0.065 * k * Math.cos(i * 0.628), kc[1] + 0.055 * k * Math.sin(i * 0.628)]);
       top += tail(-0.05, 0.5, 0.1) + tail(0.05, 0.44, 0.1) + shape(smoothD(kn, true, 0.35), kn, sash, sashS, k, { w: inkW(k) * 0.7, band: 0.35 });
     }
-    // the wide sleeve: the soft sleeve ends at 0.6 of the forearm in its cuff band; the flared mouth (0.6 .. 0.97 of the forearm, 1.1 -> 2.1 sleeve widths)
-    // is drawn as a cloth shape: far arms under the body (skirt layer), near arms on top (over). A folded arm (hands at the face) keeps the plain sleeve.
+    // the wide sleeve (FABLE-CHECK 15 item 11: straight, no flare): the soft sleeve ends at 0.6 of the forearm in its cuff band; from there a straight-sided sleeve
+    // 0.50 wide hangs to 0.35 below the wrist, hem edge square with a facing line 0.03 above it. Far arms under the body (skirt layer), near arms on top (over).
+    // A folded arm (hands at the face) keeps the plain sleeve.
     const sideView = Math.abs(Math.sin(Y)) >= 0.3, flare = { far: "", near: "" };
     for (const S of ["L", "R"]) {
       if (ctx.fold[S]) continue;
       const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / d, (wr[1] - el[1]) / d], nv = [-u[1], u[0]];
       const at = (t, w) => [el[0] + (wr[0] - el[0]) * t + nv[0] * w * 0.5 * P.armW * k, el[1] + (wr[1] - el[1]) * t + nv[1] * w * 0.5 * P.armW * k];
-      const pts = [at(0.6, -1.1), at(0.8, -1.5), at(0.97, -2.1), at(1.0, 0), at(0.97, 2.1), at(0.8, 1.5), at(0.6, 1.1)].filter((_, i) => i !== 3), fl = shape(smoothD(pts, true, 0.12), pts, c.top, c.topS, k, { band: 0.3 }) + line([at(0.97, -2.1), at(0.97, 2.1)], c.topS, lineW(k) * 1.4);
+      const W = 0.5 / P.armW, tE = 1 + 0.35 / P.fa;
+      const lg = (ctx.pose.lag ?? 0) * k, pts = [at(0.6, -1.1), at(0.72, -W), at(tE - 0.08, -W), at(tE, -W), at(tE, W), at(tE - 0.08, W), at(0.72, W), at(0.6, 1.1)].map((q, i) => (i >= 2 && i <= 5 ? [q[0] + lg, q[1]] : q)), fl = shape(smoothD(pts, true, 0.08), pts, c.top, c.topS, k, { band: 0.3 }) + line([[at(tE - 0.1, -W)[0] + lg * 0.8, at(tE - 0.1, -W)[1]], [at(tE - 0.1, W)[0] + lg * 0.8, at(tE - 0.1, W)[1]]], c.topS, lineW(k) * 1.2);
       flare[!ctx.fold[S] && sideView && part && R.far(part) ? "far" : "near"] += fl;
     }
     return { legs: "none", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", soft: true, to: 0.6 }, top, skirt: flare.far, capsFar: "", capsMid: "", over: flare.near };
