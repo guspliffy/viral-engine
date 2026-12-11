@@ -65,3 +65,9 @@ intended S17 NECK_POP joro  she sinks under the water fast, the neck rides the s
 intended S30 HAND_SIZE girl.R  dragFeetFirst: the claw hand foreshortened (same as girl.L, lie lib)
 intended S31 HEAD_TILT dad  the axe blow bends his neck into the chop (stock strike pose)
 intended S31 NECK_POP girl  the jump is the A to B framing cut at 70.55, not a motion
+intended S05 NECK_POP dad  the kneel drop at 1.5 x from the cut (spec): his neck falls about a body length in 0.4 s
+intended S07 ARM_POP joro.L  her pull spin at F-GAP x 2 (k 180): the circling hand covers 70-95 px per 1/12 s, a sampling artifact
+intended S07 ARM_POP joro.R  her pull spin at F-GAP x 2 (k 180): the circling hand covers 70-95 px per 1/12 s, a sampling artifact
+intended S07 HAND_POP joro.L  her pull spin at F-GAP x 2 (k 180): the circling hand covers 70-95 px per 1/12 s, a sampling artifact
+intended S07 HAND_POP joro.R  her pull spin at F-GAP x 2 (k 180): the circling hand covers 70-95 px per 1/12 s, a sampling artifact
+intended S08 NECK_POP dad  the cuts 8A -> 8B -> 8C: his spot jumps on the cut (Departure 3)

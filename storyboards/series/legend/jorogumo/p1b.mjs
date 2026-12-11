@@ -79,7 +79,7 @@ function dadAt(v, P, K, A, tt, hands, o = {}) {
   if (o.pitch) st = { ...st, pose: { ...st.pose, pitch: (st.pose.pitch ?? 0) + o.pitch } };   // Sol 5: shoulders pitch about the hip, the planted knee stays
   for (const h of hands) {
     const tg = (ut) => { const p = h.target(ut); return [(p[0] - org[0]) / k, (org[1] - p[1]) / k]; };
-    st = reachTo(A, st, h.side, tg, { t: h.ut, t0: h.t0, ramp: h.ramp, step: h.step ?? false, lean: h.lean ?? 8, pose: h.pose ?? "hold" });
+    st = reachTo(A, st, h.side, tg, { t: h.ut, t0: h.t0, ramp: h.ramp, step: h.step ?? false, lean: h.lean ?? 8, comfort: h.comfort, pose: h.pose ?? "hold" });
   }
   const pose = { ...st.pose, expr: o.expr ?? "stern", head: { ...st.pose.head, yaw: o.headYaw ?? st.pose.head?.yaw ?? 0 } };
   const at = { x: q.x + (st.x ?? 0) * k, y: q.y, k, yaw: st.Y, on: "floor" };
@@ -158,9 +158,9 @@ function draw6(t, x) {
   const sh = [fq.x + 0.1 * kd, fq.y - 3.6 * kd]; let f0 = 0.12, bestE = 1e9;
   for (let i = 0; i <= 100; i++) { const f = i / 100, p = [lerp(entry[0], D.out[0], f), lerp(entry[1], D.out[1], f)], e = p[1] < sh[1] ? 1e8 : Math.abs(Math.hypot(p[0] - sh[0], p[1] - sh[1]) - 1.8 * kd); if (e < bestE - 1e-9) { bestE = e; f0 = f; } }
   const rT = (tt) => { const e = entry, o = D.out, b = [lerp(e[0], o[0], f0), lerp(e[1], o[1], f0)], d = pushAt(tt) * kd; return [b[0] + dirv[0] * d, b[1] + dirv[1] * d]; };
-  const hands = [{ side: "L", target: () => g.s.wrist, t0: -5, ramp: 0.25, ut }, { side: "R", target: () => rT(t), t0: 0.05, ramp: 0.20, ut: u }];
-  const pitchAt = TW6.reduce((a, tw) => { const q = t - tw; return q < 0 ? a : a + 12 * sm(q / 0.1) - 12 * sm((q - 0.1) / 0.3); }, 0);   // +12 deg toward the pool over 3 f, back over 0.3 s
-  const F = dadAt(v, FA, KN, Ad, ttOf(t), hands, { pitch: pitchAt, expr: scream || TW6.some((tw) => t - tw >= 0 && t - tw < 0.2) ? "fear" : "stern" });
+  const pitchAt = TW6.reduce((a, tw) => { const q = t - tw; return q < 0 ? a : a + 8 * sm(q / 0.1) - 8 * sm((q - 0.1) / 0.3); }, 0);   // +8 deg (12 flips the arm solution above a total pitch of about 18) toward the pool over 3 f, back over 0.3 s (Sol 5); fed to the L reach as its lean (comfort 0.2: always leaning) so the hand stays ON her wrist and the arm solution never flips
+  const hands = [{ side: "L", target: () => g.s.wrist, t0: -5, ramp: 0.25, ut, lean: 8 + pitchAt, comfort: 0.2 }, { side: "R", target: () => rT(t), t0: 0.05, ramp: 0.20, ut: u, lean: 0, comfort: 1.3 }];
+  const F = dadAt(v, FA, KN, Ad, ttOf(t), hands, { expr: scream || TW6.some((tw) => t - tw >= 0 && t - tw < 0.2) ? "fear" : "stern" });
   const body = () => drawLie(girl, g.s), man = () => F.svg();
   const wlq = FW.waterLine(v, g.lim.ankle[0] - 400, 1500, t, g.wl);
   let svg = S.back + D.back + D.body + D.front + S.veil + S.mid;
