@@ -21,7 +21,7 @@ const rampT = (t, a, dur) => sm((t - a) / dur);   // 0 before a, 1 after a + dur
 // ---------------------------------------------------------------- plan numbers (SLICES act-3 plan, DESIGN)
 const SPOT = { father: [7515, 4760, 35], gran: [7685, 4760, 35], girl: [7600, 4840, 35] };
 const FACING = { father: 0, gran: 180, girl: 270 };   // plan degrees (E = 0, S = 90)
-const GAP = [7600, 4400, 1.25], GAP_IN = [7600, 4406, 1.25], SANDAL = [7520, 4585, 35], BULB = [7600, 4650, 213], TABLE = [7600, 4760, 35];
+const GAP = [7640, 4400, 1.25], GAP_IN = [7640, 4406, 1.25], SANDAL = [7520, 4585, 35], BULB = [7600, 4650, 213], TABLE = [7600, 4760, 35];
 const HANDLE = [7612, 4748, 74.5];   // the teapot's E handle (JH table set: px + 12, py = cy - 12, T + 6.5); no JH anchor exists for it
 const CT0 = [7560, 4790, 262];       // the lowering thread's fixing (spec 20: between the heads, over the table)
 
@@ -41,7 +41,7 @@ const yawIn = (v, feet, phi) => {
 const girl = preset("girl-redskirt", { owner: "girl" }), dad = preset("man-woodcutter", { owner: "dad" }), gran = preset("granny-kappogi", { owner: "gran" });
 const CAST = { girl, father: dad, gran }, CLIP = {};
 const clipOf = (who, dir) => (CLIP[who + dir] ??= (() => { const A = actor(CAST[who], { dir }); return { A, K: A.kneel(80) }; })());
-const STEP_20 = false;   // spec: step false. OPEN (report): her arm is ~4 hh beyond his reach from his kneel spot; true = the stock bridge step, he shifts toward her
+const STEP_20 = true;   // director 11 Dec: the stock bridge step moves him toward her (her arm is beyond his reach from his spot)
 const TC0 = 2.4;   // clip time inside the kneel hold (down 1.2-1.6 s + 0.45)
 
 // dry draw with the logs open (arm / head / hand points of a pose), logs of the real frame untouched
@@ -78,6 +78,17 @@ const lampLight = (P, bulbPx, a = 0.3) => {   // bodyLight from the bulb, only w
 };
 const faceOf = (x, P) => { const h = P.head; if (h && !h.hidden && h.view !== "back") x.face(h.head[0], h.head[1], 0.5 * (h.k ?? 60) * 1.2); return h; };
 
+
+// where the L hand of a kneeling person rests (dry draw), shifted by [dx, dy] head heights on screen (dy down): a steady reach target
+function handShift(cam, who, tt, d) {
+  const sp = SPOT[who], q = cam.project(sp), k = 25.5 * q.s, yaw = 0;
+  return () => {
+    const v = cam.v, y = yawIn(v, sp, FACING[who]), dir = Math.sin(y * D2R) >= 0 ? 1 : -1, { K } = clipOf(who, dir), st = { ...K.at(TC0 + tt), Y: y };
+    const r = probe(() => drawStock(CAST[who], st.pose, { x: q.x, y: q.y, k, yaw: y, on: "floor-" + who }));
+    const e = r.arms.find((a) => a.owner.endsWith(".L"));
+    return [e.wrist[0] + d[0] * k, e.wrist[1] + d[1] * k];
+  };
+}
 // ---------------------------------------------------------------- the frame
 const HOME = { table: 1, futons: 0, pendant: 1, boards: 1, lamp: 1, lived: 1 };   // LIB-NOTES: boards + lamp + lived in EVERY act 3 view
 const POOL_CM = 340 / KW.camera(V_TABLE).project(TABLE).s;   // the lamp pool, rx 340 px at H-TABLE, the same size in plan cm in every view
@@ -178,7 +189,7 @@ function draw21(t, x) {
     },
     people: {
       father: () => ({ expr: lu(2.06), head: look(2.06), ph: 0.3 }),
-      gran: () => ({ expr: lu(2.06 + 3 / 30), head: { yaw: 40 * rampT(u, 0.1, 0.4), nod: -18 * rampT(u, 2.06 + 3 / 30, 8 / 30) }, ph: 1.2 + 0 }),
+      gran: (cam, q) => ({ reach: { side: "L", t0: -1, ramp: 0.4, tt: u, target: handShift(cam, "gran", u, [1.6, 0.9]) }, expr: lu(2.06 + 3 / 30), head: { yaw: 40 * rampT(u, 0.1, 0.4), nod: -18 * rampT(u, 2.06 + 3 / 30, 8 / 30) }, ph: 1.2 + 0 }),
       girl: () => ({ expr: lu(2.06 + 6 / 30), head: look(2.06 + 6 / 30), ph: 2.4 }),
     },
   });
