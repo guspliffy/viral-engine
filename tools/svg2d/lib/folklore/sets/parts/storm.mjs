@@ -12,7 +12,7 @@
 //        (swung 100 deg into the room, round the hinge), 1 = shut flat on the wall; eased. Shut: the gaps carry a pale glow strip so they never read black.
 //        Hinge frame: u along the leaf (cos a, -sin a), w room-ward (-sin a, -cos a), a = 100 deg x (1 - ease(shutter)).
 //   ST.slatBands(LK, c, { slat 0, flash 0, shutter (undefined = shut), dir [1.2, -1, -0.95] }) -> { floor, bed }   cold moon bands, a projected mask: the 4 gaps
-//        (x 190..250 at h 104.2 / 116.4 / 128.6 / 140.8, 3.2 cm soft band + 1 cm core) swept along `dir` (east, north, down per cm of north travel) onto the
+//        (x 190..250 at h 104.2 / 116.4 / 128.6 / 140.8; a painted band 10 cm soft + 4.4 cm core in z, wider than the 1 cm gap so it reads) swept along `dir` (east, north, down per cm of north travel) onto the
 //        floor (z 0), the bed top (z 36, x 300..470 y 318..398) and the bed's N face (y 318). floor = draw after the rug, before the furniture; bed = after
 //        bedCover. Band strength = slat x (shut weight) + flash x 0.5; nothing at < 0.02. Default dir lands the lowest bands on the bed, the rest on the floor
 //        in front of it; change dir for another moon. The bands do not climb walls at this moon height (the light dies on the floor first).
@@ -147,7 +147,7 @@ export function slatBands(LK, c, o = {}) {
   const SURF = [["floor", 2, 0, [0, 480, 0, 400], 0, 1], ["bed", 2, 36, [300, 470, 318, 398], 0, 1], ["bed", 1, 318, [300, 470, 0, 36], 0, 1]];   // [layer, axis, value, rect in the other two axes (x,y | x,z)]
   for (const [layer, ax, val, rect] of SURF) {
     const [ia, ib] = ax === 2 ? [0, 1] : [0, 2];
-    for (const [lo, hi] of GAPS) for (const [sp, col, al] of [[1.6, cold, 0.2 * lv + 0.14 * fl], [0.5, core, 0.42 * lv + 0.4 * fl]]) {
+    for (const [lo, hi] of GAPS) for (const [sp, col, al] of [[5, cold, 0.3 * lv + 0.2 * fl], [2.2, core, 0.7 * lv + 0.5 * fl]]) {
       const z0 = lo - sp, z1 = hi + sp, ends = [[WIN.x0, z0], [WIN.x1, z0], [WIN.x1, z1], [WIN.x0, z1]];
       let ok = true;
       const poly = ends.map(([x, z]) => { const p = [x, WIN.y, z], t = (val - p[ax]) / dir[ax]; if (!(t > 0)) ok = false; return [p[ia] + dir[ia] * t, p[ib] + dir[ib] * t]; });

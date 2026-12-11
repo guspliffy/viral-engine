@@ -77,7 +77,7 @@ function drawRoom(view, t = 0, o = {}) {
 const JV = (C, yaw, pitch, F, o = {}) => ({ C, yaw, pitch, F, cx: 540, cy: 960, push: null, drift: null, crack: 0.1, ...o });
 export const JD_VIEWS = {
   "JD-BED": JV([200, 250, 110], 48, 10, 850, { push: [850, 910], what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 320, 355, 36], ["mother", 451, 359, 36]] }),
-  "JD-MOTHER": JV([330, 300, 80], 27, -2, 1500, { what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 451, 359, 36]] }),
+  "JD-MOTHER": JV([340, 290, 85], 45, -2, 1400, { what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 451, 359, 36]] }),
   "JD-BUNDLE": JV([300, 330, 60], 90, -20, 1100, { what: "low over the bed's W end looking up the S wall: the bundle in her hands, wings fill the top", marks: [["girl", 320, 355, 36]] }),
   "JD-HEARTH": JV([300, 135, 45], 22, -8, 1100, { what: "low, looking E into the hearth opening, the flue mouth above: embers, sparks, steam, him dropping in", marks: [["he", 455, 205, 0]] }),
   "JD-FLOOR": JV([380, 250, 60], 45, 30, 1000, { what: "looking down at the boards in front of the bed: the empty blanket in soot snow, the bed behind", marks: [["blanket", 395, 295, 0]] }),
@@ -85,7 +85,7 @@ export const JD_VIEWS = {
   "JD-DOOR-REV": JV([100, 340, 100], -25, 0, 900, { what: "from the door end looking NE across the room: the girl in front, the hearth and the bucket behind", marks: [["girl", 105, 350, 0], ["mother", 440, 250, 0]] }),
   "JD-GAP": JV([80, 330, 8], 90, 0, 1200, { what: "floor level at the door bottom: the gap under the door and two hooves", marks: [["hooves", 80, 375, 0]] }),
   "JD-WINDOW": JV([320, 265, 100], 118, 0, 1150, { what: "from the bed's W end at the small window and the shutter: his face on two panes, Mother's rising hand", marks: [["mother", 330, 370, 36], ["he", 220, 420, 110]] }),
-  "JD-ROOM": JV([10, 30, 180], 56, 16, 760, { what: "wide from the NW corner: bed, hearth, door, rug", marks: [["mother", 330, 250, 0], ["girl", 370, 235, 0], ["he", 455, 205, 0]] }),
+  "JD-ROOM": JV([12, 50, 165], 48, 14, 850, { what: "wide from the NW corner: bed, hearth, door, rug", marks: [["mother", 330, 250, 0], ["girl", 370, 235, 0], ["he", 455, 205, 0]] }),
   "JD-LAP": JV([280, 310, 75], -22, 10, 1300, { push: [1300, 1380], what: "Mother on the rug by the hearth, his head in her lap, the girl's hand at frame left", marks: [["mother", 390, 290, 0]] }),
 };
 const jdCam = (view, p = 0, over = {}) => JD_VIEWS[view] ? RS.cam(JD_VIEWS[view], p, over) : RS.cam(view, p, { ...(RS.SHOTS[firstShot(view)] ?? {}), ...over });
@@ -113,12 +113,13 @@ function drawStorm(view, t = 0, o = {}) {
   const lt = { amb: 0.2 + 0.08 * clamp(storm), lit: 0.6 + 0.9 * clamp(fire) };
   const furn = RF.dresser(c, lt) + RF.hearth(c, T, { fire }) + RF.stool(c, lt) + herbs(c, T, lt) + RF2.chair(c, T, { rock: o.rock ?? 0, ...lt });
   const bed = RF2.bed(c, { layer: "back", ...lt }), cover = RF2.bedCover(c, { body: o.body ?? 0, ...lt });
-  const glass = STM.glass(LK, c, { storm, flash, T, seed: o.seed ?? 1 }), leaf = sh === undefined ? "" : STM.shutter(LK, c, { shutter: sh, fire, flash });
+  const wOK = c.depth([220, 400, 122]) > 25, glass = wOK ? STM.glass(LK, c, { storm, flash, T, seed: o.seed ?? 1 }) : "", leaf = sh === undefined || !wOK ? "" : STM.shutter(LK, c, { shutter: sh, fire, flash });
   const firePool = fire > 0.02 && c.depth(RF.FIRE_AT) > 14 ? (() => { const q = c.project(RF.FIRE_AT), lv = fire, Rp = Math.min(1600, 200 * q.s * (0.7 + 0.3 * lv)), core = Math.min(Rp * 0.6, 70 * q.s * (0.7 + 0.3 * lv));
     return LK.lightBlobs(q.x, q.y, [Rp, Rp * 0.68, core], LK.M.glowFire, [0.1 * lv, 0.16 * lv, 0.26 * lv], 11, 1); })() : "";
   const wash = flash > 0.02 ? `<rect width="1080" height="1920" fill="#8E86F0" opacity="${(0.14 * flash).toFixed(3)}" style="mix-blend-mode:screen"/>` : "";
+  const fillA = clamp(0.05 * storm + 0.3 * slat * shut), fill = fillA > 0.01 ? `<rect width="1080" height="1920" fill="#6272B0" opacity="${fillA.toFixed(3)}" style="mix-blend-mode:screen"/>` : "";   // cold sky-fill: the room is never an empty black field (night mean 22 %+)
   const ins = o.insert ? o.insert(c, T) : "";
-  return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${RF.rug(c, lt)}${bands.floor}${glass}${leaf}${furn}${bed}${r.inside}${cover}${bands.bed}${r.leaf}${r.front}${firePool}${STM.moonPool(LK, c, moon)}${wash}${ins}${tail(o)}`;
+  return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${RF.rug(c, lt)}${bands.floor}${glass}${leaf}${furn}${bed}${r.inside}${cover}${bands.bed}${r.leaf}${r.front}${firePool}${STM.moonPool(LK, c, moon)}${wash}${fill}${ins}${tail(o)}`;
 }
 const V = (names, text, list) => Object.fromEntries(names.map((v) => [v, { what: text[v], people: spots(v, list) }]));
 const ST = {
