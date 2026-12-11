@@ -11,13 +11,19 @@
 //   palette  teal #2f8f8a | plum #6b2f5a | rust #b5532e  (key "main": skirt, dress, coat)
 // Colour keys (identity.colours or o.map may override; a missing "<key>S" shade is made by stock.mjs): skin, skinS, hair, hairS, sheen,
 //   blouse, blouseS, main, mainS, sash, scarf, bot (trousers under the coat), shoe, mouth.
+// Painted Skin girl (X2, FABLE-CHECK 15 item 3), all opt-in by colour key so every older woman draws byte for byte as before:
+//   hair loops   two thin STANDING loops on the crown (ring 0.22 wide x 0.26 high, 0.05 thick, a real hole, centres +-0.13, base 0.04 into the crown, drawn behind the cap;
+//                edge-on in profile) + the fall to the waist. The hairPin layer (layers.mjs) lies horizontal through both loop bases.
+//   cuff (hex)   blouse: wide sleeves to the wrist (bell 0.45 wide, cream cuff band 0.12 with 3 cloud scallops, colour = this key, cuffS the line) and the skirt hem 0.30
+//                above the floor, 0.78 half wide (1.5 x the hip); bandStyle "cloud": skirtBand 0.28 high, scalloped upper edge, 5 cloud scrolls in bandMark.
+//   blush12 (hex) blush discs 0.12 across at 60 % under each visible eye.
 // Hands: stock.mjs mittens (no prop held by default); a held prop hangs from the hand's grip (heldProp), never from its own origin.
-import { INK, n, lerp, lerp2, sgn, clamp, smoothD, shape, poly, line, ellipse, lineW, capLocal, toScreen, skirtPts, D2R } from "./draw.mjs";
+import { INK, n, lerp, lerp2, sgn, clamp, smoothD, shape, poly, line, ellipse, lineW, capLocal, toScreen, skirtPts, D2R, P2 } from "./draw.mjs";
 
 const prop = { H: 6.4, head: 5.9, neck: 5.3, shoulder: 5.14, hip: 3.2, knee: 1.75, ankle: 0.26, sw: 0.56, hw: 0.36, ua: 1.2, fa: 1.08, hand: 0.62,
   foot: 0.85, armW: 0.24, legW: 0.34, neckW: 0.22, hunch: 0 };
 const heads = { oval: { w: 0.78, chin: 1.05, jaw: 0.42 }, heart: { w: 0.82, chin: 1.08, jaw: 0.38 }, square: { w: 0.80, chin: 1.0, jaw: 0.55 } };
-const slots = { head: ["oval", "heart", "square"], hair: ["bun", "scarf", "bob"], face: ["mark", "crowsfeet", "lips"],
+const slots = { head: ["oval", "heart", "square"], hair: ["bun", "scarf", "bob", "loops"], face: ["mark", "crowsfeet", "lips"],
   garment: ["blouse", "dress", "coat"], palette: ["teal", "plum", "rust"] };
 const colours = { skin: "#eac0a0", skinS: "#d7ab8a", hair: "#2b2030", hairS: "#1e1624", sheen: "#4a3a55", blouse: "#f4f2ec", blouseS: "#d6d0c4",
   sash: "#f2a93b", sashS: "#c98a2c", scarf: "#f2a93b", scarfS: "#c98a2c", bot: "#3a2f45", shoe: "#3a2a2a", mouth: "#6a2a38" };
@@ -57,6 +63,28 @@ function hair(F, c, ctx) {
     if (!F.back && k >= 50) out.front += line(toScreen(F, [[F.fcx - 0.3 * F.cf, -0.36], [F.fcx - 0.05 * s, -0.47], [F.fcx + 0.3 * F.cf, -0.36]]), c.scarfS, lineW(k), { smooth: true });
     const [kx, ky] = nape(0.1, 0.3, 0.52), tails = [[kx - 0.04, ky], [kx - 0.16, ky + 0.3], [kx - 0.06, ky + 0.32], [kx + 0.02, ky + 0.08], [kx + 0.08, ky + 0.3], [kx + 0.16, ky + 0.26], [kx + 0.05, ky]];
     put(fill(F, tails, c.scarf, c.scarfS, k, 0.35) + fill(F, ring(kx, ky, 0.09, 0.07, 12), c.scarf, c.scarfS, k));
+  } else if (kind === "loops") {
+    // Painted Skin (FABLE-CHECK 15 item 3, the girl): centre-part cap, TWO THIN STANDING LOOPS on top of the head (ring 0.22 wide x 0.26 high, 0.05 thick, a real
+    // hole the background shows through, centres +-0.13 from the midline, the base sunk 0.04 into the crown) and a straight fall behind the head to the waist (+2.1).
+    // The loops sit behind the cap (drawn into back), so only their upper part shows; they are flat in the picture plane: edge-on (a sliver) in profile.
+    out.cap = capLocal(F, { vol: 1.07, side: -0.14 + up, awaySide: 0.06, nape: 0.3, backY: 0.3, fringe: hl(-0.38, 0.05) });
+    const cx = -0.06 * s, wv0 = 0.55 + 0.45 * Math.abs(F.cy);
+    const crownY = (x) => -1.05 * F.ry * 1.07 * Math.sqrt(Math.max(0, 1 - ((x - cx) / (F.rx * 1.07)) ** 2));
+    const loop = (L) => {
+      const x = cx + L * 0.13 * F.cy, yb = crownY(x) + 0.04, rx = 0.11 * wv0, ry = 0.13, y = yb - ry, th = 0.05, rxi = rx - th * wv0, ryi = ry - th;
+      const outer = toScreen(F, ring(x, y, rx, ry, 20)), od = smoothD(outer, true, 0.3), ink = Math.max(1.2, 0.014 * k);
+      const hole = rxi > 0.018 ? smoothD(toScreen(F, ring(x, y + 0.005, rxi, ryi, 16)), true, 0.3) : "";
+      let g = `<path d="${od}${hole}" fill="none" stroke="${INK}" stroke-width="${n(2 * ink)}" stroke-linejoin="round"/><path d="${od}${hole}" fill="${c.hair}" fill-rule="evenodd"/>`;
+      if (k >= 50 && wv0 > 0.5) g += line(toScreen(F, [[x - rx * 0.62, y - ry * 0.35], [x - rx * 0.3, y - ry * 0.72]]), c.sheen, lineW(k) * 1.2, { smooth: false });
+      return g;
+    };
+    const fx = cx - 0.12 * s, wv = 1 - 0.25 * F.as;
+    const fall = [[-0.3, 0.1], [-0.38, 0.7], [-0.36, 1.4], [-0.3, 2.0], [-0.12, 2.12], [0.12, 2.1], [0.3, 2.0], [0.36, 1.4], [0.38, 0.7], [0.3, 0.1]].map(([x, y2]) => [fx + x * wv, y2]);
+    const fl = fill(F, fall, c.hair, c.hairS, k);
+    const lps = F.as > 0.8 ? loop(0) : loop(-1) + loop(1);   // profile: one edge-on sliver
+    if (F.back) out.front += fl;
+    else out.back += fl;
+    out.back += lps;
   } else {
     out.cap = capLocal(F, { vol: 1.1, side: -0.12 + up, awaySide: 0.3, nape: 0.42, backY: 0.42, fringe: hl(-0.34, 0.04, 0.12) });
     const W = F.rx * 1.2, sh = -0.12 * s - 0.08 * s * F.as;
@@ -70,9 +98,35 @@ function hair(F, c, ctx) {
   return out;
 }
 
+// ---- expression `shut` (Painted Skin K1, the girl weeping): pose.expr = "shut" or { state: "shut", ... }. The pose hook turns it into a calm face with the
+// eyes shut (stock blink 1: the closed arc, brows 0.02 lower); face() then paints the stock brows out in skin and draws them again with the inner end
+// 0.07 up and the outer end 0.015 down, and two tears (one per visible eye): a light-blue trail from the lid down the cheek ending in a drop 0.045 x 0.065.
+function poseHook(p0) {
+  const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state;
+  if (st !== "shut") return p0;
+  return { ...p0, expr: { ...(typeof ex === "object" ? ex : {}), state: "calm", blink: 1, talk: 0, gs: "shut" } };
+}
+function shutFace(F, c, fb, ctx) {
+  const k = F.k, sp = ctx.sp, by = fb.ey - 0.23 + 0.02 - 0.03;
+  let s = "";
+  for (const e of fb.eyes) {
+    const sd = e.side, w = e.w, cx = fb.fx(sd * 0.18), r = 0.1 * (w / sp.eye[0]), p0 = F.p(cx - sd * r, by + 0.03), p1 = F.p(cx + sd * r, by + 0.03), pm = F.p(cx, by + 0.005);
+    s += `<path d="M${n(p0[0])},${n(p0[1])} Q${n(pm[0])},${n(pm[1])} ${n(p1[0])},${n(p1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(Math.max(1.5, sp.browW * k) + 4)}" stroke-linecap="round"/>`;
+    const a = F.p(cx - sd * r * 1.05, by - 0.1), b = F.p(cx + sd * r, by + 0.02), m = F.p(cx - sd * r * 0.1, by - 0.055);
+    s += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${c.brow ?? c.hair}" stroke-width="${n(Math.max(1.5, sp.browW * k))}" stroke-linecap="round"/>`;
+    // tear: from the lid centre down the cheek, on the cheek side of the eye
+    const t0 = F.p(cx + sd * 0.01, fb.ey + 0.06), t1 = F.p(cx + sd * 0.02, fb.ey + 0.22), td = F.p(cx + sd * 0.02, fb.ey + 0.26);
+    s += line([t0, t1], "#bfe0ee", Math.max(1.2, 0.022 * k), { smooth: false })
+      + `<path d="M${n(td[0])},${n(td[1] - 0.035 * k)} Q${n(td[0] + 0.045 * k)},${n(td[1] + 0.01 * k)} ${n(td[0])},${n(td[1] + 0.03 * k)} Q${n(td[0] - 0.045 * k)},${n(td[1] + 0.01 * k)} ${n(td[0])},${n(td[1] - 0.035 * k)} Z" fill="#cfeaf4" stroke="#7fb3c9" stroke-width="${n(Math.max(0.8, 0.01 * k))}"/>`;
+  }
+  return s;
+}
+
 function face(F, c, fb, ctx) {
   const k = F.k, slot = ctx.id.face;
   let s = "";
+  if (ctx.pose.expr?.gs === "shut") s += shutFace(F, c, fb, ctx);
+  if (c.blush12 && k >= 40) for (const e of fb.eyes) s += ellipse(F.p(fb.fx(e.side * 0.3), fb.ey + 0.17), 0.06 * k * (0.5 + 0.5 * F.cf), 0.06 * k, c.blush12, { op: 0.6 });   // Painted Skin: blush discs 0.12 at 60 %
   if (slot === "mark") {
     if (F.as < 0.85) { const m = F.p(fb.fx(F.f * 0.15), 0.22 + fb.nodY); s += ellipse(m, Math.max(1, 0.014 * k), Math.max(1, 0.014 * k), "#3a1f2a"); }
   } else if (slot === "crowsfeet" && k >= 70) {
@@ -129,8 +183,26 @@ function hemBand(sp, k, lo, wid) {
   const a = row(lo), b = row(lo + wid), m = row(lo + wid / 2);
   return { poly: [...a, ...b.slice().reverse()], a, b, m };
 }
+// c.bandStyle "cloud" (Painted Skin girl): the band is 0.28 high, its upper edge scalloped (5 bumps of 0.05), 5 cloud scrolls (a curl + a tail, 0.14 wide) in c.bandMark
+function cloudBandSvg(sp, k, c) {
+  const { a, b, m } = hemBand(sp, k, 0.04, 0.28), N = 5, along = (row, t) => { const f = t * 4, i = Math.min(3, Math.floor(f)); return lerp2(row[i], row[i + 1], f - i); };
+  const up = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < 6; j++) { const t = (i + j / 6) / N, p = along(b, t); up.push([p[0], p[1] - 0.05 * k * Math.sin(Math.PI * j / 6)]); }
+  up.push(along(b, 1));
+  const pg = [...a, ...up.slice().reverse()], mk = c.bandMark ?? c.mainS, W = Math.hypot(m[4][0] - m[0][0], m[4][1] - m[0][1]), sx = clamp(W / (N * 0.3 * k), 0.3, 1);
+  let s = `<path d="${smoothD(pg, true, 0.15)}" fill="${c.skirtBand}"/>`;
+  if (k < 40) return s;
+  for (let i = 0; i < N; i++) {
+    const p = along(m, (i + 0.5) / N), R = 0.062 * k, pts = [];
+    for (let q = 0; q <= 14; q++) { const th = q / 14 * 1.75 * Math.PI, r = R * (1 - 0.72 * q / 14); pts.push([p[0] + 0.03 * k * sx + r * Math.cos(th + 3.4) * sx, p[1] - 0.01 * k + r * Math.sin(th + 3.4)]); }
+    pts.push([p[0] - 0.12 * k * sx, p[1] + 0.045 * k]);
+    s += line(pts.reverse(), mk, Math.max(1, 0.014 * k), { smooth: true });
+  }
+  return s + line(a, mk, Math.max(1, 0.012 * k), { smooth: true });
+}
 function skirtBandSvg(sp, k, c, shape0 = true) {
   if (!c.skirtBand) return "";
+  if (c.bandStyle === "cloud") return cloudBandSvg(sp, k, c);
   const { poly: pg, m } = hemBand(sp, k, 0.1, 0.14);
   let s = `<path d="${smoothD(pg, true, 0.2)}" fill="${c.skirtBand}"/>`;
   const mk = c.bandMark ?? c.mainS, W = Math.hypot(m[4][0] - m[0][0], m[4][1] - m[0][1]), cnt = Math.max(1, Math.round(W / (0.22 * k)));
@@ -150,7 +222,8 @@ function outfit(ctx) {
   const { R, k, P, B, c, id } = ctx, g = id.garment, yaw = ((((R.Y ?? 0) % 360) + 540) % 360) - 180, back = Math.abs(yaw) > 110;
   const as = Math.abs(Math.sin(yaw * Math.PI / 180)), fw = B.fw;
   const topF = g === "blouse" ? "blouse" : "main", topS = topF + "S";
-  const sk = g === "blouse" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.75, hemU: 0.55 } : g === "dress" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.8, floor: 0.12 }
+  const cloud = g === "blouse" && !!c.cuff;   // Painted Skin girl: hem 0.30 above the floor, 0.78 half wide (1.5 x the hip), wide sleeves to the wrist in a cream cloud cuff
+  const sk = cloud ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.78, floor: 0.3 } : g === "blouse" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.75, hemU: 0.55 } : g === "dress" ? { from: 1.3, wTop: 0.37, wHip: 0.52, hemW: 0.8, floor: 0.12 }
     : { from: 1.3, wTop: 0.37, wHip: 0.5, hemW: 0.62, hemU: 0.05 };
   // skirt / dress / coat skirt (DESIGN 3.4: rebuilt every frame from the knees and shins) + 3 folds in the shade tone
   const sp = skirtPts(R, k, B, P, { ...sk, cloth: ctx.pose.cloth });
@@ -184,7 +257,25 @@ function outfit(ctx) {
     top += poly(t1, c.sash, c.sashS, k, { tension: 0.2 }) + poly(t2, c.sash, c.sashS, k, { tension: 0.2 }) + shape(`M${n(kc[0] - 0.07 * k)},${n(kc[1])} a${n(0.07 * k)},${n(0.06 * k)} 0 1 0 ${n(0.14 * k)},0 a${n(0.07 * k)},${n(0.06 * k)} 0 1 0 ${n(-0.14 * k)},0 Z`, null, c.sash, null, k);
   }
   top += beadString(ctx);
-  return { legs: g === "coat" ? "trousers" : "skin", legFill: "bot", legShade: "botS", boots: 0, ticks: false, sleeve: { fill: topF, shade: topS }, skirt, top, capsFar: "", capsMid: "", over: "" };
+  // c.cuff (hex, the cuff band): the sleeve is soft to 0.6 of the forearm, then a straight-sided bell 0.45 wide runs to the wrist and ends in a cream cuff band 0.12 with a
+  // scalloped lower edge (3 cloud bumps). Far arms under the body (skirt layer), near arms on top (over); a folded arm (hands at the face) keeps the plain sleeve.
+  const cuffs = { far: "", near: "" };
+  if (cloud) {
+    const Y = (R.Y ?? 0) * D2R, sideView = Math.abs(Math.sin(Y)) >= 0.3, aw = P.armW * k;
+    for (const S of ["L", "R"]) {
+      if (ctx.fold[S]) continue;
+      const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / d, (wr[1] - el[1]) / d], nv = [-u[1], u[0]];
+      const W = 0.225 * k, at = (t, w) => [el[0] + (wr[0] - el[0]) * t + nv[0] * w, el[1] + (wr[1] - el[1]) * t + nv[1] * w], t0 = 1 - 0.12 / P.fa;
+      const bell = [at(0.6, -0.55 * aw), at(0.78, -0.85 * W), at(0.96, -W), at(0.98, -W), at(0.98, W), at(0.96, W), at(0.78, 0.85 * W), at(0.6, 0.55 * aw)];
+      let fl = shape(smoothD(bell, true, 0.1), bell, c[topF], c[topS], k, { band: 0.3 });
+      const edge = []; for (let j = 0; j < 3; j++) for (let q = 0; q < 5; q++) edge.push(at(0.99 + 0.04 * Math.sin(Math.PI * q / 4), -W + (j + q / 4) * 2 * W / 3));
+      const band = [at(t0, -W), ...edge, at(t0, W)];
+      fl += `<path d="${smoothD(band, true, 0.12)}" fill="${c.cuff}" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.02 * k))}" stroke-linejoin="round"/>`
+        + line([at(t0 + 0.06, -0.8 * W), at(t0 + 0.06, 0.8 * W)], c.cuffS ?? c.skirtBand ?? c.mainS, Math.max(1, 0.012 * k));
+      cuffs[sideView && part && R.far(part) ? "far" : "near"] += fl;
+    }
+  }
+  return { legs: g === "coat" ? "trousers" : "skin", legFill: "bot", legShade: "botS", boots: 0, ticks: false, sleeve: cloud ? { fill: topF, shade: topS, soft: true, to: 0.6 } : { fill: topF, shade: topS }, skirt: skirt + cuffs.far, top, capsFar: "", capsMid: "", over: cuffs.near };
 }
 
-export default { prop, heads, slots, colours, palettes, faceCol, faceSpec, hair, face, outfit };
+export default { prop, heads, slots, colours, palettes, faceCol, faceSpec, hair, face, outfit, pose: poseHook };
