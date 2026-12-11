@@ -85,7 +85,7 @@ function draw9A(t, x, th, u) {
   // her grip lands on the string's top = the nail (the knot hangs 3.2 cm above the grip): target in hh from her rest spot, y above the floor
   const gp = SW.reach(view, [0, -4.6, 175 - 3.2]);
   const target = () => [(gp.x - gq.x) / gq.k, (gq.y - gp.y) / gq.k];
-  const side = nA.dir > 0 ? "R" : "L";
+  const side = nA.dir > 0 ? "L" : "R";
   const st = reachTo(nA, nA.rest(t), side, target, { t, t0: x.t0 - 0.9, t1: x.t1 + 1.3, ramp: 1.25, pose: "hold" });
   const pose = { ...st.pose, expr: { state: "calm", look: -0.8, up: 0.4 } };
   const P = doorPeople(t, x, view, { pose, Y: st.Y, x: st.x });
