@@ -28,19 +28,20 @@ import { floorPool, air } from "./folklore/light.mjs";
 
 const { M, E, n, mix, hash, clamp, lerp, INK } = PK;
 const S1 = PW.PLAN.S1, ST = S1.STUDY;
-export const ANCHORS = { tableTop: [20, -105, 38], skin: [20, -105, 40], candle: [52, -105, 38], holeC: [0, 0, 135], moonGate: [620, 0, 125] };
+export const ANCHORS = { tableTop: [20, -105, 38], skin: [20, -105, 40], candle: [58, -112, 38], holeC: [0, 0, 107], moonGate: [620, 0, 125] };
+const STUD = { inkRed: [-8, -88, 38], inkBlack: [-20, -92, 38], brushRest: [-2, -122, 38] };   // B2: on the table front-left, the skin's spot (20, -105) and the candle (right, back) stay clear
 export const at = (view, name) => PW.anchor(view, name in PW.ANCHORS ? name : "s1Hole");
 export const anchorAt = (view, name) => { const q = PW.camera(typeof view === "string" ? PW.view(view) : view).project(ANCHORS[name]); return { x: Math.round(q.x), y: Math.round(q.y), s: +q.s.toFixed(2) }; };
 const jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const D = (q) => "M" + q.map((p) => n(p[0]) + "," + n(p[1])).join("L") + "Z";
 const ED = (q) => "M" + q.map((p) => n(p[0]) + "," + n(p[1])).join("L");
-const CANDLE = [52, -105, 54];   // flame centre (cm)
+const CANDLE = [58, -112, 56];   // flame centre (cm)
 const HOLE_N = 34;
 
 // ---------------------------------------------------------------- the context (one camera, one light)
 function ctxOf(view, t, o) {
   const v = typeof view === "string" ? PW.view(view) : view, cam = PW.camera(v), C = v.C, th = (v.yaw * Math.PI) / 180;
-  const K = { v, cam, C, t: t || 0, o, candle: o.candle ?? 1, seed: o.seed ?? 3, out: C[1] > 0, south: Math.sin(th) > 0.2, north: Math.sin(th) < -0.2, wide: o.wide ?? false };
+  const K = { v, cam, C, t: t || 0, o, candle: o.candle ?? 1, seed: o.seed ?? 3, out: C[1] > 0, close: C[1] > 0 && C[1] < 400, south: Math.sin(th) > 0.2, north: Math.sin(th) < -0.2, wide: o.wide ?? false };
   K.pr = (P) => cam.project(P);
   K.flat = (pts, fill, extra = "") => { const q = cam.poly(pts); return q.length < 3 ? "" : `<path d="${D(q)}" fill="${fill}" ${extra}/>`; };
   K.ln = (a, b, w, col, op = 1, cap = "round") => {   // a line between two 3D points, clipped at the near plane
@@ -108,150 +109,193 @@ function sky(K) {
   let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M0}"/><stop offset="0.55" stop-color="${M.sky1}"/><stop offset="1" stop-color="${M2}"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#${id})"/>`;
   for (let i = 0; i < 5; i++) { const x = 60 + hash(i * 3 + 1) * 940, y = 120 + hash(i * 3 + 2) * 420, w = 200 + hash(i * 3 + 3) * 260;
     s += `<path d="${PK.smoothPath([[x - w, y], [x - w * 0.4, y - 8], [x + w * 0.5, y - 6], [x + w, y + 1], [x + w * 0.5, y + 9], [x - w * 0.4, y + 8]])}" fill="${mix(M.sky1, M2, 0.5)}" opacity="0.55"/>`; }
-  const m = PW.moonAt(K.cam, PW.MOON.el0, PW.MOON.az);
+  let m;
+  if (K.close) { const P = [K.C[0] - 0.374e5, K.C[1] - 1e5, K.C[2] + 0.1434e5], q = K.cam.project(P); m = { x: q.x, y: q.y, R: 80 * K.cam.F / 1750, visible: K.cam.depth(P) > 0 }; }   // B2: key-I1 moon at (160, 96) r 80 in the s1-hole frame, at infinity (only the zoom moves it)
+  else m = PW.moonAt(K.cam, PW.MOON.el0, PW.MOON.az);
   if (m.visible) { s += PK.lightBlobs(m.x, m.y, [m.R * 2.3, m.R * 1.5], E.moon, [0.07, 0.1], 5) + `<circle cx="${n(m.x)}" cy="${n(m.y)}" r="${n(m.R)}" fill="${E.moon}"/>`;
     for (let i = 0; i < 6; i++) s += `<circle cx="${n(m.x + jit(i * 5, m.R * 0.55))}" cy="${n(m.y + jit(i * 5 + 1, m.R * 0.55))}" r="${n(m.R * (0.1 + 0.12 * hash(i * 5 + 2)))}" fill="${mix(E.moon, M2, 0.25)}" opacity="0.5"/>`; }
   return s;
 }
 
 // ---------------------------------------------------------------- the hole (shared by the wall layer and hole())
+const HOLE = { c: [0, 0, 107], rx: 54, ry: 66 };   // B2: key-I1 hole ~ 115 x 140 cm in a window 130 x 181 (the plan's 40 x 52 did not read)
 function holePts3() {
-  const [hx, , hh] = S1.HOLE.c, rx = S1.HOLE.w / 2, ry = S1.HOLE.h / 2, out = [];
-  for (let i = 0; i < HOLE_N; i++) { const a = (i / HOLE_N) * 2 * Math.PI, r = 1 + 0.07 * Math.sin(2 * a + 0.7) + 0.05 * Math.sin(3 * a + 2) + 0.17 * (hash(i * 3 + 1) - 0.45) + (i % 7 === 3 ? 0.14 : 0) + (i % 2 ? 0.04 : -0.03);
-    out.push([hx + rx * r * Math.cos(a), 0, hh + ry * r * Math.sin(a)]); }
+  const [hx, , hh] = HOLE.c, out = [];
+  for (let i = 0; i < HOLE_N; i++) { const a = (i / HOLE_N) * 2 * Math.PI, r = 1 + 0.05 * Math.sin(2 * a + 0.7) + 0.04 * Math.sin(3 * a + 2) + 0.1 * (hash(i * 3 + 1) - 0.45) + (i % 7 === 3 ? 0.09 : 0) + (i % 2 ? 0.03 : -0.02);
+    out.push([hx + HOLE.rx * r * Math.cos(a), 0, hh + HOLE.ry * r * Math.sin(a)]); }
   return out;
 }
 export function hole(view) {
-  const v = typeof view === "string" ? PW.view(view) : view, cam = PW.camera(v), P = holePts3(), q = P.map((p) => cam.project(p)), c = cam.project(S1.HOLE.c);
+  const v = typeof view === "string" ? PW.view(view) : view, cam = PW.camera(v), P = holePts3(), q = P.map((p) => cam.project(p)), c = cam.project(HOLE.c);
   const xs = q.map((p) => p.x), ys = q.map((p) => p.y);
   return { c: [Math.round(c.x), Math.round(c.y)], outline: q.map((p) => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]), rx: Math.round((Math.max(...xs) - Math.min(...xs)) / 2), ry: Math.round((Math.max(...ys) - Math.min(...ys)) / 2),
-    bbox: { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }, s: +c.s.toFixed(2), ok: cam.depth(S1.HOLE.c) > 20 };
+    bbox: { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }, s: +c.s.toFixed(2), ok: cam.depth(HOLE.c) > 20 };
 }
 
-// ---------------------------------------------------------------- the lattice: ice-crack field + square-in-square border (geometry in wall-plane cm, independent of the view)
-const WIN = { x0: -70, x1: 70, h0: 85, h1: 195 }, FR = 5, BAND = 9;
-function iceCrack() {     // ice-crack (bing lie): broken horizontal polylines, vertical pieces that end on them with T-joints (no X crossings, no grid)
-  const fx0 = WIN.x0 + FR + BAND, fx1 = WIN.x1 - FR - BAND, fh0 = WIN.h0 + FR + BAND, fh1 = WIN.h1 - FR - BAND, rows = 6, cols = 8, segs = [];
-  const hy = [], xsn = Array.from({ length: cols + 1 }, (_, i) => fx0 + ((fx1 - fx0) * i) / cols);
-  for (let j = 1; j < rows; j++) hy.push(xsn.map((x, i) => [x, fh0 + ((fh1 - fh0) * j) / rows + jit(j * 17 + i * 3, 4.2)]));
-  hy.unshift([[fx0, fh0], [fx1, fh0]]); hy.push([[fx0, fh1], [fx1, fh1]]);
-  const yAt = (pl, x) => { for (let i = 0; i < pl.length - 1; i++) if (x <= pl[i + 1][0]) { const u = (x - pl[i][0]) / (pl[i + 1][0] - pl[i][0] || 1); return lerp(pl[i][1], pl[i + 1][1], u); } return pl[pl.length - 1][1]; };
-  for (const pl of hy) segs.push(pl);
-  for (let j = 0; j < hy.length - 1; j++) for (let i = 1; i < cols; i++) {
-    const x = fx0 + ((fx1 - fx0) * i) / cols + jit(j * 29 + i * 7, 5), x2 = x + jit(j * 31 + i * 11, 4.5);
-    if (hash(j * 13 + i * 5) < 0.18) continue;   // a bar missing: cells merge
-    segs.push([[x, yAt(hy[j], x)], [x2, yAt(hy[j + 1], x2)]]);
-  }
-  return segs;
-}
-const ICE = iceCrack();
-function lattice(K, col, w) {   // returns svg of the whole window lattice (outer frame, meander border, ice-crack field) on the wall plane y = 0
+// ---------------------------------------------------------------- the lattice: a plain 8 x 12 grid, every other row square-in-square, 4-petal motifs in the paper (wall-plane cm, independent of the view)
+const WIN = { x0: -65, x1: 65, h0: 15, h1: 196 }, FR = 4, COLS = 8, ROWS = 12, WH = 232;
+const GX0 = WIN.x0 + FR, GX1 = WIN.x1 - FR, GH0 = WIN.h0 + FR, GH1 = WIN.h1 - FR, CW = (GX1 - GX0) / COLS, CH = (GH1 - GH0) / ROWS;
+const cellC = (i, j) => [GX0 + (i + 0.5) * CW, GH0 + (j + 0.5) * CH];
+const hasInner = (i, j) => j % 2 === 1 || j === 0, hasPetal = (i, j) => j % 2 === 1 && hash(i * 7 + j * 13) < 0.6;
+function lattice(K, col) {   // svg of the whole window lattice on the wall plane y = 0
   let s = "";
-  const L = (a, b, ww = w) => { s += K.ln([a[0], 0, a[1]], [b[0], 0, b[1]], ww, col); };
-  // frame
+  const sc = K.s([0, 0, 105]), L = (a, b, ww) => { s += K.ln([a[0], 0, a[1]], [b[0], 0, b[1]], ww, col); };
   const fr = [[WIN.x0, WIN.h0], [WIN.x1, WIN.h0], [WIN.x1, WIN.h1], [WIN.x0, WIN.h1]];
-  for (let i = 0; i < 4; i++) L(fr[i], fr[(i + 1) % 4], w * 3.2);
-  const inn = WIN.x0 + FR, innR = WIN.x1 - FR, bh0 = WIN.h0 + FR, bh1 = WIN.h1 - FR;
-  for (const [a, b] of [[[inn, bh0], [innR, bh0]], [[innR, bh0], [innR, bh1]], [[innR, bh1], [inn, bh1]], [[inn, bh1], [inn, bh0]]]) L(a, b, w * 1.3);
-  const f0 = inn + BAND, f1 = innR - BAND, g0 = bh0 + BAND, g1 = bh1 - BAND;
-  for (const [a, b] of [[[f0, g0], [f1, g0]], [[f1, g0], [f1, g1]], [[f1, g1], [f0, g1]], [[f0, g1], [f0, g0]]]) L(a, b, w * 1.3);
-  // square-in-square border: a ring of 9 cm cells, each a square inside a square
-  const cell = (cx, h) => { const r1 = 3.4, r2 = 1.5; for (const r of [r1, r2]) { const q = [[cx - r, h - r], [cx + r, h - r], [cx + r, h + r], [cx - r, h + r]]; for (let i = 0; i < 4; i++) L(q[i], q[(i + 1) % 4], w * 0.8); } };
-  for (let x = inn + BAND / 2; x < innR; x += BAND) { cell(x, bh0 + BAND / 2); cell(x, bh1 - BAND / 2); }
-  for (let h = bh0 + BAND * 1.5; h < bh1 - BAND; h += BAND) { cell(inn + BAND / 2, h); cell(innR - BAND / 2, h); }
-  for (const pl of ICE) for (let i = 0; i < pl.length - 1; i++) L(pl[i], pl[i + 1], w * (pl.length > 2 ? 1.05 : 0.9));
+  for (let i = 0; i < 4; i++) L(fr[i], fr[(i + 1) % 4], sc * 3.4);
+  for (let i = 1; i < COLS; i++) L([GX0 + i * CW, GH0], [GX0 + i * CW, GH1], sc * 1.9);
+  for (let j = 1; j < ROWS; j++) L([GX0, GH0 + j * CH], [GX1, GH0 + j * CH], sc * 1.9);
+  for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) if (hasInner(i, j)) { const q = [[GX0 + i * CW + 2.8, GH0 + j * CH + 2.8], [GX0 + (i + 1) * CW - 2.8, GH0 + j * CH + 2.8], [GX0 + (i + 1) * CW - 2.8, GH0 + (j + 1) * CH - 2.8], [GX0 + i * CW + 2.8, GH0 + (j + 1) * CH - 2.8]]; for (let k = 0; k < 4; k++) L(q[k], q[(k + 1) % 4], sc * 0.85); }
   return s;
 }
-// the window's paper with its patches, seams and stains (colour tone passed in); wall plane y = 0
-function paperSheet(K, base, glow) {
+// the window's paper: warm amber (the candle burns behind it, so it glows at every threat), flat tone patches per cell, 4-petal motifs, no writing
+function paperSheet(K, inside) {
+  const base = inside ? mix(E.moon, M.iwall, 0.55) : E.paperGlow, hi = inside ? E.moon : E.paperGlowH, lo = inside ? mix(M.iwall, E.moon, 0.2) : E.paperGlowL;
   let s = K.flat([[WIN.x0, 0, WIN.h0], [WIN.x1, 0, WIN.h0], [WIN.x1, 0, WIN.h1], [WIN.x0, 0, WIN.h1]], base);
-  for (const h of [112, 140, 168]) s += K.ln([WIN.x0, 0, h], [WIN.x1, 0, h], K.s([0, 0, h]) * 0.5, mix(base, M.lattice, 0.35), 0.25);   // pasted strips: faint seams
-  for (let i = 0; i < 7; i++) s += blob3(K, [jit(i * 7 + 1, 55), 0, 140 + jit(i * 7 + 2, 42)], 16 + 14 * hash(i * 7 + 3), 10 + 10 * hash(i * 7 + 4), "wallY", i % 2 ? glow : mix(base, M.lattice, 0.4), 0.22, 40 + i);
-  for (const [x, h, w, hh] of [[-47, 172, 9, 7], [42, 106, 10, 8], [-38, 112, 8, 9], [50, 150, 7, 10]]) {   // repair patches: lighter squares, ink edge
-    s += K.flat([[x - w / 2, 0, h - hh / 2], [x + w / 2, 0, h - hh / 2], [x + w / 2, 0, h + hh / 2], [x - w / 2, 0, h + hh / 2]], mix(base, glow, 0.45), edge(M.lattice, 1, 0.35)); }
+  for (let i = 0; i < COLS; i++) for (let j = 0; j < ROWS; j++) { const h = hash(i * 11 + j * 3 + 5), x0 = GX0 + i * CW, x1 = x0 + CW, h0 = GH0 + j * CH, h1 = h0 + CH;
+    if (h < 0.3 || h > 0.78) s += K.flat([[x0, 0, h0], [x1, 0, h0], [x1, 0, h1], [x0, 0, h1]], h < 0.3 ? hi : lo, `opacity="${h < 0.3 ? 0.5 : 0.4}"`);
+    if (hasPetal(i, j)) { const [cx, cz] = cellC(i, j);
+      for (let k = 0; k < 4; k++) { const a = (k * Math.PI) / 2, ux = Math.cos(a), uz = Math.sin(a), pts = Array.from({ length: 10 }, (_, q) => { const t = (q / 10) * 6.2832, u = Math.cos(t) * 2.1, w = Math.sin(t) * 1.1; return [cx + ux * (2.4 + u) - uz * w, 0, cz + uz * (2.4 + u) + ux * w]; });
+        s += K.flat(pts, E.petal, `opacity="${inside ? 0.3 : 0.85}"`); }
+      s += K.flat(Array.from({ length: 8 }, (_, q) => [cx + 1.1 * Math.cos((q / 8) * 6.2832), 0, cz + 1.1 * Math.sin((q / 8) * 6.2832)]), hi); } }
   return s;
 }
 
 // ---------------------------------------------------------------- the study's south wall (exterior or interior face), window, hole
+// K.close (outside, camera nearer than 4 m: s1-hole, s1-hole-end): the wall ENDS at the corner post (x -80), so the strip left of it shows the yard beyond (glimpse()).
 function studyWall(K) {
-  const inside = !K.out, W0 = -320, W1 = 320;
+  const inside = !K.out, W0 = K.close ? -80 : -320, W1 = 320, xc = (W0 + W1) / 2, hw = (W1 - W0) / 2;
   const wallK = inside ? "iwall" : "plaster", post = inside ? "wood" : "lattice";
   const fill = (key, P, nrm) => K.shade(key, P, nrm, inside), nrm = [0, inside ? -1 : 1, 0];
   let s = "";
-  const q = (pts, key) => K.flat(pts, fill(key, [0, 0, 150], nrm));
-  // plinth + plaster infill
   s += K.flat([[W0, 0, 0], [W1, 0, 0], [W1, 0, 15], [W0, 0, 15]], inside ? fill("floor", [0, 0, 8], nrm) : M.tile);
-  { const o1 = K.cam.poly([[W0, 0, 15], [W1, 0, 15], [W1, 0, 280], [W0, 0, 280]]), o2 = K.cam.poly([[WIN.x0, 0, WIN.h0], [WIN.x1, 0, WIN.h0], [WIN.x1, 0, WIN.h1], [WIN.x0, 0, WIN.h1]]);
-    if (o1.length > 2) s += `<path fill-rule="evenodd" d="${D(o1)} ${o2.length > 2 ? D(o2) : ""}" fill="${fill(wallK, [0, 0, 150], nrm)}"/>`; }
+  { const o1 = K.cam.poly([[W0, 0, 15], [W1, 0, 15], [W1, 0, WH], [W0, 0, WH]]), o2 = K.cam.poly([[WIN.x0, 0, WIN.h0], [WIN.x1, 0, WIN.h0], [WIN.x1, 0, WIN.h1], [WIN.x0, 0, WIN.h1]]);
+    if (o1.length > 2) s += `<path fill-rule="evenodd" d="${D(o1)} ${o2.length > 2 ? D(o2) : ""}" fill="${fill(wallK, [0, 0, 110], nrm)}"/>`; }
   // plaster tone patches + stains (clip to the wall)
-  const cid = PK.uid("w"), wq = K.cam.poly([[W0, 0, 15], [W1, 0, 15], [W1, 0, 280], [W0, 0, 280]]);
+  const cid = PK.uid("w"), wq = K.cam.poly([[W0, 0, 15], [W1, 0, 15], [W1, 0, WH], [W0, 0, WH]]);
   if (wq.length > 2) { s += `<clipPath id="${cid}"><path d="${D(wq)}"/></clipPath><g clip-path="url(#${cid})">`;
-    for (let i = 0; i < 16; i++) s += blob3(K, [jit(i * 5 + 1, 300), 0, 150 + jit(i * 5 + 2, 120)], 26 + 40 * hash(i * 5 + 3), 18 + 30 * hash(i * 5 + 4), "wallY", i % 3 ? (inside ? M.iwallT : M.plasterT) : (inside ? M.iwallL : M.plasterL), i % 3 ? 0.35 : 0.2, 9 + i);
-    for (let i = 0; i < 40; i++) { const x = jit(i * 3 + 1, 310), h = 30 + hash(i * 3 + 2) * 240; s += K.ln([x, 0, h], [x + jit(i, 6), 0, h - 5 - 12 * hash(i * 3)], 1.4, inside ? M.iwallL : M.plasterL, 0.25); }
-    if (!inside) { for (let i = 0; i < 7; i++) s += blob3(K, [jit(i * 11 + 1, 290), 0, 120 + jit(i * 11 + 2, 110)], 30 + 40 * hash(i * 11 + 3), 18 + 22 * hash(i * 11 + 4), "wallY", mix(M.plaster, E.moon, 0.22), 0.3, 70 + i, 16);
-      for (let i = 0; i < 4; i++) s += K.flat([[W0, 0, 268 - i * 9], [W1, 0, 268 - i * 9], [W1, 0, 268 - i * 9 - 9], [W0, 0, 268 - i * 9 - 9]], M.plasterL, `opacity="${0.26 - i * 0.05}"`);    // damp under the lintel
-      for (let i = 0; i < 9; i++) { const x = jit(i * 13 + 5, 300); s += K.flat([[x - 3, 0, 262], [x + 3, 0, 262], [x + 1 + jit(i, 2), 0, 262 - 30 - 60 * hash(i * 13 + 6)], [x - 1, 0, 262 - 30 - 60 * hash(i * 13 + 6)]], M.plasterL, `opacity="0.3"`); }   // rain streaks
-      for (const x of [-48, -8, 36, 62]) { const w0 = 80 - 4 * hash(x + 9); s += K.flat([[x - 2, 0, 85], [x + 2, 0, 85], [x + 1, 0, w0 - 45 - 40 * hash(x)], [x - 1, 0, w0 - 45 - 40 * hash(x)]], M.plasterL, `opacity="0.28"`); }
-      for (const [bx, bh, bw, bhh, sd] of [[-250, 70, 46, 30, 1], [262, 190, 40, 36, 2], [-120, 40, 50, 22, 3]]) {   // plaster flaked off: bare brick courses
+    for (let i = 0; i < 16; i++) s += blob3(K, [xc + jit(i * 5 + 1, hw), 0, 110 + jit(i * 5 + 2, 90)], 26 + 40 * hash(i * 5 + 3), 18 + 30 * hash(i * 5 + 4), "wallY", i % 3 ? (inside ? M.iwallT : M.plasterT) : (inside ? M.iwallL : M.plasterL), i % 3 ? 0.35 : 0.2, 9 + i);
+    for (let i = 0; i < 40; i++) { const x = xc + jit(i * 3 + 1, hw), h = 30 + hash(i * 3 + 2) * 190; s += K.ln([x, 0, h], [x + jit(i, 6), 0, h - 5 - 12 * hash(i * 3)], 1.4, inside ? M.iwallL : M.plasterL, 0.25); }
+    if (!inside) { for (let i = 0; i < 7; i++) s += blob3(K, [xc + jit(i * 11 + 1, hw * 0.95), 0, 100 + jit(i * 11 + 2, 80)], 30 + 40 * hash(i * 11 + 3), 18 + 22 * hash(i * 11 + 4), "wallY", mix(M.plaster, E.moon, 0.22), 0.3, 70 + i, 16);
+      for (let i = 0; i < 4; i++) s += K.flat([[W0, 0, WH - 12 - i * 9], [W1, 0, WH - 12 - i * 9], [W1, 0, WH - 21 - i * 9], [W0, 0, WH - 21 - i * 9]], M.plasterL, `opacity="${0.26 - i * 0.05}"`);    // damp under the eave
+      for (let i = 0; i < 9; i++) { const x = xc + jit(i * 13 + 5, hw * 0.95); s += K.flat([[x - 3, 0, 205], [x + 3, 0, 205], [x + 1 + jit(i, 2), 0, 205 - 30 - 50 * hash(i * 13 + 6)], [x - 1, 0, 205 - 30 - 50 * hash(i * 13 + 6)]], M.plasterL, `opacity="0.3"`); }   // rain streaks
+      for (const [bx, bh, bw, bhh, sd] of [[-250, 70, 46, 30, 1], [262, 170, 40, 36, 2], [-120, 40, 50, 22, 3], [150, 60, 30, 22, 4]]) {   // plaster flaked off: bare brick courses
+        if (bx - bw < W0 + 8) continue;
         const pts = Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * 6.2832; return [bx + Math.cos(a) * bw * (0.8 + 0.4 * hash(sd * 17 + k)), 0, bh + Math.sin(a) * bhh * (0.8 + 0.4 * hash(sd * 19 + k))]; }), q = K.cam.poly(pts);
         if (q.length > 2) { const id = PK.uid("br"); s += `<clipPath id="${id}"><path d="${PK.smoothPath(q)}"/></clipPath><path d="${PK.smoothPath(q)}" fill="${M.tile}" ${edge(INK, 1.4, 0.55)}/><g clip-path="url(#${id})">`;
           for (let r = 0; r < 14; r++) { const h = bh - bhh + r * 5; s += K.ln([bx - bw * 1.3, 0, h], [bx + bw * 1.3, 0, h], Math.max(1, K.s([bx, 0, h]) * 0.5), M.tileL, 0.8); for (let c = -8; c < 9; c++) s += K.ln([bx + c * 10 + (r % 2) * 5, 0, h], [bx + c * 10 + (r % 2) * 5, 0, h + 5], Math.max(1, K.s([bx, 0, h]) * 0.5), M.tileL, 0.7); }
           s += `</g>`; } } }
     s += `</g>`; }
-  if (!inside && K.candle > 0) { const c = K.pr([0, 0, 140]); s += PK.lightBlobs(c.x, c.y, [c.s * 150, c.s * 105, c.s * 75], E.candlePool, [0.07 * K.candle, 0.09 * K.candle, 0.1 * K.candle], 61, 0.85); }
-  // window: paper (lit from behind by the candle when seen from outside), lattice, hole cut-out
-  const paperBase = inside ? mix(M.paper, M.iwall, 0.4) : mix(M.paper, mix(mix(E.candle, E.candlePool, 0.4), M.iwall, 0.2), K.candle), glow = inside ? E.moon : mix(E.candle, E.candlePool, 0.4);
-  let win = paperSheet(K, paperBase, glow);
-  if (!inside && K.candle > 0) { const c = K.pr([0, 0, 140]); win += PK.lightBlobs(c.x, c.y, [c.s * 62, c.s * 40, c.s * 22], E.candle, [0.14 * K.candle, 0.14 * K.candle, 0.14 * K.candle], 77, 0.8); }
-  win += lattice(K, M.lattice, Math.max(2, K.s([0, 0, 140]) * 1.4));
-  // moonlit top edge of the bars (outside) -- a thin pale line under the dark bar
+  if (!inside && K.candle > 0) { const c = K.pr([0, 0, 105]); s += PK.lightBlobs(c.x, c.y, [c.s * 118, c.s * 96, c.s * 78], E.candlePool, [0.07 * K.candle, 0.09 * K.candle, 0.1 * K.candle], 61, 0.85); }
+  // window: amber paper (lit from inside by the candle), lattice, hole cut-out
+  let win = paperSheet(K, inside);
+  win += lattice(K, M.lattice);
   const hp = holePts3().map((p) => K.cam.project(p));
-  const hid = PK.uid("h"), ok = K.cam.depth(S1.HOLE.c) > 20;
+  const hid = PK.uid("h"), ok = K.cam.depth(HOLE.c) > 20;
   const wd = K.cam.poly([[WIN.x0, 0, WIN.h0], [WIN.x1, 0, WIN.h0], [WIN.x1, 0, WIN.h1], [WIN.x0, 0, WIN.h1]]);
   if (wd.length > 2) {
     const mask = ok ? `<clipPath id="${hid}"><path clip-rule="evenodd" d="${D(wd)} ${D(hp.map((p) => [p.x, p.y]))}"/></clipPath>` : `<clipPath id="${hid}"><path d="${D(wd)}"/></clipPath>`;
     s += mask + `<g clip-path="url(#${hid})">${win}</g>`;
-    s += K.poly([[WIN.x0, 0, WIN.h0], [WIN.x1, 0, WIN.h0], [WIN.x1, 0, WIN.h1], [WIN.x0, 0, WIN.h1], [WIN.x0, 0, WIN.h0]], M.lattice, 2, 0);
   }
-  // the torn paper rim + whisker fibres (6-9 px), screen space
+  // the torn paper rim + curled flaps with cream undersides (screen space, clipped to the window)
   if (ok && wd.length > 2) {
-    const c = K.pr(S1.HOLE.c), pts = hp.map((p) => [p.x, p.y]), rim = pts.map((p, i) => { const dx = p[0] - c.x, dy = p[1] - c.y, L = Math.hypot(dx, dy) || 1, d = 6 + 3 * hash(i * 9 + 4) + (i % 2 ? 2 : 0); return [p[0] + (dx / L) * d, p[1] + (dy / L) * d]; });
-    const lit = inside ? mix(M.paper, E.moon, 0.3) : mix(paperBase, E.candle, 0.5);
-    s += `<path fill-rule="evenodd" d="${D(rim)} ${D(pts)}" fill="${lit}" ${edge(INK, 1.4, 0.5)}/>`;
-    let fib = "";
-    pts.forEach((p, i) => { const dx = c.x - p[0], dy = c.y - p[1], L = Math.hypot(dx, dy) || 1, len = 6 + 3 * hash(i * 11 + 7), ux = dx / L, uy = dy / L, k = i % 2 ? 0.55 : 1;
-      if (i % 2) return;
-      const tip = [p[0] + ux * len * k + jit(i, 3), p[1] + uy * len * k + jit(i + 50, 3)], nx = -uy * 2.2, ny = ux * 2.2;
-      fib += `<path d="M${n(p[0] + nx)},${n(p[1] + ny)}Q${n((p[0] + tip[0]) / 2 + jit(i + 9, 2))},${n((p[1] + tip[1]) / 2 + jit(i + 19, 2))} ${n(tip[0])},${n(tip[1])}Q${n((p[0] + tip[0]) / 2)},${n((p[1] + tip[1]) / 2)} ${n(p[0] - nx)},${n(p[1] - ny)}Z" fill="${lit}" ${edge(INK, 1, 0.45)}/>`; });
-    s += fib;
+    const c = K.pr(HOLE.c), pts = hp.map((p) => [p.x, p.y]), sc = c.s, N = pts.length, wid = PK.uid("wf");
+    const rim = pts.map((p, i) => { const dx = p[0] - c.x, dy = p[1] - c.y, L = Math.hypot(dx, dy) || 1, d = sc * (1.0 + 0.9 * hash(i * 9 + 4)); return [p[0] + (dx / L) * d, p[1] + (dy / L) * d]; });
+    const under = inside ? mix(E.paperUnder, M.iwall, 0.5) : E.paperUnder, underL = inside ? mix(E.paperUnderL, M.iwall, 0.5) : E.paperUnderL;
+    s += `<clipPath id="${wid}"><path d="${D(wd)}"/></clipPath><g clip-path="url(#${wid})">`;
+    s += `<path fill-rule="evenodd" d="${D(rim)} ${D(pts)}" fill="${under}" ${edge(INK, 1.4, 0.55)}/>`;
+    for (let i = 0; i < N; i += 3) {
+      const a = pts[i], b = pts[(i + 2) % N], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = mx - c.x, dy = my - c.y, L = Math.hypot(dx, dy) || 1, nx = dx / L, ny = dy / L;
+      const len = sc * (7 + 10 * hash(i * 5 + 2)), cur = (hash(i * 5 + 3) - 0.5) * len * 0.9, tip = [mx + nx * len - ny * cur, my + ny * len + nx * cur];
+      s += `<path d="${D([a, tip, b])}" fill="${under}" ${edge(INK, 1.5, 0.65)}/>`;
+      s += `<path d="${D([a, [mx + nx * len * 0.55 - ny * cur * 0.5, my + ny * len * 0.55 + nx * cur * 0.5], [mx, my]])}" fill="${underL}" opacity="0.8"/>`;
+      s += `<path d="M${n(mx)},${n(my)}L${n(tip[0])},${n(tip[1])}" stroke="${INK}" stroke-width="1" stroke-opacity="0.35" fill="none"/>`;
+    }
+    s += `</g>`;
   }
-  // posts, lintel, sill (dark wood)
-  for (const x of [-320, -75, 75, 320]) s += box(K, x - 7, x + 7, inside ? -6 : 0, inside ? 0 : 7, 15, 280, post, inside, { ink: INK });
-  s += box(K, W0 - 7, W1 + 7, inside ? -8 : 0, inside ? 0 : 9, 250, 268, post, inside);
-  s += box(K, -80, 80, inside ? -9 : 0, inside ? 0 : 9, 78, 85, post, inside);
-  if (!inside) for (let i = -5; i <= 5; i++) s += box(K, i * 58 - 8, i * 58 + 8, 0, 36, 268, 280, post, false);    // bracket blocks under the eave
+  // posts, lintel, sill (dark wood): the lintel under the eave z 196-210, the sill z 8-15
+  for (const x of K.close ? [-75, 75] : [-320, -75, 75, 320]) s += box(K, x - 5.5, x + 5.5, inside ? -6 : 0, inside ? 0 : 7, 15, 210, post, inside, { ink: INK });
+  s += box(K, W0 - 3, W1 + 7, inside ? -8 : 0, inside ? 0 : 9, 196, 210, post, inside);
+  s += box(K, -80, 80, inside ? -9 : 0, inside ? 0 : 9, 8, 15, post, inside);
+  if (!inside) for (let i = -8; i <= 8; i++) { const x = i * 40; if (x - 8 < W0) continue; s += box(K, x - 6, x + 6, 0, 30, 210, 224, post, false); }    // bracket blocks under the eave
   return s;
 }
 
-// ---------------------------------------------------------------- roof + eave of the study (seen from outside)
+// ---------------------------------------------------------------- roof + eave of the study (seen from outside): a hip roof, its left end a diagonal (the moon sits above it)
 function roof(K) {
   if (!K.out) return "";
   let s = "";
-  const x0 = -345, x1 = 345, yE = 75, hE = 292, yR = -210, hR = 425, tcol = (f) => mix(M.tileL, M.tile, f);
-  // slope
-  s += K.flat([[x0, yE, hE], [x1, yE, hE], [x1, yR, hR], [x0, yR, hR]], mix(M.tileL, M.tile, 0.55), edge(INK, 1.2, 0.6));
-  for (let i = 1; i < 30; i++) { const x = lerp(x0, x1, i / 30); s += K.ln([x, yE, hE], [x, yR, hR], Math.max(1, K.s([x, yE, hE]) * 0.9), tcol(0.15), 0.8); }
-  for (let j = 1; j < 9; j++) { const u = j / 9; s += K.ln([x0, lerp(yE, yR, u), lerp(hE, hR, u)], [x1, lerp(yE, yR, u), lerp(hE, hR, u)], Math.max(1, K.s([0, lerp(yE, yR, u), lerp(hE, hR, u)]) * 1.2), tcol(0.9), 0.35); }
-  // fascia (the eave front), end tiles with a ring
-  s += K.flat([[x0, yE, hE - 22], [x1, yE, hE - 22], [x1, yE, hE], [x0, yE, hE]], tcol(0.4), edge());
-  for (let i = 0; i <= 46; i++) { const x = lerp(x0, x1, i / 46), c = K.pr([x, yE, hE - 6]), r = c.s * 7.6;
-    s += `<circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(r)}" fill="${tcol(0.55)}" ${edge(INK, 1.2, 0.6)}/><circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(r * 0.5)}" fill="none" stroke="${tcol(0.15)}" stroke-width="${n(Math.max(1, r * 0.16))}"/>`; }
-  // eave underside (a shadow band over the wall, from the front)
-  s += K.flat([[x0, 0, 268], [x1, 0, 268], [x1, 0, 280], [x0, 0, 280]], E.shadowGround, `opacity="0.35"`);
-  // ridge cap
-  s += K.ln([x0, yR, hR + 4], [x1, yR, hR + 4], Math.max(2, K.s([0, yR, hR]) * 9), tcol(0.7), 1);
+  const x0 = K.close ? -86 : -345, x1 = 345, xr0 = K.close ? 10 : -345, yE = 45, hE = 232, yR = -210, hR = 380, tcol = (f) => mix(M.tileL, M.tile, f);
+  s += K.flat([[x0, yE, hE], [x1, yE, hE], [x1, yR, hR], [xr0, yR, hR]], mix(M.tileL, M.tile, 0.55), edge(INK, 1.2, 0.6));
+  const NX = Math.round((x1 - x0) / 7);
+  for (let i = 1; i < NX; i++) { const u = i / NX, x = lerp(x0, x1, u); s += K.ln([x, yE, hE], [lerp(xr0, x1, u), yR, hR], Math.max(1, K.s([x, yE, hE]) * 0.9), tcol(0.15), 0.8); }
+  for (let j = 1; j < 11; j++) { const u = j / 11; s += K.ln([lerp(x0, xr0, u), lerp(yE, yR, u), lerp(hE, hR, u)], [x1, lerp(yE, yR, u), lerp(hE, hR, u)], Math.max(1, K.s([0, lerp(yE, yR, u), lerp(hE, hR, u)]) * 1.2), tcol(0.9), 0.35); }
+  // fascia (the eave front), round end tiles with a ring
+  s += K.flat([[x0, yE, hE - 14], [x1, yE, hE - 14], [x1, yE, hE], [x0, yE, hE]], tcol(0.4), edge());
+  const NT = Math.round((x1 - x0) / 7);
+  for (let i = 0; i <= NT; i++) { const x = lerp(x0, x1, i / NT), c = K.pr([x, yE, hE - 7]), r = c.s * 3.3;
+    s += `<circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(r)}" fill="${mix(tcol(0.55), E.moon, 0.12)}" ${edge(INK, 1.2, 0.6)}/><circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(r * 0.5)}" fill="none" stroke="${tcol(0.15)}" stroke-width="${n(Math.max(1, r * 0.18))}"/>`; }
+  s += K.flat([[x0, 0, 210], [x1, 0, 210], [x1, 0, WH], [x0, 0, WH]], E.shadowGround, `opacity="0.35"`);   // eave underside shadow over the wall
+  s += K.ln([xr0, yR, hR + 4], [x1, yR, hR + 4], Math.max(2, K.s([0, yR, hR]) * 9), tcol(0.7), 1);   // ridge cap
   return s;
 }
+
+// ---------------------------------------------------------------- scenery of key-I1 (outside views): the yard glimpse left of the corner post, the red lantern, the plum branch, the peonies
+const ell = (cx, cy, rx, ry, rot, N = 10) => Array.from({ length: N }, (_, i) => { const t = (i / N) * 6.2832, u = Math.cos(t) * rx, w = Math.sin(t) * ry; return [cx + u * Math.cos(rot) - w * Math.sin(rot), cy + u * Math.sin(rot) + w * Math.cos(rot)]; });
+const P2 = (q, fill, extra = "") => `<path d="${D(q)}" fill="${fill}" ${extra}/>`;
+function glimpse(K) {      // close views only: the strip left of the corner post: a flagged yard, a far wall with a moon gate (warm lit door), a grey tile roof, a tree
+  const Y = -250;
+  let s = K.flat([[-420, -300, 0], [-80, -300, 0], [-80, 0, 0], [-420, 0, 0]], M.earth);
+  s += K.flat([[-420, -150, 0], [-80, -150, 0], [-80, -10, 0], [-420, -10, 0]], M.earthLit, `opacity="0.35"`);
+  for (let i = 0; i < 14; i++) { const x = -400 + i * 24 + jit(i, 6), y = -30 - (i % 5) * 42 + jit(i + 9, 8); s += K.flat(Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * 6.2832; return [x + Math.cos(a) * (13 + 3 * hash(i * 9 + k)), y + Math.sin(a) * (9 + 2 * hash(i * 9 + k + 3)), 0]; }), mix(M.earthLit, M.tile, 0.45), edge(INK, 1, 0.4)); }
+  s += blob3(K, [-250, Y, 150], 70, 46, "wallY", M.jar, 1, 41, 14) + blob3(K, [-200, Y, 128], 50, 36, "wallY", M.jarT, 1, 43, 12) + blob3(K, [-300, Y, 120], 60, 40, "wallY", M.jarL, 1, 45, 12);   // tree behind the wall
+  s += K.flat([[-420, Y, 0], [-110, Y, 0], [-110, Y, 66], [-420, Y, 66]], M.plasterT, edge(INK, 1, 0.5));
+  s += K.flat([[-424, Y, 66], [-106, Y, 66], [-114, Y, 74], [-416, Y, 74]], M.tileL, edge(INK, 1, 0.5));
+  s += K.flat([[-410, Y, 74], [-120, Y, 74], [-140, Y, 96], [-390, Y, 96]], M.tile, edge(INK, 1.2, 0.6));
+  for (let x = -400; x < -130; x += 14) s += K.ln([x, Y, 76], [x * 0.96 - 5, Y, 95], 1.2, M.tileL, 0.5);
+  const gc = K.pr([-218, Y, 30]), gr = gc.s * 25;
+  s += `<circle cx="${n(gc.x)}" cy="${n(gc.y)}" r="${n(gr * 1.16)}" fill="${M.tileT}" ${edge(INK, 1.4, 0.7)}/><circle cx="${n(gc.x)}" cy="${n(gc.y)}" r="${n(gr)}" fill="${mix(M.templeIn, E.candle, 0.55)}" ${edge(INK, 1.2, 0.6)}/>`;
+  for (const dx of [-0.5, 0, 0.5]) s += `<path d="M${n(gc.x + dx * gr)},${n(gc.y - gr * 0.8)}L${n(gc.x + dx * gr)},${n(gc.y + gr * 0.95)}" stroke="${M.templeIn}" stroke-width="${n(gr * 0.07)}" stroke-opacity="0.7"/>`;
+  const lc = K.pr([-196, Y, 52]); s += `<ellipse cx="${n(lc.x)}" cy="${n(lc.y)}" rx="${n(lc.s * 4)}" ry="${n(lc.s * 5)}" fill="${E.lantern}" ${edge(INK, 1, 0.6)}/>`;
+  for (let i = 0; i < 6; i++) { const c = K.pr([-250 + i * 12 + jit(i, 5), Y + 2, 10 + 6 * hash(i)]); s += `<circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(c.s * (2.2 + hash(i + 3)))}" fill="${E.blossomPink}" opacity="0.85"/>`; }   // pink shrub at the gate foot
+  return s;
+}
+function lantern(K) {      // red paper lantern hung from the eave end (key-I1 (80, 320) in the 675-px key = (128, 512) here)
+  const c = K.pr([-71, 45, 188]), s0 = c.s, rx = 9.5 * s0, ry = 11 * s0, top = K.pr([-71, 45, 218]);
+  let s = `<path d="M${n(c.x)},${n(top.y)}L${n(c.x)},${n(c.y - ry)}" stroke="${INK}" stroke-width="${n(s0 * 0.5)}"/>`;
+  s += PK.lightBlobs(c.x, c.y, [ry * 2.3, ry * 1.6], E.lanternPool, [0.1, 0.14], 21);
+  s += `<ellipse cx="${n(c.x)}" cy="${n(c.y)}" rx="${n(rx)}" ry="${n(ry)}" fill="${E.lanternRed}" ${edge(INK, 1.6, 0.7)}/>`;
+  for (const f of [0.62, 0.3]) s += `<ellipse cx="${n(c.x)}" cy="${n(c.y)}" rx="${n(rx * f)}" ry="${n(ry)}" fill="none" stroke="${mix(E.lanternRed, INK, 0.35)}" stroke-width="${n(s0 * 0.35)}"/>`;
+  s += `<ellipse cx="${n(c.x - rx * 0.35)}" cy="${n(c.y - ry * 0.25)}" rx="${n(rx * 0.22)}" ry="${n(ry * 0.5)}" fill="${E.lanternPool}" opacity="0.55"/>`;
+  for (const dy of [-ry, ry]) s += `<rect x="${n(c.x - rx * 0.55)}" y="${n(c.y + dy - s0 * 1.2)}" width="${n(rx * 1.1)}" height="${n(s0 * 2.4)}" rx="${n(s0 * 0.5)}" fill="${E.lanternGold}" ${edge(INK, 1.2, 0.6)}/>`;
+  s += `<path d="M${n(c.x)},${n(c.y + ry)}L${n(c.x)},${n(c.y + ry + s0 * 9)}" stroke="${E.lanternRed}" stroke-width="${n(s0 * 0.7)}"/><path d="${D(ell(c.x, c.y + ry + s0 * 12, s0 * 1.6, s0 * 4.5, 0, 9))}" fill="${E.lanternRed}" ${edge(INK, 1, 0.55)}/>`;
+  return s;
+}
+function plumBranch(K) {   // close views: a plum branch with white-pink blossoms across the top right, in front of the roof (plane y = 60)
+  const Y = 60, p = (x, z) => [x, Y, z];
+  const segs = [[p(60, 214), p(40, 226), 3.2, 2.4], [p(40, 226), p(24, 236), 2.4, 1.8], [p(24, 236), p(8, 243), 1.8, 1.3], [p(8, 243), p(-8, 253), 1.3, 0.8], [p(24, 236), p(23, 251), 1.1, 0.6], [p(23, 251), p(14, 257), 0.7, 0.4],
+    [p(40, 226), p(46, 239), 1.2, 0.7], [p(46, 239), p(56, 245), 0.8, 0.4], [p(8, 243), p(0, 233), 1, 0.5], [p(0, 233), p(-10, 229), 0.6, 0.3]];
+  let s = "";
+  for (const [a, b, w0, w1] of segs) { const A = K.pr(a), B = K.pr(b); if (K.cam.depth(a) < 20) continue; s += `<path d="${PK.taper([[A.x, A.y], [B.x, B.y]], A.s * w0, B.s * w1, 0, 4)}" fill="${E.branch}" ${edge(INK, 1, 0.5)}/>`; }
+  for (let i = 0; i < 8; i++) { const [x, z] = [[50, 246], [34, 238], [20, 246], [4, 249], [12, 252], [-6, 236], [58, 236], [28, 228]][i], c = K.pr(p(x, z)); s += P2(ell(c.x, c.y, c.s * 2.6, c.s * 1.2, -0.6 + i * 0.7), E.leaf, edge(INK, 1, 0.45)); }
+  const fl = [[-4, 252], [14, 247], [30, 240], [46, 233], [24, 252], [40, 244], [8, 236], [54, 241], [-10, 232], [16, 258]];
+  fl.forEach(([x, z], i) => { const c = K.pr(p(x, z)), r = c.s * 3.2, rot = hash(i + 4) * 1.2;
+    for (let k = 0; k < 5; k++) { const a = rot + (k / 5) * 6.2832; s += `<circle cx="${n(c.x + Math.cos(a) * r * 0.55)}" cy="${n(c.y + Math.sin(a) * r * 0.55)}" r="${n(r * 0.5)}" fill="${E.blossom}" ${edge(INK, 0.9, 0.4)}/>`; }
+    s += `<circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(r * 0.34)}" fill="${E.blossomPink}"/><circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(r * 0.12)}" fill="${E.paperGlowH}"/>`; });
+  return s;
+}
+function peonies(K) {      // close views: peony bushes bottom right (and a low one bottom left), plane y = 60
+  const Y = 60; let s = "";
+  const bush = (cx, cz, w, h, seed, nl) => { for (let i = 0; i < nl; i++) { const x = cx + jit(seed + i * 3, w), z = cz + hash(seed + i * 3 + 1) * h, c = K.pr([x, Y + (i % 3) * 2, z]);
+      s += P2(ell(c.x, c.y, c.s * (6 + 4 * hash(seed + i)), c.s * (2.6 + 1.6 * hash(seed + i + 2)), -0.9 + hash(seed + i * 7) * 1.8, 12), i % 3 ? E.leaf : E.leafL, edge(INK, 1, 0.45)); } };
+  const flower = (x, z, R) => { const c = K.pr([x, Y + 4, z]), r = c.s * R;
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * 6.2832 + 0.3; s += P2(ell(c.x + Math.cos(a) * r * 0.55, c.y + Math.sin(a) * r * 0.55, r * 0.5, r * 0.36, a, 10), E.peonyL, edge(INK, 1, 0.5)); }
+    for (let k = 0; k < 7; k++) { const a = (k / 7) * 6.2832 + 0.9; s += P2(ell(c.x + Math.cos(a) * r * 0.32, c.y + Math.sin(a) * r * 0.32, r * 0.38, r * 0.27, a, 10), E.peony, edge(INK, 1, 0.4)); }
+    s += `<circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(r * 0.28)}" fill="${E.blossomPink}"/>`; };
+  bush(32, 8, 34, 46, 11, 22); flower(41, 41, 6.4); flower(17.6, 24, 6); flower(55, 20, 4.5);
+  bush(-84, 10, 14, 50, 61, 12); flower(-90, 50, 3.2);
+  return s;
+}
+
 
 // ---------------------------------------------------------------- the plaster wall east (x 320..900) with the moon gate, the west stub, the lane beyond the gate
 const GATE = S1.GATE, ring = (cx, h, r, N = 44) => Array.from({ length: N }, (_, i) => [cx + r * Math.cos((i / N) * 6.2832), 0, h + r * Math.sin((i / N) * 6.2832)]);
@@ -329,17 +373,17 @@ function jarsAndPlum(K) {
 
 // ---------------------------------------------------------------- the room (inside): floor, ceiling, side + north walls, beams, shelf, hanging scroll, mat, scroll jar
 function room(K) {
-  let s = "", X0 = -320, X1 = 320, Y0 = -420, Y1 = 0, FL = 15, CE = 280;
+  let s = "", X0 = K.out ? -80 : -320, X1 = K.out ? 130 : 320, Y0 = -420, Y1 = 0, FL = 15, CE = 280;
   const sh = (key, P, nrm) => K.shade(key, P, nrm, true);
   // floor (planks) + mat
   s += K.flat([[X0, Y0, FL], [X1, Y0, FL], [X1, Y1, FL], [X0, Y1, FL]], sh("floor", [0, -150, FL], [0, 0, 1]));
   for (let x = X0 + 40; x < X1; x += 40) s += K.ln([x, Y0, FL], [x, Y1, FL], Math.max(1, K.s([x, -150, FL]) * 0.7), M.floorL, 0.3);
   s += blob3(K, [52, -105, FL], 220, 160, "floor", E.candlePool, 0.14 * K.candle, 4, 24, true) + blob3(K, [52, -105, FL], 120, 90, "floor", E.candlePool, 0.16 * K.candle, 5, 24, true);
   const mx = ST.mat.c[0], my = ST.mat.c[1], mw = ST.mat.size[0] / 2, md = ST.mat.size[1] / 2;
-  s += K.flat([[mx - mw, my - md, FL + 1], [mx + mw, my - md, FL + 1], [mx + mw, my + md, FL + 1], [mx - mw, my + md, FL + 1]], sh("mat", [mx, my, FL], [0, 0, 1]), edge(M.matL, 1.6, 0.7));
-  for (let i = 1; i < 28; i++) { const x = mx - mw + (2 * mw * i) / 28; s += K.ln([x, my - md, FL + 1], [x, my + md, FL + 1], Math.max(1, K.s([x, my, FL]) * 1.2), i % 2 ? M.matL : M.matT, 0.35); }
-  s += K.flat([[mx - mw - 7, my - md - 7, FL + 0.5], [mx + mw + 7, my - md - 7, FL + 0.5], [mx + mw + 7, my + md + 7, FL + 0.5], [mx - mw - 7, my + md + 7, FL + 0.5]], M.lacquerL, "opacity=\"0.0\"");
-  s += K.flat([[mx - mw, my - md, FL + 1], [mx + mw, my - md, FL + 1], [mx + mw, my - md + 9, FL + 1], [mx - mw, my - md + 9, FL + 1]], M.lacquer, "opacity=\"0.7\"") + K.flat([[mx - mw, my + md - 9, FL + 1], [mx + mw, my + md - 9, FL + 1], [mx + mw, my + md, FL + 1], [mx - mw, my + md, FL + 1]], M.lacquer, "opacity=\"0.7\"");
+  s += K.flat([[mx - mw, my - md, FL + 1], [mx + mw, my - md, FL + 1], [mx + mw, my + md, FL + 1], [mx - mw, my + md, FL + 1]], sh("smat", [mx, my, FL], [0, 0, 1]), edge(M.smatL, 1.6, 0.7));
+  for (let i = 1; i < 28; i++) { const x = mx - mw + (2 * mw * i) / 28; s += K.ln([x, my - md, FL + 1], [x, my + md, FL + 1], Math.max(1, K.s([x, my, FL]) * 1.2), i % 2 ? M.smatL : M.smatT, 0.35); }
+  s += K.flat([[mx - mw - 7, my - md - 7, FL + 0.5], [mx + mw + 7, my - md - 7, FL + 0.5], [mx + mw + 7, my + md + 7, FL + 0.5], [mx - mw - 7, my + md + 7, FL + 0.5]], M.twoodL, "opacity=\"0.0\"");
+  s += K.flat([[mx - mw, my - md, FL + 1], [mx + mw, my - md, FL + 1], [mx + mw, my - md + 9, FL + 1], [mx - mw, my - md + 9, FL + 1]], M.twood, "opacity=\"0.7\"") + K.flat([[mx - mw, my + md - 9, FL + 1], [mx + mw, my + md - 9, FL + 1], [mx + mw, my + md, FL + 1], [mx - mw, my + md, FL + 1]], M.twood, "opacity=\"0.7\"");
   // north wall, side walls (plaster + posts)
   const wallFace = (pts, nrm, c, key = "iwall") => K.flat(pts, sh(key, c, nrm), edge(INK, 1, 0.4));
   s += wallFace([[X0, Y0, FL], [X1, Y0, FL], [X1, Y0, CE], [X0, Y0, CE]], [0, 1, 0], [0, Y0, 150]);
@@ -351,10 +395,11 @@ function room(K) {
   s += K.flat([[X0, Y0, CE], [X1, Y0, CE], [X1, Y1, CE], [X0, Y1, CE]], sh("wood", [0, -200, CE], [0, 0, -1]));
   for (const y of [-60, -170, -290, -410]) s += box(K, X0, X1, y - 9, y + 9, CE - 22, CE, "wood", true);
   for (const x of [X0 + 3, X1 - 3]) for (const y of [-414, -4]) s += box(K, x - 7, x + 7, y - 6, y + 6, FL, CE, "wood", true);
+  if (!K.out) {
   // bookshelf on the north wall: dark frame, 4 shelves, string-bound books laid flat in stacks (cream fore-edges, a stitch of thread), a few upright
   const [sx, sy] = ST.shelf, SW = 160, SD = 28, SH = 190;
   s += box(K, sx - SW / 2, sx + SW / 2, sy - SD / 2 - 6, sy + SD / 2 - 6, FL, FL + SH, "shelf", true);
-  const shelfH = [FL + 4, FL + 52, FL + 100, FL + 148], cov = ["jar", "cloud", "lacquer", "basket", "jar", "plum"], yF = sy + SD / 2 - 6;
+  const shelfH = [FL + 4, FL + 52, FL + 100, FL + 148], cov = ["jar", "cloud", "twood", "basket", "jar", "plum"], yF = sy + SD / 2 - 6;
   shelfH.forEach((h0, si) => { const h1 = si === 3 ? FL + SH - 4 : shelfH[si + 1] - 4;
     s += K.flat([[sx - SW / 2 + 5, yF, h0], [sx + SW / 2 - 5, yF, h0], [sx + SW / 2 - 5, yF, h1], [sx - SW / 2 + 5, yF, h1]], sh("shelf", [sx, yF, (h0 + h1) / 2], [0, 1, 0]).replace(/^#/, "#"), "");
     s += K.flat([[sx - SW / 2 + 5, yF, h0], [sx + SW / 2 - 5, yF, h0], [sx + SW / 2 - 5, yF, h1], [sx - SW / 2 + 5, yF, h1]], M.shelfL, "opacity=\"0.55\"");
@@ -373,20 +418,48 @@ function room(K) {
   });
   // painted hanging landscape scroll on the north wall (mountains only, no writing)
   const hx = 70, hw = 58, h0 = 70, h1 = 205, yW = Y0 + 1;
-  s += K.flat([[hx - hw / 2 - 5, yW, h0 - 7], [hx + hw / 2 + 5, yW, h0 - 7], [hx + hw / 2 + 5, yW, h1 + 7], [hx - hw / 2 - 5, yW, h1 + 7]], sh("lacquer", [hx, yW, 140], [0, 1, 0]), edge(INK, 1.2, 0.6));
+  s += K.flat([[hx - hw / 2 - 5, yW, h0 - 7], [hx + hw / 2 + 5, yW, h0 - 7], [hx + hw / 2 + 5, yW, h1 + 7], [hx - hw / 2 - 5, yW, h1 + 7]], sh("twood", [hx, yW, 140], [0, 1, 0]), edge(INK, 1.2, 0.6));
   s += K.flat([[hx - hw / 2, yW, h0], [hx + hw / 2, yW, h0], [hx + hw / 2, yW, h1], [hx - hw / 2, yW, h1]], sh("scroll", [hx, yW, 140], [0, 1, 0]));
   const ridge = (k, base, amp, col, a) => { const pts = []; for (let i = 0; i <= 8; i++) pts.push([hx - hw / 2 + (hw * i) / 8, yW, base + amp * hash(k * 13 + i) * (i % 2 ? 1 : 0.5)]); pts.push([hx + hw / 2, yW, h0], [hx - hw / 2, yW, h0]); return K.flat(pts, col, `opacity="${a}"`); };
   s += ridge(1, 150, 44, M.jarL, 0.55) + ridge(2, 118, 36, M.cloud, 0.6) + ridge(3, 92, 26, M.jarT, 0.7);
   s += K.flat([[hx - hw / 2, yW, 128], [hx + hw / 2, yW, 128], [hx + hw / 2, yW, 138], [hx - hw / 2, yW, 138]], M.scroll, "opacity=\"0.6\"");
-  for (const h of [h0 - 7, h1 + 7]) s += K.ln([hx - hw / 2 - 6, yW, h], [hx + hw / 2 + 6, yW, h], Math.max(2, K.s([hx, yW, h]) * 2.4), M.lacquerL, 1);
+  for (const h of [h0 - 7, h1 + 7]) s += K.ln([hx - hw / 2 - 6, yW, h], [hx + hw / 2 + 6, yW, h], Math.max(2, K.s([hx, yW, h]) * 2.4), M.twoodL, 1);
   // scroll jar: a glazed jar with six painted scrolls standing in it (tied with red cord, paper ends, no writing)
   const [jx, jy] = ST.scrollJar;
   const sc = [[-6, 2, 62, 3], [4, -4, 70, -2], [-1, 6, 58, 4], [8, 4, 66, -5], [-9, -3, 56, 2], [2, 0, 74, 0]];
   sc.forEach(([dx, dy, hh, lean], i) => { const base = [jx + dx, jy + dy, FL + 36], top = [jx + dx + lean, jy + dy, FL + hh];
     s += K.ln(base, top, K.s(top) * 4.6, sh("scroll", top, [0, 1, 0]), 1) + K.ln(base, top, K.s(top) * 1.2, M.scrollL, 0.45);
-    s += K.ln([top[0] - 2, top[1], top[2] - 0.2], [top[0] + 2, top[1], top[2] + 0.2], K.s(top) * 5.2, M.lacquerL, 1, "butt");
+    s += K.ln([top[0] - 2, top[1], top[2] - 0.2], [top[0] + 2, top[1], top[2] + 0.2], K.s(top) * 5.2, M.twoodL, 1, "butt");
     const tb = [lerp(base[0], top[0], 0.7), top[1], lerp(base[2], top[2], 0.7)]; s += K.ln([tb[0] - 0.1, tb[1], tb[2]], [tb[0] + 0.1, tb[1], tb[2]], K.s(tb) * 5, M.charm, 1, "butt"); });
   s += lathe(K, jx, jy, FL, 55, [[0, 12], [0.1, 16], [0.4, 22], [0.62, 21], [0.8, 14], [0.9, 12.5], [0.96, 15], [1, 14]], "jar", true, { seg: 20, open: true });
+  }
+  // B2: the back wall of key-I1: a beam, a hanging bamboo blind, a paper-and-lattice screen; against the left wall (outside views only) a low cabinet with a blue-white vase
+  { const yW = Y0 + 1, pl = (x, z) => [x, yW, z];
+    s += box(K, X0, X1, Y0, Y0 + 14, 110, 124, "wood", true);
+    // screen: dark frame, warm paper, 4 x 3 lattice, a pale petal in the middle cells
+    const sx0 = -48, sx1 = 42, sz0 = 40, sz1 = 104;
+    s += K.flat([pl(sx0 - 4, sz0 - 4), pl(sx1 + 4, sz0 - 4), pl(sx1 + 4, sz1 + 4), pl(sx0 - 4, sz1 + 4)], sh("wood", [0, yW, 80], [0, 1, 0]), edge(INK, 1.2, 0.6));
+    s += K.flat([pl(sx0, sz0), pl(sx1, sz0), pl(sx1, sz1), pl(sx0, sz1)], sh("sscroll", [0, yW, 80], [0, 1, 0]));
+    for (let i = 1; i < 6; i++) { const x = sx0 + ((sx1 - sx0) * i) / 6; s += K.ln(pl(x, sz0), pl(x, sz1), Math.max(1.2, K.s([x, yW, 80]) * 1.1), M.woodL, 0.9); }
+    for (let j = 1; j < 4; j++) { const z = sz0 + ((sz1 - sz0) * j) / 4; s += K.ln(pl(sx0, z), pl(sx1, z), Math.max(1.2, K.s([0, yW, z]) * 1.1), M.woodL, 0.9); }
+    // blind: slats hang from the beam, left of the screen
+    const bx0 = -92, bx1 = -40, bz0 = 62, bz1 = 110;
+    s += K.flat([pl(bx0, bz0), pl(bx1, bz0), pl(bx1, bz1), pl(bx0, bz1)], sh("bamboo", [-66, yW, 86], [0, 1, 0]), edge(INK, 1, 0.55));
+    for (let z = bz0 + 2; z < bz1; z += 3.2) s += K.ln(pl(bx0, z), pl(bx1, z), Math.max(1, K.s([-66, yW, z]) * 0.5), M.bambooL, 0.8);
+    for (const x of [bx0 + 6, bx1 - 6]) s += K.ln(pl(x, bz0), pl(x, bz1), Math.max(1, K.s([x, yW, 80]) * 0.5), M.charm, 0.9);
+    s += K.ln(pl(bx0 - 1, bz0), pl(bx1 + 1, bz0), Math.max(2, K.s([-66, yW, bz0]) * 1.8), M.woodT, 1);
+  }
+  if (K.out) {
+    const cx0 = -80, cx1 = -44, cy0 = -135, cy1 = -95, ch = 62;
+    s += box(K, cx0, cx1, cy0, cy1, FL, ch, "twood", true);
+    for (const yy of [cy1 - 0.3]) for (let i = 0; i < 2; i++) { const x = cx0 + 9 + i * 18; for (const r of [4.4, 2]) s += K.poly([[x - r, yy, 36 - r], [x + r, yy, 36 - r], [x + r, yy, 36 + r], [x - r, yy, 36 + r], [x - r, yy, 36 - r]], M.twoodT, 1.2, 0.7); }
+    const v = K.pr([-62, -115, ch]), u = v.s, Pt = (a, b) => [v.x + a * u, v.y - b * u];   // vase: blue-white porcelain, 32 cm, flat painted
+    const bodyPath = [Pt(-3, 0), Pt(-7, 5), Pt(-9.5, 13), Pt(-8, 21), Pt(-4, 25), Pt(-3.2, 29), Pt(-5, 32), Pt(5, 32), Pt(3.2, 29), Pt(4, 25), Pt(8, 21), Pt(9.5, 13), Pt(7, 5), Pt(3, 0)];
+    s += `<path d="${PK.smoothPath(bodyPath)}Z" fill="${mix(E.porcelain, E.candlePool, 0.28)}" ${edge(INK, 1.4, 0.7)}/>`;
+    s += `<path d="${D([Pt(3, 0), Pt(7, 5), Pt(9.5, 13), Pt(8, 21), Pt(4, 25), Pt(5.5, 25), Pt(10, 21), Pt(11, 13), Pt(8.5, 5)])}" fill="${mix(E.porcelainBlue, INK, 0.2)}" opacity="0.22"/>`;
+    for (const [yb, h] of [[7, 1.8], [18, 1.8], [26, 1.2]]) s += `<path d="M${n(Pt(-8.6 + yb * 0.02, yb)[0])},${n(Pt(0, yb)[1])}L${n(Pt(8.6 - yb * 0.02, yb)[0])},${n(Pt(0, yb)[1])}" stroke="${E.porcelainBlue}" stroke-width="${n(h * u)}"/>`;
+    for (const [dx, dy] of [[-4, 13], [3.5, 14]]) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; s += P2(ell(v.x + (dx + Math.cos(a) * 1.7) * u, v.y - (dy + Math.sin(a) * 1.7) * u, 1.5 * u, 0.7 * u, a, 8), E.porcelainBlue); }
+  }
   return s;
 }
 
@@ -396,38 +469,39 @@ function flame(K, p, hcm, o = {}) {      // a hand-cut teardrop flame by t: thre
   const ti = Math.floor(K.t * 12), fl = 1 + 0.1 * Math.sin(K.t * 13.1) + 0.07 * (hash(ti) - 0.5) * 2, lean = (hash(ti + 77) - 0.5) * 0.9 + 0.25 * Math.sin(K.t * 5.3);
   const c = K.pr(p), H = hcm * c.s * fl * Math.min(1, lv + 0.2), Wd = hcm * 0.3 * c.s, x = c.x, y = c.y;
   const tear = (sc, col, op) => { const h = H * sc, w = Wd * sc; return `<path d="M${n(x)},${n(y)}C${n(x - w * 1.1)},${n(y - h * 0.15)} ${n(x - w * 0.9)},${n(y - h * 0.55)} ${n(x + lean * w * 1.2)},${n(y - h)}C${n(x + w * 0.9)},${n(y - h * 0.55)} ${n(x + w * 1.1)},${n(y - h * 0.15)} ${n(x)},${n(y)}Z" fill="${col}" opacity="${op}"/>`; };
-  return PK.lightBlobs(x, y - H * 0.35, [H * 2.3, H * 1.5, H * 0.95], E.candlePool, [0.1 * lv, 0.13 * lv, 0.16 * lv], 9 + (ti % 3), 1) + tear(1, E.candlePool, 1) + tear(0.78, E.candle, 1) + tear(0.4, mix(E.candle, E.moon, 0.7), 1);
+  const hr = 14 * c.s, hy = y - H * 0.4;   // the halo: two flat round discs, no gradient
+  return `<circle cx="${n(x)}" cy="${n(hy)}" r="${n(hr)}" fill="${E.candlePool}" opacity="${0.3 * lv}"/><circle cx="${n(x)}" cy="${n(hy)}" r="${n(hr * 0.62)}" fill="${E.candle}" opacity="${0.34 * lv}"/>` + tear(1, E.candlePool, 1) + tear(0.78, E.candle, 1) + tear(0.4, mix(E.candle, E.moon, 0.7), 1);
 }
 function table(K) {
   let s = "";
   const [tx, ty] = ST.table.c, [tw, td] = ST.table.size, x0 = tx - tw / 2, x1 = tx + tw / 2, y0 = ty - td / 2, y1 = ty + td / 2, TH = ST.table.h, sh = (k, P, nr) => K.shade(k, P, nr, true);
-  for (const [lx, ly] of [[x0 + 6, y0 + 5], [x1 - 6, y0 + 5], [x0 + 6, y1 - 5], [x1 - 6, y1 - 5]]) s += box(K, lx - 3, lx + 3, ly - 3, ly + 3, 15, TH - 4, "lacquer", true);
-  s += box(K, x0 + 3, x1 - 3, y0 + 3, y1 - 3, TH - 12, TH - 4, "lacquer", true);        // apron
+  for (const [lx, ly] of [[x0 + 6, y0 + 5], [x1 - 6, y0 + 5], [x0 + 6, y1 - 5], [x1 - 6, y1 - 5]]) s += box(K, lx - 3, lx + 3, ly - 3, ly + 3, 15, TH - 4, "twood", true);
+  s += box(K, x0 + 3, x1 - 3, y0 + 3, y1 - 3, TH - 12, TH - 4, "twood", true);        // apron
   // square-in-square carving on the front (south and north) apron faces
-  for (const yf of [y1 - 3, y0 + 3]) if ((yf > K.C[1]) === (K.C[1] > yf) || true) for (let i = 0; i < 4; i++) { const cx = x0 + 16 + i * ((tw - 32) / 3), hh = TH - 8; for (const r of [3.2, 1.4]) s += K.poly([[cx - r, yf, hh - r], [cx + r, yf, hh - r], [cx + r, yf, hh + r], [cx - r, yf, hh + r], [cx - r, yf, hh - r]], M.lacquerT, 1.3, 0.65); }
-  s += box(K, x0, x1, y0, y1, TH - 4, TH, "lacquer", true);                              // top slab
-  s += K.flat([[x0 + 2, y0 + 2, TH + 0.1], [x1 - 2, y0 + 2, TH + 0.1], [x1 - 2, y1 - 2, TH + 0.1], [x0 + 2, y1 - 2, TH + 0.1]], mix(M.lacquer, E.candlePool, 0.12 * K.candle), "opacity=\"0.9\"");
+  for (const yf of [y1 - 3, y0 + 3]) if ((yf > K.C[1]) === (K.C[1] > yf) || true) for (let i = 0; i < 4; i++) { const cx = x0 + 16 + i * ((tw - 32) / 3), hh = TH - 8; for (const r of [3.2, 1.4]) s += K.poly([[cx - r, yf, hh - r], [cx + r, yf, hh - r], [cx + r, yf, hh + r], [cx - r, yf, hh + r], [cx - r, yf, hh - r]], M.twoodT, 1.3, 0.65); }
+  s += box(K, x0, x1, y0, y1, TH - 4, TH, "twood", true);                              // top slab
+  s += K.flat([[x0 + 2, y0 + 2, TH + 0.1], [x1 - 2, y0 + 2, TH + 0.1], [x1 - 2, y1 - 2, TH + 0.1], [x0 + 2, y1 - 2, TH + 0.1]], mix(M.twood, E.candlePool, 0.12 * K.candle), "opacity=\"0.9\"");
   s += blob3(K, [52, -105, TH + 0.2], 44, 26, "floor", E.candlePool, 0.2 * K.candle, 6, 24, true) + blob3(K, [52, -105, TH + 0.2], 24, 14, "floor", E.candlePool, 0.2 * K.candle, 7, 24, true);
   // two ink dishes: porcelain, rim ring, the ink
   const dish = (x, y, ink, r) => { let o = "";
     const ring2 = (rr, h, col, extra = "") => K.flat(Array.from({ length: 18 }, (_, i) => [x + rr * Math.cos((i / 18) * 6.2832), y + rr * Math.sin((i / 18) * 6.2832), h]), col, extra);
-    o += lathe(K, x, y, TH, 3.6, [[0, 3.2], [0.3, 5.4], [1, 6.4]], "cloth", true, { seg: 14, open: true, ink: 1 });
-    o += ring2(6.4, TH + 3.6, mix(M.cloth, E.candle, 0.25), edge(INK, 1, 0.6)) + ring2(5.3, TH + 3.55, ink) + ring2(6.4, TH + 3.62, "none", `stroke="${M.jar}" stroke-width="1.6"`);
+    o += lathe(K, x, y, TH, 3.6, [[0, 3.2], [0.3, 5.4], [1, 6.4]], "dish", true, { seg: 14, open: true, ink: 1 });
+    o += ring2(6.4, TH + 3.6, mix(M.dish, E.candle, 0.25), edge(INK, 1, 0.6)) + ring2(5.3, TH + 3.55, ink) + ring2(6.4, TH + 3.62, "none", `stroke="${M.jar}" stroke-width="1.6"`);
     return o; };
-  s += dish(...ST.inkRed.slice(0, 2), M.charm) + dish(...ST.inkBlack.slice(0, 2), M.templeIn);
+  s += dish(...STUD.inkRed.slice(0, 2), M.charm) + dish(...STUD.inkBlack.slice(0, 2), M.templeIn);
   // the brush rest: a small three-peak stone
-  const [bx, by] = ST.brushRest, pk = [[-5, 0], [-3.6, 2.4], [-2, 1.2], [0, 4.2], [2, 1.2], [3.6, 2.4], [5, 0]];
+  const [bx, by] = STUD.brushRest, pk = [[-5, 0], [-3.6, 2.4], [-2, 1.2], [0, 4.2], [2, 1.2], [3.6, 2.4], [5, 0]];
   s += K.flat(pk.map(([u, h]) => [bx + u, by, TH + h]), sh("jar", [bx, by, TH + 2], [0, 1, 0]), edge(INK, 1.2, 0.7));
   // candle on a brass dish: dish (flat saucer), a stub of cream wax with drips, a wick
   const [cx, cy] = ANCHORS.candle;
-  s += lathe(K, cx, cy, TH, 4, [[0, 3.5], [0.4, 6.5], [1, 9]], "bell", true, { seg: 16, open: true });
-  s += K.flat(Array.from({ length: 16 }, (_, i) => [cx + 8 * Math.cos((i / 16) * 6.2832), cy + 8 * Math.sin((i / 16) * 6.2832), TH + 4.05]), mix(M.bell, E.candle, 0.3 * K.candle));
-  const wax = (f) => mix(mix(E.candle, E.moon, 0.35), M.bellL, f);
+  s += lathe(K, cx, cy, TH, 4, [[0, 3.5], [0.4, 6.5], [1, 9]], "brass", true, { seg: 16, open: true });
+  s += K.flat(Array.from({ length: 16 }, (_, i) => [cx + 8 * Math.cos((i / 16) * 6.2832), cy + 8 * Math.sin((i / 16) * 6.2832), TH + 4.05]), mix(M.brass, E.candle, 0.3 * K.candle));
+  const wax = (f) => mix(mix(E.candle, E.moon, 0.35), M.brassL, f);
   const cn = 16, cr = 1.6;
   for (let k = 0; k < 14; k++) { const a0 = (k / 14) * 6.2832, a1 = ((k + 1) / 14) * 6.2832, am = (a0 + a1) / 2; if (Math.cos(am) * (K.C[0] - cx) + Math.sin(am) * (K.C[1] - cy) <= 0) continue;
     const lx = CANDLE[0] - cx, ly = CANDLE[1] - cy; s += K.flat([[cx + cr * Math.cos(a0), cy + cr * Math.sin(a0), TH + 4], [cx + cr * Math.cos(a1), cy + cr * Math.sin(a1), TH + 4], [cx + cr * Math.cos(a1), cy + cr * Math.sin(a1), TH + 4 + cn], [cx + cr * Math.cos(a0), cy + cr * Math.sin(a0), TH + 4 + cn]], wax(0.35 - 0.3 * (0.5 + 0.5 * Math.cos(am - 0.6))), `stroke="${wax(0.2)}" stroke-width="0.8"`); }
   s += K.ln([cx, cy, TH + 4 + cn], [cx, cy, TH + 4 + cn + 1.2], Math.max(1, K.s([cx, cy, TH]) * 0.35), INK, 1);
-  s += flame(K, [cx, cy, TH + 4 + cn + 1.2], 6);
+  s += flame(K, [cx, cy, TH + 4 + cn + 1.2], 8);
   // the paper that lies where the skin goes (builder D / Fable draw the skin itself): nothing here
   return s;
 }
@@ -438,10 +512,10 @@ export function layers(view, t = 0, o = {}) {
   const L = { back: "", mid: "", wall: "", yard: "", front: "", light: "", order: ["back", "mid", "wall", "yard", "front", "light"], hole: hole(K.v) };
   const tableSvg = table(K);
   if (K.out) {
-    L.back = sky(K) + lane(K) + room(K);
+    L.back = sky(K) + (K.close ? glimpse(K) : lane(K)) + room(K);
     L.mid = tableSvg;
-    L.wall = studyWall(K) + roof(K) + courtWall(K);
-    L.yard = ground(K) + jarsAndPlum(K);
+    L.wall = studyWall(K) + roof(K) + lantern(K) + (K.close ? plumBranch(K) : "") + courtWall(K);
+    L.yard = ground(K) + (K.close ? peonies(K) : jarsAndPlum(K));
   } else if (K.south) {
     L.back = sky(K) + farWalls(K) + ground(K) + jarsAndPlum(K) + lane(K);
     L.wall = room(K).replace(/$/, "") + studyWall(K);

@@ -48,6 +48,7 @@ const TABLE = [
   ["iwall", "#d8a068", "#b07a58", "#8a5a40", "#7a4c36"], ["wood", "#7a4a32", "#68443c", "#603e30", "#5a3a2c"], ["floor", "#9a6a46", "#7a5848", "#70503a", "#6a4630"],
   // S1 study, warm at every threat (B2 fix, 11 Dec): table wood, floor mat, back-wall paper, bamboo blind; the paper-window colours are constants in E (the candle lights it from inside)
   ["twood", "#7a3a2a", "#6a3a30", "#643628", "#5e3426"], ["smat", "#bc9a5c", "#a88450", "#98743e", "#8a683a"], ["sscroll", "#e0cc9c", "#d8b27a", "#c89c62", "#b88c52"], ["bamboo", "#d8b878", "#c8a868", "#b89858", "#a88848"],
+  ["brass", "#c8984a", "#c0904a", "#b88848", "#b08044"], ["dish", "#e6dcc8", "#dcd0bc", "#d0c4b0", "#c8bca8"],
   ["lattice", "#4a2e22", "#2e2a50", "#201e4a"], ["lacquer", "#6a2e26", "#4a2c3e", "#2e2252"], ["paper", "#f3e3c0", "#b8c4ea", "#8c96c8"],
   ["mat", "#bc9a5c", "#7a6a70", "#52507c"], ["shelf", "#5a3a2a", "#3a3250", "#262458"], ["scroll", "#e0cc9c", "#9a9ab8", "#6e72a4"],
   // S2 lane
