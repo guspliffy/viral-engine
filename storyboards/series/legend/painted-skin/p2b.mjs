@@ -122,23 +122,30 @@ function draw21(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 22
+// F-p2b (S17): the hand-over is SHOWN. Chen's whisk reaches the Taoist's near (R, screen-left) hand at the meeting point; he reaches to the handle's butt (7 cm above her grip), touches at u 1.55, the whisk slides to his grip over 0.15 s, she lets go and her arm drops;
+// shot 23 starts with the whisk in the same hand at the same place against his shoulder (hand22 in hh from his feet)
+const T_REACH = 1.15, T_TOUCH = 1.55, T_SLIDE = 0.15, WB = 7;   // the Taoist's reach starts / touches / the whisk slides / px-per-cm offset of his grip above hers (cm)
+function g22(F) {
+  const v = PW.view("s2-stall", { F }), cam = PW.camera(v);
+  const tq = cam.project([-250, 360, 0]), tk = 1.06 * HH * tq.s, cq = cam.project([-205, 520, 0]), ck = HH * cq.s;
+  const hand = [(cq.x + tq.x) / 2, tq.y - 3.7 * tk], pk = ck / HH, T = [hand[0], hand[1] - WB * pk];
+  return { v, cam, tq, tk, cq, ck, hand, pk, T, lane: (p) => [(p[0] - tq.x) / tk, (tq.y - p[1]) / tk] };
+}
+const HAND22 = (() => { const g = g22(1150); return g.lane(g.T); })();   // where the Taoist's grip is at the end of 22, in hh from his feet
 function draw22(t, x) {
   const th = mood(22), u = t - x.t0, dur = x.t1 - x.t0;
-  const v = PW.view("s2-stall", { F: lerp(1100, 1150, ease(u / dur)) }), cam = PW.camera(v);
+  const { v, tq, tk, cq, ck, hand, pk, T, lane } = g22(lerp(1100, 1150, ease(u / dur)));
   const P = PL.laneParts(v, t, { threat: th });
-  // Taoist: stand, stern, yaw -35; his head turns to her from 48.00
-  const tq = cam.project([-250, 360, 0]), tk = 1.06 * HH * tq.s;
+  // Taoist: stand, stern, yaw -35; his head turns to her from 48.00; his near hand reaches the whisk from u 1.15
   const ts = play(1.0 + u, At.stand(4)), tb = { pose: ts.pose, Y: -35, x: 0 };
-  const tpose = { ...tb.pose, head: { ...(tb.pose.head ?? {}), yaw: -25 * ease((t - 48.00) / 0.3) }, expr: "stern" };
+  const tst = reachTo(At, tb, "R", () => lane(T), { t: u, t0: T_REACH, ramp: 0.4, step: false, pose: "hold" });
+  const tpose = { ...tst.pose, head: { ...(tst.pose.head ?? {}), yaw: -25 * ease((t - 48.00) / 0.3) }, expr: "stern" };
   const tAt = { x: tq.x, y: tq.y, k: tk, yaw: -35, on: "floorT" };
   logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
-  // Chen: quick run-in from frame left (walkTo 0.70 s), then the hand-over
-  const cq = cam.project([-205, 520, 0]), ck = HH * cq.s;
+  // Chen: quick run-in from frame left (walkTo 0.70 s), then the hand-over; her arm drops once he has the whisk
   const clip = walkTo(Ac, { ...Ac.rest(0), x: -3.0 }, 0, { dur: 0.70 });
   const cs = play(u, clip), cb = { pose: cs.pose, Y: cs.yaw, x: cs.x };
-  const mid = [(cq.x + tq.x) / 2, (cq.y + tq.y) / 2 - 0.0], chestY = tq.y - 4.4 * tk;
-  const hand = [mid[0], chestY];
-  const cst = reachTo(Ac, cb, "R", () => [(hand[0] - cq.x) / ck, (cq.y - hand[1]) / ck], { t: u, t0: 0.80, ramp: 0.35, step: false, pose: "hold" });
+  const cst = reachTo(Ac, cb, "R", () => [(hand[0] - cq.x) / ck, (cq.y - hand[1]) / ck], { t: u, t0: 0.70, t1: dur + 0.05, ramp: 0.5, step: false, pose: "hold" });
   const cpose = { ...cst.pose, expr: mouthExpr(x, "L11", t, "fear") };
   const cAt = { x: cq.x + cst.x * ck, y: cq.y, k: ck, yaw: cst.Y, on: "floor" };
   logSurface({ id: "floor", a: [0, cq.y], b: [1080, cq.y] });
@@ -147,16 +154,24 @@ function draw22(t, x) {
   x.face(tq.x, tq.y - 5.1 * tk, 0.5 * tk);
   const taoL = bodyLight(tao, tpose, tAt, { from: [tq.x, tq.y - 650], col: PK.E.lantern, a: 0.3 });
   const chenSvg = drawLayered(chen, cpose, cAt);
-  const wh = holdProp(chen, cpose, cAt, "R", PP.holdSpec("whisk", ck / HH, { torn: 1 }));
-  const chenHead = PS.last ? null : null; void chenHead;
   const cl = bodyLight(chen, cpose, cAt, { from: [cq.x, cq.y - 650], col: PK.E.lantern, a: 0.3 });
   const hd = probeHead(chen, cpose, cAt); x.face(hd[0], hd[1], 0.5 * ck);
-  const strands = PP.whiskStrands(t, { x: wh.x + 0.0, y: wh.y + 52 * (ck / HH), k: ck / HH, n: 4, seed: 3, len: 30 });
+  // the whisk: Chen's hand until the touch, then it slides to his grip, then his hand (one prop, one holder per frame)
+  const spec = (k2) => PP.holdSpec("whisk", k2 / HH, { torn: 1 });
+  let wh;
+  if (u < T_TOUCH) wh = holdProp(chen, cpose, cAt, "R", spec(ck));
+  else {
+    const a = (() => { const w0 = holdProp(chen, cpose, cAt, "R", spec(ck)); return w0; })(), b = holdProp(tao, tpose, tAt, "R", spec(tk)), e = ease((u - T_TOUCH) / T_SLIDE);
+    wh = e >= 1 ? b : { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), rot: lerp(a.rot, b.rot, e), svg: PP.whisk({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), k: lerp(ck, tk, e) / HH, rot: lerp(a.rot, b.rot, e), torn: 1 }) };
+  }
+  const strands = PP.whiskStrands(t, { x: wh.x, y: wh.y + 52 * (ck / HH), k: ck / HH, n: 4, seed: 3, len: 30 });
   const set = P.back + lanternPool(tq, tk) + taoSvg + taoL + P.mid + lanternPool(cq, ck) + chenSvg + cl + wh.svg + strands + P.front + P.light(faceBoxes());
   return finish(set, t);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 23
+// F-p2b (S17 + D 23): the whisk is in his R hand (the near hand at the hand-over, screen-left: the L arm would cross his body) from the first frame, at the hand-over place (HAND22), and rises to look. At 51.00 it drops. The sword is drawn by the far hand (R) up and OUT to the side (the apex at his right,
+// outside the beard), comes in to the chest centre below the beard where the L hand waits, is taken there (slide 0.07 s) and the shot ends with it in the LEFT hand, lowered.
 function draw23(t, x) {
   const th = mood(23), u = t - x.t0, dur = x.t1 - x.t0, k = 318;
   const v = PW.view("s2-taoist-close", { F: lerp(2300, 2400, ease(u / dur)) });
@@ -166,14 +181,18 @@ function draw23(t, x) {
   const atT = atForHead(tao, tb.pose, at00, 540, 870);
   const sh = solveP(tao, tb.pose, atT).P;   // screen px of the joints (shoulderL / shoulderR)
   const shL = sh.shoulderL ?? [540 + 0.8 * k, atT.y - 5.3 * k], shR = sh.shoulderR ?? [540 - 0.8 * k, atT.y - 5.3 * k];
+  if (process.env.DBG) console.error("sh", Object.keys(sh), JSON.stringify(sh.shoulderL), JSON.stringify(sh.shoulderR), "atT", atT.x, atT.y);
   const lane = (p) => [(p[0] - atT.x) / k, (atT.y - p[1]) / k];
-  // near hand (L): the torn whisk, lifted to look 49.80-50.30 (0.6 hh in front of the chest at shoulder height)
-  const lift = [shL[0] - 0.55 * k, shL[1] + 0.2 * k];
-  let s1 = reachTo(At, tb, "L", () => lane(lift), { t, t0: 49.80, ramp: 0.5, step: false, pose: "hold" });
-  // far hand (R): to the hilt 51.00-51.35, then up and forward 51.35-51.75
-  const hilt = [shR[0] - 0.1 * k, shR[1] - 0.2 * k], fwd = [540 - 1.2 * k, atT.y - 6.6 * k];
-  const q = ease((t - 51.35) / 0.40);
-  s1 = reachTo(At, s1, "R", () => lane([lerp(hilt[0], fwd[0], q), lerp(hilt[1], fwd[1], q)]), { t, t0: 51.00, ramp: 0.35, step: false, pose: "hold" });
+  const px = (h) => [atT.x + h[0] * k, atT.y - h[1] * k];   // hh from his feet -> px
+  // whisk hand (R, screen-left, as in 22): the whisk at the hand-over place (HAND22), lifted to look 49.95-50.45 (0.35 hh in from the shoulder, 0.25 hh below it), held to 51.00; then to the hilt over the shoulder 51.00-51.30,
+  // draws up and OUT 51.35-51.50 (apex beside the head, outside the beard), then in to the chest centre 51.50-51.68
+  const lift = lane([shR[0] + 0.15 * k, shR[1] + 0.3 * k]), hilt = lane([shR[0] - 0.1 * k, shR[1] - 0.2 * k]), apex = lane([shR[0] - 0.75 * k, shR[1] - 0.55 * k]);
+  const low = lane([540 + 0.05 * k, atT.y - 2.9 * k]);   // the chest centre under the beard, where the sword is taken (the L hand waits there)
+  const qa = ease((t - 49.95) / 0.5), qh = ease((t - 51.00) / 0.30), qo = ease((t - 51.35) / 0.15), qi = ease((t - 51.50) / 0.18);
+  const mix2 = (a2, b2, q) => [lerp(a2[0], b2[0], q), lerp(a2[1], b2[1], q)];
+  const Rt = () => mix2(mix2(mix2(mix2(HAND22, lift, qa), hilt, qh), apex, qo), low, qi);
+  let s1 = reachTo(At, tb, "R", Rt, { t, t0: 49.30, ramp: 0.5, step: false, pose: "hold" });
+  s1 = reachTo(At, s1, "L", () => low, { t, t0: 51.00, ramp: 0.5, step: false, pose: "hold" });
   const drawn = t >= 51.35, person = drawn ? taoNoSword : tao;
   const pose = { ...s1.pose, expr: mouthExpr(x, "L12", t, "stern") };
   const at = { ...atT, yaw: -15 };
@@ -181,9 +200,14 @@ function draw23(t, x) {
   const taoSvg = drawLayered(person, pose, at);
   x.face(540, 870, 0.5 * k);
   let props = "";
-  if (t < 51.00) props += holdProp(tao, pose, at, "L", PP.holdSpec("whisk", k / HH, { torn: 1 })).svg;
-  else if (t < 51.00 + 5 / 30) { const d = (t - 51.0) / (5 / 30), g = solveP(tao, pose, at); void g; props += PP.whisk({ x: lift[0], y: lift[1] + 1400 * d * d, k: k / HH, rot: 180 + 20 * d, torn: 1 }); }
-  if (drawn) props += holdProp(tao, pose, at, "R", PP.holdSpec("sword", k / HH, {})).svg;
+  const sw = (side) => holdProp(tao, pose, at, side, PP.holdSpec("sword", k / HH, {}));
+  if (t < 51.00) props += holdProp(tao, pose, at, "R", PP.holdSpec("whisk", k / HH, { torn: 1 })).svg;
+  else if (t < 51.00 + 5 / 30) { const d = (t - 51.0) / (5 / 30), w0 = holdProp(tao, pose, at, "R", PP.holdSpec("whisk", k / HH, { torn: 1 })); props += PP.whisk({ x: w0.x, y: w0.y + 1400 * d * d, k: k / HH, rot: w0.rot + 20 * d, torn: 1 }); }
+  if (drawn) {
+    const TK = 51.68, TS = 0.07;
+    if (t < TK) props += sw("R").svg;
+    else { const a = sw("R"), b = sw("L"), e = ease((t - TK) / TS); props += e >= 1 ? b.svg : PP.sword({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), k: k / HH, rot: lerp(a.rot, b.rot, e) }); }
+  }
   const lit = bodyLight(person, pose, at, { from: [120, 700], col: PK.E.lantern, a: 0.3 });
   const set = P.back + taoSvg + lit + props + P.mid + P.front + P.light(faceBoxes());
   return finish(set, t);
