@@ -167,7 +167,7 @@ export function exprOf(pose = {}) {
   const state = e.state ?? "calm", scream = state === "scream", fear = scream || state === "fear";
   return { state, fear, scream, stern: state === "stern", talk: e.talk ?? pose.talk ?? (state === "talk" ? 0.5 : 0), look: e.look ?? pose.look ?? 0,
     up: e.up ?? (state === "lookUp" ? 1 : 0), blink: scream ? 0 : (e.blink ?? pose.blink ?? 0),
-    whistle: state === "whistle", tearful: state === "tearful" };   // El Silbon (11 Dec 2026): whistle = lip ring (talk 0 = ring 0.07, talk opens it), tearful = inner brows +0.05, lower-lid shine, small down mouth
+    whistle: state === "whistle", tearful: state === "tearful", smile: state === "smile" };   // smile (Jersey Devil K2, 11 Dec 2026): any person, a soft closed smile (corners up 0.03, lower lid unchanged); a talk value > 0.05 takes the talking mouth   // El Silbon (11 Dec 2026): whistle = lip ring (talk 0 = ring 0.07, talk opens it), tearful = inner brows +0.05, lower-lid shine, small down mouth
 }
 // col = { brow, mouth, nose (default #c48a74), blush (default #f08a96 at 45 %; a given key draws at 40 %) } (Kishi DESIGN 3.1: dark skins)
 // the face block (DESIGN 1 + 3.6): eyes, brows, nose, mouth, blush, ear; returns { svg, pts } (pts = feature points for extras)
@@ -183,7 +183,7 @@ export function faceSvg(F, sp, col, e) {
     const c = F.p(fx(side * 0.18), ey), dir = side;
     eyes.push({ side, c, w });
     const calm = sp.calmLids && !e.fear && !e.stern && !e.tearful;
-    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: 1 - e.blink, look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
+    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: (1 - e.blink) * (sp.open != null && !e.fear ? sp.open : 1), look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
     if (e.tearful && !calm) svg += `<path d="M${n(c[0] - 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)} Q${n(c[0])},${n(c[1] + 0.46 * sp.eye[1] * k)} ${n(c[0] + 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)}" fill="none" stroke="#dfe9f5" stroke-width="${n(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.9"/>`;   // tearful: wet lower lid
     // brow 0.23 above the eye centre (DESIGN 0.2 touched the eye top, round 4); look up lifts the whole face block (nodY), not the brow
     const by = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : e.tearful ? 0.05 : 0;   // F3 D1: fear lift 0, inner end up 0.05
@@ -206,6 +206,7 @@ export function faceSvg(F, sp, col, e) {
   else if (e.fear) svg += ellipse(mc, 0.045 * k * (1 - 0.25 * as), 0.055 * k, "#5a1f30");
   else if (e.whistle) { const r = (0.07 + 0.03 * clamp(e.talk)) * (1 - 0.45 * as); svg += ellipse(mc, r * k, r * 1.1 * k, "#b0505a", { stroke: INK, sw: Math.max(1.2, 0.02 * k) }) + ellipse(mc, 0.5 * r * k, 0.55 * r * k, "#5a1f30"); }   // lip ring + dark hole
   else if (e.tearful && e.talk <= 0.05) { const w2 = 0.05 * (1 - 0.35 * as) * k; svg += quad([mc[0] - w2, mc[1] + 0.012 * k], [mc[0], mc[1] - 0.03 * k], [mc[0] + w2, mc[1] + 0.012 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k)); }   // small down mouth
+  else if (e.smile && e.talk <= 0.05) { const w2 = mw * 1.1 * k; svg += quad([mc[0] - w2, mc[1] - 0.03 * k], [mc[0], mc[1] + 0.07 * k], [mc[0] + w2, mc[1] - 0.03 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k)); }   // smile: corners up 0.03 over the line, a 0.05 dip
   else if (e.talk > 0.05) { const op = (0.05 + 0.09 * clamp(e.talk)) * k, a = [mc[0] - mw * k, mc[1]], b = [mc[0] + mw * k, mc[1]]; svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(mc[0])},${n(mc[1] - 0.01 * k)} ${n(b[0])},${n(b[1])} Q${n(mc[0])},${n(mc[1] + 2 * op)} ${n(a[0])},${n(a[1])} Z" fill="#5a1f30"/>`; }
   else svg += quad([mc[0] - mw * k, mc[1] - 0.005 * k], [mc[0], mc[1] + 0.025 * k], [mc[0] + mw * k, mc[1] - 0.01 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k));
   return { svg, eyes, mouth: mc, ey, my, nodY, fx };
