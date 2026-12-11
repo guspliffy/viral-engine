@@ -40,14 +40,11 @@ You build exactly one brief (`docs/templates/BRIEF.md` format). CLAUDE.md has th
   (`node storyboards/lookdev/make-grip-tests.mjs --prop <kind> --hold <hold>`): look at the front and the side still
   before you report, and name the sheet under CHECKS. A book gripped at its spine because that was its origin
   (What if EP02) is caught here in a minute.
-- svg2d boards: before any draft render, `node tools/svg2d/armcheck.mjs <board.mjs> --lib <clip lib.mjs>` and the same with
-  `handcheck.mjs` (3 Dec: hands; a rig with its own hands calls `logHand` (limbs.mjs) once per hand) and `contactcheck.mjs`
-  (3 Dec: held props, props on surfaces, planted feet; `logProp` / `logSurface` / `logFoot`, lib/contacts.mjs) (seconds, no render;
-  Contacts are COMPUTED, never placed by eye (Jonny 3 Dec): `gripTarget` puts the wrist so the hand's grip lands on the prop,
-  `heldProp` hangs a held prop from the hand's grip, `restOn` sets a prop's base on a `surface`, `plantFeet` steps the feet
-  from how far the body travelled (end a walk at `stopAt`). They log themselves, so contactcheck sees them.
-  Jonny, 2 Dec 2026: arms are checked before the draft, not by Sol after it). Rig code that draws its own arms calls `logArm`
-  (limbs.mjs) once per arm, or armcheck can't see them. Put every WARN line under CHECKS; don't fix arms by your own choice.
+- svg2d boards: after each item, ONE command checks your own shots with every gate (arms, hands, legs, feet, heads) and
+  prints only what is still to fix: `node tools/svg2d/slicecheck.mjs <board.mjs> --slice <your slice.mjs> --lib <clip lib.mjs>`.
+  Paste its last lines under CHECKS; don't run the single checks one by one, and don't fix a finding by your own choice.
+  Contacts are COMPUTED, never placed by eye: `gripTarget`, `heldProp`, `restOn`, `plantFeet` (lib/contacts.mjs); rig code
+  that draws its own arms, hands or heads calls `logArm` / `logHand` / `logHead` (limbs.mjs), or the gates can't see them.
 - Self-check once (Jonny, 3 Dec 2026): before you report, look at your own strips ONCE against the brief's watch list
   and design-guide Part B, fix what you find in ONE pass, then report. Whatever is still wrong goes in the report's NOTES line
   as OPEN (shot, time, what). Never a second self-check round. Body moves come from the proven moves the spec names;
@@ -78,3 +75,5 @@ LEARNED: <3-6 bullets for the series findings file: names, line numbers, numbers
 ```
 
 If you hand back unfinished, the director continues you with SendMessage, never a fresh builder that redoes your work.
+A fix-pass fixer is always a fresh builder that READs only its items file and the lines it names, never a slice builder
+continued with its full context.

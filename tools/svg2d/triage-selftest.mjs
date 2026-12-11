@@ -47,5 +47,14 @@ ok("a line in a Sol item's shot and time is marked near it, and stays an item", 
 ok("FAIL lines are never dropped", t.items.some((i) => i.level === "FAIL" && i.shot === 38));
 ok("nothing undecided is lost (4 items, 2 decided)", t.items.length === 4 && t.decided.length === 2);
 
+// slicecheck: only the builder's own shots, intended lines left out, head findings triaged by the same warns file
+const { pick, shotsOfSlice } = await import("./slicecheck.mjs");
+const R = (id, kind, owner = "girl#0") => ({ id, kind, owner, t0: 1, t1: 2, text: "x" });
+const limb = { real: [R("S03", "KNEE_BACK")], untriaged: [R("S04", "ARM_POP"), R("S09", "ARM_POP")], intended: [R("S03", "ARM_SHORT")] };
+const P = pick(limb, [R("S04", "NECK_POP"), R("S04", "HEAD_TILT", "silbon#0"), R("S12", "NECK_GAP")], parseWarns("intended S04 HEAD_TILT silbon the bow is the pose itself\n").rules, [3, 4]);
+ok("slicecheck keeps only its shots", P.real.length === 1 && P.untriaged.length === 1 && P.untriaged[0].id === "S04");
+ok("slicecheck leaves intended head lines out", P.head.length === 1 && P.head[0].kind === "NECK_POP" && P.intended === 2);
+ok("slicecheck reads a slice's shots", shotsOfSlice("{ shot: 3, a }, { shot: 4 }, { shot: 3 }").join() === "3,4");
+
 console.log(bad ? `${bad} FAIL` : "all ok");
 process.exit(bad ? 1 : 0);
