@@ -38,3 +38,5 @@
 - jorogumo-mix.mjs; new sounds assets/sfx/ai/jg-{twang,falls,wire,stump,tatami,scream,hyoshigi,taiko,gravel}; mix-r1.wav 93.45 s, min RMS -34.3 dBFS, 16 TWANGs, -15.9 LUFS (target -14: check at final), -1.9 dBTP.
 - OPEN: L01 end 2.93 -> L02 at 3.05 (gap .12 < .15): move L02 +0.03 at the final mix. Jonny must listen to the twang + scream (unheard, picked by onset/ring). loudnorm ends .05 s short (post-pad).
 - LEARNED: soundgen sa3 build ~12 min; foreground wait limit 120 s.
+## X7 axe + thread fix (14, 15 DONE)
+- SLICE NOTES: thread() callers MUST pass o.hh (px per head of the figure; ankleOf().k is the hh to pass) else glint 9 px and no ticks; F-FRAME0 thread 5 px needs k 5. One glint 0.3 hh from pts[0] every 1.2 s, first at 0.15 s. Axe handle tip -71 cm; grips unchanged.
