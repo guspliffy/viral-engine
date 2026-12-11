@@ -61,7 +61,7 @@ function draw32(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 33
 const KNEEL33 = [-300, -20, 0], TAO33 = [-290, 80, 0], DOOR = [-10, 0, 0];
-const T_RISE = 69.05, T_TURN = 70.65, T_RUN = 71.10, T_DOOR = 73.50;
+const T_RISE = 69.05, T_TURN = 70.65, T_RUN = 71.20, T_DOOR = 73.50;   // turnTo dur 0.45 + its 0.1 s head lead = a 0.55 s clip: the run starts when it has ended (71.20, spec 71.10: yawSnap hits at the 71.10 switch)
 const KN_UP = 57.95, KN_UP_END = 59.55;            // Ac.kneel(60): the up phase (1.6 s) is tc 57.95-59.55 (0.45 + 1.6 + 55.9 hold)
 const RUN = Ac.run(14), RUN_TC0 = 0.75;            // out leg only (pose in place, yaw 180: Departure 1); the travel is the clip's own root z (hh), the cadence c makes her reach the door at 73.50
 const runZ = (tc) => play(tc, RUN).pose.root[2];
