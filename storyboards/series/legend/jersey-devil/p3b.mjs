@@ -40,13 +40,13 @@ function motherAt(R, t, expr) {
   surf("floorM", ft.x, ft.y);
   const pose = { ...s.pose, expr };
   // the empty blanket folded on her thighs (sets.blanket onLap): a flat bundle at the knees
-  const bl = JD.blanket("lap", 0, { at: [at.x - 0.0 * k, at.y - 1.1 * k], k: k * 0.9, id: "p3bl" });
+  const bl = JD.blanket("lap", 0, { at: [at.x - 0.9 * k, at.y - 1.5 * k], k: k * 0.55, id: "p3bl" });
   return { svg: drawLayered(mother, pose, at) + bl.svg, pose, at, k, pool: R.poolAt([330, 250, 0], { r: 60 }) };
 }
 
 // ---- the girl: stands at G-MID facing final RIGHT (raw dir -1), the horseshoe up in both hands (holdBoth)
 const GA = actor(girl, { dir: -1 });
-const shoeSpec = (k, f) => { const h = prop("jd-horseshoe").hold(k / HH, { grip: "L" }); return { ...h, grip2: [f * 9 * (k / HH), 0] }; };
+const shoeSpec = (k, f) => { const h = prop("jd-horseshoe").hold(k / HH, { grip: "L" }); return { ...h, grip2: [f * 9, 0] }; };
 function girlAt(R, u, expr) {
   const ft = pxAt(R, G_MID), k = ft.k, s0 = GA.rest(0), at = { x: ft.x + (s0.x ?? 0) * k, y: ft.y, k, yaw: s0.Y, on: "floorG" }, f = GA.dir;
   surf("floorG", ft.x, ft.y);
