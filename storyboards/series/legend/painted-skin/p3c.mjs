@@ -173,7 +173,7 @@ function chenAtStool(cam, v, u, yaw, o = {}) {
 // ================================================================================================ shot 42
 let MAIN42 = null;
 function draw42(t, x) {
-  const th = mood(42), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), cd = L.level("candle3", t);
+  const th = mood(42), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), flk = 1 + 0.10 * Math.sin(t * 13.1) + 0.06 * Math.sin(t * 27.3 + 1), cd = L.level("candle3", t) * (t >= 93.7 ? flk : 1);
   const v = PW.view("s3-dressing-back", { F: lerp(850, 890, ease(u / dur)) }), cam = PW.camera(v);
   const lamp = 0;
   const { q, k, s, at: at0 } = chenAtStool(cam, v, u, 145), at = { ...at0, on: "floorC" };
@@ -181,7 +181,10 @@ function draw42(t, x) {
   const hd = probeHead(chen, base0.pose, at), face = [hd[0], hd[1]];
   // brow point: the head centre, 0.12 hh up, 0.35 hh toward the face side; a stroke 94.85-95.10 0.12 hh along it
   const stroke = seg(t, 94.85, 94.975) * (1 - seg(t, 94.975, 95.10));
-  const brow = toHH(at, face[0] + (0.35 + 0.12 * stroke) * k * -1, face[1] - 0.12 * k, 0);
+  // FIX-PASS S42 (dead hold 93.70-95.80): the hand brings the brush in to the brow (0.2 hh out + 0.2 hh low at 93.70 -> the brow by 94.75), then the stroke, then it eases off
+  // 0.1 hh 95.25-95.85; the candle flickers (live level on the room, the pool and the light on her); Wang breathes, leans a little toward her, nods
+  const arrive = 1 - seg(t, 93.70, 94.75), ext = 0.2 * arrive + 0.1 * seg(t, 95.25, 95.85);
+  const brow = toHH(at, face[0] + (0.35 + 0.12 * stroke + ext) * k * -1, face[1] - 0.12 * k + 0.2 * arrive * k, 0);
   const st = reachTo(Ac, { ...base0, pose: { ...base0.pose, expr: "calm" } }, "R", () => brow, { t, t0: 93.40, ramp: 0.3, pose: "hold", step: false, touch: { id: "chen" } });
   const at2 = { ...at, x: at.x + st.x * k, yaw: st.Y };
   const bsp = PP.holdSpec("brush", k / HH * 0.9, {});
@@ -191,7 +194,7 @@ function draw42(t, x) {
   // Wang sits up on the mattress: floor point 55 - seat height, quilt (set mid) over his legs
   const hw = MATT - seatH(Aw), wq = cam.project([WSEAT[0], WSEAT[1], hw]), wk = HH * wq.s, ws = play(2.0 + u, SIT_W);
   const wat = { x: wq.x, y: wq.y, k: wk, yaw: -60, on: "floorW" };
-  const wpose = { ...ws.pose, expr: { state: "calm", blink: t >= 95.30 && t < 95.42 ? 1 : 0 } };
+  const wpose = { ...ws.pose, pitch: (ws.pose.pitch ?? 0) + 2.5 * seg(t, 93.7, 95.8) + 0.8 * Math.sin(2 * Math.PI * 0.35 * t), head: { ...(ws.pose.head ?? {}), nod: 1.5 * Math.sin(2 * Math.PI * 0.4 * t + 1) }, expr: { state: "calm", blink: t >= 95.30 && t < 95.42 ? 1 : 0 } };
   const wsv = drawLayered(wang, wpose, wat);
   logSurface({ id: "floorW", a: [0, wq.y], b: [1080, wq.y] });
   const mir = mirrorContent(cgl, t, 42);
@@ -228,7 +231,6 @@ function mirrorContent(mg, t, shot, u) {
   const { st } = tipFit(AcM, chenM, { ...hs, pose: { ...hs.pose, expr: "calm" } }, "R", at, kp, [bx, by], { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chenMirror" } }, TILT);
   const a2 = { ...at, x: at.x + st.x * hk, yaw: st.Y };
   const hb = holdProp(chenM, st.pose, a2, "R", { ...PP.holdSpec("brush", kp, { rot0: 180 + TILT }), id: "brushMirror" });
-  if (process.env.DBG && shot === 43) { const q = quietHand(chenM, st.pose, a2, 'R'); console.error('DBG', JSON.stringify({ hb: [hb.x, hb.y, hb.rot], grip: q.grip, wrist: q.wrist, tip: q.tip, kp, target: [bx, by], mtip: [hb.x - BRUSH_TIP * kp * Math.sin(hb.rot * Math.PI / 180), hb.y + BRUSH_TIP * kp * Math.cos(hb.rot * Math.PI / 180)] })); }
   // the paint: a dark brow line grows behind the tip along the brow (97.60 on; 43 only)
   let trail = "";
   if (shot === 43 && t > 97.58) { const e = d, x0 = h[0] + SG * 0.10 * hk; trail = `<path d="M${n(x0)},${n(by + 0.012 * hk)} L${n(h[0] + SG * e * hk)},${n(by + 0.012 * hk)}" stroke="${PK.mix(PK.INK, "#2a1018", 0.5)}" stroke-width="${n(0.04 * hk)}" stroke-linecap="round" opacity=".85"/>`; }
