@@ -96,7 +96,7 @@ THREAT SIGN: her legs under the water line + the taut thread down into the water
 BEFORE NEXT BEAT: his hand closed on her wrist and the axe's plop rings spreading, 0.3 s.
 WHERE: view F-LOW (low over the pool from the rock; the falls + gap behind). Girl: lieSide, sink 0.80 -> 1.00 over u 0-0.30 (legs in to the
   knees, cut at FW.waterLine(v, x0, x1, t): its clipId on her legs), slide continues 0.30 -> 0.45 (toward the falls), wake at u 0.40 (sits up a
-  little, expr "shout" with talk 0: a scream with no line, her free wrist up toward o.grabAt = his L hand's grip point), lids "open" from 0.40.
+  little, expr "scream" (stock: no line, blink 0), her free wrist up toward o.grabAt = his L hand's grip point), lids "open" from 0.40.
   Father: arrives on the cut (Departure 1: `diveGrab` CUT): at FW.ANCHORS.rockEdge + [-45, 0, 0] cm (on the rock, behind her shoulder),
   `Ad.kneel()` played FAST: clip.at(u * 1.5) from u 0 (down by ~u 0.5); his L hand `reachTo(Ad, kneelState, "L", () => her wrist grip (lieSide
   wake returns it), { t, t0: 0.30, ramp: 0.25, step: false, lean: 8 })` -> closed on her wrist from u 0.55 to the cut. k <= 130.
@@ -122,7 +122,7 @@ WHERE: view F-STUMP (stump + rock + falls). Father: kneel state held at the same
   If his R grip on F-STUMP is under 150 px: reframe(F-STUMP, 150 / grip px, his R grip plan point, (560, 1150)) keeping the stump in frame
   (x >= 60); report the scale. Departure 2: "heels skid" = the lean + the jerks (no proven skid).
 THREAD: span taut, pluckAt the 3 twangs (the line visibly vibrates 3 f each), k 4 px; the part his hand holds passes through his grip.
-ACTING: expr "stern" -> "shout" (talk 0) on each jerk for 6 f; the girl's expr "shout" (talk 0), lids open.
+ACTING: his expr "stern" -> "fear" for 6 f on each jerk; the girl's expr "scream" for 0.3 s after each twang, else "fear"; lids open.
 CAMERA: shake 6 px on each twang (3 f). LIGHT: th .90. RINGS: her legs, the line's entry point (each jerk). SOUND: TWANG x3, groan.
 NOT: no hand-set body slide; never both his hands off her. CHECK: R hand on the line every frame (the line passes the grip within 3 px).
 
@@ -156,7 +156,7 @@ WHERE: three framings (timing.json cuts 13.00, 14.45).
   (C) 14.45-15.35 reframe(FW.VIEWS["F-ANKLE"], 0.65, FW.ANCHORS.ankle, (560, 1250)) (k <= 130: a reach): he kneels at her feet (cut again,
       Departure 3); his L hand reachTo her ankle (ankleOf, ramp 0.15); the ankle loops unwind: loops wind 1 -> 0 over uC 0.15-0.65, the free end
       then lies slack on the rock lip (thread "slack", sag 40 px). Her legs: lieSide sink 1 -> 0.6 (he has pulled her up the rock in the cut).
-ACTING: father expr "stern", breath fast. Girl lids open, expr "scared" (if the stock has it; else "calm" with brows up: check ACTIONS/expr list).
+ACTING: father expr "stern", breath fast. Girl lids open, expr "fear" (stock expr states: calm talk fear scream stern lookUp whistle tearful; there is no "shout").
 CAMERA: (A) hold; (B) push 1.0 -> 1.05; (C) hold. LIGHT: th 1.0. RINGS: her legs (A, C), the falls foot.
 SOUND: TWANG 12.45 faint, thread rasp on the bark 13.10-14.10 (thread_creak), L03.
 NOT: no loops through his hand or through the stump (back / front arcs); no hand-set ankle spot.
