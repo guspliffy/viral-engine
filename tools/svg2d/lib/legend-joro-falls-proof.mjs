@@ -1,7 +1,7 @@
 // Jorogumo W1 proof sheets + the printed motion check for legend-joro-falls.mjs (builder W1, 11 Dec 2026).
 //   node tools/svg2d/lib/legend-joro-falls-proof.mjs views [--out <dir>]    -> falls-views.jpg (one tile per view dusk; F-RISE / F-BANK / F-WIDE also dawn) + the VIEW_TABLE
 //   node tools/svg2d/lib/legend-joro-falls-proof.mjs motion [--out <dir>]   -> falls-motion.jpg (F-FRAME0 + F-GAP at t 0 .25 .5 1 2; rings; stumpGone 0 -> 1 in 6 frames) + falls-motion-small.jpg
-//   node tools/svg2d/lib/legend-joro-falls-proof.mjs check                  -> mean pixel difference of the water areas between t 0 and t 0.1 for every view (must be > 0), prints PASS / FAIL
+//   node tools/svg2d/lib/legend-joro-falls-proof.mjs check                  -> mean pixel difference over the projected pool outline between t 0 and t 0.1 for every view (>= 60 % of F-FRAME0), prints PASS / WEAK
 //   node tools/svg2d/lib/legend-joro-falls-proof.mjs one <view> <t> <out.png> [dawn] [stumpGone]   one half-size still
 // out default /mnt/project-files/videos/folklore-legend/jorogumo/sheets. Each tile is its own page (clip ids collide in one page).
 import { createRequire } from "node:module";
@@ -40,16 +40,17 @@ if (cmd === "views") {
   for (const u of [0, 0.15, 0.22, 0.3, 0.5, 0.75, 1]) c2.push({ label: `F-STUMP stumpGone ${u}`, vb: "0 500 1080 1080", body: body("F-STUMP", 1 + u * 2.4, { stumpGone: u, threat: 0.9 }) });
   await sheet(arg("--name2", "falls-motion-rip.jpg"), c2, 4, 300, 300);
 } else if (cmd === "check") {
+  // mean pixel difference between t 0 and t 0.1 over the REAL water pixels (the pool outline projected by FL.poolMask) of every view; the shot 1 score is the reference
   const page = await browser.newPage({ viewport: { width: 270, height: 480 } });
   const grab = async (b) => { await page.setContent(svgDoc(b, 270, 480)); const png = await page.screenshot({ type: "png" }); return page.evaluate(async (b64) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); return Array.from(x.getImageData(0, 0, c.width, c.height).data); }, png.toString("base64")); };
-  let bad = 0;
+  let bad = 0, ref = 0; const res = [];
   for (const v of FL.VIEW_NAMES) {
-    const a = await grab(body(v, 0)), b = await grab(body(v, 0.1)); let sum = 0, cnt = 0;
-    // water areas = pixels that are not nearly the same in sky/trees: here every pixel of the lower 2/3 where the pool lies; count pixels whose colour is teal-ish (g > r) in frame a
-    for (let i = 0; i < a.length; i += 4) { if (a[i + 1] > a[i] && a[i + 2] >= a[i] * 0.8) { cnt++; sum += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; } }
-    const mean = cnt ? sum / cnt : 0; const ok = mean > 0; if (!ok) bad++; console.log(`${v.padEnd(9)} water px ${String(cnt).padStart(6)}  mean diff t0 -> t0.1 = ${mean.toFixed(3)}  ${ok ? "ok" : "STILL"}`);
+    const m = await grab(`<rect width="1080" height="1920" fill="#000"/><path d="${FL.poolMask(v)}" fill="#fff"/>`), a = await grab(body(v, 0)), b = await grab(body(v, 0.1)); let sum = 0, cnt = 0;
+    for (let i = 0; i < a.length; i += 4) if (m[i] > 128) { cnt++; sum += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; }
+    const mean = cnt ? sum / cnt : 0; if (v === "F-FRAME0") ref = mean; res.push([v, cnt, mean]);
   }
-  console.log(bad ? `motion check: ${bad} FAIL` : "motion check: PASS (every view moves)");
+  for (const [v, cnt, mean] of res) { const ok = cnt < 1500 || (mean > 0 && mean >= ref * 0.6); if (!ok) bad++; console.log(`${v.padEnd(9)} pool px ${String(cnt).padStart(6)}  mean diff t0 -> t0.1 = ${mean.toFixed(3)}  (F-FRAME0 ${ref.toFixed(3)})  ${ok ? "ok" : "WEAK"}`); }
+  console.log(bad ? `motion check: ${bad} WEAK (< 60 % of F-FRAME0)` : "motion check: PASS (every view moves at least 60 % of F-FRAME0)");
 } else if (cmd === "one") {
   const [, , , v, t, out, dawn, sg] = process.argv, o = {}; if (dawn && dawn !== "-") o.dawn = +dawn; if (sg) o.stumpGone = +sg;
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } }); await page.setContent(svgDoc(body(v, +t, o), 540, 960)); await page.screenshot({ path: out }); console.log("wrote", out);

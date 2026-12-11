@@ -480,6 +480,9 @@ function waterTexture(t, dawn) {
   s += scatter(70, 3000, 0, inP, (x, y, k, i) => { const len = (90 + 200 * hash(i + 3001)) * clamp(k * 0.8, 0.5, 2), sl = 14 * Math.sin(t * (0.25 + 0.2 * hash(i + 3002)) + i * 1.9); return `<path d="M${n(x - len / 2 + sl)},${n(y)} q${n(len / 4)},${n(-9)} ${n(len / 2)},0 t${n(len / 2)},0" fill="none" stroke="${i % 2 ? M.poolDeep : M.poolPale}" stroke-width="${n(5 + 6 * hash(i + 3003))}" opacity="${n(i % 2 ? 0.3 : 0.16)}" stroke-linecap="round"/>`; });
   s += scatter(150, 3100, 0, inP, (x, y, k, i) => { const len = 12 + 32 * hash(i + 3101), sp = 10 + 22 * hash(i + 3102), ph = fr(t * sp / 60 + hash(i + 3103)), xx = x + (ph - 0.5) * 60, a = Math.max(0, Math.sin(Math.PI * ph)); return `<path d="M${n(xx - len / 2)},${n(y)} q${n(len / 2)},${n(-3.4)} ${n(len)},0" fill="none" stroke="${M.glint}" stroke-width="${n(2 + 1.6 * hash(i + 3104))}" opacity="${n(a * 0.7)}" stroke-linecap="round"/>`; });
   s += scatter(40, 3200, 0, inP, (x, y, k, i) => { const r = (4 + 6 * hash(i + 3201)) * clamp(k, 0.6, 3), ph = fr(t / (2.4 + hash(i + 3202)) + hash(i + 3203)), rr = r * (0.3 + 2.2 * ph); return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(rr * 1.6)}" ry="${n(rr * 0.5)}" fill="none" stroke="${M.glint}" stroke-width="${n(1.2 + 2 * (1 - ph))}" opacity="${n(0.7 * (1 - ph))}"/>`; });
+  // sparkles (each flickers on its own 0.5-1.2 s beat) and sliding strands (dashed wavy lines that run toward the camera): the near-field motion of F-ANKLE / F-BANK / F-LOW
+  s += scatter(260, 3300, 0, inP, (x, y, k, i) => { const kk = clamp(k * 0.6, 1, 4), P = 0.45 + 0.75 * hash(i + 3301), a = Math.max(0, Math.sin(TAU * t / P + hash(i + 3302) * TAU)) ** 2, L = (6 + 16 * hash(i + 3303)) * kk; return a < 0.03 ? "" : `<path d="M${n(x - L / 2)},${n(y)} h${n(L)}" stroke="${M.glint}" stroke-width="${n((2 + 1.6 * hash(i + 3304)) * Math.sqrt(kk))}" stroke-linecap="round" opacity="${n(a * 0.9)}"/>`; });
+  s += scatter(60, 3400, 0, inP, (x, y, k, i) => { const kk = clamp(k * 0.4, 1, 3), len = (90 + 150 * hash(i + 3401)) * kk, v = (40 + 50 * hash(i + 3402)) * kk; return `<path d="M${n(x - len / 2)},${n(y)} q${n(len / 4)},${n(-7)} ${n(len / 2)},0 t${n(len / 2)},0" fill="none" stroke="${i % 3 ? M.poolPale : M.glint}" stroke-width="${n((2.6 + 2 * hash(i + 3403)) * kk)}" stroke-dasharray="${n((26 + 30 * hash(i + 3404)) * kk)} ${n((22 + 20 * hash(i + 3405)) * kk)}" stroke-dashoffset="${n(-t * v)}" stroke-linecap="round" opacity="${n(0.32 + 0.2 * hash(i + 3406))}"/>`; });
   // the falls' reflection: wavering columns of broken light running toward the camera, sliding
   for (let c = 0; c < 9; c++) { const x0 = lerp(PLAN.FALLS.x0 + 20, PLAN.FALLS.x1 - 20, (c + 0.5) / 9), pts = []; for (let j = 0; j <= 16; j++) { const y = -1430 + j * 42, wb = 9 * Math.sin(j * 0.9 + t * 1.8 + c * 2.1) * (0.4 + j / 16); pts.push([x0 + wb + 4 * j * (c - 4) / 4, y, 0]); }
     const sp = scr(pts); if (sp.length > 3) s += `<path d="${D(sp, false)}" fill="none" stroke="${M.fallW}" stroke-width="${n(6 - c % 3)}" opacity="${n(0.2 - 0.04 * (c % 2))}" stroke-dasharray="26 18" stroke-dashoffset="${n(-t * 34 * (1 + (c % 3) * 0.3))}" stroke-linecap="round"/>`; }
@@ -671,6 +674,8 @@ export function falls(view, t = 0, mood) {
   [CAM, V] = keep; return r;
 }
 
+// the pool outline on screen (path d, 1080 x 1920): the water mask of a view, for the motion check
+export function poolMask(view) { const keep = [CAM, V]; CAM = camera(view); V = viewObj(view); const d = poolClip(); [CAM, V] = keep; return d; }
 // ---- contact rings, the water line a body is cut at, the bulge before she rises (screen px)
 export function rings(list, t = 0, sq = 0.34) {
   let s = "";
