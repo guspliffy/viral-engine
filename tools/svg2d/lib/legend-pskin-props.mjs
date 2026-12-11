@@ -193,7 +193,7 @@ export function lampStand(st = {}) {
 
 // ---------------------------------------------------------------- candle in a dish
 export function candle(st = {}) {
-  const lv = st.level ?? 1, t = st.t || 0, hd = st.handle !== false, wax = () => mix(M.paper, M.plaster, 0.5), waxD = () => mix(wax(), INK, 0.35);
+  const lv = st.level ?? 1, t = st.t || 0, hd = st.handle !== false, wax = () => mix(E.candle, E.moon, 0.6), waxD = () => mix(wax(), INK, 0.35);
   let s = "";
   const dishC = () => mix(M.bell, M.comb, 0.4);
   if (hd) s += `<path d="M-4.6,1.4 C-9,0.8 -9.4,6.2 -5,5.8" fill="none" stroke="${INK}" stroke-width="${px(st, 2.6)}" stroke-linecap="round" opacity=".85"/><path d="M-4.6,1.4 C-9,0.8 -9.4,6.2 -5,5.8" fill="none" stroke="${dishC()}" stroke-width="${px(st, 1.3)}" stroke-linecap="round"/>`;
@@ -208,7 +208,7 @@ export function candle(st = {}) {
 // ---------------------------------------------------------------- silk cloth
 export function silk(st = {}) {
   const sway = Math.max(-1, Math.min(1, st.sway || 0)), dr = st.drape == null ? 1 : Math.max(0, Math.min(1, st.drape));
-  const cl = () => mix(M.quilt, M.paper, 0.5), clD = () => mix(M.cloth, INK, 0.4), hem = () => mix(M.charm, M.lacquer, 0.2);
+  const cl = () => mix(M.charm, M.paper, 0.6), clD = () => mix(M.cloth, INK, 0.4), hem = () => mix(M.charm, M.lacquer, 0.2);
   const W2 = 7 + 11 * dr, Ln = 14 + 38 * dr, sx = sway * 6 * dr;
   let s = "";
   const bodyD = `M${-W2 * 0.12},0 L${W2 * 0.12},0 C${n(W2 * 0.55)},${n(Ln * 0.2)} ${n(W2 * 0.7 + sx * 0.4)},${n(Ln * 0.6)} ${n(W2 * 0.5 + sx)},${n(Ln)} Q${n(sx * 0.9)},${n(Ln + 2.6)} ${n(-W2 * 0.5 + sx)},${n(Ln)} C${n(-W2 * 0.7 + sx * 0.4)},${n(Ln * 0.6)} ${n(-W2 * 0.55)},${n(Ln * 0.2)} ${-W2 * 0.12},0Z`;

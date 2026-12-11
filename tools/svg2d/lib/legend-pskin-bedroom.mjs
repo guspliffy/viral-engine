@@ -13,7 +13,7 @@
 //   o.dawn    0..1 grey-rose dawn through the south window + the door (shot 41; calls PK.mood(o.th ?? the caller's, dawn) when given).   o.th  threat for PK.mood (else the caller's mood stays).
 //   o.moon    0..1 the moon outside (default 1; 0 from dawn 1).  o.glow 0..1 the door-glow (default = moon; the paper glows doorGlow from outside and a cold fan falls on the floor when the door is open).
 //   o.whisk   null (default: no whisk) | { torn 0|1, swing -1..1 }: the whisk hangs from the hook outside the door frame (north post, outer face). Its SHADOW lands on the door paper (a few cm inside the north edge,
-//             dx o.whiskDx = 16 cm south of the hook, because the moon's light is a little oblique); the whisk itself shows when the door is open. o.hook false = no hook.
+//             dx o.whiskDx = 22 cm south of the hook, because the moon's light is a little oblique); the whisk itself shows when the door is open. o.hook false = no hook.
 //   o.doorShadow / o.screenShadow   content for the paper, an svg STRING in cm (x = along the plane, + = south on both; y = -height above the floor, so y -150 is 150 cm up; origin = plane centre x on the floor), or a function
 //             (ctx) => svg with ctx = { proj(u, h) -> [x, y] screen px, k (px per cm), scale, clip (a path d of the paper) }. Drawn through the paper clip (door: scale 1.0, screen: scale 1.15), flat
 //             PK.E.shadowPaper (set as fill on the wrapping group: give shapes no fill), multiply, UNDER the lattice (the bars are drawn over it). The door paper spans u -77..77, h 25..188; the screen u -102..102, h 42..168.
@@ -41,7 +41,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const D = (q) => (q.length < 3 ? "" : "M" + q.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z");
 const lnw = (s) => clamp(s * 0.4, 0.8, 3.2);
-const add = (rank, z, svg, tag) => { if (svg) OUT.push({ rank, z, svg, tag }); };
+const add = (rank, z, svg, tag) => { if (svg && !((tag === "curtain" || tag === "post" || tag === "canopy") && z < 70)) OUT.push({ rank, z, svg, tag }); };   // a camera inside the bed (shot 44) sees no curtain in its face
 const mid3 = (P3) => [0, 1, 2].map((i) => P3.reduce((a, p) => a + p[i], 0) / P3.length);
 const vis = (c, nr) => dot(nr, sub(CC, c)) > 0;
 const q4 = (o0, U, V) => [o0, [o0[0] + U[0], o0[1] + U[1], o0[2] + U[2]], [o0[0] + U[0] + V[0], o0[1] + U[1] + V[1], o0[2] + U[2] + V[2]], [o0[0] + V[0], o0[1] + V[1], o0[2] + V[2]]];
@@ -253,12 +253,12 @@ function door(o) {
   const vis0 = parts.map(([y0, y1]) => rq(y0 + st, y1 - st, pb, pt)).join("");
   // the shadow content + whisk shadow, through one clip (the visible paper)
   let shadow = "";
-  const content = [o.doorShadow, o.whisk ? whiskShadowSvg(o.whisk, o.whiskDx ?? 16) : null].filter(Boolean);
+  const content = [o.doorShadow, o.whisk ? whiskShadowSvg(o.whisk, o.whiskDx ?? 22) : null].filter(Boolean);
   if (content.length) {
     const P = (u, h) => { const q = pr([X, u, h]); return [q.x, q.y]; };
     const A = P(0, 0), B = P(1, 0), Cc = P(0, 1), ctx = { proj: P, k: pr([X, 0, 100]).s, scale: 1, clip: vis0 };
     const id = PK.uid("ds");
-    const body = content.map((c) => (typeof c === "function" ? c(ctx) : c === o.doorShadow ? `<g transform="matrix(${n(B[0] - A[0])} ${n(B[1] - A[1])} ${n(-(Cc[0] - A[0]))} ${n(-(Cc[1] - A[1]))} ${n(A[0])} ${n(A[1])})">${c}</g>` : c)).join("");
+    const body = content.map((c) => (typeof c === "function" ? c(ctx) : `<g transform="matrix(${n(B[0] - A[0])} ${n(B[1] - A[1])} ${n(-(Cc[0] - A[0]))} ${n(-(Cc[1] - A[1]))} ${n(A[0])} ${n(A[1])})">${c}</g>`)).join("");
     shadow = `<clipPath id="${id}"><path d="${vis0}"/></clipPath><g clip-path="url(#${id})" style="mix-blend-mode:multiply" fill="${E.shadowPaper}" opacity=".93">${body}</g>`;
   }
   // door-paper fibres + faint patches over the field
@@ -271,7 +271,7 @@ function door(o) {
 // the whisk as a flat silhouette in the door plane (cm, x = along, y = -h): hangs from the hook (y -92, h 175 -> the handle), shifted by dx
 function whiskShadowSvg(w, dx) {
   const hy = S3.HOOK.p[1] + dx, hh = S3.HOOK.p[2];
-  return `<g transform="translate(${n(hy)} ${n(-(hh - 28))})">${PP.silhouette("whisk", { torn: w.torn ? 1 : 0, swing: w.swing || 0, k: 1, x: 0, y: 0 })}</g><g transform="translate(${n(hy)} ${n(-hh)})"><path d="M-1.6,0 q0,-6 1.6,-9 q1.6,3 0,9" fill="none" stroke="${E.shadowPaper}" stroke-width="2.2"/></g>`;
+  return `<g transform="translate(${n(hy)} ${n(-(hh - 17.5))})">${PP.silhouette("whisk", { torn: w.torn ? 1 : 0, swing: w.swing || 0, k: 1, x: 0, y: 0 })}</g>`;
 }
 
 // ---------------------------------------------------------------- the courtyard seen through the open door: sky, moon, the far study wall (window dark), side walls, packed earth, jars, a bare plum
@@ -325,8 +325,8 @@ function hook(o) {
   const T = PLACE.WALL_T, hp = S3.HOOK.p; if (o.hook === false) return;
   const q = pr(hp), k = q.s; if (CAM.depth(hp) < 20) return;
   let s = `<path d="M${n(q.x)},${n(q.y)} q${n(-5 * k)},${n(-3 * k)} ${n(-9 * k)},${n(0)} q${n(2 * k)},${n(4 * k)} ${n(8 * k)},${n(6 * k)}" stroke="${INK}" stroke-width="${n(Math.max(2, 3 * k))}" fill="none" stroke-linecap="round" opacity=".9"/><path d="M${n(q.x)},${n(q.y)} q${n(-5 * k)},${n(-3 * k)} ${n(-9 * k)},${n(0)} q${n(2 * k)},${n(4 * k)} ${n(8 * k)},${n(6 * k)}" stroke="${M.bronze}" stroke-width="${n(Math.max(1, 1.6 * k))}" fill="none" stroke-linecap="round"/>`;
-  if (o.whisk && LS.door > 0.05) s += PP.whisk({ x: q.x, y: q.y + 12 * k, k: k, torn: o.whisk.torn ? 1 : 0, swing: o.whisk.swing || 0 });
-  add(1, CAM.depth(hp) + 10, s, "hook");
+  if (o.whisk && LS.door > 0.05) s += PP.whisk({ x: q.x, y: q.y + 17.5 * k, k: k, torn: o.whisk.torn ? 1 : 0, swing: o.whisk.swing || 0 });
+  add(-0.5, 1e7 - 1, s, "hook");
 }
 
 // ---------------------------------------------------------------- the canopy bed, the screen, the dressing table, the lamp stand, the window, a chest
@@ -342,7 +342,7 @@ function bed() {
   let quilt = box(qx0, x1 - 1, y0 + 2, y1 - 2, 40, 50, M.quilt, { faces: { "0,0,1": mix(M.quilt, M.paper, 0.1) } });
   if (vis([ (qx0 + x1) / 2, 0, 50], [0, 0, 1])) { let l = ""; const sw = pr([-380, 0, 50]).s; for (let i = -4; i <= 4; i++) { l += line3([qx0 + 4, i * 17 - 6, 50.2], [x1 - 6, i * 17 + 66, 50.2], mix(M.quilt, M.paper, 0.45), Math.max(1, sw * 0.5), 0.6) + line3([x1 - 6, i * 17 - 6, 50.2], [qx0 + 4, i * 17 + 66, 50.2], mix(M.quilt, M.paper, 0.45), Math.max(1, sw * 0.5), 0.6); } quilt += l; }
   quilt += line3([qx0 + 2, y0 + 2, 50.3], [qx0 + 2, y1 - 2, 50.3], mix(M.quilt, INK, 0.3), 2, 0.6);
-  const pil = [-1, 1].map((sg) => box(-505, -450, sg * 38 - 24, sg * 38 + 24, 40, 56, mix(M.powder, M.quilt, 0.35)) ).join("");
+  const pil = [-1, 1].map((sg) => box(-505, -450, sg * 38 - 24, sg * 38 + 24, 40, 56, mix(M.quilt, M.powder, 0.3), { faces: { "0,0,1": mix(M.quilt, M.powder, 0.45) } })).join("");
   add(1, boxZ(x0, x1, y0, y1, 30, 40), mat, "bed");
   add(1, boxZ(qx0, x1, y0, y1, 40, 50) - 1, quilt + pil, QF ? "quilt" : "bed");
   // headboard (carved panel) + 4 posts + the canopy frame and valance
@@ -361,9 +361,9 @@ function bed() {
     const p = [at3(ax, c, uPost, h1), at3(ax, c, uPost + sd * wTop, h1), at3(ax, c, uPost + sd * (wTie + 6), tie + 30), at3(ax, c, uPost + sd * wTie, tie), at3(ax, c, uPost + sd * (wBot - 4), tie - 40), at3(ax, c, uPost + sd * wBot, h0), at3(ax, c, uPost, h0)];
     let s = `<path d="${D(poly(p))}" fill="${col}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
     for (let i = 1; i < 5; i++) { const f = i / 5; s += `<path d="${D(poly([at3(ax, c, uPost + sd * wTop * f, h1), at3(ax, c, uPost + sd * (wTie + 6) * f, tie + 30), at3(ax, c, uPost + sd * wTie * f, tie), at3(ax, c, uPost + sd * wBot * f, h0)]).slice(0)).replace(/Z$/, "")}" fill="none" stroke="${mix(col, INK, 0.5)}" stroke-width="1.1" opacity=".5"/>`; }
-    const a = pr(at3(ax, c, uPost + sd * wTie * 0.5, tie)), k = a.s;
-    s += `<path d="M${n(a.x - sd * 0)},${n(a.y)} l${n(sd * 0)},0" /><ellipse cx="${n(a.x)}" cy="${n(a.y)}" rx="${n(Math.max(3, wTie * 0.75 * k))}" ry="${n(Math.max(2, 2 * k))}" fill="${M.bronze}" stroke="${INK}" stroke-width="1.2"/>`;
-    s += `<path d="M${n(a.x)},${n(a.y)} l0,${n(14 * k)}" stroke="${M.bronze}" stroke-width="${n(Math.max(2, 1.5 * k))}"/><ellipse cx="${n(a.x)}" cy="${n(a.y + 17 * k)}" rx="${n(Math.max(2, 2 * k))}" ry="${n(Math.max(3, 4 * k))}" fill="${M.bronze}" stroke="${INK}" stroke-width="1"/>`;
+    const a = pr(at3(ax, c, uPost + sd * wTie * 0.5, tie)), a0 = pr(at3(ax, c, uPost + sd * 1, tie)), a1 = pr(at3(ax, c, uPost + sd * wTie, tie)), k = a.s;
+    s += `<path d="M${n(a0.x)},${n(a0.y)} Q${n(a.x)},${n(a.y + 2 * k)} ${n(a1.x)},${n(a1.y)}" stroke="${INK}" stroke-width="${n(Math.max(3.5, 2.6 * k))}" fill="none" stroke-linecap="round"/><path d="M${n(a0.x)},${n(a0.y)} Q${n(a.x)},${n(a.y + 2 * k)} ${n(a1.x)},${n(a1.y)}" stroke="${M.bronze}" stroke-width="${n(Math.max(2, 1.4 * k))}" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M${n(a.x)},${n(a.y + 1.5 * k)} l0,${n(8 * k)}" stroke="${M.bronze}" stroke-width="${n(Math.max(1.6, 0.9 * k))}"/><path d="M${n(a.x - 1.5 * k)},${n(a.y + 9 * k)} L${n(a.x + 1.5 * k)},${n(a.y + 9 * k)} L${n(a.x + 2 * k)},${n(a.y + 17 * k)} L${n(a.x - 2 * k)},${n(a.y + 17 * k)}Z" fill="${M.bronze}" stroke="${INK}" stroke-width="1"/>`;
     add(1, CAM.depth(at3(ax, c, uPost, 120)) - 5, s, "curtain");
   };
   drape("y", -80, -312, -1, [0, 1, 0]); drape("y", -80, -512, 1, [0, 1, 0]); drape("y", 80, -312, -1, [0, -1, 0]); drape("y", 80, -512, 1, [0, -1, 0]);
@@ -391,9 +391,10 @@ function dresser(o) {
   const dc = S3.DRESSER, [cx, cy] = dc.c, x0 = cx - 75, x1 = cx + 75, y0 = 190, y1 = 240, nr = [0, -1, 0];
   let s = "";
   for (const [x, y] of [[x0 + 2, y0 + 2], [x1 - 7, y0 + 2], [x0 + 2, y1 - 7], [x1 - 7, y1 - 7]]) s += box(x, x + 5, y, y + 5, 0, 66, M.dresser);
-  s += box(x0, x1, y0, y1, 62, 75, M.dresser, { face: { "0,-1,0": (q, P) => {
-    let d = ""; for (let i = 0; i < 3; i++) { const u0 = x0 + 6 + i * 47, u1 = u0 + 41; d += `<path d="${quadPath("y", y0 - 0.3, u0, u1, 64, 73)}" fill="${shade(mix(M.dresser, M.paper, 0.08), [u0 + 20, y0, 68], nr)}" stroke="${INK}" stroke-width="1.1" stroke-opacity=".7"/>`;
-      const p = pr([u0 + 20.5, y0 - 0.6, 68.5]), k = p.s; d += `<ellipse cx="${n(p.x)}" cy="${n(p.y)}" rx="${n(Math.max(2.5, 1.6 * k))}" ry="${n(Math.max(2.5, 1.6 * k))}" fill="${M.bronze}" stroke="${INK}" stroke-width="1"/>`; } return d; } } });
+  s += box(x0 - 3, x1 + 3, y0 - 3, y1, 71, 75, mix(M.dresser, M.bedWood, 0.4));
+  s += box(x0, x1, y0, y1, 58, 71, M.dresser, { face: { "0,-1,0": (q, P) => {
+    let d = ""; for (let i = 0; i < 3; i++) { const u0 = x0 + 6 + i * 47, u1 = u0 + 41; d += `<path d="${quadPath("y", y0 - 0.3, u0, u1, 60, 69)}" fill="${shade(mix(M.dresser, M.paper, 0.08), [u0 + 20, y0, 64], nr)}" stroke="${INK}" stroke-width="1.1" stroke-opacity=".7"/>`;
+      const p = pr([u0 + 20.5, y0 - 0.6, 64.5]), k = p.s; d += `<ellipse cx="${n(p.x)}" cy="${n(p.y)}" rx="${n(Math.max(2.5, 1.6 * k))}" ry="${n(Math.max(2.5, 1.6 * k))}" fill="${M.bronze}" stroke="${INK}" stroke-width="1"/>`; } return d; } } });
   s += box(x0 + 5, x1 - 5, y0 + 4, y1 - 4, 20, 22, M.bedWood);                                         // the lower shelf
   // comb, powder box (lid), mirror stand
   s += box(cx + 40, cx + 50, 205, 209, 75, 76, M.comb);
@@ -404,7 +405,7 @@ function dresser(o) {
   const mc = dc.mirror.c, r = dc.mirror.r;
   const disc = (n0) => Array.from({ length: n0 }, (_, i) => { const a = i / n0 * Math.PI * 2; return [mc[0] + Math.cos(a) * r, mc[1] - 1.2, mc[2] + Math.sin(a) * r]; });
   if (vis(mc, [0, -1, 0])) {
-    let m = `<path d="${D(poly([[mc[0] - r * 0.9, mc[1] + 1, mc[2] - r], [mc[0] + r * 0.9, mc[1] + 1, mc[2] - r], [mc[0] + r * 1.1, mc[1] + 1, mc[2] - r * 0.3], [mc[0], mc[1] + 1, mc[2] - r * 0.1], [mc[0] - r * 1.1, mc[1] + 1, mc[2] - r * 0.3]]))}" fill="${shade(M.bedWood, mc, [0, -1, 0])}" stroke="${INK}" stroke-width="1.4"/>`;
+    let m = [-1, 1].map((sg) => { const A = pr([mc[0] + sg * 2, mc[1] + 1, mc[2] - r - 2]), B = pr([mc[0] + sg * r * 0.95, mc[1] + 1, mc[2] - r * 0.25]); return `<path d="M${n(A.x)},${n(A.y)} Q${n(A.x + sg * (B.x - A.x) * 0.2)},${n(B.y + (A.y - B.y) * 0.4)} ${n(B.x)},${n(B.y)}" stroke="${INK}" stroke-width="${n(Math.max(5, 3.6 * A.s))}" fill="none" stroke-linecap="round"/><path d="M${n(A.x)},${n(A.y)} Q${n(A.x + sg * (B.x - A.x) * 0.2)},${n(B.y + (A.y - B.y) * 0.4)} ${n(B.x)},${n(B.y)}" stroke="${shade(M.bedWood, mc, [0, -1, 0])}" stroke-width="${n(Math.max(3, 2.4 * A.s))}" fill="none" stroke-linecap="round"/>`; }).join("");
     m += mirrorDisc(o.mirror, mc, r);
     add(1, CAM.depth(mc) - 2, m, "mirror");
   }
@@ -419,7 +420,7 @@ function dresser(o) {
 function mirrorDisc(content, mc, r) {
   const ring = poly(Array.from({ length: 40 }, (_, i) => { const a = i / 40 * Math.PI * 2; return [mc[0] + Math.cos(a) * r, mc[1] - 1.2, mc[2] + Math.sin(a) * r]; }));
   if (ring.length < 8) return "";
-  const c = pr([mc[0], mc[1] - 1.2, mc[2]]), k = c.s, bz = shade(M.bronze, mc, [0, -1, 0]), hi = shade(M.bronzeHi, mc, [0, -1, 0]);
+  const c = pr([mc[0], mc[1] - 1.2, mc[2]]), k = c.s, wm = Math.max(LS.candle, LS.lamp) * 0.5, bz = mix(shade(M.bronze, mc, [0, -1, 0]), E.candlePool, wm), hi = mix(shade(M.bronzeHi, mc, [0, -1, 0]), E.candle, wm);
   const inner = poly(Array.from({ length: 40 }, (_, i) => { const a = i / 40 * Math.PI * 2; return [mc[0] + Math.cos(a) * r * 0.86, mc[1] - 1.3, mc[2] + Math.sin(a) * r * 0.86]; }));
   const id = PK.uid("mr"), bb = bboxOf(ring);
   let s = `<path d="${D(ring)}" fill="${mix(bz, INK, 0.25)}" stroke="${INK}" stroke-width="${n(lnw(k))}"/><path d="${D(inner)}" fill="${bz}"/>`;
@@ -438,7 +439,7 @@ export function mirror(view, content, o = {}) {
 
 function lampItem(o) {
   const lp = S3.LAMP.c, q = pr([lp[0], lp[1], 0]), k = q.s;
-  if (CAM.depth([lp[0], lp[1], 40]) < 25) return;
+  if (CAM.depth([lp[0], lp[1], 40]) < 80) return;   // a camera beside the stand (shot 41) is not inside the lamp
   const lv = LS.lamp > 0.02 ? PW.lampLevel(LS.lamp, LS.t) : 0;
   add(1, CAM.depth([lp[0], lp[1], 40]), PP.lampStand({ x: q.x, y: q.y, k, level: o.lampFallen ? 0 : lv, t: LS.t, fallen: o.lampFallen ? 1 : 0 }), "lamp");
 }
@@ -453,6 +454,15 @@ function windowItem() {
   add(0, 7.9e5, s, "window");
 }
 
+function rug() {
+  const x0 = -300, x1 = -170, y0 = -70, y1 = 70, col = mix(M.quilt, M.mat, 0.45), s0 = shade(col, [-235, 0, 1.2], [0, 0, 1]);
+  if (!vis([-235, 0, 1.2], [0, 0, 1])) return;
+  let s = `<path d="${D(poly([[x0, y0, 1.2], [x1, y0, 1.2], [x1, y1, 1.2], [x0, y1, 1.2]]))}" fill="${s0}" stroke="${INK}" stroke-width="1.4" stroke-opacity=".7"/>`;
+  s += `<path d="${D(poly([[x0 + 9, y0 + 9, 1.3], [x1 - 9, y0 + 9, 1.3], [x1 - 9, y1 - 9, 1.3], [x0 + 9, y1 - 9, 1.3]]))}" fill="none" stroke="${mix(s0, M.paper, 0.4)}" stroke-width="2"/>`;
+  s += `<path d="${D(poly([[x0 + 30, y0 + 24, 1.3], [x1 - 30, y0 + 24, 1.3], [x1 - 30, y1 - 24, 1.3], [x0 + 30, y1 - 24, 1.3]]))}" fill="${mix(s0, M.doorFrame, 0.3)}" opacity=".75"/>`;
+  s += `<path d="${D(poly([[x0 + 44, y0 + 34, 1.4], [x1 - 44, y0 + 34, 1.4], [x1 - 44, y1 - 34, 1.4], [x0 + 44, y1 - 34, 1.4]]))}" fill="none" stroke="${mix(s0, M.paper, 0.35)}" stroke-width="1.6"/>`;
+  add(0, 6.5e5, s, "rug");
+}
 function chest() {
   const x0 = -150, x1 = -85, y0 = -232, y1 = -190;
   const s = box(x0, x1, y0, y1, 0, 46, M.dresser, { face: { "0,1,0": (q, P) => nestSquares("y", y1 + 0.3, x0 + 6, x1 - 6, 8, 38, 3, 1, 3, mix(M.dresser, M.paper, 0.3), 0.8) } }) + box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, 46, 50, M.bedWood);
@@ -488,8 +498,8 @@ export function bedroom(view, t = 0, o = {}) {
   const v = typeof view === "string" ? PW.view(view) : view; CAM = PW.camera(v); CC = CAM.C; OUT = []; SPLIT = o.split || 0; QF = !!o.quiltFront;
   const dawn = clamp(o.dawn ?? PK.dawnAmt()), moon = o.moon ?? (1 - dawn);
   LS = { lamp: clamp(o.lamp ?? 0), candle: clamp(o.candle ?? 0), glow: clamp(o.glow ?? moon), dawn, door: clamp(o.door ?? 0), t };
-  AMB = 0.34 + 0.2 * clamp(LS.lamp + LS.candle) + 0.12 * LS.glow + 0.2 * dawn;
-  shell(); windowItem(); pools(); door(o); if (LS.door > 0.02) courtyard(o); hook(o);
+  AMB = 0.4 + 0.2 * clamp(LS.lamp + LS.candle) + 0.12 * LS.glow + 0.2 * dawn;
+  shell(); windowItem(); pools(); rug(); door(o); if (LS.door > 0.02) courtyard(o); hook(o);
   bed(); screenItem(o); dresser(o); lampItem(o); chest();
   OUT.sort((a, b) => a.rank - b.rank || b.z - a.z);
   let back = "", mid = "", front = "";
