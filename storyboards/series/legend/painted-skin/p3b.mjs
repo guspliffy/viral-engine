@@ -54,7 +54,7 @@ const toHH = (at, X, Y, z = 0) => [(X - at.x) / at.k, (at.y - Y) / at.k, z];
 
 // ================================================================================================ shot 36
 // the madman, head target (540, 1150) k 430, seated pose M.at(1.9) held, yaw -15; palm out to the lens
-const PALM_DY = +(process.env.PDY ?? 0.3);
+const PALM_DY = 0.3;
 let AT36 = null;
 function draw36(t, x) {
   const th = mood(36), u = t - x.t0, dur = x.t1 - x.t0;
@@ -95,14 +95,16 @@ function draw37(t, x) {
   const ks = { ...play(2.1 + u, KNEEL_C), Y: 0 };
   const at0 = placed(chen, { ...play(2.1, KNEEL_C), Y: 0 }, a.x, a.y, k, 0);
   const at = { x: at0.x, y: at0.y, k, yaw: 0, on: "floor" };
-  const nod = lerp(0, 4, seg(t, 82.55, 82.70)) * (1 - seg(t, 82.70, 82.85));
-  const expr = t < 81.90 ? { state: "fear", look: 0 } : { state: "shut" };
+  // readable swallow (Sol 13, 11 Dec): chin lifts -4 (82.40-82.55), drops +5 (82.55-82.70, gulp 82.65), back by 82.95; THEN the eyes close (half lid 82.70-82.85) and "shut" + tears from 82.85 (no snap)
+  const nod = t < 82.55 ? lerp(0, -4, seg(t, 82.40, 82.55)) : t < 82.70 ? lerp(-4, 5, seg(t, 82.55, 82.70)) : lerp(5, 0, seg(t, 82.70, 82.95));
+  const lid = seg(t, 82.68, 82.85);
+  const expr = t < 82.85 ? { state: "fear", look: 0, blink: lid } : { state: "shut" };
   const pose = { ...ks.pose, head: { ...(ks.pose.head ?? {}), nod }, expr };
   // the madman at his seat [230, 345] in this view, behind her, his near hand 0.3 hh below / 0.4 hh in front of her mouth
   const q = cam.project([230, 345, 0]), mk = HH * q.s, mst0 = { ...SEATED.at(1.9), Y: -15 };
-  const mat = { x: q.x, y: q.y, k: mk, yaw: -15, on: "floor" };
-  const mouth = [a.x, a.y + 0.28 * k], tgt = toHH(mat, mouth[0], mouth[1] + 0.3 * mk, 0.4);
-  const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "R", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
+  const MX = 780, mat = { x: MX, y: q.y, k: mk, yaw: -15, on: "floor" };   // beside her on screen right (world seat x 752 -> 780: head in frame, his L forearm lies in front of his own body to her chin; he is drawn behind her, the idle arm hides behind her)
+  const HX = 130, HY = 0.55, tgt = toHH(mat, a.x + HX, a.y + HY * k, 0.2);   // just below her chin, right of the jaw: nothing crosses her head
+  const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "L", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
   let man = "", manLit = "";
   man = drawLayered(mad, mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   const wom = drawLayered(chen, pose, at);
