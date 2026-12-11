@@ -38,6 +38,9 @@ const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.roun
 // ------------------------------------------------------------------------------------------------ shot 1
 const WANG_FEET = [-82, 60, 0];   // Departure 3 + the reach: at -40 / -60 the hole-edge target is at his shoulder (picture-plane reachTo folds the arm, elbow flips at 0.9 s); -82 keeps an open bent arm all shot
 const WANG_X = { v: null };
+const DX = +(process.env.P1A_DX ?? -0.45);   // the demon kneels 0.45 hh left of the spec spot (skin fixed): with the hand under the shoulder the reachTo elbow side flipped at 0.4-0.5 s (ARM_POP 218 px); here the hand is 0.5 hh forward of the shoulder line all shot, the elbow stays down-back, and the mouth is within reach
+const TILT = -15, BRUSH_LEN = 0.60;   // brush bristles down (rest pose rot 0), top leaning 15 deg toward the demon; the creature's hand angle is a screen angle (hanging = 90), the stock one hanging = 180, so ang + ROT0 was 90 deg off the forearm: the brush no longer follows the hand angle
+const GRIP_FIX = 0.5 / 0.7;   // the creature draws its hand grip at 0.70 of the hand, the stock hand log (and reachTo's target) at 0.50: hang the brush from the logged point (GRIP_GAP 16 px -> 0)
 // the paper point Wang's hand rests on: 40 px left of the hole outline at the hole's centre height at frame 0, as a plan point on the wall (y 3), fixed in the world
 function paperPoint(x) {
   if (WANG_X.v == null) {
@@ -59,15 +62,15 @@ function draw1(t, x) {
   const skinSvg = skinCloth(girl, "flat", u, { at: { x: fq.x + 1.0 * k - 3.51 * sk, y: sq.y, k: sk }, dir: 1 }), tip = skinLast().tip;
   // ---- the demon: held kneel, brush in her near hand (R), far hand (L) on the table edge
   const hs = play(2.1 + u, A.kneel(60)), base = { pose: { ...hs.pose, head: { ...(hs.pose.head ?? {}), nod: 12 } }, Y: hs.yaw, x: hs.x };
-  const at0 = { x: fq.x, y: fq.y, k };
-  const brushGrip = () => [(tip[0] - at0.x) / k, (at0.y - tip[1]) / k + 0.60, 0.3];
-  const edge = cam.project([0, -95, 40]);
+  const at0 = { x: fq.x + DX * k, y: fq.y, k };
+  const brushGrip = () => [(tip[0] - at0.x) / k - BRUSH_LEN * Math.sin(-TILT * Math.PI / 180), (at0.y - tip[1]) / k + BRUSH_LEN * Math.cos(TILT * Math.PI / 180), 0.3];
+  const edge = cam.project([20, -112, 40]), LX = +(process.env.P1A_LX ?? 1.1);   // far hand: on the table top behind the skin, LX hh right of her feet (an X of the two forearms over her chest read as crossed arms)
   let st1 = reachTo(A, base, "R", brushGrip, { t: u, t0: -0.25, ramp: 0.25, step: false });
-  st1 = reachTo(A, st1, "L", () => [(edge.x - at0.x) / k, (at0.y - edge.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "open", step: false });
-  const at = { x: fq.x + st1.x * k, y: fq.y, k, yaw: st1.Y, on: "floor" };
+  st1 = reachTo(A, st1, "L", () => [LX, (at0.y - edge.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "open", step: false });
+  const at = { x: at0.x + st1.x * k, y: fq.y, k, yaw: st1.Y, on: "floor" };
   const dst = { hunch: 0.8, face: "calm", blink: PS.blinkAt(t), t, lag: [0, 0] };
   // the brush hangs from the hand's own grip (heldProp logs it: contactcheck heldBy demon.R); `log` only on the real draw
-  const brushOf = (log) => ({ R: (h) => { const ang = (h.ang * 180) / Math.PI, r = log ? heldProp({ id: "brush", hand: { grip: [h.grip[0], h.grip[1]], ang }, by: "demon.R", grip: [0, 0], k: h.k / HH, turn: true, rot0: PP.ROT0.brush }) : { x: h.grip[0], y: h.grip[1], rot: ang + PP.ROT0.brush };
+  const brushOf = (log) => ({ R: (h) => { const ang = (h.ang * 180) / Math.PI, gp = [h.wrist[0] + (h.grip[0] - h.wrist[0]) * GRIP_FIX, h.wrist[1] + (h.grip[1] - h.wrist[1]) * GRIP_FIX], r = log ? heldProp({ id: "brush", hand: { grip: gp, ang }, by: "demon.R", grip: [0, 0], k: h.k / HH, turn: false, rot0: TILT }) : { x: gp[0], y: gp[1], rot: TILT };
     return PP.brush({ x: r.x, y: r.y, k: h.k / HH, rot: r.rot }); } });
   logSurface({ id: "floor", a: [0, fq.y], b: [1080, fq.y] });
   const herDraw = (log = false) => PS.draw(her, st1.pose, at, dst, { held: brushOf(log) });
