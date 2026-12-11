@@ -74,7 +74,7 @@ function draw36(t, x) {
   const P2 = [P1[0], P1[1] - 0.2, 0.25];                                           // lowered 0.2 hh
   const P3 = [P1[0], P1[1] - 1.1, 0.8];                                            // chest height, 0.8 hh toward the lens
   const target = (tt) => { const a = seg(tt, 79.60, 79.95), b = seg(tt, 79.95, 80.45); return [lerp(lerp(P1[0], P2[0], a), P3[0], b), lerp(lerp(P1[1], P2[1], a), P3[1], b), lerp(lerp(P1[2], P2[2], a), P3[2], b)]; };
-  const stH = reachTo(Am, base, "L", target, { t, t0: 79.05, ramp: 0.25, pose: "open", step: false, touch: { id: "madman" } });
+  const stH = reachTo(Am, base, "R", target, { t, t0: 79.05, ramp: 0.25, pose: "open", step: false, touch: { id: "madman" } });
   const man = drawLayered(mad, stH.pose, at);
   const lit = bodyLight(mad, stH.pose, at, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
@@ -101,7 +101,7 @@ function draw37(t, x) {
   const q = cam.project([230, 345, 0]), mk = HH * q.s, mst0 = { ...SEATED.at(1.9), Y: -15 };
   const mat = { x: q.x, y: q.y, k: mk, yaw: -15, on: "floor" };
   const mouth = [a.x, a.y + 0.28 * k], tgt = toHH(mat, mouth[0], mouth[1] + 0.3 * mk, 0.4);
-  const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "L", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
+  const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "R", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
   let man = "", manLit = "";
   man = drawLayered(mad, mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   const wom = drawLayered(chen, pose, at);
@@ -140,8 +140,8 @@ const walkAt = (t) => { const T = tcTable(), f = clamp((t - 83.30) * 120, 0, T.l
 // Chen's lateral walk: walkTo(.., { dur: 1.05 }) cannot fit 1.05 s (its lead-in bridge + settle make a 3.4 s clip), so the kit walk (A.walk out leg, yaw -90) is played at a cadence a that
 // brings the root z advance to exactly x0 hh by 85.45 (planted feet by construction, no foot slide); a is reported by chenRate()
 const CWALK = Ac.walk(8), CROOT = (tc) => (play(tc, CWALK).pose.root?.[2] ?? 0);
-const chenRate = (x0) => { let lo = 0.5, hi = 6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (CROOT(0.45 + m * 1.05) - CROOT(0.45) < x0) lo = m; else hi = m; } return (lo + hi) / 2; };
-const chenTc = (t, x0) => (t < 84.40 ? 0 : 0.45 + chenRate(x0) * (t - 84.40));
+const chenRate = (x0) => { let lo = 0.5, hi = 6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (CROOT(0.7 + m * 1.05) - CROOT(0.7) < x0) lo = m; else hi = m; } return (lo + hi) / 2; };
+const chenTc = (t, x0) => (t < 84.40 ? 0.7 : 0.7 + chenRate(x0) * (t - 84.40));
 export { chenRate };
 
 function draw38(t, x) {
