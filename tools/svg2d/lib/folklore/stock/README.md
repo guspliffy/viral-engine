@@ -70,3 +70,4 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
 - child garment `nightshawl`: ankle-length cream nightshirt with a knitted shawl over the shoulders, bare feet (needs a palette whose `shoe` is skin, e.g. cream). Hand of Glory.
 - child palette `cream`: cream nightshirt, rust knitted shawl, brown hair, hazel iris, skin-coloured feet. Hand of Glory.
 - child expr states `fakeSleep` / `slit` / `tremble` / `wide` / `shout` (child.mjs): pretending to sleep, one eye slit open, held breath, eyes wide, shouting. Any child slot set can use them. Hand of Glory.
+- creature (not a slot): El Silbón is ../cast/silbon.mjs (usage header there: moves, gap rig with o.at, face states, finger poses, bone() / sack() painters; proof: cast/silbon-proof.mjs). Silbón, 11 Dec 2026.
