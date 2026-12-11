@@ -40,3 +40,7 @@
 - LEARNED: soundgen sa3 build ~12 min; foreground wait limit 120 s.
 ## X7 axe + thread fix (14, 15 DONE)
 - SLICE NOTES: thread() callers MUST pass o.hh (px per head of the figure; ankleOf().k is the hh to pass) else glint 9 px and no ticks; F-FRAME0 thread 5 px needs k 5. One glint 0.3 hh from pts[0] every 1.2 s, first at 0.15 s. Axe handle tip -71 cm; grips unchanged.
+## X3 woman fix (6, 9 DONE; 10 axe+hand DONE, sandal OPEN)
+- black eyes fill 0.21 x 0.12 hh (eye centres 0.36 apart), level, glint .02. Hair 1.05/1.4/2.4, shoulders 1.6, obi 1.0. Pale hand k 150 over 20 f close, joroHand now 48 f.
+- SLICE NOTES: draw the girl with fg.pose() (it shuts her own eyes); axe on palms: JP.prop("axe", D.palms.mid[0], D.palms.mid[1], D.palms.kcm, {state:"palms", dir:1, rot:D.palms.rot, yaw:D.palms.yaw}) after D.svg; sandal on strap uses D.strap.kcm. Palms proven at yaw 0 / +-35 only.
+- OPEN (leftover, owner legend-joro-props.mjs): sandal on the strap reads mostly cream at 0.8 hh (red must be >= half the area): goes to the board fix pass as a lib item.
