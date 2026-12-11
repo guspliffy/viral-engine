@@ -382,7 +382,7 @@ export function drawDrag(person, s) {
 // ---- futonLie from the feet end (looking up the futon) and from straight above: the body is posed in 3D lying on the mattress (figure y 0 = the mattress top), the
 // camera tilt is at.dz (depth moves a point down the screen: feet nearer = lower). No roll: the head stays upright on screen, the face is the front face.
 function futonLie3D(A, t, o) {
-  const person = A.person, P = A.P, k = o.k ?? 88, dir = o.dir ?? 1, view = o.view, dz = view === "feet" ? 0.5 : 0.95, Y = view === "feet" ? 10 * dir : 0;
+  const person = A.person, P = A.P, k = o.k ?? 88, dir = o.dir ?? 1, view = o.view, dz = view === "feet" ? 0.5 : 0.95, Y = 0;   // front on: a yawed view shears the (flat-drawn) arms away from the quilt edge
   const pillow = o.pillow ?? [540, 800], pillowH = o.pillowH ?? 0.35, rb = P.pelvisBack, th = P.thigh + P.shin, uS = o.sitUp == null ? 0 : ease((t - o.sitUp) / (o.sitDur ?? 14 / 30));
   const hHead = pillowH + 0.5, L = P.head - P.hip, dLie = Math.asin(clamp((hHead - rb) / L, -1, 1)) / D2R;   // the torso rises this many deg over the mattress
   const pitchLie = -90 + dLie, pitchSit = o.sitAng ?? -4;
@@ -407,11 +407,11 @@ function futonLie3D(A, t, o) {
   const h0 = lerp(rb + dq * Math.sin(dLie * D2R) + 0.5, 0.85, uS), hts = [h0, h0, h0, h0, h0], ws = [1.0, 1.0, 1.0, 1.0, 1.0], pts = [];   // parallel to the mat: one height, one width (2.2 x the shoulder width = 2 hh), arms under it
   for (let i = 0; i < zs.length - 1; i++) for (let j = 0; j < 6; j++) {
     const u = j / 6, e = u * u * (3 - 2 * u), z = lerp(zs[i], zs[i + 1], u), h = lerp(hts[i], hts[i + 1], e), w = lerp(ws[i], ws[i + 1], e);
-    for (let a = 0; a <= 12; a++) { const q = (Math.PI * a) / 12; pts.push(pr([w * Math.cos(q), h * Math.sin(q), z])); }
+    for (let a = 0; a <= 12; a++) { const q = (Math.PI * a) / 12; pts.push(pr([w * Math.cos(q), h * Math.pow(Math.sin(q), 0.4), z])); }   // a boxy arch: flat top, rounded shoulders
     pts.push(pr([-w, 0, z]), pr([w, 0, z]));
   }
-  const seams = [0.3, 0.55, 0.8].map((f) => { const i = Math.min(3, Math.floor(f * 4)), z = lerp(zs[i], zs[i + 1], f * 4 - i), h = lerp(hts[i], hts[i + 1], f * 4 - i), w = lerp(ws[i], ws[i + 1], f * 4 - i); return Array.from({ length: 13 }, (_, a) => pr([w * Math.cos((Math.PI * a) / 12), h * Math.sin((Math.PI * a) / 12) + 0.02, z])); });
-  const dots = []; for (let z = z0 + 0.5, r = 0; z < z1 - 0.3; z += 0.5, r++) for (let xx = r % 2 ? -0.75 : -0.5; xx <= 0.8; xx += 0.5) { const cs = Math.sqrt(1 - (xx / ws[0]) ** 2), hh = lerp(hts[0], hts[0], 0) * cs; dots.push([...pr([xx, hh + 0.02, z]).slice(0, 2), 0.09 * k * (0.5 + 0.5 * cs)]); }
+  const seams = [0.3, 0.55, 0.8].map((f) => { const i = Math.min(3, Math.floor(f * 4)), z = lerp(zs[i], zs[i + 1], f * 4 - i), h = lerp(hts[i], hts[i + 1], f * 4 - i), w = lerp(ws[i], ws[i + 1], f * 4 - i); return Array.from({ length: 13 }, (_, a) => pr([w * Math.cos((Math.PI * a) / 12), h * Math.pow(Math.sin((Math.PI * a) / 12), 0.4) + 0.02, z])); });
+  const dots = []; for (let z = z0 + 0.5, r = 0; z < z1 - 0.3; z += 0.5, r++) for (let xx = r % 2 ? -0.75 : -0.5; xx <= 0.8; xx += 0.5) { const cs = Math.sqrt(1 - (xx / ws[0]) ** 2), hh = hts[0] * Math.pow(cs, 0.4); dots.push([...pr([xx, hh + 0.02, z]).slice(0, 2), 0.09 * k * (0.5 + 0.5 * cs)]); }
   const c0 = [-1, 1].map((sg) => pr([sg * ws[0], 0.02, z0])), c1 = [-1, 1].map((sg) => pr([sg * ws[0], 0.02, z0 + 0.25]));
   return { kind: "futonLie", pose: p, at, dir, view, mat: pillow[1], pel: pt("pelvis"), ang: p.pitch, uS, knees: 0, dozeU: 0, quilt: o.quilt ?? "indigo", head: pt("head"), pillow, knee: pt("kneeL"), backX: pt("pelvis")[0],
     wrist: { L: pt("wristL"), R: pt("wristR") }, near: "R", hull: convexHull(pts), seams, dots, cuff: [c0[0], c0[1], c1[1], c1[0]], Y, state: { pose: p } };
