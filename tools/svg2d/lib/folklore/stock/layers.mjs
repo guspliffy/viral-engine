@@ -385,8 +385,8 @@ function hairPin(person, G, c) {
     if (!F.back && F.as < 0.3) return "";
     const bx = -F.s * 0.5, by = 0.2; a = [bx - 0.26, by - 0.1]; b = [bx + 0.24, by + 0.1]; e = b;
   } else {
-    const up = -(F.ry + 0.1), bx = -F.s * 0.16; a = [bx - 0.3 * F.cy, up - 0.02]; b = [bx + 0.3 * F.cy, up + 0.02]; e = b;
-    if (F.as > 0.9) return "";
+    // across the knot (K1 topKnot: centre x = -0.1 s, y = crown - 0.095, 0.30 wide, 0.34 tall): through its middle, 0.12 past each side, tilted up on the bead side
+    const ky = -1.05 * F.ry * 1.05 - 0.095 + 0.02, bx = -0.1 * F.s, hl = Math.max(0.08, 0.3 * Math.abs(F.cy)); a = [bx - hl, ky + 0.05]; b = [bx + hl, ky - 0.03]; e = b;
   }
   const pa = F.p(...a), pb = F.p(...b);
   return line([pa, pb], INK, lw + 2.4) + line([pa, pb], col, lw) + ellipse(pb, 0.034 * k, 0.034 * k, bead, { stroke: INK, sw: Math.max(1, 0.012 * k) });

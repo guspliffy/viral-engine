@@ -22,8 +22,18 @@
 //                     (yellow, brim 1.25 x head), randoseru (red, behind the body in front / 3/4 / profile views), sailorCollar (white, navy stripe),
 //                     candyCheek (o.cheek "left" | "right" (default) | "off"; close-ups only, k >= 120). Japan 1979 schoolgirl.  (Kuchisake girl, key I4 / I6)
 //   granny-kappogi    elder round/bun/lines/dress: moss house dress + cream apron (reads as a kappogi), grey bun + dark comb (ribbon key).  (Kuchisake grandmother)
+//   girl-loops        woman heart/loops/lips/blouse: the demon's girl skin worn: peach jacket, lilac skirt with a cream cloud-scroll band, jade sash with tails,
+//                     white jade hair pin; layers crossCollar, hairPin, splitCorner (pose.split 0..1, the torn mouth corner). (Painted Skin, key I1)
+//   servant-brown     elder round/bun/lines/dress: the old servant skin: brown top, cream apron, grey bun; layers crossCollar, greenWrist (pose.sleeveBack 0..1,
+//                     one or both near arms; pose.sleeveArm "L" | "R"). (Painted Skin, key I8)
+//   scholar-blue      man fine/topknot/clean/robe: Wang, blue ankle robe, dark sash + knot wrap; layer crossCollar. (Painted Skin)
+//   wife-pine         woman oval/bun/lips/blouse: Chen, pine jacket, sand skirt, wood hair pin; layers crossCollar, hairPin. (Painted Skin)
+//   taoist-grey       elder round/topknot/longbeard/robe: reads as a MAN: grey robe, black band, white hair + full beard, gourd on the belt, sword on the back;
+//                     layers crossCollar, hairPin, beltGourd, backSword. Use k = 1.06 x the man's. (Painted Skin, key I10)
+//   beggar-rags       man square/wild/beard/nightshirt (palette linen): the madman: filthy linen nightshirt with 7 hem teeth, 3 patches, rope belt, one sleeve torn to
+//                     the elbow, 3 soot smudges, bare feet; layer rags (person.ragArm "R" | "L"). (Painted Skin)
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
-import { makeStock } from "./stock.mjs";
+import { makeStock, SLOTS } from "./stock.mjs";
 
 // skin sets for a prop or set that must match a preset's skin
 export const SKIN = {
@@ -59,6 +69,27 @@ const DEFS = {
       brass: "#d9a441", collar: "#f4f2ec", collarS: "#d6d0c4", stripe: "#27306b" } }, ["schoolHat", "randoseru", "sailorCollar", "candyCheek"]],
   "granny-kappogi": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "dress", palette: "moss",
     colours: { hair: "#b9b4ae", hairS: "#8f8a86", ribbon: "#3a2f45" } }, []],
+  // ---- Painted Skin (K2, 11 Dec 2026; DESIGN 2-3). TODO: girl-loops falls back to hair bun until woman hair `loops` (K1) is in SLOTS.woman.
+  "girl-loops": () => ["woman", { head: "heart", hair: SLOTS.woman.hair.includes("loops") ? "loops" : "bun", face: "lips", garment: "blouse", palette: "teal",
+    colours: { skin: "#f2d6bf", skinS: "#dcb49c", blush: "#e7a39a", mouth: "#b8334a", iris: "#3a2418", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350", blouse: "#f0bfae", blouseS: "#d9a394",
+      main: "#b9a6d2", mainS: "#8f7cad", skirtBand: "#f4ead8", bandMark: "#8f7cad", sash: "#9cc3a2", sashS: "#76a083", collar: "#f4ead8", collarS: "#d9cbb2", pin: "#eef3ea", pinBead: "#c9d9c4", shoe: "#d9cfd4" } },
+    ["crossCollar", "hairPin", "splitCorner"]],
+  "servant-brown": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "dress", palette: "moss",
+    colours: { top: "#6b4a34", topS: "#523726", apron: "#cfc4ad", apronS: "#b5aa92", hair: "#b9b4ae", hairS: "#8f8a86", ribbon: "#3a2f45", collar: "#cfc4ad", collarS: "#b5aa92", shoe: "#3a2a24" } },
+    ["crossCollar", "greenWrist"]],
+  "scholar-blue": () => ["man", { head: "fine", hair: "topknot", face: "clean", garment: "robe", palette: "teal",
+    colours: { skin: "#efcaa8", skinS: "#d9ad8a", hair: "#15111c", hairS: "#0d0a14", top: "#3f5f94", topS: "#2c4570", sash: "#22304f", sashS: "#18223a", wrap: "#22304f", shoe: "#1e1a22", shoeS: "#14121a",
+      collar: "#d9d2c0", collarS: "#b8b09c" } }, ["crossCollar"]],
+  "wife-pine": () => ["woman", { head: "oval", hair: "bun", face: "lips", garment: "blouse", palette: "teal",
+    colours: { skin: "#efcaa8", skinS: "#d9ad8a", hair: "#15111c", hairS: "#0d0a14", mouth: "#a8503f", blouse: "#24564a", blouseS: "#18402f", main: "#c9b08a", mainS: "#a48d68", sash: "#7a4a32", sashS: "#5a3422",
+      collar: "#e2d6b8", collarS: "#bfb394", pin: "#8a5a34", pinBead: "#c9a24a", shoe: "#3a2a2a" } }, ["crossCollar", "hairPin"]],
+  "taoist-grey": () => ["elder", { head: "round", hair: "topknot", face: "longbeard", garment: "robe", palette: "indigo",
+    colours: { skin: "#e6bd98", skinS: "#c99c78", top: "#8f9198", topS: "#6c6e78", shawl: "#8f9198", shawlS: "#6c6e78", lining: "#1e1a22", ribbon: "#1e1a22", wrap: "#1e1a22", hair: "#eeeae0", hairS: "#c9c1b3", brow: "#eeeae0",
+      collar: "#1e1a22", collarS: "#14121a", pin: "#4a3426", pinBead: "#c9a24a", shoe: "#2a2228", gourd: "#c98a3a", gourdS: "#9c6628", cord: "#b5432e", sheath: "#2a2228", hilt: "#7a3a2a" } },
+    ["crossCollar", "hairPin", "beltGourd", "backSword"]],
+  "beggar-rags": () => ["man", { head: "square", hair: "wild", face: "beard", garment: "nightshirt", palette: "linen",
+    colours: { ...bare({ skin: "#c99872", skinS: "#a97a58" }), hair: "#2a2228", hairS: "#1a1418", top: "#8a7a5c", topS: "#665a42", patch: "#5c6a6e", smudge: "#7a5c44", rope: "#a08a5c", ropeS: "#7c6a44", button: "#665a42" } },
+    ["rags"]],
 };
 export const PRESETS = Object.keys(DEFS);
 
