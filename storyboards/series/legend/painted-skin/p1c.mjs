@@ -112,7 +112,7 @@ function draw7(t, x) {
 // DEPARTURE: walkTo ignores dur 0.75 (its lead-in turn 0.75 s + the walk + a 0.98 s settle = 3.48 s whatever o.dur says; walkTo clips never run shorter than ~2.2 s). To have Wang at his place by 17.00 (his grip starts then):
 // the clip starts at 0.75 (the turn-in skipped: yaw 90 from frame 0) and runs at 2.5x until its end (u = 1.09 s), then the stand clip at 1x. His 4 steps are the spec's quick stumble.
 const WALK_S = 1.4, W8X = 360, W8START = -1.6;   // FIX PASS (ARM_POP / LEG_POP 16.32-16.57): the walk covers 1.6 hh (was 3.0) at 1.4x (was 1.6x): ~2.2 hh/s instead of 3.8
-const WALK_C0 = 1.0;   // the clip's out leg (root z 0 -> D) runs clip-time 1.05-2.2: the turn-in before it is skipped
+const WALK_C0 = 1.25;   // the clip's out leg (root z 0 -> D) runs clip-time 1.05-2.2: the turn-in before it is skipped
 const wTime = (u, dur) => { const uEnd = (dur - WALK_C0) / WALK_S; return u < uEnd ? WALK_C0 + WALK_S * u : dur + (u - uEnd); };
 function draw8(t, x) {
   const th = mood(8), u = t - x.t0, dur = x.t1 - x.t0;
