@@ -1,8 +1,8 @@
 // Sound mix for Huapi, The Painted Skin: voices + score + sfx -> out/legend-painted-skin/mix.wav (1x, END 102.95 s). Pattern = kuchi-mix.mjs.
 //   node storyboards/series/legend/painted-skin/pskin-mix.mjs [out/legend-painted-skin/mix.wav]
 // Times come from timing.json (shots, lines, cues, cues.music). Voices 1.0 at their `at`, no trims; L10 (the demon outside the paper
-// door) through a lowpass, sweet half lighter, rough half darker; L14 a roar, plain (no limiter: the master is a 2-pass LINEAR loudnorm,
-// I=-14 TP=-1.5, so nothing pumps); narrator L01-L05 close and dry. Score 0.45 under speech, 0.7 in gaps (M() ducks to 0.64 x gap).
+// door) through a lowpass, sweet half lighter, rough half darker; L14 a roar, plain (no limiter: the master is the same single loudnorm as Kuchisake,
+// I=-14 TP=-1.5 (-1.6 asked), voices alone peak at PLR 13); narrator L01-L05 close and dry. Score 0.45 under speech, 0.7 in gaps (M() ducks to 0.64 x gap).
 // Library has no erhu / guzheng / pipa: the solo cellos stand in for the erhu, the koto for the guzheng, tk-tik + put-down for the
 // woodblock, the frame-drum pulse + a low heart thump for the big drum. Music runs 0.00 -> END; a quiet night-air bed (palindrome loop,
 // no seam) carries the music-out windows so no 0.5 s window falls under -50 dBFS (and none under -45 elsewhere).
@@ -50,9 +50,9 @@ const one = (id, t, g = 0.8, len = 3, k = 0, extra = "", fo = 0.3) => { add(find
 const ons = {};
 const onset = (p) => (ons[p] ??= (() => { const x = pcm(p); let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < x.length; i++) if (Math.abs(x[i]) > 0.1 * pk) return Math.max(0, i / SR - 0.012); return 0; })());
 const h = (id, t, g = 0.8, len = 1, k = 0, extra = "", fo = 0.2) => { const p = find(id, k); if (!p) return; const o = onset(p); add(p, t, g, `atrim=${o.toFixed(3)}:${(o + len).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=out:st=${Math.max(0, len - fo).toFixed(2)}:d=${fo},${extra}`); };
-const BIG = (t, g = 1) => { h("hero-hit", t, 0.5 * g, 1.6, 0, "lowpass=f=700,", 0.9); h("heartbeat", t, 2.2 * g, 0.7, 0, "lowpass=f=220,", 0.2); };   // big low drum
+const BIG = (t, g = 1) => { h("hero-hit", t, 0.3 * g, 1.6, 0, "lowpass=f=700,", 0.9); h("heartbeat", t, 1.3 * g, 0.7, 0, "lowpass=f=220,", 0.2); };   // big low drum
 // ---- SWISH: the brush on paper. Each one a soft pass, ~0.45 s; takes alternate. [take, offset s, gain]
-const SW = [[2, 0.30, 1.5], [0, 0.80, 1.2]];
+const SW = [[2, 0.30, 2.4], [0, 0.80, 1.9]];
 let nSw = 0;
 const swish = (t) => { const [k, off, g0] = SW[nSw++ % SW.length], soft = Math.abs(t - 41.6) < 0.01, last = t > DUR - 0.2, L = 0.45;
   add(find("dr-brush-scrape", k), t, soft ? g0 * 0.55 : g0, `atrim=${off}:${off + L},asetpts=PTS-STARTPTS,highpass=f=500,afade=t=in:d=${last ? 0.015 : 0.08},afade=t=out:st=${(L - 0.2).toFixed(2)}:d=0.2,`); };
@@ -94,14 +94,14 @@ const R = {
   silk_roll: (t) => h("bb-cloth", t, 0.7, 1.4, 0, "", 0.4),
   low_string: (t) => one("wl-note", t, 0.6, 4.0, 0, "", 1.5),
   madman_song: (t) => one("whistle-note", t, 0.35, 3.0, 0, "lowpass=f=2500,", 1.0),                    // NEW: nearest = one soft wooden flute note
-  thwack: (t) => { h("hit-wood", t, 0.9, 0.5, 0, "", 0.1); h("thud-soft", t, 0.6, 0.4, 0, "", 0.1); },
+  thwack: (t) => { h("hit-wood", t, 0.6, 0.5, 0, "", 0.1); h("thud-soft", t, 0.4, 0.4, 0, "", 0.1); },
   crowd_laugh: (t) => one("men-laugh", t, 0.55, 2.5, 0, "lowpass=f=4000,afade=t=in:d=0.1,", 0.8),
   hawk: (t) => h("wet-cough", t, 0.7, 0.6, 0, "lowpass=f=2200,", 0.1),
   spit: (t) => { h("drip", t, 0.9, 0.5, 0, "", 0.1); h("blep", t - 0.05, 0.4, 0.3, 0, "", 0.05); },
   gulp: (t) => { h("drip", t, 0.9, 0.5, 1, "lowpass=f=1200,", 0.1); h("blep", t + 0.05, 0.5, 0.3, 0, "lowpass=f=1500,", 0.1); },
   madman_laugh: (t) => one("cg-cackle", t, 0.9, 2.4, 0, "", 0.9),                                       // NEW: nearest = the old man's cackle
   retch: (t) => { h("wet-cough", t, 0.7, 0.5, 1, "", 0.1); one("surface-gasp", t, 0.5, 1.2, 0, "lowpass=f=1500,", 0.4); },   // NEW: nearest = a wet cough + a darkened gasp
-  thump: (t) => { h("cushion-poof", t, 1.0, 0.5, 0, "", 0.1); h("sack-thump", t, 0.6, 0.7, 0, "lowpass=f=400,", 0.2); },
+  thump: (t) => { h("cushion-poof", t, 0.6, 0.5, 0, "", 0.1); h("sack-thump", t, 0.4, 0.7, 0, "lowpass=f=400,", 0.2); },
   heartbeat: (t) => { const i = nx("hb"); h("heartbeat", t, 0.7 + 0.07 * i, 0.8, i, "", 0.2); },
   sob_laugh_woman: (t) => { h("bs-sob", t, 0.7, 0.9, 0, "", 0.2); one("hr-sob", t + 0.25, 0.3, 0.55, 0, "", 0.3); },   // NEW: nearest = a short sob + a soft sob
 };
@@ -116,16 +116,16 @@ for (const [id, ts] of Object.entries(C)) {
 // ---- bed: soft night air, forward + reversed (no loop seam), all the way: carries the music-out windows
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", find("fog-air"), "-filter_complex", `[0:a]asplit[a][b];[b]areverse[r];[a][r]concat=n=2:v=0:a=1,aloop=loop=-1:size=2e9,atrim=0:${DUR + 1},lowpass=f=2200`, "-ar", "44100", "-ac", "1", `${OUT}/bed.wav`], { maxBuffer: 1 << 28 });
 add(`${OUT}/bed.wav`, 0, BED_GAIN());
-function BED_GAIN() { return 0.5; }
+function BED_GAIN() { return 0.025; }   // fog-air is -14 dBFS RMS raw: x0.025 puts it near -47 dBFS in the mix
 // ---- score (cues.music; shot times from timing.json). Music out: 41.20-43.60, 82.60-85.45, 93.30-93.70, 102.15-END
 M("cl-cello", 0, 8.6, 0.6, 0.05, 0.6, 0);                                                    // 0.00 low erhu (solo cello) + strings
 M("hs-low-strings", 0, 9.9, 0.55, 0.05, 0.3, 0);                                             //   ... low strings under
 M("cl-pulse", 9.75, 16.5, 0.85, 0.05, 0.2, 0); M("st-build-pulse", 9.75, 16.5, 0.55, 0.05, 0.2, 0);   // 9.75 big drum pulse (to 16.30)
-M("dr-strings", 16.3, 29.4, 0.55, 0.3, 0.2, 0);                                              // 16.30 tense strings low
+M("dr-strings", 16.3, 34.9, 0.55, 0.3, 0.3, 0);                                              // 16.30 tense strings low
 M("cl-ticks", 29.05, 34.0, 0.5, 0.1, 0.1, 0);                                                // 29.05 woodblock clock, strings hold
 h("cl-hard", 33.1, 0.4, 2.0, 0, "", 0.9);                                                    // 33.10 hiss hit
 M("yo-lamp", 34.65, 36.6, 0.75, 0.2, 0.5, 0);                                                // 34.65 warm erhu: relief (1.6 s)
-M("st-dread-low", 36.3, 41.2, 0.6, 0.8, 0.12, 0);                                            // 36.30 strings darken  (41.20 music out)
+M("dr-strings", 36.3, 41.2, 0.6, 0.8, 0.12, 1); M("st-dread-low", 36.3, 41.2, 0.7, 0.8, 0.12, 0);                                            // 36.30 strings darken  (41.20 music out)
 M("hs-low-strings", 43.6, 47.9, 0.45, 0.6, 0.15, 1);                                         // 43.60 back in under the heartbeat
 M("cl-pulse", 47.6, 56.6, 0.8, 0.1, 0.2, 0);                                                 // 47.60 pulse returns
 M("cl-high", 56.4, 58.1, 0.5, 0.1, 0.08, 1);                                                 // 56.65 one string
@@ -140,14 +140,11 @@ M("cl-rise", 88.25, 91.2, 0.6, 1.0, 0.3, 0);                                    
 h("cl-relief", 90.95, 0.8, 2.35, 0, "", 0.7);                                                // 90.95 first warm chord (93.30 out)
 M("hs-low-strings", 93.7, 102.15, 0.3, 0.8, 0.1, 0);                                         // 93.70 back in, low
 M("cl-high", 95.9, 102.15, 0.5, 0.3, 0.1, 0);                                                // 95.90 one high string held; 100.05 under the voice
-// ---- mix: float premaster, then 2-pass linear loudnorm (no pumping)
+// ---- mix: float premaster, then loudnorm as Kuchisake
 const k = ins.length / 2, PRE = `${OUT}/mix-pre.wav`;
 execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-filter_complex", f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out]`, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", PRE], { maxBuffer: 1 << 28 });
-const LN = "I=-14:TP=-1.5:LRA=11";
-const p1 = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", PRE, "-af", `loudnorm=${LN}:print_format=json`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
-const J = JSON.parse(p1.slice(p1.lastIndexOf("{"), p1.lastIndexOf("}") + 1));
-execFileSync("ffmpeg", ["-v", "error", "-y", "-i", PRE, "-af", `loudnorm=${LN}:measured_I=${J.input_i}:measured_TP=${J.input_tp}:measured_LRA=${J.input_lra}:measured_thresh=${J.input_thresh}:offset=${J.target_offset}:linear=true,aresample=44100,atrim=0:${DUR.toFixed(2)}`, "-ar", "44100", "-ac", "1", mixPath], { maxBuffer: 1 << 28 });
-console.log("mix", mixPath, `${dur(mixPath).toFixed(2)} s`, "inputs", k, missing.length ? "MISSING: " + missing.join(",") : "all sounds present", `(premaster I ${J.input_i} LUFS, TP ${J.input_tp})`);
+execFileSync("ffmpeg", ["-v", "error", "-y", "-i", PRE, "-af", `apad=pad_dur=1,loudnorm=I=-14:TP=-1.6:LRA=11,aresample=44100,atrim=end_sample=${Math.round(DUR * 44100)}`, "-ar", "44100", "-ac", "1", mixPath], { maxBuffer: 1 << 28 });   // as Kuchisake (TP 0.1 under the limit: ebur128 oversamples differently)
+console.log("mix", mixPath, `${dur(mixPath).toFixed(2)} s`, "inputs", k, missing.length ? "MISSING: " + missing.join(",") : "all sounds present");
 // ---- tables
 console.log("\nCUES (id, times, files)"); for (const r of cueRows) console.log(" ", r.join(" | "));
 console.log("\nLINES (id, speaker, at, wav end)"); for (const id of ORDER) { const l = LINE[id]; console.log(" ", id, l.spk, l.at.toFixed(2), l.end.toFixed(2), id === "L10" ? "paper (lowpass 4200 -> 2400)" : ""); }
