@@ -37,3 +37,8 @@
 ## p2b DONE (sheet sheets/p2b.jpg)
 - FIX PASS: NECK_POP 24 gran 54.90-55.07 (76.6 px/f12) -> sitDur 14 -> 18 f; 23A axe ~1800 px off right after the pan (H-FATHER pillow at x -309) -> restage: put the axe by his pillow in plan (director); 24 grandma can't turn (futonLie no head.yaw), face (500,1250) -> accept; 25 thread tip curl weak -> judge on sheet.
 - p1d 15B after answers (8947ce5): he kneels at the lip (+30 cm), d 0, reach gap 0, hand-over < 4 px; his body hides her face from 30.1 = ACCEPTED (spec wanted her face off frame; palms + sleeves carry the threat).
+
+## p3b DONE (sheet sheets/p3b.jpg)
+- director: 34A drop lands on the floor by her foot (not the wrist) = ACCEPTED; pans (cx/cy) accepted (spec calc assumed feet at h 70, tatami h 35).
+- LIB-ROOT embrace again (S34-36: girl.L CROSS arm under chin, HEAD_TILT dad/girl, FACE_CROSS dad.R upper arm -> girl). NECK_POP gran 84.50 at a cut (cut artefact: write intended).
+- check on sheet: 35 his head 213 px left of her face (spec right); 36B hand at her cheek (bead at face height).
