@@ -9,7 +9,17 @@
 //     else x, y.  Common st keys: id (unique id stem when a kind is drawn twice in one frame), rot, flip, halo false (no flame halo).
 //   SP.gripPoint(kind, st, which) -> { p: [x, y] local cm, pose: "hold" | "pinch" | "grip" } for hands: gripTarget({ grip: screenPoint, pose }) -> wrist.  SP.GRIPS = the table (static ones).
 //   SP.KINDS = ["aji","nail","plate","candle","bar","bone","tinaja","totuma","saint","hat","cuatro","tapara","taburete"]
-//   SP.boneRow(n, view, o) -> svg of the row (below).  SP.rowSlot(i) -> { kind, len, p3 [x, y, h], ang (deg, |ang| <= 8), line 0 } where bone i (0-based) lies;  SP.ROW_N 206, SP.ROW_CLOSE 30, SP.ROW_TILT 8, SP.rowCounts() -> kinds tally, SP.BONE_LEN (cm per kind), SP.at(view, P3) -> { x, y, k }.
+//   SP.boneRow(n, view, o) -> svg of bones 1..n, each at boneAt (below).  SP.rowSlot(i) = boneAt(i + 1) (0-based, kept for old readers) -> { kind, len, p3 [x, y, h], ang (deg, |ang| <= 8), line 0, rank, n };
+//     SP.ROW_N 206, SP.ROW_CLOSE 30, SP.ROW_TILT 8, SP.RANK2, SP.RANK3, SP.rowCounts() -> kinds tally, SP.BONE_LEN (cm per kind), SP.at(view, P3) -> { x, y, k }.
+//   R2 (11 Dec 2026, FIX-PASS Wave A2) - THE ONE SLOT RULE + ONE plate + ONE sack, use these in every shot:
+//   SP.boneAt(n) -> { n, rank, kind, len, p3, ang, mirror } for counts 1..206: rank 1 = 1-100 on PLAN.ROW (y -392) from eastX 64 west (4 cm; from the 31st an even 1.32 cm step, the same x as before);
+//     rank 2 = 101-198 on y -380 from x 62 west by the same rule (staggered 2 cm against rank 1); rank 3 = 199-204 at x 62, 58 .. 42 on y -392 (midway between rank 1's bones 1-6, his reach);
+//     205 at (106, -392); 206 = PLAN.LASTBONE (96, -396) beside the plate.
+//   SP.boneDrop(n, u, o) -> { p3, ang, tip (deg), h, phase "fall" | "bounce" | "settle" | "rest", ends [P+, P-] } bone n falling from o.from ([x, y, h], default its slot + 36 cm) into its slot,
+//     u 0..1 over 10-12 f: fall to TOUCHDOWN at u .55 (SP.DROP_TOUCH; the low end on the earth), one small bounce (<= 4 cm) to .78, settles FLAT by u 1 (never on a tip).
+//   SP.boneDropSvg(n, u, view, o) -> svg of it (+ shadow, + dust 6 f after touchdown); o.fromScreen { x, y } = his fingertip on screen at u 0 (the offset eases out by touchdown), o.frames 11.
+//   SP.plate(view, st) -> svg: THE plate (ellipse from the view geometry, moonlit on the floor: no blue outlined disc; st.at plan point (default PLAN.PLATE), st.x / st.y screen override,
+//     st.state "floor" | "table" | "held", st.moon 0..1 (floor 1, table 0)).   SP.sack(view, st) -> { back, front, svg, lip, top, inFrame }: THE sack (cast S.sack) at PLAN.SACK on the earth.
 //   SP.bone(kind, x, y, rot, k, o) -> svg of ONE bone: THE bone painter of the film (mood-graded: LK.mood(th) first), the signature cast/silbon.mjs takes as o.bone(kind, x, y, rot, k).  Centre (x, y) px, rot 0 = lies along +x, 90 = upright; kind long|mid|short|rib|knuckle; o = { mirror, curve (rib bow 0..1), len cm, shadow 0..1 }.
 //   SP.wallMatrix(view, P3, uDir) / SP.floorMatrix(view, P3, rotDeg) -> { tf, k } : lay a flat prop on a wall / the floor in any view of legend-silbon-world.mjs.  SP.LAST = flame / plate points of the last call.
 //   SP.candleFromLight(L) -> st for prop("candle", ...) from SW.lightTimeline(shot, t) (lit, flame, bend, smoke).   SP.dropAngle(u, bounce) -> the bar's angle (deg) at u 0..1.
@@ -35,7 +45,7 @@
 //   hat      FELT LLANERO HAT hung on its nail (brim 38 cm, crown 11).  Origin = the nail.   cuatro: 4-STRING GUITAR 82 cm hung by the neck.  Origin = the nail at the headstock top.  Both flat (wallMatrix).
 //   tapara   DRIED GOURD Ø15 (bottle shape, 19 cm) on a cord; st.n 1..3 gourds in a row, 22 cm apart (rafter).  Origin = the hang point (the rafter), first gourd.
 //   taburete COWHIDE STOOL 30 x 28 cm (seat 28 cm high).  Origin = floor centre.
-// THE BONE ROW (FABLE-CHECK 6): boneRow(n, view, o): n = bones laid so far, 0..206.  ONE rank on the line y of SW.PLAN.ROW, read at run time (y | lines mean, spacing 4, eastX | x[1], h; nothing copied): bone i stands at x = eastX - 4 i
+// THE BONE ROW (FABLE-CHECK 6; R2: three ranks, see boneAt above, the fold is per rank): boneRow(n, view, o): n = bones laid so far, 0..206.  Rank 1 on the line y of SW.PLAN.ROW, read at run time (y | lines mean, spacing 4, eastX | x[1], h; nothing copied): bone i stands at x = eastX - 4 i
 //   (growing WEST), long axis along y = at right angles to the back wall, tilt <= 8 deg (a slow lean + jitter, neighbours differ < 3 deg), none overlapping; bones 0..29 are the close-view window (<= 30 in a frame); from 30 on the row runs on west
 //   out of frame at an even, tighter step to the west wall (PLAN.HOUSE.x0 + 14), bone 205 (the 206th) lies at PLAN.LASTBONE.  Seeded kinds (22 long, 16 mid, 12 short, 24 rib pairs bowing apart, 4 clumps of 27 knuckles).
 //   Far views (H-WIDE: bone pitch < 3.4 px): the tail (or all) folds into ONE pale striped band wall to wall (its length counts n); the newest bone always draws as a bone.  Bones off frame are culled.
@@ -445,8 +455,9 @@ export function prop(kind, x, y, k, st = {}, t = 0) {
 // ================================================================ THE BONE ROW (206, ONE rank; FABLE-CHECK 6)
 export const ROW_N = 206, ROW_CLOSE = 30, ROW_TILT = 8;
 // R2 (11 Dec 2026, FIX-PASS): rank 2 (101-198) and rank 3 (199-204, 205) of the one slot rule.  RANK2.x0 62 (not 60): staggered 2 cm against rank 1 (64, 60, 56 ...) so a rank-2 bone never
-// lies on the same line as the rank-1 bone 12 cm behind it (they read as one long bone).  RANK3.y -404: 12 cm north of rank 1 (on y -392 the six bones lay between rank 1's 1-6).
-export const RANK2 = { y: -380, x0: 62 }, RANK3 = { y: -404, x0: 66, x1: 42, b205: [106, -392] };
+// lies on the same line as the rank-1 bone 12 cm behind it (they read as one long bone).  RANK3 = p3a's virtual slots: on rank 1's line, 62 .. 42 (4 cm), each midway between two rank-1
+// bones (64 / 60 ...), all within his reach; any y north of -392 puts them inside the sack's footprint (sack r ~22 cm round (35, -415)), south of -376 is out of his reach.
+export const RANK2 = { y: -380, x0: 62 }, RANK3 = { y: -392, x0: 62, x1: 42, b205: [106, -392] };
 let SLOTS = null;
 // the row's geometry is READ from SW.PLAN.ROW at run time: y = R.y | R.line | the mean of R.lines; pitch = R.pitch | R.spacing (4); x = [west, east]; h.
 function rowGeo() {
@@ -471,7 +482,7 @@ function slots() {
   }
   // R2 (11 Dec): THE ONE SLOT RULE, see boneAt.  Rank 1 = bones 1-100 (index 0..99): x1 - pitch i (the row grows WEST from the east end); from index ROW_CLOSE on it runs on at the old even,
   // tighter step (out of frame in a close view; a pale band in H-WIDE) - the same x as before for 1-100.  Rank 2 = 101-198 on y RANK2.y, from x RANK2.x0 west by the same rule.
-  // Rank 3 = 199-204 on y RANK3.y, x RANK3.x0 .. x1 (within his reach); 205 at RANK3.b205; 206 = PLAN.LASTBONE beside the plate.
+  // Rank 3 = 199-204 on y RANK3.y, x RANK3.x0 .. x1 (within his reach, between rank 1's bones 1-6); 205 at RANK3.b205; 206 = PLAN.LASTBONE beside the plate.
   const xc = G.x1 - G.pitch * ROW_CLOSE, xw = Math.min(G.wall, xc - G.pitch), tailStep = (xc - xw) / (body - 1 - ROW_CLOSE);
   const tilt = (i) => ROW_TILT * 0.62 * Math.sin(i * 0.37 + 1.3) + jit(i * 1.7 + 5, ROW_TILT * 0.18);   // a slow lean + a small jitter: |tilt| <= 6.5 deg, neighbours differ by < 3 deg so they never cross
   const runX = (x0, j) => (j < ROW_CLOSE ? x0 - G.pitch * j : x0 - G.pitch * ROW_CLOSE - tailStep * (j - ROW_CLOSE));

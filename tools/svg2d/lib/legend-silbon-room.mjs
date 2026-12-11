@@ -26,6 +26,8 @@
 //   C-CRACK (camera in the slit, view.name "C-CRACK" or o.screen): back = the plain clipped to the slit, FRONT = the two plank masks with the ragged slit (o.slit px, default 330) drawn after the figure,
 //   light = the cold rim on the slit edges, mask = { d, bbox, wrap(svg, id) }.   room("C-CRACK") returns exactly this (+ mid "" and at anchors).
 // Units: plan cm, x east, y south (north = -y, the back wall inner face y -451), h up, as the world. hh 25.5. Inner S wall face = door plane y 0, the door leaf at y -1.5.
+// R3 (11 Dec 2026): gapClip(view, o) -> { id, defs, wrap(svg), poly, room: { id, defs, wrap(svg), poly } }: his parts OUTSIDE the back wall -> wrap (only the entry-bay opening shows them, never
+//   thatch / solera / wall / another bay); his arm INSIDE the room -> room.wrap (under the thatch edge line).  E.g. svg += G.wrap(D.back) + wt.svg + wt.fringe + G.room.wrap(D.front).  See the code.
 // Other exports: wallTop(view, o), optsFor(shot, t, dur), lumaOf(png) is in the proof. Gaps: tinaja / tinajero (K7), the ají string (K7: hang it at at.ajiNail), the candle flame + plate (K7: at.flame / at.tablePlate),
 //   hammocks (K3), people.  The porch plain: PL.plain is called as plain(view, t, { band: true }) when the module exists; its output must be an SVG string or { back }.
 import * as LK from "./legend-silbon-look.mjs";

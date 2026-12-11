@@ -9,8 +9,8 @@
 // roomHammock(view, who, t, o) -> { svg, face: { x, y, r } | null, pelvis: [x, y], hands: { L, R, near }, H (the stock hammock), s (the stock sit / lie: pose, at, near ...), k, floor, x (plan x used), soga }
 //   who  "girl" | "gran".   t seconds (breath, blinks, swing).
 //   o.pose "sit" (default) | "lie" | "empty".
-//   o.x    plan x (cm) of the PELVIS.  Default MID-span: gran -152.5, girl 192.5 (SIT_X).  Any other x still hangs a sling: the cloth is centred on the sitter (its half length = the distance
-//          to the nearer hook) and a straight soga runs from its far end to the far hook (H.soga, drawn behind).  sitXFor(view, who) = the x nearest mid-span that keeps the sitter's head and
+//   o.x    plan x (cm) of the PELVIS.  Default MID-span: gran -152.5, girl 192.5 (SIT_X).  Any other x still hangs a sling: the cloth runs from the nearer hook past the sitter to 1.5 x that
+//          distance on the far side (the sitter at 0.4 of the cloth) and a straight soga runs from its far end to the far hook (H.soga, drawn behind).  sitXFor(view, who) = the x nearest mid-span that keeps the sitter's head and
 //          pelvis in that view (pass it as o.x; take it ONCE per shot from the shot's widest framing so a push never moves her).
 //   o.yaw  body yaw (default side-on: gran 90 = faces east, girl -90 = faces west; o.dir -1 / 1 flips).  o.expr (stock expr), o.head { nod, yaw, tilt } merged into pose.head, o.lean (deg).
 //   o.hand "rim" (default: near hand on the rim) | "lap" (near hand in the lap too) | a reach target: [x, y, h] plan cm (e.g. SW.ANCHORS.handMeet) or { x, y } screen px;
@@ -54,12 +54,13 @@ export const SIT_X = { gran: midOf("gran"), girl: midOf("girl") };
 
 // the solver's two anchors for a sling centred on plan x: the nearer hook (real) and a point at the same distance on the far side (the far hook itself at mid-span);
 // off mid-span the far anchor sits 6 cm x (1 - half / halfSpan) lower than the hooks and a straight soga runs from it to the far hook
+// (the far side of the cloth reaches 1.5 x the near distance: the sitter at 0.4 of the cloth, a sling a little deeper than the seat, never a narrow V; the cloth never passes the far hook)
 function slingOf(who, x, o) {
-  const h = hooksOf(who, o), half0 = (h.E[0] - h.W[0]) / 2, dW = x - h.W[0], dE = h.E[0] - x, half = clamp(Math.min(dW, dE), 20, half0);
-  const nearW = dW <= dE, A = nearW ? h.W : h.E, far = nearW ? h.E : h.W, u = (2 * half) / (2 * half0), sgn = nearW ? 1 : -1;
-  if (half >= half0 - 0.5) return { a: h.W, b: h.E, soga: null, half };
-  const B = [A[0] + sgn * 2 * half, lerp(A[1], far[1], u), lerp(A[2], far[2], u) - 6 * (1 - half / half0)];
-  return { a: nearW ? A : B, b: nearW ? B : A, soga: [B, far], half };
+  const h = hooksOf(who, o), span = h.E[0] - h.W[0], dW = x - h.W[0], dE = h.E[0] - x, nearW = dW <= dE, near = clamp(Math.min(dW, dE), 20, span / 2), farD = Math.min(Math.max(dW, dE), 1.5 * near);
+  const A = nearW ? h.W : h.E, far = nearW ? h.E : h.W, len = near + farD, u = len / span, sgn = nearW ? 1 : -1;
+  if (len >= span - 0.5) return { a: h.W, b: h.E, soga: null, half: len / 2 };
+  const B = [A[0] + sgn * len, lerp(A[1], far[1], u), lerp(A[2], far[2], u) - 6 * (1 - u)];
+  return { a: nearW ? A : B, b: nearW ? B : A, soga: [B, far], half: len / 2 };
 }
 const ropeLine = (p, q, k) => { const lw = Math.max(2, 0.06 * k), L = (w, c) => `<path d="M${f1(p.x)},${f1(p.y)} L${f1(q.x)},${f1(q.y)}" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="round" fill="none"/>`; return L(lw * 1.7, INK) + L(lw * 0.95, "#c9a56a"); };
 
