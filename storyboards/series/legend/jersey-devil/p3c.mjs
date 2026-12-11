@@ -22,7 +22,7 @@ const rim = (R, person, pose, at, heads) => (R.light.fire ? bodyLight(person, po
 const dirE = (R) => (R.cam.project([400, 250, 60]).x > R.cam.project([330, 250, 60]).x ? 1 : -1);
 
 const DX29 = -45, DY29 = 0;   // cm: beside Mother on screen in F-LAP (tested -45/+45 x, +-45 y: -45 x reads best)
-const GP = [370, 235, 0], MP = [330, 250, 0], DV = [455, 215, 0], MZ = [392, 228, 122], GSH = 95;   // girl feet, Mother knees, his hips (floor), the girl's shoulder height (cm)
+const GP = [370, 235, 0], GP29 = [370 + DX29, 235 + DY29, 0], MP = [330, 250, 0], DV = [455, 215, 0], MZ = [392, 228, 122], GSH = 95;   // girl feet, Mother knees, his hips (floor), the girl's shoulder height (cm)
 const T26 = 71.10, T27 = 73.20, T27B = 73.90, T28 = 75.00, T28B = 75.95, T29 = 77.40, F = (n) => n / 30;
 const GA = (d) => actor(girl, { dir: d }), MA = (d) => actor(mother, { dir: d });
 const GAS = { "-1": GA(-1), "1": GA(1) }, MAS = { "-1": MA(-1), "1": MA(1) };
@@ -124,7 +124,7 @@ function shot28(t, x) {
   const R = A ? jdRoom("F-CLX", t, { sets: x.TIM.sets, seed: 28 }) : jdRoom("F-LAPW", t, { sets: x.TIM.sets, over: { push: [620, 650] }, p: (t - T28B) / (T29 - T28B), seed: 28 });
   const dE = dirE(R), mC = MC[dE], mL = ML[dE], tcl = Tc(dE, t);
   const mst = A ? mC.at(tcl) : play(tcl, mC, mL), mat = motherAt(R, dE, mst), lower = sm(f / 9);
-  const g = girlShoe(R, t, { jit: 0, dir: dE, target: () => [0.3 * dE * (1 - 0.7 * lower), 5.2 - 1.6 * lower], farOut: T28 + 10 / 30 });
+  const g = girlShoe(R, t, { gp: A ? GP : GP29, jit: 0, dir: dE, target: () => [0.3 * dE * (1 - 0.7 * lower), 5.2 - 1.6 * lower], farOut: T28 + 10 / 30 });   // 28B: beside Mother (as 29), the cut at 75.95 hides the step
   const md = drawMother(R, A ? motherReach(R, dE, t).s.pose : mst.pose, mat, { state: "calm", look: -0.5 });
   const L = lapDevil(R, dE, mat, mst, t), D = JD.draw(L.s, { k: mat.k }, { id: "jd28", keepOut: [{ x: g.face.x, y: g.face.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(L.s, L.s.at, {}).svg;
   // Sol 16: the cloth stays in Mother's hands (the lap roll lifts to his head f 24-48 while his head comes down), and only then folds round the muzzle/skull as a hood
@@ -142,7 +142,6 @@ function shot28(t, x) {
 
 // director fix: in F-LAP the girl at GP stood straight behind Mother (her head on Mother's cap, one stacked figure); in 29 she stands
 // beside, clear of Mother's head on screen
-const GP29 = [GP[0] + DX29, GP[1] + DY29, 0];
 // ================================================================== shot 29  77.40-81.60  F-LAP STILL
 function shot29(t, x) {
   resetIds();
