@@ -30,3 +30,7 @@
 - OPEN: prone legs straight (knees bend forward only); wallSit/axe/doze only in side + above34 views; caller picks sink/slide x; no hair/hem lag in the drag; feet plain; quilt end slightly pointed. Girl in proof = stand-in.
 - LEARNED: lying = at.rot rolling the figure about the pelvis (rot = h-90 for heading h); legPoles is an offset from the hip, z<0.3 clamped (prone legs straight); layout solves through a quiet wrapper or the gates see internal pops; girl slit/fakeSleep/shout lids need colour keys browC + brow:"none"; a head tilt needs dy compensation or HEAD_TILT.
 ## B0 board core (done): board.mjs + proof/board-smoke.mjs; DUR 93.45, 39 shots black placeholders. LEARNED: cues.black is an array; `lines` = [[id, at]]; kit cut = shots[].cuts array.
+## F1 woman (done)
+- cast/jorogumo.mjs (+ proof). woman/faces gates 0; moves limbgate PASS (6 intended sink), armcheck 4 ARM_POP + headcheck 2 NECK_POP in rise/sink only (intended: whole figure travels 3.9 hh in 26 f). Not compared to key-I13. falseGirl returns {pose, draw, pts}. Palms = cupped hands under the axe at obi top.
+- NOTE: a prop in HER hand is drawn from drawJoro().hands.<side> (grip, ang); holdProp does not know her foreshortened arms.
+- LEARNED: the stock solver lays arms flat at full length; near-body hands need redrawn bones + corrected log entries.
