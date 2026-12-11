@@ -52,9 +52,9 @@ function shot16(t, x) {
 // ================================================================ SHOT 17  F-MDOOR STILL 48.60-50.00
 function shot17(t, x) {
   const u = t - x.t0, R = mk("F-MDOOR", t, 17, clamp(u / (x.t1 - x.t0)), { F: 1250 + 50 * clamp(u / (x.t1 - x.t0)) });
-  const lean = ease((t - 49.80) / 0.2);
-  const tk = x.talk("L13", t), expr = { state: "tearful", talk: tk, look: 0 };
-  const m = mSit(R, t, expr, { turn: HEADTURN, nod: 4 * lean });
+  const lean = ease((t - 49.30) / 0.65), cue = ease((t - 49.05) / 0.3);   // Sol 7: concern, then the lead-in to the rise starts 0.5 s earlier
+  const tk = x.talk("L13", t), expr = { state: "tearful", talk: tk, look: 0, up: 0.5 * cue };
+  const m = mSit(R, t, expr, { turn: HEADTURN * (1 - 0.12 * cue), nod: 8 * lean });
   const bq = pxAt(R, [395, 322, 38]);
   const bl = blanket("lap", 0, { at: [bq.x, bq.y], k: HH * bq.s, t, id: "bl17" }).svg;
   x.face(m.at.x, m.at.y - 4.4 * m.k, 0.45 * m.k);
@@ -67,12 +67,13 @@ const MY = -145, GY = -50;                     // Mother 3/4 back (faces the doo
 const MD = actor(mother, { dir: -1 }), GD = actor(girl, { dir: -1 });
 function shot18(t, x) {
   const u = t - x.t0, R = mk("F-DOOR", t, 18, clamp(u / (x.t1 - x.t0)), { F: 840 + 30 * clamp(u / (x.t1 - x.t0)) });
-  const fm = pxAt(R, [90, 340, 0]), fg = pxAt(R, [50, 352, 0]);
+  const fm = pxAt(R, [90, 340, 0]), fg0 = pxAt(R, [50, 352, 0]);
+  const fg = { ...fg0, x: fg0.x + 0.4 * fg0.k, y: fg0.y + 0.6 * fg0.k };   // DIRECTOR F4: 0.6 hh to camera, 0.4 hh toward the door
   const near = (Y) => (Math.sin(Y * Math.PI / 180) >= 0 ? "R" : "L");
   // Mother: hand to the bar grip (contact 50.67, out 51.33-51.60)
   const sM = { ...MD.rest(0), Y: MY }, grip = R.door.anchors.barGrip;
-  const mS = reachTo(MD, sM, near(MY), () => [(grip.x - fm.x) / fm.k, (fm.y - grip.y) / fm.k], { t, t0: 50.40, t1: 51.60, ramp: 0.27, step: false });
-  const turnM = ease((t - 52.30) / 0.3), eyesUp = ease((t - 51.55) / 0.1);
+  const mS = reachTo(MD, sM, near(MY), () => [(grip.x - fm.x) / fm.k, (fm.y - grip.y) / fm.k], { t, t0: 50.28, t1: 51.60, ramp: 0.39, step: false });
+  const turnM = ease((t - 51.90) / 0.9), eyesUp = ease((t - 51.55) / 0.1);
   const mp = withHead({ ...mS.pose, expr: { state: "tearful", look: 0, up: 0.8 * eyesUp * (1 - turnM) } }, 30 * -MD.dir * turnM * -1);
   const mAt = { x: fm.x, y: fm.y, k: fm.k, yaw: MY, on: "floorM" };
   // girl: near hand pinches the skirt fold at 2.2 hh on Mother's near side (contact 50.20)
@@ -80,7 +81,7 @@ function shot18(t, x) {
   const fold = [fm.x + 0.30 * fm.k * (GY < 0 ? 1 : -1), fm.y - 2.2 * fm.k];
   const gS = reachTo(GD, sG, near(GY), () => [(fold[0] - fg.x) / fg.k, (fg.y - fold[1]) / fg.k], { t, t0: 49.93, ramp: 0.27, step: false });
   const tk = x.talk("L14", t), up = ease((t - 51.55) / 0.1);
-  const gp = withHead({ ...gS.pose, expr: tk > 0.03 ? { state: "talk", talk: tk, look: 0.3, up: 0.6 } : { state: "fear", look: 0.3, up: 0.8 * up } }, -15 * up);
+  const gp = withHead({ ...gS.pose, expr: tk > 0.03 ? { state: "talk", talk: tk, look: 0.3, up: 0.6 } : { state: "fear", look: 0.3, up: 0.8 * up } }, -15 * up + 3 * Math.sin((t - 51.6) * 5) * ease((t - 51.6) / 0.3));
   const gAt = { x: fg.x, y: fg.y, k: fg.k, yaw: GY, on: "floorG" };
   surf("floorM", fm.x, fm.y); surf("floorG", fg.x, fg.y);
   void side;
