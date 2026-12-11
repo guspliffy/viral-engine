@@ -31,7 +31,7 @@ const begin = (n) => { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) gl
 const cuesOf = (x) => x.TIM.cues;
 // no glow over a face (hard rule 6): the jamb glow is masked out of every face box (padded), computed after the people are drawn
 function cutGlow(glow) {
-  const fb = faceBoxes(); if (process.env.SIL_DBG) console.error("FB", JSON.stringify(fb.map((f) => [f.owner, Math.round(f.x), Math.round(f.y), Math.round(f.rx), Math.round(f.ry)]))); if (!glow || !fb.length) return glow;
+  const fb = faceBoxes(); if (!glow || !fb.length) return glow;
   const id = LK.uid("gm");
   return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><rect width="1080" height="1920" fill="#fff"/>${fb.map((f) => `<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="${(f.rx * 1.35).toFixed(1)}" ry="${(f.ry * 1.35).toFixed(1)}" fill="#000" transform="rotate(${(f.rot ?? 0).toFixed(1)} ${f.x.toFixed(1)} ${f.y.toFixed(1)})"/>`).join("")}</mask><g mask="url(#${id})">${glow}</g>`;
 }
