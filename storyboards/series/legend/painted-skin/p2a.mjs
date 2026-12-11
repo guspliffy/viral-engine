@@ -50,7 +50,7 @@ const DEMON_K = 0.85, STOP_T = 37.03, GRIND_T = 38.20, RISE_T = 37.79, RIP_T = 3
 let DWALK = null, DWALK_STOP = 0;
 // F-fix (Sol 8, director 16-17 BLOCKING): the demon comes back from the paper's RIGHT edge facing left (toward the whisk shadow), grows 0.78 -> 1.0 as she nears, and plants centred (1.3 hh right of the whisk shadow, claws reach left onto it).
 // A normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2) played DW_RATE x from clip t DW_TC0 at the cut 36.30: no foot slide, planted at clip root z 4.0 (about 37.7).
-const DW_TC0 = 1.5, DW_RATE = 1.4, DW_STOPX = 1.3, DW_ZSTOP = 4.0;
+const DW_TC0 = 1.5, DW_RATE = 1.4, DW_STOPX = 1.7, DW_ZSTOP = 4.0;
 function demonWalk() {
   if (!DWALK) {
     DWALK = walkTo(AD, { ...AD.rest(0), x: DW_STOPX + DW_ZSTOP }, DW_STOPX + DW_ZSTOP - 4.3, {});
@@ -61,7 +61,7 @@ function demonWalk() {
 const demonState = (t) => { const W = demonWalk(); return play(clamp(DW_TC0 + DW_RATE * (t - 36.30), 0, DWALK_STOP), W); };
 const demonSt = (t) => {
   if (t < RISE_T) return { hunch: 0.6, face: "calm", blink: 0, t, lag: [0, 0] };
-  const r = PS.rise(her, t - RISE_T, { dur: 10 / 30, from: 0.6, to: 0, yaw: -90 });
+  const r = PS.rise(her, t - RISE_T, { dur: 10 / 30, from: 0.6, to: 0.3, yaw: -90 });
   return { ...r.st, hunch: r.st.hunch, face: t >= GRIND_T ? "grind" : "calm", blink: 0, t };
 };
 function demonShadow(t, ctx, over = {}) {
@@ -78,45 +78,53 @@ function drawDoor(n, t, x, F0, F1, o) {
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, faces: faceBoxes(), ...o(t) });
   return S;
 }
+// F-fix (Sol 24, ARM_POP 39.32): both claws start to close on the whisk shadow in shot 16 (from 38.90, 0.4 s ramp, so at the cut 39.30 they already rest on it), the rip stays at 39.55
+const CLAW_T0 = 38.90, CLAW_RAMP = 0.40;
+function clawHands(t, rip) {
+  return (c) => {
+    const tgtUp = () => [(c.grip[0] - c.x0) / c.k + RAPART.up[0] * rip, (c.footY - c.grip[1]) / c.k + RAPART.up[1] * rip];
+    const tgtDn = () => [(c.grip[0] - c.x0) / c.k + RAPART.dn[0] * rip, (c.footY - c.root[1]) / c.k + RAPART.dn[1] * rip - 0.05];
+    let st1 = { pose: { ...c.s.pose, head: { ...(c.s.pose.head ?? {}), nod: (c.s.pose.head?.nod ?? 0) - 6 * ease((t - CLAW_T0) / 0.4) } }, Y: -90, x: c.s.x };
+    st1 = reachTo(AD, st1, "R", tgtUp, { t, t0: CLAW_T0, ramp: CLAW_RAMP, pose: "hold", step: false });
+    st1 = reachTo(AD, st1, "L", tgtDn, { t, t0: CLAW_T0, ramp: CLAW_RAMP, pose: "hold", step: false });
+    return { pose: st1.pose };
+  };
+}
+const RAPART = { up: [0.5, 0.4], dn: [-0.5, -0.4] };                              // each target moves 0.6 hh: the two halves end 1.2 hh apart (handle up-right, hair down-left; she faces left: the pull is away from her... see draw17)
 function draw16(t, x) {
   const th = mood(16), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s3-door-paper", { F: lerp(1340, 1400, ease(u / dur)) });
-  const fn = (ctx) => demonShadow(t, ctx).svg;
+  const fn = (ctx) => demonShadow(t, ctx, t >= CLAW_T0 - 0.05 ? { hands: clawHands(t, 0) } : {}).svg;
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0 - 2.0, 0.1) }, whiskDx: WHISK_DX, doorShadow: fn, faces: faceBoxes() });
   return finish(S.back + S.mid + S.front + S.light, t);
 }
-// 17: both claws on the whisk shadow (upper on the handle, lower on the hair root), the rip at 39.55
-const RAPART = { up: [-0.5, 0.4], dn: [0.5, -0.4] };                              // each target moves 0.6 hh: the two halves end 1.2 hh apart (handle up-left, hair down-right)
+// 17: both claws on the whisk shadow (upper on the handle, lower on the hair root), the rip at 39.55; the 14 loose strands are WHITE (drawn over the paper, not in the multiply shadow group)
+const STRAND = "#f3efe4";
 function draw17(t, x) {
   const th = mood(17), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s3-door-paper", { F: lerp(1400, 1440, ease(u / dur)) });
   const rip = ease((t - RIP_T) / (4 / 30));
+  let top = "";
   const fn = (ctx) => {
-    const r = demonShadow(t, ctx, { hands: (c) => {
-      const tgtUp = () => [(c.grip[0] - c.x0) / c.k + RAPART.up[0] * rip, (c.footY - c.grip[1]) / c.k + RAPART.up[1] * rip];
-      const tgtDn = () => [(c.grip[0] - c.x0) / c.k + RAPART.dn[0] * rip, (c.footY - c.root[1]) / c.k + RAPART.dn[1] * rip - 0.05];
-      let st1 = { pose: { ...c.s.pose, head: { ...(c.s.pose.head ?? {}), nod: (c.s.pose.head?.nod ?? 0) - 6 * ease((t - x.t0) / 0.25) } }, Y: -90, x: c.s.x };
-      st1 = reachTo(AD, st1, "R", tgtUp, { t, t0: 39.30, ramp: 0.25, pose: "hold", step: false });
-      st1 = reachTo(AD, st1, "L", tgtDn, { t, t0: 39.30, ramp: 0.25, pose: "hold", step: false });
-      return { pose: st1.pose };
-    } });
+    const r = demonShadow(t, ctx, { hands: clawHands(t, rip) });
     let svg = r.svg;
     if (t >= RIP_T) {                                                            // the halves in the claws + 14 strands falling 40 f from the rip point
       const hs = r.hands, kc = ctx.k, k = r.k;
       const up = hs?.R?.grip ?? r.grip, dn = hs?.L?.grip ?? r.root;
       svg += PP.silhouette("whisk", { torn: 1, k: kc, x: up[0], y: up[1] + 0.2 * k * 0, rot: 20 * rip });
       svg += flatShadow(PP.whiskStrands(t, { n: 7, len: 40, k: kc, x: dn[0], y: dn[1] + 0.35 * k, seed: 3 }));
-      const rx = r.grip[0] + 0.0 * k, ry = r.grip[1] + 0.05 * k, g = clamp((t - RIP_T) / (40 / 30));
+      const rx = r.grip[0], ry = r.grip[1] + 0.05 * k, g = clamp((t - RIP_T) / (40 / 30)), SK = 1.35 * k;
       for (let i = 0; i < 14; i++) {
-        const h1 = Math.sin(i * 12.9898) * 43758.5453, rr = h1 - Math.floor(h1), sw = (rr - 0.5) * 1.4 * k, d0 = (i % 5) * 0.02;
-        const gi = clamp(g - d0), y0 = ry + gi * 2.6 * k, xx = rx + sw * gi + Math.sin(gi * 5 + i) * 0.1 * k, L = 0.55 * k;
-        svg += `<path d="M${xx.toFixed(1)},${y0.toFixed(1)} c${(0.08 * k).toFixed(1)},${(0.18 * L).toFixed(1)} ${(-0.08 * k).toFixed(1)},${(0.5 * L).toFixed(1)} ${(0.03 * k).toFixed(1)},${L.toFixed(1)}" fill="none" stroke="${PK.E.shadowPaper}" stroke-width="3" stroke-linecap="round" opacity="${(0.9 * (1 - clamp((g - 0.8) / 0.2))).toFixed(3)}"/>`;
+        const h1 = Math.sin(i * 12.9898) * 43758.5453, rr = h1 - Math.floor(h1), sw = (rr - 0.5) * 3.2 * SK, d0 = (i % 5) * 0.02;
+        const gi = clamp(g - d0), y0 = ry + gi * 2.6 * SK, xx = rx + sw * gi + Math.sin(gi * 5 + i) * 0.1 * SK, L = 0.75 * SK;
+        const d = `M${xx.toFixed(1)},${y0.toFixed(1)} c${(0.08 * SK).toFixed(1)},${(0.18 * L).toFixed(1)} ${(-0.08 * SK).toFixed(1)},${(0.5 * L).toFixed(1)} ${(0.03 * SK).toFixed(1)},${L.toFixed(1)}`, op = (1 - clamp((g - 0.85) / 0.15)).toFixed(3);
+        top += `<path d="${d}" fill="none" stroke="#2a2f55" stroke-width="7" stroke-linecap="round" opacity="${(0.35 * +op).toFixed(3)}"/><path d="${d}" fill="none" stroke="${STRAND}" stroke-width="5" stroke-linecap="round" opacity="${op}"/>`;
       }
     }
     return svg;
   };
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk: t < RIP_T ? { swing: 0.1 } : null, whiskDx: WHISK_DX, doorShadow: fn, faces: faceBoxes() });
-  return finish(S.back + S.mid + S.front + S.light, t);
+  return finish(S.back + S.mid + S.front + top + S.light, t);
 }
 
 // ================================================================================================ shot 18: the door opens, the girl in the doorway with the brush
