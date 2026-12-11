@@ -16,3 +16,9 @@
   JD-WINDOW direction (bed + window + the warm wall): window in the top third, bed 60-75 % of the frame width, the wall on the fire
   side free for the shadow; the hearth itself need not be in frame (warm fire light band from the right edge, final). Done in 1b.
 - K5 embers read as orange dots (fix in 1b if hearth is touched, else fix pass).
+## K1 Devil (sheets devil-*.jpg)
+- D6 the bundle reads as a stiff CYLINDER (a rolled mat / sleeping bag): a knitted baby bundle is soft and rounded, wraps folded
+  over, one end loose, sagging between her hands (DESIGN: 3 wraps, garter ridges, diamond band, fringe).
+- D7 body + legs read as thin straight sticks in standing views (stilts); folded wings are thin slivers: more mass in the
+  haunch/thigh, the shin taper, wings folded as a dark cloak that reads as wings (jd-sheet row 1).
+- Good: head, horns, eyes, scream teeth, crouch, wings spread, faces sheet.
