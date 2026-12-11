@@ -77,7 +77,9 @@ const CUT_B = 5.55;   // (A) -> (B) cut-in, spec: 3.70-5.55 / 5.55-6.65
 const GRAN_FEET = [-5, -35, 0];
 function draw3(t, x) {
   const th = begin(3), u = t - x.t0, B = t >= CUT_B;
-  const view = B ? SW.view("P-GIRL", { F: 2100, cx: 640, cy: 1000 + 0 }) : SW.viewAt("P-GIRL", { cx: 640, F: 1500, to: { F: 1560 }, u: (t - x.t0) / (CUT_B - x.t0) });
+  // (A) his body hid grandma in plain P-GIRL (cx 640): the spec's own fallback `over` is used (girl (546,996), his head (417,917), doorway 497-784); (B) the same with F 2100, face x 539 y >= 1000
+  const OVER = { C: [40, 470, 108], yaw: -98.6, pitch: -0.3 };
+  const view = B ? SW.view("P-GIRL", { ...OVER, F: 2100, cx: 530, cy: 1010 }) : SW.viewAt("P-GIRL", { ...OVER, to: { F: 1560 }, u: (t - x.t0) / (CUT_B - x.t0) });
   const lower = ease((t - 3.90) / 1.50);
   const talk = x.talk("L02", t);
   const expr = talk > 0.03 ? { state: "talk", talk, look: 0 } : { state: "calm" };
@@ -100,11 +102,19 @@ const RISE_T = 6.85, STAND_T = 8.05, TURN = 70;
 function draw4(t, x) {
   const th = begin(4), view = SW.view("P-LOW"), cam = SW.camera(view), q = (px, py, ph = 0) => cam.project([px, py, ph]);
   const Sx = SP.porch(view, t, { shot: 4, threat: th, roofFront: false });
+  // her seat is on frame in P-LOW (733,1436): hammock + hammockSit, body 90 -> 35 deg toward him over 7.00-7.33 (linear 5.5 deg a frame), head leads 3 f
+  let girlSvg = "";
+  const gq = q(...HIM.girlSeat), gk = 25.5 * gq.s, ha = q(...HIM.hooks[0]), hb = q(...HIM.hooks[1]);
+  const yawAt = (tt) => lerp(-90, -35, clamp((tt - 7.00) / 0.33)), yb = yawAt(t), yh = yawAt(t + 3 / 30);
+  const H = hammock([ha.x, ha.y], [hb.x, hb.y], 1, { k: gk, floor: gq.y, seat: 1.9, seatX: gq.x, sway: hammockSwing(t), colour: LK.M.hamGirl, legs: -1 });
+  let gs = hammockSit(gA, H, t, { dangle: true, yaw: yb });
+  gs = { ...gs, pose: { ...gs.pose, expr: "calm", head: { ...gs.pose.head, yaw: yh - yb } } };
+  girlSvg = drawHammock(girl, H, gs);
   const f = q(HIM.rise[0], HIM.rise[1], 0), k = 25.5 * f.s, o = { yaw: 150, turn: TURN };
   const s = t < STAND_T ? S.rise(Math.max(0, t - RISE_T), o)
     : S.blend(S.rise(1.2, o), S.stand(t - STAND_T, { yaw: 150, face: "stare", headYaw: -TURN, nod: 9, rattleAt: [8.10 - STAND_T] }), (t - STAND_T) / 0.1);
   const D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: f.x, y: f.y, k }, { elev: -25 });
-  const svg = Sx.back + Sx.light + D.back + D.front + Sx.mid + Sx.front + Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+  const svg = Sx.back + Sx.light + Sx.mid + girlSvg + D.back + D.front + Sx.front + Sx.glow + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
   faces(x);
   return svg;
 }
