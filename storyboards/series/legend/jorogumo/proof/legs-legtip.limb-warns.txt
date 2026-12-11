@@ -1,0 +1,3 @@
+# F2 leg tip board (shot 17): tibia + tarsus only
+intended * NO_ARMS * a single spider leg, no person
+intended legtip LEG_POP tip.* DESIGN timing: up in 6 f and pulled under in 18 f, a chain drawn through the water (rigid lengths)

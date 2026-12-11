@@ -33,7 +33,7 @@
 //        box { x0, y0, x1, y1 } (everything, px), shift (px the cord rule moved her), cordGap (hh, face edge to cord), open [4] (0..1 per pair) }
 // She hangs head-DOWN: o.x, o.y = the body centre = the midpoint between the two front lobes (the legs root there). From it, in hh: the abdomen
 // runs 0.22-3.92 toward the frame TOP (3.3 wide), the chin is 0.7 below, the head centre 1.2, the crown 1.7, the hair ends 5.9 below. Leg
-// tips at rest (dx, dy from the centre): front pair +-5.9, +6.7; then +-7.7, +3.3; +-8.2, -0.5; rear pair +-7.4, -4.3. So at k 130 on a
+// tips at rest (dx, dy from the centre): front pair +-5.2, +6.4; then +-7.9, +3.5; +-8.8, -0.4; rear pair +-7.8, -4.3. So at k 130 on a
 // 1080 frame only femurs, knee 1 and half the tibias are inside: knees 1 sit within +-3.5 hh. ALL tips in frame needs k <= 62 (or o.leg 0.5).
 // o (all optional):
 //   x 540, y 560, k 130        rot 0  deg, turns the whole form        leg 1  scale on the three leg lengths (1 = DESIGN 2.6 / 3.2 / 3.0)
@@ -50,26 +50,36 @@
 //   owner "joro"    logs 8 legs (owner.R0-3, .L0-3) and the head (joroFace owner); null = silent
 //
 // ---------------------------------------------------------------------------------------------------------------------------- joroShadow
-//   svg += cliff + joroShadow(body, "cliff", { hh, anchor: [x, y], at: [x, y], crown: [x, y], t, open: 1 }) + woman;    // returns an svg STRING
+//   const Bd = joroProfileBody(t, { x, y, k });                                    // shot 1's body: the woman in profile, hands spinning (below)
+//   svg += cliff + joroShadow(Bd, "cliff", { at: [x, y], t, open: 1 }) + falls;    // returns an svg STRING
+//   svg += tatami + dadShadow + joroShadow(girlSvg, "tatami", { k, anchor: [x, y], crown: [x, y], hh: 1.2, lamp: [x, y], t, open, clip: dadD }) + people;   // 39
 // ONE flat hard-edged silhouette: the body + 8 thin legs (4 a side from the shoulder blades), under one group opacity (overlaps never darken).
 // body = the person's shape in ITS OWN screen px, any of: a path "d" string; one polygon [[x, y], ...]; a list of polygons / d strings; an svg
-// fragment string ("<g>...") or { svg } = a DRAWN figure (drawStock / joroFace output: flattened to the shadow colour by a filter, any pose).
+// fragment string ("<g>...") = a DRAWN figure (drawStock / drawJoro output: flattened to the shadow colour by a filter, any pose); or
+// { svg | d, anchor, crown, k } (joroProfileBody's result: its anchor / crown / k are used unless o gives them).
 // surface = "cliff" | "tatami" | "wall". o:
-//   hh 60           px per head height of the BODY as drawn (before projection); the legs are 1.6 / 2.0 / 1.8 x it, 0.14 hh wide at the root
+//   k 60            px per head height of the BODY as drawn (before projection); the legs are 1.6 / 2.0 / 1.8 x it, 0.14 hh wide at the root
+//                   (0.11 / 0.08 at the knees, then to a point)
 //   anchor [0, 0]   the body's base point in its own px (floor point under it)          at = anchor   where that point lands on the surface (px)
-//   crown, child    crown [x, y] of the body's head: the leg roots sit 1.9 hh below it (child true: 1.2);  or shoulder [x, y] = the root itself
+//   crown, hh 1.9   crown [x, y] of the body's head; the leg roots sit hh head heights below it (adult 1.9, CHILD 1.2);  or shoulder [x, y] = the root itself
 //   down 90         deg: the body's own down axis on screen (a leaning body: its spine direction)
-//   open 1          0..1: 0 = folded inside the body shape (nothing shows), pairs unfold 5 f each, 3 f apart (14 f in all), upper pair first
-//   t 0, flex 1     the knees flex +-12 deg x flex (T 20 f, own phase per leg)
+//   open 1          0..1: 0 = folded inside the body shape (nothing shows), pairs unfold 5 f each, 3 f apart (14 f in all), upper pair first;
+//                   each leg swings its femur out first, then opens knee 1, then knee 2 (shot 39: drive open over 20 f)
+//   t 0, flex 1     the knees flex +-12 deg x flex (T 20 f, own phase per leg); flex true = 1, false = 0
 //   dirs [30, 54, 80, 108]   deg from the body's down axis to each pair's hip -> tip line, lowest pair first;  lean [0, 0]  deg added (right, left side)
-//   leg 1           scale on the leg lengths                project: per surface (below), override with scale / long / flat
-//     cliff  upright, scale 2.2 about anchor -> at;  #3a2a1c x 0.55        wall  upright, scale 1.5;  #3a2a1c x 0.5
+//   leg 1           scale on the leg lengths                width [0.14, 0.11, 0.08, 0]
+//   project         "cliff" | "tatami": default by surface (cliff and wall are upright, tatami lies on the floor); override with scale / long / flat
+//     cliff  upright, scale 2.2 about anchor -> at;  #3a2a1c x 0.55        wall  upright, scale 1.5;  #3a2a1c x 0.5        (o.lamp is not used upright:
+//            place the shadow with at, on the side of the body away from the light)
 //     tatami sheared along the floor away from o.lamp [x, y] (px, the floor point under the lamp), long 1.6 x the body height, flat 0.5 (how
 //            much the floor's depth is squeezed on screen); the body's ground line keeps its width;  #5a3f1e x 0.5.  o.dir deg replaces lamp
 //   flip false      mirror the shadow left-right            colour, opacity: override the surface's
-//   clip null       path d (px) of what stands IN FRONT (a person): the shadow is cut out there      within null   path d: the shadow shows only inside
+//   clip null       path d (px) of what stands IN FRONT (a person, HIS shadow): the shadow is cut out there      within null   path d: it shows only inside
 //   owner null      string: logs the 8 legs in screen px
 //   joroShadow.last = { tips [8], knees [8][2], roots [8] (screen px; null for a folded leg), matrix [a, b, c, d, e, f], open [4] }
+//   joroProfileBody(t, { x: 0, y: 0, k: 40, yaw: 90, mode: "spin" }) -> { svg, anchor: [x, y], crown, k }: drawJoro (F1) in profile as one dim shape, hands
+//   in joroSpin(t, mode), no logs. Use the SAME t (and mode) as the dim woman behind the falls so both hands turn in phase; add the 2 strand
+//   lines by passing [Bd.svg, strandD1, strandD2] as body with { ...Bd } in o.
 //
 // ---------------------------------------------------------------------------------------------------------------------------- joroLegTip
 //   const T = joroLegTip(t - t0, { x: 620, waterY: 1210, k: 44, dir: +1 });   svg += poolBack + T.svg + waterFront;   rings: T.ringAt
@@ -77,19 +87,20 @@
 // Shot 17: tibia + tarsus (same widths, rings and joint as joroLeg) rise out of the water in 6 f to an arch of o.arch deg at the knee, hold
 // 6 f (the tip stirs the surface), then are PULLED under along her path in 18 f, knee first, tip last (a chain drawn through the water: no bend
 // is animated by hand). Everything below waterY is clipped. t = seconds from the leg's first frame; before 0 and after 30 f svg = "".
-//   x               px: the screen x of the KNEE (the top of the arch) = 1 m behind where she sank (about 4.9 hh at her k)
+//   x               px: the screen x of the KNEE (the top of the arch) = 1 m behind where she sank (about 4.9 hh at her k); or at: [x, y] (y = waterY)
 //   waterY          px: the caller's water line           k 44   her scale           dir +1   screen side she sank toward (+1 right): it slides that way
+//                   SIZE: the tibia is 0.18 k wide, the tarsus 0.12 k: under k 70 that is below 12 / 8 px on a 1080 frame (frame the beat closer)
 //   arch 70         deg between tibia and tarsus at the knee while held       slope 18   deg her path dips below the surface
 //   wet "#a9d6c8"   the wet edge line (0.025 hh) and the short water-line ticks        owner null   logs it (logLeg) as owner
 //   ringAt: every time a part breaks the surface: "knee-up" (t about 1 f), "tip-out", "knee-in", "tip-in" (main: true = DESIGN's ONE ring, the
 //   last thing to go under); x, y = waterY in px, t in s from the leg's first frame. The rings are the falls builder's (one water-line call).
 import { logLeg } from "../../limbs.mjs";
 import { uid } from "../stock/draw.mjs";
-import { joroFace } from "./jorogumo.mjs";
+import { joroFace, drawJoro, joroSpin } from "./jorogumo.mjs";
 
 export const JORO_LEGS = { seg: [2.6, 3.2, 3.0], width: [0.26, 0.18, 0.12, 0], ratio: 0.6, ink: "#15111c", edge: "#6f86a8", gold: "#e0b23c", goldS: "#b8892b",
   navy: "#1a2036", navyL: "#33406a", collar: "#f1e9d8", skin: "#efe3dc", skinS: "#d3c3c6", red: "#b3262e", redS: "#7f1a24", sheen: "#3d3560", wet: "#a9d6c8",
-  restDirs: [35, 64, 92, 120], restBend: [48, 44, 40, 37], foldBend: 120, shadowSeg: [1.6, 2.0, 1.8], shadowWidth: [0.14, 0.1, 0.06, 0],
+  restDirs: [35, 64, 92, 120], restBend: [48, 44, 40, 37], foldBend: 120, shadowSeg: [1.6, 2.0, 1.8], shadowWidth: [0.14, 0.11, 0.08, 0],
   surfaces: { cliff: { colour: "#3a2a1c", opacity: 0.55, scale: 2.2 }, wall: { colour: "#3a2a1c", opacity: 0.5, scale: 1.5 }, tatami: { colour: "#5a3f1e", opacity: 0.5, long: 1.6, flat: 0.5 } },
   cordClear: 1.2, faceHalf: 0.39 };
 const J = JORO_LEGS, D2R = Math.PI / 180, TAU = 2 * Math.PI, F = 1 / 30;
@@ -127,15 +138,17 @@ function quad(q) {   // clockwise on screen, so every subpath of one fill winds 
 function limbSvg(pts, W, s, o) {
   const m = pts.length - 1, k = o.k, U = [], N = [], Ls = [];
   for (let i = 0; i < m; i++) { const l = dist(pts[i], pts[i + 1]) || 1e-6, u = [(pts[i + 1][0] - pts[i][0]) / l, (pts[i + 1][1] - pts[i][1]) / l]; U.push(u); N.push([s * u[1], -s * u[0]]); Ls.push(l); }
+  // the last segment runs to a point: it holds its width a little longer than a straight taper (0.73 at the middle), so the tarsus still reads thin-not-hairline
+  const taper = W[m] < 0.01, wAt = (i, a) => { const u = clamp(a / Ls[i]); return taper && i === m - 1 ? W[i] * (1 - u) * (1 + 0.9 * u) : lerp(W[i], W[i + 1], u); };
   let d = circ(pts[0], W[0] / 2);
   for (let i = 0; i < m; i++) {
+    if (taper && i === m - 1) { const us = [0, 0.2, 0.4, 0.6, 0.8, 0.92], up = us.map((u) => add(add(pts[i], U[i], Ls[i] * u), N[i], wAt(i, Ls[i] * u) / 2)), dn = us.map((u) => add(add(pts[i], U[i], Ls[i] * u), N[i], -wAt(i, Ls[i] * u) / 2)).reverse(); d += quad([...up, pts[m], ...dn]); continue; }
     d += quad([add(pts[i], N[i], W[i] / 2), add(pts[i + 1], N[i], W[i + 1] / 2), add(pts[i + 1], N[i], -W[i + 1] / 2), add(pts[i], N[i], -W[i] / 2)]);
     if (i < m - 1 && W[i + 1] > 0.3) d += circ(pts[i + 1], W[i + 1] / 2);
   }
   const col = o.colour ?? J.ink;
   if (o.silhouette) return `<path d="${d}" fill="${col}"/>`;
   let g = `<path d="${d}" fill="${col}"/>`;
-  const wAt = (i, a) => lerp(W[i], W[i + 1], clamp(a / Ls[i]));
   if ((o.edge ?? "out") !== "none") {   // the edge line: just inside one side, round the knees
     const out = (o.edge ?? "out") === "out", sg = out ? 1 : -1, ew = Math.max((o.edgeW ?? 0.02) * k, 0.8);
     const off = (w) => Math.max(0, w / 2 - Math.min(ew * 0.9, w * 0.28)), stop = 0.8;
@@ -271,7 +284,7 @@ export function joroCeiling(t, o = {}) {
     if (nStep >= 0) { done = nStep - 1 >= idx ? Math.floor((nStep - 1 - idx) / 8) + 1 : 0; if (nStep % 8 === idx) { prog = smooth((t - stepT0 - nStep * every) / (10 * F)); lift = Math.sin(Math.PI * prog); } }
     const at = (c) => (c % 2 ? 0.4 * k : 0), along = lerp(at(done), at(done + 1), prog);
     let plant = add(rest, uT, along); if (lift > 0) plant = add(plant, dw, -0.3 * k * lift);
-    const rank = (o.order ?? "front") === "rear" ? 3 - j : j, e = easeOut((U - 2 * rank) / 8); open[j] = e;
+    const rank = (o.order ?? "front") === "rear" ? 3 - j : j, ue = clamp((U - 2 * rank) / 8), e = 0.5 * smooth(ue) + 0.5 * (1 - (1 - ue) * (1 - ue)); open[j] = e;   // a fast attack with no one-frame jump (14 % in f 1), a soft landing
     let R;
     if (e >= 1) R = ikPts(hip, plant, s, L, J.ratio, 124);
     else {   // unfolding: the pose comes from the angles (knees 120 -> rest), its tip is handed over to the plant as it lands
@@ -288,9 +301,9 @@ export function joroCeiling(t, o = {}) {
   let front = "", hairEnd = crown[1];
   if (o.hair !== false) for (const i of [0, 7, 1, 6, 2, 5, 3, 4]) {
     const u = i / 7, hs = o.hairSway ?? 0.08, len = LOCK_LEN[i], chain = [];
-    for (let q = 0; q < 4; q++) { const Bq = poseAt(t - q * 4 * F), f = q / 3, x = lerp(lerp(-0.36, 0.36, u), lerp(-1.2, 1.2, u) + (hash(i, 9) - 0.5) * 0.1, Math.pow(f, 0.8)), yb = HEADY + 0.05 + (len + 0.45) * f;
+    for (let q = 0; q < 4; q++) { const Bq = poseAt(t - q * 4 * F), f = q / 3, x = lerp(lerp(-0.5, 0.5, u), lerp(-1.3, 1.3, u) + (hash(i, 9) - 0.5) * 0.1, Math.pow(f, 0.7)), yb = HEADY - 0.15 + (len + 0.65) * f;
       const p = toW([x, yb], { ...Bq, rot: lerp(Bq.rot, rot0, f) }); p[0] += hs * k * Math.pow(f, 1.4) * Math.sin(TAU * (t - q * 4 * F - i * 0.4) / 3.2); chain.push(p); }
-    front += lockSvg(chain, 0.17 * k, k, k >= 40); hairEnd = Math.max(hairEnd, chain[3][1]);
+    front += lockSvg(chain, 0.2 * k, k, k >= 40); hairEnd = Math.max(hairEnd, chain[3][1]);
   }
   const face = joroFace(head[0], head[1], k, o.face ?? "black", { rot: 180 + B.rot, hairDir: 90 + rot0, t, owner: owner || null, neck: { top: chin, base: toW([0, 0.25], B) }, ...(o.faceO ?? {}) });
   const xs = [...tips, ...knees.flat(), [B.x - 1.9 * k, B.y - 4.1 * k], [B.x + 1.9 * k, hairEnd]], box = { x0: Math.min(...xs.map((p) => p[0])), y0: Math.min(...xs.map((p) => p[1])), x1: Math.max(...xs.map((p) => p[0])), y1: Math.max(...xs.map((p) => p[1])) };
@@ -307,29 +320,31 @@ function bodyParts(body) {   // -> { d (path data), frag (svg to flatten) }
   const parts = body.map(bodyParts); return { d: parts.map((x) => x.d).join(""), frag: parts.map((x) => x.frag).join("") };
 }
 export function joroShadow(body, surface = "cliff", o = {}) {
-  const S = J.surfaces[surface] ?? J.surfaces.cliff, hh = o.hh ?? 60, t = o.t ?? 0, flex = o.flex ?? 1, lg = o.leg ?? 1;
-  const colour = o.colour ?? S.colour, opacity = o.opacity ?? S.opacity, anchor = o.anchor ?? [0, 0], at = o.at ?? anchor, fl = o.flip ? -1 : 1;
+  const S = J.surfaces[surface] ?? J.surfaces.cliff, bo = body && !Array.isArray(body) && typeof body === "object" ? body : {};
+  const hh = o.k ?? bo.k ?? 60, t = o.t ?? 0, flex = o.flex === true || o.flex == null ? 1 : +o.flex || 0, lg = o.leg ?? 1, crownP = o.crown ?? bo.crown;
+  const colour = o.colour ?? S.colour, opacity = o.opacity ?? S.opacity, anchor = o.anchor ?? bo.anchor ?? [0, 0], at = o.at ?? anchor, fl = o.flip ? -1 : 1;
   let M;
-  if (surface === "tatami") {   // height above the base runs along the floor, away from the lamp
-    const flat = o.flat ?? S.flat, long = o.long ?? S.long; let df = o.dir != null ? dirOf(o.dir) : o.lamp ? [at[0] - o.lamp[0], (at[1] - o.lamp[1]) / flat] : [0.5, 1];
+  if ((o.project ?? (surface === "tatami" ? "tatami" : "cliff")) === "tatami") {   // height above the base runs along the floor, away from the lamp
+    const flat = o.flat ?? S.flat ?? 0.5, long = o.long ?? S.long ?? 1.6; let df = o.dir != null ? dirOf(o.dir) : o.lamp ? [at[0] - o.lamp[0], (at[1] - o.lamp[1]) / flat] : [0.5, 1];
     const dl = Math.hypot(...df) || 1; df = [df[0] / dl, df[1] / dl];
     if (Math.abs(df[1]) < 0.5) { const sy = df[1] < 0 ? -1 : 1, sx = df[0] < 0 ? -1 : 1; df = [sx * Math.sqrt(0.75), sy * 0.5]; }   // never flatter than 30 deg to the ground line
     const A = [df[0] * long, df[1] * long * flat];
     M = [fl, 0, -A[0], -A[1], at[0] - fl * anchor[0] + anchor[1] * A[0], at[1] + anchor[1] * A[1]];
-  } else { const sc = o.scale ?? S.scale; M = [fl * sc, 0, 0, sc, at[0] - fl * sc * anchor[0], at[1] - sc * anchor[1]]; }
+  } else { const sc = o.scale ?? S.scale ?? 2.2; M = [fl * sc, 0, 0, sc, at[0] - fl * sc * anchor[0], at[1] - sc * anchor[1]]; }
   const toS = (p) => [M[0] * p[0] + M[2] * p[1] + M[4], M[1] * p[0] + M[3] * p[1] + M[5]];
-  const dn = o.down ?? 90, root0 = o.shoulder ?? (o.crown ? add(o.crown, dirOf(dn), (o.child ? 1.2 : 1.9) * hh) : anchor), Dv = dirOf(dn), Xv = [Dv[1], -Dv[0]];
+  const dn = o.down ?? 90, root0 = o.shoulder ?? (crownP ? add(crownP, dirOf(dn), (o.hh ?? (o.child ? 1.2 : 1.9)) * hh) : anchor), Dv = dirOf(dn), Xv = [Dv[1], -Dv[0]];
   const L = J.shadowSeg.map((v) => v * hh * lg), dirs = o.dirs ?? [30, 54, 80, 108], lean = o.lean ?? [0, 0], U = clamp(o.open ?? 1) * 14;
   const sScale = Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])), mirror = M[0] * M[3] - M[1] * M[2] < 0;
   let legs = ""; const tips = [], knees = [], roots = [], open = [0, 0, 0, 0];
   for (const sd of [1, -1]) for (let j = 0; j < 4; j++) {
-    const i = (sd > 0 ? 0 : 4) + j, e = smooth((U - 3 * (3 - j)) / 5); open[j] = e; tips[i] = knees[i] = roots[i] = null;
+    const i = (sd > 0 ? 0 : 4) + j, e = clamp((U - 3 * (3 - j)) / 5); open[j] = e; tips[i] = knees[i] = roots[i] = null;
     if (e <= 0) continue;
     const b1r = [50, 46, 42, 38][j], E = endOf(L, b1r, b1r * J.ratio), th = (dirs[j] + lean[sd > 0 ? 0 : 1]) * D2R;
     const a0R = dn - th / D2R - Math.atan2(E[1], E[0]) / D2R;   // the screen-right leg (s = +1); the left one mirrors about the down axis
     const ph = hash(i, 1) * TAU, w = TAU * t / (20 * F), f1 = 12 * flex * e * Math.sin(w + ph), f2 = 7 * flex * e * Math.sin(w + ph + 1.1), f0 = 3 * flex * e * Math.sin(w + ph + 2.3);
-    const aR = lerp(dn, a0R, e) + f0, a0 = sd > 0 ? aR : 2 * dn - aR, b1 = lerp(176, b1r, e) + f1, b2 = lerp(176, b1r * J.ratio, e) + f2;
-    const root = add(add(root0, Xv, sd * 0.16 * hh), Dv, (j * 0.1 - 0.1) * hh), wf = Math.min(1, e * 4), Wd = J.shadowWidth.map((v) => v * hh * wf);
+    // staggered: the femur swings out of the body with the lower leg still shut on it, then knee 1 opens, then knee 2
+    const aR = lerp(dn, a0R, smooth(e / 0.6)) + f0, a0 = sd > 0 ? aR : 2 * dn - aR, b1 = lerp(176, b1r, smooth((e - 0.15) / 0.7)) + f1, b2 = lerp(176, b1r * J.ratio, smooth((e - 0.4) / 0.6)) + f2;
+    const root = add(add(root0, Xv, sd * 0.16 * hh), Dv, (j * 0.1 - 0.1) * hh), wf = Math.min(1, e * 4), Wd = (o.width ?? J.shadowWidth).map((v) => v * hh * wf);
     const pts = fkPts(root, a0, sd, b1, b2, L);
     legs += limbSvg(pts, Wd, sd, { k: hh, silhouette: true, colour });
     const sp = pts.map(toS); roots[i] = sp[0]; knees[i] = [sp[1], sp[2]]; tips[i] = sp[3];
@@ -348,10 +363,17 @@ export function joroShadow(body, surface = "cliff", o = {}) {
   return `${defs}<g ${attr}>${inner}</g>`;
 }
 
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG", "__CONTACTLOG"];
+export function joroProfileBody(t, o = {}) {   // the shot-1 body: F1's woman in profile, one dim shape, hands spinning; drawn silently (it is a shadow's source)
+  const x = o.x ?? 0, y = o.y ?? 0, k = o.k ?? 40, keep = LOGS.map((g) => globalThis[g]); LOGS.forEach((g) => { globalThis[g] = null; });
+  try { const D = drawJoro({ x, y, k, yaw: o.yaw ?? 90, t, dim: 1, hands: joroSpin(t, o.mode ?? "spin") }, { silent: true }); return { svg: D.svg, anchor: [x, y], crown: D.crown, k }; }
+  finally { LOGS.forEach((g, i) => { globalThis[g] = keep[i]; }); }
+}
+
 // ================================================================================================================== the leg tip (shot 17)
 export function joroLegTip(t, o = {}) {
-  const k = o.k ?? 44, wy = o.waterY ?? 0, dir = (o.dir ?? 1) >= 0 ? 1 : -1, A = o.arch ?? 70, slope = o.slope ?? 18, x = o.x ?? 0;
-  const L1 = J.seg[1] * k, L2 = J.seg[2] * k, T1 = 6 * F, T2 = 12 * F, T3 = 30 * F, AT = 52 / 110, top = 2.42 * k;
+  const k = o.k ?? 44, wy = o.waterY ?? o.at?.[1] ?? 0, dir = (o.dir ?? 1) >= 0 ? 1 : -1, A = o.arch ?? 70, slope = o.slope ?? 18, x = o.x ?? o.at?.[0] ?? 0;
+  const L1 = J.seg[1] * k, L2 = J.seg[2] * k, T1 = 6 * F, T2 = 12 * F, T3 = 30 * F, AT = 0.55, top = L2 * Math.sin((180 - A) * (1 - AT) * D2R) - 0.12 * k;   // the held tip sits 0.12 hh under the surface
   const pose = (Ky, arch) => { const at = (180 - arch) * AT * D2R, as = (180 - arch) * (1 - AT) * D2R, K = [x, Ky];
     return [[K[0] + dir * L1 * Math.cos(at), K[1] + L1 * Math.sin(at)], K, [K[0] - dir * L2 * Math.cos(as), K[1] + L2 * Math.sin(as)]]; };
   const pull = (from, to, len) => { const d = dist(from, to) || 1; return [to[0] + (from[0] - to[0]) / d * len, to[1] + (from[1] - to[1]) / d * len]; };

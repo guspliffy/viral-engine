@@ -4,7 +4,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { joroLeg, joroLegFK, joroCeiling, joroShadow, joroLegTip, JORO_LEGS as J } from "../../../../../tools/svg2d/lib/folklore/cast/jorogumo-legs.mjs";
+import { joroLeg, joroLegFK, joroCeiling, joroShadow, joroLegTip, joroProfileBody, JORO_LEGS as J } from "../../../../../tools/svg2d/lib/folklore/cast/jorogumo-legs.mjs";
 import { makeStock, drawStock, resetIds } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 
@@ -57,15 +57,17 @@ export const SCENES = {
     for (const r of T.ringAt) { const a = t - 0.1 - r.t; if (a >= 0 && a < 0.6) g += `<ellipse cx="${r.x}" cy="${wy + 6}" rx="${20 + a * 260}" ry="${5 + a * 40}" fill="none" stroke="${J.wet}" stroke-width="${r.main ? 4 : 2}" opacity="${(1 - a / 0.6).toFixed(2)}"/>`; }
     return g; } },
   // the shadow: cliff (the woman's profile, 2.2 x upright), open 0 -> 1 over 14 f from 0.3 s, then flexing
-  cliff: { dur: 3.0, crop: [0, 200, 1080, 1250], n: 6, draw(t) { const hh = 34, body = womanProfile(hh, t), open = clamp((t - 0.3) / (14 * F));
-    return bg(ROCK) + joroShadow(body, "cliff", { hh, anchor: [0, 0], at: [540, 1380], crown: [0, -7.82 * hh], t, open, owner: "cliffsh" })
-      + `<g transform="translate(900,1700)" fill="#232a3f">${body.map((p) => `<path d="M${p.map((q) => q.join(",")).join("L")}z"/>`).join("")}</g>`; } },
+  cliff: { dur: 3.0, crop: [0, 200, 1080, 1250], n: 6, draw(t) { const hh = 34, at0 = [900, 1700], open = clamp((t - 0.3) / (14 * F));
+    const Bd = joroProfileBody(t, { x: at0[0], y: at0[1], k: hh });
+    return bg(ROCK) + joroShadow(Bd, "cliff", { at: [500, 1400], t, open, owner: "cliffsh" }) + Bd.svg; } },
   // tatami: the stock girl kneeling (a drawn figure, flattened), the shadow sheared away from the lamp, open 0 -> 1 over 20 f (shot 39)
   tatami: { dur: 3.0, crop: [100, 700, 980, 1000], n: 6, draw(t) { const k = 100, s = play(KNEEL.dur / 2, KNEEL), at = [420, 1500], open = clamp((t - 0.3) / (20 * F));
     const girl = drawStock(GIRL, s.pose, { x: at[0], y: at[1], k, yaw: s.yaw });
-    return bg(MAT) + joroShadow(girl, "tatami", { hh: k, anchor: at, at, crown: [at[0] + 10, at[1] - 3.55 * k], child: true, lamp: [150, 2100], t, open, owner: "matsh" }) + girl; } },
+    return bg(MAT) + joroShadow(girl, "tatami", { k, anchor: at, at, crown: [at[0] + 10, at[1] - 3.55 * k], hh: 1.2, lamp: [150, 2100], t, open, owner: "matsh" }) + girl; } },
+  // wall: polygons as the body (the stand-in profile), mirrored, with a cut-out (clip) and a keep-inside (within) path
   wall: { dur: 1.5, crop: [0, 500, 1080, 1100], n: 4, draw(t) { const hh = 40, body = womanProfile(hh, t);
-    return bg("#8d6a4c") + joroShadow(body, "wall", { hh, anchor: [0, 0], at: [540, 1500], crown: [0, -7.82 * hh], t, open: clamp(t / (14 * F)), flip: true, owner: "wallsh" }); } },
+    return bg("#8d6a4c") + joroShadow(body, "wall", { k: hh, anchor: [0, 0], at: [540, 1500], crown: [0, -7.82 * hh], t, open: clamp(t / (14 * F)), flip: true, owner: "wallsh",
+      clip: "M600,900h160v700h-160z", within: "M60,700H1020V1560H60z" }) + `<rect x="600" y="900" width="160" height="700" fill="#5d4433"/>`; } },
 };
 export function board(ids) {
   const TIMELINE = []; let t0 = 0;
@@ -81,7 +83,7 @@ function sheets(want) {
   if (on("legs")) { resetIds(); let g = `<rect width="1200" height="1500" fill="${WOOD}"/>`;
     // row A, k 130: rest (IK), folded (FK 120 / 120), over-reach (straight, stops short), tip pulled close
     [["rest", 1, "k 130  rest (IK)"], ["fold", 1, "folded: knees 120"], ["far", 1, "tip too far: straight, stops short"], ["near", 0.45, "tip close"]].forEach(([m, u, lab], i) => {
-      const L = demoLeg([120, 260], 130, 1, m, u); g += tile(`<rect x="0" y="0" width="1500" height="1500" fill="${WOOD}"/>` + L.svg, [0, 0, 1300, 1300], i * 300, 0, 300, 300, lab); });
+      const L = demoLeg([90, 330], 130, 1, m, u); g += tile(`<rect x="0" y="0" width="1500" height="1500" fill="${WOOD}"/>` + L.svg, [0, 0, 1280, 640], (i % 2) * 600, Math.floor(i / 2) * 300 - 600, 600, 300, lab); });
     // row B, k 60: the unfold as the ceiling plays it (right legs), f 0 / 3 / 6 / 9 / 12 / 14
     [0, 3, 6, 9, 12, 14].forEach((f, i) => { const C = joroCeiling(0, { x: 160, y: 330, k: 60, open: f / 14, owner: null, step: false, sway: 0 }); g += tile(`<rect x="-100" y="-100" width="1200" height="1200" fill="${WOOD}"/>` + C.back + C.body, [60, 20, 640, 800], i * 200, 300, 200, 250, `unfold f ${f}`); });
     // row C, k 60: one re-plant (leg 0: lifts, sets down 0.4 hh away), f 0 / 3 / 5 / 7 / 10 + the next step back
@@ -91,7 +93,7 @@ function sheets(want) {
     [[30, 1, "k 30 open 1"], [30, 0.5, "k 30 open .5"], [30, 0, "k 30 open 0"]].forEach(([k, op, lab], i) => { const C = joroCeiling(0, { x: 300, y: 300, k, open: op, owner: null }); g += tile(`<rect x="-100" y="-100" width="1200" height="1200" fill="${WOOD}"/>` + C.svg, [0, 100, 600, 525], i * 400, 800, 400, 350, lab); });
     { const C = joroCeiling(0, { x: 600, y: 330, k: 60, owner: null }); g += tile(`<rect x="-100" y="-100" width="1400" height="1200" fill="${WOOD}"/>` + C.svg, [0, 0, 1200, 760], 0, 1150, 553, 350, "k 60"); }
     { const L = demoLeg([40, 150], 130, 1, "rest"); g += tile(`<rect x="0" y="0" width="1500" height="1500" fill="${WOOD}"/>` + L.svg, [0, 0, 700, 380], 553, 1150, 647, 350, "k 130 x 0.92: rings, edge line, knee 1"); }
-    jobs.push(["joro-legs.jpg", 1200, 1500, g]); }
+    jobs.push(["joro-legs.jpg", 1200, 1500, `<svg x="0" y="0" width="1200" height="1500" viewBox="0 -600 1200 2100" preserveAspectRatio="none">${g.replace('height="1500" fill', 'y="-600" height="2100" fill')}</svg>`.replace("<svg x", "<svg x")]); }
   if (on("ceiling")) { resetIds(); let g = `<rect width="1200" height="1422" fill="#000"/>`;
     [[130, 0, 430], [130, 0.5, 430], [130, 1, 430], [60, 0, 300], [60, 0.5, 300], [60, 1, 300]].forEach(([k, op, cx], i) => { const C = joroCeiling(1.7, { x: 540, y: k > 100 ? 620 : 560, k, open: op, cordX: cx, owner: null });
       g += tile(planks() + C.back + C.body + cord(cx, k > 100 ? 1500 : 1300) + C.front + C.face, [0, 0, W, H], (i % 3) * 400, Math.floor(i / 3) * 711, 400, 711, `k ${k} open ${op}  cord gap ${C.cordGap.toFixed(2)} hh`); });
@@ -103,8 +105,8 @@ function sheets(want) {
     jobs.push(["joro-shadow.jpg", 1200, 1150, g]); }
   if (on("legtip")) { resetIds(); let g = `<rect width="1200" height="760" fill="#000"/>`;
     [0, 2, 5, 9, 14, 19, 23, 27].forEach((f, i) => { g += tile(SCENES.legtip.draw(0.1 + f * F + 0.001), [60, 640, 900, 570], (i % 4) * 300, Math.floor(i / 4) * 190, 300, 190, `f ${f}`); });
-    [3, 8, 16, 21, 25, 29].forEach((f, i) => { const wy = 1000, T = joroLegTip(f * F, { x: 520, waterY: wy, k: 44, dir: -1 }); g += tile(bg(DUSK) + `<rect x="0" y="${wy}" width="${W}" height="900" fill="${POOL}"/>` + T.svg, [200, 820, 640, 600], i * 200, 380, 200, 188, `k 44 dir -1 f ${f}`); });
-    g += tile(SCENES.legtip.draw(0.1 + 9 * F), [180, 730, 500, 316], 0, 568, 304, 192, "hold, k 90 close"); 
+    [8, 16, 21, 25].forEach((f, i) => { const wy = 1000, T = joroLegTip(f * F, { x: 560, waterY: wy, k: 44, dir: -1 }); g += tile(bg(DUSK) + `<rect x="0" y="${wy}" width="${W}" height="900" fill="${POOL}"/>` + T.svg, [0, 720, 1080, 684], i * 300, 380, 300, 190, `k 44 (her scale), full 1080 width, dir -1, f ${f}`); });
+    g += tile(SCENES.legtip.draw(0.1 + 9 * F), [180, 730, 500, 316], 0, 570, 300, 190, "hold, k 90 close") + tile(SCENES.legtip.draw(0.1 + 17 * F), [180, 730, 500, 316], 300, 570, 300, 190, "f 17") + tile(SCENES.legtip.draw(0.1 + 21 * F), [280, 730, 500, 316], 600, 570, 300, 190, "f 21") + tile(SCENES.legtip.draw(0.1 + 25 * F), [380, 730, 500, 316], 900, 570, 300, 190, "f 25");
     jobs.push(["joro-legtip.jpg", 1200, 760, g]); }
   return jobs;
 }
