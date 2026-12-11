@@ -87,7 +87,7 @@ function placeHead(person, pose, k, yaw, target) {   // x, y so that the head ce
   return quiet(() => { globalThis.__HEADLOG = []; drawLayered(person, pose, { x: 0, y: 0, k, yaw, on: "floor" }); const f = faceBoxes().at(-1); return { dx: target.x - (f?.x ?? 0), dy: target.y - (f?.y ?? 0) }; });
 }
 // R1 (FIX-PASS): both sitters and the empty girl hammock come from HM.roomHammock at the working x of the view (H-HAMS gran -117.5 / girl 132.5; H-WIDE gran -152.5)
-// H-HAMS (S16B, F 900-940): gran -92.5, girl 104 (the working 132.5 put her face 55-85 % over the right edge; 104 keeps it in to the F +40 creep). S18 (F 1250-1290) passes its own xs: gran -50 (face fully in), girl hammock empty
+// H-HAMS (S16B, F 900-940): gran -92.5, girl 104 (the working 132.5 put her face 55-85 % over the right edge; 104 keeps it in to the F +40 creep). S18 (F 1250-1290) passes its own xs: gran -72 (face fully in, her arm clear of the girl), girl hammock empty
 const SIT_XS = { "H-HAMS": { gran: -92.5, girl: 104 }, "H-WIDE": { gran: -152.5, girl: 192.5 }, "H-GRAN": { gran: -107.5, girl: 132.5 } };
 function sitters(C, t, o = {}) {
   const GRAN_SEAT = [-80, -390, 0], xs = o.xs ?? SIT_XS[C.view.name] ?? SIT_XS["H-HAMS"];
@@ -95,9 +95,11 @@ function sitters(C, t, o = {}) {
   const dp = C.cam.depth(GRAN_SEAT), fade = clamp((dp - 150) / 120);
   if (fade <= 0) return out;   // closer than 150 cm she is a giant at the frame edge: culled, faded in to 270 cm as the camera pulls back
   try {
+    const gf = quiet(() => HM.roomHammock(C.view, "gran", t, { pose: "sit", x: xs.gran })).face;   // FACE_EDGE: a face is drawn fully in the frame or not at all (she enters on the S19 pull)
+    if (gf && gf.x - gf.r >= 0 && gf.x + gf.r <= 1080 && gf.y - gf.r >= 0 && gf.y + gf.r <= 1920)
     out.gran = HM.roomHammock(C.view, "gran", t, { pose: "sit", x: xs.gran, expr: o.granExpr ?? { state: "calm", look: 0.3 } }).svg;
-    if (fade < 1) out.gran = `<g opacity="${f2(fade)}">${out.gran}</g>`;   // slides in from the frame edge on the H-TABLE -> H-WIDE pull, faded over depth 150-270 cm (no pop)
-    out.girl = HM.roomHammock(C.view, "girl", t, o.girlEmpty ? { pose: "empty", x: xs.girl } : { pose: "sit", x: xs.girl, expr: o.girlExpr ?? { state: "calm", look: -0.2 } }).svg;
+    if (fade < 1 && out.gran) out.gran = `<g opacity="${f2(fade)}">${out.gran}</g>`;   // slides in from the frame edge on the H-TABLE -> H-WIDE pull, faded over depth 150-270 cm (no pop)
+    out.girl = HM.roomHammock(C.view, "girl", t, o.girlEmpty ? { pose: "empty", x: xs.girl } : { pose: "sit", x: xs.girl, hand: o.girlHand, expr: o.girlExpr ?? { state: "calm", look: -0.2 } }).svg;
   } catch (e) { return { gran: "", girl: "" }; }   // a hook behind the camera in the H-TABLE -> H-WIDE pull: nobody is in frame there
   return out;
 }
@@ -107,7 +109,10 @@ function kneeler(C, t, expr, head, o = {}) {
   const f = C.q(GIRL_KNEEL), k = HH * f.s, pl = play(KNEEL_T, KNEEL);
   const pose = { ...pl.pose, expr, head: { ...pl.pose.head, ...(head ?? {}) } };
   const at = { x: f.x + pl.x * k, y: f.y, k, yaw: pl.yaw, on: "floor" };
-  return { svg: drawLayered(girl, pose, at), pose, at, k, f };
+  const fb = quiet(() => { globalThis.__HEADLOG = []; drawLayered(girl, pose, at); return faceBoxes().at(-1); }), r = fb ? Math.max(fb.rx, fb.ry) : 0;
+  if (!fb || fb.x - r < 0 || fb.x + r > 1080 || fb.y - r < 0 || fb.y + r > 1920) return { svg: "", pose: null, at: null, k: 0, f: null };   // FACE_EDGE: fully in the frame or not drawn (she enters on the S19 pull)
+  const a = clamp(Math.min(fb.x - r, 1080 - fb.x - r) / 80), svg = drawLayered(girl, pose, at);   // slides in from the edge with a short fade (no pop)
+  return { svg: a < 1 ? `<g opacity="${f2(a)}">${svg}</g>` : svg, pose, at, k, f };
 }
 
 // ---------------------------------------------------------------- one room frame
@@ -142,7 +147,7 @@ function draw16(t, x) {
   } else {   // (B) layBones from the rest on bone 1's release: the arm comes to the lip, pinches bone 2, lays it flat on its clack
     s = handFor(C, t, [{ i: 2, clack: c2 }], releaseOf(C, 1, C.lip), { lead0: 1.2 });
     // both in their hammocks (HM.roomHammock), nobody moves; grandma's hand drifts toward her ear at 44.0 (no cup yet)
-    const sit = sitters(C, t, { girlExpr: { state: "fear", look: 0.1 }, granExpr: { state: "calm", look: 0.2 } });
+    const sit = sitters(C, t, { girlHand: "lap", girlExpr: { state: "fear", look: 0.1 }, granExpr: { state: "calm", look: 0.2 } });
     people = sit.gran + sit.girl;
   }
   const D = himOf(s), nb = nOf(x, t).n;
@@ -192,7 +197,7 @@ function draw18(t, x) {
   }
   const sBone = s.bone?.lifted && !s.bone.touched ? s.bone.svg : "";
   // grandma behind in her hammock (held), the girl kneeling beside her hammock head
-  const sit = sitters(C, t, { girlEmpty: true, xs: { gran: -50, girl: 132.5 }, granExpr: { state: "calm", look: 0.2 } });
+  const sit = sitters(C, t, { girlEmpty: true, xs: { gran: -72, girl: 132.5 }, granExpr: { state: "calm", look: 0.2 } });
   const talk = x.talk("L14", t), c3 = clackOf(x, 6), toGran = ease((t - (c3 + 0.12)) / 0.2);
   const lk = lerp(0.8, -0.9, toGran);
   const tremble = 1.6 * Math.sin(t * 41);
