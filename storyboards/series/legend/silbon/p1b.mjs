@@ -58,7 +58,7 @@ const TC_A = 0.75, TC_END = 2.6, SPEED = 1.5, UD = 0.45, T_OFF = 0.20, OFF = 2.0
 const U_RUN1 = UD + (TC_END - TC_A) / SPEED;
 const tcOf = (u) => (u < UD ? TC_A : u < U_RUN1 ? TC_A + (u - UD) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
 const R0 = play(TC_A, RUN_ON).pose.root?.[2] ?? 0;
-const XS = 15, GX = -25;   // FIX PASS: she stops BESIDE grandma (girl x 15, grandma x -25 = near her S06 spot (-30,-45), both in the doorway, 96 px apart), not in front of her: grandma's arms never cross the girl's face
+const XS = 26, GX = -25;   // FIX PASS: she stops BESIDE grandma (girl x 26, grandma x -25 = near her S06 spot (-30,-45), both in the doorway, ~125 px apart), not in front of her: grandma's arms never cross the girl's face
 const PATH_LEN = [208, 24];   // she stops 31 cm in front of grandma (0,-35), not on her (spec: both at (0,-35))
 function pathAt(f) {   // fraction 0..1 of the run (after the dismount steps) -> plan point
   const tot = PATH_LEN[0] + PATH_LEN[1], d0 = OFF * 25.5, d = d0 + clamp(f) * (tot - d0);
@@ -97,7 +97,7 @@ function draw5(t, x) {
   // grandma: in the doorway at (0,-35), facing out (3/4 toward the porch), takes the girl's near HAND at chest height u 1.30-2.05 (hand to hand, never across her face), the pair slips left out of the light by 10.80
   const gq = q(GX, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
   const slip = -0.6 * ease((u - 1.60) / 0.45);
-  const hand = (tt) => { const f = faceOf(view, tt); return [f[0] - 0.75 * f[2], f[1] + 1.5 * f[2]]; };   // chest height on the grandmother's side of her face (never in front of it)
+  const hand = (tt) => { const f = faceOf(view, tt); return [f[0] - 0.9 * f[2], f[1] + 1.7 * f[2]]; };   // chest height on the grandmother's side of her face (never in front of it)
   const sh = hand(U_RUN1 + 0.1);   // her hand where she stops (a constant target: the hand never chases the runner)
   const tgt = () => [(sh[0] - gq.x) / kg, (gq.y - sh[1]) / kg];
   const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.25, t1: T5 + 2.05, ramp: 0.40, step: false, pose: "open" });
@@ -115,9 +115,10 @@ function draw5(t, x) {
 }
 // the girl's face centre + k at time u (quiet pre-draw of the run state)
 function faceOf(view, tt) {
-  const keep = globalThis.__HEADLOG; globalThis.__HEADLOG = [];
+  const L = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = L.map((l) => globalThis[l]);   // a quiet pre-draw: no check log sees it
+  L.forEach((l) => { globalThis[l] = []; });
   const Gx = girlRun(view, tt); drawLayered(Gx.person, Gx.pose, Gx.at);
-  const fb = faceBoxes(); globalThis.__HEADLOG = keep;
+  const fb = faceBoxes(); L.forEach((l, i) => { globalThis[l] = keep[i]; });
   return fb.length ? [fb[0].x, fb[0].y, Gx.k] : [Gx.at.x, Gx.at.y - 4.4 * Gx.k, Gx.k];
 }
 // the girl's head px at the swipe aim time (head log of a quiet pre-draw; cached: a pure function of the view at that time)
