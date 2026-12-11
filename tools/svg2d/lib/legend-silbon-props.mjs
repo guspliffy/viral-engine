@@ -172,9 +172,7 @@ function plateSvg(c, st, t, k, withCandle = null) {
   if (state !== "held") s += ell(0.6, 0.15, PR * 1.1, ry * 1.12, c.shadow, `opacity="${state === "floor" ? 0.4 : 0.3}"`);
   const rimR = Math.max(0.5, PR - 0.95), wellR = PR * 0.7;
   // body: the blue side wall (underside ellipse + the band up to the rim), then the top ring, the white well
-  let g = ellInk(0, -0.0, PR * 0.9, ry * 0.9, c.rimS, lw);
-  g += `<path d="M${-PR * 0.9},0 L${-PR},${f2(-hh)} L${PR},${f2(-hh)} L${PR * 0.9},0 Z" fill="${c.rim}"/>`;
-  g += ell(0, 0, PR * 0.9, ry * 0.9, c.rim, `clip-path="none"`).replace(/<ellipse[^>]*\/>/, "") + `<path d="M${-PR * 0.9},0 A${PR * 0.9},${f2(ry * 0.9)} 0 0 0 ${PR * 0.9},0 L${PR},${f2(-hh)} A${PR},${f2(ry)} 0 0 1 ${-PR},${f2(-hh)} Z" fill="${c.rim}" stroke="${INK}" stroke-width="${f2(lw)}" stroke-linejoin="round"/>`;
+  let g = `<path d="M${-PR * 0.9},0 A${PR * 0.9},${f2(ry * 0.9)} 0 0 0 ${PR * 0.9},0 L${PR},${f2(-hh)} L${-PR},${f2(-hh)} Z" fill="${c.rimS}" stroke="${INK}" stroke-width="${f2(lw)}" stroke-linejoin="round"/>`;
   g += ellInk(0, -hh, PR, ry, c.rim, lw);
   g += ell(0, -hh - 0.05, rimR, ry * rimR / PR, c.tin);                                                  // the white rim shoulder
   g += ell(0.25, -hh + 0.1, wellR, ry * wellR / PR, c.tinS, `opacity="0.85"`);                           // the well's shade side
@@ -272,4 +270,246 @@ function boneSvg(c, kind, lw, o = {}) {
   s += `<path d="M${f2(-h)},${f2(-B.w * 0.14)} L${f2(h)},${f2(-B.w * 0.14)}" stroke="${c.bone}" stroke-width="${f2(B.w * 0.7)}" stroke-linecap="round"/>` + [-h, h].map((cx) => ell(cx, -B.r * 0.62 - 0.05, B.r * 0.9, B.r * 0.9, c.bone)).join("");
   s += `<path d="M${f2(-h + 1)},${f2(-B.w * 0.3)} L${f2(h - 1)},${f2(-B.w * 0.3)}" stroke="${c.boneH}" stroke-width="${f2(B.w * 0.2)}" stroke-linecap="round" opacity="0.7"/>`;
   return s;
+}
+
+// ================================================================ SACK (open, on the floor) + spill
+function sack(c, st, t, k) {
+  const lw = lwOf(k), n = Math.min(8, Math.max(0, Math.round(st.spill ?? 0))), mouthC = c.sackS;
+  let s = "";
+  s += ell(2, 0.3, 36, 2.6, c.shadow, `opacity="0.32"`);
+  const top = (x) => lerp(-15, -17, 0.5) + (x < -15 ? 4 * (-15 - x) / 13 : x > 14 ? 2 * (x - 14) / 9 : -4 * (1 - Math.abs(x + 1) / 16)) + 0;
+  [-24, -12, 2, 13, 20].forEach((x, i) => { const y = Math.min(-14.2, -17.6 - 1.6 * Math.cos(x * 0.1)) + (x > 10 ? 1.2 : 0); s += `<g transform="translate(${x} ${f2(y + 2.2)}) rotate(${f2(jit(i + 3, 14))})">` + ellInk(0, 0, 2.7 + hash(i) * 0.6, 1.6, c.sack, lw * 0.85) + `</g>`; });
+  void top;
+  const body = [[-31, -1], [-33, -8], [-28, -15], [-15, -19.2], [1, -20], [14, -18], [23, -16.5], [26, -16.2], [26.5, -0.6], [14, 0.3], [-10, 0.5]];
+  let wv = ""; for (let x = -40; x <= 30; x += 3) wv += `<path d="M${x},-24 L${x + 24},0 M${x},0 L${x + 24},-24" stroke="${c.weave}" stroke-width="0.2" fill="none" opacity="0.5"/>`;
+  s += form(body, c.sack, c.sackS, lw, 23, { ten: 0.4, off: 1.2, side: -1, extra: wv +
+    `<path d="M-30,-4 Q-10,-2 24,-3 L26,0 L-30,0 Z" fill="${c.sackS}" opacity="0.45"/>` +
+    `<path d="M${-6},-14 L2,-14.6 L2.4,-6 L-5.6,-5.6 Z" fill="${mix(c.sack, c.weave, 0.4)}" stroke="${c.sackS}" stroke-width="0.25"/>` +
+    [-5, -2.2, 0.6].map((x) => `<path d="M${x},-14 l0,-1 M${x},-5.8 l0,1" stroke="${INK}" stroke-width="0.2"/>`).join("") });
+  // the open mouth: dark inside, a ruffled rim
+  s += ellInk(26.3, -8.4, 4.3, 9, mix(mouthC, INK, 0.65), lw);
+  s += `<path d="M24.4,-16.8 Q22,-12 23.6,-8 Q22,-4 24.6,-0.8" fill="none" stroke="${c.sack}" stroke-width="1.1" stroke-linecap="round" opacity="0.9"/>`;
+  // bones in the mouth (ends showing) and the spill on the floor
+  s += `<g transform="translate(27.5 -9) rotate(-18)">${boneSvg(c, "mid", lw * 0.8)}</g><g transform="translate(27 -5) rotate(24)">${boneSvg(c, "short", lw * 0.8)}</g>`;
+  const SP = [["mid", 33, -1.4, -4], ["rib", 40, -2.2, 12], ["short", 46, -1.0, 9], ["knuckle", 38, -0.8, 40], ["long", 52, -1.5, -7], ["knuckle", 31, -0.8, -25], ["rib", 58, -1.8, -15], ["short", 64, -1.0, 6]];
+  for (let i = 0; i < n; i++) { const [kd, x, y, a] = SP[i]; s += `<g transform="translate(${x + BONE[kd].len * 0.3} ${y - 0.4}) rotate(${a})">${boneSvg(c, kd, lw * 0.9, { mirror: i % 2 })}</g>`; }
+  // the loose slip-bow cord, untied
+  const cd = "M26,-17 C31,-12 29,-3 36,-0.9 C41,0.3 44,-2.5 49,-1 C52,-0.2 51,-3.2 47.5,-3 C45,-2.9 46,-0.5 49.5,0";
+  s += `<path d="${cd}" fill="none" stroke="${INK}" stroke-width="${f2(0.5 + lw)}" stroke-linecap="round"/><path d="${cd}" fill="none" stroke="${c.cord}" stroke-width="0.5" stroke-linecap="round"/>`;
+  return (st.dir ?? 1) < 0 ? `<g transform="scale(-1 1)">${s}</g>` : s;
+}
+
+// ================================================================ TINAJA + TOTUMA
+function totumaSvg(c, lw, open, seed = 3) {
+  const col = mix(c.wood, c.clay, 0.3), colS = mix(col, c.woodS, 0.5);
+  const dome = [[-7, 0], [-7.2, -1.8], [-5.8, -5], [-2.6, -6.9], [2.6, -6.9], [5.8, -5], [7.2, -1.8], [7, 0], [0, 0.6]];
+  let s = form(dome, col, colS, lw, seed, { ten: 0.45, off: 0.9, extra: `<path d="M-5,-4.6 Q-2,-6.4 1,-6.3" stroke="${mix(col, "#ffffff", 0.4)}" stroke-width="0.6" fill="none" stroke-linecap="round" opacity="0.8"/>` });
+  if (open) s += ellInk(0, -6.3, 6.2, 1.5, mix(colS, INK, 0.55), lw * 0.8) + ell(0, -6.1, 5.2, 1.0, mix(colS, INK, 0.75));
+  return s;
+}
+function totuma(c, st, t, k) { return totumaSvg(c, lwOf(k), st.open !== false); }
+function tinaja(c, st, t, k) {
+  const lw = lwOf(k);
+  let s = ell(0, 0.4, 25, 4.4, c.shadow, `opacity="0.34"`);
+  // the tinajero: two front legs splayed, a back leg, a ring at 35 cm, a cross brace
+  const leg = (x0, x1, seed) => form([[x0 - 1.5, 0], [x0 + 1.5, 0], [x1 + 1.2, -36], [x1 - 1.4, -36]], c.wood, c.woodS, lw, seed, { ten: 0.1, off: 0.5 });
+  s += leg(1, 2.2, 61);
+  s += `<path d="M-15.6,-35 A15.8,4 0 0 1 15.6,-35" fill="none" stroke="${INK}" stroke-width="${f2(2.4 + lw)}"/><path d="M-15.6,-35 A15.8,4 0 0 1 15.6,-35" fill="none" stroke="${c.woodS}" stroke-width="2.4"/>`;
+  s += leg(-19, -13, 62) + leg(19, 13, 63);
+  s += `<path d="M-17,-13 L17,-12.2" stroke="${INK}" stroke-width="${f2(1.5 + lw)}" stroke-linecap="round"/><path d="M-17,-13 L17,-12.2" stroke="${c.wood}" stroke-width="1.5" stroke-linecap="round"/>`;
+  // the jar: Ø45 belly, narrow neck, lip
+  const jar = [[-9, -34], [-16, -39], [-21.5, -48], [-22.5, -57], [-19.5, -66], [-13.5, -74], [-10.5, -80], [-11.4, -85.4], [-9.5, -87.4], [9.5, -87.4], [11.4, -85.4], [10.5, -80], [13.5, -74], [19.5, -66], [22.5, -57], [21.5, -48], [16, -39], [9, -34], [0, -33.4]];
+  s += form(jar, c.clay, c.clayS, lw, 71, { ten: 0.5, off: 3.2, side: -1, extra:
+    `<path d="M-22,-52 Q0,-47 22,-52" stroke="${c.clayS}" stroke-width="0.7" fill="none" opacity="0.7"/><path d="M-17,-70 Q0,-66 17,-70" stroke="${c.clayS}" stroke-width="0.5" fill="none" opacity="0.6"/>` +
+    `<path d="M-17,-45 Q-20.2,-56 -15.6,-68" stroke="${c.clayH}" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.7"/>` +
+    [[8, -48, 9], [14, -52, 6], [-3, -44, 7]].map(([x, y, l]) => `<path d="M${x},${y} l0.3,${l}" stroke="${c.clayS}" stroke-width="0.9" stroke-linecap="round" opacity="0.5"/>`).join("") });
+  s += `<path d="M-15.6,-35 A15.8,4 0 0 0 15.6,-35" fill="none" stroke="${INK}" stroke-width="${f2(2.4 + lw)}"/><path d="M-15.6,-35 A15.8,4 0 0 0 15.6,-35" fill="none" stroke="${c.wood}" stroke-width="2.4"/>`;
+  s += ellInk(0, -87.4, 11.4, 2.9, mix(c.clayS, INK, 0.6), lw * 0.8);
+  if (st.totuma !== false) s += `<g transform="translate(0 -88)">${totumaSvg(c, lw, false, 5)}</g>`;
+  return s;
+}
+
+// ================================================================ WALL THINGS (flat): saint + rosary, hat, cuatro
+function saint(c, st, t, k) {
+  const lw = lwOf(k), M = c.M;
+  let s = `<path d="M0,0 L-8.2,4.4 M0,0 L8.2,4.4" stroke="${c.cordS}" stroke-width="0.3" fill="none"/>` + ajiNail(c, lw);
+  const fr = [[-9, 4], [9, 4], [9, 30], [-9, 30]];
+  s += form(fr, c.wood, c.woodS, lw, 81, { ten: 0.05, off: 0.5 });
+  const paper = mix(M.sheet, M.clay, 0.22), mantle = M.hamGran;
+  s += `<rect x="-7.6" y="5.6" width="15.2" height="22.8" fill="${paper}"/>`;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832; s += line(Math.cos(a) * 5.2, 12.3 + Math.sin(a) * 5.2, Math.cos(a) * 6.8, 12.3 + Math.sin(a) * 6.8, M.cane, 0.34, 0.9); }
+  s += `<path d="M-2.2,14.6 Q-6.4,17 -7,28.4 L7,28.4 Q6.4,17 2.2,14.6 Z" fill="${mantle}" stroke="${INK}" stroke-width="0.22"/>`;
+  s += `<path d="M-1.2,15 Q0,23 1.2,15 L2.2,28.4 L-2.2,28.4 Z" fill="${M.blanket}" opacity="0.9"/>`;
+  s += `<ellipse cx="0" cy="12.3" rx="2.1" ry="2.7" fill="${M.skin}" stroke="${INK}" stroke-width="0.2"/><path d="M-2.2,11.4 Q0,8.4 2.2,11.4 Q2.8,15 0,15.4 Q-2.8,15 -2.2,11.4 Z" fill="${mantle}" opacity="0.9"/><ellipse cx="0" cy="12.6" rx="1.5" ry="2" fill="${M.skin}"/>`;
+  s += `<ellipse cx="3.6" cy="20" rx="1.4" ry="1.7" fill="${M.skin}" stroke="${INK}" stroke-width="0.18"/><path d="M2.4,21.4 Q4,26.6 6.4,23.4 Q5.6,20.8 2.4,21.4 Z" fill="${M.sheet}" stroke="${INK}" stroke-width="0.18"/>`;
+  s += `<path d="M-3.4,5.9 Q0,4.9 3.4,5.9" stroke="${INK}" stroke-width="0.2" fill="none"/><path d="M-5.2,27.6 Q0,26 5.2,27.6" stroke="${M.cane}" stroke-width="0.4" fill="none"/>`;
+  s += `<rect x="-7.6" y="5.6" width="15.2" height="22.8" fill="none" stroke="${INK}" stroke-width="0.3"/>`;
+  // the rosary draped from the top right corner down the frame edge: 18 beads, a cross
+  const pts = Array.from({ length: 19 }, (_, i) => { const u = i / 18; return [10.4 + Math.sin(u * 5) * 1.1 + u * 1.2, 4.4 + u * 33]; });
+  s += `<path d="M${pts.map((p) => `${f2(p[0])},${f2(p[1])}`).join(" L")}" stroke="${INK}" stroke-width="0.36" fill="none"/>`;
+  pts.forEach((p, i) => { s += ellInk(p[0], p[1], i % 6 === 5 ? 0.78 : 0.55, i % 6 === 5 ? 0.78 : 0.55, i % 6 === 5 ? c.woodS : c.wood, lw * 0.5); });
+  const e = pts[18];
+  s += `<path d="M${f2(e[0])},${f2(e[1] + 0.8)} l0,5 M${f2(e[0] - 1.6)},${f2(e[1] + 2.4)} l3.2,0" stroke="${INK}" stroke-width="${f2(0.9 + lw * 0.5)}" stroke-linecap="round"/><path d="M${f2(e[0])},${f2(e[1] + 0.8)} l0,5 M${f2(e[0] - 1.6)},${f2(e[1] + 2.4)} l3.2,0" stroke="${c.cord}" stroke-width="0.7" stroke-linecap="round"/>`;
+  return s;
+}
+function hat(c, st, t, k) {
+  const lw = lwOf(k), M = c.M, felt = mix(M.cane, M.woodT, 0.45), feltS = mix(felt, M.caneL, 0.5);
+  let s = ajiNail(c, lw) + `<g transform="rotate(-7 0 8)">`;
+  s += form([[-19, 10], [-18, 7.4], [-9, 5.6], [9, 5.6], [18, 7.4], [19, 10], [12, 13], [0, 13.6], [-12, 13], ], felt, feltS, lw, 91, { ten: 0.4, off: 1.1 });
+  s += form([[-8.4, 8.2], [-8, 1.2], [-5.6, -2.6], [-1.2, -3.4], [1.6, -2.2], [5.2, -3.2], [8, 1.4], [8.6, 8.4], [0, 9.6]], felt, feltS, lw, 92, { ten: 0.45, off: 1.4, extra: `<path d="M-1,-3 Q0,2 1,-3" stroke="${feltS}" stroke-width="0.5" fill="none"/>` });
+  s += `<path d="M-8.5,5.6 Q0,7.6 8.5,5.6 L8.6,7.6 Q0,9.6 -8.5,7.6 Z" fill="${M.pot}" stroke="${INK}" stroke-width="0.2"/>`;
+  return s + `</g>`;
+}
+function cuatro(c, st, t, k) {
+  const lw = lwOf(k), M = c.M, wood = mix(M.wood, M.clay, 0.25), woodS = mix(wood, M.woodT, 0.5), neck = mix(M.woodT, M.wood, 0.5);
+  let s = ajiNail(c, lw);
+  s += form([[-2.8, 4], [2.8, 4], [3, 14], [-3, 14]], neck, mix(neck, INK, 0.3), lw, 95, { ten: 0.05, off: 0.4 });
+  [[-3.2, 6], [-3.2, 10], [3.2, 6], [3.2, 10]].forEach(([x, y]) => { s += ellInk(x, y, 0.7, 0.9, c.cord, lw * 0.5); });
+  s += form([[-1.9, 14], [1.9, 14], [1.8, 42], [-1.8, 42]], neck, mix(neck, INK, 0.3), lw, 96, { ten: 0.05, off: 0.4 });
+  s += form([[-1.8, 36], [-9.5, 40], [-11.5, 48], [-9.4, 55], [-8.2, 59.5], [-11.8, 66], [-14, 74], [-11.5, 81], [0, 83], [11.5, 81], [14, 74], [11.8, 66], [8.2, 59.5], [9.4, 55], [11.5, 48], [9.5, 40], [1.8, 36]], wood, woodS, lw, 97, { ten: 0.45, off: 2.2, extra: `<path d="M-7,44 Q-9,52 -6,58" stroke="${mix(wood, "#ffffff", 0.35)}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.8"/>` });
+  s += ellInk(0, 56.5, 3.9, 3.9, mix(M.under, INK, 0.2), lw * 0.8) + `<rect x="-5.6" y="71" width="11.2" height="1.6" fill="${neck}" stroke="${INK}" stroke-width="0.2"/>`;
+  [-1.2, -0.4, 0.4, 1.2].forEach((x, i) => { s += line(x * 0.9, 14, x * 3.6, 71.6, mix(M.bone, M.cane, 0.4), 0.14, 0.9); void i; });
+  [20, 26, 32].forEach((y) => { s += line(-1.8, y, 1.8, y, M.bone, 0.2, 0.7); });
+  return s;
+}
+function tapara(c, st, t, k) {
+  const lw = lwOf(k), M = c.M, col = mix(M.cane, M.mud, 0.38), colS = mix(col, M.caneL, 0.5), n = Math.min(3, st.n ?? 1);
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const x = i * 22, cl = 9 + 4 * hash(i + 71), top = cl;
+    const g = [[-1.6, top], [1.6, top], [2.4, top + 4.5], [5.2, top + 7], [7.6, top + 12.5], [7.2, top + 17], [3.8, top + 20], [0, top + 20.6], [-3.8, top + 20], [-7.2, top + 17], [-7.6, top + 12.5], [-5.2, top + 7], [-2.4, top + 4.5]];
+    s += `<g transform="translate(${x} 0) rotate(${f2(jit(i + 5, 2))})">` + `<path d="M0,0 L0,${f2(top)}" stroke="${INK}" stroke-width="${f2(0.5 + lw)}"/><path d="M0,0 L0,${f2(top)}" stroke="${c.cord}" stroke-width="0.5"/>` +
+      form(g, col, colS, lw, 101 + i, { ten: 0.5, off: 1.6, extra: `<path d="M-5,${top + 10} Q-5.6,${top + 15} -2.6,${top + 18}" stroke="${mix(col, "#ffffff", 0.4)}" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.8"/>` + blob(3, top + 14.5, 1.6, colS, 0.5, i + 3) }) +
+      `<path d="M-1.9,${top + 1.5} L1.9,${top + 1.5}" stroke="${c.cord}" stroke-width="0.7" stroke-linecap="round"/></g>`;
+  }
+  return s;
+}
+function taburete(c, st, t, k) {
+  const lw = lwOf(k), M = c.M, p = st.pitch ?? 0.3, hide = mix(M.sheet, M.clay, 0.3), spot = mix(M.pot, M.woodT, 0.5);
+  let s = ell(0, 0.3, 17, 17 * p * 0.8, c.shadow, `opacity="0.3"`);
+  const leg = (x0, x1, seed) => form([[x0 - 1.3, 0], [x0 + 1.3, 0], [x1 + 1.1, -26], [x1 - 1.1, -26]], c.wood, c.woodS, lw, seed, { ten: 0.1, off: 0.4 });
+  s += leg(-9, -11, 111) + leg(9, 11, 112);
+  s += `<path d="M-10,-9 L10,-9" stroke="${INK}" stroke-width="${f2(1.2 + lw)}" stroke-linecap="round"/><path d="M-10,-9 L10,-9" stroke="${c.wood}" stroke-width="1.2" stroke-linecap="round"/>`;
+  s += form([[-15, -26], [-15.5, -29.5], [-9, -31.2], [9, -31.2], [15.5, -29.5], [15, -26], [8, -24.6], [-8, -24.6]], hide, mix(hide, M.caneL, 0.4), lw, 113, { ten: 0.4, off: 0.9, extra: ell(-6, -27.6, 4, 1.8, spot, `opacity="0.85"`) + ell(8, -28.6, 3, 1.4, spot, `opacity="0.85"`) });
+  s += ellInk(0, -29.6, 15.4, 15.4 * p, hide, lw) + ell(-4, -29.8, 5.4, 5.4 * p, spot, `opacity="0.85"`) + ell(7.5, -29.4, 3.2, 3.2 * p, spot, `opacity="0.85"`);
+  s += ell(0, -29.6, 11, 11 * p, "none", `stroke="${mix(hide, M.caneL, 0.5)}" stroke-width="0.3"`);
+  return s;
+}
+
+// ================================================================ grips (local cm)
+export const GRIPS = {
+  aji: { top: { p: [0, 3.2], pose: "hold", note: "the fist closes on the bunched top of the string (held, slap); the loop over the nail otherwise" } },
+  bone: { c: { p: [0, 0], pose: "pinch", note: "pinched at the middle of the shaft" } },
+  sack: { lip: { p: [27, -8], pose: "pinch", note: "his fingers at the mouth lip" } },
+  totuma: { rim: { p: [-7, -6], pose: "hold", note: "the cup's rim" } },
+};
+export function gripPoint(kind, st = {}, which) {
+  const g = (p, pose = "hold") => ({ p, pose });
+  switch (kind) {
+    case "aji": return g([0, 3.2]);
+    case "plate": case "candle": {
+      const pi = st.pitch ?? 0.3, hh = PT * (0.35 + 0.65 * Math.min(1, pi / 0.3)), ry = PR * pi, w = which ?? "rimS";
+      return w === "rimN" ? g([0, -hh - ry + 0.3], "pinch") : w === "rimW" ? g([-PR + 0.5, -hh], "pinch") : w === "rimE" ? g([PR - 0.5, -hh], "pinch") : w === "c" ? g([0, -hh], "hold") : g([0, -hh + ry - 0.3], "pinch");
+    }
+    case "bar": {
+      const a = barAngle(st), pv = (st.pivot ?? "W") === "W" ? -1 : 1, rt = pv < 0 ? -a : a, base = which === "endW" ? [-58, 0] : which === "endE" ? [58, 0] : [0, 0];
+      const q = rot2([base[0] - pv * 65, 0], rt); return g([q[0] + pv * 65, q[1]], "hold");
+    }
+    case "bone": { const h = BONE[st.kind ?? "long"].len / 2 * 0.8; return g(which === "endW" ? [-h, 0] : which === "endE" ? [h, 0] : [0, 0], "pinch"); }
+    case "sack": return g([27, -8], "pinch");
+    case "totuma": return g([-7, -6]);
+    case "tinaja": return g([-7, -92]);
+    default: return g([0, 0]);
+  }
+}
+
+// ================================================================ placing flat props in a world view
+const viewOf = (v) => (typeof v === "string" ? SW.view(v) : v);
+// a flat prop on a wall: local +x runs along uDir (3D unit), local +y runs DOWN; P3 = where the origin is.  -> { tf, k }
+export function wallMatrix(view, P3, uDir = [1, 0, 0]) {
+  const cam = SW.camera(viewOf(view)), q0 = cam.project(P3), qu = cam.project([P3[0] + uDir[0] * 10, P3[1] + uDir[1] * 10, P3[2] + uDir[2] * 10]), qv = cam.project([P3[0], P3[1], P3[2] - 10]);
+  const a = (qu.x - q0.x) / 10, b = (qu.y - q0.y) / 10, c = (qv.x - q0.x) / 10, d = (qv.y - q0.y) / 10;
+  return { tf: `matrix(${f2(a * 1000) / 1000} ${f2(b * 1000) / 1000} ${f2(c * 1000) / 1000} ${f2(d * 1000) / 1000} ${f2(q0.x)} ${f2(q0.y)})`, k: (Math.hypot(a, b) + Math.hypot(c, d)) / 2, x: q0.x, y: q0.y, s: q0.s };
+}
+// an upright prop standing / hanging at a world point: the billboard x, y, k (px per cm there)
+export function at(view, P3) { const q = SW.camera(viewOf(view)).project(P3); return { x: q.x, y: q.y, k: q.s }; }
+
+// ================================================================ prop()
+const DRAW = { aji, nail: (c, st, t, k) => aji(c, { ...st, state: "nail" }, t, k), plate: (c, st, t, k) => plateSvg(c, st, t, k), candle, bar, bone: (c, st, t, k) => boneSvg(c, st.kind ?? "long", lwOf(k), st), sack, tinaja, totuma, saint, hat, cuatro, tapara, taburete };
+export function prop(kind, x, y, k, st = {}, t = 0) {
+  const fn = DRAW[kind]; if (!fn) throw new Error(`legend-silbon-props: unknown kind "${kind}" (${KINDS.join(", ")})`);
+  k = st.k ?? k;
+  const c = C(), fx = st.flip ? -1 : 1, id = st.id ?? kind;
+  const inner = fn(c, st, t, k);
+  let T, tf;
+  if (st.tf) { tf = st.flip ? `${st.tf} scale(-1 1)` : st.tf; T = { x: st.x ?? x, y: st.y ?? y, rot: 0 }; }
+  else {
+    if (st.hand) { const g = gripPoint(kind, st, st.grip); T = heldProp({ id, hand: st.hand, by: st.by, grip: [g.p[0] * fx, g.p[1]], k, turn: st.turn ?? false, rot0: st.rot ?? 0, state: st.state }); }
+    else if (st.on) T = restOn({ id, on: st.on, x: st.x, s: st.s, base: [0, 0], k, state: st.state });
+    else T = { x, y, rot: st.rot ?? 0 };
+    tf = `translate(${f2(T.x)} ${f2(T.y)}) rotate(${f2(T.rot)}) scale(${f2(fx * k)} ${f2(k)})`;
+  }
+  const sp = (p) => { const q = rot2([p[0] * fx * k, p[1] * k], T.rot); return [T.x + q[0], T.y + q[1]]; };
+  if (kind === "candle" && LAST.candle?.local) { LAST.candle = { flame: sp(LAST.candle.flame), lit: LAST.candle.lit, at: [T.x, T.y] }; }
+  if (kind === "plate") LAST.plate = { at: [T.x, T.y], k };
+  return `<g transform="${tf}">${inner}</g>`;
+}
+
+// ================================================================ THE BONE ROW (206)
+export const ROW_N = 206;
+let SLOTS = null;
+function slots() {
+  if (SLOTS) return SLOTS;
+  const R = SW.PLAN.ROW, [x0, x1] = R.x, ys = R.lines, last = SW.PLAN.LASTBONE;
+  let units = [];
+  for (let i = 0; i < 22; i++) units.push("long"); for (let i = 0; i < 16; i++) units.push("mid"); for (let i = 0; i < 12; i++) units.push("short"); for (let i = 0; i < 24; i++) units.push("ribs");
+  units = units.map((kd, i) => ({ kd, o: hash(i * 7.31 + 3.1) })).sort((a, b) => a.o - b.o).map((u) => u.kd);
+  const first = units.indexOf("long"); if (first > 0) [units[0], units[first]] = [units[first], units[0]];
+  const lastL = units.lastIndexOf("long"); [units[units.length - 1], units[lastL]] = [units[lastL], units[units.length - 1]];
+  const starts = [30, 78, 126, 172], out = []; let ci = 0, ui = 0, unit = 0;
+  const push = (kind, line, mirror, jx = 0, angAmp = 8) => out.push({ kind, line, mirror, jx, angAmp, i: out.length });
+  while (out.length < ROW_N) {
+    if (ci < starts.length && out.length >= starts[ci]) { for (let j = 0; j < 27 && out.length < ROW_N; j++) push("knuckle", j % 3, false, jit(out.length * 3 + 1, 2.2), 85); ci++; continue; }
+    if (ui >= units.length) { push("knuckle", out.length % 3, false, 0, 85); continue; }
+    const u = units[ui++], ln = unit++ % 3;
+    if (u === "ribs") { push("rib", ln, false); if (out.length < ROW_N) push("rib", ln, true, 2.3); } else push(u, ln, false);
+  }
+  const body = ROW_N - 1;
+  SLOTS = out.map((s, i) => {
+    const p = i / (body - 1), len = BONE[s.kind].len;
+    if (i === body) return { kind: s.kind, len, p3: [last[0], last[1], last[2]], ang: -12, line: -1, mirror: false };
+    const x = x0 + (x1 - x0) * p + (s.jx ?? 0) + jit(i * 1.9 + 2, 0.35), y = ys[s.line] + jit(i * 2.3 + 4, 1.4);
+    return { kind: s.kind, len, p3: [x, y, R.h], ang: jit(i * 1.7 + 5, s.angAmp), line: s.line, mirror: s.mirror };
+  });
+  return SLOTS;
+}
+export const rowSlot = (i) => slots()[Math.max(0, Math.min(ROW_N - 1, i))];
+export const rowCounts = () => { const o = {}; slots().forEach((s) => { o[s.kind] = (o[s.kind] ?? 0) + 1; }); return o; };
+
+export function boneRow(n, view, o = {}) {
+  const cam = SW.camera(viewOf(view)), c = C(), E = c.E, N = Math.round(clamp(n, 0, ROW_N, 0)), from = o.from ?? 0, S = slots(), items = [];
+  for (let i = from; i < N; i++) {
+    const s = S[i], P = s.p3, a = rad(s.ang), hx = Math.sin(a) * s.len / 2, hy = Math.cos(a) * s.len / 2, q0 = cam.project(P);
+    if (cam.depth(P) <= 14) continue;
+    const q1 = cam.project([P[0] + hx, P[1] + hy, P[2]]), q2 = cam.project([P[0] - hx, P[1] - hy, P[2]]), qp = cam.project([P[0] + 5 * Math.cos(a), P[1] - 5 * Math.sin(a), P[2]]);
+    const Ls = Math.hypot(q1.x - q2.x, q1.y - q2.y), ang = Math.atan2(q1.y - q2.y, q1.x - q2.x) * 180 / Math.PI, sx = Math.max(0.04, Ls / s.len), sy = Math.max(0.04, Math.hypot(qp.x - q0.x, qp.y - q0.y) / 5);
+    items.push({ i, s, q0, ang, sx, sy, z: q0.z, last: i === N - 1 });
+  }
+  items.sort((a, b) => (a.last - b.last) || (b.z - a.z) || (a.i - b.i));
+  const sh = o.shadow ?? 0.3; let out = "";
+  const tfOf = (it) => `translate(${f2(it.q0.x)} ${f2(it.q0.y)}) rotate(${f2(it.ang)}) scale(${f2(it.sx)} ${f2(it.sy)})`;
+  for (const it of items) {
+    const lw = lwOf(Math.min(it.sx, it.sy) * 1.2, 3.2), B = BONE[it.s.kind];
+    let g = ell(0.4, 0.9, B.len / 2 + 0.6, 1.2, E.shadowGround, `opacity="${sh}"`);
+    if (it.last && o.highlight) g += `<path d="M${-B.len / 2},0 L${B.len / 2},0" stroke="${E.moonPool}" stroke-width="${f2(B.w + 3.4)}" stroke-linecap="round" opacity="0.8"/>`;
+    g += boneSvg(c, it.s.kind, lw, { mirror: it.s.mirror });
+    out += `<g transform="${tfOf(it)}">${g}</g>`;
+  }
+  const nw = items[items.length - 1];
+  if (nw && o.age != null && o.age >= 0 && o.age < 0.2) {                 // dust puff on the newest bone, 6 f
+    const u = o.age / 0.2, s = nw.q0.s ?? Math.max(nw.sx, nw.sy);
+    for (let j = 0; j < 7; j++) { const a = j / 7 * 6.2832 + jit(j + 40, 0.4), r = (0.8 + 1.6 * u) * (0.8 + 0.5 * hash(j + 50)) * s, d = (1.2 + 5 * u) * s * (0.7 + 0.5 * hash(j + 60));
+      out += `<circle cx="${f2(nw.q0.x + Math.cos(a) * d)}" cy="${f2(nw.q0.y - 0.6 * s - Math.abs(Math.sin(a)) * d * 0.55 - u * 2 * s)}" r="${f2(r)}" fill="${c.dust}" opacity="${f2(0.6 * (1 - u))}"/>`; }
+  }
+  return `<g>${out}</g>`;
 }
