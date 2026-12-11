@@ -1,0 +1,30 @@
+0.00-2.10 | shot S01 | N: "Never whistle at night." | picture: -
+2.10-3.70 | shot S02 | N: "Never whistle at night." | picture: -
+3.70-6.65 | shot S03 | K: "Someone's whistling back... far away." | picture: -
+6.65-8.75 | shot S04 | N: "Far away means he's right behind you." | picture: -
+8.75-10.80 | shot S05 | N: "They call him El Silbón." | picture: -
+10.80-12.40 | shot S06 | N: "They call him El Silbón." | picture: -
+12.40-15.10 | shot S07 | G: "He hates chili." | picture: -
+15.10-19.20 | shot S08 | G: "He hates chili." / G: "Loud... good. He's far." | picture: -
+19.20-21.40 | shot S09 | G: "Loud... good. He's far." | picture: -
+21.40-28.90 | shot S10 | G: "If he gets in, he counts his bones." / G: "Whoever doesn't hear the last one... never wakes up." | picture: -
+28.90-31.60 | shot S11 | K: "It's getting quieter." | picture: -
+31.60-33.40 | shot S12 | K: "It's getting quieter." / G: "Quieter?" | picture: -
+33.40-35.70 | shot S13 | G: "Quieter?" | picture: -
+35.70-38.10 | shot S14 | - | picture: -
+38.10-40.10 | shot S15 | N: "He killed his own father." | picture: -
+40.10-44.60 | shot S16 | N: "Now he counts his bones. All two hundred and six." | picture: -
+44.60-47.00 | shot S17 | G: "I can't hear them, mija." | picture: -
+47.00-50.80 | shot S18 | K: "One, two, three," | picture: -
+50.80-53.10 | shot S19 | - | picture: -
+53.10-57.20 | shot S20 | K: "a hundred and one, a hundred and two," | picture: -
+57.20-59.40 | shot S21 | - | picture: -
+59.40-63.60 | shot S22 | - | picture: -
+63.60-65.40 | shot S23 | - | picture: -
+65.40-67.50 | shot S24 | K: "Two hundred and five..." | picture: -
+67.50-70.10 | shot S25 | K: "Two hundred and five..." | picture: -
+70.10-73.70 | shot S26 | - | picture: -
+73.70-75.90 | shot S27 | K: "Two hundred and six." | picture: -
+75.90-77.50 | shot S28 | - | picture: -
+77.50-81.70 | shot S29 | G: "Is it over? I can't hear a thing." | picture: -
+81.70-85.10 | shot S30 | - | picture: -
