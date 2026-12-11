@@ -17,7 +17,7 @@
 //     bedBack  the box bed (back, pillow at the W end, headboard) + room inside           | people IN BED: headInBed heads go here
 //     cover    the bed cover (quilt, drawn over the sleepers) + quilt / slat light + door leaf | people ON THE FLOOR / bed edge go after it
 //     over     hearth.over: steam, ash puff, sparks, soot snow, ceiling dust (+ the insert)   | after people and his body
-//     front    near-wall shell + flash wash + cold sky fill  | then S9 light on people (bodyLight, faceBoxes)  | tail = LK.grade + vignette + grain(seed): LAST
+//     front    near-wall shell + flash wash + cold sky fill + the cold moon lift (o.lift, auto from the fire level: luminance >= 22 %)  | then S9 light on people (bodyLight, faceBoxes)  | tail = LK.grade + vignette + grain(seed): LAST
 //   Also: cam (the STAGING camera: plan points of the specs land on the drawn furniture; project / depth / poly; in views with the bed drawn view-locally (JD-BED, JD-WINDOW) it already
 //     carries the bed's shift, so the pillow (325, 362, 36) and the girl's E end (440, 352, 36) are right), camRoom (the true camera: hearth, window, door, rug points),
 //     bedDx (the view's bed shift, 0 or -100), hearth (h = hearth(): svg, over, light, flame {x,y,s}, mouth, flue), door (anchors barGrip, barW, barE, nail, hole, shoeL, shoeR, shoeTop, gapMid...),
@@ -133,11 +133,13 @@ export function jdRoom(view, t = 0, o = {}) {
     const warm = lvl > 0.02, r = (q.r ?? 55) * pq.s;
     return floorPool({ x: pq.x, y: pq.y, rx: Math.min(900, r), ry: Math.min(330, r * 0.36), col: warm ? "#FF9A40" : "#7F90D0", a: (q.a ?? 0.28) * (warm ? clamp(lvl / 0.45, 0.3, 1.4) : 0.6) });
   };
+  // the storm's cold moon lift (S0: mean luminance >= 22 % in every frame, 25-40 % in shots 1-5): a screen wash, stronger the less the fire lights the room; o.lift overrides (0 = none)
+  const liftA = o.lift ?? ((lvl < 0.05 ? 0.24 : lvl < 0.35 ? 0.14 : 0.06) + (shot <= 5 ? 0.06 : 0)), liftSvg = liftA > 0.005 ? `<rect width="1080" height="1920" fill="#8D9CD6" opacity="${liftA.toFixed(3)}" style="mix-blend-mode:screen"/>` : "";
   return {
     cam, camRoom: c, bedDx: bdx || 0, view: base, framing: F ? view : null, state: st,
     back: `${P.head}${P.rBack}${P.flWall}${P.rug}`, floor: `${P.flFloor}${P.bandsFloor}${P.floorPool}`,
     mid: `${P.glass}${P.leaf}${P.furn}${P.pool}${P.moon}${P.hw}`, bedBack: `${P.bed}${P.rInside}`, cover: `${P.cover}${P.flQuilt}${P.bandsBed}${P.rLeaf}`,
-    over: `${P.hOver}${P.insert}`, front: `${P.rFront}${P.wash}${P.fill}`, tail: P.tail,
+    over: `${P.hOver}${P.insert}`, front: `${P.rFront}${P.wash}${P.fill}${liftSvg}`, tail: P.tail,
     hearth: H, door, shutterEdge, light, poolAt,
   };
 }
