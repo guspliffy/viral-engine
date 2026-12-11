@@ -64,12 +64,12 @@ function hammer(st = {}, o = {}) {
   return s;
 }
 function log(T, k, M, y, fan, seed) {
-  const R2 = (p) => { const a = fan * R, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - (p[1]) * s, p[0] * s + (p[1]) * c + y]; };
-  const L = (pts, fill, w) => poly((u, v) => T(...R([u, v])), pts, fill, w, k);
+  const RT = (p) => { const a = fan * R, c = Math.cos(a), s = Math.sin(a); return [p[0] * c - (p[1]) * s, p[0] * s + (p[1]) * c + y]; };
+  const L = (pts, fill, w) => poly((u, v) => T(...RT([u, v])), pts, fill, w, k);
   let s = L([[-17, -4.5], [17, -4.5], [18.2, -2], [18.2, 2.2], [17, 4.5], [-17, 4.5], [-18.2, 2.2], [-18.2, -2]], M.beam, 0.22);
   s += L([[-16.4, -4.0], [16.4, -4.0], [17, -3.6], [17, 0.6], [-17, 0.6], [-17, -3.6]], M.plankT, 0.12);             // the pale split face
-  for (let i = 0; i < 4; i++) s += `<path d="M${T(...R([-14 + i * 8 + seed, -2.6 + (i % 2)])).map(n)}L${T(...R([-8 + i * 8 + seed, -2.4 + (i % 2)])).map(n)}" stroke="${M.woodT}" stroke-width="${n(Math.max(1.2, 0.16 * k))}" opacity="0.7"/>`;
-  for (let i = 0; i < 3; i++) s += `<path d="M${T(...R([-12 + i * 12 + seed, 1.8])).map(n)}L${T(...R([-9 + i * 12 + seed, 2.6])).map(n)}" stroke="${M.soot}" stroke-width="${n(Math.max(1.4, 0.2 * k))}" stroke-linecap="round" opacity="0.8"/>`;   // bark furrows
+  for (let i = 0; i < 4; i++) s += `<path d="M${T(...RT([-14 + i * 8 + seed, -2.6 + (i % 2)])).map(n)}L${T(...RT([-8 + i * 8 + seed, -2.4 + (i % 2)])).map(n)}" stroke="${M.woodT}" stroke-width="${n(Math.max(1.2, 0.16 * k))}" opacity="0.7"/>`;
+  for (let i = 0; i < 3; i++) s += `<path d="M${T(...RT([-12 + i * 12 + seed, 1.8])).map(n)}L${T(...RT([-9 + i * 12 + seed, 2.6])).map(n)}" stroke="${M.soot}" stroke-width="${n(Math.max(1.4, 0.2 * k))}" stroke-linecap="round" opacity="0.8"/>`;   // bark furrows
   return s;
 }
 function logs(st = {}, o = {}) {
