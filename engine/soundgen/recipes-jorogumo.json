@@ -1,0 +1,13 @@
+{
+ "_note": "Jorogumo (11 Dec 2026): sounds the library lacks. SFX only (the score comes from the library). Takes are cut by hand with ffmpeg in storyboards/series/legend/jorogumo/jorogumo-mix.mjs --make (no CLAP: no torch on this box).",
+ "sfx": [
+  {"id": "jg-twang", "kind": "oneshot", "len": [1.2, 2], "duration": 6, "tags": ["koto", "pluck", "twang"], "prompts": ["a single koto string plucked hard once, bright metallic ring decaying, slight pitch bend down, dry, close, solo instrument, no music, no other notes", "one plucked japanese koto string, sharp attack and a long shimmering ring, single note, dry, realistic"], "seeds": [8101, 8102, 8103], "gain": 0.5, "label": "a single koto string plucked hard"},
+  {"id": "jg-falls", "kind": "oneshot", "len": [5, 20], "duration": 20, "tags": ["waterfall", "roar"], "prompts": ["a close powerful waterfall roaring into a pool, steady white water rush, constant, realistic, no music"], "seeds": [8111, 8112], "gain": 0.5, "label": "waterfall roar into a pool"},
+  {"id": "jg-wire", "kind": "oneshot", "len": [2, 4], "duration": 6, "tags": ["wire", "creak", "groan"], "prompts": ["a taut steel wire straining under load, low creaking groaning hum, tense, realistic, no music"], "seeds": [8121, 8122], "gain": 0.5, "label": "a taut wire groaning"},
+  {"id": "jg-stump", "kind": "oneshot", "len": [1, 2], "duration": 6, "tags": ["stump", "roots", "earth"], "prompts": ["a tree stump torn out of wet earth, roots snapping, earth tearing, heavy, realistic, no music"], "seeds": [8131, 8132], "gain": 0.5, "label": "stump torn from wet earth"},
+  {"id": "jg-tatami", "kind": "oneshot", "len": [2, 4], "duration": 6, "tags": ["drag", "tatami", "straw"], "prompts": ["a body dragged across straw tatami mats, rough rasping scrape, realistic, no music"], "seeds": [8141, 8142], "gain": 0.5, "label": "body dragged over tatami"},
+  {"id": "jg-scream", "kind": "oneshot", "len": [0.6, 1.5], "duration": 6, "tags": ["scream", "girl"], "prompts": ["a little girl of eight screaming once, short high frightened scream, close, realistic, no music"], "seeds": [8151, 8152], "gain": 0.5, "label": "a young girl's short scream"},
+  {"id": "jg-hyoshigi", "kind": "oneshot", "len": [0.2, 1], "duration": 6, "tags": ["wood", "clack"], "prompts": ["a single sharp clack of two hardwood clappers, hyoshigi, one hit, dry, realistic, no music"], "seeds": [8161, 8162], "gain": 0.5, "label": "one wooden clapper clack"}
+ ],
+ "music": []
+}
