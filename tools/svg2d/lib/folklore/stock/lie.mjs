@@ -1,4 +1,50 @@
-// Folklore stock: people on the ground (K2, 11 Dec 2026, Jorogumo; DESIGN.md section 4). USAGE HEADER: written last, see the end of the work.
+// Folklore stock: people on the ground (K2, 11 Dec 2026, Jorogumo, DESIGN.md section 4): lieSide, futonLie, dragFeetFirst. Any person (child / man / woman / elder, presets, layers).
+//
+//   import { lieSide, drawLie, futonLie, drawFuton, dragFeetFirst, drawDrag } from "./lie.mjs";
+//   const A = actor(person, { dir: 1 });                      // only A.person and A.P are read
+//   const s = lieSide(A, t, o);  svg += drawLie(person, s);   // or futonLie + drawFuton(person, s), dragFeetFirst + drawDrag(person, s)
+//
+// All three take t in s and screen px (k = px per head height hh, default 88); the pose is solved from numbers: no random, no clock. Units: hh, px, deg, s. `val` = a number OR a
+// function of t (s). Every returned point is a screen px [x, y]. The layout solves are silent (no limb logs): only the figure the draw call paints writes arm / hand / leg / head logs.
+// The body is a front / profile figure ROLLED on screen by at.rot about the pelvis (the lieInBed idea), so the face, hair, hem and head tilt turn with it; legs that must stay put while the
+// torso turns (sitting up) are aimed at screen points. What lies on a surface is placed by its own joints (lowest point of the body = the surface line), never by eye.
+//
+// lieSide(A, t, o)  the girl asleep on a flat warm rock on her side (key-I1), knees a little bent, head on her straight under-arm (her pillow), top arm over the hip.
+//   o = { k 88, x 540 (pelvis x at t 0), y 1000 (the rock top), dir +1 (the feet lie toward screen right, head left; -1 mirrors), view "side" (yaw 12 from front) | "above" (yaw 38, 3/4 from above), yaw,
+//         edge (px x where the rock ends on the feet side; default none), water (px y of the water surface; default y + 0.5 k),
+//         footIn 0..1 val: the TOP foot goes over the edge: ankle at edge + dir (0.22 k + footDx k), 0.2 k under the water line (the shin hangs down); sink 0..1 val: ankle 0.4 k deeper (legs in to the knees);
+//         slide { t0 0, dur 2, d hh }: the body slides d hh toward the feet (eased), the foot follows 0.4 d; curl 0.45 (knee bend 0..1),
+//         lids "fakeSleep" (default) | "slit" | "open", pulse [t, ...]: lids slit for 4 f (1/7.5 s) at each time (needs the girl face: colours browC), wake 0..1 val: the torso lifts up to 34 deg, expr shout,
+//         the top wrist goes to o.grabAt [x, y] px (the father's grip); on: surface id }
+//   -> { kind, pose, at, dir, view, surf, edge, water, x, ankle { L, R }, foot (the hanging ankle: tie the thread here), toe, headAt, wrist (top wrist), hip, cut { y, x }, state }.
+//   Draw: drawLie(person, s) clips the figure with s.cut when a foot is in the water (everything past the edge and under the water line is hidden): draw it BEFORE the water's front ripples, AFTER
+//   the rock. Out of reach (foot target farther than the leg) the leg just stretches to 0.995: choose x so the knee is near the edge (x = edge - 1.3 k for a child, k 70; a longer slide needs a larger gap).
+//
+// futonLie(A, t, o)  on the back, head on a pillow, quilt over the body; sits up; sits against a wall with the knees up and an axe across them; head drops onto it.
+//   o = { k 88, dir +1 (feet right, head left; -1 mirrors), view "side" | "above34" (3/4 from above) | "feet" (looking up the futon from its foot end) | "above" (straight above),
+//         pillow [x, y] (the HEAD CENTRE, px), pillowH 0.35 hh (the home builder's pillow thickness), mat (px y of the mattress top; default pillow y + (pillowH + 0.5) k), quilt "indigo" | "rust" | "pink" | "#hex",
+//         eyes "shut" (default) | "open" | "look" (+ lookAt [x, y]: pupils toward it), expr (a state for open eyes), arm "under" (default: both arms under the quilt) | "out" (the near arm lies on top of it),
+//         sitUp t0 s (14 f: the torso rises, the quilt slides to the lap, the hands rest in the lap; pelvis and legs stay), sitDur 14/30, sitAng -4 (deg from upright, - = leans back),
+//         knees 0..1 val (legs from straight to knees up, feet flat; default: eases in over 0.8 s from wallSit), wallSit t0 s (= knees up from there, sitAng -8), wall (px x of the wall behind the head end:
+//         he scoots back, over scootDur 0.7 s from the end of the sit-up, until the back of the pelvis touches it), axe true (both hands carry the axe from the sit-up: lap, then the knees),
+//         doze t0 s (dozeDur 1.0 s: the torso folds forward at the waist and the head rests on the axe over the knees), on }
+//   -> { kind, pose, at, dir, view, mat, pel (the pelvis, fixed), uS (sit-up 0..1), knees, dozeU, quilt, head, pillow, knee (the top of the knees), backX (the wall x), wrist { L, R }, near (the arm
+//   nearer the camera: "R" when dir 1), state }.  Hold the axe with hold.mjs: holdProp(person, s.pose, s.at, s.near, prop) (turn: false, rot0: 0 = the haft level; the proof draws a stand-in).
+//   Draw order: drawFuton(person, s) = body, quilt (a draped hull round chest-or-lap, pelvis, knees, ankles, toes; turned cuff, 3 quilting lines), the out-arm again over the quilt (mask of its own
+//   outline). DRAW THE PILLOW AND MATTRESS BEFORE IT, the wall before it, the axe AFTER it. Views "feet" / "above" are posed in 3D on the mattress (at.dz 0.5 / 0.95): shut / open / look / out / sitUp work,
+//   wallSit / axe / doze are side + above34 only.
+//
+// dragFeetFirst(A, t, o)  prone on her front, arms reaching ahead (toward her head), clawing in turn, pulled by the ankles feet first; then pulled back out by the arms.
+//   o = { k 88, view "side" (profile, floor line y) | "above" (back view 3/4, pelvis at [x, pelY], no floor), heading 0 (deg: the screen direction the FEET lead, 0 = right, 90 = down; side: 0 or 180),
+//         x 540, y 1000 (the floor) / pelY (above: the pelvis y; default y - 0.4 k), speed 1.2 hh/s (the pelvis moves along `heading`), t0 0, period 16 f (a hand every 8 f: planted + sliding 0.6 of the body's
+//         speed, then lifted 0.12 hh and reaching ahead), reverseAt t s (from there over revDur 0.5 s the pull turns round: she is pulled back by the arms, hands held at s.handsAt, ankles drop to the floor),
+//         handsTo [x, y] (override of s.handsAt: default straight ahead of her one reach (0.9 arm) from her pelvis), expr "fear", cut { c: [x, y], n: [nx, ny] } (the dark corner: keep (p - c) . n < 0), on }
+//   -> { kind, pose, at, view, heading, dir, floor, x (pelvis x), rev 0..1, travel (hh along the heading), ankle { L, R }, ankleMid (the thread is tied here), headAt, wrist { L, R }, handsAt (where the father's
+//   hands must be while rev > 0), hip, cut, state }.  drawDrag(person, s) clips the legs by s.cut (the half plane): paint the black corner over that side yourself. Knees stay straight (the stock only bends
+//   knees forward = down on a prone body). The nightshirt hem and the bob follow the body (no lag).
+//
+// Stock limits: lying = at.rot +-90 about the pelvis, so a layer that draws from the vertical (hat, rucksack) lies with her; the head tilt carries its own 3D swing, undone with pose.head.dy (headTilt()).
+// Proof: stock/proof/lie.mjs (one 12 fps TIMELINE: lieSide, futon.man, futon.cast, futon.views, drag; every move start to end and into the next), gates limbgate + headcheck + facecheck + contactcheck.
 import { solve, add, sub, mul, len, unit, project, unproject, clamp, smooth, D2R, lerp } from "../../kit/skeleton.mjs";
 import { stand } from "../../kit/moves.mjs";
 import { INK, n, smoothD, pathD, mix, shadeOf, uid, inkW } from "./draw.mjs";
@@ -9,6 +55,8 @@ const ease = smooth;
 const solveQ = (person, pose, at) => quiet(() => person.fig.solve(pose, at));   // the layout solves are silent: only the drawn figure writes the limb logs
 const val = (v, t, d = 0) => (typeof v === "function" ? v(t) : v ?? d);       // a number or a function of t (s)
 const sdOf = (S) => (S === "L" ? 1 : -1);
+// a head turned in the picture plane by `tilt` deg: the kit also swings the head centre round the neck by that angle (Rz), so lift it back along the body axis (dy) and the head stays one neck length from the shoulders
+const headTilt = (P, tilt, nod, yaw = 0) => ({ yaw, nod, tilt, dy: (P.head - P.neck) * (1 - Math.cos(tilt * D2R)) });
 const other = (S) => (S === "L" ? "R" : "L");
 // a foot target given by its ANKLE (the stock foot is placed by its ball): heel up `pitch` deg about the ball
 const ballFor = (ankle, pitch, P) => { const F = P.foot, c = Math.cos(pitch * D2R), s = Math.sin(pitch * D2R), a = -0.47 * F, b = P.ankle; return [ankle[0], ankle[1] - (-a * s + b * c), ankle[2] - (a * c + b * s)]; };
@@ -28,15 +76,15 @@ const JN = Object.keys(RAD);
 // ================================================================== lieSide
 export function lieSide(A, t, o = {}) {
   const person = A.person, P = A.P, k = o.k ?? 88, dir = o.dir ?? 1, view = o.view ?? "side", x0 = o.x ?? 540, surf = o.y ?? 1000;
-  const edge = o.edge ?? 1e9, water = o.water ?? surf + 0.5 * k, S0 = o.slide ?? {}, sl = S0.d ? S0.d * ease((t - (S0.t0 ?? 0)) / (S0.dur ?? 2)) : 0;
+  const edge = o.edge ?? 1e9 * dir, water = o.water ?? surf + 0.5 * k, S0 = o.slide ?? {}, sl = S0.d ? S0.d * ease((t - (S0.t0 ?? 0)) / (S0.dur ?? 2)) : 0;
   const footIn = clamp(val(o.footIn, t)), sink = clamp(val(o.sink, t)), wake = clamp(val(o.wake, t)), curl = o.curl ?? 0.45;
   const rot = -90 * dir, Y = (o.yaw ?? (view === "above" ? -38 : -12)) * dir, B = dir > 0 ? "R" : "L", T = other(B);   // B = the bottom side, T = the top side
   const x = x0 + dir * sl * k;
   const lids = o.lids ?? "fakeSleep", pulse = (o.pulse ?? []).some((tp) => t >= tp && t < tp + 4 / 30);
   const build = (atY) => {
     const at = { x, y: atY, k, yaw: Y, rot, on: o.on }, p = stand(t, { contra: dir, blinks: [] }, P);
-    p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = -dir * 34 * wake; p.bend = 14 + 10 * wake; p.roll = 0; p.legPole = [0, 0, 1];
-    p.head = { yaw: 0, nod: 8 - 6 * wake, tilt: -dir * 14 * (1 - wake) };
+    p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = dir * 34 * wake; p.bend = 14 + 10 * wake; p.roll = 0; p.legPole = [0, 0, 1];
+    p.head = headTilt(P, -dir * 14 * (1 - wake) + 0.5 * p.side, 8 - 6 * wake);
     p.expr = wake > 0.25 ? "shout" : lids === "open" ? "calm" : lids === "slit" || pulse ? { state: "slit", slit: 1 } : "fakeSleep";
     p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
     const pivot = [0, P.hip, 0], th = P.thigh + P.shin;
@@ -50,7 +98,7 @@ export function lieSide(A, t, o = {}) {
     p.feet = {}; leg(B, false); leg(T, footIn > 0 || sink > 0);
     // arms: the bottom arm reaches up past the head and folds back under the cheek (the head lies on it); the top arm lies forward over the waist
     const T0 = solve({ ...p, hands: {} }, P).T, shB = B === "L" ? T0.sL : T0.sR, shT = T === "L" ? T0.sL : T0.sR, sB = sdOf(B), sT = sdOf(T);
-    const hB = { at: add(shB, [sB * 0.05, 0.97 * (P.ua + P.fa), 0.1]), elbow: add(shB, [sB * 0.1, P.ua, 0.05]), pose: "open" };   // straight on under the head: the arm is her pillow
+    const hB = { at: add(shB, [sB * 0.05, 0.97 * (P.ua + P.fa), 0.1]), elbow: add(shB, [sB * 0.1, P.ua, 0.05]), pose: "open", touch: { id: person.owner } };   // straight on under the head: the arm is her pillow
     const wrT = [sT * 0.5, P.hip - 0.45, 0.75], hT = { at: wrT, elbow: add(shT, [sT * 0.7, -0.4, 0.3]), pose: "open" };
     if (wake > 0 && o.grabAt) { const g = toFig(o.grabAt, at, Y, pivot, 0.3); hT.at = add(wrT, mul(sub(g, wrT), wake)); hT.elbow = add(hT.elbow, mul(sub(add(shT, [sT * 0.5, 0.1, 0.6]), hT.elbow), wake)); }
     p.hands = { [B]: hB, [T]: hT };
@@ -60,22 +108,29 @@ export function lieSide(A, t, o = {}) {
   const names = JN.filter((nm) => !(footIn > 0 || sink > 0) || !(nm.endsWith(T) && /knee|ankle|toe/.test(nm)));   // the hanging leg is in the water: not part of the contact
   for (let i = 0; i < 4; i++) {
     R = solveQ(person, F.p, F.at);
-    const keep = names.filter((nm) => R.P[nm][0] < edge);
+    const keep = names.filter((nm) => dir > 0 ? R.P[nm][0] < edge : R.P[nm][0] > edge);
     atY += surf - lowest(R, k, keep); F = build(atY);
   }
   R = solveQ(person, F.p, F.at);
+  if (wake > 0.05) {   // waking: the head follows the neck line (headcheck HEAD_TILT): turn it to the neck -> head direction, three damped passes
+    for (let i = 0; i < 3; i++) {
+      const nk = R.P.neck, hc = R.P.head, a = (Math.atan2(hc[0] - nk[0], -(hc[1] - nk[1])) / D2R), cur = F.p.head.tilt + rot;
+      F.p.head = headTilt(P, F.p.head.tilt + (wrap(a - cur)) * 0.5 * wake, F.p.head.nod); R = solveQ(person, F.p, F.at);
+    }
+  }
   const pt = (nm) => [R.P[nm][0], R.P[nm][1]];
   return { kind: "lieSide", pose: F.p, at: F.at, dir, view, surf, edge, water, x,
     ankle: { L: pt("ankleL"), R: pt("ankleR") }, foot: pt("ankle" + T), toe: pt("toe" + T), headAt: pt("head"), wrist: pt("wrist" + T), hip: pt("pelvis"),
-    cut: footIn > 0 || sink > 0 ? { y: water, x: edge, keep: "above" } : null, state: { pose: F.p } };
+    cut: footIn > 0 || sink > 0 ? { y: water, x: edge, keep: "above" } : null, dirOf: dir, state: { pose: F.p } };
 }
 
 // the figure, with the water cut when the legs are in the pool: everything right of `edge` and under `water` is hidden (clip the whole figure)
 export function drawLie(person, s, o = {}) {
   const ds = person.layers?.length ? drawLayered : drawStock, svg = ds(person, s.pose, s.at);
   if (!(s.cut && o.cut !== false)) return svg;
-  const id = uid("lc"), W = 4000;
-  return `<clipPath id="${id}"><path d="M-${W},-${W} H${W} V${n(s.cut.y)} H${n(s.cut.x)} V${W} H-${W} Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`;
+  const id = uid("lc"), W = 4000;   // keep everything except the quarter plane beyond the edge (x past it on the feet side) and under the water line
+  const d = s.dir > 0 ? `M-${W},-${W} H${W} V${n(s.cut.y)} H${n(s.cut.x)} V${W} H-${W} Z` : `M-${W},-${W} H${W} V${W} H${n(s.cut.x)} V${n(s.cut.y)} H-${W} Z`;
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`;
 }
 
 // ================================================================== futonLie
@@ -114,7 +169,7 @@ export function futonLie(A, t, o = {}) {
     p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = 0; p.bend = lean; p.roll = 0; p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
     const eyes = o.eyes ?? "shut", look = o.lookAt ? clamp((o.lookAt[0] - pillow[0]) / (3 * k), -1, 1) : 0;
     p.expr = eyes === "shut" ? { state: "calm", blink: 1 } : eyes === "look" ? { state: "calm", look } : (o.expr ?? "calm");
-    p.head = { yaw: 0, nod: lerp(-6, 6, uS) + 30 * dozeN, tilt: dir * 0.85 * lean };
+    { const nd = lerp(-6, 6, uS) + 30 * dozeN; p.head = headTilt(P, dir * (lean + 0.7 * 30 * dozeN), nd); }
     p.feet = {}; p.legPoles = {};
     for (const S of ["L", "R"]) {
       const hl = hipLie(S), hp = project([sdOf(S) * P.hw, P.hip, 0], at, Y, pivot), D = lerp(0.97 * th, 0.82 * P.thigh, kn) * k, an = [hl[0] + dir * D, mat - (P.ankle + 0.08) * k];
@@ -216,7 +271,7 @@ export function dragFeetFirst(A, t, o = {}) {
     const at = { x: pelX, y: atY, k, yaw: Y, rot, on: o.on }, p = stand(tt, { contra: dir, blinks: [] }, P);
     p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = 0; p.bend = 0; p.roll = 0; p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
     p.expr = o.expr ?? "fear";
-    p.head = { yaw: 0, nod: -12, tilt: view === "above" ? 0 : dir * 55 };
+    p.head = headTilt(P, view === "above" ? 0 : dir * 24, -12);
     p.feet = {}; p.legPoles = {};
     const q = footPitchFor(Y, rot, dir > 0 ? 12 : 168);   // toes trail along the floor, pointing away from the head
     for (const S of ["L", "R"]) {
@@ -233,7 +288,7 @@ export function dragFeetFirst(A, t, o = {}) {
       const wc = [shS[0] + hd[0] * c.rel * k, (view === "above" ? shS[1] + hd[1] * c.rel * k : floor - 0.14 * k) - c.lift * k];
       const side = (S === "L" ? 1 : -1) * 0.09 * k, wh = [handsAt[0] - hd[1] * side * 0 + (fd[1] ? side * 0.7 : 0), handsAt[1] + (fd[1] ? 0 : side * 0.0)];
       const w = [lerp(wc[0], wh[0], r), lerp(wc[1], wh[1], r)];
-      p.hands[S] = { at: toFig(w, at, Y, pivot, cz), elbow: add(sh3, [sdOf(S) * 0.5, 0.2, 0.9]), pose: c.grip || r > 0.5 ? "hold" : "open" };
+      p.hands[S] = { at: toFig(w, at, Y, pivot, cz), elbow: add(sh3, [sdOf(S) * 0.5, 0.2, 0.9]), pose: c.grip && r < 0.5 ? "hold" : "open", touch: { id: person.owner } };
     }
     return { p, at };
   };
