@@ -17,7 +17,7 @@ import { INK, n, lerp, lerp2, sgn, clamp, smoothD, shape, poly, line, ellipse, l
 const prop = { H: 6.4, head: 5.9, neck: 5.3, shoulder: 5.14, hip: 3.2, knee: 1.75, ankle: 0.26, sw: 0.56, hw: 0.36, ua: 1.2, fa: 1.08, hand: 0.62,
   foot: 0.85, armW: 0.24, legW: 0.34, neckW: 0.22, hunch: 0 };
 const heads = { oval: { w: 0.78, chin: 1.05, jaw: 0.42 }, heart: { w: 0.82, chin: 1.08, jaw: 0.38 }, square: { w: 0.80, chin: 1.0, jaw: 0.55 } };
-const slots = { head: ["oval", "heart", "square"], hair: ["bun", "scarf", "bob"], face: ["mark", "crowsfeet", "lips"],
+const slots = { head: ["oval", "heart", "square"], hair: ["bun", "scarf", "bob", "loops"], face: ["mark", "crowsfeet", "lips"],
   garment: ["blouse", "dress", "coat"], palette: ["teal", "plum", "rust"] };
 const colours = { skin: "#eac0a0", skinS: "#d7ab8a", hair: "#2b2030", hairS: "#1e1624", sheen: "#4a3a55", blouse: "#f4f2ec", blouseS: "#d6d0c4",
   sash: "#f2a93b", sashS: "#c98a2c", scarf: "#f2a93b", scarfS: "#c98a2c", bot: "#3a2f45", shoe: "#3a2a2a", mouth: "#6a2a38" };
@@ -57,6 +57,25 @@ function hair(F, c, ctx) {
     if (!F.back && k >= 50) out.front += line(toScreen(F, [[F.fcx - 0.3 * F.cf, -0.36], [F.fcx - 0.05 * s, -0.47], [F.fcx + 0.3 * F.cf, -0.36]]), c.scarfS, lineW(k), { smooth: true });
     const [kx, ky] = nape(0.1, 0.3, 0.52), tails = [[kx - 0.04, ky], [kx - 0.16, ky + 0.3], [kx - 0.06, ky + 0.32], [kx + 0.02, ky + 0.08], [kx + 0.08, ky + 0.3], [kx + 0.16, ky + 0.26], [kx + 0.05, ky]];
     put(fill(F, tails, c.scarf, c.scarfS, k, 0.35) + fill(F, ring(kx, ky, 0.09, 0.07, 12), c.scarf, c.scarfS, k));
+  } else if (kind === "loops") {
+    // Painted Skin K1 (the girl): centre-part cap, two loops r 0.22 (ring + dark hole, tie in c.tie when set) on the crown sides at +-0.38 across the head and
+    // y -0.40, and a straight fall behind the head to the waist (+2.1). The far loop sits behind the head from a 3/4 turn; the fall hangs in front of the
+    // back only seen from behind (then arms and sleeves still draw over it).
+    out.cap = capLocal(F, { vol: 1.07, side: -0.14 + up, awaySide: 0.06, nape: 0.3, backY: 0.3, fringe: hl(-0.38, 0.05) });
+    const cx = -0.06 * s, near = F.back ? 0 : -Math.sign(s || 1);
+    const loop = (L) => {
+      const x = cx + L * 0.38 * F.cy, y = -0.4, pts = ring(x, y, 0.22, 0.2, 18), hole = ring(x + 0.01, y + 0.01, 0.09, 0.075, 12);
+      let g = fill(F, pts, c.hair, c.hairS, k) + fill(F, hole, c.hairS, null, k, 0);
+      if (k >= 50) g += line(toScreen(F, [[x - 0.14, y - 0.06], [x - 0.05, y - 0.15], [x + 0.06, y - 0.16]]), c.sheen, lineW(k) * 1.3, { smooth: true });
+      if (c.tie) g += fill(F, [[x - 0.07, y + 0.17], [x + 0.07, y + 0.17], [x + 0.08, y + 0.26], [x - 0.08, y + 0.26]], c.tie, c.tieS ?? c.hairS, k);
+      return g;
+    };
+    const fx = cx - 0.12 * s, wv = 1 - 0.25 * F.as;
+    const fall = [[-0.3, 0.1], [-0.38, 0.7], [-0.36, 1.4], [-0.3, 2.0], [-0.12, 2.12], [0.12, 2.1], [0.3, 2.0], [0.36, 1.4], [0.38, 0.7], [0.3, 0.1]].map(([x, y2]) => [fx + x * wv, y2]);
+    const fl = fill(F, fall, c.hair, c.hairS, k);
+    const farFront = F.as < 0.35;
+    if (F.back) out.front += fl + loop(-1) + loop(1);
+    else { out.back += fl; out.back += farFront ? "" : loop(-near); out.front += (farFront ? loop(-1) + loop(1) : loop(near)); }
   } else {
     out.cap = capLocal(F, { vol: 1.1, side: -0.12 + up, awaySide: 0.3, nape: 0.42, backY: 0.42, fringe: hl(-0.34, 0.04, 0.12) });
     const W = F.rx * 1.2, sh = -0.12 * s - 0.08 * s * F.as;
@@ -70,9 +89,34 @@ function hair(F, c, ctx) {
   return out;
 }
 
+// ---- expression `shut` (Painted Skin K1, the girl weeping): pose.expr = "shut" or { state: "shut", ... }. The pose hook turns it into a calm face with the
+// eyes shut (stock blink 1: the closed arc, brows 0.02 lower); face() then paints the stock brows out in skin and draws them again with the inner end
+// 0.07 up and the outer end 0.015 down, and two tears (one per visible eye): a light-blue trail from the lid down the cheek ending in a drop 0.045 x 0.065.
+function poseHook(p0) {
+  const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state;
+  if (st !== "shut") return p0;
+  return { ...p0, expr: { ...(typeof ex === "object" ? ex : {}), state: "calm", blink: 1, talk: 0, gs: "shut" } };
+}
+function shutFace(F, c, fb, ctx) {
+  const k = F.k, sp = ctx.sp, by = fb.ey - 0.23 + 0.02;
+  let s = "";
+  for (const e of fb.eyes) {
+    const sd = e.side, w = e.w, cx = fb.fx(sd * 0.18), r = 0.1 * (w / sp.eye[0]), p0 = F.p(cx - sd * r, by), p1 = F.p(cx + sd * r, by), pm = F.p(cx, by - 0.025);
+    s += `<path d="M${n(p0[0])},${n(p0[1])} Q${n(pm[0])},${n(pm[1])} ${n(p1[0])},${n(p1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(Math.max(1.5, sp.browW * k) + 4)}" stroke-linecap="round"/>`;
+    const a = F.p(cx - sd * r * 1.05, by - 0.075), b = F.p(cx + sd * r, by + 0.015), m = F.p(cx - sd * r * 0.1, by - 0.05);
+    s += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${c.brow ?? c.hair}" stroke-width="${n(Math.max(1.5, sp.browW * k))}" stroke-linecap="round"/>`;
+    // tear: from the lid centre down the cheek, on the cheek side of the eye
+    const t0 = F.p(cx + sd * 0.01, fb.ey + 0.06), t1 = F.p(cx + sd * 0.02, fb.ey + 0.22), td = F.p(cx + sd * 0.02, fb.ey + 0.26);
+    s += line([t0, t1], "#bfe0ee", Math.max(1.2, 0.022 * k), { smooth: false })
+      + `<path d="M${n(td[0])},${n(td[1] - 0.035 * k)} Q${n(td[0] + 0.045 * k)},${n(td[1] + 0.01 * k)} ${n(td[0])},${n(td[1] + 0.03 * k)} Q${n(td[0] - 0.045 * k)},${n(td[1] + 0.01 * k)} ${n(td[0])},${n(td[1] - 0.035 * k)} Z" fill="#cfeaf4" stroke="#7fb3c9" stroke-width="${n(Math.max(0.8, 0.01 * k))}"/>`;
+  }
+  return s;
+}
+
 function face(F, c, fb, ctx) {
   const k = F.k, slot = ctx.id.face;
   let s = "";
+  if (ctx.pose.expr?.gs === "shut") s += shutFace(F, c, fb, ctx);
   if (slot === "mark") {
     if (F.as < 0.85) { const m = F.p(fb.fx(F.f * 0.15), 0.22 + fb.nodY); s += ellipse(m, Math.max(1, 0.014 * k), Math.max(1, 0.014 * k), "#3a1f2a"); }
   } else if (slot === "crowsfeet" && k >= 70) {
@@ -187,4 +231,4 @@ function outfit(ctx) {
   return { legs: g === "coat" ? "trousers" : "skin", legFill: "bot", legShade: "botS", boots: 0, ticks: false, sleeve: { fill: topF, shade: topS }, skirt, top, capsFar: "", capsMid: "", over: "" };
 }
 
-export default { prop, heads, slots, colours, palettes, faceCol, faceSpec, hair, face, outfit };
+export default { prop, heads, slots, colours, palettes, faceCol, faceSpec, hair, face, outfit, pose: poseHook };
