@@ -138,14 +138,15 @@ function faceMap(F) {
 // the hair-free window of the head (local x): front +-0.25 (centre gap 0.5), the face half in profile
 function faceWindow(F) {
   if (F.back) return null;
-  const a = lerp(-0.25, -0.03, F.as) - 0.02, b = lerp(0.25, 0.7, F.as);
+  const a = lerp(-0.31, -0.13, F.as), b = lerp(0.31, 0.7, F.as);
   return F.f > 0 ? [a, b] : [-b, -a];
 }
 
 // ---------------------------------------------------------------- hair: 7 strands per side + 5 back shapes, hung along gravity
 const STRANDS = [];
-for (const sd of [-1, 1]) for (let i = 0; i < 7; i++) STRANDS.push({ phi: sd * (72 + i * 13), len: 3.1 + 1.5 * hash(i, sd + 2), w: 0.16 + 0.07 * hash(i, sd + 5), top: -0.3 + 0.04 * hash(i, sd + 7), spread: 0.5 + 0.18 * hash(i, sd + 9), chev: i === 0 || i === 2, ph: 6.28 * hash(i, sd + 11), id: i + (sd > 0 ? 7 : 0) });
+for (const sd of [-1, 1]) for (let i = 0; i < 7; i++) STRANDS.push({ phi: sd * (72 + i * 13), len: 3.1 + 1.5 * hash(i, sd + 2), w: 0.16 + 0.07 * hash(i, sd + 5), top: -0.4 + 0.04 * hash(i, sd + 7), spread: 0.5 + 0.18 * hash(i, sd + 9), chev: i === 0 || i === 2, ph: 6.28 * hash(i, sd + 11), id: i + (sd > 0 ? 7 : 0) });
 for (let j = 0; j < 5; j++) STRANDS.push({ phi: 180 + (j - 2) * 14, len: 3.9 + 0.7 * hash(j, 31), w: 0.36, top: -0.36, spread: 0.28, chev: j === 1 || j === 3, ph: 6.28 * hash(j, 33), id: 14 + j, backShape: true });
+for (let j = 0; j < 8; j++) { const sd = j % 2 ? 1 : -1; STRANDS.push({ phi: sd * (84 + 9 * j), len: 1.6 + 2.2 * hash(j, 61), w: 0.05, top: -0.3, spread: 0.75 + 0.35 * hash(j, 62), chev: false, ph: 6.28 * hash(j, 63), id: 19 + j, fly: true }); }
 function ribbon(axis, widths) {
   const L = [], Rr = [];
   for (let i = 0; i < axis.length; i++) {
@@ -160,14 +161,16 @@ function strandList(F, st, floorY, win) {
     const A = (F.yaw + sp.phi) * D2R, sA = Math.sin(A), cA = Math.cos(A), N = 6, axis = [];
     for (let j = 0; j <= N; j++) {
       const v = j / N;
-      let x = sA * (0.33 + sp.spread * Math.pow(v, 0.55)) + (sp.backShape ? -0.1 * F.s * v : 0) + lag[0] * v * v + 0.06 * Math.sin(sw + sp.ph) * v * v, y = sp.top + (sp.len - sp.top) * v + lag[1] * v * v;
+      let x = sA * (0.2 + 0.13 * clamp(v * 8) + sp.spread * Math.pow(v, 0.55)) + (sp.backShape ? -0.1 * F.s * v : 0) + lag[0] * v * v + 0.06 * Math.sin(sw + sp.ph) * v * v + 0.05 * Math.sin(v * 8 + sp.ph) * clamp(v * 3), y = sp.top + (sp.len - sp.top) * v + lag[1] * v * v;
       // the face stays free: at head level a strand never enters the face window
-      if (win && y < 0.6) { const h = sp.w * 0.5 + 0.02; if (x > win[0] - h && x < win[1] + h) x = Math.abs(x - (win[0] - h)) < Math.abs(x - (win[1] + h)) && win[0] - h > -0.5 ? win[0] - h : (win[1] + h < 0.5 ? win[1] + h : win[0] - h); }
+      if (win && sp.fly && y > -0.36 && y < 0.62 && x > win[0] - 0.05 && x < win[1] + 0.05) { axis.length = 0; break; }
+      if (win && !sp.fly && y > -0.36 && y < 0.62) { const h = sp.w * 0.42, lo = win[0] - h, hi = win[1] + h; if (x > lo && x < hi) x = (x - lo < hi - x && lo > -0.6) || hi > 0.6 ? lo : hi; }
       let px = F.x + x * k, py = F.y + y * k;
       if (py > floorY - 0.04 * k) { const ex = py - (floorY - 0.04 * k); py = floorY - (0.04 + 0.03 * hash(sp.id, 3)) * k; px += (Math.abs(lag[0]) > 0.05 ? sgn(lag[0]) : sgn(sA || hash(sp.id, 4) - 0.5)) * ex * 0.85; }
       axis.push([px, py]);
     }
-    const w = sp.w * k, it = { axis, widths: [w * 0.75, w, w * 1.05, w, w * 0.85, w * 0.55, w * 0.04], chev: sp.chev, z: cA, id: sp.id };
+    if (axis.length < N + 1) continue;
+    const w = sp.w * k, it = { axis, widths: [w * 0.5, w * 0.95, w * 1.05, w, w * 0.8, w * 0.45, w * 0.03], chev: sp.chev, z: cA, id: sp.id };
     it.pts = ribbon(axis, it.widths); it.d = smoothD(it.pts, true, 0.25);
     (cA < -0.25 ? back : front).push(it);
   }
@@ -197,10 +200,10 @@ function capPts(F, win) {
   const sp = Array.from({ length: 9 }, (_, i) => ({ a: Math.PI * (1.14 + 0.72 * (i / 8)), h: 0.12 + 0.08 * hash(i, 21) }));
   const top = [];
   for (let i = 0; i <= N; i++) { const a = Math.PI + (i / N) * Math.PI; top.push({ a, r: 1 }); }
-  for (const q of sp) top.push({ a: q.a, r: 1 + q.h / RY }, { a: q.a - 0.055, r: 1 }, { a: q.a + 0.055, r: 1 });
+  sp.forEach((q, i) => top.push({ a: q.a + 0.07 * (hash(i, 23) - 0.5), r: 1 + (q.h * 1.5) / RY }, { a: q.a - 0.1, r: 1 }, { a: q.a + 0.1, r: 1 }));
   top.sort((p, q) => p.a - q.a);
   pts.push([-RX * 1.0, side]);
-  for (const q of top) pts.push([RX * Math.cos(q.a) * (q.r > 1 ? 1 + (q.r - 1) * 0.6 : 1) - 0.03 * F.s, RY * Math.sin(q.a) * q.r]);
+  for (const q of top) pts.push([RX * Math.cos(q.a) * (q.r > 1 ? 1 + (q.r - 1) * 0.9 : 1) - 0.03 * F.s, RY * Math.sin(q.a) * q.r]);
   pts.push([RX, side]);
   if (!win) { pts.push([RX * 0.8, 0.42], [0.3, 0.56], [0, 0.6], [-0.3, 0.56], [-RX * 0.8, 0.42]); return pts; }
   // the hairline: down the temple, a widow's peak in the middle of the window
@@ -245,7 +248,7 @@ function footDraw(ctx, S) {
   const d3 = [J["toe" + S][0] - J["ball" + S][0], J["toe" + S][2] - J["ball" + S][2]], m = Math.hypot(d3[0], d3[1]) || 1, lat3 = [d3[1] / m, -d3[0] / m];
   const lat = [(lat3[0] * Math.cos(Y) + lat3[1] * Math.sin(Y)) * k, 0], fw = [to[0] - ba[0], to[1] - ba[1]], fl = Math.hypot(fw[0], fw[1]) || 1, fu = [fw[0] / fl, fw[1] / fl];
   const fs = Math.abs(lat[0]) / k, r = 0.085 * k, lobes = [];   // fs 1 = the foot points at the camera (3 lobes side by side), 0 = side-on (staggered)
-  for (const i of [-1, 0, 1]) lobes.push([to[0] + lat[0] * 0.115 * i + fu[0] * (i === 0 ? 0.05 : -0.02 + 0.045 * i * (1 - fs)) * k, to[1] + (fs > 0.5 ? 0.02 * k * (i === 0 ? 1 : 0) : -0.012 * k * i) - 0.02 * k]);
+  for (const i of [-1, 0, 1]) lobes.push([to[0] + lat[0] * 0.115 * i + fu[0] * (i === 0 ? 0.05 : -0.02 + 0.075 * i * (1 - fs)) * k, to[1] + (fs > 0.5 ? 0.02 * k * (i === 0 ? 1 : 0) : -0.012 * k * i) - 0.02 * k]);
   const hw = 0.5 * 0.2 * k * lerp(0.55, 1, fs), body = [[an[0] - 0.07 * k, an[1] - 0.08 * k], [an[0] + 0.07 * k, an[1] - 0.08 * k], [ba[0] + lat[0] * 0.16 + fu[0] * 0.02 * k, ba[1] - 0.09 * k], [to[0] + lat[0] * 0.15, to[1] - 0.07 * k], [to[0] + lat[0] * 0.14, to[1] + 0.005 * k],
     [ba[0], ba[1] + 0.012 * k], [he[0], he[1] + 0.012 * k], [he[0] - fu[0] * 0.03 * k - lat[0] * 0.08, he[1] - 0.1 * k], [to[0] - lat[0] * 0.14, to[1] + 0.005 * k].slice(0, 0)].filter((p) => p.length);
   const bl = [[an[0] - hw, an[1] - 0.06 * k], [an[0] + hw, an[1] - 0.06 * k], ...(fs > 0.5 ? [[to[0] + lat[0] * 0.17, to[1] - 0.05 * k], [to[0] + lat[0] * 0.17, to[1] + 0.01 * k], [to[0] - lat[0] * 0.17, to[1] + 0.01 * k], [to[0] - lat[0] * 0.17, to[1] - 0.05 * k]]
