@@ -128,3 +128,6 @@ the new shot starts where the old one ended (cutcheck); planted feet do not slid
   the held skin at k 900 (old).
 - p2d 5020a5f: lunge ~720 px wide (all-fours can't be 50 % tall). Open: S28 sword blow 6 f (intended), demon drop wrists,
   demon HEAD_TILT (lib), NECK_POP 85, FOOT_SLIDE 25, sword PROP_POP 364 (blow); S31 push-in pops ~77-98.
+- p1b 6c83079: own 235 px tear (lib splitCorner only ~30 px at k 900); girl's turn ends at yaw -118 (child.mjs flips to the
+  back look past 120, no 3/4-back look). Open: S04 ARM_POP 6.67/7.07 band switch (few px), S06 run arm pops 65-71 px,
+  FACE_CROSS S04 girl's arm over Wang's head box (eye + brow never covered). Lesson: run clip eases in 0.4 s, start at 0.45.
