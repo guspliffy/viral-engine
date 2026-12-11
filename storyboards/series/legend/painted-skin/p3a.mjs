@@ -1,7 +1,7 @@
 // Painted Skin, board slice p3a = shots 32-35 (SHOT-SPEC-P3.md lines 12-87, SLICES.md; 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, PK.defs(), captions.
 // 32 / 33: PB.bedroom after the people (faceBoxes needs their heads): S.back -> pools -> people -> S.mid -> S.front -> S.light. 34 / 35: PL.laneParts: P.back -> madman (on the heap) -> P.mid -> crowd + Chen -> P.front -> P.light.
-// DEPARTURE: the madman faces screen RIGHT (dir +1, yaw +35): Chen is right of him in both heap views (spec says dir -1 'toward Chen').
-// Shared clips: Chen's kneel Ac.kneel(60) (33: its up phase, 34-35: after walkTo, one chain, one tc = t - 73.75); the madman's seated strike M (34-35: tc = max(1.9, t - 74.80)).
+// DEPARTURES: the madman is dir -1 (faces screen left, R = far hand strikes and holds the stick in 34 + 35, as p3b) and Chen kneels at his LEFT (the spec put her right); 32 has its own camera (south of the bed: Wang's face + Chen in frame); 34 / 35 have their own near camera (heapView) so the madman is the subject (F-fix 11 Dec).
+// Shared clips: Chen's kneel Ac.kneel(60) (33: its up phase; 34-35: walkTo + a 0.8 s bridge + the kneel, one chain, tc = t - 72.30); the madman's seated strike M (34-35: tc = max(1.9, t - 74.80)).
 import * as PK from "../../../../tools/svg2d/lib/legend-pskin-look.mjs";
 import * as PW from "../../../../tools/svg2d/lib/legend-pskin-world.mjs";
 import * as PB from "../../../../tools/svg2d/lib/legend-pskin-bedroom.mjs";
@@ -74,7 +74,7 @@ const KNEEL33 = [-300, -20, 0], TAO33 = [-290, 80, 0], DOOR = [-10, 0, 0];
 const T_RISE = 69.05, T_TURN = 70.65, T_RUN = 71.20, T_DOOR = 73.50;   // turnTo dur 0.45 + its 0.1 s head lead = a 0.55 s clip: the run starts when it has ended (71.20, spec 71.10: yawSnap hits at the 71.10 switch)
 const HAND33 = [0.9, 1.7, 2.0];   // x of the L / R hand from the rest spot (hh, screen right +) and their height above the floor
 const KN_UP = 57.95, KN_UP_END = 59.55;            // Ac.kneel(60): the up phase (1.6 s) is tc 57.95-59.55 (0.45 + 1.6 + 55.9 hold)
-const T_BR = 0.30;
+const T_BR = 0.70;
 const RUN = Ac.run(14), RUN_TC0 = 0.75;            // out leg only (pose in place, yaw 180: Departure 1); the travel is the clip's own root z (hh), the cadence c makes her reach the door at 73.50
 const runZ = (tc) => play(tc, RUN).pose.root[2];
 let CAD = null;
@@ -114,14 +114,14 @@ function draw33(t, x) {
     const wp = [KNEEL33[0] + (DOOR[0] - KNEEL33[0]) * d / L, KNEEL33[1] + (DOOR[1] - KNEEL33[1]) * d / L, 0], q = cam.project(wp);
     const sr = play(tc, RUN);
     // F-fix S33: (FOOT_SLIDE / LEG_POP 71.3) the feet step from the end of the turn into the run (bridge, 0.30 s) instead of switching clips; (CROSS) the arms hang at her sides and swing against the legs (the clip's hands reach forward, which crosses the midline from behind)
-    let sP = sr.pose;
-    if (t < T_RUN + T_BR) { const b = bridge({ pose: turnEnd.pose, Y: turnEnd.yaw, x: turnEnd.x }, { pose: sr.pose, Y: 180, x: 0 }, (t - T_RUN) / T_BR); sP = b.pose; }
+    let sP = sr.pose, bx = 0, bY = 180;
+    if (t < T_RUN + T_BR) { const b = bridge({ pose: turnEnd.pose, Y: turnEnd.yaw, x: turnEnd.x }, { pose: sr.pose, Y: 180, x: 0 }, (t - T_RUN) / T_BR); sP = b.pose; bx = b.x; bY = b.Y; }
     const wA = ease((t - T_RUN) / T_BR), sw = clamp(-(sr.pose.feet.L.ball[2] - sr.pose.feet.R.ball[2]) * 0.3, -0.45, 0.45), rz = sr.pose.root[2];
     const hang = (sd, sg) => ({ at: [sg * 0.55, 2.85, rz + sg * sw * 0.8], elbow: [sg * 0.5, 3.85, rz + sg * sw * 0.3], pose: "open" });
     const mixA = (a, b) => a.map((v, i) => lerp(v, b[i], wA));
     const hands = {};
     for (const [sd, sg] of [["L", 1], ["R", -1]]) { const h = hang(sd, sg), c = sP.hands[sd]; hands[sd] = { ...c, at: mixA(c.at, h.at), elbow: mixA(c.elbow, h.elbow), pose: "open" }; }
-    pose = { ...sP, hands }; yaw = 180; px = q.x; py = q.y; kk = HH * q.s;
+    pose = { ...sP, hands }; yaw = bY; kk = HH * q.s; px = q.x + bx * kk; py = q.y;
     if (cam.depth(wp) < 60) kk = 0;
   }
   logSurface({ id: "floor", a: [0, py], b: [1080, py] });
@@ -143,11 +143,11 @@ const MAD_FEET = [230, 345, 0], CHEN_FEET = [105, 355, 0], CROWD3 = [380, 275, 0
 const TILT = -45, GRIPY = 0;
 const SEAT = 1.8, M = Am.strike({ seated: true, seat: SEAT });                 // the basket seat: 1.8 hh (actions.mjs header)
 const crowd2 = makeStock("man", { owner: "crowd2", palette: "brick" }), A2 = actor(crowd2, { dir: -1 });
-// Chen: walkTo (frame left -> her spot, 2.2 hh), cut after its last step (walk stops at tW), a 0.5 s bridge into the kneel clip (the clip's own 1 s settle would delay the kneel past the shot)
+// Chen: walkTo (frame left -> her spot, 2.2 hh), cut after its last step (walk stops at tW), a 0.8 s bridge into the kneel clip (the clip's own 1 s settle would delay the kneel past the shot)
 const CH_X0 = 2.2, CW = walkTo(Ac, { ...Ac.rest(0), x: -CH_X0 }, 0, { dur: 1 }), KC = Ac.kneel(60);
-const CH_TW = (() => { for (let t = 0; t < CW.dur; t += 0.01) if (Math.abs(play(t, CW).pose.root[2]) >= CH_X0 - 0.02) return t; return CW.dur; })(), CH_BR = 0.5;
+const CH_TW = (() => { for (let t = 0; t < CW.dur; t += 0.01) if (Math.abs(play(t, CW).pose.root[2]) >= CH_X0 - 0.02) return t; return CW.dur; })(), CH_BR = 0.8;
 const CH_APPROACH = { name: "approach", dur: CH_TW + CH_BR, at: (t) => (t <= CH_TW ? CW.at(t) : bridge(CW.at(CH_TW), KC.at(0), ease((t - CH_TW) / CH_BR))) };
-const T_CHEN = 72.45;                                // 0.4 s into her walk at the cut (travel starts at clip 0.9): she enters from the left edge at 73.75
+const T_CHEN = 72.30;                                // 0.55 s into her walk at the cut (travel starts at clip 0.9): she enters from the left edge at 73.75
 function heap(t, x, v, n) {
   const th = mood(n), u = t - x.t0, cam = PW.camera(v), moon = PW.moonAt(cam), from = [Math.min(1500, Math.max(-400, moon.x)), moon.y];
   const P = PL.laneParts(v, t, { dawn: PK.dawnAmt() });
@@ -186,12 +186,12 @@ function heap(t, x, v, n) {
     logSurface({ id, a: [0, q.y], b: [1080, q.y] });
     return drawLayered(st, s1.pose, a1) + cool(st, s1.pose, a1);
   };
-  const back = walker(A1, [PASS1[0]], PASS1[1], PASS1[2], PASS1[3], 73.75 - 0.9 - 0.3, "floor1", crowd1) + walker(A2, [PASS2[0]], PASS2[1], PASS2[2], PASS2[3], 73.75 - 0.9 - 0.3, "floor2", crowd2);
+  const back = n !== 34 ? "" : walker(A1, [PASS1[0]], PASS1[1], PASS1[2], PASS1[3], 72.25, "floor1", crowd1) + walker(A2, [PASS2[0]], PASS2[1], PASS2[2], PASS2[3], 72.25, "floor2", crowd2);
   const front = n === 35 && t >= 78.30 && t < 78.75;   // the blow: the stick is drawn over her shoulder
   const body = P.back + (n === 34 ? back : "") + crowd3Svg + madSvg + (front ? "" : stickSvg) + P.mid + chenSvg + crowd + (front ? stickSvg : "") + P.front + P.light(faceBoxes());
   return th, body;
 }
-const PASS1 = [20, -3, 3, 80], PASS2 = [250, 3, -3, 150], SIDE = -8;   // [world x of the lane origin, x from, x to (hh), world y (cm)]
+const PASS1 = [270, -3, 3, 110], PASS2 = [265, 3, -3, 190], SIDE = -8;   // [world x of the lane origin, x from, x to (hh), world y (cm)]
 const C34 = [60, 620, 100], A34 = aim(C34, [190, 370, 70]);
 const heapView = (F, xMad) => { const v = { ...PW.view("s2-heap-dawn"), C: C34, ...A34, cx: 540, cy: 1000, F }; return { ...v, cx: 540 + xMad - PW.camera(v).project(MAD_FEET).x }; };   // the madman's feet at screen x = xMad
 function draw34(t, x) { const u = t - x.t0; return finish(heap(t, x, heapView(lerp(1380, 1430, ease(u / (x.t1 - x.t0))), 650), 34), t); }
