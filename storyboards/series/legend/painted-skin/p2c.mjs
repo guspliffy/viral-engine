@@ -60,6 +60,7 @@ const VG = (() => {   // ground speed of the stock run, hh/s, over tc 1.5 .. 3.5
   return { t: m(tao, At), c: m(chen, Ac) };
 })();
 const VT = VG.t * HH * 1.06, VC = VG.c * HH;   // cm/s
+if (process.env.DBG24) console.error("VT", VT, "VC", VC);
 // FIX S9 / P CROSS (chen, 51.77-53.70): seen from behind the stock pump folds each forearm up in the picture plane and the flat arms cross over the back
 // (0.59 head widths over the midline). Local helper: both elbows and hands stay outside their own shoulder (x +-0.95 / +-0.85 hh), heights and depth from the clip.
 const outArms = (pose, per) => { const T = torso(pose, per.fig.P), h = pose.hands; return { ...h, ...Object.fromEntries(["L", "R"].map((S) => { const sx = S === "L" ? 1 : -1, a = h[S], sh = S === "L" ? T.sL : T.sR, pump = (a.at[1] - 3.6) * 0.3;
@@ -70,7 +71,8 @@ const sword24 = (k) => PP.holdSpec("sword", k / HH, {});
 let CARRY = null;
 function draw24(t, x) {
   const th = mood(24), u = t - x.t0, tc = 1.5 + u;
-  const v = PW.viewAt(t, beats24(x)), cam = PW.camera(v);
+  // FIX S9: framed knee-up (the stock depth run cannot show the stride in the picture, so planted feet would slide on the scrolling paving): bigger and lower, feet out
+  const v = { ...PW.viewAt(t, beats24(x)), F: 2600, cy: 1300 }, cam = PW.camera(v);
   const P = PL.laneParts(v, t, { threat: th });
   const person = (A, who, y0, v0, px, k1, pers, extra) => {
     const q = cam.project([px, y0 + v0 * u, 0]), k = k1 * HH * q.s;
@@ -80,12 +82,13 @@ function draw24(t, x) {
   const tq = cam.project([-30, 950 + VT * u, 0]), tk = 1.06 * HH * tq.s;
   CARRY ??= carry(At, [At.run(8)], "L", sword24(100), {});
   const tcarry = carry(At, [At.run(8)], "L", sword24(tk), {});
-  const ts = tcarry.play(tc), tpose = { ...ts.pose, expr: "stern" };
-  const tAt = { x: tq.x, y: tq.y, k: tk, yaw: 180, on: "floorT" };
+    // FIX S9: the robe and the framing hide his legs, so the stride shows in the body: a step bounce (one per 0.4 s), a side lean and a deeper hem sway
+  const ts = tcarry.play(tc), ph = 2 * Math.PI * tc / 0.8, tpose = { ...ts.pose, expr: "stern", side: (ts.pose.side ?? 0) + 5 * Math.sin(ph), sway: (ts.pose.sway ?? 0) * 2.5 };
+  const tAt = { x: tq.x + 0.06 * tk * Math.sin(ph), y: tq.y - 0.05 * tk * Math.abs(Math.sin(ph)), k: tk, yaw: 180, on: "floorT" };
   logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
   // Chen leads: plan [30, 990 + VC u] (she pulls ahead)
   const cq = cam.project([30, 990 + VC * u, 0]), ck = HH * cq.s;
-  const cs = play(tc, Ac.run(8)), cpose = { ...cs.pose, expr: "fear", hands: outArms(cs.pose, chen) };
+  const cs = play(tc, Ac.run(8)), cpose = { ...cs.pose, expr: "fear", root: [cs.pose.root[0], 2.9 + (cs.pose.root[1] - 2.9) * 0.3, cs.pose.root[2]], hands: outArms(cs.pose, chen) };
   const cAt = { x: cq.x, y: cq.y, k: ck, yaw: 180, on: "floorC" };
   logSurface({ id: "floorC", a: [0, cq.y], b: [1080, cq.y] });
   const lamp = [540, 260];
