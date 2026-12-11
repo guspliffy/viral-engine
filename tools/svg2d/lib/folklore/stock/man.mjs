@@ -37,8 +37,8 @@ const prop = { H: 6.8, head: 6.3, neck: 5.7, shoulder: 5.52, hip: 3.45, knee: 1.
   ua: 1.3, fa: 1.16, hand: 0.7, foot: 0.95, armW: 0.3, legW: 0.4, neckW: 0.3, hunch: 0 };
 const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 },
   fine: { w: 0.78, chin: 1.04, jaw: 0.5 } };
-const slots = { head: ["square", "long", "round", "fine"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap"], face: ["stubble", "moustache", "beard", "clean", "powder"],
-  garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen"] };
+const slots = { head: ["square", "long", "round", "fine"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild"], face: ["stubble", "moustache", "beard", "clean", "powder"],
+  garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt", "robe"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen"] };
 const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d1d36", shoe: "#3a2a2a", hat: "#7d1d36", mouth: "#6a2a38",
   coat: "#5a4636", vest: "#4b3a5e" };
 const palettes = {
@@ -98,6 +98,8 @@ function hairOf(F, c, ctx) {
   const h = ctx.id.hair, ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (ctx.e.up ?? 0) * 0.06;   // the hairline rides with the face block (faceSvg nodY)
   if (h === "bonnet") return bonnet(F, c, ctx);
   if (h === "nightcap") return nightcap(F, c, ctx, ny);
+  if (h === "topknot") { F.napeShade = 0.2; return topknotHair(F, c, ny); }
+  if (h === "wild") { F.napeShade = 0.2; return wildHair(F, c, ny); }
   if (h !== "cap") F.napeShade = h === "crop" ? 0.25 : 0.2;   // back view: the nape (lowest skull part) in skin shade, read by earSvg (Fable #7)
   if (h === "cap") {
     const cap = capLocal(F, { vol: 1.1, side: -0.26 + ny, nape: 0.02, fringe: -0.4 + ny, temple: -0.36 + ny, backY: 0.02 });
@@ -123,6 +125,46 @@ function hairOf(F, c, ctx) {
   }
   // crop: ends 0.1 above the ear (ear top at -0.07) -> side -0.17; temples -0.35 so the brows (0.23 above the eyes) stay clear on look up
   return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: -0.17 }), fill: "hair", shade: "hairS" };
+}
+
+
+// ---------------------------------------------------------------- hair `topknot` and `wild` (Painted Skin K1, 11 Dec 2026), head-local hh
+// topKnot(F, c, o) -> { back, front }: the knot (0.30 wide, 0.34 tall egg) on the crown, sunk 0.07 into the cap, a cloth wrap 0.075 high round its
+// base in c.wrap (fallback c.ribbon, then c.belt) with two short ends hanging toward the back of the head. Also used by the elder (`import { topKnot }`).
+export function topKnot(F, c, o = {}) {
+  const k = F.k, s = F.s, as = F.as, crown = -1.05 * F.ry * (o.vol ?? 1.05), kx = o.x ?? -0.1 * s, ky = crown - 0.095, rx = 0.15, ry = 0.17, S = (pts) => toScreen(F, pts);
+  const hairC = c.hair, hairS = c.hairS, wrapC = c.wrap ?? c.ribbon ?? c.belt ?? "#22304f", wrapS = c.wrapS ?? c.ribbonS ?? c.beltS ?? shadeOfHex(wrapC);
+  const egg = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 2 * Math.PI, sn = Math.sin(a); return [kx + rx * Math.cos(a) * (sn < 0 ? 0.82 : 1), ky + ry * sn]; });
+  let front = shape(smoothD(S(egg), true, 0.35), S(egg), hairC, hairS, k, { band: 0.3 });
+  if (k >= 70) front += line(S([[kx - 0.07, ky - 0.1], [kx - 0.02, ky - 0.02], [kx - 0.06, ky + 0.07]]), hairS, lineW(k), { smooth: true });
+  const by = ky + ry * 0.62, bw = rx * 1.18, bh = 0.075, band = S([[kx - bw, by - bh / 2], [kx + bw, by - bh / 2], [kx + bw * 1.04, by + bh / 2], [kx - bw * 1.04, by + bh / 2]]);
+  front += shape(smoothD(band, true, 0.15), band, wrapC, wrapS, k, { band: 0.3 });
+  // two cloth ends from the band, toward the back of the head (the away side of the face), short, one longer
+  const tl = o.tail ?? 1, sd = -(F.back ? 1 : F.f), e1 = S([[kx + sd * bw * 0.8, by + 0.01], [kx + sd * (bw + 0.1), by + 0.1 * tl], [kx + sd * (bw + 0.06), by + 0.17 * tl], [kx + sd * (bw - 0.02), by + 0.05]]);
+  const e2 = S([[kx + sd * bw * 0.6, by + 0.02], [kx + sd * (bw + 0.02), by + 0.2 * tl], [kx + sd * (bw - 0.04), by + 0.24 * tl], [kx + sd * (bw * 0.4), by + 0.05]]);
+  front = shape(smoothD(e2, true, 0.2), e2, wrapC, wrapS, k, { band: 0.3 }) + shape(smoothD(e1, true, 0.2), e1, wrapC, wrapS, k, { band: 0.3 }) + front;
+  return { back: "", front };
+}
+const shadeOfHex = (h) => mix(h, "#1a1040", 0.28);
+// topknot: the cap pulled back (hairline -0.43, ears free) + the knot; hair c.hair, wrap c.wrap
+function topknotHair(F, c, ny) {
+  const cap = capLocal(F, { vol: 1.05, side: -0.2 + ny, nape: 0.16, fringe: -0.43 + ny, temple: -0.38 + ny, backY: -0.12 });
+  return { cap, fill: "hair", shade: "hairS", front: topKnot(F, c).front };
+}
+// wild: a big cap (hairline -0.45, ears covered by the fall) + a ragged mass behind the head to the shoulder (+0.78) with 6 uneven tufts on the sides and
+// bottom (3 per side), and 3 crown tufts above the skull (front): 9 tufts. Seen from behind the mass is in front of the nape.
+function wildHair(F, c, ny) {
+  const k = F.k, s = F.s, as = F.as, cap = capLocal(F, { vol: 1.17, side: -0.04 + ny, nape: 0.3, fringe: -0.45 + ny, temple: -0.38 + ny, backY: 0.3 });
+  const wv = F.back ? 1 : 1 - 0.1 * as, cx = -0.12 * s, tuft = (i, a, b) => a + (b - a) * hashN(i, 7), S = (pts) => toScreen(F, pts);
+  const L = [], R = [];   // right side top to bottom, mirrored for the left
+  const side = [[0.5, -0.3], [0.62, tuft(0, -0.05, 0.05)], [0.55, 0.18], [tuft(1, 0.7, 0.8), 0.34], [0.5, 0.42], [tuft(2, 0.58, 0.7), 0.58], [0.4, 0.55], [tuft(3, 0.3, 0.4), tuft(3, 0.76, 0.86)], [0.2, 0.66]];
+  for (const q of side) R.push([cx + q[0] * wv, q[1]]);
+  for (const q of side) L.push([cx - (q[0] + (q[0] > 0.6 ? 0.04 : 0)) * wv, q[1]]);
+  const outline = [[cx, -0.62], ...R, [cx + 0.06, 0.72], [cx - 0.1, tuft(4, 0.74, 0.84)], ...L.slice().reverse()];
+  const fall = shape(smoothD(S(outline), true, 0.12), S(outline), c.hair, c.hairS, k, { band: 0.3 });
+  const ct = [[-0.22, 0.34, 0], [0.04, 0.46, 1], [0.27, 0.3, 2]].map(([x, h, i]) => { const b = -1.05 * F.ry * 1.1 + 0.04 + ny * 0; const j = tuft(i + 5, 0.9, 1.15); return S([[cx + x - 0.07, b + 0.04], [cx + x + (i - 1) * 0.04, b - h * j], [cx + x + 0.08, b + 0.04]]); });
+  let top = ""; for (const t of ct) top += shape(smoothD(t, true, 0.25), t, c.hair, c.hairS, k, { band: 0.3 });
+  return { cap, fill: "hair", shade: "hairS", back: F.back ? top : top + fall, front: F.back ? fall : "" };
 }
 
 // ---------------------------------------------------------------- face slots (drawn after the face block, so the mouth is drawn again on top)
@@ -210,6 +252,35 @@ function outfit(ctx) {
     }
     if (k >= 70 && !(ctx.pose.cloth?.sit > 0.2)) top += clipG(smoothD(sk, true, 0.2), [-1, 1].map((sd) => line([lerp2(sk[1], sk[9], 0.5 + sd * 0.28), lerp2(sk[3], sk[7], 0.5 + sd * 0.3)].map((p, i) => [p[0], p[1] + (i ? -0.12 : 0.25) * k]), c.topS, lineW(k))).join(""), "ns");
     return { legs: "skin", boots: 0, ticks: false, sleeve, top, skirt: "", capsFar: "", capsMid: "", over: "" };
+  }
+  if (g === "robe") {   // Painted Skin K1: ankle robe (hem 0.14 above the floor, the shoe tips show), wide soft sleeve ending in a flared cuff, sash + hip knot
+    const Y = (R.Y ?? 0) * D2R, upper = tunicRows.slice(0, 6).concat([[2.02, 0.53, 0.3]]), sash = c.sash ?? c.belt, sashS = c.sashS ?? c.beltS ?? mix(sash, "#1a1040", 0.28);
+    const sk = skirtPts(R, k, B, P, { from: 1.9, wTop: 0.53, wHip: hwF + 0.06, hemW: hwF + 0.34, floor: 0.14, sway: ctx.pose.sway ?? 0, cloth: ctx.pose.cloth }), skD = smoothD(sk, true, 0.2);
+    top += group([body(upper, c.top, c.topS, 0.02), { d: skD, pts: sk, fill: c.top, shade: c.topS, band: 0.3 }], k);
+    if (front) {   // the closed front: neck opening (cross collar is a layer), the right-over-left overlap edge to the hem, 2 fold lines
+      top += ln([[0.02, -0.17 * fwdF], [0.2, 0], [0.02, 0.17 * fwdF]], c.topS, 1.3);
+      top += line([B.at(0.2, 0), B.at(1.0, 0.1 * fwdF), B.at(1.88, 0.2 * fwdF), lerp2(B.at(2.0, 0.3 * fwdF), sk[5], 0.5), sk[4]], c.topS, lineW(k) * 1.2, { smooth: true });
+    }
+    if (k >= 70) top += clipG(skD, [-1, 1].map((sd) => line([lerp2(sk[1], sk[9], 0.5 + sd * 0.3), lerp2(sk[3], sk[7], 0.5 + sd * 0.34)].map((p, i) => [p[0], p[1] + (i ? -0.05 : 0.5) * k]), c.topS, lineW(k))).join(""), "rb");
+    top += line([sk[3], sk[4], sk[5], sk[6], sk[7]].map((p) => [p[0], p[1] - 0.1 * k]), c.topS, lineW(k) * 1.1, { smooth: true });   // the hem facing
+    top += band(upper.concat(tunicRows.slice(6)), 1.86, 2.02, sash) + ln([[1.86, -halfAt(tunicRows, 1.86)], [1.86, halfAt(tunicRows, 1.86)]], sashS, 1) + ln([[2.02, -halfAt(tunicRows, 2.02)], [2.02, halfAt(tunicRows, 2.02)]], sashS, 1);
+    if (Math.cos(Y + 45 * D2R) > -0.15) {   // knot + 2 tails on his left hip (as the pano); hidden from behind
+      const hwS = halfAt(tunicRows, 1.94), ko = clamp(0.42 * Math.sin(Y + 45 * D2R), -hwS + 0.04, hwS - 0.04), kc = B.at(1.94, ko);
+      const tail = (dx, len, w) => { const a = [kc[0] + dx * 0.2 * k, kc[1] + 0.03 * k], b = [kc[0] + dx * k, kc[1] + len * k]; const pts = [[a[0] - w * 0.3 * k, a[1]], [a[0] + w * 0.3 * k, a[1]], [b[0] + w * 0.5 * k, b[1]], [b[0] - w * 0.5 * k, b[1] + 0.02 * k]]; return shape(pathD(pts), pts, sash, sashS, k, { w: inkW(k) * 0.7, band: 0.35 }); };
+      const kn = Array.from({ length: 10 }, (_, i) => [kc[0] + 0.065 * k * Math.cos(i * 0.628), kc[1] + 0.055 * k * Math.sin(i * 0.628)]);
+      top += tail(-0.05, 0.5, 0.1) + tail(0.05, 0.44, 0.1) + shape(smoothD(kn, true, 0.35), kn, sash, sashS, k, { w: inkW(k) * 0.7, band: 0.35 });
+    }
+    // the wide sleeve: the soft sleeve ends at 0.6 of the forearm in its cuff band; the flared mouth (0.6 .. 0.97 of the forearm, 1.1 -> 2.1 sleeve widths)
+    // is drawn as a cloth shape: far arms under the body (skirt layer), near arms on top (over). A folded arm (hands at the face) keeps the plain sleeve.
+    const sideView = Math.abs(Math.sin(Y)) >= 0.3, flare = { far: "", near: "" };
+    for (const S of ["L", "R"]) {
+      if (ctx.fold[S]) continue;
+      const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / d, (wr[1] - el[1]) / d], nv = [-u[1], u[0]];
+      const at = (t, w) => [el[0] + (wr[0] - el[0]) * t + nv[0] * w * 0.5 * P.armW * k, el[1] + (wr[1] - el[1]) * t + nv[1] * w * 0.5 * P.armW * k];
+      const pts = [at(0.6, -1.1), at(0.8, -1.5), at(0.97, -2.1), at(1.0, 0), at(0.97, 2.1), at(0.8, 1.5), at(0.6, 1.1)].filter((_, i) => i !== 3), fl = shape(smoothD(pts, true, 0.12), pts, c.top, c.topS, k, { band: 0.3 }) + line([at(0.97, -2.1), at(0.97, 2.1)], c.topS, lineW(k) * 1.4);
+      flare[!ctx.fold[S] && sideView && part && R.far(part) ? "far" : "near"] += fl;
+    }
+    return { legs: "none", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", soft: true, to: 0.6 }, top, skirt: flare.far, capsFar: "", capsMid: "", over: flare.near };
   }
   if (g === "coat") {
     const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });
