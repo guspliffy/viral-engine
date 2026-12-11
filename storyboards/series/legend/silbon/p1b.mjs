@@ -8,10 +8,10 @@ import * as RM from "../../../../tools/svg2d/lib/legend-silbon-room.mjs";
 import * as PR from "../../../../tools/svg2d/lib/legend-silbon-props.mjs";
 import * as S from "../../../../tools/svg2d/lib/folklore/cast/silbon.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
-import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { actor, play, bridge } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
-import { hammock, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
+import { hammock, hammockSit, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
 import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
 import { faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
@@ -50,50 +50,63 @@ const view5 = (u) => SW.viewAt("P-RUN", { F: 1400, cx: 820, to: { cx: 850 }, u }
 const RUN_STEPS = 5, SWIPE_T = 9.35, SWIPE_AIM_T = 9.62;
 const gA = actor(girlOn, { dir: -1 }), gB = actor(girlBack, { dir: -1 });
 const RUN_ON = gA.run(RUN_STEPS), RUN_BACK = gB.run(RUN_STEPS);
-// the run is timed on the clip: she is up, finishing her turn to profile at the cut (clip t 0.5 -> 0.75 in 0.3 s), sprints from 9.05 (spec: bare feet 9.05-10.05) with the clip at 1.37x (5 steps + the stock ramp-in
-// end at the door by 10.40), then the settle at 1x. The spec's 1.77x (12 f cycle) popped her arms (ARM_POP 75 px); 1.37x is the fastest that stays near the 60 px limit. She crosses his x at 9.6 (the duck 9.55-9.75).
-const TC_A = 0.75, TC_END = 2.6, SPEED = 1.37, U0 = 0.30;
-const U_RUN1 = U0 + (TC_END - TC_A) / SPEED;
-const tcOf = (u) => (u < U0 ? 0.5 + 0.25 * u / U0 : u < U_RUN1 ? TC_A + (u - U0) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
+// FIX PASS (Sol 1): she is IN the hammock at u 0 (as shot 4 ends), the pelvis leaves the cloth at u .20, both feet land on the porch 8.95-9.15 (the stock getting-off bridge, two planted steps of 2 hh that carry her toward the door),
+// then the run clip from 9.20 (tc TC_A) at SPEED 1.5 to the door by 10.43. The path starts OFF hh in (the dismount carried her there), so the feet slide 1.7x instead of 2.2x (the clip's own stride 1.06 hh a step cannot cover 9 hh in 1.2 s).
+const TC_A = 0.75, TC_END = 2.6, SPEED = 1.5, UD = 0.45, T_OFF = 0.20, OFF = 2.0;
+const U_RUN1 = UD + (TC_END - TC_A) / SPEED;
+const tcOf = (u) => (u < UD ? TC_A : u < U_RUN1 ? TC_A + (u - UD) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
+const R0 = play(TC_A, RUN_ON).pose.root?.[2] ?? 0;
 const RUN_PATH = [[-8, 225, 0], [0, 20, 0], [0, -4, 0]], PATH_LEN = [205, 24];   // she stops 31 cm in front of grandma (0,-35), not on her (spec: both at (0,-35))
-function pathAt(f) {   // fraction 0..1 of the run -> plan point
-  const tot = PATH_LEN[0] + PATH_LEN[1], d = clamp(f) * tot;
+function pathAt(f) {   // fraction 0..1 of the run (after the dismount steps) -> plan point
+  const tot = PATH_LEN[0] + PATH_LEN[1], d0 = OFF * 25.5, d = d0 + clamp(f) * (tot - d0);
   return d <= PATH_LEN[0] ? [lerp(-8, 0, d / PATH_LEN[0]), lerp(225, 20, d / PATH_LEN[0]), 0] : [0, lerp(20, -4, (d - PATH_LEN[0]) / PATH_LEN[1]), 0];
 }
-function girlRun(view, u) {
+function runState(view, u) {
   const q = P3(view), A = u < 0.8 ? gA : gB, clip = u < 0.8 ? RUN_ON : RUN_BACK, person = u < 0.8 ? girlOn : girlBack;
   const tc = tcOf(u), s = play(tc, clip), end = play(TC_END, clip), D = end.pose.root[2] || 1;
-  const f = clamp((s.pose.root?.[2] ?? 0) / D), pl = pathAt(f), feet = q(...pl), k = 25.5 * feet.s;
+  const f = clamp(((s.pose.root?.[2] ?? 0) - R0) / (D - R0)), pl = pathAt(f), feet = q(...pl), k = 25.5 * feet.s;
   const at = { x: feet.x + (s.pose.root?.[2] ?? 0) * k, y: feet.y, k, yaw: s.yaw, on: "floor" };   // dir -1: the clip's root travel carries her left; the path (not the clip) sets where the feet land
   return { person, pose: { ...s.pose, expr: "fear" }, at, feet, k, f, tc };
 }
+const girlRun = (view, u) => runState(view, u);
 function draw5(t, x) {
   begin(LK.shotThreat(5));
   const u = t - T5, dur = x.t1 - x.t0, th = LK.shotThreat(5);
   const view = view5(u / dur), q = P3(view);
   const Sx = SP.porch(view, t, { shot: 5, threat: th, roofFront: false });   // he stands in the yard (-180,360) in front of the roof, as shot 4: the roof is BEHIND him
-  // the empty hammock still swinging (load 0)
+  // the hammock: loaded until the pelvis leaves the cloth (u .20), the dent out in 8 f, then the empty swing
   const gf = q(-8, 225, 0), a = q(...SW.PLAN.PORCH.chinchorro.hooks[0]), b = q(...SW.PLAN.PORCH.chinchorro.hooks[1]);
-  const H = hammock([a.x, a.y], [b.x, b.y], 0, { k: 25.5 * gf.s, floor: gf.y, seat: 1.9, seatX: gf.x, sway: hammockSwing(t, { amp: 6, die: 1.5, t0: T5 }), colour: LK.M.hamGirl, legs: -1 });
-  // the girl
-  const G = girlRun(view, u);
-  const girlSvg = drawLayered(G.person, G.pose, G.at);
-  // grandma: in the doorway at (0,-35), facing out (3/4 toward the porch), reaches to the girl's near shoulder u 1.30-2.05, the pair slips left out of the light by 10.80
+  const hOpt = { k: 25.5 * gf.s, floor: gf.y, seat: 1.9, seatX: gf.x, colour: LK.M.hamGirl, legs: -1 };
+  const load = u < T_OFF ? 1 : 1 - ease((u - T_OFF) / (8 / 30));
+  const H = hammock([a.x, a.y], [b.x, b.y], load, { ...hOpt, sway: hammockSwing(t, { amp: 6, die: 1.5, t0: T5 }) });
+  // the girl: the dismount (stock getting-off bridge) until UD, then the run
+  let hamSvg = H.back + H.front, G = null, girlSvg = "";
+  if (u < UD) {
+    const HS = hammock([a.x, a.y], [b.x, b.y], 1, { ...hOpt, sway: 0 });
+    const gs = hammockSit(gA, HS, t, { dangle: true, yaw: -35, expr: "fear" });
+    const B0 = girlRun(view, UD);
+    const A0 = { pose: { ...gs.pose, expr: "fear" }, Y: gs.state.Y, x: 0 }, B1 = { pose: B0.pose, Y: B0.at.yaw, x: (B0.at.x - gs.at.x) / B0.k };
+    const e = ease(u / UD), st = bridge(A0, B1, e, { first: "L", win: { L: [0.1, 0.5], R: [0.5, 0.92] } });
+    const at = { x: gs.at.x + st.x * B0.k + (1 - e) * (H.sh(gs.at.x, H.S(gs.at.x)) - HS.sh(gs.at.x, HS.S(gs.at.x))), y: gf.y, k: B0.k, yaw: st.Y, on: "floor" };
+    if (e > 0.5) { girlSvg = drawLayered(girlOn, st.pose, at); } else { hamSvg = drawHammock(girlOn, H, { ...gs, pose: st.pose, at: { ...at, on: undefined } }); }
+    G = { person: girlOn, pose: st.pose, at, k: B0.k };
+  } else { G = girlRun(view, u); girlSvg = drawLayered(G.person, G.pose, G.at); }
+  // grandma: in the doorway at (0,-35), facing out (3/4 toward the porch), takes the girl's near HAND at chest height u 1.30-2.05 (hand to hand, never across her face), the pair slips left out of the light by 10.80
   const gq = q(0, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
   const slip = -0.6 * ease((u - 1.60) / 0.45);
-  const shoulder = (tt) => { const Gx = girlRun(view, tt); return [Gx.at.x + 0.15 * Gx.k, Gx.at.y - 3.9 * Gx.k]; };
-  const sh = shoulder(U_RUN1 + 0.1);   // her shoulder where she stops (a constant target: the hand never chases the runner)
+  const hand = (tt) => { const Gx = girlRun(view, tt); return [Gx.at.x - 0.55 * Gx.k, Gx.at.y - 2.9 * Gx.k]; };
+  const sh = hand(U_RUN1 + 0.1);   // her hand where she stops (a constant target: the hand never chases the runner)
   const tgt = () => [(sh[0] - gq.x) / kg, (gq.y - sh[1]) / kg];
-  const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.25, t1: T5 + 2.05, ramp: 0.40, step: false });
+  const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.25, t1: T5 + 2.05, ramp: 0.40, step: false, pose: "open" });
   const granSvg = drawLayered(gran, gst.pose, { x: gq.x + (gst.x + slip) * kg, y: gq.y, k: kg, yaw: gst.Y, on: "floor" });
   const girlSlip = u > 1.60 ? drawLayered(G.person, G.pose, { ...G.at, x: G.at.x + slip * G.k }) : girlSvg;
-  // him: stands at the rise mark, the swipe at 9.35 closes on air 0.5 hh behind her head at 9.62
+  // him: stands at the rise mark, the swipe at 9.35 closes on air 0.5 hh behind her head at 9.62 and passes ABOVE her head (aim 1.3 girl-hh over the head centre)
   const hq = q(RISE[0], RISE[1], 0), kh = 25.5 * hq.s, hp = headPx(view);
-  const target = [hp[0] + 0.5 * G_K(view), hp[1]];
-  const yaw = -35;
-  const s = t < SWIPE_T ? S.stand(t - T5, { dir: -1, yaw, face: "stare" }) : S.swipe(t - SWIPE_T, { dir: -1, yaw, target, face: "stare" });
+  const target = [hp[0] + 0.5 * G_K(view), hp[1] - 1.3 * G_K(view)];
+  const yaw = -35, o5 = { dir: -1, yaw, face: "stare" };
+  const s = t < SWIPE_T ? S.stand(t - T5, o5) : S.swipe(t - SWIPE_T, { ...o5, target, fromPose: S.stand(SWIPE_T - T5, o5) });
   const D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: hq.x, y: hq.y, k: kh });
-  const svg = Sx.back + Sx.light + H.back + H.front + granSvg + Sx.mid + D.back + D.front + (u > 1.60 ? girlSlip : girlSvg) + Sx.front + cutGlow(Sx.glow) + finish(t);
+  const svg = Sx.back + Sx.light + hamSvg + granSvg + Sx.mid + D.back + D.front + (u > 1.60 ? girlSlip : girlSvg) + Sx.front + cutGlow(Sx.glow) + finish(t);
   faces(x);
   return svg;
 }
