@@ -36,7 +36,7 @@ const KIT = [
   ["settle", "the settle (box settle with fielded back panels + the carved heart) seen from the hearth, low; fire .85; th .45; the girl sits on the floor at its foot, the intruder stands right", 0.45, cam(1, 470, 830),
     [[...floorHome([470, 1920], SEAT_GIRL, 520), 520], [1250, 1700, 600]], (C, t, o) => settle(C, { t, fire: 0.85, hand: 0, ...o })],
   ["settleSide", "the settle in profile (west end board, back to the right), ceiling beam with herbs, barred door at the right, hearth at the left edge; th .65", 0.65, cam(1),
-    [[...floorHome([340, 1452], SEAT_GIRL, 237), 237], [230, 1760, 210]], (C, t, o) => settleSide(C, { t, fire: 0.85, hand: 0, ...o })],
+    [[...floorHome([340, 1452], SEAT_GIRL, 237), 237], [40, 1760, 210]], (C, t, o) => settleSide(C, { t, fire: 0.85, hand: 0, ...o })],
   ["table", "looking east at the table, high 3/4 down: mug, jug, loaf, bench + bucket at the left, two moonlit casements at the right; th .9", 0.9, cam(1),
     [[880, 2380, 296]], (C, t, o) => table(C, { t, fire: 0.85, hand: 0, ...o })],
   ["door", "the barred east door, frontal (bar in the right hook, thumb latch left), bench + bucket, peg; moor plate behind it when open; th .6", 0.6, cam(1),
