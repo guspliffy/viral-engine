@@ -9,7 +9,7 @@
 //   cloth at the dent bottom is 0.14 under it), seatX: mid (x px where the pelvis sits), sway: 0 (deg, signed: the whole swing, cloth + sitter, as one), colour: "#b0605a" (cloth base:
 //   DESIGN-SETS hamGirl / hamGran), cream "#efe0b8", gold "#d9a441" (stripes, diamonds, tassels), ropeLen: 0.55 (hh from each anchor to the cloth ring),
 //   bandH: 0.6 (hh, the near wall's height), fringe: 0.3 (hh),
-//   legs: 0 (+1 / -1: the sitter's thighs lie on the near rim toward screen right / left and press it down 0.26 hh over 1.3 hh: pass hammockSit's sgn) }.  The sag is solved so that the loaded cloth at seatX is exactly `seat` hh above the floor;
+//   legs: 0 (+1 / -1: the sitter's thighs lie on the near rim toward screen right / left and press it down 0.42 hh over 1.6 hh: pass hammockSit's sgn) }.  The sag is solved so that the loaded cloth at seatX is exactly `seat` hh above the floor;
 //   an empty cloth sags 15 % less (rises ~0.1 hh); the dent is 0.25 deep, 1.4 wide, x load.  Near rim = seat + 0.35 over the hips (0.06 elsewhere), far rim
 //   behind the back = seat + 0.6.  Returns { back, front, S(x) (cloth surface y px), R(x) (near rim y px), F(x) (far rim y px), slope(x) (deg, + rises to the
 //   right), sh(x, y) (swing: the x px a point moves), k, floor, seatX, seat }.  `back` = far wall + far rope; `front` = near band, diamonds, fringe, near rope.
@@ -49,7 +49,7 @@ export function hammock(a, b, load = 1, o = {}) {
   if (!(sagFull > 0)) throw new Error(`hammock: anchors too low for seat ${seat} hh (sag ${sagFull.toFixed(1)} px): raise the anchors or lower the seat`);
   const sag = sagFull * (0.85 + 0.15 * L);
   const S = (x) => chord(x) + sag * 4 * uOf(x) * (1 - uOf(x)) + dentD * L * bump(x - seatX, dentW / 2);
-  const legs = o.legs ?? 0, R = (x) => S(x) - (0.06 + 0.29 * L * bump(x - seatX, 0.7 * k)) * k + 0.26 * k * L * Math.abs(legs) * bump(x - (seatX + legs * 0.95 * k), 0.65 * k);   // legs +1 / -1: the thighs lie on the rim on that side and press it down
+  const legs = o.legs ?? 0, R = (x) => S(x) - (0.06 + 0.29 * L * bump(x - seatX, 0.7 * k)) * k + 0.42 * k * L * Math.abs(legs) * bump(x - (seatX + legs * 0.95 * k), 0.8 * k);   // legs +1 / -1: the thighs lie on the rim on that side and press it down
   const F = (x) => R(x) - (0.1 + 0.15 * L * bump(x - seatX, 0.9 * k)) * k;
   const slope = (x) => (Math.atan2(S(x + 2) - S(x - 2), 4) * -180) / Math.PI;
   const tg = Math.tan(deg * D2R), sh = (x, y) => tg * (y - chord(x)), T = (p) => [p[0] + sh(p[0], p[1]), p[1]];
