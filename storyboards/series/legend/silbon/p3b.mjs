@@ -11,7 +11,7 @@ import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
-import { hammock, hammockLie, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
+import * as HM from "../../../../tools/svg2d/lib/legend-silbon-hammock.mjs";
 import { faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 
@@ -43,11 +43,11 @@ const finish = (R, under, over, t, o = {}) => R.back + under + R.mid + R.front +
 function gapAt(view) { const ga = SW.reach(view, [35, -451, 158]), dir = SW.reach(view, [100, -451, 0]).x > SW.reach(view, [0, -451, 0]).x ? 1 : -1; return { ga, dir, at: { x: ga.x, y: ga.y, k: HH * ga.s } }; }
 const proj = (view, P) => SW.camera(view).project(P);
 
-// the tin plate on the floor (PR.prop "plate", state floor): at SW.ANCHORS.plate, pitch = the projected ry / rx of the rim
-function plateSvg(view, t) {
-  const cam = SW.camera(view), p = cam.project(A_.plate), py = cam.project([A_.plate[0], A_.plate[1] + 11, A_.plate[2]]), pitch = clamp(Math.abs(py.y - p.y) / (11 * p.s), 0.1, 1);
-  return PR.prop("plate", p.x, p.y, p.s, { state: "floor", pitch, id: "plate" }, 0);
-}
+// the plate and the sack: THE painters of the props lib (R2), the same in every shot (the plate on the earth at PLAN.PLATE, the sack at PLAN.SACK where the view frames it)
+const inFrame = (view, P, m = 60) => { const cam = SW.camera(view), q = cam.project(P); return cam.depth(P) > 40 && q.x > -m && q.x < 1080 + m && q.y > -m && q.y < 1920 + m; };
+const plateSvg = (view) => (inFrame(view, A_.plate) ? PR.plate(view) : "");
+const sackOf = (view) => { const k = PR.sack(view); return k.inFrame ? k.back + k.front : ""; };
+
 // the girl crawling-held, placed by the PLATE (contacts computed, not by eye): the near hand (the clip's rim point) sits on the plate's EAST rim (plate centre = rim + 11 cm ahead = west),
 // k = 25.5 x the plate's s. In an oblique view (H-PLATE yaw -80) the plan lane y -385 slants on screen and a sprite cannot follow it, so the origin is solved from the hand, not from the lane.
 // (SHOT-SPEC-P3 "P0x - 25.5 x" has the wrong sign for dir -1: the clip's x runs negative toward the west.)
@@ -56,8 +56,8 @@ function lane(view) {
   return { x: rimX - RIM[0] * k, y: rimY + RIM[1] * k, k };
 }
 const bump = (t, t0, len) => { const u = (t - t0) / len; return u < 0 || u > 1 ? 0 : Math.sin(Math.PI * u); };
-function girlCrawl(view, expr, head = {}) {
-  const L = lane(view), pose = { ...CRAWL.pose, expr, head: { ...CRAWL.pose.head, ...head } };
+function girlCrawl(view, expr, head = {}, t = 0) {
+  const L = lane(view), br = Math.sin(t * 2 * Math.PI / 3.6), pose = { ...CRAWL.pose, expr, head: { ...CRAWL.pose.head, ...head, nod: (head.nod ?? CRAWL.pose.head?.nod ?? 0) + 1.6 * br } };   // her breath: the head rises and sinks 1.6 deg
   logSurface({ id: "floor", a: [0, L.y], b: [1080, L.y] });
   return { svg: drawLayered(girl, pose, { x: L.x + CRAWL.x * L.k, y: L.y, k: L.k, yaw: CRAWL.yaw, on: "floor" }), L };
 }
@@ -66,35 +66,32 @@ function girlKneel(view, expr, head = {}) {
   logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
   return drawLayered(girl, pose, { x: q.x + KNEEL.x * k, y: q.y, k, yaw: KNEEL.yaw, on: "floor" });
 }
-// grandma lying IN her hammock, head "right" (inner end, plan x -35); the pelvis sits GRAN_DX hh west of the head point
-const GRAN_DX = 3.1;
-function granLie(view, t, expr, o = {}) {
-  const cam = SW.camera(view), a = cam.project(GRAN.hookW), b = cam.project(GRAN.hookE), xs = GRAN.head[0] - GRAN_DX * HH, q = cam.project([xs, GRAN.head[1], 0]), k = HH * q.s;
-  const H = hammock([a.x, a.y], [b.x, b.y], 1, { k, floor: q.y, seat: SW.hammockH("gran", xs) / HH + 0.14, seatX: q.x, sway: hammockSwing(t, { amp: 1.2 }), colour: LK.M.hamGran });
-  const s = hammockLie(nA, H, t, { head: "right", expr, ...o });
-  return drawHammock(gran, H, s);
-}
+// grandma lying in her hammock: R1 roomHammock "lie" (full span, head at PLAN.HAMMOCKS.gran.head); the face circle is logged by faces() (the head log)
+function granLie(view, t, expr, o = {}) { const G = HM.roomHammock(view, "gran", t, { pose: "lie", expr, head: o.nod != null ? { nod: o.nod } : undefined, swing: { amp: 1.2 } }); return G.svg; }
 
-// his gap, drawn in layers: D.back (behind the wall) + the wall-top copy over it, D.front over the wall top, the fringe over his brim
-function gapLayers(D, WT) { return { back: D.back + WT.svg, front: D.front, fringe: WT.fringe }; }
+// his gap (R3): D.back (head, brim, shoulders OUTSIDE the wall) only through the entry opening, then the wall-top copy over it; D.front (the arm INSIDE the room) under the thatch edge line; the fringe over his brim
+function gapLayers(D, WT, view) { const G = RM.gapClip(view); return { back: G.wrap(D.back) + WT.svg, front: G.room.wrap(D.front), fringe: WT.fringe }; }
 
 // ------------------------------------------------------------------------------------------------ shot 26
 function draw26(t, x) {
   const th = begin(26), u = t - x.t0, view = SW.shotView(26), cam = SW.camera(view), tm = x.TIM;
   const R = RM.room(view, t, { ...RM.optsFor(26, u, x.t1 - x.t0), threat: th, seed: 26 }), WT = RM.wallTop(view);
-  const { ga, dir, at } = gapAt(view), pl = cam.project(A_.plate), lb = cam.project(A_.lastBone), slot = PR.rowSlot(205), kind = slot.kind;
-  // the lay of bone 206 as the row draws it (screen angle + foreshortening of its slot), so the set bone is the row bone
+  const { dir, at } = gapAt(view), pl = cam.project(A_.plate), lb = cam.project(A_.lastBone), slot = PR.boneAt(206), kind = slot.kind;
+  // the lay of bone 206 as the row draws it (screen angle + foreshortening of its slot), so the held bone is the row bone
   const a = slot.ang * Math.PI / 180, hx = Math.sin(a) * slot.len / 2, hy = Math.cos(a) * slot.len / 2, q1 = cam.project([slot.p3[0] + hx, slot.p3[1] + hy, slot.p3[2]]), q2 = cam.project([slot.p3[0] - hx, slot.p3[1] - hy, slot.p3[2]]);
   const rot = Math.atan2(q1.y - q2.y, q1.x - q2.x) * 180 / Math.PI, Ls = Math.hypot(q1.x - q2.x, q1.y - q2.y), kb = at.k, fore = Ls / (S.boneKinds[kind] * kb);
-  // setGently moves 0.7 hh sideways; the bone must end ON lastBone: the hover point slides from the plate to (lastBone - 0.7 hh) with the sideways move (f 0-52)
-  const f = (t - 70.20) * 30, sl = ease(f / 52), side = Math.sign(lb.x - pl.x) || 1, sw = 0.7 * kb * side;
-  const plateAt = [lerp(pl.x, lb.x - sw, sl), lerp(pl.y, lb.y, sl)];
-  const s = S.setGently(t - 70.20, { at, dir, plateAt, side, kind, lay: { rot, fore }, bone: boneBy(1) });
-  const D = S.draw(s), L = gapLayers(D, WT), n = 205;
-  if (process.env.P3DBG) console.error("26", t.toFixed(2), "short", D.hands.near.short, "tip", D.hands.near.tip?.map(Math.round), "bone", s.bone.at.map(Math.round), "lb", Math.round(lb.x), Math.round(lb.y), "k", Math.round(kb), "fore", fore.toFixed(2), "rot", rot.toFixed(0));
-  const row = PR.boneRow(n, view, { age: t - tm.bones.n_at[tm.bones.n_at.length - 2][0], highlight: false });
-  const g = girlCrawl(view, { state: "tearful" }, {});
-  return finish(R, row + L.back, plateSvg(view, t) + g.svg + s.bone.svg, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  // setGently moves 0.7 hh sideways; the hover point slides from the plate to (lastBone - 0.7 hh) with it (f 0-52) and ends 0.45 hh (11 cm) ABOVE the earth: he lets go of the bone there
+  const f = (t - 70.20) * 30, side = Math.sign(lb.x - pl.x) || 1, sw = 0.7 * kb * side, paint = boneBy(1), o0 = { at, dir, plateAt: [pl.x, pl.y], kind, bone: paint };
+  const setG = (ff) => { const sl = ease(ff / 52), plateAt = [lerp(pl.x, lb.x - sw, sl), lerp(pl.y, lb.y, sl) - 0.45 * kb * sl];
+    return S.setGently(ff / 30, { at, dir, plateAt, side, kind, lay: { rot, fore }, bone: paint, fromPose: { move: S.holdOver, u: 0, o: o0 } }); };   // eases in from S25's holdOver (73.2 pop fix)
+  const s = setG(f), F0 = 84, hold = setG(F0).bone.at;
+  const D = S.draw(s), L = gapLayers(D, WT, view);
+  // R2: the release at f 84 (touchdown at u .55 = f 90 = 73.20, the tiny clack; flat and still by f 95); before it the held bone, after it the bone rests in its slot
+  const u0 = (f - F0) / 11, held = f < F0;
+  const drop = held ? "" : PR.boneDropSvg(206, u0, view, { fromScreen: { x: hold[0], y: hold[1] }, from: [slot.p3[0], slot.p3[1], slot.p3[2] + 11], tip0: 12, frames: 11 });
+  const row = PR.boneRow(205, view, { age: t - tm.bones.n_at[tm.bones.n_at.length - 2][0], highlight: false });
+  const g = girlCrawl(view, { state: "tearful" }, {}, t);
+  return finish(R, sackOf(view) + row + L.back, plateSvg(view) + g.svg + (held ? s.bone.svg : drop), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 27
@@ -104,13 +101,13 @@ function draw27(t, x) {
   const { ga, dir, at } = gapAt(view), tc = tm.bones.n_at[tm.bones.n_at.length - 1][0];
   const tk = x.talk("L17", t), bl = bump(t, 75.55, 0.3);
   const expr = { state: "tearful", talk: tk, look: -0.4, blink: bl };
-  const g = girlCrawl(view, expr, { nod: (CRAWL.pose.head?.nod ?? 0) + 8 });
+  const g = girlCrawl(view, expr, { nod: (CRAWL.pose.head?.nod ?? 0) + 8 }, t);
   // the hand withdraws above: from where the arm still reaches, up over the wall top, then gone (the last bone lies in front of her face)
   const wt = [at.x + dir * 1.4 * at.k, at.y - 0.1 * at.k], t0 = [at.x + dir * 1.4 * at.k, at.y + 5.0 * at.k], w = 0.7 * ease((t - 73.70) / 2.4);
   const s = S.gapRest(t, { at, dir, hand: [lerp(t0[0], wt[0], w), lerp(t0[1], wt[1], w)], fingers: "hover", face: "gapFace" });
-  const D = S.draw(s), L = gapLayers(D, WT);   // his face would sit at y ~336 inside the caption band while L17 plays: only the arm (D.front) is drawn
+  const D = S.draw(s), L = gapLayers(D, WT, view);   // his face would sit at y ~336 inside the caption band while L17 plays: only the arm (D.front) is drawn
   const row = PR.boneRow(206, view, { age: t - tc, highlight: true });
-  return finish(R, row, plateSvg(view, t) + g.svg, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, sackOf(view) + row, plateSvg(view) + g.svg, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 28
@@ -120,9 +117,9 @@ function draw28(t, x) {
   const R = RM.room(view, t, { ...RM.optsFor(28, u, dur), threat: th, seed: 28 }), WT = RM.wallTop(view);
   const { ga, dir, at } = gapAt(view), wh = x.TIM.cues.whistle.find((w) => w.shot === 28), notes = loopNotes(wh.notes_from, wh.loop_to);
   const s = S.gapRest(t, { at, dir, hand: null, face: "whistle", st: { note: S.notePulse(t, notes) } });
-  const D = S.draw(s), L = gapLayers(D, WT);
+  const D = S.draw(s), L = gapLayers(D, WT, view);
   const row = PR.boneRow(206, view, { highlight: false });
-  return finish(R, row + L.back, granLie(view, t, { state: "calm", blink: bump(t, 76.9, 0.14) }) + girlKneel(view, { state: "tearful" }, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, sackOf(view) + row + L.back, plateSvg(view) + granLie(view, t, { state: "calm", blink: bump(t, 76.9, 0.14) }) + girlKneel(view, { state: "tearful" }, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 29
@@ -132,7 +129,7 @@ function draw29(t, x) {
   const tk = x.talk("L18", t), nw = x.word("L18", x.LINE.L18.words.length - 1), nod = 6 * bump(t, nw, 0.3);
   const expr = tk > 0.03 ? { state: "talk", talk: tk, look: 0.5 } : { state: "calm", look: 0.5 };
   const row = PR.boneRow(206, view, { highlight: false });
-  return finish(R, row, granLie(view, t, expr, { nod: 10 + nod }) + girlKneel(view, { state: "tearful" }, {}), t) + (faces(x), "");
+  return finish(R, sackOf(view) + row, plateSvg(view) + granLie(view, t, expr, { nod: 10 + nod }) + girlKneel(view, { state: "tearful" }, {}), t) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 30
@@ -141,10 +138,10 @@ function draw30(t, x) {
   const R = RM.room(view, t, { ...RM.optsFor(30, u, dur), threat: th, seed: 30 }), WT = RM.wallTop(view);
   const { ga, dir, at } = gapAt(view), sh = SW.reach(view, A_.granShoulder), last = tm.cues.whistle.find((w) => w.shot === 30).last_note_si[0];
   const s = S.gapBend(t - 81.80, { at, dir, shoulderAt: [sh.x, sh.y], note: S.notePulse(t, [last]) });
-  const D = S.draw(s), L = gapLayers(D, WT);
+  const D = S.draw(s), L = gapLayers(D, WT, view);
   const scream = t >= 83.00 ? { state: "scream" } : { state: "fear" };
   const row = PR.boneRow(206, view, { highlight: false });
-  return finish(R, row + L.back, granLie(view, t, { state: "calm", look: 0.5 }) + girlKneel(view, scream, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, sackOf(view) + row + L.back, plateSvg(view) + granLie(view, t, { state: "calm", look: 0.5 }) + girlKneel(view, scream, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 export const shots = [{ shot: 26, draw: draw26 }, { shot: 27, draw: draw27 }, { shot: 28, draw: draw28 }, { shot: 29, draw: draw29 }, { shot: 30, draw: draw30 }];
