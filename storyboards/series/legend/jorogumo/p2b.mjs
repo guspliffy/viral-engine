@@ -65,8 +65,8 @@ function pullPlan(uu) {
   if (uu <= 0.4) return STEPP;
   if (uu <= 0.6) { const e = sm((uu - 0.4) / 0.2); return [lerp(7520, 7524, e), lerp(4585, 4574, e), 35]; }
   if (uu <= 0.8) { const e = (uu - 0.6) / 0.2; return [lerp(7524, 7540, e), lerp(4574, 4528, e), 35 * (1 - e * e)]; }
-  const e = (uu - 0.8) / 1.05;
-  return [lerp(7540, DOORX - 14, e), lerp(4528, 4375, e), 0];
+  if (uu <= 1.65) { const e = (uu - 0.8) / 0.85; return [lerp(7540, DOORX - 14, e), lerp(4528, 4380, e), 0]; }
+  return [DOORX - 14 + (uu - 1.65) * 20, 4380 - (uu - 1.65) * 125, 0];
 }
 const sandalSim = (uB) => {
   const p0 = rp(pullPlan(0));
@@ -153,6 +153,9 @@ function draw25(t, x) {
   let g = `${S.back}${S.paper}${KH.gapSliver({ S, part: "hard", candy: 0, glow: GLOW })}${drawFuton(dad, st)}`;
   const spec = JP.holdSpec("axe", ws.kcm, { state: "lying" });
   g += holdProp(dad, st.pose, st.at, st.near, spec).svg;
+  // the thread tip waiting in the gap (as 18, moon-lit): a short end lying just inside, wavering
+  const g1 = S.cam.project(GAPP), g2 = S.cam.project([7600, 4445, 0]), gk = 25.5 * g1.s;
+  g += TH.thread([[g1.x, g1.y], [g2.x, g2.y]], "creep", u, { k: 4, speed: 0, len0: Math.hypot(g2.x - g1.x, g2.y - g1.y) * 0.8, hh: gk, threat: 1, glintAt: 0.15 });
   g += KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW });
   x.face(st.head[0], st.head[1], 0.5 * ws.k);
   return g + closeFrame(S, t);
