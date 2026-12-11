@@ -26,10 +26,12 @@ function shot19(t, x) {
   const a = R.door.anchors, A = a.gapA, B = a.gapB, mid = a.gapMid;
   const k = Math.max(KMIN, HH * (mid.s ?? A.s) * GAPK);
   const D = doorLean(u, { at: { x: mid.x, y: (A.y + B.y) / 2, k }, gap: 0.25, id: "jd19" });
+  // F7: the split of each cloven hoof lets the firelight through (a thin warm wedge down the cleft, 0.04 k wide, 0.2 k deep)
+  let split = ""; for (const g of D.hooves) if (g) split += `<path d="M${(g[0] - 0.02 * k).toFixed(1)},${g[1].toFixed(1)}L${(g[0] + 0.02 * k).toFixed(1)},${g[1].toFixed(1)}L${g[0].toFixed(1)},${(g[1] - 0.2 * k).toFixed(1)}Z" fill="#f2c27a" opacity="0.75"/>`;
   // Sol 21: the second hoof lands (f 16 = 53.83) and the weight comes onto the door: the light seam narrows, the lower boards darken and flex
   const w = ease((u - 0.53) / 0.2) * (1 - 0.15 * ease((u - 0.8) / 0.2)), W = (B.x - A.x) / 2 + 40, ym = (A.y + B.y) / 2;
   const flex = w > 0.01 ? `<g class="door-flex"><path d="M${(mid.x - W).toFixed(1)},${(ym - 0.62 * k * w).toFixed(1)}Q${mid.x.toFixed(1)},${(ym - 0.42 * k * w).toFixed(1)} ${(mid.x + W).toFixed(1)},${(ym - 0.62 * k * w).toFixed(1)}L${(mid.x + W).toFixed(1)},${(ym - 0.12 * k).toFixed(1)}L${(mid.x - W).toFixed(1)},${(ym - 0.12 * k).toFixed(1)}Z" fill="#17101f" opacity="${(0.55 * w).toFixed(2)}"/><rect x="${(mid.x - W).toFixed(1)}" y="${(ym - 0.14 * k * (1 + 1.6 * w)).toFixed(1)}" width="${(2 * W).toFixed(1)}" height="${(0.14 * k * 1.6 * w).toFixed(1)}" fill="#120c1a" opacity="${(0.8 * w).toFixed(2)}"/><path d="M${(mid.x - W).toFixed(1)},${(ym - 0.3 * k).toFixed(1)}Q${mid.x.toFixed(1)},${(ym - 0.3 * k + 0.1 * k * w).toFixed(1)} ${(mid.x + W).toFixed(1)},${(ym - 0.3 * k).toFixed(1)}" fill="none" stroke="#0c0812" stroke-width="${(3 + 5 * w).toFixed(1)}" opacity="${(0.7 * w).toFixed(2)}"/></g>` : "";
-  return R.back + R.floor + R.mid + R.bedBack + R.cover + D.shadows + D.back + flex + R.over + R.front + R.tail;
+  return R.back + R.floor + R.mid + R.bedBack + R.cover + D.shadows + D.back + `<clipPath id="jd19s"><rect x="0" y="${(mid.x ? ym - 0.25 * k : 0).toFixed(1)}" width="1080" height="${(0.25 * k + 2).toFixed(1)}"/></clipPath><g clip-path="url(#jd19s)">${split}</g>` + flex + R.over + R.front + R.tail;
 }
 
 // Sol 20: the horseshoe as a close insert (top right, over the dark wall, never over her face): the shoe hangs from its nail, tilted by its slip, and swings after the kick
