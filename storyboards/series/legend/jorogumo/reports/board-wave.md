@@ -27,3 +27,4 @@
 - check pass: embrace pose findings 37-39: girl.L CROSS 1.2/1.03 hw, dad HEAD_TILT 55/48 deg (limit 40), FACE_CROSS dad.R upper arm -> girl (37-39), gran.L arm over her own face in 39 (H-HIGH).
 - OPEN: 39 shadow weak; tatami shear runs right (away from the lamp at x 107) so bodies run off the right edge, legs read as grass blades: needs a dir/long decision (director, at the sheet).
 - V37/V38 heads moved > 10 % from calc (face 670,1091 vs 639,949). falseGirl has no o.talk: local falseMouth (draw smile 0 + own mouth).
+- p2a after answers (bee454c): STEP_20 on -> one-frame whole-body pop at 42.89 (u 1.59: elbow 204, hands 200, ankle 429, neck 191 px) = stock reachTo step start frame -> LIB item (hold.mjs step bridge) for the fix pass; door tip x 7640 unconfirmed on still; S21 FACE_CROSS grandma rest arm vs girl face 44.5-47.4 unfixed (reach tries reverted) -> fix pass: restage 21 (grandma x shift or girl in front intended).
