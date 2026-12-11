@@ -22,8 +22,8 @@ above.
 
 **2. Board.** An Opus `helper` writes the shot spec for the whole film (`SHOT-SPEC-P<n>.md` per ~6-12 shots, ~300
 lines a write): camera, timing, builder columns, the design left-overs. Slice builders of 2-4 shots from `BRIEF.md`,
-in foreground waves of up to 6, all in ONE message; briefs name their SHARED helpers; each runs its computed checks as
-it builds and looks at its own sheet once. A BLOCKED builder gets a numbered answer from the spec, never a takeover.
+in foreground waves of up to 6, all in ONE message; briefs name their SHARED helpers; each runs `slicecheck` after
+each item and looks at its own sheet once. A BLOCKED builder gets a numbered answer from the spec, never a takeover.
 
 **3. ONE check pass** over the whole board, everything at once: `precheck`, `armcheck`, the limb and leg gates; the
 director writes the meant findings ONCE as `intended` lines in the board's `.limb-warns.txt`, then `triage.mjs` writes

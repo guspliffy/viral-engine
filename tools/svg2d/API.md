@@ -199,6 +199,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - render.mjs: node tools/svg2d/render.mjs <scene.mjs> <out.mp4> [--stills 0.5,2.5,4.8 --dir <dir>] [--from s --to s]
 - scalecheck.mjs: node tools/svg2d/scalecheck.mjs [file.mjs ...] (default: storyboards/series + tools/svg2d/lib)
 - shot.mjs: node tools/svg2d/shot.mjs <board.mjs> <shotId> [--calls] [--print]
+- slicecheck.mjs: node tools/svg2d/slicecheck.mjs <board.mjs> --shots 3,4,5 [--lib <lib.mjs> ...] [--fps 12]
 - solcheck.mjs: node tools/svg2d/solcheck.mjs <answer.md> <video.mp4> <outdir> [--w 270] [--step 0.1] [--before <old draft.mp4>] [--round 1]
 - speed.mjs: node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.08] -> <final-1x>-1.08x.mp4 next to it (pitch kept)
 - strips.mjs: node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]

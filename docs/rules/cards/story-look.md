@@ -15,8 +15,7 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
 4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
    3-5 strongest images of the ladder, each with its build prompt. Voices read.
 5. One fresh `reviewer` runs the swipe-risk pass once; the thread fixes what it found.
-6. Fetch the Codex results (`device_stage_files`, from a thread that did not start the Remote Control session, else
-   the coordinator); Jonny drags nothing.
+6. Fetch the Codex results yourself (README, "PC results"); Jonny drags nothing.
 7. ONE card to Jonny: the story to lock + the art for the look OK. A changed story line re-runs only the image it
    touches.
 8. Write `HANDOFF.md` (his words, Berlin time, message id) and in the same turn ask the coordinator for T2.

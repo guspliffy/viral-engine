@@ -13,6 +13,8 @@ paper (`docs/series/folklore-paper.md` or `docs/series/crime-paper.md`): read th
 - **Parallel by default:** Codex/Sol jobs run while the thread writes or builds; nothing waits on a PC job.
 - **Sol go per thread:** Remote Control (Codex/Sol on Jonny's PC) starts only from a message Jonny wrote in the SAME
   thread: ask for ONE go at the thread's start, covering all its runs; record the message id in `HANDOFF.md`.
+- **PC results:** the thread fetches its own Codex/Sol files, never a copy thread: once every PC job has reported
+  done, `stop_remote_control`, then `device_stage_files` (`D:\viral engine` is preapproved) and `cp` into the mount.
 - **Hand-off = `HANDOFF.md`** (max 8 KB, from `docs/templates/HANDOFF.md`), written once at the end of T1. Jonny's
   OK: his words + Berlin time in `HANDOFF.md`, ask the coordinator for T2 in the same turn. Builders write neither
   `HANDOFF.md` nor `NOTES.md`.
