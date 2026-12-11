@@ -32,3 +32,7 @@
 - p3c shot 43: the mirror is small in frame; bring the camera in so the bronze mirror disc fills ~70 % of the frame width and
   Chen's reflection paints her brow with the jade brush, red tip clearly visible (>= 24 px).
 - p3b shot 36: the madman's palm covers Chen's eyes and nose; keep it at mouth level (PALM_DY), never over the eyes.
+- p3b shot 36: his palm goes to his NOSE (reads as nose-picking). Spit = palm to his MOUTH (below the nose), then out to her.
+- p3b shot 37: the madman's arm wraps behind Chen's head to reach her mouth from her far side. Put him beside her on screen
+  right, his arm in front of his own body reaching to just below her chin from the right; nothing crosses her head.
+- p3b shot 39: Chen and Wang are tiny in a wide room; bring the camera in (Chen's head >= 160 px) so the crying and the choke read.
