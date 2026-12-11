@@ -13,6 +13,8 @@ import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 const HH = 25.5, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const girl = preset("girl-linen", { owner: "girl" }), mother = preset("mother-mobcap", { owner: "mother" });
 const TIM = JSON.parse(readFileSync(new URL("./timing.json", import.meta.url)));
+const GA = actor(girl, { dir: 1 }), GSIDE = "L", GHEAD = -60;
+const ARM_SIDE = 1, ARM_REACH = 0.97;
 const T0 = 36.70, DIR = 1;   // the move clock of windowPress runs from the start of shot 12; his dir (raw): faces raw right = final left (the room side)
 const px = (R, p) => { const q = R.cam.project(p); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
 
@@ -22,14 +24,15 @@ function devil(R, t) {
   const u = t - T0;
   let s = JD.windowPress(u, { at, yaw: 22 * DIR, taps: [37.70 - T0, 37.97 - T0], soften: 39.07 - T0, blinkAt: 39.90 - T0, glareAt: 41.53 - T0 });
   if (R.state.flash > 0.05) s = { ...s, st: { ...s.st, rim: "cold" } };
-  const D = JD.draw(s, undefined, { id: "jd", silent: false });
-  return { s, D, at };
+  const W = [[190, 95], [250, 95], [250, 150], [190, 150]].map(([wx, h]) => R.camRoom.project([wx, 400, h])), clip = "M" + W.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("L") + "Z";
+  const D = JD.draw(s, undefined, { id: "jd", clip });   // he is OUTSIDE: clipped to the window opening, drawn over the glass (R.mid), behind the bed
+  return { s, D, at, svg: D.back + D.mid + D.front + (s.fog?.svg ?? s.fog ?? "") };
 }
 
 // ---- Mother in bed
 function mumInBed(R, t, o = {}) {
-  const h = px(R, [325, 362, 46]), f = px(R, [455, 372, 38]);
-  return headInBed(t - T0, { person: mother, x: h.x, y: h.y, k: h.k, dir: 1, door: -1, eyes: "open", quiltUp: 0.4, turn: 20, body: { to: [f.x, f.y], kTo: f.k }, ...o });
+  const h = px(R, [325, 362, 46]);   // no `body`: headInBed's arm needs the collar form (arm is dropped on a sleeper)
+  return headInBed(t - T0, { person: mother, x: h.x, y: h.y, k: h.k, dir: 1, door: -1, eyes: "open", quiltUp: 0.4, turn: 20, cover: false, ...o });
 }
 // the girl lying in bed at (350, 338)
 function girlInBed(R, t, o = {}) {
@@ -37,14 +40,20 @@ function girlInBed(R, t, o = {}) {
   return headInBed(t - T0, { person: girl, x: h.x, y: h.y, k: h.k, dir: 1, door: -1, eyes: "closed", quiltUp: 0.5, body: { to: [f.x, f.y], kTo: f.k }, ...o });
 }
 
-const armOpt = (R, to) => ({ to, side: 1, t0: 38.70 - T0, up: 40.07 - 38.70, hold: 41.70 - 40.07, down: 42.30 - 41.70 });
+// the hand's screen target: 0.15 hh below the window's bottom edge (the nearest pane edge) above Mother's head (SLICES D6: a screen target, not the 3D window)
+const paneTarget = (R) => {
+  const h = px(R, [325, 362, 46]), a = R.camRoom.project([190, 400, 95]), b = R.camRoom.project([250, 400, 95]), u = clamp((h.x - a.x) / (b.x - a.x));
+  return [h.x + ARM_DX * h.k, a.y + (b.y - a.y) * u + 0.15 * h.k];
+};
+let ARM_DX = 0;
+const armOpt = (R) => ({ to: paneTarget(R), side: ARM_SIDE, reach: ARM_REACH, t0: 38.70 - T0, up: 40.07 - 38.70, hold: 41.70 - 40.07, down: 42.30 - 41.70 });
 
 export const shots = [
   { shot: 12, draw: (t, x) => {
     resetIds();
     const R = jdRoom("JD-WINDOW", t, { sets: x.TIM.sets, seed: 12, over: { push: [1100, 1130] }, p: clamp(x.u / (x.t1 - x.t0)) });
-    const { D } = devil(R, t);
-    return R.back + R.floor + R.mid + D.back + R.bedBack + mumInBed(R, t) + R.cover + D.front + R.over + R.front + R.tail;
+    const dv = devil(R, t).svg;
+    return R.back + R.floor + R.mid + dv + R.bedBack + mumInBed(R, t) + R.cover + R.over + R.front + R.tail;
   } },
   { shot: 13, draw: (t, x) => {
     resetIds();
@@ -52,18 +61,30 @@ export const shots = [
       const R = jdRoom("F-GBED", t, { sets: x.TIM.sets, seed: 13 });
       const e = t >= 40.60 ? { state: "fear", look: 0.8, up: 0.5 } : null;
       const g = girlInBed(R, t, t >= 40.45 ? { eyes: "open", ...(e ? { expr: e } : {}) } : {});
-      return R.back + R.floor + R.mid + R.bedBack + g + mumInBed(R, t, { arm: armOpt(R, [0, 0]) }) + R.cover + R.over + R.front + R.tail;
+      return R.back + R.floor + R.mid + R.bedBack + mumInBed(R, t, { arm: armOpt(R) }) + R.cover + g + R.over + R.front + R.tail;
     }
     const pr = clamp((t - 38.4) / 1.9), R = jdRoom("JD-WINDOW", t, { sets: x.TIM.sets, seed: 13, over: { push: [1130, 1220] }, p: pr });
-    const { D } = devil(R, t);
-    return R.back + R.floor + R.mid + D.back + R.bedBack + mumInBed(R, t, { arm: armOpt(R, [0, 0]) }) + R.cover + D.front + R.over + R.front + R.tail;
+    const dv = devil(R, t).svg;
+    return R.back + R.floor + R.mid + dv + R.bedBack + mumInBed(R, t, { arm: armOpt(R) }) + R.cover + R.over + R.front + R.tail;
   } },
   { shot: 14, draw: (t, x) => {
     resetIds();
-    const R = jdRoom("JD-WINDOW", t, { sets: x.TIM.sets, seed: 14, over: { pitch: 12 } });
-    const shut = t >= 41.60;
-    const { D } = devil(R, t);
-    return R.back + R.floor + R.mid + (shut ? "" : D.back) + R.bedBack + mumInBed(R, t, { arm: armOpt(R, [0, 0]) }) + R.cover + (shut ? "" : D.front) + R.over + R.front + R.tail;
+    const u = t - x.t0, shutter = shutterAt(t);
+    const R = jdRoom("JD-WINDOW", t, { sets: x.TIM.sets, seed: 14, over: { pitch: 12 }, shutter });
+    const shut = t >= 41.60, dv = devil(R, t).svg;
+    // the girl kneels (one knee) on the bed's W end, facing final LEFT (raw right: dir +1), her near hand to the leaf's free edge (screen target = R.shutterEdge, follows the leaf)
+    const A = GA, K = A.kneel(6), s0 = K.at(2.25), ft = px(R, [310, 340, 36]), k = ft.k, at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "bedG" };
+    logSurface({ id: "bedG", a: [ft.x - 500, ft.y], b: [ft.x + 500, ft.y] });
+    const e = R.shutterEdge, tg = () => (e ? [(e.x - ft.x) / k, (ft.y - e.y) / k] : [0.5, 2.5]);
+    const st = reachTo(A, s0, GSIDE, tg, { t: u, t0: 0, t1: 0.82, ramp: 0.27, step: false });
+    const pose = { ...st.pose };
+    const tk = x.talk("L11", t);
+    pose.expr = tk > 0.03 ? { state: "talk", talk: tk, look: 0 } : "calm";
+    const hu = clamp((t - 42.33) / 0.267), hs = hu * hu * (3 - 2 * hu);
+    if (hs > 0) pose.head = { ...pose.head, yaw: (pose.head?.yaw ?? 0) + GHEAD * hs, nod: (pose.head?.nod ?? 0) + 12 * hs };
+    return R.back + R.floor + R.mid + (shut ? "" : dv) + R.bedBack + mumInBed(R, t, { arm: armOpt(R) }) + R.cover + drawLayered(girl, pose, at) + R.over + R.front + R.tail;
   } },
 ];
-void reachTo; void actor; void play; void drawLayered; void logSurface; void TIM;
+// the leaf (SHOT-SPEC 14): sets.shutter 0 -> 1 over f 8-12 (41.47-41.60), read from the set
+function shutterAt(t) { return clamp((t - 41.47) / 0.13); }
+void actor; void play; void TIM;
