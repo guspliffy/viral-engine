@@ -80,7 +80,7 @@ const line = (d, col, w, extra = "") => d ? `<path d="${d}" fill="none" stroke="
 // ---------- the skeleton (figure space: X forward, Y up, Z his left; view-free) ----------
 const TRUNK = spline([[-0.13, 0.17, 0.22, 0], [-0.05, 0.36, 0.4, 0], [0.05, 0.44, 0.47, 0], [0.3, 0.33, 0.39, -0.03], [0.55, 0.4, 0.47, 0.05], [0.8, 0.52, 0.6, 0.13], [1.0, 0.48, 0.6, 0.1], [1.12, 0.43, 0.46, 0.04], [1.22, 0.39, 0.34, 0]]);
 const NECK = spline([[0, 0.47, 0.35, 0.08], [0.3, 0.36, 0.27, 0.03], [0.65, 0.28, 0.21, 0], [1, 0.24, 0.19, 0]]);
-const SKULL = spline([[-0.2, 0.1, 0.07, 0.08], [-0.12, 0.1, 0.19, 0.18], [0.02, 0.08, 0.27, 0.24], [0.25, 0.05, 0.31, 0.27], [0.5, 0.03, 0.29, 0.25], [0.85, 0, 0.235, 0.2], [1.2, -0.01, 0.195, 0.165], [1.48, -0.01, 0.185, 0.16], [1.62, -0.015, 0.16, 0.15], [1.7, -0.02, 0.08, 0.09]]);
+const SKULL = spline([[-0.2, 0.1, 0.07, 0.08], [-0.12, 0.1, 0.19, 0.18], [0.02, 0.08, 0.27, 0.24], [0.25, 0.07, 0.33, 0.27], [0.5, 0.05, 0.31, 0.25], [0.85, 0, 0.225, 0.2], [1.2, -0.012, 0.185, 0.165], [1.48, -0.005, 0.195, 0.17], [1.62, -0.012, 0.172, 0.16], [1.7, -0.02, 0.08, 0.09]]);
 const JAW = spline([[0.12, -0.15, 0.2, 0.2], [0.42, -0.22, 0.2, 0.19], [0.8, -0.2, 0.115, 0.14], [1.2, -0.185, 0.075, 0.11], [1.5, -0.185, 0.07, 0.1], [1.6, -0.18, 0.045, 0.075]]);
 const JAWPIV = [0.45, -0.15], MOUTH0 = 0.8, MUZ = 1.7;      // jaw hinge, mouth corner (0.9 from the tip), muzzle tip, all on the head axis (x from the atlas)
 // leg: bends from the fold value u: 0 straight, 0.7 = rest (stifle 50, hock 45), 1 = the standing limit (stifle 70 forward, hock 95 back), 2 = folded under (stifle 150, hock 160: the crouch / the lap only)
@@ -205,7 +205,7 @@ export const EYES = {
 const eyeOf = (e) => typeof e === "string" ? EYES[e === "sil" ? "glare" : e] ?? EYES.glare : Array.isArray(e) ? (() => { const a = eyeOf(e[0]), b = eyeOf(e[1]), o = {}; for (const key of ["lid", "tilt", "c", "dim", "wet"]) o[key] = lerp(a[key], b[key], e[2]); o.look = lerp(a.look ?? 0, b.look ?? 0, e[2]); return o; })() : { ...EYES.glare, ...(e ?? {}) };
 export const MOUTHS = { shut: { jaw: 0, teeth: 0, corner: 0 }, scream: { jaw: 40, teeth: 1, corner: 0 }, cry: { jaw: 14, teeth: 0, corner: 1 } };
 const mouthOf = (m) => typeof m === "string" ? MOUTHS[m] ?? MOUTHS.shut : Array.isArray(m) ? (() => { const a = mouthOf(m[0]), b = mouthOf(m[1]), o = {}; for (const key of ["jaw", "teeth", "corner"]) o[key] = lerp(a[key], b[key], m[2]); return o; })() : { ...MOUTHS.shut, ...(m ?? {}) };
-export const EARS = { rest: [-0.45, 0.4, 0.8], back: [-0.96, 0.02, 0.26], fwd: [0.25, 0.72, 0.62], down: [-0.3, -0.3, 0.9], low: [0.3, 0.2, 0.93] };
+export const EARS = { rest: [-0.45, 0.4, 0.8], back: [-0.96, 0.02, 0.26], fwd: [0.25, 0.72, 0.62], down: [-0.78, -0.3, 0.55], low: [0.3, 0.2, 0.93] };
 const earOf = (e) => typeof e === "string" ? EARS[e] ?? EARS.rest : Array.isArray(e) && typeof e[0] !== "number" ? (() => { const a = earOf(e[0]), b = earOf(e[1]); return a.map((v, i) => lerp(v, b[i], e[2])); })() : e ?? EARS.rest;
 
 // ---------- wings: by fan keys only (fold 0 .. spread 1, overshoot to 1.08) ----------
@@ -265,10 +265,10 @@ export function draw(s = {}, at0 = {}, o = {}) {
   function leg(S) {
     const G = R.legs[S], z = G.z, far = S !== nearS && view !== "front", ps = (p) => P2([p[0], p[1], z]);
     const td = unit(sub(G.st, G.hip)), tn = [-td[1], td[0]];
-    const secs = [[-0.14, 0.24, 0.18], [0.05, 0.34, 0.21], [0.4, 0.3, 0.19], [0.75, 0.2, 0.14], [1, 0.145, 0.115]].map(([u, ry, rz]) => ringS(add(G.hip, mul(sub(G.st, G.hip), u)), mul(tn, ry), rz, z));
+    const secs = [[-0.14, 0.25, 0.2], [0.05, 0.37, 0.25], [0.4, 0.33, 0.23], [0.75, 0.22, 0.17], [1, 0.17, 0.135]].map(([u, ry, rz]) => ringS(add(G.hip, mul(sub(G.st, G.hip), u)), mul(tn, ry), rz, z));
     const sd = unit(sub(G.hk, G.st)), knob = add(G.hk, mul(sd, 0.11));
     const hf = hoofSvg(ps(G.g), view === "back" ? -sy : sy, G.ang, k, sil ?? COL.hoof, detail ? COL.shine : null, far);
-    const chain = [[disc(ps(G.st), 0.14 * k), disc(ps(G.hk), 0.095 * k), disc(ps(knob), 0.06 * k)], [disc(ps(G.hk), 0.09 * k), disc(ps(G.ft), 0.075 * k)], [disc(ps(G.ft), 0.088 * k), disc(hf.top, 0.08 * k)]];
+    const chain = [[disc(ps(G.st), 0.165 * k), disc(ps(G.hk), 0.115 * k), disc(ps(knob), 0.07 * k)], [disc(ps(G.hk), 0.11 * k), disc(ps(G.ft), 0.09 * k)], [disc(ps(G.ft), 0.1 * k), disc(hf.top, 0.09 * k)]];
     const d = (gr) => skin(secs, gr) + chain.map((c) => skin(c, gr)).join("");
     let out;
     if (sil) out = path(d(), sil);
@@ -420,10 +420,10 @@ export function draw(s = {}, at0 = {}, o = {}) {
     const at2 = (a, b) => [c[0] + uu[0] * a + vv[0] * b, c[1] + uu[1] * a + vv[1] * b], I = at2(-Lh / 2, 0), O = at2(Lh / 2, 0), lower = "Q" + pt(at2(0.04 * Lh, -hlo)) + " " + pt(I);
     if (E.lid < 0.08) return line("M" + pt(O) + "Q" + pt(at2(0.04 * Lh, -hlo * 0.55)) + " " + pt(I), COL.dark, 0.022 * k);
     const d = "M" + pt(I) + "Q" + pt(at2(-0.05 * Lh, hu)) + " " + pt(O) + lower + "Z", ember = mixc(COL.eye, COL.hide, E.dim * 0.5);
-    let out = line(d, COL.dark, 0.03 * k) + path(d, ember);
+    let out = (sil || k < 45 ? "" : line(d, COL.eye, 0.075 * k, ' opacity="0.22"')) + line(d, COL.dark, 0.03 * k) + path(d, ember);
     const open = (hu + hlo) / 2, cr = Math.min(E.c / 2 * k * Lf.eye * (1 - E.dim), open * 0.42);
     if (cr > 0.4) { const cc = at2((E.look ?? 0) * k * (sg * cy >= 0 ? 1 : 1), (hu - hlo) / 4); out += `<circle cx="${n(cc[0])}" cy="${n(cc[1])}" r="${cr.toFixed(2)}" fill="${COL.eyeC}"/>`; }
-    if (E.wet > 0.05) out += line("M" + pt(at2(Lh * 0.42, -hlo * 0.16)) + "Q" + pt(at2(0.04 * Lh, -hlo * 1.12)) + " " + pt(at2(-Lh * 0.42, -hlo * 0.12)), COL.wet, 0.03 * k, ` opacity="${n(E.wet)}"`);
+    if (E.wet > 0.05) out += line("M" + pt(at2(Lh * 0.42, -hlo * 0.16)) + "Q" + pt(at2(0.04 * Lh, -hlo * 1.2)) + " " + pt(at2(-Lh * 0.42, -hlo * 0.16)), COL.wet, 0.02 * k, ` opacity="${n(E.wet * 0.9)}"`);
     if (sg === SGN[nearS] || !pts.eye) pts.eye = c; pts["eye" + (sg > 0 ? "L" : "R")] = c;
     return out;
   }
@@ -463,8 +463,7 @@ export function draw(s = {}, at0 = {}, o = {}) {
       const sv = sideVis(sg); if (sv < 0.05 && !(view !== "side" && sv > -0.35)) continue;
       // mouth line (lipless, 0.9 from the tip) and the nostril comma (flares 30 % on the breath / wide in a scream)
       const cx = M.corner * 0.07, y0 = (x) => { const [yc, ry] = SKULL(x); return yc - ry * 0.86; }, zz = (x) => SKULL(x)[2] * 0.86 * sg;
-      if (jawA < 0.06) h += line("M" + pt(P2(hl(MOUTH0 - cx, y0(MOUTH0) - cx * 1.2 + 0.02, zz(MOUTH0)))) + "Q" + pt(P2(hl(1.25, y0(1.25) + 0.035, zz(1.25)))) + " " + pt(P2(hl(1.66, y0(1.62) + 0.03, zz(1.66) * 0.8))), COL.dark, 0.022 * k);
-      else if (M.corner > 0.3) h += line("M" + pt(P2(hl(MOUTH0 + 0.02, y0(MOUTH0), zz(MOUTH0)))) + "L" + pt(P2(hl(MOUTH0 - 0.09 * M.corner, y0(MOUTH0) - 0.12 * M.corner, zz(MOUTH0)))), COL.dark, 0.024 * k);
+      if (M.corner > 0.3) h += line("M" + pt(P2(hl(MOUTH0 + 0.02, y0(MOUTH0), zz(MOUTH0)))) + "L" + pt(P2(hl(MOUTH0 - 0.09 * M.corner, y0(MOUTH0) - 0.12 * M.corner, zz(MOUTH0)))), COL.dark, 0.024 * k);
       const fl = 1 + 0.3 * Lf.breath + (M.teeth > 0.5 ? 0.5 : 0), nz = (a, b) => P2(hl(1.57 + a * fl, 0.03 + b * fl, zz(1.5) * 0.92));
       h += line("M" + pt(nz(-0.035, 0.045)) + "Q" + pt(nz(0.05, 0.04)) + " " + pt(nz(0.035, -0.02)) + "Q" + pt(nz(0, -0.05)) + " " + pt(nz(-0.02, -0.01)), COL.dark, 0.028 * k);
     }
@@ -478,10 +477,10 @@ export function draw(s = {}, at0 = {}, o = {}) {
 
   Lr.farLeg = leg(farS); Lr.nearLeg = leg(nearS); Lr.farArm = arm(farS); Lr.nearArm = arm(nearS); Lr.tail = tail(); Lr.farWing = wing(farS); Lr.nearWing = wing(nearS);
   const hide = new Set(o.hide ?? s.hide ?? []), g = (name) => hide.has(name) ? "" : Lr[name];
-  let back, front;
-  if (view === "back") { back = ["farArm", "nearArm", "head", "neck", "farLeg", "trunk", "nearLeg", "mane", "tail", "farWing"].map(g).join(""); front = g("nearWing"); }
-  else if (view === "front") { back = ["farWing", "nearWing", "tail", "trunk", "farLeg", "nearLeg", "mane", "neck", "farArm", "nearArm", "head"].map(g).join(""); front = ""; }
-  else { back = ["farWing", "tail", "farLeg", "farArm", "trunk", "nearLeg", "mane", "neck", "head", "nearArm"].map(g).join(""); front = g("nearWing"); }
+  let back, mid, front; const J = (a) => a.map(g).join("");
+  if (view === "back") { back = ""; mid = J(["farArm", "nearArm", "head", "neck", "farLeg", "trunk", "nearLeg", "mane", "tail"]); front = J(["farWing", "nearWing"]); }
+  else if (view === "front") { back = J(["farWing", "nearWing", "tail"]); mid = J(["trunk", "farLeg", "nearLeg", "mane", "neck", "farArm", "nearArm", "head"]); front = ""; }
+  else { back = J(["farWing", "tail"]); mid = J(["farLeg", "farArm", "trunk", "nearLeg", "mane", "neck", "head", "nearArm"]); front = g("nearWing"); }
   if (!o.silent && !hide.has("head")) {
     const up = unit(add(mul(R.dv, Math.cos(35 * D2R)), mul(R.ax, -Math.sin(35 * D2R)))), a = P2(hl(0, 0)), b = P2(add(hl(0, 0), up));
     logHead({ owner, head: pts.headC, rot: +(Math.atan2(b[0] - a[0], -(b[1] - a[1])) / D2R).toFixed(1), headH: JD.head * k, headW: JD.headD * k, jaw: pts.atlas, neckTop: pts.atlas, neckBase: S2(R.neck[0].p), k: 1, view: view === "back" ? "back" : view === "front" ? "front" : "side", hidden: true });
@@ -489,9 +488,9 @@ export function draw(s = {}, at0 = {}, o = {}) {
   let cl = "", ca = "";
   if (o.clip) { const id = (o.id ?? "jd") + "clip", c = o.clip; cl = `<clipPath id="${id}">${typeof c === "string" ? `<path d="${c}"/>` : `<rect x="${n(c[0])}" y="${n(c[1])}" width="${n(c[2])}" height="${n(c[3])}"/>`}</clipPath>`; ca = ` clip-path="url(#${id})"`; }
   const wrap = (x, first) => x ? `${first ? cl : ""}<g class="jersey-devil"${ca}>${x}</g>` : "";
-  if (st.silMix > 0.02 && !sil) { const Sx = draw(s, at0, { ...o, silent: true, clip: null, st: { ...(o.st ?? {}), sil: st.silCol ?? COL.dark, silEyes: true, silMix: 0 } }), op = ` opacity="${n(clamp(st.silMix, 0, 1))}"`; back += `<g${op}>${Sx.layers.all.back}</g>`; front += front || Sx.layers.all.front ? `<g${op}>${Sx.layers.all.front}</g>` : ""; }
-  Lr.all = { back, front };
-  return { back: wrap(back, true), front: wrap(front, !back), svg: wrap(back + front, true), layers: Lr, pts, k, yaw: yawD, near: nearS, view, origin: [ox, oy] };
+  if (st.silMix > 0.02 && !sil) { const Sx = draw(s, at0, { ...o, silent: true, clip: null, st: { ...(o.st ?? {}), sil: st.silCol ?? COL.dark, silEyes: true, silMix: 0 } }), op = ` opacity="${n(clamp(st.silMix, 0, 1))}"`; const ov = (a, b) => a || b ? a + `<g${op}>${b}</g>` : ""; back = ov(back, Sx.layers.all.back); mid = ov(mid, Sx.layers.all.mid); front = ov(front, Sx.layers.all.front); }
+  Lr.all = { back, mid, front };
+  return { back: wrap(back, true), mid: wrap(mid, !back), front: wrap(front, !back && !mid), svg: wrap(back + mid + front, true), layers: Lr, pts, k, yaw: yawD, near: nearS, view, origin: [ox, oy] };
 }
 // where a named point (D.pts key: "muzzle", "poll", "hoofL", "fork", "eye", ...) lands for state s at `at`, without logging; and the `at` that puts it ON a screen point
 export const pointAt = (s, at, name = "muzzle") => { const p = draw(s, at, { silent: true }).pts[name]; return p?.tip ?? p; };
@@ -501,9 +500,9 @@ export const atFor = (s, at, name, target) => { const p = pointAt(s, at, name); 
 const TUCK = { o: [0.04, -0.5, 0.52], hand: "tuck" }, CLAW = { o: [0.3, 0.12, 0.92], hand: "spread" };
 const DEF = { hip: [0, 4.9], lean: 15, arch: 0, neck: 8, curl: 42, pitch: 55, headYaw: 0, roll: 0, jaw: 0, headShake: 0 };
 export const POSES = {
-  upright: { hip: [0, 4.9], lean: 10, arch: 0, neck: -6, curl: 30, pitch: 50, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                   // poll 9.6 (never indoors)
+  upright: { hip: [0, 4.9], lean: 8, arch: 0, neck: -12, curl: 30, pitch: 50, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                   // poll 9.6 (never indoors)
   stand: { hip: [0, 4.1], lean: 38, arch: 14, neck: 38, curl: 32, pitch: 56, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                     // hunched, poll 7.5
-  rear: { hip: [-0.3, 4.7], lean: 24, arch: -8, neck: 30, curl: 30, pitch: 30, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                   // poll 8.4, horn tips on the beams
+  rear: { hip: [-0.3, 4.7], lean: 30, arch: -8, neck: 38, curl: 30, pitch: 30, hoofL: { at: [-0.12, 0] }, hoofR: { at: [0.34, 0] } },                                   // poll 8.4, horn tips on the beams
   crouch: { fold: true, hip: [0, 1.22], lean: 60, arch: 34, neck: 77, curl: -22, pitch: 26, hoofL: { at: [1.2, 0] }, hoofR: { at: [1.5, 0] }, wing: { fan: 0.08, lift: 16 }, tail: { lift: 30, curl: 0.8 } },   // horn tips 3.9
   curled: { fold: true, hip: [-1.1, 1.35], lean: 76, arch: 50, neck: 100, curl: 55, pitch: 125, hoofL: { at: [-0.1, 0] }, hoofR: { at: [0.3, 0] } },                   // in the bundle
   lap: { fold: true, hip: [0, 1.2], lean: 62, arch: 26, neck: 97, curl: 8, pitch: 14, hoofL: { at: [1.15, 0] }, hoofR: { at: [1.45, 0] }, tail: { lift: 40, curl: 0.9 } },   // head on a lap 1.6 hh up
@@ -588,7 +587,9 @@ const burstCore = (t, o) => {
   if (o.face && o.at) { const T = toFig(o.at, yaw, o.face, s1), A0 = rig({ ...DEF, ...thr }).atlas, dl = Math.hypot(T[0] - A0[0], T[1] - A0[1]) || 1; thr = aim(thr, [T[0] - (T[0] - A0[0]) / dl * 0.6 / s1, T[1] - (T[1] - A0[1]) / dl * 0.6 / s1]); }
   const P = kfP(f, [[6, POSES.curled], [20, up], [24, backP], [27, thr, "in"]]), fan = kf(f, [[2, 0], [12, 1.06, "out"], [16, 1]]);
   const pose = { ...P, fold: f < 24, headShake: f > 27 ? shake(f) / s1 : 0, armL: mixArm(TUCK, CLAW, ramp(f, 10, 22)), armR: mixArm(TUCK, CLAW, ramp(f, 12, 24)), wing: { fan, lift: kf(f, [[2, 0], [8, 34, "out"], [14, 12], [22, 4]]), size: s1 / sc }, tail: { lift: 30 * ramp(f, 6, 20), curl: 1 } };
-  return mk(t, o, pose, { mouth: ["shut", "scream", ramp(f, 19, 25)], ears: ["rest", "back", ramp(f, 14, 20)], breathT: 1 }, { s: sc, dur: F(60), yaw });
+  const S = mk(t, o, pose, { mouth: ["shut", "scream", ramp(f, 19, 25)], ears: ["rest", "back", ramp(f, 14, 20)], breathT: 1 }, { s: sc, dur: F(60), yaw });
+  if (o.bundle && o.at) { const e = ramp(f, 4, 18), hp = pose.hip, k = o.at.k * sc, sy = Math.sin(yaw * D2R); S.at = { ...o.at, x: lerp(o.bundle[0] - hp[0] * k * sy, o.at.x, e), y: lerp(o.bundle[1] + hp[1] * k, o.at.y, e) }; }   // f 0-4 he is IN the bundle: the hip pivot starts there
+  return S;
 };
 export const burst = mv(burstCore);
 
@@ -712,15 +713,16 @@ export function shadow(t, s, o = {}) {
   } else { const a = o.at ?? { x: 0, y: 0, k: 100 }; c = [a.x, a.y]; ex = [a.k, 0]; ey = [0, -a.k]; scale = o.scale ?? 0.85; }
   const sc = scale * jit / 100, sh = Math.tan(8 * D2R) * away, yaw = 90 * dir * Math.sign(ex[0] || 1);
   const D = draw(s, { x: 0, y: 0, k: 100, yaw, walk: false }, { silent: true, hide: s.hide, st: { sil: COL.shadow, silEyes: false } });
-  const m = [ex[0] * sc, ex[1] * sc, (-sh * ex[0] - ey[0]) * sc * -1, (-sh * ex[1] - ey[1]) * sc * -1, c[0], c[1]], X = (p) => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
-  const blob = o.blob === false ? "" : `<ellipse cx="0" cy="${n(-20 / scale)}" rx="${n(160 / scale)}" ry="${n(78 / scale)}" fill="${COL.shadow}"/>`;
-  return { svg: `<g class="jd-shadow" transform="matrix(${m.map((v) => +v.toFixed(4)).join(" ")})" opacity="${o.opacity ?? 0.8}">${blob}${D.layers.all.back}${D.layers.all.front}</g>`, centre: c, scale, head: X(D.pts.muzzle), poll: X(D.pts.poll), wingTips: [...D.pts.wingL.tips, ...D.pts.wingR.tips].map(X) };
+  const m = [ex[0] * sc, ex[1] * sc, (-sh * ex[0] - ey[0]) * sc, (-sh * ex[1] - ey[1]) * sc, c[0], c[1]], X = (p) => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+  const blob = o.blob === false ? "" : `<ellipse cx="0" cy="${n(-20 / scale)}" rx="${n(160 / scale)}" ry="${n(78 / scale)}" fill="${COL.shadow}"/>`, id = (o.id ?? "jd") + "shw";
+  // nothing of him shows under the blob's lower edge (he is IN the bundle): clipped there
+  return { svg: `<clipPath id="${id}"><rect x="-4000" y="-4000" width="8000" height="${n(4000 + 40 / scale)}"/></clipPath><g class="jd-shadow" transform="matrix(${m.map((v) => +v.toFixed(4)).join(" ")})" opacity="${o.opacity ?? 0.8}">${blob}<g clip-path="url(#${id})">${D.layers.all.back}${D.layers.all.mid}${D.layers.all.front}</g></g>`, centre: c, scale, head: X(D.pts.muzzle), poll: X(D.pts.poll), wingTips: [...D.pts.wingL.tips, ...D.pts.wingR.tips].map(X) };
 }
 // his shadow flat on the floor (for the slat bands: the set clips it to its light bands). o = { fall: [x, y] (hh of shadow per hh of height: default [0.45, 0.26]
 // = to screen right and toward the lens), opacity 0.45, col } -> { svg }
 export function floorShadow(s, at, o = {}) {
   const fl = o.fall ?? [0.45, 0.26], D = draw(s, at, { silent: true, hide: o.hide ?? s.hide, st: { sil: o.col ?? COL.shadow } }), [ox, oy] = D.origin;
-  return { svg: `<g class="jd-floor-shadow" transform="matrix(1 0 ${n(-fl[0] * 10) / 10} ${n(-fl[1] * 10) / 10} ${n(fl[0] * oy)} ${n(oy + fl[1] * oy)})" opacity="${o.opacity ?? 0.45}">${D.layers.all.back}${D.layers.all.front}</g>` };
+  return { svg: `<g class="jd-floor-shadow" transform="matrix(1 0 ${n(-fl[0] * 10) / 10} ${n(-fl[1] * 10) / 10} ${n(fl[0] * oy)} ${n(oy + fl[1] * oy)})" opacity="${o.opacity ?? 0.45}">${D.layers.all.back}${D.layers.all.mid}${D.layers.all.front}</g>` };
 }
 
 // ---------- the knitted BLANKET (shared piece 4) ----------
@@ -733,17 +735,16 @@ export function floorShadow(s, at, o = {}) {
 //   "head"   o.D = J.draw(...) result: wrapped round his long head from behind the eyes back (two horn bumps, ears out); u 0 = on his withers .. 1 = on
 // Colours: cream #e9dcc0 / #c9b993, diamonds #6d7f9c. Garter ridges 0.08 apart, a diamond band 0.2 wide with 9 diamonds, fringe 14 x 0.1.
 export const KNIT = { cream: "#e9dcc0", creamS: "#c9b993", diamond: "#6d7f9c", dark: "#2a2133" };
-let BL_ID = 0;
 export function blanket(state = "bundle", u = 1, o = {}) {
   const at = Array.isArray(o.at) ? o.at : o.at ? [o.at.x, o.at.y] : [0, 0], k = o.k ?? o.at?.k ?? 100, fl = o.flip ?? 1, t = o.t ?? 0, id = (o.id ?? "jdb") + state;
-  let rot = (o.rot ?? 0) * D2R; const cr = () => Math.cos(rot), sr = () => Math.sin(rot);
+  let rot = (o.rot ?? 0) * D2R, BL_ID = 0; const cr = () => Math.cos(rot), sr = () => Math.sin(rot);
   let T = (x, y) => [at[0] + (x * fl * cr() + y * sr()) * k, at[1] + (x * fl * sr() - y * cr()) * k];
   const closed = (P) => "M" + P.map(pt).join("L") + "Z", smooth = (P) => { let d = "M" + pt(mix2(P[P.length - 1], P[0], 0.5)); for (let i = 0; i < P.length; i++) d += "Q" + pt(P[i]) + " " + pt(mix2(P[i], P[(i + 1) % P.length], 0.5)); return d + "Z"; };
   const diamonds = (a, b, nD, w) => { let d = ""; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, hw = w * k / 2, hl2 = Math.min(L / nD * 0.36, hw * 1.2); for (let i = 0; i < nD; i++) { const c = mix2(a, b, (i + 0.5) / nD); d += "M" + pt([c[0] - ux * hl2, c[1] - uy * hl2]) + "L" + pt([c[0] - uy * hw * 0.8, c[1] + ux * hw * 0.8]) + "L" + pt([c[0] + ux * hl2, c[1] + uy * hl2]) + "L" + pt([c[0] + uy * hw * 0.8, c[1] - ux * hw * 0.8]) + "Z"; } return d; };
   const band = (a, b, w = 0.2) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / L * w * k / 2, ny = (b[0] - a[0]) / L * w * k / 2; return line("M" + pt([a[0] + nx, a[1] + ny]) + "L" + pt([b[0] + nx, b[1] + ny]) + "M" + pt([a[0] - nx, a[1] - ny]) + "L" + pt([b[0] - nx, b[1] - ny]), KNIT.creamS, 0.022 * k) + path(diamonds(a, b, 9, w * 0.8), KNIT.diamond); };
   const fringe = (a, b, dx, dy, nF = 14) => { let d = ""; for (let i = 0; i < nF; i++) { const p = mix2(a, b, (i + 0.5) / nF), w = 0.02 * Math.sin(i * 2.1 + t * 3); d += "M" + pt(p) + "L" + pt([p[0] + (dx + w) * k, p[1] + dy * k]); } return line(d, KNIT.cream, 0.026 * k); };
   const holeSvg = (c, rx, ry) => { let d = ""; for (let i = 0; i < 5; i++) { const a = i / 5 * PI2 + 0.5, p = [c[0] + Math.cos(a) * rx * 1.02, c[1] + Math.sin(a) * ry * 1.02], q = [c[0] + Math.cos(a + 0.75) * rx * 1.05, c[1] + Math.sin(a + 0.75) * ry * 1.05], m = [c[0] + Math.cos(a + 0.37) * rx * (0.45 + 0.2 * hash(i, 31)), c[1] + Math.sin(a + 0.37) * ry * (0.45 + 0.2 * hash(i, 31))]; d += "M" + pt(p) + "Q" + pt(m) + " " + pt(q); } return `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(rx)}" ry="${n(ry)}" fill="${KNIT.dark}"/>` + line(d, KNIT.cream, 0.03 * k) ; };
-  const ridges = (shape, x0, x1, y0, y1, vertical, step = 0.08) => { let d = ""; if (vertical) for (let x = x0 + step / 2; x < x1; x += step) d += "M" + pt(T(x, y0)) + "L" + pt(T(x, y1)); else for (let y = y0 + step / 2; y < y1; y += step) d += "M" + pt(T(x0, y)) + "L" + pt(T(x1, y)); const cid = id + (BL_ID++ % 1000); return k < 35 ? "" : `<clipPath id="${cid}"><path d="${shape}"/></clipPath>` + line(d, KNIT.creamS, 0.014 * k, ` opacity="0.55" clip-path="url(#${cid})"`); };
+  const ridges = (shape, x0, x1, y0, y1, vertical, step = 0.08) => { let d = ""; if (vertical) for (let x = x0 + step / 2; x < x1; x += step) d += "M" + pt(T(x, y0)) + "L" + pt(T(x, y1)); else for (let y = y0 + step / 2; y < y1; y += step) d += "M" + pt(T(x0, y)) + "L" + pt(T(x1, y)); const cid = id + (BL_ID++); return k < 35 ? "" : `<clipPath id="${cid}"><path d="${shape}"/></clipPath>` + line(d, KNIT.creamS, 0.014 * k, ` opacity="0.55" clip-path="url(#${cid})"`); };
   const boxOf = (P) => [Math.min(...P.map((p) => p[0])), Math.min(...P.map((p) => p[1])), Math.max(...P.map((p) => p[0])), Math.max(...P.map((p) => p[1]))];
   // outlines as 40 samples so the bundle can open into the hanging cloth
   const NS = 40, bundleO = (bg = [0, 0], sag = 0, th = 0.375, hl2 = 0.85) => { const P = []; for (let i = 0; i < NS; i++) { const a = i / NS * PI2, c = Math.cos(a), sn = Math.sin(a), x = hl2 * Math.sign(c) * Math.pow(Math.abs(c), 0.45), bump = (x0, w) => Math.exp(-(((x - x0) / w) ** 2)); let y = th * Math.sign(sn) * Math.pow(Math.abs(sn), 0.6); y += sn > 0 ? 0.15 * bg[0] * bump(-0.25, 0.22) : -0.15 * bg[1] * bump(0.3, 0.22); P.push([x, y + 0.4 - sag * (x / hl2) ** 2]); } return P; };
@@ -780,7 +781,7 @@ export function blanket(state = "bundle", u = 1, o = {}) {
     const sl = (1 - ss(u)), Hh = (x, y) => [A[0] + (ux[0] * (x - 0.75 * sl) + vx[0] * (y - 0.35 * sl)) * hk, A[1] + (ux[1] * (x - 0.75 * sl) + vx[1] * (y - 0.35 * sl)) * hk];
     const key = [[0.36, 0.42], [0.2, 0.52], [0.12, 0.7], [0.0, 0.52], [-0.14, 0.68], [-0.28, 0.46], [-0.52, 0.2], [-0.78, -0.4], [-0.9, -1.0], [-0.45, -1.12], [0.05, -1.02], [0.3, -0.72], [0.27, -0.42], [0.2, -0.1], [0.26, 0.2]]; P = key.map((q) => Hh(q[0], q[1])); const shape = smooth(P);
     svg = line(shape, KNIT.creamS, 0.03 * hk) + path(shape, KNIT.cream) + path(smooth([[-0.3, 0.3], [-0.55, 0.05], [-0.78, -0.5], [-0.85, -0.98], [-0.5, -1.08], [-0.55, -0.4]].map((q) => Hh(q[0], q[1]))), KNIT.creamS, ' opacity="0.5"');
-    const kk = k; let rd = ""; for (let y = -1.0; y < 0.6; y += 0.08) rd += "M" + pt(Hh(-0.95, y)) + "L" + pt(Hh(0.4, y + 0.1)); const cid = id + (BL_ID++ % 1000);
+    const kk = k; let rd = ""; for (let y = -1.0; y < 0.6; y += 0.08) rd += "M" + pt(Hh(-0.95, y)) + "L" + pt(Hh(0.4, y + 0.1)); const cid = id + (BL_ID++);
     svg += (hk < 35 ? "" : `<clipPath id="${cid}"><path d="${shape}"/></clipPath>` + line(rd, KNIT.creamS, 0.014 * hk, ` opacity="0.55" clip-path="url(#${cid})"`));
     const b0 = Hh(0.2, 0.44), b1 = Hh(0.1, -0.05), b2 = Hh(0.16, -0.62), L1 = line("M" + pt(Hh(0.06, 0.44)) + "Q" + pt(Hh(-0.06, -0.05)) + " " + pt(Hh(0.02, -0.68)), KNIT.creamS, 0.022 * hk);
     svg += L1 + path(diamonds(b0, b1, 4, 0.14 * hk / kk) + diamonds(b1, b2, 5, 0.14 * hk / kk), KNIT.diamond);
@@ -826,7 +827,7 @@ export function flueScramble(t, o = {}) {
   for (let i = 0; i <= N; i++) { const u = i / N; P.push([at[0] + (sw * u * u + 0.08 * Math.sin(u * 4 + f / 7) * u) * k, at[1] + (drop - 0.22 - 1.6 * (1 - u)) * k]); }
   const e = P[N], ea = Math.atan2(e[1] - P[N - 1][1], e[0] - P[N - 1][0]), pr = [-1, 1].map((sg) => { const a = ea + sg * 27 * D2R, tip = [e[0] + Math.cos(a) * 0.22 * k, e[1] + Math.sin(a) * 0.22 * k]; return { tip, d: skin([disc(e, 0.026 * k, 6), disc(mix2(e, tip, 0.55), 0.02 * k, 6), disc(tip, 0.007 * k, 5)]) }; });
   const d = skin(P.map((p, i) => disc(p, lerp(0.045, 0.026, i / N) * k, 8))) + pr[0].d + pr[1].d, ember = f >= fl - 1;
-  const body = line(d, COL.dark, 0.03 * k) + path(d, COL.hide) + (ember ? `<circle cx="${n(pr[1].tip[0])}" cy="${n(pr[1].tip[1])}" r="${n(0.05 * k)}" fill="${COL.fleck}"/><circle cx="${n(pr[1].tip[0])}" cy="${n(pr[1].tip[1])}" r="${n(0.022 * k)}" fill="${COL.eyeC}"/>` : "");
+  const body = line(d, COL.dark, 0.03 * k) + path(d, COL.hide) + line("M" + P.map((q) => pt([q[0] + 0.03 * k, q[1]])).join("L"), COL.fire, 0.014 * k, ' opacity="0.55"') + (ember ? `<circle cx="${n(pr[1].tip[0])}" cy="${n(pr[1].tip[1])}" r="${n(0.05 * k)}" fill="${COL.fleck}"/><circle cx="${n(pr[1].tip[0])}" cy="${n(pr[1].tip[1])}" r="${n(0.022 * k)}" fill="${COL.eyeC}"/>` : "");
   return { svg: `<clipPath id="${id}"><rect x="${n(at[0] - 3 * k)}" y="${n(at[1])}" width="${n(6 * k)}" height="${n(4 * k)}"/></clipPath><g clip-path="url(#${id})">${body}</g>`, fork: e, ember, dur: F(44) };
 }
 // 5 smoke wisps (#cfc8dc) leaving a point (the wing hems over the embers, shot 5): o = { at: [x, y], k, n: 5 }
