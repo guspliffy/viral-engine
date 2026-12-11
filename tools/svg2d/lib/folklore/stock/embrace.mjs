@@ -1,5 +1,5 @@
 // Folklore stock: EMBRACE (Jorogumo K1, 11 Dec 2026): a father kneels and holds his daughter to his chest. DESIGN rows 10, 12, 32-39.
-//   import { embrace, drawEmbrace } from "./embrace.mjs";
+//   import { embrace, drawEmbrace, embraceHeads } from "./embrace.mjs";
 //   const F = actor(father, { dir: 1 }), K = actor(girl, { dir: 1 });      // father = a man preset (kit P man), girl = a child preset; both drawn with drawLayered
 //   const s = embrace(F, K, t, { phase: "clutch", yaw: 35 });               // t = seconds INSIDE the phase (clamped to 0 .. s.dur)
 //   svg += drawEmbrace(father, girl, s, { x: 540, y: FLOOR, k: 100, center: true });   // both people, in the right order (no shadows)
@@ -41,7 +41,19 @@
 //   NOT clean (armcheck --every 0.0833): the 10 f wrap itself (elbow / wrist 110-200 px per 1/12 s, one fast move) and the unused yaw 90. Triage: proof/embrace.limb-warns.txt.
 // BODY RULES: feet never slide (he is planted in the stock kneel, she steps only in `kneel`, her toes lift in headUp (she stands up only 10 % of her crouch: G_RISE), the walk is the stock walkTo); the girl's pose is her own
 //   kit pose (own frame, rotated 180 deg and scaled 0.94 to his); no turnTo inside the embrace.
-// CONSTANTS: SIDE_X 0.38 (3/4 views), SIDE_OVER 0.8 (180, overShoulder), G_RISE 0.1, NAPE_DY -0.2 (+0.1 in headUp) = her wrist height against his neck point, OVER_HEAD -8.
+// CONSTANTS: SIDE_X 0.38 (3/4 views: replaced by the centring below), SIDE_OVER 1.1 (180, overShoulder), G_RISE 0.1, NAPE_DY -0.2 (+0.1 in headUp) = her wrist height against his neck point, OVER_HEAD -8.
+// L1 (lib-root, 11 Dec 2026; these win over the lines above where they differ): checked by facecheck / handcheck / headcheck with her touch ids TRUE (both her hands touch HIM;
+//   one used to say her own id, which hid it from the gates).
+//   3/4 (+-35): her head is centred on screen between his shoulders (her origin x is solved per yaw; once she has stepped in, a small lean keeps it there while her head lifts),
+//     so neither of his upper arms starts inside it. She walks in along the camera axis (no screen travel: walking in from the side put her head over his far arm).
+//     Her arms go round his CHEST, not his neck: elbows out at her sides, forearms in front of her body, hands on his back hidden by her own back (HUG_IN / HUG_DN / HUG_Z;
+//     the wrap is the short way round). headUp in 3/4: she TURNS her cheek onto his chest (HEAD_TURN 35, no roll, no shoulder rest). Stroke in 3/4: the wrist strokes
+//     the lower back of her head on her near side (STROKE_DY -0.6, STROKE_X 0.3), so his far elbow cannot swing round.
+//   180 / overShoulder: she STANDS (no crouch) 1.1 hh out, her head over his shoulder line, clear of his hanging upper arm.
+//   walk: she sits 0.32 hh higher on him (CARRY_UP); inner hand on his upper back (CARRY_L), outer arm hangs (CARRY_R): both under her face, elbows down.
+//   heads: fitHead keeps head-neck <= 30 deg on screen (the stock rolls the head by pose.head.tilt but swings it off its neck by nod / tilt in 3/4 and back views): it scales
+//     nod and tilt down, the head yaw stays. A slice that changes a pose after embrace() calls embraceHeads(s, F, K) last.
+//   Not used by Jorogumo and still crossing: yaw 90 (profile) and the yaw-125 clutch before the walk (proof walk0 / walk1, first 1 s).
 import { kneel as kitKneel } from "../../kit/moves.mjs";
 import { solve, torso, ik2, dot, footFrame, add, sub, mul, unit, len, lerp, clamp, smooth, Ry, mv, project, D2R } from "../../kit/skeleton.mjs";
 import { drawLayered } from "./layers.mjs";
@@ -457,3 +469,6 @@ function overArms(father, girl, s, at) {
   return `<clipPath id="${id}">${clips}</clipPath><g clip-path="url(#${id})">${body}</g>` + headMask + `<g mask="url(#${mid})">${bodyH}</g>`;
 }
 export const embraceSolve = scene;
+// L1c (11 Dec 2026): a slice that changes a pose AFTER embrace() (reachTo leans him, an added head yaw) calls this last: it tilts the neck less again until
+// head-neck <= 30 deg on screen (headcheck HEAD_TILT). Returns s.
+export function embraceHeads(s, F, K) { fitHead(s.F.pose, F.P, s.F.yaw); fitHead(s.K.pose, K.P, s.K.yaw); return s; }
