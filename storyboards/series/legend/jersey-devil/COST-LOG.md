@@ -4,3 +4,4 @@
 | design (K1 Fable devil, K2-K5 Sonnet) | $25 | $2.37 (11 Dec 19:12 Berlin) | container hooks were the 10 Dec copy: replaced with main's before spawning |
 | design fix K4b (room to keys) + spec H1 | (in design / board) | $12.62 at H1, $24.34 at K4b (19:58 Berlin) | first room build far emptier than key-I1/I5: re-framed + warm fire light |
 | Fable check (FC) | (design) | $46.51 at FC | design over target: Fable devil 50 min ($~15?), K4 + K4b room twice (first framing too empty), S0 re-frames JD-BED |
+| board (slices wave 1: p1a p1b p1c p1d p2a + L1 headInBed lib fix) | $35 | $65.61 at first slice spawn (design phase incl. spec H1, B0, M1 mix, S0 shared proof, FC, X1, X2 = $63.2 vs target $25) | design over: Fable devil 50 min + its fix 21 min, room re-framed 3x (K4, K4b, S0), S0 shared proof 53 min (163 tool calls) |
