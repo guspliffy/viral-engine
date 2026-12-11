@@ -58,7 +58,7 @@ const G_DROP = 0.4;                   // her crouch at clutch (child hh); headUp
 const G_RISE = 0.5;                    // headUp stands her up only this much of her crouch (her shoulders stay under his nape: her elbows keep one side)
 const G_FEET = 0.28;                   // her ball of foot ahead of her hip (child hh)
 const OVER_HEAD = -8;
-const NAPE_DY = -0.02;                 // her wrists' height against his neck point (hh)
+const NAPE_DY = -0.2;                  // her wrists' height against his neck point (hh)
 const HEEL = 38;                       // heel lift at headUp (deg)
 
 // the father's one-knee kneel hold from the stock clip (cached per actor)
@@ -180,7 +180,7 @@ function scene(F, K, o, s) {
   fp.hands = hands;
   // ---- her arms: at her sides while she steps in; then (s.w, 10 f) up and round his neck, hands meeting BEHIND it (palms 0.46 hh past the wrists, mittens overlapping at the nape)
   const kh = {}, sidesK = {}, cY = Math.cos(Y * D2R), sY = Math.sin(Y * D2R), exs = [cY, 0, sY], ezs = [-sY, 0, cY];
-  const nape = (lat) => add(TF.neck, [lat * 0.05, NAPE_DY + 0.3 * s.h, -0.2]);
+  const nape = (lat) => add(TF.neck, [lat * 0.05, NAPE_DY, -0.2]);
   for (const SK of ["L", "R"]) {
     const sh = SK === "L" ? TK.sL : TK.sR, hisSide = (SK === "L") === (m > 0) ? sS : sO, shf = fromK(sh);
     const sh0 = fromK(SK === "L" ? tg0.sL : tg0.sR), oScr = Math.sign((sh0[0] - O[0]) * cY + (sh0[2] - O[2]) * sY) || 1;     // screen side of her body this shoulder is on: its elbow stays on that side
@@ -340,7 +340,10 @@ function walkPhase(F, K, t, o) {
   const kp = blendPose(hug.kp, kc, lift);
   { const tk = torso(kp, PK), Ykk = Y + 180 - 180 * lift;   // her arms relative to her own shoulders, one fixed elbow side per arm (X5: no pops while she is lifted)
     for (const SK of ["L", "R"]) { const sh = SK === "L" ? tk.sL : tk.sR, rh = sub(hug.kp.hands[SK].at, SK === "L" ? hug.TK.sL : hug.TK.sR), rc = sub(kc.hands[SK].at, SK === "L" ? TK.sL : TK.sR);
-      const at = flat(sh, add(sh, lerp3(rh, rc, lift)), Ykk); kp.hands[SK] = { ...kp.hands[SK], at, elbow: pole2(sh, at, Ykk, hug.sidesK[SK]) }; } }
+      const cK = Math.cos(Ykk * D2R), sK = Math.sin(Ykk * D2R), sc = (v) => [v[0] * cK + v[2] * sK, v[1]], a0 = sc(rh), a1 = SK === "L" ? [-0.45, 0.65] : [-0.85, 0.5];   // carried: both hands up toward his neck, a fixed SCREEN vector (no turning with his yaw)
+      const t0 = Math.atan2(a0[1], a0[0]), t1 = Math.atan2(a1[1], a1[0]);
+      let dd = ((t1 - t0 + Math.PI * 3) % (2 * Math.PI)) - Math.PI; const th = t0 + dd * lift, rr = Math.max(0.7, lerp(Math.hypot(...a0), Math.hypot(...a1), lift));   // the direction turns, never through zero (the elbow would flip)
+      const at = add(sh, [rr * Math.cos(th) * cK, rr * Math.sin(th), rr * Math.cos(th) * sK]); kp.hands[SK] = { ...kp.hands[SK], at, elbow: pole2(sh, at, Ykk, hug.sidesK[SK]) }; } }
   // ---- his arms: from her back to under her seat (near arm) and across her back (far arm)
   const shF = { L: TF.sL, R: TF.sR }, seat = add(Pp, [0, -0.38 * KR * 0.8, 0.0]), back = add(Pp, [0.0, 0.95 * KR, -0.26 * KR]);
   const carryW = { R: wristFor(PF, shF.R, seat, add(shF.R, [-1.0, -0.8, 0.4])), L: wristFor(PF, shF.L, back, add(shF.L, [0.2, -0.6, 1.2])) };

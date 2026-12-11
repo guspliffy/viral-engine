@@ -49,14 +49,14 @@ if (process.env.EMB_SHEET) {
   const { createRequire } = await import("node:module"), { writeFileSync, mkdtempSync, mkdirSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { dirname } = await import("node:path");
   const out = process.argv[2] ?? "/mnt/project-files/videos/folklore-legend/jorogumo/sheets/embrace.jpg";
   // sheet: one row per yaw, columns = phase frames (t in the shot, s)
-  const COLS = [["kneel 0", 0.0], ["kneel 1.0", 1.0], ["clutch", 2.2], ["headUp 0.2", 2.8], ["headUp end", 3.1], ["stroke 1.2", 4.2], ["stroke 1.8", 4.8], ["end", 6.5]];
-  const CW = 150, CH = 210, { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: H } });
+  const COLS = [["kneel 0", 0.0], ["kneel 1.0", 1.0], ["wrap 1.4", 1.4], ["clutch", 2.2], ["headUp end", 3.1], ["stroke 1.2", 4.2], ["stroke 1.8", 4.8], ["end", 6.5]];   // the wrap (his arms close, hers go round his neck in 10 f) is column 3
+  const CW = 150, CH = 165, { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: H } });
   const dir = mkdtempSync(`${tmpdir()}/emb-`);
   let cells = "";
   for (let r = 0; r < SHOTS.length; r++) for (let c = 0; c < COLS.length; c++) {
     const sh = SHOTS[r], t = sh.at + Math.min(COLS[c][1], sh.dur - 0.05);
     writeFileSync(`${dir}/f.html`, `<body style="margin:0">${draw(t)}</body>`); await pg.goto(`file://${dir}/f.html`, { waitUntil: "load" });
-    const img = (await pg.screenshot({ type: "jpeg", quality: 88 })).toString("base64"), w = sh.k === 150 ? 380 : 420, cy = sh.k === 150 ? FLOOR - 900 : sh.k === 40 ? FLOOR - 250 : FLOOR - 640, sc = CW / w;
+    const img = (await pg.screenshot({ type: "jpeg", quality: 88 })).toString("base64"), w = sh.k === 150 ? 380 : 420, cy = sh.k === 150 ? FLOOR - 880 : sh.k === 40 ? FLOOR - 250 : FLOOR - 560, sc = CW / w;
     cells += `<div style="position:absolute;left:${c * CW}px;top:${r * CH}px;width:${CW}px;height:${CH}px;overflow:hidden;outline:1px solid #888"><img src="data:image/jpeg;base64,${img}" style="position:absolute;width:${W * sc}px;left:${-(540 - w / 2) * sc}px;top:${-cy * sc}px"></div>`;
   }
   const pg2 = await b.newPage({ viewport: { width: COLS.length * CW, height: SHOTS.length * CH } });
