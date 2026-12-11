@@ -73,7 +73,7 @@ function layFor(C, slot) {
   return { rot: Math.atan2(q1.y - q0.y, q1.x - q0.x) * 180 / Math.PI, fore: Math.hypot(q1.x - q2.x, q1.y - q2.y) / (S.boneKinds[slot.kind] * C.k) };
 }
 function layOpts(C, i, o = {}) {
-  const slot = PR.rowSlot(i - 1), c = C.r(slot.p3);
+  const slot = (C.slotOf ? C.slotOf(i) : null) ?? PR.rowSlot(i - 1), c = C.r(slot.p3);
   return { at: C.at, dir: 1, from: o.from ?? C.lip, to: [c.x, c.y], kind: slot.kind, lay: layFor(C, slot), bone: boneP, ...(o.prev ? { prev: o.prev } : {}), ...(o.st ? { st: o.st } : {}) };
 }
 // release point of bone i (where the hand is when the bone has landed), in this view
@@ -231,13 +231,16 @@ function draw19(t, x) {
 
 // ================================================================================================ shot 20
 function draw20(t, x) {
-  // H-ROW by name (F 700), over { C x -20 }: the world's row now runs WEST (bones 99-102 at plan x -146..-150), so the spec view had them 22 px off the left edge
-  const th = begin(20), view = SW.shotView(20); view.C = [-20, view.C[1], view.C[2]]; const C = ctxOf(view);
-  const bones = [99, 100, 101, 102].map((i) => ({ i, clack: clackOf(x, i) }));
-  const rest0 = releaseOf(C, 98, C.lip);
-  const s = handFor(C, t, bones, rest0, { from0: C.lip, prev0: rest0 });
+  // director 11 Dec: rank 1 (bones 1-100, from the props lib) runs west out of frame; the bones he lays here (101, 102) go into a SECOND rank at plan y -380, x = 60 - 4 (n - 101), inside his reach
+  const th = begin(20), view = SW.shotView(20);
+  const slotOf = (i) => { if (i < 101) return null; const b = PR.rowSlot(i - 1); return { ...b, p3: [60 - 4 * (i - 101), -380, 2] }; };
+  const C = ctxOf(view, { slotOf });
+  const bones = [101, 102].map((i) => ({ i, clack: clackOf(x, i) }));
+  const s = handFor(C, t, bones, C.lip, { from0: C.lip });
   const D = himOf(s);
-  const row = rowOf(x, t, view);
+  const { n, tc } = nOf(x, t), n1 = Math.min(n, 100), tc1 = clackOf(x, n1) ?? tc;
+  const second = bones.filter((b) => t >= b.clack - 1e-9).map((b) => { const l = layOpts(C, b.i); return S.laidBone(l.kind, l.to, C.k, { lay: l.lay, bone: boneP }); }).join("");
+  const row = PR.boneRow(n1, view, { age: t - tc1, highlight: n < 101 }) + second;
   // his arm's shadow on the row along the moon (BLUE light, th .8): the arm drawn as one flat colour, moved along the floor away from the moon, multiply, hard edge, only over the floor
   const md = SW.moonDir(), hl = Math.hypot(md[0], md[1]), F0 = C.q([40, -392, 0]), F1 = C.q([40 - md[0] / hl * 60, -392 - md[1] / hl * 60, 0]);
   const sil = S.draw({ ...s, st: { ...s.st, sil: "#0a1024", legRim: false } }, s.at, { silent: true }), cid = LK.uid("sh");
