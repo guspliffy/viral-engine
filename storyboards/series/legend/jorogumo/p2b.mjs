@@ -116,7 +116,7 @@ function drawB22(t, x) {
 function draw22(t, x) { return t < x.cut[0] ? drawA22(t, x) : drawB22(t, x); }
 
 // ---------------------------------------------------------------- shot 23
-const FATHER_PX = 800;   // 23A pan (cx only): the head sits at x 800 so the axe 55 cm beside him (plan y) is in frame; the face still is   // H-FATHER by name puts his pillow at x -309 (off screen): panned so the head sits at x 400 (reported)
+const FATHER_PX = 720;   // 23A pan (cx only): the head sits at x 720 so the axe 55 cm beside him (plan y) is in frame; the face still is   // H-FATHER by name puts his pillow at x -309 (off screen): panned so the head sits at x 400 (reported)
 function draw23(t, x) {
   const u = t - x.t0, B = t >= x.cut[0];
   const view = B ? "H-FUTONS" : reframe(JH.VIEWS["H-FATHER"], 1, [7470, 4880, 50], [FATHER_PX, 1180]);
@@ -128,7 +128,7 @@ function draw23(t, x) {
     const st = futonLie(Ad, u, { k: fa.k, pillow: [fa.x, fa.y], quilt: "indigo", view: "side", eyes: blink(u, [1.2]) ? "shut" : "look", lookAt: [gapPx.x, gapPx.y] });
     g += KH.gapSliver({ S, part: "spill", candy: 0, glow: GLOW }) + drawFuton(dad, st);
     const ax = px(S, [7470 - 10, 4880 + 55, 28]);   // D13 (director): pillow + [-10, +55, 0] along the futon side, on the mat (z 28); +55 is the sign that lands in frame
-    g += JP.prop("axe", ax.x, ax.y, ax.kcm, { state: "lying", dir: -1 }   /* handle toward his hand (feet side) */, t);
+    g += JP.prop("axe", ax.x, ax.y, ax.kcm, { state: "lying", dir: 1 }   /* blade in frame by his shoulder, the haft runs off to the left */, t);
     x.face(st.head[0], st.head[1], 0.5 * fa.k);
   } else {
     const uB = t - x.cut[0];
