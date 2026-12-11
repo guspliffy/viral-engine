@@ -15,6 +15,8 @@
 //                     string a V on the chest; behind the body in front / 3/4) | "off"; keys straw, strawS, string; draws from k 12.
 //   plaitFront        child hair plait (girl-llano): the plait over the NEAR shoulder in front + 3/4 views (head |yaw| <= 70), 1.0 hh, gold bow 0.12 (key tie); the stock
 //                     behind-the-torso plait is dropped in those views; profile / back unchanged. pose.plait (deg) swings it. Draws from k 25.  (FABLE-CHECK 12, 11 Dec)
+//   shawlCross        woman (Mother Leeds, Jersey Devil K2): triangular shawl worn crossed over the chest (cape + two panels crossing 0.6 hh under the neck, pointed ends at the hips, 4 fringe
+//                     strokes each); from behind one drape with a knot at the waist. Keys shawl / shawlS. From k 70. Arms and head masked.
 //   wool              elder garment robe: the shawl knitted (5 rows of leaf-V stitches 0.10 hh, a lit and a shade patch, fringe of 14 strokes).
 //   Painted Skin (K2, 11 Dec 2026; k gates are inside each layer): crossCollar, hairPin, beltGourd, backSword, rags, splitCorner (pose.split), greenWrist (pose.sleeveBack, pose.sleeveArm): see the block
 //                     "Painted Skin look" below and the README section (X2: hairPin on hair loops = horizontal through both loop bases; splitCorner = a wedge with 3 teeth,
@@ -399,6 +401,37 @@ function beardHole(person, G) {
 }
 const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
+
+// ------------------------------------------------------------------------------------------------ shawlCross (Jersey Devil K2, 11 Dec 2026, Mother Leeds)
+// A triangular shawl worn CROSSED over the chest on a WOMAN (the elder's `wool` is elder-only): a cape over both shoulders, two panels that cross at the breastbone 0.6 hh under the neck
+// and run to the opposite hip (the wearer's left panel over the right), pointed ends 1.45 hh under the neck with 4 fringe strokes, ends tied at the back. Back views: one triangle from the
+// shoulders to a point at the waist with the knot (0.12 hh) on it. Colour keys shawl #7a4a3a / shawlS #5a3428 (palette madder). Near arms and the head are masked out. From k 70.
+function shawlCross(person, G, c) {
+  const b = bodyBits(person, G), { R, k, B, P, cY, sY, front } = b; if (k < 70 || person.kind !== "woman") return "";
+  const col = c.shawl ?? "#7a4a3a", colS = c.shawlS ?? shadeOf(col), nw = B.wid(0.16, 0.14), sw = B.wid(0.58, 0.3), hw = B.wid(0.5, 0.28), ink = Math.max(1.4, 0.022 * k), lw = Math.max(1, 0.016 * k);
+  const pt = (d, X, Z = -0.22) => ptX(b, d, X, Z);   // X + = the wearer's left (screen right facing us), Z < 0 = in front
+  const poly2 = (pts, fill, sh) => { const sm = smoothD(pts, true, 0.18); return `<path d="${sm}" fill="none" stroke="${INK}" stroke-width="${n(2 * ink)}" stroke-linejoin="round"/><path d="${sm}" fill="${fill}"/>` + (sh ? sh : ""); };
+  let s = "";
+  if (cY < -0.25) {   // back: one drape, point at the waist, knot on it
+    const T = [pt(-0.04, -nw, 0.2), pt(0.02, -sw, 0.2), pt(0.55, -sw * 0.92, 0.22), pt(1.1, -hw * 0.5, 0.22), pt(1.5, 0, 0.22), pt(1.1, hw * 0.5, 0.22), pt(0.55, sw * 0.92, 0.22), pt(0.02, sw, 0.2), pt(-0.04, nw, 0.2)];
+    s += poly2(T, col);
+    s += line([pt(0.35, -sw * 0.5, 0.22), pt(0.8, -hw * 0.2, 0.22), pt(1.15, -0.02, 0.22)], colS, lw, { smooth: true }) + line([pt(0.35, sw * 0.5, 0.22), pt(0.8, hw * 0.2, 0.22), pt(1.15, 0.02, 0.22)], colS, lw, { smooth: true });
+    const kn = pt(1.05, 0, 0.26); s += ellipse(kn, 0.1 * k, 0.075 * k, col, { stroke: INK, sw: ink }) + line([[kn[0] - 0.06 * k, kn[1] - 0.01 * k], [kn[0] + 0.06 * k, kn[1] + 0.02 * k]], colS, lw);
+  } else {
+    // the cape over the shoulders: neck to the shoulder points, down to the chest
+    const cape = [pt(-0.04, -nw), pt(0.04, -sw, -0.08), pt(0.4, -sw * 1.0, -0.1), pt(0.6, -hw * 0.7), pt(0.62, hw * 0.7), pt(0.4, sw * 1.0, -0.1), pt(0.04, sw, -0.08), pt(-0.04, nw)];
+    s += poly2(cape, col);
+    // the two panels: left (screen-left) shoulder to the far hip first, then the other over it
+    const panel = (sd) => [pt(0.0, -sd * nw * 0.9), pt(0.12, -sd * sw * 0.96, -0.1), pt(0.7, -sd * sw * 0.9), pt(1.3, sd * hw * 0.5), pt(1.47, sd * hw * 0.62), pt(1.5, sd * hw * 0.3), pt(1.0, sd * 0.02), pt(0.5, -sd * 0.12), pt(0.15, -sd * nw * 0.4)];
+    const lines = (sd) => [[pt(0.3, -sd * sw * 0.7), pt(0.8, -sd * 0.0), pt(1.2, sd * hw * 0.45)], [pt(0.45, -sd * sw * 0.9), pt(0.95, sd * hw * 0.2), pt(1.35, sd * hw * 0.55)]].map((q) => line(q, colS, lw, { smooth: true })).join("");
+    const fringe = (sd) => { let f = ""; for (let i = 0; i < 4; i++) { const a = pt(1.44 + 0.004 * i, sd * (hw * 0.62 - i * 0.075 * 1)), d2 = [a[0] + (i - 1.5) * 0.01 * k, a[1] + 0.12 * k]; f += line([a, d2], INK, Math.max(2.2, 0.035 * k)) + line([a, d2], col, Math.max(1.2, 0.02 * k)); } return f; };
+    for (const sd of [1, -1]) s += fringe(sd) + poly2(panel(sd), col, lines(sd));
+    // the crossing: a shade under the upper panel where it lies on the lower
+    s += line([pt(0.55, -0.1), pt(0.75, 0.0), pt(0.95, 0.08)], colS, ink, { smooth: true });
+  }
+  const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.16) + headHole(person, G, c));
+  return mk + `<g mask="url(#${mid})">${s}</g>`;
+}
 // a hair pin through the knot: topknot / loops / wild = across the crown knot (visible front, 3/4, back); bun = through the low nape bun (needs a side or back view)
 function hairPin(person, G, c) {
   const { k } = G; if (k < 40) return "";
@@ -694,8 +727,8 @@ function colours(person, map = {}) {
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
 const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];   // Painted Skin layers have their own k gates
 export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder };

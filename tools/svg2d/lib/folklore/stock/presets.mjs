@@ -39,6 +39,12 @@
 //                     layers crossCollar, hairPin, beltGourd, backSword. Open stern eyes, trim band 0.10 on cuffs + hem. Use k = 1.06 x the man's. (Painted Skin, key I10)
 //   beggar-rags       man square/wild/beard/nightshirt (palette linen): the madman: filthy linen nightshirt with 7 hem teeth, 3 patches, rope belt, one sleeve torn to
 //                     the elbow, 3 soot smudges, bare feet; layer rags (person.ragArm "R" | "L"). (Painted Skin)
+//   girl-linen        child round/plait/freckles/nightshirt (palette cream): linen nightgown (top #ece3cf / #c9bfa8, hem 0.25 above the floor = ankle length via colour key hemLong, trim and plait tie
+//                     in the same linen), brown plait (#5a3b2a), bare feet, fair skin (SKIN.fair + nose / blush keys); layers freckles6, nightshirtClosed, toes. Faces: wide, shout, tremble, tearful
+//                     (inner brows up), smile (pose.expr "smile", draw.mjs). preset("girl-linen", { owner }). New Jersey 1735, the brave twelfth child, 9.     (Jersey Devil girl)
+//   mother-mobcap     woman oval/mobCap/worn/blouse (palette madder): linen mob cap (pouch, frill 9 scallops, band), worn face (lids 30 % down, eye shadows, 2 fine lines, no lip colour), cream shift,
+//                     madder-brown shawl crossed over the chest (layer shawlCross), dusk-violet skirt to mid shin, bare feet, fair skin; expr shut = closed eyes without tears (key noTear).
+//                     preset("mother-mobcap", { owner }). Mother Leeds, worn out, not old.                                                       (Jersey Devil Mother)
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
 import { makeStock, SLOTS } from "./stock.mjs";
 
@@ -82,6 +88,12 @@ const DEFS = {
       lining: "#efe6d0", ribbon: "#d9a441", shoe: "#3a2f2a" } }, ["wool"]],
   "granny-kappogi": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "dress", palette: "moss",
     colours: { hair: "#b9b4ae", hairS: "#8f8a86", ribbon: "#3a2f45" } }, []],
+  // ---- Jersey Devil (K2, 11 Dec 2026; DESIGN 3)
+  "girl-linen": () => ["child", { head: "round", hair: "plait", face: "freckles", garment: "nightshirt", palette: "cream",
+    colours: { ...bare(SKIN.fair), nose: "#c48f72", blush: "#e08a78", mouth: "#8a4a45", hair: "#5a3b2a", hairS: "#3f2a20", sheen: "#8a5f40", browC: "#3f2a20", top: "#ece3cf", topS: "#c9bfa8", accent: "#c9bfa8",
+      tie: "#c9bfa8", hemLong: 0.25, tearBrow: "1" } }, ["freckles6", "nightshirtClosed", "toes"]],
+  "mother-mobcap": () => ["woman", { head: "oval", hair: "mobCap", face: "worn", garment: "blouse", palette: "madder",
+    colours: { ...bare(SKIN.fair), nose: "#c48f72", blush: "#e08a78", under: "#d9a888" } }, ["shawlCross", "toes"]],
   // ---- Painted Skin (K2, 11 Dec 2026; DESIGN 2-3). TODO: girl-loops falls back to hair bun until woman hair `loops` (K1) is in SLOTS.woman.
   "girl-loops": () => ["woman", { head: "heart", hair: SLOTS.woman.hair.includes("loops") ? "loops" : "bun", face: "lips", garment: "blouse", palette: "teal",
     colours: { skin: "#f2d6bf", skinS: "#dcb49c", blush: "#e7a39a", mouth: "#b8334a", iris: "#3a2418", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350", blouse: "#f0bfae", blouseS: "#d9a394",
