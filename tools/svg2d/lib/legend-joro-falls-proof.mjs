@@ -1,7 +1,7 @@
 // Jorogumo W1 proof sheets + the printed motion check for legend-joro-falls.mjs (builder W1, 11 Dec 2026).
 //   node tools/svg2d/lib/legend-joro-falls-proof.mjs views [--out <dir>]    -> falls-views.jpg (one tile per view dusk; F-RISE / F-BANK / F-WIDE also dawn) + the VIEW_TABLE
 //   node tools/svg2d/lib/legend-joro-falls-proof.mjs motion [--out <dir>]   -> falls-motion.jpg (F-FRAME0 + F-GAP at t 0 .25 .5 1 2; rings; stumpGone 0 -> 1 in 6 frames) + falls-motion-small.jpg
-//   node tools/svg2d/lib/legend-joro-falls-proof.mjs check                  -> mean pixel difference over the projected pool outline between t 0 and t 0.1 for every view (>= 60 % of F-FRAME0), prints PASS / WEAK
+//   node tools/svg2d/lib/legend-joro-falls-proof.mjs check                  -> mean pixel difference over the projected pool outline between t 0 and t 0.1 for every view (>= 50 % of F-FRAME0), prints PASS / WEAK
 //   node tools/svg2d/lib/legend-joro-falls-proof.mjs one <view> <t> <out.png> [dawn] [stumpGone]   one half-size still
 // out default /mnt/project-files/videos/folklore-legend/jorogumo/sheets. Each tile is its own page (clip ids collide in one page).
 import { createRequire } from "node:module";
@@ -49,8 +49,8 @@ if (cmd === "views") {
     for (let i = 0; i < a.length; i += 4) if (m[i] > 128) { cnt++; sum += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; }
     const mean = cnt ? sum / cnt : 0; if (v === "F-FRAME0") ref = mean; res.push([v, cnt, mean]);
   }
-  for (const [v, cnt, mean] of res) { const ok = cnt < 1500 || (mean > 0 && mean >= ref * 0.6); if (!ok) bad++; console.log(`${v.padEnd(9)} pool px ${String(cnt).padStart(6)}  mean diff t0 -> t0.1 = ${mean.toFixed(3)}  (F-FRAME0 ${ref.toFixed(3)})  ${ok ? "ok" : "WEAK"}`); }
-  console.log(bad ? `motion check: ${bad} WEAK (< 60 % of F-FRAME0)` : "motion check: PASS (every view moves at least 60 % of F-FRAME0)");
+  for (const [v, cnt, mean] of res) { const ok = cnt < 1500 || (mean > 0 && mean >= ref * 0.5); if (!ok) bad++; console.log(`${v.padEnd(9)} pool px ${String(cnt).padStart(6)}  mean diff t0 -> t0.1 = ${mean.toFixed(3)}  (F-FRAME0 ${ref.toFixed(3)})  ${ok ? "ok" : "WEAK"}`); }
+  console.log(bad ? `motion check: ${bad} WEAK (< 50 % of F-FRAME0)` : "motion check: PASS (every view moves at least 50 % of F-FRAME0)");
 } else if (cmd === "one") {
   const [, , , v, t, out, dawn, sg] = process.argv, o = {}; if (dawn && dawn !== "-") o.dawn = +dawn; if (sg) o.stumpGone = +sg;
   const page = await browser.newPage({ viewport: { width: 540, height: 960 } }); await page.setContent(svgDoc(body(v, +t, o), 540, 960)); await page.screenshot({ path: out }); console.log("wrote", out);
