@@ -23,7 +23,7 @@ const dummy = (x, floor, k, h, col = "#d8cfe6", kneel = false) => `<rect x="${x 
 // ---- scenes: { dur, draw(t) -> svg, crop: [x, y, w, h] for the motion sheet }
 const SH = { at: { x: 600, y: 1000, k: 78 }, dir: -1 };
 const KICK = { at: [540, 980], k: 230, rot: -8 };
-const BUB = [400, FLOOR - 1.7 * 112], BU = { at: { x: 520, y: FLOOR - 20, k: 112 }, yaw: -90, face: [250, FLOOR - 2.95 * 112], bundle: [400, FLOOR - 1.4 * 112] };
+const BUB = [400, FLOOR - 1.7 * 112], BU = { at: { x: 520, y: FLOOR - 20, k: 112 }, yaw: -90, face: [250, FLOOR - 2.95 * 112], bundle: [400, FLOOR - 2.1 * 112] };
 const WH = { at: { x: 250, y: FLOOR, k: 62 }, yaw: -90, turn: 150, dist: 6 }, HEARTH = { x: 250 + 6 * 62 * Math.sin(60 * Math.PI / 180), w: 4.3 * 62, h: 3.9 * 62 };
 WH.flue = [HEARTH.x + 20, FLOOR - 6.2 * 62];
 const hearth = (x, floor, k, front) => { const w = 4.3 * k, h = 3.9 * k; return front ? `<path d="M${x - w / 2 - 0.5 * k},0H${x + w / 2 + 0.5 * k}V${floor}H${x + w / 2}V${floor - h}H${x - w / 2}V${floor}H${x - w / 2 - 0.5 * k}Z" fill="${STONE}"/><rect x="${x - w / 2 - 0.3 * k}" y="${floor - h - 0.5 * k}" width="${w + 0.6 * k}" height="${0.5 * k}" fill="#463f52"/>` : `<rect x="${x - w / 2}" y="${floor - h}" width="${w}" height="${h}" fill="${DARK}"/>`; };
@@ -33,7 +33,7 @@ const GIRLX = OUTX - 3.3 * K2, LAP = [OUTX + (1.6 + 4.82) * K2 * SY, FLOOR - 1.6
 const chainBg = () => bg(FLOOR, "#2b3f5c") + hearth(HB.x, FLOOR, K2, false) + `<rect x="${HB.x - 2.15 * K2 - 20}" y="${FLOOR - 3.9 * K2 - 30}" width="${4.3 * K2 + 40}" height="30" fill="#463f52"/>`;
 const mother = () => dummy(LAP[0] - 0.75 * K2, FLOOR, K2, 4.6, "#7a4a3a", true);
 const WIN = { at: { x: 560, y: 900, k: 150 }, yaw: 35, taps: [1.0, 38 / 30], soften: 1.6, blinkAt: 2.3, glareAt: 2.85 };
-const panes = () => { const p = WIN.at, k = p.k, w = 2.36 * k, h = 2.16 * k, x = p.x - w * 0.55, y = p.y - h * 0.62; return [x, y, w, h]; };
+const panes = () => { const p = WIN.at, k = p.k, w = 2.36 * k, h = 2.16 * k, x = p.x - w * 0.6, y = p.y - h * 0.8; return [x, y, w, h]; };
 const DOOR = { at: { x: 540, y: 1100, k: 190 }, kickAt: 1.6 };
 
 export const SCENES = {
@@ -48,23 +48,25 @@ export const SCENES = {
   flue: { dur: F(44), crop: [240, 560, 600, 500], draw: (t) => { const Fl = J.flueScramble(t, { at: [540, 700], k: 170 }); return `<rect width="${W}" height="${H}" fill="${DARK}"/><rect x="0" y="0" width="${W}" height="700" fill="${STONE}"/><rect x="400" y="560" width="280" height="140" fill="#0d0b12"/>` + Fl.svg; } },
   dropIn: { dur: F(30), crop: [330, 1040, 750, 625], draw: (t) => { const s = J.dropIn(t, DROP), D = J.draw(s, DROP.at, { clip: [HB.x - 2.15 * K2, FLOOR - 3.9 * K2, 4.3 * K2, 3.9 * K2 + 4] }); return chainBg() + D.svg + `<circle cx="${HB.x}" cy="${FLOOR - 1.2 * K2}" r="${2 * K2 * s.ash}" fill="#8d8794" opacity="${(0.5 * s.ash).toFixed(2)}"/>`; } },
   stepOut: { dur: F(60), crop: [330, 1040, 750, 625], draw: (t) => chainBg() + J.draw(J.stepOut(t, DROP), DROP.at).svg },
-  rearScream: { dur: F(72), crop: [0, 700, W, 950], draw: (t) => { const D = J.draw(J.rearScream(t, REAR), REAR.at); return chainBg() + D.back + dummy(GIRLX, FLOOR, K2, 4.6, "#ece3cf") + D.mid + D.front + ring(REAR.face, "#ffffff", 8); } },
-  cry: { dur: F(60), crop: [0, 700, W, 950], draw: (t) => { const D = J.draw(J.cry(t, REAR), REAR.at); return chainBg() + D.back + dummy(GIRLX, FLOOR, K2, 4.6, "#ece3cf") + D.mid + D.front; } },
-  curlInLap: { dur: F(66), crop: [0, 900, W, 750], draw: (t) => { const f = t * 30, o = LAPO(), s = J.curlInLap(t, o), D = J.draw(s), L = D.layers, Bh = f > 30 ? J.blanket("head", (f - 30) / 8, { D, k: K2 }).svg : "";
+  rearScream: { dur: F(72), crop: [130, 870, 950, 760], draw: (t) => { const D = J.draw(J.rearScream(t, REAR), REAR.at); return chainBg() + D.back + dummy(GIRLX, FLOOR, K2, 4.6, "#ece3cf") + D.mid + D.front + ring(REAR.face, "#ffffff", 8); } },
+  cry: { dur: F(60), crop: [130, 870, 950, 760], draw: (t) => { const D = J.draw(J.cry(t, REAR), REAR.at); return chainBg() + D.back + dummy(GIRLX, FLOOR, K2, 4.6, "#ece3cf") + D.mid + D.front; } },
+  curlInLap: { dur: F(66), crop: [200, 1040, 800, 560], draw: (t) => { const f = t * 30, o = LAPO(), s = J.curlInLap(t, o), D = J.draw(s), L = D.layers, Bh = f > 30 ? J.blanket("head", (f - 30) / 8, { D, k: K2 }).svg : "";
     return chainBg() + L.farWing + L.tail + L.farLeg + L.farArm + L.trunk + L.nearLeg + mother() + L.mane + L.neck + L.head + Bh + L.nearArm + L.nearWing + dummy(o.girl[0], FLOOR, K2, 4.6, "#ece3cf") + ring(LAP, "#ffffff", 8); } },
-  eyeOpen: { dur: 2.6, crop: [0, 900, W, 750], draw: (t) => { const o = LAPO(), s = J.eyeOpen(t, o), D = J.draw(s), L = D.layers, Bh = J.blanket("head", 1, { D, k: K2 }).svg;
+  eyeOpen: { dur: 2.6, crop: [200, 1040, 800, 560], draw: (t) => { const o = LAPO(), s = J.eyeOpen(t, o), D = J.draw(s), L = D.layers, Bh = J.blanket("head", 1, { D, k: K2 }).svg;
     return chainBg() + L.farWing + L.tail + L.farLeg + L.farArm + L.trunk + L.nearLeg + mother() + L.mane + L.neck + L.head + Bh + L.nearArm + L.nearWing + dummy(o.girl[0], FLOOR, K2, 4.6, "#ece3cf"); } },
-  window: { dur: 3, crop: [140, 480, 800, 760], draw: (t) => { const s = J.windowPress(t, WIN), [x, y, w, h] = panes(), D = J.draw(s, {}, { clip: [x, y, w, h], id: "win" });
+  window: { dur: 3, crop: [300, 560, 520, 480], draw: (t) => { const s = J.windowPress(t, WIN), [x, y, w, h] = panes(), D = J.draw(s, {}, { clip: [x, y, w, h], id: "win" });
     return `<rect width="${W}" height="${H}" fill="#4d6a86"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1d2740"/>` + D.svg + s.fog + `<path d="M${x + w / 2},${y}V${y + h}M${x},${y + h / 2}H${x + w}" stroke="#2a3a52" stroke-width="16"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#2a3a52" stroke-width="22"/>` + ring(s.claw, "#ffffff", 7); } },
   door: { dur: F(60), crop: [140, 800, 800, 500], draw: (t) => { const Dl = J.doorLean(t, DOOR), a = DOOR.at, top = a.y - 0.25 * a.k - Dl.jump * a.k;
     return `<rect width="${W}" height="${H}" fill="#151019"/><rect y="${a.y}" width="${W}" height="${H - a.y}" fill="#4a3d46"/><rect y="${a.y - 0.25 * a.k}" width="${W}" height="${0.25 * a.k}" fill="#c98a3a"/>` + Dl.back + `<rect x="0" y="0" width="${W}" height="${top}" fill="#3a5a66"/>` + Dl.shadows; } },
-  turn: { dur: 3, crop: [0, 760, W, 900], draw: (t) => { const yaw = -90 + 360 * t / 3, s = t < 2 ? J.idle(t, { yaw }) : J.crouch(t, { yaw }); return bg() + J.draw(t < 2 ? s : J.blend(J.idle(t, { yaw }), s, (t - 2) * 3), { x: 540, y: FLOOR, k: 80 }).svg; } },
+  cryFace: { dur: F(60), crop: [0, 0, 520, 480], draw: (t) => { const o = { at: { x: 0, y: 0, k: 150 }, yaw: -90 }, s = J.cry(t, o), at = J.atFor(s, o.at, "headC", [250, 250]); return `<rect width="520" height="480" fill="#2b3f5c"/>` + J.draw(s, at, { id: "cf" }).svg; } },
+  eyeFace: { dur: 2.6, crop: [0, 0, 520, 480], draw: (t) => { const o = { lap: [300, 330], k: 170, yaw: -90, girl: [900, 0] }, s = J.eyeOpen(t, o), D = J.draw(s, {}, { id: "ef" }), L = D.layers; return `<rect width="520" height="480" fill="#2b3f5c"/><rect x="0" y="330" width="520" height="150" fill="#3d3760"/>` + L.farWing + L.trunk + L.mane + L.neck + L.head + J.blanket("head", 1, { D, k: 170 }).svg + L.nearWing; } },
+  turn: { dur: 6, crop: [0, 760, W, 900], draw: (t) => { const yaw = -90 + 360 * t / 6, s = t < 4 ? J.idle(t, { yaw }) : J.crouch(t, { yaw }); return bg() + J.draw(t < 4 ? s : J.blend(J.idle(t, { yaw }), s, (t - 4) * 1.2), { x: 540, y: FLOOR, k: 56 }).svg; } },
 };
-export const BOARDS = { a: ["shadow", "kick", "burst", "wheel", "flue"], b: ["dropIn", "stepOut", "rearScream", "cry", "curlInLap", "eyeOpen"], c: ["window", "door", "turn"] };
+export const BOARDS = { a: ["shadow", "kick", "burst", "wheel", "flue"], b: ["dropIn", "stepOut", "rearScream", "cry", "curlInLap", "eyeOpen"], c: ["window", "cryFace", "eyeFace", "door", "turn"] };
 export function board(ids) {
   const TIMELINE = []; let t0 = 0;
-  for (const id of ids) { TIMELINE.push({ id, at: t0, end: +(t0 + SCENES[id].dur).toFixed(3) }); t0 = +(t0 + SCENES[id].dur).toFixed(3); }
-  const draw = (t) => { const sh = TIMELINE.find((x) => t < x.end) ?? TIMELINE.at(-1); resetIds(); return SCENES[sh.id].draw(Math.min(SCENES[sh.id].dur, Math.max(0, t - sh.at))); };
+  ids.forEach((id, i) => { TIMELINE.push({ id: `${i + 1}-${id}`, sc: id, at: t0, end: +(t0 + SCENES[id].dur).toFixed(3) }); t0 = +(t0 + SCENES[id].dur).toFixed(3); });   // ids "1-shadow", ...: slicecheck --shots 1,2,...
+  const draw = (t) => { const sh = TIMELINE.find((x) => t < x.end) ?? TIMELINE.at(-1); resetIds(); return SCENES[sh.sc].draw(Math.min(SCENES[sh.sc].dur - 1e-4, Math.max(0, t - sh.at))); };
   return { W, H, FPS, HEAD: "", TIMELINE, DUR: t0, draw, SUBS: { on: false } };
 }
 
@@ -84,7 +86,7 @@ export const SHEETS = {
   M2: () => strip([["kick", 4, 4, 27], ["burst", 8, 0, 70]], 4),
   M3: () => strip([["wheel", 9, 0, 53], ["flue", 3, 16, 37]], 4),
   M4: () => strip([["dropIn", 6, 0, 29], ["stepOut", 6, 0, 59]], 4),
-  M5: () => strip([["window", 9, 20, 89]], 3),
+  M5: () => strip([["window", 8, 24, 89], ["cryFace", 4, 4, 56], ["eyeFace", 4, 0, 78]], 4),
   M6: () => strip([["rearScream", 8, 0, 40], ["cry", 4, 4, 59]], 4),
   M7: () => strip([["curlInLap", 8], ["eyeOpen", 4]], 4),
   views: () => {
