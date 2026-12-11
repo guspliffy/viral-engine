@@ -121,3 +121,10 @@ the new shot starts where the old one ended (cutcheck); planted feet do not slid
 - S6 (98.52-98.60): no head snap rear -> profile (turn over >= 8 f); P ARM_POP/HAND_POP/PROP_POP 98.37.
 - S35 BLOCKING (102.02-102.18): she leans in, a breath puffs, the flame bends and gutters (6-8 f) before black; DEAD_HOLD
   98.90-102.13 gets breath + flame life. FOOT_OFF chen 98.37-100.63.
+
+## Fixer reports (left-overs, for the final precheck and Jonny's card)
+- FC 30d5d8a: S2 direction is amber -> human (skin goes ON in shot 3). Smoke trail still slightly ribbon-like.
+- L2 ddeb8ec 1b34126 05d4442: yaw 100-120 still draws eye + mouth at the face edge (reads as turned away); faint band seams on
+  the held skin at k 900 (old).
+- p2d 5020a5f: lunge ~720 px wide (all-fours can't be 50 % tall). Open: S28 sword blow 6 f (intended), demon drop wrists,
+  demon HEAD_TILT (lib), NECK_POP 85, FOOT_SLIDE 25, sword PROP_POP 364 (blow); S31 push-in pops ~77-98.
