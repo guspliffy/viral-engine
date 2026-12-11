@@ -22,7 +22,7 @@
 //       The person travels toward screen sd (o.sd, default A.dir) starting from x0 (o.from state's x, default A.rest(0)). Heights are absolute:
 //       the lowest level is o.base (0), so draw at the floor y. o.T s per step (default walk T * 0.6), o.first "L" | "R" (default the far foot).
 //       o.rail = [x0, y0, x1, y1] hh (lane origin x, height above the floor; geom.rail(hr) gives one parallel to the pitch line): the near hand grips it
-//       and slides along it (grip point from gripTarget, hand ahead o.handAhead 0.35 hh); needs o.k and o.origin [x px, y px] (lane origin).
+//       and slides along it (an open mitten, its grip point from gripTarget, hand ahead o.handAhead 0.35 hh); needs o.k and o.origin [x px, y px] (lane origin).
 //       Levels: 0 = start platform, 1..n-1 treads, n = end landing. geom = stairGeom(...) with .levels [{ j, a, b, y }] (hh), .E0, .xEnd.
 //   stairGeom(cfg) -> geometry for drawing and logging: { sd, rise, run, n, levels, H(j), E0, xL, rail(hr) }
 //   logStairs(geom, state, { k, origin: [x px, y px], owner }) -> logs every tread (logSurface) and both feet (logFoot, planted, on: tread id) of a
@@ -183,11 +183,11 @@ export function stairs(A, cfg = {}, o = {}) {
     const k = o.k, [ox, oy] = o.origin, T = torso(st.pose, P), sh = S === "L" ? T.sL : T.sR, h = st.pose.hands?.[S];
     const xa = Math.min(rail[0], rail[2]), xb = Math.max(rail[0], rail[2]), gx = clamp(st.x + sd * hand, xa, xb), gy = rail[1] + (rail[3] - rail[1]) * (gx - rail[0]) / ((rail[2] - rail[0]) || 1);
     const G = [ox + gx * k, oy - gy * k], shp = [ox + (st.x + sd * sh[2]) * k, oy - sh[1] * k], ang = Math.atan2(G[0] - shp[0], -(G[1] - shp[1])) / D2R;
-    const wr = gripTarget({ grip: G, pose: "grip", ang, scale: 0.39 * P.hand * k / 120 });
+    const wr = gripTarget({ grip: G, pose: "grip", ang, scale: 0.44 * P.hand * k / 120 });
     let at = [sh[0], (oy - wr.y) / k, sd * ((wr.x - ox) / k - st.x)];
     const L = P.ua + P.fa, dd = sub(at, sh), l = len(dd); if (l > 0.97 * L) at = add(sh, mul(dd, 0.97 * L / l));
     const el = add(lerp3(sh, at, 0.5), [sdOf(S) * 0.1, -0.45, -0.3]);
-    return { ...h, at: lerp3(h.at, at, w), elbow: lerp3(h.elbow ?? el, el, w), pose: w > 0.5 ? "grip" : h.pose };
+    return { ...h, at: lerp3(h.at, at, w), elbow: lerp3(h.elbow ?? el, el, w), pose: "open" };
   };
   const pelvis = (t) => {
     const F = { L: FX("L", t), R: FX("R", t) }, xp = (F.L.x + F.R.x) / 2 - sd * zr, tm = A.rest(t).pose, p = clone(tm);
