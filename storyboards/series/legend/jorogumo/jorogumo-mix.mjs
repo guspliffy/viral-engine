@@ -142,7 +142,7 @@ M("hs-low-strings", 76.65, 79.05, 0.5, 0.5, 0.5, 1);                            
 M("hs-low-strings", 79.05, 81.9, 0.5, 0.5, 0.2, 0);                                                   // 35
 M("yo-calm", 81.85, 92.75, 0.55, 0.4, 0.35, 0);                                                       // 36-39 soft koto, stops on the last TWANG
 const k = ins.length / 2;
-execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-filter_complex", f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)},loudnorm=I=-14:TP=-2.0,apad=pad_dur=1[out]`, "-map", "[out]", "-t", DUR.toFixed(2), "-ar", "44100", "-ac", "1", mixPath], { maxBuffer: 1 << 28 });
+execFileSync("ffmpeg", ["-v", "error", "-y", ...ins, "-filter_complex", f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)},alimiter=limit=0.45:attack=3:release=60:level=false,loudnorm=I=-14:TP=-2.0,apad=pad_dur=1[out]`, "-map", "[out]", "-t", DUR.toFixed(2), "-ar", "44100", "-ac", "1", mixPath], { maxBuffer: 1 << 28 });
 // the loudnorm stage can end up to 0.1 s short: pad with silence and cut to END exactly
 execFileSync("ffmpeg", ["-v", "error", "-y", "-i", mixPath, "-af", "apad=pad_dur=1", "-t", DUR.toFixed(2), "-ar", "44100", "-ac", "1", mixPath + ".tmp.wav"]); copyFileSync(mixPath + ".tmp.wav", mixPath);
 console.log("mix", mixPath, `${dur(mixPath).toFixed(2)} s`, "inputs", k, missing.length ? "MISSING: " + missing.join(",") : "all sounds present");
