@@ -19,8 +19,8 @@ differs, use the header's and say so; if the thing is missing, BLOCKED with the 
 | p2a | 18-21 | 36.60-47.50 | JH night 1 (lamp): H-TABLE, H-WIDE | TH creep/taut (glint, lowering); JP sandal step; kneel, reachTo | legend-joro-home.mjs, legend-joro-thread.mjs, legend-joro-props.mjs |
 | p2b | 22-25 | 47.50-59.70 | JH night 2 (moon): H-FUTONS, H-GENKAN, H-FATHER | TH creep -> hook -> drag; JP sandal step -> drag; futonLie shut/look/sitUp/wallSit; JP axe lying / knees | legend-joro-home.mjs, stock/lie.mjs, legend-joro-thread.mjs |
 | p2c | 26-29 | 59.70-66.75 | JH night 3 (lamp low): H-WIDE, H-HIGH, H-UP | futonLie doze/open; JL joroCeiling (open on the TWANG); lamp out | legend-joro-home.mjs, cast/jorogumo-legs.mjs, stock/lie.mjs |
-| p3a | 30-33 | 66.75-76.65 | JH moon -> relit: H-WIDE, H-CORNER, V38-based closes | dragFeetFirst (+ reverse); run, strike, kneel; TH taut/snap; JP axe strike, sandal onFoot wet; embrace clutch | stock/lie.mjs, legend-joro-thread.mjs, stock/embrace.mjs |
-| p3b | 34-36 | 76.65-85.55 | JH relit: V34 (V38 x 2.6), V35, V36, V36B | embrace clutch/headUp/stroke; JP sandal onFoot wet + drop; reachTo wipe | stock/embrace.mjs, legend-joro-props.mjs, legend-joro-home.mjs |
+| p3a | 30-33 | 66.75-76.65 | JH moon -> relit: H-WIDE, H-CORNER (+ reframe), V33 | dragFeetFirst (+ reverse); run, strike, kneel; TH taut/snap; JP axe strike, sandal onFoot wet; embrace clutch | stock/lie.mjs, legend-joro-thread.mjs, stock/embrace.mjs |
+| p3b | 34-36 | 76.65-85.55 | JH relit: V34, V34B, V35, V36, V36B (H1 cameras) | embrace clutch/headUp/stroke; JP sandal onFoot wet + drop; reachTo wipe | stock/embrace.mjs, legend-joro-props.mjs, legend-joro-home.mjs |
 | p3c | 37-39 | 85.55-93.45 | JH relit -> swing -> out: V37, V38, H-HIGH | J falseGirl (eyes, smile, faceUp); JL joroShadow (tatami); embrace overShoulder; lamp swing + out | cast/jorogumo.mjs, cast/jorogumo-legs.mjs, stock/embrace.mjs |
 
 The stock ACTIONS.md table is on every brief's READ list as the action contract (not counted as a header). The Jorōgumo (cast/jorogumo*.mjs) is
