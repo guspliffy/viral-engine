@@ -133,7 +133,7 @@ function shot28(t, x) {
 // ================================================================== shot 29  77.40-81.60  F-LAP STILL
 function shot29(t, x) {
   resetIds();
-  const u = t - T29, R = jdRoom("F-LAP", t, { sets: x.TIM.sets, over: { push: [1300, 1380] }, p: u / 4.2, seed: 29 });
+  const u = t - T29, R = jdRoom("F-LAP", t, { sets: x.TIM.sets, over: { push: [1300, 1380], cx: 400 }, p: u / 4.2, seed: 29 });
   const dE = dirE(R), mst = play(Tc(dE, t), MC[dE], ML[dE]), mat0 = motherAt(R, dE, mst), gq = R.cam.project([GP[0], GP[1], 118]);
   // ONE shared rocking arc (period 2.4 s): Mother, his head on her lap and the blanket move together (the lap point comes from mat, the blanket from his head)
   const ph = Math.PI * 2 * u / 2.4, rock = Math.sin(ph), mat = { ...mat0, x: mat0.x + dE * 0.045 * mat0.k * rock, y: mat0.y - 0.012 * mat0.k * (1 - Math.cos(2 * ph)) / 2 };
@@ -142,8 +142,8 @@ function shot29(t, x) {
   const L = lapDevil(R, dE, mat, mst, T28 + 3, { girl: [gq.x, gq.y], dur: 4.2, from: undefined }), s0 = JD.eyeOpen(u, { ...L.opts, girl: [gq.x, gq.y], dur: 4.2 });
   // Sol 11 / 23 + director: the eye stays SHUT (lid 0 = a closed lid line, no ember) to 79.70, opens in 8 f, the gaze goes to the girl by 80.50, then 1.1 s of open eye to the black at 81.60
   const f = u * 30, near = Math.sin(s0.yaw * Math.PI / 180) > 0 ? "R" : "L", toG = Math.sign(gq.x - L.opts.lap[0]) * Math.sign(Math.sin(s0.yaw * Math.PI / 180) || 1);
-  const eye = { lid: 0.95 * sm((f - 69) / 8), tilt: 2 + 8 * sm((f - 69) / 8), c: 0.06 * sm((f - 70) / 8), dim: 0, wet: 0, look: -0.07 * toG * sm((f - 80) / 12) };
-  const s = { ...s0, st: { ...s0.st, eye, ["ear" + near]: ["low", "fwd", sm((f - 72) / 8)] } };
+  const eye = { lid: 0.95 * sm((f - 69) / 8), tilt: 2 + 8 * sm((f - 69) / 8), c: 0.06 * sm((f - 70) / 8), dim: 0, wet: 0, look: -0.08 * toG * sm((f - 80) / 12) };
+  const s = { ...s0, st: { ...s0.st, eye, eyeScale: 1.4, ["ear" + near]: ["low", "fwd", sm((f - 72) / 8)] } };
   const D = JD.draw(s, { k: mat.k }, { id: "jd29", keepOut: [{ x: gq.x, y: gq.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(s, s.at, {}).svg;
   const bl = JD.blanket("head", 1, { D, id: "bW29", k: mat.k }).svg;
   x.face(gq.x, gq.y, 70); const mq = R.cam.project([MP[0], MP[1], 105]); x.face(mq.x, mq.y, 70);
