@@ -19,7 +19,7 @@
 //   wallTop  { svg, fringe } the wall-top log + 14 cm of wall face (svg) and the frayed thatch ends over the gap (fringe): draw AFTER his chest / head in the gap so the wall top is in front of his chest
 //          and the fringe over his brim (back already holds both; this is a copy to layer over people).   mask  only in C-CRACK.
 // o (default): threat (none; calls LK.mood), candle 1 (0..1 incl. the flicker: pass lightTimeline().flame), sag 0 (cm bulge), dust 0 (0..1), gapDark 1 (1 dark bays, 0 pale gapSky bays),
-//   moon .45 (moonLine level), crack 1 (0..1 the slit's cold bloom; the slit is always there), width 3.5 (slit cm), bar "across" ("across" | false), barH 95, barRot 0 (deg, the bar's tilt for the drop),
+//   moon .45 (moonLine level), crack 1 (0..1 the slit's cold bloom; the slit is always there), width 5.5 (slit cm), bar "across" ("across" | false), barH 95, barRot 0 (deg, the bar's tilt for the drop),
 //   plain null (function (view, t) -> svg of the plain seen through the slit; default K5's plain() if legend-silbon-porch.mjs exports it, else a flat moonlit band), expo / lift (override the auto grade), seed 1.
 // crack(view, t, o) -> { back, front, light, at, mask, plain }:  3D views (H-CRACK, H-DOOR ...): back = the ragged slit with the plain in it (room() already draws it), front = the two lips (ragged edge
 //   shade, draw after the fingers), light = the cold bloom, at.fingers, mask = { d (slit path, px), wrap(svg) clipped to the slit }.
@@ -48,12 +48,15 @@ const under = (x, y, sag = 0) => SW.thatchUnder(x, y, sag);
 // ------------------------------------------------------------ 3D painting helpers
 const offscreen = (xs, ys, m = 40) => Math.max(...xs) < -m || Math.min(...xs) > W + m || Math.max(...ys) < -m || Math.min(...ys) > H + m;
 function seg(a, b, w, col, al = 1, cap = "round") {
-  let A = a, Bq = b; const da = dep(a) - NEAR, db = dep(b) - NEAR;
+  let A = a, Bq = b; const near = Math.max(NEAR, 2.2 * w), da = dep(a) - near, db = dep(b) - near;
   if (da < 0 && db < 0) return "";
   if (da < 0) A = lerp3(a, b, da / (da - db)); else if (db < 0) Bq = lerp3(a, b, da / (da - db));
   const p = proj(A), q = proj(Bq);
-  if (offscreen([p.x, q.x], [p.y, q.y])) return "";
-  return `<path d="M${n(p.x)},${n(p.y)}L${n(q.x)},${n(q.y)}" stroke="${col}" stroke-width="${n(Math.max(0.7, w * (p.s + q.s) / 2))}" stroke-linecap="${cap}" opacity="${al}" fill="none"/>`;
+  if (offscreen([p.x, q.x], [p.y, q.y], 60)) return "";
+  const w1 = w * p.s, w2 = w * q.s;
+  if (Math.max(w1, w2) < 3.2) return `<path d="M${n(p.x)},${n(p.y)}L${n(q.x)},${n(q.y)}" stroke="${col}" stroke-width="${n(Math.max(0.7, (w1 + w2) / 2))}" stroke-linecap="${cap}" opacity="${al}" fill="none"/>`;
+  const dx = q.x - p.x, dy = q.y - p.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;   // a thick log: a quad with the perspective width at each end
+  return `<path d="${D([[p.x + nx * w1 / 2, p.y + ny * w1 / 2], [q.x + nx * w2 / 2, q.y + ny * w2 / 2], [q.x - nx * w2 / 2, q.y - ny * w2 / 2], [p.x - nx * w1 / 2, p.y - ny * w1 / 2]])}" fill="${col}" opacity="${al}"/>`;
 }
 // a smooth stroke through 3D points (runs split where a point is behind the camera)
 function curve(pts, w, col, al = 1) {
@@ -114,7 +117,7 @@ const pal = () => {
 function floorSvg(P) {
   const S = (x, y) => [x, y, 0], cols = [M.earthT, mix(M.earth, M.earthLit, 0.2), M.earthL ? mix(M.earth, INK, 0.25) : M.earth];
   let s = "";
-  for (let i = 0; i < 26; i++) { const x = lerp(-300, 300, hash(RAND + i * 7)), y = lerp(-451, 0, hash(RAND + i * 7 + 1)); s += blobS(S, x, y, 40 + 60 * hash(RAND + i * 7 + 2), 30 + 40 * hash(RAND + i * 7 + 3), cols[i % 3], 0.5, RAND + i * 5, 12, 0.22); }
+  for (let i = 0; i < 26; i++) { const x = lerp(-300, 300, hash(RAND + i * 7)), y = lerp(-451, 0, hash(RAND + i * 7 + 1)); s += blobS(S, x, y, 20 + 34 * hash(RAND + i * 7 + 2), 14 + 24 * hash(RAND + i * 7 + 3), cols[i % 3], 0.32, RAND + i * 5, 12, 0.22); }
   // broom arcs: swept sets of concentric strokes, a cared-for floor
   const arcs = [[-190, -120, 120, 3.4, 1.1], [60, -250, 110, 3.1, 2.6], [200, -90, 100, 3.6, 0.3], [-60, -30, 90, 3.3, 1.7], [120, -330, 80, 3.0, 2.0], [-230, -300, 85, 3.2, 0.9], [20, -150, 100, 3.5, 2.2]];
   arcs.forEach(([cx, cy, r, span, a0], k) => {
@@ -135,7 +138,7 @@ function canePatch(S, c, seed, P) {
   for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, r = 1 + jit(seed + i * 5, 0.2); ring.push([u + Math.cos(a) * w / 2 * r, h + Math.sin(a) * hh / 2 * r]); }
   const wr = LK.wob(ring, seed, 3, 18).map((p) => [p.x, p.y]), big = wr.map(([a, b]) => [u + (a - u) * 1.1 + 1.2, h + (b - h) * 1.08 - 1.5]);
   let inner = "";
-  for (let x = u - w / 2 - 40 + (seed % 7) * 3; x <= u + w / 2 + 40; x += 40) inner += seg(S(x, h - hh), S(x + jit(seed + x, 1.5), h + hh), 8, P.woodT, 1);   // poles Ø8 / 40
+  for (let x = u - w / 2 - 40 + (seed % 7) * 3; x <= u + w / 2 + 40; x += 40) inner += seg(S(x, h - hh), S(x + jit(seed + x, 1.5), h + hh), 8, mix(M.cane, INK, 0.38), 1) + seg(S(x - 1.8, h - hh), S(x - 1.8 + jit(seed + x, 1.5), h + hh), 1.6, mix(M.cane, M.lime, 0.25), 0.8);   // poles Ø8 / 40
   for (let y = h - hh / 2 - 12; y <= h + hh / 2 + 12; y += 12) inner += seg(S(u - w, y), S(u + w, y + jit(seed + y, 1.2)), 2.4, M.cane, 0.95);   // split cane / 12
   for (let x = u - w / 2 - 40 + (seed % 7) * 3; x <= u + w / 2 + 40; x += 40) for (let y = h - hh / 2 - 12; y <= h + hh / 2 + 12; y += 36) inner += seg(S(x - 2.5, y - 2), S(x + 2.5, y + 2), 1.1, P.rope, 0.9);   // bejuco ties
   inner += dabsS(S, u - w / 2, u + w / 2, h - hh / 2, h + hh / 2, 14, seed + 3, [P.cav], 9, 1.4, 0.5, Math.PI / 2, 0.4);
@@ -160,6 +163,8 @@ function wallSvg(P, o) {
     inn += dabsS(S, u0, u1, 6, lime, Math.round((u1 - u0) * lime / 150), seed + 5, [P.limeS, M.limeT, mix(M.lime, M.cane, 0.12), M.lime], 20, 3.4, 0.5, 0, 0.45);   // brush strokes of the wash
     for (let i = 0; i < 6; i++) inn += blobS(S, lerp(u0, u1, hash(seed + i * 9)), lerp(30, lime, hash(seed + i * 9 + 1)), 30 + 40 * hash(seed + i * 9 + 2), 14 + 16 * hash(seed + i * 9 + 3), i % 2 ? M.limeT : mix(M.lime, M.mud, 0.15), 0.4, seed + i);
     inn += blobS(S, (u0 + u1) / 2, 4, (u1 - u0) * 0.55, 20, P.mudDark, 0.55, seed + 31, 14, 0.12);   // earth splashed up the foot
+    inn += `<path d="${D([[u0 - 30, 0], [u1 + 30, 0], [u1 + 30, 24], [u0 - 30, 20]].map(([a, b]) => { const q = proj(S(a, b)); return [q.x, q.y]; }))}" fill="${M.mudT}" opacity=".38"/>`;   // the dado, 22 cm of dirty wash
+    for (let i = 0; i < 5; i++) inn += blobS(S, lerp(u0, u1, hash(seed + i * 29 + 3)), lerp(20, 130, hash(seed + i * 29 + 4)), 24 + 30 * hash(seed + i * 29 + 5), 40 + 40 * hash(seed + i * 29 + 6), M.mud, 0.2, seed + i * 3, 10, 0.2);   // damp stains
     for (let i = 0; i < 9; i++) { const u = lerp(u0, u1, hash(seed + i * 19 + 7)), hh = lt(u); inn += seg(S(u, hh), S(u + jit(seed + i, 3), hh - 18 - 22 * hash(seed + i * 5)), 1.6, M.mudT, 0.3); }   // drips off the lime edge
     const gid = uid("lm");
     L = `<clipPath id="${gid}"><path d="${ld}"/></clipPath><path d="${ld}" fill="${M.lime}"/><g clip-path="url(#${gid})">${inn}</g>`;
@@ -226,9 +231,9 @@ function ceilingSvg(P, o) {
     if (d) s += `<path d="${d}" fill="${col}" stroke="${col}" stroke-width="1.2"/>`;
   }
   let inn = "";
-  for (let i = 0; i < 1500; i++) {   // leaf strokes hanging down the slope
-    const x = lerp(-300, 300, hash(RAND + i * 3.1 + 500)), y = lerp(YB, 0, hash(RAND + i * 3.7 + 501)), L = 30 + 40 * hash(RAND + i * 5 + 502), dir = y < -230 ? -1 : 1, cols = [P.leafD, P.leafL, M.thatchUT, P.leafD];
-    inn += seg(U(x, y), U(x + jit(RAND + i, 6), y + dir * L), 2.4 + 3 * hash(RAND + i * 7 + 503), cols[i % 4], 0.45 * (0.6 + hash(RAND + i + 9)));
+  for (let i = 0; i < 2600; i++) {   // leaf strokes hanging down the slope
+    const x = lerp(-300, 300, hash(RAND + i * 3.1 + 500)), y = lerp(YB, 0, hash(RAND + i * 3.7 + 501)), L = 14 + 22 * hash(RAND + i * 5 + 502), dir = y < -230 ? -1 : 1, cols = [P.leafD, P.leafL, M.thatchUT, P.leafD];
+    inn += seg(U(x, y), U(x + jit(RAND + i, 6), y + dir * L), 1.6 + 2 * hash(RAND + i * 7 + 503), cols[i % 4], 0.42 * (0.6 + hash(RAND + i + 9)));
   }
   for (let j = 0; j < ys.length; j += 1) inn += ""; // (cells only)
   const rafters = PLAN.RAFTERS.filter((x, i, a) => i === 0 || x - a[i - 1] > 30 || true);
@@ -284,7 +289,7 @@ function decorSvg(P) {
     for (const [x, y, dl] of [[-170, -330, 46], [-140, -318, 38]]) {
       const top = [x, y, under(x, y) - 5], bot = [x, y, under(x, y) - 5 - dl];
       s += seg(top, bot, 0.9, P.rope, 0.9);
-      if (dep(bot) > NEAR) { const p = proj(bot); s += `<ellipse cx="${n(p.x)}" cy="${n(p.y + 7 * p.s)}" rx="${n(8.5 * p.s)}" ry="${n(8 * p.s)}" fill="${mix(M.hide, M.cane, 0.4)}"/><ellipse cx="${n(p.x - 2 * p.s)}" cy="${n(p.y + 5 * p.s)}" rx="${n(4 * p.s)}" ry="${n(3.2 * p.s)}" fill="${M.cane}" opacity=".5"/>`; }
+      if (dep(bot) > NEAR) { const p = proj(bot); s += `<ellipse cx="${n(p.x)}" cy="${n(p.y + 7 * p.s)}" rx="${n(8.5 * p.s)}" ry="${n(8 * p.s)}" fill="${mix(M.mud, M.cane, 0.45)}"/><ellipse cx="${n(p.x - 2 * p.s)}" cy="${n(p.y + 5 * p.s)}" rx="${n(4 * p.s)}" ry="${n(3.2 * p.s)}" fill="${M.cane}" opacity=".5"/>`; }
     }
   }
   return s;
@@ -394,6 +399,16 @@ function pegsSvg(P) {   // hammock pegs on the side walls (hooks h 165 / 160)
 }
 
 // ------------------------------------------------------------ light
+// per view [expo (multiply), lift (screen)] for a candle-lit frame (w) and a dark moon frame (b): measured with the proof against DESIGN-SETS 2 (ROOM 30-36, CRACK 26-32, BLUE 22-28); blended by the candle level.
+const GR = {
+  "H-DOOR": { w: [1, 0.094], b: [1, 0.123] }, "H-CRACK": { w: [0.92, 0], b: [1, 0.118] }, "C-CRACK": { w: [1, 0.02], b: [1, 0.17] }, "H-TABLE": { w: [0.866, 0], b: [0.94, 0] },
+  "H-HAMS": { w: [1, 0.15], b: [1, 0.17] }, "H-WIDE": { w: [1, 0.255], b: [1, 0.225] }, "H-ROW": { w: [1, 0.02], b: [1, 0.036] }, "H-PLATE": { w: [0.844, 0], b: [1, 0.036] },
+  "H-LAST": { w: [1, 0.155], b: [1, 0.125] }, "H-GRAN": { w: [1, 0.08], b: [1, 0.04] }, "H-FACE": { w: [0.76, 0], b: [0.81, 0] },
+};
+function gradeFor(v, o) {
+  const g = GR[v.name] ?? { w: [1, 0], b: [1, 0] }, c = clamp(o.candle ?? 1);
+  return [lerp(g.b[0], g.w[0], c), lerp(g.b[1], g.w[1], c)];
+}
 function blobLight(S, u, v, radii, col, alphas, seed, squash = 1) {
   return radii.map((r, j) => blobS(S, u, v, r, r * squash, col, alphas[j], seed + j * 31, 14, 0.07, "mix-blend-mode:screen")).join("");
 }
@@ -403,28 +418,29 @@ function lightSvg(P, o) {
   // -- the moon band through the gap onto the floor (MOON_ROOM), cut by the rafter shadows
   const ml = SW.moonLine(VW, { level: moon, sag });
   for (const b of ml.bays) if (b.poly.length > 2) {
-    const xs = b.poly.map((p) => p[0]), ys = b.poly.map((p) => p[1]); if (offscreen(xs, ys, 100)) continue;
-    const cxm = xs.reduce((u, v) => u + v, 0) / xs.length, cym = ys.reduce((u, v) => u + v, 0) / ys.length, inn = b.poly.map((p) => [lerp(cxm, p[0], 0.72), lerp(cym, p[1], 0.72)]);
-    s += `<path d="${D(b.poly)}" fill="${E.moonPool}" opacity="${n(moon * 0.5)}" style="mix-blend-mode:screen"/><path d="${D(inn)}" fill="${E.moonPool}" opacity="${n(moon * 0.28)}" style="mix-blend-mode:screen"/>`;
+    const q = b.quad, xs = b.poly.map((p) => p[0]), ys = b.poly.map((p) => p[1]); if (offscreen(xs, ys, 100)) continue;
+    const full = path3([[q[0][0], YB, 0.2], [q[1][0], YB, 0.2], [q[2][0], q[2][1], 0.2], [q[3][0], q[3][1], 0.2]]);   // the lit floor from the wall foot to the far edge of the bay's shadow
+    if (full) s += `<path d="${full}" fill="${E.moonPool}" opacity="${n(moon * 0.34)}" style="mix-blend-mode:screen"/>`;
+    s += `<path d="${D(b.poly)}" fill="${E.moonPool}" opacity="${n(moon * 0.5)}" style="mix-blend-mode:screen"/>`;
   }
   { const e = ell3([40, -418, 0], 105); s += floorPool({ x: e.x, y: e.y, rx: e.rx * 1.25, ry: e.ry * 1.25, col: E.moonPool, a: 0.5 * moon }); }   // cold wash over the bone row
   { const a = proj([0, YB, B.top]), bb = proj([0, YB, 70]), gid = uid("cw"), d = path3([[-300, YB, B.top], [300, YB, B.top], [300, YB, 70], [-300, YB, 70]]);
     if (d) s += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(a.y)}" x2="0" y2="${n(bb.y)}"><stop offset="0" stop-color="${E.moonPool}" stop-opacity="${n(0.3 * moon)}"/><stop offset="1" stop-color="${E.moonPool}" stop-opacity="0"/></linearGradient></defs><path d="${d}" fill="url(#${gid})" style="mix-blend-mode:screen"/>`; }   // cold wash on the wall under the gap
   // -- the candle
   if (lvl > 0.01) {
-    const T = PLAN.TABLE, cx = (T.x0 + T.x1) / 2, e = ell3([cx + 8, -385, 0], 230), e2 = ell3([cx + 8, -400, 0], 130);
+    const T = PLAN.TABLE, cx = (T.x0 + T.x1) / 2, e = ell3([cx + 8, -385, 0], 175), e2 = ell3([cx + 8, -405, 0], 95);
     s += floorPool({ x: e.x, y: e.y, rx: e.rx, ry: e.ry, col: E.candlePool, a: 0.5, k: lvl }) + floorPool({ x: e2.x, y: e2.y, rx: e2.rx, ry: e2.ry, col: E.candlePool, a: 0.5, k: lvl * 0.9 });
     const SW_ = (u, h) => [u, YB + 0.4, h], ST = (u, v) => [u, v, T.h + 2.6], SC = (x, y) => [x, y, under(x, y, sag) - 0.5];
-    s += blobLight(SW_, 122, 82, [150, 95, 52], E.candlePool, [0.14 * lvl, 0.15 * lvl, 0.18 * lvl], RAND + 950, 0.75);   // the wall behind the candle
+    s += blobLight(SW_, 122, 82, [105, 64, 32], E.candlePool, [0.2 * lvl, 0.22 * lvl, 0.26 * lvl], RAND + 950, 0.75);   // the wall behind the candle
     s += blobLight(ST, 135, -431, [34, 22, 13], E.candle, [0.2 * lvl, 0.22 * lvl, 0.26 * lvl], RAND + 960, 0.7);   // the table top round the flame
-    s += blobLight(SC, 122, -400, [160, 95, 50], E.candlePool, [0.08 * lvl, 0.08 * lvl, 0.1 * lvl], RAND + 970, 0.8);   // warm straw above
+    s += blobLight(SC, 122, -400, [70, 42, 22], E.candlePool, [0.09 * lvl, 0.1 * lvl, 0.12 * lvl], RAND + 970, 0.8);   // warm straw above
     const SR = (u, h) => [300 - 0.4, u, h]; s += blobLight(SR, -400, 150, [30, 18], E.candlePool, [0.07 * lvl, 0.09 * lvl], RAND + 975);   // the saint print catches it
   }
   s += bloomSvg(P, clamp(o.crack ?? 1));
   // -- grade the room into the luminance band (DESIGN-SETS 2)
-  const expo = o.expo ?? 1, lift = o.lift ?? 0;
+  const g = gradeFor(VW, o), expo = o.expo ?? g[0], lift = o.lift ?? g[1];
   if (expo < 0.999) s += `<rect width="${W}" height="${H}" fill="${mix("#ffffff", "#000000", 1 - expo)}" style="mix-blend-mode:multiply"/>`;
-  if (lift > 0.001) s += `<rect width="${W}" height="${H}" fill="${mix(M.sky1, M.lime, 0.2)}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>`;
+  if (lift > 0.001) s += `<rect width="${W}" height="${H}" fill="${mix(E.moonPool, M.sky1, 0.55)}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>`;
   return s;
 }
 
@@ -442,7 +458,7 @@ function anchors(view, name) {
 export function crack(view, t = 0, o = {}) {
   const v = typeof view === "string" ? SW.view(view) : view; CAM = SW.camera(v); VW = v;
   if (o.threat != null) LK.mood(o.threat);
-  const P = pal(), w = o.width ?? 3.5, screen = o.screen ?? v.name === "C-CRACK";
+  const P = pal(), w = o.width ?? 5.5, screen = o.screen ?? v.name === "C-CRACK";
   if (!screen) {
     const f = slitField(P, o, v, t, w), { at } = anchors(v, v.name), md = f.d ? { d: f.d, wrap: (svg) => { const id = uid("mk"); return `<clipPath id="${id}"><path d="${f.d}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; } } : null;
     return { back: f.svg, front: lipsSvg(P, w), light: bloomSvg(P, clamp(o.crack ?? 1)), at: { fingers: at.fingers, slitTop: at.crackTop, slitBot: at.crackBot }, mask: md, plain: plainBand(v, t, o) };
@@ -494,13 +510,12 @@ export function optsFor(shot, t = 0, dur = 3) {
   const tl = SW.lightTimeline(shot, t, { dur });
   return { threat: LK.shotThreat(shot), candle: tl.flame, moon: tl.moonLine, gapDark: tl.gapDark, sag: tl.sag, dust: tl.dust, crack: shot === 7 || shot === 8 ? 1 : 0.35 };
 }
-const GRADES = { warm: [0.8, 0.0], crack: [0.9, 0.0], blue: [1, 0.0] };
 export function room(view, t = 0, o = {}) {
   const v = typeof view === "string" ? SW.view(view) : view;
   if (o.threat != null) LK.mood(o.threat);
   if (v.name === "C-CRACK" || o.screen) return crack(v, t, { ...o, screen: true });
   CAM = SW.camera(v); VW = v; RAND = (o.seed ?? 1) * 1000;
-  const P = pal(), sag = o.sag ?? 0, W_ = o.width ?? 3.5;
+  const P = pal(), sag = o.sag ?? 0, W_ = o.width ?? 5.5;
   const f = slitField(P, o, v, t, W_);
   const back = shell(P, sag) + gapSvg(P, o) + ceilingSvg(P, o) + soleraSvg(P) + fringeSvg(P) + decorSvg(P) + dustSvg(o) + f.svg + lipsSvg(P, W_) + pegsSvg(P);
   const mid = doorSvg(P, o) + postSvg(P, PLAN.HAMMOCKS.posts[0]) + postSvg(P, PLAN.HAMMOCKS.posts[1]) + tableSvg(P);
