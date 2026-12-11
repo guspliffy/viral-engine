@@ -9,6 +9,7 @@
 // one at a time; a foot that keeps its spot stays planted in world space, so nothing slides. Walk strides come from the leg (P.hip).
 import { stand, walk, turn, reach, kneel, sitToStand, crawl as kitCrawl, layer } from "../../kit/moves.mjs";
 import { Ry, mv, torso, solve, footFrame, add, sub, mul, unit, len, lerp, clamp, smooth, D2R } from "../../kit/skeleton.mjs";
+import { reachTo } from "./hold.mjs";   // K3 lapHold (hold.mjs imports play / bridge back from here: both are hoisted functions, used only at call time)
 
 const ease = smooth, wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
 const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
@@ -455,6 +456,154 @@ export function actor(person, o = {}) {
     const R0 = (t) => ({ pose: restPose(t), Y: Yr, x: x0 }), R1 = (t) => ({ pose: restPose(t + 2), Y: Yr, x: x0 + dEnd });
     const segs = [brSeg(DOWN, R0, Cr(0)), { dur: tEnd, f: Cr }, brSeg(UP, Cr(tEnd), R1)];
     const c = seq("crawl", segs); c.D = dEnd; c.rim = (t) => { const tt = clamp(t - DOWN, 0, tEnd); return rimOn ? (o.rim === true ? rimOf(Cr(tt)) : o.rim(tt, Cr(tt))) : null; };
+    return c;
+  };
+
+  // ======================================================================================================================================
+  // K3 (Jersey Devil, 11 Dec 2026): the Leeds moves rockBundle, handToMouth, fallBack, openArms, lapHold (holdBoth = hold.mjs). Each is a clip on a held SIT or
+  // KNEEL (the stock sit / kneel are the base: feet, pelvis and cloth are theirs; the arms / trunk / head are overlaid in the hold window and ramp in and out 0.6 s).
+  // Options every one of them takes: down (true: the clip sits / kneels down first, from the rest stand), up (true: and gets up again at the end), yaw (default the
+  // rest yaw 35 x dir; 90 x dir = profile; a sit / kneel is never front-on), expr (the face the base has: calm sit, fear kneel), keep (false: the overlay ramps out
+  // before the end; true = ends in the pose, for the next clip's `from`). down:false / up:false make a chain with no stand between: the next clip starts from the same
+  // sit / kneel hold. Clips give clip.hold = [t0, t1] (when the overlay is fully in) and their own point functions. Deterministic.
+  const kdK = { woman: 1.6, elder: 1.6 }[kind] ?? 1.2, kdS = kind === "elder" ? 1.5 : 1.2;
+  const baseSit = (H) => { const c = A.sit(kdS + 1.2 + 0.9 + H); return { c, tH: 0.45 + kdS, H }; };
+  const baseKneel = (H) => { const c = A.kneel(kind === "woman" || kind === "elder" ? 2 * kdK + 0.9 + H : 0.45 + kdK + 2.0 + H); return { c, tH: 0.45 + kdK, H }; };
+  const wInOut = (u, H, o, r = 0.6) => ease(u / r) * (o.keep ? 1 : 1 - ease((u - (H - r)) / r));
+  // phased(name, base, o, over): the base's down phase, then its hold window H with over(state, u) on top, then its up phase
+  const phased = (name, base, o, over) => {
+    const { c, tH, H } = base, down = o.down !== false, up = o.up !== false, Yt = o.yaw === undefined ? Yr : o.yaw, aft = c.dur - tH - H;
+    const F = (s) => (Yt === Yr ? s : { ...s, Y: Yt });
+    const segs = [];
+    if (down) segs.push({ dur: tH, f: (t) => F(c.at(t)) });
+    segs.push({ dur: H, f: (u) => { const s = F(c.at(tH + u)); return over({ ...s, pose: clone(s.pose) }, u); } });
+    if (up) segs.push({ dur: aft, f: (t) => F(c.at(tH + H + t)) });
+    const inner = seq(name, segs), turn = Yt !== Yr && down && up;
+    const out = turn ? seq(name, [brSeg(0.45, (t) => rest(t), inner.at(0)), ...segs, brSeg(0.45, inner.at(inner.dur), (t) => rest(t + 2))]) : inner;
+    const t0 = (turn ? 0.45 : 0) + (down ? tH : 0);
+    out.hold = [t0, t0 + H]; out.name = name; out.Yt = Yt;
+    return out;
+  };
+  const shOfP = (p, S) => { const T = torso(p, P); return S === "L" ? T.sL : T.sR; };
+  const headSizes = () => { const h = person.def.heads?.[person.id.head] ?? { w: 0.9, chin: 0.8 }; return { hs: h.w, chinY: h.chin / (1.05 + h.chin) }; };
+  const worldPt = (s, q) => { const w = toW(s, q); return [w[0], w[1]]; };
+
+  // rockBundle(H 4, { yaw, expr, lean 8, keep, down, up }): SITTING (bed edge), both forearms cradle an empty blanket in front of the belly (wrists 0.28 apart, the forearms level,
+  // elbows tucked), the whole upper body rocks fore and aft 4 deg every 2 s (60 f), head nods down 12 toward the bundle. Mittens "hold" (the blanket's folds go over them: draw
+  // the blanket from clip.cradle(t) = [x, y] hh, the mid point of the two wrists, world lane hh, y above the floor). Person: all (proof: woman, child).
+  A.rockBundle = (H = 4, o = {}) => {
+    const c = phased("rockBundle", baseSit(H), o, (s, u) => {
+      const p = s.pose, w = wInOut(u, H, o), rock = 4 * Math.sin(2 * Math.PI * u / 2) * w;
+      p.pitch = (p.pitch ?? 0) + (o.lean ?? 8) * w + rock;
+      p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 12 * w };
+      const T = torso(p, P), R = (v) => mv(T.Ru, v);
+      for (const S of ["L", "R"]) {
+        const sd = sdOf(S), sh = S === "L" ? T.sL : T.sR, el = add(sh, R([sd * 0.18, -P.ua * 0.95, 0.12])), at = add(el, R([-sd * 0.14 - sd * 0.0, -P.fa * 0.16, P.fa * 0.95]));
+        p.hands[S] = layer(p.hands[S], { at, elbow: add(sh, R([sd * 0.55, -0.9, -0.35])), pose: "hold" }, w);
+      }
+      if (o.expr) p.expr = o.expr;
+      return s;
+    });
+    c.cradle = (t) => { const s = c.at(t), J = solve(s.pose, P).J; return worldPt(s, mul(add(J.wristL, J.wristR), 0.5)); };
+    return c;
+  };
+
+  // handToMouth(H 3, { side "near" | "far", yaw, seated false, dx, wristY 0.5, keep, down, up, expr }): one arm of hideFace: the hand comes up the chest and the fold layout puts the mitten on
+  // the MOUTH (the eyes stay clear: facecheck), 1.2 s in, hold, 0.9 s out. Standing (default: a clip from the rest stand), or seated: the sit down, the hand up, the sit up. The other arm stays at
+  // the hip / thigh. Same fold maths as earCup (dx from the yaw: front / 3/4 / profile). Person: all.
+  A.handToMouth = (H = 3, o = {}) => {
+    const Yt = o.yaw === undefined ? Yr : Math.sign(o.yaw || 1) * Math.min(82, Math.abs(o.yaw)), { hs, chinY } = headSizes(), sY = Math.sin(Yt * D2R), asY = Math.abs(sY);
+    const nearS = sY >= 0 ? "R" : "L", farS = nearS === "R" ? "L" : "R", S = (o.side ?? "near") === "far" ? farS : nearS, sd0 = sdOf(S);
+    const dx = o.dx ?? -0.2 * (1 - 0.55 * asY) * (Math.cos(Yt * D2R) >= 0 ? 1 : -1) * sd0 * -1 * -1;
+    const hand = (p, u) => {
+      const up = ramp(u, 0.05, H - 0.05, 0.5), T = torso(p, P), sh = S === "L" ? T.sL : T.sR;
+      const mixW = ease((u - 0.3) / 0.5) * (1 - ease((u - (H - 0.7)) / 0.5)), fold = ease((u - 0.6) / 0.6) * (1 - ease((u - (H - 1.1)) / 0.5));
+      const at = add(sh, [-sd0 * 0.25, -0.75, 0.45]);
+      p.hands[S] = layer(p.hands[S], { at, elbow: flatPole(sh, at, S === farS ? sd0 : -sd0) }, up);
+      if (mixW > 0) p.fold = { [S]: { dx, dy: 0.75 * (1 - fold) + (o.wristY ?? 0.5) - chinY, w: mixW } };
+      p.pitch = (p.pitch ?? 0) + 3 * fold;
+      if (o.expr) p.expr = o.expr;
+    };
+    if (!o.seated) {
+      const E = (t) => { const p = restPose(t); hand(p, t); return { pose: p, Y: Yt, x: 0 }; };
+      return seq("handToMouth", Yt === Yr ? [{ dur: H, f: E }] : [brSeg(0.45, (t) => rest(t), E(0)), { dur: H, f: E }, brSeg(0.45, E(H), (t) => rest(t + 2))]);
+    }
+    const c = phased("handToMouth", baseSit(H), { ...o, keep: true }, (s, u) => { hand(s.pose, u); return s; });
+    return c;
+  };
+
+  // fallBack(o = { lead 1.2, fall 0.4 (12 f), stay 1.2, recover 0.8, yaw 90 x dir, expr }): CHILD, PROFILE ONLY. The stock child kneel (one knee), a `lead` hold (put holdBoth here), then the
+  // fall 12 f: the hips drop back over the heel (thigh 12 -> 70 deg), the trunk goes 70 deg back, the head nods up 40 to keep looking, both elbows land on the bed behind her (0.1 hh up,
+  // forearms along the bed) with the hands open; `stay`, then back up to the kneel in `recover`, kneel up. clip.marks = { kneeled, fall, down, up } (clip s): holdBoth on the
+  // hands from `kneeled` to `fall`, the bundle gone at `fall`. The knee stays planted. Bed = the floor line.
+  A.fallBack = (o = {}) => {
+    if (kind !== "child") throw new Error("fallBack: child only (profile only)");
+    const lead = o.lead ?? 1.2, FALL = o.fall ?? 12 / 30, stay = o.stay ?? 1.2, rec = o.recover ?? 0.8, H = lead + FALL + stay + rec, TH1 = 70, PITCH = 70, NOD = 40;
+    const fallPose = (s, f) => {
+      const p = s.pose, ck = Object.keys(p.contacts ?? {}).find((q) => q.startsWith("knee"));
+      if (!ck || f <= 0) return s;
+      const Kn = [p.contacts[ck].p[0], 0.12, p.contacts[ck].p[2]], J0 = solve(p, P).J, th0 = Math.atan2(Kn[2] - p.root[2], p.root[1] - Kn[1]) / D2R, th = lerp(th0, TH1, f);
+      const root = [p.root[0], Kn[1] + P.thigh * Math.cos(th * D2R), Kn[2] - P.thigh * Math.sin(th * D2R)];
+      p.root = root; p.pitch = lerp(p.pitch ?? 0, -PITCH, f); p.head = { ...p.head, nod: lerp(p.head?.nod ?? 0, NOD, f) };
+      p.legPoles = { ...p.legPoles };
+      for (const S of ["L", "R"]) p.legPoles[S] = sub(J0["knee" + S], [root[0] + sdOf(S) * P.hw, root[1], root[2]]);
+      const T = torso(p, P), fa = clamp(f * 1.6);
+      for (const S of ["L", "R"]) {
+        const sh = S === "L" ? T.sL : T.sR, dy = Math.max(0, sh[1] - 0.1), ez = sh[2] - Math.sqrt(Math.max(0.04, P.ua * P.ua - dy * dy)), E = [sh[0] + sdOf(S) * 0.1, 0.1, ez];
+        const W = [E[0], 0.12, E[2] + P.fa * 0.9], dirV = unit(sub(W, E));
+        p.hands[S] = layer(p.hands[S], { at: W, elbow: E, pose: "open", dir: dirV }, ease(fa));
+      }
+      return s;
+    };
+    const c = phased("fallBack", baseKneel(H), { ...o, yaw: o.yaw ?? 90 * d }, (s, u) => {
+      const f = ease((u - lead) / FALL) * (1 - ease((u - (lead + FALL + stay)) / rec));
+      if (o.expr) s.pose.expr = o.expr;
+      return fallPose(s, f);
+    });
+    const t0 = c.hold[0];
+    c.marks = { kneeled: t0, fall: t0 + lead, down: t0 + lead + FALL, up: t0 + lead + FALL + stay };
+    return c;
+  };
+
+  // openArms(H 3, { yaw, out 0.5, below 30, reach 0.85, from "rest", keep, down, up }): KNEELING (woman both knees, child one), both arms out in front and a little wide, 0.85 of the
+  // arm long, 30 deg below level (wrist = shoulder + 0.85 x arm along [out x side, -sin 30, cos 30] in the body frame), mittens "open", torso 6 deg forward. Ramps in and out 0.6 s;
+  // keep: true holds the arms for lapHold { from: "open" }. Person: woman, child (any).
+  const openPose = (p, S, w, o = {}) => {
+    const T = torso(p, P), sh = S === "L" ? T.sL : T.sR, sd = sdOf(S), La = P.ua + P.fa, bl = (o.below ?? 30) * D2R, v = unit([sd * (o.out ?? 0.5), -Math.sin(bl), Math.cos(bl)]);
+    const wr = add(sh, mv(T.Ru, mul(v, (o.reach ?? 0.85) * La)));
+    p.hands[S] = layer(p.hands[S], { at: wr, elbow: add(lerp3(sh, wr, 0.5), mv(T.Ru, [sd * 0.2, -0.55, 0.1])), pose: "open", dir: mv(T.Ru, unit([sd * 0.2, -0.3, 1])) }, w);
+  };
+  A.openArms = (H = 3, o = {}) => phased("openArms", baseKneel(H), o, (s, u) => {
+    const p = s.pose, w = wInOut(u, H, o);
+    p.pitch = (p.pitch ?? 0) + 6 * w;
+    for (const S of ["L", "R"]) openPose(p, S, w, o);
+    if (o.expr) p.expr = o.expr;
+    return s;
+  });
+
+  // lapHold(H 4, { head: [x, y] | (u) -> [x, y] (his head centre: world lane hh, x from the rest spot, y above the floor), size 1.8 (hh, the head's long axis), neck +1 | -1 (the screen side
+  //   of the head his neck is on; default: toward her back), yaw, from "rest" | "open", keep, down, up, expr }): KNEELING woman (both knees). His head lies on her thighs: the NEAR hand
+  // goes over his neck (the wrist target 0.35 size toward the neck end, 0.3 size up), the FAR mitten on his poll (0.12 size toward the neck, 0.33 size up) by reachTo (the grips land on the
+  // points); her head nods 22 and rolls 20 toward him (tilt, front / 3/4), her trunk rocks 3 deg every 2 s (60 f), leaning 8 deg forward. head omitted: clip.lap(0) = the default point
+  // on her thighs. `from: "open"` starts in openArms' pose (chain kneel -> openArms { keep } -> lapHold). The creature is pinned to the same head point; this draws no head.
+  A.lapHold = (H = 4, o = {}) => {
+    const base = baseKneel(H), size = o.size ?? 1.8, Yt = o.yaw === undefined ? Yr : o.yaw, sY = Math.sin(Yt * D2R);
+    const lapAt = () => { const s0 = base.c.at(base.tH + 0.5), J = solve(s0.pose, P).J, m = mul(add(add(J.hipL, J.hipR), add(J.kneeL, J.kneeR)), 0.25), w = worldPt({ ...s0, Y: Yt }, m); return [w[0], w[1] + 0.2 + 0.15 * size]; };
+    const lap0 = lapAt(), headF = typeof o.head === "function" ? o.head : () => o.head ?? lap0, nk = o.neck ?? (sY >= 0 ? -1 : 1);
+    const nearS = sY >= 0 ? "R" : "L", farS = nearS === "R" ? "L" : "R", fy = Math.sign(sY) || 1;
+    const c = phased("lapHold", base, o, (s, u) => {
+      const p = s.pose, w = wInOut(u, H, o), rock = 3 * Math.sin(2 * Math.PI * u / 2) * w, C = headF(u);
+      p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 22 * w, tilt: (p.head?.tilt ?? 0) + 20 * fy * w * (1 - 0.7 * Math.abs(sY)) };
+      const open = o.from === "open" ? 1 - ease(u / 0.8) : 0;
+      let st = { ...s, pose: p };
+      st.pose.pitch = (p.pitch ?? 0) + (o.lean ?? 8) * w + rock;
+      const tg = (S) => () => (S === nearS ? [C[0] + nk * 0.35 * size, C[1] + 0.3 * size] : [C[0] + nk * 0.12 * size, C[1] + 0.33 * size]);
+      for (const S of [nearS, farS]) st = reachTo(A, st, S, tg(S), { t: u, t0: 0, t1: o.keep ? Infinity : H, ramp: 0.6, pose: "open", step: false, lean: 6 });
+      if (open > 0) for (const S of ["L", "R"]) openPose(st.pose, S, open, o);
+      if (o.expr) st.pose.expr = o.expr;
+      return st;
+    });
+    c.lap = (u = 0) => headF(u);
     return c;
   };
 
