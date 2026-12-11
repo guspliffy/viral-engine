@@ -392,6 +392,11 @@ function hairPin(person, G, c) {
   const { k } = G; if (k < 40) return "";
   const F = headOf(person, G), kind = person.id.hair, col = pc(c, "pin"), bead = pc(c, "pinBead"), lw = Math.max(2, 0.04 * k);
   let a, b, e;
+  if (kind === "loops") {   // FABLE-CHECK 15 item 3: 0.9 long, horizontal through both loop bases (the loops sit 0.04 into the crown), a bead of r 0.05 hanging 0.12 on the screen-right end
+    const cx = -0.06 * F.s, y = -1.05 * F.ry * 1.07 * Math.sqrt(Math.max(0, 1 - ((0.13 * F.cy) / (F.rx * 1.07)) ** 2)) + 0.03, hl = Math.max(0.06, 0.45 * Math.abs(F.cy)), lw2 = Math.max(1.8, 0.036 * k);
+    const pa = F.p(cx - hl, y), pb = F.p(cx + hl, y), pd = F.p(cx + hl, y + 0.12), r = Math.max(1.3, 0.05 * k);
+    return line([pa, pb], INK, lw2 + 2.4) + line([pa, pb], col, lw2) + line([pb, pd], INK, Math.max(1, 0.012 * k) + 1.6) + line([pb, pd], col, Math.max(0.8, 0.012 * k)) + ellipse(pd, r, r, bead, { stroke: INK, sw: Math.max(1, 0.014 * k) });
+  }
   if (kind === "bun") {
     if (!F.back && F.as < 0.3) return "";
     const bx = -F.s * 0.5, by = 0.2; a = [bx - 0.26, by - 0.1]; b = [bx + 0.24, by + 0.1]; e = b;
@@ -498,26 +503,34 @@ function rags(person, G, c) {
   return teeth + out;
 }
 
-// splitCorner (pose.split 0..1): at the girl's LEFT mouth corner (screen-right facing us) the skin tears open, 25 deg up and out: length 0.10 hh, 0.05 open,
-// inside #1c0f1c, 3 teeth 0.035 hanging from the top lip, a 0.012 green edge. Front and 3/4 only (|yaw| <= 65), k >= 60.
+// splitCorner (pose.split 0..1): FABLE-CHECK 15 item 4: a wedge that CONTINUES the lip line from the girl's LEFT mouth corner (screen-right facing us), 25 deg up and out:
+// 0 wide at the corner, 0.10 hh long, 0.05 open at 60 % of its length, a pointed outer end; inside #1c0f1c, the demon green only as a 0.012 rim, 3 teeth (#efe6d0, 0.035 long)
+// hanging from the upper edge, 2 skin flaps (0.015, c.skinS) at the torn edge, and the lip colour (c.mouth) runs on along the lower edge for the first 40 %.
+// Front and 3/4 only (|yaw| <= 65), k >= 60. At k 900 it is 90 px long and each tooth 28 px.
 function splitCorner(person, G, c) {
   const { k, pose } = G, sp = clamp(pose.split ?? 0); if (!sp || k < 60) return "";
   const F = headOf(person, G); if (F.back || F.as > Math.sin(65 * D2R)) return "";
   const ex = exprOf(pose), nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (ex.up ?? 0) * 0.06, mw = 0.08 * (1 - 0.35 * F.as) * (pose.mouthW ?? 1);
   const sq = ex.up ? 0.9 : 1, ox = F.fcx + mw * F.cf * sq + F.s * 0.03, oy = 0.3 + nodY, a = 25 * D2R, L = 0.1 * sp, H = 0.05 * sp;
   const ax = (t) => [ox + Math.cos(a) * L * t * F.cf, oy - Math.sin(a) * L * t], nrm = [Math.sin(a) * F.cf, Math.cos(a)];
-  const hw = (t) => (H / 2) * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.92 + 0.04)), 0.8);
+  const hw = (t) => (H / 2) * Math.pow(t <= 0.6 ? t / 0.6 : (1 - t) / 0.4, 0.85);   // 0 at the corner, H / 2 at 60 %, 0 at the point
   const up = [], dn = [];
-  for (let i = 0; i <= 8; i++) { const t = i / 8, p = ax(t), h = hw(t); up.push([p[0] - nrm[0] * h, p[1] - nrm[1] * h]); dn.push([p[0] + nrm[0] * h, p[1] + nrm[1] * h]); }
-  const loop = up.concat(dn.reverse()).map((p) => F.p(p[0], p[1])), green = pc(c, "green"), d = smoothD(loop, true, 0.25);
-  let s = `<path d="${d}" fill="#1c0f1c" stroke="${green}" stroke-width="${n(Math.max(1.2, 0.012 * k * 2))}" stroke-linejoin="round"/>`;
+  for (let i = 0; i <= 10; i++) { const t = i / 10, p = ax(t), h = hw(t); up.push([p[0] - nrm[0] * h, p[1] - nrm[1] * h]); dn.push([p[0] + nrm[0] * h, p[1] + nrm[1] * h]); }
+  const P = (q) => F.p(q[0], q[1]), loop = up.concat(dn.slice(0, -1).reverse()).map(P), green = pc(c, "green"), d = pathD(loop), lw = Math.max(1, 0.012 * k);
+  let s = `<path d="${d}" fill="#1c0f1c"/>`;
   const tw = 0.016, th = 0.035 * sp;
-  for (let i = 0; i < 3; i++) {   // teeth: hang from the upper lip, the 3 evenly between 0.25 and 0.75 of the tear
+  for (let i = 0; i < 3; i++) {   // teeth: hang from the upper edge, evenly between 0.28 and 0.72 of the wedge
     const t = 0.28 + i * 0.22, p = ax(t), h = hw(t), top0 = [p[0] - nrm[0] * h, p[1] - nrm[1] * h];
-    const tri = [[top0[0] - tw * sp, top0[1] - 0.003], [top0[0] + tw * sp, top0[1] - 0.003], [top0[0] + nrm[0] * th * 0.5, top0[1] + th]].map((q) => F.p(q[0], q[1]));
-    s += `<path d="${pathD(tri)}" fill="#efe8d4" stroke="#1c0f1c" stroke-width="${n(Math.max(0.6, 0.003 * k))}" stroke-linejoin="round"/>`;
+    const tri = [[top0[0] - tw * sp, top0[1] - 0.003], [top0[0] + tw * sp, top0[1] - 0.003], [top0[0] + nrm[0] * th * 0.4, top0[1] + th]].map(P);
+    s += `<path d="${pathD(tri)}" fill="#efe6d0" stroke="#1c0f1c" stroke-width="${n(Math.max(0.6, 0.004 * k))}" stroke-linejoin="round"/>`;
   }
-  return s + `<path d="${d}" fill="none" stroke="${green}" stroke-width="${n(Math.max(1.2, 0.012 * k))}" stroke-linejoin="round"/>`;
+  s += `<path d="${d}" fill="none" stroke="${green}" stroke-width="${n(lw)}" stroke-linejoin="round"/>`;
+  // the lip runs on along the lower edge (first 40 %, tapering with the wedge)
+  const lipW = Math.max(1.5, 0.026 * k);
+  s += line(dn.slice(0, 5).map(P), c.mouth ?? "#b8334a", lipW * 0.9, { smooth: false });
+  // 2 skin flaps 0.015 where the skin has torn: one on each edge near the outer end, curling out
+  for (const [e, sg] of [[up, -1], [dn, 1]]) { const q = e[8], fl = [[q[0] - 0.012 * sp, q[1]], [q[0] + 0.012 * sp, q[1]], [q[0] + sg * nrm[0] * 0.015 * sp + Math.cos(a) * 0.01 * sp, q[1] + sg * nrm[1] * 0.015 * sp - Math.sin(a) * 0.006 * sp]].map(P); s += `<path d="${pathD(fl)}" fill="${c.skinS ?? "#dcb49c"}" stroke="${INK}" stroke-width="${n(Math.max(0.6, 0.004 * k))}" stroke-linejoin="round"/>`; }
+  return s;
 }
 
 // greenWrist (pose.sleeveBack 0..1, both near arms; pose.sleeveArm "L" | "R" = that one only, even the far arm): the cuff slides 0.3 hh up the forearm, the sleeve end and the wrist
@@ -533,15 +546,19 @@ function greenWrist(person, G, c) {
     s += tube([C, se, [wr[0] - u[0] * 0.06 * k, wr[1] - u[1] * 0.06 * k]], [aw * 1.2, aw * 1.2, aw * 0.66], green, greenS, k);   // ends under the glove edge
     s += tube([[C[0] - u[0] * 0.07 * k, C[1] - u[1] * 0.07 * k], C], [aw * 1.22, aw * 1.22], c.top ?? "#6b4a34", c.topS ?? "#523726", k);   // the cuff, now 0.3 up
     s += line([[C[0] + nx[0] * aw * 0.6, C[1] + nx[1] * aw * 0.6], [C[0] - nx[0] * aw * 0.6, C[1] - nx[1] * aw * 0.6]], c.topS ?? "#523726", Math.max(1, 0.014 * k));
-    // glove edge: a cream band over the mitten base with 5 scallops on the hand side
-    const half = aw * 0.52, b0 = [wr[0] - u[0] * 0.03 * k, wr[1] - u[1] * 0.03 * k], pts = [];
+    // glove edge (FABLE-CHECK 15 item 4): a cream rim 0.04 thick over the mitten base whose hand-side edge makes 3 waves of 0.03, one curled flap 0.06 at the outer end
+    const half = aw * 0.52, b0 = [wr[0] - u[0] * 0.01 * k, wr[1] - u[1] * 0.01 * k], pts = [], NW = 24;
+    const edge = (g) => 0.02 * k + 0.03 * k * (0.5 - 0.5 * Math.cos(6 * Math.PI * g)), onEdge = (g) => { const f = 1 - 2 * g, e2 = 0.01 * k + edge(g); return [wr[0] + u[0] * e2 + nx[0] * f * half, wr[1] + u[1] * e2 + nx[1] * f * half]; };   // g 0..1 across the wrist
     pts.push([b0[0] + nx[0] * half, b0[1] + nx[1] * half]);
-    for (let i = 0; i <= 10; i++) { const f = 1 - (i / 10) * 2, sc2 = 0.02 * k * (0.5 + 0.5 * Math.abs(Math.sin(i * Math.PI / 2))); pts.push([wr[0] + u[0] * (0.035 * k + sc2) + nx[0] * f * half, wr[1] + u[1] * (0.035 * k + sc2) + nx[1] * f * half]); }
+    for (let i = 0; i <= NW; i++) pts.push(onEdge(i / NW));
     pts.push([b0[0] - nx[0] * half, b0[1] - nx[1] * half]);
     s += `<path d="${pathD(pts)}" fill="${pc(c, "cream")}" stroke="${INK}" stroke-width="${n(ink)}" stroke-linejoin="round"/>`;
+    { const q0 = onEdge(0.2), q1 = onEdge(0.34);
+      const tip = [(q0[0] + q1[0]) / 2 + u[0] * 0.06 * k + nx[0] * 0.025 * k, (q0[1] + q1[1]) / 2 + u[1] * 0.06 * k + nx[1] * 0.025 * k], cv = [(q0[0] + q1[0]) / 2 + u[0] * 0.05 * k - nx[0] * 0.01 * k, (q0[1] + q1[1]) / 2 + u[1] * 0.05 * k - nx[1] * 0.01 * k];
+      s += `<path d="M${n(q0[0])},${n(q0[1])} Q${n(cv[0])},${n(cv[1])} ${n(tip[0])},${n(tip[1])} Q${n(q1[0] + u[0] * 0.02 * k)},${n(q1[1] + u[1] * 0.02 * k)} ${n(q1[0])},${n(q1[1])} Z" fill="${pc(c, "cream")}" stroke="${INK}" stroke-width="${n(ink)}" stroke-linejoin="round"/>`; }
     const hp = pose.hands?.[S]?.pose ?? "open", m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, 1), tip = m.tip, W = 0.36 * P.hand * k;
     for (const sd of [-1, 1]) {
-      const bs = [tip[0] + nx[0] * sd * W * 0.2 - u[0] * 0.03 * k, tip[1] + nx[1] * sd * W * 0.2 - u[1] * 0.03 * k], tp = [bs[0] + u[0] * 0.1 * k, bs[1] + u[1] * 0.1 * k], hwn = 0.022 * k;
+      const bs = [tip[0] + nx[0] * sd * W * 0.2 - u[0] * 0.02 * k, tip[1] + nx[1] * sd * W * 0.2 - u[1] * 0.02 * k], tp = [bs[0] + u[0] * 0.1 * k, bs[1] + u[1] * 0.1 * k], hwn = 0.022 * k;
       s += `<path d="${pathD([[bs[0] + nx[0] * hwn, bs[1] + nx[1] * hwn], tp, [bs[0] - nx[0] * hwn, bs[1] - nx[1] * hwn]])}" fill="${pc(c, "nail")}" stroke="${INK}" stroke-width="${n(Math.max(0.8, 0.008 * k))}" stroke-linejoin="round"/>`;
     }
   }

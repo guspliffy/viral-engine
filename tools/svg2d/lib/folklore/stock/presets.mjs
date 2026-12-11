@@ -72,7 +72,8 @@ const DEFS = {
   // ---- Painted Skin (K2, 11 Dec 2026; DESIGN 2-3). TODO: girl-loops falls back to hair bun until woman hair `loops` (K1) is in SLOTS.woman.
   "girl-loops": () => ["woman", { head: "heart", hair: SLOTS.woman.hair.includes("loops") ? "loops" : "bun", face: "lips", garment: "blouse", palette: "teal",
     colours: { skin: "#f2d6bf", skinS: "#dcb49c", blush: "#e7a39a", mouth: "#b8334a", iris: "#3a2418", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350", blouse: "#f0bfae", blouseS: "#d9a394",
-      main: "#b9a6d2", mainS: "#8f7cad", skirtBand: "#f4ead8", bandMark: "#8f7cad", sash: "#9cc3a2", sashS: "#76a083", collar: "#f4ead8", collarS: "#d9cbb2", pin: "#eef3ea", pinBead: "#c9d9c4", shoe: "#d9cfd4" } },
+      main: "#b9a6d2", mainS: "#8f7cad", skirtBand: "#f4ead8", bandMark: "#8f7cad", sash: "#9cc3a2", sashS: "#76a083", collar: "#f4ead8", collarS: "#d9cbb2", pin: "#eef3ea", pinBead: "#c9d9c4", shoe: "#d9cfd4",
+      cuff: "#f4ead8", cuffS: "#d9cbb2", bandStyle: "cloud", blush12: "#e7a39a" } },
     ["crossCollar", "hairPin", "splitCorner"]],
   "servant-brown": () => ["elder", { head: "round", hair: "bun", face: "lines", garment: "dress", palette: "moss",
     colours: { top: "#6b4a34", topS: "#523726", apron: "#cfc4ad", apronS: "#b5aa92", hair: "#b9b4ae", hairS: "#8f8a86", ribbon: "#3a2f45", collar: "#cfc4ad", collarS: "#b5aa92", shoe: "#3a2a24" } },
