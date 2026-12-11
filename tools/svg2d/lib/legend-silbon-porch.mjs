@@ -23,7 +23,7 @@
 //     front = (roofFront) the front thatch slope above the eave edge + the frayed fringe + the ridge cap. People under the eave are covered by it where it is nearer the lens.
 //     light = see above; at = { name: { x, y, s (px per cm), k (stock k = 25.5 * s) } } screen points of the S1 marks, see AT below; cam = SW.camera(view); k(x, y, h) = stock k (25.5 * px/cm) at a plan point.
 //     clearance(x, y) = the tallest h (cm) at plan point (x, y) that still shows BELOW the eave fringe from this camera (the sight line must pass under the fringe, h 172 at y 240): at his folded mark (-40, 140)
-//             P-YARD gives 201 cm, P-GIRL 168 (camera h 108 looks flat), so a head at 240 is covered by the thatch: the director decides (stoop lower, or let the fringe cover the hat).
+//             P-YARD gives 201 cm, P-GIRL 200, P-RUN 195, so his head at 240 (K4 himHead1) and a hat on it are covered by the thatch: the director decides (stoop to <= ~195, or let the fringe cover the hat).
 //   SP.plain(view, t, o) -> svg string (sky, moon, stars, far tree line, morichal, ground to the horizon, termite mounds, cattle path): for the crack view (K9). o { seed, moon true, tufts true }.
 //   SP.PROPS (the S1 prop list with plan positions), SP.EAVE { y 240, top 190, under 172 }, SP.WALL_Y 18 (the S wall's porch face; K4's door anchors sit at y 0, 18 cm behind it).
 // AT (screen): girlSeat girlFace himFeet himHead (folded mark) riseFeet riseHead (-180,360) doorBase doorTop doorMid hammockLow hookW hookE sillW sillE moon (if on frame).
@@ -72,7 +72,7 @@ const groundY = (d) => { const th = rad(V.yaw); return CAM.project([V.C[0] + d *
 // ---------------------------------------------------------------- the sky: gradient to the horizon, haze, stars, streak clouds, the moon (Lechuza moon + flat halos)
 function sky(t) {
   const hy = horizonY(), gid = LK.uid("g");
-  let s = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(hy - 1900)}" x2="0" y2="${n(hy + 20)}"><stop offset="0" stop-color="${M.sky0}"/><stop offset=".4" stop-color="${M.sky1}"/><stop offset=".78" stop-color="${mix(M.sky1, M.sky2, 0.55)}"/><stop offset="1" stop-color="${M.sky2}"/></linearGradient></defs>`;
+  let s = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(hy - 1800)}" x2="0" y2="${n(hy + 20)}"><stop offset="0" stop-color="${M.sky0}"/><stop offset=".4" stop-color="${M.sky1}"/><stop offset=".78" stop-color="${mix(M.sky1, M.sky2, 0.55)}"/><stop offset="1" stop-color="${M.sky2}"/></linearGradient></defs>`;
   s += `<rect width="${W}" height="${H}" fill="url(#${gid})"/>`;
   const mq = SW.moonAt(CAM);
   // low haze bands over the plain, strongest under the moon
@@ -92,7 +92,7 @@ function sky(t) {
   if (mq.visible) {
     const { x: mx, y: my, R } = mq;
     const ring = (r, seed) => blob(Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, rr = r * (1 + jit(seed + i, 0.016)); return [mx + Math.cos(a) * rr, my + Math.sin(a) * rr]; }));
-    s += `<path d="${ring(R * 2.6, 11)}" fill="${M.halo}" opacity=".07"/><path d="${ring(R * 2.05, 14)}" fill="${M.halo}" opacity=".08"/><path d="${ring(R * 1.6, 12)}" fill="${M.halo}" opacity=".10"/><path d="${ring(R * 1.28, 15)}" fill="${M.moon}" opacity=".12"/>`;
+    s += `<path d="${ring(R * 2.6, 11)}" fill="${M.halo}" opacity=".10"/><path d="${ring(R * 2.05, 14)}" fill="${M.halo}" opacity=".11"/><path d="${ring(R * 1.6, 12)}" fill="${M.halo}" opacity=".13"/><path d="${ring(R * 1.28, 15)}" fill="${M.moon}" opacity=".15"/>`;
     s += `<path d="${ring(R, 13)}" fill="${M.moon}"/>`;
     const sh = mix(M.moon, M.halo, 0.55);
     s += `<path d="M${n(mx + R * 0.2)},${n(my - R * 0.97)} Q${n(mx + R * 1.32)},${n(my)} ${n(mx + R * 0.15)},${n(my + R * 0.98)} Q${n(mx + R * 0.82)},${n(my)} ${n(mx + R * 0.2)},${n(my - R * 0.97)} Z" fill="${sh}" opacity=".55"/>`;
@@ -207,7 +207,7 @@ function yardAndFloor() {
   // the moonlit yard (y 330 out): packed earth, brush marks, swept arcs, pebbles
   { const q = CAM.poly([[-2600, 332, 0], [2600, 332, 0], [2600, 1300, 0], [-2600, 1300, 0]], 160); if (q.length > 2) { const d = D(q), bb = bboxOf(q), cs = Math.min(3, pr(0, 600, 0).s);
     s += clip(d, LK.patches([bb[0], Math.max(bb[1], 0), bb[2], Math.min(bb[3], H)], [mix(M.earthLit, M.earth, 0.3), mix(M.earthLit, M.moon, 0.2), mix(M.earthLit, M.plain, 0.3)], 55, 7, 0.22) + LK.dabs([bb[0], Math.max(bb[1], 0), bb[2], Math.min(bb[3], H)], 160, 57, [mix(M.earthLit, M.earth, 0.35), mix(M.earthLit, M.moon, 0.3)], 60 * cs + 14, 5 + 6 * cs, 0.3));
-    for (let i = 0; i < 26; i++) { const cx = -900 + 1800 * hash(i + 210), cy = 420 + 520 * hash(i + 220), r = 90 + 150 * hash(i + 230), a0 = rad(200 + 80 * hash(i + 240)), pts = [];
+    for (let i = 0; i < 26; i++) { const cx = -900 + 1800 * hash(i + 210), cy = 420 + 520 * hash(i + 220), r = 40 + 55 * hash(i + 230), a0 = rad(200 + 80 * hash(i + 240)), pts = [];
       for (let k = 0; k <= 8; k++) { const a = a0 + rad(70) * k / 8, p = pr(cx + r * Math.cos(a), cy + r * 0.6 * Math.sin(a), 0); if (p.z > 10) pts.push([p.x, p.y]); }
       if (pts.length > 2) s += `<path d="M${pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}" stroke="${mix(M.earthLit, M.earth, 0.45)}" stroke-width="${n(clamp(2 * pr(cx, cy, 0).s, 1.3, 9))}" fill="none" stroke-linecap="round" opacity=".4"/>`; }
     for (let i = 0; i < 90; i++) { const p = pr(-1500 + 3000 * hash(i + 300), 360 + 700 * hash(i + 310), 0); if (p.z < 60 || !onScr(p, 20)) continue; s += `<path d="${blob(ellp(p.x, p.y, Math.max(2, 5 * p.s), Math.max(1.5, 3 * p.s), i, 7, 0.2))}" fill="${i % 2 ? mix(M.earthLit, M.earth, 0.5) : mix(M.earthLit, M.moon, 0.4)}" opacity=".7"/>`; } } }
@@ -245,7 +245,9 @@ function wallFace(x0, x1, y, hTop, plane, seed, o = {}) {
   const top = [], bot = [P(x1, 0), P(x0, 0)];
   for (let u = x0; u <= x1 + 1; u += 20) top.push(P(Math.min(u, x1), 148 + jit(seed + Math.floor(u / 20), 7)));
   const lime = poly3([...bot, ...top]); if (lime.length > 2) { const dL = D(lime), bl = bboxOf(lime), edge = CAM.poly(top, 14);
-    inner += clip(dL, `<path d="${dL}" fill="${M.lime}"/>` + LK.dabs(bl, 260, seed + 5, [mix(M.lime, LK.INK, 0.12), M.limeT, mix(M.lime, E.moonPool, 0.3)], 46 * sc, 9 * sc, 0.34)) + (edge.length > 1 ? LK.ink(D(edge, false), 2, seed + 7, 0.3, mix(M.mud, LK.INK, 0.3)) : ""); }
+    inner += clip(dL, `<path d="${dL}" fill="${M.lime}"/>` + LK.dabs(bl, 260, seed + 5, [mix(M.lime, LK.INK, 0.1), M.limeT, mix(M.lime, E.moonPool, 0.2)], 34 * sc, 6 * sc, 0.2)) + (edge.length > 1 ? LK.ink(D(edge, false), 2, seed + 7, 0.3, mix(M.mud, LK.INK, 0.3)) : ""); }
+  { const dq = poly3([P(x0, 14), P(x1, 14), P(x1, 34), P(x0, 34)]); if (dq.length > 2) inner += `<path d="${D(dq)}" fill="${mix(M.tinRim, M.lime, 0.25)}" opacity=".85"/>` + LK.dabs(bboxOf(dq), 40, seed + 31, [M.tinRim, mix(M.tinRim, M.lime, 0.4)], 30 * sc, 4 * sc, 0.4);
+    const dl = poly3([P(x0, 36), P(x1, 36), P(x1, 39), P(x0, 39)]); if (dl.length > 2) inner += `<path d="${D(dl)}" fill="${mix(M.clay, M.lime, 0.3)}" opacity=".8"/>`; }
   // mud above: plaster strokes
   inner += LK.dabs(bb, 200, seed + 13, [mix(M.mud, M.lime, 0.2), mix(M.mud, LK.INK, 0.25), M.mud], 40 * sc, 8 * sc, 0.32);
   // the mud skirt at the foot (splash)
@@ -341,7 +343,7 @@ function roofTop() {
         const dx = (k - 2.5) * 3.2 + jit(seedc + k, 1.5), v1 = vb + jit(seedc + k + 7, 0.012), a = T(x0 + (k - 2) * 0.8, va), b = T(x0 + dx * 1.4, Math.min(1.05, v1));
         const pa = CAM.project(a), pb = CAM.project(b); if (pa.z < 20 || pb.z < 20) continue;
         if ((pa.x < -60 && pb.x < -60) || (pa.x > W + 60 && pb.x > W + 60) || (pa.y < -60 && pb.y < -60) || (pa.y > H + 60 && pb.y > H + 60)) continue;
-        const tn = hash(seedc + k * 3), glint = hash(seedc + k * 5 + 2) < 0.2 * (0.3 + lit * 1.3);
+        const tn = hash(seedc + k * 3), glint = hash(seedc + k * 5 + 2) < 0.3 * (0.3 + lit * 1.3);
         const col = glint ? mix(M.thatch, E.moonPool, 0.35) : mix(M.thatchU, M.thatch, 0.25 + 0.75 * tn);
         course += strand([pa.x, pa.y], [pb.x, pb.y], Math.max(1.3, (1.7 + 1.5 * hash(seedc + k + 4)) * (pa.s + pb.s) / 2), col, 1, jit(seedc + k, 1.1));
       }
@@ -350,7 +352,8 @@ function roofTop() {
     // shadow line under the course edge + a light line above the next (moon grazing)
     const e0 = CAM.project(T(X0, vb - 0.012)), e1 = CAM.project(T(X1, vb - 0.012)); if (e0.z > 10 || e1.z > 10) g += `<path d="M${n(e0.x)},${n(e0.y)} L${n(e1.x)},${n(e1.y)}" stroke="${M.thatchUL}" stroke-width="${n(Math.max(1.5, 3.5 * e0.s))}" opacity=".35"/>`;
   }
-  g += LK.patches(bb, [mix(M.thatch, E.moonPool, 0.12), M.thatchUL, M.thatchT], 29, 9, 0.18);
+  g += LK.patches(bb, [M.thatchUL, M.thatchT], 29, 7, 0.14);
+  { const a = CAM.poly([T(X0, 0), T(X1, 0), T(X1, 0.45), T(X0, 0.45)], 14); if (a.length > 2) { const gid = LK.uid("sh"), p0 = CAM.project(T(0, 0)), p1 = CAM.project(T(0, 0.45)); g += `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${n(p0.x)}" y1="${n(p0.y)}" x2="${n(p1.x)}" y2="${n(p1.y)}"><stop offset="0" stop-color="${E.moonPool}" stop-opacity=".34"/><stop offset="1" stop-color="${E.moonPool}" stop-opacity="0"/></linearGradient></defs><path d="${D(a)}" fill="url(#${gid})" style="mix-blend-mode:screen"/>`; } }
   let s = clip(dB, g);
   // ridge cap: a rolled bundle of fronds along the top, frond tips sticking up
   const r0 = CAM.project([X0, R.ridgeY, R.ridgeTop + 6]), r1 = CAM.project([X1, R.ridgeY, R.ridgeTop + 6]);
@@ -452,9 +455,7 @@ function broom() {
 function lightLayer(dg) {
   if (!(dg > 0)) return { light: "", glow: "" };
   const axis = [[0, 20], [-120, 232]], hw0 = 46, hw1 = 100; let light = "";
-  const nx = 0.89, ny = 0.46, wedge = (k) => [[-hw0 * k * nx - 0 + 0, 0], [0, 0]];   // (kept for readability: the polygons are built below)
-  for (const [k, a] of [[1, 0.13], [0.72, 0.11], [0.44, 0.09]]) {
-    const A = [-120 + (axis[0][0] + 120) * 0, 0];
+  for (const [k, a] of [[1, 0.16], [0.72, 0.13], [0.44, 0.1]]) {
     const p0 = [axis[0][0] - hw0 * k, axis[0][1]], p1 = [axis[0][0] + hw0 * k, axis[0][1]], p2 = [axis[1][0] + hw1 * k, axis[1][1]], p3 = [axis[1][0] - hw1 * k, axis[1][1]];
     const q = poly3([[...p0, 0], [...p1, 0], [...p2, 0], [...p3, 0]]); if (q.length < 3) continue;
     const s0 = pr(axis[0][0], axis[0][1], 0), s1 = pr(axis[1][0], axis[1][1], 0), gid = LK.uid("wg");

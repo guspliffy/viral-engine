@@ -2,7 +2,7 @@
 // a 12-hh figure (306 cm) at his folded mark (-40,140) [head at the K4 anchor, 240] and at the rise mark (-180,360), a 5-hh child seated in the hammock spot (-8,225), the hammock as a grey curve
 // between the hooks (no stock hammock yet). Luminance (mean of grey, %) per tile is logged against DESIGN-SETS 2 (PORCH 28-38 %).
 // ============================== USAGE ==============================
-//   node tools/svg2d/lib/legend-silbon-porch-proof.mjs [--out <sheet.jpg>] [--tile 360] [--full <dir>] [--only P-YARD] [--th .8]
+//   node tools/svg2d/lib/legend-silbon-porch-proof.mjs [--out <sheet.jpg>] [--tile 360] [--full <dir>] [--only P-YARD] [--th .8 | 0,.8,.9]
 //        sheet = 4 columns (views) x 2 rows (threat 0 / .9), long edge <= 1600, default out /mnt/project-files/videos/folklore-legend/silbon/sheets/set-porch.jpg (network mount: re-read it ~10 s after);
 //        --full <dir> also writes each tile as a 1080 x 1920 PNG there (<view>-th<th>.png); --only / --th render just that one tile (a quick look).
 //   as a board: W H FPS DUR TIMELINE draw(t) (1 s per tile, full size).    P.frame(view, th, opts) -> the inner SVG of one frame.
@@ -51,7 +51,7 @@ import { execFileSync } from "node:child_process";
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), arg = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
   const out = arg("--out", "/mnt/project-files/videos/folklore-legend/silbon/sheets/set-porch.jpg"), tile = +arg("--tile", 360), full = arg("--full", null), only = arg("--only", null), oth = arg("--th", null);
-  const tmp = process.env.TMPDIR || "/tmp", list = TILES.filter((tl) => (!only || tl.v === only) && (oth == null || tl.th === +oth));
+  const tmp = process.env.TMPDIR || "/tmp", ths = oth == null ? THS : String(oth).split(",").map(Number), list = ths.flatMap((th) => VIEW_LIST.filter((v) => !only || v === only).map((v) => ({ v, th })));
   const { chromium } = createRequire(import.meta.url)("playwright");
   const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: W, height: H } });
   mkdirSync(full || tmp, { recursive: true }); const pngs = [];
@@ -62,7 +62,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(`${tl.v.padEnd(7)} th ${String(tl.th).padEnd(3)} luminance ${(+lum).toFixed(1)} %  near-black ${(+dark).toFixed(1)} %  (svg ${(svg.length / 1024).toFixed(0)} KB, ${Date.now() - t0} ms)   [DESIGN-SETS 2: PORCH 28-38 %]`);
   }
   await br.close();
-  if (!only && oth == null) {
+  if (!only && ths.length === 2) {
     const th = Math.round(tile * 1920 / 1080), args = [];
     for (const [tl, p] of pngs) args.push("(", p, "-resize", `${tile}x${th}`, ")");
     mkdirSync(dirname(out), { recursive: true });
