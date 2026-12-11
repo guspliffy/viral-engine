@@ -92,10 +92,10 @@ function shot10(t, x) {
   const u = t - x.t0, R = mk("F-BEDDOOR", t, 10, clamp(u / 3.45), { push: [850, 900] });
   const gUp = t >= 31.45, mUp = t >= 32.25;
   const mom = sleeper(R, mother, [325, 362, 46], [455, 368, 38], { t: u, st: { quiltUp: 0.2, expr: mUp ? { state: "lookUp", up: 1, blink: 0 } : { state: "calm", look: -0.6, blink: 0 }, turn: mUp ? 10 : 0, turnAt: 1.7, turnDur: 0.25 } });
-  const gl = sleeper(R, girl, [350, 338, 46], [455, 368, 38], { t: u, st: { quiltUp: 0.2 + 0.6 * ease((t - 32.25) / 0.5), expr: gUp ? { state: "lookUp", up: 1, blink: 0 } : { state: "calm", look: 0, blink: 0 }, turn: gUp ? 10 : 0, turnAt: 0.9, turnDur: 0.25 } });
+  const gl = sleeper(R, girl, [362, 345, 60], [455, 368, 38], { t: u, st: { quiltUp: 0.2 + 0.6 * ease((t - 32.25) / 0.5), expr: gUp ? { state: "lookUp", up: 1, blink: 0 } : { state: "calm", look: 0, blink: 0 }, turn: gUp ? 10 : 0, turnAt: 0.9, turnDur: 0.25 } });
   const bq = pxAt(R, [400, 356, 42]);
   const bl = blanket("lap", 0, { at: [bq.x, bq.y], k: HH * bq.s, t, id: "bl10" }).svg;   // sets.blanket onQuilt: the rolled blanket on the quilt top under Mother's near hand
-  x.face(pxAt(R, [325, 362, 46]).x, pxAt(R, [325, 362, 46]).y, 40); x.face(pxAt(R, [350, 338, 46]).x, pxAt(R, [350, 338, 46]).y, 40);
+  x.face(pxAt(R, [325, 362, 46]).x, pxAt(R, [325, 362, 46]).y, 40); x.face(pxAt(R, [362, 345, 60]).x, pxAt(R, [362, 345, 60]).y, 40);
   return frame(R, { inBed: mom + gl, onFloor: bl });
 }
 
@@ -104,7 +104,7 @@ function shot15(t, x) {
   const u = t - x.t0, R = mk("F-HEARTHTWO", t, 15, clamp(u / 3.25), { push: [900, 940] });
   const ms = sitting(R, rb.hold[0] + 0.5 + u, { state: "calm", look: 0, blink: 0.4 }, 15);
   // hum: mouth shut, jaw pulse 2 % on the lullaby phrases (score cue): a 2 % scale of the lower face is the stock mouth at talk 0.02
-  const GA = actor(girl, { dir: -1 }), ft = pxAt(R, [300, 270, 0]), k = ft.k, s = GA.rest(0), at = { x: ft.x, y: ft.y, k, yaw: s.Y, on: "floorG" };
+  const GA = actor(girl, { dir: -1 }), ft = pxAt(R, [300, 270, 0]), k = ft.k, s = GA.rest(0), at = { x: ft.x, y: ft.y, k, yaw: -145, on: "floorG" };   // back 3/4 to us, facing Mother (final right)
   surf("floorG", ft.x, ft.y);
   const turn = ease((t - 45.30) / (10 / 30)), blink = t >= 44.6 && t < 44.6 + 4 / 30 ? 1 : 0;
   const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 30 * turn }, expr: { state: "calm", look: 0.3 * turn, blink } };
