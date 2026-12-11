@@ -48,22 +48,22 @@ const flatShadow = (svg) => {
 const WHISK_HY = -70, WHISK_H = 157.5;                                           // the whisk shadow's grip on the paper plane (PB: hook y -92 + 22, handle h 175 - 17.5); hair root = grip - 11 cm
 const DEMON_K = 0.85, STOP_T = 37.03, GRIND_T = 38.20, RISE_T = 37.79, RIP_T = 39.55;
 let DWALK = null, DWALK_STOP = 0;
+const DW_TC0 = 2.2, DW_RATE = 1.25;                                              // F-fix (Sol 8): a normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2), played 1.25x from clip t 2.2 at the cut 36.30: she slides in from outside the paper's left edge and plants under the whisk at ~37.6
 function demonWalk() {
   if (!DWALK) {
-    DWALK = walkTo(AD, { ...AD.rest(0), x: -4.0 }, 0.3, { dur: 22 / 30 });
+    DWALK = walkTo(AD, { ...AD.rest(0), x: -4.0 }, 0.3, {});
     for (let tc = 0; tc < DWALK.dur; tc += 1 / 60) { const s = play(tc, DWALK); if (Math.abs(s.x + 4) < 1e-3 && s.pose.root[2] > 4.29) { DWALK_STOP = tc; break; } }
   }
   return DWALK;
 }
-// the demon walks in at the clip's own pace (T clamps at half: she is fast), planted from clip t DWALK_STOP = 37.03 on: the clip starts at 37.03 - DWALK_STOP
-const demonState = (t) => { const W = demonWalk(); return play(clamp(t - (STOP_T - DWALK_STOP), 0, DWALK_STOP), W); };
+const demonState = (t) => { const W = demonWalk(); return play(clamp(DW_TC0 + DW_RATE * (t - 36.30), 0, DWALK_STOP), W); };
 const demonSt = (t) => {
   if (t < RISE_T) return { hunch: 0.6, face: "calm", blink: 0, t, lag: [0, 0] };
   const r = PS.rise(her, t - RISE_T, { dur: 10 / 30, from: 0.6, to: 0, yaw: 90 });
   return { ...r.st, hunch: r.st.hunch, face: t >= GRIND_T ? "grind" : "calm", blink: 0, t };
 };
 function demonShadow(t, ctx, over = {}) {
-  const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = DEMON_K * HH * ctx.k;   // 0.85 x the girl's scale: at 1.0 the 7.0 hh demon is 749 px on a 692 px paper and her head (the grind) is cut off at the top
+  const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = DEMON_K * HH * ctx.k * lerp(0.78, 1.0, ease((t - 36.30) / 1.50));   // 0.85 x the girl's scale: at 1.0 the 7.0 hh demon is 749 px on a 692 px paper and her head (the grind) is cut off at the top
   const s = demonState(t), grip = ctx.proj(WHISK_HY, WHISK_H), root = ctx.proj(WHISK_HY, WHISK_H - 11);
   let pose = s.pose, st = demonSt(t);
   if (over.hands) { const r = over.hands({ s, x0, footY, k, grip, root }); pose = r.pose; }
@@ -216,3 +216,4 @@ function girlSweep(t, k, q) {
 }
 
 export const shots = [{ shot: 16, draw: draw16 }, { shot: 17, draw: draw17 }, { shot: 18, draw: draw18 }, { shot: 19, draw: draw19 }];
+
