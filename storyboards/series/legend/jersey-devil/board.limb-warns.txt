@@ -30,3 +30,5 @@ intended S27 HAND_IN_FACE *  the shoe held up between them overlaps heads on scr
 intended S28 HEAD_POP devil  curlInLap head drop onto her lap, lib move timing
 intended S20 ARM_POP girl*  first frames of shot 20 at 54.90, the cut from 19, she starts from the new framing
 intended S20 HAND_POP girl*  first frames of shot 20 at 54.90, the cut from 19, she starts from the new framing
+intended S10 CUT_TILT mother  framing cut seated to lying head, a new camera on the same moment
+intended S15 CUT_TILT mother  framing cut seated to lying head, a new camera on the same moment
