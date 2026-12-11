@@ -357,7 +357,7 @@ const hatMode = (person, G) => { const m = G.pose?.hat ?? person.hat ?? "on"; re
 function strawOn(person, G, c) {
   const { k } = G, F = headOf(person, G), hw = person.def.heads[person.id.head].w / 2, R = 1.35 * hw, dw = 0.78 * hw, H = 0.38, ryo = 0.11, ryb = 0.04, c0 = -0.51;   // front edge c0 + ryo = -0.40 = 0.10 above the brows (-0.29)
   const col = stw(c, "straw"), colS = stw(c, "strawS"), lw = Math.max(1, 0.02 * k), edge = [], dome = [], band = [];
-  for (let i = 0; i < 40; i++) { const a = (i / 40) * 2 * Math.PI, x = R * Math.cos(a); edge.push([x, c0 + ryo * Math.sin(a) + 0.035 * (x / R) ** 2]); }
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * 2 * Math.PI, x = R * Math.cos(a); edge.push([x, c0 + ryo * Math.sin(a) + 0.08 * (x / R) ** 2]); }
   for (let i = 0; i <= 18; i++) { const a = (i / 18) * Math.PI; dome.push([dw * Math.cos(a), c0 - H * Math.pow(Math.sin(a), 0.75)]); }
   for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; dome.push([dw * Math.cos(b), c0 + ryb * Math.sin(b)]); }
   for (let i = 0; i <= 12; i++) { const b = Math.PI - (i / 12) * Math.PI; band.push([dw * Math.cos(b), c0 + ryb * Math.sin(b) - 0.1]); }
@@ -370,7 +370,7 @@ function strawOn(person, G, c) {
   }
   s += shape(smoothD(es, true, 0.4), es, col, null, k, { band: 0 });
   if (k >= 40) for (const m of [0.72, 0.88]) {   // 2 weave rings on the brim (the front half)
-    const ring = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI, x = R * m * Math.cos(a); ring.push([x, c0 + ryo * m * Math.sin(a) + 0.035 * (x / R) ** 2]); }
+    const ring = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI, x = R * m * Math.cos(a); ring.push([x, c0 + ryo * m * Math.sin(a) + 0.08 * (x / R) ** 2]); }
     s += line(toScreen(F, ring), colS, Math.max(1, 0.012 * k), { smooth: true });
   }
   s += shape(smoothD(ds, true, 0.3), ds, col, null, k, { band: 0 });

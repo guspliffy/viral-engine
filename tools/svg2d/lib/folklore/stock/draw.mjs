@@ -201,7 +201,7 @@ export function faceSvg(F, sp, col, e) {
   const mw = 0.08 * (1 - 0.35 * as), mc = F.p(fx(0) + s * 0.03, my);
   if (e.scream) svg += ellipse(mc, 0.075 * k * (1 - 0.45 * as), 0.105 * k, "#5a1f30") + ellipse([mc[0], mc[1] + 0.055 * k], 0.04 * k * (1 - 0.45 * as), 0.026 * k, "#b8505e");
   else if (e.fear) svg += ellipse(mc, 0.04 * k, 0.035 * k, "#5a1f30");
-  else if (e.whistle) { const r = (0.07 + 0.03 * clamp(e.talk)) * (1 - 0.45 * as); svg += ellipse(mc, r * k, r * 1.1 * k, col.mouth ?? "#6a2a38", { stroke: INK, sw: Math.max(1.2, 0.02 * k) }) + ellipse(mc, 0.5 * r * k, 0.55 * r * k, "#5a1f30"); }   // lip ring + dark hole
+  else if (e.whistle) { const r = (0.07 + 0.03 * clamp(e.talk)) * (1 - 0.45 * as); svg += ellipse(mc, r * k, r * 1.1 * k, "#b0505a", { stroke: INK, sw: Math.max(1.2, 0.02 * k) }) + ellipse(mc, 0.5 * r * k, 0.55 * r * k, "#5a1f30"); }   // lip ring + dark hole
   else if (e.tearful && e.talk <= 0.05) { const w2 = 0.05 * (1 - 0.35 * as) * k; svg += quad([mc[0] - w2, mc[1] + 0.012 * k], [mc[0], mc[1] - 0.03 * k], [mc[0] + w2, mc[1] + 0.012 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k)); }   // small down mouth
   else if (e.talk > 0.05) { const op = (0.05 + 0.09 * clamp(e.talk)) * k, a = [mc[0] - mw * k, mc[1]], b = [mc[0] + mw * k, mc[1]]; svg += `<path d="M${n(a[0])},${n(a[1])} Q${n(mc[0])},${n(mc[1] - 0.01 * k)} ${n(b[0])},${n(b[1])} Q${n(mc[0])},${n(mc[1] + 2 * op)} ${n(a[0])},${n(a[1])} Z" fill="#5a1f30"/>`; }
   else svg += quad([mc[0] - mw * k, mc[1] - 0.005 * k], [mc[0], mc[1] + 0.025 * k], [mc[0] + mw * k, mc[1] - 0.01 * k], col.mouth ?? "#6a2a38", Math.max(1.5, (sp.mouthW ?? 0.022) * k));

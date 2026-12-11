@@ -421,9 +421,9 @@ function outfit(ctx) {
     if (cY > 0.2 && k >= 50) {   // neckline + 7 ochre dots on it (a quadratic through the neck sides and the front point, the dots 0.05 under the line)
       const a = B.at(-0.02, sY * 0.12 - 0.11 * cY), m = front(0.14, 0.2), b = B.at(-0.02, sY * 0.12 + 0.11 * cY), ct = [2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2];
       top += line([a, m, b], c.topS, iw * 1.3, { smooth: true });
-      for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7, q = [(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * ct[0] + u * u * b[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * ct[1] + u * u * b[1] + 0.05 * k]; top += ellipse(q, Math.max(1.1, 0.02 * k), Math.max(1.1, 0.02 * k), c.dots); }
+      for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7, q = [(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * ct[0] + u * u * b[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * ct[1] + u * u * b[1] + 0.05 * k]; top += ellipse(q, Math.max(1.2, 0.024 * k), Math.max(1.2, 0.024 * k), c.dots); }
     }
-    return { legs: "skin", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", to: 0.02 }, top, skirt, capsFar: "", capsMid: "", over };
+    return { legs: "skin", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", to: 0.02, soft: true }, top, skirt, capsFar: "", capsMid: "", over };
   }
   if (g === "school") {   // navy school dress (K2 fix): the nightshirt rules above the hip, then an A-line skirt, hem 1.35 x hip width, 5 pleat lines, no neck trim
     const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
