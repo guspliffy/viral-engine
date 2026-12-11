@@ -567,7 +567,7 @@ export function falseGirl(person, o = {}) {
       const inner = [cx - dir * a, cy], outer0 = [cx + dir * a, cy - 0.03 * k], outer = [cx + dir * a, cy - 0.008 * k], bot = cy + 0.9 * Hh;
       const lid = (yL) => 2 * (yL - lw / 2) - (inner[1] + outer0[1]) / 2, yB0 = cy + 0.45 * Hh - 0.0075 * k, V0 = Math.max(0.3 * Hh, Hh - lw / 2), ry0 = clamp(0.60 * V0, 0.19 * Wr, 0.30 * Wr), Vc = Math.min(V0, 1.70 * ry0), tq = lid(yB0 - Vc);
       const d0 = `M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer0)} Q${n(cx)},${n(bot)} ${pp(inner)} Z`, d1 = `M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer)} Q${n(cx)},${n(bot)} ${pp(inner)} Z`;
-      s += `<path d="${d0}" fill="${skin}" stroke="${skin}" stroke-width="${n(2.6 * lw)}" stroke-linejoin="round"/><path d="M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer0)} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${skin}" stroke-width="${n(2.2 * lw)}" stroke-linecap="round"/>` +
+      s += `<path d="${d0}" fill="${skin}" stroke="${skin}" stroke-width="${n(1.35 * lw)}" stroke-linejoin="round"/><path d="M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer0)} l${n(dir * 0.03 * k)},${n(-0.02 * k)}" fill="none" stroke="${skin}" stroke-width="${n(1.35 * lw)}" stroke-linecap="round"/>` +
         `<path d="${d1}" fill="${COL.black}"/><circle cx="${n(cx + 0.03 * k)}" cy="${n((tq + 2 * cy) / 3 + 0.01 * k)}" r="${n(Math.max(0.9, 0.012 * k))}" fill="${COL.glint}"/>` +
         `<path d="M${pp(inner)} Q${n(cx)},${n(tq)} ${pp(outer)}" fill="none" stroke="${INK_STOCK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
     }
