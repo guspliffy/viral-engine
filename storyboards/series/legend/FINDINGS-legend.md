@@ -76,3 +76,14 @@
 - Stock mouth at talk 0 is still a smile (draw.mjs ~l.194): sadFace() regex on strokes #6a2a38 (mouth), #6b4a2e (brows). shawlStairs reads right from above (C 300,175,190, pitch 25).
 - RA.arm 'nail' returns a.nails = three screen tips (index [2]). Fire pool r 130/core 40/k 1.4 works as candle gold.
 - Near-camera set lines become 40-550 px round bars in r.back/inside/leaf: slice-p1b `noBars` regex drops paths with stroke-width > 60. One clipPath can hold several paths (arm clip as two box faces via c.poly(...,2)). Beware `a +  + b` (unary plus -> "NaN" in svg). 30a hand height doesn't follow PALM z literally (62 raised, 50 chin, 32 hip).
+
+## El Silbón (11 Dec 2026)
+LEARNED:
+- Shared object geometry (hammock, bone slots, plate/sack) must be ONE lib helper before the slice wave: every slice built its own hammock and the sitters floated.
+- Stock hammock() over-sags when the seat is near one end of a long span: sit at mid-span. Hooks at head height pull the cloth into a V near the hook.
+- walkTo needs >= 3.9 s per clip; overlay hands for short beats.
+- Pops sit at slice move switches: every creature move takes fromPose/blend.
+- Arc-length pacing meets the pop caps, easing alone does not.
+- A pre-draw must silence all 5 check logs or armcheck shows ghosts.
+- Kneelers and stock actors need logSurface("floor").
+- RC can't push to the public repo without Jonny's OK: send files to the Library and copy.

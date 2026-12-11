@@ -16,14 +16,16 @@ const prop = { H: 5.0, head: 4.5, neck: 3.92, shoulder: 3.78, hip: 2.35, knee: 1
   hand: 0.56, foot: 0.68, armW: 0.26, legW: 0.32, neckW: 0.24, hunch: 0 };
 const heads = { round: { w: 0.88, chin: 1.06, jaw: 0.45 }, long: { w: 0.82, chin: 1.12, jaw: 0.45 }, wide: { w: 0.88, chin: 0.98, jaw: 0.55 } };
 const slots = { head: ["round", "long", "wide"], hair: ["spiky", "bowl", "braids", "bob", "plait"], face: ["freckles", "toothgap", "plaster"],
-  garment: ["jacket", "tunic", "nightshirt", "school", "nightshawl"], palette: ["red", "mustard", "teal", "cream"] };
+  garment: ["jacket", "tunic", "nightshirt", "school", "nightshawl", "blusa"], palette: ["red", "mustard", "teal", "cream", "llano"] };
 const colours = { skin: "#f3cdb0", skinS: "#e2b89c", hair: "#1d1829", sheen: "#463e66", bot: "#ece0c4", botS: "#d9cba9", shoe: "#f2eff6",
   sole: "#bdb6cc", accent: "#c9a24a", mouth: "#6a2a38" };
 // cream = the girl of Hand of Glory (DESIGN 3.1): cream nightshirt + knitted shawl, bare feet in skin, plait hair, hazel iris. The stock brow
 // is switched off (brow: "none") and drawn by girlFace() from browC in every state, so her brow states never need a cover-up.
 const palettes = { red: { top: "#e8476a", topS: "#bd2f50" }, mustard: { top: "#d9a441", topS: "#b5822e" }, teal: { top: "#2f8f8a", topS: "#216b6c" },
   cream: { top: "#efe6d2", topS: "#cfc3ad", shawl: "#b5532e", shawlS: "#8a3a20", hair: "#6a3a26", hairS: "#4a2618", sheen: "#a8683e", tie: "#f2a93b",
-    shoe: "#f3cdb0", shoeS: "#e2b89c", sole: "#e2b89c", brow: "none", browC: "#4a2618", tear: "#dfeaf5" } };
+    shoe: "#f3cdb0", shoeS: "#e2b89c", sole: "#e2b89c", brow: "none", browC: "#4a2618", tear: "#dfeaf5" },
+  // llano = the girl of El Silbon (11 Dec 2026, DESIGN 2): garment blusa = white blouse (top) + faded teal skirt, 7 ochre neck dots; shoe keys = warm tan skin (bare feet)
+  llano: { top: "#f1ebdc", topS: "#cfc6b0", skirt: "#6fa39b", skirtS: "#4f807a", dots: "#c98a2b", shoe: "#c98f62", shoeS: "#a9734c", sole: "#a9734c" } };
 
 const faceSpec = (id) => ({ eye: [0.24, 0.2], blush: true, calmLids: false, browW: 0.04, mouthW: 0.022, earFrom: Math.sin(20 * D2R), ...(id?.palette === "cream" ? { iris: "#6a4a2a" } : {}) });
 
@@ -408,6 +410,20 @@ function outfit(ctx) {
       if (Math.abs(sY) < 0.95) { const tx = -0.6 * w0 * sgn(cY || 1), t0 = B.at(s1 - 0.02, tx); top += poly([t0, B.at(s1 - 0.02, tx + 0.09), B.at(s1 + 0.3, tx + 0.07), B.at(s1 + 0.27, tx - 0.02)], c.accent, null, k, { tension: 0.2, w: Math.max(1.5, 0.025 * k) }); }
     }
     return { legs: "trousers", boots: 0, ticks: true, sleeve, top, skirt, capsFar: "", capsMid: "", over };
+  }
+  if (g === "blusa") {   // El Silbon girl (11 Dec 2026, DESIGN 2): loose blouse to the hip, round neck with 7 ochre dots, elbow sleeves; plain skirt to mid shin, hem band 0.08; bare feet
+    const sp = skirtPts(R, k, B, P, { from: 0.9, wTop: 0.42, wHip: 0.52, hemW: 0.5, hemU: 0.5, cloth: ctx.pose.cloth });
+    skirt += poly(sp, c.skirt, c.skirtS, k, { tension: 0.25, band: 0.3 });
+    const row = (e) => [[lerp(sp[3][0], sp[2][0], Math.min(1, e * k / Math.max(1, sp[3][1] - sp[2][1]))), sp[3][1] - e * k], ...[4, 5, 6].map((i) => [sp[i][0], sp[i][1] - e * k]), [lerp(sp[7][0], sp[8][0], Math.min(1, e * k / Math.max(1, sp[7][1] - sp[8][1]))), sp[7][1] - e * k]];
+    skirt += `<path d="${smoothD([...row(0.01), ...row(0.09).slice().reverse()], true, 0.2)}" fill="${c.skirtS}"/>`;
+    const rows = [[-0.06, 0.16, 0.14], [0.06, 0.4, 0.26], [0.16, 0.5, 0.3], [0.5, 0.5, 0.3], [1.0, 0.5, 0.31], [L + 0.1, 0.54, 0.33]];
+    top += poly(B.rows(rows, 0.03), c.top, c.topS, k, { tension: 0.22, band: 0.3 });
+    if (cY > 0.2 && k >= 50) {   // neckline + 7 ochre dots on it (a quadratic through the neck sides and the front point, the dots 0.05 under the line)
+      const a = B.at(-0.02, sY * 0.12 - 0.11 * cY), m = front(0.14, 0.2), b = B.at(-0.02, sY * 0.12 + 0.11 * cY), ct = [2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2];
+      top += line([a, m, b], c.topS, iw * 1.3, { smooth: true });
+      for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7, q = [(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * ct[0] + u * u * b[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * ct[1] + u * u * b[1] + 0.05 * k]; top += ellipse(q, Math.max(1.2, 0.024 * k), Math.max(1.2, 0.024 * k), c.dots); }
+    }
+    return { legs: "skin", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", to: 0.02, soft: true }, top, skirt, capsFar: "", capsMid: "", over };
   }
   if (g === "school") {   // navy school dress (K2 fix): the nightshirt rules above the hip, then an A-line skirt, hem 1.35 x hip width, 5 pleat lines, no neck trim
     const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: ctx.pose.cloth });
