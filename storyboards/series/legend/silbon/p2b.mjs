@@ -1,8 +1,6 @@
 // El Silbon, board slice p2b = shots 16-20 (SHOT-SPEC-P2.md lines 82-141, 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
 // Room frame order: R.back -> bone row + sack + people + his gap D.back -> wall top (over his chest) -> R.mid -> candle -> his gap D.front -> wall fringe -> R.front -> R.light -> grade, vignette, grain.
 // Every position is a plan point through the view (SW.reach / SW.camera); stock k = 25.5 * s at the person's feet point. Times come from x (T, TIM.bones), never typed twice.
-// BONE TIMING: S.layBone is 20 f; its upper end lies flat at f 20 (header: "the clack at f 20"), so a bone starts at clack - LEAD with LEAD = 20 f (the spec text says 0.50 s = f 15,
-// where the bone still stands on its lower end at the clack; the CHECK / FABLE 7 want it flat ON the clack). LEAD is the one constant to change.
 import * as LK from "../../../../tools/svg2d/lib/legend-silbon-look.mjs";
 import * as SW from "../../../../tools/svg2d/lib/legend-silbon-world.mjs";
 import * as RM from "../../../../tools/svg2d/lib/legend-silbon-room.mjs";
@@ -12,7 +10,7 @@ import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
-import { hammock, hammockSit, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
+import * as HM from "../../../../tools/svg2d/lib/legend-silbon-hammock.mjs";
 import { faceBoxes, bodyLight } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -21,8 +19,6 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const rad = (d) => d * Math.PI / 180;
 const f2 = (v) => Math.round(v * 100) / 100;
 
-const LEAD = 20 / 30;                // seconds from the start of layBone to the clack (bone flat)
-const LAY_DUR = 20 / 30;
 const HH = SW.HH;
 const girl = preset("girl-llano", { owner: "girl", hat: "back" });
 const gran = preset("abuela-shawl", { owner: "gran" });
@@ -79,15 +75,10 @@ function layOpts(C, i, o = {}) {
 // release point of bone i (where the hand is when the bone has landed), in this view
 const releaseOf = (C, i, from) => S.layBone(1, i, layOpts(C, i, { from })).release;
 
-// the hand over a list of bones [{ i, clack }]: layBone from clack - LEAD, the hand rests (gapRest at the last tip) between; `rest0` = tip before the first start; opts.lipFirst: the first bone starts at the lip
+// the hand over a list of bones [{ i, clack }]: S.layBones (Wave A: every bone flat ON its clack, the hand already on its way back between, open over the row after); `rest0` = tip before the first start
 function handFor(C, t, bones, rest0, o = {}) {
-  let act = -1; for (let j = 0; j < bones.length; j++) if (t >= bones[j].clack - LEAD) act = j;
-  const gr = (tip, fingers = "hang") => S.gapRest(t, { at: C.at, dir: 1, hand: tip, fingers, st: o.st });
-  if (act < 0) return gr(rest0, o.fingers0 ?? "hang");
-  const b = bones[act], u = t - (b.clack - LEAD);
-  const prevTip = act === 0 ? (o.prev0 ?? null) : releaseOf(C, bones[act - 1].i, act - 1 === 0 ? (o.from0 ?? C.lip) : C.lip);
-  if (u < LAY_DUR + 1e-9) return S.layBone(u, b.i, layOpts(C, b.i, { prev: prevTip, st: o.st }));
-  return gr(releaseOf(C, b.i, prevTip ? C.lip : (o.from0 ?? C.lip)));
+  const from = o.from0 ?? C.lip;
+  return S.layBones(t, bones.map((b) => ({ i: b.i, clack: b.clack, ...layOpts(C, b.i, { from }) })), { at: C.at, dir: 1, bone: boneP, rest: rest0, lead0: o.lead0, st: o.st });
 }
 const lastBoneDone = (bones, t) => { let k = 0; for (const b of bones) if (t >= b.clack - 1e-9) k = b.i; return k; };
 
@@ -95,20 +86,17 @@ const lastBoneDone = (bones, t) => { let k = 0; for (const b of bones) if (t >= 
 function placeHead(person, pose, k, yaw, target) {   // x, y so that the head centre of the drawn figure lands on target (calibration draw, logs off)
   return quiet(() => { globalThis.__HEADLOG = []; drawLayered(person, pose, { x: 0, y: 0, k, yaw, on: "floor" }); const f = faceBoxes().at(-1); return { dx: target.x - (f?.x ?? 0), dy: target.y - (f?.y ?? 0) }; });
 }
-function hammockOf(C, which, seatPlan, o = {}) {
-  const Hm = SW.PLAN.HAMMOCKS[which], a = C.q(Hm.hookW), b = C.q(Hm.hookE), fl = C.q([seatPlan[0], seatPlan[1], 0]), k = HH * fl.s;
-  return { H: hammock([a.x, a.y], [b.x, b.y], 1, { k, floor: fl.y, seat: o.seat, seatX: fl.x, sway: o.sway ?? 0, colour: which === "girl" ? LK.M.hamGirl : LK.M.hamGran, legs: o.legs ?? 0 }), k, fl };
-}
-const GIRL_SEAT = [60, -360, 0], GRAN_SEAT = [-80, -390, 0];   // pelvis plan points of the two sitters (inner ends of the hammocks, inside the H-HAMS frame)
+// R1 (FIX-PASS): both sitters and the empty girl hammock come from HM.roomHammock at the working x of the view (H-HAMS gran -117.5 / girl 132.5; H-WIDE gran -152.5)
+const SIT_XS = { "H-HAMS": { gran: -117.5, girl: 132.5 }, "H-WIDE": { gran: -152.5, girl: 192.5 }, "H-GRAN": { gran: -107.5, girl: 132.5 } };
 function sitters(C, t, o = {}) {
-  if (C.cam.depth(GRAN_SEAT) < 150 || C.cam.depth(GIRL_KNEEL) < 150) return { gran: "", girl: "", g: null, n: null };   // cull: a person behind / beside the camera (z < 40 cm by the rule; 150 cm here: closer than that she is a giant at the frame edge during the H-TABLE pull-back)
-  const sw = hammockSwing(t); let g, n;
-  try { g = hammockOf(C, "girl", GIRL_SEAT, { seat: 1.9, sway: sw, legs: -1 }); n = hammockOf(C, "gran", GRAN_SEAT, { seat: 1.5, sway: sw, legs: 1 }); }
-  catch (e) { return { gran: "", girl: "", g: null, n: null }; }   // a hook behind the camera in the H-TABLE -> H-WIDE pull: the hammock cannot be solved, nobody is in frame there
-  let gs = hammockSit(gSit, g.H, t, { dangle: true }), ns = hammockSit(nSit, n.H, t, { dangle: false });
-  gs = { ...gs, pose: { ...gs.pose, expr: o.girlExpr ?? { state: "calm", look: -0.2 }, ...(o.girlHead ? { head: { ...gs.pose.head, ...o.girlHead } } : {}) } };
-  ns = { ...ns, pose: { ...ns.pose, expr: o.granExpr ?? { state: "calm", look: 0.3 } } };
-  return { gran: drawHammock(gran, n.H, ns), girl: drawHammock(girl, g.H, gs), g, n };
+  const GRAN_SEAT = [-80, -390, 0], xs = o.xs ?? SIT_XS[C.view.name] ?? SIT_XS["H-HAMS"];
+  const out = { gran: "", girl: "" };
+  if (C.cam.depth(GRAN_SEAT) < 150) return out;   // cull: closer than 150 cm she is a giant at the frame edge during the H-TABLE pull-back
+  try {
+    out.gran = HM.roomHammock(C.view, "gran", t, { pose: "sit", x: xs.gran, expr: o.granExpr ?? { state: "calm", look: 0.3 } }).svg;
+    out.girl = HM.roomHammock(C.view, "girl", t, o.girlEmpty ? { pose: "empty", x: xs.girl } : { pose: "sit", x: xs.girl, expr: o.girlExpr ?? { state: "calm", look: -0.2 } }).svg;
+  } catch (e) { return { gran: "", girl: "" }; }   // a hook behind the camera in the H-TABLE -> H-WIDE pull: nobody is in frame there
+  return out;
 }
 // the kneeling girl (shots 18-20), a still down frame at plan GIRL_KNEEL
 function kneeler(C, t, expr, head, o = {}) {
@@ -128,8 +116,9 @@ function roomFrame(n, t, x, view, C, parts, o = {}) {
   const cp = R.at.tablePlate, candle = PR.prop("candle", cp.x, cp.y, cp.s, PR.candleFromLight(L), t);
     const SK = (process.env.P2B_SKIP ?? "").split(","); const pick = (k, v) => (SK.includes(k) ? "" : v);
   parts = { ...parts, people: pick("people", parts.people), D: SK.includes("D") ? null : parts.D, row: pick("row", parts.row) };
-  const D = parts.D, row = parts.row ?? "";
-  const svg = pick("back", R.back) + row + (parts.sack ?? "") + (parts.under ?? "") + (parts.people ?? "") + (D ? D.back : "") + (D ? WT.svg : "") + pick("mid", R.mid) + pick("candle", candle) + (parts.candleTop ?? "") + (D ? D.front : "") + (D ? WT.fringe : "") + (parts.over ?? "") + R.front;
+  let D = parts.D, row = parts.row ?? "", gdefs = "";
+  if (D) { const G = RM.gapClip(view, { id: "gp" + n }); gdefs = G.defs + G.room.defs; D = { ...D, back: G.wrap(D.back), front: G.room.wrap(D.front) }; }   // R3: him only through the entry bay
+  const svg = gdefs + pick("back", R.back) + row + (parts.sack ?? "") + (parts.under ?? "") + (parts.people ?? "") + (D ? D.back : "") + (D ? WT.svg : "") + pick("mid", R.mid) + pick("candle", candle) + (parts.candleTop ?? "") + (D ? D.front : "") + (D ? WT.fringe : "") + (parts.over ?? "") + R.front;
   return { svg, R, L, light: SK.includes("light") ? "" : R.light };
 }
 function finish(t, f) { return f.svg + cutFaces(f.light) + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30)); }
@@ -147,11 +136,9 @@ function draw16(t, x) {
   let s, people = "", extra = {};
   if (A) {   // (A) bone 1 laid: layBone from the lip, clack 40.65, then the hand rests on the last tip
     s = handFor(C, t, [{ i: 1, clack: c1 }], C.lip, { from0: C.lip });
-  } else {   // (B) the arm comes from the gap to the lip, pinches bone 2 at 43.80, layBone for bone 2 from its clack - LEAD
-    const rest1 = releaseOf(C, 1, C.lip), lipU = ease((t - 42.90) / 0.90), pinU = ease((t - 43.50) / 0.30);
-    if (t >= c2 - LEAD) s = S.layBone(t - (c2 - LEAD), 2, layOpts(C, 2));
-    else { const tip = [lerp(rest1[0], C.lip[0], lipU), lerp(rest1[1], C.lip[1], lipU)]; s = S.gapRest(t, { at: C.at, dir: 1, hand: tip, fingers: S.mixPose("hang", "pinch", pinU) }); }
-    // both in their hammocks, nobody moves; grandma's hand drifts toward her ear at 44.0 (no cup yet)
+  } else {   // (B) layBones from the rest on bone 1's release: the arm comes to the lip, pinches bone 2, lays it flat on its clack
+    s = handFor(C, t, [{ i: 2, clack: c2 }], releaseOf(C, 1, C.lip), { lead0: 1.2 });
+    // both in their hammocks (HM.roomHammock), nobody moves; grandma's hand drifts toward her ear at 44.0 (no cup yet)
     const sit = sitters(C, t, { girlExpr: { state: "fear", look: 0.1 }, granExpr: { state: "calm", look: 0.2 } });
     people = sit.gran + sit.girl;
   }
@@ -168,19 +155,17 @@ function draw17(t, x) {
   const th = begin(17), view = SW.shotView(17), u = t - x.t0, dur = x.t1 - x.t0;
   const v2 = { ...view, F: view.F * (1 + 0.08 * ease(u / dur)) };
   const C = ctxOf(v2), gf = C.q(SW.ANCHORS.granFace), kg = HH * gf.s;
-  // grandma: the earCup stand clip held (the hand stays up when her k > 130), head on granFace
-  const tc = kg > 130 ? Math.min(1.5 + u * 0.15, 2.2) : 1.4 + u;
-  const pl = play(tc, EAR), talk = x.talk("L13", t), blink = Math.max(0, 1 - Math.abs(t - 46.6) / 0.2);
+  // grandma SITS in her loaded sling (Sol 6; HM.roomHammock gran at H-GRAN x -107.5: the cloth runs under and in front of her), the near hand cupped at her ear
+  const talk = x.talk("L13", t), blink = Math.max(0, 1 - Math.abs(t - 46.6) / 0.2);
   const look = t < 45.75 ? { look: -0.5 } : { look: 0.9 };
-  const pose = { ...pl.pose, expr: { state: "tearful", talk, ...look, blink: Math.max(blink, pl.pose.blink ?? 0) } };
-  const cal = placeHead(gran, pose, kg, pl.yaw, { x: gf.x, y: gf.y });
-  const at = { x: cal.dx + pl.x * kg, y: cal.dy, k: kg, yaw: pl.yaw, on: "floor" };
+  const expr = { state: "tearful", talk, ...look, blink };
+  const base = { pose: "sit", x: -107.5, expr }, f0 = quiet(() => HM.roomHammock(v2, "gran", t, base)).face;
+  const earAt = f0 ? { x: f0.x - 1.0 * f0.r, y: f0.y + 0.1 * f0.r } : null;
+  const G = HM.roomHammock(v2, "gran", t, earAt ? { ...base, hand: earAt, handT0: -100, handRamp: 0.01 } : base);
   const fl = C.r(SW.PLAN.FLAME);
-  const body = drawLayered(gran, pose, at) + bodyLight(gran, pose, at, { from: [fl.x, fl.y], col: LK.E.candle, a: 0.30 });
-  // the hammock rope behind her shoulders (cloth edge): the gran hammock, seat so that her pelvis would sit under her head
-  const n = hammockOf(C, "gran", [SW.ANCHORS.granFace[0], -390, 0], { seat: 1.5, sway: 0 });
+  const body = G.svg + bodyLight(gran, G.s.pose, G.s.at, { from: [fl.x, fl.y], col: LK.E.candle, a: 0.30 });
   const D = null;
-  const F = roomFrame(17, t, x, v2, C, { D, row: "", people: n.H.back + body }, { th });
+  const F = roomFrame(17, t, x, v2, C, { D, row: "", people: body }, { th });
   const svg = finish(t, F);
   faces(x); return svg;
 }
@@ -191,19 +176,29 @@ function draw18(t, x) {
   const view = SW.view("H-HAMS", { F: 1250 + 40 * ease(u / dur) }), C = ctxOf(view);
   const bones = [4, 5, 6].map((i) => ({ i, clack: clackOf(x, i) }));
   const rest0 = releaseOf(C, 3, C.lip);
-  const s = handFor(C, t, bones, rest0, { from0: C.lip, prev0: rest0 });
+  const s = handFor(C, t, bones, rest0, {});
   const D = himOf(s);
+  // Sol 10: bones 1-3 lie in the row before "One" (D1); each count 4, 5, 6 = ONE PR.boneDropSvg from his release (6 f before the clack, 8 f drop, touchdown at the clack), then it stays in the row (rank 1)
+  const DROP_F = 8, REL = 6 / 30; let drops = "", inAir = 0;
+  for (const b of bones) {
+    const tR = b.clack - REL, uD = (t - tR) / (DROP_F / 30);
+    if (uD < 0 || uD > 1 + 1e-9) continue;
+    if (t >= b.clack - 1e-9) inAir++;   // from its clack on the row count has it: leave it out until the drop is at rest
+    const from = quiet(() => handFor(C, tR, bones, rest0, {}).bone.at);
+    drops += PR.boneDropSvg(b.i, uD, view, { fromScreen: { x: from[0], y: from[1] }, frames: DROP_F });
+  }
+  const sBone = s.bone?.lifted && !s.bone.touched ? s.bone.svg : "";
   // grandma behind in her hammock (held), the girl kneeling beside her hammock head
-  const sit = sitters(C, t, { granExpr: { state: "calm", look: 0.2 } });
+  const sit = sitters(C, t, { girlEmpty: true, granExpr: { state: "calm", look: 0.2 } });
   const talk = x.talk("L14", t), c3 = clackOf(x, 6), toGran = ease((t - (c3 + 0.12)) / 0.2);
   const lk = lerp(0.8, -0.9, toGran);
   const tremble = 1.6 * Math.sin(t * 41);
   const girlK = kneeler(C, t, talk > 0.03 ? { state: "talk", talk: talk * 0.75, look: lk } : { state: "tearful", look: lk }, { tilt: tremble });
   const fl = C.r(SW.PLAN.FLAME);
   const rim = bodyLight(girl, girlK.pose, girlK.at, { from: [fl.x, fl.y], col: LK.E.candle, a: 0.30, heads: 5 });
-  const nb = nOf(x, t).n, row = rowOf(x, t, view);
-  const F = roomFrame(18, t, x, view, C, { D, row, sack: sackSvg(C), people: sit.gran + girlK.svg + rim }, { th });
-  const svg = finish(t, { svg: F.svg + (s.bone?.svg ?? ""), light: F.light });
+  const nRow = nOf(x, t).n - inAir, row = nRow > 0 ? PR.boneRow(nRow, view, { highlight: true }) : "";
+  const F = roomFrame(18, t, x, view, C, { D, row, sack: sackSvg(C), people: sit.gran + sit.girl + girlK.svg + rim }, { th });
+  const svg = finish(t, { svg: F.svg + sBone + drops, light: F.light });
   faces(x); return svg;
 }
 
@@ -213,18 +208,18 @@ function draw19(t, x) {
   const up = ease((u - 0.75) / 1.55), view = SW.shotView(19, up), C = ctxOf(view);
   const flame = C.r(SW.ANCHORS.flame), tgt = C.r([150, -440, 84]), k = C.k;
   const dx = tgt.x - flame.x, dy = tgt.y - flame.y, dl = Math.hypot(dx, dy) || 1, from = [flame.x - dx / dl * 0.4 * k, flame.y - dy / dl * 0.4 * k];
-  const tSw = x.t0, sw = S.sweep(t - tSw, { at: C.at, dir: 1, from, to: [tgt.x, tgt.y], flameAt: [flame.x, flame.y] });
-  const c7 = clackOf(x, 7), tip = [tgt.x, tgt.y];
+  const tSw = x.t0, swO = { at: C.at, dir: 1, from, to: [tgt.x, tgt.y], flameAt: [flame.x, flame.y] }, sw = S.sweep(t - tSw, swO);
+  const c7 = clackOf(x, 7), LEAD7 = 0.6, tL = c7 - 20 / 30 - LEAD7;   // bone 7: layBone starts its 0.6 s lead at tL, eased from the end of the sweep (Wave A: fromPose)
   let s;
-  if (t >= c7 - LEAD) s = S.layBone(t - (c7 - LEAD), 7, layOpts(C, 7, { prev: tip }));
-  else if (t - tSw < sw.dur) s = sw; else s = S.gapRest(t, { at: C.at, dir: 1, hand: tip, fingers: "hover" });
+  if (t >= tL) s = S.layBone(t - (c7 - 20 / 30), 7, layOpts(C, 7, { fromPose: S.sweep(sw.dur, swO), lead: LEAD7 }));
+  else s = sw;   // the sweep, then it holds its last pose (u clamps at 1) until the lead begins
   const D = himOf(s);
-  const sit = sitters(C, t, { granExpr: { state: "calm", look: 0.2 } });
+  const sit = sitters(C, t, { girlEmpty: true, xs: SIT_XS["H-WIDE"], granExpr: { state: "calm", look: 0.2 } });
   const flinch = 8 * (0.5 - 0.5 * Math.cos(2 * Math.PI * clamp((t - 51.50) / (4 / 30))) ) * (t >= 51.5 && t < 51.5 + 4 / 30 ? 1 : 0), after = t >= 51.5 + 4 / 30 ? 8 * (1 - ease((t - 51.64) / 0.6)) : 0;
   const girlK = kneeler(C, t, { state: "fear", look: 0.4 }, { nod: (flinch || after) });
   const row = rowOf(x, t, view);
   const wisp = s.flame?.wisp ?? "";
-  const F = roomFrame(19, t, x, view, C, { D, row, sack: sackSvg(C), people: sit.gran + girlK.svg, candleTop: wisp }, { th });
+  const F = roomFrame(19, t, x, view, C, { D, row, sack: sackSvg(C), people: sit.gran + sit.girl + girlK.svg, candleTop: wisp }, { th });
   const svg = finish(t, { svg: F.svg + (s.bone?.svg ?? ""), light: F.light });
   faces(x); return svg;
 }
