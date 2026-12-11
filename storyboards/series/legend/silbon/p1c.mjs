@@ -65,7 +65,7 @@ function draw8(t, x) {
 
 // (B) 17.95-19.20 C-CRACK: the far figure through the slit, walking away to the left, sil only
 function draw8B(t, x, th) {
-  const view = SW.view("C-CRACK"), R = roomOf(8, view, t, x, th);
+  const view = SW.view("C-CRACK", { cx: 540 + 236 }), R = roomOf(8, view, t, x, th);
   const f = placed(view, "figFeet" in SW.ANCHORS ? SW.ANCHORS.figFeet : [300, 1150, 0]);
   const s = S.farWalk(t - 17.95, { dir: -1, sil: "#1a1730" });
   const D = S.draw(s, { x: f.x, y: f.y, k: f.k }, { silent: true });
@@ -86,7 +86,7 @@ function draw9A(t, x, th, u) {
   const gp = SW.reach(view, [0, -4.6, 175 - 3.2]);
   const target = () => [(gp.x - gq.x) / gq.k, (gq.y - gp.y) / gq.k];
   const side = nA.dir > 0 ? "R" : "L";
-  const st = reachTo(nA, nA.rest(t), side, target, { t, t0: x.t0, t1: x.t1 + 0.5, ramp: 0.4, pose: "hold" });
+  const st = reachTo(nA, nA.rest(t), side, target, { t, t0: x.t0 - 0.9, t1: x.t1 + 1.3, ramp: 1.25, pose: "hold" });
   const pose = { ...st.pose, expr: { state: "calm", look: -0.8, up: 0.4 } };
   const P = doorPeople(t, x, view, { pose, Y: st.Y, x: st.x });
   const kc = nail.s;   // px per cm
@@ -108,15 +108,16 @@ function draw9A(t, x, th, u) {
 const SWAY0 = 20.10;   // the swing starts here at amp 6 and dies to the 3 deg steady over 45 f
 const swayOf = (t) => (3 + 3 * (1 - ease((t - SWAY0) / 1.5))) * Math.sin(2 * Math.PI * (t - SWAY0) / 2);
 const WHO = {
-  gran: { person: gran, A: actor(gran, { dir: 1 }), seat: 1.5, dangle: false, legs: 1, col: () => LK.M.hamGran, dx: 0, side: null },
-  girl: { person: girl, A: actor(girl, { dir: -1 }), seat: 1.9, dangle: true, legs: -1, col: () => LK.M.hamGirl, dx: 0, side: null },
+  gran: { person: gran, A: actor(gran, { dir: 1 }), seat: 1.5, dangle: false, legs: 1, col: () => LK.M.hamGran, us: 0.25, span: 110, lean: 20, side: null },
+  girl: { person: girl, A: actor(girl, { dir: -1 }), seat: 1.9, dangle: true, legs: -1, col: () => LK.M.hamGirl, us: 0.2, span: 90, lean: 26, side: null },
 };
 // one sitter in her hammock: { H, s, at, k, near }; seatX = the plan x of the pelvis (the head lands about on the plan head point)
 function sitter(view, who, t, x, o = {}) {
-  const W = WHO[who], HP = SW.PLAN.HAMMOCKS[who], cam = SW.camera(view), a = cam.project(HP.hookW), b = cam.project(HP.hookE);
-  const fq = cam.project([HP.head[0] + (o.dx ?? W.dx), HP.head[1], 0]), k = 25.5 * fq.s;
+  // the stock cloth spans only the hammock's own length (gran 166, girl 127.5 cm), hung from the world's INNER hook (hookE gran / hookW girl); the outer end is one cloth length away
+  const W = WHO[who], HP = SW.PLAN.HAMMOCKS[who], cam = SW.camera(view), inner = who === "gran" ? HP.hookE : HP.hookW, out = [inner[0] - W.legs * (o.span ?? W.span), inner[1], inner[2]];
+  const a = cam.project(inner), b = cam.project(out), sx = inner[0] - W.legs * (o.us ?? W.us) * (o.span ?? W.span), fq = cam.project([sx, HP.head[1], 0]), k = 25.5 * fq.s;
   const H = hammock([a.x, a.y], [b.x, b.y], 1, { k, floor: fq.y, seat: W.seat, seatX: fq.x, sway: swayOf(t), colour: W.col(), legs: W.legs });
-  let s = hammockSit(W.A, H, t, { dangle: W.dangle });
+  let s = hammockSit(W.A, H, t, { dangle: W.dangle, lean: o.lean ?? W.lean });
   return { who, W, H, s, k, floor: fq.y, fq };
 }
 // a hand held out to the meeting point (screen px): already there at the cut, nothing travels on screen
@@ -134,7 +135,7 @@ function drawSitter(sit, pose, flame) {
 }
 
 function draw9B(t, x, th, u) {
-  const view = SW.view("H-WIDE"), R = roomOf(9, view, t, x, th);
+  const view = SW.view("H-WIDE", { F: 1150 }), R = roomOf(9, view, t, x, th);
   const gr = sitter(view, "girl", t, x), gn = sitter(view, "gran", t, x);
   const bl = (Math.abs(t - 20.9) < 0.07 ? 1 : 0);
   gr.s.pose = { ...gr.s.pose, expr: { state: "calm", look: -1, blink: bl } };
