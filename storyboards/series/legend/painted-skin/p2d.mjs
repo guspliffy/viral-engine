@@ -42,8 +42,8 @@ const room = (x, t, v, th, o = {}) => PB.bedroom(v, t, { lamp: PW.lampLevel(ligh
 
 // ------------------------------------------------------------------------------------------------ the brush at rest (shots 28 end, 31): s3BrushFloor, rot 70
 const BRUSH_REST = PW.ANCHORS.s3BrushFloor, BRUSH_ROT = 70;
-function brushAtRest(cam, t) {
-  const q = cam.project(BRUSH_REST), k = q.s;
+function brushAtRest(cam, t, mul = 1) {
+  const q = cam.project(BRUSH_REST), k = q.s * mul;
   logSurface({ id: "floorB", a: [0, q.y], b: [1080, q.y] });
   logProp({ id: "brush", at: [q.x, q.y], base: [q.x, q.y], on: "floorB" });
   return PP.brush({ x: q.x, y: q.y, k, rot: BRUSH_ROT, t });
@@ -51,12 +51,16 @@ function brushAtRest(cam, t) {
 
 // ------------------------------------------------------------------------------------------------ shot 28
 const T_LAND = 60.17, T_SLIDE = 60.30, T_FOURS = T_SLIDE + 20 * F30;   // blow lands; slideOff t 0 (= landing + 4 f); edge f 0-14, pile f 14-20 (Fable's 357c916 timing) -> all fours from 60.97 (drop 18 f ends 61.57)
-const CRONE_FEET = [-335, 120, 0], TAO_FEET = process.env.PSKIN_ALT ? [-225, 40, 0] : [-280, 40, 0];   // PSKIN_ALT=1 (sheet only): the spec point hides the demon behind the Taoist from 60.63, see the report
+const E28 = process.env.P28 ? JSON.parse(process.env.P28) : {};
+// FIX PASS 11 Dec (key I10): the camera is IN (F 1350), the Taoist stands in the left third (deeper than the crone), the crone stands centre-right and drops
+// to all fours with her head toward him: nothing overlaps, the sword arm and the blow are in the clear.
+const CRONE_FEET = E28.cf || [-286, 100, 0], TAO_FEET = E28.tf || [-157, 130, 0];   // PSKIN_ALT=1 (sheet only): the spec point hides the demon behind the Taoist from 60.63, see the report
+const BR28 = 1.4;                                          // the brush is drawn 1.4 x in shot 28 so it reads on a phone (shot 31 pushes in to it anyway)
 const SHAKE = [[6, -3], [-6, 4], [3, -2]];                // 3 frames from the landing, +-6 px
 function shake28(t) { const f = Math.floor((t - T_LAND) / F30 + 1e-6); return f >= 0 && f < 3 ? SHAKE[f] : [0, 0]; }
 function draw28(t, x) {
   const th = mood(28), u = t - x.t0, dur = x.t1 - x.t0, base = PW.view("s3-fight"), sk = shake28(t);
-  const v = PW.view("s3-fight", { cx: 400 + sk[0], cy: base.cy + sk[1], F: lerp(930, 960, ease(u / dur)) }), cam = PW.camera(v);
+  const v = PW.view("s3-fight", { ...(E28.v || {}), cx: (E28.cx ?? 540) + sk[0], cy: (E28.cy ?? base.cy) + sk[1], F: (E28.F ?? 1350) * lerp(1, 1390 / 1350, ease(u / dur)) }), cam = PW.camera(v);
   const lp = lampPx(cam), lv = PW.lampLevel(light(x).level("lamp", t), t), dir = -1;
   // ---- the old woman: hobbles (elder run clip, 1.5x cadence, tc 0.75 at 59.45) and stops at the blow with both feet down (tc 1.83)
   const qC = cam.project(CRONE_FEET), kC = HH * qC.s, sC = play(0.75 + (Math.min(t, T_LAND) - 59.45) * 1.5, Ac.run(2));
@@ -65,15 +69,16 @@ function draw28(t, x) {
   const sStop = play(0.75 + (T_LAND - 59.45) * 1.5, Ac.run(2)), Ts = torso(sStop.pose, crone.fig.P), Ys = sStop.yaw * D2R, headOff = (Ts.head[0] * Math.cos(Ys) + Ts.head[2] * Math.sin(Ys)) * kC;
   const cAt = { x: qC.x - headOff + sC.x * kC, y: qC.y, k: kC, yaw: sC.yaw, on: "floor" };
   logSurface({ id: "floor", a: [0, qC.y], b: [1080, qC.y] });
-  const pileX = cAt.x + 1.3 * kC;                                                    // pileDx = -1.3 x facing (facing -1: screen right = behind her)
-  const slide = () => PS.slideOff(her, crone, t - T_SLIDE, cAt, { pose: cpose, girl, face: "grind", pileDx: -1.3 * dir });
+  const pileX = cAt.x + (E28.px ?? -1.7) * kC;                                                    // pileDx = -1.3 x facing (facing -1: screen right = behind her)
+  const slide = () => PS.slideOff(her, crone, t - T_SLIDE, cAt, { pose: cpose, girl, face: "grind", pileDx: E28.pdx ?? -2 });
   // the demon's floor point while the skin leaves (the same head-target slideOff uses): all fours continues from it
   const Tc = torso(cpose, crone.fig.P), Yc = cAt.yaw * D2R, chx = cAt.x + (Tc.head[0] * Math.cos(Yc) + Tc.head[2] * Math.sin(Yc)) * kC;
   const dX = PS.atForHead(her, PS.inSkin(her, 0, { yaw: cAt.yaw, dir }).pose, { k: kC, yaw: cAt.yaw }, [chx, 0], { hunch: 1 }).x;
+  if (process.env.DBG28) console.error("t", t.toFixed(2), "cAt.x", cAt.x.toFixed(0), "kC", kC.toFixed(0), "chx", chx.toFixed(0), "dX", dX.toFixed(0), "pileX", pileX.toFixed(0));
   let figSvg, lit;
   if (t < T_FOURS) { figSvg = slide(); lit = () => slide(); }
   else {
-    const s = PS.allFours(her, t - T_FOURS, { dir, yaw: -90, drop: 18, steps: 0, lungeAt: Infinity });
+    const s = PS.allFours(her, t - T_FOURS, { dir, yaw: -90, drop: E28.drop ?? 30, steps: 0, lungeAt: Infinity });
     const pile = skinCloth(crone, "pile", 1, { at: { x: pileX, y: cAt.y, k: kC }, lining: girl, dir: -dir });
     const fAt = { x: dX, y: cAt.y, k: kC, yaw: s.yaw, on: "floor" }, f = () => PS.draw(her, s.pose, fAt, s.st);
     figSvg = pile + f(); lit = () => pile + f();
@@ -85,14 +90,14 @@ function draw28(t, x) {
   let brushSvg = "";
   if (t >= T_SLIDE + 12 * F30) {
     const q = cam.project(BRUSH_REST), s = clamp((t - (T_SLIDE + 12 * F30)) / (10 * F30)), x0 = chx - dir * 0.5 * kC, y0 = cAt.y - 2.3 * kC;
-    if (s >= 1) brushSvg = brushAtRest(cam, t);
+    if (s >= 1) brushSvg = brushAtRest(cam, t, BR28);
     else {
       let yy, rot;
       if (s < 0.6) { const a = s / 0.6; yy = lerp(y0, q.y, a * a); rot = lerp(15, BRUSH_ROT + 40, a); }                                   // falls
       else { const a = (s - 0.6) / 0.4; yy = q.y - 0.3 * kC * Math.sin(Math.PI * a); rot = lerp(BRUSH_ROT + 40, BRUSH_ROT, a) - 14 * Math.sin(Math.PI * a); }   // the one bounce
       const xx = lerp(x0, q.x, ease(Math.min(1, s / 0.8)));
       logProp({ id: "brush", at: [xx, yy], base: [xx, yy], free: "falling out of the skin" });
-      brushSvg = PP.brush({ x: xx, y: yy, k: q.s, rot, t });
+      brushSvg = PP.brush({ x: xx, y: yy, k: q.s * BR28, rot, t });
     }
   }
   // ---- the Taoist: strike with up 1.2 wait 0 (Departure 14 fallback: armcheck fails the 0.4 s wind-up, so it starts 0.8 s earlier = the clip starts 58.77, no faster arm); the 6 f blow ENDS = lands at 60.17
