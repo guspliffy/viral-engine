@@ -30,3 +30,8 @@ intended S03 LEG_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one
 intended S21 HAND_SIZE girl.L stock child hand 0.44 head heights, the design (FIX-PASS p1c: HAND_SIZE girl 0.44)
 intended S22 FOOT_OFF girl hands and knees carry her crawl, legcheck counts feet only (FIX-PASS p3a)
 intended S23 FOOT_OFF girl hands and knees carry her crawl, legcheck counts feet only (FIX-PASS p3a)
+intended S26 FOOT_OFF girl p3b the crawl: hands and knees carry her (legcheck counts feet only)
+intended S27 FOOT_OFF girl p3b the crawl held: hands and knees carry her (legcheck counts feet only)
+intended S26->S27 CUT_POSE silbon.N p3b the same open hand across the cut (S27 eases in from setGently's last pose); the lib names it "pinch" in setGently and "hover" in gapRest
+intended S30 HAND_IN_FACE silbon.N p3b gapBend f 18-24: the near hand leaves his shoulder beside the chin under the brim (1 sample at 82.62)
+intended S30 SNAP silbon p3b 84.23 the cut to black on the last note
