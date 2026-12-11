@@ -62,6 +62,10 @@ const mouthExpr = (x, id, t, base) => { const m = x.talk(id, t); return m > 0.03
 
 // ------------------------------------------------------------------------------------------------ shot 7
 const T7 = 4.35;
+// FIX PASS p1c shot 7 (Sol 7, director answer 2): knee-up framing, no feet in frame; Wang at head (300, 1010) k 200 (boots start ~ y 1940); the arms pump at his sides (armsOut: the pump as hand height at his sides, never across the chest).
+const K7 = 210, WH7x = 370, GX7 = -110;
+let AT7 = null;
+const armsOut = (p) => { const h = {}; for (const n of ["L", "R"]) { const q = p.hands?.[n]; if (!q) { h[n] = q; continue; } const sg = n === "L" ? 1 : -1, r = p.root, u = clamp((q.at[2] - r[2] - 1.1) / 1.0, -0.6, 1.4); h[n] = { ...q, at: [sg * (0.95 + 0.08 * u), r[1] + 0.2 + 1.0 * u, r[2] + 0.1], elbow: [sg * 1.3, r[1] + 0.7, r[2] - 0.2] }; } return p.hands ? { ...p, hands: h } : p; };   // the stock run swings the hands 2-3.8 hh FORWARD (z): at yaw 0 the flat arm folds across the chest; here the swing (z) becomes the hand's height (3.3 +- 0.55 hh) at his sides, elbow pole outward
 const WX7 = -45;   // DEPARTURE: spec has Wang on the lane axis (x 0, head 540,795): at k 120 his body (+-190 px) hides the girl, who walks +-54 px about the axis 1.6 km behind him. Wang runs 45 cm west of the axis (head x ~ 330); the girl stays on the axis.
 const RUN_TC0 = 0.8;   // DEPARTURE: the clip starts from the rest stand (0.4 s gait ease-in): at tc 0 Wang would STAND on the cut from shot 6 (BEFORE NEXT BEAT says still running). Start 0.8 s in; the out leg (5.2 s) still covers 0.8 + 4.35. vg is unchanged (steady gait).
 let VGv = null;
@@ -72,34 +76,35 @@ function draw7(t, x) {
   BEATS_VG ??= PW.shotBeats(x.T, { g7: [2600, 2600 - vg * T7] });
   const v = PW.viewAt(t, BEATS_VG), cam = PW.camera(v);
   const P = PL.laneParts(v, t, { threat: th });
-  // ---- Wang: run at 1x cadence, in place, yaw 0, plan point moves north at vg
-  const wy = 2600 - vg * u, q = cam.project([WX7, wy, 0]), k = HH * q.s;
+  // ---- Wang: run at 1x cadence, in place, yaw 0, KNEE-UP (FIX-PASS p1c: feet never in frame, the hem + boots fall below the frame): k 200, head at (WH7x, 1010); arms pumped at the sides (armsOut)
+  const wy = 2600 - vg * u, q = cam.project([WX7, wy, 0]);
   const clip = (Aw._run12 ??= Aw.run(12)), s = play(RUN_TC0 + u, clip);
   const lk = ease((t - 14.20) / 0.25) * (1 - ease((t - 14.80) / 0.30));
-  const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 50 * lk }, expr: { state: "fear" } };
-  const at = { x: q.x, y: q.y, k, yaw: 0, on: "floor7w" };
-  logSurface({ id: "floor7w", a: [0, q.y], b: [1080, q.y] });
+  const pose = armsOut({ ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 50 * lk }, expr: { state: "fear" } });
+  const k = K7;
+  AT7 ??= atForHead(wang, armsOut(play(RUN_TC0, clip).pose), 0, K7, [WH7x, 1050]);
+  const at = { ...AT7, on: "floor7w" };
+  logSurface({ id: "floor7w", a: [0, AT7.y], b: [1080, AT7.y] });
   // the nearest lantern south of him (above-behind: he runs north)
   const ly = [1000, 1450, 1900, 2350, 2800, 3250, 3700].find((y) => y > wy + 250 && cam.depth([0, y, 330]) > 60) ?? 3700, lq = cam.project([0, ly, 330]);
   const wSvg = drawLayered(wang, pose, at);
   const wLit = bodyLight(wang, pose, at, { from: [lq.x, lq.y], col: PK.E.lantern, a: 0.3 });
-  const wPool = floorPool({ x: q.x, y: q.y, rx: 1.4 * k, col: PK.E.lanternPool, k: 0.8 });
   const boxes = []; addFace(x, boxes, wang, pose, at, 0.45 * k);
   // ---- the slim figure: walkTo from 13.60 in lane y 3700 (lantern 7), lit only inside the pool
   let gSvg = "", gPool = "", gLit = "";
   if (t >= 13.60) {
-    const gq = cam.project([0, 3700, 0]), gk = HH * gq.s, gc = (Ag._w7 ??= walkTo(Ag, { ...Ag.rest(0), x: -2.4 }, 6.2, { dur: 2.7 }));
+    const gq = cam.project([GX7, 3700, 0]), gk = HH * gq.s, gc = (Ag._w7 ??= walkTo(Ag, { ...Ag.rest(0), x: -2.4 }, 6.2, { dur: 2.7 }));
     const gs = play(t - 13.60, gc), gx = gq.x + gs.x * gk, gpose = { ...gs.pose, expr: { state: "calm" } };
     const gat = { x: gx, y: gq.y, k: gk, yaw: gs.yaw, on: "floor7g" }, sx = gq.x + shadowX(gs) * gk;
     const lvl = 1 - ease((Math.abs(gs.x) - 1.5) / 0.9);                       // lit while |x| < 1.5 hh, out by 2.4
-    const glq = cam.project([0, 3700, 330]);
+    const glq = cam.project([GX7, 3700, 330]);
     logSurface({ id: "floor7g", a: [0, gq.y], b: [1080, gq.y] });
     gPool = floorPool({ x: sx, y: gq.y, rx: 1.4 * gk, col: PK.E.lanternPool, k: lvl });
     gSvg = drawLayered(girl, gpose, gat);
-    gLit = bodyLight(girl, gpose, gat, { from: [glq.x, glq.y], col: PK.E.lantern, a: 0.3 * lvl })
+    gLit = bodyLight(girl, gpose, gat, { from: [glq.x, glq.y], col: PK.E.lantern, a: 0.45 * lvl })
       + (lvl < 0.99 ? bodyLight(girl, gpose, gat, { from: [gx, gq.y], col: "#0d1030", a: 0.6 * (1 - lvl), mode: "multiply" }) : "");
   }
-  const set = P.back + gPool + gSvg + gLit + wPool + wSvg + wLit + P.mid + P.front + P.light(boxes);
+  const set = P.back + gPool + gSvg + gLit + wSvg + wLit + P.mid + P.front + P.light(boxes);
   return finish(set, t);
 }
 
