@@ -64,14 +64,15 @@ function slotOf(b) {
   return r;
 }
 // a bone lying in the row as this view draws it: screen centre, rot, fore (foreshortening along its axis), kind
-function layOf(view, slot) {
+function layOf(view, slot, minFore = 0.1) {
   const a = rad(slot.ang), hx = Math.sin(a) * slot.len / 2, hy = Math.cos(a) * slot.len / 2, P = slot.p3;
   const q0 = px(view, P), q1 = px(view, [P[0] + hx, P[1] + hy, P[2]]), q2 = px(view, [P[0] - hx, P[1] - hy, P[2]]);
   const vx = q1.x - q2.x, vy = q1.y - q2.y, rot = ((Math.atan2(vy, vx) * 180 / Math.PI) % 180 + 180) % 180;
-  return { to: [q0.x, q0.y], lay: { rot, fore: clamp(Math.hypot(vx, vy) / (slot.len * q0.s), 0.1, 1) }, kind: slot.kind, s: q0.s };
+  return { to: [q0.x, q0.y], lay: { rot, fore: clamp(Math.hypot(vx, vy) / (slot.len * q0.s), minFore, 1) }, kind: slot.kind, s: q0.s };
 }
-const boneOpts = (view, b, G, lip) => { const L = layOf(view, slotOf(b)); return { at: G.at, dir: G.dir, from: lip, to: L.to, kind: L.kind, lay: L.lay, bone: paint }; };
-const laidSvg = (view, b, G) => { const L = layOf(view, slotOf(b)); return S.laidBone(L.kind, L.to, G.at.k, { lay: L.lay, bone: paint }); };
+const minForeOf = (b) => (b === 205 ? 0.3 : 0.1);   // bone 205 is the subject of 24: in H-FACE (pitch 0) a bone along the depth axis would be a dot, so it never draws shorter than 0.3 of its length
+const boneOpts = (view, b, G, lip) => { const L = layOf(view, slotOf(b), minForeOf(b)); return { at: G.at, dir: G.dir, from: lip, to: L.to, kind: L.kind, lay: L.lay, bone: paint }; };
+const laidSvg = (view, b, G) => { const L = layOf(view, slotOf(b), minForeOf(b)); return S.laidBone(L.kind, L.to, G.at.k, { lay: L.lay, bone: paint }); };
 
 // the creature's own sack lies on the floor at ANCHORS.sack
 function sackOf(view) { const q = px(view, [SW.ANCHORS.sack[0], SW.ANCHORS.sack[1], 0]); return S.sack({ x: q.x, y: q.y, k: 25.5 * q.s, open: 1 }); }
@@ -191,7 +192,7 @@ function crawlShot(n, t, x, th, view, u) {
   const ct = n === 22 ? Math.min(DOWN + (u - 0.10), DOWN + 4 * 20 / 30) : Math.min(DOWN + 4 * 20 / 30 + (u - 0.10), END_CLIP);
   const cs = crawlAt(view, Math.max(DOWN, ct));
   const g = { ...cs.s, x: 0 };
-  g.pose = { ...g.pose };
+  g.pose = { ...g.pose, expr: n === 22 && t >= 62.30 ? { state: "fear", up: 0.85 * ease((t - 62.30) / 0.15) } : { state: "fear", look: -0.6 } };   // 62.30: her eyes go up, the head does not move
   const L = cs.L;
   floorLog(L.oy);
   let gSvg = groundShadow(L.ox - cs.s.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);
@@ -268,6 +269,7 @@ function draw25(t, x) {
   const th = begin(25), u = t - x.t0, view = SW.shotView(25), R = roomOf(25, t, x, view, th), G = gapOf(view), sk = sackOf(view);
   const E = endFrame(view), L = E.L, pq = px(view, PLATE);
   const g = { ...E.g, pose: { ...E.g.pose } };
+  g.pose.head = { ...g.pose.head, nod: g.pose.head.nod + 16 };   // eyes down on the bone: her face centre stays under the caption band (y > 640)
   g.pose.expr = { state: "tearful" };
   floorLog(L.oy);
   const gSvg = groundShadow(L.ox - E.g.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);
