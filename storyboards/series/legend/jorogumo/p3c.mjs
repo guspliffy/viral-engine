@@ -127,7 +127,6 @@ function frame(t, x, c) {
   // the black eyes + the smile (+ the talking mouth)
   if (talking) out += fgEyesOnly(s, atK, c) + falseMouth(fg, s.K.pose, atK, s.K.yaw, c.talk, c.smile);
   else out += fg.draw(s.K.pose, atK);
-  if (process.env.P3C_DEBUG) console.error("DBG", x.shot, JSON.stringify({ girl: hdK?.head, k: hdK?.k, kk, fq: [fq.x, fq.y, kF], gran: gp?.head?.head, gk: gp?.head?.k, dadHead: probeHead(() => drawLayered(dad, s.F.pose, atF)).at(-1)?.head, yawK: s.K.yaw, yawF: s.F.yaw, order: s.order, foot: [JP.footPoints(girl, s.K.pose, atK, 'L').ball, JP.footPoints(girl, s.K.pose, atK, 'R').ball] }));
   if (hdK) x.face(hdK.head[0], hdK.head[1], 0.5 * (hdK.k ?? kk) * 1.2);
   out += bodyLight(dad, s.F.pose, atF, { from: [bulb.x, bulb.y], col: KLK.E.pendant, a: 0.25 * lvl });
   out += bodyLight(girl, s.K.pose, atK, { from: [bulb.x, bulb.y], col: KLK.E.pendant, a: 0.25 * lvl });
