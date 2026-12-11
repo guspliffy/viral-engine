@@ -214,7 +214,7 @@ function draw19(t, x) {
   const lit = bodyLight(chen, st1.pose, at, { from: [lampPx.x, lampPx.y], col: PK.E.lamp, a: 0.35 * clamp(lampOn * 2) });
   // the girl's moon shadow sweeps over Chen and the quilt right -> left, 60 %, over 42.45-43.30 (Departure 5): a walkTo pose at yaw -90 played at 1.6x
   const qq = cam.project([-400, 0, 55]), ks = HH * qq.s;
-  const sh = girlSweep(t, ks, qq);
+  const sh = girlSweep(t, ks, qq, hd ? [hd[0], hd[1], 0.62 * k] : null);
   const S = PB.bedroom(v, t, { th, lamp: lampOn < 0.3 ? lampOn : PW.lampLevel(lampOn, t), door: 0, quiltFront: true, lampFallen: 1, faces: faceBoxes() });
   hd && x.face(hd[0], hd[1], 0.45 * k);
   return finish(S.back + body + lit + S.mid + dish + sh + S.front + S.light, t);
@@ -222,13 +222,16 @@ function draw19(t, x) {
 let SW = null;
 // F-fix (director: 3 foot-locked steps toward the bed): the girl's moon shadow WALKS across the quilt right -> left, 1.5x the walkTo cadence from clip t 1.2 (the root travel carries it: the feet are locked to the travel), 3 steps over 42.45-43.52; it fades in over 0.12 s and out over 0.15 s (no pop at the cut)
 const SW_TC0 = 1.2, SW_RATE = 1.5, SW_T0 = 42.45, SW_T1 = 43.52;
-function girlSweep(t, k, q) {
+function girlSweep(t, k, q, face) {
   if (t < SW_T0 || t >= SW_T1 + 0.15) return "";
   SW ??= walkTo(AGL, { ...AGL.rest(0), x: 0 }, -4.0, {});
   const s = play(SW_TC0 + SW_RATE * (t - SW_T0), SW), z0 = play(SW_TC0, SW).pose.root[2];
   const at = { x: 1330 + (z0 - 0) * k * 0 + s.x * k, y: q.y + 0.2 * k, k, yaw: s.yaw };
   const op = 0.6 * clamp((t - SW_T0) / 0.12) * (1 - clamp((t - SW_T1) / 0.15));
-  return `<g opacity="${op.toFixed(3)}" style="mix-blend-mode:multiply">${PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowGround, silent: true })}</g>`;
+  // nothing over a face: the shadow is masked with a feathered hole round Chen's head (a radial mask: clear inside 0.5 r, full at 1.4 r)
+  const mid = PK.uid("fm"), gid = PK.uid("fg"), R = face ? face[2] * 1.4 : 1;
+  const mask = face ? `<defs><radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${face[0].toFixed(1)}" cy="${face[1].toFixed(1)}" r="${R.toFixed(1)}"><stop offset="0" stop-color="#000"/><stop offset="0.4" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="${mid}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1300" height="2200"><rect x="-100" y="-100" width="1300" height="2200" fill="url(#${gid})"/></mask></defs>` : "";
+  return `${mask}<g ${face ? `mask="url(#${mid})"` : ""}><g opacity="${op.toFixed(3)}" style="mix-blend-mode:multiply">${PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowGround, silent: true })}</g></g>`;
 }
 
 export const shots = [{ shot: 16, draw: draw16 }, { shot: 17, draw: draw17 }, { shot: 18, draw: draw18 }, { shot: 19, draw: draw19 }];
