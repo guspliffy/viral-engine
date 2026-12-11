@@ -22,3 +22,4 @@
 - D7 body + legs read as thin straight sticks in standing views (stilts); folded wings are thin slivers: more mass in the
   haunch/thigh, the shin taper, wings folded as a dark cloak that reads as wings (jd-sheet row 1).
 - Good: head, horns, eyes, scream teeth, crouch, wings spread, faces sheet.
+- LEFTOVER (fix pass, stock): FC item 7 worn still reads stern: heavy straight lids. Decision: lid line droops at the OUTER corner (sad/tired, not angry), lids 22 %, brows inner end up 0.05. Owner: fix-pass stock fixer.
