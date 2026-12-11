@@ -371,8 +371,17 @@ function crossCollar(person, G, c) {
     // the long lapel is drawn first, the short one tucks into it (its end stops 0.03 short, no cross-over)
     s = stroke([NL, B.at(0.15, -nw * 0.5 + sY * 0.1), X, lerp2(X, E, 0.5), E]) + stroke([NR, B.at(0.18, nw * 0.45 + sY * 0.06), fr(0.36, 0.2)]) + line([NL, B.at(0.15, -nw * 0.5 + sY * 0.1), X, lerp2(X, E, 0.5), E], col, w, { smooth: true });
   }
-  const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.16) + headHole(person, G, c));
+  const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.16) + headHole(person, G, c) + beardHole(person, G));
   return mk + `<g mask="url(#${mid})">${s}</g>`;
+}
+// the elder's `longbeard` (K1, elder.mjs) hangs over the collar: its outline (the `lower` part) as a mask hole, so a collar band is never drawn across the beard
+function beardHole(person, G) {
+  if (person.id.face !== "longbeard") return "";
+  const F = headOf(person, G); if (F.back) return "";
+  const yc = F.chin * F.ry, bx = (x) => F.fcx + x * F.cf + (x * F.f > 0 ? F.f * 0.1 * F.as * Math.min(1, Math.abs(x) / 0.3) : 0), nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06;
+  const right = [[0.37, 0.0], [0.41, 0.2], [0.42, yc * 0.95], [0.38, yc + 0.2], [0.29, yc + 0.48], [0.16, yc + 0.82], [0.07, yc + 0.95]];
+  const lower = [...right, [0.0, yc + 1.05], ...right.slice().reverse().map(([x, yy]) => [-x, yy])].map(([x, yy]) => [bx(x), yy + nodY * (yy < yc ? 1 : 0)]);
+  return `<path d="${smoothD(toScreen(F, lower), true, 0.18)}" fill="#000"/>`;
 }
 const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
@@ -389,7 +398,10 @@ function hairPin(person, G, c) {
     const ky = -1.05 * F.ry * 1.05 - 0.095 + 0.02, bx = -0.1 * F.s, hl = Math.max(0.08, 0.3 * Math.abs(F.cy)); a = [bx - hl, ky + 0.05]; b = [bx + hl, ky - 0.03]; e = b;
   }
   const pa = F.p(...a), pb = F.p(...b);
-  return line([pa, pb], INK, lw + 2.4) + line([pa, pb], col, lw) + ellipse(pb, 0.034 * k, 0.034 * k, bead, { stroke: INK, sw: Math.max(1, 0.012 * k) });
+  const pin = line([pa, pb], INK, lw + 2.4) + line([pa, pb], col, lw) + ellipse(pb, 0.034 * k, 0.034 * k, bead, { stroke: INK, sw: Math.max(1, 0.012 * k) });
+  if (kind !== "bun") return pin;
+  const [mk, mid] = maskOf(headHole(person, G, c));   // the bun is behind the head: only the part of the pin outside the head and hair shows
+  return mk + `<g mask="url(#${mid})">${pin}</g>`;
 }
 
 // the gourd on the belt at the wearer's left hip: two bulbs (0.24 above, 0.34 below), cord 0.14, hangs straight down from the belt knot
@@ -501,7 +513,7 @@ function splitCorner(person, G, c) {
   for (let i = 0; i < 3; i++) {   // teeth: hang from the upper lip, the 3 evenly between 0.25 and 0.75 of the tear
     const t = 0.28 + i * 0.22, p = ax(t), h = hw(t), top0 = [p[0] - nrm[0] * h, p[1] - nrm[1] * h];
     const tri = [[top0[0] - tw * sp, top0[1] - 0.003], [top0[0] + tw * sp, top0[1] - 0.003], [top0[0] + nrm[0] * th * 0.5, top0[1] + th]].map((q) => F.p(q[0], q[1]));
-    s += `<path d="${pathD(tri)}" fill="#efe8d4" stroke="${INK}" stroke-width="${n(Math.max(0.8, 0.006 * k))}" stroke-linejoin="round"/>`;
+    s += `<path d="${pathD(tri)}" fill="#efe8d4" stroke="#1c0f1c" stroke-width="${n(Math.max(0.6, 0.003 * k))}" stroke-linejoin="round"/>`;
   }
   return s + `<path d="${d}" fill="none" stroke="${green}" stroke-width="${n(Math.max(1.2, 0.012 * k))}" stroke-linejoin="round"/>`;
 }
@@ -543,7 +555,7 @@ function colours(person, map = {}) {
 export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist };
 export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
-const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "backSword"];
+const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist"];   // Painted Skin layers have their own k gates
 export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {

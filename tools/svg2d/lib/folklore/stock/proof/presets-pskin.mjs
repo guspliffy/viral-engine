@@ -25,11 +25,11 @@ const staff = (k) => ({ id: "stick", grip: [0, 0.3 * k], k: 1, turn: true, draw:
 const sword = (k) => ({ id: "sword", grip: [0, 0.1 * k], k: 1, turn: true, draw: (x, y, r) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${r.toFixed(1)})"><rect x="${-0.035 * k}" y="${-0.1 * k}" width="${0.07 * k}" height="${0.4 * k}" fill="#7a3a2a" stroke="#2a1d16" stroke-width="2"/><rect x="${-0.14 * k}" y="${-0.16 * k}" width="${0.28 * k}" height="${0.06 * k}" fill="#d9a441" stroke="#2a1d16" stroke-width="2"/><path d="M${-0.06 * k},${-0.16 * k} L${-0.05 * k},${-1.6 * k} L0,${-1.75 * k} L${0.05 * k},${-1.6 * k} L${0.06 * k},${-0.16 * k} Z" fill="#cfd6e6" stroke="#2a1d16" stroke-width="2"/></g>` });
 
 const SHOTS = [];
-// line-up: the stock woman + the six, front (top row) and 3/4 (bottom row), one head height k 56 for everybody
+// line-up: the stock woman + the six, front (top row) and 3/4 (bottom row), one head height k 52 for everybody
 const LU = ["stock", ...NAMES];
-SHOTS.push({ id: "lineup", dur: 1.5, crop: [0, 90, 1080, 880], f: () => [[0, 470, "front"], [35, 900, "3/4"]].map(([yaw, fy, nm]) => LU.map((n, i) => {
+SHOTS.push({ id: "lineup", dur: 1.5, crop: [0, 30, 1080, 880], f: () => [[0, 440, "front"], [35, 870, "3/4"]].map(([yaw, fy, nm]) => LU.map((n, i) => {
   const x = 77 + i * 154, pose = A[n].rest(0).pose;
-  return fig(n, pose, x, 56, yaw, fy) + (i === 0 ? label(nm, 40, fy + 28, 18) : "");
+  return fig(n, pose, x, 52, yaw, fy) + (i === 0 ? label(nm, 40, fy + 28, 18) : "");
 }).join("") + LU.map((n, i) => label(n, 77 + i * 154, fy + 52, 13)).join("")).join("") });
 // each preset in 4 views
 for (const n of NAMES) SHOTS.push({ id: `views-${n}`, dur: 1.5, crop: [0, FLOOR - 700, 1080, 790], f: () => [[0, "front"], [35, "3/4"], [90, "profile"], [180, "back"]].map(([yaw, nm], i) => {
@@ -44,7 +44,7 @@ strike("strike-man-seated", "beggar-rags", staff, true); strike("strike-elder-se
 // close-ups: splitCorner 0 -> 1 in 14 f (the girl, k 900 so the tear is 90 px long), greenWrist 0 -> 1 in 14 f (the servant's reach, k 1760 so the wrist is 300 px wide)
 const ease = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 const girlY = (k) => 900 + P["girl-loops"].fig.P.head * k;
-SHOTS.push({ id: "split", dur: 1.6, crop: [330, 780, 540, 540], f: (u) => { const s = play(0, A["girl-loops"].stand(2)), pose = { ...s.pose, split: ease((u - 0.3) / (14 / 30)) };
+SHOTS.push({ id: "split", dur: 1.6, crop: [620, 930, 420, 420], f: (u) => { const s = play(0, A["girl-loops"].stand(2)), pose = { ...s.pose, split: ease((u - 0.3) / (14 / 30)) };
   return drawLayered(P["girl-loops"], pose, { x: 540, y: girlY(900), k: 900, yaw: 10 }); } });
 const wristAt = (person, pose, at, S) => {
   const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1)), at2 = { ...at, on: undefined };
