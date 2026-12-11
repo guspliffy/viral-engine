@@ -83,4 +83,4 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
   at yaw 90-120 the far-side hair reaches lower.
 - skin.mjs (fix pass): o.eyes "holes" (default) = dark almond eye holes with a soft rim, no iris; "painted" = the worn face;
   the held skin gets loose hair falling past the shoulders.
-- Prop shelf (give-back 11 Dec 2026): the Painted Skin hand props (brush, whisk, sword, gourd, lamp, candle, silk, stick) are picked by name from `../props/index.mjs` (`prop("pskin-gourd").hold(k)` -> holdProp); its sets are in the set bank (`pskin-study`, `pskin-market-lane`, `pskin-bedroom`).
+- Prop shelf (give-back 11 Dec 2026): Painted Skin (brush, whisk, sword, gourd, lamp, candle, silk, stick) and El Silbón (chili string, tin plate, candle, door bar, bone, water jar, gourd cup, saint print, hat, cuatro, gourds, cowhide stool) hand props are picked by name from `../props/index.mjs` (`prop("pskin-gourd").hold(k)` -> holdProp); their sets are in the set bank (`pskin-*`, `silbon-porch`, `silbon-room` with `.hammock()`, `silbon-backwall`).

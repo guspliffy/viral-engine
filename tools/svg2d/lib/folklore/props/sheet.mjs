@@ -12,7 +12,7 @@ const tiles = [], fails = [];
 for (const p of PROPS) {
   let body = "";
   try {
-    const k = Math.min(1100 / p.size.len, 420 / p.size.w), y = 960;   // up to 1100 px long, 420 px wide: the shelf shows shape, not the video's scale
+    const k = Math.min(1100 / p.size.len, 420 / p.size.w), y = p.anchor === "top" ? 410 : p.anchor === "base" ? 1510 : 960;   // up to 1100 px long, 420 px wide: the shelf shows shape, not the video's scale
     for (const [i, th] of [[0, 0], [1, 0.8]]) { p.look.resetIds(); body += `<g clip-path="inset(0)">${p.draw({ x: 270 + i * 540, y, k, t: 1 }, { threat: th, dawn: 0 })}</g>`; }
   } catch (e) { fails.push(`${p.id}: throws ${String(e.message).slice(0, 120)}`); continue; }
   await page.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${TW}" height="${TH}" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#ff00ff"/>${body}</svg></body>`);

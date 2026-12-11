@@ -1,6 +1,6 @@
 # Set bank (T6, 11 Dec 2026)
 
-One entry per PLACE of the delivered legend videos (Kishi, Rawhead and Bloody Bones, Hand of Glory, Kuchisake; Painted Skin added 11 Dec). A story thread picks a set at lock time from the
+One entry per PLACE of the delivered legend videos (Kishi, Rawhead and Bloody Bones, Hand of Glory, Kuchisake; Painted Skin + El Silbón added 11 Dec). A story thread picks a set at lock time from the
 contact sheet; the build thread draws it by name and never copies video code. The video libs (tools/svg2d/lib/legend-*.mjs) stay where they are: a bank file only IMPORTS and wraps them.
 
     import { BANK, byId, find } from "./bank/index.mjs";
@@ -56,7 +56,15 @@ Format: id | what | views (people spots per view) | spots total
 
 Painted Skin draw options (candle / lantern / lamp / door / whisk / dawn ...) are in bank/painted-skin.mjs; to put people BETWEEN layers use the video lib parts it names.
 
+## silbon (give-back 11 Dec 2026)
+
+- **silbon-porch** | a llanos house at night seen from its yard: lime-washed bahareque walls with mud and cane patches, palm-thatch roof with a frayed eave over a corredor on round posts, a girl's chinchorro hammock between two posts, the lit doorway, llanero saddle on its rack, bench with herbs in painted tins, broom; the open plain behind: cattle path, termite mounds, morichal palms, a far tree line, pole corral and wire fence, big moon and stars | P-YARD (2), P-GIRL (2), P-LOW (3), P-RUN (3), PL-WIDE (2) | 12
+- **silbon-room** | inside a palm-thatch llanos house at night: earth floor with broom arcs, whitewashed mud walls with fallen patches showing the cane, thatch underside on round rafters, two hammocks on a tie beam, a plank door with its bar and a crack of moonlight, table with a tallow candle on a tin plate, cowhide stool, saint print + rosary, felt hat and cuatro on the wall, water jar on its stand, gourds on a rafter | H-DOOR (1), H-CRACK (1), C-CRACK (0), H-TABLE (1), H-HAMS (2), H-WIDE (4), H-GRAN (1), H-FACE (0), H-LAST (1) | 11
+- **silbon-backwall** | the room's back wall from above: the gap under the thatch between the wall-top log and the eave (bays between rafters, one broken), moonlight falling in a band on the earth floor below it; something can reach in through the gap. Optional: a row of bones laid on the floor (o.bones) and a tin plate (o.plate) | H-ROW (0), H-PLATE (0) | 0
+
+El Silbón: `byId("silbon-room").hammock(view, "girl" | "gran", t, { pose: "sit" | "lie" | "empty", person })` hangs the room hammocks with any stock person (legend-silbon-hammock.mjs); the back wall takes `o.bones` (0..206) and `o.plate`. Options in bank/silbon.mjs.
+
 ## Props and sounds
 
-- Hand props are on the prop shelf `../props/index.mjs` (`prop("pskin-brush")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.
-- Generated sounds and scores need no shelf of their own: soundgen writes them into the library (`assets/sfx/ai/` = catalog id `ai/<id>`, `assets/music/ai/`, each with tags in its manifest.json). Pick by id or tag before making a sound again (e.g. `ai/brush-swish`, `ai/pig-grunt`, `ai/gourd-howl`, score `ai/legend/pskin-score.ogg`).
+- Hand props are on the prop shelf `../props/index.mjs` (8 Painted Skin + 12 El Silbón: `prop("pskin-brush")`, `prop("silbon-aji")`, `find("light")`; `P.draw(st, { threat })`, `P.hold(k)` for stock/hold.mjs holdProp). Sheet: `node tools/svg2d/lib/folklore/props/sheet.mjs`.
+- Generated sounds and scores need no shelf of their own: soundgen writes them into the library (`assets/sfx/ai/` = catalog id `ai/<id>`, `assets/music/ai/`, each with tags in its manifest.json). Pick by id or tag before making a sound again (e.g. `ai/brush-swish`, `ai/pig-grunt`, `ai/gourd-howl`, score `ai/legend/pskin-score.ogg`; El Silbón's `ai/lip-whistle`, `ai/bone-clack-earth`, `ai/bone-sack-drop` and the llanero harp beds `sb-tense` / `sb-warm` / `sb-dread` sit there the same way).
