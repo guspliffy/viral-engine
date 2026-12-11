@@ -165,8 +165,8 @@ SHOT 29  66.10-66.75 s  [p2c]  (no line; lamp_out 66.20; scream 66.30; drag 66.4
 STORY: the lamp goes out. Black; a scream; something dragged over the tatami.
 THREAT SIGN: the creature's two eye glints in the black until u 0.45.
 WHERE: H-UP continued (same rig as 28, its legs still): the lamp `pendant = 0.35 * KH.pendantFade(t, 66.10)` (out by 66.43); from u 0.33 the frame
-  is near black: KLK th 1, the whole frame under a #050409 rect at .94 except the two eye glints (#8fa6c8, r 0.012 hh each); glints gone at
-  u 0.45. The girl's face at the bottom: expr scream from u 0.20 (barely visible as the lamp dies).
+  is near black: KLK th 1, the whole frame under a KLK ink rect at .94, then the two eye glints drawn again on top at the creature's eye points
+  (JL.joroCeiling(...).face / eye points, contract; #8fa6c8, r 0.012 hh, the F2 glint); glints gone at u 0.45. The girl's face at the bottom: expr scream from u 0.20 (barely visible as the lamp dies).
 SOUND: lamp out 66.20, scream 66.30 (the girl), tatami drag from 66.40. NOT: no picture of the grab (it happens in the dark).
 CHECK: near black from 66.43 (mean luminance < 6 %) except the glints; no caption.
 ```
