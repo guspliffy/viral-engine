@@ -51,19 +51,21 @@ function motherAt(R, t, x, k) {
 // his shadow on the lit S wall (y 400), HUGE (Director F1): scale 2.3 (head + neck x 150-650, y 300-950 at f 12), the wall point moved W 28 cm (the plan `bundle`
 // for the projection only) so the blob sits behind the bundle / Mother's side; it swells 2.5 % on a 2.2 s breath so the held profile is never dead; from "devil"
 // the scale eases 2.3 -> SC_WING in 14 f so the opened wings span the wall (x 60-1020, y 250-1000)
-const SC_RISE = 2.3, SC_WING = 1.25;
+const SC_RISE = 2.3, SC_WING = 1.25, SC_A = 1.4;   // SC_A: 2A's lens is 1.7x closer, so the same size would leave only a corner: 1.4 keeps the head in frame, the neck leaving the top
 function shadowAt(R, t, s, o = {}) {
-  const e = easeOutSine((t - 5.66) / 0.47), sc = (SC_RISE + (SC_WING - SC_RISE) * (t > 5.66 ? e : 0)) * (1 + 0.025 * Math.sin(Math.PI * 2 * t / 2.2) * (t > 5.66 ? 0 : 1));
+  const e = easeOutSine((t - 5.66) / 0.47), sc = (o.near ? SC_A : SC_RISE + (SC_WING - SC_RISE) * (t > 5.66 ? e : 0)) * (1 + 0.025 * Math.sin(Math.PI * 2 * t / 2.2) * (t > 5.66 ? 1 - e : 1));
   return JD.shadow(t, s, { cam: R.cam, light: FIRE_AT, bundle: [397, 352, 123], wall: { y: 400 }, hh: HH, dir: 1, id: "p1a", scale: sc, ...o }).svg;
 }
 
 function frame(t, x, view, p, over) {
   resetIds();
   const R = jdRoom(view, t, { sets: x.TIM.sets, over: view === "F-MPIL" ? over : { pitch: -7, ...(over ?? {}) }, p, seed: x.shot });
-  const wing = t >= 5.66, sh = shadowAt(R, t, wing ? JD.wingsOpenShadow(t - 5.66) : JD.riseShadow(Math.min(t, 2.4)));
+  const wing = t >= 5.66, sh = shadowAt(R, t, wing ? JD.wingsOpenShadow(t - 5.66) : JD.riseShadow(Math.min(t, 2.4)), { near: view === "F-MPIL" });
   const pool = R.poolAt([440, 352], { r: 60 });
   const mk = view === "F-MPIL" ? pxAt(R, [325, 362, 46]).k : undefined;
-  let svg = R.back + sh + R.floor + pool + R.mid + R.bedBack + motherAt(R, t, x, mk) + R.cover;
+  // 2A (F-MPIL, 11 Dec fix): the box bed's back panel fills the wall behind Mother's head, so the shadow goes over it (before Mother); the other frames keep it on R.back's wall
+  const A = view === "F-MPIL";
+  let svg = R.back + (A ? "" : sh) + R.floor + pool + R.mid + R.bedBack + (A ? sh : "") + motherAt(R, t, x, mk) + R.cover;
   if (view !== "F-MPIL") {
     svg += girlAt(R, t, x).svg;
     const hg = R.cam.project([440, 352, 146]); if (!(t >= 2.6 && t < 5.9)) x.face(hg.x, hg.y, 90);
