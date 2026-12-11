@@ -343,8 +343,47 @@ export function actor(person, o = {}) {
     return { pose: p, Y: Yr, x: 0 };
   } }]);
 
+  // strike (Painted Skin K2, 11 Dec 2026; man + elder; a stick or sword in the screen-side (far) hand, drawn by holdProp): the hand rises to overhead
+  // (up 0.5 s, the arm at 0.85 of its length), waits 0.2 s, comes DOWN to forward in 6 f on an arc round the shoulder (overhead -> forward, a little
+  // below horizontal, the arm at 0.97), holds 2 f, then drops to rest (back 0.6 s). o = { seated: true (sit down, strike, stand up), up, wait, back }.
+  // expr stern, the head nods +6 into the blow. Both clips start and end at the rest stand like every action.
+  A.strike = (o = {}) => {
+    const up = o.up ?? 0.5, wait = o.wait ?? 0.2, dn = 6 / 30, hd = 2 / 30, back = o.back ?? 0.6, tot = up + wait + dn + hd + back, fk = far === "L" ? "sL" : "sR", Lr = P.ua + P.fa;
+    const shW = torso(restPose(0), P)[fk];
+    // arc round the shoulder: th 0 = straight up, 100 deg = forward and 10 below horizontal (world dir, then into the figure frame like reach)
+    const aim = (th, r) => { const a = th * D2R, dirF = mv(Ry(-Yr), unit([d * Math.sin(a), Math.cos(a), 0.15 * Math.sin(a)])); return { dirF, at: mv(Ry(0), mul(dirF, r * Lr)) }; };
+    const arm = (p, t) => {
+      const T = torso(p, P), sh = T[fk], hang = p.hands[far];
+      let th, r, w;
+      if (t < up) { th = 0; r = 0.85; w = ease(t / up); }
+      else if (t < up + wait) { th = 0; r = 0.85; w = 1; }
+      else if (t < up + wait + dn) { const u = ease((t - up - wait) / dn); th = 100 * u; r = 0.85 + 0.12 * u; w = 1; }
+      else if (t < up + wait + dn + hd) { th = 100; r = 0.97; w = 1; }
+      else { th = 100; r = 0.97; w = 1 - ease((t - up - wait - dn - hd) / back); }
+      const a = aim(th, r), elb = add(sh, add(mul(a.dirF, 0.5 * r * Lr), th < 50 ? [d * 0.4, -0.35, -0.4] : [0, -0.5, -0.3]));
+      p.hands = { ...p.hands, [far]: { ...layer(hang, { at: add(sh, a.at), elbow: elb }, w), pose: w > 0.3 ? "hold" : "open" } };
+      p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 6 * ease((t - up) / 0.3) * (1 - ease((t - tot + back) / back)) };
+      p.expr = w > 0.3 ? "stern" : p.expr;
+      return p;
+    };
+    if (!o.seated) return seq("strike", [{ dur: tot, f: (t) => ({ pose: arm(restPose(t), t), Y: Yr, x: 0 }) }]);
+    // seated: the sit action's down / hold / up with the blow in the hold
+    const down = kind === "elder" ? 1.5 : 1.2, upS = 1.2, hold = 0.4 + tot + 0.5;
+    const Sit = (t, dir, v) => {
+      const p = { ...sitToStand(t, { seat: seatH, dur: dir === "down" ? down : upS, dir }, P), expr: "calm" };
+      for (const s2 of ["L", "R"]) if (p.feet?.[s2]) p.feet[s2] = { ...p.feet[s2], ball: [p.feet[s2].ball[0], p.feet[s2].ball[1], p.feet[s2].ball[2] - 0.15] };
+      const J = solve(p, P).J, w = dir === "down" ? ease((t - down + 0.45) / 0.45) : 1 - ease(t / 0.45);
+      for (const s2 of ["L", "R"]) { const sd = sdOf(s2), th = add(mul(add(J["hip" + s2], J["knee" + s2]), 0.5), [sd * 0.05, 0.16, 0.05]); p.hands[s2] = layer(p.hands[s2], { at: th, elbow: add(J["shoulder" + s2], [sd * 0.4, -0.6, -0.8]) }, w); }
+      p.cloth = { run: 0, kneel: 0, sit: v }; p.sway = 0;
+      return { pose: p, Y: Yr, x: 0 };
+    };
+    const D0 = (t) => Sit(t, "down", ease(t / down)), U0 = (t) => Sit(t, "up", 1 - ease(t / upS));
+    return seq("strikeSeated", [brSeg(0.45, (t) => rest(t), D0(0)), { dur: down + hold, f: (t) => { const r = D0(t); if (t > down + 0.4) arm(r.pose, t - down - 0.4); return r; } },
+      { dur: upS, f: U0 }, brSeg(0.45, U0(upS + 1), (t) => rest(t + 2))]);
+  };
+
   // identity-swap / lineup: stand at 3/4 with blinks every ~1.1 s
   A.idle = (dur = 3, bl = [0.6, 1.7, 2.7]) => seq("stand", [{ dur, f: (t) => ({ pose: { ...upright(stand(t, { contra, blinks: bl }, P), P), expr: "calm", cloth: {} }, Y: Yr, x: 0 }) }]);
   return A;
 }
-export const ACTIONS = ["stand", "walk", "run", "reach", "point", "turn", "lookUp", "scream", "sit", "kneel", "hideFace"];
+export const ACTIONS = ["stand", "walk", "run", "reach", "point", "turn", "lookUp", "scream", "sit", "kneel", "hideFace", "strike"];
