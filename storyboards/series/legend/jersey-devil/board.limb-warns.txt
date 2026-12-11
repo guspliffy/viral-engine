@@ -5,3 +5,9 @@ intended * HAND_SIZE girl.L  stock child hand by design, 0.44 head heights again
 intended * HAND_SIZE girl.R  stock child hand by design, 0.44 head heights against the 0.45 gate
 intended S24 *_POP devil*  dropIn: he falls out of the chimney mouth in one frame, then stepOut on one clock
 intended S24 HAND_EDGE devil.R  first frame of the dropIn, the hand is cut by the hearth mouth clip
+intended S4 *_POP devil*  JD.burst: he uncurls out of the blanket in 60 frames, the fast unfold is the scare (spec 4)
+intended S5 *_POP devil*  JD.wheel + chimneyUp: yaw steps and the leap up the flue are fast by design (spec 5)
+intended S25 *_POP *  framing cut at 69.47 inside the shot, the two framings are not continuous
+intended S25 HEAD_POP devil  framing cut at 69.47 inside the shot, the two framings are not continuous
+intended S27 NECK_POP *  framing cut at 73.90 (F-CLX to F-27) inside the shot, not continuous
+intended S28 NECK_POP *  framing cut at 75.95 (F-CLX to F-LAPW) inside the shot, not continuous
