@@ -44,3 +44,7 @@
   clumps), 9 shapes per DESIGN.
 - p2d shot 30: the smoke stream is a thin green line from off frame; the cloud must be in frame left of the gourd and visibly
   shrink into it (stream 0.5 -> 0.06 wide), gourd jumps 3 times.
+- p3a shot 32: Chen's head is cut by the right frame edge and Wang is not in frame. Frame Chen kneeling at the bed (whole head and
+  shoulders in frame) with Wang's still face on the pillow beside her, then her turn to the Taoist.
+- p3a shot 34: a big dark passer-by fills the foreground and the madman on the heap is a speck. The madman on his heap must be
+  the subject (>= 450 px tall seated, centre), two or three small passers-by stepping around him, Chen arriving and kneeling.
