@@ -33,7 +33,7 @@ function kneelGirl(R, A, clip, tc, o) {
   const pool = R.poolAt([440, 352, 0], { r: 60 });
     if (tc < m.kneeled || tc >= m.fall + 0.4) return { svg: drawLayered(girl, { ...s.pose, expr: o.expr ?? s.pose.expr }, at), pose: s.pose, at, pool, k };
   const wool = { id: "bundle" + o.id, grip: [0, 0], grip2: [f * 0.9 * k, 0], k: 1, turn: false, draw: (x, y) => o.prop ? o.prop(x + f * 0.45 * k, y, k) : "" };
-  const hb = holdBoth(A, { pose: { ...s.pose, expr: o.expr ?? s.pose.expr }, Y: s.yaw, x: s.x }, at, wool, { target: o.target ?? (() => [f * 0.4, 3.1]), t: tc, t0: m.kneeled, ramp: 0.2, reach: { t1: m.fall + 0.4 }, log: !!o.log });
+  const hb = holdBoth(A, { pose: { ...s.pose, expr: o.expr ?? s.pose.expr }, Y: s.yaw, x: s.x }, at, wool, { target: o.target ?? (() => [f * 0.4, 3.1]), t: tc, t0: m.kneeled, ramp: o.ramp ?? 0.4, reach: { t1: m.fall + 0.4 }, log: !!o.log });
   return { svg: drawLayered(girl, hb.pose, at) + (o.prop ? hb.svg : ""), pose: hb.pose, at, pool, k, ctr: [hb.x + f * 0.45 * k, hb.y] };
 }
 
@@ -69,7 +69,7 @@ function shot4(t, x) {
   // the girl's face px (plan point above her knee): the muzzle target + keep-out disc
   const faceQ = R.cam.project([442, 352, 114]), face = [faceQ.x, faceQ.y];
   // the bundle's middle px = between her mittens in A (hoofKick's anchor); in B it is gone
-  const g = kneelGirl(R, Ag, clip, tc, { id: 4, expr, target: A ? undefined : () => [Ag.dir * 0.3, 2.9], prop: A && f < 6 ? () => "" : null, log: false });
+  const g = kneelGirl(R, Ag, clip, tc, { id: 4, expr, ramp: A ? 0.2 : 0.4, target: A ? undefined : () => [Ag.dir * 0.3, 2.9], prop: A && f < 6 ? () => "" : null, log: false });
   const ctr = g.ctr ?? [gq.x, gq.y - 3 * g.k], bun = { x: ctr[0], y: ctr[1] };   // the bundle's middle = between her mittens
   const S = JD.burst(u, { at: { x: hq.x, y: hq.y, k: hq.k }, bundle: [bun.x, bun.y], face, yaw: -90 });
   const D = JD.draw(S, { ...S.at, k: hq.k }, { keepOut: [{ x: face[0], y: face[1], r: 0.6 * g.k }] });
