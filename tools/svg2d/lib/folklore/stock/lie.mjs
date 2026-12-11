@@ -79,10 +79,11 @@ export function lieSide(A, t, o = {}) {
   const edge = o.edge ?? 1e9 * dir, water = o.water ?? surf + 0.5 * k, S0 = o.slide ?? {}, sl = S0.d ? S0.d * ease((t - (S0.t0 ?? 0)) / (S0.dur ?? 2)) : 0;
   const footIn = clamp(val(o.footIn, t)), sink = clamp(val(o.sink, t)), wake = clamp(val(o.wake, t)), curl = o.curl ?? 40 / 90, flex = clamp(curl) * 90;   // flex = the knee bend in deg (curl 0.444 = 40 deg)
   const rot0 = -90 * dir, Y = (o.yaw ?? (view === "above" ? -38 : -12)) * dir, B = dir > 0 ? "R" : "L", T = other(B);   // B = the bottom side, T = the top side
-  const x = x0 + dir * sl * k, th = P.thigh + P.shin;
+  const x = x0 + dir * sl * k, th = P.thigh + P.shin, sinY = Math.sin(Y * D2R);
+  const pl = (z) => -z * sinY * dir * k;   // the rock top is a plane: from above (yaw 38) a point toward the camera sits lower on screen by this (px), so contact heights shift with the figure depth z
   const lids = o.lids ?? "fakeSleep", pulse = (o.pulse ?? []).some((tp) => t >= tp && t < tp + 4 / 30);
   // the body lies ON the rock: shoulder, hip, thigh (knee) and the arm under the head touch the surface line (gap 0 +-0.03 hh, returned in .gaps); the torso axis is within 5 deg of the rock
-  const build = (atY, tau, w, ht = 0) => {
+  const build = (atY, tau, w, ht = 0, ah = 0.3) => {
     const rot = rot0 + dir * tau, at = { x, y: atY, k, yaw: Y, rot, on: o.on }, p = stand(t, { contra: dir, blinks: [] }, P), pivot = [0, P.hip, 0];
     p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = dir * 25 * w; p.bend = 0; p.roll = 0; p.legPole = [0, 0, 1];
     p.head = headTilt(P, dir * ht * (1 - w) + 0.5 * p.side, 8 - 6 * w);
@@ -91,7 +92,7 @@ export function lieSide(A, t, o = {}) {
     const pel = project([0, P.hip, 0], at, Y, pivot), hipB = project([sdOf(B) * P.hw, P.hip, 0], at, Y, pivot), hipT = project([sdOf(T) * P.hw, P.hip, 0], at, Y, pivot);
     // legs: both knees bent `flex` deg (thigh up toward the camera by half of it, shin back), the bottom leg ON the rock (ankle 0.17 hh over it), the top leg stacked on it (or hanging over the edge into the pool)
     const a1 = P.thigh, b1 = P.shin, D3 = Math.sqrt(a1 * a1 + b1 * b1 + 2 * a1 * b1 * Math.cos(flex * D2R));
-    const ankB = [hipB[0] + dir * Math.sqrt(Math.max(0.01, D3 * D3 - ((surf - 0.17 * k - hipB[1]) / k) ** 2)) * k, surf - 0.17 * k];
+    const ankB = [hipB[0] + dir * Math.sqrt(Math.max(0.01, D3 * D3 - ((surf - 0.15 * k - hipB[1]) / k) ** 2)) * k, surf - 0.15 * k];
     const restT = [ankB[0] + dir * 0.05 * k, ankB[1] - 0.34 * k];
     const hangT = [edge + dir * (0.22 * k + (o.footDx ?? 0) * k) + sl * k * 0.4 * dir, lerp(surf - 0.1 * k, water + (0.2 + 0.4 * sink) * k, 1)];
     const inW = footIn > 0 || sink > 0;
@@ -100,14 +101,16 @@ export function lieSide(A, t, o = {}) {
       let tg = S === B ? ankB : inW ? [lerp(restT[0], hangT[0], footIn), lerp(restT[1], hangT[1], footIn)] : restT, cz = S === B ? 0.02 : 0.2;
       const hp = S === B ? hipB : hipT, reach = (th * 0.995) * k, d = Math.hypot(tg[0] - hp[0], tg[1] - hp[1]);
       if (d > reach) tg = [hp[0] + ((tg[0] - hp[0]) * reach) / d, hp[1] + ((tg[1] - hp[1]) * reach) / d];
-      const an = toFig(tg, at, Y, pivot, cz); an[2] = Math.max(an[2], 0.02);
+      let an = toFig(tg, at, Y, pivot, cz);
+      if (S === B && !inW) { tg = [tg[0], tg[1] + pl(an[2])]; an = toFig(tg, at, Y, pivot, cz); }   // the bottom ankle rests on the plane at its own depth
+      an[2] = Math.max(an[2], 0.02);
       p.feet[S] = { ball: ballFor(an, 66, P), pitch: 66, planted: false, yaw: 0 };
     }
     // arms: the bottom arm lies on the rock, the elbow ahead of the head, the forearm folded back under the cheek (her pillow); the top arm lies along her side over the hip
     const T0 = solve({ ...p, hands: {} }, P).T, shB = B === "L" ? T0.sL : T0.sR, shT = T === "L" ? T0.sL : T0.sR, sB = sdOf(B), sT = sdOf(T);
     const shS = project(shB, at, Y, pivot), hd0 = project([0, P.head, 0], at, Y, pivot);
     // the arm is drawn flat (folkFigure flatArm: full bone lengths in the picture plane): a wrist right beside the shoulder puts the elbow ua away along the rock, ahead of the head, with the forearm folded back over the upper arm
-    const wS = [shS[0] - dir * 0.1 * k, surf - 0.3 * k], eP = [shS[0] - dir * 1.0 * k, surf - 0.14 * k];
+    const wS = [shS[0] - dir * 0.1 * k, surf - ah * k + pl(0.5)], eP = [shS[0] - dir * 1.0 * k, surf - 0.14 * k + pl(0.1)];
     const hBrest = { at: toFig(wS, at, Y, pivot, 0.55), elbow: toFig(eP, at, Y, pivot, 0.1), pose: "open", touch: { id: person.owner } };
     const push = [shS[0] - dir * 0.35 * k, surf - 0.14 * k];   // waking: she props herself on the hand under the shoulder, the elbow behind it
     const hB = w > 0 ? { at: toFig([lerp(wS[0], push[0], w), lerp(wS[1], push[1], w)], at, Y, pivot, lerp(0.55, 0.3, w)), elbow: toFig([lerp(eP[0], shS[0] + dir * 0.3 * k, w), lerp(eP[1], surf - 0.5 * k, w)], at, Y, pivot, lerp(0.1, -0.2, w)), pose: "open", touch: { id: person.owner } } : hBrest;
@@ -116,16 +119,20 @@ export function lieSide(A, t, o = {}) {
     p.hands = { [B]: hB, [T]: hT };
     return { at, p };
   };
-  const solveR = (F) => solveQ(person, F.p, F.at), RS = 0.16, RH = 0.3, RK = 0.14;
-  const bot = (R) => ({ sh: R.P["shoulder" + B][1] + RS * k, hp: R.P["hip" + B][1] + RH * k, kn: R.P["knee" + B][1] + RK * k });
+  const solveR = (F) => solveQ(person, F.p, F.at), RS = 0.14, RH = 0.24, RK = 0.18;
+  const bot = (R) => ({ sh: R.P["shoulder" + B][1] + RS * k, hp: R.P["hip" + B][1] + RH * k, kn: R.P["knee" + B][1] + RK * k - pl(R.J["knee" + B][2]) });
   // rest contact (wake 0): tilt the torso axis (at most 5 deg) so shoulder and hip rest on the rock together, then drop the body onto it. Waking lifts head + shoulders about the SAME pelvis (no travel)
   const f = (tau) => { const b = bot(solveR(build(surf - 0.6 * k, tau, 0))); return b.sh - b.hp; };
-  const headY = (ht) => solveR(build(atY, tau, 0, ht)).P.head[1] + 0.5 * k - (surf - 0.3 * k);   // the head's lowest point vs the top of the arm under it (> 0: sunk in)
+  const headY = (ht) => solveR(build(atY, tau, 0, ht, ah)).P.head[1] + 0.5 * k - (surf - 0.3 * k + pl(0.5));   // the head's lowest point vs the top of the arm under it (> 0: sunk in)
   const f0 = f(-5), f1 = f(5), tau = clamp(f0 === f1 ? 0 : -5 + (10 * -f0) / (f1 - f0), -5, 5);
   let atY = surf - 0.6 * k; for (let i = 0; i < 5; i++) { const b = bot(solveR(build(atY, tau, 0))); atY += surf - Math.max(b.sh, b.hp); }   // the ankles are screen targets: settle in a few passes
+  let a0 = 0, a1 = 0.9;   // the elbow rests on the rock (its lowest point on the plane): bisect the height of the wrist target (the flat arm's fold decides where the elbow lands)
+  const elbowDown = (a) => { const Rr = solveR(build(atY, tau, 0, 0, a)); return Rr.P["elbow" + B][1] + 0.13 * k - pl(Rr.J["elbow" + B][2]) - surf; };
+  for (let i = 0; i < 20; i++) { const m = (a0 + a1) / 2; if (elbowDown(m) > 0) a0 = m; else a1 = m; }
+  const ah = (a0 + a1) / 2;
   let h0 = -25, h1 = 25;   // the head rests on the arm: head bottom = arm top (bisect on the head roll; at most 25 deg)
   for (let i = 0; i < 24; i++) { const m = (h0 + h1) / 2; if (headY(m) > 0) h0 = m; else h1 = m; }
-  const ht = (h0 + h1) / 2, F = build(atY, tau, wake, ht); let R = solveR(F);
+  const ht = (h0 + h1) / 2, F = build(atY, tau, wake, ht, ah); let R = solveR(F);
   if (wake > 0.05) {   // waking: the head follows the neck line (headcheck HEAD_TILT): turn it to the neck -> head direction, three damped passes
     for (let i = 0; i < 3; i++) {
       const nk = R.P.neck, hc = R.P.head, a = (Math.atan2(hc[0] - nk[0], -(hc[1] - nk[1])) / D2R), cur = F.p.head.tilt + F.at.rot;
@@ -133,9 +140,9 @@ export function lieSide(A, t, o = {}) {
     }
   }
   const pt = (nm) => [R.P[nm][0], R.P[nm][1]], gp = (nm, r) => +((surf - (R.P[nm][1] + r * k)) / k).toFixed(3);
-  const rest = solveR(build(atY, tau, 0, ht)), gap = (nm, r) => +((surf - (rest.P[nm][1] + r * k)) / k).toFixed(3);
+  const rest = solveR(build(atY, tau, 0, ht, ah)), gap = (nm, r) => +((surf + (/knee|wrist|elbow/.test(nm) ? pl(rest.J[nm][2]) : 0) - (rest.P[nm][1] + r * k)) / k).toFixed(3);
   // gaps (hh, + = above the rock, at rest): hip, shoulder, thigh (knee), forearm under the head (wrist; its top touches the head: head bottom - forearm top)
-  const gaps = { hip: gap("hip" + B, RH), shoulder: gap("shoulder" + B, RS), thigh: gap("knee" + B, RK), arm: gap("wrist" + B, 0.14), headOnArm: +(((surf - 0.28 * k) - (rest.P.head[1] + 0.5 * k)) / k).toFixed(3) };
+  const gaps = { hip: gap("hip" + B, RH), shoulder: gap("shoulder" + B, RS), thigh: gap("knee" + B, RK), arm: gap("elbow" + B, 0.13), headOnArm: +(((surf - 0.28 * k + pl(0.5)) - (rest.P.head[1] + 0.5 * k)) / k).toFixed(3) };
   void gp;
   return { kind: "lieSide", pose: F.p, at: F.at, dir, view, surf, edge, water, x, tilt: tau, gaps,
     contacts: { hip: pt("hip" + B), shoulder: pt("shoulder" + B), thigh: pt("knee" + B), arm: pt("wrist" + B), head: pt("head") },
@@ -284,13 +291,14 @@ export function dragFeetFirst(A, t, o = {}) {
   let trav = 0; { const N = Math.max(0, Math.ceil(tt * 120)); for (let i = 0; i < N; i++) trav += speed * (1 - 2 * rAt((i + 0.5) * (tt / N))) * (tt / N); }   // hh travelled along fd
   const x0 = o.x ?? 540, y0 = o.pelY ?? (floor - 0.4 * k), pelX = x0 + fd[0] * trav * k, pelYa = y0 + fd[1] * trav * k;
   const pivot = [0, P.hip, 0], ankY = floor - (P.ankle + lerp(0.28, 0.06, r)) * k;
-  const claw = (u) => { u = ((u % 1) + 1) % 1; const R0 = 0.94 * (P.ua + P.fa), drift = 0.6 * speed * T * 0.5; return u < 0.5 ? { rel: R0 - drift * (u / 0.5), lift: 0, grip: true } : { rel: R0 - drift + drift * ease((u - 0.5) / 0.5), lift: 0.12 * Math.sin(Math.PI * (u - 0.5) / 0.5), grip: false }; };
+  // the claw: the arm is drawn flat at full length (an elbow may not rise over the shoulder while the hand is below it), so both arms lie almost straight on the mat; a hand takes 8 f: it lifts (0.15 hh), reaches 0.06 hh further and lands, then the other (grip = the fist closes while it is planted)
+  const claw = (u) => { u = ((u % 1) + 1) % 1; const R0 = 0.997 * (P.ua + P.fa), drift = 0.02; return u < 0.5 ? { rel: R0 - drift * (u / 0.5), lift: 0, grip: true } : { rel: R0 - drift + 1.3 * drift * ease((u - 0.5) / 0.5) - 0.3 * drift * ease((u - 0.5) / 0.5) ** 2 * 0, lift: 0.15 * Math.sin(Math.PI * (u - 0.5) / 0.5), grip: false }; };
   let handsAt = null;
   const build = (atY) => {
     const at = { x: pelX, y: atY, k, yaw: Y, rot, on: o.on }, p = stand(tt, { contra: dir, blinks: [] }, P);
     p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = 0; p.bend = 0; p.roll = 0; p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
     p.expr = o.expr ?? "fear";
-    p.head = headTilt(P, view === "above" ? 0 : dir * 24, -12);
+    p.head = { ...headTilt(P, view === "above" ? 0 : dir * (o.headLift ?? 62), -12), yaw: (o.headTurn ?? 55) * dir * (view === "above" ? 0.5 : 1) };   // the head turned to one side (cheek toward the camera), lifted a little off the mat
     p.feet = {}; p.legPoles = {};
     const q = footPitchFor(Y, rot, dir > 0 ? 12 : 168);   // toes trail along the floor, pointing away from the head
     for (const S of ["L", "R"]) {
@@ -307,23 +315,44 @@ export function dragFeetFirst(A, t, o = {}) {
       const wc = [shS[0] + hd[0] * c.rel * k, (view === "above" ? shS[1] + hd[1] * c.rel * k : floor - 0.14 * k) - c.lift * k];
       const side = (S === "L" ? 1 : -1) * 0.09 * k, wh = [handsAt[0] - hd[1] * side * 0 + (fd[1] ? side * 0.7 : 0), handsAt[1] + (fd[1] ? 0 : side * 0.0)];
       const w = [lerp(wc[0], wh[0], r), lerp(wc[1], wh[1], r)];
-      p.hands[S] = { at: toFig(w, at, Y, pivot, cz), elbow: add(sh3, [sdOf(S) * 0.5, 0.2, 0.9]), pose: c.grip && r < 0.5 ? "hold" : "open", touch: { id: person.owner } };
+      p.hands[S] = { at: toFig(w, at, Y, pivot, cz), elbow: view === "above" ? add(sh3, [sdOf(S) * 0.5, 0.2, 0.9]) : add(sh3, [sdOf(S) * 0.2, 0, -0.9]), pose: c.grip && r < 0.5 ? "hold" : "open", touch: { id: person.owner } };
     }
     return { p, at };
   };
   let atY = (view === "above" ? pelYa : floor - 0.4 * k) + P.hip * k, F = build(atY), R;
   if (view !== "above") {
-    const names = JN.filter((nm) => !/^head|toe|wrist|elbow/.test(nm));   // the wrists are pinned to the floor on screen: the body settles on its own parts
+    const names = ['shoulderL', 'shoulderR', 'chest', 'waist', 'pelvis'];   // chest and belly ON the mat: the torso settles on its own joints (the wrists, elbows and head are placed on or over the floor)
     for (let i = 0; i < 4; i++) { R = solveQ(person, F.p, F.at); atY += floor - lowest(R, k, names); F = build(atY); }
   }
   R = solveQ(person, F.p, F.at);
   const pt = (nm) => [R.P[nm][0], R.P[nm][1]];
   const cut = o.cut ? { c: o.cut.c ?? o.cut, n: o.cut.n ?? fd } : null;   // the dark corner: keep what is behind the line (points p with (p - c) . n < 0)
-  return { kind: "dragFeetFirst", pose: F.p, at: F.at, view, heading: h, dir, floor, x: pelX, rev: r, travel: trav, ankle: { L: pt("ankleL"), R: pt("ankleR") }, ankleMid: mid2(pt("ankleL"), pt("ankleR")), headAt: pt("head"), wrist: { L: pt("wristL"), R: pt("wristR") }, handsAt, hip: pt("pelvis"), cut, state: { pose: F.p } };
+  return { kind: "dragFeetFirst", pose: F.p, at: F.at, view, heading: h, dir, floor, x: pelX, rev: r, travel: trav, ankle: { L: pt("ankleL"), R: pt("ankleR") }, ankleMid: mid2(pt("ankleL"), pt("ankleR")), kneeMid: mid2(pt("kneeL"), pt("kneeR")), vel: [fd[0] * speed * (1 - 2 * r), fd[1] * speed * (1 - 2 * r)], tt, headAt: pt("head"), wrist: { L: pt("wristL"), R: pt("wristR") }, handsAt, hip: pt("pelvis"), cut, state: { pose: F.p } };
+}
+// hair and hem lag 4-8 f behind the pull (K2-2): the hair locks stream away from the pull from the head, the hem lobes lift off the thighs the same way, by speed x (4..8 f, breathing with the claw cycle);
+// the whole figure is at rest when she is not moving. back = drawn before the figure (hair past the head), front = over it (hem lobes).
+function lagSvg(person, s) {
+  const k = s.at.k, v = s.vel, sp = Math.hypot(v[0], v[1]);
+  if (sp < 0.05) return { back: "", front: "" };
+  const lg = [-v[0] / sp, -v[1] / sp], nr = [-lg[1], lg[0]], ph = (s.tt * 30) / 16 * 2 * Math.PI, f8 = (6 + 2 * Math.sin(ph)) / 30, L = sp * f8 * k * (s.view === "above" ? 1 : 1);
+  const hair = person.colours.hair ?? "#15111c", top = person.colours.top ?? "#e6e2ee", topS = person.colours.topS ?? shadeOf(top), sw = Math.max(1.5, 0.03 * k);
+  const lock = (root, len, wid, wav, col, edge) => {   // a tapered lock from root along lg, bent by wav (px) sideways
+    const tip = [root[0] + lg[0] * len, root[1] + lg[1] * len], mid = [(root[0] + tip[0]) / 2 + nr[0] * wav, (root[1] + tip[1]) / 2 + nr[1] * wav];
+    const a1 = [root[0] + nr[0] * wid / 2, root[1] + nr[1] * wid / 2], a2 = [root[0] - nr[0] * wid / 2, root[1] - nr[1] * wid / 2];
+    const m1 = [mid[0] + nr[0] * wid * 0.3, mid[1] + nr[1] * wid * 0.3], m2 = [mid[0] - nr[0] * wid * 0.3, mid[1] - nr[1] * wid * 0.3];
+    return `<path d="M${n(a1[0])},${n(a1[1])} Q${n(m1[0])},${n(m1[1])} ${n(tip[0])},${n(tip[1])} Q${n(m2[0])},${n(m2[1])} ${n(a2[0])},${n(a2[1])} Z" fill="${col}" stroke="${edge}" stroke-width="${n(sw)}" stroke-linejoin="round"/>`;
+  };
+  let back = "", front = "";
+  const hd = s.headAt, ct = 0.5 * k;
+  for (const [i, off] of [-0.22, 0.02, 0.24].entries()) back += lock([hd[0] + nr[0] * off * k, hd[1] + nr[1] * off * k], ct + L * (1.1 - 0.25 * i) + 0.05 * k, 0.26 * k, Math.sin(ph + i * 1.7) * 0.07 * k, hair, INK);
+  const kn = s.kneeMid;
+  for (const [i, off] of [-0.13, 0.13].entries()) front += lock([kn[0] + nr[0] * off * k, kn[1] + nr[1] * off * k], 0.22 * k + L * (0.9 + 0.2 * i), 0.2 * k, Math.sin(ph + 2 + i * 2.1) * 0.05 * k, top, INK);
+  void topS;
+  return { back, front };
 }
 // the drag drawn, the legs swallowed by the dark corner: a half-plane cut (o.cut = { c: [x, y], n: [nx, ny] }), the figure kept where (p - c) . n < 0
 export function drawDrag(person, s) {
-  const ds = person.layers?.length ? drawLayered : drawStock, svg = ds(person, s.pose, s.at);
+  const ds = person.layers?.length ? drawLayered : drawStock, lag = lagSvg(person, s), svg = lag.back + ds(person, s.pose, s.at) + lag.front;
   if (!s.cut) return svg;
   const id = uid("dc"), c = s.cut.c, nn = unit([s.cut.n[0], s.cut.n[1], 0]), tg = [-nn[1], nn[0]], W = 5000;
   const a = [c[0] + tg[0] * W, c[1] + tg[1] * W], b = [c[0] - tg[0] * W, c[1] - tg[1] * W];

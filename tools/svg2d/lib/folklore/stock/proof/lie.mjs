@@ -9,7 +9,7 @@
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/lie.mjs     (also armcheck / legcheck / facecheck.mjs --every 0.1, contactcheck)
 //   LIE_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/lie.mjs [dir]            -> the sheets lie-moves.jpg (k 80) + lie-moves-k40.jpg + lie-moves-k150.jpg
 import { logSurface } from "../../../contacts.mjs";
-import { resetIds, makeStock } from "../stock.mjs";
+import { resetIds } from "../stock.mjs";
 import { preset } from "../presets.mjs";
 import { drawLayered } from "../layers.mjs";
 import { actor } from "../actions.mjs";
@@ -20,11 +20,10 @@ import { smooth } from "../../../kit/skeleton.mjs";
 export const W = 1080, H = 1920, FPS = 12, HEAD = "";
 export const LAST = {};   // the head point of the last scene drawn (for the sheet crops)
 const ease = smooth, PH = 960, WALL = "#2d2644", GREY = "#cfc6d8";
-const night = { top: "#e6e2ee", topS: "#c4c0d6", hair: "#15111c", hairS: "#0d0a12", browC: "#15111c" };   // DESIGN 3: hair #15111c; browC switches the girl face on (slit / fakeSleep / shout lids)
-// stand-ins for the director's presets (girl-redskirt / girl-palenight are not committed): the same child slots, the DESIGN 3 colours
-const girlDay = makeStock("child", { owner: "girl", head: "round", hair: "bob", face: "freckles", garment: "blusa", palette: "llano", colours: { skirt: "#d23a34", skirtS: "#a3262a", top: "#f4efe6", topS: "#d9d2c8", hair: "#15111c", hairS: "#0d0a12", brow: "none", browC: "#15111c" } });
-const girlNight = makeStock("child", { owner: "girlN", head: "round", hair: "bob", face: "freckles", garment: "nightshirt", palette: "cream", colours: night });
-const father = makeStock("man", { owner: "father", head: "square", hair: "crop", face: "clean" });
+// the director's presets (committed): girl-redskirt (day), girl-palenight (night), man-woodcutter
+const girlDay = preset("girl-redskirt", { owner: "girl" });
+const girlNight = preset("girl-palenight", { owner: "girlN" });
+const father = preset("man-woodcutter", { owner: "father" });
 const gran = preset("granny-kappogi", { owner: "gran" });
 const aGirl = actor(girlDay, { dir: 1 }), aNight = actor(girlNight, { dir: 1 }), aMan = actor(father, { dir: 1 }), aGran = actor(gran, { dir: 1 });
 const label = (t, x, y, k) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="${Math.max(14, 0.3 * k)}" fill="${GREY}">${t}</text>`;
@@ -36,7 +35,7 @@ const ripple = (x0, x1, y, k, u, rows = 4) => Array.from({ length: rows }, (_, r
 
 // ================================================================== lieSide scene (k, y0 panel top)
 export function sceneLieSide(view, u, k, y0) {
-  const s = k / 88, surf = y0 + 480 * s, edge = 720 * s, water = surf + 0.42 * k, x = edge - 1.62 * k;
+  const s = k / 88, surf = y0 + 480 * s, edge = 720 * s, water = surf + 0.42 * k, x = edge - 1.4 * k;
   const ease2 = (a, d) => ease((u - a) / d), grab = [edge - 0.25 * k, surf - 2.1 * k];
   const st = lieSide(aGirl, u, { k, x, y: surf, edge, water, dir: 1, view, footIn: 1, pulse: [1.2, 2.0, 2.8], slide: { t0: 3.0, dur: 1.4, d: 0.3 }, sink: (t) => ease2(4.0, 1.0), wake: (t) => ease2(5.0, 0.7), grabAt: grab });
   LAST.head = st.headAt; LAST.pel = st.hip;
