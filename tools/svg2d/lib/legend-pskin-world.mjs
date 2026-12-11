@@ -106,9 +106,9 @@ const S1 = PLAN.S1, S2 = PLAN.S2, S3 = PLAN.S3;
 // ---------------------------------------------------------------- anchors (3D points, cm)
 export const ANCHORS = {
   // S1
-  s1Hole: S1.HOLE.c, s1HoleTop: [0, 0, 161], s1HoleBot: [0, 0, 109], s1WindowC: [0, 0, 140], s1Table: [20, -105, 38], s1Candle: S1.STUDY.candle, s1Skin: S1.STUDY.skinOnTable,
-  s1DemonKneelHead: [20, -150, 100], s1DemonStandHead: [20, -170, 172], s1DemonStandFeet: [20, -170, 15], s1DemonChest: [20, -170, 125], s1DemonHandL: [-5, -160, 130],
-  s1WangHead: [-24, 150, 150], s1WangHand: [-12, 6, 118], s1GateC: S1.GATE.c, s1GateTop: [620, 0, 235], s1Wang6Start: [-30, 90, 85], s1Wang6End: [560, 60, 85], s1Jar: [150, 60, 45], s1Plum: [450, 170, 150],
+  s1Hole: [0, 0, 107], s1HoleTop: [0, 0, 178], s1HoleBot: [0, 0, 36], s1WindowC: [0, 0, 105], s1Table: [20, -105, 38], s1Candle: [58, -112, 38], s1Skin: S1.STUDY.skinOnTable,
+  s1DemonKneelHead: [20, -150, 82], s1DemonStandHead: [20, -170, 172], s1DemonStandFeet: [20, -170, 15], s1DemonChest: [20, -170, 125], s1DemonHandL: [-5, -160, 130],
+  s1WangHead: [-24, 150, 138], s1WangHand: [-39, 6, 23], s1GateC: S1.GATE.c, s1GateTop: [620, 0, 235], s1Wang6Start: [-30, 90, 85], s1Wang6End: [560, 60, 85], s1Jar: [150, 60, 45], s1Plum: [450, 170, 150],
   s1ScrollJar: [190, -330, 40], s1Shelf: [-150, -410, 100],
   // S2
   s2Temple: [0, 0, 130], s2TempleTop: [0, 0, 260], s2StallTable: [-250, 420, 75], s2TaoistHead: [-250, 360, 160], s2TaoistHands: [-250, 400, 105], s2WangHead8: [-190, 560, 150], s2ChenHead22: [-205, 520, 140],
@@ -132,8 +132,8 @@ const V = (set, shots, note, v) => ({ ...v, set, shots, note });
 export const track = (name, g) => ({ C: [0, g.y - 300, 120], yaw: 90, pitch: -1, F: 1400, cx: 540, cy: 960 });
 const RAW = {
   // ---- S1 (study + courtyard)
-  "s1-hole": V("S1", [1], "frame 0: from behind Wang's shoulder (head + hand lower left) through the torn hole; the demon whole at her table; slow push (PUSH 1)", look([6, 255, 168], A.s1Hole, 1750)),
-  "s1-hole-end": V("S1", [1], "end of the push of shot 1: closer to the hole", look([2, 180, 160], A.s1Hole, 2300)),
+  "s1-hole": V("S1", [1], "frame 0: from behind Wang's shoulder (head + hand lower left) through the torn hole; the demon whole at her table; slow push (PUSH 1)", { C: [20, 278, 210], yaw: -90, pitch: 0, F: 1750, cx: 814, cy: 347 }),   // B2: straight-on shift lens (key-I1: window x 278-1097, hole c (688, 996), table 605-1024)
+  "s1-hole-end": V("S1", [1], "end of the push of shot 1: closer to the hole", { C: [20, 230, 205], yaw: -90, pitch: 0, F: 1900, cx: 765, cy: 170 }),   // B2: end of the push, hole ~1000 px wide fills the frame
   "s1-inside-med": V("S1", [2], "inside, medium: she stands and shakes the skin out; camera inside at the window wall", look([10, -25, 125], A.s1DemonChest, 1100)),
   "s1-close": V("S1", [3], "close: the skin slides down over her head (face >= 400 px)", look([10, -40, 135], [20, -170, 150], 2400)),
   "s1-from-inside": V("S1", [4], "from inside behind her: the torn hole + Wang's eye, her head foreground turns to it", look([55, -270, 150], A.s1Hole, 1500)),

@@ -45,7 +45,9 @@ const TABLE = [
   ["tile", "#6a5c5a", "#3e4678", "#2c2e64"], ["plaster", "#eddcc0", "#7078ae", "#545894"], ["earth", "#8a6a50", "#40467a", "#2c2c66"], ["earthLit", "#d0a870", "#7482b4", "#585ca0"],
   ["jar", "#4e8070", "#34507a", "#2a4670"], ["plum", "#4e3c3c", "#26305c", "#1a1e4c"],
   // S1 inside (candle room)
-  ["iwall", "#d8a068", "#b07a58", "#8a6272", "#5a4c84"], ["wood", "#7a4a32", "#68443c", "#503c52", "#32305e"], ["floor", "#9a6a46", "#7a5848", "#5e4a62", "#3e3a6a"],
+  ["iwall", "#d8a068", "#b07a58", "#8a5a40", "#7a4c36"], ["wood", "#7a4a32", "#68443c", "#603e30", "#5a3a2c"], ["floor", "#9a6a46", "#7a5848", "#70503a", "#6a4630"],
+  // S1 study, warm at every threat (B2 fix, 11 Dec): table wood, floor mat, back-wall paper, bamboo blind; the paper-window colours are constants in E (the candle lights it from inside)
+  ["twood", "#7a3a2a", "#6a3a30", "#643628", "#5e3426"], ["smat", "#bc9a5c", "#a88450", "#98743e", "#8a683a"], ["sscroll", "#e0cc9c", "#d8b27a", "#c89c62", "#b88c52"], ["bamboo", "#d8b878", "#c8a868", "#b89858", "#a88848"],
   ["lattice", "#4a2e22", "#2e2a50", "#201e4a"], ["lacquer", "#6a2e26", "#4a2c3e", "#2e2252"], ["paper", "#f3e3c0", "#b8c4ea", "#8c96c8"],
   ["mat", "#bc9a5c", "#7a6a70", "#52507c"], ["shelf", "#5a3a2a", "#3a3250", "#262458"], ["scroll", "#e0cc9c", "#9a9ab8", "#6e72a4"],
   // S2 lane
@@ -69,6 +71,9 @@ const DAWN = {
 };
 export const E = {
   candle: "#ffc46b", candlePool: "#ffb050", lamp: "#ffc46b", lampPool: "#ffae4a", lantern: "#ff7a4a", lanternPool: "#ff9a58", moon: "#e8efff", doorGlow: "#bcd8ff",
+  // study (B2 fix): constants, never mood-blended (candle-lit paper window, torn flaps, lantern, blossom, peony, vase)
+  paperGlow: "#e8b25a", paperGlowL: "#d9a24a", paperGlowH: "#f4c46c", paperUnder: "#f4e2b8", paperUnderL: "#d8b87c", petal: "#c8563e", lanternRed: "#e0564a", lanternGold: "#e8b04a",
+  blossom: "#fbeaea", blossomPink: "#e88aa0", peony: "#d84a6a", peonyL: "#a8304e", leaf: "#2f7a66", leafL: "#1e5a52", branch: "#3e2a3e", porcelain: "#e6eef6", porcelainBlue: "#3a5ca8",
   demonGreen: "#4f7f52", demonRim: "#a8e8b4", shadowPaper: "#26244a", shadowGround: "#151338", heartGlow: "#ff4a3a", vig: "#12102e", ink: INK,
 };
 const NO_DERIVE = /^sky|^mist$/;
