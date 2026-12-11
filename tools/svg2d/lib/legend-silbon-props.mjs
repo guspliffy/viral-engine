@@ -46,6 +46,7 @@ import { INK, hash, mix, lerp, clamp as clampN } from "./legend-silbon-look.mjs"
 import * as LK from "./legend-silbon-look.mjs";
 import * as SW from "./legend-silbon-world.mjs";
 import { heldProp, restOn } from "./contacts.mjs";
+import * as CAST from "./folklore/cast/silbon.mjs";   // R2: the ONE sack painter (S.sack)
 
 const f2 = (v) => Math.round(v * 100) / 100;
 const rad = (d) => d * Math.PI / 180;
@@ -163,8 +164,14 @@ function aji(c, st, t, k) {
 
 // ================================================================ PLATE (enamel, Ø22) and CANDLE
 const PR = 11, PT = 1.1;
+// R2 moonlit look (st.moon 0..1): the blue rim greys toward the moon pool, the well takes the cold light, the ink line thins (st.ink, default 1 - 0.45 moon) - no blue outlined disc in the moon shots
+function moonPlate(c, m) {
+  const E = c.E, pool = E.moonPool;
+  return { ...c, rim: mix(c.rim, mix(pool, c.tinS, 0.5), 0.55 * m), rimS: mix(c.rimS, mix(pool, INK, 0.55), 0.5 * m), tin: mix(c.tin, pool, 0.35 * m), tinS: mix(c.tinS, mix(pool, INK, 0.35), 0.4 * m), tinH: mix(c.tinH, "#ffffff", 0.3 * m) };
+}
 function plateSvg(c, st, t, k, withCandle = null) {
-  const lw = lwOf(k), p = st.pitch ?? 0.3, state = st.state ?? "table", ring = clamp(st.ring ?? 0);
+  const moon = clamp(st.moon ?? 0); if (moon > 0) c = moonPlate(c, moon);
+  const lw = lwOf(k) * (st.ink ?? 1 - 0.45 * moon), p = st.pitch ?? 0.3, state = st.state ?? "table", ring = clamp(st.ring ?? 0);
   const jx = ring * 0.18 * Math.sin(t * 97), jr = ring * 0.5 * Math.sin(t * 71 + 1), ry = PR * p, hh = PT * (0.35 + 0.65 * Math.min(1, p / 0.3));
   let s = "";
   if (state !== "held") s += ell(0.6, 0.15, PR * 1.1, ry * 1.12, c.shadow, `opacity="${state === "floor" ? 0.4 : 0.3}"`);
@@ -437,6 +444,9 @@ export function prop(kind, x, y, k, st = {}, t = 0) {
 
 // ================================================================ THE BONE ROW (206, ONE rank; FABLE-CHECK 6)
 export const ROW_N = 206, ROW_CLOSE = 30, ROW_TILT = 8;
+// R2 (11 Dec 2026, FIX-PASS): rank 2 (101-198) and rank 3 (199-204, 205) of the one slot rule.  RANK2.x0 62 (not 60): staggered 2 cm against rank 1 (64, 60, 56 ...) so a rank-2 bone never
+// lies on the same line as the rank-1 bone 12 cm behind it (they read as one long bone).  RANK3.y -404: 12 cm north of rank 1 (on y -392 the six bones lay between rank 1's 1-6).
+export const RANK2 = { y: -380, x0: 62 }, RANK3 = { y: -404, x0: 66, x1: 42, b205: [106, -392] };
 let SLOTS = null;
 // the row's geometry is READ from SW.PLAN.ROW at run time: y = R.y | R.line | the mean of R.lines; pitch = R.pitch | R.spacing (4); x = [west, east]; h.
 function rowGeo() {
@@ -459,13 +469,19 @@ function slots() {
     const u = units[ui++];
     if (u === "ribs") { push("rib", true); if (out.length < ROW_N) push("rib", false); } else push(u, false);   // a rib pair bows APART
   }
-  // bone i lies at x1 - pitch i (the row grows WEST from the east end); from bone ROW_CLOSE on it runs on to the west wall at an even, tighter step (out of frame in a close view; a pale band in H-WIDE)
-  const xc = G.x1 - G.pitch * ROW_CLOSE, xw = Math.min(G.wall, xc - G.pitch);
+  // R2 (11 Dec): THE ONE SLOT RULE, see boneAt.  Rank 1 = bones 1-100 (index 0..99): x1 - pitch i (the row grows WEST from the east end); from index ROW_CLOSE on it runs on at the old even,
+  // tighter step (out of frame in a close view; a pale band in H-WIDE) - the same x as before for 1-100.  Rank 2 = 101-198 on y RANK2.y, from x RANK2.x0 west by the same rule.
+  // Rank 3 = 199-204 on y RANK3.y, x RANK3.x0 .. x1 (within his reach); 205 at RANK3.b205; 206 = PLAN.LASTBONE beside the plate.
+  const xc = G.x1 - G.pitch * ROW_CLOSE, xw = Math.min(G.wall, xc - G.pitch), tailStep = (xc - xw) / (body - 1 - ROW_CLOSE);
+  const tilt = (i) => ROW_TILT * 0.62 * Math.sin(i * 0.37 + 1.3) + jit(i * 1.7 + 5, ROW_TILT * 0.18);   // a slow lean + a small jitter: |tilt| <= 6.5 deg, neighbours differ by < 3 deg so they never cross
+  const runX = (x0, j) => (j < ROW_CLOSE ? x0 - G.pitch * j : x0 - G.pitch * ROW_CLOSE - tailStep * (j - ROW_CLOSE));
   SLOTS = out.map((s, i) => {
-    const len = BONE[s.kind].len;   // tilt = a slow lean + a small jitter: |tilt| <= 6.5 deg, neighbours differ by < 3 deg so they never cross
-    if (i === body) return { kind: s.kind, len, p3: [last[0], last[1], last[2]], ang: -4, line: 0, mirror: false };
-    const x = (i < ROW_CLOSE ? G.x1 - G.pitch * i : xc + (xw - xc) * (i - ROW_CLOSE) / (body - 1 - ROW_CLOSE)) + jit(i * 1.9 + 2, 0.3);
-    return { kind: s.kind, len, p3: [x, G.y + jit(i * 2.3 + 4, 0.9), G.h], ang: ROW_TILT * 0.62 * Math.sin(i * 0.37 + 1.3) + jit(i * 1.7 + 5, ROW_TILT * 0.18), line: 0, mirror: s.mirror };
+    const len = BONE[s.kind].len, n = i + 1, base = { kind: s.kind, len, line: 0, mirror: s.mirror, n };
+    if (n === ROW_N) return { ...base, p3: [last[0], last[1], last[2]], ang: -4, mirror: false, rank: 0 };
+    if (n === 205) return { ...base, p3: [RANK3.b205[0], RANK3.b205[1], G.h], ang: tilt(i), rank: 0 };
+    if (n >= 199) { const j = n - 199; return { ...base, p3: [lerp(RANK3.x0, RANK3.x1, j / 5) + jit(i * 1.9 + 2, 0.3), RANK3.y + jit(i * 2.3 + 4, 0.9), G.h], ang: tilt(i), rank: 3 }; }
+    if (n >= 101) { const j = n - 101; return { ...base, p3: [runX(RANK2.x0, j) + jit(i * 1.9 + 2, 0.3), RANK2.y + jit(i * 2.3 + 4, 0.9), G.h], ang: tilt(i), rank: 2 }; }
+    return { ...base, p3: [runX(G.x1, i) + jit(i * 1.9 + 2, 0.3), G.y + jit(i * 2.3 + 4, 0.9), G.h], ang: tilt(i), rank: 1 };
   });
   return SLOTS;
 }
@@ -476,9 +492,11 @@ export const rowCounts = () => { const o = {}; slots().forEach((s) => { o[s.kind
 export function boneRow(n, view, o = {}) {
   const cam = SW.camera(viewOf(view)), c = C(), E = c.E, N = Math.round(clamp(n, 0, ROW_N, 0)), from = o.from ?? 0, S = slots(), G = rowGeo(), items = [], PX = 3.4;
   const sc = cam.project([(G.x0 + G.x1) / 2, G.y, G.h]).s, headBand = G.pitch * sc < PX, tailBand = !headBand && (S[ROW_CLOSE + 1].p3[0] - S[ROW_CLOSE + 2].p3[0]) * sc < PX;
-  const bandFrom = headBand ? Math.max(from, 0) : tailBand ? Math.max(from, ROW_CLOSE) : N, bandTo = Math.min(N, ROW_N - 1) - 1;   // bones [bandFrom, bandTo) fold into the band; the newest stays a bone
+  // R2: the fold is per rank (ranks 1 and 2 fold their tails past ROW_CLOSE in a mid view; every rank folds in a far view); the newest bone always stays a bone
+  const rankStart = { 1: 0, 2: 100, 3: 198 }, folded = (i) => { const r = S[i].rank; if (!r || i === N - 1) return false; return headBand || (tailBand && r < 3 && i - rankStart[r] >= ROW_CLOSE); };
+  const bands = {};
   for (let i = from; i < N; i++) {
-    if (i >= bandFrom && i < bandTo && i !== N - 1) continue;
+    if (folded(i)) { const r = S[i].rank, B = (bands[r] ??= { xa: -1e9, xb: 1e9, y: r === 1 ? G.y : r === 2 ? RANK2.y : RANK3.y }); B.xa = Math.max(B.xa, S[i].p3[0] + 2); B.xb = Math.min(B.xb, S[i].p3[0] - 2); continue; }
     const s = S[i], P = s.p3, a = rad(s.ang), hx = Math.sin(a) * s.len / 2, hy = Math.cos(a) * s.len / 2, q0 = cam.project(P);
     if (cam.depth(P) <= 14 || q0.x < -120 - s.len * q0.s || q0.x > 1200 + s.len * q0.s || q0.y < -200 || q0.y > 2120) continue;
     const q1 = cam.project([P[0] + hx, P[1] + hy, P[2]]), q2 = cam.project([P[0] - hx, P[1] - hy, P[2]]), qp = cam.project([P[0] + 5 * Math.cos(a), P[1] - 5 * Math.sin(a), P[2]]);
@@ -487,12 +505,13 @@ export function boneRow(n, view, o = {}) {
   }
   items.sort((a, b) => (a.last - b.last) || (b.z - a.z) || (a.i - b.i));
   const sh = o.shadow ?? 0.3; let out = "";
-  if (bandTo > bandFrom) {   // the band: one pale strip along the rank, as long as the longest bone lying there
-    const xa = S[bandFrom].p3[0] + 2, xb = S[bandTo - 1].p3[0] - 2, hw = 16, y0 = G.y - hw, y1 = G.y + hw, pr = (x, y) => cam.project([x, y, G.h]);
+  for (const r of [1, 3, 2]) {   // the bands: one pale strip along each folded rank, far rank first, as long as the longest bone lying there
+    const B = bands[r]; if (!B) continue;
+    const xa = B.xa, xb = B.xb, hw = 16, y0 = B.y - hw, y1 = B.y + hw, pr = (x, y) => cam.project([x, y, G.h]);
     const q = [pr(xa, y0), pr(xb, y0), pr(xb, y1), pr(xa, y1)], pts = q.map((p) => `${f2(p.x)},${f2(p.y)}`).join(" "), ink = Math.max(1.2, 0.07 * sc);
     out += `<polygon points="${q.map((p) => `${f2(p.x + 1)},${f2(p.y + 3)}`).join(" ")}" fill="${E.shadowGround}" opacity="${sh}"/>`;
     out += `<polygon points="${pts}" fill="${c.boneS}" stroke="${INK}" stroke-width="${f2(ink)}" stroke-linejoin="round"/>`;
-    const m0 = pr(xa, G.y - hw * 0.35), m1 = pr(xb, G.y - hw * 0.35), m2 = pr(xa, G.y + hw * 0.1), m3 = pr(xb, G.y + hw * 0.1);
+    const m0 = pr(xa, B.y - hw * 0.35), m1 = pr(xb, B.y - hw * 0.35), m2 = pr(xa, B.y + hw * 0.1), m3 = pr(xb, B.y + hw * 0.1);
     out += `<polygon points="${f2(q[0].x)},${f2(q[0].y)} ${f2(q[1].x)},${f2(q[1].y)} ${f2(m3.x)},${f2(m3.y)} ${f2(m2.x)},${f2(m2.y)}" fill="${c.bone}"/>`;
     const cy = (q[0].y + q[3].y) / 2, hpx = Math.abs(q[3].y - q[0].y), pp = Math.max(1.2, 1.47 * sc);   // stripes: one dash per bone of the tail
     out += `<path d="M${f2(q[0].x)},${f2(cy)} L${f2(q[1].x)},${f2(cy)}" stroke="${c.boneS}" stroke-width="${f2(hpx * 0.8)}" stroke-dasharray="${f2(pp * 0.35)} ${f2(pp * 0.65)}" opacity="0.5"/>`;
@@ -513,4 +532,58 @@ export function boneRow(n, view, o = {}) {
       out += `<circle cx="${f2(nw.q0.x + Math.cos(a) * d)}" cy="${f2(nw.q0.y - 0.6 * s - Math.abs(Math.sin(a)) * d * 0.55 - u * 2 * s)}" r="${f2(r)}" fill="${c.dust}" opacity="${f2(0.6 * (1 - u))}"/>`; }
   }
   return `<g>${out}</g>`;
+}
+
+// ================================================================ R2 (11 Dec 2026): the slot rule, the drop, ONE plate, ONE sack
+// boneAt(n) -> { n, rank (1 | 2 | 3 | 0 = 205 / 206 alone), kind, len (cm), p3 [x, y, h], ang (deg, plan tilt off the y axis), mirror } for counts 1..206 (the ONE slot rule; rowSlot(i) = boneAt(i + 1)).
+export const boneAt = (n) => slots()[Math.max(1, Math.min(ROW_N, Math.round(n))) - 1];
+
+// boneDrop(n, u, o) -> the pose of bone n falling from his fingertip into its slot, u 0..1 over the drop (10-12 f: o.frames, the caller maps time to u):
+//   fall u 0..0.55 (gravity: h ~ 1 - u^2; the low end leads, tip0 -> 18 deg), TOUCHDOWN at 0.55 (the low end on the earth), one small bounce 0.55..0.78 (hop <= 4 cm, tips over to -6 deg),
+//   settle 0.78..1 (tip -> 0, FLAT on the earth: centre h = the slot's h; never left on a tip).  o = { from: [x, y, h] plan cm of the centre at u 0 (default the slot + 36 cm up), tip0 62 (deg) }.
+//   -> { n, kind, len, mirror, p3 (centre), ang, tip (deg, + = the slot's +y end up), h, phase "fall" | "bounce" | "settle" | "rest", touch (u at touchdown), ends [P+, P-] (3D) }
+export const DROP_TOUCH = 0.55, DROP_BOUNCE = 0.78;
+export function boneDrop(n, u, o = {}) {
+  const S = boneAt(n), P = S.p3, len = S.len, u1 = clamp(u), from = o.from ?? [P[0], P[1], P[2] + 36], tip0 = o.tip0 ?? 62, hop = Math.min(4, 0.12 * len);
+  let tip, hC, xy, phase;
+  if (u1 < DROP_TOUCH) { const v = u1 / DROP_TOUCH; phase = "fall"; tip = lerp(tip0, 18, ease(v)); xy = [lerp(from[0], P[0], ease(v)), lerp(from[1], P[1], ease(v))]; hC = lerp(from[2], P[2], v * v); }
+  else if (u1 < DROP_BOUNCE) { const v = (u1 - DROP_TOUCH) / (DROP_BOUNCE - DROP_TOUCH); phase = "bounce"; tip = lerp(18, -6, ease(v)); xy = [P[0], P[1]]; hC = P[2] + hop * Math.sin(Math.PI * v); }
+  else { const v = (u1 - DROP_BOUNCE) / (1 - DROP_BOUNCE); phase = u1 >= 1 ? "rest" : "settle"; tip = -6 * (1 - ease(v)) * Math.cos(Math.PI * v * 0.5); xy = [P[0], P[1]]; hC = P[2]; }
+  const rest = Math.abs(Math.sin(rad(tip))) * len / 2 + P[2], h = Math.max(hC, rest);   // never under the earth: the lower end touches at most
+  const a = rad(S.ang), ct = Math.cos(rad(tip)), d = [Math.sin(a) * ct * len / 2, Math.cos(a) * ct * len / 2, Math.sin(rad(tip)) * len / 2];
+  const C3 = [xy[0], xy[1], h];
+  return { n: S.n, kind: S.kind, len, mirror: S.mirror, p3: C3, ang: S.ang, tip, h, phase, touch: DROP_TOUCH, ends: [[C3[0] + d[0], C3[1] + d[1], C3[2] + d[2]], [C3[0] - d[0], C3[1] - d[1], C3[2] - d[2]]] };
+}
+// boneDropSvg(n, u, view, o) -> svg of the falling bone (+ its shadow on the earth, + a dust puff for 6 f after touchdown).  o.fromScreen { x, y }: his fingertip on screen at u 0 - the drawn bone
+//   starts there and the offset eases out by touchdown; o.frames (default 11) only times the puff.  Colours: LK.mood(th) first.
+export function boneDropSvg(n, u, view, o = {}) {
+  const cam = SW.camera(viewOf(view)), b = boneDrop(n, u, o), c = C(), q1 = cam.project(b.ends[0]), q2 = cam.project(b.ends[1]), q0 = cam.project(b.p3);
+  let dx = 0, dy = 0;
+  if (o.fromScreen) { const s0 = cam.project(boneDrop(n, 0, o).p3), w = 1 - ease(clamp(u / DROP_TOUCH)); dx = (o.fromScreen.x - s0.x) * w; dy = (o.fromScreen.y - s0.y) * w; }
+  const k = q0.s, Ls = Math.hypot(q1.x - q2.x, q1.y - q2.y), ang = Math.atan2(q1.y - q2.y, q1.x - q2.x) * 180 / Math.PI, eff = Math.max(Ls / k, BONE[b.kind].r * 3);
+  const g0 = cam.project([b.p3[0], b.p3[1], 2]), lift = clamp((b.h - 2) / 36), shO = 0.3 * (1 - 0.7 * lift);
+  let out = `<g transform="translate(${f2(g0.x)} ${f2(g0.y)}) scale(${f2(k)})">${ell(0.4, 0.9, b.len / 2 * (1 - 0.3 * lift) + 0.6, 1.2 * (1 + lift), c.E.shadowGround, `opacity="${f2(shO)}"`)}</g>`;
+  out += `<g transform="translate(${f2(q0.x + dx)} ${f2(q0.y + dy)}) rotate(${f2(ang)}) scale(${f2(k)})">${boneSvg(c, b.kind, lwOf(k, 3.2), { mirror: b.mirror, len: eff, curve: 0.2 })}</g>`;
+  const fr = o.frames ?? 11, age = (u - DROP_TOUCH) * fr / 30;
+  if (age >= 0 && age < 0.2) { const uu = age / 0.2; for (let j = 0; j < 7; j++) { const a = j / 7 * 6.2832 + jit(j + 40, 0.4), r = (0.8 + 1.6 * uu) * (0.8 + 0.5 * hash(j + 50)) * k, d = (1.2 + 5 * uu) * k * (0.7 + 0.5 * hash(j + 60));
+    out += `<circle cx="${f2(g0.x + Math.cos(a) * d)}" cy="${f2(g0.y - 0.6 * k - Math.abs(Math.sin(a)) * d * 0.55 - uu * 2 * k)}" r="${f2(r)}" fill="${c.dust}" opacity="${f2(0.6 * (1 - uu))}"/>`; } }
+  return `<g>${out}</g>`;
+}
+
+// plate(view, st) -> svg: THE plate of every shot (21-27).  The ellipse comes from the view (pitch = the projected ry / rx at the plate), the moonlit look on the floor (st.moon, default 1 on the
+//   floor, 0 on the table), the same ink in every view.  st = { at: [x, y, h] plan (default PLAN.PLATE; the table: ANCHORS.tablePlate), x, y (screen override of the origin: a plate she pushes /
+//   holds; k then from `at`), state "floor" | "table" | "held", moon, ring, tilt, id, hand / by / grip (held: as prop()) }.  Origin = base centre.
+export function plate(view, st = {}) {
+  const cam = SW.camera(viewOf(view)), P = st.at ?? SW.PLAN.PLATE, q0 = cam.project(P), qx = cam.project([P[0] + PR, P[1], P[2]]), qy = cam.project([P[0], P[1] + PR, P[2]]);
+  const rx = Math.hypot(qx.x - q0.x, qx.y - q0.y), ry = Math.abs(qy.y - q0.y), pitch = clamp(ry / Math.max(1e-6, rx), 0.1, 1), state = st.state ?? "floor";
+  return prop("plate", st.x ?? q0.x, st.y ?? q0.y, st.k ?? q0.s, { id: "plate", ...st, state, pitch: st.pitch ?? pitch, moon: st.moon ?? (state === "table" ? 0 : 1) }, st.t ?? 0);
+}
+
+// sack(view, st) -> { back, front, svg, lip, top, inFrame }: THE sack (the creature's painter, cast/silbon.mjs S.sack) at PLAN.SACK on the EARTH (h 0: p2a drew it at h 8, floating) in any room view;
+//   k = 25.5 x the scale there.  st passes to S.sack: open 0..1, bow, rattle, squash, bone (default: SP.bone).  Behind the camera: empty strings.
+export function sack(view, st = {}) {
+  const cam = SW.camera(viewOf(view)), P = [SW.PLAN.SACK[0], SW.PLAN.SACK[1], 0], q = cam.project(P);
+  if (cam.depth(P) <= 40) return { back: "", front: "", svg: "", lip: null, top: null, inFrame: false };
+  const k = 25.5 * q.s, r = CAST.sack({ x: q.x, y: q.y, k, bone: (kind, x, y, rot, kk) => bone(kind, x, y, rot, kk / 25.5), ...st });
+  return { ...r, inFrame: q.x > -2 * k && q.x < 1080 + 2 * k && q.y > -k && q.y < 1920 + 3 * k };
 }

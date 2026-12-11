@@ -536,3 +536,50 @@ export function room(view, t = 0, o = {}) {
   const { at, k } = anchors(v, v.name), lt = lightSvg(P, o), wt = { svg: soleraSvg(P), fringe: fringeSvg(P) };
   return { back, mid, front: "", light: lt, at, cam: CAM, k, wallTop: wt, mask: null };
 }
+
+// ------------------------------------------------------------ R3 (11 Dec 2026, FIX-PASS "Wave A2"): THE GAP CLIP
+// gapClip(view, o) -> { id, defs, wrap(svg), poly, room: { id, defs, wrap(svg), poly } }: what the room shows of the outside through the ENTRY bay, as clip paths.
+//   id / wrap   the OPENING: the entry bay between the rafters' inner edges (x -10 + 4.5 .. 80 - 4.5), from the solera top (h 158.5) to the thatch edge (184), seen through BOTH faces of
+//               the 18 cm wall (the inner- and outer-face openings intersected), minus the broken rafter's stump and hanging piece.  Wrap every part of him that is OUTSIDE (behind the
+//               back wall: head, brim, shoulders, the upper arm in the gap): it never shows over solid thatch, the solera log, the wall face or another bay.
+//   room        everything under the thatch edge line of the back wall (h 186 at y -451, across the frame): wrap the part of his arm that is INSIDE the room (it may pass in front of the wall
+//               face and the solera, never over the thatch above the gap).  A board that draws him in one piece: wrap(D.back) + room.wrap(D.front).
+//   poly / room.poly = the screen polygons (px).  o.id = the id stem (default "gap"; pass a unique one if two clips are in one frame).  Off-frame / behind the camera: an empty polygon (wrap hides all).
+const clipPoly = (subj, clipP) => {   // Sutherland-Hodgman, clipP convex (either winding)
+  const area = clipP.reduce((a, p, i) => { const q = clipP[(i + 1) % clipP.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0), sg = area >= 0 ? 1 : -1;
+  let out = subj;
+  for (let i = 0; i < clipP.length && out.length; i++) {
+    const a = clipP[i], b = clipP[(i + 1) % clipP.length], inside = (p) => sg * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) >= 0;
+    const cut = (p, q) => { const d1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), d2 = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), t = d1 / (d1 - d2); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+    const inp = out; out = [];
+    inp.forEach((p, j) => { const q = inp[(j + 1) % inp.length], pi = inside(p), qi = inside(q); if (pi) out.push(p); if (pi !== qi) out.push(cut(p, q)); });
+  }
+  return out;
+};
+export function gapClip(view, o = {}) {
+  const v = typeof view === "string" ? SW.view(view) : view, cam = SW.camera(v), stem = o.id ?? "gap";
+  const x0 = PLAN.ENTRY.x0 + 4.5, x1 = PLAN.ENTRY.x1 - 4.5, h0 = B.top + 0.5, h1 = B.gapTop, bk = PLAN.ENTRY.brokenRafter;
+  const face = (y) => [[x0, y, h0], [x1, y, h0], [x1, y, h1], [x0, y, h1]];
+  const ok = (P3) => P3.every((p) => cam.depth(p) > NEAR);
+  const pr = (P3) => P3.map((p) => { const q = cam.project(p); return [q.x, q.y]; });
+  let poly = [];
+  if (ok(face(B.yIn)) && ok(face(B.yOut))) poly = clipPoly(pr(face(B.yIn)), pr(face(B.yOut)));
+  // the broken rafter (gapSvg): stump [bk, h gapTop + 2] -> [bk + 3, gapTop - 14] (8 cm), hanging piece [bk + 5, gapTop - 22] -> [bk + 22, gapTop - 62] (7 cm): holes (evenodd)
+  const holeOf = (a, b, w) => { const qa = cam.project(a), qb = cam.project(b), dx = qb.x - qa.x, dy = qb.y - qa.y, L = Math.hypot(dx, dy) || 1, r = (w / 2) * (qa.s + qb.s) / 2, nx = -dy / L * r, ny = dx / L * r;
+    return [[qa.x + nx, qa.y + ny], [qb.x + nx, qb.y + ny], [qb.x - nx, qb.y - ny], [qa.x - nx, qa.y - ny]]; };
+  const holes = poly.length && ok([[bk, YB - 6, h1 - 62]]) ? [holeOf([bk, YB - 1, h1 + 2], [bk + 3, YB - 3, h1 - 14], 8), holeOf([bk + 5, YB - 6, h1 - 22], [bk + 22, YB - 16, h1 - 62], 7)] : [];
+  const id = uid(stem), d = poly.length ? D(poly) + holes.map((h) => D(h)).join("") : "M-10,-10Z";
+  const defs = `<defs><clipPath id="${id}"><path d="${d}" clip-rule="evenodd"/></clipPath></defs>`;
+  // the room side: under the thatch edge line (h 186 on the inner face), extended to far outside the frame
+  let roomPoly = [[-4000, -4000], [5000, -4000], [5000, 6000], [-4000, 6000]];
+  const La = [-300, YB, h1 + 2], Lb = [300, YB, h1 + 2];
+  if (ok([La, Lb])) {
+    const a = cam.project(La), b = cam.project(Lb), m = (b.y - a.y) / ((b.x - a.x) || 1e-6), yAt = (x) => a.y + m * (x - a.x);
+    roomPoly = [[-4000, yAt(-4000)], [5000, yAt(5000)], [5000, 6000], [-4000, 6000]];
+  }
+  const rid = uid(stem + "R"), rdefs = `<defs><clipPath id="${rid}"><path d="${D(roomPoly)}"/></clipPath></defs>`;
+  return {
+    id, defs, poly, holes, wrap: (svg) => `${defs}<g clip-path="url(#${id})">${svg}</g>`,
+    room: { id: rid, defs: rdefs, poly: roomPoly, wrap: (svg) => `${rdefs}<g clip-path="url(#${rid})">${svg}</g>` },
+  };
+}
