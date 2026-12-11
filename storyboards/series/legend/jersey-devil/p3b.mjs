@@ -61,7 +61,8 @@ function shot24(t, x) {
   const u = t - x.t0, A = x.fr === "A" || (u < 1.75 && x.fr !== "B"), f = u * 30;
   resetIds();
   if (A) {
-    const R = jdRoom("JD-HEARTH", t, { sets: x.TIM.sets, seed: 24 }), land = pxAt(R, HEARTH_AT), k = land.k;
+    // Sol 22: the burst is ash + steam on the DEAD hearth: no flames, no fire light (fire 0, level 0); the steam (wet) takes over at 0.6 s
+    const R = jdRoom("JD-HEARTH", t, { sets: x.TIM.sets, seed: 24, fire: 0, hearthState: u < 0.6 ? { state: "ashBurst", u, level: 0 } : { state: "wet", u: t - 59.33 } }), land = pxAt(R, HEARTH_AT), k = land.k;
     const S = u < 1.0 ? JD.dropIn(u, { yaw: 40 }) : JD.stepOut(u - 1.0, { yaw: 40 });
     const at = { x: land.x, y: land.y, k };
     // clipped to the opening while he is inside (until his head ducks out at f 36)
