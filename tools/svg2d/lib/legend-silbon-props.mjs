@@ -64,7 +64,7 @@ function C() {
   const M = LK.M, E = LK.E, wh = (c, a) => mix(c, "#ffffff", a);
   return {
     M, E, aji: M.aji, ajiS: mix(M.aji, M.ajiL, 0.5), ajiH: wh(M.aji, 0.42), stem: M.grass, stemS: M.grassT,
-    cord: M.cane, cordS: mix(M.cane, M.caneL, 0.5), tin: M.tin, tinS: mix(M.tin, M.tinL, 0.34), tinH: wh(M.tin, 0.55), rim: M.tinRim, rimS: mix(M.tinRim, M.tinRimL, 0.45), iron: mix(M.pot, M.tinL, 0.35),
+    cord: M.cane, cordS: mix(M.cane, M.caneL, 0.5), tin: M.tin, tinS: mix(M.tin, M.tinL, 0.34), tinH: wh(M.tin, 0.55), rim: M.tinRim, rimS: mix(M.tinRim, M.tinRimL, 0.45), iron: mix(M.pot, M.tinL, 0.35), rust: mix(M.clay, M.pot, 0.4),
     tallow: mix(M.bone, E.candle, 0.4), tallowS: mix(M.bone, M.clay, 0.45), tallowH: wh(mix(M.bone, E.candle, 0.5), 0.3),
     bone: M.bone, boneS: mix(M.bone, M.boneL, 0.38), boneH: wh(M.bone, 0.55), wood: M.wood, woodS: M.woodT, woodH: wh(M.wood, 0.25), clay: M.clay, clayS: mix(M.clay, M.clayL, 0.45), clayH: wh(M.clay, 0.25),
     sack: mix(M.cane, M.mud, 0.55), sackS: mix(mix(M.cane, M.mud, 0.55), M.caneL, 0.45), weave: mix(M.cane, M.sheet, 0.35),
@@ -170,7 +170,7 @@ function plateSvg(c, st, t, k, withCandle = null) {
   const jx = ring * 0.18 * Math.sin(t * 97), jr = ring * 0.5 * Math.sin(t * 71 + 1), ry = PR * p, hh = PT * (0.35 + 0.65 * Math.min(1, p / 0.3));
   let s = "";
   if (state !== "held") s += ell(0.6, 0.15, PR * 1.1, ry * 1.12, c.shadow, `opacity="${state === "floor" ? 0.4 : 0.3}"`);
-  const rimR = Math.max(0.5, PR - 0.95), wellR = PR * 0.7;
+  const rimR = Math.max(0.5, PR - 1.5), wellR = PR * 0.7;
   // body: the blue side wall (underside ellipse + the band up to the rim), then the top ring, the white well
   let g = `<path d="M${-PR * 0.9},0 A${PR * 0.9},${f2(ry * 0.9)} 0 0 0 ${PR * 0.9},0 L${PR},${f2(-hh)} L${-PR},${f2(-hh)} Z" fill="${c.rimS}" stroke="${INK}" stroke-width="${f2(lw)}" stroke-linejoin="round"/>`;
   g += ellInk(0, -hh, PR, ry, c.rim, lw);
@@ -179,8 +179,8 @@ function plateSvg(c, st, t, k, withCandle = null) {
   g += ell(-0.1, -hh + 0.05, wellR * 0.97, ry * wellR / PR * 0.9, c.tin);
   g += ell(0, -hh, rimR, ry * rimR / PR, "none", `stroke="${c.tinS}" stroke-width="0.32" opacity="0.8"`);
   // blue edge line + the chips (5, deterministic angles) + the highlight arc
-  [0.3, 1.5, 2.55, 3.7, 5.1].forEach((a, i) => { const x = Math.cos(a) * (PR - 0.45), y = -hh + Math.sin(a) * ry * (PR - 0.45) / PR, r = 0.55 + 0.35 * hash(i + 31);
-    g += `<path d="${LK.smoothPath([[x - r, y], [x - r * 0.3, y - r * 0.55 * Math.max(p, 0.5)], [x + r * 0.7, y - r * 0.3], [x + r * 0.5, y + r * 0.45], [x - r * 0.4, y + r * 0.4]], true, 0.4)}" fill="${c.iron}" stroke="${c.tinH}" stroke-width="0.14"/>`; });
+  [0.3, 1.5, 2.55, 3.7, 5.1].forEach((a, i) => { const x = Math.cos(a) * (PR - 0.9), y = -hh + Math.sin(a) * ry * (PR - 0.9) / PR, r = 0.6 + 0.4 * hash(i + 31);
+    g += `<path d="${LK.smoothPath([[x - r, y], [x - r * 0.3, y - r * 0.55 * Math.max(p, 0.5)], [x + r * 0.7, y - r * 0.3], [x + r * 0.5, y + r * 0.45], [x - r * 0.4, y + r * 0.4]], true, 0.4)}" fill="${c.rust}" stroke="${c.tinH}" stroke-width="0.16"/>`; });
   g += `<path d="M${f2(-PR * 0.8)},${f2(-hh - ry * 0.5)} Q${f2(-PR * 0.4)},${f2(-hh - ry * 0.92)} ${f2(PR * 0.1)},${f2(-hh - ry * 0.98)}" fill="none" stroke="${c.tinH}" stroke-width="0.5" stroke-linecap="round" opacity="0.9"/>`;
   g += `<path d="M${f2(-wellR * 0.5)},${f2(-hh + ry * 0.35)} Q0,${f2(-hh + ry * 0.55)} ${f2(wellR * 0.45)},${f2(-hh + ry * 0.4)}" fill="none" stroke="${c.tinS}" stroke-width="0.2" opacity="0.7"/>`;
   if (withCandle) g += withCandle(-hh, ry);
@@ -258,7 +258,7 @@ function bar(c, st, t, k) {
 const BONE = { long: { len: 33, w: 1.3, r: 1.15 }, mid: { len: 23, w: 1.2, r: 1.05 }, short: { len: 13, w: 1.0, r: 0.9 }, rib: { len: 20.5, w: 1.1, r: 0.6 }, knuckle: { len: 6.4, w: 0.9, r: 0.62 } };
 export const BONE_LEN = Object.fromEntries(Object.entries(BONE).map(([k, v]) => [k, v.len]));
 function boneSvg(c, kind, lw, o = {}) {
-  const B = BONE[kind], h = B.len / 2, m = o.mirror ? -1 : 1;
+  const B = { ...BONE[kind] }; if (o.len) B.len = Math.max(o.len, B.r * 3); const h = B.len / 2, m = o.mirror ? -1 : 1;
   if (kind === "rib") {
     const d = `M${-h},${f2(0.9 * m)} Q${f2(-h * 0.2)},${f2(-B.len * 0.34 * m)} ${h},${f2(B.len * 0.1 * m)}`;
     return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${f2(B.w + lw * 2)}" stroke-linecap="round"/>` + ell(-h, 0.9 * m, B.r + lw * 0.8, B.r + lw * 0.8, INK) +
@@ -291,11 +291,11 @@ function sack(c, st, t, k) {
   s += `<path d="M24.4,-16.8 Q22,-12 23.6,-8 Q22,-4 24.6,-0.8" fill="none" stroke="${c.sack}" stroke-width="1.1" stroke-linecap="round" opacity="0.9"/>`;
   // bones in the mouth (ends showing) and the spill on the floor
   s += `<g transform="translate(27.5 -9) rotate(-18)">${boneSvg(c, "mid", lw * 0.8)}</g><g transform="translate(27 -5) rotate(24)">${boneSvg(c, "short", lw * 0.8)}</g>`;
-  const SP = [["mid", 33, -1.4, -4], ["rib", 40, -2.2, 12], ["short", 46, -1.0, 9], ["knuckle", 38, -0.8, 40], ["long", 52, -1.5, -7], ["knuckle", 31, -0.8, -25], ["rib", 58, -1.8, -15], ["short", 64, -1.0, 6]];
-  for (let i = 0; i < n; i++) { const [kd, x, y, a] = SP[i]; s += `<g transform="translate(${x + BONE[kd].len * 0.3} ${y - 0.4}) rotate(${a})">${boneSvg(c, kd, lw * 0.9, { mirror: i % 2 })}</g>`; }
   // the loose slip-bow cord, untied
   const cd = "M26,-17 C31,-12 29,-3 36,-0.9 C41,0.3 44,-2.5 49,-1 C52,-0.2 51,-3.2 47.5,-3 C45,-2.9 46,-0.5 49.5,0";
   s += `<path d="${cd}" fill="none" stroke="${INK}" stroke-width="${f2(0.5 + lw)}" stroke-linecap="round"/><path d="${cd}" fill="none" stroke="${c.cord}" stroke-width="0.5" stroke-linecap="round"/>`;
+  const SP = [["mid", 33, -1.4, -4], ["rib", 40, -2.2, 12], ["short", 46, -1.0, 9], ["knuckle", 38, -0.8, 40], ["long", 52, -1.5, -7], ["knuckle", 31, -0.8, -25], ["rib", 58, -1.8, -15], ["short", 64, -1.0, 6]];
+  for (let i = 0; i < n; i++) { const [kd, x, y, a] = SP[i]; s += `<g transform="translate(${x + BONE[kd].len * 0.3} ${y - 0.4}) rotate(${a})">${boneSvg(c, kd, lw * 0.9, { mirror: i % 2 })}</g>`; }
   return (st.dir ?? 1) < 0 ? `<g transform="scale(-1 1)">${s}</g>` : s;
 }
 
@@ -467,9 +467,9 @@ function slots() {
   const first = units.indexOf("long"); if (first > 0) [units[0], units[first]] = [units[first], units[0]];
   const lastL = units.lastIndexOf("long"); [units[units.length - 1], units[lastL]] = [units[lastL], units[units.length - 1]];
   const starts = [30, 78, 126, 172], out = []; let ci = 0, ui = 0, unit = 0;
-  const push = (kind, line, mirror, jx = 0, angAmp = 8) => out.push({ kind, line, mirror, jx, angAmp, i: out.length });
+  const push = (kind, line, mirror, jx = 0, angAmp = 3.5) => out.push({ kind, line, mirror, jx, angAmp, i: out.length });
   while (out.length < ROW_N) {
-    if (ci < starts.length && out.length >= starts[ci]) { for (let j = 0; j < 27 && out.length < ROW_N; j++) push("knuckle", j % 3, false, jit(out.length * 3 + 1, 2.2), 85); ci++; continue; }
+    if (ci < starts.length && out.length >= starts[ci]) { for (let j = 0; j < 27 && out.length < ROW_N; j++) push("knuckle", j % 3, false, jit(out.length * 3 + 1, 2.2), 50); ci++; continue; }
     if (ui >= units.length) { push("knuckle", out.length % 3, false, 0, 85); continue; }
     const u = units[ui++], ln = unit++ % 3;
     if (u === "ribs") { push("rib", ln, false); if (out.length < ROW_N) push("rib", ln, true, 2.3); } else push(u, ln, false);
@@ -497,12 +497,12 @@ export function boneRow(n, view, o = {}) {
   }
   items.sort((a, b) => (a.last - b.last) || (b.z - a.z) || (a.i - b.i));
   const sh = o.shadow ?? 0.3; let out = "";
-  const tfOf = (it) => `translate(${f2(it.q0.x)} ${f2(it.q0.y)}) rotate(${f2(it.ang)}) scale(${f2(it.sx)} ${f2(it.sy)})`;
+  const tfOf = (it) => `translate(${f2(it.q0.x)} ${f2(it.q0.y)}) rotate(${f2(it.ang)}) scale(${f2(it.sy)})`;
   for (const it of items) {
-    const lw = lwOf(Math.min(it.sx, it.sy) * 1.2, 3.2), B = BONE[it.s.kind];
-    let g = ell(0.4, 0.9, B.len / 2 + 0.6, 1.2, E.shadowGround, `opacity="${sh}"`);
-    if (it.last && o.highlight) g += `<path d="M${-B.len / 2},0 L${B.len / 2},0" stroke="${E.moonPool}" stroke-width="${f2(B.w + 3.4)}" stroke-linecap="round" opacity="0.8"/>`;
-    g += boneSvg(c, it.s.kind, lw, { mirror: it.s.mirror });
+    const lw = lwOf(it.sy, 3.2), B = BONE[it.s.kind], eff = Math.max(it.sx * B.len / it.sy, B.r * 3);
+    let g = ell(0.4, 0.9, eff / 2 + 0.6, 1.2, E.shadowGround, `opacity="${sh}"`);
+    if (it.last && o.highlight) g += `<path d="M${f2(-eff / 2)},0 L${f2(eff / 2)},0" stroke="${E.moonPool}" stroke-width="${f2(B.w + 3.4)}" stroke-linecap="round" opacity="0.8"/>`;
+    g += boneSvg(c, it.s.kind, lw, { mirror: it.s.mirror, len: eff });
     out += `<g transform="${tfOf(it)}">${g}</g>`;
   }
   const nw = items[items.length - 1];
