@@ -73,12 +73,18 @@
 //        her centre line, hold points 5.6 high, so her head and grin are clear of it): skinCloth(girl, "held", t, { ...H, shake }).
 //   PS.wipe(topSvg, botSvg, edgeY px, [x0, x1] px, k, o) -> svg   the bare clip edge: topSvg above, botSvg below, rim on the edge
 //        (o = { ph: wave phase rad, bow: hh the middle hangs, rim: false to hide, yMin, yMax: px limits of the lower figure's window }).
-//   PS.smokeBurst(her, pose, t, at, o) -> svg   fx, no alpha anywhere. 0-8 f her silhouette (o.st) breaks along 8 cuts into 9 opaque pieces that
-//        turn into 9 scroll-cloud shapes (0.5-1.1 hh, 3-4 lobes + one curl; #3f5f4f base, #5f8a66 inside, #8db07a on the top edges): a cloud
-//        3.0 x 1.6 hh at f 8, 4.5 wide by f 28; each shape turns 12 deg / f, bobs +-0.08, the cloud rolls 1.2 hh/s (o.dir 1 = screen right).
-//        With o.to = [x, y] px and o.streamAt (s, default 14 f): one stream into that point over 30 f: 3 S-bends (amplitude 0.30 -> 0.05),
-//        0.5 -> 0.06 hh wide, 2 side wisps; the cloud loses one shape every 3 f, the last snaps in over 4 f; nothing is left after
-//        streamAt + 30 f. PS.smokeDur(o) -> s. No limb logs.
+//   PS.smokeBurst(her, pose, t, at, o) -> svg   fx. 0-8 f her silhouette (o.st) breaks along 8 cuts into 9 pieces that sink into 9 FLAT banks
+//        (3 layers, the DESIGN greens #3f5f4f back / #5f8a66 mid / #8db07a front pulled 40 % to grey; flat foot on the floor line at.y, top of
+//        round billows that travel = it rolls; no outline, no inner mark) + 7 round burst puffs (f 1-12). The cloud is low (1.55 hh at most,
+//        falling 30 %), spreads along the floor (3.8 hh wide -> 6.2 by 2 s; leading edge 1.2 hh/s, o.dir 1 = screen right), alpha 0.96 ->
+//        0.42 over 1.6 s (o.op scales it), and stays inside o.frame ([1080, 1920]) sideways.
+//        With o.to = [x, y] px (the gourd's mouth): the cloud SITS IN FRAME (o.cloud [x, y] px = its floor centre, default its own place
+//        pulled inside o.frame; o.cloudK px per hh, default max(at.k, 13 % of the frame width); 4.4 hh wide) and from o.streamAt (s,
+//        default 14 f) over o.streamDur (s, default 30 f) it shrinks into the mouth: one rope of round puffs 0.5 -> 0.06 hh wide entering
+//        from above, 3 gulps at o.gulps (s after streamAt, default [0.15, 0.5, 0.85]): cloud area 1 -> 2/3 -> 1/3 -> 0, a bulge runs up
+//        the stream to each. Nothing is left after streamAt + streamDur. PS.smokeDur(o) -> s; PS.smokeGulps(o) -> the 3 gulp times on the
+//        burst clock (jump the gourd there); after a call PS.last.smoke = { mouth, cloud [x, y], area 0..1, su 0..1, gulp 0..1 (peaks at
+//        each gulp) }. No limb logs.
 //   PS.shadow(her, pose, at, st, { col "#1b1838", op 0.85, hands }) -> svg   her REAL pose as one fill, drawn for paper: side-on the muzzle
 //        stands 0.12 forward of the brow line and the open mouth is a real notch (0.22 open, 5 + 4 teeth 0.08 x 0.12 standing in it); crown
 //        spikes 0.20-0.30; the 14 strands hang apart in a fan (paper between them from the chest down); the hands are held 0.3 off the thighs
@@ -694,7 +700,7 @@ export function skinWipe(person, girl, t, at, o = {}) {
   let s = "";
   if (open) s += `<clipPath id="${zid}"><path d="${zone}"/></clipPath><g clip-path="url(#${zid})"><path d="${zone}" fill="${o.back ?? c.hair}"/>${demonSvg}</g>`;
   // the girl, minus zone Z, minus the two eye holes while they are open (amber shows through), minus her own arms (green hands)
-  const GF = 0.3 * Math.sin(Y) * (girl.def.heads?.[girl.id.head]?.w ?? 0.8), cf = 1 - 0.55 * Math.abs(Math.sin(Y)), holes = K.holes > 0.01 && K.e < 0.06;
+  const GF = 0.3 * Math.sin(Y) * (girl.def.heads?.[girl.id.head]?.w ?? 0.8), cf = 1 - 0.55 * Math.abs(Math.sin(Y)), holes = K.holes > 0.01;   // fix pass (Sol 2): the holes are open from the start, so the eyes change ONCE: amber (bare, then in the holes) -> the painted irises
   const eyeEl = (rx, ry, extra) => [-1, 1].map((sd) => `<ellipse cx="${n(hx + (GF + sd * 0.18 * cf) * k)}" cy="${n(hyPx - 0.058 * k)}" rx="${n(rx * k * cf)}" ry="${n(ry * k)}" ${extra}/>`).join("");
   let m = `<mask id="${mid}" maskUnits="userSpaceOnUse" x="${n(hx - 30 * k)}" y="${n(hyPx - 30 * k)}" width="${n(60 * k)}" height="${n(60 * k)}"><rect x="${n(hx - 30 * k)}" y="${n(hyPx - 30 * k)}" width="${n(60 * k)}" height="${n(60 * k)}" fill="#fff"/>`;
   if (open) m += `<path d="${zone}" fill="#000"/>`;
@@ -771,64 +777,80 @@ export function slideOff(person, crone, t, at, o = {}) {
 export const skinHold = (at, o = {}) => ({ at: { x: (at.x ?? 0) + (o.side ?? -1) * (o.off ?? 0.9) * (at.k ?? 100), y: at.y ?? 0, k: at.k ?? 100 }, gripH: o.gripH ?? 5.6, flop: o.side ?? -1 });
 
 // ---------------------------------------------------------------- smoke (fx) and shadows
-export const smokeDur = (o = {}) => (o.to ? (o.streamAt ?? 14 * F30) + 30 * F30 : Infinity);
-// One scroll-cloud shape (item 13): 3-4 round lobes and one curl, opaque. Dark #3f5f4f base, mid #5f8a66 inside, light #8db07a on the top edges only.
-function scrollShape(b, c, k, f) {
-  const nl = 3 + (b.i % 2), rot = (b.spin * 12 * f + b.i * 47) * D2R, R0 = b.r, L = [];
-  for (let j = 0; j < nl; j++) { const a = rot + (j / nl) * 2 * Math.PI, rr = R0 * (0.46 + 0.14 * hash(b.i * 7 + j, 58)); L.push([b.x + Math.cos(a) * R0 * 0.46, b.y + Math.sin(a) * R0 * 0.4, rr]); }
-  L.push([b.x, b.y, R0 * 0.5]);
-  let s = "", top = L[0]; for (const q of L) if (q[1] - q[2] < top[1] - top[2]) top = q;
-  for (const q of L) s += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(q[2])}" fill="${c.smoke2}"/>`;
-  for (const q of L) s += `<circle cx="${n(q[0] - q[2] * 0.08)}" cy="${n(q[1] - q[2] * 0.16)}" r="${n(q[2] * 0.72)}" fill="${c.smoke1}"/>`;
-  // the light: a crescent on the top edge of the two highest lobes
-  for (const q of L.slice().sort((p, r) => (p[1] - p[2]) - (r[1] - r[2])).slice(0, 2)) { const r = q[2] * 0.72, cx = q[0] - q[2] * 0.08, cy = q[1] - q[2] * 0.16;
-    s += `<path d="M${n(cx - r * 0.82)},${n(cy - r * 0.42)} A${n(r)},${n(r)} 0 0 1 ${n(cx + r * 0.82)},${n(cy - r * 0.42)} A${n(r * 1.25)},${n(r * 1.25)} 0 0 0 ${n(cx - r * 0.82)},${n(cy - r * 0.42)} Z" fill="${c.smoke3}"/>`; }
-  // the curl: a 1.5-turn spiral in the dark tone inside the biggest lobe
-  const big = L[L.length - 1], sp = []; for (let i = 0; i <= 20; i++) { const q = i / 20, a = rot * 0.5 + q * 3 * Math.PI, rr = big[2] * 0.62 * (1 - 0.8 * q); sp.push([big[0] + rr * Math.cos(a), big[1] + rr * Math.sin(a)]); }
-  return s + `<path d="${smoothD(sp, false, 0.5)}" fill="none" stroke="${c.smoke2}" stroke-width="${n(Math.max(1.5, 0.045 * k))}" stroke-linecap="round"/>`;
+// Fix pass 11 Dec (Sol 28, 29): the round lobes + light crescents + curls read as lettuce. Now 9 FLAT banks in 3 layers (dark back, mid, light
+// front): a flat foot on the floor line, a scalloped top whose humps travel (= it rolls), one fill each, no outline, no inner mark, alpha falling.
+const smokeStream = (o = {}) => ({ at: o.streamAt ?? 14 * F30, dur: o.streamDur ?? 30 * F30, gulps: o.gulps ?? [0.15, 0.5, 0.85] });
+export const smokeDur = (o = {}) => (o.to ? smokeStream(o).at + smokeStream(o).dur : Infinity);
+// the 3 times (s on the burst clock) a gulp of smoke goes into the gourd's mouth: the slice jumps the gourd at each
+export const smokeGulps = (o = {}) => { const S = smokeStream(o); return S.gulps.map((g) => S.at + g); };
+// layer (0 back .. 2 front), x (hh from the cloud centre), width, height (hh), humps, roll speed (x 1.2 hh/s)
+const BANKS = [[0, -0.95, 1.9, 1.3, 3, 0.55], [0, 0.1, 2.2, 1.55, 4, 0.6], [0, 1.05, 1.8, 1.2, 3, 0.5],
+  [1, -1.35, 1.7, 0.92, 3, 0.85], [1, -0.2, 2.0, 1.08, 4, 0.9], [1, 0.85, 1.8, 0.88, 3, 0.8],
+  [2, -0.7, 1.4, 0.5, 3, 1.2], [2, 0.5, 1.6, 0.58, 3, 1.25], [2, 1.5, 1.2, 0.44, 2, 1.15]];
+function bankD(cx, fy, w, h, humps, ph, seed) {
+  // round billows: each hump a half circle (as high as half its width at most) on a low dome; sharp valleys, no points
+  const N = 14 * humps, pts = [[cx + w / 2, fy], [cx - w / 2, fy]], amp = Math.min(0.55 * h, (0.5 * w) / humps);
+  for (let i = 0; i <= N; i++) { const u = i / N, q = u * humps + ph, fr = q - Math.floor(q), env = Math.pow(Math.sin(Math.PI * u), 0.5), semi = Math.sqrt(Math.max(0, 1 - (2 * fr - 1) ** 2));
+    pts.push([cx + (u - 0.5) * w, fy - env * (h - amp + amp * (0.7 + 0.3 * hash(Math.floor(q), seed)) * semi)]); }
+  return pathD(pts);
 }
-// the 9 places in the cloud (x, y in a box 3.0 x 1.6; y up from the floor), size (hh across)
-const CLOUD = [[-1.05, 0.5, 0.95], [-0.38, 0.55, 1.1], [0.34, 0.52, 1.05], [1.04, 0.45, 0.9], [-0.72, 1.0, 0.8], [0.0, 1.08, 0.9], [0.72, 0.98, 0.75], [-0.3, 1.32, 0.55], [0.4, 1.3, 0.5]];
+// green-grey (director, fix pass): the DESIGN greens pulled 40 % to a cool grey, so the cloud never reads as leaves
+const smokeCols = (c) => [mix(c.smoke2, "#6f7780", 0.4), mix(c.smoke1, "#9aa3a6", 0.4), mix(c.smoke3, "#c3cac8", 0.4)];
 export function smokeBurst(person, pose, t, at, o = {}) {
   if (t < 0) return ""; const k = at.k ?? 100, f = t / F30, c = person.colours, dir = o.dir ?? 1, st = o.st ?? {}, x = at.x ?? 0, y = at.y ?? 0;
-  const u = clamp(f / 8), sA = o.streamAt ?? 14 * F30, sf = o.to ? (t - sA) / F30 : -1, su = clamp(sf / 30);
-  if (o.to && su >= 1) return "";
+  const u = clamp(f / 8), SS = smokeStream(o), sT = o.to ? t - SS.at : -1, su = clamp(sT / SS.dur);
+  if (o.to && su >= 1) { last = { smoke: { mouth: o.to, cloud: null, area: 0, su: 1, gulp: 0 } }; return ""; }
   const hd = quiet(() => headXY(person, pose, at, st)), top = Math.min(hd[1] - 0.9 * k, y - 1.2 * k), cx0 = (hd[0] + x) / 2, x0 = Math.min(hd[0], x) - 1.6 * k, x1 = Math.max(hd[0], x) + 1.6 * k;
-  const roll = 1.2 * k * Math.max(0, t - 4 * F30) * dir, wide = lerp(1, 1.5, clamp((f - 8) / 20)), blobs = CLOUD.map(([bx, by, sz], i) => ({ i, spin: i % 2 ? -1 : 1, r: (sz / 2) * k,
-    x: cx0 + roll + bx * wide * k, y: y - by * k + 0.08 * k * Math.sin(f * 0.55 + i * 1.9) }));
+  // the cloud: low on the floor line, the leading edge runs 1.2 hh/s (centre 0.6 + half width 0.6), the height falls, alpha falls
+  const tc = o.to ? Math.min(t, SS.at) : t, tr = Math.min(tc, 2.5), E = o.to ? Math.min(1.15, 1 + 0.32 * tr) : 1 + 0.32 * tr, [FW, FH] = o.frame ?? [1080, 1920], flat = 1 - 0.3 * clamp(tc / 2), pop = ease(clamp((f - 1) / 6)) * (1 + 0.22 * Math.sin(Math.PI * clamp((f - 4) / 10)));
+  const kc = o.to ? o.cloudK ?? Math.max(k, 0.13 * FW) : k, half = 1.9 * E * kc + 20, inX = (v) => (FW > 2 * half ? clamp(v, half, FW - half) : FW / 2);
+  let cx = inX(cx0 + 0.6 * k * Math.max(0, tr - 4 * F30) * dir), fy = y, area = 1, op = lerp(0.96, 0.42, clamp((t - 10 * F30) / 1.6)) * (o.op ?? 1);
+  if (o.to) {
+    // into the gourd: the cloud SITS IN FRAME (o.cloud [x, y] px = its floor centre; default its own place pulled inside o.frame), then
+    // shrinks into the mouth in 3 gulps (area 1 -> 2/3 -> 1/3 -> 0), each one a bulge that runs up the stream
+    if (o.cloud) [cx, fy] = o.cloud; else fy = clamp(fy, 1.8 * kc, FH - 0.1 * kc);
+    area = sT <= 0 ? 1 : Math.max(0, 1 - SS.gulps.reduce((p, g) => p + ease((sT - (g - 0.25)) / 0.25), 0) / SS.gulps.length); op = Math.max(op, 0.8 * (o.op ?? 1));
+  }
+  const lin = Math.sqrt(area), cols = smokeCols(c), banks = BANKS.map(([ly, bx, bw, bh, humps, sp], i) => ({ i, ly, humps, x: cx + bx * E * kc * lin,
+    w: bw * (0.75 + 0.25 * E) * kc * lin * pop, h: bh * flat * kc * lin * pop * (1 + 0.05 * Math.sin(f * 0.4 + i * 1.9)), ph: -dir * sp * 1.2 * t * (humps / bw) + i * 0.37 }));
   let s = "";
-  // f 0-8: the silhouette breaks along 8 cuts into 9 opaque pieces; each drifts to its place in the cloud, turns and shrinks away while its
-  // scroll shape grows out of it. No alpha anywhere.
+  // f 0-8: the silhouette breaks along 8 cuts into 9 pieces; each drifts to its bank and shrinks away while the bank grows out of the floor
   if (u < 1) {
     const sid = uid("sm"), wide0 = x1 - x0 > y - top, eu = ease(u);
     s += `<defs><g id="${sid}">${draw(person, pose, at, { ...st, sil: c.smoke2 }, { silent: true })}</g></defs>`;
-    const order = blobs.slice().sort((p, q) => (wide0 ? p.x - q.x : q.y - p.y));   // piece j (along the long side) goes to the j-th blob that way
+    const order = banks.slice().sort((p, q) => (wide0 ? p.x - q.x : q.h - p.h));   // piece j (along the long side) goes to the j-th bank that way
     for (let j = 0; j < 9; j++) {
       const a0 = j / 9, a1 = (j + 1) / 9, sk = (q) => (q % 2 ? 1 : -1) * 0.16, cid = uid("sc"); let pts, cen;
       if (wide0) { const W = x1 - x0, hh = y - top + 0.4 * k, xa = x0 + a0 * W, xb = x0 + a1 * W; pts = [[xa - sk(j) * hh, top - 0.2 * k], [xb - sk(j + 1) * hh, top - 0.2 * k], [xb + sk(j + 1) * hh, y + 0.2 * k], [xa + sk(j) * hh, y + 0.2 * k]]; cen = [(xa + xb) / 2, (top + y) / 2 + 0.3 * k]; }
       else { const Hh = y - top, ww = x1 - x0, ya = top + a0 * Hh, yb = top + a1 * Hh; pts = [[x0, ya - sk(j) * ww], [x1, ya + sk(j) * ww], [x1, yb + sk(j + 1) * ww], [x0, yb - sk(j + 1) * ww]]; cen = [cx0, (ya + yb) / 2]; }
-      const b = order[j], dx = (b.x - cen[0]) * eu, dy = (b.y - cen[1]) * eu, sc = 1 - eu * eu;
-      s += `<clipPath id="${cid}"><path d="${pathD(pts)}"/></clipPath><g transform="translate(${n(cen[0] + dx)} ${n(cen[1] + dy)}) rotate(${n(b.spin * 12 * f * 0.5)}) scale(${n4(sc)}) translate(${n(-cen[0])} ${n(-cen[1])})"><g clip-path="url(#${cid})"><use href="#${sid}"/></g></g>`;
+      const b = order[j], dx = (b.x - cen[0]) * eu, dy = (fy - 0.4 * BANKS[b.i][3] * kc - cen[1]) * eu, sc = 1 - eu * eu;
+      s += `<clipPath id="${cid}"><path d="${pathD(pts)}"/></clipPath><g transform="translate(${n(cen[0] + dx)} ${n(cen[1] + dy)}) rotate(${n((b.i % 2 ? -1 : 1) * 6 * f)}) scale(${n4(sc)}) translate(${n(-cen[0])} ${n(-cen[1])})"><g clip-path="url(#${cid})"><use href="#${sid}"/></g></g>`;
     }
   }
-  const grow = ease(clamp((f - 1) / 7));
-  if (!o.to || sf <= 0) { if (grow > 0.02) for (const b of blobs) s += scrollShape({ ...b, r: b.r * grow }, c, k, f); return s; }
-  // the stream into o.to: 3 S-bends, amplitude 0.30 -> 0.05, width 0.5 -> 0.06, 2 side wisps 0.4 long, 30 f. The cloud loses one shape every
-  // 3 f (each is pulled into the stream's root); the last one snaps in over the final 4 f.
-  const cxm = blobs.reduce((p, b) => p + b.x, 0) / 9, cym = blobs.reduce((p, b) => p + b.y, 0) / 9, A = [cxm, cym], Z = o.to, C = [lerp(A[0], Z[0], 0.45), Math.min(A[1], Z[1]) - 1.1 * k];
+  // the burst (f 1-12): 7 flat round puffs shoot out of the body over the upper half circle, shrink and thin away
+  if (f >= 1 && f < 12) { const bu = (f - 1) / 11, R = lerp(0.4, 2.2, 1 - (1 - bu) ** 2) * k, bo = 0.9 * (1 - bu * bu) * (o.op ?? 1), bc = [cx0, (top + y) / 2 + 0.25 * k];
+    for (let j = 0; j < 7; j++) { const a = Math.PI * (0.05 + 0.9 * (j + 0.5 * hash(j, 71)) / 6.5), r1 = R * (0.75 + 0.45 * hash(j, 72)), rr = lerp(0.34, 0.12, bu) * k * (0.8 + 0.4 * hash(j, 73));
+      s += `<circle cx="${n(bc[0] + Math.cos(a) * r1)}" cy="${n(Math.min(fy - rr, bc[1] - Math.sin(a) * r1 * 0.8))}" r="${n(rr)}" fill="${cols[1 + (j % 2)]}" fill-opacity="${n4(bo)}"/>`; } }
+  const bankSvg = () => banks.map((b) => (b.h > 1 && b.w > 2 ? `<path d="${bankD(b.x, fy, b.w, b.h, b.humps, b.ph, 60 + b.i)}" fill="${cols[b.ly]}" fill-opacity="${n4(lerp(op, 1, 0.12 * b.ly))}"/>` : "")).join("");
+  if (!o.to) { last = { smoke: { mouth: null, cloud: [cx, fy], area: 1, su: 0, gulp: 0 } }; return s + bankSvg(); }
+  // the stream into o.to: one ribbon from the cloud's top into the mouth from above, 2 S-bends (amplitude 0.22 -> 0.03), 0.5 -> 0.06 wide
+  const g0 = SS.gulps[0] ?? 0.15, gN = SS.gulps.at(-1) ?? 0.85, A = [cx, fy - 0.75 * kc * lin], Z = o.to, C = [lerp(Z[0], A[0], 0.3), Math.min(A[1], Z[1]) - 1.0 * kc];
   const bz = (v) => { const w = 1 - v; return [w * w * A[0] + 2 * w * v * C[0] + v * v * Z[0], w * w * A[1] + 2 * w * v * C[1] + v * v * Z[1]]; };
-  const sP = (v) => { const p = bz(v), q = bz(Math.min(1, v + 0.01)), r = bz(Math.max(0, v - 0.01)), tx = q[0] - r[0], ty = q[1] - r[1], m = Math.hypot(tx, ty) || 1, amp = lerp(0.3, 0.05, v) * k * Math.sin(v * 6 * Math.PI) * clamp(v * 8); return [p[0] - (ty / m) * amp, p[1] + (tx / m) * amp]; };
-  const head = ease(clamp(sf / 12)), tail = ease(clamp((sf - 24) / 6)), N = 40, ax = [], wd = [];
-  for (let i = 0; i <= N; i++) { const v = lerp(tail, head, i / N); ax.push(sP(v)); wd.push(lerp(0.5, 0.06, v) * k * (i === 0 ? 0.6 : 1)); }
-  blobs.forEach((b, j) => { const gone = j === 8 ? clamp((sf - 24) / 4) : clamp((sf - 3 * j) / 3), sc = 1 - (j === 8 ? gone * gone * gone : ease(gone)); if (sc > 0.03) s += scrollShape({ ...b, x: lerp(b.x, A[0], 1 - sc), y: lerp(b.y, A[1], 1 - sc), r: b.r * sc }, c, k, f); });
+  const sP = (v) => { const p = bz(v), q = bz(Math.min(1, v + 0.01)), r = bz(Math.max(0, v - 0.01)), tx = q[0] - r[0], ty = q[1] - r[1], m = Math.hypot(tx, ty) || 1, amp = lerp(0.22, 0.03, v) * kc * Math.sin(v * 4 * Math.PI - sT * 6) * clamp(v * 6) * clamp((1 - v) * 8); return [p[0] - (ty / m) * amp, p[1] + (tx / m) * amp]; };
+  const head = sT <= 0 ? 0 : ease(clamp(sT / Math.max(F30, g0 - F30))), tail = ease(clamp((sT - gN) / Math.max(F30, SS.dur - gN))), gulp = sT <= 0 ? 0 : Math.max(0, ...SS.gulps.map((g) => Math.exp(-(((sT - g) / 0.07) ** 2))));
+  s += bankSvg();
   if (head > tail + 0.01) {
-    s += `<path d="${smoothD(ribbon(ax, wd), true, 0.3)}" fill="${c.smoke2}"/><path d="${smoothD(ribbon(ax.map((p) => [p[0], p[1] - 0.02 * k]), wd.map((w) => w * 0.62)), true, 0.3)}" fill="${c.smoke1}"/>`;
-    s += line(ax.filter((_, i) => i % 2 === 0 && i > 1 && i < N - 1).map((p, i) => [p[0], p[1] - wd[Math.min(N, 2 * i + 2)] * 0.24]), c.smoke3, Math.max(1.2, 0.03 * k), { smooth: true });
-    for (const [v0, sd] of [[0.3, 1], [0.62, -1]]) { if (v0 < tail + 0.03 || v0 > head - 0.03) continue;   // 2 side wisps, 0.4 long, curling off the stream
-      const p = sP(v0), q = sP(v0 + 0.02), tx = q[0] - p[0], ty = q[1] - p[1], m = Math.hypot(tx, ty) || 1, ux = tx / m, uy = ty / m, w0 = lerp(0.5, 0.06, v0) * 0.3 * k, wa = [];
-      for (let i = 0; i <= 6; i++) { const e = i / 6, a = e * 1.9 * sd; wa.push([p[0] + (ux * Math.cos(a) - uy * Math.sin(a)) * 0.4 * k * e - uy * sd * w0 * 0.4, p[1] + (uy * Math.cos(a) + ux * Math.sin(a)) * 0.4 * k * e + ux * sd * w0 * 0.4]); }
-      s += `<path d="${smoothD(ribbon(wa, wa.map((_, i) => w0 * (1 - i / 6.3))), true, 0.3)}" fill="${c.smoke1}"/>`; }
+    const N = 48, ax = [], wd = [];
+    for (let i = 0; i <= N; i++) { const v = lerp(tail, head, i / N), bulge = SS.gulps.reduce((p, g) => p + Math.exp(-(((v - (1 - (g - sT) / 0.2)) / 0.09) ** 2)), 0);
+      ax.push(sP(v)); wd.push(lerp(0.5, 0.06, v) * kc * (1 + 0.9 * Math.min(1, bulge)) * (i === 0 ? 0.5 : 1) * (0.55 + 0.45 * Math.max(lin, 1 - tail))); }
+    // a flat trail: the dark ribbon gets a billowed edge from round puffs that run to the mouth, one smooth mid core on top; not a hose, no beads
+    const M = 30, wAt = (q) => wd[Math.round(clamp(q) * N)], pAt = (q) => ax[Math.round(clamp(q) * N)]; let lo = "";
+    for (let j = 0; j < M; j++) { const q = (((j + sT * 14) / M) % 1 + 1) % 1, p = pAt(q), r = 0.6 * wAt(q) * (0.8 + 0.45 * hash(j, 77)) * clamp(q * 10 + 0.4), sd = (j % 2 ? 1 : -1) * 0.22 * wAt(q);
+      const p2 = pAt(q + 0.02), tx = p2[0] - p[0], ty = p2[1] - p[1], m = Math.hypot(tx, ty) || 1;
+      lo += `<circle cx="${n(p[0] - (ty / m) * sd)}" cy="${n(p[1] + (tx / m) * sd)}" r="${n(r)}" fill="${cols[0]}"/>`; }
+    s += `<path d="${smoothD(ribbon(ax, wd.map((w) => w * 0.8)), true, 0.3)}" fill="${cols[0]}"/>` + lo + `<path d="${smoothD(ribbon(ax, wd.map((w) => w * 0.5)), true, 0.3)}" fill="${cols[1]}"/>`;
   }
+  last = { smoke: { mouth: Z, cloud: [cx, fy], area, su, gulp } };
   return s;
 }
 // The shadow is drawn for the paper: muzzle 0.12 proud of the brow line, the mouth a real notch 0.22 open with 5 + 4 teeth (0.08 x 0.12) standing
