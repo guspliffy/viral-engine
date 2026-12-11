@@ -21,6 +21,7 @@ const rim = (R, person, pose, at, heads) => (R.light.fire ? bodyLight(person, po
 // +1 = the east wall (the hearth) is to the RAW right in this framing, -1 = to the raw left (CLX / CRY / 27: final right = raw left)
 const dirE = (R) => (R.cam.project([400, 250, 60]).x > R.cam.project([330, 250, 60]).x ? 1 : -1);
 
+const DX29 = -45, DY29 = 0;   // cm: beside Mother on screen in F-LAP (tested -45/+45 x, +-45 y: -45 x reads best)
 const GP = [370, 235, 0], MP = [330, 250, 0], DV = [455, 215, 0], MZ = [392, 228, 122], GSH = 95;   // girl feet, Mother knees, his hips (floor), the girl's shoulder height (cm)
 const T26 = 71.10, T27 = 73.20, T27B = 73.90, T28 = 75.00, T28B = 75.95, T29 = 77.40, F = (n) => n / 30;
 const GA = (d) => actor(girl, { dir: d }), MA = (d) => actor(mother, { dir: d });
@@ -37,7 +38,7 @@ const Tc = (d, t) => MC[d].dur + (t - T28B);
 // shoe spec: both branches; near hand on L, far hand at +9 cm (screen px at the prop's k)
 function shoeSpec(k, dir) { const pc = k / HH, sp = prop("jd-horseshoe").hold(pc, { grip: "L" }); return { ...sp, grip2: [dir * 9 * pc, 0], k: sp.k }; }
 function girlShoe(R, t, o) {
-  const d = o.dir ?? dirE(R) * 1, A = GAS[d], ft = pxAt(R, GP), k = ft.k, s0 = A.rest(0), at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "floorG" };
+  const d = o.dir ?? dirE(R) * 1, A = GAS[d], gp = o.gp ?? GP, ft = pxAt(R, gp), k = ft.k, s0 = A.rest(0), at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "floorG" };
   surf("floorG", ft.x, ft.y);
   const near = Math.sin(s0.Y * Math.PI / 180) >= 0 ? "R" : "L", far = near === "R" ? "L" : "R", f4 = Math.floor((t - T26) * 30 / 4);
   const jit = o.jit ?? 0, tg = o.target ?? (() => [0.3 * d, 5.3]);
@@ -51,8 +52,8 @@ function girlShoe(R, t, o) {
   const s2 = reachTo(A, s1, far, tF, { t, t0: -1000, t1: farOut, ramp: 0.17, step: false });
   if (holding) logProp({ id: "shoe~", at: [hp.x, hp.y], grip: farPx, heldBy: `girl.${far}` });
   const pose = { ...s2.pose, head: { ...(s2.pose.head ?? {}), yaw: (s2.pose.head?.yaw ?? 0) + (o.headYaw ?? 0), nod: (s2.pose.head?.nod ?? 0) + (o.nod ?? 0) }, expr: o.expr ?? { state: "tremble", t } };
-  const hq = R.cam.project([GP[0], GP[1], 110]);
-  return { pose, at, k, svg: drawLayered(girl, pose, at), prop: hp.svg, floor: R.poolAt([GP[0], GP[1]], { r: 55 }), face: hq, rimSvg: rim(R, girl, pose, at, 5), hand: hp };
+  const hq = R.cam.project([gp[0], gp[1], 110]);
+  return { pose, at, k, svg: drawLayered(girl, pose, at), prop: hp.svg, floor: R.poolAt([gp[0], gp[1]], { r: 55 }), face: hq, rimSvg: rim(R, girl, pose, at, 5), hand: hp };
 }
 // ------------------------------------------------------------------ Mother kneeling at M-RUG
 function motherAt(R, d, st) { const ft = pxAt(R, MP), k = ft.k; surf("floorM", ft.x, ft.y); return { x: ft.x + (st.x ?? 0) * k, y: ft.y, k, yaw: st.yaw ?? st.Y, on: "floorM" }; }
@@ -139,15 +140,18 @@ function shot28(t, x) {
   return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + people + D.mid + bl + D.front + R.over + R.front + R.tail;
 }
 
+// director fix: in F-LAP the girl at GP stood straight behind Mother (her head on Mother's cap, one stacked figure); in 29 she stands
+// beside, clear of Mother's head on screen
+const GP29 = [GP[0] + DX29, GP[1] + DY29, 0];
 // ================================================================== shot 29  77.40-81.60  F-LAP STILL
 function shot29(t, x) {
   resetIds();
   const u = t - T29, R = jdRoom("F-LAP", t, { sets: x.TIM.sets, over: { push: [1300, 1380], cx: 400 }, p: u / 4.2, seed: 29 });
-  const dE = dirE(R), mst = play(Tc(dE, t), MC[dE], ML[dE]), mat0 = motherAt(R, dE, mst), gq = R.cam.project([GP[0], GP[1], 118]);
+  const dE = dirE(R), mst = play(Tc(dE, t), MC[dE], ML[dE]), mat0 = motherAt(R, dE, mst), gq = R.cam.project([GP29[0], GP29[1], 118]);
   // ONE shared rocking arc (period 2.4 s): Mother, his head on her lap and the blanket move together (the lap point comes from mat, the blanket from his head)
   const ph = Math.PI * 2 * u / 2.4, rock = Math.sin(ph), mat = { ...mat0, x: mat0.x + dE * 0.045 * mat0.k * rock, y: mat0.y - 0.012 * mat0.k * (1 - Math.cos(2 * ph)) / 2 };
   const md = drawMother(R, mst.pose, mat, { state: "calm", look: -0.2 });
-  const g = girlShoe(R, t, { jit: 0, target: () => [0.1 * dE, 3.6], rot: 2, dir: dE, farOut: -1, nod: 14, expr: { state: "calm", look: 0 } });
+  const g = girlShoe(R, t, { gp: GP29, jit: 0, target: () => [0.1 * dE, 3.6], rot: 2, dir: dE, farOut: -1, nod: 5, expr: { state: "fear", look: 0.5 } });   // director: wary, eyes on him (was calm + smiling)
   const L = lapDevil(R, dE, mat, mst, T28 + 3, { girl: [gq.x, gq.y], dur: 4.2, from: undefined }), s0 = JD.eyeOpen(u, { ...L.opts, girl: [gq.x, gq.y], dur: 4.2 });
   // Sol 11 / 23 + director: the eye stays SHUT (lid 0 = a closed lid line, no ember) to 79.70, opens in 8 f, the gaze goes to the girl by 80.50, then 1.1 s of open eye to the black at 81.60
   const f = u * 30, near = Math.sin(s0.yaw * Math.PI / 180) > 0 ? "R" : "L", toG = Math.sign(gq.x - L.opts.lap[0]) * Math.sign(Math.sin(s0.yaw * Math.PI / 180) || 1);
@@ -156,7 +160,8 @@ function shot29(t, x) {
   const D = JD.draw(s, { k: mat.k }, { id: "jd29", keepOut: [{ x: gq.x, y: gq.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(s, s.at, {}).svg;
   const bl = JD.blanket("head", 1, { D, id: "bW29", k: mat.k }).svg;
   x.face(gq.x, gq.y, 70); const mq = R.cam.project([MP[0], MP[1], 105]); x.face(mq.x, mq.y, 70);
-  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + g.svg + g.prop + g.rimSvg + D.back + md.svg + md.rim + D.mid + bl + D.front + R.over + R.front + R.tail;
+  // director fix: the wet hearth's wisps sit at the hearth BEHIND Mother, so R.over (steam) goes before the people (it crossed her face)
+  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + R.over + g.svg + g.prop + g.rimSvg + D.back + md.svg + md.rim + D.mid + bl + D.front + R.front + R.tail;
 }
 
 export const shots = [{ shot: 26, draw: shot26 }, { shot: 27, draw: shot27 }, { shot: 28, draw: shot28 }, { shot: 29, draw: shot29 }];
