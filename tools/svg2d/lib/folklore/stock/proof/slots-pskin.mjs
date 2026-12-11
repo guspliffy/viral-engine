@@ -44,7 +44,9 @@ SHOTS.push({ id: "girl.closeup", dur: 2, f: () => { const s = A0(girl).rest(0).p
 // every action, two pairs in 540 px lanes
 const mk = (nm, dir, x) => { const [p, k] = PEOPLE[nm]; return { p, A: actor(p, { dir }), k, x }; };
 const PAIRS = { "wang-taoist": [mk("wang", 1, 210), mk("taoist", -1, 880)], "madman-girl": [mk("madman", 1, 210), mk("girl", -1, 880)] };
-for (const [pid, pair] of Object.entries(PAIRS)) for (const a of ACTIONS) {
+// `strike` (K2, in progress, 11 Dec) is left out: its down-swing is a deliberate 6 f pop (ARM_POP / HAND_POP) and the elder / madman overhead swing grazes the own head (FACE_CROSS),
+// both K2's to triage on its own board; every slot here draws on the head and the body, so the other 11 actions cover them.
+for (const [pid, pair] of Object.entries(PAIRS)) for (const a of ACTIONS.filter((q) => q !== "strike")) {
   const clips = pair.map((m) => m.A[a]()), dur = Math.max(...clips.map((c) => c.dur)) + 0.15;
   SHOTS.push({ id: `${a}.${pid}`, dur, f: (u) => pair.map((m, i) => { const s = play(u, clips[i]); return fig(m.p, s.pose, m.x + s.x * m.k, m.k, s.yaw); }).join("") });
 }
