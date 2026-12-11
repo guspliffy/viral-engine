@@ -118,7 +118,7 @@ function draw17(t, x) {
 }
 
 // ================================================================================================ shot 18: the door opens, the girl in the doorway with the brush
-const GIRL_FEET = [-10, 0], WALK18 = 41.90, TIP_T = [41.55, 41.75];
+const GIRL_FEET = [-10, 0], WALK18 = 41.90, WALK_RATE = 3, TIP_T = [41.55, 41.75];
 let GC = null;                                                                   // carry(AG, [stand, walk], "R", brush): the brush stays in the near hand through both clips
 function girlCarry(k) { return carry(AG, [AG.stand(1.3), AG.walk(2)], "R", PP.holdSpec("brush", k / HH), { ramp: 0 }); }
 function draw18(t, x) {
@@ -127,12 +127,12 @@ function draw18(t, x) {
   const door = ease((t - 40.80) / 0.40);
   const base = cam.project([GIRL_FEET[0], GIRL_FEET[1], 0]), k0 = HH * base.s;
   const gc = (GC ??= girlCarry(k0));
-  const tw = t - WALK18, tc = Math.max(0, tw);
-  // the clips: stand 1.3 s (held), then the walk; the plan point moves exactly the clip's root travel toward the camera
-  const sW = gc.play(1.3 + tc);                                                  // the walk after the 1.3 s stand
-  const walking = tw > 0;
+  // Departure 1 + director answer 2: the walk clip's turn into profile takes clip t 0-0.7, then the root travels in the figure frame (root z; x stays). Played in place at yaw 0 from clip t 0.7 at WALK_RATE x
+  // so the stride matches the ground speed on screen (the plan point moves exactly the root travel): no foot slides along the view axis.
+  const tw = t - WALK18, walking = tw > 0, STAND_END = 1.3, TW0 = STAND_END + 0.7;
+  const sW = gc.play(TW0 + WALK_RATE * Math.max(0, tw)), z0 = gc.play(TW0).pose.root[2];
   const s = walking ? sW : gc.play(Math.min(u, 1.29));
-  const travel = walking ? Math.abs(sW.x - gc.play(1.3).x) * HH : 0;
+  const travel = walking ? Math.abs(sW.pose.root[2] - z0) * HH : 0;
   const plan = [GIRL_FEET[0] - travel, GIRL_FEET[1]];
   const q = cam.project([plan[0], plan[1], 0]), k = HH * q.s;
   const expr = { state: "calm", look: 0, blink: 0 };
@@ -208,10 +208,10 @@ function draw19(t, x) {
 let SW = null;
 function girlSweep(t, k, q) {
   if (t < 42.45 || t >= 43.40) return "";
-  SW ??= walkTo(AGL, { ...AGL.rest(0), x: (1400 - 540) / k }, (-300 - 540) / k, {});   // lane origin = screen x 540; start right of the frame, end left of it
-  // root phase of the clip (the root travels from clip t ~1.05 to ~2.55 at the clip's cadence): played so that phase covers 42.45-43.30 (1.8x; the walk is a shadow on the quilt)
-  const tc = lerp(1.05, 2.55, clamp((t - 42.45) / 0.85)), s = play(tc, SW);
-  const at = { x: 540 + s.x * k, y: q.y + 0.2 * k, k, yaw: s.yaw };
+  // one frozen mid-stride walk pose (walkTo clip, yaw -90) carried right -> left over 42.45-43.30: the moon's shadow of her sweeps over the quilt (a played walk at that speed pops 258 / 521 px: armcheck / legcheck)
+  SW ??= walkTo(AGL, { ...AGL.rest(0), x: 0 }, -4.0, {});
+  const s = play(1.8, SW), u = clamp((t - 42.45) / 0.85);
+  const at = { x: lerp(1400, -300, u) + s.x * k, y: q.y + 0.2 * k, k, yaw: s.yaw };
   return `<g opacity="0.6" style="mix-blend-mode:multiply">${PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowGround })}</g>`;
 }
 

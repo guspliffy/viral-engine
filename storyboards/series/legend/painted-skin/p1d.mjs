@@ -65,7 +65,8 @@ function chenSit(cam, u, yaw, pose2, calc) {
 // ================================================================================================ shot 11
 const HOOK_T = 27.25, RUN_T0 = 28.00, TURN_T0 = 27.55;
 const WANG_OUT = [22, -62];
-let RUN = null, RUNX0 = 0;
+let RUN = null, RUNZ0 = 0, RUN_RATE = 1;
+const RUN_TC0 = 0.8;
 function draw11(t, x) {
   const th = mood(11), u = t - x.t0, dur = x.t1 - x.t0, L = light(x);
   const v = PW.view("s3-door-out", { F: lerp(900, 940, ease(u / dur)) }), cam = PW.camera(v);
@@ -83,7 +84,11 @@ function draw11(t, x) {
   const A0 = { x: WANG_OUT[0], y: WANG_OUT[1] }, hookQ = cam.project(PW.ANCHORS.s3Hook);
   let wangSvg = "", wq = cam.project([WANG_OUT[0], WANG_OUT[1], 0]);
   const toCam = (() => { const dx = cam.C[0] - A0.x, dy = cam.C[1] - A0.y, d = Math.hypot(dx, dy); return [dx / d, dy / d]; })();
-  if (!RUN) { RUN = AW.run(2); RUNX0 = play(0, RUN).x; }
+  if (!RUN) {   // the run clip: turn into profile clip t 0-0.8, then the root travels (root z). Played in place at yaw 0 from clip t 0.8 at the rate that covers the spec's 82 cm in 1.05 s (stride = ground speed, no slide)
+    RUN = AW.run(4); RUNZ0 = play(RUN_TC0, RUN).pose.root[2];
+    let tc1 = RUN_TC0; while ((play(tc1, RUN).pose.root[2] - RUNZ0) * HH < 82 && tc1 < RUN.dur) tc1 += 0.01;
+    RUN_RATE = (tc1 - RUN_TC0) / (x.t1 - RUN_T0);
+  }
   const stand = (tc) => { const s = play(tc, AW.stand(60)); return { pose: s.pose, Y: -90, x: 0 }; };
   let state, yaw, plan = [A0.x, A0.y], moving = false;
   const turnDur = 0.35;
@@ -92,8 +97,8 @@ function draw11(t, x) {
     const from = stand(1.0 + (TURN_T0 - x.t0)), tc = turnTo(AW, from, 0, { dur: turnDur });
     if (t < RUN_T0) { const s = play(t - TURN_T0, tc); state = { pose: s.pose, Y: s.yaw, x: 0 }; yaw = s.yaw; }
     else {
-      const s = play(t - RUN_T0, RUN); state = { pose: s.pose, Y: 0, x: 0 }; yaw = 0;
-      const travel = Math.abs(s.x - RUNX0) * HH;                                  // cm the clip's own root has moved: the plan point goes exactly that far toward the camera
+      const s = play(RUN_TC0 + RUN_RATE * (t - RUN_T0), RUN); state = { pose: s.pose, Y: 0, x: 0 }; yaw = 0;
+      const travel = Math.abs(s.pose.root[2] - RUNZ0) * HH;                                  // cm the clip's own root has moved: the plan point goes exactly that far toward the camera
       plan = [A0.x + toCam[0] * travel, A0.y + toCam[1] * travel]; moving = true;
     }
   }
