@@ -99,3 +99,12 @@ empty door, Wang still (21) · 44.2 "She took his heart" (22) · 46.7 I9 sword (
 3. Shot 12 without people (door POV): accept, or put both heads in the lower edge (headInBed from behind, unproven).
 4. Chen off screen 25-31 (Departure 6): accept.
 5. Posted 95.3 s (aim 92-96): accept.
+
+## Director answers to the spec's open questions (11 Dec)
+1. L11 words re-aligned by hand from the energy envelope (speech ends 1.22 s): She 0-0.24, took 0.26-0.58, his 0.58-0.76, heart 0.76-1.22.
+2. Depth runs/walks (7, 11, 18, 24, 33, 38): accepted only with NO visible foot slide: scale the cycle rate so the stride matches the
+   ground speed in screen space, or frame the feet out (knee-up framing) while the body moves in depth. Never a glide with feet on screen.
+3. Shot 12: add the backs of Wang's and Chen's heads + shoulders at the lower edge (stock back view, headInBed / sit), both facing the
+   door, so "both stare at the door" reads; the door + whisk shadow stay the subject.
+4. Chen off screen 25-31: accepted.
+5. 95.3 s posted: accepted.
