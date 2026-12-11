@@ -108,3 +108,12 @@ empty door, Wang still (21) · 44.2 "She took his heart" (22) · 46.7 I9 sword (
    door, so "both stare at the door" reads; the door + whisk shadow stay the subject.
 4. Chen off screen 25-31: accepted.
 5. 95.3 s posted: accepted.
+
+## Lessons from p1a (built first; read before your slice)
+- skinCloth "flat" dir 1: the mouth sits 3.51 k right of at.x: place the skin from its mouth, not from at.
+- reachTo with t0 0 gives weight 0 on frame 0: start the ramp slightly before the shot (t0 -0.02 .. -0.25).
+- A table or set piece in the set's mid layer hides reaching hands: redraw arms after the prop (PS.draw o.only "arms").
+- heldProp always logs: only the real draw may call it (never in a probe/measure pass).
+- Keep faces out of the caption band (y 200-640): move cy, not the caption.
+- New stock values since the spec (X2 fix): Wang = head `scholar`; crone = face `crone` + hair `crownbun`, pose.expr `warm`;
+  strike({ seat }) for the seated madman; pose.lag for beard / sleeve. The demon and skin.mjs just got Fable's look fix (same API).
