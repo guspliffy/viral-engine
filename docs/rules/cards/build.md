@@ -12,8 +12,9 @@ only for what the base lacks, always the monster: Fable (`creative-director`) de
 Codex sheet, an Opus `helper` writes any new set, prop or light. Builders, one per subject, ONE wave; the monster is
 coded by Fable itself (a `claude` agent on model `fable`, prompt starting `jonny-ok: Fable builds the creature`; Jonny
 10 Dec 2026), never by an Opus or Sonnet builder. A set a key image shows: the brief's TARGET line. Then ONE Fable
-check of the combined sheets (`FABLE-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch. A
-left-over gets an owner in the shot spec: a fix in one slice, a staging workaround, or a named departure on Jonny's
+check of the combined sheets (`FABLE-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch of its BLOCKING
+items only (a fault that breaks a key image or a piece 2+ slices use); every other item goes to the board's one fix pass as a
+director item (Jorōgumo 11 Dec 2026: a 7-fixer batch of all 15 items cost ~$33 of the $91 design phase). A left-over gets an owner in the shot spec: a fix in one slice, a staging workaround, or a named departure on Jonny's
 draft card.
 
 **1b. Shared pieces before shots** (`docs/rules/cost.md` "Built once"): every piece 2+ slices use is ONE helper,
