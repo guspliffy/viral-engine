@@ -78,7 +78,7 @@ const tc = (c) => mix(c, "#171530", 0.28 * TH);          // props keep their own
 
 export const KINDS = ["sandal", "axe", "pole"];
 export const SIZE = { sandal: { len: 10, w: 26, hero: 12 }, axe: { len: 78, w: 30, hero: 5 }, pole: { len: 300, w: 4, hero: 2.6 } };
-export const ROT0 = { sandal: 0, axe: 180, pole: 180 };
+export const ROT0 = { sandal: 0, axe: 180, pole: 180 };   // axe "strike": 0 (see holdSpec)
 export let LAST = {};
 
 // ---------------------------------------------------------------- 2D helpers
@@ -116,7 +116,9 @@ function sandalParts(F, o) {
   let s = "";
   const base = proj(0), top = proj(T);
   s += `<path d="${path(base, true)}" fill="${tc(redD)}" stroke="${INK}" stroke-width="${num(L1 * 1.25)}" stroke-linejoin="round"/>`;
-  for (let i = 1; i <= 4; i++) s += `<path d="${path(proj((T * i) / 4), true)}" fill="${tc(mix(redD, red, i / 4))}"/>`;
+  // the wall: one quad per outline edge (works edge-on too), red, with a darker strip along the bottom
+  const quads = (h0, h1, col) => { let q = ""; for (let i = 0; i < OUT.length; i++) { const j = (i + 1) % OUT.length, a0 = F.P(OUT[i][0], OUT[i][1], h0), b0 = F.P(OUT[j][0], OUT[j][1], h0), b1 = F.P(OUT[j][0], OUT[j][1], h1), a1 = F.P(OUT[i][0], OUT[i][1], h1); q += `<path d="M${num(a0[0])} ${num(a0[1])}L${num(b0[0])} ${num(b0[1])}L${num(b1[0])} ${num(b1[1])}L${num(a1[0])} ${num(a1[1])}Z"/>`; } return `<g fill="${col}" stroke="${col}" stroke-width="0.6" stroke-linejoin="round">${q}</g>`; };
+  s += quads(0, T, tc(red)) + quads(0, T * 0.4, tc(mix(redD, red, 0.35)));
   // the two vertical silhouette lines at the screen extremes of the outline
   let imin = 0, imax = 0; base.forEach((p, i) => { if (p[0] < base[imin][0]) imin = i; if (p[0] > base[imax][0]) imax = i; });
   for (const i of [imin, imax]) s += `<path d="M${num(base[i][0])} ${num(base[i][1])}L${num(top[i][0])} ${num(top[i][1])}" stroke="${INK}" stroke-width="${num(L1 * 0.9)}" fill="none" stroke-linecap="round"/>`;
@@ -213,7 +215,7 @@ function dragSim(x, y, k, st, t) {
 function tipSill(c, hDrop) {
   const hf = 12;
   if (c <= 0) return { rot: 0, dy: 0, pivot: false };
-  const b = hf + c, phiT = Math.min(Math.asin(clamp(hDrop / b, 0, 1)), 30 * D2R) / D2R;
+  const b = hf + c, phiT = Math.min(Math.asin(clamp(hDrop / b, 0, 1)), 24 * D2R) / D2R;
   if (c < hf) return { rot: phiT * ease(c / 3), dy: 0, pivot: true };
   const u = ease((c - hf) / 6);
   return { rot: phiT * (1 - u), dy: hDrop * u, pivot: u < 1 };
@@ -254,7 +256,7 @@ function sandal(x, y, k, st, t) {
       if (st.floor != null) pos = [pos[0], pos[1] + (st.floor - y) * 0];
       if (st.sill) {
         const sd = st.sill.dir ?? 1, c = ((pos[0] - st.sill.x) * sd) / k, tp = tipSill(c, st.sill.h ?? 12);
-        dy = tp.dy * k; roll += tp.rot * (Math.cos(yaw * D2R) >= 0 ? 1 : -1) * sd * (sd > 0 ? 1 : 1); pivot = tp.pivot && tp.rot !== 0 ? [st.sill.x, st.floor ?? y] : null;
+        dy = tp.dy * k; roll += tp.rot * (Math.cos(yaw * D2R) >= 0 ? 1 : -1); pivot = tp.pivot && tp.rot !== 0 ? [st.sill.x, st.floor ?? y] : null;
       }
     }
     F = frame(pos, k, yaw, p, flip, 0);
@@ -364,10 +366,10 @@ function axe(x, y, k, st, t) {
     LAST = { kind: "axe", state, grips: [[x + 0, y - 22 * k]] };
     return `<g transform="translate(${num(x)} ${num(y)}) rotate(${num(st.rot ?? 0)}) scale(${num(k * dir)} ${num(k)})">${s}</g>`;
   }
-  const p = st.pitch ?? 0.62, edgeS = (st.edge ?? "down") === "up" ? -1 : 1, lying = (dark, tint) => `<g transform="scale(1 ${num(p * edgeS)}) translate(0 -1.5) rotate(90) translate(0 32)">${axeShape(dark, tint)}</g>`;
+  const p = st.pitch ?? 0.62, edgeS = (st.edge ?? "down") === "up" ? -1 : 1, ps = (st.yaw ?? 0) * D2R, lying = (dark, tint) => `<g transform="translate(0 -1.5) matrix(${num(Math.cos(ps))} ${num(p * Math.sin(ps))} ${num(-Math.sin(ps) * edgeS)} ${num(p * Math.cos(ps) * edgeS)} 0 0) rotate(90) translate(0 32)">${axeShape(dark, tint)}</g>`;
   if (state === "lying" || state === "palms") {
     const rot = (st.rot ?? 0) + (st.tilt ?? 0), s = axeInk(lying(true, 0), k) + axeInk(lying(false, 0), k);
-    const A = rot2([-14 * dir * k, 0], rot), B = rot2([14 * dir * k, 0], rot);
+    const cy = Math.cos(ps), sy = Math.sin(ps) * p, A = rot2([-14 * dir * k * cy, -14 * dir * k * sy], rot), B = rot2([14 * dir * k * cy, 14 * dir * k * sy], rot);
     LAST = { kind: "axe", state, contacts: [[x + A[0], y + A[1]], [x + B[0], y + B[1]]], centre: [x, y - 1.5 * k] };
     // the thickness: a darker copy 2.2 cm lower
     const dk = axeInk(lying(true, 0), k);
@@ -440,6 +442,7 @@ export function gripPoint(kind, st = {}, which) {
   if (kind === "axe") {
     if (st.state === "palms") return { p: [which === "B" ? 14 : -14, 0], pose: "open" };
     if (st.state === "lying" || st.state === "sliding") return { p: [0, -1.5], pose: "hold" };
+    if (st.state === "strike") return { p: [0, -10], pose: "hold" };
     return { p: [0, -22], pose: "hold" };
   }
   if (kind === "pole") return { p: [which === "B" ? 125 : 55, 0], pose: "grip" };
@@ -447,5 +450,5 @@ export function gripPoint(kind, st = {}, which) {
 }
 export function holdSpec(kind, k, st = {}, which) {
   const g = gripPoint(kind, st, which).p;
-  return { id: `joro-${kind}`, grip: [g[0], g[1]], k, turn: st.turn ?? true, rot0: st.rot0 ?? ROT0[kind] ?? 0, draw: (x, y, rot) => prop(kind, x, y, k, { ...st, rot: st.state === "strap" ? 0 : rot }, st.t ?? 0) };
+  return { id: `joro-${kind}`, grip: [g[0], g[1]], k, turn: st.turn ?? true, rot0: st.rot0 ?? (kind === "axe" && st.state === "strike" ? 0 : ROT0[kind]) ?? 0, draw: (x, y, rot) => prop(kind, x, y, k, { ...st, rot: st.state === "strap" ? 0 : rot }, st.t ?? 0) };
 }
