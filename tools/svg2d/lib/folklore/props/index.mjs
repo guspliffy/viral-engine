@@ -12,6 +12,7 @@ import * as PK from "../../legend-pskin-look.mjs";
 import * as PP from "../../legend-pskin-props.mjs";
 import * as LS from "../../legend-silbon-look.mjs";
 import * as SXP from "../../legend-silbon-props.mjs";
+import * as JP from "../../legend-joro-props.mjs";
 
 const pskin = (kind, what, tags, keys, anchor = "centre") => ({
   id: `pskin-${kind}`, kind, video: "painted-skin", what, tags: [...tags, "china", "qing"], keys, size: PP.SIZE[kind], look: PK, anchor,
@@ -51,6 +52,17 @@ export const PROPS = [
   pskin("stick", "a crooked walking stick with a forked knob, 128 cm; grip = hand height (48 cm below the top)", ["stick", "staff", "beggar", "walking"], []),
   ...SILBON,
 ];
+// Jorōgumo (Japan, 1970s): JP.prop(kind, x, y, k, st, t); origin per kind (sandal: base centre, axe: handle butt, pole: butt end); hands hold JP.gripPoint(kind, st).p; usage header in legend-joro-props.mjs.
+const joro = (kind, what, tags, keys, size, anchor, dflt = {}) => ({
+  id: `joro-${kind}`, kind, video: "jorogumo", what, tags: [...tags, "japan", "1970s"], keys, size, look: JP.look, anchor,
+  draw(st = {}, o = {}) { if (o.threat != null) JP.look.mood(o.threat); return JP.prop(kind, st.x ?? 0, st.y ?? 0, st.k ?? 1, { ...dflt, ...st }, st.t ?? 0); },
+  hold: (k, st = {}) => JP.holdSpec(kind, k, { ...dflt, ...st }),
+});
+PROPS.push(
+  joro("sandal", "a small girl's red zori, sole 24 x 9 cm: cream insole, RED sole-edge band, red thong strap in a V; st.state step | float | strap | drag | onFoot, wet 0..1, drop; origin = base centre (strap: the pinch point)", ["sandal", "zori", "shoe", "red", "story", "water"], ["state", "wet", "drop", "yaw", "pitch", "tilt", "water", "sink", "path", "hand", "pull", "foot", "dir"], { len: 10, w: 26 }, "base"),
+  joro("axe", "a woodcutter's axe: ash handle 70 cm, worn grip, grey iron head with a bright edge; origin = the handle butt, grip = lower third; st.state held | strike | lying | palms | sliding", ["axe", "woodcutter", "tool", "weapon", "wood"], ["state", "dir", "edge", "pitch", "rock", "water", "t0"], { len: 78, w: 30 }, "base"),
+  joro("pole", "a 300 cm bamboo pole, nodes every 35 cm; origin = the butt, runs along st.ang (shelf: standing upright); two grips A 55 / B 125 cm; st.water puts the tip under", ["pole", "bamboo", "probe", "water", "wood"], ["ang", "water", "dir"], { len: 300, w: 4 }, "base", { ang: -90 }),
+);
 export function prop(id) {
   const e = PROPS.find((p) => p.id === id);
   if (!e) throw new Error(`prop shelf: no prop "${id}" (have: ${PROPS.map((p) => p.id).join(", ")})`);
