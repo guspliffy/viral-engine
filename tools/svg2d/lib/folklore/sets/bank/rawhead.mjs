@@ -15,6 +15,11 @@
 // Plan: cm, origin = the room's inner NW corner (x east 0-480, y south 0-400, h up). Stairs x 106-310 along y 0-80 (rise 23.6, going 20), cupboard door x 250-298 at y 83.
 // people spots: plan points where the video stood people (Tom on stair 5 (218,40,118), Tom at (248,165), Granny (208,218), stool (330,150), her chair stool (440,295),
 //   Tom on the bed edge (395,330)) projected through the view's own camera (shot override of the first shot); only spots with the head (163 cm up) in the frame are kept.
+// ---- K4b / S0 FRAME COMPOSER (11 Dec 2026): CONTRACT: draw() is ONE string with NO back/front split: room + furniture + fire light + K5 hearth + door hardware + storm / shutter / slat bands + bed (pillow W) + grade + vignette + grain.
+//   People are NOT inside it: the caller draws them after the bank draw (on top of the graded set), or passes o.insert(cam, T) to draw before the grade (inside it, after the room and bed cover).
+//   New options (JD views): pillow "W" (default; "E" = Rawhead), hearthState ("fire" | "embers" | "flare" | "wet" | "ashBurst" or { state, u, level, sparks, soot, dust, dustAmt, steamTint, st }; default fire at o.fire, embers at fire 0),
+//   doorBar / shoe / bow / gapLight (door hardware; default drawn in JD-DOOR, JD-DOOR-REV, JD-GAP, JD-ROOM), stool "hearth" | "door", firelight 1 (painted wall / quilt / floor light bands + floor pool). View-local placement (JD_VIEWS[v].place):
+//   bed [dx] (the bed drawn at x + dx: JD-BED -30, JD-WINDOW -100 so the window stands over the pillow; its marks carry the shift), chair, rug, herbs [dx...] (a piece drawn once, or herbs again, with a shifted camera).
 // ---- JERSEY DEVIL ADDITIONS (K4, 11 Dec 2026): rawhead-room grows 11 views (same plan, same camera model), a storm window, a shutter with slat light, an insert hook, cam().
 //   New views (s.views[v].people = [[x, y, k]] feet px + head height k of the staging marks; s.views[v].marks = [{ who, plan: [x, y, h] }]; the camera + TARGET numbers are above JD_VIEWS below):
 //     JD-BED (shot 1) JD-MOTHER (2, 9) JD-BUNDLE (3, 4) JD-HEARTH (5, 11, 22-24) JD-FLOOR (6) JD-DOOR (8, 16-21) JD-DOOR-REV (20, 21) JD-GAP (19) JD-WINDOW (12-14) JD-ROOM (10, 15, 25-28) JD-LAP (29)
@@ -33,6 +38,9 @@ import * as RF from "../../../legend-rawhead-furniture.mjs";
 import * as RF2 from "../../../legend-rawhead-furniture2.mjs";
 import { LK, threatOf, LT, pools, SHOT_T } from "../../../legend-rawhead-look.mjs";
 import * as STM from "../parts/storm.mjs";
+import { hearth } from "../parts/hearth.mjs";
+import { doorHardware } from "../parts/door.mjs";
+import { floorPool } from "../../light.mjs";
 
 const HH = 25.5;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -102,15 +110,15 @@ function drawRoom(view, t = 0, o = {}) {
 //   JD-LAP     Mother on the rug (784,1550) k 274, hearth fire (351,1075) at the left, the bed top right.
 const JV = (C, yaw, pitch, F, o = {}) => ({ C, yaw, pitch, F, cx: 540, cy: 960, push: null, drift: null, crack: 0.1, ...o });
 export const JD_VIEWS = {
-  "JD-BED": JV([335, 120, 105], 92, 9, 880, { push: [880, 940], chair: 0, what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 320, 355, 36], ["mother", 451, 359, 36]] }),
-  "JD-MOTHER": JV([350, 290, 85], 36, 12, 1400, { what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 451, 359, 36]] }),
-  "JD-BUNDLE": JV([315, 205, 45], 90, -12, 1000, { chair: 0, what: "low over the bed's W end looking up the S wall: the bundle in her hands, wings fill the top", marks: [["girl", 320, 355, 36]] }),
+  "JD-BED": JV([370, 80, 105], 84, 13, 880, { push: [880, 940], chair: 1, place: { bed: [-30, 0], chair: [-30, -55], rug: [35, -77], herbs: [0, 150, 270] }, what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 410, 352, 36], ["mother", 295, 362, 36]] }),
+  "JD-MOTHER": JV([350, 275, 90], 102, 18, 1150, { chair: 0, what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 325, 362, 36]] }),
+  "JD-BUNDLE": JV([330, 200, 45], 54, -10, 1100, { chair: 0, what: "low by the bed looking up the S wall: the girl kneeling at the bed's E end with the bundle in her hands, wings fill the top", marks: [["girl", 440, 352, 36]] }),
   "JD-HEARTH": JV([300, 135, 45], 22, -8, 1100, { what: "low, looking E into the hearth opening, the flue mouth above: embers, sparks, steam, him dropping in", marks: [["he", 455, 205, 0]] }),
   "JD-FLOOR": JV([295, 230, 80], 80, 38, 1000, { what: "looking down at the boards in front of the bed: the empty blanket in soot snow, the bed behind", marks: [["blanket", 330, 285, 0]] }),
   "JD-DOOR": JV([240, 230, 110], 133, -8, 950, { what: "from the middle of the room at the yard door (S wall W end): door, bar, horseshoe nail at 182 cm, the stool", marks: [["girl", 95, 360, 31], ["mother", 190, 300, 0]] }),
   "JD-DOOR-REV": JV([100, 340, 100], -25, 0, 900, { what: "from the door end looking NE across the room: the girl in front, the hearth and the bucket behind", marks: [["girl", 200, 270, 0], ["mother", 440, 250, 0]] }),
   "JD-GAP": JV([80, 330, 8], 90, 0, 1200, { what: "floor level at the door bottom: the gap under the door and two hooves", marks: [["hooves", 80, 375, 0]] }),
-  "JD-WINDOW": JV([320, 265, 100], 118, 0, 1150, { what: "from the bed's W end at the small window and the shutter: his face on two panes, Mother's rising hand", marks: [["mother", 330, 370, 36], ["he", 220, 420, 110]] }),
+  "JD-WINDOW": JV([250, 250, 105], 100, 17, 1100, { place: { bed: [-100, 0] }, what: "from the room at the small window and the shutter: his face on two panes, Mother (bed drawn view-locally 100 cm W, pillow under the window) with her rising hand", marks: [["mother", 225, 362, 36], ["he", 220, 420, 110]] }),
   "JD-ROOM": JV([12, 50, 165], 48, 14, 850, { what: "wide from the NW corner: bed, hearth, door, rug", marks: [["mother", 330, 250, 0], ["girl", 370, 235, 0], ["he", 455, 205, 0]] }),
   "JD-LAP": JV([280, 310, 75], -22, 10, 1300, { push: [1300, 1380], what: "Mother on the rug by the hearth, his head in her lap, the girl's hand at frame left", marks: [["mother", 390, 290, 0]] }),
 };
@@ -129,26 +137,59 @@ function jdSpots(view) {
 // beamHerbs billboards blow up when a hook (x 112 / 128 / 160 / 200, y 200, h 193) is behind or beside the camera: skip the herbs then (lib gap, local guard)
 const herbs = (c, T, st) => ([112, 128, 160, 200].every((x) => c.depth([x, 200, 193]) > 40) ? RF.beamHerbs(c, T, st) : "");
 const STORM_KEYS = ["storm", "flash", "shutter", "slat", "insert"];
+// view-local placement (K4b): a piece drawn through its own draw function with a camera shifted by (dx, dy): it appears at its plan spot + (dx, dy); its light shifts the other way
+const shiftCam = (c, dx = 0, dy = 0) => { const m = (p) => [p[0] + dx, p[1] + dy, p[2]]; return { ...c, C: [c.C[0] - dx, c.C[1] - dy, c.C[2]], project: (p) => c.project(m(p)), depth: (p) => c.depth(m(p)), poly: (P, zn) => c.poly(P.map(m), zn) }; };
+const lightFor = (dx = 0, dy = 0) => [RF.FIRE_AT[0] - dx, RF.FIRE_AT[1] - dy, RF.FIRE_AT[2]];
+// the fire's painted light (Lechuza style: 2-3 flat, nested shapes, no gradient): on the S wall (plane y 400), the bed top (z 37) and the floor, strength lv = the hearth's light level
+const ringPts = (cx, cy, rx, ry, n = 14, k = 0.07) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = 1 + k * Math.sin(i * 2.7 + cx * 0.05); return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]; });
+function fireLight(c, lv) {
+  if (lv < 0.02) return { wall: "", quilt: "", floor: "" };
+  const g = clamp(lv / 0.45, 0, 1.6), M = LK.M, col = ["#B8651F", "#D99A3A", "#F2C265"];
+  const shape = (pts3, fill, a) => { const q = c.poly(pts3, 6); return q.length > 2 ? `<path d="M${q.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("L")}Z" fill="${fill}" opacity="${Math.min(0.9, a).toFixed(3)}"/>` : ""; };
+  let wall = "", quilt = "", floor = "";
+  [[420, 100, 300, 135, 0.26], [436, 104, 215, 105, 0.22], [448, 100, 125, 74, 0.2]].forEach(([cx, ch, rx, rh, a], i) => { wall += shape(ringPts(cx, ch, rx, rh).map(([x, h]) => [Math.min(479, x), 399.6, Math.max(0, h)]), col[i], a * g); });
+  [[395, 358, 108, 46, 0.13], [425, 358, 64, 36, 0.14]].forEach(([cx, cy, rx, ry, a], i) => { quilt += shape(ringPts(cx, cy, rx, ry, 12, 0.05).map(([x, y]) => [Math.min(469, x), Math.min(396, Math.max(320, y)), 37]), col[i + 1], a * g); });
+  [[390, 255, 150, 100, 0.2], [415, 245, 95, 66, 0.2]].forEach(([cx, cy, rx, ry, a], i) => { floor += shape(ringPts(cx, cy, rx, ry, 14, 0.06).map(([x, y]) => [Math.min(479, x), Math.min(399, y), 0]), col[i], a * g); });
+  void M; return { wall, quilt, floor };
+}
+const herbsAt = (c, T, st, dxs) => dxs.map((dx) => { const cc = dx ? shiftCam(c, dx, 0) : c; return herbs(cc, T, dx ? { ...st, light: lightFor(dx) } : st); }).join("");
+const DOOR_VIEWS = new Set(["JD-DOOR", "JD-DOOR-REV", "JD-GAP", "JD-ROOM"]);
 // the storm pipeline: JD views always, old views only when a storm option is passed. Options: threat .45, fire .45, storm 1 (rain + sway 0..1), flash 0 (0..1), shutter (JD default 0 = open leaf, old views: none),
-//   slat 0 (0..1 cold bands, only with the shutter shut), insert (cam, T) => svg, body 0, rock 0, seed 1, T (default t), p 0 (push progress).
+//   slat 0 (0..1 cold bands, only with the shutter shut), insert (cam, T) => svg, body 0, rock 0, seed 1, T (default t), p 0 (push progress), pillow "W" (JD) | "E" (old views),
+//   hearthState "fire" | "embers" | "flare" | "wet" | "ashBurst" or { state, u, level, sparks, soot, dust, dustAmt, steamTint, st } (K5 hearth(); default "fire" at o.fire, "embers" at fire 0),
+//   doorBar 0..1, shoe { slip, swing, off, lean }, bow 0..0.06, gapLight 0..1 (K5 doorHardware on the yard door; drawn when any is passed, and by default in the door views), firelight 1 (the painted fire light),
+//   stool "hearth" (Rawhead spot, default) | "door" (plan (95, 360), under the horseshoe nail, shots 8 on).
 function drawStorm(view, t = 0, o = {}) {
-  const jd = !!JD_VIEWS[view], T = o.T ?? t, c = jdCam(view, o.p ?? 0), sp = jd ? {} : RS.SHOTS[firstShot(view)] ?? {};
+  const jd = !!JD_VIEWS[view], T = o.T ?? t, c = jdCam(view, o.p ?? 0), sp = jd ? {} : RS.SHOTS[firstShot(view)] ?? {}, pl = JD_VIEWS[view]?.place ?? {};
   RS.resetIds(); RF.resetIds(); RF2.resetIds(); STM.resetIds();
   const storm = o.storm ?? 1, flash = o.flash ?? 0, fire = o.fire ?? 0.45, slat = o.slat ?? 0, sh = o.shutter ?? (jd ? 0 : undefined), shut = sh === undefined ? 0 : clamp((sh - 0.6) / 0.4);
   LK.mood(o.threat ?? 0.45);
   const r = RS.room(LK, c, T, { crack: o.crack ?? sp.crack ?? RS.VIEWS[view]?.crack ?? JD_VIEWS[view]?.crack ?? 0.1, swing: o.swing ?? sp.swing ?? 0, lip: 0, winEve: 0, winMorn: 0, seed: o.seed ?? 1 });
   const bands = STM.slatBands(LK, c, { slat, flash, shutter: sh }), moon = clamp(0.5 * storm + 0.8 * flash) * (1 - 0.85 * shut);
   const lt = { amb: 0.2 + 0.08 * clamp(storm), lit: 0.6 + 0.9 * clamp(fire) };
-  const furn = RF.dresser(c, lt) + RF.hearth(c, T, { fire }) + RF.stool(c, lt) + herbs(c, T, lt) + ((o.chair ?? JD_VIEWS[view]?.chair ?? 1) ? RF2.chair(c, T, { rock: o.rock ?? 0, ...lt }) : "");
-  const pillW = (o.pillow ?? (jd ? "W" : "E")) === "W", bc = pillW ? flipCam(c) : c, bl = pillW ? { ...lt, light: [BED_MX - RF.FIRE_AT[0], RF.FIRE_AT[1], RF.FIRE_AT[2]] } : lt;
+  // K5 hearth instead of RF.hearth
+  const hso = typeof o.hearthState === "string" ? { state: o.hearthState } : { ...(o.hearthState ?? {}) }, hst = hso.state ?? (fire > 0.02 ? "fire" : "embers");
+  const H = hearth(c, hst, hso.u ?? 0, { T, seed: o.seed ?? 1, level: hso.level ?? (hst === "fire" ? fire : hst === "embers" && fire <= 0.02 ? 0.04 : undefined), sparks: hso.sparks, soot: hso.soot, dust: hso.dust, dustAmt: hso.dustAmt, steamTint: hso.steamTint, st: hso.st });
+  const chairP = pl.chair ?? [0, 0], stoolP = pl.stool ?? [0, 0], rugP = pl.rug ?? [0, 0];
+  const chair = (o.chair ?? JD_VIEWS[view]?.chair ?? 1) ? RF2.chair(chairP[0] || chairP[1] ? shiftCam(c, ...chairP) : c, T, { rock: o.rock ?? 0, ...lt, ...(chairP[0] || chairP[1] ? { light: lightFor(...chairP) } : {}) }) : "";
+  const rug = rugP[0] || rugP[1] ? RF.rug(shiftCam(c, ...rugP), { ...lt, light: lightFor(...rugP) }) : RF.rug(c, lt);
+  const furn = RF.dresser(c, lt) + H.svg + RF.stool(c, { ...lt, ...(o.stool === "door" ? { at: [95, 360] } : pl.stool ? { at: [RF.STOOL.x + stoolP[0], RF.STOOL.y + stoolP[1]] } : {}) }) + herbsAt(c, T, lt, pl.herbs ?? [0]) + chair;
+  const pillW = (o.pillow ?? (jd ? "W" : "E")) === "W", bdx = pl.bed?.[0] ?? 0, c1 = bdx ? shiftCam(c, bdx, 0) : c;   // the bed may sit view-locally at x + bdx (place.bed)
+  const bc = pillW ? flipCam(c1) : c1, bl = pillW ? { ...lt, light: [BED_MX - RF.FIRE_AT[0] + bdx, RF.FIRE_AT[1], RF.FIRE_AT[2]] } : { ...lt, light: lightFor(bdx) };
   const bed = RF2.bed(bc, { layer: "back", ...bl }), cover = RF2.bedCover(bc, { body: o.body ?? 0, ...bl });
   const wOK = c.depth([220, 400, 122]) > 25, glass = wOK ? STM.glass(LK, c, { storm, flash, T, seed: o.seed ?? 1 }) : "", leaf = sh === undefined || !wOK ? "" : STM.shutter(LK, c, { shutter: sh, fire, flash });
-  const firePool = fire > 0.02 && c.depth(RF.FIRE_AT) > 14 ? (() => { const q = c.project(RF.FIRE_AT), lv = fire, Rp = Math.min(1600, 200 * q.s * (0.7 + 0.3 * lv)), core = Math.min(Rp * 0.6, 70 * q.s * (0.7 + 0.3 * lv));
-    return LK.lightBlobs(q.x, q.y, [Rp, Rp * 0.68, core], LK.M.glowFire, [0.1 * lv, 0.16 * lv, 0.26 * lv], 11, 1); })() : "";
+  const FL = fireLight(c, (o.firelight ?? 1) * H.light.level);
+  let pool = "", floorPool_ = "";
+  if (H.light.level > 0.02 && c.depth(RF.FIRE_AT) > 14) { const lv = H.light.level, q = c.project(RF.FIRE_AT), Rp = Math.min(1600, 200 * q.s * (0.7 + 0.3 * lv)), core = Math.min(Rp * 0.6, 70 * q.s * (0.7 + 0.3 * lv));
+    pool = LK.lightBlobs(q.x, q.y, [Rp, Rp * 0.68, core], LK.M.glowFire, [0.1 * lv, 0.16 * lv, 0.26 * lv], 11, 1);
+    const f0 = c.depth([400, 250, 0]) > 14 ? c.project([400, 250, 0]) : null;
+    if (f0) floorPool_ = floorPool({ x: f0.x, y: f0.y, rx: Math.min(900, 170 * f0.s), ry: Math.min(320, 62 * f0.s), col: "#FF9A40", a: 0.3 * Math.min(1, lv / 0.45) }); }
   const wash = flash > 0.02 ? `<rect width="1080" height="1920" fill="#8E86F0" opacity="${(0.14 * flash).toFixed(3)}" style="mix-blend-mode:screen"/>` : "";
   const fillA = clamp(0.05 * storm + 0.3 * slat * shut), fill = fillA > 0.01 ? `<rect width="1080" height="1920" fill="#6272B0" opacity="${fillA.toFixed(3)}" style="mix-blend-mode:screen"/>` : "";   // cold sky-fill: the room is never an empty black field (night mean 22 %+)
-  const ins = o.insert ? o.insert(c, T) : "";
-  return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${RF.rug(c, lt)}${bands.floor}${glass}${leaf}${furn}${bed}${r.inside}${cover}${bands.bed}${r.leaf}${r.front}${firePool}${STM.moonPool(LK, c, moon)}${wash}${fill}${ins}${tail(o)}`;
+  const doorOn = DOOR_VIEWS.has(view) || ["doorBar", "shoe", "bow", "gapLight"].some((k) => o[k] !== undefined);
+  const hw = doorOn ? doorHardware(c, { bar: o.doorBar ?? 0, shoe: o.shoe, bow: o.bow, gapLight: o.gapLight, T, seed: o.seed ?? 1 }).svg : "";
+  const ins = H.over + hw + (o.insert ? o.insert(c, T) : "");
+  return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${FL.wall}${rug}${FL.floor}${bands.floor}${floorPool_}${glass}${leaf}${furn}${bed}${r.inside}${cover}${FL.quilt}${bands.bed}${r.leaf}${r.front}${pool}${STM.moonPool(LK, c, moon)}${wash}${fill}${ins}${tail(o)}`;
 }
 const V = (names, text, list) => Object.fromEntries(names.map((v) => [v, { what: text[v], people: spots(v, list) }]));
 const ST = {
