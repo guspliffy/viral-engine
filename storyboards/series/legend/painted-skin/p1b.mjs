@@ -57,7 +57,7 @@ const TURN0 = 6.45, TURNDUR = 1.5, TURNLEAD = 0.1;   // spec fallback (ARM_POP a
 // the turn now ends at -118 (back 3/4, cheek line toward the hole, as the spec says) so every frame is drawn in the 3/4 look and the yaw steps stay <= 5 deg/frame
 const TURN_END = -118;
 let CLIP4 = null, AT4 = null;
-const W4K = 1150, W4DX = -200, W4DY = 50;   // Wang's face scale (px per hh) and head-centre offset from the hole centre (tuned from stills)
+const W4K = 1150, W4DX = -320, W4DY = 50;   // Wang's face scale (px per hh) and head-centre offset from the hole centre (tuned from stills)
 function girl4(t) {
   CLIP4 ??= turnTo(Ag, Ag.rest(0), TURN_END, { via: "front", dur: TURNDUR, lead: TURNLEAD });
   const s = play(t - TURN0, CLIP4), tu = ease((t - TURN0) / (TURNDUR + TURNLEAD));
