@@ -138,7 +138,7 @@ function draw12(t, x) {
   const lamp = lerp(1, 0.35, ease((t - 29.15) / 0.30));
   const dv = ease((t - 29.05) / 0.40), lean = Math.sin(Math.PI * clamp((t - 29.05) / 0.50));
   const people = backOf(chen, AC, BACK.chen, u, 180, { x: -45 * lean, y: 30 * lean, nod: 12 * lean }) + backOf(wang, AW, BACK.wang, u, 180, { x: 300 * (1 - dv), y: -430 * (1 - dv) * (1 - dv), k: 1 + 0.2 * (1 - dv), nod: 10 * (1 - dv) });
-  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(lamp, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0, 0.15, 0.9, 1.0) }, faces: faceBoxes() });
+  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(lamp, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0, 0.15, 0.9, 1.0) }, whiskDx: WHISK_DX, faces: faceBoxes() });
   return finish(S.back + S.mid + S.front + people + S.light, t);
 }
 
@@ -157,8 +157,8 @@ const girlState = (t) => {                                                    //
   if (t < JERK_T) return play(t - WALK_T0, WALK);
   return play(t - JERK_T, BACKWALK);
 };
-const WHISK_HY = -70, WHISK_H = 157.5;                                        // the whisk shadow's grip on the paper plane (PB: hook y -92 + 22, handle h 175 - 17.5)
-function shadowFor(t, x, v) {
+const WHISK_DX = 69, WHISK_HY = -92 + WHISK_DX, WHISK_H = 157.5, GAP = 1.9;          // the whisk shadow's grip on the paper plane (PB: hook y -92 + whiskDx 69 = 35 % across the paper (F-fix), handle h 175 - 17.5); GAP hh: she stands left of the whisk shadow, facing it
+function shadowFor(t, x, v, hold) {
   return (ctx) => {
     const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = HH * ctx.k * lerp(0.80, 1.0, ease((t - 30.65) / 1.50));   // F-fix (Sol 8): the shadow grows 0.80 -> 1.0 as she nears the door
     const grip = ctx.proj(WHISK_HY, WHISK_H), s0 = girlState(t);
@@ -166,21 +166,28 @@ function shadowFor(t, x, v) {
     if (t >= 32.55 && t < 34.20) {
       // reach to the whisk handle, jolted back at 33.10, shaking 33.20-33.60
       const tg = (tt) => {
-        let dx = 0; if (tt >= 33.10) dx = 0.5 * ease((tt - 33.10) / 0.10) + (tt >= 33.20 && tt < 33.60 ? 0.05 * Math.sin(2 * Math.PI * 7.5 * (tt - 33.20)) : 0);
-        return [(grip[0] - x0) / k + dx, (footY - grip[1]) / k];
+        let dx = 0; if (tt >= 33.10) dx = 1.0 * ease((tt - 33.10) / 0.10) + (tt >= 33.20 && tt < 33.60 ? 0.05 * Math.sin(2 * Math.PI * 7.5 * (tt - 33.20)) : 0);
+        return [(grip[0] - x0) / k + GAP + dx, (footY - grip[1]) / k];
       };
       const nod = tt => (tt >= 33.10 && tt < 33.30 ? 8 * Math.sin(Math.PI * (tt - 33.10) / 0.20) : 0);
       const base = { pose: { ...s0.pose, head: { ...(s0.pose.head ?? {}), nod: (s0.pose.head?.nod ?? 0) + nod(t) } }, Y: s0.yaw, x: s0.x };
       const r = reachTo(AG, base, "L", () => tg(t), { t, t0: 32.55, t1: 34.15, ramp: 0.4, pose: "open", step: false });
       s = { pose: r.pose, yaw: r.Y, x: r.x };
     }
-    const at = { x: x0 + s.x * k, y: footY, k, yaw: s.yaw };
+    const at = { x: x0 + (s.x - GAP) * k, y: footY, k, yaw: s.yaw };
     svg += PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowPaper });
-    // I6 smoke: 3 teardrops from the touch point, 0.25 -> 0.6 hh tall, drifting 0.4 hh up, 33.10-33.60, 45 % fill, gone by 33.90
+    // I6 (F-fix, Sol 23): at the touch 33.05 a contact FLASH at the whisk shadow's handle (warm white, over the paper, 7 f) + a bigger smoke puff (5 teardrops 0.5 -> 1.3 hh tall, 60 % fill, drifting 0.8 hh up, 33.10-33.90)
+    hold.top = "";
+    if (t >= 33.05 && t < 33.28) {
+      const g = clamp((t - 33.05) / 0.22), R = lerp(0.35, 1.3, ease(g)) * k, op = (1 - g * g).toFixed(3), id = PK.uid("fl");
+      let rays = "";
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * 2 * Math.PI + 0.3, r1 = R * 0.5, r2 = R * (i % 2 ? 1.1 : 1.6); rays += `M${(grip[0] + r1 * Math.cos(a)).toFixed(1)},${(grip[1] + r1 * Math.sin(a)).toFixed(1)}L${(grip[0] + r2 * Math.cos(a)).toFixed(1)},${(grip[1] + r2 * Math.sin(a)).toFixed(1)}`; }
+      hold.top = `<defs><radialGradient id="${id}"><stop offset="0" stop-color="#fffbe6" stop-opacity="1"/><stop offset="0.5" stop-color="#ffe9a8" stop-opacity="0.7"/><stop offset="1" stop-color="#ffd37a" stop-opacity="0"/></radialGradient></defs><g opacity="${op}"><circle cx="${grip[0].toFixed(1)}" cy="${grip[1].toFixed(1)}" r="${R.toFixed(1)}" fill="url(#${id})"/><path d="${rays}" stroke="#fff6d0" stroke-width="6" stroke-linecap="round" fill="none"/></g>`;
+    }
     if (t >= 33.10 && t < 33.90) {
-      const g = clamp((t - 33.10) / 0.50), op = 0.45 * (1 - clamp((t - 33.60) / 0.30));
-      for (const dx of [-0.12, 0.02, 0.14]) {
-        const h = lerp(0.25, 0.6, g) * k, w = 0.4 * h, cx = grip[0] + dx * k, cy = grip[1] - 0.4 * k * g;
+      const g = clamp((t - 33.10) / 0.60), op = 0.6 * (1 - clamp((t - 33.55) / 0.35));
+      for (const [dx, d0] of [[-0.35, 0.05], [-0.12, 0], [0.1, 0.08], [0.32, 0.02], [0.0, 0.2]]) {
+        const gg = clamp(g - d0), h = lerp(0.5, 1.3, gg) * k, w = 0.45 * h, cx = grip[0] + dx * k, cy = grip[1] - 0.8 * k * gg;
         svg += `<path d="M${cx.toFixed(1)},${cy.toFixed(1)} C${(cx - w).toFixed(1)},${(cy - h * 0.35).toFixed(1)} ${(cx - w * 0.5).toFixed(1)},${(cy - h * 0.8).toFixed(1)} ${cx.toFixed(1)},${(cy - h).toFixed(1)} C${(cx + w * 0.5).toFixed(1)},${(cy - h * 0.8).toFixed(1)} ${(cx + w).toFixed(1)},${(cy - h * 0.35).toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}Z" fill="${PK.E.shadowPaper}" opacity="${op.toFixed(3)}"/>`;
       }
     }
@@ -188,13 +195,13 @@ function shadowFor(t, x, v) {
   };
 }
 function drawDoor(n, t, x, F0, F1, whisk) {
-  const th = mood(n), u = t - x.t0, dur = x.t1 - x.t0;
+  const hold = { top: "" }, th = mood(n), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s3-door-paper", { F: lerp(F0, F1, ease(u / dur)) });
-  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk, doorShadow: shadowFor(t, x, v), faces: faceBoxes() });
-  return finish(S.back + S.mid + S.front + S.light, t);
+  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk, whiskDx: WHISK_DX, doorShadow: shadowFor(t, x, v, hold), faces: faceBoxes() });
+  return finish(S.back + S.mid + S.front + hold.top + S.light, t);
 }
 const draw13 = (t, x) => drawDoor(13, t, x, 1250, 1300, { swing: swing(t, x.t0, 0.1, 0.9, 1.0) });
-const draw14 = (t, x) => drawDoor(14, t, x, 1300, 1340, { swing: t < 33.10 ? swing(t, x.t0 - 1.8, 0.1, 0.9, 1.0) : swing(t, 33.10, 0.5, 0.8, 1.2) });
+const draw14 = (t, x) => drawDoor(14, t, x, 1300, 1340, { swing: t < 33.10 ? swing(t, x.t0 - 1.8, 0.1, 0.9, 1.0) : swing(t, 33.10, 0.9, 0.8, 1.2) });
 
 // ================================================================================================ shot 15
 function draw15(t, x) {
