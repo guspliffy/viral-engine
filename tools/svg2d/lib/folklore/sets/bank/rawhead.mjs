@@ -159,7 +159,7 @@ const DOOR_VIEWS = new Set(["JD-DOOR", "JD-DOOR-REV", "JD-GAP", "JD-ROOM"]);
 //   hearthState "fire" | "embers" | "flare" | "wet" | "ashBurst" or { state, u, level, sparks, soot, dust, dustAmt, steamTint, st } (K5 hearth(); default "fire" at o.fire, "embers" at fire 0),
 //   doorBar 0..1, shoe { slip, swing, off, lean }, bow 0..0.06, gapLight 0..1 (K5 doorHardware on the yard door; drawn when any is passed, and by default in the door views), firelight 1 (the painted fire light),
 //   stool "hearth" (Rawhead spot, default) | "door" (plan (95, 360), under the horseshoe nail, shots 8 on).
-function drawStorm(view, t = 0, o = {}) {
+function stormParts(view, t = 0, o = {}) {
   const jd = !!JD_VIEWS[view], T = o.T ?? t, c = jdCam(view, o.p ?? 0), sp = jd ? {} : RS.SHOTS[firstShot(view)] ?? {}, pl = JD_VIEWS[view]?.place ?? {};
   RS.resetIds(); RF.resetIds(); RF2.resetIds(); STM.resetIds();
   const storm = o.storm ?? 1, flash = o.flash ?? 0, fire = o.fire ?? 0.45, slat = o.slat ?? 0, sh = o.shutter ?? (jd ? 0 : undefined), shut = sh === undefined ? 0 : clamp((sh - 0.6) / 0.4);
@@ -187,10 +187,16 @@ function drawStorm(view, t = 0, o = {}) {
   const wash = flash > 0.02 ? `<rect width="1080" height="1920" fill="#8E86F0" opacity="${(0.14 * flash).toFixed(3)}" style="mix-blend-mode:screen"/>` : "";
   const fillA = clamp(0.05 * storm + 0.3 * slat * shut), fill = fillA > 0.01 ? `<rect width="1080" height="1920" fill="#6272B0" opacity="${fillA.toFixed(3)}" style="mix-blend-mode:screen"/>` : "";   // cold sky-fill: the room is never an empty black field (night mean 22 %+)
   const doorOn = DOOR_VIEWS.has(view) || ["doorBar", "shoe", "bow", "gapLight"].some((k) => o[k] !== undefined);
-  const hw = doorOn ? doorHardware(c, { bar: o.doorBar ?? 0, shoe: o.shoe, bow: o.bow, gapLight: o.gapLight, T, seed: o.seed ?? 1 }).svg : "";
-  const ins = H.over + hw + (o.insert ? o.insert(c, T) : "");
-  return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${FL.wall}${rug}${FL.floor}${bands.floor}${floorPool_}${glass}${leaf}${furn}${bed}${r.inside}${cover}${FL.quilt}${bands.bed}${r.leaf}${r.front}${pool}${STM.moonPool(LK, c, moon)}${wash}${fill}${ins}${tail(o)}`;
+  const D = doorOn ? doorHardware(c, { bar: o.doorBar ?? 0, bounce: o.doorBounce, jump: o.doorJump, shoe: o.shoe, bow: o.bow, gapLight: o.gapLight, T, seed: o.seed ?? 1 }) : null, hw = D ? D.svg : "";   // S0: bounce (deg) + jump (cm) of the bar
+  const P = { head: `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>`, rBack: r.back, flWall: FL.wall, rug, flFloor: FL.floor, bandsFloor: bands.floor, floorPool: floorPool_, glass, leaf, furn, bed, rInside: r.inside, cover, flQuilt: FL.quilt, bandsBed: bands.bed, rLeaf: r.leaf, rFront: r.front, pool, moon: STM.moonPool(LK, c, moon), wash, fill, hOver: H.over, hw, insert: o.insert ? o.insert(c, T) : "", tail: tail(o) };
+  return { P, c, H, D, T, bdx, pl, view: JD_VIEWS[view] };
 }
+// the whole room as ONE string (the original order; the video libs and the K4 / K5 proofs call this)
+function drawStorm(view, t = 0, o = {}) {
+  const { P } = stormParts(view, t, o);
+  return `${P.head}${P.rBack}${P.flWall}${P.rug}${P.flFloor}${P.bandsFloor}${P.floorPool}${P.glass}${P.leaf}${P.furn}${P.bed}${P.rInside}${P.cover}${P.flQuilt}${P.bandsBed}${P.rLeaf}${P.rFront}${P.pool}${P.moon}${P.wash}${P.fill}${P.hOver}${P.hw}${P.insert}${P.tail}`;
+}
+
 const V = (names, text, list) => Object.fromEntries(names.map((v) => [v, { what: text[v], people: spots(v, list) }]));
 const ST = {
   frame0: "low from the south-east looking up into the open crack of the cupboard door, the stairs rising upper left (Rawhead's eye in the gap)",
@@ -221,6 +227,6 @@ export const SETS = [
     what: "the cottage's one room at night (La Lechuza look): stone hearth with fire and pot, welsh dresser with plates, beam herbs, rag rug, three-legged stool, rocking chair with shawl, box bed with patchwork quilt, the cupboard door in the wall; evening window or grey morning",
     tags: ["interior", "room", "cottage", "england", "hearth", "fire", "bed", "chair", "dresser", "night", "evening", "morning"],
     views: { ...V(Object.keys(RM), RM, ROOMP), ...Object.fromEntries(Object.keys(JD_VIEWS).map((v) => [v, { what: JD_VIEWS[v].what, people: jdSpots(v), marks: JD_VIEWS[v].marks.map(([who, x, y, h]) => ({ who, plan: [x, y, h] })) }])) },
-    look: LK, draw: (view, t = 0, o = {}) => (JD_VIEWS[view] || STORM_KEYS.some((k) => o[k] !== undefined) ? drawStorm(view, t, o) : drawRoom(view, t, o)), cam: jdCam,
+    look: LK, draw: (view, t = 0, o = {}) => (JD_VIEWS[view] || STORM_KEYS.some((k) => o[k] !== undefined) ? drawStorm(view, t, o) : drawRoom(view, t, o)), cam: jdCam, parts: (view, t = 0, o = {}) => stormParts(view, t, o),
   },
 ];
