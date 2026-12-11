@@ -343,6 +343,60 @@ export function actor(person, o = {}) {
     return { pose: p, Y: Yr, x: 0 };
   } }]);
 
+  // strike (Painted Skin K2, 11 Dec 2026; man + elder; a stick or sword in the screen-side (far) hand, drawn by holdProp): the hand swings back and up to overhead,
+  // waits, comes DOWN to forward in 6 f on an arc round the shoulder (overhead -> forward, a little below horizontal, the arm at 0.97), holds 2 f, then drops to rest
+  // (back 0.6 s). o = { seated: true (sit down, strike, stand up), up, wait, back, seat (hh, the seated seat height, default the knee) }.
+  // X2 (FABLE-CHECK 15 item 12), STANDING: the raise takes 8 f (o.up default 8 / 30; seated keeps 1.2 s) with the trunk 8 deg BACK (pose.pitch -8) and the free (near)
+  // hand 0.4 hh out; the blow is 6 f with the trunk 18 deg FORWARD (pitch +18), the front foot stepping 0.4 hh forward (lifts 0.12 s before the blow, lands as it ends,
+  // steps back in the return; the pelvis follows 0.2) and the head +5 deg; hold 2 f. pose.lag (hh, + = screen right) = the beard / loose sleeve cloth trailing the trunk by 3 f.
+  // The 8 f raise and the 6 f blow are deliberate pops (armcheck ARM_POP / handcheck HAND_POP / contactcheck PROP_POP, FACE_CROSS: triaged on the proof board).
+  // expr stern. Both clips start and end at the rest stand like every action.
+  A.strike = (o = {}) => {
+    const up = o.up ?? (o.seated ? 1.2 : 8 / 30), wait = o.wait ?? 0.2, dn = 6 / 30, hd = 2 / 30, back = o.back ?? 0.6, tot = up + wait + dn + hd + back, fk = far === "L" ? "sL" : "sR", Lr = P.ua + P.fa;
+    const shW = torso(restPose(0), P)[fk], t1 = up + wait, t2 = t1 + dn, t3 = t2 + hd;
+    // arc round the shoulder: th 0 = straight up, 100 deg = forward and 10 below horizontal (world dir, then into the figure frame like reach)
+    const aim = (th, r) => { const a = th * D2R, dirF = mv(Ry(-Yr), unit([d * Math.sin(a), Math.cos(a), 0.15 * Math.sin(a)])); return { dirF, at: mv(Ry(0), mul(dirF, r * Lr)) }; };
+    const pitchAt = (t) => (t < up ? -8 * ease(t / up) : t < t1 ? -8 : t < t2 ? lerp(-8, 18, ease((t - t1) / dn)) : t < t3 ? 18 : 18 * (1 - ease((t - t3) / back)));
+    const arm = (p, t, body) => {
+      const T = torso(p, P), sh = T[fk], hang = p.hands[far];
+      let th, r, w = 1;
+      if (t < up) { const u = ease(t / up); th = 180 + 125 * u; r = 0.97 - 0.12 * u; w = ease(t / Math.min(0.15, up)); }   // wind-up: the hand swings BACK and up (180 = down, 270 = behind, 305 = overhead, leaning 55 back so the arm clears the head), never across the face
+      else if (t < t1) { th = -55; r = 0.85; }
+      else if (t < t2) { const u = ease((t - t1) / dn); th = -55 + 155 * u; r = 0.85 + 0.12 * u; }   // the blow: overhead -> forward, 6 f
+      else if (t < t3) { th = 100; r = 0.97; }
+      else { const u = ease((t - t3) / back); th = 100 + 80 * u; r = 0.97; w = 1 - ease((u - 0.5) / 0.5); }   // down again by the front, then into the rest hang
+      const a = aim(th, r), fwdArm = th >= 60 && th <= 180, elb = add(sh, add(mul(a.dirF, 0.5 * r * Lr), fwdArm ? [0, -0.5, -0.3] : [-d * 0.9, -0.2, -0.3]));
+      p.hands = { ...p.hands, [far]: { ...layer(hang, { at: add(sh, a.at), elbow: elb }, w), pose: t < t3 + 0.92 * back ? "hold" : "open" } };   // closed round the grip from the first frame (no open -> hold swap while the hand moves)
+      p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 5 * ease((t - t1) / 0.3) * (1 - ease((t - t3) / back)) };
+      p.expr = w > 0.3 ? "stern" : p.expr;
+      if (body) {   // standing: trunk, free hand, front foot, cloth lag
+        const pa = pitchAt(t), nsd = sdOf(near), fh = p.hands[near], wf = t < t3 ? ease(t / up) : 1 - ease((t - t3) / back);
+        p.pitch = (p.pitch ?? 0) + pa;
+        p.hands = { ...p.hands, [near]: { ...layer(fh, { at: add(fh.at, [nsd * 0.4, 0.12, 0.05]), elbow: add(T[near === "L" ? "sL" : "sR"], [nsd * 0.55, -0.45, -0.25]) }, wf), pose: "open" } };
+        const fz = (S2) => p.feet[S2].ball[2], front = fz("L") >= fz("R") ? "L" : "R", s1 = clamp((t - (t1 - 0.12)) / (dn + 0.12)), s2 = clamp((t - (t3 + 0.05)) / 0.4), zo = 0.4 * (ease(s1) - ease(s2));
+        const moving = (s1 > 0 && s1 < 1) || (s2 > 0 && s2 < 1), f0 = p.feet[front];
+        p.feet = { ...p.feet, [front]: { ...f0, ball: [f0.ball[0], 0.1 * (Math.sin(Math.PI * s1) + Math.sin(Math.PI * s2)), f0.ball[2] + zo], pitch: moving ? 14 * Math.max(Math.sin(Math.PI * s1), Math.sin(Math.PI * s2)) : f0.pitch ?? 0, planted: !moving } };
+        if (p.root) p.root = [p.root[0], p.root[1] - 0.1 * zo, p.root[2] + 0.5 * zo];
+        p.lag = clamp(-d * 0.012 * (pa - pitchAt(Math.max(0, t - 0.1))), -0.35, 0.35);   // beard + loose cloth trail the trunk by 3 f
+      }
+      return p;
+    };
+    if (!o.seated) return seq("strike", [{ dur: tot, f: (t) => ({ pose: arm(restPose(t), t, true), Y: Yr, x: 0 }) }]);
+    // seated: the sit action's down / hold / up with the blow in the hold; o.seat = the seat height (the madman's upturned basket: 1.8 hh)
+    const down = kind === "elder" ? 1.5 : 1.2, upS = 1.2, hold = 0.4 + tot + 0.5, sH = o.seat ?? seatH;
+    const Sit = (t, dir, v) => {
+      const p = { ...sitToStand(t, { seat: sH, dur: dir === "down" ? down : upS, dir }, P), expr: "calm" };
+      for (const s2 of ["L", "R"]) if (p.feet?.[s2]) p.feet[s2] = { ...p.feet[s2], ball: [p.feet[s2].ball[0], p.feet[s2].ball[1], p.feet[s2].ball[2] - 0.15] };
+      const J = solve(p, P).J, w = dir === "down" ? ease((t - down + 0.45) / 0.45) : 1 - ease(t / 0.45);
+      for (const s2 of ["L", "R"]) { const sd = sdOf(s2), th = add(mul(add(J["hip" + s2], J["knee" + s2]), 0.5), [sd * 0.05, 0.16, 0.05]); p.hands[s2] = layer(p.hands[s2], { at: th, elbow: add(J["shoulder" + s2], [sd * 0.4, -0.6, -0.8]) }, w); }
+      p.cloth = { run: 0, kneel: 0, sit: v }; p.sway = 0;
+      return { pose: p, Y: Yr, x: 0 };
+    };
+    const D0 = (t) => Sit(t, "down", ease(t / down)), U0 = (t) => Sit(t, "up", 1 - ease(t / upS));
+    return seq("strikeSeated", [brSeg(0.45, (t) => rest(t), D0(0)), { dur: down + hold, f: (t) => { const r = D0(t); if (t > down + 0.4) arm(r.pose, t - down - 0.4, false); return r; } },
+      { dur: upS, f: U0 }, brSeg(0.45, U0(upS + 1), (t) => rest(t + 2))]);
+  };
+
   // earCup (K3, 11 Dec 2026, El Silbon): one hand cupped behind the ear, palm forward, fingers up. Same path as hideFace (hand to the chest, then the
   // fold layout rises, a little slower: in 1.3 s, hold, out 1.3 s) but the wrist goes to the jaw corner BEHIND the ear (head-local: 0.35 behind the ear, o.wristY below the head centre) instead of
   // over the eyes. Head rolls 8 deg toward the hand, torso leans 4 deg forward, expr calm. o.side "near" (the ear we
@@ -408,4 +462,4 @@ export function actor(person, o = {}) {
   A.idle = (dur = 3, bl = [0.6, 1.7, 2.7]) => seq("stand", [{ dur, f: (t) => ({ pose: { ...upright(stand(t, { contra, blinks: bl }, P), P), expr: "calm", cloth: {} }, Y: Yr, x: 0 }) }]);
   return A;
 }
-export const ACTIONS = ["stand", "walk", "run", "reach", "point", "turn", "lookUp", "scream", "sit", "kneel", "hideFace"];
+export const ACTIONS = ["stand", "walk", "run", "reach", "point", "turn", "lookUp", "scream", "sit", "kneel", "hideFace", "strike"];

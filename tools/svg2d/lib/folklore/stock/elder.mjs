@@ -14,20 +14,27 @@
 //           0.45 below the shoulder line, brooch at the chest) | dress (narrower bell 2.0 + cream apron + collar) |
 //           blanket (robe + rust blanket cape to mid-thigh with a lining stripe)
 //   palette indigo | brown (#3a2a2a) | moss (#55633a): robe, sleeves and shawl.
+// X2 (FABLE-CHECK 15 item 11): face longbeard (Taoist) + new face crone (servant: lines + crow's feet) have OPEN eyes by default (0.19 x 0.09), the lid arcs only in pose.expr
+//   "warm"; longbeard: brows 0.07 white, stern (inner ends 15 deg down; fear lifts them), both ears in a front view; hair topknot: 3 combed strands + short wrap ends;
+//   new hair crownbun (bun r 0.26 seated 0.08 into the crown, no stalk). colour key trim (hex): trim band 0.10 on both cuffs + the robe hem band 0.10. pose.lag trails the beard tip.
 // pose extras read here: pose.sway (hh, hem sway + trunk / head lean, + = screen right; DESIGN walk: +-0.06; see poseHook). Prop staff: not drawn here (a prop file).
-import { INK, n, D2R, clamp, lerp, lerp2, P2, uid, smoothD, pathD, shape, line, quad, ellipse, lineW, inkW, capLocal, toScreen, hull, skirtPts } from "./draw.mjs";
+import { INK, n, D2R, clamp, lerp, lerp2, P2, uid, smoothD, pathD, shape, line, quad, ellipse, lineW, inkW, capLocal, toScreen, hull, skirtPts, headLocal, lidArc } from "./draw.mjs";
+import { topKnot } from "./man.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
 const prop = { H: 5.6, head: 5.1, neck: 4.5, shoulder: 4.36, hip: 2.7, knee: 1.48, ankle: 0.24, sw: 0.54, hw: 0.34, ua: 1.04, fa: 0.94, hand: 0.58,
   foot: 0.78, armW: 0.26, legW: 0.34, neckW: 0.24, hunch: 12 };
 const heads = { round: { w: 0.86, chin: 0.98, jaw: 0.45 }, long: { w: 0.78, chin: 1.1, jaw: 0.5 }, jowls: { w: 0.9, chin: 0.96, jaw: 0.6 } };
-const slots = { head: ["round", "long", "jowls"], hair: ["bun", "scarf", "plait"], face: ["lines", "mole", "glasses"], garment: ["robe", "dress", "blanket"],
+const slots = { head: ["round", "long", "jowls"], hair: ["bun", "scarf", "plait", "topknot", "crownbun"], face: ["lines", "mole", "glasses", "longbeard", "crone"], garment: ["robe", "dress", "blanket"],
   palette: ["indigo", "brown", "moss"] };
 const colours = { skin: "#e6bf9e", skinS: "#d7ab8a", hair: "#efebe3", hairS: "#c9c1b3", brow: "#d9d2c4", mouth: "#6a2a38", lining: "#f2a93b", ribbon: "#d8443a",
   shoe: "#5a3d2e", shoeS: "#3f2a20", apron: "#ece0c4", apronS: "#d9cba9", blanket: "#b5532e", blanketS: "#8a3a20" };
 const palettes = { indigo: { top: "#2b2f6b", topS: "#20234f", shawl: "#363a7d" }, brown: { top: "#3a2a2a", topS: "#2a1d1d", shawl: "#4b3836" },
   moss: { top: "#55633a", topS: "#3c4728", shawl: "#65744a" } };
-const faceSpec = () => ({ eye: [0.17, 0.08], blush: true, calmLids: true, browW: 0.04, mouthW: 0.022, earFrom: 0.3, iris: "#5a4636" });
+// face longbeard (the Taoist) and crone (the servant) have OPEN eyes by default (FABLE-CHECK 15 item 11: the lid arcs read as a smile in every view); the arcs only in pose.expr "warm"
+const faceSpec = (id) => (id?.face === "longbeard" || id?.face === "crone"
+  ? { eye: [0.19, 0.09], blush: id.face !== "longbeard", calmLids: false, browW: 0.04, mouthW: 0.022, earFrom: 0.3, iris: id.face === "longbeard" ? "#3a2a20" : "#5a4636" }
+  : { eye: [0.17, 0.08], blush: id?.face !== "longbeard", calmLids: true, browW: 0.04, mouthW: 0.022, earFrom: 0.3, iris: "#5a4636" });
 
 const loc = (F, pts) => pts.map((q) => F.p(q[0], q[1]));
 const circ = (cx, cy, rx, ry, N = 20) => Array.from({ length: N }, (_, i) => [cx + rx * Math.cos((i / N) * 2 * Math.PI), cy + ry * Math.sin((i / N) * 2 * Math.PI)]);
@@ -42,18 +49,22 @@ function hair(F, c, ctx) {
   const k = F.k, h = ctx.id.hair, crown = -1.05 * F.ry, fine = k >= 70;
   const cap = capLocal(F, { vol: 1.05, side: -0.2, awaySide: -0.1, nape: 0.14, fringe: h === "scarf" ? -0.3 : -0.5 });   // pulled back: the whole face shows
   let back = "", front = "";
-  if (h === "bun") {
-    const bx = -0.15 * F.s, by = crown - 0.3, bp = loc(F, circ(bx, by, 0.26, 0.26));
+  if (h === "bun" || h === "crownbun") {   // crownbun (the servant): the bun r 0.26 sits ON the crown (overlap 0.08), the ribbon wraps its base, no gap / stalk
+    const seat = h === "crownbun", bx = -0.15 * F.s, by = crown - (seat ? 0.18 : 0.3), bp = loc(F, circ(bx, by, 0.26, 0.26));
     back += shape(smoothD(bp, true, 0.35), bp, c.hair, c.hairS, k, { band: 0.3 });
     if (fine) back += line(loc(F, [[bx - 0.15, by + 0.06], [bx - 0.02, by - 0.17], [bx + 0.16, by - 0.04]]), c.hairS, lineW(k), { smooth: true })
       + line(loc(F, [[bx - 0.06, by + 0.13], [bx + 0.1, by + 0.07], [bx + 0.08, by - 0.08]]), c.hairS, lineW(k), { smooth: true });
-    const rb = loc(F, [[bx - 0.17, by + 0.18], [bx + 0.17, by + 0.18], [bx + 0.19, by + 0.3], [bx - 0.19, by + 0.3]]);
+    const rb = loc(F, seat ? [[bx - 0.2, by + 0.09], [bx + 0.2, by + 0.09], [bx + 0.21, by + 0.19], [bx - 0.21, by + 0.19]] : [[bx - 0.17, by + 0.18], [bx + 0.17, by + 0.18], [bx + 0.19, by + 0.3], [bx - 0.19, by + 0.3]]);
     front += shape(smoothD(rb, true, 0.2), rb, c.ribbon, c.ribbonS, k, { band: 0.3 });
     if (fine && !F.back) for (const j of [-1, 1]) {   // combed-back strands from the hairline to the bun
       const a = [clamp(F.fcx + j * 0.2 * F.cf, -F.rx * 0.9, F.rx * 0.9), -0.4], e = [bx + j * 0.1, crown + 0.02];
       front += line(loc(F, [a, [lerp(a[0], e[0], 0.5) + j * 0.04, lerp(a[1], e[1], 0.5)], e]), c.hairS, lineW(k), { smooth: true });
     }
     if (fine && F.back) for (const j of [-1, 1]) front += line(loc(F, [[j * 0.2, 0.22], [j * 0.17, -0.1], [bx + j * 0.08, crown + 0.02]]), c.hairS, lineW(k), { smooth: true });
+  }
+  if (h === "topknot") {   // Painted Skin K1: the man's knot on the crown, wrap in c.wrap (fallback c.ribbon); X2: shorter wrap ends (no bow) + 3 combed-back strands from the hairline
+    if (fine && !F.back) for (const j of [-1, 0, 1]) { const a = [clamp(F.fcx + j * 0.24 * F.cf, -F.rx * 0.9, F.rx * 0.9), -0.5], e = [-0.1 * F.s + j * 0.07, crown - 0.1]; front += line(loc(F, [a, [lerp(a[0], e[0], 0.5) + j * 0.03, lerp(a[1], e[1], 0.5)], e]), c.hairS, lineW(k), { smooth: true }); }
+    front += topKnot(F, c, { vol: 1.05, tail: 0.5 }).front;
   }
   if (h === "scarf") {
     const sc = capLocal(F, { vol: 1.13, side: 0.12, awaySide: 0.3, nape: 0.42, fringe: -0.36 }), sp = toScreen(F, sc);
@@ -80,7 +91,42 @@ function hair(F, c, ctx) {
     s = shape(smoothD(tuft, true, 0.3), tuft, c.hair, c.hairS, k) + s + shape(pathD(tie), tie, c.ribbon, null, k);
     if (F.back) front += s; else back += s;
   }
+  if (F.back && ctx.id.face === "longbeard") {   // seen from behind the beard shows only past the jaw: grown 1.1, toward the face side in a back 3/4
+    const pts = toScreen(F, headLocal(F).filter((q) => q[1] > 0.05).map((q) => [q[0] * 1.1 + F.f * 0.15 * F.as, q[1] + 0.12 * clamp((q[1] - 0.05) / 0.45) ** 2]));
+    back += shape(smoothD(pts, true, 0.25), pts, c.hair, c.hairS, k, { band: 0.3 });
+  }
   return { back, cap, fill: "hair", shade: "hairS", front };
+}
+
+
+// ---- longbeard (Painted Skin K1, the Taoist): full white beard from the sideburn over the jaw, 1.05 hh below the chin (to the chest), a notched tip,
+// short moustache joined to it (M under the nose), thick white brows with a hair-shade rim. Mouth redrawn on top (skin-shade line in the beard).
+function longbeard(F, c, fb, ctx) {
+  const k = F.k, e = ctx.e, as = F.as, f = F.f, y = fb.nodY, yc = F.chin * F.ry, fine = k >= 70;
+  const bx = (x) => F.fcx + x * F.cf + (x * f > 0 ? f * 0.1 * as * Math.min(1, Math.abs(x) / 0.3) : 0);
+  const right = [[0.37, 0.0], [0.41, 0.2], [0.42, yc * 0.95], [0.38, yc + 0.2], [0.29, yc + 0.48], [0.16, yc + 0.82], [0.07, yc + 0.95]];
+  const lag = ctx.pose.lag ?? 0;   // pose.lag (hh, + = screen right; actions strike): the beard tip trails the trunk
+  const lower = [...right, [0.0, yc + 1.05], ...right.slice().reverse().map(([x, yy]) => [-x, yy])].map(([x, yy]) => [bx(x) + lag * clamp((yy - yc) / 1.0) ** 1.5, yy + y * (yy < yc ? 1 : 0)]);
+  const up = [[-0.37, 0.0], [-0.3, 0.12], [-0.2, 0.2], [-0.12, 0.245], [-0.05, 0.2], [0, 0.215], [0.05, 0.2], [0.12, 0.245], [0.2, 0.2], [0.3, 0.12], [0.37, 0.0]].map(([x, yy]) => [bx(x), yy + y]);
+  const pts = toScreen(F, [...lower, ...up]), d = smoothD(pts, true, 0.18);
+  // the outline runs: right side down the beard, round the tip, up the left side, then the upper edge from left to right
+  let s = shape(d, pts, c.hair, c.hairS, k, { band: 0.3 });
+  if (fine) for (const [x0, x1] of [[-0.2, -0.14], [0, 0], [0.2, 0.12]]) s += line(toScreen(F, [[bx(x0), yc * 0.7], [bx(x1 * 0.8), yc + 0.35], [bx(x1 * 0.5), yc + 0.8]]), c.hairS, lineW(k), { smooth: true });
+  // mouth on the beard: a skin-shade rim so it reads on white
+  const mc = fb.mouth, mw = 0.08 * (1 - 0.35 * as), rim = c.skinS, sw = Math.max(1.5, 0.022 * k);
+  if (e.scream) s += ellipse(mc, 0.08 * k * (1 - 0.3 * as), 0.13 * k, "#5a1f30", { stroke: rim, sw: Math.max(1, 0.012 * k) });
+  else if (e.fear) s += ellipse(mc, 0.04 * k, 0.035 * k, "#5a1f30", { stroke: rim, sw: Math.max(1, 0.012 * k) });
+  else if (e.talk > 0.05) { const op = (0.05 + 0.09 * clamp(e.talk)) * k, a = [mc[0] - mw * k, mc[1]], b = [mc[0] + mw * k, mc[1]];
+    s += `<path d="M${n(a[0])},${n(a[1])} Q${n(mc[0])},${n(mc[1] - 0.01 * k)} ${n(b[0])},${n(b[1])} Q${n(mc[0])},${n(mc[1] + 2 * op)} ${n(a[0])},${n(a[1])} Z" fill="#5a1f30" stroke="${rim}" stroke-width="${n(Math.max(1, 0.012 * k))}"/>`; }
+  else s += quad([mc[0] - mw * k, mc[1] - 0.005 * k], [mc[0], mc[1] + 0.025 * k], [mc[0] + mw * k, mc[1] - 0.01 * k], rim, sw);
+  // thick white brows (over the stock brow): 0.07 wide, a hair-shade rim 0.09; stern by default: the inner ends 15 deg down (fear lifts them 15 deg up)
+  for (const eye of fb.eyes) {
+    const w = eye.w, sd = eye.side, by = fb.ey - 0.25 + (e.blink > 0.5 ? 0.02 : 0) - (e.fear ? 0.07 : 0), cx = fb.fx(sd * 0.18), r = 0.12 * (w / 0.17), dy = Math.tan(15 * D2R) * r * 2 * (e.fear ? -1 : 1);
+    const bp = [F.p(cx - sd * r, by + dy / 2), F.p(cx, by - 0.012), F.p(cx + sd * r * 1.1, by - dy / 2)];
+    s += `<path d="M${n(bp[0][0])},${n(bp[0][1])} Q${n(bp[1][0])},${n(bp[1][1])} ${n(bp[2][0])},${n(bp[2][1])}" fill="none" stroke="${c.hairS}" stroke-width="${n(Math.max(2, 0.09 * k))}" stroke-linecap="round"/>`
+      + `<path d="M${n(bp[0][0])},${n(bp[0][1])} Q${n(bp[1][0])},${n(bp[1][1])} ${n(bp[2][0])},${n(bp[2][1])}" fill="none" stroke="${c.brow}" stroke-width="${n(Math.max(1.5, 0.07 * k))}" stroke-linecap="round"/>`;
+  }
+  return s;
 }
 
 // ---------------------------------------------------------------- face extras (on top of draw.mjs faceSvg)
@@ -89,6 +135,14 @@ function face(F, c, fb, ctx) {
   const L = (pts, col = c.skinS, w = lineW(k)) => line(loc(F, pts), col, w, { smooth: pts.length > 2 });
   const shows = (side) => !(side !== f && as > 0.6);
   let s = "";
+  if (id.face === "longbeard" && !F.back && as < 0.3) for (const sd of [-1, 1]) {   // front view: both ears (the stock draws only the away-side ear in a turn), half behind the contour
+    const ex = sd * (F.rx + 0.015), ey2 = fb.ey - 0.02 + nod * 0.5, ep = loc(F, circ(ex, ey2, 0.065, 0.105, 14));
+    s += shape(smoothD(ep, true, 0.35), ep, c.skin, null, k) + L([[ex - sd * 0.01, ey2 - 0.05], [ex + sd * 0.0, ey2], [ex - sd * 0.01, ey2 + 0.05]], c.skinS);
+  }
+  if (ctx.pose.expr?.warm) for (const e of fb.eyes) {   // expr "warm": the closed arcs (the eyes are blinked shut by the pose hook): the closed curve is painted out, the lid arc drawn
+    const a = e.w * k / 2, o0 = [e.c[0] - e.side * a, e.c[1]], o1 = [e.c[0] + e.side * a, e.c[1] - 0.03 * k], lw = Math.max(1.5, 0.04 * k);
+    s += `<path d="M${n(o0[0])},${n(o0[1])} Q${n(e.c[0])},${n(e.c[1] + 0.25 * e.w * 0.09 / 0.19 * k)} ${n(o1[0])},${n(o1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(lw + 4)}" stroke-linecap="round"/>` + lidArc(e.c, e.w * k, k, e.side);
+  }
   if (fine) {
     for (const e of fb.eyes) {   // crow's feet: 2 ticks past the outer corner (in profile on the back side of the eye)
       const out = as > 0.5 && e.side === f ? -e.side : e.side, cx = fb.fx(e.side * 0.18), ox = cx + out * (e.w / 2 + 0.03);
@@ -96,8 +150,9 @@ function face(F, c, fb, ctx) {
     }
     for (const side of [-1, 1]) if (shows(side)) s += L([[fb.fx(side * 0.1), 0.09 + nod], [fb.fx(side * 0.165), 0.18 + nod], [fb.fx(side * 0.15), 0.27 + nod]]);
     if (id.head === "jowls") for (const side of [-1, 1]) if (shows(side)) s += L([[fb.fx(side * 0.26), 0.3 + nod], [fb.fx(side * 0.25), 0.37 + nod], [fb.fx(side * 0.2), 0.42 + nod]]);
-    if (id.face === "lines") for (const y of [-0.36, -0.43]) s += L([[fb.fx(-0.15), y + nod + 0.01], [fb.fx(0), y + nod - 0.012], [fb.fx(0.15), y + nod + 0.01]]);
+    if (id.face === "lines" || id.face === "crone") for (const y of [-0.36, -0.43]) s += L([[fb.fx(-0.15), y + nod + 0.01], [fb.fx(0), y + nod - 0.012], [fb.fx(0.15), y + nod + 0.01]]);
   }
+  if (id.face === "longbeard") s += longbeard(F, c, fb, ctx);
   if (id.face === "mole" && shows(-1)) s += ellipse(F.p(fb.fx(-0.23), 0.21 + nod), Math.max(1.5, 0.02 * k), Math.max(1.5, 0.02 * k), "#7a4a3a");
   if (id.face === "glasses") {
     const sw = Math.max(1.5, 0.022 * k), rims = [];
@@ -196,19 +251,32 @@ function apronSvg(ctx, sk) {
   return s;
 }
 
+// c.trim (hex; the Taoist, key I10): a trim band 0.10 on both cuffs (the hem band is 0.10 too, see outfit). Far arms under the body (skirt layer), near arms on top (over).
+function cuffTrim(ctx) {
+  const { R, k, P, c } = ctx, out = { far: "", near: "" }, Y = (R.Y ?? 0) * D2R, sideView = Math.abs(Math.sin(Y)) >= 0.3;
+  for (const S of ["L", "R"]) {
+    if (ctx.fold[S]) continue;
+    const part = R.parts.find((p) => p.name === "arm" + S), el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, u = [(wr[0] - el[0]) / d, (wr[1] - el[1]) / d], nx = [-u[1], u[0]];
+    const hw = 0.5 * P.armW * k * 1.12, a = lerp2(el, wr, 0.85 - 0.1 / P.fa), b = lerp2(el, wr, 0.85), pts = [[a[0] - nx[0] * hw, a[1] - nx[1] * hw], [a[0] + nx[0] * hw, a[1] + nx[1] * hw], [b[0] + nx[0] * hw, b[1] + nx[1] * hw], [b[0] - nx[0] * hw, b[1] - nx[1] * hw]];
+    out[sideView && part && R.far(part) ? "far" : "near"] += shape(pathD(pts), pts, c.trim, null, k, { w: inkW(k) * 0.6 });
+  }
+  return out;
+}
 function outfit(ctx) {
-  const g = ctx.id.garment, robe = robeSvg(ctx, g === "dress" ? DRESS : ROBE);
+  const g = ctx.id.garment, robe = robeSvg(ctx, g === "dress" ? DRESS : ctx.c.trim ? { ...ROBE, band: 0.1 } : ROBE);
   let top = "", over = "";
   if (g === "robe") { top = capeSvg(ctx, SHAWL); over = capeCaps(ctx, SHAWL); }
   if (g === "blanket") { top = capeSvg(ctx, BLANKET); over = capeCaps(ctx, BLANKET); }
   if (g === "dress") top = apronSvg(ctx, robe.sk);
+  if (ctx.c.trim && g === "robe") { const t = cuffTrim(ctx); return { legs: "none", boots: 0, ticks: true, sleeve: { fill: "top", shade: "topS" }, skirt: robe.svg + t.far, top, capsFar: "", capsMid: "", over: over + t.near }; }
   return { legs: "none", boots: 0, ticks: true, sleeve: { fill: "top", shade: "topS" }, skirt: robe.svg, top, capsFar: "", capsMid: "", over };
 }
 
 // pose.sway (hh, + = screen right; hobble / walk +-0.06): the hem swings by it (robePts) and, per 0.06, the trunk leans 5 deg (pose.side,
 // sign by the view so + stays screen right) and the head tilts 3 deg the same way. drawStock calls this before the solve (contract: pose?)
 const SWAY = { trunk: 5, head: 3, per: 0.06 };
-function poseHook(p, at = {}) {
+function poseHook(p0, at = {}) {
+  const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state, p = st === "warm" ? { ...p0, expr: { ...(typeof ex === "object" ? ex : {}), state: "calm", blink: 1, talk: 0, warm: 1 } } : p0;   // "warm" = the smiling lid arcs (crone / Taoist)
   const sw = p.sway;
   if (!Number.isFinite(sw) || !sw) return p;
   const u = sw / SWAY.per, cs = Math.cos(((at.yaw ?? 0) + (p.yaw ?? 0)) * D2R), sd = Math.abs(cs) < 0.05 ? 0 : Math.sign(cs);
