@@ -37,6 +37,12 @@ const girlOn = preset("girl-llano", { owner: "girl", hat: "on" });
 const girlBack = preset("girl-llano", { owner: "girl", hat: "back" });
 const gran = preset("abuela-shawl", { owner: "gran" });
 
+// a hand path in px: keys [[t, [x, y]], ...] (eased between keys, held outside) -> target(t) in hh from the rest spot of a figure standing at feet (gq) with k kg.
+// One reachTo that never lets go (weight 1) with the target walking to the hang point: a release by ramping the weight flipped her elbow (ARM_POP 190-250 px), this keeps the elbow on one side.
+function path(keys) { return (tt) => { if (tt <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (tt <= keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b] = keys[i], e = ease((tt - t0) / (t1 - t0)); return [lerp(a[0], b[0], e), lerp(a[1], b[1], e)]; } return keys.at(-1)[1]; }; }
+const toHH = (gq, kg, f) => (tt) => { const g = f(tt); return [(g[0] - gq.x) / kg, (gq.y - g[1]) / kg]; };
+const HANG = (gq, kg, dx) => [gq.x + dx * kg, gq.y - 2.9 * kg];   // where her hand hangs (px): dx hh from her feet, on the SAME side of the shoulder as the grip (the wrist crossing under the shoulder flips the elbow)
+
 // ================================================================================================ SHOT 5 (porch, P-RUN)
 const T5 = 8.75, RISE = SW.PLAN.MARKS.himRise;
 // P-RUN as designed leaves her 280 px and hides her behind the door post / his legs at the door: over F 1400 (her 1.27x bigger) and cx 820 -> 850 (the door lands x ~370, he x ~500), drift 30 px toward the door
@@ -44,10 +50,11 @@ const view5 = (u) => SW.viewAt("P-RUN", { F: 1400, cx: 820, to: { cx: 850 }, u }
 const RUN_STEPS = 5, SWIPE_T = 9.35, SWIPE_AIM_T = 9.62;
 const gA = actor(girlOn, { dir: -1 }), gB = actor(girlBack, { dir: -1 });
 const RUN_ON = gA.run(RUN_STEPS), RUN_BACK = gB.run(RUN_STEPS);
-// the run is timed on the clip: she turns toward the door in place (clip t 0-0.5 at 1x), then sprints 5 steps in 1.1 s (clip x1.77: a 12 f cycle), then the settle at 1x
-const TC_TURN = 0.5, TC_END = 2.6, U_RUN0 = 0.30, SPEED = 1.77;   // sprint from 9.05 (spec: bare feet 9.05-10.05), so she passes his x at 9.55-9.75 (spec: the duck)
-const U_RUN1 = U_RUN0 + (TC_END - TC_TURN) / SPEED;
-const tcOf = (u) => (u < U_RUN0 ? u * TC_TURN / U_RUN0 : u < U_RUN1 ? TC_TURN + (u - U_RUN0) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
+// the run is timed on the clip: she is up, finishing her turn to profile at the cut (clip t 0.5 -> 0.75 in 0.3 s), sprints from 9.05 (spec: bare feet 9.05-10.05) with the clip at 1.37x (5 steps + the stock ramp-in
+// end at the door by 10.40), then the settle at 1x. The spec's 1.77x (12 f cycle) popped her arms (ARM_POP 75 px); 1.37x is the fastest that stays near the 60 px limit. She crosses his x at 9.6 (the duck 9.55-9.75).
+const TC_A = 0.75, TC_END = 2.6, SPEED = 1.37, U0 = 0.30;
+const U_RUN1 = U0 + (TC_END - TC_A) / SPEED;
+const tcOf = (u) => (u < U0 ? 0.5 + 0.25 * u / U0 : u < U_RUN1 ? TC_A + (u - U0) * SPEED : Math.min(3.3, TC_END + (u - U_RUN1)));
 const RUN_PATH = [[-8, 225, 0], [0, 20, 0], [0, -18, 0]], PATH_LEN = [205, 38];
 function pathAt(f) {   // fraction 0..1 of the run -> plan point
   const tot = PATH_LEN[0] + PATH_LEN[1], d = clamp(f) * tot;
@@ -73,21 +80,20 @@ function draw5(t, x) {
   const girlSvg = drawLayered(G.person, G.pose, G.at);
   // grandma: in the doorway at (0,-35), facing out (3/4 toward the porch), reaches to the girl's near shoulder u 1.30-2.05, the pair slips left out of the light by 10.80
   const gq = q(0, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
-  const slip = -0.9 * ease((u - 1.75) / 0.30);
+  const slip = -0.6 * ease((u - 1.60) / 0.45);
   const shoulder = (tt) => { const Gx = girlRun(view, tt); return [Gx.at.x + 0.15 * Gx.k, Gx.at.y - 3.9 * Gx.k]; };
   const sh = shoulder(Math.max(u, 1.5));
   const tgt = () => [(sh[0] - gq.x) / kg, (gq.y - sh[1]) / kg];
-  const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.30, t1: T5 + 2.05, ramp: 0.25 });
+  const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.30, t1: T5 + 2.05, ramp: 0.25, step: false });
   const granSvg = drawLayered(gran, gst.pose, { x: gq.x + (gst.x + slip) * kg, y: gq.y, k: kg, yaw: gst.Y, on: "floor" });
-  const girlSlip = u > 1.75 ? drawLayered(G.person, G.pose, { ...G.at, x: G.at.x + slip * G.k }) : girlSvg;
+  const girlSlip = u > 1.60 ? drawLayered(G.person, G.pose, { ...G.at, x: G.at.x + slip * G.k }) : girlSvg;
   // him: stands at the rise mark, the swipe at 9.35 closes on air 0.5 hh behind her head at 9.62
   const hq = q(RISE[0], RISE[1], 0), kh = 25.5 * hq.s, hp = headPx(view);
   const target = [hp[0] + 0.5 * G_K(view), hp[1]];
   const yaw = -35;
   const s = t < SWIPE_T ? S.stand(t - T5, { dir: -1, yaw, face: "stare" }) : S.swipe(t - SWIPE_T, { dir: -1, yaw, target, face: "stare" });
   const D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: hq.x, y: hq.y, k: kh });
-  if (globalThis.__DBG5) globalThis.__DBG5({ t, hand: D.hands.near, girl: G.at, head: faceBoxes()[0] });
-  const svg = Sx.back + Sx.light + H.back + H.front + granSvg + Sx.mid + D.back + D.front + (u > 1.75 ? girlSlip : girlSvg) + Sx.front + cutGlow(Sx.glow) + finish(t);
+  const svg = Sx.back + Sx.light + H.back + H.front + granSvg + Sx.mid + D.back + D.front + (u > 1.60 ? girlSlip : girlSvg) + Sx.front + cutGlow(Sx.glow) + finish(t);
   faces(x);
   return svg;
 }
@@ -141,7 +147,9 @@ function draw6(t, x) {
     const gq = q(...HAT.gran), kg = 25.5 * gq.s, st0 = granState(t);
     const gripOf = (tt) => { const p = PR.gripPoint("bar", barState(tt), "endE").p; return [bc.x + p[0] * kb, bc.y + p[1] * kb]; };
     const rel = DROP0 + 0.5 * (DROP1 - DROP0);
-    const gst = reachTo(gActor, st0, "R", (tt) => { const g = gripOf(Math.min(tt, rel)); return [(g[0] - gq.x) / kg, (gq.y - g[1]) / kg]; }, { t, t0: x.t0 - 1, t1: rel + 0.4, ramp: 0.2 });
+    const grip = (tt) => gripOf(Math.min(tt, rel));
+    const tgt6 = grip;   // after the release the hand stays where the bar end was (a sinking target flipped the stock elbow solver for one frame, ARM_POP 167 px)
+    const gst = reachTo(gActor, st0, "R", toHH(gq, kg, tgt6), { t, t0: x.t0 - 1, ramp: 0.2, pose: "hold" });
     const girl = drawGirlHide(view, t, x.t0);
     // the plank door slams on the cut: a 3 f shake, then the door still shaking from outside (2 px, 6 f)
     const f = (t - 10.83) * 30, f2 = (t - 11.20) * 30;
@@ -158,6 +166,7 @@ function draw6(t, x) {
 }
 
 // ================================================================================================ SHOT 7
+const SIDE7 = "R";
 const FDIR = 1;   // fingers run screen right from the crack, over the door leaf (dir 1), the same way in both framings; the ají then lashes back toward the crack (slap dir -FDIR)
 // OVER for 7B: in plain H-DOOR the girl at (40,-60) stands exactly in front of the crack (head x 444 vs crack 422) and hides the fingers + the slap, and the fingers are 90 px (phone size 110).
 // The camera slides 130 cm west (C x 20 -> -110, yaw 90 -> 78) so the crack lands right of her head, F 1600 (fingers k ~114), cx 840 centres the three of them.
@@ -177,12 +186,11 @@ function draw7(t, x) {
   if (A) {
     svg += aji7(R, t, null);
   } else {
-    const gq = q(...HAT.gran), kg = 25.5 * gq.s, step = walkTo(gActor, { ...gActor.rest(0), Y: GRAN_Y }, -0.6, { dur: 0.3 });
-    const base = t < CUT7 + 0.3 ? { ...step.at(Math.max(0, t - CUT7)), Y: GRAN_Y } : { ...gActor.rest(t), Y: GRAN_Y, x: -0.6 };
-    const gx = (g) => [(g[0] - gq.x) / kg, (gq.y - g[1]) / kg];
-    const nail = [R.at.ajiNail.x, R.at.ajiNail.y], fist = [cm.x + FDIR * 1.8 * kc, cm.y - 0.1 * kc];
-    const tgt = (tt) => (tt < RIP ? gx(nail) : gx([lerp(nail[0], fist[0], ease((tt - RIP) / 0.25)), lerp(nail[1], fist[1], ease((tt - RIP) / 0.25))]));
-    const gst = reachTo(gActor, base, "R", tgt, { t, t0: CUT7, t1: 14.6, ramp: 0.2 });
+    const gq = q(...HAT.gran), kg = 25.5 * gq.s, base = { ...gActor.rest(t), Y: GRAN_Y };
+    const nail = [R.at.ajiNail.x, R.at.ajiNail.y], fist = [cm.x + FDIR * 1.8 * kc, cm.y - 0.1 * kc], hang = HANG(gq, kg, -0.3), chest = [gq.x + 0.1 * kg, gq.y - 4.6 * kg];
+    // the hand is already on the nail at the cut (the reach up happened in 7A); rip 13.35, fist to the chest, out to the crack for the slap 13.60, hold, back to the hang by 14.6
+    const tgt = toHH(gq, kg, path([[CUT7, nail], [RIP, nail], [SLAP0, fist], [14.0, fist], [14.6, hang]]));
+    const gst = reachTo(gActor, base, SIDE7, tgt, { t, t0: CUT7 - 1, ramp: 0.2 });
     const talk = x.talk("L05", t);
     if (talk > 0.03) gst.pose = { ...gst.pose, expr: { state: "talk", talk, look: 0 } };
     const girl = drawGirlHide(view, t, x.t0 - 2);
@@ -204,4 +212,3 @@ function aji7(R, t, g) {
 }
 
 export const shots = [{ shot: 5, draw: draw5 }, { shot: 6, draw: draw6 }, { shot: 7, draw: draw7 }];
-export const __dbg = { girlRun, view5, T5 };
