@@ -11,3 +11,5 @@ intended S25 *_POP *  framing cut at 69.47 inside the shot, the two framings are
 intended S25 HEAD_POP devil  framing cut at 69.47 inside the shot, the two framings are not continuous
 intended S27 NECK_POP *  framing cut at 73.90 (F-CLX to F-27) inside the shot, not continuous
 intended S28 NECK_POP *  framing cut at 75.95 (F-CLX to F-LAPW) inside the shot, not continuous
+intended S7 NECK_POP *  framing cut F-MSIT to F-TWO at 17.25, same pose, new camera
+intended S9 *_POP *  framing cut F-TWO to F-MSIT at 28.2 inside the shot, not continuous
