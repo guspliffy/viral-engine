@@ -263,31 +263,51 @@ const W43 = {};
 // ================================================================================================ shot 44
 const C44 = {}, SHIFT44 = 16;
 function draw44(t, x) {
-  const th = mood(44), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), cd = L.level("candle3", t);
+  const th = mood(44), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), cd0 = L.level("candle3", t);
   const v = PW.view("s3-chen-turn", { cy: 1080, F: lerp(1300, 1340, ease(u / dur)) }), cam = PW.camera(v);
   const q = cam.project([STOOL[0] - SHIFT44, STOOL[1], 0]), k = HH * q.s, s = play(2.0 + u, SIT_C);   // SHIFT44 cm west: the candle shows beside her (spec: re-measure)
   const at = { x: q.x, y: q.y, k, yaw: 125, on: "floor" };
   const tk = x.talk("L20", t), hold = t >= 99.05;
-  const expr = (t >= 101.95 && t < 102.08) ? { state: "talk", talk: 0.6 } : tk > 0.03 ? { state: "talk", talk: 0.6 * tk, blink: 0 } : hold ? { state: "calm", blink: 0 } : "calm";
-  const hy = -80 * seg(t, 98.45, 99.05);
-  const base0 = { ...s, Y: 125, pose: { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: 0 }, expr: "calm" } };
+  // FIX-PASS S35: the candle gutters in the last lit frames (102.00-102.13, 6 f: up, down, flare, down, down, almost out); before that a live flicker (the
+  // hold 98.90-102.13 was a dead hold). The flicker also breathes the candle's light on her (bodyLight a, floor pool k).
+  const gutF = [0.85, 0.45, 0.9, 0.3, 0.55, 0.12], gi = Math.floor((t - 101.99 + 1e-6) * 30);
+  const gut = t < 101.99 ? 1 : cd0 > 0 ? gutF[Math.min(5, Math.max(0, gi))] : 0;
+  const flick = t < 101.99 ? 1 + 0.10 * Math.sin(t * 13.1) + 0.06 * Math.sin(t * 27.3 + 1) : 1;
+  const cd = cd0 * gut * (t < 101.99 ? flick : 1);
+  const bl = t >= 100.72 && t < 100.82 ? 1 : 0;   // one blink between the smile hold (99.05-100.05, no blink) and the words
+  const expr = (t >= 101.95 && t < 102.08) ? { state: "talk", talk: 0.6 } : tk > 0.03 ? { state: "talk", talk: 0.6 * tk, blink: bl } : hold ? { state: "calm", blink: bl } : "calm";
+  // S6: the head turn starts at world yaw 119 (the stock head flips back -> side at |yaw| > 120: a view flip, not a turn); 119 -> 45 over 98.45-99.05, no flip
+  const hy = -6 - 74 * seg(t, 98.45, 99.05);
+  // life in the hold (99.05 on): breath sway of the torso, a slow head tilt / nod, the lean-in toward the candle 100.60-102.10 (S35: she leans in to blow)
+  const live = hold ? 1 : 0, sw = Math.sin(2 * Math.PI * 0.35 * (t - 99.05)) * live;
+  const lean = 1.2 * sw + 3 * seg(t, 100.60, 101.70) + 7 * seg(t, 101.70, 102.10);
+  const hnod = live * (1.6 * Math.sin(2 * Math.PI * 0.5 * t) + 1.0), htilt = live * 2 * Math.sin(2 * Math.PI * 0.3 * t + 1);
+  const base0 = { ...s, Y: 125, pose: { ...s.pose, pitch: (s.pose.pitch ?? 0) + lean, head: { ...(s.pose.head ?? {}), yaw: 0, nod: hnod, tilt: htilt }, expr: "calm" } };
   const h0 = probeHead(chen, base0.pose, at);
-  // the brush hand: at the brow until 98.35, then lowers to the chest by 98.60
-  const w = seg(t, 98.35, 98.60), browT = toHH(at, h0[0] - 0.38 * k, h0[1] - 0.10 * k, 0), chestT = toHH(at, h0[0] - 0.35 * k, h0[1] + 1.1 * k, 0.3);
-  const tgt = [lerp(browT[0], chestT[0], w), lerp(browT[1], chestT[1], w), lerp(browT[2], chestT[2], w)];
+  // the brush hand: at the brow until 98.35, then lowers to the chest by 99.05 (S6: 0.7 s, was 0.25 s: the elbow flew 183 px in 1/12 s); in the hold it drifts a little
+  const w = seg(t, 98.35, 99.05), wob = hold ? 0.02 * Math.sin(2 * Math.PI * 1.1 * t) : 0;
+  const browT = toHH(at, h0[0] - 0.38 * k, h0[1] - 0.10 * k, 0), chestT = toHH(at, h0[0] - 0.35 * k, h0[1] + 1.1 * k, 0.3);
+  const tgt = [lerp(browT[0], chestT[0], w) + wob, lerp(browT[1], chestT[1], w) + 0.8 * wob, lerp(browT[2], chestT[2], w)];
   const base = { ...base0, pose: { ...base0.pose, head: { ...(base0.pose.head ?? {}), yaw: hy }, expr } };
   const st = reachTo(Ac, base, "R", () => tgt, { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chen" } });
   const at2 = { ...at, x: at.x + st.x * k, yaw: st.Y };
   const hb = holdProp(chen, st.pose, at2, "R", PP.holdSpec("brush", k / HH * 0.9, {}));
   const cand = cam.project([-198, 208, 78]);
   const wom = drawLayered(chen, st.pose, at2) + hb.svg;
-  const litC = bodyLight(chen, st.pose, at2, { from: [cand.x, cand.y], col: PK.E.candle, a: 0.35 });
+  const litC = bodyLight(chen, st.pose, at2, { from: [cand.x, cand.y], col: PK.E.candle, a: 0.35 * (t < 101.99 ? flick : 0.4 + 0.6 * gut) });
   const pool = floorPool({ x: cand.x, y: cand.y + 0.02 * k, rx: 0.9 * k, col: PK.E.candlePool, k: cd });
   logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
   const hd = probeHead(chen, st.pose, at2);
   x.face(hd[0], hd[1], 0.5 * k);
+  // the breath: 3 soft pale puffs leave her mouth toward the candle 101.95-102.13 and the flame is pushed over (a skewed flame lick on the wick, toward the left, away from her)
+  let puff = "", lick = "";
+  if (t >= 101.95 && t <= 102.14) {
+    const pu = (t - 101.95) / 0.19, mx = hd[0] + 0.1 * k, my = hd[1] + 0.27 * k;
+    for (let i = 0; i < 3; i++) { const e = clamp(pu * 1.2 - i * 0.18), px = lerp(mx, cand.x + 0.15 * k, e), py = lerp(my, cand.y - 0.2 * k, e); if (e > 0 && e < 1) puff += `<ellipse cx="${n(px)}" cy="${n(py)}" rx="${n((0.10 + 0.12 * e) * k)}" ry="${n((0.05 + 0.07 * e) * k)}" fill="#dfe8ff" opacity="${(0.42 * (1 - e)).toFixed(3)}"/>`; }
+    lick = `<g transform="translate(${n(cand.x)},${n(cand.y - 10.9 * cand.s)}) skewX(40) scale(${n(cand.s)})">${PP.flame(3.1, t, 5, Math.min(1, gut + 0.25))}</g>`;
+  }
   const S = room(v, t, { lamp: 0, candle: cd, th, dawn: 0, faces: faceBoxes() });
-  return finish(S.back + pool + wom + litC + S.mid + S.front + S.light, t);
+  return finish(S.back + pool + wom + litC + S.mid + S.front + S.light + puff + (cd0 > 0 && gut > 0 ? lick : ""), t);
 }
 
 export const shots = [{ shot: 40, draw: draw40 }, { shot: 41, draw: draw41 }, { shot: 42, draw: draw42 }, { shot: 43, draw: draw43 }, { shot: 44, draw: draw44 }];
