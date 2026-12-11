@@ -134,7 +134,7 @@ const RAW = {
   // ---- S1 (study + courtyard)
   "s1-hole": V("S1", [1], "frame 0: from behind Wang's shoulder (head + hand lower left) through the torn hole; the demon whole at her table; slow push (PUSH 1)", { C: [20, 278, 210], yaw: -90, pitch: 0, F: 1750, cx: 814, cy: 347 }),   // B2: straight-on shift lens (key-I1: window x 278-1097, hole c (688, 996), table 605-1024)
   "s1-hole-end": V("S1", [1], "end of the push of shot 1: closer to the hole", { C: [20, 230, 205], yaw: -90, pitch: 0, F: 1900, cx: 765, cy: 170 }),   // B2: end of the push, hole ~1000 px wide fills the frame
-  "s1-inside-med": V("S1", [2], "inside, medium: she stands and shakes the skin out; camera inside at the window wall", look([10, -25, 125], A.s1DemonChest, 1100)),
+  "s1-inside-med": V("S1", [2], "inside, medium: she stands and shakes the skin out; camera inside at the window wall", look([10, -25, 132], [20, -150, 92], 820)),   // B2: lower aim + wider so the table, the candle and the back wall are in frame
   "s1-close": V("S1", [3], "close: the skin slides down over her head (face >= 400 px)", look([10, -40, 135], [20, -170, 150], 2400)),
   "s1-from-inside": V("S1", [4], "from inside behind her: the torn hole + Wang's eye, her head foreground turns to it", look([55, -270, 150], A.s1Hole, 1500)),
   "s1-face-big": V("S1", [5], "her face big at the hole (camera = Wang's eye at the hole)", look([0, 12, 150], [20, -170, 160], 2800)),
