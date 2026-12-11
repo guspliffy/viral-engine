@@ -186,20 +186,18 @@ function frame31B(t, x) {
   const S = JH.joroHome(view, t, homeO({ pendant: 0, glow: 0.6, corner: 1, threat: 0.95, quilts: { F: "empty", K: "empty", G: "on" } }));
   const kG = kGA * sc, kD = kDA * sc, kcm = kD / 25.5, dE = [540 - 1.2 * kD, 1200 + 3.3 * kD];   // B: he kneels beside her hands (spot re-placed on the cut: his hands must reach her wrists in the picture plane)
   // father: kneeling (one knee, held), both hands reachTo her wrists
-  const kst = ADm.kneel().at(1.8), tgtOf = (S_) => () => { const w = girlB(0).s.handsAt; return [(w[0] + (S_ === "L" ? 3 : -3) - dE[0]) / kD, (dE[1] - w[1]) / kD]; };
-  function girlB(pass, hands) {
+  const kst = ADm.kneel().at(1.8);
+  function girlB(hands) {
     const pel = m(A0.pelS), base = { k: kG, view: "above", heading: A0.w.h, x: pel[0], pelY: pel[1], speed: 3.13, t0: cutT, reverseAt: 0, revDur: 0.35, expr: "fear" };
-    return { s: dragFeetFirst(AG, t, hands ? { ...base, handsTo: hands } : base) };
+    return dragFeetFirst(AG, t, hands ? { ...base, handsTo: hands } : base);
   }
-  const reachO = { t, t0: 0.05 - 5, ramp: 0.25, step: false, pose: "hold" };
-  const hh = (st_) => reachTo(AD, st_, "R", tgtOf("R"), { ...reachO, t: uB });
-  void hh;
-  const dadAt = (stt) => ({ x: dE[0] + stt.x * kD, y: dE[1], k: kD, yaw: stt.Y ?? stt.yaw, on: "floor" });
+  // pass 1: her hands where her own pull puts them; his grips go to those points (reachTo, both hands); pass 2: her wrists go to his grips (handsTo)
+  const s1 = girlB(), gg = gripsOf(girl, s1.pose, s1.at), off = [(gg.L[0] - s1.wrist.L[0] + gg.R[0] - s1.wrist.R[0]) / 2, (gg.L[1] - s1.wrist.L[1] + gg.R[1] - s1.wrist.R[1]) / 2];
+  const dad_k = kD, tgt = (S_) => () => { const w = S_ === "L" ? (gg.L[0] <= gg.R[0] ? gg.L : gg.R) : (gg.L[0] <= gg.R[0] ? gg.R : gg.L); return [(w[0] - dE[0]) / dad_k, (dE[1] - w[1]) / dad_k]; };
   const ro = { t: uB, t0: 0.05, ramp: 0.25, step: false, pose: "hold" };
-  let sd = reachTo(ADm, kst, "L", (tt) => tgtOf("L")(tt), ro); sd = reachTo(ADm, sd, "R", (tt) => tgtOf("R")(tt), ro);
-  const atD = dadAt(sd), grips = gripsOf(dad, sd.pose, atD);
-  const handsTo = uB > 0.3 && grips.L && grips.R ? [(grips.L[0] + grips.R[0]) / 2, (grips.L[1] + grips.R[1]) / 2] : undefined;
-  const sg = girlB(1, handsTo).s;
+  let sd = reachTo(ADm, kst, "L", tgt("L"), ro); sd = reachTo(ADm, sd, "R", tgt("R"), ro);
+  const atD = { x: dE[0] + sd.x * kD, y: dE[1], k: kD, yaw: sd.Y ?? sd.yaw, on: "floor" }, grips = gripsOf(dad, sd.pose, atD);
+  const sg = uB > 0.3 && grips.L && grips.R ? girlB([(grips.L[0] + grips.R[0]) / 2 - off[0], (grips.L[1] + grips.R[1]) / 2 - off[1]]) : s1;
   sd.pose.expr = { state: "fear" };
   const limb = TH.ankleOf(girl, sg.pose, "L", sg.at), ctc = pj(view, CTC), top = [ctc.x, ctc.y], low = TH.loopHead(top, limb);
   const nr = (top_, low_) => { const d = [top_[0] - low_[0], top_[1] - low_[1]], l = Math.hypot(d[0], d[1]) || 1; return [low_[0] + d[0] / l * 10, low_[1] + d[1] / l * 10]; };
@@ -282,15 +280,11 @@ function draw33(t, x) {
   const u = t - x.t0, view = V33, tk = x.talk("L17", t);
   const tkS = x.word("L17", "takes"), tug = Math.sin(Math.PI * clamp((t - tkS) / 0.2));   // a 2 cm tug on "takes"
   const R = room(view, t, x, u, { pend: 1, cord: 0.67 + 0.33 * tug }), S = R.S;
-  const P = pairAt(view, t, 5);
-  let svg = R.svg;
+  let svg = R.svg;   // the pair at FK is out of V33's read (heads off the right edge): not drawn here
   const G = grandmaAt(S, view, t, x, { chest: true });
   const hs = x.word("L17", "Or"), he = x.wordEnd("L17", "takes") ?? hs + 0.87, shake = t >= hs && t <= he ? 4 * Math.sin(2 * Math.PI * 2 * (t - hs) / (he - hs)) : 0;
   G.st.pose.head = { ...(G.st.pose.head ?? {}), yaw: (G.st.pose.head?.yaw ?? 0) + shake };
   G.st.pose.expr = tk > 0.03 ? { state: "tearful", talk: tk } : { state: "tearful" };
-  svg += drawEmbrace(dad, girl, P.sE, { x: P.f.x, y: P.f.y, k: P.f.k });
-  svg += sandalOn(P, t);
-  svg += lit(S, 1, dad, P.sE.F.pose, P.atF) + lit(S, 1, girl, P.sE.K.pose, P.atK);
   svg += drawStock(gran, G.st.pose, G.at) + lit(S, 1, gran, G.st.pose, G.at);
   svg += S.mid + S.front;
   const h = headOf("gran"); if (h) x.face(h[0], h[1], 0.5 * G.k);
