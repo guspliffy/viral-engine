@@ -8535,6 +8535,85 @@
    ],
    "gain": 0.45,
    "anchor": "hit"
+  },
+  "ai/lip-whistle": {
+   "family": "unsorted",
+   "says": "a person whistling a single clear note with their lips (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lip-whistle/lip-whistle-01.wav",
+    "ai/lip-whistle/lip-whistle-02.wav",
+    "ai/lip-whistle/lip-whistle-03.wav",
+    "ai/lip-whistle/lip-whistle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whistle",
+    "human",
+    "lips",
+    "note",
+    "silbon"
+   ]
+  },
+  "ai/lip-whistle-scale": {
+   "family": "unsorted",
+   "says": "a person whistling a rising scale of seven notes with their lips (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lip-whistle-scale/lip-whistle-scale-01.wav",
+    "ai/lip-whistle-scale/lip-whistle-scale-02.wav",
+    "ai/lip-whistle-scale/lip-whistle-scale-03.wav",
+    "ai/lip-whistle-scale/lip-whistle-scale-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whistle",
+    "human",
+    "lips",
+    "scale",
+    "silbon"
+   ]
+  },
+  "ai/bone-clack-earth": {
+   "family": "unsorted",
+   "says": "a dry bone clacking on packed earth (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bone-clack-earth/bone-clack-earth-01.wav",
+    "ai/bone-clack-earth/bone-clack-earth-02.wav",
+    "ai/bone-clack-earth/bone-clack-earth-03.wav",
+    "ai/bone-clack-earth/bone-clack-earth-04.wav",
+    "ai/bone-clack-earth/bone-clack-earth-05.wav",
+    "ai/bone-clack-earth/bone-clack-earth-06.wav",
+    "ai/bone-clack-earth/bone-clack-earth-07.wav",
+    "ai/bone-clack-earth/bone-clack-earth-08.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "bone",
+    "clack",
+    "earth",
+    "dry",
+    "silbon"
+   ]
+  },
+  "ai/bone-sack-drop": {
+   "family": "unsorted",
+   "says": "a sack of bones dropped on an earth floor with a thud and a rattle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bone-sack-drop/bone-sack-drop-01.wav",
+    "ai/bone-sack-drop/bone-sack-drop-02.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "bones",
+    "sack",
+    "thud",
+    "rattle",
+    "drop",
+    "earth"
+   ]
   }
  }
 }

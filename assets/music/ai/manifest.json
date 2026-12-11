@@ -16247,6 +16247,165 @@
      "loudnessLUFS": -17.8
     }
    ]
+  },
+  {
+   "id": "sb-tense",
+   "kind": "music",
+   "files": [
+    "sb-tense/sb-tense-01.ogg",
+    "sb-tense/sb-tense-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 64.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": false,
+   "durationSec": 36.0,
+   "prompt": [
+    "64 BPM, A minor. Venezuelan llanera music, slow and dark: an arpa llanera (Venezuelan harp) plays a sparse minor arpeggio, soft cuatro plucks, very soft maracas rattle, low cello and double bass sustained underneath, night on the plains, tense. Recorded live acoustic instruments. No synth, no electronic hum. No vocals.",
+    "64 BPM, A minor. Dark slow joropo, sparse arpa llanera harp notes with a low string drone of cellos and basses, a cuatro plucking quietly, soft maracas, creeping suspense, recorded live. No synth, no vocals."
+   ],
+   "seed": [
+    6402,
+    6401
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sb-tense/sb-tense-01.ogg",
+     "seed": 6402,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sb-tense/sb-tense-02.ogg",
+     "seed": 6401,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.5
+    }
+   ]
+  },
+  {
+   "id": "sb-warm",
+   "kind": "music",
+   "files": [
+    "sb-warm/sb-warm-01.ogg",
+    "sb-warm/sb-warm-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 64.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": false,
+   "durationSec": 36.0,
+   "prompt": [
+    "64 BPM, A minor to C major. Tender Venezuelan llanera lullaby: arpa llanera harp playing a warm gentle melody, soft cuatro strumming, very soft maracas, low strings underneath, a grandmother's kitchen at night, calm and safe, a little sad. Recorded live acoustic instruments. No synth, no vocals.",
+    "64 BPM. Gentle slow Venezuelan harp lullaby, arpa llanera arpeggios and a soft cuatro, warm low cello, hushed maracas, intimate, nocturnal. Recorded live. No synth, no vocals."
+   ],
+   "seed": [
+    6412,
+    6411
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sb-warm/sb-warm-01.ogg",
+     "seed": 6412,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sb-warm/sb-warm-02.ogg",
+     "seed": 6411,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sb-dread",
+   "kind": "music",
+   "files": [
+    "sb-dread/sb-dread-01.ogg",
+    "sb-dread/sb-dread-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 64.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": false,
+   "durationSec": 36.0,
+   "prompt": [
+    "64 BPM, A minor. Venezuelan llanera horror score: low cellos and double basses sustained and slowly rising, a lone arpa llanera harp note now and then, a cuatro plucked sparsely, dry maracas rattle like bones, dread, something terrible is near. Recorded live acoustic orchestra. No synth, no electronic hum. No vocals.",
+    "64 BPM. Slow dark Venezuelan folk horror: tremolo low strings, sparse harp plucks of an arpa llanera, a quiet cuatro, soft maracas, mounting dread, silence between notes. Recorded live. No synth, no vocals."
+   ],
+   "seed": [
+    6422,
+    6421
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sb-dread/sb-dread-01.ogg",
+     "seed": 6422,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sb-dread/sb-dread-02.ogg",
+     "seed": 6421,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
   }
  ]
 }
