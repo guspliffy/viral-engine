@@ -199,16 +199,17 @@ function frame31B(t, x) {
   const m = (p) => [(p[0] - A0.s.handsAt[0]) * sc + 540, (p[1] - A0.s.handsAt[1]) * sc + 1200];
   begin(0.95);
   const S = JH.joroHome(view, t, homeO({ pendant: 0, glow: 0.6, corner: 1, threat: 0.95, quilts: { F: "empty", K: "empty", G: "on" } }));
-  const kG = kGA * sc, kD = kDA * sc, kcm = kD / 25.5, dE = [540 - 3.2 * kD, 1200 + 3.3 * kD];   // B: he kneels beside her hands (spot re-placed on the cut: his hands must reach her wrists in the picture plane)
+  const kG = kGA * sc, kD = kDA * sc, kcm = kD / 25.5, dE = [540 - 2.3 * kD, 1200 + 3.3 * kD];   // spot 0.9 hh right of the spec (3.2): at 3.2 reachTo flips his L elbow side (the shoulder-wrist line crosses 20 deg off vertical) at 71.64, a 175 px pop; at 2.3 the line never crosses (D18)   // B: he kneels beside her hands (spot re-placed on the cut: his hands must reach her wrists in the picture plane)
   // father: kneeling (one knee, held), both hands reachTo her wrists
   const kst = ADm.kneel().at(1.8);
-  function girlB(hands) {
+  function girlB(hands, tt = t) {
     const pel = m(A0.pelS), base = { k: kG, view: "above", heading: A0.w.h, x: pel[0], pelY: pel[1], speed: 3.13, t0: cutT, reverseAt: 0, revDur: 0.35, expr: "fear" };
-    return dragFeetFirst(AG, t, hands ? { ...base, handsTo: hands } : base);
+    return dragFeetFirst(AG, tt, hands ? { ...base, handsTo: hands } : base);
   }
   // pass 1: her hands where her own pull puts them; his grips go to those points (reachTo, both hands); pass 2: her wrists go to his grips (handsTo)
   const s1 = girlB(), gg = gripsOf(girl, s1.pose, s1.at), off = [(gg.L[0] - s1.wrist.L[0] + gg.R[0] - s1.wrist.R[0]) / 2, (gg.L[1] - s1.wrist.L[1] + gg.R[1] - s1.wrist.R[1]) / 2];
-  const dad_k = kD, tgt = (S_) => () => { const w = S_ === "L" ? (gg.L[0] <= gg.R[0] ? gg.L : gg.R) : (gg.L[0] <= gg.R[0] ? gg.R : gg.L); return [(w[0] - dE[0]) / dad_k, (dE[1] - w[1]) / dad_k]; };
+  const sFin = girlB(undefined, x.t1 ?? cutT + 1.2), ggF = gripsOf(girl, sFin.pose, sFin.at), leftIsL = ggF.L[0] <= ggF.R[0];   // D18: which of her wrists his L hand takes comes from the FINISHED pose (a fixed side), not the moving target
+  const dad_k = kD, tgt = (S_) => () => { const w = (S_ === "L") === leftIsL ? gg.L : gg.R; return [(w[0] - dE[0]) / dad_k, (dE[1] - w[1]) / dad_k]; };
   const ro = { t: uB, t0: 0.05, ramp: 0.25, step: false, pose: "hold" };
   let sd = reachTo(ADm, kst, "L", tgt("L"), ro); sd = reachTo(ADm, sd, "R", tgt("R"), ro);
   const atD = { x: dE[0] + sd.x * kD, y: dE[1], k: kD, yaw: sd.Y ?? sd.yaw, on: "floor" }, grips = gripsOf(dad, sd.pose, atD);
@@ -236,18 +237,19 @@ function draw31(t, x) { return t < (x.cut[0] ?? 70.55) ? frame31A(t, x) : frame3
 
 
 // ------------------------------------------------------------------ shots 32 + 33 (relit; the pair at FK, grandma at GK)
-const lampAt = (u) => {   // pendant 0 -> 1 over 3 f at u 0.13, one 2-f flicker to 0.6 at u 0.30
-  let p = clamp((u - 0.13) / 0.1);
-  if (u >= 0.30 && u < 0.30 + 2 / 30) p = 0.6;
+const LATE = 0.25;   // Sol 26: the dark holds 0.25 s more while her hand closes on the cord and pulls it down (cord 0.10 -> 0.35), THEN the light (u 0.38 + 3 f, flicker 0.55); the cut stays
+const lampAt = (u) => {   // pendant 0 -> 1 over 3 f at u 0.13 + LATE, one 2-f flicker to 0.6 at u 0.30 + LATE
+  let p = clamp((u - 0.13 - LATE) / 0.1);
+  if (u >= 0.30 + LATE && u < 0.30 + LATE + 2 / 30) p = 0.6;
   return p;
 };
-const cordAt = (u) => { const pull = ease((u - 0.10) / (4 / 30)); return u < 0.30 ? pull : lerp(1, 0.67, ease((u - 0.30) / 0.3)); };
+const cordAt = (u) => { const pull = ease((u - 0.10) / (0.1 + LATE)); return u < 0.30 + LATE ? pull : lerp(1, 0.67, ease((u - 0.30 - LATE) / 0.3)); };
 const rel = (view, t, o) => JH.joroHome(view, t, homeO({ glow: 0, corner: 0.6, cordLen: 25, quilts: { F: "empty", K: "empty", G: "empty" }, ...o }));
 const KNEEL_T = 2.6;   // the elder's kneel held (both knees)
 
 function grandmaAt(S, view, t, x, o = {}) {
   const AN = o.right ? AN1 : AN0;   // grandma kneels at GK, LEFT hand on the bead (reachTo, no step); o.chest: R hand at her chest
-  const g = pj(view, GK), k = g.k, base = AN.kneel().at(KNEEL_T), bead = () => { const b = S.at.pullEnd; return [(b.x - g.x) / k, (g.y - b.y) / k]; };
+  const g0 = pj(view, GK), k = g0.k, base = AN.kneel().at(KNEEL_T), g = o.side ? { ...g0, x: g0.x + (g0.x <= S.at.pullEnd.x ? -1 : 1) * o.side * k / 25.5 } : g0, bead = () => { const b = S.at.pullEnd; return [(b.x - g.x) / k, (g.y - b.y) / k]; };   // o.side (cm): her spot that far to the side away from the bead (D19)
   let st = reachTo(AN, base, "L", bead, { t, t0: -10, ramp: 0.4, step: false, pose: "hold" });
   if (o.chest) {
     const at0 = { x: g.x + st.x * k, y: g.y, k, yaw: st.Y, on: "floor" }, L = quiet(() => TH.limbsOf(gran, st.pose, at0)), sh = [(L.armL.shoulder[0] + L.armR.shoulder[0]) / 2, (L.armL.shoulder[1] + L.armR.shoulder[1]) / 2];
@@ -297,7 +299,7 @@ function draw33(t, x) {
   const tkS = x.word("L17", "takes"), tug = Math.sin(Math.PI * clamp((t - tkS) / 0.2));   // a 2 cm tug on "takes"
   const R = room(view, t, x, u, { pend: 1, cord: 0.67 + 0.33 * tug }), S = R.S;
   let svg = R.svg;   // the pair at FK is out of V33's read (heads off the right edge): not drawn here
-  const G = grandmaAt(S, view, t, x, { chest: true, right: true });
+  const G = grandmaAt(S, view, t, x, { chest: true, right: true, side: 25 });
   const hs = x.word("L17", "Or"), he = x.wordEnd("L17", "takes") ?? hs + 0.87, shake = t >= hs && t <= he ? 4 * Math.sin(2 * Math.PI * 2 * (t - hs) / (he - hs)) : 0;
   G.st.pose.head = { ...(G.st.pose.head ?? {}), yaw: (G.st.pose.head?.yaw ?? 0) + shake };
   G.st.pose.expr = tk > 0.03 ? { state: "tearful", talk: tk } : { state: "tearful" };
