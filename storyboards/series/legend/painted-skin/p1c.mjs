@@ -63,9 +63,9 @@ const mouthExpr = (x, id, t, base) => { const m = x.talk(id, t); return m > 0.03
 // ------------------------------------------------------------------------------------------------ shot 7
 const T7 = 4.35;
 // FIX PASS p1c shot 7 (Sol 7, director answer 2): knee-up framing, no feet in frame; Wang at head (300, 1010) k 200 (boots start ~ y 1940); the arms pump at his sides (armsOut: the pump as hand height at his sides, never across the chest).
-const K7 = 210, WH7x = 370, GX7 = -110;
+const K7 = 210, WH7x = 410, GX7 = -110;
 let AT7 = null;
-const armsOut = (p) => { const h = {}; for (const n of ["L", "R"]) { const q = p.hands?.[n]; if (!q) { h[n] = q; continue; } const sg = n === "L" ? 1 : -1, r = p.root, u = clamp((q.at[2] - r[2] - 1.1) / 1.0, -0.6, 1.4); h[n] = { ...q, at: [sg * (0.95 + 0.08 * u), r[1] + 0.2 + 1.0 * u, r[2] + 0.1], elbow: [sg * 1.3, r[1] + 0.7, r[2] - 0.2] }; } return p.hands ? { ...p, hands: h } : p; };   // the stock run swings the hands 2-3.8 hh FORWARD (z): at yaw 0 the flat arm folds across the chest; here the swing (z) becomes the hand's height (3.3 +- 0.55 hh) at his sides, elbow pole outward
+const armsOut = (p) => { const h = {}; for (const n of ["L", "R"]) { const q = p.hands?.[n]; if (!q) { h[n] = q; continue; } const sg = n === "L" ? 1 : -1, r = p.root, u = clamp((q.at[2] - r[2] - 1.1) / 1.0, -0.6, 1.4); h[n] = { ...q, at: [sg * (0.95 + 0.08 * u), r[1] + 0.35 + 0.55 * u, r[2] + 0.1], elbow: [sg * 1.1, r[1] + 0.7, r[2] - 0.2] }; } return p.hands ? { ...p, hands: h } : p; };   // the stock run swings the hands 2-3.8 hh FORWARD (z): at yaw 0 the flat arm folds across the chest; here the swing (z) becomes the hand's height (3.3 +- 0.55 hh) at his sides, elbow pole outward
 const WX7 = -45;   // DEPARTURE: spec has Wang on the lane axis (x 0, head 540,795): at k 120 his body (+-190 px) hides the girl, who walks +-54 px about the axis 1.6 km behind him. Wang runs 45 cm west of the axis (head x ~ 330); the girl stays on the axis.
 const RUN_TC0 = 0.8;   // DEPARTURE: the clip starts from the rest stand (0.4 s gait ease-in): at tc 0 Wang would STAND on the cut from shot 6 (BEFORE NEXT BEAT says still running). Start 0.8 s in; the out leg (5.2 s) still covers 0.8 + 4.35. vg is unchanged (steady gait).
 let VGv = null;
@@ -82,8 +82,8 @@ function draw7(t, x) {
   const lk = ease((t - 14.20) / 0.25) * (1 - ease((t - 14.80) / 0.30));
   const pose = armsOut({ ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 50 * lk }, expr: { state: "fear" } });
   const k = K7;
-  AT7 ??= atForHead(wang, armsOut(play(RUN_TC0, clip).pose), 0, K7, [WH7x, 1050]);
-  const at = { ...AT7, on: "floor7w" };
+  AT7 ??= atForHead(wang, armsOut(play(RUN_TC0, clip).pose), 0, K7, [WH7x, 1140]);
+  const at = { ...AT7, y: AT7.y + 0.7 * (s.pose.root[1] - 3.17) * K7, on: "floor7w" };   // the track camera takes 70 % of the run bob out (ARM_POP / LEG_POP at k 210 were the bob: 0.4 hh = 84 px in 0.1 s)
   logSurface({ id: "floor7w", a: [0, AT7.y], b: [1080, AT7.y] });
   // the nearest lantern south of him (above-behind: he runs north)
   const ly = [1000, 1450, 1900, 2350, 2800, 3250, 3700].find((y) => y > wy + 250 && cam.depth([0, y, 330]) > 60) ?? 3700, lq = cam.project([0, ly, 330]);
@@ -111,7 +111,8 @@ function draw7(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 8
 // DEPARTURE: walkTo ignores dur 0.75 (its lead-in turn 0.75 s + the walk + a 0.98 s settle = 3.48 s whatever o.dur says; walkTo clips never run shorter than ~2.2 s). To have Wang at his place by 17.00 (his grip starts then):
 // the clip starts at 0.75 (the turn-in skipped: yaw 90 from frame 0) and runs at 2.5x until its end (u = 1.09 s), then the stand clip at 1x. His 4 steps are the spec's quick stumble.
-const WALK_C0 = 1.0, WALK_S = 1.6, W8X = 360;
+const WALK_S = 1.4, W8X = 360, W8START = -1.6;   // FIX PASS (ARM_POP / LEG_POP 16.32-16.57): the walk covers 1.6 hh (was 3.0) at 1.4x (was 1.6x): ~2.2 hh/s instead of 3.8
+const WALK_C0 = 1.0;   // the clip's out leg (root z 0 -> D) runs clip-time 1.05-2.2: the turn-in before it is skipped
 const wTime = (u, dur) => { const uEnd = (dur - WALK_C0) / WALK_S; return u < uEnd ? WALK_C0 + WALK_S * u : dur + (u - uEnd); };
 function draw8(t, x) {
   const th = mood(8), u = t - x.t0, dur = x.t1 - x.t0;
@@ -139,7 +140,7 @@ function draw8(t, x) {
   const tArm = quiet(() => drawLayered(tao, tpose, tat)).arms.filter((a) => String(a.owner).endsWith(".L")).at(-1);   // the Taoist's near forearm (probe: elbow + wrist in px)
   // ---- Wang: stumbles in (walkTo 4 steps, 0.75 s, from the left), then stands; from 17.00 his near hand grips the Taoist's near forearm
   const wq = { ...cam.project([-215, 470, 0]), x: W8X }, wk = HH * wq.s;   // FIX PASS: Wang stands LEFT (feet x W8X), the Taoist stays at his stall right (x ~ 597): both readable, a gap between them, his reach spans it   // spec LEFT-OVERS fallback (the walk pops at k 112): feet [-215, 470] (k 99)
-  const wc = (Aw._w8 ??= walkTo(Aw, { ...Aw.rest(0), x: -3.0 }, 0, { dur: 0.75 })), wl = play(wTime(t - x.t0, wc.dur), wc, Aw.stand(60));
+  const wc = (Aw._w8 ??= walkTo(Aw, { ...Aw.rest(0), x: W8START }, 0, { dur: 0.75 })), wl = play(wTime(t - x.t0, wc.dur), wc, Aw.stand(60));
   const wb = { pose: wl.pose, Y: wl.yaw, x: wl.x }, worig = { x: wq.x, y: wq.y };
   const mid = () => { const a = tArm; return laneOf(worig, wk, [(a.elbow[0] + a.wrist[0]) / 2, (a.elbow[1] + a.wrist[1]) / 2]); };
   const w1 = reachTo(Aw, wb, "R", mid, { t, t0: 17.00, ramp: 0.3, pose: "hold", step: false });
@@ -226,8 +227,10 @@ function draw10(t, x) {
   else { const e = ease((t - 25.00) / 0.6), d = 0.45 * wk * e, dy = 0.28 * wk * e; ends = { up: [frozen.up[0] - d, frozen.up[1] + dy], dn: [frozen.dn[0] - d, frozen.dn[1] + dy], rot: frozen.rot }; }   // FIX PASS: both hands draw the whisk toward his chest (left 0.45 wk, down 0.28 wk) and it ENDS there in his RIGHT hand: p1d's shot 11 starts from this
   const wo = { x: AW10.x, y: AW10.y };
   const lane = (p) => laneOf(AW10, wk, p);
-  let w1 = reachTo(Aw, wb, "R", () => lane(ends.up), { t, t0: T_GRAB, ramp: 0.55, pose: "hold", step: false });
-  w1 = reachTo(Aw, w1, "L", () => lane(ends.dn), { t, t0: T_GRAB, ramp: 0.55, pose: "hold", step: false });
+  // FIX PASS (ARM_POP: the reach arm flips its elbow when the hand goes from hanging to a point near the shoulder): both hands are already RAISED (ready, low-left of the handle) when the shot starts (reach from 22.65, weight 1 at 22.95: the flip happens before the cut), then glide to the handle ends over 23.55-24.10
+  const gl = ease((t - T_GRAB) / 0.55), pre = (e, dy) => [lerp(e[0] - 0.45 * wk, e[0], gl), lerp(e[1] + dy * wk, e[1], gl)];
+  let w1 = reachTo(Aw, wb, "R", () => lane(pre(ends.up, 0.55)), { t, t0: x.t0 - 0.35, ramp: 0.3, pose: "hold", step: false });
+  w1 = reachTo(Aw, w1, "L", () => lane(pre(ends.dn, 0.7)), { t, t0: x.t0 - 0.35, ramp: 0.3, pose: "hold", step: false });
   const wpose = { ...w1.pose, expr: { state: "calm", look: 0 } };
   const wat = { ...AW10, x: AW10.x + w1.x * wk, yaw: w1.Y };
   if (t >= T_HAND) { const w = holdProp(wang, wpose, wat, "R", spec(t, -7)); whiskSvg = w.svg; }
