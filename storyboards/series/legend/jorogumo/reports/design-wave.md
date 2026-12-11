@@ -47,3 +47,7 @@
 ## X2 spider fix (2, 7, 13 DONE)
 - shadow: crafted profile body, legs .30/.20/.12, 652 px at k 38 x 2.2; leg span +-320 px exceeds the 560 px cliff: pass `within`. Ceiling k 100 face y 740, tips x 49-1031, legs 0.77 x DESIGN length (default `leg` .77). Leg tip k 120 arch 335 px, rings + wake inside T.svg.
 - SLICE NOTES: HEADY 1.2 -> 0.8 (faceAt offset 0.8 k: specs using o.x/o.y shift the face 0.4 hh); keep the lamp cord >= 1.65 hh from her x at k 100 (else shift 165 px + cropped tips); joroProfileBody returns a path (d) (drawn:true = old); joroLegTip: keep calling until waterDone (~57 f).
+## X6 home fix (8 DONE)
+- planks, own lamp shade 220x110 at H-UP, `lived` option (per-view dressing list: --table), H-UP `dress` default on. Anchors unchanged. OPEN: H-FATHER only partial dressing (frame ~120 cm wide).
+- SLICE NOTES: act 3 builders pass { lamp: 1, boards: 1, lived: 1 } to joroHome in EVERY view (else lamp/ceiling differ between shots).
+- LEARNED: screen right is +x facing -y, -y facing -x; KH draws its pendant only at depth >= 25; shade() minLv floor keeps dark states readable.
