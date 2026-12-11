@@ -50,6 +50,8 @@ const placed = (person, state, hx, hy, k, yaw) => {
   const at0 = { x: hx, y: hy + person.fig.P.head * k, k, yaw, on: "floor" }, h = probeHead(person, state.pose, at0);
   return { x: hx + (hx - h[0]), y: at0.y + (hy - h[1]), k, yaw, on: "floor", head0: [hx, hy] };
 };
+// the stick, upright in his R hand (p3a 34 spec: turn false, rot0 0); only the real draw calls it (heldProp logs)
+const stickR = (pose, at) => holdProp(mad, pose, at, "R", { ...PP.holdSpec("stick", at.k / HH, {}), turn: false, rot0: 30 }).svg;
 const toHH = (at, X, Y, z = 0) => [(X - at.x) / at.k, (at.y - Y) / at.k, z];
 
 // ================================================================================================ shot 36
@@ -75,8 +77,8 @@ function draw36(t, x) {
   const P2 = [P1[0], P1[1] - 0.2, 0.25];                                           // lowered 0.2 hh
   const P3 = [P1[0], P1[1] + PALM_DY - 1.1, 0.8];                                            // chest height, 0.8 hh toward the lens
   const target = (tt) => { const a = seg(tt, 79.60, 79.95), b = seg(tt, 79.95, 80.45); return [lerp(lerp(P1[0], P2[0], a), P3[0], b), lerp(lerp(P1[1], P2[1], a), P3[1], b), lerp(lerp(P1[2], P2[2], a), P3[2], b)]; };
-  const stH = reachTo(Am, base, "R", target, { t, t0: 79.05, ramp: 0.25, pose: "open", step: false, touch: { id: "madman" } });
-  const man = drawLayered(mad, stH.pose, at);
+  const stH = reachTo(Am, base, "L", target, { t, t0: 79.05, ramp: 0.25, pose: "open", step: false, touch: { id: "madman" } });
+  const man = drawLayered(mad, stH.pose, at) + stickR(stH.pose, at);   // the stick stays in his R hand (35 -> 36 -> 37 -> 38), the L hand spits
   const lit = bodyLight(mad, stH.pose, at, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
   x.face(at.head0[0], at.head0[1], 0.5 * k);
@@ -106,7 +108,7 @@ function draw37(t, x) {
   const HX = 130, HY = 0.55, tgt = toHH(mat, a.x + HX, a.y + HY * k, 0.2);   // just below her chin, right of the jaw: nothing crosses her head
   const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "L", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
   let man = "", manLit = "";
-  man = drawLayered(mad, mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
+  man = drawLayered(mad, mst.pose, mat) + stickR(mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   const wom = drawLayered(chen, pose, at);
   const lit = bodyLight(chen, pose, at, { from: [150, 0], col: PK.E.moon, a: 0.3 });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
@@ -140,12 +142,20 @@ function tcTable() {
 }
 const walkAt = (t) => { const T = tcTable(), f = clamp((t - 83.30) * 120, 0, T.length - 1.001), i = Math.floor(f), w = f - i; return { tc: lerp(T[i][1], T[i + 1][1], w), y: lerp(T[i][2], T[i + 1][2], w) }; };
 
-// Chen's lateral walk: walkTo(.., { dur: 1.05 }) cannot fit 1.05 s (its lead-in bridge + settle make a 3.4 s clip), so the kit walk (A.walk out leg, yaw -90) is played at a cadence a that
-// brings the root z advance to exactly x0 hh by 85.45 (planted feet by construction, no foot slide); a is reported by chenRate()
-const CWALK = Ac.walk(8), CROOT = (tc) => (play(tc, CWALK).pose.root?.[2] ?? 0);
-const chenRate = (x0) => { let lo = 0.5, hi = 6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (CROOT(0.7 + m * 1.05) - CROOT(0.7) < x0) lo = m; else hi = m; } return (lo + hi) / 2; };
-const chenTc = (t, x0) => (t < 84.40 ? 0.7 : 0.7 + chenRate(x0) * (t - 84.40));
-export { chenRate };
+// Chen FOLLOWS him (F-fix S32, 11 Dec): the same depth walk (yaw 180) on the lane x +50 cm, from [50, 205] at the cut to the top step [50, 22] by 85.05 (the cadence is warped by one factor so the root z advance
+// matches, planted feet by construction), she halts there at the doorway (feet where the last step left them) while the dark has closed over him at 85.10: she is at the door when it is empty. The silk of S39 is in her R hand (carry).
+const CWD = Ac.walk(10), CROOTZ = (tc) => (play(0.7 + tc, CWD).pose.root?.[2] ?? 0), CC = carry(Ac, [CWD], "R", PP.holdSpec("silk", 1, { drape: 0.3 }));
+const CX = 50, CY0 = 205, CY1 = 22, CT0 = 83.30, CT1 = 85.05, CTC0 = 0.6, CSLOW = 84.75;
+let CTT = null;     // [t, tc] every 1/120 s: constant cadence a, easing to a stop 84.75 -> 85.05
+function chenTable() {
+  if (CTT) return CTT;
+  const build = (a) => { const tab = []; let tc = CTC0; for (let tm = CT0; tm <= 85.45 + 1e-9; tm += 1 / 120) { tab.push([tm, tc]); tc += a * (1 - seg(tm, CSLOW, CT1)) / 120; } return tab; };
+  const yEnd = (tab) => CY0 - (CROOTZ(tab.at(-1)[1]) - CROOTZ(CTC0)) * HH;
+  let lo = 0.05, hi = 6; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (yEnd(build(m)) > CY1) lo = m; else hi = m; }
+  CTT = build((lo + hi) / 2).map(([tm, tc]) => [tm, tc, CY0 - (CROOTZ(tc) - CROOTZ(CTC0)) * HH]);
+  return CTT;
+}
+const chenAt = (t) => { const T = chenTable(), f = clamp((t - CT0) * 120, 0, T.length - 1.001), i = Math.floor(f), w = f - i; return { tc: lerp(T[i][1], T[i + 1][1], w), y: lerp(T[i][2], T[i + 1][2], w) }; };
 
 function draw38(t, x) {
   const th = mood(38), u = t - x.t0, dur = x.t1 - x.t0;
@@ -156,17 +166,16 @@ function draw38(t, x) {
   logSurface({ id: "floorM", a: [0, q.y], b: [1080, q.y] });
   let man = "";
   if (cam.depth([0, w.y, 0]) > 60) {
-    const hs = WCARRY.hold(mad, { ...ms, pose: mpose, yaw: 180, Y: 180, x: 0 }, mat);
+    const hs = WCARRY.hold(mad, { ...ms, pose: mpose, yaw: 180, Y: 180, x: 0 }, mat, { ...PP.holdSpec("stick", mk / HH, {}), turn: false, rot0: 0 });
     man = drawLayered(mad, mpose, mat) + (hs && hs.svg ? hs.svg : "") + bodyLight(mad, mpose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   }
-  // Chen: lateral walk [160, 130] -> [60, 130] 84.40-85.45 (dur 1.05), head toward the door from 85.10
-  const q0 = cam.project([60, 130, 0]), q1 = cam.project([160, 130, 0]), ck = HH * q0.s, x0 = (q1.x - q0.x) / ck;
-  const cs = play(chenTc(t, x0), CWALK);   // x stays at the start; the root z of the walk pose carries her along the lane
-  const cat = { x: q0.x + x0 * ck, y: q0.y, k: ck, yaw: cs.yaw ?? cs.Y, on: "floorC" };
+  // Chen: depth walk behind him, halting at the top step; her head turns to look into the dark from 85.10
+  const cw = chenAt(t), chf = STEP * clamp((75 - cw.y) / 75), cq = cam.project([CX, cw.y, chf]), ck = HH * cq.s;
+  const cs = CC.play(0.7 + cw.tc), cat = { x: cq.x, y: cq.y, k: ck, yaw: 180, on: "floorC" };
   const cpose = { ...cs.pose, head: { ...(cs.pose.head ?? {}), yaw: -40 * seg(t, 85.10, 85.40) }, expr: "fear" };
-  logSurface({ id: "floorC", a: [0, q0.y], b: [1080, q0.y] });
-  const chn = drawLayered(chen, cpose, cat) + bodyLight(chen, cpose, cat, { from: [900, 100], col: PK.E.moon, a: 0.25, mode: "multiply" });
-  x.face(cat.x - (cs.pose.root?.[2] ?? 0) * ck, cat.y - chen.fig.P.head * ck, 0.5 * ck);
+  logSurface({ id: "floorC", a: [0, cq.y], b: [1080, cq.y] });
+  const chn = drawLayered(chen, cpose, cat) + CC.hold(chen, { ...cs, pose: cpose, yaw: 180, Y: 180, x: 0 }, cat, { ...PP.holdSpec("silk", ck / HH, { drape: 0.3 }), turn: false, rot0: 0 }).svg + bodyLight(chen, cpose, cat, { from: [900, 100], col: PK.E.moon, a: 0.25, mode: "multiply" });
+  x.face(cat.x, cat.y - chen.fig.P.head * ck, 0.5 * ck);
   const P = PL.laneParts(v, t, { dawn: PK.shotDawn(38), threat: th, frontZ: 400 });
   const set = P.back + man + coverDark(cam, w.y) + chn + P.mid + P.front + P.light(faceBoxes());
   return finish(set, t);
