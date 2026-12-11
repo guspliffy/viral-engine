@@ -44,10 +44,13 @@ SHOTS.push({ id: "reachTo", dur: RT.dur, f: (t) => {
   return fig(girl, sg.pose, GX + sg.x * KG, KG, sg.Y) + fig(mum, sm.pose, MX + sm.x * KM, KM, sm.Y); } });
 // close-ups at k 330: n heads across, each { p, A, expr, yaw, x }
 const KC = 330;
+// the stand pose is a 3/4 stance: its head sits off the pelvis by up to 0.33 hh; a dry draw (its log entries cut off) finds the head so the close-ups can centre it
+const headX = (p, pose, at) => { const had = Array.isArray(globalThis.__HEADLOG), keep = had ? globalThis.__HEADLOG.length : 0; if (!had) globalThis.__HEADLOG = []; drawLayered(p, pose, at); const h = globalThis.__HEADLOG[globalThis.__HEADLOG.length - 1]?.head?.[0] ?? at.x; if (had) globalThis.__HEADLOG.length = keep; else delete globalThis.__HEADLOG; return h; };
 const close = (id, list) => SHOTS.push({ id, dur: 2.4, f: (u) => { let svg = "";
   list.forEach(([p, A, ex, yaw], i) => { const s = play(u, A.stand(2.4)), x = (1080 / list.length) * (i + 0.5), headH = p.kind === "child" ? 4.5 : 5.9, y = 600 + headH * KC;
     const expr = typeof ex === "function" ? ex(u) : ex;
-    svg += drawLayered(p, { ...s.pose, expr }, { x, y, k: KC, yaw }); });
+    const pose = { ...s.pose, expr }, hx = headX(p, pose, { x, y, k: KC, yaw });
+    svg += drawLayered(p, pose, { x: x + (x - hx), y, k: KC, yaw }); });
   return svg; } });
 close("close.girl-a", [[girl, gA, "smile", 0], [girl, gA, "wide", 0], [girl, gA, "shout", 0]]);
 close("close.girl-b", [[girl, gA, (u) => ({ state: "tremble", t: u, tear: Math.max(0, u - 0.6) }), 0], [girl, gA, "tearful", 0], [girl, gA, "smile", 35]]);

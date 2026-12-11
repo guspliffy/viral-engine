@@ -34,11 +34,11 @@ const colours = { skin: "#eac0a0", skinS: "#d7ab8a", hair: "#2b2030", hairS: "#1
 const palettes = { teal: { main: "#2f8f8a", mainS: "#216b6c" }, plum: { main: "#6b2f5a", mainS: "#4d2044" }, rust: { main: "#b5532e", mainS: "#8a3a20" },
   // madder = Mother Leeds (Jersey Devil K2, 11 Dec 2026): cream shift (blouse), madder-brown shawl (layer shawlCross), dusk-violet skirt, cap linen, near-black hair; no sash tails
   madder: { main: "#3d3760", mainS: "#2b2647", blouse: "#efe6d0", blouseS: "#d3c7a8", shawl: "#7a4a3a", shawlS: "#5a3428", sash: "#2b2647", sashS: "#1e1a35", noTails: "1",
-    cap: "#f4efe2", capS: "#d2cab6", hair: "#2a2230", hairS: "#1c1724", sheen: "#4a3f55", noTear: "1" } };
+    cap: "#f4efe2", capS: "#d2cab6", hair: "#2a2230", hairS: "#1c1724", sheen: "#4a3f55", brow: "#4a3a44", noTear: "1" } };
 const faceCol = { lips: { mouth: "#a8344c" }, worn: { mouth: "#b5806a" } };   // worn: no lip colour (a darker skin tone)
 
 function faceSpec(id) {
-  return { eye: [0.22, 0.13], blush: false, calmLids: false, browW: 0.04, mouthW: id.face === "lips" ? 0.032 : 0.022, earFrom: 0.3, iris: "#3a2418", ...(id.face === "worn" ? { open: 0.8, browIn: 0.03 } : {}) };   // worn: lids 30 % down (not in fear)
+  return { eye: [0.22, 0.13], blush: false, calmLids: false, browW: id.face === "worn" ? 0.03 : 0.04, mouthW: id.face === "lips" ? 0.032 : 0.022, earFrom: 0.3, iris: "#3a2418", ...(id.face === "worn" ? { open: 0.8, browIn: 0.05 } : {}) };   // worn: lids ~20 % down, inner brow ends up (not in fear)
 }
 
 // a hairline for capLocal (the function form of `fringe`: a side-parted line, the default arch has no part offset).
