@@ -78,8 +78,8 @@ function drawDoor(n, t, x, F0, F1, o) {
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, faces: faceBoxes(), ...o(t) });
   return S;
 }
-// F-fix (Sol 24, ARM_POP 39.32): both claws start to close on the whisk shadow in shot 16 (from 38.90, 0.4 s ramp, so at the cut 39.30 they already rest on it), the rip stays at 39.55
-const CLAW_T0 = 38.90, CLAW_RAMP = 0.40;
+// F-fix (Sol 24, ARM_POP 39.32): both claws start to close on the whisk shadow in shot 16 (from 38.50, 0.8 s ramp, so at the cut 39.30 they already rest on it), the rip stays at 39.55
+const CLAW_T0 = 38.50, CLAW_RAMP = 0.80;
 function clawHands(t, rip) {
   return (c) => {
     const tgtUp = () => [(c.grip[0] - c.x0) / c.k + RAPART.up[0] * rip, (c.footY - c.grip[1]) / c.k + RAPART.up[1] * rip];
