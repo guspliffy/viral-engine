@@ -50,7 +50,7 @@ function brushAtRest(cam, t) {
 
 // ------------------------------------------------------------------------------------------------ shot 28
 const T_LAND = 60.17, T_SLIDE = 60.30, T_FOURS = 60.83;   // blow lands; slideOff t 0 (= landing + 4 f); the pile has settled (16 f)
-const CRONE_FEET = [-335, 120, 0], TAO_FEET = [-280, 40, 0];
+const CRONE_FEET = [-335, 120, 0], TAO_FEET = process.env.PSKIN_ALT ? [-225, 40, 0] : [-280, 40, 0];   // PSKIN_ALT=1 (sheet only): the spec point hides the demon behind the Taoist from 60.63, see the report
 const SHAKE = [[6, -3], [-6, 4], [3, -2]];                // 3 frames from the landing, +-6 px
 function shake28(t) { const f = Math.floor((t - T_LAND) / F30 + 1e-6); return f >= 0 && f < 3 ? SHAKE[f] : [0, 0]; }
 function draw28(t, x) {
@@ -60,7 +60,9 @@ function draw28(t, x) {
   // ---- the old woman: hobbles (elder run clip, 1.5x cadence, tc 0.75 at 59.45) and stops at the blow with both feet down (tc 1.83)
   const qC = cam.project(CRONE_FEET), kC = HH * qC.s, sC = play(0.75 + (Math.min(t, T_LAND) - 59.45) * 1.5, Ac.run(2));
   const cpose = { ...sC.pose, expr: "fear" };
-  const cAt = { x: qC.x + sC.x * kC, y: qC.y, k: kC, yaw: sC.yaw, on: "floor" };
+  // spec: her HEAD stops at the calc point (731, 863 at cx 400 = the projection of [-335, 120]): anchor the stop pose's head there
+  const sStop = play(0.75 + (T_LAND - 59.45) * 1.5, Ac.run(2)), Ts = torso(sStop.pose, crone.fig.P), Ys = sStop.yaw * D2R, headOff = (Ts.head[0] * Math.cos(Ys) + Ts.head[2] * Math.sin(Ys)) * kC;
+  const cAt = { x: qC.x - headOff + sC.x * kC, y: qC.y, k: kC, yaw: sC.yaw, on: "floor" };
   logSurface({ id: "floor", a: [0, qC.y], b: [1080, qC.y] });
   const pileX = cAt.x + 1.3 * kC;                                                    // pileDx = -1.3 x facing (facing -1: screen right = behind her)
   const slide = () => PS.slideOff(her, crone, t - T_SLIDE, cAt, { pose: cpose, girl, face: "grind", pileDx: -1.3 * dir });
@@ -147,7 +149,7 @@ function draw30(t, x) {
   let st1 = reachTo(A3, base, "L", () => [(g.x - at0.x) / k, (at0.y - g.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at = { x: at0.x + st1.x * k, y: at0.y, k, yaw: st1.Y, on: "floor" };
   // the gourd from the near hand (a probe of the cork point: the far hand needs it; the real draw is the one holdProp logs below)
-  const spec = PP.holdSpec("gourd", kcm, { cork, jump, t });
+  const spec = { ...PP.holdSpec("gourd", kcm, { cork, jump, t }), turn: false, rot0: 0 };   // the gourd hangs upright from the near hand whatever the forearm angle (neck + cork up)
   const probe = holdProp(tao2, st1.pose, at, "L", spec), cp = gourdPoint(probe, kcm, 14 * cork, -18.7 - 24 * cork, jump);
   st1 = reachTo(A3, st1, "R", () => [(cp[0] - at0.x) / k, (at0.y - cp[1]) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at2 = { x: at0.x + st1.x * k, y: at0.y, k, yaw: st1.Y, on: "floor" };
@@ -172,9 +174,10 @@ function draw31(t, x) {
   const qT = cam.project([-330, 20, 0]), kT = HH * qT.s * 1.06;
   // Taoist kneeling behind the roll (held kneel tc 2.1 + u); both hands to the two roll ends (centre +- 1.0 hh of the skin's k along the axis)
   const s = play(2.1 + u, A3.kneel(60)), base = { pose: s.pose, Y: s.yaw, x: 0 }, at0 = { x: qT.x, y: qT.y, k: kT };
-  const end = (sd) => [(qR.x + sd * 1.0 * kR - at0.x) / kT, (at0.y - qR.y) / kT];
-  let st1 = reachTo(A3, base, "L", () => end(-1), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
-  st1 = reachTo(A3, st1, "R", () => end(1), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  // DEPARTURE (report): the spec's ends (centre -+ 1.0 hh) are 3.1 hh from the shoulder: the kneeling arm falls 200 px short on the far end. Reachable: the near end (+1.0 hh) and a point 0.45 hh right of the centre, both on the roll's top edge.
+  const onRoll = (hx) => [(qR.x + hx * kR - at0.x) / kT, (at0.y - (qR.y - 0.2 * kR)) / kT];
+  let st1 = reachTo(A3, base, "L", () => onRoll(0.45), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  st1 = reachTo(A3, st1, "R", () => onRoll(1.0), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at = { x: qT.x + st1.x * kT, y: qT.y, k: kT, yaw: st1.Y, on: "floor" };
   const person = (cam.depth([-330, 20, 0]) > 60 ? drawLayered(tao2, st1.pose, at) + bodyLight(tao2, st1.pose, at, { from: lp, col: PK.E.lamp, a: 0.3 }) : "");
   const roll = skinCloth(crone, "roll", ease((t - 65.30) / 1.0), { at: { x: qR.x, y: qR.y, k: kR }, rot: 0, lining: girl });
