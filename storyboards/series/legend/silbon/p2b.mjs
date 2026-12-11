@@ -87,8 +87,8 @@ function placeHead(person, pose, k, yaw, target) {   // x, y so that the head ce
   return quiet(() => { globalThis.__HEADLOG = []; drawLayered(person, pose, { x: 0, y: 0, k, yaw, on: "floor" }); const f = faceBoxes().at(-1); return { dx: target.x - (f?.x ?? 0), dy: target.y - (f?.y ?? 0) }; });
 }
 // R1 (FIX-PASS): both sitters and the empty girl hammock come from HM.roomHammock at the working x of the view (H-HAMS gran -117.5 / girl 132.5; H-WIDE gran -152.5)
-// H-HAMS gran -92.5, not the working -117.5: at -117.5 her hands sit on the frame edge in S18 (HAND_EDGE)
-const SIT_XS = { "H-HAMS": { gran: -92.5, girl: 132.5 }, "H-WIDE": { gran: -152.5, girl: 192.5 }, "H-GRAN": { gran: -107.5, girl: 132.5 } };
+// H-HAMS (S16B, F 900-940): gran -92.5, girl 104 (the working 132.5 put her face 55-85 % over the right edge; 104 keeps it in to the F +40 creep). S18 (F 1250-1290) passes its own xs: gran -50 (face fully in), girl hammock empty
+const SIT_XS = { "H-HAMS": { gran: -92.5, girl: 104 }, "H-WIDE": { gran: -152.5, girl: 192.5 }, "H-GRAN": { gran: -107.5, girl: 132.5 } };
 function sitters(C, t, o = {}) {
   const GRAN_SEAT = [-80, -390, 0], xs = o.xs ?? SIT_XS[C.view.name] ?? SIT_XS["H-HAMS"];
   const out = { gran: "", girl: "" };
@@ -192,7 +192,7 @@ function draw18(t, x) {
   }
   const sBone = s.bone?.lifted && !s.bone.touched ? s.bone.svg : "";
   // grandma behind in her hammock (held), the girl kneeling beside her hammock head
-  const sit = sitters(C, t, { girlEmpty: true, granExpr: { state: "calm", look: 0.2 } });
+  const sit = sitters(C, t, { girlEmpty: true, xs: { gran: -50, girl: 132.5 }, granExpr: { state: "calm", look: 0.2 } });
   const talk = x.talk("L14", t), c3 = clackOf(x, 6), toGran = ease((t - (c3 + 0.12)) / 0.2);
   const lk = lerp(0.8, -0.9, toGran);
   const tremble = 1.6 * Math.sin(t * 41);
