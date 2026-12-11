@@ -42,11 +42,14 @@ function begin(n) { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) globa
 const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); if (!Array.isArray(KEEP)) globalThis.__HEADLOG = KEEP; };
 // run fn with every check log off (a calibration draw must not show up in the checks)
 function quiet(fn) { const keep = LOGS.map((l) => globalThis[l]); LOGS.forEach((l) => { globalThis[l] = []; }); try { return fn(); } finally { LOGS.forEach((l, i) => { globalThis[l] = keep[i]; }); } }
-// no light shape over a face (hard rule 6): the layer is masked out of every face box (padded), computed after the people are drawn
+// no light shape over a face (hard rule 6): the screen-blend light is masked out of every face box (padded), computed after the people are drawn.
+// A masked group is isolated (its mix-blend children would blend with nothing and paint opaque), so the group itself carries the screen blend and the
+// flat exposure rect (multiply) stays outside it.
 function cutFaces(svg) {
   const fb = faceBoxes(); if (!svg || !fb.length) return svg;
-  const id = LK.uid("gm");
-  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><rect width="1080" height="1920" fill="#fff"/>${fb.map((f) => `<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="${(f.rx * 1.35).toFixed(1)}" ry="${(f.ry * 1.35).toFixed(1)}" fill="#000" transform="rotate(${(f.rot ?? 0).toFixed(1)} ${f.x.toFixed(1)} ${f.y.toFixed(1)})"/>`).join("")}</mask><g mask="url(#${id})">${svg}</g>`;
+  const id = LK.uid("gm"), mult = [];
+  const rest = svg.replace(/<rect[^>]*mix-blend-mode:multiply[^>]*\/>/g, (m) => { mult.push(m); return ""; }).replace(/ style="mix-blend-mode:screen"/g, "");
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><rect width="1080" height="1920" fill="#fff"/>${fb.map((f) => `<ellipse cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" rx="${(f.rx * 1.35).toFixed(1)}" ry="${(f.ry * 1.35).toFixed(1)}" fill="#000" transform="rotate(${(f.rot ?? 0).toFixed(1)} ${f.x.toFixed(1)} ${f.y.toFixed(1)})"/>`).join("")}</mask><g style="mix-blend-mode:screen"><g mask="url(#${id})">${rest}</g></g>${mult.join("")}`;
 }
 
 // ---------------------------------------------------------------- timing: bone counts, clacks
@@ -98,6 +101,7 @@ function hammockOf(C, which, seatPlan, o = {}) {
 }
 const GIRL_SEAT = [60, -360, 0], GRAN_SEAT = [-48, -390, 0];   // pelvis plan points of the two sitters (inner ends of the hammocks, inside the H-HAMS frame)
 function sitters(C, t, o = {}) {
+  if (C.cam.depth(GRAN_SEAT) < 40 || C.cam.depth(GIRL_KNEEL) < 40) return { gran: "", girl: "", g: null, n: null };   // cull: a person behind / beside the camera (z < 40 cm)
   const sw = hammockSwing(t), g = hammockOf(C, "girl", GIRL_SEAT, { seat: 1.9, sway: sw, legs: -1 }), n = hammockOf(C, "gran", GRAN_SEAT, { seat: 1.5, sway: sw, legs: 1 });
   let gs = hammockSit(gSit, g.H, t, { dangle: true }), ns = hammockSit(nSit, n.H, t, { dangle: false });
   gs = { ...gs, pose: { ...gs.pose, expr: o.girlExpr ?? { state: "calm", look: -0.2 }, ...(o.girlHead ? { head: { ...gs.pose.head, ...o.girlHead } } : {}) } };
@@ -106,6 +110,7 @@ function sitters(C, t, o = {}) {
 }
 // the kneeling girl (shots 18-20), a still down frame at plan GIRL_KNEEL
 function kneeler(C, t, expr, head, o = {}) {
+  if (C.cam.depth(GIRL_KNEEL) < 40) return { svg: "", pose: null, at: null, k: 0, f: null };
   const f = C.q(GIRL_KNEEL), k = HH * f.s, pl = play(KNEEL_T, KNEEL);
   const pose = { ...pl.pose, expr, head: { ...pl.pose.head, ...(head ?? {}) } };
   const at = { x: f.x + pl.x * k, y: f.y, k, yaw: pl.yaw, on: "floor" };
@@ -119,9 +124,11 @@ function roomFrame(n, t, x, view, C, parts, o = {}) {
   const R = RM.room(view, t, { ...RM.optsFor(n, u, dur), threat: th, seed: n });
   const WT = RM.wallTop(view);
   const cp = R.at.tablePlate, candle = PR.prop("candle", cp.x, cp.y, cp.s, PR.candleFromLight(L), t);
+    const SK = (process.env.P2B_SKIP ?? "").split(","); const pick = (k, v) => (SK.includes(k) ? "" : v);
+  parts = { ...parts, people: pick("people", parts.people), D: SK.includes("D") ? null : parts.D, row: pick("row", parts.row) };
   const D = parts.D, row = parts.row ?? "";
-  const svg = R.back + row + (parts.sack ?? "") + (parts.under ?? "") + (parts.people ?? "") + (D ? D.back : "") + (D ? WT.svg : "") + R.mid + candle + (parts.candleTop ?? "") + (D ? D.front : "") + (D ? WT.fringe : "") + (parts.over ?? "") + R.front;
-  return { svg, R, L, light: R.light };
+  const svg = pick("back", R.back) + row + (parts.sack ?? "") + (parts.under ?? "") + (parts.people ?? "") + (D ? D.back : "") + (D ? WT.svg : "") + pick("mid", R.mid) + pick("candle", candle) + (parts.candleTop ?? "") + (D ? D.front : "") + (D ? WT.fringe : "") + (parts.over ?? "") + R.front;
+  return { svg, R, L, light: SK.includes("light") ? "" : R.light };
 }
 function finish(t, f) { return f.svg + cutFaces(f.light) + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30)); }
 const rowOf = (x, t, view) => { const { n, tc } = nOf(x, t); return n > 0 ? PR.boneRow(n, view, { age: t - tc, highlight: true }) : ""; };
@@ -170,7 +177,7 @@ function draw17(t, x) {
   // the hammock rope behind her shoulders (cloth edge): the gran hammock, seat so that her pelvis would sit under her head
   const n = hammockOf(C, "gran", [SW.ANCHORS.granFace[0], -390, 0], { seat: 1.5, sway: 0 });
   const D = null;
-  const F = roomFrame(17, t, x, v2, C, { D, row: "", people: n.H.back + body + n.H.front }, { th });
+  const F = roomFrame(17, t, x, v2, C, { D, row: "", people: n.H.back + body }, { th });
   const svg = finish(t, F);
   faces(x); return svg;
 }
