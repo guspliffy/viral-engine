@@ -91,7 +91,7 @@ const A_run = (() => {
 })();
 const A_palms = (u) => {
   // a tall woman (dir 1) holds the axe flat on both open palms at chest height; the two palm contacts come from the axe
-  const XW = 190, base = [XW + 1.3 * KT, FLOOR - 4.4 * KT], ap = JP.points("axe", base[0], base[1], KTM, { state: "palms" }, u), [cA, cB] = ap.contacts;
+  const XW = 150, base = [XW + 1.3 * KT, FLOOR - 4.4 * KT], ap = JP.points("axe", base[0], base[1], KTM, { state: "palms" }, u), [cA, cB] = ap.contacts;
   const tgt = (c) => () => [(c[0] - XW) / KT, (FLOOR - c[1]) / KT];
   const w = ease(u / 0.8), mid = [(cA[0] + cB[0]) / 2, (cA[1] + cB[1]) / 2];
   let st = AT.rest(u);
@@ -111,9 +111,9 @@ const A_knees = (() => { const clip = AM.sit(3.6); return { dur: clip.dur + 0.2,
   if (leg.length) { kneeX = leg.reduce((a, e) => a + e.knee[0], 0) / leg.length; kneeY = Math.min(...leg.map((e) => e.knee[1])); }
   const sit = ease((u - 1.2) / 1.0) * (1 - ease((u - 2.9) / 0.6));
   const oy = kneeY - 0.22 * KM, ox = kneeX;
-  return bg() + fig + (sit > 0.5 ? JP.prop("axe", ox, oy, KMM, { state: "lying", pitch: 0.5, yaw: -s.yaw, dir: 1 }, u) : "") + label("sat 3/4: across his knees (axe yaw = -body yaw)", 14, 40);
+  return bg() + fig + (sit > 0.9 ? JP.prop("axe", ox, oy, KMM, { state: "lying", pitch: 0.5, yaw: -s.yaw, dir: 1 }, u) : "") + label("sat 3/4: across his knees (axe yaw = -body yaw)", 14, 40);
 } }; })();
-const A_strike = (() => { const clip = AM.strike(), XM = 200, spec = JP.holdSpec("axe", AXE_K, { state: "strike" }); return { dur: clip.dur + 0.1, f: (u) => {
+const A_strike = (() => { const clip = AM.strike(), XM = 120, spec = JP.holdSpec("axe", AXE_K, { state: "strike" }); return { dur: clip.dur + 0.1, f: (u) => {
   const s = play(u, clip), at = { x: XM + s.x * KM, y: FLOOR, k: KM, yaw: s.yaw, on: "floor" };
   return bg() + `<ellipse cx="${at.x}" cy="${FLOOR}" rx="${0.9 * KM}" ry="${0.1 * KM}" fill="#000" opacity="0.18"/>` + drawStock(man, s.pose, at) + holdProp(man, s.pose, at, "L", spec).svg + label("strike (A.strike, far hand)", 14, 40);
 } }; })();

@@ -32,9 +32,9 @@
 //            trails, the sole turns to the pull; the toe lifts 8 deg when the strap is taut.  st.sill = { x: px of the sill edge, h: 12 cm drop outside, dir: 1 | -1 (the way it travels) }: the sole
 //            slides over the edge, tips (centre past the edge) toe-down up to 30 deg, the heel clears and it drops flat onto the lower floor h cm lower.  LAST.post = the strap post (screen px) = where the thread ties.
 //   "onFoot" on a stock foot: st.foot = JP.footPoints(...) ({ heel, ball, toe, k }); the sole 1.12 x the foot, edge-on to the floor (st.pitch 0), the sole band is drawn IN FRONT of the foot's lowest 2 cm
-//            (the foot stays where the stock draws it), the strap = a V over the foot from the sole sides to the post between toes 1-2.  Draw the child first, then the sandal.  Works at yaw 0 / 35 / 90 / 180.
+//            (the foot stays where the stock draws it), the strap = a V over the foot from the sole sides to the post between toes 1-2.  Draw the child first, then the sandal.  Works at yaw 0 / 35 / 90 / 180 and kneeling (st.foot comes from the foot's heel/ball/toe incl. its tilt; a sole turned away shows its underside: dark plate, tread ticks, no strap).
 //   wet 0..1 (any state, default 0): darker red + cream, a glint line along the rim and the strap.  st.drop = seconds since the drop formed (undefined: no drop): ONE drop forms at the lowest
-//            point of the sole (0 .. 0.45 s: grows 0.15 -> 0.65 cm, stretches), hangs, then falls (g 700 cm/s2) and is gone at st.dropLand (screen y px, default 140 cm below) = LAST.drop { x, y, r, phase
+//            point of the sole (0 .. 0.45 s: grows 0.2 -> 0.9 cm (min 2.4 px), stretches), hangs, then falls (g 700 cm/s2) and is gone at st.dropLand (screen y px, default 140 cm below) = LAST.drop { x, y, r, phase
 //            "form" | "fall" | "gone", x0, y0 (where it forms), g (px/s2), tForm 0.45, tFall (s since formed it lands), land: [x, y] }.  The board lands it on a wrist by setting st.dropLand to the wrist y.
 //   st.wetDry: ignore.  Return values (LAST): centre, lowest (the lowest sole point = where the drop forms), post, arch (the strap's top), rings, drop.
 //
@@ -42,11 +42,13 @@
 //   Upright drawing (state "held", default): ORIGIN = the handle's BUTT end, the handle runs up (-y) 70 cm, the head sits at the top, the edge points to +x (st.dir -1 mirrors it).
 //   "held"   grip = the lower third of the handle  JP.gripPoint("axe", st) -> [0, -22] "hold" (the hand closes round the handle there).  The hold spec turns the axe with the hand (turn true, ROT0 180).
 //            For a run: carried in the near hand, head up and forward; for the blow: A.strike + holdProp (the same spec).
-//   "strike" = the same shape as "held" (the board draws it from holdProp in A.strike; st.rot comes from holdProp).  No extra keys.
+//   "strike" = the same shape as "held", for A.strike + holdProp (turn true): grip [0, -10] (the hand near the BUTT), ROT0 0 (the handle follows the fingers: head up when the hand is raised, head DOWN when the arm hangs, edge to the front
+//            at the blow), so after the blow the axe hangs head-down in the hand (proof: axe-hold.mjs "strike").  Use "held" (grip [0, -22], ROT0 180) for the carry in a run: head up, edge forward.
 //   "lying" | "palms" | "sliding": the axe LIES with the handle along x, the head at +x (st.dir -1: the head to -x), the blade face to the camera and the cutting edge toward the viewer (st.edge "down" |
 //            "up", default "down"), seen from a little above (st.pitch 0.62, 1 = flat on the camera).  ORIGIN for all three = the SUPPORT point under the handle, 32 cm from the butt
 //            (the surface it rests on); the handle is 3 cm thick, so its centre line is 1.5 cm above the origin; the head end is at +38 cm, the butt at -32 cm.
-//     "lying"  on a floor, a rock or across knees (st.rot turns it a few degrees, st.tilt 0 deg rocks it).
+//     "lying"  on a floor, a rock or across knees (st.rot turns it a few degrees, st.tilt 0 deg rocks it).  st.yaw 0 (deg, the plan angle: 0 = the handle across the screen, 90 = pointing at the camera; across a man's
+//              knees turn it to -(his body yaw)).
 //     "palms"  flat on two open palms: LAST.contacts = [[x, y], [x, y]] screen px, the two points the palms' tops touch (14 cm either side of the origin, ON the handle's underside); JP.gripPoint("axe",
 //              { state: "palms" }, "A" | "B") -> [-14, 0] | [14, 0] "open".  Give them to reachTo (pose "open") so the hand's own grip lands there.
 //     "sliding" off a rock edge, then sinking: st.rock = { x, y } screen px of the rock's edge corner (the axe starts at x, y ON the rock top, sliding toward st.dir: speed from rest, 40 cm/s2), st.water = the
@@ -103,7 +105,7 @@ function frame(o, k, yaw, pitch, flip = 1, roll = 0) {
   const c = Math.cos(yaw * D2R), s = Math.sin(yaw * D2R), ce = Math.sqrt(Math.max(0, 1 - pitch * pitch));
   let U = [k * c, k * s * pitch], V = [-k * s, k * c * pitch], H = [0, -k * ce];
   U[0] *= flip; V[0] *= flip; H[0] *= flip;
-  return mk(o, U, V, H, k, roll);
+  const F = mk(o, U, V, H, k, roll); F.mirror = flip; return F;
 }
 function mk(o, U, V, H, ks, roll = 0) {
   if (roll) { U = rot2(U, roll); V = rot2(V, roll); H = rot2(H, roll); }
@@ -119,6 +121,13 @@ function sandalParts(F, o) {
   // the wall: one quad per outline edge (works edge-on too), red, with a darker strip along the bottom
   const quads = (h0, h1, col) => { let q = ""; for (let i = 0; i < OUT.length; i++) { const j = (i + 1) % OUT.length, a0 = F.P(OUT[i][0], OUT[i][1], h0), b0 = F.P(OUT[j][0], OUT[j][1], h0), b1 = F.P(OUT[j][0], OUT[j][1], h1), a1 = F.P(OUT[i][0], OUT[i][1], h1); q += `<path d="M${num(a0[0])} ${num(a0[1])}L${num(b0[0])} ${num(b0[1])}L${num(b1[0])} ${num(b1[1])}L${num(a1[0])} ${num(a1[1])}Z"/>`; } return `<g fill="${col}" stroke="${col}" stroke-width="0.6" stroke-linejoin="round">${q}</g>`; };
   s += quads(0, T, tc(red)) + quads(0, T * 0.4, tc(mix(redD, red, 0.35)));
+  const det = (F.U[0] * F.V[1] - F.U[1] * F.V[0]) * (F.mirror ?? 1);
+  if (det < -1e-3 * F.ks * F.ks) {   // the sole's underside faces the camera (a foot turned away, a kneeling rear foot): the bottom plate in the dark sole colour, tread ticks, no strap on this side
+    s += `<path d="${path(base, true)}" fill="${tc(mix(redD, "#2a1418", 0.3 + 0.3 * w))}" stroke="${INK}" stroke-width="${num(L1 * 1.0)}" stroke-linejoin="round"/>`;
+    if (F.ks >= 3) for (const u of [-8, -4, 0, 4, 8]) { const a = F.P(u, -hw(u) * 0.8, 0), b = F.P(u, hw(u) * 0.8, 0); s += `<path d="M${num(a[0])} ${num(a[1])}L${num(b[0])} ${num(b[1])}" stroke="${tc(redD)}" stroke-width="${num(L1 * 0.6)}" opacity="0.7" fill="none" stroke-linecap="round"/>`; }
+    let lo2 = base[0]; for (const p of base) if (p[1] > lo2[1]) lo2 = p;
+    return { svg: s, lowest: lo2, post: F.P(o.uPost ?? U_POST, 0, T), arch: F.P(3, 0, T + 3), centre: F.P(0, 0, T / 2), under: true };
+  }
   // the two vertical silhouette lines at the screen extremes of the outline
   let imin = 0, imax = 0; base.forEach((p, i) => { if (p[0] < base[imin][0]) imin = i; if (p[0] > base[imax][0]) imax = i; });
   for (const i of [imin, imax]) s += `<path d="M${num(base[i][0])} ${num(base[i][1])}L${num(top[i][0])} ${num(top[i][1])}" stroke="${INK}" stroke-width="${num(L1 * 0.9)}" fill="none" stroke-linecap="round"/>`;
@@ -174,8 +183,8 @@ function dropState(st, lowest, k) {
   const u = st.drop, tForm = 0.45, g = 700 * k, x0 = lowest[0], y0 = lowest[1] + 0.2 * k, land = st.dropLand ?? (y0 + 140 * k);
   if (u < 0) return null;
   if (u < tForm) { const f = ease(u / tForm), r = (0.15 + 0.5 * f) * k; return { x: x0, y: y0 + r * 1.2 + f * 0.4 * k, r, phase: "form", x0, y0, g, tForm, tFall: tForm + Math.sqrt(Math.max(0, 2 * (land - y0) / g)), land: [x0, land] }; }
-  const d = u - tForm, y = y0 + 0.65 * k * 1.6 + 0.5 * g * d * d, tFall = tForm + Math.sqrt(Math.max(0, 2 * (land - y0 - 1.04 * k) / g));
-  return { x: x0, y: Math.min(y, land), r: 0.55 * k, phase: y >= land ? "gone" : "fall", x0, y0, g, tForm, tFall, land: [x0, land] };
+  const d = u - tForm, y = y0 + 0.9 * k * 1.6 + 0.5 * g * d * d, tFall = tForm + Math.sqrt(Math.max(0, 2 * (land - y0 - 1.04 * k) / g));
+  return { x: x0, y: Math.min(y, land), r: Math.max(2.4, 0.8 * k), phase: y >= land ? "gone" : "fall", x0, y0, g, tForm, tFall, land: [x0, land] };
 }
 function dropSvg(d, k) {
   if (!d || d.phase === "gone") return "";
@@ -224,8 +233,8 @@ function tipSill(c, hDrop) {
 // ---- the foot -> a sole frame
 export function footPoints(person, pose, at, side = "L") {
   const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1));
-  const def = person.def, k = at.k ?? 100, pose1 = def.pose ? def.pose({ ...pose, yaw: 0 }, { ...at, k, on: undefined }) : { ...pose, yaw: 0 };
-  const R = person.fig.solve(pose1, { ...at, k, on: undefined });
+  const def = person.def, k = at.k ?? 100, at2 = { ...at, k, on: undefined }, pose1 = def.pose ? def.pose(pose, at2) : pose;   // exactly what drawStock solves
+  const R = person.fig.solve(pose1, at2);
   names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
   const f = (n) => { const p = R.P[n + side]; return [p[0], p[1], p[2] ?? 0]; };
   return { heel: f("heel"), ball: f("ball"), toe: f("toe"), ankle: f("ankle"), k };
@@ -233,7 +242,7 @@ export function footPoints(person, pose, at, side = "L") {
 function footFrame(foot, st) {
   const k = foot.k, h = foot.heel, b = foot.ball, t = foot.toe, p = st.pitch ?? 0, ce = Math.sqrt(1 - p * p);
   const dx = t[0] - h[0], dz = (t[2] - h[2]) * k, rise = h[1] - t[1], gl = Math.hypot(dx, dz) || 1e-6, L3 = Math.hypot(gl, rise);
-  const ud = [dx / gl, dz / gl], psi = Math.asin(clamp(rise / (L3 || 1), -0.6, 0.6)), cp = Math.cos(psi), sp = Math.sin(psi);
+  const ud = [dx / gl, dz / gl], psi = Math.asin(clamp(rise / (L3 || 1), -0.97, 0.97)), cp = Math.cos(psi), sp = Math.sin(psi);
   const u3 = [ud[0] * cp, sp, ud[1] * cp], v3 = [-ud[1], 0, ud[0]], h3 = [-sp * ud[0], cp, -sp * ud[1]];
   const Ls = 1.12 * L3, ks = Ls / 24, kv = (0.44 * L3) / 9, scr = (v, s) => [v[0] * s, (-v[1] * ce + v[2] * p) * s];
   const c = [h[0] + ud[0] * cp * (0.49 * L3), h[1] - sp * (0.49 * L3) + ud[1] * cp * 0.49 * L3 * p];
