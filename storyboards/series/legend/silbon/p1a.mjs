@@ -23,6 +23,8 @@ const nA = actor(gran, { dir: -1 });
 const EAR = nA.earCup(3.6, { yaw: -82 });  // profile, facing INTO the house; clip t 0.45 + 1.3 = the cup is up, the hold follows
 const EAR_T0 = 1.85;                       // clip time at u 0 of shot 3 (the hand is at the ear from the first frame)
 
+// the slide: 0.45 hh down the W rope over 0.4-1.6 s (Sol 13), then the hand rests there
+const SLIDE = (t) => 0.45 * ease((t - 0.4) / 1.2);
 const HIM = { pelvisFeet: [-40, 140, 0], head: [-25, 195, 125], ropeAt: [-115, 225, 148], girlSeat: [-8, 225, 0], hooks: SW.PLAN.PORCH.chinchorro.hooks, rise: SW.PLAN.MARKS.himRise };
 
 // the head log is only on while a check tool runs: switch it on for this frame (faceBoxes needs it) and restore it in faces()
@@ -49,13 +51,20 @@ function rig(n, t, x, view, th, o = {}) {
   gs = { ...gs, pose: { ...gs.pose, expr: o.expr ?? "calm", ...(o.head ? { head: { ...gs.pose.head, ...o.head } } : {}) } };
   // him: eaveBend continues from t = 0, head on the head mark, feet at the fold mark
   let rope = q(...HIM.ropeAt), ropeDir = 75;
-  if (o.fingerAt) rope = q(...o.fingerAt);   // the fingertips: ~80 px above her shoulder (the W rope's strand is only 0.55 hh long from its hook, so it cannot reach her shoulder)
+  // fix pass (Sol 13): his fingertips HOOKED over the W rope (the hammock's near strand, hook -> cloth ring); o.slide = hh down the strand from its first point
+  let tip = null;
+  if (o.slide != null) {
+    const A0 = H.A[0], A1 = H.A[1], T = (p) => [p[0] + H.sh(p[0], p[1]), p[1]], xr = A0 + 0.605 * kG;
+    const p0 = T([A0 + 0.055 * kG, A1]), p1 = T([xr, H.R(xr)]), len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    const d = Math.min(len - 0.05 * kG, (0.1 + o.slide) * kG), f = d / len;
+    tip = [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f];
+  }
   const head = q(...headMark), kHim = 25.5 * q(...HIM.pelvisFeet).s;
   const note = o.notes ? S.notePulse(t, o.notes) : 0;
-  const s = S.eaveBend(t, { dir: 1, ropeAt: [rope.x, rope.y], ropeDir, face: o.face ?? "whistle", note, lower: o.lower ?? 0 });
+  const s = S.eaveBend(t, { dir: 1, ...(tip ? { tip, whistle: o.whistle ?? 0.5 + 0.5 * note } : { ropeAt: [rope.x, rope.y], ropeDir }), face: o.face ?? "whistle", note, lower: o.lower ?? 0 });
   const at = S.atForHead(s, kHim, [head.x, head.y], s.yaw);
   const D = S.draw({ ...s, st: { ...s.st, ...(o.rim ? { rim: o.rim } : {}) } }, at);
-  return { Sx, cam, q, D, H, gs, kG, gf, s, rope };
+  return { Sx, cam, q, D, H, gs, kG, gf, s, rope, tip };
 }
 // shots 1-2 (director 11 Dec): P-YARD re-framed closer / lower; cx, cy solved so a plan point lands on a screen point (the push then holds that point)
 const NEAR = { C: [-170, 560, 30], yaw: -66, pitch: 3 };
@@ -72,7 +81,7 @@ function draw1(t, x) {
   const view = fitView({ F: lerp(1950, 2555, ease(u / dur)) }, [SEAT[0] + 12, 225, 107], [640, 1230]);   // push F 1950 -> 2555 (x1.31 as the spec), her head held at (640,1230)
   const gnotes = cues.whistle_girl.notes;
   const expr = u < 0.70 ? { state: "whistle", talk: S.notePulse(t, gnotes) } : { state: "calm" };
-  const R = rig(1, t, x, view, th, { notes: null, face: "whistle", expr, seat: SEAT, headMark: HEAD12, fingerAt: FINGER12 });
+  const R = rig(1, t, x, view, th, { notes: null, face: "whistle", expr, seat: SEAT, headMark: HEAD12, slide: SLIDE(t) });
   const svg = porchFinish(R, drawHammock(girl, R.H, R.gs), t);
   faces(x);
   return svg;
@@ -81,10 +90,10 @@ function draw1(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 2
 function draw2(t, x) {
   const th = begin(2), u = t - x.t0, dur = x.t1 - x.t0, cues = cuesOf(x);
-  const view = fitView({ F: lerp(3600, 3680, ease(u / dur)) }, HEAD12, [470, 830]);   // the close on him: head target (470,830)
+  const view = fitView({ F: lerp(3600, 3680, ease(u / dur)) }, HEAD12, [300, 1020]);   // the close on him: head target (300,1020): his face whole in frame, the mouth in the lower-middle third (Sol 14)
   const nts = cues.whistle.find((w) => w.shot === 2).notes;
   const blink = Math.abs(t - 2.9) < 0.07 ? 1 : 0;
-  const R = rig(2, t, x, view, th, { notes: nts, face: "whistle", expr: { state: "calm", blink }, seat: SEAT, headMark: HEAD12, fingerAt: FINGER12 });
+  const R = rig(2, t, x, view, th, { notes: nts, face: "whistle", expr: { state: "calm", blink }, seat: SEAT, headMark: HEAD12, slide: SLIDE(t) });
   const svg = porchFinish(R, drawHammock(girl, R.H, R.gs), t);
   faces(x);
   return svg;
@@ -103,7 +112,7 @@ function draw3(t, x) {
   const expr = talk > 0.03 ? { state: "talk", talk, look: 0 } : { state: "calm" };
   // her head turns toward him in the last 10 f of the shot (head leads, body stays)
   const turn0 = x.t1 - 10 / 30, hy = 60 * ease((t - turn0) / (10 / 30));
-  const R = rig(3, t, x, view, th, { lower, face: "shadow", expr, rim: { col: "#cfe0f5", side: 1 }, head: { yaw: hy } });
+  const R = rig(3, t, x, view, th, { lower, slide: SLIDE(t), face: "shadow", expr, rim: { col: "#cfe0f5", side: 1 }, head: { yaw: hy } });
   // grandma in the lit doorway (A only): earCup held, one step deeper 4.6-5.4
   let gSvg = "";
   if (!B) {
