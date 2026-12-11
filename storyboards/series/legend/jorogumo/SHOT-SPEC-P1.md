@@ -87,3 +87,78 @@ CAMERA: a pan: the view's cx shifts by -dir * 180 px over the shot (smooth), so 
 LIGHT: th .70. RINGS: the falls foot only (the pool far). SOUND: run_steps, breath, falls.
 NOT: no glide (the run clip moves his feet; draw the shadow at shadowX). CHECK: feet planted each stance (legcheck), axe in the R hand all frames.
 ```
+
+```
+SHOT 5  7.65-9.45 s  [p1b]  (no line; TWANG 8.30 soft; scream 8.05; splash 7.75; axe plop 8.75)
+STORY: I3: low over the pool: her legs already in the water to the knees, sliding toward the falls; he drops to one knee at the rock edge and
+  grabs her wrist; she wakes screaming; his axe slides off the rock into the pool.
+THREAT SIGN: her legs under the water line + the taut thread down into the water, toward the falls.
+BEFORE NEXT BEAT: his hand closed on her wrist and the axe's plop rings spreading, 0.3 s.
+WHERE: view F-LOW (low over the pool from the rock; the falls + gap behind). Girl: lieSide, sink 0.80 -> 1.00 over u 0-0.30 (legs in to the
+  knees, cut at FW.waterLine(v, x0, x1, t): its clipId on her legs), slide continues 0.30 -> 0.45 (toward the falls), wake at u 0.40 (sits up a
+  little, expr "shout" with talk 0: a scream with no line, her free wrist up toward o.grabAt = his L hand's grip point), lids "open" from 0.40.
+  Father: arrives on the cut (Departure 1: `diveGrab` CUT): at FW.ANCHORS.rockEdge + [-45, 0, 0] cm (on the rock, behind her shoulder),
+  `Ad.kneel()` played FAST: clip.at(u * 1.5) from u 0 (down by ~u 0.5); his L hand `reachTo(Ad, kneelState, "L", () => her wrist grip (lieSide
+  wake returns it), { t, t0: 0.30, ramp: 0.25, step: false, lean: 8 })` -> closed on her wrist from u 0.55 to the cut. k <= 130.
+PROPS: the axe: carry ends at u 0.20: from u 0.20 `JP.prop("axe", ..., { state: "sliding" })` from his R grip point dropped onto the rock lip,
+  slides off and sinks; plop at FW.ANCHORS.axePlop at 8.75 (u 1.10), then gone under; rings at the plop. His R hand then rests on the rock
+  (reachTo to the rock surface point under his shoulder, ramp 0.2).
+THREAD: span from the gap toward her ankle, entering the water at the water line (the loops are under the water: not drawn), taut, k 3-4 px,
+  pluckAt [8.30].
+CAMERA: hold + small shake 4 px (seeded sine, 0.30-0.60, the grab). LIGHT: th .90 (violet creeping in). RINGS: her legs (each 0.3 s), axe plop.
+SOUND: splash 7.75, kneel thud 7.95, scream 8.05, TWANG 8.30, plop 8.75, falls. REF: key-I1 bottom, STORY 5.
+NOT: no dive / no flat body (CUT); her legs never drawn over the water surface; no splash shapes bigger than the foam style.
+CHECK: strip 7.65 / 7.95 / 8.2 / 8.45 / 8.75 / 9.3: knee on the rock (contactcheck), hand on the wrist (gap 0), legs cut at the water line,
+  the axe leaves his hand only after u 0.20 and never floats.
+
+SHOT 6  9.45-10.85 s  [p1b]  (no line; TWANG 9.60 full, 10.05 soft, 10.50 soft; thread groan 9.45-10.85)
+STORY: he grabs the thread and pulls: it pulls back harder, three jerks toward the falls.
+THREAT SIGN: the thread jerking taut out of the falls; the old stump in frame beside them (plant for 8).
+BEFORE NEXT BEAT: the third jerk (10.50) and his lean, 0.3 s.
+WHERE: view F-STUMP (stump + rock + falls). Father: kneel state held at the same plan spot as shot 5; L hand stays on her wrist (reachTo as 5);
+  R hand `reachTo(Ad, state, "R", g(t), { t, t0: 0.05, ramp: 0.20, step: false, lean: 8 })` with g(t) = the thread point 0.12 of the way from
+  her ankle (under water: use the point where the span crosses the water line) toward spin.out, moved 0.25 hh toward the falls on each twang
+  (over 3 f), back 0.15 hh over 0.3 s (he pulls). Girl: lieSide sink 1, slide jerks +0.05 hh per twang (the move's own slide, no hand slide).
+  If his R grip on F-STUMP is under 150 px: reframe(F-STUMP, 150 / grip px, his R grip plan point, (560, 1150)) keeping the stump in frame
+  (x >= 60); report the scale. Departure 2: "heels skid" = the lean + the jerks (no proven skid).
+THREAD: span taut, pluckAt the 3 twangs (the line visibly vibrates 3 f each), k 4 px; the part his hand holds passes through his grip.
+ACTING: expr "stern" -> "shout" (talk 0) on each jerk for 6 f; the girl's expr "shout" (talk 0), lids open.
+CAMERA: shake 6 px on each twang (3 f). LIGHT: th .90. RINGS: her legs, the line's entry point (each jerk). SOUND: TWANG x3, groan.
+NOT: no hand-set body slide; never both his hands off her. CHECK: R hand on the line every frame (the line passes the grip within 3 px).
+
+SHOT 7  10.85-12.35 s  [p1b]  (no line; drum pulse)
+STORY: I4: close through a thin gap in the falls: her pale face, smiling sweetly, her hands spinning hand over hand, pulling.
+THREAT SIGN: her, whole face + both hands.
+BEFORE NEXT BEAT: one full pull turn of the hands (12 f) after her smile settles, 0.2 s.
+WHERE: view F-GAP; the woman behind the falls at FW.ANCHORS.gap: `J.drawJoro({ ..., yaw: 0, face: "sweet", dim: 0, hands: J.joroSpin(t,
+  "pull") })` (pull: r 0.22, 12 f a turn, torso 6 deg back), k = FW.anchor("F-GAP", "gap").k (F1 targets ~90). The falls strands in FRONT of
+  her except the gap band (FW.falls draws them after her). Hair 8 locks, still (dry, behind the water).
+ACTING: smile sweet; one blink at u 0.70; her eyes on the camera-side (on him). The thread leaves her hands at spin.out toward the camera
+  side, out of frame low (taut, 3 strands only at k 60+).
+CAMERA: push 1.00 -> 1.06 (reframe on her face). LIGHT: th 1.0 (violet); she is lit only through the gap (no glow on the face).
+SOUND: drum pulse 10.85-12.35, falls. REF: STORY 7; DESIGN 1 face states.
+NOT: no teeth, no slit eyes; strands never cover her eyes (keep the gap over the face). CHECK: facecheck 0; the hands cycle 12 f; strands move.
+
+SHOT 8  12.35-15.35 s  [p1b]  (L03 at 12.55, N: "He gave her something else to hold."; TWANG 12.45 faint)
+STORY: her hands pause: the thread goes slack for a beat; fast, he winds the slack three times round the old cedar stump, ties it, then strips
+  the loops off the girl's ankle.
+THREAT SIGN: (A) the woman's paused hands in the gap far + the sagging line; (B) the line from the falls to the stump; (C) the loops on her ankle.
+WHERE: three framings (timing.json cuts 13.00, 14.45).
+  (A) 12.35-13.00 view F-LOW (as 5): the woman far in the gap, `joroSpin(t, "pause")` (hands stop, lift 0.10); the span goes slack:
+      `TH.thread(pts, "tighten", t, { tight: 1 - clamp((u - 0.05) / 0.27) })` (taut -> slack in 8 f), pluckAt [12.45]. Father kneeling, L on
+      her wrist, his head turns to the stump side (head.yaw +35 over 8 f, head leads).
+  (B) 13.00-14.45 reframe(FW.VIEWS["F-STUMP"], 1.5, FW.ANCHORS.stump, (520, 1150)): he kneels at the stump (Departure 3: he crossed the rock on
+      the cut 8A -> 8B): `Ad.kneel()` held at FW.ANCHORS.stump + [0, 70, 0] cm (the stump between him and the falls). Winding:
+      `TH.stumpLoops(c, rx, ry, h, 3)` from the stump's screen ellipse, wind 0 -> 1 over uB 0.10-1.10 (10 f a turn); his R hand
+      `reachTo(..., "R", () => the current wrap point, { t0: 0.05, ramp: 0.12, step: false })` follows it round (in front arcs; behind the
+      stump the hand is hidden by the stump: draw order stump -> back arcs -> him -> front arcs); knot uB 1.10-1.40: both hands at the knot
+      point (L reachTo too, ramp 0.12). The span from the falls to the stump: slack (tight 0.2).
+  (C) 14.45-15.35 reframe(FW.VIEWS["F-ANKLE"], 0.65, FW.ANCHORS.ankle, (560, 1250)) (k <= 130: a reach): he kneels at her feet (cut again,
+      Departure 3); his L hand reachTo her ankle (ankleOf, ramp 0.15); the ankle loops unwind: loops wind 1 -> 0 over uC 0.15-0.65, the free end
+      then lies slack on the rock lip (thread "slack", sag 40 px). Her legs: lieSide sink 1 -> 0.6 (he has pulled her up the rock in the cut).
+ACTING: father expr "stern", breath fast. Girl lids open, expr "scared" (if the stock has it; else "calm" with brows up: check ACTIONS/expr list).
+CAMERA: (A) hold; (B) push 1.0 -> 1.05; (C) hold. LIGHT: th 1.0. RINGS: her legs (A, C), the falls foot.
+SOUND: TWANG 12.45 faint, thread rasp on the bark 13.10-14.10 (thread_creak), L03.
+NOT: no loops through his hand or through the stump (back / front arcs); no hand-set ankle spot.
+CHECK: (B) wraps visible 3 times, the hand on the wrap point within 4 px per frame; (C) loops gone by 15.10, his hand on the ankle (gap 0).
+```
