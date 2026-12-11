@@ -57,3 +57,6 @@
   floating down past the paper over 40 f.
 - p2a shot 18: the jade brush must be visible in the girl's hand (red tip, >= 150 px brush) as she stands smiling in the door.
 - p2a shot 19: she walks toward the bed (3 steps toward camera, foot-locked) while Chen screams; the lamp falls and goes out on cue.
+- (after L1) p2b shot 21: Wang still lies OUTSIDE the bed at the lower right (lib-root.jpg "21 board"). Place him on the bed
+  (head on the pillow at the headboard, body along the bed with headInBed body:true), same bed spot as shot 15; eyes open.
+- (after L1) p3c shot 41: keep the body along the bed (chin may point left), as on lib-root.jpg "41 bed-dawn".
