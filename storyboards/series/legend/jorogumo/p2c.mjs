@@ -142,7 +142,7 @@ function draw29(t, x) {
   const { S, C, gSvg, quilt } = up(t, x, { lamp, th: lerp(0.6, 1, dark), expr: u >= 0.20 ? { state: "scream" } : { state: "fear", up: 1 } });
   let svg = S.back + S.paper + C.back + C.body + C.front + C.face + S.mid + gSvg + quilt + S.front;
   svg += wrapUp(S, t, faceBoxes());
-  if (dark > 0) svg += `<rect x="-20" y="-20" width="1120" height="1960" fill="${KLK.INK}" opacity="${(0.94 * dark).toFixed(3)}"/>`;
+  if (dark > 0) svg += `<rect x="-20" y="-20" width="1120" height="1960" fill="#0a0a15" opacity="${(0.94 * dark).toFixed(3)}"/>`;
   if (u < 0.45) {
     const es = joroFace.last?.eyes ?? [], gl = 0.02 * 100;
     for (const e of es) if (e?.c) svg += `<circle cx="${(e.c[0] - 0.03 * 100).toFixed(1)}" cy="${(e.c[1] + 0.022 * 100).toFixed(1)}" r="${gl.toFixed(2)}" fill="#8fa6c8"/>`;
