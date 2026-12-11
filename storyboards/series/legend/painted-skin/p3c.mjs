@@ -64,6 +64,25 @@ function underGlow(person, pose, at, { y: [yTop, yChin, yBody], col, a }) {
     + `<g style="mix-blend-mode:normal" mask="url(#${mid})"><rect x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(HH2)}" fill="url(#${gid})"/></g>`;
 }
 const toHH = (at, X, Y, z = 0) => [(X - at.x) / at.k, (at.y - Y) / at.k, z];
+// FIX-PASS D43: put the brush's RED TIP (not the grip) on a screen point. A hand's grip + angle is read like holdProp does (quiet logs), the tip is 15.5 cm
+// along the prop's down axis (PP.brush: butt -8.5 .. bristles end 15.5, kp px per cm), the grip target is corrected 3 times by the tip error. LOCAL helper (lib gap).
+const BRUSH_TIP = 15.5;
+function quietHand(person, pose, at, side) {
+  const keep = LOGS.map((n2) => globalThis[n2]);
+  LOGS.forEach((n2) => { globalThis[n2] = []; });
+  try { drawLayered(person, pose, at); const own = `${person.fig.owner ?? person.owner}.${side}`; return globalThis.__HANDLOG.filter((e) => e.owner === own).at(-1); } finally { LOGS.forEach((n2, i) => { globalThis[n2] = keep[i]; }); }
+}
+function tipFit(A, person, base, side, at, kp, tipPx, o, tilt = 0) {
+  let gx = tipPx[0], gy = tipPx[1] - BRUSH_TIP * kp * 0.2, st = null;
+  for (let i = 0; i < 4; i++) {
+    st = reachTo(A, base, side, () => toHH(at, gx, gy, 0), o);
+    const a2 = { ...at, x: at.x + st.x * at.k, yaw: st.Y }, h = quietHand(person, st.pose, a2, side);
+    const ang = Math.atan2(h.tip[0] - h.wrist[0], -(h.tip[1] - h.wrist[1])), r = ang + Math.PI + (tilt * Math.PI) / 180;   // rot0 180 + tilt
+    const tx = h.grip[0] - BRUSH_TIP * kp * Math.sin(r), ty = h.grip[1] + BRUSH_TIP * kp * Math.cos(r);
+    gx += tipPx[0] - tx; gy += tipPx[1] - ty;
+  }
+  return { st: reachTo(A, base, side, () => toHH(at, gx, gy, 0), o), gx, gy };
+}
 // the room set from PB (people are drawn by the slice between back and mid)
 const room = (v, t, o) => PB.bedroom(v, t, o);
 
@@ -189,16 +208,31 @@ function draw42(t, x) {
 // Chen's reflection (the mirror's own person so the checks tell it from the real Chen), drawn as seen: PB reverses it about the disc. Head front 3/4 (yaw 25) at the disc centre, near hand + brush at the brow
 // (the red tip >= 70 px in 43), a stroke 0.15 hh along the brow 97.60-97.85 (shot 43); shot 42 a small face with the brush still at the brow.
 const chenM = preset("wife-pine", { owner: "chenMirror" }), AcM = actor(chenM, { dir: 1 }), SITM = AcM.sit(60);
+// brush position along the brow, in head heights from the head centre toward the reflection's own side (0.10 mid brow .. 0.18 outer end: the reflection's head is turned 25 deg, so the near brow sits just off the head centre)
+function browD(t, shot) {
+  if (shot !== 43) return 0.14;
+  const e = (a, b2, x0, x1) => lerp(x0, x1, seg(t, a, b2));
+  if (t < 97.45) return e(97.10, 97.45, 0.45, 0.10);          // the brush comes in to the inner end of the brow
+  if (t < 97.60) return 0.10 + 0.006 * Math.sin((t - 97.45) * 40);
+  if (t < 97.88) return e(97.60, 97.85, 0.10, 0.18);           // stroke 1 on the SWISH 97.60
+  if (t < 98.05) return e(97.88, 98.05, 0.18, 0.11);           // back
+  return e(98.05, 98.30, 0.11, 0.18);                          // stroke 2
+}
+const TILT = 0;   // (a tilted brush put the tip out of the arm's reach: tipFit did not converge) the stroke stays on the OUTER half of the brow so the shaft clears the eye
 function mirrorContent(mg, t, shot, u) {
   const hk = shot === 43 ? 1.2 * mg.r : 0.9 * mg.r, hy = mg.y - 0.05 * mg.r, hs = { ...play(2.0, SITM), Y: 25 };
   const at = { ...placed(chenM, hs, mg.x, hy, hk, 25), on: "floorM" };
   logSurface({ id: "floorM", a: [0, at.y], b: [1080, at.y] });
-  const h = probeHead(chenM, hs.pose, at), stroke = shot === 43 ? seg(t, 97.60, 97.725) * (1 - seg(t, 97.725, 97.85)) : 0;
-  const brow = toHH(at, h[0] + (0.38 + 0.15 * stroke) * hk, h[1] - 0.10 * hk, 0);
-  const st = reachTo(AcM, { ...hs, pose: { ...hs.pose, expr: "calm" } }, "R", () => brow, { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chenMirror" } });
+  const h = probeHead(chenM, hs.pose, at), d = browD(t, shot), SG = -1;   // SG -1: the painting arm comes from her own side of the reflection (no CROSS)
+  const by = h[1] - 0.115 * hk, bx = h[0] + SG * d * hk, kp = hk / HH;
+  const { st } = tipFit(AcM, chenM, { ...hs, pose: { ...hs.pose, expr: "calm" } }, "R", at, kp, [bx, by], { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chenMirror" } }, TILT);
   const a2 = { ...at, x: at.x + st.x * hk, yaw: st.Y };
-  const hb = holdProp(chenM, st.pose, a2, "R", { ...PP.holdSpec("brush", hk / HH * 1.0, {}), id: "brushMirror" });
-  return drawLayered(chenM, st.pose, a2) + hb.svg;
+  const hb = holdProp(chenM, st.pose, a2, "R", { ...PP.holdSpec("brush", kp, { rot0: 180 + TILT }), id: "brushMirror" });
+  if (process.env.DBG && shot === 43) { const q = quietHand(chenM, st.pose, a2, 'R'); console.error('DBG', JSON.stringify({ hb: [hb.x, hb.y, hb.rot], grip: q.grip, wrist: q.wrist, tip: q.tip, kp, target: [bx, by], mtip: [hb.x - BRUSH_TIP * kp * Math.sin(hb.rot * Math.PI / 180), hb.y + BRUSH_TIP * kp * Math.cos(hb.rot * Math.PI / 180)] })); }
+  // the paint: a dark brow line grows behind the tip along the brow (97.60 on; 43 only)
+  let trail = "";
+  if (shot === 43 && t > 97.58) { const e = d, x0 = h[0] + SG * 0.10 * hk; trail = `<path d="M${n(x0)},${n(by + 0.012 * hk)} L${n(h[0] + SG * e * hk)},${n(by + 0.012 * hk)}" stroke="${PK.mix(PK.INK, "#2a1018", 0.5)}" stroke-width="${n(0.04 * hk)}" stroke-linecap="round" opacity=".85"/>`; }
+  return drawLayered(chenM, st.pose, a2) + trail + hb.svg;
 }
 
 // ================================================================================================ shot 43
@@ -219,7 +253,7 @@ function draw43(t, x) {
     const S = room(v, t, { lamp: 0, candle: cd, th, dawn: 0, faces: faceBoxes(), quiltFront: true });
     return finish(S.back + man + lit + S.mid + S.front + S.light, t);
   }
-  const v = PW.view("s3-mirror", { F: lerp(2400, 2460, ease((t - 97.10) / (98.35 - 97.10))) });
+  const v = PW.view("s3-mirror", { F: lerp(3150, 3230, ease((t - 97.10) / (98.35 - 97.10))) });
   const mg = PB.mirrorGeom(v), mir = mirrorContent(mg, t, 43, u);
   const S = room(v, t, { lamp: 0, candle: cd, th, dawn: 0, faces: faceBoxes(), mirror: mir });
   return finish(S.back + S.mid + S.front + S.light, t);
