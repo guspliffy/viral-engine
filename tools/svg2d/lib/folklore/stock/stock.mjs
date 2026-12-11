@@ -94,6 +94,11 @@ function armSvg(ctx, S, fit) {
   const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : null);
   const sl = fit.sleeve, to = sl?.to ?? 0.85, se = lerp2(el, wr, to);
   const sleeve = sl ? { axis: [sh, el, se], widths: [aw * 1.15, aw * 1.12, aw * 1.1], fill: c[sl.fill], shade: c[sl.shade] } : null;
+  // soft sleeve (Hand of Glory Fable check 8; ONLY the light nightshirt palettes linen (man) and cream (child), or fit.sleeve.soft): the top is capped
+  // at the same cut with its corners rounded r 0.08 hh (the square corners stood above the shoulder like a sandwich board), and the sleeve ends in a
+  // straight cuff edge with a band 0.06 hh in the garment shade, exactly as wide as the sleeve (the round tube end + cuff tube read as a ball).
+  // Every other outfit takes the old path below, unchanged.
+  const soft = !!sl && (sl.soft ?? (ctx.id?.palette === "linen" || ctx.id?.palette === "cream"));
   const fore = { axis: sl ? [lerp2(el, wr, to - 0.2), wr] : [sh, el, wr], widths: sl ? [aw * 0.8, aw * 0.62] : [aw, aw * 0.8, aw * 0.62], fill: c.skin, shade: c.skinS };
   const od = (t) => smoothD(tubeOutline(t.axis, t.widths), true, 0.2), hw = Math.max(1.5, 0.02 * k);
   const handD = smoothD(m.pts, true, 0.35), idxD = m.index ? smoothD(m.index, true, 0.3) : null;
@@ -106,18 +111,35 @@ function armSvg(ctx, S, fit) {
   if (sleeve) {
     const ul = Math.hypot(el[0] - sh[0], el[1] - sh[1]) || 1, u = [(el[0] - sh[0]) / ul, (el[1] - sh[1]) / ul], v = [-u[1], u[0]], L = 20 * k, p0 = [sh[0] - u[0] * 0.15 * aw, sh[1] - u[1] * 0.15 * aw];
     const cid = uid("sl"), q = [[p0[0] + v[0] * L, p0[1] + v[1] * L], [p0[0] - v[0] * L, p0[1] - v[1] * L], [p0[0] - v[0] * L + u[0] * L, p0[1] - v[1] * L + u[1] * L], [p0[0] + v[0] * L + u[0] * L, p0[1] + v[1] * L + u[1] * L]];
-    s += `<clipPath id="${cid}"><path d="${pathD(q)}"/></clipPath>`; cg = `<g clip-path="url(#${cid})">`; ce = "</g>";
+    let qd = pathD(q);
+    if (soft) {   // the cut follows the shoulder slope (lower on the side away from the neck: wS -1..1, 0 in profile), both corners rounded r 0.08 hh
+      const nk = P2(R.torso.neck), wS = Math.max(-1, Math.min(1, ((sh[0] - nk[0]) * v[0] + (sh[1] - nk[1]) * v[1]) / (0.5 * k))), hc = 0.575 * aw + inkW(k), rc = Math.min(0.08 * k, hc), aT = (b) => 0.065 * k * Math.abs(wS) + 0.5 * wS * b;
+      const pc = (a, b) => `${n(p0[0] + u[0] * a + v[0] * b)},${n(p0[1] + u[1] * a + v[1] * b)}`;
+      qd = `M${pc(aT(-hc) + rc, -L)} L${pc(aT(-hc) + rc, -hc)} Q${pc(aT(-hc), -hc)} ${pc(aT(-hc + rc), -hc + rc)} L${pc(aT(hc - rc), hc - rc)} Q${pc(aT(hc), hc)} ${pc(aT(hc) + rc, hc)} L${pc(aT(hc) + rc, L)} L${pc(L, L)} L${pc(L, -L)} Z`;
+    }
+    s += `<clipPath id="${cid}"><path d="${qd}"/></clipPath>`; cg = `<g clip-path="url(#${cid})">`; ce = "</g>";
   }
+  let eg = "", ee = "", band = "";
+  if (soft) {   // the sleeve's own clip: everything but a box past the sleeve end se (it cuts the tube's round end off)
+    const fl = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, fu = [(wr[0] - el[0]) / fl, (wr[1] - el[1]) / fl], B2 = 30 * k, hh = 0.66 * aw, eid = uid("se"), bid = uid("sb");
+    const pq = (a, b) => [se[0] + fu[0] * a - fu[1] * b, se[1] + fu[1] * a + fu[0] * b];
+    s += `<clipPath id="${eid}"><path clip-rule="evenodd" d="${pathD([pq(-B2, -B2), pq(B2, -B2), pq(B2, B2), pq(-B2, B2)])} ${pathD([pq(0, -hh), pq(0.75 * aw, -hh), pq(0.75 * aw, hh), pq(0, hh)])}"/></clipPath><clipPath id="${bid}"><path d="${od(sleeve)}"/></clipPath>`;
+    eg = `<g clip-path="url(#${eid})">`; ee = "</g>";
+    band = `<path d="${pathD([pq(-0.06 * k, -hh), pq(0, -hh), pq(0, hh), pq(-0.06 * k, hh)])}" fill="${c[sl.shade]}" clip-path="url(#${bid})"/>`;
+    s += cg + `<path d="${od(fore)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>` + eg + `<path d="${od(sleeve)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>` + ee;
+    s += `<path d="${pathD([pq(0, -0.55 * aw), pq(0, 0.55 * aw)], false)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}"/>` + ce;
+  } else {
   s += cg;
   for (const t of [fore, sleeve]) if (t) s += `<path d="${od(t)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
   s += ce;
+  }
   if (idxD) s += `<path d="${idxD}" fill="${c.skin}"/>`;
   s += shape(handD, m.pts, c.skin, c.skinS, k, { ink: false, band: 0.35 }) + line(m.crease, c.skinS, lineW(k));
   s += cg;
-  for (const t of [fore, sleeve]) if (t) s += `<path d="${od(t)}" fill="${t.fill}"/>` + tubeShade(t.axis, t.widths, t.shade);
+  for (const t of [fore, sleeve]) if (t) s += (t === sleeve ? eg : "") + `<path d="${od(t)}" fill="${t.fill}"/>` + tubeShade(t.axis, t.widths, t.shade) + (t === sleeve ? band + ee : "");
   if (sleeve) {
     const cu = lerp2(el, wr, to - 0.07 / P.fa);
-    s += `<path d="${smoothD(tubeOutline([cu, se], [aw * 1.1, aw * 1.1]), true, 0.2)}" fill="${c[sl.shade]}"/>`;
+    if (!soft) s += `<path d="${smoothD(tubeOutline([cu, se], [aw * 1.1, aw * 1.1]), true, 0.2)}" fill="${c[sl.shade]}"/>`;
     if (!folded) s += ellipse(sh, 0.55 * aw, 0.55 * aw, c[sl.fill]);
     s += ce;
     if (fit.elbowTicks && k >= 70) s += tick(sh, el, wr, aw * 1.1, c[sl.shade], k);   // elbow fold only when the outfit asks (knees: fit.ticks)
