@@ -90,7 +90,7 @@ function shot13(t, x) {
 // ---------------------------------------------------------------- the woman (14, 15A, 16, 17)
 // o: { view, rs (J.joroRise / joroSink result), face, held, talk, tilt, blink, hands, lift, sandal (st or null), axe (bool), t }
 function woman(view, t, o) {
-  const q = FW.anchor(view, "riseAt"), WL = FW.waterLine(view, q.x - 420, q.x + 420, t, q.y);
+  const q = o.pt ? FW.anchor(view, "riseAt", o.pt) : FW.anchor(view, "riseAt"), WL = FW.waterLine(view, q.x - 420, q.x + 420, t, q.y);
   const st = { x: q.x, y: q.y, k: q.k, yaw: 0, t, face: o.face ?? "sweet", held: o.held ?? 0, talk: o.talk ?? 0, blink: o.blink ?? 0, tilt: o.tilt ?? 0, ...o.rs.st, hands: o.hands ?? o.rs.st.hands, lift: o.lift, clip: false };
   const D = J.drawJoro(st);
   let body = D.svg;
@@ -133,14 +133,17 @@ function shot15(t, x) {
 function shot15B(t, x) {
   const cut = x.cut[0] ?? 29.6, uB = t - cut, view = FW.VIEWS["F-BANK"], S = begin(view, t, 0.70);
   const q = FW.anchor(view, "fatherBank"), at = { x: q.x, y: q.y, k: q.k, yaw: 30, on: "floor" }, kcm = q.k / HH;
-  const rq = FW.anchor(view, "riseAt"), handed = uB >= 0.80;
+  const D15 = 80, fb = A.fatherBank, ra = A.riseAt, dl = Math.hypot(ra[0] - fb[0], ra[1] - fb[1]);
+  const hp = [fb[0] + (ra[0] - fb[0]) / dl * D15, fb[1] + (ra[1] - fb[1]) / dl * D15, 0];   // Departure 21: she has glided close to the bank
+  const rq = FW.anchor(view, "riseAt", hp), handed = uB >= 0.80;
   const r = J.joroRise(9);
-  const W = woman(view, t, { rs: r, axe: !handed, face: "sweet", blink: 0, tilt: 10 });
+  const W = woman(view, t, { rs: r, axe: !handed, face: "sweet", blink: 0, tilt: 10, pt: hp });
   const hh = (p) => [(p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
   const nod = (uB >= 0.05 && uB < 0.35 ? 10 * Math.sin(Math.PI * (uB - 0.05) / 0.30) : 0) + (uB >= 0.60 && uB < 0.70 ? 4 * Math.sin(Math.PI * (uB - 0.60) / 0.10) : 0);
   const rest = AD.rest(t, { expr: "fear", head: { nod } });
   let st = { ...rest, Y: at.yaw };
-  const P = W.D.palms, shake = (k0) => 0.015 * at.k * Math.sin(2 * Math.PI * 9 * t + k0);
+  const P = W.D.palms;
+  const shake = (k0) => 0.015 * at.k * Math.sin(2 * Math.PI * 9 * t + k0);
   const tA = () => [P.R[0] + shake(0.0), P.R[1] + shake(1.3)], tB = () => [P.L[0] + shake(2.1), P.L[1] + shake(3.4)];
   const o0 = { t, t0: cut + 0.30, ramp: 0.30, pose: "hold", step: false };
   st = reachTo(AD, st, "R", () => hh(tA()), o0);
