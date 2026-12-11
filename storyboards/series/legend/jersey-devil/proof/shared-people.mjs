@@ -75,6 +75,57 @@ const add = (r) => runs.push(r);
   add({ id: "2A F-MPIL Mother head", shotKey: "2A", view: "F-MPIL", t0: 2.5, dur: 1.75, n: 2, p: (u) => u / 1.75, run: (R, u) => ({ inBed: sleeper(R, mother, [325, 362, 46], [455, 372, 38], { t: u, dir: 1, door: -1, eyes: "closed", quiltUp: 0.2 }) }) });
 }
 
+// --- 3 / 4A (F-LOWBED, k ~250: STILL), 4B (F-HEADS: fallBack into the elbows, k ~130)
+{
+  const A = GA(1), clip = A.fallBack({ lead: 9, yaw: 70, stay: 0.3 }), tc = clip.marks.kneeled + 0.6;
+  const still = (R) => { const g = kneelBundle(R, clip, A, tc, { id: 3 }); return { floor: g.floor, onFloor: g.svg + rim(R, girl, g.pose, g.at, 5) }; };
+  add({ id: "3 F-LOWBED girl bundle STILL", shotKey: "3", view: "F-LOWBED", t0: 6.45, dur: 1.05, n: 3, run: (R) => still(R) });
+  add({ id: "4A F-LOWBED girl bundle STILL", shotKey: "4A", view: "F-LOWBED", t0: 7.5, dur: 0.67, n: 4, run: (R) => still(R) });
+  const A2 = GA(1), c2 = A2.fallBack({ lead: 0.55, fall: 0.4, stay: 1.2, recover: 0.8, yaw: 90 }), m2 = c2.marks;
+  add({ id: "4B F-HEADS girl bundle -> fallBack", shotKey: "4B", view: "F-HEADS", t0: 8.17, dur: 1.68, n: 4, run: (R, u) => { const g = kneelBundle(R, c2, A2, m2.kneeled + 0.4 + u, { id: 4 }); return { floor: g.floor, onFloor: g.svg + rim(R, girl, g.pose, g.at, 5) }; } });
+}
+// --- 6 F-FLOOR: the girl kneels on the boards, reaches the blanket (contact u 0.67), lifts it to her chest; Mother sits, then the hand goes to her mouth (2 clips chained)
+{
+  const A = GA(-1), K = A.kneel(6), tK = 1.2 + 0.45 + 0.6, M = MA(1), hm = M.handToMouth(5.5, { seated: true, up: false, keep: true, side: "near" });
+  add({ id: "6 F-FLOOR girl reach blanket -> lift; Mother sits -> hand to mouth", shotKey: "6", view: "F-FLOOR", t0: 11.65, dur: 3.0, n: 6, p: (u) => u / 3.0, run: (R, u) => {
+    const gp = [370, 280, 0], bl = [395, 295, 0], ft = pxAt(R, gp), k = ft.k, bq = pxAt(R, bl), s0 = K.at(tK), at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "floorG" };
+    surf("floorG", ft.x, ft.y);
+    const chest = [-0.35, 2.6], target = (tt) => { const a = clamp((tt - 0.67) / 0.63); const e = a * a * (3 - 2 * a); return [(bq.x - ft.x) / k * (1 - e) + chest[0] * e, (ft.y - bq.y) / k * (1 - e) + chest[1] * e]; };
+    const st = reachTo(A, s0, "L", target, { t: u, t0: 0.25, t1: 3.0, ramp: 0.42, step: false });
+    const held = u >= 0.67, spec = { id: "blanketG", grip: [0, 0], k: 1, turn: false, draw: (x, y) => blanketAt(k, [x, y], 6) };
+    const hp = holdProp(girl, st.pose, at, "L", spec);
+    const gsvg = drawLayered(girl, st.pose, at) + (held ? hp.svg : blanketAt(k, [bq.x, bq.y - 0.1 * k], 6));
+    const mt = hm.hold[0] + 2.15 + u, ms = sitting(R, M, [hm], mt, { feet: [420, 300, 0], noBlanket: true, on: "floorM", id: 6 });
+    return { floor: pool(R, [370, 280, 0], 60) + ms.floor, onFloor: ms.svg + gsvg + rim(R, mother, ms.pose, ms.at, 6.4) + rim(R, girl, st.pose, at, 5) };
+  } });
+}
+// --- 7A F-MSIT (k ~210: STILL, hand at mouth held) / 7B F-TWO (girl STILL k ~177 with the blanket, Mother k ~125: the hand comes down) / 9A / 9B
+{
+  const M = MA(1), hm = M.handToMouth(5.0, { seated: true, up: false, keep: true, side: "near" }), G = GA(-1);
+  add({ id: "7A F-MSIT Mother hand at mouth STILL", shotKey: "7A", view: "F-MSIT", t0: 14.65, dur: 2.65, n: 7, p: () => 0, run: (R) => { const ms = sitting(R, M, [hm], hm.hold[0] + 1.6, { noBlanket: true, id: 7 }); return { floor: ms.floor, onFloor: ms.svg + rim(R, mother, ms.pose, ms.at, 6.4) }; } });
+  const girlStill = (R, id) => {
+    const gp = standing(R, G, [340, 280, 0], 1.0, { yaw: undefined }), k = gp.k, spec = { id: `blanketS${id}`, grip: [0, 0], k: 1, turn: false, draw: (x, y) => blanketAt(k, [x, y], id) };
+    const st = reachTo(G, gp.s, "L", () => [-0.3, 2.5], { t: 1.0, t0: 0, ramp: 0.01, step: false }), hp = holdProp(girl, st.pose, gp.at, "L", spec);
+    return { svg: drawLayered(girl, st.pose, gp.at) + hp.svg, pose: st.pose, at: gp.at, floor: pool(R, [340, 280, 0], 55) };
+  };
+  add({ id: "7B F-TWO girl blanket STILL + Mother hand comes down", shotKey: "7B", view: "F-TWO", t0: 17.3, dur: 3.9, n: 7, p: (u) => u / 3.9, run: (R, u) => {
+    const g = girlStill(R, 7), ms = sitting(R, M, [hm], hm.hold[0] + 1.6 + (u > 1.7 ? 0 : 0) + Math.max(0, u - 1.7) * 1.0 + Math.min(u, 1.7) * 0, { noBlanket: true, id: 7 });
+    return { floor: g.floor + ms.floor, onFloor: ms.svg + g.svg + rim(R, mother, ms.pose, ms.at, 6.4) + rim(R, girl, g.pose, g.at, 5) };
+  } });
+  const rb = M.rockBundle(6, { up: false, lean: 8 }), rb2 = M.rockBundle(6, { up: false, lean: 4 });
+  add({ id: "9A F-TWO Mother rocks k~125 + girl STILL empty-handed", shotKey: "9A", view: "F-TWO", t0: 25.75, dur: 2.45, n: 9, p: (u) => u / 2.45, run: (R, u) => {
+    const gp = standing(R, G, [340, 280, 0], 1.0), ms = sitting(R, M, [rb], rb.hold[0] + 0.7 + u, { id: 9 });
+    return { floor: ms.floor + pool(R, [340, 280, 0], 55), onFloor: ms.svg + drawLayered(girl, gp.s.pose, gp.at) + rim(R, mother, ms.pose, ms.at, 6.4) + rim(R, girl, gp.s.pose, gp.at, 5) };
+  } });
+  add({ id: "9B F-MSIT Mother rockBundle STILL", shotKey: "9B", view: "F-MSIT", t0: 28.2, dur: 2.35, n: 9, p: (u) => u / 2.35, run: (R) => { const ms = sitting(R, M, [rb2], rb2.hold[0] + 1.0, { id: 9 }); return { floor: ms.floor, onFloor: ms.svg + rim(R, mother, ms.pose, ms.at, 6.4) }; } });
+  add({ id: "8A F-MCL2 Mother rockBundle STILL (8C the same)", shotKey: "8A", view: "F-MCL2", t0: 21.2, dur: 1.25, n: 8, p: (u) => u / 1.25, run: (R) => { const ms = sitting(R, M, [rb2], rb2.hold[0] + 1.0, { id: 8 }); return { floor: ms.floor, onFloor: ms.svg + rim(R, mother, ms.pose, ms.at, 6.4) }; } });
+}
+// --- 10 F-BEDDOOR: both lie in the bed at the W end (heads, bodies to (455, 368, 36))
+add({ id: "10 F-BEDDOOR both in bed", shotKey: "10", view: "F-BEDDOOR", t0: 30.55, dur: 3.45, n: 10, run: (R, u) => ({
+  inBed: sleeper(R, mother, [325, 362, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "closed", quiltUp: 0.5 }) + sleeper(R, girl, [350, 338, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "open", quiltUp: 0.5 }), light: "" }) });
+// --- 12 JD-WINDOW (P2, staging check of the bed drawn view-locally): Mother's head on the pillow, eyes open, turned 20 toward the window
+add({ id: "12 JD-WINDOW Mother in bed (staging check)", shotKey: "12", view: "JD-WINDOW", t0: 36.7, dur: 1.7, n: 12, run: (R, u) => ({ inBed: sleeper(R, mother, [325, 362, 46], [455, 372, 38], { t: u, dir: 1, door: -1, eyes: "open", quiltUp: 0.4, extra: { turn: 20 } }) }) });
+
 export const PEOPLE_RUNS = runs;
 export function peopleFor(e, R, u, t) { return e.run(R, u, t) ?? {}; }
 void MS; void reachTo; void holdProp; void prop; void standing; void sitting; void clamp; void faceBoxes; void MA;

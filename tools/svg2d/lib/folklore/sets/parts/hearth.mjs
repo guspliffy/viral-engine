@@ -50,7 +50,7 @@ function bed(c, state, level, T, seed, M) {
     return s;
   }
   // S0 (11 Dec 2026): the ember bed is ONE continuous glowing bed (3 nested flat bands, no gradient) with a few brighter coals, not a scatter of dots
-  const lv = clamp(level), g = clamp(lv * 1.6), br0 = 0.88 + 0.12 * Math.sin(T * 1.3 + seed);
+  const lv = clamp(level), g = clamp(lv * 2.4 + (lv > 0.02 ? 0.2 : 0)), br0 = 0.88 + 0.12 * Math.sin(T * 1.3 + seed);
   const band = (cx, cy, h, rx, ry, fill, a, k) => {
     const pts = [];
     for (let i = 0; i < 16; i++) { const an = i / 16 * Math.PI * 2, r = 1 + 0.13 * Math.sin(i * 2.3 + k) + 0.07 * Math.sin(i * 5.1 + k * 2); const q = pj(c, [cx + Math.cos(an) * rx * r, cy + Math.sin(an) * ry * r, h]); if (!q) return ""; pts.push(q); }
@@ -58,12 +58,52 @@ function bed(c, state, level, T, seed, M) {
   };
   if (g > 0.02) {
     s += band(459, 205, 10, 20, 40, mix(M.ember, M.soot, 0.55), 0.62 * g, seed) + band(460, 205, 11.5, 15, 30, mix(M.ember, M.soot, 0.15), 0.78 * g * br0, seed + 3) + band(461, 205, 13, 9, 18, mix(M.ember, M.flame, 0.5), 0.8 * g * br0, seed + 5);
-    for (let i = 0; i < 4; i++) {
-      const x = 452 + hash(seed + i * 3) * 18, y = 191 + hash(seed + i * 3 + 1) * 28, h = 14 + hash(seed + i * 3 + 2) * 3;
-      const b = clamp(lv * (0.6 + 0.4 * Math.sin(T * (1.2 + hash(seed + i) * 1.6) + i * 2.1)) * 1.6, 0, 1);
-      s += disc(pj(c, [x, y, h]), 3.2 + hash(seed + i + 40) * 1.4, mix(M.ember, M.flame, 0.45), 0.4 + 0.4 * b, 0.6) + disc(pj(c, [x, y, h + 0.4]), 1.3, M.flame, 0.2 + 0.5 * b * b, 0.6);
+    // S0 / FABLE-CHECK 12: 10 irregular coals 4-8 cm (0.15-0.3 hh), #e0662e -> #7a2e1e, pulse 20 % per 40 f, never a circle
+    for (let i = 0; i < 10; i++) {
+      const cx = 447 + hash(seed + i * 3) * 26, cy = 190 + hash(seed + i * 3 + 1) * 30, h = 12 + hash(seed + i * 3 + 2) * 3, r = 2 + hash(seed + i + 40) * 2, nv = 5 + (i % 3);
+      const pulse = 1 + 0.2 * Math.sin(2 * Math.PI * (T * 30 / 40) + hash(seed + i + 90) * 6.283), pts = [];
+      for (let v = 0; v < nv; v++) { const an = v / nv * Math.PI * 2 + hash(seed + i * 7 + v) * 0.6, rr = r * (0.65 + 0.7 * hash(seed + i * 11 + v * 3)), q = pj(c, [cx + Math.cos(an) * rr * 1.3, cy + Math.sin(an) * rr * 1.3, h]); if (q) pts.push(q); }
+      if (pts.length > 2) s += `<path d="M${pts.map((q) => `${n(q.x)},${n(q.y)}`).join("L")}Z" fill="${mix(M.ember, "#7a2e1e", hash(seed + i + 70) * 0.8)}" opacity="${n(clamp((0.5 + 0.45 * hash(seed + i + 50)) * pulse * (0.65 + 0.8 * lv), 0, 0.95))}"/>`;
+    }
+    if (state === "embers") for (let w = 0; w < 2; w++) {   // two thin smoke wisps (S0)
+      const ph = (T / (4.5 + w) + w * 0.5) % 1, base = pj(c, [455 + w * 9, 198 + w * 14, 16]); if (!base) continue;
+      const ptsW = Array.from({ length: 6 }, (_, q) => [base.x + Math.sin(T * 0.8 + q * 0.9 + w * 2) * 5 * base.s * (q / 5), base.y - q / 5 * 26 * base.s * (0.6 + 0.4 * ph)]);
+      s += `<path d="M${ptsW.map((q) => `${n(q[0])},${n(q[1])}`).join("L")}" fill="none" stroke="${mix(M.wash, "#9a9aa4", 0.5)}" stroke-width="${n(1.6 * base.s)}" stroke-linecap="round" opacity="${n(0.32 * (1 - ph * 0.5))}"/>`;
     }
   }
+  return s;
+}
+
+// S0 / FABLE-CHECK 12 (11 Dec 2026): THE FIRE. level 0.4+ = 5 flame tongues, tallest 1.6 hh (41 cm) in the 4.0 hh opening, base 2.4 hh (61 cm) wide, body #f2a93b, core #ffd27a, tips #e0662e, heights +-12 % on a
+// 4 f hash, 2-3 logs #3a2a2a under, a warm glow on the opening's back wall. Screen-space tongues at the fire's projected base (they read from every camera). tall = cm of the tallest tongue.
+const FLAME = { body: "#f2a93b", core: "#ffd27a", tip: "#e0662e", log: "#3a2a2a" };
+function flames(c, level, T, seed, tall, nT = 5) {
+  const fp = pj(c, FIRE); if (!fp || level < 0.05) return "";
+  const k = fp.s, lv = clamp(level), cnt = lv < 0.15 ? 2 : lv < 0.4 ? 3 : nT, f4 = Math.floor(T * 30 / 4), W = 61 / cnt;
+  const R = [0.5, 0.78, 1, 0.72, 0.46], X = cnt === 5 ? [-2, -1, 0, 1, 2] : cnt === 3 ? [-1, 0, 1] : [-0.5, 0.5];
+  let s = "";
+  // 2-3 logs under the fire (capsules in the picture at the base)
+  [[-14, 4, -8, 30], [12, 2, 10, 27], [0, -4, 3, 24]].slice(0, lv < 0.15 ? 2 : 3).forEach(([dx, dy, rot, L], i) => {
+    const a = rot * Math.PI / 180, hx = Math.cos(a) * L / 2 * k, hy = Math.sin(a) * L / 2 * k;
+    s += `<path d="M${n(fp.x + dx * k - hx)},${n(fp.y + dy * k - hy * 0.4)}L${n(fp.x + dx * k + hx)},${n(fp.y + dy * k + hy * 0.4)}" stroke="${FLAME.log}" stroke-width="${n(7 * k)}" stroke-linecap="round" fill="none" opacity="0.95"/>`;
+  });
+  const flame = (cx, h, w, sway, col, a) => `<path d="M${n(cx - w)},${n(fp.y)}Q${n(cx - w * 0.95)},${n(fp.y - h * 0.5)} ${n(cx + sway)},${n(fp.y - h)}Q${n(cx + w * 0.95)},${n(fp.y - h * 0.5)} ${n(cx + w)},${n(fp.y)}Z" fill="${col}" opacity="${a}"/>`;
+  const order = X.map((x, i) => i).sort((a, b) => R[cnt === 5 ? a : 2] - R[cnt === 5 ? b : 2]);
+  for (const i of order) {
+    const r = cnt === 5 ? R[i] : [0.8, 1, 0.8][i] ?? 0.8, h = tall * lv0(lv) * r * (1 + 0.12 * (hash(seed + f4 + i * 3) * 2 - 1)) * k, cx = fp.x + X[i] * W * 0.62 * k, w = W * 0.55 * k, sway = Math.sin(T * (5 + i) + i * 1.7 + seed) * w * 0.35;
+    s += flame(cx, h, w, sway, FLAME.tip, 0.95) + flame(cx, h * 0.82, w * 0.72, sway * 0.8, FLAME.body, 1) + flame(cx, h * 0.5, w * 0.4, sway * 0.5, FLAME.core, 0.95);
+  }
+  return s;
+}
+const lv0 = (lv) => clamp(0.55 + lv * 0.95, 0.5, 1.15);   // level .45 -> 0.98 of the tallest, .85 -> 1.15, .25 -> .79
+// the fire's warm glow on the opening's back wall (3 nested flat bands, no gradient)
+function backGlow(c, level, M, seed) {
+  if (level < 0.03) return "";
+  const g = clamp(level / 0.45, 0, 1.6); let s = "";
+  [[60, 55, 0.07], [42, 38, 0.1], [24, 22, 0.14]].forEach(([ry, rh, a], i) => {
+    const pts = []; for (let v = 0; v < 14; v++) { const an = v / 14 * Math.PI * 2, r = 1 + 0.06 * Math.sin(v * 2.7 + seed + i), q = pj(c, [480, 205 + Math.cos(an) * ry * r, 30 + Math.sin(an) * rh * r]); if (!q) return; pts.push(q); }
+    s += `<path d="M${pts.map((q) => `${n(q.x)},${n(q.y)}`).join("L")}Z" fill="${M.glowFire}" opacity="${n(a * g)}"/>`;
+  });
   return s;
 }
 
@@ -136,17 +176,14 @@ export function hearth(c, state = "fire", u = 0, o = {}) {
   if (state === "wet") level = 0;
   const flameOn = (state === "fire" || state === "flare" || state === "ashBurst") && level > 0.02;
   // the base hearth: its own tongues only at flame states; its glow rings follow `fire`
-  const baseFire = flameOn ? level : 0;
+  const baseFire = flameOn ? 0.012 : 0;   // S0: our own flames + glow below (RF.hearth tongues are not drawn)
   let svg = RF.hearth(c, T, { ...(o.st ?? {}), fire: baseFire });
   svg += bed(c, state, state === "embers" ? level : flameOn ? Math.min(1, level + 0.2) : 0, T, seed * 7, M);
   const fp = pj(c, FIRE);
-  if (state === "flare" && fp) {             // the roar: taller tongues + a hot core up to the lintel
-    const k = fp.s, hh = 92 * clamp(level);
-    svg += tongues(LK, fp.x, fp.y, hh * k * 0.9, T * 1.3, clamp(level), 5) + tongues(LK, fp.x - 8 * k, fp.y + 3 * k, hh * k * 0.62, T * 1.1 + 0.7, clamp(level) * 0.9, 9)
-      + tongues(LK, fp.x + 7 * k, fp.y - 2 * k, hh * k * 0.5, T * 1.6 + 1.9, clamp(level) * 0.85, 13)
-      + disc(pj(c, [458, 205, 48]), 9, M.flameCore, 0.55 * clamp(level)) + disc(pj(c, [458, 205, 80]), 5, M.flameCore, 0.4 * clamp(level));
-  }
-  if (state === "ashBurst" && fp && level > 0.02) svg += tongues(LK, fp.x, fp.y, 38 * fp.s * 0.6, T, level, 3);
+  svg += backGlow(c, flameOn ? level : 0, M, seed);
+  if (state === "fire") svg += flames(c, level, T, seed, 41);
+  if (state === "flare") { const tall = 61 * (u < 0.33 ? 1 : 1 - 0.4 * E((u - 0.33) / 0.3)); svg += flames(c, 1, T, seed, tall) + ""; }
+  if (state === "ashBurst" && fp && level > 0.02) svg += flames(c, level, T, seed, 25, 3);
   const tint = o.steamTint ?? mix(mix(M.wash, "#ffffff", 0.3), M.flag, 0.15);
   let over = "";
   if (state === "wet") over += steam(c, u, T, seed * 5, tint);
