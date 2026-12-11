@@ -148,8 +148,8 @@ function draw10(t, x) {
   const hm = SW.ANCHORS.handMeet, swing = swayOf(t);
   const tg = Math.max(x.talk("L07", t), x.talk("L08", t));
   const blink = ((t * 30 | 0) % 97 === 0) ? 1 : 0;
-  const gn = HM.roomHammock(view, "gran", t, { pose: "sit", x: A ? GRAN_X : GRAN_XB, swing, hand: hm, expr: tg > 0.03 ? { state: "talk", talk: tg, look: 1 } : { state: "stern", look: 1 } });
-  const gr = A ? HM.roomHammock(view, "girl", t, { pose: "sit", x: GIRL_X, swing, hand: hm, expr: { state: "fear", look: -1, blink } }) : null;   // 10B (H-GRAN): the girl is out of frame, not drawn (no face logged for her)
+  const gn = HM.roomHammock(view, "gran", t, { pose: "sit", x: A ? GRAN_X : GRAN_XB, swing, hand: A ? "lap" : hm, expr: tg > 0.03 ? { state: "talk", talk: tg, look: 1 } : { state: "stern", look: 1 } });
+  const gr = A ? HM.roomHammock(view, "girl", t, { pose: "sit", x: GIRL_X, swing, hand: "lap", expr: { state: "fear", look: -1, blink } }) : null;   // 10B (H-GRAN): the girl is out of frame, not drawn (no face logged for her)
   let rim = "";
   const fl = SW.reach(view, SW.ANCHORS.flame);
   if (fl) rim = bodyLight(gran, gn.s.pose, { ...gn.s.at, on: "floor" }, { from: [fl.x, fl.y], col: LK.E.candle, a: 0.3 });

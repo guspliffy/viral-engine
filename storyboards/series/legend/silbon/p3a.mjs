@@ -128,7 +128,7 @@ const himFront = (GC, D) => GC.room.wrap(D.front);
 const KNEEL_AT = [130, -405, 0];
 const STEP = false;   // lean only: with the step the hand waits until t0 + 2 x ramp and the kneeling body would slide
 const CX22 = 288;   // pans plan x -62..228 into the frame at F 1050 (gran head at the left edge, her start at the right)
-const T_REACH = 58.40, T_HELD = 58.70, T_SLIDE_END = 59.40;
+const T_REACH = 58.10, T_HELD = 58.70, T_SLIDE_END = 59.40;
 function draw21(t, x) {
   const th = begin(21), u = t - x.t0, view = SW.view("H-TABLE", { F: 750 }), R = roomOf(21, t, x, view, th), G = gapOf(view), GC = RM.gapClip(view);
   const gf = px(view, KNEEL_AT), kG = 25.5 * gf.s, tp = px(view, TABLE_PLATE), sp = tp.s, pit = pitchOf(view);
