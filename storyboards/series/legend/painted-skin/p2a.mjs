@@ -212,7 +212,7 @@ function girlSweep(t, k, q) {
   SW ??= walkTo(AGL, { ...AGL.rest(0), x: 0 }, -4.0, {});
   const s = play(1.8, SW), u = clamp((t - 42.45) / 0.85);
   const at = { x: lerp(1400, -300, u) + s.x * k, y: q.y + 0.2 * k, k, yaw: s.yaw };
-  return `<g opacity="0.6" style="mix-blend-mode:multiply">${PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowGround })}</g>`;
+  return `<g opacity="0.6" style="mix-blend-mode:multiply">${PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowGround, silent: true })}</g>`;
 }
 
 export const shots = [{ shot: 16, draw: draw16 }, { shot: 17, draw: draw17 }, { shot: 18, draw: draw18 }, { shot: 19, draw: draw19 }];
