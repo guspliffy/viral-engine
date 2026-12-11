@@ -104,7 +104,7 @@ function draw11(t, x) {
     const wAt0 = { x: wq.x, y: wq.y, k: wk, yaw, on: "floor" };
     if (t < TURN_T0) {
       const target = () => [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk];
-      ws = reachTo(AW, state, "L", target, { t, t0: 26.45, t1: TURN_T0, ramp: 0.3, pose: "open", step: false });
+      ws = reachTo(AW, state, "L", target, { t, t0: 26.70, t1: TURN_T0, ramp: 0.3, pose: "open", step: false });
     }
     const wAt = { ...wAt0, x: wq.x + ws.x * wk };
     floorLog(wAt.y);
@@ -137,15 +137,15 @@ function draw12(t, x) {
 
 // ================================================================================================ shots 13 + 14: the girl's shadow on the door paper
 // walkTo's own timing (feet.mjs): the clip is tIn 0.7 (turn into profile) + the walk + tOut (settle), 3.64 s for { dur: 1.40 } (the cycle T clamps at half: o.dur 1.40 is the walk, not the clip). The spec's "from 30.80" can only
-// mean the visible part, so the clip starts at 32.20 - dur (she stands from 32.20); the exit (spec 33.80-34.35, dur 0.55) needs a 1.0 s turn through the front in walkTo, so the turn is a fast turnTo from the jerk
+// mean the visible part, so the clip starts at 29.10: she enters the paper at 30.8 (clip t 1.7, the root runs 1.1-2.5), arrives under the whisk by 31.7 and has settled at 32.74; the exit (spec 33.80-34.35, dur 0.55) needs a 1.0 s turn through the front in walkTo, so the turn is a fast turnTo from the jerk
 // (33.10) and the walk-away starts at 33.55 (AG2 faces left: no flip).
-const STAND_T = 32.20, JERK_T = 33.10, TURN_DUR = 0.35, EXIT_T = JERK_T + TURN_DUR + 0.1, WALK_X0 = -4.0, WALK_X1 = 0.3;
+const JERK_T = 33.10, TURN_DUR = 0.35, EXIT_T = JERK_T + TURN_DUR + 0.1, WALK_X0 = -4.0, WALK_X1 = 0.3;
 const AG2 = actor(girl, { dir: -1 });
 let WALK = null, TURN = null, BACKWALK = null, WALK_T0 = 0;
 const girlState = (t) => {                                                    // the shadow girl's state at board time t (shots 13 + 14)
   if (!WALK) {
-    WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, { dur: 1.40 }); WALK_T0 = STAND_T - WALK.dur;
-    TURN = turnTo(AG, play(JERK_T - WALK_T0, WALK) && { pose: play(JERK_T - WALK_T0, WALK).pose, Y: play(JERK_T - WALK_T0, WALK).yaw, x: WALK_X1 }, -35, { dur: TURN_DUR });
+    WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, { dur: 1.40 }); WALK_T0 = 29.10;
+    const e = play(WALK.dur, WALK); TURN = turnTo(AG, { pose: e.pose, Y: e.yaw, x: WALK_X1 }, -35, { dur: TURN_DUR });
     BACKWALK = walkTo(AG2, { ...AG2.rest(0), x: WALK_X1 }, WALK_X0, { dur: 0.55 });
   }
   if (t < WALK_T0) return { pose: AG.rest(0).pose, yaw: AG.rest(0).Y, x: WALK_X0 };
