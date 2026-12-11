@@ -160,7 +160,7 @@ const DOOR_VIEWS = new Set(["JD-DOOR", "JD-DOOR-REV", "JD-GAP", "JD-ROOM"]);
 //   doorBar 0..1, shoe { slip, swing, off, lean }, bow 0..0.06, gapLight 0..1 (K5 doorHardware on the yard door; drawn when any is passed, and by default in the door views), firelight 1 (the painted fire light),
 //   stool "hearth" (Rawhead spot, default) | "door" (plan (95, 360), under the horseshoe nail, shots 8 on).
 function stormParts(view, t = 0, o = {}) {
-  const jd = !!JD_VIEWS[view], T = o.T ?? t, c = jdCam(view, o.p ?? 0), sp = jd ? {} : RS.SHOTS[firstShot(view)] ?? {}, pl = JD_VIEWS[view]?.place ?? {};
+  const jd = !!JD_VIEWS[view], T = o.T ?? t, c = jdCam(view, o.p ?? 0, o.over ?? {}), sp = jd ? {} : RS.SHOTS[firstShot(view)] ?? {}, pl = o.place ?? JD_VIEWS[view]?.place ?? {};   // S0: o.over (camera override of a framing), o.place (view-local placement override)
   RS.resetIds(); RF.resetIds(); RF2.resetIds(); STM.resetIds();
   const storm = o.storm ?? 1, flash = o.flash ?? 0, fire = o.fire ?? 0.45, slat = o.slat ?? 0, sh = o.shutter ?? (jd ? 0 : undefined), shut = sh === undefined ? 0 : clamp((sh - 0.6) / 0.4);
   LK.mood(o.threat ?? 0.45);
