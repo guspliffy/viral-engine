@@ -3,3 +3,5 @@
 - elder hair `topknot`, face `longbeard` (white brows, no blush).
 - woman hair `loops`; pose.expr `shut` (key `tie` optional).
 - Colours: `sash`, `lining`, `wrap`, `brow`.
+## F1 skin.mjs
+- `skin.mjs`: `skinCloth(person, state, u, { at, dir, lining, shake })` = any stock person as an empty cloth skin (flat on a table with lips painted in 2 strokes / held + shake / slide / pile / roll; eyes are real holes, cream silk lining, `lining` = a second person's face inside); `skinLast()` gives grips, mouth and brush-tip points. Painted Skin, 11 Dec 2026.
