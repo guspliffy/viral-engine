@@ -38,20 +38,28 @@ function girlAt(R, t, x) {
 }
 
 // Mother asleep, face to the wall (door -1), eyes shut, quilt to the chin; the stock turn fixed (turnAt -1); mouth moves on L02 with the lids shut
+// the curse is shaped (Sol 3): stress pulses on THIR(teen) 2.75, ONE 4.90, DE(vil) 5.50 open the mouth to full, the unstressed syllables stay at half, and the head
+// digs into the pillow (down 2.2 % hh, a 1.5 % swell) on each pulse: a jaw / brow change the stock face can't draw with the lids shut
+const STRESS = [[2.75, 0.13], [3.12, 0.1], [4.9, 0.12], [5.5, 0.1]];
+const stressAt = (t) => STRESS.reduce((m, [c, w]) => Math.max(m, Math.exp(-(((t - c) / w) ** 2))), 0);
 function motherAt(R, t, x, k) {
-  const h = pxAt(R, [325, 362, 46]), f = pxAt(R, [455, 372, 38]), tk = x.talk("L02", t);
+  const h = pxAt(R, [325, 362, 46]), f = pxAt(R, [455, 372, 38]), st = stressAt(t), tk = clamp(x.talk("L02", t) * (0.5 + 0.7 * st)), kk = (k ?? h.k) * (1 + 0.015 * st);
   const expr = { state: tk > 0.03 ? "talk" : "calm", talk: tk, look: -1, blink: 1 };
-  return headInBed(t, { person: mother, x: h.x, y: h.y, k: k ?? h.k, dir: 1, door: -1, eyes: "closed", quiltUp: 0.2, turnAt: -1, turnDur: 0.001, expr, body: { to: [f.x, f.y], kTo: f.k } });
+  return headInBed(t, { person: mother, x: h.x, y: h.y + 0.022 * kk * st, k: kk, dir: 1, door: -1, eyes: "closed", quiltUp: 0.2, turnAt: -1, turnDur: 0.001, expr, body: { to: [f.x, f.y], kTo: f.k } });
 }
 
-// his shadow on the lit S wall (y 400), through the bundle's plan centre
+// his shadow on the lit S wall (y 400), HUGE (Director F1): scale 2.3 (head + neck x 150-650, y 300-950 at f 12), the wall point moved W 28 cm (the plan `bundle`
+// for the projection only) so the blob sits behind the bundle / Mother's side; it swells 2.5 % on a 2.2 s breath so the held profile is never dead; from "devil"
+// the scale eases 2.3 -> SC_WING in 14 f so the opened wings span the wall (x 60-1020, y 250-1000)
+const SC_RISE = 2.3, SC_WING = 1.25;
 function shadowAt(R, t, s, o = {}) {
-  return JD.shadow(t, s, { cam: R.cam, light: FIRE_AT, bundle: [425, 352, 123], wall: { y: 400 }, hh: HH, dir: 1, id: "p1a", ...o }).svg;
+  const e = easeOutSine((t - 5.66) / 0.47), sc = (SC_RISE + (SC_WING - SC_RISE) * (t > 5.66 ? e : 0)) * (1 + 0.025 * Math.sin(Math.PI * 2 * t / 2.2) * (t > 5.66 ? 0 : 1));
+  return JD.shadow(t, s, { cam: R.cam, light: FIRE_AT, bundle: [397, 352, 123], wall: { y: 400 }, hh: HH, dir: 1, id: "p1a", scale: sc, ...o }).svg;
 }
 
 function frame(t, x, view, p, over) {
   resetIds();
-  const R = jdRoom(view, t, { sets: x.TIM.sets, over, p, seed: x.shot });
+  const R = jdRoom(view, t, { sets: x.TIM.sets, over: view === "F-MPIL" ? over : { pitch: -7, ...(over ?? {}) }, p, seed: x.shot });
   const wing = t >= 5.66, sh = shadowAt(R, t, wing ? JD.wingsOpenShadow(t - 5.66) : JD.riseShadow(Math.min(t, 2.4)));
   const pool = R.poolAt([440, 352], { r: 60 });
   const mk = view === "F-MPIL" ? pxAt(R, [325, 362, 46]).k : undefined;
@@ -66,5 +74,5 @@ function frame(t, x, view, p, over) {
 
 export const shots = [
   { shot: 1, draw: (t, x) => frame(t, x, "JD-BED", easeOutSine((t - x.t0) / 2.5)) },
-  { shot: 2, draw: (t, x) => x.fr === "A" ? frame(t, x, "F-MPIL", (t - 2.5) / 1.75, { push: [1150, 1190] }) : frame(t, x, "F-WIDE2", (t - 4.25) / 2.2) },
+  { shot: 2, draw: (t, x) => x.fr === "A" ? frame(t, x, "F-MPIL", (t - 2.5) / 1.75, { push: [1150, 1190] }) : frame(t, x, "F-WIDE2", (t - 4.25) / 2.2, { F: 1150, push: [1150, 1190] }) },
 ];
