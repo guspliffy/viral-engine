@@ -114,6 +114,8 @@ export const JD_VIEWS = {
   "JD-ROOM": JV([12, 50, 165], 48, 14, 850, { what: "wide from the NW corner: bed, hearth, door, rug", marks: [["mother", 330, 250, 0], ["girl", 370, 235, 0], ["he", 455, 205, 0]] }),
   "JD-LAP": JV([280, 310, 75], -22, 10, 1300, { push: [1300, 1380], what: "Mother on the rug by the hearth, his head in her lap, the girl's hand at frame left", marks: [["mother", 390, 290, 0]] }),
 };
+// the bed drawn with its pillow at the W end (K4b): the bed's own draw function sees a camera whose plan x is mirrored about the bed's centre (x' = 770 - x), the light mirrored with it
+const BED_MX = 770, flipCam = (c, X = BED_MX) => { const m = (p) => [X - p[0], p[1], p[2]]; return { ...c, C: m(c.C), project: (p) => c.project(m(p)), depth: (p) => c.depth(m(p)), poly: (P, zn) => c.poly(P.map(m), zn) }; };
 const jdCam = (view, p = 0, over = {}) => JD_VIEWS[view] ? RS.cam(JD_VIEWS[view], p, over) : RS.cam(view, p, { ...(RS.SHOTS[firstShot(view)] ?? {}), ...over });
 function jdSpots(view) {
   const c = jdCam(view, 0), out = [];
@@ -138,7 +140,8 @@ function drawStorm(view, t = 0, o = {}) {
   const bands = STM.slatBands(LK, c, { slat, flash, shutter: sh }), moon = clamp(0.5 * storm + 0.8 * flash) * (1 - 0.85 * shut);
   const lt = { amb: 0.2 + 0.08 * clamp(storm), lit: 0.6 + 0.9 * clamp(fire) };
   const furn = RF.dresser(c, lt) + RF.hearth(c, T, { fire }) + RF.stool(c, lt) + herbs(c, T, lt) + ((o.chair ?? JD_VIEWS[view]?.chair ?? 1) ? RF2.chair(c, T, { rock: o.rock ?? 0, ...lt }) : "");
-  const bed = RF2.bed(c, { layer: "back", ...lt }), cover = RF2.bedCover(c, { body: o.body ?? 0, ...lt });
+  const pillW = (o.pillow ?? (jd ? "W" : "E")) === "W", bc = pillW ? flipCam(c) : c, bl = pillW ? { ...lt, light: [BED_MX - RF.FIRE_AT[0], RF.FIRE_AT[1], RF.FIRE_AT[2]] } : lt;
+  const bed = RF2.bed(bc, { layer: "back", ...bl }), cover = RF2.bedCover(bc, { body: o.body ?? 0, ...bl });
   const wOK = c.depth([220, 400, 122]) > 25, glass = wOK ? STM.glass(LK, c, { storm, flash, T, seed: o.seed ?? 1 }) : "", leaf = sh === undefined || !wOK ? "" : STM.shutter(LK, c, { shutter: sh, fire, flash });
   const firePool = fire > 0.02 && c.depth(RF.FIRE_AT) > 14 ? (() => { const q = c.project(RF.FIRE_AT), lv = fire, Rp = Math.min(1600, 200 * q.s * (0.7 + 0.3 * lv)), core = Math.min(Rp * 0.6, 70 * q.s * (0.7 + 0.3 * lv));
     return LK.lightBlobs(q.x, q.y, [Rp, Rp * 0.68, core], LK.M.glowFire, [0.1 * lv, 0.16 * lv, 0.26 * lv], 11, 1); })() : "";
