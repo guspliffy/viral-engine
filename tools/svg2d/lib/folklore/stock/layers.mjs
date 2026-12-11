@@ -19,6 +19,12 @@
 //   st: person (required), x, y = head centre px, k (150), dir +1 | -1 (chin to screen left / right), door +1 | -1 (turns toward screen down / up),
 //   turn (deg <= 25), turnAt (0.3 s), turnDur (0.6), rise (1.6 s), riseDur (0.5), look, quilt { a, b, c, shade, ink }, cover (false = edge +
 //   knuckles only), expr, breath (0.006 hh). The person's freckles6 / spikes layers are drawn on the head too.
+//   L1 (11 Dec 2026, Painted Skin): the face ctx carries sp (= def.faceSpec(id)), so man head `scholar` (Wang) needs no local wrapper.
+//   st.eyes "open" | "closed" (sets expr.blink 0 | 1), st.quiltUp 0..1 (a fixed quilt edge: 0 = under the chin, 1 = the nose line; replaces the rise).
+//   st.body = true | { to: [x, y] (screen point of the feet end on the quilt top), kTo (px per hh there, perspective; default k), len (5.4 hh when no `to`) }:
+//     the SLEEPER: a body-length quilt lump (shoulders 0.84, hips 0.66, knees 0.46, rounded feet end) in the quilt's own colours (quilt.a body,
+//     shade folds, cream turn-down 0.2 at the chin, 3 gold scrolls), no patchwork collar, no knuckles. With `to` the head's roll follows the body
+//     (neck axis toward the feet: computed, `dir` is not used). Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
@@ -393,11 +399,7 @@ function hairPin(person, G, c) {
   const { k } = G; if (k < 40) return "";
   const F = headOf(person, G), kind = person.id.hair, col = pc(c, "pin"), bead = pc(c, "pinBead"), lw = Math.max(2, 0.04 * k);
   let a, b, e;
-  if (kind === "loops") {   // FABLE-CHECK 15 item 3: 0.9 long, horizontal through both loop bases (the loops sit 0.04 into the crown), a bead of r 0.05 hanging 0.12 on the screen-right end
-    const cx = -0.06 * F.s, y = -1.05 * F.ry * 1.07 * Math.sqrt(Math.max(0, 1 - ((0.13 * F.cy) / (F.rx * 1.07)) ** 2)) + 0.03, hl = Math.max(0.06, 0.45 * Math.abs(F.cy)), lw2 = Math.max(1.8, 0.036 * k);
-    const pa = F.p(cx - hl, y), pb = F.p(cx + hl, y), pd = F.p(cx + hl, y + 0.12), r = Math.max(1.3, 0.05 * k);
-    return line([pa, pb], INK, lw2 + 2.4) + line([pa, pb], col, lw2) + line([pb, pd], INK, Math.max(1, 0.012 * k) + 1.6) + line([pb, pd], col, Math.max(0.8, 0.012 * k)) + ellipse(pd, r, r, bead, { stroke: INK, sw: Math.max(1, 0.014 * k) });
-  }
+  if (kind === "loops") return "";   // L1 (11 Dec 2026): the loops pin is drawn in the hair layer (BACK_LAYERS.hairPin = hairPinUnder)
   if (kind === "bun") {
     if (!F.back && F.as < 0.3) return "";
     const bx = -F.s * 0.5, by = 0.2; a = [bx - 0.26, by - 0.1]; b = [bx + 0.24, by + 0.1]; e = b;
@@ -410,6 +412,19 @@ function hairPin(person, G, c) {
   if (kind !== "bun") return pin;
   const [mk, mid] = maskOf(headHole(person, G, c));   // the bun is behind the head: only the part of the pin outside the head and hair shows
   return mk + `<g mask="url(#${mid})">${pin}</g>`;
+}
+
+// L1 lib-root (11 Dec 2026): the loops pin in the HAIR layer (drawStock o.under = behind the loops, the fall, the cap and the face outline), so the loop strands
+// cross over it and it shows through the loop holes: "a pin through the loops". 0.9 hh long (half 0.45 |cos yaw|), horizontal at the loop centres
+// (crown - 0.09), a slim tapered stick (0.022 hh at the bead end -> 0.010 at the tip), ink 0.010 k, a bead r 0.04 hh ON the screen-right end. All sizes
+// scale with k like the loops (no fixed px but the 1.2 px ink floor). Colours pin (white jade on girl-loops) and pinBead.
+function hairPinUnder(person, G, c) {
+  const { k } = G; if (k < 40 || person.id.hair !== "loops") return "";
+  const F = headOf(person, G), col = pc(c, "pin"), bead = pc(c, "pinBead"), ink = Math.max(1.2, 0.01 * k);
+  const cx = -0.06 * F.s, y = -1.05 * F.ry * 1.07 * Math.sqrt(Math.max(0, 1 - ((0.13 * F.cy) / (F.rx * 1.07)) ** 2)) + 0.04 - 0.13, hl = Math.max(0.06, 0.45 * Math.abs(F.cy));
+  const w0 = 0.011, w1 = 0.005, x0 = cx - hl, x1 = cx + hl;   // half thickness at the tip (screen left) and at the bead end (screen right)
+  const stick = toScreen(F, [[x0, y], [x0 + 0.04, y - w1], [x1, y - w0], [x1, y + w0], [x0 + 0.04, y + w1]]), r = 0.04 * k, pb = F.p(x1, y);
+  return `<path d="${pathD(stick)}" fill="${col}" stroke="${INK}" stroke-width="${n(ink)}" stroke-linejoin="round"/>` + ellipse(pb, r, r, bead, { stroke: INK, sw: ink });
 }
 
 // the gourd on the belt at the wearer's left hip: two bulbs (0.24 above, 0.34 below), cord 0.14, hangs straight down from the belt knot
@@ -577,7 +592,7 @@ export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshir
 export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
 const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist"];   // Painted Skin layers have their own k gates
-export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder };
+export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
   const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn
@@ -589,18 +604,54 @@ export function drawLayered(person, pose = {}, at = {}, o = {}) {
 
 // ------------------------------------------------------------------------------------------------ a head on the pillow (any stock person)
 const QUILT = { a: "#A8543C", b: "#C8A060", c: "#5E7A6A", shade: "#8E4632", ink: "#4A2C30" };
+const QUILT_BODY = { a: "#6a4a7a", shade: "#4a3058", ink: "#2a1a30", turn: "#f4ead8", gold: "#c9a24a" };
+// the sleeper's quilt lump (headInBed st.body): body coords x (hh across, the head's local x on screen) and s (0 = the quilt edge at the chin, 1 = the feet end)
+const BODY_HW = [[0, 0.8], [0.07, 0.86], [0.18, 0.8], [0.32, 0.7], [0.43, 0.63], [0.53, 0.67], [0.64, 0.6], [0.77, 0.5], [0.87, 0.46], [0.95, 0.47], [1, 0.4]];
+const bodyHw = (u) => { for (let i = 1; i < BODY_HW.length; i++) if (u <= BODY_HW[i][0]) { const [a, wa] = BODY_HW[i - 1], [b, wb] = BODY_HW[i]; return lerp(wa, wb, (u - a) / (b - a)); } return 0.4; };
+function sleeper(F, k, ey, st, q) {
+  const bo = st.body === true ? {} : st.body, N0 = F.p(0, ey), to = bo.to ? [bo.to[0] ?? bo.to.x, bo.to[1] ?? bo.to.y] : F.p(0, ey + (bo.len ?? 5.4));
+  const kT = bo.kTo ?? k, ax = [to[0] - N0[0], to[1] - N0[1]], tl = F.tilt * D2R, X = [Math.cos(tl), Math.sin(tl)];
+  const at = (x, u) => { const kk = lerp(k, kT, u); return [N0[0] + ax[0] * u + X[0] * x * kk, N0[1] + ax[1] * u + X[1] * x * kk]; };
+  const edge = [[-0.8, 0.08], [-0.55, 0.045], [-0.25, 0.012], [0.1, -0.008], [0.45, 0.012], [0.7, 0.05], [0.82, 0.09]].map(([x, dy]) => [x, ey + dy]);
+  const U = Array.from({ length: 23 }, (_, i) => 0.03 + (i / 22) * 0.93);
+  const cap = Array.from({ length: 7 }, (_, i) => { const a = (i / 6) * Math.PI, w = bodyHw(1) * 0.98; return [-w * Math.cos(a), 0.96 + 0.04 * Math.sin(a) * 1.6]; });
+  const out = [...toScreen(F, edge), ...U.map((u) => at(bodyHw(u), u)), ...cap.slice().reverse().map(([x, u]) => at(-x, Math.min(u, 1.02))), ...U.slice().reverse().map((u) => at(-bodyHw(u), u))];
+  const d = smoothD(out, true, 0.18), cid = uid("qb"), side = X[1] >= 0 ? 1 : -1, ink = 2 * inkW(k);
+  let s = `<path d="${d}" fill="none" stroke="${q.ink}" stroke-width="${n(ink)}" stroke-linejoin="round"/><path d="${d}" fill="${q.a}"/><clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">`;
+  // the flank turned away from the light (screen-down side) in shade, a soft lit ridge along the body
+  const flank = [...U.map((u) => at(side * bodyHw(u) * 1.2, u)), ...U.slice().reverse().map((u) => at(side * bodyHw(u) * 0.42, u))];
+  s += `<path d="${smoothD(flank, true, 0.2)}" fill="${q.shade}" opacity="0.45"/>`;
+  s += line(U.slice(2, -2).map((u) => at(-side * bodyHw(u) * 0.18, u)), "#ffffff", Math.max(2, 0.09 * k), { smooth: true }).replace("<path", '<path opacity="0.10"');
+  // folds: two from the hips across the thighs, one below the knees, a crease between the legs
+  const fw = Math.max(1.2, 0.022 * k), fold = (pts) => line(pts.map(([x, u]) => at(x * bodyHw(u), u)), q.shade, fw, { smooth: true });
+  s += fold([[-0.85, 0.46], [-0.45, 0.55], [-0.1, 0.6]]) + fold([[0.85, 0.52], [0.4, 0.6], [0.08, 0.68]]) + fold([[-0.8, 0.74], [-0.4, 0.8], [-0.05, 0.84]]) + fold([[0, 0.66], [0.04, 0.8], [0, 0.94]]);
+  s += fold([[0.8, 0.2], [0.45, 0.27], [0.15, 0.3]]);
+  // 3 gold cloud scrolls (the set quilt's motif), r 0.07 hh
+  for (const [x, u, sg] of [[-0.42, 0.3, 1], [0.38, 0.48, -1], [-0.3, 0.72, 1]]) {
+    const c0 = at(x * bodyHw(u), u), r = 0.07 * lerp(k, kT, u), pts = Array.from({ length: 10 }, (_, i) => { const a = sg * i * 0.62, rr = r * (1 - i * 0.075); return [c0[0] + rr * Math.cos(a), c0[1] + rr * Math.sin(a)]; });
+    s += line(pts, q.gold, Math.max(1, 0.016 * k), { smooth: true });
+  }
+  s += `</g>`;
+  // the cream turn-down at the chin: 0.2 hh deep, its lower hem in shade
+  const lo = edge.map(([x, y]) => [x * 1.01, y + 0.2]), band = toScreen(F, [...edge, ...lo.slice().reverse()]);
+  s += `<path d="${smoothD(band, true, 0.18)}" fill="${q.turn}" stroke="${q.ink}" stroke-width="${n(ink * 0.8)}" stroke-linejoin="round"/>`;
+  s += line(toScreen(F, lo.slice(1, -1)), q.shade, Math.max(1.2, 0.025 * k), { smooth: true }) + line(toScreen(F, edge.slice(1, -1).map(([x, y]) => [x, y + 0.06])), q.gold, Math.max(1, 0.014 * k), { smooth: true });
+  return s;
+}
 export function headInBed(t, st = {}) {
   if (!st.person) throw new Error("headInBed: st.person (a makeStock / preset person) is required");
-  const T = st.person, LY = T.layers ?? [], k = st.k ?? 150, dir = st.dir ?? 1, door = st.door ?? 1, q = { ...QUILT, ...(st.quilt ?? {}) };
+  const T = st.person, LY = T.layers ?? [], k = st.k ?? 150, dir = st.dir ?? 1, door = st.door ?? 1, q = { ...(st.body ? QUILT_BODY : QUILT), ...(st.quilt ?? {}) };
   const turn = Math.min(25, st.turn ?? 25), tA = st.turnAt ?? 0.3, tD = st.turnDur ?? 0.6, rise = st.rise ?? 1.6, rD = st.riseDur ?? 0.5;
-  const yawU = seg(t, tA, tD), riseU = seg(t, rise, rD), fearU = seg(t, rise + 0.1, 0.15), cupU = seg(t, rise, rD);
+  const yawU = seg(t, tA, tD), riseU = st.quiltUp != null ? clamp(st.quiltUp) : seg(t, rise, rD), fearU = seg(t, rise + 0.1, 0.15), cupU = seg(t, rise, rD);
   const lookEnd = st.look ?? door, look = lerp(0.6 * door * yawU, lookEnd, cupU);
   const blink = fearU > 0 ? 0 : [2.5, 3.9].some((b) => t >= b && t < b + 0.12) ? 1 : 0;
-  const e = st.expr ?? (fearU > 0.5 ? { state: "fear", look, blink } : { state: "calm", look, blink });
+  let e = st.expr ?? (fearU > 0.5 ? { state: "fear", look, blink } : { state: "calm", look, blink });
+  if (st.eyes) e = { ...(typeof e === "string" ? { state: e } : e), blink: st.eyes === "closed" ? 1 : 0 };
   const yaw = door * turn * yawU, breath = (st.breath ?? 0.006) * Math.sin(t * 2 * Math.PI / 3.6) * k;
   const pose = { expr: e }, c = colours(T), def = T.def, id = T.id, sp = def.faceSpec(id);
-  const R = { head: { x: (st.x ?? 540), y: (st.y ?? 960) + breath, yaw, tilt: 75 * dir, nod: 0 } };
-  const F = headFrame(R, k, def.heads[id.head]), ex = exprOf(pose), ctx = { k, id, pose, e: ex, owner: T.owner, c };
+  const bt = st.body?.to, hx = st.x ?? 540, hy = st.y ?? 960, tilt = bt ? Math.atan2(-((bt[0] ?? bt.x) - hx), (bt[1] ?? bt.y) - hy) / D2R : 75 * dir;   // st.body.to: the neck points at the feet
+  const R = { head: { x: hx, y: hy + breath, yaw, tilt, nod: 0 } };
+  const F = headFrame(R, k, def.heads[id.head]), ex = exprOf(pose), ctx = { k, id, pose, e: ex, owner: T.owner, c, sp };
   const hair = def.hair(F, c, ctx), P = T.fig.P;
   // neck stub toward the body (local +y), hidden under the quilt
   const nw = 0.5 * P.neckW * k, a = F.p(0, 0.3), b = F.p(0, 0.95);
@@ -618,7 +669,8 @@ export function headInBed(t, st = {}) {
   const eyeY = fb.ey, e0 = 0.62, e1 = eyeY + 0.1, ey = lerp(e0, e1, riseU), fx = 0;   // collar centred on the head (not the yaw-shifted face centre)
   const edge = [[-1.0, 0.1], [-0.68, 0.06], [-0.3, 0.015], [0.1, -0.01], [0.5, 0.015], [0.85, 0.06], [1.0, 0.1]].map(([x, dy]) => [fx + x, ey + dy]);
   const wrap = st.cover === false ? [] : [[fx + 1.0, 1.1], [fx + 0.75, 1.4], [fx - 0.75, 1.4], [fx - 1.0, 1.1]];
-  if (st.cover !== false) {
+  if (st.body) s += sleeper(F, k, ey, st, q);   // L1: the sleeper's quilt lump, no patchwork collar, no knuckles
+  else if (st.cover !== false) {
     const body = [...edge, ...wrap], sc = toScreen(F, body), d = smoothD(sc, true, 0.18), cid = uid("qc");
     s += `<path d="${d}" fill="none" stroke="${q.ink}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/><path d="${d}" fill="${q.a}"/><clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">`;
     const cols = [q.a, q.b, q.c], P0 = 0.42;
@@ -631,7 +683,7 @@ export function headInBed(t, st = {}) {
     s += line(toScreen(F, edge.slice(1, -1)), q.shade, Math.max(1.5, 0.03 * k), { smooth: true });   // a darker rolled hem
   }
   // two knuckle bumps under the cloth, riding the edge (no arms): rounded, a crease between
-  for (const sd of [-1, 1]) {
+  if (!st.body) for (const sd of [-1, 1]) {
     const cx = fx + sd * 0.42, cy = ey + 0.05, bump = toScreen(F, [[cx - 0.17, cy + 0.06], [cx - 0.15, cy - 0.04], [cx - 0.05, cy - 0.1], [cx + 0.07, cy - 0.1], [cx + 0.16, cy - 0.04], [cx + 0.18, cy + 0.06]]);
     const bd = smoothD(bump, true, 0.4);
     s += `<path d="${bd}" fill="none" stroke="${q.ink}" stroke-width="${n(2 * inkW(k) * 0.8)}" stroke-linejoin="round"/><path d="${bd}" fill="${q.a}"/>`;
