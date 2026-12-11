@@ -9,3 +9,4 @@
 - p1d DONE (6413f7c): Sol 13-16 done; S15B his arms over HER face 29.6-30.5 = hidden-by-staging (her face behind his body by design, Departure 21): accepted, named leftover if visible.
 - p1c DONE (3eeaa2c): 11A F-GRAB x1.4, stump wood lighter, breaths, S10 purple, sandal-grab close 22.40-23.00; Sol 11 walk direction away from camera (OPEN, accepted: they walk off into the dark); facecheck S9-12 0.
 - p3c DONE (7ffef93): ending face k 193 at (729,949), black eyes + smile read; shadow legs in frame (dir 135, leg 0.8); whole shade swings, cut on the swing extreme; corner same wall. (It ran git stash + pop once in the shared checkout: check git status at the end.)
+- p3a DONE (0f8559d): boots planted (walk, not a run), claw cycles, axe meets line, gran to the side, light after the cord pull; Sol 25 PARTLY (soft dark edge over her feet, line still to the ceiling corner: named leftover / Jonny judges).
