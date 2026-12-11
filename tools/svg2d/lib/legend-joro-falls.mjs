@@ -98,8 +98,8 @@ export function unproject(view, px, py, h = 0) {
   const u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]], a = (px - v.cx) / v.F, b = -(py - v.cy) / v.F, d = [f[0] + a * r[0] + b * u[0], f[1] + a * r[1] + b * u[1], f[2] + a * r[2] + b * u[2]], t = (h - v.C[2]) / d[2];
   return [Math.round(v.C[0] + t * d[0]), Math.round(v.C[1] + t * d[1]), h];
 }
-// F-RISE fixes two things (key I6): she rises where the water line is y 1150 at x 670, the father's feet are at (300, 1850) on the bank
-ANCHORS.riseAt = unproject("F-RISE", 670, 1150, 0); ANCHORS.fatherBank = unproject("F-RISE", 300, 1850, PLAN.GROUND_H);
+// F-RISE fixes two things: riseAt = px (735, 1790) on h 0 (k ~105 in F-RISE, 3.4 m closer than the old (670, 1150) / k 45; ~190 in F-BANK), the father's feet are at (300, 1850) on the bank
+ANCHORS.riseAt = unproject("F-RISE", 735, 1790, 0); ANCHORS.fatherBank = unproject("F-RISE", 300, 1850, PLAN.GROUND_H);
 ANCHORS.poleTip = [ANCHORS.fatherBank[0] + 80, ANCHORS.fatherBank[1] - 85, 0];
 SPOTS.bankRise = ANCHORS.fatherBank;
 export const VIEW_NAMES = Object.keys(VIEWS);
@@ -253,10 +253,10 @@ function fallsRock() {
   // the gap: a wet hollow (#1a1f2a at the top -> moss-dark at the foot), rock blocks, cracks, green seep, sliding wet glints; her dim shape is painted over it by F2
   { const gp = poly3(gapPts(0, 7)), gd = D(gp); let inner = "";
     for (let k = 0; k < 10; k++) { const h0 = lerp(G.h0 - 30, G.h1 + 30, k / 10), h1 = lerp(G.h0 - 30, G.h1 + 30, (k + 1) / 10 + 0.02), u = 1 - k / 9; inner += wf([[G.x0 - 20, h0], [G.x1 + 20, h0], [G.x1 + 20, h1], [G.x0 - 20, h1]], mix(M.gapHollow, mix(M.moss, M.cliffDark, 0.45), Math.pow(u, 1.2) * 0.9)); }
-    for (let k = 0; k < 16; k++) { const x = lerp(G.x0 - 10, G.x1 + 10, hash(k + 500)), h = lerp(G.h0, G.h1, hash(k + 501)), w = 26 + 40 * hash(k + 502), hh = 24 + 44 * hash(k + 503); inner += wf([[x, h], [x + w, h + jit(k, 10)], [x + w * 0.92, h + hh], [x + w * 0.08, h + hh * 0.86]], k % 3 ? mix(M.gapHollow, M.cliffRock, 0.26) : mix(M.gapHollow, M.mossLit, 0.22), 0.5) + wl([[x, h + hh * 0.9], [x + w * 0.5, h + hh], [x + w * 0.92, h + hh * 0.9]], M.gapHollow, 4, 0.7); }
-    for (let k = 0; k < 6; k++) { const x = lerp(G.x0, G.x1, (k + 0.5) / 6 + jit(k + 520, 0.05)), h0 = lerp(G.h0 + 60, G.h1 - 60, hash(k + 521)); inner += wl([[x, h0], [x + jit(k + 1, 12), h0 - 50], [x + jit(k + 2, 16), h0 - 100], [x + jit(k + 6, 20), h0 - 160]], mix(M.gapHollow, M.cliffRock, 0.35), 2.6, 0.75); }
+    for (let k = 0; k < 40; k++) { const x = lerp(G.x0 - 10, G.x1 + 10, hash(k + 500)), h = lerp(G.h0, G.h1, hash(k + 501)), w = 18 + 34 * hash(k + 502), hh = 16 + 34 * hash(k + 503); inner += wf([[x, h], [x + w, h + jit(k, 10)], [x + w * 0.92, h + hh], [x + w * 0.08, h + hh * 0.86]], k % 3 ? mix(M.gapHollow, M.cliffRock, 0.26) : mix(M.gapHollow, M.mossLit, 0.22), 0.5) + wl([[x, h + hh * 0.9], [x + w * 0.5, h + hh], [x + w * 0.92, h + hh * 0.9]], M.gapHollow, 4, 0.7); }
+    for (let k = 0; k < 11; k++) { const x = lerp(G.x0, G.x1, (k + 0.5) / 11 + jit(k + 520, 0.05)), h0 = lerp(G.h0 + 60, G.h1 - 60, hash(k + 521)); inner += wl([[x, h0], [x + jit(k + 1, 12), h0 - 50], [x + jit(k + 2, 16), h0 - 100], [x + jit(k + 6, 20), h0 - 160]], mix(M.gapHollow, M.cliffRock, 0.35), 2.6, 0.75); }
     for (let k = 0; k < 7; k++) { const x = lerp(G.x0 + 12, G.x1 - 12, hash(k + 540)), h = lerp(G.h0 + 20, G.h1 - 60, fr(hash(k + 541) + T * 0.12 * (0.6 + hash(k + 542)))); inner += wl([[x, h], [x + 4, h - 50]], M.fallM, 2.4, 0.2 + 0.2 * Math.sin(T * 1.3 + k * 2.1) ** 2); }
-    for (let k = 0; k < 7; k++) { const q = CAM.project(wpt(lerp(G.x0, G.x1, hash(k + 560)), lerp(G.h0, G.h0 + 200, hash(k + 561)))); if (q.z > 30) inner += cushion(q.x, q.y, 20 * q.s, 570 + k * 7, 0).replace(/<g transform/g, "<g opacity=\"0.85\" transform").slice(0); }
+    for (let k = 0; k < 12; k++) { const q = CAM.project(wpt(lerp(G.x0, G.x1, hash(k + 560)), lerp(G.h0, G.h0 + 260, hash(k + 561)))); if (q.z > 30) inner += cushion(q.x, q.y, 20 * q.s, 570 + k * 7, 0).replace(/<g transform/g, "<g opacity=\"0.85\" transform").slice(0); }
     s += clipG(gd, inner); }
   // the lip band: dark rock 82-130 cm (60-90 px) above the falls, a lit top, a ragged overhang, drip lumps
   { const lo = [], hi = []; for (let x = X0 - 190; x <= X1 + 190; x += 16) { const i = Math.round(x / 16); lo.push([x, TOP + 38 + 14 * Math.sin(x * 0.045) + jit(i + 600, 14)]); hi.push([x, TOP + 135 + 22 * Math.sin(x * 0.03 + 1) + jit(i + 700, 12)]); }
@@ -386,6 +386,18 @@ function trunks(front) {
   return PLAN.TRUNKS.map(([x, y, r], i) => { const q = CAM.project([x, y, 20]); if (q.z < 40) return null; const fg = margin(q) && q.z < 1000; return fg === front ? { q, s: trunk(x, y, r, 600 + i * 13) } : null; })
     .filter((e) => e && e.s).sort((a, b) => b.q.z - a.q.z).map((e) => e.s).join("");
 }
+// rock face of the shelf (u along the face, h up): strata lines, jagged cracks with a pale lip, chips, lichen, algae drips
+function faceDetail(a, b, sh, fl, sd) {
+  const fp = (u, h) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), h]; let s = "";
+  for (let r = 0; r < 4; r++) { const pts = []; for (let j = 0; j <= 10; j++) { const u = j / 10; pts.push(fp(u, 10 + r * 6.5 + 1.6 * Math.sin(u * 9 + r + sd) + jit(sd + r * 20 + j, 0.8))); } s += sk(scr(pts), r % 2 ? M.rockLit : inkc(M.rockDark, 0.5), 2 + (r % 2), r % 2 ? 0.35 : 0.5); }
+  const nc = Math.max(2, Math.round(fl / 26));
+  for (let k = 0; k < nc; k++) { const u = (k + 0.15 + 0.7 * hash(sd + k + 5)) / nc, pts = [fp(u, sh - 1)]; let uu = u, hh = sh - 1; for (let j = 0; j < 4; j++) { uu += jit(sd + k * 7 + j, 0.012); hh -= 4 + 5 * hash(sd + k * 7 + j + 1); pts.push(fp(uu, Math.max(2, hh))); }
+    const sp = scr(pts); s += sk(sp.map((p) => [p[0] + 2, p[1]]), M.rockLit, 1.8, 0.45) + sk(sp, inkc(M.rockDark, 0.65), 2.8, 0.9); }
+  for (let k = 0; k < Math.max(2, Math.round(fl / 22)); k++) { const u = hash(sd + k + 30), w = 0.012 + 0.03 * hash(sd + k + 31), h0 = 4 + 22 * hash(sd + k + 32); s += fill(scr([fp(u, h0), fp(u + w, h0 + 1), fp(u + w * 0.9, h0 + 5), fp(u + w * 0.1, h0 + 4.5)]), k % 2 ? M.rockLit : inkc(M.rockDark, 0.4), 0.35); }
+  for (let k = 0; k < Math.max(1, Math.round(fl / 60)); k++) { const q = CAM.project(fp(hash(sd + k + 40), 18 + 10 * hash(sd + k + 41))); if (q.z < 30) continue; for (let j = 0; j < 5; j++) s += `<circle cx="${n(q.x + jit(sd + k * 9 + j, 12))}" cy="${n(q.y + jit(sd + k * 9 + j + 4, 8))}" r="${n(1.8 + 2 * hash(sd + k * 9 + j + 8))}" fill="${M.lichen}" opacity="0.75"/>`; }
+  for (let k = 0; k < Math.max(2, Math.round(fl / 40)); k++) { const u = hash(sd + k + 50), g = fr(T * 0.2 + hash(sd + k + 51)); s += sk(scr([fp(u, sh - 2), fp(u + 0.003, 14 + 12 * g)]), M.moss, 3, 0.5) + `<circle cx="${n(CAM.project(fp(u, 8 + 18 * (1 - g))).x)}" cy="${n(CAM.project(fp(u, 8 + 18 * (1 - g))).y)}" r="2" fill="${M.fallM}" opacity="${n(0.6 * Math.sin(Math.PI * g))}"/>`; }
+  return s;
+}
 function shelf() {
   const SH = PLAN.SHELF, sh = PLAN.SHELF_H, C = CAM.C ?? V.C; let s = "";
   const faces = []; SH.forEach((a, i) => { const b = SH[(i + 1) % SH.length], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; const ex = b[0] - a[0], ey = b[1] - a[1], nx = ey, ny = -ex, vx = V.C[0] - mx, vy = V.C[1] - my;
@@ -397,13 +409,11 @@ function shelf() {
     for (let k = 0; k < Math.max(2, Math.round(fl / 40)); k++) { const u = (k + 0.2 + 0.6 * hash(sdx + k)) / Math.max(2, Math.round(fl / 40)), hh = 8 + 18 * hash(sdx + k + 1); s += fw(u, u + 6 / fl, 6, 30, inkc(M.rockDark, 0.4), 0.55) + sk(scr([[lerp(a[0], b[0], u), lerp(a[1], b[1], u), 28], [lerp(a[0], b[0], u) + jit(sdx + k, 4), lerp(a[1], b[1], u), hh]]), inkc(M.rockDark, 0.6), 2.4, 0.8); }
     s += fw(0, 1, 0, 9, mix(M.poolDeep, M.rockDark, 0.4), 0.78) + fw(0, 1, 9, 14, M.moss, 0.3);
     { const wv = []; for (let j = 0; j <= 14; j++) { const u = j / 14; wv.push([lerp(a[0], b[0], u), lerp(a[1], b[1], u), 9 + 1.6 * Math.sin(u * 22 + T * 2.2)]); } s += sk(scr(wv), M.poolPale, clamp(2.6 * CAM.project([a[0], a[1], 0]).s, 1.6, 5), 0.8); }
+    s += faceDetail(a, b, sh, fl, sdx);
     s += sk(scr([[a[0], a[1], 2], [b[0], b[1], 2]]), M.poolPale, clamp(3.5 * CAM.project([a[0], a[1], 0]).s, 2, 7), 0.7); }
   const top = poly3(SH.map(([x, y]) => [x, y, sh])), d = D(top);
   let inner = "";
   for (let i = 0; i < 22; i++) { const x = lerp(-450, -20, hash(i * 3 + 500)), y = lerp(-415, -190, hash(i * 3 + 501)); if (!inPoly(x, y, SH)) continue; const c = hash(i + 3); inner += fill(poly3(ring3(x, y, sh, 30 + 50 * hash(i + 2), 20 + 28 * hash(i + 4), 9, i * 7, 0.2)), c < 0.45 ? M.rockLit : c < 0.75 ? mix(M.rock, M.rockDark, 0.35) : mix(M.rock, M.moss, 0.6), 0.4); }
-  for (let i = 0; i < 6; i++) { const x = lerp(-420, -60, hash(i * 5 + 520)), y = lerp(-400, -210, hash(i * 5 + 521)); if (!inPoly(x, y, SH)) continue; inner += sk(scr([[x, y, sh], [x + 40 + 60 * hash(i + 8), y + jit(i + 1, 25), sh], [x + 100 * hash(i + 9), y + jit(i + 4, 45), sh]]), inkc(M.rockDark, 0.4), 2, 0.7); }
-  for (let i = 0; i < 260; i++) { const x = lerp(-450, -20, hash(i * 3 + 540)), y = lerp(-415, -190, hash(i * 3 + 541)); if (!inPoly(x, y, SH)) continue; const an = hash(i + 7) * 3.1, L = 6 + 20 * hash(i + 8), q = CAM.project([x, y, sh]), c = i % 3;
-    inner += sk(scr([[x, y, sh], [x + Math.cos(an) * L, y + Math.sin(an) * L * 0.6, sh]]), c === 0 ? M.rockDark : c === 1 ? M.rockLit : M.moss, clamp((1 + 2 * hash(i + 9)) * q.s, 1.2, 9), c === 2 ? 0.5 : 0.4); }
   inner += shelfDetail(sh, SH);
   s += `<path d="${d}" fill="${M.rock}"/>` + clipG(d, inner) + shelfMoss();
   s += `<path d="${d}" fill="none" stroke="${LJ.INK}" stroke-width="1.6" stroke-linejoin="round" opacity="0.5"/>`;
@@ -423,11 +433,11 @@ function cutBlock() {
 
 // ================================================================ textures: scatter in SCREEN space on a plan plane (the same pixel density in a close and a far view; no flat plane > 300 x 300 px)
 function scatter(N, seed, h, inside, fn, P) {
-  let s = ""; const pts = P ? scr(P.map(([x, y]) => [x, y, h])) : [[0, 0], [W, H]];
+  let s = ""; const all = P ? P.map(([x, y]) => CAM.project([x, y, h])) : null, pts = !all || all.some((q) => q.z < 30) ? [[-40, -40], [W + 40, H + 40]] : all.map((q) => [q.x, q.y]);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
   x0 = clamp(x0, -40, W + 40); x1 = clamp(x1, -40, W + 40); y0 = clamp(y0, -40, H + 40); y1 = clamp(y1, -40, H + 40); if (x1 - x0 < 4 || y1 - y0 < 4) return "";
   const cnt = Math.min(N, Math.round(N * (x1 - x0) * (y1 - y0) / (W * H) * 3) + 12);
-  for (let i = 0; i < cnt; i++) { const sx = lerp(x0, x1, hash(seed + i * 3)), sy = lerp(y0, y1, hash(seed + i * 3 + 1)), q = unproject(V, sx, sy, h); if (!q.every(Number.isFinite)) continue; const dp = CAM.depth(q); if (dp < 30 || dp > 5000) continue; if (inside && !inside(q[0], q[1])) continue; s += fn(sx, sy, V.F / dp, i, q); }
+  for (let i = 0; i < cnt; i++) { const sx = lerp(x0, x1, hash(seed + i * 3)), sy = lerp(y0, y1, hash(seed + i * 3 + 1)), q = unproject(V, sx, sy, h); if (!q.every(Number.isFinite)) continue; const dp = CAM.depth(q); if (dp < 6 || dp > 5000) continue; if (inside && !inside(q[0], q[1])) continue; s += fn(sx, sy, V.F / dp, i, q); }
   return s;
 }
 const pebble = (x, y, r, sd) => `<ellipse cx="${n(x + r * 0.12)}" cy="${n(y + r * 0.3)}" rx="${n(r)}" ry="${n(r * 0.62)}" fill="${inkc(M.rockDark, 0.4)}" opacity="0.6"/><ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r)}" ry="${n(r * 0.62)}" fill="${hash(sd) > 0.5 ? mix(M.rock, M.rockDark, 0.3) : mix(M.rock, M.rockLit, 0.2)}"/><ellipse cx="${n(x - r * 0.25)}" cy="${n(y - r * 0.22)}" rx="${n(r * 0.5)}" ry="${n(r * 0.24)}" fill="${M.rockLit}" opacity="0.7"/>`;
@@ -439,11 +449,21 @@ function crackNet(x, y, h, seed, L, w = 3) {
 }
 function shelfDetail(sh, SH) {
   const inS = (x, y) => inPoly(x, y, SH); let s = "";
-  s += scatter(260, 2000, sh, inS, (x, y, k, i) => { const r = (14 + 46 * hash(i + 2001)) * k * 0.35, c = hash(i + 2002); return `<path d="${blobAt(x, y, r, i * 3 + 2003, 9, 0.28)}" fill="${c < 0.4 ? M.rockLit : c < 0.75 ? mix(M.rock, M.rockDark, 0.35) : mix(M.rock, M.moss, 0.55)}" opacity="${n(0.2 + 0.2 * hash(i + 2004))}"/>`; }, SH);
+  // flagstone slabs (jittered cells, 6-gons 55-80 cm): each its own tone, a dark joint all round, a pale lip on the sun side
+  for (let gx = -480; gx < 40; gx += 62) for (let gy = -440; gy < -170; gy += 56) { const i = Math.round(gx / 62) * 31 + Math.round(gy / 56) * 7, cx = gx + jit(i + 2900, 20), cy = gy + jit(i + 2901, 18); if (!inS(cx, cy)) continue;
+    const pts = Array.from({ length: 7 }, (_, j) => { const a = j / 7 * TAU + jit(i + j, 0.25), rr = (34 + 12 * hash(i + j + 2910)); return [cx + Math.cos(a) * rr * 1.1, cy + Math.sin(a) * rr * 0.9, sh + 0.3]; }), sp = scr(pts); if (sp.length < 6) continue;
+    const c = hash(i + 2920); s += fill(sp, c < 0.35 ? M.rockLit : c < 0.7 ? mix(M.rock, M.rockDark, 0.3) : mix(M.rock, M.moss, 0.35), 0.3 + 0.15 * hash(i + 2921)) + sk([...sp, sp[0]], inkc(M.rockDark, 0.55), 2.6, 0.55) + sk(sp.slice(3, 6), M.rockLit, 3, 0.5); }
+  s += scatter(220, 2000, sh, inS, (x, y, k, i) => { const r = 12 + 34 * hash(i + 2001), c = hash(i + 2002); return `<path d="${blobAt(x, y, r, i * 3 + 2003, 9, 0.28)}" fill="${c < 0.4 ? M.rockLit : c < 0.75 ? mix(M.rock, M.rockDark, 0.35) : mix(M.rock, M.moss, 0.55)}" opacity="${n(0.22 + 0.2 * hash(i + 2004))}"/>`; }, SH);
   for (let i = 0; i < 16; i++) { const x = lerp(-440, -20, hash(i * 5 + 2100)), y = lerp(-410, -195, hash(i * 5 + 2101)); if (inS(x, y)) s += crackNet(x, y, sh, 2110 + i * 17, 5 + (i % 4), 3); }
-  s += scatter(150, 2200, sh, inS, (x, y, k, i) => { const r = Math.max(2, (3 + 7 * hash(i + 2201)) * k * 0.9); return pebble(x, y, Math.min(r, 16), i + 2202); }, SH);
-  s += scatter(130, 2300, sh, inS, (x, y, k, i) => { let q = ""; const orange = i % 3 === 0; for (let j = 0; j < 6; j++) q += `<circle cx="${n(x + jit(i * 9 + j, 11 * Math.min(k, 3)))}" cy="${n(y + jit(i * 9 + j + 3, 7 * Math.min(k, 3)))}" r="${n(Math.max(1.5, (1 + 1.6 * hash(i * 9 + j + 6)) * Math.min(k, 3.5)))}" fill="${orange ? M.rockLit : M.lichen}" opacity="0.8"/>`; return q; }, SH);
-  s += scatter(120, 2400, sh, inS, (x, y, k, i) => { const L = Math.max(8, (8 + 20 * hash(i + 2401)) * k * 0.6), a = hash(i + 2402) * 3; return sk([[x, y], [x + Math.cos(a) * L, y + Math.sin(a) * L * 0.4]], i % 2 ? M.rockLit : inkc(M.rockDark, 0.4), Math.max(1.4, k * 0.7), 0.45); }, SH);
+  s += scatter(70, 2200, sh, inS, (x, y, k, i) => pebble(x, y, 3 + 8 * hash(i + 2201), i + 2202), SH);
+  s += scatter(50, 2300, sh, inS, (x, y, k, i) => { let q = ""; const orange = i % 3 === 0; for (let j = 0; j < 6; j++) q += `<circle cx="${n(x + jit(i * 9 + j, 14))}" cy="${n(y + jit(i * 9 + j + 3, 9))}" r="${n(1.6 + 2.2 * hash(i * 9 + j + 6))}" fill="${orange ? M.rockLit : M.lichen}" opacity="0.8"/>`; return q; }, SH);
+  // micro rock in px (holds at k 250-330): angular hairline cracks with a lit lip, pits, mineral veins, grain
+  s += scatter(150, 2500, sh, inS, (x, y, k, i) => { let px = x, py = y, a = hash(i + 2501) * 6.28; const pts = [[px, py]]; for (let j = 0; j < 3 + (i % 3); j++) { a += jit(i * 5 + j + 2502, 0.9); const L = 16 + 30 * hash(i * 5 + j + 2503); px += Math.cos(a) * L; py += Math.sin(a) * L * 0.7; pts.push([px, py]); }
+    return sk(pts.map((p) => [p[0] + 1.6, p[1] + 1.6]), M.rockLit, 1.6, 0.5) + sk(pts, inkc(M.rockDark, 0.6), 2.4, 0.85); }, SH);
+  s += scatter(220, 2600, sh, inS, (x, y, k, i) => { const r = 3 + 7 * hash(i + 2601); return `<ellipse cx="${n(x)}" cy="${n(y + 1.5)}" rx="${n(r)}" ry="${n(r * 0.5)}" fill="${M.rockLit}" opacity="0.5"/><ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r)}" ry="${n(r * 0.45)}" fill="${inkc(M.rockDark, 0.5)}" opacity="0.8"/>`; }, SH);
+  s += scatter(60, 2700, sh, inS, (x, y, k, i) => { const L = 40 + 90 * hash(i + 2701), a = (hash(i + 2702) - 0.5) * 0.8; return sk([[x, y], [x + L * 0.5, y + Math.sin(a) * L * 0.4 + jit(i + 2703, 6)], [x + L, y + Math.sin(a) * L * 0.6]], i % 2 ? mix(M.rock, M.rockLit, 0.6) : mix(M.rock, M.rockDark, 0.5), 3 + 3 * hash(i + 2704), 0.4); }, SH);
+  s += scatter(260, 2800, sh, inS, (x, y, k, i) => { const w = 2 + 4 * hash(i + 2801); return `<rect x="${n(x)}" y="${n(y)}" width="${n(w * 1.8)}" height="${n(w)}" fill="${i % 2 ? M.rockLit : inkc(M.rockDark, 0.4)}" opacity="${n(0.35 + 0.3 * hash(i + 2802))}" transform="rotate(${n(hash(i + 2803) * 90 - 45)} ${n(x)} ${n(y)})"/>`; }, SH);
+  s += scatter(140, 2400, sh, inS, (x, y, k, i) => { const L = 8 + 26 * hash(i + 2401), a = (hash(i + 2402) - 0.5) * 1.4; return sk([[x, y], [x + Math.cos(a) * L, y + Math.sin(a) * L * 0.45]], i % 2 ? M.rockLit : inkc(M.rockDark, 0.4), 1.8 + hash(i + 2403), 0.4); }, SH);
   return s;
 }
 // moss cushions round the shelf: back + west edges (and small ones elsewhere), none where she lies or on the near wet front edge; px radius capped
@@ -466,7 +486,7 @@ function waterTexture(t, dawn) {
   return clipG(poolClip(), s);
 }
 // 5 leaves floating on the pool (plan: x, y, size cm, drift)
-const LEAVES = [[60, -420, 13, 0.0], [-70, -520, 11, 1.3], [150, -610, 12, 2.2], [20, -720, 10, 3.1], [220, -470, 12, 4.0]];
+const LEAVES = [[60, -420, 13, 0.0], [-70, -520, 11, 1.3], [150, -610, 12, 2.2], [20, -720, 10, 3.1], [220, -470, 12, 4.0], [118, -246, 9, 5.2], [64, -338, 9, 0.7]];
 function leaves(t) {
   let s = "";
   LEAVES.forEach(([x0, y0, sz, ph], i) => { const x = x0 + 26 * Math.sin(t * 0.33 + ph) + 8 * Math.sin(t * 0.9 + i), y = y0 + 14 * Math.sin(t * 0.27 + ph * 1.3), rot = 0.9 * Math.sin(t * 0.4 + ph) + i, q = CAM.project([x, y, 0.5]); if (q.z < 30 || q.x < -80 || q.x > W + 80 || !inPoly(x, y, PLAN.SHORE)) return;
@@ -480,9 +500,10 @@ function leaves(t) {
 // the bank: screen-density moss cushions, leaf litter, blades, stones, twigs (no plain green plane)
 function groundDetail() {
   const gh = PLAN.GROUND_H, inG = (x, y) => inPoly(x, y, GROUND) && !inPoly(x, y, PLAN.SHORE) && !inPoly(x, y, PLAN.SHELF); let s = "";
-  s += scatter(150, 4000, gh, inG, (x, y, k, i) => { const r = clamp((9 + 24 * hash(i + 4001)) * k * 0.5, 4, 60), c = hash(i + 4002); return `<g transform="translate(${n(x)},${n(y)}) scale(1.2,0.6) translate(${n(-x)},${n(-y)})"><path d="${blobAt(x, y, r, i * 3 + 4003, 9, 0.25)}" fill="${c < 0.45 ? M.moss : c < 0.8 ? M.mossLit : inkc(M.moss, 0.4)}" opacity="${n(0.5 + 0.3 * hash(i + 4004))}"/></g>`; });
+  s += scatter(150, 4000, gh, inG, (x, y, k, i) => { const r = clamp((7 + 18 * hash(i + 4001)) * k * 0.4, 3, 24), c = hash(i + 4002); return `<g transform="translate(${n(x)},${n(y)}) scale(1.2,0.6) translate(${n(-x)},${n(-y)})"><path d="${blobAt(x, y, r, i * 3 + 4003, 9, 0.25)}" fill="${c < 0.45 ? M.moss : c < 0.8 ? M.mossLit : inkc(M.moss, 0.4)}" opacity="${n(0.5 + 0.3 * hash(i + 4004))}"/></g>`; });
   s += scatter(180, 4100, gh, inG, (x, y, k, i) => { const L = clamp((12 + 26 * hash(i + 4101)) * k * 0.45, 6, 40), lean = jit(i + 4102, 0.7); let q = ""; for (let j = 0; j < 3; j++) { const xx = x + (j - 1) * 5 * Math.min(k, 2); q += `<path d="${LJ.taper([[xx, y], [xx + lean * L * 0.4, y - L * 0.55], [xx + lean * L, y - L]], Math.max(2, L * 0.13), 0.6, 0, i * 3 + j)}" fill="${(i + j) % 3 ? M.fern : M.fernLit}"/>`; } return q; });
-  s += scatter(70, 4200, gh, inG, (x, y, k, i) => pebble(x, y, clamp((3 + 6 * hash(i + 4201)) * k, 3, 16), i + 4202));
+  s += scatter(200, 4150, gh, inG, (x, y, k, i) => sk([[x, y], [x + 4 + 10 * hash(i + 4151), y + jit(i + 4152, 3)]], i % 2 ? M.soil : mix(M.moss, M.mossLit, 0.5), 2 + 2 * hash(i + 4153), 0.55));
+  s += scatter(110, 4200, gh, inG, (x, y, k, i) => pebble(x, y, clamp((3 + 6 * hash(i + 4201)) * k, 3, 16), i + 4202));
   s += scatter(90, 4300, gh, inG, (x, y, k, i) => { const L = clamp((10 + 22 * hash(i + 4301)) * k * 0.5, 6, 34), a = hash(i + 4302) * 3.1; return i % 3 ? `<path d="${leafP(x, y, a, L, L * 0.28)}" fill="${i % 2 ? M.leaf : mix(M.leaf, M.soil, 0.5)}" opacity="0.85"/>` : sk([[x, y], [x + Math.cos(a) * L, y + Math.sin(a) * L * 0.4]], M.soil, Math.max(1.6, k * 0.8), 0.7); });
   return s;
 }
@@ -504,7 +525,7 @@ function waterFx(t, dawn) {
     const bx = lerp(-300, 980, hash(i * 3 + 800)), by = lerp(-1440, -120, hash(i * 3 + 801)), sp = 0.25 + 0.5 * hash(i + 810), x = bx + 26 * Math.sin(t * sp + i * 1.7), y = by + 6 * Math.sin(t * 0.7 + i); if (!inPool(x, y)) continue;
     const len = 40 + 120 * hash(i + 820), a = lens([x - len / 2, y, 0], [x + len / 2, y, 0], 4 + 3 * hash(i + 830)), al = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4 + i * 2.3)); s += fill(poly3(a), hash(i + 840) > 0.5 ? M.poolPale : M.poolFar, al);
   }
-  for (let i = 0; i < 9; i++) { const x = lerp(-100, 900, hash(i + 980)) + 40 * Math.sin(t * 0.35 + i * 1.3), y = lerp(-1250, -250, hash(i + 981)) + 10 * Math.sin(t * 0.5 + i); if (!inPool(x, y)) continue; s += fill(poly3(lens([x - 160, y, 0], [x + 160, y, 0], 11)), M.poolPale, 0.14 + 0.1 * Math.sin(t * 0.9 + i * 2)); }
+  for (let i = 0; i < 9; i++) { const x = lerp(-100, 900, hash(i + 980)) + 40 * Math.sin(t * 0.35 + i * 1.3), y = lerp(-1250, -250, hash(i + 981)) + 10 * Math.sin(t * 0.5 + i); if (!inPool(x, y)) continue; s += fill(poly3(lens([x - 160, y, 0], [x + 160, y, 0], 3.5)), M.poolPale, 0.12 + 0.08 * Math.sin(t * 0.9 + i * 2)); }
   // screen-uniform dashes: positions picked in SCREEN space, unprojected onto the water (so a close view and a far view are both covered), sliding sideways
   { const hy = Math.max(horizonY() + 20, 0); for (let i = 0; i < 120; i++) { const sx = hash(i * 3 + 1500) * W, sy = lerp(hy, H + 40, Math.pow(hash(i * 3 + 1501), 0.8)); if (sy < hy + 4) continue; const q = unproject(V, sx, sy, 0); if (!q.every(Number.isFinite)) continue;
       const dp = CAM.depth(q); if (dp < 60 || dp > 3200) continue; const sc = V.F / dp, sw = 16 * Math.sin(t * (0.5 + 0.8 * hash(i + 1502)) + i * 1.7) / sc, x = q[0] + sw * Math.cos(rad(V.yaw + 90)), y = q[1] + sw * Math.sin(rad(V.yaw + 90)); if (!inPoly(x, y, Sh)) continue;
@@ -595,9 +616,10 @@ function curtain(t, dawn) {
   s += fill(win, M.fallM, 0.08);
   { const gl = win.slice(0, win.length >> 1), gr = win.slice(win.length >> 1); s += sk(gl, M.fallD, 7, 0.55) + sk(gl, M.fallW, 3, 0.8) + sk(gr, M.fallD, 7, 0.55) + sk(gr, M.foam, 3, 0.8); }
   const cx = (G.x0 + G.x1) / 2, hwG = (G.x1 - G.x0) / 2;
-  for (let k = 0; k < 5; k++) { const xs = cx + hwG * (-0.62 + 0.31 * k) * 0.92, len = 150 + 120 * hash(k + 30), cyc = (G.h1 - G.h0) + len, v = 130 + 45 * k + 30 * hash(k + 31), top = G.h1 + len * 0.3 - ((t * v + k * 131) % cyc), hb = Math.max(G.h0 + 14, top - len), ht = Math.min(G.h1 - 14, top); if (ht - hb < 14) continue;
+  const gs = Math.max(1, CAM.project(fP(cx, 300, 3)).s * 1.15);
+  for (let k = 0; k < 5; k++) { const xs = cx + hwG * (-0.62 + 0.31 * k) * 0.92, len = 230 + 170 * hash(k + 30), cyc = (G.h1 - G.h0) + len, v = 130 + 45 * k + 30 * hash(k + 31), top = G.h1 + len * 0.3 - ((t * v + k * 131) % cyc), hb = Math.max(G.h0 + 14, top - len), ht = Math.min(G.h1 - 14, top); if (ht - hb < 14) continue;
     const pts = Array.from({ length: 7 }, (_, i) => { const h = lerp(hb, ht, i / 6); return fP(xs + 5 * Math.sin(h * 0.02 + t * 2 + k * 1.7), h, 3 + k * 0.2); });
-    s += `<path d="${LJ.taper(poly3(pts).reverse(), 3.4 + (k % 2) * 3, 1, 0, 90 + k)}" fill="${M.fallW}" opacity="0.95"/>`; }
+    s += `<path d="${LJ.taper(poly3(pts).reverse(), Math.max(3.4, (1.1 + (k % 2) * 1.0) * gs), Math.max(1, 0.4 * gs), 0, 90 + k)}" fill="${M.fallW}" opacity="0.95"/>`; }
   // the lip: the water bends over a rock edge, a white spill band follows the 3 lobes and breathes
   { const lip = []; for (let i = 0; i <= 30; i++) { const u = i / 30, h = lobeTop(u, t); lip.push(fP(fxAt(u, h) + jit(i, 3), h - 8 - 5 * Math.sin(t * 2 + i * 1.3), 4)); } const lp = poly3(lip);
     s += sk(lp, M.foamD, 15, 0.4) + sk(lp.map((p) => [p[0], p[1] + 3]), M.foam, 9, 0.95); }
@@ -690,6 +712,7 @@ function stumpHole(u) {
   if (u < RIP - 0.04) return "";
   const g = sm((u - (RIP - 0.04)) / 0.12), rim = fill(poly3(ring3(S.x, S.y, gh + 0.7, 78 * (0.4 + 0.6 * g), 62 * (0.4 + 0.6 * g), 14, 61, 0.14)), M.soil), hole = fill(poly3(ring3(S.x, S.y, gh + 0.8, 56 * g, 44 * g, 14, 62, 0.12)), M.hole);
   s += rim + hole;
+  if (g > 0.3) { const inH = (x, y) => ((x - S.x) / (58 * g)) ** 2 + ((y - S.y) / (46 * g)) ** 2 < 1; s += scatter(40, 3600, gh + 1, (x, y) => inH(x, y), (x, y, k, i) => `<path d="${blobAt(x, y, 6 + 14 * hash(i + 3601), i + 3602, 8, 0.3)}" fill="${i % 2 ? M.stump : mix(M.soil, M.stump, 0.4)}" opacity="0.8"/>`) + scatter(60, 3700, gh + 0.9, (x, y) => ((x - S.x) / 80) ** 2 + ((y - S.y) / 64) ** 2 < 1 && !inH(x, y), (x, y, k, i) => `<path d="${blobAt(x, y, 4 + 9 * hash(i + 3701), i + 3702, 7, 0.3)}" fill="${i % 3 ? mix(M.soil, M.rockDark, 0.4) : M.moss}" opacity="0.7"/>`); }
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.3 + jit(i + 61, 0.5), p0 = [S.x + Math.cos(a) * (46 + 10 * hash(i + 62)) * g, S.y + Math.sin(a) * 40 * g, gh + 1], p1 = [S.x + Math.cos(a) * (28 + 14 * hash(i + 63)) * g, S.y + Math.sin(a) * 22 * g, gh + 1]; s += sk(scr([p0, p1]), mix(M.stump, M.hole, 0.4), Math.max(2, 7 * CAM.project(p0).s), 0.85); }
   return s;
 }
