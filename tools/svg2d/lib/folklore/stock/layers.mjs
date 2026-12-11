@@ -794,11 +794,15 @@ export function headInBed(t, st = {}) {
   const bt = st.body?.to, hx = st.x ?? 540, hy = st.y ?? 960, tilt = bt ? Math.atan2(-((bt[0] ?? bt.x) - hx), (bt[1] ?? bt.y) - hy) / D2R : 75 * dir;   // st.body.to: the neck points at the feet
   const R = { head: { x: hx, y: hy + breath, yaw, tilt, nod: 0 } };
   const F = headFrame(R, k, def.heads[id.head]), ex = exprOf(pose), ctx = { k, id, pose, e: ex, owner: T.owner, c, sp };
+  // L1 (11 Dec 2026, Jersey Devil): the child's plait reads ctx.R.P (the stride swing) and pose.plait; in bed there are no legs, the plait lies on the pillow to
+  // one side, angled st.plait deg (default 0: screen-down from the nape) and drawn behind the head. Other hairs: untouched (no R, no hair.back drawn).
+  const isPlait = id.hair === "plait";
+  if (isPlait) { ctx.R = { P: {} }; pose.plait = st.plait ?? 0; }
   const hair = def.hair(F, c, ctx), P = T.fig.P;
   // neck stub toward the body (local +y), hidden under the quilt
   const nw = 0.5 * P.neckW * k, a = F.p(0, 0.3), b = F.p(0, 0.95);
   const ax = [b[0] - a[0], b[1] - a[1]], al = Math.hypot(...ax), nr = [-ax[1] / al, ax[0] / al];
-  let s = `<path d="${pathD([[a[0] + nr[0] * nw, a[1] + nr[1] * nw], [b[0] + nr[0] * nw * 1.1, b[1] + nr[1] * nw * 1.1], [b[0] - nr[0] * nw * 1.1, b[1] - nr[1] * nw * 1.1], [a[0] - nr[0] * nw, a[1] - nr[1] * nw]])}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
+  let s = (isPlait ? hair.back ?? "" : "") + `<path d="${pathD([[a[0] + nr[0] * nw, a[1] + nr[1] * nw], [b[0] + nr[0] * nw * 1.1, b[1] + nr[1] * nw * 1.1], [b[0] - nr[0] * nw * 1.1, b[1] - nr[1] * nw * 1.1], [a[0] - nr[0] * nw, a[1] - nr[1] * nw]])}" fill="${c.skinS}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
   const hs = toScreen(F, headLocal(F)), hd = smoothD(hs, true, 0.35);
   logHead({ owner: T.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: def.heads[id.head].w * k, jaw: F.p(0, F.chin * F.ry), neckTop: a, neckBase: b, k: 1, view: "front" });
   s += shape(hd, hs, c.skin, null, k) + earSvg(F, c, sp.earFrom ?? 0.3);

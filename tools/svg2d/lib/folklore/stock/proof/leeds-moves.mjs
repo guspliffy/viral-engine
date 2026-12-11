@@ -3,11 +3,13 @@
 //   holdBoth     child kneels, the bundle in both hands (hands 0.9 hh apart), then fallBack (profile): kneel + holdBoth -> fallBack
 //   rockBundle   woman sits (bed edge), cradles the empty blanket, sways 4 deg, then handToMouth: sit + rockBundle -> handToMouth
 //   headInBed    woman's head on the pillow, the `arm` option: the hand rises toward the window and goes back down (arm up -> down)
+//   headInBedPlait  girl-linen (plait hair) in bed at k 60 / 110 / 200, with and without the `arm` option (L1)
 //   openArms     woman kneels, both arms open, then lapHold on a plain grey head target: kneel -> openArms -> lapHold
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/leeds-moves.mjs     (also armcheck / legcheck --every 0.1, handcheck, contactcheck, facecheck.mjs)
 //   LEEDS_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/leeds-moves.mjs [out.jpg]       -> the sheet (default: the Jersey Devil sheets folder)
 import { logSurface } from "../../../contacts.mjs";
 import { resetIds, makeStock } from "../stock.mjs";
+import { preset } from "../presets.mjs";
 import { drawLayered, headInBed } from "../layers.mjs";
 import { actor, play } from "../actions.mjs";
 import { holdBoth } from "../hold.mjs";
@@ -90,6 +92,11 @@ const yawOf = (yaw) => (yaw === 35 ? undefined : yaw);
   const row = (y0, name, p, k, ex = {}) => ({ y0, name, fs: [mkIn(p, k, 400, y0 + FL - 200, 1, ex), mkIn(p, k, 700, y0 + FL - 200, -1, ex)] });
   const rs = [row(0, "Mother: headInBed arm up -> hold -> down (chin left / chin right)", mum, 130), row(PH, "the same, head turned 25 deg toward the door", mum, 130, { turn: 25, turnAt: 0.1, turnDur: 0.4 })];
   shot("headInBed", 4.9, (u) => { resetIds(); return rs.map((r) => panel(r.y0, r.name, r.fs.map((f) => f(u)).join(""))).join(""); });
+  // L1 (11 Dec 2026): girl-linen (plait) in bed, k 60 / 110 / 200, with the arm (row 1) and without (row 2, the plain head + knuckles)
+  const gl = preset("girl-linen", { owner: "gbed" }), gl2 = preset("girl-linen", { owner: "gbed2" });
+  const grow = (y0, name, p, ex) => ({ y0, name, fs: [[60, 170, 1], [110, 460, -1], [200, 820, 1]].map(([k, x, d]) => mkIn(p, k, x, y0 + FL - 200, d, ex)) });
+  const gs = [grow(0, "girl-linen: headInBed plait + arm (k 60 / 110 / 200)", gl, {}), grow(PH, "girl-linen: headInBed plait, no arm", gl2, { arm: undefined })];
+  shot("headInBedPlait", 4.9, (u) => { resetIds(); return gs.map((r) => panel(r.y0, r.name, r.fs.map((f) => f(u)).join(""))).join(""); });
 }
 
 export const TIMELINE = []; let t0 = 0;
