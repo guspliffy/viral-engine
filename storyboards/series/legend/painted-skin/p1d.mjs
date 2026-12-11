@@ -109,7 +109,7 @@ function draw11(t, x) {
       // F-fix: shot 10 ends with the whisk in Wang's RIGHT hand at his chest: shot 11 starts there (the hand is at the chest from frame 0), then the right arm carries it to the hook (26.85-27.25), he hangs it and lets go
       const sg = Math.sign(hookQ.x - wq.x) || -1, chest = [sg * 0.45, 4.6];
       const target = () => { const h = [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk], u2 = ease((t - 26.85) / 0.40); return [lerp(chest[0], h[0], u2), lerp(chest[1], h[1], u2)]; };
-      ws = reachTo(AW, state, "R", target, { t, t0: 26.35, t1: 27.80, ramp: 0.3, pose: "open", step: false });
+      ws = reachTo(AW, state, "R", target, { t, t0: 26.30, t1: 28.00, ramp: 0.4, pose: "open", step: false });
     }
     const wAt = { ...wAt0, x: wq.x + ws.x * wk };
     floorLog(wAt.y);
@@ -136,8 +136,8 @@ function draw12(t, x) {
   const v = PW.view("s3-bed-to-door", { F: lerp(1500, 1580, ease(u / dur)) });
   // F-fix (Sol 22): the 0.4 s before the room goes cool shows the dive: Wang comes down into the bed from the right (nearer + higher, 0.4 s, ease-in), Chen leans to the lamp and turns it down (the lamp dims 29.15-29.45 as her head dips), then the cool
   const lamp = lerp(1, 0.35, ease((t - 29.15) / 0.30));
-  const dv = ease((t - 29.05) / 0.40), lean = Math.sin(Math.PI * clamp((t - 29.05) / 0.50));
-  const people = backOf(chen, AC, BACK.chen, u, 180, { x: -45 * lean, y: 30 * lean, nod: 12 * lean }) + backOf(wang, AW, BACK.wang, u, 180, { x: 300 * (1 - dv), y: -430 * (1 - dv) * (1 - dv), k: 1 + 0.2 * (1 - dv), nod: 10 * (1 - dv) });
+  const dv = ease((t - 29.05) / 0.42), lean = Math.sin(Math.PI * clamp((t - 29.05) / 0.50));
+  const people = backOf(chen, AC, BACK.chen, u, 180, { x: -45 * lean, y: 30 * lean, nod: 12 * lean }) + backOf(wang, AW, BACK.wang, u, 180, { x: 100 * (1 - dv), y: -160 * (1 - dv), k: 1 + 0.1 * (1 - dv), nod: 8 * (1 - dv) });
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(lamp, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0, 0.15, 0.9, 1.0) }, whiskDx: WHISK_DX, faces: faceBoxes() });
   return finish(S.back + S.mid + S.front + people + S.light, t);
 }
@@ -151,7 +151,7 @@ let WALK = null, BACKWALK = null;
 const girlState = (t) => {                                                    // the shadow girl's state at board time t (shots 13 + 14)
   if (!WALK) {
     WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, {});
-    BACKWALK = walkTo(AG, { ...AG.rest(0), x: WALK_X1 }, WALK_X0, { dur: 0.9 });
+    BACKWALK = walkTo(AG, { ...AG.rest(0), x: WALK_X1 }, WALK_X0, {});
   }
   if (t < WALK_T0) return { pose: AG.rest(0).pose, yaw: AG.rest(0).Y, x: WALK_X0 };
   if (t < JERK_T) return play(t - WALK_T0, WALK);
@@ -163,7 +163,7 @@ function shadowFor(t, x, v, hold) {
     const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = HH * ctx.k * lerp(0.80, 1.0, ease((t - 30.65) / 1.50));   // F-fix (Sol 8): the shadow grows 0.80 -> 1.0 as she nears the door
     const grip = ctx.proj(WHISK_HY, WHISK_H), s0 = girlState(t);
     let s = s0, svg = "";
-    if (t >= 32.15 && t < 34.35) {
+    if (t >= 32.00 && t < 34.55) {
       // reach to the whisk handle, jolted back at 33.10, shaking 33.20-33.60
       const tg = (tt) => {
         let dx = 0; if (tt >= 33.10) dx = 0.6 * ease((tt - 33.10) / 0.10) + (tt >= 33.20 && tt < 33.60 ? 0.05 * Math.sin(2 * Math.PI * 7.5 * (tt - 33.20)) : 0);
@@ -171,7 +171,7 @@ function shadowFor(t, x, v, hold) {
       };
       const nod = tt => (tt >= 33.10 && tt < 33.30 ? 8 * Math.sin(Math.PI * (tt - 33.10) / 0.20) : 0);
       const base = { pose: { ...s0.pose, head: { ...(s0.pose.head ?? {}), nod: (s0.pose.head?.nod ?? 0) + nod(t) } }, Y: s0.yaw, x: s0.x };
-      const r = reachTo(AG, base, "L", () => tg(t), { t, t0: 32.15, t1: 34.30, ramp: 0.7, pose: "open", step: false });
+      const r = reachTo(AG, base, "L", () => tg(t), { t, t0: 32.00, t1: 34.50, ramp: 0.9, pose: "open", step: false });
       s = { pose: r.pose, yaw: r.Y, x: r.x };
     }
     const at = { x: x0 + (s.x - GAP) * k, y: footY, k, yaw: s.yaw };

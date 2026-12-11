@@ -49,8 +49,8 @@ const WHISK_DX = 69, WHISK_HY = -92 + WHISK_DX, WHISK_H = 157.5;                
 const DEMON_K = 0.85, STOP_T = 37.03, GRIND_T = 38.20, RISE_T = 37.79, RIP_T = 39.55;
 let DWALK = null, DWALK_STOP = 0;
 // F-fix (Sol 8, director 16-17 BLOCKING): the demon comes back from the paper's RIGHT edge facing left (toward the whisk shadow), grows 0.78 -> 1.0 as she nears, and plants centred (1.3 hh right of the whisk shadow, claws reach left onto it).
-// A normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2) played DW_RATE x from clip t DW_TC0 at the cut 36.30: no foot slide, planted at clip root z 4.0 (about 37.7).
-const DW_TC0 = 1.5, DW_RATE = 1.4, DW_STOPX = 1.7, DW_ZSTOP = 4.0;
+// A normal-cadence walkTo clip (root ~2.5 hh/s from clip t 1.2) played at DW_RATE from clip t DW_TC0 at the cut 36.30: no foot slide, planted at clip root z 4.0 (about 38.4).
+const DW_TC0 = 1.25, DW_RATE = 1.0, DW_STOPX = 1.7, DW_ZSTOP = 4.0;
 function demonWalk() {
   if (!DWALK) {
     DWALK = walkTo(AD, { ...AD.rest(0), x: DW_STOPX + DW_ZSTOP }, DW_STOPX + DW_ZSTOP - 4.3, {});
@@ -128,7 +128,7 @@ function draw17(t, x) {
 }
 
 // ================================================================================================ shot 18: the door opens, the girl in the doorway with the brush
-const GIRL_FEET = [-10, 0], WALK18 = 41.95, WALK_RATE = 3, BR_T0 = 41.60, STAND_HOLD = 0.85, BRUSH_S = 1.7, BRUSH_TILT = 35, TIP_T = [41.55, 41.75];
+const GIRL_FEET = [-10, 0], WALK18 = 41.95, WALK_RATE = 3, BR_T0 = 41.66, STAND_HOLD = 0.85, BRUSH_S = 1.7, BRUSH_TILT = 35, TIP_T = [41.55, 41.75];
 let GC = null;                                                                   // carry(AG, [stand, walk], "R", brush): the brush stays in the near hand through both clips
 function girlCarry(k) { return carry(AG, [AG.stand(1.3), AG.walk(2)], "R", PP.holdSpec("brush", BRUSH_S * k / HH, { rot0: PP.ROT0.brush + BRUSH_TILT }), { ramp: 0 }); }
 function draw18(t, x) {
@@ -143,7 +143,7 @@ function draw18(t, x) {
   const sW = gc.play(TW0 + WALK_RATE * Math.max(0, tw)), z0 = gc.play(TW0).pose.root[2];
   // F-fix (LOOK FIRST 3, FOOT_SLIDE 41.82, SNAP 41.90): the stand is held from clip t 0.85 (its tail re-steps the feet), and bridge() steps her feet from that stand into the walk-in-place pose over 41.60-41.95: planted feet, no pop
   const sA = gc.play(Math.min(u, STAND_HOLD)), sB = gc.play(TW0), bu = clamp((t - BR_T0) / (WALK18 - BR_T0));
-  const s = walking ? sW : t > BR_T0 ? ((b) => ({ pose: b.pose, yaw: b.Y, x: b.x }))(bridge({ pose: sA.pose, Y: sA.yaw, x: sA.x }, { pose: sB.pose, Y: sB.yaw, x: sB.x }, bu)) : sA;
+  const s = walking ? sW : t > BR_T0 ? ((b) => ({ pose: b.pose, yaw: 0, x: b.x }))(bridge({ pose: sA.pose, Y: 0, x: 0 }, { pose: sB.pose, Y: 0, x: 0 }, bu)) : sA;
   const travel = walking ? Math.abs(sW.pose.root[2] - z0) * HH : 0;
   const plan = [GIRL_FEET[0] - travel, GIRL_FEET[1]];
   const q = cam.project([plan[0], plan[1], 0]), k = HH * q.s;
