@@ -64,7 +64,7 @@
 //        roll 1.2 hh/s along the floor (o.dir 1 = screen right). With o.to = [x, y] px and o.streamAt (s, default 14 f): one stream into that
 //        point, 0.5 -> 0.06 hh wide, 30 f; nothing is left after streamAt + 30 f. PS.smokeDur(o) -> s. No limb logs.
 //   PS.shadow(her, pose, at, st, { col "#1b1838", op 0.85 }) -> svg   her REAL pose as one fill (hair spikes, lobes and nail-tips stay in the
-//        outline; teeth cut the profile). Give it to paperShadow; scale by at.k (1.0 on the door, 1.15 on the screen). Logs limbs (o.silent: true = none).
+//        outline; in profile 3 + 3 saw teeth stand out of the mouth line so the grind reads). Give it to paperShadow; scale by at.k (1.0 on the door, 1.15 on the screen). Logs limbs (o.silent: true = none).
 //   PS.girlShadow(person, pose, at, { col, op, draw }) -> svg     any stock person as one fill (the girl with her two loops + pin).
 //   PS.faceMix(a, b, u) -> st.face blend;  PS.lag(f, t, yaw, P) -> the move f(t) with st.lag filled;  PS.blinkAt(t)
 //   PS.headXY(her, pose, at, st) -> [x, y] px of the head centre (no draw); PS.atForHead(her, pose, at, [cx, cy], st) -> the `at` that puts it there.
@@ -370,7 +370,7 @@ function faceSvg(F, M, fs, k, c, hd, sil) {
   if (!M.prof && k >= 60 && fs.open > 0.05) for (const sd of [-1, 1]) s += line([FP(sd * (w2 + 0.012), my - fs.corner - 0.03), FP(sd * (w2 + 0.03), my - fs.corner + 0.01)], c.skinS, lw * 1.3);
   s += "</g>";
   // profile: saw teeth cut the outline (they read in a shadow) when the mouth shows teeth
-  if (M.prof && fs.teeth > 0.3 && fs.open > 0.03) {
+  if (sil && M.prof && fs.teeth > 0.3 && fs.open > 0.03) {
     const f = F.f, ex = (y) => edgeX(F, y) + fs.jawF * (y > my ? 1 : 0), col = sil ? c.hair : c.teeth; let d = "";
     for (let i = 0; i < 3; i++) { const x0 = ex(my) - 0.02 - i * 0.055, yU = up(0) - 0.012, yD = dn(0) + 0.012; d += `M${F.p(f * x0, yU + nodY).map(n)}L${F.p(f * (x0 + 0.03), yU + 0.075 + nodY).map(n)}L${F.p(f * (x0 + 0.055), yU + nodY).map(n)}Z`;
       d += `M${F.p(f * (x0 - 0.02 + xs), yD + nodY).map(n)}L${F.p(f * (x0 + 0.008 + xs), yD - 0.07 + nodY).map(n)}L${F.p(f * (x0 + 0.035 + xs), yD + nodY).map(n)}Z`; }
