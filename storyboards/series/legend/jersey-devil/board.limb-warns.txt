@@ -34,3 +34,10 @@ intended S10 CUT_TILT mother  framing cut seated to lying head, a new camera on 
 intended S15 CUT_TILT mother  framing cut seated to lying head, a new camera on the same moment
 intended S18 ARM_POP girl*  first frame of shot 18 at 50.00, the cut from 17, she starts from the new framing
 intended S18 HAND_SNAP girl*  first frame of shot 18 at 50.00, the cut from 17, the grip starts in the new shot
+intended S13 CUFF_GAP mother.L  5.2 px against the 4 px gate, named on Jonny's card as a leftover
+intended S14 CUFF_GAP mother.L  5.2 px against the 4 px gate, named on Jonny's card as a leftover
+intended S28 HAND_IN_FACE girl*  first frame of shot 28 at 75.02 only, the cut from 27 (shoe held up between them)
+intended S04 FOOT_BACK girl.R  stock fallBack recline on the bed, the leg reads on the still at 9.0 (looked at)
+intended S04 KNEE_BACK girl.R  stock fallBack recline on the bed, the leg reads on the still at 9.0 (looked at)
+intended S03 FOOT_SLIDE girl.R  4 px against the 3 px gate in one sample, feet under the hem on the bed
+intended S04 FOOT_SLIDE girl.R  4 px against the 3 px gate at the cut 7.77, feet under the hem on the bed
