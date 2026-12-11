@@ -66,7 +66,7 @@ function drawRoom(view, t = 0, o = {}) {
   const furn = RF.rug(c, {}) + RF.dresser(c, {}) + RF.hearth(c, T, { fire: F.fire }) + RF.stool(c, {}) + RF.beamHerbs(c, T, {}) + RF2.chair(c, T, { rock: o.rock ?? 0 });
   const morn = MORN.has(view) ? { light: [220, 5, 120], amb: 0.3, lit: 0.45 } : {};
   const bed = RF2.bed(c, { layer: "back", ...morn }), cover = RF2.bedCover(c, { body: o.body ?? 0, ...morn });
-  return `${LK.defs()}${r.back}${furn}${bed}${r.inside}${cover}${r.leaf}${r.front}${pools(LK, c, F.T, F.light)}${tail(o)}`;
+  return `${LK.defs()}<rect width="1080" height="1920" fill="#0c0a0c"/>${r.back}${furn}${bed}${r.inside}${cover}${r.leaf}${r.front}${pools(LK, c, F.T, F.light)}${tail(o)}`;
 }
 
 const V = (names, text, list) => Object.fromEntries(names.map((v) => [v, { what: text[v], people: spots(v, list) }]));

@@ -5,7 +5,7 @@
 //   svg body (NO <svg> root; carries LK.defs()) = s.draw("Y-BEHIND", t = 0, { threat, night, fire, embers, door, beadsU, footprints, seed, bar, crack, ... })
 //   draw is self-contained: LK.resetIds + LK.mood(threat) then set layers + light + LK.grade() + LK.vignette() + LK.grain(seed). Put people between
 //   draw's layers yourself only through the video libs; the bank draw returns the EMPTY set (people stand at views[v].people).
-// Entries (4): kishi-yard (S1, 15 Y-* views), kishi-gap (S3 fence gap, G-BACK / G-OUT), kishi-room (S2 round house inside, 6 views),
+// Entries (4): kishi-yard (S1, 14 Y-* views), kishi-gap (S3 fence gap, G-BACK / G-OUT), kishi-room (S2 round house inside, 6 views),
 //   kishi-door-crack (the door seen from inside with the yard through the slit, 3 views).
 // Defaults: threat = the threat of the first shot that used the view (LK.shotThreat); night = 1 when that shot is < 14, else 3 (moon az 105 el 26 / az 100 el 40);
 //   yard fire = 1 on night 1, 0 on night 3 (embers .25); room fire .9 (door views .5). o.* passes straight to yard() / room(); o.view (a KW view object) overrides the named camera.

@@ -1,0 +1,49 @@
+# Set bank (T6, 11 Dec 2026)
+
+One entry per PLACE of the four delivered legend videos (Kishi, Rawhead and Bloody Bones, Hand of Glory, Kuchisake). A story thread picks a set at lock time from the
+contact sheet; the build thread draws it by name and never copies video code. The video libs (tools/svg2d/lib/legend-*.mjs) stay where they are: a bank file only IMPORTS and wraps them.
+
+    import { BANK, byId, find } from "./bank/index.mjs";
+    const set = byId("kishi-yard");          // find("fire") / find(["night", "interior"]) filter by tag
+    const body = set.draw("Y-BEHIND", 0, { threat: 0.3 });   // svg body string, 1080 x 1920, no <svg> root, carries the look defs
+    set.views["Y-BEHIND"].people            // [[x, y, k]]: where a standing person stands in that view (feet, screen px) and the stock head height k (px)
+
+Entry shape: { id, video, what, country, tags, views: { name: { what, people } }, look (the video look module), draw(view, t = 0, o = { threat }) }.
+draw(...) returns the EMPTY set (look, grade, vignette, grain included); put people at views[v].people with makeStock / drawStock (k = head height).
+Options beyond threat are listed in each bank file header (bank/<video>.mjs). t = seconds, for flames, herbs, chair rock.
+
+Contact sheets: node tools/svg2d/lib/folklore/sets/bank/sheet.mjs [--video <video>] -> /mnt/project-files/videos/folklore-legend/base-v2/proof/set-bank.png and set-bank-<video>.png
+(one tile per entry x view, 270 x 480, label id / view / people spots, grey stock-woman ghost at every people spot for scale). The sheet also checks every view draws at t = 0 and t = 2.
+
+Format: id | what | views (people spots per view) | spots total
+
+## kishi
+
+- **kishi-yard** | Kishi's yard, night: a round clay house with conical thatch, stick fence, baobab, millet, a three-stone fire, stools, mortar, moon + halo; night 1 sinking fire, night 3 embers; whole frame sharp | Y-BEHIND (2), Y-FACE (2), Y-GIRL (1), Y-DOOR (1), Y-INSERT (0), Y-TWO (2), Y-LOW (1), Y-BETWEEN (3), Y-FACE3 (2), Y-HANDS (0), Y-GIRL3 (2), Y-BEADS (0), Y-BEHIND3 (4), Y-RUN (4) | 24
+- **kishi-gap** | Kishi's fence gap at the yard's south edge, night: two gateposts with herbs, dust strip with footprints, millet beyond, path to the dark; the yard and fire small behind (G-BACK) or the open gap ahead (G-OUT) | G-BACK (3), G-OUT (3) | 6
+- **kishi-room** | inside Kishi's round clay house at night: thatch cone and rafters, plaster wall, hearth fire (three stones), grind stone, granny's stool, hen basket, water pot, mat, hanging millet, the barred door with a crack of moon | R-WIDE (3), R-WALL (1), R-GRAN (0), R-GRIND (0), R-DOOR (3), R-BAR (1) | 8
+- **kishi-door-crack** | the door seen from inside as two plank masks with a ragged slit; through it the yard at night 3 (house yard, moon, embers); warm firelit slit edges; face / wide / telephoto | R-CRACKFACE (3), R-CRACKWIDE (3), R-CRACKTELE (0) | 6
+
+## rawhead
+
+- **rawhead-stairs** | Rawhead's cottage at night: the cupboard under the open-tread stairs, the cupboard door with its crack (leaf swings), stone wall, nine treads and the landing; dark, candle spill on the jamb, hearth glow; morning light for the last shots | frame0 (2), crackClose (0), floorHeel (0), slitPeek (0), slitOut (2), ankle (0), clingDown (0), landingUp (2), granClose (0), crackUp (2), earDoor (0), shawlStairs (1) | 9
+- **rawhead-room** | the cottage's one room at night (La Lechuza look): stone hearth with fire and pot, welsh dresser with plates, beam herbs, rag rug, three-legged stool, rocking chair with shawl, box bed with patchwork quilt, the cupboard door in the wall; evening window or grey morning | eveJug (0), eveKneel (0), catLie (2), granLook (3), bedSide (1), bedToDoor (2), bedClose (0), stoolInsert (0), roomNW (4), bedSit (0), chairMorn (1), floorTom (1) | 14
+
+## hand-of-glory
+
+- **glory-inn-kitchen** | the inn kitchen at night, lit by the hearth: limewash walls, flagstones + rag rug, the box settle with fielded panels, hearth with kettle, barred east door, bench + bucket, table with mug / jug / loaf, two casements, the stair down into it. Moody, fire-lit, lived-in. | settle (2), settleSide (2), table (1), door (1), stairsDown (2) | 8
+- **glory-stairs** | the inn's open wooden stair (12 treads, rail, balusters) in profile against a plain wall, night; a person running up or down throws a big shadow on the wall | stairsSide (1) | 1
+- **glory-upstairs-room** | the upstairs bedroom at night: wing chair, gun on pegs, powder horn, moon window with a snuffed candle, pipe on a stool, the stairwell opening glowing bottom-left; a sleeper's room | chair (2) | 2
+- **glory-moor** | a stone-walled night moor under a big moon: track, milestone, gorse, signpost, heather; five spots along the wall for a gang, lantern or moon light | moor (5) | 5
+- **glory-inn-outside** | the east front of a lonely inn at night: dark window, door, casements, sign, rough yard; moonlit; a muzzle flash can light the pane | innOutside (5) | 5
+- **glory-gibbet** | a dawn crossroads: gibbet post and beam with a crow, signpost, mist; and the hanged arm against the dawn sky | gibbet (1), arm (1) | 2
+- **glory-farmhouse** | a farmhouse at dawn seen wide from the lane: one lit window, door, gate, track and heather, far ground pools of light | farmhouse (0) | 0
+
+## kuchisake
+
+- **kuchisake-street-bend** | a quiet Japanese side street at dusk, 1979, at the bend: block walls with an openwork band, kawara roofs with TV aerials, warm frosted windows, garden trees, concrete poles with sagging wires, a curve mirror, street lamp L1 blinking; afterglow in the sky. Loved, hand-painted, uneasy. | A-SIDE (2), A-MASK (1), A-GIRL (1), A-RUN (2), A-TRACK (1) | 7
+- **kuchisake-street-wall** | the same side street further along, at lamp L3: THE wall (moss, chalk hopscotch), vending machine, dagashi shop, post box, tricycle, plank fences with pots, poles and wires; the lamp pools are the only bright places; dusk to night | A-BACK (2), A-FRONT (2), A-WALL (1), A-TALL (1), A-UNMASK (0), A-BLADES (1), A-TWO (2), A-SHADOW (2) | 11
+- **kuchisake-phone-box** | a public phone box at the street corner (teal posts, red cap, glass, tube-lit, shelf with a phone, directory, coins, moths), lamp L4 beside it, moon over the roofs; night; the glass fogs with breath | P-OUT (2), P-CLOSE (1), P-GLASS (1), P-THROW (1), C-KNEEL (2), C-HANDS (0) | 7
+- **kuchisake-lane** | a narrow dark lane (lane B) running south from the corner between walls and fences, the lit front of a house far at the end under a tube lamp; night | R-LANE (1) | 1
+- **kuchisake-home-outside** | the low front of a Japanese home at the end of the lane: paper-and-wood sliding door, tile roof, hood, milk box, bicycle, tube lamp L5; the door slides open on a warm genkan; night | H-OUT (1) | 1
+- **kuchisake-home** | a Japanese home inside, night: genkan (pebble floor, step up), the paper shoji front door seen from inside with a bar across it and a 2.5 cm gap, the raised tatami room, tansu, pendant lamp that goes off, phone on its corner stand. Warm, small, safe until it is not. | H-DOOR (1), H-WIDE (3), H-GAP (0), H-SHADOW (1), H-PHONE (1), H-GIRL (1), H-GRAN (0) | 7
