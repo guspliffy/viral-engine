@@ -36,3 +36,4 @@
 
 ## p2b DONE (sheet sheets/p2b.jpg)
 - FIX PASS: NECK_POP 24 gran 54.90-55.07 (76.6 px/f12) -> sitDur 14 -> 18 f; 23A axe ~1800 px off right after the pan (H-FATHER pillow at x -309) -> restage: put the axe by his pillow in plan (director); 24 grandma can't turn (futonLie no head.yaw), face (500,1250) -> accept; 25 thread tip curl weak -> judge on sheet.
+- p1d 15B after answers (8947ce5): he kneels at the lip (+30 cm), d 0, reach gap 0, hand-over < 4 px; his body hides her face from 30.1 = ACCEPTED (spec wanted her face off frame; palms + sleeves carry the threat).
