@@ -46,7 +46,7 @@ const flatShadow = (svg) => {
 
 // ================================================================================================ shots 16 + 17: the demon's shadow on the door paper
 const WHISK_HY = -70, WHISK_H = 157.5;                                           // the whisk shadow's grip on the paper plane (PB: hook y -92 + 22, handle h 175 - 17.5); hair root = grip - 11 cm
-const STOP_T = 37.03, GRIND_T = 38.20, RISE_T = 37.79, RIP_T = 39.55;
+const DEMON_K = 0.85, STOP_T = 37.03, GRIND_T = 38.20, RISE_T = 37.79, RIP_T = 39.55;
 let DWALK = null, DWALK_STOP = 0;
 function demonWalk() {
   if (!DWALK) {
@@ -63,7 +63,7 @@ const demonSt = (t) => {
   return { ...r.st, hunch: r.st.hunch, face: t >= GRIND_T ? "grind" : "calm", blink: 0, t };
 };
 function demonShadow(t, ctx, over = {}) {
-  const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = HH * ctx.k;
+  const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = DEMON_K * HH * ctx.k;   // 0.85 x the girl's scale: at 1.0 the 7.0 hh demon is 749 px on a 692 px paper and her head (the grind) is cut off at the top
   const s = demonState(t), grip = ctx.proj(WHISK_HY, WHISK_H), root = ctx.proj(WHISK_HY, WHISK_H - 11);
   let pose = s.pose, st = demonSt(t);
   if (over.hands) { const r = over.hands({ s, x0, footY, k, grip, root }); pose = r.pose; }
@@ -153,7 +153,10 @@ function draw18(t, x) {
   const lit = bodyLight(girl, st1.pose, at, { from: [540, 300], col: PK.E.moon, a: 0.2, mode: "multiply" }) + bodyLight(girl, st1.pose, at, { from: [0, 1700], col: PK.E.lamp, a: warm });
   const hd = headOf(girl, st1.pose, at); if (hd) x.face(hd[0], hd[1], 0.45 * k);
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(L.level("lamp", t), t), door, quiltFront: true, faces: faceBoxes() });
-  return finish(S.back + body + brush + lit + S.mid + S.front + S.light, t);
+  // she stands in the doorway: only the opened part of the door shows her (the leaves slide away from the centre: the opening is 170 cm x door)
+  const pa = cam.project([5, -85 * door, 100]), pb = cam.project([5, 85 * door, 100]), cid = PK.uid("dc");
+  const girlSvg = `<clipPath id="${cid}"><rect x="${Math.min(pa.x, pb.x).toFixed(1)}" y="0" width="${Math.abs(pb.x - pa.x).toFixed(1)}" height="1920"/></clipPath><g clip-path="url(#${cid})">${body + brush + lit}</g>`;
+  return finish(S.back + girlSvg + S.mid + S.front + S.light, t);
 }
 
 // ================================================================================================ shot 19: Chen screams, the dish falls, the lamp goes out
