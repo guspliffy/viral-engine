@@ -286,8 +286,8 @@ function draw44(t, x) {
   const hnod = live * (1.6 * Math.sin(2 * Math.PI * 0.5 * t) + 1.0), htilt = live * 2 * Math.sin(2 * Math.PI * 0.3 * t + 1);
   const base0 = { ...s, Y: 125, pose: { ...s.pose, pitch: (s.pose.pitch ?? 0) + lean, head: { ...(s.pose.head ?? {}), yaw: 0, nod: hnod, tilt: htilt }, expr: "calm" } };
   const h0 = probeHead(chen, base0.pose, at);
-  // the brush hand: at the brow until 98.35, then lowers to the chest by 99.75 (S6: 1.4 s, was 0.25 s: the elbow swings 476 px round the hand, 183 px in 1/12 s; limit 60); in the hold it drifts a little
-  const w = seg(t, 98.35, 99.75), wob = hold ? 0.02 * Math.sin(2 * Math.PI * 1.1 * t) : 0;
+  // the brush hand: at the brow until 98.35, then lowers to the chest by 99.95 (S6: 1.6 s, half-eased, was 0.25 s: the elbow swings 476 px round the hand, 183 px in 1/12 s; limit 60); in the hold it drifts a little
+  const wu = clamp((t - 98.35) / 1.6), w = lerp(wu, ease(wu), 0.5), wob = hold ? 0.02 * Math.sin(2 * Math.PI * 1.1 * t) : 0;
   const browT = toHH(at, h0[0] - 0.38 * k, h0[1] - 0.10 * k, 0), chestT = toHH(at, h0[0] - 0.35 * k, h0[1] + 1.1 * k, 0.3);
   const tgt = [lerp(browT[0], chestT[0], w) + wob, lerp(browT[1], chestT[1], w) + 0.8 * wob, lerp(browT[2], chestT[2], w)];
   const base = { ...base0, pose: { ...base0.pose, head: { ...(base0.pose.head ?? {}), yaw: hy }, expr } };
