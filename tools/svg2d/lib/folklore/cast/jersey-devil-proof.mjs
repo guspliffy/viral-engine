@@ -32,8 +32,8 @@ const DROP = { at: { x: HB.x + 1.15 * K2, y: FLOOR, k: K2 }, ...CH }, OUTX = DRO
 const GIRLX = OUTX - 3.3 * K2, LAP = [OUTX + (1.6 + 4.82) * K2 * SY, FLOOR - 1.6 * K2], LAPO = () => ({ lap: LAP, k: K2, ...CH, floorY: FLOOR, from: { s: J.cry(F(60), REAR), at: REAR.at }, foot: [LAP[0] + 5.6 * K2, FLOOR], girl: [LAP[0] + 5.8 * K2, FLOOR - 3 * K2] });
 const chainBg = () => bg(FLOOR, "#2b3f5c") + hearth(HB.x, FLOOR, K2, false) + `<rect x="${HB.x - 2.15 * K2 - 20}" y="${FLOOR - 3.9 * K2 - 30}" width="${4.3 * K2 + 40}" height="30" fill="#463f52"/>`;
 const mother = () => dummy(LAP[0] - 0.75 * K2, FLOOR, K2, 4.6, "#7a4a3a", true);
-const WIN = { at: { x: 560, y: 900, k: 150 }, yaw: 35, taps: [1.0, 38 / 30], soften: 1.6, blinkAt: 2.3, glareAt: 2.85 };
-const panes = () => { const p = WIN.at, k = p.k, w = 2.36 * k, h = 2.16 * k, x = p.x - w * 0.6, y = p.y - h * 0.8; return [x, y, w, h]; };
+const WIN = { at: { x: 560, y: 900, k: 150 }, taps: [1.0, 38 / 30], soften: 1.6, blinkAt: 2.3, glareAt: 2.85 };
+const panes = () => { const p = WIN.at, k = p.k, w = 2.36 * k, h = 2.16 * k, x = p.x - w / 2 - 0.8 * k, y = p.y - h * 0.7; return [x, y, w, h]; };   // the mullion cross 0.8 beside and 0.43 above the nose: both eyes in one pane, the hand in the pane under it
 const DOOR = { at: { x: 540, y: 1100, k: 190 }, kickAt: 1.6 };
 
 export const SCENES = {
@@ -46,20 +46,20 @@ export const SCENES = {
   wheel: { dur: F(54), crop: [0, 760, W, 900], draw: (t) => { const f = t * 30, s = J.wheel(t, WH), D = J.draw(s, WH.at), fr = hearth(HEARTH.x, FLOOR, 62, true);
     return bg() + hearth(HEARTH.x, FLOOR, 62, false) + (f < 30 ? fr : "") + D.svg + (f >= 30 ? `<g opacity="0.55">${fr}</g>` : "") + (f > 34 ? J.smokeWisps(t - F(34), { at: [HEARTH.x, FLOOR - 40], k: 62 }) : "") + ring(WH.flue, "#f2a93b", 10); } },
   flue: { dur: F(44), crop: [240, 560, 600, 500], draw: (t) => { const Fl = J.flueScramble(t, { at: [540, 700], k: 170 }); return `<rect width="${W}" height="${H}" fill="${DARK}"/><rect x="0" y="0" width="${W}" height="700" fill="${STONE}"/><rect x="400" y="560" width="280" height="140" fill="#0d0b12"/>` + Fl.svg; } },
-  dropIn: { dur: F(30), crop: [330, 1040, 750, 625], draw: (t) => { const s = J.dropIn(t, DROP), D = J.draw(s, DROP.at, { clip: [HB.x - 2.15 * K2, FLOOR - 3.9 * K2, 4.3 * K2, 3.9 * K2 + 4] }); return chainBg() + D.svg + `<circle cx="${HB.x}" cy="${FLOOR - 1.2 * K2}" r="${2 * K2 * s.ash}" fill="#8d8794" opacity="${(0.5 * s.ash).toFixed(2)}"/>`; } },
+  dropIn: { dur: F(30), crop: [330, 1040, 750, 625], draw: (t) => { const s = J.dropIn(t, DROP), D = J.draw(s, DROP.at, { clip: [HB.x - 2.15 * K2, FLOOR - 3.9 * K2, 4.3 * K2, 3.9 * K2 + 4] }); return chainBg() + D.svg + J.ashCloud(t, { at: [HB.x, FLOOR], k: K2 }); } },
   stepOut: { dur: F(60), crop: [330, 1040, 750, 625], draw: (t) => chainBg() + J.draw(J.stepOut(t, DROP), DROP.at).svg },
   rearScream: { dur: F(72), crop: [130, 870, 950, 760], draw: (t) => { const D = J.draw(J.rearScream(t, REAR), REAR.at); return chainBg() + D.back + dummy(GIRLX, FLOOR, K2, 4.6, "#ece3cf") + D.mid + D.front + ring(REAR.face, "#ffffff", 8); } },
   cry: { dur: F(60), crop: [130, 870, 950, 760], draw: (t) => { const D = J.draw(J.cry(t, REAR), REAR.at); return chainBg() + D.back + dummy(GIRLX, FLOOR, K2, 4.6, "#ece3cf") + D.mid + D.front; } },
   curlInLap: { dur: F(66), crop: [200, 1040, 800, 560], draw: (t) => { const f = t * 30, o = LAPO(), s = J.curlInLap(t, o), D = J.draw(s), L = D.layers, Bh = f > 30 ? J.blanket("head", (f - 30) / 8, { D, k: K2 }).svg : "";
-    return chainBg() + L.farWing + L.tail + L.farLeg + L.farArm + L.trunk + L.nearLeg + mother() + L.mane + L.neck + L.head + Bh + L.nearArm + L.nearWing + dummy(o.girl[0], FLOOR, K2, 4.6, "#ece3cf") + ring(LAP, "#ffffff", 8); } },
+    return chainBg() + L.farWing + L.tail + L.farLeg + L.farArm + L.trunk + L.nearLeg + mother() + (f > 34 ? "" : L.mane) + L.neck + L.head + Bh + L.nearArm + L.nearWing + dummy(o.girl[0], FLOOR, K2, 4.6, "#ece3cf") + ring(LAP, "#ffffff", 8); } },
   eyeOpen: { dur: 2.6, crop: [200, 1040, 800, 560], draw: (t) => { const o = LAPO(), s = J.eyeOpen(t, o), D = J.draw(s), L = D.layers, Bh = J.blanket("head", 1, { D, k: K2 }).svg;
-    return chainBg() + L.farWing + L.tail + L.farLeg + L.farArm + L.trunk + L.nearLeg + mother() + L.mane + L.neck + L.head + Bh + L.nearArm + L.nearWing + dummy(o.girl[0], FLOOR, K2, 4.6, "#ece3cf"); } },
-  window: { dur: 3, crop: [300, 560, 520, 480], draw: (t) => { const s = J.windowPress(t, WIN), [x, y, w, h] = panes(), D = J.draw(s, {}, { clip: [x, y, w, h], id: "win" });
+    return chainBg() + L.farWing + L.tail + L.farLeg + L.farArm + L.trunk + L.nearLeg + mother() + L.neck + L.head + Bh + L.nearArm + L.nearWing + dummy(o.girl[0], FLOOR, K2, 4.6, "#ece3cf"); } },
+  window: { dur: 3, crop: [180, 560, 520, 480], draw: (t) => { const s = J.windowPress(t, WIN), [x, y, w, h] = panes(), D = J.draw(s, {}, { clip: [x, y, w, h], id: "win" });
     return `<rect width="${W}" height="${H}" fill="#4d6a86"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1d2740"/>` + D.svg + s.fog + `<path d="M${x + w / 2},${y}V${y + h}M${x},${y + h / 2}H${x + w}" stroke="#2a3a52" stroke-width="16"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#2a3a52" stroke-width="22"/>` + ring(s.claw, "#ffffff", 7); } },
   door: { dur: F(60), crop: [140, 800, 800, 500], draw: (t) => { const Dl = J.doorLean(t, DOOR), a = DOOR.at, top = a.y - 0.25 * a.k - Dl.jump * a.k;
     return `<rect width="${W}" height="${H}" fill="#151019"/><rect y="${a.y}" width="${W}" height="${H - a.y}" fill="#4a3d46"/><rect y="${a.y - 0.25 * a.k}" width="${W}" height="${0.25 * a.k}" fill="#c98a3a"/>` + Dl.back + `<rect x="0" y="0" width="${W}" height="${top}" fill="#3a5a66"/>` + Dl.shadows; } },
-  cryFace: { dur: F(60), crop: [0, 0, 520, 480], draw: (t) => { const o = { at: { x: 0, y: 0, k: 150 }, yaw: -90 }, s = J.cry(t, o), at = J.atFor(s, o.at, "headC", [250, 250]); return `<rect width="520" height="480" fill="#2b3f5c"/>` + J.draw(s, at, { id: "cf" }).svg; } },
-  eyeFace: { dur: 2.6, crop: [0, 0, 520, 480], draw: (t) => { const o = { lap: [300, 330], k: 170, yaw: -90, girl: [900, 0] }, s = J.eyeOpen(t, o), D = J.draw(s, {}, { id: "ef" }), L = D.layers; return `<rect width="520" height="480" fill="#2b3f5c"/><rect x="0" y="330" width="520" height="150" fill="#3d3760"/>` + L.farWing + L.trunk + L.mane + L.neck + L.head + J.blanket("head", 1, { D, k: 170 }).svg + L.nearWing; } },
+  cryFace: { dur: F(60), crop: [0, 0, 520, 480], draw: (t) => { const o = { at: { x: 0, y: 0, k: 200 }, yaw: -90 }, s = J.cry(t, o), at = J.atFor(s, o.at, "headC", [250, 250]); return `<rect width="520" height="480" fill="#2b3f5c"/>` + J.draw(s, at, { id: "cf" }).svg; } },
+  eyeFace: { dur: 2.6, crop: [0, 0, 520, 480], draw: (t) => { const o = { lap: [300, 330], k: 170, yaw: -90, girl: [900, 0] }, s = J.eyeOpen(t, o), D = J.draw(s, {}, { id: "ef" }), L = D.layers; return `<rect width="520" height="480" fill="#2b3f5c"/><rect x="0" y="330" width="520" height="150" fill="#3d3760"/>` + L.farWing + L.trunk + L.neck + L.head + J.blanket("head", 1, { D, k: 170 }).svg + L.nearWing; } },
   turn: { dur: 6, crop: [0, 760, W, 900], draw: (t) => { const yaw = -90 + 360 * t / 6, s = t < 4 ? J.idle(t, { yaw }) : J.crouch(t, { yaw }); return bg() + J.draw(t < 4 ? s : J.blend(J.idle(t, { yaw }), s, (t - 4) * 1.2), { x: 540, y: FLOOR, k: 56 }).svg; } },
 };
 export const BOARDS = { a: ["shadow", "kick", "burst", "wheel", "flue"], b: ["dropIn", "stepOut", "rearScream", "cry", "curlInLap", "eyeOpen"], c: ["window", "cryFace", "eyeFace", "door", "turn"] };
@@ -83,7 +83,7 @@ const girl = () => { try { return preset("girl-linen", { owner: "girl" }); } cat
 const woman = () => { try { return preset("mother-mobcap", { owner: "mother" }); } catch { return preset("wife-pine", { owner: "mother" }); } };
 export const SHEETS = {
   M1: () => strip([["shadow", 12]], 4),
-  M2: () => strip([["kick", 4, 4, 27], ["burst", 8, 0, 70]], 4),
+  M2: () => strip([["kick", 4, 8, 26], ["burst", 8, 0, 70]], 4),
   M3: () => strip([["wheel", 9, 0, 53], ["flue", 3, 16, 37]], 4),
   M4: () => strip([["dropIn", 6, 0, 29], ["stepOut", 6, 0, 59]], 4),
   M5: () => strip([["window", 8, 24, 89], ["cryFace", 4, 4, 56], ["eyeFace", 4, 0, 78]], 4),
@@ -129,14 +129,14 @@ export const SHEETS = {
     cell(7, "empty on the floor", (x, y) => `<rect x="${x}" y="${y + 200}" width="${Wc}" height="${Hc - 200}" fill="${GROUND}"/>` + grip(J.blanket("floor", 1, { at: [x + 150, y + 240], k })));
     cell(8, "in a lap (rocked) u 0", (x, y) => grip(J.blanket("lap", 0, { at: [x + 150, y + 220], k })));
     cell(9, "in a lap u 0.25", (x, y) => grip(J.blanket("lap", 0.25, { at: [x + 150, y + 220], k })));
-    const hd = (x, y, u, yaw) => { const s = J.curlInLap(F(66), { lap: [x + (yaw < 0 ? 120 : 180), y + 215], k: 105, yaw }), D = J.draw(s, {}, { silent: true, id: "bh" }); return D.layers.mane + D.layers.neck + D.layers.head + J.blanket("head", u, { D, k: 105 }).svg; };
+    const hd = (x, y, u, yaw) => { const s = J.curlInLap(F(66), { lap: [x + 70, y + 215], k: 62, yaw }), D = J.draw(s, {}, { silent: true, id: "bh" }); return (u > 0.5 ? "" : D.layers.mane) + D.layers.neck + D.layers.head + J.blanket("head", u, { D, k: 62 }).svg; };
     cell(10, "round his head (lap pose)", (x, y) => hd(x, y, 1, -90)); cell(11, "being put on, u 0.4", (x, y) => hd(x, y, 0.4, -90));
     return [1200, 3 * Hc, g];
   },
   shadow: () => {
     const Wc = 400, Hc = 400; let g = `<rect width="1200" height="${2 * Hc}" fill="${WALLLIT}"/>`;
-    [0, 6, 12, 40, 76, 90].forEach((f, i) => { const x = (i % 3) * Wc, y = Math.floor(i / 3) * Hc, t = F(f), s = f < 72 ? J.riseShadow(t) : J.wingsOpenShadow(t - F(72)), S = J.shadow(t, s, { at: { x: x + (i < 4 ? 230 : 200), y: y + 300, k: i < 4 ? 62 : 30 }, dir: -1 });
-      g += cellOf(S.svg, i, x, y, Wc, Hc, [x, y, Wc, Hc]) + `<text x="${x + 8}" y="${y + 24}" font-family="Georgia, serif" font-size="18" fill="#2a2133">${f < 72 ? "riseShadow" : "wingsOpenShadow"} f ${f < 72 ? f : f - 72}${i >= 4 ? " (span 11 hh)" : ""}</text>`; });
+    [0, 6, 12, 40, 76, 90].forEach((f, i) => { const x = (i % 3) * Wc, y = Math.floor(i / 3) * Hc, t = F(f), s = f < 72 ? J.riseShadow(t) : J.wingsOpenShadow(t - F(72)), S = J.shadow(t, s, { at: { x: x + (i < 4 ? 230 : 215), y: y + (i < 4 ? 300 : 330), k: i < 4 ? 62 : 42 }, dir: -1 });
+      g += cellOf(S.svg, i, x, y, Wc, Hc, [x, y, Wc, Hc]) + `<text x="${x + 8}" y="${y + 24}" font-family="Georgia, serif" font-size="18" fill="#2a2133">${f < 72 ? "riseShadow" : "wingsOpenShadow"} f ${f < 72 ? f : f - 72}${i >= 4 ? " (span 8 hh)" : ""}</text>`; });
     return [1200, 2 * Hc, g];
   },
   floor: () => {   // the floor shadow under slat bands (the set clips it to its bands)
