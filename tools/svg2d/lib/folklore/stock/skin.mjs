@@ -50,7 +50,8 @@ const D2 = Math.PI / 180;
 // the stock person front-on at the origin (0, 0 = floor point), eyes shut: only its HEAD is used (the cloth below the neck is robeSvg)
 function doll(person, k, o = {}) {
   const P = person.fig.P, len = (P.ua + P.fa) * 0.97, yaw = o.headYaw ?? 0;
-  const pose = { root: [0, P.hip * 0.99, 0], yaw: 0, pitch: 0, side: 0, roll: 0, head: { yaw: 0, tilt: 0, nod: 0 }, blink: 1, expr: { state: "calm", blink: 1 }, breath: 0,
+  const bl = o.eyes === "painted" ? 0 : 1;   // L2: "painted" = the worn face, its own open drawn eyes; else the lids shut under the hole patch
+  const pose = { root: [0, P.hip * 0.99, 0], yaw: 0, pitch: 0, side: 0, roll: 0, head: { yaw: 0, tilt: 0, nod: 0 }, blink: bl, expr: { state: "calm", blink: bl }, breath: 0,
     feet: { L: { ball: [0.17, 0.1, 0.1], planted: false, pitch: 62, yaw: 6 }, R: { ball: [-0.17, 0.1, 0.1], planted: false, pitch: 62, yaw: -6 } },
     hands: { L: { at: [P.sw + 0.2, P.shoulder - len, 0], pose: "open" }, R: { at: [-P.sw - 0.2, P.shoulder - len, 0], pose: "open" } }, cloth: { run: 0, kneel: 0, sit: 0 } };
   const p2 = toned(person, o.tone ?? 0.12), at = { x: 0, y: 0, k, yaw };
@@ -115,10 +116,15 @@ const lerp2h = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
 // (optionally with a second person's face painted on it); o.fan (hh) = the hair fanned out round the head (lying on a table)
 function defsOf(person, k, o) {
   const D = doll(person, k, o), id = uid("sk"), mid = uid("skm"), hc = uid("skn"), B = 12 * k, er = [0.08 * k * D.cf, 0.035 * k], P = D.P, nk = P.neck ?? D.sh + 0.16;
-  const holes = D.eyes.map((e) => `<ellipse cx="${n(e[0])}" cy="${n(e[1] - 0.012 * k)}" rx="${n(er[0])}" ry="${n(er[1])}" fill="#000"/>`).join("");
-  const rims = D.eyes.map((e) => `<ellipse cx="${n(e[0])}" cy="${n(e[1] - 0.012 * k)}" rx="${n(er[0])}" ry="${n(er[1])}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1, 0.016 * k))}"/>`).join("");
+  // L2 (Sol r1 item 1, 11 Dec 2026): o.eyes "holes" (default, the EMPTY skin): each eye is a dark almond hole (the eye shape 0.16 x 0.07 filled
+  // #1a1216, a soft lighter rim 0.02 round it, no ink line, no iris / pupil / lash / shine; brows kept); "painted" = the worn face (doll eyes open, no hole)
+  const holeMode = o.eyes !== "painted", almond = (e, gx, gy) => { const x = e[0], y = e[1] - 0.012 * k, rx = er[0] + gx, ry = er[1] + gy;
+    return `M${n(x - rx)},${n(y + 0.15 * ry)} Q${n(x - 0.2 * rx)},${n(y - 2 * ry)} ${n(x + rx)},${n(y - 0.1 * ry)} Q${n(x + 0.1 * rx)},${n(y + 1.75 * ry)} ${n(x - rx)},${n(y + 0.15 * ry)}Z`; };
+  const holes = "";
+  const rims = holeMode ? D.eyes.map((e) => `<path d="${almond(e, 0.02 * k, 0.016 * k)}" fill="${mix(o.side === "in" ? CREAM : D.skin, "#ffffff", 0.35)}" opacity="0.85"/>`
+    + `<path d="${almond(e, 0, 0)}" fill="#1a1216"/><path d="${almond(e, -0.012 * k, -0.01 * k)}" fill="none" stroke="#2c2228" stroke-width="${n(Math.max(0.8, 0.012 * k))}" opacity="0.6"/>`).join("") : "";
   // the lid arcs of the shut stock eyes go under a skin patch, so each hole is a clean cut
-  const patch = D.eyes.map((e) => `<ellipse cx="${n(e[0])}" cy="${n(e[1] - 0.012 * k)}" rx="${n(er[0] + 0.045 * k)}" ry="${n(er[1] + 0.04 * k)}" fill="${o.side === "in" ? CREAM : D.skin}"/>`).join("");
+  const patch = holeMode ? D.eyes.map((e) => `<ellipse cx="${n(e[0])}" cy="${n(e[1] - 0.012 * k)}" rx="${n(er[0] + 0.045 * k)}" ry="${n(er[1] + 0.04 * k)}" fill="${o.side === "in" ? CREAM : D.skin}"/>`).join("") : "";
   const headClip = `<clipPath id="${hc}"><rect x="${n(-1.6 * k)}" y="${n(-(D.H + 1.2) * k)}" width="${n(3.2 * k)}" height="${n((D.H + 1.2 - nk + 0.3) * k)}"/></clipPath>`;
   let head = `<g clip-path="url(#${hc})">${o.side === "in" ? liningOf(D.svg) : D.svg}</g>${patch}`, face = "", fan = "";
   if (o.lining && o.side === "in") {   // the second face, painted on the lining: that person's head, clipped to the face
