@@ -15,12 +15,14 @@ const PEOPLE = [["child", makeStock("child", { owner: "c" })], ["woman", makeSto
   ["man linen (HoG)", makeStock("man", { owner: "f", hair: "nightcap", garment: "nightshirt", palette: "linen" })]];
 const STATES = [["calm", "calm"], ["talk .6", { state: "talk", talk: 0.6 }], ["half lid", { state: "calm", blink: 0.5 }], ["lookUp", "lookUp"],
   ["fear", "fear"], ["look -1", { state: "calm", look: -1 }], ["look +1", { state: "calm", look: 1 }], ["scream", "scream"]];
-const C = 230, K = 300, LAB = 26, rows = PEOPLE.length * 2, Wd = C * STATES.length + 170, Ht = rows * (C + LAB);
+const EXTRA = [["man", 50], ["man", 60], ["child", 50], ["child", 60]];   // F3: the 3/4 eye widths cross over between yaw 37 and 64
+const C = 230, K = 300, LAB = 26, rows = PEOPLE.length * 2 + EXTRA.length, Wd = C * STATES.length + 170, Ht = rows * (C + LAB);
 let g = `<rect width="${Wd}" height="${Ht}" fill="#efe3d0"/>`;
 const label = (t, x, y, a = "middle") => `<text x="${x}" y="${y}" text-anchor="${a}" font-family="Georgia, serif" font-size="17" fill="#5a524a">${t}</text>`;
 let r = 0;
 resetIds();   // once per SVG: ids must stay unique across tiles (a reset per tile re-used clip ids and hid irises)
-for (const [name, p] of PEOPLE) for (const yaw of [0, 35]) {
+const ROWS = [...PEOPLE.flatMap(([name, p]) => [[name, p, 0], [name, p, 35]]), ...EXTRA.map(([nm, y]) => [nm, PEOPLE.find((q) => q[0] === nm)[1], y])];
+for (const [name, p, yaw] of ROWS) {
   const y0 = r * (C + LAB); g += label(`${name} ${yaw}`, 8, y0 + C / 2, "start");
   STATES.forEach(([sl, ex], c) => {
     globalThis.__HEADLOG = []; globalThis.__ARMLOG = []; globalThis.__LEGLOG = []; globalThis.__HANDLOG = [];
