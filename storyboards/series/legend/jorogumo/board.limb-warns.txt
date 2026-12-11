@@ -44,3 +44,9 @@ real S09 HAND_IN_FACE girl.R  embrace clutch: her fingers in her own head (lib-r
 real S10 HAND_IN_FACE girl.R  embrace clutch (lib-root)
 real S11 HAND_IN_FACE girl.R  embrace clutch (lib-root)
 real S32 HAND_IN_FACE girl.R  embrace (lib-root)
+intended * SURFACE_MISSING *  logging gap only (the floor surface is not logged by these views); feet on the ground were looked at on the sheets
+intended * CUT_POSE *  every flagged cut is a new framing, place or time (Departures 3, 9, 13); Sol judges the visible ones
+intended * CUT_REACH *  same: new framing / time on the cut
+intended * CUT_TILT *  same
+intended * CUT_NEW *  same (a person or prop enters on the cut by design)
+intended * CUT_GONE *  same
