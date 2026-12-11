@@ -1,4 +1,4 @@
-// El Silbón proof board 1 (K1): views, lineup next to the stock child + elder, eaveBend, rise, stare (low behind), swipe, farWalk, door crack.
+// El Silbón proof board 1 (K1): views, lineup next to girl-llano + abuela-shawl, eaveBend (profile + yaw 30), rise (shot 4: low behind, head turn), stare, swipe, farWalk, door crack.
 //   node tools/svg2d/limbgate.mjs storyboards/series/legend/silbon/proof/creature-body.mjs   (+ armcheck / legcheck / facecheck --every 0.1)
 import { board, BODY } from "../../../../../tools/svg2d/lib/folklore/cast/silbon-proof.mjs";
 const B = board(BODY);
