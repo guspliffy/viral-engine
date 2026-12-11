@@ -102,7 +102,7 @@ function draw41(t, x) {
   const chest = PW.anchor(v, "s3WangChest");
   const S = room(v, t, { lamp: 0.5, th, dawn: 1, faces: faceBoxes() });
   const glow = air({ x: chest.x, y: chest.y, r: 1.2 * HH * chest.s, col: PK.E.heartGlow, a: 0.12 + 0.15 * beat(t), faces: faceBoxes() });
-  const set = S.back + wsvg + S.mid + wom + lit + S.front + S.light + glow;
+  const set = S.back + wsvg + wom + lit + S.mid + S.front + S.light + glow;
   return finish(set, t);
 }
 
@@ -127,7 +127,7 @@ function draw42(t, x) {
   const hd = probeHead(chen, base0.pose, at), face = [hd[0], hd[1]];
   // brow point: the head centre, 0.12 hh up, 0.35 hh toward the face side; a stroke 94.85-95.10 0.12 hh along it
   const stroke = seg(t, 94.85, 94.975) * (1 - seg(t, 94.975, 95.10));
-  const brow = toHH(at, face[0] + (0.35 + 0.12 * stroke) * k * (globalThis.__FS ?? -1), face[1] - 0.12 * k, 0);
+  const brow = toHH(at, face[0] + (0.35 + 0.12 * stroke) * k * -1, face[1] - 0.12 * k, 0);
   const st = reachTo(Ac, { ...base0, pose: { ...base0.pose, expr: "calm" } }, "R", () => brow, { t, t0: 93.40, ramp: 0.3, pose: "hold", step: false, touch: { id: "chen" } });
   const at2 = { ...at, x: at.x + st.x * k, yaw: st.Y };
   const bsp = PP.holdSpec("brush", k / HH * 0.9, {});
@@ -151,16 +151,73 @@ function draw42(t, x) {
   const set = S.back + pool + wom + litC + wsv + litW + S.mid + S.front + S.light;
   return finish(set, t);
 }
-// Chen's face in the mirror, as seen (PB reverses it about the disc): head front 3/4 at the disc centre, brush at the brow with the red tip (shot 43: large)
-function mirrorContent(mg, t, shot) {
-  const hk = shot === 43 ? mg.r * 1.0 : mg.r * 0.9, hy = mg.y - 0.05 * mg.r, at = { x: mg.x, y: hy + chen.fig.P.head * hk, k: hk, yaw: 25, on: "floor" };
-  const pose = { ...play(0, SIT_C).pose, expr: "calm" };
-  let s = drawLayered(chen, { ...pose, pitch: 0 }, at);
-  return s;
+// Chen's reflection (the mirror's own person so the checks tell it from the real Chen), drawn as seen: PB reverses it about the disc. Head front 3/4 (yaw 25) at the disc centre, near hand + brush at the brow
+// (the red tip >= 70 px in 43), a stroke 0.15 hh along the brow 97.60-97.85 (shot 43); shot 42 a small face with the brush still at the brow.
+const chenM = preset("wife-pine", { owner: "chenMirror" }), AcM = actor(chenM, { dir: 1 }), SITM = AcM.sit(60);
+function mirrorContent(mg, t, shot, u) {
+  const hk = shot === 43 ? 1.2 * mg.r : 0.9 * mg.r, hy = mg.y - 0.05 * mg.r, hs = { ...play(2.0, SITM), Y: 25 };
+  const at = { x: mg.x, y: hy + chenM.fig.P.head * hk, k: hk, yaw: 25, on: "floor" };
+  const h = probeHead(chenM, hs.pose, at), stroke = shot === 43 ? seg(t, 97.60, 97.725) * (1 - seg(t, 97.725, 97.85)) : 0;
+  const brow = toHH(at, h[0] + (0.38 + 0.15 * stroke) * hk, h[1] - 0.10 * hk, 0);
+  const st = reachTo(AcM, { ...hs, pose: { ...hs.pose, expr: "calm" } }, "R", () => brow, { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chenMirror" } });
+  const a2 = { ...at, x: at.x + st.x * hk, yaw: st.Y };
+  const hb = holdProp(chenM, st.pose, a2, "R", PP.holdSpec("brush", hk / HH * 1.0, {}));
+  return drawLayered(chenM, st.pose, a2) + hb.svg;
 }
 
-// ================================================================================================ shot 43 / 44 placeholders (filled below)
-function draw43(t, x) { return draw42(t, { ...x, t0: 93.70 }); }
-function draw44(t, x) { return draw42(t, { ...x, t0: 93.70 }); }
+// ================================================================================================ shot 43
+function draw43(t, x) {
+  const th = mood(43), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), cd = L.level("candle3", t);
+  const first = t < 97.10;
+  const wang0 = { ...play(2.0, SIT_W), Y: -40 };
+  if (first) {
+    const v = PW.view("s3-wang-face", { F: lerp(1700, 1760, ease((t - 95.90) / (97.10 - 95.90))) });
+    const k = 339, look = -0.6 * seg(t, 96.35, 96.55);
+    const expr = t < 96.45 ? { state: "calm", blink: 0, look } : { state: "fear", blink: 0, look };
+    W43.at ??= placed(wang, wang0, 540, 980, k, -40);
+    const at = { ...W43.at }, ws = play(2.0 + (t - 95.90), SIT_W), pose = { ...ws.pose, expr };
+    const man = drawLayered(wang, pose, at), cand = [900, 2000];
+    const lit = bodyLight(wang, pose, at, { from: cand, col: PK.E.candle, a: 0.35 });
+    logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
+    x.face(540, 980, 0.5 * k);
+    const S = room(v, t, { lamp: 0, candle: cd, th, dawn: 0, faces: faceBoxes(), quiltFront: true });
+    return finish(S.back + man + lit + S.mid + S.front + S.light, t);
+  }
+  const v = PW.view("s3-mirror", { F: lerp(2400, 2460, ease((t - 97.10) / (98.35 - 97.10))) });
+  const mg = PB.mirrorGeom(v), mir = mirrorContent(mg, t, 43, u);
+  const S = room(v, t, { lamp: 0, candle: cd, th, dawn: 0, faces: faceBoxes(), mirror: mir });
+  return finish(S.back + S.mid + S.front + S.light, t);
+}
+const W43 = {};
+
+// ================================================================================================ shot 44
+const C44 = {};
+function draw44(t, x) {
+  const th = mood(44), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), cd = L.level("candle3", t);
+  const v = PW.view("s3-chen-turn", { cy: 1080, F: lerp(1300, 1340, ease(u / dur)) }), cam = PW.camera(v);
+  const q = cam.project([STOOL[0], STOOL[1], 0]), k = HH * q.s, s = play(2.0 + u, SIT_C);
+  const at = { x: q.x, y: q.y, k, yaw: 125, on: "floor" };
+  const tk = x.talk("L20", t), hold = t >= 99.05;
+  const expr = (t >= 101.95 && t < 102.08) ? { state: "talk", talk: 0.6 } : tk > 0.03 ? { state: "talk", talk: 0.6 * tk, blink: 0 } : hold ? { state: "calm", blink: 0 } : "calm";
+  const hy = -80 * seg(t, 98.45, 99.05);
+  const base0 = { ...s, Y: 125, pose: { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: 0 }, expr: "calm" } };
+  const h0 = probeHead(chen, base0.pose, at);
+  // the brush hand: at the brow until 98.35, then lowers to the chest by 98.60
+  const w = seg(t, 98.35, 98.60), browT = toHH(at, h0[0] - 0.38 * k, h0[1] - 0.10 * k, 0), chestT = toHH(at, h0[0] - 0.35 * k, h0[1] + 1.1 * k, 0.3);
+  const tgt = [lerp(browT[0], chestT[0], w), lerp(browT[1], chestT[1], w), lerp(browT[2], chestT[2], w)];
+  const base = { ...base0, pose: { ...base0.pose, head: { ...(base0.pose.head ?? {}), yaw: hy }, expr } };
+  const st = reachTo(Ac, base, "R", () => tgt, { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chen" } });
+  const at2 = { ...at, x: at.x + st.x * k, yaw: st.Y };
+  const hb = holdProp(chen, st.pose, at2, "R", PP.holdSpec("brush", k / HH * 0.9, {}));
+  const cand = cam.project([-198, 208, 78]);
+  const wom = drawLayered(chen, st.pose, at2) + hb.svg;
+  const litC = bodyLight(chen, st.pose, at2, { from: [cand.x, cand.y], col: PK.E.candle, a: 0.35 });
+  const pool = floorPool({ x: cand.x, y: cand.y + 0.02 * k, rx: 0.9 * k, col: PK.E.candlePool, k: cd });
+  logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
+  const hd = probeHead(chen, st.pose, at2);
+  x.face(hd[0], hd[1], 0.5 * k);
+  const S = room(v, t, { lamp: 0, candle: cd, th, dawn: 0, faces: faceBoxes() });
+  return finish(S.back + pool + wom + litC + S.mid + S.front + S.light, t);
+}
 
 export const shots = [{ shot: 40, draw: draw40 }, { shot: 41, draw: draw41 }, { shot: 42, draw: draw42 }, { shot: 43, draw: draw43 }, { shot: 44, draw: draw44 }];
