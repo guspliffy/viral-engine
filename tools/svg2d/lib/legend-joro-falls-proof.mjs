@@ -1,0 +1,55 @@
+// Jorogumo W1 proof sheets + the printed motion check for legend-joro-falls.mjs (builder W1, 11 Dec 2026).
+//   node tools/svg2d/lib/legend-joro-falls-proof.mjs views [--out <dir>]    -> falls-views.jpg (one tile per view dusk; F-RISE / F-BANK / F-WIDE also dawn) + the VIEW_TABLE
+//   node tools/svg2d/lib/legend-joro-falls-proof.mjs motion [--out <dir>]   -> falls-motion.jpg (F-FRAME0 + F-GAP at t 0 .25 .5 1 2; rings; stumpGone 0 -> 1 in 6 frames) + falls-motion-small.jpg
+//   node tools/svg2d/lib/legend-joro-falls-proof.mjs check                  -> mean pixel difference of the water areas between t 0 and t 0.1 for every view (must be > 0), prints PASS / FAIL
+//   node tools/svg2d/lib/legend-joro-falls-proof.mjs one <view> <t> <out.png> [dawn] [stumpGone]   one half-size still
+// out default /mnt/project-files/videos/folklore-legend/jorogumo/sheets. Each tile is its own page (clip ids collide in one page).
+import { createRequire } from "node:module";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import * as FL from "./legend-joro-falls.mjs";
+import * as LJ from "./legend-joro-look.mjs";
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const OUT = arg("--out", "/mnt/project-files/videos/folklore-legend/jorogumo/sheets"), cmd = process.argv[2];
+const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright");
+const browser = await chromium.launch();
+const svgDoc = (body, w, h, vb = "0 0 1080 1920") => `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}">${body}</svg></body>`;
+async function tile(page, body, w, h, vb) { await page.setContent(svgDoc(body, w, h, vb)); return (await page.screenshot({ type: "png" })).toString("base64"); }
+async function sheet(name, cells, cols, tw, th, lab = 18) {
+  const rows = Math.ceil(cells.length / cols), page = await browser.newPage({ viewport: { width: tw, height: th } }), imgs = [];
+  for (const c of cells) imgs.push({ ...c, b64: await tile(page, c.body, tw, th, c.vb) });
+  await page.close();
+  const p2 = await browser.newPage({ viewport: { width: cols * tw, height: rows * (th + lab) } });
+  await p2.setContent(`<body style="margin:0;background:#111;font:12px sans-serif;color:#eee">` + imgs.map((c, i) => `<div style="position:absolute;left:${(i % cols) * tw}px;top:${Math.floor(i / cols) * (th + lab)}px"><img src="data:image/png;base64,${c.b64}" width="${tw}" height="${th}" style="display:block"><div style="height:${lab}px;line-height:${lab}px;padding-left:3px">${c.label}</div></div>`).join("") + `</body>`);
+  mkdirSync(OUT, { recursive: true });
+  const f = `${OUT}/${name}`; await p2.screenshot({ path: f, type: "jpeg", quality: 82 }); await p2.close(); console.log("wrote", f);
+}
+const body = (v, t, o = {}) => FL.draw(v, t, o);
+if (cmd === "views") {
+  const cells = FL.VIEW_NAMES.map((v) => ({ label: `${v} dusk (shot ${FL.VIEWS[v].shot})`, body: body(v, 0.4, v === "F-RISE" || v === "F-BANK" ? { dawn: 0 } : {}) }));
+  for (const v of ["F-RISE", "F-BANK", "F-WIDE"]) cells.push({ label: `${v} dawn`, body: body(v, 0.4, { dawn: 1, threat: 0.3 }) });
+  await sheet("falls-views.jpg", cells, 5, 236, 420); console.log(FL.VIEW_TABLE());
+} else if (cmd === "motion") {
+  const cells = [], ts = [0, 0.25, 0.5, 1, 2];
+  for (const v of ["F-FRAME0", "F-GAP"]) for (const t of ts) cells.push({ label: `${v} t ${t}`, body: body(v, t) });
+  // rings + waterLine + swell tile row on F-RISE (dawn)
+  for (const t of [0.2, 0.7, 1.5]) { LJ.resetIds(); const S = FL.pool("F-RISE", t, {}); const wl = FL.waterLine("F-RISE", 480, 860, t), at = FL.anchor("F-RISE", "riseAt");
+    cells.push({ label: `F-RISE swell + rings + waterLine t ${t}`, body: LJ.defs() + S.back + S.veil + S.mid + FL.swell(670, 1150, Math.min(1, t / 1.2), t) + FL.rings([{ x: 320, y: 1500, t0: 0, k: 70 }, { x: 800, y: 1300, t0: 0.3, k: 50 }], t) + wl.wrap(`<rect x="560" y="600" width="220" height="700" fill="#d9a52c"/>`) + LJ.grade() });
+  }
+  for (const u of [0, 0.12, 0.2, 0.3, 0.55, 0.97]) cells.push({ label: `F-STUMP stumpGone ${u}`, body: body("F-STUMP", 1 + u * 2.4, { stumpGone: u, threat: 0.9 }) });
+  await sheet("falls-motion.jpg", cells, 6, 196, 348);
+} else if (cmd === "check") {
+  const page = await browser.newPage({ viewport: { width: 270, height: 480 } });
+  const grab = async (b) => { await page.setContent(svgDoc(b, 270, 480)); const png = await page.screenshot({ type: "png" }); return page.evaluate(async (b64) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); return Array.from(x.getImageData(0, 0, c.width, c.height).data); }, png.toString("base64")); };
+  let bad = 0;
+  for (const v of FL.VIEW_NAMES) {
+    const a = await grab(body(v, 0)), b = await grab(body(v, 0.1)); let sum = 0, cnt = 0;
+    // water areas = pixels that are not nearly the same in sky/trees: here every pixel of the lower 2/3 where the pool lies; count pixels whose colour is teal-ish (g > r) in frame a
+    for (let i = 0; i < a.length; i += 4) { if (a[i + 1] > a[i] && a[i + 2] >= a[i] * 0.8) { cnt++; sum += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; } }
+    const mean = cnt ? sum / cnt : 0; const ok = mean > 0; if (!ok) bad++; console.log(`${v.padEnd(9)} water px ${String(cnt).padStart(6)}  mean diff t0 -> t0.1 = ${mean.toFixed(3)}  ${ok ? "ok" : "STILL"}`);
+  }
+  console.log(bad ? `motion check: ${bad} FAIL` : "motion check: PASS (every view moves)");
+} else if (cmd === "one") {
+  const [, , , v, t, out, dawn, sg] = process.argv, o = {}; if (dawn && dawn !== "-") o.dawn = +dawn; if (sg) o.stumpGone = +sg;
+  const page = await browser.newPage({ viewport: { width: 540, height: 960 } }); await page.setContent(svgDoc(body(v, +t, o), 540, 960)); await page.screenshot({ path: out }); console.log("wrote", out);
+} else console.log("usage: views | motion | check | one <view> <t> <out.png> [dawn] [stumpGone]");
+await browser.close();
