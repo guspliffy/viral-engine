@@ -62,3 +62,6 @@ intended S14 NECK_POP joro  she surges up out of the water in 5 frames, the neck
 intended S15 NECK_POP joro  the jump is the A to B framing cut at 29.55, not a motion
 intended S15 HEAD_TILT dad  kneeling lean 25 over the bank to reach the axe, head follows the body
 intended S17 NECK_POP joro  she sinks under the water fast, the neck rides the sink
+intended S30 HAND_SIZE girl.R  dragFeetFirst: the claw hand foreshortened (same as girl.L, lie lib)
+intended S31 HEAD_TILT dad  the axe blow bends his neck into the chop (stock strike pose)
+intended S31 NECK_POP girl  the jump is the A to B framing cut at 70.55, not a motion
