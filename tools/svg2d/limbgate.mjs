@@ -21,6 +21,9 @@ import { contactcheck } from "./contactcheck.mjs";
 export const FOOT_KINDS = /^FOOT_(FLOAT|SINK|SLIDE|GLIDE)$/;
 export const warnsPath = (board) => resolve(board).replace(/\.mjs$/, "") + ".limb-warns.txt";
 const glob = (p) => new RegExp("^" + p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
+// shot ids: the gates log "S05", triage.mjs and people write "S5": a bare S<n> matches both (Jersey Devil, 11 Dec 2026: ten
+// "S5" lines matched nothing and the limb gate failed on findings the director had already decided)
+const shotGlob = (p) => /^S\d+$/i.test(p) ? new RegExp(`^S0*${+p.slice(1)}$`) : glob(p);
 
 export function parseWarns(text) {
   const out = [], bad = [];
@@ -30,7 +33,7 @@ export function parseWarns(text) {
     const m = l.match(/^(intended|real)\s+(\S+)\s+(\S+)\s+(\S+)\s*(.*)$/);
     if (!m) { bad.push(`line ${i + 1}: "${raw.trim()}" (want: intended|real <shot> <KIND> <owner> <why>)`); return; }
     if (m[1] === "intended" && m[5].trim().split(/\s+/).filter(Boolean).length < 3) { bad.push(`line ${i + 1}: an intended line needs a why of 3+ words`); return; }
-    out.push({ verdict: m[1], shot: glob(m[2]), kind: glob(m[3]), owner: m[4], why: m[5].trim(), line: i + 1, used: 0 });
+    out.push({ verdict: m[1], shot: shotGlob(m[2]), kind: glob(m[3]), owner: m[4], why: m[5].trim(), line: i + 1, used: 0 });
   });
   return { rules: out, bad };
 }

@@ -77,4 +77,9 @@ t("cut-state table: start = previous end; diffs at cuts", () => {
   assert.deepEqual(C.start("S2"), { door: "shut", stone: { holder: "girl.R" } });
   assert.deepEqual(C.rows.map((r) => r.diff.length), [0, 1]); assert.match(C.report()[0], /S2>S3\s+door: shut -> open/);
 });
+t("a bare shot id S5 matches the gates' S05 (and S05 still matches)", () => {
+  const { rules } = parseWarns("intended S5 ARM_POP devil* burst by design here\nintended S12 LEG_POP * a framing cut here");
+  const T = triage([{ id: "S05", kind: "ARM_POP", owner: "devil.R#0" }, { id: "S12", kind: "LEG_POP", owner: "girl.L#0" }, { id: "S15", kind: "ARM_POP", owner: "devil.R#0" }], rules);
+  assert.equal(T.intended.length, 2); assert.equal(T.untriaged.length, 1); assert.equal(T.untriaged[0].id, "S15");
+});
 console.log(`limbgate-selftest: ${ok} ok`);
