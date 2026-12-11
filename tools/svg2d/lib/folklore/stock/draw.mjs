@@ -137,7 +137,7 @@ export function eyeSvg(c, W, H, dir, o = {}) {
   const k = o.k, open = clamp(o.open ?? 1), a = W / 2, fear = !!o.fear, up = clamp(o.up ?? 0);
   const Wr = o.rw ?? W, H0 = H, lw = Math.max(1.5, 0.04 * k), half = open >= 0.2 && open < 0.6;   // F3 C1
   if (fear) H = Math.min(Math.max(H0, Math.min(1.35 * H0, 0.75 * Wr)), o.tw ?? W);   // F3 E2: never taller than wide (tw = the narrow eye's width)
-  const inner = [c[0] - dir * a, c[1]], outer = [c[0] + dir * a, half ? c[1] + 0.01 * k : c[1] - 0.03 * k], bot = c[1] + 0.9 * H;
+  const inner = [c[0] - dir * a, c[1]], outer = [c[0] + dir * a, (half ? c[1] + 0.01 * k : c[1] - 0.03 * k) + (o.droop ?? 0) * k], bot = c[1] + 0.9 * H;
   const mid = (y) => (inner[1] + 2 * y + outer[1]) / 4, lid = (yL) => 2 * (yL - lw / 2) - (inner[1] + outer[1]) / 2;
   const yB = mid(bot), yB0 = c[1] + 0.45 * H0 - 0.0075 * k, V0 = Math.max(0.3 * H0, H0 - lw / 2);
   const ry0 = clamp(0.60 * V0, 0.19 * Wr, 0.30 * Wr), Vc = Math.min(V0, 1.70 * ry0);
@@ -183,7 +183,7 @@ export function faceSvg(F, sp, col, e) {
     const c = F.p(fx(side * 0.18), ey), dir = side;
     eyes.push({ side, c, w });
     const calm = sp.calmLids && !e.fear && !e.stern && !e.tearful;
-    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: (1 - e.blink) * (sp.open != null && !e.fear ? sp.open : 1), look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
+    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: (1 - e.blink) * (sp.open != null && !e.fear ? sp.open : 1), droop: e.fear ? 0 : (sp.droop ?? 0), look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
     if (e.tearful && !calm) svg += `<path d="M${n(c[0] - 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)} Q${n(c[0])},${n(c[1] + 0.46 * sp.eye[1] * k)} ${n(c[0] + 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)}" fill="none" stroke="#dfe9f5" stroke-width="${n(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.9"/>`;   // tearful: wet lower lid
     // brow 0.23 above the eye centre (DESIGN 0.2 touched the eye top, round 4); look up lifts the whole face block (nodY), not the brow
     const by = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : e.tearful ? 0.05 : (sp.browIn ?? 0);   // F3 D1: fear lift 0, inner end up 0.05

@@ -18,7 +18,7 @@
 //                above the floor, 0.78 half wide (1.5 x the hip); bandStyle "cloud": skirtBand 0.28 high, scalloped upper edge, 5 cloud scrolls in bandMark.
 //   blush12 (hex) blush discs 0.12 across at 60 % under each visible eye.
 // Jersey Devil K2 (11 Dec 2026, Mother Leeds), appended slot values: hair mobCap (linen cap: pouch 0.20 over the skull (0.30 read as a bullet), 1.2 x head wide, band 0.06, frill 0.10 with 9 scallops ear to ear, ears covered,
-//   dark hair a 0.08 strip at the brow; back = pouch + nape gather; keys cap #f4efe2 / capS #d2cab6) | face worn (lids ~20 % down via faceSpec open 0.8 + inner brow ends up 0.03 (sp.browIn, draw.mjs), a shadow wedge under each eye (key under #d9a888),
+//   dark hair a 0.08 strip at the brow; back = pouch + nape gather; keys cap #f4efe2 / capS #d2cab6) | face worn (lids ~22 % down via faceSpec open 0.78, outer lid corner drooped 0.05 (sp.droop, draw.mjs eyeSvg o.droop, default 0) + inner brow ends up 0.05 (sp.browIn, draw.mjs), a shadow wedge under each eye (key under #d9a888),
 //   no lip colour (mouth #b5806a), 2 fine lines nostril to mouth corner; not old; colour key noTear stops the tears of expr shut) | palette madder (shift #efe6d0 = blouse, shawl #7a4a3a / #5a3428,
 //   skirt = main #3d3760 / #2b2647, sash in the skirt shade, no tails, hair #2a2230). The shawl is the layer shawlCross (layers.mjs). Any woman can wear any of them.
 // Hands: stock.mjs mittens (no prop held by default); a held prop hangs from the hand's grip (heldProp), never from its own origin.
@@ -38,7 +38,7 @@ const palettes = { teal: { main: "#2f8f8a", mainS: "#216b6c" }, plum: { main: "#
 const faceCol = { lips: { mouth: "#a8344c" }, worn: { mouth: "#b5806a", blush: "#e08a78" } };   // worn: no lip colour (a darker skin tone)
 
 function faceSpec(id) {
-  return { eye: [0.22, 0.13], blush: false, calmLids: false, browW: 0.04, mouthW: id.face === "lips" ? 0.032 : 0.022, earFrom: 0.3, iris: "#3a2418", ...(id.face === "worn" ? { open: 0.7, browIn: 0.03, blush: true, blushOp: 0.3 } : {}) };   // worn: lids ~20 % down, inner brow ends up (not in fear)
+  return { eye: [0.22, 0.13], blush: false, calmLids: false, browW: 0.04, mouthW: id.face === "lips" ? 0.032 : 0.022, earFrom: 0.3, iris: "#3a2418", ...(id.face === "worn" ? { open: 0.78, droop: 0.05, browIn: 0.05, blush: true, blushOp: 0.3 } : {}) };   // worn: lids ~20 % down, inner brow ends up (not in fear)
 }
 
 // a hairline for capLocal (the function form of `fringe`: a side-parted line, the default arch has no part offset).
