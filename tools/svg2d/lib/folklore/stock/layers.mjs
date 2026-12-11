@@ -24,7 +24,8 @@
 //   st.body = true | { to: [x, y] (screen point of the feet end on the quilt top), kTo (px per hh there, perspective; default k), len (5.4 hh when no `to`) }:
 //     the SLEEPER: a body-length quilt lump (shoulders 0.84, hips 0.66, knees 0.46, rounded feet end) in the quilt's own colours (quilt.a body,
 //     shade folds, cream turn-down 0.2 at the chin, 3 gold scrolls), no patchwork collar, no knuckles. With `to` the head's roll follows the body
-//     (neck axis toward the feet: computed, `dir` is not used). Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
+//     (neck axis toward the feet: computed, `dir` is not used); wide = [ridge, mattress side] half-width factors (default [1, 0.5]); quilt.a alone derives the shade.
+//     Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
@@ -610,16 +611,17 @@ const BODY_HW = [[0, 0.8], [0.07, 0.86], [0.18, 0.8], [0.32, 0.7], [0.43, 0.63],
 const bodyHw = (u) => { for (let i = 1; i < BODY_HW.length; i++) if (u <= BODY_HW[i][0]) { const [a, wa] = BODY_HW[i - 1], [b, wb] = BODY_HW[i]; return lerp(wa, wb, (u - a) / (b - a)); } return 0.4; };
 function sleeper(F, k, ey, st, q) {
   const bo = st.body === true ? {} : st.body, N0 = F.p(0, ey), to = bo.to ? [bo.to[0] ?? bo.to.x, bo.to[1] ?? bo.to.y] : F.p(0, ey + (bo.len ?? 5.4));
-  const kT = bo.kTo ?? k, ax = [to[0] - N0[0], to[1] - N0[1]], tl = F.tilt * D2R, X = [Math.cos(tl), Math.sin(tl)];
-  const at = (x, u) => { const kk = lerp(k, kT, u); return [N0[0] + ax[0] * u + X[0] * x * kk, N0[1] + ax[1] * u + X[1] * x * kk]; };
-  const edge = [[-0.8, 0.08], [-0.55, 0.045], [-0.25, 0.012], [0.1, -0.008], [0.45, 0.012], [0.7, 0.05], [0.82, 0.09]].map(([x, dy]) => [x, ey + dy]);
+  const kT = bo.kTo ?? k, ax = [to[0] - N0[0], to[1] - N0[1]], tl = F.tilt * D2R, X = [Math.cos(tl), Math.sin(tl)], side = X[1] >= 0 ? 1 : -1, [wU, wD] = bo.wide ?? [1, 0.5];
+  const wx = (x) => x * (x * side > 0 ? wD : wU);   // the flank toward the mattress (screen-down side) is lower than the ridge side
+  const at = (x0, u) => { const kk = lerp(k, kT, u), x = wx(x0); return [N0[0] + ax[0] * u + X[0] * x * kk, N0[1] + ax[1] * u + X[1] * x * kk]; };
+  const edge = [[-0.8, 0.08], [-0.55, 0.045], [-0.25, 0.012], [0.1, -0.008], [0.45, 0.012], [0.7, 0.05], [0.82, 0.09]].map(([x, dy]) => [wx(x), ey + dy]);
   const U = Array.from({ length: 23 }, (_, i) => 0.03 + (i / 22) * 0.93);
   const cap = Array.from({ length: 7 }, (_, i) => { const a = (i / 6) * Math.PI, w = bodyHw(1) * 0.98; return [-w * Math.cos(a), 0.96 + 0.04 * Math.sin(a) * 1.6]; });
   const out = [...toScreen(F, edge), ...U.map((u) => at(bodyHw(u), u)), ...cap.slice().reverse().map(([x, u]) => at(-x, Math.min(u, 1.02))), ...U.slice().reverse().map((u) => at(-bodyHw(u), u))];
-  const d = smoothD(out, true, 0.18), cid = uid("qb"), side = X[1] >= 0 ? 1 : -1, ink = 2 * inkW(k);
+  const d = smoothD(out, true, 0.18), cid = uid("qb"), ink = 2 * inkW(k);
   let s = `<path d="${d}" fill="none" stroke="${q.ink}" stroke-width="${n(ink)}" stroke-linejoin="round"/><path d="${d}" fill="${q.a}"/><clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">`;
   // the flank turned away from the light (screen-down side) in shade, a soft lit ridge along the body
-  const flank = [...U.map((u) => at(side * bodyHw(u) * 1.2, u)), ...U.slice().reverse().map((u) => at(side * bodyHw(u) * 0.42, u))];
+  const flank = [...U.map((u) => at(side * bodyHw(u) * 1.2, u)), ...U.slice().reverse().map((u) => at(side * bodyHw(u) * 0.2, u))];
   s += `<path d="${smoothD(flank, true, 0.2)}" fill="${q.shade}" opacity="0.45"/>`;
   s += line(U.slice(2, -2).map((u) => at(-side * bodyHw(u) * 0.18, u)), "#ffffff", Math.max(2, 0.09 * k), { smooth: true }).replace("<path", '<path opacity="0.10"');
   // folds: two from the hips across the thighs, one below the knees, a crease between the legs
@@ -641,6 +643,7 @@ function sleeper(F, k, ey, st, q) {
 export function headInBed(t, st = {}) {
   if (!st.person) throw new Error("headInBed: st.person (a makeStock / preset person) is required");
   const T = st.person, LY = T.layers ?? [], k = st.k ?? 150, dir = st.dir ?? 1, door = st.door ?? 1, q = { ...(st.body ? QUILT_BODY : QUILT), ...(st.quilt ?? {}) };
+  if (st.body && st.quilt?.a && !st.quilt.shade) q.shade = mix(q.a, "#1a1040", 0.3);   // the sleeper: a board-given quilt colour brings its own shade
   const turn = Math.min(25, st.turn ?? 25), tA = st.turnAt ?? 0.3, tD = st.turnDur ?? 0.6, rise = st.rise ?? 1.6, rD = st.riseDur ?? 0.5;
   const yawU = seg(t, tA, tD), riseU = st.quiltUp != null ? clamp(st.quiltUp) : seg(t, rise, rD), fearU = seg(t, rise + 0.1, 0.15), cupU = seg(t, rise, rD);
   const lookEnd = st.look ?? door, look = lerp(0.6 * door * yawU, lookEnd, cupU);

@@ -100,7 +100,7 @@ function hairOf(F, c, ctx) {
   const h = ctx.id.hair, ny = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - (ctx.e.up ?? 0) * 0.06;   // the hairline rides with the face block (faceSvg nodY)
   if (h === "bonnet") return bonnet(F, c, ctx);
   if (h === "nightcap") return nightcap(F, c, ctx, ny);
-  if (h === "topknot") { F.napeShade = 0.2; return topknotHair(F, c, ny); }
+  if (h === "topknot") { F.napeShade = 0.2; return ctx.id.head === "scholar" && F.back ? scholarBackHair(F, c) : topknotHair(F, c, ny); }
   if (h === "wild") { F.napeShade = 0.2; return wildHair(F, c, ny); }
   if (h !== "cap") F.napeShade = h === "crop" ? 0.25 : 0.2;   // back view: the nape (lowest skull part) in skin shade, read by earSvg (Fable #7)
   if (h === "cap") {
@@ -152,6 +152,20 @@ const shadeOfHex = (h) => mix(h, "#1a1040", 0.28);
 function topknotHair(F, c, ny) {
   const cap = capLocal(F, { vol: 1.05, side: -0.2 + ny, nape: 0.16, fringe: -0.43 + ny, temple: -0.38 + ny, backY: -0.12 });
   return { cap, fill: "hair", shade: "hairS", front: topKnot(F, c).front };
+}
+// head scholar + hair topknot seen from behind (|yaw| > 120, L1 lib-root 11 Dec 2026; Wang read as a bald oval with the stock back cap at -0.12):
+// the hair mass follows the skull (head contour grown 1.04) down to the nape hairline (0.20 at the sides, 0.27 in the middle), tucked in 16 % behind the
+// ears (a bell round y 0.06) so the ears (earSvg, centred on the side contours) show whole, no face; 3 comb lines in c.hairS (k >= 70) run from the nape up to the knot + wrap (topKnot).
+function scholarBackHair(F, c) {
+  const k = F.k, yb = 0.2, O = headLocal(F).map((q) => [q[0] * 1.04 * (1 - 0.16 * Math.exp(-(((q[1] - 0.06) / 0.09) ** 2))), q[1] * 1.04]), N = O.length, keep = (q) => q[1] <= yb;
+  let i0 = 0; while (!(keep(O[i0]) && !keep(O[(i0 + N - 1) % N]))) i0 = (i0 + 1) % N;   // the first kept point after the cut on the screen-left side
+  const run = []; for (let j = 0; j < N && keep(O[(i0 + j) % N]); j++) run.push(O[(i0 + j) % N]);
+  const xl = run[0][0], xr = run[run.length - 1][0], mx = (xl + xr) / 2;
+  const cap = [[xl, yb], ...run, [xr, yb], [lerp(mx, xr, 0.55), yb + 0.04], [mx, yb + 0.07], [lerp(mx, xl, 0.55), yb + 0.04]];
+  const kn = topKnot(F, c);
+  let comb = "";
+  if (k >= 70) { const ky = -1.05 * F.ry * 1.05 - 0.095 + 0.17 * 0.62, kx = -0.1 * F.s; for (const u of [-0.55, 0, 0.55]) comb += line(toScreen(F, [[mx + u * (xr - xl) * 0.38, yb + 0.02 - Math.abs(u) * 0.03], [mx + u * (xr - xl) * 0.3, yb - 0.3], [kx + u * 0.12, ky + 0.06]]), c.hairS, lineW(k), { smooth: true }); }
+  return { cap, fill: "hair", shade: "hairS", front: comb + kn.front };
 }
 // wild: a big cap (hairline -0.45, ears covered by the fall) + a ragged mass behind the head to the shoulder (+0.78) with 6 uneven tufts on the sides and
 // bottom (3 per side), and 3 crown tufts above the skull (front): 9 tufts. Seen from behind the mass is in front of the nape.
