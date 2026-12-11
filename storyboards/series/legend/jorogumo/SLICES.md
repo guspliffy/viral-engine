@@ -63,15 +63,16 @@ contact for kneel and lying moves: the move's header says which point is `at`). 
 written out; a builder never picks one. Numbers marked (calc) were computed by H1 with KW.camera on 11 Dec; FW / JH views are being built now,
 so their px are TARGETS: re-measure once, log, tune the reframe scale <= 10 %; more than that = report the px (the director answers).
 
-**Frame call order (falls, shots 1-17).** `resetIds()` (stock) + `JLK.resetIds()`; `M = JLK.mood(th, dawn)` (th, dawn from the shot block);
-`W = FW.pool(view, t, { dawn, threat: th, stumpGone })` -> `W.back` (sky, forest, cliff) -> `JL.joroShadow(...)` on the cliff (1 only) ->
-the woman behind the falls (`D.back`, `D.body`, `D.front`) -> `FW.falls(view, t, M)` (strands, foam, spray, mist: the GAP is the thin band)
--> `W.mid` (pool, rock, stump) -> `floorPool` (the warm bounce on the rock under the people) -> thread back parts -> people (+ `bodyLight` from
-the sun side) -> thread front parts -> props -> `FW.rings(list, t)` -> `W.front` (ferns, near rock lip) -> `W.light` -> `air(..., { faces:
-faceBoxes() })` -> `JLK.grade()` -> `JLK.vignette()` -> `JLK.grain(Math.round(t * 30))`. Bodies in the water are cut at `FW.waterLine(view,
-x0, x1, t)` (its clipId): the girl's legs (5), the woman (14-17), the hand (12), the leg tip (17), the pole tip (13). (contract, check header)
-**THE WATER ALWAYS MOVES:** every falls shot calls `FW.falls` AND `FW.rings` with at least the falls-foot rings + the ring sources the shot
-names (foot, axe plop, stump, rise, sink, hand, leg tip, pole tip). A still water frame is a FIX.
+**Frame call order (falls, shots 1-17; FW header 11 Dec).** `resetIds()` (stock) + `JLK.resetIds()` once per svg; `S = FW.pool(view, t,
+{ dawn, threat: th, stumpGone, seed })` (pool sets JLK.mood(th, dawn) from these) -> `S.back` (sky, forest, cliff, pool water) -> the cliff
+shadow (1 only) -> the woman BEHIND the falls (`D.back`, `D.body`, `D.front`) -> `S.veil` (the falls curtain, foam, spray, mist: the GAP is
+its thin band) -> `S.mid` (rock shelf, chop block, path, stump) -> `floorPool` (the warm bounce on the rock under the people) -> thread back
+parts -> people (+ `bodyLight` from the sun side) -> thread front parts -> props -> `FW.rings(list, t)` -> `S.front` -> `S.light` ->
+`air(..., { faces: faceBoxes() })` -> `JLK.grade()` -> `JLK.vignette()` -> `JLK.grain(Math.round(t * 30))`. Bodies in the water are cut at
+`FW.waterLine(view, x0, x1, t)` (its clipId): the girl's legs (5), the woman (14-17), the hand (12), the leg tip (17), the pole tip (13).
+FW plan cm: origin = the F-FRAME0 camera's foot, the pool NORTH (y negative), water h 0, rock top h 30; spec points are FW.ANCHORS + offsets.
+**THE WATER ALWAYS MOVES:** `FW.pool(view, t)` moves its water / veil with t, and every falls shot also calls `FW.rings(list, t)` with the ring
+sources the shot names (foot, axe plop, stump, rise, sink, hand, leg tip, pole tip). A still water frame is a FIX.
 
 **Frame call order (home, shots 18-39).** `resetIds()` + `KLK.resetIds()`; `KLK.mood(th)`; `S = JH.joroHome(view, t, { futons, quilts,
 table, boards, corner, pendant, swing, glow, cord, cordLen })` -> `S.back` -> `S.paper` -> `floorPool` (the lamp pool on the tatami, centre
@@ -80,10 +81,11 @@ under the bulb (7600, 4650, 35), BEFORE people) -> props on the floor (sandal, a
 `S.front` -> `S.light` -> `air(..., { faces: faceBoxes() })` -> `KLK.grade()` -> `KLK.vignette()` -> `KLK.grain(Math.round(t * 30))`.
 Act-3 plan (H2, director): futons heads SOUTH, father x 7470 / girl 7600 / grandma 7730, foot y 4700, pillow y 4880; table (7600, 4760);
 kneel spots father W (7515, 4760) facing E, grandma E (7685, 4760) facing W, girl S (7600, 4840) facing N; sandal step (7520, 4585, h 35);
-dark corner NE (7770, 4610); wallSit (7330, 4790); pendant (7600, 4650, 262), bulb h 213, pull bead h 184 (cordLen 25 -> h 159 from 32 on);
+dark corner NE (JH: (7800, 4600) + the wedge `S.corner` = { floor, wall } px polygons); wallSit (7330, 4790); pendant (7600, 4650, 262), bulb h 213, pull bead h 184 (cordLen 25 -> h 159 from 32 on);
 door gap (7600, 4400, 1.25); ceilingFace (7600, 4860, 262); ceilingCorner (7330, 4420, 255). The END spots (H1, shots 32-39):
-**FK** father kneels (embrace, one knee) at (7520, 4720), body yaw = plan 20 deg (faces E, 20 deg to the south), so the girl on his shoulder faces plan 200
-(W, 20 deg to the north: toward the V38 camera and the NW ceiling corner); **GK** grandma kneels (both knees) at (7640, 4640), facing W (plan 180), her LEFT hand on the bead (41 cm away; reachTo step:false).
+**FK** father kneels (embrace, one knee) at (7520, 4720), body yaw = plan 50 deg (faces SE), so the girl on his shoulder faces plan 230
+(toward the NW ceiling corner of 39; ~30 deg off the V38 lens). Her head stays on his RIGHT shoulder in every END view (embrace header:
+sin yaw >= 0): yaw "overShoulder" in V35 / V37 / V38, 35 in V36 and H-WIDE, 180 in H-HIGH (yawIn calc 139 / 29 / 60 / ~170); **GK** grandma kneels (both knees) at (7640, 4640), facing W (plan 180), her LEFT hand on the bead (41 cm away; reachTo step:false).
 
 **Stock yaw in a view** (screen yaw 0 front, +90 faces screen right, 180 back): `yawIn(v, planFacing)` = the angle of the plan facing against
 the camera: `atan2(dot(f, r), dot(f, toCam) / |toCam|)` with f = (cos phi, sin phi) the plan facing, c = v.yaw, r = (-sin c, cos c),
@@ -112,7 +114,10 @@ at k 60, 5 px at k 150+; never thicker). Loops return { back, front }: back befo
 **Moves.** Moving-limb clips (run, kneel down, reach, strike, walk, drag) at k <= 130; above k 130 only still poses (held kneel / embrace /
 lying states, head turns, blinks, breath, expressions, talk). A yaw never jumps > 15 deg a frame without a cut. Every prop in a hand is
 `holdProp` / `carry` (axe, pole, sandal by the strap) or a JP state that takes the hand's grip points (axe palms, sandal onFoot); a hand on a
-fixed thing is `reachTo` (thread, cord bead, teapot, her arm, her wrists). Walks are `walkTo` (no gliding). Bodies are moved only by their
+fixed thing is `reachTo` (thread, cord bead, teapot, her arm, her wrists). **JP units:** `JP.prop(kind, x, y, kcm, st, t)` takes
+kcm = px per CM (= stock k / 25.5), origin per kind (header); `JP.LAST` gives the drop, rings, contacts, grips, plop of the last call;
+onFoot: `st.foot = JP.footPoints(person, pose, at, side)`. **Draw calls:** lying = `drawLie` / `drawFuton` / `drawDrag` (lie.mjs), the
+embrace = `drawEmbrace(father, girl, s, { x, y, k })` (its order; yaw 35 / -35 / 90 / -90 / 180 / "overShoulder" (= 155)), the rest drawStock. Walks are `walkTo` (no gliding). Bodies are moved only by their
 moves (lieSide slide, dragFeetFirst, walkTo, onSurface): never a hand-set slide.
 
 **Jonny's hard rules (each checked on the strip; the shot blocks say where):**

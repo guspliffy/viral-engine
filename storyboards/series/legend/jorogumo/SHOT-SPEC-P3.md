@@ -4,7 +4,7 @@ Slices: **p3a = 30-33**, **p3b = 34-36**, **p3c = 37-39** (SLICES.md). Rules for
 the act-3 plan, the END spots FK / GK, yawIn, reframe, mouths, caption zone, light, thread). Times from timing.json. View objects are H1's own
 cameras (KW.camera, calc 11 Dec; people points are head / foot estimates: re-measure, tune <= 10 %, else report). The V38 family shares one
 camera C [7410, 4680, 160], yaw 1.5, pitch 7.8 (west of the pair, behind the father): only F / cx / cy change.
-From 32 to 39: the father kneels at FK (embrace, one knee, plan facing 20), the girl in his arms (her near foot wears the WET red sandal:
+From 32 to 39: the father kneels at FK (embrace, one knee, plan facing 50; her head on his right shoulder), the girl in his arms (her near foot wears the WET red sandal:
 `JP.prop("sandal", ..., { state: "onFoot", wet: 1 })` from her foot's own points every frame), grandma kneels at GK (plan facing 180) with her
 LEFT hand on the pull-cord bead (`reachTo(Agr, kneelState, "L", () => bead px, { step: false })`; KH o.cordLen 25 -> bead (7600, 4650, 159)).
 The axe lies on the tatami at (7480, 4775, 35) (`JP.prop("axe", ..., { state: "lying" })`) from 32 on (he dropped it on the cut).
@@ -18,10 +18,10 @@ STORY: I11: moon-blue through the shoji: the girl dragged feet first across the 
 THREAT SIGN: the taut thread from her ankle up to the dark ceiling corner, the black corner swallowing the light.
 BEFORE NEXT BEAT: her feet at the edge of the black wedge, his last stride, 0.15 s.
 WHERE: KW.VIEWS["H-WIDE"] with JH night 3 lamp OFF (pendant 0, KLK th 0.95, glow 0.6, corner 1, futons 1, quilts { F: "empty", K: "empty",
-  G: "on" }). Calc in H-WIDE: the girl's start feet (7640, 4690) ~(700, 1090) k 55, the corner (7770, 4610) ~(870, 1047) k 42, the bead
+  G: "on" }). Calc in H-WIDE: the girl's start feet (7640, 4690) ~(700, 1090) k 55, the corner (7800, 4600) ~(870, 1047) k 42, the bead
   (647, 837). Girl (palenight): `dragFeetFirst(Ag, t, { toward: corner px, speed: 1.6 hh/s })` from her futon foot toward the corner
   (Departure 13: she turned prone in the black of 29); feet reach the wedge edge at u 2.40. The thread: `TH.thread([TH.ankleOf(girl, pose,
-  "near") top, CTC], "taut", t, { k: 3 })`, CTC = (7770, 4610, 262) (the ceiling corner above the dark corner: she pulls from there, unseen),
+  "near") top, CTC], "taut", t, { k: 3 })`, CTC = (7790, 4415, 262) (the NE ceiling corner above the JH dark corner) (the ceiling corner above the dark corner: she pulls from there, unseen),
   + loops on the near ankle (turns 3, wind 1). Father (Departure 9: up and holding the axe in the black): `Ad.run({ steps: 3 })` with dir +1,
   ENDING at (7690, 4680) standing at u 2.40 (the start = end - the clip's travel, calc it from the clip), the axe `carry` R.
 ACTING: the girl claws (8 f a hand, the move's own), expr "scream" (no line); the father expr "fear". Moving clips at k <= 70: fine.
@@ -52,8 +52,9 @@ STORY: grandma pulls the lamp cord: light. He gathers the girl up; she presses h
 THREAT SIGN: the black corner still dark beyond the lamp pool + the wet sandal on her foot (small: the plant).
 WHERE: KW.VIEWS["H-WIDE"], JH relit: pull at u 0.10 (KH o.cord 0 -> 1 over 4 f), pendant 0 -> 1 over 3 f at u 0.13 (+ one 2-f flicker to
   0.6), cordLen 25, corner 0.6, KLK th -0.3. Calc: FK floor ~(544, 1134) k 61, GK ~(704, 1073) k 48, bead (647, 837), corner (870, 1047).
-  Departure 9: the cut moved the pair from the corner to FK and grandma to GK. Father + girl: `embrace(Ad, Ag, u, { phase: "clutch", yaw:
-  yawIn(H-WIDE, FK, 20) })` from its kneel -> clutch start (he pulls her in over the first 0.5 s); her face into his chest.
+  Departure 9: the cut moved the pair from the corner to FK and grandma to GK. Father + girl: `embrace(Ad, Ag, u + 0.4, { phase: "kneel", yaw: 35 })`
+  (yawIn(H-WIDE, FK, 50) = 60 calc; 35 keeps her head on his right shoulder; the header's kneel phase: arms open, she steps in, arms close = he gathers her), then "clutch" from its end;
+  her face into his chest. drawEmbrace.
   Grandma: kneel held at GK, L hand on the bead (reachTo), the pull = the bead 4 cm down and back (her hand follows).
 LIGHT: lamp pool floorPool (centre under the bulb, rx 330) under all three; bodyLight from the bulb. SOUND: cord click, relief string, drip.
 CHECK: the light comes on in the frame the cord is pulled + 4 f; grandma's hand on the bead (gap 0); the sandal on the foot.
@@ -90,8 +91,8 @@ SHOT 35  79.05-81.85 s  [p3b]  (L18 at 79.15, K: "Papa... who is the lady?")
 STORY: the girl lifts her face from his chest, small and scared, and asks.
 THREAT SIGN: her face itself (normal eyes, but it came out of the dark) + the dark corner beyond grandma (frame left, calc ~(40, 1328)).
 WHERE: V35 = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 945, cx: 242, cy: 1149 }: her face rests at (560, 1020) k 265 (calc), the father's
-  head (back 3/4, stock yaw 162) ~(624, 974). `embrace(..., { phase: "headUp" })` from u 0.10 (12 f): her head lifts from his chest and rests
-  on his shoulder facing us (stock yaw -18 for her, calc). Still pose after (k 265).
+  head (back 3/4: yawIn 139 calc ~ embrace "overShoulder" 155) ~(624, 974). `embrace(..., { phase: "headUp", yaw: "overShoulder" })` from u 0.10 (12 f): her head lifts from his chest and rests
+  on his shoulder facing us (~30 deg off the lens, calc). Still pose after (k 265).
 ACTING: expr { state: "fear", talk: x.talk("L18", t) } (normal eyes, NOT black); one blink at u 1.0 (in the gap after "Papa").
 LIGHT: lamp warm; bodyLight from the bulb (frame left). SOUND: L18, soft koto low.
 CHECK: face centre y >= 640 + 0.5 k (= 773); mouth on words; facecheck 0; no black yet.
@@ -100,9 +101,9 @@ SHOT 36  81.85-85.55 s  [p3b]  (L19 at 82.00, F: "Just a woman... I saw in the w
 STORY: he strokes her hair, gently, and tells her; on "waterfall" cut to grandma's face going white, her hand still on the lamp cord.
 THREAT SIGN: (A) the girl's head on his shoulder with the wet sandal on her foot in frame (calc foot ~(505, 1495)); (B) grandma's horror.
 WHERE: two framings (cut 84.50).
-  (A) 81.85-84.50 V36 = { C: [7560, 4885, 150], yaw: -100.8, pitch: -4.6, F: 800, cx: 440, cy: 1061 }: his face (440, 1060) k ~127, stock yaw
-      57 (3/4 front); the girl's back of head on his shoulder (stock yaw -126); grandma at the lamp ~(888, 1233) with the bead (calc).
-      `embrace(..., { phase: "stroke" })`: his free hand strokes her hair 2 x 18 f (uA 0.30 and 1.30). His mouth: { state: "talk", talk:
+  (A) 81.85-84.50 V36 = { C: [7560, 4885, 150], yaw: -100.8, pitch: -4.6, F: 800, cx: 440, cy: 1061 }: his face (440, 1060) k ~127, 3/4 front
+      (embrace yaw 35); the girl's back of head on his shoulder (stock yaw -126); grandma at the lamp ~(888, 1233) with the bead (calc).
+      `embrace(..., { phase: "stroke", yaw: 35 })` (yawIn 29 calc; her head on his right shoulder, nearer the camera): the phase's own timing (2.9 s: hand leaves 0.9 s, strokes 2 x 18 f, returns 0.7 s) from uA 0. His mouth: { state: "talk", talk:
       x.talk("L19", t) }, "calm" (tender) between words.
   (B) 84.50-85.55 V36B = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 2100, cx: 956, cy: 1103 }: grandma's face (540, 1180) k 231, her hand
       on the bead (564, 827) (calc). Still pose: expr "fear" (eyes wide), mouth open 0.25 (talk 0.25 constant, no sound); "going white"
@@ -123,7 +124,7 @@ SHOT 38  87.15-89.45 s  [p3c]  (L20 at 87.35, W from the girl's mouth: "Clever..
 STORY: I13: she smiles, too long, and says it in the woman's voice; grandma frozen at the lamp behind them.
 THREAT SIGN: the black eyes + the held smile + the wet sandal + the dark corner behind grandma.
 WHERE: V38 = { C: [7410, 4680, 160], yaw: 1.5, pitch: 7.8, F: 700, cx: 404, cy: 1045 }. TARGET key-I13 MIRRORED (Departure 11), calc: her face
-  (639, 949) k 196 over his shoulder; the father's back 3/4 (stock yaw 162), head (687, 915), his knee on the tatami ~(609, 1645); grandma
+  (639, 949) k 196 over his shoulder; the father's back 3/4 (embrace "overShoulder" as 37), head (687, 915), his knee on the tatami ~(609, 1645); grandma
   kneeling at GK, face (265, 1071) k 77, stock yaw 2, her L hand up on the bead (273, 953), the bulb (268, 741); the black corner behind her
   (254, 1178); her near foot with the wet sandal ~(511, 1398); the axe on the tatami at the frame bottom (re-measure). The girl's small floor
   shadow lies plain (joroShadow open 0, the legs come in 39).
@@ -138,8 +139,8 @@ STORY: I14: high from the ceiling corner where she hung: the three below in the 
   smiles; her small shadow on the tatami spreads eight long thin legs round his; the pendant lamp swings and goes out. Black.
 THREAT SIGN: her face up at us + the 8-leg shadow.
 BEFORE NEXT BEAT: the lamp dies (92.45-92.78) and the cut to black on the TWANG (92.75).
-WHERE: view H-HIGH by NAME (JH: from ceilingCorner (7330, 4420, 255) down at the lamp pool; boards 1). People as 38 (FK, GK). The girl:
-  falseGirl { eyes: 1, smile: 1, faceUp: 0 -> 1 over 10 f from u 0.30 } + her head.yaw toward the camera (<= 15 deg a frame, head leads);
+WHERE: view H-HIGH by NAME (JH: from ceilingCorner (7330, 4420, 255) down at the lamp pool; boards 1). People as 38 (FK, GK); embrace yaw 180 (yawIn ~170 calc: her head stays on his right shoulder). The girl:
+  falseGirl { eyes: 1, smile: 1, faceUp: 0 -> 1 over 10 f from u 0.30 } + her head.yaw ~8 deg toward the camera (she faces plan 230, the corner is at 238);
   her floor shadow: `JL.joroShadow(<her stock floor shadow body>, "tatami", { open: 0 -> 1 over 20 f from u 1.00, flex: true, project:
   "tatami", lamp: bulb px, hh: 1.2, clip })`: the legs reach round the father's own (plain) floor shadow. The lamp: JH o.swing 12 cm from
   u 1.80 (the cord's pivot stays), the floorPool centre follows the bulb's floor point; grandma's hand follows the bead (reachTo bead(t)).
@@ -168,7 +169,7 @@ CHECK: strip 89.5 / 89.8 / 90.1 / 90.5 / 91.0 / 91.5 / 92.0 / 92.5 / 92.74: face
 13. The girl turns from her back (futonLie) to prone (dragFeetFirst) in the black of 29.
 14. Shot 36B: "face going white" = fear expr + a cold multiply bodyLight inside her silhouette (no skin recolour in the stock).
 15. Shot 22: the futons are not in 22 (A = the gap, B = the genkan); they are seen in 23B.
-16. Shots 30-31: the thread runs from her ankle UP to the ceiling corner above the dark corner (7770, 4610, 262), so it leaves the black wedge
+16. Shots 30-31: the thread runs from her ankle UP to the ceiling corner above the dark corner (7790, 4415, 262) (the NE ceiling corner above the JH dark corner), so it leaves the black wedge
     and the chop has a visible line; the snap whips the upper end into the dark.
 17. Shot 34 has two framings: the foot close (still poses, k ~350) and the wipe at k <= 130.
 18. The ceiling thread over the girl's pillow (23-27) and the lowering thread over the table (20-21) are H1's plants (danger in the quiet shots;

@@ -26,9 +26,9 @@ WHERE: S1 dusk, view F-FRAME0 with a push: v(u) = reframe(FW.VIEWS["F-FRAME0"], 
   screen-left at girlHead, feet right; the near foot over the edge into the water at girlFoot), k = FW.anchor(v, "girlFoot").k.
   The woman: BEHIND the falls at the gap, `J.drawJoro({ x, y, k, yaw: 0, t, face: "sweet", dim: 1, hands: J.joroSpin(t, "spin") })`,
   x, y = FW.anchor(v, "gap") as her face point (convert with her header's head offset), k = that anchor's k: a dim shape, NO features.
-  Her shadow on the cliff: `JL.joroShadow(body, "cliff", { open: 1, flex: true, project: "cliff", lamp: <the low sun, screen-left of the
-  frame: x -300, y 700>, hh: 1.9, at: FW.anchor(v, "cliffShadow") })`, body = her profile silhouette with both hands raised in the SAME
-  joroSpin(t, "spin") phase as the dim woman (+ 2 strand lines) (F2 header: the shot-1 body).
+  Her shadow on the cliff: `Bd = JL.joroProfileBody(t, { x, y, k, mode: "spin" })` (her profile as one dim shape, hands spinning in
+  the SAME phase as the dim woman), then `JL.joroShadow(Bd, "cliff", { at: [cs.x, cs.y], t, open: 1, flex: true })` with cs =
+  FW.anchor(v, "cliffShadow") (its w / h = the lit area: the shadow fills it, 2.2 x her size; F2 header).
 LOOKS: nobody looks; her lids pulse (slit 4 f) at 0.32 and 1.40 and close again.
 ACTING: girl asleep, breath, lids; foot loosely in the water (the ankle loops sit on it). The woman's hands spin (16 f a turn). Shadow legs
   flex (knees +-12 deg, T 20 f, phase per leg).
@@ -54,8 +54,8 @@ WHERE: view F-ANKLE, push reframe(FW.VIEWS["F-ANKLE"], lerp(1.00, 1.08, smooth(u
 ACTING: the foot only slides (no toe clip); lids off frame.
 THREAD: loops (turns 5, wind 1) + span "taut"; pluckAt [2.75, 3.55]; if the TH header has a squeeze / tight option for loops, ramp it 0 -> 1
   over u 0.20-0.80, else the two plucks carry the tighten. k: 5 px. Glints slide along the loops.
-PROPS: sandal A: state "step" at rockEdge until u 0.60, then `state: "float"` on the FW.ANCHORS.sandalFloat path from the SAME point (path
-  t = t - 3.15, toward the falls), rings out at its edge (o.rings -> FW.rings). CHECK the swap moves it < 6 px. It reads RED (red sole edge).
+PROPS: sandal A: state "step" at rockEdge until u 0.60, then `state: "float"` at `FW.sandalAt(v, t - 3.15)` (the slip at 3.15; same
+  start point, drifting toward the falls), rings out at its edge (o.rings -> FW.rings). CHECK the swap moves it < 6 px. It reads RED (red sole edge).
 CAMERA: slow push 1.00 -> 1.08. LIGHT: th .85, dawn 0. RINGS: foot, sandal.
 SOUND: TWANG 2.75 + 3.55 (soft), thread creak 2.55-4.95, falls; L02.
 REF: key-I1 (the ankle) + DESIGN-SETS 3 (thread). NOT: no hand-set ankle spot (ankleOf every frame); the sandal never pops at the swap.
@@ -212,9 +212,10 @@ STORY: wide: he carries her away down the path; in the falls the woman's shape s
   red sandal and draws it under.
 THREAT SIGN: the woman's dim shape in the gap + the pale hand.
 BEFORE NEXT BEAT: the sandal gone under and its ring spreading, 0.4 s.
-WHERE: view F-WIDE (dusk). The pair: `embrace(Ad, Ag, u, { phase: "walk", ... })` on `walkTo(Ad, from, x1)` from the rock along
-  FW.ANCHORS.path (BACK view, k <= 40), away from the camera. The woman: drawJoro dim 1 at the gap, yaw toward the path (still).
-  The sandal: `JP.prop("sandal", ..., { state: "float" })` at the END of the sandalFloat path (bobbing in place near the falls foot). The hand:
+WHERE: view F-WIDE (dusk). The pair: `embrace(Ad, Ag, u, { phase: "walk", travel: 3 })` from the rock toward FW.ANCHORS.path (BACK
+  view, k <= 40, away from the camera); the walk is in place: move the drawing as the embrace header says (y -= travel * k * 0.1,
+  k *= 1 - 0.03 * travel); the stand-up (2.0 s) is already done at u 0: play the phase from its t 2.0. The woman: drawJoro dim 1 at the gap, yaw toward the path (still).
+  The sandal: `JP.prop("sandal", ..., { state: "float" })` at `FW.sandalAt(v, t - 3.15)` (still drifting near the falls foot). The hand:
   `J.joroHand(t - 22.30, { at: sandal point })` rises at u 0.85 (22.30), closes on it, goes down in 20 f (gone at 23.10 = u 1.65); the sandal
   goes under WITH the hand (JP float -> the hand's grip; contract); both cut at FW.waterLine.
 CAMERA: hold + drift F +3 %. LIGHT: th .60 (gold low, violet in the falls). RINGS: the hand (u 0.85, 1.65), the falls foot.
@@ -238,8 +239,8 @@ STORY: I6: the pool bulges; a beautiful woman rises to the waist, hair and kimon
 THREAT SIGN: the bulge, then her.
 BEFORE NEXT BEAT: her held-out axe still for 1.0 s and his frozen back.
 WHERE: view F-RISE, dawn 1. TARGET key-I6: the woman mid-right x 520-820, water line y ~1150; the falls behind her, top centre-right; the father
-  3/4 from behind in the left foreground, feet ~(300, 1850), k ~120. The bulge: `FW.swell(x, y, J.bulge(u - 0.10), t)` at FW.ANCHORS.riseAt
-  (8 f from u 0.10); the rise: `st = J.joroRise(u - 0.37, o)` (26 f, ease out) -> drawJoro({ ...st, yaw: 0, face: "sweet", hands: "palms" })
+  3/4 from behind in the left foreground, feet ~(300, 1850), k ~120. The rise: `r = J.joroRise(u - 0.37, o)` (t = from the crown breaking the water at u 0.37; 26 f, ease out; for t < 0 only the bulge)
+  and `FW.swell(x, y, r.bulge, t)` at FW.ANCHORS.riseAt (0 -> 1 over the 8 f before u 0.37); draw `r.st` -> drawJoro({ ...st, yaw: 0, face: "sweet", hands: "palms" })
   cut at FW.waterLine (her clip), dry flag on. The axe: `JP.prop("axe", ..., { state: "palms" })` on her two palm contact points (F1 gives
   them). Father: stand at fatherBank, pole held (as 13, no dips), he FREEZES at u 0.37: breath stops, head still, R hand target fixed.
 CAMERA: hold; tiny push F +3 % from u 1.3. LIGHT: th .80, dawn 1; her kimono the only warm colour. RINGS: swell (u 0.10), her waist (every
@@ -284,7 +285,7 @@ SHOT 17  34.65-36.60 s  [p1d]  (no line; wet slide 35.10)
 STORY: I8: she sinks back; as she goes under, a long black-and-gold banded spider leg breaks the surface behind her and slides down after her.
 THREAT SIGN: her, then the leg.
 BEFORE NEXT BEAT: only rings on the water, 0.4 s.
-WHERE: view F-RISE by name (or F-SINK if the header has it): `st = J.joroSink(u - 0.10, o)` (20 f, hair last, no splash), face "held" (from
+WHERE: view F-RISE by name (FW: F-SINK is not needed): `st = J.joroSink(u - 0.10, o)` (20 f, hair last, no splash), face "held" (from
   16) until her face goes under; the sandal goes under with her hand. The leg: `JL.joroLegTip(u - 0.50, { waterY: FW.waterLine(...).y, at:
   riseAt + [0, -100, 0] cm (1 m behind her), k })` (up 6 f to a 70 deg arch, hold 6 f, under along her path 18 f, tip last; ringAt -> FW.rings).
   Father: in the left foreground (as 14), the axe pressed to his chest: `holdProp(dad, pose, at, "R", axeProp)` with the R forearm across his
