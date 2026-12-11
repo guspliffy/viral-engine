@@ -1,0 +1,219 @@
+// Painted Skin, board slice p1c = shots 7-10 (SHOT-SPEC-P1.md lines 218-297, SLICES.md; 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, PK.defs(), captions.
+// Frame order (lane set, PL.laneParts): P.back -> floor pools -> people BEHIND the stall table (the Taoist, 8-10) / far people -> P.mid (stall table) -> people in front (Wang) -> held props -> P.front -> P.light(faceBoxes()) -> grade.
+// SHOT 7 depth run (SLICES Departure 1): Wang = A.run(12) at tc = u, drawn at yaw 0 (toward us), plan point [0, 2600 - vg u, 0]; the camera is PW.viewAt(shotBeats({ g7: [2600, 2600 - vg 4.35] })).
+//   vg is measured ONCE from the clip: a stock run travels INSIDE pose.root (state.x stays 0), so vg = (root z hh at tc 5 - at tc 3) / 2 x 25.5 cm/hh = 3.10 hh/s x 25.5 = 79.2 cm/s (printed by `VG()`; checked
+//   against the head's px travel at yaw 90 as well). At yaw 0 the pose has no lateral drift (head x constant, measured), so the spec's "lateral x is dropped" costs nothing.
+// SHOT 8-10: the Taoist stands BEHIND the stall table (between P.back and P.mid); Wang is in front of it. Reach targets are computed in the holder's lane (hh from the feet, y up) from screen px.
+//   Hand targets that follow another figure (Wang -> the Taoist's near forearm) read that figure from a QUIET probe draw (fresh log arrays: the board render has no __ARMLOG).
+// SHOT 10 hand-over (24.50): before it the whisk is holdProp of the Taoist's near hand (L); from it, holdProp of Wang's upper hand (R) with the grip at the handle's upper end (grip offset -7 cm), so the whisk does not jump:
+//   Wang's hands sit 7 cm above / below the handle middle in both phases. The prop's scale eases from the Taoist's px/cm to Wang's over 23.90-24.50 (the whisk comes toward the camera; a 2x size jump on one frame was the alternative).
+// FACES: girl `sweet` = calm. Hand sides (which of Wang's hands is the upper one, which of the Taoist's hands is on which table point) are my pick: R upper, L lower; Taoist's near hand L on the screen-right point.
+import * as PK from "../../../../tools/svg2d/lib/legend-pskin-look.mjs";
+import * as PW from "../../../../tools/svg2d/lib/legend-pskin-world.mjs";
+import * as PL from "../../../../tools/svg2d/lib/legend-pskin-lane.mjs";
+import * as PP from "../../../../tools/svg2d/lib/legend-pskin-props.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
+import { walkTo, shadowX } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
+import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { floorPool, bodyLight, air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const HH = 25.5;
+
+const wang = preset("scholar-blue", { owner: "wang" });
+const girl = preset("girl-loops", { owner: "girl" });
+const tao = preset("taoist-grey", { owner: "taoist" });
+const Aw = actor(wang, { dir: 1 }), Ag = actor(girl, { dir: 1 }), At = actor(tao, { dir: -1 });
+
+let LT = null;
+const light = (x) => (LT ??= PW.light(x.T, { fall: 0.5, blackIn: 0.4, blow: 3.80 }));
+let BEATS = null, BEATS_VG = null;
+const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotDawn(n)); return PK.SHOT_TH[n]; };
+const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.round(t * 30));
+
+// ---- a quiet probe: fresh checker logs, returns { r, arms, hands, heads }
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG", "__CONTACTLOG"];
+function quiet(fn) {
+  const keep = LOGS.map((n) => globalThis[n]); LOGS.forEach((n) => { globalThis[n] = []; });
+  try { const r = fn(); return { r, arms: globalThis.__ARMLOG, hands: globalThis.__HANDLOG, heads: globalThis.__HEADLOG }; }
+  finally { LOGS.forEach((n, i) => { globalThis[n] = keep[i]; }); }
+}
+const probe = (person, pose, at) => quiet(() => drawLayered(person, pose, at));
+const headOf = (person, pose, at) => probe(person, pose, at).heads.at(-1).head.slice();
+function atForHead(person, pose, yaw, k, to) {
+  const at = { x: to[0], y: to[1] + person.fig.P.head * k, k, yaw, on: "floor" }, h = headOf(person, pose, at);
+  return { ...at, x: at.x + (to[0] - h[0]), y: at.y + (to[1] - h[1]) };
+}
+const faceOf = (owner) => faceBoxes().find((f) => f.owner === owner);
+const laneOf = (at, k, p) => [(p[0] - at.x) / k, (at.y - p[1]) / k];                  // screen px -> the holder's lane (hh from the feet origin, y up)
+const mouthExpr = (x, id, t, base) => { const m = x.talk(id, t); return m > 0.03 ? { state: "talk", talk: m } : base; };
+
+// ------------------------------------------------------------------------------------------------ shot 7
+const T7 = 4.35;
+let VGv = null;
+export const VG = () => (VGv ??= (() => { const c = Aw.run(12), z = (tc) => play(tc, c).pose.root[2]; return ((z(5) - z(3)) / 2) * HH; })());   // cm/s at 1x cadence
+function draw7(t, x) {
+  const th = mood(7), u = t - x.t0, L = light(x);
+  const vg = VG();
+  BEATS_VG ??= PW.shotBeats(x.T, { g7: [2600, 2600 - vg * T7] });
+  const v = PW.viewAt(t, BEATS_VG), cam = PW.camera(v);
+  const P = PL.laneParts(v, t, { threat: th });
+  // ---- Wang: run at 1x cadence, in place, yaw 0, plan point moves north at vg
+  const wy = 2600 - vg * u, q = cam.project([0, wy, 0]), k = HH * q.s;
+  const clip = (Aw._run12 ??= Aw.run(12)), s = play(u, clip);
+  const lk = ease((t - 14.20) / 0.25) * (1 - ease((t - 14.80) / 0.30));
+  const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 50 * lk }, expr: { state: "fear" } };
+  const at = { x: q.x, y: q.y, k, yaw: 0, on: "floor" };
+  logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
+  // the nearest lantern south of him (above-behind: he runs north)
+  const ly = [1000, 1450, 1900, 2350, 2800, 3250, 3700].find((y) => y > wy + 250 && cam.depth([0, y, 330]) > 60) ?? 3700, lq = cam.project([0, ly, 330]);
+  const wSvg = drawLayered(wang, pose, at);
+  const wLit = bodyLight(wang, pose, at, { from: [lq.x, lq.y], col: PK.E.lantern, a: 0.3 });
+  const wPool = floorPool({ x: q.x, y: q.y, rx: 1.4 * k, col: PK.E.lanternPool, k: 0.8 });
+  x.face(...(() => { const f = faceOf("wang"); return f ? [f.x, f.y, 0.45 * k] : [q.x, q.y - 6 * k, 0.45 * k]; })());
+  // ---- the slim figure: walkTo from 13.60 in lane y 3700 (lantern 7), lit only inside the pool
+  let gSvg = "", gPool = "", gLit = "";
+  if (t >= 13.60) {
+    const gq = cam.project([0, 3700, 0]), gk = HH * gq.s, gc = (Ag._w7 ??= walkTo(Ag, { ...Ag.rest(0), x: -2.4 }, 6.2, { dur: 2.7 }));
+    const gs = play(t - 13.60, gc), gx = gq.x + gs.x * gk, gpose = { ...gs.pose, expr: { state: "calm" } };
+    const gat = { x: gx, y: gq.y, k: gk, yaw: gs.yaw, on: "floor" }, sx = gq.x + shadowX(gs) * gk;
+    const lvl = 1 - ease((Math.abs(gs.x) - 1.5) / 0.9);                       // lit while |x| < 1.5 hh, out by 2.4
+    const glq = cam.project([0, 3700, 330]);
+    logSurface({ id: "floor", a: [0, gq.y], b: [1080, gq.y] });
+    gPool = floorPool({ x: sx, y: gq.y, rx: 1.4 * gk, col: PK.E.lanternPool, k: lvl });
+    gSvg = drawLayered(girl, gpose, gat);
+    gLit = bodyLight(girl, gpose, gat, { from: [glq.x, glq.y], col: PK.E.lantern, a: 0.3 * lvl })
+      + (lvl < 0.99 ? bodyLight(girl, gpose, gat, { from: [gx, gq.y], col: "#0d1030", a: 0.6 * (1 - lvl), mode: "multiply" }) : "");
+  }
+  const set = P.back + gPool + gSvg + gLit + wPool + wSvg + wLit + P.mid + P.front + P.light(faceBoxes());
+  return finish(set, t);
+}
+
+// ------------------------------------------------------------------------------------------------ shot 8
+function draw8(t, x) {
+  const th = mood(8), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s2-stall", { F: lerp(1100, 1150, ease(u / dur)) }), cam = PW.camera(v);
+  const P = PL.laneParts(v, t, { threat: th });
+  // ---- the Taoist (behind the table): stand, both hands on the table top (packing), the near hand back to rest by 17.40
+  const tq = cam.project([-250, 360, 0]), tk = HH * tq.s * 1.06, tt = cam.project(PW.ANCHORS.s2StallTable);
+  const ts = play(t, At.stand(60)), tb = { pose: ts.pose, Y: -35, x: 0 };
+  const tHead = (a, b) => ease((t - a) / b);
+  const orig = { x: tq.x, y: tq.y };
+  const p1 = laneOf(orig, tk, [tt.x - 0.15 * tk, tt.y]), p2 = laneOf(orig, tk, [tt.x + 0.15 * tk, tt.y]);
+  let s1 = reachTo(At, tb, "L", () => p2, { t, t0: 16.05, t1: 17.40, ramp: 0.4, pose: "open", step: false });
+  s1 = reachTo(At, s1, "R", () => p1, { t, t0: 16.05, ramp: 0.4, pose: "open", step: false });
+  const hy = -25 * tHead(17.00, 0.3);
+  const tpose = { ...s1.pose, head: { ...(s1.pose.head ?? {}), yaw: (s1.pose.head?.yaw ?? 0) + hy }, expr: { state: hy < -1 ? "stern" : "calm" } };
+  const tat = { x: tq.x + s1.x * tk, y: tq.y, k: tk, yaw: s1.Y, on: "floor" };
+  const tSvg = drawLayered(tao, tpose, tat);
+  const lq1 = cam.project([-300, 250, 320]), lq2 = cam.project([-300, 650, 320]);
+  const tLit = bodyLight(tao, tpose, tat, { from: [lq1.x, lq1.y], col: PK.E.lantern, a: 0.3 });
+  const tPool = floorPool({ x: tq.x, y: tq.y, rx: 1.4 * tk, col: PK.E.lanternPool, k: 0.8 });
+  const tf = faceOf("taoist"); if (tf) x.face(tf.x, tf.y, 0.45 * tk);
+  const tArm = quiet(() => drawLayered(tao, tpose, tat)).arms.filter((a) => String(a.owner).endsWith(".L")).at(-1);   // the Taoist's near forearm (probe: elbow + wrist in px)
+  // ---- Wang: stumbles in (walkTo 4 steps, 0.75 s, from the left), then stands; from 17.00 his near hand grips the Taoist's near forearm
+  const wq = cam.project([-200, 500, 0]), wk = HH * wq.s;
+  const wc = (Aw._w8 ??= walkTo(Aw, { ...Aw.rest(0), x: -3.0 }, 0, { dur: 0.75 })), wl = play(t - x.t0, wc, Aw.stand(60));
+  const wb = { pose: wl.pose, Y: wl.yaw, x: wl.x }, worig = { x: wq.x, y: wq.y };
+  const mid = () => { const a = tArm; return laneOf(worig, wk, [(a.elbow[0] + a.wrist[0]) / 2, (a.elbow[1] + a.wrist[1]) / 2]); };
+  const w1 = reachTo(Aw, wb, "R", mid, { t, t0: 17.00, ramp: 0.3, pose: "hold", step: false });
+  const wexpr = mouthExpr(x, "L06", t, { state: "fear" });
+  const wpose = { ...w1.pose, expr: { ...wexpr, look: 0.5 * ease((t - 16.90) / 0.2) } };
+  const wat = { x: wq.x + w1.x * wk, y: wq.y, k: wk, yaw: w1.Y, on: "floor" };
+  logSurface({ id: "floor", a: [0, wq.y], b: [1080, wq.y] });
+  const wSvg = drawLayered(wang, wpose, wat);
+  const wLit = bodyLight(wang, wpose, wat, { from: [lq2.x, lq2.y], col: PK.E.lantern, a: 0.3 });
+  const wPool = floorPool({ x: wq.x, y: wq.y, rx: 1.4 * wk, col: PK.E.lanternPool, k: 0.8 });
+  const wf = faceOf("wang"); if (wf) x.face(wf.x, wf.y, 0.45 * wk);
+  const set = P.back + tPool + tSvg + tLit + P.mid + wPool + wSvg + wLit + P.front + P.light(faceBoxes());
+  return finish(set, t);
+}
+
+// ------------------------------------------------------------------------------------------------ shot 9
+let AT9 = null;
+function draw9(t, x) {
+  const th = mood(9), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s2-taoist-close", { F: lerp(2300, 2400, ease(u / dur)) }), cam = PW.camera(v);
+  const P = PL.laneParts(v, t, { threat: th });
+  const k = 318, ts = play(t, At.stand(60)), P9 = tao.fig.P;
+  const still = { ...ts.pose, blink: t >= 20.5 && t < 22.9 ? 0 : (ts.pose.blink ?? 0) };
+  AT9 ??= atForHead(tao, play(x.t0, At.stand(60)).pose, -15, k, [540, 870]);
+  const tb = { pose: still, Y: -15, x: 0 };
+  // two taps (4 f each) on "heart": z forward 0.85 hh + 0.10 hh x pulse, at shoulder height - 0.4 hh in front of the chest
+  const pulse = (a) => { const f = (t - a) * 30; return f >= 0 && f < 4 ? Math.sin((f / 4) * Math.PI) : 0; };
+  const tap = (tt) => { const pl = Math.max(pulse(22.31), pulse(22.44)); return [0, P9.shoulder - 0.4, 0.85 + 0.10 * pl]; };
+  const near = reachTo(At, tb, "L", () => { const [a, b, c] = tap(t); return [a, b, c]; }, { t, t0: 21.90, t1: 22.95, ramp: 0.3, pose: "point", step: false });
+  const mouth = mouthExpr(x, "L07", t, { state: "stern" });
+  const pose = { ...near.pose, expr: { ...mouth, look: 0, blink: 0 } };
+  const at = { ...AT9, x: AT9.x + near.x * k, yaw: near.Y };
+  const tSvg = drawLayered(tao, pose, at);
+  const tLit = bodyLight(tao, pose, at, { from: [200, 300], col: PK.E.lantern, a: 0.25 });
+  const tf = faceOf("taoist"); if (tf) x.face(tf.x, tf.y, 0.5 * k);
+  const set = P.back + tSvg + tLit + P.mid + P.front + P.light(faceBoxes());
+  return finish(set, t);
+}
+
+// ------------------------------------------------------------------------------------------------ shot 10
+const T_OFFER = 23.05, T_GRAB = 23.90, T_HAND = 24.50;
+const swingOf = (t) => (t < T_OFFER ? 0 : 0.6 * Math.sin(2 * Math.PI * 1.2 * t) * Math.exp(-(t - T_OFFER) / 1.2));
+let AW10 = null;
+function draw10(t, x) {
+  const th = mood(10), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s2-whisk", { F: lerp(1300, 1360, ease(u / dur)) }), cam = PW.camera(v);
+  const P = PL.laneParts(v, t, { threat: th });
+  const H = PW.anchor(v, "s2WhiskHands");
+  const tq = cam.project([-250, 360, 0]), tk = HH * tq.s * 1.06, wk = 300;
+  const kT = tk / HH;                                                         // Taoist's px per cm
+  const kW = wk / HH;                                                         // Wang's px per cm
+  const kk = (tt) => lerp(kT, kW, ease((tt - T_GRAB) / (T_HAND - T_GRAB)));  // the whisk's scale: the Taoist's until 23.90, Wang's from 24.50
+  const spec = (tt, gy = 0) => { const s = PP.holdSpec("whisk", kk(tt), { swing: swingOf(tt), n: 16 }); return { ...s, grip: [0, gy * kk(tt)] }; };
+  // ---- the Taoist
+  const tState = (tt) => {
+    const ts = play(tt, At.stand(60)), tb = { pose: ts.pose, Y: -35, x: 0 }, orig = { x: tq.x, y: tq.y };
+    let s = reachTo(At, tb, "L", () => laneOf(orig, tk, [H.x, H.y]), { t: tt, t0: T_OFFER, t1: 24.90, ramp: 0.4, pose: "hold", step: false });
+    const pose = { ...s.pose, expr: { ...mouthExpr(x, "L08", tt, { state: "stern" }) } };
+    return { pose, at: { x: tq.x + s.x * tk, y: tq.y, k: tk, yaw: s.Y, on: "floor" } };
+  };
+  const T = tState(t), tSvg = drawLayered(tao, T.pose, T.at);
+  const tLit = bodyLight(tao, T.pose, T.at, { from: [cam.project([-250, 400, 330]).x, cam.project([-250, 400, 330]).y], col: PK.E.lantern, a: 0.3 });
+  const tPool = floorPool({ x: tq.x, y: tq.y, rx: 1.4 * tk, col: PK.E.lanternPool, k: 0.8 });
+  const tf = faceOf("taoist"); if (tf) x.face(tf.x, tf.y, 0.45 * tk);
+  // ---- the whisk before the hand-over: where the handle ends are (grip middle +- 7 cm along the handle)
+  const endsOf = (w, tt) => { const r = (w.rot * Math.PI) / 180, ux = Math.sin(r), uy = -Math.cos(r), d = 7 * kk(tt); return { up: [w.gx + ux * d, w.gy + uy * d], dn: [w.gx - ux * d, w.gy - uy * d], rot: w.rot }; };
+  const tw = (tt, tS, real) => {
+    const f = () => holdProp(tao, tS.pose, tS.at, "L", spec(tt));
+    const w = real ? f() : quiet(f).r;
+    const hq = quiet(() => drawLayered(tao, tS.pose, tS.at)).hands.filter((h) => String(h.owner).endsWith(".L")).at(-1);
+    return { ...w, gx: hq.grip[0], gy: hq.grip[1] };
+  };
+  const frozen = t >= T_HAND ? endsOf(tw(T_HAND, tState(T_HAND), false), T_HAND) : null;
+  let wSvgs = "", whiskSvg = "";
+  // ---- Wang: head target (150, 840) k 300 yaw 125; both hands to the handle ends from 23.90
+  const wpose0 = play(x.t0, Aw.stand(60)).pose;
+  AW10 ??= atForHead(wang, wpose0, 125, wk, [150, 840]);
+  const ws = play(t, Aw.stand(60)), wb = { pose: ws.pose, Y: 125, x: 0 };
+  let ends;
+  if (t < T_HAND) { const w = tw(t, T, t < T_HAND); ends = endsOf(w, t); whiskSvg = w.svg; }
+  else { const d = 0.3 * wk * ease((t - 25.00) / 0.6); ends = { up: [frozen.up[0] - d, frozen.up[1]], dn: [frozen.dn[0] - d, frozen.dn[1]], rot: frozen.rot }; }
+  const wo = { x: AW10.x, y: AW10.y };
+  const lane = (p) => laneOf(AW10, wk, p);
+  let w1 = reachTo(Aw, wb, "R", () => lane(ends.up), { t, t0: T_GRAB, ramp: 0.35, pose: "hold", step: false });
+  w1 = reachTo(Aw, w1, "L", () => lane(ends.dn), { t, t0: T_GRAB, ramp: 0.35, pose: "hold", step: false });
+  const wpose = { ...w1.pose, expr: { state: "calm", look: 0 } };
+  const wat = { ...AW10, x: AW10.x + w1.x * wk, yaw: w1.Y };
+  if (t >= T_HAND) { const w = holdProp(wang, wpose, wat, "R", spec(t, -7)); whiskSvg = w.svg; }
+  const wSvg = drawLayered(wang, wpose, wat);
+  const wLit = bodyLight(wang, wpose, wat, { from: [cam.project([-250, 400, 330]).x, cam.project([-250, 400, 330]).y], col: PK.E.lantern, a: 0.3 });
+  const wf = faceOf("wang"); if (wf) x.face(wf.x, wf.y, 0.5 * wk);
+  logSurface({ id: "floor", a: [0, tq.y], b: [1080, tq.y] });
+  const set = P.back + tPool + tSvg + tLit + P.mid + wSvg + wLit + whiskSvg + P.front + P.light(faceBoxes());
+  return finish(set, t);
+}
+
+export const shots = [{ shot: 7, draw: draw7 }, { shot: 8, draw: draw8 }, { shot: 9, draw: draw9 }, { shot: 10, draw: draw10 }];
