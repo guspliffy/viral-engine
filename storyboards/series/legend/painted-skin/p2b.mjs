@@ -47,6 +47,8 @@ function probeHead(person, pose, at) {
 }
 // the at that puts the head centre on (hx, hy): shift by the measured difference
 function atForHead(person, pose, at, hx, hy) { const h = probeHead(person, pose, at); return { ...at, x: at.x + hx - h[0], y: at.y + hy - h[1] }; }
+// holdProp logs the held prop (contactcheck): only the real holder may log, so a measuring call runs with the prop log off
+const quietHold = (...a) => { const sv = globalThis.__PROPLOG; globalThis.__PROPLOG = null; try { return holdProp(...a); } finally { globalThis.__PROPLOG = sv; } };
 const solveP = (person, pose, at) => { const sv = LOGS.map((g) => globalThis[g]); LOGS.forEach((g) => { globalThis[g] = null; }); try { return person.fig.solve(pose, { ...at, k: at.k, on: undefined }); } finally { LOGS.forEach((g, i) => { globalThis[g] = sv[i]; }); } };
 
 // ------------------------------------------------------------------------------------------------ shot 20
@@ -102,9 +104,9 @@ function draw21(t, x) {
   const foot0 = cam.project([-420, -35, 55]);
   const at00 = { x: foot0.x, y: foot0.y, k, yaw: 150, on: "floor" };
   const atH = atForHead(chen, hang.pose, at00, hq.x, hq.y);
-  // her near hand (screen-left in the back view = L) on the lamp dish 46.30-46.60, back to rest by 46.95
+  // her near hand (screen-left in the back view = L) on the lamp dish 46.30-46.60, she keeps the hand on the lamp (no return: the arm return flips the elbow IK, 266 px pop; she turns to Wang with the hand still up)
   const w = ease((t - 46.30) / 0.15) * (1 - ease((t - 46.60) / 0.35));
-  let st1 = reachTo(Ac3, hang, "L", () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 45.70, t1: 47.20, ramp: 0.65, step: false, pose: "hold" });
+  let st1 = reachTo(Ac3, hang, "L", () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 45.70, ramp: 0.65, step: false, pose: "hold" });
   const turn = ease((t - 47.00) / 0.30), fear = t >= 47.00;
   const pose = { ...st1.pose, head: { ...(st1.pose.head ?? {}), yaw: 30 * turn }, expr: fear ? "fear" : "calm" };
   const at = { ...atH, yaw: 150 };
@@ -162,8 +164,9 @@ function draw22(t, x) {
   let wh;
   if (u < T_TOUCH) wh = holdProp(chen, cpose, cAt, "R", spec(ck));
   else {
-    const a = (() => { const w0 = holdProp(chen, cpose, cAt, "R", spec(ck)); return w0; })(), b = holdProp(tao, tpose, tAt, "R", spec(tk)), e = ease((u - T_TOUCH) / T_SLIDE);
-    wh = e >= 1 ? b : { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), rot: lerp(a.rot, b.rot, e), svg: PP.whisk({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), k: lerp(ck, tk, e) / HH, rot: lerp(a.rot, b.rot, e), torn: 1 }) };
+    const e = ease((u - T_TOUCH) / T_SLIDE), a = quietHold(chen, cpose, cAt, "R", spec(ck)), b = quietHold(tao, tpose, tAt, "R", spec(tk));
+    const real = e < 0.5 ? holdProp(chen, cpose, cAt, "R", spec(ck)) : holdProp(tao, tpose, tAt, "R", spec(tk));   // the one holder that logs (the hand that has it)
+    wh = e >= 1 ? real : { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), rot: lerp(a.rot, b.rot, e), svg: PP.whisk({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), k: lerp(ck, tk, e) / HH, rot: lerp(a.rot, b.rot, e), torn: 1 }) };
   }
   const strands = PP.whiskStrands(t, { x: wh.x, y: wh.y + 52 * (ck / HH), k: ck / HH, n: 4, seed: 3, len: 30 });
   const set = P.back + lanternPool(tq, tk) + taoSvg + taoL + P.mid + lanternPool(cq, ck) + chenSvg + cl + wh.svg + strands + P.front + P.light(faceBoxes());
@@ -203,11 +206,11 @@ function draw23(t, x) {
   let props = "";
   const sw = (side) => holdProp(tao, pose, at, side, PP.holdSpec("sword", k / HH, {}));
   if (t < 51.00) props += holdProp(tao, pose, at, "R", PP.holdSpec("whisk", k / HH, { torn: 1 })).svg;
-  else if (t < 51.00 + 5 / 30) { const d = (t - 51.0) / (5 / 30), w0 = holdProp(tao, pose, at, "R", PP.holdSpec("whisk", k / HH, { torn: 1 })); props += PP.whisk({ x: w0.x, y: w0.y + 1400 * d * d, k: k / HH, rot: w0.rot + 20 * d, torn: 1 }); }
+  else if (t < 51.00 + 5 / 30) { const d = (t - 51.0) / (5 / 30), w0 = quietHold(tao, pose, at, "R", PP.holdSpec("whisk", k / HH, { torn: 1 })); props += PP.whisk({ x: w0.x, y: w0.y + 1400 * d * d, k: k / HH, rot: w0.rot + 20 * d, torn: 1 }); }   // released: it falls free (not logged as held)
   if (drawn) {
     const TK = 51.68, TS = 0.07;
     if (t < TK) props += sw("R").svg;
-    else { const a = sw("R"), b = sw("L"), e = ease((t - TK) / TS); props += e >= 1 ? b.svg : PP.sword({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), k: k / HH, rot: lerp(a.rot, b.rot, e) }); }
+    else { const e = ease((t - TK) / TS), a = quietHold(tao, pose, at, "R", PP.holdSpec("sword", k / HH, {})), b = quietHold(tao, pose, at, "L", PP.holdSpec("sword", k / HH, {})), real = sw("L"); props += e >= 1 ? real.svg : PP.sword({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), k: k / HH, rot: lerp(a.rot, b.rot, e) }); }
   }
   const lit = bodyLight(person, pose, at, { from: [120, 700], col: PK.E.lantern, a: 0.3 });
   const set = P.back + taoSvg + lit + props + P.mid + P.front + P.light(faceBoxes());
