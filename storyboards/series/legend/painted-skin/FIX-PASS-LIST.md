@@ -48,3 +48,7 @@
   shoulders in frame) with Wang's still face on the pillow beside her, then her turn to the Taoist.
 - p3a shot 34: a big dark passer-by fills the foreground and the madman on the heap is a speck. The madman on his heap must be
   the subject (>= 450 px tall seated, centre), two or three small passers-by stepping around him, Chen arriving and kneeling.
+- p1d/p2a shots 12-17: the whisk shadow sits at the paper's left edge (lib whiskDx 22) and the girl/demon stand on it, so the reach,
+  the burn and the rip read weakly. Move the whisk shadow toward the door centre-left (o.whiskDx so it hangs ~35 % across the
+  paper, clearly separate), whisk shadow >= 250 px; the girl stops beside it and reaches with a clear arm silhouette.
+- p1d shot 15 / p2b 21 / p3c 41: Wang-in-bed (see the Wang-in-bed item) also here.
