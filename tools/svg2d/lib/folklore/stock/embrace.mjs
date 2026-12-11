@@ -58,13 +58,17 @@ const wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
 // ---------------------------------------------------------------- the scene constants (father frame, adult hh)
 const KNEEL_HOLD = 1.7;                // s into the stock kneel clip where the one-knee hold is reached
 const GAP = 0.02;                      // air between his chest and hers
-const SIDE_OVER = 0.8;               // overShoulder: she stands further out, so her face is beside his head, not behind it
+const SIDE_OVER = 1.1;               // overShoulder / 180: she stands further out, so her face is beside his head, not behind it (L1b: 0.8 -> 1.1, clear of his upper arm)
 const SIDE_X = 0.38;                   // she stands this far to the side of his centre (the shoulder side)
 const F_PITCH = 6, G_PITCH = [9, 13];  // his forward lean; hers at clutch / headUp
 const G_DROP = 0.4;                   // her crouch at clutch (child hh); headUp stands her up on her toes
 const G_RISE = 0.1;                    // headUp stands her up only this much of her crouch (her shoulders stay under his nape: her elbows keep one side)
 const G_FEET = 0.28;                   // her ball of foot ahead of her hip (child hh)
 const OVER_HEAD = -8;
+const HUG_IN = 0.12, HUG_DN = 0.42, HUG_Z = 0.35;      // 3/4: her wrist from her shoulder (father hh, picture plane): inward, down, toward him (L1a/b)
+const CARRY_UP = 0.32, CARRY_L = [-0.8, -0.1], CARRY_R = [0.2, -1.45];   // walk (L1b): she sits 0.32 hh higher on him (her head over his shoulder line, not on it); her arm vectors (child hh, screen)
+const STROKE_DY = -0.6, STROKE_X = 0.3;    // 3/4 stroke (L1b): the hand's path on the back of her head, lower and toward his near side (child hh)
+const HEAD_TURN = 35;                  // 3/4 headUp: her head turns this far (deg) toward his near shoulder, cheek on his chest (L1c: no roll)
 const NAPE_DY = -0.2;                  // her wrists' height against his neck point (hh)
 const HEEL = 38;                       // heel lift at headUp (deg)
 
@@ -98,6 +102,25 @@ function hangHand(P, sh, neck, Y) {
   const c = Math.cos(Y * D2R), sn = Math.sin(Y * D2R), outS = Math.sign((sh[0] - neck[0]) * c + (sh[2] - neck[2]) * sn) || 1, at = add(sh, [0, -0.98 * (P.ua + P.fa), 0]);
   return { at, elbow: pole2(sh, at, Y, outS) };
 }
+// L1c (11 Dec 2026): the stock draws the head rolled by pose.head.tilt on screen and the neck from the projected neck point to the skull base
+// (0.32 hh under the head centre): a nod / tilt that swings the head centre sideways on screen (3/4 and back views) leaves the head rolled far
+// off its neck (headcheck HEAD_TILT). headGap = that angle (deg) exactly as headcheck measures it; fitHead tilts the neck less (scales nod and
+// tilt down) until it is <= HEAD_LIM, the head turn (yaw) stays; a lean the body alone causes is met by rolling the head with the neck.
+const HEAD_LIM = 30;
+function headGap(pose, P, Y) {
+  const T = torso(pose, P), at = { x: 0, y: 0, k: 1 }, nk = project(T.neck, at, Y), hd = project(T.head, at, Y), tl = (pose.head?.tilt ?? 0) * D2R;
+  const sb = [hd[0] - 0.32 * Math.sin(tl), hd[1] + 0.32 * Math.cos(tl)], nd = Math.atan2(sb[0] - nk[0], -(sb[1] - nk[1])) / D2R;
+  return wrapY(nd - (pose.head?.tilt ?? 0));
+}
+function fitHead(pose, P, Y, lim = HEAD_LIM) {
+  const h0 = { yaw: 0, tilt: 0, nod: 0, ...(pose.head ?? {}) };
+  if (Math.abs(headGap(pose, P, Y)) <= lim) return pose;
+  for (let i = 19; i >= 0; i--) { const f = i / 20; pose.head = { ...h0, tilt: h0.tilt * f, nod: h0.nod * f }; if (Math.abs(headGap(pose, P, Y)) <= lim) return pose; }
+  let best = 0, bg = 1e9;
+  for (let a = -40; a <= 40; a++) { pose.head = { ...h0, tilt: a, nod: 0 }; const g = Math.abs(headGap(pose, P, Y)); if (g < bg - 1e-9) { bg = g; best = a; } }
+  pose.head = { ...h0, tilt: best, nod: 0 };
+  return pose;
+}
 const sdOf = (S) => (S === "L" ? 1 : -1);
 const other = (S) => (S === "L" ? "R" : "L");
 const yawOf = (y) => (typeof y === "string" ? EMBRACE_YAW[y] ?? 155 : y ?? 35);
@@ -106,17 +129,18 @@ const yawOf = (y) => (typeof y === "string" ? EMBRACE_YAW[y] ?? 155 : y ?? 35);
 // p = approach 0..1 (she steps in), h = head lift 0..1, o.legLift = feet off the floor (walk)
 function girlPose(K, p, h, extra = {}) {
   const P = K.P, R = K.rest(0).pose, g = clone(R);
-  const drop = G_DROP * (1 - G_RISE * h), heel = HEEL * h, ankleLift = 0.47 * P.foot * Math.sin(heel * D2R) + P.ankle * (Math.cos(heel * D2R) - 1);
+  const drop = extra.stand ? 0 : G_DROP * (1 - G_RISE * h), heel = HEEL * h, ankleLift = 0.47 * P.foot * Math.sin(heel * D2R) + P.ankle * (Math.cos(heel * D2R) - 1);
   const d0 = extra.approach ?? 1.15;               // child hh she starts behind (her -z)
   const sA = win(p, 0.0, 0.5), sB = win(p, 0.5, 1.0), m = 0.5 * (sA + sB);
   const zOff = -d0 * (1 - m);
   const hipX = P.hw, legY = 2.31 - drop + ankleLift * 0.9;
-  g.root = [0, legY, zOff];
+  const lk = extra.latK ?? 0;                       // L1b: she walks in along the camera axis (her screen x stays put): lateral hh per hh of approach
+  g.root = [-zOff * lk, legY, zOff];
   g.pitch = lerp(G_PITCH[0], G_PITCH[1], h); g.bend = 0; g.twist = 0; g.roll = 0; g.side = 0; g.yaw = 0;
   const fz = (s) => G_FEET - d0 * (1 - s);
   const foot = (S, s, first) => {
     const lift = 0.22 * Math.sin(Math.PI * (first ? sA : sB)) * (p > 0 && p < 1 ? 1 : 0);
-    return { ball: [sdOf(S) * hipX * 0.95, lift, fz(first ? sA : sB)], pitch: heel + (lift > 0 ? 20 * Math.sin(Math.PI * (first ? sA : sB)) : 0), planted: lift === 0, yaw: 0 };
+    return { ball: [sdOf(S) * hipX * 0.95 + d0 * (1 - (first ? sA : sB)) * lk, lift, fz(first ? sA : sB)], pitch: heel + (lift > 0 ? 20 * Math.sin(Math.PI * (first ? sA : sB)) : 0), planted: lift === 0, yaw: 0 };
   };
   g.feet = { L: foot("L", sA, true), R: foot("R", sB, false) };
   g.legPoles = undefined;
@@ -143,25 +167,43 @@ function scene(F, K, o, s) {
   fp.cloth = { run: 0, kneel: 1, sit: 0 }; fp.sway = 0; fp.expr = o.exprF ?? "calm";
   const hu = s.h;
   fp.head = { ...(fp.head ?? {}), yaw: -m * 26 * hu, tilt: -m * 9 * hu, nod: lerp(22, 15, hu) };
+  fitHead(fp, PF, Y);   // L1c: head-neck <= 30 deg on screen
   const TF = torso(fp, PF);
   // ---- her frame: origin O (father frame, on the floor), rotated 180 about y, scaled KR
   const front = TF.chest[2] + 0.275;                       // his chest front surface z
   const gChestZ = (PK.shoulder - 0.2) * Math.sin(G_PITCH[0] * D2R) * 0 + 0;
-  const kp0 = girlPose(K, 1, 0), tg0 = torso(kp0, PK);
+  const gx = { ...(over || back ? { stand: 1 } : {}), latK: clamp(Math.sin(Y * D2R) / (Math.abs(Math.cos(Y * D2R)) > 0.2 ? Math.cos(Y * D2R) : 1), -1, 1) };   // L1b: from behind she STANDS (no crouch), so her head is over his shoulder line, not on it (his upper arm started inside it)
+  const kp0 = girlPose(K, 1, 0, gx), tg0 = torso(kp0, PK);
   const zChestK = tg0.chest[2];                            // her chest centre z in her own frame at clutch (child hh)
   const O = [-m * (over || back ? SIDE_OVER : SIDE_X), 0, front + GAP + 0.26 * KR + zChestK * KR];   // so that her chest centre = front + GAP + half her depth
+  const c3 = Math.cos(Y * D2R), s3 = Math.sin(Y * D2R);
+  let xMid = null;
+  if (!over && !back && Math.abs(c3) > 0.3) {   // L1b (3/4): her head sits on screen exactly between his shoulders, so neither of his upper arms starts inside it (FACE_CROSS)
+    const q = tg0.head; xMid = 0.5 * ((TF.sL[0] + TF.sR[0]) * c3 + (TF.sL[2] + TF.sR[2]) * s3);
+    O[0] = (xMid - (O[2] - q[2] * KR) * s3) / c3 + q[0] * KR;
+  }
   const toK = (p) => [-(p[0] - O[0]) / KR, p[1] / KR, -(p[2] - O[2]) / KR];     // father frame -> her frame
   const fromK = (q) => [O[0] - q[0] * KR, q[1] * KR, O[2] - q[2] * KR];          // her frame -> father frame
-  const kp = girlPose(K, s.p, s.h);
-  kp.side = m * (over || back ? 4 : 14) * hu;   // the lean toward his shoulder (+x = her left = his sS side when m > 0)
-  kp.head = { yaw: m * (over ? OVER_HEAD : back ? -33 : 0) * hu, tilt: m * (over || back ? 3 : 22) * hu, nod: lerp(14, 0, hu) };   // over / back: her face 30-35 deg to the camera, roll <= 8
+  const kp = girlPose(K, s.p, s.h, gx);
+  if (!over && !back) kp.pitch = G_PITCH[0];   // L1b: in 3/4 her head stays between his shoulders when it lifts (only the rise and the turn)
+  kp.side = m * 4 * hu;   // a small lean toward his shoulder (+x = her left = his sS side when m > 0); L1c: 3/4 was 14 (her head on his shoulder = inside his upper arm)
+  kp.head = { yaw: m * (over ? OVER_HEAD : back ? -33 : HEAD_TURN) * hu, tilt: m * 3 * hu, nod: over || back ? lerp(14, 0, hu) : 14 };   // over / back: her face 30-35 deg to the camera, roll <= 8; 3/4: she TURNS her cheek onto his chest (was a 22 deg tilt onto his shoulder)
   kp.expr = o.exprK ?? "calm";
+  if (xMid != null) {   // L1b (3/4): once she has stepped in, her lean keeps her head centred between his shoulders while it lifts and turns (a secant step on kp.side)
+    const hx = (sd) => { kp.side = sd; const q = fromK(torso(kp, PK).head); return q[0] * c3 + q[2] * s3 - xMid; };
+    const a0 = kp.side, f0 = hx(a0), a1 = a0 + 2, f1 = hx(a1), a2 = Math.abs(f1 - f0) > 1e-9 ? a1 - f1 * (a1 - a0) / (f1 - f0) : a0;
+    kp.side = lerp(a0, clamp(a2, -12, 12), win(s.p, 0.6, 1));
+  }
+  fitHead(kp, PK, wrapY(Y + 180));   // L1c
   const TK = torso(kp, PK);
   const JK0 = solve(kp, PK).J;
   // ---- her back points (father frame): spine u (0 = waist, 1 = chest), lateral lx (her frame), 0.26 behind the spine
   const spine = (u) => lerp3(TK.waist, TK.chest, u);
   const backPt = (u, lx, dz = 0.26) => fromK(add(add(spine(u), [lx, 0, 0]), [0, 0, -dz]));
   const hairPt = (dy, back = 0.4) => fromK(add(TK.head, [0, dy, -back]));
+  // the stroking hand's target: the back of her head, down and up 0.2 hh. L1b (3/4): her head is centred now, close to his far shoulder on screen; the hand strokes lower and on
+  // her near side (STROKE_DY, STROKE_X), so the far arm's shoulder -> wrist line stays long and its elbow cannot swing round (ARM_POP)
+  const strokePt = (sy) => xMid == null ? hairPt(0.2 * Math.cos(sy), 0.46) : fromK(add(TK.head, [m * STROKE_X, STROKE_DY + 0.2 * Math.cos(sy), -0.46]));
   // ---- his arms (X5, 11 Dec 2026): every elbow pole is a 3D point that stays on the OUTWARD / DOWN side of the shoulder-wrist line in every phase, so no elbow crosses it (no pops)
   const shF = { L: TF.sL, R: TF.sR };
   const thigh = (S) => baseThigh(F, S, m);
@@ -177,7 +219,7 @@ function scene(F, K, o, s) {
     const tOpen = lerp3(thigh(S), open(S), s.ao), pB = pole2(shF[S], tgtBack[S], Y, sideF[S]);
     let at = flat(shF[S], lerp3(tOpen, wristFor(PF, shF[S], tgtBack[S], pB), s.a), Y);
     if (S === sO && s.st > 0) {   // the far hand strokes: from her back to the back of her head, down and up again
-      const pk = pole2(shF[S], hairPt(0.2 * Math.cos(s.sy), 0.46), Y, sideF[S]), stroke = wristFor(PF, shF[S], hairPt(0.2 * Math.cos(s.sy), 0.46), pk);
+      const pk = pole2(shF[S], strokePt(s.sy), Y, sideF[S]), stroke = xMid == null ? wristFor(PF, shF[S], strokePt(s.sy), pk) : strokePt(s.sy);   // 3/4: the wrist itself on her head (the palm IK near his shoulder swung the wrist round)
       at = flat(shF[S], lerp3(at, stroke, ease(s.st)), Y);
     }
     const pole = pole2(shF[S], at, Y, sideF[S]);
@@ -188,22 +230,26 @@ function scene(F, K, o, s) {
   // ---- her arms: at her sides while she steps in; then (s.w, 10 f) up and round his neck, hands meeting BEHIND it (palms 0.46 hh past the wrists, mittens overlapping at the nape)
   const kh = {}, sidesK = {}, cY = Math.cos(Y * D2R), sY = Math.sin(Y * D2R), exs = [cY, 0, sY], ezs = [-sY, 0, cY];
   const nape = (lat) => add(TF.neck, [lat * 0.05, NAPE_DY + 0.1 * s.h, -0.2]);
+  // L1a/b (3/4 views): her arms go round his CHEST under his arms (elbows out at her sides, forearms in front of her body, hands on his back, hidden by her own
+  // back): from behind her the hands never end inside her head and her forearms stay under her face (round his neck they lay behind her head on screen:
+  // HAND_IN_FACE, FACE_CROSS). The wrist is set in the picture plane from her shoulder: HUG_IN inward, HUG_DN down, HUG_Z toward him (father hh).
+  const hug3 = (shf, oScr) => add(add(shf, mul(exs, -oScr * HUG_IN)), add([0, -HUG_DN, 0], mul(ezs, -HUG_Z)));
   for (const SK of ["L", "R"]) {
     const sh = SK === "L" ? TK.sL : TK.sR, hisSide = (SK === "L") === (m > 0) ? sS : sO, shf = fromK(sh);
     const sh0 = fromK(SK === "L" ? tg0.sL : tg0.sR), oScr = Math.sign((sh0[0] - O[0]) * cY + (sh0[2] - O[2]) * sY) || 1;     // screen side of her body this shoulder is on: its elbow stays on that side
-    const N = nape(hisSide === sS ? m : -m), hang = fromK(add(sh, [sdOf(SK) * 0.05, -(PK.ua + PK.fa) * 0.975, 0.04]));
-    const side = over || back ? -(Math.sign((N[0] - shf[0]) * cY + (N[2] - shf[2]) * sY) || 1) : -oScr;   // from behind her elbows stay DOWN (the near arm passes under her chin); else outward
-    const wf = fromK(wristFor(PK, sh, toK(N), toK(pole2(shf, N, Y, side)), 0.46));
+    const N = over || back ? nape(hisSide === sS ? m : -m) : hug3(shf, oScr), hang = fromK(add(sh, [sdOf(SK) * 0.05, -(PK.ua + PK.fa) * 0.975, 0.04]));
+    const side = over || back ? -(Math.sign((N[0] - shf[0]) * cY + (N[2] - shf[2]) * sY) || 1) : oScr;   // from behind her elbows stay DOWN (the near arm passes under her chin); else outward (L1: the hands are under the shoulder now, so + oScr)
+    const wf = over || back ? fromK(wristFor(PK, sh, toK(N), toK(pole2(shf, N, Y, side)), 0.46)) : N;
     // the wrist travels on an arc round the shoulder IN THE PICTURE PLANE: down -> out (her side) -> up -> in to the nape, the radius never under ~1.2 until the last third (a straight line
     // passes the shoulder at 0.3 hh and the elbow flips sides: 130-180 px pops)
     const pol = (q) => { const d = sub(q, shf), x = d[0] * exs[0] + d[2] * exs[2], y = d[1]; return { th: Math.atan2(y, x) / D2R, r: Math.hypot(x, y), z: d[0] * ezs[0] + d[2] * ezs[2] }; };
     const h0 = pol(hang), h1 = pol(wf), u = ease(s.w);
     let dth = ((((h1.th - h0.th) % 360) + 360) % 360); if (oScr < 0) dth -= 360;
-    if (over || back) { if (dth > 180) dth -= 360; if (dth < -180) dth += 360; }   // the short way round
+    if (dth > 180) dth -= 360; if (dth < -180) dth += 360;   // the short way round (L1: in 3/4 too, the hands no longer go up to his neck)
     const th = (h0.th + dth * ease((s.w - 0.1) / 0.9)) * D2R, r = lerp(h0.r, h1.r, ease(s.w / 0.45)), zz = 0;   // the forearm folds up first (radius), then the arm swings out and up: never a straight arm out to the side (T)
     const bezW = add(add(shf, mul(exs, r * Math.cos(th))), add([0, r * Math.sin(th), 0], mul(ezs, zz)));
     sidesK[SK] = side;
-    kh[SK] = { at: toK(bezW), elbow: toK(pole2(shf, bezW, Y, side)), pose: "open", touch: { id: hisSide === sS ? K.person.owner : F.person.owner } };
+    kh[SK] = { at: toK(bezW), elbow: toK(pole2(shf, bezW, Y, side)), pose: "open", touch: { id: F.person.owner } };
   }
   kp.hands = kh;
   const px = (v) => v;
@@ -331,7 +377,7 @@ function walkPhase(F, K, t, o) {
   const TF = torso(fp, PF), Ru = TF.Ru, R = (v) => mv(Ru, v), at3 = (p, v) => add(p, R(v));
   // ---- her carry pose (own frame: facing like him, rotY 0, origin under her pelvis)
   const lift = win(t, 0.0, 1.4);
-  const Pp = at3(TF.root, [-0.72, 0.42, 0.28]), Oc = [Pp[0], 0, Pp[2]], toC = (p) => [(p[0] - Oc[0]) / KR, p[1] / KR, (p[2] - Oc[2]) / KR];
+  const Pp = at3(TF.root, [-0.72, 0.42 + CARRY_UP, 0.28]), Oc = [Pp[0], 0, Pp[2]], toC = (p) => [(p[0] - Oc[0]) / KR, p[1] / KR, (p[2] - Oc[2]) / KR];
   const ry = Pp[1] / KR, kc = clone(K.rest(0).pose);
   kc.root = [0, ry, 0]; kc.pitch = -3; kc.side = 8; kc.roll = 0; kc.twist = 0; kc.bend = 0; kc.head = { yaw: 0, tilt: 8, nod: 4 };
   const legs = { L: [0.24, 0], R: [-0.24, 0] };
@@ -347,7 +393,7 @@ function walkPhase(F, K, t, o) {
   const kp = blendPose(hug.kp, kc, lift);
   { const tk = torso(kp, PK), Ykk = Y + 180 - 180 * lift;   // her arms relative to her own shoulders, one fixed elbow side per arm (X5: no pops while she is lifted)
     for (const SK of ["L", "R"]) { const sh = SK === "L" ? tk.sL : tk.sR, rh = sub(hug.kp.hands[SK].at, SK === "L" ? hug.TK.sL : hug.TK.sR), rc = sub(kc.hands[SK].at, SK === "L" ? TK.sL : TK.sR);
-      const cK = Math.cos(Ykk * D2R), sK = Math.sin(Ykk * D2R), sc = (v) => [v[0] * cK + v[2] * sK, v[1]], a0 = sc(rh), a1 = SK === "L" ? [-0.45, 0.65] : [-1.05, 0.1];   // carried: both hands up toward his neck, a fixed SCREEN vector (no turning with his yaw)
+      const cK = Math.cos(Ykk * D2R), sK = Math.sin(Ykk * D2R), sc = (v) => [v[0] * cK + v[2] * sK, v[1]], a0 = sc(rh), a1 = SK === "L" ? CARRY_L : CARRY_R;   // carried: a fixed SCREEN vector (no turning with his yaw); L1b: the inner hand on his upper back, the outer arm hangs (both under her face, elbows down)
       const t0 = Math.atan2(a0[1], a0[0]), t1 = Math.atan2(a1[1], a1[0]);
       let dd = ((t1 - t0 + Math.PI * 3) % (2 * Math.PI)) - Math.PI; const th = t0 + dd * lift, rr = Math.max(0.7, lerp(Math.hypot(...a0), Math.hypot(...a1), lift));   // the direction turns, never through zero (the elbow would flip)
       const at = add(sh, [rr * Math.cos(th) * cK, rr * Math.sin(th), rr * Math.cos(th) * sK]); kp.hands[SK] = { ...kp.hands[SK], at, elbow: pole2(sh, at, Ykk, hug.sidesK[SK]), touch: { id: F.person.owner } }; } }
@@ -367,6 +413,7 @@ function walkPhase(F, K, t, o) {
   const c = Math.cos(Y * D2R), sn = Math.sin(Y * D2R), dep = (q) => -q[0] * sn + q[2] * c;
   const xK = (Om[0] * c + Om[2] * sn) / KR, cz = dep(Pp) - dep(TF.chest);
   const bt = 3.4; fp.breath = 0.5 - 0.5 * Math.cos(2 * Math.PI * t / bt); kp.breath = 0.5 - 0.5 * Math.cos(2 * Math.PI * (t * 1.15) / bt);
+  fitHead(fp, PF, Y); fitHead(kp, PK, Yk);   // L1c
   const travel = t < RISE ? 0 : Math.max(0, (fp.root?.[2] ?? 0) - (F.rest(0).pose.root?.[2] ?? 0));
   const pts = { handNear: carryW.R, handFar: carryW.L, back, hair: at3(TK.head, [0, 0, 0]), shoulder: shF.R, cheek: at3(TF.neck, [-0.15, 0.1, 0.2]) };
   pts.screen = (p, at2) => { const r = project(p, { x: at2.x, y: at2.y, k: at2.k }, Y); return [r[0], r[1]]; };
