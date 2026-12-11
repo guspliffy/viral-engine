@@ -89,3 +89,22 @@ Every item has ONE owner and ONE how. Wave A = the libs (Fable + one Opus lib-ro
 ## Triage file
 Every "intended" goes into storyboards/series/legend/silbon/board.limb-warns.txt as `intended <shot> <KIND> <owner> <why>` (each slice
 builder appends only its own shots' lines with `>>`, one commit of that file per builder).
+
+## Wave A results: the calls wave B uses (commits 0fe28141 bf0b76d1 0945ac25 libs, 980f4d45 creature)
+Libs (headers updated; read the usage headers, never change a lib):
+- `import * as HM from ".../legend-silbon-hammock.mjs"`: `HM.roomHammock(view, who, t, o)` -> { svg, face, pelvis, hands, H, s, k, floor, x };
+  sit x: `o.x = HM.sitXFor(view, who)` (null = that sitter doesn't fit the view). Working x: H-WIDE gran -152.5 / girl 192.5; H-HAMS
+  gran -117.5 / girl 132.5; H-GRAN -107.5; H-LAST gran -142.5. Girl hook moved x 20 -> 95 (it crossed the bay). Log `x.face(face.x, face.y, face.r)`.
+  DECIDED: 9B (20.10-21.40) and 10A (21.40-24.80) use view H-HAMS (both fit; 10A hands via o.hand handMeet, proof cell 16), not H-WIDE F1500
+  / H-HAMS F1300 (the girl doesn't fit there). Shot 28 keeps its view: gran lies, the girl kneels (no girl hammock needed in frame).
+- props: `PR.boneAt(n)` -> { rank, kind, len, p3, ang }; `PR.boneRow(n, view)`; `PR.boneDrop(n, u, o)` / `PR.boneDropSvg(n, u, view, { fromScreen: tip })`
+  (u 0..1 = fall, bounce, rest flat); `PR.plate(view, st)` (table: { at: SW.ANCHORS.tablePlate, state: "table" }); `PR.sack(view, st)` -> { back, front, lip }.
+- room: `RM.gapClip(view)` -> { id, defs, wrap, room: { wrap } }; him: `G.wrap(D.back) + G.room.wrap(D.front)`.
+Creature (Fable): pops left in the board come from slice move switches; use:
+- p1a S01-03: `S.eaveBend(t, { tip: [x, y], whistle })` (tip on the W rope, slide it; whistle 0..1 on the note).
+- p1b S05: `S.swipe(t - SWIPE_T, { ..., fromPose: S.stand(...) })`.
+- p2b S15-18, S20 (handFor): `S.layBones(t, bones.map(b => ({ i: b.i, clack: b.clack, ...layOpts })), { at, dir, bone, rest })` replaces
+  layBone + gapRest(release, "hang"). S19: `S.layBone(..., { fromPose: S.sweep(...), lead: 0.6 })` (still over the cap: stage the sweep
+  smaller / slower or cut on it).
+- p3a S22-24 (armFor): the same layBones, clack + 1/6; S22 at 62.0 `S.hover(t - 62, { ..., fromPose: <layBones state> })`; S24 `lead0: 0.8`.
+- p3b S26 (73.2, 79 px): ease the setGently hand with fromPose from the previous state.
