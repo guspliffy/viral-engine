@@ -2,6 +2,8 @@
 // creature-gap.mjs import them, with a TIMELINE for the gates) and the sheets.
 //   node tools/svg2d/lib/folklore/cast/silbon-proof.mjs [lineup|faces|hands|views|<move> ...] [--out <dir>]
 //   -> <dir>/creature-<name>.jpg, long edge <= 1200 (default dir: /mnt/project-files/videos/folklore-legend/silbon/sheets)
+//   node tools/svg2d/lib/folklore/cast/silbon-proof.mjs fix [--out <dir>]   -> <dir>/fix-creature.jpg: the moves the fix pass of 11 Dec changed,
+//   one 12 fps strip each, 10 cells a row (FIX below); their board for the checks: storyboards/series/legend/silbon/proof/creature-fix.mjs
 // Stand-ins (a rope, a door leaf, a wall with its gap, a plate, a flame, a shoulder dot) are plain shapes: the sets are not K1's.
 import { createRequire } from "node:module";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -57,6 +59,26 @@ export const SCENES = {
   setGently: { dur: 3.5, n: 12, crop: [200, 400, 800, 950], draw: (t) => { const s = S.setGently(t, { at: GAPAT, plateAt: PLATE, side: 1, lay: { rot: 0, fore: 0.9 } }); return gapScene(t, s, plate + s.bone.svg); } },
   gapBend: { dur: 1.7, n: 12, crop: [60, 330, 760, 860], draw: (t) => { const sh = [700, 1100], s = S.gapBend(t, { at: GAPAT, shoulderAt: sh, note: S.notePulse(t, [1.4]) }); return gapScene(t, s, `<ellipse cx="${sh[0] + 60}" cy="${sh[1] + 60}" rx="110" ry="60" fill="#2b2f6b"/>`, "", s.thatch * 100); } },
 };
+// ---- the fix pass (11 Dec): the changed moves, called the way a slice calls them now
+const ropeP = (v) => [ROPE[0][0] + (ROPE[1][0] - ROPE[0][0]) * v, ROPE[0][1] + (ROPE[1][1] - ROPE[0][1]) * v], sm = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+const BONES3 = (() => { const sk = S.sack({ x: SACKAT[0], y: SACKAT[1], k: 100, open: 1 }), kinds = ["long", "mid", "rib"]; return { sk, list: kinds.map((kind, j) => ({ i: j, clack: 0.9 + j * 0.8, from: sk.lip, to: [ROW(j * 2)[0] - 70, ROW(0)[1] - 30], kind })), kinds }; })();
+const sweepO = { at: GAPAT, from: [600, 1080], to: [1020, 960], flameAt: FLAME };
+Object.assign(SCENES, {
+  // F4: the fingers hooked over the rope at o.tip, the point slides 0.45 hh down the rope from 0.3 s (the slice moves it)
+  eaveTip: { dur: 1.4, n: 8, crop: [560, 1080, 520, 460], draw: (t) => { const tip = ropeP(0.42 + 0.115 * sm((t - 0.3) / 1.0)), D = S.draw(S.eaveBend(t, { tip, note: S.notePulse(t, [0.2, 0.7]) }), eaveAt); return bg() + `<path d="M0,${FLOOR - 7.2 * 92} H${W}" stroke="${THATCH}" stroke-width="16"/>` + D.back + rope + D.front; } },
+  // F5: the whistle mouth at the S02 size (k 214, profile), strength 0.5 + 0.5 * note by default
+  whistle: { dur: 0.8, n: 8, crop: [330, 560, 420, 380], draw: (t) => { const s = S.eaveBend(t, { tip: [1500, 1200], note: S.notePulse(t, [0.1, 0.45]) }), D = S.draw(s, S.atForHead(s, 214, [540, 760], 90)); return bg(1900) + D.svg; } },
+  // F2 F3: the rise at the film's size (shot 4: k 99, from low behind)
+  riseFilm: { dur: 1.3, n: 10, crop: [100, 500, 900, 1300], draw: (t) => { const o = { yaw: 150, turn: 70 }, s = t < 1.2 ? S.rise(t, o) : S.blend(S.rise(1.2, o), S.stand(t - 1.2, { yaw: 150, face: "stare", headYaw: -70, nod: 9 }), (t - 1.2) / 0.1), D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: 600, y: FLOOR, k: 99 }, { elev: -25 }); return bg() + `<circle cx="560" cy="700" r="200" fill="#cfe0c8"/>` + D.svg; } },
+  // F1: three bones as one move (S.layBones), a clack every 24 f; then the hand comes from the sweep into the hover (o.fromPose)
+  layBones: { dur: 3.0, n: 16, crop: [200, 500, 800, 900], draw: (t) => { const s = S.layBones(t, BONES3.list, { at: GAPAT, rest: [600, 1160] }); let laid = ""; BONES3.list.forEach((b, j) => { if (j < s.laid) laid += S.laidBone(b.kind, b.to, 100); }); return gapScene(t, s, BONES3.sk.back + laid + (s.bone.done ? "" : s.bone.svg) + BONES3.sk.front + s.dust); } },
+  sweepHover: { dur: 2.6, n: 8, crop: [200, 400, 880, 900], draw: (t) => { const sw = S.sweep(t, sweepO), over = [700, 1040], s = t < sw.dur ? sw : S.hover(t - sw.dur, { at: GAPAT, over, fromPose: S.sweep(sw.dur, sweepO) }), fl = S.sweep(t, sweepO).flame;
+    return gapScene(t, s, `<rect x="${FLAME[0] - 14}" y="${FLAME[1] + 30}" width="28" height="120" fill="#efe6d0"/>` + (fl.out ? fl.wisp : `<path d="M0,30 q-16,-30 0,-70 q16,40 0,70" fill="#f2a93b" transform="translate(${FLAME[0]} ${FLAME[1]}) rotate(${fl.lean})"/>`) + `<ellipse cx="${over[0]}" cy="${over[1] + 90}" rx="150" ry="90" fill="#6fa39b"/>`); } },
+});
+// one strip per changed move: [scene, t0, frames at 12 fps, label]
+export const FIX = [["eaveTip", 0.25, 10, "F4 eaveBend o.tip: hooked on the rope, slides"], ["whistle", 0, 10, "F5 whistle, k 214: purse grows on the note"], ["riseFilm", 0, 20, "F2 F3 rise (shot 4, k 99)"],
+  ["untie", 0, 10, "F1 untie: fingers close over 12 f"], ["layBones", 0.2, 30, "F1 layBones: lets go at the touch, back to the sack"], ["sweepHover", 1.2, 10, "F1 sweep -> hover (o.fromPose)"], ["setGently", 2.7, 10, "F1 setGently: fingers 6 f each"], ["gapBend", 0, 20, "F1 F2 gapBend"]];
+export const FIXB = ["eaveTip", "whistle", "riseFilm", "gapArm", "untie", "layBones", "sweepHover", "holdOver", "setGently", "gapBend"];
 export const BODY = ["views", "lineup", "eaveBend", "eaveBend30", "rise", "stare", "swipe", "farWalk", "crack"], GAP = ["gapArm", "untie", "layBone", "sweep", "hover", "holdOver", "setGently", "gapBend"];
 // a board = scenes back to back
 export function board(ids) {
@@ -68,13 +90,20 @@ export function board(ids) {
 
 // ---- sheets
 function sheets(want) {
-  const jobs = [], all = !want.length;
-  const frame = (id, t, [cx, cy, cw, ch], x, y, w, h, lab) => { resetIds(); const g = SCENES[id].draw(t).replace(/id="([a-z]+\d+)"/g, `id="$1_${jobs.length}_${x}_${y}"`).replace(/url\(#([a-z]+\d+)\)/g, `url(#$1_${jobs.length}_${x}_${y})`); return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${cx} ${cy} ${cw} ${ch}">${g}</svg>` + (lab ? `<text x="${x + 8}" y="${y + 22}" font-family="Georgia, serif" font-size="18" fill="${GREY}">${lab}</text>` : ""); };
+  const jobs = [], all = !want.length || (want.length === 1 && want[0] === "all");
+  const frame = (id, t, [cx, cy, cw, ch], x, y, w, h, lab) => { resetIds(); const g = SCENES[id].draw(t).replace(/id="([a-z]+\d+)"/g, `id="$1_${jobs.length}_${x}_${y}"`).replace(/url\(#([a-z]+\d+)\)/g, `url(#$1_${jobs.length}_${x}_${y})`); return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${cx} ${cy} ${cw} ${ch}">${g}</svg>` + (lab ? `<text x="${x + 8}" y="${y + 22}" font-family="Georgia, serif" font-size="${w < 200 ? 13 : 18}" fill="${GREY}">${lab}</text>` : ""); };
   for (const id of Object.keys(SCENES)) {
     if (!all && !want.includes(id)) continue;
     const sc = SCENES[id], [, , cw, ch] = sc.crop, cols = sc.n === 1 ? 1 : sc.n > 8 ? 6 : 4, rows = Math.ceil(sc.n / cols), cellW = Math.floor(Math.min(1200 / cols, 1200 / rows * cw / ch)), cellH = Math.floor(cellW * ch / cw);
     let g = ""; for (let i = 0; i < sc.n; i++) { const t = sc.n === 1 ? 0.5 : (sc.dur - 0.04) * i / (sc.n - 1); g += frame(id, t, sc.crop, (i % cols) * cellW, Math.floor(i / cols) * cellH, cellW, cellH, sc.n === 1 ? "" : `${id} f ${Math.round(t * 30)}`); }
     jobs.push([`creature-${id === "views" || id === "lineup" ? id : "move-" + id}.jpg`, cols * cellW, rows * cellH, g]);
+  }
+  if (want.includes("fix")) {   // ONE sheet: every changed move as 12 fps strips, 8 cells a row
+    const cols = 10, cw = 120, ch = 100, rows = FIX.reduce((a, [, , nf]) => a + Math.ceil(nf / cols), 0); let g = `<rect width="${cols * cw}" height="${rows * ch}" fill="${NIGHT}"/>`, r = 0;
+    for (const [id, t0, nf, lab] of FIX) { const [cx, cy, w0, h0] = SCENES[id].crop, sc = Math.min(cw / w0, ch / h0), vw = cw / sc, vh = ch / sc, vx = cx + (w0 - vw) / 2, vy = cy + (h0 - vh) / 2;
+      for (let i = 0; i < nf; i++) g += frame(id, Math.min(SCENES[id].dur - 0.01, t0 + i / 12), [vx, vy, vw, vh], (i % cols) * cw, (r + Math.floor(i / cols)) * ch, cw, ch, i ? "" : lab);
+      r += Math.ceil(nf / cols); }
+    jobs.push(["fix-creature.jpg", cols * cw, rows * ch, g]);
   }
   if (all || want.includes("faces")) {   // phone size: k 150 (glint 16 px, lip ring 30 px)
     const Wc = 400, Hc = 400, cells = [["shadow", {}], ["whistle", {}], ["whistle note (ring 0.17)", { face: "whistle", note: 1 }], ["stare", {}], ["count", {}], ["gapFace", {}], ["blink f 2", { face: "shadow", blink: 1 }], ["whistle yaw 90", { face: "whistle", yaw: 90 }], ["stare yaw 35", { face: "stare", yaw: 35 }]];

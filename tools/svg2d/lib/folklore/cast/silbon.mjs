@@ -38,12 +38,14 @@
 // draw(s, at, o) options: st (overrides of s.st), over, silent (true = no limb logs), elev (deg, camera height: 4 = default eye level;
 //   -25 = from low behind, shot 4: the brim's underside shows and the head sits in front of it), id (prefix when two of him share a frame).
 // st keys (every move fills them; override with o.st or { ...s, st: { ...s.st, face: "stare" } }):
-//   face      "shadow" (rest: flat shadow, two glints, closed mouth line) | "whistle" (lip ring 0.20 x 0.23, hole 0.10 x 0.13, 4 pucker ticks,
+//   face      "shadow" (rest: flat shadow, two glints, closed mouth line) | "whistle" (the lips PUSHED OUT: a ring 0.20 x 0.23 with a pale lip edge, hole 0.10 x 0.13, 4 pucker ticks; in profile it stands 0.1 hh off the face line;
 //             deeper cheeks) | "stare" (brim lifts 10 deg, glints 0.12 with the top 30 % cut flat = a glare, chin leaves the shadow, mouth shut) |
 //             "count" (half glints looking down, lips pursed) | "gapFace" (head one dark shape: only brim edge, glints, lips) | "gapGlare" /
 //             "gapWhistle" (gapFace with glints 0.13 cut 20 %, / with the lip ring: gapBend) | [a, b, u] blend. A glint = one disc 0.11 + a faint
 //             halo disc (no ring), centres 0.30 apart.
-//   note      0..1: the whistle ring pulses to 0.17 once per note (S.notePulse(t, [t0, ...]))      blink  0..1 glints to lines (S.blinkAt(t, t0): 4 f)
+//   note      0..1: one pulse per note (S.notePulse(t, [t0, ...]))      whistle  0..1 = the whistle's STRENGTH (fix pass, Sol 14): the ring is 0.85 x its size and
+//             flat on the face at 0, 1.15 x, pushed out 0.11 hh and its hole tighter at 1. Default 0.5 + 0.5 * note: the purse grows on each note. S.eaveBend takes
+//             o.whistle; any move: { ...s, st: { ...s.st, whistle: w } }. S02 close (k 214, profile): the pucker is 35-45 px long, 50 px high.      blink  0..1 glints to lines (S.blinkAt(t, t0): 4 f)
 //   brimTilt  deg added to the hat's 8 deg forward tilt (+17 = the front edge 0.5 hh lower; face "stare" takes 10 off by itself). Tipped toward the
 //             lens the hat rides up so the brim never covers the glints; faceHid: true = it may (a faceless shape)
 //   legRim    { col "#cfe0f5", side 1 } (default: on) | false: the thin moon line on the lit side of both legs (night shots)
@@ -62,9 +64,12 @@
 //        arm draws 0.5 long, it points at the lens). Near fingertips `creep` on the rope and slide 0.25 hh down it in f 0-12; the hand hangs
 //        along the rope (wrist bent). PUT ropeAt 6.3-7.0 hh IN FRONT OF HIS SHOULDER, 3.6-4.6 hh high: then the arm is long and shallow
 //        under the brim, elbow not under 3.5 hh. Nearer than 6 hh the elbow drops into a V (an elbow kept up would cross his face).
+//        o.tip: [x, y] (fix pass, Sol 13) = the near hand HOOKED over the rope at that screen point: the rope lies in the crook of the three fingers' last
+//        joint, the tips curl down over it (hand name "hook", holds "rope"), the hand points along the forearm (o.tipDir deg overrides). No slide of its own:
+//        MOVE o.tip along the rope (0.3-0.5 hh over 0.8-1.5 s reads). Draw the rope between D.back and D.front. Same reach as ropeAt (6.3-7.0 hh from the shoulder).
 //        Far fist holds the sack on his back. Place him so the head is 1.2 hh behind hers: S.headAt(s, at) -> [x, y] px
 //        of his head centre without drawing; S.atForHead(s, k, [x, y], yaw) -> the `at` that puts the head there.
-//   S.rise(t, { ropeAt, yaw, turn 0, nod 22 })   36 f from eaveBend to upright: knees 8 f, hips 28 f, waist next, head last, nodded 22 (hat 30 deg
+//   S.rise(t, { ropeAt, yaw, turn 0, nod 22 })   36 f from eaveBend to upright on ONE path (knees lead, hips all the way, waist from f 5) paced so the neck base moves evenly (<= 60 px in 1/12 s at k 99), head last, nodded 22 (hat 30 deg
 //        down in f 26-36). turn: 70 = in f 26-36 head + hat turn 70 deg over the near shoulder toward the lens and the face goes to "stare"
 //        (shot 4, yaw 150, elev -25: one glint and the chin line show); hold it with S.stand(t, { yaw: 150, face: "stare", headYaw: -70, nod: 9 }).
 //        S.blend(a, b, u) crossfades any two results (pose, hands, face).
@@ -77,12 +82,21 @@
 //        shake 0.05 hh. Draw svg BEHIND the door leaf's edge (it is clipped at the crack line by itself). S.recoil(t, o) = the same from the slap on.
 //   S.farWalk(t, { dir, sil "#1a1730" })   far silhouette: 40 f a step, stride 2.4 hh (s.x), head bob 0.1, sack swings 6 deg 5 f late.
 //        300 px tall = k 24 (brim 65 px).
+//   BLEND-FROM (fix pass 11 Dec, every move): o.fromPose = the pose he comes from: a move result (the s you drew last), or { move: "<name>" | fn, u: its t, o: its
+//        options (i: layBone's number) }. o.from means the same when it is not an [x, y] point (untie, layBone and sweep keep o.from = a point: use o.fromPose
+//        there). The move eases in from that pose over o.blend frames (default 8). Gap moves stretch the blend by themselves when the wrist has further to go
+//        than 17 px a frame allows (o.blendExact: true = never), so a move switch inside a shot or a continued pose never pops:
+//        S.hover(t - t0, { at, over, fromPose: S.layBones(t0, bones, o) });   S.swipe(t - t0, { target, fromPose: S.stand(t0 - T5, o5) }).
+//   SPEED (fix pass): the checks allow a wrist / elbow 60 px and a fingertip 70 px in 1/12 s. Gap moves plan their travel in px at the k they get
+//        (17 px a frame on a glide) and finger poses change over 6+ frames. A trip that cannot fit its time is squeezed (fast): give it time (lead) or a smaller k.
+//        The gap arm is ONE smooth two-bone solve (gapArmSolve): the elbow bows away from his face under and beside the gap and hangs under the arm's line on a far
+//        reach; neither bone crosses his face; the elbow moves about as fast as the wrist. It is nearly straight (0.97-1.0 of its length) while the bow changes side.
 //   Gap moves (at = gap anchor; o.dir = the side of the anchor his arm comes over: 1 = screen right of his face):
 //   S.gapRest(t, { hand: [x, y] | null, fingers "hang", face "gapFace", blinkAt: [s, ...] })   face in the gap, arm hanging to `hand` (tip) or hidden.
 //   S.gapArm(t, { at, floor: [x, y] where the sack lands, target: [x, y] fingertips at the end })   f 0-9 the sack falls from the gap (s.sack
 //        + s.dust: svg, squash 10 % f 9-13), f 14 / 20 / 26 three fingertips land on the wall top 1.5 hh beside the anchor, f 32-60 the
 //        arm unfolds down to target. dur 2 s. (Every gap move below takes at too.)
-//   S.untie(t, { from: [x, y], bowAt: [x, y], pull: [dx, dy] hh (default [-0.3 * dir, -0.52]) })   13 f to the bow end, pinch, pulls 0.6 hh
+//   S.untie(t, { from: [x, y], bowAt: [x, y], pull: [dx, dy] hh (default [-0.3 * dir, -0.52]) })   13 f to the bow end while the fingers close (f 1-13), pulls 0.6 hh
 //        in 8 f (f 15-23); s.pulled = [dx, dy] px of the bow end (pass it to S.sack({ bow })).
 //   S.layBone(t, i, { from: [x, y] pinch point behind the sack's front lip, to: [x, y] the centre of the bone LYING in the row, kind "long",
 //        lay: { rot 90, fore 0.6 }, bone: painter })   20 f: pinch f 3-6, lift 0.8 hh f 5-9, swing f 8-13, the LOWER END touches at f 14, the upper
@@ -93,6 +107,15 @@
 //        bone painter (legend-silbon-props.mjs) for the held bone; default S.bone. holdOver, setGently, laidBone and S.sack take it too.
 //        Chain bones with prev: S.layBone(t, i, { ..., prev: S.layBone(1, i - 1, { ...its options }).release }) (the hand flies back in f 0-5).
 //        From s.bone.done on the builder's own row draws that bone. i = the bone's number (the nod side).
+//        (fix pass) THE HAND NOW: [back from o.prev to the lip] -> [pinch] -> [carry on a low arc] -> f 14 the lower end touches and he LETS GO (the pinch
+//        opens where it is, f 14-20) -> the bone falls flat alone, clack f 20. The trip is planned back from f 14 under the px cap; o.lead (s) lets it begin
+//        before t = 0 (call the move from t = -lead on). s.release = the fingertip of a `hang` hand on the wrist he ends on; s.need.lead = the lead (s) this
+//        bone wants at this k. Phases above (pinch f 3-6, lift, swing) are the old timing: only touch f 14 and clack f 20 are fixed.
+//   S.layBones(t, [{ i, clack: s, from, to, kind, lay }, ...], { at, dir, bone, st, rest: [x, y] | null, lead0, maxLead 1.2 })   USE THIS FOR A COUNT: every
+//        bone flat ON its clack; from the touch of one bone the hand is already on its way back for the next, in the time there is; before the first
+//        bone it hangs at rest (and comes from there in lead0 s, default 0.6), after the last it stays open over the row. -> the layBone result +
+//        bone / dust (of the bone in the air or falling; dust runs its 12 f), laying (i | null), laid (count flat). Cadence: 24 f a bone holds the cap to
+//        k 105 with the row 1.9 hh from the lip; 20 f to k 125.
 //   S.sweep(t, { from: [x, y], to: [x, y], flameAt: [x, y] })   the hand travels from -> to at 2 hh/s; s.flame = { lean (deg, 40 for 4 f as
 //        the forearm passes), out (true after), wisp (svg), dist (hh, forearm to flame at the pass: keep 0.3) }.
 //   S.hover(t, { over: [x, y] | (t) => [x, y] the top of her back / head, gapUp 0.45 })   open hand, fingers `hover`, tips gapUp hh over the point.
@@ -105,7 +128,7 @@
 //        (f 3-13, D.front). f 10-24: head, hat and shoulders come over the wall top (D.front, clipped by itself to the gap opening + all
 //        below the wall top line): head centre -> 0.8 hh UNDER the wall top (5.4 hh), the hat tips up and back so the whole shadow face hangs
 //        below the brim's front edge: two glaring glints 0.13, hair strands. Only shoulders and upper trunk show (behind the hat, up into the
-//        gap); no hem. f 16-40 the near arm leaves from the shoulder beside the face, fingers open from a fist to spread 35 one by one 5 f
+//        gap); no hem. f 18-44 the near arm leaves from the shoulder beside the face (the forearm runs straight to the shoulder point, the elbow is behind his head), fingers open from a fist to spread 35 one by one 5 f
 //        apart, tips stop 0.35 hh from her shoulder; f 40-45 the lip ring forms. s.thatch = hh the thatch lifts (0.3). Phone: k 125+ for 16 px glints.
 // PAINTERS: S.bone(kind, x, y, rot deg, k) -> svg (centre at x, y; rot 0 = lying along +x, 90 = upright on screen); S.boneKinds = lengths
 //   in hh { long 1.3, mid 0.9, short 0.5, rib 0.8, knuckle 0.25 }; no skull. S.sack({ x, y (floor point under it), k, squash 0, open 0..1,
@@ -139,6 +162,9 @@ const P = SILBON, C = COL, FPS = 30, SLEEVE = 0.3, HATTILT = 8, HATUP = 0.62, TL
 const n = (v) => Math.round(v * 10) / 10;
 const lerp = (a, b, u) => a + (b - a) * u, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+// glide: an ease with a long even middle (top speed 1.25 x the mean; ease() peaks at 1.5 x): for travel that must stay under the px caps
+const glide = (u, a = 0.2) => { u = clamp(u); const q = 2 * a * (1 - a); return u < a ? u * u / q : u > 1 - a ? 1 - (1 - u) * (1 - u) / q : (u - a / 2) / (1 - a); };
+const PXF = 17;   // px a frame a wrist may travel on a glide: 1.25 * 17 * 2.5 f = 53 px in 1/12 s (armcheck ARM_POP limit 60, handcheck HAND_POP 70)
 const hash = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7 + 74.7) * 43758.5453; return x - Math.floor(x); };
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 const dirA = (a) => [0, Math.cos(a * D2R), Math.sin(a * D2R)];
@@ -193,7 +219,7 @@ function handGeom(fp, ts = 1, cs = ts) {
   }
   const palm = [[-0.04, -0.075], [0.22, -pw * 0.4], [0.5, -pw / 2], [0.6, -pw * 0.32], [0.63, 0], [0.6, pw * 0.32], [0.5, pw / 2], [0.22, pw * 0.4], [-0.04, 0.075]];
   const curled = (fp.b[0][0] + fp.b[1][0] + fp.b[2][0]) / 3 * ed > 40;
-  return { palm, fingers, thumb: { pts: fp.pin > 0.05 ? [lerp2(tb, [0.12, ts * pw * 0.2], fp.pin), tb, tm, tt] : [tb, tm, tt], tip: tt }, tip: fingers[1].tip, pinch: fp.pin > 0.5 ? lerp2(fingers[0].tip, tt, 0.5) : fingers[0].tip, curled, grip: [0.45, 0] };
+  return { palm, fingers, thumb: { pts: fp.pin > 0.05 ? [lerp2(tb, [0.12, ts * pw * 0.2], fp.pin), tb, tm, tt] : [tb, tm, tt], tip: tt }, tip: fingers[1].tip, pinch: lerp2(fingers[0].tip, tt, 0.5 * ease(clamp(fp.pin * 2 - 0.5))), curled, grip: [0.45, 0] };
 }
 // the hand on screen: wrist W px, a = deg the hand points, k. -> { svg, tips, thumb, pinch, tip, grip }
 function handSvg(W, a, k, fp, ts, cs) {
@@ -363,7 +389,7 @@ function headParts(Cc, up, k, Yh, F, st, lag) {
     sv += `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
   }
   // glints + lips
-  const GY = -0.1, MY = -0.39, glints = [], mouth = pt(s * 0.23, MY); let ft = "";
+  const GY = -0.1, MY = -0.39, glints = [], mouth = pt(s * 0.23, MY); let ft = "", mouthAt = mouth;
   if (face) {
     const r = F.gl / 2 * k, bl = clamp(st.blink ?? 0);
     for (const sd of [-1, 1]) {
@@ -375,10 +401,13 @@ function headParts(Cc, up, k, Yh, F, st, lag) {
       else ft += ell(g, rr, ry, C.glint, ang);
     }
     const mw = 0.45 + 0.55 * Math.abs(c), ang = Math.atan2(rt[1], rt[0]) / D2R;
-    if (F.ring > 0.05) {
-      const sc = (0.45 + 0.55 * F.ring) * (1 - 0.15 * clamp(st.note ?? 0)), rx = 0.1 * k * sc * mw, ry = 0.115 * k * sc;
-      ft += ell(mouth, rx + lw, ry + lw, C.hole, ang) + ell(mouth, rx, ry, C.lips, ang) + ell(mouth, 0.05 * k * sc * mw, 0.065 * k * sc, C.hole, ang);   // hole 0.10 x 0.13, lip band 0.05
-      for (let i = 0; i < 4; i++) { const a = (45 + 90 * i) * D2R, o1 = pt(s * 0.23 + Math.cos(a) * 0.125 * sc * mw, MY + Math.sin(a) * 0.14 * sc), o2 = pt(s * 0.23 + Math.cos(a) * 0.175 * sc * mw, MY + Math.sin(a) * 0.19 * sc); ft += stroke(pathD([o1, o2], false), C.lips, lw * 1.3, ` opacity="${n(F.ring)}"`); }
+    if (F.ring > 0.05) {   // (fix pass, Sol 14) the lips PUSHED OUT: a ring with a pale edge that stands off the face, bigger and tighter with the whistle's strength
+      const wst = clamp(st.whistle ?? 0.5 + 0.5 * clamp(st.note ?? 0)), sc = (0.45 + 0.55 * F.ring) * (0.85 + 0.3 * wst), rx = 0.1 * k * sc * mw, ry = 0.115 * k * sc, push = 0.11 * wst * F.ring, hs = 1.15 - 0.4 * wst;
+      const m0 = pt(s * 0.23, MY), mc = pt(s * (0.23 + push), MY + 0.01 * wst), sn2 = push * Math.abs(s) * k, PALE = "#cdc5de", LIPD = mix(C.lips, C.shadow, 0.4);
+      if (sn2 > 1) { const c0 = lerp2(m0, mc, 0.5); ft += ell(c0, sn2 / 2 + rx * 0.9 + lw, ry * 0.9 + lw, C.hole, ang) + ell(c0, sn2 / 2 + rx * 0.9, ry * 0.9, LIPD, ang); }   // seen from the side: the pucker stands out of the face line
+      ft += ell(mc, rx + lw, ry + lw, C.hole, ang) + ell(mc, rx, ry, PALE, ang) + ell(mc, rx * 0.76, ry * 0.8, C.lips, ang) + ell(mc, Math.max(1.2, 0.05 * k * sc * mw * hs), 0.065 * k * sc * hs, C.hole, ang);   // pale lip edge, lip band, hole 0.10 x 0.13 (tighter on the note)
+      for (let i = 0; i < 4; i++) { const a = (45 + 90 * i) * D2R, o1 = pt(s * (0.23 + push) + Math.cos(a) * 0.125 * sc * mw, MY + Math.sin(a) * 0.14 * sc), o2 = pt(s * (0.23 + push) + Math.cos(a) * 0.175 * sc * mw, MY + Math.sin(a) * 0.19 * sc); ft += stroke(pathD([o1, o2], false), C.lips, lw * 1.3, ` opacity="${n(F.ring)}"`); }
+      mouthAt = mc;
     } else if (F.purse > 0.3) {
       ft += ell(mouth, 0.065 * k * mw + lw * 0.6, 0.05 * k + lw * 0.6, C.hole, ang) + ell(mouth, 0.065 * k * mw, 0.05 * k, C.lips, ang) + stroke(pathD([pt(s * 0.23 - 0.03 * mw, MY), pt(s * 0.23 + 0.03 * mw, MY)], false), C.hole, lw);
       for (const sd of [-1, 1]) ft += stroke(pathD([pt(s * 0.23 + sd * 0.085 * mw, MY + 0.015), pt(s * 0.23 + sd * 0.12 * mw, MY + 0.03)], false), C.lips, lw);
@@ -388,7 +417,7 @@ function headParts(Cc, up, k, Yh, F, st, lag) {
   let hair = "";
   const xs = c < -0.3 ? [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, -0.26, 0.26] : [-0.31, -0.27, -0.22, 0.22, 0.27, 0.31];
   if (!gap || st.hair) xs.forEach((x0, i) => { const x = x0 * (0.45 + 0.55 * Math.abs(c)) - s * (0.1 + 0.1 * (i % 3)) * (x0 * s > 0 ? 0.4 : 1), a = pt(x, 0.44), e = pt(x * 1.06, -0.36 - 0.24 * hash(i, 3)), b = [e[0] + lag[0] * k * 0.5, e[1] + lag[1] * k * 0.3], m = lerp2(a, b, 0.55); hair += stroke(`M${n(a[0])},${n(a[1])} Q${n(m[0] - lag[0] * k * 0.2 + (i % 2 ? 1 : -1) * 0.02 * k)},${n(m[1])} ${n(b[0])},${n(b[1])}`, C.shadow, (0.05 - 0.012 * (i % 2)) * k); });
-  return { svg: sv, feat: ft, hair, glints, mouth, pts, chin: pt(lo, -0.575) };
+  return { svg: sv, feat: ft, hair, glints, mouth: mouthAt, pts, chin: pt(lo, -0.575) };
 }
 
 // the hat: Hc = brim centre px, elev = deg we look down on the brim (< 0: from below), rot = deg its axis leans on screen
@@ -460,26 +489,29 @@ function arm2(S, W, k, pref, max = 0.95, fore = 1) {
 }
 // a hand spec -> { W (wrist px), dir (deg), fp, el, wr, short }
 function solveArm(ctx, S, spec0) {
-  const { k, sn, cs, J, pr } = ctx, sd = S === "L" ? 1 : -1, Sh = ctx.sh[S], ox = Math.sign(sd * cs) || 1, prof = Math.abs(sn) > 0.3;
+  const { k, sn, cs, J, pr } = ctx, sd = S === "L" ? 1 : -1, ox = Math.sign(sd * cs) || 1, prof = Math.abs(sn) > 0.3;
   const spec = spec0 ?? (ctx.st.sack !== false && S === ctx.farS ? { grip: true } : { hang: true });
+  const Sh = spec.protract ? (() => { const g = pr(add(J["shoulder" + S], [0, 0, spec.protract])); return [g[0], g[1]]; })() : ctx.sh[S];   // protract: hh the shoulder comes forward with a reach
   if (spec.mix) {
     const A = solveArm(ctx, S, spec.mix[0]), B = solveArm(ctx, S, spec.mix[1]), u = spec.mix[2], dir = A.dir + turn(A.dir, B.dir) * u, fp = mixPose(A.fp, B.fp, u);
     let W = lerp2(A.wr, B.wr, u), mx = lerp(A.max, B.max, u), pf = spec.elbow ?? A.pref;
-    const fo = lerp(A.fore ?? 1, B.fore ?? 1, u), r = { ...arm2(Sh, W, k, pf, mx, fo), fore: fo }; return finish(ctx, S, { ...r, dir, fp, pref: A.pref, max: 0.95, spec: { ...spec.mix[u < 0.5 ? 0 : 1], ...spec } });
+    const ShM = lerp2(A.sh, B.sh, u), fo = lerp(A.fore ?? 1, B.fore ?? 1, u), r = { ...arm2(ShM, W, k, pf, mx, fo), fore: fo }; return finish(ctx, S, { ...r, dir, fp, pref: A.pref, max: 0.95, sh: ShM, spec: { ...spec.mix[u < 0.5 ? 0 : 1], ...spec } });
   }
   const pref = spec.elbow ?? (spec.grip ? { to: (() => { const e = pr(add(add(J.chest, mul(dirA(J.a2), -3.05)), [sd * (P.sw + 0.25), 0, 0])); return [e[0], e[1]]; })() } : prof ? { x: -Math.sign(sn) } : { x: ox }), off = spec.off ? [spec.off[0] * k, spec.off[1] * k] : [0, 0];
-  let fp = fingerPose(spec.fingers ?? (spec.grip ? "grip" : spec.pinch ? "pinch" : "hang"), ctx.t), max = spec.max ?? 0.95, W, dir = spec.dir ?? null, fore = spec.fore ?? 1, pf = pref;
+  let fp = fingerPose(spec.fingers ?? (spec.grip ? "grip" : spec.pinch ? "pinch" : "hang"), ctx.t), max = spec.max ?? 0.95, W, dir = spec.dir ?? null, fore = spec.fore ?? 1, pf = pref, tsFix = null, soft = null;
   if (spec.grip) {   // the fist on the sack's neck: at the collar when he stands, on his back when he bends; the elbow lies down along the trunk
-    const a2 = J.a2, w = ease((a2 - 40) / 40), fN = [0, -Math.sin(a2 * D2R), Math.cos(a2 * D2R)], g = pr(add(add(add(J.chest, mul(dirA(a2), -0.9)), [sd * (P.sw - 0.44), 0, 0]), mul(fN, -0.3)));
+    const a2 = J.a2, w = ease((a2 - 15) / 85), fN = [0, -Math.sin(a2 * D2R), Math.cos(a2 * D2R)], g = pr(add(add(add(J.chest, mul(dirA(a2), -0.9)), [sd * (P.sw - 0.44), 0, 0]), mul(fN, -0.3)));
     const ix = Math.abs(cs) > 0.25 || !sn ? -0.4 * ox : 0.4 * Math.sign(sn);   // on the chest under the far shoulder (hand at 9.8 hh), the cord runs up through it and over the shoulder
-    W = lerp2([Sh[0] + ix * k, Sh[1] + 0.22 * k], [g[0], g[1]], w); dir = dir ?? angD(W, ctx.sackNeck);
-    if (Math.abs(sn) < 0.8) { fore = lerp(1, 0.4, w); pf = { to: [Sh[0] + (Math.sign(Sh[0] - ctx.midX) || 1) * 2 * k, Sh[1] + 2.5 * k] }; }   // front, 3/4 and back views: the elbow hangs down and out; bent, the folded arm points away from the lens (drawn shorter)
+    W = lerp2([Sh[0] + ix * k, Sh[1] + 0.22 * k], [g[0], g[1]], w);
+    dir = dir ?? angD(W, ctx.sackNeck);
+    if (Math.abs(sn) < 0.8) { fore = lerp(1, 0.4, clamp((a2 - 10) / 113)); pf = { to: [Sh[0] + ox * 2 * k, Sh[1] + 2.5 * k] }; const th = lerp(65, -24, clamp((a2 - 10) / 113)) * D2R; soft = [ox * Math.cos(th), Math.sin(th)]; }   // front, 3/4 and back views: the elbow hangs down and out; bent, the folded arm points away from the lens (drawn shorter). (fix pass) soft: where the elbow points while the fist passes in front of the shoulder (there the two-bone solve has no direction: the elbow spun)
   }
   else if (spec.aim) { const u = u2([spec.aim[0] - Sh[0], spec.aim[1] - Sh[1]]), R = (spec.len ?? 0.9) * 2 * P.ua * k; W = [Sh[0] + u[0] * R, Sh[1] + u[1] * R]; dir = dir ?? angD(Sh, spec.aim); }   // the arm thrown out toward a point, to len of its length
   else if (spec.wrist) W = spec.wrist;
   else if (spec.hh) { const g = pr(spec.hh); W = [g[0], g[1]]; }
   else if (spec.tip || spec.pinch) {
-    const T = spec.tip ?? spec.pinch, ts = thumbSide(ctx, S, spec, dir ?? 90), G = handGeom(spec.anchor ? fingerPose(spec.anchor) : fp, ts, ts * (spec.curl ?? 1)), loc = spec.tip ? G.tip : G.pinch;
+    const T = spec.tip ?? spec.pinch, off0 = spec.off ? [spec.off[0] * k, spec.off[1] * k] : [0, 0], ts = thumbSide(ctx, S, spec, dir ?? angD(Sh, [T[0] + off0[0], T[1] + off0[1]])); if (spec.hook) tsFix = ts;
+    const G = handGeom(spec.anchor ? fingerPose(spec.anchor) : fp, ts, curlOf(spec, ts, dir ?? angD(Sh, T))), loc = spec.hook ? lerp2(G.fingers[1].pts[1], G.fingers[1].pts[2], 0.5) : spec.tip ? G.tip : G.pinch;   // hook: the rope lies in the crook of the fingers' last joint
     const Tt = [T[0] + off[0], T[1] + off[1]], back = (a) => { const v = rot2(loc, a * D2R); return [Tt[0] - v[0] * k, Tt[1] - v[1] * k]; };
     if (dir != null && spec.pinch) dir -= Math.atan2(loc[1], loc[0]) / D2R;   // a pinch's dir = the line wrist -> pinch point
     if (dir != null) W = back(dir);
@@ -487,16 +519,20 @@ function solveArm(ctx, S, spec0) {
     off[0] = off[1] = 0;
   } else { const th = ((prof ? 3 * Math.sign(sn) : 3 * ox) + (spec.swing ?? 0)) * D2R, R = 0.985 * (P.ua + P.fa) * k; W = [Sh[0] + Math.sin(th) * R, Sh[1] + Math.cos(th) * R]; max = 0.99; dir = dir ?? 90 - (spec.swing ?? 0) * 1.2 - (prof ? 4 * Math.sign(sn) : 2 * ox); }
   W = [W[0] + off[0], W[1] + off[1]];
-  return finish(ctx, S, { ...arm2(Sh, W, k, pf, max, fore), dir, fp, pref: pf, max, spec, fore });
+  const R2 = arm2(Sh, W, k, pf, max, fore);
+  if (soft) { const m = ease(Math.hypot(W[0] - Sh[0], W[1] - Sh[1]) / (0.45 * k)), Lf = Math.hypot(R2.el[0] - Sh[0], R2.el[1] - Sh[1]), d0 = u2([R2.el[0] - Sh[0], R2.el[1] - Sh[1]]), v = u2([lerp(soft[0], d0[0], m), lerp(soft[1], d0[1], m)]); R2.el = [Sh[0] + v[0] * Lf, Sh[1] + v[1] * Lf]; }
+  return finish(ctx, S, { ...R2, dir, fp, pref: pf, max, spec, fore, sh: Sh, tsFix });
 }
+// the side the fingers curl to: spec.curl (-1 | 1, against the thumb side) or spec.curlDown (toward the ground on screen)
+const curlOf = (spec, ts, a) => spec.curlDown ? (Math.cos(a * D2R) >= 0 ? 1 : -1) : ts * (spec.curl ?? 1);
 function thumbSide(ctx, S, spec, a) {
   const sd = S === "L" ? 1 : -1, ox = Math.sign(sd * ctx.cs) || 1, tv = Math.abs(ctx.sn) > 0.3 ? [Math.sign(ctx.sn), 0] : [-ox, 0], va = [-Math.sin(a * D2R), Math.cos(a * D2R)];
   return (Math.sign(va[0] * tv[0] + va[1] * tv[1]) || 1) * (spec.thumb ?? 1);
 }
 function finish(ctx, S, r) {
   const fa = angD(r.el, r.wr); let dir = r.dir ?? fa; const d = turn(fa, dir); if (Math.abs(d) > 70) dir = fa + 70 * Math.sign(d);
-  const ts = thumbSide(ctx, S, r.spec, dir);
-  return { ...r, dir, ts, cs2: ts * (r.spec.curl ?? 1), sh: ctx.sh[S] };
+  const ts = r.tsFix ?? thumbSide(ctx, S, r.spec, dir);
+  return { ...r, dir, ts, cs2: curlOf(r.spec, ts, dir), sh: r.sh ?? ctx.sh[S] };
 }
 // one arm: skin tube, torn sleeve to mid forearm, hand. -> { svg, hand }
 function armSvg(ctx, S, A, o = {}) {
@@ -621,7 +657,8 @@ const mixNum = (A, B, u) => { const o = {}; for (const key of NUM) if (A[key] !=
 // straw lag: the head's screen position 3 f ago against now (hh), capped 0.35
 function withLag(fn) {
   return (t, o = {}) => {
-    const s = fn(t, o), s0 = fn(t - 0.1, o), Y = (s.yaw ?? 35) * D2R, a = skeleton(s.pose).head, b = skeleton(s0.pose).head;
+    const A = poseOf(o), w = A?.pose ? glide(t * FPS / Math.max(1, o.blend ?? 8)) : 1, mixIn = (x) => (w < 1 ? blend(A, x, w) : x);   // o.fromPose: ease in from that pose over o.blend frames
+    const s = mixIn(fn(t, o)), s0 = mixIn(fn(t - 0.1, o)), Y = (s.yaw ?? 35) * D2R, a = skeleton(s.pose).head, b = skeleton(s0.pose).head;
     let lx = (b[0] - a[0]) * Math.cos(Y) + (b[2] - a[2]) * Math.sin(Y) + ((s0.x ?? 0) - (s.x ?? 0)), ly = -(b[1] - a[1]); const m = Math.hypot(lx, ly);
     if (m > 0.35) { lx *= 0.35 / m; ly *= 0.35 / m; }
     const idle = [0.03 * Math.sin(t * 1.3), 0.012 * Math.sin(t * 2.1)];
@@ -636,26 +673,40 @@ export const stand = withLag((t, o = {}) => {
 });
 const ropeSpec = (t, o, dir) => {
   const f = t * FPS, a = (o.ropeDir ?? 75) * D2R, sl = 0.25 * ease(f / 12);
+  if (o.tip) {   // (fix pass, Sol 13) the fingers HOOKED over the rope at this screen point: the rope lies in the crook of the three fingers' last joint, the tips curl down behind it; the slice slides the point
+    const w = (i) => 5 * Math.sin(2 * Math.PI * (f - 6 * i) / 36);   // the fingers work on the rope one after the other (36 f loop, 5 deg)
+    return { tip: o.tip, hook: true, curlDown: true, ...(o.tipDir != null ? { dir: o.tipDir } : {}), fingers: { name: "hook", s: 6, b: [0, 1, 2].map((i) => [30 + w(i), 62 + w(i)]), fan: [0, 0, 0], th: [30, 28 + w(3)], pin: 0, edge: 0.85 }, elbow: { y: 1 }, protract: 0.35, reach: "rope", holds: "rope", name: "hook" };
+  }
   const flat = { ...fingerPose("creep", 0), b: [[14, 16], [14, 16], [14, 16]] };   // the wrist rides this still pose: the fingers tap, the hand does not bob
   // a long shallow arm under the brim (the elbow under the line, never over the face); the wrist bends so the fingers hang along the rope
   const hd = dir > 0 ? (o.ropeDir ?? 75) : 180 - (o.ropeDir ?? 75);
-  return o.ropeAt ? { tip: o.ropeAt, anchor: flat, dir: hd, off: [Math.cos(a) * sl * dir, Math.sin(a) * sl], fingers: fingerPose("creep", t), elbow: { y: 1 }, reach: "rope", name: "creep" } : { hh: [0, 4.4 - sl, 9.0], dir: hd, fingers: fingerPose("creep", t), elbow: { y: 1 }, name: "creep" };
+  return o.ropeAt ? { tip: o.ropeAt, anchor: flat, dir: hd, off: [Math.cos(a) * sl * dir, Math.sin(a) * sl], fingers: fingerPose("creep", t), elbow: { y: 1 }, protract: 0.35, reach: "rope", name: "creep" } : { hh: [0, 4.4 - sl, 9.0], dir: hd, fingers: fingerPose("creep", t), elbow: { y: 1 }, protract: 0.35, name: "creep" };
 };
 export const eaveBend = withLag((t, o = {}) => {
   const dir = o.dir ?? 1, yw = o.yaw ?? 90 * dir, fore = Math.max(0.45, Math.abs(Math.sin(yw * D2R)));   // 3/4 views: the reaching arm points at the lens and draws shorter
-  return { pose: { ...BEND, breath: Math.sin(2 * Math.PI * t / 5), hands: { near: { ...ropeSpec(t, o, dir), fore }, far: { grip: true } } }, yaw: yw, st: { face: o.face ?? "whistle", note: o.note, brimTilt: 17 * (o.lower ?? 0), sack: true }, dur: Infinity };
+  return { pose: { ...BEND, breath: Math.sin(2 * Math.PI * t / 5), hands: { near: { ...ropeSpec(t, o, dir), fore }, far: { grip: true } } }, yaw: yw, st: { face: o.face ?? "whistle", note: o.note, whistle: o.whistle, brimTilt: 17 * (o.lower ?? 0), sack: true }, dur: Infinity };
 });
+// (fix pass, F3) the rise is ONE path u 0..1 (knees lead: done at u 0.6; hips all the way; waist from u 0.15) walked so that the NECK BASE travels
+// at an even pace over the 36 f (it popped 84 px in 1/12 s when knees, hips and waist each had their own ease)
+const risePose = (u) => { const uk = ease(u / 0.6), uw = ease((u - 0.15) / 0.85); return { knee: lerp(BEND.knee, UP.knee, uk), back: lerp(BEND.back, 0, u), hip: lerp(BEND.hip, UP.hip, u), waist: lerp(BEND.waist, UP.waist, uw) }; };
+const RISE_LEN = new Map();
+const riseU = (g, yaw) => {
+  let T = RISE_LEN.get(yaw);
+  if (!T) { const sc = (p) => [p[0] * Math.cos(yaw * D2R) + p[2] * Math.sin(yaw * D2R), p[1]]; T = [0]; let p0 = sc(skeleton(risePose(0)).neck); for (let j = 1; j <= 48; j++) { const p = sc(skeleton(risePose(j / 48)).neck); T.push(T[j - 1] + Math.hypot(p[0] - p0[0], p[1] - p0[1])); p0 = p; } RISE_LEN.set(yaw, T); }   // the path as the view sees it
+  const d = clamp(g) * T[48]; let j = 1; while (j < 48 && T[j] < d) j++;
+  return (j - 1 + clamp((d - T[j - 1]) / Math.max(1e-9, T[j] - T[j - 1]))) / 48;
+};
 export const rise = withLag((t, o = {}) => {
-  const dir = o.dir ?? 1, f = clamp(t * FPS, 0, 36), uk = ease(f / 8), uh = ease(f / 28), uw = ease((f - 12) / 20), un = ease((f - 24) / 12);
+  const dir = o.dir ?? 1, f = clamp(t * FPS, 0, 36), un = ease((f - 24) / 12);
   const yaw = o.yaw ?? 90 * dir, tu = o.turn ? ease((f - 26) / 10) : 0;   // o.turn: deg the head + hat turn toward the lens over the near shoulder in f 26-36 (shot 4: 70)
-  const pose = { knee: lerp(BEND.knee, UP.knee, uk), back: lerp(BEND.back, 0, uh), hip: lerp(BEND.hip, UP.hip, uh), waist: lerp(BEND.waist, UP.waist, uw), neck: lerp(BEND.neck, UP.neck, un), nod: lerp(BEND.nod, o.nod ?? 22, un) * (1 - 0.6 * tu), headYaw: -(Math.sign(yaw) || 1) * (o.turn ?? 0) * tu };
-  return { pose: { ...pose, hands: { near: { mix: [{ ...ropeSpec(0.4, o, dir), fore: Math.max(0.45, Math.abs(Math.sin(yaw * D2R))) }, { hang: true }, ease((f - 2) / 22)], name: "hang" }, far: { grip: true } } }, yaw, st: { face: o.face ?? (o.turn ? ["shadow", "stare", tu] : "shadow"), sack: true, rattle: rattleOf(t, o.rattleAt) }, dur: 36 / FPS };
+  const pose = { ...risePose(riseU(glide(f / 36, 0.12), yaw)), neck: lerp(BEND.neck, UP.neck, un), nod: lerp(BEND.nod, o.nod ?? 22, un) * (1 - 0.6 * tu), headYaw: -(Math.sign(yaw) || 1) * (o.turn ?? 0) * tu };
+  return { pose: { ...pose, hands: { near: { mix: [{ ...ropeSpec(0.4, o, dir), fore: Math.max(0.45, Math.abs(Math.sin(yaw * D2R))) }, { hang: true }, glide((f - 1) / 35, 0.3)], name: "hang" }, far: { grip: true } } }, yaw, st: { face: o.face ?? (o.turn ? ["shadow", "stare", tu] : "shadow"), sack: true, rattle: rattleOf(t, o.rattleAt) }, dur: 36 / FPS };
 });
 export const swipe = withLag((t, o = {}) => {
   const dir = o.dir ?? 1, f = t * FPS, out = ease(f / 8) * (1 - ease((f - 20) / 16)), cl = ease((f - 8) / 4) * (1 - ease((f - 22) / 8));
-  const tgt = o.target ? { aim: o.target, len: 0.9 } : { hh: [0, 5.6, 5.4] };
+  const tgt = o.target ? { aim: o.target, len: 0.9 } : { hh: [0, 5.6, 5.4] }, eSd = Math.sign(Math.sin((o.yaw ?? 35 * dir) * D2R)) || dir;   // (fix pass) the elbow keeps ONE side of the arm's line (behind and under it): no flip as the arm swings up
   // the whole body lunges: waist 25, knees give, the shoulders drop 1.0 hh; the arm goes out to 0.9 of its length, forward and down; the head follows her
-  return { pose: { ...UP, knee: 3 + 27 * out, back: -0.5 * out, hip: -2 + 22 * out, waist: 12 + 13 * out, neck: 15 - 40 * out, nod: 16 * out, hands: { near: { mix: [{ hang: true }, { ...tgt, max: 0.92, fingers: mixPose("hover", "grip", cl), elbow: { y: 1 } }, out], name: "swipe", elbow: { y: 1 } }, far: { grip: true } } },
+  return { pose: { ...UP, knee: 3 + 27 * out, back: -0.5 * out, hip: -2 + 22 * out, waist: 12 + 13 * out, neck: 15 - 40 * out, nod: 16 * out, hands: { near: { mix: [{ hang: true }, { ...tgt, max: 0.92, fingers: mixPose("hover", "grip", cl), elbow: eSd }, out], name: "swipe", elbow: eSd }, far: { grip: true } } },
     yaw: o.yaw ?? 35 * dir, st: { face: o.face ?? "stare", sack: true, rattle: rattleOf(t, o.rattleAt) }, dur: 36 / FPS, closed: cl };
 });
 export const farWalk = withLag((t, o = {}) => {
@@ -705,17 +756,49 @@ export const recoil = (t, o = {}) => crackFingers((o.slap ?? 1.2) + t, { ...o, s
 // Near the wall the forearm hangs through G from an elbow up in the dark of the gap, the upper arm going on up into the dark under
 // the thatch (the set's thatch hides it); as he reaches on, the elbow comes over and the upper arm runs through G; at full reach the
 // shoulder lies on G. The elbow bends toward the body (never up over the shoulder) and keeps that side; the arm never straightens past 0.95 of its length.
-function gapArmSolve(W0, G, k, body) {
-  const L = P.ua * k, aOf = (v) => Math.atan2(v[1], v[0]) / D2R, vOf = (a) => [Math.cos(a * D2R), Math.sin(a * D2R)];
-  let W = W0, Gp = [G[0], Math.min(G[1], W[1] - 0.8 * k)], WG = Math.hypot(Gp[0] - W[0], Gp[1] - W[1]) / k, short = false;
-  if (WG > 0.95 * 2 * P.ua) { const u = u2([W[0] - Gp[0], W[1] - Gp[1]]); W = [Gp[0] + u[0] * 0.95 * 2 * L, Gp[1] + u[1] * 0.95 * 2 * L]; WG = 0.95 * 2 * P.ua; short = true; }
-  const d = u2([Gp[0] - W[0], Gp[1] - W[1]]), ad = aOf(d), ik = Math.acos(clamp(WG / (2 * P.ua), 0, 0.95)) / D2R;
-  const beta = WG <= 3.1 ? 0 : WG <= 4.4 ? 37 * ease((WG - 3.1) / 1.3) : WG <= 4.9 ? lerp(37, Math.acos(4.9 / 6.2) / D2R, (WG - 4.4) / 0.5) : ik;
-  const ev = vOf(ad + body * beta), E = [W[0] + ev[0] * L, W[1] + ev[1] * L], aUp = ad - body * 6;
-  let aS = aUp;
-  if (WG > 3.1) { const aG = aOf([Gp[0] - E[0], Gp[1] - E[1]]); aS = aUp + turn(aUp, aG) * ease((WG - 3.1) / 1.3); }
-  const sv = vOf(aS), far = WG >= 4.9;
-  return { el: E, wr: W, sh: far ? Gp : [E[0] + sv[0] * L, E[1] + sv[1] * L], over: WG > 3.1, short };
+// (fix pass 11 Dec: ONE smooth solve, no regimes.) The arm is a plain two-bone chain S -> E -> W. The shoulder S slides in the dark on
+// the line W -> G beyond G (that line never leans further toward his face than keeps it 0.6 hh clear of the face). The elbow's bow off
+// the line S - W is a smooth signed amount: under his face and beside it the elbow bows OUT to `side` (the screen side away from the
+// face: 0.5 hh near the wall, where the forearm hangs through G from an elbow up in the dark, 1.25 hh from r 3.5 on); as the hand
+// goes further out than the gap (3 hh) the bow passes through a straight arm and the elbow hangs UNDER the line, below the wall top
+// (the upper arm lies over the wall top). Neither bone can cross the face; the elbow moves about as fast as the wrist (no regime, no
+// flip). G = where the arm crosses the wall top line: the line's pivot is moved until the bowed arm crosses there (ax = the anchor's
+// x; null = G is his real shoulder, gapBend: the elbow always bows to `side`).
+const GAP_REACH = 0.95 * 2 * P.ua;
+function gapArmSolve(W0, G, k, side, ax = null) {
+  const L = P.ua * k; let W = W0, short = false;
+  const Gp = [G[0], Math.min(G[1], W[1] - 0.8 * k)]; let r = Math.hypot(Gp[0] - W[0], Gp[1] - W[1]) / k;
+  if (r > GAP_REACH) { const u = u2([W[0] - Gp[0], W[1] - Gp[1]]); W = [Gp[0] + u[0] * GAP_REACH * k, Gp[1] + u[1] * GAP_REACH * k]; r = GAP_REACH; short = true; }
+  if (ax == null) {   // gapBend: the forearm runs straight to the shoulder point; the elbow and the upper arm lie behind his head and trunk (hid)
+    const d = u2([Gp[0] - W[0], Gp[1] - W[1]]), E = [W[0] + d[0] * L, W[1] + d[1] * L], v = rot2(d, -side * 8 * D2R);
+    return { el: E, wr: W, sh: [E[0] + v[0] * L, E[1] + v[1] * L], over: r > P.ua, short, pass: Gp, hid: r < P.ua };
+  }
+  const ell = (W[0] - Gp[0]) * side / k, sg = -Math.tanh((ell - 0.5) / 0.9), bow = sg * (0.5 + 0.55 * ease((r - 1.5) / 2) - 0.1 * ease((r - 5) / (GAP_REACH - 5))) * k;
+  const D = 2 * Math.sqrt(L * L - bow * bow);
+  const chain = (gx) => {
+    let u = u2([gx - W[0], Gp[1] - W[1]]);
+    if (ax != null) { const lean = Math.atan2(-side * u[0], -u[1]), mx = Math.atan(Math.max(0.05, ((gx - ax) * side / k - 0.6) / 1.4)); if (lean > mx) u = [-side * Math.sin(mx), -Math.cos(mx)]; }
+    const gw = [gx - W[0], Gp[1] - W[1]], bq = gw[0] * u[0] + gw[1] * u[1], cq = gw[0] * gw[0] + gw[1] * gw[1] - D * D, sq = Math.max(0, -bq + Math.sqrt(Math.max(0, bq * bq - cq))), S = [gx + u[0] * sq, Gp[1] + u[1] * sq];
+    const dx = W[0] - S[0], dy = W[1] - S[1], Dd = Math.hypot(dx, dy) || 1e-6, h = Math.sqrt(Math.max(0, L * L - Dd * Dd / 4)) * Math.sign(bow || 1), E = [S[0] + dx / 2 + side * (dy / Dd) * h, S[1] + dy / 2 - side * (dx / Dd) * h];
+    const a = E[1] > Gp[1] ? S : E, b = E[1] > Gp[1] ? E : W, v = Math.abs(b[1] - a[1]) < 1e-6 ? 0 : clamp((Gp[1] - a[1]) / (b[1] - a[1]));
+    return { S, E, cross: a[0] + (b[0] - a[0]) * v };
+  };
+  let gx = Gp[0], C = chain(gx);
+  if (ax != null) for (let i = 0; i < 6; i++) { gx -= 0.8 * (C.cross - Gp[0]); if ((gx - ax) * side < 0.62 * k) gx = ax + side * 0.62 * k; C = chain(gx); }
+  return { el: C.E, wr: W, sh: C.S, over: C.E[1] > Gp[1] - 0.3 * k, short, pass: [C.cross, Gp[1]] };
+}
+// a gap hand spec -> { W (wrist px), hd (deg the hand points), fp, ts, cs2, name, holds, reach, hidden }. Specs: { tip | pinch | wrist: [x, y], dir 90,
+// fingers, thumb, curl, name, holds, reach, hidden } or { mix: [specA, specB, u], poseU (default u: the weight of the finger pose and the hand's turn), open }
+function gapHand(sp, k, dir, t) {
+  if (sp.mix) {
+    const A = gapHand(sp.mix[0], k, dir, t), B = gapHand(sp.mix[1], k, dir, t), u = clamp(sp.mix[2]), pu = sp.poseU ?? u, pm = Array.isArray(pu) ? (pu[0] + pu[1] + pu[2]) / 3 : pu, M = pm < 0.5 ? A : B;
+    let fp = u <= 0 && pm <= 0 ? A.fp : u >= 1 && pm >= 1 ? B.fp : mixPose(A.fp, B.fp, pu);
+    if (sp.open > 0.001) fp = { ...mixPose(fp, fingerPose("hover", 0), sp.open), name: fp.name };   // open: 0..1 the fingers let go on the way (pinch -> open -> pinch)
+    return { W: lerp2(A.W, B.W, u), hd: A.hd + turn(A.hd, B.hd) * pm, fp, ts: A.ts, cs2: A.cs2, name: sp.name ?? M.name, holds: "holds" in sp ? sp.holds : M.holds, reach: sp.reach ?? M.reach, hidden: sp.hidden ?? (A.hidden && B.hidden) };
+  }
+  const fp = fingerPose(sp.fingers ?? (sp.pinch ? "pinch" : "hang"), t), ts = (sp.thumb ?? 1) * -dir, cs2 = ts * (sp.curl ?? 1), G0 = handGeom(fp, ts, cs2), loc = sp.pinch ? G0.pinch : sp.wrist ? [0, 0] : G0.tip, T = sp.pinch ?? sp.tip ?? sp.wrist;
+  const hd = (sp.dir ?? 90) - (sp.pinch ? Math.atan2(loc[1], loc[0]) / D2R * (fp.aim ?? fp.pin) : 0), v = rot2(loc, hd * D2R);
+  return { W: [T[0] - v[0] * k, T[1] - v[1] * k], hd, fp, ts, cs2, name: sp.name ?? fp.name, holds: sp.holds, reach: sp.reach, hidden: sp.hidden };
 }
 function drawGap(s, at, o = {}) {
   const k = at.k, st = { ...(s.st ?? {}), ...(o.st ?? {}) }, g = s.gap, dir = g.dir ?? 1, A0 = [at.x, at.y], lag = st.lag ?? [0, 0], F = faceOf(st.face ?? "gapFace"), owner = o.owner ?? "silbon", det = k >= 34 ? 2 : 1;
@@ -751,9 +834,9 @@ function drawGap(s, at, o = {}) {
   // the near arm over the wall top
   let armBack = "", armFront = "", hOut = null;
   if (g.hand) {
-    const sp = g.hand, fp = fingerPose(sp.fingers ?? (sp.pinch ? "pinch" : "hang"), s.t ?? 0), ts = (sp.thumb ?? 1) * -dir, cs2 = ts * (sp.curl ?? 1), G0 = handGeom(fp, ts, cs2), loc = sp.pinch ? G0.pinch : sp.wrist ? [0, 0] : G0.tip, T = sp.pinch ?? sp.tip ?? sp.wrist;
-    const hd = (sp.dir ?? 90) - (sp.pinch ? Math.atan2(loc[1], loc[0]) / D2R * (fp.aim ?? fp.pin) : 0), v = rot2(loc, hd * D2R);
-    const W = [T[0] - v[0] * k, T[1] - v[1] * k], pr2 = g.passRange ?? [0.8, 1.6], Gp = Sn ?? [A0[0] + dir * (g.pass ?? clamp((W[0] - A0[0]) * dir / k - 0.25, pr2[0], pr2[1])) * k, A0[1]], gy = Gp[1], R = gapArmSolve(W, Gp, k, sp.body ?? -dir), fa = angD(R.el, R.wr), dd = turn(fa, hd), dirH = Math.abs(dd) > 70 ? fa + 70 * Math.sign(dd) : hd;
+    const sp = g.hand, Hs = gapHand(sp, k, dir, s.t ?? 0), { W, hd, fp, ts, cs2 } = Hs;
+    const pr2 = g.passRange ?? [0.8, 1.6], px = (W[0] - A0[0]) * dir / k - 0.25, pm = (pr2[0] + pr2[1]) / 2, ph = (pr2[1] - pr2[0]) / 2, Gp = Sn ?? [A0[0] + dir * (g.pass ?? pm + ph * Math.tanh((px - pm) / ph)) * k, A0[1]];   // the pass point follows the wrist inside the range (soft ends)
+    const R = gapArmSolve(W, Gp, k, sp.body != null ? -sp.body : dir, Sn ? null : A0[0]), gy = Gp[1], fa = angD(R.el, R.wr), dd = turn(fa, hd), dirH = Math.abs(dd) > 70 ? fa + 70 * Math.sign(dd) : hd;
     const H = handSvg(R.wr, dirH, k, fp, ts, cs2), sl = lerp2(R.el, R.wr, SLEEVE), id = uid("ga");
     const hs = H.svg + circ(R.wr, 0.055 * k, C.skin), upper = tube([R.sh, R.el], [0.37 * k, 0.31 * k], C.shirt, C.shirtS, k);
     const fore = tube([R.el, R.wr], [0.17 * k, 0.125 * k], C.skin, C.skinS, k) + hs + tube([R.el, sl], [0.31 * k, 0.31 * k], C.shirt, C.shirtS, k)
@@ -761,11 +844,11 @@ function drawGap(s, at, o = {}) {
     // what is below the wall top line hangs in front of the wall; the rest shows in the gap, behind it
     const clipF = `<clipPath id="${id}"><rect x="-4000" y="${n(gy - 0.04 * k)}" width="9000" height="9000"/></clipPath>`;
     armBack = Sn ? "" : upper + fore;   // gapBend: the arm leaves from the shoulder beside the chin (the upper arm is behind the shoulder), nothing of it shows in the gap
-    if (!sp.hidden) armFront = (R.over ? `<clipPath id="${id}u"><rect x="-4000" y="${n(gy - 0.24 * k)}" width="9000" height="9000"/></clipPath><g clip-path="url(#${id}u)">${upper}</g>` : "") + `${clipF}<g clip-path="url(#${id})">${fore}${Sn ? hs : ""}</g>` + (Sn ? "" : hs);
-    if (!o.silent && !sp.hidden) {
-      const name = sp.name ?? fp.name;
-      logArm({ owner: owner + ".N", shoulder: P2(R.sh), elbow: P2(R.el), wrist: P2(R.wr), k: 1, headH: k, headW: 0.62 * k, handLen: P.hand * k, sleeveW: 0.37 * k, cuff: P2(R.wr), glove: P2(R.wr), side: true, creature: true, holding: name === "pinch" });
-      logHand({ owner: owner + ".N", wrist: P2(R.wr), tip: P2(H.tip), grip: P2(name === "pinch" ? H.pinch : H.grip), pose: name, headH: k, big: true, holds: sp.holds, reach: sp.reach });
+    if (!Hs.hidden) armFront = (R.over ? `<clipPath id="${id}u"><rect x="-4000" y="${n(gy - 0.24 * k)}" width="9000" height="9000"/></clipPath><g clip-path="url(#${id}u)">${upper}</g>` : "") + `${clipF}<g clip-path="url(#${id})">${fore}${Sn ? hs : ""}</g>` + (Sn ? "" : hs);
+    if (!o.silent && !Hs.hidden) {
+      const name = Hs.name;
+      logArm({ owner: owner + ".N", shoulder: P2(R.hid ? R.pass : R.sh), elbow: R.hid ? null : P2(R.el), wrist: P2(R.wr), k: 1, headH: k, headW: 0.62 * k, handLen: P.hand * k, sleeveW: 0.37 * k, cuff: P2(R.wr), glove: P2(R.wr), side: true, creature: true, holding: name === "pinch" });
+      logHand({ owner: owner + ".N", wrist: P2(R.wr), tip: P2(H.tip), grip: P2(name === "pinch" ? H.pinch : H.grip), pose: name, headH: k, big: true, holds: Hs.holds, reach: Hs.reach });
     }
     hOut = { wrist: R.wr, elbow: R.el, shoulder: R.sh, tip: H.tip, tips: H.tips, thumb: H.thumb, pinch: H.pinch, dir: dirH, short: R.short };
   }
@@ -778,12 +861,36 @@ function drawGap(s, at, o = {}) {
   if (st.rim && !st.sil) { const dx = (st.rim.side ?? 1) * 0.035 * k, r = (x) => `<g transform="translate(${n(dx)} ${n(-0.012 * k)})">${silOf(x, st.rim.col)}</g>`; front = r(front) + front; }
   return { back, front, svg: back + front, layers: { chest, head: headSvg, armBack, armFront }, head: headS, glints: Hd.glints, mouth: Hd.mouth, chin: Hd.chin, hands: { near: hOut }, brim: { c: Hc, rx: Ht.rx, ry: Ht.ry }, at };
 }
-const gapBase = (t, o, hand, extra = {}) => ({ at: o.at, gap: { dir: o.dir ?? 1, head: [0, 0.5], chest: [0, -0.35], hand, ...extra }, t, st: { face: o.face ?? "gapFace", blink: Math.max(0, ...(o.blinkAt ?? []).map((t0) => blinkAt(t, t0))), lag: [0.02 * Math.sin(t * 1.3), 0], ...(o.st ?? {}) } });
-const restTip = (o, k) => o.hand ?? null;
+// o.fromPose (or o.from when it is not an [x, y] point): the pose he comes from = a move result, or { move: "<name>" | fn, u: its t, o: its
+// options (i: layBone's number) }. -> that move result | null
+function poseOf(o) {
+  const p = o.fromPose ?? (o.from && typeof o.from === "object" && !Array.isArray(o.from) ? o.from : null);
+  if (!p) return null;
+  if (!p.move) return p;
+  const fn = typeof p.move === "function" ? p.move : ({ stand, eaveBend, rise, swipe, farWalk, gapRest, gapArm, untie, layBone, sweep, hover, holdOver, setGently, gapBend })[p.move];
+  return !fn ? null : fn === layBone ? fn(p.u ?? 0, p.i ?? 0, p.o ?? {}) : fn(p.u ?? 0, p.o ?? {});
+}
+// a gap hand spec with its finger pose fixed at time t (the pose a blend starts from does not go on moving)
+const freeze = (sp, t) => !sp ? sp : sp.mix ? { ...sp, mix: [freeze(sp.mix[0], t), freeze(sp.mix[1], t), sp.mix[2]] } : { ...sp, fingers: fingerPose(sp.fingers ?? (sp.pinch ? "pinch" : "hang"), t) };
+// every gap move: head + chest in the gap, the near hand spec. With o.fromPose the move eases in from that pose over o.blend frames (default 8;
+// longer by itself when the wrist has further to go than the px cap allows in that time; o.blendExact: true = never longer).
+const gapBase = (t, o, hand, extra = {}, hand0 = hand) => {
+  const s = { at: o.at, gap: { dir: o.dir ?? 1, head: [0, 0.5], chest: [0, -0.35], hand, ...extra }, t, st: { face: o.face ?? "gapFace", blink: Math.max(0, ...(o.blinkAt ?? []).map((t0) => blinkAt(t, t0))), lag: [0.02 * Math.sin(t * 1.3), 0], ...(o.st ?? {}) } };
+  const A = poseOf(o);
+  if (!A?.gap) return s;
+  const k = (o.at ?? { k: 100 }).k, dir = o.dir ?? 1, f = t * FPS, hA = A.gap.hand ? freeze(A.gap.hand, A.t ?? 0) : null; let N = Math.max(1, o.blend ?? 8);
+  if (hA && hand0 && !o.blendExact) { const a = gapHand(hA, k, dir, 0).W, b = gapHand(hand0, k, dir, 0).W; N = Math.max(N, Math.hypot(a[0] - b[0], a[1] - b[1]) / PXF); }
+  const w = glide(f / N);
+  if (w >= 1) return s;
+  if (hA && hand) s.gap.hand = { mix: [hA, hand, w], name: gapHand(hand, k, dir, t).name, holds: w > 0.5 ? gapHand(hand, k, dir, t).holds : undefined };
+  s.gap.head = lerp2(A.gap.head ?? [0, 0.5], s.gap.head, w); s.gap.tilt = lerp(A.gap.tilt ?? 0, s.gap.tilt ?? 0, w);
+  s.st.face = [A.st?.face ?? "gapFace", s.st.face, w]; if (A.st?.brimTilt != null || s.st.brimTilt != null) s.st.brimTilt = lerp(A.st?.brimTilt ?? 0, s.st.brimTilt ?? 0, w);
+  return s;
+};
 export function gapRest(t, o = {}) { return { ...gapBase(t, o, o.hand ? { tip: o.hand, fingers: fingerPose(o.fingers ?? "hang", t), dir: 90 } : null), dur: Infinity }; }
 export function gapArm(t, o = {}) {
   const f = t * FPS, dir = o.dir ?? 1, at = o.at ?? { x: 540, y: 600, k: 100 }, k = at.k, top = [at.x + dir * 0.95 * k, at.y];
-  const fo = [0, 1, 2].map((i) => ease((f - 14 - 6 * i) / 5)), down = ease((f - 32) / 28), tgt = o.target ?? [top[0] + dir * 0.3 * k, at.y + 4.6 * k];
+  const fo = [0, 1, 2].map((i) => ease((f - 14 - 6 * i) / 5)), down = glide((f - 32) / 28), tgt = o.target ?? [top[0] + dir * 0.3 * k, at.y + 4.6 * k];
   const hook = [top[0] + dir * 0.55 * k, at.y + 0.1 * k], tip = lerp2(hook, tgt, down), fp = mixPose(mixPose("grip", { ...fingerPose("hang"), name: "hook", b: [[38, 46], [38, 46], [38, 46]], edge: 0.9 }, [...fo, fo[0]]), fingerPose("hover", t), down);
   const s = gapBase(t, o, f < 14 ? null : { tip, dir: 90, fingers: fp, name: "gapArm" });
   // the sack: free fall from the gap f 0-9, squash 10 % f 9-13, dust
@@ -791,10 +898,11 @@ export function gapArm(t, o = {}) {
   return { ...s, dur: 2 };
 }
 export function untie(t, o = {}) {
-  const f = t * FPS, dir = o.dir ?? 1, k = (o.at ?? { k: 100 }).k, pull = o.pull ?? [-0.3 * dir, -0.52], bow = o.bowAt ?? [0, 0], from = o.from ?? [bow[0], bow[1] - 1.2 * k];
-  const go = ease(f / 13), pu = ease((f - 15) / 8), pin = ease((f - 10) / 4), pulled = [pull[0] * k * pu, pull[1] * k * pu];
-  const pt = lerp2(from, bow, go), fp = mixPose("hover", "pinch", pin);
-  return { ...gapBase(t, o, { pinch: [pt[0] + pulled[0], pt[1] + pulled[1]], dir: 90, fingers: fp, name: "pinch", reach: "sack bow" }), pulled, dur: 23 / FPS };
+  const f = t * FPS, dir = o.dir ?? 1, k = (o.at ?? { k: 100 }).k, pull = o.pull ?? [-0.3 * dir, -0.52], bow = o.bowAt ?? [0, 0], from = o.from && Array.isArray(o.from) ? o.from : [bow[0], bow[1] - 1.2 * k];
+  // (fix pass) the fingers close over 12 f while the hand comes (a 4 f pinch threw the fingertip 170 px at k 232); the pull is a glide
+  const go = glide(f / 13), pu = glide((f - 15) / 8), pin = ease((f - 1) / 12), pulled = [pull[0] * k * pu, pull[1] * k * pu], pt = lerp2(from, bow, go), Pp = [pt[0] + pulled[0], pt[1] + pulled[1]];
+  const hdP = gapHand({ pinch: [0, 0], dir: 90, fingers: "pinch" }, k, dir, 0).hd, sp = (fingers) => ({ pinch: Pp, dir: fingers === "pinch" ? 90 : hdP, fingers }), h0 = { mix: [{ pinch: from, dir: 90, fingers: fingerPose("hover", 0) }, { pinch: from, dir: 90, fingers: "pinch" }, 1], poseU: 0 };
+  return { ...gapBase(t, o, { mix: [sp(fingerPose("hover", t)), sp("pinch"), 1], poseU: pin, name: "pinch", reach: "sack bow" }, {}, h0), pulled, dur: 23 / FPS };
 }
 // a bone hanging from a pinch point (held at its upper end), or laid: -> svg + centre. paint = the bone painter (o.bone ?? S.bone)
 const hangBone = (kind, P0, k, rot = 90, paint = bone) => { const e = boneEnd(kind, rot, k), c = [P0[0] + e[0] * 0.86, P0[1] + e[1] * 0.86]; return { svg: paint(kind, c[0], c[1], rot, k), c }; };
@@ -807,21 +915,64 @@ function tipBone(kind, B, k, rot0, lay, u, paint = bone) {
 }
 // a bone lying in the row (what layBone / setGently end on): centre at `to`
 export function laidBone(kind, to, k, o = {}) { const lay = layOf(o), e = boneEnd(kind, lay.rot, k); return tipBone(kind, [to[0] + e[0] * lay.fore, to[1] + e[1] * lay.fore], k, lay.rot, lay, 1, o.bone ?? bone).svg; }
+// (fix pass 11 Dec) The hand's trip is planned back from the touch at f 14 so that the wrist stays under the px cap (PXF) at this k:
+// [return from o.prev to the lip] -> [2 f at the lip, the pinch closed] -> [carry on a low arc, the bone hanging from the pinch] ->
+// f 14 the lower end touches and the hand LETS GO (the pinch opens where it is over f 14-20 and lifts 0.1 hh) -> the bone falls flat by
+// itself, the clack at f 20. With o.lead (s) the trip may begin before t = 0 (call the move from t = -lead on); without it a long
+// trip is squeezed into f 0-14 (fast). s.need = { lead } = the lead (s) this bone wants at this k.
 export function layBone(t, i = 0, o = {}) {
-  const f = clamp(t * FPS, 0, 20), k = (o.at ?? { k: 100 }).k, kind = o.kind ?? "long", rot = o.rot ?? 90, lay = layOf(o), paint = o.bone ?? bone, from = o.from ?? [0, 0], to = o.to ?? [k, 0];
+  const k = (o.at ?? { k: 100 }).k, dir = o.dir ?? 1, kind = o.kind ?? "long", rot = o.rot ?? 90, lay = layOf(o), paint = o.bone ?? bone, from = Array.isArray(o.from) ? o.from : [0, 0], to = o.to ?? [k, 0];
+  const leadF = Math.max(0, (o.lead ?? 0) * FPS), f = clamp(t * FPS, -leadF, 32);
   const eL = boneEnd(kind, lay.rot, k), B = [to[0] + eL[0] * lay.fore, to[1] + eL[1] * lay.fore], e = boneEnd(kind, rot, k), toP = [B[0] - e[0] * 1.86, B[1] - e[1] * 1.86];   // B = where the lower end touches
-  const come = o.prev ? ease(f / 5) : 1, pin = ease((f - 3) / 3), lift = ease((f - 5) / 4), sw = ease((f - 8) / 5), set = ease((f - 11) / 3), tip = clamp((f - 14) / 6) ** 2, rel = ease((f - 18) / 2);
-  const up = 0.8 * k * lift * (1 - set), Pc = [lerp(from[0], toP[0], sw), lerp(from[1], toP[1], sw) - up - 0.35 * k * Math.sin(Math.PI * sw) * (1 - set)];
-  const swing = 9 * Math.sin(Math.PI * sw) * Math.sign(toP[0] - from[0] || 1);
-  const hb = f < 14 ? hangBone(kind, Pc, k, rot - swing * (1 - set), paint) : tipBone(kind, B, k, rot, lay, tip, paint), Ph = f < 14 ? Pc : hb.pinch, P0 = o.prev ? lerp2(o.prev, Ph, come) : Ph;
-  const fp = mixPose(mixPose("hover", "pinch", pin), "hover", rel), hold = pin > 0.9 && rel < 0.5, last = tipBone(kind, B, k, rot, lay, 1, paint);
-  const s = gapBase(t, { face: "count", ...o }, { pinch: [P0[0], P0[1] - 0.25 * k * rel], dir: 90, fingers: fp, name: "pinch", holds: hold ? "bone" : undefined });
+  const pinchAt = (Pt) => ({ pinch: Pt, dir: 90, fingers: "pinch" }), wOf = (sp) => gapHand(sp, k, dir, 0), hangOff = wOf({ tip: [0, 0], fingers: "hang", dir: 90 }).W;
+  const Hs = wOf(pinchAt(toP)), relP = [toP[0], toP[1] - 0.1 * k], release = [Hs.W[0] - hangOff[0], Hs.W[1] - 0.1 * k - hangOff[1]];   // letting go = the pinch opens where it is and lifts 0.1 hh (release = the fingertip of a `hang` hand on that wrist)
+  const A0 = poseOf(o), hA = o.prevHand ?? (A0?.gap?.hand ? freeze(A0.gap.hand, A0.t ?? 0) : o.prev ? { tip: o.prev, dir: 90, fingers: fingerPose("hang") } : null);
+  const Wlip = wOf(pinchAt(from)).W, Dret = hA ? Math.hypot(wOf(hA).W[0] - Wlip[0], wOf(hA).W[1] - Wlip[1]) : 0;
+  // the carry: a low arc lip -> toP that rises early and comes down level (walked by arc length, so the speed is the glide's)
+  const arc = (up) => { const pts = [], cum = [0]; for (let j = 0; j <= 24; j++) { const v = j / 24, q = [lerp(from[0], toP[0], v), lerp(from[1], toP[1], v) - up * 6.75 * v * (1 - v) * (1 - v)]; if (j) cum.push(cum[j - 1] + Math.hypot(q[0] - pts[j - 1][0], q[1] - pts[j - 1][1])); pts.push(q); } return { pts, cum, len: cum[24] }; };
+  const up0 = 0.5 * (boneKinds[kind] ?? 0.9) * k, upMin = 0.1 * k, wasPinch = !!(o.prevHand?.pinch || o.prevHand?.pinched), turnA = hA && !wasPinch;   // turnA: the hand also turns and closes on the way (the fingertip travels further than the wrist)
+  // the plan (frames): return Tr, Tp at the lip, carry Tc ending at f 14. With time to spare he takes it (1.4 x); short of time the arc gets lower, then the stop at the lip goes and both legs are squeezed
+  const Tr0 = hA ? Math.max(5, Dret / PXF, turnA ? k / 14 : 0) : 0, Tc0 = Math.max(9, arc(up0).len / PXF);
+  let Tp = 2, Tr = Tr0, Tc = Tc0, up = up0, avail = 14 + leadF - Tp, ga = 0.2;
+  if (Tr + Tc > avail) {
+    const TcMin = Math.max(6, arc(upMin).len / PXF);
+    if (Tr + TcMin < avail) { Tc = avail - Tr; let lo = upMin, hi = up0; for (let j = 0; j < 12; j++) { const m = (lo + hi) / 2; if (arc(m).len / PXF > Tc) hi = m; else lo = m; } up = lo; }
+    else { up = upMin; Tp = 0; avail += 2; ga = 0.1; const sc = Math.min(1, avail / (Tr + TcMin)); Tc = TcMin * sc; Tr *= sc; }
+  } else { const sp = Math.min(1.4, avail / (Tr + Tc)); Tr *= sp; Tc *= Math.min(sp, 1.2); }
+  const fC0 = 14 - Tc, fR0 = fC0 - Tp - Tr, Tpin = Math.max(0.01, Math.min(wasPinch ? Math.max(4, Math.min(8, Tr)) : Math.max(6, turnA ? Tr + Tp : k / 20), fC0 + leadF)), pin = glide((f - (fC0 - Tpin)) / Tpin);
+  const ur = hA ? glide((f - fR0) / Math.max(0.01, Tr), ga) : 1, uc = glide((f - fC0) / Tc, ga), rel = glide((f - 14) / 6), tip = clamp((f - 14) / 6) ** 2;
+  const Ar = arc(up), Pc = (() => { const d = uc * Ar.len; let j = 1; while (j < 24 && Ar.cum[j] < d) j++; return lerp2(Ar.pts[j - 1], Ar.pts[j], clamp((d - Ar.cum[j - 1]) / Math.max(1e-6, Ar.cum[j] - Ar.cum[j - 1]))); })();
+  const swing = 9 * Math.sin(Math.PI * uc) * Math.sign(toP[0] - from[0] || 1);
+  const hb = f < 14 ? hangBone(kind, Pc, k, rot - swing, paint) : tipBone(kind, B, k, rot, lay, tip, paint), hold = pin > 0.9 && f < 14.5, lifted = uc > 0.01;
+  const reach = { mix: [hA ?? { pinch: Pc, dir: Hs.hd - (90 - 0) + 90, fingers: fingerPose("hover", t) }, pinchAt(Pc), ur], poseU: pin, open: o.prevHand?.pinch ? 0.5 * Math.sin(Math.PI * clamp((f - fR0) / Math.max(0.01, Tr + Tp))) ** 2 : 0 };
+  const hand = { mix: [reach, pinchAt(relP), rel], open: 0.7 * rel, pinched: true, name: "pinch", holds: hold ? "bone" : undefined };
+  const { fromPose: _fp, prevHand: _ph, ...o2 } = o, s = gapBase(t, { face: "count", ...o2, from: null }, hand);
   s.gap.tilt = 3 * Math.sin(Math.PI * clamp((f - 14) / 6)) * (i % 2 ? -1 : 1); s.gap.head = [0, 0.5 - 0.04 * Math.sin(Math.PI * clamp((f - 14) / 6))];
-  return { ...s, bone: { svg: lift > 0.02 ? hb.svg : "", at: hb.c, held: hold, lifted: lift > 0.02, touched: f >= 14, done: f >= 20, kind, rot: hb.rot ?? rot, fore: hb.fore ?? 1 }, dust: dust(to[0], B[1], k, f - 19, i + 1), release: [last.pinch[0], last.pinch[1] - 0.25 * k], dur: 20 / FPS };
+  return { ...s, bone: { svg: lifted ? hb.svg : "", at: hb.c, held: hold, lifted, touched: f >= 14, done: f >= 20, kind, rot: hb.rot ?? rot, fore: hb.fore ?? 1 }, dust: dust(to[0], B[1], k, f - 19, i + 1), dustAt: (fd) => dust(to[0], B[1], k, fd, i + 1), release, touchHand: pinchAt(toP),
+    need: { lead: Math.max(0, (Tr0 + 2 + Tc0 - 14) / FPS) }, plan: { ret: fR0, carry: fC0, up: up / k }, dur: 20 / FPS };
+}
+// a count of bones as ONE move: bones = [{ i, clack (s, on t's clock), ...layBone options (from, to, kind, lay) }] in order, o = the options
+// they share (at, dir, bone, st) + rest: [x, y] | null (his fingertip before the first bone, fingers o.fingers "hang"), lead0 (s the first
+// bone may use to come from rest, default 0.6), maxLead 1.2. Each bone is laid by S.layBone so that it lies flat ON its clack; the
+// hand lets go at the touch (6 f before the clack) and from that frame on it is already on its way back to the sack for the next bone,
+// in the time there is. -> the hand's layBone / gapRest result with bone + dust = the bone in the air or falling (dust runs its 12 f),
+// laying (i | null), laid (bones flat so far), need: { lead } of the bone in hand.
+export function layBones(t, bones = [], o = {}) {
+  const L = 20 / FPS, TOUCH = 14 / FPS, opt = (b) => { const { clack: _c, i: _i, ...r } = b; return { ...o, rest: undefined, ...r }; }, iOf = (j) => bones[j].i ?? j, start = (j) => bones[j].clack - L;
+  const leadOf = (j) => Math.max(0, Math.min(o.maxLead ?? 1.2, j === 0 ? o.lead0 ?? (o.rest ? 0.6 : 0) : start(j) - (start(j - 1) + TOUCH)));
+  let act = -1; for (let j = 0; j < bones.length; j++) if (t >= start(j) - leadOf(j) - 1e-9) act = j;
+  const laid = bones.filter((b) => t >= b.clack - 1e-9).length;
+  if (act < 0) return { ...gapRest(t, { ...o, hand: o.rest ?? null, fingers: o.fingers ?? "hang" }), bone: { svg: "", done: false }, dust: "", laying: null, laid };
+  const u = t - start(act), sPrev = act > 0 ? layBone(Math.min(t - start(act - 1), L), iOf(act - 1), opt(bones[act - 1])) : null;
+  const inHand = sPrev && start(act) - leadOf(act) <= start(act - 1) + TOUCH + 1e-6;   // he lets go of the last bone and is on his way back in one move
+  const s = layBone(Math.min(u, L), iOf(act), { ...opt(bones[act]), ...(sPrev ? { prevHand: inHand ? sPrev.touchHand : sPrev.gap.hand } : o.rest ? { prev: o.rest } : {}), lead: leadOf(act) });
+  if (u > L) { s.gap.tilt = 0; s.gap.head = [0, 0.5]; s.t = t; }
+  const falling = sPrev && !s.bone.lifted, k = (o.at ?? { k: 100 }).k, dOf = (j) => { const b = opt(bones[j]), f = (t - bones[j].clack) * FPS + 1; return f >= 0 && f <= 12 ? layBone(L, iOf(j), b).dustAt(f) : ""; };
+  return { ...s, bone: falling ? sPrev.bone : s.bone, dust: dOf(act) + (act > 0 ? dOf(act - 1) : ""), laying: u <= L ? iOf(act) : null, laid };
 }
 export function sweep(t, o = {}) {
-  const k = (o.at ?? { k: 100 }).k, from = o.from ?? [0, 0], to = o.to ?? [3 * k, 0], D = Math.hypot(to[0] - from[0], to[1] - from[1]), dur = Math.max(0.2, D / (2 * k)), u = clamp(t / dur), tip = lerp2(from, to, u);
-  const s = gapBase(t, o, { tip, dir: o.handDir ?? 90, fingers: fingerPose("hover", t), name: "sweep" }), fl = o.flameAt;
+  const k = (o.at ?? { k: 100 }).k, from = Array.isArray(o.from) ? o.from : [0, 0], to = o.to ?? [3 * k, 0], D = Math.hypot(to[0] - from[0], to[1] - from[1]), dur = Math.max(0.2, D / (2 * k)), u = clamp(t / dur), tip = lerp2(from, to, u);
+  const s = gapBase(t, o, { tip, dir: o.handDir ?? 90, fingers: fingerPose("hover", t), name: "sweep" }, {}, { tip: from, dir: o.handDir ?? 90, fingers: fingerPose("hover", 0) }), fl = o.flameAt;
   if (fl) {   // the pass = when the hand's line comes nearest the flame
     const w = [to[0] - from[0], to[1] - from[1]], up = clamp(((fl[0] - from[0]) * w[0] + (fl[1] - from[1]) * w[1]) / (D * D || 1)), tp = up * dur, fp = (t - tp) * FPS, sd = Math.sign(w[0] || 1);
     s.flame = { lean: fp >= -2 && fp < 4 ? 40 * sd * Math.sin(Math.PI * clamp((fp + 2) / 6)) : 0, out: fp >= 4, wisp: fp >= 4 && fp < 22 ? stroke(`M${n(fl[0])},${n(fl[1])} q${n(0.1 * k)},${n(-0.2 * k - (fp - 4) * 0.02 * k)} 0,${n(-0.4 * k - (fp - 4) * 0.03 * k)}`, C.wisp, 0.04 * k, ` opacity="${n(0.4 * (1 - (fp - 4) / 18))}"`) : "", tPass: tp };
@@ -841,16 +992,16 @@ export function holdOver(t, o = {}) {
 export function setGently(t, o = {}) {
   const f = t * FPS, k = (o.at ?? { k: 100 }).k, kind = o.kind ?? "long", P0 = overPlate({ plateAt: [0, 0], ...o }, k, kind), sd = o.side ?? 1, lay = layOf(o), paint = o.bone ?? bone, eL = boneEnd(kind, lay.rot, k);
   // 0.7 hh sideways in 52 f, down until the lower end touches (22 f), the upper end comes down over 12 f (no bounce), then the fingers open one by one
-  const sx = 0.7 * k * sd * ease(f / 52), dnA = ease((f - 52) / 22), tip = ease((f - 74) / 12), op = [0, 1, 2, 3].map((i) => ease((f - 86 - 4 * i) / 4)), lift = 0.3 * k * ease((f - 96) / 8);
+  const sx = 0.7 * k * sd * ease(f / 52), dnA = ease((f - 52) / 22), tip = ease((f - 74) / 12), op = [0, 1, 2, 3].map((i) => ease((f - 86 - 4 * i) / 6)), lift = 0.3 * k * glide((f - 92) / 12);   // (fix pass) each finger takes 6 f; the hand stays turned as it opens
   const B0 = [P0[0] + sx, P0[1] + boneKinds[kind] * 0.93 * k], B = [B0[0] + eL[0] * lay.fore * dnA, B0[1] + (0.5 * k + eL[1] * lay.fore) * dnA], hb = tipBone(kind, B, k, 90, lay, tip, paint);
-  const s = gapBase(0, { ...o, blinkAt: [] }, { pinch: [hb.pinch[0], hb.pinch[1] - lift], dir: 90, fingers: mixPose("pinch", "hover", [op[1], op[2], op[3], op[0]]), name: "pinch", holds: f < 88 ? "bone" : undefined }); s.st.lag = [0, 0];
+  const s = gapBase(0, { ...o, blinkAt: [] }, { pinch: [hb.pinch[0], hb.pinch[1] - lift], dir: 90, fingers: { ...mixPose("pinch", "hover", [op[1], op[2], op[3], op[0]]), aim: 1 }, name: "pinch", holds: f < 88 ? "bone" : undefined }); s.st.lag = [0, 0];
   return { ...s, bone: { svg: hb.svg, at: hb.c, held: f < 88, touched: f >= 74, done: f >= 104, kind, rot: hb.rot, fore: hb.fore }, dur: 104 / FPS };
 }
 export function gapBend(t, o = {}) {
-  const f = clamp(t * FPS, 0, 45), dir = o.dir ?? 1, at = o.at ?? { x: 540, y: 600, k: 100 }, k = at.k, sl = ease(f / 10), fd = ease((f - 10) / 14), arm = ease((f - 16) / 24), ring = ease((f - 40) / 5);
+  const f = clamp(t * FPS, 0, 45), dir = o.dir ?? 1, at = o.at ?? { x: 540, y: 600, k: 100 }, k = at.k, sl = ease(f / 10), fd = ease((f - 10) / 14), arm = glide((f - 18) / 26, 0.3), ring = ease((f - 40) / 5);
   const head = [0, lerp(lerp(2.0, 0.55, sl), -0.8, fd)], Sn = [at.x + (head[0] + 0.66 * dir) * k, at.y - (head[1] + 0.4 * fd - 0.2 * (1 - fd)) * k];   // Sn = the near shoulder, beside the chin
   const sh = o.shoulderAt ?? [at.x + dir * 2.2 * k, at.y + 3.4 * k], away = u2([Sn[0] - sh[0], Sn[1] - sh[1]]), tgt = [sh[0] + away[0] * 0.35 * k, sh[1] + away[1] * 0.35 * k], start = [Sn[0], Sn[1] - 0.1 * k];
-  const op = [0, 1, 2, 3].map((i) => ease((f - 20 - 5 * i) / 5)), hand = f < 16 ? null : { tip: lerp2(start, tgt, arm), dir: lerp(90, angD(start, tgt), 0.5 * arm), fingers: mixPose("grip", fingerPose("hover", t), [op[0], op[1], op[2], op[3]]), name: "gapBend", reach: o.reach };
+  const op = [0, 1, 2, 3].map((i) => ease((f - 22 - 5 * i) / 7)), hand = f < 16 ? null : { tip: lerp2(start, tgt, arm), dir: lerp(90, angD(start, tgt), 0.5 * arm), fingers: mixPose("grip", fingerPose("hover", t), [op[0], op[1], op[2], op[3]]), name: "gapBend", reach: o.reach };
   return { at: o.at, gap: { dir, head, bend: fd, farHand: [0, 1, 2].map((i) => ease((f - 3 - 3 * i) / 4)), hand, fold: f >= 10 ? Math.max(fd, 0.31) : 0, tilt: 6 * dir * fd, gapX: o.gapX, gapH: o.gapH, farAt: o.farAt }, t,
     st: { face: ["gapGlare", "gapWhistle", ring], note: o.note, brimTilt: 8 * fd, lag: [0, -0.2 * (1 - sl) - 0.15 * Math.sin(Math.PI * fd)] }, thatch: 0.3 * Math.sin(Math.PI * clamp(f / 24)), dur: 45 / FPS };
 }
