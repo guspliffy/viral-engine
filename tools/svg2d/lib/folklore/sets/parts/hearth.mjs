@@ -11,7 +11,7 @@
 //   h.mouth  { x, y, s } screen px of the opening's centre (470, 205, 50): where steam / the Devil's arrival comes out; h.flue = the flue mouth (440, 205, 100)
 // cam      any camera with project([x, y, h]) -> { x, y, s } and depth([x, y, h]) in the room's plan cm (RS.cam(view, p, over)); plan: x east, y south, h up, origin NW inner corner.
 // state    "fire"     flames at o.level (default 0.45; 0..1), gold, the shadow source of shots 1-7
-//          "embers"   no flame: a glow bed of ember dots breathing at o.level (default 0.25)
+//          "embers"   no flame: ONE continuous glowing ember bed (3 flat bands + a few brighter coals, S0) breathing at o.level (default 0.25)
 //          "flare"    flame roars up the opening to its lintel, level o.level (default 1), core white, sparks stream; u = seconds since the flare began (ramp 0.25 s)
 //          "wet"      OUT: black wet logs + ash sludge, no light; steam COLUMN for the first 2 s (u = seconds since the water landed) then 3 wisps for ever
 //          "ashBurst" grey puff 0.6 s from the opening (u = seconds since the burst; fire drops 0.6 -> 0 over 0.3 s unless o.level); after 0.6 s it draws nothing, call "wet"
@@ -49,11 +49,20 @@ function bed(c, state, level, T, seed, M) {
     for (let i = 0; i < 4; i++) s += disc(pj(c, [452 + i * 6, 196 + (i % 2) * 18, 15 + (i % 2) * 2]), 3.2, mix(M.iron, M.wash, 0.25), 0.35, 0.4);   // wet sheen on the charred logs
     return s;
   }
-  const lv = clamp(level), n_ = 11;
-  for (let i = 0; i < n_; i++) {
-    const x = 449 + hash(seed + i * 3) * 24, y = 192 + hash(seed + i * 3 + 1) * 26, h = 11 + hash(seed + i * 3 + 2) * 6;
-    const br = clamp(lv * (0.55 + 0.45 * Math.sin(T * (1.2 + hash(seed + i) * 1.6) + i * 2.1)) * 1.6, 0, 1);
-    s += disc(pj(c, [x, y, h]), 3.4 + hash(seed + i + 40) * 2, M.ember, 0.25 + 0.7 * br) + disc(pj(c, [x, y, h + 0.5]), 1.5, M.flame, 0.15 + 0.6 * br * br);
+  // S0 (11 Dec 2026): the ember bed is ONE continuous glowing bed (3 nested flat bands, no gradient) with a few brighter coals, not a scatter of dots
+  const lv = clamp(level), g = clamp(lv * 1.6), br0 = 0.88 + 0.12 * Math.sin(T * 1.3 + seed);
+  const band = (cx, cy, h, rx, ry, fill, a, k) => {
+    const pts = [];
+    for (let i = 0; i < 16; i++) { const an = i / 16 * Math.PI * 2, r = 1 + 0.13 * Math.sin(i * 2.3 + k) + 0.07 * Math.sin(i * 5.1 + k * 2); const q = pj(c, [cx + Math.cos(an) * rx * r, cy + Math.sin(an) * ry * r, h]); if (!q) return ""; pts.push(q); }
+    return `<path d="M${pts.map((q) => `${n(q.x)},${n(q.y)}`).join("L")}Z" fill="${fill}" opacity="${n(a)}"/>`;
+  };
+  if (g > 0.02) {
+    s += band(459, 205, 10, 20, 40, mix(M.ember, M.soot, 0.55), 0.62 * g, seed) + band(460, 205, 11.5, 15, 30, mix(M.ember, M.soot, 0.15), 0.78 * g * br0, seed + 3) + band(461, 205, 13, 9, 18, mix(M.ember, M.flame, 0.5), 0.8 * g * br0, seed + 5);
+    for (let i = 0; i < 4; i++) {
+      const x = 452 + hash(seed + i * 3) * 18, y = 191 + hash(seed + i * 3 + 1) * 28, h = 14 + hash(seed + i * 3 + 2) * 3;
+      const b = clamp(lv * (0.6 + 0.4 * Math.sin(T * (1.2 + hash(seed + i) * 1.6) + i * 2.1)) * 1.6, 0, 1);
+      s += disc(pj(c, [x, y, h]), 3.2 + hash(seed + i + 40) * 1.4, mix(M.ember, M.flame, 0.45), 0.4 + 0.4 * b, 0.6) + disc(pj(c, [x, y, h + 0.4]), 1.3, M.flame, 0.2 + 0.5 * b * b, 0.6);
+    }
   }
   return s;
 }
