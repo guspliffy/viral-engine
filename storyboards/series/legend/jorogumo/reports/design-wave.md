@@ -54,3 +54,7 @@
 ## X4 lie fix (3, 12 DONE)
 - lieSide on the rock (gaps 0-.05 hh, torso 4.6 deg), wake head+shoulders 25 deg; quilt rounded rect 2 hh, girl quilt "girl" #b8323a cream dots; axe haft on the knee mound; drag chest-on-mat. Hanging top leg bends 40 deg at rest only with x = edge - 1.3 k. OPEN: drag arms near straight; hair/hem lag crude.
 - LEARNED: scratchpad shared by sibling agents (use a private subdir); flatArm: elbow may not rise over the shoulder while the wrist is lower; free feet lift the ball (ankle +.17 hh): foot.flat true removes it; rolling a yawed figure turns depth into screen vertical.
+## X1 falls fix (1, 11 DONE; F-FACE/F-LOW plane + black-teal pool still plain-ish at k 250+: OPEN)
+- ANCHORS: F-RISE riseAt 734,1788 k102; fatherBank 300,1848 k118; poleTip 473,1539 | F-BANK riseAt 679,1900 k170; fatherBank 439,1400 k103; poleTip 956,1587 | F-FRAME0 (cx 560) gap 694,772; cliffShadow centre 313,636 area 569x659; girlHead 165,1529 k96; ankle 535,1706. riseAt plan (-43,-425,0).
+- SVG 0.6-1.2 MB a frame (~50 ms build). F-GAP hollow dark under violet. Dawn mist bands read as wedges.
+- LEARNED: scatter() screen-px sampling unprojected onto a plan plane gives equal detail density at any k; scr() drops points behind the lens (bbox fallback to full frame); measure water motion inside poolMask; unproject() rounds to whole cm; F-FRAME0 s ~0.733 px/cm.
