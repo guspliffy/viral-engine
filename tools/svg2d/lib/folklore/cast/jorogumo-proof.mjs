@@ -64,7 +64,7 @@ export const SCENES = {
       return D.svg + `<path d="M${D.out} L${D.out[0] + (yaw ? 260 : 0)},${D.out[1] + (yaw ? 60 : 300)}" stroke="#e9eef6" stroke-width="2" opacity="0.8"/>`; }).join("") + txt(h.mode, 40, 570, 30); } },
   rise: { dur: 2.0, n: 12, crop: [140, 640, 800, 760], draw: (t) => { const wy = 1280, k = 120, r = J.joroRise(t - 0.4), D = J.drawJoro({ x: 540, y: wy, k, yaw: 0, t, ...r.st });
     return bg(1900) + water(wy, 540, r.bulge, k) + D.svg + (D.palms && D.palms.mid[1] < wy - 0.1 * k ? axe(D.palms) : "") + waterLine(wy, t, 540, r.bulge, k); } },
-  strap: { dur: 2.4, n: 10, crop: [140, 640, 800, 760], draw: (t) => { const wy = 1280, k = 120, D = J.drawJoro({ x: 540, y: wy, k, yaw: 0, t, rise: 3.9, hands: "strap", lift: J.joroLift(t - 0.3), face: "held", held: J.joroHeld(t - 1.1), tilt: J.joroTilt(t - 0.7), blink: t < 1.1 ? J.joroBlink(t + 3.1) : 0 });
+  strap: { dur: 3.0, n: 10, crop: [140, 640, 800, 760], draw: (t) => { const wy = 1280, k = 120, D = J.drawJoro({ x: 540, y: wy, k, yaw: 0, t, rise: 3.9, hands: "strap", lift: J.joroLift(t - 0.3), face: "held", held: J.joroHeld(t - 1.8), tilt: J.joroTilt(t - 1.45), blink: t < 1.8 ? J.joroBlink(t + 3.1) : 0 });
     return bg(1900) + water(wy) + D.svg + sandal(D.strap.at, k, D.strap.side) + waterLine(wy, t); } },
   sink: { dur: 1.4, n: 10, crop: [140, 640, 800, 760], draw: (t) => { const wy = 1280, k = 120, s = J.joroSink(t - 0.3, { hands: "strap" }), D = J.drawJoro({ x: 540, y: wy, k, yaw: 0, t, face: "held", ...s.st });
     return bg(1900) + water(wy) + D.svg + (D.strap.at[1] < wy - 0.3 * k ? sandal(D.strap.at, k, D.strap.side) : "") + waterLine(wy, t); } },
@@ -96,23 +96,24 @@ function sheets(want) {
     jobs.push(["joro-woman.jpg", 1200, 1130, g]);
   }
   if (all || want.includes("faces")) {
-    const Wc = 240, Hc = 240, rows = [
+    const Wc = 240, Hc = 212, rows = [
       [["sweet", {}], ["held", { face: "held" }], ["black", { face: "black" }], ["talk", { talk: 1 }], ["tilt 10", { face: "held", tilt: 10 }]],
       [["sweet 3/4", { yaw: 35 }], ["held 3/4", { yaw: -35, face: "held" }], ["black 3/4", { yaw: 35, face: "black" }], ["blink", { blink: 1 }], ["held, f 5 of 10", { face: "held", held: J.joroHeld(5 * F30) }]],
       [["sweet profile", { yaw: 90 }], ["held profile", { yaw: -90, face: "held" }], ["black profile", { yaw: 90, face: "black" }], ["talk 3/4", { yaw: 35, talk: 0.7 }], ["black tilt", { face: "black", tilt: 10, yaw: -35 }]] ];
     let g = `<rect width="1200" height="${5 * Hc + 250}" fill="#3a3560"/>`;
-    rows.forEach((row, r) => row.forEach(([nm, o], i) => { resetIds(); const k = 150, x = i * Wc + Wc / 2, y = r * Hc + 120, D = J.drawJoro({ x, y: y + 7.3 * k, k, t: 0.4, ...o }, { silent: true }); g += cell(D.svg, [i * Wc, r * Hc, Wc, Hc], i * Wc, r * Hc, Wc, Hc, nm + "  k 150"); }));
+    rows.forEach((row, r) => row.forEach(([nm, o], i) => { resetIds(); const k = 150, x = i * Wc + Wc / 2, y = r * Hc + 104, D = J.drawJoro({ x, y: y + 7.3 * k, k, t: 0.4, ...o }, { silent: true }); g += cell(D.svg, [i * Wc, r * Hc, Wc, Hc], i * Wc, r * Hc, Wc, Hc, nm + "  k 150"); }));
     // phone size strip: the same five states at k 60 (a full-figure shot)
     [["sweet", {}], ["held", { face: "held" }], ["black", { face: "black" }], ["talk", { talk: 1 }], ["tilt", { face: "held", tilt: 10 }], ["sweet 3/4", { yaw: 35 }], ["held 3/4", { yaw: 35, face: "held" }], ["black 3/4", { yaw: 35, face: "black" }], ["held prof", { yaw: 90, face: "held" }], ["black prof", { yaw: 90, face: "black" }]].forEach(([nm, o], i) => { resetIds(); const k = 60, x = i * 120 + 60, y = 3 * Hc + 60, D = J.drawJoro({ x, y: y + 7.3 * k, k, t: 0.4, ...o }, { silent: true }); g += cell(D.svg, [i * 120, 3 * Hc, 120, 130], i * 120, 3 * Hc, 120, 130, nm + " k 60"); });
     // the false girl: front and 3/4: her own face, black eyes (cut), + smile (12 f), face up
-    const fy = 3 * Hc + 130; [[0.3, "her own face"], [0.8, "black eyes (cut)"], [1.2, "smile f 6 of 12"], [1.6, "smile, frozen"], [2.9, "face up (nod -18)"]].forEach(([t, nm], i) => { g += frame("falseGirl", t, [150, 640, 300, 300], i * Wc, fy, Wc, Hc, nm) + frame("falseGirl", t, [640, 640, 300, 300], i * Wc, fy + Hc, Wc, Hc, nm + " 3/4"); });
+    const fy = 3 * Hc + 130; [[0.3, "her own face"], [0.8, "black eyes (cut)"], [1.2, "smile f 6 of 12"], [1.6, "smile, frozen"], [2.9, "face up (nod -18)"]].forEach(([t, nm], i) => { g += frame("falseGirl", t, [150, 545, 300, 265], i * Wc, fy, Wc, Hc, nm) + frame("falseGirl", t, [640, 545, 300, 265], i * Wc, fy + Hc, Wc, Hc, nm + " 3/4"); });
     jobs.push(["joro-faces.jpg", 1200, fy + 2 * Hc, g]);
   }
   if (all || want.includes("moves")) {
-    const cw = 120, ch = 150, rows = [["spin", [0, 520, 380, 475], 12, 0.05, 3.7, "spin / pull / pause (front)"], ["spin", [660, 520, 380, 475], 12, 0.05, 3.7, "the same in profile"], ["rise", [300, 700, 480, 600], 12, -8 * F30 + 0.4, 34 * F30 + 0.4, "rise f -8 .. 34"], ["strap", [260, 640, 480, 600], 10, 0.2, 2.3, "strap: lift 14 f, tilt, sweet -> held"], ["sink", [300, 700, 480, 600], 10, 0.3, 1.0, "sink 20 f, hair last"], ["hand", [300, 960, 480, 400], 10, 0.3, 1.45, "the pale hand"], ["glide", [0, 900, 1080, 860], 6, 0.1, 2.0, "glide"]];
+    const cw = 120, ch = 150, rows = [["spin", [0, 520, 380, 475], [0, 2, 4, 6, 8, 10, 12, 14, 16, 31, 34, 37].map((f) => f / 30), 0, 0, "spin 16 f a turn, then pull (front)"], ["spin", [660, 520, 380, 475], [30, 33, 36, 39, 42, 58, 62, 66, 72, 82, 86, 90].map((f) => f / 30), 0, 0, "pull 12 f, pause f 60-84, pull (profile)"], ["rise", [300, 700, 480, 600], 12, -8 * F30 + 0.4, 34 * F30 + 0.4, "rise f -8 .. 34"], ["strap", [260, 640, 480, 600], [9, 15, 21, 26, 31, 37, 43, 48, 56, 70].map((f) => f / 30), 0, 0, "strap: lift 34 f (from f 9), tilt, sweet -> held"], ["sink", [300, 700, 480, 600], 10, 0.3, 1.0, "sink 20 f, hair last"], ["hand", [400, 1040, 280, 233], 10, 0.3, 1.45, "the pale hand"], ["glide", [0, 900, 1080, 860], 6, 0.1, 2.0, "glide"]];
     let g = `<rect width="1200" height="${rows.length * ch + ch}" fill="${NIGHT}"/>`, y = 0;
     for (const [id, crop, nfr, t0, t1, lab] of rows) { const wCell = id === "glide" ? 200 : id === "hand" ? 120 : cw, hCell = id === "glide" ? 160 : id === "hand" ? 100 : ch;
-      for (let i = 0; i < nfr; i++) { const t = t0 + (t1 - t0) * i / (nfr - 1); g += frame(id, t, crop, i * wCell, y, wCell, hCell, i ? `f ${Math.round((t - (id === "rise" ? 0.4 : id === "sink" || id === "hand" ? 0.3 : 0)) * 30)}` : lab); }
+      const ts = Array.isArray(nfr) ? nfr : Array.from({ length: nfr }, (_, i) => t0 + (t1 - t0) * i / (nfr - 1));
+      for (let i = 0; i < ts.length; i++) { const t = ts[i]; g += frame(id, t, crop, i * wCell, y, wCell, hCell, i ? `f ${Math.round((t - (id === "rise" ? 0.4 : id === "sink" || id === "hand" ? 0.3 : 0)) * 30)}` : lab); }
       y += hCell; }
     jobs.push(["joro-moves.jpg", 1200, y, g]);
   }
