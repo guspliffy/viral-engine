@@ -1,0 +1,6 @@
+# Jorōgumo proof board "moves" (F1, 11 Dec 2026): the strips were looked at on sheets/joro-moves.jpg.
+intended sink ARM_POP joro.*   the WHOLE figure sinks 4.15 hh in 20 f (DESIGN: joroSink, ease in); the arms do not move against the body
+intended sink HAND_POP joro.*  the same sink: the hands ride down with the body
+intended sink LEG_POP joro.*   the same sink: the legs are under the kimono and under the water
+intended rise ARM_RATIO joro.*   hands "palms" (FABLE-CHECK 10, X3): the forearm comes forward at the lens, drawn at 0.22-0.3 of its length
+intended rise HAND_SIZE joro.*   the same palms: the open mitten points at the lens (handF 0.62), palm up under the axe handle

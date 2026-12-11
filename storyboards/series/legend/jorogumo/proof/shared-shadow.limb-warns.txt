@@ -1,0 +1,4 @@
+# F2 shared shadow board: the shadow legs are logged in screen px (after projection)
+# (legcheck --every only) intended tatami LEG_POP matsh.* shadow pairs unfold in 7 f each (DESIGN: 5 f, shot 39 stretches it to 20 f in all), on a 1.6 x floor projection
+intended wall LEG_POP wallsh.* shadow pairs unfold in 5 f each by DESIGN 1 Shadow
+# (legcheck --every only) intended cliff LEG_POP cliffsh.* shadow pairs unfold in 5 f each by DESIGN 1 Shadow

@@ -688,17 +688,80 @@ function plaitFront(person, G, c) {
 // drawLayered gives the figure a copy of the person whose hair has no behind-the-torso piece in the views where plaitFront draws its own
 const withoutBackPlait = (person) => ({ ...person, def: { ...person.def, hair: (F, c, ctx) => { const h = person.def.hair(F, c, ctx); return plaitShown(F) ? { ...h, back: "" } : h; } } });
 
+// ------------------------------------------------------------------------------------------------ tenugui (Jorogumo, 11 Dec 2026, K1; DESIGN 3 + I6)
+// tenugui: any person (made for the man / woodcutter). A cotton towel tied round the head, knot at the back: band 0.16 hh high at the forehead (head-local y -0.35 .. -0.19, just over the brows,
+// rim 0.05 wider than the skull, dips 0.03 at the front; hair shows above it), cream #efe9da / #d6cfbd (keys tenu, tenuS), two rows of indigo dots r 0.02 every 0.11 along the
+// band #34466b (key tenuDot; from k 50; the rows stagger, the dots ride round with the yaw and squash at the sides), a SMALL knot 0.10 at the back (no bow), two tails 0.22 and
+// 0.28 long, 0.09 wide, hanging from the knot with a +-14 deg splay. EVERY yaw: front half of the band over the head, knot + tails behind the head until they come round
+// (|yaw| > ~90 they show beyond the skull; from behind they lie over the nape). Tails lag in a run: pose.lag (hh, + = screen right, tip offset; the clip feeds the 3 f lag),
+// else -face side x 0.12 x pose.cloth.run. Near arms mask the band (a raised hand stays in front). Draws from k 12 (no dots below k 50).
+const TENU = { tenu: "#efe9da", tenuS: "#d6cfbd", tenuDot: "#34466b" };
+const tn = (c, key) => c[key] ?? TENU[key];
+const TY0 = -0.35, TY1 = -0.19, TRIM = 1.05;
+function tenuguiGeo(person, G) {
+  const F = headOf(person, G), yaw = F.yaw * D2R, R = F.rx * TRIM, yc = (TY0 + TY1) / 2;
+  const bK = -Math.PI / 2 - yaw;   // ring angle of the knot (back of the head) measured as the screen angle: x = R cos b, depth = sin b
+  return { F, yaw, R, yc, bK, sK: Math.sin(bK) };
+}
+function tenuguiKnot(person, G, c, geo) {
+  const { F, R, yc, bK } = geo, { k, pose } = G, run = clamp(pose?.cloth?.run ?? 0), lag = pose?.lag ?? -F.f * 0.12 * run;
+  const kx = (R + 0.03) * Math.cos(bK), ky = yc + 0.03 * Math.sin(bK) * 0 - 0.0, col = tn(c, "tenu"), colS = tn(c, "tenuS");
+  const P = (x, y) => F.p(kx + x, ky + y);
+  let s = "";
+  const tails = [[0.28, -13, 0.5, -0.025], [0.22, 15, 0.8, 0.025]];
+  for (const [len, deg, sh, bx] of tails) {
+    const a = deg * D2R, st = [0, 0.33, 0.66, 1], L = [], Rr = [];
+    for (const u of st) {
+      const w = lerp(0.04, 0.045, u), cx = bx + Math.sin(a) * len * u + lag * Math.pow(u, 1.5) * (1 + sh * 0.3), cy = 0.02 + Math.cos(a) * len * u;
+      const wob = 0.012 * Math.sin(u * 5 + deg);
+      L.push(P(cx - w + wob, cy)); Rr.push(P(cx + w + wob, cy));
+    }
+    const tip = Rr[3], tipL = L[3], cutY = 0.012;
+    const pts = [...L, [tipL[0] + (tip[0] - tipL[0]) * 0.5, (tipL[1] + tip[1]) / 2 + cutY * k], ...Rr.slice().reverse()];
+    s += shape(smoothD(pts, true, 0.2), pts, col, colS, k, { band: 0.35 });
+    if (k >= 70) s += line([L[1], L[2]].map((q, i) => [q[0] + (Rr[i + 1][0] - q[0]) * 0.15, q[1]]), colS, lineW(k) * 0.8, { smooth: false });
+  }
+  const kn = [P(-0.055, 0), P(-0.04, -0.045), P(0.02, -0.055), P(0.055, -0.01), P(0.04, 0.045), P(-0.02, 0.055)];
+  s += shape(smoothD(kn, true, 0.35), kn, col, colS, k, { band: 0.4 });
+  if (k >= 70) s += line([P(-0.03, -0.01), P(0.0, 0.015), P(0.03, 0.0)], colS, lineW(k) * 0.8, { smooth: true });
+  return s;
+}
+function tenugui(person, G, c) {
+  const { k, R: B, pose } = G; if (k < 12) return "";
+  const geo = tenuguiGeo(person, G), { F, R, yc } = geo, col = tn(c, "tenu"), colS = tn(c, "tenuS"), N = 28, top = [], bot = [];
+  const h = (TY1 - TY0) / 2;
+  for (let i = 0; i <= N; i++) { const b = (i / N) * Math.PI, y = yc + 0.03 * Math.sin(b); top.push(F.p(R * Math.cos(b), y - h)); bot.push(F.p(R * Math.cos(b), y + h)); }
+  const pts = [...top, ...bot.slice().reverse()];
+  let g = shape(smoothD(pts, true, 0.12), pts, col, colS, k, { band: 0.3 });
+  if (k >= 50) {
+    const pitch = 0.11 / R, dr = Math.max(1.2, 0.02 * k), dc = tn(c, "tenuDot");
+    for (const [row, dy, off] of [[0, -0.04, 0], [1, 0.04, 0.5]]) for (let i = 0; i * pitch < 2 * Math.PI; i++) {
+      const b = ((i + off) * pitch) - geo.yaw, sb = Math.sin(b); if (sb < 0.16) continue;
+      const q = F.p(R * Math.cos(b), yc + 0.03 * sb + dy);
+      g += ellipse(q, Math.max(0.8, dr * (0.4 + 0.6 * sb)), dr, dc);
+    }
+  }
+  if (geo.sK > 0.0) g += tenuguiKnot(person, G, c, geo);
+  const sY = Math.sin((B.Y ?? 0) * D2R), P = person.fig.P;
+  const [mk, mid] = maskOf(armHoles(B, k, P, Math.abs(sY) < 0.3, 0.12));
+  return mk + `<g mask="url(#${mid})">${g}</g>`;
+}
+function tenuguiUnder(person, G, c) {
+  const { k } = G; if (k < 12) return "";
+  const geo = tenuguiGeo(person, G); return geo.sK > 0.0 ? "" : tenuguiKnot(person, G, c, geo);
+}
+
 function colours(person, map = {}) {
   const C = (v) => (v == null ? null : v[0] === "#" ? v : map[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, tenugui };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "tenugui"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
-const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront"];   // Painted Skin layers have their own k gates
-export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder };
+const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "tenugui"];   // Painted Skin layers have their own k gates
+export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder, tenugui: tenuguiUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
   const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn

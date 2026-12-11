@@ -1,0 +1,4 @@
+# F2 true form board: she has no arms (DESIGN 1 True form); the 8 legs are logged as creature legs
+intended * NO_ARMS * the true form has no arms by design
+# (legcheck --every only) intended ceiling LEG_POP joro.* the TWANG unfold is 8 f per pair by DESIGN 1 Motion (fast, eased, no one-frame jump)
+# (legcheck --every only) intended ceiling-wide LEG_POP joro.* the TWANG unfold is 8 f per pair by DESIGN 1 Motion (fast, eased, no one-frame jump)
