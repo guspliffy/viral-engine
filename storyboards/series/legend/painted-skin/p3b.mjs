@@ -78,7 +78,7 @@ function draw36(t, x) {
   const P2 = [P1[0], P1[1] - 0.2, 0.25];                                           // lowered 0.2 hh
   const P3 = [P1[0], P1[1] + PALM_DY - 1.1, 0.8];                                            // chest height, 0.8 hh toward the lens
   const target = (tt) => { const a = seg(tt, 79.60, 79.95), b = seg(tt, 79.95, 80.45); return [lerp(lerp(P1[0], P2[0], a), P3[0], b), lerp(lerp(P1[1], P2[1], a), P3[1], b), lerp(lerp(P1[2], P2[2], a), P3[2], b)]; };
-  const stH = reachTo(Am, base, "L", target, { t, t0: 79.0, ramp: 0.5, pose: "open", step: false, touch: { id: "madman" } });
+  const stH = reachTo(Am, base, "L", target, { t, t0: 78.9, ramp: 0.65, pose: "open", step: false, touch: { id: "madman" } });
   const pm = holdR(stH.pose), man = drawLayered(mad, pm, at) + stickR(pm, at);   // the stick stays in his R hand (35 -> 36 -> 37 -> 38), the L hand spits / reaches
   const lit = bodyLight(mad, pm, at, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
@@ -143,10 +143,10 @@ function tcTable() {
 }
 const walkAt = (t) => { const T = tcTable(), f = clamp((t - 83.30) * 120, 0, T.length - 1.001), i = Math.floor(f), w = f - i; return { tc: lerp(T[i][1], T[i + 1][1], w), y: lerp(T[i][2], T[i + 1][2], w) }; };
 
-// Chen FOLLOWS him (F-fix S32, 11 Dec): the same depth walk (yaw 180) on the lane x +50 cm, from [50, 205] at the cut to the top step [50, 22] by 85.05 (the cadence is warped by one factor so the root z advance
+// Chen FOLLOWS him (F-fix S32, 11 Dec): the same depth walk (yaw 180) on the lane x +50 cm, from [50, 235] at the cut to the top step [50, 22] by 85.05 (the cadence is warped by one factor so the root z advance
 // matches, planted feet by construction), she halts there at the doorway (feet where the last step left them) while the dark has closed over him at 85.10: she is at the door when it is empty. The silk of S39 is in her R hand (carry).
 const CWD = Ac.walk(10), CROOTZ = (tc) => (play(0.7 + tc, CWD).pose.root?.[2] ?? 0), CC = carry(Ac, [CWD], "R", PP.holdSpec("silk", 1, { drape: 0.3 }));
-const CX = 50, CY0 = 205, CY1 = 22, CT0 = 83.30, CT1 = 85.05, CTC0 = 0.6, CSLOW = 84.75;
+const CX = 50, CY0 = 235, CY1 = 22, CT0 = 83.30, CT1 = 85.05, CTC0 = 0.6, CSLOW = 84.75;
 let CTT = null;     // [t, tc] every 1/120 s: constant cadence a, easing to a stop 84.75 -> 85.05
 function chenTable() {
   if (CTT) return CTT;
@@ -205,7 +205,7 @@ function draw39(t, x) {
   const at = { x: q.x, y: q.y, k, yaw: 60, on: "floor" };
   const base = { ...ks, Y: 60, pose: { ...ks.pose, pitch: 20 * retch, expr: t >= 87.05 ? "scream" : "calm" } };
   const wipe = (tt) => { const dxh = t < 86.85 ? 0.15 * Math.sin(2 * Math.PI * (tt - 85.45)) : 0; return toHH(at, chest[0] + dxh * k, chest[1], 0); };
-  const cs = reachTo(Ac3, base, "R", wipe, { t, t0: 85.43, ramp: 0.45, pose: "hold", step: false });
+  const cs = reachTo(Ac3, base, "R", wipe, { t, t0: -1, ramp: 0.25, pose: "hold", step: false });
   const sil = PP.holdSpec("silk", k / HH, { drape: 0.3 });
   const hs = holdProp(chen, cs.pose, { ...at, x: at.x + cs.x * k }, "R", sil);
   const cat = { ...at, x: at.x + cs.x * k, yaw: cs.Y };
