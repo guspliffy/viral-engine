@@ -47,7 +47,7 @@ function atForHead(person, pose, yaw, k, to) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 4
-const TURN0 = 6.48, TURNDUR = 1.1, TURNLEAD = 0.1;
+const TURN0 = 6.45, TURNDUR = 1.5, TURNLEAD = 0.1;   // spec fallback (ARM_POP at k 370 with dur 1.1 from 6.48): dur 1.5 starting 6.45
 let CLIP4 = null, AT4 = null;
 function girl4(t) {
   CLIP4 ??= turnTo(Ag, Ag.rest(0), -150, { via: "front", dur: TURNDUR, lead: TURNLEAD });
@@ -137,7 +137,7 @@ function draw6(t, x) {
   const gat0 = { x: 0, y: 0, k: gk, yaw: -90, on: "floor" };
   const gh = headProbe(girl, gpose, gat0);
   const gat = { ...gat0, x: wc.x - gh[0], y: wc.y - 10 - gh[1] };
-  const sil = win > 0.01 ? PS.girlShadow(girl, gpose, gat, { col: PK.E.shadowPaper }) : "";
+  const sil = win > 0.01 ? PS.girlShadow(girl, gpose, gat, { col: PK.E.shadowPaper, silent: true }) : "";
   const S = SD.layers(v, t, { candle: lv, t, wide: true, faces: faceBoxes() });
   const set = S.back + S.mid + S.wall + sil + S.yard + pool + wSvg + wLit + S.front + S.light;
   return finish(set, t);
