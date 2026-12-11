@@ -118,8 +118,8 @@ const jdCam = (view, p = 0, over = {}) => JD_VIEWS[view] ? RS.cam(JD_VIEWS[view]
 function jdSpots(view) {
   const c = jdCam(view, 0), out = [];
   for (const [, x, y, h0] of JD_VIEWS[view].marks) {
-    const f = c.project([x, y, h0]), h = c.project([x, y, h0 + 163]);
-    if (c.depth([x, y, h0]) < 30 || h.x < 0 || h.x > 1080 || h.y < -40 || h.y > 1900 || f.y > 4200 || f.s * HH < 12 || f.s * HH > 700) continue;
+    const f = c.project([x, y, h0]);   // marks are not always standing (kneeling, lying, hooves): keep every mark whose feet land in or just off the frame
+    if (c.depth([x, y, h0]) < 30 || f.x < -60 || f.x > 1140 || f.y < 0 || f.y > 2600 || f.s * HH < 12 || f.s * HH > 700) continue;
     out.push([Math.round(f.x), Math.round(f.y), +(HH * f.s).toFixed(1)]);
   }
   return out;
