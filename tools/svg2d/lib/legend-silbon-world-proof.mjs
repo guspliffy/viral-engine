@@ -34,16 +34,16 @@ export function scene(v, name = v.name) {
   const ball = (p, r, fill, op = 1, order = null) => P.push({ k: "c", p, r, fill, op, z: order ?? cam.depth(p) });
   const ring = (c, r, n = 14) => Array.from({ length: n }, (_, i) => [c[0] + r * Math.cos(i / n * 6.2832), c[1] + r * Math.sin(i / n * 6.2832), c[2]]);
   const Hh = PLAN.HOUSE, B = PLAN.BACKWALL, R = PLAN.ROOF, topAt = (y) => Hh.topBack + (Hh.topFront - Hh.topBack) * Math.min(1, Math.max(0, (y - B.yIn) / (Hh.yFront - B.yIn)));
-  const G = -1e9;
+  const G = 1e9;   // far-first order: the ground planes are drawn before everything
   // ground + floor
-  poly([[-2500, -700, 0], [2500, -700, 0], [2500, 5200, 0], [-2500, 5200, 0]], "#8c9096", 1, "none", 0, G + 2);
-  poly([[Hh.x0, B.yIn, 0], [Hh.x1, B.yIn, 0], [Hh.x1, 0, 0], [Hh.x0, 0, 0]], "#b7a58c", 1, "#555", 1.5, G + 1);
-  for (let x = -1500; x <= 1500; x += 100) line([x, -700, 0], [x, 1400, 0], "#7d8187", 1, G + 3);
-  for (let y = -700; y <= 1400; y += 100) line([-1500, y, 0], [1500, y, 0], "#7d8187", 1, G + 3);
-  poly([[Hh.x0 - 18, 18, 0], [Hh.x1 + 18, 18, 0], [Hh.x1 + 18, 240, 0], [Hh.x0 - 18, 240, 0]], "#a3927a", 0.9, "#555", 1, G + 4);   // corredor floor
+  poly([[-2500, -700, 0], [2500, -700, 0], [2500, 5200, 0], [-2500, 5200, 0]], "#8c9096", 1, "none", 0, G);
+  poly([[Hh.x0, B.yIn, 0], [Hh.x1, B.yIn, 0], [Hh.x1, 0, 0], [Hh.x0, 0, 0]], "#b7a58c", 1, "#555", 1.5, G - 1);
+  for (let x = -1500; x <= 1500; x += 100) line([x, -700, 0], [x, 1400, 0], "#7d8187", 1, G - 2);
+  for (let y = -700; y <= 1400; y += 100) line([-1500, y, 0], [1500, y, 0], "#7d8187", 1, G - 2);
+  poly([[Hh.x0 - 18, 18, 0], [Hh.x1 + 18, 18, 0], [Hh.x1 + 18, 240, 0], [Hh.x0 - 18, 240, 0]], "#a3927a", 0.9, "#555", 1, G - 3);   // corredor floor
   // moon line on the floor (amber)
   const ml = SW.moonLine(v, { level: 0.45 });
-  for (const b of ml.bays) poly(b.quad.map((p) => [p[0], p[1], 0.3]), b.entry ? "#ffd070" : "#e9c070", 0.8, "#b8862a", 1, G + 5);
+  for (const b of ml.bays) poly(b.quad.map((p) => [p[0], p[1], 0.3]), b.entry ? "#ffd070" : "#e9c070", 0.8, "#b8862a", 1, G - 4);
   // walls: back (inner face) with the gap, sides, front with the door
   poly([[Hh.x0, B.yIn, 0], [Hh.x1, B.yIn, 0], [Hh.x1, B.yIn, B.top], [Hh.x0, B.yIn, B.top]], "#b9bcc2", 0.55);
   for (let i = 0; i + 1 < PLAN.RAFTERS.length; i++) { const a = PLAN.RAFTERS[i], b = PLAN.RAFTERS[i + 1]; const e = a === PLAN.ENTRY.x0 && b === PLAN.ENTRY.x1;
@@ -71,7 +71,7 @@ export function scene(v, name = v.name) {
   poly([[PLAN.PORCH.bench.x0, 12, 40], [PLAN.PORCH.bench.x1, 12, 40], [PLAN.PORCH.bench.x1, 36, 40], [PLAN.PORCH.bench.x0, 36, 40]], "#9a8a6a", 0.8);
   line([-300, 60, 0], [-300, 60, 90], "#6a5a46", 5);
   for (let x = -1500; x <= 1500; x += 150) line([x, PLAN.YARD.fenceY, 0], [x, PLAN.YARD.fenceY, 130], "#6a5a46", 3);
-  const co = PLAN.YARD.corral; poly([[co.x0, co.y0, 0], [co.x1, co.y0, 0], [co.x1, co.y1, 0], [co.x0, co.y1, 0]], "#9a8a6a", 0.25, "#5a4a36", 3, G + 6);
+  const co = PLAN.YARD.corral; poly([[co.x0, co.y0, 0], [co.x1, co.y0, 0], [co.x1, co.y1, 0], [co.x0, co.y1, 0]], "#9a8a6a", 0.25, "#5a4a36", 3, G - 5);
   // S2 props: table, candle, plate, hammocks, posts, row
   const T = PLAN.TABLE, tb = (h) => [[T.x0, T.y0, h], [T.x1, T.y0, h], [T.x1, T.y1, h], [T.x0, T.y1, h]];
   poly(tb(T.h), "#9c7a52", 0.9, "#4a3a22", 1.5); for (const [x, y] of [[T.x0, T.y1], [T.x1, T.y1], [T.x0, T.y0 + 4], [T.x1, T.y0 + 4]]) line([x, y, 0], [x, y, T.h], "#4a3a22", 4);
