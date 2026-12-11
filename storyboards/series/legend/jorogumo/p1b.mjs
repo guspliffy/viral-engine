@@ -78,7 +78,7 @@ function dadAt(v, P, K, A, tt, hands, o = {}) {
   let st = { ...K.at(tt) };
   for (const h of hands) {
     const tg = (ut) => { const p = h.target(ut); return [(p[0] - org[0]) / k, (org[1] - p[1]) / k]; };
-    st = reachTo(A, st, h.side, tg, { t: h.ut, t0: h.t0, ramp: h.ramp, step: h.step ?? false, lean: 8, pose: h.pose ?? "hold" });
+    st = reachTo(A, st, h.side, tg, { t: h.ut, t0: h.t0, ramp: h.ramp, step: h.step ?? false, lean: h.lean ?? 8, pose: h.pose ?? "hold" });
   }
   const pose = { ...st.pose, expr: o.expr ?? "stern", head: { ...st.pose.head, yaw: o.headYaw ?? st.pose.head?.yaw ?? 0 } };
   const at = { x: q.x + (st.x ?? 0) * k, y: q.y, k, yaw: st.Y, on: "floor" };
@@ -242,18 +242,20 @@ function draw8C(t, x) {
   begin();
   const uC = t - x.cut[1], th = 1.0, v = reframe(V8C_0, 0.40, AN.ankle, [560, 1250]), ut = t - T0;
   const S = FW.pool(v, t, { dawn: 0, threat: th, seed: 1 });
-  const yw = v.yaw * Math.PI / 180, rr = [-Math.sin(yw), Math.cos(yw)], FCp = [AN.ankle[0] - 20 * rr[0], AN.ankle[1] - 20 * rr[1], 30];   // no plan point in the spec: kneel on the rock 0.8 hh to the screen left of her foot (assumption)
+  const FCp = [AN.ankle[0] - 35, AN.ankle[1] + 40, AN.ankle[2]];   // D7: kneel point = ankle + [-35, +40, 0] along her shins
   const fq = pt(v, FCp), kd = 25.5 * fq.s;
   const grabAt = [fq.x + 0.6 * kd, fq.y - 2.6 * kd];
   const g = girlG(v, t, { slide: 0.45, sink: (tt) => lerp(1.0, 0.6, sm((tt - x.cut[1]) / 0.8)), wake: 0.7, grabAt, lids: "open", expr: "fear" });
   const lim = g.lim, sp = pt(v, AN.stump), far = [sp.x, sp.y], head = TH.loopHead(far, lim, { turns: 5 });
-  const wind = 1 - clamp((uC - 0.15) / 0.50), lip = pt(v, AN.rockEdge);
+  const wind = 1 - clamp(uC / 0.50), lip = pt(v, AN.rockEdge);   // D7: the loops wind 1 -> 0 by 14.95
   let thr = { back: "", front: "" };
-  if (uC < 0.65) {
+  if (uC < 0.50) {
     thr = TH.thread([far, head], "loops", t, { k: 5, hh: g.k, around: lim, turns: 5, wind, tight: 1, threat: 1 });
     thr.back = TH.thread([far, head], "taut", t, { k: 5, hh: g.k, threat: 1 }) + thr.back;
   } else {
-    const a = sm((uC - 0.65) / 0.2), end = [lerp(head[0], lip.x, a), lerp(head[1], lip.y, a)];
+    // peeled off: the free end lifts over the heel and lies 0.7 hh clear of her ankle (toward the rock lip) before the cut at 15.35
+    const a = sm((uC - 0.50) / 0.30), dx = lip.x - lim.ankle[0], dy = lip.y - lim.ankle[1], dl = Math.hypot(dx, dy) || 1;
+    const tgt = [lim.ankle[0] + dx / dl * 0.7 * g.k, lim.ankle[1] + dy / dl * 0.7 * g.k - 0.25 * g.k], end = [lerp(head[0], tgt[0], a), lerp(head[1], tgt[1], a)];
     thr.back = TH.thread([far, end], "tighten", t, { k: 5, hh: g.k, tight: 1 - a, sag: 40, threat: 1 });
   }
   const F = dadAt(v, FCp, KN, Ad, ttOf(t), [{ side: "L", target: () => lim.ankle, t0: 0, ramp: 0.15, ut: uC, step: true }, { side: "R", target: () => [fq.x + 0.9 * kd, fq.y - 0.15 * kd], t0: -5, ramp: 0.2, ut: uC, pose: "open" }], { expr: "stern" });
