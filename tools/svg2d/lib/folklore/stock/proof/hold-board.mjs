@@ -18,19 +18,19 @@ const woman = makeStock("woman", { owner: "ana" }), man = makeStock("man", { own
 const AW = actor(woman, { dir: 1 }), AM = actor(man, { dir: 1 }), AC = actor(child, { dir: 1 });
 const KW = 88, KM = 84, KC = 92, XW = 300, XM = 170, XC = 250;
 
-// ---- shot 1: latch. Hand weight ramps 0.4 s from t 0.3 (at the latch by 0.7), out 4.4 -> 4.8
-const LATCH = { x0: 3.3, y: 6.4, slide: [1.6, 2.6], lift: [2.8, 3.5], r0: 0.3, r1: 4.8 };   // world hh from the woman's rest spot / floor
+// ---- shot 1: latch. Hand weight ramps 0.8 s (a long reach: the elbow moves as fast as the hand) from t 0.3 (at the latch by 1.1), out 4.0 -> 4.8
+const LATCH = { x0: 3.3, y: 6.4, slide: [1.6, 2.6], lift: [2.8, 3.5], r0: 0.2, r1: 4.9, ramp: 1.0 };   // world hh from the woman's rest spot / floor
 const latchAt = (t) => [LATCH.x0 - 0.3 * ease((t - LATCH.slide[0]) / (LATCH.slide[1] - LATCH.slide[0])), LATCH.y + 0.25 * ease((t - LATCH.lift[0]) / (LATCH.lift[1] - LATCH.lift[0]))];
-const latchHeld = (t) => t >= LATCH.r0 + 0.4 && t <= LATCH.r1 - 0.4;
+const latchHeld = (t) => t >= LATCH.r0 + LATCH.ramp && t <= LATCH.r1 - LATCH.ramp;
 const latch = { id: "latch", grip: [0, 0], len: 100, draw: (x, y) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-46" y="-9" width="100" height="18" rx="5" fill="#5a4a44" stroke="${INK}" stroke-width="3"/><rect x="-16" y="-17" width="22" height="34" rx="6" fill="#7a6458" stroke="${INK}" stroke-width="3"/></g>` };
 const doorX = XW + 2.6 * KW;   // the door leaf, left edge
 function shot1(t) {
-  const st = reachTo(AW, AW.rest(t), "L", latchAt, { t, t0: LATCH.r0, t1: LATCH.r1, ramp: 0.4 });
+  const st = reachTo(AW, AW.rest(t), "L", latchAt, { t, t0: LATCH.r0, t1: LATCH.r1, ramp: LATCH.ramp });
   const at = { x: XW + st.x * KW, y: FLOOR, k: KW, yaw: st.Y, on: "floor" };
   const lw = latchAt(t), lx = XW + lw[0] * KW, ly = FLOOR - lw[1] * KW;
   let back = `<rect x="${doorX}" y="560" width="330" height="${FLOOR - 560}" fill="#6b4a3a" stroke="${INK}" stroke-width="5"/>`;
   for (let i = 1; i < 3; i++) back += `<line x1="${doorX + 110 * i}" y1="560" x2="${doorX + 110 * i}" y2="${FLOOR}" stroke="${INK}" stroke-width="3" opacity="0.5"/>`;
-  back += `<rect x="${XW + 3.0 * KW - 60}" y="${FLOOR - 6.65 * KW - 8}" width="${0.3 * KW + 120}" height="${0.25 * KW + 16}" fill="#3b2a24" opacity="0.55"/>`;   // the track the latch runs in
+  back += `<rect x="${XW + 2.5 * KW}" y="${FLOOR - 6.65 * KW - 8}" width="${1.3 * KW}" height="${0.25 * KW + 16}" fill="#3b2a24" opacity="0.55"/>`;   // the track the latch runs in
   const fig = drawStock(woman, st.pose, at);
   if (latchHeld(t)) { const h = holdProp(woman, st.pose, at, "L", latch); return { back, fig, front: h.svg, k: KW, x: at.x }; }
   logProp({ id: "latch", at: [lx, ly], grip: [lx, ly], free: "bolted to the door (slides in its track)" });
@@ -47,16 +47,16 @@ function shot2(t) {
 }
 
 // ---- shot 3: handset on a table (top 2.75 hh at x 1.3 .. 3.9), the near (R) hand
-const TB = { top: 2.75, a: 1.3, b: 3.9 }, HX = 2.3;
-const handset = { id: "handset", grip: [0, 0], len: 150, base: [0, 14], draw: (x, y, rot) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})"><rect x="-76" y="-12" width="152" height="26" rx="12" fill="#2f3a44" stroke="${INK}" stroke-width="3"/><rect x="-86" y="-20" width="34" height="38" rx="12" fill="#2f3a44" stroke="${INK}" stroke-width="3"/><rect x="52" y="-20" width="34" height="38" rx="12" fill="#2f3a44" stroke="${INK}" stroke-width="3"/></g>` };
-const earW = (() => { const T = torso(AC.rest(0).pose, child.fig.P), p = mv(Ry(AC.rest(0).Y), [T.head[0] - 0.5, T.head[1] - 0.12, T.head[2]]); return [p[0] + 0.12, p[1], 0]; })();
-const H3 = { r0: 0.3, up: [1.1, 2.1], down: [3.9, 4.9], r1: 5.3 };
-const tableGripW = () => [HX, TB.top + 14 / KC];   // grip world (hh): the handset's grip sits on its base + 14 px (base [0, 14])
+const TB = { top: 2.75, a: 0.5, b: 2.7 }, HX = 1.15;
+const handset = { id: "handset", grip: [0, 0], len: 104, base: [0, 11], draw: (x, y, rot) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)})"><rect x="-52" y="-8" width="104" height="19" rx="9" fill="#5a6e80" stroke="${INK}" stroke-width="3"/><rect x="-60" y="-15" width="26" height="30" rx="9" fill="#5a6e80" stroke="${INK}" stroke-width="3"/><rect x="34" y="-15" width="26" height="30" rx="9" fill="#5a6e80" stroke="${INK}" stroke-width="3"/></g>` };
+const earW = (() => { const T = torso(AC.rest(0).pose, child.fig.P), p = mv(Ry(AC.rest(0).Y), [T.head[0] - 0.5, T.head[1] - 0.12, T.head[2]]); return [p[0] - 0.1, p[1], 0]; })();
+const H3 = { r0: 0.3, up: [1.2, 2.2], down: [3.9, 4.9], r1: 5.6, ramp: 0.7 };
+const tableGripW = () => [HX, TB.top + 11 / KC];   // grip world (hh): the handset's grip sits on its base + 14 px (base [0, 11])
 const handAt = (t) => ease((t - H3.up[0]) / (H3.up[1] - H3.up[0])) * (1 - ease((t - H3.down[0]) / (H3.down[1] - H3.down[0])));   // 0 table .. 1 ear
 const handsetTarget = (t) => { const g = tableGripW(), a = handAt(t); return [g[0] + (earW[0] - g[0]) * a, g[1] + (earW[1] - g[1]) * a]; };
-const handsetHeld = (t) => t >= H3.r0 + 0.4 && t <= H3.r1 - 0.4;
+const handsetHeld = (t) => t >= H3.r0 + H3.ramp && t <= H3.r1 - H3.ramp;
 function shot3(t) {
-  const st = reachTo(AC, AC.rest(t), "R", handsetTarget, { t, t0: H3.r0, t1: H3.r1, ramp: 0.4 });
+  const st = reachTo(AC, AC.rest(t), "R", handsetTarget, { t, t0: H3.r0, t1: H3.r1, ramp: H3.ramp, touch: { id: "kid" } });
   const at = { x: XC + st.x * KC, y: FLOOR, k: KC, yaw: st.Y, on: "floor" };
   const tx = (v) => XC + v * KC, top = FLOOR - TB.top * KC;
   let back = `<rect x="${tx(TB.a)}" y="${top}" width="${(TB.b - TB.a) * KC}" height="16" fill="#8a5a3a" stroke="${INK}" stroke-width="4"/>`;
@@ -72,9 +72,9 @@ function shot3(t) {
 }
 
 const SHOTS = [
-  { id: "latch.woman", dur: 5.2, f: shot1, k: KW },
+  { id: "latch.woman", dur: 5.4, f: shot1, k: KW },
   { id: "lantern.man", dur: LC.dur + 0.3, f: shot2, k: KM },
-  { id: "handset.child", dur: 5.6, f: shot3, k: KC },
+  { id: "handset.child", dur: 6.0, f: shot3, k: KC },
 ];
 export const TIMELINE = []; let acc = 0;
 for (const s of SHOTS) { TIMELINE.push({ id: s.id, at: +acc.toFixed(3), end: +(acc + s.dur).toFixed(3) }); s.at = acc; acc += s.dur; }

@@ -12,6 +12,7 @@
 //           t0: 0      the reach starts (s);     t1: Infinity   the hand is back at rest by here (give a number for a reach
 //                                                              that needs a step: the step is sized over t0..t1)
 //           ramp: 0.4  s to go in and to come out (hand weight, ease);  pose: "hold"  hand shape at the point ("hold" | "open" | "point")
+//           touch: undefined  { id: <person owner> } when the hand is meant to touch the own head (handcheck HAND_IN_FACE)
 //           reach: 0.97 arm cap (share of ua + fa, as capReach in actions.mjs); comfort: 0.93 (a reach farther than this share of
 //                  the arm + 0.3 hand leans first);  lean: 8 max forward lean (deg);  step: true  (false: lean only, never step) }
 //     The wrist is placed so the hand's grip (stock hand log) lands on target(t) (computed by solving the kit figure with the hand
@@ -33,7 +34,7 @@
 //     clips = the A.walk() / A.turn() / A.sit() ... in order, as for play(). play(t) = play(t, ...clips) with the `side` arm held in a
 //     carry pose (upper arm down, forearm forward, 'hold' hand, in the TORSO frame so it follows walk, turn, sit and lean) from t 0
 //     on: the prop never leaves the hand across clips. hold(person, s, at) = holdProp for the played state s ({ pose, yaw, x }).
-//     o = { fwd: 0.93 forearm forward share, drop: 0.35 forearm down share, out: 0.05 elbow out (hh), ramp: 0, t0: 0 (ramp the
+//     o = { fwd: 0.2 forearm forward share, drop: 0.97 forearm down share (a near straight arm: the arm's side flip in a turn costs a few px), out: 0.05 elbow out (hh), ramp: 0, t0: 0 (ramp the
 //     carry in over o.ramp s from o.t0: 0 = held from the first frame) }
 //   All deterministic: no random, no clock. Local gap: solve geometry is run here (a `probe`), not exported by stock.mjs.
 import { torso, solve as kitSolve, Ry, mv, add, sub, mul, unit, len, lerp, clamp, smooth } from "../../kit/skeleton.mjs";
@@ -118,11 +119,12 @@ export function reachTo(A, state, side, target, o = {}) {
   const handPose = w >= 0.55 ? hp : "open";
   const mkHands = (wrLoc) => {
     const wB = toBody(wrLoc);
-    // elbow: the mid point pushed 0.5 hh perpendicular to the shoulder-wrist line in the picture plane, down (back, when vertical)
+    // elbow: the mid point pushed 0.5 hh perpendicular to the shoulder-wrist line in the picture plane, to the side nearer
+    // "down and forward" (continuous: it only flips when the line points 70 deg down-forward, where the arm hangs nearly straight)
     const dx = wB[0] - shB[0], dy = wB[1] - shB[1], l = Math.hypot(dx, dy) || 1;
-    let nx = -dy / l, ny = dx / l; if (Math.abs(dy / l) > 0.9) { nx = -A.dir; ny = 0; } else if (ny > 0) { nx = -nx; ny = -ny; }
+    let nx = -dy / l, ny = dx / l; if (nx * (0.34 * A.dir) + ny * -0.94 < 0) { nx = -nx; ny = -ny; }
     const mid = [(wB[0] + shB[0]) / 2 + nx * 0.5, (wB[1] + shB[1]) / 2 + ny * 0.5, shB[2] + (wB[2] - shB[2]) / 2];
-    return { ...pose.hands, [side]: { ...(hang ?? {}), at: wrLoc, elbow: toLoc(mid), pose: handPose } };
+    return { ...pose.hands, [side]: { ...(hang ?? {}), at: wrLoc, elbow: hang?.elbow ? add(hang.elbow, mul(sub(toLoc(mid), hang.elbow), w)) : toLoc(mid), pose: handPose, ...(o.touch ? { touch: o.touch } : {}) } };
   };
   const errAt = () => {
     pose.hands = mkHands(wrL);
@@ -153,13 +155,13 @@ export function holdProp(person, pose, at, side, prop) {
 // ---- carry: a prop in one hand through any clips
 export function carry(A, clips, side, prop, o = {}) {
   const P = A.P, S = side, d = sd(S), dur = clips.reduce((a, c) => a + c.dur, 0);
-  const fwd = o.fwd ?? 0.93, drop = o.drop ?? 0.35, out = o.out ?? 0.05, ramp = o.ramp ?? 0, t0 = o.t0 ?? 0;
+  const fwd = o.fwd ?? 0.2, drop = o.drop ?? 0.97, out = o.out ?? 0.05, ramp = o.ramp ?? 0, t0 = o.t0 ?? 0;
   const api = {
     dur, side: S, prop,
     play(t) {
       const r = play(t, ...clips), pose = clone(r.pose), T = torso(pose, P), sh = T[S === "L" ? "sL" : "sR"], w = ramp > 0 ? ease((t - t0) / ramp) : 1;
       // in the torso frame: the upper arm down, the forearm forward and a little down: the carry
-      const R = (v) => mv(T.Ru, v), elb = add(sh, R([d * out, -P.ua * 0.97, 0.05])), wr = add(elb, R([0, -P.fa * drop, P.fa * fwd]));
+      const R = (v) => mv(T.Ru, v), elb = add(sh, R([d * out, -P.ua * 0.97, -0.1])), wr = add(elb, R([0, -P.fa * drop, P.fa * fwd]));
       const hang = pose.hands?.[S];
       pose.hands = { ...pose.hands, [S]: { ...(hang ?? {}), at: hang?.at ? add(hang.at, mul(sub(wr, hang.at), w)) : wr, elbow: hang?.elbow ? add(hang.elbow, mul(sub(elb, hang.elbow), w)) : elb, pose: w > 0.5 ? "hold" : (hang?.pose ?? "open") } };
       return { pose, yaw: r.yaw, x: r.x };
