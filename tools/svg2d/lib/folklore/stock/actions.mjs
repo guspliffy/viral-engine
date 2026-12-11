@@ -514,7 +514,7 @@ export function actor(person, o = {}) {
   A.handToMouth = (H = 3, o = {}) => {
     const Yt = o.yaw === undefined ? Yr : Math.sign(o.yaw || 1) * Math.min(82, Math.abs(o.yaw)), { hs, chinY } = headSizes(), sY = Math.sin(Yt * D2R), asY = Math.abs(sY);
     const nearS = sY >= 0 ? "R" : "L", farS = nearS === "R" ? "L" : "R", S = (o.side ?? "near") === "far" ? farS : nearS, sd0 = sdOf(S);
-    const dx = o.dx ?? -0.2 * (1 - 0.55 * asY) * (Math.cos(Yt * D2R) >= 0 ? 1 : -1) * sd0 * -1 * -1;
+    const dx = o.dx ?? -0.2 * (1 - 0.55 * asY);
     const hand = (p, u) => {
       const up = ramp(u, 0.05, H - 0.05, 0.5), T = torso(p, P), sh = S === "L" ? T.sL : T.sR;
       const mixW = ease((u - 0.3) / 0.5) * (1 - ease((u - (H - 0.7)) / 0.5)), fold = ease((u - 0.6) / 0.6) * (1 - ease((u - (H - 1.1)) / 0.5));
@@ -538,7 +538,7 @@ export function actor(person, o = {}) {
   // hands from `kneeled` to `fall`, the bundle gone at `fall`. The knee stays planted. Bed = the floor line.
   A.fallBack = (o = {}) => {
     if (kind !== "child") throw new Error("fallBack: child only (profile only)");
-    const lead = o.lead ?? 1.2, FALL = o.fall ?? 12 / 30, stay = o.stay ?? 1.2, rec = o.recover ?? 0.8, H = lead + FALL + stay + rec, TH1 = 70, PITCH = 70, NOD = 40;
+    const lead = o.lead ?? 1.2, FALL = o.fall ?? 12 / 30, stay = o.stay ?? 1.2, rec = o.recover ?? 0.8, H = lead + FALL + stay + rec, TH1 = 62, PITCH = 70, NOD = 40;
     const fallPose = (s, f) => {
       const p = s.pose, ck = Object.keys(p.contacts ?? {}).find((q) => q.startsWith("knee"));
       if (!ck || f <= 0) return s;
@@ -549,8 +549,8 @@ export function actor(person, o = {}) {
       for (const S of ["L", "R"]) p.legPoles[S] = sub(J0["knee" + S], [root[0] + sdOf(S) * P.hw, root[1], root[2]]);
       const T = torso(p, P), fa = clamp(f * 1.6);
       for (const S of ["L", "R"]) {
-        const sh = S === "L" ? T.sL : T.sR, dy = Math.max(0, sh[1] - 0.1), ez = sh[2] - Math.sqrt(Math.max(0.04, P.ua * P.ua - dy * dy)), E = [sh[0] + sdOf(S) * 0.1, 0.1, ez];
-        const W = [E[0], 0.12, E[2] + P.fa * 0.9], dirV = unit(sub(W, E));
+        const sh = S === "L" ? T.sL : T.sR, ey = Math.max(0.1, sh[1] - 0.97 * P.ua), ez = sh[2] - Math.sqrt(Math.max(0.04, P.ua * P.ua - (sh[1] - ey) ** 2)), E = [sh[0] + sdOf(S) * 0.1, ey, ez];
+        const W = [E[0], 0.12, E[2] + Math.sqrt(Math.max(0.1, P.fa * P.fa - (ey - 0.12) ** 2)) * 0.95], dirV = unit(sub(W, E));
         p.hands[S] = layer(p.hands[S], { at: W, elbow: E, pose: "open", dir: dirV }, ease(fa));
       }
       return s;
@@ -568,15 +568,15 @@ export function actor(person, o = {}) {
   // openArms(H 3, { yaw, out 0.5, below 30, reach 0.85, from "rest", keep, down, up }): KNEELING (woman both knees, child one), both arms out in front and a little wide, 0.85 of the
   // arm long, 30 deg below level (wrist = shoulder + 0.85 x arm along [out x side, -sin 30, cos 30] in the body frame), mittens "open", torso 6 deg forward. Ramps in and out 0.6 s;
   // keep: true holds the arms for lapHold { from: "open" }. Person: woman, child (any).
-  const openPose = (p, S, w, o = {}) => {
-    const T = torso(p, P), sh = S === "L" ? T.sL : T.sR, sd = sdOf(S), La = P.ua + P.fa, bl = (o.below ?? 30) * D2R, v = unit([sd * (o.out ?? 0.5), -Math.sin(bl), Math.cos(bl)]);
-    const wr = add(sh, mv(T.Ru, mul(v, (o.reach ?? 0.85) * La)));
-    p.hands[S] = layer(p.hands[S], { at: wr, elbow: add(lerp3(sh, wr, 0.5), mv(T.Ru, [sd * 0.2, -0.55, 0.1])), pose: "open", dir: mv(T.Ru, unit([sd * 0.2, -0.3, 1])) }, w);
+  const openPose = (p, S, w, o = {}, Y = Yr) => {   // the direction is set in the PICTURE (toward the side she faces, 30 deg below level, o.out toward / away from us), then turned into her frame: a 3/4 view keeps the arms off the camera axis
+    const T = torso(p, P), sh = S === "L" ? T.sL : T.sR, sd = sdOf(S), La = P.ua + P.fa, bl = (o.below ?? 30) * D2R, f = Math.sign(Math.sin(Y * D2R)) || 1, near = Math.sin(Y * D2R) >= 0 ? "R" : "L";
+    const vw = unit([f * Math.cos(bl), -Math.sin(bl), (S === near ? 1 : -1) * (o.out ?? 0.5) * 0.5]), v = mv(Ry(-Y), vw), wr = add(sh, mul(v, (o.reach ?? 0.85) * La));
+    p.hands[S] = layer(p.hands[S], { at: wr, elbow: add(lerp3(sh, wr, 0.5), [sd * 0.25, -1, 0]), pose: "open", dir: v }, w);
   };
   A.openArms = (H = 3, o = {}) => phased("openArms", baseKneel(H), o, (s, u) => {
     const p = s.pose, w = wInOut(u, H, o);
     p.pitch = (p.pitch ?? 0) + 6 * w;
-    for (const S of ["L", "R"]) openPose(p, S, w, o);
+    for (const S of ["L", "R"]) openPose(p, S, w, o, s.Y);
     if (o.expr) p.expr = o.expr;
     return s;
   });
@@ -596,10 +596,14 @@ export function actor(person, o = {}) {
       p.head = { ...p.head, nod: (p.head?.nod ?? 0) + 22 * w, tilt: (p.head?.tilt ?? 0) + 20 * fy * w * (1 - 0.7 * Math.abs(sY)) };
       const open = o.from === "open" ? 1 - ease(u / 0.8) : 0;
       let st = { ...s, pose: p };
-      st.pose.pitch = (p.pitch ?? 0) + (o.lean ?? 8) * w + rock;
+      st.pose.pitch = (p.pitch ?? 0) + (o.lean ?? 8) * w + rock + (o.from === "open" ? 6 * open : 0);
       const tg = (S) => () => (S === nearS ? [C[0] + nk * 0.35 * size, C[1] + 0.3 * size] : [C[0] + nk * 0.12 * size, C[1] + 0.33 * size]);
       for (const S of [nearS, farS]) st = reachTo(A, st, S, tg(S), { t: u, t0: 0, t1: o.keep ? Infinity : H, ramp: 0.6, pose: "open", step: false, lean: 6 });
-      if (open > 0) for (const S of ["L", "R"]) openPose(st.pose, S, open, o);
+      for (const S of [nearS, farS]) {   // the elbows hang BEHIND and below (the stock kneel's thigh pole), not the picture-plane bulge reachTo picks for a reach ahead
+        const T = torso(st.pose, P), sh = S === "L" ? T.sL : T.sR, h = st.pose.hands[S];
+        st.pose.hands[S] = { ...h, elbow: layer(h.elbow, add(lerp3(sh, h.at, 0.5), [sdOf(S) * 0.3, -0.2, -0.6]), w) };
+      }
+      if (open > 0) for (const S of ["L", "R"]) openPose(st.pose, S, open, o, st.Y);
       if (o.expr) st.pose.expr = o.expr;
       return st;
     });

@@ -833,10 +833,10 @@ export function headInBed(t, st = {}) {
   if (armOn && !st.body) {
     const a = st.arm, S0 = F.p(armSide * 0.8, ey + 0.9), W0 = F.p(armSide * 0.55, ey + 0.4), ua = P.ua * k, fa = P.fa * k, aw = P.armW * k, e = ease(armU);
     let W = [lerp(W0[0], a.to[0], e), lerp(W0[1], a.to[1], e) - 0.25 * k * Math.sin(Math.PI * e)];
-    const dv = [W[0] - S0[0], W[1] - S0[1]], dl = Math.hypot(...dv) || 1, cap = 0.97 * (ua + fa);
+    const dv = [W[0] - S0[0], W[1] - S0[1]], dl = Math.hypot(...dv) || 1, cap = (a.reach ?? 0.95) * (ua + fa);
     if (dl > cap) W = [S0[0] + dv[0] * cap / dl, S0[1] + dv[1] * cap / dl];
     const d1 = Math.hypot(W[0] - S0[0], W[1] - S0[1]) || 1, a1 = (ua * ua - fa * fa + d1 * d1) / (2 * d1), h = Math.sqrt(Math.max(0, ua * ua - a1 * a1)), ux = [(W[0] - S0[0]) / d1, (W[1] - S0[1]) / d1], nx = [-ux[1], ux[0]];
-    const out = [S0[0] - F.x, 0.6 * k], sgn = nx[0] * out[0] + nx[1] * out[1] >= 0 ? 1 : -1, E = [S0[0] + ux[0] * a1 + nx[0] * h * sgn, S0[1] + ux[1] * a1 + nx[1] * h * sgn];
+    const out = [0.3 * (S0[0] - F.x), k], sgn = nx[0] * out[0] + nx[1] * out[1] >= 0 ? 1 : -1, E = [S0[0] + ux[0] * a1 + nx[0] * h * sgn, S0[1] + ux[1] * a1 + nx[1] * h * sgn];
     const sl = a.sleeve ?? c.blouse ?? c.main ?? c.top ?? "#e8dfc8", slS = a.sleeve ? shadeOf(a.sleeve) : c.blouseS ?? c.mainS ?? c.topS ?? shadeOf(sl), Wm = [E[0] + (W[0] - E[0]) * 0.85, E[1] + (W[1] - E[1]) * 0.85];
     const mt = mitten(E, W, P.hand * k, "open", armSide >= 0 ? 1 : -1), own = `${T.owner}.${armSide >= 0 ? "L" : "R"}`;
     s += tube([E, W], [aw * 0.9, aw * 0.8], c.skin, c.skinS, k) + tube([S0, E, Wm], [aw * 1.15, aw * 1.12, aw * 1.1], sl, slS, k) + drawMitten(mt, c.skin, c.skinS, k);
