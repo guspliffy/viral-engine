@@ -141,6 +141,7 @@ function draw33(t, x) {
 // two small passers cross behind him with real travel (their walk clips start before the cut), the third (crowd3) stands and laughs; the camera is near (the lane's SW side), not the lib's far view.
 const MAD_FEET = [230, 345, 0], CHEN_FEET = [105, 355, 0], CROWD3 = [380, 275, 0];
 const TILT = -45, GRIPY = 0;
+const T_IMP = 78.4667, T_SW0 = 78.30, STICK_HIGH = -160, STICK_BACK = 20;   // impact frame; swing start (5 f before it); wind-up angle (long end up, a little behind); the angle after the recoil
 const SEAT = 1.8, M = Am.strike({ seated: true, seat: SEAT });                 // the basket seat: 1.8 hh (actions.mjs header)
 const crowd2 = makeStock("man", { owner: "crowd2", palette: "brick" }), A2 = actor(crowd2, { dir: -1 });
 // Chen: walkTo (frame left -> her spot, 2.2 hh), cut after its last step (walk stops at tW), a 0.8 s bridge into the kneel clip (the clip's own 1 s settle would delay the kneel past the shot)
@@ -150,6 +151,13 @@ const CH_APPROACH0 = { name: "approach", dur: CH_TW + CH_BR, at: (t) => (t <= CH
 // F-fix2 (framecheck FACE_EDGE 74.80): the approach is played CH_SPD x faster (a quick, frightened step in), so her face crosses the left frame edge (~125 px of travel) in under one 10 fps sample instead of straddling it
 const CH_SPD = 1.7, CH_APPROACH = { name: "approach", dur: CH_APPROACH0.dur / CH_SPD, at: (t) => CH_APPROACH0.at(t * CH_SPD) };
 const T_CHEN = 73.28;                                // 0.55 s into her walk at the cut (travel starts at clip 0.9): she enters from the left edge at 73.75
+// the shoulder joint of the person's drawn arm nearest the madman (greatest screen x), measured from a test draw with the logs of the real draws kept apart
+function shoulderOf(person, pose, at) {
+  const LG = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], sv = LG.map((g) => globalThis[g]);
+  LG.forEach((g) => { globalThis[g] = null; }); globalThis.__ARMLOG = [];
+  try { drawLayered(person, pose, at); const a = globalThis.__ARMLOG.filter((e) => String(e.owner).startsWith(person.fig?.owner ?? person.owner)).map((e) => e.shoulder); return a.reduce((m, q) => (q[0] > m[0] ? q : m)); }
+  finally { LG.forEach((g, i) => { globalThis[g] = sv[i]; }); }
+}
 function heap(t, x, v, n) {
   const th = mood(n), u = t - x.t0, cam = PW.camera(v), moon = PW.moonAt(cam), from = [Math.min(1500, Math.max(-400, moon.x)), moon.y];
   const P = PL.laneParts(v, t, { dawn: PK.dawnAmt() });
@@ -164,18 +172,38 @@ function heap(t, x, v, n) {
   const mAt = { x: qM.x + sM.x * kM, y: qM.y, k: kM, yaw: sM.yaw, on: "floorM" };
   x.face(mAt.x, mAt.y - 5.2 * kM, 0.5 * kM);
   logSurface({ id: "floorM", a: [0, qM.y], b: [1080, qM.y] });
-  const striking = t >= 76.85;
-  const stick = n === 34 || !striking ? { ...PP.holdSpec("stick", kM / HH, { t }), turn: false, rot0: 0 } : { ...PP.holdSpec("stick", kM / HH, { t, rot0: 180 + TILT }), grip: [0, GRIPY * (kM / HH) * ease((t - 76.85) / 1.0)] };   // the hand slides down the stick in the wind-up (the lower end 56 cm past the hand: it lands on her shoulder)
   const madSvg = drawLayered(mad, mPose, mAt) + cool(mad, mPose, mAt);
-  const stickSvg = holdProp(mad, mPose, mAt, "R", stick).svg;   // the R hand holds it in 34 (upright) and 35 (the strike arm of a dir -1 actor is R)
   // ---- Chen: walkTo from frame left, then the kneel (one chain)
   const qC = cam.project(CHEN_FEET), kC = HH * qC.s, sC = play(t - T_CHEN, CH_APPROACH, KC);
-  const hit = n === 35 ? ease((t - 78.40) / 0.06) - ease((t - 78.50) / 0.35) : 0;   // the blow lands at 78.45: the near shoulder dips, the head goes down, then she settles
-  const cPose = { ...sC.pose, expr: "fear", side: (sC.pose.side ?? 0) + SIDE * hit, head: { ...(sC.pose.head ?? {}), nod: (sC.pose.head?.nod ?? 0) + 12 * hit } };
+  // F-fix2 (Sol 19): the blow lands at T_IMP (the impact frame): her near shoulder dips and the head ducks within 2 f, stays down, then she drops (slump forward, 0.4 s) and holds
+  const hit = n === 35 ? ease((t - T_IMP + 0.03) / 0.07) : 0, slump = n === 35 ? ease((t - T_IMP - 0.12) / 0.4) : 0;
+  const cPose = { ...sC.pose, expr: "fear", pitch: (sC.pose.pitch ?? 0) + 9 * slump, side: (sC.pose.side ?? 0) + SIDE * hit, head: { ...(sC.pose.head ?? {}), nod: (sC.pose.head?.nod ?? 0) + 14 * hit + 6 * slump } };
   const cAt = { x: qC.x + sC.x * kC, y: qC.y, k: kC, yaw: sC.yaw, on: "floorC" };
   logSurface({ id: "floorC", a: [0, qC.y], b: [1080, qC.y] });
   x.face(cAt.x, cAt.y - 4.4 * kC, 0.5 * kC);
   const chenSvg = drawLayered(chen, cPose, cAt) + cool(chen, cPose, cAt);
+  // ---- the stick (R hand). 34: upright in the hand. 35: the hand rises 76.85-78.05 (the clip's wind-up), the stick settles HIGH BEHIND (long end up and back) by 78.2, then a 5 f overhead swing (T_SW0 -> T_IMP) whose long end ends ON
+  // her shoulder (aimed from the hand to SHO each frame, the grip slid so the end reaches it), then it recoils off her within 4 f (not laid across her)
+  const striking = t >= 76.85, kS = kM / HH;
+  let stickSvg;
+  if (n === 34 || !striking) stickSvg = holdProp(mad, mPose, mAt, "R", { ...PP.holdSpec("stick", kS, { t }), turn: false, rot0: 0 }).svg;
+  else {
+    const spec = (o) => ({ ...PP.holdSpec("stick", kS, { t, rot0: 180 + TILT }), ...o });
+    const sv = globalThis.__PROPLOG; globalThis.__PROPLOG = null;
+    let ref; try { ref = holdProp(mad, mPose, mAt, "R", spec({})); } finally { globalThis.__PROPLOG = sv; }
+    const near = (a, b) => a + 360 * Math.round((b - a) / 360);                       // a, turned by whole turns to lie closest to b
+    const sho = shoulderOf(chen, cPose, cAt), dx = sho[0] - ref.x, dy = sho[1] - ref.y, D = Math.hypot(dx, dy);
+    const aimA = (Math.atan2(-dx, dy) * 180) / Math.PI;                                // long end -> her shoulder (rot r points the long end along (-sin r, cos r))
+    const gy = 80 * kS - D;                                                            // grip slid along the stick so the long end stops at the shoulder
+    const high = near(STICK_HIGH, ref.rot), wH = ease((t - 78.0) / 0.2);
+    let rot = ref.rot + wH * (high - ref.rot);
+    const sw = clamp((t - T_SW0) / (T_IMP - T_SW0));
+    if (sw > 0) rot = high + (near(aimA, high - 200) - high) * (sw * sw);              // overhead, down in front: the angle falls from high behind through up to the shoulder
+    const rec = ease((t - T_IMP - 0.07) / 0.13);                                       // after 2 f on the shoulder the stick is drawn back up
+    if (rec > 0) rot = near(aimA, high - 200) + rec * (near(STICK_BACK, near(aimA, high - 200)) - near(aimA, high - 200));
+    const gripY = sw > 0 ? gy * (1 - rec) : 0;
+    stickSvg = holdProp(mad, mPose, mAt, "R", spec({ turn: false, rot0: rot, grip: [0, gripY] })).svg;
+  }
   // ---- the crowd: crowd1 crosses behind L -> R, crowd2 R -> L further back (34, the clips start before the cut so they are at stride at it); crowd3 stands, head to the madman, laughs from 78.55 (35)
   let crowd = "";
   const q3 = cam.project(CROWD3), k3 = HH * q3.s, r3 = A3.rest(u), laugh = n === 35 && t >= 78.55 ? { state: "talk", talk: 0.5 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 4 * t)) } : "calm";
