@@ -14,6 +14,10 @@ OWN: <files to create or change>; touch nothing else; never HANDOFF.md or NOTES.
 COMMIT: after the first write and each item: `git add <own>` then `git commit -m "wip T<id>" -- <own>`; on
   .git/index.lock wait 2 s, retry once; never push
 CONTRACT: <prop/env ids, sizes from the staging proof, their API; what the director wires into the generator>
+TARGET: <a set or frame a Codex key image shows: key-<id> + its layout in numbers (what sits where in the 1080x1920
+  frame, x/y ranges, sizes); look at your frame beside the key once before you report>
+SHARED: <slices: the shared helpers you call (lib + export: seats, held props, beds, slots, stock views, creature
+  moves); never build your own copy of one; a missing one = BLOCKED>
 MACHINE: <"yours for layout/preflight/render" or "no layout or render: benches only">
 DONE WHEN:
 - <criterion with exact numbers, e.g. "card reader 15 x 22 cm, screen reads 84.00 at 360 px wide in the bench still">

@@ -1,0 +1,51 @@
+// Self-test for triage.mjs (fix-pass triage, 11 Dec 2026): node tools/svg2d/triage-selftest.mjs
+import { parsePrecheck, parseSol, triageRows } from "./triage.mjs";
+import { parseWarns } from "./limbgate.mjs";
+
+let bad = 0;
+const ok = (name, cond) => { console.log(`${cond ? "ok  " : "FAIL"} ${name}`); if (!cond) bad++; };
+
+const PRE = `# Pre-Sol check
+## armcheck (exit 0)
+
+\`\`\`
+4.07-4.07 s  WARN ARM_RATIO  shot S03  demon.L#0  upper/forearm 0.32 (limit 0.75-1.33)  (1 sample)
+4.07-4.07 s  WARN ARM_RATIO  shot S03  demon.R#0  upper/forearm 0.32 (limit 0.75-1.33)  (1 sample)
+11.97-16.25 s  WARN CROSS  shot S07  wang.L#0  0.54 head widths over the midline  (2 samples)
+22.82-22.82 s  WARN ARM_POP  shot S09  taoist.R#0  wrist moves 185.72 px in 1/12 s (limit 60)  (2 samples) intended: the strike
+40.00-40.00 s  WARN ARM_POP  shot S17  demon.L#0  wrist moves 106.23 px in 1/12 s (limit 60)  (2 samples)
+\`\`\`
+
+## framecheck (exit 1)
+
+\`\`\`
+83.30-84.70  FAIL FACE_EDGE     f0 face up to 71% outside the frame  [shot S38]
+\`\`\`
+
+## cutcheck (exit 0)
+
+\`\`\`
+2.10 s  WARN CUT_REACH  cut S01 -> S02  demon.L  wrist -2.27 -> -0.55 head heights: the hand jumps across the cut
+\`\`\`
+`;
+const SOL = `1. **BLOCKING** | 11.95–16.28 | \`shot-S07.jpg\`, \`phone.jpg\` | Boots hang below the robe.
+2. **VISIBLE** | 83.20–84.00 | \`shot-S38.jpg\` | Her face is cut at the edge.`;
+
+const rows = parsePrecheck(PRE);
+ok("parses every finding line (7)", rows.length === 7);
+ok("framecheck [shot S38] form is read", rows.some((r) => r.kind === "FACE_EDGE" && r.shot === 38 && r.level === "FAIL"));
+ok("a cut line goes to the shot after the cut", rows.find((r) => r.kind === "CUT_REACH").shot === 2);
+const sol = parseSol(SOL);
+ok("Sol items parsed with level, span and shots", sol.length === 2 && sol[0].level === "BLOCKING" && sol[0].shots[0] === 7 && sol[0].spans[0][0] === 11.95);
+
+const { rules } = parseWarns("intended S17 ARM_POP demon.L the claw slap is the beat itself\n");
+const t = triageRows(rows, rules, sol);
+ok("an 'intended:' note on the line is left out", !t.items.some((i) => i.kind === "ARM_POP" && i.shot === 9));
+ok("an intended line in the warns file is left out", !t.items.some((i) => i.shot === 17));
+ok("left and right arm, same fault = ONE item", t.items.filter((i) => i.kind === "ARM_RATIO").length === 1 && t.merged === 1);
+ok("a line in a Sol item's shot and time is marked near it, and stays an item", t.items.find((i) => i.shot === 7).sol === 1);
+ok("FAIL lines are never dropped", t.items.some((i) => i.level === "FAIL" && i.shot === 38));
+ok("nothing undecided is lost (4 items, 2 decided)", t.items.length === 4 && t.decided.length === 2);
+
+console.log(bad ? `${bad} FAIL` : "all ok");
+process.exit(bad ? 1 : 0);
