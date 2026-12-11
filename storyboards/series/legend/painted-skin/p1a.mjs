@@ -36,7 +36,7 @@ const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotD
 const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.round(t * 30));
 
 // ------------------------------------------------------------------------------------------------ shot 1
-const WANG_FEET = [-40, 60, 0];                         // Departure 3 (0.6 m from the wall); x -60 if his head touches the hole
+const WANG_FEET = [-60, 60, 0];                         // Departure 3 (0.6 m from the wall); x -60 (spec fallback): at -40 his head touches the hole and his hand crosses his chest
 const WANG_X = { v: null };
 // the paper point Wang's hand rests on: 40 px left of the hole outline at the hole's centre height at frame 0, as a plan point on the wall (y 3), fixed in the world
 function paperPoint(x) {
@@ -52,12 +52,12 @@ function paperPoint(x) {
 function draw1(t, x) {
   const th = mood(1), u = t - x.t0, L = light(x), v = PW.viewAt(t, beats(x)), cam = PW.camera(v);
   const lv = PW.lampLevel(L.level("candle1", t), t);
-  const fl = 0;   // outside the wall at h 0
   // ---- the skin on the table (first: it gives the brush tip)
-  const sq = cam.project([20, -80, 38]), sk = 25.5 * sq.s;
-  const skinSvg = skinCloth(girl, "flat", u, { at: { x: sq.x, y: sq.y, k: sk }, dir: 1 }), tip = skinLast().tip;
+  // DEPARTURE: at the table-edge point x 20 the doll's mouth lands 3.5 hh to the right, outside the hole (mouth x 1252 at f0, hole edge 1038). The bend point is moved
+  // left so the mouth sits 1.0 demon-hh right of her feet (under her face): at.x = feet.x + 1.0 k - 3.51 sk; y stays on the table's near edge.
+  const sq = cam.project([20, -80, 38]), fq = cam.project([20, -150, 15]), k = HH * fq.s, sk = HH * sq.s;
+  const skinSvg = skinCloth(girl, "flat", u, { at: { x: fq.x + 1.0 * k - 3.51 * sk, y: sq.y, k: sk }, dir: 1 }), tip = skinLast().tip;
   // ---- the demon: held kneel, brush in her near hand (R), far hand (L) on the table edge
-  const fq = cam.project([20, -150, 15]), k = HH * fq.s;
   const hs = play(2.1 + u, A.kneel(60)), base = { pose: { ...hs.pose, head: { ...(hs.pose.head ?? {}), nod: 12 } }, Y: hs.yaw, x: hs.x };
   const at0 = { x: fq.x, y: fq.y, k };
   const brushGrip = () => [(tip[0] - at0.x) / k, (at0.y - tip[1]) / k + 0.60, 0.3];
@@ -69,6 +69,8 @@ function draw1(t, x) {
   const brush = { R: (h) => PP.brush({ x: h.grip[0], y: h.grip[1], k: h.k / HH, rot: (h.ang * 180) / Math.PI + PP.ROT0.brush }) };
   const herDraw = () => PS.draw(her, st1.pose, at, dst, { held: brush });
   const herSvg = herDraw(), head = PS.last.head;
+  // the table (set mid) and the skin cover her hands that reach over them: her two arms + the brush are drawn again after the skin (PS.draw o.only "arms")
+  const armsSvg = PS.draw(her, st1.pose, at, dst, { held: brush, only: "arms", silent: true });
   x.face(head[0], head[1], 0.45 * k);
   const candle = SD.anchorAt(v, "candle");
   const herLight = bodyLight(herDraw, null, at, { from: [candle.x, candle.y], col: PK.E.candle, a: 0.35 });
@@ -83,7 +85,7 @@ function draw1(t, x) {
     wangSvg = drawLayered(wang, w1.pose, wAt) + bodyLight(wang, w1.pose, wAt, { from: [540, 1920], col: PK.E.moon, a: 0.2, mode: "multiply" });
   }
   const S = SD.layers(v, t, { candle: lv, t, faces: faceBoxes() });
-  const set = S.back + pool + herSvg + herLight + S.mid + skinSvg + S.wall + wangSvg + S.yard + S.front + S.light;
+  const set = S.back + pool + herSvg + herLight + S.mid + skinSvg + armsSvg + S.wall + wangSvg + S.yard + S.front + S.light;
   return finish(set, t);
 }
 
