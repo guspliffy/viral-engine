@@ -33,17 +33,20 @@ const girl = preset("girl-redskirt", { owner: "girl" });
 const Ag = actor(girl, { dir: 1 });
 const dad = preset("man-woodcutter", { owner: "dad" });
 const Ad = actor(dad, { dir: 1 });
-const AN = FW.ANCHORS;
+const AN = FW.ANCHORS, WATERDY = 0.8;
+globalThis.P1A_LOG = !!process.env.P1A_LOG;
 const pt = (v, P) => KW.camera(v).project(P);
 
 // ---------------------------------------------------------------- the girl on the rock (one placement for shots 1-3)
 // view v, board time t, slide(t) in hh, S0 = the slide at the shot's first frame (the ankle anchor px is the foot at S0), x.TIM pulses
 function girlOn(v, t, x, slide, S0, o = {}) {
   const ank = FW.anchor(v, "ankle"), k = ank.k, s0 = ank.s;
-  const wl = pt(v, [AN.ankle[0], AN.ankle[1], 0]).y;                     // the pool's water line at her foot (plan h 0)
-  const edge = ank.x - (0.22 + 0.4 * S0) * k;                            // the foot (ankle = edge + 0.22 k + 0.4 slide k) lands on the ankle anchor at S0
+  const FOOTDX = 0.55;                                                   // measured: the shelf's drawn edge sits 0.55 k right of the ankle anchor (FW anchor lands on rock); the foot goes into the water there
+  const edge = ank.x - (0.22 + 0.4 * S0 - FOOTDX) * k;                   // the foot (ankle = edge + 0.22 k + 0.4 slide k) lands FOOTDX k right of the ankle anchor at S0
   const surfPlan = [AN.ankle[0] - (ank.x - edge) / s0 - 1.3 * k / s0, -292, 30];
   const surf = pt(v, surfPlan).y;
+  const wl = surf + WATERDY * k;                                         // the water the foot is cut at (measured on the drawn shelf)
+  if (globalThis.P1A_LOG) console.log("girlOn", { k, surf, wl, edge });
   const base = { k, y: surf, edge, water: wl, dir: 1, view: "side", footIn: 1, lids: "fakeSleep", pulse: x.TIM.lids.pulse, slide: { d: slide, t0: t - 2, dur: 2 } };
   let xx = edge - 1.3 * k;
   if (o.headAt) { const s0_ = lieSide(Ag, t, { ...base, x: 0 }); xx = o.headAt[0] - s0_.headAt[0]; }
@@ -69,7 +72,7 @@ function draw1(t, x) {
   const g = girlOn(v, t, x, 0.10 * u / 2.55, 0);
   // the woman behind the falls: a dim shape at the gap (face point -> her floor point), no features
   const gp = FW.anchor(v, "gap"), kw = gp.k, spin = J.joroSpin(t, "spin");
-  const D = J.drawJoro({ x: gp.x, y: gp.y + 7.3 * kw, k: kw, yaw: 0, t, face: "sweet", dim: 1, hands: spin, silent: true }, { silent: true });
+  const D = J.drawJoro({ x: gp.x, y: gp.y + 7.3 * kw, k: kw, yaw: 0, t, face: "sweet", dim: 1, dimCol: "#5d71a0", hands: spin }, { silent: true });
   // her shadow on the cliff: the lit area fills 2.2 x her profile body
   const cs = FW.anchor(v, "cliffShadow"), kb = cs.h / (7.8 * 2.2);
   const cliffD = `M${(cs.x - cs.w / 2).toFixed(1)},${(cs.y - cs.h / 2).toFixed(1)} H${(cs.x + cs.w / 2).toFixed(1)} V${(cs.y + cs.h / 2 + 20).toFixed(1)} H${(cs.x - cs.w / 2).toFixed(1)} Z`;
@@ -81,7 +84,7 @@ function draw1(t, x) {
   const taut = TH.thread([out, head], "taut", t, { k: 5, hh: g.k, pluckAt: [0.32], threat: 1 });
   const loops = TH.thread([out, head], "loops", t, { k: 5, hh: g.k, around: lim, turns: 5, wind, threat: 1 });
   // props: the pair of sandals on the rock
-  const kc = pt(v, AN.rockEdge).s, A = pt(v, [AN.rockEdge[0] - 10, AN.rockEdge[1], 30]), B = pt(v, [AN.rockEdge[0] - 50, AN.rockEdge[1] - 38, 30]);
+  const kc = pt(v, AN.rockEdge).s, A = pt(v, [AN.rockEdge[0] - 10, AN.rockEdge[1], 30]), B = pt(v, [AN.rockEdge[0] - 26, AN.rockEdge[1] + 22, 30]);
   const sA = JP.prop("sandal", A.x, A.y, kc, { state: "step", dir: 1 }, t), sB = JP.prop("sandal", B.x, B.y, B.s, { state: "step", dir: 1 }, t);
   const body = () => drawLie(girl, g.s);
   const rings = FW.rings(footRings(lim.ankle[0], g.wl, g.k, t), t);
@@ -108,7 +111,7 @@ function draw2(t, x) {
   const taut = TH.thread([far, head], "taut", t, { k: 5, hh: g.k, pluckAt: [2.75, 3.55], threat: 1 });
   const loops = TH.thread([far, head], "loops", t, { k: 5, hh: g.k, around: lim, turns: 5, wind: 1, tight: sm((u - 0.2) / 0.6), threat: 1 });
   // sandal A: on the rock lip until the slip (u .60), then it falls to the water and floats on the current
-  const kc = pt(v, AN.rockEdge).s, A = pt(v, [AN.rockEdge[0] - 10, AN.rockEdge[1], 30]), B = pt(v, [AN.rockEdge[0] - 50, AN.rockEdge[1] - 38, 30]);
+  const kc = pt(v, AN.rockEdge).s, A = pt(v, [AN.rockEdge[0] - 10, AN.rockEdge[1], 30]), B = pt(v, [AN.rockEdge[0] - 26, AN.rockEdge[1] + 22, 30]);
   const fl = FW.sandalAt(v, 0);
   let sA, ring = [];
   const T_SLIP = 0.60, T_FALL = 0.14;
@@ -174,8 +177,9 @@ function draw4(t, x) {
   const pose = { ...r.pose, expr: "stern" };
   // the dim woman in the gap (dim 1) behind the falls
   const gp = FW.anchor(v, "gap"), kw = gp.k;
-  const D = J.drawJoro({ x: gp.x, y: gp.y + 7.3 * kw, k: kw, yaw: 0, t, face: "sweet", dim: 1, hands: J.joroSpin(t, "spin") }, { silent: true });
-  const gl = TH.thread([D.out, [f.x + 420, f.y - 120]], "taut", t, { k: 3, hh: kd, threat: 1 });
+  const D = J.drawJoro({ x: gp.x, y: gp.y + 7.3 * kw, k: kw, yaw: 0, t, face: "sweet", dim: 1, dimCol: "#5d71a0", hands: J.joroSpin(t, "spin") }, { silent: true });
+  const ank4 = FW.anchor(v, "ankle");
+  const gl = TH.thread([D.out, [ank4.x, ank4.y]], "taut", t, { k: 3, hh: kd, threat: 1 });
   const sh = shadowX(r);
   const shadow = `<ellipse cx="${(f.x + sh * kd).toFixed(1)}" cy="${(f.y + 2).toFixed(1)}" rx="${(0.9 * kd).toFixed(1)}" ry="${(0.14 * kd).toFixed(1)}" fill="#1a1020" opacity="0.35"/>`;
   const body = () => drawStock(dad, pose, at);
