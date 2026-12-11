@@ -1,0 +1,5 @@
+# K1 El Silbon proof board 1: limb findings that are the design (DESIGN.md section 3), looked at on the motion sheets
+intended rise ARM_POP * the whole body unfolds 6 hh in 28 f (DESIGN rise); both arms ride the trunk rigidly, no limb changes shape
+intended rise HAND_POP * the hands ride the rising trunk (rise is 36 f by design)
+intended swipe ARM_POP silbon.R the swipe is a fast grab by design: the near hand shoots out in 8 f
+intended swipe HAND_POP silbon.R the swipe is a fast grab by design: the near hand shoots out in 8 f

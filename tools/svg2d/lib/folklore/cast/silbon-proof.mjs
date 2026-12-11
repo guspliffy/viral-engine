@@ -17,7 +17,7 @@ const dot = (p, c = "#f2a93b", r = 7) => `<circle cx="${p[0]}" cy="${p[1]}" r="$
 const child = makeStock("child", { owner: "girl" }), elder = makeStock("elder", { owner: "gran" });
 
 // ---- body scenes: { id, dur, draw(t) -> svg, crop: [x, y, w, h] for the motion sheet, n frames }
-const ROPE = [[760, 1180], [1060, 1420]], ropeAt = [800, 1212];
+const ROPE = [[860, 1130], [1075, 1420]], ropeAt = [925, 1218];
 const eaveAt = { x: 150, y: FLOOR, k: 92 };
 const rope = `<path d="M${ROPE[0]} L${ROPE[1]}" stroke="#d8b565" stroke-width="9" stroke-linecap="round"/>`;
 const CRACK = [560, 900], GAPAT = { x: 400, y: 640, k: 100 }, GFLOOR = 640 + 620;
@@ -41,18 +41,18 @@ export const SCENES = {
   rise: { dur: 1.3, n: 10, crop: [0, 360, W, 1400], draw: (t) => { const s = t < 1.2 ? S.rise(t, { ropeAt }) : S.blend(S.rise(1.2, { ropeAt }), S.stand(t - 1.2, { yaw: 90, face: "stare" }), (t - 1.2) / 0.1), D = S.draw(s, { ...eaveAt, k: 104, x: 300 }); return bg() + `<circle cx="760" cy="640" r="210" fill="#cfe0c8"/>` + D.svg; } },
   stare: { dur: 1.4, n: 8, crop: [0, 100, W, 1700], draw: (t) => { const s = S.blend(S.stand(t, { yaw: 150, nod: 35 }), S.stand(t, { yaw: 150, face: "stare", rattleAt: [0.5, 0.8, 1.1] }), t / 0.3), D = S.draw({ ...s, st: { ...s.st, rim: { col: "#cfe0f5", side: 1 } } }, { x: 520, y: FLOOR + 60, k: 128 }, { elev: -25 }); return bg(1900) + `<circle cx="560" cy="330" r="250" fill="#cfe0c8"/>` + D.svg; } },
   swipe: { dur: 1.2, n: 10, crop: [0, 100, W, 1700], draw: (t) => { const tg = [840, 1050], D = S.draw(S.swipe(t, { target: tg }), { x: 380, y: FLOOR, k: 128 }); return bg() + D.svg + dot(tg); } },
-  farWalk: { dur: 2.7, n: 10, crop: [0, 500, 1080, 500], draw: (t) => bg(900) + S.draw(S.farWalk(t, {}), { x: 260, y: 900, k: 24 }).svg + S.draw(S.farWalk(t, { sil: null }), { x: 60, y: 1700, k: 56 }, { owner: "walker" }).svg },
+  farWalk: { dur: 2.7, n: 10, crop: [0, 540, 1080, 1220], draw: (t) => bg(900) + S.draw(S.farWalk(t, {}), { x: 260, y: 900, k: 24 }).svg + S.draw(S.farWalk(t, { sil: null }), { x: 60, y: 1700, k: 56 }, { owner: "walker" }).svg },
   crack: { dur: 2.0, n: 12, crop: [300, 640, 520, 520], draw: (t) => { const R = S.crackFingers(t, { at: CRACK, k: 150, slap: 1.4 }); return `<rect width="${W}" height="${H}" fill="#57364a"/><rect x="${CRACK[0]}" y="0" width="30" height="${H}" fill="#191533"/>` + R.svg + `<rect x="${CRACK[0] - 420 + R.shake}" y="200" width="420" height="1400" fill="#2f7f7a" stroke="#1a1328" stroke-width="6"/><rect x="${CRACK[0] + 150}" y="1010" width="300" height="44" fill="#6a4a3a" stroke="#1a1328" stroke-width="5"/>` + R.wisps; } },
   gapArm: { dur: 2.0, n: 12, crop: [0, 200, W, 1200], draw: (t) => { const s = S.gapArm(t, { at: GAPAT, floor: SACKAT, target: [560, GFLOOR - 150] }); return gapScene(t, s, (s.sack ?? "") + (s.dust ?? "")); } },
   untie: { dur: 0.9, n: 8, crop: [200, 500, 800, 900], draw: (t) => { const sk0 = S.sack({ x: SACKAT[0], y: SACKAT[1], k: 100 }), s = S.untie(t, { at: GAPAT, bowAt: sk0.bowEnd, from: [560, GFLOOR - 150] }), sk = S.sack({ x: SACKAT[0], y: SACKAT[1], k: 100, bow: s.pulled }); return gapScene(t, s, sk.svg); } },
   layBone: { dur: 2.0, n: 12, crop: [200, 500, 800, 900], draw: (t) => { const i = Math.min(2, Math.floor(t / (20 / 30))), tt = t - i * 20 / 30, sk = S.sack({ x: SACKAT[0], y: SACKAT[1], k: 100, open: 1 }), to = (j) => [ROW(j * 2)[0], ROW(0)[1] - 30], kinds = ["long", "mid", "rib"];
-    const s = S.layBone(tt, i, { at: GAPAT, from: sk.lip, to: to(i), kind: kinds[i] }); let laid = ""; for (let j = 0; j < i; j++) laid += S.bone(kinds[j], to(j)[0], to(j)[1], 90, 100);
-    return gapScene(t, s, sk.back + laid + (s.bone.held || !s.bone.done ? s.bone.svg : "") + sk.front + s.dust); } },
+    const o = (j) => ({ at: GAPAT, from: sk.lip, to: to(j), kind: kinds[j] }), s = S.layBone(tt, i, { ...o(i), prev: i ? S.layBone(1, i - 1, o(i - 1)).release : null }); let laid = ""; for (let j = 0; j < i; j++) laid += S.bone(kinds[j], to(j)[0], to(j)[1], 90, 100);
+    return gapScene(t, s, sk.back + laid + s.bone.svg + sk.front + s.dust); } },
   sweep: { dur: 1.6, n: 8, crop: [200, 400, 880, 900], draw: (t) => { const s = S.sweep(t, { at: GAPAT, from: [600, 1080], to: [1020, 960], flameAt: FLAME }), fl = s.flame; return gapScene(t, s, `<rect x="${FLAME[0] - 14}" y="${FLAME[1] + 30}" width="28" height="120" fill="#efe6d0"/>` + (fl.out ? fl.wisp : `<path d="M0,30 q-16,-30 0,-70 q16,40 0,70" fill="#f2a93b" transform="translate(${FLAME[0]} ${FLAME[1]}) rotate(${fl.lean} 0 30)"/>`)); } },
   hover: { dur: 2.0, n: 8, crop: [200, 400, 800, 900], draw: (t) => { const over = [620 + 60 * t, 1040]; return gapScene(t, S.hover(t, { at: GAPAT, over, blinkAt: [1.0] }), `<ellipse cx="${over[0]}" cy="${over[1] + 90}" rx="150" ry="90" fill="#6fa39b"/>`); } },
   holdOver: { dur: 2.0, n: 8, crop: [200, 400, 800, 950], draw: (t) => { const s = S.holdOver(t, { at: GAPAT, plateAt: PLATE }); return gapScene(t, s, plate + s.bone.svg); } },
   setGently: { dur: 3.5, n: 12, crop: [200, 400, 800, 950], draw: (t) => { const s = S.setGently(t, { at: GAPAT, plateAt: PLATE, side: 1 }); return gapScene(t, s, plate + s.bone.svg); } },
-  gapBend: { dur: 1.7, n: 12, crop: [0, 150, W, 1200], draw: (t) => { const sh = [640, 1030], s = S.gapBend(t, { at: GAPAT, shoulderAt: sh, note: S.notePulse(t, [1.4]) }); return gapScene(t, s, `<ellipse cx="${sh[0] + 60}" cy="${sh[1] + 60}" rx="110" ry="60" fill="#2b2f6b"/>`, "", s.thatch * 100); } },
+  gapBend: { dur: 1.7, n: 12, crop: [140, 330, 760, 860], draw: (t) => { const sh = [640, 1030], s = S.gapBend(t, { at: GAPAT, shoulderAt: sh, note: S.notePulse(t, [1.4]) }); return gapScene(t, s, `<ellipse cx="${sh[0] + 60}" cy="${sh[1] + 60}" rx="110" ry="60" fill="#2b2f6b"/>`, "", s.thatch * 100); } },
 };
 export const BODY = ["views", "lineup", "eaveBend", "rise", "stare", "swipe", "farWalk", "crack"], GAP = ["gapArm", "untie", "layBone", "sweep", "hover", "holdOver", "setGently", "gapBend"];
 // a board = scenes back to back
@@ -74,19 +74,19 @@ function sheets(want) {
     jobs.push([`creature-${id === "views" || id === "lineup" ? id : "move-" + id}.jpg`, cols * cellW, rows * cellH, g]);
   }
   if (all || want.includes("faces")) {   // phone size: k 150 (glint 16 px, lip ring 30 px)
-    const Wc = 400, Hc = 500, cells = [["shadow", {}], ["whistle", {}], ["whistle note (ring 0.17)", { face: "whistle", note: 1 }], ["stare", {}], ["count", {}], ["gapFace", {}], ["blink f 2", { face: "shadow", blink: 1 }], ["whistle yaw 90", { face: "whistle", yaw: 90 }], ["stare yaw 35", { face: "stare", yaw: 35 }]];
+    const Wc = 400, Hc = 400, cells = [["shadow", {}], ["whistle", {}], ["whistle note (ring 0.17)", { face: "whistle", note: 1 }], ["stare", {}], ["count", {}], ["gapFace", {}], ["blink f 2", { face: "shadow", blink: 1 }], ["whistle yaw 90", { face: "whistle", yaw: 90 }], ["stare yaw 35", { face: "stare", yaw: 35 }]];
     let g = `<rect width="1200" height="${3 * Hc}" fill="${NIGHT}"/>`;
-    cells.forEach(([name, o], i) => { resetIds(); const x = (i % 3) * Wc, y = Math.floor(i / 3) * Hc, s = S.stand(0.4, { yaw: o.yaw ?? 0, face: o.face ?? name, note: o.note, blink: o.blink }), D = S.draw(s, S.atForHead(s, 150, [x + Wc / 2, y + 285], o.yaw ?? 0), { silent: true });
+    cells.forEach(([name, o], i) => { resetIds(); const x = (i % 3) * Wc, y = Math.floor(i / 3) * Hc, s = S.stand(0.4, { yaw: o.yaw ?? 0, face: o.face ?? name, note: o.note, blink: o.blink }), D = S.draw(s, S.atForHead(s, 150, [x + Wc / 2, y + 255], o.yaw ?? 0), { silent: true });
       g += `<svg x="${x}" y="${y}" width="${Wc}" height="${Hc}" viewBox="${x} ${y} ${Wc} ${Hc}">${D.svg.replace(/id="([a-z]+\d+)"/g, `id="$1_f${i}"`).replace(/url\(#([a-z]+\d+)\)/g, `url(#$1_f${i})`)}</svg>` + txt(`${name}  k 150`, x + 10, y + 28, 20); });
     jobs.push(["creature-faces.jpg", 1200, 3 * Hc, g]);
   }
   if (all || want.includes("hands")) {   // every finger pose at k 150 (hand 225 px), 3 fingers + thumb; loops as strips
-    const Wc = 240, Hc = 330; let g = `<rect width="1200" height="${4 * Hc}" fill="${NIGHT}"/>`;
-    const cellH = (i, j, name, o) => { resetIds(); const x = i * Wc, y = j * Hc, Hh = S.hand({ wrist: [x + Wc / 2 - (o.dx ?? 0), y + 50], dir: 90, k: 150, silent: true, ...o }); g += `<path d="M${x + Wc / 2 - (o.dx ?? 0)},${y} V${y + 52}" stroke="#a7a0b6" stroke-width="19"/>` + Hh.svg.replace(/id="([a-z]+\d+)"/g, `id="$1_h${i}_${j}"`) + (o.bone ? S.bone("mid", Hh.pinch[0], Hh.pinch[1] + 58, 90, 150) : "") + txt(name, x + 8, y + Hc - 12, 18); };
-    S.FINGERS.forEach((nm, i) => cellH(i, 0, nm + (nm === "pinch" ? " (thumb + index)" : ""), { fingers: nm, t: 0.2, dx: nm === "pinch" || nm === "grip" ? 40 : 0, bone: nm === "pinch" }));
+    const Wc = 240, Hc = 300; let g = `<rect width="1200" height="${4 * Hc}" fill="${NIGHT}"/>`;
+    const cellH = (i, j, name, o) => { resetIds(); const x = i * Wc, y = j * Hc, fp0 = S.fingerPose(o.fingers, o.t ?? 0), Hh = S.hand({ wrist: [x + Wc / 2 - (o.dx ?? 0), y + 50], dir: 90 - 47 * (fp0.pin ?? 0), k: 150, silent: true, ...o }); g += `<path d="M${x + Wc / 2 - (o.dx ?? 0)},${y} V${y + 52}" stroke="#a7a0b6" stroke-width="19"/>` + Hh.svg.replace(/id="([a-z]+\d+)"/g, `id="$1_h${i}_${j}"`) + (o.bone ? S.bone("mid", Hh.pinch[0], Hh.pinch[1] + 0.86 * 0.45 * 150, 90, 150) : "") + txt(name, x + 8, y + Hc - 12, 18); };
+    S.FINGERS.forEach((nm, i) => cellH(i, 0, nm + (nm === "pinch" ? " (thumb + index)" : ""), { fingers: nm, t: 0.2, dx: nm === "pinch" ? -50 : 0, bone: nm === "pinch" }));
     for (let i = 0; i < 5; i++) cellH(i, 1, `creep f ${i * 4}`, { fingers: S.fingerPose("creep", i * 4 / 30), dx: 30 });
     for (let i = 0; i < 5; i++) cellH(i, 2, `hover f ${i * 5}`, { fingers: S.fingerPose("hover", i * 5 / 30) });
-    for (let i = 0; i < 5; i++) cellH(i, 3, i < 4 ? `pinch opens ${i}` : "hang, thumb left", i < 4 ? { fingers: S.mixPose("pinch", "hover", [i > 1 ? 1 : 0, i > 2 ? 1 : 0, i > 2 ? 1 : 0, i > 0 ? 1 : 0]), dx: 30 } : { fingers: "hang", thumb: -1 });
+    for (let i = 0; i < 5; i++) cellH(i, 3, i < 4 ? `pinch opens ${i}` : "hang, thumb left", i < 4 ? { fingers: S.mixPose("pinch", "hover", [i > 1 ? 1 : 0, i > 2 ? 1 : 0, i > 2 ? 1 : 0, i > 0 ? 1 : 0]), dx: -30 } : { fingers: "hang", thumb: -1 });
     jobs.push(["creature-hands.jpg", 1200, 4 * Hc, g]);
   }
   if (all || want.includes("props")) {
@@ -99,7 +99,7 @@ function sheets(want) {
   return jobs;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2), oi = a.indexOf("--out"), OUT = oi >= 0 ? a[oi + 1] : "/mnt/project-files/videos/folklore-legend/silbon/sheets", want = a.filter((x, i) => !x.startsWith("--") && (oi < 0 || i !== oi + 1));
   mkdirSync(OUT, { recursive: true });
   const require = createRequire(import.meta.url);
