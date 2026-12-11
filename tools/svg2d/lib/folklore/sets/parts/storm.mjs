@@ -38,7 +38,7 @@ export function glass(LK, c, o = {}) {
   const op = pg([[0, 0], [60, 0], [60, 55], [0, 55]]);
   if (op.length < 3) return "";
   const id = `stg${UID++}`, s = c.project(P(30, 27)).s, px = (cm, lo = 1, hi = 6) => clamp(cm * s, lo, hi), WH = "#EAE4FF";
-  const sk = (col) => mix(col, WH, flash * 0.88);
+  const sk = (col) => mix(col, "#C2B6F2", flash * 0.85);   // flash sky: violet, so the white bolt reads
   let g = `<clipPath id="${id}"><path d="${dstr(op)}"/></clipPath><g clip-path="url(#${id})">`;
   const band = (v0, v1, col) => `<path d="${dstr(pg([[-2, v0], [62, v0], [62, v1], [-2, v1]]))}" fill="${sk(col)}"/>`;
   g += band(-2, 57, "#232A4E") + band(-2, 20, "#323C68") + band(20, 38, "#2A3358");

@@ -76,13 +76,13 @@ function drawRoom(view, t = 0, o = {}) {
 // Each view's TARGET (1080 x 1920 px, numbers measured on the proof board room-views.mjs, fire low / shutter open) is in its comment. The old 12 views and drawRoom are untouched.
 const JV = (C, yaw, pitch, F, o = {}) => ({ C, yaw, pitch, F, cx: 540, cy: 960, push: null, drift: null, crack: 0.1, ...o });
 export const JD_VIEWS = {
-  "JD-BED": JV([200, 250, 110], 48, 10, 850, { push: [850, 910], what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 320, 355, 36], ["mother", 451, 359, 36]] }),
-  "JD-MOTHER": JV([340, 290, 85], 45, -2, 1400, { what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 451, 359, 36]] }),
-  "JD-BUNDLE": JV([300, 330, 60], 90, -20, 1100, { what: "low over the bed's W end looking up the S wall: the bundle in her hands, wings fill the top", marks: [["girl", 320, 355, 36]] }),
+  "JD-BED": JV([335, 120, 105], 92, 9, 880, { push: [880, 940], chair: 0, what: "from the north of the room across the rug at the bed's W end: girl kneeling on the quilt, Mother at the pillow, the S wall with the window, the big wall free for the shadow, the hearth glow at the screen edge", marks: [["girl", 320, 355, 36], ["mother", 451, 359, 36]] }),
+  "JD-MOTHER": JV([350, 290, 85], 36, 12, 1400, { what: "Mother's face on the pillow, the S wall above her free for the shadow's head and wings", marks: [["mother", 451, 359, 36]] }),
+  "JD-BUNDLE": JV([315, 205, 45], 90, -12, 1000, { what: "low over the bed's W end looking up the S wall: the bundle in her hands, wings fill the top", marks: [["girl", 320, 355, 36]] }),
   "JD-HEARTH": JV([300, 135, 45], 22, -8, 1100, { what: "low, looking E into the hearth opening, the flue mouth above: embers, sparks, steam, him dropping in", marks: [["he", 455, 205, 0]] }),
-  "JD-FLOOR": JV([380, 250, 60], 45, 30, 1000, { what: "looking down at the boards in front of the bed: the empty blanket in soot snow, the bed behind", marks: [["blanket", 395, 295, 0]] }),
+  "JD-FLOOR": JV([295, 230, 80], 80, 38, 1000, { what: "looking down at the boards in front of the bed: the empty blanket in soot snow, the bed behind", marks: [["blanket", 330, 285, 0]] }),
   "JD-DOOR": JV([240, 230, 110], 133, -8, 950, { what: "from the middle of the room at the yard door (S wall W end): door, bar, horseshoe nail at 182 cm, the stool", marks: [["girl", 95, 360, 31], ["mother", 190, 300, 0]] }),
-  "JD-DOOR-REV": JV([100, 340, 100], -25, 0, 900, { what: "from the door end looking NE across the room: the girl in front, the hearth and the bucket behind", marks: [["girl", 105, 350, 0], ["mother", 440, 250, 0]] }),
+  "JD-DOOR-REV": JV([100, 340, 100], -25, 0, 900, { what: "from the door end looking NE across the room: the girl in front, the hearth and the bucket behind", marks: [["girl", 200, 270, 0], ["mother", 440, 250, 0]] }),
   "JD-GAP": JV([80, 330, 8], 90, 0, 1200, { what: "floor level at the door bottom: the gap under the door and two hooves", marks: [["hooves", 80, 375, 0]] }),
   "JD-WINDOW": JV([320, 265, 100], 118, 0, 1150, { what: "from the bed's W end at the small window and the shutter: his face on two panes, Mother's rising hand", marks: [["mother", 330, 370, 36], ["he", 220, 420, 110]] }),
   "JD-ROOM": JV([12, 50, 165], 48, 14, 850, { what: "wide from the NW corner: bed, hearth, door, rug", marks: [["mother", 330, 250, 0], ["girl", 370, 235, 0], ["he", 455, 205, 0]] }),
@@ -111,7 +111,7 @@ function drawStorm(view, t = 0, o = {}) {
   const r = RS.room(LK, c, T, { crack: o.crack ?? sp.crack ?? RS.VIEWS[view]?.crack ?? JD_VIEWS[view]?.crack ?? 0.1, swing: o.swing ?? sp.swing ?? 0, lip: 0, winEve: 0, winMorn: 0, seed: o.seed ?? 1 });
   const bands = STM.slatBands(LK, c, { slat, flash, shutter: sh }), moon = clamp(0.5 * storm + 0.8 * flash) * (1 - 0.85 * shut);
   const lt = { amb: 0.2 + 0.08 * clamp(storm), lit: 0.6 + 0.9 * clamp(fire) };
-  const furn = RF.dresser(c, lt) + RF.hearth(c, T, { fire }) + RF.stool(c, lt) + herbs(c, T, lt) + RF2.chair(c, T, { rock: o.rock ?? 0, ...lt });
+  const furn = RF.dresser(c, lt) + RF.hearth(c, T, { fire }) + RF.stool(c, lt) + herbs(c, T, lt) + ((o.chair ?? JD_VIEWS[view]?.chair ?? 1) ? RF2.chair(c, T, { rock: o.rock ?? 0, ...lt }) : "");
   const bed = RF2.bed(c, { layer: "back", ...lt }), cover = RF2.bedCover(c, { body: o.body ?? 0, ...lt });
   const wOK = c.depth([220, 400, 122]) > 25, glass = wOK ? STM.glass(LK, c, { storm, flash, T, seed: o.seed ?? 1 }) : "", leaf = sh === undefined || !wOK ? "" : STM.shutter(LK, c, { shutter: sh, fire, flash });
   const firePool = fire > 0.02 && c.depth(RF.FIRE_AT) > 14 ? (() => { const q = c.project(RF.FIRE_AT), lv = fire, Rp = Math.min(1600, 200 * q.s * (0.7 + 0.3 * lv)), core = Math.min(Rp * 0.6, 70 * q.s * (0.7 + 0.3 * lv));
