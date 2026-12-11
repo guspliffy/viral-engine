@@ -52,3 +52,29 @@ intended S19 ARM_POP gran.L p2b  gran slides in from the frame edge (faded, face
 intended S19 ARM_POP gran.R p2b  same
 intended S19 LEG_POP gran.L p2b  same
 intended S19 LEG_POP gran.R p2b  same
+intended S11 HAND_SIZE girl.L p2a  stock child hand, design (0.44 head heights)
+intended S12 FACE_CROSS gran.R p2a  the earCup: her own hand cupped at her own ear (the story beat); upper arm and forearm stay inside the head ellipse + 0.1 hh by design
+intended S14 ARM_POP gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 ARM_POP gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 ARM_POP girl.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP girl.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 ARM_POP girl.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP girl.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_POP gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_EDGE gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_POP gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_EDGE gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_POP silbon.N p2a  the push straddles the arm hold: 100 px of screen sweep in 1/12 s at the bay push (his hand is on the sack, still in the room)
+intended S14 HAND_SNAP silbon.N p2a  gapArm -> hover label change while the bay push moves the screen 66 px (the F1 blend eases the arm itself, fromPose 8 f)
+intended S14 NECK_POP gran p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 NECK_POP girl p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 FACE_EDGE gran p2a  both faces leave the frame sideways on the planned bay push 37.60-37.80 (they are out of shot at its end)
+intended S14 FACE_EDGE girl p2a  both faces leave the frame sideways on the planned bay push 37.60-37.80 (they are out of shot at its end)
+intended S14 HEAD_TILT girl p2a  reclined in the hammock: the lib sit leans her neck 70 deg, the head stays upright (stock hammockSit, R1)
+intended S11 HEAD_TILT girl p2a  reclined in the hammock: the lib sit leans her neck 59 deg, the head stays upright (stock hammockSit, R1)
+intended S13 HEAD_TILT girl p2a  reclined in the hammock before she looks up at 33.70 (neck -47 deg, head upright until the nod -18)
+intended S14 HEAD_TILT silbon p2a  his head hangs upside down through the gap looking down (design, gapFace)
+intended S15 HEAD_TILT silbon p2a  his head hangs upside down above the frame (design, gapFace)
+intended S14 CUT_POSE silbon.N p2a  cut S14 -> S15: the hand rests hovering over the sack neck, S15 untie closes the pinch over 12 f after the cut (spec: pinch at f13); the lib untie hover sits 100 px from gapRest hover, so a hand-over inside the move would pop
