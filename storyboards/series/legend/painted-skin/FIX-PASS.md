@@ -131,3 +131,11 @@ the new shot starts where the old one ended (cutcheck); planted feet do not slid
 - p1b 6c83079: own 235 px tear (lib splitCorner only ~30 px at k 900); girl's turn ends at yaw -118 (child.mjs flips to the
   back look past 120, no 3/4-back look). Open: S04 ARM_POP 6.67/7.07 band switch (few px), S06 run arm pops 65-71 px,
   FACE_CROSS S04 girl's arm over Wang's head box (eye + brow never covered). Lesson: run clip eases in 0.4 s, start at 0.45.
+- p2b 861dfd5: heart fine. Shot 21 NOT OK (director look at item-N12): camera behind the headboard puts Wang's face UPSIDE
+  DOWN at the near bed end, reads as a dangling head -> follow-up: camera from the foot/side so his head lies upright on the
+  pillow at the far end. Open: arm pops S22/S23, walkTo LEG_POP/FOOT_SLIDE S22, PROP_POP 48.32 + sword S23. Whisk to the
+  Taoist's R hand; sword R -> L at 51.68. walkTo ignores dur < ~1.9 s.
+- p3c 8d617a0: all items fixed; open: brush shaft touches the outer eye corner in the mirror (S43); FOOT_UP/FOOT_OFF intended
+  (hidden by skirt/quilt). No facecheck tool exists (brief named it wrongly).
+- p2c 492b793: S24 knee-up; open: S28 should use sword holdSpec rot0 230 to match the cut; crone's hand touches the Taoist's
+  sleeve 59.5-59.7.
