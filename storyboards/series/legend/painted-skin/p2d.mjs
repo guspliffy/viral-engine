@@ -1,0 +1,186 @@
+// Painted Skin, board slice p2d = shots 28-31 (SHOT-SPEC-P2.md lines 213-286, SLICES.md; 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, PK.defs(), captions.
+// Frame order (bedroom): PB.bedroom is called AFTER the people (faceBoxes needs their heads), then: S.back -> floor pools -> people / creature far to near (each + bodyLight) -> S.mid -> S.front -> S.light -> PK.grade -> vignette -> grain.
+// 28 s3-fight cx 400 (crone hobbles from 27 and freezes at the blow, PS.slideOff from 60.30, PS.allFours from 60.83, the brush falls 60.57-60.90); 29 s3-screen (paper shadows + PS.smokeBurst in the room);
+// 30 s3-gourd (head target, near hand = gourd, far hand = cork, the SAME smokeBurst clock t - 62.60 with o.to); 31 push s3-skin-roll -> s3-brush-floor (kneel + roll + brush).
+// DEPARTURES (also in the report): see the NOTE lines next to each.
+import * as PK from "../../../../tools/svg2d/lib/legend-pskin-look.mjs";
+import * as PW from "../../../../tools/svg2d/lib/legend-pskin-world.mjs";
+import * as PB from "../../../../tools/svg2d/lib/legend-pskin-bedroom.mjs";
+import * as PS from "../../../../tools/svg2d/lib/legend-pskin-creature.mjs";
+import * as PP from "../../../../tools/svg2d/lib/legend-pskin-props.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
+import { skinCloth } from "../../../../tools/svg2d/lib/folklore/stock/skin.mjs";
+import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { torso } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
+import { floorPool, bodyLight, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
+import { logSurface, logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const HH = 25.5, F30 = 1 / 30, D2R = Math.PI / 180;
+
+const girl = preset("girl-loops", { owner: "girl" });
+// the old woman after 58.60-58.80 (shot 27): skin #e9e4dc (skinS pulled the same way)
+const crone = preset("servant-brown", { owner: "crone", colours: { skin: "#e9e4dc", skinS: "#c9c3ba" } });
+// the Taoist: the sword in the hand (28, 29) = no sword on the back; the gourd in the hand (30, 31) = no gourd on the belt
+const tao = preset("taoist-grey", { owner: "taoist", layers: ["crossCollar", "hairPin", "beltGourd"] });
+const tao2 = preset("taoist-grey", { owner: "taoist", layers: ["crossCollar", "hairPin", "backSword"] });
+const her = PS.demon();
+const Ac = actor(crone, { dir: -1 }), At = actor(tao, { dir: 1 }), At2 = actor(tao, { dir: -1 }), A3 = actor(tao2, { dir: -1 }), Ah = actor(tao2, { dir: 1 });
+const Ad = actor(her, { dir: 1 });
+
+let LT = null;
+const light = (x) => (LT ??= PW.light(x.T, { fall: 0.5, blackIn: 0.4, blow: 3.80 }));
+const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotDawn(n)); return PK.SHOT_TH[n]; };
+const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.round(t * 30));
+const lampPx = (cam) => { const q = cam.project(PW.ANCHORS.s3Lamp); return [q.x, q.y]; };
+const room = (x, t, v, th, o = {}) => PB.bedroom(v, t, { lamp: PW.lampLevel(light(x).level("lamp", t), t), door: 1, th, faces: faceBoxes(), ...o });
+
+// ------------------------------------------------------------------------------------------------ the brush at rest (shots 28 end, 31): s3BrushFloor, rot 70
+const BRUSH_REST = PW.ANCHORS.s3BrushFloor, BRUSH_ROT = 70;
+function brushAtRest(cam, t) {
+  const q = cam.project(BRUSH_REST), k = q.s;
+  logProp({ id: "brush", at: [q.x, q.y], base: [q.x, q.y], on: "floor", free: "lying on the floor" });
+  return PP.brush({ x: q.x, y: q.y, k, rot: BRUSH_ROT, t });
+}
+
+// ------------------------------------------------------------------------------------------------ shot 28
+const T_LAND = 60.17, T_SLIDE = 60.30, T_FOURS = 60.83;   // blow lands; slideOff t 0 (= landing + 4 f); the pile has settled (16 f)
+const CRONE_FEET = [-335, 120, 0], TAO_FEET = [-280, 40, 0];
+const SHAKE = [[6, -3], [-6, 4], [3, -2]];                // 3 frames from the landing, +-6 px
+function shake28(t) { const f = Math.floor((t - T_LAND) / F30 + 1e-6); return f >= 0 && f < 3 ? SHAKE[f] : [0, 0]; }
+function draw28(t, x) {
+  const th = mood(28), u = t - x.t0, dur = x.t1 - x.t0, base = PW.view("s3-fight"), sk = shake28(t);
+  const v = PW.view("s3-fight", { cx: 400 + sk[0], cy: base.cy + sk[1], F: lerp(930, 960, ease(u / dur)) }), cam = PW.camera(v);
+  const lp = lampPx(cam), lv = PW.lampLevel(light(x).level("lamp", t), t), dir = -1;
+  // ---- the old woman: hobbles (elder run clip, 1.5x cadence, tc 0.75 at 59.45) and stops at the blow with both feet down (tc 1.83)
+  const qC = cam.project(CRONE_FEET), kC = HH * qC.s, sC = play(0.75 + (Math.min(t, T_LAND) - 59.45) * 1.5, Ac.run(2));
+  const cpose = { ...sC.pose, expr: "fear" };
+  const cAt = { x: qC.x + sC.x * kC, y: qC.y, k: kC, yaw: sC.yaw, on: "floor" };
+  logSurface({ id: "floor", a: [0, qC.y], b: [1080, qC.y] });
+  const pileX = cAt.x + 1.3 * kC;                                                    // pileDx = -1.3 x facing (facing -1: screen right = behind her)
+  const slide = () => PS.slideOff(her, crone, t - T_SLIDE, cAt, { pose: cpose, girl, face: "grind", pileDx: -1.3 * dir });
+  // the demon's floor point while the skin leaves (the same head-target slideOff uses): all fours continues from it
+  const Tc = torso(cpose, crone.fig.P), Yc = cAt.yaw * D2R, chx = cAt.x + (Tc.head[0] * Math.cos(Yc) + Tc.head[2] * Math.sin(Yc)) * kC;
+  const dX = PS.atForHead(her, PS.inSkin(her, 0, { yaw: cAt.yaw, dir }).pose, { k: kC, yaw: cAt.yaw }, [chx, 0], { hunch: 1 }).x;
+  let figSvg, lit;
+  if (t < T_FOURS) { figSvg = slide(); lit = () => slide(); }
+  else {
+    const s = PS.allFours(her, t - T_FOURS, { dir, yaw: -90, drop: 18, steps: 0, lungeAt: Infinity });
+    const pile = skinCloth(crone, "pile", 1, { at: { x: pileX, y: cAt.y, k: kC }, lining: girl, dir: -dir });
+    const fAt = { x: dX, y: cAt.y, k: kC, yaw: s.yaw, on: "floor" }, f = () => PS.draw(her, s.pose, fAt, s.st);
+    figSvg = pile + f(); lit = () => pile + f();
+  }
+  const pool = floorPool({ x: cAt.x, y: cAt.y, rx: 1.4 * kC, col: PK.E.lampPool, k: lv });
+  const herLight = bodyLight(lit, null, { x: cAt.x, y: cAt.y, k: kC }, { from: lp, col: PK.E.lamp, a: 0.3 });
+  // ---- the brush: out of the sliding skin 60.57-60.90 (one bounce), then at rest
+  let brushSvg = "";
+  if (t >= 60.57) {
+    const q = cam.project(BRUSH_REST), s = clamp((t - 60.57) / 0.33), x0 = pileX - 0.3 * kC, y0 = cAt.y - 1.7 * kC;
+    if (s >= 1) brushSvg = brushAtRest(cam, t);
+    else {
+      let yy, rot;
+      if (s < 0.6) { const a = s / 0.6; yy = lerp(y0, q.y, a * a); rot = lerp(15, BRUSH_ROT + 40, a); }                   // falls
+      else if (s < 0.8) { const a = (s - 0.6) / 0.2; yy = q.y - 0.5 * kC * Math.sin(Math.PI * a); rot = lerp(BRUSH_ROT + 40, BRUSH_ROT - 15, a); }   // the bounce
+      else { const a = (s - 0.8) / 0.2; yy = q.y; rot = lerp(BRUSH_ROT - 15, BRUSH_ROT, ease(a)); }
+      const xx = lerp(x0, q.x, ease(Math.min(1, s / 0.6)));
+      logProp({ id: "brush", at: [xx, yy], base: [xx, yy], free: "falling" });
+      brushSvg = PP.brush({ x: xx, y: yy, k: q.s, rot, t });
+    }
+  }
+  // ---- the Taoist: strike, up 0.4 wait 0; the clip starts at 59.57 so the blow (6 f) ENDS = lands at 60.17 (spec: "from 59.70" gives the landing at 60.30)
+  const qT = cam.project(TAO_FEET), kT = HH * qT.s * 1.06, sT = play(t - (T_LAND - 0.6), At.strike({ up: 0.4, wait: 0 }));
+  const tAt = { x: qT.x + sT.x * kT, y: qT.y, k: kT, yaw: sT.yaw, on: "floor" };
+  const taoSvg = drawLayered(tao, sT.pose, tAt) + bodyLight(tao, sT.pose, tAt, { from: lp, col: PK.E.lamp, a: 0.3 });
+  const sword = holdProp(tao, sT.pose, tAt, "L", PP.holdSpec("sword", kT / HH, { t }));
+  const poolT = floorPool({ x: tAt.x, y: tAt.y, rx: 1.4 * kT, col: PK.E.lampPool, k: lv });
+  const S = room(x, t, v, th);
+  return finish(S.back + pool + poolT + figSvg + herLight + brushSvg + taoSvg + sword.svg + S.mid + S.front + S.light, t);
+}
+
+// ------------------------------------------------------------------------------------------------ shot 29
+const T_BURST = 62.60;
+const FOURS29 = { dir: 1, yaw: 90, drop: 18, steps: 0, lungeAt: 2.10 };
+function draw29(t, x) {
+  const th = mood(29), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s3-screen", { F: lerp(1360, 1420, ease(u / dur)) }), cam = PW.camera(v);
+  const lv = PW.lampLevel(light(x).level("lamp", t), t);
+  const dem = PS.allFours(her, t - 62.10 + 2.0, FOURS29), tt = At2.strike({ up: 0.4, wait: 0 }), tS = play(t - 62.10, tt);
+  const paper = (ctx) => {
+    if (t >= T_BURST) return "";                                               // at 62.60 her silhouette leaves the paper
+    const foot = ctx.proj(0, 0)[1], k = HH * ctx.k * 1.15;
+    const dAt = { x: 380, y: foot, k, yaw: dem.yaw }, tAt = { x: 800, y: foot, k: k * 1.06, yaw: tS.yaw };
+    const d = PS.shadow(her, dem.pose, dAt, dem.st, { col: PK.E.shadowPaper, op: 0.85, silent: true });
+    const ts = PS.girlShadow(tao, tS.pose, tAt, { col: PK.E.shadowPaper, skirt: false, silent: true });
+    const sw = holdProp(tao, tS.pose, tAt, "R", PP.holdSpec("sword", tAt.k / HH, { sil: PK.E.shadowPaper, t })).svg;
+    return d + ts + sw;
+  };
+  const S = room(x, t, v, th, { screenShadow: paper });
+  // the burst in the ROOM in front of the screen's foot: the lunge's last pose breaks into the 9 shapes
+  const q = cam.project([-400, -150, 0]), lunge = PS.allFours(her, 2.10 + 0.4, FOURS29);
+  const smoke = PS.smokeBurst(her, lunge.pose, t - T_BURST, { x: q.x, y: q.y, k: HH * q.s, yaw: 90 }, { st: lunge.st, dir: 1 });
+  return finish(S.back + S.mid + smoke + S.front + S.light, t);
+}
+
+// ------------------------------------------------------------------------------------------------ shot 30
+// the gourd's neck + cork in the prop's own frame (cm, from the grip): the cork centre (14 c, -18.7 - 24 c), the neck top (0, -17.5); the jump tilts / lifts the whole prop
+function gourdPoint(h, kcm, lx, ly, jump) {
+  const jp = clamp(jump), tilt = 8 * Math.sin(jp * Math.PI * 2) * D2R, dy = -5 * Math.sin(jp * Math.PI);
+  const ax = lx * Math.cos(tilt) - ly * Math.sin(tilt), ay = lx * Math.sin(tilt) + ly * Math.cos(tilt) + dy, r = h.rot * D2R;
+  return [h.x + (ax * Math.cos(r) - ay * Math.sin(r)) * kcm, h.y + (ax * Math.sin(r) + ay * Math.cos(r)) * kcm];
+}
+const corkAt = (t) => (t < 63.65 ? 0 : t < 63.78 ? 0.35 * ease((t - 63.65) / 0.13) : t < 64.85 ? 0.35 : t < 64.95 ? 0.35 * (1 - (t - 64.85) / 0.10) : 0);
+const jumpAt = (t) => Math.max(0, ...[63.95, 64.30, 64.65].map((c) => Math.sin(Math.PI * clamp((t - c) / (4 * F30)))));
+function atRoom30(cam) { const q = cam.project([-400, -150, 0]); return { x: q.x, y: q.y, k: HH * q.s, yaw: 90 }; }
+function draw30(t, x) {
+  const th = mood(30), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s3-gourd", { F: lerp(1500, 1560, ease(u / dur)) }), cam = PW.camera(v);
+  const lp = lampPx(cam), lv = PW.lampLevel(light(x).level("lamp", t), t);
+  const k = 246, P = tao2.fig.P, at0 = { x: 330, y: 620 + P.head * k, k };
+  const g = cam.project(PW.ANCHORS.s3GourdHands), cork = corkAt(t), jump = jumpAt(t), kcm = k / HH;
+  const base = A3.rest(u);
+  // near hand = the gourd's grip (hold); far hand = the cork (the reach starts 0.2 s before the cut: the hand is already there at 63.60, no pop)
+  let st1 = reachTo(A3, base, "L", () => [(g.x - at0.x) / k, (at0.y - g.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  const at = { x: at0.x + st1.x * k, y: at0.y, k, yaw: st1.Y, on: "floor" };
+  // the gourd from the near hand (a probe of the cork point: the far hand needs it; the real draw is the one holdProp logs below)
+  const spec = PP.holdSpec("gourd", kcm, { cork, jump, t });
+  const probe = holdProp(tao2, st1.pose, at, "L", spec), cp = gourdPoint(probe, kcm, 14 * cork, -18.7 - 24 * cork, jump);
+  st1 = reachTo(A3, st1, "R", () => [(cp[0] - at0.x) / k, (at0.y - cp[1]) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  const at2 = { x: at0.x + st1.x * k, y: at0.y, k, yaw: st1.Y, on: "floor" };
+  const person = drawLayered(tao2, st1.pose, at2) + bodyLight(tao2, st1.pose, at2, { from: lp, col: PK.E.lamp, a: 0.3 });
+  const gh = holdProp(tao2, st1.pose, at2, "L", spec);
+  // the smoke: the SAME call as shot 29 (t - 62.60), continued; the room point projected in THIS view; the stream into the gourd's neck
+  const neck = gourdPoint(gh, kcm, 0, -17.5, jump), lunge = PS.allFours(her, 2.10 + 0.4, FOURS29);
+  const smoke = PS.smokeBurst(her, lunge.pose, t - T_BURST, atRoom30(cam), { st: lunge.st, dir: 1, to: neck, streamAt: 1.20 });
+  const pool = floorPool({ x: at2.x, y: Math.min(1860, at2.y), rx: 1.4 * k, col: PK.E.lampPool, k: lv * 0.5 });
+  const S = room(x, t, v, th);
+  return finish(S.back + pool + smoke + person + gh.svg + S.mid + S.front + S.light, t);
+}
+
+// ------------------------------------------------------------------------------------------------ shot 31
+let BEATS31 = null;
+const beats31 = (x) => (BEATS31 ??= [{ t0: x.t0, t1: x.t0 + 1.0, view: "s3-skin-roll", shot: 31 }, { t0: x.t0 + 1.0, t1: x.t1, view: "s3-skin-roll", to: "s3-brush-floor", shot: 31 }]);
+function draw31(t, x) {
+  const th = mood(31), u = t - x.t0;
+  const v = PW.viewAt(t, beats31(x)), cam = PW.camera(v);
+  const lp = lampPx(cam), lv = PW.lampLevel(light(x).level("lamp", t), t);
+  const qR = cam.project(PW.ANCHORS.s3SkinRoll), kR = HH * qR.s;
+  const qT = cam.project([-330, 20, 0]), kT = HH * qT.s * 1.06;
+  // Taoist kneeling behind the roll (held kneel tc 2.1 + u); both hands to the two roll ends (centre +- 1.0 hh of the skin's k along the axis)
+  const s = play(2.1 + u, A3.kneel(60)), base = { pose: s.pose, Y: s.yaw, x: 0 }, at0 = { x: qT.x, y: qT.y, k: kT };
+  const end = (sd) => [(qR.x + sd * 1.0 * kR - at0.x) / kT, (at0.y - qR.y) / kT];
+  let st1 = reachTo(A3, base, "L", () => end(-1), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  st1 = reachTo(A3, st1, "R", () => end(1), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  const at = { x: qT.x + st1.x * kT, y: qT.y, k: kT, yaw: st1.Y, on: "floor" };
+  const person = (cam.depth([-330, 20, 0]) > 60 ? drawLayered(tao2, st1.pose, at) + bodyLight(tao2, st1.pose, at, { from: lp, col: PK.E.lamp, a: 0.3 }) : "");
+  const roll = skinCloth(crone, "roll", ease((t - 65.30) / 1.0), { at: { x: qR.x, y: qR.y, k: kR }, rot: 0, lining: girl });
+  const pool = floorPool({ x: qT.x, y: qT.y, rx: 1.4 * kT, col: PK.E.lampPool, k: lv * 0.5 });
+  const S = room(x, t, v, th);
+  return finish(S.back + pool + person + roll + brushAtRest(cam, t) + S.mid + S.front + S.light, t);
+}
+
+export const shots = [{ shot: 28, draw: draw28 }, { shot: 29, draw: draw29 }, { shot: 30, draw: draw30 }, { shot: 31, draw: draw31 }];
