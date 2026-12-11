@@ -37,7 +37,7 @@ for (let k = 1; k < o.n; k++) {
   const tgt = D * k / o.n, b = snap(starts.reduce((p, s) => (Math.abs(s - tgt) < Math.abs(p - tgt) ? s : p), starts[0]));
   if (b > lo + 1) { chunks.push([+lo.toFixed(5), +b.toFixed(5)]); lo = b; }
 }
-chunks.push([+lo.toFixed(5), snap(D)]);
+chunks.push([+lo.toFixed(5), Math.floor(D * FPS + 1e-6) / FPS]);   // the end on a whole frame, rounded DOWN: a DUR on a half frame (88.05, 102.95) broke the last chunk 3 times
 const job = { board, chunks };
 console.log(`${chunks.length} chunks, longest ${Math.max(...chunks.map(([x, y]) => y - x)).toFixed(2)} s`);
 if (o.dry) { console.log(JSON.stringify(job)); process.exit(0); }
