@@ -135,7 +135,7 @@ function drawSitter(sit, pose, flame) {
 }
 
 function draw9B(t, x, th, u) {
-  const view = SW.view("H-WIDE", { F: 1150 }), R = roomOf(9, view, t, x, th);
+  const view = SW.view("H-WIDE", { F: 1500 }), R = roomOf(9, view, t, x, th);
   const gr = sitter(view, "girl", t, x), gn = sitter(view, "gran", t, x);
   const bl = (Math.abs(t - 20.9) < 0.07 ? 1 : 0);
   gr.s.pose = { ...gr.s.pose, expr: { state: "calm", look: -1, blink: bl } };
