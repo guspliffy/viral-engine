@@ -119,7 +119,7 @@ if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
     const cells = []; for (const e of [...hearth, ...door, ...storm]) cells.push(await one(e, 0, e.id.replace(/^(hearth|door|storm) /, "$1 ")));
     const key = (f) => ({ b64: readFileSync(REF + f).toString("base64"), t: "jpeg", label: f });
     const bed = await one(E("1-t0"), 0, "JD-BED t0"), bed1 = await one(E("1-t1"), 0, "JD-BED t1");
-    await grid([key("key-I1.small.jpg"), bed, bed1, ...cells], 11, 104, `${OUT}/shared-states.jpg`);
+    await grid([key("key-I1.small.jpg"), bed, bed1, ...cells], 11, 100, `${OUT}/shared-states.jpg`);
     void row;
   }
   await br.close();
