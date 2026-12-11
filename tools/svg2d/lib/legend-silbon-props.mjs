@@ -1,5 +1,5 @@
 // El Silbon (Venezuela, Llanos legend): THE SMALL PROPS (builder K7, 11 Dec 2026). The props carry the story: the ají string (slap, shot 7), the candle on its plate (lit 6-18,
-// dies in 19), the tin plate the girl pushes (22-26), the bone row he counts (16-26), the bar, sack, tinaja and the wall things. Colours = LK.M of legend-silbon-look.mjs (mood(th) FIRST).
+// dies in 19), the tin plate the girl pushes (22-26), the bone row he counts (16-26), the bar, tinaja and the wall things (the sack is the creature's alone since 11 Dec: dropped here). Colours = LK.M of legend-silbon-look.mjs (mood(th) FIRST).
 // ============================== USAGE ==============================
 //   import * as SP from "./legend-silbon-props.mjs";
 //   SP.prop(kind, x, y, k, st = {}, t = 0) -> svg string (one <g>, no <svg> wrapper).  x, y = screen px of the prop's ORIGIN, k = px per cm, t = seconds (flicker, swing, shiver only).
@@ -8,8 +8,9 @@
 //     point, upright (turn false; st.turn true turns it with the hand); st.on (+ st.x | st.s): restOn a contacts.mjs surface; st.tf (+ st.k): a ready SVG transform, see wallMatrix / floorMatrix;
 //     else x, y.  Common st keys: id (unique id stem when a kind is drawn twice in one frame), rot, flip, halo false (no flame halo).
 //   SP.gripPoint(kind, st, which) -> { p: [x, y] local cm, pose: "hold" | "pinch" | "grip" } for hands: gripTarget({ grip: screenPoint, pose }) -> wrist.  SP.GRIPS = the table (static ones).
-//   SP.KINDS = ["aji","nail","plate","candle","bar","bone","sack","tinaja","totuma","saint","hat","cuatro","tapara","taburete"]
-//   SP.boneRow(n, view, o) -> svg of the row (below).  SP.rowSlot(i) -> { kind, len, p3 [x, y, h], ang, line } where bone i (0-based) lies;  SP.ROW_N 206.
+//   SP.KINDS = ["aji","nail","plate","candle","bar","bone","tinaja","totuma","saint","hat","cuatro","tapara","taburete"]
+//   SP.boneRow(n, view, o) -> svg of the row (below).  SP.rowSlot(i) -> { kind, len, p3 [x, y, h], ang (deg, |ang| <= 8), line 0 } where bone i (0-based) lies;  SP.ROW_N 206, SP.ROW_CLOSE 30, SP.ROW_TILT 8, SP.rowCounts() -> kinds tally, SP.BONE_LEN (cm per kind), SP.at(view, P3) -> { x, y, k }.
+//   SP.bone(kind, x, y, rot, k, o) -> svg of ONE bone: THE bone painter of the film (mood-graded: LK.mood(th) first), the signature cast/silbon.mjs takes as o.bone(kind, x, y, rot, k).  Centre (x, y) px, rot 0 = lies along +x, 90 = upright; kind long|mid|short|rib|knuckle; o = { mirror, curve (rib bow 0..1), len cm, shadow 0..1 }.
 //   SP.wallMatrix(view, P3, uDir) / SP.floorMatrix(view, P3, rotDeg) -> { tf, k } : lay a flat prop on a wall / the floor in any view of legend-silbon-world.mjs.  SP.LAST = flame / plate points of the last call.
 //   SP.candleFromLight(L) -> st for prop("candle", ...) from SW.lightTimeline(shot, t) (lit, flame, bend, smoke).   SP.dropAngle(u, bounce) -> the bar's angle (deg) at u 0..1.
 // KINDS (size in cm; px = cm x k; a prop the viewer reads wants k >= 6 for the plate, >= 3 for a bone)
@@ -26,20 +27,20 @@
 //   bar      DOOR BAR 130 x 7 x 6 cm, hewn wood.  Origin = bar centre when horizontal.  st.state "brackets" (lies in its two forked brackets at +-55 cm, h 95) | "drop" (st.u 0..1: upright -> falls into
 //            the brackets with one bounce, pivot at the st.pivot "W" | "E" end, see dropAngle) | "free" (no brackets; st.ang deg, e.g. carried).  GRIPS: c [0,0], endW [-58, 0], endE [58, 0]
 //            ("hold"), rotated with the bar angle.
-//   bone     ONE BONE (stand-in painter; Fable's cast/silbon.mjs bone() replaces it when it lands, FABLE_BONE).  st.kind "long" 33 | "mid" 23 | "short" 13 | "rib" 20.5 | "knuckle" 6.4 cm.
-//            Origin = centre, axis along x.  st.mirror (rib).  GRIP: c [0,0] "pinch"; endW / endE.
-//   sack     THE OPEN SACK on the floor (costal, 61 x 38 cm, diamond weave step 3, patch, 5 bone bumps) + its spill (st.spill 0..8 bones out of the mouth) + the loose slip-bow cord.  Origin = base
-//            centre.  st.dir 1 (mouth to +x) | -1.  GRIP: lip [27, -8] "pinch" (where he pulls the bones).
-//   tinaja   WATER JAR Ø45 x 52 on its wooden tinajero (3 splayed legs + ring, 36 cm), 90 cm in all; the totuma cup rides on the mouth (st.totuma false: none).  Origin = floor centre.
+//   bone     ONE BONE (the film's only painter, SP.bone above).  st.kind "long" 33 | "mid" 23 | "short" 13 | "rib" 20.5 | "knuckle" 6.4 cm.  Colours M.bone (graded #f0e0c0 / #d8d4c8 / #c8d8e0), ink navy.
+//            Origin = centre, axis along x.  st.mirror (rib).  GRIP: c [0,0] "pinch"; endW / endE (80 % of the half length).  The SACK is gone: the creature's sack is the only one.
+//   tinaja   WATER JAR Ø45 x 52 on its wooden tinajero (3 splayed legs + ring, 36 cm), 90 cm in all, ONE ZIGZAG SLIP BAND #d8b070 6.4 cm (0.25 hh) high round the belly; the totuma cup rides on the mouth (st.totuma false: none).  Origin = floor centre.
 //   totuma   HALF-GOURD CUP Ø14 x 7 (alone; origin = base centre; GRIP rim [-7, -6] "hold").
 //   saint    VIRGEN DE COROMOTO PRINT 18 x 26 cm in a thin wood frame + a ROSARY (18 beads, cross) from the same nail.  Flat: lay it with wallMatrix.  Origin = the nail (top centre of the frame).  No lettering.
 //   hat      FELT LLANERO HAT hung on its nail (brim 38 cm, crown 11).  Origin = the nail.   cuatro: 4-STRING GUITAR 82 cm hung by the neck.  Origin = the nail at the headstock top.  Both flat (wallMatrix).
 //   tapara   DRIED GOURD Ø15 (bottle shape, 19 cm) on a cord; st.n 1..3 gourds in a row, 22 cm apart (rafter).  Origin = the hang point (the rafter), first gourd.
 //   taburete COWHIDE STOOL 30 x 28 cm (seat 28 cm high).  Origin = floor centre.
-// THE BONE ROW: boneRow(n, view, o): n = bones laid so far, 0..206, on the 3 lines of the world's PLAN.ROW (y -430 / -418 / -406, x from -10 to 90 growing west to east), seeded kinds (22 long, 16 mid,
-//   12 short, 24 rib pairs, 4 clumps of 27 knuckles), long bones ACROSS the line (along y), ribs paired and mirrored; bone 205 (the 206th) lies at LASTBONE (96, -396), past the row.  view = a view name or
-//   object of legend-silbon-world.mjs.  o = { id, age: seconds since the newest bone was laid (dust puff while < 0.2 s = 6 f), highlight: true (the newest bone gets a flat pale outline), shadow 0.3,
-//   from: first bone to draw (default 0) }.  Layers: row (one group) drawn far to near; the newest bone on top.  206 bones at 4 cm cannot fit 100 cm: bones overlap at a 1.46 cm pitch per line.
+// THE BONE ROW (FABLE-CHECK 6): boneRow(n, view, o): n = bones laid so far, 0..206.  ONE rank on the line y of SW.PLAN.ROW, read at run time (y | lines mean, spacing 4, eastX | x[1], h; nothing copied): bone i stands at x = eastX - 4 i
+//   (growing WEST), long axis along y = at right angles to the back wall, tilt <= 8 deg (a slow lean + jitter, neighbours differ < 3 deg), none overlapping; bones 0..29 are the close-view window (<= 30 in a frame); from 30 on the row runs on west
+//   out of frame at an even, tighter step to the west wall (PLAN.HOUSE.x0 + 14), bone 205 (the 206th) lies at PLAN.LASTBONE.  Seeded kinds (22 long, 16 mid, 12 short, 24 rib pairs bowing apart, 4 clumps of 27 knuckles).
+//   Far views (H-WIDE: bone pitch < 3.4 px): the tail (or all) folds into ONE pale striped band wall to wall (its length counts n); the newest bone always draws as a bone.  Bones off frame are culled.
+//   o = { id, age: seconds since the newest bone was laid (dust puff while < 0.2 s = 6 f), highlight: true (the newest bone gets a flat pale outline), shadow 0.3, from: first bone to draw (default 0) }.  view = a name or object of legend-silbon-world.mjs.
+//   Layers: row (one group) drawn far to near; the newest bone on top.
 // Deterministic: hash seeds only, t is the only clock.
 import { INK, hash, mix, lerp, clamp as clampN } from "./legend-silbon-look.mjs";
 import * as LK from "./legend-silbon-look.mjs";
