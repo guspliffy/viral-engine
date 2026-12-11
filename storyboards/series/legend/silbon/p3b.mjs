@@ -57,15 +57,19 @@ function lane(view) {
 }
 const bump = (t, t0, len) => { const u = (t - t0) / len; return u < 0 || u > 1 ? 0 : Math.sin(Math.PI * u); };
 function girlCrawl(view, expr, head = {}, t = 0) {
-  const L = lane(view), br = Math.sin(t * 2 * Math.PI / 3.6), pose = { ...CRAWL.pose, expr, head: { ...CRAWL.pose.head, ...head, nod: (head.nod ?? CRAWL.pose.head?.nod ?? 0) + 1.6 * br } };   // her breath: the head rises and sinks 1.6 deg
+  const L = lane(view), br = Math.sin(t * 2 * Math.PI / 3.6), pose = { ...CRAWL.pose, expr, head: { ...CRAWL.pose.head, ...head, nod: (head.nod ?? CRAWL.pose.head?.nod ?? 0) + 2.4 * br } };   // her breath: the head rises and sinks 2.4 deg, the body 0.8 % of k (3.6 s)
   logSurface({ id: "floor", a: [0, L.y], b: [1080, L.y] });
-  return { svg: drawLayered(girl, pose, { x: L.x + CRAWL.x * L.k, y: L.y, k: L.k, yaw: CRAWL.yaw, on: "floor" }), L };
+  return { svg: drawLayered(girl, pose, { x: L.x + CRAWL.x * L.k, y: L.y - 0.008 * L.k * br, k: L.k, yaw: CRAWL.yaw, on: "floor" }), L };
 }
 function girlKneel(view, expr, head = {}) {
   const q = proj(view, GIRL_KNEEL), k = HH * q.s, pose = { ...KNEEL.pose, expr, head: { ...KNEEL.pose.head, ...head } };
-  logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
-  return drawLayered(girl, pose, { x: q.x + KNEEL.x * k, y: q.y, k, yaw: KNEEL.yaw, on: "floor" });
+  const FL = globalThis.__FOOTLOG, n0 = Array.isArray(FL) ? FL.length : 0;
+  const svg = drawLayered(girl, pose, { x: q.x + KNEEL.x * k, y: q.y, k, yaw: KNEEL.yaw, on: "floor" });
+  // the floor line is the plan floor (y -350, h 0) through THIS frame's camera; its a end is the mid point of her planted feet (a foot fixed in the world stays at s = 0 while the push scales the view)
+  if (Array.isArray(FL)) { const fs = FL.slice(n0).filter((e) => String(e.owner).startsWith("girl")), ax = fs.length ? fs.reduce((a, e) => a + e.at[0], 0) / fs.length : q.x; logSurface({ id: "floor", a: [ax, q.y], b: [ax + 1000, q.y] }); }
+  return svg;
 }
+
 // grandma lying in her hammock: R1 roomHammock "lie" (full span, head at PLAN.HAMMOCKS.gran.head); the face circle is logged by faces() (the head log)
 function granLie(view, t, expr, o = {}) { const G = HM.roomHammock(view, "gran", t, { pose: "lie", expr, head: o.nod != null ? { nod: o.nod } : undefined, swing: { amp: 1.2 } }); return G.svg; }
 
@@ -80,15 +84,16 @@ function draw26(t, x) {
   // the lay of bone 206 as the row draws it (screen angle + foreshortening of its slot), so the held bone is the row bone
   const a = slot.ang * Math.PI / 180, hx = Math.sin(a) * slot.len / 2, hy = Math.cos(a) * slot.len / 2, q1 = cam.project([slot.p3[0] + hx, slot.p3[1] + hy, slot.p3[2]]), q2 = cam.project([slot.p3[0] - hx, slot.p3[1] - hy, slot.p3[2]]);
   const rot = Math.atan2(q1.y - q2.y, q1.x - q2.x) * 180 / Math.PI, Ls = Math.hypot(q1.x - q2.x, q1.y - q2.y), kb = at.k, fore = Ls / (S.boneKinds[kind] * kb);
-  // setGently moves 0.7 hh sideways; the hover point slides from the plate to (lastBone - 0.7 hh) with it (f 0-52) and ends 0.45 hh (11 cm) ABOVE the earth: he lets go of the bone there
-  const f = (t - 70.20) * 30, side = Math.sign(lb.x - pl.x) || 1, sw = 0.7 * kb * side, paint = boneBy(1), o0 = { at, dir, plateAt: [pl.x, pl.y], kind, bone: paint };
-  const setG = (ff) => { const sl = ease(ff / 52), plateAt = [lerp(pl.x, lb.x - sw, sl), lerp(pl.y, lb.y, sl) - 0.45 * kb * sl];
-    return S.setGently(ff / 30, { at, dir, plateAt, side, kind, lay: { rot, fore }, bone: paint, fromPose: { move: S.holdOver, u: 0, o: o0 } }); };   // eases in from S25's holdOver (73.2 pop fix)
+  // setGently moves 0.7 hh sideways; the hover point slides from the plate to (lastBone - 0.7 hh) with it (f 0-52) and ends 0.2 hh (5 cm) ABOVE the earth: he lets go of the bone there
+  const f = (t - 70.20) * 30, side = Math.sign(lb.x - pl.x) || 1, sw = 0.7 * kb * side, paint = boneBy(1);
+  const setG = (ff) => { const sl = ease(ff / 52), plateAt = [lerp(pl.x, lb.x - sw, sl), lerp(pl.y, lb.y, sl) - 0.2 * kb * sl];
+    const fe = ff < 86 ? ff : 86 + (ff - 86) * 0.65;   // the fingers let go slowly (also keeps the fingertip hop at 73.2 under the 70 px cap)
+    return S.setGently(fe / 30, { at, dir, plateAt, side, kind, lay: { rot, fore }, bone: paint }); };   // fromPose is a no-op in setGently (lib gapBase(0, ...) so the blend weight stays 0): not passed
   const s = setG(f), F0 = 84, hold = setG(F0).bone.at;
   const D = S.draw(s), L = gapLayers(D, WT, view);
   // R2: the release at f 84 (touchdown at u .55 = f 90 = 73.20, the tiny clack; flat and still by f 95); before it the held bone, after it the bone rests in its slot
   const u0 = (f - F0) / 11, held = f < F0;
-  const drop = held ? "" : PR.boneDropSvg(206, u0, view, { fromScreen: { x: hold[0], y: hold[1] }, from: [slot.p3[0], slot.p3[1], slot.p3[2] + 11], tip0: 12, frames: 11 });
+  const drop = held ? "" : PR.boneDropSvg(206, u0, view, { fromScreen: { x: hold[0], y: hold[1] }, from: [slot.p3[0], slot.p3[1], slot.p3[2] + 5], tip0: 12, frames: 11 });
   const row = PR.boneRow(205, view, { age: t - tm.bones.n_at[tm.bones.n_at.length - 2][0], highlight: false });
   const g = girlCrawl(view, { state: "tearful" }, {}, t);
   return finish(R, sackOf(view) + row + L.back, plateSvg(view) + g.svg + (held ? s.bone.svg : drop), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
@@ -104,7 +109,10 @@ function draw27(t, x) {
   const g = girlCrawl(view, expr, { nod: (CRAWL.pose.head?.nod ?? 0) + 8 }, t);
   // the hand withdraws above: from where the arm still reaches, up over the wall top, then gone (the last bone lies in front of her face)
   const wt = [at.x + dir * 1.4 * at.k, at.y - 0.1 * at.k], t0 = [at.x + dir * 1.4 * at.k, at.y + 5.0 * at.k], w = 0.7 * ease((t - 73.70) / 2.4);
-  const s = S.gapRest(t, { at, dir, hand: [lerp(t0[0], wt[0], w), lerp(t0[1], wt[1], w)], fingers: "hover", face: "gapFace" });
+  // the cut 26 -> 27: his hand arrives as S26's last frame (setGently's open, lifting hand at u = 98.4 f, here over the last bone in THIS view) and eases into the withdraw
+  const cam = SW.camera(view), lb = cam.project(A_.lastBone), slot = PR.boneAt(206), sd = Math.sign(lb.x - cam.project(A_.plate).x) || 1;
+  const from = { move: S.setGently, u: 98.4 / 30, o: { at, dir, plateAt: [lb.x - 0.7 * at.k * sd, lb.y - 0.2 * at.k], side: sd, kind: slot.kind, lay: { rot: 0, fore: 1 }, bone: boneBy(1) } };
+  const s = S.gapRest(t - 73.70, { at, dir, hand: [lerp(t0[0], wt[0], w), lerp(t0[1], wt[1], w)], fingers: "hover", face: "gapFace", fromPose: from });
   const D = S.draw(s), L = gapLayers(D, WT, view);   // his face would sit at y ~336 inside the caption band while L17 plays: only the arm (D.front) is drawn
   const row = PR.boneRow(206, view, { age: t - tc, highlight: true });
   return finish(R, sackOf(view) + row, plateSvg(view) + g.svg, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
