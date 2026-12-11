@@ -1,5 +1,5 @@
 // El Silbon, board slice p3b = shots 26-30 (SHOT-SPEC-P3.md lines 82-147, 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
-// Room frame order: R.back -> bone row + plate + people + his gap D.back -> wall top (over his head / chest) -> R.mid -> his gap D.front -> wall-top fringe -> R.front -> R.light -> grade, vignette, grain.
+// Room frame order (R.mid, the table, is FARTHER than the girl at y -385: people go after it): R.back -> bone row + his gap D.back + wall top -> R.mid -> plate + people -> his gap D.front -> wall-top fringe -> R.front -> R.light -> grade, vignette, grain.
 // Every position is a plan point through the view (SW.reach / camera.project); stock k = 25.5 * s at the person's FEET point. Times come from x (T, LINE, TIM.cues, TIM.bones), never typed twice.
 //   26 H-PLATE: setGently lays bone 206 beside the plate (tiny clack) | 27 H-FACE: the girl, "two hundred and six" | 28 H-WIDE: the faint whistle, the pale band | 29 H-LAST: grandma smiles | 30 H-LAST push: gapBend, black at 84.25.
 import * as LK from "../../../../tools/svg2d/lib/legend-silbon-look.mjs";
@@ -20,6 +20,9 @@ const lerp = (a, b, u) => a + (b - a) * u;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const HH = SW.HH, A_ = SW.ANCHORS, GRAN = SW.PLAN.HAMMOCKS.gran;
 
+// the film's bone painter takes px per CM (PR.bone); the creature's moves call it with px per hh: one wrapper
+// th < 1 thins it to the row's px per cm when the hand is drawn larger than the row (length unchanged: o.len grows by 1 / th)
+const boneBy = (th = 1) => (kind, x, y, rot, k, o) => PR.bone(kind, x, y, rot, k / HH * th, { ...o, len: PR.BONE_LEN[kind] / th });
 const girl = preset("girl-llano", { owner: "girl", hat: "back" });   // hat back from shot 6
 const gran = preset("abuela-shawl", { owner: "gran" });
 const gA = actor(girl, { dir: -1 });   // faces screen left (west) in every view of 26-30
@@ -34,7 +37,7 @@ const GIRL_KNEEL = [-5, -350, 0];
 let KEEP = null;
 const begin = (n) => { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) globalThis.__HEADLOG = []; resetIds(); LK.resetIds(); const th = LK.shotThreat(n); LK.mood(th); return th; };
 const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); if (!Array.isArray(KEEP)) globalThis.__HEADLOG = KEEP; };
-const finish = (R, mid, t, o = {}) => R.back + (o.under ?? "") + mid + R.mid + (o.front ?? "") + (o.fringe ?? "") + R.front + R.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+const finish = (R, under, over, t, o = {}) => R.back + under + R.mid + R.front + R.light + over + (o.front ?? "") + (o.fringe ?? "") + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
 
 // the gap anchor: his floor-less point on the wall top; dir +1: plan +x runs screen right in every view used here (checked with two reach points in each view)
 function gapAt(view) { const ga = SW.reach(view, [35, -451, 158]), dir = SW.reach(view, [100, -451, 0]).x > SW.reach(view, [0, -451, 0]).x ? 1 : -1; return { ga, dir, at: { x: ga.x, y: ga.y, k: HH * ga.s } }; }
@@ -45,13 +48,12 @@ function plateSvg(view, t) {
   const cam = SW.camera(view), p = cam.project(A_.plate), py = cam.project([A_.plate[0], A_.plate[1] + 11, A_.plate[2]]), pitch = clamp(Math.abs(py.y - p.y) / (11 * p.s), 0.1, 1);
   return PR.prop("plate", p.x, p.y, p.s, { state: "floor", pitch, id: "plate" }, 0);
 }
-// the girl crawling-held: lane origin solved so that the near hand (the rim point of the clip) sits on the plate's EAST rim (plate centre = rim + 11 cm ahead = west) in THIS view.
-// (SHOT-SPEC-P3 formula P0x - 25.5 x has the wrong sign for dir -1: the clip's x runs negative toward the west, plan x = P0x + 25.5 x.)
+// the girl crawling-held, placed by the PLATE (contacts computed, not by eye): the near hand (the clip's rim point) sits on the plate's EAST rim (plate centre = rim + 11 cm ahead = west),
+// k = 25.5 x the plate's s. In an oblique view (H-PLATE yaw -80) the plan lane y -385 slants on screen and a sprite cannot follow it, so the origin is solved from the hand, not from the lane.
+// (SHOT-SPEC-P3 "P0x - 25.5 x" has the wrong sign for dir -1: the clip's x runs negative toward the west.)
 function lane(view) {
-  const cam = SW.camera(view), pl = cam.project(A_.plate), target = pl.x + 11 * pl.s, f = (px) => { const q = cam.project([px, -385, 0]); return q.x + RIM[0] * HH * q.s - target; };
-  let lo = 60, hi = 600; for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
-  const P0x = (lo + hi) / 2, q = cam.project([P0x, -385, 0]);
-  return { x: q.x, y: q.y, k: HH * q.s, P0x };
+  const cam = SW.camera(view), pl = cam.project(A_.plate), k = HH * pl.s, rimX = pl.x + 11 * pl.s, rimY = pl.y;
+  return { x: rimX - RIM[0] * k, y: rimY + RIM[1] * k, k };
 }
 const bump = (t, t0, len) => { const u = (t - t0) / len; return u < 0 || u > 1 ? 0 : Math.sin(Math.PI * u); };
 function girlCrawl(view, expr, head = {}) {
@@ -87,12 +89,12 @@ function draw26(t, x) {
   // setGently moves 0.7 hh sideways; the bone must end ON lastBone: the hover point slides from the plate to (lastBone - 0.7 hh) with the sideways move (f 0-52)
   const f = (t - 70.20) * 30, sl = ease(f / 52), side = Math.sign(lb.x - pl.x) || 1, sw = 0.7 * kb * side;
   const plateAt = [lerp(pl.x, lb.x - sw, sl), lerp(pl.y, lb.y, sl)];
-  const s = S.setGently(t - 70.20, { at, dir, plateAt, side, kind, lay: { rot, fore }, bone: PR.bone });
+  const s = S.setGently(t - 70.20, { at, dir, plateAt, side, kind, lay: { rot, fore }, bone: boneBy(1) });
   const D = S.draw(s), L = gapLayers(D, WT), n = 205;
+  if (process.env.P3DBG) console.error("26", t.toFixed(2), "short", D.hands.near.short, "tip", D.hands.near.tip?.map(Math.round), "bone", s.bone.at.map(Math.round), "lb", Math.round(lb.x), Math.round(lb.y), "k", Math.round(kb), "fore", fore.toFixed(2), "rot", rot.toFixed(0));
   const row = PR.boneRow(n, view, { age: t - tm.bones.n_at[tm.bones.n_at.length - 2][0], highlight: false });
   const g = girlCrawl(view, { state: "tearful" }, {});
-  const mid = row + plateSvg(view, t) + g.svg + L.back + s.bone.svg;
-  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, row + L.back, plateSvg(view, t) + g.svg + s.bone.svg, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 27
@@ -106,23 +108,21 @@ function draw27(t, x) {
   // the hand withdraws above: from where the arm still reaches, up over the wall top, then gone (the last bone lies in front of her face)
   const wt = [at.x + dir * 1.2 * at.k, at.y - 0.1 * at.k], t0 = [at.x + dir * 0.6 * at.k, at.y + 5.0 * at.k], w = ease((t - 73.70) / 1.2);
   const s = S.gapRest(t, { at, dir, hand: w < 1 ? [lerp(t0[0], wt[0], w), lerp(t0[1], wt[1], w)] : null, fingers: "hover", face: "gapFace" });
-  const D = S.draw(s), L = gapLayers(D, WT);
+  const D = S.draw(s), L = gapLayers(D, WT);   // his face would sit at y ~336 inside the caption band while L17 plays: only the arm (D.front) is drawn
   const row = PR.boneRow(206, view, { age: t - tc, highlight: true });
-  const mid = row + plateSvg(view, t) + g.svg + L.back;
-  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, row, plateSvg(view, t) + g.svg, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 28
 const loopNotes = (from, to, step = 0.2, per = 7, gap = 0.6) => { const o = []; for (let p = from; p < to; p += per * step + gap) for (let i = 0; i < per; i++) o.push(p + i * step); return o; };
 function draw28(t, x) {
-  const th = begin(28), u = t - x.t0, dur = x.t1 - x.t0, view = SW.viewAt("H-WIDE", { F: 700, to: { F: 740 }, u: u / dur });
+  const th = begin(28), u = t - x.t0, dur = x.t1 - x.t0, view = SW.viewAt("H-WIDE", { F: 1500, to: { F: 1540 }, u: u / dur });   // over F 1500 (spec F 700 -> 740: lip ring 8 px, glints 5 px, unreadable)
   const R = RM.room(view, t, { ...RM.optsFor(28, u, dur), threat: th, seed: 28 }), WT = RM.wallTop(view);
   const { ga, dir, at } = gapAt(view), wh = x.TIM.cues.whistle.find((w) => w.shot === 28), notes = loopNotes(wh.notes_from, wh.loop_to);
   const s = S.gapRest(t, { at, dir, hand: null, face: "whistle", st: { note: S.notePulse(t, notes) } });
   const D = S.draw(s), L = gapLayers(D, WT);
   const row = PR.boneRow(206, view, { highlight: false });
-  const mid = row + granLie(view, t, { state: "calm", blink: bump(t, 76.9, 0.14) }) + girlKneel(view, { state: "tearful" }, {}) + L.back;
-  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, row + L.back, granLie(view, t, { state: "calm", blink: bump(t, 76.9, 0.14) }) + girlKneel(view, { state: "tearful" }, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 29
@@ -132,8 +132,7 @@ function draw29(t, x) {
   const tk = x.talk("L18", t), nw = x.word("L18", x.LINE.L18.words.length - 1), nod = 6 * bump(t, nw, 0.3);
   const expr = tk > 0.03 ? { state: "talk", talk: tk, look: 0.5 } : { state: "calm", look: 0.5 };
   const row = PR.boneRow(206, view, { highlight: false });
-  const mid = row + granLie(view, t, expr, { nod: 10 + nod }) + girlKneel(view, { state: "tearful" }, {});
-  return finish(R, mid, t) + (faces(x), "");
+  return finish(R, row, granLie(view, t, expr, { nod: 10 + nod }) + girlKneel(view, { state: "tearful" }, {}), t) + (faces(x), "");
 }
 
 // ------------------------------------------------------------------------------------------------ shot 30
@@ -145,8 +144,7 @@ function draw30(t, x) {
   const D = S.draw(s), L = gapLayers(D, WT);
   const scream = t >= 83.00 ? { state: "scream" } : { state: "fear" };
   const row = PR.boneRow(206, view, { highlight: false });
-  const mid = row + granLie(view, t, { state: "calm", look: -0.5 }) + girlKneel(view, scream, {}) + L.back;
-  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+  return finish(R, row + L.back, granLie(view, t, { state: "calm", look: -0.5 }) + girlKneel(view, scream, {}), t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
 }
 
 export const shots = [{ shot: 26, draw: draw26 }, { shot: 27, draw: draw27 }, { shot: 28, draw: draw28 }, { shot: 29, draw: draw29 }, { shot: 30, draw: draw30 }];
