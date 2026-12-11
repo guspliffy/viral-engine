@@ -122,7 +122,7 @@ function draw42(t, x) {
   const th = mood(42), u = t - x.t0, dur = x.t1 - x.t0, L = light(x), cd = L.level("candle3", t);
   const v = PW.view("s3-dressing-back", { F: lerp(850, 890, ease(u / dur)) }), cam = PW.camera(v);
   const lamp = 0;
-  const { q, k, s, at } = chenAtStool(cam, v, u, 145);
+  const { q, k, s, at: at0 } = chenAtStool(cam, v, u, 145), at = { ...at0, on: "floorC" };
   const base0 = { ...s, Y: 145 };
   const hd = probeHead(chen, base0.pose, at), face = [hd[0], hd[1]];
   // brow point: the head centre, 0.12 hh up, 0.35 hh toward the face side; a stroke 94.85-95.10 0.12 hh along it
@@ -132,14 +132,14 @@ function draw42(t, x) {
   const at2 = { ...at, x: at.x + st.x * k, yaw: st.Y };
   const bsp = PP.holdSpec("brush", k / HH * 0.9, {});
   const hb = holdProp(chen, st.pose, at2, "R", bsp);
-  logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
+  logSurface({ id: "floorC", a: [0, q.y], b: [1080, q.y] });
   const cgl = PB.mirrorGeom(v), cand = cam.project([-198, 208, 78]);
   // Wang sits up on the mattress: floor point 55 - seat height, quilt (set mid) over his legs
   const hw = MATT - seatH(Aw), wq = cam.project([WSEAT[0], WSEAT[1], hw]), wk = HH * wq.s, ws = play(2.0 + u, SIT_W);
-  const wat = { x: wq.x, y: wq.y, k: wk, yaw: -60, on: "floor" };
+  const wat = { x: wq.x, y: wq.y, k: wk, yaw: -60, on: "floorW" };
   const wpose = { ...ws.pose, expr: { state: "calm", blink: t >= 95.30 && t < 95.42 ? 1 : 0 } };
   const wsv = drawLayered(wang, wpose, wat);
-  logSurface({ id: "floor", a: [0, wq.y], b: [1080, wq.y] });
+  logSurface({ id: "floorW", a: [0, wq.y], b: [1080, wq.y] });
   const mir = mirrorContent(cgl, t, 42);
   const wom = drawLayered(chen, st.pose, at2) + hb.svg;
   const cl = cd;
@@ -156,12 +156,13 @@ function draw42(t, x) {
 const chenM = preset("wife-pine", { owner: "chenMirror" }), AcM = actor(chenM, { dir: 1 }), SITM = AcM.sit(60);
 function mirrorContent(mg, t, shot, u) {
   const hk = shot === 43 ? 1.2 * mg.r : 0.9 * mg.r, hy = mg.y - 0.05 * mg.r, hs = { ...play(2.0, SITM), Y: 25 };
-  const at = placed(chenM, hs, mg.x, hy, hk, 25);
+  const at = { ...placed(chenM, hs, mg.x, hy, hk, 25), on: "floorM" };
+  logSurface({ id: "floorM", a: [0, at.y], b: [1080, at.y] });
   const h = probeHead(chenM, hs.pose, at), stroke = shot === 43 ? seg(t, 97.60, 97.725) * (1 - seg(t, 97.725, 97.85)) : 0;
   const brow = toHH(at, h[0] + (0.38 + 0.15 * stroke) * hk, h[1] - 0.10 * hk, 0);
   const st = reachTo(AcM, { ...hs, pose: { ...hs.pose, expr: "calm" } }, "R", () => brow, { t, t0: -1, ramp: 0.3, pose: "hold", step: false, touch: { id: "chenMirror" } });
   const a2 = { ...at, x: at.x + st.x * hk, yaw: st.Y };
-  const hb = holdProp(chenM, st.pose, a2, "R", PP.holdSpec("brush", hk / HH * 1.0, {}));
+  const hb = holdProp(chenM, st.pose, a2, "R", { ...PP.holdSpec("brush", hk / HH * 1.0, {}), id: "brushMirror" });
   return drawLayered(chenM, st.pose, a2) + hb.svg;
 }
 
