@@ -1,5 +1,8 @@
 # HANDOFF: legend-jorogumo (Jorōgumo, the spider bride; recipe A, all code)
 
+**STATUS: DELIVERED 11 Dec 2026 ~23:50 Berlin** (build thread "Build the Jorōgumo video"): 86.5 s at 1.08x, $151.66 (T1 12.91 + T2 138.75).
+Video + cover + DELIVERY.md in /mnt/project-files/videos/folklore-legend/jorogumo/ (final/, cover/). Clip PR waits for Jonny's "merge it".
+
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else. The building paper
 `docs/series/folklore-paper.md` (v5) by section when a step needs it.
 
