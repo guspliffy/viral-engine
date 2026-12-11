@@ -63,11 +63,11 @@ const VT = VG.t * HH * 1.06, VC = VG.c * HH;   // cm/s
 if (process.env.DBG24) console.error("VT", VT, "VC", VC);
 // FIX S9 / P CROSS (chen, 51.77-53.70): seen from behind the stock pump folds each forearm up in the picture plane and the flat arms cross over the back
 // (0.59 head widths over the midline). Local helper: both elbows and hands stay outside their own shoulder (x +-0.95 / +-0.85 hh), heights and depth from the clip.
-const outArms = (pose, per) => { const T = torso(pose, per.fig.P), h = pose.hands; return { ...h, ...Object.fromEntries(["L", "R"].map((S) => { const sx = S === "L" ? 1 : -1, a = h[S], sh = S === "L" ? T.sL : T.sR, pump = (a.at[1] - 3.6) * 0.3;
-  return [S, { ...a, at: [sx * (0.56 + 0.3), sh[1] - 2.17 + pump, sh[2] + (a.at[2] - 4.6) * 0.1], elbow: [sx * 1.25, sh[1] - 1.1, sh[2] - 1] }]; })) }; };
+const outArms = (pose, per) => { const T = torso(pose, per.fig.P), h = pose.hands; return { ...h, ...Object.fromEntries(["L", "R"].map((S) => { const sx = S === "L" ? 1 : -1, a = h[S], sh = S === "L" ? T.sL : T.sR, pump = 0;
+  return [S, { ...a, at: [sx * (0.56 + 0.45), sh[1] - 1.75, sh[2] + (a.at[2] - 4.6) * 0.1], elbow: [sx * 2.2, sh[1] - 0.9, sh[2] - 0.4] }]; })) }; };
 let BEATS24 = null;
 const beats24 = (x) => (BEATS24 ??= PW.shotBeats(x.T, { g24: [950, 950 + VT * 2.0] }));
-const sword24 = (k) => PP.holdSpec("sword", k / HH, {});
+const sword24 = (k) => PP.holdSpec("sword", k / HH, {});   // S24 starts with the sword in his LEFT hand, lowered (the carry hand hangs at his hip, blade up and leaning back: rot0 150 = blade out of frame, 210 = blade over his head, 180 is the one that clears both)
 let CARRY = null;
 function draw24(t, x) {
   const th = mood(24), u = t - x.t0, tc = 1.5 + u;
@@ -84,6 +84,7 @@ function draw24(t, x) {
   const tcarry = carry(At, [At.run(8)], "L", sword24(tk), {});
     // FIX S9: the robe and the framing hide his legs, so the stride shows in the body: a step bounce (one per 0.4 s), a side lean and a deeper hem sway
   const ts = tcarry.play(tc), ph = 2 * Math.PI * tc / 0.8, tpose = { ...ts.pose, expr: "stern", side: (ts.pose.side ?? 0) + 5 * Math.sin(ph), sway: (ts.pose.sway ?? 0) * 2.5 };
+  { const T = torso(tpose, tao.fig.P), hs = tpose.hands; tpose.hands = { ...hs, ...Object.fromEntries(["L", "R"].map((S) => { const sx = S === "L" ? 1 : -1, sh = S === "L" ? T.sL : T.sR; return [S, { ...hs[S], elbow: [sx * 1.1, sh[1] - 1.0, sh[2] - 0.3] }]; })) }; }   // elbows out (the flat arm flipped its elbow side as the lean moved the wrist: ARM_POP)
   const tAt = { x: tq.x + 0.06 * tk * Math.sin(ph), y: tq.y - 0.05 * tk * Math.abs(Math.sin(ph)), k: tk, yaw: 180, on: "floorT" };
   logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
   // Chen leads: plan [30, 990 + VC u] (she pulls ahead)
@@ -171,7 +172,7 @@ function draw26(t, x) {
 const SIT_UP = 0.45 + 1.5 + (60 - 1.5 - 1.2 - 0.9), SIT_END = SIT_UP + 1.2 + 0.45;
 // FIX S27 (Sol 27 + 18): she is up EARLIER (the same sit clip, started SH s before the shot: she is already rising at the cut) so the turn is 58.65 and the dash toward the window runs 59.01 -> 59.70 (0.7 s, travel computed from the clip's own ground speed, no slide).
 // The Taoist plays the SAME clip as p2d's shot 28 (strike up 1.2, wait 0, clip start 58.77, blow lands 60.17): at the end of this shot (59.70) the sword is RAISED (arc 0.93 of 1.2 s done), no downswing, and shot 28 starts on that pose.
-const SH = 0.55, TURN_T0 = 59.10 - SH, T_STRIKE0 = 58.77, CAD = 1.8, BD = 0.25, TCG = 1.2;   // TCG: the stride starts at the stock clip time 1.2 (past its 0.4 s speed ramp), so she is at full speed from the first step
+const SH = 0.55, TURN_T0 = 59.10 - SH, T_STRIKE0 = 58.77, CAD = 1.6, BD = 0.25, TCG = 1.2;   // TCG: the stride starts at the stock clip time 1.2 (past its 0.4 s speed ramp), so she is at full speed from the first step
 let TURN = null, RUN = null, TURN_END = null, RUN_G0 = null;
 const skinCache = new Map();
 function croneAt(w) {   // the skin goes cream #e9e4dc, shadow tone to match
@@ -185,7 +186,7 @@ function draw27(t, x) {
   const lampLv = PW.lampLevel(L.level("lamp", t), t);
   // ---- the old woman
   const fq = cam.project([-370, 85, FLOOR_H]), k = HH * fq.s;
-  const stand = play(SIT_END, Acr.sit(60));
+  const stand = play(SIT_UP + 1.2, Acr.sit(60));   // the end of the up phase (SIT_END would add the clip's own 0.45 s bridge-out that she skips here: a foot jump at the turn)
   TURN ??= turnTo(Acr, { pose: stand.pose, Y: stand.yaw, x: 0 }, -90, { dur: 0.36 });
   RUN ??= AcrL.run(8);
   TURN_END ??= play(TURN.dur, TURN); RUN_G0 ??= play(TCG, RUN);
@@ -209,6 +210,8 @@ function draw27(t, x) {
   const tq = cam.project([-280, 40, 0]), tk = 1.06 * HH * tq.s;
   const ts = play(Math.max(0, t - T_STRIKE0), At.strike({ up: 1.2, wait: 0 }));
   const tpose = { ...ts.pose, expr: mouthExpr(x, "L14", t, "stern") };
+  // FIX P ARM_POP (taoist.L 59.37): in the wind-up the flat arm swapped its elbow side as the hand passed the shoulder line: the elbow hangs UNDER the hand through the whole swing
+  { const hL = tpose.hands?.L; if (hL?.at) tpose.hands = { ...tpose.hands, L: { ...hL, elbow: [hL.at[0], hL.at[1] - 1.2, hL.at[2]] } }; }
   const tAt = { x: tq.x, y: tq.y, k: tk, yaw: ts.yaw, on: "floorT" };
   logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
   const taoSvg = drawLayered(taoNoSword, tpose, tAt);
