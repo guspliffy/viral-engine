@@ -21,7 +21,10 @@ const px = (R, p) => { const q = R.cam.project(p); return { x: q.x, y: q.y, k: H
 // ---- him: ONE windowPress run over 12-14 (t from 36.70). taps = 37.70 / 37.97 (claw_tick), soften 39.07, blink 39.90, glare 41.53 (2 f before the leaf)
 function devil(R, t) {
   const q = R.camRoom.project([220, 412, 118]), at = { x: q.x, y: q.y, k: HH * q.s };
-  const u = t - T0;
+  const u = t - T0, es = (a, b) => { const v = clamp((t - a) / (b - a)); return v * v * (3 - 2 * v); };
+  // Sol 5: his menace -> recognition: as Mother's hand rises he draws his head back and a little down (38.90-39.80), eases forward again 41.25-41.50
+  const wd = es(38.90, 39.80) * (1 - es(41.25, 41.50));
+  at.y += 0.10 * at.k * wd; at.x += 0.08 * at.k * wd; at.k *= 1 - 0.07 * wd;
   let s = JD.windowPress(u, { at, yaw: 22 * DIR, taps: [37.70 - T0, 37.97 - T0], soften: 39.07 - T0, blinkAt: 39.90 - T0, glareAt: 41.53 - T0 });
   if (R.state.flash > 0.05) s = { ...s, st: { ...s.st, rim: "cold" } };
   const W = [[190, 95], [250, 95], [250, 150], [190, 150]].map(([wx, h]) => R.camRoom.project([wx, 400, h])), clip = "M" + W.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join("L") + "Z";
@@ -59,7 +62,8 @@ export const shots = [
     resetIds();
     if (x.fr === "B") {
       const R = jdRoom("F-GBED", t, { sets: x.TIM.sets, seed: 13 });
-      const e = t >= 40.60 ? { state: "fear", look: 0.8, up: 0.5 } : null;
+      // Sol 19: her eyes travel from Mother's face up the reach to the hand (40.45-40.80)
+      const lk = clamp((t - 40.45) / 0.35), e = t >= 40.60 ? { state: "fear", look: 0.8 * lk, up: 0.5 * lk } : null;
       const g = girlInBed(R, t, t >= 40.45 ? { eyes: "open", ...(e ? { expr: e } : {}) } : {});
       return R.back + R.floor + R.mid + R.bedBack + mumInBed(R, t, { arm: armOpt(R) }) + R.cover + g + R.over + R.front + R.tail;
     }
@@ -70,16 +74,17 @@ export const shots = [
   { shot: 14, draw: (t, x) => {
     resetIds();
     const u = t - x.t0, shutter = shutterAt(t);
-    const R = jdRoom("JD-WINDOW", t, { sets: x.TIM.sets, seed: 14, over: { pitch: 12 }, shutter });
+    const R = jdRoom("F-GBED", t, { sets: x.TIM.sets, seed: 14, shutter });   // F3: the 13B framing, the girl kneels up on the bed, Mother stays visible below her
     const shut = t >= 41.60, dv = shut ? "" : devil(R, t).svg;   // behind the shut leaf: not drawn (no ghost logs)
-    // the girl kneels (one knee) on the bed's W end, facing final LEFT (raw right: dir +1), her near hand to the leaf's free edge (screen target = R.shutterEdge, follows the leaf)
-    const A = GA, K = A.kneel(6), s0 = K.at(2.25), ft = px(R, [310, 340, 36]), k = ft.k, at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "bedG" };
+    // the girl kneels (one knee) on the bed beside Mother's head, facing final LEFT (raw right: dir +1), her near hand to the leaf's free edge (screen target = R.shutterEdge, follows the leaf)
+    const A = GA, K = A.kneel(6), s0 = K.at(2.25), ft = px(R, [360, 352, 36]), k = ft.k, at = { x: ft.x, y: ft.y, k, yaw: s0.Y, on: "bedG" };
     logSurface({ id: "bedG", a: [ft.x - 500, ft.y], b: [ft.x + 500, ft.y] });
     const e = R.shutterEdge, tg = () => (e ? [(e.x - ft.x) / k, (ft.y - e.y) / k] : [0.5, 2.5]);
     const st = reachTo(A, s0, GSIDE, tg, { t: u, t0: 0, t1: 0.82, ramp: 0.27, step: false });
     const pose = { ...st.pose };
     const tk = x.talk("L11", t);
-    pose.expr = tk > 0.03 ? { state: "talk", talk: tk, look: 0 } : "calm";
+    // Sol 6: alarm in brows, eyes and jaw from the cut until the shutter is shut and through the shout (fear carries the talk), then a held worry to Mother
+    pose.expr = { state: "fear", look: 0.4, up: 0.3, ...(tk > 0.03 ? { talk: tk } : {}) };
     const hu = clamp((t - 42.33) / 0.267), hs = hu * hu * (3 - 2 * hu);
     if (hs > 0) pose.head = { ...pose.head, yaw: (pose.head?.yaw ?? 0) + GHEAD * hs, nod: (pose.head?.nod ?? 0) + 12 * hs };
     return R.back + R.floor + R.mid + (shut ? "" : dv) + R.bedBack + mumInBed(R, t, { arm: armOpt(R) }) + R.cover + drawLayered(girl, pose, at) + R.over + R.front + R.tail;
