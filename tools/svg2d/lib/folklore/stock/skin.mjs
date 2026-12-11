@@ -31,7 +31,8 @@
 // o (all optional): at, dir, lining: a second stock person whose FACE is painted on the cream inner side (one skin, two sides: the old
 //   woman outside, the girl on the lining); side: "out" (default) | "in" (flat / held: show the lining side); draw: (person, pose, at) => svg
 //   (default drawLayered when the person has layers, else drawStock); tone: 0.12 (how far the colours go toward cream).
-// Sizes (hh): the skin is the person's own height; eye holes 0.16 x 0.07 (the shut stock lids go under a skin patch, so the cut is clean);
+// Sizes (hh): the skin is the person's own height; eye holes 0.19 x 0.075 dark almonds (L2, o.eyes "holes", default; "painted" = the worn face, eyes
+//   open, no holes; held adds o.loose 1 = 2 loose hair locks a side; the shut stock lids go under a skin patch, so the cut is clean);
 //   pile 1.6 x 0.35; roll 0.5 x 2.2; held grips 1.3 apart. No limb logs (cloth is not a figure). Deterministic: hashes only.
 import { drawStock } from "./stock.mjs";
 import { drawLayered } from "./layers.mjs";
@@ -115,16 +116,16 @@ const lerp2h = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
 // defs: the empty skin (robe + hood = the person's head with REAL eye holes 0.16 x 0.07), ready for <use>; side "in" = the cream inner side
 // (optionally with a second person's face painted on it); o.fan (hh) = the hair fanned out round the head (lying on a table)
 function defsOf(person, k, o) {
-  const D = doll(person, k, o), id = uid("sk"), mid = uid("skm"), hc = uid("skn"), B = 12 * k, er = [0.08 * k * D.cf, 0.035 * k], P = D.P, nk = P.neck ?? D.sh + 0.16;
-  // L2 (Sol r1 item 1, 11 Dec 2026): o.eyes "holes" (default, the EMPTY skin): each eye is a dark almond hole (the eye shape 0.16 x 0.07 filled
-  // #1a1216, a soft lighter rim 0.02 round it, no ink line, no iris / pupil / lash / shine; brows kept); "painted" = the worn face (doll eyes open, no hole)
-  const holeMode = o.eyes !== "painted", almond = (e, gx, gy) => { const x = e[0], y = e[1] - 0.012 * k, rx = er[0] + gx, ry = er[1] + gy;
+  const D = doll(person, k, o), id = uid("sk"), mid = uid("skm"), hc = uid("skn"), B = 12 * k, er = [(o.eyes === "painted" ? 0.08 : 0.095) * k * D.cf, (o.eyes === "painted" ? 0.035 : 0.0375) * k], P = D.P, nk = P.neck ?? D.sh + 0.16;
+  // L2 (Sol r1 item 1, 11 Dec 2026): o.eyes "holes" (default, the EMPTY skin): each eye is a dark almond hole (the eye shape 0.19 x 0.075 filled
+  // #1a1216, a soft lighter rim 0.01 round it, no ink line, no iris / pupil / lash / shine; brows kept); "painted" = the worn face (doll eyes open, no hole)
+  const holeMode = o.eyes !== "painted", almond = (e, gx, gy) => { const x = e[0], y = e[1] + 0.012 * k, rx = er[0] + gx, ry = er[1] + gy;
     return `M${n(x - rx)},${n(y + 0.15 * ry)} Q${n(x - 0.2 * rx)},${n(y - 2 * ry)} ${n(x + rx)},${n(y - 0.1 * ry)} Q${n(x + 0.1 * rx)},${n(y + 1.75 * ry)} ${n(x - rx)},${n(y + 0.15 * ry)}Z`; };
   const holes = "";
-  const rims = holeMode ? D.eyes.map((e) => `<path d="${almond(e, 0.02 * k, 0.016 * k)}" fill="${mix(o.side === "in" ? CREAM : D.skin, "#ffffff", 0.35)}" opacity="0.85"/>`
+  const rims = holeMode ? D.eyes.map((e) => `<path d="${almond(e, 0.011 * k, 0.009 * k)}" fill="${mix(o.side === "in" ? CREAM : D.skin, "#ffffff", 0.22)}" opacity="0.8"/>`
     + `<path d="${almond(e, 0, 0)}" fill="#1a1216"/><path d="${almond(e, -0.012 * k, -0.01 * k)}" fill="none" stroke="#2c2228" stroke-width="${n(Math.max(0.8, 0.012 * k))}" opacity="0.6"/>`).join("") : "";
   // the lid arcs of the shut stock eyes go under a skin patch, so each hole is a clean cut
-  const patch = holeMode ? D.eyes.map((e) => `<ellipse cx="${n(e[0])}" cy="${n(e[1] - 0.012 * k)}" rx="${n(er[0] + 0.045 * k)}" ry="${n(er[1] + 0.04 * k)}" fill="${o.side === "in" ? CREAM : D.skin}"/>`).join("") : "";
+  const patch = holeMode ? D.eyes.map((e) => `<ellipse cx="${n(e[0])}" cy="${n(e[1] + 0.02 * k)}" rx="${n(er[0] + 0.075 * k)}" ry="${n(er[1] + 0.055 * k)}" fill="${o.side === "in" ? CREAM : D.skin}"/>`).join("") : "";
   const headClip = `<clipPath id="${hc}"><rect x="${n(-1.6 * k)}" y="${n(-(D.H + 1.2) * k)}" width="${n(3.2 * k)}" height="${n((D.H + 1.2 - nk + 0.3) * k)}"/></clipPath>`;
   let head = `<g clip-path="url(#${hc})">${o.side === "in" ? liningOf(D.svg) : D.svg}</g>${patch}`, face = "", fan = "";
   if (o.lining && o.side === "in") {   // the second face, painted on the lining: that person's head, clipped to the face
@@ -139,7 +140,13 @@ function defsOf(person, k, o) {
   }
   // the neck opening: the hood's skin runs down into the V
   const neck = `<path d="${pathD([[-0.17 * k, -(nk - 0.03) * k], [0.02 * k, -(D.sh - 0.34) * k], [0.17 * k, -(nk - 0.03) * k], [0.12 * k, -(nk + 0.12) * k], [-0.12 * k, -(nk + 0.12) * k]])}" fill="${o.side === "in" ? CREAM : D.skinS}"/>`;
-  const body = fan + neck + head + face + robeSvg(person, k, D.c, o);
+  // L2 (Sol r1 item 1): o.loose (held: default 1) = loose hair falling from the hood past the shoulders, 2 tapered locks a side (0.07 wide, 1.0-1.3 long)
+  let loose = "";
+  if (o.loose) { const hw = (person.def?.heads?.[person.id?.head]?.w ?? 0.8) / 2, hc = o.side === "in" ? CREAM : D.c.hair ?? "#15111c";
+    for (const sd of [-1, 1]) for (const j of [0, 1]) { const L = (1.0 + 0.3 * hash(j + (sd > 0 ? 2 : 0), 3)) * o.loose, x0 = sd * (hw - 0.02 + 0.05 * j), y0 = -0.16 + 0.1 * j, w0 = 0.075 - 0.015 * j, NS = 6, a = [], b = [];
+      for (let i = 0; i <= NS; i++) { const v = i / NS, x = x0 + sd * (0.1 * v + 0.035 * Math.sin(v * 5 + j * 2)), y = y0 + L * v, w = w0 * (1 - 0.8 * v); a.push([(x - w / 2) * k, D.hy + y * k]); b.unshift([(x + w / 2) * k, D.hy + y * k]); }
+      loose += `<path d="${smoothD([...a, ...b], true, 0.3)}" fill="${hc}" stroke="${INK}" stroke-width="${n(Math.max(1, 0.014 * k))}" stroke-linejoin="round"/>`; } }
+  const body = fan + neck + head + face + robeSvg(person, k, D.c, o) + loose;
   // 2 soft fold lines across (the skin was folded away)
   let folds = "";
   if (k >= 40) { const col = o.side === "in" ? CREAM_S : mix(D.c.main ?? D.c.top ?? D.skinS, "#2a1f3a", 0.35), w = Math.max(1, 0.014 * k);
@@ -176,7 +183,7 @@ export function skinCloth(person, state, u = 0, o = {}) {
   if (state === "held") {
     const t = u, hz = o.hz ?? 3, A = clamp(o.shake ?? 0), w = 2 * Math.PI * hz, flap = 25 * A * Math.sin(w * (t - 4 * F30));
     // the empty sleeves hang 10 deg from the trunk and flap +-25 deg (lag 4 f); o.gripH (hh) = how high the two grips are held (else o.lift)
-    const D = defsOf(person, k, { ...o, armL: 10 + flap, armR: 10 - flap }), sh = D.sh, st = 0.65 / D.sw, lift = o.gripH != null ? o.gripH - sh : o.lift ?? 0.25;   // grips 1.3 apart: the shoulders are pulled wide
+    const D = defsOf(person, k, { loose: 1, ...o, armL: 10 + flap, armR: 10 - flap }), sh = D.sh, st = 0.65 / D.sw, lift = o.gripH != null ? o.gripH - sh : o.lift ?? 0.25;   // grips 1.3 apart: the shoulders are pulled wide
     const wave = (h) => { const d = Math.max(0, sh - h), amp = lerp(0.12, 0.3, clamp(d / sh)); return A * amp * Math.sin(w * (t - 3 * F30 * d)); };
     const map = (h) => { const above = Math.max(0, h - sh), flop = above > 0 ? A * 0.3 * Math.sin(w * (t - 6 * F30)) * (above / 1.3) + (o.flop ?? 1) * (0.16 + 0.03 * Math.sin(1.3 * t)) * above * above : 0;
       return [wave(Math.min(h, sh)) + flop, h + lift - 0.13 * above * above, lerp(1, st, clamp((h - sh + 1.6) / 1.6)) * (h > sh + 0.25 ? lerp(st, 1, clamp((h - sh - 0.25) / 0.4)) / st : 1)]; };
