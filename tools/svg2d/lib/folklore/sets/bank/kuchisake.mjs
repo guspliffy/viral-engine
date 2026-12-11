@@ -28,37 +28,42 @@ const OVR = { "H-PHONE": { C: [7760, 4570, 128], yaw: 97.8, pitch: 1.5, F: 1437,
 const viewOf = (name) => OVR[name] ?? KW.view(name);
 const firstShot = (name) => Number(Object.keys(KW.VIEW_OF).find((k) => KW.VIEW_OF[k] === name));
 
-// plan points [x, y, h = 0] (feet) -> screen [x, y, k] through the view's camera; points behind the camera or far off the frame are dropped
+// plan points [x, y, h = 0, ht = 125] (feet; ht = the person's height in cm: she 199, the girl 125, the grandmother 143) -> screen [x, y, k] through the view's camera.
+// Points behind the camera or far off the frame are dropped. When the feet are behind the camera (a low camera looking up at a tall person: A-TALL) the feet are put straight below the projected head.
 function people(name, pts) {
   const cam = KW.camera(viewOf(name)), out = [];
-  for (const [x, y, h = 0] of pts) { const q = cam.project([x, y, h]); if (q.z > 30 && q.x > -150 && q.x < 1230 && q.y > -200 && q.y < 3000) out.push([r1(q.x), r1(q.y), r1(q.s * 25.5)]); }
+  for (const [x, y, h = 0, ht = 125] of pts) {
+    let q = cam.project([x, y, h]), X = q.x, Y = q.y;
+    if (q.z <= 5) { const hq = cam.project([x, y, h + ht]); if (hq.z <= 5) continue; q = hq; X = hq.x; Y = hq.y + ht * hq.s; }
+    if (X > -400 && X < 1480 && Y > -200 && Y < 9000) out.push([r1(X), r1(Y), r1(q.s * 25.5)]);
+  }
   return out;
 }
 
 // one row = [view, what (with its th), plan people, extra draw options]
 const BEND = [
-  ["A-SIDE", "side street at dusk from the bend, low, looking north: block walls, tiled roofs, curve mirror, lamp L1 blinking, one lit house + camellia at the right; shot 1; th .3", [[20, -20], [-91, -20]], {}],
+  ["A-SIDE", "side street at dusk from the bend, low, looking north: block walls, tiled roofs, curve mirror, lamp L1 blinking, one lit house + camellia at the right; shot 1; th .3", [[20, -20], [-91, -20, 0, 199]], {}],
   ["A-MASK", "tight on the road at the lamp, camera 60 cm from the standing spot, looking west; shot 2; th .45", [[-30, -20]], {}],
   ["A-GIRL", "road A seen from the west end looking east, slightly up at a standing person's head; shot 3; th .5", [[20, -20]], {}],
-  ["A-RUN", "low (45 cm), looking back west along the bend; two runners come from the left; shot 5; th .4", [[150, 89], [-93, -20]], {}],
+  ["A-RUN", "low (45 cm), looking back west along the bend; two runners come from the left; shot 5; th .4", [[150, 89], [-93, -20, 0, 199]], {}],
   ["A-TRACK", "tracking view along the road, camera 420 cm off the wall side looking north at a person walking east (x 3060); shot 6; th .35", [[3060, 0]], {}],
 ];
 const WALL = [
-  ["A-BACK", "road A at the lamp L3 / L4 stretch, camera behind a person looking east down the street: lamp L4 far, her far at the corner; shot 7; th .6", [[5000, -10], [7400, -60]], {}],
-  ["A-FRONT", "face-height view north at THE wall at lamp L3 (moss, chalk hopscotch); shot 8; th .9", [[5050, -20], [5025, -20]], {}],
+  ["A-BACK", "road A at the lamp L3 / L4 stretch, camera behind a person looking east down the street: lamp L4 far, her far at the corner; shot 7; th .6", [[5000, -10], [7400, -60, 0, 199]], {}],
+  ["A-FRONT", "face-height view north at THE wall at lamp L3 (moss, chalk hopscotch); shot 8; th .9", [[5050, -20], [5025, -20, 0, 199]], {}],
   ["A-WALL", "high 48 deg down onto the wall and its person; shot 9; th .85", [[5000, -165]], {}],
-  ["A-TALL", "low looking up 38 deg at a tall person under lamp L3, camera south of her; shot 10; th .9", [[5000, -47]], {}],
-  ["A-UNMASK", "the same camera as A-TALL, pushed in (F 2000) on the face; shot 11; th 1", [[5000, -47]], {}],
+  ["A-TALL", "low looking up 38 deg at a tall person under lamp L3, camera south of her; shot 10; th .9", [[5000, -47, 0, 199]], {}],
+  ["A-UNMASK", "the same camera as A-TALL, pushed in (F 2000) on the face; shot 11; th 1", [[5000, -47, 0, 199]], {}],
   ["A-BLADES", "knee-height 3/4 view (yaw -135) at the wall, very close; shot 12; th 1", [[5050, -20]], {}],
-  ["A-TWO", "two people at the wall seen from the road, looking north; shot 13; th .8", [[5050, -20], [5025, -20]], {}],
-  ["A-SHADOW", "looking back west down the road at lamp L3 and a long shadow on the asphalt; shot 16; th .85", [[6000, 10], [5780, 10]], {}],
+  ["A-TWO", "two people at the wall seen from the road, looking north; shot 13; th .8", [[5050, -20], [5025, -20, 0, 199]], {}],
+  ["A-SHADOW", "looking back west down the road at lamp L3 and a long shadow on the asphalt; shot 16; th .85", [[6000, 10], [5780, 10, 0, 199]], {}],
 ];
 const BOX = [
-  ["P-OUT", "the phone box at the corner (7950, -300): teal posts, red cap, glass, tube-lit inside; lamp L4 and the lane behind; looking west; shot 17; th .6", [[7950, -310], [7410, -216]], {}],
+  ["P-OUT", "the phone box at the corner (7950, -300): teal posts, red cap, glass, tube-lit inside; lamp L4 and the lane behind; looking west; shot 17; th .6", [[7950, -310], [7410, -216, 0, 199]], {}],
   ["P-CLOSE", "tight on the box's south face from 115 cm: the pane, the shelf, the phone inside; receiver at the ear; shot 18; th .6", [[7950, -310]], { receiver: 1 }],
-  ["P-GLASS", "the west pane from outside, close, breath fog on the glass; shot 20; th .95", [[7950, -310]], { press: "W", fog: 1 }],
+  ["P-GLASS", "the west pane from outside, close, breath fog on the glass; shot 20; th .95", [[7895, -320, 0, 199]], { press: "W", fog: 1 }],
   ["P-THROW", "the box's south door from the lane, the bifold door; shot 21; th .7", [[7950, -310]], {}],
-  ["C-KNEEL", "low (80 cm) at the corner looking east: the box tall at the right, somebody kneeling on the road; shot 22; th .6", [[7450, 0], [7700, 121]], {}],
+  ["C-KNEEL", "low (80 cm) at the corner looking east: the box tall at the right, somebody kneeling on the road; shot 22; th .6", [[7450, 0, 0, 199], [7700, 121]], {}],
   ["C-HANDS", "looking down 45 deg at the road at the corner: a palm of candy on the asphalt; shot 24; th .8", [], {}],
 ];
 const LANE = [
@@ -69,12 +74,12 @@ const HOMEOUT = [
 ];
 const HOMEIN = [
   ["H-DOOR", "inside the home from the tatami room looking at the front door (genkan, paper shoji door, bar, pendant lamp); the 2.5 cm gap under the door; shot 26; th .3", [[7600, 4520]], {}],
-  ["H-WIDE", "wide from the room looking at the door (yaw -70): tatami room, tansu, pendant lamp, phone corner; shot 27; th -.6 (warm)", [[7600, 4520], [7735, 4680], [7350, 4700, 35]], {}],
+  ["H-WIDE", "wide from the room looking at the door (yaw -70): tatami room, tansu, pendant lamp, phone corner; shot 27; th -.6 (warm)", [[7600, 4520], [7735, 4680], [7350, 4700, 35, 143]], {}],
   ["H-GAP", "the 2.5 cm gap under the door from the floor, a candy in the slit, cold light outside; shot 32; th .85", [], {}],
   ["H-SHADOW", "looking at the paper door from 110 cm (frontal), lamp-lit paper where a shadow falls; shot 34; th 1", [[7600, 4408]], {}],
   ["H-PHONE", "the old phone on its corner stand beside the pendant; shot 19; th -.3", [[7735, 4680]], {}],
   ["H-GIRL", "(placeholder view, aimed at a face at 105 cm) the girl at the door seen from inside the genkan; shot 28; th .2", [[7600, 4520]], {}],
-  ["H-GRAN", "the tatami room from the door end looking west: grandmother's corner; shot 31; th .8", [[7350, 4700, 35]], {}],
+  ["H-GRAN", "the door and genkan from the room, 3/4 from 125 cm, close (the video's own view VH31): paper door, bar, the girl at the sill (out of frame at this push); shot 31; th .8", [], {}],
 ];
 
 // builders: how a place is drawn. Each returns the layers in the video's order, as one string (no people).
