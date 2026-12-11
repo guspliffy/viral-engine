@@ -8,6 +8,8 @@ import * as S from "../../../../tools/svg2d/lib/folklore/cast/silbon.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds, drawStock } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { hammock, hammockSit, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
 import { faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
@@ -21,7 +23,9 @@ const gran = preset("abuela-shawl", { owner: "gran" });
 const gA = actor(girl, { dir: -1 });      // dir -1: faces screen left (spec shot 1)
 const nA = actor(gran, { dir: -1 });
 const EAR = nA.earCup(3.6, { yaw: -82 });  // profile, facing INTO the house; clip t 0.45 + 1.3 = the cup is up, the hold follows
-const EAR_T0 = 1.85;                       // clip time at u 0 of shot 3 (the hand is at the ear from the first frame)
+const EAR_HOLD = 2.0;                      // earCup clip time where the cup is up and folded: its hands + fold ride on the walk (fix pass, Sol 15)
+const GRAN_X0 = 1.05, GRAN_STEP = 0.4;      // lane x (hh, screen right +) she stands at, and the one step into the room (screen left): she starts 1.05 hh right of the old mark so her arm clears the girl's face (facecheck 4.3-4.7)
+const WALK = walkTo(nA, { ...nA.rest(0), x: GRAN_X0 }, GRAN_X0 - GRAN_STEP, { dur: 1.5 });   // T 0.6 s: 2 planted steps; the step reads 3.70-4.50 (clip t 0.98 = the first step; the bridge in is cut away)
 
 // the slide: 0.45 hh down the W rope over 0.4-1.6 s (Sol 13), then the hand rests there
 const SLIDE = (t) => 0.45 * ease((t - 0.4) / 1.2);
@@ -78,7 +82,7 @@ const porchFinish = (R, mid, t) => R.Sx.back + R.Sx.light + R.D.back + mid + R.D
 // ------------------------------------------------------------------------------------------------ shot 1
 function draw1(t, x) {
   const th = begin(1), u = t - x.t0, dur = x.t1 - x.t0, cues = cuesOf(x);
-  const view = fitView({ F: lerp(1950, 2555, ease(u / dur)) }, [SEAT[0] + 12, 225, 107], [640, 1230]);   // push F 1950 -> 2555 (x1.31 as the spec), her head held at (640,1230)
+  const view = fitView({ F: lerp(1950, 2555, ease(u / dur)) }, [SEAT[0] + 12, 225, 107], [740, 1230]);   // push F 1950 -> 2555 (x1.31 as the spec), her head held at (640,1230)
   const gnotes = cues.whistle_girl.notes;
   const expr = u < 0.70 ? { state: "whistle", talk: S.notePulse(t, gnotes) } : { state: "calm" };
   const R = rig(1, t, x, view, th, { notes: null, face: "whistle", expr, seat: SEAT, headMark: HEAD12, slide: SLIDE(t) });
@@ -116,8 +120,11 @@ function draw3(t, x) {
   // grandma in the lit doorway (A only): earCup held, one step deeper 4.6-5.4
   let gSvg = "";
   if (!B) {
-    const gf = R.q(...GRAN_FEET), kg = 25.5 * gf.s, pl = play(EAR_T0 + u, EAR), dx = -0.4 * ease((t - 4.6) / 0.8);
-    gSvg = drawLayered(gran, pl.pose, { x: gf.x + (pl.x + dx) * kg, y: gf.y, k: kg, yaw: pl.yaw, on: "floor" });
+    const gf = R.q(...GRAN_FEET), kg = 25.5 * gf.s, w = play(Math.min(2.6, 0.88 + u), WALK), e = play(EAR_HOLD, EAR);
+    // the walk's body, the earCup's near hand + fold + head roll on top (the hand stays at the ear through the step)
+    const cup = "L", pose = { ...w.pose, hands: { ...w.pose.hands, [cup]: e.pose.hands[cup] }, fold: e.pose.fold, head: { ...w.pose.head, tilt: e.pose.head.tilt } };
+    logSurface({ id: "floor", a: [0, gf.y], b: [1080, gf.y] });
+    gSvg = drawLayered(gran, pose, { x: gf.x + w.x * kg, y: gf.y, k: kg, yaw: w.yaw, on: "floor" });
   }
   const svg = R.Sx.back + R.Sx.light + gSvg + R.D.back + drawHammock(girl, R.H, R.gs) + R.D.front + R.Sx.mid + R.Sx.front + cutGlow(R.Sx.glow) + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
   faces(x);
