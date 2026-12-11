@@ -14,7 +14,7 @@ import * as PL from "../../../../tools/svg2d/lib/legend-pskin-lane.mjs";
 import * as PP from "../../../../tools/svg2d/lib/legend-pskin-props.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawLayered, headInBed } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
-import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { actor, play, bridge } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo, holdProp, carry } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { torso } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
 import { turnTo } from "../../../../tools/svg2d/lib/folklore/stock/turn.mjs";
@@ -169,8 +169,10 @@ function draw26(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 27
 const SIT_UP = 0.45 + 1.5 + (60 - 1.5 - 1.2 - 0.9), SIT_END = SIT_UP + 1.2 + 0.45;
-const TURN_T0 = 59.10;
-let TURN = null, RUN = null;
+// FIX S27 (Sol 27 + 18): she is up EARLIER (the same sit clip, started SH s before the shot: she is already rising at the cut) so the turn is 58.65 and the dash toward the window runs 59.01 -> 59.70 (0.7 s, travel computed from the clip's own ground speed, no slide).
+// The Taoist plays the SAME clip as p2d's shot 28 (strike up 1.2, wait 0, clip start 58.77, blow lands 60.17): at the end of this shot (59.70) the sword is RAISED (arc 0.93 of 1.2 s done), no downswing, and shot 28 starts on that pose.
+const SH = 0.55, TURN_T0 = 59.10 - SH, T_STRIKE0 = 58.77, CAD = 1.8, BD = 0.25, TCG = 1.2;   // TCG: the stride starts at the stock clip time 1.2 (past its 0.4 s speed ramp), so she is at full speed from the first step
+let TURN = null, RUN = null, TURN_END = null, RUN_G0 = null;
 const skinCache = new Map();
 function croneAt(w) {   // the skin goes cream #e9e4dc, shadow tone to match
   const i = Math.round(clamp(w) * 6);
@@ -186,13 +188,15 @@ function draw27(t, x) {
   const stand = play(SIT_END, Acr.sit(60));
   TURN ??= turnTo(Acr, { pose: stand.pose, Y: stand.yaw, x: 0 }, -90, { dur: 0.36 });
   RUN ??= AcrL.run(8);
+  TURN_END ??= play(TURN.dur, TURN); RUN_G0 ??= play(TCG, RUN);
   const tEnd = TURN_T0 + TURN.dur;
   let cs;
-  if (t < TURN_T0) { const s = play(SIT_UP + (t - x.t0), Acr.sit(60)); cs = { pose: s.pose, yaw: s.yaw, x: 0 }; }
+  if (t < TURN_T0) { const s = play(SIT_UP + (t - x.t0) + SH, Acr.sit(60)); cs = { pose: s.pose, yaw: s.yaw, x: 0 }; }
   else if (t < tEnd) { const s = play(t - TURN_T0, TURN); cs = { pose: s.pose, yaw: s.yaw, x: 0 }; }
-  else { const s = play(1.5 * (t - tEnd), RUN); cs = { pose: s.pose, yaw: -90, x: 0 }; }
+  else if (t < tEnd + BD) { const g = bridge({ pose: TURN_END.pose, Y: -90, x: 0 }, { pose: RUN_G0.pose, Y: -90, x: RUN_G0.x }, (t - tEnd) / BD, { first: "R" }); cs = { pose: g.pose, yaw: g.Y, x: g.x }; }   // stand -> first stride in 0.25 s (the stock run clip takes 0.7 s for this)
+  else { const s = play(TCG + CAD * (t - tEnd - BD), RUN); cs = { pose: s.pose, yaw: -90, x: s.x }; }   // the stride: the pelvis travels through pose.root (feet planted), x stays 0
   const cpose = { ...cs.pose, expr: "fear" };
-  const person = croneAt(ease((t - 58.60) / 0.20));
+  const person = croneAt(ease((t - 58.40) / 0.20));
   const at0 = { x: fq.x, y: fq.y, k, yaw: cs.yaw, on: "mattress" };
   const cAt = { ...at0, x: at0.x + cs.x * k };
   logSurface({ id: "mattress", a: [0, fq.y], b: [1080, fq.y] });
@@ -203,12 +207,12 @@ function draw27(t, x) {
   const cl = bodyLight(person, cpose, cAt, { from: [lampQ.x, lampQ.y], col: PK.E.lamp, a: 0.3 });
   // ---- the Taoist: strike (up 1.2, wait 0.2, blow 59.30-59.50), sword in his far hand (L)
   const tq = cam.project([-280, 40, 0]), tk = 1.06 * HH * tq.s;
-  const ts = play(u, At.strike({ up: 1.2, wait: 0.2 }));
+  const ts = play(Math.max(0, t - T_STRIKE0), At.strike({ up: 1.2, wait: 0 }));
   const tpose = { ...ts.pose, expr: mouthExpr(x, "L14", t, "stern") };
   const tAt = { x: tq.x, y: tq.y, k: tk, yaw: ts.yaw, on: "floorT" };
   logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
   const taoSvg = drawLayered(taoNoSword, tpose, tAt);
-  const sw = holdProp(taoNoSword, tpose, tAt, "L", PP.holdSpec("sword", tk / HH, {}));
+  const sw = holdProp(taoNoSword, tpose, tAt, "L", PP.holdSpec("sword", tk / HH, { rot0: 230 }));
   const th2 = probeHead(taoNoSword, tpose, tAt); x.face(th2[0], th2[1], 0.5 * tk);
   const taoL = bodyLight(taoNoSword, tpose, tAt, { from: [lampQ.x, lampQ.y], col: PK.E.lamp, a: 0.3 });
   const pq = cam.project([-330, 60, 0]);
