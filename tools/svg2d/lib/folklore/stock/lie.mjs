@@ -77,49 +77,68 @@ const JN = Object.keys(RAD);
 export function lieSide(A, t, o = {}) {
   const person = A.person, P = A.P, k = o.k ?? 88, dir = o.dir ?? 1, view = o.view ?? "side", x0 = o.x ?? 540, surf = o.y ?? 1000;
   const edge = o.edge ?? 1e9 * dir, water = o.water ?? surf + 0.5 * k, S0 = o.slide ?? {}, sl = S0.d ? S0.d * ease((t - (S0.t0 ?? 0)) / (S0.dur ?? 2)) : 0;
-  const footIn = clamp(val(o.footIn, t)), sink = clamp(val(o.sink, t)), wake = clamp(val(o.wake, t)), curl = o.curl ?? 0.45;
-  const rot = -90 * dir, Y = (o.yaw ?? (view === "above" ? -38 : -12)) * dir, B = dir > 0 ? "R" : "L", T = other(B);   // B = the bottom side, T = the top side
-  const x = x0 + dir * sl * k;
+  const footIn = clamp(val(o.footIn, t)), sink = clamp(val(o.sink, t)), wake = clamp(val(o.wake, t)), curl = o.curl ?? 40 / 90, flex = clamp(curl) * 90;   // flex = the knee bend in deg (curl 0.444 = 40 deg)
+  const rot0 = -90 * dir, Y = (o.yaw ?? (view === "above" ? -38 : -12)) * dir, B = dir > 0 ? "R" : "L", T = other(B);   // B = the bottom side, T = the top side
+  const x = x0 + dir * sl * k, th = P.thigh + P.shin;
   const lids = o.lids ?? "fakeSleep", pulse = (o.pulse ?? []).some((tp) => t >= tp && t < tp + 4 / 30);
-  const build = (atY) => {
-    const at = { x, y: atY, k, yaw: Y, rot, on: o.on }, p = stand(t, { contra: dir, blinks: [] }, P);
-    p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = dir * 34 * wake; p.bend = 14 + 10 * wake; p.roll = 0; p.legPole = [0, 0, 1];
-    p.head = headTilt(P, -dir * 14 * (1 - wake) + 0.5 * p.side, 8 - 6 * wake);
-    p.expr = wake > 0.25 ? "shout" : lids === "open" ? "calm" : lids === "slit" || pulse ? { state: "slit", slit: 1 } : "fakeSleep";
+  // the body lies ON the rock: shoulder, hip, thigh (knee) and the arm under the head touch the surface line (gap 0 +-0.03 hh, returned in .gaps); the torso axis is within 5 deg of the rock
+  const build = (atY, tau, w, ht = 0) => {
+    const rot = rot0 + dir * tau, at = { x, y: atY, k, yaw: Y, rot, on: o.on }, p = stand(t, { contra: dir, blinks: [] }, P), pivot = [0, P.hip, 0];
+    p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = dir * 25 * w; p.bend = 0; p.roll = 0; p.legPole = [0, 0, 1];
+    p.head = headTilt(P, dir * ht * (1 - w) + 0.5 * p.side, 8 - 6 * w);
+    p.expr = w > 0.25 ? "shout" : lids === "open" ? "calm" : lids === "slit" || pulse ? { state: "slit", slit: 1 } : "fakeSleep";
     p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
-    const pivot = [0, P.hip, 0], th = P.thigh + P.shin;
-    const leg = (S, over) => {
-      const sd = sdOf(S), D = th * (0.97 - 0.3 * curl), ph = (10 + 22 * curl) * D2R, up = S === T ? 1 : 0;
-      let an = [sd * (S === B ? 0.14 : 0.3), P.hip - D * Math.cos(ph), D * Math.sin(ph) + 0.2 * up];
-      if (over) { const rest = project(an, at, Y, pivot), hang = [edge + 0.22 * k + (o.footDx ?? 0) * k + sl * k * 0.4, lerp(surf - 0.1 * k, water + (0.2 + 0.4 * sink) * k, 1)];
-        const tg = [lerp(rest[0], hang[0], footIn), lerp(rest[1], hang[1], footIn)]; an = toFig(tg, at, Y, pivot, 0.1 + 0.2 * up); an[2] = Math.max(an[2], 0.1); }
+    const pel = project([0, P.hip, 0], at, Y, pivot), hipB = project([sdOf(B) * P.hw, P.hip, 0], at, Y, pivot), hipT = project([sdOf(T) * P.hw, P.hip, 0], at, Y, pivot);
+    // legs: both knees bent `flex` deg (thigh up toward the camera by half of it, shin back), the bottom leg ON the rock (ankle 0.17 hh over it), the top leg stacked on it (or hanging over the edge into the pool)
+    const a1 = P.thigh, b1 = P.shin, D3 = Math.sqrt(a1 * a1 + b1 * b1 + 2 * a1 * b1 * Math.cos(flex * D2R));
+    const ankB = [hipB[0] + dir * Math.sqrt(Math.max(0.01, D3 * D3 - ((surf - 0.17 * k - hipB[1]) / k) ** 2)) * k, surf - 0.17 * k];
+    const restT = [ankB[0] + dir * 0.05 * k, ankB[1] - 0.34 * k];
+    const hangT = [edge + dir * (0.22 * k + (o.footDx ?? 0) * k) + sl * k * 0.4 * dir, lerp(surf - 0.1 * k, water + (0.2 + 0.4 * sink) * k, 1)];
+    const inW = footIn > 0 || sink > 0;
+    p.feet = {};
+    for (const S of [B, T]) {
+      let tg = S === B ? ankB : inW ? [lerp(restT[0], hangT[0], footIn), lerp(restT[1], hangT[1], footIn)] : restT, cz = S === B ? 0.02 : 0.2;
+      const hp = S === B ? hipB : hipT, reach = (th * 0.995) * k, d = Math.hypot(tg[0] - hp[0], tg[1] - hp[1]);
+      if (d > reach) tg = [hp[0] + ((tg[0] - hp[0]) * reach) / d, hp[1] + ((tg[1] - hp[1]) * reach) / d];
+      const an = toFig(tg, at, Y, pivot, cz); an[2] = Math.max(an[2], 0.02);
       p.feet[S] = { ball: ballFor(an, 66, P), pitch: 66, planted: false, yaw: 0 };
-    };
-    p.feet = {}; leg(B, false); leg(T, footIn > 0 || sink > 0);
-    // arms: the bottom arm reaches up past the head and folds back under the cheek (the head lies on it); the top arm lies forward over the waist
+    }
+    // arms: the bottom arm lies on the rock, the elbow ahead of the head, the forearm folded back under the cheek (her pillow); the top arm lies along her side over the hip
     const T0 = solve({ ...p, hands: {} }, P).T, shB = B === "L" ? T0.sL : T0.sR, shT = T === "L" ? T0.sL : T0.sR, sB = sdOf(B), sT = sdOf(T);
-    const hB = { at: add(shB, [sB * 0.05, 0.97 * (P.ua + P.fa), 0.1]), elbow: add(shB, [sB * 0.1, P.ua, 0.05]), pose: "open", touch: { id: person.owner } };   // straight on under the head: the arm is her pillow
-    const wrT = [sT * 0.5, P.hip - 0.45, 0.75], hT = { at: wrT, elbow: add(shT, [sT * 0.7, -0.4, 0.3]), pose: "open" };
-    if (wake > 0 && o.grabAt) { const g = toFig(o.grabAt, at, Y, pivot, 0.3); hT.at = add(wrT, mul(sub(g, wrT), wake)); hT.elbow = add(hT.elbow, mul(sub(add(shT, [sT * 0.5, 0.1, 0.6]), hT.elbow), wake)); }
+    const shS = project(shB, at, Y, pivot), hd0 = project([0, P.head, 0], at, Y, pivot);
+    // the arm is drawn flat (folkFigure flatArm: full bone lengths in the picture plane): a wrist right beside the shoulder puts the elbow ua away along the rock, ahead of the head, with the forearm folded back over the upper arm
+    const wS = [shS[0] - dir * 0.1 * k, surf - 0.3 * k], eP = [shS[0] - dir * 1.0 * k, surf - 0.14 * k];
+    const hBrest = { at: toFig(wS, at, Y, pivot, 0.55), elbow: toFig(eP, at, Y, pivot, 0.1), pose: "open", touch: { id: person.owner } };
+    const push = [shS[0] - dir * 0.35 * k, surf - 0.14 * k];   // waking: she props herself on the hand under the shoulder, the elbow behind it
+    const hB = w > 0 ? { at: toFig([lerp(wS[0], push[0], w), lerp(wS[1], push[1], w)], at, Y, pivot, lerp(0.55, 0.3, w)), elbow: toFig([lerp(eP[0], shS[0] + dir * 0.3 * k, w), lerp(eP[1], surf - 0.5 * k, w)], at, Y, pivot, lerp(0.1, -0.2, w)), pose: "open", touch: { id: person.owner } } : hBrest;
+    const wrT = [sT * 0.46, P.hip - 0.4, 0.4], hT = { at: wrT, elbow: add(shT, [sT * 0.6, -0.9, -0.1]), pose: "open" };
+    if (w > 0 && o.grabAt) { const g = toFig(o.grabAt, at, Y, pivot, 0.3); hT.at = add(wrT, mul(sub(g, wrT), w)); hT.elbow = add(hT.elbow, mul(sub(add(shT, [sT * 0.5, 0.1, 0.6]), hT.elbow), w)); }
     p.hands = { [B]: hB, [T]: hT };
     return { at, p };
   };
-  let atY = surf - 0.6 * k, F = build(atY), R;
-  const names = JN.filter((nm) => !(footIn > 0 || sink > 0) || !(nm.endsWith(T) && /knee|ankle|toe/.test(nm)));   // the hanging leg is in the water: not part of the contact
-  for (let i = 0; i < 4; i++) {
-    R = solveQ(person, F.p, F.at);
-    const keep = names.filter((nm) => dir > 0 ? R.P[nm][0] < edge : R.P[nm][0] > edge);
-    atY += surf - lowest(R, k, keep); F = build(atY);
-  }
-  R = solveQ(person, F.p, F.at);
+  const solveR = (F) => solveQ(person, F.p, F.at), RS = 0.16, RH = 0.3, RK = 0.14;
+  const bot = (R) => ({ sh: R.P["shoulder" + B][1] + RS * k, hp: R.P["hip" + B][1] + RH * k, kn: R.P["knee" + B][1] + RK * k });
+  // rest contact (wake 0): tilt the torso axis (at most 5 deg) so shoulder and hip rest on the rock together, then drop the body onto it. Waking lifts head + shoulders about the SAME pelvis (no travel)
+  const f = (tau) => { const b = bot(solveR(build(surf - 0.6 * k, tau, 0))); return b.sh - b.hp; };
+  const headY = (ht) => solveR(build(atY, tau, 0, ht)).P.head[1] + 0.5 * k - (surf - 0.3 * k);   // the head's lowest point vs the top of the arm under it (> 0: sunk in)
+  const f0 = f(-5), f1 = f(5), tau = clamp(f0 === f1 ? 0 : -5 + (10 * -f0) / (f1 - f0), -5, 5);
+  let atY = surf - 0.6 * k; for (let i = 0; i < 5; i++) { const b = bot(solveR(build(atY, tau, 0))); atY += surf - Math.max(b.sh, b.hp); }   // the ankles are screen targets: settle in a few passes
+  let h0 = -25, h1 = 25;   // the head rests on the arm: head bottom = arm top (bisect on the head roll; at most 25 deg)
+  for (let i = 0; i < 24; i++) { const m = (h0 + h1) / 2; if (headY(m) > 0) h0 = m; else h1 = m; }
+  const ht = (h0 + h1) / 2, F = build(atY, tau, wake, ht); let R = solveR(F);
   if (wake > 0.05) {   // waking: the head follows the neck line (headcheck HEAD_TILT): turn it to the neck -> head direction, three damped passes
     for (let i = 0; i < 3; i++) {
-      const nk = R.P.neck, hc = R.P.head, a = (Math.atan2(hc[0] - nk[0], -(hc[1] - nk[1])) / D2R), cur = F.p.head.tilt + rot;
-      F.p.head = headTilt(P, F.p.head.tilt + (wrap(a - cur)) * 0.5 * wake, F.p.head.nod); R = solveQ(person, F.p, F.at);
+      const nk = R.P.neck, hc = R.P.head, a = (Math.atan2(hc[0] - nk[0], -(hc[1] - nk[1])) / D2R), cur = F.p.head.tilt + F.at.rot;
+      F.p.head = headTilt(P, F.p.head.tilt + (wrap(a - cur)) * 0.5 * wake, F.p.head.nod); R = solveR(F);
     }
   }
-  const pt = (nm) => [R.P[nm][0], R.P[nm][1]];
-  return { kind: "lieSide", pose: F.p, at: F.at, dir, view, surf, edge, water, x,
+  const pt = (nm) => [R.P[nm][0], R.P[nm][1]], gp = (nm, r) => +((surf - (R.P[nm][1] + r * k)) / k).toFixed(3);
+  const rest = solveR(build(atY, tau, 0, ht)), gap = (nm, r) => +((surf - (rest.P[nm][1] + r * k)) / k).toFixed(3);
+  // gaps (hh, + = above the rock, at rest): hip, shoulder, thigh (knee), forearm under the head (wrist; its top touches the head: head bottom - forearm top)
+  const gaps = { hip: gap("hip" + B, RH), shoulder: gap("shoulder" + B, RS), thigh: gap("knee" + B, RK), arm: gap("wrist" + B, 0.14), headOnArm: +(((surf - 0.28 * k) - (rest.P.head[1] + 0.5 * k)) / k).toFixed(3) };
+  void gp;
+  return { kind: "lieSide", pose: F.p, at: F.at, dir, view, surf, edge, water, x, tilt: tau, gaps,
+    contacts: { hip: pt("hip" + B), shoulder: pt("shoulder" + B), thigh: pt("knee" + B), arm: pt("wrist" + B), head: pt("head") },
     ankle: { L: pt("ankleL"), R: pt("ankleR") }, foot: pt("ankle" + T), toe: pt("toe" + T), headAt: pt("head"), wrist: pt("wrist" + T), hip: pt("pelvis"),
     cut: footIn > 0 || sink > 0 ? { y: water, x: edge, keep: "above" } : null, dirOf: dir, state: { pose: F.p } };
 }
