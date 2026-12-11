@@ -172,8 +172,8 @@ BEFORE NEXT BEAT: the splash at the falls foot (17.05) and the empty torn hole, 
 WHERE: view F-STUMP by name (wider than 8B: a new framing). `W = FW.pool(v, t, { stumpGone })`: stumpGone 0 -> 0.05 over u 0.10-0.50
   (the groan: the stump shakes, contract) then 0.05 -> 1 over u 0.50-1.70 (rips out at u 0.50, roots / stones / chunks fly, dragged across
   the rock into the falls, gone at u 1.70 = the splash). If stumpGone does not move the stump to the falls: BLOCKED (W1 owns it).
-  Father + girl: clear of the stump's path on the rock, he kneels clutching her: `embrace(Ad, Ag, u + 2, { phase: "clutch", yaw: <3/4 toward
-  the camera, the stock yaw the view gives for plan facing = toward the falls + 180> })` at FW.ANCHORS.rockEdge + [-60, 40, 0] cm
+  Father + girl: clear of the stump's path on the rock, he kneels clutching her: `embrace(Ad, Ag, u + 2, { phase: "clutch", yaw: 35 * dir })
+  (3/4 toward the camera; dir = the screen side AWAY from the stump: +1 if the stump is screen-left of them, else -1)` at FW.ANCHORS.rockEdge + [-60, 40, 0] cm
   (Departure 3: the cut moved them), k <= 130. Both heads turn to the stump at u 0.50 (head.yaw ramp 6 f, his first).
 THREAD: from spin.out to the stump: "tighten" tight 0 -> 1 over 4 f at u 0.05, pluckAt [15.45], then "taut"; its end = the stump's moving
   point (W.at.stump or the header's name, contract) every frame; the stump loops ride on the stump (TH.stumpLoops on its moving ellipse) until
@@ -247,4 +247,49 @@ CAMERA: hold; tiny push F +3 % from u 1.3. LIGHT: th .80, dawn 1; her kimono the
 NOT: no leg under the water (it spoils 17); no water ON her (dry); hair straight through the water line, never spread on it; no sun.
 CHECK: strip 25.35 / 25.45 / 25.6 / 25.8 / 26.1 / 26.6 / 27.5 / 28.3: bulge before the head; she ends to the waist; the axe flat on both palms
   (two contacts); his figure ~k 120 bottom-left; layout within 10 % of the TARGET.
+```
+
+```
+SHOT 15  28.35-30.55 s  [p1d]  (L06 at 28.55, W: "Is this yours?" to 29.38)
+STORY: she tilts her head, sweetly: "Is this yours?" He nods and takes the axe from her palms with shaking hands.
+THREAT SIGN: (A) her; (B) her pale palms and banded sleeves in frame, holding the axe out to him.
+WHERE: two framings (cut 29.60).
+  (A) 28.35-29.60 reframe(FW.VIEWS["F-RISE"], 1.7, her face plan point, (600, 920)): drawJoro (rise ended: st = joroRise(26 f) held), face
+      "sweet", tilt 0 -> 10 deg over 8 f from uA 0.10, `talk: x.talk("L06", t)`, hands "palms" + the axe (as 14). Face centre y >= 640 + 0.5 k.
+  (B) 29.60-30.55 view F-BANK (the father on the bank, 3/4 front, k <= 130): Departure 4: the pole lies on the bank at his feet (dropped on the
+      cut; JP pole on the ground, no hand). He nods (head nod 0 -> 10 -> 0 over 12 f from uB 0.05); both hands reachTo the axe handle on her
+      palms (`reachTo(Ad, st, "L"|"R", () => JP axe palms handle points + shake, { t0: 0.30, ramp: 0.30, step: false })`, shake = 0.015 hh
+      x sin(2 pi 9 t + seed)); at uB 0.80 the axe passes to him: JP axe state "held" from his R grip (`holdProp`, same point, < 4 px jump), his
+      L stays on the haft. Her palms + sleeve ends in frame (drawJoro cut by the frame edge; her face off frame or at the frame top edge, dim 0).
+ACTING: (A) the held-out axe steady, sleeves hang; (B) his expr "fear", a swallow (nod 4 deg at uB 0.65).
+LIGHT: th .70, dawn 1. RINGS: her waist, falls foot. SOUND: L06; falls; birds far.
+NOT: never her mouth without the voice; no axe drop. CHECK: (A) mouth on "Is this yours" closes at 29.38; (B) hands on the haft (gap 0), the axe
+  never jumps at the hand-over.
+
+SHOT 16  30.55-34.65 s  [p1d]  (L07 at 31.05 "Never tell anyone you saw me."; L08 at 33.00 "Or I'll come for her."; TWANG 33.97 on "her")
+STORY: I7: she lifts the little red sandal by its strap, smiling: never tell, or she comes for the girl; the smile holds too long.
+THREAT SIGN: her face + the sandal, whole shot.
+BEFORE NEXT BEAT: the held smile frozen (no blink) for 0.6 s after the TWANG.
+WHERE: reframe(FW.VIEWS["F-RISE"], 1.5, her face plan point, (540, 1000)) (her face centre y >= 640 + 0.5 k). drawJoro hands "strap": her R
+  hand lifts the sandal by its strap from below the water line to cheek height over u 0.10-0.60 (the sandal comes up out of the water, wet 1,
+  drips), `JP.prop("sandal", ..., { state: "strap", wet: 1 })` from her strap point, swinging 6 f behind the hand; her L hand down in the water
+  (cut at the water line). Face "sweet" with `talk` on L07 and L08; at 33.97 (TWANG, u 3.42) face -> "held" (in over 10 f, then frozen, NO
+  blink) to the cut and on into 17.
+ACTING: head still (no tilt), hair sway 0.10; the sandal swings and settles.
+CAMERA: push F x 1.00 -> 1.06 over u 1.5-4.1 (slow). LIGHT: th .90, dawn 1. RINGS: where the sandal leaves the water (u 0.30), her waist.
+SOUND: L07, L08, TWANG 33.97 (full); falls low. REF: STORY 16; DESIGN 1 face states (held: 1.15 x open, pupil 0.75, corners up 0.035).
+NOT: no eye slant (outer corner <= 0.01 above the inner); no blink in held. CHECK: mouth on both lines; held from 33.97 +10 f; sandal red, drips.
+
+SHOT 17  34.65-36.60 s  [p1d]  (no line; wet slide 35.10)
+STORY: I8: she sinks back; as she goes under, a long black-and-gold banded spider leg breaks the surface behind her and slides down after her.
+THREAT SIGN: her, then the leg.
+BEFORE NEXT BEAT: only rings on the water, 0.4 s.
+WHERE: view F-RISE by name (or F-SINK if the header has it): `st = J.joroSink(u - 0.10, o)` (20 f, hair last, no splash), face "held" (from
+  16) until her face goes under; the sandal goes under with her hand. The leg: `JL.joroLegTip(u - 0.50, { waterY: FW.waterLine(...).y, at:
+  riseAt + [0, -100, 0] cm (1 m behind her), k })` (up 6 f to a 70 deg arch, hold 6 f, under along her path 18 f, tip last; ringAt -> FW.rings).
+  Father: in the left foreground (as 14), the axe pressed to his chest: `holdProp(dad, pose, at, "R", axeProp)` with the R forearm across his
+  chest (reachTo R to a chest point, L hand on the axe head), still, breath.
+CAMERA: hold. LIGHT: th .80, dawn 1. RINGS: her sinking (u 0.10, 0.50), the leg's ringAt, falls foot. SOUND: wet slide 35.10; falls; strings.
+NOT: no splash; the leg is the only spider part; 3 segments, never 4. CHECK: strip 34.7 / 35.0 / 35.2 / 35.4 / 35.7 / 36.0 / 36.5: the leg
+  rises AFTER her head is under, arches, slides under tip last; rings spread to the cut.
 ```
