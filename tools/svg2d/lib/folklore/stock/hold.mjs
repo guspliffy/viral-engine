@@ -183,16 +183,19 @@ export function carry(A, clips, side, prop, o = {}) {
 //     includes state.x * k); prop = holdProp's spec + grip2: [gx, gy] (prop px at prop.k 1, from its origin: where the FAR hand holds it; grip = the near hand's).
 //     o = { target: (t) -> [x, y] hh, the NEAR hand's grip (reachTo's frame: x from the rest spot, y above the floor) -- required;
 //           near: the near side "L" | "R" (default: "R" when sin(yaw) >= 0, else "L" = the hand the viewer sees);  t: 1e3, t0: 0, ramp: 0.4 (reachTo's: weights
-//           the hands in and out; a prop drawn before both hands are on it is the caller's call);  reach: { lean, step, comfort, handRamp } pass-through }
+//           the hands in and out; a prop drawn before both hands are on it is the caller's call);  log: false (no prop log: the hands are leaving it), reach: { lean, step (default FALSE here: a body step would move the feet under the caller's drawn x), comfort, handRamp, t1 } pass-through }
+//   Both grips must lie within 0.97 of the arm from their shoulders (about 1.7 hh for the child): a hand that cannot reach falls short, the prop is still drawn from the near grip.
 //   The near hand goes to target(t) by reachTo; the prop is drawn from the near grip (holdProp); the FAR hand is then placed (reachTo again) so ITS grip lands on
 //   the prop's grip2 (the prop's turn stays o.turn false: it hangs at rot0). Both log themselves: logProp heldBy "<owner>.<near>" and "<id>~" heldBy the far hand.
 //   Draw the person with result.pose, then result.svg (a prop in front of the hands) or before it (hands over the prop: the caller's order). Returns the prop's draw point.
 import { logProp } from "../../contacts.mjs";
 export function holdBoth(A, state, at, prop, o = {}) {
   const person = A.person, Y = at.yaw ?? state.Y ?? 0, near = o.near ?? (Math.sin(Y * Math.PI / 180) >= 0 ? "R" : "L"), far = near === "R" ? "L" : "R";
-  const R = { t: o.t ?? 1e3, t0: o.t0 ?? 0, ramp: o.ramp ?? 0.4, ...(o.reach ?? {}) }, pk = prop.k ?? 1, k = at.k;
+  const R = { t: o.t ?? 1e3, t0: o.t0 ?? 0, ramp: o.ramp ?? 0.4, step: false, ...(o.reach ?? {}) }, pk = prop.k ?? 1, k = at.k;
   const tN = o.target;
   if (!tN) throw new Error("holdBoth: o.target (t) -> [x, y] is required");
+  const keepLog = globalThis.__PROPLOG; if (o.log === false) globalThis.__PROPLOG = [];   // o.log false: the hands are leaving the prop (a release ramp): nothing is logged as held
+  try {
   const s1 = reachTo(A, state, near, tN, R), a1 = { ...at, yaw: Y };
   const hp = holdProp(person, s1.pose, a1, near, { ...prop, turn: false });
   const rot0 = prop.rot0 ?? 0, rr = (p, d) => { const a = d * Math.PI / 180; return [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)]; };
@@ -203,4 +206,5 @@ export function holdBoth(A, state, at, prop, o = {}) {
   const ownF = `${person.fig.owner ?? person.owner}.${far}`;
   logProp({ id: `${prop.id ?? "prop"}~`, at: [hp.x, hp.y], grip: farPx, heldBy: ownF, state: prop.state });
   return { state: s2, pose: s2.pose, x: hp.x, y: hp.y, rot: hp.rot, svg: hp.svg, far: farPx };
+  } finally { globalThis.__PROPLOG = keepLog; }
 }

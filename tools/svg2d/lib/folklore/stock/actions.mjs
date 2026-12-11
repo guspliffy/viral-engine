@@ -487,9 +487,14 @@ export function actor(person, o = {}) {
   const shOfP = (p, S) => { const T = torso(p, P); return S === "L" ? T.sL : T.sR; };
   const headSizes = () => { const h = person.def.heads?.[person.id.head] ?? { w: 0.9, chin: 0.8 }; return { hs: h.w, chinY: h.chin / (1.05 + h.chin) }; };
   const worldPt = (s, q) => { const w = toW(s, q); return [w[0], w[1]]; };
+  // flatPole at ANY yaw Y: the elbow in the PICTURE plane, perpendicular to the shoulder-wrist line, on the side that droops / goes back for side = dir (the stock kneel's thigh hands use d)
+  const flatPoleY = (sh, at, side, Y) => {
+    const c = Math.cos(Y * D2R), s = Math.sin(Y * D2R), scr = (q) => [q[0] * c + q[2] * s, -q[1]], a = scr(sh), b = scr(at), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -((b[1] - a[1]) / L) * side, ny = ((b[0] - a[0]) / L) * side;
+    return add(lerp3(sh, at, 0.5), [2 * nx * c, -2 * ny, 2 * nx * s]);
+  };
 
   // rockBundle(H 4, { yaw, expr, lean 8, keep, down, up }): SITTING (bed edge), both forearms cradle an empty blanket in front of the belly (wrists 0.28 apart, the forearms level,
-  // elbows tucked), the whole upper body rocks fore and aft 4 deg every 2 s (60 f), head nods down 12 toward the bundle. Mittens "hold" (the blanket's folds go over them: draw
+  // elbows tucked), the whole upper body rocks fore and aft 4 deg every 2 s (60 f), head nods down 12 toward the bundle. Mittens "open" (flat under the bundle; the blanket's folds go over them: draw
   // the blanket from clip.cradle(t) = [x, y] hh, the mid point of the two wrists, world lane hh, y above the floor). Person: all (proof: woman, child).
   A.rockBundle = (H = 4, o = {}) => {
     const c = phased("rockBundle", baseSit(H), o, (s, u) => {
@@ -499,7 +504,7 @@ export function actor(person, o = {}) {
       const T = torso(p, P), R = (v) => mv(T.Ru, v);
       for (const S of ["L", "R"]) {
         const sd = sdOf(S), sh = S === "L" ? T.sL : T.sR, el = add(sh, R([sd * 0.18, -P.ua * 0.95, 0.12])), at = add(el, R([-sd * 0.14 - sd * 0.0, -P.fa * 0.16, P.fa * 0.95]));
-        p.hands[S] = layer(p.hands[S], { at, elbow: add(sh, R([sd * 0.55, -0.9, -0.35])), pose: "hold" }, w);
+        p.hands[S] = layer(p.hands[S], { at, elbow: flatPoleY(sh, at, d, s.Y), pose: "open" }, w);
       }
       if (o.expr) p.expr = o.expr;
       return s;
@@ -508,7 +513,7 @@ export function actor(person, o = {}) {
     return c;
   };
 
-  // handToMouth(H 3, { side "near" | "far", yaw, seated false, dx, wristY 0.5, keep, down, up, expr }): one arm of hideFace: the hand comes up the chest and the fold layout puts the mitten on
+  // handToMouth(H 3, { side "near" | "far", yaw, seated false, dx, wristY 0.72, keep, down, up, expr }): one arm of hideFace: the hand comes up the chest and the fold layout puts the mitten on
   // the MOUTH (the eyes stay clear: facecheck), 1.2 s in, hold, 0.9 s out. Standing (default: a clip from the rest stand), or seated: the sit down, the hand up, the sit up. The other arm stays at
   // the hip / thigh. Same fold maths as earCup (dx from the yaw: front / 3/4 / profile). Person: all.
   A.handToMouth = (H = 3, o = {}) => {
@@ -520,7 +525,7 @@ export function actor(person, o = {}) {
       const mixW = ease((u - 0.3) / 0.5) * (1 - ease((u - (H - 0.7)) / 0.5)), fold = ease((u - 0.6) / 0.6) * (1 - ease((u - (H - 1.1)) / 0.5));
       const at = add(sh, [-sd0 * 0.25, -0.75, 0.45]);
       p.hands[S] = layer(p.hands[S], { at, elbow: flatPole(sh, at, S === farS ? sd0 : -sd0) }, up);
-      if (mixW > 0) p.fold = { [S]: { dx, dy: 0.75 * (1 - fold) + (o.wristY ?? 0.5) - chinY, w: mixW } };
+      if (mixW > 0) p.fold = { [S]: { dx, dy: 0.75 * (1 - fold) + (o.wristY ?? 0.72) - chinY, w: mixW } };
       p.pitch = (p.pitch ?? 0) + 3 * fold;
       if (o.expr) p.expr = o.expr;
     };
@@ -547,11 +552,11 @@ export function actor(person, o = {}) {
       p.root = root; p.pitch = lerp(p.pitch ?? 0, -PITCH, f); p.head = { ...p.head, nod: lerp(p.head?.nod ?? 0, NOD, f) };
       p.legPoles = { ...p.legPoles };
       for (const S of ["L", "R"]) p.legPoles[S] = sub(J0["knee" + S], [root[0] + sdOf(S) * P.hw, root[1], root[2]]);
-      const T = torso(p, P), fa = clamp(f * 1.6);
+      const T = torso(p, P), fa = f;
       for (const S of ["L", "R"]) {
         const sh = S === "L" ? T.sL : T.sR, ey = Math.max(0.1, sh[1] - 0.97 * P.ua), ez = sh[2] - Math.sqrt(Math.max(0.04, P.ua * P.ua - (sh[1] - ey) ** 2)), E = [sh[0] + sdOf(S) * 0.1, ey, ez];
         const W = [E[0], 0.12, E[2] + Math.sqrt(Math.max(0.1, P.fa * P.fa - (ey - 0.12) ** 2)) * 0.95], dirV = unit(sub(W, E));
-        p.hands[S] = layer(p.hands[S], { at: W, elbow: E, pose: "open", dir: dirV }, ease(fa));
+        p.hands[S] = layer(p.hands[S], { at: W, elbow: E, pose: "open", dir: dirV }, fa);
       }
       return s;
     };
@@ -571,7 +576,7 @@ export function actor(person, o = {}) {
   const openPose = (p, S, w, o = {}, Y = Yr) => {   // the direction is set in the PICTURE (toward the side she faces, 30 deg below level, o.out toward / away from us), then turned into her frame: a 3/4 view keeps the arms off the camera axis
     const T = torso(p, P), sh = S === "L" ? T.sL : T.sR, sd = sdOf(S), La = P.ua + P.fa, bl = (o.below ?? 30) * D2R, f = Math.sign(Math.sin(Y * D2R)) || 1, near = Math.sin(Y * D2R) >= 0 ? "R" : "L";
     const vw = unit([f * Math.cos(bl), -Math.sin(bl), (S === near ? 1 : -1) * (o.out ?? 0.5) * 0.5]), v = mv(Ry(-Y), vw), wr = add(sh, mul(v, (o.reach ?? 0.85) * La));
-    p.hands[S] = layer(p.hands[S], { at: wr, elbow: add(lerp3(sh, wr, 0.5), [sd * 0.25, -1, 0]), pose: "open", dir: v }, w);
+    p.hands[S] = layer(p.hands[S], { at: wr, elbow: flatPoleY(sh, wr, d, Y), pose: "open", dir: v }, w);
   };
   A.openArms = (H = 3, o = {}) => phased("openArms", baseKneel(H), o, (s, u) => {
     const p = s.pose, w = wInOut(u, H, o);
@@ -599,9 +604,10 @@ export function actor(person, o = {}) {
       st.pose.pitch = (p.pitch ?? 0) + (o.lean ?? 8) * w + rock + (o.from === "open" ? 6 * open : 0);
       const tg = (S) => () => (S === nearS ? [C[0] + nk * 0.35 * size, C[1] + 0.3 * size] : [C[0] + nk * 0.12 * size, C[1] + 0.33 * size]);
       for (const S of [nearS, farS]) st = reachTo(A, st, S, tg(S), { t: u, t0: 0, t1: o.keep ? Infinity : H, ramp: 0.6, pose: "open", step: false, lean: 6 });
-      for (const S of [nearS, farS]) {   // the elbows hang BEHIND and below (the stock kneel's thigh pole), not the picture-plane bulge reachTo picks for a reach ahead
-        const T = torso(st.pose, P), sh = S === "L" ? T.sL : T.sR, h = st.pose.hands[S];
-        st.pose.hands[S] = { ...h, elbow: layer(h.elbow, add(lerp3(sh, h.at, 0.5), [sdOf(S) * 0.3, -0.2, -0.6]), w) };
+      for (const S of [nearS, farS]) {   // the elbows hang BEHIND (the stock kneel's thigh pole), not the picture-plane bulge reachTo picks for a reach ahead; from "open" the pole is openArms' (below) and slides to this one
+        const T = torso(st.pose, P), sh = S === "L" ? T.sL : T.sR, h = st.pose.hands[S], sd = sdOf(S);
+        const mine = flatPoleY(sh, h.at, d, st.Y);
+        st.pose.hands[S] = { ...h, elbow: layer(h.elbow, mine, ease(u / 0.5)) };
       }
       if (open > 0) for (const S of ["L", "R"]) openPose(st.pose, S, open, o, st.Y);
       if (o.expr) st.pose.expr = o.expr;

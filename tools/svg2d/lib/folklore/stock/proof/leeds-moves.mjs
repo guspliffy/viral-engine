@@ -29,20 +29,22 @@ const YAWS = { front: 0, "3/4": 35, profile: 90 };
 
 // ---- 1. holdBoth + fallBack (child, profile): kneel, the bundle in both hands, the hoof bursts out, she falls back on her elbows
 {
-  const bundle = (k, f) => ({ id: "bundle", grip: [0, 0], grip2: [f * 0.9 * k, 0], k: 1, turn: false,
+  const bundle = (k, f, id) => ({ id: `bundle${id}`, grip: [0, 0], grip2: [f * 0.9 * k, 0], k: 1, turn: false,
     draw: (x, y) => `<ellipse cx="${(x + f * 0.45 * k).toFixed(1)}" cy="${(y - 0.22 * k).toFixed(1)}" rx="${(0.62 * k).toFixed(1)}" ry="${(0.36 * k).toFixed(1)}" fill="#e8dfc8" stroke="#6a5a46" stroke-width="3"/>` });
-  const mk = (x, y0, dir, o = {}) => {
-    const A = actor(girl, { dir }), c = A.fallBack(o), m = c.marks, f = dir;   // she faces screen right (dir 1) or left (-1) in profile
+  let nLane = 0;
+  const mk = (x, y0, dir, o = {}) => {   // one child per lane (own owner id, own bundle id): the checks pair hands and props by name
+    const id = nLane++, gl = makeStock("child", { owner: `girl${id}`, head: "round", hair: "plait", garment: "nightshirt", palette: "cream" });
+    const A = actor(gl, { dir }), c = A.fallBack(o), m = c.marks, f = dir;   // she faces screen right (dir 1) or left (-1) in profile
     return { dur: c.dur, f: (u) => {
       const s = play(u, c), at = { x: x + s.x * KG, y: y0 + FL, k: KG, yaw: s.yaw, on: floorOf(y0) };
-      if (u < m.kneeled || u >= m.fall + 0.4) return drawLayered(girl, s.pose, at);
-      const hb = holdBoth(A, { pose: s.pose, Y: s.yaw, x: s.x }, at, bundle(KG, f), { target: () => [f * 0.6, 2.3], t: u, t0: m.kneeled, reach: { t1: m.fall + 0.4 } });
-      return drawLayered(girl, hb.pose, at) + (u < m.fall ? hb.svg : "");
+      if (u < m.kneeled || u >= m.fall + 0.4) return drawLayered(gl, s.pose, at);
+      const hb = holdBoth(A, { pose: s.pose, Y: s.yaw, x: s.x }, at, bundle(KG, f, id), { target: () => [f * 0.35, 2.2], t: u, t0: m.kneeled, reach: { t1: m.fall + 0.4 }, log: u >= m.kneeled + 0.4 && u < m.fall });
+      return drawLayered(gl, hb.pose, at) + (u >= m.kneeled + 0.4 && u < m.fall ? hb.svg : "");
     } };
   };
-  const only = process.env.LEEDS_ONLY, a = mk(only ? 540 : LX[0], 0, 1), b = mk(only ? 540 : LX[1], 0, -1, { lead: 1.0 }), c = mk(only ? 540 : LX[2], 0, 1, { stay: 0.6 });
-  const L = only ? [[a, b, c][+only]] : [a, b, c];   // LEEDS_ONLY=0|1|2: one figure in the middle (the dev crops)
-  shot("holdBoth", Math.max(...L.map((q) => q.dur)), (u) => { resetIds(); return panel(0, "child: kneel + holdBoth bundle -> fallBack (profile)", L.map((q) => q.f(Math.min(u, q.dur))).join("")); });
+  const rows = [[0, "child: kneel + holdBoth bundle -> fallBack (profile; faces right / left)", [mk(400, 0, 1), mk(780, 0, -1)]], [PH, "the same, short lead + stay (12 f fall)", [mk(400, PH, 1, { lead: 0.6, stay: 0.6 }), mk(780, PH, -1, { lead: 0.6, stay: 0.6 })]]];
+  const dur = Math.max(...rows.flatMap((r) => r[2].map((q) => q.dur)));
+  shot("holdBoth", dur, (u) => { resetIds(); return rows.map(([y0, nm, ls]) => panel(y0, nm, ls.map((q) => q.f(Math.min(u, q.dur))).join(""))).join(""); });
 }
 
 // a one-person lane: make() -> { clips: [clip...] (played one after the other), over?(u, s, at) -> svg drawn after the figure, before? }
