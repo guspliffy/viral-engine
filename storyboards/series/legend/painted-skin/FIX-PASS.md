@@ -146,3 +146,5 @@ the new shot starts where the old one ended (cutcheck); planted feet do not slid
   Intended: madman strike return pops, stick swing PROP_POP, walkTo stride pops at k 133. Chen kneels at his LEFT.
 - p1c: S7/S14/S16 fixed (waist-up run, whisk 420-800 px, ends in Wang's R hand). S15 PARTLY: the tap reads as pointing left,
   not touching Wang. OPEN: S08 16.42 pops, S09 elbow flips 22.03-22.10 + 22.73-22.77, S10 hand-over elbow 115 at 23.7.
+- p3b 05fd429: S13/S32/D39 fixed, S38 FACE_EDGE gone. OPEN: S36 ARM_POP 197 / HAND_POP 239 (hand lifts from below frame).
+  NEW BLOCKER from p3a's new camera: framecheck FAIL in S34 (and p1b/p2d saw FACE_EDGE in S34/S39) -> follow-up.
