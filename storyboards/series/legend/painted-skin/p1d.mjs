@@ -89,7 +89,7 @@ function draw11(t, x) {
   }
   const stand = (tc) => { const s = play(tc, AW.stand(60)); return { pose: s.pose, Y: -90, x: 0 }; };
   let state, yaw, plan = [A0.x, A0.y], moving = false;
-  const turnDur = 0.35;
+  const turnDur = 0.45;
   if (t < TURN_T0) { state = stand(1.0 + u); yaw = -90; }
   else {
     const from = stand(1.0 + (TURN_T0 - x.t0)), tc = turnTo(AW, from, 0, { dur: turnDur });
@@ -125,17 +125,19 @@ function draw11(t, x) {
 // ================================================================================================ shot 12
 // POV of the shut door: the whisk's shadow on the paper, the quilt edge low, the two backs of heads at the lower edge (director answer 3)
 const BACK = { chen: { hx: 262, hy: 1700, k: 230 }, wang: { hx: 800, hy: 1735, k: 230 } };
-function backOf(person, A, p, u, yaw) {
-  const s = play(2.0 + u, A.sit(60)), pose = { ...s.pose, expr: { state: "calm", blink: 0 } }, k = p.k;
+function backOf(person, A, p, u, yaw, off = {}) {
+  const s = play(2.0 + u, A.sit(60)), pose = { ...s.pose, expr: { state: "calm", blink: 0 }, head: { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + (off.nod ?? 0) } }, k = p.k * (off.k ?? 1);
   const at = { x: p.hx, y: p.hy + person.fig.P.head * k, k, yaw, on: "floor" }, h = headOf(person, pose, at);
-  at.y += p.hy - h[1]; at.x += p.hx - h[0];
+  at.y += p.hy + (off.y ?? 0) - h[1]; at.x += p.hx + (off.x ?? 0) - h[0];
   return drawLayered(person, pose, at);
 }
 function draw12(t, x) {
   const th = mood(12), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s3-bed-to-door", { F: lerp(1500, 1580, ease(u / dur)) });
-  const lamp = lerp(1, 0.35, ease((t - 29.10) / 0.3));
-  const people = backOf(chen, AC, BACK.chen, u, 180) + backOf(wang, AW, BACK.wang, u, 180);
+  // F-fix (Sol 22): the 0.4 s before the room goes cool shows the dive: Wang comes down into the bed from the right (nearer + higher, 0.4 s, ease-in), Chen leans to the lamp and turns it down (the lamp dims 29.15-29.45 as her head dips), then the cool
+  const lamp = lerp(1, 0.35, ease((t - 29.15) / 0.30));
+  const dv = ease((t - 29.05) / 0.40), lean = Math.sin(Math.PI * clamp((t - 29.05) / 0.50));
+  const people = backOf(chen, AC, BACK.chen, u, 180, { x: -45 * lean, y: 30 * lean, nod: 12 * lean }) + backOf(wang, AW, BACK.wang, u, 180, { x: 300 * (1 - dv), y: -430 * (1 - dv) * (1 - dv), k: 1 + 0.2 * (1 - dv), nod: 10 * (1 - dv) });
   const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(lamp, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0, 0.15, 0.9, 1.0) }, faces: faceBoxes() });
   return finish(S.back + S.mid + S.front + people + S.light, t);
 }
