@@ -54,13 +54,20 @@ function motherAt(R, t, x, k) {
 const SC_RISE = 2.3, SC_WING = 1.25, SC_A = 1.4;   // SC_A: 2A's lens is 1.7x closer, so the same size would leave only a corner: 1.4 keeps the head in frame, the neck leaving the top
 function shadowAt(R, t, s, o = {}) {
   const e = easeOutSine((t - 5.66) / 0.47), sc = (o.near ? SC_A : SC_RISE + (SC_WING - SC_RISE) * (t > 5.66 ? e : 0)) * (1 + 0.025 * Math.sin(Math.PI * 2 * t / 2.2) * (t > 5.66 ? 1 - e : 1));
-  return JD.shadow(t, s, { cam: R.cam, light: FIRE_AT, bundle: [397, 352, 123], wall: { y: 400 }, hh: HH, dir: 1, id: "p1a", scale: sc, ...o }).svg;
+  const S = JD.shadow(t, s, { cam: R.cam, light: FIRE_AT, bundle: [397, 352, 123], wall: { y: 400 }, hh: HH, dir: 1, id: "p1a", scale: sc, ...o });
+  // director light fix (fix pass): the fire that casts him also LIGHTS the wall round him, so the flat #1a1422 shadow reads on a warm
+  // wash instead of dark on dark (draft: the head was lost on the beams); flickers 4 % with the fire, fixed seedless sine (deterministic)
+  const c0 = S.centre ?? [540, 640], c = Array.isArray(c0) ? c0 : [c0.x, c0.y], fl = 0.46 + 0.02 * Math.sin(t * 9.1) + 0.02 * Math.sin(t * 5.3 + 1);
+  const wash = `<radialGradient id="p1a-wash" cx="${c[0].toFixed(1)}" cy="${(c[1] - 60).toFixed(1)}" r="620" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f2b46a" stop-opacity="${fl.toFixed(3)}"/><stop offset="0.55" stop-color="#d98a4e" stop-opacity="${(fl * 0.45).toFixed(3)}"/><stop offset="1" stop-color="#d98a4e" stop-opacity="0"/></radialGradient><rect x="-200" y="-200" width="1480" height="2320" fill="url(#p1a-wash)"/>`;
+  // keep the rising head on the lit wall under the beams (draft: it climbed into the ceiling): 150 px down, 0.9 round the blob
+  const dy = o.near ? 0 : 150, k = o.near ? 1 : 0.9;
+  return wash + `<g transform="translate(${c[0].toFixed(1)} ${(c[1] + dy).toFixed(1)}) scale(${k}) translate(${(-c[0]).toFixed(1)} ${(-c[1]).toFixed(1)})">${S.svg}</g>`;
 }
 
 function frame(t, x, view, p, over) {
   resetIds();
   const R = jdRoom(view, t, { sets: x.TIM.sets, over: view === "F-MPIL" ? over : { pitch: -7, ...(over ?? {}) }, p, seed: x.shot });
-  const wing = t >= 5.66, sh = shadowAt(R, t, wing ? JD.wingsOpenShadow(t - 5.66) : JD.riseShadow(Math.min(t, 2.4)), { near: view === "F-MPIL" });
+  const wing = t >= 5.66, sh = shadowAt(R, t, wing ? JD.wingsOpenShadow(t - 5.66) : JD.riseShadow(Math.min(0.9 + t * 0.625, 2.4))   /* frame 0 already shows the horned head coming up (strong frame 0) */, { near: view === "F-MPIL" });
   const pool = R.poolAt([440, 352], { r: 60 });
   const mk = view === "F-MPIL" ? pxAt(R, [325, 362, 46]).k : undefined;
   // 2A (F-MPIL, 11 Dec fix): the box bed's back panel fills the wall behind Mother's head, so the shadow goes over it (before Mother); the other frames keep it on R.back's wall
