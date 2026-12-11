@@ -138,10 +138,11 @@ function draw5(t, x) {
 const RUN_AT = 11.80, GATE_DX = 20;
 // FIX-PASS D6: the camera comes in (F 1000 -> 1300: Wang ~340 px tall instead of ~260) and the pan-drift grows 40 -> 205 cm (C.x 225 -> 430 over the 2.2 s shot, ease twice: the camera lingers on the window first, then catches up with him) so the window + her silhouette are
 // frame left at the start (x ~155) and the moon gate frame right at the end (x ~865); Wang starts right of the window and ends at the gate; the plan point is re-solved for this camera.
+const RUN_T0 = 0.45;   // clip s: the run starts past its 0.4 s ease-in (a standing start slid the planted foot 9 px per 1/12 s at this scale, FOOT_SLIDE 9.77-10.17)
 const F6 = 1300, C6a = 225, C6b = 430, DUR6 = 2.2;
 const view6 = (u) => PW.view("s1-courtyard-wide", { F: F6, C: [C6a + (C6b - C6a) * ease(ease(u / DUR6)), 760, 85] });
 let CLIP6 = null, WX0 = null;
-const run6 = (t, x) => { CLIP6 ??= Aw.run(14); return play(2.0 * (t - x.t0), CLIP6); };
+const run6 = (t, x) => { CLIP6 ??= Aw.run(14); return play(RUN_T0 + 2.0 * (t - x.t0), CLIP6); };
 function wx0(x) {   // world x (cm) of the run's plan point so that his head x at 11.80 is 20 px left of the gate centre (the run travels INSIDE the pose: pose.root, state.x stays 0)
   if (WX0 == null) {
     const v = view6(RUN_AT - x.t0), cam = PW.camera(v), G = PW.ANCHORS.s1GateC;
