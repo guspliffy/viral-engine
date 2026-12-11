@@ -28,7 +28,7 @@ const f1 = (v) => (+v).toFixed(1);
 const girl = preset("girl-palenight", { owner: "girl" });
 const dad = preset("man-woodcutter", { owner: "dad" });
 const gran = preset("granny-kappogi", { owner: "gran" });
-const AG = actor(girl, { dir: 1 }), AD = actor(dad, { dir: 1 }), ADm = actor(dad, { dir: -1 }), AN = actor(gran, { dir: -1 });
+const AG = actor(girl, { dir: 1 }), AD = actor(dad, { dir: 1 }), ADm = actor(dad, { dir: -1 }), AN0 = actor(gran, { dir: -1 }), AN1 = actor(gran, { dir: 1 });
 
 // ------------------------------------------------------------------ views, spots, plan points (spec; cm)
 const WIDE = () => JH.VIEWS["H-WIDE"] ?? KW.VIEWS["H-WIDE"];
@@ -67,7 +67,7 @@ const shake = (t, at, amp = 10) => { const f = (t - at) * 30; if (f < 0 || f >= 
 
 // the sleeping grandma on her futon (shots 30-31 only: G "on"); pillow px = head centre
 function granFuton(view, t) {
-  const q = pj(view, [7730, 4880, 58]), s = futonLie(AN, t, { k: q.k, pillow: [q.x, q.y], dir: 1, view: "above", quilt: "rust", eyes: "shut" });
+  const q = pj(view, [7730, 4880, 58]), s = futonLie(AN1, t, { k: q.k, pillow: [q.x, q.y], dir: 1, view: "above", quilt: "rust", eyes: "shut" });
   return drawFuton(gran, s);
 }
 
@@ -184,7 +184,7 @@ function frame31B(t, x) {
   const m = (p) => [(p[0] - A0.s.handsAt[0]) * sc + 540, (p[1] - A0.s.handsAt[1]) * sc + 1200];
   begin(0.95);
   const S = JH.joroHome(view, t, homeO({ pendant: 0, glow: 0.6, corner: 1, threat: 0.95, quilts: { F: "empty", K: "empty", G: "on" } }));
-  const kG = kGA * sc, kD = kDA * sc, kcm = kD / 25.5, dE = [540 - 1.2 * kD, 1200 + 3.3 * kD];   // B: he kneels beside her hands (spot re-placed on the cut: his hands must reach her wrists in the picture plane)
+  const kG = kGA * sc, kD = kDA * sc, kcm = kD / 25.5, dE = [540 - 3.2 * kD, 1200 + 3.3 * kD];   // B: he kneels beside her hands (spot re-placed on the cut: his hands must reach her wrists in the picture plane)
   // father: kneeling (one knee, held), both hands reachTo her wrists
   const kst = ADm.kneel().at(1.8);
   function girlB(hands) {
@@ -230,7 +230,8 @@ const cordAt = (u) => { const pull = ease((u - 0.10) / (4 / 30)); return u < 0.3
 const rel = (view, t, o) => JH.joroHome(view, t, homeO({ glow: 0, corner: 0.6, cordLen: 25, quilts: { F: "empty", K: "empty", G: "empty" }, ...o }));
 const KNEEL_T = 2.6;   // the elder's kneel held (both knees)
 
-function grandmaAt(S, view, t, x, o = {}) {   // grandma kneels at GK, LEFT hand on the bead (reachTo, no step); o.chest: R hand at her chest
+function grandmaAt(S, view, t, x, o = {}) {
+  const AN = o.right ? AN1 : AN0;   // grandma kneels at GK, LEFT hand on the bead (reachTo, no step); o.chest: R hand at her chest
   const g = pj(view, GK), k = g.k, base = AN.kneel().at(KNEEL_T), bead = () => { const b = S.at.pullEnd; return [(b.x - g.x) / k, (g.y - b.y) / k]; };
   let st = reachTo(AN, base, "L", bead, { t, t0: -10, ramp: 0.4, step: false, pose: "hold" });
   if (o.chest) {
@@ -281,7 +282,7 @@ function draw33(t, x) {
   const tkS = x.word("L17", "takes"), tug = Math.sin(Math.PI * clamp((t - tkS) / 0.2));   // a 2 cm tug on "takes"
   const R = room(view, t, x, u, { pend: 1, cord: 0.67 + 0.33 * tug }), S = R.S;
   let svg = R.svg;   // the pair at FK is out of V33's read (heads off the right edge): not drawn here
-  const G = grandmaAt(S, view, t, x, { chest: true });
+  const G = grandmaAt(S, view, t, x, { chest: true, right: true });
   const hs = x.word("L17", "Or"), he = x.wordEnd("L17", "takes") ?? hs + 0.87, shake = t >= hs && t <= he ? 4 * Math.sin(2 * Math.PI * 2 * (t - hs) / (he - hs)) : 0;
   G.st.pose.head = { ...(G.st.pose.head ?? {}), yaw: (G.st.pose.head?.yaw ?? 0) + shake };
   G.st.pose.expr = tk > 0.03 ? { state: "tearful", talk: tk } : { state: "tearful" };
