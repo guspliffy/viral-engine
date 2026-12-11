@@ -1,0 +1,75 @@
+{
+ "out": "legend/pskin-score.ogg",
+ "duration": 102.95,
+ "against": [
+  "Generic library orchestra with sweeping strings and heroic brass",
+  "Electronic synth pads and pulsing sequenced bass",
+  "EDM build with a kick drum and a bass drop",
+  "Trailer brass blasts and oversized cinematic drum hits",
+  "Horror strings with shrieking dissonance and jump scares",
+  "Loud chant or sung lyrics over the instruments",
+  "Cartoon slapstick with slide whistles and busy xylophone runs",
+  "people talking",
+  "Generic oriental pentatonic pastiche with gongs",
+  "Taiko drums and action percussion",
+  "Japanese koto"
+ ],
+ "sections": [
+  {
+   "id": "pskin-open",
+   "from": 0.0,
+   "label": "Close solo erhu, low and sliding, uneasy, over soft low bowed strings",
+   "lufs": -21,
+   "fadeIn": 0.1,
+   "onset": false
+  },
+  {
+   "id": "pskin-chase",
+   "from": 9.75,
+   "label": "Fast pipa tremolo over low strings with a slow deep drum pulse, fear",
+   "lufs": -19,
+   "fadeIn": 0.5,
+   "onset": false
+  },
+  {
+   "id": "pskin-clock",
+   "from": 29.05,
+   "label": "A dry woodblock ticking like a clock over held low strings and a sparse guzheng pluck",
+   "lufs": -22,
+   "fadeIn": 0.5,
+   "onset": false
+  },
+  {
+   "id": "pskin-dark",
+   "from": 36.3,
+   "label": "Heavy low strings, pipa tremolo and a low sliding erhu, dark dread",
+   "lufs": -20,
+   "fadeIn": 0.8,
+   "onset": false
+  },
+  {
+   "id": "pskin-roar",
+   "from": 58.0,
+   "label": "Full intense Chinese ensemble, swirling strings, pipa tremolo, erhu cry, deep drum",
+   "lufs": -18,
+   "fadeIn": 0.3,
+   "onset": false
+  },
+  {
+   "id": "pskin-dawn",
+   "from": 69.15,
+   "label": "Thin grey solo erhu line with sparse guzheng plucks and one soft low string",
+   "lufs": -23,
+   "fadeIn": 0.8,
+   "onset": false
+  },
+  {
+   "id": "pskin-end",
+   "from": 85.45,
+   "label": "Low sad erhu with rising strings, one warm chord, one high held string",
+   "lufs": -21,
+   "fadeIn": 0.8,
+   "onset": false
+  }
+ ]
+}
