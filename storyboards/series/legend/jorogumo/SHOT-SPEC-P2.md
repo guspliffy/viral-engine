@@ -94,3 +94,79 @@ ACTING: (A) frozen: breath shallow (x 0.5), no blink for 1.2 s, then one. (B) th
 LIGHT: moon blue (th 0.9), glow 0.6. SOUND: L14 (the mix puts it through the door gap). NOT: no mouth moves on screen.
 CHECK: (A) his eyes on the gap px (look); (B) the thread visible, thinner than 5 px, the brightest thin line.
 ```
+
+```
+SHOT 24  54.55-58.10 s  [p2b]  (L15 at 54.85, G: "Something followed you home. You can tell me.")
+STORY: grandma sits up in her futon, looking at him: she knows something is wrong and offers him the safe way out.
+THREAT SIGN: the ceiling thread hanging over the sleeping girl's face in the foreground (calc: end (439, 647), from the frame top).
+BEFORE NEXT BEAT: "me." (58.02) and her eyes still on him, 0.1 s.
+WHERE: V24 = { C: [7490, 4930, 95], yaw: -18.4, pitch: -3.4, F: 1150, cx: 641, cy: 1080 }: grandma sitting up, face ~(640, 1080) k 116,
+  stock yaw -18; the girl's head on her pillow in the foreground ~(429, 1569) k 243 (asleep, futonLie "side", eyes shut, quilt pink);
+  the father off frame left (behind the camera side). Grandma: `futonLie(Agr, t, { pillow: (7730, 4880) px, quilt: "rust", eyes: "open",
+  sitUp: 0.20 })` (sits up in 14 f, the quilt slides to her lap), then head.yaw toward him (screen left, -35 over 8 f at u 0.80).
+ACTING: grandma expr { state: "talk", talk: x.talk("L15", t) } on the words, "fear" between (worried, gentle); one blink in the 0.5 s gap.
+  The girl: breath. Ceiling thread CT1 hEnd 150, sway, no pluck.
+LIGHT: moon blue (th 0.9), glow 0.6; nothing on grandma's face but the moon side light. SOUND: futon rustle 54.75 (her sit-up), L15.
+NOT: the thread never touches the girl. CHECK: sitUp hips stay on the futon (contactcheck), grandma's face outside y 200-640, mouth on words.
+
+SHOT 25  58.10-59.70 s  [p2b]  (no line; woodblock tick 58.70)
+STORY: he shuts his eyes and says nothing; he sits against the wall, the axe across his knees, guarding.
+THREAT SIGN: the door gap's cold sliver + the thread tip waiting in it (calc gap (999, 1105)).
+BEFORE NEXT BEAT: eyes shut + the tick, 0.4 s.
+WHERE: V25 = { C: [7470, 5010, 100], yaw: -99.7, pitch: 0, F: 850, cx: 660, cy: 960 }: father at wallSit (7330, 4790), head ~(352, 924) k 91,
+  stock yaw 61 (calc); axe across his knees ~(471, 1033); the gap at the right ~(999, 1105). `futonLie(Ad, t, { wallSit: true, eyes: "open"
+  -> "shut" at u 0.55 })` with the axe on his knees through the move's holdProp (JP axe "lying" on knees / held by the R hand, header).
+  Departure 6: he moved from the futon to the wall on the cut 24 -> 25 (no proven get-up). His empty futon (quilt "empty") in the foreground.
+  The gap: KH gapSliver at the door + the waiting thread tip (as 18, moon-lit).
+ACTING: breath, head bows 6 deg after the eyes shut. CAMERA: push F x 1.00 -> 1.04. LIGHT: moon blue. SOUND: woodblock tick 58.70.
+CHECK: the axe on his knees every frame (contactcheck), his back on the wall (no gap > 4 px).
+
+SHOT 26  59.70-61.30 s  [p2c]  (no line; low strings creep 59.70)
+STORY: night 3, lamp low: his head has dropped onto the axe, asleep; the girl lies between him and grandma.
+THREAT SIGN: the ceiling thread over the girl, glinting (calc CT top ~(677, 706) -> end h 180 ~(669, 926)).
+BEFORE NEXT BEAT: the thread end lowered 10 cm (h 180 -> 170) and one glint, 0.3 s.
+WHERE: V26 = { C: [7540, 5290, 175], yaw: -90, pitch: 14.9, F: 900, cx: 540, cy: 1151 } (calc at F 900: girl pillow ~(663, 1176) k 52,
+  grandma pillow ~(931, 1171) k 52, father's head at the wall ~(191, 1050) k 46, bulb ~(630, 853), gap ~(599, 1094)). JH night 3: pendant 0.35,
+  KLK th 0.6, futons 1, quilts { F: "empty", K: "on", G: "on" }, boards 0. Father: futonLie wallSit + doze (head down on the axe from u 0:
+  doze started before the cut); girl + grandma futonLie "above", eyes shut.
+ACTING: breath (slow), the girl's lids still. The ceiling thread hEnd 180 -> 170 over the shot, pluck-free, a glint sliding down it.
+CAMERA: push F 900 -> 960. LIGHT: lamp low (pool rx 260 at a .20), shadows long; floorPool under the futons.
+SOUND: low strings creep 59.70. CHECK: three people + the thread read at phone size; the thread the brightest thin line.
+
+SHOT 27  61.30-64.10 s  [p2c]  (L16 at 61.45, K: "Papa... there's a lady on the ceiling.")
+STORY: the girl's eyes open; she looks straight up and whispers to her father.
+THREAT SIGN: the ceiling thread hanging toward her face from the top of frame (calc end h 150 ~(540, 573)).
+BEFORE NEXT BEAT: "ceiling" (63.95-64.18) with her eyes fixed up, 0.1 s.
+WHERE: V27 = { C: [7330, 4420, 255], yaw: 59, pitch: 21.2, F: 3300, cx: 538, cy: 1148 } (from the ceiling corner, where she hangs: the plant
+  for 39): the girl's face (540, 1150) k 149 (calc), futonLie "above", quilt pink to her chin. Eyes "shut" -> "open" at u 0.10, then expr
+  { state: "fear", up: 1, talk: x.talk("L16", t) } (eyes up, iris visible, mouth on the words). Still pose (k 149: no limb clip).
+ACTING: breath held after "Papa" (u 0.6-1.3), a swallow (nod 3 deg). CAMERA: push F x 1.00 -> 1.05 about her face. LIGHT: lamp low; her face
+  lit from the lamp side (bodyLight a .25); the thread catches the lamp.
+SOUND: L16. NOT: no blink while she looks up. CHECK: face outside y 200-640; mouth on words; facecheck 0.
+
+SHOT 28  64.10-66.10 s  [p2c]  (no line; TWANG 64.15 full + biwa sting)
+STORY: I10: straight up from her pillow: on the dark ceiling the woman's pale face upside down, smiling, black eyes, her hair hanging toward us,
+  and round her eight long banded legs spread across the whole ceiling.
+THREAT SIGN: the creature, whole.
+BEFORE NEXT BEAT: all 8 legs open (by u 0.55) and one leg re-plant, 0.4 s.
+WHERE: view H-UP (JH: boards 1, pendant 0.35). TARGET key-I10: ceiling planks fill the frame; abdomen top centre (~540, 205, ~360 wide);
+  the upside-down face ~(540, 575) (the creature's own numbers win); hair 8 locks toward the frame bottom to ~y 1080; legs reach both frame
+  edges; the bulb low centre (H2: y 1300-1450), its cord to the top edge >= 1.2 hh from her face on screen; the girl's face at the bottom edge.
+  The creature: `JL.joroCeiling(t, { x, y: JH.anchors("H-UP").ceilingFace px (body centre per the F2 header), k: ~130, open: 0 -> 1 on the
+  TWANG (twangAt: 64.15; pairs unfold 8 f, 2 f apart), cordX: the cord's screen x })`, face held + black (director: the black eyes plant the
+  reveal). The girl: drawStock(girl, pose { yaw 0, head.nod -18, expr { state: "fear", up: 1 } }) placed so her face centre lands at
+  (540, 1800) k 240 (eyes + fringe above the frame bottom), the pink quilt edge across the bottom 60 px.
+ORDER: S.back (ceiling boards) -> creature back -> body -> front -> face -> S.mid (lamp + cord) -> girl -> S.front -> light -> grade.
+CAMERA: hold + shake 5 px for 4 f at the TWANG. LIGHT: lamp low from below; the creature lit from below (lamp side); legs' edge line on the boards.
+SOUND: TWANG 64.15, biwa sting 64.15. NOT: the cord never over her face; no eye slant. CHECK: strip 64.1 / 64.2 / 64.3 / 64.45 / 64.7 / 65.5 /
+  66.0: legs unfold pair by pair; leg width >= 16 px with the edge line; face held (no blink).
+
+SHOT 29  66.10-66.75 s  [p2c]  (no line; lamp_out 66.20; scream 66.30; drag 66.40)
+STORY: the lamp goes out. Black; a scream; something dragged over the tatami.
+THREAT SIGN: the creature's two eye glints in the black until u 0.45.
+WHERE: H-UP continued (same rig as 28, its legs still): the lamp `pendant = 0.35 * KH.pendantFade(t, 66.10)` (out by 66.43); from u 0.33 the frame
+  is near black: KLK th 1, the whole frame under a #050409 rect at .94 except the two eye glints (#8fa6c8, r 0.012 hh each); glints gone at
+  u 0.45. The girl's face at the bottom: expr scream from u 0.20 (barely visible as the lamp dies).
+SOUND: lamp out 66.20, scream 66.30 (the girl), tatami drag from 66.40. NOT: no picture of the grab (it happens in the dark).
+CHECK: near black from 66.43 (mean luminance < 6 %) except the glints; no caption.
+```
