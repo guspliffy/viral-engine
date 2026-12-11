@@ -18,7 +18,8 @@
 // hammockSit(A, H, t, o) -> { pose, at, kind: "sit", clip } for drawStock(person, pose, at).  The pelvis is ON the curve at x = o.x (default seatX):
 //   hips 0.14 hh over the dent bottom (root y = seat); sideways (yaw 90 x dir, o.yaw for a 3/4 turn), thighs fall o.thigh deg toward the knees, shins hang.
 //   o = { yaw, x, dangle: true (feet off the floor: soleY 0.5 hh, the girl) | false (feet flat on the floor, foot lock: the adult at knee height),
-//         soleY: 0.5, legSwing: 4 (deg, the shins swing, period 60 f), lean: 3 (deg), expr: "calm", swingPhase: 0 (s) }.  Near hand on the rim 0.35 hh ahead of
+//         soleY: 0.5, footZ: 0.75 (hh ahead of the pelvis: the ball of the flat foot, so the pelvis stays over the feet), legSwing: 4 (deg, the shins swing,
+//         period 60 f), lean: 3 (deg), expr: "calm", swingPhase: 0 (s) }.  Near hand on the rim 0.35 hh ahead of
 //   the pelvis (mitten lies on the edge, fingers behind the rim), far hand in the lap.  pose.cloth.sit = 1 (skirt over the edge).
 // hammockLie(A, H, t, o) -> { pose, at, kind: "lie", cover }: head + shoulders + the near arm on the curve, the body a bump under `cover` (35 deg incline,
 //   o.incline).  o = { head: "right" | "left" (side of the head), x, incline: 35, expr, cover: "#7a3a62" (blanket), gold }.  Pelvis on the curve.
@@ -114,7 +115,7 @@ export function hammockSit(A, H, t, o = {}) {
       p.feet[S] = { ball: ballFor(an, 22, P), pitch: 22, planted: false, yaw: 0 };
     }
   } else {   // feet flat on the floor, ahead of the knees (the adult at knee height): the thigh is level, the shin plumb
-    for (const S of ["L", "R"]) { const sd = sdOf(S), kz = Math.sqrt(Math.max(0.2, (P.thigh * 0.995) ** 2 - (ry - P.knee) ** 2)); p.feet[S] = { ball: [sd * P.hw, 0, kz + 0.47 * P.foot - 0.1], pitch: 0, planted: true, yaw: 0 }; }
+    for (const S of ["L", "R"]) { p.feet[S] = { ball: [sdOf(S) * P.hw, 0, o.footZ ?? 0.75], pitch: 0, planted: true, yaw: 0 }; }
   }
   p.cloth = { run: 0, kneel: 0, sit: dangle ? 1 : 0 }; p.sway = 0;
   // arms: the near hand lies on the rim 0.35 hh ahead of the pelvis (wrist 0.06 over it), the far hand in the lap

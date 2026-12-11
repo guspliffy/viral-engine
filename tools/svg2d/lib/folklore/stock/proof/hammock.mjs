@@ -21,16 +21,17 @@ const gA = actor(girl, { dir: 1 }), nA = actor(gran, { dir: -1 });
 const label = (t, x, y) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="${GREY}">${t}</text>`;
 const post = (x, y, fl) => `<rect x="${x - 14}" y="${y - 10}" width="28" height="${fl - y + 10}" fill="#4a3a3a" stroke="#1a1020" stroke-width="3"/>`;
 // a panel: a wall, a floor line, two posts, the label; `inner` is drawn in panel coordinates with the floor at FL
-const panel = (y0, name, A, B, inner, fl = FL) => `<svg x="0" y="${y0}" width="${W}" height="${PH}" viewBox="0 0 ${W} ${PH}" overflow="hidden"><rect width="${W}" height="${PH}" fill="${WALL}"/><rect y="${fl}" width="${W}" height="${PH - fl}" fill="${FLOORC}"/>${post(A[0], A[1], fl)}${post(B[0], B[1], fl)}${inner}${label(name, 540, 60)}</svg>`;
+// (coordinates inside a panel are absolute: the checks compare every figure of a frame in one plane, so the two panels must not share coordinates)
+const panel = (y0, name, A, B, inner) => `<svg x="0" y="${y0}" width="${W}" height="${PH}" viewBox="0 ${y0} ${W} ${PH}" overflow="hidden"><rect y="${y0}" width="${W}" height="${PH}" fill="${WALL}"/><rect y="${FL + y0}" width="${W}" height="${PH - FL}" fill="${FLOORC}"/>${post(A[0], A[1], FL + y0)}${post(B[0], B[1], FL + y0)}${inner}${label(name, 540, y0 + 60)}</svg>`;
 
 const SHOTS = [];
 const shot = (id, dur, f) => SHOTS.push({ id, dur, f });
 
 // ---- sit: one hammock, one sitter, steady swing
 const sitPanel = (name, p, A, k, seat, colour, o, y0, dangle) => {
-  const a = [30, FL - seat * k - 130], b = [1050, FL - seat * k - 150];
+  const a = [30, y0 + FL - seat * k - 130], b = [1050, y0 + FL - seat * k - 150];
   return (u) => {
-    const sw = hammockSwing(u, { amp: 3 }), h = hammock(a, b, 1, { k, floor: FL, seat, seatX: 540, sway: sw, colour, legs: dangle ? (o.yaw ?? 90 * A.dir) >= 0 ? 1 : -1 : 0 });
+    const sw = hammockSwing(u, { amp: 3 }), h = hammock(a, b, 1, { k, floor: y0 + FL, seat, seatX: 540, sway: sw, colour, legs: dangle ? (o.yaw ?? 90 * A.dir) >= 0 ? 1 : -1 : 0 });
     const s = hammockSit(A, h, u, { ...o, dangle, swingPhase: 0 });
     return panel(y0, name, a, b, drawHammock(p, h, s));
   };
@@ -45,9 +46,9 @@ const sitPanel = (name, p, A, k, seat, colour, o, y0, dangle) => {
 // ---- lie: head right / head left, 35 deg
 {
   const k = 64, mk = (head, flip) => {
-    const a = flip ? [1050, FL - 110] : [30, FL - 110], b = flip ? [30, FL - 470] : [1050, FL - 470];
     return (u, y0, name) => {
-      const sw = hammockSwing(u, { amp: 2 }), h = hammock(a, b, 1, { k, floor: FL, seat: 2.4, seatX: 540, sway: sw, colour: HAMGRAN });
+      const a = flip ? [1050, y0 + FL - 110] : [30, y0 + FL - 110], b = flip ? [30, y0 + FL - 470] : [1050, y0 + FL - 470];
+      const sw = hammockSwing(u, { amp: 2 }), h = hammock(a, b, 1, { k, floor: y0 + FL, seat: 2.4, seatX: 540, sway: sw, colour: HAMGRAN });
       return panel(y0, name, a, b, drawHammock(gran, h, hammockLie(nA, h, u, { head, x: undefined })));
     };
   };
@@ -60,31 +61,31 @@ const sitPanel = (name, p, A, k, seat, colour, o, y0, dangle) => {
 {
   const TL = 1.2, UP = 0.8, T0 = TL + 0.3;   // the pelvis is off the cloth from T0
   const off = (name, p, A, k, seat, colour, o, y0, dangle) => {
-    const a = [30, FL - seat * k - 130], b = [1050, FL - seat * k - 150];
+    const a = [30, y0 + FL - seat * k - 130], b = [1050, y0 + FL - seat * k - 150];
     return (u) => {
       const load = u < T0 ? 1 : 1 - ease((u - T0) / (8 / 30));
       const amp = u < T0 ? 3 : 3 + 3 * ease((u - T0) / 0.25), die = u < T0 ? 1 : 1 - ease((u - T0 - 0.25) / 1.5);
       const sw = amp * die * Math.sin(Math.PI * u);
-      const h = hammock(a, b, load, { k, floor: FL, seat, seatX: 540, sway: sw, colour, legs: dangle ? (A.dir > 0 ? 1 : -1) : 0 });
-      const hs = hammock(a, b, 1, { k, floor: FL, seat, seatX: 540, sway: 0, colour, legs: dangle ? (A.dir > 0 ? 1 : -1) : 0 });
+      const h = hammock(a, b, load, { k, floor: y0 + FL, seat, seatX: 540, sway: sw, colour, legs: dangle ? (A.dir > 0 ? 1 : -1) : 0 });
+      const hs = hammock(a, b, 1, { k, floor: y0 + FL, seat, seatX: 540, sway: 0, colour, legs: dangle ? (A.dir > 0 ? 1 : -1) : 0 });
       const s = hammockSit(A, hs, Math.min(u, TL), { ...o, dangle });
       if (u < TL) return panel(y0, name, a, b, drawHammock(p, h, { ...s, at: { ...s.at, x: s.at.x + h.sh(540, h.S(540)) - hs.sh(540, hs.S(540)) } }));
-      const st = bridge(s.state, { ...A.rest(0), x: 0 }, ease((u - TL) / UP)), at = { x: s.at.x + st.x * k, y: FL, k, yaw: st.Y, on: "floor" };
+      const st = bridge(s.state, { ...A.rest(0), x: 0 }, ease((u - TL) / UP)), at = { x: s.at.x + st.x * k, y: y0 + FL, k, yaw: st.Y, on: y0 ? "floor2" : "floor" };
       const standing = (u - TL) / UP > 0.5, fig = drawStock(p, st.pose, at);
       return panel(y0, name, a, b, standing ? h.back + h.front + fig : drawHammock(p, h, { ...s, pose: st.pose, at: { ...at, on: undefined } }));
     };
   };
   const g1 = off("girl gets off", girl, gA, 88, 1.9, HAMGIRL, {}, 0, true), g2 = off("grandmother gets off", gran, nA, 86, 1.5, HAMGRAN, { yaw: -90 }, PH, false);
-  shot("getoff", 4.5, (u) => { resetIds(); logSurface({ id: "floor", a: [0, FL], b: [W, FL] }); logSurface({ id: "floor2", a: [0, FL + PH], b: [W, FL + PH] }); return g1(u) + g2(u); });
+  shot("getoff", 4.5, (u) => { resetIds(); return g1(u) + g2(u); });
 }
 
-// ---- earCup: child (top), elder (bottom); front / 3/4 / profile, hold ~2 s
+// ---- earCup: child (top), elder (bottom); front / 3/4 / profile, hold ~2 s (the clip is 4.5 s with the step into the front / profile view)
 {
   const dur = 3.6, lanes = [[180, 0, "front"], [540, 35, "3/4"], [900, 90, "profile"]];
-  const mk = (p, A, k, y0) => lanes.map(([x, yaw], i) => { const c = A.earCup(dur, { yaw: yaw === 35 ? undefined : yaw }); return (u) => { const s = play(u, c); return drawStock(p, s.pose, { x, y: FL, k, yaw: s.yaw, on: "floor" }); }; });
-  const ca = mk(girl, actor(girl, { dir: 1 }), 100, 0), ea = mk(gran, actor(gran, { dir: 1 }), 100, PH);
-  const lab = (nm) => lanes.map(([x, , t]) => label(t, x, FL + 60)).join("");
-  shot("earCup", dur + 0.3, (u) => { resetIds(); return panel(0, "girl earCup", [-100, 0], [-100, 0], ca.map((f) => f(u)).join("") + lab()) + panel(PH, "grandmother earCup", [-100, 0], [-100, 0], ea.map((f) => f(u)).join("") + lab()); });
+  const mk = (p, A, k, y0) => lanes.map(([x, yaw], i) => { const c = A.earCup(dur, { yaw: yaw === 35 ? undefined : yaw }); return (u) => { const s = play(u, c); return drawStock(p, s.pose, { x, y: y0 + FL, k, yaw: s.yaw, on: y0 ? "floor2" : "floor" }); }; });
+  const ca = mk(girl, actor(girl, { dir: 1 }), 88, 0), ea = mk(gran, actor(gran, { dir: 1 }), 95, PH);
+  const lab = (y0) => lanes.map(([x, , t]) => label(t, x, y0 + FL + 60)).join("");
+  shot("earCup", dur + 0.9 + 0.3, (u) => { resetIds(); return panel(0, "girl earCup", [-100, 0], [-100, 0], ca.map((f) => f(u)).join("") + lab(0)) + panel(PH, "grandmother earCup", [-100, 0], [-100, 0], ea.map((f) => f(u)).join("") + lab(PH)); });
 }
 
 export const TIMELINE = []; let t0 = 0;
@@ -92,7 +93,7 @@ for (const s of SHOTS) { TIMELINE.push({ id: s.id, at: +t0.toFixed(3), end: +(t0
 export const DUR = +t0.toFixed(3);
 export function draw(t) {
   const sh = SHOTS.find((s) => t < s.at + s.dur) ?? SHOTS.at(-1);
-  logSurface({ id: "floor", a: [0, FL], b: [W, FL] });
+  logSurface({ id: "floor", a: [0, FL], b: [W, FL] }); logSurface({ id: "floor2", a: [0, FL + PH], b: [W, FL + PH] });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${sh.f(Math.min(t - sh.at, sh.dur))}</svg>`;
 }
 

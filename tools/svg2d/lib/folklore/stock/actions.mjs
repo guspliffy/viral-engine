@@ -8,7 +8,7 @@
 // Feet: every change of stance between two moves is a STEP (bridge below): a foot whose world spot changes lifts, travels and lands
 // one at a time; a foot that keeps its spot stays planted in world space, so nothing slides. Walk strides come from the leg (P.hip).
 import { stand, walk, turn, reach, kneel, sitToStand, crawl as kitCrawl, layer } from "../../kit/moves.mjs";
-import { Ry, mv, torso, solve, add, sub, mul, unit, len, lerp, clamp, smooth, D2R } from "../../kit/skeleton.mjs";
+import { Ry, mv, torso, solve, footFrame, add, sub, mul, unit, len, lerp, clamp, smooth, D2R } from "../../kit/skeleton.mjs";
 
 const ease = smooth, wrapY = (y) => ((((y % 360) + 540) % 360) - 180);
 const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
@@ -344,19 +344,19 @@ export function actor(person, o = {}) {
   } }]);
 
   // earCup (K3, 11 Dec 2026, El Silbon): one hand cupped behind the ear, palm forward, fingers up. Same path as hideFace (hand to the chest, then the
-  // fold layout rises) but the wrist goes to the jaw corner BEHIND the ear (head-local: 0.2 behind the ear, o.wristY below the head centre) instead of
-  // over the eyes. Head rolls 8 deg toward the hand, torso leans 4 deg forward, expr calm; in 0.9 s, hold, out 0.9 s. o.side "near" (the ear we
-  // see, default) | "far"; o.yaw (deg, default the rest yaw): front / 3/4 / profile (a step bridges there); o.roll 1 (head roll weight).
+  // fold layout rises, timings the same: in 1.2 s, hold, out 1.2 s) but the wrist goes to the jaw corner BEHIND the ear (head-local: 0.35 behind the ear, o.wristY below the head centre) instead of
+  // over the eyes. Head rolls 8 deg toward the hand, torso leans 4 deg forward, expr calm. o.side "near" (the ear we
+  // see, default) | "far"; o.yaw (deg, default the rest yaw; capped at +-82: the fold layout picks its side from the shoulder vs the neck on screen, which flips at exactly 90): front / 3/4 / profile (a step bridges there); o.roll 1 (head roll weight).
   A.earCup = (dur = 3.6, o = {}) => {
-    const Yt = o.yaw ?? Yr, hd0 = person.def.heads?.[person.id.head] ?? { w: 0.9, chin: 0.8 }, hs = hd0.w, chinY = hd0.chin / (1.05 + hd0.chin), sY = Math.sin(Yt * D2R), asY = Math.abs(sY), fF = asY < 0.02 ? 1 : Math.sign(sY);
-    const S = (o.side ?? "near") === "far" ? far : near, side = sdOf(S) * (Math.cos(Yt * D2R) >= 0 ? 1 : -1);
+    const Yt = o.yaw === undefined ? Yr : Math.sign(o.yaw || 1) * Math.min(82, Math.abs(o.yaw)), hd0 = person.def.heads?.[person.id.head] ?? { w: 0.9, chin: 0.8 }, hs = hd0.w, chinY = hd0.chin / (1.05 + hd0.chin), sY = Math.sin(Yt * D2R), asY = Math.abs(sY), fF = asY < 0.02 ? 1 : Math.sign(sY);
+    const nearS = Math.sin(Yt * D2R) >= 0 ? "R" : "L", farS = nearS === "R" ? "L" : "R", S = (o.side ?? "near") === "far" ? farS : nearS, side = sdOf(S) * (Math.cos(Yt * D2R) >= 0 ? 1 : -1);
     const earSide = (o.side ?? "near") === "far" ? fF : -fF, earX = earSide * (hs / 2) * (asY >= 0.85 ? 1 - 0.72 * asY : 1), tx = earX + earSide * (o.behind ?? 0.35);
     const dx = (tx - 0.3 * sY * hs - side * 0.2 * (1 - 0.55 * asY)) * side, IN = 0.9;
-    const E = (t) => {
-      const p = restPose(t), up = ramp(t, 0.05, dur - 0.05, IN * 0.45), T = torso(p, P), sh = S === "L" ? T.sL : T.sR;
-      const mixW = ease((t - 0.2) / 0.3) * (1 - ease((t - (dur - 0.5)) / 0.3)), fold = ease((t - 0.35) / 0.55) * (1 - ease((t - (dur - 0.9)) / 0.55));
-      const at = add(sh, [-side * 0.25, -0.75, 0.45]);
-      p.hands[S] = layer(p.hands[S], { at, elbow: flatPole(sh, at, side) }, up);
+    const sd0 = sdOf(S), E = (t) => {
+      const p = restPose(t), up = ramp(t, 0.05, dur - 0.05, 0.4), T = torso(p, P), sh = S === "L" ? T.sL : T.sR;   // hideFace's own timing (in 1.2 s)
+      const mixW = ease((t - 0.3) / 0.35) * (1 - ease((t - (dur - 0.7)) / 0.35)), fold = ease((t - 0.6) / 0.6) * (1 - ease((t - (dur - 1.3)) / 0.6));
+      const at = add(sh, [-sd0 * (o.cx ?? 0.25), -(o.cy ?? 0.75), o.cz ?? 0.45]);
+      p.hands[S] = layer(p.hands[S], { at, elbow: flatPole(sh, at, S === farS ? sdOf(S) : -sdOf(S)) }, up);   // the chest hand folds its elbow outward, as hideFace does
       if (mixW > 0) p.fold = { [S]: { dx: o.dx ?? dx, dy: 0.75 * (1 - fold) + (o.wristY ?? 0.3) - chinY, w: mixW } };
       p.head = { ...p.head, tilt: (p.head.tilt ?? 0) + 8 * side * fold * (o.roll ?? 1) };
       p.pitch = (p.pitch ?? 0) + 4 * fold; p.expr = "calm";
@@ -366,16 +366,25 @@ export function actor(person, o = {}) {
     return seq("earCup", [brSeg(0.45, (t) => rest(t), E(0)), { dur, f: E }, brSeg(0.45, E(dur), (t) => rest(t + 2))]);
   };
 
-  // crawl (K3, 11 Dec 2026, El Silbon): child, PROFILE ONLY (yaw 90 x dir, travels the way she faces). Down to hands and knees (1.0 s, a bridge from the rest
-  // stand), o.cycles (2) cycles of the kit crawl (diagonal gait, 20 f a cycle, 0.5 hh a cycle, planted hands and knees never slide), up again (1.0 s) in the
+  // crawl (K3, 11 Dec 2026, El Silbon): child, PROFILE ONLY (yaw 90 x dir, travels the way she faces). Down to hands and knees (1.7 s, a bridge from the rest
+  // stand), o.cycles (2) cycles of the kit crawl (diagonal gait, 20 f a cycle, 0.5 hh a cycle, planted hands and knees never slide), up again (2.0 s) in the
   // rest stand D = cycles x 0.5 hh further on: the clip ends at state x = o.from + D (give the next clip { ...A.rest(0), x }, as walkTo does).
   // The skirt pools over the hips and knees (pose.cloth.kneel 1). The NEAR hand, if o.rim is given, stays on a point instead of crawling: o.rim(t, c) ->
   // [x, y] (lane hh, x as state.x, y above the floor); with o.rim === true the clip makes its own rim point (a straight arm ahead of the near shoulder,
   // 0.12 hh above the floor) and returns it from clip.rim(t) so the caller draws the plate from the same number. The arm is straight (0.97), never past.
   A.crawl = (o = {}) => {
-    const N = o.cycles ?? 2, stride = 0.5, Tc = 20 / 30, speed = stride / Tc, Yc = 90 * d, x0 = o.from ?? 0, DOWN = o.down ?? 1.0, UP = o.up ?? 1.0, hS = near, rimOn = !!o.rim;
+    const N = o.cycles ?? 2, stride = 0.5, Tc = 20 / 30, speed = stride / Tc, Yc = 90 * d, x0 = o.from ?? 0, DOWN = o.down ?? 1.7, UP = o.up ?? 2.0, hS = near, rimOn = !!o.rim;
     const base = (t) => kitCrawl(t, { speed, stride, steps: N, ramp: 0.5 }, P), dEnd = N * stride, tEnd = dEnd / speed + 0.5;
-    const finish = (p, t) => { const q = clone(p); q.expr = "calm"; q.cloth = { run: 0, kneel: 1, sit: 0 }; q.sway = 0; q.blink = rest(t).pose.blink; return q; };
+    // the kit's toe-trail points the foot forward with the heel up 70 deg (toes folded up the shin: legcheck FOOT_UP 25 deg): here each foot is turned to
+    // point BACK (yaw 180, pitch 20, toes trailing on the floor) with the SAME ankle, so the shin and the knee do not move
+    const trail = (q) => {
+      for (const S of ["L", "R"]) {
+        const f = q.feet[S], an = footFrame(f, P).ankle, pt = 20 * D2R, F = P.foot, fwd = -0.47 * F * Math.cos(pt) + P.ankle * Math.sin(pt), up = 0.47 * F * Math.sin(pt) + P.ankle * Math.cos(pt);
+        q.feet[S] = { ...f, ball: [an[0], Math.max(0, an[1] - up), an[2] + fwd], pitch: 20, yaw: 180, flat: true };
+      }
+      return q;
+    };
+    const finish = (p, t) => { const q = trail(clone(p)); q.expr = "calm"; q.cloth = { run: 0, kneel: 1, sit: 0 }; q.sway = 0; q.blink = rest(t).pose.blink; return q; };
     const rimOf = (st) => {   // the straight-arm point ahead of the near shoulder (world lane hh)
       const T0 = torso(st.pose, P), sh = hS === "L" ? T0.sL : T0.sR, La = 0.97 * (P.ua + P.fa), y = 0.12, dy = sh[1] - y, fw = Math.sqrt(Math.max(0, La * La - dy * dy));
       return [st.x + (Yc >= 0 ? 1 : -1) * (sh[2] * 1 + fw) + 0, y];
