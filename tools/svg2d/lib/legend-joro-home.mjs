@@ -13,15 +13,22 @@
 //     quilts  { F: "on", K: "on", G: "on" } (default all "on"), per futon: "on" = mattress + pillow only (the quilt and the person come from the stock move futonLie);
 //             "empty" = + a folded quilt at the foot end (F faded indigo, G rust, K pale pink; 100 x 56 x 16 cm, y 4705..4761); "none" = that futon is not drawn at all.
 //     table   0 | 1 (default 0)   the low dinner table 90 x 60 x 33 cm centre (7600, 4760) on the tatami (top h 68), 3 rice bowls, 3 cups, a teapot, 3 pairs of chopsticks (no writing).
-//     boards  0 | 1 (default 0)   ceiling planks (18 planks 27.8 cm wide along y, seams, grain, knots) + 4 rafters (y 4500 4720 4940 5160, 10 x 7 cm) drawn over KH's plain ceiling. Default off: the old views are unchanged.
+//     boards  0 | 1 (default 0)   the ceiling (H2-1 fix, 11 Dec 2026): 16 dark warm planks #5a3a24 (31.25 cm along x = 120 px at the lamp in H-UP; seams along y 2 px darker + a light edge; grain, knots) + 2 cross beams (y 4560 4790, 10 x 10 cm = 40 px in H-UP)
+//             drawn over KH's plain ceiling; a floor light level (0.42) keeps planks and seams readable in the blue and out states. Default off: the old views are unchanged.
+//     lamp    0 | 1 (default 1 when boards / swing / lamp is set; 0 = KH's own drum pendant)   the lit paper shade, drawn over the boards: shade 55.6 x 27.8 cm (220 x 110 px in H-UP) #e0a030 with seigaiha arcs and a band #b3262e, bulb glow 17.7 cm (70 px),
+//             cord 1.5 cm (6 px), the pull cord as KH (o.cord / o.cordLen); level = the lamp state (pendant 0..1: unlit = dull amber, no glow). Same anchors as before (bulb [7600 4650 213]). Pass lamp 1 in every view of the room so the lamp matches.
+//     lived   0 | 1 (default 0)   the lived-in set, depth-sorted with the other items, all shapes stay readable (floor light level 0.4) in blue and out: a 3-drawer chest #6b3a2a with dark pulls on the genkan E wall (x 7755-7800, y 4470-4560, h 0-78) + a porcelain vase with red berries on it,
+//             a second berry vase on the tansu top (7322 4730 145), a stack of 3 folded quilts SE (x 7680-7780, y 5090-5146, h 35-83), three wave cloths #2a3350 with arcs #6f86a8: N wall x 7350-7420 h 112-202, E wall y 4775-4850 h 112-202, W wall y 4746-4766 h 108-190 (a tenugui).
+//             Plan numbers in LIVED; livedAt(view) lists which items a view shows (screen centre + the distance in px to the nearest person spot next to its hh). Seen: H-TABLE chest + vase + clothN | H-CORNER chest + vase + clothE | H-FATHER clothW + tansu vase (partly) | H-HIGH quilts + clothE | H-FUTONS chest + vase + tansu vase + clothN + clothE | H-GENKAN clothN.
+//     dress   0 | 1 (default 1; only H-UP with boards)   H-UP as key-I10, painted in screen px beside the ceiling: wall wedges, the blue shoji strip with the moon (x 0-240, y 900-1500, its own blues), the 3-drawer chest + berry vase (x 800-1080, y 1250-1650+). The real side walls are out of this camera, so this is a backdrop.
 //     corner  0..1 (default 0)    the dark corner NE (7800, 4600): a near-black wedge on the tatami (quarter ellipse, reach 28 + 150 cm x corner along x, 1.2 x that along y) + up the E wall; drawn into S.mid, so it
 //             swallows what is in it (people go between back and mid). The wedge edge is exported as S.corner = { floor: [[x, y] px ...], wall: [[x, y] px ...] } for a board that wants to clip a body itself.
 //     cornerLayer "mid" (default) | "back"   where the wedge is drawn.
 //     pendant 0..1 / pull   as KH (the lamp level).     swing  cm (default 0): the pendant swings about its fixing, amplitude in cm at the shade (sway deg = atan(cm / 49)); the angle is amp * sin(2.2 t).
 //             The floor pool (S.light) does NOT follow: use S.at.swingBulb (screen px of the swung bulb) for a floorPool of your own.
 //   Returns { back, mid, front, paper, light, at, cam, k, view, name, PL, GL, corner, ceilingFace, ceilingCorner }:  same contract as KH.home; at.<name> = { x, y, kcm, khh, k } (screen px; k = 25.5 x px per cm at the plan point).
-//     When boards or swing is on, KH's own pendant sprite is cut out of the layers (matched by its drawing, ids ignored) and drawn again after the boards, so the lamp stays in front of the ceiling.
-// EXPORTS  joroHome(view, t, o), anchors(view, o), peopleAt(view), VIEWS, PEOPLE, PLAN (my plan numbers), ceilingFace, ceilingCorner, viewOf(name).
+//     When boards, swing or lamp is on, KH's own pendant sprite is cut out of the layers (matched by its drawing, ids ignored) and drawn again after the boards, so the lamp stays in front of the ceiling.
+// EXPORTS  joroHome(view, t, o), anchors(view, o), peopleAt(view), VIEWS, PEOPLE, PLAN (my plan numbers), LIVED, livedAt(view), ceilingFace, ceilingCorner, viewOf(name).
 // PLAN ANCHORS (plan cm [x, y, h]; every one is in anchors(view) as at.<name> when it is in front of the camera; H-UP adds the fixed screen anchor girlUp):
 //   ceilingFace [7600 4860 262] above the girl's pillow (where F2 draws the lady's face)      ceilingCorner [7330 4420 255]      pendant [7600 4650 262]  bulb [7600 4650 213]
 //   pillowF / pillowK / pillowG [x 4880 50] (x 7470 / 7600 / 7730)   footF / footK / footG [x 4700 43]   futonF / futonK / futonG [x 4800 43] (centres)
@@ -42,7 +49,7 @@ export const PLAN = {
   TABLE: { c: [7600, 4760], size: [90, 60, 33], top: 5 },
   KNEEL: { father: [7515, 4760, 35], grandma: [7685, 4760, 35], girl: [7600, 4840, 35] },
   SANDAL: [7520, 4585, 35], CORNER: [7770, 4610, 35], CORNER_APEX: [7800, 4600], WALLSIT: [7330, 4790, 35],
-  CEIL_FACE: [7600, 4860, 262], CEIL_CORNER: [7330, 4420, 255], RAFTERS: [4500, 4720, 4940, 5160],
+  CEIL_FACE: [7600, 4860, 262], CEIL_CORNER: [7330, 4420, 255], RAFTERS: [4500, 4720, 4940, 5160], PLANKS: 16, BEAMS: [4560, 4790],
 };
 export const ceilingFace = PLAN.CEIL_FACE, ceilingCorner = PLAN.CEIL_CORNER;
 const FT = PLAN.FUTON, TB = PLAN.TABLE, TAT = PLAN.TAT;
@@ -119,9 +126,9 @@ function light3(c, nr) {
   if (GL > 0) { const d = sub([7600, 4412, 100], c), L = Math.hypot(d[0], d[1], d[2]) + 1e-6, nd = nr ? Math.max(0, dot(nr, d) / L) : 0.5; g = GL * clamp((0.3 + 0.7 * nd) * (1 - L / 460), 0, 1); }
   return { p, g };
 }
-function shade(base, c, nr) {   // KH.shade, verbatim
+function shade(base, c, nr, minLv = 0) {   // KH.shade, verbatim + an optional floor level (minLv, default 0 = unchanged): dark states keep boards / cloth readable
   const { p, g } = light3(c, nr);
-  const b0 = AMB + 0.6 * PL, lv = Math.round(clamp(b0 + (1 - b0) * clamp(p / 0.4) + g * 1.0, 0, 1) * 30) / 30;
+  const b0 = AMB + 0.6 * PL, lv = Math.round(Math.max(minLv, clamp(b0 + (1 - b0) * clamp(p / 0.4) + g * 1.0, 0, 1)) * 30) / 30;
   let col = mix(mix(mix(base, M.tree, 0.9), INK, 0.35), base, lv);
   if (p > 0) col = mix(col, E.pool, p * 0.2);
   if (g > 0) col = mix(col, E.doorGlow, g * 0.22);
@@ -139,7 +146,7 @@ function box(x0, x1, y0, y1, h0, h1, base, o = {}) {
     [[x0, y0, h1], [x1, y0, h1], [x1, y1, h1], [x0, y1, h1], [0, 0, 1]], [[x0, y0, h0], [x1, y0, h0], [x1, y1, h0], [x0, y1, h0], [0, 0, -1]],
   ];
   let s = "";
-  for (const f of Fc) { const P = f.slice(0, 4), c = mid3(P); if (!vis(c, f[4])) continue; const q = pts2(P); if (q.length < 3) continue; s += path(q, shade(base, c, f[4]), INK, lnw(pr(c).s)); }
+  for (const f of Fc) { const P = f.slice(0, 4), c = mid3(P); if (!vis(c, f[4])) continue; const q = pts2(P); if (q.length < 3) continue; s += path(q, shade(base, c, f[4], o.min ?? 0), INK, lnw(pr(c).s)); }
   return s;
 }
 // a rounded-rectangle outline in the plan (ccw), cx cy centre, w along x, d along y, r corner radius
@@ -199,29 +206,178 @@ const stroke2 = (a, b, w, col, ink) => {   // a thin round rod between two plan 
   return `<path d="M${n(p.x)},${n(p.y)}L${n(q.x)},${n(q.y)}" stroke="${INK}" stroke-opacity=".8" stroke-width="${n(wk + 1.4)}" stroke-linecap="round" fill="none"/><path d="M${n(p.x)},${n(p.y)}L${n(q.x)},${n(q.y)}" stroke="${col}" stroke-width="${n(wk)}" stroke-linecap="round" fill="none"/>`;
 };
 
-// ---------------------------------------------------------------- the ceiling boards
+// ---------------------------------------------------------------- the ceiling boards (H2-1 fix, 11 Dec 2026)
+// dark warm planks #5a3a24 (16 planks = 31.25 cm = 120 px at the lamp in H-UP), seams 2 px darker + a light edge, 2 cross beams 10 cm = 40 px; a floor light level keeps the seams in the blue and out states.
+const C = { board: "#5a3a24", chest: "#6b3a2a", cloth: "#2a3350", wave: "#6f86a8", lamp: "#e0a030", band: "#b3262e", night: "#141a30" };
+const BOARD_MIN = 0.42;
 function boards(seed) {
-  const { X0, X1, YF, YS, CEIL } = P0, NP = 18, W = X1 - X0, pw = W / NP, SEGS = 10, base = mix(M.wood, M.beam, 0.5);   // darker than KH's plain ceiling: aged planks
+  const { X0, X1, YF, YS, CEIL } = P0, NP = PLAN.PLANKS, W = X1 - X0, pw = W / NP, SEGS = 10, base = C.board;
   let s = "";
   for (let i = 0; i < NP; i++) {
-    const x0 = X0 + i * pw, x1 = x0 + pw, tone = (hash(seed + i * 7) - 0.5) * 0.22, pb = mix(base, tone > 0 ? M.paper : M.tree, Math.abs(tone));
+    const x0 = X0 + i * pw, x1 = x0 + pw, tone = (hash(seed + i * 7) - 0.5) * 0.16, pb = mix(base, tone > 0 ? M.paper : M.tree, Math.abs(tone));
     for (let j = 0; j < SEGS; j++) {
       const y0 = YF + (YS - YF) * j / SEGS, y1 = YF + (YS - YF) * (j + 1) / SEGS, Pq = [[x0, y0, CEIL], [x1, y0, CEIL], [x1, y1, CEIL], [x0, y1, CEIL]], q = pts2(Pq);
-      if (q.length < 3) continue; const col = shade(pb, mid3(Pq), [0, 0, -1]); s += `<path d="${D(q)}" fill="${col}" stroke="${col}" stroke-width=".8" stroke-linejoin="round"/>`;
+      if (q.length < 3) continue; const col = shade(pb, mid3(Pq), [0, 0, -1], BOARD_MIN); s += `<path d="${D(q)}" fill="${col}" stroke="${col}" stroke-width=".8" stroke-linejoin="round"/>`;
     }
-    const col0 = shade(pb, [(x0 + x1) / 2, (YF + YS) / 2, CEIL], [0, 0, -1]);
+    const col0 = shade(pb, [(x0 + x1) / 2, (YF + YS) / 2, CEIL], [0, 0, -1], BOARD_MIN);
     for (let g = 0; g < 3; g++) {   // grain: wobbly lines along the plank
       const gx = x0 + pw * (0.2 + 0.3 * g + 0.1 * hash(seed + i * 11 + g)), pts = []; for (let j = 0; j <= 18; j++) { const y = YF + (YS - YF) * j / 18; pts.push([gx + (hash(seed + i * 31 + g * 5 + j) - 0.5) * 1.4, y, CEIL]); }
       for (let j = 0; j < pts.length - 1; j++) s += line(pts[j], pts[j + 1], mix(col0, INK, 0.3), Math.max(0.6, pr(pts[j]).s * 0.22), 0.4);
     }
     if (hash(seed + i * 13) > 0.55) { const ky = YF + (YS - YF) * (0.1 + 0.8 * hash(seed + i * 17)), kx = x0 + pw * (0.3 + 0.4 * hash(seed + i * 19)), kc = pr([kx, ky, CEIL]); if (CAM.depth([kx, ky, CEIL]) > 20) s += `<ellipse cx="${n(kc.x)}" cy="${n(kc.y)}" rx="${n(2.6 * kc.s)}" ry="${n(1.4 * kc.s * 1.6)}" fill="${mix(col0, INK, 0.4)}" stroke="${mix(col0, INK, 0.65)}" stroke-width="${n(Math.max(0.8, kc.s * 0.3))}"/>`; }
-    const sm = [[x0, YF, CEIL], [x0, YS, CEIL]];   // the seam (ink) between planks
-    for (let j = 0; j < 12; j++) s += line([x0, YF + (YS - YF) * j / 12, CEIL], [x0, YF + (YS - YF) * (j + 1) / 12, CEIL], INK, Math.max(1, pr([x0, YF + (YS - YF) * (j + 0.5) / 12, CEIL]).s * 0.45), 0.7);
+    for (let j = 0; j < 12; j++) {   // the seam between planks: 2 px darker than the plank + a light edge on the plank beside it
+      const ya = YF + (YS - YF) * j / 12, yb = YF + (YS - YF) * (j + 1) / 12, cs = shade(pb, [x0, (ya + yb) / 2, CEIL], [0, 0, -1], BOARD_MIN);
+      s += line([x0, ya, CEIL], [x0, yb, CEIL], mix(cs, INK, 0.7), 2, 1) + line([x0 + 1.7, ya, CEIL], [x0 + 1.7, yb, CEIL], mix(cs, M.paper, 0.34), 1.6, 0.8);
+    }
   }
-  for (const ry of PLAN.RAFTERS) {   // the rafters across, 10 cm wide, 7 cm deep, hung under the planks, with 2 nails per plank
-    s += box(X0, X1, ry - 5, ry + 5, CEIL - 7, CEIL, mix(M.wood, M.tree, 0.45));
-    for (let i = 0; i < NP; i++) for (const dy of [-2.2, 2.2]) { const p = [X0 + (i + 0.5) * pw, ry + dy, CEIL - 7]; if (CC[2] < p[2] && CAM.depth(p) > 20) { const c = pr(p); s += `<circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(Math.max(0.9, c.s * 0.5))}" fill="${mix(M.tree, INK, 0.5)}"/>`; } }
+  for (const ry of PLAN.BEAMS) {   // the cross beams, 10 cm wide (40 px in H-UP), 10 deep, hung under the planks, 2 nails per plank
+    const bc = mix(C.board, INK, 0.3);
+    s += box(X0, X1, ry - 5, ry + 5, CEIL - 10, CEIL, bc, { min: BOARD_MIN });
+    for (const dy of [-5, 5]) { const cs = shade(bc, [(X0 + X1) / 2, ry + dy, CEIL - 10], [0, 0, -1], BOARD_MIN); s += line([X0, ry + dy, CEIL - 10], [X1, ry + dy, CEIL - 10], mix(cs, M.paper, dy < 0 ? 0.2 : 0.05), 1.5, 0.7); }
+    for (let i = 0; i < NP; i++) for (const dy of [-2.2, 2.2]) { const p = [X0 + (i + 0.5) * pw, ry + dy, CEIL - 10]; if (CC[2] < p[2] && CAM.depth(p) > 20) { const c = pr(p); s += `<circle cx="${n(c.x)}" cy="${n(c.y)}" r="${n(Math.max(0.9, c.s * 0.5))}" fill="${mix(M.tree, INK, 0.5)}"/>`; } }
   }
+  return s;
+}
+
+// ---------------------------------------------------------------- the lamp: a lit paper shade 55.6 x 27.8 cm (220 x 110 px in H-UP), band, bulb glow 17.7 cm (70 px), cord 1.5 cm (6 px)
+function lamp(pq, o, t) {
+  const k = pq.s, lv = clamp(PL, 0, 1), sw = (o.swing ? Math.atan(o.swing / 49) : 0) * Math.sin(2.2 * (t || 0)) * 180 / Math.PI, pull = clamp(o.cord || 0, 0, 1);
+  const P = (a, b) => [pq.x + a * k, pq.y + b * k], pp = (a, b) => `${n(P(a, b)[0])},${n(P(a, b)[1])}`;
+  const dull = mix(C.lamp, C.night, 0.66), shadeC = mix(dull, C.lamp, lv), bandC = mix(mix(C.band, C.night, 0.66), C.band, lv), inkW = Math.max(1.4, 0.4 * k);
+  const B0 = 22.5, B1 = 50, HW0 = 9, HW1 = 27.8, hw = (b) => HW0 + (HW1 - HW0) * Math.pow((b - B0) / (B1 - B0), 0.8);
+  let s = `<g transform="rotate(${n(sw)} ${n(pq.x)} ${n(pq.y)})">`;
+  if (lv > 0) s += LK.lightBlobs(P(0, 50)[0], P(0, 50)[1], [95 * k, 60 * k, 34 * k], E.pool, [0.04 * lv, 0.07 * lv, 0.1 * lv], 161, 0.8);
+  s += `<path d="M${pp(0, 0)}L${pp(0, 23)}" stroke="${mix(M.board, INK, 0.35)}" stroke-width="${n(Math.max(1.6, 1.5 * k))}" stroke-linecap="round"/>`;
+  s += `<path d="M${pp(-2.4, 20)}L${pp(2.4, 20)}L${pp(3, 25)}L${pp(-3, 25)}Z" fill="${mix(M.board, INK, 0.3)}" stroke="${INK}" stroke-width="${n(Math.max(0.8, 0.2 * k))}"/>`;
+  const L = [], R = []; for (let i = 0; i <= 10; i++) { const b = B0 + (B1 - B0) * i / 10; L.push([-hw(b), b]); R.push([hw(b), b]); }
+  const outline = [...L, ...R.slice().reverse()];
+  s += `<path d="M${outline.map(([a, b]) => pp(a, b)).join("L")}Z" fill="${shadeC}" stroke="${INK}" stroke-width="${n(inkW)}" stroke-linejoin="round"/>`;
+  const arc = mix(shadeC, mix(M.wood, INK, 0.2), 0.45);   // seigaiha arcs on the amber part, flat, deterministic
+  for (let r = 0; r < 4; r++) { const b = 27 + r * 3.4, rr = 3.1, n0 = Math.floor((hw(b) - 2.5) / rr); for (let c = -n0; c <= n0; c++) { const a = c * rr * 1.0 + (r % 2 ? rr / 2 : 0); if (Math.abs(a) > hw(b) - 3) continue; s += `<path d="M${pp(a - rr, b + 0.2)}A${n(rr * k)},${n(rr * k)} 0 0 1 ${pp(a + rr, b + 0.2)}" fill="none" stroke="${arc}" stroke-width="${n(Math.max(0.8, 0.2 * k))}" opacity="${n(0.5 + 0.3 * lv)}"/>`; } }
+  const b1 = 42, b2 = 47.2; s += `<path d="M${pp(-hw(b1), b1)}L${pp(hw(b1), b1)}L${pp(hw(b2), b2)}L${pp(-hw(b2), b2)}Z" fill="${bandC}" stroke="${mix(bandC, INK, 0.5)}" stroke-width="${n(Math.max(0.8, 0.15 * k))}"/>`;
+  s += `<ellipse cx="${n(P(0, B1)[0])}" cy="${n(P(0, B1)[1])}" rx="${n(HW1 * k)}" ry="${n(3.4 * k)}" fill="${mix(mix(M.paper, C.lamp, 0.35), C.night, 0.55 - 0.55 * lv)}" stroke="${INK}" stroke-width="${n(inkW)}"/>`;
+  s += `<ellipse cx="${n(P(0, 49.5)[0])}" cy="${n(P(0, 49.5)[1])}" rx="${n(8.85 * k)}" ry="${n(2.3 * k)}" fill="${mix(M.paper, C.lamp, 0.15)}" opacity="${n(0.22 + 0.78 * lv)}"/>`;
+  if (lv > 0) s += `<ellipse cx="${n(P(0, 49.5)[0])}" cy="${n(P(0, 49.5)[1])}" rx="${n(13 * k)}" ry="${n(3.2 * k)}" fill="${mix(M.paper, C.lamp, 0.3)}" opacity="${n(0.2 * lv)}"/>`;
+  const pe = [2, 78 + 6 * pull];   // the pull cord (as KH's pendant): from the rim to 78 cm, a bead
+  s += `<path d="M${pp(2, 50)}L${pp(pe[0], pe[1])}" stroke="${mix(M.paper, M.board, 0.4)}" stroke-width="${n(Math.max(1, 0.25 * k))}"/><ellipse cx="${n(P(pe[0], pe[1] + 1)[0])}" cy="${n(P(pe[0], pe[1] + 1)[1])}" rx="${n(0.8 * k)}" ry="${n(1.4 * k)}" fill="${M.wood}" stroke="${INK}" stroke-width="${n(Math.max(0.8, 0.15 * k))}"/>`;
+  return s + "</g>";
+}
+
+// ---------------------------------------------------------------- lived-in: a 3-drawer chest in the genkan (E wall), a berry vase on it and one on the tansu, a stack of 3 folded quilts (SE), three wave cloths
+const LIVED_MIN = 0.4;
+export const LIVED = {
+  chest: { box: [7755, 7800, 4470, 4560, 0, 78], at: [7777, 4515, 40] },
+  vaseChest: { at: [7777, 4515, 78] }, vaseTansu: { at: [7322, 4730, 145] },
+  quilts: { box: [7680, 7780, 5090, 5146, 35, 83], at: [7730, 5118, 60] },
+  clothN: { axis: "y", k: 4400.5, u: [7350, 7420], h: [112, 202], nr: [0, 1, 0] },       // N wall, left of the door
+  clothE: { axis: "x", k: 7799.5, u: [4775, 4850], h: [112, 202], nr: [-1, 0, 0] },      // E wall above grandma's futon
+  clothW: { axis: "x", k: 7300.5, u: [4746, 4766], h: [108, 190], nr: [1, 0, 0] },       // W wall beside the tansu (a tenugui)
+};
+const planePt = (a, k, u, h) => (a === "x" ? [k, u, h] : [u, k, h]);
+function panel(a, k, u0, u1, h0, h1, nr, col, ink, sw = 0.8) {   // a flat quad on a wall / chest face, shaded
+  const P = [planePt(a, k, u0, h0), planePt(a, k, u1, h0), planePt(a, k, u1, h1), planePt(a, k, u0, h1)];
+  if (!okAll(P, 14)) return ""; const c = mid3(P); return path(pts2(P), shade(col, c, nr, LIVED_MIN), ink, sw);
+}
+function chestSvg() {
+  const [x0, x1, y0, y1, h0, h1] = LIVED.chest.box; let s = box(x0, x1, y0, y1, h0, h1, C.chest, { min: LIVED_MIN });
+  if (!vis([x0, (y0 + y1) / 2, 40], [-1, 0, 0])) return s;
+  const dh = (h1 - h0) / 3, X = x0 - 0.3;
+  for (let i = 0; i < 3; i++) {   // drawers, dark pulls
+    const a = h0 + i * dh + 1.5, b = h0 + (i + 1) * dh - 1.5;
+    s += panel("x", X, y0 + 3, y1 - 3, a, b, [-1, 0, 0], mix(C.chest, M.paper, 0.06), mix(C.chest, INK, 0.6), 1.2);
+    for (const yy of [y0 + 24, y1 - 24]) { const c = pr([X, yy, (a + b) / 2]); if (CAM.depth([X, yy, (a + b) / 2]) > 20) s += `<ellipse cx="${n(c.x)}" cy="${n(c.y)}" rx="${n(2.6 * c.s)}" ry="${n(1.7 * c.s)}" fill="${mix(INK, M.wood, 0.25)}" stroke="${INK}" stroke-width="${n(Math.max(0.8, c.s * 0.3))}"/>`; }
+  }
+  return s;
+}
+function vaseSvg(p) {   // a porcelain vase 26 cm with a red berry sprig (flat cut-out, like KH's camellia vase)
+  if (CAM.depth(p) < 30) return "";
+  const v = pr(p), u = v.s, wh = shade(mix(M.paper, M.glass, 0.2), p, null, LIVED_MIN), br = shade(mix(M.tree, M.wood, 0.4), p, null, LIVED_MIN), red = shade(C.band, p, null, LIVED_MIN + 0.1), sw = n(lnw(u));
+  let s = "";
+  for (const [dx, dh, w2] of [[-10, 24, 0.5], [3, 32, 0], [12, 21, -0.5]]) {   // sprigs first (behind the vase mouth)
+    const bx = v.x + dx * u, by = v.y - (26 + dh) * u;
+    s += `<path d="M${n(v.x)},${n(v.y - 24 * u)}Q${n(v.x + dx * 0.2 * u)},${n(v.y - (26 + dh * 0.6) * u)} ${n(bx)},${n(by)}" stroke="${br}" stroke-width="${n(Math.max(1.2, u * 0.9))}" fill="none" stroke-linecap="round"/>`;
+    for (let b = 0; b < 4; b++) { const f = 0.35 + b * 0.2, cx = v.x + (dx * f + (b % 2 ? 2.2 : -2.2) * (1 - f)) * u, cy = v.y - (26 + dh * f) * u; s += `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(Math.max(1.8, 1.9 * u))}" fill="${red}" stroke="${INK}" stroke-width="${n(Math.max(0.6, 0.35 * u))}"/>`; }
+  }
+  s += `<path d="M${n(v.x - 3 * u)},${n(v.y - 24 * u)}L${n(v.x - 8 * u)},${n(v.y - 12 * u)}Q${n(v.x - 10 * u)},${n(v.y)} ${n(v.x - 5 * u)},${n(v.y)}L${n(v.x + 5 * u)},${n(v.y)}Q${n(v.x + 10 * u)},${n(v.y)} ${n(v.x + 8 * u)},${n(v.y - 12 * u)}L${n(v.x + 3 * u)},${n(v.y - 24 * u)}L${n(v.x + 4.2 * u)},${n(v.y - 27 * u)}L${n(v.x - 4.2 * u)},${n(v.y - 27 * u)}Z" fill="${wh}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+  s += `<path d="M${n(v.x - 8.6 * u)},${n(v.y - 12 * u)}Q${n(v.x)},${n(v.y - 8 * u)} ${n(v.x + 8.6 * u)},${n(v.y - 12 * u)}" fill="none" stroke="${shade(mix(M.glass, M.cloth3 ?? M.glass, 0.5), p, null, LIVED_MIN)}" stroke-width="${n(Math.max(1.2, u * 1.6))}"/>`;
+  return s;
+}
+function quiltsSvg(seed) {   // 3 folded quilts 100 x 56 x 16 cm, hand-stacked (small offsets), indigo / rust / pale pink
+  const [x0, x1, y0, y1] = LIVED.quilts.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cols = [mix(M.cloth3, M.glass, 0.35), mix(M.wood, M.red, 0.4), mix(M.pink, M.paper, 0.45)];
+  let s = "";
+  for (let i = 0; i < 3; i++) {
+    const h0 = TAT + i * 16, jx = (hash(seed + 300 + i) - 0.5) * 6, jy = (hash(seed + 310 + i) - 0.5) * 4, ex = cx + jx, ey = cy + jy, pc = cols[i];
+    s += slab(outline(ex, ey, 100 - i * 2, 56, 6), h0, h0 + 16, pc, { ground: i === 0, side: mix(pc, M.paper, 0.12), onTop: (tc) => {
+      let d = ""; for (const dy of [-14, 0, 14]) d += line([ex - 40, ey + dy, h0 + 16.1], [ex + 40, ey + dy, h0 + 16.1], mix(tc, M.paper, 0.4), Math.max(1, pr([ex, ey, h0 + 16]).s * 1.4), 0.5);
+      return d; } });
+  }
+  return s;
+}
+function clothSvg(c) {   // a hanging cloth #2a3350 with wave arcs #6f86a8, a wood rod on top
+  const { axis: a, k, u: [u0, u1], h: [h0, h1], nr } = c, P = [planePt(a, k, u0, h0), planePt(a, k, u1, h0), planePt(a, k, u1, h1), planePt(a, k, u0, h1)];
+  if (!okAll(P, 14) || !vis(mid3(P), nr)) return "";
+  const cen = mid3(P), base = shade(C.cloth, cen, nr, LIVED_MIN), wv = shade(C.wave, cen, nr, LIVED_MIN + 0.1), wd = shade(M.wood, cen, nr, LIVED_MIN);
+  let s = path(pts2(P), base, INK, 1.4);
+  const rr = Math.min((u1 - u0) / 4.4, 5), rows = Math.floor((h1 - h0 - 6) / (rr * 0.9));
+  for (let r = 0; r < rows; r++) for (let q = 0; q < Math.floor((u1 - u0) / (2 * rr)) + 1; q++) {
+    const cu = u0 + rr + q * 2 * rr + (r % 2 ? rr : 0), ch = h1 - 6 - r * rr * 0.9; if (cu + rr > u1 + 0.1) continue;
+    for (const f of [1, 0.62]) { const pts = []; for (let i = 0; i <= 8; i++) { const an = Math.PI * i / 8; pts.push(planePt(a, k - (nr[0] + nr[1]) * 0.05, cu + rr * f * Math.cos(an), ch - rr * f * Math.sin(an) * 0.8 + rr * 0.1)); } if (okAll(pts, 14)) { const q2 = pts.map((p) => pr(p)); s += `<path d="M${q2.map((p) => `${n(p.x)},${n(p.y)}`).join("L")}" fill="none" stroke="${wv}" stroke-width="${n(Math.max(0.8, pr(cen).s * 0.28))}" stroke-linecap="round"/>`; } }
+  }
+  const Rod = [planePt(a, k - (nr[0] + nr[1]) * 0.3, u0 - 2, h1), planePt(a, k - (nr[0] + nr[1]) * 0.3, u1 + 2, h1)];
+  s += line(Rod[0], Rod[1], wd, Math.max(2, pr(cen).s * 1.6), 1);
+  return s;
+}
+function lived(seed) {   // adds the lived-in items (depth-sorted with the other items)
+  add(CAM.depth(LIVED.chest.at), chestSvg());
+  add(CAM.depth(LIVED.vaseChest.at) - 1, vaseSvg(LIVED.vaseChest.at));
+  add(CAM.depth(LIVED.vaseTansu.at) - 1, vaseSvg(LIVED.vaseTansu.at));
+  add(CAM.depth(LIVED.quilts.at), quiltsSvg(seed));
+  for (const key of ["clothN", "clothE", "clothW"]) { const c = LIVED[key], mid = planePt(c.axis, c.k, (c.u[0] + c.u[1]) / 2, (c.h[0] + c.h[1]) / 2); add(CAM.depth(mid) + 5, clothSvg(c)); }
+}
+// what a view shows of the lived-in set: [{ item, x, y (screen px of its centre), in: whole centre in frame, near: its nearest person spot { id, d (px), hh (px) } }]
+export function livedAt(view) {
+  const vo = viewOf(view), cam = KW.camera(vo), pk = peopleAt(vo), out = [];
+  const spots = { chest: LIVED.chest.at, vaseChest: LIVED.vaseChest.at, vaseTansu: LIVED.vaseTansu.at, quilts: LIVED.quilts.at };
+  for (const k of ["clothN", "clothE", "clothW"]) { const c = LIVED[k]; spots[k] = planePt(c.axis, c.k, (c.u[0] + c.u[1]) / 2, (c.h[0] + c.h[1]) / 2); }
+  for (const [item, p] of Object.entries(spots)) {
+    if (cam.depth(p) < 20) continue; const q = cam.project(p); if (q.x < -50 || q.x > 1130 || q.y < -50 || q.y > 1970) continue;
+    let near = null; for (const m of pk) { if (m.fixed) continue; const d = Math.hypot(m.x - q.x, m.y - q.y); if (!near || d < near.d) near = { id: m.id, d: Math.round(d), hh: Math.round(m.k) }; }
+    out.push({ item, x: Math.round(q.x), y: Math.round(q.y), near });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- H-UP dressing as key-I10 (screen px: the walls beside the ceiling): chest top + berry vase x 800-1080 y 1250-1650, blue shoji strip + moon x 0-240 y 900-1500
+function upDress() {
+  const lit = (col) => shade(col, [7700, 4700, 160], null, 0.4), wall = lit(mix(C.board, C.cloth, 0.55)), wallD = mix(wall, INK, 0.35), pl = (pts) => "M" + pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z";
+  let s = `<path d="${pl([[0, 150], [330, 1450], [330, 1920], [0, 1920]])}" fill="${wall}"/><path d="${pl([[1080, 150], [790, 1500], [790, 1920], [1080, 1920]])}" fill="${wall}"/>`;
+  s += `<path d="M0,150L330,1450L330,1920" fill="none" stroke="${wallD}" stroke-width="6"/><path d="M1080,150L790,1500L790,1920" fill="none" stroke="${wallD}" stroke-width="6"/>`;
+  for (const [a, b] of [[[0, 640], [330, 1450]], [[1080, 640], [790, 1500]]]) s += `<path d="M${a[0]},${a[1]}L${b[0]},${b[1]}" stroke="${wallD}" stroke-width="3" opacity=".5"/>`;
+  // the shoji strip with the moon (the window is a light source: its own blues, not shaded by the lamp)
+  const uw = LK.uid("uw"), frame = lit(mix(M.wood, INK, 0.5)), paper = "#41659f", paperD = "#33538a", W4 = [[0, 900], [232, 1090], [240, 1450], [0, 1500]];
+  s += `<path d="${pl(W4)}" fill="${paper}" stroke="${frame}" stroke-width="9" stroke-linejoin="round"/>`;
+  const L2 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+  s += `<clipPath id="${uw}"><path d="${pl(W4)}"/></clipPath><g clip-path="url(#${uw})">`;
+  s += `<circle cx="104" cy="1236" r="40" fill="#dcd6aa" stroke="#b9b27e" stroke-width="3"/><circle cx="92" cy="1226" r="9" fill="#c9c28d" opacity=".6"/><circle cx="118" cy="1250" r="6" fill="#c9c28d" opacity=".6"/>`;
+  for (let i = 1; i < 3; i++) { const a = L2(W4[0], W4[1], i / 3), b = L2(W4[3], W4[2], i / 3); s += `<path d="M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}" stroke="${frame}" stroke-width="7"/>`; }
+  for (let j = 1; j < 5; j++) { const a = L2(W4[0], W4[3], j / 5), b = L2(W4[1], W4[2], j / 5); s += `<path d="M${n(a[0])},${n(a[1])}L${n(b[0])},${n(b[1])}" stroke="${frame}" stroke-width="5"/>`; }
+  s += `</g>`;
+  // the chest (3 drawers #6b3a2a, dark pulls) with its lid, and the berry vase on it
+  const ch = lit(C.chest), lid = lit(mix(C.chest, INK, 0.25)), dr = lit(mix(C.chest, M.paper, 0.06)), drI = mix(ch, INK, 0.6);
+  const front = [[830, 1500], [1080, 1448], [1080, 1920], [880, 1920]];
+  s += `<path d="${pl([[800, 1458], [1080, 1405], [1080, 1450], [830, 1505]])}" fill="${lid}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="${pl(front)}" fill="${ch}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 3; i++) {
+    const t0 = 0.04 + i * 0.32, t1 = t0 + 0.28, TL = L2(front[0], front[3], t0), BL = L2(front[0], front[3], t1), TR = L2(front[1], front[2], t0), BR = L2(front[1], front[2], t1);
+    s += `<path d="${pl([[TL[0] + 12, TL[1]], [TR[0] - 4, TR[1]], [BR[0] - 4, BR[1]], [BL[0] + 12, BL[1]]])}" fill="${dr}" stroke="${drI}" stroke-width="4"/>`;
+    for (const u of [0.28, 0.78]) { const a = L2(TL, TR, u), b = L2(BL, BR, u), m = L2(a, b, 0.5); s += `<ellipse cx="${n(m[0])}" cy="${n(m[1])}" rx="16" ry="10" fill="${mix(INK, M.wood, 0.25)}" stroke="${INK}" stroke-width="3"/>`; }
+  }
+  const vx = 935, vy = 1436, red = lit(C.band), wh = lit(mix(M.paper, M.glass, 0.2)), br = lit(mix(M.tree, M.wood, 0.4));
+  for (const [dx, dh] of [[-62, 168], [8, 196], [70, 150]]) {
+    s += `<path d="M${vx},${vy - 150}Q${vx + dx * 0.3},${vy - 150 - dh * 0.6} ${vx + dx},${vy - 150 - dh}" stroke="${br}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    for (let b = 0; b < 5; b++) { const f = 0.3 + b * 0.16; s += `<circle cx="${n(vx + dx * f + (b % 2 ? 12 : -12) * (1 - f))}" cy="${n(vy - 150 - dh * f)}" r="9" fill="${red}" stroke="${INK}" stroke-width="2.5"/>`; }
+  }
+  s += `<path d="M${vx - 18},${vy - 150}L${vx - 50},${vy - 70}Q${vx - 62},${vy} ${vx - 30},${vy}L${vx + 30},${vy}Q${vx + 62},${vy} ${vx + 50},${vy - 70}L${vx + 18},${vy - 150}L${vx + 26},${vy - 170}L${vx - 26},${vy - 170}Z" fill="${wh}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<path d="M${vx - 52},${vy - 72}Q${vx},${vy - 50} ${vx + 52},${vy - 72}" fill="none" stroke="${lit(mix(M.glass, M.cloth3 ?? M.glass, 0.5))}" stroke-width="9"/>`;
   return s;
 }
 
@@ -296,21 +452,24 @@ function wedge(f, seed) {
 // ---------------------------------------------------------------- joroHome
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function joroHome(view, t, o = {}) {
-  const vo = viewOf(view ?? o.view ?? "H-DOOR"), cut = !!(o.boards || o.swing);
+  const vo = viewOf(view ?? o.view ?? "H-DOOR"), cut = !!(o.boards || o.swing || o.lamp), newLamp = (o.lamp ?? 1) !== 0;
   const S = KH.home(o.c ?? null, t, { ...o, view: vo });
   CAM = S.cam; CC = CAM.C; PL = S.PL; GL = S.GL; AMB = 0.03 + 0.42 * GL; ITEMS = [];
   const seed = 11, q = o.quilts ?? {};
   let pendSprite = "";
   if (cut) {   // cut KH's pendant (ids differ per call: match the drawing, ignore the ids), draw it again after the boards
-    const pq = pr(P0.PEND), ref = KP.prop("pendant", pq.x, pq.y, pq.s, { level: PL, pull: o.cord || 0, pool: false }, 0), re = new RegExp(esc(ref).replace(/kq[a-z]*\d+/g, "kq[a-z]*\\d+"));
-    for (const k of ["back", "mid", "front"]) S[k] = S[k].replace(re, "");
-    if (CAM.depth(P0.PEND) >= 25) {
+    const pq = pr(P0.PEND);
+    if (CAM.depth(P0.PEND) >= 25) {   // (behind the lens KH draws no pendant: nothing to cut)
+      const ref = KP.prop("pendant", pq.x, pq.y, pq.s, { level: PL, pull: o.cord || 0, pool: false }, 0), re = new RegExp(esc(ref).replace(/kq[a-z]*\d+/g, "kq[a-z]*\\d+"));
+      for (const k of ["back", "mid", "front"]) S[k] = S[k].replace(re, "");
       const sw = o.swing ? Math.atan(o.swing / 49) * 180 / Math.PI : 0;
-      pendSprite = KP.prop("pendant", pq.x, pq.y, pq.s, { level: PL, pull: o.cord || 0, pool: false, sway: sw }, t || 0);
+      pendSprite = newLamp ? lamp(pq, o, t) : KP.prop("pendant", pq.x, pq.y, pq.s, { level: PL, pull: o.cord || 0, pool: false, sway: sw }, t || 0);
       if ((o.cordLen || 0) > 0) { const k = pq.s, e0 = 78 + 6 * (o.cord || 0), x2 = pq.x + 2 * k, y0 = pq.y + e0 * k, y1 = pq.y + (e0 + o.cordLen) * k; pendSprite += `<path d="M${n(x2)},${n(y0)}L${n(x2)},${n(y1)}" stroke="${mix(M.paper, M.board, 0.4)}" stroke-width="${n(Math.max(1, k * 0.25))}"/><ellipse cx="${n(x2)}" cy="${n(y1 + k * 1.2)}" rx="${n(0.8 * k)}" ry="${n(1.4 * k)}" fill="${M.wood}" stroke="${INK}" stroke-width="${n(Math.max(0.8, k * 0.15))}"/>`; }
     }
   }
   let boardsSvg = o.boards ? boards(seed) : "";
+  if (o.boards && vo.name === "H-UP" && (o.dress ?? 1)) boardsSvg += upDress();
+  if (o.lived) lived(seed);
   if (o.futons) for (const w of ["F", "K", "G"]) { const qw = q[w] ?? "on"; if (qw === "none") continue; add(CAM.depth([FT[w], FT.foot + 100, 40]), futon(w, qw, seed)); }
   if (o.table) add(CAM.depth([TB.c[0], TB.c[1], 50]), table(seed));
   ITEMS.sort((a, b) => b.z - a.z);

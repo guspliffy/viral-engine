@@ -4,6 +4,7 @@
 //   node tools/svg2d/lib/legend-joro-home-proof.mjs [--out <sheet.jpg>] [--tile 140] [--big <dir>] [--table]   one sheet: 3 rows (warm night 1 / moon blue night 2 / lamp out) x the 7 views, keys I10 + I13 in column 0;
 //        default out /mnt/project-files/videos/folklore-legend/jorogumo/sheets/home-views.jpg (network mount: re-read it ~10 s after writing). --big <dir> also writes one 540 px PNG per tile. --table prints the view table.
 //   import * as P from ".../legend-joro-home-proof.mjs":  P.VIEW_NAMES, P.STATES, P.frame(view, state, { w, h }) -> one 1080 x 1920 <svg> string, P.viewTable() -> text.
+// H2-1 fix: every view draws o.boards + the new lamp; every view but H-UP draws o.lived (chest, berry vases, quilts, wave cloths); H-UP gets its screen dressing (key-I10). --table also prints which lived items each view shows.
 // STATES: warm = night 1 (threat -.5, lamp on, dinner table, no futons) | blue = night 2 (threat .9, lamp off, door glow 1, futons with quilts "on", corner .5) | out = lamp out, no glow (threat .9, futons, corner 1).
 // Ghosts are flat grey shapes (head, body capsule), not stock people. Deterministic; reads legend-joro-home.mjs, legend-kuchi-home.mjs, legend-kuchi-look.mjs.
 import * as LK from "./legend-kuchi-look.mjs";
@@ -50,7 +51,7 @@ export function frame(view, state, { w = W, h = H } = {}) {
   const st = STATES[state], vo = JH.viewOf(view), cam = KW.camera(vo);
   LK.resetIds(); KP.resetIds();
   const o = { threat: st.threat, pendant: st.pendant, glow: st.glow, table: view === "H-TABLE" ? st.table : 0, futons: st.futons, quilts: st.quilts, corner: view === "H-CORNER" || view === "H-GENKAN" ? st.corner ?? 0 : (state === "out" ? st.corner : 0) * 0 };
-  if (view === "H-UP" || view === "H-HIGH") o.boards = 1;
+  o.boards = 1; o.lamp = 1; if (view !== "H-UP") o.lived = 1;   // H2-1 fix: ceiling boards + the new lamp in every view; the lived-in set (chest, vases, quilts, cloths) in every view but H-UP (which has its own dressing)
   if (state === "out" && view === "H-UP") o.pendant = 0;
   const S = JH.joroHome(vo, 0, o);
   let gh = ghosts(cam, ghostsOf(view, state));
@@ -63,6 +64,7 @@ export function viewTable() {
     const vo = JH.VIEWS[v], a = JH.anchors(v), pk = JH.peopleAt(v);
     rows.push(`${v.padEnd(9)} C [${vo.C}] yaw ${vo.yaw} pitch ${vo.pitch} F ${vo.F} cy ${vo.cy}`);
     rows.push("   people: " + (pk.map((p) => `${p.id} (${p.x},${p.y}) k${p.k}`).join("; ") || "-"));
+    rows.push("   lived: " + (v === "H-UP" ? "(screen dressing: chest + vase x 800-1080 y 1250-1650, shoji + moon x 0-240 y 900-1500)" : JH.livedAt(v).map((l) => `${l.item} (${l.x},${l.y})` + (l.near ? ` ${l.near.id} ${l.near.d}px/${l.near.hh}hh` : "")).join("; ") || "-"));
     rows.push("   anchors: " + Object.entries(a).filter(([, q]) => q.x > -200 && q.x < 1280 && q.y > -300 && q.y < 2300).map(([k, q]) => `${k} ${q.x},${q.y} k${q.k}`).join(" | "));
   }
   return rows.join("\n");
