@@ -47,3 +47,7 @@
 - FIX PASS: 8B dad.R ARM/HAND_POP 13.83 (wrap point crosses the stump ellipse in 5 f: follow only front arcs, hide behind stump); NECK_POP 8.17-8.42 kneel 1.5x; FACE_CROSS his arms over her face 8.4-9.0 / 9.5-9.6 / 12.4-12.9 (F-GRAB: he is in front of her head: shift his spot +x so his arms pass below her face); 8C L hand does not reach the ankle + overlaps hips (spot: move along her legs); R hand not on the rock in 5/8A.
 - LIB/p1a: thread pluckAt is one number; p1a passes [2.75, 3.55] -> NaN (p1a fix item; or lib accepts arrays = lib item).
 - intended: cut pops 9.47 / 12.37 / 14.37, girl.R CROSS lying arm, FOOT_SLIDE 5.5 px from the shake.
+
+## p3a DONE (d7581a2, sheet sheets/p3a.jpg)
+- FIX PASS: 31 axe head overshoots the line ~100 px at impact (move him ~100 px right); 31 L arm flips 71.62 ARM/HAND_POP (his, slice); V33 grandma raised L arm through her own head (bead above face) -> lower bead reach; 33 pair at FK not drawn.
+- LIB-ROOT embrace (32 wrap pop 72.63, HAND_IN_FACE 73.50); HAND_SIZE 0.44 drag (lib intended); HEAD_TILT stock strike 70.25; NECK_POP 70.55 cut (intended).
