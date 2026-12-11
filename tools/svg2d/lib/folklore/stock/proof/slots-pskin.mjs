@@ -66,27 +66,38 @@ export function draw(t) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}${sh.f(u)}${label(sh.id, 540, 90, 34)}</svg>`;
 }
 
-// the sheet (only when SLOTS_SHEET=1: the gates import this file without it)
+// the sheet (only when SLOTS_SHEET=1: the gates import this file without it). 1200 px wide: rows of head + shoulder crops for the 4 views of each
+// person (x 0.55), the girl shut next to a face close-up, then 15 action frames as body crops (x 0.24). SLOTS_BIG=<dir> also writes each full frame.
 if (process.env.SLOTS_SHEET) {
   const { createRequire } = await import("node:module"), { writeFileSync, mkdtempSync, mkdirSync } = await import("node:fs"), { tmpdir } = await import("node:os"), { dirname } = await import("node:path");
-  const out = process.argv[2] ?? "/mnt/project-files/videos/folklore-legend/painted-skin/sheets/stock-slots.jpg", only = process.env.SLOTS_ONLY;
-  const PICK = [["wang-views", 0.7], ["taoist-views", 0.7], ["madman-views", 0.7], ["girl-views", 0.7], ["girl-shut-views", 0.7], ["girl.closeup", 0.6],
-    ["walk.wang-taoist", 0.9], ["reach.wang-taoist", 1.3], ["turn.wang-taoist", 0.4], ["turn.wang-taoist", 1.2], ["lookUp.wang-taoist", 1.5], ["hideFace.wang-taoist", 1.9],
+  const out = process.argv[2] ?? "/mnt/project-files/videos/folklore-legend/painted-skin/sheets/stock-slots.jpg";
+  const tAt = (id, u) => { const s = SHOTS.find((q) => q.id === id); return s.at + Math.min(u, s.dur - 0.05); };
+  const CELLS = []; let y = 0;
+  const headTop = { wang: 752, taoist: 809, madman: 752, girl: 763 };   // y of the crown in the view shots (k x 1.45)
+  const viewRow = (id, who, x0) => { for (let i = 0; i < 4; i++) CELLS.push({ t: tAt(id, 0.7), crop: [i * 270, headTop[who] - 50, 270, 330], at: [x0 + i * 148.5, y], sc: 0.55 }); };
+  viewRow("wang-views", "wang", 0); viewRow("taoist-views", "taoist", 594); y += 182;
+  viewRow("madman-views", "madman", 0); viewRow("girl-views", "girl", 594); y += 182;
+  viewRow("girl-shut-views", "girl", 0);
+  CELLS.push({ t: tAt("girl.closeup", 0.6), crop: [0, 150, 1080, 500], at: [594, y], sc: 0.55 }); y += 276;
+  const ACT = [["walk.wang-taoist", 0.9], ["reach.wang-taoist", 1.3], ["turn.wang-taoist", 0.4], ["turn.wang-taoist", 1.2], ["hideFace.wang-taoist", 1.9], ["sit.wang-taoist", 2.5],
     ["walk.madman-girl", 0.9], ["reach.madman-girl", 1.3], ["turn.madman-girl", 0.4], ["turn.madman-girl", 1.2], ["kneel.madman-girl", 2.0], ["scream.madman-girl", 1.6],
-    ["run.wang-taoist", 0.6], ["sit.wang-taoist", 2.5], ["girl-shut.walk", 0.9], ["girl-shut.turn", 0.5]].filter(([id]) => !only || id.includes(only));
-  const frames = PICK.map(([id, u]) => { const s = SHOTS.find((q) => q.id === id); return s.at + Math.min(u, s.dur - 0.05); });
+    ["run.wang-taoist", 0.6], ["lookUp.wang-taoist", 1.5], ["girl-shut.walk", 0.9]];
+  ACT.forEach(([id, u], i) => CELLS.push({ t: tAt(id, u), crop: [60, 950, 960, 690], at: [(i % 5) * 230.4, y + Math.floor(i / 5) * 166], sc: 0.24 }));
+  const HT = Math.ceil(y + 3 * 166);
   const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch();
-  const dir = mkdtempSync(`${tmpdir()}/slots-`), CW = 200, CH = 356, cols = 6, rows = Math.ceil(frames.length / cols), pg = await b.newPage({ viewport: { width: W, height: H } });
-  let cells = "";
-  for (let i = 0; i < frames.length; i++) {
-    writeFileSync(`${dir}/f.html`, `<body style="margin:0">${draw(frames[i])}</body>`);
+  const dir = mkdtempSync(`${tmpdir()}/slots-`), pg = await b.newPage({ viewport: { width: W, height: H } });
+  let html = "";
+  for (let i = 0; i < CELLS.length; i++) {
+    const c = CELLS[i];
+    writeFileSync(`${dir}/f.html`, `<body style="margin:0">${draw(c.t)}</body>`);
     await pg.goto(`file://${dir}/f.html`, { waitUntil: "load" });
-    const png = (await pg.screenshot({ type: "jpeg", quality: 88 })).toString("base64");
+    const png = (await pg.screenshot({ type: "jpeg", quality: 90 })).toString("base64");
     if (process.env.SLOTS_BIG) writeFileSync(`${process.env.SLOTS_BIG}/slots-${i}.jpg`, Buffer.from(png, "base64"));
-    cells += `<img src="data:image/jpeg;base64,${png}" style="position:absolute;left:${(i % cols) * CW}px;top:${Math.floor(i / cols) * CH}px;width:${CW}px;height:${CH}px">`;
+    const [sx, sy, sw, sh] = c.crop;
+    html += `<div style="position:absolute;left:${c.at[0]}px;top:${c.at[1]}px;width:${sw * c.sc}px;height:${sh * c.sc}px;overflow:hidden"><img src="data:image/jpeg;base64,${png}" style="position:absolute;left:${-sx * c.sc}px;top:${-sy * c.sc}px;width:${W * c.sc}px"></div>`;
   }
-  const pg2 = await b.newPage({ viewport: { width: cols * CW, height: rows * CH } });
-  writeFileSync(`${dir}/s.html`, `<body style="margin:0;background:#222">${cells}</body>`);
+  const pg2 = await b.newPage({ viewport: { width: 1200, height: HT } });
+  writeFileSync(`${dir}/s.html`, `<body style="margin:0;background:#d9cfc0">${html}</body>`);
   await pg2.goto(`file://${dir}/s.html`, { waitUntil: "load" }); mkdirSync(dirname(out), { recursive: true });
-  await pg2.screenshot({ path: out, type: "jpeg", quality: 90 }); await b.close(); console.log(out);
+  await pg2.screenshot({ path: out, type: "jpeg", quality: 90 }); await b.close(); console.log(out, 1200, HT);
 }
