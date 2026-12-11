@@ -33,3 +33,6 @@
 - director: shot 9 on F-GRAB is ACCEPTED (Departure 20 extends to 9); stumpGone ramp to 0.175 accepted.
 - FIX PASS: 11A heads off top in F-LOW -> reframe(F-LOW, 0.55, pair head, (560, 900)) (director decides now); 12 sandal/hand tiny in F-WIDE and woman invisible at dim 1 -> judge on sheet.
 - LIB-ROOT (2+ slices: p1c 9-12, p3c 37-39): embrace clutch/walk/overShoulder -> HAND_IN_FACE, FACE_CROSS (dad.R upper arm / girl.R forearm over her face), HEAD_TILT 45-55 deg, CROSS -> one fix in stock/embrace.mjs (Opus lib-root, high), then every embrace shot re-checked.
+
+## p2b DONE (sheet sheets/p2b.jpg)
+- FIX PASS: NECK_POP 24 gran 54.90-55.07 (76.6 px/f12) -> sitDur 14 -> 18 f; 23A axe ~1800 px off right after the pan (H-FATHER pillow at x -309) -> restage: put the axe by his pillow in plan (director); 24 grandma can't turn (futonLie no head.yaw), face (500,1250) -> accept; 25 thread tip curl weak -> judge on sheet.
