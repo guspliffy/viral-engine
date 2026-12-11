@@ -10,7 +10,7 @@ import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
-import { hammock, hammockSit, drawHammock } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
+import * as HM from "../../../../tools/svg2d/lib/legend-silbon-hammock.mjs";
 import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { faceBoxes, bodyLight } from "../../../../tools/svg2d/lib/folklore/light.mjs";
 
@@ -23,7 +23,7 @@ const gran = preset("abuela-shawl", { owner: "gran" });
 
 // the head log is only on while a check tool runs: switch it on for this frame (faceBoxes needs it) and restore it in faces()
 let KEEP = null;
-const begin = (n) => { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) globalThis.__HEADLOG = []; resetIds(); LK.resetIds(); const th = LK.shotThreat(n); LK.mood(th); return th; };
+const begin = (n) => { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) globalThis.__HEADLOG = []; resetIds(); LK.resetIds(); const th = GR_TH; LK.mood(th); return th; };   // ONE interior grade for shots 8-10 (GR_TH, below)
 const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); if (!Array.isArray(KEEP)) globalThis.__HEADLOG = KEEP; };
 const finish = (t) => LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
 const roomOf = (n, view, t, x, th) => RM.room(view, t, { ...RM.optsFor(n, t - x.t0, x.t1 - x.t0), threat: th, seed: n });
@@ -33,7 +33,7 @@ const placed = (view, p) => { const q = SW.reach(view, p); return { x: q.x, y: q
 const GRAN_FEET = [-30, -45, 0], GIRL_FEET = [-10, -70, 0];          // spec shot 8 (A)
 const gA = actor(girl, { dir: -1 }), nA = actor(gran, { dir: -1 });  // both face the door (screen left, 3/4)
 const HIDE = gA.hideFace(3.8);                        // the girl's hideFace clip, held at its peek frame
-const peekT = (u) => 2.1 + 0.12 * Math.sin(2 * Math.PI * u / 3.2);   // stays in the peek plateau (1.95-2.25 s of the clip): breath and blinks only
+const peekT = (u) => 1.55 + 0.6 * ease(0.5 + 0.9 * Math.sin(2 * Math.PI * (u - 0.3) / 2.6)) + 0.05 * Math.sin(2 * Math.PI * u / 3.2);   // peek out of the mittens (clip 1.55 hidden .. 2.15 peek) and back, ~2.6 s a cycle; breath + blinks ride on top
 
 function doorPeople(t, x, view, gSt, gExtra = {}) {
   const gq = placed(view, GRAN_FEET), hq = placed(view, GIRL_FEET), u = t - x.t0;
@@ -51,14 +51,19 @@ function draw8(t, x) {
   const view = SW.viewAt("H-DOOR", { to: { F: 1350 }, u: u / (CUT - x.t0) });
   const R = roomOf(8, view, t, x, th);
   const nail = R.at.ajiNail, nailSvg = PR.prop("nail", nail.x, nail.y, nail.s, { id: "nail8" }, t);
-  const st = nA.rest(t);
+  // the aji string in her R fist from frame 1 (S07 ended with it there): the fist hangs at her side, the same hang point as the end of S07 (dx -0.3 hh, 2.9 hh up)
+  const side = nA.dir > 0 ? "L" : "R";
+  const st = reachTo(nA, nA.rest(t), side, () => [-0.3, 2.9], { t, t0: x.t0 - 9, ramp: 0.2, pose: "hold" });
   const tilt = 7 * ease((t - 15.2) / 0.5), gd = x.word("L06", 1), nod = gd != null ? 6 * Math.sin(Math.PI * clamp((t - gd) / 0.3)) : 0;
   const talk = x.talk("L06", t);
   const look = { look: -0.8, up: 0.5 };
   const expr = talk > 0.03 ? { state: "talk", talk, ...look } : { state: "calm", ...look };
   const pose = { ...st.pose, head: { ...st.pose.head, tilt: (st.pose.head?.tilt ?? 0) - tilt, nod: (st.pose.head?.nod ?? 0) + nod }, expr };
   const P = doorPeople(t, x, view, { pose, Y: st.Y, x: st.x });
-  const svg = R.back + R.mid + nailSvg + P.girlSvg + P.granSvg + R.front + R.light + finish(t);
+  const kc = R.at.ajiNail.s;
+  const hp = holdProp(gran, pose, { x: P.gq.x + st.x * P.gq.k, y: P.gq.y, k: P.gq.k, yaw: st.Y, on: "floor" }, side,
+    { id: "aji", grip: [0, 3.2 * kc], k: 1, turn: false, draw: (px, py, rot) => PR.prop("aji", px, py, kc, { state: "held", id: "ajiH8", rot }, t) });
+  const svg = R.back + R.mid + nailSvg + P.girlSvg + P.granSvg + hp.svg + R.front + R.light + finish(t);
   faces(x);
   return svg;
 }
@@ -104,64 +109,47 @@ function draw9A(t, x, th, u) {
   return svg;
 }
 
-// ------------------------------------------------------------------------------------------------ the two hammocks (9B, 10)
-const SWAY0 = 20.10;   // the swing starts here at amp 6 and dies to the 3 deg steady over 45 f
-const swayOf = (t) => (3 + 3 * (1 - ease((t - SWAY0) / 1.5))) * Math.sin(2 * Math.PI * (t - SWAY0) / 2);
-const WHO = {
-  gran: { person: gran, A: actor(gran, { dir: 1 }), seat: 1.5, dangle: false, legs: 1, col: () => LK.M.hamGran, us: 0.25, span: 110, lean: 20, side: null },
-  girl: { person: girl, A: actor(girl, { dir: -1 }), seat: 1.9, dangle: true, legs: -1, col: () => LK.M.hamGirl, us: 0.2, span: 90, lean: 26, side: null },
+// ------------------------------------------------------------------------------------------------ the two hammocks (9B, 10): HM.roomHammock (FIX-PASS R1, pelvis in the cloth)
+const SWAY0 = 20.10;   // the swing starts here at amp 6 and dies to the 3 deg steady over 45 f (the amp is computed per frame, the lib's die goes to 0)
+const swayOf = (t) => ({ amp: 3 + 3 * (1 - ease((t - SWAY0) / 1.5)), T: 2, t0: SWAY0 });
+// the sit x of each sitter, taken ONCE from the widest framing of 9B + 10A (H-HAMS default), so a push never moves her
+const HAMS = SW.view("H-HAMS"), GRAN_X = HM.sitXFor(HAMS, "gran"), GIRL_X = HM.sitXFor(HAMS, "girl"), GRAN_XB = HM.sitXFor(SW.view("H-GRAN"), "gran");
+// ONE interior grade for 8, 9, 10 (Sol 12: no peach wash): th GR_TH; the relief of 9B = th -0.15 eased in over 0.5 s from the cut, out over 0.5 s in 10A, plus a warm spill round the candle
+const GR_TH = 0.4, RELIEF_TH = -0.15, REL_IN = 20.10, REL_OUT = 21.40;
+const gradeTh = (t) => lerp(GR_TH, RELIEF_TH, ease((t - REL_IN) / 0.5) * (1 - ease((t - REL_OUT) / 0.5)));
+const reliefOf = (t) => clamp((GR_TH - gradeTh(t)) / (GR_TH - RELIEF_TH));
+const spill = (view, t) => {
+  const r = reliefOf(t); if (r <= 0.001) return "";
+  const q = SW.reach(view, SW.ANCHORS.flame), id = "spill" + Math.round(t * 30), R = clamp(160 * q.s, 350, 900);
+  return `<defs><radialGradient id="${id}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${R.toFixed(0)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${LK.E.candle}" stop-opacity="${(0.34 * r).toFixed(3)}"/><stop offset="0.55" stop-color="${LK.E.candle}" stop-opacity="${(0.1 * r).toFixed(3)}"/><stop offset="1" stop-color="${LK.E.candle}" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#${id})" style="mix-blend-mode:screen"/>`;
 };
-// one sitter in her hammock: { H, s, at, k, near }; seatX = the plan x of the pelvis (the head lands about on the plan head point)
-function sitter(view, who, t, x, o = {}) {
-  // the stock cloth spans only the hammock's own length (gran 166, girl 127.5 cm), hung from the world's INNER hook (hookE gran / hookW girl); the outer end is one cloth length away
-  const W = WHO[who], HP = SW.PLAN.HAMMOCKS[who], cam = SW.camera(view), inner = who === "gran" ? HP.hookE : HP.hookW, out = [inner[0] - W.legs * (o.span ?? W.span), inner[1], inner[2]];
-  const a = cam.project(inner), b = cam.project(out), sx = inner[0] - W.legs * (o.us ?? W.us) * (o.span ?? W.span), fq = cam.project([sx, HP.head[1], 0]), k = 25.5 * fq.s;
-  const H = hammock([a.x, a.y], [b.x, b.y], 1, { k, floor: fq.y, seat: W.seat, seatX: fq.x, sway: swayOf(t), colour: W.col(), legs: W.legs });
-  let s = hammockSit(W.A, H, t, { dangle: W.dangle, lean: o.lean ?? W.lean });
-  return { who, W, H, s, k, floor: fq.y, fq };
-}
-// a hand held out to the meeting point (screen px): already there at the cut, nothing travels on screen
-function handTo(sit, view, t, px) {
-  const { s, k, H, W } = sit, at = s.at;
-  const target = () => [(px.x - at.x) / k, (H.floor - px.y) / k];
-  const r = reachTo(W.A, s.state, s.near, target, { t, t0: -9, ramp: 0.4, step: false, lean: 0, pose: "hold" });
-  return r.pose;
-}
-function drawSitter(sit, pose, flame) {
-  const { W, H, s } = sit;
-  const p = { ...s, pose };
-  const svg = drawHammock(W.person, H, p);
-  return svg;
-}
 
 function draw9B(t, x, th, u) {
-  const view = SW.view("H-WIDE", { F: 1500 }), R = roomOf(9, view, t, x, th);
-  const gr = sitter(view, "girl", t, x), gn = sitter(view, "gran", t, x);
-  const bl = (Math.abs(t - 20.9) < 0.07 ? 1 : 0);
-  gr.s.pose = { ...gr.s.pose, expr: { state: "calm", look: -1, blink: bl } };
-  gn.s.pose = { ...gn.s.pose, expr: { state: "calm", look: 1 } };
-  const svg = R.back + R.mid + drawHammock(gn.W.person, gn.H, gn.s) + drawHammock(gr.W.person, gr.H, gr.s) + R.front + R.light + finish(t);
+  const view = HAMS, R = roomOf(9, view, t, x, gradeTh(t));
+  const bl = (Math.abs(t - 20.9) < 0.07 ? 1 : 0), swing = swayOf(t);
+  const gn = HM.roomHammock(view, "gran", t, { pose: "sit", x: GRAN_X, swing, expr: { state: "calm", look: 1 } });
+  const gr = HM.roomHammock(view, "girl", t, { pose: "sit", x: GIRL_X, swing, expr: { state: "calm", look: -1, blink: bl } });
+  const svg = R.back + R.mid + gn.svg + gr.svg + R.front + R.light + spill(view, t) + finish(t);
   faces(x);
   return svg;
 }
 
 // ------------------------------------------------------------------------------------------------ shot 10
 function draw10(t, x) {
-  const th = begin(10), u = t - x.t0, CUT = 24.80, A = t < CUT;
-  const view = A ? SW.viewAt("H-HAMS", { F: 1300, to: { F: 1380 }, u: u / (CUT - x.t0) }) : SW.viewAt("H-GRAN", { to: { F: 1800 * 1.08 }, u: (t - CUT) / (x.t1 - CUT) });
-  const R = roomOf(10, view, t, x, th);
-  const gr = sitter(view, "girl", t, x), gn = sitter(view, "gran", t, x);
-  const hm = SW.reach(view, "handMeet");
-  gr.s.pose = { ...handTo(gr, view, t, hm) };
-  gn.s.pose = { ...handTo(gn, view, t, hm) };
+  const u = t - x.t0, CUT = 24.80, A = t < CUT;
+  begin(10);
+  // 10A keeps H-HAMS (both sitters fit only at F 900: the 1300 push of the spec drops the girl out), a small push inside the proven frame
+  const view = A ? SW.viewAt("H-HAMS", { to: { F: 940 }, u: u / (CUT - x.t0) }) : SW.viewAt("H-GRAN", { to: { F: 1800 * 1.08 }, u: (t - CUT) / (x.t1 - CUT) });
+  const R = roomOf(10, view, t, x, A ? gradeTh(t) : GR_TH);
+  const hm = SW.ANCHORS.handMeet, swing = swayOf(t);
   const tg = Math.max(x.talk("L07", t), x.talk("L08", t));
   const blink = ((t * 30 | 0) % 97 === 0) ? 1 : 0;
-  gn.s.pose.expr = tg > 0.03 ? { state: "talk", talk: tg, look: 1 } : { state: "stern", look: 1 };
-  gr.s.pose.expr = { state: "fear", look: -1, blink };
+  const gn = HM.roomHammock(view, "gran", t, { pose: "sit", x: A ? GRAN_X : GRAN_XB, swing, hand: hm, expr: tg > 0.03 ? { state: "talk", talk: tg, look: 1 } : { state: "stern", look: 1 } });
+  const gr = A ? HM.roomHammock(view, "girl", t, { pose: "sit", x: GIRL_X, swing, hand: hm, expr: { state: "fear", look: -1, blink } }) : null;   // 10B (H-GRAN): the girl is out of frame, not drawn (no face logged for her)
   let rim = "";
-  const fl = R.at.flame;
+  const fl = SW.reach(view, SW.ANCHORS.flame);
   if (fl) rim = bodyLight(gran, gn.s.pose, { ...gn.s.at, on: "floor" }, { from: [fl.x, fl.y], col: LK.E.candle, a: 0.3 });
-  const svg = R.back + R.mid + drawHammock(gn.W.person, gn.H, gn.s) + rim + drawHammock(gr.W.person, gr.H, gr.s) + R.front + R.light + finish(t);
+  const svg = R.back + R.mid + gn.svg + rim + (gr ? gr.svg : "") + R.front + R.light + (A ? spill(view, t) : "") + finish(t);
   faces(x);
   return svg;
 }
