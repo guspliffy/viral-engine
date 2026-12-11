@@ -117,9 +117,9 @@ function draw17(t, x) {
       const rx = r.grip[0], ry = r.grip[1] + 0.05 * k, g = clamp((t - RIP_T) / (40 / 30)), SK = 1.35 * k;
       for (let i = 0; i < 14; i++) {
         const h1 = Math.sin(i * 12.9898) * 43758.5453, rr = h1 - Math.floor(h1), sw = (rr - 0.5) * 3.2 * SK, d0 = (i % 5) * 0.02;
-        const gi = clamp(g - d0), y0 = ry + gi * 2.6 * SK, xx = rx + sw * gi + Math.sin(gi * 5 + i) * 0.1 * SK, L = 0.75 * SK;
+        const gi = clamp(g - d0), y0 = ry + gi * 2.6 * SK, xx = rx + sw * gi + Math.sin(gi * 5 + i) * 0.1 * SK, L = 1.15 * SK;
         const d = `M${xx.toFixed(1)},${y0.toFixed(1)} c${(0.08 * SK).toFixed(1)},${(0.18 * L).toFixed(1)} ${(-0.08 * SK).toFixed(1)},${(0.5 * L).toFixed(1)} ${(0.03 * SK).toFixed(1)},${L.toFixed(1)}`, op = (1 - clamp((g - 0.85) / 0.15)).toFixed(3);
-        top += `<path d="${d}" fill="none" stroke="#2a2f55" stroke-width="7" stroke-linecap="round" opacity="${(0.35 * +op).toFixed(3)}"/><path d="${d}" fill="none" stroke="${STRAND}" stroke-width="5" stroke-linecap="round" opacity="${op}"/>`;
+        top += `<path d="${d}" fill="none" stroke="#2a2f55" stroke-width="9" stroke-linecap="round" opacity="${(0.35 * +op).toFixed(3)}"/><path d="${d}" fill="none" stroke="${STRAND}" stroke-width="6" stroke-linecap="round" opacity="${op}"/>`;
       }
     }
     return svg;
