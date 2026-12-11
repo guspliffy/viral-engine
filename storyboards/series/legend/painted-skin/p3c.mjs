@@ -141,12 +141,12 @@ function draw41(t, x) {
   // Chen: kneeling at [-400, 115], held kneel, yaw +60
   const q = cam.project([-400, 115, 0]), k = HH * q.s, ks = play(2.1 + u, KNEEL);
   // FIX-PASS D41 / S33: Chen's relief reads. 90.40-91.00 calm, hopeful; 91.00-91.80 eyes wide (fear state: he opens his eyes); 91.80-92.50 the
-  // soft smile (calm + a small open mouth); 92.50 on the sob-laugh. She leans in to him (pitch 0 -> 13, 91.15-92.25, head nods to him)
-  // and the sob shakes her shoulders / head (4 Hz, 92.50 on, +-1.2 deg pitch, +-3 deg nod). Her face stays inside the lean.
+  // soft smile (calm + a small open mouth); 92.50 on the sob-laugh. She leans in to him (pitch 0 -> 11, 91.15-92.25, head nods to him)
+  // and the sob shakes her shoulders / head (4 Hz, 92.50 on, +-1.2 deg pitch, +-2 deg nod). Her face stays inside the lean.
   const sobU = seg(t, 92.40, 92.60), sw = Math.sin(2 * Math.PI * 4 * t);
   const sob = t >= 92.50 ? { state: "talk", talk: 0.4 + 0.3 * sw } : t >= 91.80 ? { state: "talk", talk: 0.16, blink: 0 } : t >= 91.00 ? { state: "fear", blink: 0 } : "calm";
-  const lean = 13 * seg(t, 91.15, 92.25) + 1.2 * sobU * sw;
-  const base = { ...ks, Y: 60, pose: { ...ks.pose, pitch: lean, head: { ...(ks.pose.head ?? {}), nod: 7 * seg(t, 91.15, 91.95) + 3 * sobU * sw }, expr: sob } };
+  const lean = 11 * seg(t, 91.15, 92.25) + 1.2 * sobU * sw;
+  const base = { ...ks, Y: 60, pose: { ...ks.pose, pitch: lean, head: { ...(ks.pose.head ?? {}), nod: 3 * seg(t, 91.15, 91.95) + 2 * sobU * sw }, expr: sob } };
   const at = { x: q.x, y: q.y, k, yaw: 60, on: "floor" };
   const wom = drawLayered(chen, base.pose, at);
   const lit = bodyLight(chen, base.pose, at, { from: [0, 900], col: PK.E.moon, a: 0.2, mode: "multiply" });
@@ -286,8 +286,8 @@ function draw44(t, x) {
   const hnod = live * (1.6 * Math.sin(2 * Math.PI * 0.5 * t) + 1.0), htilt = live * 2 * Math.sin(2 * Math.PI * 0.3 * t + 1);
   const base0 = { ...s, Y: 125, pose: { ...s.pose, pitch: (s.pose.pitch ?? 0) + lean, head: { ...(s.pose.head ?? {}), yaw: 0, nod: hnod, tilt: htilt }, expr: "calm" } };
   const h0 = probeHead(chen, base0.pose, at);
-  // the brush hand: at the brow until 98.35, then lowers to the chest by 99.05 (S6: 0.7 s, was 0.25 s: the elbow flew 183 px in 1/12 s); in the hold it drifts a little
-  const w = seg(t, 98.35, 99.05), wob = hold ? 0.02 * Math.sin(2 * Math.PI * 1.1 * t) : 0;
+  // the brush hand: at the brow until 98.35, then lowers to the chest by 99.75 (S6: 1.4 s, was 0.25 s: the elbow swings 476 px round the hand, 183 px in 1/12 s; limit 60); in the hold it drifts a little
+  const w = seg(t, 98.35, 99.75), wob = hold ? 0.02 * Math.sin(2 * Math.PI * 1.1 * t) : 0;
   const browT = toHH(at, h0[0] - 0.38 * k, h0[1] - 0.10 * k, 0), chestT = toHH(at, h0[0] - 0.35 * k, h0[1] + 1.1 * k, 0.3);
   const tgt = [lerp(browT[0], chestT[0], w) + wob, lerp(browT[1], chestT[1], w) + 0.8 * wob, lerp(browT[2], chestT[2], w)];
   const base = { ...base0, pose: { ...base0.pose, head: { ...(base0.pose.head ?? {}), yaw: hy }, expr } };
