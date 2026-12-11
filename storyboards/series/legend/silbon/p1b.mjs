@@ -41,7 +41,7 @@ const gran = preset("abuela-shawl", { owner: "gran" });
 // One reachTo that never lets go (weight 1) with the target walking to the hang point: a release by ramping the weight flipped her elbow (ARM_POP 190-250 px), this keeps the elbow on one side.
 function path(keys) { return (tt) => { if (tt <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (tt <= keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b] = keys[i], e = ease((tt - t0) / (t1 - t0)); return [lerp(a[0], b[0], e), lerp(a[1], b[1], e)]; } return keys.at(-1)[1]; }; }
 const toHH = (gq, kg, f) => (tt) => { const g = f(tt); return [(g[0] - gq.x) / kg, (gq.y - g[1]) / kg]; };
-const HANG = (gq, kg, dx) => [gq.x + dx * kg, gq.y - 2.9 * kg];   // where her hand hangs (px): dx hh from her feet, on the SAME side of the shoulder as the grip (the wrist crossing under the shoulder flips the elbow)
+const HANG = (gq, kg, dx, dy = 2.9) => [gq.x + dx * kg, gq.y - dy * kg];   // where her hand hangs (px): dx hh from her feet, on the SAME side of the shoulder as the grip (the wrist crossing under the shoulder flips the elbow)
 
 // ================================================================================================ SHOT 5 (porch, P-RUN)
 const T5 = 8.75, RISE = SW.PLAN.MARKS.himRise;
@@ -49,7 +49,7 @@ const T5 = 8.75, RISE = SW.PLAN.MARKS.himRise;
 // FIX PASS: cy -120 (camera tilts up): his face, lowered by the lunge to y ~25 at 9.6-10.1, stays wholly above the frame top (FACE_EDGE f2 was 76 % out)
 const CY5 = SW.view("P-RUN").cy - 120;
 const view5 = (u) => SW.viewAt("P-RUN", { F: 1400, cx: 820, cy: CY5, to: { cx: 850 }, u });
-const RUN_STEPS = 5, SWIPE_T = 9.35, SWIPE_AIM_T = 9.62;
+const RUN_STEPS = 5, SWIPE_T = 9.15, SWIPE_AIM_T = SWIPE_T + 0.27;   // FIX PASS: the lunge starts 0.20 s earlier (spec 9.35): his forearm is already up and over her when her face passes under it (FACE_CROSS 9.3-9.5)
 const gA = actor(girlOn, { dir: -1 }), gB = actor(girlBack, { dir: -1 });
 const RUN_ON = gA.run(RUN_STEPS), RUN_BACK = gB.run(RUN_STEPS);
 // FIX PASS (Sol 1): she is IN the hammock at u 0 (as shot 4 ends), the pelvis leaves the cloth at u .20, both feet land on the porch 8.95-9.15 (the stock getting-off bridge, two planted steps of 2 hh that carry her toward the door),
@@ -97,7 +97,7 @@ function draw5(t, x) {
   // grandma: in the doorway at (0,-35), facing out (3/4 toward the porch), takes the girl's near HAND at chest height u 1.30-2.05 (hand to hand, never across her face), the pair slips left out of the light by 10.80
   const gq = q(GX, -35, 0), kg = 25.5 * gq.s, gr = actor(gran, { dir: 1 });
   const slip = -0.6 * ease((u - 1.60) / 0.45);
-  const hand = (tt) => { const Gx = girlRun(view, tt); return [Gx.at.x - 0.55 * Gx.k, Gx.at.y - 2.9 * Gx.k]; };
+  const hand = (tt) => { const f = faceOf(view, tt); return [f[0] - 0.75 * f[2], f[1] + 1.5 * f[2]]; };   // chest height on the grandmother's side of her face (never in front of it)
   const sh = hand(U_RUN1 + 0.1);   // her hand where she stops (a constant target: the hand never chases the runner)
   const tgt = () => [(sh[0] - gq.x) / kg, (gq.y - sh[1]) / kg];
   const gst = reachTo(gr, gr.rest(t), "L", () => tgt(), { t, t0: T5 + 1.25, t1: T5 + 2.05, ramp: 0.40, step: false, pose: "open" });
@@ -112,6 +112,13 @@ function draw5(t, x) {
   const svg = Sx.back + Sx.light + hamSvg + granSvg + Sx.mid + D.back + D.front + (u > 1.60 ? girlSlip : girlSvg) + Sx.front + cutGlow(Sx.glow) + finish(t);
   faces(x);
   return svg;
+}
+// the girl's face centre + k at time u (quiet pre-draw of the run state)
+function faceOf(view, tt) {
+  const keep = globalThis.__HEADLOG; globalThis.__HEADLOG = [];
+  const Gx = girlRun(view, tt); drawLayered(Gx.person, Gx.pose, Gx.at);
+  const fb = faceBoxes(); globalThis.__HEADLOG = keep;
+  return fb.length ? [fb[0].x, fb[0].y, Gx.k] : [Gx.at.x, Gx.at.y - 4.4 * Gx.k, Gx.k];
 }
 // the girl's head px at the swipe aim time (head log of a quiet pre-draw; cached: a pure function of the view at that time)
 let AIM = null;
@@ -193,9 +200,9 @@ function draw6(t, x) {
     const gripOf = (tt) => { const p = PR.gripPoint("bar", barState(tt), "endE").p; return [bc.x + p[0] * kb, bc.y + p[1] * kb]; };
     const rel = DROP0 + 0.5 * (DROP1 - DROP0);
     // FIX PASS: the hand on the bar end until the release, then it returns to her side (HANG on the grip's side of the shoulder) over 0.4 s: no held-out hand; open at the cut, closes on the bar 6 f in
-    const home = HANG(gq, kg, 0.7), back = path([[rel, gripOf(rel)], [rel + 0.46, home]]);
+    const home = HANG(gq, kg, 0.85, 3.2), back = path([[rel, gripOf(rel)], [rel + 0.46, home]]);
     const tgt6 = (tt) => (tt <= rel ? gripOf(tt) : back(tt));
-    const pose6 = t < x.t0 + 0.2 || t > rel + 0.08 ? "open" : "hold";
+    const pose6 = t < x.t0 + 0.2 ? "open" : "hold";   // open at the cut (as S05), a fist from 6 f in; the released hand stays a loose fist at her side (no swap while it moves)
     const gst = reachTo(gActor, st0, "R", toHH(gq, kg, tgt6), { t, t0: x.t0 - 1, ramp: 0.2, pose: pose6 });
     const girl = drawGirlHide(view, t, x.t0);
     // FIX PASS (Sol 16): the leaf starts ajar (25 deg), closes over 4 f (10.82-10.95, accelerating) and hits at 10.95: a 2 px frame shake over 4 f + dust; then the door still shaking from outside (2 px, 6 f at 11.20)
