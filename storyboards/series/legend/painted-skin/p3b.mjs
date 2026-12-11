@@ -50,8 +50,8 @@ const placed = (person, state, hx, hy, k, yaw) => {
   const at0 = { x: hx, y: hy + person.fig.P.head * k, k, yaw, on: "floor" }, h = probeHead(person, state.pose, at0);
   return { x: hx + (hx - h[0]), y: at0.y + (hy - h[1]), k, yaw, on: "floor", head0: [hx, hy] };
 };
-// the stick, upright in his R hand (p3a 34 spec: turn false, rot0 0); only the real draw calls it (heldProp logs)
-const stickR = (pose, at) => holdProp(mad, pose, at, "R", { ...PP.holdSpec("stick", at.k / HH, {}), turn: false, rot0: 30 }).svg;
+// the stick, upright in his L hand (p3a 34 spec: turn false, rot0 0); only the real draw calls it (heldProp logs)
+const stickL = (pose, at) => holdProp(mad, pose, at, "L", { ...PP.holdSpec("stick", at.k / HH, {}), turn: false, rot0: 30 }).svg;
 const toHH = (at, X, Y, z = 0) => [(X - at.x) / at.k, (at.y - Y) / at.k, z];
 
 // ================================================================================================ shot 36
@@ -77,8 +77,8 @@ function draw36(t, x) {
   const P2 = [P1[0], P1[1] - 0.2, 0.25];                                           // lowered 0.2 hh
   const P3 = [P1[0], P1[1] + PALM_DY - 1.1, 0.8];                                            // chest height, 0.8 hh toward the lens
   const target = (tt) => { const a = seg(tt, 79.60, 79.95), b = seg(tt, 79.95, 80.45); return [lerp(lerp(P1[0], P2[0], a), P3[0], b), lerp(lerp(P1[1], P2[1], a), P3[1], b), lerp(lerp(P1[2], P2[2], a), P3[2], b)]; };
-  const stH = reachTo(Am, base, "L", target, { t, t0: 79.05, ramp: 0.25, pose: "open", step: false, touch: { id: "madman" } });
-  const man = drawLayered(mad, stH.pose, at) + stickR(stH.pose, at);   // the stick stays in his R hand (35 -> 36 -> 37 -> 38), the L hand spits
+  const stH = reachTo(Am, base, "R", target, { t, t0: 79.05, ramp: 0.25, pose: "open", step: false, touch: { id: "madman" } });
+  const man = drawLayered(mad, stH.pose, at) + stickL(stH.pose, at);   // the stick is in his L hand from 36 on (the R hand spits / reaches)
   const lit = bodyLight(mad, stH.pose, at, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
   x.face(at.head0[0], at.head0[1], 0.5 * k);
@@ -106,9 +106,9 @@ function draw37(t, x) {
   const q = cam.project([230, 345, 0]), mk = HH * q.s, mst0 = { ...SEATED.at(1.9), Y: -15 };
   const MX = 780, mat = { x: MX, y: q.y, k: mk, yaw: -15, on: "floor" };   // beside her on screen right (world seat x 752 -> 780: head in frame, his L forearm lies in front of his own body to her chin; he is drawn behind her, the idle arm hides behind her)
   const HX = 130, HY = 0.55, tgt = toHH(mat, a.x + HX, a.y + HY * k, 0.2);   // just below her chin, right of the jaw: nothing crosses her head
-  const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "L", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
+  const mst = reachTo(Am, { ...mst0, pose: { ...mst0.pose, expr: "calm" } }, "R", () => tgt, { t, t0: -0.25, ramp: 0.25, pose: "open", step: false });
   let man = "", manLit = "";
-  man = drawLayered(mad, mst.pose, mat) + stickR(mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
+  man = drawLayered(mad, mst.pose, mat) + stickL(mst.pose, mat); manLit = bodyLight(mad, mst.pose, mat, { from: [900, 100], col: PK.E.moon, a: 0.2, mode: "multiply" });
   const wom = drawLayered(chen, pose, at) + holdProp(chen, pose, at, "R", { ...PP.holdSpec("silk", k / HH, { drape: 0.3 }), turn: false, rot0: 0 }).svg;   // the silk of S39 is already in her R hand (38 -> 39 CUT_NEW)
   const lit = bodyLight(chen, pose, at, { from: [150, 0], col: PK.E.moon, a: 0.3 });
   logSurface({ id: "floor", a: [0, at.y], b: [1080, at.y] });
@@ -120,7 +120,7 @@ function draw37(t, x) {
 
 // ================================================================================================ shot 38
 // the madman's depth walk: out leg of the stock walk clip played at yaw 180; the plan point travels by the clip's own root z (hh) so planted feet do not slide
-const WALK = Am.walk(10), WCARRY = carry(Am, [WALK], "R", PP.holdSpec("stick", 1, {}));
+const WALK = Am.walk(10), WCARRY = carry(Am, [WALK], "L", PP.holdSpec("stick", 1, {}));
 const TC0 = 0.7 + 0.6, ROOTZ = (tc) => play(0.7 + tc, WALK).pose.root[2];
 const SEG1 = [83.30, 84.60, 140, 40], SEG2 = [84.60, 85.10, 40, -40];
 let TCT = null;     // [t, tc, y] every 1/120 s over 83.30..85.45
