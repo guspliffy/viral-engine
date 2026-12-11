@@ -28,3 +28,8 @@
 - OPEN: 39 shadow weak; tatami shear runs right (away from the lamp at x 107) so bodies run off the right edge, legs read as grass blades: needs a dir/long decision (director, at the sheet).
 - V37/V38 heads moved > 10 % from calc (face 670,1091 vs 639,949). falseGirl has no o.talk: local falseMouth (draw smile 0 + own mouth).
 - p2a after answers (bee454c): STEP_20 on -> one-frame whole-body pop at 42.89 (u 1.59: elbow 204, hands 200, ankle 429, neck 191 px) = stock reachTo step start frame -> LIB item (hold.mjs step bridge) for the fix pass; door tip x 7640 unconfirmed on still; S21 FACE_CROSS grandma rest arm vs girl face 44.5-47.4 unfixed (reach tries reverted) -> fix pass: restage 21 (grandma x shift or girl in front intended).
+
+## p1c DONE (sheet sheets/p1c.jpg)
+- director: shot 9 on F-GRAB is ACCEPTED (Departure 20 extends to 9); stumpGone ramp to 0.175 accepted.
+- FIX PASS: 11A heads off top in F-LOW -> reframe(F-LOW, 0.55, pair head, (560, 900)) (director decides now); 12 sandal/hand tiny in F-WIDE and woman invisible at dim 1 -> judge on sheet.
+- LIB-ROOT (2+ slices: p1c 9-12, p3c 37-39): embrace clutch/walk/overShoulder -> HAND_IN_FACE, FACE_CROSS (dad.R upper arm / girl.R forearm over her face), HEAD_TILT 45-55 deg, CROSS -> one fix in stock/embrace.mjs (Opus lib-root, high), then every embrace shot re-checked.
