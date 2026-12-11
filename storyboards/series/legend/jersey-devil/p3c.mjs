@@ -21,7 +21,7 @@ const rim = (R, person, pose, at, heads) => (R.light.fire ? bodyLight(person, po
 // +1 = the east wall (the hearth) is to the RAW right in this framing, -1 = to the raw left (CLX / CRY / 27: final right = raw left)
 const dirE = (R) => (R.cam.project([400, 250, 60]).x > R.cam.project([330, 250, 60]).x ? 1 : -1);
 
-const GP = [370, 235, 0], MP = [330, 250, 0], DV = [430, 217, 0], GSH = 95;   // girl feet, Mother knees, his hips (floor), the girl's shoulder height (cm)
+const GP = [370, 235, 0], MP = [330, 250, 0], DV = [455, 215, 0], MZ = [392, 228, 122], GSH = 95;   // girl feet, Mother knees, his hips (floor), the girl's shoulder height (cm)
 const T26 = 71.10, T27 = 73.20, T27B = 73.90, T28 = 75.00, T28B = 75.95, T29 = 77.40, F = (n) => n / 30;
 const GA = (d) => actor(girl, { dir: d }), MA = (d) => actor(mother, { dir: d });
 const GAS = { "-1": GA(-1), "1": GA(1) }, MAS = { "-1": MA(-1), "1": MA(1) };
@@ -61,113 +61,82 @@ const lapBlanket = (k, id, t) => (x, y) => JD.blanket("lap", t, { at: [x, y], k,
 
 // ------------------------------------------------------------------ him
 const devilAt = (R, d) => { const q = pxAt(R, DV); return { x: q.x, y: q.y, k: q.k, yaw: 90 * d }; };   // d = the raw side he faces (+1 raw right)
-function cryState(R, t, d, gh) {
-  const at = devilAt(R, d), k = at.k, forehead = [gh.x + d * -0.0 * k, gh.y - 0.1 * k];
-  return { at, s: JD.cry(clamp(t - T26, 0, 2) , { at, face: [gh.x - d * 0.3 * k, gh.y - 0.05 * k], gap: 0.5, top: 8.4, yaw: 90 * d, t0: T26, rim: "cold" }), forehead };
+// his muzzle lands on MZ (plan 392, 228, 122: 0.5 hh short of her forehead; spec F-CLX muzzle (591, 818), F-CRY (614, 939)); the rig's `face` = MZ + (0.11 k toward his hips, 0.47 k down)
+function cryAt(R, d, t) {
+  const at = devilAt(R, d), k = at.k, mq = R.cam.project(MZ), dE = dirE(R), face = [mq.x + dE * 0.11 * k, mq.y + 0.47 * k];
+  return { at, s: JD.cry(clamp(t - T26, 0, 2), { at, face, gap: 0.5, top: 8.4, yaw: 90 * d, t0: T26, rim: "cold" }) };
 }
 
 // ================================================================== shot 26  71.10-73.20  F-CRY STILL (girl)
 function shot26(t, x) {
   resetIds();
   const u = t - T26, R = jdRoom("F-CRY", t, { sets: x.TIM.sets, over: { push: [1500, 1540] }, p: u / 2.1, seed: 26 });
-  const gq = R.cam.project([GP[0], GP[1], 118]);
-  const D0 = cryState(R, t, 1, { x: gq.x, y: gq.y }), s = D0.s;
-  const g = girlShoe(R, t, { jit: 0.02, rot: 0 });
-  const kd = D0.at.k, D = JD.draw(s, {}, { id: "jd26", keepOut: [{ x: gq.x, y: gq.y, r: 0.55 * g.k }] });
-  const fl = JD.floorShadow(s, s.at ?? D0.at, {}).svg;
-  x.face(gq.x, gq.y, 70); if (D.pts.eye) x.face(D.pts.eye[0], D.pts.eye[1], 40);
-  void kd;
+  const dE = dirE(R), c = cryAt(R, -dE, t), s = c.s, g = girlShoe(R, t, { jit: 0.02, rot: 0, dir: dE });
+  const D = JD.draw(s, {}, { id: "jd26", keepOut: [{ x: g.face.x, y: g.face.y, r: 0.55 * g.k }] }), fl = JD.floorShadow(s, s.at, {}).svg;
+  x.face(g.face.x, g.face.y, 70); if (D.pts.eye) x.face(D.pts.eye[0], D.pts.eye[1], 40);
   return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + g.svg + g.prop + g.rimSvg + D.mid + D.front + R.over + R.front + R.tail;
 }
 
 // ================================================================== shot 27  73.20-75.00  A F-CLX (73.20-73.90), B F-27 STILL
-function motherReach(R, d, t, o = {}) {
-  const A = MAS[d], c = MC[d], st = c.at(Tc(d, t)), at = motherAt(R, d, st), k = at.k, sh = R.cam.project([GP[0], GP[1], GSH]);
+function motherReach(R, d, t) {
+  const A = MAS[d], st = MC[d].at(Tc(d, t)), at = motherAt(R, d, st), k = at.k, sh = R.cam.project([GP[0], GP[1], GSH]);
   const near = Math.sin(st.Y * Math.PI / 180) >= 0 ? "R" : "L", x0 = at.x - (st.x ?? 0) * k;
-  const tgt = () => [(sh.x - x0) / k, (at.y - sh.y) / k];
-  const s1 = reachTo(A, st, near, tgt, { t, t0: T27, t1: T28 + 0.27, ramp: 0.267, step: false, pose: "open", touch: undefined });
+  const s1 = reachTo(A, st, near, () => [(sh.x - x0) / k, (at.y - sh.y) / k], { t, t0: T27, t1: T28 + 0.27, ramp: 0.267, step: false, pose: "open" });
   return { s: s1, at };
 }
 function shot27(t, x) {
   resetIds();
-  const u = t - T27, A = t < T27B, d = A ? dirE(jdRoom("F-CLX", T27, { sets: x.TIM.sets, seed: 27 })) : 1;
+  const A = t < T27B;
   const R = A ? jdRoom("F-CLX", t, { sets: x.TIM.sets, seed: 27 }) : jdRoom("F-27", t, { sets: x.TIM.sets, over: { push: [1350, 1390] }, p: (t - T27B) / (T28 - T27B), seed: 27 });
-  const dE = dirE(R), dd = -dE;   // she / he face the east wall? the girl + Mother face E; he faces W (toward them)
-  const gq = R.cam.project([GP[0], GP[1], 118]);
-  const D0 = cryState(R, T26 + 2.0, -dE, { x: gq.x, y: gq.y }), s0 = JD.cry(F(60), { at: D0.at, face: [gq.x + dE * 0.3 * D0.at.k, gq.y - 0.05 * D0.at.k], gap: 0.5, yaw: 90 * -dE, t0: T26, rim: "cold" });
-  // his cry hold: the state of 26's last frame, mouth quieter (jaw 22 -> cry is `cry`); alive from the clock
-  const s = { ...s0, t: s0.t + (t - T27), st: { ...s0.st, mouth: "cry" } };
-  const g = girlShoe(R, t, A ? { jit: 0.01 } : { jit: 0.01, headYaw: 14 * (1 - sm((t - 74.80) / 0.2)) * 0 + 22 * sm((t - 74.80) / 0.2), expr: { state: "calm", look: 0.5 * sm((t - 74.80) / 0.15) } });
-  const m = motherReach(R, dE, t), md = drawMother(R, m.s.pose, m.at, { state: x.talk("L17", t) > 0.03 ? "tearful" : "calm", talk: x.talk("L17", t), look: 0.5 });
+  const dE = dirE(R), c = cryAt(R, -dE, T26 + 2.0), s = { ...c.s, t: c.s.t + (t - T27), st: { ...c.s.st, mouth: "cry" } };
+  const look = sm((t - 74.80) / 0.15);
+  const g = girlShoe(R, t, { jit: 0.01, dir: dE, ...(A ? {} : { headYaw: -18 * look, expr: { state: "calm", look: 0.6 * (1 - look) } }) });
+  const m = motherReach(R, dE, t), tk = x.talk("L17", t);
+  const md = drawMother(R, m.s.pose, m.at, tk > 0.03 ? { state: "tearful", talk: tk, look: -0.5 } : { state: "calm", look: -0.5 });
   const D = JD.draw(s, {}, { id: "jd27", keepOut: [{ x: g.face.x, y: g.face.y, r: 0.55 * g.k }] }), fl = JD.floorShadow(s, s.at, {}).svg;
   const mq = R.cam.project([MP[0], MP[1], 105]); x.face(mq.x, mq.y, 60); x.face(g.face.x, g.face.y, 60);
-  void d; void dd; void u;
-  const bl = lapBlanketAt(R, m.at, t);
-  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + md.svg + md.rim + bl + g.svg + g.prop + g.rimSvg + D.mid + D.front + R.over + R.front + R.tail;
+  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + md.svg + md.rim + lapBlanketAt(R, m.at, t) + g.svg + g.prop + g.rimSvg + D.mid + D.front + R.over + R.front + R.tail;
 }
 // the empty blanket on Mother's thighs until it is wrapped (timing.json sets.blanket onLap from 65.6)
-function lapBlanketAt(R, mat, t) { const k = mat.k; return JD.blanket("lap", 0, { at: [mat.x + (dirE(R)) * 0.9 * k, mat.y - 0.75 * k], k, id: "bL" + Math.round(t * 30) }).svg; }
+function lapBlanketAt(R, mat, t) { const k = mat.k; return JD.blanket("lap", 0, { at: [mat.x + dirE(R) * 0.9 * k, mat.y - 0.75 * k], k, id: "bL" + Math.round(t * 30) }).svg; }
 
 // ================================================================== shot 28  75.00-77.40  A F-CLX (75.00-75.95), B F-LAPW
-function lapOpts(R, mat, mst, dHead) {
-  const k = mat.k, C = ML[dHead.dM].lap(0), x0 = mat.x - (mst.x ?? 0) * k;
-  const head = [x0 + C[0] * k, mat.y - C[1] * k];
-  return { head, lap: [head[0], head[1] + 0.3 * k], floorY: mat.y, k };
+// his curlInLap in this framing: ONE clock (t - 75.00) across the cut; lap point = Mother's lapHold head point; he starts from the cry hold of 27 (same plan point)
+function lapDevil(R, dE, mat, mst, t, extra = {}) {
+  const k = mat.k, ft = pxAt(R, GP), x0 = mat.x - (mst.x ?? 0) * k, C = ML[dE].lap(0), head = [x0 + C[0] * k, mat.y - C[1] * k];
+  const c = cryAt(R, -dE, T26 + 2.0), yaw = 90 * -dE;   // he faces the way the head points, toward Mother (west)
+  const opts = { lap: [head[0], head[1] + 0.3 * k], k, yaw, floorY: mat.y, foot: [ft.x, ft.y], from: { s: c.s, at: c.at }, t0: T26, rim: "cold", ...extra };
+  return { s: JD.curlInLap(clamp(t - T28, 0, 3), opts), head, opts };
 }
 function shot28(t, x) {
   resetIds();
-  const A = t < T28B, u = t - T28, f = u * 30;
-  const R = A ? jdRoom("F-CLX", t, { sets: x.TIM.sets, seed: 28 }) : jdRoom("F-LAPW", t, { sets: x.TIM.sets, over: { push: [620, 650] }, p: (t - T28B) / (T28 + 2.4 - T28B), seed: 28 });
-  const dE = dirE(R), dM = dE, hs = A ? -dE : dE;   // she faces E; his raw facing: in CLX toward W (-dE); in LAPW the same world direction mirrored by the view
-  const mC = MC[dM], mL = ML[dM], tcl = Tc(dM, t);
-  const mst = A ? mC.at(tcl) : play(tcl, mC, mL), mat = motherAt(R, dM, mst);
-  // girl: shoe 5.2 -> 3.6 hh over f 0-9, the far hand off by f 10, then the shoe in the near hand at the hip
-  const lower = sm(f / 9), tgt = () => [0.3 * dE * (1 - 0.7 * lower), 5.2 - 1.6 * lower];
-  const gq = R.cam.project([GP[0], GP[1], 118]);
-  const g = girlShoe(R, t, { jit: 0, target: tgt, farOut: T28 + 10 / 30, dir: dE, rot: 0, headYaw: 0 });
-  // Mother's near hand leaves the shoulder at 75.05 (reachTo ramp out)
-  let mpose = mst.pose;
-  if (A) { const m = motherReach(R, dM, t); mpose = m.s.pose; }
-  const md = drawMother(R, mpose, mat, { state: "calm", look: 0.5 });
-  // him: ONE clock curlInLap(t - 75.00) across the cut
-  const cx = (RR, dd) => { const a = devilAt(RR, dd), q0 = pxAt(RR, MP), mm = MC[dE].at(Tc(dE, t)); void mm; return a; };
-  const dH = A ? 1 : 1;
-  void cx; void dH;
-  const RC = jdRoom("F-CLX", T28, { sets: x.TIM.sets, seed: 28 }), gh = RC.cam.project([GP[0], GP[1], 118]);
-  const from = (() => { const a0 = devilAt(RC, -dirE(RC)), s0 = JD.cry(F(60), { at: a0, face: [gh.x - 0 * a0.k, gh.y], gap: 0.5, yaw: a0.yaw, t0: T26, rim: "cold" }); return { s: s0, at: a0 }; })();
-  void from;
-  const L = lapFor(R, A, dE, mat, mst, t, x);
-  const D = JD.draw(L.s, { k: L.o.k }, { id: "jd28", keepOut: [{ x: g.face.x, y: g.face.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(L.s, L.s.at ?? L.at, {}).svg;
-  const wrapU = clamp((f - 28) / 6), bl = f < 28 ? lapBlanketAt(R, mat, t) : JD.blanket("head", wrapU, { D, id: "bW", k: L.o.k, at: [0, 0] }).svg;
+  const A = t < T28B, f = (t - T28) * 30;
+  const R = A ? jdRoom("F-CLX", t, { sets: x.TIM.sets, seed: 28 }) : jdRoom("F-LAPW", t, { sets: x.TIM.sets, over: { push: [620, 650] }, p: (t - T28B) / (T29 - T28B), seed: 28 });
+  const dE = dirE(R), mC = MC[dE], mL = ML[dE], tcl = Tc(dE, t);
+  const mst = A ? mC.at(tcl) : play(tcl, mC, mL), mat = motherAt(R, dE, mst), lower = sm(f / 9);
+  const g = girlShoe(R, t, { jit: 0, dir: dE, target: () => [0.3 * dE * (1 - 0.7 * lower), 5.2 - 1.6 * lower], farOut: T28 + 10 / 30 });
+  const md = drawMother(R, A ? motherReach(R, dE, t).s.pose : mst.pose, mat, { state: "calm", look: -0.5 });
+  const L = lapDevil(R, dE, mat, mst, t), D = JD.draw(L.s, { k: mat.k }, { id: "jd28", keepOut: [{ x: g.face.x, y: g.face.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(L.s, L.s.at, {}).svg;
+  const wrap = clamp((f - 28) / 6), bl = f < 28 ? lapBlanketAt(R, mat, t) : JD.blanket("head", wrap, { D, id: "bW28", k: mat.k }).svg;
   x.face(g.face.x, g.face.y, 60); const mq = R.cam.project([MP[0], MP[1], 105]); x.face(mq.x, mq.y, 60);
-  void gq; void hs;
-  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + md.svg + md.rim + D.mid + (f >= 28 ? bl : bl) + g.svg + g.prop + g.rimSvg + D.front + R.over + R.front + R.tail;
-}
-// his curlInLap options in this framing: lap point on Mother's thighs, floor under him, the girl's foot
-function lapFor(R, A, dE, mat, mst, t, x) {
-  const dM = dE, ft = pxAt(R, GP), k = mat.k;
-  const o = lapOpts(R, mat, mst, { dM });
-  const yaw = A ? -90 * dE : 90 * dE * -1;   // faces the way the head points: toward Mother (west)
-  const a0 = devilAt(R, A ? -dE : -dE), s0 = JD.cry(F(60), { at: a0, face: [R.cam.project([GP[0], GP[1], 118]).x + dE * 0.3 * a0.k, R.cam.project([GP[0], GP[1], 118]).y], gap: 0.5, yaw: a0.yaw, t0: T26, rim: "cold" });
-  const opts = { lap: o.lap, k, yaw, floorY: o.floorY, foot: [ft.x, ft.y], from: { s: s0, at: a0 }, t0: T26, rim: "cold" };
-  const s = JD.curlInLap(clamp(t - T28, 0, 3), opts);
-  return { s, o: { k }, at: s.at };
+  // layer order by depth: CLX (far -> near) Mother, girl, him; LAPW girl (far), Mother, him
+  const people = A ? md.svg + md.rim + g.svg + g.prop + g.rimSvg : g.svg + g.prop + g.rimSvg + md.svg + md.rim;
+  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + people + D.mid + bl + D.front + R.over + R.front + R.tail;
 }
 
 // ================================================================== shot 29  77.40-81.60  F-LAP STILL
 function shot29(t, x) {
   resetIds();
   const u = t - T29, R = jdRoom("F-LAP", t, { sets: x.TIM.sets, over: { push: [1300, 1380] }, p: u / 4.2, seed: 29 });
-  const dE = dirE(R), dM = dE, mC = MC[dM], mL = ML[dM], mst = play(Tc(dM, t), mC, mL), mat = motherAt(R, dM, mst);
-  const md = drawMother(R, mst.pose, mat, { state: "calm", look: 0.2 });
-  const o = lapOpts(R, mat, mst, { dM }), ft = pxAt(R, GP), gq = R.cam.project([GP[0], GP[1], 118]);
-  const g = girlShoe(R, t, { jit: 0, target: () => [0.1 * dE, 3.6], rot: 2, dir: dE, farOut: -1, headYaw: 0, nod: 22, expr: { state: "calm", look: 0 } });
-  const opts = { lap: o.lap, k: mat.k, yaw: -90 * dE * -1, floorY: o.floorY, foot: [ft.x, ft.y], girl: [gq.x, gq.y], dur: 4.2, t0: T26, rim: "cold" };
-  const s = JD.eyeOpen(u, opts), D = JD.draw(s, { k: mat.k }, { id: "jd29", keepOut: [{ x: gq.x, y: gq.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(s, s.at, {}).svg;
-  const bl = JD.blanket("head", 1, { D, id: "bW29", k: mat.k, at: [0, 0] }).svg;
+  const dE = dirE(R), mst = play(Tc(dE, t), MC[dE], ML[dE]), mat = motherAt(R, dE, mst), gq = R.cam.project([GP[0], GP[1], 118]);
+  const md = drawMother(R, mst.pose, mat, { state: "calm", look: -0.2 });
+  const g = girlShoe(R, t, { jit: 0, target: () => [0.1 * dE, 3.6], rot: 2, dir: dE, farOut: -1, nod: 22, expr: { state: "calm", look: 0 } });
+  const L = lapDevil(R, dE, mat, mst, T28 + 3, { girl: [gq.x, gq.y], dur: 4.2, from: undefined }), s = JD.eyeOpen(u, { ...L.opts, girl: [gq.x, gq.y], dur: 4.2 });
+  const D = JD.draw(s, { k: mat.k }, { id: "jd29", keepOut: [{ x: gq.x, y: gq.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(s, s.at, {}).svg;
+  const bl = JD.blanket("head", 1, { D, id: "bW29", k: mat.k }).svg;
   x.face(gq.x, gq.y, 70); const mq = R.cam.project([MP[0], MP[1], 105]); x.face(mq.x, mq.y, 70);
-  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + D.back + D.mid + bl + md.svg + md.rim + g.svg + g.prop + g.rimSvg + D.front + R.over + R.front + R.tail;
+  return R.back + R.floor + g.floor + fl + R.mid + R.bedBack + R.cover + g.svg + g.prop + g.rimSvg + D.back + md.svg + md.rim + D.mid + bl + D.front + R.over + R.front + R.tail;
 }
 
 export const shots = [{ shot: 26, draw: shot26 }, { shot: 27, draw: shot27 }, { shot: 28, draw: shot28 }, { shot: 29, draw: shot29 }];
-void sm; void lapBlanket; void MC;
+void sm; void lapBlanket;
