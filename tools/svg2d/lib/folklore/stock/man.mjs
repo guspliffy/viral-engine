@@ -279,7 +279,7 @@ function outfit(ctx) {
   const ln = (pts, col, w = 1) => line(pts.map(([d, o]) => B.at(d, o)), col, lineW(k) * w);
   const body = (rows, fill, shade, sag = 0.04) => { const pts = B.rows(rows, sag); return { d: smoothD(pts, true, 0.2), pts, fill, shade, band: 0.3 }; };
   let top = "";
-  const sleeve = { fill: g === "coat" ? "coat" : "top", shade: g === "coat" ? "coatS" : "topS" };
+  const sleeve = { fill: g === "coat" ? "coat" : "top", shade: g === "coat" ? "coatS" : "topS", ...(id.palette === "woodcutter" ? { soft: true } : {}) };   // woodcutter (Jorogumo X5): soft sleeve, the cap follows the shoulder slope
   if (g === "gown") return gown(ctx);
   if (g === "nightshirt") {   // Hand of Glory DESIGN 3.2: the knee coat closed in front, placket + 3 buttons, open V collar, bare shins and feet
     const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });

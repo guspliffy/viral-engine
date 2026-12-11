@@ -110,9 +110,9 @@ const DEFS = {
     colours: { ...bare({ skin: "#c99872", skinS: "#a97a58" }), hair: "#2a2228", hairS: "#1a1418", top: "#8a7a5c", topS: "#665a42", patch: "#5c6a6e", smudge: "#7a5c44", rope: "#a08a5c", ropeS: "#7c6a44", button: "#665a42" } },
     ["rags"]],
   // ---- Jorogumo (K1, 11 Dec 2026; DESIGN 3): the girl by day / night (same head), her father the woodcutter. Grandma = granny-kappogi as is.
-  "girl-redskirt": () => ["child", { head: "round", hair: "bob", face: "plain", garment: "blusa", palette: "redskirt",
+  "girl-redskirt": () => ["child", { head: "round", hair: "bobFull", face: "plain", garment: "blusa", palette: "redskirt",
     colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
-  "girl-palenight": () => ["child", { head: "round", hair: "bob", face: "plain", garment: "nightshirt", palette: "palenight",
+  "girl-palenight": () => ["child", { head: "round", hair: "bobFull", face: "plain", garment: "nightshirt", palette: "palenight",
     colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
   "man-woodcutter": () => ["man", { head: "square", hair: "short", face: "clean", garment: "tunic", palette: "woodcutter",
     colours: {} }, ["tenugui"]],
