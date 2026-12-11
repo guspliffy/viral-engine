@@ -126,7 +126,13 @@ function shot28(t, x) {
   const g = girlShoe(R, t, { jit: 0, dir: dE, target: () => [0.3 * dE * (1 - 0.7 * lower), 5.2 - 1.6 * lower], farOut: T28 + 10 / 30 });
   const md = drawMother(R, A ? motherReach(R, dE, t).s.pose : mst.pose, mat, { state: "calm", look: -0.5 });
   const L = lapDevil(R, dE, mat, mst, t), D = JD.draw(L.s, { k: mat.k }, { id: "jd28", keepOut: [{ x: g.face.x, y: g.face.y, r: 0.5 * g.k }] }), fl = JD.floorShadow(L.s, L.s.at, {}).svg;
-  const wrap = clamp((f - 28) / 6), bl = f < 28 ? lapBlanketAt(R, mat, t) : JD.blanket("head", wrap, { D, id: "bW28", k: mat.k }).svg;
+  // Sol 16: the cloth stays in Mother's hands (the lap roll lifts to his head f 24-48 while his head comes down), and only then folds round the muzzle/skull as a hood
+  // (f 36-60, faded in as it slides on, never a panel across her face); in LAPW (f 28 on) it is hers until it lands
+  const lift = sm((f - 24) / 24), hoodU = clamp((f - 36) / 24), hoodA = sm((hoodU - 0.25) / 0.5), hp = L.head;
+  const lapPos = [mat.x + dE * 0.9 * mat.k, mat.y - 0.75 * mat.k], lp = [lapPos[0] + (hp[0] - lapPos[0]) * lift, lapPos[1] + (hp[1] - 0.1 * mat.k - lapPos[1]) * lift];
+  const lapB = f < 48 ? JD.blanket("lap", 0, { at: lp, k: mat.k, id: "bL" + Math.round(t * 30) }).svg : "";
+  const hood = hoodU > 0 ? JD.blanket("head", hoodU, { D, id: "bW28", k: mat.k }).svg : "";
+  const bl = (f < 24 ? lapBlanketAt(R, mat, t) : `<g opacity="${(1 - hoodA).toFixed(3)}">${lapB}</g>`) + (hoodU > 0 ? `<g opacity="${hoodA.toFixed(3)}">${hood}</g>` : "");
   x.face(g.face.x, g.face.y, 60); const mq = R.cam.project([MP[0], MP[1], 105]); x.face(mq.x, mq.y, 60);
   // layer order by depth: CLX (far -> near) Mother, girl, him; LAPW girl (far), Mother, him
   const people = A ? md.svg + md.rim + g.svg + g.prop + g.rimSvg + (f < 12 ? armOver(R, md, mat, dE, "mo28") : "") : g.svg + g.prop + g.rimSvg + md.svg + md.rim;
