@@ -29,14 +29,19 @@ const crone = preset("servant-brown", { owner: "crone", colours: { skin: "#e9e4d
 // the Taoist: the sword in the hand (28, 29) = no sword on the back; the gourd in the hand (30, 31) = no gourd on the belt
 const tao = preset("taoist-grey", { owner: "taoist", layers: ["crossCollar", "hairPin", "beltGourd"] });
 const tao2 = preset("taoist-grey", { owner: "taoist", layers: ["crossCollar", "hairPin", "backSword"] });
+const tao3 = preset("taoist-grey", { owner: "taoist", layers: ["crossCollar", "hairPin", "backSword", "beltGourd"] });   // shot 31: the sword on his back AND the gourd hung on the belt (it was in his hand at the end of 30)
 const her = PS.demon();
 const Ac = actor(crone, { dir: -1 }), At = actor(tao, { dir: 1 }), At2 = actor(tao, { dir: -1 }), A3 = actor(tao2, { dir: -1 }), Ah = actor(tao2, { dir: 1 });
+const E30 = process.env.P30 ? JSON.parse(process.env.P30) : {};
+const A3g = Ah;   // shot 30: the Taoist stands at the RIGHT of the frame (as his silhouette did in 29), the cloud is left of the gourd
 const Ad = actor(her, { dir: 1 });
 
 let LT = null;
 const light = (x) => (LT ??= PW.light(x.T, { fall: 0.5, blackIn: 0.4, blow: 3.80 }));
 const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotDawn(n)); return PK.SHOT_TH[n]; };
 const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.round(t * 30));
+// a floor line LOCKED to the world: its start is the world point the thing stands on, so a camera creep / push / shake moves the line with the floor (a foot or a prop on it only "slides" when it really moves over the floor)
+const worldFloor = (id, cam, w) => { const a = cam.project(w), b = cam.project([w[0] + 100, w[1], w[2]]); logSurface({ id, a: [a.x, a.y], b: [b.x, b.y] }); };
 const lampPx = (cam) => { const q = cam.project(PW.ANCHORS.s3Lamp); return [q.x, q.y]; };
 const room = (x, t, v, th, o = {}) => PB.bedroom(v, t, { lamp: PW.lampLevel(light(x).level("lamp", t), t), door: 1, th, faces: faceBoxes(), ...o });
 
@@ -44,7 +49,7 @@ const room = (x, t, v, th, o = {}) => PB.bedroom(v, t, { lamp: PW.lampLevel(ligh
 const BRUSH_REST = PW.ANCHORS.s3BrushFloor, BRUSH_ROT = 70;
 function brushAtRest(cam, t, mul = 1) {
   const q = cam.project(BRUSH_REST), k = q.s * mul;
-  logSurface({ id: "floorB", a: [0, q.y], b: [1080, q.y] });
+  worldFloor("floorB", cam, BRUSH_REST);
   logProp({ id: "brush", at: [q.x, q.y], base: [q.x, q.y], on: "floorB" });
   return PP.brush({ x: q.x, y: q.y, k, rot: BRUSH_ROT, t });
 }
@@ -68,7 +73,7 @@ function draw28(t, x) {
   // spec: her HEAD stops at the calc point (731, 863 at cx 400 = the projection of [-335, 120]): anchor the stop pose's head there
   const sStop = play(0.75 + (T_LAND - 59.45) * 1.5, Ac.run(2)), Ts = torso(sStop.pose, crone.fig.P), Ys = sStop.yaw * D2R, headOff = (Ts.head[0] * Math.cos(Ys) + Ts.head[2] * Math.sin(Ys)) * kC;
   const cAt = { x: qC.x - headOff + sC.x * kC, y: qC.y, k: kC, yaw: sC.yaw, on: "floor" };
-  logSurface({ id: "floor", a: [0, qC.y], b: [1080, qC.y] });
+  worldFloor("floor", cam, CRONE_FEET);
   const pileX = cAt.x + (E28.px ?? -1.7) * kC;                                                    // pileDx = -1.3 x facing (facing -1: screen right = behind her)
   const slide = () => PS.slideOff(her, crone, t - T_SLIDE, cAt, { pose: cpose, girl, face: "grind", pileDx: E28.pdx ?? -2 });
   // the demon's floor point while the skin leaves (the same head-target slideOff uses): all fours continues from it
@@ -102,7 +107,7 @@ function draw28(t, x) {
   }
   // ---- the Taoist: strike with up 1.2 wait 0 (Departure 14 fallback: armcheck fails the 0.4 s wind-up, so it starts 0.8 s earlier = the clip starts 58.77, no faster arm); the 6 f blow ENDS = lands at 60.17
   const qT = cam.project(TAO_FEET), kT = HH * qT.s * 1.06, sT = play(t - (T_LAND - 1.4), At.strike({ up: 1.2, wait: 0 }));
-  logSurface({ id: "floorT", a: [0, qT.y], b: [1080, qT.y] });
+  worldFloor("floorT", cam, TAO_FEET);
   const tAt = { x: qT.x + sT.x * kT, y: qT.y, k: kT, yaw: sT.yaw, on: "floorT" };
   const taoSvg = drawLayered(tao, sT.pose, tAt) + bodyLight(tao, sT.pose, tAt, { from: lp, col: PK.E.lamp, a: 0.3 });
   const sword = holdProp(tao, sT.pose, tAt, "L", PP.holdSpec("sword", kT / HH, { t }));
@@ -143,34 +148,36 @@ function draw29(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 30
 // the gourd's neck + cork in the prop's own frame (cm, from the grip): the cork centre (14 c, -18.7 - 24 c), the neck top (0, -17.5); the jump tilts / lifts the whole prop
 function gourdPoint(h, kcm, lx, ly, jump) {
-  const jp = clamp(jump), tilt = 8 * Math.sin(jp * Math.PI * 2) * D2R, dy = -5 * Math.sin(jp * Math.PI);
+  const jp = clamp(jump), tilt = 9 * Math.sin(jp * Math.PI * 2) * D2R, dy = -8 * Math.sin(jp * Math.PI);
   const ax = lx * Math.cos(tilt) - ly * Math.sin(tilt), ay = lx * Math.sin(tilt) + ly * Math.cos(tilt) + dy, r = h.rot * D2R;
   return [h.x + (ax * Math.cos(r) - ay * Math.sin(r)) * kcm, h.y + (ax * Math.sin(r) + ay * Math.cos(r)) * kcm];
 }
 const corkAt = (t) => (t < 63.65 ? 0 : t < 63.78 ? 0.35 * ease((t - 63.65) / 0.13) : t < 64.85 ? 0.35 : t < 64.95 ? 0.35 * (1 - (t - 64.85) / 0.10) : 0);
-const jumpAt = (t) => Math.max(0, ...[63.95, 64.30, 64.65].map((c) => Math.sin(Math.PI * clamp((t - c) / (4 * F30)))));
+// the 3 jumps sit on the smoke's 3 gulps (PS.smokeGulps: 63.95, 64.30, 64.65 on the burst clock), 6 f each, centred on the gulp: a smooth sine, no snap
+const jumpAt = (t) => Math.max(0, ...[63.95, 64.30, 64.65].map((c) => Math.sin(Math.PI * clamp((t - (c - 3 * F30)) / (6 * F30)))));
 function atRoom30(cam) { const q = cam.project([-400, -150, 0]); return { x: q.x, y: q.y, k: HH * q.s, yaw: 90 }; }
 function draw30(t, x) {
+  const NEAR = E30.near ?? "L", FAR = E30.far ?? "R";
   const th = mood(30), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s3-gourd", { F: lerp(1500, 1560, ease(u / dur)) }), cam = PW.camera(v);
   const lp = lampPx(cam), lv = PW.lampLevel(light(x).level("lamp", t), t);
-  const k = 246, P = tao2.fig.P, at0 = { x: 330, y: 620 + P.head * k, k };
+  const k = 246, P = tao2.fig.P, at0 = { x: 790, y: 620 + P.head * k, k };
   const g = cam.project(PW.ANCHORS.s3GourdHands), cork = corkAt(t), jump = jumpAt(t), kcm = k / HH;
-  const base = A3.rest(u);
+  const base = A3g.rest(u);
   // near hand = the gourd's grip (hold); far hand = the cork (the reach starts 0.2 s before the cut: the hand is already there at 63.60, no pop)
-  let st1 = reachTo(A3, base, "L", () => [(g.x - at0.x) / k, (at0.y - g.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  let st1 = reachTo(A3g, base, NEAR, () => [(g.x - at0.x) / k, (at0.y - g.y) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at = { x: at0.x + st1.x * k, y: at0.y, k, yaw: st1.Y, on: "floor" };
   logSurface({ id: "floor", a: [0, at0.y], b: [1080, at0.y] });
   // the gourd from the near hand (a probe of the cork point: the far hand needs it; the real draw is the one holdProp logs below)
   const spec = { ...PP.holdSpec("gourd", kcm, { cork, jump, t }), turn: false, rot0: 0 };   // the gourd hangs upright from the near hand whatever the forearm angle (neck + cork up)
-  const probe = holdProp(tao2, st1.pose, at, "L", spec), cp = gourdPoint(probe, kcm, 14 * cork, -18.7 - 24 * cork, jump);
-  st1 = reachTo(A3, st1, "R", () => [(cp[0] - at0.x) / k, (at0.y - cp[1]) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
+  const probe = holdProp(tao2, st1.pose, at, NEAR, spec), cp = gourdPoint(probe, kcm, 14 * cork, -18.7 - 24 * cork, jump);
+  st1 = reachTo(A3g, st1, FAR, () => [(cp[0] - at0.x) / k, (at0.y - cp[1]) / k], { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at2 = { x: at0.x + st1.x * k, y: at0.y, k, yaw: st1.Y, on: "floor" };
   const person = drawLayered(tao2, st1.pose, at2) + bodyLight(tao2, st1.pose, at2, { from: lp, col: PK.E.lamp, a: 0.3 });
-  const gh = holdProp(tao2, st1.pose, at2, "L", spec);
+  const gh = holdProp(tao2, st1.pose, at2, NEAR, spec);
   // the smoke: the SAME call as shot 29 (t - 62.60), continued; the room point projected in THIS view; the stream into the gourd's neck
   const neck = gourdPoint(gh, kcm, 0, -17.5, jump), lunge = PS.allFours(her, 2.10 + 0.4, FOURS29);
-  const smoke = PS.smokeBurst(her, lunge.pose, t - T_BURST, atRoom30(cam), { st: lunge.st, dir: 1, to: neck, streamAt: 1.20 });
+  const smoke = PS.smokeBurst(her, lunge.pose, t - T_BURST, atRoom30(cam), { st: lunge.st, dir: 1, to: neck, streamAt: 1.20, cloud: E30.cloud ?? [260, 1560], cloudK: E30.ck ?? 215 });
   const pool = floorPool({ x: at2.x, y: Math.min(1860, at2.y), rx: 1.4 * k, col: PK.E.lampPool, k: lv * 0.5 });
   const S = room(x, t, v, th);
   return finish(S.back + pool + smoke + person + gh.svg + S.mid + S.front + S.light, t);
@@ -192,8 +199,8 @@ function draw31(t, x) {
   let st1 = reachTo(A3, base, "L", () => onRoll(0.45), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   st1 = reachTo(A3, st1, "R", () => onRoll(1.0), { t: u, t0: -0.25, ramp: 0.25, pose: "hold", step: false });
   const at = { x: qT.x + st1.x * kT, y: qT.y, k: kT, yaw: st1.Y, on: "floor" };
-  logSurface({ id: "floor", a: [0, qT.y], b: [1080, qT.y] });
-  const person = (cam.depth([-330, 20, 0]) > 60 ? drawLayered(tao2, st1.pose, at) + bodyLight(tao2, st1.pose, at, { from: lp, col: PK.E.lamp, a: 0.3 }) : "");
+  worldFloor("floor", cam, [-330, 20, 0]);
+  const person = (cam.depth([-330, 20, 0]) > 60 ? drawLayered(tao3, st1.pose, at) + bodyLight(tao3, st1.pose, at, { from: lp, col: PK.E.lamp, a: 0.3 }) : "");
   const roll = skinCloth(crone, "roll", ease((t - 65.30) / 1.0), { at: { x: qR.x, y: qR.y, k: kR }, rot: 0, lining: girl });
   const pool = floorPool({ x: qT.x, y: qT.y, rx: 1.4 * kT, col: PK.E.lampPool, k: lv * 0.5 });
   const S = room(x, t, v, th);
