@@ -6,3 +6,8 @@
 - D2 Mother's `worn` face reads OLD (cheek lines like an elder) and stern (brows). Worn = tired, not old: drop the cheek
   lines, keep the under-eye shadow wedges + lids, brows level/soft (only inner end slightly up in tearful).
 - Keep: girl-linen (good), madder palette, shawlCross.
+## K3 stock moves (sheet stock-leeds-moves.jpg)
+- D3 lapHold 3/4: both elbows flared wide (akimbo): arms must wrap DOWN round the head on the lap (near forearm over his
+  neck, far mitten on his poll), elbows close to the body (picture-plane pole, flatPoleY).
+- D4 openArms reads as reaching forward flat: DESIGN asks both arms 0.85 reach, 30 deg below level, palms up, a little wide (welcoming).
+- Note: headInBed child row fails (plait has no R in headInBed): the girl in bed (shot 10) is under the quilt facing up; shot spec stages it so.
