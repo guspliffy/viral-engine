@@ -25,6 +25,7 @@
 //     clearance(x, y) = the tallest h (cm) at plan point (x, y) that still shows BELOW the eave fringe from this camera (the sight line must pass under the fringe, h 172 at y 240): at his folded mark (-40, 140)
 //             P-YARD gives 201 cm, P-GIRL 200, P-RUN 195, so his head at 240 (K4 himHead1) and a hat on it are covered by the thatch: the director decides (stoop to <= ~195, or let the fringe cover the hat).
 //   SP.plain(view, t, o) -> svg string (sky, moon, stars, far tree line, morichal, ground to the horizon, termite mounds, cattle path): for the crack view (K9). o { seed, moon true, tufts true }.
+//   YARD DETAIL (FABLE-CHECK 13): SP.YARD_DETAIL { path (cattle path points + widths), tufts (12 plan points), mounds (2 curupas), fence (the corral's W-post shadows raked WSW) } is drawn into S.back after the yard (porch() only, not plain()).
 //   SP.PROPS (the S1 prop list with plan positions), SP.EAVE { y 240, top 190, under 172 }, SP.WALL_Y 18 (the S wall's porch face; K4's door anchors sit at y 0, 18 cm behind it).
 // AT (screen): girlSeat girlFace himFeet himHead (folded mark) riseFeet riseHead (-180,360) doorBase doorTop doorMid hammockLow hookW hookE sillW sillE moon (if on frame).
 // ASSUMPTIONS: posts are cut at the thatch underside (K4's postTop 205 would pierce the thatch); roof x -460..460 (the porch overhangs the house by 160 cm each side); the wall's outer face is y 18;
@@ -205,7 +206,7 @@ function yardAndFloor() {
     const a = pr(-512, 330, 0), b = pr(408, 330, 0); if (a.z > 10 && b.z > 10) s += `<path d="M${n(a.x)},${n(a.y)} L${n(b.x)},${n(b.y)}" stroke="${mix(M.earthLit, M.moon, 0.4)}" stroke-width="${n(Math.max(2, 2.5 * a.s))}" opacity=".55"/>`;
   }
   // the moonlit yard (y 330 out): packed earth, brush marks, swept arcs, pebbles
-  { const q = CAM.poly([[-2600, 332, 0], [2600, 332, 0], [2600, 1300, 0], [-2600, 1300, 0]], 160); if (q.length > 2) { const d = D(q), bb = bboxOf(q), cs = Math.min(3, pr(0, 600, 0).s);
+  { const q = CAM.poly([[-2600, 332, 0], [2600, 332, 0], [2600, 1300, 0], [-2600, 1300, 0]], 30); if (q.length > 2) { const d = D(q), bb = bboxOf(q), cs = Math.min(3, pr(0, 600, 0).s);
     s += clip(d, LK.patches([bb[0], Math.max(bb[1], 0), bb[2], Math.min(bb[3], H)], [mix(M.earthLit, M.earth, 0.3), mix(M.earthLit, M.moon, 0.2), mix(M.earthLit, M.plain, 0.3)], 55, 7, 0.22) + LK.dabs([bb[0], Math.max(bb[1], 0), bb[2], Math.min(bb[3], H)], 160, 57, [mix(M.earthLit, M.earth, 0.35), mix(M.earthLit, M.moon, 0.3)], 60 * cs + 14, 5 + 6 * cs, 0.3));
     for (let i = 0; i < 26; i++) { const cx = -900 + 1800 * hash(i + 210), cy = 420 + 520 * hash(i + 220), r = 40 + 55 * hash(i + 230), a0 = rad(200 + 80 * hash(i + 240)), pts = [];
       for (let k = 0; k <= 8; k++) { const a = a0 + rad(70) * k / 8, p = pr(cx + r * Math.cos(a), cy + r * 0.6 * Math.sin(a), 0); if (p.z > 10) pts.push([p.x, p.y]); }
@@ -217,6 +218,55 @@ function yardAndFloor() {
     for (let k = 0; k <= 8; k++) { const a = lerp(a0, a1, k / 8); const x = cx + r * Math.cos(a), y = cy + r * 0.45 * Math.sin(a); if (y > 24 && y < 236 && Math.abs(x) < 450) { const p = pr(x, y, 0); if (p.z > 10) pts.push([p.x, p.y]); } }
     if (pts.length > 2) s += `<path d="M${pts.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}" stroke="${mix(M.earth, M.earthLit, 0.35)}" stroke-width="${n(clamp(1.6 * pr(cx, cy, 0).s, 1.3, 9))}" fill="none" stroke-linecap="round" opacity=".42"/>`;
   }
+  return s;
+}
+// ---------------------------------------------------------------- FABLE-CHECK 13 (11 Dec): the moonlit yard (plan y 330..900) is not a flat pale sheet any more: a cattle path, 12 grass tufts, 2 termite mounds, the fence shadow.
+// All in plan cm, all inside the yard (y 330..900, x -700..700), projected through the view; tufts keep 300 cm from the lens (no front grass).
+export const YARD_DETAIL = {
+  path: { pts: [[-260, 520], [-120, 470], [20, 415], [250, 382], [500, 362], [760, 346]], w0: 70, w1: 52 },   // cattle path: pale worn earth, hoof pocks, winds E-W across the yard
+  tufts: Array.from({ length: 12 }, (_, i) => [Math.round(-120 + 450 * hash(i * 3 + 401)), Math.round(338 + 140 * hash(i * 3 + 402))]),
+  mounds: [{ x: 70, y: 352, h: 70 }, { x: 190, y: 445, h: 95 }],   // curupas
+  fence: { x: 700, ys: [300, 450, 750], post: 150, dir: [-0.99, 0.14], len: 900 },   // shadows of the corral's W posts + rails, raked W (a painter's cheat: flatter and longer than the moon's 190 cm so it crosses the visible yard)
+};
+function yardDetail() {
+  let s = ""; const Y = YARD_DETAIL, Cx = V.C[0], Cy = V.C[1];
+  const earth = mix(M.earthLit, M.earth, 0.55), dark = mix(M.earth, LK.INK, 0.35);
+  // the fence shadow first (lowest): one tapering bar per corral W post (x 700), the rails as a thin dark band between the bars' tips
+  const F = Y.fence, sh = mix(M.earth, E.shadowGround, 0.45), tips = [];
+  for (const y of F.ys) {
+    const L = F.len * (0.9 + 0.1 * hash(y)), x1 = F.x + F.dir[0] * L, y1 = Math.min(900, y + F.dir[1] * L), w = 12;
+    const q = [pr(F.x, y, 0), pr(F.x + F.dir[0] * L, y + F.dir[1] * L, 0)]; if (y + F.dir[1] * L > 900 || y < 330 && y + F.dir[1] * L < 330) continue;
+    const a = pr(F.x - w * 0.3, y - w, 0), b = pr(F.x + w * 0.3, y + w, 0), c = pr(x1 + w * 0.3, y1 + w * 0.5, 0), d = pr(x1 - w * 0.3, y1 - w * 0.5, 0);
+    if (a.z > 30 && b.z > 30 && c.z > 30 && d.z > 30) s += `<path d="${D([[a.x, a.y], [b.x, b.y], [c.x, c.y], [d.x, d.y]])}" fill="${sh}" opacity=".5"/>`;
+    tips.push([x1, y1, y]);
+  }
+  for (let i = 0; i + 1 < tips.length; i++) { const A = tips[i], B = tips[i + 1]; for (const f of [0.25, 0.55, 0.85]) {
+    const a = pr(lerp(F.x, A[0], f), lerp(A[2], A[1], f), 0), b = pr(lerp(F.x, B[0], f), lerp(B[2], B[1], f), 0);
+    if (a.z > 30 && b.z > 30 && Math.min(A[1], B[1]) > 330) s += `<path d="M${n(a.x)},${n(a.y)} L${n(b.x)},${n(b.y)}" stroke="${sh}" stroke-width="${n(Math.max(1.5, 2.4 * a.s))}" opacity=".4" stroke-linecap="round"/>`; } }
+  const sFence = s; s = "";
+  // cattle path
+  { const P = Y.path.pts, L = [], R = [], N = 44;
+    for (let i = 0; i <= N; i++) { const u = i / N * (P.length - 1), j = Math.min(P.length - 2, Math.floor(u)), f = u - j, A = P[j], B = P[j + 1];
+      const x = lerp(A[0], B[0], f), y = lerp(A[1], B[1], f) + 9 * Math.sin(i * 0.45), dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || 1, w = lerp(Y.path.w0, Y.path.w1, i / N) / 2 * (1 + 0.08 * Math.sin(i * 0.8));
+      const p0 = pr(x - dy / l * w, y + dx / l * w, 0), p1 = pr(x + dy / l * w, y - dx / l * w, 0); if (p0.z > 40 && p1.z > 40) { L.push([p0.x, p0.y]); R.push([p1.x, p1.y]); } }
+    if (L.length > 3) {
+      const d = D([...L, ...R.slice().reverse()]);
+      s += `<path d="${d}" fill="${earth}" opacity=".78"/>` + `<path d="M${L.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}" stroke="${dark}" stroke-width="2.2" fill="none" opacity=".35"/>` + `<path d="M${R.map((p) => `${n(p[0])},${n(p[1])}`).join("L")}" stroke="${mix(M.earthLit, M.moon, 0.5)}" stroke-width="2" fill="none" opacity=".45"/>`;
+      for (let i = 0; i < 26; i++) { const u = (i + 0.5) / 26 * (P.length - 1), j = Math.min(P.length - 2, Math.floor(u)), f = u - j, A = P[j], B = P[j + 1], x = lerp(A[0], B[0], f) + jit(i * 5 + 1, 26), y = lerp(A[1], B[1], f) + jit(i * 5 + 2, 20), q = pr(x, y, 0);
+        if (q.z < 60 || !onScr(q, 20)) continue; s += `<path d="${blob(ellp(q.x, q.y, Math.max(3, 7 * q.s), Math.max(2, 3.6 * q.s), i + 900, 8, 0.2))}" fill="${dark}" opacity=".42"/>`; } } }
+  s += sFence;   // the fence shadow lies over the path
+  // two curupas (termite mounds): cone + shaded side + a pale lip, ground shadow raked away from the moon
+  for (const [i, m] of Y.mounds.entries()) { const b = pr(m.x, m.y, 0), tp = pr(m.x, m.y, m.h); if (!onScr(b, 120) || b.z < 250) continue;
+    const w = 32 * b.s, col = mix(M.plain, M.mud, 0.62), sx = pr(m.x - 40, m.y + 70, 0);
+    s += `<path d="M${n(b.x - w * 1.5)},${n(b.y + 3)} L${n(sx.x)},${n(sx.y)} L${n(b.x + w)},${n(b.y + 3)} Z" fill="${sh}" opacity=".35"/>`
+      + `<path d="M${n(b.x - w)},${n(b.y + 3)} Q${n(b.x - w * 0.6)},${n(tp.y + (b.y - tp.y) * 0.3)} ${n(tp.x)},${n(tp.y)} Q${n(b.x + w * 0.6)},${n(tp.y + (b.y - tp.y) * 0.3)} ${n(b.x + w)},${n(b.y + 3)} Z" fill="${col}"/>`
+      + `<path d="M${n(b.x + w * 0.1)},${n(b.y + 3)} Q${n(b.x + w * 0.3)},${n(tp.y + (b.y - tp.y) * 0.4)} ${n(tp.x)},${n(tp.y)} Q${n(b.x + w * 0.6)},${n(tp.y + (b.y - tp.y) * 0.3)} ${n(b.x + w)},${n(b.y + 3)} Z" fill="${mix(col, LK.INK, 0.4)}" opacity=".6"/>`
+      + `<path d="M${n(tp.x - w * 0.3)},${n(tp.y + (b.y - tp.y) * 0.2)} Q${n(tp.x)},${n(tp.y - 2)} ${n(tp.x + w * 0.2)},${n(tp.y + (b.y - tp.y) * 0.15)}" stroke="${mix(M.earthLit, M.moon, 0.5)}" stroke-width="${n(Math.max(1.5, 2 * b.s))}" fill="none" opacity=".5"/>`; }
+  // twelve short grass tufts
+  Y.tufts.forEach(([x, y], k) => { if (Math.hypot(x - Cx, y - Cy) < 300) return; const q = pr(x, y, 0); if (!onScr(q, 80) || q.z < 120) return;
+    const sz = Math.min(90, 30 * q.s), col = mix(M.plain, M.palm, 0.45 + 0.2 * hash(k + 410)), li = mix(M.plain, M.earthLit, 0.55); let g = "";
+    for (let j = 0; j < 6; j++) { const lx = jit(k * 7 + j, sz * 0.7), hh = sz * (0.7 + 0.9 * hash(k * 7 + j + 2)); g += `<path d="M${n(q.x + lx)},${n(q.y)} q${n(jit(k + j, sz * 0.3))},${n(-hh * 0.6)} ${n(jit(k + j + 8, sz * 0.5))},${n(-hh)}" stroke="${j % 2 ? col : li}" stroke-width="${n(Math.max(1.6, sz * 0.12))}" stroke-linecap="round" fill="none"/>`; }
+    s += g; });
   return s;
 }
 function fenceCorral() {
@@ -475,7 +525,7 @@ export function porch(view, t = 0, o = {}) {
   const dg = o.doorGlow ?? (o.shot ? SW.lightTimeline(o.shot, t).doorGlow : 1), roofFront = o.roofFront ?? V.name !== "P-LOW";
   let back = plainInner(t, o);
   const sk = (k) => (o.skip || []).includes(k);   // debugging: o.skip = ["yard", "fence", "house", "props", "under", "roof"]
-  if (!sk("yard")) back += yardAndFloor(); if (!sk("fence")) back += fenceCorral(); if (!sk("house")) back += house(dg);
+  if (!sk("yard")) back += yardAndFloor() + yardDetail(); if (!sk("fence")) back += fenceCorral(); if (!sk("house")) back += house(dg);
   if (o.props !== false && !sk("props")) back += bench() + broom() + saddleOnRack();
   if (!sk("under")) back += underside();
   let front = "";
