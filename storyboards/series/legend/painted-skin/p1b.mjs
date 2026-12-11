@@ -62,7 +62,7 @@ function draw4(t, x) {
   const v = PW.view("s1-from-inside", { F: lerp(1500, 1560, ease(u / dur)), cy: 1210 }), cam = PW.camera(v);
   const lv = PW.lampLevel(L.level("candle1", t), t);
   const h = SD.hole(v);
-  const k = 370, hc = [h.c[0] + 290, h.c[1] - 310];
+  const k = 370, hc = [h.c[0] + 350, h.c[1] - 310];   // DEPARTURE: spec hole.x + 290; the reworked hole is 289 px half-wide, at +290 the head (130 px radius) is 0-10 px from its outline, at +350 it is >= 45 (measured)
   AT4 ??= atForHead(girl, Ag.rest(0).pose, 35, k, hc);
   // ---- Wang's eye in the hole (slots.back): front view yaw 0, head centre = hole centre + [0, -0.06 k], k = 25.5 s at [-2, 8, 135]
   const wq = cam.project([-2, 8, 135]), wk = HH * wq.s;
@@ -73,11 +73,13 @@ function draw4(t, x) {
     wangSvg = drawLayered(wang, wpose, wat);
   }
   // ---- the girl (slots.mid): turn clip from 6.48, `at` fixed from her rest head
-  const gs = girl4(t), at = { ...AT4, yaw: gs.yaw, x: AT4.x + gs.x * k };
+  const gs = girl4(t);
+  let at = { ...AT4, yaw: gs.yaw, x: AT4.x + gs.x * k };
+  { const hp = headProbe(girl, gs.pose, at); at = { ...at, x: at.x + hc[0] - hp[0], y: at.y + hc[1] - hp[1] }; }   // head target every frame (the turn swings the head about the body origin: it would sweep over the hole)
   const gSvg = drawLayered(girl, gs.pose, at);
   const gLit = bodyLight(girl, gs.pose, at, { from: [1080, 1500], col: PK.E.candle, a: 0.3 });
   const S = SD.layers(v, t, { candle: lv, t, faces: faceBoxes() });
-  const set = S.back + wangSvg + S.mid + gSvg + gLit + S.wall + S.yard + S.front + S.light;
+  const set = S.back + wangSvg + S.mid + S.wall + S.yard + gSvg + gLit + S.front + S.light;   // the girl is nearer than the wall (slots.mid would put the wall over her)
   const fb = faceBoxes().find((f) => f.owner === "girl");
   if (fb && t < 8.05) x.face(fb.x, fb.y, 0.45 * k);
   return finish(set, t);
@@ -104,12 +106,12 @@ function draw5(t, x) {
 const RUN_AT = 11.80, GATE_DX = 20;
 let CLIP6 = null, WX0 = null;
 const run6 = (t, x) => { CLIP6 ??= Aw.run(14); return play(2.0 * (t - x.t0), CLIP6); };
-function wx0(x) {   // world x (cm) of the run's origin so that his x at 11.80 is 20 px left of the gate centre
+function wx0(x) {   // world x (cm) of the run's plan point so that his head x at 11.80 is 20 px left of the gate centre (the run travels INSIDE the pose: pose.root, state.x stays 0)
   if (WX0 == null) {
-    const v = PW.view("s1-courtyard-wide", { C: [310 + 40 * ease((RUN_AT - x.t0) / 2.2), 760, 85] }), cam = PW.camera(v);
-    const gq = cam.project(PW.ANCHORS.s1GateC), pr = cam.project([PW.ANCHORS.s1GateC[0], 75, 0]);
-    const pxPerCm = pr.s, gx = PW.ANCHORS.s1GateC[0] + (gq.x - GATE_DX - cam.project([PW.ANCHORS.s1GateC[0], 75, 0]).x) / pxPerCm;
-    WX0 = gx - run6(RUN_AT, x).x * HH;
+    const v = PW.view("s1-courtyard-wide", { C: [310 + 40 * ease((RUN_AT - x.t0) / 2.2), 760, 85] }), cam = PW.camera(v), G = PW.ANCHORS.s1GateC;
+    const gq = cam.project(G), pr = cam.project([G[0], 75, 0]), s = run6(RUN_AT, x);
+    const off = headProbe(wang, s.pose, { x: 0, y: 0, k: 100, yaw: s.yaw, on: "floor" })[0] / 100 * HH * pr.s;   // px the head sits right of the plan point at 11.80
+    WX0 = G[0] + (gq.x - GATE_DX - off - pr.x) / pr.s;
   }
   return WX0;
 }
@@ -119,14 +121,14 @@ function draw6(t, x) {
   const lv = PW.lampLevel(L.level("candle1", t), t);
   const win = clamp(L.level("studyWin", t));
   // ---- Wang: run clip at 2x cadence, out leg only, yaw as the clip plays (profile, running east)
-  const s = run6(t, x), P0 = [wx0(x) + s.x * HH, 75, 0], q = cam.project(P0), k = HH * q.s;
+  const s = run6(t, x), P0 = [wx0(x), 75, 0], q = cam.project(P0), k = HH * q.s;
   const hy = 0;   // pose.head.yaw offset: one look back toward the window 10.70-10.95, hold to 11.20, back by 11.45
   const lk = ease((t - 10.70) / 0.25) * (1 - ease((t - 11.20) / 0.25));
   const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + hy - 70 * lk }, expr: { state: "fear", blink: 0 } };
   const at = { x: q.x, y: q.y, k, yaw: s.yaw, on: "floor" };
   logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
   const wSvg = drawLayered(wang, pose, at);
-  const mq = cam.project([wx0(x) + s.x * HH, 75, 0]);
+  const mq = q;
   const pool = floorPool({ x: mq.x, y: q.y, rx: 1.4 * k, col: PK.E.moon, a: 0.2 });
   const wLit = bodyLight(wang, pose, at, { from: [900, 0], col: PK.E.moon, a: 0.2, mode: "multiply" });
   // ---- her silhouette in the window: stock girl pose A3.stand (yaw -90, profile) as one flat shape, head at s1WindowC + [0, -10]
