@@ -2,8 +2,9 @@
 // Measured on Kishi, Rawhead, Hand of Glory and Kuchisake-onna: $81-118 a video (cap 4 % = $56). Two causes are fixed
 // here in code, because the same lines in words did not hold:
 //   meter:     every agent the thread spawns gets the thread's real spend so far (thread + all its agents, summed from
-//              the transcripts). At the cap new agents are refused (running ones always finish) until Jonny answers
-//              a card: `jonny-ok: <his words>` in the prompt. The clerk still runs, so delivery never stalls.
+//              the transcripts) next to the phase targets, so the thread sees which phase runs over. It never stops a
+//              spawn (Jonny 11 Dec 2026, cost analysis: "we shouldnt cap any step but still look for cost improvement";
+//              the old $44 stop fired after the design wave in both Painted Skin and El Silbon and every card was "go on").
 //   call-back: a SendMessage to an agent that has been idle over 5 min with a context over 100k rebuilds that whole
 //              context (the cache is gone): Hand of Glory and Kuchisake-onna called 14-16 such builders back for the
 //              fix pass. Refused; a fix goes to a fresh agent with only its item list and its file.
@@ -18,8 +19,10 @@ export const PRICE = {
   fable: { in: 8, read: 0.2, w5: 10, w1: 16, out: 40 },
   haiku: { in: 1, read: 0.05, w5: 1.25, w1: 2, out: 5 },
 };
-// A video may use 4 % of the week ($56); the story thread takes ~$12 of it, so a thread stops at $44.
-export const CAP = Number(process.env.SPEND_CAP_USD || 44);
+// Build-thread targets per phase (cost analysis 11 Dec 2026; Painted Skin measured design ~$45, board ~$40, check $8.50,
+// fix $37.50, render + delivery $7). Cumulative: the meter says which phase the spend so far is past. Not a stop.
+export const TARGETS = [["design", 25], ["board", 35], ["check + Sol", 8], ["fix pass", 15], ["render + delivery", 5]];
+export const TARGET_TOTAL = TARGETS.reduce((a, [, v]) => a + v, 0);
 export const BIG_CONTEXT = 100000, IDLE_MS = 5 * 60 * 1000;
 const ESCAPE = "jonny-ok:";
 
@@ -67,20 +70,15 @@ export function threadSpend(transcriptPath) {
 
 const usd = (n) => `$${n.toFixed(2)}`;
 
-// PreToolUse on Agent/Task in the thread: { deny } over the cap, else { note } for the thread's context
+// PreToolUse on Agent/Task in the thread: { note } with the spend so far and the phase targets (never a deny)
 export function meter(input, spent = threadSpend(input.transcript_path)) {
   if (input.agent_id || !/^(Agent|Task)$/.test(String(input.tool_name || "")) || spent == null) return null;
-  const t = input.tool_input || {};
-  const line = `Spend meter: this thread and its agents have used ${usd(spent)} of its ${usd(CAP)} ` +
-    "(4 % of the week per video minus the story thread; docs/rules/cost.md).";
-  if (spent < CAP || t.subagent_type === "clerk" || String(t.prompt || "").includes(ESCAPE)) {
-    return { note: spent >= 0.75 * CAP && spent < CAP ? `${line} Plan the rest to fit.` : line };
-  }
+  let sum = 0;
+  const marks = TARGETS.map(([p, v]) => `${p} ${usd(v)} (to ${usd((sum += v))})`).join(", ");
   return {
-    deny: `${line} Over the cap: no new agents (running ones finish; the clerk still runs). Ask Jonny with ONE ` +
-      "request_decision card: 'Finish lean' (recommended: render and deliver what is built, leftovers named) or " +
-      "'Go on' (say how many agents and the estimated $). Keep working without new agents meanwhile; after his go " +
-      `put \`${ESCAPE} <his words>\` in the prompt.`,
+    note: `Spend meter: this thread and its agents have used ${usd(spent)}. Build targets per phase: ${marks}; ` +
+      `${usd(TARGET_TOTAL)} in all (docs/rules/cost.md). Write the meter at each phase's first spawn into DELIVERY.md's ` +
+      "cost table (phase, target, actual); a phase over its target gets one line on why.",
   };
 }
 
