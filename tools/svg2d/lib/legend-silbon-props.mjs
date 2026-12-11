@@ -67,7 +67,7 @@ function C() {
     cord: M.cane, cordS: mix(M.cane, M.caneL, 0.5), tin: M.tin, tinS: mix(M.tin, M.tinL, 0.34), tinH: wh(M.tin, 0.55), rim: M.tinRim, rimS: mix(M.tinRim, M.tinRimL, 0.45), iron: mix(M.pot, M.tinL, 0.35), rust: mix(M.clay, M.pot, 0.4),
     tallow: mix(M.bone, E.candle, 0.4), tallowS: mix(M.bone, M.clay, 0.45), tallowH: wh(mix(M.bone, E.candle, 0.5), 0.3),
     bone: M.bone, boneS: mix(M.bone, M.boneL, 0.38), boneH: wh(M.bone, 0.55), wood: M.wood, woodS: M.woodT, woodH: wh(M.wood, 0.25), clay: M.clay, clayS: mix(M.clay, M.clayL, 0.45), clayH: wh(M.clay, 0.25),
-    sack: mix(M.cane, M.mud, 0.55), sackS: mix(mix(M.cane, M.mud, 0.55), M.caneL, 0.45), weave: mix(M.cane, M.sheet, 0.35),
+    sack: mix(M.cane, M.clay, 0.3), sackS: mix(mix(M.cane, M.clay, 0.3), M.clayL, 0.5), weave: mix(M.cane, M.sheet, 0.45),
     smoke: mix(E.moonPool, M.under, 0.5), dust: mix(M.earthLit, M.bone, 0.4), shadow: E.shadowGround,
   };
 }
