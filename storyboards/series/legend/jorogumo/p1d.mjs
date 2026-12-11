@@ -60,7 +60,7 @@ function dadPole(view, t, o) {
   const HR = [at.x + (o.hand?.[0] ?? 0.80) * at.k, at.y - (o.hand?.[1] ?? 4.3) * at.k];
   const T = [pq.x, pq.y + o.depth * pq.s];                                   // the tip (px), below the water by depth cm
   const dv = [T[0] - HR[0], T[1] - HR[1]], dl = Math.hypot(...dv), d = [dv[0] / dl, dv[1] / dl];
-  const kp = dl / (300 - 55);                                                 // px per cm along the pole (it points into the picture: foreshortened)
+  const kp = o.kp ?? 1.3;                                                     // px per cm along the pole: it points into the picture (foreshortened) so it stays readable; the part past the tip point runs under the water (faint copy)
   const ang = Math.atan2(d[1], d[0]) * 180 / Math.PI, B = [HR[0] + d[0] * 70 * kp, HR[1] + d[1] * 70 * kp];
   st = reachTo(AD, st, "R", () => hh(HR), { t, t0: -100, ramp: 0.4, pose: "hold", step: false });
   st = reachTo(AD, st, "L", () => hh(B), { t, t0: -100, ramp: 0.4, pose: "hold", step: false });
@@ -69,7 +69,7 @@ function dadPole(view, t, o) {
   const body = drawLayered(dad, pose, at);
   const prop = { id: "pole", grip: [d[0] * 55, d[1] * 55], k: kp, turn: false, rot0: 0, draw: (x, y) => JP.prop("pole", x, y, kp, { ang, water: pq.y }, t) };
   const h = holdProp(dad, pose, at, "R", prop);
-  return { svg: body + h.svg, at, tip: { x: pq.x, y: pq.y }, entry: JP.LAST?.entry ?? null, head: [at.x, at.y - 6.8 * at.k], grips: [HR, B] };
+  return { svg: body + h.svg, at, tip: (() => { const e = JP.LAST?.entry; return e ? { x: e.x ?? e[0], y: e.y ?? e[1] } : { x: pq.x, y: pq.y }; })(), head: [at.x, at.y - 6.8 * at.k], grips: [HR, B] };
 }
 
 // ---------------------------------------------------------------- shot 13
@@ -129,11 +129,103 @@ function shot15(t, x) {
   }
   return shot15B(t, x);
 }
-function shot15B(t, x) { return ""; }
+// ---- shot 15B: the father on the bank (F-BANK), her palms + the axe at the frame bottom
+function shot15B(t, x) {
+  const cut = x.cut[0] ?? 29.6, uB = t - cut, view = FW.VIEWS["F-BANK"], S = begin(view, t, 0.70);
+  const q = FW.anchor(view, "fatherBank"), at = { x: q.x, y: q.y, k: q.k, yaw: 30, on: "floor" }, kcm = q.k / HH;
+  const rq = FW.anchor(view, "riseAt"), handed = uB >= 0.80;
+  const r = J.joroRise(9);
+  const W = woman(view, t, { rs: r, axe: !handed, face: "sweet", blink: 0, tilt: 10 });
+  const hh = (p) => [(p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
+  const nod = (uB >= 0.05 && uB < 0.35 ? 10 * Math.sin(Math.PI * (uB - 0.05) / 0.30) : 0) + (uB >= 0.60 && uB < 0.70 ? 4 * Math.sin(Math.PI * (uB - 0.60) / 0.10) : 0);
+  const rest = AD.rest(t, { expr: "fear", head: { nod } });
+  let st = { ...rest, Y: at.yaw };
+  const P = W.D.palms, shake = (k0) => 0.015 * at.k * Math.sin(2 * Math.PI * 9 * t + k0);
+  const tA = () => [P.R[0] + shake(0.0), P.R[1] + shake(1.3)], tB = () => [P.L[0] + shake(2.1), P.L[1] + shake(3.4)];
+  const o0 = { t, t0: cut + 0.30, ramp: 0.30, pose: "hold", step: false };
+  st = reachTo(AD, st, "R", () => hh(tA()), o0);
+  let svg, axe = "";
+  const spec = JP.holdSpec("axe", kcm, { state: "held" });
+  if (handed) {
+    // his R hand holds the axe (same grip point as the palms contact), his L stays on the haft
+    const h0 = holdProp(dad, st.pose, at, "R", spec);
+    const hd = rot2([0, -42 * kcm], h0.rot), Ltg = [h0.x + hd[0], h0.y + hd[1]];
+    st = reachTo(AD, st, "L", () => hh(Ltg), { ...o0, t0: cut + 0.30 });
+    floorLog(at.y);
+    svg = drawLayered(dad, st.pose, at); const h = holdProp(dad, st.pose, at, "R", spec); axe = h.svg;
+  } else {
+    st = reachTo(AD, st, "L", () => hh(tB()), o0);
+    floorLog(at.y);
+    svg = drawLayered(dad, st.pose, at);
+    if (uB >= 0.30) axe = "";   // the axe lies on her palms (drawn with her)
+  }
+  x.face(at.x, at.y - 6.8 * at.k, 0.5 * at.k);
+  const pole = JP.prop("pole", at.x - 250, at.y + 0.25 * at.k, 1.6, { ang: 6 }, t);   // Departure 4: the pole lies on the bank at his feet
+  const rl = [];
+  for (let i = 0; i < 5; i++) rl.push({ x: rq.x, y: rq.y, t0: x.t0 + 0.10 + 0.5 * i, k: 0.9 * rq.k, n: 2, life: 1.6 });
+  return S.back + W.svg + S.veil + S.mid + pole + svg + axe + FW.rings(rl, t) + S.front + finish(t);
+}
+
+// ---------------------------------------------------------------- the sandal on the strap (16, 17): a pendulum behind her hand
+// grip(lift) samples: drawJoro's own strap point at 9 lift values (silent), then the hand path is read from the table
+function strapTable(base, lifts) { return lifts.map((l) => J.drawJoro({ ...base, lift: l }, { silent: true }).strap.at); }
+const lerpP = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+function sandalFor(handAt, t, u, waterY, dropT0) {
+  return (D) => {
+    const dr = dropT0 != null && u >= dropT0 ? (u - dropT0) % 1.4 : undefined;
+    return JP.prop("sandal", D.strap.at[0], D.strap.at[1], D.strap.kcm, { state: "strap", wet: 1, dir: D.strap.side, hand: handAt, sim0: 0, drop: dr, dropLand: waterY + 6 }, u);
+  };
+}
 
 // ---------------------------------------------------------------- shot 16
-function shot16(t, x) { return ""; }
-function shot17(t, x) { return ""; }
+function shot16(t, x) {
+  const u = x.u, push = 1 + 0.06 * ease((u - 1.5) / (4.1 - 1.5)), v0 = FW.VIEWS["F-RISE"], view = reframe(v0, 1.5 * push, FACE_P, [540, 1000]), S = begin(view, t, 0.90);
+  const r = J.joroRise(9), q = FW.anchor(view, "riseAt");
+  const tw = J.joroHeld ? 33.97 : 0, held = t >= tw ? J.joroHeld(t - tw) : 0;
+  const talk = Math.max(x.talk("L07", t), x.talk("L08", t));
+  const lift = (uu) => ease((uu - 0.10) / 0.50);
+  const base = { x: q.x, y: q.y, k: q.k, yaw: 0, t, face: "sweet", ...r.st, hands: "strap", clip: false };
+  const lifts = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => i / 8), tab = strapTable(base, lifts);
+  const grip = (l) => { const f = clamp(l) * 8, i = Math.min(7, Math.floor(f)); return lerpP(tab[i], tab[i + 1], f - i); };
+  const handAt = (tt) => grip(lift(tt));
+  const W = woman(view, t, { rs: r, face: "sweet", held, talk, blink: held > 0 || t > tw - 0.3 ? 0 : J.joroBlink(t), hands: "strap", lift: lift(u), sandal: sandalFor(handAt, t, u, q.y, 0.45) });
+  x.face(W.face[0], W.face[1], 0.5 * q.k);
+  const rl = [{ x: grip(lift(0.30))[0], y: q.y, t0: x.t0 + 0.30, k: 0.5 * q.k, n: 3, life: 1.8 }];
+  for (let i = 0; i < 7; i++) rl.push({ x: q.x, y: q.y, t0: x.t0 + 0.2 + 0.6 * i, k: 0.9 * q.k, n: 2, life: 1.6 });
+  return S.back + W.svg + S.veil + S.mid + FW.rings(rl, t) + S.front + finish(t);
+}
+// ---------------------------------------------------------------- shot 17
+// the father in the left foreground, the axe pressed to his chest: R forearm across the chest holds it, L hand on the axe head
+function dadAxe(view, t, o) {
+  const q = FW.anchor(view, "fatherBank"), at = { x: q.x, y: q.y, k: q.k, yaw: o.yaw, on: "floor" }, kcm = q.k / HH;
+  const hh = (p) => [(p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
+  let st = { ...AD.rest(t), Y: o.yaw };
+  const chest = [at.x + 0.45 * at.k, at.y - 4.6 * at.k], spec = JP.holdSpec("axe", kcm, { state: "held" });
+  st = reachTo(AD, st, "R", () => hh(chest), { t, t0: -100, ramp: 0.4, pose: "hold", step: false });
+  const h0 = holdProp(dad, st.pose, at, "R", spec), hd = rot2([0, -66 * kcm], h0.rot), Ltg = [h0.x + hd[0], h0.y + hd[1]];
+  st = reachTo(AD, st, "L", () => hh(Ltg), { t, t0: -100, ramp: 0.4, pose: "hold", step: false });
+  floorLog(at.y);
+  const body = drawLayered(dad, st.pose, at), h = holdProp(dad, st.pose, at, "R", spec);
+  return { svg: body + h.svg, at, head: [at.x, at.y - 6.8 * at.k] };
+}
+function shot17(t, x) {
+  const u = x.u, view = FW.VIEWS["F-RISE"], S = begin(view, t, 0.80), q = FW.anchor(view, "riseAt");
+  const sink = (uu) => J.joroSink(uu - 0.10, { hands: "strap" });
+  const rs = sink(u), baseAt = (uu) => { const s = sink(uu); return { x: q.x, y: q.y, k: q.k, yaw: 0, t: x.t0 + uu, face: "held", held: 1, ...s.st, hands: "strap", lift: 1, clip: false }; };
+  // the strap point over time: one silent draw per frame (memo), linear between frames
+  const memo = new Map(), at = (f) => { if (!memo.has(f)) memo.set(f, J.drawJoro(baseAt(f / 30), { silent: true }).strap.at); return memo.get(f); };
+  const handAt = (tt) => { const f = clamp(tt, 0, 3) * 30, i = Math.floor(f); return lerpP(at(i), at(i + 1), f - i); };
+  const W = woman(view, t, { rs, face: "held", held: 1, hands: "strap", lift: 1, sandal: sandalFor(handAt, t, u, q.y, null) });
+  const D = dadAxe(view, t, { yaw: 125 });
+  x.face(W.face[0], W.face[1], 0.5 * q.k); x.face(D.head[0], D.head[1], 0.5 * D.at.k);
+  // the leg: 1 m behind her, from u 0.50 (6 f up, 6 f hold, 18 f under, tip last)
+  const lp = KW.camera(view).project(plus(A.riseAt, [0, -100, 0]));
+  let leg = "";
+  if (u >= 0.5) { const T = JL.joroLegTip(u - 0.50, { at: [lp.x, lp.y], waterY: lp.y, k: Math.max(120, lp.s * HH), dir: 1 }); leg = T.svg; }
+  const rl = [];
+  for (const c of [0.10, 0.50]) rl.push({ x: q.x, y: q.y, t0: x.t0 + c, k: 0.9 * q.k, n: 2, life: 1.6 });
+  return S.back + W.svg + leg + S.veil + S.mid + D.svg + FW.rings(rl, t) + S.front + finish(t);
+}
 
 export const shots = [
   { shot: 13, draw: shot13 }, { shot: 14, draw: shot14 }, { shot: 15, draw: shot15 }, { shot: 16, draw: shot16 }, { shot: 17, draw: shot17 },
