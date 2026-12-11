@@ -24,7 +24,7 @@ import { PAL } from "./legend.mjs";
 const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 
 // ---- PALETTE DATA: the only place for hex colours.     [key, dusk, violet, dawn, dawnThreat]
-const GRADE = { cold: "#b8b2ee", dawn: "#d8d0dc" };
+const GRADE = { cold: "#b8b2ee", dawn: "#e8e2e8" };
 const TABLE = [
   ["sky0", "#3a2060", "#171530", "#a48e9a", "#6e6280"], ["sky1", "#8a3a7a", "#2c2060", "#b9a0a6", "#8a7a8e"], ["sky2", "#ffa860", "#4a3a86", "#c9a8a6", "#a08a98"],
   ["ridge", "#5a4a8a", "#2a2455", "#9a8ca4", "#6e6684"],
@@ -34,7 +34,7 @@ const TABLE = [
   ["stump", "#8a5230", "#40305a", "#5a4650", "#3e3e56"], ["stumpTop", "#e0a864", "#8a6a8a", "#a88a7a", "#7a6e80"], ["soil", "#4a3228", "#201a38", "#3a3040", "#262a3c"], ["hole", "#160e1c", "#0a0818", "#1a1422", "#101420"],
   ["fallW", "#f4f6f4", "#dce2f6", "#eef2f2", "#dfe6ee"], ["fallM", "#bedce2", "#9aa8d4", "#bcd4d8", "#a0b8cc"], ["fallD", "#6c9cb0", "#4a5a98", "#7a9ca8", "#5a7a96"],
   ["foam", "#f8fbf8", "#e4e8fa", "#f0f4f4", "#e2e8f0"], ["foamD", "#a6c6d4", "#7a88bc", "#a4bec8", "#8aa0b8"], ["spray", "#e8f4f4", "#c8d0ee", "#e6eeee", "#d0dae8"], ["mist", "#e8cfd4", "#6a5a9a", "#dfe4e6", "#b8bcd0"],
-  ["poolDeep", "#0c3028", "#08182c", "#183c42", "#102a3a"], ["poolMid", "#1a5a4a", "#102a48", "#2f5a5a", "#1e4452"], ["poolPale", "#58a890", "#3a6a8a", "#6a9a9a", "#4e7e8c"], ["poolFar", "#2a6a5a", "#18305a", "#486e72", "#2e5260"],
+  ["poolDeep", "#0c3028", "#08182c", "#1f4c54", "#143644"], ["poolMid", "#1a5a4a", "#102a48", "#3a7070", "#285a68"], ["poolPale", "#58a890", "#3a6a8a", "#7aaaa8", "#5a8e9c"], ["poolFar", "#2a6a5a", "#18305a", "#548484", "#3a6672"],
   ["reflect", "#e8a458", "#6a4a98", "#b8a4a8", "#7a7a98"], ["glint", "#ffe4a8", "#b8b4f0", "#e4f2f0", "#c8d4e8"],
   ["trunk", "#8a4a2c", "#3a2a52", "#5a4650", "#3a3c56"], ["trunkLit", "#d08a3e", "#6a4a7e", "#7a6a70", "#52587a"],
   ["needle", "#2a6a50", "#183a4a", "#2e5a52", "#1e3e48"], ["needleLit", "#9ab04a", "#4a7a6a", "#5a8a74", "#3e6a66"],

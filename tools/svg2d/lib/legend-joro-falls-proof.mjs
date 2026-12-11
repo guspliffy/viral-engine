@@ -29,14 +29,16 @@ if (cmd === "views") {
   for (const v of ["F-RISE", "F-BANK", "F-WIDE"]) cells.push({ label: `${v} dawn`, body: body(v, 0.4, { dawn: 1, threat: 0.3 }) });
   await sheet("falls-views.jpg", cells, 5, 236, 420); console.log(FL.VIEW_TABLE());
 } else if (cmd === "motion") {
+  // sheet 1: the water of F-FRAME0 (crop of the falls + pool) and F-GAP at t 0 .25 .5 1 2 (every layer moves); sheet 2: rings + waterLine + swell on F-RISE, then stumpGone 0 -> 1 in 6 frames
   const cells = [], ts = [0, 0.25, 0.5, 1, 2];
-  for (const v of ["F-FRAME0", "F-GAP"]) for (const t of ts) cells.push({ label: `${v} t ${t}`, body: body(v, t) });
-  // rings + waterLine + swell tile row on F-RISE (dawn)
-  for (const t of [0.2, 0.7, 1.5]) { LJ.resetIds(); const S = FL.pool("F-RISE", t, {}); const wl = FL.waterLine("F-RISE", 480, 860, t), at = FL.anchor("F-RISE", "riseAt");
-    cells.push({ label: `F-RISE swell + rings + waterLine t ${t}`, body: LJ.defs() + S.back + S.veil + S.mid + FL.swell(670, 1150, Math.min(1, t / 1.2), t) + FL.rings([{ x: 320, y: 1500, t0: 0, k: 70 }, { x: 800, y: 1300, t0: 0.3, k: 50 }], t) + wl.wrap(`<rect x="560" y="600" width="220" height="700" fill="#d9a52c"/>`) + LJ.grade() });
-  }
-  for (const u of [0, 0.12, 0.2, 0.3, 0.55, 0.97]) cells.push({ label: `F-STUMP stumpGone ${u}`, body: body("F-STUMP", 1 + u * 2.4, { stumpGone: u, threat: 0.9 }) });
-  await sheet("falls-motion.jpg", cells, 6, 196, 348);
+  for (const t of ts) cells.push({ label: `F-FRAME0 t ${t}`, body: body("F-FRAME0", t), vb: "0 250 1080 1080" });
+  for (const t of ts) cells.push({ label: `F-GAP t ${t}`, body: body("F-GAP", t), vb: "0 300 1080 1080" });
+  await sheet("falls-motion.jpg", cells, 5, 236, 236);
+  const c2 = [];
+  for (const t of [0.2, 0.9, 1.6, 2.2]) { LJ.resetIds(); const S = FL.pool("F-RISE", t, {}), wl = FL.waterLine("F-RISE", 470, 880, t), at = FL.anchor("F-RISE", "riseAt");
+    c2.push({ label: `F-RISE swell + rings + waterLine t ${t}`, vb: "0 800 1080 1080", body: LJ.defs() + S.back + S.veil + S.mid + FL.swell(at.x, at.y, Math.min(1, t / 1.2), t) + wl.wrap(t > 1.2 ? `<rect x="${at.x - 90}" y="${at.y - 520}" width="180" height="520" fill="#d9a52c" opacity="0.9"/>` : "") + FL.rings([{ x: 320, y: 1500, t0: 0.2, k: 70 }, { x: 800, y: 1350, t0: 0.5, k: 50 }, { x: at.x + 160, y: at.y + 30, t0: 1.4, k: 40 }], t) + S.front + LJ.grade() }); }
+  for (const u of [0, 0.15, 0.22, 0.3, 0.5, 0.75, 1]) c2.push({ label: `F-STUMP stumpGone ${u}`, vb: "0 500 1080 1080", body: body("F-STUMP", 1 + u * 2.4, { stumpGone: u, threat: 0.9 }) });
+  await sheet("falls-motion-rip.jpg", c2, 4, 300, 300);
 } else if (cmd === "check") {
   const page = await browser.newPage({ viewport: { width: 270, height: 480 } });
   const grab = async (b) => { await page.setContent(svgDoc(b, 270, 480)); const png = await page.screenshot({ type: "png" }); return page.evaluate(async (b64) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); return Array.from(x.getImageData(0, 0, c.width, c.height).data); }, png.toString("base64")); };
