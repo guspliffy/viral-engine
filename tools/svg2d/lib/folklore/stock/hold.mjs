@@ -11,13 +11,16 @@
 //     o = { t: 0       time (s) the target and the ramps are read at (the same t you give target)
 //           t0: 0      the reach starts (s);     t1: Infinity   the hand is back at rest by here (give a number for a reach
 //                                                              that needs a step: the step is sized over t0..t1)
-//           ramp: 0.4  s to go in and to come out (hand weight, ease);  pose: "hold"  hand shape at the point ("hold" | "open" | "point")
+//           ramp: 0.4  s to go in and to come out (hand weight, ease; with a step: the lean and the step ramps);  handRamp: ramp  s the hand takes
+//                  to go in / out when there is a step (a long reach needs a slower hand: elbow speed);  pose: "hold"  hand shape at the point ("hold" | "open" | "point")
 //           touch: undefined  { id: <person owner> } when the hand is meant to touch the own head (handcheck HAND_IN_FACE)
 //           reach: 0.97 arm cap (share of ua + fa, as capReach in actions.mjs); comfort: 0.93 (a reach farther than this share of
 //                  the arm + 0.3 hand leans first);  lean: 8 max forward lean (deg);  step: true  (false: lean only, never step) }
 //     The wrist is placed so the hand's grip (stock hand log) lands on target(t) (computed by solving the kit figure with the hand
 //     log, 4 corrections: error under 0.5 px at k 100). Out of reach: the body leans up to o.lean, then ONE bridge step (the whole
-//     body moves toward the point, sized so it needs lean 5 at most; steps over 2 x ramp, back over the same at the end); beyond that
+//     body moves toward the point, sized so it needs lean 5 at most; steps over 2 x ramp, back over the same at the end; with a step the
+//     HAND waits: it travels only from t0 + 2 x ramp (the step has landed) and is back at rest by t1 - 2 x ramp, so a hand is never
+//     ahead of the body: fix FX-A H1, checked by `node proof/hold-board.mjs --check` HAND_DETACH); beyond that
 //     the arm is capped at 0.97 (never a locked arm) and the hand falls short. Unit: the state returned has x moved by the step.
 //
 //   holdProp(person, pose, at, side, prop) -> { x, y, rot, svg }
@@ -72,8 +75,8 @@ const shoulderOf = (pose, P, S, lean) => torso({ ...pose, pitch: (pose.pitch ?? 
 
 export function reachTo(A, state, side, target, o = {}) {
   const P = A.P, person = A.person, t = o.t ?? 0, t0 = o.t0 ?? 0, t1 = o.t1 ?? Infinity, rp = o.ramp ?? 0.4;
-  const w = rampW(t, t0, t1, rp);
-  if (w <= 0) return state;
+  const wl = rampW(t, t0, t1, rp);                                // the body's weight (lean); the hand's w is set below (it waits for a step)
+  if (wl <= 0) return state;
   const cap = o.reach ?? 0.97, comfort = o.comfort ?? 0.93, maxLean = o.lean ?? 8, La = P.ua + P.fa, hp = o.pose ?? "hold";
   const grip0 = (hp === "open" ? 0.44 : 0.37) * P.hand;            // grip point past the wrist (hh), along the forearm
   const Rc = comfort * La + 0.3 * P.hand;                          // comfortable shoulder -> grip distance
@@ -95,8 +98,11 @@ export function reachTo(A, state, side, target, o = {}) {
   }
   // ---- the body: one bridge step toward the point, eased with the ramp (2 x ramp), then the lean
   let s = s0;
-  const wb = rampW(t, t0, t1, 2 * rp);
-  if (Math.abs(stepDx) > 0.02 && wb > 0) s = norm(bridge(s0, { ...s0, x: s0.x + stepDx }, wb));
+  const wb = rampW(t, t0, t1, 2 * rp), stepped = Math.abs(stepDx) > 0.02;
+  // H1 (FX-A): the hand never goes ahead of the body. With a step the hand travels only after the step has landed (t0 + 2 x ramp) and
+  // is back at rest before the step back begins (t1 - 2 x ramp); lean and step start at t0. Without a step: as before.
+  const hr = o.handRamp ?? rp, w = stepped ? rampW(t, t0 + 2 * rp, t1 - 2 * rp, hr) : wl;
+  if (stepped && wb > 0) s = norm(bridge(s0, { ...s0, x: s0.x + stepDx }, wb));
   const T = tgw(t, toW(s, shoulderOf(s.pose, P, side, 0))[2]);
   const dist = (lean) => len(sub(T, toW(s, shoulderOf(s.pose, P, side, lean))));
   let lean = 0;
@@ -105,7 +111,7 @@ export function reachTo(A, state, side, target, o = {}) {
     else lean = maxLean;
     if (dist(lean) >= dist(0)) lean = 0;   // a point behind the body: leaning forward does not help
   }
-  lean *= w;
+  lean *= wl;
   const pose = clone(s.pose); pose.pitch = (pose.pitch ?? 0) + lean;
   const Ts = toW(s, shoulderOf(pose, P, side, 0)), hang = pose.hands?.[side]?.at ? pose.hands[side] : null;
 
