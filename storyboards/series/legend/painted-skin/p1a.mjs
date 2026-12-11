@@ -36,7 +36,7 @@ const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotD
 const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.round(t * 30));
 
 // ------------------------------------------------------------------------------------------------ shot 1
-const WANG_FEET = [-60, 60, 0];                         // Departure 3 (0.6 m from the wall); x -60 (spec fallback): at -40 his head touches the hole and his hand crosses his chest
+const WANG_FEET = [-82, 60, 0];   // Departure 3 + the reach: at -40 / -60 the hole-edge target is at his shoulder (picture-plane reachTo folds the arm, elbow flips at 0.9 s); -82 keeps an open bent arm all shot
 const WANG_X = { v: null };
 // the paper point Wang's hand rests on: 40 px left of the hole outline at the hole's centre height at frame 0, as a plan point on the wall (y 3), fixed in the world
 function paperPoint(x) {
