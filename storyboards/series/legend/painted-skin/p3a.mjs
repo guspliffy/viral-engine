@@ -9,7 +9,7 @@ import * as PL from "../../../../tools/svg2d/lib/legend-pskin-lane.mjs";
 import * as PP from "../../../../tools/svg2d/lib/legend-pskin-props.mjs";
 import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { drawLayered, headInBed } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
-import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { actor, play, bridge } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { turnTo } from "../../../../tools/svg2d/lib/folklore/stock/turn.mjs";
 import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
@@ -72,7 +72,9 @@ function draw32(t, x) {
 // ------------------------------------------------------------------------------------------------ shot 33
 const KNEEL33 = [-300, -20, 0], TAO33 = [-290, 80, 0], DOOR = [-10, 0, 0];
 const T_RISE = 69.05, T_TURN = 70.65, T_RUN = 71.20, T_DOOR = 73.50;   // turnTo dur 0.45 + its 0.1 s head lead = a 0.55 s clip: the run starts when it has ended (71.20, spec 71.10: yawSnap hits at the 71.10 switch)
+const HAND33 = [0.9, 1.7, 2.0];   // x of the L / R hand from the rest spot (hh, screen right +) and their height above the floor
 const KN_UP = 57.95, KN_UP_END = 59.55;            // Ac.kneel(60): the up phase (1.6 s) is tc 57.95-59.55 (0.45 + 1.6 + 55.9 hold)
+const T_BR = 0.30;
 const RUN = Ac.run(14), RUN_TC0 = 0.75;            // out leg only (pose in place, yaw 180: Departure 1); the travel is the clip's own root z (hh), the cadence c makes her reach the door at 73.50
 const runZ = (tc) => play(tc, RUN).pose.root[2];
 let CAD = null;
@@ -95,15 +97,31 @@ function draw33(t, x) {
   const taoSvg = drawLayered(tao, tPose, tAt) + bodyLight(tao, tPose, tAt, { from: lp, col: PK.E.lamp, a: 0.3 });
   // ---- Chen: kneel up (69.05-70.65), turnTo 180 (70.65-71.10), depth run (71.10-)
   let cSvg = "", cAt;
-  const kSt = play(KN_UP_END, Ac.kneel(60)), turn = turnTo(Ac, { pose: kSt.pose, Y: kSt.yaw, x: kSt.x }, 180, { dur: 0.45 });
+  const kSt = play(KN_UP_END, Ac.kneel(60)), turn = turnTo(Ac, { pose: kSt.pose, Y: kSt.yaw, x: kSt.x }, 180, { dur: 0.45 }), turnEnd = play(99, turn);
   const qC = cam.project(KNEEL33), kC = HH * qC.s;
   let pose, yaw, px = qC.x, py = qC.y, kk = kC;
-  if (t < T_TURN) { const s = play(KN_UP + (t - T_RISE), Ac.kneel(60)); pose = s.pose; yaw = s.yaw; px += s.x * kC; }
+  if (t < T_TURN) {
+    // F-fix S33 (CUT_REACH): the hands still rest low in front of her as in shot 32 (on the quilt edge) and come off it as she rises (back at rest by T_RISE + 0.55)
+    const k0 = play(KN_UP + (t - T_RISE), Ac.kneel(60)), tu = t - T_RISE;
+    let s = { pose: k0.pose, Y: k0.yaw, x: k0.x };
+    s = reachTo(Ac, s, "L", () => [HAND33[0], HAND33[2]], { t: tu, t0: -0.25, t1: 0.55, ramp: 0.25, pose: "open", step: false });
+    s = reachTo(Ac, s, "R", () => [HAND33[1], HAND33[2]], { t: tu, t0: -0.25, t1: 0.55, ramp: 0.25, pose: "open", step: false });
+    pose = s.pose; yaw = s.Y; px += s.x * kC;
+  }
   else if (t < T_RUN) { const s = play(t - T_TURN, turn); pose = s.pose; yaw = s.yaw; px += s.x * kC; }
   else {
     const c = cadence(), tc = RUN_TC0 + c * (t - T_RUN), d = Math.min(HH * (runZ(tc) - runZ(RUN_TC0)), 1e4), L = Math.hypot(DOOR[0] - KNEEL33[0], DOOR[1] - KNEEL33[1]);
     const wp = [KNEEL33[0] + (DOOR[0] - KNEEL33[0]) * d / L, KNEEL33[1] + (DOOR[1] - KNEEL33[1]) * d / L, 0], q = cam.project(wp);
-    const s = play(tc, RUN); pose = s.pose; yaw = 180; px = q.x; py = q.y; kk = HH * q.s;
+    const sr = play(tc, RUN);
+    // F-fix S33: (FOOT_SLIDE / LEG_POP 71.3) the feet step from the end of the turn into the run (bridge, 0.30 s) instead of switching clips; (CROSS) the arms hang at her sides and swing against the legs (the clip's hands reach forward, which crosses the midline from behind)
+    let sP = sr.pose;
+    if (t < T_RUN + T_BR) { const b = bridge({ pose: turnEnd.pose, Y: turnEnd.yaw, x: turnEnd.x }, { pose: sr.pose, Y: 180, x: 0 }, (t - T_RUN) / T_BR); sP = b.pose; }
+    const wA = ease((t - T_RUN) / T_BR), sw = clamp(-(sr.pose.feet.L.ball[2] - sr.pose.feet.R.ball[2]) * 0.3, -0.45, 0.45), rz = sr.pose.root[2];
+    const hang = (sd, sg) => ({ at: [sg * 0.55, 2.85, rz + sg * sw * 0.8], elbow: [sg * 0.5, 3.85, rz + sg * sw * 0.3], pose: "open" });
+    const mixA = (a, b) => a.map((v, i) => lerp(v, b[i], wA));
+    const hands = {};
+    for (const [sd, sg] of [["L", 1], ["R", -1]]) { const h = hang(sd, sg), c = sP.hands[sd]; hands[sd] = { ...c, at: mixA(c.at, h.at), elbow: mixA(c.elbow, h.elbow), pose: "open" }; }
+    pose = { ...sP, hands }; yaw = 180; px = q.x; py = q.y; kk = HH * q.s;
     if (cam.depth(wp) < 60) kk = 0;
   }
   logSurface({ id: "floor", a: [0, py], b: [1080, py] });
