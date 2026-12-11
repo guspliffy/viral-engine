@@ -16,7 +16,7 @@ import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { skinCloth, skinLast } from "../../../../tools/svg2d/lib/folklore/stock/skin.mjs";
 import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { floorPool, bodyLight, air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
-import { logSurface, heldProp } from "../../../../tools/svg2d/lib/contacts.mjs";
+import { logSurface, heldProp, logProp } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -38,7 +38,7 @@ const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.roun
 // ------------------------------------------------------------------------------------------------ shot 1
 const WANG_FEET = [-82, 60, 0];   // Departure 3 + the reach: at -40 / -60 the hole-edge target is at his shoulder (picture-plane reachTo folds the arm, elbow flips at 0.9 s); -82 keeps an open bent arm all shot
 const WANG_X = { v: null };
-const DX = +(process.env.P1A_DX ?? -0.45);   // the demon kneels 0.45 hh left of the spec spot (skin fixed): with the hand under the shoulder the reachTo elbow side flipped at 0.4-0.5 s (ARM_POP 218 px); here the hand is 0.5 hh forward of the shoulder line all shot, the elbow stays down-back, and the mouth is within reach
+const DXS = +(process.env.P1A_DXS ?? 1), DX = +(process.env.P1A_DX ?? -0.45);   // the demon kneels 0.45 hh left of the spec spot (skin fixed): with the hand under the shoulder the reachTo elbow side flipped at 0.4-0.5 s (ARM_POP 218 px); here the hand is 0.5 hh forward of the shoulder line all shot, the elbow stays down-back, and the mouth is within reach
 const TILT = -15, BRUSH_LEN = 0.60;   // brush bristles down (rest pose rot 0), top leaning 15 deg toward the demon; the creature's hand angle is a screen angle (hanging = 90), the stock one hanging = 180, so ang + ROT0 was 90 deg off the forearm: the brush no longer follows the hand angle
 const GRIP_FIX = 0.5 / 0.7;   // the creature draws its hand grip at 0.70 of the hand, the stock hand log (and reachTo's target) at 0.50: hang the brush from the logged point (GRIP_GAP 16 px -> 0)
 // the paper point Wang's hand rests on: 40 px left of the hole outline at the hole's centre height at frame 0, as a plan point on the wall (y 3), fixed in the world
@@ -62,7 +62,7 @@ function draw1(t, x) {
   const skinSvg = skinCloth(girl, "flat", u, { at: { x: fq.x + 1.0 * k - 3.51 * sk, y: sq.y, k: sk }, dir: 1 }), tip = skinLast().tip;
   // ---- the demon: held kneel, brush in her near hand (R), far hand (L) on the table edge
   const hs = play(2.1 + u, A.kneel(60)), base = { pose: { ...hs.pose, head: { ...(hs.pose.head ?? {}), nod: 12 } }, Y: hs.yaw, x: hs.x };
-  const at0 = { x: fq.x + DX * k, y: fq.y, k };
+  const at0 = { x: cam.project([20 + DX * HH * DXS, -150, 15]).x, y: fq.y, k };
   const brushGrip = () => [(tip[0] - at0.x) / k - BRUSH_LEN * Math.sin(-TILT * Math.PI / 180), (at0.y - tip[1]) / k + BRUSH_LEN * Math.cos(TILT * Math.PI / 180), 0.3];
   const edge = cam.project([20, -112, 40]), LX = +(process.env.P1A_LX ?? 1.1);   // far hand: on the table top behind the skin, LX hh right of her feet (an X of the two forearms over her chest read as crossed arms)
   let st1 = reachTo(A, base, "R", brushGrip, { t: u, t0: -0.25, ramp: 0.25, step: false });
@@ -96,6 +96,7 @@ function draw1(t, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ shot 2
+const HOLD_OFF = +(process.env.P1A_OFF ?? 1.4), LOW_START = 1.2, RISE = 0.55, BRUSH_FALL = 0.30;
 const CY2 = 1245;   // spec cy 1040 puts her face at y ~476 in the caption band (reworked s1-inside-med, k 146): cy raised until her face stays >= 660 (the idle bob spans 35 px)
 function draw2(t, x) {
   const th = mood(2), u = t - x.t0, L = light(x), dur = x.t1 - x.t0;
@@ -106,10 +107,21 @@ function draw2(t, x) {
   const s = PS.stand(her, u, { yaw: -35, hunch: 0.35 });
   const pose = { ...s.pose, head: { ...(s.pose.head ?? {}), yaw: lerp(-20, 0, g) } };
   const st = { ...s.st, face: PS.faceMix("calm", "grin", ease((t - 2.45) / 0.25)), look: lerp(-0.4, 0, g) };
-  // the skin: floor point = her feet - 1.7 k in x, + 0.3 hh toward the camera
+  // the skin: PS.skinHold = 0.9 hh to screen-left of her centre line, grips 5.6 hh up (floor point + 0.3 hh toward the camera). Cut from shot 1 (hands on the table, 2 hh under the
+  // shoulders): the skin starts LOW_START hh lower and rises to the hold over the first 0.30 s (her hands ride the grips), and the brush she had in her R hand falls to the floor
+  // in that time; into shot 3 (hands at the face) the grips rise RISE hh over 3.70-4.05 (she lifts the skin toward her head).
   const shake = t < 2.55 ? 0 : t < 3.22 ? 1 : t < 3.45 ? lerp(1, 0.15, ease((t - 3.22) / 0.23)) : 0.15;
-  const sAt = { x: fq.x - 1.7 * k, y: fq.y + 0.3 * k, k };
-  const skinSvg = skinCloth(girl, "held", u, { at: sAt, lift: 0.25, shake, hz: 3 }), G = skinLast();
+  const H = PS.skinHold({ x: fq.x, y: fq.y + 0.3 * k, k }, { off: HOLD_OFF }), up = ease(u / 0.30), rise = RISE * ease((t - 3.70) / 0.35);
+  const sAt = { ...H.at, y: H.at.y + LOW_START * (1 - up) * k };
+  // the brush from shot 1 leaves her R hand on the cut: it falls from the R grip as it was at u 0 (probe pass first, the real skin pass above stays the last one) and lies on the floor
+  const g0 = (() => { const keep = skinCloth(girl, "held", 0, { at: { ...H.at, y: H.at.y + LOW_START * k }, gripH: H.gripH, flop: H.flop, shake: 0, hz: 3 }); void keep; return skinLast().R; })();
+  const skinSvg = skinCloth(girl, "held", u, { at: sAt, gripH: H.gripH + rise, flop: H.flop, shake, hz: 3 }), G = skinLast();
+  const fall = clamp((u - 0.034) / BRUSH_FALL), bx = g0[0] + 0.12 * k * ease(fall), by = lerp(g0[1], fq.y + 0.25 * k, fall * fall), brot = lerp(TILT, 100, ease(fall));
+  logSurface({ id: "mat", a: [0, fq.y + 0.25 * k], b: [1080, fq.y + 0.25 * k] });
+  if (u < 0.034) logProp({ id: "brush", at: [bx, by], grip: [bx, by], heldBy: "demon.R" });          // frame 0 of the shot: still in the hand, as at the end of shot 1
+  else if (fall < 1) logProp({ id: "brush", at: [bx, by], free: "falling out of her hand" });
+  else logProp({ id: "brush", at: [bx, by], base: [bx, by], on: "mat" });
+  const brushSvg = PP.brush({ x: bx, y: by, k: k / HH, rot: brot });
   const lane = (p) => [(p[0] - fq.x) / k, (fq.y - p[1]) / k];
   const base = { pose, Y: s.yaw, x: 0 };
   let st1 = reachTo(A, base, "L", () => lane(G.L), { t: u, t0: -0.02, ramp: 0.01, step: false });
@@ -122,7 +134,7 @@ function draw2(t, x) {
   const herLight = bodyLight(herDraw, null, at, { from: [900, 1900], col: PK.E.candle, a: 0.35 });
   const pool = floorPool({ x: fq.x, y: fq.y, rx: 1.4 * k, col: PK.E.candlePool, k: lv });
   const S = SD.layers(v, t, { candle: lv, t, faces: faceBoxes() });
-  const set = S.back + pool + herSvg + herLight + skinSvg + S.mid + S.wall + S.yard + S.front + S.light;
+  const set = S.back + pool + herSvg + herLight + brushSvg + skinSvg + S.mid + S.wall + S.yard + S.front + S.light;
   return finish(set, t);
 }
 
