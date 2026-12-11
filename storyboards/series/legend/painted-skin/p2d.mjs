@@ -113,25 +113,30 @@ function draw28(t, x) {
 
 // ------------------------------------------------------------------------------------------------ shot 29
 const T_BURST = 62.60;
+const E29s = process.env.P29S ? JSON.parse(process.env.P29S) : {};
 const FOURS29 = { dir: 1, yaw: 90, drop: 18, steps: 0, lungeAt: 2.10 };
+const E29 = process.env.P29 ? JSON.parse(process.env.P29) : {};
 function draw29(t, x) {
   const th = mood(29), u = t - x.t0, dur = x.t1 - x.t0;
-  const v = PW.view("s3-screen", { F: lerp(1360, 1420, ease(u / dur)) }), cam = PW.camera(v);
+  // FIX PASS 11 Dec (Sol 28): the camera is IN on the paper (the paper fills the frame, 856 px tall), the silhouettes are BIG (the Taoist ~1050 px, her lunge ~ 750 px long), the burst + smoke roll along the floor strip in front of the screen
+  const v = PW.view("s3-screen", { F: (E29.F ?? 2250) * lerp(1, 1.04, ease(u / dur)) }), cam = PW.camera(v);
   const lv = PW.lampLevel(light(x).level("lamp", t), t);
   const dem = PS.allFours(her, t - 62.10 + 2.0, FOURS29), tt = At2.strike({ up: 0.4, wait: 0 }), tS = play(t - 62.10, tt);
   const paper = (ctx) => {
     if (t >= T_BURST) return "";                                               // at 62.60 her silhouette leaves the paper
-    const foot = ctx.proj(0, 0)[1], k = HH * ctx.k * 1.15;
-    const dAt = { x: 380, y: foot, k, yaw: dem.yaw }, tAt = { x: 800, y: foot, k: k * 1.06, yaw: tS.yaw };
+    const k = ctx.k * HH * (E29.sk ?? 0.95), by = ctx.proj(0, E29.dh ?? 45)[1], bx = (du) => ctx.proj(-400 + du, 0)[0];
+    const dAt = { x: bx(E29.dx ?? -80), y: by, k, yaw: dem.yaw }, tAt = { x: bx(E29.tx ?? 70), y: ctx.proj(0, 0)[1] + (E29.ty ?? -120), k: ctx.k * HH * (E29.stk ?? 0.82), yaw: tS.yaw };
     const d = PS.shadow(her, dem.pose, dAt, dem.st, { col: PK.E.shadowPaper, op: 0.85, silent: true });
     const ts = PS.girlShadow(tao, tS.pose, tAt, { col: PK.E.shadowPaper, skirt: false });
-    const sw = holdProp(tao, tS.pose, tAt, "R", PP.holdSpec("sword", tAt.k / HH, { sil: PK.E.shadowPaper, t })).svg;
+    const sw = holdProp(tao, tS.pose, tAt, "L", PP.holdSpec("sword", tAt.k / HH, { sil: PK.E.shadowPaper, t })).svg;   // the SAME hand as shot 28 (CUT_HOLDER)
+    if (process.env.DBG29) console.error("paper", dAt, tAt, d.length, ts.length, sw.length, ctx.k);
     return d + ts + sw;
   };
   const S = room(x, t, v, th, { screenShadow: paper });
-  // the burst in the ROOM in front of the screen's foot: the lunge's last pose breaks into the 9 shapes
-  const q = cam.project([-400, -150, 0]), lunge = PS.allFours(her, 2.10 + 0.4, FOURS29);
-  const smoke = PS.smokeBurst(her, lunge.pose, t - T_BURST, { x: q.x, y: q.y, k: HH * q.s, yaw: 90 }, { st: lunge.st, dir: 1 });
+  // the burst in the ROOM in front of the screen's foot: the lunge's last pose breaks into the 9 shapes, where her silhouette was
+  const q = cam.project([-400 + (E29.dx ?? -80), E29.by ?? -205, 0]), lunge = PS.allFours(her, 2.10 + 0.4, FOURS29);
+  const smoke = PS.smokeBurst(her, lunge.pose, t - T_BURST, { x: q.x, y: q.y, k: HH * q.s * (E29.bk ?? 1.1), yaw: 90 }, { st: lunge.st, dir: 1 });
+  if (process.env.DBG29) console.error("q", q.x.toFixed(0), q.y.toFixed(0), q.s.toFixed(2));
   return finish(S.back + S.mid + smoke + S.front + S.light, t);
 }
 
