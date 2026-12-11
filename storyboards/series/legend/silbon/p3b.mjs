@@ -1,0 +1,152 @@
+// El Silbon, board slice p3b = shots 26-30 (SHOT-SPEC-P3.md lines 82-147, 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
+// Room frame order: R.back -> bone row + plate + people + his gap D.back -> wall top (over his head / chest) -> R.mid -> his gap D.front -> wall-top fringe -> R.front -> R.light -> grade, vignette, grain.
+// Every position is a plan point through the view (SW.reach / camera.project); stock k = 25.5 * s at the person's FEET point. Times come from x (T, LINE, TIM.cues, TIM.bones), never typed twice.
+//   26 H-PLATE: setGently lays bone 206 beside the plate (tiny clack) | 27 H-FACE: the girl, "two hundred and six" | 28 H-WIDE: the faint whistle, the pale band | 29 H-LAST: grandma smiles | 30 H-LAST push: gapBend, black at 84.25.
+import * as LK from "../../../../tools/svg2d/lib/legend-silbon-look.mjs";
+import * as SW from "../../../../tools/svg2d/lib/legend-silbon-world.mjs";
+import * as RM from "../../../../tools/svg2d/lib/legend-silbon-room.mjs";
+import * as PR from "../../../../tools/svg2d/lib/legend-silbon-props.mjs";
+import * as S from "../../../../tools/svg2d/lib/folklore/cast/silbon.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { drawLayered } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { hammock, hammockLie, drawHammock, hammockSwing } from "../../../../tools/svg2d/lib/folklore/stock/hammock.mjs";
+import { faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const HH = SW.HH, A_ = SW.ANCHORS, GRAN = SW.PLAN.HAMMOCKS.gran;
+
+const girl = preset("girl-llano", { owner: "girl", hat: "back" });   // hat back from shot 6
+const gran = preset("abuela-shawl", { owner: "gran" });
+const gA = actor(girl, { dir: -1 });   // faces screen left (west) in every view of 26-30
+const nA = actor(gran, { dir: -1 });
+// the crawl: 6 cycles, dir -1, the near hand on the plate rim; held at the end of cycle 6 (clip time DOWN + 6 x 20 f) in 26-27
+const CR = gA.crawl({ cycles: 6, rim: true }), DOWN = 1.7, CR_END = DOWN + 6 * 20 / 30, RIM = CR.rim(CR_END);
+const CRAWL = play(CR_END, CR);
+const KNEEL = play(0.45 + 1.2 + 0.15, gA.kneel());   // 28-30: the kneel held at its down frame (cut 27 -> 28 moves her, Departure 7)
+const GIRL_KNEEL = [-5, -350, 0];
+
+// the head log is only on while a check tool runs: switch it on for this frame (faceBoxes needs it) and restore it in faces()
+let KEEP = null;
+const begin = (n) => { KEEP = globalThis.__HEADLOG; if (!Array.isArray(KEEP)) globalThis.__HEADLOG = []; resetIds(); LK.resetIds(); const th = LK.shotThreat(n); LK.mood(th); return th; };
+const faces = (x) => { for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry)); if (!Array.isArray(KEEP)) globalThis.__HEADLOG = KEEP; };
+const finish = (R, mid, t, o = {}) => R.back + (o.under ?? "") + mid + R.mid + (o.front ?? "") + (o.fringe ?? "") + R.front + R.light + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30));
+
+// the gap anchor: his floor-less point on the wall top; dir +1: plan +x runs screen right in every view used here (checked with two reach points in each view)
+function gapAt(view) { const ga = SW.reach(view, [35, -451, 158]), dir = SW.reach(view, [100, -451, 0]).x > SW.reach(view, [0, -451, 0]).x ? 1 : -1; return { ga, dir, at: { x: ga.x, y: ga.y, k: HH * ga.s } }; }
+const proj = (view, P) => SW.camera(view).project(P);
+
+// the tin plate on the floor (PR.prop "plate", state floor): at SW.ANCHORS.plate, pitch = the projected ry / rx of the rim
+function plateSvg(view, t) {
+  const cam = SW.camera(view), p = cam.project(A_.plate), py = cam.project([A_.plate[0], A_.plate[1] + 11, A_.plate[2]]), pitch = clamp(Math.abs(py.y - p.y) / (11 * p.s), 0.1, 1);
+  return PR.prop("plate", p.x, p.y, p.s, { state: "floor", pitch, id: "plate" }, 0);
+}
+// the girl crawling-held: lane origin solved so that the near hand (the rim point of the clip) sits on the plate's EAST rim (plate centre = rim + 11 cm ahead = west) in THIS view.
+// (SHOT-SPEC-P3 formula P0x - 25.5 x has the wrong sign for dir -1: the clip's x runs negative toward the west, plan x = P0x + 25.5 x.)
+function lane(view) {
+  const cam = SW.camera(view), pl = cam.project(A_.plate), target = pl.x + 11 * pl.s, f = (px) => { const q = cam.project([px, -385, 0]); return q.x + RIM[0] * HH * q.s - target; };
+  let lo = 60, hi = 600; for (let i = 0; i < 48; i++) { const m = (lo + hi) / 2; if (f(m) > 0) hi = m; else lo = m; }
+  const P0x = (lo + hi) / 2, q = cam.project([P0x, -385, 0]);
+  return { x: q.x, y: q.y, k: HH * q.s, P0x };
+}
+const bump = (t, t0, len) => { const u = (t - t0) / len; return u < 0 || u > 1 ? 0 : Math.sin(Math.PI * u); };
+function girlCrawl(view, expr, head = {}) {
+  const L = lane(view), pose = { ...CRAWL.pose, expr, head: { ...CRAWL.pose.head, ...head } };
+  logSurface({ id: "floor", a: [0, L.y], b: [1080, L.y] });
+  return { svg: drawLayered(girl, pose, { x: L.x + CRAWL.x * L.k, y: L.y, k: L.k, yaw: CRAWL.yaw, on: "floor" }), L };
+}
+function girlKneel(view, expr, head = {}) {
+  const q = proj(view, GIRL_KNEEL), k = HH * q.s, pose = { ...KNEEL.pose, expr, head: { ...KNEEL.pose.head, ...head } };
+  logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
+  return drawLayered(girl, pose, { x: q.x + KNEEL.x * k, y: q.y, k, yaw: KNEEL.yaw, on: "floor" });
+}
+// grandma lying IN her hammock, head "right" (inner end, plan x -35); the pelvis sits GRAN_DX hh west of the head point
+const GRAN_DX = 3.1;
+function granLie(view, t, expr, o = {}) {
+  const cam = SW.camera(view), a = cam.project(GRAN.hookW), b = cam.project(GRAN.hookE), xs = GRAN.head[0] - GRAN_DX * HH, q = cam.project([xs, GRAN.head[1], 0]), k = HH * q.s;
+  const H = hammock([a.x, a.y], [b.x, b.y], 1, { k, floor: q.y, seat: SW.hammockH("gran", xs) / HH + 0.14, seatX: q.x, sway: hammockSwing(t, { amp: 1.2 }), colour: LK.M.hamGran });
+  const s = hammockLie(nA, H, t, { head: "right", expr, ...o });
+  return drawHammock(gran, H, s);
+}
+
+// his gap, drawn in layers: D.back (behind the wall) + the wall-top copy over it, D.front over the wall top, the fringe over his brim
+function gapLayers(D, WT) { return { back: D.back + WT.svg, front: D.front, fringe: WT.fringe }; }
+
+// ------------------------------------------------------------------------------------------------ shot 26
+function draw26(t, x) {
+  const th = begin(26), u = t - x.t0, view = SW.shotView(26), cam = SW.camera(view), tm = x.TIM;
+  const R = RM.room(view, t, { ...RM.optsFor(26, u, x.t1 - x.t0), threat: th, seed: 26 }), WT = RM.wallTop(view);
+  const { ga, dir, at } = gapAt(view), pl = cam.project(A_.plate), lb = cam.project(A_.lastBone), slot = PR.rowSlot(205), kind = slot.kind;
+  // the lay of bone 206 as the row draws it (screen angle + foreshortening of its slot), so the set bone is the row bone
+  const a = slot.ang * Math.PI / 180, hx = Math.sin(a) * slot.len / 2, hy = Math.cos(a) * slot.len / 2, q1 = cam.project([slot.p3[0] + hx, slot.p3[1] + hy, slot.p3[2]]), q2 = cam.project([slot.p3[0] - hx, slot.p3[1] - hy, slot.p3[2]]);
+  const rot = Math.atan2(q1.y - q2.y, q1.x - q2.x) * 180 / Math.PI, Ls = Math.hypot(q1.x - q2.x, q1.y - q2.y), kb = at.k, fore = Ls / (S.boneKinds[kind] * kb);
+  // setGently moves 0.7 hh sideways; the bone must end ON lastBone: the hover point slides from the plate to (lastBone - 0.7 hh) with the sideways move (f 0-52)
+  const f = (t - 70.20) * 30, sl = ease(f / 52), side = Math.sign(lb.x - pl.x) || 1, sw = 0.7 * kb * side;
+  const plateAt = [lerp(pl.x, lb.x - sw, sl), lerp(pl.y, lb.y, sl)];
+  const s = S.setGently(t - 70.20, { at, dir, plateAt, side, kind, lay: { rot, fore }, bone: PR.bone });
+  const D = S.draw(s), L = gapLayers(D, WT), n = 205;
+  const row = PR.boneRow(n, view, { age: t - tm.bones.n_at[tm.bones.n_at.length - 2][0], highlight: false });
+  const g = girlCrawl(view, { state: "tearful" }, {});
+  const mid = row + plateSvg(view, t) + g.svg + L.back + s.bone.svg;
+  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+}
+
+// ------------------------------------------------------------------------------------------------ shot 27
+function draw27(t, x) {
+  const th = begin(27), u = t - x.t0, dur = x.t1 - x.t0, view = SW.viewAt("H-FACE", { F: 1600, to: { F: 1640 }, u: u / dur }), tm = x.TIM;
+  const R = RM.room(view, t, { ...RM.optsFor(27, u, dur), threat: th, seed: 27 }), WT = RM.wallTop(view);
+  const { ga, dir, at } = gapAt(view), tc = tm.bones.n_at[tm.bones.n_at.length - 1][0];
+  const tk = x.talk("L17", t), bl = bump(t, 75.55, 0.3);
+  const expr = { state: "tearful", talk: tk, look: -0.4, blink: bl };
+  const g = girlCrawl(view, expr, { nod: (CRAWL.pose.head?.nod ?? 0) + 8 });
+  // the hand withdraws above: from where the arm still reaches, up over the wall top, then gone (the last bone lies in front of her face)
+  const wt = [at.x + dir * 1.2 * at.k, at.y - 0.1 * at.k], t0 = [at.x + dir * 0.6 * at.k, at.y + 5.0 * at.k], w = ease((t - 73.70) / 1.2);
+  const s = S.gapRest(t, { at, dir, hand: w < 1 ? [lerp(t0[0], wt[0], w), lerp(t0[1], wt[1], w)] : null, fingers: "hover", face: "gapFace" });
+  const D = S.draw(s), L = gapLayers(D, WT);
+  const row = PR.boneRow(206, view, { age: t - tc, highlight: true });
+  const mid = row + plateSvg(view, t) + g.svg + L.back;
+  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+}
+
+// ------------------------------------------------------------------------------------------------ shot 28
+const loopNotes = (from, to, step = 0.2, per = 7, gap = 0.6) => { const o = []; for (let p = from; p < to; p += per * step + gap) for (let i = 0; i < per; i++) o.push(p + i * step); return o; };
+function draw28(t, x) {
+  const th = begin(28), u = t - x.t0, dur = x.t1 - x.t0, view = SW.viewAt("H-WIDE", { F: 700, to: { F: 740 }, u: u / dur });
+  const R = RM.room(view, t, { ...RM.optsFor(28, u, dur), threat: th, seed: 28 }), WT = RM.wallTop(view);
+  const { ga, dir, at } = gapAt(view), wh = x.TIM.cues.whistle.find((w) => w.shot === 28), notes = loopNotes(wh.notes_from, wh.loop_to);
+  const s = S.gapRest(t, { at, dir, hand: null, face: "whistle", st: { note: S.notePulse(t, notes) } });
+  const D = S.draw(s), L = gapLayers(D, WT);
+  const row = PR.boneRow(206, view, { highlight: false });
+  const mid = row + granLie(view, t, { state: "calm", blink: bump(t, 76.9, 0.14) }) + girlKneel(view, { state: "tearful" }, {}) + L.back;
+  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+}
+
+// ------------------------------------------------------------------------------------------------ shot 29
+function draw29(t, x) {
+  const th = begin(29), u = t - x.t0, dur = x.t1 - x.t0, view = SW.viewAt("H-LAST", { F: 1250, to: { F: 1320 }, u: u / dur });
+  const R = RM.room(view, t, { ...RM.optsFor(29, u, dur), threat: th, seed: 29 });
+  const tk = x.talk("L18", t), nw = x.word("L18", x.LINE.L18.words.length - 1), nod = 6 * bump(t, nw, 0.3);
+  const expr = tk > 0.03 ? { state: "talk", talk: tk, look: 0.5 } : { state: "calm", look: 0.5 };
+  const row = PR.boneRow(206, view, { highlight: false });
+  const mid = row + granLie(view, t, expr, { nod: 10 + nod }) + girlKneel(view, { state: "tearful" }, {});
+  return finish(R, mid, t) + (faces(x), "");
+}
+
+// ------------------------------------------------------------------------------------------------ shot 30
+function draw30(t, x) {
+  const th = begin(30), u = t - x.t0, dur = x.t1 - x.t0, view = SW.shotView(30, u / 2.60), tm = x.TIM;
+  const R = RM.room(view, t, { ...RM.optsFor(30, u, dur), threat: th, seed: 30 }), WT = RM.wallTop(view);
+  const { ga, dir, at } = gapAt(view), sh = SW.reach(view, A_.granShoulder), last = tm.cues.whistle.find((w) => w.shot === 30).last_note_si[0];
+  const s = S.gapBend(t - 81.80, { at, dir, shoulderAt: [sh.x, sh.y], note: S.notePulse(t, [last]) });
+  const D = S.draw(s), L = gapLayers(D, WT);
+  const scream = t >= 83.00 ? { state: "scream" } : { state: "fear" };
+  const row = PR.boneRow(206, view, { highlight: false });
+  const mid = row + granLie(view, t, { state: "calm", look: -0.5 }) + girlKneel(view, scream, {}) + L.back;
+  return finish(R, mid, t, { front: L.front, fringe: L.fringe }) + (faces(x), "");
+}
+
+export const shots = [{ shot: 26, draw: draw26 }, { shot: 27, draw: draw27 }, { shot: 28, draw: draw28 }, { shot: 29, draw: draw29 }, { shot: 30, draw: draw30 }];
