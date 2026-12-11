@@ -9,37 +9,39 @@
 // The body is a front / profile figure ROLLED on screen by at.rot about the pelvis (the lieInBed idea), so the face, hair, hem and head tilt turn with it; legs that must stay put while the
 // torso turns (sitting up) are aimed at screen points. What lies on a surface is placed by its own joints (lowest point of the body = the surface line), never by eye.
 //
-// lieSide(A, t, o)  the girl asleep on a flat warm rock on her side (key-I1), knees a little bent, head on her straight under-arm (her pillow), top arm over the hip.
+// lieSide(A, t, o)  the girl asleep on a flat warm rock on her side (key-I1), ON the rock (X4 fix, 11 Dec 2026): bottom shoulder, bottom hip, bottom thigh and the elbow touch the surface line (gap 0 +-0.03 hh; returned in
+//   .gaps and the points in .contacts), torso axis within 5 deg of the rock (.tilt, deg), knees bent 40 deg and stacked, head resting on the bottom arm folded under the cheek (elbow ahead of the head, 0.3 hh from it), top arm along her side.
 //   o = { k 88, x 540 (pelvis x at t 0), y 1000 (the rock top), dir +1 (the feet lie toward screen right, head left; -1 mirrors), view "side" (yaw 12 from front) | "above" (yaw 38, 3/4 from above), yaw,
 //         edge (px x where the rock ends on the feet side; default none), water (px y of the water surface; default y + 0.5 k),
 //         footIn 0..1 val: the TOP foot goes over the edge: ankle at edge + dir (0.22 k + footDx k), 0.2 k under the water line (the shin hangs down); sink 0..1 val: ankle 0.4 k deeper (legs in to the knees);
-//         slide { t0 0, dur 2, d hh }: the body slides d hh toward the feet (eased), the foot follows 0.4 d; curl 0.45 (knee bend 0..1),
-//         lids "fakeSleep" (default) | "slit" | "open", pulse [t, ...]: lids slit for 4 f (1/7.5 s) at each time (needs the girl face: colours browC), wake 0..1 val: the torso lifts up to 34 deg, expr shout,
+//         slide { t0 0, dur 2, d hh }: the body slides d hh toward the feet (eased), the foot follows 0.4 d; curl 0.444 (knee bend 0..1; x 90 = deg: the default is 40 deg),
+//         lids "fakeSleep" (default) | "slit" | "open", pulse [t, ...]: lids slit for 4 f (1/7.5 s) at each time (needs the girl face: colours browC), wake 0..1 val: head + shoulders only: the torso lifts up to 25 deg about the SAME pelvis (no pelvis travel), she props on the bottom hand, expr shout,
 //         the top wrist goes to o.grabAt [x, y] px (the father's grip); on: surface id }
-//   -> { kind, pose, at, dir, view, surf, edge, water, x, ankle { L, R }, foot (the hanging ankle: tie the thread here), toe, headAt, wrist (top wrist), hip, cut { y, x }, state }.
+//   -> { kind, pose, at, dir, view, surf, edge, water, x, tilt, gaps { hip, shoulder, thigh, arm, headOnArm } (hh, + = above the rock, at rest), contacts { hip, shoulder, thigh, arm, head } (px), ankle { L, R }, foot (the hanging ankle: tie the thread here), toe, headAt, wrist (top wrist), hip, cut { y, x }, state }.
 //   Draw: drawLie(person, s) clips the figure with s.cut when a foot is in the water (everything past the edge and under the water line is hidden): draw it BEFORE the water's front ripples, AFTER
-//   the rock. Out of reach (foot target farther than the leg) the leg just stretches to 0.995: choose x so the knee is near the edge (x = edge - 1.3 k for a child, k 70; a longer slide needs a larger gap).
+//   the rock. Out of reach (foot target farther than the leg) the leg just stretches to 0.995: choose x so the knee is near the edge (x = edge - 1.3 k for a child (both knees then bend ~40 deg at rest; farther out the hanging leg stretches); a longer slide needs a larger gap).
 //
 // futonLie(A, t, o)  on the back, head on a pillow, quilt over the body; sits up; sits against a wall with the knees up and an axe across them; head drops onto it.
 //   o = { k 88, dir +1 (feet right, head left; -1 mirrors), view "side" | "above34" (3/4 from above) | "feet" (looking up the futon from its foot end) | "above" (straight above),
-//         pillow [x, y] (the HEAD CENTRE, px), pillowH 0.35 hh (the home builder's pillow thickness), mat (px y of the mattress top; default pillow y + (pillowH + 0.5) k), quilt "indigo" | "rust" | "pink" | "#hex",
+//         pillow [x, y] (the HEAD CENTRE, px), pillowH 0.35 hh (the home builder's pillow thickness), mat (px y of the mattress top; default pillow y + (pillowH + 0.5) k), quilt "indigo" | "rust" | "pink" | "girl" (#b8323a, cream dots #f1e9d8 r 0.09 hh every 0.5 hh) | "#hex" (X4: every quilt is a rounded rectangle 2.2 x the shoulder width = 2 hh wide, from 0.15 hh under the chin to 0.4 hh past the feet, top parallel to the mat while he lies, a fold band 0.25 hh at the top, square end, arms under it),
 //         eyes "shut" (default) | "open" | "look" (+ lookAt [x, y]: pupils toward it), expr (a state for open eyes), arm "under" (default: both arms under the quilt) | "out" (the near arm lies on top of it),
 //         sitUp t0 s (14 f: the torso rises, the quilt slides to the lap, the hands rest in the lap; pelvis and legs stay), sitDur 14/30, sitAng -4 (deg from upright, - = leans back),
 //         knees 0..1 val (legs from straight to knees up, feet flat; default: eases in over 0.8 s from wallSit), wallSit t0 s (= knees up from there, sitAng -8), wall (px x of the wall behind the head end:
-//         he scoots back, over scootDur 0.7 s from the end of the sit-up, until the back of the pelvis touches it), axe true (both hands carry the axe from the sit-up: lap, then the knees),
-//         doze t0 s (dozeDur 1.0 s: the torso folds forward at the waist and the head rests on the axe over the knees), on }
-//   -> { kind, pose, at, dir, view, mat, pel (the pelvis, fixed), uS (sit-up 0..1), knees, dozeU, quilt, head, pillow, knee (the top of the knees), backX (the wall x), wrist { L, R }, near (the arm
+//         he scoots back, over scootDur 0.7 s from the end of the sit-up, until the back of the pelvis touches it), axe true (both hands carry the axe from the sit-up: lap, then ON the knee mound: the haft touches the quilt top, both grips on it),
+//         doze t0 s (dozeDur 1.0 s: the head drops dozeDeg 20 deg, the back rounds 8 deg; hands and haft stay on the mound), on }
+//   -> { kind, pose, at, dir, view, mat, pel (the pelvis, fixed), uS (sit-up 0..1), knees, dozeU, quilt, head, pillow, knee ([x, y of the quilt top over the knees] = where the haft lies), backX (the wall x), wrist { L, R }, near (the arm
 //   nearer the camera: "R" when dir 1), state }.  Hold the axe with hold.mjs: holdProp(person, s.pose, s.at, s.near, prop) (turn: false, rot0: 0 = the haft level; the proof draws a stand-in).
 //   Draw order: drawFuton(person, s) = body, quilt (a draped hull round chest-or-lap, pelvis, knees, ankles, toes; turned cuff, 3 quilting lines), the out-arm again over the quilt (mask of its own
 //   outline). DRAW THE PILLOW AND MATTRESS BEFORE IT, the wall before it, the axe AFTER it. Views "feet" / "above" are posed in 3D on the mattress (at.dz 0.5 / 0.95): shut / open / look / out / sitUp work,
 //   wallSit / axe / doze are side + above34 only.
 //
-// dragFeetFirst(A, t, o)  prone on her front, arms reaching ahead (toward her head), clawing in turn, pulled by the ankles feet first; then pulled back out by the arms.
+// dragFeetFirst(A, t, o)  prone on her front, chest and belly ON the mat (X4: the torso rests on its own joints), head turned 55 deg (o.headTurn) and lifted (o.headLift 62 deg roll: clear of the arms), arms lying nearly straight ahead (the flat arm needs full reach
+//   to keep the elbow off the mat) clawing in turn (a hand lifts 0.15 hh and lands, 8 f each), pulled by the ankles feet first; the hair locks and two hem lobes trail 4-8 f behind the pull (away from it, flipping when she is pulled back); then pulled back out by the arms.
 //   o = { k 88, view "side" (profile, floor line y) | "above" (back view 3/4, pelvis at [x, pelY], no floor), heading 0 (deg: the screen direction the FEET lead, 0 = right, 90 = down; side: 0 or 180),
 //         x 540, y 1000 (the floor) / pelY (above: the pelvis y; default y - 0.4 k), speed 1.2 hh/s (the pelvis moves along `heading`), t0 0, period 16 f (a hand every 8 f: planted + sliding 0.6 of the body's
 //         speed, then lifted 0.12 hh and reaching ahead), reverseAt t s (from there over revDur 0.5 s the pull turns round: she is pulled back by the arms, hands held at s.handsAt, ankles drop to the floor),
 //         handsTo [x, y] (override of s.handsAt: default straight ahead of her one reach (0.9 arm) from her pelvis), expr "fear", cut { c: [x, y], n: [nx, ny] } (the dark corner: keep (p - c) . n < 0), on }
-//   -> { kind, pose, at, view, heading, dir, floor, x (pelvis x), rev 0..1, travel (hh along the heading), ankle { L, R }, ankleMid (the thread is tied here), headAt, wrist { L, R }, handsAt (where the father's
+//   -> { kind, pose, at, view, heading, dir, floor, x (pelvis x), vel [vx, vy] hh/s, kneeMid, tt, rev 0..1, travel (hh along the heading), ankle { L, R }, ankleMid (the thread is tied here), headAt, wrist { L, R }, handsAt (where the father's
 //   hands must be while rev > 0), hip, cut, state }.  drawDrag(person, s) clips the legs by s.cut (the half plane): paint the black corner over that side yourself. Knees stay straight (the stock only bends
 //   knees forward = down on a prone body). The nightshirt hem and the bob follow the body (no lag).
 //
@@ -50,6 +52,7 @@ import { stand } from "../../kit/moves.mjs";
 import { INK, n, smoothD, pathD, mix, shadeOf, uid, inkW } from "./draw.mjs";
 import { drawStock } from "./stock.mjs";
 import { drawLayered } from "./layers.mjs";
+import { holdProp } from "./hold.mjs";
 
 const ease = smooth;
 const solveQ = (person, pose, at) => quiet(() => person.fig.solve(pose, at));   // the layout solves are silent: only the drawn figure writes the limb logs
@@ -83,7 +86,7 @@ export function lieSide(A, t, o = {}) {
   const pl = (z) => -z * sinY * dir * k;   // the rock top is a plane: from above (yaw 38) a point toward the camera sits lower on screen by this (px), so contact heights shift with the figure depth z
   const lids = o.lids ?? "fakeSleep", pulse = (o.pulse ?? []).some((tp) => t >= tp && t < tp + 4 / 30);
   // the body lies ON the rock: shoulder, hip, thigh (knee) and the arm under the head touch the surface line (gap 0 +-0.03 hh, returned in .gaps); the torso axis is within 5 deg of the rock
-  const build = (atY, tau, w, ht = 0, ah = 0.3) => {
+  const build = (atY, tau, w, ht = 0, ah = 0.3, dD = 0) => {
     const rot = rot0 + dir * tau, at = { x, y: atY, k, yaw: Y, rot, on: o.on }, p = stand(t, { contra: dir, blinks: [] }, P), pivot = [0, P.hip, 0];
     p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = dir * 25 * w; p.bend = 0; p.roll = 0; p.legPole = [0, 0, 1];
     p.head = headTilt(P, dir * ht * (1 - w) + 0.5 * p.side, 8 - 6 * w);
@@ -91,9 +94,11 @@ export function lieSide(A, t, o = {}) {
     p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
     const pel = project([0, P.hip, 0], at, Y, pivot), hipB = project([sdOf(B) * P.hw, P.hip, 0], at, Y, pivot), hipT = project([sdOf(T) * P.hw, P.hip, 0], at, Y, pivot);
     // legs: both knees bent `flex` deg (thigh up toward the camera by half of it, shin back), the bottom leg ON the rock (ankle 0.17 hh over it), the top leg stacked on it (or hanging over the edge into the pool)
-    const a1 = P.thigh, b1 = P.shin, D3 = Math.sqrt(a1 * a1 + b1 * b1 + 2 * a1 * b1 * Math.cos(flex * D2R));
-    const ankB = [hipB[0] + dir * Math.sqrt(Math.max(0.01, D3 * D3 - ((surf - 0.15 * k - hipB[1]) / k) ** 2)) * k, surf - 0.15 * k];
-    const restT = [ankB[0] + dir * 0.05 * k, ankB[1] - 0.34 * k];
+    const a1 = P.thigh, b1 = P.shin, D3 = Math.sqrt(a1 * a1 + b1 * b1 + 2 * a1 * b1 * Math.cos(flex * D2R));   const dD0 = 0;
+    // the bottom leg: knee bent `flex` deg (the ankle at 3D distance D3 from the hip, its toe kept level with the ball: foot.flat, so the stock "free toe never sinks" clamp does not lift it), ankle 0.15 hh over the rock
+    const lat = (surf - 0.15 * k - hipB[1]) / k, zB = 0.05;
+    const ankB = [hipB[0] + dir * Math.sqrt(Math.max(0.01, D3 * D3 - lat * lat - zB * zB)) * k, surf - 0.15 * k + pl(zB)];
+    const restT = [ankB[0] + dir * 0.05 * k, ankB[1] - 0.34 * k - pl(zB) * 0 + pl(0.2) - pl(zB)];
     const hangT = [edge + dir * (0.22 * k + (o.footDx ?? 0) * k) + sl * k * 0.4 * dir, lerp(surf - 0.1 * k, water + (0.2 + 0.4 * sink) * k, 1)];
     const inW = footIn > 0 || sink > 0;
     p.feet = {};
@@ -101,10 +106,9 @@ export function lieSide(A, t, o = {}) {
       let tg = S === B ? ankB : inW ? [lerp(restT[0], hangT[0], footIn), lerp(restT[1], hangT[1], footIn)] : restT, cz = S === B ? 0.02 : 0.2;
       const hp = S === B ? hipB : hipT, reach = (th * 0.995) * k, d = Math.hypot(tg[0] - hp[0], tg[1] - hp[1]);
       if (d > reach) tg = [hp[0] + ((tg[0] - hp[0]) * reach) / d, hp[1] + ((tg[1] - hp[1]) * reach) / d];
-      let an = toFig(tg, at, Y, pivot, cz);
-      if (S === B && !inW) { tg = [tg[0], tg[1] + pl(an[2])]; an = toFig(tg, at, Y, pivot, cz); }   // the bottom ankle rests on the plane at its own depth
-      an[2] = Math.max(an[2], 0.02);
-      p.feet[S] = { ball: ballFor(an, 66, P), pitch: 66, planted: false, yaw: 0 };
+      const an = toFig(tg, at, Y, pivot, S === B ? zB : cz);
+      an[2] = S === B ? zB : Math.max(an[2], 0.02);
+      p.feet[S] = { ball: ballFor(an, 66, P), pitch: 66, planted: false, flat: true, yaw: 0 };
     }
     // arms: the bottom arm lies on the rock, the elbow ahead of the head, the forearm folded back under the cheek (her pillow); the top arm lies along her side over the hip
     const T0 = solve({ ...p, hands: {} }, P).T, shB = B === "L" ? T0.sL : T0.sR, shT = T === "L" ? T0.sL : T0.sR, sB = sdOf(B), sT = sdOf(T);
@@ -122,17 +126,18 @@ export function lieSide(A, t, o = {}) {
   const solveR = (F) => solveQ(person, F.p, F.at), RS = 0.14, RH = 0.24, RK = 0.18;
   const bot = (R) => ({ sh: R.P["shoulder" + B][1] + RS * k, hp: R.P["hip" + B][1] + RH * k, kn: R.P["knee" + B][1] + RK * k - pl(R.J["knee" + B][2]) });
   // rest contact (wake 0): tilt the torso axis (at most 5 deg) so shoulder and hip rest on the rock together, then drop the body onto it. Waking lifts head + shoulders about the SAME pelvis (no travel)
-  const f = (tau) => { const b = bot(solveR(build(surf - 0.6 * k, tau, 0))); return b.sh - b.hp; };
-  const headY = (ht) => solveR(build(atY, tau, 0, ht, ah)).P.head[1] + 0.5 * k - (surf - 0.3 * k + pl(0.5));   // the head's lowest point vs the top of the arm under it (> 0: sunk in)
+  const dD = 0;
+  const f = (tau) => { const b = bot(solveR(build(surf - 0.6 * k, tau, 0, 0, 0.3, dD))); return b.sh - b.hp; };
+  const headY = (ht) => solveR(build(atY, tau, 0, ht, ah, dD)).P.head[1] + 0.5 * k - (surf - 0.3 * k + pl(0.5));   // the head's lowest point vs the top of the arm under it (> 0: sunk in)
   const f0 = f(-5), f1 = f(5), tau = clamp(f0 === f1 ? 0 : -5 + (10 * -f0) / (f1 - f0), -5, 5);
-  let atY = surf - 0.6 * k; for (let i = 0; i < 5; i++) { const b = bot(solveR(build(atY, tau, 0))); atY += surf - Math.max(b.sh, b.hp); }   // the ankles are screen targets: settle in a few passes
+  let atY = surf - 0.6 * k; for (let i = 0; i < 5; i++) { const b = bot(solveR(build(atY, tau, 0, 0, 0.3, dD))); atY += surf - Math.max(b.sh, b.hp); }   // the ankles are screen targets: settle in a few passes
   let a0 = 0, a1 = 0.9;   // the elbow rests on the rock (its lowest point on the plane): bisect the height of the wrist target (the flat arm's fold decides where the elbow lands)
-  const elbowDown = (a) => { const Rr = solveR(build(atY, tau, 0, 0, a)); return Rr.P["elbow" + B][1] + 0.13 * k - pl(Rr.J["elbow" + B][2]) - surf; };
+  const elbowDown = (a) => { const Rr = solveR(build(atY, tau, 0, 0, a, dD)); return Rr.P["elbow" + B][1] + 0.13 * k - pl(Rr.J["elbow" + B][2]) - surf; };
   for (let i = 0; i < 20; i++) { const m = (a0 + a1) / 2; if (elbowDown(m) > 0) a0 = m; else a1 = m; }
   const ah = (a0 + a1) / 2;
   let h0 = -25, h1 = 25;   // the head rests on the arm: head bottom = arm top (bisect on the head roll; at most 25 deg)
   for (let i = 0; i < 24; i++) { const m = (h0 + h1) / 2; if (headY(m) > 0) h0 = m; else h1 = m; }
-  const ht = (h0 + h1) / 2, F = build(atY, tau, wake, ht, ah); let R = solveR(F);
+  const ht = (h0 + h1) / 2, F = build(atY, tau, wake, ht, ah, dD); let R = solveR(F);
   if (wake > 0.05) {   // waking: the head follows the neck line (headcheck HEAD_TILT): turn it to the neck -> head direction, three damped passes
     for (let i = 0; i < 3; i++) {
       const nk = R.P.neck, hc = R.P.head, a = (Math.atan2(hc[0] - nk[0], -(hc[1] - nk[1])) / D2R), cur = F.p.head.tilt + F.at.rot;
@@ -140,7 +145,7 @@ export function lieSide(A, t, o = {}) {
     }
   }
   const pt = (nm) => [R.P[nm][0], R.P[nm][1]], gp = (nm, r) => +((surf - (R.P[nm][1] + r * k)) / k).toFixed(3);
-  const rest = solveR(build(atY, tau, 0, ht, ah)), gap = (nm, r) => +((surf + (/knee|wrist|elbow/.test(nm) ? pl(rest.J[nm][2]) : 0) - (rest.P[nm][1] + r * k)) / k).toFixed(3);
+  const rest = solveR(build(atY, tau, 0, ht, ah, dD)), gap = (nm, r) => +((surf + (/knee|wrist|elbow/.test(nm) ? pl(rest.J[nm][2]) : 0) - (rest.P[nm][1] + r * k)) / k).toFixed(3);
   // gaps (hh, + = above the rock, at rest): hip, shoulder, thigh (knee), forearm under the head (wrist; its top touches the head: head bottom - forearm top)
   const gaps = { hip: gap("hip" + B, RH), shoulder: gap("shoulder" + B, RS), thigh: gap("knee" + B, RK), arm: gap("elbow" + B, 0.13), headOnArm: +(((surf - 0.28 * k + pl(0.5)) - (rest.P.head[1] + 0.5 * k)) / k).toFixed(3) };
   void gp;
@@ -160,7 +165,8 @@ export function drawLie(person, s, o = {}) {
 }
 
 // ================================================================== futonLie
-const QUILT = { indigo: "#4f5f8c", rust: "#a65a3a", pink: "#dba9a6" };
+const QUILT = { indigo: "#4f5f8c", rust: "#a65a3a", pink: "#dba9a6", girl: "#b8323a" };   // "girl" = the girl's futon: #b8323a with cream dots #f1e9d8 r 0.09 hh every 0.5 hh (key-I10)
+const DOT = "#f1e9d8";
 const rotv = (d, a) => { const c = Math.cos(a * D2R), s = Math.sin(a * D2R); return [d[0] * c - d[1] * s, d[0] * s + d[1] * c]; };
 const bisect = (f, lo, hi) => { let a = lo, b = hi; const fa = f(a) > 0; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if ((f(m) > 0) === fa) a = m; else b = m; } return (a + b) / 2; };
 const mid2 = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -195,7 +201,7 @@ export function futonLie(A, t, o = {}) {
     p.root = [0, P.hip, 0]; p.yaw = 0; p.twist = 0; p.pitch = 0; p.side = 0; p.bend = lean; p.roll = 0; p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
     const eyes = o.eyes ?? "shut", look = o.lookAt ? clamp((o.lookAt[0] - pillow[0]) / (3 * k), -1, 1) : 0;
     p.expr = eyes === "shut" ? { state: "calm", blink: 1 } : eyes === "look" ? { state: "calm", look } : (o.expr ?? "calm");
-    { const nd = lerp(-6, 6, uS) + 30 * dozeN; p.head = headTilt(P, dir * (lean + 0.7 * 30 * dozeN), nd); }
+    { const nd = lerp(-6, 6, uS) + 6 * dozeN; p.head = headTilt(P, dir * (lean + (o.dozeDeg ?? 20) * dozeN), nd); }
     p.feet = {}; p.legPoles = {};
     for (const S of ["L", "R"]) {
       const hl = hipLie(S), hp = project([sdOf(S) * P.hw, P.hip, 0], at, Y, pivot), D = lerp(0.97 * th, 0.82 * P.thigh, kn) * k, an = [hl[0] + dir * D, mat - (P.ankle + 0.08) * k];
@@ -217,51 +223,65 @@ export function futonLie(A, t, o = {}) {
   };
   const wantHands = o.axe && uS > 0;   // the axe is in both hands from the sit-up on: in the lap, then up on the knees as they rise (kn 0..1)
   let F = make(lerp(angLie, angSit, uS), 0, null);
-  const kneeTop = () => [(F.R.P.kneeL[0] + F.R.P.kneeR[0]) / 2, Math.min(F.R.P.kneeL[1], F.R.P.kneeR[1])];
+  const hd = unit([hs[0] - ps[0], hs[1] - ps[1], 0]), hdir = rotv([hd[0], hd[1]], dir * angLie), dq = (P.head - 0.5 - P.hip - 0.15) * k;   // the quilt starts 0.15 hh under the chin
+  // the quilt stations (screen): start (chin - 0.15 hh -> lap), pelvis, knees, ankles, toes, 0.4 hh past the feet; [centre, half thickness hh, half width hh 1.0 = 2.2 x the shoulder width]
+  const stationsOf = (Rr) => {
+    const q = (nm) => [Rr.P[nm][0], Rr.P[nm][1]], md = (a, b) => mid2(q(a), q(b)), s0 = [lerp(pel[0] + hdir[0] * dq, pel[0] + dir * 0.25 * k, uS), lerp(pel[1] + hdir[1] * dq, pel[1] - 0.05 * k, uS)];
+    const toe9 = [lerp(md("ankleL", "ankleR")[0], md("toeL", "toeR")[0], 0.9), lerp(md("ankleL", "ankleR")[1], md("toeL", "toeR")[1], 0.9)];
+    return [{ c: s0, th: lerp(0.3, 0.42, uS), w: 1.0 }, { c: [pel[0], pel[1] + 0.02 * k], th: lerp(0.36, 0.48, uS), w: 1.0 }, { c: md("kneeL", "kneeR"), th: 0.26, w: 1.0 }, { c: md("ankleL", "ankleR"), th: 0.2, w: 1.0 }, { c: toe9, th: 0.16, w: 1.0 }, { c: [toe9[0] + dir * 0.4 * k, toe9[1]], th: 0.16, w: 1.0 }];
+  };
+  // the knee mound: [x, y of the quilt top over the knees]: the axe rests ON it (handle touching the quilt), never above it
+  const kneeTop = () => { const Rr = F.R, kx = (Rr.P.kneeL[0] + Rr.P.kneeR[0]) / 2, { top } = quiltOutline({ stations: stationsOf(Rr), mat0: mat, Y, uS, knees: kn, dir }, k); let y = 1e9; for (const q of top) if (Math.abs(q[0] - kx) < 0.35 * k) y = Math.min(y, q[1]); return [kx, y]; };
   let k0 = kneeTop(), ang = lerp(angLie, angSit, uS), dozeU = 0;
   const lapAt = (S) => [pel[0] + dir * (0.55 + 0.35 * (S === nearS ? 0 : 1)) * k, pel[1] - 0.3 * k];
-  const handsAt = (kt) => { const kn2 = { R: [kt[0] - dir * 0.1 * k, kt[1] - 0.1 * k], L: [kt[0] + dir * 0.28 * k, kt[1] - 0.08 * k] }; return Object.fromEntries(["L", "R"].map((S) => [S, [lerp(lapAt(S)[0], kn2[S][0], kn), lerp(lapAt(S)[1], kn2[S][1], kn)]])); };
-  if (wantHands) { F = make(ang, 0, handsAt(k0)); k0 = kneeTop(); }
-  if (o.doze != null && uS >= 1) {   // the torso folds forward at the waist (bend; the legs keep their pose) until the head rests on the axe over the knees
-    const aim = [k0[0] - dir * 0.05 * k, k0[1] - 0.42 * k], hands = wantHands ? handsAt(k0) : null, err = (b) => { const R2 = make(angSit, 1, hands, b).R, hh = R2.P.head; return Math.hypot(hh[0] - aim[0], hh[1] - aim[1]); };
-    let lo = 0, hi = 85; for (let i = 0; i < 18; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (err(m1) < err(m2)) hi = m2; else lo = m1; }
+  // the handle lies ON the mound: the haft (radius 0.05 hh) touches the quilt top; the hand is moved so its GRIP (not its wrist) lands there (hdy, measured once with the knees fully up)
+  let hdy = 0;
+  const handsAt = (kt, kk = kn) => { const kn2 = { R: [kt[0] - dir * 0.1 * k, kt[1] + hdy], L: [kt[0] + dir * 0.28 * k, kt[1] + hdy] }; return Object.fromEntries(["L", "R"].map((S) => [S, [lerp(lapAt(S)[0], kn2[S][0], kk), lerp(lapAt(S)[1], kn2[S][1], kk)]])); };
+  if (wantHands) {
+    const probe = { id: "probe", grip: [0, 0], k: 1, turn: false, rot0: 0, draw: () => "" }, Fk = make(ang, 0, handsAt(kneeTop(), 1));
+    hdy = kneeTop()[1] - 0.05 * k - quiet(() => holdProp(person, Fk.p, Fk.at, nearS, probe)).y;   // grip y -> mound top - haft radius
+    F = make(ang, 0, handsAt(k0)); k0 = kneeTop();
+  }
+  if (o.doze != null && uS >= 1) {   // the doze: the head drops 20 deg (o.dozeDeg) and the back rounds 8 deg; the hands stay on the haft, the haft stays ON the knee mound
+    const hands = wantHands ? handsAt(k0) : null;
     dozeU = ease((t - o.doze) / (o.dozeDur ?? 1.0)); ang = angSit;
-    F = make(ang, dozeU, hands, ((lo + hi) / 2) * dozeU);
+    F = make(ang, dozeU, hands, 8 * dozeU);
   }
   const R = F.R, pt = (nm) => [R.P[nm][0], R.P[nm][1]], mdp = (a, b) => mid2(pt(a), pt(b));
-  // ---- the quilt stations (screen): start (chest -> lap), pelvis, knees, ankles, toes; [centre, half thickness hh, half width hh]
-  const hd = unit([hs[0] - ps[0], hs[1] - ps[1], 0]), hdir = rotv([hd[0], hd[1]], dir * angLie), dq = (P.waistH - P.hip + 0.55 * P.upper) * k;
-  const s0 = [lerp(pel[0] + hdir[0] * dq, pel[0] + dir * 0.25 * k, uS), lerp(pel[1] + hdir[1] * dq, pel[1] - 0.05 * k, uS)];
-  const st = [{ c: s0, th: lerp(0.3, 0.42, uS), w: 0.6 }, { c: [pel[0], pel[1] + 0.02 * k], th: lerp(0.36, 0.48, uS), w: 0.55 }, { c: mdp("kneeL", "kneeR"), th: 0.26, w: 0.45 }, { c: mdp("ankleL", "ankleR"), th: 0.2, w: 0.4 }, { c: [lerp(mdp("ankleL", "ankleR")[0], mdp("toeL", "toeR")[0], 0.9), lerp(mdp("ankleL", "ankleR")[1], mdp("toeL", "toeR")[1], 0.9)], th: 0.16, w: 0.3 }];
+  const st = stationsOf(R);
   return { kind: "futonLie", pose: F.p, at: F.at, dir, view, mat, pel, ang, uS, knees: kn, dozeU, quilt: o.quilt ?? "indigo", head: pt("head"), pillow, knee: k0, backX: pel[0] - dir * (rb + 0.12) * k, scoot: scT,
     wrist: { L: pt("wristL"), R: pt("wristR") }, near: nearS, stations: st, Y, mat0: mat, state: { pose: F.p } };
 }
 
 // the quilt over the body from the chest (or the lap) to the toes: a draped hull round the stations, a turned cuff at the top, 3 quilting lines
-function quiltSvg(s, k, colour) {
-  if (s.hull) return quilt3dSvg(s, k, colour);
-  const base = QUILT[colour] ?? colour, shade = shadeOf(base), lite = mix(base, "#ffffff", 0.22), sY = Math.abs(Math.sin(s.Y * D2R)), cY = Math.abs(Math.cos(s.Y * D2R)), dir = s.dir;
-  const sm = (u) => u * u * (3 - 2 * u), top = [], bot = [], N = 6, st = s.stations;
+// the quilt outline (screen): top and bottom point lists from the stations; shared by the drawing and by the axe (it rests on the knee mound)
+function quiltOutline(s, k) {
+  const sY = Math.abs(Math.sin(s.Y * D2R)), cY = Math.abs(Math.cos(s.Y * D2R)), sm = (u) => u * u * (3 - 2 * u), top = [], bot = [], N = 6, st = s.stations;
   for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < N; j++) {
-    const u = j / N, e = sm(u), a = st[i], b = st[i + 1], c = [lerp(a.c[0], b.c[0], u), lerp(a.c[1], b.c[1], u)], th = lerp(a.th, b.th, e), w = lerp(a.w, b.w, e), h = (th * sY + w * cY + 0.1) * k;
-    top.push([c[0], c[1] - h]); bot.push([c[0], s.mat0 + (0.07 + w * cY * 0.45) * k]);
+    const u = j / N, e = sm(u), a = st[i], b = st[i + 1], c = [lerp(a.c[0], b.c[0], u), lerp(a.c[1], b.c[1], u)], th = lerp(a.th, b.th, e), w = lerp(a.w, b.w, e), h = (th * sY + w * cY * 0.55 + 0.1) * k;
+    top.push([c[0], c[1] - h]); bot.push([c[0], s.mat0 + (0.07 + w * cY * 0.3) * k]);
   }
-  const e = st[st.length - 1], e0 = e.c, hE = (e.th * sY + e.w * cY + 0.1) * k;
-  top.push([e0[0], e0[1] - hE]); bot.push([e0[0], s.mat0 + (0.07 + e.w * cY * 0.45) * k]);
+  const e = st[st.length - 1], e0 = e.c, hE = (e.th * sY + e.w * cY * 0.55 + 0.1) * k;
+  top.push([e0[0], e0[1] - hE]); bot.push([e0[0], s.mat0 + (0.07 + e.w * cY * 0.3) * k]);
   const soft = (a) => { for (let r = 0; r < 4; r++) for (let i = 1; i < a.length - 1; i++) a[i] = [a[i][0], 0.25 * a[i - 1][1] + 0.5 * a[i][1] + 0.25 * a[i + 1][1]]; };   // the cloth drapes: no sharp peaks over the knees
   soft(top); soft(bot);
-  const tip = [e0[0] + dir * 0.18 * k, (top.at(-1)[1] + bot.at(-1)[1]) / 2], hd = [top[0][0] - dir * 0.0, top[0][1]], tl = [bot[0][0], bot[0][1]];
-  const pts = [...top, tip, ...bot.slice().reverse()], d = smoothD(pts, true, 0.25), id = uid("qc");
+  // lying: the quilt top is PARALLEL to the mat (0 deg), at the height of the chest it rests on; sitting or knees up: it follows the lap and the knee mound
+  const free = Math.max(s.uS ?? 0, s.knees ?? 0), flat = Math.min(...top.slice(0, Math.ceil(top.length * 0.6)).map((q) => q[1]));
+  for (let i = 0; i < top.length; i++) top[i] = [top[i][0], lerp(flat, top[i][1], free)];
+  return { top, bot };
+}
+function quiltSvg(s, k, colour) {
+  if (s.hull) return quilt3dSvg(s, k, colour);
+  const base = QUILT[colour] ?? colour, shade = shadeOf(base), lite = mix(base, "#ffffff", 0.22), dir = s.dir, { top, bot } = quiltOutline(s, k);
+  const eT = top.at(-1), eB = bot.at(-1), cu = Math.max(1, top.findIndex((q) => Math.hypot(q[0] - top[0][0], q[1] - top[0][1]) >= 0.25 * k));
+  const pts = [...top, [eT[0] + dir * 0.02 * k, eT[1] + 0.07 * k], [eB[0] + dir * 0.02 * k, eB[1] - 0.05 * k], ...bot.slice().reverse()], d = smoothD(pts, true, 0.2), id = uid("qc");   // a rounded rectangle with a square end
   let g = `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/><path d="${d}" fill="${base}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`;
-  // a soft shade low on the body side, a lighter band along the top, the turned cuff at the start, quilting lines across
-  const lowEdge = bot.map((q, i) => [q[0], lerp(q[1], top[i][1], 0.0)]);
-  g += `<path d="${pathD([...top.map((q, i) => [q[0], lerp(q[1], bot[i][1], 0.55)]), ...bot.slice().reverse()])}" fill="${shade}" opacity="0.45"/>`;
+  // a soft shade low on the body side, a lighter band along the top, the fold band (0.25 hh) at the top end, quilting lines across; the girl's quilt carries the cream dots
+  g += `<path d="${pathD([...top.map((q, i) => [q[0], lerp(q[1], bot[i][1], 0.55)]), ...bot.slice().reverse()])}" fill="${shade}" opacity="0.4"/>`;
   g += `<path d="${pathD([...top, ...top.map((q) => [q[0], q[1] + 0.13 * k]).reverse()])}" fill="${lite}" opacity="0.7"/>`;
-  void lowEdge;
-  const cu = Math.min(top.length - 1, 3);   // cuff = the first 0.25 hh of the quilt
+  if (colour === "girl" || s.dots) for (let xs = 0.25, r = 0; xs < 20; xs += 0.5, r++) { const i = top.findIndex((q) => Math.abs(q[0] - top[0][0]) >= xs * k); if (i < 0 || i >= top.length - 1) break; for (const fr of r % 2 ? [0.3, 0.75] : [0.52]) g += `<circle cx="${n(top[i][0])}" cy="${n(lerp(top[i][1], bot[i][1], fr))}" r="${n(0.09 * k)}" fill="${DOT}"/>`; }
   g += `<path d="${pathD([top[0], top[cu], bot[cu], bot[0]])}" fill="${lite}"/><path d="${pathD([top[cu], bot[cu]], false)}" stroke="${shade}" stroke-width="${n(Math.max(1.5, 0.025 * k))}" fill="none"/>`;
-  for (const f of [0.3, 0.55, 0.8]) { const i = Math.round(f * (top.length - 1)); g += `<path d="M${n(top[i][0])},${n(top[i][1] + 0.1 * k)} Q${n(top[i][0] + dir * 0.06 * k)},${n((top[i][1] + bot[i][1]) / 2)} ${n(bot[i][0])},${n(bot[i][1])}" stroke="${shade}" stroke-width="${n(Math.max(1.2, 0.02 * k))}" fill="none" opacity="0.55"/>`; }
-  void hd; void tl;
+  if (colour !== "girl" && !s.dots) for (const f of [0.3, 0.55, 0.8]) { const i = Math.round(f * (top.length - 1)); g += `<path d="M${n(top[i][0])},${n(top[i][1] + 0.1 * k)} Q${n(top[i][0] + dir * 0.06 * k)},${n((top[i][1] + bot[i][1]) / 2)} ${n(bot[i][0])},${n(bot[i][1])}" stroke="${shade}" stroke-width="${n(Math.max(1.2, 0.02 * k))}" fill="none" opacity="0.55"/>`; }
   return g + `</g>`;
 }
 
@@ -277,7 +297,7 @@ export function drawFuton(person, s, o = {}) {
   }
   return svg;
 }
-const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG", "__PROPLOG", "__SURFLOG"];
 function quiet(fn) { const keep = LOGS.map((l) => globalThis[l]); LOGS.forEach((l) => { globalThis[l] = []; }); try { return fn(); } finally { LOGS.forEach((l, i) => { globalThis[l] = keep[i]; }); } }
 
 // ================================================================== dragFeetFirst
@@ -383,17 +403,18 @@ function futonLie3D(A, t, o) {
   at = { ...at, x: pillow[0] - hs[0], y: pillow[1] - hs[1] };
   const p = mk(lerp(pitchLie, pitchSit, uS)), R = solveQ(person, p, at), pt = (nm) => [R.P[nm][0], R.P[nm][1]], Jn = solve(p, P).J, pr = (q) => project(q, at, Y, Jn.pelvis);
   // the quilt: stations along z from the chest (or the lap) to the toes; each an arch of half width w and height h over the mattress; the screen hull of all arch points
-  const dq = P.waistH - P.hip + 0.55 * P.upper, z0 = lerp(-dq * Math.cos(dLie * D2R), 0.25, uS), z1 = 0.98 * th + 0.35, zs = [z0, 0, 0.5 * th, 0.98 * th, z1];
-  const hts = [lerp(rb + dq * Math.sin(dLie * D2R) + 0.4, 0.85, uS), lerp(0.75, 0.9, uS), 0.55, 0.5, 0.5], ws = [0.75, 0.65, 0.5, 0.45, 0.4], pts = [];
+  const dq = P.head - 0.5 - P.hip - 0.15, z0 = lerp(-dq * Math.cos(dLie * D2R), 0.25, uS), z1 = 0.98 * th + P.foot * 0.5 + 0.4, zs = [z0, 0, 0.5 * th, 0.98 * th, z1];   // from 0.15 hh under the chin to 0.4 hh past the feet
+  const h0 = lerp(rb + dq * Math.sin(dLie * D2R) + 0.5, 0.85, uS), hts = [h0, h0, h0, h0, h0], ws = [1.0, 1.0, 1.0, 1.0, 1.0], pts = [];   // parallel to the mat: one height, one width (2.2 x the shoulder width = 2 hh), arms under it
   for (let i = 0; i < zs.length - 1; i++) for (let j = 0; j < 6; j++) {
     const u = j / 6, e = u * u * (3 - 2 * u), z = lerp(zs[i], zs[i + 1], u), h = lerp(hts[i], hts[i + 1], e), w = lerp(ws[i], ws[i + 1], e);
     for (let a = 0; a <= 12; a++) { const q = (Math.PI * a) / 12; pts.push(pr([w * Math.cos(q), h * Math.sin(q), z])); }
     pts.push(pr([-w, 0, z]), pr([w, 0, z]));
   }
   const seams = [0.3, 0.55, 0.8].map((f) => { const i = Math.min(3, Math.floor(f * 4)), z = lerp(zs[i], zs[i + 1], f * 4 - i), h = lerp(hts[i], hts[i + 1], f * 4 - i), w = lerp(ws[i], ws[i + 1], f * 4 - i); return Array.from({ length: 13 }, (_, a) => pr([w * Math.cos((Math.PI * a) / 12), h * Math.sin((Math.PI * a) / 12) + 0.02, z])); });
-  const c0 = [-1, 1].map((sg) => pr([sg * ws[0], 0.02, z0])), c1 = [-1, 1].map((sg) => pr([sg * ws[0], 0.02, z0 + 0.3]));
+  const dots = []; for (let z = z0 + 0.5, r = 0; z < z1 - 0.3; z += 0.5, r++) for (let xx = r % 2 ? -0.75 : -0.5; xx <= 0.8; xx += 0.5) { const cs = Math.sqrt(1 - (xx / ws[0]) ** 2), hh = lerp(hts[0], hts[0], 0) * cs; dots.push([...pr([xx, hh + 0.02, z]).slice(0, 2), 0.09 * k * (0.5 + 0.5 * cs)]); }
+  const c0 = [-1, 1].map((sg) => pr([sg * ws[0], 0.02, z0])), c1 = [-1, 1].map((sg) => pr([sg * ws[0], 0.02, z0 + 0.25]));
   return { kind: "futonLie", pose: p, at, dir, view, mat: pillow[1], pel: pt("pelvis"), ang: p.pitch, uS, knees: 0, dozeU: 0, quilt: o.quilt ?? "indigo", head: pt("head"), pillow, knee: pt("kneeL"), backX: pt("pelvis")[0],
-    wrist: { L: pt("wristL"), R: pt("wristR") }, near: "R", hull: convexHull(pts), seams, cuff: [c0[0], c0[1], c1[1], c1[0]], Y, state: { pose: p } };
+    wrist: { L: pt("wristL"), R: pt("wristR") }, near: "R", hull: convexHull(pts), seams, dots, cuff: [c0[0], c0[1], c1[1], c1[0]], Y, state: { pose: p } };
 }
 function convexHull(P) {
   const q = P.map((a) => [a[0], a[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
@@ -405,6 +426,7 @@ function quilt3dSvg(s, k, colour) {
   const base = QUILT[colour] ?? colour, shade = shadeOf(base), lite = mix(base, "#ffffff", 0.22), d = smoothD(s.hull, true, 0.12), id = uid("qc");
   let g = `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/><path d="${d}" fill="${base}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">`;
   g += `<path d="${pathD(s.cuff)}" fill="${lite}"/>`;
-  for (const sm of s.seams) g += `<path d="${smoothD(sm, false, 0.5)}" fill="none" stroke="${shade}" stroke-width="${n(Math.max(1.2, 0.022 * k))}" opacity="0.55"/>`;
+  if (colour === "girl" || s.dotsOn) for (const q of s.dots) g += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(q[2])}" fill="${DOT}"/>`;
+  else for (const sm of s.seams) g += `<path d="${smoothD(sm, false, 0.5)}" fill="none" stroke="${shade}" stroke-width="${n(Math.max(1.2, 0.022 * k))}" opacity="0.55"/>`;
   return g + `</g>`;
 }

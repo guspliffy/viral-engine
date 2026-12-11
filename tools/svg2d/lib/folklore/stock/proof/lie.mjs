@@ -7,7 +7,8 @@
 //   drag        girl (night): dragged feet first on her front, clawing in turn (side view top, from above bottom, heading 25 deg), legs cut by a dark corner;
 //               then pulled back out by the arms (reverse, hands held at a point ahead of her)
 //   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/lie.mjs     (also armcheck / legcheck / facecheck.mjs --every 0.1, contactcheck)
-//   LIE_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/lie.mjs [dir]            -> the sheets lie-moves.jpg (k 80) + lie-moves-k40.jpg + lie-moves-k150.jpg
+//   LIE_SHEET=1 [LIE_TAG=-fix] node tools/svg2d/lib/folklore/stock/proof/lie.mjs [dir]   -> the sheets lie-moves.jpg (k 40) + lie-moves-above.jpg + lie-moves-views.jpg + lie-moves-k80.jpg + lie-moves-k150.jpg (tag appended before .jpg)
+//   X4 (11 Dec 2026): the real presets girl-redskirt / girl-palenight / man-woodcutter; lieSide gaps are printed by the sheet run (hip / shoulder / thigh / arm / head on the rock)
 import { logSurface } from "../../../contacts.mjs";
 import { resetIds } from "../stock.mjs";
 import { preset } from "../presets.mjs";
@@ -35,7 +36,7 @@ const ripple = (x0, x1, y, k, u, rows = 4) => Array.from({ length: rows }, (_, r
 
 // ================================================================== lieSide scene (k, y0 panel top)
 export function sceneLieSide(view, u, k, y0) {
-  const s = k / 88, surf = y0 + 480 * s, edge = 720 * s, water = surf + 0.42 * k, x = edge - 1.4 * k;
+  const s = k / 88, surf = y0 + 480 * s, edge = 720 * s, water = surf + 0.42 * k, x = edge - 1.3 * k;
   const ease2 = (a, d) => ease((u - a) / d), grab = [edge - 0.25 * k, surf - 2.1 * k];
   const st = lieSide(aGirl, u, { k, x, y: surf, edge, water, dir: 1, view, footIn: 1, pulse: [1.2, 2.0, 2.8], slide: { t0: 3.0, dur: 1.4, d: 0.3 }, sink: (t) => ease2(4.0, 1.0), wake: (t) => ease2(5.0, 0.7), grabAt: grab });
   LAST.head = st.headAt; LAST.pel = st.hip;
@@ -67,7 +68,7 @@ shot("futon.man", 7.0, (u) => {
 });
 shot("futon.cast", 5.5, (u) => {
   resetIds();
-  const g = (view, y0) => panel(y0, sceneFuton("girl", view, u, 88 * 0.9, y0, { quilt: "pink", args: { eyes: u < 1.5 ? "shut" : u < 3.2 ? "open" : "look", lookAt: [900, 560 + y0] } }));
+  const g = (view, y0) => panel(y0, sceneFuton("girl", view, u, 88 * 0.9, y0, { quilt: "girl", args: { eyes: u < 1.5 ? "shut" : u < 3.2 ? "open" : "look", lookAt: [900, 560 + y0] } }));
   const n = (view, y0) => panel(y0, sceneFuton("gran", view, u, 88 * 0.8, y0, { quilt: "rust", args: { eyes: "open", sitUp: 1.5 } }));
   return g("side", 0) + n("side", PH);
 });
@@ -75,7 +76,7 @@ shot("futon.cast", 5.5, (u) => {
 // the two 3D views: from the feet end (looking up the futon, man) and from straight above (girl): shut -> open -> sits up
 shot("futon.views", 4.5, (u) => {
   resetIds();
-  return panel(0, sceneFuton("man", "feet", u, 70, 0, { args: { eyes: u < 1 ? "shut" : "open", sitUp: 2.6 } })) + panel(PH, sceneFuton("girl", "above", u, 80, PH, { quilt: "pink", args: { eyes: u < 1 ? "shut" : "open", sitUp: 2.6 } }));
+  return panel(0, sceneFuton("man", "feet", u, 70, 0, { args: { eyes: u < 1 ? "shut" : "open", sitUp: 2.6 } })) + panel(PH, sceneFuton("girl", "above", u, 80, PH, { quilt: "girl", args: { eyes: u < 1 ? "shut" : "open", sitUp: 2.6 } }));
 });
 
 // ================================================================== drag scene
@@ -114,7 +115,9 @@ if (process.env.LIE_SHEET) {
     const b64 = (await pg.screenshot({ type: "jpeg", quality: 90, clip: { x: Math.max(0, clip[0]), y: Math.max(0, clip[1]), width: clip[2], height: clip[3] } })).toString("base64");
     return { b64, CW, CH, label };
   };
-  const tile = async (cells, cols, name) => {
+  const tag = process.env.LIE_TAG ?? "";   // LIE_TAG=-fix writes lie-moves-fix.jpg ... (a new name: the viewer caches by path)
+  const tile = async (cells, cols, name0) => {
+    const name = name0.replace(/\.jpg$/, tag + ".jpg");
     const rows = Math.ceil(cells.length / cols), CW = cells[0].CW, CH = cells[0].CH;
     const html = cells.map((c, i) => `<img src="data:image/jpeg;base64,${c.b64}" style="position:absolute;left:${(i % cols) * CW}px;top:${Math.floor(i / cols) * CH}px;width:${CW - 2}px;height:${CH - 2}px"><span style="position:absolute;left:${(i % cols) * CW + 5}px;top:${Math.floor(i / cols) * CH + 3}px;color:#fff;font:11px sans-serif;text-shadow:0 0 3px #000">${c.label}</span>`).join("");
     const p2 = await br.newPage({ viewport: { width: cols * CW, height: rows * CH } });
@@ -143,13 +146,13 @@ if (process.env.LIE_SHEET) {
   const picks = [["lieSide", "side", 1.3], ["lieSide", "side", 2.9], ["lieSide", "above", 4.6], ["lieSide", "side", 5.6]];
   for (const [id, v, u] of picks) { cells80.push(await c80(() => sceneLieSide(v, u, 80, 0), `lieSide ${v} ${u}s k80`, 6, 4)); cells150.push(await c150(() => sceneLieSide(v, u, 150, 0), `lieSide ${v} ${u}s k150`, 3.2, 2.4)); }
   for (const [who, v, u, a] of [["man", "side", 0.4, { eyes: "shut" }], ["man", "above34", 1.6, { eyes: "look" }], ["man", "side", 5.9, manO.args], ["girl", "side", 2.5, { eyes: "open" }], ["gran", "side", 3.0, { eyes: "open", sitUp: 1.5 }], ["girl", "above34", 4.0, { eyes: "look" }]]) {
-    const o = who === "man" ? { ...manO, args: { ...manO.args, ...(a.eyes ? { eyes: a.eyes } : {}) } } : { quilt: who === "girl" ? "pink" : "rust", args: a };
+    const o = who === "man" ? { ...manO, args: { ...manO.args, ...(a.eyes ? { eyes: a.eyes } : {}) } } : { quilt: who === "girl" ? "girl" : "rust", args: a };
     cells80.push(await c80(() => sceneFuton(who, v, u, 80, 0, o), `${who} ${v} ${u}s k80`, 6, 4)); cells150.push(await c150(() => sceneFuton(who, v, u, 150, 0, o), `${who} ${v} ${u}s k150`, 3.2, 2.4));
   }
   for (const [v, u] of [["side", 1.0], ["side", 2.6], ["above", 1.6], ["side", 4.4]]) { cells80.push(await c80(() => sceneDrag(v, u, 80, 0), `drag ${v} ${u}s k80`, 6, 4)); cells150.push(await c150(() => sceneDrag(v, u, 150, 0), `drag ${v} ${u}s k150`, 3.2, 2.4)); }
   const vcells = [];   // the two 3D views: from the feet (man) and from straight above (girl), k 70 / 80
   for (const u of [0, 0.8, 1.6, 2.6, 3.2, 4.2]) vcells.push(await cellImg(() => sceneFuton("man", "feet", u, 70, 0, { args: { eyes: u < 1 ? "shut" : "open", sitUp: 2.6 } }), () => [5.4 * 70 - 4.4 * 70, 2.4 * 70 - 1.7 * 70, 8.8 * 70, 7.2 * 70], 300, 245, `man feet ${u}s`));
-  for (const u of [0, 0.8, 1.6, 2.6, 3.2, 4.2]) vcells.push(await cellImg(() => sceneFuton("girl", "above", u, 80, 0, { quilt: "pink", args: { eyes: u < 1 ? "shut" : "open", sitUp: 2.6 } }), () => [5.4 * 80 - 4.4 * 80, 2.4 * 80 - 1.7 * 80, 8.8 * 80, 7.2 * 80], 300, 245, `girl above ${u}s`));
+  for (const u of [0, 0.8, 1.6, 2.6, 3.2, 4.2]) vcells.push(await cellImg(() => sceneFuton("girl", "above", u, 80, 0, { quilt: "girl", args: { eyes: u < 1 ? "shut" : "open", sitUp: 2.6 } }), () => [5.4 * 80 - 4.4 * 80, 2.4 * 80 - 1.7 * 80, 8.8 * 80, 7.2 * 80], 300, 245, `girl above ${u}s`));
   await tile(vcells, 4, "lie-moves-views.jpg");
   await tile(cells80, 4, "lie-moves-k80.jpg"); await tile(cells150, 4, "lie-moves-k150.jpg");
   await br.close();

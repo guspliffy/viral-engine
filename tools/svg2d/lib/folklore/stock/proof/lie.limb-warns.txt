@@ -1,3 +1,3 @@
-intended lieSide CROSS girl.R lying on her side: the arm under her head runs along the body, which is screen-horizontal; armcheck's midline test assumes an upright body (neck x)
+intended lieSide CROSS girl.R lying on her side: the arm folded under her cheek lies along the body, which is screen-horizontal (the elbow ahead of the head, the forearm back over the upper arm); armcheck's midline test assumes an upright body (neck x)
 intended drag HAND_SIZE girlN.R the stock child hand at its normal size (P.hand 0.56 hh): drawn 0.44 of the head when seen along the screen at the pulled-back end frame; not scaled (same note as proof/hold-board.limb-warns.txt)
 intended drag HAND_SIZE girlN.L the clawing hand is the stock "hold" fist (0.437 of the head, the stock child hand at its normal size, see proof/hold-board.limb-warns.txt): fingers catching the mat; not scaled
