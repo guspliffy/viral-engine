@@ -56,6 +56,10 @@ const MARKS = [
   ["BACKSTORY", /\b(the (English|German|French|American|Japanese) writer|wrote the story|this isn't an old legend)\b/i],
   ["NAME", /\bthey call (her|him|it|them)\b|\bthey're called\b/i],
 ];
+// The country as the first words of the rule sentence (folklore paper v5, Jonny 11 Dec 2026 "add them"): "In Scotland, if
+// you see...", "In Austria, when you hear bells, never ...". Allowed only, never a template; the place still has to open
+// the line and the same sentence must carry the rule (if/when you, don't, never). "In Taiwan, the seventh month is ..." stays a PLACE reset.
+const RULE_PLACE = /^In (old |ancient )?[A-Z][a-zA-ZÀ-ſ]+(?:,? [A-Z][a-zA-Z]+)?, (?:(?:if|when) (?:you|someone|a|an)\b|(?:never|don't|do not)\b)/i;
 const AWAY = /\b(dawn|morning|daytime|day ?light|sunny|village|town square|exterior|establishing|empty|alley|flashback|years later|days later|portrait)\b/i;
 
 export function scan(lines, { wps = 3.0, until = 10 } = {}) {
@@ -64,7 +68,8 @@ export function scan(lines, { wps = 3.0, until = 10 } = {}) {
     const t = words / wps;
     if (t >= until) break;
     const named = MARKS.at(-1)[1].test(text); // "In Mexico, they call her ..." = a name line: fine over the threat (Lechuza, Night Marchers)
-    for (const [kind, rx] of MARKS) { const m = text.match(rx); if (m && !(named && kind === "PLACE")) out.push({ t, id, kind, hit: m[0], text }); }
+    const ruled = RULE_PLACE.test(text); // "In Austria, if you hear bells, don't ..." = the place is part of the rule: allowed (paper v5)
+    for (const [kind, rx] of MARKS) { const m = text.match(rx); if (m && !((named || ruled) && kind === "PLACE")) out.push({ t, id, kind, hit: m[0], text }); }
     words += text.split(/\s+/).filter(Boolean).length;
   }
   return out;

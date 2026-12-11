@@ -5,6 +5,7 @@ const cases = [
   [[["L01", "N", "If someone taps your shoulder tonight, don't turn your head."], ["L02", "N", "In Taiwan, the seventh month is Ghost Month."]], "PLACE@L02"],
   [[["L01", "G", "Don't open it. That's not a baby."], ["L02", "N", "In Mexico, they call her La Lechuza."]], "NAME@L02"],
   [[["L01", "N", "Check your fridge tonight."], ["L02", "N", "Kasuya, Japan. 2008. He lives alone."], ["L03", "N", "Kenta's first day was boring."]], "PLACE@L02 TIME@L02 BACKSTORY@L03"],
+  [[["L01", "N", "In Austria, if you hear bells at night, don't open the door."], ["L02", "N", "In Japan, the snow woman knocks."]], "PLACE@L02"],
   [[["L01", "N", "One two three four five six seven eight nine ten ".repeat(4)], ["L02", "N", "Years later, nobody knew."]], ""],
 ];
 let bad = 0;
