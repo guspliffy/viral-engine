@@ -86,7 +86,8 @@ door gap (7600, 4400, 1.25); ceilingFace (7600, 4860, 262); ceilingCorner (7330,
 (W, 20 deg to the north: toward the V38 camera and the NW ceiling corner); **GK** grandma kneels (both knees) at (7640, 4640), facing W (plan 180), her LEFT hand on the bead (41 cm away; reachTo step:false).
 
 **Stock yaw in a view** (screen yaw 0 front, +90 faces screen right, 180 back): `yawIn(v, planFacing)` = the angle of the plan facing against
-the camera: front = facing the camera; the shot blocks give the number (calc) for every person; turns between two numbers go through turnTo
+the camera: `atan2(dot(f, r), dot(f, toCam) / |toCam|)` with f = (cos phi, sin phi) the plan facing, c = v.yaw, r = (-sin c, cos c),
+toCam = v.C - feet (plan xy); front = facing the camera; the shot blocks give the number (calc) for every person; turns between two numbers go through turnTo
 (standing) or a head.yaw ramp <= 15 deg a frame with the head leading 3 f (kneeling, lying, embrace: no foot steps there).
 
 **Mouths move with the voice (every on-screen speaker, every line).** `x.talk(id, t)` 0..1 (closed after voEnd). Stock: `pose.expr = { state:
