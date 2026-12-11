@@ -54,6 +54,7 @@ const toHH = (at, X, Y, z = 0) => [(X - at.x) / at.k, (at.y - Y) / at.k, z];
 
 // ================================================================================================ shot 36
 // the madman, head target (540, 1150) k 430, seated pose M.at(1.9) held, yaw -15; palm out to the lens
+const PALM_DY = 0;
 let AT36 = null;
 function draw36(t, x) {
   const th = mood(36), u = t - x.t0, dur = x.t1 - x.t0;
@@ -69,7 +70,7 @@ function draw36(t, x) {
   const expr = hawk ? { state: "talk", talk: 0.6 } : spit ? { state: "talk", talk: 0.5 } : tk > 0.03 ? { state: "talk", talk: tk } : t >= 80.85 ? "stern" : "calm";
   const base = { ...st0, pose: { ...st0.pose, head: { ...(st0.pose.head ?? {}), nod }, expr } };
   // mouth point (px) from the held head (0.28 hh under the head centre), hand targets in hh from `at`
-  const mouth = [at.head0[0], at.head0[1] + 0.28 * k];
+  const mouth = [at.head0[0], at.head0[1] + 0.28 * k + PALM_DY * k];   // PALM_DY 0 = the spec (grip 0.25 hh in front of the mouth: the fingers then reach the eyes); 0.3 puts the palm under the mouth
   const P1 = toHH(at, mouth[0] + 0.00 * k, mouth[1] + 0.00 * k, 0.25);               // 0.25 hh in front of the mouth
   const P2 = [P1[0], P1[1] - 0.2, 0.25];                                           // lowered 0.2 hh
   const P3 = [P1[0], P1[1] - 1.1, 0.8];                                            // chest height, 0.8 hh toward the lens
