@@ -28,6 +28,8 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const HH = 25.5, LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
 
 const wang = preset("scholar-blue", { owner: "wang" });
+// LIB GAP: headInBed's face ctx has no `sp`, which man.mjs scholarFace (Wang's head) reads: a person copy whose def.face adds it
+const wangBed = { ...wang, def: { ...wang.def, face: (F, c, fb, ctx) => wang.def.face(F, c, fb, { ...ctx, sp: wang.def.faceSpec(ctx.id) }) } };
 const chen = preset("wife-pine", { owner: "chen" });
 const tao = preset("taoist-grey", { owner: "taoist" });
 const taoNoSword = { ...tao, layers: (tao.layers ?? []).filter((l) => l !== "backSword") };   // the sheath-only state is not in layers.mjs (see header)
@@ -56,12 +58,12 @@ const bump = (t, p, w = 0.1) => Math.max(0, 1 - Math.abs(t - p) / w);
 function draw20(t, x) {
   const th = mood(20), u = t - x.t0, dur = x.t1 - x.t0;
   const v = PW.view("s3-screen", { F: lerp(1300, 1360, ease(u / dur)) });
-  const FOOT = 42, X0 = 600;
+  const FOOT = 0, X0 = 600, KS = 84;   // DEVIATION: at the spec k 111 the paper (4.3 hh tall) cuts her head and the raised claw; feet on the floor line (h 0, hidden under the paper foot) and k 84 fit head + claw + heart
   const screenShadow = (ctx) => {
-    const kS = HH * ctx.k * ctx.scale, foot = ctx.proj(-400, FOOT)[1];
+    const kS = KS, foot = ctx.proj(-400, FOOT)[1];
     const s = PS.stand(her, u, { yaw: 90, hunch: 1 }), base = { pose: { ...s.pose, head: { ...(s.pose.head ?? {}), nod: -10 } }, Y: s.yaw, x: 0 };
     const at0 = { x: X0, y: foot, k: kS, yaw: 90 };
-    const head0 = PS.headXY(her, base.pose, at0, s.st);
+    const head0 = PS.headXY(her, base.pose, at0, s.st); if (process.env.DBG) console.error("head0", head0, "foot", foot, "kS", kS);
     const chest = ctx.proj(-362, 66), up = [chest[0] + 0.5 * kS, head0[1] - 0.6 * kS];
     const q = ease((t - 44.28) / 0.47);
     const target = () => { const px = lerp(chest[0], up[0], q), py = lerp(chest[1], up[1], q); return [(px - X0) / kS, (foot - py) / kS]; };
@@ -70,7 +72,7 @@ function draw20(t, x) {
     const body = PS.shadow(her, st1.pose, at, s.st, { col: PK.E.shadowPaper, op: 1, silent: true });
     const grip = PS.last.hands.R.grip;
     let heart = "";
-    if (t >= 44.28) { const pulse = [44.75, 45.05, 45.55, 45.85].reduce((a, p) => a + bump(t, p), 0); heart = heartSil(grip[0], grip[1] + 0.08 * kS, 0.95 * kS * (1 + 0.18 * Math.min(1, pulse))); }
+    if (t >= 44.28) { const pulse = [44.75, 45.05, 45.55, 45.85].reduce((a, p) => a + bump(t, p), 0); heart = heartSil(grip[0], grip[1] + 0.08 * kS, 0.85 * kS * (1 + 0.18 * Math.min(1, pulse))); }
     // the bed: the mattress edge across the paper and Wang's low hump under it (no limbs)
     const P = (u2, h) => ctx.proj(u2, h), pts = [[-520, 0], [-520, 55], [-500, 56], [-470, 66], [-430, 74], [-390, 76], [-350, 70], [-325, 58], [-300, 56], [-290, 55], [-290, 0]];
     const bed = `<path d="M${pts.map(([a, h]) => P(a, h).map((n) => n.toFixed(1)).join(",")).join("L")}Z"/>`;
@@ -94,7 +96,7 @@ function draw21(t, x) {
   const atH = atForHead(chen, hang.pose, at00, hq.x, hq.y);
   // her near hand (screen-left in the back view = L) on the lamp dish 46.30-46.60, back to rest by 46.95
   const w = ease((t - 46.30) / 0.15) * (1 - ease((t - 46.60) / 0.35));
-  let st1 = reachTo(Ac3, hang, "L", () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 46.30, t1: 46.95, ramp: 0.2, step: false, pose: "hold" });
+  let st1 = reachTo(Ac3, hang, "L", () => [(lampP.x - atH.x) / k, (atH.y - lampP.y) / k], { t, t0: 46.30, t1: 46.95, ramp: 0.3, step: false, pose: "hold" });
   const turn = ease((t - 47.00) / 0.30), fear = t >= 47.00;
   const pose = { ...st1.pose, head: { ...(st1.pose.head ?? {}), yaw: 30 * turn }, expr: fear ? "fear" : "calm" };
   const at = { ...atH, yaw: 150 };
@@ -104,11 +106,12 @@ function draw21(t, x) {
   const chenLight = bodyLight(chen, pose, at, { from: [lampP.x, lampP.y], col: PK.E.lamp, a: 0.3 });
   // Wang: head on the pillow, eyes open, no blink, the quilt to the chin (spec numbers 785, 1539, k 209 at F 940)
   const wq = cam.project(PW.ANCHORS.s3WangFace), wk = 209 * (v.F / 940);
-  const wangSvg = headInBed(t, { person: wang, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true });
+  const wangSvg = headInBed(u, { person: wangBed, rise: 99, x: wq.x, y: wq.y, k: wk, dir: -1, door: -1, turn: 0, expr: { state: "calm", blink: 0 }, cover: true });
   x.face(wq.x, wq.y, 0.5 * wk);
   const S = PB.bedroom(v, t, { lamp: lampLv, lampFallen: 0, door: 1, faces: faceBoxes(), quiltFront: true });
   void th; void w;
-  return finish(S.back + chenSvg + chenLight + wangSvg + S.mid + S.front + S.light, t);
+  // DEVIATION: the bed's headboard (set front, camera behind it at x -545) hides Wang's face at the spec's calc point (796, 1564): his head is drawn over the front layer so the open eyes read
+  return finish(S.back + chenSvg + chenLight + S.mid + S.front + wangSvg + S.light, t);
 }
 
 // ------------------------------------------------------------------------------------------------ shot 22
@@ -120,7 +123,8 @@ function draw22(t, x) {
   const tq = cam.project([-250, 360, 0]), tk = 1.06 * HH * tq.s;
   const ts = play(1.0 + u, At.stand(4)), tb = { pose: ts.pose, Y: -35, x: 0 };
   const tpose = { ...tb.pose, head: { ...(tb.pose.head ?? {}), yaw: -25 * ease((t - 48.00) / 0.3) }, expr: "stern" };
-  const tAt = { x: tq.x, y: tq.y, k: tk, yaw: -35, on: "floor" };
+  const tAt = { x: tq.x, y: tq.y, k: tk, yaw: -35, on: "floorT" };
+  logSurface({ id: "floorT", a: [0, tq.y], b: [1080, tq.y] });
   // Chen: quick run-in from frame left (walkTo 0.70 s), then the hand-over
   const cq = cam.project([-205, 520, 0]), ck = HH * cq.s;
   const clip = walkTo(Ac, { ...Ac.rest(0), x: -3.0 }, 0, { dur: 0.70 });
@@ -131,7 +135,7 @@ function draw22(t, x) {
   const cpose = { ...cst.pose, expr: mouthExpr(x, "L11", t, "fear") };
   const cAt = { x: cq.x + cst.x * ck, y: cq.y, k: ck, yaw: cst.Y, on: "floor" };
   logSurface({ id: "floor", a: [0, cq.y], b: [1080, cq.y] });
-  const lanternPool = (q, k2) => floorPool({ x: q.x, y: q.y, rx: 1.4 * k2, col: PK.E.lanternPool, k: 0.8 });
+  const lanternPool = (q, k2) => floorPool({ x: q.x, y: q.y, rx: 1.4 * k2, col: PK.E.lanternPool, k: 0.5 });
   const taoSvg = drawLayered(tao, tpose, tAt);
   x.face(tq.x, tq.y - 5.1 * tk, 0.5 * tk);
   const taoL = bodyLight(tao, tpose, tAt, { from: [tq.x, tq.y - 650], col: PK.E.lantern, a: 0.3 });
@@ -157,12 +161,12 @@ function draw23(t, x) {
   const shL = sh.shoulderL ?? [540 + 0.8 * k, atT.y - 5.3 * k], shR = sh.shoulderR ?? [540 - 0.8 * k, atT.y - 5.3 * k];
   const lane = (p) => [(p[0] - atT.x) / k, (atT.y - p[1]) / k];
   // near hand (L): the torn whisk, lifted to look 49.80-50.30 (0.6 hh in front of the chest at shoulder height)
-  const lift = [shL[0] - 0.6 * k, shL[1] + 0.2 * k];
-  let s1 = reachTo(At, tb, "L", () => lane(lerp(0, 1, 0) === 0 ? [lerp(shL[0] - 0.2 * k, lift[0], ease((t - 49.80) / 0.5)), lerp(shL[1] + 1.0 * k, lift[1], ease((t - 49.80) / 0.5))] : lift), { t, t0: -0.02 + x.t0, ramp: 0.01, step: false, pose: "hold" });
+  const lift = [shL[0] - 0.55 * k, shL[1] + 0.2 * k];
+  let s1 = reachTo(At, tb, "L", () => lane(lift), { t, t0: 49.80, ramp: 0.5, step: false, pose: "hold" });
   // far hand (R): to the hilt 51.00-51.35, then up and forward 51.35-51.75
-  const hilt = [shR[0] - 0.1 * k, shR[1] - 0.2 * k], fwd = [540 - 0.9 * k, atT.y - 7.0 * k];
+  const hilt = [shR[0] - 0.1 * k, shR[1] - 0.2 * k], fwd = [540 - 1.2 * k, atT.y - 6.6 * k];
   const q = ease((t - 51.35) / 0.40);
-  s1 = reachTo(At, s1, "R", () => lane([lerp(hilt[0], fwd[0], q), lerp(hilt[1], fwd[1], q)]), { t, t0: 51.00, ramp: 0.3, step: false, pose: "hold" });
+  s1 = reachTo(At, s1, "R", () => lane([lerp(hilt[0], fwd[0], q), lerp(hilt[1], fwd[1], q)]), { t, t0: 51.00, ramp: 0.35, step: false, pose: "hold" });
   const drawn = t >= 51.35, person = drawn ? taoNoSword : tao;
   const pose = { ...s1.pose, expr: mouthExpr(x, "L12", t, "stern") };
   const at = { ...atT, yaw: -15 };
