@@ -170,10 +170,11 @@ export function compact(svg, o = {}) {
 export function makeLook({ name = "folklore", src = BASE_SRC, kinds = KIND, state = {}, sky = null, pal = null, grade = {}, vig = 0.15, grainA = 0.04 } = {}) {
   const MOODS = {}; for (const k in src) MOODS[k] = stops(src[k], kinds);
   const M = {}; let TH = 0;
+  const clampTh = (v) => Math.max(-1, Math.min(1, v));   // legend.mjs clamp is 0..1 and ate relief (threat < 0)
   const col = (v) => (v && v[0] === "#" ? v : M[v]);
   const G = { cold: "wallMoon", coldAmt: 0.3, warm: "wallWarm", warmAmt: 0.2, ...grade };
   function mood(threat = 0) {
-    TH = clamp(threat, -1, 1);
+    TH = clampTh(threat);
     for (const k in MOODS) M[k] = blend(MOODS[k], TH);
     PAL[name] = { sky: sky ? sky(M, TH) : [M.sky, M.sky, M.skyT, M.skyLow ?? M.skyT, M.skyLow ?? M.skyT], fog: M.farTrees ?? M.hill, fogC: M.cloud ?? M.sky, hills: [M.hill, M.farTrees], pag: [M.hill, M.farTrees], moon: false, stars: false, ...(pal ? pal(M, TH) : {}) };
     return M;
