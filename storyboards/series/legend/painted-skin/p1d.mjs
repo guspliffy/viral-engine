@@ -164,7 +164,7 @@ function shadowFor(t, x, v) {
       };
       const nod = tt => (tt >= 33.10 && tt < 33.30 ? 8 * Math.sin(Math.PI * (tt - 33.10) / 0.20) : 0);
       const base = { pose: { ...s0.pose, head: { ...(s0.pose.head ?? {}), nod: (s0.pose.head?.nod ?? 0) + nod(t) } }, Y: s0.yaw, x: s0.x };
-      const r = reachTo(AG, base, "R", () => tg(t), { t, t0: 32.55, t1: 34.15, ramp: 0.4, pose: "open", step: false });
+      const r = reachTo(AG, base, "L", () => tg(t), { t, t0: 32.55, t1: 34.15, ramp: 0.4, pose: "open", step: false });
       s = { pose: r.pose, yaw: r.Y, x: r.x };
     }
     const at = { x: x0 + s.x * k, y: footY, k, yaw: s.yaw };
