@@ -52,3 +52,8 @@
   the burn and the rip read weakly. Move the whisk shadow toward the door centre-left (o.whiskDx so it hangs ~35 % across the
   paper, clearly separate), whisk shadow >= 250 px; the girl stops beside it and reaches with a clear arm silhouette.
 - p1d shot 15 / p2b 21 / p3c 41: Wang-in-bed (see the Wang-in-bed item) also here.
+- p2a shots 16-17 (I7): the demon shadow is squeezed at the left paper edge and the rip does not read. Centre her shadow on
+  the door (with the whisk moved), hunched, hair wild, both claws on the whisk shadow and tearing it apart in 4 f, 14 hair strands
+  floating down past the paper over 40 f.
+- p2a shot 18: the jade brush must be visible in the girl's hand (red tip, >= 150 px brush) as she stands smiling in the door.
+- p2a shot 19: she walks toward the bed (3 steps toward camera, foot-locked) while Chen screams; the lamp falls and goes out on cue.
