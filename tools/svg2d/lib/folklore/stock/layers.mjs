@@ -418,16 +418,16 @@ function shawlCross(person, G, c) {
     s += line([pt(0.35, -sw * 0.5, 0.22), pt(0.8, -hw * 0.2, 0.22), pt(1.15, -0.02, 0.22)], colS, lw, { smooth: true }) + line([pt(0.35, sw * 0.5, 0.22), pt(0.8, hw * 0.2, 0.22), pt(1.15, 0.02, 0.22)], colS, lw, { smooth: true });
     const kn = pt(1.05, 0, 0.26); s += ellipse(kn, 0.1 * k, 0.075 * k, col, { stroke: INK, sw: ink }) + line([[kn[0] - 0.06 * k, kn[1] - 0.01 * k], [kn[0] + 0.06 * k, kn[1] + 0.02 * k]], colS, lw);
   } else {
-    // the cape over the shoulders: neck to the shoulder points, down to the chest
-    const cape = [pt(-0.04, -nw), pt(0.04, -sw, -0.08), pt(0.4, -sw * 1.0, -0.1), pt(0.6, -hw * 0.7), pt(0.62, hw * 0.7), pt(0.4, sw * 1.0, -0.1), pt(0.04, sw, -0.08), pt(-0.04, nw)];
-    s += poly2(cape, col);
-    // the two panels: left (screen-left) shoulder to the far hip first, then the other over it
-    const panel = (sd) => [pt(0.0, -sd * nw * 0.9), pt(0.12, -sd * sw * 0.96, -0.1), pt(0.7, -sd * sw * 0.9), pt(1.3, sd * hw * 0.5), pt(1.47, sd * hw * 0.62), pt(1.5, sd * hw * 0.3), pt(1.0, sd * 0.02), pt(0.5, -sd * 0.12), pt(0.15, -sd * nw * 0.4)];
-    const lines = (sd) => [[pt(0.3, -sd * sw * 0.7), pt(0.8, -sd * 0.0), pt(1.2, sd * hw * 0.45)], [pt(0.45, -sd * sw * 0.9), pt(0.95, sd * hw * 0.2), pt(1.35, sd * hw * 0.55)]].map((q) => line(q, colS, lw, { smooth: true })).join("");
-    const fringe = (sd) => { let f = ""; for (let i = 0; i < 4; i++) { const a = pt(1.44 + 0.004 * i, sd * (hw * 0.62 - i * 0.075 * 1)), d2 = [a[0] + (i - 1.5) * 0.01 * k, a[1] + 0.12 * k]; f += line([a, d2], INK, Math.max(2.2, 0.035 * k)) + line([a, d2], col, Math.max(1.2, 0.02 * k)); } return f; };
-    for (const sd of [1, -1]) s += fringe(sd) + poly2(panel(sd), col, lines(sd));
-    // the crossing: a shade under the upper panel where it lies on the lower
-    s += line([pt(0.55, -0.1), pt(0.75, 0.0), pt(0.95, 0.08)], colS, ink, { smooth: true });
+    // front / 3/4 / profile: the triangle over both shoulders (cape edge at the neck, points at the hips), then the wearer's left half laid across the right along a diagonal from the
+    // right collarbone to the left hip (the crossing), fringe on both lower points, two pattern bands per half
+    const tri = [pt(-0.04, -nw), pt(0.04, -sw, -0.1), pt(0.5, -sw * 1.02, -0.1), pt(1.2, -hw * 0.75), pt(1.46, -hw * 0.45), pt(1.5, 0.0), pt(1.46, hw * 0.45), pt(1.2, hw * 0.75), pt(0.5, sw * 1.02, -0.1), pt(0.04, sw, -0.08), pt(-0.04, nw)];
+    const upper = [pt(-0.04, nw), pt(0.04, sw, -0.08), pt(0.5, sw * 1.02, -0.1), pt(1.2, hw * 0.75), pt(1.46, hw * 0.45), pt(1.5, 0.0), pt(1.05, -hw * 0.1), pt(0.55, -nw * 1.1), pt(0.12, -nw * 0.9)];
+    const band = (sd, d0) => [pt(d0, -sd * sw * 0.8), pt(d0 + 0.45, -sd * sw * 0.2), pt(d0 + 0.85, sd * hw * 0.35)];
+    let fr = ""; for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) { const a = pt(1.12 + 0.08 * i, sd * (hw * 0.78 - i * 0.12)), b2 = [a[0] + sd * 0.015 * k, a[1] + 0.13 * k]; fr += line([a, b2], INK, Math.max(2.2, 0.035 * k)) + line([a, b2], col, Math.max(1.2, 0.02 * k)); }
+    s += fr + poly2(tri, col) + line(band(1, 0.35), colS, lw, { smooth: true }) + line(band(1, 0.6), colS, lw, { smooth: true });
+    s += poly2(upper, col, line(band(-1, 0.35), colS, lw, { smooth: true }) + line(band(-1, 0.6), colS, lw, { smooth: true }));
+    const trim = c.shawlTrim ?? "#d9b98a";   // a thin pale border along the lower edges (the printed shawl of the key art)
+    s += line([pt(1.2, -hw * 0.66), pt(1.44, -hw * 0.4), pt(1.47, 0.0)], trim, lw * 1.3, { smooth: true }) + line([pt(1.47, 0.0), pt(1.44, hw * 0.4), pt(1.2, hw * 0.66)], trim, lw * 1.3, { smooth: true });
   }
   const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.16) + headHole(person, G, c));
   return mk + `<g mask="url(#${mid})">${s}</g>`;

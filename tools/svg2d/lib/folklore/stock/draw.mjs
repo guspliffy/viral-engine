@@ -186,7 +186,7 @@ export function faceSvg(F, sp, col, e) {
     svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: (1 - e.blink) * (sp.open != null && !e.fear ? sp.open : 1), look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
     if (e.tearful && !calm) svg += `<path d="M${n(c[0] - 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)} Q${n(c[0])},${n(c[1] + 0.46 * sp.eye[1] * k)} ${n(c[0] + 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)}" fill="none" stroke="#dfe9f5" stroke-width="${n(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.9"/>`;   // tearful: wet lower lid
     // brow 0.23 above the eye centre (DESIGN 0.2 touched the eye top, round 4); look up lifts the whole face block (nodY), not the brow
-    const by = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : e.tearful ? 0.05 : 0;   // F3 D1: fear lift 0, inner end up 0.05
+    const by = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : e.tearful ? 0.05 : (sp.browIn ?? 0);   // F3 D1: fear lift 0, inner end up 0.05
     let bx0 = fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), bx1 = fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]);
     if (side === f && as >= 0.02) { const xLim = F.rx * Math.sqrt(Math.max(0, 1 - (by / (1.05 * F.ry)) ** 2)) - 0.02; bx1 = f * Math.min(f * bx1, xLim); if (Math.abs(bx1 - bx0) < 0.04) continue; }   // F3 D2: outer end stays inside the skull
     const b0 = F.p(bx0, by - inUp), b1 = F.p(bx1, by), bm = F.p((bx0 + bx1) / 2, by - 0.025 - inUp / 2);

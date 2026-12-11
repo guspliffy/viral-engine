@@ -17,8 +17,8 @@
 //   cuff (hex)   blouse: wide sleeves to the wrist (bell 0.45 wide, cream cuff band 0.12 with 3 cloud scallops, colour = this key, cuffS the line) and the skirt hem 0.30
 //                above the floor, 0.78 half wide (1.5 x the hip); bandStyle "cloud": skirtBand 0.28 high, scalloped upper edge, 5 cloud scrolls in bandMark.
 //   blush12 (hex) blush discs 0.12 across at 60 % under each visible eye.
-// Jersey Devil K2 (11 Dec 2026, Mother Leeds), appended slot values: hair mobCap (linen cap: pouch 0.30 over the skull, 1.17 x head wide, band 0.06, frill 0.10 with 9 scallops ear to ear, ears covered,
-//   dark hair a 0.08 strip at the brow; back = pouch + nape gather; keys cap #f4efe2 / capS #d2cab6) | face worn (lids 30 % down via faceSpec open 0.7, a shadow wedge under each eye (key under #d9a888),
+// Jersey Devil K2 (11 Dec 2026, Mother Leeds), appended slot values: hair mobCap (linen cap: pouch 0.20 over the skull (0.30 read as a bullet), 1.2 x head wide, band 0.06, frill 0.10 with 9 scallops ear to ear, ears covered,
+//   dark hair a 0.08 strip at the brow; back = pouch + nape gather; keys cap #f4efe2 / capS #d2cab6) | face worn (lids ~20 % down via faceSpec open 0.8 + inner brow ends up 0.03 (sp.browIn, draw.mjs), a shadow wedge under each eye (key under #d9a888),
 //   no lip colour (mouth #b5806a), 2 fine lines nostril to mouth corner; not old; colour key noTear stops the tears of expr shut) | palette madder (shift #efe6d0 = blouse, shawl #7a4a3a / #5a3428,
 //   skirt = main #3d3760 / #2b2647, sash in the skirt shade, no tails, hair #2a2230). The shawl is the layer shawlCross (layers.mjs). Any woman can wear any of them.
 // Hands: stock.mjs mittens (no prop held by default); a held prop hangs from the hand's grip (heldProp), never from its own origin.
@@ -38,7 +38,7 @@ const palettes = { teal: { main: "#2f8f8a", mainS: "#216b6c" }, plum: { main: "#
 const faceCol = { lips: { mouth: "#a8344c" }, worn: { mouth: "#b5806a" } };   // worn: no lip colour (a darker skin tone)
 
 function faceSpec(id) {
-  return { eye: [0.22, 0.13], blush: false, calmLids: false, browW: 0.04, mouthW: id.face === "lips" ? 0.032 : 0.022, earFrom: 0.3, iris: "#3a2418", ...(id.face === "worn" ? { open: 0.7 } : {}) };   // worn: lids 30 % down (not in fear)
+  return { eye: [0.22, 0.13], blush: false, calmLids: false, browW: 0.04, mouthW: id.face === "lips" ? 0.032 : 0.022, earFrom: 0.3, iris: "#3a2418", ...(id.face === "worn" ? { open: 0.8, browIn: 0.03 } : {}) };   // worn: lids 30 % down (not in fear)
 }
 
 // a hairline for capLocal (the function form of `fringe`: a side-parted line, the default arch has no part offset).
@@ -53,32 +53,31 @@ const fill = (F, pts, col, sh, k, band = 0.3) => { const sc = toScreen(F, pts); 
 // ---- hair `mobCap` (Jersey Devil K2, 11 Dec 2026, Mother Leeds): a linen cap. Pouch 0.30 above the skull (the shell's crown lifted by a dome), 1.17 x head wide, a band 0.06
 // along the front edge (the capS tie), a frill 0.10 deep with 9 scallops from ear to ear, both ears covered (sides to 0.28 / 0.34 below the head centre), the dark hair a 0.08 strip
 // between the frill and the brows (out.cap, drawn under the cap). Back views: pouch + a nape gather (5 ticks on a seam 0.5 below the centre). Colour keys cap / capS (palette madder), hair.
-const FRILL = { n: 9, deep: 0.10, band: 0.06, pouch: 0.30, edgeY: -0.5 };
+const FRILL = { n: 9, deep: 0.10, band: 0.06, pouch: 0.15, edgeY: -0.5 };
 function mobCap(F, c, k, up, out) {
-  const cap = c.cap ?? "#f4efe2", capS = c.capS ?? "#d2cab6", vol = 1.17, f0 = FRILL.edgeY + up;
+  const cap = c.cap ?? "#f4efe2", capS = c.capS ?? "#d2cab6", vol = 1.14, f0 = FRILL.edgeY + up;
   const shell = (x) => -1.05 * F.ry * vol * Math.sqrt(Math.max(0, 1 - (x / (F.rx * vol)) ** 2)) + 0.04;
   // the hair strip: a normal hair cap whose hairline lies 0.08 under the frill's lower edge
   out.cap = capLocal(F, { vol: 1.08, side: 0.1, awaySide: 0.1, nape: 0.3, backY: 0.3, fringe: hairline(-0.32 + up, 0, 0) });
-  let HL = null;
-  const edge = (F2, tA, tF) => { HL = hairline(f0, 0, 0)(F2, tA, tF).map(([x, y]) => [x, Math.max(y, shell(x))]); return HL; };
-  const pts = capLocal(F, { vol, side: 0.28 + up, awaySide: 0.34, nape: 0.5, backY: 0.5, fringe: edge });
+  let HL = null, TA = null, TF = null;
+  const edge = (F2, tA, tF) => { TA = tA; TF = tF; HL = hairline(f0, 0, 0)(F2, tA, tF).map(([x, y]) => [x, Math.max(y, shell(x))]); return HL; };
+  const pts = capLocal(F, { vol, side: 0.17 + up, awaySide: 0.22, nape: 0.34, backY: 0.34, fringe: edge });
   const first = F.back ? 1 : 0, last = F.back ? 17 : 14, xr = F.rx * vol;
   for (let i = first; i <= last; i++) if (pts[i][1] < 0) pts[i][1] -= FRILL.pouch * Math.sqrt(Math.max(0, 1 - ((pts[i][0] - (-0.06 * F.s)) / (xr * 1.05)) ** 2));   // the pouch
   let s = fill(F, pts, cap, capS, k);
   const ink = Math.max(1.2, 0.02 * k);
   if (!F.back && HL) {
-    // the frill: scallops along the hairline polyline (temple to temple), band on its upper edge
-    const P0 = HL, seg = [0], tot = P0.reduce((a, q, i) => { if (i) seg.push(a + Math.hypot(q[0] - P0[i - 1][0], q[1] - P0[i - 1][1])); return i ? seg[i] : 0; }, 0);
-    const at = (u) => { const d = u * tot; let i = 1; while (i < P0.length - 1 && seg[i] < d) i++; const t = (d - seg[i - 1]) / Math.max(1e-6, seg[i] - seg[i - 1]); return [lerp(P0[i - 1][0], P0[i][0], t), lerp(P0[i - 1][1], P0[i][1], t)]; };
-    const top = [], low = [], N = FRILL.n, S = 6;
-    for (let i = 0; i < N; i++) for (let j = 0; j < S; j++) { const u0 = (i + j / S) / N, p = at(u0); low.push([p[0], p[1] + 0.03 + (FRILL.deep - 0.03) * Math.sin(Math.PI * j / S) ** 0.6]); top.push(p); }
-    const e = at(1); top.push(e); low.push([e[0], e[1] + 0.03]);
-    const fr = toScreen(F, [...top, ...low.slice().reverse()]);
-    s += shape(pathD(fr), fr, cap, capS, k, { w: ink * 0.7, band: 0.3 });
-    if (k >= 50) s += line(toScreen(F, top.slice(0, -1).filter((_, i) => i % 3 === 0).map((p) => [p[0], p[1] + 0.035])), capS, lineW(k) * 0.8, { smooth: true });   // a stitch line inside the frill
-    const bandP = toScreen(F, top.filter((_, i) => i % 2 === 0).map(([x, y]) => [x, y - FRILL.band * 0.5]));
-    s += line(bandP, INK, Math.max(2, FRILL.band * k) + 2 * ink * 0.7, { smooth: true }) + line(bandP, capS, Math.max(2, FRILL.band * k), { smooth: true });
-    if (k >= 50) for (const x of [-0.18, 0.1, 0.3]) s += line(toScreen(F, [[F.fcx + x * F.cf, f0 - 0.04], [F.fcx + x * F.cf * 1.5, f0 - 0.22]]), capS, lineW(k) * 0.8, { smooth: true });   // 3 gather folds up the pouch
+    // the frill: 9 round scallops along the cap's whole face edge (from the ear on one side, across the brow, to the ear on the other), lying on the cap with their round ends on the face edge; the band 0.15 outside it
+    const yE = 0.17 + up, P0 = [[TA[0], yE], TA, ...HL, TF, [TF[0], yE]], seg = [0];
+    P0.forEach((q, i) => { if (i) seg.push(seg[i - 1] + Math.hypot(q[0] - P0[i - 1][0], q[1] - P0[i - 1][1])); });
+    const tot = seg[P0.length - 1];
+    const at = (u) => { const d = u * tot; let i = 1; while (i < P0.length - 1 && seg[i] < d) i++; const t = (d - seg[i - 1]) / Math.max(1e-6, seg[i] - seg[i - 1]), a = P0[i - 1], b = P0[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; const p = [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; if (nx * (F.fcx - p[0]) + ny * (0.1 - p[1]) < 0) { nx = -nx; ny = -ny; } return { p, n: [nx, ny] }; };
+    const N = FRILL.n, rr = 0.085 * k, M = 36, bandPts = [];
+    for (let i = 0; i < N; i++) { const a = at((i + 0.5) / N), q = F.p(a.p[0] - a.n[0] * 0.06, a.p[1] - a.n[1] * 0.06); s += `<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(rr)}" fill="${cap}" stroke="${INK}" stroke-width="${n(ink * 0.7)}"/>`; }
+    for (let i = 0; i <= M; i++) { const a = at(i / M); bandPts.push(F.p(a.p[0] - a.n[0] * 0.17, a.p[1] - a.n[1] * 0.17)); }
+    s += line(bandPts, INK, Math.max(2, FRILL.band * 0.8 * k) + 2 * ink * 0.7, { smooth: true }) + line(bandPts, capS, Math.max(2, FRILL.band * 0.8 * k), { smooth: true });
+    if (k >= 50) for (const x of [-0.18, 0.1, 0.3]) s += line(toScreen(F, [[F.fcx + x * F.cf, f0 - 0.04], [F.fcx + x * F.cf * 1.5, f0 - 0.11]]), capS, lineW(k) * 0.8, { smooth: true });   // 3 gather folds up the pouch
   } else if (F.back && k >= 40) {
     const y = 0.42, g = [-0.3, -0.15, 0, 0.15, 0.3].map((x) => [x * F.rx * 2, y]);
     s += line(toScreen(F, [[-F.rx * 0.95, y - 0.02], [0, y + 0.03], [F.rx * 0.95, y - 0.02]]), capS, Math.max(2, 0.05 * k), { smooth: true });
@@ -177,7 +176,7 @@ function face(F, c, fb, ctx) {
     const sh = c.under ?? "#d9a888", ny = fb.nodY;
     for (const e of fb.eyes) {
       const W = e.w * k, H = 0.13 * k, d = e.side, a = [e.c[0] - d * W * 0.5, e.c[1] + 0.35 * H], b = [e.c[0] + d * W * 0.55, e.c[1] + 0.25 * H], m = [e.c[0], e.c[1] + 0.5 * H];
-      s += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1] + 0.15 * k)} ${n(b[0])},${n(b[1])} Q${n(m[0])},${n(m[1] + 0.02 * k)} ${n(a[0])},${n(a[1])} Z" fill="${sh}" opacity="0.9"/>`;
+      s += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1] + 0.15 * k)} ${n(b[0])},${n(b[1])} Q${n(m[0])},${n(m[1] + 0.02 * k)} ${n(a[0])},${n(a[1])} Z" fill="${sh}" opacity="0.6"/>`;
     }
     if (k >= 70) for (const sd of [-1, 1]) { if (sd !== F.f && F.as > 0.6) continue; s += line([F.p(fb.fx(sd * 0.17), 0.15 + ny), F.p(fb.fx(sd * 0.21), 0.24 + ny), F.p(fb.fx(sd * 0.2), 0.32 + ny)], c.skinS, lineW(k) * 0.8, { smooth: true }); }
   }
