@@ -53,3 +53,4 @@ intended * CUT_GONE *  new framing or time on the cut
 intended S38 DEAD_HOLD *  the frozen smile is the beat (only her mouth moves on the words)
 intended S23 NECK_POP dad  the jump is the A to B framing cut at 52.45, not a motion
 intended S24 NECK_POP gran  sit-up already slowed to 18 f, 2 px over the limit at the rise start
+intended S02 HAND_EDGE girl  her hand slides out of the tight ankle crop during the drag

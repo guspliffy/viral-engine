@@ -101,7 +101,7 @@ function draw1(t, x) {
 
 // ================================================================== SHOT 2 (2.55-4.95) I2
 const V2_0 = FW.VIEWS["F-ANKLE"], ANK2 = FW.anchor(V2_0, "ankle");
-const SLIDE2 = (u) => 0.10 + 0.75 * sm((u - 0.10) / 0.45) + 0.05 * sm(u / 2.40);
+const SLIDE2 = (u) => 0.10 + 0.75 * sm(u / 0.58) + 0.05 * sm(u / 2.40);
 const view2 = (u) => reframe(V2_0, lerp(1.0, 1.08, sm(u / 2.40)), AN.ankle, [ANK2.x, ANK2.y]);
 function draw2(t, x) {
   begin();
