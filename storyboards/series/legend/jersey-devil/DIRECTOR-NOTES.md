@@ -11,3 +11,8 @@
   neck, far mitten on his poll), elbows close to the body (picture-plane pole, flatPoleY).
 - D4 openArms reads as reaching forward flat: DESIGN asks both arms 0.85 reach, 30 deg below level, palms up, a little wide (welcoming).
 - Note: headInBed child row fails (plait has no R in headInBed): the girl in bed (shot 10) is under the quilt facing up; shot spec stages it so.
+## K4b room (sheet set-room-keys-v2.jpg)
+- D5 JD-BED is incoherent (bed a floating box top-left, a giant plank across the floor, tiny fire): REPLACE it with a pulled-back
+  JD-WINDOW direction (bed + window + the warm wall): window in the top third, bed 60-75 % of the frame width, the wall on the fire
+  side free for the shadow; the hearth itself need not be in frame (warm fire light band from the right edge, final). Done in 1b.
+- K5 embers read as orange dots (fix in 1b if hearth is touched, else fix pass).
