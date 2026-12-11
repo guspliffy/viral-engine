@@ -1,4 +1,4 @@
-// Set bank index (T6, 11 Dec 2026): every stock set of the four delivered legend videos, one entry per PLACE, drawn by name.
+// Set bank index (T6, 11 Dec 2026): every stock set of the delivered legend videos, one entry per PLACE, drawn by name.
 // ============================== USAGE ==============================
 //   import { BANK, byId, find } from "./index.mjs";           (README.md one level up lists every entry; sheet.mjs prints the contact sheets)
 //   BANK                 [ { id, video, what, country, tags, views: { <name>: { what, people: [[x, y, k]] } }, look, draw(view, t = 0, o = { threat }) } ]
@@ -11,8 +11,10 @@ import { SETS as KISHI } from "./kishi.mjs";
 import { SETS as RAWHEAD } from "./rawhead.mjs";
 import { SETS as GLORY } from "./hand-of-glory.mjs";
 import { SETS as KUCHISAKE } from "./kuchisake.mjs";
+import { SETS as PSKIN } from "./painted-skin.mjs";
+import { SETS as SILBON } from "./silbon.mjs";
 
-export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE];
+export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE, ...PSKIN, ...SILBON];
 export function byId(id) {
   const e = BANK.find((s) => s.id === id);
   if (!e) throw new Error(`set bank: no entry "${id}" (have: ${BANK.map((s) => s.id).join(", ")})`);
