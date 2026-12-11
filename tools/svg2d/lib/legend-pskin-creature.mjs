@@ -393,6 +393,7 @@ export function draw(person, pose0 = {}, at = {}, st = {}, o = {}) {
   const isFar = (S) => (front ? R.P["wrist" + S][2] < R.P.chest[2] - 0.2 && !pose.hands?.[S]?.front : R.far(armP(S)) && !pose.hands?.[S]?.front);
   const legOrder = R.parts.filter((p) => p.name.startsWith("leg")).map((p) => p.side), floorY = at2.y, win = faceWindow(F), hair = strandList(F, st, floorY, win), sh = shiftSvg(ctx, st);
   let svg = "";
+  if (o.only === "arms") { for (const S of ["L", "R"].sort((a, b) => armP(a).depth - armP(b).depth)) svg += armDraw(ctx, S, o); last = { head: [F.x, F.y], hands: ctx.hands, floor: floorY, F }; return st.sil ? silOf(svg, st.sil) : svg; }
   for (const S of ["L", "R"].filter(isFar).sort((a, b) => armP(a).depth - armP(b).depth)) svg += armDraw(ctx, S, o);
   svg += strandInk(hair.back, k) + strandFill(hair.back, k, c);
   for (const S of legOrder) svg += footDraw(ctx, S) + _internal.legSvg(ctx, S, { legs: "skin" }, null);
@@ -457,11 +458,11 @@ export function allFours(person, t, o = {}) {
     const cs = clamp((tt - drop) / stepT, 0, steps), lu = ease((tt - lungeAt) / lungeT), zB = SL * cs + 1.6 * lu;
     const stepOf = (first) => { let z = 0, lift = 0; for (let i = 0; i < steps; i++) { const mine = (i % 2 === 0) === first, u = clamp(cs - i); if (mine) { z += SL * 2 * ease(u) * (steps === 1 ? 0.5 : 1) * (i >= steps - 1 && steps % 2 === 1 ? 0.5 : 1); lift = Math.max(lift, Math.sin(Math.PI * u)); } } return [Math.min(z, SL * steps), lift]; };
     const [zA, lA] = stepOf(true), [zC, lC] = stepOf(false);
-    p.root = [lerp(r0[0], 0, d), lerp(r0[1], 2.2 - 0.25 * lu, d), lerp(r0[2], -0.55, d) + zB];
-    p.pitch = lerp(0, 62 - 14 * lu, d); p.bend = lerp(0, 14, d) - 22 * lu; p.side = (p.side ?? 0) * (1 - d); p.roll = (p.roll ?? 0) * (1 - d); p.twist = 0;
-    p.head = { yaw: 0, tilt: 0, nod: lerp(p.head?.nod ?? 0, -6, d), dy: 0 };
+    p.root = [lerp(r0[0], 0, d), lerp(r0[1], 2.2 - 0.5 * lu, d), lerp(r0[2], -0.75, d) + zB];
+    p.pitch = lerp(0, 98 - 10 * lu, d); p.bend = lerp(0, 14, d) - 12 * lu; p.side = (p.side ?? 0) * (1 - d); p.roll = (p.roll ?? 0) * (1 - d); p.twist = 0;
+    p.head = { yaw: 0, tilt: 0, nod: lerp(p.head?.nod ?? 0, -5 - 25 * lu, d), dy: 0 };
     const hd = ease((tt - 2 * F30) / (8 * F30));   // the hands are down at 10 f
-    const hz = 1.75, hand = (sd, z, lift) => ({ at: [sd * 0.42, lerp(2.4, 0.1 + 0.3 * lift, hd), lerp(0.6, hz + z + 1.6 * ease((tt - lungeAt) / (lungeT * 0.75)) + (lu > 0 && lu < 1 ? 0 : 0), hd)], elbow: [sd * 1.6, 1.6, 0.3 + zB], pose: "open", flat: hd * (1 - lift), planted: true });
+    const hz = 1.95, hand = (sd, z, lift) => ({ at: [sd * 0.42, lerp(2.4, 0.1 + 0.3 * lift, hd), lerp(0.6, hz + z + 1.6 * ease((tt - lungeAt) / (lungeT * 0.75)) + (lu > 0 && lu < 1 ? 0 : 0), hd)], elbow: [sd * 1.9, 2.6, 0.6 + zB], pose: "open", flat: hd * (1 - lift), planted: true });
     p.hands = { L: hand(1, zA, lA), R: hand(-1, zC, lC) };
     if (lu > 0 && lu < 1) { const up = Math.sin(Math.PI * clamp((tt - lungeAt) / (lungeT * 0.75))); for (const S of ["L", "R"]) { p.hands[S].at[1] += 0.55 * up; p.hands[S].flat = 1 - up; } }
     const foot = (sd, z, lift) => ({ ball: [sd * 0.34, 0.28 * lift, lerp(sd > 0 ? 0.3 : 0.15, -1.25 + (sd > 0 ? 0.12 : -0.12), d) + z + 1.25 * lu], pitch: lerp(0, 38, d) + 20 * lift, planted: lift < 0.05, yaw: 0 });
@@ -502,55 +503,51 @@ const girlRest = (girl, t, dir) => { let m = girlActor.get(girl); if (!m) girlAc
 export function skinWipe(person, girl, t, at, o = {}) {
   const f = o.f ?? t / F30, K = wipeKeys(f), k = at.k ?? 100, yaw = at.yaw ?? 0, dir = Math.sin(yaw * D2R) < 0 ? -1 : 1, c = person.colours, GP = girl.fig.P;
   const gp = clone(o.pose ?? girlRest(girl, 0, dir)); gp.blink = Math.max(gp.blink ?? 0, K.blink); gp.side = 0; gp.roll = 0; gp.root = [0, gp.root[1], gp.root[2]]; gp.head = { yaw: 0, tilt: 0, nod: 0 };
-  const T = torso(gp, GP), hy = T.head[1], mode = o.hands ?? "green", ey = hy + K.e;
-  // both hands ride the edge beside the face; after the tuck the right one drops, the left one flattens the fold at the cheek
-  if (mode !== "none") {
-    const dn = ease((f - 52) / 10), rideY = Math.max(ey, hy - 0.62) + 0.02, cheek = [0.4, hy - 0.2 - 0.1 * (1 - K.fold), T.head[2] + 0.42];
-    const L = lerp3([0.44, rideY, T.head[2] + 0.4], cheek, ease((f - 50) / 6)), Rr = lerp3([-0.44, rideY, T.head[2] + 0.4], [-0.5, T.sR[1] - 2.1, T.head[2] + 0.2], dn);
-    gp.hands = { L: { at: L, elbow: [1.5, T.sL[1] - 1.2, 0.3], pose: f < 50 ? "grip" : "open", touch: { id: girl.owner } }, R: { at: Rr, elbow: [-1.5, T.sR[1] - 1.2, 0.3], pose: dn > 0.3 ? "open" : "grip", touch: { id: girl.owner } } };
-  }
+  const T = torso(gp, GP), hy = T.head[1], mode = o.hands ?? "green";
+  // the girl's own arms hang at her sides (a head close-up leaves them out of frame); with green hands they are cut out of her layer
+  gp.hands = { L: { at: [GP.sw + 0.34, T.sL[1] - (GP.ua + GP.fa) * 0.96, 0.05], pose: "open" }, R: { at: [-GP.sw - 0.34, T.sR[1] - (GP.ua + GP.fa) * 0.96, 0.05], pose: "open" } };
   const gAt = { ...at, k }, Y = yaw * D2R, hx = (at.x ?? 0) + (T.head[0] * Math.cos(Y) + T.head[2] * Math.sin(Y)) * k, hyPx = (at.y ?? 0) - hy * k;
-  const girlSvg = (o.drawGirl ?? drawAny)(girl, gp, gAt);
-  // the demon under the hood: head centre on the girl's head centre
+  // the demon under the hood: head centre on the girl's head centre; HER hands ride the edge beside the face (wrists 0.42 below it, tips on it),
+  // after the tuck the right one drops and the left one flattens the fold at the cheek
   const ds = inSkin(person, t, { yaw, dir }), dst = { ...ds.st, face: faceMix("calm", "grin", K.grin), blink: 0, t: undefined, sway: 0 };
-  const dAt = atForHead(person, ds.pose, { k, yaw }, [hx, hyPx], dst), demonSvg = draw(person, ds.pose, dAt, dst, { silent: true });
+  ds.pose.side = 0; ds.pose.roll = 0; ds.pose.root = [0, ds.pose.root[1], ds.pose.root[2]];
+  const dAt = atForHead(person, ds.pose, { k, yaw }, [hx, hyPx], dst);
+  if (mode !== "none") {
+    const Td = torso(hunched(ds.pose, 1, { low: 0, jerk: 0 }), person.fig.P), dh = Td.head, ride = Math.max(K.e, -0.66) - 0.3, dn = ease((f - 52) / 10), ck = ease((f - 50) / 6), st0 = 1 - 0.35 * ease((f - 58) / 12);
+    const L = lerp3([dh[0] + 0.6, dh[1] + ride, dh[2] + 0.34], [dh[0] + 0.74, dh[1] - 0.62 - 0.12 * (1 - st0), dh[2] + 0.38], ck), Rr = lerp3([dh[0] - 0.6, dh[1] + ride, dh[2] + 0.34], [dh[0] - 0.6, Td.sR[1] - 2.3, dh[2] + 0.1], dn);
+    ds.pose.hands = { L: { at: L, elbow: [dh[0] + 2.2, dh[1] - 2.0, dh[2] + 0.2], pose: f < 50 ? "grip" : "open", touch: { id: girl.owner }, front: true }, R: { at: Rr, elbow: [dh[0] - 2.2, dh[1] - 2.0, dh[2] + 0.2], pose: dn > 0.3 ? "open" : "grip", touch: { id: girl.owner }, front: true } };
+  }
+  const girlSvg = (o.drawGirl ?? drawAny)(girl, gp, gAt), demonSvg = draw(person, ds.pose, dAt, dst, { silent: true });
   const edgeY = hyPx - K.e * k, x0 = hx - 0.62 * k, x1 = hx + 0.62 * k, yN = hyPx + 1.0 * k, zid = uid("wz"), mid = uid("wm"), hid = uid("wh");
   // zone Z = the head window below the edge and above the collar: there the demon shows, everywhere else the girl
   const e = []; for (let i = 0; i <= 36; i++) { const x = lerp(x0, x1, i / 36); e.push([x, waveY(x, x0, x1, edgeY, k, f * 0.35, 0.05)]); }
   const zone = pathD([...e, [x1, yN], [lerp(x1, hx, 0.35), yN + 0.12 * k], [lerp(x0, hx, 0.35), yN + 0.12 * k], [x0, yN]]), open = K.tuck < 1;
   let s = "";
   if (open) s += `<clipPath id="${zid}"><path d="${zone}"/></clipPath><g clip-path="url(#${zid})"><path d="${zone}" fill="${o.back ?? c.hair}"/>${demonSvg}</g>`;
-  // the girl, minus zone Z, minus the two eye holes while they are open (amber shows through)
+  // the girl, minus zone Z, minus the two eye holes while they are open (amber shows through), minus her own arms (green hands)
   const GF = 0.3 * Math.sin(Y) * (girl.def.heads?.[girl.id.head]?.w ?? 0.8), cf = 1 - 0.55 * Math.abs(Math.sin(Y)), holes = K.holes > 0.01 && K.e < 0.06;
+  const eyeEl = (rx, ry, extra) => [-1, 1].map((sd) => `<ellipse cx="${n(hx + (GF + sd * 0.18 * cf) * k)}" cy="${n(hyPx - 0.058 * k)}" rx="${n(rx * k * cf)}" ry="${n(ry * k)}" ${extra}/>`).join("");
   let m = `<mask id="${mid}" maskUnits="userSpaceOnUse" x="${n(hx - 30 * k)}" y="${n(hyPx - 30 * k)}" width="${n(60 * k)}" height="${n(60 * k)}"><rect x="${n(hx - 30 * k)}" y="${n(hyPx - 30 * k)}" width="${n(60 * k)}" height="${n(60 * k)}" fill="#fff"/>`;
   if (open) m += `<path d="${zone}" fill="#000"/>`;
-  if (holes) for (const sd of [-1, 1]) m += `<ellipse cx="${n(hx + (GF + sd * 0.18 * cf) * k)}" cy="${n(hyPx - 0.055 * k)}" rx="${n(0.105 * k * cf)}" ry="${n(0.06 * k)}" fill="#000" opacity="${n(K.holes * 100) / 100}"/>`;
+  if (holes) m += eyeEl(0.1, 0.055, `fill="#000" opacity="${n(K.holes * 100) / 100}"`);
+  if (mode === "green") { const Rg = quiet(() => girl.fig.solve(gp, gAt)), aw = GP.armW * k; for (const S of ["L", "R"]) { const sh = P2(Rg.P["shoulder" + S]), el = P2(Rg.P["elbow" + S]), wr = P2(Rg.P["wrist" + S]);
+    m += `<path d="${smoothD(tubeOutline([lerp2(sh, el, 0.12), el, lerp2(el, wr, 1.7)], [aw * 1.5, aw * 1.6, aw * 2.4]), true, 0.2)}" fill="#000"/>`; } }
   s += m + `</mask>`;
-  if (holes && !open) s += draw(person, ds.pose, dAt, dst, { silent: true }).replace(/^/, `<clipPath id="${hid}">${[-1, 1].map((sd) => `<ellipse cx="${n(hx + (GF + sd * 0.18 * cf) * k)}" cy="${n(hyPx - 0.055 * k)}" rx="${n(0.11 * k * cf)}" ry="${n(0.065 * k)}"/>`).join("")}</clipPath><g clip-path="url(#${hid})">`) + "</g>";
+  if (holes) s += `<clipPath id="${hid}">${eyeEl(0.1, 0.055, "")}</clipPath><g clip-path="url(#${hid})">${demonSvg}</g>`;
   s += `<g mask="url(#${mid})">${girlSvg}</g>`;
-  if (holes) for (const sd of [-1, 1]) s += `<ellipse cx="${n(hx + (GF + sd * 0.18 * cf) * k)}" cy="${n(hyPx - 0.055 * k)}" rx="${n(0.105 * k * cf)}" ry="${n(0.06 * k)}" fill="none" stroke="${INK}" stroke-width="${n(Math.max(1, 0.014 * k))}" opacity="${n(K.holes * 100) / 100}"/>`;
+  if (holes) s += eyeEl(0.1, 0.055, `fill="none" stroke="${INK}" stroke-width="${n(Math.max(1, 0.014 * k))}" opacity="${n(K.holes * 100) / 100}"`);
   // the rim on the edge (cream 0.05, shadow line 0.03 under it), inside the head window only
   if (open) {
-    const rid = uid("wr"), hw = 0.5 * k;
+    const rid = uid("wr"), hw = 0.52 * k;
     s += `<clipPath id="${rid}"><rect x="${n(hx - hw)}" y="${n(hyPx - 2 * k)}" width="${n(2 * hw)}" height="${n(2 * k + (yN - hyPx) + 0.1 * k)}"/></clipPath><g clip-path="url(#${rid})">`
       + `<path d="${smoothD(e.map((p) => [p[0], p[1] + 0.065 * k]), false, 0.4)}" fill="none" stroke="${c.skinS}" stroke-width="${n(0.03 * k)}"/>`
       + `<path d="${smoothD(e, false, 0.4)}" fill="none" stroke="${INK}" stroke-width="${n(0.05 * k + 2 * Math.max(1, 0.012 * k))}"/><path d="${smoothD(e, false, 0.4)}" fill="none" stroke="${c.rim}" stroke-width="${n(0.05 * k)}"/></g>`;
   }
   // the fold at her left cheek (0.3 long), flattened by the hand
-  if (f >= 46 && K.fold > 0.03) { const a = [hx + (GF + 0.2 * cf) * k, hyPx + 0.02 * k], b = [hx + (GF + 0.27 * cf) * k, hyPx + 0.32 * k], w = 0.035 * k * K.fold, sk = girl.colours.skinS ?? "#d7ab8a";
+  if (f >= 46 && K.fold > 0.03) { const a = [hx + (GF + 0.22 * cf) * k, hyPx + 0.04 * k], b = [hx + (GF + 0.27 * cf) * k, hyPx + 0.34 * k], w = 0.035 * k * K.fold, sk = girl.colours.skinS ?? "#d7ab8a";
     s += `<path d="M${n(a[0])},${n(a[1])} Q${n((a[0] + b[0]) / 2 + 2.2 * w)},${n((a[1] + b[1]) / 2)} ${n(b[0])},${n(b[1])} Q${n((a[0] + b[0]) / 2 - 0.6 * w)},${n((a[1] + b[1]) / 2)} ${n(a[0])},${n(a[1])}Z" fill="${sk}" stroke="${INK}" stroke-width="${n(Math.max(0.8, 0.008 * k))}"/>`; }
-  // the hands: green claws on the girl's own stock arms (wrist + forearm end green), drawn over everything
-  if (mode !== "none") {
-    const R = quiet(() => girl.fig.solve(gp, gAt)), hid2 = uid("wa");
-    let clipD = "", claws = "";
-    for (const S of ["L", "R"]) {
-      const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), aw = GP.armW * k, ts = (S === "L" ? 1 : -1) * (Math.cos(Y) >= 0 ? 1 : -1), sh = P2(R.P["shoulder" + S]);
-      clipD += smoothD(tubeOutline([sh, el, lerp2(el, wr, 1.75)], [aw * 1.7, aw * 1.7, aw * 3.2]), true, 0.2) + " ";
-      if (mode === "green") { const cl = claw(el, wr, PROP.hand * 0.86 * k, gp.hands[S].pose, ts, k, c), tb = [lerp2(el, wr, 0.74), wr], wd = [aw * 0.86, aw * 0.7], d = smoothD(tubeOutline(tb, wd), true, 0.2);
-        claws += cl.ink + `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>` + cl.fill + `<path d="${d}" fill="${c.skin}"/>` + tubeShade(tb, wd, c.skinS); }
-    }
-    s += `<clipPath id="${hid2}"><path d="${clipD}"/></clipPath><g clip-path="url(#${hid2})">${quiet(() => (o.drawGirl ?? drawAny)(girl, gp, gAt))}</g>` + claws;
-  }
+  // her two arms over everything (logged: these are the arms the gates see)
+  if (mode === "green") s += draw(person, ds.pose, dAt, dst, { only: "arms" });
   last = { head: [hx, hyPx], edgeY, f };
   return s;
 }
@@ -558,25 +555,32 @@ const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 
 // shot 28: the old-woman skin slides off her like a coat; cloth only (cream lining), no red, no flesh
 export function slideOff(person, crone, t, at, o = {}) {
-  const f = o.f ?? t / F30, k = at.k ?? 100, yaw = at.yaw ?? 35, dir = Math.sin(yaw * D2R) < 0 ? -1 : 1, u = clamp(f / 10), c = person.colours;
-  const cp = clone(o.pose ?? girlRest(crone, 0, dir)), T = torso(cp, crone.fig.P), Y = yaw * D2R, top = (T.head[1] + 0.62);
-  const edgeH = lerp(top + 0.1, -0.15, ease(u) * 0.6 + u * 0.4), edgeY = (at.y ?? 0) - edgeH * k, x0 = (at.x ?? 0) - 2.2 * k, x1 = (at.x ?? 0) + 2.2 * k;
-  const rs = rise(person, t, { dur: 10 * F30, from: 1, to: 0.45, yaw, dir }), dst = { ...rs.st, face: o.face ?? "grind", t };
-  const chx = (at.x ?? 0) + (T.head[0] * Math.cos(Y) + T.head[2] * Math.sin(Y)) * k;
-  const dAt0 = atForHead(person, inSkin(person, 0, { yaw, dir }).pose, { k, yaw }, [chx, 0], { hunch: 1 }), dAt = { x: dAt0.x, y: at.y ?? 0, k, yaw, on: at.on };
-  const pileDx = (o.pileDx ?? -1.3 * dir) * k, su = clamp(f / 10), pu = clamp((f - 10) / 6);
-  // behind her: the skin as cloth, falling off the shoulders, then the pile
+  const f = o.f ?? t / F30, k = at.k ?? 100, yaw = at.yaw ?? 35, dir = Math.sin(yaw * D2R) < 0 ? -1 : 1, u = clamp(f / 10), c = person.colours, x = at.x ?? 0, y = at.y ?? 0;
+  const cp = clone(o.pose ?? girlRest(crone, 0, dir)), T = torso(cp, crone.fig.P), Y = yaw * D2R, top = T.head[1] + 0.62;
+  const edgeH = lerp(top + 0.12, -0.15, ease(u) * 0.6 + u * 0.4), edgeY = y - edgeH * k, x0 = x - 2.4 * k, x1 = x + 2.4 * k;
+  // the demon: her head starts on the crone's head (hunch 1, knees deep), she rises +0.6 hh and more as the skin leaves her
+  const in0 = inSkin(person, 0, { yaw, dir }), hIn = torso(hunched(in0.pose, 1, { low: 0, jerk: 0 }), person.fig.P).head[1], sink = Math.max(0, hIn - T.head[1]);
+  const rs = lag((tt) => { const w = ease(tt / (10 * F30)), q = stand(person, tt, { yaw, dir, hunch: lerp(1, 0.45, w) }); q.pose.root = [q.pose.root[0], q.pose.root[1] - (0.2 + sink) * (1 - w), q.pose.root[2]];
+    const inn = 1 - ease((tt / F30 - 7) / 8); if (inn > 0) for (const [S, sd] of [["L", 1], ["R", -1]]) { const h = q.pose.hands?.[S]; if (h?.at) { h.at = lerp3(h.at, [q.pose.root[0] + sd * 0.26, q.pose.root[1] - 0.75, q.pose.root[2] + 0.3], inn); h.elbow = lerp3(h.elbow ?? h.at, [q.pose.root[0] + sd * 0.5, q.pose.root[1] + 0.6, q.pose.root[2] - 0.6], inn); } }
+    return q; }, Math.max(0, t), yaw);
+  const dst = { ...rs.st, face: o.face ?? "grind", t }, chx = x + (T.head[0] * Math.cos(Y) + T.head[2] * Math.sin(Y)) * k;
+  const dAt = { x: atForHead(person, in0.pose, { k, yaw }, [chx, 0], { hunch: 1 }).x, y, k, yaw, on: at.on };
+  const pileX = x + (o.pileDx ?? -1.5 * dir) * k, pu = clamp((f - 10) / 6);
   let s = "";
-  const clothAt = { x: (at.x ?? 0) + pileDx * ease(su) * 0.85, y: at.y ?? 0, k };
-  if (f < 10) s += skinCloth(crone, "slide", su, { at: clothAt, lining: o.girl, t });
-  else s += skinCloth(crone, "pile", pu, { at: { x: (at.x ?? 0) + pileDx, y: at.y ?? 0, k }, lining: o.girl, dir });
+  if (f >= 10) s += skinCloth(crone, "pile", pu, { at: { x: lerp(x, pileX, ease(pu)), y, k }, lining: o.girl, dir: -dir });
   const demonSvg = draw(person, rs.pose, dAt, dst, o.demon ?? {}), keep = last;
-  if (u < 1) { const croneSvg = quiet(() => (o.drawSkin ?? drawAny)(crone, cp, { ...at, k }));
-    s += wipe(demonSvg, croneSvg, edgeY, [x0, x1], k, { ph: f * 0.5, bow: 0.04, shade: c.rimS, rimClip: null, rim: false });
-    // the rim only where the crone is: a cream band on the edge, as wide as her
-    const hw = lerp(0.5, 0.95, clamp((top - edgeH) / 2.5)) * k, rid = uid("sr"), e = []; for (let i = 0; i <= 24; i++) { const x = lerp(chx - hw, chx + hw, i / 24); e.push([x, waveY(x, x0, x1, edgeY, k, f * 0.5, 0.04)]); }
-    void rid; s += `<path d="${smoothD(e, false, 0.4)}" fill="none" stroke="${INK}" stroke-width="${n(0.07 * k + 2 * Math.max(1, 0.012 * k))}" stroke-linecap="round"/><path d="${smoothD(e, false, 0.4)}" fill="none" stroke="${c.rim}" stroke-width="${n(0.07 * k)}" stroke-linecap="round"/>`
-      + `<path d="${smoothD(e.map((p) => [p[0], p[1] + 0.05 * k]), false, 0.4)}" fill="none" stroke="${c.rimS}" stroke-width="${n(0.025 * k)}"/>`;
+  if (f < 0) s += (o.drawSkin ?? drawAny)(crone, cp, { ...at, k });
+  else if (u < 1) {
+    const croneSvg = (o.drawSkin ?? drawAny)(crone, cp, { ...at, k });
+    s += wipe(demonSvg, croneSvg, edgeY, [x0, x1], k, { ph: f * 0.5, bow: 0.04, rim: false });
+    // the peeled part hangs inside out over what is left of the skin: a cream silk cuff under the edge, growing as it falls
+    const peeled = top - edgeH, hw = lerp(0.42, 0.95, clamp(peeled / 2.2)) * k, ch = Math.min(edgeH + 0.1, 0.16 + 0.2 * peeled, 0.62) * k, e = [], lo = [];
+    for (let i = 0; i <= 24; i++) { const xx = lerp(chx - hw, chx + hw, i / 24); e.push([xx, waveY(xx, x0, x1, edgeY, k, f * 0.5, 0.04)]); }
+    for (let i = 24; i >= 0; i--) { const v = i / 24, xx = lerp(chx - hw * 1.12, chx + hw * 1.12, v); lo.push([xx, e[i][1] + ch * (0.82 + 0.18 * Math.sin(v * 15 + f * 0.7))]); }
+    const cuff = e.concat(lo), cd = smoothD(cuff, true, 0.25);
+    s += `<path d="${cd}" fill="${c.rim}" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.03 * k))}" stroke-linejoin="round"/>`;
+    for (const v of [0.2, 0.42, 0.63, 0.82]) { const a = lerp2(e[0], e[24], v), b2 = [a[0] + (v - 0.5) * 0.2 * k, a[1] + ch * 0.62]; s += line([[a[0], a[1] + 0.05 * k], b2], c.rimS, Math.max(1, 0.02 * k)); }
+    s += `<path d="${smoothD(e, false, 0.4)}" fill="none" stroke="${c.rimS}" stroke-width="${n(0.035 * k)}" stroke-linecap="round"/>`;
   } else s += demonSvg;
   last = keep;
   return s;

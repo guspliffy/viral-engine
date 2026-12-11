@@ -42,7 +42,7 @@ SHOTS.push({ id: "face.profile", dur: 0.6, f: (u) => { const q = PS.stand(her, u
 SHOTS.push({ id: "skinWipe", dur: 2.4, f: (u) => { const k = 890, at = { x: 540, y: 860 + 5.9 * k, k, yaw: 0 }; return PS.skinWipe(her, girl, u, at); } });
 // 4 the held skin, 2 shakes at 3 Hz; her hands on the two grips
 SHOTS.push({ id: "shake", dur: 1.5, f: (u) => {
-  const k = 118, sk = { x: 540, y: FLOOR, k }, shake = u < 0.3 ? 0 : u < 0.97 ? Math.sin(Math.PI * Math.min(1, (u - 0.3) / 0.12)) ** 0.5 * (u > 0.85 ? (0.97 - u) / 0.12 : 1) : 0;
+  const k = 118, sk = { x: 540, y: FLOOR, k }, shake = Math.max(0, Math.min(1, (u - 0.3) / 0.1)) * Math.max(0, Math.min(1, (0.97 - u) / 0.1));
   const cloth = skinCloth(girl, "held", u, { at: sk, shake, lift: 0.3 }), g = skinLast(), q = PS.stand(her, u, { yaw: 0, face: "grin", hunch: 0.3 });
   q.pose.hands = { L: { px: [g.L[0] + 0.1 * k, g.L[1] + 0.3 * k], pose: "grip", holds: "skin" }, R: { px: [g.R[0] - 0.1 * k, g.R[1] + 0.3 * k], pose: "grip", holds: "skin" } };
   q.pose.side = 0; q.pose.roll = 0; q.pose.root = [0, q.pose.root[1], q.pose.root[2]];

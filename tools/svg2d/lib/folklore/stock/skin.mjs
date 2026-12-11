@@ -40,9 +40,9 @@ export const skinLast = () => LAST;
 const toned = (person, tone) => ({ ...person, colours: Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? mix(v, CREAM, tone) : v])) });
 // the paper doll: the person front-on at the origin (0, 0 = floor point), arms out `arm` deg, eyes shut; returns the svg and its measures (px)
 function doll(person, k, o = {}) {
-  const P = person.fig.P, arm = (o.arm ?? 28) * Math.PI / 180, armL = o.armL ?? arm, armR = o.armR ?? arm, len = (P.ua + P.fa) * 0.97;
+  const P = person.fig.P, D2 = Math.PI / 180, arm = (o.arm ?? 28) * D2, armL = o.armL != null ? o.armL * D2 : arm, armR = o.armR != null ? o.armR * D2 : arm, len = (P.ua + P.fa) * 0.97;
   const pose = { root: [0, P.hip * 0.99, 0], yaw: 0, pitch: 0, side: 0, roll: 0, head: { yaw: 0, tilt: 0, nod: 0 }, blink: 1, expr: { state: "calm", blink: 1 }, breath: 0,
-    feet: { L: { ball: [0.2, 0, 0.12], planted: false, pitch: 0, yaw: 8 }, R: { ball: [-0.2, 0, 0.12], planted: false, pitch: 0, yaw: -8 } },
+    feet: { L: { ball: [0.17, 0.1, 0.1], planted: false, pitch: 62, yaw: 6 }, R: { ball: [-0.17, 0.1, 0.1], planted: false, pitch: 62, yaw: -6 } },
     hands: { L: { at: [P.sw + Math.sin(armL) * len, P.shoulder - Math.cos(armL) * len, 0], pose: "open" }, R: { at: [-P.sw - Math.sin(armR) * len, P.shoulder - Math.cos(armR) * len, 0], pose: "open" } }, cloth: { run: 0, kneel: 0, sit: 0 } };
   const p2 = toned(person, o.tone ?? 0.12), at = { x: 0, y: 0, k, yaw: 0 };
   const svg = quiet(() => (o.draw ?? (person.layers?.length ? drawLayered : drawStock))(p2, pose, at));
@@ -98,8 +98,8 @@ export function skinCloth(person, state, u = 0, o = {}) {
     const t = u, hz = o.hz ?? 3, A = clamp(o.shake ?? 0), w = 2 * Math.PI * hz, flap = 25 * A * Math.sin(w * (t - 4 * F30)), lift = o.lift ?? 0.25;
     const D = defsOf(person, k, { ...o, armL: (34 + flap) , armR: (34 - flap) }), sh = D.sh, st = 0.65 / D.sw;   // grips 1.3 apart: the shoulders are pulled wide
     const wave = (h) => { const d = Math.max(0, sh - h), amp = lerp(0.12, 0.3, clamp(d / sh)); return A * amp * Math.sin(w * (t - 3 * F30 * d)); };
-    const map = (h) => { const above = Math.max(0, h - sh), flop = above > 0 ? A * 0.3 * Math.sin(w * (t - 6 * F30)) * (above / 1.3) + 0.03 * Math.sin(1.3 * t) * above : 0;
-      return [wave(Math.min(h, sh)) + flop, h + lift - 0.06 * above * above, lerp(1, st, clamp((h - sh + 1.6) / 1.6)) * (h > sh + 0.25 ? lerp(st, 1, clamp((h - sh - 0.25) / 0.4)) / st : 1)]; };
+    const map = (h) => { const above = Math.max(0, h - sh), flop = above > 0 ? A * 0.3 * Math.sin(w * (t - 6 * F30)) * (above / 1.3) + (0.16 + 0.03 * Math.sin(1.3 * t)) * above * above : 0;
+      return [wave(Math.min(h, sh)) + flop, h + lift - 0.13 * above * above, lerp(1, st, clamp((h - sh + 1.6) / 1.6)) * (h > sh + 0.25 ? lerp(st, 1, clamp((h - sh - 0.25) / 0.4)) / st : 1)]; };
     const g = (sd) => [at.x + (wave(sh) + sd * 0.65) * k, at.y - (sh + lift) * k];
     LAST = { L: g(1), R: g(-1), top: at.y - (D.H + lift) * k };
     return D.defs + bands(D, k, at, map);
@@ -114,7 +114,7 @@ export function skinCloth(person, state, u = 0, o = {}) {
     return D.defs + Di.defs + lower + upper + (u > 0.03 ? rim : "");
   }
   // "flat": on the table. The part above the bend lies along the table (head toward dir, seen from above: 0.5 deep), the rest hangs over the edge
-  const D = defsOf(person, k, { ...o, arm: 16 }), over = o.over ?? 1.2, hem = hemOf(person), hE = hem + over, sq = o.squash ?? 0.5, cidA = uid("ska"), cidB = uid("skl"), BW = 8 * k;
+  const D = defsOf(person, k, { ...o, arm: 5 }), over = o.over ?? 1.2, hem = hemOf(person), hE = hem + over, sq = o.squash ?? 0.5, cidA = uid("ska"), cidB = uid("skl"), BW = 8 * k;
   const hang = `<clipPath id="${cidA}"><rect x="${n(-BW)}" y="${n(-hE * k)}" width="${n(2 * BW)}" height="${n(hE * k + k)}"/></clipPath><g transform="translate(${n(at.x)} ${n(at.y + hE * k)})"><g clip-path="url(#${cidA})"><use href="#${D.id}"/></g></g>`;
   // lying: doll (xd, yd) -> X = at.x + dir (-(yd) - hE k), Y = at.y - 0.3 k + sq xd  (rotate 90, squash the width)
   const yT = at.y - 0.32 * k, tr = `matrix(0 ${n4(sq)} ${n4(dir)} 0 ${n(at.x - dir * hE * k)} ${n(yT)})`;   // X = dir * (-yd) ... as matrix(a b c d e f): X = a xd + c yd + e, Y = b xd + d yd + f
@@ -155,11 +155,11 @@ function pile(person, u, at, k, dir, o) {
   const fl = (a, b, col) => `<path d="M${n(a[0])},${n(a[1])} Q${n((a[0] + b[0]) / 2)},${n(Math.min(a[1], b[1]) - 0.05 * k)} ${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(Math.max(1, 0.018 * k))}" stroke-linecap="round"/>`;
   s += fl([x(-0.4), y(0.42)], [x(-0.22), y(0.2)], mainS) + fl([x(-0.2), y(0.62)], [x(-0.02), y(0.28)], mainS) + fl([x(0.02), y(0.5)], [x(0.2), y(0.2)], topS) + fl([x(0.22), y(0.5)], [x(0.36), y(0.14)], topS) + fl([x(-0.44), y(0.14)], [x(-0.28), y(0.1)], CREAM_S);
   // the hood: the doll's head, squashed flat, lying on the heap's end, joined by a slack neck of cloth; a cream patch behind so the eye holes read
-  const hx = x(0.36), hyy = y(0.55), sc = 0.9, rot = dir * 62, cid = uid("skh");
-  s += sh([[x(0.16), y(0.1)], [x(0.2), y(0.62)], [x(0.34), y(0.95)], [x(0.52), y(0.7)], [x(0.56), y(0.1)]], D.skin, INK);
-  s += `<g transform="translate(${n(hx)} ${n(hyy)}) rotate(${n(rot)}) scale(${n(sc)} ${n(sc * 0.62)})"><ellipse cx="0" cy="${n(0.02 * k)}" rx="${n(0.3 * k)}" ry="${n(0.4 * k)}" fill="${CREAM_S}"/>`
-    + `<clipPath id="${cid}"><ellipse cx="0" cy="${n(D.hy - 0.04 * k)}" rx="${n(0.62 * k)}" ry="${n(0.66 * k)}"/></clipPath><g transform="translate(0 ${n(-D.hy)})"><g clip-path="url(#${cid})"><use href="#${D.id}"/></g></g></g>`;
-  s += sh([[x(0.1), y(0)], [x(0.14), y(0.22)], [x(0.3), y(0.3)], [x(0.44), y(0.16)], [x(0.5), y(0)]], topc, INK, Math.max(1.2, 0.02 * k));
+  const hx = x(0.62), hyy = y(0.42), cid = uid("skh");
+  s += sh([[x(0.2), y(0)], [x(0.24), y(0.5)], [x(0.4), y(0.86)], [x(0.7), y(0.92)], [x(0.9), y(0.6)], [x(0.93), y(0.12)], [x(0.8), y(0)]], CREAM, INK, Math.max(1.2, 0.02 * k));
+  s += `<g transform="translate(${n(hx)} ${n(hyy)}) rotate(${n(dir * 90)}) scale(0.4 0.74)"><clipPath id="${cid}"><ellipse cx="0" cy="${n(D.hy - 0.02 * k)}" rx="${n(0.56 * k)}" ry="${n(0.64 * k)}"/></clipPath>`
+    + `<ellipse cx="0" cy="${n(0.0)}" rx="${n(0.34 * k)}" ry="${n(0.46 * k)}" fill="${CREAM_S}"/><g transform="translate(0 ${n(-D.hy)})"><g clip-path="url(#${cid})"><use href="#${D.id}"/></g></g></g>`;
+  s += sh([[x(0.06), y(0)], [x(0.12), y(0.3)], [x(0.26), y(0.42)], [x(0.4), y(0.2)], [x(0.44), y(0)]], topc, INK, Math.max(1.2, 0.02 * k)) + fl([x(0.14), y(0.22)], [x(0.34), y(0.1)], topS);
   LAST = { w: W * k, h: Hh * k };
   return s;
 }
@@ -170,8 +170,8 @@ function roll(person, u, at, k, o) {
   const c = doll(person, k, o).c, main = c.main ?? "#888888", cid = uid("skr"), fc = uid("skq");
   let s = `<g transform="translate(${n(at.x)} ${n(at.y)}) rotate(${n(rot)})">`;
   // the loose end still lying flat (outer side up), shrinking as it is rolled in
-  const loose = (1 - ease(u)) * 1.3 * k;
-  if (loose > 2) s += `<path d="M${n(-L / 2)},${n(r * 0.6)} L${n(L / 2)},${n(r * 0.6)} L${n(L / 2 + 0.05 * k)},${n(r + loose)} L${n(-L / 2 - 0.05 * k)},${n(r + loose)} Z" fill="${mix(main, CREAM, 0.12)}" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.028 * k))}" stroke-linejoin="round"/>`
+  const loose = (1 - ease(u)) * 0.55 * k;
+  if (loose > 2) s += `<path d="M${n(-L / 2)},${n(r * 0.6)} L${n(L / 2)},${n(r * 0.6)} L${n(L / 2 + 0.16 * k)},${n(r + loose)} Q${n(0)},${n(r + loose * 1.25)} ${n(-L / 2 - 0.16 * k)},${n(r + loose)} Z" fill="${mix(main, CREAM, 0.12)}" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.028 * k))}" stroke-linejoin="round"/>`
     + `<path d="M${n(-L / 2)},${n(r + loose * 0.5)} L${n(L / 2)},${n(r + loose * 0.55)}" fill="none" stroke="${c.mainS ?? mix(main, "#1a1040", 0.28)}" stroke-width="${n(Math.max(1, 0.016 * k))}"/>`;
   // the cylinder (cream lining out), shaded underneath
   s += `<rect x="${n(-L / 2)}" y="${n(-r)}" width="${n(L)}" height="${n(2 * r)}" rx="${n(r * 0.3)}" fill="${CREAM}" stroke="${INK}" stroke-width="${n(Math.max(1.5, 0.03 * k))}"/>`;
