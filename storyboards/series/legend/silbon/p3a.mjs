@@ -175,18 +175,22 @@ const STRIDE = 20 / 30;
 const push = (f, pause) => ease(clamp((f - pause) / (1 - pause)));
 function strides(n, u) {
   if (n === 22) { const v = u - 0.10; if (v <= 0) return 0; const i = Math.floor(v / STRIDE); return i >= 4 ? 4 : i + push(v / STRIDE - i, 0.30); }
-  const T0 = 0.06, D = 0.36, v = u - T0; if (v <= 0) return 4; const i = Math.floor(v / D); return i >= 2 ? 6 : 4 + i + push(v / D - i, 0.25);
+  const T0 = 0.06, D = 0.32, v = u - T0; if (v <= 0) return 4; const i = Math.floor(v / D); return i >= 2 ? 6 : 4 + i + push(v / D - i, 0.25);
 }
-const T_REL = 64.40;   // 23: the end of the last push; then the hand comes off the rim and the weight goes back onto the knees by 64.62
+const T_REL = 64.28;   // 23: the last push ends 64.30; the hand comes off the rim 64.28-64.58 and the weight goes back onto the knees by 64.60
 // the release (Sol 4): wh 0..1 the near hand (L) lifts off the rim and comes back, wb 0..1 the weight goes back over the knees (hips back, torso a little more upright, the support hand comes with it)
 function releasePose(pose, wh, wb) {
   if (wh <= 0 && wb <= 0) return pose;
   const p = { ...pose, root: [...pose.root], hands: { ...pose.hands } }, dz = -0.40 * wb, Lh = pose.hands.L, Rh = pose.hands.R, lift = 0.5 * wh;
   p.root[2] += dz; p.pitch = (pose.pitch ?? 78) - 12 * wb;
-  p.hands.L = { ...Lh, at: [Lh.at[0], Lh.at[1] + lift, Lh.at[2] - 0.35 * wh + 0.6 * dz], elbow: [Lh.elbow[0], Lh.elbow[1] + 0.8 * lift, Lh.elbow[2] - 0.2 * wh + dz * 0.5] };
-  p.hands.R = { ...Rh, at: [Rh.at[0], Rh.at[1] + 0.12 * Math.sin(Math.PI * wb), Rh.at[2] + 0.7 * dz], elbow: [Rh.elbow[0], Rh.elbow[1], Rh.elbow[2] + 0.5 * dz] };
+  // each elbow hint moves with the middle of its arm: half the wrist's move plus half the shoulder's (the shoulder goes back with the hips and up a little as the torso rises), so the bend never flips side
+  const sh = [0, 0.25 * wb, dz], hand = (H, dw) => ({ ...H, at: [H.at[0] + dw[0], H.at[1] + dw[1], H.at[2] + dw[2]], elbow: [H.elbow[0] + 0.5 * (dw[0] + sh[0]), H.elbow[1] + 0.5 * (dw[1] + sh[1]), H.elbow[2] + 0.5 * (dw[2] + sh[2])] });
+  p.hands.L = hand(Lh, [0, lift, -0.35 * wh + 0.6 * dz]);
+  p.hands.R = hand(Rh, [0, 0.12 * Math.sin(Math.PI * wb), 0.7 * dz]);
   return p;
 }
+// plant the toes on the floor: the kit's trailing foot ends 0.06 hh up (FOOT_FLOAT 6-7 px); the ball goes to the earth, the ankle stays
+const plantFeet = (pose) => ({ ...pose, feet: Object.fromEntries(Object.entries(pose.feet).map(([k, f]) => [k, { ...f, ball: [f.ball[0], 0, f.ball[2]] }])) });
 const breathOf = (t) => 0.5 - 0.5 * Math.cos(2 * Math.PI * t / 3.4);
 const blinkOf = (t, list) => (list.some((b) => t >= b && t < b + 0.1) ? 1 : 0);
 
@@ -197,14 +201,14 @@ function draw22(t, x) {
 }
 // the crawl shots 22 / 23 share the lane and the arm; per-shot differences are in the view and the clip window
 const BONES_22 = [{ b: 199, clack: 60.30 }, { b: 200, clack: 61.00 }, { b: 201, clack: 61.70 }], BONES_23 = [{ b: 202, clack: 64.00 }, { b: 203, clack: 64.67 }, { b: 204, clack: 65.34 }];
-const T_HOV = 62.0, T_RET = 63.0;   // 22: the hand hovers over her head 62.0-63.0, then withdraws toward the sack (the first move of bone 202: Sol 5, the cut at 63.6 comes with the hand at the sack lip)
+const T_HOV = 62.0, T_RET = 62.9;   // 22: the hand hovers over her head 62.0-63.0, then withdraws toward the sack (the first move of bone 202: Sol 5, the cut at 63.6 comes with the hand at the sack lip)
 function crawlShot(n, t, x, th, view, u) {
   const R = roomOf(n, t, x, view, th), G = gapOf(view), GC = RM.gapClip(view), sk = sackOf(view), lip = sk.lip;
   const ct = DOWN + STRIDE * strides(n, u);
   const cs = crawlAt(view, ct), L = cs.L;
-  const wh = n === 23 ? ease((t - T_REL) / 0.14) : 0, wb = n === 23 ? ease((t - T_REL - 0.04) / 0.20) : 0;
+  const wh = n === 23 ? ease((t - T_REL) / 0.30) : 0, wb = n === 23 ? ease((t - T_REL - 0.02) / 0.30) : 0;
   const g = { ...cs.s, x: 0 };
-  g.pose = { ...releasePose(cs.s.pose, wh, wb), breath: breathOf(t), expr: n === 22 && t >= 62.30 ? { state: "fear", up: 0.85 * ease((t - 62.30) / 0.15), blink: blinkOf(t, [63.15]) } : { state: "fear", look: -0.6 } };   // 62.30: her eyes go up, the head does not move
+  g.pose = { ...plantFeet(releasePose(cs.s.pose, wh, wb)), breath: breathOf(t), expr: n === 22 && t >= 62.30 ? { state: "fear", up: 0.85 * ease((t - 62.30) / 0.15), blink: blinkOf(t, [63.15]) } : { state: "fear", look: -0.6 } };   // 62.30: her eyes go up, the head does not move
   floorLog(L.oy);
   const gSvg = groundShadow(L.ox - cs.s.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);
   const plate = floorPlate(view, cs.plate.x, cs.plate.y, L.s);
@@ -216,11 +220,11 @@ function crawlShot(n, t, x, th, view, u) {
   const listAll = [...BONES_22, ...BONES_23];
   let s;
   if (n === 22 && t >= T_HOV) {
-    const hv = hp(), rel = releaseOf(view, 201, G, lip), hoverO = { at: G.at, dir: G.dir, gapUp: 0.45, over: (tt) => { const uu = ease(tt / 0.45), r0 = [rel[0], rel[1] + 0.45 * G.at.k]; return [lerp(r0[0], hv[0], uu), lerp(r0[1], hv[1], uu)]; } };
-    const from = count(T_HOV, view, G, lip, BONES_22, { rest: releaseOf(view, 198, G, lip) });
+    const hv = hp(), hoverO = { at: G.at, dir: G.dir, gapUp: 0.45, over: hv };   // the travel from his last release to her head is the blend of fromPose (the lib stretches it to the px cap), not a second motion
+    const from = count(T_HOV, view, G, lip, BONES_22, { rest: restAt });
     if (t < T_RET) s = S.hover(t - T_HOV, { ...hoverO, fromPose: from });
     else s = count(t, view, G, lip, BONES_23, { rest: restAt, lead0: 63.5 - T_RET, fromPose: S.hover(T_RET - T_HOV, { ...hoverO, fromPose: from }) });
-  } else s = count(t, view, G, lip, bonesNow, { rest: n === 22 ? releaseOf(view, 198, G, lip) : restAt, ...(n === 23 ? { lead0: 63.5 - T_RET } : {}) });
+  } else s = count(t, view, G, lip, bonesNow, { rest: restAt, ...(n === 23 ? { lead0: 63.5 - T_RET } : {}) });
   if (n === 22) { s = { ...s, st: { ...s.st, face: "gapWhistle", note: S.notePulse(t, noteList(x.TIM.cues.whistle.find((w) => w.shot === 22), x.t1)) } }; }
   const D = S.draw(s, G.at, {}); dbg(n, t, D);
   const wt = RM.wallTop(view);
@@ -239,7 +243,7 @@ function draw23(t, x) {
 // ------------------------------------------------------------------------------------------------ shots 24 / 25
 // the end pose of the crawl, plate released: the near hand is off the rim, the weight is back over the knees (what 23 ends on, held through 24 and 25)
 function endFrame(view) {
-  const cs = crawlAt(view, END_CLIP), L = cs.L, pose = releasePose({ ...cs.s.pose }, 1, 1);
+  const cs = crawlAt(view, END_CLIP), L = cs.L, pose = plantFeet(releasePose({ ...cs.s.pose }, 1, 1));
   return { L, g: { pose, yaw: cs.s.yaw, x: 0 }, plate: cs.plate };
 }
 // the dead candle stub on its table (24, 25): the faintest smoke thread wavers (the stub flicker of the held shots); no flame, no glow
@@ -257,13 +261,13 @@ function draw24(t, x) {
   const gSvg = groundShadow(L.ox - E.g.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);
   const plate = floorPlate(view, E.plate.x, E.plate.y, L.s);
   // bone 205: layBones clack 65.65 (+ 1/6), lead0 0.8 from his rest at the release of 204; after the bone the hand hovers over the row and TREMBLES (1.5 px, 0.5 s period)
-  const lay = { rest: releaseOf(view, 204, G, lip), lead0: 0.8 }, T_H = 66.0;
+  const lay = { rest: releaseOf(view, 204, G, lip), lead0: 1.2 }, T_H = 66.0;
   const sLay = (tt) => count(tt, view, G, lip, [{ b: 205, clack }], lay);
   let s;
   if (t < T_H) s = sLay(t);
   else {
     const rel = releaseOf(view, 205, G, lip), k = G.at.k, up = (tt) => 0.45 + 0.03 * (1 + Math.sin(2 * Math.PI * tt / 2));
-    s = S.hover(t - T_H, { at: G.at, dir: G.dir, fromPose: sLay(T_H), over: (tt) => [rel[0] - 0.05 * k * Math.sin(2 * Math.PI * tt / 2.6) + 1.5 * Math.sin(2 * Math.PI * t / 0.5), rel[1] + up(tt) * k + 1.0 * Math.sin(2 * Math.PI * t / 0.5 + 1.3)] });
+    s = S.hover(t - T_H, { at: G.at, dir: G.dir, blend: 16, fromPose: sLay(T_H), over: (tt) => [rel[0] - 0.05 * k * Math.sin(2 * Math.PI * tt / 2.6) + 1.5 * Math.sin(2 * Math.PI * t / 0.5), rel[1] + up(tt) * k + 1.0 * Math.sin(2 * Math.PI * t / 0.5 + 1.3)] });
   }
   const D = S.draw(s, G.at, {}); dbg(24, t, D);
   const wt = RM.wallTop(view);
@@ -276,7 +280,7 @@ function draw25(t, x) {
   const th = begin(25), u = t - x.t0, view = SW.shotView(25), R = roomOf(25, t, x, view, th), G = gapOf(view), GC = RM.gapClip(view), sk = sackOf(view);
   const E = endFrame(view), L = E.L, pq = px(view, PLATE);
   const g = { ...E.g, pose: { ...E.g.pose, breath: breathOf(t) } };
-  g.pose.head = { ...g.pose.head, nod: g.pose.head.nod + 16 };   // eyes down on the bone: her face centre stays under the caption band (y > 640)
+  g.pose.head = { ...g.pose.head, nod: g.pose.head.nod + 26 };   // eyes down on the bone: her face centre stays under the caption band (y > 640)
   g.pose.expr = { state: "tearful", blink: blinkOf(t, [68.3, 69.5]) };
   floorLog(L.oy);
   const gSvg = groundShadow(L.ox - E.g.pose.root[2] * L.k, L.oy, L.k, 1.9) + girlSvg(g, L.ox, L.oy, L.k);

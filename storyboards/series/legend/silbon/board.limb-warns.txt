@@ -27,3 +27,6 @@ intended S03 LEG_POP silbon.L the planned in-shot cut at 5.55 (A -> B push-in, o
 intended S03 LEG_POP silbon.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
 intended S03 LEG_POP girl.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
 intended S03 LEG_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S21 HAND_SIZE girl.L stock child hand 0.44 head heights, the design (FIX-PASS p1c: HAND_SIZE girl 0.44)
+intended S22 FOOT_OFF girl hands and knees carry her crawl, legcheck counts feet only (FIX-PASS p3a)
+intended S23 FOOT_OFF girl hands and knees carry her crawl, legcheck counts feet only (FIX-PASS p3a)
