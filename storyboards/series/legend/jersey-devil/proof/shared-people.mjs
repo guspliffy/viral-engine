@@ -11,6 +11,8 @@ import { prop } from "../../../../../tools/svg2d/lib/folklore/props/index.mjs";
 
 const HH = 25.5, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const girl = preset("girl-linen", { owner: "girl" }), mother = preset("mother-mobcap", { owner: "mother" });
+// LIB GAP (stock/layers.mjs headInBed, child plait hair: plaitShape reads ctx.P, undefined there -> TypeError): a girl LYING in bed is drawn with the same look but hair "bob" (the plait does not show lying down)
+export const girlBed = (() => { const g = preset("girl-linen", { owner: "girl" }); g.id = { ...g.id, hair: "bob" }; return g; })();
 const pxAt = (R, p) => { const q = R.cam.project(p); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
 const surf = (id, x, y, w = 500) => logSurface({ id, a: [x - w, y], b: [x + w, y] });
 // S9: warm rim from the fire while it is lit, the cold slat rim after (never a shape over a face: bodyLight is cut to the person's own silhouette)
@@ -156,7 +158,7 @@ const add = (r) => runs.push(r);
 }
 // --- 10 F-BEDDOOR: both lie in the bed at the W end (heads, bodies to (455, 368, 36))
 add({ id: "10 F-BEDDOOR both in bed", shotKey: "10", view: "F-BEDDOOR", t0: 30.55, dur: 3.45, n: 10, run: (R, u) => ({
-  inBed: sleeper(R, mother, [325, 362, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "closed", quiltUp: 0.5 }) + sleeper(R, girl, [350, 338, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "open", quiltUp: 0.5 }), light: "" }) });
+  inBed: sleeper(R, mother, [325, 362, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "closed", quiltUp: 0.5 }) + sleeper(R, girlBed, [350, 338, 46], [455, 368, 38], { t: u, dir: 1, door: 1, eyes: "open", quiltUp: 0.5 }), light: "" }) });
 // --- 12 JD-WINDOW (P2, staging check of the bed drawn view-locally): Mother's head on the pillow, eyes open, turned 20 toward the window
 add({ id: "12 JD-WINDOW Mother in bed (staging check)", shotKey: "12", view: "JD-WINDOW", t0: 36.7, dur: 1.7, n: 12, run: (R, u) => ({ inBed: sleeper(R, mother, [325, 362, 46], [455, 372, 38], { t: u, dir: 1, door: -1, eyes: "open", quiltUp: 0.4, extra: { turn: 20 } }) }) });
 
