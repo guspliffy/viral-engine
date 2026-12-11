@@ -42,7 +42,7 @@ export const HH = 25.5;
 
 // ---------------------------------------------------------------- the plan (cm)
 const SHOULDER = [35, -440, 175];
-const ROWX = [-30, 100];
+const ROWX = [-10, 90];   // director 11 Dec: tightened after K4's reach check (his shoulder slides along the entry bay, SHOULDER_SLIDE)
 export const PLAN = {
   HH,
   // S1 + shell. Interior x -300..300, y -451..0 (back wall inner face -451, 18 thick -> outer -469); S wall y 0..18; side walls 18 thick.
@@ -61,15 +61,15 @@ export const PLAN = {
   BACKWALL: { yIn: -451, yOut: -469, top: 158, gapTop: 184 },
   RAFTERS: [-300, -230, -160, -90, -10, 80, 150, 220, 290, 300],   // bay edges; bays are the spans between (rafter d 8, shadow 8 cm)
   ENTRY: { x0: -10, x1: 80, brokenRafter: 35 },
-  SHOULDER, SHOULDER_FLOOR: [SHOULDER[0], SHOULDER[1]], REACH: 71, REACH_GRAN: 90, ARM: 195,
-  SACK: [35, -405, 8],
-  ROW: { lines: [-425, -405, -385], x: ROWX, spacing: 4, h: 2 },
-  PLATE: [88, -372, 2], LASTBONE: [104, -378, 2],
-  TABLE: { x0: 110, x1: 170, y0: -451, y1: -411, h: 72 }, CANDLE: [128, -430, 73], FLAME: [128, -430, 84],
+  SHOULDER, SHOULDER_FLOOR: [SHOULDER[0], SHOULDER[1]], SHOULDER_SLIDE: [0, 70], REACH: 71, REACH_GRAN: 90, ARM: 195,
+  SACK: [35, -415, 8],
+  ROW: { lines: [-430, -418, -406], x: ROWX, spacing: 4, h: 2 },
+  PLATE: [80, -392, 2], LASTBONE: [96, -396, 2],
+  TABLE: { x0: 105, x1: 165, y0: -451, y1: -411, h: 72 }, CANDLE: [122, -432, 73], FLAME: [122, -432, 84],
   HAMMOCKS: {
-    gran: { hookW: [-290, -345, 165], hookE: [-25, -345, 165], low: 50, head: [-60, -345], dir: -1, len: 166 },   // head at the inner (E) end, body runs W; 6.5 hh
-    girl: { hookW: [40, -330, 160], hookE: [290, -330, 160], low: 50, head: [75, -330], dir: 1, len: 127.5 },      // head at the inner (W) end, body runs E; 5 hh
-    posts: [[-25, -345, 165], [40, -330, 160]],                                                                    // horcones Ø16 at the inner hooks
+    gran: { hookW: [-290, -390, 165], hookE: [-15, -390, 165], low: 50, head: [-35, -390], dir: -1, len: 166 },   // head at the inner (E) end, body runs W; 6.5 hh
+    girl: { hookW: [20, -360, 160], hookE: [290, -360, 160], low: 50, head: [45, -360], dir: 1, len: 127.5 },      // head at the inner (W) end, body runs E; 5 hh
+    posts: [[-15, -390, 165], [20, -360, 160]],                                                                    // horcones Ø16 at the inner hooks
   },
   TINAJA: [-250, -40], SAINT: [300, -400, 150], HAT: [-300, -150, 140], CUATRO: [-300, -110, 112],   // HAT / CUATRO: positions assumed (DESIGN-SETS 1 gives only "W wall")
   GAPPOSE: { feet: [35, -545, 0], hip: [35, -530, 150], shoulder: SHOULDER, head: [35, -428, 178], hand: [35, -405, 10] },   // his 12 hh pose in the entry bay (blockout)
@@ -149,6 +149,8 @@ export function shotView(shot, u = 0, beat = 0) {
 
 // ---------------------------------------------------------------- moon (NE, behind the house)
 export const MOON = { az: -60, el: 38 };
+// the room's moonlight through the back gap is a painter's cheat (director 11 Dec): steeper, so the pale band lands on the bone row / plate, not 2 m into the room
+export const MOON_ROOM = { az: -80, el: 72 };
 export function moonDir() { const a = MOON.az * Math.PI / 180, e = MOON.el * Math.PI / 180; return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)]; }
 export function moonAt(cam) {
   const d = moonDir(), C = cam.C, P = [C[0] + d[0] * 1e5, C[1] + d[1] * 1e5, C[2] + d[2] * 1e5], q = cam.project(P);
@@ -183,7 +185,7 @@ export function reach(v, a) {
 // the touch anchors the arm must reach: [name, max horizontal distance from the floor point under the shoulder]
 export const TOUCH = [["sack", 71], ["row1W", 71], ["row1E", 71], ["row2W", 71], ["row2E", 71], ["row3W", 71], ["row3E", 71], ["plate", 71], ["lastBone", 71], ["flame", 71], ["granShoulder", 90]];
 export function reachCheck() {
-  const [sx, sy] = PLAN.SHOULDER_FLOOR, rows = TOUCH.map(([name, max]) => { const P = ANCHORS[name], dx = P[0] - sx, dy = P[1] - sy, d = Math.hypot(dx, dy);
+  const [, sy] = PLAN.SHOULDER_FLOOR, [s0, s1] = PLAN.SHOULDER_SLIDE, rows = TOUCH.map(([name, max]) => { const P = ANCHORS[name], sx = Math.min(s1, Math.max(s0, P[0])), dx = P[0] - sx, dy = P[1] - sy, d = Math.hypot(dx, dy);
     const k = d > max ? max / d : 1; return { name, d: +d.toFixed(1), max, ok: d <= max + 1e-9, pullIn: [+(sx + dx * k).toFixed(0), +(sy + dy * k).toFixed(0)] }; });
   return { rows, ok: rows.every((r) => r.ok) };
 }
@@ -219,7 +221,7 @@ export function lightTimeline(shot, t = 0, o = {}) {
 
 // ---------------------------------------------------------------- the moon line on the floor
 // p' = p + h / tan(el) * (-cos az', ...) : a point at height h on the back wall lands h / tan 38 along the light's travel direction, horizontal (-moonDir x, -moonDir y) normalised.
-function floorOf(x, y, h) { const m = moonDir(), k = h / Math.tan(MOON.el * Math.PI / 180), g = Math.hypot(m[0], m[1]); return [x - m[0] / g * k, y - m[1] / g * k, 0]; }
+function floorOf(x, y, h) { const a = MOON_ROOM.az * Math.PI / 180, e = MOON_ROOM.el * Math.PI / 180, m = [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a)], k = h / Math.tan(e), g = Math.hypot(m[0], m[1]); return [x - m[0] / g * k, y - m[1] / g * k, 0]; }
 export function moonLine(v, o = {}) {
   const cam = camera(typeof v === "string" ? view(v) : v), B = PLAN.BACKWALL, R = PLAN.RAFTERS, rd = 4, level = o.level ?? 0.45, sag = o.sag ?? 0;
   const bays = [], rafters = [];

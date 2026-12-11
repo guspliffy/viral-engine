@@ -10,7 +10,8 @@ DESIGN: storyboards/series/legend/silbon/design/DESIGN-SETS.md sections 1 ("S2 i
   bahareque wall with a gap under the thatch, the sky only shows through the gap). Chilies hang ONLY over the door.
 READ: DESIGN-SETS.md sections 1-3 + overrides; the two keys; tools/svg2d/lib/legend-silbon-look.mjs and legend-silbon-world.mjs
   headers (import them); tools/svg2d/lib/legend-kishi-room.mjs lines 1-30 + 59-142 (door planks, crack, crackViews/crackMask);
-  tools/svg2d/lib/folklore/light.mjs header (floorPool for the candle pool and the moon band). More only as grep -n + <= 60-line slices.
+  tools/svg2d/lib/folklore/light.mjs header (floorPool for the candle pool and the moon band). The room moonlight uses the
+  world's MOON_ROOM (a steeper painter's cheat, so the pale band lands on the bone row); also lay a soft cold floorPool over the row. More only as grep -n + <= 60-line slices.
   The plain beyond the crack: import plain() from legend-silbon-porch.mjs (K5, being written in parallel); until it exists use
   a flat moonlit band and switch when it lands (check with git log -- tools/svg2d/lib/legend-silbon-porch.mjs).
 WRITE FIRST: your first own file within ~10 tool calls.
