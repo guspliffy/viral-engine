@@ -32,18 +32,6 @@ intended S35 CROSS girl.L  embrace arm round his neck
 intended S37 CROSS girl.L  embrace arm round his neck
 intended S38 CROSS girl.L  embrace arm round his neck
 intended S39 CROSS girl.L  embrace arm round his neck
-real S03 ARM_POP girl.L  lieSide slide ~0.22 pops the top elbow 114 px: lie lib (lib-root fixer)
-real S08 ARM_POP dad.R  8B wrap point jumps across the stump ellipse (p1b fixer)
-real S08 HAND_POP dad.R  same (p1b)
-real S20 ARM_POP *  reachTo step start frame pops the whole body 42.89 (p2a fixer: no step, his spot moves)
-real S20 HAND_POP *  same
-real S20 LEG_POP *  same
-real S31 ARM_POP *  71.62 his L arm flips as the hands reach his body (p3a)
-real S31 HAND_POP *  71.62 (p3a)
-real S09 HAND_IN_FACE girl.R  embrace clutch: her fingers in her own head (lib-root embrace)
-real S10 HAND_IN_FACE girl.R  embrace clutch (lib-root)
-real S11 HAND_IN_FACE girl.R  embrace clutch (lib-root)
-real S32 HAND_IN_FACE girl.R  embrace (lib-root)
 intended * SURFACE_MISSING *  logging gap only (the floor surface is not logged by these views); feet on the ground were looked at on the sheets
 intended * CUT_POSE *  every flagged cut is a new framing, place or time (Departures 3, 9, 13); Sol judges the visible ones
 intended * CUT_REACH *  same: new framing / time on the cut
@@ -71,3 +59,4 @@ intended S07 ARM_POP joro.R  her pull spin at F-GAP x 2 (k 180): the circling ha
 intended S07 HAND_POP joro.L  her pull spin at F-GAP x 2 (k 180): the circling hand covers 70-95 px per 1/12 s, a sampling artifact
 intended S07 HAND_POP joro.R  her pull spin at F-GAP x 2 (k 180): the circling hand covers 70-95 px per 1/12 s, a sampling artifact
 intended S08 NECK_POP dad  the cuts 8A -> 8B -> 8C: his spot jumps on the cut (Departure 3)
+intended S02 HAND_EDGE *  her arm slides off the left edge in the ankle close (only the legs and loops matter there)
