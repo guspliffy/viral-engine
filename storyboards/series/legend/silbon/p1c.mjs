@@ -1,6 +1,7 @@
 // El Silbon, board slice p1c = shots 8-10 (SHOT-SPEC-P1.md lines 231-267, 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, LK.defs(), captions.
 // Room frame order (H-DOOR shots: the people stand IN FRONT of the door): R.back -> R.mid (door, bar) -> people -> R.front -> R.light -> grade, vignette, grain.
 // Hammock shots (9B, 10): R.back -> R.mid -> hammock + sitter (drawHammock) -> R.front -> R.light. Every position is a plan point through the view (SW.reach); stock k = 25.5 * s at the feet.
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 import * as LK from "../../../../tools/svg2d/lib/legend-silbon-look.mjs";
 import * as SW from "../../../../tools/svg2d/lib/legend-silbon-world.mjs";
 import * as RM from "../../../../tools/svg2d/lib/legend-silbon-room.mjs";
@@ -37,8 +38,9 @@ const peekT = (u) => 1.55 + 0.6 * ease(0.5 + 0.9 * Math.sin(2 * Math.PI * (u - 0
 
 function doorPeople(t, x, view, gSt, gExtra = {}) {
   const gq = placed(view, GRAN_FEET), hq = placed(view, GIRL_FEET), u = t - x.t0;
+  logSurface({ id: "floor", a: [-300, gq.y], b: [1400, gq.y] }); logSurface({ id: "floorH", a: [-300, hq.y], b: [1400, hq.y] });   // grandma and the girl stand on two depths of the same floor
   const hs = play(peekT(u), HIDE);
-  const girlSvg = drawLayered(girl, hs.pose, { x: hq.x + hs.x * hq.k, y: hq.y, k: hq.k, yaw: hs.yaw, on: "floor" });
+  const girlSvg = drawLayered(girl, hs.pose, { x: hq.x + hs.x * hq.k, y: hq.y, k: hq.k, yaw: hs.yaw, on: "floorH" });
   const granSvg = drawLayered(gran, gSt.pose, { x: gq.x + (gSt.x ?? 0) * gq.k, y: gq.y, k: gq.k, yaw: gSt.Y ?? gSt.yaw, on: "floor" });
   return { girlSvg, granSvg, gq, hq };
 }
@@ -113,7 +115,9 @@ function draw9A(t, x, th, u) {
 const SWAY0 = 20.10;   // the swing starts here at amp 6 and dies to the 3 deg steady over 45 f (the amp is computed per frame, the lib's die goes to 0)
 const swayOf = (t) => ({ amp: 3 + 3 * (1 - ease((t - SWAY0) / 1.5)), T: 2, t0: SWAY0 });
 // the sit x of each sitter, taken ONCE from the widest framing of 9B + 10A (H-HAMS default), so a push never moves her
-const HAMS = SW.view("H-HAMS"), GRAN_X = HM.sitXFor(HAMS, "gran"), GIRL_X = HM.sitXFor(HAMS, "girl"), GRAN_XB = HM.sitXFor(SW.view("H-GRAN"), "gran");
+const HAMS = SW.view("H-HAMS"), GRAN_X = HM.sitXFor(HAMS, "gran");
+// the girl at 132.5 (sitXFor) has her face 33 % over the right edge (FACE_EDGE): 105 keeps it in (the cloth clamps 20 cm from her hook); gran in H-GRAN at -90 keeps her face in through the push
+const GIRL_X = 105, GRAN_XB = -90;
 // ONE interior grade for 8, 9, 10 (Sol 12: no peach wash): th GR_TH; the relief of 9B = th -0.15 eased in over 0.5 s from the cut, out over 0.5 s in 10A, plus a warm spill round the candle
 const GR_TH = 0.4, RELIEF_TH = -0.15, REL_IN = 20.10, REL_OUT = 21.40;
 const gradeTh = (t) => lerp(GR_TH, RELIEF_TH, ease((t - REL_IN) / 0.5) * (1 - ease((t - REL_OUT) / 0.5)));
@@ -121,7 +125,7 @@ const reliefOf = (t) => clamp((GR_TH - gradeTh(t)) / (GR_TH - RELIEF_TH));
 const spill = (view, t) => {
   const r = reliefOf(t); if (r <= 0.001) return "";
   const q = SW.reach(view, SW.ANCHORS.flame), id = "spill" + Math.round(t * 30), R = clamp(160 * q.s, 350, 900);
-  return `<defs><radialGradient id="${id}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${R.toFixed(0)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${LK.E.candle}" stop-opacity="${(0.34 * r).toFixed(3)}"/><stop offset="0.55" stop-color="${LK.E.candle}" stop-opacity="${(0.1 * r).toFixed(3)}"/><stop offset="1" stop-color="${LK.E.candle}" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#${id})" style="mix-blend-mode:screen"/>`;
+  return `<defs><radialGradient id="${id}" cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${R.toFixed(0)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${LK.E.candle}" stop-opacity="${(0.26 * r).toFixed(3)}"/><stop offset="0.55" stop-color="${LK.E.candle}" stop-opacity="${(0.08 * r).toFixed(3)}"/><stop offset="1" stop-color="${LK.E.candle}" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#${id})" style="mix-blend-mode:screen"/>`;
 };
 
 function draw9B(t, x, th, u) {
@@ -139,7 +143,7 @@ function draw10(t, x) {
   const u = t - x.t0, CUT = 24.80, A = t < CUT;
   begin(10);
   // 10A keeps H-HAMS (both sitters fit only at F 900: the 1300 push of the spec drops the girl out), a small push inside the proven frame
-  const view = A ? SW.viewAt("H-HAMS", { to: { F: 940 }, u: u / (CUT - x.t0) }) : SW.viewAt("H-GRAN", { to: { F: 1800 * 1.08 }, u: (t - CUT) / (x.t1 - CUT) });
+  const view = A ? SW.viewAt("H-HAMS", { to: { F: 925 }, u: u / (CUT - x.t0) }) : SW.viewAt("H-GRAN", { to: { F: 1800 * 1.08 }, u: (t - CUT) / (x.t1 - CUT) });
   const R = roomOf(10, view, t, x, A ? gradeTh(t) : GR_TH);
   const hm = SW.ANCHORS.handMeet, swing = swayOf(t);
   const tg = Math.max(x.talk("L07", t), x.talk("L08", t));

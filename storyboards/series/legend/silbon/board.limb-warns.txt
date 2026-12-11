@@ -1,0 +1,17 @@
+intended S08 FACE_CROSS gran.R p1c  grandma's R arm shields the girl behind her (design: she hides behind grandma)
+intended S09 FACE_CROSS gran.R p1c  same shielding arm in the door shot before she reaches up to the nail
+intended S10 HAND_SIZE girl.L p1c  stock child hand, design (0.44 head heights)
+intended S09 ARM_POP girl.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS), the two shots are not continuous
+intended S09 ARM_POP girl.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 ARM_POP gran.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 ARM_POP gran.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP girl.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP girl.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP gran.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP gran.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S10 ARM_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 ARM_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 HAND_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 HAND_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 LEG_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 LEG_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
