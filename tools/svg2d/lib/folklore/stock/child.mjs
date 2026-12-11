@@ -185,12 +185,12 @@ function girlFace(F, c, fb, ctx) {
   const hd = smoothD(toScreen(F, headLocal(F)), true, 0.35), hid = uid("gh");   // masks and brows stay inside the head contour (profile: no square notch)
   let br = "";   // brows (the stock brow is off): drawn last, over the eye masks; x spans like the stock brow, y per state (hh, + = down; in = inner end, out = outer end, by = brow height)
   for (const side of [-1, 1]) {
-    const near = side === f, w = sp.eye[0] * (near || as < 0.02 ? 1 - 0.15 * as : 1 - 0.6 * as);
+    const near = side === f, B = clamp((0.90 - as) / 0.30), w = sp.eye[0] * (1 - 0.15 * as - 0.45 * as * (side === f ? B : 1 - B));   // F3 A1
     if (!near && Math.abs(F.yaw) > 65) continue;
     const base = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0);
     let by = base, inD = 0, outD = 0;
-    if (e.fear && !e.scream) { by = ey - 0.30; inD = -0.03; }                      // wide / stock fear: up 0.07 (+ inner 0.03)
-    if (e.scream) { if (gs === "shout") { by = ey - 0.28; inD = 0.02; } else { by = ey - 0.30; inD = -0.03; } }   // shout: up 0.05, inner ends DOWN 0.02
+    if (e.fear && !e.scream) { by = ey - 0.23; inD = -0.05; }                      // wide / stock fear (F3 D1): lift 0, inner end up 0.05
+    if (e.scream) { if (gs === "shout") { by = ey - 0.28; inD = 0.02; } else { by = ey - 0.23; inD = -0.05; } }   // shout: up 0.05, inner ends DOWN 0.02
     if (gs === "fakeSleep") inD = -0.015;
     if (gs === "tremble") inD = -0.04;
     if (gs === "slit") { inD = -0.015; if (near) by -= 0.01; }
@@ -207,10 +207,10 @@ function girlFace(F, c, fb, ctx) {
   const Wr = sp.eye[0] * (1 - 0.15 * as) * k, upv = clamp(e.up ?? 0), opn = gs ? 1 : 1 - (e.blink ?? 0), halfE = opn < 0.6;
   if (opn >= 0.2 && (!gs || gs === "wide" || gs === "shout")) for (const q of fb.eyes) {
     const wide = !!e.fear, dir = q.side, xc = fb.fx(q.side * 0.18) + sx, wl = q.w, c0 = at(q.c, sx * k, 0), a = wl * k / 2;
-    const xa = xc - dir * (wl / 2 + (wide ? 0.012 : 0.035)), xb = xc + dir * (wl / 2 + 0.05);
-    out += rect(Math.min(xa, xb), Math.max(xa, xb), wide ? ey - 0.34 : ey - 0.27, wide ? ey + 0.21 : ey + 0.11);
+    const xa = xc - dir * (wl / 2 + (wide ? 0.03 : 0.035)), xb = xc + dir * (wl / 2 + 0.05);
+    out += rect(Math.min(xa, xb), Math.max(xa, xb), wide ? ey - 0.34 : ey - 0.27, wide ? ey + 0.12 : ey + 0.11);
     if (wide) blushAgain = true;
-    const inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, c0[1] - 0.03 * k], ym = (inner[1] + outer[1]) / 2, hh = (wide ? 0.078 : 0.06) * k, ry = (wide ? 0.275 : 0.21) * Wr, rx = ry * wl * k / Wr, lwG = Math.max(1.2, 0.018 * k);
+    const inner = [c0[0] - dir * a, c0[1]], outer = [c0[0] + dir * a, halfE ? c0[1] + 0.01 * k : c0[1] - 0.03 * k], ym = (inner[1] + outer[1]) / 2, hh = (wide ? 0.078 : 0.06) * k, ry = (wide ? 0.275 : 0.21) * Wr, rx = ry * wl * k / Wr, lwG = Math.max(1.2, 0.018 * k);
     const gG = 0.68 * hh, peek = halfE && gG < 3, up = wide ? 0 : upv;
     const topC = halfE ? 2 * (ym + 0.85 * hh - gG - 0.009 * k) - ym : ym - 2 * hh, botC = ym + 1.7 * hh, iy = ym + (wide ? 0 : 0.1 * hh - 0.12 * hh * up), py = iy - 0.18 * ry * up, ix = c0[0] + e.look * 0.30 * a, id = uid("ce");
     if (peek) { out += `<path d="M${n(inner[0])},${n(inner[1])} Q${n(c0[0])},${n(c0[1] + 0.25 * sp.eye[1] * k)} ${n(outer[0])},${n(outer[1])}" fill="none" stroke="${INK}" stroke-width="${n(lwG)}" stroke-linecap="round"/>` +
@@ -250,7 +250,7 @@ function girlFace(F, c, fb, ctx) {
       out += `</g><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cu[0])},${n(Cu[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cs[0])},${n(Cs[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
     }
   }
-  if (blushAgain && sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; out += ellipse(F.p(fb.fx(side * 0.25), 0.14 + ny), 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
+  if (blushAgain && sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; out += ellipse(F.p(F.fcx + side * 0.25 * F.cf, 0.14 + ny), 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
   // tear (tremble): a drop (pointed top, no ring) at the outer corner of the camera-side eye with a 0.006 wet trail from the lash line; grows, rolls, fades
   if (gs === "tremble" && ex.tear != null && ex.tear >= 0) {
     const q = fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0];
