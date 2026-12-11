@@ -464,7 +464,7 @@ export function crack(view, t = 0, o = {}) {
     return { back: f.svg, front: lipsSvg(P, w), light: bloomSvg(P, clamp(o.crack ?? 1)), at: { fingers: at.fingers, slitTop: at.crackTop, slitBot: at.crackBot }, mask: md, plain: plainBand(v, t, o) };
   }
   // screen-space crack: the camera sits in the slit; two plank masks with a ragged slit, the plain beyond
-  const Wd = o.slit ?? 330, seed = RAND * 17, N = 34, ys = Array.from({ length: N + 1 }, (_, i) => -40 + (H + 80) * i / N);
+  RAND = (o.seed ?? 1) * 1000; const Wd = o.slit ?? 330, seed = RAND * 17, N = 34, ys = Array.from({ length: N + 1 }, (_, i) => -40 + (H + 80) * i / N);
   const half = (y, i) => Wd / 2 * (0.82 + 0.3 * Math.sin((y / H) * Math.PI)) * (1 + jit(seed + i * 7, 0.07)), mid = (y) => 540 + Math.sin(y / 420 + seed) * 7 + Math.sin(y / 97) * 2.5;
   const Lp = ys.map((y, i) => [mid(y) - half(y, i) + jit(seed + i * 3, 5), y]), Rp = ys.map((y, i) => [mid(y) + half(y, i + 50) + jit(seed + i * 5 + 1, 5), y]);
   const d = D([...Lp, ...Rp.slice().reverse()]), sid = uid("sl");
@@ -484,6 +484,9 @@ export function crack(view, t = 0, o = {}) {
   const front = plank(Lp, -1, seed) + plank(Rp, 1, seed + 40);
   let light = ""; const off = (e, sgn, dd) => e.map((p, i) => [p[0] + sgn * (dd + jit(seed + i * 7, 1.2)), p[1]]);
   for (const [e, sgn] of [[Lp, -1], [Rp, 1]]) light += `<path d="${D(off(e, sgn, 13), false)}" fill="none" stroke="${E.moonPool}" stroke-width="14" opacity=".16" style="mix-blend-mode:screen"/><path d="${D(off(e, sgn, 3), false)}" fill="none" stroke="${mix(E.moonPool, "#ffffff", 0.5)}" stroke-width="5" opacity=".7" style="mix-blend-mode:screen"/>`;
+  { const g = gradeFor(v, { ...o, candle: o.candle ?? 1 }), expo = o.expo ?? g[0], lift = o.lift ?? g[1];
+    if (expo < 0.999) light += `<rect width="${W}" height="${H}" fill="${mix("#ffffff", "#000000", 1 - expo)}" style="mix-blend-mode:multiply"/>`;
+    if (lift > 0.001) light += `<rect width="${W}" height="${H}" fill="${mix(E.moonPool, M.sky1, 0.55)}" opacity="${n(lift)}" style="mix-blend-mode:screen"/>`; }
   // the plain beyond: K5's plain() when it exists, else a flat moonlit band (sky, treeline, lit plain, the eave's shadow)
   const hz = proj([v.C[0] + Math.cos(v.yaw * Math.PI / 180) * 1e6, v.C[1] + Math.sin(v.yaw * Math.PI / 180) * 1e6, v.C[2]]).y, eave = proj(SW.ANCHORS.eaveEdge).y, shadowY = proj([52, 330, 0]).y;
   let plain = plainBand(v, t, o);
