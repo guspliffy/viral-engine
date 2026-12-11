@@ -70,7 +70,7 @@ function layFor(C, slot) {
 }
 function layOpts(C, i, o = {}) {
   const slot = (C.slotOf ? C.slotOf(i) : null) ?? PR.rowSlot(i - 1), c = C.r(slot.p3);
-  return { at: C.at, dir: 1, from: o.from ?? C.lip, to: [c.x, c.y], kind: slot.kind, lay: layFor(C, slot), bone: boneP, ...(o.prev ? { prev: o.prev } : {}), ...(o.st ? { st: o.st } : {}) };
+  return { at: C.at, dir: 1, from: o.from ?? C.lip, to: [c.x, c.y], kind: slot.kind, lay: layFor(C, slot), bone: boneP, ...(o.prev ? { prev: o.prev } : {}), ...(o.st ? { st: o.st } : {}), ...(o.fromPose ? { fromPose: o.fromPose } : {}), ...(o.lead != null ? { lead: o.lead } : {}) };
 }
 // release point of bone i (where the hand is when the bone has landed), in this view
 const releaseOf = (C, i, from) => S.layBone(1, i, layOpts(C, i, { from })).release;
@@ -91,7 +91,7 @@ const SIT_XS = { "H-HAMS": { gran: -117.5, girl: 132.5 }, "H-WIDE": { gran: -152
 function sitters(C, t, o = {}) {
   const GRAN_SEAT = [-80, -390, 0], xs = o.xs ?? SIT_XS[C.view.name] ?? SIT_XS["H-HAMS"];
   const out = { gran: "", girl: "" };
-  if (C.cam.depth(GRAN_SEAT) < 150) return out;   // cull: closer than 150 cm she is a giant at the frame edge during the H-TABLE pull-back
+  if (C.cam.depth(GRAN_SEAT) < 50) return out;   // behind the camera (z < 50 cm); in between she slides in from the frame edge as the camera pulls back (a cull at 150 cm popped her in at 52.3)
   try {
     out.gran = HM.roomHammock(C.view, "gran", t, { pose: "sit", x: xs.gran, expr: o.granExpr ?? { state: "calm", look: 0.3 } }).svg;
     out.girl = HM.roomHammock(C.view, "girl", t, o.girlEmpty ? { pose: "empty", x: xs.girl } : { pose: "sit", x: xs.girl, expr: o.girlExpr ?? { state: "calm", look: -0.2 } }).svg;
@@ -126,7 +126,7 @@ const rowOf = (x, t, view) => { const { n, tc } = nOf(x, t); return n > 0 ? PR.b
 const sackSvg = (C) => C.sack.back + C.sack.front;
 // the creature in a gap move: s -> draw, its head and arm logs on
 export const DBG = {};   // last creature draw (numbers for the report: short hand, k)
-const himOf = (s) => { const D = S.draw(s, s.at); DBG.short = D.hands.near?.short ?? false; DBG.k = s.at.k; DBG.tip = D.hands.near?.tip; DBG.wrist = D.hands.near?.wrist; DBG.elbow = D.hands.near?.elbow; return D; };
+const himOf = (s) => { const D = S.draw(s, s.at); if (process.env.P2B_DBG) console.error("DBG", s.t?.toFixed?.(2), s.at.k.toFixed(0), JSON.stringify(D.hands.near?.wrist?.map?.((v) => Math.round(v))), JSON.stringify(D.hands.near?.elbow?.map?.((v) => Math.round(v)))); DBG.short = D.hands.near?.short ?? false; DBG.k = s.at.k; DBG.tip = D.hands.near?.tip; DBG.wrist = D.hands.near?.wrist; DBG.elbow = D.hands.near?.elbow; return D; };
 
 // ================================================================================================ shot 16
 function draw16(t, x) {
@@ -211,8 +211,10 @@ function draw19(t, x) {
   const tSw = x.t0, swO = { at: C.at, dir: 1, from, to: [tgt.x, tgt.y], flameAt: [flame.x, flame.y] }, sw = S.sweep(t - tSw, swO);
   const c7 = clackOf(x, 7), LEAD7 = 0.6, tL = c7 - 20 / 30 - LEAD7;   // bone 7: layBone starts its 0.6 s lead at tL, eased from the end of the sweep (Wave A: fromPose)
   let s;
-  if (t >= tL) s = S.layBone(t - (c7 - 20 / 30), 7, layOpts(C, 7, { fromPose: S.sweep(sw.dur, swO), lead: LEAD7 }));
-  else s = sw;   // the sweep, then it holds its last pose (u clamps at 1) until the lead begins
+  if (t >= tL) s = S.layBone(t - (c7 - 20 / 30), 7, layOpts(C, 7, { fromPose: S.sweep(tL - tSw, swO), lead: LEAD7 }));
+  else s = sw;   // the sweep runs until the lead of bone 7 begins (tL); layBone eases from the sweep state AT tL
+  // cut S18 -> S19 (50.80): his hand keeps the state it had in shot 18 (layBones' "pinch", open) for the first 5 f, then it is the sweep
+  if (t < x.t0 + 5 / 30 && s.gap?.hand) s = { ...s, gap: { ...s.gap, hand: { ...s.gap.hand, name: "pinch" } } };
   const D = himOf(s);
   const sit = sitters(C, t, { girlEmpty: true, xs: SIT_XS["H-WIDE"], granExpr: { state: "calm", look: 0.2 } });
   const flinch = 8 * (0.5 - 0.5 * Math.cos(2 * Math.PI * clamp((t - 51.50) / (4 / 30))) ) * (t >= 51.5 && t < 51.5 + 4 / 30 ? 1 : 0), after = t >= 51.5 + 4 / 30 ? 8 * (1 - ease((t - 51.64) / 0.6)) : 0;
@@ -231,7 +233,7 @@ function draw20(t, x) {
   const slotOf = (i) => { if (i < 101) return null; const b = PR.rowSlot(i - 1); return { ...b, p3: [60 - 4 * (i - 101), -380, 2] }; };
   const C = ctxOf(view, { slotOf });
   const bones = [101, 102].map((i) => ({ i, clack: clackOf(x, i) }));
-  const s = handFor(C, t, bones, C.lip, { from0: C.lip });
+  const s = handFor(C, t, bones, C.lip, { lead0: 1.2 });   // lead0 1.2: he is already coming back to the sack at the cut from shot 19 (pinch -> pinch)
   const D = himOf(s);
   const { n, tc } = nOf(x, t), n1 = Math.min(n, 100), tc1 = clackOf(x, n1) ?? tc;
   const second = bones.filter((b) => t >= b.clack - 1e-9).map((b) => { const l = layOpts(C, b.i); return S.laidBone(l.kind, l.to, C.k, { lay: l.lay, bone: boneP }); }).join("");
