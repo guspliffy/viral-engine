@@ -121,13 +121,19 @@ function draw41(t, x) {
   const wsvg = headInBed(0, { person: wang, x: 690, y: 959, k: 186, dir: -1, door: 1, turn: 0, rise: 99, expr: wexpr, quilt: { a: PK.mix(PK.M.quilt, PB.WARM.quilt, 0.5 * (1 - 0.7 * PK.dawnAmt())) }, body: ((f) => ({ to: [f.x, f.y], kTo: 186 * f.s / cam.project(PW.ANCHORS.s3WangFace).s }))(cam.project([-318, 40, 52])) });   // L1: the sleeper, feet at the bed's foot end
   // Chen: kneeling at [-400, 115], held kneel, yaw +60
   const q = cam.project([-400, 115, 0]), k = HH * q.s, ks = play(2.1 + u, KNEEL);
-  const sob = t >= 92.50 ? { state: "talk", talk: 0.4 + 0.3 * Math.sin(2 * Math.PI * 4 * t) } : "calm";
-  const base = { ...ks, Y: 60, pose: { ...ks.pose, expr: sob } };
+  // FIX-PASS D41 / S33: Chen's relief reads. 90.40-91.00 calm, hopeful; 91.00-91.80 eyes wide (fear state: he opens his eyes); 91.80-92.50 the
+  // soft smile (calm + a small open mouth); 92.50 on the sob-laugh. She leans in to him (pitch 0 -> 13, 91.15-92.25, head nods to him)
+  // and the sob shakes her shoulders / head (4 Hz, 92.50 on, +-1.2 deg pitch, +-3 deg nod). Her face stays inside the lean.
+  const sobU = seg(t, 92.40, 92.60), sw = Math.sin(2 * Math.PI * 4 * t);
+  const sob = t >= 92.50 ? { state: "talk", talk: 0.4 + 0.3 * sw } : t >= 91.80 ? { state: "talk", talk: 0.16, blink: 0 } : t >= 91.00 ? { state: "fear", blink: 0 } : "calm";
+  const lean = 13 * seg(t, 91.15, 92.25) + 1.2 * sobU * sw;
+  const base = { ...ks, Y: 60, pose: { ...ks.pose, pitch: lean, head: { ...(ks.pose.head ?? {}), nod: 7 * seg(t, 91.15, 91.95) + 3 * sobU * sw }, expr: sob } };
   const at = { x: q.x, y: q.y, k, yaw: 60, on: "floor" };
   const wom = drawLayered(chen, base.pose, at);
   const lit = bodyLight(chen, base.pose, at, { from: [0, 900], col: PK.E.moon, a: 0.2, mode: "multiply" });
   logSurface({ id: "floor", a: [0, q.y], b: [1080, q.y] });
-  x.face(690, 959, 0.5 * 186); x.face(at.x, at.y - chen.fig.P.head * k * 0.55, 0.5 * k);
+  const hc = probeHead(chen, base.pose, at);
+  x.face(690, 959, 0.5 * 186); x.face(hc[0], hc[1], 0.5 * k);
   const chest = PW.anchor(v, "s3WangChest");
   const S = room(v, t, { lamp: 0.5, th, dawn: 1, faces: faceBoxes() });
   const glow = air({ x: chest.x, y: chest.y, r: 1.2 * HH * chest.s, col: PK.E.heartGlow, a: 0.12 + 0.15 * beat(t), faces: faceBoxes() });
