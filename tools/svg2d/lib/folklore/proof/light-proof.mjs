@@ -1,7 +1,7 @@
 // Folklore light proof (base v2, T2, 11 Dec 2026): a stock woman + child standing in a floorPool under a lamp (warm) or a moon (cold),
 // bodyLight from the lamp, an air glow around the lamp head overlapping the woman's head. 4 frames x 2 lights. Computed checks, exit 1 on a miss:
 //   (a) RING: the pool alone (no people; the proof pool, a small one rx 330 ry 115 and a tiny one rx 160 ry 56, both a 0.55), luminance along 3 radii (0, 90, 225 deg from the centre, out to 1.1 x the edge) every 2 px:
-//       the step between neighbours never exceeds 1.5 % of the max luminance of the samples
+//       the step between neighbours never exceeds 1.5 8-bit levels (no visible band; floorPool caps a small pool's peak at ry / 560 for this)
 //   (b) FACE: mean colour of each face box (faceBoxes, the logged head ellipse), frame with air vs without: <= 2 % of 255 per channel
 //   (c) HALO: frame with bodyLight vs without: no pixel outside the person's silhouette within 6 px of it changes (> 1 level); and the
 //       wash does change the inside (mean >= 0.5 level), so the check is not empty
@@ -98,7 +98,7 @@ for (const th of Object.keys(LIGHTS)) for (let fi = 0; fi < FRAMES.length; fi++)
     const mx = Math.max(...samples);
     for (const line of lines) for (let i = 1; i < line.length; i++) worst = Math.max(worst, Math.abs(line[i] - line[i - 1]));
     const step = (worst / mx) * 100;
-    report(step <= 1.5, `RING ${tag} ${name} (rx ${P.rx} ry ${P.ry}): max neighbour step ${worst.toFixed(2)} of max ${mx.toFixed(1)} = ${step.toFixed(2)} % (<= 1.5)`);
+    report(worst <= 1.5, `RING ${tag} ${name} (rx ${P.rx} ry ${P.ry}): max neighbour step ${worst.toFixed(2)} levels of 255 (<= 1.5; max ${mx.toFixed(1)}, ${step.toFixed(2)} %)`);
   }
   // (b) FACE: with air vs without
   {
