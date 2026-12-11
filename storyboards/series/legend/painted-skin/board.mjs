@@ -17,7 +17,7 @@ export const W = 1080, H = 1920, FPS = 30;
 const DIR = "storyboards/series/legend/painted-skin", VO = existsSync("out/legend-painted-skin/vo") ? "out/legend-painted-skin/vo" : "/mnt/project-files/videos/folklore-legend/painted-skin/vo";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-export const DUR = TIM.end;
+export const DUR = Math.floor(TIM.end * 30 + 1e-6) / 30;   // whole frames (102.95 is a half frame: the farm's last chunk broke on it)
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });   // KW.SHOT_T form: { 1: t0, ..., 30: t0, END }
 
 function wavDur(p) {   // seconds from the wav header (no envelope: mouths come from talk.mjs word times)
