@@ -1,0 +1,170 @@
+{
+ "_about": "Kuchisake-onna v2 (new take on legend ep01, recipe A, all code), lines v2 = v1 + swipe review 1, 10 Dec 2026. Hook H1 starred (HOOKS.md). Speakers: N narrator, W the masked woman, K the girl (8), G her grandmother. VoxCPM2; narrator read 15 % faster.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a young woman, soft, sweet and very quiet, almost a whisper, eerie and slow; never shouts"
+  },
+  "K": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of eight, clear, small and scared, not cute"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old grandmother, low and calm, then dead serious"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "W",
+   "Am I pretty?",
+   "soft, sweet, slow, very close"
+  ],
+  [
+   "L02",
+   "N",
+   "Don't say yes. Don't say no.",
+   "low, urgent, quiet"
+  ],
+  [
+   "L03",
+   "N",
+   "They call her Kuchisake-onna.",
+   "slow, dark"
+  ],
+  [
+   "L04",
+   "G",
+   "If she ever asks you... say she's average.",
+   "memory in the girl's head: close whisper, stern"
+  ],
+  [
+   "L05",
+   "W",
+   "Am I pretty?",
+   "soft, closer, a little hurt; the blades at the girl's lip"
+  ],
+  [
+   "L06",
+   "K",
+   "Y... yes.",
+   "tiny, shaking, it slips out"
+  ],
+  [
+   "L07",
+   "W",
+   "Even like this?",
+   "sweet, slow, delighted"
+  ],
+  [
+   "L08",
+   "N",
+   "Say yes again, and she cuts your mouth to match. Say no...",
+   "grim, low, plain; stops on 'no' for the snip"
+  ],
+  [
+   "L09",
+   "K",
+   "You're... average.",
+   "small, careful, brave"
+  ],
+  [
+   "L10",
+   "N",
+   "Nobody had ever said that to her.",
+   "intrigued"
+  ],
+  [
+   "L11",
+   "W",
+   "Average...?",
+   "confused, almost a child's voice"
+  ],
+  [
+   "L12",
+   "N",
+   "It only stops her for a moment.",
+   "low, quick, over her shadow"
+  ],
+  [
+   "L13",
+   "K",
+   "Grandma! She's here!",
+   "phone box, panting, crying"
+  ],
+  [
+   "L14",
+   "G",
+   "The candy I gave you. Throw it. All ten!",
+   "on the phone, sharp, dead serious"
+  ],
+  [
+   "L15",
+   "W",
+   "Am I pretty?",
+   "pressed against the side glass, sweet"
+  ],
+  [
+   "L16",
+   "W",
+   "One... two... three... four...",
+   "whispered counting, slow, under the run"
+  ],
+  [
+   "L17",
+   "N",
+   "In 1979, police in Japan patrolled the streets after dark, because so many children swore they had seen her.",
+   "storyteller, real fact, tense, over the run"
+  ],
+  [
+   "L18",
+   "W",
+   "...five... six... seven...",
+   "whispered counting, getting faster"
+  ],
+  [
+   "L19",
+   "G",
+   "Inside! Quick!",
+   "sharp, low"
+  ],
+  [
+   "L20",
+   "W",
+   "...eight...",
+   "whispered, the door slams on it"
+  ],
+  [
+   "L21",
+   "W",
+   "...nine.",
+   "far, then silence"
+  ],
+  [
+   "L22",
+   "W",
+   "One is missing.",
+   "soft, close through the paper"
+  ],
+  [
+   "L23",
+   "G",
+   "Give it back. Under the door.",
+   "whisper, very still"
+  ],
+  [
+   "L24",
+   "W",
+   "Am I pretty?",
+   "sweet, right behind the paper door"
+  ]
+ ],
+ "say": {
+  "L03": "They call her Koo-chee-sah-keh Oh-nah."
+ }
+}
