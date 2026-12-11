@@ -20,6 +20,7 @@ Feet never slide: every stance change is a step (bridge), the body turns with it
 | A.kneel() | | all | man, child one knee (rise in two steps: rear foot in, then up); woman, elder both knees (1.6 s down); pose.cloth.kneel |
 | A.hideFace(dur 3.8) | | all | hands up, fold layout over the face (fixed fold elbow), nod 10, near mitten peeks 0.12 |
 | A.idle(dur 3, blinks) | | all | upright 3/4 stand with blinks (identity swap, line-up) |
+| A.strike({ seated, up (standing 8 f, seated 1.2 s), wait 0.2, back 0.6, seat }) | seated: false; X2: standing raise 8 f with the trunk 8 deg back + free hand 0.4 out, blow 6 f with the trunk 18 deg forward + front foot steps 0.4 + head +5, pose.lag beard / sleeve trail; seat = seat height hh (madman's basket 1.8) | man, elder | screen-side hand raised overhead (arm 0.85, up 1.2 s, swinging back and up), waits 0.2 s, DOWN to forward in 6 f on an arc round the shoulder (arm 0.97, a little below horizontal), holds 2 f, back to rest in 0.6 s; hand pose "hold", expr stern, nod +6; the stick or sword is drawn by `hold.mjs holdProp` (turn: true). `{ seated: true }` = sit down, strike, stand up (hold 0.4 s before + 0.5 s after). Painted Skin K2 |
 
 Not approved (DESIGN 4): elder run or jump, crossed arms, hand on hip, hands behind back, hugging, carrying, floor sit, lying,
 front-on sit / kneel. A new action is added here only after it passes limbgate + armcheck/legcheck --every 0.1 on a proof board.
@@ -34,3 +35,11 @@ front-on sit / kneel. A new action is added here only after it passes limbgate +
 | walkTo(A, from, x1, o) | stock/feet.mjs | walks to a lane spot and stops; planted feet never slide (HoG 17b, Rawhead 4b) | proof/feet-board.mjs; draw the floor shadow at `shadowX(state)` |
 | onSurface(src, offset(t), o) | stock/feet.mjs | a body carried by a moving surface (cart, deck, floorboard) moves with it, feet locked | proof/feet-board.mjs |
 | stairs(A, { rise, run, n, dir }, o) | stock/feet.mjs | one step per tread, feet flat on treads, pelvis follows, optional rail hand (Rawhead 22a) | proof/feet-board.mjs |
+
+## El Silbón moves (11 Dec 2026, K3; each passed limbgate on its proof board; armcheck / legcheck --every 0.1 and facecheck as noted)
+
+| call | params (default) | persons | limits |
+|---|---|---|---|
+| A.earCup(dur 3.6, { yaw, side "near", behind 0.35, wristY 0.3, roll 1 }) | yaw: front 0 / 3/4 (rest 35) / profile 90 (capped 82) | all | one hand cupped behind the ear on hideFace's path (in 1.3 s, hold, out 1.3 s), mitten palm forward, head roll 8 toward the hand, lean 4, expr calm; a yaw other than the rest yaw adds a 0.45 s step in and out; proof/hammock.mjs shot earCup; child ARM_RATIO 1.34-1.38 (limit 1.33) in 5 blend samples, elder clean |
+| A.crawl({ cycles 2, rim, from 0, down 1.7, up 2.0 }) | rim: true or (t, state) -> [x, y] | child only, profile only | down to hands and knees, kit crawl (20 f a cycle, 0.5 hh a cycle, trunk level 1.5 hh, feet trail back), up; skirt pools over hips + knees; the near hand straight on the rim (0.97 of its arm); ends at x = from + clip.D (1.0 for 2 cycles); proof/crawl.mjs; FOOT_BACK / FOOT_UP in the two foot-turn transitions (0.2-0.3 s) |
+| hammockSit(A, H, t, o), hammockLie(A, H, t, o), drawHammock(person, H, s), hammock(a, b, load, o) | see the usage header of stock/hammock.mjs | child (seat 1.9, feet 0.5 off the floor), elder (seat 1.5, feet flat), lie: any | sits IN the cloth (pelvis on the dent), near hand on the rim, swing 3 deg as one; getting off: load 1 -> 0 in 8 f, empty swing 6 deg dying over 45 f; proof/hammock.mjs |

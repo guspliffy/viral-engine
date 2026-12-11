@@ -1,0 +1,44 @@
+0.00-2.10 | shot S01 | N: "She paints her face every night." | picture: -
+2.10-4.05 | shot S02 | N: "Then she puts it on." | picture: -
+4.05-6.45 | shot S03 | N: "Then she puts it on." / N: "They call her Huapi. The Painted Skin." | picture: -
+6.45-8.45 | shot S04 | N: "They call her Huapi. The Painted Skin." / N: "Never let her see you watching." | picture: -
+8.45-9.75 | shot S05 | N: "Never let her see you watching." | picture: -
+9.75-11.95 | shot S06 | - | picture: -
+11.95-16.30 | shot S07 | N: "He'd found her crying on the road. So beautiful... he hid her in his study." | picture: -
+16.30-19.10 | shot S08 | M: "Master! There's a demon in my house!" | picture: -
+19.10-22.95 | shot S09 | M: "Master! There's a demon in my house!" / T: "She doesn't want you. She wants your heart." | picture: -
+22.95-26.70 | shot S10 | T: "She doesn't want you. She wants your heart." / T: "Hang this on your door. She cannot pass it." | picture: -
+26.70-29.05 | shot S11 | C: "Who is the girl in your study?" | picture: -
+29.05-30.65 | shot S12 | C: "Who is the girl in your study?" | picture: -
+30.65-32.45 | shot S13 | - | picture: -
+32.45-34.65 | shot S14 | - | picture: -
+34.65-36.30 | shot S15 | - | picture: -
+36.30-39.30 | shot S16 | W: "Give up a meal... already in my mouth?" | picture: -
+39.30-40.80 | shot S17 | W: "Give up a meal... already in my mouth?" | picture: -
+40.80-42.40 | shot S18 | - | picture: -
+42.40-43.60 | shot S19 | - | picture: -
+43.60-46.30 | shot S20 | - | picture: -
+46.30-47.60 | shot S21 | - | picture: -
+47.60-49.80 | shot S22 | C: "She took his heart!" | picture: -
+49.80-51.75 | shot S23 | T: "And my whisk." | picture: -
+51.75-53.75 | shot S24 | - | picture: -
+53.75-56.40 | shot S25 | W: "I've come to wash him, dear." | picture: -
+56.40-57.90 | shot S26 | - | picture: -
+57.90-59.70 | shot S27 | T: "Show your face!" | picture: -
+59.70-62.10 | shot S28 | - | picture: -
+62.10-63.60 | shot S29 | - | picture: -
+63.60-65.30 | shot S30 | - | picture: -
+65.30-67.30 | shot S31 | - | picture: -
+67.30-69.05 | shot S32 | C: "Bring him back." | picture: -
+69.05-73.75 | shot S33 | T: "I can't. Only the madman in the market can. Whatever he does... bear it." | picture: -
+73.75-76.30 | shot S34 | T: "I can't. Only the madman in the market can. Whatever he does... bear it." | picture: -
+76.30-79.00 | shot S35 | B: "A pretty lady! You want your husband back?" | picture: -
+79.00-81.20 | shot S36 | B: "Eat it." | picture: -
+81.20-83.30 | shot S37 | - | picture: -
+83.30-85.45 | shot S38 | - | picture: -
+85.45-87.60 | shot S39 | - | picture: -
+87.60-90.40 | shot S40 | - | picture: -
+90.40-93.30 | shot S41 | M: "Chen...?" | picture: -
+93.30-95.90 | shot S42 | - | picture: -
+95.90-98.35 | shot S43 | - | picture: -
+98.35-102.93 | shot S44 | C: "Sleep, my love." | picture: -

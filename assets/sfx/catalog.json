@@ -8404,6 +8404,289 @@
     "torch"
    ]
   },
+  "ai/cg-cry-far": {
+   "family": "unsorted",
+   "says": "a distant newborn baby crying outdoors at night, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-cry-far/cg-cry-far-01.wav",
+    "ai/cg-cry-far/cg-cry-far-02.wav",
+    "ai/cg-cry-far/cg-cry-far-03.wav",
+    "ai/cg-cry-far/cg-cry-far-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "cry",
+    "baby",
+    "far"
+   ]
+  },
+  "ai/cg-scream": {
+   "family": "unsorted",
+   "says": "a hoarse screaming baby, close, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-scream/cg-scream-01.wav",
+    "ai/cg-scream/cg-scream-02.wav",
+    "ai/cg-scream/cg-scream-03.wav",
+    "ai/cg-scream/cg-scream-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "scream",
+    "baby",
+    "voice"
+   ]
+  },
+  "ai/cg-egg-crack": {
+   "family": "unsorted",
+   "says": "one egg cracking on a wooden bowl, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-egg-crack/cg-egg-crack-01.wav",
+    "ai/cg-egg-crack/cg-egg-crack-02.wav",
+    "ai/cg-egg-crack/cg-egg-crack-03.wav",
+    "ai/cg-egg-crack/cg-egg-crack-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "egg",
+    "crack",
+    "shell"
+   ]
+  },
+  "ai/cg-bubble": {
+   "family": "unsorted",
+   "says": "water simmering and bubbling softly in small pots, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-bubble/cg-bubble-01.wav",
+    "ai/cg-bubble/cg-bubble-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "bubble",
+    "water",
+    "simmer",
+    "ambience"
+   ]
+  },
+  "ai/cg-iron-hiss": {
+   "family": "unsorted",
+   "says": "red-hot iron hissing and sizzling in steam, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-iron-hiss/cg-iron-hiss-01.wav",
+    "ai/cg-iron-hiss/cg-iron-hiss-02.wav",
+    "ai/cg-iron-hiss/cg-iron-hiss-03.wav",
+    "ai/cg-iron-hiss/cg-iron-hiss-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "iron",
+    "hiss",
+    "hot",
+    "steam"
+   ]
+  },
+  "ai/cg-cackle": {
+   "family": "unsorted",
+   "says": "a dry old man's wheezing cackle, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-cackle/cg-cackle-01.wav",
+    "ai/cg-cackle/cg-cackle-02.wav",
+    "ai/cg-cackle/cg-cackle-03.wav",
+    "ai/cg-cackle/cg-cackle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "laugh",
+    "cackle",
+    "old"
+   ]
+  },
+  "ai/cg-iron-ting": {
+   "family": "unsorted",
+   "says": "one small cold iron ting, realistic, no music (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/cg-iron-ting/cg-iron-ting-01.wav",
+    "ai/cg-iron-ting/cg-iron-ting-02.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "iron",
+    "ting",
+    "scissors"
+   ]
+  },
+  "ai/ks-hyena-laugh": {
+   "family": "unsorted",
+   "says": "spotted hyena laugh, close (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ks-hyena-laugh/ks-hyena-laugh-01.wav",
+    "ai/ks-hyena-laugh/ks-hyena-laugh-02.wav",
+    "ai/ks-hyena-laugh/ks-hyena-laugh-03.wav",
+    "ai/ks-hyena-laugh/ks-hyena-laugh-04.wav"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "hyena",
+    "laugh",
+    "giggle",
+    "animal"
+   ]
+  },
+  "ai/ks-hyena-far": {
+   "family": "unsorted",
+   "says": "one far hyena whoop (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ks-hyena-far/ks-hyena-far-01.wav",
+    "ai/ks-hyena-far/ks-hyena-far-02.wav",
+    "ai/ks-hyena-far/ks-hyena-far-03.wav",
+    "ai/ks-hyena-far/ks-hyena-far-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "hyena",
+    "whoop",
+    "far",
+    "night"
+   ]
+  },
+  "ai/ks-beads": {
+   "family": "unsorted",
+   "says": "beads snap and scatter on earth (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ks-beads/ks-beads-01.wav",
+    "ai/ks-beads/ks-beads-02.wav",
+    "ai/ks-beads/ks-beads-03.wav",
+    "ai/ks-beads/ks-beads-04.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "beads",
+    "scatter",
+    "string",
+    "snap"
+   ]
+  },
+  "ai/ks-cloth-rip": {
+   "family": "unsorted",
+   "says": "a cloth wrap torn away (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ks-cloth-rip/ks-cloth-rip-01.wav",
+    "ai/ks-cloth-rip/ks-cloth-rip-02.wav",
+    "ai/ks-cloth-rip/ks-cloth-rip-03.wav",
+    "ai/ks-cloth-rip/ks-cloth-rip-04.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "cloth",
+    "rip",
+    "tear"
+   ]
+  },
+  "ai/ks-bar": {
+   "family": "unsorted",
+   "says": "wooden bar slammed across a door (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ks-bar/ks-bar-01.wav",
+    "ai/ks-bar/ks-bar-02.wav",
+    "ai/ks-bar/ks-bar-03.wav",
+    "ai/ks-bar/ks-bar-04.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "door",
+    "bar",
+    "wood",
+    "slam"
+   ]
+  },
+  "ai/ks-hens": {
+   "family": "unsorted",
+   "says": "hens cluck, then silence (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/ks-hens/ks-hens-01.wav",
+    "ai/ks-hens/ks-hens-02.wav",
+    "ai/ks-hens/ks-hens-03.wav",
+    "ai/ks-hens/ks-hens-04.wav"
+   ],
+   "gain": 0.4,
+   "tags": [
+    "hens",
+    "chicken",
+    "cluck"
+   ]
+  },
+  "ai/brush-swish": {
+   "family": "unsorted",
+   "says": "a soft calligraphy brush stroke on paper (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/brush-swish/brush-swish-01.wav",
+    "ai/brush-swish/brush-swish-02.wav",
+    "ai/brush-swish/brush-swish-03.wav",
+    "ai/brush-swish/brush-swish-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "brush",
+    "paint",
+    "paper",
+    "calligraphy",
+    "swish"
+   ]
+  },
+  "ai/pig-grunt": {
+   "family": "unsorted",
+   "says": "a pig's rough low grunt (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/pig-grunt/pig-grunt-01.wav",
+    "ai/pig-grunt/pig-grunt-02.wav",
+    "ai/pig-grunt/pig-grunt-03.wav",
+    "ai/pig-grunt/pig-grunt-04.wav",
+    "ai/pig-grunt/pig-grunt-05.wav",
+    "ai/pig-grunt/pig-grunt-06.wav",
+    "ai/pig-grunt/pig-grunt-07.wav",
+    "ai/pig-grunt/pig-grunt-08.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "pig",
+    "grunt",
+    "animal",
+    "hog"
+   ]
+  },
+  "ai/gourd-howl": {
+   "family": "unsorted",
+   "says": "a howl sucked into a bottle and a cork pop (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/gourd-howl/gourd-howl-01.wav",
+    "ai/gourd-howl/gourd-howl-02.wav",
+    "ai/gourd-howl/gourd-howl-03.wav",
+    "ai/gourd-howl/gourd-howl-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "howl",
+    "gourd",
+    "bottle",
+    "cork",
+    "suction"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",
@@ -8535,6 +8818,85 @@
    ],
    "gain": 0.45,
    "anchor": "hit"
+  },
+  "ai/lip-whistle": {
+   "family": "unsorted",
+   "says": "a person whistling a single clear note with their lips (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lip-whistle/lip-whistle-01.wav",
+    "ai/lip-whistle/lip-whistle-02.wav",
+    "ai/lip-whistle/lip-whistle-03.wav",
+    "ai/lip-whistle/lip-whistle-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whistle",
+    "human",
+    "lips",
+    "note",
+    "silbon"
+   ]
+  },
+  "ai/lip-whistle-scale": {
+   "family": "unsorted",
+   "says": "a person whistling a rising scale of seven notes with their lips (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/lip-whistle-scale/lip-whistle-scale-01.wav",
+    "ai/lip-whistle-scale/lip-whistle-scale-02.wav",
+    "ai/lip-whistle-scale/lip-whistle-scale-03.wav",
+    "ai/lip-whistle-scale/lip-whistle-scale-04.wav"
+   ],
+   "gain": 0.5,
+   "tags": [
+    "whistle",
+    "human",
+    "lips",
+    "scale",
+    "silbon"
+   ]
+  },
+  "ai/bone-clack-earth": {
+   "family": "unsorted",
+   "says": "a dry bone clacking on packed earth (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bone-clack-earth/bone-clack-earth-01.wav",
+    "ai/bone-clack-earth/bone-clack-earth-02.wav",
+    "ai/bone-clack-earth/bone-clack-earth-03.wav",
+    "ai/bone-clack-earth/bone-clack-earth-04.wav",
+    "ai/bone-clack-earth/bone-clack-earth-05.wav",
+    "ai/bone-clack-earth/bone-clack-earth-06.wav",
+    "ai/bone-clack-earth/bone-clack-earth-07.wav",
+    "ai/bone-clack-earth/bone-clack-earth-08.wav"
+   ],
+   "gain": 0.6,
+   "tags": [
+    "bone",
+    "clack",
+    "earth",
+    "dry",
+    "silbon"
+   ]
+  },
+  "ai/bone-sack-drop": {
+   "family": "unsorted",
+   "says": "a sack of bones dropped on an earth floor with a thud and a rattle (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/bone-sack-drop/bone-sack-drop-01.wav",
+    "ai/bone-sack-drop/bone-sack-drop-02.wav"
+   ],
+   "gain": 0.7,
+   "tags": [
+    "bones",
+    "sack",
+    "thud",
+    "rattle",
+    "drop",
+    "earth"
+   ]
   }
  }
 }

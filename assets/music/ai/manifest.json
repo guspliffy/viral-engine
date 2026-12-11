@@ -12623,7 +12623,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4\u2013A4\u2013F\u266f5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Close acoustic Irish harp alone, quarter = 80, D major, p. Two light plucks, then a short D4–A4–F♯5 figure beginning about 1.8 s into the take. Misty daylight, small and genuinely pleased. Damp the strings by 4.2 s and leave the rest empty. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8511,
@@ -12831,7 +12831,7 @@
    "loopable": false,
    "durationSec": 8.0,
    "prompt": [
-    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3\u2013C4\u2013E-flat4\u2013D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+    "Dry acoustic cello and viola pizzicato, with cello switching to short bows. Quarter = 80 with freely tightening accents, D Phrygian, pp to mp. Cautious approach. Enter around 0.25 s, pause mid-take, then give four detachable 0.12 s bow pulses from about 3.6 s on A3–C4–E-flat4–D4. Drier and closer as they tighten. Stop before 5.55 s. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
    ],
    "seed": [
     8551,
@@ -16245,6 +16245,218 @@
      "steadyBeat": true,
      "clap": -0.1,
      "loudnessLUFS": -17.8
+    }
+   ]
+  },
+  {
+   "id": "pskin-erhu-warm",
+   "kind": "music",
+   "files": [
+    "pskin-erhu-warm/pskin-erhu-warm-01.ogg",
+    "pskin-erhu-warm/pskin-erhu-warm-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 60.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 60,
+   "loopable": false,
+   "durationSec": 10.0,
+   "prompt": [
+    "Close recorded solo erhu, warm tender short melody in D major, gentle slide, relief after fear, over a soft sustained low string, acoustic Chinese film score, 60 BPM, no vocals, no synth.",
+    "A single warm erhu phrase, gentle and sweet, small slides, soft cello underneath, a moment of relief, close microphone, acoustic Chinese folk score, no vocals, no pad."
+   ],
+   "seed": [
+    936,
+    936
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "pskin-erhu-warm/pskin-erhu-warm-01.ogg",
+     "seed": 936,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.381,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "pskin-erhu-warm/pskin-erhu-warm-02.ogg",
+     "seed": 936,
+     "durationSec": 10.0,
+     "bars": 0,
+     "bpm": 60.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.295,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sb-tense",
+   "kind": "music",
+   "files": [
+    "sb-tense/sb-tense-01.ogg",
+    "sb-tense/sb-tense-02.ogg"
+   ],
+   "tags": [
+    "tense"
+   ],
+   "mood": "tense",
+   "bpm": 64.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": false,
+   "durationSec": 36.0,
+   "prompt": [
+    "64 BPM, A minor. Venezuelan llanera music, slow and dark: an arpa llanera (Venezuelan harp) plays a sparse minor arpeggio, soft cuatro plucks, very soft maracas rattle, low cello and double bass sustained underneath, night on the plains, tense. Recorded live acoustic instruments. No synth, no electronic hum. No vocals.",
+    "64 BPM, A minor. Dark slow joropo, sparse arpa llanera harp notes with a low string drone of cellos and basses, a cuatro plucking quietly, soft maracas, creeping suspense, recorded live. No synth, no vocals."
+   ],
+   "seed": [
+    6402,
+    6401
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sb-tense/sb-tense-01.ogg",
+     "seed": 6402,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sb-tense/sb-tense-02.ogg",
+     "seed": 6401,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.5
+    }
+   ]
+  },
+  {
+   "id": "sb-warm",
+   "kind": "music",
+   "files": [
+    "sb-warm/sb-warm-01.ogg",
+    "sb-warm/sb-warm-02.ogg"
+   ],
+   "tags": [
+    "warm"
+   ],
+   "mood": "warm",
+   "bpm": 64.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": false,
+   "durationSec": 36.0,
+   "prompt": [
+    "64 BPM, A minor to C major. Tender Venezuelan llanera lullaby: arpa llanera harp playing a warm gentle melody, soft cuatro strumming, very soft maracas, low strings underneath, a grandmother's kitchen at night, calm and safe, a little sad. Recorded live acoustic instruments. No synth, no vocals.",
+    "64 BPM. Gentle slow Venezuelan harp lullaby, arpa llanera arpeggios and a soft cuatro, warm low cello, hushed maracas, intimate, nocturnal. Recorded live. No synth, no vocals."
+   ],
+   "seed": [
+    6412,
+    6411
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sb-warm/sb-warm-01.ogg",
+     "seed": 6412,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sb-warm/sb-warm-02.ogg",
+     "seed": 6411,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    }
+   ]
+  },
+  {
+   "id": "sb-dread",
+   "kind": "music",
+   "files": [
+    "sb-dread/sb-dread-01.ogg",
+    "sb-dread/sb-dread-02.ogg"
+   ],
+   "tags": [
+    "dread"
+   ],
+   "mood": "dread",
+   "bpm": 64.0,
+   "bars": 0,
+   "key": null,
+   "askedBpm": 64,
+   "loopable": false,
+   "durationSec": 36.0,
+   "prompt": [
+    "64 BPM, A minor. Venezuelan llanera horror score: low cellos and double basses sustained and slowly rising, a lone arpa llanera harp note now and then, a cuatro plucked sparsely, dry maracas rattle like bones, dread, something terrible is near. Recorded live acoustic orchestra. No synth, no electronic hum. No vocals.",
+    "64 BPM. Slow dark Venezuelan folk horror: tremolo low strings, sparse harp plucks of an arpa llanera, a quiet cuatro, soft maracas, mounting dread, silence between notes. Recorded live. No synth, no vocals."
+   ],
+   "seed": [
+    6422,
+    6421
+   ],
+   "model": "stable-audio-3-small-music (sa3.cpp GGUF F16, 8 steps)",
+   "license": "Stability AI Community License (free for organisations under $1M total annual revenue; register commercial use with Stability AI)",
+   "loudnessLUFS": -16.0,
+   "takes": [
+    {
+     "file": "sb-dread/sb-dread-01.ogg",
+     "seed": 6422,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
+    },
+    {
+     "file": "sb-dread/sb-dread-02.ogg",
+     "seed": 6421,
+     "durationSec": 36.0,
+     "bars": 0,
+     "bpm": 64.0,
+     "beatSpread": null,
+     "steadyBeat": false,
+     "clap": 0.0,
+     "loudnessLUFS": -16.0
     }
    ]
   }
