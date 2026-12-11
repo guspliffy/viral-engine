@@ -1,0 +1,216 @@
+// Painted Skin, board slice p1d = shots 11-15 (SHOT-SPEC-P1.md lines 298-384, SLICES.md; 11 Dec 2026). Exports shots = [{ shot, draw(t, x) }]; the board adds root svg, PK.defs(), captions.
+// Frame order (bedroom): PB.back (room + pools) -> people (far to near) -> PB.mid (quilt) -> PB.front -> PB.light (flame halos, faces cut out) -> PK.grade -> PK.vignette -> PK.grain.
+// The people are placed through PW.camera(view) BEFORE PB.bedroom is called (so faceBoxes() holds this frame's heads for the halos); PB gets the same view.
+// SHOT 11 door open, Wang outside at the hook (depth run toward the camera at the clip's own ground speed: his plan point travels exactly the clip's root x, so no foot slides along the view axis),
+//   Chen sits on the mattress. SHOT 12 POV of the shut door (director answer 3: two backs of heads at the lower edge). SHOT 13 + 14: the girl's shadow on the door paper (PB doorShadow fn), I6.
+// SHOT 15 relief two-shot (Chen sits, Wang headInBed).
+import * as PK from "../../../../tools/svg2d/lib/legend-pskin-look.mjs";
+import * as PW from "../../../../tools/svg2d/lib/legend-pskin-world.mjs";
+import * as PB from "../../../../tools/svg2d/lib/legend-pskin-bedroom.mjs";
+import * as PS from "../../../../tools/svg2d/lib/legend-pskin-creature.mjs";
+import * as PP from "../../../../tools/svg2d/lib/legend-pskin-props.mjs";
+import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
+import { drawLayered, headInBed } from "../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
+import { actor, play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
+import { turnTo } from "../../../../tools/svg2d/lib/folklore/stock/turn.mjs";
+import { walkTo } from "../../../../tools/svg2d/lib/folklore/stock/feet.mjs";
+import { resetIds } from "../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { bodyLight, air, faceBoxes } from "../../../../tools/svg2d/lib/folklore/light.mjs";
+import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const HH = 25.5;
+
+const wang = preset("scholar-blue", { owner: "wang" });
+const chen = preset("wife-pine", { owner: "chen" });
+const girl = preset("girl-loops", { owner: "girl" });
+// stock gap: headInBed's face ctx has no `sp`, which scholarFace (Wang's head) reads: a local copy of Wang whose def.face adds it (layers.mjs is not ours to change)
+const wangBed = { ...wang, def: { ...wang.def, face: (F, c, fb, ctx) => wang.def.face(F, c, fb, { ...ctx, sp: wang.def.faceSpec(ctx.id) }) } };
+const AW = actor(wang, { dir: -1 }), AC = actor(chen, { dir: 1 }), AG = actor(girl, { dir: 1 });
+
+let LT = null;
+const light = (x) => (LT ??= PW.light(x.T, { fall: 0.5, blackIn: 0.4, blow: 3.80 }));
+const mood = (n) => { PK.resetIds(); resetIds(); PK.mood(PK.SHOT_TH[n], PK.shotDawn(n)); return PK.SHOT_TH[n]; };
+const finish = (set, t) => set + PK.grade() + PK.vignette() + PK.grain(Math.round(t * 30));
+// a pendulum that dies away: amplitude a0 at t0, period per, time constant tau
+const swing = (t, t0, a0, per = 0.9, tau = 1.4) => (t < t0 ? 0 : a0 * Math.exp(-(t - t0) / tau) * Math.cos((2 * Math.PI * (t - t0)) / per));
+// head position of a drawn person (a quiet probe: the checkers' logs stay untouched)
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
+function headOf(person, pose, at) {
+  const keep = LOGS.map((n) => globalThis[n]); LOGS.forEach((n) => { globalThis[n] = []; });
+  try { drawLayered(person, pose, at); const h = globalThis.__HEADLOG.at(-1); return h ? h.head : null; } finally { LOGS.forEach((n, i) => { globalThis[n] = keep[i]; }); }
+}
+const floorLog = (y) => logSurface({ id: "floor", a: [0, y], b: [1080, y] });
+
+// ---------------------------------------------------------------- Chen sitting up on the mattress (shots 11 and 15): the clip's sit hold at tc 2.0 + u
+const CHEN_FEET = [-420, -35, 55];
+// calc head targets of the spec (px at the view's start): 11 = (226, 917) k 172 at F 900; 15 = (867, 586) k 235 at F 1500. The stock sit hangs her seat at her own knee height above the feet point, so the
+// sit is shifted (in k units, once per shot) until the drawn head lands on the spec's calc head; the shift then scales with k as the view creeps.
+const SHIFT = {};
+function chenSit(cam, u, yaw, pose2, calc) {
+  const q = cam.project(CHEN_FEET), k = HH * q.s, s = play(2.0 + u, AC.sit(60));
+  const pose = { ...s.pose, ...pose2, head: { ...(s.pose.head ?? {}), ...(pose2.head ?? {}) } };
+  if (!SHIFT[calc.shot]) {
+    const c0 = PW.camera(PW.view(calc.view, { F: calc.F })), q0 = c0.project(CHEN_FEET), k0 = HH * q0.s, s0 = play(2.0, AC.sit(60));
+    const h = headOf(chen, s0.pose, { x: q0.x + s0.x * k0, y: q0.y, k: k0, yaw, on: "floor" });
+    SHIFT[calc.shot] = [(calc.head[0] - h[0]) / k0, (calc.head[1] - h[1]) / k0];
+  }
+  const sh = SHIFT[calc.shot];
+  return { q, k, s, pose, at: { x: q.x + s.x * k + sh[0] * k, y: q.y + sh[1] * k, k, yaw, on: "floor" } };
+}
+
+// ================================================================================================ shot 11
+const HOOK_T = 27.25, RUN_T0 = 28.00, TURN_T0 = 27.55;
+const WANG_OUT = [22, -62];
+let RUN = null, RUNX0 = 0;
+function draw11(t, x) {
+  const th = mood(11), u = t - x.t0, dur = x.t1 - x.t0, L = light(x);
+  const v = PW.view("s3-door-out", { F: lerp(900, 940, ease(u / dur)) }), cam = PW.camera(v);
+  const lamp = PW.lampLevel(L.level("lamp", t), t);
+  const lampPx = cam.project(PW.ANCHORS.s3Lamp);
+  // ---- Chen: back 3/4 toward the door, head +15 to the door, the lamp-side (screen left) hand on the lamp dish
+  const talk = x.talk("L09", t), expr = talk > 0.03 ? { state: "talk", talk } : { state: "stern", look: 0.3, blink: PS.blinkAt(t) };
+  const c0 = chenSit(cam, u, 150, { expr, head: { yaw: 15 } }, { shot: 11, view: "s3-door-out", F: 900, head: [226, 917] });
+  let cs = reachTo(AC, { pose: c0.pose, Y: 150, x: 0 }, "L", () => [(lampPx.x - c0.at.x) / c0.k, (c0.at.y - lampPx.y) / c0.k], { t: u, t0: -0.3, ramp: 0.25, pose: "open", step: false });
+  const cAt = { ...c0.at, x: c0.at.x + (cs.x - c0.s.x) * c0.k };
+  floorLog(cAt.y);
+  const chenSvg = drawLayered(chen, cs.pose, cAt) + bodyLight(chen, cs.pose, cAt, { from: [lampPx.x, lampPx.y], col: PK.E.lamp, a: 0.35 });
+  
+  // ---- Wang outside: reach to the hook (whisk in the hand until 27.25), turn to the room, run toward us
+  const A0 = { x: WANG_OUT[0], y: WANG_OUT[1] }, hookQ = cam.project(PW.ANCHORS.s3Hook);
+  let wangSvg = "", wq = cam.project([WANG_OUT[0], WANG_OUT[1], 0]);
+  const toCam = (() => { const dx = cam.C[0] - A0.x, dy = cam.C[1] - A0.y, d = Math.hypot(dx, dy); return [dx / d, dy / d]; })();
+  if (!RUN) { RUN = AW.run(2); RUNX0 = play(0, RUN).x; }
+  const stand = (tc) => { const s = play(tc, AW.stand(60)); return { pose: s.pose, Y: -90, x: 0 }; };
+  let state, yaw, plan = [A0.x, A0.y], moving = false;
+  const turnDur = 0.35;
+  if (t < TURN_T0) { state = stand(1.0 + u); yaw = -90; }
+  else {
+    const from = stand(1.0 + (TURN_T0 - x.t0)), tc = turnTo(AW, from, 0, { dur: turnDur });
+    if (t < RUN_T0) { const s = play(t - TURN_T0, tc); state = { pose: s.pose, Y: s.yaw, x: 0 }; yaw = s.yaw; }
+    else {
+      const s = play(t - RUN_T0, RUN); state = { pose: s.pose, Y: 0, x: 0 }; yaw = 0;
+      const travel = Math.abs(s.x - RUNX0) * HH;                                  // cm the clip's own root has moved: the plan point goes exactly that far toward the camera
+      plan = [A0.x + toCam[0] * travel, A0.y + toCam[1] * travel]; moving = true;
+    }
+  }
+  wq = cam.project([plan[0], plan[1], 0]);
+  const wk = HH * wq.s;
+  if (cam.depth([plan[0], plan[1], 100]) > 60) {
+    let ws = state; const whiskInHand = t < HOOK_T;
+    const wAt0 = { x: wq.x, y: wq.y, k: wk, yaw, on: "floor" };
+    if (t < TURN_T0) {
+      const target = () => [(hookQ.x - wq.x) / wk, (wq.y - hookQ.y) / wk];
+      ws = reachTo(AW, state, "L", target, { t, t0: 26.45, t1: TURN_T0, ramp: 0.3, pose: "open", step: false });
+    }
+    const wAt = { ...wAt0, x: wq.x + ws.x * wk };
+    floorLog(wAt.y);
+    wangSvg = drawLayered(wang, ws.pose, wAt);
+    if (whiskInHand) wangSvg += holdProp(wang, ws.pose, wAt, "L", PP.holdSpec("whisk", wk / HH, { swing: 0 })).svg;
+    const dq = cam.project(PW.ANCHORS.s3DoorMid);
+    wangSvg += bodyLight(wang, ws.pose, wAt, { from: [dq.x, dq.y], col: PK.E.moon, a: 0.2, mode: "multiply" });
+  }
+  const S = PB.bedroom(v, t, { th, lamp, door: 1, quiltFront: true, whisk: t >= HOOK_T ? { swing: swing(t, HOOK_T, 0.8) } : null, faces: faceBoxes() });
+  return finish(S.back + wangSvg + chenSvg + S.mid + S.front + S.light, t);
+}
+
+// ================================================================================================ shot 12
+// POV of the shut door: the whisk's shadow on the paper, the quilt edge low, the two backs of heads at the lower edge (director answer 3)
+const BACK = { chen: { hx: 262, hy: 1700, k: 230 }, wang: { hx: 800, hy: 1735, k: 230 } };
+function backOf(person, A, p, u, yaw) {
+  const s = play(2.0 + u, A.sit(60)), pose = { ...s.pose, expr: { state: "calm", blink: 0 } }, k = p.k;
+  const at = { x: p.hx, y: p.hy + person.fig.P.head * k, k, yaw, on: "floor" }, h = headOf(person, pose, at);
+  at.y += p.hy - h[1]; at.x += p.hx - h[0];
+  return drawLayered(person, pose, at);
+}
+function draw12(t, x) {
+  const th = mood(12), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s3-bed-to-door", { F: lerp(1500, 1580, ease(u / dur)) });
+  const lamp = lerp(1, 0.35, ease((t - 29.10) / 0.3));
+  const people = backOf(chen, AC, BACK.chen, u, 180) + backOf(wang, AW, BACK.wang, u, 180);
+  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(lamp, t), door: 0, quiltFront: true, whisk: { swing: swing(t, x.t0, 0.15, 0.9, 1.0) }, faces: faceBoxes() });
+  return finish(S.back + S.mid + S.front + people + S.light, t);
+}
+
+// ================================================================================================ shots 13 + 14: the girl's shadow on the door paper
+// walkTo's own timing (feet.mjs): the clip is tIn 0.7 (turn into profile) + the walk + tOut (settle), 3.64 s for { dur: 1.40 } (the cycle T clamps at half: o.dur 1.40 is the walk, not the clip). The spec's "from 30.80" can only
+// mean the visible part, so the clip starts at 32.20 - dur (she stands from 32.20); the exit (spec 33.80-34.35, dur 0.55) needs a 1.0 s turn through the front in walkTo, so the turn is a fast turnTo from the jerk
+// (33.10) and the walk-away starts at 33.55 (AG2 faces left: no flip).
+const STAND_T = 32.20, JERK_T = 33.10, TURN_DUR = 0.35, EXIT_T = JERK_T + TURN_DUR + 0.1, WALK_X0 = -4.0, WALK_X1 = 0.3;
+const AG2 = actor(girl, { dir: -1 });
+let WALK = null, TURN = null, BACKWALK = null, WALK_T0 = 0;
+const girlState = (t) => {                                                    // the shadow girl's state at board time t (shots 13 + 14)
+  if (!WALK) {
+    WALK = walkTo(AG, { ...AG.rest(0), x: WALK_X0 }, WALK_X1, { dur: 1.40 }); WALK_T0 = STAND_T - WALK.dur;
+    TURN = turnTo(AG, play(JERK_T - WALK_T0, WALK) && { pose: play(JERK_T - WALK_T0, WALK).pose, Y: play(JERK_T - WALK_T0, WALK).yaw, x: WALK_X1 }, -35, { dur: TURN_DUR });
+    BACKWALK = walkTo(AG2, { ...AG2.rest(0), x: WALK_X1 }, WALK_X0, { dur: 0.55 });
+  }
+  if (t < WALK_T0) return { pose: AG.rest(0).pose, yaw: AG.rest(0).Y, x: WALK_X0 };
+  if (t < JERK_T) return play(t - WALK_T0, WALK);
+  if (t < EXIT_T) return play(t - JERK_T, TURN);
+  return play(t - EXIT_T, BACKWALK);
+};
+const WHISK_HY = -70, WHISK_H = 157.5;                                        // the whisk shadow's grip on the paper plane (PB: hook y -92 + 22, handle h 175 - 17.5)
+function shadowFor(t, x, v) {
+  return (ctx) => {
+    const x0 = ctx.proj(WHISK_HY, 0)[0], footY = ctx.proj(0, 25)[1], k = HH * ctx.k * 1.0;
+    const grip = ctx.proj(WHISK_HY, WHISK_H), s0 = girlState(t);
+    let s = s0, svg = "";
+    if (t >= 32.55 && t < 34.20) {
+      // reach to the whisk handle, jolted back at 33.10, shaking 33.20-33.60
+      const tg = (tt) => {
+        let dx = 0; if (tt >= 33.10) dx = 0.5 * ease((tt - 33.10) / 0.10) + (tt >= 33.20 && tt < 33.60 ? 0.05 * Math.sin(2 * Math.PI * 7.5 * (tt - 33.20)) : 0);
+        return [(grip[0] - x0) / k + dx, (footY - grip[1]) / k];
+      };
+      const nod = tt => (tt >= 33.10 && tt < 33.30 ? 8 * Math.sin(Math.PI * (tt - 33.10) / 0.20) : 0);
+      const base = { pose: { ...s0.pose, head: { ...(s0.pose.head ?? {}), nod: (s0.pose.head?.nod ?? 0) + nod(t) } }, Y: s0.yaw, x: s0.x };
+      const r = reachTo(AG, base, "R", () => tg(t), { t, t0: 32.55, t1: 34.15, ramp: 0.4, pose: "open", step: false });
+      s = { pose: r.pose, yaw: r.Y, x: r.x };
+    }
+    const at = { x: x0 + s.x * k, y: footY, k, yaw: s.yaw };
+    svg += PS.girlShadow(girl, s.pose, at, { col: PK.E.shadowPaper });
+    // I6 smoke: 3 teardrops from the touch point, 0.25 -> 0.6 hh tall, drifting 0.4 hh up, 33.10-33.60, 45 % fill, gone by 33.90
+    if (t >= 33.10 && t < 33.90) {
+      const g = clamp((t - 33.10) / 0.50), op = 0.45 * (1 - clamp((t - 33.60) / 0.30));
+      for (const dx of [-0.12, 0.02, 0.14]) {
+        const h = lerp(0.25, 0.6, g) * k, w = 0.4 * h, cx = grip[0] + dx * k, cy = grip[1] - 0.4 * k * g;
+        svg += `<path d="M${cx.toFixed(1)},${cy.toFixed(1)} C${(cx - w).toFixed(1)},${(cy - h * 0.35).toFixed(1)} ${(cx - w * 0.5).toFixed(1)},${(cy - h * 0.8).toFixed(1)} ${cx.toFixed(1)},${(cy - h).toFixed(1)} C${(cx + w * 0.5).toFixed(1)},${(cy - h * 0.8).toFixed(1)} ${(cx + w).toFixed(1)},${(cy - h * 0.35).toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}Z" fill="${PK.E.shadowPaper}" opacity="${op.toFixed(3)}"/>`;
+      }
+    }
+    return svg;
+  };
+}
+function drawDoor(n, t, x, F0, F1, whisk) {
+  const th = mood(n), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s3-door-paper", { F: lerp(F0, F1, ease(u / dur)) });
+  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, whisk, doorShadow: shadowFor(t, x, v), faces: faceBoxes() });
+  return finish(S.back + S.mid + S.front + S.light, t);
+}
+const draw13 = (t, x) => drawDoor(13, t, x, 1250, 1300, { swing: swing(t, x.t0, 0.1, 0.9, 1.0) });
+const draw14 = (t, x) => drawDoor(14, t, x, 1300, 1340, { swing: t < 33.10 ? swing(t, x.t0 - 1.8, 0.1, 0.9, 1.0) : swing(t, 33.10, 0.5, 0.8, 1.2) });
+
+// ================================================================================================ shot 15
+function draw15(t, x) {
+  const th = mood(15), u = t - x.t0, dur = x.t1 - x.t0;
+  const v = PW.view("s3-bed-two", { F: lerp(1500, 1540, ease(u / dur)) }), cam = PW.camera(v);
+  const lampPx = cam.project(PW.ANCHORS.s3Lamp);
+  const br = ease((t - 34.75) / 0.50), laugh = t >= 35.30 && t < 35.90;
+  const cExpr = { state: "calm", look: -0.3, blink: PS.blinkAt(t) };
+  const c0 = chenSit(cam, u, -35, { expr: cExpr }, { shot: 15, view: "s3-bed-two", F: 1500, head: [867, 586] });
+  const root = c0.pose.root ? [c0.pose.root[0], c0.pose.root[1] - 0.03 * Math.sin(Math.PI * clamp((t - 34.75) / 0.50)), c0.pose.root[2]] : c0.pose.root;
+  const cPose = { ...c0.pose, root, head: { ...(c0.pose.head ?? {}), nod: (c0.pose.head?.nod ?? 0) - 8 * (1 - br) } };
+  floorLog(c0.at.y);
+  const chenSvg = drawLayered(chen, cPose, c0.at) + bodyLight(chen, cPose, c0.at, { from: [lampPx.x, lampPx.y], col: PK.E.lamp, a: 0.35 });
+  const ch = headOf(chen, cPose, c0.at); if (ch) x.face(ch[0], ch[1], 0.45 * c0.k);
+  const hq = cam.project(PW.ANCHORS.s3WangFace);
+  const wExpr = laugh ? { state: "talk", talk: 0.35 * (0.5 + 0.5 * Math.sin(2 * Math.PI * 5 * (t - 35.30))), look: 0.3 } : { state: "calm", look: 0.3, blink: t >= 35.95 && t < 36.07 ? 1 : 0 };
+  const wangSvg = headInBed(t, { person: wangBed, x: hq.x, y: hq.y, k: 194, dir: 1, door: -1, cover: true, expr: wExpr });
+  x.face(hq.x, hq.y, 0.45 * 194);
+  const S = PB.bedroom(v, t, { th, lamp: PW.lampLevel(0.35, t), door: 0, quiltFront: true, faces: faceBoxes() });
+  return finish(S.back + wangSvg + chenSvg + S.mid + S.front + S.light, t);
+}
+
+export const shots = [{ shot: 11, draw: draw11 }, { shot: 12, draw: draw12 }, { shot: 13, draw: draw13 }, { shot: 14, draw: draw14 }, { shot: 15, draw: draw15 }];
