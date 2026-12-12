@@ -1,0 +1,73 @@
+name: Flying Dutchman dialogue and timing checks
+on:
+  push:
+    branches: ['preview/dutchman-voices-20261212']
+    paths: ['.github/workflows/dutchman-dialogue.yml']
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: a, lines: 'L05 L13'}
+          - {part: b, lines: 'L06 L08'}
+          - {part: c, lines: 'L07 L14'}
+          - {part: d, lines: 'L09 L18'}
+          - {part: e, lines: 'L10 L11'}
+          - {part: f, lines: 'L12 L15'}
+          - {part: g, lines: 'L16 L17'}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "180"
+      PIP_NO_CACHE_DIR: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /engine/voice/targets/reaper-ref.wav
+            /engine/voice/targets/legend-woman-ref.wav
+            /engine/voice/targets/legend-kid-ref.wav
+            /qa/voicebright.py
+            /qa/voicecut.py
+            /tools/svg2d/read-lines.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Set up the CPU reader
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg libsndfile1 > /dev/null
+          python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q voxcpm==2.0.3 torchcodec==0.7.0 'transformers>=4.51,<5' soundfile faster-whisper==1.2.1
+      - name: Read dialogue and run the Viral Engine voice checks
+        run: |
+          cat > preview-lines.json <<'LINES'
+          {"voices":{"N":{"ref":"engine/voice/targets/reaper-ref.wav","style":"intrigued, mysterious storyteller, close, read 15 % faster"},"M":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"a tired young mother, low and firm, catching her breath, protective, clear and close"},"A":{"ref":"engine/voice/targets/legend-kid-ref.wav","style":"an eight year old girl, young clear voice, gentle with a tremble, natural English, speaking directly to her mother","gain_db":1.5}},"tempo":1.15,"lines":[["L05","N","Its captain swore he'd sail till Doomsday.","slow, quiet threat"],["L06","N","His drowned crew still write home.","low"],["L07","N","Take one in your hand... and you sail with them.","lower, slower"],["L08","A","Papa's ship is out there.","small, worried, looking out"],["L09","M","Then pray it never meets them.","low, flat, not looking at her"],["L10","M","Not in this house.","low, hard, tired"],["L11","A","That's Papa's writing.","quiet, amazed, spoken softly"],["L12","M","Don't touch it.","sharp but low"],["L13","A","Papa...","a small breath, longing, spoken"],["L14","M","No!","sharp"],["L15","M","It stops... when someone takes it.","soft, decided, sad"],["L16","A","Mama, don't!","scared, loud"],["L17","M","Bar the door.","calm, gentle, final"],["L18","A","Mama...","barely, spoken softly, not crying"]]}
+          LINES
+          python -u tools/svg2d/read-lines.py preview-lines.json takes ${{ matrix.lines }}
+      - name: Save dialogue and word timings
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dutchman-voices-${{ matrix.part }}
+          path: |
+            takes/L??.wav
+            takes/L??.words.json
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Export verified audio and timings for the editor
+        if: always()
+        run: |
+          cd takes
+          zip -q audio.zip L??.wav L??.words.json
+          sha256sum audio.zip
+          base64 -w 2048 audio.zip | sed 's/^/DUTCHMAN_AUDIO /'
