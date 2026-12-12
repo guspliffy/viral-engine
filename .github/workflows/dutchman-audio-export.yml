@@ -1,0 +1,19 @@
+name: Export Dutchman preview audio for editing
+on:
+  push:
+    branches: ['preview/dutchman-voices-20261212']
+    paths: ['.github/workflows/dutchman-audio-export.yml']
+permissions:
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Verify the public preview ZIP and provide a text copy for the editor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/guspliffy/viral-engine/actions/artifacts/16611502309/zip > preview.zip
+          echo 'bfd4365f2388b08a42dffd2de3cd6f2be9c06a8e88921af2830fa8887cfdec6e  preview.zip' | sha256sum --check
+          base64 -w 2048 preview.zip | sed 's/^/DUTCHMAN_AUDIO /'
