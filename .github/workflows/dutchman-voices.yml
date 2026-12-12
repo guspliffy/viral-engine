@@ -1,0 +1,55 @@
+name: Check Dutchman preview dialogue
+on:
+  push:
+    branches: ['preview/dutchman-voices-20261212']
+    paths: ['.github/workflows/dutchman-voices.yml']
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "180"
+      PIP_NO_CACHE_DIR: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /engine/voice/targets/reaper-ref.wav
+            /engine/voice/targets/legend-woman-ref.wav
+            /engine/voice/targets/wizard-ref.wav
+            /qa/voicebright.py
+            /qa/voicecut.py
+            /tools/svg2d/read-lines.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Set up the CPU reader
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg libsndfile1 > /dev/null
+          python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q voxcpm==2.0.3 torchcodec==0.7.0 'transformers>=4.51,<5' soundfile faster-whisper==1.2.1
+      - name: Read four lines and run the Viral Engine voice checks
+        run: |
+          cat > preview-lines.json <<'LINES'
+          {"voices":{"N":{"ref":"engine/voice/targets/reaper-ref.wav","style":"intrigued, mysterious storyteller, close, read 15 % faster"},"M":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"a tired young mother, low and firm, catching her breath, protective, clear and close"},"S":{"ref":"engine/voice/targets/wizard-ref.wav","style":"an exhausted old seaman, low and weathered, speaking slowly and clearly, almost out of breath, begging quietly"}},"tempo":1.15,"lines":[["L01","S","Take my letter home... please.","gentle and desperate, a short pause before please"],["L02","N","Never take it.","low, close, firm warning"],["L03","N","They call his ship the Flying Dutchman.","flat, certain"],["L04","M","You waved at it.","frightened realization, breathless, stress waved"]]}
+          LINES
+          python -u tools/svg2d/read-lines.py preview-lines.json takes
+      - name: Save preview audio and word timings
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dutchman-voices
+          path: |
+            takes/L??.wav
+            takes/L??.words.json
+          if-no-files-found: warn
+          retention-days: 3
