@@ -45,13 +45,16 @@ const require = createRequire(resolve("tools/svg2d/render.mjs"));
 const { chromium } = require("playwright");
 // ---- snapshot of the board's module graph
 const IMP = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g;
+const PART = /["'`]((?:\.{1,2}\/)?[\w.-]+(?:\/[\w.-]+)*\.m?js)["'`]/g;
 const graph = (entry) => {
   const seen = new Map(), todo = [resolve(entry)];
   while (todo.length) {
     const f = todo.pop(); if (seen.has(f)) continue;
     const src = readFileSync(f); seen.set(f, src);
     if (!/\.(mjs|js)$/.test(f)) continue;
-    for (const m of src.toString().matchAll(IMP)) {
+    // + quoted sibling modules ("tk-p1.mjs"): boards that load part files by a variable import (Tokoloshe tk.mjs ->
+    // partShots("tk-p1.mjs")) were missed, so every snapshot render drew the PLACEHOLDER (4 Dec 2026 improvement loop)
+    for (const m of [...src.toString().matchAll(IMP), ...src.toString().matchAll(PART)]) {
       const base = resolve(dirname(f), m[1]);
       const hit = [base, base + ".mjs", base + ".js"].find((c) => existsSync(c) && !existsSync(c + "/"));
       if (hit) todo.push(hit);
