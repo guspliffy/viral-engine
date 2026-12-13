@@ -1,4 +1,4 @@
-name: The Twentieth Coin - alternate takes
+name: The Twentieth Coin - name pickups
 on:
   push:
     branches: ['preview/twentieth-coin-voices-20261213']
@@ -11,10 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {part: a, lines: 'L21'}
+          - {part: a, lines: 'L22'}
           - {part: b, lines: 'L22'}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
@@ -46,9 +46,16 @@ jobs:
       - name: Read dialogue and run the Viral Engine voice checks
         run: |
           cat > preview-lines.json <<'LINES'
-          {"voices":{"N":{"ref":"engine/voice/targets/reaper-ref.wav","style":"intrigued male storyteller, low, read 15 percent faster, close dry studio sound, clear natural English","pitch":0},"M":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"young mother, low and firm, protective, close dry studio sound, clear natural English","pitch":0},"F":{"ref":"engine/voice/targets/drude-woman-3-clean.wav","style":"serene mature woman with an eerie gentle smile, precise diction, close dry studio sound, clear natural English","pitch":-1.3},"L":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"an eight-year-old girl, very young bright voice, speaking to her mother, close dry studio sound, clear natural English","pitch":3.35},"D":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"a little girl, small tender high voice, close dry studio sound, clear natural English","pitch":2.4}},"lines":[["L01","N","The Tooth Fairy doesn't just want your teeth.","dramatic, tell a secret with urgency"],["L02","L","I haven't lost one.","puzzled and quick"],["L03","F","I know.","warm and chillingly calm"],["L04","L","Mum!","surprised, calling out clearly"],["L05","M","How many?","afraid to ask"],["L06","F","Twenty.","pleased, each syllable distinct"],["L07","M","One coin buys a tooth.","a grave warning"],["L08","M","Twenty buys the whole child.","firm, emphasize whole"],["L09","M","With me?","reassuring"],["L10","M","All twenty back in her purse. Before the last note.","urgent, clear"],["L11","L","How do you know?","worried"],["L12","M","That song. I heard it in my sister's room.","sad recollection, keep moving"],["L13","M","Seventeen. Eighteen. Nineteen.","counting with increasing dread, evenly spaced"],["L14","L","She put it in there!","excited sudden discovery"],["L15","N","Lily watched the heel. Then she remembered the Fairy's hand.","telling a secret with growing tension"],["L16","L","Mum, my hand.","scared, quivering"],["L17","M","There.","quiet relief"],["L18","F","Nearly there.","gently reassuring yet sinister"],["L19","L","Mum. Let her dance.","deliberate and earnest"],["L20","M","It's the last verse.","worried"],["L21","L","She only needs one turn.","clear and determined"],["L22","M","Nell?","clear, shocked question, recognize your sister"],["L23","D","Rosie? How did you get so big?","genuine childlike puzzlement, tender"]],"tempo":1.115}
+          {"voices":{"N":{"ref":"engine/voice/targets/reaper-ref.wav","style":"intrigued male storyteller, low, read 15 percent faster, close dry studio sound, clear natural English","pitch":0},"M":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"young mother, low and firm, protective, close dry studio sound, clear natural English","pitch":0},"F":{"ref":"engine/voice/targets/drude-woman-3-clean.wav","style":"serene mature woman with an eerie gentle smile, precise diction, close dry studio sound, clear natural English","pitch":-1.3},"L":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"an eight-year-old girl, very young bright voice, speaking to her mother, close dry studio sound, clear natural English","pitch":3.35},"D":{"ref":"engine/voice/targets/legend-woman-ref.wav","style":"a little girl, small tender high voice, close dry studio sound, clear natural English","pitch":2.4}},"lines":[["L01","N","The Tooth Fairy doesn't just want your teeth.","dramatic, tell a secret with urgency"],["L02","L","I haven't lost one.","puzzled and quick"],["L03","F","I know.","warm and chillingly calm"],["L04","L","Mum!","surprised, calling out clearly"],["L05","M","How many?","afraid to ask"],["L06","F","Twenty.","pleased, each syllable distinct"],["L07","M","One coin buys a tooth.","a grave warning"],["L08","M","Twenty buys the whole child.","firm, emphasize whole"],["L09","M","With me?","reassuring"],["L10","M","All twenty back in her purse. Before the last note.","urgent, clear"],["L11","L","How do you know?","worried"],["L12","M","That song. I heard it in my sister's room.","sad recollection, keep moving"],["L13","M","Seventeen. Eighteen. Nineteen.","counting with increasing dread, evenly spaced"],["L14","L","She put it in there!","excited sudden discovery"],["L15","N","Lily watched the heel. Then she remembered the Fairy's hand.","telling a secret with growing tension"],["L16","L","Mum, my hand.","scared, quivering"],["L17","M","There.","quiet relief"],["L18","F","Nearly there.","gently reassuring yet sinister"],["L19","L","Mum. Let her dance.","deliberate and earnest"],["L20","M","It's the last verse.","worried"],["L21","L","She only needs one turn.","clear and determined"],["L22","M","Nell?","astonished and tender, emphasize the name Nell"],["L23","D","Rosie? How did you get so big?","genuine childlike puzzlement, tender"]],"tempo":1.115}
           LINES
-          sed -i -e 's/seed = 1000 +/seed = 1532 +/' -e 's/range(4):/range(2):/' tools/svg2d/read-lines.py
+          if [ "${{ matrix.part }}" = "a" ]; then
+            sed -i 's/"Nell?"/"Nell? Nell?"/' preview-lines.json
+            sed -i 's/seed = 1000 +/seed = 2027 +/' tools/svg2d/read-lines.py
+          else
+            sed -i 's/"Nell?"/"Nell? With me?"/' preview-lines.json
+            sed -i 's/seed = 1000 +/seed = 1873 +/' tools/svg2d/read-lines.py
+          fi
+          sed -i -e 's/range(4):/range(2):/' -e 's/m.generate(text=/m.generate(max_len=160, text=/' tools/svg2d/read-lines.py
           python -u tools/svg2d/read-lines.py preview-lines.json takes ${{ matrix.lines }}
       - name: Save dialogue and word timings
         uses: actions/upload-artifact@v7
