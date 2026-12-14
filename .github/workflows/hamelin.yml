@@ -1,0 +1,79 @@
+name: Hamelin - Viral Engine narrator
+on:
+  push:
+    branches: ['preview/hamelin-narrator-20261214']
+    paths: ['.github/workflows/hamelin.yml']
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: p0, lines: 'L01 L15'}
+          - {part: p1, lines: 'L02 L16'}
+          - {part: p2, lines: 'L03 L17'}
+          - {part: p3, lines: 'L04 L18'}
+          - {part: p4, lines: 'L05 L19'}
+          - {part: p5, lines: 'L06 L20'}
+          - {part: p6, lines: 'L07 L21'}
+          - {part: p7, lines: 'L08 L22'}
+          - {part: p8, lines: 'L09 L23'}
+          - {part: p9, lines: 'L10 L24'}
+          - {part: p10, lines: 'L11 L25'}
+          - {part: p11, lines: 'L12 L26'}
+          - {part: p12, lines: 'L13 L27'}
+          - {part: p13, lines: 'L14'}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "180"
+      PIP_NO_CACHE_DIR: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /engine/voice/targets/reaper-ref.wav
+            /qa/voicebright.py
+            /qa/voicecut.py
+            /tools/svg2d/read-lines.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Set up the CPU reader
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg libsndfile1 > /dev/null
+          python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q voxcpm==2.0.3 torchcodec==0.7.0 'transformers>=4.51,<5' soundfile faster-whisper==1.2.1
+      - name: Read dialogue and run the Viral Engine voice checks
+        run: |
+          cat > preview-lines.json <<'LINES'
+          {"voices":{"N":{"ref":"engine/voice/targets/reaper-ref.wav","style":"intrigued male storyteller, low, read 15 percent faster, close dry studio sound, clear natural English","pitch":0}},"lines":[["L01","N","The Pied Piper didn't come back for rats.","a dark secret, emphasize rats"],["L02","N","He came back for the children.","relaxed"],["L03","N","One boy escaped because he forgot his coat.","mysterious"],["L04","N","In Hamelin, Germany, there's a date carved on a house.","wondering"],["L05","N","June the twenty-sixth, twelve eighty-four.","warm storyteller"],["L06","N","Those came later, in the legend. They even got into a boy's breakfast.","warm"],["L07","N","His sister chased it out. Three more ran in.","amused, quick"],["L08","N","A stranger offered to rid the town of every last rat, for a fee.","storyteller"],["L09","N","The town agreed. The stranger raised his pipe.","expectant"],["L10","N","Out they came, from the ovens, the cellars, even the church.","amazement"],["L11","N","Down to the river Weser he marched, and in they went.","calm and certain"],["L12","N","But now the rats were gone, the townspeople wanted to keep their money.","disapproving"],["L13","N","They sent him away empty-handed.","low and deliberate"],["L14","N","He came back for revenge while the townspeople were in church.","foreboding"],["L15","N","At home, the boy was trying on his sister's old coat.","fond"],["L16","N","She rolled up his sleeves, and hung it by the door.","warm, smiling"],["L17","N","Then the piper played again.","tense low voice"],["L18","N","All along the street, children were leaving their homes.","quicker now"],["L19","N","His sister took his hand. He pulled away.","urgency"],["L20","N","He ran back for the coat.","breathless"],["L21","N","He caught sight of her again, just beyond the east gate.","hopeful"],["L22","N","The hillside opened. She followed him in.","hushed"],["L23","N","Before the boy could reach her, the hill closed.","grief"],["L24","N","The inscription in Hamelin counts a hundred and thirty lost children.","gentle but clear"],["L25","N","The boy went home alone.","with quiet grief"],["L26","N","He rolled up his own sleeves.","slow, restrained"],["L27","N","The carving says nothing about rats.","understated"]],"tempo":1.1}
+          LINES
+          python -u tools/svg2d/read-lines.py preview-lines.json takes ${{ matrix.lines }}
+      - name: Save dialogue and word timings
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hamelin-voices-${{ matrix.part }}
+          path: |
+            takes/???.wav
+            takes/???.words.json
+          if-no-files-found: warn
+          retention-days: 3
+      - name: Export verified audio and timings for the editor
+        if: always()
+        run: |
+          cd takes
+          for f in ???.wav; do ffmpeg -loglevel error -i "$f" -ar 32000 -c:a libopus -b:a 88k -f ogg "$f.flac"; done
+          zip -q audio.zip ???.wav.flac ???.words.json
+          sha256sum audio.zip
+          base64 -w 2048 audio.zip | sed 's/^/HAMELIN_AUDIO /'
