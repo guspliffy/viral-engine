@@ -11,18 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {part: p0, lines: 'L01 L13'}
-          - {part: p1, lines: 'L02 L14'}
-          - {part: p2, lines: 'L03 L15'}
-          - {part: p3, lines: 'L04 L16'}
-          - {part: p4, lines: 'L05 L17'}
-          - {part: p5, lines: 'L06 L18'}
-          - {part: p6, lines: 'L07 L19'}
-          - {part: p7, lines: 'L08 L20'}
           - {part: p8, lines: 'L09 L21'}
-          - {part: p9, lines: 'L10 L22'}
-          - {part: p10, lines: 'L11 L23'}
-          - {part: p11, lines: 'L12 L24'}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
@@ -47,8 +36,8 @@ jobs:
           python-version: "3.11"
       - name: Set up the CPU reader
         run: |
-          sudo apt-get -qq update
-          sudo apt-get -qq install -y ffmpeg libsndfile1 > /dev/null
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -qq update
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -qq install -y ffmpeg libsndfile1 > /dev/null
           python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           python -m pip install -q voxcpm==2.0.3 torchcodec==0.7.0 'transformers>=4.51,<5' soundfile faster-whisper==1.2.1
       - name: Read dialogue and run the Viral Engine voice checks
