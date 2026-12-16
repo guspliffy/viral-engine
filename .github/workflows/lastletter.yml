@@ -1,0 +1,69 @@
+name: Dutchman - Viral Engine narrator
+on:
+  push:
+    branches: ['preview/dutchman-last-letter-20261216']
+    paths: ['.github/workflows/lastletter.yml']
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: p0, lines: 'L01 L13'}
+          - {part: p1, lines: 'L02 L14'}
+          - {part: p2, lines: 'L03 L15'}
+          - {part: p3, lines: 'L04 L16'}
+          - {part: p4, lines: 'L05 L17'}
+          - {part: p5, lines: 'L06 L18'}
+          - {part: p6, lines: 'L07 L19'}
+          - {part: p7, lines: 'L08 L20'}
+          - {part: p8, lines: 'L09 L21'}
+          - {part: p9, lines: 'L10 L22'}
+          - {part: p10, lines: 'L11 L23'}
+          - {part: p11, lines: 'L12 L24'}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "180"
+      PIP_NO_CACHE_DIR: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /engine/voice/targets/reaper-ref.wav
+            /qa/voicebright.py
+            /qa/voicecut.py
+            /tools/svg2d/read-lines.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Set up the CPU reader
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y ffmpeg libsndfile1 > /dev/null
+          python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q voxcpm==2.0.3 torchcodec==0.7.0 'transformers>=4.51,<5' soundfile faster-whisper==1.2.1
+      - name: Read dialogue and run the Viral Engine voice checks
+        run: |
+          cat > preview-lines.json <<'LINES'
+          {"voices":{"N":{"ref":"engine/voice/targets/reaper-ref.wav","style":"intrigued male storyteller, low, read 15 percent faster, close dry studio sound, clear natural English","pitch":0}},"lines":[["L01","N","This letter nearly sank a ship.","urgent low opening, clear diction through the final consonant, dry studio sound"],["L02","N","A dead man wrote it.","grave emphasis, clear diction through the final consonant, dry studio sound"],["L03","N","In eighteen twenty-one, a magazine printed a sailor's tale.","clear storytelling, clear diction through the final consonant, dry studio sound"],["L04","N","Off the Cape of Good Hope, Tom Willis helped haul in the last sail.","steady, clear diction through the final consonant, dry studio sound"],["L05","N","A wave swept an old sailor off his feet.","tense, clear diction through the final consonant, dry studio sound"],["L06","N","Then Tom saw three lights coming straight at them.","curious, clear diction through the final consonant, dry studio sound"],["L07","N","In a gale that could shred canvas, one ship had every sail up.","awe, clear diction through the final consonant, dry studio sound"],["L08","N","The Flying Dutchman. They said her captain could never make port.","awed, clear diction through the final consonant, dry studio sound"],["L09","N","But he could send a boat.","understated, clear diction through the final consonant, dry studio sound"],["L10","N","It came alongside without a single stroke of an oar.","suspense, clear diction through the final consonant, dry studio sound"],["L11","N","Captain Vanderdecken stepped aboard.","grave, clear diction through the final consonant, dry studio sound"],["L12","N","He held out a letter. Will you take this to my wife?","quiet plea, clear diction through the final consonant, dry studio sound"],["L13","N","The old man caught Tom's arm. He knew the address.","urgent, clear diction through the final consonant, dry studio sound"],["L14","N","In Amsterdam, she'd promised to hang mirrors so she'd see him everywhere when he came home.","tender, clear diction through the final consonant, dry studio sound"],["L15","N","She died before I was born, the old man said.","solemn, clear diction through the final consonant, dry studio sound"],["L16","N","For a moment, he looked like an ordinary man.","gentle, clear diction through the final consonant, dry studio sound"],["L17","N","He laid the letter down. The moment he let go.","a pause, clear diction through the final consonant, dry studio sound"],["L18","N","the bow went under.","shock, clear diction through the final consonant, dry studio sound"],["L19","N","The mast snapped. Tom heard a cry.","urgent, clear diction through the final consonant, dry studio sound"],["L20","N","The man who'd stopped him was hanging by his fingertips.","fear, clear diction through the final consonant, dry studio sound"],["L21","N","Tom held on. Then the ship rolled again.","urgent, clear diction through the final consonant, dry studio sound"],["L22","N","This time, the wind took the letter overboard.","relief, clear diction through the final consonant, dry studio sound"],["L23","N","The sea let them go. The Dutchman sailed on.","gentle, clear diction through the final consonant, dry studio sound"],["L24","N","Before the sun was up, he'd started another. My dearest. I'm on my way home.","tired, intimate and tender, clear diction through the final consonant, dry studio sound"]],"tempo":1.1}
+          LINES
+          python -u tools/svg2d/read-lines.py preview-lines.json takes ${{ matrix.lines }}
+      - name: Save dialogue and word timings
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lastletter-voices-${{ matrix.part }}
+          path: |
+            takes/???.wav
+            takes/???.words.json
+          if-no-files-found: warn
+          retention-days: 3
