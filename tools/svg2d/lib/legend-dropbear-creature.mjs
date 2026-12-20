@@ -821,8 +821,11 @@ export function drawScreenPush(x, y, scale = 1, opts = {}) {
       { amp: 14, step: 34, seed: seed + 1 }
     );
     inner += `<path d="${bodyD}" fill="${C.saddle}" stroke="${C.ink}" stroke-width="4.0" stroke-linejoin="round"/>`;
-    inner += `<path d="M-195,-140 Q-230,-30 -185,54 L-125,36 Q-145,-50 -118,-135 Z" fill="${C.furT}" stroke="${C.ink}" stroke-width="3.2"/>`;
-    inner += `<path d="M195,-140 Q230,-30 185,54 L125,36 Q145,-50 118,-135 Z" fill="${C.furT}" stroke="${C.ink}" stroke-width="3.2"/>`;
+    // Curved shaggy forearms pressing outward to both sides behind the fly-screen
+    const armLD = shaggyPath([[-192, -165], [-108, -145], [-128, 38], [-196, 56], [-238, -54]], { amp: 10, step: 24, seed: seed + 5 });
+    const armRD = shaggyPath([[192, -165], [238, -54], [196, 56], [128, 38], [108, -145]], { amp: 10, step: 24, seed: seed + 7 });
+    inner += `<path d="${armLD}" fill="${C.furT}" stroke="${C.ink}" stroke-width="3.4" stroke-linejoin="round"/>`;
+    inner += `<path d="${armRD}" fill="${C.furT}" stroke="${C.ink}" stroke-width="3.4" stroke-linejoin="round"/>`;
     const chestD = shaggyPath([[-98, -260], [98, -260], [110, -78], [0, -56], [-110, -78]], { amp: 9, step: 28, seed: seed + 9 });
     inner += `<path d="${chestD}" fill="${C.fur}" opacity="0.65"/>`;
     inner += scallopRow(-78, 78, -170, 5, 16, seed + 15, 2.4, C.ink);
@@ -933,11 +936,11 @@ export function drawCrouchOver(x, y, scale = 1, opts = {}) {
   inner += drawPlantedPaw(wrL[0] - 8, 0, -1, 0, 1.32, { seed: seed + 91 });
   inner += drawPlantedPaw(wrR[0] + 8, 0, 1, 0, 1.32, { seed: seed + 99 });
 
-  const headX = lerp(0, 44, turn);
-  const headY = lerp(-144, -199, turn) + breathe * 0.6;
-  const headRot = lerp(0, -11, turn);
-  const lx = lerp(0, 0.88, turn);
-  const ly = lerp(0.55, -0.45, turn);
+  const headX = lerp(0, 56, turn);
+  const headY = lerp(-144, -204, turn) + breathe * 0.6;
+  const headRot = lerp(0, 8, turn);
+  const lx = opts.lookX != null ? opts.lookX : lerp(0, 0.92, turn);
+  const ly = opts.lookY != null ? opts.lookY : lerp(0.55, 0.28, turn);
 
   const ruffD = shaggyPath(
     [[-95 + headX * 0.3, -225], [95 + headX * 0.3, -225], [108 + headX * 0.5, headY + 46], [0 + headX * 0.5, headY + 72], [-108 + headX * 0.5, headY + 46]],
@@ -1306,10 +1309,9 @@ export function eyeGlints(x, y, scale = 1, opts = {}) {
       const gx = ex + lx - side * 2;
       const gy = ly - 1.2;
       const r = 4.2 * pulse;
-      inner += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(r * 1.9)}" fill="${C.eyeGlint}" opacity="0.28"/>`;
+      inner += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(r * 1.65)}" fill="${C.eyeGlint}" opacity="0.22"/>`;
       inner += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(r)}" fill="${C.eyeGlint}" opacity="0.95"/>`;
-      inner += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(r * 0.54)}" fill="#ffffff"/>`;
-      inner += `<path d="M${P(gx - r * 2.2, gy)} L${P(gx + r * 2.2, gy)} M${P(gx, gy - r * 1.8)} L${P(gx, gy + r * 1.8)}" stroke="${C.eyeGlint}" stroke-width="1.1" stroke-linecap="round" opacity="0.58"/>`;
+      inner += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(r * 0.56)}" fill="#ffffff"/>`;
     }
   }
   return `<g transform="translate(${P(x, y)}) scale(${f1(scale)})">${inner}</g>`;

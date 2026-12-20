@@ -82,14 +82,14 @@ function buildSvg() {
   // Front with battered wide-brimmed bush hat
   s += drawGrandpa(grandpa, { expr: calmEye }, { x: 195, y: mFloor, k: mK, yaw: 0 }, { hat: true });
   // 3/4 view without hat (level calm gaze!)
-  s += drawGrandpa(grandpa, { expr: calmEye, head: { nod: 4, turn: 0, tilt: 0 } }, { x: 485, y: mFloor, k: mK, yaw: 42 }, { hat: false });
+  s += drawGrandpa(grandpa, { expr: calmEye, head: { nod: 0, turn: 0, tilt: 0 } }, { x: 485, y: mFloor, k: mK, yaw: 42 }, { hat: false });
 
   // Seated Grandpa with folding stool, torch & cricket bat HELD via reachTo + holdProp (ZERO floating props!)
   const seatX = 835, seatY = 1090;
   s += drawFoldingStool(seatX + 38, seatY);
   const sitPose = sitToStand(0, { dir: "up" }, grandpa.def.prop);
   sitPose.expr = calmEye;
-  sitPose.head = { ...(sitPose.head ?? {}), nod: 5 };
+  sitPose.head = { ...(sitPose.head ?? {}), nod: 0 };
   const A = actor(grandpa, { dir: -1 });
   let st = { pose: sitPose, Y: -52, x: 0 };
   // Right hand raises torch out forward-left

@@ -3,6 +3,7 @@
 import { makeStock, drawStock, resetIds } from "./folklore/stock/stock.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
 import { hammock, hammockLie, drawHammock } from "./folklore/stock/hammock.mjs";
+import { actor } from "./folklore/stock/actions.mjs";
 import { INK, n, mix, shadeOf, uid, headFrame, earSvg, smoothD, pathD, lineW, inkW } from "./folklore/stock/draw.mjs";
 import { lightBlobs, patches, dabs, ink, wob, hash } from "./folklore/look.mjs";
 
@@ -165,7 +166,7 @@ export function makeGrandpa(owner = "grandpa") {
     hair: "receding",
     face: "beard",
     garment: "tunic",
-    palette: "linen",
+    palette: "ochre",
     colours: {
       skin: "#c98f62",
       skinS: "#a9734c",
@@ -196,7 +197,7 @@ export function drawBushHat(cx, cy, k, yaw = 0) {
   const f = Math.min(1, Math.abs(yaw) / 90);
   const dir = yaw >= 0 ? 1 : -1;
   const sw = Math.max(1.8, k * 0.032);
-  const brimY = cy - k * 0.34;
+  const brimY = cy - k * 0.41;
   const brimW = k * (0.98 - f * 0.08);
   const brimH = k * 0.21;
   const crownW = k * (0.48 - f * 0.03);
@@ -288,6 +289,7 @@ export function drawGrandpa(grandpa, pose = {}, at = {}, opts = {}) {
 // Key I10 helper: Grandpa lying cleanly on his back in diagonal perspective on veranda floorboards
 export function drawGrandpaSupine(x, y, k = 105, opts = {}) {
   const rot = opts.rot ?? -24;
+  const flip = opts.flip ? -1 : 1; // flip: true puts head on right (near kneeling Girl) and boots on left
   const earSmear = opts.earSmear ?? true;
   const sw = Math.max(2.0, k * 0.028);
   const skin = "#c98f62", skinS = "#a9734c";
@@ -296,7 +298,7 @@ export function drawGrandpaSupine(x, y, k = 105, opts = {}) {
   const boot = "#4a3424", bootS = "#2e1f14";
   const hair = "#e8e4dc", beard = "#ece8e0";
 
-  let s = `<g transform="translate(${q(x)},${q(y)}) rotate(${q(rot)})">`;
+  let s = `<g transform="translate(${q(x)},${q(y)}) rotate(${q(rot)}) scale(${flip},1)">`;
   // Contact shadow on floorboards beneath body
   s += `<ellipse cx="${q(k * 0.1)}" cy="${q(k * 0.34)}" rx="${q(k * 3.15)}" ry="${q(k * 0.62)}" fill="#160f1c" opacity="0.48"/>`;
 
@@ -523,11 +525,12 @@ export function drawVerandaHammock(a, b, opts = {}) {
   });
 
   if (mode === "sleeping" && opts.girl) {
+    const A = actor(opts.girl, { dir: opts.dir ?? 1 });
     const lie = hammockLie(
-      { person: opts.girl, dir: opts.dir ?? 1 },
+      A,
       H,
       t,
-      { head: opts.head ?? "right", cover: "#f3ebd8", gold: "#d8c98f", expr: "calm" }
+      { head: opts.head ?? "right", cover: "#f3ebd8", gold: "#d8c98f", expr: opts.expr ?? { state: "calm", blink: 1 } }
     );
     return drawHammock(opts.girl, H, lie);
   }
