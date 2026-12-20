@@ -302,12 +302,12 @@ export function drawGrandpaSupine(x, y, k = 105, opts = {}) {
   // Contact shadow on floorboards beneath body
   s += `<ellipse cx="${q(k * 0.1)}" cy="${q(k * 0.34)}" rx="${q(k * 3.15)}" ry="${q(k * 0.62)}" fill="#160f1c" opacity="0.48"/>`;
 
-  // Far arm splayed out on the boards
-  s += `<path d="M${q(-k * 1.15)},${q(-k * 0.32)} Q${q(-k * 1.55)},${q(-k * 0.88)} ${q(-k * 1.25)},${q(-k * 1.22)}" ` +
-    `fill="none" stroke="${DB_INK}" stroke-width="${q(k * 0.38 + sw * 1.6)}" stroke-linecap="round"/>`;
-  s += `<path d="M${q(-k * 1.15)},${q(-k * 0.32)} Q${q(-k * 1.55)},${q(-k * 0.88)} ${q(-k * 1.25)},${q(-k * 1.22)}" ` +
-    `fill="none" stroke="${shirtS}" stroke-width="${q(k * 0.36)}" stroke-linecap="round"/>`;
-  s += `<circle cx="${q(-k * 1.22)}" cy="${q(-k * 1.28)}" r="${q(k * 0.16)}" fill="${skinS}" stroke="${DB_INK}" stroke-width="${q(sw)}"/>`;
+  // Far arm resting flat & limp along the floorboards beside his upper hip (never sticking up!)
+  s += `<path d="M${q(-k * 1.15)},${q(-k * 0.28)} Q${q(-k * 0.62)},${q(-k * 0.44)} ${q(-k * 0.04)},${q(-k * 0.36)}" ` +
+    `fill="none" stroke="${DB_INK}" stroke-width="${q(k * 0.34 + sw * 1.6)}" stroke-linecap="round"/>`;
+  s += `<path d="M${q(-k * 1.15)},${q(-k * 0.28)} Q${q(-k * 0.62)},${q(-k * 0.44)} ${q(-k * 0.04)},${q(-k * 0.36)}" ` +
+    `fill="none" stroke="${shirtS}" stroke-width="${q(k * 0.32)}" stroke-linecap="round"/>`;
+  s += `<ellipse cx="${q(k * 0.06)}" cy="${q(-k * 0.35)}" rx="${q(k * 0.17)}" ry="${q(k * 0.13)}" fill="${skinS}" stroke="${DB_INK}" stroke-width="${q(sw)}"/>`;
 
   // Legs (brown cuffed trousers extending to right)
   s += `<path d="M${q(k * 0.55)},${q(-k * 0.28)} L${q(k * 2.48)},${q(-k * 0.22)} L${q(k * 2.46)},${q(k * 0.18)} L${q(k * 0.55)},${q(k * 0.22)} Z" ` +
@@ -349,12 +349,12 @@ export function drawGrandpaSupine(x, y, k = 105, opts = {}) {
   }
   s += `<circle cx="${q(hx - k * 0.04)}" cy="${q(hy + k * 0.14)}" r="${q(k * 0.11)}" fill="${skinS}" stroke="${DB_INK}" stroke-width="${q(sw * 0.8)}"/>`;
 
-  // Near arm bent gently over chest
-  s += `<path d="M${q(-k * 1.18)},${q(k * 0.34)} L${q(-k * 0.56)},${q(k * 0.56)} L${q(-k * 0.10)},${q(k * 0.24)}" ` +
-    `fill="none" stroke="${DB_INK}" stroke-width="${q(k * 0.38 + sw * 1.6)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s += `<path d="M${q(-k * 1.18)},${q(k * 0.34)} L${q(-k * 0.56)},${q(k * 0.56)} L${q(-k * 0.10)},${q(k * 0.24)}" ` +
-    `fill="none" stroke="${shirt}" stroke-width="${q(k * 0.35)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s += `<circle cx="${q(-k * 0.05)}" cy="${q(k * 0.20)}" r="${q(k * 0.16)}" fill="${skin}" stroke="${DB_INK}" stroke-width="${q(sw)}"/>`;
+  // Near arm resting flat & limp forward along the floorboards
+  s += `<path d="M${q(-k * 1.18)},${q(k * 0.30)} Q${q(-k * 0.62)},${q(k * 0.54)} ${q(-k * 0.02)},${q(k * 0.44)}" ` +
+    `fill="none" stroke="${DB_INK}" stroke-width="${q(k * 0.35 + sw * 1.6)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<path d="M${q(-k * 1.18)},${q(k * 0.30)} Q${q(-k * 0.62)},${q(k * 0.54)} ${q(-k * 0.02)},${q(k * 0.44)}" ` +
+    `fill="none" stroke="${shirt}" stroke-width="${q(k * 0.33)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="${q(k * 0.08)}" cy="${q(k * 0.43)}" rx="${q(k * 0.17)}" ry="${q(k * 0.13)}" fill="${skin}" stroke="${DB_INK}" stroke-width="${q(sw)}"/>`;
 
   s += `</g>`;
   return s;
@@ -532,7 +532,68 @@ export function drawVerandaHammock(a, b, opts = {}) {
       t,
       { head: opts.head ?? "right", cover: "#f3ebd8", gold: "#d8c98f", expr: opts.expr ?? { state: "calm", blink: 1 } }
     );
-    return drawHammock(opts.girl, H, lie);
+    // Solve the real stock sleeping Girl joints so head, shoulder & hammock contact stay 100% anchored
+    const R = opts.girl.fig.solve(lie.pose, lie.at);
+    const sh = R.P["sh" + lie.near] ?? [lie.at.x + 1.1 * k, H.R(lie.at.x + 1.1 * k) - 0.3 * k];
+    const headC = R.P.head ?? [sh[0] + 0.9 * k, sh[1] - 0.5 * k];
+    const farSide = lie.near === "L" ? "R" : "L";
+    // Tuck far hand cleanly down inside the hammock so no bare hand/foot ever pokes above the blanket!
+    const cleanPose = {
+      ...lie.pose,
+      hands: {
+        ...lie.pose.hands,
+        [farSide]: { at: [0, 1.4, 0.2], elbow: [0, 1.8, 0.1], pose: "open" },
+      },
+    };
+    const cidHead = uid("hmg");
+    const headClipX = Math.min(sh[0], headC[0]) - 0.45 * k;
+    const girlUpper = `<clipPath id="${cidHead}"><rect x="${q(headClipX)}" y="${q(headC[1] - 1.6 * k)}" width="${q(3.2 * k)}" height="${q(3.0 * k)}"/></clipPath>` +
+      `<g clip-path="url(#${cidHead})">${drawLayered(opts.girl, cleanPose, lie.at)}</g>`;
+
+    // Lush diamond-patterned cream quilt draped smoothly over her torso & legs (zero poking foot!)
+    const xL = a[0] + (b[0] - a[0]) * 0.16;
+    const xR = sh[0] + 0.08 * k;
+    const xM1 = xL + (xR - xL) * 0.34;
+    const xM2 = xL + (xR - xL) * 0.72;
+    const yL = H.R(xL) - 0.06 * k;
+    const yR = H.R(xR) - 0.18 * k;
+    const yPeak = Math.min(H.R(xM1), H.R(xM2)) - 0.88 * k;
+    const yRimM = H.R((xL + xR) * 0.5) + 0.32 * k;
+    const qD = `M${q(xL)},${q(yL)} C${q(xM1)},${q(yPeak - 0.12 * k)} ${q(xM2)},${q(yPeak + 0.04 * k)} ${q(xR)},${q(yR)} ` +
+      `Q${q((xL + xR) * 0.5)},${q(yRimM)} ${q(xL)},${q(yL)} Z`;
+    const qcid = uid("hmq");
+    let quilt = `<clipPath id="${qcid}"><path d="${qD}"/></clipPath><path d="${qD}" fill="#f3ebd8"/>` +
+      `<g clip-path="url(#${qcid})">` +
+      `<path d="M${q(xL)},${q(yL - 0.12 * k)} Q${q((xL + xR) * 0.5)},${q(yPeak + 0.65 * k)} ${q(xR)},${q(yR + 0.1 * k)} L${q(xR)},${q(yRimM + k)} L${q(xL)},${q(yRimM + k)} Z" fill="#dfd2b4" opacity="0.52"/>`;
+    for (let i = 0; i < 6; i++) {
+      const u = 0.14 + (i / 5) * 0.72;
+      const dx = xL + (xR - xL) * u;
+      const dy = yPeak + 0.44 * k + Math.sin(u * Math.PI) * 0.08 * k;
+      const r = 0.14 * k;
+      quilt += `<path d="M${q(dx)},${q(dy - r)} L${q(dx + r * 0.75)},${q(dy)} L${q(dx)},${q(dy + r)} L${q(dx - r * 0.75)},${q(dy)} Z" fill="#d8c98f" opacity="0.92"/>`;
+    }
+    quilt += `</g><path d="${qD}" fill="none" stroke="${DB_INK}" stroke-width="${q(Math.max(2.6, 0.03 * k))}" stroke-linejoin="round"/>`;
+
+    // ONE clean pale-lemon sleeve + simple rounded mitten hand draping smoothly DOWN over the near hammock rim!
+    const ax0 = sh[0] - 0.12 * k, ay0 = sh[1] + 0.08 * k;
+    const ax1 = ax0 - 0.34 * k, ay1 = ay0 + 0.88 * k;
+    const ax2 = ax1 - 0.24 * k, ay2 = ay1 + 0.88 * k;
+    const swArm = Math.max(2.6, 0.03 * k);
+    const armW = 0.34 * k;
+    const armSvg = `<g stroke="${DB_INK}" stroke-linejoin="round" stroke-linecap="round">` +
+      // Pale-lemon upper sleeve draping from shoulder over hammock rim
+      `<path d="M${q(ax0 - armW * 0.48)},${q(ay0 - 0.06 * k)} L${q(ax0 + armW * 0.48)},${q(ay0 + 0.04 * k)} ` +
+      `L${q(ax1 + armW * 0.46)},${q(ay1 + 0.04 * k)} L${q(ax1 - armW * 0.46)},${q(ay1 - 0.04 * k)} Z" fill="#f3e9b8" stroke-width="${q(swArm)}"/>` +
+      // Cuff band on sleeve
+      `<path d="M${q(ax1 - armW * 0.46)},${q(ay1 - 0.04 * k)} L${q(ax1 + armW * 0.46)},${q(ay1 + 0.04 * k)}" stroke="#d8c98f" stroke-width="${q(0.08 * k)}"/>` +
+      // Bare pale forearm & simple lobed mitten hand hanging peacefully downward
+      `<path d="M${q(ax1 - armW * 0.34)},${q(ay1)} Q${q((ax1 + ax2) * 0.5 - 0.14 * k)},${q((ay1 + ay2) * 0.5)} ${q(ax2 - 0.11 * k)},${q(ay2)} ` +
+      `Q${q(ax2 - 0.18 * k)},${q(ay2 + 0.26 * k)} ${q(ax2 - 0.02 * k)},${q(ay2 + 0.30 * k)} ` +
+      `Q${q(ax2 + 0.14 * k)},${q(ay2 + 0.28 * k)} ${q(ax2 + 0.14 * k)},${q(ay2 + 0.02 * k)} ` +
+      `Q${q((ax1 + ax2) * 0.5 + 0.14 * k)},${q((ay1 + ay2) * 0.5)} ${q(ax1 + armW * 0.34)},${q(ay1 + 0.04 * k)} Z" fill="#f2d6bf" stroke-width="${q(swArm)}"/>` +
+      `</g>`;
+
+    return H.back + girlUpper + quilt + H.front + armSvg;
   }
 
   // slashedEmpty: striped canvas hammock cleanly ripped by 5 jagged parallel claw slashes

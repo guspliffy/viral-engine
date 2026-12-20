@@ -121,7 +121,7 @@ function buildKeyI6() {
   sitP.expr = { state: "fear", up: 0.94, look: 0.58 };
   sitP.head = { nod: -18, turn: 0, tilt: 0 };
   const A = actor(girl, { dir: 1 });
-  let gst = { pose: sitP, Y: 74, x: 0 };
+  let gst = { pose: sitP, Y: 48, x: 0 };
   // Lift both stock hands to rest cleanly at the top fold of the golden-wattle purple quilt
   gst = reachTo(A, gst, "L", () => [0.72, 3.22, 0.85], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "grip" });
   gst = reachTo(A, gst, "R", () => [0.46, 3.18, 0.96], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "grip" });
@@ -249,32 +249,31 @@ function buildKeyI10() {
   s += `<ellipse cx="360" cy="1715" rx="18" ry="44" transform="rotate(-16 360 1715)" fill="${E.torchBeam}" stroke="${INK}" stroke-width="3.2"/>`;
   s += `<ellipse cx="364" cy="1714" rx="11" ry="27" transform="rotate(-16 364 1714)" fill="#fff4c4"/>`;
 
-  // 2. TOWERING DROP BEAR ON ALL FOURS LOOMING HIGH OVER GRANDPA — lifting head & locking glossy black eyes onto Girl!
-  const bearDraw = () => DB.drawCrouchOver(355, 1418, 1.22, { gaze: "girl", headTurn: 1, face: "snarl", lookX: 0.94, lookY: 0.34, t: 0 });
+  // 2. TOWERING DROP BEAR ON ALL FOURS ARCHING HIGH OVER GRANDPA — far right paw plants cleanly BEHIND Grandpa on the boards!
+  const bearDraw = () => DB.drawCrouchOver(355, 1485, 1.12, { gaze: "girl", headTurn: 1, face: "snarl", lookX: 0.94, lookY: 0.36, t: 0 });
   s += bearDraw();
   // Cool moon rim on bear's hunched back from upper-right moon + warm torch rim from lower-left!
-  s += bodyLight(bearDraw, {}, { x: 355, y: 1418, k: 132 }, { from: [760, 295], col: "#6278b8", a: 0.16, mode: "multiply", heads: 5.0 });
-  s += bodyLight(bearDraw, {}, { x: 355, y: 1418, k: 132 }, { from: [360, 1715], col: E.torchBeam, a: 0.24, mode: "screen", heads: 5.0 });
+  s += bodyLight(bearDraw, {}, { x: 355, y: 1485, k: 124 }, { from: [760, 295], col: "#6278b8", a: 0.16, mode: "multiply", heads: 5.5 });
+  s += bodyLight(bearDraw, {}, { x: 355, y: 1485, k: 124 }, { from: [360, 1715], col: E.torchBeam, a: 0.22, mode: "screen", heads: 5.5 });
 
-  // 3. Unconscious Grandpa lying cleanly ON HIS BACK between the bear's planted paws (100% visible torso, beard & fresh dark earSmear!)
-  const gpSupine = () => CAST.drawGrandpaSupine(505, 1495, 108, { rot: 8, flip: true, earSmear: true });
+  // 3. Unconscious Grandpa lying cleanly ON HIS BACK on the veranda floorboards in front of the bear's far paw (BOTH arms flat & limp, fresh dark earSmear!)
+  const gpSupine = () => CAST.drawGrandpaSupine(525, 1502, 108, { rot: 6, flip: true, earSmear: true });
   s += gpSupine();
-  s += bodyLight(gpSupine, {}, { x: 505, y: 1540, k: 108 }, { from: [360, 1715], col: E.torchBeam, a: 0.24, heads: 3.2 });
+  s += bodyLight(gpSupine, {}, { x: 525, y: 1545, k: 108 }, { from: [360, 1715], col: E.torchBeam, a: 0.24, heads: 3.2 });
 
   // Grandpa's battered wide-brimmed bush hat knocked off beside him on the veranda boards
-  s += CAST.drawBushHat(478, 1622, 114, 14);
+  s += CAST.drawBushHat(495, 1630, 114, 12);
 
-  // 4. Tipped EMPTY brown glass jar & small final dab of dark paste in clear foreground floorboards!
-  s += `<ellipse cx="708" cy="1728" rx="44" ry="12" fill="#1b110a" opacity="0.88"/>`;
+  // 4. Tipped BONE-DRY EMPTY brown glass jar + detached yellow lid in clear foreground floorboards (ZERO spilled paste!)
   s += CAST.drawJar(792, 1680, 0.94, { state: "tippedEmpty" });
 
-  // 5. Girl KNEELING on the right (yaw -58, bare pale ear/neck earSmear: false!),
+  // 5. Girl KNEELING on the right (clean yaw -48, bare pale ear/neck earSmear: false!),
   // reaching toward Grandpa's ear & looking UP-LEFT straight into the Drop Bear's eyes!
   const knP = kneel(1.2, { dir: "down", knees: "both", dur: 1.0 }, girl.def.prop);
-  knP.expr = { state: "fear", up: 0.95, look: -0.72 };
+  knP.expr = { state: "fear", up: 0.95, look: -0.78 };
   knP.head = { nod: -18, turn: 0, tilt: 0 };
   const Ag = actor(girl, { dir: -1 });
-  let gst = { pose: knP, Y: -58, x: 0 };
+  let gst = { pose: knP, Y: -48, x: 0 };
   gst = reachTo(Ag, gst, "L", () => [-1.36, 1.08, 0.52], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "open" });
   gst = reachTo(Ag, gst, "R", () => [-1.18, 0.92, 0.72], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "open" });
   const gAt = { x: 882, y: 1580, k: 120, yaw: gst.Y };

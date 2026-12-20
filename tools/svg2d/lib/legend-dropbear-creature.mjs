@@ -866,9 +866,59 @@ export function drawScreenPush(x, y, scale = 1, opts = {}) {
   return `<g transform="translate(${P(x, y)}) scale(${f1(scale)})">${inner}</g>`;
 }
 
+// Massive planted predatory forepaw for drawCrouchOver (2 opposing koala thumbs + 3 outer digits,
+// 5 BIG thick curved glossy black hooked scythe claws digging downward into timber boards with crisp pale rims!)
+function drawHeroPlantedPaw(cx, cy, side = 1, sc = 1, opts = {}) {
+  const sil = opts.sil || null;
+  const fur = sil || C.fur;
+  const furT = sil || C.furT;
+  const dark = sil || C.saddle;
+  let inner = "";
+
+  // Ground contact shadow beneath planted paw & claws
+  inner += `<ellipse cx="6" cy="14" rx="82" ry="18" fill="${C.ink}" opacity="0.48"/>`;
+
+  // Heavy furry ankle/metacarpal paw back fanning toward the 5 knuckles
+  const pawD = shaggyPath(
+    [[-46, -54], [44, -54], [64, -18], [52, 8], [0, 14], [-52, 6], [-62, -18]],
+    { amp: 6, step: 22, seed: opts.seed ?? 91 }
+  );
+  inner += `<path d="${pawD}" fill="${fur}" stroke="${C.ink}" stroke-width="3.6" stroke-linejoin="round"/>`;
+  if (!sil) {
+    inner += `<path d="M-42,-50 L40,-50 L54,-14 L-48,-14 Z" fill="${furT}" opacity="0.58"/>`;
+  }
+
+  // 5 chunky furry toes + 5 BIG curved hooked black scythe claws digging down & forward onto the boards!
+  // Canonical right-facing/front-angled paw (mirrored by side: inner side has 2 opposing koala thumbs)
+  const toes = [
+    // [knuckleX, knuckleY, rx, ry, clawEndX, clawEndY, bend, baseW]
+    [-50, -8, 17, 13, -96, 26, -24, 18],   // inner koala thumb 1
+    [-26, 4, 18, 14, -52, 56, -22, 19],    // inner koala thumb 2
+    [2, 8, 19, 15, -4, 68, -20, 20],       // center talon
+    [32, 4, 18, 14, 48, 56, 22, 19],       // outer digit 4
+    [54, -8, 17, 13, 94, 24, 24, 17],      // outer digit 5
+  ];
+  for (let i = 0; i < toes.length; i++) {
+    const [kx, ky, rx, ry, ex, ey, bend, bw] = toes[i];
+    // Curved scythe claw emerging from knuckle & hooking down into wood planks
+    inner += drawClaw(kx, ky, ex, ey, bend, bw, { sil, lw: 2.6 });
+    // Furry dark knuckle pad overlapping claw root
+    inner += `<ellipse cx="${f1(kx)}" cy="${f1(ky - 4)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${furT}" stroke="${C.ink}" stroke-width="2.8"/>`;
+    if (!sil) {
+      inner += `<ellipse cx="${f1(kx - 2)}" cy="${f1(ky - 7)}" rx="${f1(rx * 0.55)}" ry="${f1(ry * 0.45)}" fill="${dark}" opacity="0.55"/>`;
+    }
+  }
+  if (!sil) {
+    inner += furTicks([[-30, -34, 1.4, 12], [-10, -36, 1.55, 13], [12, -36, 1.65, 13], [30, -32, 1.75, 12]], C.tick, 2.3);
+  }
+  return `<g transform="translate(${P(cx, cy)}) scale(${f1(side * sc)},${f1(sc)})">${inner}</g>`;
+}
+
 // ============================================================================
 // 4. drawCrouchOver(x, y, scale = 1, opts = {})
 //    (x, y) = floor center between its two planted forepaws; scale = 1 -> ~640 px wide
+//    TALL, MUSCULAR all-fours predator arching high over Grandpa with vaulted belly space,
+//    planted forelimbs & HUGE 5-claw hooked scythe paws!
 //    opts = { gaze: "down" | "girl", headTurn: 0, face: "sniff" | "snarl", t: 0 }
 // ============================================================================
 export function drawCrouchOver(x, y, scale = 1, opts = {}) {
@@ -879,76 +929,95 @@ export function drawCrouchOver(x, y, scale = 1, opts = {}) {
   const breathe = Math.sin(t * 2.6) * 4;
 
   let inner = "";
-  inner += `<ellipse cx="0" cy="6" rx="285" ry="30" fill="${C.ink}" opacity="0.46"/>`;
 
-  const haunchD = shaggyPath(
-    [[-245, -185], [-135, -318 + breathe], [0, -342 + breathe], [135, -318 + breathe], [245, -185], [225, -45], [140, -18], [-140, -18], [-225, -45]],
-    { amp: 15, step: 36, seed: seed + 3, sweepY: 0.35 }
+  // ---- CROUCHED HIND HAUNCH & HIND CLAWS ON FAR LEFT (anchors predator weight!) ----
+  const hindD = shaggyPath(
+    [[-345, -195], [-290, -355 + breathe], [-175, -390 + breathe], [-155, -140], [-210, -48], [-325, -52]],
+    { amp: 14, step: 32, seed: seed + 1, sweepY: 0.4 }
+  );
+  inner += `<path d="${hindD}" fill="${C.saddle}" stroke="${C.ink}" stroke-width="3.8" stroke-linejoin="round"/>`;
+  inner += furTicks(gridTicks(-332, -330, -210, -85, 4, 6, 1.65, 0.25, 14, seed + 2), C.ink, 2.4);
+  // Planted hind paw on far left floorboards
+  inner += drawHeroPlantedPaw(-285, -36, -1, 0.72, { seed: seed + 6 });
+
+  // ---- MASSIVE HUNCHED SHAGGY SADDLE BACK ARCHING HIGH (vaulted belly space underneath for Grandpa!) ----
+  const backD = shaggyPath(
+    [[-295, -335 + breathe], [-145, -455 + breathe], [20, -472 + breathe], [175, -415 + breathe], [238, -285 + breathe], [178, -195], [0, -218], [-178, -195], [-265, -240]],
+    { amp: 16, step: 34, seed: seed + 3, sweepY: 0.35 }
   );
   const hcid = uid("chq");
-  inner += `<clipPath id="${hcid}"><path d="${haunchD}"/></clipPath>`;
-  inner += `<path d="${haunchD}" fill="${C.saddle}"/>`;
+  inner += `<clipPath id="${hcid}"><path d="${backD}"/></clipPath>`;
+  inner += `<path d="${backD}" fill="${C.saddle}"/>`;
   inner += `<g clip-path="url(#${hcid})">`;
-  const ridge1 = shaggyPath([[-220, -245], [0, -295 + breathe], [220, -245], [245, -150], [0, -175], [-245, -150]], { amp: 12, step: 32, seed: seed + 11 });
+  const ridge1 = shaggyPath([[-260, -365], [15, -438 + breathe], [220, -355], [245, -235], [0, -255], [-265, -235]], { amp: 12, step: 30, seed: seed + 11 });
   inner += `<path d="${ridge1}" fill="${C.furT}" opacity="0.82"/>`;
-  inner += patches([-230, -330, 230, -40], [C.saddle, C.furT, C.fur], seed + 17, 4, 0.24);
-  inner += furTicks(gridTicks(-215, -305, 215, -95, 10, 6, Math.PI * 0.5, 0.3, 15, seed + 23), C.ink, 2.4);
+  inner += patches([-260, -460, 220, -210], [C.saddle, C.furT, C.fur], seed + 17, 4, 0.24);
+  inner += furTicks(gridTicks(-245, -435, 200, -240, 10, 5, Math.PI * 0.5, 0.28, 16, seed + 23), C.ink, 2.4);
   inner += `</g>`;
-  inner += furInk(haunchD, 4.2, seed + 3, C.ink);
+  inner += furInk(backD, 4.2, seed + 3, C.ink);
 
-  inner += caughtLeaf(-92, -268 + breathe, -36, 1.08, seed + 29);
+  // Caught dry eucalyptus leaf on hunched shoulder
+  inner += caughtLeaf(-118, -398 + breathe, -34, 1.1, seed + 29);
 
-  const chestD = shaggyPath([[-128, -210], [128, -210], [140, -78], [0, -48], [-140, -78]], { amp: 10, step: 28, seed: seed + 37 });
+  // ---- VAULTED PALE-BELLY CHEST HIGH ABOVE FLOORBOARDS (leaves clear arch for Grandpa!) ----
+  const chestD = shaggyPath([[-148, -325], [142, -325], [136, -192], [0, -172], [-136, -192]], { amp: 11, step: 26, seed: seed + 37, sweepY: 0.4 });
   inner += `<path d="${chestD}" fill="${C.belly}" stroke="${C.ink}" stroke-width="3.2"/>`;
-  inner += scallopRow(-96, 96, -158, 5, 16, seed + 41, 2.5, C.tick);
-  inner += scallopRow(-104, 104, -112, 6, 16, seed + 47, 2.5, C.tick);
+  inner += scallopRow(-104, 104, -268, 5, 16, seed + 41, 2.5, C.tick);
+  inner += scallopRow(-108, 108, -224, 5, 16, seed + 47, 2.5, C.tick);
 
-  const shL = [-185, -210 + breathe], elL = [-248, -118], wrL = [-206, -14];
-  const shR = [185, -210 + breathe], elR = [248, -118], wrR = [206, -14];
+  // ---- TALL MUSCULAR ARCHED FORELIMBS STRIDING DOWN TO PLANT ON EITHER SIDE OF GRANDPA ----
+  // Left foreleg (near foreground paw planted lower-left at y = +46), Right foreleg (planted slightly back-right at y = -48)
+  const shL = [-182, -332 + breathe], elL = [-236, -168], wrL = [-212, 18];
+  const shR = [168, -322 + breathe], elR = [208, -198], wrR = [228, -76];
 
   const drawLeg = (side) => {
     const sh = side < 0 ? shL : shR;
     const el = side < 0 ? elL : elR;
     const wr = side < 0 ? wrL : wrR;
+    const wSh = side < 0 ? 74 : 64;
+    const wEl = side < 0 ? 64 : 54;
+    const wWr = side < 0 ? 48 : 42;
     const pts = [
-      [sh[0] - side * 52, sh[1] - 28],
-      [sh[0] + side * 66, sh[1] - 12],
-      [el[0] + side * 58, el[1]],
-      [wr[0] + side * 44, wr[1]],
-      [wr[0] - side * 38, wr[1]],
-      [el[0] - side * 44, el[1] + 12],
+      [sh[0] - side * (wSh * 0.72), sh[1] - 28],
+      [sh[0] + side * wSh, sh[1] - 10],
+      [el[0] + side * wEl, el[1]],
+      [wr[0] + side * wWr, wr[1]],
+      [wr[0] - side * (wWr * 0.85), wr[1]],
+      [el[0] - side * (wEl * 0.78), el[1] + 10],
     ];
     const ordered = side > 0 ? pts : [...pts].reverse();
-    const legD = shaggyPath(ordered, { amp: 12, step: 30, seed: seed + (side > 0 ? 55 : 65), sweepY: 0.45 });
+    const legD = shaggyPath(ordered, { amp: 13, step: 30, seed: seed + (side > 0 ? 55 : 65), sweepY: 0.55 });
     const lcid = uid("cfl");
     let ls = `<clipPath id="${lcid}"><path d="${legD}"/></clipPath>`;
     ls += `<path d="${legD}" fill="${C.fur}"/>`;
     ls += `<g clip-path="url(#${lcid})">`;
-    ls += `<path d="M${P(el[0] + side * 12, sh[1] - 40)} L${P(el[0] + side * 80, sh[1] - 40)} L${P(el[0] + side * 80, 10)} L${P(wr[0] + side * 6, 10)} Z" fill="${C.furT}" opacity="0.72"/>`;
-    const minX = Math.min(sh[0], el[0], wr[0]) - 50, maxX = Math.max(sh[0], el[0], wr[0]) + 50;
-    ls += furTicks(gridTicks(minX, -215, maxX, -24, 5, 6, Math.PI * 0.5 - side * 0.14, 0.2, 15, seed + (side > 0 ? 75 : 85)), C.tick, 2.4);
+    ls += `<path d="M${P(el[0] + side * 10, sh[1] - 42)} L${P(el[0] + side * 90, sh[1] - 42)} L${P(el[0] + side * 90, wr[1] + 30)} L${P(wr[0] + side * 6, wr[1] + 30)} Z" fill="${C.furT}" opacity="0.68"/>`;
+    const minX = Math.min(sh[0], el[0], wr[0]) - 55, maxX = Math.max(sh[0], el[0], wr[0]) + 55;
+    const minY = Math.min(sh[1], wr[1]) - 15, maxY = Math.max(sh[1], wr[1]) - 15;
+    ls += furTicks(gridTicks(minX, minY, maxX, maxY, 5, 7, Math.PI * 0.5 - side * 0.08, 0.2, 15, seed + (side > 0 ? 75 : 85)), C.tick, 2.4);
     ls += `</g>`;
     ls += furInk(legD, 3.8, seed + (side > 0 ? 55 : 65), C.ink);
     return ls;
   };
-  inner += drawLeg(-1) + drawLeg(1);
+  inner += drawLeg(1);  // far right foreleg first
+  inner += drawHeroPlantedPaw(wrR[0] + 6, wrR[1] + 22, 1, 0.96, { seed: seed + 99 });
+  inner += drawLeg(-1); // massive near left foreleg striding forward!
+  inner += drawHeroPlantedPaw(wrL[0] - 6, wrL[1] + 24, -1, 1.18, { seed: seed + 91 });
 
-  inner += drawPlantedPaw(wrL[0] - 8, 0, -1, 0, 1.32, { seed: seed + 91 });
-  inner += drawPlantedPaw(wrR[0] + 8, 0, 1, 0, 1.32, { seed: seed + 99 });
-
-  const headX = lerp(0, 56, turn);
-  const headY = lerp(-144, -204, turn) + breathe * 0.6;
-  const headRot = lerp(0, 8, turn);
-  const lx = opts.lookX != null ? opts.lookX : lerp(0, 0.92, turn);
-  const ly = opts.lookY != null ? opts.lookY : lerp(0.55, 0.28, turn);
+  // ---- HEAD LIFTED HIGH & TURNED TOWARD GIRL (+x) WITH DEAD-ON GLOSSY BLACK EYE-LOCK! ----
+  const headX = lerp(0, 68, turn);
+  const headY = lerp(-268, -328, turn) + breathe * 0.6;
+  const headRot = lerp(0, 9, turn);
+  const lx = opts.lookX != null ? opts.lookX : lerp(0, 0.94, turn);
+  const ly = opts.lookY != null ? opts.lookY : lerp(0.55, 0.34, turn);
 
   const ruffD = shaggyPath(
-    [[-95 + headX * 0.3, -225], [95 + headX * 0.3, -225], [108 + headX * 0.5, headY + 46], [0 + headX * 0.5, headY + 72], [-108 + headX * 0.5, headY + 46]],
-    { amp: 12, step: 28, seed: seed + 109 }
+    [[-108 + headX * 0.3, -372], [108 + headX * 0.3, -372], [116 + headX * 0.5, headY + 50], [0 + headX * 0.5, headY + 76], [-116 + headX * 0.5, headY + 50]],
+    { amp: 13, step: 28, seed: seed + 109 }
   );
   inner += `<path d="${ruffD}" fill="${C.furT}" stroke="${C.ink}" stroke-width="3.4"/>`;
 
-  inner += drawHead(headX, headY, 1.24, {
+  inner += drawHead(headX, headY, 1.28, {
     face,
     inverted: false,
     rot: headRot,
@@ -957,17 +1026,17 @@ export function drawCrouchOver(x, y, scale = 1, opts = {}) {
     t,
     seed: seed + 119,
     owner: "dropbear",
-    neckBase: [x + headX * 0.35 * scale, y + (-200 + breathe) * scale],
+    neckBase: [x + headX * 0.35 * scale, y + (-335 + breathe) * scale],
   });
 
   const toW = (p) => [x + p[0] * scale, y + p[1] * scale];
   if (Array.isArray(globalThis.__ARMLOG)) {
-    logArm({ owner: "dropbear.L", shoulder: toW(shL), elbow: toW(elL), wrist: toW(wrL), cuff: toW(wrL), glove: toW([wrL[0] - 8, 0]), headH: 185 * scale, handLen: 120 * scale, sleeveW: 118 * scale, midX: x });
-    logArm({ owner: "dropbear.R", shoulder: toW(shR), elbow: toW(elR), wrist: toW(wrR), cuff: toW(wrR), glove: toW([wrR[0] + 8, 0]), headH: 185 * scale, handLen: 120 * scale, sleeveW: 118 * scale, midX: x });
+    logArm({ owner: "dropbear.L", shoulder: toW(shL), elbow: toW(elL), wrist: toW(wrL), cuff: toW(wrL), glove: toW([wrL[0] - 6, wrL[1] + 24]), headH: 192 * scale, handLen: 120 * scale, sleeveW: 138 * scale, midX: x });
+    logArm({ owner: "dropbear.R", shoulder: toW(shR), elbow: toW(elR), wrist: toW(wrR), cuff: toW(wrR), glove: toW([wrR[0] + 6, wrR[1] + 22]), headH: 192 * scale, handLen: 105 * scale, sleeveW: 120 * scale, midX: x });
   }
   if (Array.isArray(globalThis.__HANDLOG)) {
-    logHand({ owner: "dropbear.L", wrist: toW(wrL), tip: toW([wrL[0] - 85, 4]), grip: toW([wrL[0] - 8, 0]), pose: "palm", headH: 185 * scale, big: true });
-    logHand({ owner: "dropbear.R", wrist: toW(wrR), tip: toW([wrR[0] + 85, 4]), grip: toW([wrR[0] + 8, 0]), pose: "palm", headH: 185 * scale, big: true });
+    logHand({ owner: "dropbear.L", wrist: toW(wrL), tip: toW([wrL[0] - 10, wrL[1] + 95]), grip: toW([wrL[0] - 6, wrL[1] + 24]), pose: "palm", headH: 192 * scale, big: true });
+    logHand({ owner: "dropbear.R", wrist: toW(wrR), tip: toW([wrR[0] + 10, wrR[1] + 85]), grip: toW([wrR[0] + 6, wrR[1] + 22]), pose: "palm", headH: 192 * scale, big: true });
   }
 
   return `<g transform="translate(${P(x, y)}) scale(${f1(scale)})">${inner}</g>`;
