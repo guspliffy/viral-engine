@@ -655,7 +655,7 @@ function draw27(t, x) {
     expr: { state: "fear", up: 0.95, look: -0.78 },
     head: { nod: -16 + Math.sin(t * 24) * 0.8, turn: 0, tilt: 0 },
     reachL: [-0.88, lerp(1.85, 2.15, ease(p)), 0.50],
-    reachR: [lerp(-0.62, -0.50, ease(p)), lerp(2.05, 2.48, ease(p)) + Math.sin(t * 22) * 0.02, 0.55],
+    reachR: [lerp(-0.62, -0.52, ease(p)), lerp(2.08, 2.40, ease(p)), 0.55],
     touchR: { id: "girl" },
   }, false);
   body += kn.svg;

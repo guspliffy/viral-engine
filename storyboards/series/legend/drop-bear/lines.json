@@ -9,11 +9,13 @@
     "K": {
       "ref": "engine/voice/targets/drude-kid-2-clean.wav",
       "style": "a girl of ten, clear, small and scared, not cute",
-      "gain_db": 3.5
+      "gain_db": 3.5,
+      "af": "afftdn=nf=-42:tn=1,highshelf=f=6500:g=-3"
     },
     "G": {
       "ref": "engine/voice/targets/wizard-ref.wav",
-      "style": "an old rugged bushman, dry, firm, protective"
+      "style": "an old rugged bushman, dry, firm, protective",
+      "af": "highpass=f=70,afftdn=nf=-42:tn=1"
     }
   },
   "lines": [
