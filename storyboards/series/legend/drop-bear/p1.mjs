@@ -104,18 +104,15 @@ function drawS01(t, x) {
 }
 
 // ============================================================================
-// S02 — Hook L01 ([I1] Tight Push onto Bare Ear, CAP_Y = 290)
+// S02 — Hook L01 (2-beat <2.5s cuts: Bare Ear in Hammock -> Uncurling 5-Clawed Forepaw, CAP_Y = 290)
 // ============================================================================
 function drawS02(t, x) {
   const p = clamp(x.u / x.dur);
-  const th = lerp(0.70, 0.76, p);
+  const th = lerp(0.70, 0.78, p);
   LK.resetIds(); resetCastIds(); LK.mood(th);
 
   const S = setVerandaHammock(t);
   const ep = ease(p);
-  const cx = lerp(545, 590, ep);
-  const cy = lerp(890, 955, ep);
-  const s = lerp(1.06, 1.18, ep);
 
   const hamSvg = drawVerandaHammock(S.hammockA, S.hammockB, {
     mode: "sleeping",
@@ -139,16 +136,30 @@ function drawS02(t, x) {
     seed: 31,
   });
 
-  // Extra drifting eucalyptus leaf gliding down to brush her collarbone
+  // Drifting eucalyptus leaf gliding down toward her bare ear/collarbone
   const lx = lerp(615, 655, ep) + Math.sin(p * Math.PI * 2.5) * 14;
-  const ly = lerp(1120, 1360, ep);
+  const ly = lerp(1180, 1365, ep);
   const la = lerp(-24, 38, ep) + Math.sin(p * Math.PI * 3) * 12;
   const leaf = driftingLeaf(lx, ly, la, 68, 13);
 
   const inner = S.back + hamSvg + bearSvg + leaf + S.front;
-  const bh = DB.lastHang.head;
-  x.face(...toScr(bh[0], bh[1], cx, cy, s), 80 * s);
-  x.face(...toScr(655, 1400, cx, cy, s), 58 * s);
+
+  let cx, cy, s;
+  if (p < 0.50) {
+    // Beat A (~1.6s posted): Tight punch-in onto sleeping Girl & exposed bare ear in the hammock
+    const pA = ease(p / 0.50);
+    cx = lerp(635, 652, pA);
+    cy = lerp(1355, 1380, pA);
+    s = lerp(2.18, 2.36, pA);
+    x.face(...toScr(655, 1400, cx, cy, s), 54 * s);
+  } else {
+    // Beat B (~1.6s posted): Distinct macro angle on the Drop Bear's massive 5-clawed forepaw reaching down
+    const pB = ease((p - 0.50) / 0.50);
+    const lp = DB.lastHang.leftPaw;
+    cx = lerp(lp[0] + 35, lp[0] + 15, pB);
+    cy = lerp(lp[1] - 10, lp[1] + 25, pB);
+    s = lerp(2.35, 2.60, pB);
+  }
 
   return `<g transform="${cam(cx, cy, s)}">${inner}</g>` +
     LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30), 0.036);
@@ -249,14 +260,10 @@ function drawS04(t, x) {
   LK.resetIds(); resetCastIds(); LK.mood(th);
 
   const S = setVerandaHammock(t);
-  const ep = ease(p);
-  const cx = 445;
-  const cy = lerp(1265, 1240, ep);
-  const s = lerp(1.78, 1.96, ep);
-
   logSurface({ id: "floor", a: [0, 1505], b: [1080, 1505] });
 
-  const torchOn = t >= (x.CUES.TORCH_CLICK?.[0] ?? (x.t0 + x.dur * 0.45));
+  const tClick = x.CUES.TORCH_CLICK?.[0] ?? (x.t0 + x.dur * 0.46);
+  const torchOn = t >= tClick;
   const A = actor(grandpa, { dir: 1 });
   let st = A.rest(x.u);
   st = { ...st, Y: 36 };
@@ -290,8 +297,8 @@ function drawS04(t, x) {
     draw: (px, py) => drawTorch(px, py, 0.56, {
       rot: 176,
       on: torchOn,
-      beamLen: 460,
-      beamSpread: 165,
+      beamLen: 520,
+      beamSpread: 185,
     }),
   });
 
@@ -301,11 +308,24 @@ function drawS04(t, x) {
     expr: { state: "stern", look: 1 },
   });
 
-  const jarRim = air({ x: jar.x, y: jar.y - 8, r: 68, col: LK.E.lampGlow, a: 0.24 });
-  const doorGlow = air({ x: 435, y: 1295, r: 230, col: LK.E.lampGlow, a: torchOn ? 0.42 : 0.30 });
+  const jarRim = air({ x: jar.x, y: jar.y - 8, r: 68, col: LK.E.lampGlow, a: 0.28 });
+  const doorGlow = air({ x: 435, y: 1295, r: 230, col: LK.E.lampGlow, a: torchOn ? 0.44 : 0.30 });
   const inner = S.back + doorGlow + gpShadow + gpSvg + jar.svg + jarRim + torch.svg + S.front;
 
-  x.face(...toScr(435, 1505 - 5.1 * 78, cx, cy, s), 56 * s);
+  let cx, cy, s;
+  if (t < tClick) {
+    // Beat A (~1.25s posted): Extreme macro prop close-up on the nearly-empty jar ("this jar holds...")
+    const pA = ease(clamp((t - x.t0) / Math.max(0.1, tClick - x.t0)));
+    cx = lerp(jar.x + 12, jar.x + 4, pA);
+    cy = lerp(jar.y + 45, jar.y + 32, pA);
+    s = lerp(3.40, 3.68, pA);
+  } else {
+    // Beat B (~1.45s posted): Whip-cut right as torch clicks ON, bright beam slashing across dark porch!
+    const pB = ease(clamp((t - tClick) / Math.max(0.1, x.t1 - tClick)));
+    cx = lerp(640, 685, pB);
+    cy = lerp(1285, 1305, pB);
+    s = lerp(2.15, 2.32, pB);
+  }
 
   return `<g transform="${cam(cx, cy, s)}">${inner}</g>` +
     LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30), 0.036);
