@@ -66,28 +66,27 @@ function sampleHeadFrame(person, pose, at) {
   return rec;
 }
 
-// Dark paste smear behind visible ear/neck in profile, 3/4, or rear view
+// Subtle dark paste smear tucked behind the visible earlobe on the upper neck (profile, 3/4, or rear view)
 function earSmearSvg(rec, k, yaw) {
   if (!rec) return "";
   const hx = rec.head ? rec.head[0] : rec.cx;
   const hy = rec.head ? rec.head[1] : rec.cy;
   if (!Number.isFinite(hx) || !Number.isFinite(hy)) return "";
   const absYaw = Math.abs(yaw ?? 0);
-  if (absYaw < 22) return "";
+  if (absYaw < 25) return "";
   const dir = Math.sign(yaw || 1);
-  // Position behind the ear toward the nape
-  const cx = hx - dir * k * (absYaw > 120 ? 0.14 : absYaw > 65 ? 0.18 : 0.25);
-  const cy = hy + k * 0.25;
-  const rx = k * (absYaw > 120 ? 0.15 : 0.11);
-  const ry = k * (absYaw > 120 ? 0.18 : 0.14);
+  // Tucked tight behind the ear / upper nape
+  const cx = hx - dir * k * (absYaw > 120 ? 0.16 : absYaw > 65 ? 0.08 : 0.24);
+  const cy = hy + k * (absYaw > 120 ? 0.30 : 0.20);
+  const rx = k * (absYaw > 120 ? 0.075 : 0.052);
+  const ry = k * (absYaw > 120 ? 0.105 : 0.076);
   return (
     `<path d="M${q(cx - rx * 0.7)},${q(cy - ry * 0.8)} ` +
     `Q${q(cx + rx * 0.9)},${q(cy - ry * 0.4)} ${q(cx + rx * 0.65)},${q(cy + ry * 0.55)} ` +
     `Q${q(cx - rx * 0.1)},${q(cy + ry * 1.05)} ${q(cx - rx * 0.85)},${q(cy + ry * 0.4)} ` +
     `Q${q(cx - rx * 1.05)},${q(cy - ry * 0.35)} ${q(cx - rx * 0.7)},${q(cy - ry * 0.8)} Z" ` +
-    `fill="${SMEAR}" opacity="0.92"/>` +
-    `<circle cx="${q(cx + rx * 0.35)}" cy="${q(cy - ry * 0.55)}" r="${q(k * 0.032)}" fill="#382315" opacity="0.7"/>` +
-    `<circle cx="${q(cx - rx * 0.45)}" cy="${q(cy + ry * 0.75)}" r="${q(k * 0.025)}" fill="${SMEAR}" opacity="0.8"/>`
+    `fill="${SMEAR}" opacity="0.9"/>` +
+    `<circle cx="${q(cx - rx * 0.4)}" cy="${q(cy + ry * 0.7)}" r="${q(k * 0.016)}" fill="${SMEAR}" opacity="0.78"/>`
   );
 }
 
@@ -132,99 +131,29 @@ export function drawGirl(girl, pose = {}, at = {}, opts = {}) {
   });
 }
 
-// Circular close-up inset showing back/3/4 of Girl's head, brown side braid with yellow ribbon, ear, and dark paste smear behind ear.
+// Circular close-up inset: clips a real rear-3/4 drawGirl (yaw 135, large k) so hair, ear, neck, and plait match the stock rig 100%.
 export function drawEarInset(cx, cy, r = 135, smeared = true) {
   const cid = uid("earin");
-  const sw = Math.max(2.4, r * 0.028);
-  const hair = "#8a5a36", hairS = "#5e3b22", sheen = "#a87349";
-  const skin = "#f2d6bf", skinS = "#dcb49c";
-  const shirt = "#f3e9b8", shirtS = "#d8c98f";
+  const sw = Math.max(2.6, r * 0.03);
+  const g = makeGirl("girlInset");
+  const k = Math.round(r * 1.55); // ~210 at r=135
+  const gx = cx;
+  // girl's head centre sits 4.50 * k above floor (measured from __HEADLOG); shift up so ear + nape + smear + braid center in the circle
+  const gy = cy + k * 4.22;
 
   let s = `<defs><clipPath id="${cid}"><circle cx="${q(cx)}" cy="${q(cy)}" r="${q(r)}"/></clipPath></defs>`;
   s += `<circle cx="${q(cx)}" cy="${q(cy)}" r="${q(r)}" fill="#f5eed6"/>`;
   s += `<g clip-path="url(#${cid})">`;
-
-  // Nightshirt collar/shoulders at bottom
-  s += `<path d="M${q(cx - r * 0.92)},${q(cy + r * 1.05)} Q${q(cx - r * 0.52)},${q(cy + r * 0.54)} ${q(cx - r * 0.14)},${q(cy + r * 0.56)} ` +
-    `L${q(cx + r * 0.58)},${q(cy + r * 0.68)} Q${q(cx + r * 0.78)},${q(cy + r * 0.85)} ${q(cx + r * 0.82)},${q(cy + r * 1.08)} Z" ` +
-    `fill="${shirt}" stroke="${DB_INK}" stroke-width="${q(sw)}" stroke-linejoin="round"/>`;
-  // Dotted collar stitching
-  s += `<path d="M${q(cx - r * 0.45)},${q(cy + r * 0.66)} Q${q(cx - r * 0.05)},${q(cy + r * 0.78)} ${q(cx + r * 0.52)},${q(cy + r * 0.79)}" ` +
-    `fill="none" stroke="${shirtS}" stroke-width="${q(sw * 0.9)}" stroke-dasharray="${q(r * 0.06)} ${q(r * 0.045)}" stroke-linecap="round"/>`;
-
-  // Neck & cheek/jaw profile (facing right-back 3/4)
-  s += `<path d="M${q(cx - r * 0.25)},${q(cy + r * 0.66)} Q${q(cx - r * 0.26)},${q(cy + r * 0.25)} ${q(cx - r * 0.12)},${q(cy - r * 0.02)} ` +
-    `L${q(cx + r * 0.56)},${q(cy - r * 0.22)} Q${q(cx + r * 0.70)},${q(cy + r * 0.05)} ${q(cx + r * 0.62)},${q(cy + r * 0.26)} ` +
-    `Q${q(cx + r * 0.54)},${q(cy + r * 0.46)} ${q(cx + r * 0.34)},${q(cy + r * 0.54)} Q${q(cx + r * 0.22)},${q(cy + r * 0.64)} ${q(cx + r * 0.28)},${q(cy + r * 0.80)} Z" ` +
-    `fill="${skin}" stroke="${DB_INK}" stroke-width="${q(sw)}" stroke-linejoin="round"/>`;
-
-  // Subtle neck shadow under hairline/jaw
-  s += `<path d="M${q(cx - r * 0.20)},${q(cy + r * 0.48)} Q${q(cx + r * 0.08)},${q(cy + r * 0.40)} ${q(cx + r * 0.28)},${q(cy + r * 0.50)} ` +
-    `L${q(cx + r * 0.26)},${q(cy + r * 0.78)} L${q(cx - r * 0.22)},${q(cy + r * 0.70)} Z" fill="${skinS}" opacity="0.55"/>`;
-
-  // Right eye peek & tiny eyelash (far 3/4 right edge)
-  s += `<path d="M${q(cx + r * 0.55)},${q(cy + r * 0.01)} Q${q(cx + r * 0.62)},${q(cy - r * 0.03)} ${q(cx + r * 0.67)},${q(cy + r * 0.02)}" ` +
-    `fill="none" stroke="${DB_INK}" stroke-width="${q(sw * 0.8)}" stroke-linecap="round"/>`;
-
-  // Dark Vegemite-style paste smear right behind ear/nape
-  if (smeared) {
-    s += `<path d="M${q(cx - r * 0.14)},${q(cy + r * 0.44)} ` +
-      `C${q(cx - r * 0.08)},${q(cy + r * 0.26)} ${q(cx + r * 0.08)},${q(cy + r * 0.16)} ${q(cx + r * 0.17)},${q(cy + r * 0.24)} ` +
-      `C${q(cx + r * 0.26)},${q(cy + r * 0.34)} ${q(cx + r * 0.20)},${q(cy + r * 0.56)} ${q(cx + r * 0.04)},${q(cy + r * 0.59)} ` +
-      `C${q(cx - r * 0.10)},${q(cy + r * 0.61)} ${q(cx - r * 0.18)},${q(cy + r * 0.54)} ${q(cx - r * 0.14)},${q(cy + r * 0.44)} Z" ` +
-      `fill="${SMEAR}"/>`;
-    // Glossy edge flecks
-    s += `<path d="M${q(cx - r * 0.04)},${q(cy + r * 0.29)} Q${q(cx + r * 0.06)},${q(cy + r * 0.24)} ${q(cx + r * 0.11)},${q(cy + r * 0.30)}" ` +
-      `fill="none" stroke="#4a2e1a" stroke-width="${q(sw * 0.9)}" stroke-linecap="round" opacity="0.75"/>`;
-    s += `<circle cx="${q(cx + r * 0.16)}" cy="${q(cy + r * 0.49)}" r="${q(r * 0.025)}" fill="#2f1c11"/>`;
-    s += `<circle cx="${q(cx - r * 0.06)}" cy="${q(cy + r * 0.63)}" r="${q(r * 0.022)}" fill="${SMEAR}"/>`;
+  const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
+  const keep = LOGS.map((l) => globalThis[l]);
+  LOGS.forEach((l) => { globalThis[l] = []; });
+  try {
+    s += drawGirl(g, { expr: { state: "calm", look: 0, up: 0 } }, { x: gx, y: gy, k, yaw: 118 }, { earSmear: smeared });
+  } finally {
+    LOGS.forEach((l, i) => { globalThis[l] = keep[i]; });
   }
-
-  // Main hair dome (back & side of head)
-  s += `<path d="M${q(cx - r * 0.68)},${q(cy + r * 0.36)} ` +
-    `C${q(cx - r * 0.78)},${q(cy - r * 0.38)} ${q(cx - r * 0.35)},${q(cy - r * 0.88)} ${q(cx + r * 0.18)},${q(cy - r * 0.82)} ` +
-    `C${q(cx + r * 0.58)},${q(cy - r * 0.76)} ${q(cx + r * 0.74)},${q(cy - r * 0.46)} ${q(cx + r * 0.70)},${q(cy - r * 0.18)} ` +
-    `Q${q(cx + r * 0.54)},${q(cy - r * 0.36)} ${q(cx + r * 0.30)},${q(cy - r * 0.28)} ` +
-    `Q${q(cx + r * 0.14)},${q(cy - r * 0.18)} ${q(cx + r * 0.18)},${q(cy + r * 0.02)} ` +
-    `Q${q(cx + r * 0.04)},${q(cy + r * 0.20)} ${q(cx - r * 0.18)},${q(cy + r * 0.38)} ` +
-    `Q${q(cx - r * 0.44)},${q(cy + r * 0.52)} ${q(cx - r * 0.68)},${q(cy + r * 0.36)} Z" ` +
-    `fill="${hair}" stroke="${DB_INK}" stroke-width="${q(sw)}" stroke-linejoin="round"/>`;
-
-  // Hair sheen band & strand lines
-  s += `<path d="M${q(cx - r * 0.44)},${q(cy - r * 0.44)} Q${q(cx + r * 0.02)},${q(cy - r * 0.68)} ${q(cx + r * 0.46)},${q(cy - r * 0.46)}" ` +
-    `fill="none" stroke="${sheen}" stroke-width="${q(r * 0.085)}" stroke-linecap="round" opacity="0.45"/>`;
-  s += `<path d="M${q(cx - r * 0.24)},${q(cy - r * 0.78)} Q${q(cx - r * 0.12)},${q(cy - r * 0.16)} ${q(cx - r * 0.22)},${q(cy + r * 0.32)}" ` +
-    `fill="none" stroke="${hairS}" stroke-width="${q(sw * 0.8)}" stroke-linecap="round" opacity="0.7"/>`;
-  s += `<path d="M${q(cx + r * 0.06)},${q(cy - r * 0.74)} Q${q(cx + r * 0.12)},${q(cy - r * 0.36)} ${q(cx + r * 0.02)},${q(cy + r * 0.10)}" ` +
-    `fill="none" stroke="${hairS}" stroke-width="${q(sw * 0.7)}" stroke-linecap="round" opacity="0.55"/>`;
-
-  // Prominent ear
-  s += `<path d="M${q(cx + r * 0.18)},${q(cy - r * 0.06)} ` +
-    `C${q(cx + r * 0.14)},${q(cy - r * 0.26)} ${q(cx + r * 0.36)},${q(cy - r * 0.28)} ${q(cx + r * 0.36)},${q(cy - r * 0.02)} ` +
-    `C${q(cx + r * 0.36)},${q(cy + r * 0.14)} ${q(cx + r * 0.20)},${q(cy + r * 0.24)} ${q(cx + r * 0.14)},${q(cy + r * 0.10)}" ` +
-    `fill="${skin}" stroke="${DB_INK}" stroke-width="${q(sw)}" stroke-linejoin="round"/>`;
-  s += `<path d="M${q(cx + r * 0.22)},${q(cy - r * 0.08)} Q${q(cx + r * 0.30)},${q(cy - r * 0.12)} ${q(cx + r * 0.26)},${q(cy + r * 0.06)}" ` +
-    `fill="none" stroke="${skinS}" stroke-width="${q(sw * 0.9)}" stroke-linecap="round"/>`;
-
-  // Woven braid hanging down left nape + yellow ribbon bow
-  const braidX = cx - r * 0.34;
-  for (let i = 0; i < 4; i++) {
-    const by = cy + r * (0.28 + i * 0.16);
-    const dx = (i % 2 === 0 ? -1 : 1) * r * 0.04;
-    s += `<ellipse cx="${q(braidX - r * 0.07 + dx)}" cy="${q(by)}" rx="${q(r * 0.11)}" ry="${q(r * 0.09)}" transform="rotate(-22 ${q(braidX - r * 0.07 + dx)} ${q(by)})" fill="${hair}" stroke="${DB_INK}" stroke-width="${q(sw * 0.9)}"/>`;
-    s += `<ellipse cx="${q(braidX + r * 0.07 + dx)}" cy="${q(by + r * 0.07)}" rx="${q(r * 0.11)}" ry="${q(r * 0.09)}" transform="rotate(22 ${q(braidX + r * 0.07 + dx)} ${q(by + r * 0.07)})" fill="${hairS}" stroke="${DB_INK}" stroke-width="${q(sw * 0.9)}"/>`;
-  }
-  // Yellow ribbon bow on braid near bottom of inset
-  const rbx = braidX - r * 0.02, rby = cy + r * 0.88;
-  s += `<g stroke="${DB_INK}" stroke-width="${q(sw * 0.8)}" stroke-linejoin="round">` +
-    `<path d="M${q(rbx)},${q(rby)} C${q(rbx - r * 0.24)},${q(rby - r * 0.16)} ${q(rbx - r * 0.22)},${q(rby + r * 0.14)} ${q(rbx)},${q(rby)} Z" fill="#f2df88"/>` +
-    `<path d="M${q(rbx)},${q(rby)} C${q(rbx + r * 0.24)},${q(rby - r * 0.16)} ${q(rbx + r * 0.22)},${q(rby + r * 0.14)} ${q(rbx)},${q(rby)} Z" fill="#e8d68a"/>` +
-    `<circle cx="${q(rbx)}" cy="${q(rby)}" r="${q(r * 0.06)}" fill="#f2df88"/>` +
-    `</g>`;
-
   s += `</g>`;
-  // Crisp outer circle border
-  s += `<circle cx="${q(cx)}" cy="${q(cy)}" r="${q(r)}" fill="none" stroke="${DB_INK}" stroke-width="${q(sw * 1.45)}"/>`;
+  s += `<circle cx="${q(cx)}" cy="${q(cy)}" r="${q(r)}" fill="none" stroke="${DB_INK}" stroke-width="${q(sw * 1.35)}"/>`;
   return s;
 }
 
@@ -233,7 +162,7 @@ export function makeGrandpa(owner = "grandpa") {
   return makeStock("man", {
     owner,
     head: "square",
-    hair: "crop",
+    hair: "receding",
     face: "beard",
     garment: "tunic",
     palette: "linen",
@@ -332,6 +261,21 @@ export function drawGrandpa(grandpa, pose = {}, at = {}, opts = {}) {
       const hy = rec.head ? rec.head[1] : rec.cy;
       if (Number.isFinite(hx) && Number.isFinite(hy)) {
         overExtra.push(drawBushHat(hx, hy, k, yaw));
+      }
+    } else if (!opts.hat && rec) {
+      // Subtle grey brushed-back hair texture ticks so hair doesn't read like a smooth swim-cap
+      const hx = rec.head ? rec.head[0] : rec.cx;
+      const hy = rec.head ? rec.head[1] : rec.cy;
+      if (Number.isFinite(hx) && Number.isFinite(hy)) {
+        const sw = Math.max(1.2, k * 0.022);
+        overExtra.push(
+          `<g fill="none" stroke="#9e988c" stroke-width="${q(sw)}" stroke-linecap="round" opacity="0.72">` +
+          `<path d="M${q(hx - k * 0.24)},${q(hy - k * 0.36)} Q${q(hx - k * 0.14)},${q(hy - k * 0.50)} ${q(hx)},${q(hy - k * 0.48)}"/>` +
+          `<path d="M${q(hx - k * 0.06)},${q(hy - k * 0.44)} Q${q(hx + k * 0.08)},${q(hy - k * 0.54)} ${q(hx + k * 0.22)},${q(hy - k * 0.44)}"/>` +
+          `<path d="M${q(hx - k * 0.32)},${q(hy - k * 0.24)} L${q(hx - k * 0.26)},${q(hy - k * 0.38)}"/>` +
+          `<path d="M${q(hx + k * 0.28)},${q(hy - k * 0.26)} L${q(hx + k * 0.20)},${q(hy - k * 0.40)}"/>` +
+          `</g>`
+        );
       }
     }
   }

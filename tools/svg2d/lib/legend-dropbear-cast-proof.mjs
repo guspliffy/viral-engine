@@ -18,6 +18,9 @@ import {
 } from "./legend-dropbear-cast.mjs";
 import { grain } from "./folklore/look.mjs";
 import { sitToStand } from "./kit/moves.mjs";
+import { actor } from "./folklore/stock/actions.mjs";
+import { reachTo, holdProp } from "./folklore/stock/hold.mjs";
+import { setVerandaHammock, setSleepOutScreen, setYardWide, setVerandaClimax } from "./legend-dropbear-sets.mjs";
 
 const require = createRequire(import.meta.url);
 const OUT = "d:\\viral engine\\drop-bear\\code-proofs\\code-02-cast-props-sheet.png";
@@ -72,28 +75,49 @@ function buildSvg() {
   // Circular behind-ear close-up inset
   s += drawEarInset(865, 315, 138, true);
 
-  // ---------------- BAND 2: GRANDPA (front w/ bush hat, 3/4 w/o hat, seated w/ torch & bat)
+  // ---------------- BAND 2: GRANDPA (front w/ bush hat, 3/4 w/o hat, seated w/ held torch & bat)
   const mFloor = 1280;
   const mK = 78;
+  const calmEye = { state: "calm", look: 0, up: 0 };
   // Front with battered wide-brimmed bush hat
-  s += drawGrandpa(grandpa, { expr: "stern" }, { x: 195, y: mFloor, k: mK, yaw: 0 }, { hat: true });
-  // 3/4 view without hat
-  s += drawGrandpa(grandpa, { expr: "calm" }, { x: 485, y: mFloor, k: mK, yaw: 42 }, { hat: false });
+  s += drawGrandpa(grandpa, { expr: calmEye }, { x: 195, y: mFloor, k: mK, yaw: 0 }, { hat: true });
+  // 3/4 view without hat (level calm gaze!)
+  s += drawGrandpa(grandpa, { expr: calmEye, head: { nod: 4, turn: 0, tilt: 0 } }, { x: 485, y: mFloor, k: mK, yaw: 42 }, { hat: false });
 
-  // Seated Grandpa with folding stool, torch & cricket bat
+  // Seated Grandpa with folding stool, torch & cricket bat HELD via reachTo + holdProp (ZERO floating props!)
   const seatX = 835, seatY = 1090;
   s += drawFoldingStool(seatX + 38, seatY);
   const sitPose = sitToStand(0, { dir: "up" }, grandpa.def.prop);
-  sitPose.expr = "stern";
-  s += drawGrandpa(
-    grandpa,
-    sitPose,
-    { x: seatX + 20, y: seatY + 195, k: 78, yaw: -52 },
-    { hat: false }
-  );
-  // Torch held raised on left side, Cricket bat resting across lap
-  s += drawTorch(715, 985, 0.54, { rot: 36, on: true, onLight: true, beamLen: 155, beamSpread: 72 });
-  s += drawCricketBat(795, 1110, 0.72, { rot: 4 });
+  sitPose.expr = calmEye;
+  sitPose.head = { ...(sitPose.head ?? {}), nod: 5 };
+  const A = actor(grandpa, { dir: -1 });
+  let st = { pose: sitPose, Y: -52, x: 0 };
+  // Right hand raises torch out forward-left
+  st = reachTo(A, st, "R", () => [-1.35, 3.85, 0.3], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "hold" });
+  // Left hand grips cricket bat handle across lap
+  st = reachTo(A, st, "L", () => [0.25, 2.35, 0.9], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "hold" });
+  const gpAt = { x: seatX + 20 + st.x * 78, y: seatY + 195, k: 78, yaw: st.Y };
+  const torchHeld = holdProp(grandpa, st.pose, gpAt, "R", {
+    id: "torch",
+    grip: [20, 0],
+    len: 100,
+    turn: true,
+    rot0: 180,
+    k: 0.52,
+    draw: (x, y, rot) => drawTorch(x, y, 0.52, { rot, on: true, onLight: true, beamLen: 180, beamSpread: 78 }),
+  });
+  const batHeld = holdProp(grandpa, st.pose, gpAt, "L", {
+    id: "bat",
+    grip: [68, 0],
+    len: 200,
+    turn: false,
+    rot0: 2,
+    k: 0.72,
+    draw: (x, y, rot) => drawCricketBat(x, y, 0.72, { rot }),
+  });
+  s += drawGrandpa(grandpa, st.pose, gpAt, { hat: false });
+  s += torchHeld.svg;
+  s += batHeld.svg;
 
   // ---------------- BAND 3: 4 HERO PROPS (zero text/labels!)
   // 1. Open brown glass jar full of glossy dark paste + detached yellow lid
@@ -111,11 +135,33 @@ function buildSvg() {
   return s;
 }
 
+function buildSetsPreviewSvg() {
+  const s1 = setVerandaHammock(0);
+  const s2 = setSleepOutScreen(0);
+  const s3 = setYardWide(0);
+  const s4 = setVerandaClimax(0);
+  const panel = (x, y, inner) =>
+    `<g transform="translate(${x},${y}) scale(0.5)"><svg width="1080" height="1920" viewBox="0 0 1080 1920">${inner}</svg></g>`;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+    `<rect width="${W}" height="${H}" fill="#15111c"/>` +
+    panel(0, 0, s1.back + s1.front) +
+    panel(540, 0, s2.back + s2.mesh + s2.front) +
+    panel(0, 960, s3.back + s3.front) +
+    panel(540, 960, s4.back + s4.front) +
+    `<line x1="540" y1="0" x2="540" y2="1920" stroke="#efe8c4" stroke-width="3" opacity="0.6"/>` +
+    `<line x1="0" y1="960" x2="1080" y2="960" stroke="#efe8c4" stroke-width="3" opacity="0.6"/>` +
+    `</svg>`
+  );
+}
+
 async function render() {
   const svg = buildSvg();
+  const setsSvg = buildSetsPreviewSvg();
+  const setsOut = "d:\\viral engine\\drop-bear\\code-proofs\\code-00-sets-preview.png";
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
-  const svgPath = OUT.replace(/\.png$/i, ".svg");
-  fs.writeFileSync(svgPath, svg, "utf8");
+  fs.writeFileSync(OUT.replace(/\.png$/i, ".svg"), svg, "utf8");
+  fs.writeFileSync(setsOut.replace(/\.png$/i, ".svg"), setsSvg, "utf8");
 
   let playwright;
   try {
@@ -132,10 +178,13 @@ async function render() {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     await page.setContent(`<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:#f7f1de">${svg}</body></html>`);
     await page.screenshot({ path: OUT, fullPage: false });
+    await page.setContent(`<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:#15111c">${setsSvg}</body></html>`);
+    await page.screenshot({ path: setsOut, fullPage: false });
   } finally {
     await browser.close();
   }
   console.log(`Rendered ${OUT} (${fs.statSync(OUT).size} bytes)`);
+  console.log(`Rendered ${setsOut} (${fs.statSync(setsOut).size} bytes)`);
 }
 
 render().catch((err) => {

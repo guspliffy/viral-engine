@@ -138,11 +138,14 @@ export function setVerandaHammock(t = 0) {
   back += tinselGarland(315, 1028, 572, 1028, 36, 59);
 
   // Massive smooth white-barked gum tree (right) + thick pale horizontal limb overhead
-  back += `<path d="M935,0 L1080,0 L1080,1520 L920,1520 Q960,820 935,0 Z" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
-  back += gumBarkPatches(925, 40, 155, 1440, 63);
+  const trunk1D = "M935,0 L1080,0 L1080,1520 L920,1520 Q960,820 935,0 Z";
+  const limb1D = "M975,180 Q680,130 340,165 Q230,175 130,145 L140,115 Q260,132 380,122 Q710,82 995,120 Z";
+  back += `<defs><clipPath id="dbT1"><path d="${trunk1D}"/></clipPath><clipPath id="dbL1"><path d="${limb1D}"/></clipPath></defs>`;
+  back += `<path d="${trunk1D}" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
+  back += `<g clip-path="url(#dbT1)">${gumBarkPatches(925, 40, 155, 1440, 63)}</g>`;
   // Thick overhanging branch across upper frame
-  back += `<path d="M975,180 Q680,130 340,165 Q230,175 130,145 L140,115 Q260,132 380,122 Q710,82 995,120 Z" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
-  back += gumBarkPatches(150, 95, 830, 95, 71);
+  back += `<path d="${limb1D}" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
+  back += `<g clip-path="url(#dbL1)">${gumBarkPatches(150, 95, 830, 95, 71)}</g>`;
 
   // Foreground hanging sickle gum leaves, 4 drifting leaves, red bottlebrush flowers
   let front = "";
@@ -346,8 +349,10 @@ export function setYardWide(t = 0) {
   back += `<rect x="755" y="1085" width="245" height="225" fill="#ffd26e" opacity="0.14"/>`;
 
   // Towering foreground white gum trunk on left arching overhead
-  back += `<path d="M-20,0 L125,0 Q135,520 115,1520 L-20,1520 Z" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
-  back += gumBarkPatches(0, 40, 125, 1450, 131);
+  const trunk3D = "M-20,0 L125,0 Q135,520 115,1520 L-20,1520 Z";
+  back += `<defs><clipPath id="dbT3"><path d="${trunk3D}"/></clipPath></defs>`;
+  back += `<path d="${trunk3D}" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
+  back += `<g clip-path="url(#dbT3)">${gumBarkPatches(0, 40, 125, 1450, 131)}</g>`;
   back += `<path d="M90,190 Q360,120 620,165 L615,120 Q360,72 80,130 Z" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3"/>`;
   back += gumLeafCluster(470, 155, 9, 1.05, 139);
 
@@ -389,8 +394,10 @@ export function setVerandaClimax(t = 0) {
   let back = nightSky("dbSky4", 740, 250, 125, 53);
 
   // Overhanging white gum branch from right
-  back += `<path d="M1080,260 Q820,190 520,245 L525,195 Q840,130 1080,195 Z" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
-  back += gumBarkPatches(540, 150, 540, 100, 173);
+  const limb4D = "M1080,260 Q820,190 520,245 L525,195 Q840,130 1080,195 Z";
+  back += `<defs><clipPath id="dbL4"><path d="${limb4D}"/></clipPath></defs>`;
+  back += `<path d="${limb4D}" fill="#eae4d8" stroke="${DB_INK}" stroke-width="3.5"/>`;
+  back += `<g clip-path="url(#dbL4)">${gumBarkPatches(540, 150, 540, 100, 173)}</g>`;
   back += gumLeafCluster(620, 235, 8, 1.05, 179);
 
   // Weatherboard house wall & warm-lit window + screen door receding diagonally
