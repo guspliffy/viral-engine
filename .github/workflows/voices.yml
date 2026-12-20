@@ -57,9 +57,20 @@ jobs:
             }
             const spec = JSON.parse(fs.readFileSync(linesPath, "utf8"));
             const allIds = (spec.lines || spec).filter(Array.isArray).map((r) => r[0]);
+            const allSet = new Set(allIds);
             const wanted = (process.env.IN_IDS || "").trim()
               ? process.env.IN_IDS.trim().split(/\s+/)
               : (Array.isArray(job.ids) && job.ids.length ? job.ids : allIds);
+            if (!wanted.length) {
+              console.error("No line IDs selected");
+              process.exit(1);
+            }
+            for (const id of wanted) {
+              if (!/^[A-Za-z0-9_-]+$/.test(id) || !allSet.has(id)) {
+                console.error("Invalid or unknown line ID:", id);
+                process.exit(1);
+              }
+            }
             const n = Math.max(1, Math.min(4, Number(process.env.IN_SHARDS || job.shards || 4), wanted.length));
             const buckets = Array.from({ length: n }, () => []);
             wanted.forEach((id, i) => buckets[i % n].push(id));
@@ -101,11 +112,14 @@ jobs:
           if [ ! -x engine/voice/.venv-vox/bin/python ]; then
             node engine/voice/setup.mjs --vox
           fi
-      - name: Synthesize shard ${{ matrix.s.i }} (${{ matrix.s.ids }})
+      - name: Synthesize shard ${{ matrix.s.i }}
         env:
           PYTHONUTF8: "1"
+          LINES_PATH: ${{ needs.plan.outputs.lines_path }}
+          SHARD_IDS: ${{ matrix.s.ids }}
         run: |
-          engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py "${{ needs.plan.outputs.lines_path }}" out/voices ${{ matrix.s.ids }}
+          read -r -a IDS <<< "$SHARD_IDS"
+          engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py "$LINES_PATH" out/voices "${IDS[@]}"
       - uses: actions/upload-artifact@v4
         with:
           name: voice-shard-${{ matrix.s.i }}
@@ -126,13 +140,6 @@ jobs:
           pattern: voice-shard-*
           merge-multiple: true
           path: out/voices
-      - name: Verify all WAVs with voicebright & voicecut
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
-          python3 -m pip install -q numpy
-          python3 qa/voicebright.py out/voices/*.wav || true
-          python3 qa/voicecut.py out/voices/*.wav || true
-          ls -la out/voices
       - uses: actions/upload-artifact@v4
         with:
           name: voices
@@ -140,3 +147,9 @@ jobs:
             out/voices/*.wav
             out/voices/*.words.json
           retention-days: 7
+      - name: Verify all WAVs with voicebright & voicecut
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg python3-numpy > /dev/null
+          ls -la out/voices
+          python3 qa/voicebright.py out/voices/*.wav
+          python3 qa/voicecut.py out/voices/*.wav

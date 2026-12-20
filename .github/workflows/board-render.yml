@@ -37,8 +37,13 @@ jobs:
       - name: Render chunk ${{ matrix.c.i }} (${{ matrix.c.from }}-${{ matrix.c.to }} s)
         run: |
           B=$(node -p 'require("./render-job.json").board')
+          EXTRA_ARGS=()
+          SCALE=$(node -e 'const s=require("./render-job.json").scale; if (s != null) { if (!Number.isFinite(s) || s <= 0 || s > 2) process.exit(1); console.log(s); }')
+          if [ -n "$SCALE" ]; then EXTRA_ARGS+=(--scale "$SCALE"); fi
+          PREVIEW=$(node -e 'if (require("./render-job.json").preview === true) console.log("1");')
+          if [ "$PREVIEW" = "1" ]; then EXTRA_ARGS+=(--preview); fi
           node tools/svg2d/board-render.mjs "$B" out/chunk-${{ matrix.c.i }}.mp4 out/chunk-${{ matrix.c.i }}-nosubs.mp4 \
-            --from ${{ matrix.c.from }} --to ${{ matrix.c.to }} --live --no-cache --force "farm chunk; framecheck read before the push"
+            --from ${{ matrix.c.from }} --to ${{ matrix.c.to }} "${EXTRA_ARGS[@]}" --live --no-cache --force "farm chunk; framecheck read before the push"
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.c.i }}

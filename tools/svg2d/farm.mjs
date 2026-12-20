@@ -16,13 +16,16 @@ import { writeFileSync, mkdtempSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { gate as limbGate } from "./limbgate.mjs";
 
-const a = process.argv.slice(2), o = { n: 20, extra: [], name: "", dry: false };
+const a = process.argv.slice(2), o = { n: 20, extra: [], name: "", dry: false, scale: null, preview: false };
 let board = null;
 for (let i = 0; i < a.length; i++) {
   if (a[i] === "--n") o.n = +a[++i]; else if (a[i] === "--name") o.name = a[++i]; else if (a[i] === "--extra") o.extra.push(a[++i]);
-  else if (a[i] === "--dry") o.dry = true; else if (a[i] === "--force") o.force = (a[++i] || "").trim(); else board = a[i];
+  else if (a[i] === "--dry") o.dry = true; else if (a[i] === "--force") o.force = (a[++i] || "").trim();
+  else if (a[i] === "--scale") o.scale = +a[++i]; else if (a[i] === "--720p") o.scale = 2 / 3; else if (a[i] === "--preview") o.preview = true;
+  else board = a[i];
 }
-if (!board || !o.name) { console.error("usage: farm.mjs <board.mjs> --name <video> [--n 20] [--extra <path>]... [--dry]"); process.exit(2); }
+if (o.scale !== null && (!Number.isFinite(o.scale) || o.scale <= 0 || o.scale > 2)) { console.error(`farm: invalid --scale ${o.scale} (must be > 0 and <= 2)`); process.exit(2); }
+if (!board || !o.name) { console.error("usage: farm.mjs <board.mjs> --name <video> [--n 20] [--720p | --scale <s>] [--preview] [--extra <path>]... [--dry]"); process.exit(2); }
 // limb gate (4 Dec 2026, Tokoloshe): no farm job while an arm / hand / leg / foot finding is untriaged or "real" (limbgate.mjs);
 // --force "<why>" pushes anyway and prints the reason
 if (!o.dry) {
@@ -38,7 +41,7 @@ for (let k = 1; k < o.n; k++) {
   if (b > lo + 1) { chunks.push([+lo.toFixed(5), +b.toFixed(5)]); lo = b; }
 }
 chunks.push([+lo.toFixed(5), Math.floor(D * FPS + 1e-6) / FPS]);   // the end on a whole frame, rounded DOWN: a DUR on a half frame (88.05, 102.95) broke the last chunk 3 times
-const job = { board, chunks };
+const job = { board, chunks, ...(o.scale ? { scale: +o.scale.toFixed(6) } : {}), ...(o.preview ? { preview: true } : {}) };
 console.log(`${chunks.length} chunks, longest ${Math.max(...chunks.map(([x, y]) => y - x)).toFixed(2)} s`);
 if (o.dry) { console.log(JSON.stringify(job)); process.exit(0); }
 
@@ -48,8 +51,8 @@ const wt = join(mkdtempSync(join(tmpdir(), "farm-")), "wt");
 git(["worktree", "add", "-q", "-b", branch, wt, "HEAD"]);
 try {
   writeFileSync(join(wt, "render-job.json"), JSON.stringify(job, null, 1) + "\n");
-  git(["add", "render-job.json"], wt);
-  for (const p of o.extra) { cpSync(p, join(wt, p), { recursive: true }); git(["add", "-f", p], wt); }
+  git(["add", "--sparse", "render-job.json"], wt);
+  for (const p of o.extra) { cpSync(p, join(wt, p), { recursive: true }); git(["add", "--sparse", "-f", p], wt); }
   git(["commit", "-q", "-m", `board farm job: ${board} (throwaway branch)`], wt);
   git(["-c", "push.negotiate=true", "push", "-q", "-u", "origin", branch], wt);
   console.log(`pushed ${branch}: the "Board render" workflow runs on it now`);
