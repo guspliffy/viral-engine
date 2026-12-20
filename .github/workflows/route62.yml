@@ -1,0 +1,65 @@
+name: Mothman Route 62 - Viral Engine narrator
+on:
+  push:
+    branches: ['preview/mothman-route62-20261220']
+    paths: ['.github/workflows/route62.yml']
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {part: p0, lines: 'L01 L02 L03 L04'}
+          - {part: p1, lines: 'L05 L06 L07 L08'}
+          - {part: p2, lines: 'L09 L10 L11 L12'}
+          - {part: p3, lines: 'L13 L14 L15 L16'}
+          - {part: p4, lines: 'L17 L18 L19 L20'}
+          - {part: p5, lines: 'L21 L22 L23 L24'}
+          - {part: p6, lines: 'L25 L26 L27 L28'}
+          - {part: p7, lines: 'L29 L30 L31 L32'}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_PROGRESS_BARS: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "180"
+      PIP_NO_CACHE_DIR: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /engine/voice/targets/reaper-ref.wav
+            /qa/voicebright.py
+            /qa/voicecut.py
+            /tools/svg2d/read-lines.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Set up the CPU reader
+        run: |
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -qq update
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -qq install -y ffmpeg libsndfile1 > /dev/null
+          python -m pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q voxcpm==2.0.3 torchcodec==0.7.0 'transformers>=4.51,<5' soundfile faster-whisper==1.2.1
+      - name: Read dialogue and run the Viral Engine voice checks
+        run: |
+          cat > preview-lines.json <<'LINES'
+          {"voices":{"N":{"ref":"engine/voice/targets/reaper-ref.wav","style":"intrigued male storyteller, low and close, read 15 percent faster, clear natural English, clean dry studio sound","pitch":0}},"lines":[["L01","N","They couldn't outrun Mothman.","urgent. one continuous line, stress outrun, natural pace, clear final consonants, dry studio sound"],["L02","N","They said they hit a hundred miles an hour.","incredulous, accelerating, natural pace, clear final consonants, dry studio sound"],["L03","N","His wings weren't even moving.","low chill, linger on moving, natural pace, clear final consonants, dry studio sound"],["L04","N","And that little squeak? They said it sounded like a mouse.","intimate, curious, tell a secret, natural pace, clear final consonants, dry studio sound"],["L05","N","That's how four people in Point Pleasant, West Virginia, described it.","confiding, natural American place name, natural pace, clear final consonants, dry studio sound"],["L06","N","It was almost midnight on November fifteenth, nineteen sixty-six.","draw the listener closer, natural pace, clear final consonants, dry studio sound"],["L07","N","Two couples drove past an old power plant.","quiet tension, natural pace, clear final consonants, dry studio sound"],["L08","N","Their headlights caught two red eyes.","mounting dread, natural pace, clear final consonants, dry studio sound"],["L09","N","Linda saw what looked like a man's legs. Wings folded behind him.","study the figure, uneasy, natural pace, clear final consonants, dry studio sound"],["L10","N","What she couldn't make out was a head.","quiet, emphasis on head, natural pace, clear final consonants, dry studio sound"],["L11","N","Roger hit the gas. On foot, the thing was clumsy.","sudden speed, urgency, natural pace, clear final consonants, dry studio sound"],["L12","N","They were getting away.","relief, softly, natural pace, clear final consonants, dry studio sound"],["L13","N","Until they saw it again. Ahead of them.","fearful realization, pause before ahead, natural pace, clear final consonants, dry studio sound"],["L14","N","It shot straight up.","fast, breathless, natural pace, clear final consonants, dry studio sound"],["L15","N","On Route sixty-two, Linda watched it glide back and forth over the trunk.","quickening dread, natural pace, clear final consonants, dry studio sound"],["L16","N","At the edge of town, it veered off into a field.","weary relief, natural pace, clear final consonants, dry studio sound"],["L17","N","They went to the police. A deputy went back to search.","intent, conversational, natural pace, clear final consonants, dry studio sound"],["L18","N","He found no creature. By the next night, people were hunting it with rifles.","subdued, stress rifles, natural pace, clear final consonants, dry studio sound"],["L19","N","The papers gave it a name. Mothman.","ominous, pause before Mothman, natural pace, clear final consonants, dry studio sound"],["L20","N","Some thought it was a stray sandhill crane.","reflective, measured, natural pace, clear final consonants, dry studio sound"],["L21","N","So how did a story about a strange bird become a warning of death?","quiet suspense, real question, natural pace, clear final consonants, dry studio sound"],["L22","N","Thirteen months later, the Silver Bridge was packed with holiday traffic.","sober, sympathetic, natural pace, clear final consonants, dry studio sound"],["L23","N","High above the Ohio River, something was giving way.","solemn, no drama, natural pace, clear final consonants, dry studio sound"],["L24","N","A flaw just a tenth of an inch deep lay hidden in a steel link.","quietly ominous, natural pace, clear final consonants, dry studio sound"],["L25","N","The link snapped.","quiet impact, natural pace, clear final consonants, dry studio sound"],["L26","N","On December fifteenth, nineteen sixty-seven, the bridge fell.","grave and restrained, natural pace, clear final consonants, dry studio sound"],["L27","N","Forty-six people died.","somber, respectful, natural pace, clear final consonants, dry studio sound"],["L28","N","Investigators traced the collapse to that fractured link.","measured, precise, natural pace, clear final consonants, dry studio sound"],["L29","N","In nineteen seventy-five, John Keel brought the sightings and the collapse together in The Mothman Prophecies.","conversational discovery, natural pace, clear final consonants, dry studio sound"],["L30","N","In the legend, those red eyes became an omen.","building toward a revelation, natural pace, clear final consonants, dry studio sound"],["L31","N","What if Mothman hadn't been chasing them?","intimate, questioning, natural pace, clear final consonants, dry studio sound"],["L32","N","What if he'd been trying to warn them?","quietly haunted, clear diction, natural pace, clear final consonants, dry studio sound"]],"tempo":1.08}
+          LINES
+          python -u tools/svg2d/read-lines.py preview-lines.json takes ${{ matrix.lines }}
+      - name: Save dialogue and word timings
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: route62-voices-${{ matrix.part }}
+          path: |
+            takes/???.wav
+            takes/???.words.json
+          if-no-files-found: warn
+          retention-days: 3
