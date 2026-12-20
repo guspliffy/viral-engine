@@ -1,0 +1,61 @@
+{
+  "_about": "The Yule Cat v3 (Jólakötturinn, Iceland, folklore recipe A, all code, v6 storytelling + 4-Peak/3-Creeping-Valley horror wave, 20 Dec 2026). 100% indoor turf-and-timber farmhouse kitchen (baðstofa) on Christmas Eve night, single casement-window breach point matching A+B Frost-Stalker lookbook & key-I1/I2/I3. Speakers: N narrator (reaper-ref.wav, tempo 1.15), K Sól (10-year-old girl, pronounced 'Soul', drude-kid-2-clean.wav, +3.5 dB, denoised), G Amma / Grandma (~70, drude-grandma-1-clean.wav, denoised).",
+  "tempo": 1.15,
+  "voices": {
+    "N": {
+      "ref": "engine/voice/targets/reaper-ref.wav",
+      "style": "intrigued, mysterious storyteller, close, low, tense"
+    },
+    "K": {
+      "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+      "style": "a girl of ten, clear, small and scared, not cute",
+      "gain_db": 3.5,
+      "af": "afftdn=nf=-42:tn=1,highshelf=f=6500:g=-3"
+    },
+    "G": {
+      "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+      "style": "an old Icelandic grandmother, weathered, urgent, fiercely protective",
+      "af": "highpass=f=70,afftdn=nf=-42:tn=1"
+    }
+  },
+  "say": {
+    "L03": "Soul, get back!",
+    "L05": "One small cape for Soul—Grandma's still on the needles.",
+    "L08": "The narrow window frame funneled its jaws straight at Soul's cape.",
+    "L14": "It breathed past Soul—straight at Grandma's old sleeve.",
+    "L15": "Soul followed its stare—as midnight tolled.",
+    "L24": "Soul whipped off her only new cape.",
+    "L27": "Amber eyes snapped to Soul's bare shoulders.",
+    "L28": "Soul—NO!"
+  },
+  "lines": [
+    ["L01", "N", "Never let Christmas night catch you without something new.", "low, close, ominous warning"],
+    ["L02", "N", "The Yule Cat smells old wool—and eats you.", "urgent, cold, lethal"],
+    ["L03", "G", "Sól, get back!", "sharp, terrified shout"],
+    ["L04", "N", "A claw slashed Grandma's yarn—and yanked the ball into the snow.", "fast, tense, breathless"],
+    ["L05", "N", "One small cape for Sól—Grandma's still on the needles.", "hushed, creeping gravity"],
+    ["L06", "K", "It itched—I thought you made it up so kids finish spinning wool!", "hushed, guilty, panicked whisper"],
+    ["L07", "N", "Glass shattered as Grandma snapped the front clasp shut.", "fast, sharp impact"],
+    ["L08", "N", "The narrow window frame funneled its jaws straight at Sól's cape.", "tight, rising terror"],
+    ["L09", "N", "Its black nose pressed the fresh wool.", "hushed, suspended dread"],
+    ["L10", "N", "Amber eyes narrowed—it hissed—and recoiled.", "sharp turn, stunned"],
+    ["L11", "N", "They jammed the heavy table across the sill.", "fast, desperate effort"],
+    ["L12", "K", "It worked!", "breathless, tearful relief"],
+    ["L13", "N", "Nothing pounded—only a pale eye slid to the crack.", "quiet, ice-cold creep"],
+    ["L14", "N", "It breathed past Sól—straight at Grandma's old sleeve.", "hushed, chilling dread"],
+    ["L15", "N", "Sól followed its stare—as midnight tolled.", "cold, sinking realization"],
+    ["L16", "G", "Twelve stitches left—I can finish!", "frantic, shaking resolve"],
+    ["L17", "N", "Chimes pounded as claws ripped the table sideways.", "urgent, driving terror"],
+    ["L18", "N", "Nine stitches. Six. The cut tail crept closer.", "tight, accelerating countdown"],
+    ["L19", "N", "Three left. The oak window frame exploded in snow.", "breathless, frantic escalation"],
+    ["L20", "N", "Two left—the cut end slipped through Grandma's fingers.", "crushing, heartbreaking snap"],
+    ["L21", "N", "The colossal Yule Cat stepped inside beneath the rafters.", "dark, towering dread"],
+    ["L22", "N", "Claws sank into the boards—measuring Grandma's throat.", "ice-cold, deadly whisper"],
+    ["L23", "G", "Don't take it off—stay back!", "terrified, fierce pleading"],
+    ["L24", "N", "Sól whipped off her only new cape.", "urgent, decisive heartbreak"],
+    ["L25", "N", "Wrapped Grandma—and snapped the clasp shut.", "aching, selfless courage"],
+    ["L26", "N", "It lunged—smelled fresh wool—and jerked back.", "fast, breathless turn"],
+    ["L27", "N", "Amber eyes snapped to Sól's bare shoulders.", "ice-cold, razor-sharp dread"],
+    ["L28", "G", "Sól—NO!", "raw, horrified scream"]
+  ]
+}
