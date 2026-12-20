@@ -14,7 +14,7 @@ function nightSky(id, moonX, moonY, moonR, seed = 1, opts = {}) {
   let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">` +
     `<stop offset="0%" stop-color="#141134"/><stop offset="48%" stop-color="#1e1b4d"/><stop offset="100%" stop-color="#2a2764"/>` +
     `</linearGradient></defs>`;
-  s += `<rect width="${W}" height="${H}" fill="url(#${id})"/>`;
+  s += `<rect x="-600" y="-600" width="${W + 1200}" height="${H + 1200}" fill="url(#${id})"/>`;
 
   // Subtle horizontal indigo-violet night cloud bands
   const clouds = opts.clouds ?? [
@@ -28,10 +28,10 @@ function nightSky(id, moonX, moonY, moonR, seed = 1, opts = {}) {
     s += `<path d="${smoothPath(wob(pts, seed * 31 + i * 17, 6, 48), true, 0.5)}" fill="#2e2a66" opacity="0.55"/>`;
   });
 
-  // Seeded pinprick stars
-  for (let i = 0; i < 38; i++) {
-    const sx = hash(seed * 7 + i * 3.1) * W;
-    const sy = hash(seed * 11 + i * 5.7) * 780;
+  // Seeded pinprick stars (including upper bleed margin for upward camera pans like S19)
+  for (let i = 0; i < 52; i++) {
+    const sx = -200 + hash(seed * 7 + i * 3.1) * (W + 400);
+    const sy = -360 + hash(seed * 11 + i * 5.7) * 1140;
     const sr = 1.0 + hash(seed + i * 2.3) * 1.9;
     s += `<circle cx="${q(sx)}" cy="${q(sy)}" r="${q(sr)}" fill="${E.moonDisc}" opacity="${q(0.28 + 0.52 * hash(i * 9.3))}"/>`;
   }
@@ -427,35 +427,35 @@ export function setSleepOutScreen(t = 0, opts = {}) {
   back += sickleLeaf(88, 560, 22, 92, 14, 41);
 
   // ---- SLEEP-OUT SLOPING CORRUGATED TIN CEILING UNDERSIDE & TIMBER RAFTERS ----
-  const ceilD = "M0,0 L1080,0 L1080,226 L0,256 Z";
+  const ceilD = "M-320,-420 L1400,-420 L1400,226 L-320,256 Z";
   const ccid = uid("slc");
   back += `<clipPath id="${ccid}"><path d="${ceilD}"/></clipPath>`;
   back += `<path d="${ceilD}" fill="#504d64"/>`;
   back += `<g clip-path="url(#${ccid})">`;
-  for (let i = -2; i < 26; i++) {
+  for (let i = -8; i < 34; i++) {
     const rx = i * 44;
-    back += `<line x1="${rx}" y1="0" x2="${rx + 84}" y2="260" stroke="#76748a" stroke-width="11" opacity="0.62"/>`;
-    back += `<line x1="${rx + 14}" y1="0" x2="${rx + 98}" y2="260" stroke="#2d293e" stroke-width="8" opacity="0.72"/>`;
+    back += `<line x1="${rx}" y1="-420" x2="${rx + 180}" y2="260" stroke="#76748a" stroke-width="11" opacity="0.62"/>`;
+    back += `<line x1="${rx + 14}" y1="-420" x2="${rx + 194}" y2="260" stroke="#2d293e" stroke-width="8" opacity="0.72"/>`;
     if (hash(i * 19 + 3) > 0.52) {
-      back += `<line x1="${rx + 6}" y1="0" x2="${rx + 66}" y2="185" stroke="${E.tinRust}" stroke-width="16" opacity="0.58"/>`;
+      back += `<line x1="${rx + 6}" y1="-120" x2="${rx + 86}" y2="185" stroke="${E.tinRust}" stroke-width="16" opacity="0.58"/>`;
     }
   }
   // Heavy diagonal roof rafters
-  [[230, 0, 355, 240], [665, 0, 775, 228]].forEach(([x0, y0, x1, y1]) => {
+  [[130, -320, 355, 240], [565, -320, 775, 228]].forEach(([x0, y0, x1, y1]) => {
     back += `<path d="M${P(x0, y0)} L${P(x0 + 48, y0)} L${P(x1 + 48, y1)} L${P(x1, y1)} Z" fill="#684342" stroke="${INK}" stroke-width="3.2"/>`;
   });
   back += `</g>`;
-  back += `<path d="M0,218 L1080,185 L1080,235 L0,262 Z" fill="#5e3e3c" stroke="${INK}" stroke-width="3.2"/>`;
+  back += `<path d="M-320,224 L1400,180 L1400,235 L-320,268 Z" fill="#5e3e3c" stroke="${INK}" stroke-width="3.2"/>`;
 
   // ---- TEAL-SLATE TIMBER FRAME & TONGUE-AND-GROOVE WALL BOARDS ----
   // Side framing stiles around wide fly-screen window (x=112..968, y=228..945)
-  back += `<rect x="0" y="232" width="112" height="730" fill="#355564" stroke="${INK}" stroke-width="3.2"/>`;
-  back += `<rect x="968" y="218" width="112" height="744" fill="#355564" stroke="${INK}" stroke-width="3.2"/>`;
-  // Lower teal-blue tongue-and-groove vertical boards (y=945..1920)
-  back += `<rect x="0" y="945" width="1080" height="975" fill="${E.sleepWall}" stroke="${INK}" stroke-width="3.2"/>`;
-  for (let bx = 0; bx < 1080; bx += 68) {
-    back += `<line x1="${bx}" y1="945" x2="${bx}" y2="1920" stroke="#223946" stroke-width="3.2" opacity="0.78"/>`;
-    back += `<line x1="${bx + 4}" y1="945" x2="${bx + 4}" y2="1920" stroke="#547688" stroke-width="1.6" opacity="0.32"/>`;
+  back += `<rect x="-320" y="232" width="432" height="730" fill="#355564" stroke="${INK}" stroke-width="3.2"/>`;
+  back += `<rect x="968" y="218" width="432" height="744" fill="#355564" stroke="${INK}" stroke-width="3.2"/>`;
+  // Lower teal-blue tongue-and-groove vertical boards (extended down to y=2500 for low camera pans)
+  back += `<rect x="-320" y="945" width="1720" height="1555" fill="${E.sleepWall}" stroke="${INK}" stroke-width="3.2"/>`;
+  for (let bx = -272; bx < 1360; bx += 68) {
+    back += `<line x1="${bx}" y1="945" x2="${bx}" y2="2500" stroke="#223946" stroke-width="3.2" opacity="0.78"/>`;
+    back += `<line x1="${bx + 4}" y1="945" x2="${bx + 4}" y2="2500" stroke="#547688" stroke-width="1.6" opacity="0.32"/>`;
   }
   // Warm bedside lamp wall bounce (smooth Gaussian air, ZERO hard circles!)
   back += air({ x: 855, y: 1265, r: 290, col: E.lampGlow, a: 0.34 });

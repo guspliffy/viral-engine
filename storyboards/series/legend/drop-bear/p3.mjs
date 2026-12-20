@@ -50,19 +50,21 @@ function drawPorchChair(cx, floorY, sc = 1) {
     `</g>`;
 }
 
-// Helper for Grandpa seated on veranda watch (shared across S18, S20, S21)
-function drawGrandpaWatch(t, { cx = 605, cy = 1458, k = 50, yaw = -34, torchRot = 175, beamLen = 260, beamSpread = 95, headTurn = 0, headNod = 0 } = {}) {
+// Helper for Grandpa seated on veranda watch (shared across S18, S19, S20, S21)
+function drawGrandpaWatch(t, { cx = 605, cy = 1458, k = 50, yaw = -34, torchRot = 175, beamLen = 260, beamSpread = 95, headTurn = 0, headNod = 0, blink = 0, brAmp = 0.015 } = {}) {
   const gpSit = sitToStand(0, { dir: "up" }, grandpa.def.prop);
   gpSit.expr = { state: "calm", look: yaw < 0 ? -0.2 : 0.2, up: 0 };
+  gpSit.blink = blink;
+  gpSit.breath = 0.5 + Math.sin(t * 2.1) * 0.45;
   gpSit.head = {
-    nod: headNod + Math.sin(t * 1.4) * 1.1,
+    nod: headNod + Math.sin(t * 1.4) * 1.3,
     turn: headTurn,
-    tilt: Math.sin(t * 0.9) * 0.8,
+    tilt: Math.sin(t * 0.9) * 0.9,
   };
 
   let st = { pose: gpSit, Y: yaw, x: 0 };
   // Subtle breathing sway on reach targets
-  const br = Math.sin(t * 1.8) * 0.015;
+  const br = Math.sin(t * 1.8) * brAmp;
   st = reachTo(A_gp, st, "R", () => [1.02, 2.52 + br, 0.84], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "hold" });
   st = reachTo(A_gp, st, "L", () => [0.24, 2.24 + br, 0.88], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "hold" });
 
@@ -96,8 +98,8 @@ function drawGrandpaWatch(t, { cx = 605, cy = 1458, k = 50, yaw = -34, torchRot 
   return svg;
 }
 
-// Helper for Girl peering behind the sleep-out fly-screen bay (S18, S20)
-function drawGirlWindow(t, { x = 845, y = 1440, k = 48, yaw = -48, expr } = {}) {
+// Helper for Girl peering behind the sleep-out fly-screen bay (S18, S19, S20, S21)
+function drawGirlWindow(t, { x = 845, y = 1458, k = 48, yaw = -48, expr } = {}) {
   const gPose = {
     expr: expr ?? { state: "calm", look: -1, up: 0 },
     head: { nod: -4 + Math.sin(t * 1.6) * 1.0, turn: 0, tilt: Math.sin(t * 1.1) * 0.6 },
@@ -115,17 +117,17 @@ function drawGirlWindow(t, { x = 845, y = 1440, k = 48, yaw = -48, expr } = {}) 
 // Helper for Girl seated in bed behind the purple wattle quilt (S15, S16, S17)
 function drawGirlInBed(t, { x = 365, y = 1765, k = 130, yaw = 18, expr, pose, tremble = 0 } = {}) {
   logSurface({ id: "floor", a: [0, y], b: [1080, y] });
-  const tx = tremble ? Math.sin(t * 48) * tremble : 0;
-  const ty = tremble ? Math.cos(t * 41) * tremble * 0.4 : 0;
-  const gAt = { x: x + tx, y: y + ty, k, yaw, on: "floor" };
+  const gAt = { x, y, k, yaw, on: "floor" };
   let p = pose;
   if (!p) {
     const sitP = sitToStand(0, { dir: "up" }, girl.def.prop);
     sitP.expr = expr ?? { state: "fear", up: -0.6 };
-    sitP.head = { nod: -12 + Math.sin(t * 2.2) * 1.2, turn: 0, tilt: Math.sin(t * 1.5) * 0.8 };
+    const trNod = tremble ? Math.sin(t * 34) * tremble * 0.8 : 0;
+    const trTurn = tremble ? Math.cos(t * 29) * tremble * 0.8 : 0;
+    sitP.head = { nod: -12 + Math.sin(t * 2.2) * 1.2 + trNod, turn: trTurn, tilt: Math.sin(t * 1.5) * 0.8 };
     let st = { pose: sitP, Y: yaw, x: 0 };
-    st = reachTo(A_girl, st, "L", () => [0.68, 3.16, 0.85], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "grip" });
-    st = reachTo(A_girl, st, "R", () => [0.46, 3.12, 0.94], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "grip" });
+    st = reachTo(A_girl, st, "L", () => [0.64, 2.90, 0.85], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "open" });
+    st = reachTo(A_girl, st, "R", () => [-0.18, 2.86, 0.94], { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: "open" });
     p = st.pose;
   } else if (expr) {
     p = { ...p, expr };
@@ -143,7 +145,7 @@ function draw15(t, x) {
   resetCastIds();
   LK.mood(lerp(0.84, 0.92, p));
 
-  const pushAmt = lerp(0.88, 1.48, ease(p));
+  const pushAmt = lerp(0.95, 1.75, ease(p));
   const S = setSleepOutScreen(t, {
     bulgeLeft: [344, 682],
     bulgeRight: [736, 682],
@@ -154,8 +156,8 @@ function draw15(t, x) {
   const wireT = x.CUES?.WIRE_BULGE?.[0] ?? (x.t0 + 1.3);
   const shud = t >= wireT ? Math.sin(t * 62) * 2.4 : Math.sin(t * 14) * 0.4;
   const cx = 540;
-  const cy = lerp(705, 675, ease(p));
-  const s = lerp(1.36, 1.52, ease(p));
+  const cy = lerp(790, 765, ease(p));
+  const s = lerp(1.26, 1.38, ease(p));
 
   const [wx0, wy0, wx1, wy1] = S.windowBox;
   const wcid = uid("wc15");
@@ -181,7 +183,7 @@ function draw15(t, x) {
 
   const [bsx, bsy] = toScr(540, 615, cx, cy, s, shud);
   x.face(bsx, bsy, 115 * s);
-  const [gsx, gsy] = toScr(365, 1185, cx, cy, s, shud);
+  const [gsx, gsy] = toScr(332, 1310, cx, cy, s, shud);
   if (gsy < 1850) x.face(gsx, gsy, 68 * s);
 
   return `<g transform="${cam(cx, cy, s, shud)}">${scene}</g>` + postFx(t);
@@ -195,20 +197,26 @@ function draw16(t, x) {
   LK.resetIds();
   resetCastIds();
 
-  const tRec = x.CUES?.SNIFF_RECOIL?.[1] ?? (x.t0 + 1.28);
-  const recP = ease(clamp((t - tRec) / 0.85));
-  const recCam = ease(clamp((t - tRec) / 1.1));
-  const pushP = ease(clamp((t - tRec) / 0.35));
+  let wRec = null;
+  try { wRec = x.word("L16", "recoiled"); } catch {}
+  const tRec = wRec != null ? Math.max(x.t0 + 1.55, wRec - 0.12) : x.t0 + x.dur * 0.56;
+  const uRec = tRec - x.t0;
+  const recP = ease(clamp((t - tRec) / 1.10));
+  const recCam = ease(clamp((t - tRec) / 1.15));
+  const pushP = ease(clamp((t - tRec) / 0.40));
   const isRecoil = t >= tRec;
 
   LK.mood(lerp(0.90, 0.25, ease(clamp((t - tRec) / 1.2))));
 
-  const sniffBreath = Math.sin(x.u * 6) * 0.08;
+  const inhaleWave = Math.sin(clamp(x.u / 1.4) * Math.PI);
+  const inhaleAtRec = Math.sin(clamp(uRec / 1.4) * Math.PI);
   const springRipple = isRecoil ? Math.sin((t - tRec) * 26) * 0.14 * Math.exp(-(t - tRec) * 4.5) : 0;
-  const pushAmt = isRecoil ? Math.max(0, lerp(1.38, 0.0, pushP) + springRipple) : 1.38 + sniffBreath;
+  const pushAmt = isRecoil ? Math.max(0, lerp(1.45, 0.0, pushP) + springRipple) : 1.45 + inhaleWave * 0.16;
 
-  const bearY = isRecoil ? lerp(625, 110, recP) : 625 + Math.sin(x.u * 6) * 3.5;
-  const bearScale = isRecoil ? lerp(1.16, 0.92, recP) : 1.16 + sniffBreath * 0.04;
+  const baseBearY = 632 + Math.sin(uRec * 4.5) * 8;
+  const bearY = isRecoil ? lerp(baseBearY, 140, recP) : 632 + Math.sin(x.u * 4.5) * 8;
+  const baseBearScale = 1.16 + inhaleAtRec * 0.05;
+  const bearScale = isRecoil ? lerp(baseBearScale, 0.92, recP) : 1.16 + inhaleWave * 0.05;
   const bearFace = isRecoil ? "snarl" : "sniff";
 
   const S = setSleepOutScreen(t, {
@@ -219,7 +227,7 @@ function draw16(t, x) {
   });
 
   const cx = 540;
-  const cy = lerp(655, 765, recCam);
+  const cy = lerp(760, 820, recCam);
   const s = lerp(1.34, 1.12, recCam);
   const shud = isRecoil && t - tRec < 0.35 ? Math.sin((t - tRec) * 58) * 3.2 * (1 - (t - tRec) / 0.35) : 0;
 
@@ -243,7 +251,7 @@ function draw16(t, x) {
     const [bsx, bsy] = toScr(540, bearY - 12, cx, cy, s, shud);
     if (bsy - 110 * s >= 410) x.face(bsx, bsy, 110 * s);
   }
-  const [gsx, gsy] = toScr(365, 1185, cx, cy, s, shud);
+  const [gsx, gsy] = toScr(332, 1310, cx, cy, s, shud);
   if (gsy < 1850) x.face(gsx, gsy, 68 * s);
 
   return `<g transform="${cam(cx, cy, s, shud)}">${scene}</g>` + postFx(t);
@@ -252,15 +260,6 @@ function draw16(t, x) {
 // ============================================================================
 // S17 · Breathless Realization (L17, CAP_Y = 380)
 // ============================================================================
-const earCupClipCache = { dur: -1, clip: null };
-function getEarCupClip(dur) {
-  if (Math.abs(earCupClipCache.dur - dur) > 0.05) {
-    earCupClipCache.dur = dur;
-    earCupClipCache.clip = A_girl.earCup(dur, { yaw: 42 });
-  }
-  return earCupClipCache.clip;
-}
-
 function draw17(t, x) {
   const p = clamp(x.u / Math.max(0.001, x.dur));
   LK.resetIds();
@@ -272,23 +271,35 @@ function draw17(t, x) {
   const cy = lerp(1240, 1210, ease(p));
   const s = lerp(1.34, 1.44, ease(p));
 
-  const clip = getEarCupClip(x.dur);
-  const st = play(x.u, clip);
-  const gPose = {
-    ...st.pose,
-    expr: { state: "calm", look: 0.2, up: -0.1 },
-    head: { ...(st.pose.head ?? {}), nod: (st.pose.head?.nod ?? 0) + Math.sin(t * 1.4) * 1.2 },
+  const sitP = sitToStand(0, { dir: "up" }, girl.def.prop);
+  sitP.expr = { state: "calm", look: 0.2, up: -0.1 };
+  sitP.head = { nod: -4 + Math.sin(t * 1.4) * 1.2, turn: 0, tilt: Math.sin(t * 1.1) * 0.8 };
+  const br = Math.sin(t * 1.8) * 0.015;
+  const targetAt = (u) => {
+    const rp = ease(clamp(u / 0.75));
+    return [
+      lerp(-0.12, -0.72, rp),
+      lerp(3.04, 3.28, rp) + br,
+      lerp(0.85, -0.30, rp),
+    ];
   };
+  let st = { pose: sitP, Y: 42, x: 0 };
+  st = reachTo(A_girl, st, "L", () => [0.58, 2.86 + br, 0.85], {
+    t: x.u, t0: -1, t1: x.dur + 1, ramp: 0.25, step: false, pose: "open",
+  });
+  st = reachTo(A_girl, st, "R", targetAt, {
+    t: x.u, t0: -1, t1: x.dur + 1, ramp: 0.25, step: false, pose: "open", touch: { id: "girl" },
+  });
 
   let scene = S.back;
   scene += S.mesh;
   scene += S.bedBack;
-  scene += drawGirlInBed(t, { x: 375, y: 1765, k: 132, yaw: 42, pose: gPose });
+  scene += drawGirlInBed(t, { x: 375, y: 1765, k: 132, yaw: 42, pose: st.pose });
   scene += S.quiltFront;
   scene += drawJar(975, 1345, 0.72, { state: "closed" });
   scene += air({ x: 850, y: 1265, r: 340, col: E.lampGlow, a: lerp(0.14, 0.22, ease(p)), faces: faceBoxes() });
 
-  const [gsx, gsy] = toScr(375, 1175, cx, cy, s);
+  const [gsx, gsy] = toScr(302, 1303, cx, cy, s);
   x.face(gsx, gsy, 72 * s);
 
   return `<g transform="${cam(cx, cy, s)}">${scene}</g>` + postFx(t, 0.032);
@@ -310,22 +321,25 @@ function draw18(t, x) {
 
   logSurface({ id: "floor", a: [0, 1458], b: [1080, 1458] });
 
-  const turnEnv = Math.sin(clamp((p - 0.45) / 0.4) * Math.PI);
-  const headTurn = p >= 0.45 && p <= 0.85 ? lerp(0, 22, turnEnv) : 0;
-  const headNod = p >= 0.45 && p <= 0.85 ? 6 * turnEnv : 0;
+  const turnEnv = Math.sin(clamp((p - 0.30) / 0.50) * Math.PI);
+  const headTurn = p >= 0.30 && p <= 0.80 ? lerp(0, 26, turnEnv) : 0;
+  const headNod = p >= 0.30 && p <= 0.80 ? 7 * turnEnv : 0;
+  const gpBlink = p > 0.35 && p < 0.43 ? 1 : 0;
 
   let scene = S.back;
-  scene += drawGirlWindow(t, { x: 845, y: 1440, k: 48, yaw: -48, expr: { state: "calm", look: -1, up: 0 } });
+  scene += drawGirlWindow(t, { x: 845, y: 1458, k: 48, yaw: -48, expr: { state: "calm", look: -1, up: 0 } });
   scene += drawGrandpaWatch(t, {
     cx: 605,
     cy: 1458,
     k: 50,
     yaw: -34,
-    torchRot: 175 + Math.sin(t * 1.1) * 4,
+    torchRot: 175 + Math.sin(x.u * 1.6) * 10,
     beamLen: 260,
     beamSpread: 95,
     headTurn,
     headNod,
+    blink: gpBlink,
+    brAmp: 0.025,
   });
   scene += S.porchFront;
   scene += S.frontOnly;
@@ -352,10 +366,14 @@ function draw19(t, x) {
   const cy = lerp(495, 560, ease(p));
   const s = lerp(1.26, 1.10, ease(p));
 
+  logSurface({ id: "floor", a: [0, 1458], b: [1080, 1458] });
+
   const leftDx = lerp(0, -420, ease(p));
   const rightDx = lerp(0, 390, ease(p));
 
   let scene = S.back;
+  scene += drawGirlWindow(t, { x: 845, y: 1458, k: 48, yaw: -48, expr: { state: "calm", look: -1, up: 0 } });
+  scene += drawGrandpaWatch(t, { cx: 605, cy: 1458, k: 50, yaw: -22, torchRot: 175 + Math.sin(x.u * 1.4) * 6 });
   scene += S.porchFront;
   scene += S.frontOnly;
 
@@ -394,7 +412,7 @@ function draw20(t, x) {
   logSurface({ id: "floor", a: [0, 1458], b: [1080, 1458] });
 
   let scene = S.back;
-  scene += drawGirlWindow(t, { x: 845, y: 1440, k: 48, yaw: -48, expr: { state: "fear", up: 0.45, look: -0.45 } });
+  scene += drawGirlWindow(t, { x: 845, y: 1458, k: 48, yaw: -48, expr: { state: "fear", up: 0.45, look: -0.45 } });
   scene += drawGrandpaWatch(t, {
     cx: 605,
     cy: 1458,
@@ -418,16 +436,19 @@ function draw20(t, x) {
     else if (i === 1) openP = clamp((x.u - 0.55) / 0.25);
     else openP = clamp((t - (cascadeStart + (i - 2) * 0.14)) / 0.22);
     if (openP > 0.01) {
-      scene += DB.eyeGlints(ex, ey, 0.80 + (i % 2) * 0.14, { blink: lerp(0.95, 0, ease(openP)), t });
+      scene += DB.eyeGlints(ex, ey, 0.92 + (i % 2) * 0.16, { blink: lerp(0.95, 0, ease(openP)), t });
     }
   });
 
-  // Three huge hanging drop bears emerging from shadow on S.branches
-  const bearOp = lerp(0.32, 1.0, ease(clamp((p - 0.12) / 0.55)));
+  // Three huge moonlit grey-furred hanging drop bears emerging on S.branches
+  const bearOp = lerp(0.45, 1.0, ease(clamp((p - 0.10) / 0.45)));
+  scene += air({ x: 535, y: 315, r: 95, col: E.moonHalo, a: 0.22 * bearOp });
+  scene += air({ x: 242, y: 730, r: 95, col: E.moonHalo, a: 0.22 * bearOp });
+  scene += air({ x: 920, y: 653, r: 95, col: E.moonHalo, a: 0.22 * bearOp });
   scene += `<g opacity="${bearOp.toFixed(3)}">`;
-  scene += DB.drawHang(535, 196, 0.36, { face: "dark", sil: "#1a2234", armSpread: 0.85, reachY: 18, t, seed: 101 });
-  scene += DB.drawHang(242, 622, 0.32, { face: "dark", sil: "#1a2234", armSpread: 0.82, reachY: 14, t, seed: 102 });
-  scene += DB.drawHang(920, 545, 0.32, { face: "dark", sil: "#1a2234", armSpread: 0.82, reachY: 14, t, seed: 103 });
+  scene += DB.drawHang(535, 196, 0.38, { face: "snarl", sil: null, armSpread: 0.85, reachY: 18, t, seed: 101 });
+  scene += DB.drawHang(242, 622, 0.34, { face: "sniff", sil: null, armSpread: 0.82, reachY: 14, t, seed: 102 });
+  scene += DB.drawHang(920, 545, 0.34, { face: "sniff", sil: null, armSpread: 0.82, reachY: 14, t, seed: 103 });
   scene += `</g>`;
 
   scene += S.frontOnly;
@@ -457,9 +478,9 @@ function draw21(t, x) {
   LK.mood(lerp(0.72, 0.82, p));
 
   const S = setYardWide(t);
-  const cx = lerp(608, 600, ease(p));
-  const cy = lerp(1285, 1265, ease(p));
-  const s = lerp(2.15, 2.48, ease(p));
+  const cx = lerp(590, 598, ease(p));
+  const cy = lerp(1245, 1225, ease(p));
+  const s = lerp(2.65, 3.05, ease(p));
 
   logSurface({ id: "floor", a: [0, 1458], b: [1080, 1458] });
 
@@ -472,7 +493,7 @@ function draw21(t, x) {
   scene += `<path d="M510,${(1095 + lerp(-28, 12, ease(p))).toFixed(1)} C555,1070 635,1080 675,${(1140 + lerp(-20, 26, ease(p))).toFixed(1)} C695,1185 680,1245 645,1270 C595,1290 540,1260 518,1215 Z"/>`;
   scene += `</g>`;
 
-  scene += drawGirlWindow(t, { x: 845, y: 1440, k: 48, yaw: -48, expr: { state: "fear", up: 0.3, look: -0.6 } });
+  scene += drawGirlWindow(t, { x: 845, y: 1458, k: 48, yaw: -48, expr: { state: "fear", up: 0.3, look: -0.6 } });
   scene += drawGrandpaWatch(t, {
     cx: 605,
     cy: 1458,
@@ -482,10 +503,11 @@ function draw21(t, x) {
     beamLen: 300,
     beamSpread: 110,
   });
+  scene += air({ x: 645, y: 1220, r: 90, col: E.lampGlow, a: 0.28 });
   scene += S.porchFront;
   scene += S.frontOnly;
 
-  const [gpsx, gpsy] = toScr(605, 1265, cx, cy, s);
+  const [gpsx, gpsy] = toScr(652, 1219, cx, cy, s);
   x.face(gpsx, gpsy, 32 * s);
 
   return `<g transform="${cam(cx, cy, s)}">${scene}</g>` + postFx(t);

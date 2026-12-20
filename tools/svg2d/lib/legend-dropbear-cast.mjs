@@ -193,7 +193,7 @@ export function makeGrandpa(owner = "grandpa") {
 }
 
 // Battered wide-brimmed brown felt Australian bush hat fitted to Grandpa's head frame
-export function drawBushHat(cx, cy, k, yaw = 0) {
+export function drawBushHat(cx, cy, k, yaw = 0, headRot = 0) {
   const f = Math.min(1, Math.abs(yaw) / 90);
   const dir = yaw >= 0 ? 1 : -1;
   const sw = Math.max(1.8, k * 0.032);
@@ -202,10 +202,10 @@ export function drawBushHat(cx, cy, k, yaw = 0) {
   const brimH = k * 0.21;
   const crownW = k * (0.48 - f * 0.03);
   const crownH = k * 0.46;
-  const tilt = dir * f * 2.5;
+  const tilt = dir * f * 2.5 + headRot;
 
   return (
-    `<g transform="rotate(${q(tilt)} ${q(cx)} ${q(brimY)})" stroke="${DB_INK}" stroke-width="${q(sw)}" stroke-linejoin="round">` +
+    `<g transform="rotate(${q(tilt)} ${q(cx)} ${q(cy)})" stroke="${DB_INK}" stroke-width="${q(sw)}" stroke-linejoin="round">` +
     // Brim under-shadow
     `<ellipse cx="${q(cx)}" cy="${q(brimY + k * 0.035)}" rx="${q(brimW * 0.96)}" ry="${q(brimH * 0.85)}" fill="#432f1e"/>` +
     // Main wide brim
@@ -261,7 +261,7 @@ export function drawGrandpa(grandpa, pose = {}, at = {}, opts = {}) {
       const hx = rec.head ? rec.head[0] : rec.cx;
       const hy = rec.head ? rec.head[1] : rec.cy;
       if (Number.isFinite(hx) && Number.isFinite(hy)) {
-        overExtra.push(drawBushHat(hx, hy, k, yaw));
+        overExtra.push(drawBushHat(hx, hy, k, yaw, rec.rot || 0));
       }
     } else if (!opts.hat && rec) {
       // Subtle grey brushed-back hair texture ticks so hair doesn't read like a smooth swim-cap
@@ -401,14 +401,21 @@ export function drawJar(x, y, scale = 1, opts = {}) {
         `<path d="M-32,-2 L-32,12 M-20,3 L-20,17 M-8,5 L-8,19 M4,5 L4,19 M16,3 L16,17 M28,-2 L28,12" stroke="#9e7610" stroke-width="2.2"/>` +
         `</g>`;
     }
-    // Squat dark-brown glass jar body (ZERO label!)
+    // Squat dark-brown glass jar body (ZERO label!; state === "nearlyEmpty" shows translucent amber-brown glass with only a bottom corner smear!)
+    const isNearEmpty = state === "nearlyEmpty";
     s += `<path d="M-46,-40 L46,-40 Q56,-34 56,-14 L56,46 Q56,66 36,70 L-36,70 Q-56,66 -56,46 L-56,-14 Q-56,-34 -46,-40 Z" ` +
-      `fill="#3a2416" stroke="${DB_INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    // Deep shade patch on bottom/left
-    s += `<path d="M-50,18 Q0,34 50,18 L52,46 Q52,62 34,66 L-34,66 Q-52,62 -52,46 Z" fill="#24150c" opacity="0.72"/>`;
+      `fill="${isNearEmpty ? "#6c482c" : "#3a2416"}" stroke="${DB_INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    if (isNearEmpty) {
+      // Translucent empty amber glass interior + tiny last black paste smear clinging to bottom-right corner
+      s += `<path d="M-44,-30 L44,-30 L46,44 Q46,56 30,58 L-30,58 Q-46,56 -46,44 Z" fill="#9a6b44" opacity="0.58"/>`;
+      s += `<path d="M-12,48 Q16,36 46,40 L46,52 Q44,64 28,66 L-18,66 Q-28,60 -12,48 Z" fill="#180f09" stroke="${DB_INK}" stroke-width="1.8"/>`;
+    } else {
+      // Deep shade patch on bottom/left
+      s += `<path d="M-50,18 Q0,34 50,18 L52,46 Q52,62 34,66 L-34,66 Q-52,62 -52,46 Z" fill="#24150c" opacity="0.72"/>`;
+    }
     // Glass reflections
-    s += `<path d="M-36,-22 L-36,42 Q-36,52 -26,56" fill="none" stroke="#7a5236" stroke-width="10" stroke-linecap="round" opacity="0.65"/>`;
-    s += `<path d="M40,-16 L40,38" fill="none" stroke="#8a5e3e" stroke-width="5" stroke-linecap="round" opacity="0.5"/>`;
+    s += `<path d="M-36,-22 L-36,42 Q-36,52 -26,56" fill="none" stroke="${isNearEmpty ? "#d8ae82" : "#7a5236"}" stroke-width="10" stroke-linecap="round" opacity="0.68"/>`;
+    s += `<path d="M40,-16 L40,38" fill="none" stroke="${isNearEmpty ? "#cfa276" : "#8a5e3e"}" stroke-width="5" stroke-linecap="round" opacity="0.55"/>`;
 
     // Glass screw neck
     s += `<path d="M-42,-52 L42,-52 L46,-36 Q0,-26 -46,-36 Z" fill="#462b1a" stroke="${DB_INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
@@ -537,17 +544,17 @@ export function drawVerandaHammock(a, b, opts = {}) {
     const sh = R.P["sh" + lie.near] ?? [lie.at.x + 1.1 * k, H.R(lie.at.x + 1.1 * k) - 0.3 * k];
     const headC = R.P.head ?? [sh[0] + 0.9 * k, sh[1] - 0.5 * k];
     const farSide = lie.near === "L" ? "R" : "L";
-    // Tuck far hand cleanly down inside the hammock so no bare hand/foot ever pokes above the blanket!
+    // Tuck BOTH hands cleanly inside the hammock so no rigid arm bar slices across the red woven front border!
     const cleanPose = {
       ...lie.pose,
       hands: {
-        ...lie.pose.hands,
-        [farSide]: { at: [0, 1.4, 0.2], elbow: [0, 1.8, 0.1], pose: "open" },
+        L: { at: [0, 1.4, 0.2], elbow: [0, 1.8, 0.1], pose: "open" },
+        R: { at: [0, 1.4, 0.2], elbow: [0, 1.8, 0.1], pose: "open" },
       },
     };
     const cidHead = uid("hmg");
-    const headClipX = Math.min(sh[0], headC[0]) - 0.45 * k;
-    const girlUpper = `<clipPath id="${cidHead}"><rect x="${q(headClipX)}" y="${q(headC[1] - 1.6 * k)}" width="${q(3.2 * k)}" height="${q(3.0 * k)}"/></clipPath>` +
+    const headClipX = Math.min(sh[0], headC[0]) - 0.35 * k;
+    const girlUpper = `<clipPath id="${cidHead}"><rect x="${q(headClipX)}" y="${q(headC[1] - 1.6 * k)}" width="${q(3.0 * k)}" height="${q(1.95 * k)}"/></clipPath>` +
       `<g clip-path="url(#${cidHead})">${drawLayered(opts.girl, cleanPose, lie.at)}</g>`;
 
     // Lush diamond-patterned cream quilt draped smoothly over her torso & legs (zero poking foot!)
@@ -574,46 +581,37 @@ export function drawVerandaHammock(a, b, opts = {}) {
     }
     quilt += `</g><path d="${qD}" fill="none" stroke="${DB_INK}" stroke-width="${q(Math.max(2.6, 0.03 * k))}" stroke-linejoin="round"/>`;
 
-    // ONE clean pale-lemon sleeve + simple rounded mitten hand draping smoothly DOWN over the near hammock rim!
-    const ax0 = sh[0] - 0.12 * k, ay0 = sh[1] + 0.08 * k;
-    const ax1 = ax0 - 0.34 * k, ay1 = ay0 + 0.88 * k;
-    const ax2 = ax1 - 0.24 * k, ay2 = ay1 + 0.88 * k;
-    const swArm = Math.max(2.6, 0.03 * k);
-    const armW = 0.34 * k;
-    const armSvg = `<g stroke="${DB_INK}" stroke-linejoin="round" stroke-linecap="round">` +
-      // Pale-lemon upper sleeve draping from shoulder over hammock rim
-      `<path d="M${q(ax0 - armW * 0.48)},${q(ay0 - 0.06 * k)} L${q(ax0 + armW * 0.48)},${q(ay0 + 0.04 * k)} ` +
-      `L${q(ax1 + armW * 0.46)},${q(ay1 + 0.04 * k)} L${q(ax1 - armW * 0.46)},${q(ay1 - 0.04 * k)} Z" fill="#f3e9b8" stroke-width="${q(swArm)}"/>` +
-      // Cuff band on sleeve
-      `<path d="M${q(ax1 - armW * 0.46)},${q(ay1 - 0.04 * k)} L${q(ax1 + armW * 0.46)},${q(ay1 + 0.04 * k)}" stroke="#d8c98f" stroke-width="${q(0.08 * k)}"/>` +
-      // Bare pale forearm & simple lobed mitten hand hanging peacefully downward
-      `<path d="M${q(ax1 - armW * 0.34)},${q(ay1)} Q${q((ax1 + ax2) * 0.5 - 0.14 * k)},${q((ay1 + ay2) * 0.5)} ${q(ax2 - 0.11 * k)},${q(ay2)} ` +
-      `Q${q(ax2 - 0.18 * k)},${q(ay2 + 0.26 * k)} ${q(ax2 - 0.02 * k)},${q(ay2 + 0.30 * k)} ` +
-      `Q${q(ax2 + 0.14 * k)},${q(ay2 + 0.28 * k)} ${q(ax2 + 0.14 * k)},${q(ay2 + 0.02 * k)} ` +
-      `Q${q((ax1 + ax2) * 0.5 + 0.14 * k)},${q((ay1 + ay2) * 0.5)} ${q(ax1 + armW * 0.34)},${q(ay1 + 0.04 * k)} Z" fill="#f2d6bf" stroke-width="${q(swArm)}"/>` +
-      `</g>`;
+    // Soft tucked mitten hand resting peacefully on the quilt rim INSIDE H.front (zero rigid bar sticking below hammock!)
+    const hx = sh[0] - 0.28 * k, hy = H.R(sh[0] - 0.28 * k) - 0.04 * k;
+    const swArm = Math.max(2.4, 0.028 * k);
+    const tuckedHand = `<ellipse cx="${q(hx)}" cy="${q(hy)}" rx="${q(0.18 * k)}" ry="${q(0.12 * k)}" transform="rotate(-14 ${q(hx)} ${q(hy)})" fill="#f2d6bf" stroke="${DB_INK}" stroke-width="${q(swArm)}"/>`;
 
-    return H.back + girlUpper + quilt + H.front + armSvg;
+    return H.back + girlUpper + quilt + tuckedHand + H.front;
   }
 
-  // slashedEmpty: striped canvas hammock cleanly ripped by 5 jagged parallel claw slashes
-  const midX = (a[0] + b[0]) / 2;
-  const topY = H.R(midX);
-  const botY = topY + 0.96 * k;
+  // slashedEmpty: striped canvas hammock violently ripped open by 5 gaping claw tears + dangling torn canvas ribbons!
+  const midX = (a[0] + b[0]) / 2 + 35;
   const slashes = [];
   for (let i = -2; i <= 2; i++) {
-    const sx = midX + i * 36;
-    const h = (0.78 + (i % 2 === 0 ? 0.14 : -0.02)) * k;
-    const sy0 = topY + 6 + Math.abs(i) * 5;
-    const sy1 = Math.min(botY + 6, sy0 + h);
+    const sx = midX + i * 44;
+    const topY = H.R(sx);
+    const h = (0.94 + (i % 2 === 0 ? 0.16 : 0.04)) * k;
+    const sy0 = topY - 4;
+    const sy1 = sy0 + h;
+    const flapSway = Math.sin(t * 3.4 + i * 1.1) * 8;
+    const col = Math.abs(i) % 2 === 0 ? "#b5483c" : "#efe6d2";
     slashes.push(
-      `<path d="M${q(sx + 19)},${q(sy0)} L${q(sx + 5)},${q(sy0 + h * 0.34)} ` +
-      `L${q(sx - 5)},${q(sy0 + h * 0.56)} L${q(sx - 21)},${q(sy1)} ` +
-      `L${q(sx - 12)},${q(sy0 + h * 0.58)} L${q(sx + 10)},${q(sy0 + h * 0.28)} Z" ` +
-      `fill="#261d30" stroke="${DB_INK}" stroke-width="2.6" stroke-linejoin="round"/>` +
-      // Frayed cream canvas edge highlight along each rip
-      `<path d="M${q(sx + 20)},${q(sy0 + 2)} L${q(sx + 6)},${q(sy0 + h * 0.34)} L${q(sx - 19)},${q(sy1)}" ` +
-      `fill="none" stroke="#efe6d2" stroke-width="2.6" opacity="0.92"/>`
+      // Wide dark night-sky gap torn right through the hammock belly
+      `<path d="M${q(sx + 18)},${q(sy0)} L${q(sx + 10)},${q(sy0 + h * 0.48)} L${q(sx - 14)},${q(sy1 + 6)} ` +
+      `L${q(sx - 28)},${q(sy1 + 2)} L${q(sx - 8)},${q(sy0 + h * 0.44)} L${q(sx + 2)},${q(sy0)} Z" ` +
+      `fill="#161332" stroke="${DB_INK}" stroke-width="2.8" stroke-linejoin="round"/>` +
+      // Frayed cream rip edge
+      `<path d="M${q(sx + 19)},${q(sy0 + 2)} L${q(sx + 11)},${q(sy0 + h * 0.48)} L${q(sx - 13)},${q(sy1 + 4)}" ` +
+      `fill="none" stroke="#efe6d2" stroke-width="2.8" opacity="0.95"/>` +
+      // Torn fabric ribbon dangling below the shredded hammock rim!
+      `<path d="M${q(sx - 24)},${q(sy1 - 4)} Q${q(sx - 28 + flapSway * 0.5)},${q(sy1 + 46)} ${q(sx - 18 + flapSway)},${q(sy1 + 88 + (2 - Math.abs(i)) * 16)} ` +
+      `L${q(sx - 4 + flapSway)},${q(sy1 + 78 + (2 - Math.abs(i)) * 16)} Q${q(sx - 12 + flapSway * 0.5)},${q(sy1 + 40)} ${q(sx - 10)},${q(sy1 - 2)} Z" ` +
+      `fill="${col}" stroke="${DB_INK}" stroke-width="2.6" stroke-linejoin="round"/>`
     );
   }
   return H.back + H.front + slashes.join("");

@@ -468,11 +468,13 @@ export function drawHead(x, y, scale = 1, opts = {}) {
         }
       }
     }
-    const gx = ex + gxOff - side * 2.2;
-    const gy = eyeY + gyOff - 2.0;
-    const gr = isDark ? 4.3 : 3.2;
-    s += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(gr)}" fill="${C.eyeGlint}"/>`;
-    s += `<circle cx="${f1(gx - 0.5)}" cy="${f1(gy - 0.5)}" r="${f1(gr * 0.56)}" fill="#ffffff"/>`;
+    if (!opts.noEyes) {
+      const gx = ex + gxOff - side * 2.2;
+      const gy = eyeY + gyOff - 2.0;
+      const gr = isDark ? 4.3 : 3.2;
+      s += `<circle cx="${f1(gx)}" cy="${f1(gy)}" r="${f1(gr)}" fill="${C.eyeGlint}"/>`;
+      s += `<circle cx="${f1(gx - 0.5)}" cy="${f1(gy - 0.5)}" r="${f1(gr * 0.56)}" fill="#ffffff"/>`;
+    }
   }
 
   // ---- LARGE LEATHERY DARK SHIELD NOSE ----
@@ -550,7 +552,7 @@ export function drawHead(x, y, scale = 1, opts = {}) {
     s += caughtLeaf(86, 10, 52, 0.56, seed + 88);
   }
 
-  if (Array.isArray(globalThis.__HEADLOG)) {
+  if (!opts.noLog && Array.isArray(globalThis.__HEADLOG)) {
     const nb = opts.neckBase || [x, y + (inverted ? -42 : 42) * scale];
     const jx = x - Math.sin(rad) * 44 * scale;
     const jy = y + Math.cos(rad) * 44 * scale;
@@ -755,6 +757,8 @@ export function drawHang(x, y, scale = 1, opts = {}) {
     lookY: opts.lookY || 0,
     t,
     sil,
+    noEyes: opts.noEyes,
+    noLog: opts.noLog,
     earLeaf: !sil,
     seed: seed + 245,
     owner: "dropbear",
@@ -771,11 +775,11 @@ export function drawHang(x, y, scale = 1, opts = {}) {
   lastHang.head = hdW;
   lastHang.nose = nsW;
 
-  if (Array.isArray(globalThis.__ARMLOG)) {
-    logArm({ owner: "dropbear.L", shoulder: toW(shL), elbow: toW(elL), wrist: toW(wrL), cuff: toW(wrL), glove: lpW, headH: 185 * scale, handLen: 155 * scale, sleeveW: 130 * scale, midX: x });
-    logArm({ owner: "dropbear.R", shoulder: toW(shR), elbow: toW(elR), wrist: toW(wrR), cuff: toW(wrR), glove: rpW, headH: 185 * scale, handLen: 155 * scale, sleeveW: 130 * scale, midX: x });
+  if (!opts.noLog && Array.isArray(globalThis.__ARMLOG)) {
+    logArm({ owner: "dropbear.L", shoulder: toW(shL), elbow: toW(elL), wrist: toW(wrL), cuff: lpW, glove: lpW, headH: 185 * scale, handLen: 155 * scale, sleeveW: 130 * scale, midX: x });
+    logArm({ owner: "dropbear.R", shoulder: toW(shR), elbow: toW(elR), wrist: toW(wrR), cuff: rpW, glove: rpW, headH: 185 * scale, handLen: 155 * scale, sleeveW: 130 * scale, midX: x });
   }
-  if (Array.isArray(globalThis.__HANDLOG)) {
+  if (!opts.noLog && Array.isArray(globalThis.__HANDLOG)) {
     logHand({ owner: "dropbear.L", wrist: toW(wrL), tip: toW(pawL.tips[2]), grip: lpW, pose: "open", headH: 185 * scale, big: true });
     logHand({ owner: "dropbear.R", wrist: toW(wrR), tip: toW(pawR.tips[2]), grip: rpW, pose: "open", headH: 185 * scale, big: true });
   }
@@ -1030,9 +1034,11 @@ export function drawCrouchOver(x, y, scale = 1, opts = {}) {
   });
 
   const toW = (p) => [x + p[0] * scale, y + p[1] * scale];
-  if (Array.isArray(globalThis.__ARMLOG)) {
-    logArm({ owner: "dropbear.L", shoulder: toW(shL), elbow: toW(elL), wrist: toW(wrL), cuff: toW(wrL), glove: toW([wrL[0] - 6, wrL[1] + 24]), headH: 192 * scale, handLen: 120 * scale, sleeveW: 138 * scale, midX: x });
-    logArm({ owner: "dropbear.R", shoulder: toW(shR), elbow: toW(elR), wrist: toW(wrR), cuff: toW(wrR), glove: toW([wrR[0] + 6, wrR[1] + 22]), headH: 192 * scale, handLen: 105 * scale, sleeveW: 120 * scale, midX: x });
+  if (!opts.noLog && Array.isArray(globalThis.__ARMLOG)) {
+    const glL = toW([wrL[0] - 6, wrL[1] + 24]);
+    const glR = toW([wrR[0] + 6, wrR[1] + 22]);
+    logArm({ owner: "dropbear.L", shoulder: toW(shL), elbow: toW(elL), wrist: toW(wrL), cuff: glL, glove: glL, headH: 192 * scale, handLen: 120 * scale, sleeveW: 138 * scale, midX: x });
+    logArm({ owner: "dropbear.R", shoulder: toW(shR), elbow: toW(elR), wrist: toW(wrR), cuff: glR, glove: glR, headH: 192 * scale, handLen: 105 * scale, sleeveW: 120 * scale, midX: x });
   }
   if (Array.isArray(globalThis.__HANDLOG)) {
     logHand({ owner: "dropbear.L", wrist: toW(wrL), tip: toW([wrL[0] - 10, wrL[1] + 95]), grip: toW([wrL[0] - 6, wrL[1] + 24]), pose: "palm", headH: 192 * scale, big: true });

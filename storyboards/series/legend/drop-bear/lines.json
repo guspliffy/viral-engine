@@ -1,0 +1,49 @@
+{
+  "_about": "The Drop Bear (Australia, folklore recipe A, all code, v6 storytelling + horror score, 20 Dec 2026). Hook H2 locked by Jonny (no 'ghost gum' jargon) + Ending E1 locked. Speakers: N typical narrator (reaper-ref.wav, 15% faster), K girl (10, city visitor, drude-kid-2-clean.wav, +3.5 dB), G Grandpa (70, bushman, wizard-ref.wav).",
+  "tempo": 1.15,
+  "voices": {
+    "N": {
+      "ref": "engine/voice/targets/reaper-ref.wav",
+      "style": "intrigued, mysterious storyteller, close, low, tense"
+    },
+    "K": {
+      "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+      "style": "a girl of ten, clear, small and scared, not cute",
+      "gain_db": 3.5
+    },
+    "G": {
+      "ref": "engine/voice/targets/wizard-ref.wav",
+      "style": "an old rugged bushman, dry, firm, protective"
+    }
+  },
+  "lines": [
+    ["L01", "N", "In Australia, never sleep under a tree with bare ears.", "low, close, ominous warning"],
+    ["L02", "N", "Don't laugh it off—only bitter black paste keeps a Drop Bear from dropping.", "urgent, firm, dark"],
+    ["L03", "N", "And tonight, this jar holds barely enough for one.", "hushed, grave, foreboding"],
+    ["L04", "G", "Get down!", "sharp, urgent shout"],
+    ["L05", "N", "Five claws shredded the hammock where she slept.", "tense, shaken, low"],
+    ["L06", "G", "You washed it off!", "shocked, stern, out of breath"],
+    ["L07", "N", "In town, kids swore Australians invented Drop Bears to prank outsiders.", "dry, serious storyteller"],
+    ["L08", "K", "It smelled awful—they said it wasn't real!", "guilty, trembling, scared"],
+    ["L09", "N", "Grandpa scraped the last black smear from the yellow-lid jar.", "slow, quiet gravity"],
+    ["L10", "N", "He rubbed every drop behind her ears.", "warm, quiet, solemn"],
+    ["L11", "K", "What about you?", "small, worried, quiet"],
+    ["L12", "G", "Got my torch and bat. Stay inside.", "calm, reassuring, steady"],
+    ["L13", "N", "Later that night, the cicadas cut dead.", "hushed, creeping dread"],
+    ["L14", "N", "Its flat nose crushed against the fly-screen mesh.", "tense, close, disgusted dread"],
+    ["L15", "N", "Ten claws pushed the wire till it bulged.", "tight, rising terror"],
+    ["L16", "N", "It inhaled once—and recoiled from the smell.", "sharp turn, stunned"],
+    ["L17", "N", "She touched her ear—that awful paste had just saved her life.", "breathless relief, soft"],
+    ["L18", "N", "Outside, Grandpa sat watch—for one quiet second, she felt safe.", "gentle, warm, fragile"],
+    ["L19", "N", "Then clouds parted, and moonlight lit the tall white trees.", "cold, ominous shift"],
+    ["L20", "N", "Two cold eyes glinted in one crown. Then every tree.", "chilling, building dread"],
+    ["L21", "N", "It wasn't alone—and Grandpa's ears were bare.", "urgent, dark realization"],
+    ["L22", "N", "Three dry leaves brushed his hat from above.", "hushed, deadly quiet"],
+    ["L23", "K", "Grandpa!", "desperate terrified scream"],
+    ["L24", "N", "She burst out—ten claws gripped the boards beside his head.", "fast, breathless terror"],
+    ["L25", "N", "She tore off the yellow lid and scraped dry glass.", "desperate, breaking"],
+    ["L26", "N", "So she wiped the paste off her own ears and smeared it behind his.", "emotional, aching courage"],
+    ["L27", "N", "The bear caught the scent—and pulled back.", "hushed, suspended breath"],
+    ["L28", "N", "Then its black eyes lifted straight to her bare neck.", "ice-cold, slow, final dread"]
+  ]
+}

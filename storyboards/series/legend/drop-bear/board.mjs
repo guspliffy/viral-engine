@@ -13,6 +13,12 @@ import * as LK from "../../../../tools/svg2d/lib/legend-dropbear-look.mjs";
 import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
+const FONT_B64 = existsSync("assets/fonts/Inter-Black.otf")
+  ? readFileSync("assets/fonts/Inter-Black.otf").toString("base64")
+  : "";
+export const HEAD = FONT_B64
+  ? `<style>@font-face{font-family:'Inter';font-weight:900;src:url(data:font/otf;base64,${FONT_B64}) format('opentype');}</style>`
+  : "";
 const DIR = "storyboards/series/legend/drop-bear";
 const VO = "out/legend-drop-bear/vo";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8"));

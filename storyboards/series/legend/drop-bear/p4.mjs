@@ -78,7 +78,7 @@ function drawFallenTorch(tx = 262, ty = 1742, scale = 1.08, rot = 164, beamAlpha
 const HAT_POS = [495, 1630, 114, 12];
 const BAT_POS = [295, 1665, 0.92, -16];
 const JAR_POS = [792, 1680, 0.94];
-const GP_SUP = [525, 1502, 108, 6];
+const GP_SUP = [465, 1502, 108, 6];
 const GIRL_FLOOR = 1580;
 
 // Soft directional rim highlight over a silhouette
@@ -93,12 +93,50 @@ function rimWash(cx, cy, r, col, a, mode = "screen") {
   );
 }
 
-// Three dry sickle-shaped eucalyptus leaves drifting down onto Grandpa's bush hat
+// Three dry sickle-shaped eucalyptus leaves drifting down onto Grandpa's bush hat (phone-readable sage-gold rim)
 function drawDryLeaf(cx, cy, rot = 0, sc = 1) {
   return (
     `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${sc.toFixed(3)})">` +
-    `<path d="M-34,4 Q-6,-14 36,-4 Q4,18 -34,4 Z" fill="#8ca47c" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>` +
-    `<path d="M-28,3 Q4,-1 30,-3" fill="none" stroke="#4f6346" stroke-width="1.8" stroke-linecap="round"/>` +
+    `<path d="M-36,4 Q-6,-15 38,-4 Q4,19 -36,4 Z" fill="#98b482" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>` +
+    `<path d="M-30,1 Q-4,-11 32,-3" fill="none" stroke="#b8cc9e" stroke-width="3.0" stroke-linecap="round" opacity="0.92"/>` +
+    `<path d="M-28,3 Q4,-1 31,-3" fill="none" stroke="#475c3e" stroke-width="1.9" stroke-linecap="round"/>` +
+    `</g>`
+  );
+}
+
+// Clear visible dark paste smear tucked behind supine Grandpa's ear (phone-readable in S25–S27)
+function drawSupineEarSmear() {
+  // Exact world coords of Grandpa's ear behind-lobe in drawGrandpaSupine(465, 1502, 108, { rot: 6, flip: true })
+  return (
+    `<g>` +
+    `<ellipse cx="682.5" cy="1564.5" rx="22" ry="13" transform="rotate(-14 682.5 1564.5)" fill="#1b110a" stroke="${INK}" stroke-width="1.8" opacity="0.96"/>` +
+    `<ellipse cx="679.5" cy="1561.5" rx="11" ry="5" transform="rotate(-14 679.5 1561.5)" fill="#3b2618" opacity="0.72"/>` +
+    `</g>`
+  );
+}
+
+// Torn yellow ribbed lid helper for S24 lid-tear arc
+function drawTornLid(cx, cy, rot = 0, sc = 0.72) {
+  return (
+    `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${sc.toFixed(3)})" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round">` +
+    `<ellipse cx="0" cy="4" rx="42" ry="20" fill="#c49618"/>` +
+    `<ellipse cx="0" cy="-4" rx="40" ry="18" fill="#f2c230"/>` +
+    `<ellipse cx="0" cy="-4" rx="28" ry="11" fill="none" stroke="#c49618" stroke-width="2.2"/>` +
+    `</g>`
+  );
+}
+
+// Open nearly-empty brown glass jar (reuses drawJar "nearlyEmpty" translucent glass, clipping off closed lid once torn)
+function drawOpenNearEmptyJar(px, py, sc = 0.72, lidOff = true) {
+  if (!lidOff) return drawJar(px, py, sc, { state: "nearlyEmpty" });
+  const cid = uid("jarop");
+  const topY = py - 35 * sc;
+  return (
+    `<defs><clipPath id="${cid}"><rect x="${(px - 100 * sc).toFixed(1)}" y="${topY.toFixed(1)}" width="${(200 * sc).toFixed(1)}" height="${(180 * sc).toFixed(1)}"/></clipPath></defs>` +
+    `<g clip-path="url(#${cid})">${drawJar(px, py, sc, { state: "nearlyEmpty" })}</g>` +
+    `<g transform="translate(${px.toFixed(1)},${(py - 46 * sc).toFixed(1)}) scale(${sc.toFixed(3)})">` +
+    `<ellipse cx="0" cy="0" rx="42" ry="13" fill="#23150c" stroke="${INK}" stroke-width="3.2"/>` +
+    `<ellipse cx="0" cy="0" rx="33" ry="8" fill="#5e3d26" opacity="0.58"/>` +
     `</g>`
   );
 }
@@ -111,10 +149,18 @@ function drawKneelingGirl(atX, atY, k, poseOpts = {}, earSmear = false) {
   const Ag = actor(girl, { dir: -1 });
   let gst = { pose: knP, Y: poseOpts.yaw ?? -48, x: 0 };
   if (poseOpts.reachL) {
-    gst = reachTo(Ag, gst, "L", () => poseOpts.reachL, { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: poseOpts.handPoseL ?? "open" });
+    gst = reachTo(Ag, gst, "L", () => poseOpts.reachL, {
+      t: 0, t0: -1, t1: 10, ramp: 0.2, step: false,
+      pose: poseOpts.handPoseL ?? "open",
+      ...(poseOpts.touchL ? { touch: poseOpts.touchL } : {}),
+    });
   }
   if (poseOpts.reachR) {
-    gst = reachTo(Ag, gst, "R", () => poseOpts.reachR, { t: 0, t0: -1, t1: 10, ramp: 0.2, step: false, pose: poseOpts.handPoseR ?? "open" });
+    gst = reachTo(Ag, gst, "R", () => poseOpts.reachR, {
+      t: 0, t0: -1, t1: 10, ramp: 0.2, step: false,
+      pose: poseOpts.handPoseR ?? "open",
+      ...(poseOpts.touchR ? { touch: poseOpts.touchR } : {}),
+    });
   }
   const gAt = { x: atX, y: atY, k, yaw: gst.Y, on: "floor" };
   let svg = drawGirl(girl, gst.pose, gAt, { earSmear });
@@ -138,9 +184,10 @@ function draw22(t, x) {
   const tLeaves = x.CUES.LEAVES_BRUSH?.[0] ?? (x.t0 + 1.2);
   const tThud = x.CUES.AMBUSH_THUD?.[0] ?? (x.t0 + 3.25);
   const tBat = x.CUES.BAT_CLATTER?.[0] ?? (tThud + 0.30);
+  const tDrop0 = tThud - 0.24;
 
-  const jolt = t >= tThud && t < tThud + 0.34
-    ? Math.sin((t - tThud) * 68) * 22 * (1 - (t - tThud) / 0.34)
+  const jolt = t >= tThud - 0.04 && t < tThud + 0.34
+    ? Math.sin((t - tThud) * 68) * 22 * (1 - Math.max(0, t - tThud) / 0.34)
     : 0;
   const cx = lerp(520, 540, ease(p));
   const cy = lerp(1140, 1210, ease(p));
@@ -151,30 +198,39 @@ function draw22(t, x) {
   let body = BG_FILL + S.back;
 
   if (t < tThud) {
-    // Phase 1: Grandpa stands facing right on watch, massive silent predator shadow descends behind him
-    logSurface({ id: "floor", a: [0, 1560], b: [1080, 1560] });
-    const shP = ease(clamp(x.u / Math.max(0.2, tThud - x.t0)));
-    body += `<g opacity="${lerp(0.18, 0.54, shP).toFixed(3)}">` +
-      DB.drawHang(225, 195, 0.98, { face: "dark", sil: "#181224", armSpread: 1.05, reachY: lerp(20, 155, shP), t }) +
+    // Phase 1 & 1b: Grandpa stands facing right on watch, then buckles over 0.24 s drop-slam as Bear plummets!
+    const inDrop = t >= tDrop0;
+    const pImpactLin = inDrop ? clamp((t - tDrop0) / 0.24) : 0;
+    const pImpact = ease(pImpactLin);
+    const gpY = lerp(1560, 1650, pImpactLin);
+    logSurface({ id: "floor", a: [0, gpY], b: [1080, gpY] });
+
+    const shP = ease(clamp(x.u / Math.max(0.2, tDrop0 - x.t0)));
+    const shOp = inDrop ? lerp(0.54, 0.08, pImpact) : lerp(0.18, 0.54, shP);
+    body += `<g opacity="${shOp.toFixed(3)}">` +
+      DB.drawHang(360, 215, 0.96, { face: "dark", sil: "#181224", noEyes: true, noLog: true, armSpread: 1.05, reachY: lerp(20, 165, shP), t }) +
       `</g>`;
 
-    const lookUpP = ease(clamp((t - tLeaves) / 0.55));
+    const lookUpP = ease(clamp((t - (tLeaves - 0.4)) / 0.55));
     const gpPose = {
-      expr: { state: lookUpP > 0.25 ? "fear" : "stern", up: lerp(0, -0.7, lookUpP), look: 0.3 },
-      head: { nod: lerp(0, -16, lookUpP), turn: 0, tilt: 0 },
+      expr: inDrop
+        ? { state: "scream", up: -0.75, look: 0.2 }
+        : { state: lookUpP > 0.25 ? "fear" : "stern", up: lerp(0, -0.7, lookUpP), look: 0.3 },
+      head: { nod: inDrop ? lerp(-16, 8, pImpact) : lerp(0, -16, lookUpP), turn: 0, tilt: 0 },
     };
     const Agp = actor(grandpa, { dir: 1 });
     let st = { pose: gpPose, Y: 48, x: 0 };
-    st = reachTo(Agp, st, "R", () => [1.05, 2.75, 0.85], { t, t0: -1, t1: 100, ramp: 0.2, step: false, pose: "hold" });
-    st = reachTo(Agp, st, "L", () => [0.32, 2.30, 0.88], { t, t0: -1, t1: 100, ramp: 0.2, step: false, pose: "hold" });
-    const gpAt = { x: 525, y: 1560, k: 112, yaw: st.Y, on: "floor" };
+    st = reachTo(Agp, st, "R", () => [1.05, lerp(2.75, 2.45, pImpact), 0.85], { t, t0: -1, t1: 100, ramp: 0.2, step: false, pose: "hold" });
+    st = reachTo(Agp, st, "L", () => [0.32, lerp(2.30, 2.05, pImpact), 0.88], { t, t0: -1, t1: 100, ramp: 0.2, step: false, pose: "hold" });
+    const gpAt = { x: 525, y: gpY, k: 112, yaw: st.Y, on: "floor" };
 
+    // Prop IDs "torch" and "bat" match S21 for continuous cutcheck tracking!
     const torchHeld = holdProp(grandpa, st.pose, gpAt, "R", {
-      id: "torch22", grip: [18, 0], len: 95, turn: false, rot0: 175, k: 0.58,
+      id: "torch", grip: [18, 0], len: 95, turn: false, rot0: 175, k: 0.58,
       draw: (px, py, rot) => drawTorch(px, py, 0.58, { rot, on: true, beamLen: 500, beamSpread: 175 }),
     });
     const batHeld = holdProp(grandpa, st.pose, gpAt, "L", {
-      id: "bat22", grip: [68, 0], len: 195, turn: false, rot0: 178, k: 0.72,
+      id: "bat", grip: [68, 0], len: 195, turn: false, rot0: 178, k: 0.72,
       draw: (px, py, rot) => drawCricketBat(px, py, 0.72, { rot }),
     });
 
@@ -182,29 +238,41 @@ function draw22(t, x) {
     body += batHeld.svg;
     body += torchHeld.svg;
 
-    // Three dry sickle eucalyptus leaves drifting down onto Grandpa's hat brim
+    // Three unmistakable phone-readable dry eucalyptus leaves spiraling from y=420 onto Grandpa's hat brim (~965)
+    const leafStart = x.t0 + 0.15;
+    const leafSpan = Math.max(0.9, (tThud - 0.15) - leafStart);
     const leafSpecs = [
-      [495, 240, 1020, 0.00, 18, 0.92],
-      [530, 220, 1012, 0.12, -26, 1.0],
-      [562, 255, 1028, 0.24, 34, 0.86],
+      [482, 420, 962, 0.00, 22, 1.52, -1],
+      [524, 412, 956, 0.18, -28, 1.65, 1],
+      [564, 430, 968, 0.34, 36, 1.46, 1],
     ];
-    for (const [lx0, y0, y1, delay, r0, lsc] of leafSpecs) {
-      const lp = clamp((t - (tLeaves - 0.55) - delay) / 0.85);
-      if (lp > 0 && lp < 1.35) {
-        const lpe = ease(Math.min(1, lp));
-        const lx = lx0 + Math.sin(lp * 7 + delay * 10) * 18;
-        const ly = lerp(y0, y1, lpe) + Math.max(0, lp - 1) * 140;
-        const lrot = r0 + Math.sin(lp * 9) * 28;
+    for (let i = 0; i < leafSpecs.length; i++) {
+      const [lx0, y0, yBrim, dFrac, r0, lsc, driftDir] = leafSpecs[i];
+      const uLeaf = (t - leafStart - dFrac * leafSpan) / (leafSpan * 0.54);
+      if (uLeaf > 0 && !inDrop) {
+        const lp = Math.min(1, uLeaf);
+        const lpe = ease(lp);
+        const post = Math.max(0, uLeaf - 1);
+        const lx = lx0 + Math.sin(lp * 7.8 + i * 2.1) * 32 + driftDir * post * 34;
+        const bounce = post > 0 ? -Math.abs(Math.sin(Math.min(1, post) * Math.PI * 1.5)) * 16 + post * 26 : 0;
+        const ly = lerp(y0, yBrim, lpe) + bounce;
+        const lrot = r0 + Math.sin(lp * 9.5 + i) * 34 + driftDir * post * 28;
         body += drawDryLeaf(lx, ly, lrot, lsc);
       }
     }
 
-    const [fsx, fsy] = toScr(525, 1560 - 5.1 * 112, cx, cy, s, dx, dy);
+    // 0.18 s pre-impact plunge: Drop Bear rockets down straight onto Grandpa!
+    if (inDrop) {
+      body += DB.drawDrop(455, lerp(420, 1280, pImpact), 1.08, { face: "snarl", streaks: true, t });
+    }
+
+    const [fsx, fsy] = toScr(525, gpY - 5.1 * 112, cx, cy, s, dx, dy);
     x.face(fsx, fsy, 58 * s);
   } else {
-    // Phase 2: Instant drop impact! Grandpa collapses supine, props scatter, bear lands crouched over him
+    // Phase 2: Impact settle (0.14 s compression) -> Grandpa supine, hat tumbles below bear's back, torch skids along boards
     const after = t - tThud;
-    const hatP = ease(clamp(after / 0.40));
+    const slamSettle = ease(clamp(after / 0.14));
+    const hatP = ease(clamp(after / 0.42));
     const batP = ease(clamp((t - tBat) / 0.35));
     const torchP = ease(clamp(after / 0.48));
 
@@ -216,26 +284,26 @@ function draw22(t, x) {
       `<path d="M22,510 Q46,496 72,510 L76,645 L18,645 Z" fill="#1b1224"/>` +
       `</g>`;
 
-    // Fallen torch rolls sideways to lower-left casting golden beam across Grandpa & Bear
-    const tx = lerp(580, 262, torchP);
-    const ty = lerp(1465, 1742, torchP);
+    // Fallen torch skids smoothly along the floorboards (y: 1620 -> 1742) to (262, 1742)
+    const tx = lerp(560, 262, torchP);
+    const ty = lerp(1620, 1742, torchP);
     const trot = lerp(175, 164, torchP);
     body += drawFallenTorch(tx, ty, 1.08, trot, lerp(0.55, 1.0, torchP));
 
-    // Drop Bear crouched over Grandpa
-    body += DB.drawCrouchOver(355, 1485, 1.12, { gaze: "down", headTurn: 0, face: "snarl", t, seed: 73 });
+    // Drop Bear slams down and compresses onto floorboards over Grandpa
+    body += DB.drawCrouchOver(355, lerp(1435, 1485, slamSettle), lerp(1.16, 1.12, slamSettle), { gaze: "down", headTurn: 0, face: "snarl", t, seed: 73 });
 
     // Grandpa supine on floorboards (ZERO blood, ZERO wounds!)
     body += drawGrandpaSupine(GP_SUP[0], GP_SUP[1], GP_SUP[2], { rot: GP_SUP[3], flip: true, earSmear: false });
 
-    // Bush hat arcs off Grandpa onto boards
-    const hx = lerp(520, HAT_POS[0], hatP);
-    const hy = lerp(980, HAT_POS[1], hatP) - Math.sin(hatP * Math.PI) * 140;
+    // Bush hat arcs smoothly from (520, 1180) down to HAT_POS (below the bear's back, NEVER floating above shoulder!)
+    const hx = lerp(520, HAT_POS[0], hatP) + Math.sin(hatP * Math.PI) * 34;
+    const hy = lerp(1180, HAT_POS[1], hatP);
     body += drawBushHat(hx, hy, HAT_POS[2], HAT_POS[3] * hatP);
 
     // Cricket bat clatters across floorboards
-    const bx = lerp(560, BAT_POS[0], batP);
-    const by = lerp(1440, BAT_POS[1], batP);
+    const bx = lerp(540, BAT_POS[0], batP);
+    const by = lerp(1540, BAT_POS[1], batP);
     body += drawCricketBat(bx, by, BAT_POS[2], { rot: lerp(42, BAT_POS[3], batP) });
 
     const [bsx, bsy] = toScr(450, 1235, cx, cy, s, dx, dy);
@@ -255,9 +323,9 @@ function draw23(t, x) {
   logSurface({ id: "floor", a: [0, GIRL_FLOOR], b: [1080, GIRL_FLOOR] });
 
   const S = setVerandaClimax(t);
-  const cx = lerp(540, 560, ease(p));
-  const cy = lerp(1195, 1215, ease(p));
-  const s = lerp(1.06, 1.12, ease(p));
+  const cx = lerp(585, 565, ease(p));
+  const cy = lerp(1205, 1215, ease(p));
+  const s = lerp(1.04, 1.08, ease(p));
 
   let body = BG_FILL + S.back;
   body += drawFallenTorch(262, 1742, 1.08, 164, 1.0);
@@ -267,26 +335,27 @@ function draw23(t, x) {
   body += drawBushHat(HAT_POS[0], HAT_POS[1], HAT_POS[2], HAT_POS[3]);
   body += drawCricketBat(BAT_POS[0], BAT_POS[1], BAT_POS[2], { rot: BAT_POS[3] });
 
-  // Girl bursts out barefoot from the right doorway clutching closed yellow-lid jar
+  // Girl bursts onto the veranda in a terrified forward-leaning stance inside frame (stationary planted feet -> 0 FOOT_SLIDE!)
   const Ag = actor(girl, { dir: -1 });
-  const runDur = Math.max(1.2, x.dur * 0.72);
-  const clip23 = walkTo(Ag, { pose: Ag.rest(0).pose, Y: -48, x: 1.28 }, 0, { dur: runDur });
-  let gst = play(Math.min(x.u, clip23.dur), clip23);
+  const settle = ease(clamp(x.u / 0.55));
+  let gst = Ag.rest(x.u);
   gst = {
     ...gst,
-    Y: -48,
+    Y: lerp(-52, -46, settle),
     pose: {
       ...gst.pose,
       expr: { state: "fear", look: -0.78, up: 0.25 },
-      head: { nod: -6, turn: 0, tilt: 0 },
+      head: { nod: lerp(-12, -5, settle), turn: 0, tilt: 0 },
     },
   };
-  gst = reachTo(Ag, gst, "R", () => [-0.85, 2.55, 0.85], { t, t0: -1, t1: 100, ramp: 0.2, step: false, pose: "grip" });
-  const gx = 882 + gst.x * 120;
+  // Both hands continuously cradle the nearly-empty jar defensively at her chest
+  gst = reachTo(Ag, gst, "R", () => [-0.68, lerp(3.04, 3.16, settle), 0.78], { t, t0: -1, t1: 100, ramp: 0.2, step: false, pose: "open" });
+  gst = reachTo(Ag, gst, "L", () => [-0.52, lerp(2.94, 3.06, settle), 0.62], { t, t0: -1, t1: 100, ramp: 0.2, step: false, pose: "open" });
+  const gx = 838;
   const gAt = { x: gx, y: GIRL_FLOOR, k: 120, yaw: gst.Y, on: "floor" };
   const jarHeld = holdProp(girl, gst.pose, gAt, "R", {
-    id: "jar23", grip: [0, 0], len: 60, turn: false, rot0: 0, k: 0.62,
-    draw: (px, py) => drawJar(px, py, 0.62, { state: "closed" }),
+    id: "jar", grip: [0, 0], len: 60, turn: false, rot0: 0, k: 0.62,
+    draw: (px, py) => drawJar(px, py, 0.62, { state: "nearlyEmpty" }),
   });
   body += drawGirl(girl, gst.pose, gAt, { earSmear: true });
   body += jarHeld.svg;
@@ -295,7 +364,7 @@ function draw23(t, x) {
 
   const [bsx, bsy] = toScr(450, 1235, cx, cy, s);
   const [gsx, gsy] = toScr(gx, GIRL_FLOOR - 4.5 * 120, cx, cy, s);
-  const [psx, psy] = toScr(610, 1515, cx, cy, s);
+  const [psx, psy] = toScr(678, 1532, cx, cy, s);
   x.face(bsx, bsy, 80 * s);
   x.face(gsx, gsy, 56 * s);
   x.face(psx, psy, 44 * s);
@@ -313,9 +382,9 @@ function draw24(t, x) {
 
   const S = setVerandaClimax(t);
   const tRoll = x.CUES.JAR_ROLL?.[0] ?? (x.t0 + x.dur * 0.58);
-  const cx = lerp(685, 705, ease(p));
-  const cy = lerp(1245, 1260, ease(p));
-  const s = lerp(1.34, 1.44, ease(p));
+  const cx = lerp(635, 650, ease(p));
+  const cy = lerp(1245, 1255, ease(p));
+  const s = lerp(1.26, 1.34, ease(p));
 
   let body = BG_FILL + S.back;
   body += drawFallenTorch(262, 1742, 1.08, 164, 1.0);
@@ -324,43 +393,71 @@ function draw24(t, x) {
   body += drawBushHat(HAT_POS[0], HAT_POS[1], HAT_POS[2], HAT_POS[3]);
   body += drawCricketBat(BAT_POS[0], BAT_POS[1], BAT_POS[2], { rot: BAT_POS[3] });
 
-  // Bone-dry empty brown glass jar (ZERO spill!)
+  // Smooth continuous acting across lid-tear -> dry glass scrape -> jar drop/roll
   const rollP = ease(clamp((t - tRoll) / 0.55));
+  const uDrop = ease(clamp((t - tRoll) / 0.55));
+  const uLid = ease(clamp(x.u / 0.45));
+  const uPull = ease(clamp(x.u / 0.30));
+  const uScrape = ease(clamp((x.u - 0.32) / 0.30));
+
+  const scrapeAmp = (1 - uDrop) * 0.04;
+  const scrapeR = [
+    lerp(lerp(-0.88, -0.80, uPull), -0.84, uScrape),
+    lerp(lerp(2.06, 2.22, uPull), 2.08 + Math.sin(t * 14) * scrapeAmp, uScrape),
+    0.74,
+  ];
+  const reachL = [
+    lerp(-0.95, -1.12, uDrop),
+    lerp(1.65, 1.15, uDrop),
+    lerp(0.72, 0.58, uDrop),
+  ];
+  const reachR = [
+    lerp(scrapeR[0], -0.80, uDrop),
+    lerp(scrapeR[1], 2.10, uDrop),
+    lerp(scrapeR[2], 0.72, uDrop),
+  ];
+
+  const kn = drawKneelingGirl(825, GIRL_FLOOR, 120, {
+    yaw: -48,
+    expr: { state: "fear", look: lerp(-0.50, -0.78, uDrop), up: lerp(-0.45, 0.45, uDrop) },
+    head: { nod: lerp(16, -6, uDrop), turn: 0, tilt: 0 },
+    reachL,
+    reachR,
+    handPoseL: "open",
+    handPoseR: "open",
+  }, true);
+  body += kn.svg;
+
   if (t < tRoll) {
-    // Girl jams fingers into open dry glass jar right in front of her knees
-    const kn = drawKneelingGirl(882, GIRL_FLOOR, 120, {
-      yaw: -48,
-      expr: { state: "fear", look: -0.78, up: 0.2 },
-      head: { nod: 10, turn: 0, tilt: 0 },
-      reachL: [-1.18, 1.18, 0.72],
-      reachR: [-0.95, 1.32, 0.85],
-      handPoseL: "grip",
-      handPoseR: "grip",
-    }, true);
-    body += kn.svg;
-    body += drawJar(745, 1545, 0.74, { state: "tippedEmpty" });
+    // Girl holds translucent open brown glass jar in her L hand via holdProp while tearing lid off & scraping inside!
+    const lidOff = x.u > 0.06;
+    const jarHeld = holdProp(girl, kn.gst.pose, kn.gAt, "L", {
+      id: "jar", grip: [0, 0], len: 64, turn: false, rot0: 0, k: 0.72,
+      draw: (px, py) => drawOpenNearEmptyJar(px, py, 0.72, lidOff),
+    });
+    body += jarHeld.svg;
+
+    // Torn yellow lid arcs smoothly from jar top (715, 1365) down to floorboards (855, 1688) over first 0.45 s
+    if (lidOff) {
+      const lx = lerp(715, 855, uLid);
+      const ly = lerp(1365, 1688, uLid) - Math.sin(uLid * Math.PI) * 85;
+      const lrot = lerp(-14, 18, uLid) + Math.sin(uLid * Math.PI) * 95;
+      body += drawTornLid(lx, ly, lrot, 0.72);
+    }
   } else {
-    // Empty jar tips and rolls smoothly across the lit boards to locked JAR_POS (792, 1680)
-    const kn = drawKneelingGirl(882, GIRL_FLOOR, 120, {
-      yaw: -48,
-      expr: { state: "fear", look: -0.78, up: 0.35 },
-      head: { nod: 4, turn: 0, tilt: 0 },
-      reachL: [-1.25, 0.98, 0.58],
-      reachR: [-1.05, 0.88, 0.75],
-    }, true);
-    body += kn.svg;
-    const jx = lerp(745, JAR_POS[0], rollP);
-    const jy = lerp(1545, JAR_POS[1], rollP);
-    const jsc = lerp(0.74, JAR_POS[2], rollP);
+    // Bone-dry jar drops and rolls smoothly across lit boards from (735, 1565) to JAR_POS (792, 1680)
+    const jx = lerp(735, JAR_POS[0], rollP);
+    const jy = lerp(1565, JAR_POS[1], rollP);
+    const jsc = lerp(0.72, JAR_POS[2], rollP);
     body += drawJar(jx, jy, jsc, { state: "tippedEmpty" });
   }
 
   body += air({ x: 385, y: 1715, r: 280, col: E.torchBeam, a: 0.22 });
   body += S.front;
 
-  const [gsx, gsy] = toScr(882, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
+  const [gsx, gsy] = toScr(825, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
   const [bsx, bsy] = toScr(450, 1235, cx, cy, s);
-  const [psx, psy] = toScr(610, 1515, cx, cy, s);
+  const [psx, psy] = toScr(678, 1532, cx, cy, s);
   x.face(gsx, gsy, 56 * s);
   x.face(bsx, bsy, 72 * s);
   x.face(psx, psy, 44 * s);
@@ -380,57 +477,65 @@ function draw25(t, x) {
 
   const S = setVerandaClimax(t);
   const tSwap = x.word("L26", "smeared") ?? (x.t0 + x.dur * 0.54);
-  const cx = lerp(675, 655, ease(p));
+  const cx = lerp(625, 605, ease(p));
   const cy = lerp(1245, 1235, ease(p));
-  const s = lerp(1.34, 1.46, ease(p));
+  const s = lerp(1.28, 1.36, ease(p));
 
-  const girlSmear = t < tSwap - 0.10;
-  const gpSmear = t >= tSwap + 0.25;
+  const girlSmear = x.u <= 0.85;
+  const gpSmear = t >= tSwap + 0.20;
+
+  // ONE continuous reachTo curve: raise R hand behind own ear -> rub/wipe -> glide down to Grandpa's visible ear!
+  const uRaise = ease(clamp(x.u / 0.65));
+  const uReach = ease(clamp((t - (tSwap - 0.25)) / 0.60));
+  const earPt = [-0.22, 2.82 + Math.sin(t * 10) * 0.05, 0.38];
+  const gpEarPt = [-1.18, 0.42 + Math.sin(t * 9) * 0.04, 0.68];
+  const rMidX = lerp(-0.86, earPt[0], uRaise);
+  const rMidY = lerp(1.94, earPt[1], uRaise);
+  const rMidZ = lerp(0.78, earPt[2], uRaise);
+  const reachR = [
+    lerp(rMidX, gpEarPt[0], uReach),
+    lerp(rMidY, gpEarPt[1], uReach),
+    lerp(rMidZ, gpEarPt[2], uReach),
+  ];
+  const reachL = [-1.12, lerp(1.15, 0.92, uReach), 0.56];
 
   let body = BG_FILL + S.back;
   body += drawFallenTorch(262, 1742, 1.08, 164, 1.0);
   body += DB.drawCrouchOver(355, 1485, 1.12, { gaze: "down", headTurn: 0, face: "sniff", t, seed: 73 });
   body += drawGrandpaSupine(GP_SUP[0], GP_SUP[1], GP_SUP[2], { rot: GP_SUP[3], flip: true, earSmear: gpSmear });
+  if (gpSmear) body += drawSupineEarSmear();
   body += drawBushHat(HAT_POS[0], HAT_POS[1], HAT_POS[2], HAT_POS[3]);
   body += drawCricketBat(BAT_POS[0], BAT_POS[1], BAT_POS[2], { rot: BAT_POS[3] });
   body += drawJar(JAR_POS[0], JAR_POS[1], JAR_POS[2], { state: "tippedEmpty" });
 
-  if (t < tSwap) {
-    // First half: Girl raises hand cleanly beside/behind her ear (never covering her eyes/nose!)
-    const wipe = ease(clamp(x.u / Math.max(0.4, tSwap - x.t0)));
-    const kn = drawKneelingGirl(882, GIRL_FLOOR, 120, {
-      yaw: -48,
-      expr: { state: "stern", look: -0.78, up: 0.1 },
-      head: { nod: 4, turn: 0, tilt: -4 },
-      reachL: [-0.82, 2.38 + wipe * 0.16, 0.36],
-      reachR: [-1.18, 0.92, 0.72],
-      handPoseL: "open",
-      handPoseR: "open",
-      tears: true,
-    }, girlSmear);
-    body += kn.svg;
-  } else {
-    // Second half: Girl leans bravely under the bear's snout to smear paste behind Grandpa's ear
-    const reachP = ease(clamp((t - tSwap) / 0.55));
-    const kn = drawKneelingGirl(882, GIRL_FLOOR, 120, {
-      yaw: -48,
-      expr: { state: "stern", look: -0.82, up: 0.2 },
-      head: { nod: 8, turn: 0, tilt: -6 },
-      reachL: [-1.36, 1.08, 0.52],
-      reachR: [lerp(-1.18, -1.55, reachP), lerp(0.92, 0.88, reachP), 0.65],
-      handPoseL: "open",
-      handPoseR: "open",
-      tears: true,
-    }, girlSmear);
-    body += kn.svg;
+  const kn = drawKneelingGirl(825, GIRL_FLOOR, 120, {
+    yaw: -48,
+    expr: { state: "stern", look: -0.80, up: lerp(0.10, -0.35, uReach) },
+    head: { nod: lerp(4, 16, uReach), turn: 0, tilt: lerp(-4, -8, uReach) },
+    reachL,
+    reachR,
+    handPoseL: "open",
+    handPoseR: "open",
+    touchR: uReach < 0.35 ? { id: "girl" } : null,
+    tears: true,
+  }, girlSmear);
+  body += kn.svg;
+
+  // Visible glossy dark-brown paste smudge traveling on her R fingertips from her ear down to Grandpa's ear
+  if (x.u > 0.65 && t < tSwap + 0.35) {
+    const wrR = girl.fig.solve(kn.gst.pose, kn.gAt).P.wrR;
+    if (wrR && Number.isFinite(wrR[0]) && Number.isFinite(wrR[1])) {
+      body += `<ellipse cx="${wrR[0].toFixed(1)}" cy="${wrR[1].toFixed(1)}" rx="7.5" ry="5.5" fill="#1b110a" stroke="${INK}" stroke-width="1.4"/>`;
+      body += `<circle cx="${(wrR[0] - 2).toFixed(1)}" cy="${(wrR[1] - 1.5).toFixed(1)}" r="2" fill="#4f3320" opacity="0.8"/>`;
+    }
   }
 
   body += air({ x: 385, y: 1715, r: 280, col: E.torchBeam, a: 0.24 });
   body += S.front;
 
-  const [gsx, gsy] = toScr(882, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
+  const [gsx, gsy] = toScr(825, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
   const [bsx, bsy] = toScr(450, 1235, cx, cy, s);
-  const [psx, psy] = toScr(610, 1515, cx, cy, s);
+  const [psx, psy] = toScr(678, 1532, cx, cy, s);
   x.face(gsx, gsy, 56 * s);
   x.face(bsx, bsy, 72 * s);
   x.face(psx, psy, 44 * s);
@@ -445,49 +550,65 @@ function draw26(t, x) {
   const p = clamp(x.u / Math.max(0.01, x.dur));
   const l27At = x.LINE.L27?.at ?? (x.t0 + 1.4);
   const tSniff = x.CUES.CLIMAX_SNIFF?.[0] ?? (x.t0 + 0.72);
-  const p2 = ease(clamp((t - l27At) / 1.1));
+  const p2 = ease(clamp((t - l27At) / 0.95));
   const th = lerp(0.86, 0.72, p2);
   reset(th);
   logSurface({ id: "floor", a: [0, GIRL_FLOOR], b: [1080, GIRL_FLOOR] });
 
   const S = setVerandaClimax(t);
-  const cx = lerp(520, 505, ease(p));
-  const cy = lerp(1245, 1230, ease(p));
-  const s = lerp(1.46, 1.36, p2);
+  const cx = lerp(585, 575, ease(p));
+  const cy = lerp(1245, 1235, ease(p));
+  const s = lerp(1.22, 1.18, p2);
 
   let body = BG_FILL + S.back;
   body += drawFallenTorch(262, 1742, 1.08, 164, 1.0);
 
   if (t < l27At) {
-    // Phase 1: Dead silence — bear pressed down sniffing Grandpa's freshly smeared ear
-    const sniffPulse = Math.exp(-(((t - tSniff) / 0.16) ** 2)) * 8;
-    body += DB.drawCrouchOver(380, 1485 + sniffPulse, 1.12, { gaze: "down", headTurn: 0, face: "sniff", t, seed: 73 });
+    // Phase 1: Dead silence — bear leans LOW & forward right over Grandpa's smeared ear with double wet-sniff pulse
+    const sniffIn = ease(clamp(x.u / Math.max(0.35, l27At - x.t0 - 0.25)));
+    const pulse1 = Math.exp(-(((t - (tSniff - 0.14)) / 0.10) ** 2)) * 9;
+    const pulse2 = Math.exp(-(((t - (tSniff + 0.14)) / 0.10) ** 2)) * 12;
+    const sniffPulse = pulse1 + pulse2;
+    const bx = lerp(365, 420, sniffIn) + sniffPulse * 0.5;
+    const by = lerp(1485, 1532, sniffIn) + sniffPulse;
+    body += DB.drawCrouchOver(bx, by, lerp(1.12, 1.14, sniffIn), { gaze: "down", headTurn: 0, face: "sniff", t, seed: 73 });
   } else {
-    // Phase 2: Bear catches bitter scent and pulls backward, freezing completely still
-    const bx = lerp(380, 355, p2);
-    body += DB.drawCrouchOver(bx, 1485, 1.12, { gaze: "down", headTurn: lerp(0, 0.16, p2), face: "calm", t, seed: 73 });
+    // Phase 2: Sharp flinching recoil backward & upward — jerking snout 85 px back off Grandpa!
+    const bx = lerp(420, 338, p2);
+    const by = lerp(1532, 1458, p2);
+    const bsc = lerp(1.12, 1.08, p2);
+    body += DB.drawCrouchOver(bx, by, bsc, {
+      gaze: "down",
+      headTurn: lerp(0, 0.22, p2),
+      face: p2 < 0.45 ? "snarl" : "calm",
+      t,
+      seed: 73,
+    });
   }
 
   body += drawGrandpaSupine(GP_SUP[0], GP_SUP[1], GP_SUP[2], { rot: GP_SUP[3], flip: true, earSmear: true });
+  body += drawSupineEarSmear();
   body += drawBushHat(HAT_POS[0], HAT_POS[1], HAT_POS[2], HAT_POS[3]);
   body += drawCricketBat(BAT_POS[0], BAT_POS[1], BAT_POS[2], { rot: BAT_POS[3] });
   body += drawJar(JAR_POS[0], JAR_POS[1], JAR_POS[2], { state: "tippedEmpty" });
 
-  const kn = drawKneelingGirl(882, GIRL_FLOOR, 120, {
+  // Girl pulls her hand smoothly back from S25's end pose defensively to her chest, cleanly inside right third!
+  const uPullBack = ease(clamp(x.u / 0.55));
+  const kn = drawKneelingGirl(825, GIRL_FLOOR, 120, {
     yaw: -48,
-    expr: { state: "fear", up: 0.72, look: -0.78 },
-    head: { nod: -12, turn: 0, tilt: 0 },
-    reachL: [-1.30, 1.05, 0.54],
-    reachR: [-1.14, 0.90, 0.72],
+    expr: { state: "fear", up: lerp(0.25, 0.78, uPullBack), look: -0.78 },
+    head: { nod: lerp(8, -12, uPullBack), turn: 0, tilt: 0 },
+    reachL: [lerp(-1.12, -0.88, uPullBack), lerp(0.92, 1.85, uPullBack), lerp(0.56, 0.52, uPullBack)],
+    reachR: [lerp(-1.18, -0.62, uPullBack), lerp(0.42, 2.05, uPullBack), lerp(0.68, 0.62, uPullBack)],
   }, false);
   body += kn.svg;
 
   body += air({ x: 385, y: 1715, r: 280, col: E.torchBeam, a: 0.22 });
   body += S.front;
 
-  const [bsx, bsy] = toScr(460, 1235, cx, cy, s);
-  const [gsx, gsy] = toScr(882, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
-  const [psx, psy] = toScr(610, 1515, cx, cy, s);
+  const [bsx, bsy] = toScr(450, 1235, cx, cy, s);
+  const [gsx, gsy] = toScr(825, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
+  const [psx, psy] = toScr(678, 1532, cx, cy, s);
   x.face(bsx, bsy, 80 * s);
   x.face(gsx, gsy, 56 * s);
   x.face(psx, psy, 44 * s);
@@ -504,35 +625,38 @@ function draw27(t, x) {
   logSurface({ id: "floor", a: [0, GIRL_FLOOR], b: [1080, GIRL_FLOOR] });
 
   const S = setVerandaClimax(t);
-  const cx = lerp(540, 560, ease(p));
-  const cy = lerp(1195, 1185, ease(p));
-  const s = lerp(1.04, 1.12, ease(p));
+  const cx = lerp(565, 585, ease(p));
+  const cy = lerp(1215, 1195, ease(p));
+  const s = lerp(1.22, 1.34, ease(p));
 
   const turnP = ease(clamp(x.u / Math.max(0.8, x.dur * 0.82)));
 
   let body = BG_FILL + S.back;
   body += drawFallenTorch(262, 1742, 1.08, 164, 1.0);
-  body += DB.drawCrouchOver(355, 1485, 1.12, {
+  body += DB.drawCrouchOver(lerp(338, 355, turnP), lerp(1458, 1480, turnP), lerp(1.08, 1.12, turnP), {
     gaze: "girl",
-    headTurn: lerp(0.16, 1.0, turnP),
-    face: turnP > 0.72 ? "snarl" : "calm",
-    lookX: lerp(0.15, 0.94, turnP),
-    lookY: lerp(0.55, 0.36, turnP),
+    headTurn: lerp(0.22, 1.0, turnP),
+    face: turnP > 0.65 ? "snarl" : "calm",
+    lookX: lerp(0.22, 0.94, turnP),
+    lookY: lerp(0.50, 0.34, turnP),
     t,
     seed: 73,
   });
   body += rimWash(450, 1290, 260, E.torchBeam, 0.16);
   body += drawGrandpaSupine(GP_SUP[0], GP_SUP[1], GP_SUP[2], { rot: GP_SUP[3], flip: true, earSmear: true });
+  body += drawSupineEarSmear();
   body += drawBushHat(HAT_POS[0], HAT_POS[1], HAT_POS[2], HAT_POS[3]);
   body += drawCricketBat(BAT_POS[0], BAT_POS[1], BAT_POS[2], { rot: BAT_POS[3] });
   body += drawJar(JAR_POS[0], JAR_POS[1], JAR_POS[2], { state: "tippedEmpty" });
 
-  const kn = drawKneelingGirl(882, GIRL_FLOOR, 120, {
+  // Trembling flinch: hand rising slightly toward her bare throat as the bear's black eyes lock on
+  const kn = drawKneelingGirl(825, GIRL_FLOOR, 120, {
     yaw: -48,
     expr: { state: "fear", up: 0.95, look: -0.78 },
-    head: { nod: -18, turn: 0, tilt: 0 },
-    reachL: [-1.36, 1.08, 0.52],
-    reachR: [-1.18, 0.92, 0.72],
+    head: { nod: -16 + Math.sin(t * 24) * 0.8, turn: 0, tilt: 0 },
+    reachL: [-0.88, lerp(1.85, 2.15, ease(p)), 0.50],
+    reachR: [lerp(-0.62, -0.50, ease(p)), lerp(2.05, 2.48, ease(p)) + Math.sin(t * 22) * 0.02, 0.55],
+    touchR: { id: "girl" },
   }, false);
   body += kn.svg;
 
@@ -540,8 +664,8 @@ function draw27(t, x) {
   body += S.front;
 
   const [bsx, bsy] = toScr(450, 1235, cx, cy, s);
-  const [gsx, gsy] = toScr(882, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
-  const [psx, psy] = toScr(610, 1515, cx, cy, s);
+  const [gsx, gsy] = toScr(825, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
+  const [psx, psy] = toScr(678, 1532, cx, cy, s);
   x.face(bsx, bsy, 80 * s);
   x.face(gsx, gsy, 56 * s);
   x.face(psx, psy, 44 * s);
@@ -555,82 +679,115 @@ function draw27(t, x) {
 function draw28(t, x) {
   reset(0.96);
   const u = x.u;
+  const S = setVerandaClimax(t);
 
   if (u < 1.15) {
-    // Beat A: Extreme tight close-up on Girl's terrified almond eyes & completely bare pale ear lit by torchlight
+    // Beat A: Extreme tight close-up on Girl's terrified face & bare pale ear/neck at gx = 825 (with full props intact!)
     logSurface({ id: "floor", a: [0, GIRL_FLOOR], b: [1080, GIRL_FLOOR] });
-    const S = setVerandaClimax(t);
     const pA = ease(clamp(u / 1.15));
-    const cx = 825;
+    const cx = lerp(785, 795, pA);
     const cy = lerp(1228, 1212, pA);
     const s = lerp(2.22, 2.46, pA);
 
     let body = BG_FILL + S.back;
     body += drawFallenTorch(262, 1742, 1.08, 164, 1.0);
-    const kn = drawKneelingGirl(882, GIRL_FLOOR, 120, {
+    body += drawGrandpaSupine(GP_SUP[0], GP_SUP[1], GP_SUP[2], { rot: GP_SUP[3], flip: true, earSmear: true });
+    body += drawSupineEarSmear();
+    body += drawBushHat(HAT_POS[0], HAT_POS[1], HAT_POS[2], HAT_POS[3]);
+    body += drawCricketBat(BAT_POS[0], BAT_POS[1], BAT_POS[2], { rot: BAT_POS[3] });
+    body += drawJar(JAR_POS[0], JAR_POS[1], JAR_POS[2], { state: "tippedEmpty" });
+
+    // Staggered defensive hands so sleeves never overlap boxily
+    const kn = drawKneelingGirl(825, GIRL_FLOOR, 120, {
       yaw: -48,
       expr: { state: "scream", up: 0.90, look: -0.78 },
       head: { nod: -16 + Math.sin(u * 26) * 1.1, turn: 0, tilt: 0 },
-      reachL: [-1.36, 1.08, 0.52],
-      reachR: [-1.18, 0.92, 0.72],
+      reachL: [-0.85, 2.15, 0.48],
+      reachR: [-0.54, 2.40, 0.62],
+      touchR: { id: "girl" },
     }, false);
     body += kn.svg;
-    body += rimWash(860, 1215, 220, E.torchBeam, 0.24);
+    body += rimWash(815, 1215, 220, E.torchBeam, 0.24);
     body += S.front;
 
-    const [gsx, gsy] = toScr(882, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
+    const [gsx, gsy] = toScr(825, GIRL_FLOOR - 3.05 * 120, cx, cy, s);
     x.face(gsx, gsy, 68 * s);
     return `<g transform="${cam(cx, cy, s)}">${body}</g>` + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30), 0.036);
   }
 
-  // Beat B: Whip-cut extreme tight close-up straight into the Drop Bear's glossy all-black eyes & parting jaws
+  // Beat B: Full-bleed predator lunge in the lit veranda scene — zooming straight into crouching/lunging Drop Bear!
   const pB = clamp((u - 1.15) / 1.45);
-  const headY = lerp(975, 925, ease(pB));
-  const headSc = lerp(2.85, 3.35, ease(pB));
-  const rot = Math.sin(u * 28) * (u > 2.25 ? 2.5 : 0.4);
+  const lungeE = ease(pB);
+  const bx = 465;
+  const by = lerp(1520, 1610, lungeE);
+  const bsc = lerp(1.24, 1.52, lungeE);
+  const bFace = u > 1.55 ? "snarl" : "calm";
 
-  let body = `<rect x="0" y="0" width="1080" height="1920" fill="#0d0a1a"/>`;
-  body += air({ x: 920, y: 1180, r: 620, col: E.torchBeam, a: 0.24 });
-  body += DB.drawHead(540, headY, headSc, {
-    face: u > 1.78 ? "snarl" : "calm",
-    inverted: false,
-    rot,
-    lookX: 0,
-    lookY: 0.06,
+  const cx = lerp(535, 542, lungeE);
+  const cy = lerp(1135, 1105, lungeE);
+  const s = lerp(2.15, 2.75, lungeE);
+  const shakeAmp = u > 2.05 ? lerp(4, 16, clamp((u - 2.05) / 0.55)) : 1.5;
+  const dx = Math.sin(u * 44) * shakeAmp;
+  const dy = Math.cos(u * 38) * shakeAmp * 0.75;
+  const rot = Math.sin(u * 28) * (u > 2.15 ? 2.4 : 0.45);
+
+  let body = BG_FILL + S.back;
+  body += drawFallenTorch(262, 1742, 1.08, 164, 1.0);
+  body += DB.drawCrouchOver(bx, by, bsc, {
+    gaze: "girl",
+    headTurn: 1.0,
+    face: bFace,
+    lookX: 0.15,
+    lookY: 0.12,
     t,
-    seed: 99,
+    seed: 73,
   });
+  body += rimWash(bx + 85, by - 360 * bsc, 260, E.torchBeam, 0.22);
 
-  // Tiny pale Girl silhouette reflection glint inside both glossy all-black eyes
-  const eyeOffX = 32 * headSc;
-  const eyeOffY = -20 * headSc;
-  const gsc = lerp(0.85, 1.15, ease(pB));
+  // Pixel-exact tiny pale Girl reflection catchlights dead-center inside both glossy black eyes of drawCrouchOver!
+  const breathe = Math.sin(t * 2.6) * 4;
+  const hX = 68;
+  const hY = -328 + breathe * 0.6;
+  const hRad = (9 * Math.PI) / 180;
+  const cosH = Math.cos(hRad), sinH = Math.sin(hRad);
+  const eyeLocalY = (bFace === "snarl" ? -14.5 : -10.5) * 1.28;
+  const eyeLocalX = 33 * 1.28;
+  const gsc = bsc * 0.85;
   for (const side of [-1, 1]) {
-    const ex = 540 + side * eyeOffX;
-    const ey = headY + eyeOffY;
-    body += `<circle cx="${(ex - 3 * gsc).toFixed(1)}" cy="${(ey - 4 * gsc).toFixed(1)}" r="${(3.8 * gsc).toFixed(1)}" fill="#d8ecff" opacity="0.90"/>`;
-    body += `<ellipse cx="${(ex + 5 * gsc).toFixed(1)}" cy="${(ey + 5 * gsc).toFixed(1)}" rx="${(2.2 * gsc).toFixed(1)}" ry="${(5.8 * gsc).toFixed(1)}" fill="#f3e9b8" opacity="0.78"/>`;
+    const ex0 = side * eyeLocalX;
+    const ey0 = eyeLocalY;
+    const rx = ex0 * cosH - ey0 * sinH;
+    const ry = ex0 * sinH + ey0 * cosH;
+    const wx = bx + (hX + rx) * bsc;
+    const wy = by + (hY + ry) * bsc;
+    body += `<circle cx="${(wx - 2.0 * gsc).toFixed(1)}" cy="${(wy - 2.0 * gsc).toFixed(1)}" r="${(2.6 * gsc).toFixed(1)}" fill="#d8ecff" opacity="0.92"/>`;
+    body += `<ellipse cx="${(wx + 2.6 * gsc).toFixed(1)}" cy="${(wy + 2.4 * gsc).toFixed(1)}" rx="${(1.5 * gsc).toFixed(1)}" ry="${(3.8 * gsc).toFixed(1)}" fill="#f3e9b8" opacity="0.82"/>`;
   }
 
-  // Final 0.50 s lunge: two huge dark foreground hooked claws sweep upward from bottom corners
-  if (u >= 2.10) {
-    const lungeP = ease(clamp((u - 2.10) / 0.50));
-    const cyClaw = lerp(1980, 1480, lungeP);
+  body += S.front;
+
+  // Final 0.45 s lunge right up to blackAt: rim-lit foreground hooked claws sweeping forward across screen!
+  let fgClaws = "";
+  if (u >= 2.15) {
+    const lungeP = ease(clamp((u - 2.15) / 0.45));
+    const cyClaw = lerp(1960, 1440, lungeP);
     const drawCornerClaw = (side) => {
-      const bx = side < 0 ? 110 : 970;
+      const clx = side < 0 ? 115 : 965;
       return (
-        `<g transform="translate(${bx},${cyClaw.toFixed(1)}) scale(${side < 0 ? 1 : -1},1)">` +
-        `<path d="M-120,420 Q-80,180 -20,20 Q20,-40 85,-140 Q55,-10 38,55 Q95,-60 150,-165 Q118,-18 96,65 Q148,-22 198,-110 Q168,40 130,130 L110,420 Z" fill="#100a18" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
-        `<path d="M-20,20 Q20,-40 85,-140" fill="none" stroke="${E.torchBeam}" stroke-width="3" opacity="0.45"/>` +
-        `<path d="M38,55 Q95,-60 150,-165" fill="none" stroke="${E.torchBeam}" stroke-width="3" opacity="0.45"/>` +
+        `<g transform="translate(${clx},${cyClaw.toFixed(1)}) scale(${side < 0 ? 1 : -1},1)">` +
+        `<path d="M-120,420 Q-80,180 -20,20 Q20,-40 85,-140 Q55,-10 38,55 Q95,-60 150,-165 Q118,-18 96,65 Q148,-22 198,-110 Q168,40 130,130 L110,420 Z" fill="#140e1f" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
+        `<path d="M-20,20 Q20,-40 85,-140" fill="none" stroke="${E.torchBeam}" stroke-width="3.6" opacity="0.62"/>` +
+        `<path d="M38,55 Q95,-60 150,-165" fill="none" stroke="${E.torchBeam}" stroke-width="3.6" opacity="0.62"/>` +
+        `<path d="M96,65 Q148,-22 198,-110" fill="none" stroke="#dcecff" stroke-width="2.6" opacity="0.52"/>` +
         `</g>`
       );
     };
-    body += drawCornerClaw(-1) + drawCornerClaw(1);
+    fgClaws = drawCornerClaw(-1) + drawCornerClaw(1);
   }
 
-  x.face(540, 950, 140);
-  return body + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30), 0.036);
+  const [bsx, bsy] = toScr(bx + hX * bsc, by + hY * bsc, cx, cy, s, dx, dy);
+  x.face(bsx, bsy, 110 * s);
+  return `<g transform="${cam(cx, cy, s, dx, dy, rot)}">${body}</g>` + fgClaws + LK.grade() + LK.vignette() + LK.grain(Math.round(t * 30), 0.036);
 }
 
 export const shots = [
