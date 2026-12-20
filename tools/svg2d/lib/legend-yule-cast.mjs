@@ -188,6 +188,310 @@ function nearArmMask(G, cutFrac = 0.45, includeFolded = true, onlyRaisedForearms
   return { def, attr: ` mask="url(#${mid})"` };
 }
 
+// ================================================================ SHARED EXPRESSION OVERLAY HELPERS
+// Normalize semantic expressions ("warm", "relief", "sad", "plea", "resolve") for stock drawLayered
+// while keeping full backward compatibility and zero blink/white-slit glitches on close-up emotional beats.
+function parseExprState(pose = {}, opts = {}) {
+  const ex = pose?.expr;
+  const raw = typeof ex === "string" ? ex : ex?.state ?? "calm";
+  const obj = typeof ex === "object" && ex ? ex : {};
+  const tear = opts.tear ?? opts.tears ?? 0;
+  const hasTear = typeof tear === "number" ? tear > 0.18 : !!tear;
+  const look = obj.look ?? pose?.look ?? 0;
+  const up = obj.up ?? (raw === "lookUp" ? 1 : 0);
+  const talk = obj.talk ?? pose?.talk ?? (raw === "talk" ? 0.5 : 0);
+  const isWarm = raw === "warm" || raw === "relief";
+  const isCalm = raw === "calm";
+  const isSad = raw === "sad" || raw === "plea" || raw === "resolve" || raw === "tearful" || (raw === "stern" && hasTear);
+  const isFear = raw === "fear";
+  const isScream = raw === "scream";
+  const isStern = raw === "stern" && !hasTear;
+  return { raw, obj, hasTear, look, up, talk, isWarm, isCalm, isSad, isFear, isScream, isStern };
+}
+
+function normalizePoseForStock(pose = {}, opts = {}, isElder = false) {
+  const info = parseExprState(pose, opts);
+  const baseObj = { ...info.obj };
+  if (info.isSad) {
+    // Pass tearful + blink: 0 so stock eyes never glitch into half-closed white slits
+    return { ...pose, blink: 0, expr: { ...baseObj, state: "tearful", blink: 0 } };
+  }
+  if (info.isWarm) {
+    if (isElder) return { ...pose, expr: { ...baseObj, state: "warm" } };
+    return { ...pose, blink: 0, expr: { ...baseObj, state: info.talk > 0.05 ? "talk" : "calm", blink: 0 } };
+  }
+  if (info.isFear || info.isScream) {
+    return { ...pose, blink: 0, expr: { ...baseObj, state: info.raw, blink: 0 } };
+  }
+  return pose;
+}
+
+// Compute face feature coordinates matching draw.mjs faceSvg exactly (zero drift across yaw/nod/tilt)
+function faceMetrics(F, sp, info) {
+  const k = F.k, as = F.as, f = F.f, s = F.s;
+  const nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - info.up * 0.06;
+  const B = clamp((0.90 - as) / 0.30);
+  const cfT = 1 - as * (0.55 - 0.20 * B);
+  const fx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf);
+  const ey = -0.06 + nodY;
+  const my = 0.3 + nodY + (info.isScream ? 0.02 : 0);
+  const eyes = [];
+  for (const side of [-1, 1]) {
+    const near = side === f;
+    if (!near && Math.abs(F.yaw) > 65) continue;
+    const w = sp.eye[0] * (1 - 0.15 * as - 0.45 * as * (side === f ? B : 1 - B));
+    eyes.push({ side, near, w, c: F.p(fx(side * 0.18), ey), cx: fx(side * 0.18) });
+  }
+  const mw = 0.08 * (1 - 0.35 * as);
+  const mc = F.p(fx(0) + s * (info.isScream ? 0.015 : 0.03), my);
+  return { k, as, f, s, nodY, fx, ey, my, eyes, mw, mc };
+}
+
+// Clean wide glistening eye (used for sad/plea/resolve & fear clarity — zero white-slit glitch!)
+function drawCleanEyeSvg(c, W, H, dir, k, opts = {}) {
+  const a = W / 2;
+  const lw = Math.max(1.4, 0.032 * k);
+  const inner = [c[0] - dir * a, c[1]];
+  const outer = [c[0] + dir * a, c[1] - 0.012 * k];
+  const topY = c[1] - 0.92 * H;
+  const botY = c[1] + 0.86 * H;
+  const id = uid("ge");
+  const d =
+    `M${q(inner[0])},${q(inner[1])} Q${q(c[0])},${q(topY)} ${q(outer[0])},${q(outer[1])} ` +
+    `Q${q(c[0])},${q(botY)} ${q(inner[0])},${q(inner[1])} Z`;
+  const ry = clamp(0.46 * H, 0.18 * W, 0.30 * (opts.rw ?? W));
+  const rx = ry * (W / (opts.rw ?? W));
+  const ix = c[0] + clamp(opts.look ?? 0, -1, 1) * 0.28 * a;
+  const iy = c[1] + 0.03 * H;
+  const glintR = Math.max(1.2, 0.26 * ry);
+  let s =
+    `<clipPath id="${id}"><path d="${d}"/></clipPath>` +
+    `<path d="${d}" fill="#f5efe8"/>` +
+    `<g clip-path="url(#${id})">` +
+    `<ellipse cx="${q(ix)}" cy="${q(iy)}" rx="${q(rx)}" ry="${q(ry)}" fill="${opts.iris ?? "#4c3222"}"/>` +
+    `<ellipse cx="${q(ix)}" cy="${q(iy)}" rx="${q(rx * 0.48)}" ry="${q(ry * 0.48)}" fill="#0b0710"/>` +
+    `<ellipse cx="${q(ix + rx * 0.32)}" cy="${q(iy - ry * 0.32)}" rx="${q(glintR * (rx / Math.max(1, ry)))}" ry="${q(glintR)}" fill="#ffffff"/>` +
+    `<ellipse cx="${q(ix - rx * 0.26)}" cy="${q(iy + ry * 0.28)}" rx="${q(glintR * 0.48 * (rx / Math.max(1, ry)))}" ry="${q(glintR * 0.48)}" fill="#e6f1fb" opacity="0.88"/>` +
+    `</g>` +
+    `<path d="M${q(inner[0])},${q(inner[1])} Q${q(c[0])},${q(topY)} ${q(outer[0])},${q(outer[1])}" fill="none" stroke="${INK}" stroke-width="${q(lw)}" stroke-linecap="round"/>` +
+    `<path d="M${q(inner[0])},${q(inner[1])} Q${q(c[0])},${q(botY)} ${q(outer[0])},${q(outer[1])}" fill="none" stroke="${INK}" stroke-width="${q(Math.max(1.0, 0.012 * k))}" stroke-linecap="round" opacity="0.55"/>`;
+  if (opts.glisten) {
+    s += `<path d="M${q(c[0] - 0.34 * W)},${q(c[1] + 0.28 * H)} Q${q(c[0])},${q(c[1] + 0.56 * H)} ${q(c[0] + 0.34 * W)},${q(c[1] + 0.28 * H)}" fill="none" stroke="#e2eef9" stroke-width="${q(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.92"/>`;
+  }
+  return s;
+}
+
+// Expressive brow curve: innerDy (<0 raises inner end high for sad/worried/scared!), outerDy (>0 droops outer end!)
+function drawBrowSvg(F, eye, ey, spEyeW, browCol, browW, opts = {}) {
+  const k = F.k, side = eye.side, f = F.f, as = F.as;
+  const by = ey - (opts.lift ?? 0.215);
+  const halfSpan = 0.105 * (eye.w / spEyeW);
+  let bx0 = eye.cx - side * halfSpan; // inner end (toward nose)
+  let bx1 = eye.cx + side * halfSpan; // outer end (toward temple)
+  if (side === f && as >= 0.02) {
+    const xLim = F.rx * Math.sqrt(Math.max(0, 1 - (by / (1.05 * F.ry)) ** 2)) - 0.02;
+    bx1 = f * Math.min(f * bx1, xLim);
+    if (Math.abs(bx1 - bx0) < 0.035) return "";
+  }
+  const inDy = opts.inDy ?? 0;
+  const outDy = opts.outDy ?? 0;
+  const arch = opts.arch ?? -0.026;
+  const b0 = F.p(bx0, by + inDy);
+  const b1 = F.p(bx1, by + outDy);
+  const bm = F.p((bx0 + bx1) / 2, by + (inDy + outDy) * 0.45 + arch);
+  return `<path d="M${q(b0[0])},${q(b0[1])} Q${q(bm[0])},${q(bm[1])} ${q(b1[0])},${q(b1[1])}" fill="none" stroke="${browCol}" stroke-width="${q(Math.max(1.5, browW * k))}" stroke-linecap="round"/>`;
+}
+
+// Sól expression refinement overlay: clears low V-hair-part collision over brows, draws true expressive brows,
+// glistening wide eyes on sad/plea/resolve (no white slit), and accurate warm/sad/serious mouths (no smirk!).
+function solFaceOverlaySvg(G, pose0, opts = {}) {
+  const { F, k } = G;
+  if (F.back || k < 32) return "";
+  const info = parseExprState(pose0, opts);
+  const sp = { eye: [0.24, 0.20], browW: 0.038, mouthW: 0.022 };
+  const fm = faceMetrics(F, sp, info);
+  const skin = "#f4d4bc";
+  const browCol = "#8a5c22";
+  const mouthCol = "#6a2a38";
+  const hairCol = "#d8a856";
+  const hairS = "#a87832";
+
+  // Clip strictly inside Sól's head contour (zero protrusion outside skull!)
+  const hdPts = [];
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * 2 * Math.PI;
+    const rx = F.rx * 0.99;
+    const ry = (Math.sin(a) >= 0 ? F.chin : 1.0) * F.ry * 0.99;
+    hdPts.push(F.p(Math.cos(a) * rx, Math.sin(a) * ry));
+  }
+  const hid = uid("sfo");
+  const hdD = smoothD(hdPts, true, 0.35);
+
+  let inner = "";
+
+  // 1. Open up Sól's forehead brow zone cleanly (strictly inside temples so side bangs stay 100% crisp!)
+  const fTopY = fm.ey - 0.31;
+  const fBotY = fm.ey - 0.135;
+  const fhL = F.p(fm.fx(-0.31), fBotY);
+  const fhTL = F.p(fm.fx(-0.24), fTopY + 0.02);
+  const fhTM = F.p(fm.fx(0), fTopY - 0.012);
+  const fhTR = F.p(fm.fx(0.24), fTopY + 0.02);
+  const fhR = F.p(fm.fx(0.31), fBotY);
+  const fhMidB = F.p(fm.fx(0), fBotY + 0.012);
+  inner += `<path d="${smoothD([fhL, fhTL, fhTM, fhTR, fhR, fhMidB], true, 0.32)}" fill="${skin}"/>`;
+  // Soft rounded golden hairline rim high on the center forehead (no plunging V-spike between her eyes!)
+  const rimPts = [F.p(fm.fx(-0.30), fTopY + 0.06), fhTL, fhTM, fhTR, F.p(fm.fx(0.30), fTopY + 0.06)];
+  inner += `<path d="${smoothD(rimPts, false, 0.35)}" fill="none" stroke="${hairS}" stroke-width="${q(Math.max(1.1, 0.018 * k))}" stroke-linecap="round" opacity="0.72"/>`;
+  inner += `<path d="${smoothD([F.p(fm.fx(-0.28), fTopY + 0.03), F.p(fm.fx(-0.16), fTopY - 0.01), F.p(fm.fx(0), fTopY - 0.025), F.p(fm.fx(0.16), fTopY - 0.01), F.p(fm.fx(0.28), fTopY + 0.03)], false, 0.35)}" fill="none" stroke="${hairCol}" stroke-width="${q(Math.max(1.6, 0.032 * k))}" stroke-linecap="round"/>`;
+
+  // 2. For sad/plea/resolve (including S26) redraw crisp wide glistening eyes cleanly (eliminates any white-slit glitch!)
+  if (info.isSad) {
+    const rw = sp.eye[0] * (1 - 0.15 * fm.as) * k;
+    for (const eye of fm.eyes) {
+      const ew = eye.w * k;
+      const eh = sp.eye[1] * k * 0.86;
+      inner += `<ellipse cx="${q(eye.c[0])}" cy="${q(eye.c[1])}" rx="${q(ew * 0.62)}" ry="${q(eh * 0.78)}" fill="${skin}"/>`;
+      inner += drawCleanEyeSvg(eye.c, ew, eh, eye.side, k, {
+        look: info.look,
+        rw,
+        iris: "#4f3422",
+        glisten: true,
+      });
+    }
+  }
+
+  // 3. Draw true expressive brows cleanly above the eyes!
+  for (const eye of fm.eyes) {
+    let bOpts;
+    if (info.isSad || info.isFear || info.isScream) {
+      // Classic inner-upward heartbroken / worried / scared brows (inner end UP high, outer drooping — ZERO angry V!)
+      bOpts = { lift: 0.215, inDy: -0.062, outDy: 0.024, arch: -0.016 };
+    } else if (info.isWarm || info.isCalm || info.raw === "talk") {
+      // Soft, relaxed gently-curved warm brows (ZERO furrowed downward slope!)
+      bOpts = { lift: 0.225, inDy: -0.008, outDy: 0.004, arch: -0.032 };
+    } else {
+      // Firm serious resolve/stern (gentle level curve, NOT steep angry V!)
+      bOpts = { lift: 0.215, inDy: -0.018, outDy: 0.008, arch: -0.022 };
+    }
+    inner += drawBrowSvg(F, eye, fm.ey, sp.eye[0], browCol, sp.browW, bOpts);
+  }
+
+  // 4. Refine mouth for sad/plea/resolve, warm/relief, and stern (ZERO smirk on sad/resolve/stern!)
+  const mw = fm.mw * k;
+  const mc = fm.mc;
+  const msw = Math.max(1.5, sp.mouthW * k);
+  if (info.isSad) {
+    // Cover stock mouth cleanly with skin ellipse and draw trembling worried frown / parted worried mouth
+    inner += `<ellipse cx="${q(mc[0])}" cy="${q(mc[1] + 0.012 * k)}" rx="${q(mw * 1.45)}" ry="${q(0.065 * k)}" fill="${skin}"/>`;
+    if (info.talk > 0.08) {
+      const op = (0.042 + 0.065 * clamp(info.talk)) * k;
+      inner += `<path d="M${q(mc[0] - mw * 0.85)},${q(mc[1] + 0.016 * k)} Q${q(mc[0])},${q(mc[1] - 0.022 * k)} ${q(mc[0] + mw * 0.85)},${q(mc[1] + 0.016 * k)} Q${q(mc[0])},${q(mc[1] + op * 1.4)} ${q(mc[0] - mw * 0.85)},${q(mc[1] + 0.016 * k)} Z" fill="#5a1f30"/>`;
+    } else {
+      // Soft trembling worried downturn (corners DOWN, center slightly UP — unmistakable sad/worried acting!)
+      const w2 = mw * 0.84;
+      inner += `<path d="M${q(mc[0] - w2)},${q(mc[1] + 0.024 * k)} Q${q(mc[0])},${q(mc[1] - 0.024 * k)} ${q(mc[0] + w2)},${q(mc[1] + 0.024 * k)}" fill="none" stroke="${mouthCol}" stroke-width="${q(msw * 1.05)}" stroke-linecap="round"/>`;
+      // Tiny chin tension crease beneath lower lip
+      inner += `<path d="M${q(mc[0] - w2 * 0.36)},${q(mc[1] + 0.062 * k)} Q${q(mc[0])},${q(mc[1] + 0.052 * k)} ${q(mc[0] + w2 * 0.36)},${q(mc[1] + 0.062 * k)}" fill="none" stroke="#dfb69c" stroke-width="${q(Math.max(1.0, 0.014 * k))}" stroke-linecap="round"/>`;
+    }
+  } else if (info.isWarm && info.talk <= 0.05) {
+    // Gentle warm soft smile
+    inner += `<ellipse cx="${q(mc[0])}" cy="${q(mc[1] + 0.01 * k)}" rx="${q(mw * 1.4)}" ry="${q(0.055 * k)}" fill="${skin}"/>`;
+    inner += `<path d="M${q(mc[0] - mw * 1.02)},${q(mc[1] - 0.008 * k)} Q${q(mc[0])},${q(mc[1] + 0.044 * k)} ${q(mc[0] + mw * 1.02)},${q(mc[1] - 0.008 * k)}" fill="none" stroke="${mouthCol}" stroke-width="${q(msw)}" stroke-linecap="round"/>`;
+  } else if (info.isStern && info.talk <= 0.05) {
+    // Firm serious set mouth (straight/slightly pressed, never an upward smirk!)
+    inner += `<ellipse cx="${q(mc[0])}" cy="${q(mc[1] + 0.01 * k)}" rx="${q(mw * 1.35)}" ry="${q(0.052 * k)}" fill="${skin}"/>`;
+    inner += `<path d="M${q(mc[0] - mw * 0.78)},${q(mc[1] + 0.008 * k)} Q${q(mc[0])},${q(mc[1] - 0.006 * k)} ${q(mc[0] + mw * 0.78)},${q(mc[1] + 0.008 * k)}" fill="none" stroke="${mouthCol}" stroke-width="${q(msw)}" stroke-linecap="round"/>`;
+  }
+
+  return `<defs><clipPath id="${hid}"><path d="${hdD}"/></clipPath></defs><g clip-path="url(#${hid})">${inner}</g>`;
+}
+
+// Amma expression refinement overlay: soft happy eyes & gentle warm brows on warm/relief,
+// inner-upward heartbroken/worried brows + glistening eyes + worried mouth on sad/plea/resolve!
+function ammaFaceOverlaySvg(G, pose0, opts = {}) {
+  const { F, k } = G;
+  if (F.back || k < 32) return "";
+  const info = parseExprState(pose0, opts);
+  if (!info.isWarm && !info.isCalm && !info.isSad && !info.isFear) return "";
+
+  const sp = { eye: [0.19, 0.09], browW: 0.038, mouthW: 0.022 };
+  const fm = faceMetrics(F, sp, info);
+  const skin = "#e8c4a6";
+  const browCol = "#968e86";
+  const mouthCol = "#6a2a38";
+
+  const hdPts = [];
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * 2 * Math.PI;
+    const rx = F.rx * 0.99;
+    const ry = (Math.sin(a) >= 0 ? F.chin : 1.0) * F.ry * 0.99;
+    hdPts.push(F.p(Math.cos(a) * rx, Math.sin(a) * ry));
+  }
+  const hid = uid("afo");
+  const hdD = smoothD(hdPts, true, 0.35);
+
+  let inner = "";
+
+  // 1. Clear brow band strictly inside forehead skin (never clips into black headscarf rim!)
+  for (const eye of fm.eyes) {
+    const bw = eye.w * k * 0.56;
+    const byPt = F.p(eye.cx - eye.side * 0.01, fm.ey - 0.215);
+    inner += `<ellipse cx="${q(byPt[0])}" cy="${q(byPt[1])}" rx="${q(bw)}" ry="${q(0.052 * k)}" fill="${skin}"/>`;
+  }
+
+  // 2. Warm / relief: clean soft happy crescent eyes (gently curved UP in middle, zero downward angry slant!)
+  if (info.isWarm) {
+    const lw = Math.max(1.6, 0.036 * k);
+    for (const eye of fm.eyes) {
+      const ew = eye.w * k;
+      const a = ew * 0.52;
+      inner += `<ellipse cx="${q(eye.c[0])}" cy="${q(eye.c[1] - 0.01 * k)}" rx="${q(ew * 0.68)}" ry="${q(0.09 * k)}" fill="${skin}"/>`;
+      inner += `<path d="M${q(eye.c[0] - a)},${q(eye.c[1] + 0.012 * k)} Q${q(eye.c[0])},${q(eye.c[1] - 0.068 * k)} ${q(eye.c[0] + a)},${q(eye.c[1] + 0.012 * k)}" fill="none" stroke="${INK}" stroke-width="${q(lw)}" stroke-linecap="round"/>`;
+    }
+  } else if (info.isSad) {
+    const rw = sp.eye[0] * (1 - 0.15 * fm.as) * k;
+    for (const eye of fm.eyes) {
+      const ew = eye.w * k;
+      const eh = sp.eye[1] * k * 1.25;
+      inner += `<ellipse cx="${q(eye.c[0])}" cy="${q(eye.c[1])}" rx="${q(ew * 0.64)}" ry="${q(eh * 0.92)}" fill="${skin}"/>`;
+      inner += drawCleanEyeSvg(eye.c, ew, eh, eye.side, k, {
+        look: info.look,
+        rw,
+        iris: "#5a4636",
+        glisten: true,
+      });
+    }
+  }
+
+  // 3. Draw true expressive brows
+  for (const eye of fm.eyes) {
+    let bOpts;
+    if (info.isWarm || info.isCalm) {
+      // Soft relaxed gently-arched grandmother brows (zero downward furrow!)
+      bOpts = { lift: 0.22, inDy: -0.010, outDy: 0.008, arch: -0.034 };
+    } else {
+      // Heartbroken / worried / scared inner-upward brows
+      bOpts = { lift: 0.215, inDy: -0.060, outDy: 0.025, arch: -0.016 };
+    }
+    inner += drawBrowSvg(F, eye, fm.ey, sp.eye[0], browCol, sp.browW, bOpts);
+  }
+
+  // 4. Mouth refinement (warm gentle smile for warm/relief; trembling worried frown for sad/plea/resolve!)
+  const mw = fm.mw * k;
+  const mc = fm.mc;
+  const msw = Math.max(1.5, sp.mouthW * k);
+  if (info.isWarm && info.talk <= 0.05) {
+    inner += `<ellipse cx="${q(mc[0])}" cy="${q(mc[1] + 0.01 * k)}" rx="${q(mw * 1.45)}" ry="${q(0.058 * k)}" fill="${skin}"/>`;
+    inner += `<path d="M${q(mc[0] - mw * 1.05)},${q(mc[1] - 0.010 * k)} Q${q(mc[0])},${q(mc[1] + 0.048 * k)} ${q(mc[0] + mw * 1.05)},${q(mc[1] - 0.010 * k)}" fill="none" stroke="${mouthCol}" stroke-width="${q(msw)}" stroke-linecap="round"/>`;
+  } else if (info.isSad && info.talk <= 0.05) {
+    inner += `<ellipse cx="${q(mc[0])}" cy="${q(mc[1] + 0.012 * k)}" rx="${q(mw * 1.4)}" ry="${q(0.062 * k)}" fill="${skin}"/>`;
+    const w2 = mw * 0.85;
+    inner += `<path d="M${q(mc[0] - w2)},${q(mc[1] + 0.024 * k)} Q${q(mc[0])},${q(mc[1] - 0.022 * k)} ${q(mc[0] + w2)},${q(mc[1] + 0.024 * k)}" fill="none" stroke="${mouthCol}" stroke-width="${q(msw)}" stroke-linecap="round"/>`;
+  }
+
+  return `<defs><clipPath id="${hid}"><path d="${hdD}"/></clipPath></defs><g clip-path="url(#${hid})">${inner}</g>`;
+}
+
 // ================================================================ WORN CAPELET OVERLAY (SÓL & AMMA)
 // Anchored strictly to sampled R.torso.neck, shoulders, and bodyFrame B (never eye-placed!).
 function wornCapeletSvg(G, opts = {}) {
@@ -202,27 +506,40 @@ function wornCapeletSvg(G, opts = {}) {
   // Proportions in torso head-height units (B.at(d, x), d=0 at neck base)
   // Full flared bell capelet reaching elbows (matching key-I2-recoil.jpg & key-I3-climax.jpg)
   const scaleW = isElder ? 1.16 : 1.02;
-  const dTop = mode === "shrug" ? lerp(0.08, 0.30, shrugAmt) : -0.02;
-  const dSh = mode === "shrug" ? dTop + 0.16 : 0.16;
-  const dHem = (isElder ? 1.04 : 0.92) + (mode === "shrug" ? 0.16 * shrugAmt : 0);
-  const wCol = (mode === "shrug" ? 0.54 : 0.22) * scaleW;
-  const dCol = (mode === "shrug" ? 0.34 : 0.20) * scaleW;
-  const wSh = (mode === "shrug" ? 0.78 : 0.72) * scaleW;
-  const dShD = (mode === "shrug" ? 0.48 : 0.44) * scaleW;
-  const wHem = (mode === "shrug" ? 0.96 : 0.92) * scaleW;
-  const dHemD = (mode === "shrug" ? 0.56 : 0.52) * scaleW;
+  const dTop = mode === "shrug" ? lerp(0.06, 0.26, shrugAmt) : -0.02;
+  const dSh = mode === "shrug" ? dTop + 0.18 : 0.16;
+  const dHem = (isElder ? 1.04 : 0.92) + (mode === "shrug" ? 0.18 * shrugAmt : 0);
+  const wCol = (mode === "shrug" ? 0.58 : 0.22) * scaleW;
+  const dCol = (mode === "shrug" ? 0.36 : 0.20) * scaleW;
+  const wSh = (mode === "shrug" ? 0.84 : 0.72) * scaleW;
+  const dShD = (mode === "shrug" ? 0.50 : 0.44) * scaleW;
+  const wHem = (mode === "shrug" ? 1.02 : 0.92) * scaleW;
+  const dHemD = (mode === "shrug" ? 0.58 : 0.52) * scaleW;
 
   const X = (W, D, th) => W * Math.sin(th) * cY + D * Math.cos(th) * sY;
+  // Asymmetric shoulder-slip tilt in shrug mode: visibly slides tilted off the front/near shoulder,
+  // exposing Sól's collar & bare slate-blue upper shoulder instead of looking like a flat horizontal waist-band!
+  const slipDir = sY >= 0 ? 1 : -1;
+  const shrugTiltAt = (th) => {
+    if (mode !== "shrug") return { dd: 0, dx: 0 };
+    const sideAmt = Math.sin(th) * slipDir; // +1 = slipping off front/near shoulder, -1 = catching higher on back shoulder
+    const frontAmt = Math.cos(th);          // +1 = front chest opening drops lower as clasp opens
+    const dd = shrugAmt * (0.20 * Math.max(0, sideAmt) + 0.14 * Math.max(0, frontAmt) - 0.07 * Math.max(0, -sideAmt));
+    const dx = -slipDir * shrugAmt * (0.14 + 0.08 * Math.max(0, -sideAmt));
+    return { dd, dx };
+  };
+
   const pts = [];
   for (let i = 0; i < 24; i++) {
     const th = (i / 24) * 2 * Math.PI;
     const cc = Math.cos(th);
-    const hemMod = dHem + (cc > 0 ? 0.05 * Math.max(0, cY) : 0.04 * Math.max(0, -cY)) * cc * cc;
+    const st = shrugTiltAt(th);
+    const hemMod = dHem + (cc > 0 ? 0.05 * Math.max(0, cY) : 0.04 * Math.max(0, -cY)) * cc * cc + st.dd * 0.75;
     const flutter = wind * 0.05 * Math.sin(th * 2 + 0.7);
     pts.push(
-      B.at(dTop, X(wCol, dCol, th)),
-      B.at(dSh, X(wSh, dShD, th)),
-      B.at(hemMod, X(wHem, dHemD, th) + flutter)
+      B.at(dTop + st.dd, X(wCol, dCol, th) + st.dx),
+      B.at(dSh + st.dd * 0.9, X(wSh, dShD, th) + st.dx * 1.15),
+      B.at(hemMod, X(wHem, dHemD, th) + st.dx * 1.3 + flutter)
     );
   }
   const outlinePts = hull(pts);
@@ -238,6 +555,14 @@ function wornCapeletSvg(G, opts = {}) {
     const hB = B.at(0.18, 0);
     const hoodPts = [hL, [hTop[0] - 0.16 * k, hTop[1]], [hTop[0] + 0.16 * k, hTop[1]], hR, hB];
     under += shape(smoothD(hoodPts, true, 0.32), hoodPts, E.woolRedS, "#521014", k, { band: 0.32 });
+  } else {
+    // Slipped/bunched crimson hood trailing off behind her back shoulder as she shrugs it off!
+    const hBase = B.at(dTop + 0.08 * shrugAmt, -slipDir * (0.36 + 0.18 * shrugAmt));
+    const hDrop = B.at(dTop + 0.42 + 0.14 * shrugAmt, -slipDir * (0.68 + 0.22 * shrugAmt));
+    const hBack = B.at(dTop + 0.24 + 0.12 * shrugAmt, -slipDir * (0.86 + 0.22 * shrugAmt));
+    const hMid = B.at(dTop + 0.02 + 0.06 * shrugAmt, -slipDir * (0.58 + 0.14 * shrugAmt));
+    const slHood = [hBase, hMid, hBack, hDrop];
+    under += shape(smoothD(slHood, true, 0.35), slHood, E.woolRedS, "#521014", k, { band: 0.34 });
   }
 
   // Front opening gap (when front is visible: cY > -0.1)
@@ -255,9 +580,10 @@ function wornCapeletSvg(G, opts = {}) {
 
   // Compute front center V-split / open-front cutout in front & 3/4 views
   let splitCut = "";
-  const openTop = mode === "shrug" ? 0.36 : mode === "unclasped" ? 0.14 : mode === "draped" ? 0.08 : 0.0;
-  const openBot = mode === "shrug" ? 0.44 : mode === "unclasped" ? 0.28 : mode === "draped" ? 0.20 : 0.095;
-  if (frontVisible && cY > 0.18) {
+  const sideScale = 1 - 0.35 * Math.abs(sY);
+  const openTop = mode === "shrug" ? lerp(0.18, 0.34, shrugAmt) * sideScale : mode === "unclasped" ? 0.14 : mode === "draped" ? 0.08 : 0.0;
+  const openBot = mode === "shrug" ? lerp(0.24, 0.38, shrugAmt) * sideScale : mode === "unclasped" ? 0.28 : mode === "draped" ? 0.20 : 0.095;
+  if (frontVisible && cY > 0.18 && !(mode === "shrug" && Math.abs(sY) > 0.55)) {
     const pT0 = B.at(dTop - 0.04, frontX(dTop, -openTop));
     const pT1 = B.at(dTop - 0.04, frontX(dTop, openTop));
     const dClasp = dTop + 0.14;
@@ -287,10 +613,11 @@ function wornCapeletSvg(G, opts = {}) {
   const steps = 16;
   for (let i = 0; i <= steps; i++) {
     const th = lerp(-Math.PI * 0.62, Math.PI * 0.62, i / steps) + (cY < 0 ? Math.PI : 0);
-    const xU = X(lerp(wCol, wHem, 0.36), lerp(dCol, dHemD, 0.36), th);
-    lineU1.push(B.at(bandTop - 0.045, xU));
-    lineU2.push(B.at(bandTop + 0.045, xU));
-    zigPts.push(B.at(bandTop + (i % 2 === 0 ? -0.032 : 0.032), xU));
+    const st = shrugTiltAt(th);
+    const xU = X(lerp(wCol, wHem, 0.36), lerp(dCol, dHemD, 0.36), th) + st.dx * 1.1;
+    lineU1.push(B.at(bandTop + st.dd * 0.9 - 0.045, xU));
+    lineU2.push(B.at(bandTop + st.dd * 0.9 + 0.045, xU));
+    zigPts.push(B.at(bandTop + st.dd * 0.9 + (i % 2 === 0 ? -0.032 : 0.032), xU));
   }
   const lwPat = Math.max(1.1, 0.022 * k);
   pat += line(lineU1, E.woolCream, lwPat * 0.85, { smooth: true });
@@ -302,18 +629,18 @@ function wornCapeletSvg(G, opts = {}) {
   const starR = clamp(0.115 * k * scaleW, 5.5, 28);
   for (let i = 0; i < starCount; i++) {
     const th = lerp(-Math.PI * 0.52, Math.PI * 0.52, (i + 0.5) / starCount) + (cY < 0 ? Math.PI : 0);
-    // Skip star directly under front split
     if (frontVisible && Math.abs(Math.sin(th)) < 0.14) continue;
-    const sx = X(lerp(wSh, wHem, 0.52), lerp(dShD, dHemD, 0.52), th);
-    const sp = B.at(bandStar, sx);
+    const st = shrugTiltAt(th);
+    const sx = X(lerp(wSh, wHem, 0.52), lerp(dShD, dHemD, 0.52), th) + st.dx * 1.18;
+    const sp = B.at(bandStar + st.dd * 0.82, sx);
     const fore = 0.55 + 0.45 * Math.abs(Math.cos(th));
     pat += `<g transform="translate(${q(sp[0])},${q(sp[1])}) scale(${q(fore)},1)">${nordicStarSvg(0, 0, starR, E.woolCream, E.woolRed)}</g>`;
-    // Small cream diamond pip between stars
     if (i < starCount - 1) {
       const thM = lerp(-Math.PI * 0.52, Math.PI * 0.52, (i + 1) / starCount) + (cY < 0 ? Math.PI : 0);
       if (!(frontVisible && Math.abs(Math.sin(thM)) < 0.16)) {
-        const mx = X(lerp(wSh, wHem, 0.52), lerp(dShD, dHemD, 0.52), thM);
-        const mp = B.at(bandStar, mx);
+        const stM = shrugTiltAt(thM);
+        const mx = X(lerp(wSh, wHem, 0.52), lerp(dShD, dHemD, 0.52), thM) + stM.dx * 1.18;
+        const mp = B.at(bandStar + stM.dd * 0.82, mx);
         const dr = starR * 0.24;
         pat += `<polygon points="${q(mp[0])},${q(mp[1] - dr)} ${q(mp[0] + dr)},${q(mp[1])} ${q(mp[0])},${q(mp[1] + dr)} ${q(mp[0] - dr)},${q(mp[1])}" fill="${E.woolCream}"/>`;
       }
@@ -324,17 +651,19 @@ function wornCapeletSvg(G, opts = {}) {
   const lineB1 = [], lineB2 = [];
   for (let i = 0; i <= steps; i++) {
     const th = lerp(-Math.PI * 0.64, Math.PI * 0.64, i / steps) + (cY < 0 ? Math.PI : 0);
-    const xB = X(wHem * 0.96, dHemD * 0.96, th);
-    lineB1.push(B.at(bandBot - 0.055, xB));
-    lineB2.push(B.at(bandBot + 0.055, xB));
+    const st = shrugTiltAt(th);
+    const xB = X(wHem * 0.96, dHemD * 0.96, th) + st.dx * 1.25;
+    lineB1.push(B.at(bandBot + st.dd * 0.75 - 0.055, xB));
+    lineB2.push(B.at(bandBot + st.dd * 0.75 + 0.055, xB));
   }
   pat += line(lineB1, E.woolCream, lwPat * 0.85, { smooth: true });
   pat += line(lineB2, E.woolCream, lwPat * 0.85, { smooth: true });
   for (let i = 0; i < 9; i++) {
     const th = lerp(-Math.PI * 0.58, Math.PI * 0.58, (i + 0.5) / 9) + (cY < 0 ? Math.PI : 0);
     if (frontVisible && Math.abs(Math.sin(th)) < 0.12) continue;
-    const dx = X(wHem * 0.96, dHemD * 0.96, th);
-    const dp = B.at(bandBot, dx);
+    const st = shrugTiltAt(th);
+    const dx = X(wHem * 0.96, dHemD * 0.96, th) + st.dx * 1.25;
+    const dp = B.at(bandBot + st.dd * 0.75, dx);
     const dr = Math.max(2.6, 0.036 * k * scaleW);
     pat += `<polygon points="${q(dp[0])},${q(dp[1] - dr)} ${q(dp[0] + dr * 0.9)},${q(dp[1])} ${q(dp[0])},${q(dp[1] + dr)} ${q(dp[0] - dr * 0.9)},${q(dp[1])}" fill="none" stroke="${E.woolCream}" stroke-width="${q(lwPat * 0.95)}"/>`;
   }
@@ -379,13 +708,21 @@ function wornCapeletSvg(G, opts = {}) {
     }
   }
 
-  // Folded collar rim around neck opening
+  // Folded collar rim around neck opening (or tilted slipped upper fold rim during shrug!)
   let collarSvg = "";
   if (mode !== "shrug" && frontVisible) {
     const colA = B.at(dTop + 0.02, frontX(dTop, -0.22));
     const colM = B.at(dTop + 0.12, frontX(dTop, 0));
     const colB = B.at(dTop + 0.02, frontX(dTop, 0.22));
     collarSvg += line([colA, colM, colB], E.woolRedS, Math.max(1.8, 0.035 * k), { smooth: true });
+  } else if (mode === "shrug") {
+    const rim = [];
+    for (let i = 0; i <= 8; i++) {
+      const th = lerp(-Math.PI * 0.55, Math.PI * 0.55, i / 8);
+      const st = shrugTiltAt(th);
+      rim.push(B.at(dTop + st.dd + 0.04, X(wCol * 1.15, dCol * 1.15, th) + st.dx));
+    }
+    collarSvg += line(rim, E.woolRedS, Math.max(2.0, 0.045 * k), { smooth: true });
   }
 
   // Compose capelet body with clip + optional split mask + arm mask
@@ -451,37 +788,79 @@ function solStockingsSvg(G) {
   return s;
 }
 
-// Sól's clean cream Peter-Pan collar + 2-3 stitched grey-blue cloth patches (computed from exact skirt/sleeve geometry)
+// Sól's clean bare-shoulder seam blend + cream Peter-Pan collar + 2-3 stitched grey-blue cloth patches
+// (computed strictly inside torso/skirt/sleeve bounds — fixes S32 pinched circular sleeve cap gap!)
 function solDressDetailsSvg(G, hasCapelet) {
   const { R, B, F, P, k, cY, sY, pose } = G;
   const sw = Math.max(1.1, 0.018 * k);
+  const iw = inkW(k);
   const armMask = nearArmMask(G, 0.15, true);
-  let out = `<defs>${armMask.def}</defs><g${armMask.attr}>`;
+  const raisedMask = nearArmMask(G, 0.55, true, true);
+  let out = `<defs>${armMask.def}${raisedMask.def}</defs>`;
 
-  // 1. Cream Peter-Pan collar at neck base (visible unless fully clasped capelet covers collar)
+  // 0. Smooth slate-blue shoulder yoke blend when bare-shouldered (erases pinched circular sleeve-cap seam in S32!)
+  if (!hasCapelet) {
+    const shL = P2(R.P.shoulderL);
+    const shR = P2(R.P.shoulderR);
+    const elL = P2(R.P.elbowL);
+    const elR = P2(R.P.elbowR);
+    const aw = P.armW * k * 0.56;
+    const [leftSh, rightSh, leftEl, rightEl] = shL[0] <= shR[0] ? [shL, shR, elL, elR] : [shR, shL, elR, elL];
+    const nkL = B.at(0.01, -0.22 * (0.45 + 0.55 * Math.abs(cY)));
+    const nkR = B.at(0.01, 0.22 * (0.45 + 0.55 * Math.abs(cY)));
+    const lCap = [leftSh[0] - aw * 0.85, leftSh[1] + 0.02 * k];
+    const rCap = [rightSh[0] + aw * 0.85, rightSh[1] + 0.02 * k];
+    const lArm = lerp2(leftSh, leftEl, 0.22);
+    const rArm = lerp2(rightSh, rightEl, 0.22);
+    const lIn = [leftSh[0] + aw * 0.55, leftSh[1] + 0.28 * k];
+    const rIn = [rightSh[0] - aw * 0.55, rightSh[1] + 0.28 * k];
+    const midCh = B.at(0.32, sY * 0.08);
+    const yokePts = [nkL, lCap, [lArm[0] - aw * 0.82, lArm[1]], lIn, midCh, rIn, [rArm[0] + aw * 0.82, rArm[1]], rCap, nkR];
+    const yokeD = smoothD(yokePts, true, 0.28);
+    const yCid = uid("syk");
+    const boxX1 = Math.max(...yokePts.map((p) => p[0]));
+    const boxX0 = Math.min(...yokePts.map((p) => p[0]));
+    const boxY0 = Math.min(...yokePts.map((p) => p[1]));
+    const boxY1 = Math.max(...yokePts.map((p) => p[1]));
+    out +=
+      `<g${raisedMask.attr}>` +
+      `<defs><clipPath id="${yCid}"><path d="${yokeD}"/></clipPath></defs>` +
+      `<path d="${yokeD}" fill="#4b6278"/>` +
+      `<g clip-path="url(#${yCid})">` +
+      `<rect x="${q(boxX1 - (boxX1 - boxX0) * 0.28)}" y="${q(boxY0 - 2)}" width="${q((boxX1 - boxX0) * 0.30 + 2)}" height="${q(boxY1 - boxY0 + 4)}" fill="#334456" opacity="0.72"/>` +
+      `</g>` +
+      // Crisp continuous outer shoulder ridge ink line ONLY (no pinched inner armhole seam!)
+      `<path d="${smoothD([nkL, lCap, [lArm[0] - aw * 0.82, lArm[1]]], false, 0.3)}" fill="none" stroke="${INK}" stroke-width="${q(iw * 1.15)}" stroke-linecap="round"/>` +
+      `<path d="${smoothD([nkR, rCap, [rArm[0] + aw * 0.82, rArm[1]]], false, 0.3)}" fill="none" stroke="${INK}" stroke-width="${q(iw * 1.15)}" stroke-linecap="round"/>` +
+      `</g>`;
+  }
+
+  out += `<g${armMask.attr}>`;
+
+  // 1. Cream Peter-Pan collar strictly inside neck/shoulder bounds (visible unless clasped/draped capelet covers it)
   if (!F.back && !hasCapelet) {
-    const frontX = sY * 0.16;
+    const frontX = sY * 0.14;
     const nkC = B.at(0.11, frontX);
-    const pL0 = B.at(-0.02, frontX - 0.16 * cY);
-    const pL1 = B.at(0.14, frontX - 0.25 * cY);
-    const pL2 = B.at(0.19, frontX - 0.06 * cY);
-    const pR0 = B.at(-0.02, frontX + 0.16 * cY);
-    const pR1 = B.at(0.14, frontX + 0.25 * cY);
-    const pR2 = B.at(0.19, frontX + 0.06 * cY);
+    const pL0 = B.at(0.0, frontX - 0.14 * cY);
+    const pL1 = B.at(0.14, frontX - 0.22 * cY);
+    const pL2 = B.at(0.19, frontX - 0.05 * cY);
+    const pR0 = B.at(0.0, frontX + 0.14 * cY);
+    const pR1 = B.at(0.14, frontX + 0.22 * cY);
+    const pR2 = B.at(0.19, frontX + 0.05 * cY);
     if (cY > 0.15) {
       out += poly([pL0, pL1, pL2, nkC], E.woolCream, E.woolCreamS, k, { tension: 0.35, band: 0.3, w: sw });
       out += poly([nkC, pR2, pR1, pR0], E.woolCream, E.woolCreamS, k, { tension: 0.35, band: 0.3, w: sw });
     } else {
       // Side profile: single visible collar petal curving forward
       const sideSign = sgn(sY || 1);
-      const sp0 = B.at(-0.02, frontX - sideSign * 0.12);
-      const sp1 = B.at(0.14, frontX + sideSign * 0.16);
+      const sp0 = B.at(0.0, frontX - sideSign * 0.11);
+      const sp1 = B.at(0.14, frontX + sideSign * 0.15);
       const sp2 = B.at(0.17, frontX - sideSign * 0.04);
       out += poly([sp0, sp1, sp2], E.woolCream, E.woolCreamS, k, { tension: 0.35, band: 0.3, w: sw });
     }
   }
 
-  // 2. Subtle stitched grey-blue cloth patches on Sól's worn A-line skirt (clipped to exact school dress bounds!)
+  // 2. Subtle stitched grey-blue cloth patches on Sól's worn A-line skirt (clipped strictly to exact school dress bounds!)
   const pts = skirtPts(R, k, B, P, { from: 0.04, wTop: 0.42, wHip: 0.5, hemW: 0.52, hemU: 0.12, cloth: pose.cloth });
   const hipH = Math.abs(pts[9][0] - pts[1][0]) / 2;
   const hemH = Math.abs(pts[7][0] - pts[3][0]) / 2 || 1;
@@ -492,17 +871,16 @@ function solDressDetailsSvg(G, hasCapelet) {
   const skD = smoothD(skOut, true, 0.25);
   const skCid = uid("skp");
 
-  // Compute exact patch positions inside skirt (left mid-lower & right hem corner, matching cast-and-props-sheet.jpg)
   const midL = lerp2(pts[1], hm[0], 0.52);
   const midR = lerp2(pts[9], hm[4], 0.52);
   const p1 = lerp2(midL, midR, 0.28 + 0.12 * sY);
   const p2 = lerp2(hm[0], hm[4], 0.72 + 0.08 * sY);
   p2[1] -= 0.20 * k;
 
-  const pw1 = 0.24 * k * (0.55 + 0.45 * Math.abs(cY));
-  const ph1 = 0.27 * k;
-  const pw2 = 0.22 * k * (0.55 + 0.45 * Math.abs(cY));
-  const ph2 = 0.25 * k;
+  const pw1 = 0.22 * k * (0.55 + 0.45 * Math.abs(cY));
+  const ph1 = 0.25 * k;
+  const pw2 = 0.20 * k * (0.55 + 0.45 * Math.abs(cY));
+  const ph2 = 0.23 * k;
 
   out += `<defs><clipPath id="${skCid}"><path d="${skD}"/></clipPath></defs>`;
   out += `<g clip-path="url(#${skCid})">`;
@@ -510,16 +888,24 @@ function solDressDetailsSvg(G, hasCapelet) {
   out += clothPatchSvg(p2[0], p2[1], pw2, ph2, 4, "#5d7084", "#445466", sw * 0.85);
   out += `</g></g>`;
 
-  // 3. Subtle forearm sleeve patch on near visible sleeve (computed directly from elbow -> wrist)
+  // 3. Subtle forearm sleeve patch clipped strictly inside near forearm sleeve bounds (never juts outside shoulder/sleeve!)
   const front = Math.abs(sY) < 0.3;
   const nearSide = sY >= 0 ? "L" : "R";
   const arm = R.parts.find((p) => p.name === "arm" + nearSide);
   if (arm && (front || !R.far(arm)) && k >= 55) {
     const el = P2(R.P["elbow" + nearSide]);
     const wr = P2(R.P["wrist" + nearSide]);
-    const mp = lerp2(el, wr, 0.42);
-    const ang = (Math.atan2(wr[1] - el[1], wr[0] - el[0]) * 180) / Math.PI;
-    out += clothPatchSvg(mp[0], mp[1], 0.20 * k, 0.14 * k, ang, E.solPatch, "#4f6072", sw * 0.78);
+    const slLen = Math.hypot(wr[0] - el[0], wr[1] - el[1]);
+    if (slLen > 0.35 * k) {
+      const mp = lerp2(el, wr, 0.46);
+      const ang = (Math.atan2(wr[1] - el[1], wr[0] - el[0]) * 180) / Math.PI;
+      const slEnd = lerp2(el, wr, 0.85);
+      const slW = P.armW * k * 1.06;
+      const slCid = uid("ssp");
+      const slD = smoothD(tubeOutline([el, slEnd], [slW, slW]), true, 0.2);
+      out += `<defs><clipPath id="${slCid}"><path d="${slD}"/></clipPath></defs>`;
+      out += `<g clip-path="url(#${slCid})">${clothPatchSvg(mp[0], mp[1], 0.18 * k, 0.12 * k, ang, E.solPatch, "#4f6072", sw * 0.72)}</g>`;
+    }
   }
   return out;
 }
@@ -540,18 +926,20 @@ function solRedBraidTiesSvg(G) {
 }
 
 export function drawSol(sol, pose = {}, at = {}, opts = {}) {
-  const G = sampleBody(sol, pose, at);
+  const stockPose = normalizePoseForStock(pose, opts, false);
+  const G = sampleBody(sol, stockPose, at);
   const capeMode = opts.capelet ?? "none";
   const cape = wornCapeletSvg(G, { ...opts, capelet: capeMode, isElder: false });
   const stockings = opts.stockings === false ? "" : solStockingsSvg(G);
   const dressDetails = solDressDetailsSvg(G, capeMode === "clasped" || capeMode === "draped");
+  const faceFix = solFaceOverlaySvg(G, pose, opts);
   const tear = tearDropSvg(G.F, opts.tear ?? opts.tears ?? 0);
   const ties = solRedBraidTiesSvg(G);
 
-  return drawLayered(sol, pose, at, {
+  return drawLayered(sol, stockPose, at, {
     ...opts,
     under: stockings + cape.under + (opts.under ?? ""),
-    over: dressDetails + cape.over + ties + tear + (opts.over ?? ""),
+    over: dressDetails + cape.over + ties + faceFix + tear + (opts.over ?? ""),
   });
 }
 
@@ -582,19 +970,172 @@ export function makeAmma(owner = "amma") {
   });
 }
 
+// Amma seated wool skirt + cream apron drape (fixes S18/S19/S21 hover-stool gap & detached shoes!)
+// Computed strictly from sampled pelvis, knees, ankles, and waist bounds so skirt rests solidly ON stool seat
+// and drapes continuously down over her knees to her ankles/shoes!
+function ammaSeatedSkirtSvg(G) {
+  const { R, B, P, k, cY, sY, pose } = G;
+  const sitW = clamp(pose?.cloth?.sit ?? 0, 0, 1);
+  if (sitW <= 0.2) return "";
+
+  const hipL = P2(R.P.hipL), hipR = P2(R.P.hipR);
+  const knL = P2(R.P.kneeL), knR = P2(R.P.kneeR);
+  const anL = P2(R.P.ankleL), anR = P2(R.P.ankleR);
+
+  const wt = B.wid(0.60, 0.48);
+  const wL = B.at(0.95, -wt);
+  const wR = B.at(0.95, wt);
+
+  const hipMinX = Math.min(hipL[0], hipR[0]);
+  const hipMaxX = Math.max(hipL[0], hipR[0]);
+  const knMinX = Math.min(knL[0], knR[0]);
+  const knMaxX = Math.max(knL[0], knR[0]);
+  const anMinX = Math.min(anL[0], anR[0]);
+  const anMaxX = Math.max(anL[0], anR[0]);
+
+  const hipY = Math.max(hipL[1], hipR[1]);
+  const knY = (knL[1] + knR[1]) / 2;
+  const anY = Math.max(anL[1], anR[1]);
+  // Rests solidly onto the wooden stool seat beneath pelvis/thighs and drapes cleanly to tops of shoes!
+  const seatY = Math.max(hipY + 0.56 * k, knY + 0.48 * k);
+  const hemY = anY + (P.ankle - 0.08) * k;
+
+  // Mask out near/raised arms & hands so Amma's sleeves/knitting stay cleanly IN FRONT of her seated skirt!
+  const aw = P.armW * k;
+  let armHoles = "";
+  const front = Math.abs(sY) < 0.3;
+  for (const S of ["L", "R"]) {
+    const arm = R.parts.find((p) => p.name === "arm" + S);
+    if (!arm) continue;
+    const sh = P2(R.P["shoulder" + S]);
+    const el = P2(R.P["elbow" + S]);
+    const wr = P2(R.P["wrist" + S]);
+    const isNear = front || !R.far(arm) || !!pose.fold?.[S];
+    const isForwardHand = (sY < 0 && wr[0] < (wL[0] + wR[0]) / 2) || (sY > 0 && wr[0] > (wL[0] + wR[0]) / 2);
+    if (!isNear && !isForwardHand) continue;
+    const start = isNear ? lerp2(sh, el, 0.28) : lerp2(el, wr, 0.25);
+    const pts = tubeOutline([start, el, wr], [aw * 1.04, aw * 1.0, aw * 0.94]);
+    armHoles += `<path d="${smoothD(pts, true, 0.2)}" fill="#000"/>`;
+    const dx = wr[0] - el[0], dy = wr[1] - el[1];
+    const dl = Math.hypot(dx, dy) || 1;
+    armHoles += `<circle cx="${q(wr[0] + (dx / dl) * P.hand * k * 0.36)}" cy="${q(wr[1] + (dy / dl) * P.hand * k * 0.36)}" r="${q(P.hand * k * 0.36)}" fill="#000"/>`;
+  }
+  const mid = uid("askm");
+  const maskDef = armHoles
+    ? `<mask id="${mid}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="12000" height="12000"><rect x="-4000" y="-4000" width="12000" height="12000" fill="#fff"/>${armHoles}</mask>`
+    : "";
+  const maskAttr = armHoles ? ` mask="url(#${mid})"` : "";
+
+  let skPts, hemL, hemR, apPts, foldTops, foldBots;
+  if (sY <= 0.12) {
+    // Facing screen-left or front-left (S18, S19, S21): knees forward-left, seat right
+    const lapKnee = [knMinX - 0.30 * k, knY + 0.04 * k];
+    const frontShin = [lerp(knMinX, anMinX, 0.55) - 0.26 * k, lerp(knY, hemY, 0.54)];
+    hemL = [Math.min(anMinX - 0.28 * k, knMinX - 0.12 * k), hemY];
+    hemR = [Math.max(anMaxX + 0.28 * k, hipMaxX - 0.08 * k), hemY];
+    const backHip = [hipMaxX + 0.30 * k, hipY + 0.08 * k];
+    const backSeat = [hipMaxX + 0.28 * k, seatY];
+    const backCalf = [lerp(hipMaxX + 0.14 * k, hemR[0], 0.65), lerp(seatY, hemY, 0.52)];
+    skPts = [
+      wL,
+      [lerp(wL[0], lapKnee[0], 0.52), lerp(wL[1], knY - 0.14 * k, 0.72)],
+      lapKnee,
+      frontShin,
+      hemL,
+      [lerp(hemL[0], hemR[0], 0.36), hemY + 0.04 * k],
+      [lerp(hemL[0], hemR[0], 0.68), hemY + 0.03 * k],
+      hemR,
+      backCalf,
+      backSeat,
+      backHip,
+      wR,
+    ];
+    // Matching cream seated apron draped across lap & knees down 78% toward ankles
+    const apHemY = lerp(knY, hemY, 0.78);
+    const apT0 = lerp2(wL, wR, 0.06);
+    const apT1 = lerp2(wL, wR, 0.68);
+    const apK0 = [lapKnee[0] + 0.04 * k, lapKnee[1] - 0.02 * k];
+    const apK1 = [lerp(lapKnee[0], backSeat[0], 0.58), knY + 0.12 * k];
+    const apB0 = [lerp(lapKnee[0], hemL[0], 0.78) + 0.06 * k, apHemY];
+    const apB1 = [lerp(apK1[0], hemR[0], 0.72) - 0.08 * k, apHemY - 0.02 * k];
+    apPts = [apT0, apT1, apK1, apB1, [(apB0[0] + apB1[0]) / 2, apHemY + 0.04 * k], apB0, apK0];
+    foldTops = [lerp2(apK1, backSeat, 0.35), lerp2(apK1, backSeat, 0.72)];
+    foldBots = [lerp2(hemL, hemR, 0.62), lerp2(hemL, hemR, 0.84)];
+  } else {
+    // Facing screen-right: knees forward-right, seat left
+    const lapKnee = [knMaxX + 0.30 * k, knY + 0.04 * k];
+    const frontShin = [lerp(knMaxX, anMaxX, 0.55) + 0.26 * k, lerp(knY, hemY, 0.54)];
+    hemR = [Math.max(anMaxX + 0.28 * k, knMaxX + 0.12 * k), hemY];
+    hemL = [Math.min(anMinX - 0.28 * k, hipMinX + 0.08 * k), hemY];
+    const backHip = [hipMinX - 0.30 * k, hipY + 0.08 * k];
+    const backSeat = [hipMinX - 0.28 * k, seatY];
+    const backCalf = [lerp(hipMinX - 0.14 * k, hemL[0], 0.65), lerp(seatY, hemY, 0.52)];
+    skPts = [
+      wL,
+      backHip,
+      backSeat,
+      backCalf,
+      hemL,
+      [lerp(hemL[0], hemR[0], 0.32), hemY + 0.03 * k],
+      [lerp(hemL[0], hemR[0], 0.64), hemY + 0.04 * k],
+      hemR,
+      frontShin,
+      lapKnee,
+      [lerp(wR[0], lapKnee[0], 0.52), lerp(wR[1], knY - 0.14 * k, 0.72)],
+      wR,
+    ];
+    const apHemY = lerp(knY, hemY, 0.78);
+    const apT0 = lerp2(wL, wR, 0.32);
+    const apT1 = lerp2(wL, wR, 0.94);
+    const apK1 = [lapKnee[0] - 0.04 * k, lapKnee[1] - 0.02 * k];
+    const apK0 = [lerp(lapKnee[0], backSeat[0], 0.58), knY + 0.12 * k];
+    const apB1 = [lerp(lapKnee[0], hemR[0], 0.78) - 0.06 * k, apHemY];
+    const apB0 = [lerp(apK0[0], hemL[0], 0.72) + 0.08 * k, apHemY - 0.02 * k];
+    apPts = [apT0, apT1, apK1, apB1, [(apB0[0] + apB1[0]) / 2, apHemY + 0.04 * k], apB0, apK0];
+    foldTops = [lerp2(backSeat, apK0, 0.28), lerp2(backSeat, apK0, 0.65)];
+    foldBots = [lerp2(hemL, hemR, 0.16), lerp2(hemL, hemR, 0.38)];
+  }
+
+  const skD = smoothD(skPts, true, 0.28);
+  const skCid = uid("askc");
+  let s = `<defs>${maskDef}<clipPath id="${skCid}"><path d="${skD}"/></clipPath></defs><g${maskAttr}>`;
+  s += shape(skD, skPts, "#3c3638", "#262226", k, { band: 0.30 });
+  // Hem trim band + subtle vertical wool folds
+  s += `<g clip-path="url(#${skCid})">`;
+  s += `<rect x="${q(hemL[0] - 20)}" y="${q(hemY - 0.09 * k)}" width="${q(hemR[0] - hemL[0] + 40)}" height="${q(0.22 * k)}" fill="#262226"/>`;
+  for (let i = 0; i < foldTops.length; i++) {
+    const a = foldTops[i], b = [foldBots[i][0], foldBots[i][1] - 0.10 * k];
+    s += line([a, lerp2(a, b, 0.5), b], "#262226", lineW(k) * 1.1, { smooth: true });
+  }
+  s += `</g>`;
+  // Cream seated apron (when front/side visible) + crisp cream waist band covering the skirt join cleanly!
+  if (cY > -0.25) {
+    s += shape(smoothD(apPts, true, 0.24), apPts, "#ddd5c2", "#b4aa96", k, { band: 0.28 });
+    const wb = [
+      [wL[0], wL[1] - 0.06 * k],
+      [wR[0], wR[1] - 0.06 * k],
+      [wR[0], wR[1] + 0.05 * k],
+      [wL[0], wL[1] + 0.05 * k],
+    ];
+    s += shape(pathD(wb), wb, "#ddd5c2", "#b4aa96", k, { band: 0.28 });
+  }
+  s += `</g>`;
+  return s;
+}
+
 // Amma's silver hairline crescent + peeking nape bun + kerchief throat tie + sleeve stitch patch (S16 continuity!)
 function ammaDetailsSvg(G, hasCapelet) {
   const { R, B, F, k, cY, sY } = G;
   const sw = Math.max(1.1, 0.018 * k);
   let out = "";
 
-  // 0. Subtle silver-white parted hairline crescent under headscarf front rim (matches cast-and-props-sheet.jpg)
+  // 0. Subtle silver-white parted hairline crescent tucked cleanly above brow zone under headscarf rim
   if (!F.back && k >= 45) {
-    const hlL = F.p(F.fcx - 0.30 * F.cf, -0.22);
-    const hlM = F.p(F.fcx, -0.35);
-    const hlR = F.p(F.fcx + 0.30 * F.cf, -0.22);
-    const hlTop = F.p(F.fcx, -0.44);
-    const hPts = [hlL, F.p(F.fcx - 0.24 * F.cf, -0.38), hlTop, F.p(F.fcx + 0.24 * F.cf, -0.38), hlR, hlM];
+    const hlL = F.p(F.fcx - 0.28 * F.cf, -0.27);
+    const hlM = F.p(F.fcx, -0.38);
+    const hlR = F.p(F.fcx + 0.28 * F.cf, -0.27);
+    const hlTop = F.p(F.fcx, -0.46);
+    const hPts = [hlL, F.p(F.fcx - 0.22 * F.cf, -0.41), hlTop, F.p(F.fcx + 0.22 * F.cf, -0.41), hlR, hlM];
     out += poly(hPts, "#e2e0dc", "#b8b4b0", k, { tension: 0.32, band: 0.3, w: sw * 0.85 });
     // Center part line
     out += line([hlTop, hlM], "#9c9894", Math.max(0.9, 0.014 * k));
@@ -627,16 +1168,19 @@ function ammaDetailsSvg(G, hasCapelet) {
 }
 
 export function drawAmma(amma, pose = {}, at = {}, opts = {}) {
-  const G = sampleBody(amma, pose, at);
+  const stockPose = normalizePoseForStock(pose, opts, true);
+  const G = sampleBody(amma, stockPose, at);
   const capeMode = opts.capelet ?? "none";
   const cape = wornCapeletSvg(G, { ...opts, capelet: capeMode, isElder: true });
+  const seatedSkirt = ammaSeatedSkirtSvg(G);
   const details = ammaDetailsSvg(G, capeMode === "clasped" || capeMode === "draped");
+  const faceFix = ammaFaceOverlaySvg(G, pose, opts);
   const tear = tearDropSvg(G.F, opts.tear ?? opts.tears ?? 0);
 
-  return drawLayered(amma, pose, at, {
+  return drawLayered(amma, stockPose, at, {
     ...opts,
     under: cape.under + (opts.under ?? ""),
-    over: details + cape.over + tear + (opts.over ?? ""),
+    over: seatedSkirt + faceFix + details + cape.over + tear + (opts.over ?? ""),
   });
 }
 
@@ -698,37 +1242,46 @@ export function drawCapelet(x, y, scale = 1, opts = {}) {
     inner += `<ellipse cx="-4" cy="-32" rx="8.5" ry="6.5" fill="${E.claspBrass}" stroke="${INK}" stroke-width="2.2"/>`;
     inner += `<circle cx="-6" cy="-34" r="2.1" fill="#fff0b0"/>`;
   } else if (state === "whip") {
-    // Dynamic mid-air billowing sweep (S28 when Sól whips capelet toward Amma!)
-    const billowD =
-      "M-126,-26 C-92,-58 -24,-78 58,-54 C96,-42 132,-16 140,14 " +
-      "C118,36 86,52 46,42 C18,34 -8,64 -52,58 C-86,54 -116,24 -126,-26 Z";
+    // Flowing, asymmetric mid-air sweeping cloak arc (S28 when Sól whips capelet toward Amma — NEVER a stiff football!)
+    const collarHoodD =
+      "M-112,-52 C-102,-82 -74,-86 -54,-66 C-70,-52 -92,-46 -112,-52 Z";
     const backWingD =
-      "M-96,26 C-56,74 28,84 114,44 C78,44 26,28 -36,24 C-64,22 -84,22 -96,26 Z";
+      "M-88,-18 C-74,40 -36,82 14,96 C66,108 112,82 132,48 C90,56 44,36 -8,20 C-46,8 -74,-2 -88,-18 Z";
+    const billowD =
+      "M-108,-54 C-66,-76 -4,-74 56,-40 C94,-18 126,12 136,48 " +
+      "C112,72 82,80 50,58 C24,42 -4,88 -46,86 C-78,84 -92,38 -96,2 C-100,-20 -110,-38 -108,-54 Z";
     inner += `<defs><clipPath id="${cidL}"><path d="${billowD}"/></clipPath></defs>`;
-    // Trailing inner shadow wing flaring behind sweep
+    // Dark crimson inner lining flaring behind the swept-up cloak hem
     inner += `<path d="${backWingD}" fill="#521014" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    // Gathered collar hood at leading grip corner
+    inner += `<path d="${collarHoodD}" fill="${E.woolRedS}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    // Flowing asymmetric main cloak body
     inner += `<path d="${billowD}" fill="${E.woolRed}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
     inner += `<g clip-path="url(#${cidL})">`;
-    inner += `<path d="M12,-66 C48,-24 44,18 6,54 L144,44 L144,-68 Z" fill="${E.woolRedS}" opacity="0.44"/>`;
-    inner += `<path d="M-124,-22 Q-4,-62 134,-12" fill="none" stroke="${E.woolCream}" stroke-width="2.8"/>`;
-    inner += `<path d="M-124,-10 Q-4,-50 134,0" fill="none" stroke="${E.woolCream}" stroke-width="2.4"/>`;
-    inner += nordicStarSvg(-58, 6, 23, E.woolCream, E.woolRed);
-    inner += nordicStarSvg(14, -10, 26, E.woolCream, E.woolRed);
-    inner += nordicStarSvg(86, 2, 22, E.woolCream, E.woolRed);
-    inner += `<path d="M-106,36 Q-8,20 132,26" fill="none" stroke="${E.woolCream}" stroke-width="2.6"/>`;
-    inner += `<path d="M-102,48 Q-4,32 132,38" fill="none" stroke="${E.woolCream}" stroke-width="2.6"/>`;
-    for (let i = -3; i <= 4; i++) {
-      const dx = i * 24 + 8;
-      const dy = 34 + Math.sin(i * 0.7) * 5;
+    // Deep draped shoulder-to-hem cloth fold shadows
+    inner += `<path d="M-84,-52 C-38,-22 -24,32 -46,92 L-10,94 C2,36 -10,-16 -54,-56 Z" fill="${E.woolRedS}" opacity="0.48"/>`;
+    inner += `<path d="M24,-58 C58,-18 62,28 46,78 L146,74 L146,-48 Z" fill="${E.woolRedS}" opacity="0.42"/>`;
+    // Curved upper collar cream trim following the cloak sweep
+    inner += `<path d="M-110,-44 Q-28,-62 122,8" fill="none" stroke="${E.woolCream}" stroke-width="2.6"/>`;
+    inner += `<path d="M-108,-32 Q-26,-50 126,20" fill="none" stroke="${E.woolCream}" stroke-width="2.2"/>`;
+    // Draped Nordic stars following the asymmetric arc
+    inner += `<g transform="translate(-52,16) rotate(-18)">${nordicStarSvg(0, 0, 22, E.woolCream, E.woolRed)}</g>`;
+    inner += `<g transform="translate(16,-2) rotate(10)">${nordicStarSvg(0, 0, 25, E.woolCream, E.woolRed)}</g>`;
+    inner += `<g transform="translate(86,28) rotate(26)">${nordicStarSvg(0, 0, 21, E.woolCream, E.woolRed)}</g>`;
+    // Flowing scalloped lower hollow-diamond hem border
+    inner += `<path d="M-94,34 C-60,68 -14,68 34,42 C72,26 104,48 138,54" fill="none" stroke="${E.woolCream}" stroke-width="2.6"/>`;
+    inner += `<path d="M-90,46 C-56,80 -12,80 36,54 C74,38 106,60 140,66" fill="none" stroke="${E.woolCream}" stroke-width="2.6"/>`;
+    const hemDiamonds = [[-64, 58], [-34, 70], [-2, 62], [30, 48], [64, 46], [98, 56]];
+    for (const [dx, dy] of hemDiamonds) {
       inner += `<polygon points="${dx},${q(dy - 6)} ${dx + 6},${q(dy)} ${dx},${q(dy + 6)} ${dx - 6},${q(dy)}" fill="none" stroke="${E.woolCream}" stroke-width="2.1"/>`;
     }
     inner += `</g>`;
-    // Sweeping cloth fold crease + wind motion lines
-    inner += `<path d="M-102,-20 Q-24,-12 22,36" fill="none" stroke="${INK}" stroke-width="2.2" opacity="0.55"/>`;
-    inner += `<path d="M-148,-40 Q-128,-54 -102,-56 M-140,-8 Q-126,-20 -106,-22" fill="none" stroke="${E.woolCream}" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>`;
-    // Glinting brass clasp on leading collar grip corner
-    inner += `<ellipse cx="-96" cy="-26" rx="9" ry="7" fill="${E.claspBrass}" stroke="${INK}" stroke-width="2.2"/>`;
-    inner += `<circle cx="-99" cy="-28" r="2.4" fill="#fff0b0"/>`;
+    // Draped shoulder fold lines radiating from pinched leading grip + subtle sweep arcs
+    inner += `<path d="M-94,-46 Q-38,-20 -26,64 M-80,-50 Q-4,-24 44,50" fill="none" stroke="${INK}" stroke-width="2.1" opacity="0.58"/>`;
+    inner += `<path d="M-138,-68 Q-118,-80 -92,-80 M-132,-38 Q-116,-50 -96,-50" fill="none" stroke="${E.woolCream}" stroke-width="2.2" stroke-linecap="round" opacity="0.48"/>`;
+    // Glinting brass toggle clasp at leading pinched collar corner
+    inner += `<ellipse cx="-92" cy="-48" rx="8.8" ry="6.8" fill="${E.claspBrass}" stroke="${INK}" stroke-width="2.2"/>`;
+    inner += `<circle cx="-95" cy="-50" r="2.3" fill="#fff0b0"/>`;
   } else if (state === "held") {
     // Dangled vertically from top hood by hand (matches cast-and-props-sheet.jpg top-left!)
     const hoodBack = "M-34,-54 C-32,-88 -12,-102 0,-102 C14,-102 32,-86 34,-54 Z";
@@ -873,13 +1426,48 @@ export function drawKnitting(x, y, scale = 1, opts = {}) {
   const phase = opts.phase ?? 0;
   const rot = opts.rot ?? 0;
   const flat = opts.flat ?? false;
+  const hands = opts.hands ?? false;
   const sw = 2.6;
 
-  // Gentle clicking needle rock driven deterministically by phase
-  const clickL = Math.sin(phase) * 4.5;
-  const clickR = -Math.sin(phase + 0.5) * 4.5;
+  // Gentle clicking needle rock + natural gravity droop as unravel approaches 1 (S22!)
+  const clickL = Math.sin(phase) * 4.5 * (1 - unravel * 0.75) - unravel * 13;
+  const clickR = -Math.sin(phase + 0.5) * 4.5 * (1 - unravel * 0.75) + unravel * 15;
+  const gravY = unravel * 12;
 
   let inner = "";
+
+  // Helper: weathered Grandmother cuffed forearm + gripping mitten-hand (when opts.hands === true)
+  const drawGrandmaHandBack = (side) => {
+    const fl = side === "L" ? 1 : -1;
+    const tilt = (side === "L" ? clickL : clickR) * 0.55;
+    const loosen = side === "R" ? unravel * 12 : unravel * 6;
+    let h = `<g transform="translate(${q(fl * (-68 - loosen))},${q(-24 + gravY + loosen * 0.6)}) rotate(${q(tilt)}) scale(${fl},1)">`;
+    // Charcoal-brown wool forearm entering cleanly from frame edge
+    h += `<path d="M-190,118 C-138,88 -82,56 -38,24 L-16,66 C-62,102 -118,136 -172,164 Z" fill="${E.ammaDress}" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    h += `<path d="M-178,136 C-128,108 -74,78 -28,46 L-16,66 C-62,102 -118,136 -172,164 Z" fill="${E.ammaDressS}" opacity="0.72"/>`;
+    // Stitched cuff patch on left wrist (S16 visual continuity!)
+    if (side === "L") {
+      h += clothPatchSvg(-84, 82, 34, 24, -32, "#524c50", "#383236", 1.8);
+    }
+    // Warm aged skin palm & curled under-fingers cradling the birch needle from behind
+    h += `<path d="M-34,26 C-16,4 8,-8 28,-4 C38,-2 40,14 28,24 C16,36 -4,52 -20,58 Z" fill="#d4aa8c" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    h += `</g>`;
+    return h;
+  };
+
+  const drawGrandmaHandFront = (side) => {
+    const fl = side === "L" ? 1 : -1;
+    const tilt = (side === "L" ? clickL : clickR) * 0.55;
+    const loosen = side === "R" ? unravel * 12 : unravel * 6;
+    let h = `<g transform="translate(${q(fl * (-68 - loosen))},${q(-24 + gravY + loosen * 0.6)}) rotate(${q(tilt)}) scale(${fl},1)">`;
+    // Front weathered mitten-hand & curled thumb gripping OVER the birch needle shaft
+    h += `<path d="M-38,24 C-22,2 -2,-10 18,-8 C28,-6 30,6 20,16 C12,24 -2,30 -12,34 C-2,40 16,36 22,28 C28,36 16,52 -4,58 C-18,62 -30,58 -38,48 Z" fill="#e8c4a6" stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    // Soft aged skin shading + delicate weathered knuckle/tendon ticks
+    h += `<path d="M-24,44 C-10,48 6,44 18,34 C12,48 -6,58 -24,54 Z" fill="#d4aa8c" opacity="0.68"/>`;
+    h += `<path d="M-8,8 Q2,12 10,8 M-12,22 Q-2,24 6,20" fill="none" stroke="#b98e72" stroke-width="1.8" stroke-linecap="round"/>`;
+    h += `</g>`;
+    return h;
+  };
 
   // Crossed birch knitting needles (back needle first, front needle second)
   const drawNeedle = (x0, y0, x1, y1, deg) => {
@@ -902,11 +1490,16 @@ export function drawKnitting(x, y, scale = 1, opts = {}) {
     );
   };
 
-  // Back birch needle (bottom-left to top-right)
-  inner += drawNeedle(-106, -12, 24, -84, clickL);
+  if (hands) {
+    inner += drawGrandmaHandBack("L");
+    inner += drawGrandmaHandBack("R");
+  }
+
+  // Back birch needle (bottom-left to top-right, sagging gently with gravity when unraveling)
+  inner += drawNeedle(-106, -12 + gravY, 24, -84 + gravY * 0.65, clickL);
 
   // Unfinished red-and-cream striped knitted wool strip
-  const dropOffset = unravel * 24 + (12 - loops) * 1.4;
+  const dropOffset = unravel * 26 + (12 - loops) * 1.4;
   const topDropL = -50 + dropOffset * 0.55;
   const topDropR = -44 + dropOffset;
   const stripCid = uid("kn");
@@ -946,41 +1539,49 @@ export function drawKnitting(x, y, scale = 1, opts = {}) {
     inner += `<path d="M${q(fx)},${q(fy)} Q${q(fx + sway * 0.6)},${q(fy + 11)} ${q(fx + sway)},${q(fy + 19)}" fill="none" stroke="${E.woolRed}" stroke-width="2.2" stroke-linecap="round"/>`;
   }
 
-  // Front birch needle (bottom-right to top-left)
-  inner += drawNeedle(106, -10, -24, -84, clickR);
+  // Front birch needle (bottom-right to top-left, sagging gently with gravity when unraveling)
+  inner += drawNeedle(106, -10 + gravY, -24, -84 + gravY * 0.65, clickR);
 
-  // Live red stitch loops seated along the birch needle shafts (loops: 12..0)
+  // Live red stitch loops seated accurately along the tilted birch needle shafts (loops: 12..0)
+  const rotPt = (px, py, mx, my, deg) => {
+    const r = deg * D2R, c = Math.cos(r), s = Math.sin(r);
+    const dx = px - mx, dy = py - my;
+    return [mx + dx * c - dy * s, my + dx * s + dy * c];
+  };
   for (let i = 0; i < loops; i++) {
-    const u = i / 11;
     let lx, ly, ang;
     if (i < 6) {
       const t = i / 5;
-      lx = lerp(-34, -4, t);
-      ly = lerp(-52, -68, t);
-      ang = -28;
+      const p0 = rotPt(lerp(-34, -4, t), lerp(-52 + gravY * 0.85, -68 + gravY * 0.72, t), -41, -48 + gravY * 0.82, clickL);
+      lx = p0[0]; ly = p0[1]; ang = -28 + clickL;
     } else {
       const t = (i - 6) / 5;
-      lx = lerp(4, 34, t);
-      ly = lerp(-68, -50, t);
-      ang = 28;
+      const p0 = rotPt(lerp(4, 34, t), lerp(-68 + gravY * 0.72, -50 + gravY * 0.85, t), 41, -47 + gravY * 0.82, clickR);
+      lx = p0[0]; ly = p0[1]; ang = 28 + clickR;
     }
-    void u;
-    inner += `<ellipse cx="${q(lx)}" cy="${q(ly)}" rx="4.4" ry="7.2" transform="rotate(${ang} ${q(lx)} ${q(ly)})" fill="${E.woolRed}" stroke="${INK}" stroke-width="1.8"/>`;
+    inner += `<ellipse cx="${q(lx)}" cy="${q(ly)}" rx="4.4" ry="7.2" transform="rotate(${q(ang)} ${q(lx)} ${q(ly)})" fill="${E.woolRed}" stroke="${INK}" stroke-width="1.8"/>`;
   }
 
-  // S22 unraveling dropped loops cascading off the right birch needle tip!
+  // S22 unraveling yarn: ONE continuous wavy crimson yarn path curling seamlessly out of the live stitch edge
+  // down onto the floorboards — ZERO detached floating O-loops or circles!
   if (unravel > 0.02 || loops < 12) {
-    const dropped = Math.max(Math.round(unravel * 6), 12 - loops);
-    if (dropped > 0) {
-      let ud = `M${q(28 - unravel * 6)},${q(-48 + dropOffset * 0.6)}`;
-      for (let i = 1; i <= dropped; i++) {
-        const ux = 32 + i * (7 + unravel * 4);
-        const uy = -44 + dropOffset * 0.6 + i * (11 + unravel * 8) + Math.sin(i * 2.3 + phase) * 8;
-        ud += ` Q${q(ux + 12)},${q(uy - 6)} ${q(ux)},${q(uy)}`;
-      }
-      inner += `<path d="${ud}" fill="none" stroke="${INK}" stroke-width="5.2" stroke-linecap="round"/>`;
-      inner += `<path d="${ud}" fill="none" stroke="${E.woolRed}" stroke-width="2.8" stroke-linecap="round"/>`;
+    const amt = Math.max(unravel, (12 - loops) / 12);
+    const startX = lerp(28, 12, amt);
+    const startY = topDropR + 2;
+    const wavePts = [[startX, startY]];
+    const nSeg = Math.max(5, Math.round(5 + amt * 9));
+    for (let i = 1; i <= nSeg; i++) {
+      const u = i / nSeg;
+      const spread = lerp(18, 52, amt);
+      const dropY = lerp(52, 138, amt);
+      const poolX = u > 0.72 ? (u - 0.72) * 110 * amt * Math.sin(u * 11 + phase * 0.35) : 0;
+      const wx = startX + u * spread + Math.sin(u * Math.PI * (3.2 + amt * 2.4) + phase * 0.45) * (9 + amt * 10) + poolX;
+      const wy = startY + u * dropY + Math.cos(u * Math.PI * 3.5) * (4 + amt * 4);
+      wavePts.push([wx, wy]);
     }
+    const ud = smoothD(wavePts, false, 0.42);
+    inner += `<path d="${ud}" fill="none" stroke="${INK}" stroke-width="5.2" stroke-linecap="round"/>`;
+    inner += `<path d="${ud}" fill="none" stroke="${E.woolRed}" stroke-width="2.8" stroke-linecap="round"/>`;
   }
 
   // Shrinking cut frayed red yarn tail looping off the right side (tailLen: 0..1)
@@ -988,8 +1589,8 @@ export function drawKnitting(x, y, scale = 1, opts = {}) {
     const tL = tailLen;
     // Parametric tail path scaled smoothly by tailLen
     const pts = [
-      [30, -42],
-      [48, -12],
+      [30, -42 + dropOffset * 0.4],
+      [48, -12 + dropOffset * 0.3],
       [42, 24],
       [66, 46],
       [44, 68],
@@ -1011,6 +1612,11 @@ export function drawKnitting(x, y, scale = 1, opts = {}) {
     for (const [fx, fy] of [[-5, 6], [0, 8], [5, 5]]) {
       inner += `<line x1="${q(tip[0])}" y1="${q(tip[1])}" x2="${q(tip[0] + fx)}" y2="${q(tip[1] + fy)}" stroke="${E.woolRed}" stroke-width="1.5" stroke-linecap="round"/>`;
     }
+  }
+
+  if (hands) {
+    inner += drawGrandmaHandFront("L");
+    inner += drawGrandmaHandFront("R");
   }
 
   const sy = flat ? scale * 0.56 : scale;
@@ -1102,19 +1708,40 @@ export function clockCenterPt(x, y, scale = 1) {
 }
 
 export function drawWallClock(x, y, scale = 1, opts = {}) {
-  // Compute hands cleanly from minuteHand/hourHand degrees OR hour/minute OR minutesBeforeMidnight
+  // Compute hands cleanly from minuteHand/hourHand degrees OR minutesBeforeMidnight OR hour/minute.
+  // Enhanced phone-readability separation near midnight:
+  //   11:58 (m=2) -> minute -16 deg, hour -2 deg (clearly 2-3 ticks left of 12!)
+  //   11:59 (m=1) -> minute -9 deg, hour -1 deg (unmistakably shy of vertical!)
+  //   12:00 (m=0) -> BOTH hands snapped dead vertical (0 deg)!
   let minuteDeg = opts.minuteHand;
   let hourDeg = opts.hourHand;
   if (minuteDeg == null || hourDeg == null) {
-    if (opts.minutesBeforeMidnight != null) {
-      const m = opts.minutesBeforeMidnight; // e.g. 2 -> 11:58, 1 -> 11:59, 0 -> 12:00
-      minuteDeg = -m * 6;
-      hourDeg = -m * 0.5;
-    } else {
+    let mBefore = opts.minutesBeforeMidnight;
+    if (mBefore == null) {
       const hr = opts.hour ?? 11;
       const mn = opts.minute ?? 58;
-      minuteDeg = (mn % 60) * 6;
-      hourDeg = ((hr % 12) + mn / 60) * 30;
+      if ((hr % 12) === 11 && mn >= 55) mBefore = 60 - mn;
+      else if ((hr % 12) === 0 && mn === 0) mBefore = 0;
+      else {
+        minuteDeg = (mn % 60) * 6;
+        hourDeg = ((hr % 12) + mn / 60) * 30;
+      }
+    }
+    if (mBefore != null) {
+      const m = Math.max(0, mBefore);
+      if (m <= 0.001) {
+        minuteDeg = 0;
+        hourDeg = 0;
+      } else if (m <= 1) {
+        minuteDeg = lerp(0, -9, m);
+        hourDeg = lerp(0, -1, m);
+      } else if (m <= 2) {
+        minuteDeg = lerp(-9, -16, m - 1);
+        hourDeg = lerp(-1, -2, m - 1);
+      } else {
+        minuteDeg = -16 - (m - 2) * 6;
+        hourDeg = -2 - (m - 2) * 0.5;
+      }
     }
   }
   const pendulumDeg = opts.pendulumDeg ?? 8;

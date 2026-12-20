@@ -62,6 +62,7 @@ export const lastYule = {
   rightPaw: [0, 0],
   head: [0, 0],
   nose: [0, 0],
+  mouth: [0, 0],
   eyes: [0, 0],
   claws: [],
 };
@@ -369,6 +370,8 @@ function drawScytheClaw(x0, y0, x1, y1, bend = 24, baseW = 18, opts = {}) {
 // EXPORT 1: drawBreathMist — billowing curling polar breath mist ribbon
 // =========================================================================
 export function drawBreathMist(x, y, opts = {}) {
+  const bx = x == null ? lastYule.mouth[0] : x;
+  const by = y == null ? lastYule.mouth[1] : y;
   const {
     dir = -1,       // -1 blows left, +1 blows right
     scale = 1,
@@ -405,7 +408,7 @@ export function drawBreathMist(x, y, opts = {}) {
   const innerLine = `M${P(44 * r, 6 + w1 * 0.2)} Q${P(94 * r, 22 + w1 * 0.4)} ${P(134 * r, 4 + w2 * 0.4)}`;
 
   const sx = dir >= 0 ? scale : -scale;
-  return `<g transform="translate(${P(x, y)}) rotate(${f1(rot)}) scale(${f1(sx)}, ${f1(scale)})" opacity="${f1(opacity)}">` +
+  return `<g transform="translate(${P(bx, by)}) rotate(${f1(rot)}) scale(${f1(sx)}, ${f1(scale)})" opacity="${f1(opacity)}">` +
     `<path d="${lowCurl}" fill="${C.mist}" opacity="0.62" stroke="${C.mistEdge}" stroke-width="1.6" stroke-linejoin="round"/>` +
     `<path d="${mainD}" fill="${C.mist}" opacity="0.82" stroke="${C.mistEdge}" stroke-width="2.0" stroke-linejoin="round"/>` +
     `<path d="${coreD}" fill="none" stroke="${C.mistHi}" stroke-width="8.5" stroke-linecap="round" opacity="0.64"/>` +
@@ -417,7 +420,7 @@ export function drawBreathMist(x, y, opts = {}) {
 // INTERNAL: Muscular 5-Clawed Arched Feline Forepaw (matching yule-cat-sheet bottom-left!)
 // Local space: wrist at (0, -78), arched feline knuckles around (0, 0), 5 curved muscular toes & hooked scythe claws
 // =========================================================================
-function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, clawScratches = false, seed = 1, detailed = true, ox = 0, oy = 0, sc = 1, fx = 1, rotDeg = 0 } = {}) {
+function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, armLen = 1, armBend = 0, clawScratches = false, seed = 1, detailed = true, ox = 0, oy = 0, sc = 1, fx = 1, rotDeg = 0 } = {}) {
   const sp = clamp(spread, 0, 1.2);
   const sl = clamp(slash, -1, 1);
   const sDir = side >= 0 ? 1 : -1;
@@ -432,7 +435,7 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, clawS
       kx: (-70 - sp * 14) * sDir, ky: 14 + sl * 10,
       tx: (-76 - sp * 18) * sDir, ty: 38 + sl * 14,
       cx: (-64 - sp * 16) * sDir, cy: 76 + sl * 18,
-      bend: -22 * sDir, w: 22, clawW: 15,
+      bend: -22 * sDir, w: 22, clawW: 16.5,
     },
     // Inner-front toe
     {
@@ -440,7 +443,7 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, clawS
       kx: (-48 - sp * 14) * sDir, ky: 54 + sl * 8,
       tx: (-52 - sp * 18) * sDir, ty: 88 + sl * 14,
       cx: (-66 - sp * 24) * sDir, cy: 138 + sl * 18,
-      bend: 24 * sDir, w: 26, clawW: 18,
+      bend: 24 * sDir, w: 26, clawW: 19.5,
     },
     // Hero middle predatory toe
     {
@@ -448,7 +451,7 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, clawS
       kx: (-10 - sp * 4) * sDir, ky: 66 + sl * 6,
       tx: (-14 - sp * 8) * sDir, ty: 102 + sl * 10,
       cx: (-26 - sp * 12) * sDir, cy: 162 + sl * 14,
-      bend: 26 * sDir, w: 28, clawW: 19.5,
+      bend: 26 * sDir, w: 28, clawW: 21,
     },
     // Ring toe
     {
@@ -456,7 +459,7 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, clawS
       kx: (32 + sp * 10) * sDir, ky: 60 + sl * 5,
       tx: (36 + sp * 14) * sDir, ty: 96 + sl * 9,
       cx: (24 + sp * 18) * sDir, cy: 152 + sl * 13,
-      bend: 26 * sDir, w: 26, clawW: 18.5,
+      bend: 26 * sDir, w: 26, clawW: 20,
     },
     // Outer pinky toe
     {
@@ -464,48 +467,83 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, clawS
       kx: (64 + sp * 16) * sDir, ky: 42 + sl * 4,
       tx: (70 + sp * 20) * sDir, ty: 74 + sl * 7,
       cx: (60 + sp * 22) * sDir, cy: 122 + sl * 10,
-      bend: 24 * sDir, w: 23, clawW: 16,
+      bend: 24 * sDir, w: 23, clawW: 17.5,
     },
   ];
 
-  // Deep gouged frost-rimmed wood claw scratches aligned mathematically to each claw tip's tangent!
+  // Short tapered curved wood-gouge marks (<= 66 px local) tucked right beneath claw tips — NEVER long straight wire lines!
   if (clawScratches) {
     for (let i = 1; i < digits.length; i++) {
       const dg = digits[i];
       const tdx = dg.cx - dg.tx, tdy = dg.cy - dg.ty, tL = Math.hypot(tdx, tdy) || 1;
       const ux = tdx / tL, uy = tdy / tL;
-      const rakeLen = i === 2 ? 126 : 108;
-      const gx0 = dg.cx - ux * 10, gy0 = dg.cy - uy * 10;
-      const gx1 = dg.cx + ux * rakeLen, gy1 = dg.cy + uy * rakeLen;
-      const mx = lerp(gx0, gx1, 0.45) - uy * 8 * sDir, my = lerp(gy0, gy1, 0.45) + ux * 8 * sDir;
-      s += `<path d="M${P(gx0, gy0)} Q${P(mx, my)} ${P(gx1, gy1)}" fill="none" stroke="${C.ink}" stroke-width="${f1(6.8 - i * 0.3)}" stroke-linecap="round" opacity="0.88"/>`;
-      s += `<path d="M${P(gx0 + 2.5, gy0 - 1.5)} Q${P(mx + 2.5, my - 1.5)} ${P(gx1 + 2.5, gy1 - 1.5)}" fill="none" stroke="${C.glacierHi}" stroke-width="${f1(2.4)}" stroke-linecap="round" opacity="0.86"/>`;
+      const nx = -uy, ny = ux;
+      const gougeLen = i === 2 ? 66 : i === 3 ? 58 : 50;
+      const curve = (dg.bend >= 0 ? -1 : 1) * 9;
+      const gx0 = dg.cx - ux * 5, gy0 = dg.cy - uy * 5;
+      const gx1 = dg.cx + ux * gougeLen + nx * curve * 0.45, gy1 = dg.cy + uy * gougeLen + ny * curve * 0.45;
+      const midX = lerp(gx0, gx1, 0.45) + nx * curve, midY = lerp(gy0, gy1, 0.45) + ny * curve;
+      const gw = i === 2 ? 5.2 : 4.4;
+      const gougeD = `M${P(gx0 + nx * gw, gy0 + ny * gw)} ` +
+        `Q${P(midX + nx * gw * 0.52, midY + ny * gw * 0.52)} ${P(gx1, gy1)} ` +
+        `Q${P(midX - nx * gw * 0.42, midY - ny * gw * 0.42)} ${P(gx0 - nx * gw * 0.72, gy0 - ny * gw * 0.72)} Z`;
+      s += `<path d="${gougeD}" fill="${C.ink}" opacity="0.82"/>`;
+      const splD = `M${P(gx0 + nx * (gw * 0.85), gy0 + ny * (gw * 0.85))} ` +
+        `Q${P(midX + nx * (gw * 0.55), midY + ny * (gw * 0.55))} ${P(lerp(gx0, gx1, 0.86) + nx * 0.8, lerp(gy0, gy1, 0.86) + ny * 0.8)}`;
+      s += `<path d="${splD}" fill="none" stroke="${C.glacierHi}" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>`;
+      const chipX = gx0 + ux * 10 - nx * (gw * 1.45), chipY = gy0 + uy * 10 - ny * (gw * 1.45);
+      s += `<path d="M${P(chipX, chipY)} L${P(chipX + ux * 9 - nx * 4, chipY + uy * 9 - ny * 4)} L${P(chipX + ux * 4 + nx * 2, chipY + uy * 4 + ny * 2)} Z" fill="${C.ink}" opacity="0.72"/>`;
     }
   }
 
-  // Attached gaunt muscular forearm/wrist entering from above (never a floating hand!)
+  // Attached gaunt muscular forearm/wrist extending smoothly off-frame/jamb (scalable via armLen, organic shaggy crown, NEVER a flat chopped stump!)
   if (wrist) {
+    const aLen = clamp(armLen, 0.85, 4.0);
+    const topY = -230 * aLen;
+    const ext = Math.max(0, aLen - 1);
+    const topX = armBend + (ext > 0.04 ? -sDir * ext * 44 : 0);
+    const hwTop = 44 + Math.min(26, ext * 14);
+    const hwMid = 34 + Math.min(14, ext * 7);
+    const y2 = lerp(-12, topY, 0.30);
+    const y3 = lerp(-12, topY, 0.62);
+    const x2 = topX * 0.16;
+    const x3 = topX * 0.54;
     const wristPts = [
-      [-36, -230], [-30, -146], [-44, -74], [-58, -12],
-      [58, -12], [44, -74], [32, -146], [42, -230],
+      [topX - hwTop, topY + 14],
+      [x3 - hwMid, y3],
+      [x2 - 44, y2],
+      [-58, -12],
+      [58, -12],
+      [x2 + 44, y2],
+      [x3 + hwMid + 2, y3],
+      [topX + hwTop + 4, topY + 10],
+      // Organic ragged shaggy fur finish at proximal end (zero flat sawed-off cylinder bar!)
+      [topX + hwTop * 0.48, topY - 16],
+      [topX + hwTop * 0.06, topY + 4],
+      [topX - hwTop * 0.44, topY - 14],
     ];
     const wristD = shaggyPath(wristPts, {
-      amp: 7, step: 26, seed: seed + 3, sweepY: -0.5,
-      skipFn: (_mx, my) => my > -36 || my < -206,
+      amp: 7.5, step: 26, seed: seed + 3, sweepY: -0.5,
+      skipFn: (_mx, my) => my > -36 || my < topY + 18,
     });
     const wcid = uid("ywr");
     s += `<clipPath id="${wcid}"><path d="${wristD}"/></clipPath>`;
     s += `<path d="${wristD}" fill="${C.pelt}"/>`;
     s += `<g clip-path="url(#${wcid})">`;
-    s += `<path d="M-50,-230 L-8,-230 Q-14,-114 -26,-12 L-62,-12 Z" fill="${C.peltDeep}" opacity="0.72"/>`;
-    s += `<path d="M2,-230 L42,-230 L56,-12 L16,-12 Q18,-114 2,-230 Z" fill="${C.peltMid}" opacity="0.88"/>`;
-    s += `<path d="M20,-224 Q18,-122 34,-20" fill="none" stroke="${C.peltHi}" stroke-width="8" stroke-linecap="round" opacity="0.54"/>`;
-    s += drawGlacierVeins([
-      { pts: [[12, -216], [4, -162], [-10, -122], [6, -74], [-4, -32]] },
-      { pts: [[-10, -122], [-26, -98], [-32, -78]], sub: true },
-      { pts: [[6, -74], [24, -52], [32, -28]], sub: true },
-      { pts: [[4, -162], [22, -142]], sub: true },
-    ], { w: 3.2, seed: seed + 19 });
+    s += `<path d="M${P(topX - hwTop - 16, topY - 22)} L${P(topX - 6, topY - 22)} Q${P(x3 - 14, y3)} ${P(-26, -12)} L-62,-12 Z" fill="${C.peltDeep}" opacity="0.72"/>`;
+    s += `<path d="M${P(topX + 2, topY - 22)} L${P(topX + hwTop + 18, topY - 22)} L56,-12 L16,-12 Q${P(x3 + 18, y3)} ${P(topX + 2, topY - 22)} Z" fill="${C.peltMid}" opacity="0.88"/>`;
+    s += `<path d="M${P(topX + hwTop * 0.48, topY + 4)} Q${P(x3 + hwMid * 0.52, y3)} ${P(34, -20)}" fill="none" stroke="${C.peltHi}" stroke-width="8" stroke-linecap="round" opacity="0.54"/>`;
+    const veinBranches = [
+      { pts: [[topX + 10, topY + 16], [lerp(topX, x3, 0.5) + 4, lerp(topY, y3, 0.5)], [x3 - 10, y3 + 12], [x2 + 6, y2], [-4, -32]] },
+      { pts: [[x3 - 10, y3 + 12], [x3 - 26, y3 + 34], [x2 - 28, y2 + 12]], sub: true },
+      { pts: [[x2 + 6, y2], [x2 + 24, y2 + 22], [32, -28]], sub: true },
+      { pts: [[lerp(topX, x3, 0.5) + 4, lerp(topY, y3, 0.5)], [lerp(topX, x3, 0.5) + 22, lerp(topY, y3, 0.5) + 22]], sub: true },
+    ];
+    if (aLen > 1.35) {
+      veinBranches.push({ pts: [[topX + 10, topY + 16], [topX - 24, topY + 58]], sub: true });
+      veinBranches.push({ pts: [[x3 - 10, y3 + 12], [x3 + 22, y3 - 24]], sub: true });
+    }
+    s += drawGlacierVeins(veinBranches, { w: 3.2, seed: seed + 19 });
     s += `</g>`;
     s += furInk(wristD, 3.5, seed + 5);
   }
@@ -587,12 +625,14 @@ export function drawYuleCatPaw(opts = {}) {
     slash = 0,
     side = -1,
     wrist = true,
+    armLen = 1,
+    armBend = 0,
     clawScratches = false,
     seed = 1,
   } = opts;
 
   const paw = drawPawLocal({
-    spread, slash, side, wrist, clawScratches, seed, detailed: true,
+    spread, slash, side, wrist, armLen, armBend, clawScratches, seed, detailed: true,
     ox: x, oy: y, sc: scale, rotDeg: rot,
   });
 
@@ -632,6 +672,7 @@ export function drawYuleCatHead(opts = {}) {
     breathPhase = 0,
     facing = -1,      // -1 facing left-front, +1 facing right-front
     neck = true,
+    bust = true,      // full shaggy neck + sweeping feline shoulders when neck !== false
     mist = false,
     seed = 1,
   } = opts;
@@ -660,11 +701,59 @@ export function drawYuleCatHead(opts = {}) {
 
   let s = "";
 
-  // ---- 0. Attached shaggy neck & organic feathered frost-silver collar ruff ----
+  // ---- 0. Attached shaggy neck, sweeping feline shoulder bust & organic feathered frost-silver chest ruff ----
   if (neck && !isDark) {
-    const neckD = `M-94,54 Q-108,128 -124,202 L124,202 Q108,128 94,54 Z`;
-    s += `<path d="${neckD}" fill="${C.pelt}" stroke="${C.ink}" stroke-width="3.6"/>`;
-    s += drawFrostRuff(0, 96, { width: 176, length: 74, count: 9, seed: seed + 3 });
+    if (bust) {
+      // Broad dark sloping feline neck & upper shoulders (+360..+520 local px, ±298 px wide) — NEVER a flat chopped neck!
+      const bustPts = [
+        [-94, 52], [-134, 108], [-204, 166], [-274, 248], [-298, 368], [-286, 488],
+        [-198, 514], [-96, 496], [0, 522], [96, 496], [198, 514],
+        [286, 488], [298, 368], [274, 248], [204, 166], [134, 108], [94, 52],
+      ];
+      const bustD = shaggyPath(bustPts, {
+        amp: 13, step: 28, seed: seed + 5, sweepY: 0.42,
+        skipFn: (_mx, my) => my < 74,
+      });
+      const bcid = uid("ybst");
+      s += `<clipPath id="${bcid}"><path d="${bustD}"/></clipPath>`;
+      s += `<path d="${bustD}" fill="${C.pelt}"/>`;
+      s += `<g clip-path="url(#${bcid})">`;
+      // Broad moonlit slate feline shoulder deltoids framing deep hollow chest
+      s += `<path d="M-304,390 Q-276,222 -140,118 L-74,158 Q-154,264 -176,472 L-304,492 Z" fill="${C.peltMid}" opacity="0.78"/>`;
+      s += `<path d="M304,390 Q276,222 140,118 L74,158 Q154,264 176,472 L304,492 Z" fill="${C.peltMid}" opacity="0.78"/>`;
+      // Deep hollow sternal shadow beneath ruff
+      s += `<path d="M-112,138 Q0,174 112,138 L142,526 L-142,526 Z" fill="${C.peltDeep}" opacity="0.82"/>`;
+      // Sculpted moonlit shoulder ridge highlights
+      s += `<path d="M-266,258 Q-204,174 -126,118 M266,258 Q204,174 126,118" fill="none" stroke="${C.peltHi}" stroke-width="5.6" stroke-linecap="round" opacity="0.46"/>`;
+      // Subtle diagonal gaunt rib/pectoral shadows on lower chest
+      s += `<path d="M-86,274 Q-42,294 -12,324 M-96,326 Q-46,348 -14,380 M86,274 Q42,294 12,324 M96,326 Q46,348 14,380" fill="none" stroke="${C.rib}" stroke-width="4.2" stroke-linecap="round" opacity="0.34"/>`;
+      // Branching fractured-ice glacier veins across both sloping shoulders
+      s += drawGlacierVeins([
+        { pts: [[-244, 246], [-186, 184], [-134, 214], [-104, 294]] },
+        { pts: [[-186, 184], [-152, 134]], sub: true },
+        { pts: [[-134, 214], [-178, 266], [-212, 314]], sub: true },
+        { pts: [[244, 246], [186, 184], [134, 214], [104, 294]] },
+        { pts: [[186, 184], [152, 134]], sub: true },
+        { pts: [[134, 214], [178, 266], [212, 314]], sub: true },
+      ], { w: 3.2, opacity: 0.88, seed: seed + 9 });
+      s += furTicks([
+        [-214, 224, 0.72, 24], [-186, 202, 0.64, 22], [-238, 286, 0.85, 22],
+        [214, 224, 2.42, 24], [186, 202, 2.50, 22], [238, 286, 2.29, 22],
+      ], C.peltHi, 2.2, 0.48);
+      s += `</g>`;
+      s += furInk(bustD, 4.0, seed + 7);
+      // Frost-tipped dorsal/shoulder fur spikes cresting upward & outward along sloping shoulders
+      s += drawDorsalSpikes([[-262, 240], [-198, 162], [-118, 102]], { height: 28, count: 6, sweep: -0.58, seed: seed + 11, side: 1 });
+      s += drawDorsalSpikes([[118, 102], [198, 162], [262, 240]], { height: 28, count: 6, sweep: 0.58, seed: seed + 13, side: 1 });
+      // Lush layered frost-silver chest ruff cascading across dark feline shoulders
+      s += drawFrostRuff(0, 146, { width: 152, length: 76, count: 7, seed: seed + 15 });
+      s += drawFrostRuff(0, 102, { width: 218, length: 94, count: 11, seed: seed + 3 });
+    } else {
+      const neckPts = [[-94, 54], [-112, 134], [-128, 214], [-64, 232], [0, 220], [64, 232], [128, 214], [112, 134], [94, 54]];
+      const neckD = shaggyPath(neckPts, { amp: 9, step: 24, seed: seed + 5, sweepY: 0.4 });
+      s += `<path d="${neckD}" fill="${C.pelt}" stroke="${C.ink}" stroke-width="3.6"/>`;
+      s += drawFrostRuff(0, 96, { width: 176, length: 74, count: 9, seed: seed + 3 });
+    }
   }
 
   // ---- 1. Tall sharp lynx/feline ears (sweep back sharply with earPin!) ----
@@ -724,8 +813,40 @@ export function drawYuleCatHead(opts = {}) {
       { pts: [[18 + yShift * 0.4, -92], [28 + yShift * 0.4, -104]], sub: true },
     ], { w: 2.6, glow: false, seed: seed + 31 });
   } else {
-    // Pitch-black shadow void with delicate eerie glacier brow & nose-bridge fissure hints (exact yule-cat-sheet darkEyes!)
-    s += `<ellipse cx="0" cy="4" rx="126" ry="126" fill="#050509" opacity="0.96"/>`;
+    // Organic shadowy pointed-ear feline head + jagged frost-ruff silhouette (dark charcoal-indigo #0d0f1a, NO flat circle!)
+    const drawDarkEar = (side) => {
+      const pinRot = side * earPin * 34;
+      const ex = side * 66 + yShift * 0.35;
+      const ey = -78 + earPin * 16;
+      const outerD = `M${P(0, 18)} C${P(side * 16, -24)} ${P(side * 40, -78)} ${P(side * 58, -122)} ` +
+        `C${P(side * 68, -72)} ${P(side * 60, -14)} ${P(side * 40, 36)} Z`;
+      const rimD = `M${P(side * 10, -8)} C${P(side * 28, -48)} ${P(side * 44, -88)} ${P(side * 58, -122)}`;
+      return `<g transform="translate(${P(ex, ey)}) rotate(${f1(pinRot)})">` +
+        `<path d="${outerD}" fill="#0d0f1a" stroke="#06070d" stroke-width="2.6" stroke-linejoin="round"/>` +
+        `<path d="M${P(side * 54, -114)} L${P(side * 70, -138)} L${P(side * 61, -106)} Z" fill="#0d0f1a" stroke="#06070d" stroke-width="2.0" stroke-linejoin="round"/>` +
+        `<path d="${rimD}" fill="none" stroke="#252e46" stroke-width="2.2" stroke-linecap="round" opacity="0.56"/>` +
+        `</g>`;
+    };
+    // Ragged shadowy shoulder & lower frost-ruff silhouette melting organically down behind sills/darkness (zero circle or flat edge!)
+    const darkRuffPts = [
+      [-118, 34], [-154, 92], [-194, 174], [-212, 272], [-164, 322], [-108, 294], [-60, 336],
+      [-16, 302], [18, 338], [66, 296], [116, 332], [170, 316], [212, 272], [194, 174], [154, 92], [118, 34],
+    ];
+    const darkRuffD = shaggyPath(darkRuffPts, {
+      amp: 14, step: 26, seed: seed + 19, sweepY: 0.45,
+      skipFn: (_mx, my) => my < 54,
+    });
+    s += `<path d="${darkRuffD}" fill="#0d0f1a" opacity="0.94"/>`;
+    s += drawDarkEar(-1);
+    s += drawDarkEar(1);
+    // Shaggy jagged cranium & flared lynx cheek spikes in dark charcoal-indigo with pitch-black inner core
+    s += `<path d="${skullD}" fill="#0d0f1a" stroke="#06070d" stroke-width="2.8" stroke-linejoin="round"/>`;
+    s += `<path d="M-84,-76 Q0,-92 84,-76 L108,16 L58,76 L-58,76 L-108,16 Z" fill="#06070d" opacity="0.88"/>`;
+    // Subtle moonlit indigo frost edge catching upper crown & cheek spikes against bright sky/moon
+    s += `<path d="M-136,12 Q-112,-34 -76,-84 Q-32,-104 0,-98 Q32,-104 76,-84 Q112,-34 136,12" fill="none" stroke="#28324c" stroke-width="2.4" stroke-linecap="round" opacity="0.52"/>`;
+    // Faint jagged frost-ruff needle glints along shadow collar
+    s += `<path d="M-98,86 L-80,124 L-58,92 L-34,132 L-8,98 L16,136 L40,94 L66,128 L86,88" fill="none" stroke="#2c3854" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>`;
+    // Delicate eerie glacier brow & nose-bridge fissure hints
     s += drawGlacierVeins([
       { pts: [[-24 + yShift, -48], [-44 + yShift, -72], [-64 + yShift, -86]], sub: true },
       { pts: [[24 + yShift, -48], [44 + yShift, -72], [64 + yShift, -86]], sub: true },
@@ -951,13 +1072,14 @@ export function drawYuleCatHead(opts = {}) {
     });
   }
 
-  // ---- 7. Optional curling polar breath mist directly from open jaws ----
+  // ---- 7. Optional curling polar breath mist anchored directly to exact computed mouth coordinates ----
+  const mouthScreen = toScreen(mx + 10 * fx, mouthY + gapeH * 0.42, x, y, scale, 1, tilt);
   let mistSvg = "";
-  if (mist && jaw > 0.25 && !isDark) {
-    const mOrigin = toScreen(mx + 14 * fx, mouthY + gapeH * 0.48, x, y, scale, 1, tilt);
-    mistSvg = drawBreathMist(mOrigin[0], mOrigin[1], {
+  if (mist && jaw > 0.10 && !isDark) {
+    const mScale = scale * lerp(0.58, 0.90, clamp((jaw - 0.10) / 0.42, 0, 1));
+    mistSvg = drawBreathMist(mouthScreen[0], mouthScreen[1], {
       dir: fx,
-      scale: scale * 0.90,
+      scale: mScale,
       phase: breathPhase,
       opacity: 0.88,
       seed: seed + 71,
@@ -966,6 +1088,7 @@ export function drawYuleCatHead(opts = {}) {
 
   lastYule.head = [x, y];
   lastYule.nose = toScreen(mx, 28 + snoutPush * 0.5, x, y, scale, 1, tilt);
+  lastYule.mouth = mouthScreen;
   lastYule.eyes = toScreen(mx, -20, x, y, scale, 1, tilt);
   logHead({
     owner: "yulecat",
@@ -1007,18 +1130,21 @@ function drawSpiderLimb(p0, p1, p2, {
   const bL = Math.hypot(bnx, bny) || 1;
   bnx /= bL; bny /= bL;
 
-  // Build smooth organic multi-point silhouette (zero stiff straight V-kinks!)
+  // Build smooth organic multi-point silhouette with miter-compensated joint volume (zero skinny right-angle kinks!)
+  const dotN = clamp(s1.nx * bnx + s1.ny * bny, 0.64, 1.0);
+  const miter = Math.min(1.28, 1 / dotN);
+  const mw = w1 * miter;
   const aL = [p0[0] + s1.nx * w0, p0[1] + s1.ny * w0];
   const aR = [p0[0] - s1.nx * w0, p0[1] - s1.ny * w0];
   // Muscular upper swell (deltoid/tricep or thigh/quad)
-  const u1L = [lerp(p0[0], p1[0], 0.38) + s1.nx * (w0 * 0.92), lerp(p0[1], p1[1], 0.38) + s1.ny * (w0 * 0.92)];
-  const u1R = [lerp(p0[0], p1[0], 0.42) - s1.nx * (w0 * 0.78), lerp(p0[1], p1[1], 0.42) - s1.ny * (w0 * 0.78)];
-  // Elbow/knee joint points (outer bend gets subtle bony point + fur flare)
-  const mL = [p1[0] + bnx * w1, p1[1] + bny * w1];
-  const mR = [p1[0] - bnx * w1, p1[1] - bny * w1];
+  const u1L = [lerp(p0[0], p1[0], 0.40) + s1.nx * (w0 * 0.94), lerp(p0[1], p1[1], 0.40) + s1.ny * (w0 * 0.94)];
+  const u1R = [lerp(p0[0], p1[0], 0.44) - s1.nx * (w0 * 0.82), lerp(p0[1], p1[1], 0.44) - s1.ny * (w0 * 0.82)];
+  // Elbow/knee joint points preserving full muscular girth around sharp bends
+  const mL = [p1[0] + bnx * mw, p1[1] + bny * mw];
+  const mR = [p1[0] - bnx * mw, p1[1] - bny * mw];
   // Gaunt tensile forearm/shin taper
-  const l1L = [lerp(p1[0], p2[0], 0.36) + s2.nx * (w1 * 0.84), lerp(p1[1], p2[1], 0.36) + s2.ny * (w1 * 0.84)];
-  const l1R = [lerp(p1[0], p2[0], 0.40) - s2.nx * (w1 * 0.74), lerp(p1[1], p2[1], 0.40) - s2.ny * (w1 * 0.74)];
+  const l1L = [lerp(p1[0], p2[0], 0.36) + s2.nx * (w1 * 0.88), lerp(p1[1], p2[1], 0.36) + s2.ny * (w1 * 0.88)];
+  const l1R = [lerp(p1[0], p2[0], 0.40) - s2.nx * (w1 * 0.78), lerp(p1[1], p2[1], 0.40) - s2.ny * (w1 * 0.78)];
   const eL = [p2[0] + s2.nx * w2, p2[1] + s2.ny * w2];
   const eR = [p2[0] - s2.nx * w2, p2[1] - s2.ny * w2];
 
@@ -1249,7 +1375,7 @@ export function drawYuleCatWindow(opts = {}) {
       slash: isRecoil ? -0.25 : 0.22,
       side: -1,
       rot: isRecoil ? -38 : isTable ? -22 : -12,
-      clawScratches: mode === "reach",
+      clawScratches: !!opts.clawScratches,
     },
     seed: seed + 149, owner: "yulecat.L", ox: x, oy: y, sc: scale, fx,
   });
@@ -1296,6 +1422,7 @@ export function drawYuleCatStalk(opts = {}) {
     jawOpen = null,
     expr = null,
     pawRaise = 0.85,
+    snuffProgress = null, // 0..1 forward/downward climax slash in 'snuff' mode (auto-derived from pawRaise if null)
     tailWag = 0,
     breathPhase = 0,
     t = 0,
@@ -1310,16 +1437,17 @@ export function drawYuleCatStalk(opts = {}) {
   // ---- A. TOWERING REARING CLIMAX / LAMP SNUFF ('rear' | 'snuff' — matches key-I3-climax.jpg!) ----
   if (mode === "rear" || mode === "snuff") {
     const isSnuff = mode === "snuff";
+    const snfU = isSnuff ? clamp(snuffProgress !== null ? snuffProgress : (pRaise - 0.82) / 0.33, 0, 1) : 0;
     let bodySvg = "";
 
-    // 1. Sweeping S-curve whip tail arching high behind rump
+    // 1. Sweeping S-curve black feline tail rising high behind rump & curling inside frame (matches key-I3-climax.jpg!)
     const tailPts = [
-      [-98, 92], [-182, 68], [-234, 4], [-236, -88], [-184, -182], [-172, -252], [-222 - wag * 0.4, -278 + wag * 0.5],
+      [-88, 92], [-152, 66], [-188, -6], [-192, -104], [-156, -206], [-128, -284], [-174 - wag * 0.35, -310 + wag * 0.45],
     ];
     const tL = [], tR = [];
     for (let i = 0; i < tailPts.length; i++) {
       const u = i / (tailPts.length - 1);
-      const w = lerp(20, 7, u);
+      const w = lerp(24, 9, u);
       const prev = tailPts[Math.max(0, i - 1)];
       const next = tailPts[Math.min(tailPts.length - 1, i + 1)];
       const dx = next[0] - prev[0], dy = next[1] - prev[1], l = Math.hypot(dx, dy) || 1;
@@ -1328,28 +1456,28 @@ export function drawYuleCatStalk(opts = {}) {
     }
     const tD = smoothPath(tL.concat(tR), true, 0.42);
     bodySvg += `<path d="${tD}" fill="${C.pelt}"/>`;
-    bodySvg += `<path d="${smoothPath(tailPts, false, 0.45)}" fill="none" stroke="${C.peltHi}" stroke-width="4.5" stroke-linecap="round" opacity="0.46"/>`;
+    bodySvg += `<path d="${smoothPath(tailPts, false, 0.45)}" fill="none" stroke="${C.peltHi}" stroke-width="5.2" stroke-linecap="round" opacity="0.50"/>`;
     bodySvg += drawGlacierVeins([
-      { pts: [[-132, 78], [-192, 42], [-228, -22]], sub: true },
-      { pts: [[-224, -84], [-192, -152]], sub: true },
-    ], { w: 2.2, glow: false, seed: seed + 7 });
-    bodySvg += furInk(tD, 3.4, seed + 5);
+      { pts: [[-116, 78], [-164, 34], [-188, -32]], sub: true },
+      { pts: [[-184, -108], [-158, -184]], sub: true },
+    ], { w: 2.4, glow: false, seed: seed + 7 });
+    bodySvg += furInk(tD, 3.6, seed + 5);
 
     // 2. Far Digitigrade Hind Leg braced forward-down
     const farHind = drawSpiderLimb([-36, 94], [52, 178], [22, 294], {
-      w0: 42, w1: 24, w2: 17, back: true, veins: true,
-      pawOpts: { scale: 0.52, spread: 0.55, side: 1, rot: -10 },
+      w0: 44, w1: 26, w2: 18, back: true, veins: true,
+      pawOpts: { scale: 0.54, spread: 0.55, side: 1, rot: -10 },
       seed: seed + 11, owner: "yulecat.legR", isLeg: true, ox: x, oy: y, sc: scale, fx,
     });
     bodySvg += farHind.svg;
 
     // 3. Lower Forearm slashing forward-down menacingly
     const lowSh = [44, -108];
-    const lowEl = [138, -68];
-    const lowWr = [184, 16];
+    const lowEl = [136, -64];
+    const lowWr = [178, 22];
     const lowArm = drawSpiderLimb(lowSh, lowEl, lowWr, {
-      w0: 38, w1: 24, w2: 18, back: true, veins: true,
-      pawOpts: { scale: 0.66, spread: 0.84, slash: 0.25, side: 1, rot: -20 },
+      w0: 44, w1: 28, w2: 20, back: true, veins: true,
+      pawOpts: { scale: 0.68, spread: 0.84, slash: 0.25, side: 1, rot: -20 },
       seed: seed + 23, owner: "yulecat.R", ox: x, oy: y, sc: scale, fx,
     });
     bodySvg += lowArm.svg;
@@ -1389,19 +1517,36 @@ export function drawYuleCatStalk(opts = {}) {
 
     // 5. Hero Near Digitigrade Hind Leg planted wide & powerfully
     const nearHind = drawSpiderLimb([-72, 98], [-142, 198], [-156, 304], {
-      w0: 50, w1: 28, w2: 20, back: false, veins: true,
+      w0: 52, w1: 30, w2: 21, back: false, veins: true,
       pawOpts: { scale: 0.58, spread: 0.60, side: -1, rot: 12 },
       seed: seed + 53, owner: "yulecat.legL", isLeg: true, ox: x, oy: y, sc: scale, fx,
     });
     bodySvg += nearHind.svg;
 
-    // 6. Hero Towering Raised Forearm swiping overhead (snuffs hanging brass lamp!)
-    const hiSh = [-24, -162];
-    const hiEl = isSnuff ? [-48, -288 - pRaise * 28] : [-44, -270 - pRaise * 32];
-    const hiWr = isSnuff ? [64 + pRaise * 44, -342 - pRaise * 36] : [42 + pRaise * 26, -324 - pRaise * 28];
+    // 6. Hero Towering Raised Slashing Forelimb — thick, muscled, smooth predatory arc (ZERO geometric 90-deg kink!)
+    // In 'snuff' mode, sweeps smoothly forward & downward across the hanging lamp/camera while scaling up ATTACHED!
+    const hiSh = [-16, -166];
+    const rearEl = [-58, -276 - pRaise * 32];
+    const rearWr = [68 + pRaise * 30, -334 - pRaise * 32];
+    const hiEl = isSnuff
+      ? [lerp(-58, 56, snfU), lerp(-306, -304, snfU) - Math.sin(snfU * Math.PI) * 28]
+      : rearEl;
+    const hiWr = isSnuff
+      ? [lerp(94, 224, snfU), lerp(-364, -206, snfU)]
+      : rearWr;
     const hiArm = drawSpiderLimb(hiSh, hiEl, hiWr, {
-      w0: 44, w1: 28, w2: 20, back: false, veins: true,
-      pawOpts: { scale: 0.78, spread: 0.88, slash: 0.42, side: -1, rot: isSnuff ? -118 : -104 },
+      w0: 54,
+      w1: isSnuff ? lerp(35, 44, snfU) : 35,
+      w2: isSnuff ? lerp(24, 34, snfU) : 24,
+      back: false,
+      veins: true,
+      pawOpts: {
+        scale: isSnuff ? lerp(0.84, 1.42, snfU) : 0.84,
+        spread: isSnuff ? lerp(0.90, 1.02, snfU) : 0.90,
+        slash: isSnuff ? lerp(0.42, 0.72, snfU) : 0.42,
+        side: -1,
+        rot: isSnuff ? lerp(-102, -56, snfU) : -102,
+      },
       seed: seed + 61, owner: "yulecat.L", ox: x, oy: y, sc: scale, fx,
     });
     bodySvg += hiArm.svg;
@@ -1471,11 +1616,11 @@ export function drawYuleCatStalk(opts = {}) {
 
   // 3. Far Foreleg
   const fSh = [92, -36 + bodyDrop];
-  const fEl = isLunge ? [196, -54] : isCrouch ? [182, 54] : isEnter ? [168, 42] : [148, 34 + bodyDrop * 0.4];
-  const fWr = isLunge ? [286, -24] : isCrouch ? [256, 128] : isEnter ? [238, 124] : [206, 134];
+  const fEl = isLunge ? [188, -28] : isCrouch ? [182, 54] : isEnter ? [168, 42] : [148, 34 + bodyDrop * 0.4];
+  const fWr = isLunge ? [276, 8] : isCrouch ? [256, 128] : isEnter ? [238, 124] : [206, 134];
   const farFore = drawSpiderLimb(fSh, fEl, fWr, {
-    w0: 36, w1: 22, w2: 15, back: true, veins: true,
-    pawOpts: { scale: 0.52, spread: isLunge ? 0.90 : 0.68, side: 1, rot: isLunge ? -72 : -28 },
+    w0: 38, w1: 24, w2: 16, back: true, veins: true,
+    pawOpts: { scale: 0.54, spread: isLunge ? 0.90 : 0.68, side: 1, rot: isLunge ? -64 : -28 },
     seed: seed + 29, owner: "yulecat.R", ox: x, oy: y, sc: scale, fx,
   });
   bodySvg += farFore.svg;
@@ -1523,13 +1668,13 @@ export function drawYuleCatStalk(opts = {}) {
     seed: seed + 59, owner: "yulecat.legL", isLeg: true, ox: x, oy: y, sc: scale, fx,
   }).svg;
 
-  // 7. Near Foreleg (balanced feline shoulder->elbow->wrist proportions)
+  // 7. Near Foreleg (balanced feline shoulder->elbow->wrist proportions; lunge claws frame cleanly below roaring snout!)
   const nSh = [72, -32 + bodyDrop];
-  const nEl = isLunge ? [182, -6 - pRaise * 22] : isCrouch ? [24, 96] : isEnter ? [24, 68] : [36, 56 + bodyDrop * 0.35];
-  const nWr = isLunge ? [282, 20 - pRaise * 30] : isCrouch ? [126, 142] : isEnter ? [124, 138] : [114, 144];
+  const nEl = isLunge ? [174, 14 - pRaise * 18] : isCrouch ? [24, 96] : isEnter ? [24, 68] : [36, 56 + bodyDrop * 0.35];
+  const nWr = isLunge ? [272, 48 - pRaise * 24] : isCrouch ? [126, 142] : isEnter ? [124, 138] : [114, 144];
   const nearFore = drawSpiderLimb(nSh, nEl, nWr, {
-    w0: 44, w1: 26, w2: 18, back: false, veins: true,
-    pawOpts: { scale: 0.58, spread: isLunge ? 0.90 : 0.72, slash: isLunge ? 0.35 : 0.08, side: -1, rot: isLunge ? -62 : -22 },
+    w0: 46, w1: 28, w2: 19, back: false, veins: true,
+    pawOpts: { scale: 0.60, spread: isLunge ? 0.90 : 0.72, slash: isLunge ? 0.35 : 0.08, side: -1, rot: isLunge ? -54 : -22 },
     seed: seed + 67, owner: "yulecat.L", ox: x, oy: y, sc: scale, fx,
   });
   bodySvg += nearFore.svg;
@@ -1552,7 +1697,7 @@ export function drawYuleCatStalk(opts = {}) {
     breathPhase,
     facing: fx,
     neck: false,
-    mist: isLunge || mode === "stalk",
+    mist: isLunge || mode === "stalk" || (isCrouch && (jawOpen ?? 0.12) > 0.35),
     seed: seed + 83,
   });
 

@@ -160,11 +160,12 @@ function shotAt(t) {
 const KEY = /never|yule|cat|eats|slashed|shattered|clasp|jaws|fresh|wool|recoiled|worked|pale|midnight|twelve|nine|six|three|two|slipped|inside|throat|whipped|bare|no/i;
 const OPT = { key: KEY, keyColor: "#ffb840", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 365 };
 const CAP_Y = {
-  2: 295, 4: 295, 5: 295,
+  2: 295, 3: 245, 4: 295, 5: 295,
   9: 295, 10: 290, 11: 290, 12: 290,
   15: 295, 16: 295,
   21: 295, 23: 285,
-  30: 290, 32: 295, 33: 270,
+  27: 235, 28: 235, 29: 235,
+  30: 290, 32: 240, 33: 260,
 };
 const optFor = (shotNum) => (CAP_Y[shotNum] != null ? { ...OPT, y: CAP_Y[shotNum] } : OPT);
 
