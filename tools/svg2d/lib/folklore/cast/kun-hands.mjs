@@ -93,7 +93,7 @@ const add = (name, o) => { A[name] = { order: ["P", "R", "M", "I", "T"], under: 
   add("openFear", { arm: -8, palm, grip: q([680, 1100])[0], T: q([704, 1060], [727, 1066], [744, 1078], [750, 1096]), I: q([697, 1080], [710, 1112], [716, 1136], [712, 1162]), M: q([682, 1088], [682, 1128], [681, 1154], [672, 1180]), R: q([668, 1086], [651, 1118], [640, 1140], [628, 1160]), P: q([660, 1074], [636, 1088], [620, 1101], [604, 1112]) });
   add("close", { arm: 6, palm: palm.map(([x, y]) => [x, y * 0.92]), grip: q([676, 1110])[0], T: q([704, 1060], [724, 1078], [728, 1102], [722, 1126]), I: q([695, 1082], [698, 1122], [693, 1152], [682, 1180]), M: q([681, 1088], [679, 1132], [671, 1164], [658, 1192]), R: q([668, 1086], [660, 1126], [650, 1156], [636, 1180]), P: q([660, 1078], [645, 1108], [633, 1132], [618, 1152]) }); }
 { const q = px(628, 1382, 160);
-  add("rest", { arm: 14, palm: q([622, 1362], [660, 1368], [705, 1375], [745, 1390], [752, 1408], [735, 1430], [708, 1434], [664, 1420], [619, 1398]), grip: q([760, 1440])[0], order: ["T", "I", "M", "R", "P"],
+  add("rest", { arm: 14, soft: true, palm: q([622, 1362], [660, 1368], [705, 1375], [745, 1390], [752, 1408], [735, 1430], [708, 1434], [664, 1420], [619, 1398]), grip: q([760, 1440])[0], order: ["T", "I", "M", "R", "P"],
     T: q([672, 1378], [712, 1368], [738, 1374], [757, 1388]), I: q([724, 1388], [757, 1404], [775, 1422], [786, 1446]), M: q([716, 1398], [748, 1417], [765, 1436], [774, 1458]), R: q([706, 1409], [735, 1428], [751, 1445], [760, 1463]), P: q([694, 1419], [718, 1434], [732, 1447], [741, 1460]), w: { T: [0.06, 0.045] } }); }
 { const q = px(413, 903, 160), arm = -46, palm = q([399, 892], [430, 852], [458, 821], [474, 822], [478, 842], [470, 862], [468, 890], [436, 907], [424, 916]), grip = q([533, 845])[0], order = ["P", "R", "M", "I", "T"];
   const T = q([443, 880], [474, 875], [498, 862], [521, 853]);
@@ -122,7 +122,7 @@ const L2 = (a, b, u) => a.map((v, i) => lerp(v, b[i] ?? v, u));
 function poseOf(name, to, u) {
   const a = A[name]; if (!a) throw new Error(`kun-hands: no pose "${name}" (have ${Object.keys(A).join(", ")})`);
   if (!to || !u) return a; const b = A[to]; if (!b) throw new Error(`kun-hands: no pose "${to}"`); if (u >= 1) return b;
-  const o = u < 0.5 ? a : b, r = { order: o.order, under: o.under, arm: lerp(a.arm, b.arm, u), palm: a.palm.map((p, i) => L2(p, b.palm[i], u)), grip: L2(a.grip, b.grip, u), w: {} };
+  const o = u < 0.5 ? a : b, r = { order: o.order, under: o.under, soft: o.soft, arm: lerp(a.arm, b.arm, u), palm: a.palm.map((p, i) => L2(p, b.palm[i], u)), grip: L2(a.grip, b.grip, u), w: {} };
   for (const f of FN) { r[f] = a[f].map((p, i) => L2(p, b[f][i], u)); r.w[f] = L2(a.w[f], b.w[f], u); }
   return r;
 }
@@ -158,9 +158,9 @@ export function hand(name, o = {}) {
   function curlSide(q) { const a = q.C[0], b = q.C[Math.floor(q.C.length / 2)], c = q.tip; const v = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); return Math.tanh(v / (S * S * 0.01)); }
   const finger = (f) => {   // ink that thins out toward the root (the cut between two fingers), fill, light tube, creases
     const q = F[f], iw = w * 0.86;
-    let s = `<path d="${tube(q.C.slice(1), (v) => { const u = lerp(1 / 12, 1, v); return q.hw(u) - 1.5 + (iw + 1.5) * clamp((u - 0.1) * 3.4); })}" fill="${E.ink}"/><use href="#${hid}${f}" fill="${sk.f}"/>`;
-    s += `<path d="${path(tubePts(q.C.slice(3), (u) => q.hw(0.25 + u * 0.75) * 0.52 * Math.sin(Math.PI * clamp(0.12 + u * 0.8))).map(([x, y]) => [x + q.hw(0.6) * 0.28, y + q.hw(0.6) * 0.42]))}" fill="${sk.s}" opacity="0.32"/>`;
-    if (det > 0.2) for (const u of [4, 8]) { const i = Math.min(q.C.length - 2, u), a = Math.atan2(q.C[i + 1][1] - q.C[i - 1][1], q.C[i + 1][0] - q.C[i - 1][0]), h = q.hw(i / (q.C.length - 1)); for (const e of [-0.12, 0.16]) { const c = [q.C[i][0] + Math.cos(a) * e * h * 2, q.C[i][1] + Math.sin(a) * e * h * 2]; s += taperLine([[c[0] + Math.sin(a) * h * 0.5, c[1] - Math.cos(a) * h * 0.5], [c[0] + Math.cos(a) * h * 0.12, c[1] + Math.sin(a) * h * 0.12], [c[0] - Math.sin(a) * h * 0.45, c[1] + Math.cos(a) * h * 0.45]], w * 0.34, { col: mixc(sk.s, E.ink, 0.3), a: 0.4, b: 0.4, op: 0.75 }); } }
+    let s = `<path d="${tube(q.C.slice(1), (v) => { const u = lerp(1 / 12, 1, v); return q.hw(u) - 1.5 + (iw + 1.5) * (P.soft && f !== "T" ? 0.72 * clamp((u - 0.38) * 2.6) : clamp((u - 0.1) * 3.4)); })}" fill="${E.ink}"/><use href="#${hid}${f}" fill="${sk.f}"/>`;
+    if (!P.soft) s += `<path d="${path(tubePts(q.C.slice(3), (u) => q.hw(0.25 + u * 0.75) * 0.52 * Math.sin(Math.PI * clamp(0.12 + u * 0.8))).map(([x, y]) => [x + q.hw(0.6) * 0.28, y + q.hw(0.6) * 0.42]))}" fill="${sk.s}" opacity="0.32"/>`;
+    if (det > 0.2 && !P.soft) for (const u of [4, 8]) { const i = Math.min(q.C.length - 2, u), a = Math.atan2(q.C[i + 1][1] - q.C[i - 1][1], q.C[i + 1][0] - q.C[i - 1][0]), h = q.hw(i / (q.C.length - 1)); for (const e of [-0.12, 0.16]) { const c = [q.C[i][0] + Math.cos(a) * e * h * 2, q.C[i][1] + Math.sin(a) * e * h * 2]; s += taperLine([[c[0] + Math.sin(a) * h * 0.5, c[1] - Math.cos(a) * h * 0.5], [c[0] + Math.cos(a) * h * 0.12, c[1] + Math.sin(a) * h * 0.12], [c[0] - Math.sin(a) * h * 0.45, c[1] + Math.cos(a) * h * 0.45]], w * 0.34, { col: mixc(sk.s, E.ink, 0.3), a: 0.4, b: 0.4, op: 0.75 }); } }
     return s + claw(f);
   };
   const isU = (f) => (o.under ?? P.under).includes(f);
@@ -241,12 +241,13 @@ export function arm(o) {
     s += ink(path(sl.slice(o.root === "open" ? 1 : 0, sl.length - (o.root === "open" ? 4 : 0)), o.root !== "open"), w);
     cuff = Cp;
   } else if (sleeve === "gown") {   // the sheet's wide sleeve: tight to the elbow, then a long opening that hangs in torn strips; the bare forearm comes out of its dark lining
-    const f = [Math.cos(fdir), Math.sin(fdir)], g = o.hang ?? [0, 1], cr = f[0] * g[1] - f[1] * g[0], sg = Math.abs(cr) < 0.12 ? (o.bend ?? 1) * -1 : Math.sign(cr), n = [-f[1] * sg, f[0] * sg], H = (o.drape ?? 1) * k, Cw = lerp2(El, W, 0.6), sw = (o.sway ?? 0) * k;
+    const f = [Math.cos(fdir), Math.sin(fdir)], g = o.hang ?? [0, 1], cr = f[0] * g[1] - f[1] * g[0], sg = Math.abs(cr) < 0.12 ? (o.bend ?? 1) * -1 : Math.sign(cr), n = [-f[1] * sg, f[0] * sg], H = (o.drape ?? 1) * k, Cw = lerp2(El, W, 0.7), sw = (o.sway ?? 0) * k;
     let h2 = [g[0] + n[0] * 0.45, g[1] + n[1] * 0.45]; const hl = Math.hypot(h2[0], h2[1]) || 1; h2 = [h2[0] / hl, h2[1] / hl];
     const at = (P, a2, b2, c2 = 0) => [P[0] + f[0] * a2 * k + n[0] * b2 * k + h2[0] * c2 * H + sw * c2, P[1] + f[1] * a2 * k + n[1] * b2 * k + h2[1] * c2 * H];   // along the arm, across it, hanging
-    const lip = at(Cw, 0.06, -0.135), tears = [[0.02, 0.0, 1.06], [-0.06, 0.04, 0.72], [-0.12, 0.03, 1.22], [-0.2, 0.05, 0.8], [-0.28, 0.04, 1.02], [-0.36, 0.06, 0.6]];
-    const outer = [at(El, -0.1, -0.15), at(El, 0.12, -0.15), at(lerp2(El, Cw, 0.6), 0, -0.14), [...lip, 1], at(Cw, 0.05, 0.02, 0.1), at(Cw, 0.04, 0.02, 0.5), ...tears.map((q, i) => [...at(Cw, ...q), 1]), at(lerp2(El, Cw, 0.35), 0, 0.12, 0.3), at(El, 0.02, 0.17), at(El, -0.13, 0.13), at(El, -0.175, 0)];
-    const lining = [[...lip, 1], at(Cw, 0.15, 0.04, 0.12), at(Cw, 0.2, 0.05, 0.5), [...at(Cw, 0.17, 0.05, 0.92), 1], at(Cw, 0.09, 0.05, 0.66), [...at(Cw, 0.03, 0.05, 0.98), 1], at(Cw, -0.1, 0.04, 0.5), at(Cw, -0.1, 0, 0)];
+    // the bell of the sheet: it widens from the elbow, the mouth hangs open to the hip in torn strips
+    const lip = at(Cw, 0.08, -0.165), tears = [[0.1, 0.02, 1.38], [0.04, 0.05, 1.02], [-0.03, 0.04, 1.62], [-0.13, 0.06, 1.12], [-0.22, 0.05, 1.36], [-0.32, 0.07, 0.92], [-0.42, 0.06, 1.04], [-0.5, 0.08, 0.66]];
+    const outer = [at(El, -0.1, -0.16), at(El, 0.12, -0.168), at(lerp2(El, Cw, 0.6), 0, -0.165), [...lip, 1], at(Cw, 0.1, 0.02, 0.12), at(Cw, 0.13, 0.03, 0.6), ...tears.map((q, i) => [...at(Cw, ...q), 1]), at(lerp2(El, Cw, 0.32), 0, 0.14, 0.34), at(El, 0.03, 0.19, 0.06), at(El, -0.13, 0.15), at(El, -0.175, 0)];
+    const lining = [[...lip, 1], at(Cw, 0.2, 0.05, 0.14), at(Cw, 0.27, 0.06, 0.6), [...at(Cw, 0.23, 0.06, 1.16), 1], at(Cw, 0.14, 0.06, 0.86), [...at(Cw, 0.08, 0.06, 1.24), 1], at(Cw, -0.1, 0.04, 0.6), at(Cw, -0.1, 0, 0)];
     s += shape(lining, M.gownS, `<path d="${path([at(Cw, 0.02, 0, 0), at(Cw, 0.12, 0.05, 0.2), at(Cw, 0.1, 0.05, 0.6), at(Cw, -0.1, 0.05, 0.6)])}" fill="${E.ink}" opacity="0.25"/>`, w);
     const Fa = seg(lerp2(El, W, 0.3), W, [0.085, 0.08, 0.055], { root: true, tip: true }), dF = path(Fa); s += `<path d="${dF}" fill="${E.ink}" ${line}/><path d="${dF}" fill="${sk.f}"/>` + taperLine([lerp2(El, W, 0.62), lerp2(El, W, 0.8), lerp2(El, W, 0.96)].map((q) => [q[0] + n[0] * 0.03 * k, q[1] + n[1] * 0.03 * k]), 0.03 * k, { col: sk.s, op: 0.6 });
     const ha = Math.atan2(h2[1], h2[0]) / D - 90;
