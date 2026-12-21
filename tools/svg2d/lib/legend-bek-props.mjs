@@ -400,7 +400,7 @@ function handsetSvg(f, ks, o = {}) {
     s += `<path d="${rim}" fill="${o.inner ? M.phoneS : M.phone}" stroke="${INK}" stroke-width="${n(lw)}" stroke-linejoin="round" opacity="0.95"/>`;
     if (o.inner && ks >= 5) {
       const dots = [[0, 0]]; for (let i = 0; i < 6; i++) dots.push([Math.cos(i * 1.047) * 1.15, Math.sin(i * 1.047) * 0.85]); if (ks >= 14) for (let i = 0; i < 12; i++) dots.push([Math.cos(i * 0.5236 + 0.26) * 2.2, Math.sin(i * 0.5236 + 0.26) * 1.6]);
-      s += dots.map(([dx, dy]) => `<path d="${poly(ell(0, 0, 0.26, 0.2 * 1, 7).map(([x, y]) => f(x + dx, (y + dy + cy) * HS / HS)))}" fill="${INK}" stroke="none"/>`.replace("</path>", "")).join("");
+      s += dots.map(([dx, dy]) => `<path d="${poly(ell(0, 0, 0.26, 0.2 * 1, 7).map(([x, y]) => f(x + dx, (y + dy + cy) * HS)))}" fill="${INK}"/>`).join("");
     }
   }
   return s;
@@ -426,22 +426,18 @@ export function phone(view, t, o = {}) {
   // socket + cord first (behind the housing)
   const socket = m2(-4.2, -17.1), L = o.cordLen ?? 90;
   let portP, handSvgFn = null, grip, cent;
+  const fr = (ox, oy, rot) => { const c2 = Math.cos(rot * D2R), s2 = Math.sin(rot * D2R); return (px, py) => [ox + (px * c2 + py * s2) * ks, oy + (px * s2 - py * c2) * ks]; };   // handset cm (y already squashed) -> screen
   if (recv === "hung") {
     const rot = shake * 2.2, cr = Math.cos(rot * D2R), sr = Math.sin(rot * D2R), oy = 7.6 + ring * 0.28 * jit;
-    const f = (px, py) => { const yy = py * HS; return m2(px * cr + yy * sr + (ring ? 0.1 * shake : 0), -px * sr + yy * cr + oy, 1.2); };
-    portP = f(0, -11.6); handSvgFn = () => handsetSvg(f, ks, o); cent = f(0, 0); grip = cent;
+    const f = (px, py) => m2(px * cr + py * sr + (ring ? 0.1 * shake : 0), -px * sr + py * cr + oy, 1.2);
+    portP = f(0, -11.6 * HS); handSvgFn = () => handsetSvg(f, ks, o); cent = f(0, 0); grip = cent;
   } else if (recv === "dangle") {
-    const th = (o.swing ?? 14) * Math.exp(-t * 0.35) * Math.sin(TAU * t * 0.62) * D2R, len = 44 * ks, top = [socket[0] + Math.sin(th) * len, socket[1] + Math.cos(th) * len + 0];
-    const rot = 180 + th / D2R, cr = Math.cos(rot * D2R), sr = Math.sin(rot * D2R), f = (px, py) => [top[0] + (px * cr - (-py * HS) * sr) * ks, top[1] + (px * sr + (-py * HS) * cr) * ks + 11.6 * HS * ks * 0];
-    // the handset hangs by its cord end: its port (local 0, -11.6) is the top
-    const ang = rot, f2 = (px, py) => { const q = [px * Math.cos(ang * D2R) - (-py * HS) * Math.sin(ang * D2R), px * Math.sin(ang * D2R) + (-py * HS) * Math.cos(ang * D2R)]; return [top[0] - (0 * Math.cos(ang * D2R) - (11.6 * HS) * Math.sin(ang * D2R)) * ks * -1 + q[0] * ks, top[1] + q[1] * ks]; };
-    portP = top; handSvgFn = () => handsetSvg(f2, ks, o); cent = f2(0, 0); grip = cent;
-    // origin shift so the port sits exactly at `top`: f2 maps local port to top
-    const pp = f2(0, -11.6), dx = top[0] - pp[0], dy = top[1] - pp[1], f3 = (px, py) => { const q = f2(px, py); return [q[0] + dx, q[1] + dy]; };
-    handSvgFn = () => handsetSvg(f3, ks, o); cent = f3(0, 0); grip = cent;
+    const th = (o.swing ?? 14) * Math.exp(-t * 0.35) * Math.sin(TAU * t * 0.62) * D2R, len = 44 * ks, top = [socket[0] + Math.sin(th) * len, socket[1] + Math.cos(th) * len], rot = 180 + th / D2R;
+    const f0 = fr(0, 0, rot), pp = f0(0, -11.6 * HS), f = fr(top[0] - pp[0], top[1] - pp[1], rot);
+    portP = top; handSvgFn = () => handsetSvg(f, ks, o); cent = f(0, 0); grip = cent;
   } else {
-    const ang = recv.ang ?? 0, hp = recv.hand, cr = Math.cos(ang * D2R), sr = Math.sin(ang * D2R), f = (px, py) => [hp[0] + (px * cr - (-py * HS) * sr) * ks, hp[1] + (px * sr + (-py * HS) * cr) * ks];
-    portP = f(0, -11.6); handSvgFn = () => handsetSvg(f, ks, o); cent = hp; grip = hp;
+    const hp = recv.hand, f = fr(hp[0], hp[1], recv.ang ?? 0);
+    portP = f(0, -11.6 * HS); handSvgFn = () => handsetSvg(f, ks, o); cent = hp; grip = hp;
   }
   if (o.cord !== false) s += cordSvg(socket, portP, L, ks, { side: recv === "hung" ? -1 : 1 });
   // ring arcs, behind the housing edge
