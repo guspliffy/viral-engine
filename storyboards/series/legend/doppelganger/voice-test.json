@@ -1,0 +1,52 @@
+{
+ "_about": "voice test: which girl voice is clean",
+ "voices": {
+  "P": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of nine telling a secret, full warm natural voice, close to the microphone, clean studio recording, calm, clear",
+   "steps": 30,
+   "cfg": 2.4
+  },
+  "Q": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a girl of nine telling a secret, full warm natural voice, close to the microphone, clean studio recording, calm, clear",
+   "steps": 30
+  },
+  "R": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a girl of nine telling a secret, full warm natural voice, close to the microphone, clean studio recording, calm, clear",
+   "steps": 30
+  },
+  "S": {
+   "ref": null,
+   "style": "A girl of nine, warm full natural voice, close, clean studio recording, calm, serious, telling a secret",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "P",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   ""
+  ],
+  [
+   "L02",
+   "Q",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   ""
+  ],
+  [
+   "L03",
+   "R",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   ""
+  ],
+  [
+   "L04",
+   "S",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   ""
+  ]
+ ]
+}
