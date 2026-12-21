@@ -179,9 +179,10 @@ function face(F, c, fb, ctx) {
 // flame dots on the iris, default 1), tear (seconds since the tear began: bead grows 10 f, rolls 0.22 hh in 18 f, fades 6 f), t (seconds: the lid
 // jitter and the shawl fringe jitter of `tremble`), wing +-1 (the settle side of the fakeSleep tilt). pose() below maps each to a stock state
 // (fakeSleep / slit / tremble = closed eyes, wide = fear, shout = scream) and keeps the name in expr.gs; girlFace() draws the rest.
-const GS = { fakeSleep: { state: "calm", blink: 1 }, slit: { state: "calm", blink: 1 }, tremble: { state: "calm", blink: 1 }, wide: { state: "fear" }, shout: { state: "scream" }, press: { state: "calm" }, joy: { state: "smile" } };   // press + joy: Black-Eyed K1 (stock eyes, brows + mouth here)
+const GS = { fakeSleep: { state: "calm", blink: 1 }, slit: { state: "calm", blink: 1 }, tremble: { state: "calm", blink: 1 }, wide: { state: "fear" }, shout: { state: "scream" } };
 function pose(p0) {
   const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state, m = GS[st];
+  if (st === "joy" || st === "press") return { ...p0, expr: { ...(typeof ex === "object" ? ex : {}), state: st === "joy" ? "smile" : "calm", [st]: 1 } };   // Black-Eyed K1: no gs, so the girl's own open eyes are drawn (fine + plain)
   if (!m) return p0;
   const o = typeof ex === "object" ? ex : {}, h = p0.head ?? {};
   const head = st === "fakeSleep" ? { ...h, nod: h.nod ?? 10, tilt: h.tilt ?? 8 * (o.wing ?? 1) } : h;   // fakeSleep: nod +10, tilt 8 to the settle wing
@@ -207,8 +208,8 @@ function girlFace(F, c, fb, ctx) {
     if (gs === "tremble") inD = -0.04;
     if (e.tearful && c.tearBrow) inD = -0.05;   // opt-in colour key tearBrow (Jersey Devil K2): tearful brows, inner end up 0.05
     if (gs === "slit") { inD = -0.015; if (near) by -= 0.01; }
-    if (gs === "press") { by = ey - 0.25; inD = -0.03; }   // lips pressed shut: brows a little up, inner ends worried
-    if (gs === "joy") { by = ey - 0.25; inD = -0.02; }
+    if (ex.press) { by = ey - 0.25; inD = -0.03; }   // lips pressed shut: brows a little up, inner ends worried
+    if (ex.joy) { by = ey - 0.25; inD = -0.02; }
     const x0 = fb.fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), x1 = fb.fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]), xm = fb.fx(side * 0.18);
     const b0 = F.p(x0, by + inD), b1 = F.p(x1, by + outD), bm = F.p(xm, by - 0.025 + (inD + outD) / 2);
     br += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.browC ?? c.hair}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
@@ -267,9 +268,9 @@ function girlFace(F, c, fb, ctx) {
   }
   if (blushAgain && !fine && sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; out += ellipse(F.p(F.fcx + side * 0.25 * F.cf, 0.14 + ny), 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
   // tear (tremble): a drop (pointed top, no ring) at the outer corner of the camera-side eye with a 0.006 wet trail from the lash line; grows, rolls, fades
-  if ((gs === "tremble" || gs === "joy") && ex.tear != null && ex.tear >= 0) for (const [qi, q] of (gs === "joy" ? fb.eyes : [fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0]]).entries()) {   // joy (Black-Eyed K1): a tear from each eye, the second 4 f later
+  if ((gs === "tremble" || ex.joy) && ex.tear != null && ex.tear >= 0) for (const [qi, q] of (ex.joy ? fb.eyes : [fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0]]).entries()) {   // joy (Black-Eyed K1): a tear from each eye, the second 4 f later
     if (q) {
-      const tt = (ex.tear - (gs === "joy" ? 0.12 * qi : 0)) * 30, grow = clamp(tt / 10), roll = clamp((tt - 10) / 18), fade = 1 - clamp((tt - 28) / 6), dir = q.side, a = q.w * k / 2, r = lerp(0.012, 0.02, grow) * k;
+      const tt = (ex.tear - (ex.joy ? 0.12 * qi : 0)) * 30, grow = clamp(tt / 10), roll = clamp((tt - 10) / 18), fade = 1 - clamp((tt - 28) / 6), dir = q.side, a = q.w * k / 2, r = lerp(0.012, 0.02, grow) * k;
       const ez = roll * roll * (3 - 2 * roll), [px, py] = at(q.c, dir * (a - 0.012 * k), 0.025 * k + 0.22 * k * ez), [lx, ly] = at(q.c, dir * (a - 0.012 * k), -0.02 * k);
       const drop = `M${n(px)},${n(py - 1.7 * r)} C${n(px + 0.3 * r)},${n(py - 1.0 * r)} ${n(px + r)},${n(py - 0.5 * r)} ${n(px + r)},${n(py + 0.2 * r)} A${n(r)},${n(r)} 0 0 1 ${n(px - r)},${n(py + 0.2 * r)} C${n(px - r)},${n(py - 0.5 * r)} ${n(px - 0.3 * r)},${n(py - 1.0 * r)} ${n(px)},${n(py - 1.7 * r)} Z`;
       if (fade > 0) out += `<g opacity="${n(fade)}"><path d="M${n(lx + (px - lx) * clamp(1 - 0.09 * k / Math.max(1, py - ly)))},${n(ly + (py - ly) * clamp(1 - 0.09 * k / Math.max(1, py - ly)))} L${n(px)},${n(py - 1.7 * r)}" stroke="${c.tear ?? "#dfeaf5"}" stroke-width="${n(Math.max(1, 0.006 * k))}" stroke-linecap="round" opacity="0.55"/><path d="${drop}" fill="${c.tear ?? "#dfeaf5"}"/>` + ellipse([px - r * 0.3, py - r * 0.1], r * 0.26, r * 0.26, "#fff2b0") + "</g>";
@@ -294,11 +295,17 @@ function girlFace(F, c, fb, ctx) {
         out += `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`; };
       if (gs === "wide") press(0.045, 0.005);
       else if (gs === "tremble") press(0.05, 0.011);
-      else if (gs === "press") press(0.06, 0.008);
-      else if (gs === "joy") { const a = mk(-0.1, -0.012), b = mk(0.1, -0.012), m1 = mk(0, 0.0), m2 = mk(0, 0.2); out += `<path d="M${n(a[0])},${n(a[1])} Q${n(m1[0])},${n(m1[1])} ${n(b[0])},${n(b[1])} Q${n(m2[0])},${n(m2[1])} ${n(a[0])},${n(a[1])} Z" fill="#5a1f30" stroke="${col}" stroke-width="${n(W)}" stroke-linejoin="round"/>`; }
       else { const a = mk(-0.06, 0), b = mk(0.06, 0); out += `<path d="M${n(a[0])},${n(a[1])} L${n(b[0])},${n(b[1])}" fill="none" stroke="${col}" stroke-width="${n(W)}" stroke-linecap="round"/>`; }
     }
   }
+  if (ex.press) {   // pressed-shut lips (Black-Eyed K1; fine + plain): the mouth covered in skin, then a short line 0.06 wide with the corners down 0.008 and a chin tick
+    const mw = 0.08 * (1 - 0.35 * as), mx = fb.fx(0) + s * 0.03 + (prof ? -f * 0.06 : 0), my = fb.my, hw = mw + 0.035, mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
+    out += `<path d="${pathD([F.p(mx - hw, my - 0.07), F.p(mx + hw, my - 0.07), F.p(mx + hw, my + 0.15), F.p(mx - hw, my + 0.15)])}" fill="${c.skin}"/>`;
+    const a = mk(-0.06, 0.008), b = mk(0.06, 0.008), m = mk(0, -0.008), t0 = mk(-0.018, 0.12), t1 = mk(0.018, 0.12), tm = mk(0, 0.13);
+    out += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${c.mouth ?? "#6a2a38"}" stroke-width="${n(Math.max(1.5, (sp.mouthW ?? 0.022) * k))}" stroke-linecap="round"/>`
+      + `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`;
+  }
+  if (ex.joy) for (const q of fb.eyes) out += `<path d="M${n(q.c[0] - 0.3 * q.w * k)},${n(q.c[1] + 0.2 * sp.eye[1] * k)} Q${n(q.c[0])},${n(q.c[1] + 0.44 * sp.eye[1] * k)} ${n(q.c[0] + 0.3 * q.w * k)},${n(q.c[1] + 0.2 * sp.eye[1] * k)}" fill="none" stroke="#dfe9f5" stroke-width="${n(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.9"/>`;   // wet lower lids
   out += br;
   return `<clipPath id="${hid}"><path d="${hd}"/></clipPath><g clip-path="url(#${hid})">${out}</g>`;
 }
@@ -557,12 +564,11 @@ function sideBraidHair(F, c, ctx) {
   if (F.back) {
     if (!fine && k >= 40) for (const [x0, y0] of [[-0.34, -0.1], [-0.14, -0.4], [0.14, -0.4], [0.34, -0.1]]) out.front += line(toScreen(F, [[x0, y0], [x0 * 0.72, y0 + (0.34 - y0) * 0.5], [x0 * 0.3, 0.34]]), c.hairS, lineW(k), { smooth: true });
   } else if (k >= 40) {
-    out.front += line(toScreen(F, [[xp, -0.488 + ny], [xp - 0.008 * f, -0.51 + ny]]), c.hairS, lineW(k) * 1.2);   // the parting
+    out.front += line(toScreen(F, [[xp, -0.488 + ny], [xp - 0.006 * f, -0.5 + ny]]), c.hairS, lineW(k) * 1.2);   // the parting
     if (!fine) {   // plain finish: 3 locks sweeping from the parting over the crown to the away side (the fine finish draws its own strands)
       const aw = F.fcx - f * 0.34 * F.cf;
       out.front += line(toScreen(F, [[xp - f * 0.03, -0.5 + ny], [lerp(xp, aw, 0.5), -0.5 + ny], [aw + f * 0.02, -0.14]]), c.hairS, lineW(k), { smooth: true });
-      out.front += line(toScreen(F, [[xp - f * 0.05, -0.52 + ny], [lerp(xp, aw, 0.55), -0.53 + ny], [aw - f * 0.02, 0.0]]), c.sheen, lineW(k) * 1.1, { smooth: true });
-      if (k >= 90) out.front += line(toScreen(F, [[xp + f * 0.08, -0.5 + ny], [lerp(xp, aw, 0.3), -0.57 + ny], [aw + f * 0.1, -0.3]]), c.hairS, lineW(k) * 0.9, { smooth: true });
+      out.front += line(toScreen(F, [[lerp(xp, aw, 0.3), -0.495 + ny], [lerp(xp, aw, 0.72), -0.47 + ny], [aw - f * 0.01, 0.05]]), c.sheen, lineW(k) * 1.1, { smooth: true });
     }
   }
   const b = sideBraidBack(F, c, ctx); if (b.front) out.front += b.s; else out.back += b.s;
@@ -582,7 +588,7 @@ function tousledHair(F, c, ctx) {
   const sx = -0.08 * F.s;
   const curl = (x0, y0, dx, dy, w) => { const q = toScreen(F, [[x0 - w, y0 + 0.06], [x0 - w * 0.9 + dx * 0.45, y0 + dy * 0.5], [x0 + dx, y0 + dy], [x0 + w * 0.7 + dx * 0.4, y0 + dy * 0.45], [x0 + w, y0 + 0.06]]); return shape(smoothD(q, true, 0.3), q, c.hair, c.hairS, k, { band: 0.3 }); };
   if (!F.back) {
-    out.front += curl(sx - 0.05, -0.49 + ny, -0.09 * f, -0.1, 0.07) + curl(sx + 0.17, -0.47 + ny, 0.11 * f, -0.07, 0.065) + curl(sx - 0.3 * f, -0.38 + ny, -0.1 * f, -0.05, 0.055);
+    out.front += curl(sx - 0.05, -0.49 + ny, -0.1 * f, -0.12, 0.07) + curl(sx + 0.17, -0.47 + ny, 0.1 * f, -0.06, 0.06) + curl(sx - 0.3 * f, -0.38 + ny, -0.09 * f, -0.04, 0.05);
     if (k >= 40 && !fine) {
       out.front += line(toScreen(F, [[-0.3 + sx, -0.33], [-0.2 + sx, -0.45], [-0.04 + sx, -0.5]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
       out.front += line(toScreen(F, [[0.28 + sx, -0.32], [0.18 + sx, -0.44], [0.06 + sx, -0.5]]), c.hairS, lineW(k), { smooth: true });

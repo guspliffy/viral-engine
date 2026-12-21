@@ -78,7 +78,7 @@ const withoutBackBraid = (person) => ({ ...person, def: { ...person.def, hair: (
 // suit's lower back (torso frame: moves with trunk, kneel, sit), points back, sags a little and curls up; from behind it is end-on (a green blob over the seat with 3 orange spikes above it
 // and the tip curling to one side). It sways: pose.lag (hh, sideways at the tip), else 0.16 x run x stride. BEHIND the body in front / 3/4 / profile views (BACK_LAYERS), over it from behind.
 // Draws from k 25 (shapes only below k 60).
-const TAIL = { d: 1.45, z: -0.3, off: [[0, 0], [0.16, 0.08], [0.31, 0.1], [0.43, 0.0], [0.47, -0.14]], w: [0.26, 0.24, 0.2, 0.16, 0.11], curl: 0.3 };   // [back hh, down hh]
+const TAIL = { d: 1.45, z: -0.3, off: [[0, 0], [0.15, 0.06], [0.3, 0.12], [0.42, 0.14], [0.47, 0.1]], w: [0.27, 0.25, 0.21, 0.17, 0.12], curl: 0.26 };   // [back hh, down hh]
 function tailGeo(person, G) {
   const b = bodyBits(person, G), { B, cY, sY, R, k } = b, pose = G.pose, Pp = R.P ?? {}, run = pose.cloth?.run ?? 0, stride = Pp.ankleL && Pp.ankleR ? clamp((Pp.ankleL[0] - Pp.ankleR[0]) / (0.5 * k), -1, 1) : 0;
   const lag = pose.lag ?? 0.16 * run * stride, pts = TAIL.off.map(([bk, dn], i) => { const t = i / 4, X = TAIL.curl * Math.pow(t, 1.5) + lag * Math.pow(t, 1.5), Z = TAIL.z - bk, d = TAIL.d + dn - (run > 0 ? 0.05 * run * t : 0); return { d, X, Z, p: B.at(d, X * cY + Z * sY) }; });
@@ -93,7 +93,7 @@ function tailSvg(person, G, c) {
     s += line([[m[0] - dy / l * w, m[1] + dx / l * w], [m[0] + dy / l * w, m[1] - dx / l * w]], c.topS, lineW(k) * 1.1);
   }
   for (const i of [1, 2, 3]) {   // three orange spikes on the top edge (toward the head along the torso axis), points in 3D so they turn with the tail
-    const q = pts[i], top = at3(q.d - TAIL.w[i] * 0.42, q.X, q.Z), tip = at3(q.d - TAIL.w[i] * 0.42 - 0.15, q.X, q.Z), dx = tip[0] - top[0], dy = tip[1] - top[1], l = Math.hypot(dx, dy) || 1, bw = 0.05 * k;
+    const q = pts[i], top = at3(q.d - TAIL.w[i] * 0.42, q.X, q.Z), tip = at3(q.d - TAIL.w[i] * 0.42 - 0.18, q.X, q.Z), dx = tip[0] - top[0], dy = tip[1] - top[1], l = Math.hypot(dx, dy) || 1, bw = 0.06 * k;
     const sp = [[top[0] - dy / l * bw, top[1] + dx / l * bw], tip, [top[0] + dy / l * bw, top[1] - dx / l * bw]];
     s += `<path d="M${n(sp[0][0])},${n(sp[0][1])} L${n(sp[1][0])},${n(sp[1][1])} L${n(sp[2][0])},${n(sp[2][1])} Z" fill="${c.dino}" stroke="${INK}" stroke-width="${n(Math.max(1, 0.022 * k))}" stroke-linejoin="round"/>`;
   }
