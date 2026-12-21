@@ -35,8 +35,9 @@
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
-import { boat, netHeap, bucket as bucketSvg } from "./legend-lusca-boat.mjs";
+import { boat, oars as oarsOf, netHeap, bucket as bucketSvg } from "./legend-lusca-boat.mjs";
 import { wristLoop, between, rope as ropeSvg } from "./legend-lusca-rope.mjs";
+import * as K from "./folklore/cast/lusca.mjs";
 import { limbsOf } from "./legend-joro-thread.mjs";
 import { preset } from "./folklore/stock/presets.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
@@ -93,6 +94,8 @@ export function scene(x, t, o = {}) {
   const b = boat(cam, pose, t, { light: 0.6 * clamp(x.lantern), lantern: lit, ...(nt ? { net: false } : {}), ...(bk ? { bucket: false } : {}), ...(o.boat ?? {}) });
   const bucketOut = bk ? bucketSvg(lift(b.Q, bk.up ?? 0), bk) : "";
   const netSvg = bucketOut + (nt ? netHeap(lift(b.Q, nt.up ?? 0), { at: nt.at ?? [21, 0] }) : "");
+  const OARS = x.TIM.sets.oars, rowing = x.row != null, shipped = !rowing && t >= OARS.rowing[1] && t < OARS.gone_from;   // oars: x.row (phase 0..1) 13.1-30.35, shipped (idle) to 47.8, then gone
+  const oar = o.oars === false || !(rowing || shipped) ? null : oarsOf(cam, pose, rowing ? x.row : 0, shipped ? { idle: true } : {});
   const bp = (p) => { const q = b.Q.P(p); return { x: q.x, y: q.y, k: q.k }; };
   const pt = (p) => { const q = cam.project(p); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
   const seatX = { stern: LP.BOAT.thwarts[0], mid: LP.BOAT.thwarts[1], bow: LP.BOAT.thwarts[2] };
@@ -100,16 +103,30 @@ export function scene(x, t, o = {}) {
     if (flat) return 0; const X = seatX[name], p0 = b.Q.bp([X, 0, LP.BOAT.seat]), p1 = b.Q.bp([X, 0, LP.BOAT.seat + 40]), a = cam.project(p0), c = cam.project(p1), w = cam.project([p0[0], p0[1], p0[2] + 40]);
     const ang = (u, v) => Math.atan2(v.x - u.x, -(v.y - u.y)) * 180 / Math.PI; let d = ang(a, c) - ang(a, w); if (d > 180) d -= 360; if (d < -180) d += 360; return f * d;
   };
+  let want = { boy: null, papa: null };
   const ctx = {
-    S, cam, b, x, t, u: x.u, view, flat, bp, pt, k: (p) => pt(p).k, gun: (X) => b.at("gunNear", X), wl: S.wl, base,
+    S, cam, b, x, t, u: x.u, view, flat, bp, pt, oar,
+    grips: (yaw) => { if (!oar) return () => [[540, 1000], [540, 1000]]; const g = [oar.grips.R, oar.grips.L].map((q) => [q.x, q.y]).sort((a, c) => a[0] - c[0]); const r = Math.sin(yaw * Math.PI / 180) >= 0 ? g : g.slice().reverse(); return () => r; },   // rowSeat o.grips: [near, far] hand = screen-left grip first when he faces right of the camera (R), else right first
+ k: (p) => pt(p).k, gun: (X) => b.at("gunNear", X), wl: S.wl, base,
+    seatAt(person, [X, Y = 0, Z = LP.BOAT.seat]) { const a = bp([X, Y, Z]); return { seat: [a.x, a.y], at: { x: a.x, y: a.y + person.fig.P.knee * a.k, k: a.k }, k: a.k }; },   // any boat point as a seat: the thwart top under the pelvis
     seat(name, person) { const a = b.at("seat" + name[0].toUpperCase() + name.slice(1)); return { seat: [a.x, a.y], at: { x: a.x, y: a.y + person.fig.P.knee * a.k, k: a.k }, k: a.k, lean: leanOf(name) }; },
+    rail(side, X) { const a = b.at("gunNear", X), c = b.at("gunFar", X); return (side === "L") === (a.x <= c.x) ? a : c; },   // the top of the left / right rail on the screen at boat X (BOAT-A, BOAT-B)
+    // hands over the rails seen from inside (K.edgeGrip with the arm coming from OUTSIDE the hull; K.rim's root is straight below, i.e. through the boat's floor in BOAT-A / B):
+    // list [{ side "L" | "R", X, t0 (shot s), leave, k, seed }]; a hand on a rail farther than the people is drawn BEFORE them (mid), a nearer one after (front). -> { mid, front, pts }
+    rim(list, ro = {}) {
+      let mid = "", front = "", pts = []; const px = Math.max(...["boy", "papa"].map((w) => seatX[want[w]?.seat] ?? -1e9));
+      list.forEach((h, i) => { const q = ctx.rail(h.side, h.X), sg = h.side === "L" ? 1 : -1, n = [sg, -0.35], k = h.k ?? ro.k ?? q.k * 1.15, g = K.edgeGrip(x.u, { point: [q.x, q.y], normal: n, view: "in", t0: h.t0, leave: h.leave, k, seed: h.seed ?? 3 + i, trace: h.trace ?? ro.trace, owner: `lusca.r${i}` });
+        const farther = base === "BOAT-A" ? h.X > px : h.X < px; if (farther) mid += g.back + g.front; else { mid += g.back; front += g.front; } pts.push({ ...g.pts, k, X: h.X, side: h.side }); });
+      return { mid, front, pts };
+    },
     feet(p) { const q = pt([p[0], p[1], LP.sandH(p[0], p[1])]); return { x: q.x, y: q.y, k: q.k }; },
   };
-  const L = o.lusca ? o.lusca(ctx) ?? {} : {}, X = o.extra ?? {};
+  const X = o.extra ?? {};
 
   // ---- people: each drawn ONCE into a defs group, used by the figure and by the two washes
-  const want = { boy: o.boy ? o.boy(ctx) : null, papa: o.papa ? o.papa(ctx) : null };
-  const order = o.order ?? (base === "BOAT-B" ? ["boy", "papa"] : ["papa", "boy"]), lamp = b.at("lantern");
+  want = { boy: o.boy ? o.boy(ctx) : null, papa: o.papa ? o.papa(ctx) : null };
+  // far -> near: by the seat's X (BOAT-A looks from the stern: the larger X is farther; BOAT-B looks aft: the smaller X is farther); ties and side views: Papa first
+  const sx = (w) => seatX[want[w]?.seat] ?? 0, order = o.order ?? (base === "BOAT-A" ? ["papa", "boy"].sort((a, c) => sx(c) - sx(a) || (a === "papa" ? -1 : 1)) : base === "BOAT-B" ? ["papa", "boy"].sort((a, c) => sx(a) - sx(c) || (a === "papa" ? -1 : 1)) : ["papa", "boy"]), lamp = b.at("lantern");
   const moon = S.at?.moon ?? { x: 160, y: 120 }, rim = o.bodyLight !== false;
   let figs = "", info = {}, outsideSvg = "";
   if (base === "HIGH") { figs = tiny(want, cam, pose, b, ctx); }
@@ -135,21 +152,21 @@ export function scene(x, t, o = {}) {
   for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry));
 
   // ---- the rope: between his R wrist and Papa's L, or one loop and a line to `to`
-  let ropeBack = "", ropeFront = "";
+  let ropeBack = "", ropeFront = "", ropePts = null;
   if (o.rope !== false && base !== "HIGH") {
     const r = o.rope ?? {}, mode = r.mode ?? "between", faces = faceBoxes().map((f) => ({ x: f.x, y: f.y, r: 1.1 * Math.max(f.rx, f.ry) })), K = info.boy?.at.k ?? info.papa?.at.k ?? 120;
-    if (info.boy && info.papa && mode === "between") { const q = between(info.boy, "R", info.papa, "L", t, { sag: r.sag, avoid: faces, k: K, ...(r.o ?? {}) }); ropeBack = q.back; ropeFront = q.front; }
+    if (info.boy && info.papa && mode === "between") { const q = between(info.boy, "R", info.papa, "L", t, { sag: r.sag, avoid: faces, k: K, ...(r.o ?? {}) }); ropeBack = q.back; ropeFront = q.front; ropePts = q.pts; }
     else if (info.boy || info.papa) {
       const who = info.boy ? "boy" : "papa", side = info.boy ? "R" : "L", I = info[who], w = wristLoop(I.person, I.pose, I.at, side, {}), a = w.start, to = r.to ?? [a[0] - 600, a[1] + 150];
       const m = mode === "between" ? "slack" : mode;
-      ropeBack = w.back; ropeFront = w.front + ropeSvg([a, to], m, t, { k: I.at.k, sag: r.sag, u: r.u, sway: r.sway, w: r.w, seed: r.seed });
+      ropePts = [a, to]; ropeBack = w.back; ropeFront = w.front + ropeSvg([a, to], m, t, { k: I.at.k, sag: r.sag, u: r.u, sway: r.sway, w: r.w, seed: r.seed });
     }
   }
-  const order2 = order.filter((w) => info[w]);
+  const L = o.lusca ? o.lusca({ ...ctx, faces: faceBoxes(), ropePts, info }) ?? {} : {};   // after the people and the rope: the creature can walk on their faces and the line
   // ---- stack
-  const skin = b.back + b.inside + netSvg + (X.mid ?? "") + (L.mid ?? "");
+  const skin = b.back + b.inside + netSvg + (oar?.back ?? "") + (shipped ? oar?.front ?? "" : "") + (X.mid ?? "") + (L.mid ?? "");
   const side = flat || base === "BOAT-S" || base === "LINE", ropeOver = o.rope?.over ?? side;   // in a side view the line lies on / over the gunwale: it is drawn after the hull front
-  const above = skin + b.sit((ropeOver ? "" : ropeBack) + figs + (ropeOver ? "" : ropeFront) + (L.over ?? "")) + b.front + outsideSvg + (ropeOver ? ropeBack + ropeFront : "") + (L.front ?? "") + (X.front ?? "");
+  const above = skin + b.sit((ropeOver ? "" : ropeBack) + figs + (ropeOver ? "" : ropeFront) + (L.over ?? "")) + (shipped ? "" : oar?.front ?? "") + b.front + outsideSvg + (ropeOver ? ropeBack + ropeFront : "") + (L.front ?? "") + (X.front ?? "");
   const lightL = `<g style="mix-blend-mode:screen">${S.light}${X.light ?? ""}${b.glow}</g>`;
   let mid;
   if (flat) {
@@ -159,7 +176,9 @@ export function scene(x, t, o = {}) {
     mid = (L.back ?? "") + (X.back ?? "") + (o.hull === false ? above : SEA.cut(S, above, { x0: 0, x1: 1080, kind: "hull", h: 50, t })) + S.mid + S.front;
   } else mid = (L.back ?? "") + (X.back ?? "") + above + S.mid + S.front;
   if (o.stats) Object.assign(o.stats, { sea: S.back.length + S.water.length + S.mid.length + S.front.length + S.light.length, boat: b.back.length + b.inside.length + b.front.length + b.glow.length, boy: info.boy ? info.boy.svg.length : 0, papa: info.papa ? info.papa.svg.length : 0, rope: ropeBack.length + ropeFront.length, lusca: Object.values(L).reduce((a, v) => a + String(v).length, 0), figs: figs.length, extra: Object.values(X).reduce((a, v) => a + String(v).length, 0) });
-  let pic = S.back + S.water + mid + lightL;
+  let blade = "";
+  if (rowing && oar) { const tc = t - x.row * 1.333; blade = SEA.rings(["R", "L"].map((sd) => ({ x: oar.tips[sd].x, y: oar.tips[sd].y, k: Math.max(14, 0.7 * oar.tips[sd].k), t0: tc, n: 2, life: 1.5 })), t); }   // two rings a stroke at the blades
+  let pic = S.back + S.water + blade + mid + lightL;
   if (o.shake) { const a = o.shake, s = 1 + a / 540; pic = `<g transform="translate(540 960) scale(${s.toFixed(4)}) translate(${f1(a * Math.sin(41 * t) - 540)} ${f1(a * Math.sin(53 * t + 1) - 960)})">${pic}</g>`; }
   pic = x.wrap(pic);
   return pic + LU.grade() + LU.vignette() + (o.grain === false ? "" : LU.grain(Math.round(t * 30)));

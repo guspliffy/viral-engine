@@ -31,29 +31,138 @@ function hands(A, st, pts, u, pose = "open") {
 const withAt = (st, at) => ({ ...st, at: st.at ?? at });
 
 // ------------------------------------------------------------------------------------------------------------------ the people, built once
-const boyL = (f, seed = 7, amount = 0.4) => live(P.boy, (u) => f(u), { seed, amount });
-const papaL = (f, seed = 3, amount = 0.4) => live(P.papa, (u) => f(u), { seed, amount });
-const cc = () => CUR;
+// (a slice computes k and edges from its own numbers; the proof reads them from the ctx of the frame: CUR)
+const L = (person, f, seed, amount = 0.4) => live(person, (u) => f(u), { seed, amount });
+const cc = () => CUR, sit = (c, person, name) => c.seat(name, person);
+const expr = (st, e) => { st.pose.expr = { ...(typeof st.pose.expr === "object" ? st.pose.expr : { state: st.pose.expr }), ...(typeof e === "string" ? { state: e } : e) }; return st; };
+
 // shots 1 / 3: the boy leans on the south gunwale at X 95; Papa sits low at X 45 with his back to us, hauling the net
-const boyLean = boyL((u) => { const c = cc(), x = c.x, k = c.bp([95, 0, 10]).k, e = c.gun(95); return { ...leanOver(Ab, u, { k, yaw: 35, edge: [e.x, e.y], hand: (tt) => c.base === "LINE" ? [577, 1411 - 24 * sm(tt / 0.6)] : [548 + 10 * Math.sin(2.1 * (c.t - 0)), c.wl(548) + 22], expr: c.x.shot === 1 ? "wonder" : "wonder", look: (tt) => -0.55, blinks: [1.15] }), seat: "bow" }; });
-const papaNet = papaL((u) => {
-  const c = cc(), k = c.bp([45, 0, -4]).k, seat = [245, c.bp([45, 0, -4]).y], pull = 15 * (1 - Math.cos(2 * Math.PI * c.t / 1.2));
-  const st = stiffSit(Apl, u, { k, yaw: 160, seat: [c.bp([45, 0, -4]).x, seat[1]], shake: 0, expr: "calm", look: -0.3 });
-  st.pose.pitch = 20;
-  return { ...hands(Apl, st, { L: [110 + pull, 690], R: [170 + pull, 730] }, u), seat: "bow" };
+const boyLean = (o) => L(P.boy, (u) => { const c = cc(), k = c.bp([95, 0, 10]).k, e = c.gun(95), hand = o.hand ?? ((tt) => [548 + 10 * Math.sin(2.1 * (c.t0 + tt)), c.wl(548) + 22]);
+  return { ...leanOver(Ab, u, { k: o.k ?? k, yaw: o.yaw ?? 35, edge: o.edge ?? [e.x, e.y], hand, snatch: o.snatch, sitUp: o.sitUp, expr: o.expr ?? "wonder", look: o.look ?? (() => -0.55), blinks: [1.15] }), seat: "bow" }; }, 7, 0.4);
+const proofBoy = boyLean({});
+const papaNet = L(P.papa, (u) => {
+  const c = cc(), a = c.bp([45, 0, -4]), pull = 15 * (1 - Math.cos(2 * Math.PI * (c.t) / 1.2)), n = c.bp([21, 0, 36]);
+  const st = stiffSit(Apl, u, { k: a.k, yaw: 160, seat: [a.x, a.y], shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 20;
+  return { ...hands(Apl, st, { L: [n.x - 0.3 * a.k + pull, n.y], R: [n.x + 0.2 * a.k + pull, n.y + 0.2 * a.k] }, u), seat: "mid" };
 }, 3, 0.3);
+const Rt = (ts) => ts;
+// the rowers: Papa faces the stern (the camera), the boy sits behind us on the stern thwart (back to the camera) or in front of Papa
+const papaRow = (yaw, effort, id) => (u) => { const c = cc(), s = c.seat("mid", P.papa); const st = rowSeat(Ap, u, { k: s.k, yaw, seat: s.seat, T: 40 / 30, effort, row: [13.1 - c.x.t0, Infinity], grips: c.grips(yaw) });
+  if (id) expr(st, { state: "talk", talk: c.x.talk(id, c.t) }); return { ...st, seat: "mid" }; };
+const boyBack = (name = "stern", hands = "lap", look = 0) => (u) => { const c = cc(), s = c.seat(name, P.boy); return { ...stiffSit(Ab, u, { k: s.k, yaw: 180, seat: s.seat, shake: 0, hands, expr: "calm", look }), seat: name }; };
 
 // ------------------------------------------------------------------------------------------------------------------ the frames
+const ROPE_L = { to: [-120, 1500] };
 export const FRAMES = [
   { id: "1-0.0", t: 0.0, build: (x, t, st) => shot1(x, t, st) },
   { id: "1-1.6", t: 1.6, build: (x, t, st) => shot1(x, t, st) },
+  { id: "2-2.4", t: 2.4, build: (x, t, st) => shot2(x, t, st) },
+  { id: "2-3.1", t: 3.1, build: (x, t, st) => shot2(x, t, st) },
+  { id: "3B-6.2", t: 6.2, build: (x, t, st) => shot3(x, t, st) },
+  { id: "4-7.2", t: 7.2, build: (x, t, st) => shot4(x, t, st) },
+  { id: "5A-8.3", t: 8.3, build: (x, t, st) => shot5(x, t, st) },
+  { id: "8A-13.5", t: 13.5, build: (x, t, st) => shot8(x, t, st) },
+  { id: "10-20", t: 20.0, build: (x, t, st) => shot10(x, t, st) },
+  { id: "11B-24.6", t: 24.6, build: (x, t, st) => shot11(x, t, st) },
+  { id: "14-32.3", t: 32.3, build: (x, t, st) => shot14(x, t, st) },
+  { id: "16-39", t: 39.0, build: (x, t, st) => shot16(x, t, st) },
+  { id: "17B-42.2", t: 42.2, build: (x, t, st) => shot17(x, t, st) },
+  { id: "18-44.3", t: 44.3, build: (x, t, st) => shot18(x, t, st) },
+  { id: "19-46.5", t: 46.5, build: (x, t, st) => shot19(x, t, st) },
+  { id: "20A-47.6", t: 47.6, build: (x, t, st) => shot20(x, t, st) },
 ];
+
 function shot1(x, t, st) {
   const u = t - x.t0, hand = (tt) => [548 + 10 * Math.sin(2.1 * (x.t0 + tt)), 1000];
   return scene(x, t, {
-    stats: st, net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return boyLean(u); }, papa: (c) => { CUR = c; return papaNet(u); },
+    stats: st, net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return proofBoy(u); }, papa: (c) => { CUR = c; return papaNet(u); },
     lusca: () => ({ below: K.crowd(13, 41, null, u, { tip: (tt) => { const h = hand(tt); return [h[0] + 4, h[1] + 10]; }, heroK: 172, gap: (tt) => lerp(96, 60, sm(tt / 1.6)), rise: 1 }).svg }),
   });
+}
+// shot 2: LINE, F-FINGERS: his hand on the water (577, 1411) k 264, gunwale (517, 869); the pale hand k 270 from below left, tips at (690, 1500) -> (690, 1430) at 2.25-2.45; snaps shut on (577, 1405) at 3.00-3.12
+const boy2 = L(P.boy, (u) => { const c = cc(), sn = 0.82; return { ...leanOver(Ab, u, { k: 264, yaw: 35, edge: [517, 869], hand: (tt) => [577 + 14 * sm(tt / 0.55) - (tt > sn ? 30 * sm((tt - sn) / 0.1) : 0), 1411 - (tt > sn ? 190 * sm((tt - sn) / 0.1) : 0)], snatch: sn, sitUp: false, expr: "wonder", look: () => -0.4, blinks: [] }), seat: "bow" }; }, 7, 0.3);
+function shot2(x, t, st) {
+  const u = t - x.t0, SURF = 1430;
+  return scene(x, t, {
+    stats: st, boy: (c) => { CUR = c; return boy2(u); }, papa: null, rope: { mode: "slack", to: [-200, 420] },
+    lusca: (c) => {
+      const tipY = lerp(1500, 1430, sm((u - 0.2) / 0.1)) - 0, k = 270, closed = u >= 1.1;
+      const arm = closed ? K.snapAt(u, { target: [577, 1405], dir: -90, t0: 1.1, root: [640, 2300], k, seed: 11, owner: "lusca.snap" }) : K.lusca({ root: [660, 2300], rootDir: -92, target: [690, tipY + 0.78 * k], dir: -90, state: "reach", k, seed: 11, owner: "lusca.reach" });
+      const sink = lerp(0, 90, sm((u - 1.4) / 0.4)), svg = arm.svg;
+      return { back: SEA.under(svg, c.S, t, { y0: u < 0.6 ? 1400 : 1440, y1: 1920, x0: 200, x1: 1080 }) + (u > 0.3 ? `<clipPath id="c2s"><rect x="0" y="0" width="1080" height="${SURF + 12}"/></clipPath><g clip-path="url(#c2s)">${svg}</g>` : "") };
+    },
+  });
+}
+// shot 3B: F-SWELL: the boy turns his head left to Papa, his free hand rises with the water; Papa at the net (back to us)
+const boy3 = L(P.boy, (u) => { const c = cc(), k = c.bp([95, 0, 10]).k, e = c.gun(95), st = leanOver(Ab, u, { k, yaw: 35, edge: [e.x, e.y], hand: () => [e.x + 0.2 * k, e.y - 0.02 * k], snatch: -3, sitUp: false, expr: "talk", look: () => -0.5, blinks: [] });
+  st.pose.head = { ...st.pose.head, yaw: -55 }; expr(st, { state: "talk", talk: c.x.talk("L02", c.t) }); return { ...st, seat: "bow", outside: null }; }, 7, 0.3);
+function shot3(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return boy3(u); }, papa: (c) => { CUR = c; return papaNet(u); } }); }
+// shot 4: F-PAPANET: Papa k 224 facing us (yaw 30), low at X 45, both hands on the net (470, 1330), (610, 1350), eyes wide, to the bow; the boy small behind right, still looking at the water
+const papa4 = L(P.papa, (u) => { const c = cc(), a = c.bp([45, 0, -4]); const st = stiffSit(Ap, u, { k: a.k, yaw: 30, seat: [a.x, a.y], shake: 0, expr: "fear", look: -0.8 }); st.pose.pitch = 12; st.pose.head = { ...st.pose.head, yaw: -12 };
+  return { ...hands(Ap, st, { R: [470, 1330], L: [610, 1350] }, u), seat: "mid" }; }, 3, 0.15);
+const boy4 = L(P.boy, (u) => { const c = cc(), a = c.bp([95, 38, -4]); return { ...stiffSit(Ab, u, { k: a.k, yaw: 35, seat: [a.x, a.y], shake: 0, hands: "lap", expr: "wonder", look: 0.2 }), seat: "bow" }; }, 7, 0.15);
+function shot4(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, net: { at: [30, 0], up: 0 }, boy: (c) => { CUR = c; return boy4(u); }, papa: (c) => { CUR = c; return papa4(u); } }); }
+// shot 5A: F-TILT: Papa thrown back (right hand on the thwart, left arm out with the rope), facing right (yaw 40); the boy slides X 95 -> 130, torn off the gunwale: sits hard, trunk back, arms up and out, fear. Shake 8
+const papa5 = L(P.papa, (u) => { const c = cc(), a = c.bp([45, 0, -4]), th = c.bp([10, 40, 24]); const st = stiffSit(Ap, u, { k: a.k, yaw: 40, seat: [a.x, a.y], shake: 0, expr: "scream", look: 0.4 }); st.pose.pitch = -14;
+  return { ...hands(Ap, st, { R: [th.x, th.y], L: [a.x - 1.5 * a.k, a.y - 3.2 * a.k] }, u, "open"), seat: "mid" }; }, 3, 0.1);
+const boy5 = L(P.boy, (u) => { const c = cc(), X = 95 + 35 * sm((c.t - 8.05) / 0.65), a = c.bp([X, 10, -2]); const st = stiffSit(Ab, u, { k: a.k, yaw: 35, seat: [a.x, a.y], shake: 0, hands: "lap", expr: "fear", look: -0.5 }); st.pose.pitch = -25;
+  return { ...hands(Ab, st, { R: [a.x - 0.6 * a.k, a.y - 3.0 * a.k], L: [a.x + 1.3 * a.k, a.y - 2.6 * a.k] }, u), seat: "bow" }; }, 7, 0.1);
+function shot5(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, lean: 1, shake: 8, net: { at: [21, 0], up: 0 }, bucket: { at: [137, -24], tip: 20, slide: 6, up: 0, fish: 3 }, boy: (c) => { CUR = c; return boy5(u); }, papa: (c) => { CUR = c; return papa5(u); } }); }
+// shot 8A: F-OARS: the boy from behind on the stern thwart hugging himself, Papa on the middle thwart facing us (yaw 25), rowing, oars out
+function shot8(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boyB8(u); }, papa: (c) => { CUR = c; return papaR8(u); } }); }
+const papaR8 = papaRow(25, 1, null), boyB8 = L(P.boy, boyBack("stern", "lap", 0), 7, 0.5);
+// shot 10A: F-PAPA: Papa close k 232, yaw 20, rowSeat, talking (L06); the boy is below the frame
+const papaR10 = papaRow(20, 1, "L06");
+function shot10(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, boy: null, papa: (c) => { CUR = c; return papaR10(u); }, rope: { mode: "slack", to: [1300, 1900] } }); }
+// shot 11B: F-LOOKAWAY: Papa k 177 rowing slower (effort .5), face turned away (yaw 48, down at the oar blade) saying L08; the boy's dark head at the left edge (back view)
+const papaR11 = (u) => { const st = papaRow(48, 0.5, "L08")(u); st.pose.expr = { ...st.pose.expr, look: -0.6 }; return st; };
+function shot11(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boyB11(u); }, papa: (c) => { CUR = c; return papaR11(u); } }); }
+const boyB11 = L(P.boy, boyBack("stern", "lap", 0), 7, 0.5);
+// shots 14-20: both on the middle thwart facing the stern: Papa (10, -27, 24) left, the boy (10, 27, 24) right
+const twoK = { papa: [10, -27], boy: [10, 27] };
+const seat2 = (c, who) => c.seatAt(P[who], [...twoK[who], 24]);
+const sit2 = (who, yaw, o = {}) => (u) => { const c = cc(), s = seat2(c, who), A = who === "papa" ? Ap : Ab; let st = stiffSit(A, u, { k: s.k, yaw, seat: s.seat, shake: o.shake ?? 0.25, hands: o.hands ?? "knees", expr: o.expr ?? "fear", look: o.look ?? 0 });
+  if (o.pitch != null) st.pose.pitch = o.pitch; if (o.talk) expr(st, { state: "talk", talk: o.talk(c) }); if (o.hands2) st = o.hands2(st, c, u); return { ...st, seat: "mid" }; };
+const papa14 = L(P.papa, sit2("papa", 35, { hands: "lap", expr: "tender", shake: 0 }), 3, 0.15), boy14 = L(P.boy, sit2("boy", -35, { hands: "lap", expr: "wonder", shake: 0 }), 7, 0.15);
+function shot14(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boy14(u); }, papa: (c) => { CUR = c; return papa14(u); } }); }
+const papaStiff = L(P.papa, sit2("papa", 35, { talk: null }), 3, 0.15), boyStiff = L(P.boy, sit2("boy", -35), 7, 0.15);
+function shot16(x, t, st) {
+  const u = t - x.t0;
+  return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boyStiff(u); }, papa: (c) => { CUR = c; return papaStiff(u); },
+    lusca: (c) => c.rim([{ side: "L", X: 40, t0: 37.9 - x.t0 }, { side: "R", X: 70, t0: 38.35 - x.t0 }, { side: "L", X: 150, t0: 38.8 - x.t0 }, { side: "R", X: 175, t0: 39.1 - x.t0 }, { side: "L", X: -40, t0: 39.45 - x.t0 }, { side: "R", X: -20, t0: 39.3 - x.t0 }]) });
+}
+// shot 17B: F-PAPAFACE: N3's arm comes from the left behind Papa's shoulder and feels over HIM (hair); the boy at the right watches
+const papa17 = L(P.papa, sit2("papa", 35, { talk: null, expr: "fear", shake: 0.25 }), 3, 0.15), boy17 = L(P.boy, sit2("boy", -35), 7, 0.15);
+function shot17(x, t, st) {
+  const u = t - x.t0;
+  return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boy17(u); }, papa: (c) => { CUR = c; return papa17(u); },
+    lusca: (c) => { const f = c.faces.find((q) => q.owner === "papa") ?? { x: 330, y: 830, rx: 90, ry: 120 }, pts = [[f.x - 0.5 * f.rx, f.y - 0.95 * f.ry], [f.x - 0.1 * f.rx, f.y - 0.7 * f.ry], [f.x + 0.3 * f.rx, f.y - 0.4 * f.ry], [f.x + 0.5 * f.rx, f.y - 0.1 * f.ry]];
+      const h = K.feelPath(u - 0.0, { points: pts, root: [-180, 520], rootDir: 15, k: 220, t0: 1.0, speed: 0.75, up: [f.x - 200, f.y - 200], seed: 9, touch: { id: "papa" }, owner: "lusca.feel" }); return { over: h.svg ?? h.back + h.front }; } });
+}
+// shot 18: F-ROPEWALK: the fingertips walk along the rope between the two wrists
+const papa18 = L(P.papa, sit2("papa", 35, { hands: "lap", expr: "fear", shake: 0.25 }), 3, 0.15), boy18 = L(P.boy, sit2("boy", -35, { hands: "lap", shake: 0.25 }), 7, 0.15);
+function shot18(x, t, st) {
+  const u = t - x.t0;
+  return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boy18(u); }, papa: (c) => { CUR = c; return papa18(u); },
+    lusca: (c) => { const pts = c.ropePts ?? [[413, 1335], [545, 1470], [666, 1363]], mid = pts[Math.floor(pts.length / 2)], line = pts.length > 8 ? pts.filter((_, i) => i % 3 === 0) : pts;
+      const h = K.feelPath(u, { points: line, root: [200, 300], rootDir: 40, k: 255, t0: 0.7, speed: 0.75, up: [mid[0], mid[1] - 300], seed: 4, touch: { id: "rope" }, owner: "lusca.walk" }); return { over: h.svg ?? h.back + h.front }; } });
+}
+// shot 19: F-WRIST: the boy close, his wrist loop on his knee; the pale hand k 330 closes on the rope from the left (closeOnRope 46.20-46.60), the gap to his loop >= 0.35 hh
+const boy19 = L(P.boy, sit2("boy", -35, { hands: "lap", shake: 0.4, look: 0.5 }), 7, 0.1);
+function shot19(x, t, st) {
+  const u = t - x.t0;
+  return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boy19(u); }, papa: null, rope: { mode: "taut", to: [-100, 1470] },
+    lusca: (c) => { const A = c.ropePts ?? [[478, 1405], [-100, 1470]], line = [[A[0][0] - 135, A[0][1] + 10], [A[1][0] > A[0][0] ? A[0][0] - 150 : A[1][0], A[1][1]]], h = K.closeOnRope(u, { points: [[330, 1435], [150, 1450], [-50, 1465]], root: [-300, 1700], rootDir: -20, k: 330, t0: 0.3, close: 0.6, speed: 0.75, up: [330, 1200], seed: 6, owner: "lusca.close" });
+      return { over: h.svg ?? h.back + h.front }; } });
+}
+// shot 20A: F-RIP: stern pulled down, Papa shouts "Jump!" with his arm round the boy; rim hands pull; the ripped-off hand springs open
+const papa20 = L(P.papa, sit2("papa", 25, { talk: (c) => c.x.talk("L12", c.t), expr: "scream", shake: 0.4, pitch: 14 }), 3, 0.4), boy20 = L(P.boy, sit2("boy", -35, { hands: "lap", shake: 0.4 }), 7, 0.4);
+function shot20(x, t, st) {
+  const u = t - x.t0;
+  return scene(x, t, { stats: st, lean: 1, shake: 12, boy: (c) => { CUR = c; return boy20(u); }, papa: (c) => { CUR = c; return papa20(u); },
+    lusca: (c) => { const R = c.rim([{ side: "L", X: 40, t0: -9 }, { side: "R", X: 70, t0: -9 }, { side: "L", X: 150, t0: -9 }, { side: "R", X: 175, t0: -9 }, { side: "L", X: -40, t0: -9 }, { side: "R", X: -20, t0: -9 }]);
+      const r = K.rippedOff(u, { points: [[760, 1300], [650, 1340], [560, 1380]], root: [-200, 1500], rootDir: -20, k: 260, t0: -0.5, close: -0.2, rip: 0.15, away: [1, -0.4], up: [560, 1000], seed: 6, owner: "lusca.rip" });
+      return { mid: R.mid, front: R.front, over: r.svg ?? r.back + r.front }; } });
 }
 
 // ------------------------------------------------------------------------------------------------------------------ board + stills
@@ -72,6 +181,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), arg = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d), req = createRequire(import.meta.url);
   const { chromium } = req("playwright");
   const png = async (svg, w) => { const h = Math.round(w * 16 / 9), br = await chromium.launch(), pg = await br.newPage({ viewport: { width: w, height: h } }); await pg.setContent(`<body style="margin:0">${svg.replace(`width="${W}" height="${H}"`, `width="${w}" height="${h}"`)}</body>`); const b = await pg.screenshot({ type: "png" }); await br.close(); return b; };
+  const tmp = process.env.TMPDIR || "/tmp";
   if (a[0] === "list") FRAMES.forEach((f, i) => console.log(i, f.id, "t", f.t));
-  else if (a[0] === "one") { const i = +a[1], svg = draw(i + 0.5); writeFileSync(a[2], await png(svg, +(a[3] ?? 540))); console.log("frame", FRAMES[i].id, Math.round(svg.length / 1024), "KB ->", a[2], JSON.stringify(Object.fromEntries(Object.entries(STATS).map(([k, v]) => [k, Math.round(v / 1024)])))); }
+  else if (a[0] === "sheet") {   // sheet <from> <to> <out.jpg> [cols] [w]: frames i..j as one contact sheet
+    const i0 = +a[1], i1 = +a[2], cols = +(a[4] ?? 5), w = +(a[5] ?? 236), h = Math.round(w * 16 / 9), files = [];
+    for (let i = i0; i <= i1; i++) { const svg = draw(i + 0.5), f = `${tmp}/sb-${i}.png`; writeFileSync(f, await png(svg, w)); files.push(f); console.log(i, FRAMES[i].id, Math.round(svg.length / 1024), "KB"); }
+    execFileSync("montage", [...files.flatMap((f, j) => ["-label", FRAMES[i0 + j].id, f]), "-tile", `${cols}x`, "-geometry", `${w}x${h}+2+2`, "-pointsize", "14", "-fill", "white", "-background", "#111", "-quality", "86", a[3]]); console.log("sheet ->", a[3]);
+  } else if (a[0] === "one") { const i = +a[1], svg = draw(i + 0.5); writeFileSync(a[2], await png(svg, +(a[3] ?? 540))); console.log("frame", FRAMES[i].id, Math.round(svg.length / 1024), "KB ->", a[2], JSON.stringify(Object.fromEntries(Object.entries(STATS).map(([k, v]) => [k, Math.round(v / 1024)])))); }
 }
