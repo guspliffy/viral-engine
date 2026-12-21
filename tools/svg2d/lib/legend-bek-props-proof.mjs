@@ -21,12 +21,22 @@ const tint = (p) => { p.colours = LB.person(p.colours); return p; };
 const bg = (snow = true) => `<rect width="${W}" height="${H}" fill="${M.wall}"/><rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="${M.floor}"/>` + (snow ? `<rect x="${W / 2}" width="${W / 2}" height="${FLOOR}" fill="${M.snow}"/><rect x="${W / 2}" y="${FLOOR}" width="${W / 2}" height="${H - FLOOR}" fill="${M.snowIn}"/>` : "");
 const stateOf = (s) => ({ pose: s.pose, Y: s.yaw ?? s.Y, x: s.x });
 const atOf = (s, x0, k) => ({ x: x0 + s.x * k, y: FLOOR, k, yaw: s.Y ?? s.yaw, on: "floor" });
+// the time windows (s) in which the body's front is toward us within `lim` deg (a held hand is hidden by the body beyond that: it rests there and comes back: no pop at the profile -> back flip)
+const wrapDeg = (y) => ((y + 540) % 360) - 180;
+function windows(clips, dur, lim = 100) {
+  const W = []; let a = null;
+  for (let t = 0; t <= dur + 1e-6; t += 1 / 30) { const ok = Math.abs(wrapDeg(play(Math.min(t, dur), ...clips).yaw)) <= lim; if (ok && a == null) a = t; if (!ok && a != null) { W.push([a, t]); a = null; } }
+  if (a != null) W.push([a, Infinity]);
+  return W;
+}
 // hold a hand on a target given by a function of the previous pass (two passes: the body leans a little when the hand reaches)
 function reachFix(P, A, s, x0, k, side, holdOf, t, o = {}) {
   let st = stateOf(s);
+  const win = o.win ? o.win.find(([a, b]) => t >= a && t <= b) : [-10, Infinity];
+  if (!win) return st;
   for (let it = 0; it < 2; it++) {
     const a = BP.ptsOf(P, st.pose, atOf(st, x0, k)), h = holdOf(a), tg = [(h[0] - x0) / k, (FLOOR - h[1]) / k];
-    st = reachTo(A, stateOf(s), side, () => tg, { t, t0: -10, t1: o.t1 ?? Infinity, ramp: 0.4, step: false, ...o.reach });
+    st = reachTo(A, stateOf(s), side, () => tg, { t, t0: win[0] <= 0 ? -10 : win[0], t1: win[1], ramp: 0.4, step: false, ...o.reach });
   }
   return st;
 }
@@ -49,12 +59,14 @@ const S_breath = (u) => {
   AUDIT.push(BP.breathLog());
   return s;
 };
+const CAPE_WIN = windows([walkS, turnS], walkS.dur + turnS.dur), WORN_WIN = windows([Ag.turn()], Ag.turn().dur);
+const CAPE_SIDE = "L";
 const S_cape = (u) => {
   LB.mood("lamp"); const k = 175, x0 = 270, dur = walkS.dur + turnS.dur;
-  const s0 = play(u, walkS, turnS), sp = play(Math.max(0, u - 1 / FPS), walkS, turnS), hold = (a) => BP.blanket("cape", a, u, {}).at.hold;
-  const st = reachFix(sam, As, s0, x0, k, "R", hold, u);
+  const s0 = play(u, walkS, turnS), sp = play(Math.max(0, u - 1 / FPS), walkS, turnS), hold = (a) => BP.blanket("cape", a, u, { hold: CAPE_SIDE }).at.hold;
+  const st = reachFix(sam, As, s0, x0, k, CAPE_SIDE, hold, u, { win: CAPE_WIN });
   const at = atOf(st, x0, k), a = BP.ptsOf(sam, st.pose, at, { hh: 23 }), ap = BP.ptsOf(sam, stateOf(sp).pose, atOf(stateOf(sp), x0, k), { hh: 23 });
-  const B = BP.blanket("cape", a, u, { v: BP.velOf(a, ap, 1 / FPS) });
+  const B = BP.blanket("cape", a, u, { v: BP.velOf(a, ap, 1 / FPS), hold: CAPE_SIDE });
   return bg(false) + B.back + drawStock(sam, st.pose, at) + B.front;
 };
 const GAP = [300, 470];   // June's fist when she pushes it through the gap
@@ -76,12 +88,12 @@ const S_heap = (u) => {
   return bg() + B.back + drawStock(june, st.pose, at) + B.front;
 };
 const S_wrap = (u) => {
-  LB.mood("snow"); const k = 160, xj = 150, xg = 350, dur = 2.6, uu = Math.min(1, u / dur);
-  const sg = { ...stateOf(play(8, Ag.sit(3))), yaw: -35 }, ag = BP.ptsOf(girl, sg.pose, atOf(sg, xg, k), { hh: 23.5 });
-  const kn = stateOf(play(8, Aj.kneel())), key = { ...kn, yaw: 60 };
+  LB.mood("snow"); const k = 160, xj = 170, xg = 360, dur = 2.6, uu = Math.min(1, u / dur);
+  const sg = { ...stateOf(play(1.5, Ag.sit(3))), yaw: -35 }, ag = BP.ptsOf(girl, sg.pose, atOf(sg, xg, k), { hh: 23.5 });
+  const kn = stateOf(play(2.0, Aj.kneel())), key = { ...kn, yaw: 60 };
   const shL = [ag.sL[0], ag.sL[1] - 0.15 * k], shR = [ag.sR[0], ag.sR[1] - 0.15 * k];
   // June's two hands carry the top corners to the girl's shoulders, then let go
-  const rampIn = Math.min(1, uu / 0.5), tgL = [lerp2(xj + 0.7 * k, shL[0] - 0.55 * k, rampIn), lerp2(FLOOR - 1.7 * k, shL[1], rampIn)], tgR = [lerp2(xj + 1.1 * k, shR[0] + 0.45 * k, rampIn), lerp2(FLOOR - 1.9 * k, shR[1], rampIn)];
+  const rampIn = Math.min(1, uu / 0.5), tgL = [lerp2(xj + 0.55 * k, shL[0], rampIn), lerp2(FLOOR - 1.5 * k, shL[1] + 0.1 * k, rampIn)], tgR = [lerp2(xj + 1.0 * k, shR[0], rampIn), lerp2(FLOOR - 1.7 * k, shR[1] + 0.1 * k, rampIn)];
   let st = key; const tout = 0.62 * dur;
   for (const [side, tg] of [["R", tgR], ["L", tgL]]) st = reachTo(Aj, st, side, () => [(tg[0] - xj) / k, (FLOOR - tg[1]) / k], { t: u, t0: -10, t1: tout + 0.5, ramp: 0.4, step: false });
   const at = atOf(st, xj, k), aj = BP.ptsOf(june, st.pose, at, { hh: 28 }), hands = [aj.handL, aj.handR];
@@ -91,7 +103,7 @@ const S_wrap = (u) => {
 const lerp2 = (a, b, u) => a + (b - a) * u;
 const S_worn = (u) => {
   LB.mood("snow"); const k = 175, x0 = 270, s0 = play(u, Ag.turn()), hold = (a) => BP.blanket("worn", a, u, { free: "L", hold: "R" }).at.hold;
-  const st = reachFix(girl, Ag, s0, x0, k, "R", hold, u), at = atOf(st, x0, k), a = BP.ptsOf(girl, st.pose, at, { hh: 23.5 }), B = BP.blanket("worn", a, u, { free: "L", hold: "R" });
+  const st = reachFix(girl, Ag, s0, x0, k, "R", hold, u, { win: WORN_WIN }), at = atOf(st, x0, k), a = BP.ptsOf(girl, st.pose, at, { hh: 23.5 }), B = BP.blanket("worn", a, u, { free: "L", hold: "R" });
   return bg(false) + B.back + drawStock(girl, st.pose, at) + B.front;
 };
 const view = BP.phoneFront([270, 380], 12);

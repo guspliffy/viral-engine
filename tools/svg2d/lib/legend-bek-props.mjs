@@ -15,7 +15,7 @@
 //
 // ---------------------------------------------------------------- BLANKET  (7 x 9 patches red / cream / ochre, stitched leaf + star motifs, bound edge, thick folds, cloth lag)
 //   BP.blanket(state, a, t, o = {}) -> { back, front, at }    draw order: back -> the person -> front -> the person's `over` layer (long hair, free hand). Both are svg strings.
-//   state "cape"   round a standing / walking person's shoulders (Sam 5-15, every yaw): held shut at the chest by ONE hand (o.hold "R" | "L", default "R": that hand is cut out of the cloth so the person's
+//   state "cape"   round a standing / walking person's shoulders (Sam 5-15, every yaw): held shut at the chest by ONE hand (o.hold "L" | "R", default "L": proven through walk + turn; "R" pops its elbow at yaw 0 in stock reachTo: that hand is cut out of the cloth so the person's
 //                  own mitten shows; put it ON at.hold with reachTo / gripTarget), trails on the floor, an A-line V opens below the hand. o.v [vx, vy] px/s = the body's velocity (the hem lags it), o.cover [top, mid, hem] turns.
 //          "bundle" June pushes it through the gap at arm's length: gathered in her fist (o.hand "R" | "L"), the rest hangs in pleats. o.swing 0 deg (sway amplitude), o.gather 0.3.
 //          "fall"   drops from the fist (o.p0 [x, y] fist, o.p1 [x, y] landing centre on the floor, o.u 0..1 or o.t0 s: 10 f), opens, tumbles, lands as the heap.
@@ -162,8 +162,8 @@ export const velOf = (a, b, dt) => (b ? [(a.pelvis[0] - b.pelvis[0]) / dt, (a.pe
 const NU = 7, NV = 9, PATCH_CM = 12;
 // patch plan: red on the checker, cream / ochre in blocks between; every patch has a motif (leaf branch or star flower) in a contrast colour
 const patchOf = (i, j) => {
-  const red = (i + j) % 2 === 0, base = red ? "bRed" : (((i >> 1) + j) % 2 ? "bCream" : "bOchre"), m = (i * 7 + j * 3 + (red ? 1 : 0)) % 4;
-  return { base, motif: m % 2 === 0 ? "leaf" : "star", mc: base === "bRed" ? (m < 2 ? "bCream" : "bOchre") : "bRed" };
+  const red = (i + j) % 2 === 0, base = red ? "bRed" : (((i >> 1) + j) % 2 ? "bCream" : "bOchre"), h = hash(i * 3.1 + j * 7.7 + 0.5), m = Math.floor(h * 4);
+  return { base, motif: h < 0.5 ? "leaf" : "star", mc: base === "bRed" ? (m % 2 ? "bCream" : "bOchre") : "bRed" };
 };
 // a lens (leaf) from p0 to p1 in unit patch coords, width w, mapped through mp
 const lens = (mp, p0, p1, w) => {
@@ -267,12 +267,12 @@ function renderCloth(S, c) {
 
 // ---- surfaces
 const CAPE = (cov) => [
-  { v: 0, h: -0.05, rx: 0.3, rz: 0.3, zc: 0, cov: cov[0], pl: 0 }, { v: 0.07, h: 0.0, rx: 0.6, rz: 0.38, zc: 0, cov: cov[0], pl: 0.01 }, { v: 0.18, h: 0.14, rx: 0.78, rz: 0.45, zc: 0, cov: lerp(cov[0], cov[1], 0.3), pl: 0.03 },
-  { v: 0.45, h: 0.48, rx: 0.84, rz: 0.5, zc: 0, cov: cov[1], pl: 0.05 }, { v: 0.8, h: 0.92, rx: 0.98, rz: 0.62, zc: 0, cov: lerp(cov[1], cov[2], 0.7), pl: 0.07 }, { v: 0.9, h: 1, rx: 1.12, rz: 0.72, zc: 0, cov: cov[2], pl: 0.08 },
+  { v: 0, h: -0.05, rx: 0.3, rz: 0.3, zc: 0, cov: cov[0], pl: 0 }, { v: 0.07, h: 0.0, rx: 0.66, rz: 0.4, zc: 0, cov: cov[0], pl: 0.01 }, { v: 0.18, h: 0.14, rx: 0.9, rz: 0.5, zc: 0, cov: lerp(cov[0], cov[1], 0.3), pl: 0.03 },
+  { v: 0.45, h: 0.48, rx: 0.96, rz: 0.55, zc: 0, cov: cov[1], pl: 0.05 }, { v: 0.8, h: 0.9, rx: 1.0, rz: 0.64, zc: 0, cov: lerp(cov[1], cov[2], 0.7), pl: 0.07 }, { v: 0.9, h: 1, rx: 1.12, rz: 0.72, zc: 0, cov: cov[2], pl: 0.08 },
   { v: 1, h: 1, rx: 1.5, rz: 1.05, zc: 0, cov: cov[2] - 0.02, pl: 0.05 }];
 const WORN = (cov) => [
-  { v: 0, h: -0.09, rx: 0.34, rz: 0.32, zc: 0, cov: cov[0], pl: 0 }, { v: 0.07, h: 0.0, rx: 0.56, rz: 0.4, zc: 0, cov: cov[0], pl: 0.01 }, { v: 0.2, h: 0.14, rx: 0.7, rz: 0.46, zc: 0, cov: cov[0], pl: 0.03 },
-  { v: 0.5, h: 0.5, rx: 0.74, rz: 0.5, zc: 0, cov: cov[1], pl: 0.05 }, { v: 0.84, h: 0.97, rx: 0.86, rz: 0.58, zc: 0, cov: cov[2], pl: 0.06 }, { v: 0.92, h: 1, rx: 0.98, rz: 0.68, zc: 0, cov: cov[2], pl: 0.07 },
+  { v: 0, h: -0.09, rx: 0.34, rz: 0.32, zc: 0, cov: cov[0], pl: 0 }, { v: 0.07, h: 0.0, rx: 0.6, rz: 0.4, zc: 0, cov: cov[0], pl: 0.01 }, { v: 0.2, h: 0.14, rx: 0.8, rz: 0.48, zc: 0, cov: cov[0], pl: 0.03 },
+  { v: 0.5, h: 0.5, rx: 0.8, rz: 0.52, zc: 0, cov: cov[1], pl: 0.05 }, { v: 0.84, h: 0.97, rx: 0.86, rz: 0.58, zc: 0, cov: cov[2], pl: 0.06 }, { v: 0.92, h: 1, rx: 0.98, rz: 0.68, zc: 0, cov: cov[2], pl: 0.07 },
   { v: 1, h: 1, rx: 1.25, rz: 0.92, zc: 0, cov: cov[2], pl: 0.05 }];
 const SIT = [
   { v: 0, h: -0.07, rx: 0.36, rz: 0.34, zc: 0.02, cov: 1.12, pl: 0 }, { v: 0.08, h: 0.0, rx: 0.64, rz: 0.42, zc: 0.05, cov: 1.12, pl: 0.01 }, { v: 0.28, h: 0.26, rx: 0.8, rz: 0.62, zc: 0.2, cov: 1.08, pl: 0.03 },
@@ -305,13 +305,13 @@ function heapSurface(cn, o) {
 const lerp3 = (A, B, e) => [lerp(A[0], B[0], e), lerp(A[1], B[1], e), lerp(A[2], B[2], e)];
 
 export function blanket(state, a, t, o = {}) {
-  const k = a.k ?? 100, hh = a.hh ?? 23, pp = PATCH_CM * k / hh, lw = clamp(k * 0.02, 1.6, 4.5), seed = o.seed ?? 1, side = o.hold ?? "R", at = {};
+  const k = a.k ?? 100, hh = a.hh ?? 23, pp = PATCH_CM * k / hh, lw = clamp(k * 0.02, 1.6, 4.5), seed = o.seed ?? 1, side = o.hold ?? "L", at = {};
   const cfg = { pp, lw, seed, pitch: o.pitch ?? 10 }, holes = [], over = [];
-  const near = Math.cos((a.yaw ?? 0) * D2R) > -0.3, handHole = (S, r = 0.3) => { const wr = a["wr" + S], hd = a["hand" + S]; if (wr && hd) holes.push({ pts: [[wr[0] + (wr[0] - a["elb" + S][0]) * 0.1, wr[1] + (wr[1] - a["elb" + S][1]) * 0.1], [wr[0] + (hd[0] - wr[0]) * 1.8, wr[1] + (hd[1] - wr[1]) * 1.8]], r: r * k }); };
+  const near = Math.cos((a.yaw ?? 0) * D2R) > -0.3, handHole = (S, r = 0.19) => { const wr = a["wr" + S], hd = a["hand" + S], el = a["elb" + S]; if (wr && hd) { holes.push({ pts: [[wr[0] + (hd[0] - wr[0]) * 1.8, wr[1] + (hd[1] - wr[1]) * 1.8], wr], r: r * k }); if (el) holes.push({ pts: [el, wr], r: 0.17 * k }); } };
   let S, back = "";
   const v = o.v ?? [0, 0], lagX = clamp(-v[0] * 0.11, -0.7 * k, 0.7 * k), lagY = 0, swayAmp = clamp(Math.hypot(v[0], v[1]) / (2.2 * k), 0, 1), sway = Math.sin(t * 5.2 + seed) * 0.5 * swayAmp + t * 0;
   if (state === "cape" || state === "worn") {
-    const worn = state === "worn", free = o.free ?? "L", cov = o.cover ?? (worn ? [1.0, 0.92, 0.9] : [1.14, 1.06, 0.9]);
+    const worn = state === "worn", free = o.free ?? "L", cov = o.cover ?? (worn ? [1.0, 0.92, 0.9] : [1.14, 1.04, 0.78]);
     const phiC = worn ? (free === "L" ? 95 : -95) * D2R + Math.PI : Math.PI;
     const ringO = { lag: [lagX, lagY], phiC, sway, seed };
     if (worn) { const gapT = 0.85; ringO.phiC = phiC; }
@@ -345,8 +345,9 @@ export function blanket(state, a, t, o = {}) {
     if ((o.snow ?? 1) > 0) { let d = ""; for (let i = 0; i < 9; i++) { const uu = 0.2 + hash(seed + i * 2.1) * 0.6, vv = 0.15 + hash(seed + i * 3.7) * 0.7, P = S(uu, vv), r = (0.06 + hash(seed + i) * 0.07) * pp; d += `<path d="${smooth(Array.from({ length: 7 }, (_, q) => [P[0] + Math.cos(q * 0.9 + i) * r * (1 + 0.3 * hash(i * 7 + q)), P[1] + P[2] * 0.14 + Math.sin(q * 0.9 + i) * r * 0.5]), true, 0.5)}" fill="${M.snow}"/>`; } over.push(d); }
   } else if (state === "wrap") {
     const u = clamp(o.u ?? 0), g = a.neck, hands = o.hands ?? [[g[0] - 0.9 * k, g[1] - 0.6 * k], [g[0] + 0.9 * k, g[1] - 0.6 * k]];
-    const B = ringSurface(a, SIT, { phiC: Math.PI, seed, lag: [0, 0] }), d = [hands[1][0] - hands[0][0], hands[1][1] - hands[0][1]], L = NV * pp * 0.78;
-    const A = (uu, vv) => { const s2 = (uu - 0.2) / 0.6; return [hands[0][0] + d[0] * s2, hands[0][1] + d[1] * s2 + vv * L, Math.sin(uu * TAU * 2 + seed) * pp * 0.5 * sm(vv * 3) + pp * 0.9]; };
+    const B = ringSurface(a, SIT, { phiC: Math.PI, seed, lag: [0, 0] }), d = [hands[1][0] - hands[0][0], hands[1][1] - hands[0][1]], span = Math.hypot(d[0], d[1]) || 1, Wf = NU * pp;
+    // held by both hands at the top corners, gathered between them, the rest hangs in pleats
+    const A = hangSurface(mid2(hands[0], hands[1]), { pp, sw: 1.0, sl: 0.82, gather: clamp(span / Wf, 0.18, 0.55), ang: Math.atan2(d[1], d[0]) / D2R * 0.5, seed });
     S = (uu, vv) => lerp3(A(uu, vv), B(uu, vv), sm(clamp((u - 0.28 * vv) / 0.72)));
     cfg.pitch = o.pitch ?? 12; if (u < 0.55) hands.forEach((h) => holes.push({ pts: [h, h], r: 0.3 * k }));
     const e = S(0, 0); at.edge = [e[0], e[1]];
@@ -392,12 +393,12 @@ function handsetSvg(f, ks, o = {}) {
   const out = smooth(sk(HAND_OUT), true, 0.4);
   s += `<path d="${out}" fill="${M.phone}" stroke="${INK}" stroke-width="${n(lw * 2)}" stroke-linejoin="round"/>`;
   // shade down the left of the handle and under the cups, a lit band on the right
-  s += `<path d="${smooth(sk([[-3.9, 8.6], [-3.3, 6.4], [-1.9, 5], [-1.8, 0], [-1.9, -5], [-3.3, -6.4], [-3.9, -8.6], [-3.4, -11], [-2.2, -10.2], [-2.7, -8.6], [-1.3, -5.4], [-1.1, 0], [-1.3, 5.4], [-2.7, 8.6], [-2.2, 10.2], [-3.4, 11]]), true, 0.3)}" fill="${M.phoneS}"/>`;
+  s += `<path d="${smooth(sk([[-3.9, 8.6], [-3.3, 6.4], [-1.9, 5], [-1.8, 0], [-1.9, -5], [-3.3, -6.4], [-3.9, -8.6], [-3.4, -11], [-2.2, -10.2], [-2.7, -8.6], [-1.3, -5.4], [-1.1, 0], [-1.3, 5.4], [-2.7, 8.6], [-2.2, 10.2], [-3.4, 11]]), true, 0.3)}" fill="${M.phoneT}"/>`;
   s += `<path d="${smooth(sk([[1.2, 4.6], [1.4, 0], [1.2, -4.6], [1.0, -4.6], [0.8, 0], [1.0, 4.6]]), true, 0.2)}" fill="${mix(M.phone, M.bStitch, 0.5)}" opacity="0.7"/>`;
-  for (const y of [-2.6, -0.9, 0.9, 2.6]) s += `<path d="M${P2(f(-1.7, y * HS))}L${P2(f(1.7, y * HS))}" stroke="${M.phoneS}" stroke-width="${n(Math.max(1, lw * 0.7))}" stroke-linecap="round" fill="none"/>`;
+  for (const y of [-2.6, -0.9, 0.9, 2.6]) s += `<path d="M${P2(f(-1.7, y * HS))}L${P2(f(1.7, y * HS))}" stroke="${M.phoneT}" stroke-width="${n(Math.max(1, lw * 0.7))}" stroke-linecap="round" fill="none"/>`;
   for (const sg of [1, -1]) {   // the cups: a rim ring; the inner face (perforated) when asked
     const cy = sg * 8.6, rim = smooth(sk(ell(0, cy, 3.0, 2.2)), true, 0.5);
-    s += `<path d="${rim}" fill="${o.inner ? M.phoneS : M.phone}" stroke="${INK}" stroke-width="${n(lw)}" stroke-linejoin="round" opacity="0.95"/>`;
+    s += `<path d="${rim}" fill="${o.inner ? M.phoneT : M.phone}" stroke="${INK}" stroke-width="${n(lw)}" stroke-linejoin="round" opacity="0.95"/>`;
     if (o.inner && ks >= 5) {
       const dots = [[0, 0]]; for (let i = 0; i < 6; i++) dots.push([Math.cos(i * 1.047) * 1.15, Math.sin(i * 1.047) * 0.85]); if (ks >= 14) for (let i = 0; i < 12; i++) dots.push([Math.cos(i * 0.5236 + 0.26) * 2.2, Math.sin(i * 0.5236 + 0.26) * 1.6]);
       s += dots.map(([dx, dy]) => `<path d="${poly(ell(0, 0, 0.26, 0.2 * 1, 7).map(([x, y]) => f(x + dx, (y + dy + cy) * HS)))}" fill="${INK}"/>`).join("");
@@ -449,21 +450,21 @@ export function phone(view, t, o = {}) {
   const hp = [[-7.5, 14.8], [-3.5, 17], [0, 17.5], [3.5, 17], [7.5, 14.8], [7.9, 6], [7.9, -6], [7.2, -15.5], [3.6, -17.3], [-3.6, -17.3], [-7.2, -15.5], [-7.9, -6], [-7.9, 6]].map((p) => m2(...p));
   s += `<path d="${smooth(hp.map((p) => [p[0] + ez[0] * 0.4, p[1] + ez[1] * 0.4 + ks * 0.5]), true, 0.4)}" fill="${INK}" opacity="0.18"/>`;
   s += `<path d="${smooth(hp, true, 0.4)}" fill="${M.phone}" stroke="${INK}" stroke-width="${n(lw * 2)}" stroke-linejoin="round"/>`;
-  s += `<path d="${smooth([[5.2, 15.2], [7.9, 6], [7.9, -6], [7.2, -15.5], [3.6, -17.3], [5.2, -15], [6.2, -6], [6.2, 6]].map((p) => m2(...p)), true, 0.35)}" fill="${M.phoneS}"/>`;
-  s += `<path d="M${P2(m2(-7.4, -13.6))}Q${P2(m2(0, -15.4))} ${P2(m2(7, -13.6))}" fill="none" stroke="${M.phoneS}" stroke-width="${n(lw * 0.9)}" stroke-linecap="round"/>`;
-  for (const sx of [-5.2, 5.2]) s += `<path d="${poly(ell(0, 0, 0.5, 0.5, 6).map(([x, y]) => m2(sx + x, 14.6 + y)))}" fill="${M.phoneS}" stroke="${INK}" stroke-width="${n(lw * 0.6)}"/>`;
+  s += `<path d="${smooth([[5.2, 15.2], [7.9, 6], [7.9, -6], [7.2, -15.5], [3.6, -17.3], [5.2, -15], [6.2, -6], [6.2, 6]].map((p) => m2(...p)), true, 0.35)}" fill="${M.phoneT}"/>`;
+  s += `<path d="M${P2(m2(-7.4, -13.6))}Q${P2(m2(0, -15.4))} ${P2(m2(7, -13.6))}" fill="none" stroke="${M.phoneT}" stroke-width="${n(lw * 0.9)}" stroke-linecap="round"/>`;
+  for (const sx of [-5.2, 5.2]) s += `<path d="${poly(ell(0, 0, 0.5, 0.5, 6).map(([x, y]) => m2(sx + x, 14.6 + y)))}" fill="${M.phoneT}" stroke="${INK}" stroke-width="${n(lw * 0.6)}"/>`;
   // cradle prongs under the handset
-  for (const sg of [-1, 1]) s += `<path d="${smooth([[sg * 4.7, 3], [sg * 6.2, 3.4], [sg * 6.2, 11], [sg * 4.7, 11.4]].map((p) => m2(...p)), true, 0.2)}" fill="${M.phoneS}" stroke="${INK}" stroke-width="${n(lw)}"/>`;
+  for (const sg of [-1, 1]) s += `<path d="${smooth([[sg * 4.7, 3], [sg * 6.2, 3.4], [sg * 6.2, 11], [sg * 4.7, 11.4]].map((p) => m2(...p)), true, 0.2)}" fill="${M.phoneT}" stroke="${INK}" stroke-width="${n(lw)}"/>`;
   // dial or buttons
   if ((o.dial ?? "rotary") === "rotary") {
     const dc = [0, -9.6];
-    s += `<path d="${smooth(ell(dc[0], dc[1], 5.4, 5.4, 24).map((p) => m2(...p)), true, 0.5)}" fill="${mix(M.phone, M.phoneS, 0.55)}" stroke="${INK}" stroke-width="${n(lw * 1.2)}"/>`;
-    s += `<path d="${smooth(ell(dc[0], dc[1], 4.8, 4.8, 24).map((p) => m2(...p)), true, 0.5)}" fill="none" stroke="${M.phoneS}" stroke-width="${n(lw * 0.7)}"/>`;
+    s += `<path d="${smooth(ell(dc[0], dc[1], 5.4, 5.4, 24).map((p) => m2(...p)), true, 0.5)}" fill="${mix(M.phone, M.phoneT, 0.55)}" stroke="${INK}" stroke-width="${n(lw * 1.2)}"/>`;
+    s += `<path d="${smooth(ell(dc[0], dc[1], 4.8, 4.8, 24).map((p) => m2(...p)), true, 0.5)}" fill="none" stroke="${M.phoneT}" stroke-width="${n(lw * 0.7)}"/>`;
     for (let i = 0; i < 10; i++) { const a = (50 + i * 29) * D2R, p = m2(dc[0] + Math.cos(a) * 3.85, dc[1] + Math.sin(a) * 3.85), r = Math.max(1.3, ks * 0.55); s += `<path d="${poly(ell(0, 0, r, r * 0.92, 8).map(([x, y]) => [p[0] + x, p[1] + y]))}" fill="${INK}"/>`; }
     s += `<path d="${smooth(ell(dc[0], dc[1], 1.9, 1.9, 16).map((p) => m2(...p)), true, 0.5)}" fill="${M.phone}" stroke="${INK}" stroke-width="${n(lw * 0.9)}"/>`;
-    s += `<path d="${poly([[4.6, -5.6], [5.9, -6.4], [5.6, -7.6], [4.4, -6.9]].map((p) => m2(...p)))}" fill="${M.phoneS}" stroke="${INK}" stroke-width="${n(lw * 0.7)}"/>`;
+    s += `<path d="${poly([[4.6, -5.6], [5.9, -6.4], [5.6, -7.6], [4.4, -6.9]].map((p) => m2(...p)))}" fill="${M.phoneT}" stroke="${INK}" stroke-width="${n(lw * 0.7)}"/>`;
   } else {
-    for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) s += `<path d="${smooth([[-1.25, -0.9], [1.25, -0.9], [1.25, 0.9], [-1.25, 0.9]].map(([x, y]) => m2(-3.2 + q * 3.2 + x, -4.6 - r * 3 + y)), true, 0.15)}" fill="${mix(M.phone, M.phoneS, 0.35)}" stroke="${INK}" stroke-width="${n(lw * 0.8)}" stroke-linejoin="round"/>`;
+    for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) s += `<path d="${smooth([[-1.25, -0.9], [1.25, -0.9], [1.25, 0.9], [-1.25, 0.9]].map(([x, y]) => m2(-3.2 + q * 3.2 + x, -4.6 - r * 3 + y)), true, 0.15)}" fill="${mix(M.phone, M.phoneT, 0.35)}" stroke="${INK}" stroke-width="${n(lw * 0.8)}" stroke-linejoin="round"/>`;
   }
   s += handSvgFn();
   phone.LAST = { socket, port: portP, handset: cent, grip };
