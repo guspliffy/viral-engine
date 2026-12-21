@@ -110,7 +110,7 @@ function lunge(J, o, pulse = 0, extra = {}) {
   const p = base;
   p.pitch = lean; p.bend = 3 + (extra.bend ?? 0); p.side = 0; p.twist = (extra.twist ?? 0);
   const rz = -0.9 + (extra.rearDz ?? 0), fz = 0.42;
-  p.feet = { [rearS]: { ball: [sdOf(rearS) * 0.34, 0, rz], pitch: 34 + (extra.toe ?? 0), planted: true, yaw: 0 }, [frontS]: { ball: [sdOf(frontS) * 0.34, 0, fz], pitch: 0, planted: true, yaw: 0 } };
+  p.feet = { [rearS]: { ball: [sdOf(rearS) * 0.34, 0, rz], pitch: 34 + (extra.toe ?? 0), planted: true, yaw: 0 }, [frontS]: { ball: [sdOf(frontS) * 0.34, 0, fz], pitch: extra.frontToe ?? 0, planted: true, yaw: 0 } };
   p.root = [0, P.hip, 0.1 + 0.06 * pulse + (extra.rootDz ?? 0)]; p.legPoles = undefined;
   fitRoot(p, P, [rearS, frontS], extra.stretch ?? 0.972);
   p.head = { ...(p.head ?? {}), nod: 4, yaw: 0, tilt: 0 };
@@ -146,25 +146,93 @@ const handsOf = (o, t) => { const h = evalPt(o.hands, t); return h; };
 const leafHands = (o, t) => { const h = typeof o.hands === "function" ? o.hands(t) : o.hands; return h; };
 
 // ---- pushDoor ----------------------------------------------------------------------------------------------------------------------
+// the body offset X (hh): palms at o.reach of the arm from the shoulder, from the rest (pulse 0) stance and the hands at t = 0 (it never changes: the feet stay)
+function standX(J, o, L0, at, H0, Y) {
+  const P = J.P, shN = shoulderOf(L0.p, P, L0.nearS), La = P.ua + P.fa, tN = hhOf(at, H0[0]), sgn = Math.sin(Y * D2R) >= 0 ? 1 : -1;
+  const dy = tN[1] - shN[1], hr = Math.sqrt(Math.max(0.05, (o.reach ?? 0.78) ** 2 * La * La - dy * dy));
+  return tN[0] - sgn * hr - scrX(shN, Y);
+}
 function rawPush(J, o, t, ex = {}) {
-  const P = J.P, at = o.at, pl = pulseAt(t, o), L = lunge(J, o, pl, ex.lunge ?? {}), { p, Y, nearS, farS, d } = L, H = leafHands(o, t);
-  // the body offset: palms at o.reach of the arm from the shoulder, from the rest (pulse 0) stance
-  const L0 = lunge(J, o, 0, ex.lunge ?? {}), shN = shoulderOf(L0.p, P, nearS), La = P.ua + P.fa, tN = hhOf(at, H[0]), sgn = Math.sin(Y * D2R) >= 0 ? 1 : -1;
-  const dy = tN[1] - shN[1], hr = Math.sqrt(Math.max(0.05, (o.reach ?? 0.78) ** 2 * La * La - dy * dy)), X = tN[0] - sgn * hr - scrX(shN, Y);
+  const P = J.P, at = o.at, pl = pulseAt(t, o) * (ex.pulse ?? 1), L = lunge(J, o, pl, { ...(ex.lunge ?? {}), ...(ex.lungeAt?.(t) ?? {}) }), { p, Y, nearS, farS } = L, H = leafHands(o, t), H0 = leafHands(o, 0);
+  const L0 = lunge(J, o, 0, ex.lunge ?? {}), sgn = Math.sin(Y * D2R) >= 0 ? 1 : -1, X = standX(J, o, L0, at, H0, Y);
   // the head: at the gap, then over the shoulder
   const ov = o.over == null ? 0 : go(t, o.over, 0, 0.4);
   p.head = { ...p.head, yaw: (o.backYaw ?? -62) * sgn * ov, nod: 4 + 3 * ov, tilt: -2 * ov };
   p.twist = (p.twist ?? 0) + -30 * sgn * ov * 0.9;
   pantOf(p, t, o);
-  p.expr = exprOf(o, o.over != null && t >= o.over ? "fear" : "fear", t, o.pant ?? 0);
+  p.expr = exprOf(o, "fear", t, o.pant ?? 0);
   let s = { pose: p, Y, x: X };
-  const nearT = H[0], farT = H[1];
-  s = hand(J, s, nearS, nearT, { at, pose: "open" }); s = hand(J, s, farS, farT, { at, pose: "open" });
-  return s;
+  s = hand(J, s, nearS, H[0], { at, pose: "open" }); s = hand(J, s, farS, H[1], { at, pose: "open" });
+  return ex.after ? ex.after(s, t, { X, sgn, P, L, at, H, Y, nearS, farS }) : s;
 }
 
 export const MOVES = {};
 MOVES.pushDoor = { dur: (o) => o.dur ?? 3, pin: ["L", "R"], raw: (J, o, t) => entrance(J, o, t, rawPush(J, o, t)) };
+
+// ---- kickSnow ------------------------------------------------------------------------------------------------------------------------
+// the near (front) foot kicks the floor of the gap twice, the hands stay on the leaf; then the slam (the leaf's hands come from o.hands(t)) and the bolt with the far hand
+const KF = { back: 7, fwd: 4, hold: 2, ret: 6 }, KDUR = (KF.back + KF.fwd + KF.hold + KF.ret) / 30;
+const kickAt = (o) => o.kicks ?? [0.5, 1.3], slamAt = (o) => o.slam ?? 2.1;
+function kickPhase(t, tk) {   // -> { air 0..1, dz (0 = rest), y (0 = floor), pitch, hit 0..1 }
+  const f = (t - tk) * 30;
+  if (f < 0 || f > KF.back + KF.fwd + KF.hold + KF.ret) return { air: 0, dz: 0, y: 0, pitch: 0, hit: 0 };
+  const a = KF.back, b = a + KF.fwd, c = b + KF.hold, air = clamp(Math.min(f / 3, (c + KF.ret - f) / 3));
+  if (f < a) { const u = ease(f / a); return { air, dz: -0.5 * u, y: 0.4 * u, pitch: 30 * u, hit: 0 }; }
+  if (f < b) { const u = ease((f - a) / KF.fwd); return { air, dz: lerp(-0.5, 1, u), y: lerp(0.4, 0.05, u), pitch: lerp(30, 14, u), hit: u >= 1 ? 1 : 0 }; }
+  if (f < c) return { air, dz: 1, y: 0.05, pitch: 14, hit: 1 };
+  const u = ease((f - c) / KF.ret); return { air, dz: lerp(1, 0, u), y: lerp(0.05, 0, u), pitch: lerp(14, 0, u), hit: 0 };
+}
+function kickRaw(J, o0, t) {
+  const o = { reach: 0.42, rear: "far", ...o0 }, P = J.P, sl = slamAt(o), kk = kickAt(o), shut = go(t, sl, 5), boltW = go(t, sl + 8 / 30, 7);
+  return rawPush(J, o, t, {
+    pulse: 0,
+    lunge: { frontToe: 0 },
+    lungeAt: (tt) => ({ lean: 6 * go(tt, sl, 5) - 3 * Math.max(...kk.map((k) => kickPhase(tt, k).air)), rootDz: 0.12 * go(tt, sl, 5), toe: 20 * go(tt, sl + 8 / 30, 8), frontToe: 22 * go(tt, sl + 8 / 30, 8) }),
+    after: (s, tt, c) => {
+      const p = s.pose, F = p.feet[c.nearS], base = lunge(J, o, 0, {}).p.feet[c.nearS], k = kk.map((x) => kickPhase(tt, x)).reduce((a, b) => (b.air > a.air ? b : a), { air: 0, dz: 0, y: 0, pitch: 0 });
+      if (k.air > 0) {
+        const kx = (o.kickAt ?? [o.at.x + 0.1 * o.at.k, o.at.y])[0], zt = c.sgn * (hhOf(o.at, [kx, 0])[0] - c.X) - 0.28 * P.foot, dz = Math.min(zt - base.ball[2], 0.78);
+        p.feet = { ...p.feet, [c.nearS]: { ball: [base.ball[0], k.y, base.ball[2] + (k.dz > 0 ? k.dz * dz : k.dz)], pitch: k.pitch, planted: k.air < 0.02 && k.hit === 0, yaw: 0 } };
+      }
+      if (boltW > 0) s = hand(J, s, c.farS, o.bolt, { at: o.at, pose: "hold", w: boltW, reach: 0.97 });
+      s.pose.expr = exprOf(o, "fear", tt, o.pant ?? 0);
+      return s;
+    },
+  });
+}
+MOVES.kickSnow = {
+  dur: (o) => o.dur ?? slamAt(o) + 0.5 + (o.bolt ? 0.6 : 0.2), pin: ["L", "R"], raw: (J, o, t) => entrance(J, o, t, kickRaw(J, o, t)),
+  marks: (o) => ({ kick1: kickAt(o)[0] + (KF.back + KF.fwd) / 30, kick2: kickAt(o)[1] + (KF.back + KF.fwd) / 30, slam: slamAt(o) + 5 / 30, bolt: slamAt(o) + 15 / 30 }),
+  pts: (J, o, t, s, at) => ({ kick1: o.kickAt, kick2: o.kickAt, kicking: kickAt(o).some((k) => kickPhase(t, k).hit > 0) }),
+};
+
+// ---- the stance facing the door (pushBlanket, foreheadDoor, reachChain) ---------------------------------------------------------------
+function facing(J, o, lean, nod, ex = {}) {
+  const P = J.P, d = o.dir ?? J.dir, Y = o.yaw ?? 90 * d, p = baseOf(J), nearS = d > 0 ? "R" : "L", farS = nearS === "R" ? "L" : "R";
+  p.pitch = lean; p.bend = ex.bend ?? 4; p.side = 0; p.twist = ex.twist ?? 0;
+  p.feet = { [nearS]: { ball: [sdOf(nearS) * 0.3, 0, 0.5], pitch: 0, planted: true, yaw: 0 }, [farS]: { ball: [sdOf(farS) * 0.3, 0, 0.08], pitch: 0, planted: true, yaw: 0 } };
+  p.root = [0, P.hip, 0.14]; p.legPoles = undefined; fitRoot(p, P, [nearS, farS], 0.975);
+  p.head = { ...(p.head ?? {}), nod, yaw: ex.headYaw ?? 0, tilt: ex.tilt ?? 0 };
+  return { p, Y, nearS, farS, d, sgn: Math.sin(Y * D2R) >= 0 ? 1 : -1 };
+}
+// the body offset X (hh) so the head centre sits at the screen point `at`
+const headX = (J, F, tgt, at) => tgt[0] === undefined ? 0 : hhOf(at, tgt)[0] - scrX(torso(F.p, J.P).head, F.Y);
+
+// ---- pushBlanket ---------------------------------------------------------------------------------------------------------------------
+function blanketRaw(J, o, t) {
+  const at = o.at, inn = o.in ?? 0.7, drop = o.drop ?? 2.2, back = go(t, drop + 0.4, 0, 0.5), w = go(t, 0, 0, inn) * (1 - back), F0 = facing(J, o, 14, 6, { headYaw: 0 });
+  const sgn = F0.sgn, wl = go(t, 0, 0, inn) * (1 - 0.6 * back), F = facing(J, o, lerp(4, 14, wl), lerp(4, 8, wl), { headYaw: -70 * sgn * wl, tilt: 3 * wl }), p = F.p;
+  const X = headX(J, F0, o.cheek ? [o.cheek[0] - sgn * 0.42 * at.k, o.cheek[1]] : [at.x], at) + (o.cheek ? 0 : 0.0);
+  pantOf(p, t, o); p.expr = exprOf(o, "fear", t, o.pant ?? 0);
+  let s = { pose: p, Y: F.Y, x: X };
+  s = hand(J, s, F.nearS, o.fist, { at, pose: t < drop ? "hold" : "open", w, reach: 0.97 });
+  if (o.palm) s = hand(J, s, F.farS, o.palm, { at, pose: "open", w: go(t, 0.1, 0, inn) * (1 - go(t, drop + 0.5, 0, 0.5)) });
+  return s;
+}
+MOVES.pushBlanket = {
+  dur: (o) => o.dur ?? (o.drop ?? 2.2) + 1.3, pin: ["L", "R"], marks: (o) => ({ drop: o.drop ?? 2.2 }), raw: (J, o, t) => blanketRaw(J, o, t),
+  pts: (J, o, t, s, at) => ({ fist: gripPx(J.person, s.pose, at, (o.dir ?? J.dir) > 0 ? "R" : "L") }),
+};
 
 // ================================================================== the driver
 const CACHE = new WeakMap();
