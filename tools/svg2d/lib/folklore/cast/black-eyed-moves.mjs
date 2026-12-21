@@ -38,7 +38,7 @@ export function scream(t, o = {}) {
 }
 export function curled(t, o = {}) {   // she lies on her side, knees drawn up, back to the wind; head at screen left (dir 1) or right (-1). No move at all.
   const dir = o.dir ?? 1, P = GIRL.fig.P, S = (a) => a;
-  return out({ ...o, yaw: o.yaw ?? -48 * dir }, { face: o.face ?? "still", nod: 14, headYaw: 26 * dir, lids: o.lids ?? 0, rot: -90 * dir, lift: 0.45, noVeil: true, pool: dir > 0 ? [95, 215] : [85, -35], pose: { root: [0, P.hip, 0], bend: 26, pitch: 0, legs: { L: { hip: 82, knee: 118, foot: 30 }, R: { hip: 74, knee: 108, foot: 30 } }, hands: { L: { at: [0.06, 2.62, 1.0], curl: 0.6, over: true, near: true, toward: true }, R: { at: [-0.12, 2.42, 1.05], curl: 0.6, over: true, near: true, toward: true } } } }, 1);
+  return out({ ...o, yaw: o.yaw ?? -48 * dir }, { face: o.face ?? "still", nod: 14, headYaw: 26 * dir, lids: o.lids ?? 0, rot: -90 * dir, lift: 1, tuck: 1, noVeil: true, pool: dir > 0 ? [176, 160] : [4, 20], pose: { sits: true, root: [0, P.hip, 0], bend: 26, pitch: 0, legs: { L: { hip: 82, knee: 118, foot: 30 }, R: { hip: 74, knee: 108, foot: 30 } }, hands: { L: { at: [0.06, 2.62, 1.0], curl: 0.6, over: true, near: true, toward: true }, R: { at: [-0.12, 2.42, 1.05], curl: 0.6, over: true, near: true, toward: true } } } }, 1);
 }
 // sitting on an edge o.seat hh above the floor point `at`, feet down in front; one arm lies in the lap, the other hand is free
 const sitPose = (P, seat, hands) => ({ sits: true, root: [0, seat + 0.24, -0.3], bend: 7, feet: { L: { ball: [0.2, 0, 1.12], planted: true, yaw: 6 }, R: { ball: [-0.2, 0, 1.12], planted: true, yaw: -6 } }, hands });

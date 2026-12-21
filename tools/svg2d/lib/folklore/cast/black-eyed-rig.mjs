@@ -60,7 +60,7 @@ function form(ctx, d, fill, shade, inner = "", o = {}) {
   s += `<g clip-path="url(#${id}c)">` + use(`fill="${shade ?? fill}"`);
   if (shade) s += use(`fill="${fill}" transform="translate(${r1(-off)},${r1(-off * 0.25)})"`);
   s += inner;
-  if (rim && !o.noRim) { const m = LB.uid("m"), rw = (rim.w ?? 0.035) * k, X = sg(rim.side ?? 1); s += `<mask id="${m}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9000" height="9000"><rect x="-4000" y="-4000" width="9000" height="9000" fill="#fff"/>${use(`fill="#000" transform="translate(${r1(-X * rw)},${r1(rw * 0.35)})"`)}</mask><g mask="url(#${m})">${use(`fill="${rim.col}"`)}</g>`; }
+  if (rim && !o.noRim) { const m = LB.uid("m"), rw = (rim.w ?? 0.028) * k, X = sg(rim.side ?? 1); s += `<mask id="${m}" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="9000" height="9000"><rect x="-4000" y="-4000" width="9000" height="9000" fill="#fff"/>${use(`fill="#000" transform="translate(${r1(-X * rw)},${r1(rw * 0.35)})"`)}</mask><g mask="url(#${m})">${use(`fill="${rim.col}"`)}</g>`; }
   return s + "</g>";
 }
 const stroke = (d, col, w, op) => (d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"${op ? ` opacity="${op}"` : ""}/>` : "");
@@ -179,6 +179,7 @@ function bodyRings(ctx, table) {
   const ring = (s) => {
     let i = 1; while (i < table.length - 1 && table[i][0] < s) i++; const A = table[i - 1], B = table[i], v = clamp((s - A[0]) / (B[0] - A[0])); let W = lerp(A[1], B[1], v), D = lerp(A[2], B[2], v);
     const c = soft(s), t = unit(sub(soft(s + 0.12), soft(Math.max(0, s - 0.12)))), w = clamp((s - 1.0) / 0.6), X = unit(add(mul(ux, 1 - w), mul(lx, w))), Z = unit([t[1] * X[2] - t[2] * X[1], t[2] * X[0] - t[0] * X[2], t[0] * X[1] - t[1] * X[0]]);
+    const tk = (ctx.st.tuck ?? 0) * smooth((s - 0.9) / 1.3); W *= 1 - 0.36 * tk; D *= 1 - 0.3 * tk;   // lying: the cloth falls in round the legs
     const [sx, sz] = spreadAt(s), standing = Math.abs(t[1]); W = Math.max(W, sx + 0.27); D = Math.max(D, lerp(0.34, sz + 0.3, standing));
     const sway = (ctx.st.sway ?? 0) * clamp((s - 1.2) / 2);
     return { c: sway ? add(c, mul(lx, sway * sg(Math.cos(Y * D2R)))) : c, X, Z, W, D };
@@ -196,7 +197,7 @@ function bodyRings(ctx, table) {
 function patchOn(B, pts, o = {}) { if (!pts.some(([p, s]) => B.vis(p, s) > 0.02)) return ""; const q = pts.map(([p, s]) => B.pos(B.cl(p, s), s, o.grow ?? 0)); return o.smooth ? smoothD(q, true, o.smooth) : poly(q); }
 
 function coatSvg(ctx) {
-  const { who, k, c, B, st } = ctx, isBoy = who === BOY, hem = who.hem, lw = lineOf(k), list = [0, 0.08, 0.2, 0.45, 0.9, 1.35, 1.57, 1.75, 2.05, 2.4, hem].filter((s) => s <= hem);
+  const { who, k, c, B, st } = ctx, isBoy = who === BOY, hem = who.hem, lw = lineOf(k), list = (st.tuck ? [0, 0.08, 0.2, 0.32, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35, 1.46, 1.57, 1.66, 1.75, 1.9, 2.02] : [0, 0.08, 0.2, 0.45, 0.9, 1.35, 1.57, 1.75, 2.05, 2.4, hem]).filter((s) => s <= hem);
   const d = B.skin(list); let inn = "", over = "";
   const seam = (ph, s0, s1) => { let p = "", on = false; for (let i = 0; i <= 8; i++) { const s = lerp(s0, s1, i / 8); if (B.vis(ph, s) > 0.05) { p += (on ? "L" : "M") + pt(B.pos(ph, s)); on = true; } else on = false; } return p; };
   const strip = (a, b, s0, s1) => { const L = []; for (let i = 0; i <= 5; i++) { const s = lerp(s0, s1, i / 5); L.push([a, s]); } for (let i = 5; i >= 0; i--) { const s = lerp(s0, s1, i / 5); L.push([b, s]); } return patchOn(B, L); };
@@ -354,14 +355,15 @@ function faceSvg(ctx, H) {
         else if (k >= 60 && op < 0.006) { const a = mP(-0.03, my + 0.06), b = mP(0.03, my + 0.06); s += stroke(`M${pt(a.s)}L${pt(b.s)}`, c.skinS, lw * 1.5, 0.8); } } }
   }
   // close by, frost grows out of the hairline over the temple and along the jaw
-  if (k >= 110 && ctx.frost > 0.3 && sc < 0.05) { const e = H.ys > 0.1 ? -1 : 1, A = [[66, 0.13, 0.2, 14], [62, 0.25, 0.13, 4], [62, -0.2, 0.15, 30]].map(([th, y, h, a]) => ({ q: H.face(e * th, y), h, a })).filter(({ q }) => q.z > 0.01); if (A.length) s += frost(A.map(({ q, h, a }) => ({ x: q.s[0], y: q.s[1], ang: (e > 0 ? 180 - a : a) + H.tilt, h: h * hk })), (ctx.frost - 0.3) / 0.7, { seed: 7, w: 0.7, lod: k > 300 ? 1 : 0, copies: false, col: c.frost, colS: c.veinS, op: 0.8 }); }
+  const fg = (ctx.frost - 0.3) / 0.7 * clamp((34 - Math.abs(ctx.pose.head?.nod ?? 0)) / 20);   // gone when the face is bowed (it would lie over an eye)
+  if (k >= 110 && fg > 0.02 && sc < 0.05) { const e = H.ys > 0.1 ? -1 : 1, by = who === BOY, A = (by ? [[78, 0.16, 0.2, 14], [76, 0.28, 0.13, 4]] : [[66, 0.13, 0.2, 14], [62, 0.25, 0.13, 4], [62, -0.2, 0.15, 30]]).map(([th, y, h, a]) => ({ q: H.face(e * th, y), h, a })).filter(({ q }) => q.z > 0.01); if (A.length) s += frost(A.map(({ q, h, a }) => ({ x: q.s[0], y: q.s[1], ang: (e > 0 ? 180 - a : a) + H.tilt, h: h * hk })), fg, { seed: 7, w: 0.7, lod: k > 300 ? 1 : 0, copies: false, col: c.frost, colS: c.veinS, op: 0.8 }); }
   // five ink lines run from the eyes
   if (sc > 0.03) { let d = ""; for (const [e, t, L, w] of [[-1, 0.42, 0.4, 1], [-1, -0.42, 0.17, 0.75], [1, 0.72, 0.21, 0.7], [1, 0.22, 0.46, 1.05], [1, -0.5, 0.15, 0.7]]) { const th = e * E.th + e * t * E.w, y0 = E.y + E.h * 0.7, l = L * clamp(sc * 1.15 - 0.08), a = [], b = [], w0 = 0.0135 * w * hk; let ok = true; for (let i = 0; i <= 5; i++) { const u = i / 5, q = H.face(th + jit(i * 3.7 + e * 9 + t, 2.2) * u, y0 + l * u); if (q.z < 0.02) ok = false; const hw2 = w0 * (i === 5 ? 1.05 : lerp(1.25, 0.55, u)); a.push([q.s[0] - hw2, q.s[1]]); b.push([q.s[0] + hw2, q.s[1]]); } if (ok) { const e2 = L2(a[5], b[5], 0.5); d += smoothD(a.concat([[e2[0], e2[1] + w0 * 1.7]], b.reverse()), true, 0.45); } } s += fillP(d, LB.E.black); }
   return { svg: s, eyes, mouth: mP(0, my + 0.05 * sc).s };
 }
 
 function headSvg(ctx, H, part) {
-  const { k, c, who, st } = ctx, isBoy = who === BOY, hk = H.hk, lw = lineOf(k), curtain = curtainOf(H.open), edge = isBoy ? bowl : curtain, iw = inkOf(k);
+  const { k, c, who, st } = ctx, isBoy = who === BOY, hk = H.hk, lw = lineOf(k), curtain = curtainOf(H.open), edge = isBoy ? bowl : st.pool ? (th) => Math.min(0.1 + 0.05 * Math.cos(th * 3 * D2R), curtain(th)) : curtain, iw = inkOf(k);
   if (part === "back") { const q = shellPoly(H, isBoy ? bowl : (th) => Math.min(0.36, curtain(th)), true, isBoy ? 6 : 4); const v = !isBoy && !st.noVeil && !st.pool ? veilSvg(ctx, H, "back") : null; if (st.pool) return poolSvg(ctx, H); return q ? form(ctx, poly(ori(q.pts)) + (v?.d ?? ""), isBoy ? c.hairS : mix(c.hair, c.hairS, 0.75), c.hairS, v?.inner ?? "", { seed: 12 }) : ""; }
   let s = "";
   // skin: skull + jaw (the jaw drops in the scream), a small nose on the contour in profile, ears
@@ -396,11 +398,13 @@ function headSvg(ctx, H, part) {
 }
 // lying down: the hair is a pool of long locks on the snow behind her head, st.pool = [ang0, ang1] (deg on screen)
 function poolSvg(ctx, H) {
-  const { k, c, st } = ctx, [a0, a1] = st.pool, N = 9; let d = "", ln = "", hi = "";
-  for (let i = 0; i < N; i++) { const a = lerp(a0, a1, i / (N - 1)) * D2R, L = (1.05 + 0.5 * hash(i * 3.1 + 2) + 0.25 * Math.sin(PI * i / (N - 1))) * k, bend = jit(i * 5.7, 0.5), w0 = 0.2 * k, P = Array.from({ length: 7 }, (_, j) => { const u = j / 6, b = a + bend * u; return [H.cen[0] + Math.cos(b) * L * u, H.cen[1] + Math.sin(b) * L * u * 0.8]; }), l = [], r = [];
-    P.forEach((p, j) => { const q = P[Math.min(6, j + 1)], o0 = P[Math.max(0, j - 1)], m = Math.hypot(q[0] - o0[0], q[1] - o0[1]) || 1, w = w0 * (1 - 0.8 * (j / 6) ** 2) / 2; l.push([p[0] - (q[1] - o0[1]) / m * w, p[1] + (q[0] - o0[0]) / m * w]); r.push([p[0] + (q[1] - o0[1]) / m * w, p[1] - (q[0] - o0[0]) / m * w]); });
-    d += smoothD(ori(l.concat(r.reverse())), true, 0.4); ln += smoothD(P.slice(2), false, 0.4); if (i % 2) hi += smoothD(l.slice(3, 6).map((p, j) => L2(p, P[j + 3], 0.45)), false, 0.4); }
-  return form(ctx, d, c.hair, c.hairS, stroke(ln, c.hairL, lineOf(k) * 1.2, 0.85) + stroke(hi, c.shine, lineOf(k) * 2, 0.85), { seed: 20 });
+  const { k, c, st } = ctx, [a0, a1] = st.pool, N = 11, sw = sg(a1 - a0); let d = "", ln = "", hi = "";
+  for (let i = 0; i < N; i++) {   // a combed sheet: the locks start side by side along the back of the skull, run the same way and sag together; only the tips part
+    const v = i / (N - 1), a = lerp(a0, a1, v) * D2R, n = (a0 + a1) / 2 * D2R + PI / 2 * sw, L = (1.7 + 0.2 * hash(i * 3.1 + 2) - 0.3 * Math.abs(v - 0.45)) * k, bend = sw * 0.35 + jit(i * 5.7, 0.05), w0 = 0.235 * k, o = [H.cen[0] + Math.cos(n) * (v - 0.5) * 0.74 * k, H.cen[1] + Math.sin(n) * (v - 0.5) * 0.74 * k];
+    const P = [o], M = 8; for (let j = 1; j <= M; j++) { const u = j / M, b = a + bend * u + 0.16 * Math.sin(u * 5 + i * 0.35); P.push([P[j - 1][0] + Math.cos(b) * L / M, P[j - 1][1] + Math.sin(b) * L / M]); }
+    const l = [], q = []; P.forEach((p, j) => { const e = P[Math.min(M, j + 1)], g = P[Math.max(0, j - 1)], m = Math.hypot(e[0] - g[0], e[1] - g[1]) || 1, w = w0 * (1 - 0.6 * Math.pow(j / M, 6)) / 2; l.push([p[0] - (e[1] - g[1]) / m * w, p[1] + (e[0] - g[0]) / m * w]); q.push([p[0] + (e[1] - g[1]) / m * w, p[1] - (e[0] - g[0]) / m * w]); });
+    d += smoothD(ori(l.concat(q.slice().reverse())), true, 0.35); ln += smoothD(l.slice(2), false, 0.4); if (i % 3 === 1) hi += smoothD(P.slice(4, 7), false, 0.4); }
+  return form(ctx, d, c.hair, c.hairS, stroke(ln, c.hairL, lineOf(k) * 1.15, 0.85) + stroke(hi, c.shine, lineOf(k) * 2, 0.85), { seed: 20 });
 }
 // her long straight hair below the head: a sheet of blunt locks. It starts on the shell and hangs plumb; lower down it lies on the coat.
 function veilSvg(ctx, H, part) {

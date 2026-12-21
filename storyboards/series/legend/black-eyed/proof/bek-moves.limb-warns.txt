@@ -16,3 +16,7 @@ intended S15 HAND_SIZE boy.R closed round Sam's hand
 intended S16 HAND_SIZE girl.L holds June's hand, fingers folded
 intended S17 HAND_SIZE girl.L holds June's hand, fingers folded
 intended S15 FOOT_UP * back view: the foot points away from us, so its toe lies higher on the screen
+# the other gates (no ledger of their own), decided by M1 21 Dec 2026:
+# headcheck S1 HEAD_TILT girl: her face is bowed to the floor before faceLift
+# armcheck S4 girl.L, S11 boy.R ARM_POP: one quick single raise, close to the lens (k 260, 340)
+# legcheck S10, S15 LEG_POP: steps toward / away from the lens, k grows fast; S15 FOOT_UP: back view, the toe points away from us
