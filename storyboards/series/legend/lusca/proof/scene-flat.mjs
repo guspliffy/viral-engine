@@ -33,11 +33,12 @@ const put = (A, clip, t, x, y, k, o = {}) => { const s = play(t, clip), expr = o
 // ------------------------------------------------------------------------------------------------ the proof frames
 // { id, t (board s), what (the spec block it is judged against), draw: (x, t) -> svg }
 export const FRAMES = [
-  { id: "24", t: 57.2, what: "24 standing: waist-deep boy at STAND k 194, Papa left kneeling, milk, rope loose between", draw: (x, t) => {
+  { id: "24", t: 57.2, what: "24 standing: waist-deep boy at STAND k 194, Papa behind left on his knees (kneelTo, new kneel), milk, rope loose between, a 400 px pool of pale sand round them", draw: (x, t) => {
     const u = x.u;
     return scene(x, t, {
+      pool: [...LP.PLACES.STAND, 90],
       boy: who(BOY, (c) => { const [px, py] = c.feet(LP.PLACES.STAND); return put(aB(-1), aB(-1).stand(), 1.3, px, py, c.k([...LP.PLACES.STAND, 0]), { expr: "smile", yaw: -20 }); }),
-      papa: who(PAPA, (c) => put(aP(1), aP(1).kneel(), 1.7, 195, 1450, 170, { expr: "calm", yaw: 35 })),
+      papa: who(PAPA, (c) => { const k = 170, px = 275, py = 1450, s = BM.kneelTo(aP(1), 9, { k, x: px, y: py, yaw: 35, expr: "calm", hand: () => [px + 0.55 * k, py - 3.55 * k] }); return s; }),
     });
   } },
   { id: "28", t: 66.0, what: "28 pull: boy left (yaw 60), Papa right, both fists on his forearm, the monster's hand round his ankle", draw: (x, t) => {

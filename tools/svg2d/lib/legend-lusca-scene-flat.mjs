@@ -112,7 +112,7 @@ export function scene(x, t, o = {}) {
   const ppl = [], heads = []; let belowSvg = "";
   for (const who of Object.keys(pic)) {   // = the order above
     const { spec, st, person, pose, at } = pic[who], kk = at.k ?? 100;
-    const lod = spec.lod ?? (kk > 330 ? Math.round(kk / 110) : 1);   // a figure drawn big (an insert, k > 330) is drawn at k / lod and scaled up: the stock's k-gated ticks and curls fall away, the frame stays light
+    const lod = spec.lod ?? 1;   // F1a: a figure is light now (boy 48 KB, Papa 57 KB at k 143): lod only on request (lod: 2 at k > 330 saves ~40 %)   // a figure drawn big (an insert, k > 330) is drawn at k / lod and scaled up: the stock's k-gated ticks and curls fall away, the frame stays light
     const [svg0, hs] = withHeads(() => spec.drawn ? spec.drawn(person, pose, at, st) : lod > 1 ? `<g transform="scale(${lod})">${drawLayered(person, pose, { ...at, x: at.x / lod, y: at.y / lod, k: kk / lod }, spec.draw ?? {})}</g>` : drawLayered(person, pose, at, spec.draw ?? {}));
     for (const h of hs) if (!h.owner || h.owner === person.owner) heads.push(lod > 1 && !spec.drawn ? { ...h, head: h.head.map((v) => v * lod), headH: h.headH * lod, headW: h.headW * lod } : h);
     const mode = spec.mode ?? kind, id = LU.uid("pp"), def = `<defs><g id="${id}">${spec.round === false || lod > 1 ? svg0 : lighten(svg0)}</g></defs>`, use = `<use href="#${id}"/>`;
