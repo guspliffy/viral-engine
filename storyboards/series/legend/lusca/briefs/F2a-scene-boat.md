@@ -8,3 +8,5 @@ The composer's functions are what the 12 slice builders will call: fix the FUNCT
 5. DC 14: 20A with ripRope + rippedOff.
 6. DC 4: rope as one path everywhere, loose coil on the boards. DN B5: dry faces before the first splash.
 Every frame still at the spec's framing (timing.json `frames`), under 600 KB. limbgate + headcheck on the proof board PASS (intended lines only for what the story means). Sheets: sheets/scene2A-1.jpg, -2.jpg (same cells as sceneA), scene2A-frame0.jpg.
+7. Every `SEA.sea` call passes `mood: false` (the board or the proof frame sets the mood first, from timing.json `sets.mood`).
+8. From F1c: `rim(..., { roots: [[x, y] | { root, rootDir, via, path }] })`, `closeOnRope({ wide: 450 })`, `rippedOff({ wide: 420, gap: 60 })`.
