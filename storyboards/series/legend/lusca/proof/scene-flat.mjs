@@ -10,7 +10,7 @@ import * as LU from "../../../../../tools/svg2d/lib/legend-lusca-look.mjs";
 import * as LP from "../../../../../tools/svg2d/lib/legend-lusca-plan.mjs";
 import * as SEA from "../../../../../tools/svg2d/lib/legend-lusca-sea.mjs";
 import * as K from "../../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
-import { rope as ropeSvg } from "../../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
+import { rope as ropeSvg, layRope, lineToHole } from "../../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 import { scene } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
 import { preset } from "../../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
@@ -40,15 +40,14 @@ export const FRAMES = [
       papa: who(PAPA, (c) => put(aP(1), aP(1).kneel(), 1.7, 195, 1450, 170, { expr: "calm", yaw: 35 })),
     });
   } },
-  { id: "28", t: 66.0, what: "28 pull: boy left (yaw 60), Papa right, both hands on his forearm", draw: (x, t) => {
-    const u = x.u;
+  { id: "28", t: 66.0, what: "28 pull: boy left (yaw 60), Papa right, both fists on his forearm, the monster's hand round his ankle", draw: (x, t) => {
+    const u = x.u, H = LP.PLACES.HOLD;
+    let pa;   // Papa's giveArm, placed on the HOLD point of this frame's camera
+    const papa = (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]); pa = BM.giveArm(aP(-1), u, { k, x: px, y: py, yaw: -35, hand: () => [px - 1.21 * k, py - 2.86 * k] }); pa.pose = { ...pa.pose, expr: "calm" }; return pa; };
     return scene(x, t, {
-      boy: who(BOY, (c) => {
-        const pa = BM.giveArm(aP(-1), u, { k: 150, x: 741, y: 1659, yaw: -35, hand: () => [560, 1230] });
-        const s = BM.pullArm(aB(1), u, { k: 153, x: 326, y: 1669, yaw: 60, grab: () => pa.forearm.at(0.55), grab2: () => pa.forearm.at(0.8), lean: clamp((u - 0.5) / 0.8) });
-        s.pose = { ...s.pose, expr: "tearful" }; return s;
-      }),
-      papa: who(PAPA, (c) => { const s = BM.giveArm(aP(-1), u, { k: 150, x: 741, y: 1659, yaw: -35, hand: () => [560, 1230] }); s.pose = { ...s.pose, expr: "calm" }; return s; }),
+      boy: who(BOY, (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]); papa(c); const s = BM.pullArm(aB(1), u, { k: k * 1.02, x: px - 2.77 * k, y: py + 0.1 * k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean: 1 }); s.pose = { ...s.pose, expr: "tearful" }; return s; }),
+      papa: who(PAPA, (c) => papa(c)),
+      lusca: (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]), seg = c.ankle("papa", [px, py]), g = K.ankleGrip(u, { seg, path: c.armPath(seg.a, { k: 1.12 * k }), k: 1.12 * k, shadow: true, seed: 5, pull: 0.3, owner: "lusca.ankle", trace: "none" }); const L = c.ankleLayers(g, seg.a, 1.3 * k); return { mid: L.mid, over: L.over }; },
     });
   } },
 
@@ -108,30 +107,33 @@ export const FRAMES = [
     papa: who(PAPA, () => put(aP(1), aP(1).stand(), 1.3, 494, 1400, 69, { yaw: 165 })),
     boy: who(BOY, () => put(aB(1), aB(1).stand(), 1.3, 376, 1392, 69, { yaw: 195 })),
   }) },
-  { id: "27B", t: 64.0, what: "27B ankle (hero): CLEAR, Papa's legs on the right, the held foot (770, 1598), K.ankleGrip two layers, the arm over the sand to the lip", draw: (x, t) => {
-    const u = x.u, pap = who(PAPA, () => { const A = aP(-1), s = put(A, A.stand(), 1.3, 0, 1620, 287, { yaw: -35 }), lb = limbsOf(PAPA, s.pose, s.at); s.at.x = 770 - Math.min(lb.legL.ankle[0], lb.legR.ankle[0]); return s; });
+  { id: "27B", t: 64.0, what: "27B ankle (hero): CLEAR, knees to feet of Papa on the right, the held foot (770, 1598), the arm over the sand from the hole, the hand 500 px (45-50 % of the width: the camera pushed 1.5x)", draw: (x, t) => {
+    const u = x.u, ov = { ...x.view.o.over, F: x.view.o.over.F * 1.53 }, K27 = 440, pap = { ...who(PAPA, () => { const A = aP(-1), s = put(A, A.stand(), 1.3, 0, 1740, K27, { yaw: -35 }), lb = limbsOf(PAPA, s.pose, s.at); s.at.x = 770 - Math.min(lb.legL.ankle[0], lb.legR.ankle[0]); return s; }), fade: [650, 450] };
     return scene(x, t, {
-      papa: pap, rope: false,
+      papa: pap, rope: false, sea: { over: ov },
       lusca: (c) => {
-        const L1 = c.seg("papa", "shinL", { frac: [1.0, 0.25] }), R1 = c.seg("papa", "shinR", { frac: [1.0, 0.25] }), seg = Math.abs(L1.a[0] - 770) < Math.abs(R1.a[0] - 770) ? L1 : R1;
-        const g = K.ankleGrip(u, { seg, root: [527, -260], rootDir: 90, via: [[540, 700], [555, 890], [520, 1330]], k: 287, seed: 5, t0: 1.0, pull: sm((u - 1.25) / 0.4), owner: "lusca.ankle", trace: "none" });
-        return { back: c.under(g.back, { still: true }), over: c.under(g.front, { still: true }) };
+        const seg = c.ankle("papa", [770, 1700], { frac: [1.0, 0.25] }), g = K.ankleGrip(u, { seg, path: c.armPath(seg.a, { k: 1.1 * K27 }), k: 1.1 * K27, shadow: true, seed: 5, t0: -2, pull: sm((u - 1.25) / 0.4), owner: "lusca.ankle", trace: "none" });
+        return c.ankleLayers(g, seg.a, 1.3 * K27);
       },
-      extra: (c) => ({ mid: c.under(ropeSvg([[560, 0], [566, 400], [520, 520], [610, 560]], "slack", t, { k: 287, w: 18 }), { still: true }) }),
+      extra: (c) => ({ mid: c.under(layRope([[690, 0], [650, 430], [560, 640], [430, 450], [390, 0]], { k: K27, t, shadow: false }), { still: true }) }),
     });
   } },
-  { id: "29B", t: 69.5, what: "29B kneel: Papa on one knee k 183, the boy braced holding his arm, faces at one height, rope loop between the wrists", draw: (x, t) => {
-    const u = x.u, pa = () => BM.kneelTo(aP(-1), u, { k: 183, x: 800, y: 1560, yaw: -35, hand: () => [560, 1130] });
+  { id: "29B", t: 69.5, what: "29B kneel: Papa on one knee k 235 (F-EYES), the boy braced holding his arm, faces at one height, the hand still round his ankle, rope loop between the wrists", draw: (x, t) => {
+    const u = x.u, H = LP.PLACES.HOLD;
+    const papa = (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]); const s = BM.kneelTo(aP(-1), u, { k, x: px - 0.85 * k, y: py, yaw: -35, hand: () => [px - 2.7 * k, py - 2.55 * k] }); s.pose = { ...s.pose, expr: "tender" }; return s; };
     return scene(x, t, {
-      papa: who(PAPA, () => { const s = pa(); s.pose = { ...s.pose, expr: "tender" }; return s; }),
-      boy: who(BOY, () => { const fa = pa().forearm, s = BM.pullArm(aB(1), u, { k: 186, x: 292, y: 1571, yaw: 60, grab: () => fa.at(0.55), grab2: () => fa.at(0.8), lean: 0.3 }); s.pose = { ...s.pose, expr: "fear" }; return s; }),
+      papa: who(PAPA, papa),
+      boy: who(BOY, (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]), pa = papa(c), s = BM.pullArm(aB(1), u, { k: k * 1.01, x: px - 3.15 * k, y: py + 0.05 * k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean: 0.3 }); s.pose = { ...s.pose, expr: "held" }; return s; }),
+      lusca: (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]), seg = c.ankle("papa", [px, py]), g = K.ankleGrip(u, { seg, path: c.armPath(seg.a, { k: 1.12 * k }), k: 1.12 * k, shadow: true, seed: 5, pull: 0.3, owner: "lusca.ankle", trace: "none" }); return c.ankleLayers(g, seg.a, 1.3 * k); },
     });
   } },
-  { id: "30", t: 72.0, what: "30 cut: as 29, the rope is cut: the stub on the boy's loop, the long end from Papa's left wrist streaming to the hole; the boy clings to Papa's hand", draw: (x, t) => {
-    const pa = () => BM.kneelTo(aP(-1), 9, { k: 200, x: 800, y: 1640, yaw: -35, hand: () => [590, 1200] });
+  { id: "30", t: 72.0, what: "30 cut: as 29, the rope is cut: the stub on the boy's loop, the long end from Papa's left wrist streaming to the hole; the boy clings to his hand, the arm still holds the ankle", draw: (x, t) => {
+    const u = x.u, H = LP.PLACES.HOLD;
+    const papa = (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]); const s = BM.kneelTo(aP(-1), 9, { k, x: px - 0.6 * k, y: py, yaw: -35, hand: () => [px - 2.2 * k, py - 1.8 * k] }); s.pose = { ...s.pose, expr: "tender" }; return s; };
     return scene(x, t, { shake: 5,
-      papa: who(PAPA, () => { const s = pa(); s.pose = { ...s.pose, expr: "tender" }; return s; }),
-      boy: who(BOY, () => { const fa = pa().forearm, s = BM.pullArm(aB(1), 9, { k: 204, x: 330, y: 1650, yaw: 60, grab: () => fa.at(0.6), grab2: () => fa.at(0.9), lean: 0.8 }); s.pose = { ...s.pose, expr: "scream" }; return s; }),
+      papa: who(PAPA, papa),
+      boy: who(BOY, (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]), pa = papa(c), s = BM.pullArm(aB(1), 9, { k: k * 1.01, x: px - 2.95 * k, y: py + 0.05 * k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean: 1 }); s.pose = { ...s.pose, expr: "tearful" }; return s; }),
+      lusca: (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]), seg = c.ankle("papa", [px, py]), g = K.ankleGrip(u, { seg, path: c.armPath(seg.a, { k: 1.12 * k }), k: 1.12 * k, shadow: true, seed: 5, pull: 0.6, owner: "lusca.ankle", trace: "none" }); return c.ankleLayers(g, seg.a, 1.3 * k); },
     });
   } },
   { id: "31", t: 74.2, what: "31 hands: Papa's left hand from the right (loop at its wrist), the boy's right hand from the left (loop + frayed stub) shut round it, running water behind", draw: (x, t) => scene(x, t, {

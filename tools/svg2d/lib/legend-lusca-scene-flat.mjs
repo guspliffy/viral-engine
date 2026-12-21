@@ -33,6 +33,8 @@ import { limbsOf, segmentOf } from "./legend-joro-thread.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
 
 const { M, E } = LU, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), n = (v) => +v.toFixed(2);
+// the plan route (cm) of the arm that holds Papa's ankle (27-30): lip of the hole, S-bend over the sand, [X, Y, width cm] (DC 2: 70 px / 120 / 150 at 28's camera)
+const ARM_ROUTE = [[470, -12, 60, -20], [640, 22, 52, -20], [722, 50, 45], [870, 77, 34], [882, -2, 38]];   // the first point lies inside the hole (the black hides the root's fade)
 const FLATS = new Set(["FLAT", "FLAT-E", "CLEAR"]);
 const keyed = (ks, t) => { for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) return ks[i - 1][1] + (ks[i][1] - ks[i - 1][1]) * clamp((t - ks[i - 1][0]) / (ks[i][0] - ks[i - 1][0])); return ks[ks.length - 1][1]; };
 
@@ -83,6 +85,16 @@ export function scene(x, t, o = {}) {
     pic[who] = { spec, st, person: spec.person, pose: { ...st.pose, wet: spec.wet ?? x.wet }, at: st.at };
   }
   ctx.pic = pic;
+  // the arm of 27-30 (DC 2): out of the hole along the SAND to the held ankle, the same plan route in every framing; armPath(end) -> [[x, y, w px], ...] for K.ankleGrip({ path }) (end = the ankle point, px)
+  ctx.armPath = (end, oo = {}) => [...ARM_ROUTE.map(([X, Y, W, Z]) => { const q = cam.project([X, Y, Z ?? LP.sandH(X, Y)]); return [q.x, q.y, W * q.s]; }), [end[0], end[1], oo.wrist ?? Math.max(24, 0.3 * (oo.k ?? 168))]];
+  // K.ankleGrip's two layers for a figure that stands between the arm's root and the ankle: { mid (arm + back fingers: BEFORE the people, behind the boy), over (the front fingers again, clipped to a circle r px round `at`, AFTER them: over the leg) }, both seen through the water (under)
+  ctx.ankleLayers = (g, at, r, oo = {}) => {
+    const cl = LU.uid("ak"), uo = { still: true, tint: 0.25, ...oo }, hd = LU.uid("hc"), disc = Array.from({ length: 72 }, (_, i) => { const a = i / 72 * Math.PI * 2, q = cam.project([(LP.HOLE.r + 4) * Math.cos(a), (LP.HOLE.r + 4) * Math.sin(a), -20]); return `${i ? "L" : "M"}${n(q.x)},${n(q.y)}`; }).join("") + "Z";
+    // the arm is cut by the hole's front edge: its root is lost in the black, it climbs out over the lip (DC 11)
+    const rim = (svg) => cam.depth && cam.depth([0, 0, -20]) < 0 ? svg : `<clipPath id="${hd}"><path clip-rule="evenodd" d="M-3000,-3000H5000V5000H-3000Z${disc}"/></clipPath><g clip-path="url(#${hd})">${svg}</g>`;
+    return { mid: rim(ctx.under(g.back + g.front, uo)), over: `<clipPath id="${cl}"><circle cx="${n(at[0])}" cy="${n(at[1])}" r="${n(r)}"/></clipPath><g clip-path="url(#${cl})">${ctx.under(g.front, uo)}</g>` }; };
+  // the held shin of a person drawn in this call, the one whose ankle is nearest px `near` ({ a (ankle), b (up the shin), r }, for K.ankleGrip({ seg }))
+  ctx.ankle = (who, near, oo = {}) => { const fr = oo.frac ?? [1, 0.25], A = ctx.seg(who, "shinL", { frac: fr }), B = ctx.seg(who, "shinR", { frac: fr }), d = (g) => Math.hypot(g.a[0] - near[0], g.a[1] - near[1]); return d(A) <= d(B) ? A : B; };
   ctx.seg = (w, name, oo) => segmentOf(limbsOf(pic[w].person, pic[w].pose, pic[w].at), name, oo);   // a shin / forearm segment { a, b, r } in px: ctx.seg("papa", "shinL", { frac: [1, 0.4] })
   const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) }, ex = (typeof o.extra === "function" ? o.extra(ctx) : o.extra) ?? {};
   const ppl = [], heads = []; let belowSvg = "";
@@ -100,6 +112,7 @@ export function scene(x, t, o = {}) {
     } else if (mode === "under") s = def + ctx.under(use, { ...(spec.under ?? {}) });
     else if (mode === "split") { s = def + use; belowSvg += ctx.under(use, { still: true, tint: 0.3 }); }
     else s = def + use;
+    if (spec.fade) { const [y1, y0] = spec.fade, g = LU.uid("fg"), m = LU.uid("fm"); s = `<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(y0)}" x2="0" y2="${n(y1)}"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2200" height="3000"><rect x="-500" y="-500" width="2200" height="3000" fill="url(#${g})"/></mask><g mask="url(#${m})">${s}</g>`; }   // fade [yFull, yZero] px: the figure dissolves upward (27: Papa cropped at the thigh)
     ppl.push({ who, s, after: st.after ?? "" });
   }
   for (const h of heads) { const px = h.head?.[0] ?? 0, py = h.head?.[1] ?? 0, r = (h.headH ?? 100) * 0.5; if (sc) x.face(sc[1] + (px - sc[1]) * sc[0], sc[2] + (py - sc[2]) * sc[0], r * sc[0]); else x.face(px, py, r); }
@@ -111,9 +124,9 @@ export function scene(x, t, o = {}) {
   else if (t >= 71.4 && (A || P)) {
     if (A) { const lp = wristLoop(A.person, A.pose, A.at, "R"), k = A.at.k ?? 100, len = 0.157 * k, d = ro.stubDir ?? [-0.5, 0.86]; rp.back += lp.back; rp.front += lp.front + ropeSvg([lp.start, [lp.start[0] + d[0] * len, lp.start[1] + d[1] * len]], "cutEnd", t, { k, seed: 5 }); }
     if (P && ro.end !== false) {   // Papa's long end: ONE taut path from his wrist loop, a ring where it enters the water, into the hole (lineToHole; the end is never in the air)
-      const lp = wristLoop(P.person, P.pose, P.at, "L"), k = P.at.k ?? 100, hole = ro.hole ?? (S.at.hole ? [S.at.hole.x, S.at.hole.y] : [lp.start[0], lp.start[1] - 300]);
-      const via = ro.via ?? [lp.start[0] + (hole[0] - lp.start[0]) * 0.08, Math.max(lp.start[1] + 0.3 * k, S.wl(lp.start[0]) + 0.2 * k)];
-      rp.back += lp.back; rp.front += lp.front + lineToHole(lp.start, via, hole, { k, t, ...(ro.line ?? {}) });
+      const lp = wristLoop(P.person, P.pose, P.at, "L"), k = P.at.k ?? 100;
+      const via = ro.via ?? [lp.start[0] + 0.05 * k, Math.max(lp.start[1] + 0.3 * k, S.wl(lp.start[0]) + 0.2 * k)], pv = SEA.unproject(S, via[0], via[1], 0), hole = ro.hole ?? (FLATS.has(base) ? ctx.pt([LP.HOLE.r + 20, pv[1], 0]) : [lp.start[0], lp.start[1] - 300]);   // the line runs ON the water from the ring toward the hole's near edge
+      rp.back += lp.back + lineToHole(lp.start, via, hole, { k, t, ...(ro.line ?? {}) }); rp.front += lp.front + ropeSvg([lp.start, [via[0], via[1] - 0.02 * k]], "slack", t, { k, sag: 0.04 * k, sway: 0 });   // behind the people (it runs away over the water); only the hanging bit to the ring is in front
     }
   }
   // ---- the frame, back to front
