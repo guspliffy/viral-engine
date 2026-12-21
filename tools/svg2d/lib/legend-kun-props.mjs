@@ -8,7 +8,7 @@
 //   tin({ open 0..1, tilt })  round tin, 20 cm wide, 9 high, faded red, cream band with flowers. ORIGIN = centre of its base. tilt = how far we look down on it (0 = straight from the side, .35 = LAMP / LONG shelf, .72 = SHELF view). open flips the lid up and back.
 //                             at: rim (middle of the opening), lid, handL, handR.
 //   cloth({ unfold 0..1, nail, nailU }) indigo, 34 x 15 cm, ORIGIN = its middle. unfold 0 = folded parcel, 1 = flat, the two side flaps open one after the other (left 0..0.55, right 0.45..1). Three stitched loops: big EMPTY (left), SMALL EMPTY (middle), big WITH THE NAIL (right).
-//                             nail: (p) => svg   draws the film's nail in the right loop: p = { x, y, ang, len } (len = px of a 13 cm nail); default = a plain dark nail. nail: null = the loop is empty (she took it). nailU 0..1 slides it out upward.
+//                             nail: (p) => svg   draws the film's nail in the right loop: p = { x, y, ang, len } (len = px of a 13 cm nail); default = K2's nail (cast/kun-nail.mjs). nail: null = the loop is empty (she took it). nailU 0..1 slides it out upward.
 //                             at.loops = [{ x, y }, ...] (big, small, big), at.nail, at.handL, at.handR.
 //   lamp({ t, lit 0..1, dip 0..1, wind -1..1, seed })  oil lamp, 44 cm: brass foot with punched flowers, glass chimney. ORIGIN = foot on the table. lit = flame size (0 = out, no flame shape), dip = the flame ducks with each tik (0..1), wind leans it. at: flame, top (chimney mouth, for smoke), foot.
 //   smoke({ t, u })           the thread of smoke after the lamp went out, ORIGIN = chimney mouth, u 0..1 = its life (rises, thins, gone at 1). 60 cm high.     curl({ t, u }) = a small one, 14 cm (Mama's fingertips on the nail, shot 5).
@@ -17,13 +17,14 @@
 //   hat() Papa's palm hat, ORIGIN = the peg.  kettle(), stove() (clay, 38 cm, ember), jar() (45 cm, with ladle), doll() (17 cm, thread hair), batik() (folded, 22 x 7 cm), basket() (22 cm): ORIGIN = base centre.
 // Deterministic: seeds and t only.
 import * as KU from "./legend-kun-look.mjs";
+import { nail as ironNail } from "./folklore/cast/kun-nail.mjs";
 const { M, E, hash, mix, clamp, lerp } = KU;
 const r1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 // ---- local cm -> screen px. T("M0,0 C1,2 ...") maps every "x,y" pair; w(cm) = px width
-export function loc({ x = 0, y = 0, k = 1, ang = 0, flip = false } = {}) {
+export function loc({ x = 0, y = 0, k = 1, ang = 0, flip = false, basis = null } = {}) {   // basis [ax, ay, bx, by]: px of 1 cm right / 1 cm down, for a flat thing on a wall seen at an angle
   const c = Math.cos(ang * D2R) * k, s = Math.sin(ang * D2R) * k, m = flip ? -1 : 1;
-  const P = (u, v) => [x + u * m * c - v * s, y + u * m * s + v * c];
+  const P = basis ? (u, v) => [x + u * basis[0] + v * basis[2], y + u * basis[1] + v * basis[3]] : (u, v) => [x + u * m * c - v * s, y + u * m * s + v * c];
   const T = (d) => d.replace(/(-?[\d.]+)\s*,\s*(-?[\d.]+)/g, (_, a, b) => { const p = P(+a, +b); return `${r1(p[0])},${r1(p[1])}`; });
   const at = (u, v) => { const p = P(u, v); return { x: r1(p[0]), y: r1(p[1]) }; };
   const el = (cx, cy, rx, ry, a0 = 0) => { const q = 0.5523, C = Math.cos(a0), S = Math.sin(a0), g = (a, b) => `${cx + a * C - b * S},${cy + a * S + b * C}`;   // a hand-cut oval: 4 slightly uneven arcs
@@ -34,7 +35,8 @@ const fill = (d, f, a) => `<path d="${d}" fill="${f}"${a != null ? ` opacity="${
 const line = (d, c, w, a) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"${a != null ? ` opacity="${a}"` : ""}/>`;
 const clip = (d, inner) => { const id = KU.uid("p"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
 const inkW = (k, cm = 0.42) => Math.min(9, Math.max(2.6, cm * k));
-const ink = (d, w, seed = 1) => KU.ink(d, w, seed, Math.max(0.6, w / 5));
+// one dark line that swells: long soft dashes at 1.35 x over the plain line (KU.ink's 1.9 x beads on a prop's short curves)
+const ink = (d, w, seed = 1) => { const da = Array.from({ length: 4 }, (_, i) => Math.round(w * (6 + 14 * hash(seed * 7 + i)))).join(" "), id = KU.uid("i"); return `<g fill="none" stroke="${KU.INK}" stroke-linejoin="round" stroke-linecap="round"><g stroke-width="${r1(w)}"><path id="${id}" d="${d}"/></g><use href="#${id}" stroke-width="${r1(w * 1.36)}" stroke-dasharray="${da}"/></g>`; };
 const j = (s, a = 1) => (hash(s) * 2 - 1) * a;
 
 // ---------------------------------------------------------------- comb
@@ -54,12 +56,14 @@ export function comb(o = {}) {
 }
 
 // ---------------------------------------------------------------- frangipani
-function petal(a, r) { const c = Math.cos(a), s = Math.sin(a), g = (u, v) => `${r1(100 * r * (u * c - v * s)) / 100},${r1(100 * r * (u * s + v * c)) / 100}`; return `M${g(0.12, -0.1)}C${g(0.6, -0.72)} ${g(1.62, -0.98)} ${g(2.12, -0.42)}C${g(2.3, 0.02)} ${g(1.9, 0.5)} ${g(1.35, 0.52)}C${g(0.8, 0.52)} ${g(0.4, 0.3)} ${g(0.12, 0.1)}Z`; }
+function petal(a, r) { const c = Math.cos(a), s = Math.sin(a), g = (u, v) => `${r1(100 * r * (u * c - v * s)) / 100},${r1(100 * r * (u * s + v * c)) / 100}`; return `M${g(0, 0)}C${g(0.3, -0.75)} ${g(1.1, -1.25)} ${g(1.8, -0.95)}C${g(2.35, -0.68)} ${g(2.35, 0.1)} ${g(1.8, 0.42)}C${g(1.2, 0.68)} ${g(0.5, 0.5)} ${g(0, 0)}Z`; }
 export function flower(o = {}) {
-  const L = loc(o), r = o.r ?? 1, wl = clamp(o.wilt ?? 0.25), W = inkW(L.k, 0.2); let s = "", all = "";
-  for (let i = 0; i < 5; i++) { const a = i * 72 * D2R + j(i + (o.seed ?? 1), 0.08) - 0.3, d = L.T(petal(a, r * (1 - wl * 0.12 * hash(i + 3)))), g = (u, v) => `${r * (u * Math.cos(a) - v * Math.sin(a))},${r * (u * Math.sin(a) + v * Math.cos(a))}`;
-    all += d; s += fill(d, M.flower) + clip(d, fill(L.T(`M${g(0, -0.5)}C${g(0.7, -0.3)} ${g(1, -0.1)} ${g(1.25, 0.1)}C${g(0.9, 0.3)} ${g(0.5, 0.5)} ${g(0, 0.5)}Z`), M.flowerC, 0.85) + (wl > 0.05 ? line(d, M.flowerD, 0.55 * wl * r * L.k, 0.85) : "") + line(L.T(`M${g(0.7, 0.05)}L${g(1.7, -0.2)}`), M.flowerD, 0.07 * L.k, 0.5)); }
-  return { svg: s + ink(all, W, 5), at: { c: L.at(0, 0) } };
+  const L = loc(o), r = o.r ?? 1, wl = clamp(o.wilt ?? 0.25), W = inkW(L.k * r, 0.13); let s = "", first = "";
+  for (let i = 0; i < 6; i++) { const q = i % 5, a = q * 72 * D2R + j(q + (o.seed ?? 1), 0.07) - 0.3, d = L.T(petal(a, r * (1 - wl * 0.14 * hash(q + 3)))), g = (u, v) => `${r * (u * Math.cos(a) - v * Math.sin(a))},${r * (u * Math.sin(a) + v * Math.cos(a))}`;
+    // the sixth pass redraws the first petal's lower half so that every petal tucks under the next one
+    const p = line(d, KU.INK, W * 2) + fill(d, M.flower) + clip(d, fill(L.T(`M${g(-0.2, -0.9)}C${g(0.8, -0.75)} ${g(1.1, -0.45)} ${g(1.35, -0.1)}C${g(1, 0.2)} ${g(0.5, 0.45)} ${g(-0.2, 0.7)}Z`), M.flowerC, 0.45) + fill(L.T(`M${g(-0.2, -0.6)}C${g(0.5, -0.5)} ${g(0.7, -0.3)} ${g(0.85, -0.05)}C${g(0.6, 0.15)} ${g(0.3, 0.3)} ${g(-0.2, 0.5)}Z`), M.flowerC, 0.9) + (wl > 0.05 ? line(d, M.flowerD, 0.5 * wl * r * L.k, 0.85) : "") + line(L.T(`M${g(1.05, -0.2)}L${g(1.8, -0.42)}`), M.flowerD, 0.06 * L.k * r, 0.55));
+    if (i === 0) first = p; if (i < 5) s += p; else s += clip(L.T(`M${g(0, 0)}L${g(1.2, 0.1)}L${g(2.6, 0.2)}L${g(2, 1.4)}L${g(0.4, 1)}Z`), first); }
+  return { svg: s, at: { c: L.at(0, 0) } };
 }
 
 // ---------------------------------------------------------------- the round tin
@@ -90,7 +94,7 @@ function knob(L, x, y, tl, W) { const d = L.T(`M${x - 1.3},${y - 0.1}C${x - 1.5}
 function lidArt(L, cx, cy, rx, ry) { let d = ""; for (let i = 0; i < 12; i++) { const a = i * 30 * D2R + 0.2; d += L.el(cx + Math.cos(a) * rx * 0.72, cy + Math.sin(a) * ry * 0.72, 0.62, 0.62 * Math.max(0.3, ry / rx)); } return line(L.el(cx, cy, rx * 0.88, ry * 0.88), M.tinPat, 0.24 * L.k, 0.8) + fill(d, M.tinPat, 0.9); }
 
 // ---------------------------------------------------------------- the cloth with three loops
-const plainNail = (p) => { const L = loc({ x: p.x, y: p.y, k: p.len / 13, ang: p.ang }), d = L.T("M-0.55,-4.4 L0.55,-4.4 L0.42,6 L0,8.6 L-0.42,6Z"), h = L.T("M-2.6,-6 L2.5,-6.2 L2.8,-4.5 L-2.7,-4.2Z"); return line(d + h, E.nailL, inkW(L.k) * 1.5, 0.55) + fill(d, E.nail) + line(L.T("M0.2,-4 L0.12,5.6"), E.nailL, 0.22 * L.k, 0.8) + ink(d, inkW(L.k, 0.3), 3) + fill(h, E.nail) + line(L.T("M-1.9,-5.5 L0.8,-5.65"), E.glint, 0.4 * L.k) + ink(h, inkW(L.k, 0.3), 4); };
+const plainNail = (p) => ironNail({ x: p.x, y: p.y, k: p.len / 0.7, ang: p.ang - 90, loose: true }).svg;
 export function cloth(o = {}) {
   const L = loc(o), { T, k } = L, u = clamp(o.unfold ?? 1), W = inkW(k, 0.36), nail = o.nail === undefined ? plainNail : o.nail, uL = ease(u / 0.55), uR = ease((u - 0.45) / 0.55);
   const X = 17, x1 = 6.2, h = 7.6;

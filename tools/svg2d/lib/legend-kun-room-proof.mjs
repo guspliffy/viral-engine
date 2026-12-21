@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync, mkdirSync } from "node:fs";
 import * as KU from "./legend-kun-look.mjs";
 import * as KP from "./legend-kun-plan.mjs";
+import * as KR from "./legend-kun-room.mjs";
 import * as KX from "./legend-kun-props.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const REF = "/home/user/viral-engine/storyboards/series/legend/kuntilanak/design/ref/";
@@ -46,6 +47,13 @@ export function grey(view) {
   for (let i = 1; i < 6; i++) s += `<path d="M${i * 180},0V1920M0,${i * 320}H1080" stroke="#fff" stroke-width="1" opacity=".35" fill="none"/>`;
   return svgRoot(s);
 }
+// ---------------------------------------------------------------- the room, in a mood, with or without ovals
+export function frame(view, mood = "dread", t = 0.4, o = {}) {
+  KU.resetIds(); const m = Array.isArray(mood) ? mood : [mood]; KU.mood(...m); const moon = m[0] === "moon";
+  const R = KR.room(view, t, { lamp: moon ? 0 : 1, ...o });
+  return { R, svg: svgRoot(KU.defs() + R.back + (o.shadow ?? "") + R.floor + R.mid + (o.ovals === false ? "" : stand(view, o)) + R.front + R.light + KU.grade() + KU.vignette() + KU.grain(7)) };
+}
+const tile = (view, mood, label, o = {}, t = 0.4) => ({ label: label ?? `${view} ${mood}`, svg: frame(view, mood, t, o).svg });
 // ---------------------------------------------------------------- props at hero size
 export function propTiles() {
   const bg = () => `<rect width="1080" height="1080" fill="${KU.M.wall}"/><path d="M0,760L1080,740V1080H0Z" fill="${KU.M.table}"/>`, T = (label, mood, fn) => { KU.resetIds(); KU.mood(mood); return { label, sq: 1, svg: svgRoot(KU.defs() + bg() + fn(), 1080, 1080) }; };
@@ -88,5 +96,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const v of Object.keys(KP.VIEWS)) console.log(v, Object.keys(KP.VIEWS[v].people).map((w) => { const q = KP.headAt(v, w); return `${w} (${q.x.toFixed(0)}, ${q.y.toFixed(0)}) k ${q.k.toFixed(0)}`; }).join("  "));
     await sheet([...Object.keys(KP.VIEWS).map((v) => ({ svg: grey(v), label: v })), { img: REF + "key-I1.jpg", label: "key I1" }, { img: REF + "key-I5.jpg", label: "key I5" }, { img: REF + "key-I8.jpg", label: "key I8" }], OUT + "/room-grey.jpg", { cols: 6, tw: 190 });
   }
+  const SHOT = { LAMP: ["dread"], FACE: ["dread"], BACK: ["dread"], WALL: ["dread", { door: 0.28 }], LONG: ["dread"], SHELF: ["dread"], GAP: ["dread"], DARK: ["moon"] };
+  if (cmd === "views") await sheet(Object.entries(SHOT).map(([v, [m, o]]) => tile(v, m, null, o)), OUT + "/room-views.jpg", { cols: 4, tw: 290 });
+  if (cmd === "one") { const [v, m] = [a[1], a[2] ?? "dread"], o = a[3] && a[3][0] === "{" ? JSON.parse(a[3]) : SHOT[v][1] ?? {}; await sheet([tile(v, m, null, o)], `${OUT}/one-${v}-${m}.jpg`, { cols: 1, tw: 760 }); }
   if (cmd === "props") await sheet(propTiles(), OUT + "/props.jpg", { cols: 4, tw: 290, th: 290 });
 }

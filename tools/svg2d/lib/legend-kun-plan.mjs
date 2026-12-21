@@ -6,14 +6,14 @@
 //   KP.at(view, [x, y, h])       -> { x, y, k } any plan point; k = woman hh there.       KP.SLATS = [{ y0, y1, g }] the floor slats (y range + the gap behind them, cm), KP.WIDEGAP = the one 2.7 cm gap where the nail drops.
 // UNITS plan cm: x east (right in LAMP), y south (toward the LAMP camera), h up from the floor. hh (Mama's head height) = 25.5 cm; k = px per hh = 25.5 * cam.project(p).s.
 // THE ROOM x 0..480, y 0..400, eave h 262 at the walls, ridge above. North wall y 0: WINDOW (left), POSTN, bare woven wall (the shadow's stage), SHELF (right). West wall x 0: the DOOR (narrow planks, opens inward, hinge at its SOUTH jamb), ladder and river outside; bare wall north of it.
-//   MAT + the two sitters in the middle; low TABLE with the lamp behind them on the right; STOVE + kettle + water jar in the SE corner; Papa's hat on a peg on the west wall south of the door.
+//   MAT + the two sitters in the middle; low TABLE with the lamp behind them on the right; STOVE + kettle under the window, the water JAR on the bare wall beside the post; Papa's hat on a peg on the west wall north of the door (over the girl's corner), an empty peg beside it for his lantern.
 // MAMA sits 3/4 facing screen right, the GIRL kneels to her west at the same depth. She stumbles back WEST to the wall beside the door (WALLGIRL). LAST FRAME: roles swapped on the same two places, same camera as frame 0.
 // ALL PEOPLE VIEWS HAVE PITCH 0 (a shift lens): verticals stay vertical on screen in every one of them; only SHELF and GAP look down.
 import { camera as cam3 } from "./legend-kuchi-world.mjs";
 export const HH = 25.5, GIRLHH = 0.88;
 export const ROOM = { x0: 0, x1: 480, y0: 0, y1: 400, eave: 262, ridge: 370, slat: 9, gap: 1.1 };      // floor slats run east-west, gaps 1.1 cm
 export const WINDOW = { x0: 86, x1: 158, h0: 71, h1: 178 }, POSTN = { x: 166, y: 8, w: 15 }, SHELF = { x0: 312, x1: 424, h: 157, d: 27 }, TIN = [336, 14, 157];
-export const DOOR = { y0: 148, y1: 204, h: 172, hinge: 204, max: 130 }, HAT = [0, 262, 160], STOVE = [420, 340], JAR = [452, 262];   // open 0..1 = 0..130 deg; "a hand open" = 0.28
+export const DOOR = { y0: 148, y1: 204, h: 172, hinge: 204, max: 130 }, HAT = [0, 62, 166], STOVE = [118, 30, 0], JAR = [206, 24, 0];   // open 0..1 = 0..130 deg; "a hand open" = 0.28
 export const MAT = { x0: 112, x1: 344, y0: 146, y1: 236 }, TABLE = { x0: 276, x1: 396, y0: 84, y1: 140, h: 54 }, LAMP = [298, 124, 54];           // lamp foot on the table; flame at h 54 + 25
 export const FLAME = [298, 124, 79];
 export const WIDEGAP = { y0: 98.6, y1: 101.3 };
