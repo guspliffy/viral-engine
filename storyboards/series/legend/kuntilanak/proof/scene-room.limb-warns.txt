@@ -12,6 +12,5 @@ intended S08 LEG_POP girl.* the same stumble; her feet are below the frame
 intended S27 HAND_POP kun.* the whole ghost slides down into the picture in 6 frames
 intended S28 HAND_IN_FACE kun.far her far hand comes from behind the girl's head, drawn under it
 intended S28 HAND_IN_FACE girl.far the hand holds the back of her mother's head, on the nail spot
-intended S28 WRIST_BEND girl.far 1.5 deg over while the arms fly up
 intended S16 LEG_RATIO mama.R 0.01 over, under the skirt
 intended S22 ARM_POP kun.* the whole ghost flies up to the beams
