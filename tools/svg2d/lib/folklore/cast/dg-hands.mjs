@@ -29,7 +29,7 @@ export const ss = (a, b, v) => ease((v - a) / (b - a));
 export const mid = (a, b, u = 0.5) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 export const rotP = (p, a) => { const c = Math.cos(a * D), s = Math.sin(a * D); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
 export const lineW = (k) => 0.0125 * k + 2;                                      // the keys' line: 7 px at k 400, 3.5 px at k 120
-export const SKIN = { klara: { f: "#f0cfae", s: "#d6a886" }, dg: { f: "#dfd3cb", s: "#b7a9b0" }, mama: { f: "#efc9a4", s: "#d3a07c" }, papa: { f: "#e6b88e", s: "#c48f68" } };
+export const SKIN = { klara: { f: "#f0cfae", s: "#d6a886" }, dg: { f: "#e5d3c8", s: "#bda8ac" }, mama: { f: "#efc9a4", s: "#d3a07c" }, papa: { f: "#e6b88e", s: "#c48f68" } };
 
 // ---------- drawing tools (screen px)
 // a closed or open curve through hand-typed points; [x, y, 1] = a cut corner

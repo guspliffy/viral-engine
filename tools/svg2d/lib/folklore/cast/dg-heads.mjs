@@ -32,7 +32,7 @@ const R1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180;
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 
 export const GIRL_COL = { skin: "#f0cfae", skinS: "#d6a886", skinL: "#fff0d2", blush: "#ea8f7c", hair: "#7a3c2a", hairS: "#54272a", hairL: "#b5622f", white: "#fff6e8", whiteS: "#dcc4b8", iris: "#58291b", irisD: "#2e1516", irisL: "#7c4227", pupil: "#170c12", glint: "#fff4dc", lip: "#8c3a30", mouth: "#2e1018", tongue: "#a8434a", bow: "#f2deb0", bowS: "#cfa678", tear: "#e4f0fa", tearS: "#8fb4dc", ink: INK };
-export const DG_COL = { ...GIRL_COL, skin: "#dfd3cb", skinS: "#b7a9b0", skinL: "#efe8e4", blush: "#d9a9a4" };
+export const DG_COL = { ...GIRL_COL, skin: "#e5d3c8", skinS: "#bda8ac", skinL: "#efe8e4", blush: "#d9a9a4" };
 export const girlCol = (double) => (double ? DG_COL : GIRL_COL);
 export const MAMA_COL = { ...GIRL_COL, skin: "#efc9a4", skinS: "#d3a07c", hair: "#7d402b", hairS: "#57292a", hairL: "#b8682f", iris: "#3c201d", irisD: "#241216", irisL: "#5e3528", lip: "#96423a", line: "#8e4e3c" };
 export const PAPA_COL = { ...GIRL_COL, skin: "#e6b88e", skinS: "#c48f68", hair: "#553028", hairS: "#3a1f22", hairL: "#7e4a34", iris: "#351d1b", irisD: "#201016", irisL: "#523026", lip: "#6e3430", line: "#8a4a38" };

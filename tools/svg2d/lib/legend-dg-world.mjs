@@ -62,7 +62,7 @@ export const VIEWS = {
   "MAMA-LEAN": V([20, 330, 100], 14, -4, 1150, 900, []),                                   // 12a: Mama leans down into the camera (Klara / dg height)
   "MIRROR": V([-262, 540, 132], -33, 2, 5200, 900, ["front", "leaf"]),                             // 13-15: past the backs at Papa with the mirror
   "DOOR-FACE": V([112, 345, 112], 180, 0, 2300, 880, []),                                 // 14, 16, 19, 20: her face on the doorstep
-  "YARD": V([64, 352, 128], 186, 8, 980, 860, ["front"]),                                 // 17: past her shoulder, the smooth white yard
+  "YARD": V([64, 352, 128], 186, 8, 980, 860, ["front", "leaf"]),                                 // 17: past her shoulder, the smooth white yard
   "HANDS": V([-44, 349, 96], 0, 6, 2000, 960, ["front"]),                                     // 18, 21: Mama's hand and Klara's
   "SWAP": V([0, 462, 108], -90, 0, 1330, 830, ["front", "leaf"], 540),                     // 23: as PANE, without the pane
   "MIRROR-BACK": V([345, 20, 138], 126, 6, 1500, 800, []),                           // 26: the wooden back, the girl and Papa look into it toward us
@@ -82,7 +82,7 @@ export const SPOTS = {
   mama18: S("mama", 78, 372, 190), klara18: S("klara", 82, 326, 185), papa18: S("papa", 44, 304, 190), mama22: S("mama", 30, 372, 190), klara22: S("klara", 42, 322, 180), dg22: S("dg", -30, 330, 0, ST),
   dg23: S("dg", -23, 376, 0, 0), klara23: S("klara", 23, 378, 180, 0), papa25: S("papa", 150, 300, 185), dg25: S("dg", 60, 330, 0), papa26: S("papa", 196, 178, -48), dg26: S("dg", 232, 172, -50), mama28: S("mama", 158, 72, 20, -55), dg28: S("dg", 188, 66, 200, -22),
 };
-export const MIRROR_AT = { wall: { at: PLAN.WALLMIRROR, yaw: 90, tilt: 0 }, 15: { at: [170, 260, 112], yaw: 144, tilt: 0 }, 26: { at: [262, 124, 62], yaw: 126, tilt: 0 }, 28: { at: [172, 3, 146], yaw: 90, tilt: -9 } };
+export const MIRROR_AT = { wall: { at: PLAN.WALLMIRROR, yaw: 90, tilt: 0 }, 15: { at: [170, 260, 101], yaw: 144, tilt: 0 }, 26: { at: [262, 124, 62], yaw: 126, tilt: 0 }, 28: { at: [172, 3, 146], yaw: 90, tilt: -9 } };
 export function mirrorFrame(m) {
   const a = m.yaw * D2R, t = (m.tilt || 0) * D2R, n = [Math.cos(a) * Math.cos(t), Math.sin(a) * Math.cos(t), Math.sin(t)], r = [Math.sin(a), -Math.cos(a), 0];      // r = screen right for someone who looks at the glass
   const u = [-Math.cos(a) * Math.sin(t), -Math.sin(a) * Math.sin(t), Math.cos(t)]; return { c: m.at, n, r, u };
