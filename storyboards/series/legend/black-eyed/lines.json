@@ -1,0 +1,199 @@
+{
+ "_about": "The Black-Eyed Children (USA), folklore recipe A, v2 21 Dec 2026 (v1 + swipe review 1). Speakers: N narrator, B the black-eyed boy (11), G the black-eyed small girl (6), J June (11), S Sam (6), M Mom (phone). VoxCPM2; narrator read 15 % faster. Never write the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "B": {
+   "ref": "engine/voice/targets/teo-ref.wav",
+   "style": "a boy of eleven, polite, flat, too calm"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of six, thin and small"
+  },
+  "J": {
+   "ref": "engine/voice/targets/zoe-girl-D3.wav",
+   "style": "a girl of eleven, brave, nervous"
+  },
+  "S": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a little boy of six"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of 35 on a telephone, warm"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "B",
+   "Can we come in? It's so cold.",
+   "polite, calm, no shiver at all"
+  ],
+  [
+   "L02",
+   "N",
+   "Never say yes to the black-eyed children.",
+   "low, close, dark"
+  ],
+  [
+   "L03",
+   "N",
+   "June could see her own breath. But not theirs.",
+   "quick, uneasy"
+  ],
+  [
+   "L04",
+   "B",
+   "You have to say it, June.",
+   "friendly, patient, cold underneath"
+  ],
+  [
+   "L05",
+   "N",
+   "Say yes, and by morning, the smallest one is gone.",
+   "grim, slow at the end"
+  ],
+  [
+   "L06",
+   "S",
+   "They look so cold. Can they come...",
+   "a sorry little boy, stops suddenly"
+  ],
+  [
+   "L07",
+   "N",
+   "She called Mom. The line was dead.",
+   "plain, quick"
+  ],
+  [
+   "L08",
+   "G",
+   "We can see you.",
+   "sweet, singing a little"
+  ],
+  [
+   "L09",
+   "B",
+   "Let us in!",
+   "a furious shout"
+  ],
+  [
+   "L10",
+   "G",
+   "He left me here. I can't feel my feet.",
+   "crying softly"
+  ],
+  [
+   "L11",
+   "N",
+   "Then she stopped crying. She stopped moving, too.",
+   "quiet, worried"
+  ],
+  [
+   "L12",
+   "J",
+   "I won't say yes. I'll just give her the blanket.",
+   "talking herself into it"
+  ],
+  [
+   "L13",
+   "S",
+   "June, don't! You saw her eyes!",
+   "desperate little boy"
+  ],
+  [
+   "L14",
+   "N",
+   "The little hand was colder than the snow.",
+   "very close"
+  ],
+  [
+   "L15",
+   "B",
+   "Now can we come in?",
+   "soft, pleased"
+  ],
+  [
+   "L16",
+   "J",
+   "I can't feel my hand.",
+   "shaky, small"
+  ],
+  [
+   "L17",
+   "S",
+   "I thought the phone was broken.",
+   "small, scared"
+  ],
+  [
+   "L18",
+   "M",
+   "June, honey? You sound scared. Should I come home?",
+   "warm, worried, on a telephone"
+  ],
+  [
+   "L19",
+   "J",
+   "Yes! Mom, please, yes!",
+   "bursting with relief, crying"
+  ],
+  [
+   "L20",
+   "B",
+   "Thank you, June.",
+   "very calm"
+  ],
+  [
+   "L21",
+   "J",
+   "Sam! Take my hand!",
+   "shouting, frightened"
+  ],
+  [
+   "L22",
+   "J",
+   "Sam? Squeeze my hand if it's you.",
+   "very quiet, breathless"
+  ],
+  [
+   "L23",
+   "S",
+   "June? Where are you? It's me!",
+   "frightened little boy, behind a door"
+  ],
+  [
+   "L24",
+   "J",
+   "Don't listen, Sam. It even sounds like you.",
+   "very quiet, urgent"
+  ],
+  [
+   "L25",
+   "S",
+   "June, please! Open the door!",
+   "crying little boy, behind a door"
+  ],
+  [
+   "L26",
+   "J",
+   "They're gone, Sam. They're gone.",
+   "breathing out, relieved"
+  ],
+  [
+   "L27",
+   "N",
+   "Two came. And two left.",
+   "slow, dark"
+  ],
+  [
+   "L28",
+   "G",
+   "It's so cold.",
+   "small, sweet, right at your ear"
+  ]
+ ]
+}
