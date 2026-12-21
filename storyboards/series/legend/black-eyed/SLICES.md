@@ -73,7 +73,7 @@ except where a shot opens it.
 - Mouths: one `makeTalk({ lines, vo: VO, scream: [], loud: ["L09", "L21"] })`; `x.talk(id, t)` = 0 after `voEnd[id] + .03`. Text from lines.json, times from words.json (L06 reads "Can they come..." though the take's last word is long).
 - Kit `x` = { u, t0, t1, shot, T, TIM, cut, LINE, talk, word, wordEnd, face, cap(y) }.
 - Captions: Jorōgumo's options; KEY = /never|yes|black-eyed|breath|theirs|say|june|smallest|gone|dead|see|stopped|blanket|eyes|hand|colder|come|mom|thank|cold|squeeze|listen|door|left/i, colour "#ffc04a". No caption at t >= cue.black.
-- **End:** from `cues.black[0]` (99.48) a full black frame, nothing else, to END 100.05 (a whole frame at 30 fps: 3001.5 -> cut the render at frame 3001).
+- **End:** from `cues.black[0]` (99.48) a full black frame, nothing else, to the last frame. 100.05 s is 3001.5 frames: render 3001 frames (100.033 s), so the film ends on a whole frame.
 - `kit.mjs` (tested code, copy it):
 
 ```js
