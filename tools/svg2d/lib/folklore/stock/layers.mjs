@@ -33,7 +33,7 @@
 //     (neck axis toward the feet: computed, `dir` is not used); wide = [ridge, mattress side] half-width factors (default [1, 0.5]); quilt.a alone derives the shade.
 //     Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
-import { drawStock } from "./stock.mjs";
+import { drawStock, headScaled } from "./stock.mjs";
 import { FINE } from "./draw.mjs";
 import { fineOf } from "./fine.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
@@ -208,7 +208,7 @@ function spikes(F, c, k) {
   }
   return s;
 }
-const headOf = (person, G) => headFrame(G.R, G.k * (person.headScale ?? 1), person.def.heads[person.id.head]);   // headScale: Black-Eyed K1, opt-in
+const headOf = (person, G) => headFrame(...headScaled(person, G.R, G.k), person.def.heads[person.id.head]);   // headScale: Black-Eyed K1, opt-in (stock.mjs)
 function frecklesLayer(person, G) {
   const { k, pose } = G; if (k < 100) return "";
   const F = headOf(person, G), ex = exprOf(pose);

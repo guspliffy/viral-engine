@@ -299,8 +299,8 @@ function girlFace(F, c, fb, ctx) {
     }
   }
   if (ex.press) {   // pressed-shut lips (Black-Eyed K1; fine + plain): the mouth covered in skin, then a short line 0.06 wide with the corners down 0.008 and a chin tick
-    const mw = 0.08 * (1 - 0.35 * as), mx = fb.fx(0) + s * 0.03 + (prof ? -f * 0.06 : 0), my = fb.my, hw = mw + 0.035, mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
-    out += `<path d="${pathD([F.p(mx - hw, my - 0.07), F.p(mx + hw, my - 0.07), F.p(mx + hw, my + 0.15), F.p(mx - hw, my + 0.15)])}" fill="${c.skin}"/>`;
+    const mw = 0.08 * (1 - 0.35 * as), mx = fb.fx(0) + s * 0.03 + (prof ? -f * 0.06 : 0), my = fb.my, hw = mw + 0.012, mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
+    out += `<path d="${smoothD([F.p(mx - hw, my - 0.035), F.p(mx, my - 0.05), F.p(mx + hw, my - 0.035), F.p(mx + hw, my + 0.05), F.p(mx, my + 0.065), F.p(mx - hw, my + 0.05)], true, 0.3)}" fill="${c.skin}"/>`;
     const a = mk(-0.06, 0.008), b = mk(0.06, 0.008), m = mk(0, -0.008), t0 = mk(-0.018, 0.12), t1 = mk(0.018, 0.12), tm = mk(0, 0.13);
     out += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${c.mouth ?? "#6a2a38"}" stroke-width="${n(Math.max(1.5, (sp.mouthW ?? 0.022) * k))}" stroke-linecap="round"/>`
       + `<path d="M${n(t0[0])},${n(t0[1])} Q${n(tm[0])},${n(tm[1])} ${n(t1[0])},${n(t1[1])}" fill="none" stroke="${c.skinS}" stroke-width="${n(lineW(k))}" stroke-linecap="round"/>`;

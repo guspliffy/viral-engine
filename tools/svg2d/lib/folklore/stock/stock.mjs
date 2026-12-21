@@ -188,6 +188,13 @@ function legSvg(ctx, S, fit, foot) {
 
 // Several people on one svg: call resetIds() ONCE per sheet / frame before the first drawStock (clip ids are counted per sheet; a reset
 // between figures makes ids collide and irises / hair crescents vanish). drawStock itself never resets.
+// person.headScale (Black-Eyed K1, opt-in; absent = 1): the head drawn at that x of the stock head, the CHIN staying where it was (the head grows upward, the neck keeps its length).
+// Returns [R, k] for headFrame: R with the head centre moved along its own axis, k the head's own px per head height.
+export function headScaled(person, R, k) {
+  const hs = person.headScale ?? 1; if (hs === 1) return [R, k];
+  const sh = person.def.heads[person.id.head], c = sh.chin / (1.05 + sh.chin), tl = (R.head.tilt ?? 0) * D2R, d = (hs - 1) * c * k;
+  return [{ ...R, head: { ...R.head, x: R.head.x + d * Math.sin(tl), y: R.head.y - d * Math.cos(tl) } }, k * hs];
+}
 export function drawStock(person, pose0 = {}, at = {}, o = {}) {
   const keep = FINE.on;
   if (person.fine != null) FINE.on = fineOf(person.fine);   // the fine finish (fine.mjs) for this figure; false switches it off inside fineArt
@@ -198,7 +205,7 @@ function drawStock0(person, pose0, at, o) {
   const def = person.def, k = at.k ?? 100, at2 = FINE.on ? { ...at, k, soft: true } : { ...at, k }, pose = def.pose ? def.pose(pose0, at2) : pose0, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
   const C = (v) => (v == null ? null : v[0] === "#" ? v : o.map?.[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
-  const sp = def.faceSpec(id), F = headFrame(R, k * (person.headScale ?? 1), def.heads[id.head]), B = bodyFrame(R, k, P), e = exprOf(pose), fold = pose.fold ?? {};
+  const sp = def.faceSpec(id), F = headFrame(...headScaled(person, R, k), def.heads[id.head]), B = bodyFrame(R, k, P), e = exprOf(pose), fold = pose.fold ?? {};
   const ctx = { R, k, P, F, B, c, id, pose, e, fold, owner: person.owner, at: at2, sp, fineKind: FINE.on ? person.kind : null };
   for (const S of ["L", "R"]) if (fold[S]) foldArm(ctx, S, fold[S]);
   const fit = def.outfit(ctx), hair = def.hair(F, c, ctx);
