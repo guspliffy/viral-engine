@@ -49,7 +49,9 @@ import { dress } from "./folklore/finish.mjs";
 const { M, E, INK, n, lerp, clamp, hash, mix } = LB;
 const D2R = Math.PI / 180, TAU = Math.PI * 2;
 const sm = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
-const P2 = (p) => `${n(p[0])},${n(p[1])}`;
+let PREC = 1;
+const fx = (v) => (PREC ? Math.round(v * 10) / 10 : Math.round(v));
+const P2 = (p) => `${fx(p[0])},${fx(p[1])}`;
 const poly = (pts) => "M" + pts.map(P2).join("L") + "Z";
 const smooth = (pts, closed = true, ten = 0.5) => LB.smoothPath(pts, closed, ten);
 const bboxOf = (pts) => { const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
@@ -172,11 +174,11 @@ const motifD = (kind, mp) => {
   let d = "";
   if (kind === "leaf") {
     d += lens(mp, [0, 0.36], [0, -0.3], 0.05);
-    for (const y of [0.2, 0.02, -0.16]) d += lens(mp, [0, y], [-0.27, y - 0.13], 0.12) + lens(mp, [0, y], [0.27, y - 0.13], 0.12);
-    d += lens(mp, [0, -0.14], [0, -0.38], 0.16);
+    for (const y of [0.16, -0.06]) d += lens(mp, [0, y], [-0.27, y - 0.14], 0.12) + lens(mp, [0, y], [0.27, y - 0.14], 0.12);
+    d += lens(mp, [0, -0.2], [0, -0.38], 0.15);
   } else {
-    for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4, L = i % 2 ? 0.22 : 0.37; d += lens(mp, [0, 0], [Math.cos(an) * L, Math.sin(an) * L], 0.11); }
-    d += poly(Array.from({ length: 6 }, (_, i) => mp([Math.cos(i * 1.047) * 0.07, Math.sin(i * 1.047) * 0.07])));
+    const pts = []; for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8, r = i % 2 ? 0.115 : (i % 4 ? 0.25 : 0.38); pts.push(mp([Math.cos(an) * r, Math.sin(an) * r])); }
+    d += poly(pts);
   }
   return d;
 };
@@ -197,8 +199,9 @@ const LIGHT = (() => { const v = [-0.42, 0.5, 0.75], l = Math.hypot(...v); retur
 
 // S(u, v) -> [x, y (screen px, y down, before pitch), z (toward the camera; 0 = the body's middle)]. c = { pitch, pp (px a patch), lw (ink px), seed, creases, holes, extraBack, extraFront, over, zs }
 function renderCloth(S, c) {
+  PREC = c.pp >= 160 ? 1 : 0;
   const pr = (c.pitch ?? 10) * D2R, sp = Math.sin(pr), cp = Math.cos(pr), pp = c.pp, seed = c.seed ?? 1, lw = c.lw;
-  const su = pp >= 70 ? 3 : pp >= 38 ? 2 : 1, sv = pp >= 95 ? 2 : 1, RU = NU * su * 2, RV = NV * sv * 2, scr = (p) => [p[0], p[1] + p[2] * sp];
+  const su = pp >= 60 ? 2 : 1, sv = 1, RU = NU * su * 2, RV = NV * sv * 2, scr = (p) => [p[0], p[1] + p[2] * sp];
   const G = [];
   for (let b = 0; b <= RV; b++) { G[b] = []; for (let a = 0; a <= RU; a++) {
     let u = a / RU, v = b / RV;
@@ -211,7 +214,7 @@ function renderCloth(S, c) {
     const pk = patchOf(i, j), a0 = i * su * 2, a1 = (i + 1) * su * 2, b0 = j * sv * 2, b1 = (j + 1) * sv * 2;
     const pc = [G[b0][a0], G[b0][a1], G[b1][a1], G[b1][a0]], sc = pc.map(scr);
     // outline: every grid point round the patch
-    const ring = []; for (let a = a0; a < a1; a++) ring.push(G[b0][a]); for (let b = b0; b < b1; b++) ring.push(G[b][a1]); for (let a = a1; a > a0; a--) ring.push(G[b1][a]); for (let b = b1; b > b0; b--) ring.push(G[b][a0]);
+    const am = (a0 + a1) / 2, bm = (b0 + b1) / 2, ring = [G[b0][a0], G[b0][am], G[b0][a1], G[bm][a1], G[b1][a1], G[b1][am], G[b1][a0], G[bm][a0]];
     const ringS = ring.map(scr); allPts.push(...ringS);
     const nP = normalOf(...pc), face = nP[0] * view[0] + nP[1] * view[1] + nP[2] * view[2], zc = (pc[0][2] + pc[1][2] + pc[2][2] + pc[3][2]) / 4;
     let g = "";
@@ -221,7 +224,7 @@ function renderCloth(S, c) {
       const d = clamp((0.62 - lam) / 1.15), qd = Math.round(d * 5) / 5, baseC = M[pk.base], tone = M[pk.base + "T"];
       const col = fc < 0.04 ? mix(tone, M[pk.base + "L"], 0.45) : mix(baseC, tone, qd * 0.92);
       used.add(col);
-      const pts = [q[0], G[y0][x0 + 1], q[1], G[y0 + 1][x0 + 2], q[2], G[y0 + 2][x0 + 1], q[3], G[y0 + 1][x0]].map(scr);
+      const pts = (pp >= 45 ? [q[0], G[y0][x0 + 1], q[1], G[y0 + 1][x0 + 2], q[2], G[y0 + 2][x0 + 1], q[3], G[y0 + 1][x0]] : q).map(scr);
       g += `<path d="${poly(pts)}" fill="${col}" stroke="${col}" stroke-width="0.8" stroke-linejoin="round"/>`;
     }
     g += `<path d="${poly(ringS)}" fill="none" stroke="${seam}" stroke-width="${n(Math.max(0.9, lw * 0.5))}" opacity="0.5" stroke-linejoin="round"/>`;
@@ -351,11 +354,138 @@ export function blanket(state, a, t, o = {}) {
   cfg.holes = holes; cfg.over = over.join(""); cfg.extraBack = back;
   const R = renderCloth(S, cfg);
   let backS = R.back, frontS = R.front;
-  if (o.fine !== false && k >= 60) {
-    const map = {}; for (const c of R.used) map[c] = { kind: "weave", a: 0.3, size: 1 };
-    const od = { k, min: Math.max(16, pp * 0.35), light: M.bCream };
+  if (o.fine !== false && k >= 200) {
+    const map = {}; for (const c of R.used) map[c] = { kind: "weave", a: 0.32, size: 1, max: 14 };
+    const od = { k, min: Math.max(20, pp * 0.4), light: M.bCream, budget: 160 };
     backS = dress(backS, map, od); frontS = dress(frontS, map, od);
   }
   blanket.LAST = { bytes: backS.length + frontS.length, pieces: R.pieces, bbox: R.bbox, state };
   return { back: backS, front: frontS, at };
 }
+
+// ================================================================ TELEPHONE
+export const phoneFront = (c, k) => ({ c, ex: [k, 0], ey: [0, -k], ez: [0, 0] });
+export function phoneView(cam, at = BW.PLAN.PHONE.at) {
+  const wallY = BW.PLAN.PHONE.at[1] ?? 238, p = (dx, dh, dy = 0) => cam.project([at[0] + dx, wallY + dy, at[2] + dh]), c = p(0, 0), px = p(1, 0), py = p(0, 1), pz = p(0, 0, -1);
+  return { c: [c.x, c.y], ex: [px.x - c.x, px.y - c.y], ey: [py.x - c.x, py.y - c.y], ez: [pz.x - c.x, pz.y - c.y] };
+}
+const HS = 0.9;   // the handset is drawn 23 cm long in local units, squashed to 20.9
+const HAND_OUT = [[-3.4, 11], [0, 11.6], [3.4, 11], [3.9, 8.6], [3.3, 6.4], [1.9, 5], [1.8, 0], [1.9, -5], [3.3, -6.4], [3.9, -8.6], [3.4, -11], [0, -11.6], [-3.4, -11], [-3.9, -8.6], [-3.3, -6.4], [-1.9, -5], [-1.8, 0], [-1.9, 5], [-3.3, 6.4], [-3.9, 8.6]];
+const ell = (cx, cy, rx, ry, N = 20) => Array.from({ length: N }, (_, i) => [cx + Math.cos(i / N * TAU) * rx, cy + Math.sin(i / N * TAU) * ry]);
+// the coiled cord between two screen points: a true spring (prolate cycloid) along a hanging curve; turns fixed, pitch widens as it stretches
+function cordSvg(P0, P1, lenCm, ks, o = {}) {
+  const d = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]) || 1, arc = Math.max(lenCm * ks, d * 1.02), s = Math.sqrt(Math.max(0, 3 * d * (arc - d) / 8)) + 0.02 * d;
+  const ctl = [(P0[0] + P1[0]) / 2 + (o.side ?? 0) * s * 0.3, (P0[1] + P1[1]) / 2 + 2 * s], r = Math.max(1.1, 0.75 * ks), turns = o.turns ?? 64, N = turns * 7, pts = [];
+  const B = (t) => [(1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * ctl[0] + t * t * P1[0], (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * ctl[1] + t * t * P1[1]];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, c = B(t), c2 = B(Math.min(1, t + 0.002)), c1 = B(Math.max(0, t - 0.002)), tx = c2[0] - c1[0], ty = c2[1] - c1[1], l = Math.hypot(tx, ty) || 1, Tx = tx / l, Ty = ty / l, th = TAU * turns * t, fade = Math.min(1, t * 40, (1 - t) * 40);
+    pts.push([c[0] - Ty * r * Math.sin(th) * fade + Tx * r * 1.05 * -Math.cos(th) * fade, c[1] + Tx * r * Math.sin(th) * fade + Ty * r * 1.05 * -Math.cos(th) * fade]);
+  }
+  const w = Math.max(1.3, 0.3 * ks), pr = PREC; PREC = ks >= 12 ? 1 : 0;
+  const dd = "M" + pts.map(P2).join("L"); PREC = pr;
+  return `<path d="${dd}" fill="none" stroke="${INK}" stroke-width="${n(w)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="${mix(INK, M.phone, 0.4)}" stroke-width="${n(w * 0.4)}" opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+// the handset in its own cm frame (origin = middle of the handle, y up) mapped to the screen by f; ks px per cm
+function handsetSvg(f, ks, o = {}) {
+  const lw = clamp(ks * 0.13, 1.4, 4.2), sk = (pts) => pts.map((p) => f(p[0], p[1] * HS));
+  let s = "";
+  const out = smooth(sk(HAND_OUT), true, 0.4);
+  s += `<path d="${out}" fill="${M.phone}" stroke="${INK}" stroke-width="${n(lw * 2)}" stroke-linejoin="round"/>`;
+  // shade down the left of the handle and under the cups, a lit band on the right
+  s += `<path d="${smooth(sk([[-3.9, 8.6], [-3.3, 6.4], [-1.9, 5], [-1.8, 0], [-1.9, -5], [-3.3, -6.4], [-3.9, -8.6], [-3.4, -11], [-2.2, -10.2], [-2.7, -8.6], [-1.3, -5.4], [-1.1, 0], [-1.3, 5.4], [-2.7, 8.6], [-2.2, 10.2], [-3.4, 11]]), true, 0.3)}" fill="${M.phoneS}"/>`;
+  s += `<path d="${smooth(sk([[1.2, 4.6], [1.4, 0], [1.2, -4.6], [1.0, -4.6], [0.8, 0], [1.0, 4.6]]), true, 0.2)}" fill="${mix(M.phone, M.bStitch, 0.5)}" opacity="0.7"/>`;
+  for (const y of [-2.6, -0.9, 0.9, 2.6]) s += `<path d="M${P2(f(-1.7, y * HS))}L${P2(f(1.7, y * HS))}" stroke="${M.phoneS}" stroke-width="${n(Math.max(1, lw * 0.7))}" stroke-linecap="round" fill="none"/>`;
+  for (const sg of [1, -1]) {   // the cups: a rim ring; the inner face (perforated) when asked
+    const cy = sg * 8.6, rim = smooth(sk(ell(0, cy, 3.0, 2.2)), true, 0.5);
+    s += `<path d="${rim}" fill="${o.inner ? M.phoneS : M.phone}" stroke="${INK}" stroke-width="${n(lw)}" stroke-linejoin="round" opacity="0.95"/>`;
+    if (o.inner && ks >= 5) {
+      const dots = [[0, 0]]; for (let i = 0; i < 6; i++) dots.push([Math.cos(i * 1.047) * 1.15, Math.sin(i * 1.047) * 0.85]); if (ks >= 14) for (let i = 0; i < 12; i++) dots.push([Math.cos(i * 0.5236 + 0.26) * 2.2, Math.sin(i * 0.5236 + 0.26) * 1.6]);
+      s += dots.map(([dx, dy]) => `<path d="${poly(ell(0, 0, 0.26, 0.2 * 1, 7).map(([x, y]) => f(x + dx, (y + dy + cy) * HS / HS)))}" fill="${INK}" stroke="none"/>`.replace("</path>", "")).join("");
+    }
+  }
+  return s;
+}
+export function handset(x, y, k, rot, o = {}) {
+  const c = Math.cos(rot * D2R), sn = Math.sin(rot * D2R), f = (px, py) => [x + (px * c - (-py) * sn) * k, y + (px * sn + (-py) * c) * k];
+  const port = f(0, -11.6 * HS);
+  let s = "";
+  if (o.cordTo) s += cordSvg(port, o.cordTo, o.cordLen ?? 90, k, { side: 1 });
+  s += handsetSvg(f, k, o);
+  handset.LAST = { port, grip: [x, y] };
+  return s;
+}
+export function holdSpec(k, st = {}) {
+  return { id: "bek-phone", grip: [0, 0], len: 23 * k, k, turn: true, rot0: 0, draw: (x, y, rot) => handset(x, y, k, rot, { cordTo: st.cordTo, inner: st.inner ?? false }) };
+}
+export function phone(view, t, o = {}) {
+  const { c, ex, ey, ez } = view, m = (x, y, z = 0) => [c[0] + ex[0] * x + ey[0] * y + ez[0] * z, c[1] + ex[1] * x + ey[1] * y + ez[1] * z], ks = Math.hypot(ey[0], ey[1]), lw = clamp(ks * 0.12, 1.4, 4);
+  const ring = clamp(o.ring ?? 0), recv = o.receiver ?? "hung", seed = o.seed ?? 1, shake = ring * Math.sin(TAU * 17 * t) , jit = ring * Math.sin(TAU * 23 * t + 1);
+  const hx = ring ? 0.12 * jit : 0;   // the whole housing trembles a hair
+  const m2 = (x, y, z = 0) => m(x + hx, y, z);
+  let s = "";
+  // socket + cord first (behind the housing)
+  const socket = m2(-4.2, -17.1), L = o.cordLen ?? 90;
+  let portP, handSvgFn = null, grip, cent;
+  if (recv === "hung") {
+    const rot = shake * 2.2, cr = Math.cos(rot * D2R), sr = Math.sin(rot * D2R), oy = 7.6 + ring * 0.28 * jit;
+    const f = (px, py) => { const yy = py * HS; return m2(px * cr + yy * sr + (ring ? 0.1 * shake : 0), -px * sr + yy * cr + oy, 1.2); };
+    portP = f(0, -11.6); handSvgFn = () => handsetSvg(f, ks, o); cent = f(0, 0); grip = cent;
+  } else if (recv === "dangle") {
+    const th = (o.swing ?? 14) * Math.exp(-t * 0.35) * Math.sin(TAU * t * 0.62) * D2R, len = 44 * ks, top = [socket[0] + Math.sin(th) * len, socket[1] + Math.cos(th) * len + 0];
+    const rot = 180 + th / D2R, cr = Math.cos(rot * D2R), sr = Math.sin(rot * D2R), f = (px, py) => [top[0] + (px * cr - (-py * HS) * sr) * ks, top[1] + (px * sr + (-py * HS) * cr) * ks + 11.6 * HS * ks * 0];
+    // the handset hangs by its cord end: its port (local 0, -11.6) is the top
+    const ang = rot, f2 = (px, py) => { const q = [px * Math.cos(ang * D2R) - (-py * HS) * Math.sin(ang * D2R), px * Math.sin(ang * D2R) + (-py * HS) * Math.cos(ang * D2R)]; return [top[0] - (0 * Math.cos(ang * D2R) - (11.6 * HS) * Math.sin(ang * D2R)) * ks * -1 + q[0] * ks, top[1] + q[1] * ks]; };
+    portP = top; handSvgFn = () => handsetSvg(f2, ks, o); cent = f2(0, 0); grip = cent;
+    // origin shift so the port sits exactly at `top`: f2 maps local port to top
+    const pp = f2(0, -11.6), dx = top[0] - pp[0], dy = top[1] - pp[1], f3 = (px, py) => { const q = f2(px, py); return [q[0] + dx, q[1] + dy]; };
+    handSvgFn = () => handsetSvg(f3, ks, o); cent = f3(0, 0); grip = cent;
+  } else {
+    const ang = recv.ang ?? 0, hp = recv.hand, cr = Math.cos(ang * D2R), sr = Math.sin(ang * D2R), f = (px, py) => [hp[0] + (px * cr - (-py * HS) * sr) * ks, hp[1] + (px * sr + (-py * HS) * cr) * ks];
+    portP = f(0, -11.6); handSvgFn = () => handsetSvg(f, ks, o); cent = hp; grip = hp;
+  }
+  if (o.cord !== false) s += cordSvg(socket, portP, L, ks, { side: recv === "hung" ? -1 : 1 });
+  // ring arcs, behind the housing edge
+  if (ring > 0.05 && recv === "hung") {
+    const vis = Math.sin(TAU * 8.5 * t) > -0.2 ? 1 : 0.35;
+    for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) { const r = 10.4 + i * 2.3, pts = Array.from({ length: 7 }, (_, q) => { const a = (-30 + q * 10) * D2R; return m2(sg * Math.cos(a) * r, 7.6 + Math.sin(a) * r * 0.9); }); s += `<path d="M${pts.map(P2).join("L")}" fill="none" stroke="${INK}" stroke-width="${n(lw * (1.1 - i * 0.15))}" stroke-linecap="round" opacity="${n(ring * vis * (0.85 - i * 0.2) * 100) / 100}"/>`; }
+  }
+  // housing: soft-shouldered back box, shade on the right, screws, a bottom lip
+  const hp = [[-7.5, 14.8], [-3.5, 17], [0, 17.5], [3.5, 17], [7.5, 14.8], [7.9, 6], [7.9, -6], [7.2, -15.5], [3.6, -17.3], [-3.6, -17.3], [-7.2, -15.5], [-7.9, -6], [-7.9, 6]].map((p) => m2(...p));
+  s += `<path d="${smooth(hp.map((p) => [p[0] + ez[0] * 0.4, p[1] + ez[1] * 0.4 + ks * 0.5]), true, 0.4)}" fill="${INK}" opacity="0.18"/>`;
+  s += `<path d="${smooth(hp, true, 0.4)}" fill="${M.phone}" stroke="${INK}" stroke-width="${n(lw * 2)}" stroke-linejoin="round"/>`;
+  s += `<path d="${smooth([[5.2, 15.2], [7.9, 6], [7.9, -6], [7.2, -15.5], [3.6, -17.3], [5.2, -15], [6.2, -6], [6.2, 6]].map((p) => m2(...p)), true, 0.35)}" fill="${M.phoneS}"/>`;
+  s += `<path d="M${P2(m2(-7.4, -13.6))}Q${P2(m2(0, -15.4))} ${P2(m2(7, -13.6))}" fill="none" stroke="${M.phoneS}" stroke-width="${n(lw * 0.9)}" stroke-linecap="round"/>`;
+  for (const sx of [-5.2, 5.2]) s += `<path d="${poly(ell(0, 0, 0.5, 0.5, 6).map(([x, y]) => m2(sx + x, 14.6 + y)))}" fill="${M.phoneS}" stroke="${INK}" stroke-width="${n(lw * 0.6)}"/>`;
+  // cradle prongs under the handset
+  for (const sg of [-1, 1]) s += `<path d="${smooth([[sg * 4.7, 3], [sg * 6.2, 3.4], [sg * 6.2, 11], [sg * 4.7, 11.4]].map((p) => m2(...p)), true, 0.2)}" fill="${M.phoneS}" stroke="${INK}" stroke-width="${n(lw)}"/>`;
+  // dial or buttons
+  if ((o.dial ?? "rotary") === "rotary") {
+    const dc = [0, -9.6];
+    s += `<path d="${smooth(ell(dc[0], dc[1], 5.4, 5.4, 24).map((p) => m2(...p)), true, 0.5)}" fill="${mix(M.phone, M.phoneS, 0.55)}" stroke="${INK}" stroke-width="${n(lw * 1.2)}"/>`;
+    s += `<path d="${smooth(ell(dc[0], dc[1], 4.8, 4.8, 24).map((p) => m2(...p)), true, 0.5)}" fill="none" stroke="${M.phoneS}" stroke-width="${n(lw * 0.7)}"/>`;
+    for (let i = 0; i < 10; i++) { const a = (50 + i * 29) * D2R, p = m2(dc[0] + Math.cos(a) * 3.85, dc[1] + Math.sin(a) * 3.85), r = Math.max(1.3, ks * 0.55); s += `<path d="${poly(ell(0, 0, r, r * 0.92, 8).map(([x, y]) => [p[0] + x, p[1] + y]))}" fill="${INK}"/>`; }
+    s += `<path d="${smooth(ell(dc[0], dc[1], 1.9, 1.9, 16).map((p) => m2(...p)), true, 0.5)}" fill="${M.phone}" stroke="${INK}" stroke-width="${n(lw * 0.9)}"/>`;
+    s += `<path d="${poly([[4.6, -5.6], [5.9, -6.4], [5.6, -7.6], [4.4, -6.9]].map((p) => m2(...p)))}" fill="${M.phoneS}" stroke="${INK}" stroke-width="${n(lw * 0.7)}"/>`;
+  } else {
+    for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) s += `<path d="${smooth([[-1.25, -0.9], [1.25, -0.9], [1.25, 0.9], [-1.25, 0.9]].map(([x, y]) => m2(-3.2 + q * 3.2 + x, -4.6 - r * 3 + y)), true, 0.15)}" fill="${mix(M.phone, M.phoneS, 0.35)}" stroke="${INK}" stroke-width="${n(lw * 0.8)}" stroke-linejoin="round"/>`;
+  }
+  s += handSvgFn();
+  phone.LAST = { socket, port: portP, handset: cent, grip };
+  return s;
+}
+export function phoneClose(c, w = 700, t, o = {}) {
+  const k = w / (23.2 * HS), x = c[0], y = c[1], ang = o.ang ?? 84;
+  let s = handset(x, y, k, ang, { inner: true, cordTo: o.cordTo ?? [x - w * 0.55, y + 760], cordLen: o.cordLen ?? 110 });
+  const cr = Math.cos(ang * D2R), sn = Math.sin(ang * D2R), f = (px, py) => [x + (px * cr + py * HS * sn) * k, y + (px * sn - py * HS * cr) * k];
+  // scuffs and a worn thumb patch on the handle: short light strokes, hand-cut
+  for (let i = 0; i < 7; i++) { const a = f((hash(i + 3) - 0.5) * 2.2, (hash(i * 2.7) - 0.5) * 10), b = [a[0] + (hash(i * 1.3) - 0.3) * 0.9 * k, a[1] + (hash(i * 4.1) - 0.5) * 0.5 * k]; s += `<path d="M${P2(a)}L${P2(b)}" stroke="${M.bStitch}" stroke-width="${n(Math.max(1.2, k * 0.05))}" stroke-linecap="round" opacity="0.5"/>`; }
+  return s;
+}
+
+// ================================================================ prop shelf helpers (folklore/props/index.mjs entries bek-blanket, bek-phone)
+const shelfMood = (o) => { LB.mood(o.threat != null && o.threat >= 0.55 ? "dark" : "lamp"); };
+export const shelf = {
+  blanket(st = {}, o = {}) { shelfMood(o); const k = (st.k ?? 6) * 23, x = st.x ?? 0, y = st.y ?? 0, a = { k, hh: 23, floor: y, pelvis: [x, y], yaw: 0, sL: [x - k, y - k * 3], sR: [x + k, y - k * 3], neck: [x, y - 3.2 * k] }, B = blanket(st.state ?? "heap", a, st.t ?? 0, { c: [x, y], pitch: 26, fine: false, ...st.o }); return B.back + B.front; },
+  phone(st = {}, o = {}) { shelfMood(o); return phone(phoneFront([st.x ?? 0, st.y ?? 0], st.k ?? 10), st.t ?? 0, { ring: st.ring ?? 0, ...st.o }); },
+  hold: holdSpec,
+};
