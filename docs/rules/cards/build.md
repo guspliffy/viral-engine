@@ -8,11 +8,11 @@ every builder); the findings file `storyboards/series/<series>/FINDINGS-<series>
 
 **1. Design: the base first.** People = the base's stock cast (new head + clothes on a stock body; a new body only
 when the story needs one, built as a reusable stock body); sets, props and light from the base's set bank. New designs
-only for what the base lacks, always the monster: Fable (`creative-director`) designs people and creatures from T1's
-Codex sheet, an Opus `helper` writes any new set, prop or light. Builders, one per subject, ONE wave; the monster is
-coded by Fable itself (a `claude` agent on model `fable`, prompt starting `jonny-ok: Fable builds the creature`; Jonny
-10 Dec 2026), never by an Opus or Sonnet builder. A set a key image shows: the brief's TARGET line. Then ONE Fable
-check of the combined sheets (`FABLE-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch. A
+only for what the base lacks, always the monster: Opus (`creative-director`, pass `model: "opus"`) designs people and
+creatures from T1's Codex sheet (`stage: design`) and codes the monster and other detailed parts itself, once and properly (Jonny 21 Dec
+2026), never a Sonnet builder; an Opus `helper` writes any new set, prop or light. Builders, one per subject, ONE wave.
+A set a key image shows: the brief's TARGET line. Then ONE check of the combined sheets by a FRESH `creative-director`
+(`DESIGN-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch. A
 left-over gets an owner in the shot spec: a fix in one slice, a staging workaround, or a named departure on Jonny's
 draft card.
 
@@ -31,8 +31,8 @@ one items file per slice; ONE Sol batch for the whole film on the PC; the direct
 **Same turn:** the cover Codex job (prompt + 2-3 clean frames).
 
 **4. ONE fix pass:** the director decides every item's how and groups them by slice file; one fresh builder per file,
-one wave, each READs only its items file; Fable's items: a fresh Fable, effort medium. A fault in 2+ slices: ONE Opus
-builder fixes the helper (`opus-rule: lib-root`), proven on the 1b board; slices get no fixer for it. No second check
+one wave, each READs only its items file; the monster's items: a fresh `creative-director`
+(`stage: fix`, effort medium). A fault in 2+ slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`), proven on the 1b board; slices get no fixer for it. No second check
 round: what is still open is hidden by staging, cut, or named on the draft card. Paste the builders' LEARNED bullets
 into the findings file.
 

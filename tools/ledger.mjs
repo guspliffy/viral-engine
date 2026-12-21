@@ -9,7 +9,7 @@
 //   node tools/ledger.mjs --check         exits 1 when a row doesn't have every column
 //   node tools/ledger.mjs add --date 2026-11-12 --video <id> --s 21 --new "set, prop" --lookups 12 --layouts 6
 //        --fix-rounds 2 --unseen 1 --renders 1 --waits 3 --steps 240 --min 180 --machine 60
-//        --director "Fable 5.2 high" --cost 31 --score 7 --notes "..." --test open
+//        --director "Opus high" --cost 31 --score 7 --notes "..." --test open
 //
 // Every flag is needed; an unknown value is "?", never a guess. Reads and writes text only, no dependencies.
 import fs from "node:fs";

@@ -6,6 +6,7 @@
 //   - a builder or clerk with model opus or fable (they are Sonnet in .claude/agents),
 //   - a general-purpose or claude agent without a model (it would inherit the thread's Opus),
 //   - a general-purpose or claude agent on opus/fable whose prompt hands it the builder or clerk role.
+//   - any agent on fable (Jonny 21 Dec 2026: Fable is out of the workflow for now; Opus designs and codes the detailed parts).
 // Escape only when Jonny asked for it: put `jonny-ok: <Jonny's words>` in the prompt (the one escape word of all hooks).
 // A builder may also run on opus by rule (docs/rules/cost.md Roles, 4 Dec 2026): `opus-rule: hero` (the main scary
 // character / criminal from round 1), `opus-rule: lib-root` (a fault in 2+ slices fixed once in the shared lib),
@@ -25,6 +26,10 @@ export function verdict(input) {
   const model = String(t.model || "");
   const prompt = String(t.prompt || "");
   if (/jonny-ok:/i.test(prompt)) return null;
+  if (/fable/i.test(model)) {
+    return "Refused: Fable is out of the workflow for now (Jonny 21 Dec 2026). Designs, the design check and the monster's " +
+      'code go to creative-director on Opus (docs/rules/cost.md "Roles and models").';
+  }
   if (type === "builder" && HARD.test(prompt) && String(t.effort || "") !== "high") {
     return "Refused: this builder does hard work (a design-wave build, a lib fix or a Sol BLOCKING item) and runs at " +
       'effort high: pass effort "high" on the Agent call. Slice builders and other fixers stay at the medium default ' +

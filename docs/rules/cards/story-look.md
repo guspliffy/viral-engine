@@ -21,7 +21,7 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
 8. Write `HANDOFF.md` (his words, Berlin time, message id) and in the same turn ask the coordinator for T2.
 
 **Who:** the thread writes; one `reviewer` pass; Codex/Sol (free, PC) paints; the `clerk` for file chores. No
-builders, no Fable in T1.
+builders in T1.
 
 **Done when:** `STORY.md` locked; refs + build prompts in the clip's project-files design folder; look OK recorded;
 nothing running; T2 asked for. A new look idea waits for the next video (paper 4).

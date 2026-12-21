@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { verdict } from "../../.claude/hooks/no-long-wait.mjs";
 import * as agentContext from "../../.claude/hooks/agent-context.mjs";
-import { agentTranscript, tally, writeFirst, isBuilder, wholeRead, bigImage, isWrite, isRead, roleOf, imageCap, handoffGuard, bgGuard, fableCheck } from "../../.claude/hooks/agent-context.mjs";
+import { agentTranscript, tally, writeFirst, isBuilder, wholeRead, bigImage, isWrite, isRead, roleOf, imageCap, handoffGuard, bgGuard, designCheck } from "../../.claude/hooks/agent-context.mjs";
 import { execFileSync } from "node:child_process";
 import { verdict as modelVerdict } from "../../.claude/hooks/agent-model.mjs";
 import { readFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
@@ -76,7 +76,7 @@ ok("1 isBuilder: typed builder", isBuilder("builder", "x") && !isBuilder("creati
 ok("1 isBuilder: untyped only by a TASK T prompt start", isBuilder("", "  TASK T3: board") && !isBuilder("", "Fable: the builder will use this. OWN: x") && !isBuilder("", "see TASK T3"));
 ok("1 roleOf", roleOf("reviewer") === "reviewer" && roleOf("creative-director") === "creative-director" && roleOf("", "TASK T2") === "builder" && roleOf("clerk") === "helper");
 // 2. role-specific lines
-ok("2 image cap 1600 for fable, 1200 for the rest", imageCap("creative-director") === 1600 && imageCap("reviewer") === 1600 && imageCap("builder") === 1200 && imageCap("thread") === 1200);
+ok("2 image cap 1600 for creative-director and reviewer, 1200 for the rest", imageCap("creative-director") === 1600 && imageCap("reviewer") === 1600 && imageCap("builder") === 1200 && imageCap("thread") === 1200);
 const png15 = join(dir, "sheet15.png");
 execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "color=red:s=1500x900", "-frames:v", "1", "-y", png15]);
 ok("2 1500 px sheet: refused at 1200, read at 1600", bigImage("Read", { file_path: png15 }, imageCap("creative-director")) === "" && bigImage("Read", { file_path: png15 }, imageCap("thread")).includes("--max 1200") && bigImage("Read", { file_path: png }, 1600).includes("--max 1600"));
@@ -115,27 +115,30 @@ ok("5 builder may not write HANDOFF.md or NOTES.md", handoffGuard("Write", { fil
 const sp = (subagent_type, extra = {}, prompt = "TASK T1") => ({ subagent_type, prompt, ...extra });
 ok("7 background builder denied", bgGuard("Agent", sp("builder", { run_in_background: true })).includes("ONE message, run_in_background false"));
 ok("7 foreground builder and other types pass", bgGuard("Agent", sp("builder")) === "" && bgGuard("Agent", sp("helper", { run_in_background: true })) === "" && bgGuard("Bash", sp("builder", { run_in_background: true })) === "");
-// 8. one Fable check
-const fr = mkdtempSync(join(tmpdir(), "hooks-fable-"));
+// 8. one design check
+const fr = mkdtempSync(join(tmpdir(), "hooks-check-"));
 mkdirSync(join(fr, ".git")); mkdirSync(join(fr, "storyboards/series/vid1"), { recursive: true }); mkdirSync(join(fr, "storyboards/series/vid2"), { recursive: true });
-writeFileSync(join(fr, "storyboards/series/vid1/FABLE-CHECK.md"), "done");
+writeFileSync(join(fr, "storyboards/series/vid1/DESIGN-CHECK.md"), "done");
+mkdirSync(join(fr, "storyboards/series/old1"), { recursive: true }); writeFileSync(join(fr, "storyboards/series/old1/FABLE-CHECK.md"), "done");
 const cd = (prompt) => sp("creative-director", {}, prompt);
-ok("8 second Fable check denied", fableCheck("Agent", cd("Check the video in storyboards/series/vid1/ and write FABLE-CHECK.md"), fr).includes("jonny-ok:"));
-ok("8 found from a subfolder cwd (git root) and from a file path", fableCheck("Task", cd("check storyboards/series/vid1/shots.md"), join(fr, "storyboards")) !== "");
-ok("8 first check passes (no FABLE-CHECK.md yet)", fableCheck("Agent", cd("Check the video in storyboards/series/vid2/"), fr) === "");
-ok("8 jonny-ok escape, non-check prompt, other types pass", fableCheck("Agent", cd("check storyboards/series/vid1/ jonny-ok: Jonny said so"), fr) === "" && fableCheck("Agent", cd("design the people for storyboards/series/vid1/"), fr) === "" && fableCheck("Agent", sp("reviewer", {}, "check storyboards/series/vid1/"), fr) === "");
+ok("8 second design check denied", designCheck("Agent", cd("Check the video in storyboards/series/vid1/ and write DESIGN-CHECK.md"), fr).includes("jonny-ok:"));
+ok("8 found from a subfolder cwd (git root) and from a file path", designCheck("Task", cd("check storyboards/series/vid1/shots.md"), join(fr, "storyboards")) !== "");
+ok("8 an older video's FABLE-CHECK.md counts too", designCheck("Agent", cd("Check the video in storyboards/series/old1/"), fr) !== "");
+ok("8 a monster fix after the check passes with its stage line", designCheck("Agent", cd("stage: fix\nfix the claws in storyboards/series/vid1/, check with limbgate"), fr) === "");
+ok("8 first check passes (no DESIGN-CHECK.md yet)", designCheck("Agent", cd("Check the video in storyboards/series/vid2/"), fr) === "");
+ok("8 jonny-ok escape, non-check prompt, other types pass", designCheck("Agent", cd("check storyboards/series/vid1/ jonny-ok: Jonny said so"), fr) === "" && designCheck("Agent", cd("design the people for storyboards/series/vid1/"), fr) === "" && designCheck("Agent", sp("reviewer", {}, "check storyboards/series/vid1/"), fr) === "");
 // the hook binary, end to end (items 5, 7, 8)
 const hook = new URL("../../.claude/hooks/agent-context.mjs", import.meta.url).pathname;
 const runHook = (obj) => execFileSync("node", [hook], { input: JSON.stringify(obj), encoding: "utf8" });
 const denied = (o) => { try { return JSON.parse(runHook(o)).hookSpecificOutput.permissionDecision === "deny"; } catch { return false; } };
 ok("hook binary: 5 big HANDOFF.md Write denied", denied({ hook_event_name: "PreToolUse", tool_name: "Write", cwd: hdir, tool_input: { file_path: join(hdir, "HANDOFF.md"), content: "x".repeat(9000) } }));
 ok("hook binary: 7 background builder denied", denied({ hook_event_name: "PreToolUse", tool_name: "Agent", cwd: hdir, tool_input: sp("builder", { run_in_background: true }) }));
-ok("hook binary: 8 second Fable check denied", denied({ hook_event_name: "PreToolUse", tool_name: "Agent", cwd: fr, tool_input: cd("Check storyboards/series/vid1/") }));
+ok("hook binary: 8 second design check denied", denied({ hook_event_name: "PreToolUse", tool_name: "Agent", cwd: fr, tool_input: cd("Check storyboards/series/vid1/") }));
 ok("hook binary: a plain Read passes", runHook({ hook_event_name: "PreToolUse", tool_name: "Read", cwd: hdir, tool_input: { file_path: small } }) === "");
 const btr2 = join(dir, "bagent.jsonl");
 writeFileSync(btr2, [JSON.stringify({ type: "user", message: { content: "TASK T1 build. OWN: own.mjs" } }), use("Read", { file_path: "/x" })].join("\n") + "\n");
 ok("hook binary: 5c builder agent writing NOTES.md denied", denied({ hook_event_name: "PreToolUse", tool_name: "Edit", agent_id: "a1", agent_type: "builder", transcript_path: btr2, cwd: hdir, tool_input: { file_path: join(hdir, "NOTES.md"), old_string: "a", new_string: "b" } }));
-ok("hook binary: fable agent may read a big lib whole", runHook({ hook_event_name: "PreToolUse", tool_name: "Read", agent_id: "a2", agent_type: "creative-director", transcript_path: btr2, cwd: hdir, tool_input: { file_path: big } }) === "");
+ok("hook binary: creative-director may read a big lib whole", runHook({ hook_event_name: "PreToolUse", tool_name: "Read", agent_id: "a2", agent_type: "creative-director", transcript_path: btr2, cwd: hdir, tool_input: { file_path: big } }) === "");
 
 // 6/9. context-size.mjs at turn start: silent, one cost log line
 const csHook = new URL("../../.claude/hooks/context-size.mjs", import.meta.url).pathname;
@@ -158,6 +161,8 @@ const spawn = (subagent_type, model, prompt = "build shot 12", effort) => ({ too
 ok("typed builder passes", modelVerdict(spawn("builder")) === null);
 ok("builder on opus refused", !!modelVerdict(spawn("builder", "opus")));
 ok("clerk on claude-fable-5-2 refused", !!modelVerdict(spawn("clerk", "claude-fable-5-2")));
+ok("any agent on fable refused, jonny-ok lifts it", ["creative-director", "claude", "helper"].every((t) => /Fable is out/.test(modelVerdict(spawn(t, "fable", "design the monster")) || "")) && modelVerdict(spawn("claude", "fable", "jonny-ok: x")) === null);
+ok("creative-director on opus passes", modelVerdict(spawn("creative-director", "opus", "design and build the monster")) === null);
 ok("helper on opus passes", modelVerdict(spawn("helper", "opus")) === null);
 ok("general-purpose without model refused", !!modelVerdict(spawn("general-purpose")));
 ok("claude without model refused (Task name too)", !!modelVerdict({ tool_name: "Task", tool_input: { subagent_type: "claude" } }));

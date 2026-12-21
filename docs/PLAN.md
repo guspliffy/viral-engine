@@ -19,7 +19,7 @@ manual work as possible. First for our own channels (PotatoBrawl and later games
 - **Main path: the game puppet** (PotatoBrawl's own drawing code, `puppet/`). The 3D engine stays for the 3D and
   anime look; no more fighters are built in 3D for now.
 - **Quality harness** shared by both renderers: rules in `CLAUDE.md`, automatic checks in `qa/`, at most 3 fix rounds
-  per clip, and an optional creative review on the Fable model from a contact sheet, once per cut.
+  per clip, and an optional creative review (`creative-director`) from a contact sheet, once per cut.
 
 ## Build order
 
@@ -34,7 +34,7 @@ manual work as possible. First for our own channels (PotatoBrawl and later games
 ## Studio roadmap (Jonny, 2026-10-24)
 
 Goal: a studio-style engine with many scenes and characters, where clips are rich in detail but stay short.
-Fable is the creative director (`CLAUDE.md`, `qa/REVIEW.md`). The algorithm research
+The `creative-director` agent (Opus) is the creative director (`qa/REVIEW.md`). The algorithm research
 (`/mnt/project-files/research/TikTok algorithm for animated shorts.md`, "Engine changes" #1–13) is folded in below.
 
 1. **One engine.** PR #1 contains the dance and props work, PR #2 and the batch-2 storyboards. *Waiting for Jonny's merge.*

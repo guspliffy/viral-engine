@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v5, 11 Dec 2026)
+# Building paper: folklore channel (v6, 21 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).
@@ -107,7 +107,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
 - Characters act in every shot (head, breath, hands, cloth, blinks, weight); a body move between poses comes from a
   move already proven on the character's motion sheet.
 - Reuse sets, props, side people and light from earlier folklore videos when they fit the story; the creature and
-  what the story needs new are designed new (Fable designs people and creatures, Opus sets and light).
+  what the story needs new are designed new (Opus designs all of it).
 
 - Stock cast (recipe A, Jonny 9 Dec 2026): every person is drawn in code from the stock cast in
   `tools/svg2d/lib/folklore/stock/` (child, woman, man, elder on folkFigure, Lechuza look). A video makes its people with
@@ -151,10 +151,10 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   A builder's FIXED names its strip frame; a glitch Jonny reports is described back (time, what, why), fixed, and
   shown in a before/after strip.
 - Recipe A per video (Jonny 9 Dec 2026, target 2-3 % of his week): the legend's look module (Lechuza way: one lib, beat
-  colour moods); people = stock cast + new identity only; the monster designed AND coded by Fable 5.2 itself from the Codex
-  sheet Jonny OKed, on a creatures skeleton (Jonny 10 Dec 2026: never an Opus or Sonnet builder), one Fable check; limbgate + armcheck/legcheck `--every 0.1` + facecheck at 0 before the render;
+  colour moods); people = stock cast + new identity only; the monster designed AND coded by Opus (`creative-director`) from the Codex
+  sheet Jonny OKed, on a creatures skeleton (never a Sonnet builder; Jonny 21 Dec 2026: Fable is out for now), one fresh design check; limbgate + armcheck/legcheck `--every 0.1` + facecheck at 0 before the render;
   one check pass, one fix pass, 2 threads.
-- Fable checks the combined design sheets once, side by side with the reference sheets; "below Lechuza" is a FIX.
+- A fresh `creative-director` checks the combined design sheets once, side by side with the reference sheets; "below Lechuza" is a FIX.
 
 ## 8. Delivery
 

@@ -1,7 +1,7 @@
 # Design guide: how to draw it so it reads (from 1 Dec 2026)
 
-How to draw and measure so a design reads on a phone: Part A for the designers (Fable: people and creatures, A2's
-people and A4-A7; Opus: sets, props and light, A0, A1, A3, A8-A13 and A2's prop table), Part B for the director and
+How to draw and measure so a design reads on a phone: Part A for the designers (people and creatures: A2's
+people and A4-A7; sets, props and light: A0, A1, A3, A8-A13 and A2's prop table), Part B for the director and
 the builders who stage the shots (goes with every board brief). Built from Fable's design fix lists of 1 Dec, 829
 Sol glitch items from 15 videos and Jonny's notes; numbers marked (*) are a first guess, not yet tested on a sheet.
 Each channel's look is in its building paper (`docs/series/folklore-paper.md`, `docs/series/crime-paper.md`), never

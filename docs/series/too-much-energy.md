@@ -64,7 +64,7 @@ The place, the tired friends and guest, the two energy moves, what breaks, the a
 - **Sound:** music under the whole clip with `music.lowCut` around 150 Hz; check `qa/sound.mjs <sb> --phone`. Only whitelisted sounds or Jonny's words (splort, dö-döm, bonk). A sound the whitelist doesn't have yet (the briefs list them) gets measured and described in `assets/sfx/whitelist.json` first. For a hover use `sound.flaps: false`, because the automatic wing flaps are loud and bassy.
 - **Nobody gets hurt.** Things break, people don't. A bonk is fine; nothing breaks on a body, no fire on anyone, no blood.
 - **No real brands or works:** no real film on the cinema screen, no real art in the museum, no logos on gym machines, coffee cups or gifts.
-- **Workflow:** start from storyboards/templates/clip-template.mjs. Fable reviews the storyboard and the cut. Merge only on Jonny's "merge it".
+- **Workflow:** start from storyboards/templates/clip-template.mjs. The `creative-director` agent reviews the storyboard and the cut. Merge only on Jonny's "merge it".
 
 ## Build tip: make the grin once
 

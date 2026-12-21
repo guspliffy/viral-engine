@@ -25,7 +25,7 @@ One shared lib (a new `kit.mjs` next to `limbs.mjs`) with three layers:
    elder, tall creature (Hachishakusama), hunched hag (Perchta), so one skeleton covers every biped we have drawn.
    Views: front, 3/4, side, back (the turnaround views Axeman and Villisca already use). One IK, the fixed-length one
    from Villisca (`ik2`: "a reaching arm is as long as the hanging one").
-2. **Skin (Fable's design, per character).** The design split stays: Fable draws the head per view and expression,
+2. **Skin (designed per character).** `creative-director` draws the head per view and expression,
    hair, the garments as shapes hung on bones (torso, sleeves, trousers, skirt, robe, cloak), shoes, palette. A
    character is a spec plus those drawing callbacks, so a new character is a design file, not a new rig. Looks: a
    small adapter per look (legend ink, old cel), so the skeleton never changes with the look.
@@ -71,8 +71,7 @@ then only picks a move, its timing and its path, so the in-betweens are no longe
 
 1. Build the skeleton, the two looks, logs and contacts, and the first five moves: stand, walk (Mary gaits), sit-to-
    stand, reach / hand-over, lie in bed. One engine thread, separate from the video threads.
-2. Fable designs the trial video's cast as kit skins (heads, hair, garments), then one Fable check, as the design
-   split says. Motion sheets for each character x move, one Sol round.
+2. `creative-director` designs the trial video's cast as kit skins (heads, hair, garments), then one design check. Motion sheets for each character x move, one Sol round.
 3. Build the trial video (the next new folklore or crime video after the four now running; those finish as started)
    with kit characters only.
 4. Measure against the last four videos: people code per video (target under 40 KB, was 125-270 KB of new rig
@@ -82,7 +81,7 @@ then only picks a move, its timing and its path, so the in-betweens are no longe
 
 ## 6. Risks
 
-- Everyone looks the same: the skin carries the silhouette (garment shapes, proportions, head), and Fable keeps the
+- Everyone looks the same: the skin carries the silhouette (garment shapes, proportions, head), and `creative-director` keeps the
   design. The skeleton is invisible.
 - A creature that is not a biped: stays custom, with logs.
 - The first video costs more (the kit is built once); the saving starts with the second.
@@ -97,8 +96,8 @@ need that much of bug fixing for future videos". So a bug is fixed once, in the 
   order, a garment hanging on its bones, a move's timing or in-betweens) is fixed in `tools/svg2d/lib/kit/`, never
   patched in the video's board or clip lib. A bug in one character's design (head, hair, a garment shape) is fixed in
   that skin; when its cause would hit any character, it also becomes a rule line in `tools/svg2d/lib/kit/SKIN-RULES.md`,
-  which Fable gets with every kit design brief.
-- **Who and when.** The director, in the same step the item is fixed: a Sol item, a check WARN, Fable's check or
+  which the designer gets with every kit design brief.
+- **Who and when.** The director, in the same step the item is fixed: a Sol item, a check WARN, the design check or
   Jonny's note. The builder's fix list names the kit file; the fix ships in that video's PR.
 - **A guard so it cannot come back.** Each kit fix adds a numbers case to `tools/svg2d/kit-selftest.mjs` or a shot to
   the motion sheet (`tools/svg2d/scenes/kit-moves.mjs`), and one row to the fix log in `MOVES.md` (date, video, item,
