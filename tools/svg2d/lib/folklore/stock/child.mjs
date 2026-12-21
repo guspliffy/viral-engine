@@ -559,11 +559,16 @@ function sideBraidHair(F, c, ctx) {
   F.napeShade = 0.15; F.up = ctx.e.up ?? 0;
   // swept fringe: low over the away-side temple, rising to the parting (u 0.62), a short drop to the face-side temple; every point stays above the brows (-0.29 + the fear lift)
   const fringe = (F2, tA, tF) => { const x = (u) => lerp(tA[0], tF[0], u); return [[x(0.05), -0.2 + ny], [x(0.18), -0.31 + ny], [x(0.36), -0.41 + ny], [x(0.54), -0.475 + ny], [x(0.62), -0.49 + ny], [x(0.72), -0.47 + ny], [x(0.84), -0.435 + ny], [x(0.95), -0.37 + ny]]; };
-  out.cap = capLocal(F, { vol: 1.09, side: 0.06, awaySide: 0.16, nape: 0.36, backY: 0.36, fringe, temple: -0.2 + ny });
+  // profile (FIX 4): the far curtain of hair must not run over the face: the cap's face side pulls back from 0.06 to -0.34 as the head turns 45 -> 65 deg (pf); from behind the head is its own outline,
+  // the upper half ellipse and then on each side (rx x 1.05, 0.10) (0.88, 0.24) (0.55, 0.36) (0.12, 0.44): it runs to a point where the braid starts
+  const pf = F.back ? 0 : clamp((Math.abs(F.yaw) - 45) / 20);
+  out.cap = F.back
+    ? [...Array.from({ length: 17 }, (_, i) => { const a = Math.PI + i / 16 * Math.PI; return [F.rx * 1.09 * Math.cos(a), 1.05 * F.ry * 1.09 * Math.sin(a)]; }), [F.rx * 1.05, 0.1], [F.rx * 0.88, 0.24], [F.rx * 0.55, 0.36], [0.12, 0.44], [-0.12, 0.44], [-F.rx * 0.55, 0.36], [-F.rx * 0.88, 0.24], [-F.rx * 1.05, 0.1]]
+    : capLocal(F, { vol: 1.09, side: lerp(0.06, -0.34, pf), awaySide: 0.16, nape: 0.3, backY: 0.2, fringe, temple: -0.2 + ny });
   const xp = lerp(F.fcx - f * 0.33 * F.cf, F.fcx + f * 0.33 * F.cf, 0.62);   // the parting
   if (F.back) {
     if (!fine && k >= 40) for (const [x0, y0] of [[-0.34, -0.1], [-0.14, -0.4], [0.14, -0.4], [0.34, -0.1]]) out.front += line(toScreen(F, [[x0, y0], [x0 * 0.72, y0 + (0.34 - y0) * 0.5], [x0 * 0.3, 0.34]]), c.hairS, lineW(k), { smooth: true });
-  } else if (k >= 40) {
+  } else if (k >= 40 && Math.abs(F.yaw) < 50) {   // the parting tick only below |yaw| 50 (else it floats off the forehead)
     out.front += line(toScreen(F, [[xp, -0.488 + ny], [xp - 0.006 * f, -0.5 + ny]]), c.hairS, lineW(k) * 1.2);   // the parting
     if (!fine) {   // plain finish: 3 locks sweeping from the parting over the crown to the away side (the fine finish draws its own strands)
       const aw = F.fcx - f * 0.34 * F.cf;
@@ -584,18 +589,20 @@ function tousledHair(F, c, ctx) {
     o2.push([lerp(tA[0], tF[0], 0.98), -0.26 + ny]);
     return o2;
   };
-  out.cap = capLocal(F, { vol: 1.14, side: 0.02, awaySide: 0.08, nape: 0.28, backY: 0.1, fringe: tufts, temple: -0.22 + ny });
+  out.cap = capLocal(F, { vol: 1.14, side: 0.02, awaySide: 0.08, nape: 0.28, backY: 0.3, fringe: tufts, temple: -0.22 + ny });
   const sx = -0.08 * F.s;
+  // FIX 6: five locks drawn BEHIND the cap so only their tips show (x, y, dx, dy in head heights, half width 0.11); no curls stuck on the front
+  const LOCKS = [[-0.36, -0.3, -0.12, -0.07], [-0.18, -0.47, -0.12, -0.1], [0.04, -0.5, -0.07, -0.13], [0.2, -0.46, 0.1, -0.09], [0.37, -0.3, 0.12, -0.02]];
   const curl = (x0, y0, dx, dy, w) => { const q = toScreen(F, [[x0 - w, y0 + 0.06], [x0 - w * 0.9 + dx * 0.45, y0 + dy * 0.5], [x0 + dx, y0 + dy], [x0 + w * 0.7 + dx * 0.4, y0 + dy * 0.45], [x0 + w, y0 + 0.06]]); return shape(smoothD(q, true, 0.3), q, c.hair, c.hairS, k, { band: 0.3 }); };
   if (!F.back) {
-    out.front += curl(sx - 0.05, -0.49 + ny, -0.1 * f, -0.12, 0.07) + curl(sx + 0.17, -0.47 + ny, 0.1 * f, -0.06, 0.06) + curl(sx - 0.3 * f, -0.38 + ny, -0.09 * f, -0.04, 0.05);
+    out.back += LOCKS.map(([x, y, dx, dy]) => curl(x + sx * 0.5, y, dx, dy, 0.11)).join('');
     if (k >= 40 && !fine) {
       out.front += line(toScreen(F, [[-0.3 + sx, -0.33], [-0.2 + sx, -0.45], [-0.04 + sx, -0.5]]), c.sheen, Math.max(1.5, 0.03 * k), { smooth: true });
       out.front += line(toScreen(F, [[0.28 + sx, -0.32], [0.18 + sx, -0.44], [0.06 + sx, -0.5]]), c.hairS, lineW(k), { smooth: true });
     }
   } else {
-    out.front += curl(0, -0.49, -0.1, -0.1, 0.08) + curl(0.22, -0.42, 0.11, -0.07, 0.07) + curl(-0.3, -0.36, -0.1, -0.05, 0.06);
-    for (const [x0, w] of [[-0.34, 0.07], [-0.17, 0.06], [0.0, 0.07], [0.17, 0.06], [0.34, 0.07]]) { const q = toScreen(F, [[x0 - w, 0.06], [x0, 0.19 + 0.04 * Math.abs(x0)], [x0 + w, 0.06]]); out.front += shape(smoothD(q, true, 0.2), q, c.hair, c.hairS, k, { band: 0.3, ink: false }); }   // ragged nape
+    out.back += LOCKS.map(([x, y, dx, dy]) => curl(x, y, dx, dy, 0.11)).join('');
+    for (const [x0, w] of [[-0.34, 0.07], [-0.17, 0.06], [0.0, 0.07], [0.17, 0.06], [0.34, 0.07]]) { const q = toScreen(F, [[x0 - w, 0.26], [x0, 0.4 + 0.04 * Math.abs(x0)], [x0 + w, 0.26]]); out.front += shape(smoothD(q, true, 0.2), q, c.hair, c.hairS, k, { band: 0.3, ink: false }); }   // ragged nape
     if (k >= 40 && !fine) for (const [x0, y0] of [[-0.35, -0.05], [-0.12, -0.4], [0.18, -0.38], [0.36, 0.0]]) out.front += line(toScreen(F, [[x0, y0], [x0 * 0.6 + 0.04, y0 + (0.2 - y0) * 0.5], [x0 * 0.2, 0.2]]), c.hairS, lineW(k), { smooth: true });
   }
   return out;
