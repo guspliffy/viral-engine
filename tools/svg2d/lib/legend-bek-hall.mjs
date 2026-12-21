@@ -32,7 +32,7 @@ import { floorPool } from "./folklore/light.mjs";
 import { dressSet, softLight, lightRoom, motes } from "./folklore/finish.mjs";
 const { M, E, n, lerp, clamp, hash, mix, INK } = LB;
 const P0 = BW.PLAN, X1 = P0.X1, Y1 = P0.Y1, CEIL = P0.CEIL, ST = P0.STAIRS, SLOPE = ST.rise / ST.run, STAIR_END = ST.x0 + ST.n * ST.run;
-const LAMPS3 = [P0.LAMPS.L1.at, P0.LAMPS.L2.at, P0.LAMPS.L3.at], D2R = Math.PI / 180, LR = 380, WH = 92;
+const LAMPS3 = [P0.LAMPS.L1.at, P0.LAMPS.L2.at, P0.LAMPS.L3.at], D2R = Math.PI / 180, LR = 330, WH = 92;
 
 // ---------------------------------------------------------------- per-call state
 let CAM, CC, T = 0, LAMP = [1, 1, 1], MOON = 0, WIND = 0, AMB = 0.6, CUT = [], OUT = [], SEQ = 0, KM = {}, SPR = "", VNAME = "";
@@ -59,7 +59,7 @@ function lv(P, nr) {
     a += LAMP[i] * clamp((0.3 + 0.7 * nd) * (1 - L / LR)) ** 0.9;
   }
   const m = MOON > 0 ? MOON * moonAt(P, nr) : 0;
-  return Math.round(clamp(AMB + (1 - AMB) * clamp(a * 1.25 + m)) * 24) / 24;
+  return Math.round(clamp(AMB + (1 - AMB) * clamp(a * 0.9 + m)) * 24) / 24;
 }
 // base colour shaded at a point: dark side = the base pulled toward the night blue; hex registered for dressSet under `kind`
 function sh(base, P, nr, kind, max) { const l = lv(P, nr), col = mix(mix(mix(base, M.dado, 0.3), M.tree, 0.3), base, l); if (kind) reg(col, kind, max); return col; }
@@ -95,7 +95,7 @@ function paintWall(wl, R, id) {
       const ns = Math.max(1, Math.ceil((b - a) / 12));
       for (let k = 0; k < ns; k++) {
         const ua = lerp(a, b, k / ns), ub = lerp(a, b, (k + 1) / ns), c0 = wl.P((ua + ub) / 2, (wb(ua) + wt(ub)) / 2), tone = hash(ua * 3.1 + h0 + wl.P(0, 0)[1] + 7);
-        const base = mix(M.trim, M.trimT, tone * 0.45), col = sh(base, c0, wl.nr, "wood", 60);
+        const base = mix(M.door, M.doorT, tone * 0.45), col = sh(base, c0, wl.nr, "wood", 60);
         s += quad([wl.P(ua, wb(ua)), wl.P(ub, wb(ub)), wl.P(ub, wt(ub)), wl.P(ua, wt(ua))], col, lnw(wS(wl, ua, 60)) * 0.8, mix(col, M.trimL, 0.45));
       }
       const nch = Math.max(1, Math.ceil((b - a) / 110));
@@ -111,7 +111,7 @@ function paintWall(wl, R, id) {
       const sa = Math.max(a, k * 16), sb = Math.min(b, (k + 1) * 16); if (sb - sa < 0.2) continue;
       const lo0 = Math.max(pb(sa), h0), lo1 = Math.max(pb(sb), h0); if (ceil <= Math.max(lo0, lo1) + 0.5) continue;
       const s0 = wS(wl, (sa + sb) / 2, 150), nb = s0 > 0.9 ? 4 : s0 > 0.45 ? 2 : 1, edges = nb === 4 ? [0, 130, 170, 210, 999] : nb === 2 ? [0, 160, 999] : [0, 999], odd = k & 1;
-      const base = odd ? mix(M.wallStripe, M.bCream, 0.3) : mix(M.wall, M.wallLeaf, 0.12);
+      const base = odd ? mix(M.wallStripe, M.bCream, 0.1) : mix(M.wall, M.wallLeaf, 0.3);
       for (let j = 0; j < nb; j++) {
         const bLo = edges[j], bHi = Math.min(edges[j + 1], ceil), l0 = Math.max(lo0, bLo), l1 = Math.max(lo1, bLo); if (bHi <= Math.max(l0, l1) + 0.4) continue;
         const col = sh(base, wl.P((sa + sb) / 2, (Math.max(l0, l1) + bHi) / 2), wl.nr, "plaster", 40);
@@ -178,8 +178,7 @@ function ceilingLayer() {
   let s = ""; const rows = 16, w = Y1 / rows, segs = [0, 140, 280, 420, 560, 700], hole = [380, 158, 540, 240];
   for (let r = 0; r < rows; r++) for (let k = 0; k < 5; k++) {
     const x0 = segs[k], x1 = segs[k + 1], y0 = r * w, y1 = y0 + w, P3 = [[x0, y0, CEIL], [x1, y0, CEIL], [x1, y1, CEIL], [x0, y1, CEIL]];
-    if (x0 >= hole[0] && x1 <= hole[2] + 20 && y0 >= hole[1] - 0.1) continue;
-    const base = mix(M.ceil, M.ceilT, hash(r * 3.3 + k * 7.9) * 0.5), c = mid3(P3), col = sh(base, c, [0, 0, -1], "wood", 40);
+    const base = mix(M.ceil, M.ceilT, 0.35 + hash(r * 3.3 + k * 7.9) * 0.4), c = mid3(P3), col = sh(base, c, [0, 0, -1], "wood", 40);
     s += quad(P3, col, lnw(pr(c).s) * 0.8, mix(col, M.ceilT, 0.55));
   }
   const H3 = [[hole[0], hole[1], CEIL], [hole[2], hole[1], CEIL], [hole[2], hole[3], CEIL], [hole[0], hole[3], CEIL]], q = polyS(H3);
@@ -208,23 +207,24 @@ function rugLayer() {
     s += `<path d="${d}" fill="${col}" stroke="${mix(col, INK, 0.45)}" stroke-width="${n(lnw(s0) * 0.7)}"/>`;
   });
   const cf = 1 - cols.length * BW_; s += `<path d="${smoothD(ring(cf))}" fill="${reg(mix(mix(M.rug2, M.tree, 0.45), M.rug2, l0), "weave", 60)}" stroke="${mix(M.rug2, INK, 0.5)}" stroke-width="${n(lnw(s0) * 0.7)}"/>`;
-  // braid: slanted ticks across every band
+  // braid: two sub-rows of slanted ticks in every band (a plait of chevrons)
   cols.forEach((c, k) => {
-    const f = 1 - k * BW_, per = 2 * Math.PI * Math.sqrt((R.rx ** 2 + R.ry ** 2) / 2) * (f - BW_ / 2), N = Math.min(110, Math.max(24, Math.round(per / 5.2))), dk = [], lt = [];
+    const f = 1 - k * BW_, per = 2 * Math.PI * Math.sqrt((R.rx ** 2 + R.ry ** 2) / 2) * (f - BW_ / 2), N = Math.min(120, Math.max(26, Math.round(per / 4.6))), dk = [], lt = [];
     if (s0 * 5 < 2.2) return;
-    for (let i = 0; i < N; i++) {
-      const a = i / N * Math.PI * 2, da = 0.55 * Math.PI * 2 / N, p1 = pr([cx + R.rx * (f - 0.012) * Math.cos(a), cy + R.ry * (f - 0.012) * Math.sin(a), 0.5]), p2 = pr([cx + R.rx * (f - BW_ + 0.012) * Math.cos(a + da), cy + R.ry * (f - BW_ + 0.012) * Math.sin(a + da), 0.5]);
-      dk.push(`M${n(p1.x)},${n(p1.y)}L${n(p2.x)},${n(p2.y)}`);
-      const b = a + Math.PI / N, q1 = pr([cx + R.rx * (f - 0.03) * Math.cos(b), cy + R.ry * (f - 0.03) * Math.sin(b), 0.5]), q2 = pr([cx + R.rx * (f - BW_ + 0.03) * Math.cos(b + da), cy + R.ry * (f - BW_ + 0.03) * Math.sin(b + da), 0.5]);
-      lt.push(`M${n(q1.x)},${n(q1.y)}L${n(q2.x)},${n(q2.y)}`);
+    for (let r = 0; r < 2; r++) {
+      const fa = f - r * BW_ / 2 - 0.008, fb = f - (r + 1) * BW_ / 2 + 0.008, sg = r ? -1 : 1;
+      for (let i = 0; i < N; i++) {
+        const a = (i + r * 0.5) / N * Math.PI * 2, da = sg * 0.62 * Math.PI * 2 / N, p1 = pr([cx + R.rx * fa * Math.cos(a), cy + R.ry * fa * Math.sin(a), 0.5]), p2 = pr([cx + R.rx * fb * Math.cos(a + da), cy + R.ry * fb * Math.sin(a + da), 0.5]);
+        (i % 2 ? lt : dk).push(`M${n(p1.x)},${n(p1.y)}L${n(p2.x)},${n(p2.y)}`);
+      }
     }
-    const col = mix(mix(c, M.tree, 0.45), c, l0), w = Math.max(0.7, s0 * 1.0);
-    s += `<path d="${dk.join("")}" fill="none" stroke="${mix(col, INK, 0.5)}" stroke-width="${n(w)}" stroke-linecap="round" opacity=".7"/><path d="${lt.join("")}" fill="none" stroke="${mix(col, M.bCream, 0.45)}" stroke-width="${n(w * 0.8)}" stroke-linecap="round" opacity=".6"/>`;
+    const col = mix(mix(c, M.tree, 0.45), c, l0), w = Math.max(0.7, s0 * 0.95);
+    s += `<path d="${dk.join("")}" fill="none" stroke="${mix(col, INK, 0.5)}" stroke-width="${n(w)}" stroke-linecap="butt" opacity=".62"/><path d="${lt.join("")}" fill="none" stroke="${mix(col, M.bCream, 0.5)}" stroke-width="${n(w)}" stroke-linecap="butt" opacity=".6"/>`;
   });
   return s;
 }
 function snowLayer() {
-  const u = clamp(SNOWIN); if (u <= 0.01) return ""; let s = ""; const N = Math.round(10 + 60 * u), col = M.snowIn, sh2 = mix(M.snowIn, M.snowS, 0.4);
+  const u = clamp(SNOWIN); if (u <= 0.01) return ""; let s = ""; const N = Math.round(8 + 34 * u), col = M.snowIn, sh2 = mix(M.snowIn, M.snowS, 0.4);
   for (let i = 0; i < N; i++) {
     const t = hash(i * 3.7 + 1), x = 4 + (t ** 1.7) * (50 + 340 * u), yc = 150 - 0.1 * x, wd = 46 + 0.014 * x, y = yc + (hash(i * 5.9 + 2) - 0.5) * 2 * wd * (0.5 + 0.5 * Math.min(1, x / 60)), r = (3 + 9 * hash(i * 7.3 + 3)) * (1 - 0.4 * t), el = 0.6 + 0.5 * hash(i + 9);
     if (y < 2 || y > Y1 - 2 || dp([x, y, 0]) < 25) continue;
@@ -429,8 +429,8 @@ function closetDoor() {
 function bootItem(i) {
   const [x, y] = P0.BOOTS[i], sz = [1, 0.82, 0.66][i], phi = [4, -7, 9][i], L = 30 * sz, Wd = 11.4 * sz, hs = 25 * sz, ph = phi * D2R, hx = x - 0.16 * L * Math.cos(ph), hy = y - 0.16 * L * Math.sin(ph); let s = "";
   s += drum(x, y, 0, 8.5 * sz, L / 2, Wd / 2, phi, M.boot, { kind: null, band: true });
-  s += drum(hx, hy, 6 * sz, hs, Wd * 0.5, Wd * 0.47, phi, M.boot, { topK: 0.94, kind: null });
-  s += drum(hx, hy, hs - 4.6 * sz, hs + 2.4 * sz, Wd * 0.62, Wd * 0.6, phi, M.bootFur, { topK: 1.05, top: mix(M.bootFur, M.boot, 0.25), band: false, kind: null });
+  s += drum(hx, hy, 6 * sz, hs, Wd * 0.5, Wd * 0.47, phi, mix(M.boot, M.bOchre, 0.18), { topK: 0.94, kind: null });
+  s += drum(hx, hy, hs - 4.6 * sz, hs + 2.4 * sz, Wd * 0.62, Wd * 0.6, phi, M.bootFur, { topK: 1.05, top: M.bootFur, band: false, kind: null });
   const fx = hx + Wd * 0.5 * Math.cos(ph), fy = hy + Wd * 0.5 * Math.sin(ph);
   if ((Math.cos(ph) * (CC[0] - fx) + Math.sin(ph) * (CC[1] - fy)) > 0 && dp([fx, fy, 10]) > 20) {
     const f = fB([fx + Math.cos(ph) * 0.4, fy + Math.sin(ph) * 0.4, hs * 0.55], 0), pw = pr([fx, fy, 10]).s, col = mix(M.bootFur, M.boot, 0.1), lw = Math.max(0.8, 0.55 * pw);
@@ -504,7 +504,7 @@ export function hall(view, t = 0, o = {}) {
   if (o.mood != null) LB.mood(o.mood);
   const vo = typeof view === "string" ? BW.view(view) : view; CAM = BW.camera(vo); CC = CAM.C; CUT = vo.cut ?? []; VNAME = vo.name ?? (typeof view === "string" ? view : "");
   T = t; LAMP = (o.lamps ?? [1, 1, 1]).map((q) => clamp(q)); MOON = clamp(o.moon ?? 0); WIND = clamp(o.wind ?? 0); SNOWIN = clamp(o.snowIn ?? 0); KNOB = clamp(o.knob ?? 0); CLOSET = clamp(o.closet ?? 0);
-  const Wt = LB.weights(); AMB = 0.58 * (Wt[0] + Wt[1] + Wt[2]) + 0.86 * Wt[3];
+  const Wt = LB.weights(); AMB = 0.34 * (Wt[0] + Wt[1] + Wt[2]) + 0.97 * Wt[3];
   OUT = []; SEQ = 0; KM = {}; SPR = ""; const cut = (k) => CUT.includes(k), id = sprigDef(), faces = faceBoxes();
   const A = (p) => { const q = pr(p); return { x: q.x, y: q.y, s: q.s, z: q.z }; };
   const mk = o.max ?? 1, KMAP = { ...KEYMAP }, dr = (svg, budget) => (o.dress === false || !svg ? svg : dressSet(svg, M, { map: { ...KMAP, ...KM }, budget: Math.round(budget * mk), min: 20, a: 0.7 }));
@@ -522,7 +522,7 @@ export function hall(view, t = 0, o = {}) {
   if (!/closet/.test(CUT.join())) { const th = CLOSET * 100 * D2R; addP(2, [700 - 56 * Math.sin(th), 136 - 56 * Math.cos(th), 100], dr(closetDoor(), 30), 60); }
   P0.BOOTS.forEach(([x, y], i) => addP(2, [x, y, 12], bootItem(i), 20));
   addP(2, [P0.SLED[0], P0.SLED[1], 50], dr(sledItem(), 18), 36);
-  add(2, dp([393, 199, 100]), dr(stairsGroup(id), 90), { x: 540, y: 960, r: 0 }); OUT[OUT.length - 1].noFront = true;
+  add(2, dp([393, 199, 100]), dr(stairsGroup(id), 60), { x: 540, y: 960, r: 0 }); OUT[OUT.length - 1].noFront = true;
   if (o.debug) console.log(OUT.map((i) => `${i.rank}:${(i.svg.length / 1024).toFixed(1)}`).join(" "));
   // assemble
   let back = "", mid = "", front = ""; const rest = OUT.filter((i) => i.rank > 0).sort((a, b) => a.rank - b.rank || b.z - a.z);
@@ -540,9 +540,9 @@ export function hall(view, t = 0, o = {}) {
     if (!cut("north")) cl([[0, 0, 0], [X1, 0, 0], [X1, 0, CEIL], [0, 0, CEIL]]); cl([[0, Y1, 0], [X1, Y1, 0], [X1, Y1, CEIL], [0, Y1, CEIL]]); cl([[X1, 0, 0], [X1, Y1, 0], [X1, Y1, CEIL], [X1, 0, CEIL]]);
     if (wallSeen(WL.front)) { const fp = frontPieces(); for (const [u0, u1, h0, h1] of [...(cut("front") ? [] : fp.north), ...fp.south]) cl([WL.front.P(u0, h0), WL.front.P(u1, h0), WL.front.P(u1, h1), WL.front.P(u0, h1)]); }
     const mean = LAMP.reduce((a, b) => a + b, 0) / 3;
-    room = `<clipPath id="${cid}"><path d="${regs.join("")}"/></clipPath><g clip-path="url(#${cid})">${lightRoom({ x: best.p.x, y: best.p.y + 200, r: 1000, col: E.lamp, a: 0.16 * mean, dark: 0.3 * (1 - 0.4 * MOON), cool: M.tree, squash: 1.35 })}</g>`;
+    room = `<clipPath id="${cid}"><path d="${regs.join("")}"/></clipPath><g clip-path="url(#${cid})">${lightRoom({ x: best.p.x, y: best.p.y + 200, r: 1000, col: E.lamp, a: 0.16 * mean, dark: 0.36 * (1 - 0.4 * MOON), cool: E.vig, squash: 1.35 })}</g>`;
   }
-  back = SPR + back + room; const floorS = dr(floor, 260);
+  back = SPR + back + room; const floorS = dr(floor, 200);
   const at = {
     boots: P0.BOOTS.map(([x, y]) => A([x, y, 0])), sled: A([P0.SLED[0], P0.SLED[1], 40]), chart: A([2, 99, 100]), drawing: A(P0.DRAWING), gloves: A([166, 234.5, 104]), hook: A(P0.HOOK), hookA: A([290, 238, 168]), hookB: A([318, 238, 168]), clock: A([190, 0, 188]), leaf: A([108, 240, 150]),
     phone: A(P0.PHONE.at), L1: A(LAMPS3[0]), L2: A(LAMPS3[1]), L3: A(LAMPS3[2]), knob: A([P0.BACKDOOR.knobX, 0, P0.BACKDOOR.knobH]), closetDoor: A([700, 80, 100]), newel: A([245, 162.5, 116]), stairTop: A([STAIR_END, 199, 209]), rug: A([P0.RUG.c[0], P0.RUG.c[1], 0]),
