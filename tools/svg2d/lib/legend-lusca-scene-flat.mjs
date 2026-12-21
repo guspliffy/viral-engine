@@ -20,60 +20,65 @@ function withHeads(fn) {
   const heads = L.slice(i0); if (own) delete globalThis.__HEADLOG; return [r, heads];
 }
 
-// the thin lit edge of a figure: the figure sits in <defs> once; the edge = what is left of its alpha after shifting it by (dx, dy): a strip on the side facing the light
-function edgeLight(id, dx, dy, col, op, clip = "") {
-  const f = LU.uid("rl");
-  return `<filter id="${f}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="${n(-dx)}" dy="${n(-dy)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/><feGaussianBlur in="e" stdDeviation="${n(Math.max(0.6, Math.hypot(dx, dy) * 0.3))}" result="b"/><feFlood flood-color="${col}"/><feComposite in2="b" operator="in"/></filter>`
-    + `<g ${clip} opacity="${n(op)}"><use href="#${id}" filter="url(#${f})"/></g>`;
+// the thin lit edge of a figure: the figure sits in <defs> once (id); the edge = what is left of its alpha after shifting it AWAY from the light by (dx, dy) px: a strip on the side facing the light
+function edgeLight(id, dx, dy, col, op, yMax) {
+  const f = LU.uid("rl"), c = LU.uid("rc");
+  return `<filter id="${f}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="${n(-dx)}" dy="${n(-dy)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/><feGaussianBlur in="e" stdDeviation="${n(Math.max(0.5, Math.hypot(dx, dy) * 0.3))}" result="b"/><feFlood flood-color="${col}"/><feComposite in2="b" operator="in"/></filter>`
+    + `<clipPath id="${c}"><rect x="-1500" y="-1500" width="4000" height="${n(yMax + 1500)}"/></clipPath><g clip-path="url(#${c})" opacity="${n(op)}"><use href="#${id}" filter="url(#${f})"/></g>`;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
 export function scene(x, t, o = {}) {
-  const V = x.view, base = V.base, S = SEA.sea(base, t, { ...V.o, ...(o.sea ?? {}) }), cam = S.cam, flat = FLATS.has(base);
-  const sc = V.scale, k = (p) => LP.HH * cam.project([p[0], p[1], p[2] ?? 0]).s;
+  const V = x.view, base = V.base, S = SEA.sea(base, t, { shelf: x.shot === 37 ? 1 : 0, ...V.o, ...(o.sea ?? {}) }), cam = S.cam, sc = V.scale, kind = FLATS.has(base) && base !== "CLEAR" ? "cut" : base === "CLEAR" ? "under" : base === "SPLIT" ? "split" : "dry";
   const ctx = {
-    S, cam, x, t, base,
-    k, pt: (p) => { const q = cam.project([p[0], p[1], p[2] ?? 0]); return [q.x, q.y]; },
+    S, cam, x, t, base, b: null,
+    k: (p) => LP.HH * cam.project([p[0], p[1], p[2] ?? 0]).s,
+    pt: (p) => { const q = cam.project([p[0], p[1], p[2] ?? 0]); return [q.x, q.y]; },
     feet: (p) => { const q = cam.project([p[0], p[1], LP.sandH(p[0], p[1])]); return [q.x, q.y]; },
     under: (svg, oo = {}) => SEA.under(svg, S, t, oo), cut: (svg, oo = {}) => SEA.cut(S, svg, { t, ...oo }),
-    b: null,
   };
-  // ---- the boat (RIM 20B-21; SHAFT 22: tiny, empty)
+  // ---- the boat (RIM 20B-21; UNDER 7, 13; SHAFT 22: tiny and empty)
   let B = null;
   if (o.boat) { const bo = o.boat === true ? {} : o.boat; B = makeBoat(cam, bo.pose ?? x.pose, t, { light: x.lantern, ...(bo.opts ?? {}) }); ctx.b = B; }
-  // ---- the creature
+  // ---- the creature (the slice's function gets ctx; it may use ctx.b, ctx.under, the people's states are not known yet)
   const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) };
   // ---- the people
-  const ppl = [], heads = [], pic = {};
+  const ppl = [], heads = [], pic = {}; let aboveSvg = "", belowSvg = "";
   for (const who of ["boy", "papa"]) {
     const spec = o[who]; if (!spec) continue;
-    const st = (spec.state ?? spec)(ctx); if (!st) continue;
-    const person = spec.person ?? spec.state?.person ?? spec.person, wet = spec.wet ?? x.wet;
-    const pose = { ...st.pose, wet };
-    const [svg, hs] = withHeads(() => drawLayered(person, pose, st.at, { ...(spec.draw ?? {}) }));
-    pic[who] = { person, pose, at: st.at, st, svg };
+    const st = spec.state(ctx); if (!st) continue;
+    const person = spec.person, pose = { ...st.pose, wet: spec.wet ?? x.wet }, at = st.at, kk = at.k ?? 100;
+    const [svg0, hs] = withHeads(() => spec.drawn ? spec.drawn(person, pose, at, st) : drawLayered(person, pose, at, spec.draw ?? {}));
+    pic[who] = { person, pose, at, st };
     for (const h of hs) if (!h.owner || h.owner === person.owner) heads.push(h);
-    let s = svg;
-    if (spec.water !== false && flat) {
-      const pp = spec.p ?? LP.PLACES.HOLD, w = (st.at.k ?? 100) * 0.7;
-      const id = LU.uid("pp"); s = `<defs><g id="${id}">${svg}</g></defs>` + ctx.cut(`<use href="#${id}"/>`, { p: pp, x0: (st.at.x ?? 540) - (spec.w ?? w), x1: (st.at.x ?? 540) + (spec.w ?? w), ...(spec.cut ?? {}) });
-      if (o.rim !== false) {
-        const side = spec.light ?? o.light ?? { dir: [-1, -0.4], col: E.moonRim, op: 0.55 }, wlp = S.wlAt(pp), top = 0, kk = st.at.k ?? 100;
-        s += edgeLight(id, side.dir[0] * kk * 0.035, side.dir[1] * kk * 0.035, side.col, side.op, `clip-path="url(#${LU.uid("rc")})"`).replace(/clip-path="url\(#[^)]+\)"/, "");
-      }
-    }
+    const mode = spec.mode ?? kind, id = LU.uid("pp"), def = `<defs><g id="${id}">${svg0}</g></defs>`, use = `<use href="#${id}"/>`;
+    let s;
+    if (mode === "cut") {
+      const pp = spec.p ?? LP.PLACES.HOLD, w = spec.w ?? kk * 0.7;
+      s = def + ctx.cut(use, { p: pp, x0: at.x - w, x1: at.x + w, ...(spec.cut ?? {}) });
+      if (o.rim !== false) { const d = spec.light ?? o.light ?? { dir: [S.at.moon && S.at.moon.x < at.x ? -1 : 1, -0.3], col: E.moonRim, op: 0.5 }; s += edgeLight(id, d.dir[0] * kk * 0.03, d.dir[1] * kk * 0.03, d.col, d.op, S.wl(at.x) - 1); }
+    } else if (mode === "under") s = def + ctx.under(use, { ...(spec.under ?? {}) });
+    else if (mode === "split") { s = def + use; belowSvg += ctx.under(use, { still: true, tint: 0.3 }); }
+    else s = def + use;
     ppl.push({ who, s });
   }
   for (const h of heads) { const px = h.head?.[0] ?? 0, py = h.head?.[1] ?? 0, r = (h.headH ?? 100) * 0.5; if (sc) x.face(sc[1] + (px - sc[1]) * sc[0], sc[2] + (py - sc[2]) * sc[0], r * sc[0]); else x.face(px, py, r); }
-  // ---- the rope
+  // ---- the rope: both people until 71.40 (his RIGHT wrist to Papa's LEFT); after: the 4 cm stub on his right loop (+ Papa's loose end), unless the slice's own function / false
   let rp = { back: "", front: "" };
-  if (o.rope !== false && pic.boy && pic.papa && t < 71.4) {
-    const ro = o.rope ?? {}, A = { person: pic.boy.person, pose: pic.boy.pose, at: pic.boy.at }, P = { person: pic.papa.person, pose: pic.papa.pose, at: pic.papa.at };
-    if (typeof ro === "function") rp = ro(ctx, A, P);
-    else rp = between(A, "R", P, "L", t, { avoid: heads.map((h) => ({ x: h.head[0], y: h.head[1], r: (h.headH ?? 100) * 0.5 })), ...ro });
+  const A = pic.boy && { person: pic.boy.person, pose: pic.boy.pose, at: pic.boy.at }, P = pic.papa && { person: pic.papa.person, pose: pic.papa.pose, at: pic.papa.at }, ro = o.rope ?? {};
+  if (ro === false) { /* none */ } else if (typeof ro === "function") rp = ro(ctx, A, P) ?? rp;
+  else if (A && P && t < 71.4) rp = between(A, "R", P, "L", t, { avoid: heads.map((h) => ({ x: h.head[0], y: h.head[1], r: (h.headH ?? 100) * 0.5 })), ...ro });
+  else if (t >= 71.4 && (A || P)) {
+    if (A) { const lp = wristLoop(A.person, A.pose, A.at, "R"), k = A.at.k ?? 100, len = 0.157 * k, d = ro.stubDir ?? [-0.5, 0.86]; rp.back += lp.back; rp.front += lp.front + ropeSvg([lp.start, [lp.start[0] + d[0] * len, lp.start[1] + d[1] * len]], "cutEnd", t, { k, seed: 5 }); }
+    if (P && ro.end !== false) { const lp = wristLoop(P.person, P.pose, P.at, "L"), k = P.at.k ?? 100, to = ro.end ?? S.at.hole ? [S.at.hole.x, S.at.hole.y] : [lp.start[0], lp.start[1] + 200]; rp.back += lp.back; rp.front += lp.front + ropeSvg([lp.start, to], "slack", t, { k, sag: 40 }); }
   }
   // ---- the frame, back to front
-  let svg = S.back + S.water + (o.extra?.back ?? "") + (B ? B.back + B.inside : "") + L.back + rp.back + L.mid + (o.extra?.mid ?? "")
-    + ppl.map((p) => p.s).join("") + rp.front + L.over + (B ? B.front : "") + L.front + S.mid + (o.extra?.front ?? "") + S.front;
+  let svg;
+  const people = ppl.map((p) => p.s).join(""), over = rp.front + L.over + (B ? B.front : "") + L.front;
+  if (kind === "split") {
+    const sp = o.split ?? {}, above = (typeof sp.above === "function" ? sp.above(ctx) : sp.above ?? "") + people + over, below = (typeof sp.below === "function" ? sp.below(ctx) : sp.below ?? "") + belowSvg;
+    svg = S.back + S.water + (o.extra?.back ?? "") + S.mid + SEA.split(above, below, t, { sea: S }) + (o.extra?.mid ?? "") + (o.extra?.front ?? "") + S.front;
+  } else svg = S.back + S.water + (o.extra?.back ?? "") + (B ? B.back + B.inside : "") + L.back + rp.back + L.mid + (o.extra?.mid ?? "") + people + over + S.mid + (o.extra?.front ?? "") + S.front;
   if (o.shake) { const a = o.shake; svg = `<g transform="translate(${n(a * Math.sin(41 * t))} ${n(a * Math.sin(53 * t + 1))})">${svg}</g>`; }
   svg = x.wrap(svg);
   const light = S.light + (B?.glow ?? "") + (o.extra?.light ?? "");
