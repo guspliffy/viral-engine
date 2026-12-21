@@ -91,9 +91,9 @@ function hillsSvg(X, R, hgt, col, hi, seed) {
 }
 // ---------------------------------------------------------------- the black firs heavy with snow (screen space; x, y = base centre, Hp = height px)
 function firSvg(x, y, Hp, seed, sd, snowCol, shadeCol) {
-  const T = Hp > 420 ? 8 : Hp > 170 ? 6 : 4, big = Hp > 200; let body = "", sn = "", sh = "";
+  const T = Hp > 420 ? 6 : Hp > 170 ? 4 : 3, big = Hp > 420; let body = "", sn = "", sh = "";
   for (let i = 0; i < T; i++) {
-    const top = y - Hp * (1 - 0.86 * i / T), hh = Hp * 1.2 / T, bot = top + hh, hw = Hp * (0.05 + 0.19 * (i + 1) / T) * (0.92 + 0.16 * hs(seed, i)), cx = x + Hp * 0.012 * (hs(seed, i + 9) - 0.5) * 2, K = big ? 4 : 3;
+    const top = y - Hp * (1 - 0.86 * i / T), hh = Hp * 1.2 / T, bot = top + hh, hw = Hp * (0.05 + 0.19 * (i + 1) / T) * (0.92 + 0.16 * hs(seed, i)), cx = x + Hp * 0.012 * (hs(seed, i + 9) - 0.5) * 2, K = big ? 3 : 2;
     let d = `M${f(cx)},${f(top)}Q${f(cx + hw * 0.42)},${f(top + hh * 0.5)} ${f(cx + hw)},${f(bot)}`;
     for (let j = 1; j <= K; j++) { const xe = cx + hw - 2 * hw * j / K; d += `Q${f(xe + hw / K)},${f(bot + hh * (0.16 + 0.1 * hs(seed, i * 5 + j)))} ${f(xe)},${f(bot - hh * 0.05 * (j % 2))}`; }
     body += d + `Q${f(cx - hw * 0.42)},${f(top + hh * 0.5)} ${f(cx)},${f(top)}Z`;
@@ -106,9 +106,10 @@ function firSvg(x, y, Hp, seed, sd, snowCol, shadeCol) {
   return `<path d="M${f(x - tw)},${f(y)}L${f(x - tw * 0.7)},${f(y - Hp * 0.16)}L${f(x + tw * 0.7)},${f(y - Hp * 0.16)}L${f(x + tw)},${f(y)}Z" fill="${M.firS}"/><path d="${body}" fill="${M.fir}"${big ? ` stroke="${mix(M.firS, INK, 0.5)}" stroke-width="${f(Math.max(1.4, Hp * 0.0045))}" stroke-linejoin="round"` : ""}/><path d="${sn}" fill="${snowCol}"/>${sh ? `<path d="${sh}" fill="${shadeCol}"/>` : ""}`;
 }
 export const FIRS = (() => { const a = []; let i = 0; const add = (x, y, H, line) => a.push({ x, y, H, s: ++i, line });
-  for (let y = -500; y <= 1050; y += 100) add(-640 + 130 * (hs(y) - 0.5), y + 40 * hs(y, 2), 520 + 240 * hs(y, 3), "A");
-  for (let y = -900; y <= 1500; y += 140) add(-1050 + 240 * (hs(y, 5) - 0.5), y + 60 * hs(y, 6), 650 + 300 * hs(y, 7), "B");
-  for (let x = -90; x >= -560; x -= 110) { add(x + 30 * hs(x), -300 + 120 * (hs(x, 8) - 0.5), 380 + 180 * hs(x, 9), "N"); add(x + 30 * hs(x, 2), 800 + 120 * (hs(x, 10) - 0.5), 380 + 180 * hs(x, 11), "S"); }
+  for (let y = -500; y <= 1050; y += 125) add(-640 + 130 * (hs(y) - 0.5), y + 40 * hs(y, 2), 520 + 240 * hs(y, 3), "A");
+  for (let y = -900; y <= 1500; y += 190) add(-1050 + 240 * (hs(y, 5) - 0.5), y + 60 * hs(y, 6), 650 + 300 * hs(y, 7), "B");
+  for (let x = -90; x >= -560; x -= 110) { add(x * 1.6 + 30 * hs(x), -1250 + 300 * (hs(x, 8) - 0.5), 450 + 200 * hs(x, 9), "N"); add(x * 1.6 + 30 * hs(x, 2), 1800 + 300 * (hs(x, 10) - 0.5), 450 + 200 * hs(x, 11), "S"); }
+  for (let x = -700; x <= 360; x += 130) add(x + 50 * hs(x, 14), -2200 + 400 * hs(x, 15), 650 + 250 * hs(x, 16), "NN");
   for (let y = -300; y <= 800; y += 150) add(700 + 160 * (hs(y, 12) - 0.5), y, 800 + 200 * hs(y, 13), "E");
   return a; })();
 // ---------------------------------------------------------------- woodpile + doorstep
@@ -140,11 +141,11 @@ function stepSvg(X) {
 // ---------------------------------------------------------------- the yard: smooth snow, hand-cut blue shade, the snowed-over path, sparkles
 function yardSvg(X, t, o) {
   const lit = (X.fw[0] * Math.cos(AZ * D2R) + X.fw[1] * Math.sin(AZ * D2R)), back = clamp(lit * 0.5 + 0.2, 0, 0.7);                 // moon in front of the camera: the snow reads darker
-  const base = mix(M.snow, M.snowS, back * 0.55), crest = mix(M.stepSnow, M.snow, back);
+  const base = mix(M.snow, M.snowS, back * 0.55), crest = mix(base, M.stepSnow, 0.55 * (1 - back * 0.5));
   let s = `<path d="${X.path([[-3400, -3400, GY], [3400, -3400, GY], [3400, 3400, GY], [-3400, 3400, GY]], 6)}" fill="${base}"/>`;
   for (let i = 0; i < 11; i++) { const cx = -60 - 760 * hs(i, 1), cy = -250 + 1150 * hs(i, 2), a = (hs(i, 3) - 0.5) * 0.7, rx = 120 + 190 * hs(i, 4), ry = 34 + 52 * hs(i, 5), d0 = X.smooth(X.ell(cx, cy, rx, ry, a)); if (!d0) continue;
     const dx = SHADOW[0] * ry * 0.5, dy = SHADOW[1] * ry * 0.5, sh = X.smooth(X.ell(cx + dx, cy + dy, rx * 1.02, ry * 1.1, a)), li = X.smooth(X.ell(cx - dx * 0.4, cy - dy * 0.4, rx * 0.92, ry * 0.78, a));
-    s += `<path d="${sh}" fill="${M.snowS}" opacity="0.55"/><path d="${d0}" fill="${base}"/><path d="${li}" fill="${crest}" opacity="0.75"/>`; if (i % 3 === 0) s += `<path d="${X.smooth(X.ell(cx + dx * 1.5, cy + dy * 1.5, rx * 0.7, ry * 0.35, a))}" fill="${M.snowD}" opacity="0.28"/>`; }
+    s += `<path d="${sh}" fill="${M.snowS}" opacity="0.38"/><path d="${li}" fill="${crest}" opacity="0.5"/>`; void d0; if (i % 3 === 0) s += `<path d="${X.smooth(X.ell(cx + dx * 1.5, cy + dy * 1.5, rx * 0.7, ry * 0.35, a))}" fill="${M.snowD}" opacity="0.28"/>`; }
   // long blue shadows of the firs (the moon is 14 deg high: 4 x their height, east and a little south)
   FIRS.filter((q) => q.line === "A" && q.s % 2).forEach((q) => { const L = Math.min(q.H * 4, (-30 - q.x) / SHADOW[0]), w0 = q.H * 0.14, nx = -SHADOW[1], ny = SHADOW[0], tip = [q.x + SHADOW[0] * L, q.y + SHADOW[1] * L];
     const pp = (k) => [[q.x + nx * w0 * k, q.y + ny * w0 * k, GY], [q.x - nx * w0 * k, q.y - ny * w0 * k, GY], [tip[0] - nx * 6 * k, tip[1] - ny * 6 * k, GY], [tip[0] + nx * 6 * k, tip[1] + ny * 6 * k, GY]];
@@ -177,9 +178,9 @@ export function outside(view, t = 0, o = {}) {
   if (lit > 0.03) {
     const sp = (ya, yb, d0, d1, spread) => X.path([g(wx - d0, ya), g(wx - d0, yb), g(wx - d1, yb + spread), g(wx - d1, ya - spread)]);
     const ym = (Wd.y0 + Wd.y1) / 2, pane = (ya, yb, d0, d1) => `<path d="${sp(ya, yb, d0, d1, 10)}" fill="${E.lampPool}" opacity="${f(0.3 * lit)}"/>`;
-    for (const [ya, yb] of [[Wd.y0 + 6, ym - 3], [ym + 3, Wd.y1 - 6]]) light += pane(ya, yb, 4, 62) + pane(ya, yb, 70, 118).replace(`${f(0.3 * lit)}`, `${f(0.2 * lit)}`);
-    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), L = 150 + 290 * u, sp2 = (k, a) => `<path d="${X.path([g(wx, D.y0 + 4), g(wx, D.y1 - 4), g(wx - L * k, D.y1 + 60 * k), g(wx - L * k, D.y0 - 60 * k)])}" fill="${E.lampPool}" opacity="${f(a * lit * u)}"/>`; light += sp2(1, 0.2) + sp2(0.66, 0.22) + sp2(0.34, 0.26); }
-    light = `<g style="mix-blend-mode:screen">${light}</g>`;
+    for (const [ya, yb] of [[Wd.y0 + 6, ym - 3], [ym + 3, Wd.y1 - 6]]) light += pane(ya, yb, 4, 62) + pane(ya, yb, 70, 118).replace(`${f(0.5 * lit)}`, `${f(0.32 * lit)}`);
+    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), L = 150 + 290 * u, sp2 = (k, a) => `<path d="${X.path([g(wx, D.y0 + 4), g(wx, D.y1 - 4), g(wx - L * k, D.y1 + 60 * k), g(wx - L * k, D.y0 - 60 * k)])}" fill="${E.candle}" opacity="${f(a * lit * u)}"/>`; light += sp2(1, 0.3) + sp2(0.66, 0.3) + sp2(0.34, 0.3); }
+    light = `<g>${light}</g>`;
   }
   return { back, front, light, at: { horizon: X.horizon, ground: (x, y, h = GY) => X.G(x, y, h), px: (x, y, h = GY) => X.S([x, y, h]), moon: moon.at, basket: bk ? { x: bk.x, y: bk.y, k: bk.s } : null, step: { top: st.top, front: st.front }, woodpile: wp.at } };
 }
@@ -193,7 +194,7 @@ const warmOf = (o) => o.warm ?? (() => { const [a, b, u] = LD.level(); return le
 // ---------------------------------------------------------------- the house seen from the yard
 export function houseFront(view, t = 0, o = {}) {
   const X = ctx(view), wx = WALL_X, W = PL.WINDOW, D = PL.DOOR; if (X.v.C[0] > wx - 1) return { back: "", at: {} };
-  const y0 = -14, y1 = 494, h0 = GY, hE = EAVE_H, sc = X.S([wx, 240, 120]).s, op = (a, b, c, d) => [[wx, a, c], [wx, b, c], [wx, b, d], [wx, a, d]], onS = (p) => p[0] > -80 && p[0] < 1160;
+  const y0 = -14, y1 = 494, h0 = GY, hE = EAVE_H, sc = X.S([wx, 240, 120]).s, op = (a, b, c, d) => [[wx, a, c], [wx, b, c], [wx, b, d], [wx, a, d]], onS = (p) => p[0] > -80 && p[0] < 1160 && p[1] > -60 && p[1] < 1980;
   const outer = X.path(op(y0, y1, h0, hE)), hw = X.path(op(W.y0, W.y1, W.h0, W.h1)), hd = X.path(op(D.y0, D.y1, 0, D.h)), wall = `${outer}${hw}${hd}`, id = LD.uid("w");
   let s = `<clipPath id="${id}"><path clip-rule="evenodd" d="${wall}"/></clipPath><path fill-rule="evenodd" d="${wall}" fill="${M.wallOut}"/><g clip-path="url(#${id})">`;
   const tone2 = mix(M.wallOut, M.snowD, 0.14), line = M.wallOutL;
@@ -202,11 +203,11 @@ export function houseFront(view, t = 0, o = {}) {
   let st = ""; for (let r = 0; r < 2; r++) { const hh = h0 + 5 + r * 13; let y = y0 + 30 * hs(r); while (y < y1) { const a = X.P([wx, y, hh]), b = X.P([wx, y, hh + 13]); if (onS(a)) st += `M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}`; y += 40 + 30 * hs(y, r); } }
   s += `<path d="${st}" stroke="${line}" stroke-width="${f(clamp(sc * 0.5, 1.2, 3.5))}" fill="none"/>`;
   // shingle courses
-  const RH = 12.5, NR = Math.floor((hE - 8) / RH); let sl = "", hi = "", jn = "";
+  const SW = sc > 2.5 ? 14 : 22, RH = 12.5, NR = Math.floor((hE - 8) / RH); let sl = "", hi = "", jn = "";
   for (let r = 0; r < NR; r++) { const ha = 8 + r * RH, hb = ha + RH; if (r % 2) s += `<path d="${X.path(op(y0, y1, ha, hb))}" fill="${tone2}"/>`;
-    let d = "", d2 = "", dj = "", first = true; for (let y = y0 + (r % 2) * 5.5; y < y1; y += 11) { const a = X.P([wx, y, ha]), b = X.P([wx, y + 11, ha]), m = X.P([wx, y + 5.5, ha - 3]); if (!onS(a) && !onS(b)) continue;
-      d += `M${f(a[0])},${f(a[1])}Q${f(m[0])},${f(m[1])} ${f(b[0])},${f(b[1])}`; if (sc > 1.3) { const a2 = X.P([wx, y, ha + 2.2]), b2 = X.P([wx, y + 11, ha + 2.2]); d2 += `M${f(a2[0])},${f(a2[1])}L${f(b2[0])},${f(b2[1])}`; }
-      if (sc > 1.6 && Math.round((y - y0) / 11) % 2 === 0) { const c2 = X.P([wx, y, hb - 1.5]); dj += `M${f(a[0])},${f(a[1])}L${f(c2[0])},${f(c2[1])}`; } }
+    let d = "", d2 = "", dj = "", first = true; for (let y = y0 + (r % 2) * 7; y < y1; y += SW) { const a = X.P([wx, y, ha]), b = X.P([wx, y + SW, ha]), m = X.P([wx, y + SW / 2, ha - 3]); if (!onS(a) && !onS(b)) continue;
+      d += `M${f(a[0])},${f(a[1])}Q${f(m[0])},${f(m[1])} ${f(b[0])},${f(b[1])}`; if (sc > 5) { const a2 = X.P([wx, y, ha + 2.2]), b2 = X.P([wx, y + SW, ha + 2.2]); d2 += `M${f(a2[0])},${f(a2[1])}L${f(b2[0])},${f(b2[1])}`; }
+      if (sc > 4 && Math.round((y - y0) / SW) % 2 === 0) { const c2 = X.P([wx, y, hb - 1.5]); dj += `M${f(a[0])},${f(a[1])}L${f(c2[0])},${f(c2[1])}`; } }
     sl += d; hi += d2; jn += dj; }
   s += `<path d="${hi}" stroke="${mix(M.wallOut, M.snowD, 0.5)}" stroke-width="${f(clamp(sc * 0.35, 1, 2.6))}" fill="none" opacity="0.55"/><path d="${sl}" stroke="${line}" stroke-width="${f(clamp(sc * 0.55, 1.2, 3.8))}" fill="none" stroke-linecap="round"/><path d="${jn}" stroke="${line}" stroke-width="${f(clamp(sc * 0.4, 1, 2.6))}" fill="none" opacity="0.8"/>`;
   // snow light from below, shadow under the eave
@@ -253,9 +254,9 @@ export function win(view, t = 0, o = {}) {
   const X = ctx(view), W = PL.WINDOW, wx = WALL_X, C = X.v.C, side = o.side ?? (C[0] < -1 ? "out" : "in"), warm = warmOf(o), fr = clamp(o.frost ?? 0);
   const yM = (W.y0 + W.y1) / 2 - 0.5 + 0.0, mu0 = 141.5, mu1 = 144.5, tr0 = 133, tr1 = 137, sash = 5;
   // ---- EDGE: the camera stands in the glass plane (PANE views): a line of ice and ONE thin carved bar
-  const edge = o.edge ?? (Math.abs(C[0]) < 2.5 && (X.v.cut || []).includes("front"));
+  const edge = o.edge ?? (Math.abs(C[0]) < 20 && (X.v.cut || []).includes("front"));
   if (edge) {
-    const cx = X.v.cx, bw = clamp(X.v.F * 3.4 / Math.max(20, Math.abs(C[1] - mu1)), 14, 120), lw = 10, col = mix(E.frost, M.snow, 0.35);
+    const cx = X.far(-90, 0).x, bw = clamp(X.v.F * 3.4 / Math.max(20, Math.abs(C[1] - mu1)), 14, 120), lw = 10, col = mix(E.frost, M.snow, 0.35);
     const bar = `<path d="M${f(cx + lw / 2 - 1)},-10L${f(cx + lw / 2 + bw)},-10L${f(cx + lw / 2 + bw + 3)},1930L${f(cx + lw / 2 - 1)},1930Z" fill="${wd(M.frame, warm, 1)}"/><path d="M${f(cx + lw / 2 + bw * 0.62)},-10L${f(cx + lw / 2 + bw * 0.66)},1930" stroke="${M.frameS}" stroke-width="3" opacity="0.7"/><path d="M${f(cx + lw / 2 + 2)},-10L${f(cx + lw / 2 + 2)},1930" stroke="${mix(M.frame, E.candle, 0.4)}" stroke-width="3" opacity="0.7"/>`;
     let tk = ""; for (let y = 40; y < 1920; y += 130 + 20 * hs(y)) tk += `M${f(cx + lw / 2 + bw * 0.3)},${f(y)}L${f(cx + lw / 2 + bw * 0.8)},${f(y + 7)}`;
     const glass = `<rect x="${f(cx - lw / 2)}" y="-10" width="${lw}" height="1940" fill="${col}"/><rect x="${f(cx - 1.6)}" y="-10" width="3.2" height="1940" fill="#ffffff" opacity="0.9"/><path d="M${f(cx - lw / 2)},-10L${f(cx - lw / 2)},1930" stroke="${M.snowD}" stroke-width="2" opacity="0.6"/>`;
