@@ -55,7 +55,7 @@ const papa29raw = (c, u, key) => {
   const look = sm((t - 68.5) / 0.15) * (1 - sm((t - 69.5) / 0.2)) * 0.6 + sm((t - 70.1) / 0.1) * 0.6;
   const talk = KIT.talk("L16", t), sad = sm((t - 69.55) / 0.12) * (1 - sm((t - 69.95) / 0.15));
   s.pose = { ...s.pose, expr: { state: t < 68.5 ? "calm" : sad > 0.5 ? "smile" : "tender", talk, look: -look }, knife: t >= KNIFE_OUT ? 0 : 1 };
-  const nod = 8 * sm((t - 68.5) / 0.2) * (1 - sm((t - 69.45) / 0.25)) + 10 * sm((t - 70.1) / 0.25);
+  const nod = -3 * sm((t - 69.5) / 0.25);   // (the kneel's own tilt is already at the head/neck limit: only eyes go down, the head lifts a little to his eyes at 'you')
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + nod };
   s.pose.breath = clamp(0.4 + 0.4 * Math.sin(TAU * t / 2.1));
   const tgt = (tt) => toHH(at, [lerp(1010, 690, sm((T29 + tt - 70.2) / 0.4)), lerp(1500, 1330, sm((T29 + tt - 70.2) / 0.4))]);
@@ -66,7 +66,7 @@ const papa29 = live(PAPA, (u) => papa29raw(CUR, u, KEY29), { seed: 3, amount: 0.
 const boy29 = live(BOY, (u) => {
   const c = CUR, g = geo(c, KEY29), t = T29 + u, pa = rawKnee(c, u, KEY29);
   const lean = 0.3 + 0.7 * (1 - sm((u - 0.15) / 0.9));   // he stops pulling and stands braced
-  const s = BM.pullArm(aB(1), Math.max(0, u), { k: g.k * 1.01, x: g.bx, y: g.py + 0.05 * g.k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean, slip: 0, slipAt: 99, from: 0.05, step: false });
+  const s = BM.pullArm(aB(1), Math.max(0, u) + 0.05, { k: g.k * 1.01, x: g.bx, y: g.py + 0.05 * g.k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean, slip: 0, slipAt: 99, from: 0.05, step: false });
   const see = sm((t - 70.55) / 0.15), shake = Math.sin(TAU * (t - 69.75) / 0.5) * (t > 69.75 && t < 70.25 ? 1 : 0);
   s.pose = { ...s.pose, expr: { state: see > 0.5 ? "fear" : "tearful", look: -0.5 * (1 - see) + 0.5 * see }, breath: clamp(0.5 + 0.5 * Math.sin(TAU * t / 0.8)) };
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + 14 * shake + 10 * see, nod: (s.pose.head?.nod ?? 0) + 6 * see };
@@ -92,7 +92,7 @@ const papa30raw = (c, u) => {
   s.pose.pitch = (s.pose.pitch ?? 0) - 6 * back;
   const toBoy = sm((t - 71.55) / 0.3);
   s.pose.expr = { state: "tender", look: -0.6 * toBoy };
-  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + 10 * (1 - toBoy) };
+  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) };
   s.pose.breath = clamp(0.4 + 0.4 * Math.sin(TAU * t / 1.4));
   // the right hand: the blade is held up at (690, 1330), laid on the rope at (500, 1190) by 71.25, one pull to the right 71.30-71.42, then it hangs at the rope and opens at 72.2
   const lay = sm((t - 70.95) / 0.3), pull = sm((t - 71.30) / 0.12), away = sm((t - 71.5) / 0.4);
@@ -116,7 +116,7 @@ function shot30(t, x) {
     shake: 3 + 4 * sm(u / 2.3),
     boy: who(BOY, (c) => { CUR = c; return boy30(u); }),
     papa: who(PAPA, (c) => { CUR = c; return papa30(u); }),
-    lusca: (c) => ankleArm(c, t, 0.35 + 0.3 * sm((t - 70.9) / 0.3)),
+    lusca: (c) => ankleArm(c, t, 0.3),
     extra: (c) => ({ front: knifeSvg(c, t, c.pic.papa) }),
   });
 }

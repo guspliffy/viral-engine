@@ -7,3 +7,4 @@
 | design check (fresh creative-director) | | $41.79 at ~22:05 | all design parts, scene composers, board core, mix, cover prompt in |
 | design fix batch (F1a-e: people looks, bodies, creature, sea, rope) | | $43.03 at 22:02 | check: 15 items, 12 blocking |
 | scene composers fixed on the new libs (F2a, F2b) | | $59.95 at 22:19 | fix batch 1 = $16.9 |
+| slices wave 1 (p1a Opus, p1b-p2b) | $35 | $69.24 at 22:47 | design total incl. check + fixes: ~$66 minus story/board core parts (see below) |
