@@ -55,7 +55,7 @@ export function standins(name, cam, L = 0) {
     case "RIM": { const sink = { x: 610, y: -20, h: -40, yaw: 0, pitch: -72 }; return boatBox(cam, sink) + lamp(cam, sink) + man("papa", g(740, -30, -20), { rot: 78 }) + man("boy", g(735, 25, -20), { rot: 78 }); }
     case "FLAT": { const b = W([1080, 20]), p = W(LP.PLACES.HOLD); return man("papa", p, { dir: -1 }) + man("boy", b, { act: "reach" }); }
     case "FLAT-E": return man("papa", W([980, -90])) + man("boy", W([985, -35]));
-    case "CLEAR": return man("papa", W(LP.PLACES.HOLD), { dir: -1 });
+    case "CLEAR": { const pts = Array.from({ length: 9 }, (_, i) => { const u = i / 8, q = cam.project([700 + 370 * u, -60 * u + 55 * Math.sin(u * 6), -48]); return [q.x, q.y, 22 * q.s * (1.2 - u * 0.8)]; }); return SEA.under(pts.slice(1).map((p, i) => `<path d="M${n(pts[i][0])},${n(pts[i][1])}L${n(p[0])},${n(p[1])}" stroke="${M.arm}" stroke-width="${n(p[2])}" stroke-linecap="round"/>`).join(""), "CLEAR", 56) + man("papa", W(LP.PLACES.HOLD), { dir: -1 }); }
     case "SHAFT": { const z = -1300, q = cam.project([0, 0, z]); return boatBox(cam, { x: 0, y: 0, h: z, yaw: 70, pitch: 30, roll: 0 }) + `<circle cx="${n(q.x + 40)}" cy="${n(q.y - 60)}" r="12" fill="${E.lantern}"/><ellipse cx="540" cy="1500" rx="240" ry="110" fill="none" stroke="#fff" stroke-width="4"/>`; }
   }
   return "";
@@ -90,7 +90,7 @@ export function full(name, t = T0[name], o = {}) {
     const st = standins(name, S.cam, L), A = S.at;
     if (name === "SPLIT") people = SEA.split(st, "", t, { sea: S });
     else if (name === "FLAT") people = SEA.cut(S, man("papa", A.HOLD, { dir: -1 }), { x0: A.HOLD.x - 60, x1: A.HOLD.x + 60, p: LP.PLACES.HOLD, t }) + SEA.cut(S, man("boy", A.BOY, { act: "reach" }), { x0: A.BOY.x - 50, x1: A.BOY.x + 50, p: [1080, 20], t });
-    else if (/^BOAT|LINE/.test(name)) people = SEA.cut(S, st, { x0: 0, x1: 1080, kind: "hull", h: 50, t }); else people = st;
+    else if (/^BOAT-S|LINE/.test(name)) people = SEA.cut(S, st, { x0: 0, x1: 1080, kind: "hull", h: 50, t }); else people = st;
   }
   return { S, kb: kb(S), body: LU.defs() + S.back + S.water + S.mid + people + S.front + `<g style="mix-blend-mode:screen">${S.light}</g>` + LU.grade() + LU.vignette() + LU.grain(1) };
 }
@@ -99,8 +99,11 @@ const P1 = has("--people");
 if (cmd === "views") {
   const cells = []; for (const v of (arg("--only", "") || NAMES.join()).split(",")) { const f = full(v, +arg("--t", T0[v]), { people: P1 }), l = lum(await still(f.body, 270, 480)); console.log(v.padEnd(8), `${f.kb} KB`, l); cells.push({ label: `${v} ${MOOD[v]} ${f.kb} KB ${l}`, body: f.body }); if (KEYS[v]) cells.push({ label: `key ${KEYS[v]}`, jpg: REF + KEYS[v] }); }
   await sheet(arg("--sheet", "seaB.jpg"), cells, +arg("--cols", 5), +arg("--tw", 236), Math.round(+arg("--tw", 236) * 16 / 9));
+} else if (cmd === "alive") {   // is the water moving everywhere? share of pixels that change in 0.5 s, worst 270 px square of the water
+  for (const v of NAMES) { const a = `${tmpdir()}/lu-a.png`, b = `${tmpdir()}/lu-b.png`; writeFileSync(a, await still(full(v).body, 540, 960)); writeFileSync(b, await still(full(v, T0[v] + 0.5).body, 540, 960)); const cam = LP.camera(v), y0 = LP.VIEWS[v].flat ? 980 : LP.VIEWS[v].pitch < 60 && LP.VIEWS[v].pitch > 0 ? cam.v.cy - cam.v.F * Math.tan(cam.v.pitch * Math.PI / 180) : 0;
+    console.log(v.padEnd(8), execFileSync("python3", ["-c", "import sys;from PIL import Image as I,ImageChops as K;a,b=[I.open(x).convert('L') for x in sys.argv[1:3]];d=K.difference(a,b).point(lambda v:255 if v>5 else 0);y0=max(0,int(float(sys.argv[3])/2));r=[]\nfor y in range(y0,960-100,135):\n  for x in range(0,540,135):\n    h=d.crop((x,y,x+135,min(960,y+135))).histogram();r.append((round(h[255]/sum(h)*100,1),x*2,y*2))\nprint('worst',sorted(r)[:3],'mean',round(sum(q[0] for q in r)/len(r),1))", a, b, String(y0)]).toString().trim()); }
 } else if (cmd === "breath") {   // 8 fps: the end of the out, the hold, the in
   const cells = []; for (const [v, o1, i0, y] of [["SPLIT", 6.1, 7.1, 700], ["BOAT-S", 6.1, 7.1, 640], ["FLAT", 59.5, 62.3, 420]]) { const ts = [o1 - 5.7, o1 - 5.45, o1 - 4.6, o1 - 1, o1 - 0.875, i0 - 0.25, i0 + 0.125, i0 + 0.25, i0 + 0.375, i0 + 0.75, i0 + 1.5, i0 + 1.625]; for (const t of ts) { const b = LP.breath(t); cells.push({ label: `${v} t ${t.toFixed(2)} ${b.phase} swell ${b.swell.toFixed(1)} ring ${b.ring.toFixed(1)}`, body: full(v, t, { people: v !== "FLAT" }).body, vb: `0 ${y} 1080 1080` }); } }
   await sheet(arg("--sheet", "seaC.jpg"), cells, 6, 196, 184);
-} else if (cmd === "one") { const f = full(process.argv[3], +(process.argv[4] ?? 0), { people: P1 }); writeFileSync(process.argv[5], await still(f.body, 1080, 1920)); console.log(f.kb, "KB"); }
+} else if (cmd === "one") { const f = full(process.argv[3], +(process.argv[4] ?? 0), { people: P1, sea: JSON.parse(arg("--o", "{}")) }); writeFileSync(process.argv[5], await still(f.body, 1080, 1920)); console.log(f.kb, "KB"); }
 if (browser) await browser.close();

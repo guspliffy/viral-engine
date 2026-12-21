@@ -17,12 +17,12 @@ const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 
 export const MOODS = { lantern: 0, threat: 1, deep: 2, milk: 3, empty: 4 };
 const TH = [0.25, 0.8, 1, 0.2, 0.6];
-const GRADE = ["#ffffff", "#d3d2f4", "#b4b6ea", "#fbfffb", "#dce2f0"];
+const GRADE = ["#ffffff", "#d3d2f4", "#b4b6ea", "#e2edf2", "#dce2f0"];
 //  [key, lantern, threat, deep, milk, empty]: the only place for hex colours
 const TABLE = [
   ["sky0", "#241c5c", "#16143e", "#0c0c26", "#2a3470", "#222a52"], ["sky1", "#3f3488", "#28276a", "#12133a", "#4a63a0", "#3c4c7c"], ["sky2", "#6f5aa8", "#3f4790", "#1a1c4c", "#86aec4", "#6f8aa8"],
   ["cloud", "#4a3f92", "#2c2c6c", "#15153c", "#6a8ab4", "#54688e"], ["star", "#fff0c8", "#cfd8ff", "#8a90c8", "#eefcff", "#d8e4f4"], ["moonDisc", "#fff3cf", "#eaf0ff", "#b8c4ee", "#fbfff0", "#eef4fa"], ["moonHalo", "#a08ad0", "#6a78c8", "#3a4088", "#bfe0e0", "#a4b8cc"],
-  ["sand", "#c9b89a", "#8fa4a8", "#3c4a70", "#cbdac0", "#b4c2c2"], ["sandD", "#97829a", "#5f7490", "#262c54", "#a9c4b4", "#8198a8"], ["sandLit", "#efdcae", "#bcd2cc", "#5a6a94", "#eff6da", "#d8e4de"],
+  ["sand", "#c4b69c", "#8fa4a8", "#3c4a70", "#cbdac0", "#b4c2c2"], ["sandD", "#97829a", "#5f7490", "#262c54", "#a9c4b4", "#8198a8"], ["sandLit", "#e6d8b2", "#bcd2cc", "#5a6a94", "#eff6da", "#d8e4de"],
   ["reef", "#4a3a78", "#2c2a60", "#2c2a6c", "#5a7a90", "#465a78"], ["reefLit", "#7a62a8", "#4a4c90", "#5450ae", "#86aeb0", "#6a84a0"], ["coral", "#3fa39a", "#2b7f8c", "#1d4a6a", "#5fbcae", "#4a8a98"],
   ["waterPale", "#5fb0b4", "#3f8a9c", "#1c3a68", "#62b2b0", "#7ea8b4"], ["waterMid", "#3a7f9c", "#28607f", "#142a54", "#46949e", "#5a869c"], ["waterFar", "#34508e", "#26386f", "#10184a", "#41809c", "#4a6a8c"],
   ["milk", "#cfe6da", "#a6c8d2", "#4a6a98", "#d8f0e0", "#c8dadc"], ["milkD", "#8fc0c0", "#6a98b0", "#2c4a7c", "#80c0b8", "#98b6c0"],
