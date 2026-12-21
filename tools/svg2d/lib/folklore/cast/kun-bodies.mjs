@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import { girlBody, mamaBody, ghostBody, neckHold, neckClose, headOf, walkRoot, ease } from "./kun-bodies.mjs";
 //   KU.mood() and KU.resetIds() first in every frame. k = px per hh (MAMA's head). All positions screen px.
-//   const b = girlBody(pose, st) | mamaBody(pose, st) | ghostBody(pose, st)  -> { back, front, hands, handsUnder, at }
+//   const b = girlBody(pose, st) | mamaBody(pose, st) | ghostBody(pose, st)  -> { back, front, hands, handsUnder, at, parts: { nearHand, farHand, nearArm, farArm } (for layer orders of your own) }
 //     at = { headAt: { x, y, k, yaw, roll, pitch } (spread it into girlHead / kunHead: k is already the right one for her), neck, nape, chest, lap, handL, handR (grip points; L / R = screen left / right arm... see near / far), hands: { near, far }, miss: { near, far } px }
 //   DRAW ORDER one person: head.back, b.back, b.front, head.front, b.hands.   b.handsUnder (fingers that go behind the held thing) before the other person.
 //   st (all optional but x, y, k):
@@ -13,12 +13,12 @@
 //     near, far  what each arm does ("near" = the arm closer to the camera): { pose, grip: [x, y] | wrist: [x, y], ang, follow 0..1 (hand turns with the forearm), u, to, bend 1 | -1, l: [upper, fore], nails 0..1, hold: "comb" | "nail", hide: true, top: true (this near hand goes over the head: it is in b.hands; else the near hand of kneel / bust / walk / kneelBehind is already in b.front) }
 //                left out = the pose's own rest position from the key; `grip` puts the pinch point / thumb pad exactly there.
 //   GIRL poses   kneel (key-I1) | bust | wall { rub 0..1 } | stand (fist + nail) | step { phase } | tiptoe { phase } | corner { turn -1..1 } | hug { u } | hugBehind { u } | sitFront (last frame)
-//   MAMA poses   sit (key-I1) | bust | back | reachBack { u 0 lap .. 1 at the nail, snatch 0..1, wrist: [x, y] } | bent { phase } | standBack | kneelBehind (key-I9) | combing { stroke 0..1 }
+//   MAMA poses   sit (key-I1) | bust | back | reachBack { u 0 lap .. 1 at the nail, snatch 0..1, wrist: [x, y] } | bent { phase } | standBack | kneelBehind (key-I9) | combing { stroke 0 top .. 1 end, lift 0..1 (the comb off the hair on the way back up) }
 //   GHOST poses  rise { u, dist hh } | hang | drop { u } | bend { u } | embrace { u, back: [x, y] (the girl's back) }: draw handsUnder, then the girl, then hands
 //                sink 0..1 (bend, embrace): she comes down, the gown pools on the floor. bendDeg = how far the spine bends (46)
 //   walkRoot(phase) hh the walkers move forward (they do it themselves: st.x is where phase 0 stood; both use one phase). stepPhase(t, [t0, t1, t2]) = phase from three step start times.
 //   WHOLE PAIRS, heads and nail included, contact already right -> { svg, miss, N, b1, H1, b2, H2 } (b1 = the held one). Every body / head option can be passed through { girl, mama, gh (girl's head), mh (Mama's head), hold (neckHold's o) }:
-//     duoSit (1, 12, 13) | duoSwap (30, 33) | duoWalk { phase } (16) | duoHug { u (she bends and closes), hug 0..1 (the girl's arms) } (28).   x, y = floor point of the held one (duoHug: of the ghost)
+//     duoSit (1, 12, 13) | duoSwap { pose: "kneelBehind" (33) | "combing" (30: no nail unless hold.show; give mama.near { top: true }) } | duoWalk { phase } (16) | duoHug { u (she bends and closes), hug 0..1 (the girl's arms) } (28).   x, y = floor point of the held one (duoHug: of the ghost)
 //   neckHold(mode, o) and neckClose(o): headers beside them, at the end of this file.
 // ===================================================================
 import * as KU from "../../legend-kun-look.mjs";
@@ -51,10 +51,10 @@ const chestW = (cx, cy, r, st, amp = 3.2) => { const b = (st.breath ?? 1) * Math
 const swayW = (y0, h, st, amp = 1) => { const a = (st.sway ?? 0) * 1.6 + amp * Math.sin(TAU * (st.t ?? 0) / 4.1 + (st.seed ?? 1)); return ([x, y]) => [x + a * ss(0, 1, (y - y0) / h) * 3, y]; };
 // a painted form: fill, a hand-cut shadow side away from the lamp, what lies on it, the lamp's rim, the ink
 function form(R, L, fill, shade, inside = "", o = {}) {
-  const pts = o.raw ? L : R.P(L), d = path(pts), id = KU.uid("b"), q = o.sh ?? 0.055, dx = q * R.k * R.lt, dy = -q * 0.6 * R.k, hole = (x, y) => `${path(pts.map((p) => [p[0] + x, p[1] + y, p[2]]))}M-9000,-9000H9000V9000H-9000Z`;
-  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">` + (o.under ?? "") + (shade ? `<path fill-rule="evenodd" d="${hole(dx, dy)}" fill="${shade}" opacity="${o.so ?? 0.5}"/>` : "") + inside;
-  if (R.st.rim && o.rim !== 0) s += `<path fill-rule="evenodd" d="${hole(-0.016 * R.k * R.lt, 0.008 * R.k)}" fill="${R.st.rim}" opacity="0.8"/>`;
-  return s + `</g>` + (o.ink === 0 ? "" : ink(o.open ? path(pts.slice(o.open[0], o.open[1]), false) : d, o.w ?? R.w));
+  const pts = o.raw ? L : R.P(L), id = KU.uid("b"), q = o.sh ?? 0.055, u = (x, y, at) => `<use href="#${id}"${x || y ? ` x="${f1(x)}" y="${f1(y)}"` : ""} ${at}/>`, st = `fill="none" stroke="${E.ink}" stroke-width="${f1(o.w ?? R.w)}" stroke-linejoin="round"`, sw = R.w * 0.22;
+  let s = `<defs><path id="${id}" d="${path(pts)}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>` + u(0, 0, `fill="${shade ? mixc(fill, shade, o.so ?? 0.5) : fill}"`) + `<g clip-path="url(#${id}c)">` + (shade ? u(q * R.k * R.lt, -q * 0.6 * R.k, `fill="${fill}"`) : "") + inside;
+  if (R.st.rim && o.rim !== 0) s += `<path d="${path(pts)}${"M-9000,-9000H9000V9000H-9000Z"}" fill-rule="evenodd" transform="translate(${f1(-0.028 * R.k * R.lt)} ${f1(0.012 * R.k)})" fill="${R.st.rim}" opacity="0.8"/>`;
+  return s + `</g>` + (o.ink === 0 ? "" : o.open ? ink(path(pts.slice(o.open[0], o.open[1]), false), o.w ?? R.w) : u(0, 0, st) + u(sw, sw, st));
 }
 // hem lobes along corner points (key px): corners stay sharp, each lobe hangs by d
 function lobes(C, d, out = 1) { const r = []; C.forEach((c, i) => { r.push([c[0], c[1], 1]); const n = C[i + 1]; if (!n) return; const dx = n[0] - c[0], dy = n[1] - c[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * out, ny = dx / l * out; for (const v of [0.25, 0.5, 0.75]) r.push([c[0] + dx * v + nx * d * (v === 0.5 ? 1 : 0.8), c[1] + dy * v + ny * d * (v === 0.5 ? 1 : 0.8)]); }); return r; }
@@ -80,7 +80,7 @@ function limb(R, U, who, size, sleeve, d, o = {}, opt = {}) {
   if (c.hold === "nail") heldB = nail({ x: h.at.grip[0], y: h.at.grip[1], ang: c.nailAng ?? -90, k: k * 0.78, loose: true, small: false, bent: 0, moon: c.moon, glint: c.glint }).svg;
   return { arm: A.svg, under: h.under, over: heldB + held + h.over, at: h.at, dir, miss: Math.hypot(W[0] - want[0], W[1] - want[1]), elbow: A.elbow };
 }
-const both = (Bk, F, near, far, at, extra = {}) => ({ back: motifDefs() + Bk, front: F + (extra.low ? (near?.under ?? "") + (near?.over ?? "") : ""), hands: (extra.handsPre ?? "") + (far?.inHands ? far.over : "") + (extra.low ? "" : near?.over ?? ""), handsUnder: (far?.under ?? "") + (extra.low ? "" : near?.under ?? ""), at: { ...at, handNear: near?.at, handFar: far?.at, miss: { near: near?.miss ?? 0, far: far?.miss ?? 0 } } });
+const both = (Bk, F, near, far, at, extra = {}) => ({ back: motifDefs() + Bk, front: F + (extra.low ? (near?.under ?? "") + (near?.over ?? "") : ""), hands: (extra.handsPre ?? "") + (far?.inHands ? far.over : "") + (extra.low ? "" : near?.over ?? ""), handsUnder: (far?.under ?? "") + (extra.low ? "" : near?.under ?? ""), at: { ...at, handNear: near?.at, handFar: far?.at, miss: { near: near?.miss ?? 0, far: far?.miss ?? 0 } }, parts: { nearHand: (near?.under ?? "") + (near?.over ?? ""), farHand: (far?.under ?? "") + (far?.over ?? ""), nearArm: near?.arm ?? "", farArm: far?.arm ?? "" } });
 
 // ---------- cloths (key px lists)
 const GIRLW = (R) => ({ f: M.blo, d: M.bloD, p: M.bloPat });
@@ -285,13 +285,13 @@ export function mamaBody(pose, st) {
     const cfg = { ...C, near: { ...MF.near }, far: { ...MF.far } };
     if (bust) { cfg.near = { ...cfg.near, W: [250, 1160], pose: "rest", ang: 10, hold: undefined }; cfg.far = { ...cfg.far, W: [340, 1170], l: [188, 176], pose: "rest", ang: 30, bend: 1 }; }
     let near = st.near, far = st.far, behind = false;
-    if (pose === "combing") { const u = stv; cfg.near = { ...cfg.near, S: [204, 838], W: [lerp(300, 330, u), lerp(860, 1080, u)], l: [188, 176], ang: lerp(-24, 10, u), hold: "comb", combAng: st.combAng ?? lerp(-12, 26, u) }; }
+    if (pose === "combing") { const u = stv; const lf = clamp(st.lift ?? 0); cfg.near = { ...cfg.near, S: [204, 838], W: [lerp(356, 384, u) - 52 * lf, lerp(860, 1080, u) - 14 * lf], l: [188, 176], ang: lerp(-24, 10, u), hold: "comb", combAng: st.combAng ?? lerp(-12, 26, u) }; }
     if (pose === "reachBack") {   // the elbow swings out and up beside her head, the forearm folds back to the nape, then the hand drops onto the wrist that is there
       const u = ease(st.u ?? 1), v = ease(st.snatch ?? 0), nv = st.nape ?? R.T([276, 700]), S = R.T([204, 838]), f = R.f, k = st.k, tgt = [lerp(nv[0], st.wrist?.[0] ?? nv[0], v), lerp(nv[1], st.wrist?.[1] ?? nv[1], v)];
-      const a1 = lerp(104, 232, u) * D, a2 = (u < 0.5 ? lerp(62, 150, u * 2) : lerp(150, 385, u * 2 - 1)) * D, l1 = lerp(0.76, 0.64, u) * k, l2 = lerp(0.66, 0.6, Math.sin(Math.PI * u) * 0.6 + u * 0.4) * k, E0 = [S[0] + Math.cos(a1) * l1 * f, S[1] + Math.sin(a1) * l1], h0 = [E0[0] + Math.cos(a2) * l2 * f, E0[1] + Math.sin(a2) * l2];
+      const a1 = lerp(104, 219, u) * D, a2 = (u < 0.5 ? lerp(62, 150, u * 2) : lerp(150, 385, u * 2 - 1)) * D, l1 = lerp(0.76, 0.84, u) * k, l2 = lerp(0.66, 0.6, Math.sin(Math.PI * u) * 0.6 + u * 0.4) * k, E0 = [S[0] + Math.cos(a1) * l1 * f, S[1] + Math.sin(a1) * l1], h0 = [E0[0] + Math.cos(a2) * l2 * f, E0[1] + Math.sin(a2) * l2];
       const P0 = v > 0.02 ? "touch" : u < 0.6 ? "rest" : "relax", to = v > 0.02 ? "gripWrist" : u < 0.6 ? "relax" : "touch", pu = v > 0.02 ? v : u < 0.6 ? u / 0.6 : (u - 0.6) / 0.4, w8 = ss(0.62, 1, u), base = { k, size: "woman", side: f, to, u: pu };
       const ga = (natural(P0, base) * -1 + (a2 / D) * f + (f < 0 ? 180 : 0)), angN = lerp(((ga % 360) + 540) % 360 - 180, 24 * f, w8), W1 = wristFor(P0, { ...base, grip: tgt, ang: angN });
-      near = { pose: P0, to, u: pu, ang: angN, wrist: [lerp(h0[0], W1[0], w8), lerp(h0[1], W1[1], w8)], elbow: E0, bendMax: 180, ...(st.near ?? {}) }; behind = u > 0.35;
+      near = { pose: P0, to, u: pu, ang: angN, wrist: [lerp(h0[0], W1[0], w8), lerp(h0[1], W1[1], w8)], elbow: [E0[0] + (tgt[0] - nv[0]) * 0.4, E0[1] + (tgt[1] - nv[1]) * 0.4], bendMax: 180, ...(st.near ?? {}) }; behind = u > 0.35;
     }
     const L = fig(R, U, cfg, { ...st, near, far }, sk);
     const hd = R.T([354, 622]), at = { neck: R.T([318, 735]), headAt: { x: hd[0], y: hd[1], k: K, yaw: 30 * R.f, roll: R.rot([354, 622]) * R.f * 0.55, pitch: bust ? 0 : 8 }, nape: R.T([276, 705]), chest: R.T([310, 880]), lap: R0.T([330, 1230]), back: R.T([150, 950]), shoulder: R.T([200, 790]), shoulderFar: R.T([376, 790]) };
@@ -353,10 +353,13 @@ export function ghostBody(pose, st) {
   const g = [0, 1];
   let cfg = { ...C, near: { S: [357, 166], W: [360, 246], l: [98, 60], bend: 1, pose: "relax", ang: 40, hang: g }, far: { S: [396, 152], W: [470, 158], l: [78, 78], bend: -1, pose: "relax", ang: 0, hang: g } };
   if (pose === "rise") cfg = { ...C, near: { S: [354, 154], W: [262, 306], l: [104, 96], bend: 1, pose: "open", ang: 62, hang: g }, far: { S: [402, 154], W: [494, 306], l: [104, 96], bend: -1, pose: "open", side: -1, ang: -62, hang: g } };
-  if (pose === "drop") cfg = { ...C, near: { S: [354, 154], W: [256, 262 - 90 * (1 - u)], l: [118, 116], bend: 1, pose: "spread", ang: 120, side: 1, hang: g }, far: { S: [402, 154], W: [500, 262 - 90 * (1 - u)], l: [118, 116], bend: -1, pose: "spread", ang: -110, side: -1, hang: g } };
+  if (pose === "drop") cfg = { ...C, near: { S: [354, 154], W: [244, 316 - 110 * (1 - u)], l: [118, 116], bend: 1, pose: "spread", ang: 120, side: 1, hang: g }, far: { S: [402, 154], W: [512, 316 - 110 * (1 - u)], l: [118, 116], bend: -1, pose: "spread", ang: -110, side: -1, hang: g } };
   let near = st.near, far = st.far;
   if (pose === "bend" || pose === "embrace") { const s1 = R.T([350, 152]), s2 = R.T([396, 152]); near = { wrist: [s1[0] + 0.75 * K * R.f, s1[1] + 2.05 * K], pose: "open", bend: R.f, l: [1.3, 1.25], ...(st.near ?? {}) }; far = { wrist: [s2[0] + 1.0 * K * R.f, s2[1] + 1.75 * K], pose: "open", bend: R.f, l: [1.3, 1.25], ...(st.far ?? {}) }; }
-  if (pose === "embrace") { const b = st.back ?? [X + 1.9 * K * R.f, Y - 3 * K], v = over(u, 0.05), a = (sx, sy, dx, dy) => [lerp(b[0] + sx * K * R.f, b[0] + dx * K * R.f, v), lerp(b[1] + sy * K, b[1] + dy * K, v)]; near = { pose: "open", to: "close", u: ease(u), grip: a(0.5, -0.4, 0.2, 0.18), bend: R.f, l: [1.3, 1.25], ang: 18 * R.f, ...(st.near ?? {}) }; far = { pose: "open", to: "close", u: ease(u), grip: a(1.0, -0.8, 0.12, -0.32), bend: R.f, l: [1.3, 1.25], ang: 26 * R.f, ...(st.far ?? {}) }; }
+  if (pose === "embrace") {   // starts from drop's open arms, sweeps them round and closes on the back
+    const b = st.back ?? [X + 1.9 * K * R.f, Y - 3 * K], v = over(u, 0.05), w0 = [X - 1.48 * K * R.f, Y - 4.3 * K], w1 = [X + 1.43 * K * R.f, Y - 4.3 * K], way = (a, c, m) => { const q = 1 - v; return [0, 1].map((i) => q * q * a[i] + 2 * q * v * m[i] + v * v * c[i]); }, P0 = { k: K, size: "ghost", side: R.f, to: "close", u: ease(u) };
+    const nA = lerp(100, 16, ease(u)) * R.f, fA = lerp(64, 24, ease(u)) * R.f, g1 = wristFor("spread", { ...P0, grip: [b[0] - 0.14 * K * R.f, b[1] + 0.12 * K], ang: nA }), g2 = wristFor("spread", { ...P0, grip: [b[0] + 0.12 * K * R.f, b[1] - 0.32 * K], ang: fA });
+    near = { pose: "spread", to: "close", u: ease(u), wrist: way(w0, g1, [X + 0.2 * K * R.f, b[1] + 1.1 * K]), bend: R.f, l: [1.3, 1.25], ang: nA, ...(st.near ?? {}) }; far = { pose: "spread", to: "close", u: ease(u), wrist: way(w1, g2, [w1[0] + 0.3 * K * R.f, b[1] + 0.4 * K]), bend: -R.f, l: [1.3, 1.25], ang: fA, ...(st.far ?? {}) }; }
   const L = { near: limb(R, U, "kun.near", "ghost", "gown", cfg.near, near, { skin: sk, full: 2.55 }), far: limb(R, U, "kun.far", "ghost", "gown", cfg.far, far, { skin: sk, far: true, full: 2.55 }) };
   const hd = R.T([379, 60]), at = { neck: R.T([380, 134]), headAt: { x: hd[0], y: hd[1], k: K, yaw: (pose === "rise" ? 0 : 35) * R.f, roll: R.rot([379, 60]) * R.f * 0.7, pitch: pose === "rise" ? 12 : 8 }, nape: R.T([368, 112]), chest: R.T([380, 200]), hem: R.T([380, long(596)]), back: R.T([352, 190]), rootY: Y };
   if (pose === "embrace") return { back: motifDefs(), front: body + neck, handsUnder: L.far.arm + L.far.under + L.far.over, hands: L.near.arm + L.near.under + L.near.over, at: { ...at, handNear: L.near.at, handFar: L.far.at, miss: { near: L.near.miss, far: L.far.miss } } };   // she closes round someone: far arm + hand BEHIND that one (handsUnder), near arm + hand in FRONT (hands)
@@ -476,7 +479,7 @@ export function duoSwap({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", hol
   const b1 = girlBody("sitFront", { x, y, k, t, seed: 1, ...girl }), H1 = girlHead({ ...b1.at.headAt, expr: "sweetSmile", look: [-0.9, 0], t, seed: 1, hair: { mode: "loose" }, ...gh });
   const N = neckHold(mode, { nape: H1.at.nape, k, t, small: true, out: 0.45, ...hold });
   const b2 = mamaBody(pose, { x: x - 1.42 * k, y: y - 0.3 * k, k, t, seed: 2, lean: 9, ...(pose === "kneelBehind" ? { far: { ...N.arm, l: [0.8, 0.78] } } : {}), ...mama }), H2 = kunHead({ ...b2.at.headAt, expr: "shocked", look: [0.8, 0.8], turn: 0, t, seed: 2, hair: { mode: "back" }, ...mh });
-  return { svg: stack(b1, H1, b2, H2, N), miss: b2.at.miss.far, N, H1, H2, b1, b2 };
+  return { svg: stack(b1, H1, b2, H2, pose === "combing" && !hold.show ? { svg: "" } : N), miss: b2.at.miss.far, N, H1, H2, b1, b2 };
 }
 // shot 16: one clock for both; x, y = the floor under Mama at phase 0 (key-I5)
 export function duoWalk({ x = 520, y = 1590, k = 190, t = 0, phase = 0, turn = 0.6, grow = 0, stride, hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
@@ -487,9 +490,9 @@ export function duoWalk({ x = 520, y = 1590, k = 190, t = 0, phase = 0, turn = 0
 }
 // shot 28: she bends over the girl (who faces her) and closes both hands round her back; the girl throws her arms round the bent neck. x, y = the ghost's floor
 export function duoHug({ x = 380, y = 1700, k = 190, t = 0, u = 1, hug = 1, girl = {}, ghost = {}, gh = {}, kh = {} }) {
-  const G = { x, y, k, t, seed: 3, u, sink: 0.72 * ease(u), bendDeg: lerp(10, 50, ease(u)), ...ghost }, n0 = ghostBody("embrace", { ...G, u: 1, sink: 0.72, bendDeg: 50, breath: 0, t: 0 }).at.neck;   // where the neck ends up: the girl stands under it
+  const G = { x, y, k, t, seed: 3, u, sink: 0.72 * ease(u), bendDeg: lerp(0, 50, ease(u)), ...ghost }, n0 = ghostBody("embrace", { ...G, u: 1, sink: 0.72, bendDeg: 50, breath: 0, t: 0 }).at.neck;   // where the neck ends up: the girl stands under it
   const gx = n0[0] + 0.5 * k, back = [gx + 0.42 * k, y - 2.85 * k], b1 = ghostBody("embrace", { back, ...G }), H1 = kunHead({ ...b1.at.headAt, expr: "pity", turn: 1, t, seed: 3, hair: { mode: "back", grow: 0.2 }, ...kh });
   const n = [lerp(b1.at.neck[0], H1.at.nape[0], 0.5), lerp(b1.at.neck[1], H1.at.nape[1], 0.5)], f = ease(hug), rest = (sx) => [gx + sx * k, y - 1.9 * k], to = (p, dx, dy) => [lerp(p[0], n[0] + dx * k, f), lerp(p[1], n[1] + dy * k, f)];
-  const b2 = girlBody("hug", { x: gx, y, k, t, seed: 1, flip: true, u: hug, lean: lerp(-6, 2, f), near: { pose: "relax", to: "close", u: f, wrist: to(rest(0.12), -0.02, 0.02), l: [0.74, 0.68], top: true }, far: { pose: "relax", to: "close", u: f, wrist: to(rest(-0.3), 0.1, -0.16), l: [0.74, 0.68] }, ...girl }), H2 = girlHead({ ...b2.at.headAt, yaw: lerp(-35, -62, f), expr: "tearful", look: [-0.8, -0.5], t, seed: 1, ...gh });
-  return { svg: b1.handsUnder + H1.back + b1.back + b1.front + b2.back + H2.back + b2.front + H2.front + b2.handsUnder + H1.front + b2.hands + b1.hands, miss: { girl: b2.at.miss, ghost: b1.at.miss }, H1, H2, b1, b2 };
+  const b2 = girlBody("hug", { x: gx, y, k, t, seed: 1, flip: true, u: hug, lean: lerp(-6, 2, f), near: { pose: "relax", to: "close", u: f, wrist: ((q) => [q[0] + 0.45 * k * Math.sin(Math.PI * f), q[1]])(to(rest(0.12), 0.24, 0.1)), ang: lerp(-60, -12, f), bend: 1, l: [0.74, 0.62], top: true }, far: { pose: "relax", to: "close", u: f, wrist: to(rest(-0.3), 0.1, -0.16), l: [0.74, 0.68] }, ...girl }), H2 = girlHead({ ...b2.at.headAt, yaw: lerp(-35, -62, f), expr: "tearful", look: [-0.8, -0.5], t, seed: 1, ...gh });
+  return { svg: b2.back + b2.parts.farHand + b1.handsUnder + H1.back + b1.back + b1.front + H2.back + b2.front + H2.front + H1.front + b2.parts.nearHand + b1.hands, miss: { girl: b2.at.miss, ghost: b1.at.miss }, H1, H2, b1, b2 };
 }

@@ -10,7 +10,7 @@
 import * as KU from "../../legend-kun-look.mjs";
 import { path, ink, f1, taperLine, mixc } from "./kun-hands.mjs";
 const { E, clamp, lerp } = KU, D = Math.PI / 180;
-export const NAIL = { head: 0.24, thick: 0.085, shaft: 0.5, w: 0.074 };
+export const NAIL = { head: 0.24, thick: 0.062, shaft: 0.5, w: 0.074 };
 export function nail(o) {
   const k = o.k * (o.small ? 0.6 : 1) * (o.s ?? 1), a = (o.ang ?? -90) * D, out = clamp(o.out ?? 0.2), bent = clamp(o.bent ?? 0) * 25 * (o.bend ?? 1), g = o.glint ?? 1, w = Math.max(2.6, 0.02 * k), sh = NAIL.shaft * k, hw = NAIL.w * k / 2;
   const len = o.loose ? sh : sh * (0.1 + 0.9 * out);
@@ -19,7 +19,7 @@ export function nail(o) {
   const K = [org[0] + Math.cos(a) * kink, org[1] + Math.sin(a) * kink], hd = [K[0] + Math.cos(a2) * (len - kink), K[1] + Math.sin(a2) * (len - kink)];
   const q = (P, an, u, v) => [P[0] + Math.cos(an) * u - Math.sin(an) * v, P[1] + Math.sin(an) * u + Math.cos(an) * v];
   const pt = o.loose || o.point, in0 = pt ? 0 : -0.03 * k, tip = q(org, a, pt ? -0.1 * k : in0, 0);
-  const sL = [...(pt ? [[...tip, 1], [...q(org, a, 0.05 * k, -hw * 0.8)]] : [[...q(org, a, in0, -hw), 1]]), q(K, (a + a2) / 2, 0, -hw), [...q(hd, a2, 0, -hw), 1]], sR = [[...q(hd, a2, 0, hw), 1], q(K, (a + a2) / 2, 0, hw), ...(pt ? [q(org, a, 0.05 * k, hw * 0.8)] : [[...q(org, a, in0, hw), 1]])];
+  const sL = [...(pt ? [[...tip, 1], [...q(org, a, 0.05 * k, -hw * 0.8)]] : [[...q(org, a, in0, -hw * 0.84), 1]]), q(K, (a + a2) / 2, 0, -hw), [...q(hd, a2, 0, -hw), 1]], sR = [[...q(hd, a2, 0, hw), 1], q(K, (a + a2) / 2, 0, hw), ...(pt ? [q(org, a, 0.05 * k, hw * 0.8)] : [[...q(org, a, in0, hw * 0.84), 1]])];
   const H = NAIL.head * k / 2, th = NAIL.thick * k, c = (u, v) => [...q(hd, a2, u, v), 1];
   const sp = path([...sL, ...sR]), edge = mixc(E.nailD, E.nailL, 0.42);
   // the head seen a little from above: a front edge and its square top face
