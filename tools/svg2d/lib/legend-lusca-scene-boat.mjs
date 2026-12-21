@@ -1,37 +1,38 @@
 // The Lusca: THE BOAT SCENE COMPOSER (S0a, 21 Dec 2026). ONE call returns the whole frame body of a shot on the water: sea, boat, creature, rope, people, light, grade.
 // Views: SPLIT, LINE, BOAT-A, BOAT-B, BOAT-S, HIGH (the flat / shallows / under views are scene-flat.mjs). A slice never stacks layers or projects by hand.
 // ============================== USAGE ==============================
-//   import { scene } from "../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
-//   draw: (t, x) => scene(x, t, { boy: (c) => boyState(c, t), papa: (c) => papaState(c, t), lusca: (c) => K..., rope: {...}, extra: {...}, shake: 8 })     // the board adds root, LU.defs, captions
-//   x = the board kit (or kitAt(t)); the board has already run LU.resetIds(), the stock resetIds() and x.mood(). Colours, breath, lamp, wet, pose, row, view: all from x.
+//   import { scene, persons, slim } from "../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
+//   draw: (t, x) => scene(x, t, { boy: (c) => ..., papa: (c) => ..., lusca: (c) => ..., rope, net, bucket, extra, shake, lean })        // the board adds the root, LU.defs, captions
+//   x = the board kit (kitAt(t) in a proof). The board has already run LU.resetIds(), the stock resetIds() and x.mood(). Breath, lamp, wet, pose, oars, view: all from x; sea() is called with mood:false.
 //
-//   o.boy, o.papa   (ctx) -> a stock state { pose, yaw, x, at: { x, y, k, yaw } } (the MOVE already placed: leanOver, rowSeat, stiffSit, reachTo ... or live(person, f, { seed })(u)), or null = not in the picture.
-//                   The state may also carry:  seat "stern" | "mid" | "bow" (where he sits: only needed for o.lean),   expr ignored (set pose.expr yourself),   after: "svg" drawn over him (a held prop).
-//                   Drawn with drawLayered, wet = x.wet (pose.wet), cut by b.sit in the boat (SPLIT: the hull line), faces reported with x.face, 3 draws of weight 1 (the lights are <use>, not a second figure).
-//   o.person        { boy, papa }: the two stock persons; default = preset("boy-fisher") / preset("papa-fisher") built once per module (owner "boy" / "papa").
-//   o.order         ["papa", "boy"] far -> near; default boy last, BOAT-B papa last.
-//   o.lean          0..1 (default 0): the sitters lean with the boat (0.6 x the boat's screen tilt, pivot = the seat point, so the seat stays on the board): shots 5, 20.
-//   o.lusca         (ctx) -> { back, mid, over, front, below }: back = in / under the water before the hull (hands under the surface; pass through SEA.under yourself), mid = after the boat's inside, before
-//                   the people (rim "back" layers, grips behind the wood), over = after the people + rope front (feel over Papa), front = after the hull front (rim "front"), below = SPLIT: what lies under
-//                   the line (arms of the crowd; the boy's hand under the line is added by the composer).
-//   o.rope          default: { mode: "between" } = between(boy R, papa L) + both wrist loops, sag, avoid = both faces. { mode: "slack" | "taut" | "tug" | "cutEnd", to: [x, y] } = loops on whoever is in frame and the line
-//                   from his loop to `to` (a point, also off screen: default toward the other one, off the left edge); sag, u (tug), k, w. false = no rope (after the cut, draw the stub yourself via extra).
-//   o.boat          options of boat(): net, bucket ({ tip, slide, fish, at }), fish, fishList, swing, scratch, cargo, pole, mend, light (default 0.6 x x.lantern); lantern off at x.lantern 0.
-//   o.extra         { back, mid, front, light }: strings, same places as the Lusca's (back = before the boat, mid = after the inside, front = after the hull front, light = screen layer).
-//   o.shake         amplitude px (a sin(41 t), a sin(53 t + 1)) on the whole picture (scaled 1 + a / 540 so no edge shows).        o.bubbles  false = none.      o.sea  extra options for sea().      o.hull false = no hull cut.
-//   o.bodyLight     false = no warm / moon rim on the people.     o.grain  false.
+//   o.boy, o.papa   (c) -> a stock state { pose, yaw, x, at: { x, y, k, yaw } } (the MOVE already placed: leanOver, rowSeat, stiffSit, reachTo ... or live(person, f, { seed })(u)) or null = not in the picture. Extra keys:
+//                   seat "stern" | "mid" | "bow" (the thwart he sits on: used by o.lean, the draw order and ctx.rim), outside { limb, below, w } (default for leanOver states: the hanging arm is drawn again over the hull front),
+//                   after "svg" (a held prop). Drawn ONCE with drawLayered (pose.wet = x.wet) into a <g id>, used by the figure and its two washes (lantern warm .3 x level from the lantern, moon .2): 1 x weight.
+//                   WEIGHT: slim() (RDP 0.3-0.9 px by k, same Catmull-Rom cubics) takes the stock tubes from 150-190 cubics an edge to ~20: Papa 293 -> 99 KB, boy 211 -> 84 KB at k 220 (both 183 at tol .55, 156 at .9); k 143: 71 + 70.
+//   o.person        { boy, papa } stock persons; default persons() = preset("boy-fisher", { owner: "boy" }), preset("papa-fisher", { owner: "papa" }).     o.order ["papa", "boy"] far -> near (default: by seat X; BOAT-A: larger X first).
+//   o.lean          0..1: sitters lean with the boat (b.lean: 0.6 x the seat's screen tilt, pivot = the seat point). Shots 5, 20.      o.slim  tolerance px.
+//   o.lusca         (c) -> { back, mid, over, front, below } strings or K.* results (.svg): back = after the water, before the hull (hands under the surface: wrap in SEA.under yourself; HIGH: holeShadow), mid = after the
+//                   boat's inside, before the people (arms behind the people), over = after the people + rope front (feel over Papa), front = after the hull front, below = SPLIT: under the line (the crowd; the boy's hand
+//                   under the line is added by the composer). It is called AFTER the people and the rope, so c.faces and c.ropePts exist: the creature can walk on them.
+//   o.rope          default { mode: "between" }: between(boy R, papa L) + both wrist loops, sag, avoid = both faces. { mode: "slack" | "taut" | "tug" | "cutEnd", to: [x, y], sag, u, k, w } = the loop on whoever is in frame +
+//                   a line to `to` (default: off the left edge). over true (default in SPLIT, BOAT-S, LINE) = after the hull front.  false = none.
+//   o.net { at [X, Y], up cm }  the net heap LIFTED above the rail (netHeap itself sits at Z 22, below the rail).   o.bucket { at, up, tip, slide, fish } the same.   o.boat  other boat() options (fishList, swing, light ...).
+//   o.extra { back, mid, front, light } strings at the same places.   o.shake px (sin 41 t / sin 53 t + 1 on the picture, scaled 1 + a / 540).   o.bubbles false.   o.oars false.   o.sea  sea() options.   o.hull false.   o.bodyLight false.
+//   Oars: while x.row != null (13.1-30.35) oars(cam, pose, x.row), shipped (idle, drawn before the people) to 47.8, then gone; two rings per stroke at the blades.
 //
-//   ctx = { S (the sea), cam, b (the boat), x, t, u (= x.u), view, flat, bp([X, Y, Z]) boat point -> px { x, y, k }, pt([x, y, h]) plan point -> px { x, y, k, s }, k(p) px per hh at a plan point, gun(X) the near gunwale top,
-//           seat(name, person) -> { seat [x, y] (the thwart top under the pelvis: rowSeat o.seat), at { x, y, k } (stock drawStock arguments with the feet on the boards), lean (deg) },
-//           feet([x, y]) -> { x, y, k } feet on the sand at a plan point, wl(x) the moving waterline }
-//   One complete call per view (copy it; k and edges come from ctx):
-//     SPLIT   scene(x, t, { boy: (c) => leanOver(A, u, { k: c.k([95, 0, 10]), edge: c.gun(95), hand: (u) => [548, 1000] }), papa: (c) => ..., lusca: (c) => ({ below: K.crowd(13, 41, null, u, {...}).svg }) })
-//     LINE    scene(x, t, { boy: (c) => leanOver(A, u, { k: 270, edge: [517, 869], yaw: 35, hand }), papa: null, rope: { mode: "slack", to: [-60, 300] }, lusca: (c) => ({ back: SEA.under(K.lusca({..}).svg, c.S, t) }) })
-//     BOAT-A  scene(x, t, { boy: (c) => leanOver(...), papa: (c) => rowSeat(A, u, { k: c.seat("mid", papa).at.k, yaw: 25, seat: c.seat("mid", papa).seat, row: [0.1, 99] }) })
-//     BOAT-B  scene(x, t, { boy: (c) => stiffSit(B, u, { k: c.seat("stern", boy).at.k, yaw: 30, seat: c.seat("stern", boy).seat }), papa: null })
-//     BOAT-S  scene(x, t, { boy: ..., papa: ..., lean: 1, boat: { bucket: { tip: 20, slide: 6 }, fishList } })
-//     HIGH    scene(x, t, { lusca: (c) => ({ mid: K.holeShadow(u, { cx: 540, cy: 1000, rx: 380, ry: 380, follow: [c.pt([x.pose.x, 0, 0]).x, 1000] }) }) })      (people = two small shapes, the composer's own)
-//   Weight (KB, one frame): see the proof table (proof/scene-boat.mjs prints it).
+//   c (ctx) = { S, cam, b (boat), x, t, u (shot s), view, flat, base, bp([X, Y, Z]) boat point -> px { x, y, k }, pt([x, y, h]) plan point -> px { x, y, k, s }, k(p), gun(X) near gunwale top, wl(x) waterline, oar (oars result or null),
+//     grips(yaw) -> (t) => [near, far] for rowSeat o.grips (screen-left grip first when he faces right of the camera), rail("L" | "R", X) the rail top, feet([x, y]) on the sand,
+//     seat(name, person) -> { seat [x, y], at { x, y, k }, k, lean }, seatAt(person, [X, Y, Z], { face: [x, y], yaw, k }) = any boat point as a seat; with `face` the seat is moved so the stock head lands on that px (the spec's px for seated shots
+//     are 3D calcs: at pitch 22-30 the stock sits 100-190 px higher without it), rim(list, { k }) list [{ side "L" | "R", X, t0 (shot s), leave, k, seed, trace }] -> { mid, front, pts }: hands over the rails seen from inside, the arm coming
+//     from OUTSIDE the hull (K.rim's root runs through the floor in BOAT-A / B); hands on rails farther than the people go to mid, nearer ones to front. Return it as the lusca result.     faces, ropePts, info (after the people). }
+//   One complete call per view (every one runs in proof/scene-boat.mjs):
+//     SPLIT   scene(x, t, { net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => leanOver(Ab, u, { k: c.bp([95, 0, 10]).k, yaw: 35, edge: [c.gun(95).x, c.gun(95).y], hand }), papa: (c) => ..., lusca: () => ({ below: K.crowd(...).svg }) })
+//     LINE    scene(x, t, { boy: (c) => leanOver(Ab, u, { k: 264, yaw: 35, edge: [517, 869], hand }), papa: null, rope: { mode: "slack", to: [-200, 420] }, lusca: (c) => ({ back: SEA.under(K.lusca({ ... }).svg, c.S, t, { y0: 1440, y1: 1920 }) }) })
+//     BOAT-S  scene(x, t, { net, bucket, boy: (c) => ..., papa: (c) => ... })           BOAT-S pitched (shot 5): add lean: 1, shake: 8.
+//     BOAT-A  scene(x, t, { boy: (c) => stiffSit(Ab, u, { k: c.seat("stern", boy).k, yaw: 180, seat: c.seat("stern", boy).seat, hands: "lap" }), papa: (c) => rowSeat(Ap, u, { k: c.seat("mid", papa).k, yaw: 25, seat: c.seat("mid", papa).seat, row: [13.1 - x.t0, Infinity], grips: c.grips(25) }) })
+//     BOAT-B  scene(x, t, { boy: (c) => stiffSit(...seat "stern"...), papa: null })        (shots 9B / 12B; the camera looks aft)
+//     HIGH    scene(x, t, { boy: () => ({}), papa: () => ({}), lusca: (c) => ({ back: K.holeShadow(u, { cx: 540, cy: 1000, rx: 380, ry: 380, follow: [c.bp([-60, 0, 0]).x, c.bp([-60, 0, 0]).y] }) }) })     (people = two small shapes, the composer's own)
+//   Weight (KB / frame, proof table): 244-624, worst = shot 1 with the crowd (235 KB of the Lusca's own). Deterministic: no clock, no random.
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
@@ -40,10 +41,23 @@ import { wristLoop, between, rope as ropeSvg } from "./legend-lusca-rope.mjs";
 import * as K from "./folklore/cast/lusca.mjs";
 import { limbsOf } from "./legend-joro-thread.mjs";
 import { preset } from "./folklore/stock/presets.mjs";
+import { actor } from "./folklore/stock/actions.mjs";
+import { stiffSit } from "./folklore/stock/boat-moves.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
 import { faceBoxes } from "./folklore/light.mjs";
 const { M, E, n, clamp, lerp, mix } = LU, HH = LP.HH;
 const f1 = (v) => Math.round(v * 10) / 10;
+// where the stock's head centre sits over the seat point (hh, + = up / right) for a stiffSit at that yaw: measured once per person and yaw (the spec's px for the seated shots are 3D calcs; the stock
+// is flat, so a slice asks for the FACE px and the composer moves the seat there: ctx.seatAt(person, [X, Y, Z], { face: [x, y], yaw }))
+const HEADOFF = new Map();
+function headOff(person, yaw) {
+  const key = person.owner + "|" + yaw; if (HEADOFF.has(key)) return HEADOFF.get(key);
+  const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG", "__CONTACTLOG", "__PROPLOG", "__SURFLOG"], keep = LOGS.map((l) => globalThis[l]); LOGS.forEach((l) => { globalThis[l] = []; });
+  let r;
+  try { const A = actor(person, { dir: yaw >= 0 ? 1 : -1 }), st = stiffSit(A, 0, { k: 100, yaw, seat: [0, 0] }); drawLayered(person, st.pose, st.at); const f = faceBoxes()[0]; r = f ? [f.x / 100, f.y / 100] : [0, -2.5]; }
+  finally { LOGS.forEach((l, i) => { globalThis[l] = keep[i]; }); }
+  HEADOFF.set(key, r); return r;
+}
 let PERSONS = null;
 export const persons = () => (PERSONS ??= { boy: preset("boy-fisher", { owner: "boy" }), papa: preset("papa-fisher", { owner: "papa" }) });
 
@@ -105,7 +119,11 @@ export function scene(x, t, o = {}) {
     S, cam, b, x, t, u: x.u, view, flat, bp, pt, oar,
     grips: (yaw) => { if (!oar) return () => [[540, 1000], [540, 1000]]; const g = [oar.grips.R, oar.grips.L].map((q) => [q.x, q.y]).sort((a, c) => a[0] - c[0]); const r = Math.sin(yaw * Math.PI / 180) >= 0 ? g : g.slice().reverse(); return () => r; },   // rowSeat o.grips: [near, far] hand = screen-left grip first when he faces right of the camera (R), else right first
  k: (p) => pt(p).k, gun: (X) => b.at("gunNear", X), wl: S.wl, base,
-    seatAt(person, [X, Y = 0, Z = LP.BOAT.seat]) { const a = bp([X, Y, Z]); return { seat: [a.x, a.y], at: { x: a.x, y: a.y + person.fig.P.knee * a.k, k: a.k }, k: a.k }; },   // any boat point as a seat: the thwart top under the pelvis
+    seatAt(person, [X, Y = 0, Z = LP.BOAT.seat], so = {}) {
+      const a = bp([X, Y, Z]); let sx = a.x, sy = a.y;
+      if (so.face) { const h = headOff(person, so.yaw ?? 35), k = so.k ?? a.k; sx = so.face[0] - h[0] * k; sy = so.face[1] - h[1] * k; }   // face [x, y] px: put the head there
+      return { seat: [sx, sy], at: { x: sx, y: sy + person.fig.P.knee * a.k, k: so.k ?? a.k }, k: so.k ?? a.k };
+    },   // any boat point as a seat: the thwart top under the pelvis
     seat(name, person) { const a = b.at("seat" + name[0].toUpperCase() + name.slice(1)); return { seat: [a.x, a.y], at: { x: a.x, y: a.y + person.fig.P.knee * a.k, k: a.k }, k: a.k, lean: leanOf(name) }; },
     rail(side, X) { const a = b.at("gunNear", X), c = b.at("gunFar", X); return (side === "L") === (a.x <= c.x) ? a : c; },   // the top of the left / right rail on the screen at boat X (BOAT-A, BOAT-B)
     // hands over the rails seen from inside (K.edgeGrip with the arm coming from OUTSIDE the hull; K.rim's root is straight below, i.e. through the boat's floor in BOAT-A / B):
