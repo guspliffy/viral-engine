@@ -185,7 +185,7 @@ const S = {
   },
   12(t) {
     const st1 = seg(t, 34.72, 35.18), up = seg(t, 35.19, 35.3), st2 = seg(t, 35.31, 35.74), v = t < 35.19 ? st1 : t < 35.3 ? 1 - up : st2, off = Math.sin(Math.PI * clamp((t - 35.17) / 0.15)), drop = seg(t, 35.95, 36.5), lu = (t - 35.36) / 0.72, land = lu < 1;
-    const H = [lerp(452, 474, v) - 46 * off, lerp(760, 1010, v)];
+    const H = [lerp(600, 640, v) - 46 * off, lerp(1010, 1290, v)];
     return { fr: "lampTwo", push: 1 + 0.03 * seg(t, 34.6, 36.6), at: [592, 1000], mode: land ? "land" : "press", hold: { u: clamp(lu), out: t < 35.8 ? 0.72 : lerp(0.72, 0.1, seg(t, 35.8, 36.0)), bent: 1, tremble: 0.5 * seg(t, 35.75, 35.9) },
       mama: { lean: -0.6 + 1.6 * drop, sh: 0.5 * (1 - drop), breath: 1 }, mh: { ...WARM, roll: -11 + 3 * drop, expr: ex(t, [[34.6, "blank"], [35.98, "warm", 0.5]]), look: [lerp(0.2, -0.2, drop), 0.15], turn: 0.25 * (t < 35.98 ? 1 : 0), blink: Math.max(blinks(t, 2), Math.sin(Math.PI * clamp((t - 36.02) / 0.5))) },
       girl: { lean: 3 + 1.5 * seg(t, 35.7, 35.95), near: { grip: H, pose: "holdComb", hold: "comb", ang: lerp(-26, 12, v), combAng: lerp(-34, 22, v), l: [0.86, 0.8], top: true } },
@@ -194,10 +194,10 @@ const S = {
   },
   13(t, x) {
     const turn = go(t, 36.7, 37.22, 0.05), hd = seg(t, 37.35, 38.4), lean = seg(t, 38.35, 39.0), jump = seg(t, 39.24, 39.36), m = (tt) => ({ roll: tk(tt, [[36.7, -8], [37.25, 3], [38.5, 5]]) });
-    const W0 = [757, 1610], W1 = [530, 1056], off = seg(t, 37.3, 38.15), W = [lerp(W0[0], W1[0], hd) + 30 * Math.sin(Math.PI * hd), lerp(W0[1], W1[1], hd)], flip = hd > 0.42;
+    const W0 = [757, 1610], W1 = [470, 1090], off = seg(t, 37.3, 38.15), W = [lerp(W0[0], W1[0], hd) + 30 * Math.sin(Math.PI * hd), lerp(W0[1], W1[1], hd)], flip = hd > 0.42;
     return { fr: "lampTwo", push: 1.03 + 0.02 * seg(t, 36.6, 39.8), at: [560, 980], mode: "press", hold: { out: tk(t, [[39.2, 0.1], [39.8, 0.3]]), bent: 1, tremble: 0.5 * jump }, room: { dip: 0 },
       girlFar: (a) => (off <= 0 ? a : { ...a, grip: [lerp(a.grip[0], 428, off) - 60 * Math.sin(Math.PI * off), lerp(a.grip[1], 1420, off)], to: "relax", u: off, ang: lerp(2, 78, off), bendMax: 60 }),
-      mama: { lean: tk(t, [[36.6, 1], [37.4, -1.5]]), near: hd > 0 ? { wrist: W, pose: flip ? "relax" : "rest", to: flip ? "open" : "relax", u: flip ? (hd - 0.42) / 0.58 : hd / 0.42, side: flip ? -1 : 1, ang: flip ? lerp(78, 50, (hd - 0.42) / 0.58) : lerp(0, -70, hd / 0.42), bendMax: 70, l: [lerp(0.776, 0.52, hd), lerp(0.776, 0.86, hd)], top: true } : undefined },
+      mama: { lean: tk(t, [[36.6, 1], [37.4, -1.5]]), near: hd > 0 ? { wrist: W, pose: flip ? "relax" : "rest", to: flip ? "rest" : "relax", u: flip ? (hd - 0.42) / 0.58 : hd / 0.42, side: flip ? -1 : 1, ang: flip ? lerp(78, 96, (hd - 0.42) / 0.58) : lerp(0, -70, hd / 0.42), bendMax: 70, l: [lerp(0.776, 0.52, hd), lerp(0.776, 0.86, hd)], top: true } : undefined },
       mh: { ...WARM, yaw: lerp(12, -17, turn), bodyYaw: 30, ...rl(m, t), expr: "tender", look: [tk(t, [[36.62, -0.2], [36.74, -0.9]]), 0.15], talk: tk0(x, "L12", t), blink: blinks(t, 4, [[36.6, 37.4]]), past: pastOf(m, 351) },
       girl: { lean: 3 - 1.5 * seg(t, 37.4, 38.1), sh: 0.4 * (1 - seg(t, 37.4, 38.2)) }, gh: { ...GIRL1, roll: -10 + 13 * lean - 6 * jump, expr: ex(t, [[36.6, "held"], [37.4, "tender", 0.6], [39.26, "fear", 0.14]]), look: [0.85, lerp(tk(t, [[37.0, 0.2], [37.4, -0.05]]), 0.5, jump)], blink: Math.max(blinks(t, 5, [[39, 39.8]]), Math.sin(Math.PI * clamp((t - 38.42) / 0.76)) ** 0.45) },
       shadow: ((u) => ({ ...WALLSH, pose: "sit", u: clamp((t - 36.7) / 1.0), x: lerp(772, 650, u), h: lerp(1160, 1430, u), alpha: lerp(0.88, 0.5, u) }))(seg(t, 36.7, 37.7)) };
@@ -213,13 +213,13 @@ const S = {
     const far = { wrist: B ? mv(q(0.5, 0.56), q(0.58, 0.5), pt) : mv(q(0.4, 1.5), q(0.5, 0.56), up), elbow: B ? mv(q(0.86, 1.06), q(0.34, 1.02), pt) : mv(q(0.6, 1.2), q(0.86, 1.06), up), pose: B && pt > 0.4 ? "relax" : "openFear", to: B && pt > 0.4 ? "point" : "relax", u: B ? (pt > 0.4 ? clamp((pt - 0.4) / 0.6) : clamp(pt / 0.4)) : 0, side: B && pt > 0.4 ? 1 : -1, ang: B ? (pt > 0.4 ? lerp(-90, -10, (pt - 0.4) / 0.6) : lerp(58, 90, pt / 0.4)) : lerp(-20, 58, up), nails: nl * 1.1, bendMax: 70 };
     return { fr: "faceMama", push: 1 + 0.03 * seg(t, B ? 43.9 : 42, B ? 45.5 : 43.9), at: [560, 940], mode: "press", hold: { out: 0.3, bent: 1, tremble: 1 },
       foreOver: far, shadow: FSH, mama: { x: X0, y: Y0, k: kM, near, far, skinGrey: lerp(0.15, 0.85, nl), nails: nl, sh: 0.4 * up, lean: 0.4 * slow(t, 0.3) },
-      mh: { yaw: B ? tk(t, [[43.9, 34], [44.62, 34], [45.0, 8]]) : 18, ...rl(m, t), pitch: B ? 0 : 9 * up, expr: "frightened", turn: 0.6, grey: 0.24 + 0.05 * nl, look: B ? [lerp(0.9, -0.95, eyes), 0.05] : [tk(t, [[42.1, 0.1], [42.4, -0.35], [42.95, -0.35], [43.15, 0.5]]), 0.75], talk: tk0(x, "L14", t), blink: blinks(t, 2, [[42, 42.6], [44.3, 45.2]]), past: pastOf(m, kM), hair: { mode: "side", len: 2.6 } },
+      mh: { yaw: B ? tk(t, [[43.9, 34], [44.62, 34], [45.0, 8]]) : 18, ...rl(m, t), pitch: B ? 0 : 9 * up, expr: "frightened", turn: 0.6, grey: 0.75 * nl, look: B ? [lerp(0.9, -0.95, eyes), 0.05] : [tk(t, [[42.1, 0.1], [42.4, -0.35], [42.95, -0.35], [43.15, 0.5]]), 0.75], talk: tk0(x, "L14", t), blink: blinks(t, 2, [[42, 42.6], [44.3, 45.2]]), past: pastOf(m, kM), hair: { mode: "side", len: 2.6 } },
       girl: { x: B ? 136 : 200, y: 940, k: B ? 350 : 340, lean: 3 + 0.5 * Math.sin(t * 9) * 0.3 }, gh: { yaw: 38, roll: -6, expr: B ? ex(t, [[43.9, "strain"], [44.9, "tearful", 0.3]]) : "strain", look: [0.8, 0.3], blink: blinks(t, 5) } };
   },
   18(t) {
     const op = seg(t, 52.26, 52.4), cry = seg(t, 52.43, 52.6), fl = go(t, 52.5, 52.68, 0.1), m = (tt) => ({ roll: tk(tt, [[52.1, -4], [52.4, -4], [52.75, 6], [53.7, 3]]) });
     return { fr: "faceMama", push: 1 + 0.04 * seg(t, 52.1, 53.7), at: [600, 900], mode: "press", hold: { out: 0.34, bent: 1, tremble: 1.2 },
-      shadow: FSH, mama: { x: 640, y: 1140, k: 540, skinGrey: 0.7, sh: 0.5 * cry, lean: -2 * cry }, mh: { yaw: tk(t, [[52.1, 4], [52.6, 16]]), ...rl(m, t), pitch: -5 * cry, expr: { name: "frightened", open: lerp(1.0, 1.36, cry), mo: 0.02 + 0.055 * op + 0.05 * cry * (0.75 + 0.25 * Math.sin(t * 21)), mr: 0.75, mw: 0.6, ms: -0.2, my: 0.012 * cry }, turn: 0.6, grey: lerp(0.28, 0.44, seg(t, 52.3, 53.6)), look: [tk(t, [[52.1, -0.7], [52.5, -0.3], [52.62, 0.1]]), 0.1 + 0.3 * cry], tremble: cry, blink: 0, past: pastOf(m, 540), hair: { mode: "side", len: 2.6 } }, throat: cry,
+      shadow: FSH, mama: { x: 640, y: 1140, k: 540, skinGrey: 0.7, sh: 0.5 * cry, lean: -2 * cry }, mh: { yaw: tk(t, [[52.1, 4], [52.6, 16]]), ...rl(m, t), pitch: -5 * cry, expr: { name: "frightened", open: lerp(1.0, 1.36, cry), mo: 0.02 + 0.055 * op + 0.05 * cry * (0.75 + 0.25 * Math.sin(t * 21)), mr: 0.75, mw: 0.6, ms: -0.2, my: 0.012 * cry }, turn: 0.6, grey: lerp(0.75, 0.95, seg(t, 52.3, 53.6)), look: [tk(t, [[52.1, -0.7], [52.5, -0.3], [52.62, 0.1]]), 0.1 + 0.3 * cry], tremble: cry, blink: 0, past: pastOf(m, 540), hair: { mode: "side", len: 2.6 } }, throat: cry,
       girl: { x: 196 - 26 * fl, y: 970, k: 360, lean: 2 - 7 * fl, sh: 0.7 * fl }, gh: { yaw: 36, roll: -6 - 7 * fl, expr: ex(t, [[52.1, "uneasy"], [52.48, "fear", 0.13]]), look: [0.9, 0.1], blink: Math.sin(Math.PI * clamp((t - 52.48) / 0.2)) } };
   },
   29(t) {
@@ -248,7 +248,7 @@ const S = {
     return { fr: "lampTwo", swap: true, pose: "kneelBehind", push: 1 + 0.05 * seg(t, 86.5, 88.8), at: [592, 1000], mode: "pinch", hold: { out: 0.66, glint: 1 },
       mama: { lean: 9 + 1.5 * seg(t, 87.0, 87.6), sh: 0.3 }, mh: { yaw: 38, ...rl(m, t), expr: ex(t, [[86.2, "shocked"], [87.4, { name: "shocked", mo: 0.055, mw: 0.44, bi: 0.045, open: 1.2 }, 0.5]]), look: [tk(t, [[86.9, 0.45], [87.1, 0.55]]), 0.75], blink: blinks(t, 3, [[86.2, 87.2]]), hair: { mode: "back", len: 2.5 } },
       girl: { k: 1.08 * SWAPS.k, lean: 1 * slow(t, 0.2) }, gh: { yaw: 20, ...rl(g, t), expr: "sweetSmile", look: [lerp(-0.25, -0.92, slide), lerp(0, -0.25, slide)], talk: tk0(x, "L23", t), blink: blinks(t, 6, [[86.2, 86.8], [87.4, 88.4]]), past: pastOf(g, 330) },
-      shadow: { pose: "small", x: 830, y: 1232, h: 770, alpha: 0.88, dir: -1, u: 1, reach: [lerp(640, 612, seg(t, 86.4, 88.7)), lerp(500, 512, seg(t, 86.4, 88.7))], spread: lerp(0.1, 1, seg(t, 86.4, 88.7)) } };
+      shadow: { ...WALLSH, x: 830, h: 1120, pose: "fingers", u: seg(t, 86.4, 88.7), hang: .55, reach: [lerp(318, 276, seg(t, 86.4, 88.7)), lerp(520, 540, seg(t, 86.4, 88.7))] } };
   },
 };
 export const stateOf = (n, t, x = {}) => { const f = S[n]; if (!f) throw new Error(`kun scene-mat: shot ${n} is not mine (have ${SHOTS.join(", ")})`); return f(t, x); };

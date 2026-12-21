@@ -22,7 +22,7 @@ const curve = (P, c = []) => { let A = 0; P.forEach((p, i) => { const q = P[(i +
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, D2R = Math.PI / 180, mixP = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 // spine nodes foot -> neck [x, y, width], head [x, y, rx, ry], shoulder; all in h, y up is minus, facing + x
 const POSE = {
-  bent: { s: [[-.05, .0, .27], [-.075, -.2, .21], [-.09, -.4, .165], [-.06, -.57, .175], [.02, -.71, .185], [.125, -.808, .175], [.215, -.868, .185], [.3, -.872, .185]], head: [.295, -.866, .092, .1], sh: [.07, -.665] },
+  bent: { s: [[-.05, .0, .27], [-.075, -.2, .21], [-.09, -.4, .165], [-.06, -.57, .175], [.015, -.71, .165], [.1, -.80, .13], [.19, -.862, .095], [.27, -.868, .1]], head: [.305, -.85, .068, .092], sh: [.07, -.665] },
   sit: { s: [[.05, .0, .5], [.05, -.08, .46], [.0, -.165, .27], [-.03, -.24, .175], [-.025, -.335, .2], [.0, -.385, .13], [.012, -.42, .085], [.018, -.5, .1]], head: [.022, -.5, .068, .08], sh: [.03, -.33] },
   walk: { s: [[-.05, .0, .25], [-.05, -.2, .2], [-.045, -.4, .15], [-.03, -.57, .15], [.0, -.7, .175], [.03, -.775, .12], [.05, -.83, .1], [.07, -.89, .12]], head: [.075, -.895, .068, .085], sh: [.03, -.69] },
   small: { s: [[-.02, .0, .3], [-.025, -.2, .25], [-.03, -.36, .2], [-.02, -.48, .19], [.0, -.57, .235], [.02, -.645, .16], [.03, -.7, .13], [.04, -.82, .2]], head: [.045, -.84, .125, .135], sh: [.05, -.56] },
@@ -77,9 +77,9 @@ export function kunShadow(pose, o = {}) {
   const hang = o.hang ?? 1;
   if (small) for (const [sx, ph2] of [[-.92, .4], [.9, 1.7]]) ds.push(string(...X([hx + sx * rx, hy + ry * .15]), .4 * hang, .05, ph2, t, h, sx * .03 * dir, 11 + sx));
   else {
-    const w0 = pose === "walk" ? .5 : pose === "stride" ? 1.7 : 1, n = 8;
-    for (let i = 0; i < n; i++) { const v = i / (n - 1), a = hx + lerp(-1.15, .97, v) * rx, b = hy + ry * (.25 + .5 * Math.sin(v * 3)), L = lerp((.12 + .1 * hash(seed + i * 2.3) + [.12, .15, .04, 0, .02, 0, .03, .12][i]) * hang * w0, i < 2 ? .2 : 0, dn); if (L > .02) ds.push(string(...X([a, b]), L, (.05 - .012 * hash(seed + i)) * (1 - .4 * dn), i * .8, t, h, (.02 * v - .01) * dir, seed + i)); }
-    const bk = cat(S); for (let i = 0; i < 5; i++) { const p = bk[6 + i * 2], L = (.16 + .16 * hash(seed + i * 5.1)) * (1 - dn) * hang; if (L > .02) ds.push(string(...X([p[0] - p[2] * (i > 2 ? .3 : .45), p[1]]), L, .016, i * 1.3 + 2, t, h, -.05 * dir, seed + 30 + i)); }
+    const w0 = pose === "walk" ? .5 : pose === "stride" ? 1 : 1, n = 13;
+    for (let i = 0; i < n; i++) { const v = i / (n - 1), a = hx + lerp(-1.15, .97, v) * rx, b = hy + ry * (.25 + .5 * Math.sin(v * 3)), L = lerp((.12 + .1 * hash(seed + i * 2.3) + [.2, .06, .24, .1, .18, .03, .15, .05, .2, .08, .03, .12, .05][i]) * hang * w0, i < 2 ? .2 : 0, dn); if (L > .02) ds.push(string(...X([a, b]), L, (.019 - .007 * hash(seed + i)) * (1 - .4 * dn), i * .8, t, h, (.02 * v - .01) * dir, seed + i)); }
+    const bk = cat(S); for (let i = 0; i < 5; i++) { const p = bk[6 + i * 2], L = (.26 + .2 * hash(seed + i * 5.1)) * (1 - dn) * hang; if (L > .02) ds.push(string(...X([p[0] - p[2] * (i > 2 ? .3 : .45), p[1]]), L, .016, i * 1.3 + 2, t, h, -.05 * dir, seed + 30 + i)); }
     if (pose === "stride") for (let i = 0; i < 6; i++) { const p = bk[7 + i * 2], L = .3 + .16 * hash(seed + i * 4.7), P = []; for (let j = 0; j <= 7; j++) { const v = j / 7, wv = Math.sin(v * 5.6 + i * 1.4 - t * 1.6) * .02 * v; P.push([...X([p[0] - p[2] * .3 - L * (.72 * Math.sin(v * 1.5)) + wv * 2.2, p[1] + L * (1.0 * v * v + .02 * v) - (j === 7 ? .02 : 0) + wv]), h * [.05, .038, .03, .026, .022, .017, .01, .001][j]]); } ds.push(rib(P, seed + 90 + i, 1.5)); }   // long strands stream back
     if (pose !== "walk" && dn < 1) for (let i = 0; i < 3; i++) ds.push(string(...X([Q.sh[0] - .035 + i * .024, Q.sh[1] - .01]), (.24 + .16 * hash(seed + i * 1.9)) * (1 - dn) * hang, .017, i * 1.1, t, h, 0, seed + 50 + i));
     if (dn > 0) ds.push(string(...X([hx - rx * .75, hy]), .3 * dn, .07 * dn, .3, t, h, -.02 * dir, 77));   // the calm fall of a seated woman's hair

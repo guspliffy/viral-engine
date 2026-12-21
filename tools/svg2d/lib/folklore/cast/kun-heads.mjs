@@ -202,10 +202,10 @@ function head(o, C, who) {
     // the light side and the hand-cut shadow side (under the hair and along the near jaw)
     f += fillP(curve(sk.map((p, i) => P([p[0] + (i > 11 && i < 17 ? -.02 : .05), p[1] - .012 + (i < 1 || i > 16 ? .035 : 0)], skz[i])).concat([]), [0, 2, 16]) + "", mix(skin, M.skinL, girl ? .28 : .24), .0);
     f += tone(sk, skz, P, grey >= .999 ? M.ghostS : M.skinS, k, seed, side0);
-    const bl = X.bl * (1 - grey) * (1 - hollow * .8); if (a < 112) for (const [b, f0] of [["blush", 1], ["blushF", .9]]) { const p = K(b); for (const [z, op] of [[1.32, .2], [1.08, .2], [.8, .26]]) f += fillP(curve(blob(...Pf(p), (girl ? .088 : .08) * z * k * f0 * (b === "blushF" ? .35 + .65 * Math.max(0, front) : 1), (girl ? .076 : .07) * z * k, seed + 3 + z * 7, .05)), M.blush, bl * op * 1.25); }
+    const bl = X.bl * (1 - grey) * (1 - clamp(smile)) * (1 - hollow * .8); if (a < 112) for (const [b, f0] of [["blush", 1], ["blushF", .9]]) { const p = K(b); for (const [z, op] of [[1.32, .2], [1.08, .2], [.8, .26]]) f += fillP(curve(blob(...Pf(p), (girl ? .088 : .08) * z * k * f0 * (b === "blushF" ? .35 + .65 * Math.max(0, front) : 1), (girl ? .076 : .07) * z * k, seed + 3 + z * 7, .05)), M.blush, bl * op * 1.25); }
     for (let i = 0; i < 12; i++) { const q = Pf([(hash(seed + i * 3.1) - .5) * .6 + .06 * front, hash(seed + i * 4.7) * .7 - .22]); f += `<circle cx="${R1(q[0])}" cy="${R1(q[1])}" r="${R1(.0035 * k * (1 + hash(i)))}" fill="${i % 3 ? M.skinS : M.skinL}" opacity=".3"/>`; }
     if (grey > 0 && grey < .999) f += greyOver(sk, P, grey, seed, k, skz, bs * s, side0);
-    for (const [key, side] of eyes) if (key === "eyeN" ? a < 120 : a < 58) f += hollows(K(key), side, Pf, Math.max(hollow, .55 * own(side)), k, seed);
+    for (const [key, side] of eyes) if (key === "eyeN" ? a < 120 : a < 58) f += hollows(K(key), side, Pf, hollow, k, seed);
     f += `</g>`;
   }
   const eyeAt = {};
@@ -261,16 +261,15 @@ function greyOver(sk, P, g, seed, k, skz, dir = 1, w0 = 1) {
   const y0 = lerp(.62, -.62, g), N = 11, e = [], slope = lerp(1.15, .5, g), col = mix(mix(M.ghost, M.skinS, .27), M.ghost, sm(.35, 1, g));   // ashen first, moon-grey at the end; it climbs from the neck's side
   for (let i = 0; i <= N; i++) { const x = lerp(-.6, .6, i / N); e.push(P([x, y0 + x * dir * slope + (hash(seed + i * 5.3) - .5) * .07 + (i % 2 ? .05 : -.035)], .1)); }
   const D = (dy) => curve([...e.map((p) => [p[0], p[1] - dy]), P([.9, 1.6]), P([-.9, 1.6])], [0, ...e.map((_, i) => i).filter((i) => i % 2 === 0 && i), N, N + 1, N + 2]);
-  const id = uid("g"), base = M.skin; let w = "";   // it drains upward in quiet steps, like a stain in cloth: no hard edge, so it never reads as a beard
-  for (let i = 0; i < 6; i++) w += fillP(D((.2 - .04 * i) * k * (1 - g * .4)), mix(base, mix(col, M.hollow, .22 - .03 * i), (i + 1) / 7));
-  return w + fillP(D(-.03 * k), col) + `<clipPath id="${id}"><path d="${D(0)}"/></clipPath><g clip-path="url(#${id})">${tone(sk, skz, P, M.ghostS, k, seed, w0)}</g>`;
+  const id = uid("g"), A = P([-.35 * dir, .62]), B = P([.35 * dir, -.7]);
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"><stop offset="${clamp(g * 1.25 - .5)}" stop-color="${col}" stop-opacity="${.96 * clamp(g * 2.5)}"/><stop offset="${clamp(g * 1.25 + .1)}" stop-color="${col}" stop-opacity="${.9 * clamp(g * 1.3 - .3)}"/></linearGradient>` + `<path d="${curve(sk.map((p, i) => P(p, skz[i])))}" fill="url(#${id})"/>`;
 }
 function hollows(e, side, Pf, v, k, seed) {
   if (v < .02) return ""; const [cx, cy, w, h] = e;
   return fillP(curve(blob(...Pf([cx + side * w * .04, cy + .012]), w * .78 * k, h * 1.12 * k, seed + 9 + side, .06)), M.hollow, v * .34) + fillP(curve(blob(...Pf([cx + side * w * .02, cy + .008]), w * .62 * k, h * .82 * k, seed + 12 + side, .07)), M.hollow, v * .55);
 }
 function eye(e, side, C, X, q) {
-  const [cx, cy, w, h0, tl, pr] = e, { Pf, k, girl } = q, blk = q.black, h = h0 * (1 + blk * .06), B = q.blink;
+  const [cx, cy, w, h0, tl, pr] = e, { Pf, k, girl } = q, blk = q.black, h = h0 * (1 + blk * .3), B = q.blink;
   const op = X.open * (1 - blk * .12), up = h * .56 * op + h * .06, lo = h * .44 * (1 - X.low);   // lid heights above / below the corner line
   const c = (u, v) => [cx + side * u * w, cy + v];   // u -.5 inner .. +.5 outer
   const base = (u) => -tl * u + (Math.abs(u) > .45 ? 0 : 0);
