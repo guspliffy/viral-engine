@@ -1,31 +1,39 @@
-// The Lusca: THE FLAT SCENE COMPOSER (S0b, 21 Dec 2026): shots 20B-21 (RIM), 24-37 (FLAT, FLAT-E, CLEAR, SPLIT with shelf) + the no-people frames 7, 13 (UNDER), 22, 23 (SHAFT).
-// ONE call gives a slice the finished frame body (sea at x.view with the breath, lamp and mood of the kit; boat; creature; rope; people; light; grade; vignette; grain). Proof + copyable calls: CLIP/proof/scene-flat.mjs (FRAMES).
-// ============================== USAGE ==============================
-//   import { scene } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";       // draw: (t, x) => scene(x, t, o)      x = the board kit, t = board time. Do NOT call sea() / x.wrap / grade yourself.
-//   o = { boy, papa, lusca, rope, extra, boat, split, sea, shake, light, rim }
-//     boy, papa   { person, state: (c) -> stock state { pose, yaw, x, at: { x, y, k, yaw } } | null, mode?, p?, w?, cut?, under?, lod?, drawn?, light?, wet?, draw? }   person = preset(...) built ONCE per shot.
+// The Lusca: THE FLAT SCENE COMPOSER (S0b, F2b 21 Dec 2026): shots 20B-21 (RIM), 24-37 (FLAT, FLAT-E, CLEAR, SPLIT with shelf) + the no-people frames 7, 13 (UNDER), 22, 23 (SHAFT).
+// ONE call gives a slice the finished frame body (sea at x.view with the breath, lamp and the BOARD'S mood; boat; creature; rope; people; light; grade; vignette; grain). Proof + copyable calls: CLIP/proof/scene-flat.mjs (FRAMES, one per shot).
+// ============================== USAGE (the final list of the composer's functions) ==============================
+//   import { scene, peel, spray, warmPalms, oarBlades } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";       draw: (t, x) => scene(x, t, o)      x = the board kit, t = board time. Do NOT call sea() / x.wrap / grade yourself.
+//   scene(x, t, o)   o = { boy, papa, lusca, rope, extra, boat, oars, split, sea, pool, shaft, shake, rim, order }
+//     boy, papa   { person, state: (c) -> stock state { pose, yaw, x, at: { x, y, k, yaw }, after? } | null, mode?, p?, w?, cut?, under?, lod?, drawn?, light?, wet?, draw?, fade? }   person = preset(...) built ONCE per shot.
 //                 state = the move's return (boat-moves: s.at is placed already) or play(t, A.stand()) + at. x, y = FEET px. mode: default by view: FLAT / FLAT-E / CLEAR = "cut" (SEA.cut at the waterline of the plan point under the
-//                 feet, refracted part, dark wet band, rings, moon rim light on the lit side, cut to the feet); SPLIT = "split" (above + the same figure tinted below); RIM / UNDER / SHAFT = "dry"; "under" = whole figure through SEA.under (prone in
-//                 clear water). p = plan [x, y] for the waterline (default: unprojected from the feet), w = half width px of the cut (0.7 k), cut = more SEA.cut options. drawn(person, pose, at, st) = your own draw (BM.drawClaw for clawSand).
-//                 lod: a figure with k > 330 is drawn at k / lod and scaled up (31: 1231 -> 469 KB, 35: 518 -> 262 KB); lod: 2 also works at k 200 (-220 KB). Every figure gets whole-pixel outlines (-26 %; round: false to keep 0.1 px).
-//                 Faces are reported with x.face (scaled with the view's scale group); wet = x.wet; drips are the stock's wetLayer.
-//     lusca       (c) -> { back, mid, over, front }   back = before the boat's far side, mid = before the people, over = after the people (over the rope front), front = after the boat's near side.
-//     extra       { back, mid, front, light } or (c) -> the same; back = before the boat (SHAFT: walls + eye; far gunwale hands), light = screen layer.
-//                 extra.above = after the grade (22: K.eye with light 1, else the iris turns brown); extra.light = screen layer.
-//     rope        undefined = HIS right wrist to PAPA'S left (between, both wrist loops, clear of both faces) until 71.40, then the 4 cm stub on his right loop + Papa's long end to the hole; false = none; (c, boyA, papaA) -> { back, front } = yours.
-//     oars        true | { u, idle }  UNDER (13): two oar blades beating through the surface with bubble trails (u = x.row by default).
-//     boat        true | { pose, opts, place: { local [X, Y, Z], px [x, y] } (slide the boat so that boat point stands on the px: 7 = { local: LP.BOAT.cleat, px: [542, 590] }), scale }: boat(cam, x.pose, ...) with back + inside, front + glow placed for you (RIM 20B, 21; UNDER 7, 13: c.b.at("keel", X)); SHAFT: pose from SEA.shaft().plan (see FRAMES "22").
-//     split       { above, below } svg (or (c) -> svg) added to the two halves of SPLIT (37: the rope above / under the waterline).     sea   extra options for SEA.sea (shelf is 1 in shot 37 by itself).     shake  px amplitude.
-//   c (the context every function gets) = { S (sea), cam, x, t, base, b (boat | null), k([x, y, h]) px per hh at a plan point, pt([x, y, h]) -> [px, py], feet([x, y]) on the sand, under(svg, o), cut(svg, o),
-//        pic { boy, papa } (the states), seg("papa", "shinL", { frac: [1, 0.25] }) -> { a, b, r } px of a limb of a person drawn in this call (for K.ankleGrip) }
-// ONE COMPLETE CALL PER VIEW (the frame numbers are in CLIP/proof/scene-flat.mjs FRAMES: copy from there)
-//   FLAT   (24, 26, 28-30, 32, 36): scene(x, t, { boy: who(BOY, (c) => { const [px, py] = c.feet(LP.PLACES.STAND); return { ...play(1.3, A.stand()), at: { x: px, y: py, k: c.k([...LP.PLACES.STAND, 0]), yaw: -20 } }; }), papa: ..., })
-//   FLAT-E (25, 34-36): same, people placed by px from the framing table (k 69 in 25), the scale group comes from x.wrap.      CLEAR (27B, 33B): legs through "cut", the creature through c.under(g.back) / c.under(g.front).
-//   SPLIT  (37): scene(x, t, { boy: { ...who, mode: "split" }, rope: false, split: { above: (c) => ropeAboveWaterline, below: (c) => ropeBelow } });
-//   RIM    (20B, 21): scene(x, t, { boat: true, extra: (c) => ({ back: farGunwaleHands }), lusca: (c) => ({ over: nearHands.back, front: nearHands.front }), papa, boy, rope: false })
-//   UNDER  (7, 13): scene(x, t, { boat: true, lusca: (c) => ({ back / mid / over / front }) }).      SHAFT (22, 23): scene(x, t, { boat: { pose }, extra: { back: walls.back + eye }, lusca: () => ({ front: walls.front }) }).
-// WHAT IT CANNOT DO (use the nearest thing, listed in the report): reachTo fists are the stock mitten; no wade / hug-hands / stand-up-in-water recipe in code (the proof uses stand / kneelTo / pullArm); no oars in 13;
-//   K.rim needs its root in the frame direction "below" the gunwale (20B: deep 11); the water run-off over the sand of 21 and the splash of 20B / 33B are the slice's.
+//                 feet, refracted part, dark wet band, rings, cut to the feet); SPLIT = "split" (above + the same figure tinted below); RIM / UNDER / SHAFT = "dry"; "under" = whole figure through SEA.under (prone in clear water).
+//                 Every figure goes through F2a's lightPeople (full cast colours, one shadow side, ONE 4 px rim: the lantern's warm one in RIM, else the moon's); light: false = none, or lightPeople options. drawLayered (the new drawFisher), no stock look.
+//                 p = plan [x, y] for the waterline (default: unprojected from the feet), w = half width px of the cut (0.7 k), cut = more SEA.cut options. drawn(person, pose, at, st) = your own draw (BM.drawClaw + BM.digs for clawSand / lyingPair, BM.fists for fists).
+//                 lod: 1 by default (the figures are light: boy 48 KB, Papa 57 KB at k 143); lod: 2 draws a figure at k / 2 and scales it (k > 330: -40 %). draw: { farArm: "front" } = drawLayered options (the far arm over the trunk). Whole-pixel outlines (-26 %); round: false keeps 0.1 px.
+//                 fade: [yFull, yZero] px = the figure dissolves upward (27B: Papa cropped at the thigh: fade [650, 450]).   state.after = closed fists / his arm round the boy (pullArm, thrownPair, BM.fists): drawn after BOTH figures and the rope (F1b).
+//                 Faces are reported with x.face (scaled with the view's scale group); wet = x.wet (drips: the stock's wetLayer, one under the chin).   order ["papa", "boy"] = Papa first (thrownPair, lyingPair: his arm runs behind the boy); default boy, papa.
+//     lusca       (c) -> { back, mid, over, front }   back = before the boat's far side, mid = before the people, over = after the people (over the rope front), front = after the boat's near side.   NOTE lusca() runs BEFORE extra().
+//     extra       { back, mid, front, light, above } or (c) -> the same; back = before the boat (SHAFT: walls + far hands), light = screen layer, above = AFTER the grade (22: K.eye with light 1, else the iris turns brown).
+//     rope        undefined = HIS right wrist to PAPA'S left (between, both wrist loops, clear of both faces) until 71.40, then the 4 cm stub on his right loop + Papa's long end = lineToHole (one taut path: wrist loop, a ring where it enters the water,
+//                 on the water to the hole's near edge; behind the people, only the hanging bit in front; { hole, via, line, end: false, stubDir }); false = none; (c, boyA, papaA) -> { back, front } = yours (36: lineToHole from the fists; 32: layRope).
+//     boat        true | { pose, opts, place: { local [X, Y, Z], px [x, y] }, scale, pitch, yaw }: boat(cam, x.pose, ...) with back + inside, front + glow placed for you (RIM 20B, 21; UNDER 7, 13). place slides the boat so that boat point stands on the px
+//                 (7: { local: LP.BOAT.cleat, px: [542, 590] }). SHAFT: the empty boat lies level (pitch 0) with its LAMP on the flame, turning 40 deg over the shot, drawn at the camera scale x 1.36 about the flame: 330 px at d 0.06, 90 px at d 1.
+//     oars        true | { u, at, len, w, swing }  UNDER (13): two oar blades beating through the surface (260 px, bubble trails, a ring where the shaft cuts it) = oarBlades(t, { u: x.row }) drawn over the hull.
+//     split       { above, below } svg (or (c) -> svg) added to the two halves of SPLIT (37: lineToHole above / under the waterline, the same two points).    sea   extra options for SEA.sea.   shake  px amplitude.
+//     pool        [x, y, r] plan cm: the soft pool of pale sand round the figures (FLAT views: 24 = [...LP.PLACES.STAND, 90]); false = none.   shaft { d, light { x, y, r, on } }  SHAFT only (d = sets.shaft_d at t, light = { on: x.lantern }).   rim false = no light pass.
+//     mood: scene() calls SEA.sea with mood: false = the BOARD's mood (sets.mood) stands: a proof frame calls x.mood() first.   shelf 1 in shot 37 by itself.
+//   c (the context every function gets) = { S (sea), cam, x, t, base, b (boat | null), shaft (SHAFT: SEA.shaft()), k([x, y, h]) px per hh at a plan point, pt([x, y, h]) -> [px, py], feet([x, y]) on the sand, under(svg, o), cut(svg, o),
+//        pic { boy, papa } (the states), seg("papa", "shinL", { frac: [1, 0.25] }) -> { a, b, r } px of a limb of a person drawn in this call,
+//        ankle("papa", [px, py]) -> the shin whose ankle is nearest that px (for K.ankleGrip), armPath(anklePx, { k }) -> [[x, y, w], ...] the arm of 27-30 along the sand from the hole's black to the ankle (the same plan route in every framing),
+//        ankleLayers(g, anklePx, r) -> { mid, over }: K.ankleGrip's layers for a figure that stands between the root and the ankle (mid = arm + back fingers behind the boy, cut by the hole's front edge; over = the front fingers again, clipped round the ankle) }
+//   peel(t, { boy, papa, u: [u1, u2, u3], slide, tremble, at })  shot 31: the boy's fist (360 px) holds two of Papa's fingers, Papa's other hand lifts ONE of his fingers at a time (u = how far lobe 1 / 2 / 3 is lifted: 3 clear states); no faces. Draw in extra.front with rope: false.
+//   spray(x, y, w, t, { amt, h, n, seed })  a crown of water + drops where something lands (20B: where they will land; 33B).   warmPalms(pts, [x, y], { n 4, w 4 })  the 4 px E.warmRim on the palms the falling light passes (22: walls().pts).
+// ONE COMPLETE CALL PER VIEW (copy from CLIP/proof/scene-flat.mjs FRAMES; ids = shot numbers)
+//   FLAT   (24, 26, 28-30, 32, 36): scene(x, t, { pool, boy: who(BOY, (c) => ...), papa: ..., lusca: (c) => ankle arm via c.armPath + K.ankleGrip + c.ankleLayers })      FLAT-E (25, 34-36): people placed by px from the framing table.
+//   CLEAR  (27B, 33B): legs through "cut" (27: sea { over } pushed 1.53x so the hand is 500 px = 45-50 % of the width, Papa dissolves above the thigh), the creature through c.ankleLayers / c.under; prone figures mode "under".
+//   SPLIT  (37): scene(x, t, { boy: { ...who, mode: "split" }, rope: false, split: { above: lineToHole(...), below: lineToHole(...) } });     RIM (20B, 21): scene(x, t, { boat: true, order: ["papa", "boy"], extra, lusca, papa, boy, rope })
+//   UNDER  (7, 13): scene(x, t, { boat: true | { place }, oars, lusca: (c) => ({ back / mid / over / front }) }).      SHAFT (22, 23): scene(x, t, { boat: true, lusca: (c) => ({ front: walls.front + warmPalms }), extra: (c) => ({ back: walls.back, above: K.eye(...) }) }).
+// WHAT IT CANNOT DO (use the nearest thing): no wade / stand-up-in-water recipe in code (the proof uses stand / kneelTo / pullArm); K.rim needs its roots given for 20B ({ root, rootDir } in the hole at the left); the water run-off over the sand of 21 and the splash of 33B are the slice's (spray helps);
+//   27B departs from timing.json's F-ANKLE (F x 1.53, see above): the director's table lists the hand at 360 px, DC 2 wants 45-50 %.
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
@@ -33,6 +41,7 @@ import { boat as makeBoat, frame as boatFrame, LAMP } from "./legend-lusca-boat.
 import { between, rope as ropeSvg, wristLoop, lineToHole, layRope } from "./legend-lusca-rope.mjs";
 import { limbsOf, segmentOf } from "./legend-joro-thread.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
+import { lightPeople } from "./legend-lusca-scene-boat.mjs";   // F2a: the ONE light pass for a person (full colours, one shadow side, one 4 px rim on the lamp / moon side)
 
 const { M, E } = LU, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), n = (v) => +v.toFixed(2);
 // the plan route (cm) of the arm that holds Papa's ankle (27-30): lip of the hole, S-bend over the sand, [X, Y, width cm] (DC 2: 70 px / 120 / 150 at 28's camera)
@@ -48,13 +57,6 @@ function withHeads(fn) {
   const own = !Array.isArray(globalThis.__HEADLOG); if (own) globalThis.__HEADLOG = [];
   const L = globalThis.__HEADLOG, i0 = L.length; let r; try { r = fn(); } finally { /* keep the log for the gates */ }
   const heads = L.slice(i0); if (own) delete globalThis.__HEADLOG; return [r, heads];
-}
-
-// the thin lit edge of a figure: the figure sits in <defs> once (id); the edge = what is left of its alpha after shifting it AWAY from the light by (dx, dy) px: a strip on the side facing the light
-function edgeLight(id, dx, dy, col, op, yMax) {
-  const f = LU.uid("rl"), c = LU.uid("rc");
-  return `<filter id="${f}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="${n(-dx)}" dy="${n(-dy)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/><feGaussianBlur in="e" stdDeviation="${n(Math.max(0.5, Math.hypot(dx, dy) * 0.3))}" result="b"/><feFlood flood-color="${col}"/><feComposite in2="b" operator="in"/></filter>`
-    + `<clipPath id="${c}"><rect x="-1500" y="-1500" width="4000" height="${n(yMax + 1500)}"/></clipPath><g clip-path="url(#${c})" opacity="${n(op)}"><use href="#${id}" filter="url(#${f})"/></g>`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -116,14 +118,16 @@ export function scene(x, t, o = {}) {
     const [svg0, hs] = withHeads(() => spec.drawn ? spec.drawn(person, pose, at, st) : lod > 1 ? `<g transform="scale(${lod})">${drawLayered(person, pose, { ...at, x: at.x / lod, y: at.y / lod, k: kk / lod }, spec.draw ?? {})}</g>` : drawLayered(person, pose, at, spec.draw ?? {}));
     for (const h of hs) if (!h.owner || h.owner === person.owner) heads.push(lod > 1 && !spec.drawn ? { ...h, head: h.head.map((v) => v * lod), headH: h.headH * lod, headW: h.headW * lod } : h);
     const mode = spec.mode ?? kind, id = LU.uid("pp"), def = `<defs><g id="${id}">${spec.round === false || lod > 1 ? svg0 : lighten(svg0)}</g></defs>`, use = `<use href="#${id}"/>`;
+    // the light pass (F2a lightPeople): moon rim on the moon side in the shallows; in RIM the lantern's warm rim; spec.light = options of lightPeople (or false = none)
+    const lamp = B && x.lantern > 0.05 ? (() => { const q = B.at("lantern"); return { x: q.x, y: q.y, strength: clamp(0.9 * x.lantern) }; })() : null, moon = S.at.moon ? [S.at.moon.x, S.at.moon.y] : null;
+    const lit = spec.light === false || o.rim === false ? use : lightPeople(id, { x: at.x, y: at.y, k: kk }, { heads: who === "boy" ? 5 : 6.8, lamp, moon, ...(spec.light ?? {}) });
     let s;
     if (mode === "cut") {
       const pp = spec.p ?? SEA.unproject(S, at.x, at.y, LP.sandH(...LP.PLACES.HOLD)).slice(0, 2), w = spec.w ?? kk * 0.7;
-      s = def + ctx.cut(use, { p: pp, x0: at.x - w, x1: at.x + w, h: Math.max(120, at.y - S.wlAt(pp)(at.x) + 40), ...(spec.cut ?? {}) });
-      if (o.rim !== false) { const d = spec.light ?? o.light ?? { dir: [S.at.moon && S.at.moon.x < at.x ? -1 : 1, -0.3], col: E.moonRim, op: 0.5 }; s += edgeLight(id, d.dir[0] * kk * 0.03, d.dir[1] * kk * 0.03, d.col, d.op, S.wl(at.x) - 1); }
+      s = def + ctx.cut(lit, { p: pp, x0: at.x - w, x1: at.x + w, h: Math.max(120, at.y - S.wlAt(pp)(at.x) + 40), ...(spec.cut ?? {}) });
     } else if (mode === "under") s = def + ctx.under(use, { ...(spec.under ?? {}) });
-    else if (mode === "split") { s = def + use; belowSvg += ctx.under(use, { still: true, tint: 0.3 }); }
-    else s = def + use;
+    else if (mode === "split") { s = def + lit; belowSvg += ctx.under(use, { still: true, tint: 0.3 }); }
+    else s = def + lit;
     if (spec.fade) { const [y1, y0] = spec.fade, g = LU.uid("fg"), m = LU.uid("fm"); s = `<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(y0)}" x2="0" y2="${n(y1)}"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2200" height="3000"><rect x="-500" y="-500" width="2200" height="3000" fill="url(#${g})"/></mask><g mask="url(#${m})">${s}</g>`; }   // fade [yFull, yZero] px: the figure dissolves upward (27: Papa cropped at the thigh)
     ppl.push({ who, s, after: st.after ?? "" });
   }
@@ -137,7 +141,7 @@ export function scene(x, t, o = {}) {
     if (A) { const lp = wristLoop(A.person, A.pose, A.at, "R"), k = A.at.k ?? 100, len = 0.157 * k, d = ro.stubDir ?? [-0.5, 0.86]; rp.back += lp.back; rp.front += lp.front + ropeSvg([lp.start, [lp.start[0] + d[0] * len, lp.start[1] + d[1] * len]], "cutEnd", t, { k, seed: 5 }); }
     if (P && ro.end !== false) {   // Papa's long end: ONE taut path from his wrist loop, a ring where it enters the water, into the hole (lineToHole; the end is never in the air)
       const lp = wristLoop(P.person, P.pose, P.at, "L"), k = P.at.k ?? 100;
-      const via = ro.via ?? [lp.start[0] + 0.05 * k, Math.max(lp.start[1] + 0.3 * k, S.wl(lp.start[0]) + 0.2 * k)], pv = SEA.unproject(S, via[0], via[1], 0), hole = ro.hole ?? (FLATS.has(base) ? ctx.pt([LP.HOLE.r + 20, pv[1], 0]) : [lp.start[0], lp.start[1] - 300]);   // the line runs ON the water from the ring toward the hole's near edge
+      const side = Math.sin((P.at.yaw ?? 0) * Math.PI / 180) > 0 ? -1 : 1, via = ro.via ?? [lp.start[0] + side * 0.6 * k, Math.max(lp.start[1] + 0.3 * k, S.wl(lp.start[0]) + 0.2 * k)], pv = SEA.unproject(S, via[0], via[1], 0), hole = ro.hole ?? (FLATS.has(base) ? ctx.pt([LP.HOLE.r + 20, pv[1], 0]) : [lp.start[0], lp.start[1] - 300]);   // the line runs ON the water from the ring toward the hole's near edge
       rp.back += lp.back + lineToHole(lp.start, via, hole, { k, t, ...(ro.line ?? {}) }); rp.front += lp.front + ropeSvg([lp.start, [via[0], via[1] - 0.02 * k]], "slack", t, { k, sag: 0.04 * k, sway: 0 });   // behind the people (it runs away over the water); only the hanging bit to the ring is in front
     }
   }
