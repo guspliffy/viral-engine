@@ -11,10 +11,10 @@
 //   arms      a shoulder that grows out of the body, a rounded elbow, muscle taper, folds where the arm bends, a cuff; hands with a separate thumb and three finger lines
 //   legs      thigh / calf taper, knee folds, hem stacking on trousers
 //   clothes   sloped shoulders, a hem that waves, tapered folds that fall from the hips
-//   face      calm eyes that look calm (the old lash + brow read as angry), lid, lashes, two lights in the iris, a nose with an underside, lips, soft cheeks, a real profile
+//   face      the plain finish's own eyes + brows (Jonny, 21 Dec 2026), soft cheeks, a nose with an underside, lips, a real profile
 //   hair      strands from the crown and a broken gloss band
 // Detail follows size: k < 45 shapes only, k >= 70 folds and strands, k >= 110 lids, lips and finger lines.
-import { INK, n, D2R, lerp, lerp2, clamp, mix, uid, smoothD, pathD, line, ellipse, quad, inkW, lineW, toScreen, headLocal, FINE, P2, sgn } from "./draw.mjs";
+import { INK, n, D2R, lerp, lerp2, clamp, mix, uid, smoothD, line, ellipse, inkW, lineW, toScreen, headLocal, FINE, P2, eyesSvg } from "./draw.mjs";
 
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -259,38 +259,12 @@ export function hairFine(F, cap, fill, shade, sheen, k) {
   return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/><path d="${d}" fill="${fill}"/>` + clip(d, inner);
 }
 
-const cub = (p, t) => { const v = 1 - t; return [0, 1].map((i) => v ** 3 * p[0][i] + 3 * v * v * t * p[1][i] + 3 * v * t * t * p[2][i] + t ** 3 * p[3][i]); };
-// one eye. c = screen centre, dir = outer corner side, W / H px, rot = head tilt (deg); o = { open, look, up, fear, squint, iris, child, lash, skinS, k, rx (0..1 narrowing) }
-function eyeFine(c, W, H, dir, o) {
-  const k = o.k, a = W / 2, T = o.rot * D2R, at = (x, y) => [c[0] + (x * dir) * Math.cos(T) - y * Math.sin(T), c[1] + (x * dir) * Math.sin(T) + y * Math.cos(T)], big = o.fear ? 1.22 : 1, op = clamp(o.open), sq = o.squint ?? 0;
-  // lid curves in local px (x toward the outer corner, y down)
-  const inn = [-a, 0.14 * H], out = [a, 0.02 * H], lo1 = [-0.45 * a, (0.6 - 0.25 * sq) * H * (o.fear ? 1.1 : 1)], lo2 = [0.5 * a, (0.58 - 0.3 * sq) * H * (o.fear ? 1.1 : 1)], hi1 = [-0.74 * a, -0.68 * H * big], hi2 = [0.4 * a, -0.84 * H * big];
-  const shut1 = [-0.5 * a, 0.46 * H], shut2 = [0.5 * a, 0.44 * H], u1 = lerp2(shut1, hi1, op), u2 = lerp2(shut2, hi2, op), up = [inn, u1, u2, out], lw = [inn, lo1, lo2, out];
-  const S = (cv, N = 10, t0 = 0, t1 = 1, dy = () => 0) => Array.from({ length: N + 1 }, (_, i) => { const t = lerp(t0, t1, i / N), p = cub(cv, t); return at(p[0], p[1] + dy(t)); });
-  const th = (o.child ? 0.034 : o.lash ? 0.044 : 0.034) * k * (0.75 + 0.25 * W / (0.22 * k)), thick = (t) => -th * (0.3 + 0.7 * Math.sin(Math.PI * clamp(t * 0.72 + 0.12)));
-  const tip = at(a + (o.lash ? 0.035 : 0.012) * k, (o.lash ? -0.018 : 0.012) * k), lashD = smoothD([...S(up), tip, ...S(up, 10, 0, 1, thick).reverse()], true, 0.45);
-  const lashes = `<path d="${lashD}" fill="${INK}"/>`;
-  if (op < 0.14) { let s = lashes; if (o.lash && k >= 90) for (const t of [0.62, 0.8]) { const p = cub(up, t); s += line([at(p[0], p[1]), at(p[0] + 0.03 * k, p[1] + 0.035 * k)], INK, Math.max(1.2, 0.014 * k)); } return s; }
-  const d = pathD([...S(up), ...S(lw).reverse()]), r = (o.child ? 0.47 : 0.51) * H * (o.fear ? 0.76 : 1), rx = r * Math.min(1, 0.55 + 0.45 * o.rx), lx = (o.look ?? 0) * dir * (a - rx * 0.75), iy = (-0.06 - 0.2 * (o.up ?? 0)) * H, ic = at(lx, iy);
-  const iris = o.iris ?? "#3a2418", gx = FINE.on.L[0] <= 0 ? -1 : 1;
-  let s = `<path d="${d}" fill="#f6f0e8"/>`, i = "";
-  i += ellipse(ic, rx, r, mix(iris, "#0b0710", 0.45)) + ellipse(ic, rx * 0.86, r * 0.86, iris) + ellipse([ic[0], ic[1] + r * 0.34], rx * 0.62, r * 0.42, mix(iris, "#ffc47a", 0.38)) + ellipse(ic, rx * 0.44, r * 0.44, "#0b0710");
-  i += `<path d="${pathD([...S(up, 10, 0, 1, () => -0.5 * H), ...S(up, 10, 0, 1, () => 0.17 * H * op).reverse()])}" fill="#2a1a40" opacity="0.26"/>`;   // the lid's shadow on the ball
-  i += ellipse([ic[0] + gx * rx * 0.34, ic[1] - r * 0.36], Math.max(1, rx * 0.25), Math.max(1, r * 0.25), "#fff");
-  if (k >= 90) i += ellipse([ic[0] - gx * rx * 0.36, ic[1] + r * 0.38], Math.max(0.8, rx * 0.12), Math.max(0.8, r * 0.12), "#fff", { op: 0.75 });
-  s += clip(d, i);
-  if (k >= 70) s += line(S(lw, 8, 0.35, 1), mix(o.skinS, "#4a2030", 0.4), Math.max(1, 0.01 * k), { smooth: true });
-  s += lashes;
-  if (k >= 100 && !o.fear) s += line(S(up, 8, 0.16, 0.9, (t) => -th * 0.7 - (0.014 + 0.016 * Math.sin(Math.PI * t)) * k), mix(o.skinS, "#5a2a30", 0.25), Math.max(1, 0.011 * k), { smooth: true });
-  return s;
-}
-
 // the whole face. Same contract as draw.mjs faceSvg: { svg, eyes, mouth, ey, my, nodY, fx }. gs = the children's story states (fakeSleep, slit, tremble, wide, shout, shut)
 export function faceFine(F, sp, col, e, ctx) {
   const k = F.k, s = F.s, as = F.as, f = F.f, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - e.up * 0.06, B = clamp((0.90 - as) / 0.30), cfT = 1 - as * (0.55 - 0.20 * B), child = ctx?.fineKind === "child", c = ctx?.c ?? {}, skinS = c.skinS ?? "#d7ab8a", skin = c.skin ?? "#eac0a0";
   const X = typeof ctx?.pose?.expr === "object" && ctx.pose.expr ? ctx.pose.expr : {}, gs = X.gs ?? (e.state === "shut" ? "shut" : null), warm = !!X.warm;
   const fear = e.fear || gs === "wide", scream = e.scream || gs === "shout", talk = scream || (fear && e.talk < 0.05) ? 0 : e.talk, smile = e.smile || warm;
-  const fx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf), ey = -0.06 + nodY, my = 0.3 + nodY + (scream ? 0.02 : 0), eyes = [], lash = ctx?.fineKind === "woman" || ctx?.fineKind === "tall" || child;
+  const fx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf), ey = -0.06 + nodY, my = 0.3 + nodY + (scream ? 0.02 : 0), eyes = [];
   let svg = "";
   const cheek = col.blush ?? "#f08a96", old = ctx?.fineKind === "elder";
   if (sp.blush !== false && k >= 45) for (const side of [-1, 1]) {   // soft cheeks
@@ -298,24 +272,11 @@ export function faceFine(F, sp, col, e, ctx) {
     const p = F.p(F.fcx + side * 0.26 * F.cf, 0.13 + nodY), id = uid("fb"), rx = 0.125 * k * (side === f ? 1 : 1 - 0.5 * as);
     svg += `<radialGradient id="${id}"><stop offset="0" stop-color="${cheek}" stop-opacity="${sp.blush ? 0.55 : 0.26}"/><stop offset="0.55" stop-color="${cheek}" stop-opacity="${sp.blush ? 0.3 : 0.14}"/><stop offset="1" stop-color="${cheek}" stop-opacity="0"/></radialGradient>` + ellipse(p, rx, 0.085 * k, `url(#${id})`);
   }
-  const shutEye = gs === "fakeSleep" || gs === "tremble" || gs === "shut" || (sp.calmLids && !fear && !e.stern && !e.tearful && !gs), EH = Math.max(sp.eye[1] * (child ? 0.8 : lash ? 1.0 : 0.92), 0.105), dark = mix(col.brow ?? "#2b2030", skin, 0.12);
-  for (const side of [-1, 1]) {
-    const near = side === f, w = sp.eye[0] * (child ? 0.98 : 1.0) * (1 - 0.15 * as - 0.45 * as * (near ? B : 1 - B));
-    if (!near && Math.abs(F.yaw) > 65) continue;
-    const c0 = F.p(fx(side * 0.18), ey), open = shutEye ? (sp.calmLids && !gs && smile ? 0 : 0) : gs === "slit" ? (near ? 0.34 * clamp(X.slit ?? 1) : 0) : sm((0.7 - e.blink) / 0.5) * (sp.open != null && !fear ? sp.open : 1);
-    eyes.push({ side, c: c0, w });
-    svg += eyeFine(c0, w * k, EH * k, side, { k, rot: F.tilt, open: open * (smile && !shutEye ? 0.86 : 1) * (e.stern ? 0.86 : 1) * (old && !fear ? 0.84 : 1), squint: smile ? 0.8 : old ? 0.3 : 0, look: e.look, up: e.up, fear, iris: sp.iris, child, lash, skinS, rx: w / sp.eye[0] });
-    if (e.tearful && open > 0.2) { const g = (x) => [c0[0] + x * w * k, c0[1] + (0.4 - 0.5 * x * x) * EH * k]; svg += line([g(-0.34), g(-0.1), g(0.12), g(0.34)], "#e6f1fb", Math.max(1.4, 0.022 * k), { smooth: true, op: 0.95 }); }
-    if (gs === "tremble" && X.tear != null && X.tear >= 0 && side === (X.tearSide ?? f)) { const u = sm((X.tear * 30 - 8) / 20), p = [c0[0] + side * 0.3 * w * k, c0[1] + (0.05 + 0.24 * u) * k]; svg += `<path d="M${n(p[0])},${n(p[1] - 0.05 * k)} q${n(0.03 * k)},${n(0.045 * k)} 0,${n(0.065 * k)} q${n(-0.03 * k)},${n(-0.02 * k)} 0,${n(-0.065 * k)} Z" fill="#dfeaf5"/>`; }
-    // the brow: a tapered soft arch; its slant carries the mood
-    const raise = (e.up ? 0.02 : 0) + (scream ? 0.035 : fear ? 0.03 : 0) + 0.014 * clamp(talk) + (smile ? 0.012 : 0) - (e.stern ? 0.03 : 0), by = ey - (child ? 0.235 : 0.215) - raise + (e.blink > 0.5 ? 0.012 : 0);
-    const inD = fear || scream ? -0.045 : e.tearful || gs === "tremble" ? -0.055 : e.stern ? 0.05 : gs === "slit" || gs === "fakeSleep" ? -0.01 : -(sp.browIn ?? 0) - 0.004, outD = e.stern ? -0.02 : e.tearful || fear ? 0.045 : 0.034, xq = w / sp.eye[0];
-    const bw = (sp.browW ?? 0.04) * (child ? 0.72 : 1) * k, xi = fx(side * 0.18) - side * 0.115 * xq, xo = fx(side * 0.18) + side * 0.135 * xq, xLim = F.rx * Math.sqrt(Math.max(0, 1 - (by / (1.05 * F.ry)) ** 2)) - 0.025, xo2 = side === f && as > 0.02 ? f * Math.min(f * xo, xLim) : xo;
-    if (Math.abs(xo2 - xi) < 0.04 || (side === f && f * (xo2 - xi) < 0)) continue;
-    const cv = [[xi, by + inD], [lerp(xi, xo2, 0.35), by + inD * 0.5 - 0.022], [lerp(xi, xo2, 0.68), by - 0.03 + outD * 0.35], [xo2, by + outD]], up = [], dn = [];
-    for (let i = 0; i <= 10; i++) { const t = i / 10, p = cub(cv, t), q = F.p(p[0], p[1]), h = bw * 0.5 * (t < 0.15 ? lerp(0.72, 1, t / 0.15) : lerp(1, 0.22, ((t - 0.15) / 0.85) ** 1.4)); up.push([q[0], q[1] - h]); dn.push([q[0], q[1] + h]); }
-    svg += `<path d="${smoothD([...up, ...dn.reverse()], true, 0.4)}" fill="${dark}"/>`;
-  }
+  // the eyes + brows are the plain finish's own (Jonny, 21 Dec 2026: "i liked the eyes from before more"); a kind that draws some itself says so in ownEyes
+  const kind = ctx?.fineKind, girl = child && c.browC, opn = X.gs ? 1 : 1 - (e.blink ?? 0);
+  const own = (side) => ({ eye: girl ? X.gs === "tremble" || (X.gs === "slit" && side === f && clamp(X.slit ?? 1) >= 0.03) || (opn >= 0.2 && (!X.gs || X.gs === "wide" || X.gs === "shout")) : old ? warm : kind === "man" && ctx.id.face === "beard" && ctx.id.palette === "linen",
+    brow: girl || (kind === "woman" && gs === "shut") || (kind === "man" && ctx.id.head === "scholar"), noFlick: kind === "man" && ctx.id.head === "scholar" });
+  { const g = eyesSvg(F, sp, col, e, own); svg += g.svg; eyes.push(...g.eyes); }
   // nose
   if (k >= 45 && Math.abs(F.yaw) <= 66) {
     const nose = mix(col.nose ?? "#c48a74", skinS, 0.15), nx = fx(0) + s * 0.055, g = f * (0.2 + 0.8 * clamp(as * 1.6)), ns = child ? 0.74 : 1, q = (x, y) => F.p(nx + x * ns, 0.165 + (y - 0.165) * ns + nodY - (child ? 0.012 : 0));

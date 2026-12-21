@@ -254,7 +254,7 @@ function schoolHat(person, G, c) {
   }
   if (!F.back && k >= 40) {   // white elastic chin strap 0.012 along the head outline (ear height to under the chin)
     const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), ord = [...lo.filter((q) => q[0] * F.f >= 0 || q[1] > 0.3)];
-    const sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.012 * k);
+    const sp = lo.slice().sort((p, q) => under(p) - under(q)), pts = toScreen(F, sp), w = Math.max(1.5, 0.012 * k);
     s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, sc(c, "collar"), w, { smooth: true });
   }
   s += shape(smoothD(es, true, 0.4), es, hat, null, k, { band: 0 });
@@ -640,7 +640,7 @@ function strawOn(person, G, c) {
   const es = toScreen(F, edge), ds = toScreen(F, dome), bs = toScreen(F, band);
   let s = "";
   if (!F.back && k >= 40) {   // chin string 0.012 along the head outline (ear height to under the chin), outside the face
-    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
+    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => under(p) - under(q)), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
     s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, stw(c, "string"), w, { smooth: true });
   }
   s += shape(smoothD(es, true, 0.4), es, col, null, k, { band: 0 });
@@ -792,6 +792,7 @@ function colours(person, map = {}) {
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
+const under = (p) => { const a = Math.atan2(p[1], p[0]); return a < -Math.PI / 2 ? a + 2 * Math.PI : a; };   // angle round the head from the right ear under the chin to the left ear, no jump at the left ear
 export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross, tenugui };
 export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross", "tenugui"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views

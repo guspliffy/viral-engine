@@ -16,6 +16,8 @@ for (const n of WHO) {
   const plain = preset(n, { owner: "a" }), fine = preset(n, { owner: "a", fine: true }), A = actor(plain, { dir: 1 }), B = actor(fine, { dir: 1 }), s0 = play(0.4, A.idle?.(1) ?? A.stand(1));
   const a = pic(plain, s0), b = pic(fine, s0);
   ok(`${n}: fine draws differently, the same twice, and leaves a plain person as it was`, a !== b && b === pic(fine, s0) && a === pic(plain, s0) && FINE.on === null);
+  const eyes = (v) => [...v.matchAll(/<path d="([^"]+)" fill="#f3ede6"/g)].map((q) => q[1]).join("|");   // Jonny, 21 Dec 2026: the fine finish keeps the plain eyes
+  { const e = { ...s0, pose: { ...s0.pose, expr: "fear", blink: 0 } }; ok(`${n}: the eyes are the plain finish's eyes`, eyes(pic(plain, e)).length > 20 && eyes(pic(plain, e)) === eyes(pic(fine, e))); }
   ok(`${n}: no NaN`, !/NaN|undefined/.test(b));
   // the elbow moves at most 0.2 hh against its shoulder in one frame through a walk and a full turn (the hard rule jumped 0.3-0.5 hh)
   const clips = { walk: [B.walk(3)], turn: [turnTo(B, { ...B.rest(0), Y: 90 }, 0), turnTo(B, { ...B.rest(0), Y: 0 }, -90), turnTo(B, { ...B.rest(0), Y: -90 }, -180)] };

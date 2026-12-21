@@ -140,9 +140,9 @@ function face(F, c, fb, ctx) {
     const ex = sd * (F.rx + 0.015), ey2 = fb.ey - 0.02 + nod * 0.5, ep = loc(F, circ(ex, ey2, 0.065, 0.105, 14));
     s += shape(smoothD(ep, true, 0.35), ep, c.skin, null, k) + L([[ex - sd * 0.01, ey2 - 0.05], [ex + sd * 0.0, ey2], [ex - sd * 0.01, ey2 + 0.05]], c.skinS);
   }
-  if (ctx.pose.expr?.warm && !ctx.fineKind) for (const e of fb.eyes) {   // expr "warm": the closed arcs (the eyes are blinked shut by the pose hook): the closed curve is painted out, the lid arc drawn
+  if (ctx.pose.expr?.warm) for (const e of fb.eyes) {   // expr "warm": the closed arcs (the eyes are blinked shut by the pose hook): the closed curve is painted out, the lid arc drawn
     const a = e.w * k / 2, o0 = [e.c[0] - e.side * a, e.c[1]], o1 = [e.c[0] + e.side * a, e.c[1] - 0.03 * k], lw = Math.max(1.5, 0.04 * k);
-    s += `<path d="M${n(o0[0])},${n(o0[1])} Q${n(e.c[0])},${n(e.c[1] + 0.25 * e.w * 0.09 / 0.19 * k)} ${n(o1[0])},${n(o1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(lw + 4)}" stroke-linecap="round"/>` + lidArc(e.c, e.w * k, k, e.side);
+    s += (ctx.fineKind ? "" : `<path d="M${n(o0[0])},${n(o0[1])} Q${n(e.c[0])},${n(e.c[1] + 0.25 * e.w * 0.09 / 0.19 * k)} ${n(o1[0])},${n(o1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(lw + 4)}" stroke-linecap="round"/>`) + lidArc(e.c, e.w * k, k, e.side);
   }
   if (fine) {
     for (const e of fb.eyes) {   // crow's feet: 2 ticks past the outer corner (in profile on the back side of the eye)

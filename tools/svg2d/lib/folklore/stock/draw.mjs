@@ -173,12 +173,11 @@ export function exprOf(pose = {}) {
     up: e.up ?? (state === "lookUp" ? 1 : 0), blink: scream ? 0 : (e.blink ?? pose.blink ?? 0),
     whistle: state === "whistle", tearful: state === "tearful", smile: state === "smile" };   // smile (Jersey Devil K2, 11 Dec 2026): any person, a soft closed smile (corners up 0.03, lower lid unchanged); a talk value > 0.05 takes the talking mouth   // El Silbon (11 Dec 2026): whistle = lip ring (talk 0 = ring 0.07, talk opens it), tearful = inner brows +0.05, lower-lid shine, small down mouth
 }
-// col = { brow, mouth, nose (default #c48a74), blush (default #f08a96 at 45 %; a given key draws at 40 %) } (Kishi DESIGN 3.1: dark skins)
-// the face block (DESIGN 1 + 3.6): eyes, brows, nose, mouth, blush, ear; returns { svg, pts } (pts = feature points for extras)
-export function faceSvg(F, sp, col, e) {
-  const k = F.k, s = F.s, as = F.as, f = F.f, up = e.up, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - up * 0.06, sq = 1;   // F3 B1: lookUp no longer squeezes x
-  const B = clamp((0.90 - as) / 0.30), cfT = 1 - as * (0.55 - 0.20 * B);   // F3: B = 1 up to yaw 37, 0 from yaw 64; cfT = turned-side eye spread
-  const fx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf) * sq, ey = -0.06 + nodY, my = 0.3 + nodY + (e.scream ? 0.02 : 0);
+// the eyes + brows of faceSvg, shared with the fine finish (fine.mjs faceFine): both looks have the SAME eyes (Jonny, 21 Dec 2026). own(side) -> { eye, brow, noFlick }: parts the
+// kind draws itself (girlFace, scholarFace, plainEye ...), left out here so nothing has to be painted over
+export function eyesSvg(F, sp, col, e, own = null) {
+  const k = F.k, as = F.as, f = F.f, up = e.up, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - up * 0.06, sq = 1;
+  const B = clamp((0.90 - as) / 0.30), cfT = 1 - as * (0.55 - 0.20 * B), fx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf) * sq, ey = -0.06 + nodY;
   let svg = "";
   const eyes = [];
   for (const side of [-1, 1]) {
@@ -186,9 +185,11 @@ export function faceSvg(F, sp, col, e) {
     if (!near && Math.abs(F.yaw) > 65) continue;
     const c = F.p(fx(side * 0.18), ey), dir = side;
     eyes.push({ side, c, w });
+    const o = own?.(side);
     const calm = sp.calmLids && !e.fear && !e.stern && !e.tearful;
-    svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: (1 - e.blink) * (sp.open != null && !e.fear ? sp.open : 1), droop: e.fear ? 0 : (sp.droop ?? 0), look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
-    if (e.tearful && !calm) svg += `<path d="M${n(c[0] - 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)} Q${n(c[0])},${n(c[1] + 0.46 * sp.eye[1] * k)} ${n(c[0] + 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)}" fill="none" stroke="#dfe9f5" stroke-width="${n(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.9"/>`;   // tearful: wet lower lid
+    if (!o?.eye) svg += calm ? (e.blink > 0.8 ? lidArc(c, w * k, k, dir) : lidArc(c, w * k, k, dir)) : eyeSvg(c, w * k, sp.eye[1] * k, dir, { k, open: (1 - e.blink) * (sp.open != null && !e.fear ? sp.open : 1), droop: e.fear ? 0 : (sp.droop ?? 0), look: e.look, up, fear: e.fear, iris: sp.iris, rw: sp.eye[0] * (1 - 0.15 * as) * k, tw: sp.eye[0] * (1 - 0.15 * as - 0.45 * as * B) * k, fl: o?.noFlick ? 0 : side === f ? 1 - B * clamp((as - 0.15) / 0.25) : 1 });
+    if (e.tearful && !calm && !o?.eye) svg += `<path d="M${n(c[0] - 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)} Q${n(c[0])},${n(c[1] + 0.46 * sp.eye[1] * k)} ${n(c[0] + 0.32 * w * k)},${n(c[1] + 0.22 * sp.eye[1] * k)}" fill="none" stroke="#dfe9f5" stroke-width="${n(Math.max(1.2, 0.022 * k))}" stroke-linecap="round" opacity="0.9"/>`;   // tearful: wet lower lid
+    if (o?.brow) continue;
     // brow 0.23 above the eye centre (DESIGN 0.2 touched the eye top, round 4); look up lifts the whole face block (nodY), not the brow
     const by = ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : e.tearful ? 0.05 : (sp.browIn ?? 0);   // F3 D1: fear lift 0, inner end up 0.05
     let bx0 = fx(side * 0.18) - side * 0.1 * (w / sp.eye[0]), bx1 = fx(side * 0.18) + side * 0.1 * (w / sp.eye[0]);
@@ -196,6 +197,15 @@ export function faceSvg(F, sp, col, e) {
     const b0 = F.p(bx0, by - inUp), b1 = F.p(bx1, by), bm = F.p((bx0 + bx1) / 2, by - 0.025 - inUp / 2);
     svg += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${col.brow}" stroke-width="${n(Math.max(1.5, (sp.browW ?? 0.04) * k))}" stroke-linecap="round"/>`;
   }
+  return { svg, eyes };
+}
+// col = { brow, mouth, nose (default #c48a74), blush (default #f08a96 at 45 %; a given key draws at 40 %) } (Kishi DESIGN 3.1: dark skins)
+// the face block (DESIGN 1 + 3.6): eyes, brows, nose, mouth, blush, ear; returns { svg, pts } (pts = feature points for extras)
+export function faceSvg(F, sp, col, e) {
+  const k = F.k, s = F.s, as = F.as, f = F.f, up = e.up, nodY = clamp(F.nod / 18, -1.4, 1.2) * 0.06 - up * 0.06, sq = 1;   // F3 B1: lookUp no longer squeezes x
+  const B = clamp((0.90 - as) / 0.30), cfT = 1 - as * (0.55 - 0.20 * B);   // F3: B = 1 up to yaw 37, 0 from yaw 64; cfT = turned-side eye spread
+  const fx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf) * sq, ey = -0.06 + nodY, my = 0.3 + nodY + (e.scream ? 0.02 : 0);
+  let { svg, eyes } = eyesSvg(F, sp, col, e);
   // nose: one hook toward the facing side (front view: toward the light's far side, screen right)
   if (k >= 70 && Math.abs(F.yaw) <= 60) {
     const nx = fx(0.02 * f) + s * 0.04, w = 0.035 * (1 + 0.8 * as);

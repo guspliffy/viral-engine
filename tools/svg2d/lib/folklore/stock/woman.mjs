@@ -162,7 +162,7 @@ function shutFace(F, c, fb, ctx) {
   let s = "";
   for (const e of fb.eyes) {
     const sd = e.side, w = e.w, cx = fb.fx(sd * 0.18), r = 0.1 * (w / sp.eye[0]), p0 = F.p(cx - sd * r, by + 0.03), p1 = F.p(cx + sd * r, by + 0.03), pm = F.p(cx, by + 0.005);
-    s += `<path d="M${n(p0[0])},${n(p0[1])} Q${n(pm[0])},${n(pm[1])} ${n(p1[0])},${n(p1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(Math.max(1.5, sp.browW * k) + 4)}" stroke-linecap="round"/>`;
+    if (!ctx.fineKind) s += `<path d="M${n(p0[0])},${n(p0[1])} Q${n(pm[0])},${n(pm[1])} ${n(p1[0])},${n(p1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(Math.max(1.5, sp.browW * k) + 4)}" stroke-linecap="round"/>`;
     const a = F.p(cx - sd * r * 1.05, by - 0.1), b = F.p(cx + sd * r, by + 0.02), m = F.p(cx - sd * r * 0.1, by - 0.055);
     s += `<path d="M${n(a[0])},${n(a[1])} Q${n(m[0])},${n(m[1])} ${n(b[0])},${n(b[1])}" fill="none" stroke="${c.brow ?? c.hair}" stroke-width="${n(Math.max(1.5, sp.browW * k))}" stroke-linecap="round"/>`;
     // tear: from the lid centre down the cheek, on the cheek side of the eye
@@ -176,7 +176,7 @@ function shutFace(F, c, fb, ctx) {
 function face(F, c, fb, ctx) {
   const k = F.k, slot = ctx.id.face;
   let s = "";
-  if (ctx.pose.expr?.gs === "shut" && !ctx.fineKind) s += shutFace(F, c, fb, ctx);
+  if (ctx.pose.expr?.gs === "shut") s += shutFace(F, c, fb, ctx);
   if (c.blush12 && k >= 40) for (const e of fb.eyes) s += ellipse(F.p(fb.fx(e.side * 0.3), fb.ey + 0.17), 0.06 * k * (0.5 + 0.5 * F.cf), 0.06 * k, c.blush12, { op: 0.6 });   // Painted Skin: blush discs 0.12 at 60 %
   if (slot === "worn" && k >= 40) {   // Mother Leeds (K2): a shadow wedge under each eye (key under, default #d9a888) + 2 fine lines from the nostril wings to the mouth corners (not old)
     const sh = c.under ?? "#d9a888", ny = fb.nodY;
