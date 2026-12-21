@@ -8,6 +8,7 @@
 //          slide    only an arm and a hand creeping along a wall: x, y = where the arm comes in, reach = the front fingertip, h = the size (the hand is .2 h); the fingers walk by themselves (shot 10)
 //          sit      u 0..1 (give it 30 f) = folds down into a normal seated woman's shadow (shot 13)
 //          walk     phase 0..1 per step = upright, gliding, one hand ahead when reach is given (shot 16)
+//          stride   phase as walk = key-I5: tall, leaning ahead of them, the long arm out, hair streaming (shot 16)
 //          small    the girl's size (h = her height), standing, two loose strands where her plaits were (shot 33); a hand only when reach is given
 //   optional: spread 0..1 (any pose with a hand), alpha (.9), hang 0..1 (hair length), noHand: true
 //   kidShadow({ x, y, k, t, dir }) = the girl's own soft shadow alone (head, two plaits, shoulders); x, y = her neck
@@ -66,9 +67,9 @@ export function kunShadow(pose, o = {}) {
     for (let i = 0; i < 4; i++) { const v = .12 + i * .15; ds.push(string(lerp(x, W[0], v) + nx * sag * Math.sin(v * 3), lerp(y, W[1], v) + ny * sag * Math.sin(v * 3), .12 + .12 * hash(seed + i), .014, i * 1.4, t, h, 0, i)); }
     return wrap(ds, "", alpha);
   }
-  if (!["stand", "fingers", "close", "sit", "walk", "small"].includes(pose)) throw new Error(`kunShadow: no pose "${pose}" (stand fingers close slide sit walk small)`);
+  if (!["stand", "fingers", "close", "sit", "walk", "small", "stride"].includes(pose)) throw new Error(`kunShadow: no pose "${pose}" (stand fingers close slide sit walk small)`);
   const sit = pose === "sit" ? u : 0, dn = sm(0, 1, sit), ph = (o.phase ?? 0) * Math.PI * 2, br = Math.sin(t * 1.7) * .004, small = pose === "small";
-  const Q = pose === "walk" ? { ...POSE.walk, s: POSE.walk.s.map((p, i) => [p[0] + Math.sin(ph - i * .5) * .012 * (i / 3), p[1] - Math.abs(Math.sin(ph / 2)) * .012 * Math.min(1, i / 2), p[2]]), head: POSE.walk.head.map((v, i) => v + (i === 0 ? Math.sin(ph - 3) * .024 : i === 1 ? -Math.abs(Math.sin(ph / 2)) * .012 : 0)) } : small ? POSE.small : blend(POSE.bent, POSE.sit, dn);
+  const Q = pose === "walk" ? { ...POSE.walk, s: POSE.walk.s.map((p, i) => [p[0] + Math.sin(ph - i * .5) * .012 * (i / 3), p[1] - Math.abs(Math.sin(ph / 2)) * .012 * Math.min(1, i / 2), p[2]]), head: POSE.walk.head.map((v, i) => v + (i === 0 ? Math.sin(ph - 3) * .024 : i === 1 ? -Math.abs(Math.sin(ph / 2)) * .012 : 0)) } : small ? POSE.small : pose === "stride" ? ((B) => ({ ...B, s: B.s.map((p, i) => [p[0] - .03 * (1 - i / 7) + Math.sin(ph - i * .5) * .01 * (i / 3), p[1] - Math.abs(Math.sin(ph / 2)) * .014 * Math.min(1, i / 2), p[2]]), head: B.head.map((v, i) => v + (i === 0 ? Math.sin(ph - 3) * .02 : i === 1 ? -Math.abs(Math.sin(ph / 2)) * .014 : 0)) }))(blend(POSE.bent, POSE.walk, .42)) : blend(POSE.bent, POSE.sit, dn);
   const S = Q.s.map(([a, b, w], i) => [a + Math.sin(t * .9) * .004 * i, b - br * i, w]), hx = Q.head[0] + Math.sin(t * .9) * .03 * .9, hy = Q.head[1] - br * 7, [, , rx, ry] = Q.head;
   ds.push(rib(cat(S, 4).map(([a, b, w]) => [...X([a, b]), w * h]), seed, 2, t, 14));
   const HB = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283; return X([hx + Math.cos(a) * rx * (1 - .1 * Math.sin(a) + (hash(seed + i) - .5) * .05), hy + Math.sin(a) * ry]); }); ds.push(curve(HB));

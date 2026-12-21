@@ -1,0 +1,251 @@
+// The Kuntilanak: THE FULL PICTURES away from the mat: wall and door, Mama from behind, the walk, the shelf, the gap, the dark, the hug. Shots 8-11, 11b, 16, 17, 19-28. SB (Opus 5.6), 21 Dec 2026.
+// ============================== USAGE ==============================
+//   import * as SR from "../../../../tools/svg2d/lib/legend-kun-scene-room.mjs";
+//   in a slice:  export const shots = [{ shot: 16, draw: (t, x) => SR.shot(16, t, x) }];      x = the board's kit (needs x.cues, x.talk). Returns the frame body: room, wall shadow, people, props, light. The board adds defs, grade, vignette, grain.
+//   SR.stateOf(shot, t, x) -> { fn, st }   fn = the framing's name in SR.FR, st = its plain state (all numbers). To polish a shot: const s = SR.stateOf(...); s.st.girl.lean += 2; return SR.FR[s.fn](s.st).
+//   FRAMINGS (each takes one state object, every key has a default):
+//     wall      8, 10, 11A        { z, cx, cy (camera: zoom, shift px), door 0..1, shake px, arm 0..1 (the shadow arm along the wall), gx (girl px from her place), girl: st of girlBody("wall"), gh: her head, flower 0..1 }
+//     wallClose 11B, 11C, 11bB    the same with k 420 on her face; night 0..1 = the blue strip on her cheek and the wall (follows the door), latch 0..1, comb 0..1 (lifted beside her face)
+//     back      9, 11bA           { z, yaw (180 = away .. 10 = the face on her back), nail 0..1 out, smile, mh }
+//     walk      16                { phase, pan px, grow, shadowPhase, ... }
+//     shelf     17                { tinOpen, unfold, hand: { x, y (fingertip), pose, ang }, nail: true }        slip   19   { slip 0..1, reach 0..1, take 0..1 }
+//     gap       20                { s (seconds since the nail slipped), hair 0..1 }
+//     standDark 21                { forward 0..1, sweep 0..1, lamp 0..1, smoke 0..1, moon 0..1 }     rise 22 { u, girl }     corner 23 { turn, look }
+//     dark      24, 25, 26        { z, cx, cy, phase, curtain 0..1, flower 0..1, close: true }       hang  27  { u (the face slides in) }      hug  28  { drop 0..1, u, hug }
+//   People get one light: the bodies' own shadow side + a 4 px rim (warm by the lamp, blue by the moon). Moon bars lie on clothes, never on a face.
+// Pure functions of the state; stateOf is a pure function of board time. No random, no clock.
+import * as KU from "./legend-kun-look.mjs";
+import * as KP from "./legend-kun-plan.mjs";
+import * as KR from "./legend-kun-room.mjs";
+import * as KX from "./legend-kun-props.mjs";
+import { girlBody, mamaBody, ghostBody, neckHold, duoWalk, duoHug, stepPhase, walkRoot, ease } from "./folklore/cast/kun-bodies.mjs";
+import { girlHead, kunHead, blinkAt } from "./folklore/cast/kun-heads.mjs";
+import { kunHair, lock, flower } from "./folklore/cast/kun-hair.mjs";
+import { kunShadow } from "./folklore/cast/kun-shadow.mjs";
+import { hand, handAt, arm, skinOf, path, motifDefs } from "./folklore/cast/kun-hands.mjs";
+import { nail as ironNail, nailFall } from "./folklore/cast/kun-nail.mjs";
+const { M, E, lerp, clamp, hash, mix, uid } = KU, TAU = Math.PI * 2, r1 = (v) => Math.round(v * 10) / 10;
+
+// ---------------------------------------------------------------- time tools
+const ss = (a, b, t) => ease((t - a) / (b - a)), lin = (a, b, t) => clamp((t - a) / (b - a));
+// keys(t, [[time, value], ...]) eased between keys; settle(t, a, b) 0 -> 1 with one small overshoot
+export const keys = (t, L) => { if (t <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (t <= L[i][0]) return lerp(L[i - 1][1], L[i][1], ease((t - L[i - 1][0]) / (L[i][0] - L[i - 1][0]))); return L[L.length - 1][1]; };
+export const settle = (t, a, b, amt = 0.07) => { const u = (t - a) / (b - a); return u <= 0 ? 0 : u < 1 ? ease(u) * (1 + amt * ss(0.6, 1, u)) : 1 + amt * Math.exp(-(u - 1) * 3.2) * Math.cos((u - 1) * 3); };
+const jolt = (t, t0, d = 0.35) => (t < t0 ? 0 : Math.exp(-(t - t0) / (d * 0.35)) * Math.cos((t - t0) * 42));
+
+// ---------------------------------------------------------------- picture tools
+const G = (s, tr) => `<g transform="${tr}">${s}</g>`;
+export const push = (s, z = 1, [px, py] = [540, 960], dx = 0, dy = 0) => (z === 1 && !dx && !dy ? s : G(s, `translate(${r1(px + dx)} ${r1(py + dy)}) scale(${Math.round(z * 1e4) / 1e4}) translate(${r1(-px)} ${r1(-py)})`));
+const clipTo = (d, s) => { const id = uid("w"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
+// a hand-cut soft-edged contact shadow under feet or a hem
+const contact = (x, y, rx, ry, op = 0.4, seed = 1) => [[1.18, 0.4], [0.86, 1]].map(([z, a]) => `<path d="${path(Array.from({ length: 12 }, (_, i) => { const q = i / 12 * TAU, w = 1 + 0.12 * (hash(seed + i * 2.3) - 0.5); return [x + Math.cos(q) * rx * z * w, y + Math.sin(q) * ry * z * w]; }))}" fill="${E.ink}" opacity="${r1(op * a * 100) / 100}"/>`).join("");
+// moon bars on people: ppl once as a symbol, its alpha is the mask; bars = [[y at the left edge, height, slope px per 1080]]
+const barsOn = (ppl, bars, a = 0.42, col) => { if (!bars.length) return ppl; const g = uid("p"), m = uid("m"), d = bars.map(([y, h, sl]) => `M-40 ${r1(y)}L1120 ${r1(y + sl)}V${r1(y + sl + h)}L-40 ${r1(y + h * 0.9)}Z`).join(""); return `<g id="${g}">${ppl}</g><mask id="${m}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="2320"><use href="#${g}"/></mask><g mask="url(#${m})" style="mix-blend-mode:screen"><path d="${d}" fill="${col ?? M.stripe}" opacity="${a}"/></g>`; };
+// a bar whose middle passes (xc, yc) on her clothes
+const bar = (xc, yc, h, sl) => [yc - sl * (xc + 40) / 1160 - h / 2, h, sl];
+// one shape of light on people (the night strip on her cheek)
+const lightOn = (ppl, shapes) => { const g = uid("p"), m = uid("m"); return `<g id="${g}">${ppl}</g><mask id="${m}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="2320"><use href="#${g}"/></mask><g mask="url(#${m})">${shapes}</g>`; };
+const who = (H, b, over = "") => H.back + b.back + b.front + H.front + b.hands + over;
+const WARM = () => ({ rim: E.rim, light: 1 }), COLD = (l = 1) => ({ rim: E.moonRim, light: l });
+const compose = (R, { shadow = "", ground = "", people = "", over = "" }) => R.back + (shadow ? clipTo(R.wallClip, shadow) : "") + R.floor + R.mid + ground + people + R.front + R.light + over;
+const zoomOver = (view, z = 1, cx = 0, cy = 0, at = [540, 960]) => { const p = KP.push(view, z, at); return { F: p.F, cx: p.cx + cx, cy: p.cy + cy }; };
+
+export const FR = {};
+// ================================================================ WALL: the girl flat on the bamboo, the door beside her (8, 10, 11A)
+FR.wall = (st = {}) => {
+  const { t = 0, z = 1.16, cx = -40, cy = 30, door = 0.34, shake = 0, armU = 0, gx = 0, gy = 0, girl = {}, gh = {}, flowerU = 0, lanternU, lamp = 1, dip = 0, reach } = st;
+  const o = zoomOver("WALL", z, cx, cy, [640, 760]), R = KR.room("WALL", t, { lamp, dip, door, over: o, ...(lanternU === undefined ? {} : { drift: lanternU }) }), p = KP.at("WALL", [...KP.PLACES.WALLGIRL, 0], o), k = p.k, x = p.x + 0.52 * k + gx, y = p.y + gy;
+  const a = typeof girl === "function" ? girl({ R, x, y, k }) : girl, b = girlBody("wall", { x, y, k, t, seed: 1, ...WARM(), ...a }), H = girlHead({ ...b.at.headAt, expr: "fear", t, seed: 1, rim: E.rim, blink: blinkAt(t, 4), ...gh });
+  // the shadow of her own body on the wall, hard and close; then the arm that is not hers
+  const own = `<g transform="translate(${r1(-0.12 * k)} ${r1(0.1 * k)})" opacity=".42"><path d="${path([[x - 0.42 * k, y - 5.0 * k], [x, y - 5.3 * k], [x + 0.46 * k, y - 4.9 * k], [x + 0.5 * k, y - 4.2 * k], [x + 0.62 * k, y - 3.6 * k], [x + 0.55 * k, y - 2 * k], [x + 0.6 * k, y], [x - 0.6 * k, y], [x - 0.55 * k, y - 2 * k], [x - 0.66 * k, y - 3.5 * k], [x - 0.5 * k, y - 4.2 * k]])}" fill="${E.ink}"/></g>`;
+  const ax = 1180, ay = y - 5.0 * k, tip = reach ?? [lerp(1200, x + 0.62 * k, armU), lerp(y - 3.9 * k, y - 4.05 * k, armU)];
+  const sh = armU > 0.001 ? kunShadow("slide", { x: ax + 160, y: ay, h: 5.4 * k, dir: -1, reach: tip, t, seed: 3, spread: 0.7 }) : "";
+  const wall = shake ? { ...R, back: G(R.back, `translate(${r1(shake)} ${r1(shake * 0.4)})`) } : R;
+  let fl = ""; if (flowerU > 0 && flowerU < 1) { const u = flowerU; fl = flower(x + 1.0 * k + Math.sin(u * 7) * 0.12 * k, lerp(y - 5.6 * k, y - 0.4 * k, u * u * 0.6 + u * 0.4), 0.13 * k, u * 260, 3, 0.4); }
+  return compose(wall, { shadow: own + sh, ground: contact(x, y + 0.02 * k, 0.8 * k, 0.09 * k), people: who(H, b) + fl });
+};
+// ================================================================ WALL, close on her face (11B, 11C, 11bB)
+FR.wallClose = (st = {}) => {
+  const { t = 0, z = 1.8, cx = -190, cy = 130, door = 0.34, night = null, gx = 0, gy = 0, girl = {}, gh = {}, comb = 0, latch = null, armU = 0 } = st;
+  const o = zoomOver("WALL", z, cx, cy, [640, 760]), R = KR.room("WALL", t, { lamp: 1, door, over: o }), p = KP.at("WALL", [...KP.PLACES.WALLGIRL, 0], o), k = p.k, x = p.x + 0.52 * k + gx, y = p.y + gy, nt = night ?? clamp(door / 0.34);
+  const a = typeof girl === "function" ? girl({ R, x, y, k }) : girl, b = girlBody("wall", { x, y, k, t, seed: 1, ...WARM(), ...a }), H = girlHead({ ...b.at.headAt, expr: "tearful", t, seed: 1, rim: E.rim, blink: blinkAt(t, 9), ...gh });
+  const own = `<path d="${path([[x - 0.62 * k, y - 4.9 * k], [x - 0.1 * k, y - 5.25 * k], [x + 0.36 * k, y - 4.9 * k], [x + 0.38 * k, y - 4.2 * k], [x + 0.5 * k, y - 3.6 * k], [x + 0.5 * k, y], [x - 0.8 * k, y], [x - 0.8 * k, y - 3.4 * k], [x - 0.66 * k, y - 4.2 * k]])}" fill="${E.ink}" opacity=".4"/>`;
+  const sh = armU > 0.001 ? kunShadow("slide", { x: 1340, y: y - 5.2 * k, h: 5.4 * k, dir: -1, reach: [lerp(1300, x + 0.8 * k, armU), y - 4.3 * k], t, seed: 3, spread: 0.7 }) : "";
+  let ppl = who(H, b); const hx = H.at.chin[0], hy = b.at.headAt.y, hk = b.at.headAt.k;
+  // the night through the gap: one hand-cut strip down the door side of face, neck and sleeve; it narrows with the door
+  if (nt > 0.02) { const w = lerp(0.0, 0.16, nt) * hk; ppl = lightOn(ppl, `<path d="${path([[hx - 0.8 * hk, hy - 0.7 * hk, 1], [hx - 0.42 * hk + w * 0.3, hy - 0.56 * hk], [hx - 0.41 * hk + w * 0.75, hy - 0.2 * hk], [hx - 0.41 * hk + w, hy + 0.06 * hk], [hx - 0.36 * hk + w * 0.8, hy + 0.3 * hk], [hx - 0.24 * hk + w * 0.3, hy + 0.56 * hk], [hx - 0.62 * hk + w, hy + 0.9 * hk], [hx - 0.56 * hk + w, hy + 1.6 * hk], [hx - 0.8 * hk, hy + 1.7 * hk, 1], [hx - 0.86 * hk, hy + 1.2 * hk, 1]])}" fill="${E.moonRim}" opacity="${r1(26 * Math.min(1, nt * 1.6)) / 100}" style="mix-blend-mode:screen"/>`); }
+  return compose(R, { shadow: own + sh, people: ppl, over: "" });
+};
+// ================================================================ BACK: Mama from behind, only her head turns (9, 11bA)
+FR.back = (st = {}) => {
+  const { t = 0, z = 1, cx = 0, cy = 0, yaw = 180, nail = 0.3, turn = 0.4, smile = 1.25, mama = {}, mh = {}, look = [0, 0], flicker } = st;
+  const o = zoomOver("BACK", z, cx, cy, [560, 900]), R = KR.room("BACK", t, { lamp: 1, over: o, ...(flicker === undefined ? {} : { flicker }) }), h0 = KP.headAt("BACK", "mama", o), k = h0.k;
+  const b = mamaBody("back", { x: h0.x, y: h0.floor.y, k, t, seed: 2, ...WARM(), ...mama }), H = kunHead({ ...b.at.headAt, bodyYaw: 180, yaw, turn, smile, expr: "warm", look, t, seed: 2, rim: E.rim, blink: yaw < 90 ? 0 : 0, ...mh, hair: { mode: "side", ...(mh.hair ?? {}) } });
+  const np = [b.at.nape[0] - 0.02 * k, b.at.nape[1] + 0.16 * k], N = ironNail({ x: np[0], y: np[1], ang: -118, k, out: nail, bent: 1, bend: -1 });
+  const sh = kunShadow("stand", { x: 250, y: 1500, h: 1350, dir: 1, reach: [760, 640], t, seed: 3, ...(st.shadow ?? {}) });
+  return compose(R, { shadow: st.shadow === null ? "" : sh, ground: contact(h0.x, h0.floor.y + 0.02 * k, 1.05 * k, 0.14 * k), people: who(H, b, (yaw < 100 ? clipTo(path([[h0.x - 1.2 * k, b.at.neck[1] - 0.02 * k, 1], [h0.x - 0.42 * k, b.at.neck[1] + 0.02 * k], [h0.x, b.at.neck[1] + 0.1 * k], [h0.x + 0.42 * k, b.at.neck[1] + 0.02 * k], [h0.x + 1.2 * k, b.at.neck[1] - 0.02 * k, 1], [h0.x + 1.4 * k, h0.floor.y + 99, 1], [h0.x - 1.4 * k, h0.floor.y + 99, 1]]), b.front) : "") + N.svg) });
+};
+
+// ================================================================ LONG: the walk (16)
+FR.walk = (st = {}) => {
+  const { t = 0, phase = 0, z = 1.17, pan = 0, cy = 165, grow = 0.25, x0 = 146, shadowPhase, shx = 0, reach = 0, dip = 0, w = {} } = st;
+  const o = zoomOver("LONG", z, -pan, cy, [540, 1100]), R = KR.room("LONG", t, { lamp: 1, dip, over: o }), f = KP.at("LONG", [x0, 176, 0], o), k = f.k * 1.03;
+  const m = duoWalk({ x: f.x, y: f.y, k, t, phase, grow, ...w, girl: { ...WARM(), near: { pose: "relax" }, ...(w.girl ?? {}) }, mama: { ...WARM(), ...(w.mama ?? {}) }, gh: { expr: "fear", look: [0.9, -0.35], rim: E.rim, blink: blinkAt(t, 5), ...(w.gh ?? {}) }, mh: { rim: E.rim, blink: blinkAt(t, 8), ...(w.mh ?? {}) } });
+  const mx = f.x + walkRoot(phase, 1.15) * k, sp = shadowPhase ?? phase, foot = R.cam.project([0, 0, 0]).y, top = R.cam.project([0, 0, 262]).y, S = (foot - top) * 1.0, sx = f.x + (walkRoot(sp, 1.15) + 0.2 + shx) * k;
+  const sh = kunShadow("stride", { x: sx, y: foot + 10, h: S, dir: 1, phase: sp, reach: [sx + (0.54 + 0.05 * reach) * S, foot - S * (0.66 + 0.03 * Math.sin(Math.PI * (sp % 1)))], t, seed: 3, spread: 0.85 });
+  const g = contact(mx + 0.05 * k, f.y + 0.02 * k, 1.0 * k, 0.11 * k) + contact(mx - 1.5 * k, f.y, 0.8 * k, 0.09 * k, 0.4, 4);
+  return compose(R, { shadow: sh, ground: g, people: m.svg });
+};
+// ================================================================ SHELF: tin, cloth, three loops, her hands (17)
+const shelfTin = (R) => { const p = R.at("tin"); return { x: p.x, y: p.y, k: p.s }; };
+// a sleeve-less child's arm that comes in from the bottom of the picture, the finger exactly on g
+const childArm = (from, g, pose, ang, k, o = {}) => { const H0 = handAt(pose, { grip: g, by: o.by, x: 0, y: 0, ang, k, size: "child", side: o.side ?? 1, to: o.to, u: o.u }), W = H0.at.wrist, A = arm({ from, to: W, bend: o.bend ?? 1, k, size: "child", l: [0.02 + Math.hypot(from[0] - W[0], from[1] - W[1]) / k * 0.52, 0.02 + Math.hypot(from[0] - W[0], from[1] - W[1]) / k * 0.52], sleeve: null, owner: o.owner ?? "girl.near", w: 1.35 }), h = handAt(pose, { grip: g, by: o.by, ang, k, size: "child", side: o.side ?? 1, to: o.to, u: o.u, fdir: A.dir, stub: A.stub, holds: o.holds, touch: o.touch }); return { svg: h.under + A.svg + (o.held ?? "") + h.over, at: h.at }; };
+FR.shelf = (st = {}) => {
+  const { t = 0, z = 1, cx = 0, cy = 0, tinOpen = 1, unfold = 1, hand: hd = {}, nail = true, nailU = 0, dip = 0, side = true, clothU = 1 } = st;
+  const o = zoomOver("SHELF", z, cx, cy, [540, 960]), R = KR.room("SHELF", t, { lamp: 1, dip, over: o, tin: "hand" }), T = shelfTin(R), c = [T.x + 0.4 * T.k, lerp(T.y - 1.5 * T.k, T.y + 14.4 * T.k, ease(clothU))], ck = T.k * lerp(0.55, 1.06, ease(clothU));
+  const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: tinOpen }), cl = clothU > 0.02 ? KX.cloth({ x: c[0], y: c[1], k: ck, unfold, ang: -2, nailU, ...(nail ? {} : { nail: null }) }) : null;
+  const kH = 330 * z, L = cl?.at.loops, g = typeof hd.at === "function" ? hd.at({ T, c, ck, tin, cl, L }) : [hd.x ?? 700, hd.y ?? 1200], from = hd.from ?? [820, 2100];
+  const h = hd.hide ? { svg: "" } : childArm(from, g, hd.pose ?? "point", hd.ang ?? -70, kH, { by: hd.by ?? "tip", to: hd.to, u: hd.u, bend: 1, side: hd.side ?? 1 });
+  return compose(R, { ground: contact(T.x, T.y + 6 * T.k, 12 * T.k, 4 * T.k, 0.35) , people: tin.svg + (cl ? `<g opacity=".3">${contact(c[0], c[1] + 1.5 * T.k, 17 * T.k, 7.6 * T.k, 1, 6)}</g>` + cl.svg : "") + h.svg + (side ? holdCorner({ t, k: 330, x: -20, y: 330, out: st.out ?? 0.2, slip: 0 }).svg : "") });
+};
+// Mama's bent neck in the upper left corner, seen over her back: hair, collar, the bent nail and the girl's thumb on it
+export function holdCorner({ t = 0, k = 330, x = 60, y = 520, out = 0.2, slip = 0, tremble = 0.6, mh = {}, show = true, drop = 0 }) {
+  const b1 = mamaBody("bent", { x: x - 0.2 * k, y: y + 3.6 * k, k, t, seed: 2, phase: 0, skinGrey: 1, nails: 0.8, near: { hide: true }, far: { hide: true }, ...WARM() });
+  const H1 = kunHead({ ...b1.at.headAt, yaw: 118, pitch: 14, roll: 34, bodyYaw: 60, grey: 1, turn: 0.6, expr: "frightened", t, seed: 2, rim: E.rim, hair: { mode: "back", len: 0.95, lean: -6 }, ...mh });
+  const N = neckHold(slip > 0 ? "slip" : "press", { nape: H1.at.nape, k, t, out, bent: 1, u: slip, roll: 40, tremble, dx: -0.06, dy: 0.02 }), A = N.arm;
+  const W0 = handAt(A.pose, { grip: A.grip, ang: A.ang, k, size: "child", side: 1, x: 0, y: 0 }).at.wrist, from = [-260, W0[1] + 0.9 * k], a = arm({ from, to: W0, bend: 1, k, size: "child", l: [0.9, 0.9], sleeve: null, owner: "girl.far", w: 1.05 }), h = handAt(A.pose, { grip: A.grip, ang: A.ang, k, size: "child", side: 1, fdir: a.dir, stub: a.stub });
+  const body = clipTo(`M-900 -900H2000V${r1(y + 1.55 * k)}H-900Z`, b1.back + b1.front), nl = drop <= 0 ? N.svg : drop >= 1 ? "" : G(N.svg, `translate(${r1(-0.1 * k * drop)} ${r1(2200 * drop * drop)}) rotate(${r1(-70 * drop)} ${r1(N.at.head[0])} ${r1(N.at.head[1])})`);
+  return { svg: H1.back + body + H1.front + nl + (show ? h.under + a.svg + h.over : ""), N, H1, b1 };
+}
+// ================================================================ SHELF, closer: the thumb slips, the other hand takes the last nail (19)
+FR.slip = (st = {}) => {
+  const { t = 0, slip = 0, reach = 0, take = 0, z = 1.12, cx = -70, cy = 40 } = st;
+  const o = zoomOver("SHELF", z, cx, cy, [540, 960]), R = KR.room("SHELF", t, { lamp: 1, over: o, tin: "hand" }), T = shelfTin(R), c = [T.x + 0.4 * T.k, T.y + 14.4 * T.k], ck = T.k * 1.06, kH = 360;
+  const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: 1 }), cl = KX.cloth({ x: c[0], y: c[1], k: ck, unfold: 1, ang: -2, ...(take > 0.35 ? { nail: null } : {}) }), n = cl.at.nail, g0 = [900, 1960], g = [lerp(g0[0], n.x ?? n[0], ease(reach)), lerp(g0[1], (n.y ?? n[1]), ease(reach)) - 0.12 * kH * ease(take)];
+  const held = take > 0.35 ? ironNail({ x: g[0], y: g[1], ang: -84, k: 13 * ck / 0.5, loose: true, bent: 0 }).svg : "";
+  const h = childArm([980, 2200], g, "spread", -70, kH, { by: "grip", to: "fist", u: ease(take), held, holds: "nail" });
+  return compose(R, { ground: contact(T.x, T.y + 6 * T.k, 12 * T.k, 4 * T.k, 0.35), people: tin.svg + `<g opacity=".3">${contact(c[0], c[1] + 1.5 * T.k, 17 * T.k, 7.6 * T.k, 1, 6)}</g>` + cl.svg + h.svg + holdCorner({ t, k: 440, x: 40, y: 470, out: 0.3 + 0.5 * slip, slip, tremble: 1, drop: st.nailDrop ?? 0 }).svg });
+};
+// ================================================================ GAP: the bent nail falls, jumps twice and is gone (20)
+FR.gap = (st = {}) => {
+  const { t = 0, s = 0, hairU = 0, z = 1, k = 780, beat = [0.5, 0.97, 1.3] } = st, o = zoomOver("GAP", z, 0, 0), R = KR.room("GAP", t, { lamp: 1, over: o }), P = (x, y) => { const q = R.cam.project([x, y, 0]); return [q.x, q.y]; };
+  const gx = KP.PLACES.FALL[0] + 1.5, y0 = KP.WIDEGAP.y0, y1 = KP.WIDEGAP.y1, lineY = (yy) => [P(gx - 60, yy), P(gx + 60, yy)], [a, b] = lineY(y1);
+  // where it touches the floor: slat behind, slat behind nearer, the edge of the wide gap (it lies on the slat north of the gap and tips over its front edge)
+  const S0 = P(gx + 5, y0 - 15), S1 = P(gx + 2.5, y0 - 8), S2 = P(gx, y0 - 3.4), [b1, b2, gone] = beat, hop = (u) => 4 * u * (1 - u); let x, y, up = 0, rot, inGap = 0, on = false;
+  if (s < b1) { const u = clamp(s / b1); [x, y] = S0; up = 1500 * (1 - u * u); rot = -60 + 330 * u; } else if (s < b2) { const u = (s - b1) / (b2 - b1); x = lerp(S0[0], S1[0], u); y = lerp(S0[1], S1[1], u); up = 330 * hop(u); rot = 270 + 300 * u; on = true; }
+  else if (s < gone) { const u = (s - b2) / (gone - b2), v = ease(u / 0.45); x = lerp(S1[0], S2[0], v); y = lerp(S1[1], S2[1], v); up = 60 * hop(clamp(u / 0.4)); rot = lerp(570, 625, v); inGap = Math.max(0, (u - 0.42) / 0.58); on = true; } else inGap = 2;
+  let svg = ""; const sl = (b[1] - a[1]) / (b[0] - a[0]);
+  if (inGap < 1.5) {
+    const fall = inGap * inGap * 0.95 * k, n = ironNail({ x, y: y - up + fall, ang: rot, k, loose: true, bent: 1, glint: inGap ? 1 - inGap : 0.7 }), sh = `<g opacity="${r1(Math.max(0.12, 0.45 - up / 900) * 100) / 100}">${contact(x + 26 + up * 0.05, y + 0.12 * k * (inGap ? 0 : 1), 0.2 * k * (1 - up / 4000), 0.045 * k, 1, 3)}</g>`, id = uid("f");
+    svg = (inGap ? "" : clipTo(`M-50 -50H1130V${r1(P(gx + 60, y0)[1])}L-50 ${r1(P(gx - 60, y0)[1])}Z`, sh)) + `<clipPath id="${id}"><path d="M-400 -1600H1500V${r1(a[1] + (1500 - a[0]) * sl)}L-400 ${r1(a[1] + (-400 - a[0]) * sl)}Z"/></clipPath><g clip-path="url(#${id})">${n.svg}</g>`;
+  }
+  // one hair drifts down after it
+  if (hairU > 0) { const u = hairU, hx = P(gx, y0)[0] + Math.sin(u * 5.2) * 150, hy = lerp(-80, a[1] + 30, ease(u) * 0.4 + u * 0.6), q = Array.from({ length: 6 }, (_, i) => [hx + (i - 2.5) * 46, hy + Math.sin(i * 1.1 + u * 6) * 26 + (i - 2.5) * (i - 2.5) * 5]); svg += `<path d="${path(q, false)}" fill="none" stroke="${M.hairS}" stroke-width="5" stroke-linecap="round" opacity="${r1(clamp((1 - u) * 6) * 100) / 100}"/>`; }
+  return compose(R, { people: svg });
+};
+// ================================================================ LONG, closer: Mama stands with her back to us; her hair puts out the lamp (21)
+FR.standDark = (st = {}) => {
+  const { t = 0, z = 1.24, cx = -70, cy = 330, forward = 0, sweep = 0, lamp = 1, smoke = 0, dip = 0, girl = {}, gh = {}, mama = {} } = st;
+  const o = zoomOver("LONG", z, cx, cy, [560, 1000]), R = KR.room("LONG", t, { lamp, dip, over: o }), f = KP.at("LONG", [190, 208, 0], o), k = f.k, x = f.x, y = f.y, dk = lamp < 0.5, L = dk ? COLD(-1) : WARM(), rim = dk ? E.moonRim : E.rim;
+  const b1 = mamaBody("standBack", { x, y, k, t, seed: 2, skinGrey: 1, nails: 1, breath: 0, ...L, ...mama }), sw = sweep > 0.02 && sweep < 0.98, H1 = kunHead({ ...b1.at.headAt, turn: 1, t, seed: 2, rim, hair: { mode: "back", grow: 0.75, split: 0.9 * ease(forward) } });
+  const gx = x - 1.92 * k, gy = y + 0.16 * k, b2 = girlBody("step", { x: gx, y: gy, k, t, seed: 1, phase: 0, stride: 0.5, near: { pose: "relax" }, ...L, ...girl }), H2 = girlHead({ ...b2.at.headAt, yaw: 48, pitch: -10, roll: -12, expr: "tearful", look: [0.6, -0.8], t, seed: 1, rim, blink: blinkAt(t, 6), ...gh });
+  const fl = R.at("flame"), m = sweep > 0 ? kunHair("sweep", { x: b1.at.headAt.x + 0.3 * k, y: b1.at.headAt.y + 0.35 * k, to: [fl.x, fl.y], u: sweep, k: k * 1.25, len: 3, t }).front : "", sm = R.at("lampTop");
+  const sh = lamp > 0.3 ? kunShadow("stand", { x: x + 0.1 * k, y: R.cam.project([0, 0, 0]).y + 80, h: 1250 * z, dir: -1, reach: [x - 2.1 * k, y - 5.6 * k], t, seed: 3 }) : "";
+  const ppl = who(H2, b2) + who(H1, b1);
+  return compose(R, { shadow: sh, ground: contact(x, y + 0.03 * k, 1.15 * k, 0.15 * k) + contact(gx + 0.1 * k, gy, 0.75 * k, 0.1 * k, 0.4, 5), people: (dk ? barsOn(ppl, [bar(x, y - 3.4 * k, 70, 300), bar(x, y - 1.6 * k, 54, 300)]) : ppl) + (sw ? m : "") + (smoke > 0 ? KX.smoke({ x: sm.x, y: sm.y, k: sm.s, t, u: smoke }).svg : "") });
+};
+// ================================================================ LONG by moonlight: she rises into the beams (22)
+const fadeUp = (s, y0, y1) => { const g = uid("g"), m = uid("m"); return `<linearGradient id="${g}" x1="0" y1="${r1(y0)}" x2="0" y2="${r1(y1)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="2500"><rect x="-300" y="-300" width="1700" height="2500" fill="url(#${g})"/></mask><g mask="url(#${m})">${s}</g>`; };
+FR.rise = (st = {}) => {
+  const { t = 0, u = 0, z = 1.04, cx = 0, cy = 330, girl = {}, gh = {}, kh = {}, past } = st, o = zoomOver("LONG", z, cx, cy, [560, 1000]), R = KR.room("LONG", t, { lamp: 0, over: o }), f = KP.at("LONG", [190, 208, 0], o), k = f.k * 1.0;
+  const b = ghostBody("rise", { x: f.x, y: f.y, k, t, u, dist: 9.4, ...COLD(-1) }), H = kunHead({ ...b.at.headAt, turn: 1, smile: 0.4, expr: "pity", pitch: 14, t, seed: 3, rim: E.moonRim, ...(past ? { past: (tt) => { const q = ghostBody("rise", { x: f.x, y: f.y, k, t: tt, u: past(tt), dist: 9.4 }).at.headAt; return { x: q.x, y: q.y, roll: 0 }; } } : {}), ...kh, hair: { mode: "back", grow: 1, flowers: 3, ...(kh.hair ?? {}) } });
+  const lift = clamp(u * 2.2), ghost = fadeUp(who(H, b), 170, 400), gx = 175, gy = 1800, gk = 178, g = girlBody("corner", { x: gx, y: gy, k: gk, t, seed: 1, ...COLD(-1), turn: 0.5, ...girl }), gH = girlHead({ ...g.at.headAt, expr: "fear", yaw: 42, pitch: -10, look: [0.7, -0.8], t, seed: 1, rim: E.moonRim, blink: 0, ...gh });
+  return compose(R, { ground: contact(f.x, f.y + 0.05 * k, lerp(1.7, 0.7, lift) * k, 0.2 * k, 0.45 * (1 - 0.85 * lift)) + contact(gx, gy, 1.1 * gk, 0.16 * gk, 0.45, 5), people: ghost + barsOn(who(gH, g), [bar(gx, gy - 0.9 * gk, 46, 420)], 0.4) });
+};
+// ================================================================ the corner: only she and the sounds (23)
+FR.corner = (st = {}) => {
+  const { t = 0, z = 0.86, cx = 0, cy = -520, girl = {}, gh = {} } = st, o = { F: KP.VIEWS.DARK.F * z, cx: 540 + cx, cy: 1187 + cy }, R = KR.room("DARK", t, { lamp: 0, over: o }), f = KP.at("DARK", [70, 70, 0], o), k = 290, x = f.x, y = f.y + 40;
+  const b = girlBody("corner", { x, y, k, t, seed: 1, ...COLD(1), ...girl }), H = girlHead({ ...b.at.headAt, expr: "fear", t, seed: 1, rim: E.moonRim, blink: blinkAt(t, 3), ...gh });
+  return compose(R, { ground: contact(x, y + 0.02 * k, 1.35 * k, 0.17 * k, 0.5), people: barsOn(who(H, b), [bar(x, y - 0.95 * k, 62, -560)], 0.4) });
+};
+// ================================================================ DARK: the girl by the wall, the steps, the hair from the beams (24, 25, 26)
+FR.dark = (st = {}) => {
+  const { t = 0, z = 1, cx = 0, cy = 0, x0 = -110, phase = 0, stride = 0.62, close = false, curtain = 0, cw = 330, cy1 = 1500, flowerU = 0, girl = {}, gh = {}, over = true } = st, o = zoomOver("DARK", z, cx, cy, [540, 1130]), R = KR.room("DARK", t, { lamp: 0, over: o }), f = KP.at("DARK", [...KP.PLACES.CORNER, 0], o), k = f.k, x = f.x + x0, y = f.y;
+  const b = close ? girlBody("stand", { x, y, k, t, seed: 1, ...COLD(1), ...girl }) : girlBody("step", { x, y, k, t, seed: 1, phase, stride, near: { pose: "fist", hold: "nail", wrist: [x + (walkRoot(phase, stride) + 0.72) * k, y - 2.72 * k], nailAng: -78, ang: -14, moon: true }, ...COLD(1), ...girl }), H = girlHead({ ...b.at.headAt, expr: "tearful", t, seed: 1, rim: E.moonRim, blink: blinkAt(t, 7), ...gh });
+  const cur = curtain > 0.005 ? kunHair("curtain", { x0: 540 - cw, x1: 540 + cw, y0: -80, y1: cy1, u: curtain, k: k * 1.05, t, n: 4, seed: 4, flowers: 0 }).front : "";
+  let fl = ""; if (flowerU > 0 && flowerU < 1) { const u = flowerU, q = [x + (walkRoot(phase, stride) + 1.0) * k + Math.sin(u * 8) * 0.16 * k, lerp(-80, y - 1.6 * k, u * 0.55 + u * u * 0.45)]; fl = flower(q[0], q[1], 0.15 * k, u * 320, 5, 0.35); }
+  return compose(R, { ground: "", people: (over ? "" : cur) + barsOn(who(H, b), [bar(x + (close ? 0 : walkRoot(phase, stride) * k), y - (close ? 2.75 : 2.6) * k, 54, -560)], 0.36) + (over ? cur : "") + fl });
+};
+// ================================================================ the face upside down (27)
+// her long hair, falling past her face to the real floor and round the girl like a curtain (key-I8.try1): 5 locks a side
+export function hangHair({ x, y, k, t = 0, bottom = 1850, seed = 1, flowers = true, lag = 0 }) {   // x, y = the ghost's face centre
+  let s = "", fl = "";
+  for (const sd of [-1, 1]) for (const i of [4, 0, 3, 1, 2]) {
+    const q = i / 4, h = hash(seed + i * 3.1 + (sd > 0 ? 9 : 0)), end = lerp(bottom - 60, bottom - 420, Math.abs(q - 0.45) * 1.5) + (h - 0.5) * 160, X0 = lerp(0.2, 0.6, q), P = [], N = 11, inn = [[X0, X0], [0.36, 0.6], [0.46, 0.72], [0.48, 0.86], [0.56, 0.98], [0.7, 1.1], [0.84, 1.16], [0.9, 1.16], [0.88, 1.1], [0.8, 1.06], [0.74, 1.08], [0.66, 1.18]].map(([a, b]) => lerp(a, b, q));
+    for (let j = 0; j <= N; j++) { const v = j / N, sw = Math.sin(t * 2.09 - v * 2.4 + i * 0.7 + sd) * 0.05 * v * k + Math.sin(v * 9 + h * 6) * 0.045 * k * Math.min(1, v * 3); P.push([x + sd * inn[j] * k + sw, lerp(y - 2.2 * k, end, v) - lag * v * k]); }
+    const e = P[N], cu = (i % 2 ? 1 : -1) * sd; P.push([e[0] + cu * 0.16 * k, e[1] + 0.02 * k], [e[0] + cu * 0.27 * k, e[1] - 0.1 * k]);
+    s += lock(P, (0.3 - 0.03 * Math.abs(i - 2)) * k, { k: k * 0.92, side: sd, prof: [0.9, 0.95, 1, 1, 1, 1, 0.98, 0.93, 0.86, 0.74, 0.58, 0.4, 0.2, 0.04] });
+    if (flowers && [[-1, 1, 3], [-1, 3, 6], [1, 2, 5]].some(([a, b]) => a === sd && b === i)) { const j = { "-11": 3, "-13": 7, "12": 6 }[`${sd}${i}`], p = P[j]; fl += flower(p[0], p[1], 0.155 * k, i * 40 + sd * 12, seed + i, 0.15); }
+  }
+  return s + fl;
+}
+FR.hang = (st = {}) => {
+  const { t = 0, z = 1, u = 1, lag = 0, gx = 540, gy = 306, gk = 392, girl = {}, gh = {}, kh = {} } = st, R = KR.room("DARK", t, { lamp: 0, over: zoomOver("DARK", z * 1.0, 0, 0, [540, 900]) }), y = lerp(-1.35 * gk, gy, u);
+  const b = ghostBody("hang", { x: gx, y, k: gk, t, ...COLD(1) }), H = kunHead({ ...b.at.headAt, turn: 1, expr: "pity", smile: 0.8, look: [0, 0], t, seed: 3, rim: null, ...kh, hair: { mode: "back", len: 0.62, flowers: 0, ...(kh.hair ?? {}) } }), fc = b.at.headAt;
+  const k = 345, g = girlBody("stand", { x: gx, y: 2398, k, t, seed: 1, ...COLD(1), near: { moon: true }, ...girl }), gH = girlHead({ ...g.at.headAt, expr: "fear", look: [0, -0.75], t, seed: 1, rim: E.moonRim, ...gh });
+  return push(compose(R, { people: H.back + hangHair({ x: fc.x, y: fc.y, k: gk, t, lag }) + b.back + b.front + H.front + barsOn(who(gH, g), [bar(gx, 1500, 62, -560)], 0.34) }), 1);
+};
+// ================================================================ the drop and the hug (28)
+FR.hug = (st = {}) => {
+  const { t = 0, z = 0.76, cx = 0, cy = -190, drop = 1, u = 0, hug = 0, k = 226, gx = 235, gy = 1770, girl = {}, gh = {}, kh = {}, ghost = {} } = st, o = { F: KP.VIEWS.DARK.F * z, cx: 540 + cx, cy: 1187 + cy }, R = KR.room("DARK", t, { lamp: 0, over: o });
+  const m = duoHug({ x: gx, y: gy, k, t, u, hug, nail: true, ghost: { ...COLD(1), ...ghost }, girl: { ...COLD(1), ...girl }, gh: { rim: E.moonRim, ...gh }, kh: { rim: E.moonRim, ...kh } });
+  let ghostS = null; if (drop < 1) { const b = ghostBody("drop", { x: gx, y: gy, k, t, seed: 3, u: drop, dist: 9, ...COLD(1) }), H = kunHead({ ...b.at.headAt, expr: "pity", turn: 1, smile: 0.4, t, seed: 3, rim: E.moonRim, hair: { mode: "fall", u: 1 - drop, grow: 0.2 } }); ghostS = who(H, b); }
+  const girlS = ghostS && who(m.H2, m.b2), gX = m.b2.at.headAt.x, ppl = ghostS ? ghostS + girlS : m.svg;
+  return compose(R, { ground: contact(gx + 0.1 * k, gy + 0.03 * k, lerp(0.9, 1.9, Math.max(u, drop * 0.5)) * k, 0.16 * k, 0.5 * clamp(drop * 1.2)) + contact(gX + 0.1 * k, gy, 0.8 * k, 0.1 * k, 0.45, 6), people: barsOn(ppl, [bar(gx + 0.5 * k, gy - 1.5 * k, 64, -420)], 0.3) });
+};
+
+// ================================================================ every shot as a function of board time
+const FEAR = (to, u) => ({ from: "fear", to, u: clamp(u) });
+const S = {
+  8: (t, x) => { const u = lin(18.0, 18.5, t), hit = x.cues.tik ? 18.5 : 18.5, j = jolt(t, hit); return ["wall", { t, z: 1.2, door: 0.34, gx: keys(t, [[18, 600], [18.22, 300], [18.3, 250], [18.5, 0]]), gy: -16 * Math.abs(Math.sin(u * Math.PI * 2)) * (1 - u * 0.4), shake: 4 * j, flowerU: lin(18.56, 19.7, t),
+    girl: { lean: keys(t, [[18, 9], [18.3, 7], [18.5, -4], [18.75, 0.6], [19, 0]]), sh: 0.3 + 0.5 * ss(18.42, 18.52, t) - 0.4 * ss(18.7, 19.1, t), sway: 14 * (1 - u) + 6 * j },
+    gh: { expr: "fear", yaw: keys(t, [[18, 30], [18.45, 24], [18.6, 12]]), look: [0.75, 0.1], pitch: 5 * j, blink: 0 } }]; },
+  9: (t, x) => { const A = t < 21.0, yaw = keys(t, [[19.3, 180], [19.75, 93], [19.85, 95], [20.05, 95], [20.5, 7], [20.68, 11]]), no = keys(t, [[21.0, 0.3], [21.36, 0.36], [21.44, 0.6], [21.75, 0.64], [22.3, 1]]);
+    return ["back", { t, z: A ? 1.12 : 1.86, cy: A ? 40 : 150, cx: A ? -10 : 20, yaw, nail: A ? 0.3 : no, turn: 0.4, smile: A ? lerp(0.9, 1.25, ss(20.3, 20.9, t)) : 1.25, look: [A ? 0 : keys(t, [[21.4, 0], [21.7, 0.25]]), 0], mama: { breath: 0 }, mh: { roll: A ? keys(t, [[20.05, 0], [20.5, 5], [20.7, 4]]) : 4 } }]; },
+  10: (t, x) => { const A = t < 24.4, gl = keys(t, [[25.0, 0], [25.22, 1], [25.72, 1], [25.95, 0]]), glh = keys(t, [[25.08, 0], [25.4, 1], [25.8, 1], [26.1, 0]]), rub = lin(22.5, 23.3, t);
+    return ["wall", A ? { t, z: 1.3, cx: -130, cy: 70, armU: lerp(0, 0.62, ss(22.6, 24.4, t)), girl: ({ x: gx, y, k }) => ({ rub: Math.max(rub, 1e-4), near: { pose: "holdComb", hold: "comb", wrist: [gx - 0.6 * k, y - 2.42 * k], ang: 74, side: -1, combAng: 176, bend: 1 } }), gh: { expr: "uneasy", yaw: 14, look: [0.8, 0], roll: 3 * Math.sin((t - 22.4) * 3.6) * ss(23.1, 23.4, t) } }
+      : { t, z: 1.06, cx: 130, cy: 10, armU: lerp(0.5, 0.92, ss(24.4, 26.2, t)), girl: { sh: 0.4 }, gh: { expr: "fear", yaw: lerp(14, -30, glh), look: [lerp(0.8, -0.8, gl), 0] } }]; },
+  11: (t, x) => { const talk = x.talk("L25", t);
+    if (t < 27.9) { const sn = ss(26.5, 26.68, t), st = ss(27.0, 27.45, t); return ["wall", { t, z: 1.06, cx: 130, cy: 10, armU: 0.92, lanternU: 0.5 + 0.5 * Math.sin((t - 26.2) * 7.5) * ss(26.3, 26.7, t), gx: -92 * st, gy: -12 * Math.sin(Math.PI * st),
+      girl: ({ R, x: gx, y, k }) => { const q = R.at("leaf"), h = ss(26.95, 27.3, t); return { lean: -5 * st, sh: 0.4 * (1 - st), near: { pose: "flatWall", to: "relax", u: h, wrist: [lerp(gx - 0.72 * k, q.x + 26, h), lerp(y - 2.42 * k, y - 2.9 * k, h) - 26 * Math.sin(Math.PI * h)], ang: lerp(-70, 178, h), side: -1, bend: 1, l: [0.74, 0.7] } }; },
+      gh: { expr: FEAR("wonder", ss(26.5, 27.0, t)), yaw: lerp(14, -46, settle(t, 26.5, 26.74, 0.05)), look: [lerp(0.8, -0.9, ss(26.42, 26.52, t)), 0], blink: 0 } }]; }
+    const C = t >= 30.0, back = settle(t, 28.06, 28.42, 0.05), dec = ss(29.05, 29.5, t), press = ss(29.45, 29.85, t), shut = lin(30.0, 30.2, t), d = 0.34 * (1 - shut * shut), j = jolt(t, 30.2), after = ss(30.45, 30.8, t);
+    return ["wallClose", { t, z: C ? 1.5 : 1.72, cx: C ? -80 : -150, cy: C ? 110 : 120, door: d, armU: 0, gx: C ? -46 * Math.sin(Math.PI * lin(30.0, 30.4, t)) - 16 : lerp(-70, 0, back) - 26 * press, gy: 6 * press, latch: lin(30.3, 30.42, t), shake: 5 * j,
+      girl: ({ R, x: gx, y, k }) => { const q = R.at("leaf"); return { lean: C ? keys(t, [[30, -4], [30.2, -8], [30.45, 0.6], [30.7, 0]]) : lerp(-5, 0, back) - 2.5 * press, sh: 0.25 + 0.35 * press - 0.5 * after, sway: 3 * j, near: { pose: "relax", to: "flatWall", u: Math.max(press, C ? 1 : 0), wrist: [Math.max(q.x + 20, gx - 1.34 * k), y - 2.95 * k + 34 * after], ang: 178, side: -1, bend: 1, l: [0.76, 0.74] } }; },
+      gh: { expr: { from: "tearful", to: "determined", u: 0.75 * dec }, yaw: lerp(-46, 20, back) - 14 * (C ? Math.sin(Math.PI * lin(29.95, 30.5, t)) : 0), roll: lerp(-3, 2, back) - 2 * dec, pitch: 5 * Math.sin(Math.PI * lin(28.95, 29.35, t)) + 2 * press, look: [lerp(-0.9, 0.75, ss(27.98, 28.12, t)) - (C ? 1.3 * Math.sin(Math.PI * lin(29.93, 30.4, t)) : 0), 0.05], blink: Math.max(Math.sin(Math.PI * lin(28.98, 29.2, t)), Math.sin(Math.PI * lin(30.55, 30.75, t))), talk } }]; },
+  "11b": (t, x) => { if (t < 32.2667) return ["back", { t, z: 1.5, cy: 110, cx: 10, yaw: 10, nail: 0.62, turn: 0.4, smile: 1.35, look: [0.05, 0], mama: { breath: 0 }, mh: { roll: keys(t, [[30.9, 4], [31.4, 10], [31.7, 9]]), talk: x.talk("L10", t) } }];
+    const up = settle(t, 32.95, 33.3, 0.08), br = ss(32.75, 33.15, t), sw = Math.sin(Math.PI * lin(32.3, 32.42, t)); return ["wallClose", { t, z: 1.72, cx: -150, cy: 120, door: 0, gy: 5 * sw,
+      girl: ({ x: gx, y, k }) => ({ sh: 0.5 - 0.5 * br, far: { pose: "holdComb", hold: "comb", side: -1, wrist: [lerp(gx + 0.12 * k, gx + 0.98 * k, up), lerp(y - 2.98 * k, y - 3.72 * k, up)], ang: lerp(0, 24, up), bend: -1, l: [0.66, 0.6], combAng: lerp(50, 8, up) } }),
+      gh: { expr: FEAR("swallowSmile", 0.15 + 0.85 * br), yaw: 18, pitch: 4 * sw, roll: 5 * br, look: [0.75, 0], talk: x.talk("L11", t), blink: blinkAt(t, 21) } }]; },
+  16: (t, x) => { const st = [45.7, 46.6, 47.5], ph = stepPhase(t, st), sp = stepPhase(t + 0.22, st) + 0.55; return ["walk", { t, phase: ph, shadowPhase: sp, pan: 250 * ease(lin(45.5, 48.7, t)), grow: 0.12 + 0.3 * ph, reach: Math.sin(Math.PI * (ph % 1)),
+      w: { hold: { tremble: 0.8 }, girl: { sway: 5 * Math.sin(Math.PI * (ph % 1)) }, mama: { sway: 5 * Math.sin(Math.PI * ((ph + 0.92) % 1)), far: { wrist: undefined } }, gh: { look: [0.9, lerp(-0.3, -0.5, Math.sin(t * 2.1))] }, mh: { look: [0.9, 0.05] } } }]; },
+  17: (t, x) => { const open = settle(t, 49.0, 49.28, 0.06), out = lin(49.36, 49.62, t), unf = lin(49.5, 49.95, t), a = ss(48.72, 49.0, t), b = ss(49.26, 49.42, t), c = ss(49.95, 50.25, t), d = ss(50.42, 50.7, t), tap = Math.sin(Math.PI * lin(51.25, 51.45, t));
+    return ["shelf", { t, tinOpen: open, clothU: out, unfold: unf, out: 0.2 + 0.05 * Math.sin(t * 7), hand: { pose: "relax", to: t < 49.3 ? "relax" : t < 49.95 ? "pinch" : "point", u: t < 49.95 ? b : c, ang: -72,
+      at: ({ T, c: cc, ck, L }) => { const k = T.k, P = [[950, 1980], [T.x + 7.5 * k, T.y - 2 * k], [T.x + 10 * k, T.y - 12 * k], [T.x + 9 * k, T.y + 3 * k], [cc[0] + 15 * ck, cc[1] - 5 * ck]], q = (p) => (Array.isArray(p) ? p : [p.x, p.y]); let g = lerpP(P[0], P[1], a); g = lerpP(g, P[2], clamp(open)); g = lerpP(g, P[3], b); g = lerpP(g, P[4], ease(out)); if (L) { const big = q(L[0]), sm = q(L[1]); g = lerpP(g, [big[0] + 1.5 * ck, big[1] + 1.2 * ck], c); g = lerpP(g, [sm[0] + 0.2 * ck, sm[1] + 1.6 * ck - 1.6 * ck * tap], d); } return g; } } }]; },
+  19: (t, x) => ["slip", { t, slip: lin(53.88, 54.12, t), reach: lin(54.0, 54.36, t), take: lin(54.32, 54.5, t), nailDrop: lin(54.4, 54.85, t) }],
+  20: (t, x) => ["gap", { t, s: t - 54.9, beat: [0.5, 0.97, 1.3], hairU: lin(56.15, 57.05, t) }],
+  21: (t, x) => { const sw = t < 59.4 ? 0.5 * lin(59.1, 59.4, t) : 0.5 + 0.5 * lin(59.4, 59.85, t), off = lin(59.38, 59.44, t), flinch = settle(t, 59.35, 59.6, 0.1); return ["standDark", { t, forward: lin(57.6, 59.0, t), sweep: sw, lamp: 1 - off, dip: 0.5 * ss(59.25, 59.38, t), smoke: lin(59.45, 61.4, t), girl: { lean: 2 - 7 * flinch, sh: 0.5 * flinch }, gh: { expr: { from: "tearful", to: "fear", u: ss(59.2, 59.45, t) }, look: [lerp(0.55, 0.9, ss(59.1, 59.25, t)), lerp(-0.85, -0.1, ss(59.1, 59.25, t))], pitch: lerp(-10, -2, ss(59.2, 59.5, t)), talk: x.talk("L17", t) } }]; },
+  22: (t, x) => { const at = (q) => lin(60.5, 62.2, q), u = at(t); return ["rise", { t, u, past: at, girl: { lean: -4 * u, sh: 0.6 * ss(60.3, 60.7, t) }, gh: { pitch: lerp(-4, -15, u), look: [0.7, lerp(-0.4, -0.95, ss(60.5, 61.6, t))], roll: lerp(0, -8, u) } }]; },
+  23: (t, x) => { const K3 = (d) => keys(t - d, [[62.9, 0], [63.0, 0], [63.16, 1], [63.5, 1], [63.62, 0.15], [64.0, 0.15], [64.18, -1]]), up = (d) => keys(t - d, [[63.52, 0], [63.66, 1], [63.98, 1], [64.14, 0]]), e = K3(0), h = K3(0.1); return ["corner", { t, girl: { turn: 0.55 * K3(0.18), sh: 0.4 }, gh: { yaw: 42 * h, roll: 4 * h, pitch: -13 * up(0.1), look: [0.85 * e, -0.9 * up(0)], expr: "fear" } }]; },
+  24: (t, x) => { const dn = ss(65.5, 65.62, t) * (1 - ss(66.4, 66.52, t)), dh = ss(65.6, 65.9, t) * (1 - ss(66.5, 66.8, t)), ph = lin(66.85, 67.5, t); return ["dark", { t, z: 1, x0: -150, cy: -70, phase: ph, girl: { sway: 5 * Math.sin(Math.PI * ph) }, gh: { expr: { from: "fear", to: "tearful", u: ss(64.8, 65.8, t) }, look: [lerp(0.6, 0.35, dn), lerp(-0.6, 0.95, dn)], pitch: lerp(-6, 13, dh), yaw: 38, roll: lerp(-4, 5, dh) } }]; },
+  25: (t, x) => { const ph = lin(67.7, 68.4, t), fu = lin(68.7, 69.75, t), fo = ss(68.72, 68.9, t), dn = ss(68.8, 69.5, t); return ["dark", { t, z: 0.84, x0: -150, cy: -40, phase: ph, curtain: 0.6 * lin(67.75, 69.9, t), cw: 330, cy1: 1180, flowerU: fu, girl: { sway: 5 * Math.sin(Math.PI * ph) }, gh: { expr: { from: "tearful", to: "wonder", u: fo }, yaw: lerp(38, 46, fo), look: [lerp(0.6, 0.95, fo), lerp(lerp(-0.5, -0.9, fo), 0.95, dn)], pitch: lerp(lerp(-6, -10, fo), 13, ss(68.95, 69.6, t)) } }]; },
+  26: (t, x) => ["dark", { t, z: 1.3, close: true, x0: 0, cy: 10, curtain: lerp(0.72, 1, lin(69.9, 71.6, t)), cw: 400, cy1: 1500, gh: { expr: { from: "tearful", to: "held", u: ss(70.4, 71.3, t) }, look: [0, lerp(0.05, -0.95, ss(71.5, 71.62, t))], pitch: -2 * ss(71.7, 72.2, t), blink: t > 70.4 ? 0 : blinkAt(t, 7), talk: x.talk("L19", t) } }],
+  27: (t, x) => { const u = settle(t, 72.3, 72.5, 0.05); return ["hang", { t, u, lag: 0.5 * Math.exp(-Math.max(0, t - 72.4) * 5) * Math.cos((t - 72.4) * 9), kh: { blink: Math.sin(Math.PI * lin(73.2, 73.62, t)) }, gh: { expr: { from: "fear", to: "held", u: 0.3 }, look: [0, -0.9], pitch: lerp(0, -5, ss(72.4, 72.8, t)) }, girl: { sh: 0.6 * ss(72.3, 72.42, t), breath: 0.2 } }]; },
+  28: (t, x) => { const drop = lin(74.5, 74.9, t), u = lin(74.94, 75.8, t), h = lin(75.36, 76.05, t), land = jolt(t, 74.9, 0.6); return ["hug", { t, drop, u, hug: h, ghost: { sway: 5 * land }, girl: { sh: 0.5 * ss(74.45, 74.6, t) * (1 - ss(75.4, 75.8, t)) }, gh: { ...(h > 0.6 ? {} : { look: [-0.7, t < 74.55 ? -0.95 : -0.75] }), talk: x.talk("L20", t) }, kh: { smile: lerp(0.4, 0, ss(76.0, 76.7, t)), look: [0.2, lerp(0.3, 0.6, ss(76.0, 76.5, t))], blink: 0.55 * ss(76.3, 77.1, t) } }]; },
+};
+const lerpP = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+// the slow push of every shot: [zoom at the end, focus]
+const PUSH = { 8: [1.02, [600, 900]], 9: [1.035, [560, 820]], 10: [1.03, [640, 800]], 11: [1.04, [560, 860]], "11b": [1.035, [560, 860]], 16: [1.02, [560, 1000]], 17: [1.035, [560, 1150]], 19: [1.03, [560, 960]], 21: [1.035, [560, 1000]], 22: [1.02, [540, 1200]], 23: [1.04, [540, 1200]], 24: [1.03, [520, 1150]], 25: [1.02, [540, 1200]], 26: [1.05, [540, 1050]], 28: [1.05, [640, 980]] };
+export function stateOf(shot, t, x = {}) { const f = S[shot]; if (!f) throw new Error(`kun scene-room: no shot ${shot} (have ${Object.keys(S).join(", ")})`); const [fn, st] = f(t, { talk: () => 0, ...x, cues: x.cues ?? {} }); return { fn, st }; }
+export function shot(id, t, x = {}) { const { fn, st } = stateOf(id, t, x), p = PUSH[id], a = x.f0 ?? x.t0, b = x.f1 ?? x.t1, s = FR[fn](st); return p && b > a ? push(s, 1 + (p[0] - 1) * ease((t - a) / (b - a)), p[1]) : s; }
+export const SHOTS = [8, 9, 10, 11, "11b", 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
