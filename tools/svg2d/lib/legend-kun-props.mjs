@@ -36,7 +36,7 @@ const line = (d, c, w, a) => `<path d="${d}" fill="none" stroke="${c}" stroke-wi
 const clip = (d, inner) => { const id = KU.uid("p"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
 const inkW = (k, cm = 0.42) => Math.min(9, Math.max(2.6, cm * k));
 // one dark line that swells: long soft dashes at 1.35 x over the plain line (KU.ink's 1.9 x beads on a prop's short curves)
-const ink = (d, w, seed = 1) => { const da = Array.from({ length: 4 }, (_, i) => Math.round(w * (6 + 14 * hash(seed * 7 + i)))).join(" "), id = KU.uid("i"); return `<g fill="none" stroke="${KU.INK}" stroke-linejoin="round" stroke-linecap="round"><g stroke-width="${r1(w)}"><path id="${id}" d="${d}"/></g><use href="#${id}" stroke-width="${r1(w * 1.36)}" stroke-dasharray="${da}"/></g>`; };
+const ink = (d, w, seed = 1) => { const da = Array.from({ length: 4 }, (_, i) => r1(w * (12 + 26 * hash(seed * 7 + i)))).join(" "), id = KU.uid("i"); return `<g fill="none" stroke="${KU.INK}" stroke-linejoin="round" stroke-linecap="round"><g stroke-width="${r1(w)}"><path id="${id}" d="${d}"/></g><use href="#${id}" stroke-width="${r1(w * 1.24)}" stroke-dasharray="${da}"/></g>`; };
 const j = (s, a = 1) => (hash(s) * 2 - 1) * a;
 
 // ---------------------------------------------------------------- comb
@@ -135,7 +135,7 @@ export function flame(o = {}) {
   return { svg: fill(sh(1.22, 0.5), E.halo, 0.75) + fill(sh(1, 0.3), E.flame) + fill(sh(0.74, 0.15), E.flameCore) + fill(sh(0.34, 0.3), E.halo, 0.7), at: { c: L.at(0, -h * 0.45), tip: L.at(lx, -h) } };
 }
 export function lamp(o = {}) {
-  const L = loc(o), { T, k, el } = L, lit = clamp(o.lit ?? 1), W = inkW(k, 0.36), g = clamp(lit * 1.3), br = mix(mix(E.brass, M.tableD, 0.62), E.brass, g), brD = mix(mix(E.brassD, M.tableD, 0.6), E.brassD, g), hi = mix(mix(E.brass, M.moonDisc, 0.35), E.flame, g), gl = mix(M.night2, E.glass, g);
+  const L = loc(o), { T, k, el } = L, lit = clamp(o.lit ?? 1), W = inkW(k, 0.36), g = clamp(lit * 1.3), bz = mix(E.brass, E.brassD, 0.42), br = mix(mix(bz, M.tableD, 0.55), bz, g), brD = mix(mix(E.brassD, M.tableD, 0.6), mix(E.brassD, KU.INK, 0.18), g), hi = mix(mix(E.brass, M.moonDisc, 0.35), E.flame, g), gl = mix(M.night2, E.glass, g);
   const foot = T("M-6.6,0 C-6.9,-1 -6.2,-1.8 -4.4,-2.2 L4.4,-2.2 C6.2,-1.8 6.9,-1 6.6,0 C3,0.8 -3,0.8 -6.6,0Z"), bowl = T("M-4.4,-2.2 C-8.6,-4 -9.4,-7.6 -7.6,-10.2 C-6.4,-11.8 -5,-12.5 -4.6,-13.2 L4.6,-13.2 C5,-12.5 6.4,-11.8 7.6,-10.2 C9.4,-7.6 8.6,-4 4.4,-2.2 C2,-1.6 -2,-1.6 -4.4,-2.2Z"),
     col = T("M-4.4,-13 C-7,-14.2 -7.4,-15.2 -6.6,-15.7 L-3.6,-16.2 L-4.2,-19.2 L4.2,-19.2 L3.6,-16.2 L6.6,-15.7 C7.4,-15.2 7,-14.2 4.4,-13 C2,-12.6 -2,-12.6 -4.4,-13Z"), key = T("M5.6,-16.4 L8.2,-16.8 C8,-18.4 9.4,-19 10.4,-18.2 C11.4,-17 10.6,-15.4 9.4,-15.4 C8.6,-15.4 8.3,-15.8 8.2,-16 L5.6,-15.6Z"),
     glass = T("M-3.5,-19.4 C-4,-20.6 -6.3,-22.6 -6.5,-26 C-6.6,-29.6 -3.6,-31.4 -3.3,-34.6 C-3.15,-37.6 -3.2,-40.6 -3.3,-43.6 L3.3,-43.7 C3.2,-40.6 3.15,-37.6 3.3,-34.6 C3.6,-31.4 6.6,-29.6 6.5,-26 C6.3,-22.6 4,-20.6 3.5,-19.4Z"), mouth = el(0, -43.65, 3.3, 0.62);
