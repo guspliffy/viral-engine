@@ -1,5 +1,34 @@
 // The Doppelgaenger: THE GIRL'S BODIES (Klara and her double: one drawing, `double` only changes the skin), and palm on palm (K2, 21 Dec 2026). Truth: key-I1, I4, I6b, I7b, the sheet.
-// @@HEADER@@
+// ============================== USAGE ==============================
+//   import { girlBody, girlCol, GIRL_COL, palmMeet, palmOnGlass, fistOnPane, POSES } from "./folklore/cast/dg-girl.mjs";      pure functions; per frame LD.resetIds(); LD.mood(..) first
+//   const b = girlBody(pose, st), h = girlHead({ ...b.at.headAt, expr, look, talk, blink, t, seed, colours });      ORDER: h.back  b.back  b.front  h.front  b.hands   (hover has no head)
+//   b = { back, front, hands, handsUnder (always ""), at, parts: { nearArm, farArm, nearHand, farHand } }
+//   at = { headAt: { x, y, k, yaw, roll, bodyYaw, double } (spread it into girlHead), neck, chest, waist, lap, shoulderL, shoulderR (screen left / right), handL, handR (grip points, screen left / right), hands: { near, far } (all points of dg-hands: wrist tip index
+//        thumb ring pinky grip palm outline), hem: [points left .. right], miss: { near, far } (px between the wished and the reached hand: keep 0) }
+//   colours   ONE map for head and body: LD.person(girlCol(double), "in" | "out" | 0..1)
+// st (all poses): x, y (floor point between the feet; BUST poses: base of the neck, 0.65 hh under the head centre), k (px per hh; she is 4.6 hh tall), t, seed, flip (true = mirrored, faces screen left), double 0 | 1, colours,
+//      lean deg (+ = forward in profile, clockwise from the front / behind), sway (hh/33: hem lag, -6 .. 6, from your own clock), breath 0..1 (1), sh 0..1 (shoulders up), turn -1..1 (front / back poses: 3/4 toward screen right), lt 1 | -1 (light from
+//      screen left / right BEFORE flip), headYaw (instead of the pose's), full: true (busts: draw hem band too), near / far: arm overrides
+//   ARMS: near = the arm nearer to us in profile; the screen LEFT arm from the front; the screen RIGHT arm from behind (all before flip). far = the other one.
+//      near / far: { grip: [x, y] (screen; the hand's grip point lands exactly there) | at: [x, y] (wrist), pose, to + u (blend), openFinger, ang (deg as if not flipped; left out = the hand follows the forearm), by, bend 1 | -1 (elbow side), elbow: [x, y],
+//                    layer "front" | "back" | "split" (arm behind the body, hand in front), hide, holds }.  In profile the far arm is hidden unless you pass far: {} or a target.
+// POSES
+//   PROFILE  paneStand (1, 4; at the glass, the near palm touches a pane 0.80 hh in front of x: for an exact flat palm pass near: { grip: [paneX, y], ang: -90 }) · paneSit (1, 4; y = the SAME origin as for standing, so both faces meet: seat 2.28 hh and soles 0.7 hh
+//                above y; stir 0..1 = one round of the spoon, spoon: false; both forearms are in `hands`, whole: draw the table between b.front / h.front and b.hands, the bowl too) ·
+//            palmProfile (bust; 3, 22-24; p: [x, y] the contact point, up 0..1 = the palm comes up on an arc and lands: linear time, about 26 f; p sits 1.0 hh in front of x and 0.26 hh above y) · run (8; phase in STEPS: +1 per step, 0.4 s each, move x 0.95 hh per step)
+//   FRONT    stand (12, 25; turn 0.7) · bustFront (12, 14, 16, 19) , both with wipe 0..1 (linear, ~36 f: hand to the cheek, across, down) and ownPalm 0..1 (~24 f: lifts her own palm before her chest) · tug (6; near = pinches a sleeve: near: { grip }, pull 0..1 =
+//            one tug, far points: far: { grip }) · plead (10; far points down at the basket: far: { grip }, near hand on the chest) · handUp (21, 22; near = the hand Mama holds: near: { grip }, up 0..1 = the free palm rises, ~30 f) · cold (20; arms round herself, shiver
+//            0..1) · peek (9; near hand holds a fold of cloth: near: { grip }; draw Mama's skirt over her) · glassFront (6; bust, both palms on the glass) · mirrorBeat (28; the same, beat 0..1, 1 = on the glass: beat = fistOnPane(..).hit) ·
+//            hugged (27, 28; bust to the waist without a skirt; near hand on Mama's back: near: { at })
+//   BEHIND   back (9, 15, 20) · turnBack (17; u 0..1: head yaw 180 -> 140) · knockBack (5; hit 0..1, p: [x, y] = where the fist meets the pane, it never goes past it; p2 not needed: far: { grip } = the flat hand) · hideIn (13; face in a skirt on screen right, fists on
+//            cloth: near / far: { grip }) · hover (17; hem and boots close, y = the SNOW, soles 0.10 hh above it; lift overrides; at.soleL / soleR; no shadow)
+// CONTACT
+//   palmMeet({ p: [x, y], k, t, press 0..1, left: st, right: st }) -> { left, right (svg of a whole girl with her head), svg, p, tips: { left, right }, outline: { left, right } (hand silhouettes for frost / prints), drift (px, 0 when both are up),
+//        parts: { left | right: { b, h, noHand, hand } } }.   left / right = { double, colours, up 0..1 (1), lean, gap hh (1.0 = neck to p), head: { expr, look, talk ... } }. Draw noHand + noHand + frost + hand + hand if something lies behind the hands.
+//   palmOnGlass(p, { k, view "front" (spread on the pane, as on the sheet) | "side", flip, double, colours, u 0..1 (it comes and lands), from: [x, y] (where the forearm comes from), tilt }) -> { svg, arm, hand, at, outline, miss }
+//   fistOnPane(t s since the first blow, blows 3) -> { hit 0..1, n, on, shake -1..1 }: 9 f a blow: 5 back, 2 strike, 2 on the pane
+// The double: colours and headAt.double only. Her clues (no shadow, no snow, no print) are the scene's: nothing here draws a shadow. Limb logs: owner "klara.R" ..., "dg.leg0".
+// ===================================================================
 import * as LD from "../../legend-dg-look.mjs";
 import { logLeg } from "../../limbs.mjs";
 import { girlHead, girlCol as faceCol } from "./dg-heads.mjs";
@@ -46,7 +75,7 @@ const cuffBand = (c, k) => (a) => stitch((v, d) => a.at((36 - d) / 100, (v * 2 -
 function armOf(R, c, st, d, o = {}, tag = "R") {
   if (!d || o.hide || d.hide) return null;
   const k = R.k, f = R.f, m = { ...d, ...o }, S = R.T(d.S), own = o.at || o.grip, sk = cSkin(c, st), grip = o.grip ?? (o.at ? null : d.G ? R.T(d.G) : null), to = o.at ?? R.T(d.W ?? d.G);
-  const r = limb({ from: S, to, bend: (m.bend ?? 1) * f, k, size: "child", l: m.l, w: R.w, lt: R.lt, skin: sk, elbow: own && !o.elbow ? undefined : o.elbow ?? (d.elbow ? R.T(d.elbow) : undefined), owner: `${st.double ? "dg" : "klara"}.${tag}`, fore: d.fore,
+  const r = limb({ from: S, to, bend: (m.bend ?? 1) * f, k, size: "child", l: m.l, w: R.w, lt: R.lt, skin: sk, elbow: own && !o.elbow ? undefined : o.elbow ?? (d.elbow ? R.T(d.elbow) : undefined), owner: `${st.double ? "dg" : "klara"}.${tag}`, fore: Math.min(1, m.l ? (m.l[0] + m.l[1]) / 1.36 : 1) * (o.elbow || d.elbow ? 0.98 : 1),
     sleeve: { ...cDress(c), up: m.up ?? [0.1, 0.168, 0.185, 0.178], fore: m.fw ?? [0.178, 0.178, 0.16, 0.138], cuff: cuffBand(c, k), patch: m.patch },
     hand: { pose: m.pose ?? "relax", to: m.to, u: m.u, openFinger: m.openFinger, openTo: m.openTo, grip, by: m.by, side: (m.side ?? 1) * f, ang: m.ang === undefined || (own && o.ang === undefined && !d.fix) ? undefined : m.ang * f, fix: m.fix, bendMax: m.bendMax, holds: m.holds, touch: m.touch } });
   return { ...r,  layer: m.layer ?? "front", hand: r.under + (m.held ? m.held(r.at) : "") + r.over };
@@ -67,7 +96,8 @@ function leg(R, c, st, knee, a, view, o = {}) {
   const L = (P0, w2, op = 1) => R.line(P0.map(B), w2, { col: c.bootS, op });
   s += view === "side" ? L([[-12, 24], [10, 25.5], [32, 25]], 0.8) + L([[1, 0], [10, 3], [12, 8]], 0.5) + L([[-1, 6], [9, 9], [15, 14]], 0.5) : view === "front" ? L([[-13, 24], [0, 26.5], [16, 25]], 0.8) + L([[-7, 2], [2, 5], [9, 2]], 0.5) + L([[-7, 9], [2, 12], [10, 9]], 0.5) : L([[-13, 23], [0, 25.5], [13, 23]], 0.9) + L([[0, -4], [0.6, 8], [0, 22]], 0.55) + L([[-10, -1], [0, 1.5], [10, -1]], 0.6);
   const sc = (q) => { const z = R.T(q); return [z[0], z[1]]; };
-  logLeg({ owner: `${st.double ? "dg" : "klara"}.leg${o.id ?? 0}`, fig: st.double ? "dg" : "klara", hip: sc([knee[0] * 0.8, -200]), knee: sc(knee), ankle: sc(a), heel: sc(B([-11, 30])), toe: sc(B([view === "side" ? 32 : 4, 30])), k: 1, headH: R.k * 0.9, fwd: view === "side" ? [R.f, 0] : [0, 0], planted: o.planted ?? !st.double, pelvis: sc([0, -200]) });
+  const hip = o.hip ?? [clamp(knee[0] * 0.5, -10, 10), -212], dx = a[0] - hip[0], dy = a[1] - hip[1], dd = Math.hypot(dx, dy), hl = Math.sqrt(Math.max(0, 91.5 ** 2 - (dd / 2) ** 2)), kn = view === "side" ? [hip[0] + dx / 2 + dy / dd * hl, hip[1] + dy / 2 - dx / dd * hl] : mid(hip, a);
+  logLeg({ owner: `${st.double ? "dg" : "klara"}.leg${o.id ?? 0}`, fig: st.double ? "dg" : "klara", hip: sc(hip), knee: sc(kn), fore: o.hip ? 0.9 : 1, ankle: sc(a), heel: sc(B([-11, 30])), toe: sc(B([view === "side" ? 32 : 4, 30])), k: 1, headH: R.k * 0.9, fwd: view === "side" ? [R.f, 0] : [0, 0], planted: o.planted ?? !st.double, pelvis: sc([0, -200]) });
   return s;
 }
 
@@ -116,11 +146,11 @@ const bow = (px, py, h, deg, st) => [chestW(px, py - 75, 48, st), leanW(px, py, 
 const T0 = (st) => st.t ?? 0;
 const P = {
   // ---- profile
-  paneStand(st, c) { const R = rig(st, [0, 0], [...bow(-6, -212, 130, 9 + (st.lean ?? 0), st), swayW(-250, 185, st)]), p = sideParts(R, c, st);
-    return { R, p, yaw: 90, kind: "side", legs: sideLegs(R, c, st), near: { S: [-12, -318], G: [79, -322], elbow: [8, -238], l: [0.68, 0.76], pose: "palmSide", ang: -66, fix: true, bend: 1 }, far: st.far && { S: [12, -300], W: [60, -260], bend: 1, l: [0.68, 0.74], layer: "back" } }; },
-  paneSit(st, c) { const R = rig(st, [0, 0], bow(-6, -232, 110, 9 + (st.lean ?? 0), st)), p = sitParts(R, c, st), a = (st.stir ?? 0) * TAU, e = [Math.cos(a) * 3.2 * (st.stir ? 1 : 0), Math.sin(a) * 1.4 * (st.stir ? 1 : 0)];
-    return { R, p, yaw: 90, kind: "side", legs: leg(R, c, st, [24, -120], [22, -100], "side", { id: 0, far: true, planted: true }) + leg(R, c, st, [48, -120], [46, -100], "side", { id: 1, planted: true }),
-      near: { S: [-14, -318], W: [0, -247], elbow: [-50, -242], l: [0.72, 0.6], pose: "rest", ang: -10, bend: 1, patch: 1.3 }, far: { S: [14, -296], G: [42 + e[0], -296 + e[1]], elbow: [58 + e[0] * 0.4, -240], l: [0.7, 0.6], pose: "hold", ang: -34, side: -1, fix: true, bend: 1, layer: "split", patch: "fore", holds: "spoon", held: st.spoon === false ? null : spoonAt(R, c, { ang: 16 + e[0] }) } }; },
+  paneStand(st, c) { const R = rig(st, [0, 0], [...bow(-6, -212, 130, 4 + (st.lean ?? 0), st), swayW(-250, 185, st)]), p = sideParts(R, c, st);
+    return { R, p, yaw: 90, kind: "side", legs: sideLegs(R, c, st), near: { S: [-12, -318], G: [62, -324], elbow: [8, -238], l: [0.68, 0.76], pose: "palmSide", ang: -66, fix: true, bend: 1 }, far: st.far && { S: [12, -300], W: [60, -260], bend: 1, l: [0.68, 0.74], layer: "back" } }; },
+  paneSit(st, c) { const R = rig(st, [0, 0], bow(-6, -232, 110, 4 + (st.lean ?? 0), st)), p = sitParts(R, c, st), a = (st.stir ?? 0) * TAU, e = [Math.cos(a) * 3.2 * (st.stir ? 1 : 0), Math.sin(a) * 1.4 * (st.stir ? 1 : 0)];
+    return { R, p, yaw: 90, kind: "side", legs: leg(R, c, st, [24, -120], [22, -100], "side", { id: 0, far: true, planted: true, hip: [-20, -234] }) + leg(R, c, st, [48, -120], [46, -100], "side", { id: 1, planted: true, hip: [-16, -234] }),
+      near: { S: [-14, -318], W: [12, -247], elbow: [-52, -248], l: [0.72, 0.6], pose: "rest", ang: -10, bend: 1, patch: 1.3 }, far: { S: [14, -296], G: [44 + e[0], -306 + e[1]], elbow: [58 + e[0] * 0.4, -240], l: [0.7, 0.6], pose: "hold", ang: -58, side: -1, fix: true, bend: 1, layer: "split", patch: "fore", holds: "spoon", held: st.spoon === false ? null : spoonAt(R, c, { ang: 16 + e[0] }) } }; },
   palmProfile(st, c) { const R = rig(st, NECK.side, [...bow(-6, -212, 130, 3 + (st.lean ?? 0), st), swayW(-250, 185, st, 0.4)]), p = sideParts(R, c, st, { band: !!st.full }), u = clamp(st.up ?? 1), e = ease(u), G = st.p ?? R.T([98, -354]);
     // the palm comes up on an arc and lands fingers first, the heel of the hand last
     const g0 = R.T([52, -240]), arc = Math.sin(Math.PI * e) * 0.1 * R.k, g = [lerp(g0[0], G[0], e) - arc * R.f, lerp(g0[1], G[1], ease(clamp(u * 1.08)))], hw = R.w * 0.5 * R.f;
@@ -137,7 +167,7 @@ const P = {
   bustFront(st, c) { const R = fr(st, true), H = acts(st); return { R, p: frontParts(R, c, st, { band: !!st.full }), yaw: 35 * (st.turn ?? 0), kind: "front", bust: true, near: H(-1), far: H(1) }; },
   stand(st, c) { const s2 = { turn: 0.7, ...st }, R = fr(s2), H = acts(s2); return { R, p: frontParts(R, c, st), yaw: 35 * s2.turn, kind: "front", legs: legsFB(R, c, st, false), near: H(-1), far: H(1) }; },
   tug(st, c) { const s2 = { turn: 0.75, ...st }, u = clamp(st.pull ?? 0), R = fr({ ...s2, lean: (st.lean ?? 0) - 4 - 3 * u });
-    return { R, p: frontParts(R, c, st), yaw: 35, kind: "front", legs: legsFB(R, c, st, false), near: { S: [-29, -328], G: [-86, -322 + 9 * u], l: [0.62, 0.6], pose: "pinch", side: -1, bend: -1, holds: "sleeve" }, far: { S: [29, -328], G: [150, -346], l: [0.72, 0.64], pose: "point", bend: 1, layer: "front" } }; },
+    return { R, p: frontParts(R, c, st), yaw: 35, kind: "front", legs: legsFB(R, c, st, false), near: { S: [-29, -328], G: [-86, -324 + 15 * u], l: [0.62, 0.6], pose: "pinch", side: -1, bend: -1, holds: "sleeve" }, far: { S: [29, -328], G: [152, -346], l: [0.74, 0.65], pose: "point", bend: 1, layer: "front" } }; },
   plead(st, c) { const s2 = { turn: 0.6, ...st }, R = fr(s2), b = 3 * Math.sin(T0(st) * 5); return { R, p: frontParts(R, c, st), yaw: 30, kind: "front", legs: legsFB(R, c, st, false), near: { S: [-29, -328], W: [-6, -286], elbow: [-54, -262], l: [0.62, 0.6], pose: "rest", bend: 1, ang: -20 }, far: { S: [29, -328], G: [142, -196 + b], l: [0.76, 0.63], pose: "point", bend: 1 } }; },
   handUp(st, c) { const s2 = { turn: 0.6, ...st }, R = fr(s2), u = clamp(st.up ?? 0), e = ease(u);
     return { R, p: frontParts(R, c, st), yaw: 38, kind: "front", legs: legsFB(R, c, st, false), near: { S: [-29, -328], G: [-84, -376], l: [0.7, 0.58], pose: "inHand", ang: 64, side: -1, bend: -1, bendMax: 40 }, far: { S: [29, -328], W: ((a) => [lerp(52, 60, e) + 64 * Math.cos(a), lerp(-257, -254, e) + 64 * Math.sin(a)])(lerp(90, -52, e) * D), elbow: [lerp(52, 60, e), lerp(-257, -254, e)], l: [0.76, 0.64], pose: "relax", to: "palmSide", u: clamp((e - 0.15) / 0.7), ang: u > 0 ? lerp(84, -86, e) : undefined, fix: u > 0, bend: -1 } }; },
@@ -148,7 +178,7 @@ const P = {
   // ---- from behind
   back(st, c) { const R = fr({ ...st, turn: -(st.turn ?? 0) }), H = hang(st, true); return { R, p: frontParts(R, c, st, { back: true }), yaw: 180, kind: "back", legs: legsFB(R, c, st, true), near: H(1), far: H(-1) }; },
   turnBack(st, c) { const u = clamp(st.u ?? 1), q = P.back({ ...st, turn: 0.35 * u + (st.turn ?? 0), lean: (st.lean ?? 0) }, c); return { ...q, yaw: lerp(180, 140, u) }; },
-  knockBack(st, c) { const h = clamp(st.hit ?? 0), s2 = { ...st, turn: -(st.turn ?? 0.35), lean: (st.lean ?? 0) + 1.2 * h }, R = fr(s2), pull = 1 - h, g = st.p ?? R.T([76, -392]), off = [7 * R.s * pull * R.f, 26 * R.s * pull];
+  knockBack(st, c) { const h = clamp(st.hit ?? 0), s2 = { ...st, turn: -(st.turn ?? 0.35), lean: (st.lean ?? 0) + 1.2 * h }, R = fr(s2), pull = 1 - h, g = st.p ?? R.T([76, -392]), off = [9 * R.s * pull * R.f, 44 * R.s * pull];
     return { R, p: frontParts(R, c, st, { back: true }), yaw: 164, kind: "back", legs: legsFB(R, c, st, true), near: { S: [29, -328], G: [76, -392], l: [0.7, 0.6], pose: "fist", ang: -90 - 10 * pull, side: 1, fix: true, bend: 1, layer: "back" }, forceNear: { grip: [g[0] + off[0], g[1] + off[1]], bend: 1 }, far: { S: [-29, -328], G: st.p2 ? null : [-74, -384], l: [0.7, 0.6], pose: "palmGlass", ang: 88, side: -1, fix: true, bend: -1, layer: "back" } }; },
   hideIn(st, c) { const R = fr({ ...st, turn: -0.6, lean: 7 + (st.lean ?? 0) }), sb = 1.6 * Math.max(0, Math.sin(T0(st) * 7)) * (st.sob ?? 1); return { R, p: frontParts(R, c, st, { back: true }), yaw: 118, kind: "back", legs: legsFB(R, c, st, true), near: { S: [27, -326], G: [100, -336 - sb], l: [0.66, 0.6], pose: "fist", bend: 1, holds: "cloth" }, far: { S: [22, -322], G: [104, -372], l: [0.66, 0.6], pose: "fist", bend: 1, layer: "back", holds: "cloth" } }; },
 };
