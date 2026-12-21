@@ -48,19 +48,19 @@ const add = (file, t0, gain, extra = "") => { if (!file) return; ins.push("-i", 
 const VOX = {
   L24: [0.56, "highpass=f=300,lowpass=f=3200,aecho=0.8:0.6:120:0.35,"],
   L22: [0.79, "lowpass=f=3800,"],
-  L18: [1.15, "equalizer=f=220:t=q:w=1:g=2.5,equalizer=f=3500:t=q:w=1:g=-1.5,aecho=0.85:0.5:38:0.18,"],
+  L18: [1.5, "equalizer=f=220:t=q:w=1:g=2.5,equalizer=f=3500:t=q:w=1:g=-1.5,aecho=0.85:0.5:38:0.18,"],
 };
 for (const id of ORDER) { const [g, ex] = VOX[id] ?? [1.0, ""]; add(`${OUT}/vo/${id}.wav`, LINE[id].at, g, ex); }
 const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.05).toFixed(2)},${(l.end - a + 0.05).toFixed(2)})`);
 const M = (id, a0, b, gap = 0.7, fi = 0.3, fo = 0.4, take = 0, extra = "", skip = 0) => {
-  const a = a0, sp = speech(a, b), g = sp.length ? `volume='if(gt(${sp.join("+")},0),${(gap * 0.64).toFixed(2)},${gap})':eval=frame,` : `volume=${gap},`;
+  const a = a0, sp = speech(a, b), g = sp.length ? `volume='if(gt(${sp.join("+")},0),${(gap * 0.26).toFixed(2)},${gap})':eval=frame,` : `volume=${gap},`;
   add(find(id, take), a, 1, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, b - a - fo).toFixed(2)}:d=${fo},${extra}${g}`);
 };
 const one = (id, t, g = 0.8, len = 3, k = 0, extra = "", fo = 0.3, skip = 0) => { add(typeof id === "string" && id.startsWith(OUT) ? id : find(id, k), t, g, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}atrim=0:${len},afade=t=out:st=${Math.max(0, len - fo).toFixed(2)}:d=${fo},${extra}`); };
 const bed = (id, a, b, g, extra = "", k = 0, fi = 0.5, fo = 0.5) => add(id.startsWith(OUT) ? id : find(id, k), a, g, `aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${(b - a - fo).toFixed(2)}:d=${fo},${extra}`);
 // piecewise gain steps over [a,b] for a looped file: steps = [[t, gain], ...] (linear ramp between), time absolute
 const stepsExpr = (a, st) => { let e = `${st[st.length - 1][1]}`; for (let i = st.length - 2; i >= 0; i--) { const [t0, g0] = st[i], [t1, g1] = st[i + 1]; e = `if(lt(t,${(t1 - a).toFixed(3)}),${g0}+(${g1}-${g0})*(t-${(t0 - a).toFixed(3)})/${(t1 - t0).toFixed(3)},${e})`; } return e; };
-const cry = (file, a, b, steps, extra = "", fi = 0.15, fo = 0.2) => bed(file, a, b, 1, `${extra}volume='${stepsExpr(a, steps)}':eval=frame,`.replace(/^/, ""), 0, fi, fo);
+const cry = (file, a, b, steps, extra = "", fi = 0.15, fo = 0.2) => { const sp = speech(a, b); bed(file, a, b, 1, `${extra}volume='${stepsExpr(a, steps)}':eval=frame,${sp.length ? `volume='if(gt(${sp.join("+")},0),0.4,1)':eval=frame,` : ""}`, 0, fi, fo); };
 const cueRows = [];
 const row = (id, times, files) => cueRows.push([id, times, files]);
 // ---- the cues (sfx)
@@ -92,18 +92,18 @@ RUN.forEach((t, i) => one(t < 84.6 ? "heavy-stair" : "step-wood", t, t < 84.6 ? 
 bed("water-gush", 22.4, 26.0, 0.1, "lowpass=f=900,highpass=f=120,", 0, 0.6, 0.6);
 [22.9, 23.9, 24.9].forEach((t) => one("swim-splash", t, 0.05, 0.6, 0, "lowpass=f=1500,", 0.3)); row("river + far oars", "22.4-26 (+0.9 s oars)", "water-gush lowpassed, swim-splash");
 // ---- room tone, whole film until the cut
-bed("cl-room", 0, BLACK + 0.2, 0.55, "", 0, 0.05, 0.05); row("room tone (bed)", `0-${BLACK}`, "cl-room");
+bed("cl-room", 0, BLACK + 0.2, 0.2, "", 0, 0.05, 0.05); row("room tone (bed)", `0-${BLACK}`, "cl-room");
 // ---- the cry
 cry(CRYN, 0.4, 11.0, [[0.4, 0.05], [3.0, 0.1], [9, 0.12], [11, 0.06]]);          // a baby's cry, small (Mama has it close)
 cry(CRYL, 11.6, 14.6, [[11.6, 0.05], [14.0, 0.16], [14.6, 0.16]], "", 0.4, 0.3);   // the cry, faint
-cry(CRYN, 14.6, 17.9, [[14.6, 0.0], [15.2, 0.55], [17.5, 0.6], [17.9, 0.0]], "", 0.3, 0.3);   // the cry very near, from her closed mouth
+cry(CRYN, 14.6, 17.9, [[14.6, 0.0], [15.2, 0.3], [17.5, 0.3], [17.9, 0.0]], "", 0.3, 0.3);   // the cry very near, from her closed mouth
 cry(CRYL, 18.0, C.push, [[18.0, 0.05], [24, 0.12], [31, 0.18], [35.7, 0.2], [35.9, 0]], "", 0.4, 0.05);  // far, faint, stops at the push
 cry(CRYL, 60.3, 62.9, [[60.3, 0.35], [62.9, 0.9]], "", 0.1, 0.1);                  // LOUD, rises
 cry(CRYL, 62.9, 64.6, [[62.9, 0.5], [64.6, 0.45]], "lowpass=f=2800,aecho=0.7:0.6:260:0.5,", 0.15, 0.2);   // from the far corner
-const FALL = [[64.6, 0.5], [66.2, 0.34], [67.8, 0.22], [69.3, 0.13], [70.6, 0.07], [71.5, 0.03]];
+const FALL = [[64.6, 0.4], [66.2, 0.28], [67.8, 0.22], [69.3, 0.13], [70.6, 0.07], [71.5, 0.03]];
 cry(CRYN, 64.6, 71.7, FALL, "", 0.2, 0.2);                                         // softer and softer = closer
 row("cry", "0.4-17.9 near/faint; 18-35.9 far; 60.3 LOUD; 62.9 far corner; 64.6-71.7 falling x6; 86.2 small near", "cry-loud.wav, cry-near.wav");
-cry(CRYN, 86.2, BLACK + 0.1, [[86.2, 0.3], [88.8, 0.3]], "", 0.1, 0.05);
+cry(CRYN, 86.2, BLACK + 0.1, [[86.2, 0.2], [88.8, 0.2]], "", 0.1, 0.05);
 // ---- score
 const L = "hs-low-strings", FLUTE = "st-dawn-release";
 M(L, 0, 14.6, 0.7, 0.05, 0.6, 0, "", 0); one(GONGL, 0.05, 0.5, 3.0, 0, "", 0.8);              // 0.0 low gong + strings
@@ -120,10 +120,10 @@ M("hs-low-strings", 47.0, 54.4, 0.55, 1.0, 0.1, 0, "", 5);                      
 M("cl-rise", 49.0, 54.4, 0.4, 1.0, 0.04, 0, "", 4);                                              // ...and tear off at 54.4
 one("hero-hit", 60.3, 0.5, 1.4, 0, "lowpass=f=450,", 0.5); one(GONGL, 60.3, 0.55, 3.0, 0, "", 0.8);   // the cry LOUD + low gong
 M(L, 60.3, 62.9, 0.45, 0.3, 0.3, 0, "", 8);                                                      // rises
-M("cg-m02-fiddle", 64.6, 71.7, 0.12, 1.0, 0.3, 0, "highpass=f=700,", 6);                         // a thin high string under the falling cry
+M("cg-m02-fiddle", 64.6, 71.7, 0.05, 1.0, 0.3, 0, "highpass=f=700,", 6);                         // a thin high string under the falling cry
 one(GONG, 72.3, 0.28, 2.6, 0, "", 0.9);                                                           // one soft low gong on the face
 M("st-build-pulse", C.drop - 0.1, 75.6, 0.55, 0.1, 0.2, 0, "", 0); M("dr-strings", C.drop, 75.6, 0.55, 0.2, 0.2, 0, "", 12);   // drop: low drum + strings
-one(FLUTE, 75.6, 0.6, 3.2, 0, "", 1.0, 5);                                                       // one long flute note
+one(FLUTE, 75.6, 0.3, 3.2, 0, "", 1.0, 5);                                                       // one long flute note
 one(GONG, 78.1, 0.5, 2.6, 0, "", 0.8);                                                           // tik + gong
 M(FLUTE, 78.8, 82.3, 0.7, 0.4, 0.05, 0, "", 12); M("dr-strings", 78.8, 82.3, 0.3, 0.4, 0.05, 0, "", 2);    // warm flute, comb strokes, stops on the tik
 M(L, 83.5, 86.2, 0.3, 0.4, 0.3, 0, "", 12);
@@ -156,7 +156,7 @@ const rmsOf = (arr, a, b) => { let s = 0, n = 0; for (let i = Math.round(a * SR)
 const rms = (a, b) => rmsOf(x, a, b);
 const rows = []; for (let t = 0; t + win <= BLACK + 1e-6; t += win) rows.push([t, rms(t, t + win)]);
 console.log(`\nRMS ${win} s windows 0-${BLACK}: min ${Math.min(...rows.map((r) => r[1])).toFixed(1)} dBFS; windows below -45: ${rows.filter((r) => r[1] < -45).map(([t, d]) => `${t.toFixed(1)}:${d.toFixed(1)}`).join(" ") || "none"}`);
-console.log(`after cut ${cut.toFixed(2)}-${DUR}: RMS ${rms(cut + 0.02, DUR).toFixed(1)} dBFS; peak sample ${Math.max(...x.map(Math.abs)).toFixed(3)}`);
+console.log(`after cut ${cut.toFixed(2)}-${DUR}: RMS ${rms(cut + 0.02, DUR).toFixed(1)} dBFS; peak sample ${x.reduce((m, v) => Math.max(m, Math.abs(v)), 0).toFixed(3)}`);
 // lines vs the rest in the 1-4 kHz band: voice stems alone vs mix minus voices (rebuilt: score+sfx = graph without the first voices)
 {
   const nv = ORDER.length, others = f.slice(nv).join(";") + ";" + Array.from({ length: k - nv }, (_, i) => `[a${i + nv}]`).join("") + `amix=inputs=${k - nv}:normalize=0,highpass=f=60,atrim=0:${cut},apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out]`;
