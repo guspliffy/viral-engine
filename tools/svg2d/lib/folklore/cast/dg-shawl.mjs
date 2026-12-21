@@ -167,8 +167,9 @@ export function shawl(state, o) {
     const C = { ...SHAWL_COL, ...(o.colours ?? {}) }, R = { k, w: (0.0125 * k + 2) };
     const back = form(R, [...rimB, ...rimF], mix(C.shawlS, INK, 0.38), null, lens([rimF[2], add(rimF[1], 0, -0.05 * k), rimF[0]], 0.12 * k, INK, 0.5));
     const out = [[...rimB[0], 1], ...rimF.slice().reverse(), [...rimB[4], 1], X(0.47, yT + 0.22), X(0.44, -0.28), X(0.36, 0.02), X(0.46, 0.42), X(0.58, 0.82), [...hem[4], 1], hem[3], hem[2], hem[1], [...hem[0], 1], X(-0.58, 0.8), X(-0.45, 0.42), X(-0.36, 0.02), X(-0.45, -0.3), X(-0.46, yT + 0.2)];
-    const front = cloth({ ...base, out, hem, n: 13, folds: [[[X(-0.3, yT + 0.2), X(-0.26, -0.3), X(-0.1, -0.02)], 0.07], [[X(0.3, yT + 0.24), X(0.24, -0.3), X(0.06, -0.02)], 0.08], [[X(-0.08, 0.12), X(-0.16, 0.5), X(-0.3, 0.92)], 0.08], [[X(0.1, 0.12), X(0.12, 0.5), X(0.26, 0.9)], 0.09], [[X(0, 0.14), X(0.02, 0.5), X(0, 0.8)], 0.05]], lines: [[[X(-0.2, yT + 0.3), X(-0.06, -0.16), X(0.03, -0.06)], 0.022], [[X(0.22, yT + 0.32), X(0.14, -0.16), X(0.04, -0.06)], 0.02]] });
-    return { svg: back + front, back, front, at: { collar: X(0, yT), rim: rimB } };
+    const front = cloth({ ...base, out, hem, n: 17, folds: [[[X(-0.3, yT + 0.2), X(-0.26, -0.3), X(-0.1, -0.02)], 0.07], [[X(0.3, yT + 0.24), X(0.24, -0.3), X(0.06, -0.02)], 0.08], [[X(-0.08, 0.12), X(-0.16, 0.5), X(-0.3, 0.92)], 0.08], [[X(0.1, 0.12), X(0.12, 0.5), X(0.26, 0.9)], 0.09], [[X(0, 0.14), X(0.02, 0.5), X(0, 0.8)], 0.05]], lines: [[[X(-0.2, yT + 0.3), X(-0.06, -0.16), X(0.03, -0.06)], 0.022], [[X(0.22, yT + 0.32), X(0.14, -0.16), X(0.04, -0.06)], 0.02]] });
+    const zr = arclen([rimB[0], ...rimF.slice().reverse(), rimB[4]], 22), rim = `<path d="M${zr.slice(1, -1).map((h, i) => f1(h.p[0]) + " " + f1(h.p[1] + (i % 2 ? 0.05 : 0.11) * k)).join("L")}" fill="none" stroke="${C.shawlP}" stroke-width="${f1(Math.max(1.3, 0.017 * k))}" stroke-linejoin="round" stroke-linecap="round"/>`;   // the stitched edge runs round the hollow where a neck should be
+    return { svg: back + front + rim, back, front: front + rim, at: { collar: X(0, yT), rim: rimB } };
   }
   throw new Error(`dg-shawl: no state "${state}" (worn back spread empty)`);
 }

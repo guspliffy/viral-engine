@@ -31,7 +31,7 @@ const SHEETS = {
     return grid(L, only ? Math.min(4, L.length) : 6, w, h);
   },
   "hands-letgo"() {
-    const V = [["hold", { squeeze: 0 }], ["squeeze", { squeeze: 1 }], ["6 f", { open: 0.23 }], ["12 f", { open: 0.46 }], ["18 f", { open: 0.7 }], ["26 f", { open: 1 }], ["gone", { open: 1, away: 0.75 }]], L = V.map(([l, o]) => [l, B.holdHands({ p: [262, 290], k: 430, t: 0.4, ...o }).svg, "#6c3a34"]);
+    const V = [["hold", { squeeze: 0 }], ["squeeze", { squeeze: 1 }], ["6 f", { open: 0.23 }], ["12 f", { open: 0.46 }], ["18 f", { open: 0.7 }], ["26 f", { open: 1 }], ["gone", { open: 1, away: 0.75 }]], L = V.map(([l, o]) => [l, B.holdHands({ p: [250, 285], k: 360, t: 0.4, ...o }).svg, "#6c3a34"]);
     return grid(L, 4, 540, 540);
   },
   hug() {
@@ -40,7 +40,7 @@ const SHEETS = {
     return [W * 3, H, `<svg width="${W - 6}" height="${H}" viewBox="0 820 700 1000"><rect y="800" width="941" height="1100" fill="#a85c30"/><rect y="1470" width="941" height="400" fill="#4a3a70"/>${s.svg}</svg><svg x="${W}" width="${W - 6}" height="${H}" viewBox="40 850 600 857" preserveAspectRatio="none"><image href="${key("key-I7b.full")}" width="941" height="1672"/></svg><svg x="${2 * W}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#7c4430"/>${e.svg}</svg>`];
   },
   "papa-mirror"() {
-    const Q = [[170, 480], [728, 480], [728, 1240], [170, 1240]], k = 212, p = person("papa", "holdMirror", { x: 450, y: 1330, k, t: 0.5, corners: Q, hands: 0.32 }, { expr: "stern" });
+    const Q = [[170, 480], [728, 480], [728, 1240], [170, 1240]], k = 212, p = person("papa", "holdMirror", { x: 450, y: 1330, k, t: 0.5, corners: Q, hands: 0.26 }, { expr: "urgent", yaw: 30 });
     return [1882, 1240, `<svg width="936" height="1240" viewBox="0 60 941 1240"><rect width="941" height="1672" fill="#a85c30"/>${p.svg}</svg><svg x="941" width="941" height="1240" viewBox="0 60 941 1240"><image href="${key("key-I4.full")}" width="941" height="1672"/></svg>`];
   },
   "parents-motion"() {
@@ -63,7 +63,7 @@ const OUT = process.argv.includes("--out") ? process.argv[process.argv.indexOf("
 if (process.argv[1]?.endsWith("dg-parents-proof.mjs")) {
   mkdirSync(OUT, { recursive: true }); const { chromium } = createRequire("/opt/node-tools/")("playwright"), list = process.argv[2] === "all" ? Object.keys(SHEETS) : process.argv.slice(2).filter((a) => SHEETS[a]), b = await chromium.launch(), max = process.argv.includes("--big") ? 1600 : 1200;
   for (const n of list) { LD.resetIds(); LD.mood(4); const [w, h, s] = SHEETS[n](), svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`, sc = Math.min(1.6, max / Math.max(w, h)), W = Math.round(w * sc), Hh = Math.round(h * sc), p = await b.newPage({ viewport: { width: W, height: Hh } });
-    if (/NaN|undefined/.test(svg)) console.log(n, "BAD NUMBERS", svg.match(/.{60}(NaN|undefined).{20}/)?.[0]);
+    if (/NaN|undefined/.test(svg.replace(/data:[^"]*/g, ""))) console.log(n, "BAD NUMBERS", svg.match(/.{60}(NaN|undefined).{20}/)?.[0]);
     writeFileSync(`${OUT}/${n}.svg`, svg); await p.setContent(`<body style="margin:0;background:#333"><style>body>svg{width:${W}px;height:auto;display:block}</style>${svg}</body>`); await p.screenshot({ path: `${OUT}/${n}.jpg`, type: "jpeg", quality: 90 }); await p.close(); console.log(n, W, Hh, Math.round(svg.length / 1024) + " KB"); }
   await b.close();
 }
