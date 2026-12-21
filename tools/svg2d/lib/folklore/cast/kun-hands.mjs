@@ -126,6 +126,7 @@ function poseOf(name, to, u) {
   for (const f of FN) { r[f] = a[f].map((p, i) => L2(p, b[f][i], u)); r.w[f] = L2(a.w[f], b.w[f], u); }
   return r;
 }
+const CURLED = new Set(["fist", "holdComb", "gripWrist", "pinch", "pull", "touch", "flick", "point", "thumbPress"]);   // bent fingers: the wrist-to-tip length says nothing about the hand's size
 export function hand(name, o = {}) {
   const P = poseOf(name, o.to, clamp(o.u ?? 0)), Z = SIZE[o.size ?? "woman"], k = o.k ?? 200, S = Z.len * k * (o.scale ?? 1), side = o.side ?? 1, ang = o.ang ?? 0, sk = o.skin ?? skinOf(o.size === "ghost" ? 1 : 0), nails = o.nails ?? (o.size === "ghost" ? 1 : 0), det = o.detail ?? clamp((S - 150) / 200);
   const X = o.x ?? 0, Y = o.y ?? 0, cs = Math.cos(ang * D), sn = Math.sin(ang * D);
@@ -164,11 +165,11 @@ export function hand(name, o = {}) {
   };
   const isU = (f) => (o.under ?? P.under).includes(f);
   const U = P.order.filter(isU), O = P.order.filter((f) => !isU(f));
-  const under = (U.length ? defs : "") + U.map((f) => `<use href="#${hid}${f}" fill="${E.ink}" ${line}/>`).join("") + U.map(finger).join("");
+  const under = U.map((f) => `<use href="#${hid}${f}" fill="${E.ink}" ${line}/>`).join("") + U.map(finger).join("");
   const id = KU.uid("h"), c = palm.reduce((a, p) => [a[0] + p[0] / palm.length, a[1] + p[1] / palm.length], [0, 0]);
   const wr = [(palm[0][0] + palm[8][0]) / 2, (palm[0][1] + palm[8][1]) / 2];
   // the palm's open wrist: the outline stroke is cut off behind the wrist, where the arm's own lines take over
-  let over = (U.length ? "" : defs) + `<path d="${pd}" fill="${E.ink}" ${line}/>` + O.map((f) => `<use href="#${hid}${f}" fill="${E.ink}" ${line}/>`).join("");
+  let over = defs + `<path d="${pd}" fill="${E.ink}" ${line}/>` + O.map((f) => `<use href="#${hid}${f}" fill="${E.ink}" ${line}/>`).join("");
   if (o.fdir !== null) {   // the last bit of the forearm, drawn again between the hand's ink and its skin: wrist and arm are one outline in every layer order
     const fa = (o.fdir ?? (side > 0 ? P.arm + ang : 180 - P.arm + ang)) * D, hw = o.stub?.hw ?? (() => 0.066 * k * (o.scale ?? 1) - w * 0.4), L = o.stub?.len ?? 0.1 * k, q = (a2) => [X + Math.cos(fa) * a2, Y + Math.sin(fa) * a2];
     const C = [-L, -L * 0.75, -L * 0.5, -L * 0.25, 0, 0.045 * k].map(q), T2 = tubePts(C, (v) => hw(Math.max(0, L - v * (L + 0.045 * k))), { tip: false }), n2 = C.length;
@@ -178,7 +179,7 @@ export function hand(name, o = {}) {
   if ((o.size === "ghost" || nails > 0.5) && O.includes("M")) for (const f of ["I", "M", "R"]) over += taperLine([[lerp(wr[0], F[f].C[0][0], 0.45), lerp(wr[1], F[f].C[0][1], 0.45)], [lerp(wr[0], F[f].C[0][0], 0.95), lerp(wr[1], F[f].C[0][1], 0.95)]], w * 0.5, { col: sk.s, a: 0.5, b: 0.3 });
   over += O.map(finger).join("");
   const at = { wrist: [X, Y], tip: F.M.tip, index: F.I.tip, thumb: F.T.tip, grip: T(P.grip), ring: F.R.tip, pinky: F.P.tip };
-  if (o.owner) logHand({ owner: o.owner, wrist: [X, Y], tip: at.tip, grip: at.grip, pose: name, headH: k * 0.9, holds: o.holds, touch: o.touch, reach: o.reach, big: o.big ?? (o.size === "ghost"), cover: o.cover, arm: o.arm });
+  if (o.owner) logHand({ owner: o.owner, wrist: [X, Y], tip: at.tip, grip: at.grip, pose: name, headH: k * 0.9, holds: o.holds, touch: o.touch, reach: o.reach, big: o.big ?? (o.size === "ghost" || CURLED.has(name) || CURLED.has(o.to)), cover: o.cover, arm: o.arm });
   return { svg: under + over, under, over, at, arm: P.arm };
 }
 // where the wrist must be so that the pose's grip point lands on o.grip
@@ -253,7 +254,8 @@ export function arm(o) {
     if (bendA > 40) s += crease(1);
     cuff = Cw;
   } else s += both(seg(S, El, wp[0], { root: true }), seg(El, W, wp[1], { root: true, tip: true }), sk.f, sk.s) + crease();
-  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[size].len * k, sleeveW: 0.36 * k * q, cuff: W, glove: W, side: o.side ?? true, creature: size === "ghost", holding: !!o.holding, edge: o.edge, fore: o.fore ?? 1 });
+  // key-I1's people have heads a quarter larger than life: the arm is judged against a life-size head
+  if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * (size === "child" ? 0.66 : 0.76), headW: 0.7 * k, handLen: SIZE[size].len * k, sleeveW: 0.36 * k * q, cuff: W, glove: W, side: o.side ?? true, creature: size === "ghost", holding: !!o.holding, edge: o.edge, fore: o.fore ?? 1 });
   return { svg: s, wrist: W, elbow: El, dir: fdir / D, udir: udir / D, cuff, stub };
 }
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];

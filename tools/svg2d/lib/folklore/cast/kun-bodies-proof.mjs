@@ -20,6 +20,27 @@ const grid = (L, cols, w, h, bg) => { let s = ""; L.forEach(([lab, inner], i) =>
 export const page = (w, h, body, bg = "#c9843f") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${H.motifDefs()}${body}</svg>`;
 const txt = (s, x, y, z = 20, c = "#1c1424") => `<text x="${x}" y="${y}" font-family="Georgia" font-size="${z}" fill="${c}">${s}</text>`;
 const key = (n) => "data:image/jpeg;base64," + readFileSync(`/home/user/viral-engine/storyboards/series/legend/kuntilanak/design/ref/${n}.jpg`).toString("base64");
+const e01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));   // linear: the bodies ease u themselves
+const one = (who, pose, st, h) => person(who, pose, st, h).svg;
+export const MOVES = [
+  { id: "sit", dur: 2.4, mood: "dread", draw: (t) => B.duoSit({ t, girl: { lean: 1 + 3 * e01(t, 0, 1.2) } }).svg },
+  { id: "combSit", dur: 2, mood: "dread", draw: (t) => B.duoSit({ t, mode: t < 1.3 ? "pinch" : "press" }).svg },
+  { id: "walk", dur: 3.2, mood: "dread", draw: (t) => B.duoWalk({ x: 330, y: 1590, k: 180, t, phase: B.stepPhase(t, [0.2, 1.1, 2.0]), grow: t / 5 }).svg },
+  { id: "reach", dur: 2.6, mood: "dread", draw: (t) => { const k = 380, b = { x: 480, y: 1250, k, t, seed: 2 }, H0 = B.mamaBody("bust", b), hd = kunHead({ ...H0.at.headAt, expr: "eager", turn: 0.25, t, hair: { mode: "side" } }), m = B.mamaBody("reachBack", { ...b, u: e01(t, 0.1, 1), nape: [hd.at.nape[0] - 20, hd.at.nape[1] - 30], wrist: [hd.at.nape[0] - 0.5 * k, hd.at.nape[1] + 0.12 * k], snatch: e01(t, 1.7, 1.95) }); return hd.back + m.back + m.front + hd.front + m.hands; } },
+  { id: "swap", dur: 2.4, mood: "dread", draw: (t) => B.duoSwap({ t }).svg },
+  { id: "comb", dur: 2.4, mood: "calm", draw: (t) => { const f = (t * 30) % 24, up = f > 13; return B.duoSwap({ t, pose: "combing", mama: { stroke: up ? 1 - B.ease((f - 13) / 11) : B.ease(f / 12), lift: up ? Math.sin(Math.PI * (f - 13) / 11) : 0, near: { top: true } }, mh: { expr: "tender" } }).svg; } },
+  { id: "wall", dur: 2.4, mood: "dread", draw: (t) => one("girl", "wall", { x: 540, y: 1700, k: 250, t, rub: Math.max(0.0001, e01(t, 0.2, 0.7)) }, { expr: "uneasy" }) },
+  { id: "stand", dur: 1.6, mood: "moon", draw: (t) => one("girl", "stand", { x: 540, y: 1700, k: 250, t }, { expr: "fear" }) },
+  { id: "step", dur: 1.6, mood: "moon", draw: (t) => one("girl", "step", { x: 420, y: 1700, k: 230, t, phase: B.stepPhase(t, [0.3], 1) }, { expr: "tearful" }) },
+  { id: "corner", dur: 1.7, mood: "moon", draw: (t) => one("girl", "corner", { x: 540, y: 1700, k: 260, t, turn: Math.sin(t * 3) }, { expr: "fear" }) },
+  { id: "standBack", dur: 1.6, mood: "dread", draw: (t) => one("mama", "standBack", { x: 540, y: 1800, k: 200, t }, { hair: { mode: "back" } }) },
+  { id: "back", dur: 1.2, mood: "dread", draw: (t) => one("mama", "back", { x: 540, y: 1700, k: 290, t }, { hair: { mode: "back" } }) },
+  { id: "rise", dur: 1.9, mood: "moon", draw: (t) => one("ghost", "rise", { x: 540, y: 1750, k: 165, t, dist: 9, u: (t - 0.2) / (50 / 30) }, { hair: { mode: "back", grow: 1 } }) },
+  { id: "hang", dur: 1.6, mood: "moon", draw: (t) => one("ghost", "hang", { x: 540, y: 420, k: 300, t }, { hair: { mode: "back" } }) },
+  { id: "drop", dur: 0.5, mood: "moon", draw: (t) => one("ghost", "drop", { x: 400, y: 1700, k: 185, t, dist: 6, u: t / 0.4 }, { hair: { mode: "fall", u: 1 - t / 0.5 } }) },
+  { id: "hug", dur: 2.2, mood: "moon", draw: (t) => B.duoHug({ x: 400, y: 1700, k: 185, t, u: e01(t, 0.1, 1.1), hug: e01(t, 0.7, 1.4) }).svg },
+];
+export const moveFrame = (m, t) => { if (!globalThis.KEEPIDS) KU.resetIds(); KU.mood(m.mood); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">` + (globalThis.KEEPIDS ? "" : KU.defs()) + H.motifDefs() + `<rect width="1080" height="1920" fill="${KU.M.wall}"/><rect y="1500" width="1080" height="420" fill="${KU.M.floorD}"/>` + m.draw(t) + `</svg>`; };
 export const SHEETS = {
   hands() {
     KU.mood("calm"); const names = Object.keys(H.HANDS), cw = 235, cols = 8; let s = ""; const sizes = ["child", "woman", "ghost"], rows = Math.ceil(names.length / cols);
@@ -67,6 +88,8 @@ export const SHEETS = {
     let s = ""; rows.forEach((r, j) => r.forEach((c, i) => { s += c.replace("<svg ", `<svg x="${(i % N) * cw}" y="${j * 400}" `); }));
     return [N * cw, rows.length * 400, s, "#1c1424"];
   },
+  // every move, 8 even frames
+  moves() { globalThis.KEEPIDS = true; const cw = 270, ch = 480; let s = ""; const L = MOVES.filter((m) => !globalThis.ONLY || globalThis.ONLY.includes(m.id)); if (globalThis.SPAN) return [12 * 300, L.length * 420, L.map((m, j) => Array.from({ length: 12 }, (_, i) => { const [a, b, vb] = globalThis.SPAN[m.id]; return moveFrame(m, a + (b - a) * i / 11).replace('viewBox="0 0 1080 1920" width="1080" height="1920"', `x="${i * 300}" y="${j * 420}" viewBox="${vb}" width="297" height="417"`); }).join("")).join("")]; L.forEach((m, j) => { for (let i = 0; i < 8; i++) { const x = (i + (j % 2) * 8) * cw, y = Math.floor(j / 2) * ch; s += moveFrame(m, m.dur * i / 7.01).replace("<svg ", `<svg x="${x}" y="${y}" `).replace('width="1080" height="1920">', `width="${cw - 3}" height="${ch - 3}">`); } }); return [16 * cw, Math.ceil(L.length / 2) * ch, s]; },
   reach() { KU.mood("dread"); let s = ""; [0, 0.35, 0.6, 0.8, 1, 1].forEach((u, i) => { const k = 330, b = { x: 420, y: 800, k, t: i, seed: 2 }, H0 = B.mamaBody("bust", b), hd = kunHead({ ...H0.at.headAt, expr: "eager", turn: 0.25, hair: { mode: "side" } }), wr = [hd.at.nape[0] - 0.45 * k, hd.at.nape[1] - 0.1 * k], m = B.mamaBody("reachBack", { ...b, u, nape: [hd.at.nape[0] - 20, hd.at.nape[1] - 30], wrist: wr, snatch: i === 5 ? 1 : 0 }); s += `<svg x="${(i % 3) * 720}" y="${Math.floor(i / 3) * 1000}" width="714" height="994" viewBox="0 0 714 994"><rect width="714" height="994" fill="#b56a35"/>${hd.back + m.back + m.front + hd.front + (i === 5 ? `<circle cx="${wr[0]}" cy="${wr[1]}" r="12" fill="#0af"/>` : "") + m.hands}</svg>`; }); return [2160, 2000, s]; },
   hug() { KU.mood("moon"); let s = ""; [0, 0.5, 1].forEach((u, i) => { const m = B.duoHug({ x: 220, y: 1340, k: 160, u, hug: u, t: 0.5 + i }); console.log("miss", JSON.stringify(m.miss)); s += `<svg x="${i * 720}" width="714" height="1500" viewBox="0 0 714 1500">${m.svg}</svg>`; }); return [2160, 1500, s, "#3d3570"]; },
   walk() { KU.mood("dread"); const m = B.duoWalk({ phase: 1, x: 400 }); console.log("miss", m.miss.toFixed(1)); return [2160, 1920, `<rect width="1080" height="1920" fill="#c77a35"/><rect y="1500" width="1080" height="560" fill="#8e4e3a"/>` + m.svg + `<image href="${key("key-I5")}" x="1080" width="1080" height="1920"/>`]; },
