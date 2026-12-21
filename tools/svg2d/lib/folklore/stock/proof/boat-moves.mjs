@@ -113,7 +113,7 @@ function sceneThrown(u) {
   g += drawLayered(papa, s.papa.pose, s.papa.at) + drawLayered(boy, s.boy.pose, s.boy.at) + (s.boy.after ?? "");
   return g + label(`thrownPair ${u.toFixed(2)}s tip ${s.tip.toFixed(0)} land ${s.land.toFixed(2)}`, 20, 420);
 }
-shot("thrown", 1.9, sceneThrown, [0, 440, 1080, 1080]);
+shot("thrown", 2.0, sceneThrown, [0, 440, 1080, 1080]);
 
 // ================================================================== 5. pullArm + giveArm + kneelTo
 const FLOOR = 1500, XB = 380, XM = 640, KNEEL0 = 3.8;

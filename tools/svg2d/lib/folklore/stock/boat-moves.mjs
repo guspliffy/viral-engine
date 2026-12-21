@@ -300,7 +300,7 @@ function clawQ(A, t, o) {
   const A1 = hand(H1, Y1), A2 = hand(H2, Y2), th = P.thigh + P.shin, push = haul - 0.6 * slid;
   return { pos, slid: back(t), q: { root: [pos, rootY], pitch: 90 - up, bend: 0, head: { turn: o.headTurn ?? 55, nod: -14 + 6 * slid, dy: 0.16 },
     near: lead === "far" ? A1 : A2, far: lead === "far" ? A2 : A1,
-    legN: { an: [-0.62 - 0.35 * push, 0.24], out: 0.55, pole: [0.75, -0.25, 1], toe: 8 }, legF: { an: [-0.965 * th, 0.2], out: 0.05, pole: [0.1, 0.1, 0.6], toe: 14 } } };
+    legN: { an: [-0.62 - 0.35 * push, 0.24], out: 0.55, pole: [0.75, -0.25, 1], toe: 8 }, legF: { an: [-0.98 * th, 0.2], out: 0.05, pole: [0.1, -0.5, 0.4], toe: 14 } } };
 }
 export function clawSand(A, t, o = {}) {
   const k = o.k ?? 88, face = (o.face ?? 1) > 0 ? 1 : -1, { q, pos, slid } = clawQ(A, t, o), s = flatBody(A, q, { k, face, x: o.x ?? 540, y: o.y ?? 1000, on: o.on, expr: o.expr, look: val(o.look, t), blink: blinkAt(t, o.blinks) });
@@ -330,10 +330,11 @@ export function lyingPair(AP, AB, t, o = {}) {
   const m0 = mk(-1, x), xB = x + (m0.papa.headAt[0] - face * gap - m0.boy.headAt[0]);
   return { ...mk(t, xB), xB };
 }
-// Papa throws himself and the boy off the bow: up and over in `air` s, both bodies tipped, his near arm round the boy's waist, then flat on the sand; from t = air + 0.35 it IS lyingPair at its t 0
+// Papa throws himself and the boy off the bow: up and over in `air` s, both bodies tipped, his near arm round the boy's waist, then flat on the sand; from t = air + 0.66 (s.lying) it IS lyingPair at its t 0
+const SETTLE = 0.66;
 export function thrownPair(AP, AB, t, o = {}) {
   const k = o.k ?? 110, kB = o.kBoy ?? k, face = (o.face ?? 1) > 0 ? 1 : -1, air = o.air ?? 0.9, from = o.from ?? [300, 700], to = o.to ?? [760, 1000], hop = o.hop ?? 1.1, th = AP.P.thigh + AP.P.shin, tb = AB.P.thigh + AB.P.shin;
-  const LO = { ...o, k, kBoy: kB, face, x: to[0], y: to[1] }, L0 = lyingPair(AP, AB, Math.max(0, t - air - 0.35), LO), land = ease((t - air + 0.1) / 0.36);
+  const LO = { ...o, k, kBoy: kB, face, x: to[0], y: to[1] }, L0 = lyingPair(AP, AB, Math.max(0, t - air - SETTLE), LO), land = ease((t - air + 0.1) / 0.36), draw = ease((t - air + 0.06) / (SETTLE + 0.06));   // draw: the knee is drawn up and the arm comes off the boy more slowly than the body lands
   const u = clamp(t / air), tip = lerp(40, 55, ease(u)) + 0, off = 1 - ease(t / 0.22);   // off: the push off the bow, legs still bent
   const path = (P0, P1, v) => [lerp(P0[0], P1[0], v), lerp(P0[1], P1[1], v) - hop * k * 4 * v * (1 - v)];
   const pel = path(from, [to[0] - face * 0.5 * k, to[1] - CLAW.sink * k], u), skid = 0.5 * k * ease((t - air) / 0.35);   // the pelvis (px): a thrown arc, then a short skid
@@ -347,15 +348,15 @@ export function thrownPair(AP, AB, t, o = {}) {
     legN: leg(AB.P, 0.985, 0.05, hB, 0, 0.2 * wob), legF: leg(AB.P, 0.95, 0.05, hB, 0, -0.32 - 0.2 * wob) };
   const mk = (A, qa, px, y, kk, L, person) => {
     const x0 = L.at.x, qa2 = { ...qa, root: [face * (px - x0) / kk, qa.root[1]] }, q = mixN(qa2, { ...L.q, near: { ...L.q.near }, far: { ...L.q.far } }, land);
-    q.near.up = q.far.up = -1;
+    q.near.up = q.far.up = -1; q.legN = mixN(qa.legN, L.q.legN, draw);
     return flatBody(A, q, { k: kk, face, x: x0, y, expr: person, look: 0, on: land > 0.99 ? o.on : undefined });
   };
   const papa = mk(AP, qP, pel[0] + face * skid, yP, k, L0.papa, o.exprPapa ?? "scream"), boy = mk(AB, qB, bp[0] + face * skid, yB, kB, L0.boy, o.exprBoy ?? "scream");
   // his hand on the boy's waist: the arm runs behind the boy, the hand is drawn over him
-  const hold = 1 - ease((t - air + 0.02) / 0.16);
+  const hold = 1 - draw;
   if (hold > 0.02) lockHand(AP.P, papa.pose, papa.near, [lerp(papa.wrist[papa.near][0], (boy.waist[0] + boy.hip[0]) / 2 + face * 0.1 * k, hold), lerp(papa.wrist[papa.near][1], (boy.waist[1] + boy.hip[1]) / 2 + 0.12 * k, hold)], { at: papa.at, Y: papa.yaw, pose: "hold", bend: [-face, 0.4], touch: { id: AB.person.owner } });
-  if (hold > 0.5) boy.after = armOver(AP.person, papa, papa.near);
-  return { papa, boy, tip, hold, land, down: t >= air };
+  if (hold > 0.85) boy.after = armOver(AP.person, papa, papa.near);
+  return { papa, boy, tip, hold, land, lying: air + SETTLE, down: t >= air };
 }
 
 // ======================================================================================================================== 5. pullArm / giveArm / kneelTo
@@ -436,7 +437,7 @@ export function kneelTo(A, t, o = {}) {
   faceChild(p, Y, o.head === false ? 0 : 1, o.turn, o.down);
   // the free hand: from its hang to its own thigh, the elbow out at the side
   const free = other(side), J = solve({ ...p, hands: {} }, P).J, th = project(add(add(J["hip" + free], mul(sub(J["knee" + free], J["hip" + free]), free === near ? 0.45 : 0.6)), [sdOf(free) * 0.1, 0.24, 0]), at, Y);
-  goHand(A, p, free, th, ease((v - 0.15) / 0.7), { at, Y, bend: [sdOf(free) * Math.sign(Math.cos(Y * D2R) || 1), 0.35], touch: { id: A.person.owner } });
+  goHand(A, p, free, th, ease((v - 0.15) / 0.7), { at, Y, bend: [free === near ? -d * 0.4 : -d, 0.35], touch: { id: A.person.owner } });
   if (p.hands[free]) p.hands[free].pose = "open";
   goHand(A, p, side, o.hand(t), 1, { at, Y, bend: [-d * 0.5, 1], touch: { id: "give" } });
   const out = { pose: p, yaw: Y, x: 0, at, side, near, hand: o.hand(t), kneel: dn, knee: pxOf(at, Y, J["knee" + near]), hip: pxOf(at, Y, p.root) };
@@ -452,9 +453,9 @@ function kneelEnd(A, d) {
 // ======================================================================================================================== 6. ripRope
 export function ripRope(A, t, o = {}) {
   const P = A.P, k = o.k ?? 200, Y = o.yaw ?? 35 * A.dir, near = nearOf(Y), far = other(near), d = Math.sign(Math.sin(Y * D2R)) || 1, seat = o.seat ?? [540, 1000], drop = dropOf(P, o, k, seat), js = o.jerks ?? [0.5, 1.15], gap = o.gap ?? k;
-  // one jerk: he gives 6 deg forward (0.17 s), snaps back in 4 f, 15 % too far, settles; between two jerks he hangs in the rope at 16 deg and trembles. Trunk back 25 deg from the last jerk on
-  const base = (tt) => { let v = 0.35 * ease((tt - js[0] + 0.55) / 0.35); js.forEach((j, i) => { const last = i === js.length - 1, u = tt - j; v += (0 - v) * 0; if (u > -0.17) v = lerp(v, -0.12, ease((u + 0.17) / 0.17)); if (u > 0) v = lerp(-0.12, 1.15, ease(u / (4 / 30))); if (u > 4 / 30) v = lerp(1.15, last ? 1 : 0.65, ease((u - 4 / 30) / 0.24)); }); return v; };
-  const b = base(t), hang = clamp(b * 2) * (1 - 0), tr = 0.012 * Math.sin(TAU * 8.3 * t) * hang, p = sitLegs(seatBase(A), P, drop, Y, 18, 0), at = seatAt(A, p, seat, k, Y, drop);
+  // one jerk: he gives 6 deg forward (0.17 s), snaps back in 6 f, 15 % too far, settles; between two jerks he hangs in the rope at 16 deg and trembles. Trunk back 25 deg from the last jerk on
+  const base = (tt) => { let v = 0.35 * ease((tt - js[0] + 0.55) / 0.35); js.forEach((j, i) => { const last = i === js.length - 1, u = tt - j; if (u > -0.17) v = lerp(v, i ? 0.35 : -0.12, ease((u + 0.17) / 0.17)); if (u > 0) v = lerp(i ? 0.35 : -0.12, last ? 1.12 : 0.95, ease(u / 0.2)); if (u > 0.2) v = lerp(last ? 1.12 : 0.95, last ? 1 : 0.7, ease((u - 0.2) / 0.24)); }); return v; };
+  const b = base(t), hang = clamp(b * 2), tr = 0.012 * Math.sin(TAU * 8.3 * t) * hang, p = sitLegs(seatBase(A), P, drop, Y, 18, 0), at = seatAt(A, p, seat, k, Y, drop);
   p.pitch = -25 * b; p.head = { ...p.head, nod: 14 * clamp(b), yaw: (o.turn ?? 0) * d }; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 1.6);
   exprWith(p, o.expr ?? "stern", val(o.look, t), blinkAt(t, o.blinks));
   // the rope across his chest: its middle rides with the trunk and is torn in toward him; `tilt` deg = the rope's fall toward the side it comes from

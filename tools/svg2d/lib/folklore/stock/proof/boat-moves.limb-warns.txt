@@ -3,10 +3,10 @@ intended lean.profL ARM_POP * same snatch, mirrored
 intended lean.profR HAND_POP * same snatch (5 f)
 intended lean.profL HAND_POP * same snatch (5 f)
 intended stiff HAND_SIZE * the stock child "hold" fist is 0.44 of the head (P.hand 0.56 hh), as proof/hold-board.limb-warns.txt; not scaled
-intended claw.boy HAND_SIZE * the stock child hand at its normal size, see hold-board
 intended pull HAND_SIZE * the stock child hand at its normal size, see hold-board
 intended lean.profR FOOT_OFF * seated in profile the pelvis sits behind the planted feet by design (the stock sit, A.sit geometry), more so leaning over
 intended lean.profL FOOT_OFF * same as lean.profR: seated in profile the pelvis is behind the feet
 intended row.prof FOOT_OFF * seated in profile: the pelvis is behind the planted feet (thigh level), the stock sit
 intended pull FOOT_SLIDE * the sand gives way: both planted feet skid with the body by slip (10 cm = 0.39 hh over 0.35 s) by the brief
 intended rest.standup FOOT_FLOAT * stock A.crawl: the foot-turn transitions (FOOT_UP, ACTIONS.md) lift a planted foot 9 px at k 150 for 0.5 s
+intended thrown FOOT_BACK * thrown through the air and landing prone: the toes trail behind the body by the brief
