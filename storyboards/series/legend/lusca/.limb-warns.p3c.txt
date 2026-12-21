@@ -1,0 +1,4 @@
+NECK_POP shot S29 boy 68.54: the framing cut A (F-KNEEL) to B (F-EYES) at 68.50 moves both people's neck bases; a cut, not a move
+NECK_POP shot S29 papa 68.54: the framing cut A (F-KNEEL) to B (F-EYES) at 68.50 moves both people's neck bases; a cut, not a move
+WRIST_BEND shot S29 lusca.ankle 68.94: the Lusca's ankleGrip hand (K1 lib, same call as 28) at 80.2 deg of 80 on the held shin; not this slice's drawing
+WRIST_BEND shot S30 lusca.ankle 70.82: the same ankleGrip hand, 84.9 deg of 80 for the whole shot while the water pulls; lib shape
