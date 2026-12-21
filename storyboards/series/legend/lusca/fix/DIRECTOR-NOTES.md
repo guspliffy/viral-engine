@@ -7,3 +7,15 @@ Boat (B3, boatA/B.jpg; hull, oars, bucket, lantern, rope good): T1 net heap read
 - M1 rowSeat 3/4: before/after the row the hands rest on the knees while the oar ends float: rowing shots start INSIDE the row (t0 before the cut) or the oars are shipped.
 - M2 kneelTo mid-point: papa elbow 80 px / knee 79 px pop: hide it by a cut or a slower T if it shows in shot 24-28 at k 220.
 - M3 strike({ seated }) for the hack: 413 px ARM_POP + a FACE_CROSS: check the hack shot in the slice, keep the knife side away from the face.
+
+## From S0b (shallows, shaft, split scenes), sheets sceneB-1/2/27
+- B1 BLOCKING, shot 27 hero: the arm drops from the sky. It lives in the hole behind: it must come over the pale rim and ALONG THE SAND, small to large, into the ankle from the left. Frame lower: knees to feet, no belt, no torso (Papa cropped at mid thigh). Fingers wrap (C1).
+- B2 BLOCKING, shot 20 (and every rim grab beside the hole): arms end blunt in the open shallows on the RIGHT. Give K.rim a root per hand (`roots`), all roots in the dark hole (left / behind the boat).
+- B3 BLOCKING, feet read as brown shoes in 24, 27, 28, 29, 30 (P4): skin tone, toes, no sole edge.
+- B4 BLOCKING, brows: boy looks angry in 36 and 37 (P1): `held`, `tender` = inner ends UP, no V.
+- B5 wetLayer drips read as tears (24, 28, 29, 30, 35, 36): one drip from the hair/jaw, none under an eye.
+- B6 31 and 35: closed fists around the rope/arm, no mitten; no face sliver at the frame edge (move the camera).
+- B7 K.ankleGrip `rootDark`: no rectangle, fade along the arm.
+- B8 shot 7: cleat position (513, 347) against the spec's (542, 590): lower the boat in that frame.
+- B9 weight: use `lod` + `lighten` (scene-flat) for people in every scene; 22 at 667 KB is near the 700 cap: fewer wall arms behind the eye.
+- Fine as it is: 13, 22A, 25, 32, 33B, 21.

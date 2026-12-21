@@ -135,7 +135,7 @@ const papaStiff = L(P.papa, sit2("papa", 35, { talk: null }), 3, 0.15), boyStiff
 function shot16(x, t, st) {
   const u = t - x.t0;
   return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boyStiff(u); }, papa: (c) => { CUR = c; return papaStiff(u); },
-    lusca: (c) => c.rim([{ side: "L", X: 40, t0: 37.9 - x.t0 }, { side: "R", X: 70, t0: 38.35 - x.t0 }, { side: "L", X: 150, t0: 38.8 - x.t0 }, { side: "R", X: 175, t0: 39.1 - x.t0 }, { side: "L", X: -40, t0: 39.45 - x.t0 }, { side: "R", X: -20, t0: 39.3 - x.t0 }]) });
+    lusca: (c) => c.rim([{ side: "L", X: 40, t0: 37.9 - x.t0 }, { side: "R", X: 70, t0: 38.35 - x.t0 }, { side: "L", X: 150, t0: 38.8 - x.t0 }, { side: "R", X: 175, t0: 39.1 - x.t0 }, { side: "L", X: 100, t0: 39.45 - x.t0 }, { side: "R", X: 20, t0: 39.3 - x.t0 }]) });
 }
 // shot 17B: F-PAPAFACE: N3's arm comes from the left behind Papa's shoulder and feels over HIM (hair); the boy at the right watches
 const papa17 = L(P.papa, sit2("papa", 35, { talk: null, expr: "fear", shake: 0.25 }), 3, 0.15), boy17 = L(P.boy, sit2("boy", -35), 7, 0.15);
@@ -151,7 +151,7 @@ function shot18(x, t, st) {
   const u = t - x.t0;
   return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boy18(u); }, papa: (c) => { CUR = c; return papa18(u); },
     lusca: (c) => { const pts = c.ropePts ?? [[413, 1335], [545, 1470], [666, 1363]], mid = pts[Math.floor(pts.length / 2)], line = pts.length > 8 ? pts.filter((_, i) => i % 3 === 0) : pts;
-      const h = K.feelPath(u, { points: line, root: [200, 300], rootDir: 40, k: 255, t0: 0.7, speed: 0.75, up: [mid[0], mid[1] - 300], seed: 4, touch: { id: "rope" }, owner: "lusca.walk" }); return { over: h.svg ?? h.back + h.front }; } });
+      const h = K.feelPath(u, { points: line, root: [-40, 1250], rootDir: 0, k: 255, t0: 0.7, speed: 0.75, up: [mid[0], mid[1] - 300], seed: 4, touch: { id: "rope" }, owner: "lusca.walk" }); return { over: h.svg ?? h.back + h.front }; } });
 }
 // shot 19: F-WRIST: the boy close, his wrist loop on his knee; the pale hand k 330 closes on the rope from the left (closeOnRope 46.20-46.60), the gap to his loop >= 0.35 hh
 const boy19 = L(P.boy, sit2("boy", -35, { hands: "lap", shake: 0.4, look: 0.5 }), 7, 0.1);
@@ -166,8 +166,8 @@ const papa20 = L(P.papa, sit2("papa", 25, { talk: (c) => c.x.talk("L12", c.t), e
 function shot20(x, t, st) {
   const u = t - x.t0;
   return scene(x, t, { stats: st, lean: 1, shake: 12, boy: (c) => { CUR = c; return boy20(u); }, papa: (c) => { CUR = c; return papa20(u); },
-    lusca: (c) => { const R = c.rim([{ side: "L", X: 40, t0: -9 }, { side: "R", X: 70, t0: -9 }, { side: "L", X: 150, t0: -9 }, { side: "R", X: 175, t0: -9 }, { side: "L", X: -40, t0: -9 }, { side: "R", X: -20, t0: -9 }]);
-      const r = K.rippedOff(u, { points: [[760, 1300], [650, 1340], [560, 1380]], root: [-200, 1500], rootDir: -20, k: 260, t0: -0.5, close: -0.2, rip: 0.15, away: [1, -0.4], up: [560, 1000], seed: 6, owner: "lusca.rip" });
+    lusca: (c) => { const R = c.rim([{ side: "L", X: 40, t0: -9 }, { side: "R", X: 70, t0: -9 }, { side: "L", X: 150, t0: -9 }, { side: "R", X: 175, t0: -9 }, { side: "L", X: 100, t0: -9 }, { side: "R", X: 20, t0: -9 }]);
+      const r = K.rippedOff(u, { points: [[760, 1300], [650, 1340], [560, 1380]], root: [-60, 1500], rootDir: 0, k: 260, t0: -0.5, close: -0.2, rip: 0.15, away: [1, -0.4], up: [560, 1000], seed: 6, owner: "lusca.rip" });
       return { mid: R.mid, front: R.front, over: r.svg ?? r.back + r.front }; } });
 }
 
