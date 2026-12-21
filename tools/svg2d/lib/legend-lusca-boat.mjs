@@ -12,6 +12,7 @@
 //   2 oarlocks, lantern pole (all in the boat frame, plan.BOAT numbers); worn paint patches, a mended plank (south side), a wet dark band at the waterline (local Z -3..5), a child's scratched fish inside the stern.
 //   b.at(name, a, b) -> { x, y, k } screen px of: seatStern, seatMid, seatBow (seat tops) | gunNear(X), gunFar(X) (rail middle) | cleat | lockN, lockS | lantern (body centre, hangs plumb, swinging) | hook | bowTop |
 //        transom (top centre) | floor(X, Y) | keel(X) | wl(X, side) (the waterline at the hull side). k = px per head height at that point. b.near = +1 | -1 (the camera's side of the boat: +1 = south / starboard).
+//   b.lean("stern" | "mid" | "bow", f = 0.6) -> deg: the seat's tilt on the screen x f (people lean with the boat: rotate a sitter by it about the seat point). Added S0a, 21 Dec 2026.
 //   SPLIT (cam.flat): draws side-on from the south (the near side only, y ignored). Clipped at the near plane: a close camera is safe.
 //   oars(cam, pose, u, o = { idle, side "R" | "L" }) -> { back, front, grips: { R, L }, tips: { R, L } } (each { x, y, k }); u 0..1 over 40 f: catch .0-.08 (blade drops in), pull .08-.5, lift .5-.6, return .6-.92 (feathered).
 //        R = the starboard oar = the ROWER'S RIGHT hand (he faces the stern); the grips are 18 cm from the handle end. idle: shipped (lying along the thwarts). back = the far oar, front = the near one.
@@ -194,7 +195,13 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
   const ep = env.map((y, i) => [lerp(x0, x1, (i + 0.5) / NB), y]).filter((p) => p[1] > -1e8), cid = LU.uid("sit");
   const clipD = ep.length ? pd([[-9000, -9000], [-9000, ep[0][1]], ...ep, [9000, ep[ep.length - 1][1]], [9000, -9000]]) : "";
   const sit = (svg) => `<clipPath id="${cid}"><path d="${clipD}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>`;
-  return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, sit, Q, near };
+  // lean(name, f = 0.6) -> deg (+ = clockwise on the screen): the sitters lean WITH the boat (shots 5, 20): f x the screen angle between the boat's up and the world's up at the seat
+  // ("stern" | "mid" | "bow" thwart). In a side view that is f x the pitch; from the stern, f x the roll. The pivot is the seat point at("seatMid") etc.: the seat stays on the board, the feet go with the body (hidden by the hull).
+  const lean = (name, f = 0.6) => {
+    if (cam.flat) return 0; const X = BOAT.thwarts[{ stern: 0, mid: 1, bow: 2 }[name]], p0 = bp([X, 0, BOAT.seat]), a = cam.project(p0), c = cam.project(bp([X, 0, BOAT.seat + 40])), w = cam.project([p0[0], p0[1], p0[2] + 40]);
+    const ang = (u, v) => Math.atan2(v.x - u.x, -(v.y - u.y)) * 180 / Math.PI; let d = ang(a, c) - ang(a, w); if (d > 180) d -= 360; if (d < -180) d += 360; return f * d;
+  };
+  return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, sit, lean, Q, near };
 }
 const HOOK = [178, 0, 157];
 // sit the boat on the water: raise pose.h until the lowest point of the hull is a keel (15 cm) deep (for the stood-on-end poses)

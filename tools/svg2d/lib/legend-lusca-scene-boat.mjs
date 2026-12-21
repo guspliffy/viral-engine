@@ -99,10 +99,7 @@ export function scene(x, t, o = {}) {
   const bp = (p) => { const q = b.Q.P(p); return { x: q.x, y: q.y, k: q.k }; };
   const pt = (p) => { const q = cam.project(p); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
   const seatX = { stern: LP.BOAT.thwarts[0], mid: LP.BOAT.thwarts[1], bow: LP.BOAT.thwarts[2] };
-  const leanOf = (name, f = 0.6) => {   // the boat's tilt on the screen at that seat, x f (deg, + = clockwise): 0.6 x pitch in a side view
-    if (flat) return 0; const X = seatX[name], p0 = b.Q.bp([X, 0, LP.BOAT.seat]), p1 = b.Q.bp([X, 0, LP.BOAT.seat + 40]), a = cam.project(p0), c = cam.project(p1), w = cam.project([p0[0], p0[1], p0[2] + 40]);
-    const ang = (u, v) => Math.atan2(v.x - u.x, -(v.y - u.y)) * 180 / Math.PI; let d = ang(a, c) - ang(a, w); if (d > 180) d -= 360; if (d < -180) d += 360; return f * d;
-  };
+  const leanOf = (name, f = 0.6) => b.lean(name, f);   // boat.mjs: the seat's screen tilt x f
   let want = { boy: null, papa: null };
   const ctx = {
     S, cam, b, x, t, u: x.u, view, flat, bp, pt, oar,
@@ -133,7 +130,7 @@ export function scene(x, t, o = {}) {
   else for (const who of order) {
     const st = want[who]; if (!st) continue;
     const person = pl[who], pose2 = { ...st.pose, wet: x.wet }, at = st.at, id = LU.uid("pp");
-    let svg = slim(drawLayered(person, pose2, at), o.slim ?? 0.55) + (st.after ?? "");
+    let svg = slim(drawLayered(person, pose2, at), o.slim ?? clamp(0.0038 * at.k, 0.5, 0.9)) + (st.after ?? "");
     const lean = o.lean && st.seat ? leanOf(st.seat, 0.6 * o.lean) : 0, pv = st.seat ? b.at("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)) : { x: at.x, y: at.y };
     if (Math.abs(lean) > 0.01) svg = `<g transform="rotate(${f1(lean)} ${f1(pv.x)} ${f1(pv.y)})">${svg}</g>`;
     const heads = who === "papa" ? 6.8 : 5.0, k = at.k, aw = { x: at.x, y: at.y, k };
@@ -162,7 +159,8 @@ export function scene(x, t, o = {}) {
       ropePts = [a, to]; ropeBack = w.back; ropeFront = w.front + ropeSvg([a, to], m, t, { k: I.at.k, sag: r.sag, u: r.u, sway: r.sway, w: r.w, seed: r.seed });
     }
   }
-  const L = o.lusca ? o.lusca({ ...ctx, faces: faceBoxes(), ropePts, info }) ?? {} : {};   // after the people and the rope: the creature can walk on their faces and the line
+  const L0 = o.lusca ? o.lusca({ ...ctx, faces: faceBoxes(), ropePts, info }) ?? {} : {}, L = {};
+  for (const k of ["back", "mid", "over", "front", "below"]) { const v = L0[k]; L[k] = typeof v === "string" ? v : v?.svg ?? (v?.back != null ? v.back + (v.front ?? "") : ""); }   // a K.* result is accepted as it is   // after the people and the rope: the creature can walk on their faces and the line
   // ---- stack
   const skin = b.back + b.inside + netSvg + (oar?.back ?? "") + (shipped ? oar?.front ?? "" : "") + (X.mid ?? "") + (L.mid ?? "");
   const side = flat || base === "BOAT-S" || base === "LINE", ropeOver = o.rope?.over ?? side;   // in a side view the line lies on / over the gunwale: it is drawn after the hull front

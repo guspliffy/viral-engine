@@ -70,7 +70,13 @@ export const FRAMES = [
   { id: "18-44.3", t: 44.3, build: (x, t, st) => shot18(x, t, st) },
   { id: "19-46.5", t: 46.5, build: (x, t, st) => shot19(x, t, st) },
   { id: "20A-47.6", t: 47.6, build: (x, t, st) => shot20(x, t, st) },
+  { id: "8B-15.0", t: 15.0, build: (x, t, st) => shot8B(x, t, st) },
 ];
+// shot 8B: HIGH: the boat rows right, two small shapes, the lantern a warm dot; the hole's shadow turns toward the boat (not on the director's proof list: the composer's HIGH view)
+function shot8B(x, t, st) {
+  const u = t - x.t0;
+  return scene(x, t, { stats: st, boy: () => ({}), papa: () => ({}), lusca: (c) => { const b = c.bp([-60, 0, 0]); return { back: K.holeShadow(u, { cx: 540, cy: 1000, rx: 380, ry: 380, follow: [b.x, b.y], amt: 0.62 }) }; } });
+}
 
 function shot1(x, t, st) {
   const u = t - x.t0, hand = (tt) => [548 + 10 * Math.sin(2.1 * (x.t0 + tt)), 1000];
