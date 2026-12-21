@@ -101,15 +101,15 @@ export function leanOver(A, t, o = {}) {
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
   exprWith(p, o.expr ?? "calm", val(o.look, t), blinkAt(t, o.blinks));
   handsOnLegs(P, p, "lap");
-  // the far arm folded across the gunwale in front of the chest: elbow on the far side, wrist crossing toward the near side; it lets go with the recoil
-  const T = torso(p, P), shF = far === "L" ? T.sL : T.sR, R = (v) => mv(T.Ru, v), fold = 1 - up;
-  const wrF = add(add(T.chest, R([-sf * 0.3, 0.02, 0.72])), [0, 0, 0]), elF = add(shF, R([sf * 0.75, -0.2, 0.45]));
-  const thigh = p.hands[far];
-  p.hands[far] = { at: wrF.map((v, i) => thigh.at[i] + (v - thigh.at[i]) * fold), elbow: elF.map((v, i) => thigh.elbow[i] + (v - thigh.elbow[i]) * fold), pose: "open" };
   // placement: the chest's front surface (0.75 up the torso) on the edge point, at the FULL lean: the pelvis then stays where the lean put it
   // through the recoil and the sit-up (the seat does not move; the trunk turns about the hips)
   const p0 = clone(p); p0.pitch = o.lean ?? 48; const T0 = torso(p0, P), Fp0 = add(add(T0.waist, mul(sub(T0.chest, T0.waist), 0.75)), mv(T0.Ru, [0, 0, 0.5 * P.torsoDepth])), q0 = project(Fp0, { x: 0, y: 0, k, yaw: Y }, Y);
   const edge = o.edge, at0 = { x: edge[0] - q0[0], y: edge[1] - q0[1], k, yaw: Y };
+  // the far arm folded ON the gunwale in front of the chest, along it: elbow on the far side (within the upper arm of the far shoulder), the wrist crossing toward
+  // the near side; fixed in the figure frame (the gunwale does not move); it lets go in 0.25 s with the recoil and goes back to the thigh
+  const shF = far === "L" ? T0.sL : T0.sR, Eraw = add(Fp0, [sf * 0.95, 0.15, 0.1]), dE = sub(Eraw, shF), E = add(shF, mul(unit(dE), Math.min(len(dE), 0.97 * P.ua))), W = add(E, [-sf * 0.97 * P.fa, 0, 0]);
+  const fold = (1 - ease((t - snT) / 0.25)) * (1 - up), thigh = p.hands[far];
+  p.hands[far] = { at: W.map((v, i) => thigh.at[i] + (v - thigh.at[i]) * fold), elbow: E.map((v, i) => thigh.elbow[i] + (v - thigh.elbow[i]) * fold), pose: "open" };
   const st = { pose: p, Y, x: 0 };
   // the near arm hangs to the water: reachTo on the near hand, weight 1 from the start; with the sit-up it goes back to the thigh (t1)
   const hand = (tt) => toHH(at0, o.hand(tt));
@@ -149,6 +149,9 @@ export function rowSeat(A, t, o = {}) {
   const gp = (tt) => (o.grips ? o.grips(tt) : geo(tt).grips), R = { t, t0: row[0] - 0.4, t1: row[1] + 0.5, ramp: 0.5, step: false, lean: 0, pose: "hold", reach: 0.97 };
   st = reachTo(A, st, near, (tt) => toHH(at, gp(tt)[0]), R);
   st = reachTo(A, st, far, (tt) => toHH(at, gp(tt)[1]), R);
+  // the elbows: out a little, down and BACK of the shoulders (reachTo's picture-plane pole sends a front 3/4 rower's elbow up and out like a wing)
+  const TT = torso(st.pose, P), wE = clamp(3 * r);
+  for (const S of [near, far]) { const h = st.pose.hands[S], sh = S === "L" ? TT.sL : TT.sR; if (h?.elbow) st.pose.hands[S] = { ...h, elbow: h.elbow.map((v, i) => v + (add(sh, [sdOf(S) * 0.45, -0.7, -0.8])[i] - v) * wE) }; }
   return finish(A, st.pose, Y, at, { near, far, grips: gp(t), oarlocks: g.oarlocks, phase: g.phase, row: r });
 }
 
@@ -186,29 +189,31 @@ export function forearm(A, s, side) {
 }
 const placeFloor = (o, k, Y) => ({ x: o.x ?? 540, y: o.y ?? 1500, k, yaw: Y, ...(o.on ? { on: o.on } : {}) });
 export function pullArm(A, t, o = {}) {
-  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? 35 * A.dir, near = nearOf(Y), far = other(near), L = clamp(o.lean ?? 0.8), dirx = Math.sign(Math.sin(Y * D2R)) || 1;
+  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? 35 * A.dir, near = nearOf(Y), far = other(near), L = clamp(val(o.lean ?? 0.8, t)), dirx = Math.sign(Math.sin(Y * D2R)) || 1;
   if (!o.grab) throw new Error("pullArm: o.grab (t) -> [x, y] is required");
   const slipAt = o.slipAt ?? 1.2, slipX = ((o.slip ?? 10) / HH_CM) * ease((t - slipAt) / 0.35) * dirx;   // hh toward the man: the sand gives way
-  const p = clone(stand(t, { contra: A.dir, blinks: o.blinks ?? [] }, P));
-  // braced: the front foot (toward the man) forward, the back foot behind and toes out, the hips back, the trunk leaning back
-  const sz = 0.45 * L;
-  p.feet = { ...p.feet, L: { ball: [p.feet.L.ball[0], 0, sz], pitch: 0, planted: true, yaw: 0 }, R: { ball: [p.feet.R.ball[0], 0, -sz - 0.05], pitch: 0, planted: true, yaw: 0 } };
-  if (near === "L") { /* both feet exist on both sides: the near foot forward in the picture */ }
-  p.pitch = -24 * L; p.side = 0; p.roll = 0; p.head = { ...p.head, nod: 0.5 * 24 * L };
-  // the root: hips back, as low as the legs allow (knees bent)
-  const th = P.thigh + P.shin;
-  let ry = Infinity; const rz = -0.3 * L - 0.02;
-  for (const S of ["L", "R"]) { const b = p.feet[S].ball, dx = sdOf(S) * P.hw - b[0], dz = b[2] - rz, ankY = P.ankle, q = (0.93 * th) ** 2 - dx * dx - dz * dz; if (q > 0) ry = Math.min(ry, ankY + Math.sqrt(q)); }
-  p.root = [0, Number.isFinite(ry) ? ry : p.root[1], rz];
-  p.legPoles = { L: [0.2, -0.3, 1], R: [-0.2, -0.3, 1] };
-  p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
-  exprWith(p, o.expr ?? "fear", val(o.look, t), blinkAt(t, o.blinks));
-  const at = placeFloor(o, k, Y);
-  let st = { pose: p, Y, x: slipX };
-  const g1 = (tt) => toHH(at, o.grab(tt)), g2 = (tt) => toHH(at, o.grab2 ? o.grab2(tt) : add2(o.grab(tt), [0, 0.3 * k])), R = { t, t0: -100, ramp: o.from ?? 0.5, step: false, lean: 0, pose: "hold", reach: 0.97 };
-  st = reachTo(A, st, near, (tt) => { const q = g1(tt); return [q[0], q[1]]; }, R);
-  st = reachTo(A, st, far, (tt) => { const q = g2(tt); return [q[0], q[1]]; }, R);
-  return { pose: st.pose, yaw: Y, x: slipX, at: { ...at, x: at.x + slipX * k }, near, far, hands: [o.grab(t), o.grab2 ? o.grab2(t) : add2(o.grab(t), [0, 0.3 * k])], slip: slipX };
+  // braced stance, FIXED for the whole move (the feet are planted, they never change with `lean`): the front foot (toward the man) 0.45 hh ahead of the hips' rest, the
+  // back foot 0.5 behind; `lean` moves the hips back and the trunk, the legs follow by IK. The first 0.5 s is a bridge from the rest stand into it (the feet step).
+  const brace = (Lv) => {
+    const p = clone(stand(t, { contra: A.dir, blinks: [] }, P));
+    p.feet = { ...p.feet, L: { ball: [p.feet.L.ball[0], 0, 0.45], pitch: 0, planted: true, yaw: 0 }, R: { ball: [p.feet.R.ball[0], 0, -0.5], pitch: 0, planted: true, yaw: 0 } };
+    p.pitch = -24 * Lv; p.side = 0; p.roll = 0; p.head = { ...p.head, nod: 0.5 * 24 * Lv };
+    const th = P.thigh + P.shin, rz = -0.3 * Lv - 0.02;
+    let ry = Infinity;
+    for (const S of ["L", "R"]) { const b = p.feet[S].ball, dx = sdOf(S) * P.hw - b[0], dz = b[2] - rz, q = (0.95 * th) ** 2 - dx * dx - dz * dz; if (q > 0) ry = Math.min(ry, P.ankle + Math.sqrt(q)); }
+    p.root = [0, Number.isFinite(ry) ? ry : p.root[1], rz];
+    p.legPoles = { L: [0.2, -0.3, 1], R: [-0.2, -0.3, 1] };
+    p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
+    return { pose: p, Y, x: 0 };
+  };
+  const from = o.step === false ? 0 : 0.6;
+  const rest = A.rest(t), st0 = t < from ? bridge({ pose: rest.pose, Y, x: 0 }, brace(clamp(val(o.lean ?? 0.8, from))), t / from) : brace(L);
+  let st = { pose: clone(st0.pose), Y, x: slipX };
+  exprWith(st.pose, o.expr ?? "fear", val(o.look, t), blinkAt(t, o.blinks));
+  const at = placeFloor(o, k, Y), g2f = o.grab2 ?? ((tt) => add2(o.grab(tt), [0, 0.3 * k])), R = { t, t0: -100, ramp: o.from ?? 0.5, step: false, lean: 0, pose: "hold", reach: 0.97 };
+  st = reachTo(A, st, near, (tt) => toHH(at, o.grab(tt)), R);
+  st = reachTo(A, st, far, (tt) => toHH(at, g2f(tt)), R);
+  return { pose: st.pose, yaw: Y, x: slipX, at: { ...at, x: at.x + slipX * k }, near, far, hands: [o.grab(t), g2f(t)], slip: slipX };
 }
 const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
 
