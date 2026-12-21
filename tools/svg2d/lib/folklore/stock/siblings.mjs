@@ -39,6 +39,7 @@ import { actor } from "./actions.mjs";
 import { live } from "./life.mjs";
 import { drawLayered } from "./layers.mjs";
 import { holdProp } from "./hold.mjs";
+import { embraceHeads } from "./embrace.mjs";
 import * as BP from "../../legend-bek-props.mjs";
 
 export const KS = 23 / 28;                                       // Sam's k over June's k at the same depth (BW.HH: cm per head height)
@@ -127,9 +128,10 @@ const fxOf = (Y) => (Math.sin(Y * D2R) >= 0 ? 1 : -1);          // the screen di
 function reachPath(f, S, stops, o = {}) {
   const shS = f.sh(S), P = f.P, palm = o.palm ?? palmOf(P), cur = f.pose.hands?.[S];
   let w = cur?.at ? wristOf(f, S, cur) : [0, -1.9], side = o.side ?? 1;
+  const lastP = stops.at(-1), pref = lastP.pref ?? o.pref;
+  if (pref) side = sideFor(P.ua, P.fa, [(lastP.at[0] - shS[0]) / f.sc, (lastP.at[1] - shS[1]) / f.sc], pref);   // ONE elbow side per arm and call: it never flips on the way
   for (const st of stops) {
     const r = [(st.at[0] - shS[0]) / f.sc, (st.at[1] - shS[1]) / f.sc];
-    if (st.pref || o.pref) side = sideFor(P.ua, P.fa, r, st.pref ?? o.pref);
     const w1 = wristFor(P, r, side, palm); w = [lerp(w[0], w1[0], st.r), lerp(w[1], w1[1], st.r)];
   }
   return armSpec(f, S, w, side, { pose: o.pose, touch: o.touch });
@@ -175,9 +177,9 @@ MOVES.holdTight = {
     };
   },
   hands(t, o, { J, S, Y, pl }) {
-    const hold = o.hold ?? 2.0, keep = o.exit === false ? 1 : 1 - ramp(t, 0.7 + hold, 0.55), u = ramp(t, 0.15, 0.55) * keep, oJ = J.A.person.owner, oS = S.A.person.owner;
+    const hold = o.hold ?? 2.0, keep = o.exit === false ? 1 : 1 - ramp(t, 0.7 + hold, 0.55), u = ramp(t, 0.1, 0.8) * keep, oJ = J.A.person.owner, oS = S.A.person.owner;
     const near = pl.dx < 0 ? "R" : "L", rib = (x, y, z) => J.scr(add(add(J.T.waist, mul(sub(J.T.chest, J.T.waist), y)), [x, 0, z]));
-    const back = S.scr(add(add(S.T.waist, mul(sub(S.T.chest, S.T.waist), 0.6)), [0, 0, -0.1])), fl = rib(0.2, 0.3, 0.3), fr = rib(-0.2, 0.55, 0.3);
+    const back = S.scr(add(add(S.T.waist, mul(sub(S.T.chest, S.T.waist), 0.6)), [0, 0, -0.1])), fl = rib(0.2, 0.08, 0.3), fr = rib(-0.2, 0.26, 0.3);
     const hJ = reach(J, near, back, 1, { r: u, touch: { id: oS }, pref: [0, -1] });
     const sS = { L: reach(S, "L", fl, 1, { r: u, pose: "hold", touch: { id: oJ }, pref: outPref(S, "L") }), R: reach(S, "R", fr, 1, { r: u, pose: "hold", touch: { id: oJ }, pref: outPref(S, "R") }) };
     return { J: { [near]: hJ }, S: sS, over: u > 0.02 ? [{ who: "J", side: near, from: "elbow" }] : [], pts: { rib: fl, fist: fl, back }, order: ["J", "S"] };
@@ -215,7 +217,7 @@ MOVES.hangOnArm = {
     };
   },
   hands(t, o, { J, S, Y }) {
-    const at = o.at ?? 0.8, hold = o.hold ?? 2.4, tOut = at + 0.6 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.55), tug = ramp(t, at + 0.05, 0.5) * keep, rch = ramp(t, 0, 0.5) * keep;
+    const at = o.at ?? 0.8, hold = o.hold ?? 2.4, tOut = at + 0.6 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.55), tug = ramp(t, at + 0.05, 0.6) * keep, rch = ramp(t, 0, 0.9) * keep;
     const n = nearOf(Y), fa = farOf(Y), fx = fxOf(Y), oJ = J.A.person.owner, oS = S.A.person.owner, cam = o.cam;
     // the door point: o.hand (px with o.cam, or stage hh), else 1.55 hh ahead of her far shoulder at her base height
     let D;
@@ -223,9 +225,9 @@ MOVES.hangOnArm = {
     else { const base = frame(J.A, shape(J.A, 0, Y, {}).pose, Y, J.ox, 1), sh = base.sh(fa); D = [sh[0] + fx * 1.55, sh[1] + 0.1]; }
     const hFar = reachPath(J, fa, [{ at: D, r: rch }], { pref: [0, -1], pose: "open" });
     // her near arm hangs; the pull swings the wrist back and the arm straight (a hanging forearm for Sam to hold)
-    const w0 = wristOf(J, n, J.pose.hands[n]), wA = ramp(t, at - 0.5, 0.5) * keep, w = [lerp(w0[0], fx * (0.85 - 0.12 * tug), wA), lerp(w0[1], -1.6, wA)], side = sideFor(J.P.ua, J.P.fa, w, [-fx * 0.5, -1]);
+    const w0 = wristOf(J, n, J.pose.hands[n]), wA = ramp(t, at - 0.7, 0.7) * keep, w = [lerp(w0[0], fx * (0.85 - 0.12 * tug), wA), lerp(w0[1], -1.6, wA)], side = sideFor(J.P.ua, J.P.fa, w, [-fx * 0.5, -1]);
     const hNear = armSpec(J, n, w, side, { pose: "open", touch: { id: oS } }), [el, wr] = forearmOf(J, n, hNear), pf = (q) => [el[0] + (wr[0] - el[0]) * q, el[1] + (wr[1] - el[1]) * q];
-    const p1 = pf(0.42), p2 = pf(0.78), g = ramp(t, at - 0.35, 0.35) * keep;
+    const p1 = pf(0.42), p2 = pf(0.78), g = ramp(t, at - 0.5, 0.5) * keep;
     const sS = { [n]: reachPath(S, n, [{ at: p1, r: g }], { pref: [-fx * 0.2, -1], pose: "hold", touch: { id: oJ } }), [fa]: reachPath(S, fa, [{ at: p2, r: g }], { pref: [-fx * 0.2, -1], pose: "hold", touch: { id: oJ } }) };
     return { J: { [fa]: hFar, [n]: hNear }, S: sS, over: [], pts: { hand: D, fore: [el, wr] }, order: ["J", "S"] };
   },
@@ -244,7 +246,7 @@ MOVES.warmHand = {
     };
   },
   hands(t, o, { J, S, Y }) {
-    const at = o.at ?? 0.8, hold = o.hold ?? 3.0, tOut = at + 0.7 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.8), up = ramp(t, at, 0.7) * keep, YS = S.Y, fs = fxOf(YS);
+    const at = o.at ?? 0.8, hold = o.hold ?? 3.0, tOut = at + 0.7 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.8), up = ramp(t, at, 1.0) * keep, YS = S.Y, fs = fxOf(YS);
     const m = S.mouth, H = [m[0] + fs * 0.42, m[1] - 0.12], nJ = nearOf(Y), nS = nearOf(YS), fS = farOf(YS), oJ = J.A.person.owner, oS = S.A.person.owner;
     const hJ = reachPath(J, nJ, [{ at: H, r: up }], { pref: [0, -1], pose: "open", touch: { id: oS } });
     const hS = { [nS]: reachPath(S, nS, [{ at: [H[0] + fs * 0.03, H[1] + 0.02], r: up }], { pref: [0, -1], pose: "open", touch: { id: oS } }), [fS]: reachPath(S, fS, [{ at: [H[0] - fs * 0.02, H[1] - 0.03], r: up }], { pref: [0, -1], pose: "open", touch: { id: oS } }) };
@@ -271,12 +273,12 @@ MOVES.phoneCall = {
     let hook; if (o.hook && cam) hook = [(o.hook[0] - cam.x) / cam.k, (cam.y - o.hook[1]) / cam.k]; else if (o.hook) hook = o.hook; else { const sh = J.sh(n); hook = [sh[0] + fx * 1.5, sh[1] + 0.05]; }
     const earP = J.head(-0.1 * fx * 0 - 0.08 * fx, 0.04);
     const grasp = ramp(t, take + 0.3, 0.1) * (1 - 0);
-    const hJ = reachPath(J, n, [{ at: hook, r: r1 }, { at: earP, r: r2 }], { pref: [0, -1], pose: grasp > 0.5 ? "hold" : "open", touch: { id: oJ } });
+    const hJ = reachPath(J, n, [{ at: hook, r: r1 }, { at: earP, r: r2 }], { pref: [fx * 0.7, -0.7], pose: grasp > 0.5 ? "hold" : "open", touch: { id: oJ } });
     // Sam: the near arm to her jumper hem and tugs (3 pulls), lets go, then reaches up for the receiver and stays 0.4 hh short
     const nS = nearOf(S.Y), hem = J.scr(add(J.T.root, [0, 0.55, -0.3])), pull = Math.sin(2 * Math.PI * 2.4 * Math.max(0, t - tg)) * ramp(t, tg, 0.15) * (1 - ramp(t, tg + 1.2, 0.2)), grab = ramp(t, tg - 0.45, 0.4) * (1 - ramp(t, tg + 1.3, 0.3));
     const shS = S.sh(nS), up = [earP[0], earP[1]], dv = [up[0] - shS[0], up[1] - shS[1]], dl = Math.hypot(dv[0], dv[1]) || 1, tipT = [up[0] - dv[0] / dl * 0.4, up[1] - dv[1] / dl * 0.4];
     const rE = ramp(t, rc, 0.5) * (1 - ramp(t, tOut + 0.3, 0.5));
-    const hS = reachPath(S, nS, [{ at: [hem[0] - fx * 0.12 * pull, hem[1] - 0.04], r: grab }, { at: tipT, r: rE }], { pref: [0, -1], pose: rE > 0.3 ? "open" : "hold", touch: { id: oJ } });
+    const hS = reachPath(S, nS, [{ at: [hem[0] - fx * 0.12 * pull, hem[1] - 0.04], r: grab }, { at: tipT, r: rE }], { pref: [-fx * 0.6, -0.8], pose: rE > 0.3 ? "open" : "hold", touch: { id: oJ } });
     return { J: { [n]: hJ }, S: { [nS]: hS }, over: [], pts: { grip: earP, hook, ear: earP, side: n, sam: tipT }, order: ["J", "S"] };
   },
 };
@@ -293,7 +295,7 @@ MOVES.takeRun = {
     };
   },
   hands(t, o, { J, S, Y }) {
-    const dark = o.dark ?? 2.0, out = o.exit === false ? 0 : ramp(t, dark + 1.0, 0.55), a = ramp(t, 0.2, 0.7) * (1 - out), b = ramp(t, 0.5, 0.9) * (1 - out), fx = fxOf(Y), n = nearOf(Y);
+    const dark = o.dark ?? 2.0, out = o.exit === false ? 0 : ramp(t, dark + 1.0, 0.55), a = ramp(t, 0.2, 1.0) * (1 - out), b = ramp(t, 0.5, 1.2) * (1 - out), fx = fxOf(Y), n = nearOf(Y);
     const gap = lerp(1.1, o.gap ?? 0.3, ramp(t, 0.9, Math.max(0.2, dark - 0.9))), sh = J.sh(n), Hj = [sh[0] - fx * 1.75, sh[1] - 0.45];
     const hJ = reachPath(J, n, [{ at: Hj, r: a }], { pref: [0, -1], pose: "open" });
     const nS = nearOf(S.Y), tgt = [Hj[0] - fx * gap, Hj[1] - 0.02], hS = reachPath(S, nS, [{ at: tgt, r: b }], { pref: [0, -1], pose: "open" });
@@ -342,6 +344,7 @@ export function sib(name, J, S, t, o = {}) {
     LIVE.set(key, L);
   }
   const stJ = L.J ? L.J(tt) : null, stS = L.S ? L.S(tt) : null;
+  if (stJ) embraceHeads({ F: stJ, K: stJ }, J, J); if (stS) embraceHeads({ F: stS, K: stS }, S, S);   // head-neck <= 30 deg on screen (the stock fit), after live
   // Sam's place from June's (her frame: dx her left, dz forward) -> stage x; the pair is centred
   const sx = hasJ && hasS ? pl.dx * c + pl.dz * s : 0, oxJ = -sx / 2, oxS = hasJ ? oxJ + sx : 0, sdepth = -pl.dx * s + pl.dz * c;
   const fJ = hasJ ? frame(J, stJ.pose, stJ.yaw, oxJ + (stJ.x ?? 0), 1) : null, fS = hasS ? frame(S, stS.pose, stS.yaw, oxS + (stS.x ?? 0) * KS, KS) : null;
