@@ -53,9 +53,9 @@ if (what === "mirror") {
     const arm = (q, s) => `<path d="${LD.smoothPath([[x + s * k * 0.4, y + k * 0.95], [x + s * k * 0.75, y + k * 1.35], [q[0] - s * k * 0.02, q[1] + k * 0.95], [q[0] + s * k * 0.23, q[1] + k * 0.28], [q[0] - s * k * 0.17, q[1] + k * 0.24], [q[0] - s * k * 0.2, q[1] + k * 0.8]], true, 0.6)}" fill="${red}" ${I}/>`, hand = (q, side, ang) => `<path d="${LD.smoothPath(FR.handOutline({ x: q[0], y: q[1], k: k * 0.62, side, ang }), true, 0.95)}" fill="${sk}" ${I}/>`;
     return { under: (hd?.back ?? "") + `<path d="${LD.smoothPath([[x - k * 0.2, y + k * 0.5], [x - k * 0.62, y + k * 0.8], [x - k * 0.8, y + 3 * k], [x + k * 0.8, y + 3 * k], [x + k * 0.62, y + k * 0.8], [x + k * 0.2, y + k * 0.5]], true, 0.6)}" fill="${red}" ${I}/>` + (hd?.front ?? `<circle cx="${x}" cy="${y}" r="${k * 0.45}" fill="${sk}" ${I}/>`) + arm(a, -1) + arm(b, 1), hands: hand(a, "R", -7) + hand(b, "L", 7) }; };
   cell("key-I7b", 1080, 1155, 290, () => key("key-I7b", 0, 0, 941, 900, 1080, 1155), "match");
-  cell("behindGlass, BENCH", 640, 920, 440, () => `<g transform="translate(-220 -20)">` + room(vB, []) + MI.behindGlass(vB, DW.MIRROR_AT[28], { person: girl, inside: (V, near) => room(V, ["mama28"], { near, wall: true }) }) + "</g>", "match");
+  cell("behindGlass, BENCH", 640, 920, 440, () => `<g transform="translate(-220 -20)">` + room(vB, []) + MI.behindGlass(vB, DW.MIRROR_AT[28], { person: girl, ...MI.GLASS28, inside: (V, near) => room(V, ["mama28"], { near, wall: true }) }) + "</g>", "match");
   cell("carving 1:1", 640, 420, 620, () => { const q = { ...F, F: 2700, cy: 720 }; return `<g transform="translate(-220 -340)">${bg(1080, 1555)}${MI.dgMirror(q, mf, { inside: () => `<rect x="-200" width="1500" height="1600" fill="${M.wall}"/>` })}</g>`; }, 2);
-  cell("blow back", 1080, 1155, 290, () => room(vB, []) + MI.behindGlass(vB, DW.MIRROR_AT[28], { person: girl, close: 0.45, frost: 0.6, t: 0.22, t0: 0, inside: (V, near) => room(V, ["mama28"], { near, wall: true }) }), "match");
+  cell("blow back", 1080, 1155, 290, () => room(vB, []) + MI.behindGlass(vB, DW.MIRROR_AT[28], { person: girl, ...MI.GLASS28, close: 0.45, frost: 0.6, t: 0.22, t0: 0, inside: (V, near) => room(V, ["mama28"], { near, wall: true }) }), "match");
 }
 if (what === "pane") {
   cell("key-I1", 1080, 1920, 380, () => key("key-I1", 0, 0, 941, 1672, 1080, 1920));

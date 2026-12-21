@@ -5,7 +5,7 @@
 // dgMirror(view, m, o) -> svg             frame + pane. Seen from behind it draws mirrorBack by itself, edge on it shows the thickness: safe for any pose.
 //    o  inside: (V2, near) => svg         THE SAME room and people, drawn with the view V2 (people through DW.place(V2, spot)), already WITHOUT the double. Leave out everything whose DW.camera(V2).depth < near. No flip, no clip: done here.
 //       zoom 1, pan [dx, dy] px (a cheat: the reflection slides in the glass). Shot 15 = MI.GLASS15 { zoom: 0.56, pan } : Mama and Klara whole on the right, a clean gap of night on the left | dim 0..1 (0 = clear, 0.4 = a dark room) | tint 0.14 (cool glass) | glare 0..1 (where the two hand-cut glare strokes stand, 0.3 = rest; run it for a sweep) or null
-//       tremble [dx, dy] px (only what is in the glass moves; blows().shake) | frost 0..1 | { grow, amt } (ferns from the rim) | over: svg in the glass above the reflection, below the frost | top: svg above the frost, below the glare | detail 1 | 0 (light frame, for a mirror under 220 px wide; chosen by itself)
+//       tremble [dx, dy] px (only what is in the glass moves; blows().shake) | frost 0..1 | { grow, amt 1 (size), right 1 (size of the fan in the upper right corner) } (ferns from the rim) | over: svg in the glass above the reflection, below the frost | top: svg above the frost, below the glare | detail 1 | 0 (light frame, for a mirror under 220 px wide; chosen by itself)
 //       tint and dim lie over the reflection, so its people are a little cooler than the real ones.
 // mirrorFront(view, m, o) -> svg          only the frame (nothing in the hole).    paneOf(view, m, grow 0) -> [[x, y] x 40]  the oval on screen;  paneBox(view, m) -> { x, y (middle), w, h, l, r, t, b } px
 // mirrorBack(view, m) -> svg              26: planks, two cross bars, wire, two nails
@@ -16,7 +16,7 @@
 //
 // behindGlass(view, m, o) -> svg          28: Klara INSIDE the mirror, close behind the pane, no reflection
 //    o  person: (p) => svg | { under, hands }    p = { x, y (head middle), k (px per hh), palmL: [x, y], palmR: [x, y] (palms ON the glass, screen left / right), blow (see blows), press 0..1 }. `under` (body, head) lies below the frost, `hands` above the ferns that ring them.
-//       inside: (V2, near) => svg (the reflected room and Mama with the EMPTY shawl) | zoom, dim 0.25, tint as dgMirror | t, t0 (seconds; the first blow) | frost 0..1 (rim, default 1) | close 0..1 (ferns round the palms, default 1) | big 1 (size of the girl)
+//       inside: (V2, near) => svg (the reflected room and Mama with the EMPTY shawl) | zoom, dim 0.25, tint, pan as dgMirror. Spread MI.GLASS28 into o: then Mama with the empty shawl shows small at the upper right beside Klara's head, not hidden behind it | t, t0 (seconds; the first blow) | frost 0..1 (rim, default 1) | close 0..1 (ferns round the palms, default 1) | big 1 (size of the girl)
 // blows(t, t0 = 0) -> { press (1 = palms on the glass), back 0..1 (hands drawn back), hit 0..1 (just landed), shake [dx, dy] <= 2 px, n }     3 blows, 9 f each. Both hands, or one: use blows(t, t0 + 0.15) for the other.
 //
 // dgPane(view, t, o) -> svg               the WINDOW GLASS edge on, for the views PANE and PANE-PALM (camera in the plane x = 0): draw it AFTER room, yard and both girls (it is nearest where it stands, the girls end 60 px before it).
@@ -26,7 +26,7 @@
 //    p { x (the line between the palms), y, w 420 (half width it runs), h 900 }.   Before: left cold, right warm. After: left warm, right cold.
 //    cut(cold, warm): the SAME drawing (two hands / two girls) once with LD.person(col, "out") and once with MI.emberLit(col) (LD's "in" is nearly blue at mood 1 / 0, it reads cold): returns both, each cut to its light.   whereL / whereR = 0 in .. 1 out: the cheap way, one number per girl: mix(emberLit, person("out"), whereL).
 //    rim = a thin gold edge at the running front (draw it over the hands; it is 0 at u 0 and 1)
-// Weight: frame 20-26 KB, back 5 KB, pane with frost 30 KB, frost rim 14 KB; the reflection costs what the caller draws.
+// Weight: frame 34 KB, back 16 KB, dgPane with frost 45 KB, behindGlass 74 KB without the girl and the reflection; the reflection costs what the caller draws.
 import * as LD from "./legend-dg-look.mjs"; import * as DW from "./legend-dg-world.mjs"; import * as FR from "./legend-dg-frost.mjs";
 const { hash, clamp, lerp, mix, E, M, W, H } = LD, R = Math.PI / 180;
 const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : q.toString().replace(/^(-?)0\./, "$1."); }, pr = (x, y) => { const s = f1(y); return f1(x) + (s[0] === "-" ? s : " " + s); }, ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -104,7 +104,7 @@ export function mirrorEdge(view, m, side = "L", v = 0.5) { const L = plane(view,
 
 const glareOf = (L, g) => { const X = lerp(-34, 40, clamp(g)), Q = (S) => S.map(([x, y, c]) => [...L.P(X + x + y * 0.62, y), c]), a = Q([[-4.6, -36, 1], [-4.2, 0], [-4.8, 36, 1], [2.6, 36, 1], [2, 4], [2.8, -36, 1]]), b = Q([[6, -36, 1], [6.4, 2], [5.8, 36, 1], [8.2, 36, 1], [8, -4], [8.6, -36, 1]]); return `<path d="${curve(a)}${curve(b)}" fill="${mix(E.frost, "#ffffff", 0.4)}" opacity=".13"/>`; };
 function rimFrost(L, fr) {      // ferns from the oval: heavy below, two fans in the upper corners (key-I7b)
-  const o = typeof fr === "number" ? { grow: fr } : fr; if (!(o.grow > 0.005)) return ""; const A = o.amt ?? 1, w = L.s * DW.MIRROR.pw, pts = [], add = (a, h, lean, dl) => { const c = Math.cos(a * R), s = Math.sin(a * R), x = Math.sign(c) * Math.abs(c) ** (2 / EXP) * PW, y = Math.sign(s) * Math.abs(s) ** (2 / EXP) * PH, p = L.P(x, y), q = L.P(x * 0.8, y * 0.8); pts.push({ x: p[0], y: p[1], ang: Math.atan2(q[1] - p[1], q[0] - p[0]) / R + lean, h: h * w * A, delay: dl }); };
+  const o = typeof fr === "number" ? { grow: fr } : fr; if (!(o.grow > 0.005)) return ""; const A = o.amt ?? 1, w = L.s * DW.MIRROR.pw, pts = [], add = (a, h, lean, dl) => { const c = Math.cos(a * R), s = Math.sin(a * R), x = Math.sign(c) * Math.abs(c) ** (2 / EXP) * PW, y = Math.sign(s) * Math.abs(s) ** (2 / EXP) * PH, p = L.P(x, y), q = L.P(x * 0.8, y * 0.8); pts.push({ x: p[0], y: p[1], ang: Math.atan2(q[1] - p[1], q[0] - p[0]) / R + lean, h: h * w * A * (a > 0 && a < 90 ? o.right ?? 1 : 1), delay: dl }); };
   for (const [a, h, l, d] of [[-14, 0.2, 40, 0.3], [-30, 0.3, 20, 0.15], [-44, 0.38, 8, 0], [-58, 0.32, 24, 0.1], [-74, 0.2, 10, 0.25], [-97, 0.16, 0, 0.4], [-112, 0.24, -14, 0.2], [-128, 0.34, -18, 0.05], [-146, 0.28, -14, 0.15], [-164, 0.18, -36, 0.3], [30, 0.17, -20, 0.35], [44, 0.27, -12, 0.12], [58, 0.24, 14, 0.2], [74, 0.14, 24, 0.4], [106, 0.14, -26, 0.4], [122, 0.24, -12, 0.2], [136, 0.28, 12, 0.1], [152, 0.18, 22, 0.35]]) add(a, h, l, d);
   return FR.frost(pts, o.grow, { seed: o.seed ?? 5, full: 0.42, lay: 0, lod: 1 });
 }
@@ -118,6 +118,7 @@ export function dgMirror(view, m0, o = {}) {
   g += `<path d="${curve(oval(0, 28).map(([x, y]) => L.P(x, y)))}${curve(oval(0, 28).map(([x, y]) => L.P(x * 0.985 + 0.75, y * 0.985 - 0.9)))}" fill-rule="evenodd" fill="${E.vig}" opacity=".5"/><path d="${Q(-1.1, 3, 13)}" fill="none" stroke="${E.frost}" stroke-width="${f1(w * 0.7)}" stroke-linecap="round" opacity=".55"/><path d="${Q(-1.1, 24, 30)}" fill="none" stroke="${E.frost}" stroke-width="${f1(w * 0.5)}" stroke-linecap="round" opacity=".35"/>`;
   return C.pre + `<clipPath id="${id}"><path d="${C.hole}"/></clipPath><g clip-path="url(#${id})">${g}</g>` + C.svg + `<path d="${C.hole}" fill="none" stroke="${M.ink}" stroke-width="${f1(w * 1.3)}"/>`;
 }
+export const GLASS28 = { zoom: 0.55, pan: [168, -300], big: 0.84, frost: { grow: 1, right: 0.62 } };
 export const GLASS15 = { zoom: 0.56, pan: [14, 0] };
 export function inGlass(view, m0, who, zoom = 1, pan = [0, 0]) { const V = DW.reflect(vw(view), poseOf(m0), zoom), p = DW.place(V.view, who); return { ...p, sx: 1080 - p.x + pan[0], sy: p.y + pan[1] }; }
 
@@ -125,7 +126,7 @@ export function mirrorSpin(u, o = {}) {
   const A = poseOf(o.from ?? "wall"), B = poseOf(o.to ?? 15), key = (K) => { let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++; return lerp(K[i][1], K[i + 1][1], ease((u - K[i][0]) / (K[i + 1][0] - K[i][0]))); }; u = clamp(u);
   const go = key([[0, 0], [0.14, 0.035], [0.78, 1.0], [1, 1]]), dy = B.yaw - A.yaw, yaw = A.yaw + key([[0, 0], [0.14, -5], [0.4, -44], [0.8, dy + 7], [0.9, dy - 2], [1, dy]]), lift = key([[0, 0], [0.09, 6], [0.2, 3], [0.55, 9], [0.8, -2.5], [0.92, 0.6], [1, 0]]), tilt = key([[0, 0], [0.09, 9], [0.45, -6], [0.8, 3], [0.92, -1], [1, 0]]);
   const e = 0.004, sp = u < 0.14 || u > 0.9 ? 0 : Math.sin(Math.PI * (u - 0.14) / 0.76);
-  return { m: { at: [lerp(A.at[0], B.at[0], go) + 26 * Math.sin(Math.PI * go), lerp(A.at[1], B.at[1], go), lerp(A.at[2], B.at[2], go) + lift], yaw: u >= 1 ? B.yaw : yaw, tilt: (B.tilt || 0) * go + tilt }, glare: u < 0.45 ? 0.05 : lerp(0.0, 1, ease((u - 0.5) / 0.4)) * (u < 0.92 ? 1 : 1) + (u > 0.9 ? -0.7 * ease((u - 0.9) / 0.1) : 0), fast: sp };
+  return { m: { at: [lerp(A.at[0], B.at[0], go) + 26 * Math.sin(Math.PI * go), lerp(A.at[1], B.at[1], go), lerp(A.at[2], B.at[2], go) + lift], yaw: u >= 1 ? B.yaw : yaw, tilt: (B.tilt || 0) * go + tilt }, glare: lerp(1, 0.3, ease((u - 0.42) / 0.5)), fast: sp };
 }
 
 // ---- Klara behind the glass
@@ -135,7 +136,7 @@ export function blows(t, t0 = 0) {
   return { press: 1 - b, back: b, hit, shake: [clamp(sx, -2, 2), clamp(sy, -2, 2)], n: n + (q >= 7.2 ? 1 : 0) };
 }
 export function behindGlass(view, m, o = {}) {
-  const b = paneBox(view, m), t = o.t ?? 0, B = blows(t, o.t0 ?? Infinity), k = b.w * 0.54 * (o.big ?? 1), P = { x: b.x, y: b.t + b.h * 0.37, k, palmL: [b.x - b.w * 0.3, b.t + b.h * 0.645], palmR: [b.x + b.w * 0.3, b.t + b.h * 0.63], blow: B, press: B.press, clip: b }, r = o.person ? o.person(P) : "", q = typeof r === "string" ? { under: r, hands: "" } : r, cl = o.close ?? 1, sz = k * 0.62;
+  const b = paneBox(view, m), t = o.t ?? 0, B = blows(t, o.t0 ?? Infinity), k = b.w * 0.54 * (o.big ?? 1), P = { x: b.x, y: b.t + b.h * 0.42, k, palmL: [b.x - b.w * 0.3, b.t + b.h * 0.675], palmR: [b.x + b.w * 0.3, b.t + b.h * 0.66], blow: B, press: B.press, clip: b }, r = o.person ? o.person(P) : "", q = typeof r === "string" ? { under: r, hands: "" } : r, cl = o.close ?? 1, sz = k * 0.62;
   const ring = [["palmL", "R", -7], ["palmR", "L", 7]].map(([n, side, ang], i) => FR.frostClose({ x: P[n][0], y: P[n][1], k: sz, side, ang }, null, cl, { seed: 3 + i * 4, size: 0.95, tips: 0.5 }));
   return dgMirror(view, m, { ...o, person: null, dim: o.dim ?? 0.25, tint: o.tint ?? 0.1, glare: o.glare === undefined ? 0.78 : o.glare, frost: o.frost ?? 1, tremble: B.shake, over: q.under, top: ring.map((c) => c.back).join("") + q.hands + ring.map((c) => c.front).join("") });
 }
