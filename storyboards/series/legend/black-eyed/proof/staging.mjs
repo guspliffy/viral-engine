@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import * as K from "../kit.mjs";
 import { actor } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
-import { drawStock } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { drawLayered as drawStock } from "../../../../../tools/svg2d/lib/folklore/stock/layers.mjs";  // June and Sam ONLY via drawLayered (braid in front, dino tail)
 import { preset } from "../../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 const { BW, LB, BP, BE, BC } = K;
 const TIM = JSON.parse(readFileSync(new URL("../timing.json", import.meta.url), "utf8"));
@@ -25,23 +25,23 @@ const gp=[722,72,56];
 const jc={who:"june",at:[734,84],hd:320,expr:{state:"fakeSleep"}}, jo={...jc,expr:{state:"calm"}};
 const gc={who:"girl",at:[728,56],hd:335,yaw:165,sa:0,st:(A,BE,P)=>{const s=BE.closetStand(9,{yaw:165,dim:1,hand:"L",grip:P(gp)}); s.st.snow=0;s.st.frost=0;return s}};
 const gl={who:"girl",at:[728,56],hd:335,sa:.25,bl:"worn",st:(A,BE,P)=>BE.lookUp36(9,{yaw:A.yaw,dimTo:0,hand:"R",grip:P(gp)})};
-const slit=(F,p)=>({C:[722,84,109.8],yaw:174.8,pitch:p,F,cut:["closetSlit"]});
+const slit=(F,p)=>({C:[717,84,109.4],yaw:174.8,pitch:p,F,cut:["closetSlit"]});
 const chn={open:8.8,jam:1,la:.5};
 const F=[
-{id:"1",v:{...DS,F:2040,cx:530},...chn,p:[J(),B(),G()]},
-{id:"2",v:{C:[68,8,122],yaw:122,F:1800,cut:["front","north"]},...chn,p:[J({yaw:null}),B({at:[-34,142],yaw:-10,st:{tilt:14}}),G({at:[-24,101],yaw:-14,st:{tilt:14}})]},
-{id:"3A",v:{...DS,F:2250,cx:590,cy:900},...chn,p:[J(),B(),G()]},
-{id:"3B",v:{...DS,F:2400,cx:440,cy:920},...chn,p:[J(),B({st:{face:"talk",talk:.6}}),G({st:{face:"talk",talk:.6}})]},
+{id:"1",v:{...DS,C:[40,-36,122],F:1750,cx:245},...chn,p:[J(),B(),G()]},
+{id:"2",v:{C:[68,8,122],yaw:122,F:1700,cx:430,cut:["front","north"]},...chn,p:[J({yaw:null}),B({at:[-44,132],yaw:-10,st:{tilt:14}}),G({at:[-24,88],yaw:-14,st:{tilt:14}})]},
+{id:"3A",v:{...DS,C:[40,-36,122],F:1900,cx:235,cy:880},...chn,p:[J(),B(),G()]},
+{id:"3B",v:{...DS,C:[40,-36,122],F:2600,cx:-180,cy:880},...chn,p:[J(),B({st:{face:"talk",talk:.6}}),G({st:{face:"talk",talk:.6}})]},
 {id:"3C",v:{C:[50,8,74],yaw:118,pitch:33,F:1350,cut:["north","front"]},...chn,p:[J({at:[40,126],hd:200,yaw:null}),B({at:[-26,140]}),G({at:[-24,106]})]},
-{id:"4",v:{...DS,C:[-14,-36,112],F:1800,cx:500,cy:1000},...chn,p:[J(),B({at:[-30,150]}),G({at:[-44,112],yaw:-52,st:(A,BE)=>BE.palmAir(9,{yaw:-52})})]},
+{id:"4",v:{...DS,C:[34,-36,112],F:1500,cx:130,cy:1000},...chn,p:[J(),B({at:[-30,150]}),G({at:[-44,112],yaw:-52,st:(A,BE)=>BE.palmAir(9,{yaw:-52})})]},
 {id:"5A",last:1,v:{C:[-70,-40,128],yaw:54.5,F:1100,cut:["north","front"]},open:8.8,p:[J({yaw:null}),B({yaw:-70,st:{headYaw:30}}),G({at:[-20,116],yaw:-75,st:{headYaw:30}}),S([263,190],215,{h:19})]},
 {id:"5B",v:{C:[170,110,146],yaw:32,pitch:-2,F:2300,cx:640},p:[S([315,198],212,{h:57})]},
-{id:"6",v:{...DS,F:1500,cx:560,cy:930},open:4,la:.5,p:[J({at:[40,130]}),B(),G()]},
+{id:"6",v:{...DS,C:[40,-36,122],F:1500,cx:330,cy:930},open:4,la:.5,p:[J({at:[31,126]}),B(),G()]},
 {id:"7",v:{C:[72,164,110],yaw:240,F:1550,cy:1080},bolt:1,p:[S([17,58],180),{who:"june",at:[42,60],hd:180},{who:"girl",at:[-70,6],hd:40}]},
 {id:"8",v:{C:[215,110,124],yaw:131,F:1500},bolt:1,p:[J({at:[112,200],yaw:-62}),S([128,170],350)],pre:phone({receiver:"hung"})},
 {id:"9A",v:{C:[330,104,128],yaw:180,F:1600},bolt:1,p:[J({at:[205,118],yaw:null}),S([222,92],180)]},
 {id:"9B",v:{C:[430,120,120],yaw:328,F:2600,cy:860},p:[]},
-{id:"10",v:{C:[208,60,132],yaw:182,F:2200,cx:700,cy:900},bolt:1,hp:1,hn:4,p:[J({at:[52,98],hd:190,yaw:null}),S([66,78],180),{...boyW,st:(A,BE)=>BE.scream(9,{yaw:0})}]},
+{id:"10",v:{C:[208,60,132],yaw:182,F:2700,cx:600,cy:960},bolt:1,hp:1,hn:4,p:[J({at:[52,98],hd:190,yaw:null}),S([66,78],180),{...boyW,st:(A,BE)=>BE.scream(9,{yaw:0})}]},
 {id:"10e",v:{C:[208,60,132],yaw:182,F:2700,cx:680,cy:960},bolt:1,hp:1,hn:4,p:[J({at:[52,98],hd:190,yaw:null}),S([66,78],180),{...boyW,st:(A,BE)=>BE.scream(9,{yaw:0})}]},
 {id:"11",v:{C:[2,48,112],yaw:39,F:1350},bolt:1,p:[J({at:[82,124],yaw:null,hd:215}),S([66,86],205)]},
 {id:"12",v:{C:[400,96,128],yaw:178,F:1500},bolt:1,p:[J({at:[90,112],hd:195,yaw:null}),S([102,82],180)]},
@@ -89,13 +89,13 @@ return F; })();
 const F10 = (() => { const A = ALL;
 const g=(id)=>A.find(f=>f.id===id), DS={C:[-2,-36,122],yaw:90,cut:["north","front"]};
 const F=[
-{...g("3A"),v:{...DS,F:1900,cx:540,cy:880}},{...g("3B"),v:{...DS,F:3000,cx:330,cy:880}},{...g("25A"),v:{C:[215,100,126],yaw:180,F:2100,cx:760}},
+{...g("3A"),v:{...DS,C:[40,-36,122],F:1900,cx:235,cy:880}},{...g("3B"),v:{...DS,C:[40,-36,122],F:2600,cx:-180,cy:880}},{...g("25A"),v:{C:[215,100,126],yaw:180,F:2100,cx:760}},
 {...g("28B"),v:{C:[640,92,78],yaw:180,F:4000,cx:740,cy:0}},
 ];
 
 return F; })();
 const F11 = (() => { const A = ALL;
-const g=(id)=>A.find(f=>f.id===id), sl=(F,p)=>({C:[722,84,109.8],yaw:174.8,pitch:p,F,cut:["closetSlit"]});
+const g=(id)=>A.find(f=>f.id===id), sl=(F,p)=>({C:[717,84,109.4],yaw:174.8,pitch:p,F,cut:["closetSlit"]});
 const F=[
 {...g("35"),v:sl(3300,5.5)},
 {...g("35e"),v:sl(3700,4.9),p:[{who:"boy",at:[-400,162],h:-34,hd:180},{who:"sam",at:[-392,130],h:-34,hd:180}]},
