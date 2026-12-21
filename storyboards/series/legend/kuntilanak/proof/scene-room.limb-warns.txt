@@ -6,7 +6,6 @@ intended S19 ARM_LONG girl.near only the forearm is in the picture, her shoulder
 intended S19 ARM_SHORT girl.near only the forearm is in the picture, her shoulder is below the frame
 intended S19 ARM_POP girl.near the hand shoots to the last nail in 10 frames
 intended S11 ARM_RATIO girl.near three frames while the elbow swings under the arm as she reaches for the door
-intended S11 ARM_POP girl.near she reaches for the door and pushes it shut in 6 frames
 intended S08 HAND_POP girl.* the same stumble
 intended S08 HAND_EDGE girl.far she stumbles in from the edge, two frames
 intended S08 LEG_POP girl.* the same stumble; her feet are below the frame
