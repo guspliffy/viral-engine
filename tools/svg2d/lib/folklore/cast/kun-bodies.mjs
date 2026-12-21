@@ -150,7 +150,7 @@ export function girlBody(pose, st) {
   const K = 0.88 * st.k, LH = 0.75 * K;   // LH: a life-size head for the leg log (this look's heads are a third larger)
   if (pose === "kneel" || pose === "bust" || pose === "step" || pose === "tiptoe" || pose === "hug") {
     const U = 262, walk = pose === "step" || pose === "tiptoe" || pose === "hug", tip = pose !== "step", phase = st.phase ?? 0, g = walk ? gait(phase, st.stride ?? STRIDE) : null, bob = walk ? 0.03 * U * Math.sin(Math.PI * (phase % 1)) + (tip ? 0.1 * U : 0) : 0;
-    const wy = 1192, floor = walk ? wy + 2.12 * U : 1492, lean = (st.lean ?? 0) + (pose === "tiptoe" ? 20 : pose === "step" ? 3 : pose === "hug" ? 8 : 0) + (st.breath ?? 1) * 0.5 * Math.sin(TAU * (st.t ?? 0) / 3.4 + (st.seed ?? 1));
+    const wy = 1192, floor = walk ? wy + 2.12 * U : 1492, lean = (st.lean ?? 0) + (pose === "tiptoe" ? 27 : pose === "step" ? 3 : pose === "hug" ? 8 : 0) + (st.breath ?? 1) * 0.5 * Math.sin(TAU * (st.t ?? 0) / 3.4 + (st.seed ?? 1));
     const warps = [chestW(270, 985, 95, st), leanW(215, wy + 10, 170, lean), ([x, y]) => [x, y - bob * ss(floor, wy, y) * 0 - (walk ? bob : 0) * (y < wy + 60 ? 1 : 0)]];
     const org = pose === "bust" ? [292, 950] : [walk ? 228 : 222, floor], s2 = walk ? { ...st, x: st.x + walkRoot(phase, st.stride ?? STRIDE) * st.k * (st.flip ? -1 : 1) } : st, R = rig(U, org, s2, warps), R0 = rig(U, org, s2, [swayW(wy, 2 * U, st, 1.2)]);
     const cfg = { ...C, near: { ...GS34.near }, far: { ...GS34.far } };
@@ -164,7 +164,7 @@ export function girlBody(pose, st) {
       const Fl = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) { const v = (r + 0.6) / 6, a = lerp(lerp(138, Sk[3][0], v), lerp(306, Sk[6][0], v), (c + (r % 2 ? 0.2 : 0.7)) / 4.7); Fl.push([a, lerp(1215, floor - 0.42 * U, v), lerp(6, -8, c / 4), 34]); }
       low = ft[0].s + ft[1].s + form(R0, Sk, M.gsar, M.gsarD, diamonds(R0, Fl) + R0.line([[258, 1200], [mid(Sk[3], Sk[6], 0.62)[0], 1420], [mid(Sk[3], Sk[6], 0.6)[0], floor - 0.34 * U]], R.w * 0.7) + R0.line([[285, 1200], [mid(Sk[3], Sk[6], 0.8)[0], 1400], [mid(Sk[3], Sk[6], 0.74)[0], floor - 0.5 * U]], R.w * 0.45) + `<path d="${path(R0.P([[130, 1180], [310, 1176], [316, 1212], [262, 1236], [190, 1238], [130, 1216]]))}" fill="${M.gsarD}" opacity="0.5"/>`);
     }
-    const hd = R.T([316, 800]), nk = R.T([300, 935]), at = { neck: nk, headAt: { x: hd[0], y: hd[1], k: K, yaw: 35 * R.f, roll: R.rot([316, 800]) * R.f * 0.55, pitch: 0 }, nape: R.T([272, 905]), chest: R.T([300, 1050]), lap: R.T([330, 1230]), back: R.T([190, 1060]) };
+    const hd = R.T(pose === "tiptoe" ? [288, 798] : [316, 800]), nk = R.T([300, 935]), at = { neck: nk, headAt: { x: hd[0], y: hd[1], k: K, yaw: 35 * R.f, roll: R.rot([316, 800]) * R.f * 0.55, pitch: 0 }, nape: R.T([272, 905]), chest: R.T([300, 1050]), lap: R.T([330, 1230]), back: R.T([190, 1060]) };
     if (L.far) L.far.inHands = true;
     return both((L.far?.arm ?? ""), low + B.neck + B.blouse + (L.near?.arm ?? ""), L.near, L.far, at, { low: !st.near?.top && pose !== "hug" });
   }
@@ -486,12 +486,12 @@ export function duoSwap({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", hol
   return { svg: stack(b1, H1, b2, H2, pose === "combing" && !hold.show ? { svg: "" } : N), miss: b2.at.miss.far, N, H1, H2, b1, b2 };
 }
 // shot 16: one clock for both; x, y = the floor under Mama at phase 0 (key-I5). gap = hh between the two pairs of feet; hair: { ... } for kunHead, trail: false = without the long locks down her back
-export function duoWalk({ x = 520, y = 1590, k = 190, t = 0, phase = 0, turn = 0.6, grow = 0, stride = 1.15, gap = 1.9, trail = true, hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
+export function duoWalk({ x = 520, y = 1590, k = 190, t = 0, phase = 0, turn = 0.6, grow = 0, stride = 1.15, gap = 1.58, trail = true, hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
   const b1 = mamaBody("bent", { x, y, k, t, seed: 2, phase, stride, skinGrey: 1, nails: 0.7, ...mama }), H1 = kunHead({ ...b1.at.headAt, expr: "frightened", look: [0.8, 0], turn, grey: 1, t, seed: 2, ...mh, hair: { mode: "back", grow, lean: -16, ...(trail ? { len: 1.5 } : {}), ...(mh.hair ?? {}) } });
-  const N = neckHold("press", { nape: H1.at.nape, k, t, bent: 1, out: 0.16, roll: 30, tremble: 0.5, ...hold });
-  const b2 = girlBody("tiptoe", { x: x - gap * k, y: y - 0.02 * k, k, t, seed: 1, phase, stride, far: { ...N.arm, l: [0.78, 0.72] }, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "strain", look: [0.9, -0.3], t, seed: 1, ...gh });
+  const N = neckHold("press", { nape: H1.at.nape, k, t, bent: 1, out: 0.16, roll: 30, tremble: 0.5, dx: -0.1, dy: 0.04, ...hold });
+  const b2 = girlBody("tiptoe", { x: x - gap * k, y: y - 0.02 * k, k, t, seed: 1, phase, stride, far: { ...N.arm, l: [0.85, 0.78] }, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "strain", look: [0.9, -0.3], t, seed: 1, ...gh });
   const L = trail ? walkLocks(b1, H1, { y, k, t, phase, grow, stride }) : { under: "", over: "" };
-  return { svg: H2.back + b2.back + b2.front + H2.front + b2.handsUnder + H1.back + L.under + b1.back + b1.front + L.over + H1.front + N.svg + b2.hands + b1.hands, miss: b2.at.miss.far, N, H1, H2, b1, b2 };
+  return { svg: H1.back + L.under + H2.back + b2.back + b2.front + H2.front + b2.handsUnder + b1.back + b1.front + L.over + H1.front + N.svg + b2.hands + b1.hands, miss: b2.at.miss.far, N, H1, H2, b1, b2 };
 }
 // her long hair streams back over her shoulder and hangs behind the skirt, longer with every step (grow 0 hip, .5 knee, 1 on the floor and dragging); the tips come after the hips
 function walkLocks(b1, H1, { y, k, t, phase, grow, stride }) {
