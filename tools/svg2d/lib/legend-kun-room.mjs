@@ -176,6 +176,8 @@ function roof(X) {
     for (let u = 26; u < len; u += 37) { const m = Math.min(u, 200); rf += X.pd([P(u - 3.6, 0, 7), P(u + 3.6, 0, 7), P(u + 3.6, m, 7), P(u - 3.6, m, 7)], true); const sg = X.cam.C[P === N ? 0 : 1] > u ? 3.6 : -3.6; rfS += X.pd([P(u + sg, 0, 7), P(u + sg, m, 7), P(u + sg, m, 0), P(u + sg, 0, 0)], true); } };
   side(N, 480, 11); side(Wp, 400, 57); void parts; void rfI;
   const lit = X.tone([0, 0.4, -0.9], [258, 30, 262], M.beamD, M.beam, mix(M.beam, M.wall, 0.75)), hip = X.pd([[-4, 4, 255], [4, -4, 255], [204, 196, 363], [196, 204, 363]], true), S = clamp(X.cam.F / 300 * 0.8, 3, 5);
+  // o.over22 = v: everything above the lath at v once more, to lie IN FRONT of someone who shoots up between the rafters (room().rafters)
+  if (X.o.over22) { const v = X.o.over22, Pd = (P, len) => X.pd([P(v, v, 1), P(len, v, 1), P(len, 210, 1), P(210, 210, 1)], true); X.rafters = clip(Pd(N, 480) + Pd(Wp, 400), `<rect width="1080" height="1920" fill="${mix(M.beamD, KU.INK, 0.7)}" opacity=".5"/>` + fill(lath, mix(M.thatch, M.beam, 0.4)) + line(lath, KU.INK, S * 0.6) + fill(rfS, M.beamD) + line(rfS, KU.INK, S * 0.7) + fill(rf, lit) + ink(rf, S, 9)) + fill(hip, M.beam) + ink(hip, S * 1.2, 10); }
   return fill(base, mix(M.beamD, KU.INK, 0.45)) + fill(th, M.thatch, 0.55) + fill(th2, mix(M.thatch, M.beam, 0.6), 0.6) + fill(lath, mix(M.thatch, M.beam, 0.4)) + line(lath, KU.INK, S * 0.6) + fill(rfS, M.beamD) + line(rfS, KU.INK, S * 0.7) + fill(rf, lit) + ink(rf, S, 9) + fill(hip, M.beam) + ink(hip, S * 1.2, 10);
 }
 function lattice(X, pl, u0, u1, h0, h1, seed) {     // the air gap above the header: dark roof space behind crossed cane
@@ -313,7 +315,7 @@ export function room(view, t = 0, o = {}) {
   const at = (nm) => { if (nm === "lantern") { const q = lanternAt(X); return { x: q.x, y: q.y, s: q.s, k: q.s * KP.HH }; } if (nm === "pool") { const w = !N.d, p = w ? POOL.W : POOL.N, q = cam.project((w ? WW : NW)(p.u, p.v)); return { x: q.x, y: q.y, s: q.s, k: q.s * KP.HH, r: p.r * q.s }; } const P = Array.isArray(nm) ? nm : names[nm]; if (!P) throw new Error(`kun room: no anchor "${nm}" (have lantern, pool, ${Object.keys(names).join(", ")})`); const q = cam.project(P); return { x: q.x, y: q.y, s: q.s, k: q.s * KP.HH }; };
   const wallClip = [X.pd([NW(174, 4), NW(480, 4), NW(480, 255), NW(174, 255)], true), view === "WALL" || view === "DARK" ? X.pd(rect(WW, 2, 4, KP.DOOR.y0 - 8, 255), true) : ""].join("");
   const front = view === "LONG" ? frontLong(X) : "";
-  return { back, floor: floor(X) + mat(X), mid, front, light: airLight(X), at, cam, wallClip };
+  return { back, floor: floor(X) + mat(X), mid, front, light: airLight(X), at, cam, wallClip, rafters: X.rafters ?? "" };
 }
 function frontLong(X) { void X; return ""; }
 export function rimFrom(view, o = {}) {
