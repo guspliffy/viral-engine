@@ -9,3 +9,6 @@ intended hands * mama.L close-up picture of its own: her hand leaves the frame, 
 intended * ARM_RATIO * hands work in front of the body, the forearm points at the camera (elbows typed off the sheet)
 intended empty ARM_SHORT * both arms closed round the shawl toward the camera
 intended pTable ARM_SHORT papa.R the spoon arm comes toward the camera
+intended guard ARM_SHORT mama.R 0.05 hh under the limit on the first frame, the arm hangs a little bent
+intended letGo ARM_SHORT mama.R 0.1 hh under the limit on the first frame, the arm hangs a little bent
+intended glass ARM_SHORT mama.R her arm is folded up, the hand over her brow
