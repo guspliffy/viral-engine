@@ -1,6 +1,6 @@
 // The Lusca (Bahamas, about 1950) prop shelf entries (B3, 21 Dec 2026): hand props of legend-lusca-boat.mjs, picked by NAME from props/index.mjs.
 //   lusca-knife    belt knife 28 cm (handle 11, blade 15): st.sheath true = in its leather sheath; grip = the middle of the handle, blade up (-y) at rot 0, turns with the hand
-//   lusca-lantern  the boat lantern (24 cm body + ring): hangs plumb from the hand's grip (the bail ring); st.light 0..1 (.6), st.glow true adds the hand-cut light blobs
+//   lusca-lantern  the boat lantern (24 cm body + ring): hangs plumb from the hand's grip (the bail ring); st.light 0..1 (.6), st.glow true adds the smooth radial halo (5 stops, #ffc45e, 250 px at k 150)
 //   lusca-fish     one silver fish 28 cm lying flat (top view); st.flap -1..1 bends the tail; grip = the middle of the body
 //   draw({ x, y, k (px per cm), rot, t, ... }) -> svg;  hold(k, st) -> the holdProp spec;  mood: LU.mood(...) is the clip's own (these read LU.M / LU.E live).
 import * as LU from "../../legend-lusca-look.mjs";

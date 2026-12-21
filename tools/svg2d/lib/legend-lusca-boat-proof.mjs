@@ -4,7 +4,8 @@ import * as LU from "./legend-lusca-look.mjs";
 import { camera } from "./legend-lusca-plan.mjs";
 import { boat, oars, lantern, knife, anchorLine, netHeap, bucket, fish, drawFish, frame, settle } from "./legend-lusca-boat.mjs";
 import { limbsOf } from "./legend-joro-thread.mjs";
-import { rope, wristLoop, between } from "./legend-lusca-rope.mjs";
+import * as R from "./legend-lusca-rope.mjs";
+const { rope, wristLoop, between } = R;
 import { makeStock, drawStock, resetIds } from "./folklore/stock/stock.mjs";
 import { actor, play } from "./folklore/stock/actions.mjs";
 import { reachTo, holdProp } from "./folklore/stock/hold.mjs";
@@ -96,6 +97,32 @@ export function sheetC() {
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="800">${LU.defs()}${s}</svg>`;
 }
+// ---------------------------------------------------------------- sheet F (F1e, 21 Dec 2026): lamp, wood rule, net, bucket, pole, rope. `--only F` -> fixE-boat.jpg (`--tag before` = the same cells with an old lib checkout)
+export function sheetF(img) {
+  const W = +(process.env.FW || 200), H = Math.round(W * 1.78), sc = W / 1080, cells = [];
+  const P0 = (pitch = 0, roll = 0, x = 0) => settle({ x, y: 0, h: 0, pitch, roll });
+  const aim = (C, at, F, cx, cy) => { const dx = at[0] - C[0], dy = at[1] - C[1], hz = Math.hypot(dx, dy); return { C, yaw: Math.atan2(dy, dx) * 180 / Math.PI, pitch: Math.atan2(C[2] - at[2], hz) * 180 / Math.PI, F, cx, cy }; };
+  const bc = (view, pose, o = {}) => { const cam = camera(view, { dx: o.dx ?? pose.x ?? 0, dy: o.dy ?? pose.y ?? 0 }), b = boat(cam, pose, 0.4, o); return b.back + b.inside + b.sit(sitters(b)) + b.front + b.glow; };
+  cells.push(["SPLIT", () => bc("SPLIT", P0(), { dx: -30 })], ["BOAT-A wide", () => bc("BOAT-A", P0())]);
+  cells.push(["BOAT-A close", () => { const cam = camera(aim([-250, 40, 95], [-60, 0, 60], 3000, 540, 1100), {}), b = boat(cam, P0(), 0.4, {}); return b.back + b.inside + b.sit(sitters(b)) + b.front + b.glow; }]);
+  cells.push(["BOAT-B", () => bc("BOAT-B", P0())]);
+  cells.push(["net close", () => { const cam = camera(aim([60, 190, 130], [21, 0, 52], 2900, 540, 900), {}), b = boat(cam, P0(), 0.4, {}); return b.back + b.inside + b.front + b.glow; }]);
+  cells.push(["bucket + lamp", () => { const cam = camera(aim([150, 300, 130], [150, 0, 60], 2200, 540, 900), {}), b = boat(cam, P0(), 0.4, {}); return b.back + b.inside + b.front + b.glow; }]);
+  const boy = makeStock("child", { owner: "boy" }), papa = makeStock("man", { owner: "papa" }), Ab = actor(boy), Ap = actor(papa), sb = Ab.rest(0), sp = Ap.rest(0), kk = 230;
+  cells.push(["rope slack wrist to wrist", () => { const mk = (p, st, x) => ({ person: p, pose: st.pose, at: { x, y: 1350, k: kk, yaw: st.Y, on: "floor" } }), A = mk(boy, sb, 300), B = mk(papa, sp, 780), bw = between(A, "R", B, "L", 0.3, { avoid: [], k: kk });
+    return `${bw.back}${drawStock(boy, sb.pose, A.at)}${drawStock(papa, sp.pose, B.at)}${bw.front}${R.coil ? R.coil([960, 1330], [880, 1350], 0, { w: 17, rx: 70 }) : ""}`; }]);
+  cells.push(["wrist loop k 230", () => { const mk = (p, st, x) => ({ person: p, pose: st.pose, at: { x, y: 1350, k: kk, yaw: st.Y, on: "floor" } }), A = mk(papa, sp, 540), l = wristLoop(A.person, A.pose, A.at, "L", {}), w = limbsOf(A.person, A.pose, A.at).armL.wrist;
+    return `<g transform="translate(${f1(540 - w[0] * 1)},${f1(1000 - w[1] * 1)}) scale(1)">${l.back}${drawStock(papa, sp.pose, A.at)}${l.front}</g>`; }]);
+  const hole = R.lineToHole, sea = (wl) => `<rect width="1080" height="1920" fill="#1d1f5e"/><rect y="${wl}" width="1080" height="${1920 - wl}" fill="#245a86"/><rect y="${Math.max(wl, 1500)}" width="1080" height="420" fill="#8fb9b4" opacity=".5"/><ellipse cx="480" cy="1700" rx="300" ry="120" fill="#0d1238"/>`;
+  cells.push(["line to hole FLAT", () => sea(300) + (hole ? hole([549, 860], [540, 1126], [494, 1650], { k: 150, t: 0.3 }) : "") + `<circle cx="549" cy="860" r="40" fill="#c58a5e" stroke="#000" stroke-width="5"/>`]);
+  cells.push(["line to hole SPLIT", () => sea(960) + (hole ? hole([549, 860], [540, 960], [494, 1650], { k: 150, t: 0.3 }) : "") + `<circle cx="549" cy="860" r="40" fill="#c58a5e" stroke="#000" stroke-width="5"/>`]);
+  cells.push(["laid end", () => `<rect width="1080" height="1920" fill="#8fb9b4"/>` + (R.layRope ? R.layRope([[120, 900], [330, 960], [520, 900], [700, 980], [900, 940]], { k: 150, t: 0.2 }) + R.layRope([[160, 1300], [380, 1280], [520, 1360], [640, 1330]], { k: 120 }) : "")]);
+  let s = "", i = 0;
+  for (const [lab, fn] of cells) { LU.resetIds(); resetIds(); LU.mood("lantern"); const x = (i % 6) * W, y = Math.floor(i / 6) * H; let g = ""; try { g = fn(); } catch (e) { g = `<text x="20" y="200" font-size="40" fill="#f00">${e.message.slice(0, 40)}</text>`; console.error(lab, e.stack.split("\n").slice(0, 3).join(" | ")); }
+    s += `<g transform="translate(${x},${y})">${cell("f" + i, W, H, sc, g)}<text x="3" y="${H - 4}" font-size="11" font-family="sans-serif" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${lab}</text></g>`; i++; }
+  { const x = 5 * W, y = H; s += `<g transform="translate(${x},${y})"><image href="data:image/jpeg;base64,${img}" width="${W}" height="${H}"/><text x="3" y="${H - 4}" font-size="11" font-family="sans-serif" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">key-I1</text></g>`; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${6 * W}" height="${2 * H}">${LU.defs()}${s}</svg>`;
+}
 async function shot(svg, out) {
   const m = svg.match(/width="(\d+)" height="(\d+)"/), w = +m[1], h = +m[2], png = `${TMP}/lusca-boat-${Date.now()}.png`, { chromium } = createRequire(import.meta.url)("playwright");
   const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: w, height: h } });
@@ -108,5 +135,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const dir = arg("--out", "/mnt/project-files/videos/folklore-legend/lusca/sheets"), only = arg("--only", "ABC");
   if (only.includes("A")) { const img = readFileSync(new URL("../../../storyboards/series/legend/lusca/design/ref/key-I1.jpg", import.meta.url)).toString("base64"); await shot(sheetA(img), `${dir}/boatA.jpg`); }
   if (only.includes("B")) await shot(sheetB(), `${dir}/boatB.jpg`);
+  if (only.includes("F")) { const img = readFileSync(new URL("../../../storyboards/series/legend/lusca/design/ref/key-I1.jpg", import.meta.url)).toString("base64"); await shot(sheetF(img), `${dir}/fixE-boat${arg("--tag", "") ? "-" + arg("--tag") : ""}.jpg`); }
   if (only.includes("C")) await shot(sheetC(), `${dir}/boatC.jpg`);
 }

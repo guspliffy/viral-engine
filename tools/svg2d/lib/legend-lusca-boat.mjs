@@ -20,13 +20,22 @@
 //   knife(k, { sheath }) -> the stock/hold.mjs holdProp spec (k = px per cm; grip = the middle of the handle, blade up at rot 0, turns with the hand). Also on the prop shelf: prop("lusca-knife").
 //   anchorLine(cam, pose, t, o = { mode "slack" | "taut" | "cut", to [x, y, h] (world), cutU 0..1 seconds since the cut }) -> svg: cleat -> over the stem -> down; cut: the stub frays, the lower part whips away.
 //   fish(list, tilt, t) -> [{ X, Y, ang, flap }] six fish slid to the low end (tilt = pitch deg | [pitch, roll]) and flapping; drawFish(Q, list); netHeap(Q, o), bucket(Q, o) take Q = b.Q (frame(cam, pose)).
+// ============================== F1e (21 Dec 2026, the one fix batch) ==============================
+//   LAMP { hook [180, 35, 106], body [180, 35, 84] } exported: the pole is 0.9 x the hull's height (54 cm above its foot at Z 58, plan.BOAT.lantern [178, 0, 135] is the OLD place) and its arm reaches 35 cm to the starboard side.
+//   lantern(): the halo = ONE smooth round radial gradient, 5 stops, #ffc45e 40 % (at light 0.6) -> 0, 250 px radius at k 150 (R = 1.667 k); o.glow false = none. boat().glow is that circle: screen-blend layer.
+//   WOOD (every plank / thwart / rail / floor face): #a8683a inside the lamp's pool (260 cm from the lamp, o.light 0.6 = full), #5a3a4e outside, the same in every mood and view; the moon only shades it. Paint stays mood-driven.
+//   b.rim(who = "seatMid" | "seatStern" | "seatBow" | [X, Y, Z]) -> { x, y (the lamp, screen), from, dir (unit, person -> lamp), side (+1 lamp on his right), strength 0..1, w 4, color "#e8a050" }: draw ONE 4 px rim on the lamp side.
+//   netHeap(Q, { at [21, 0], len 27, side +1, part "all" | "in" | "over" }): an open diamond mesh draped over the starboard gunwale, folds, 3 fish seen through, corks on the head rope. boat() draws part "in" with the cargo and
+//     part "over" (the bit lying over the rail) IN FRONT of the hull; a composer that calls netHeap itself should draw { part: "over" } after b.front too. bucket(Q, { fish 3 }): 3 fish stand head-up out of the mouth.
+//   cargo defaults: net at [21, 0] lifted 16, bucket at [137, -24] lifted 22 (= the composer's lift), a spare rope coil on the floor o.coil { at [-48, -22], r 14 } (false = none) = spareCoil(Q, c, t).
+//   Low inner-skin faces that lie nearer the camera than the cavity (BOAT-A / B close: the purple wedges at the bottom) are drawn with `inside`, BEHIND the people's legs. SPLIT: the mended plank sits 54 cm (300 px) further aft; o.mendX.
 // ============================== NUMBERS (plan.BOAT, boat frame X bow, Y starboard, Z up) ==============================
 //   7 stations X -200 / -140 / -70 / 0 / 70 / 140 / 200 (half beam 36 / 56 / 68 / 70 / 66 / 46 / 0, 13 columns between), rail top 45.5 mid and 60 at the bow, keel -15, floor -4, thwarts X -110 / 10 / 120 (top 24),
 //   locks (30, +-70, 48), cleat (192, 0, 58), pole foot (178, 0, 58) leaning to the bow, lantern hook (178, 0, 157), lantern body centre 22 cm under the hook. Deterministic (hash, no random, no clock).
 import * as LU from "./legend-lusca-look.mjs";
 import { BOAT, boatPoint, HH, MOON } from "./legend-lusca-plan.mjs";
 import { follow } from "./folklore/stock/life.mjs";
-import { rope } from "./legend-lusca-rope.mjs";
+import { rope, coil } from "./legend-lusca-rope.mjs";
 const { M, E, mix, hash, lerp, INK } = LU, cl = LU.clamp;
 
 // ---------------------------------------------------------------- tiny maths
@@ -65,7 +74,7 @@ export function frame(cam, pose) {
   return { cam, pose, bp, P, pj, dep, C, near, dCav: dep(bp([0, 0, 24])), flat: !!cam.flat };
 }
 export function boat(cam, pose = {}, t = 0, o = {}) {
-  const Q = frame(cam, pose), { bp, P, pj, dep, C, near } = Q, lamp = o.light ?? 0.6, LPw = bp(LAMP.body), Lb = [], Lf = [];
+  const Q = frame(cam, pose), { bp, P, pj, dep, C, near } = Q, lamp = o.light ?? 0.6, LPw = bp(LAMP.body), Lb = [], Lf = [], Li = [];   // Li: the low inner-skin wedges that lie nearer the camera than the cavity (BOAT-A / B close): drawn with `inside`, BEHIND the people's legs (F1e)
   const tone = (wn, wc, dark, lit, warm, j = 0) => {
     const lam = cl(dot(wn, LD) * 0.45 + 0.74 + j); let c = mix(dark, lit, lam);
     if (lit === M.plank || lit === M.plankLit) {   // wood: #a8683a inside the lamp's pool, #5a3a4e outside, the same in every mood and view (the moon only shades it a little)
@@ -83,8 +92,9 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
     const wn = sub(bp(add(c, nl)), wc);
     if (or !== 0 && dot(wn, sub(C, wc)) <= 0) return null;
     const fill = a.tone ? tone(wn, wc, a.tone[0], a.tone[1], a.tone[2] ?? E.lantern, a.j ?? 0) : a.fill, S = pj(pts.map(bp)); if (S.length < 3) return null;
-    const d = dep(wc) - (a.bias ?? 0), L = a.L ?? (d < Q.dCav ? "f" : "b"), st = a.st ?? fill;
-    (L === "f" ? Lf : Lb).push({ d, s: `<path d="${pd(S)}" fill="${fill}"${a.op ? ` opacity="${a.op}"` : ""} stroke="${st}" stroke-width="${a.sw ?? 0.7}" stroke-linejoin="round"/>` + (a.after ?? "") });
+    const d = dep(wc) - (a.bias ?? 0); let L = a.L ?? (d < Q.dCav ? "f" : "b"); const st = a.st ?? fill;
+    if (L === "f" && or === -1 && c[2] < 36) L = "i";
+    (L === "f" ? Lf : L === "i" ? Li : Lb).push({ d, s: `<path d="${pd(S)}" fill="${fill}"${a.op ? ` opacity="${a.op}"` : ""} stroke="${st}" stroke-width="${a.sw ?? 0.7}" stroke-linejoin="round"/>` + (a.after ?? "") });
     return { wn, wc, d, L };
   }
   const item = (L, d, s) => (L === "f" ? Lf : Lb).push({ d, s });
@@ -151,8 +161,8 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
     F(onSkin(side, 0, pq.map(([x, vv], q) => [X + (x - X) * 0.5 + rx * 0.15, v + (vv - v) * 0.4 + rv * 0.2]), 1), { bias: 0.5, tone: [M.plank, M.plankLit], op: 0.7, sw: 0.3 });
   });
   if (o.mend !== false) {
-    const pq = [[15, 0.322], [105, 0.322], [105, 0.598], [15, 0.598]], r = F(onSkin(1, 0, pq, 2), { bias: 0.6, tone: [mix(M.plankD, M.hull, 0.3), mix(M.plankLit, M.hull, 0.45)], st: INK, sw: 0.9 });
-    if (r) for (const X of [20, 100]) for (const v of [0.36, 0.46, 0.56]) { const c = colAt(X), s = P(SF(c, 1, v)); item(r.L, r.d - 0.7, `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(Math.max(0.7, s.s * 0.6))}" fill="${INK}" opacity=".8"/>`); }
+    const m0 = o.mendX ?? (cam.flat ? -39 : 15), pq = [[m0, 0.322], [m0 + 90, 0.322], [m0 + 90, 0.598], [m0, 0.598]], r = F(onSkin(1, 0, pq, 2), { bias: 0.6, tone: [mix(M.plankD, M.hull, 0.3), mix(M.plankLit, M.hull, 0.45)], st: INK, sw: 0.9 });
+    if (r) for (const X of [m0 + 5, m0 + 85]) for (const v of [0.36, 0.46, 0.56]) { const c = colAt(X), s = P(SF(c, 1, v)); item(r.L, r.d - 0.7, `<circle cx="${f1(s.x)}" cy="${f1(s.y)}" r="${f1(Math.max(0.7, s.s * 0.6))}" fill="${INK}" opacity=".8"/>`); }
   }
   for (const side of [1, -1]) for (let j = 0; j < NC - 1; j++) {
     const a = COL[j], b = COL[j + 1], va = (c) => [vAtZ(c, -3), vAtZ(c, 5)];
@@ -191,7 +201,8 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
     }
   };
   const hp = at("hook"), lt = lantern(at("lantern"), t, { hook: hp, light: lamp, seed: o.seed });
-  const inside = (o.cargo === false ? "" : cargo(Q, o, t)) + (o.pole === false ? "" : pole(Q)) + (o.lantern === false ? "" : lt.body);
+  if (o.cargo !== false && o.net !== false) { const nt = typeof o.net === "object" ? o.net : {}, nx = (nt.at ?? [21, 0])[0]; item("f", dep(bp([nx, 72, 45])) - 30, netHeap(liftQ(Q, nt.up ?? 16), { at: nt.at ?? [21, 0], ...nt, part: "over" })); }   // the part over the gunwale lies on the hull, in front
+  const inside = sort(Li) + (o.cargo === false ? "" : cargo(Q, { ...o, netPart: "in" }, t)) + (o.pole === false ? "" : pole(Q)) + (o.lantern === false ? "" : lt.body);
   // sit(svg): people drawn between back and front, cut at the hull's bottom line (a seated stock figure's feet are ~20 cm lower than the boat's floor: they never show under the keel)
   const hp2 = []; COL.forEach((c, j) => { for (const sd of [1, -1]) for (const v of [0, 0.33, 0.66, 1]) { const q = P(SF(c, sd, v, 0, rake(j, v))); hp2.push([q.x, q.y]); } });
   const x0 = Math.min(...hp2.map((p) => p[0])), x1 = Math.max(...hp2.map((p) => p[0])), NB = 28, env = Array.from({ length: NB }, () => -1e9);
@@ -249,32 +260,32 @@ export function netHeap(Q, o = {}) {   // F1e: a loose net, one open diamond mes
   const [cx, cy] = o.at ?? [126, 0], sd = o.side ?? 1, sx = cl(((Q.pose.pitch ?? 0) / 40), -1, 1) * 5, hl = o.len ?? 27, NU = 12, NV = 15, up = len3(sub(Q.bp([0, 0, 0]), frame(Q.cam, Q.pose).bp([0, 0, 0])));   // up = the cm the composer lifted Q (lift())
   const G = []; let fishS = "";
   for (let i = 0; i <= NU; i++) {
-    const du = i / NU * 2 - 1, X = cx + sx + du * hl, c = colAt(cl(X, -150, 195)), rail = c.gz, hb = c.hb, slump = 9 * du * du, col = [];
-    const key = [[-cy - 18, 30], [-cy - 8, rail + 3], [cy + 6, rail + 9 - slump * 0.3], [hb * 0.55, rail + 6.5 - slump * 0.5], [hb - 3.5, rail + 2.2], [hb + 1.2, rail - 0.8], [hb + 4.5, rail - 9], [hb + 7, rail - 22]];
+    const du = i / NU * 2 - 1, X = cx + sx + du * hl, c = colAt(cl(X, -150, 195)), rail = c.gz, hb = c.hb, slump = 12 * du * du, col = [];
+    const key = [[-cy - 18, 30], [-cy - 8, rail + 3], [cy + 6, rail + 9 - slump * 0.3], [hb * 0.55, rail + 6.5 - slump * 0.5], [hb - 3.5, rail + 2.2], [hb + 1.2, rail - 0.8], [hb + 3.2, rail - 5], [hb + 4.6, rail - 11]];
     for (let j = 0; j <= NV; j++) {
       const v = j / NV * (key.length - 1), q = Math.min(key.length - 2, Math.floor(v)), u = v - q, g = (m, z) => key[Math.max(0, Math.min(key.length - 1, z))][m];
       let Y = cr(g(0, q - 1), g(0, q), g(0, q + 1), g(0, q + 2), u), Z = cr(g(1, q - 1), g(1, q), g(1, q + 1), g(1, q + 2), u);
-      const fo = Math.sin(X * 0.33 + j * 0.62 + hash(i + 5) * 2) * (j < NV * 0.7 ? 2.6 : 1.1);   // the folds
+      const fo = Math.sin(X * 0.33 + j * 0.62 + hash(i + 5) * 2) * (j < NV * 0.7 ? 1.8 : 0.9);   // the folds
       Z += fo - slump * (j < NV * 0.5 ? 0.6 : 0.15); Y += Math.cos(X * 0.27 + j * 0.45) * 1.6;
       col.push(Q.P([X, sd * Y, Z - up]));
     }
     G.push(col);
   }
-  const s0 = G[NU >> 1][NV >> 1].s, W = Math.max(0.9, s0 * 0.5);
+  const s0 = G[NU >> 1][NV >> 1].s, W = Math.max(0.9, s0 * 0.5), JS = 9, part = o.part ?? "all", j0 = part === "over" ? JS - 1 : 0, j1 = part === "in" ? JS + 1 : NV;   // part: "in" (the heap, drawn with the cargo) | "over" (what lies over the gunwale, drawn in front of the hull) | "all"
   const at3 = (i, j) => [G[i][j].x, G[i][j].y], per = [];
-  for (let i = 0; i <= NU; i++) per.push(at3(i, 0)); for (let j = 1; j <= NV; j++) per.push(at3(NU, j)); for (let i = NU - 1; i >= 0; i--) per.push(at3(i, NV)); for (let j = NV - 1; j > 0; j--) per.push(at3(0, j));
+  for (let i = 0; i <= NU; i++) per.push(at3(i, j0)); for (let j = j0 + 1; j <= j1; j++) per.push(at3(NU, j)); for (let i = NU - 1; i >= 0; i--) per.push(at3(i, j1)); for (let j = j1 - 1; j > j0; j--) per.push(at3(0, j));
   // fish seen through the mesh (lying on the heap)
   const FZ = (X, Y, Z, an, i) => drawFish(Q, [{ X, Y, ang: an, flap: 0.12 * Math.sin(i), i }], { z: Z - up });
   const rail0 = colAt(cl(cx, -150, 195)).gz;
-  fishS = FZ(cx - 10 + sx, -sd * 6, rail0 + 2.6, 0.5, 1) + FZ(cx + 7 + sx, sd * 4, rail0 + 4.4, -0.35, 2) + FZ(cx + 1 + sx, -sd * 14, rail0 + 0.6, 2.6, 3);
-  let m = `<path d="${pd(per)}" fill="${mix(M.net, INK, 0.7)}" opacity=".3" stroke="none"/>`;
-  const diag = (fam) => { let t1 = "", t2 = ""; for (let c = -NV; c <= NU; c++) { const pts = []; for (let i = 0; i <= NU; i++) { const j = fam > 0 ? i + c : NV - (i + c); if (j >= 0 && j <= NV) pts.push(at3(i, j)); } if (pts.length > 1) { const d = "M" + pts.map((p) => f1(p[0]) + "," + f1(p[1])).join("L"); t1 += d; t2 += d; } } return t1; };
+  if (part !== "over") fishS = FZ(cx - 10 + sx, -sd * 6, rail0 + 2.6, 0.5, 1) + FZ(cx + 7 + sx, sd * 4, rail0 + 4.4, -0.35, 2) + FZ(cx + 1 + sx, -sd * 14, rail0 + 0.6, 2.6, 3);
+  let m = `<path d="${pd(per)}" fill="${mix(M.net, INK, 0.7)}" opacity=".4" stroke="none"/>`;
+  const diag = (fam) => { let t1 = "", t2 = ""; for (let c = -NV; c <= NU; c++) { const pts = []; for (let i = 0; i <= NU; i++) { const j = fam > 0 ? i + c : NV - (i + c); if (j >= j0 && j <= j1) pts.push(at3(i, j)); } if (pts.length > 1) { const d = "M" + pts.map((p) => f1(p[0]) + "," + f1(p[1])).join("L"); t1 += d; t2 += d; } } return t1; };
   const lines = diag(1) + diag(-1);
-  m += `<path d="${lines}" fill="none" stroke="${mix(M.net, INK, 0.62)}" stroke-width="${f1(W * 2.3)}" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/><path d="${lines}" fill="none" stroke="${mix(M.net, E.glint, 0.12)}" stroke-width="${f1(W)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  m += `<path d="${lines}" fill="none" stroke="${mix(M.net, INK, 0.62)}" stroke-width="${f1(W * 2.5)}" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/><path d="${lines}" fill="none" stroke="${mix(M.net, E.glint, 0.12)}" stroke-width="${f1(W)}" stroke-linejoin="round" stroke-linecap="round"/>`;
   // the head rope (the row on the rail) + corks on it, the floats hang a little lower on the outside
   const jr = Math.round(NV * 0.72), hr = G.map((c) => [c[jr].x, c[jr].y]);
-  m += `<path d="M${hr.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${INK}" stroke-width="${f1(W * 2.6)}" stroke-linecap="round"/><path d="M${hr.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${mix(M.net, M.hullD, 0.25)}" stroke-width="${f1(W * 1.4)}" stroke-linecap="round"/>`;
-  for (const i of [1, 3, 5, 7, 9, 11]) { const p = G[i][jr]; m += `<ellipse cx="${f1(p.x)}" cy="${f1(p.y + s0 * 0.8)}" rx="${f1(s0 * 3)}" ry="${f1(s0 * 2.3)}" fill="${M.cork}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}" transform="rotate(${f1((hash(i) - 0.5) * 24)} ${f1(p.x)} ${f1(p.y)})"/><ellipse cx="${f1(p.x - s0)}" cy="${f1(p.y)}" rx="${f1(s0 * 1.1)}" ry="${f1(s0 * 0.7)}" fill="${mix(M.cork, E.glint, 0.4)}" opacity=".7"/>`; }
+  if (part !== "in") m += `<path d="M${hr.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${INK}" stroke-width="${f1(W * 2.6)}" stroke-linecap="round"/><path d="M${hr.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${mix(M.net, M.hullD, 0.25)}" stroke-width="${f1(W * 1.4)}" stroke-linecap="round"/>`;
+  if (part !== "in") for (const i of [1, 3, 5, 7, 9, 11]) { const p = G[i][jr]; m += `<ellipse cx="${f1(p.x)}" cy="${f1(p.y + s0 * 0.8)}" rx="${f1(s0 * 3)}" ry="${f1(s0 * 2.3)}" fill="${M.cork}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}" transform="rotate(${f1((hash(i) - 0.5) * 24)} ${f1(p.x)} ${f1(p.y)})"/><ellipse cx="${f1(p.x - s0)}" cy="${f1(p.y)}" rx="${f1(s0 * 1.1)}" ry="${f1(s0 * 0.7)}" fill="${mix(M.cork, E.glint, 0.4)}" opacity=".7"/>`; }
   return fishS + m;
 }
 // ---- the bucket: o.at [X, Y] (default 68, -24), o.tip deg (tips toward +X), o.slide cm, o.fish n pushes out of the mouth
@@ -318,7 +329,12 @@ export function drawFish(Q, F, o = {}) {
 const liftQ = (Q, up) => ({ ...Q, bp: (p) => Q.bp([p[0], p[1], p[2] + up]), P: (p) => Q.P([p[0], p[1], p[2] + up]) });   // the composer's lift(): everything `up` cm higher
 // cargo defaults (F1e): the net on the middle thwart, lifted 16 and draped over the starboard gunwale; the bucket on the bow thwart, lifted 22, 3 fish standing out of it above the rail. net / bucket may be { at, up, ... }.
 export const cargo = (Q, o = {}, t = 0) => { const nt = typeof o.net === "object" ? o.net : {}, bk = typeof o.bucket === "object" ? o.bucket : {};
-  return (o.net === false ? "" : netHeap(liftQ(Q, nt.up ?? 16), { at: nt.at ?? [21, 0], ...nt })) + (o.bucket === false ? "" : bucket(liftQ(Q, bk.up ?? 22), { at: [137, -24], fish: 3, ...bk })) + (o.fish === false ? "" : drawFish(Q, fish(o.fishList, [Q.pose.pitch ?? 0, Q.pose.roll ?? 0], t))); };
+  return (o.net === false ? "" : netHeap(liftQ(Q, nt.up ?? 16), { at: nt.at ?? [21, 0], part: o.netPart, ...nt })) + (o.bucket === false ? "" : bucket(liftQ(Q, bk.up ?? 22), { at: [137, -24], fish: 3, ...bk })) + (o.fish === false ? "" : drawFish(Q, fish(o.fishList, [Q.pose.pitch ?? 0, Q.pose.roll ?? 0], t))) + (o.coil === false ? "" : spareCoil(Q, o.coil, t)); };
+// the spare rope coil on the boards (F1e): o.coil { at [X, Y] (-48, -22), r cm 14, turns 3 }; 3 turns + a tail that lies on the floor
+export function spareCoil(Q, c = {}, t = 0) {
+  const [X, Y] = c.at ?? [-48, -22], r = c.r ?? 14, z = -3.8, p = Q.P([X, Y, z]), a = Q.P([X + r, Y, z]), b = Q.P([X, Y + r, z]), da = Math.hypot(a.x - p.x, a.y - p.y), db = Math.hypot(b.x - p.x, b.y - p.y), rx = Math.max(da, db), ry = Math.max(rx * 0.3, Math.min(da, db)), tl = Q.P([X + r * 1.9, Y + r * 0.5, z]);
+  return coil([p.x, p.y], [tl.x, tl.y], t, { w: Math.max(2.5, p.s * 2.2), rx, ry, turns: c.turns ?? 3 });
+}
 // ---- the lantern pole (foot (178, 0, 58), leans to the bow, hooks back)
 export function pole(Q) {
   const P3 = [[178, 0, 57], [179.5, 0, 80], [182, 3, 102], [184, 17, 111.5], [182.5, 31, 111.5], [180, 35, 109.5], [180, 35, 106.5]].map((p) => Q.P(p)), s0 = P3[0].s, S = [];
