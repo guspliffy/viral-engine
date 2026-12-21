@@ -298,3 +298,105 @@ function post() {
   const d = marks.map((h, i) => `<path d="M1.4,${h}H7.6" stroke="${mix(M.frame, INK, 0.7)}" stroke-width=".55"/><path d="M1.4,${h - 0.7}H7.6" stroke="${M.logEnd}" stroke-width=".3" opacity=".55"/>${i === marks.length - 1 ? `<rect x="1" y="${h - 0.5}" width="7" height="1.1" fill="${M.logEnd}"/>` : ""}`).join("");
   return { svg: drawPart(b) + decal(fr, 0, 0, d), z: dp([4, 408, 100]), zmin: zmin([b]) };
 }
+
+// ---------------------------------------------------------------- the table (turned legs, runner, bowls, jug, bread) and the free chair
+function tableSet(o) {
+  const Tb = P0.TABLE, cxm = (Tb.x0 + Tb.x1) / 2, th = Tb.h, tcen = [cxm, (Tb.y0 + Tb.y1) / 2, th], dc = dp(tcen);
+  const top = box(Tb.x0, Tb.x1, Tb.y0, Tb.y1, th - 4, th, "table", { kind: "wood", max: 80, w: 1.8 }), apron = box(Tb.x0 + 4, Tb.x1 - 4, Tb.y0 + 4, Tb.y1 - 4, th - 12, th - 4, "tableS", { kind: "wood", max: 40, w: 1.2 });
+  const legs = [[Tb.x0 + 6, Tb.y0 + 6], [Tb.x1 - 6, Tb.y0 + 6], [Tb.x0 + 6, Tb.y1 - 6], [Tb.x1 - 6, Tb.y1 - 6]].map(([lx, ly]) => {
+    const blk = box(lx - 3.4, lx + 3.4, ly - 3.4, ly + 3.4, th - 14, th - 4, "table", { kind: "wood", max: 30, w: 1.2 }), lt = lathe(lx, ly, 0, [[0, 0], [2.4, 0, "tableS"], [3, 1.6, "tableS"], [2.2, 5, "table"], [3.3, 11, "table"], [2.1, 17, "table"], [2.1, 40, "table"], [2.9, 46, "table"], [2.9, 52, "tableS"], [2.4, 57, "table"], [3, th - 14, "table"], [0, th - 14, "table"]], 8, { kind: "wood", max: 30, w: 1.1 });
+    let hd = ""; for (const nm of ["S", "E", "W", "N"]) hd += decal(blk.fr[nm], 3.4, 5, `<use href="#${SY.heartS}" fill="${mix(M.table, INK, 0.5)}"/>`, 0.5);
+    return { parts: [lt, blk], hd, z: dp([lx, ly, 30]) };
+  });
+  // runner: a cream cloth 22 cm wide down the table, ends hanging, red stitching that follows it
+  const rx0 = cxm - 11, rx1 = cxm + 11, ry0 = Tb.y0 - 3, ry1 = Tb.y1 + 4, rz = th + 0.2, rc = [cxm, 100, rz];
+  let rn = quad([[rx0, ry0, rz], [rx1, ry0, rz], [rx1, ry1, rz], [rx0, ry1, rz]], col("runner", rc, Z, "weave", 60), 0.8, mix(M.runner, INK, 0.45));
+  rn += quad([[rx0, ry1, rz], [rx1, ry1, rz], [rx1, ry1, rz - 13], [rx0, ry1, rz - 13]], col("runner", [cxm, ry1, rz - 6], Y, "weave", 40), 0.8, mix(M.runner, INK, 0.45)) + quad([[rx0, ry0, rz], [rx1, ry0, rz], [rx1, ry0, rz - 13], [rx0, ry0, rz - 13]], col("runner", [cxm, ry0, rz - 6], [0, -1, 0], "weave", 40), 0.8, mix(M.runner, INK, 0.45));
+  const rf = { o: [rx0, ry1, rz], u: X, v: [0, -1, 0], w: 22, h: ry1 - ry0 }, st = [];   // on the cloth: local a across, b along (north)
+  if (dp(rc) > NEAR) {
+    const mt = aff([rx0, ry1, rz + 0.05], X, [0, -1, 0]); let e = `<path d="M2,${n2(rf.h - 2)}V2H20V${n2(rf.h - 2)}Z" fill="none" stroke="${M.red}" stroke-width=".5"/><path d="M3.6,${n2(rf.h - 3.6)}V3.6H18.4V${n2(rf.h - 3.6)}Z" fill="none" stroke="${M.red}" stroke-width=".3" stroke-dasharray="1 .8"/>`;
+    for (let b = 14; b < rf.h - 8; b += 12) e += `<use href="#${SY.heartS}" transform="translate(11 ${b}) scale(.5)" fill="${M.red}"/>`;
+    for (const b of [4.5, rf.h - 4.5]) { let z = `M2,${b}`; for (let a = 2; a < 21; a += 2) z += `L${a + 1},${b + 1.1}L${a + 2},${b}`; e += `<path d="${z}" fill="none" stroke="${M.red}" stroke-width=".45"/>`; }
+    st.push(`<g transform="${mt}">${e}</g>`);
+    for (const [ey, sg] of [[ry1, 1], [ry0, -1]]) { let z = ""; for (let a = 3; a < 20; a += 5) z += `<use href="#${SY.heartS}" transform="translate(${a} 7) scale(.4)" fill="${M.red}"/>`; if (dot3([0, sg, 0], sub3(CC, [cxm, ey, rz - 5])) > 0) st.push(`<g transform="${aff([sg > 0 ? rx0 : rx1, ey + sg * 0.1, rz - 13], sg > 0 ? X : [-1, 0, 0], Z)}">${z}<path d="M0,1.3H22" stroke="${M.red}" stroke-width=".4"/></g>`); }
+  }
+  // things: four bowls (the bowl at [106, 96] has no spoon), jug, bread on its board
+  const bowlP = (bx, by) => lathe(bx, by, th, [[0, 0], [3.4, 0, "bowl"], [5.6, 0.7, "bowl"], [7, 3, "bowlP"], [7.5, 4.4, "bowlP"], [7.7, 5.6, "bowl"], [7, 5.6, "bowl"], [5.4, 1.6, "bowlT", true], [0, 1.6, "bowlT", true]], 14, { w: 1.1 });
+  const bowls = P0.BOWLS.map(([bx, by]) => { const b = bowlP(bx, by), porr = poly3(Array.from({ length: 14 }, (_, i) => [bx + Math.cos(i / 14 * 6.283) * 6.1, by + Math.sin(i / 14 * 6.283) * 6.1, th + 4.3])); return { z: dp([bx, by, th]), svg: drawPart(b).replace(/$/, "") + (porr.length > 2 ? `<path d="${Dp(porr)}" fill="${mix(M.bowl, M.bread, 0.5)}" stroke="${mix(M.bowl, INK, 0.5)}" stroke-width=".5"/>` : "") }; });
+  // porridge must sit inside the rim, so it is drawn right after the body (the near rim edge is part of the body: re-ink it)
+  const spoons = P0.BOWLS.map(([bx, by], i) => { if (i === 3) return ""; const a = (hash(i * 3.3) * 40 - 20) * D2R, c = [bx + 9.5, by + 2, th + 0.25]; if (dp(c) < NEAR) return ""; const mt = aff(c, [Math.cos(a), Math.sin(a), 0], [-Math.sin(a), Math.cos(a), 0]);
+    return `<g transform="${mt}"><ellipse cx="0" cy="-5.6" rx="1.9" ry="2.6" fill="${mix(M.bench, E.candle, 0.25)}" stroke="${INK}" stroke-width=".3"/><path d="M0,-3.2V6.5" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><path d="M0,-3.2V6.5" stroke="${mix(M.bench, E.candle, 0.25)}" stroke-width=".9" stroke-linecap="round"/></g>`; });
+  const jp = P0.JUG, jug = lathe(jp[0], jp[1], th, [[0, 0], [4.3, 0, "jug"], [6, 2.2, "jug"], [6.9, 5.4, "jug"], [7.2, 8.2, "jugP"], [7, 10.6, "jugP"], [6.2, 13.6, "jug"], [4.2, 16.4, "jug"], [3.4, 18.2, "jugP"], [3.3, 20.6, "jugP"], [4.4, 22.6, "jug"], [3.9, 22.8, "jug"], [3, 22.4, "jugT", true], [0, 22.4, "jugT", true]], 14, { w: 1.4 });
+  const hdl = [[0, 0, 0], [0.8, 0, 3.4], [1.3, 0, 6.2], [0.4, 0, 9]].map(([dx, , dz], i) => [jp[0] + 6.4 + [0, 3.6, 4.6, 6.5][i] * 0.62, jp[1], th + [17.4, 20, 12.4, 6][i]]);
+  const jugOn = dot3(X, sub3(CC, jp)) > 0, jugSvg = (jugOn ? drawPart(jug) + tube([[jp[0] + 5.8, jp[1], th + 17], [jp[0] + 10, jp[1], th + 16], [jp[0] + 11, jp[1], th + 10], [jp[0] + 6.7, jp[1], th + 5.4]], 1.5, "jug") : tube([[jp[0] + 5.8, jp[1], th + 17], [jp[0] + 10, jp[1], th + 16], [jp[0] + 11, jp[1], th + 10], [jp[0] + 6.7, jp[1], th + 5.4]], 1.5, "jug") + drawPart(jug)) + ringDots([jp[0], jp[1]], th + 9.4, 7.15, 12, 0.55, M.jug) + ringDots([jp[0], jp[1]], th + 19.4, 3.4, 8, 0.4, M.jug);
+  const bp = P0.BREAD, bd = lathe(bp[0], bp[1], th, [[0, 0], [12, 0, [mix(M.table, E.candle, 0.2), M.tableS]], [13, 1.2, [mix(M.table, E.candle, 0.2), M.tableS]], [13, 2.2, [mix(M.table, E.candle, 0.2), M.tableS]], [0, 2.2, [mix(M.table, E.candle, 0.3), M.tableS]]], 16, { w: 1 });
+  const lf = lathe(bp[0], bp[1], th + 2.2, [[0, 0], [6.5, 0, "bread"], [7.6, 1.4, "bread"], [7.8, 3.6, "bread"], [6.8, 5.6, "bread"], [4.6, 7, "bread"], [2, 7.6, "bread"], [0, 7.8, "bread"]], 14, { sx: 1.5, sy: 1, w: 1.2, ph: 0.1 });
+  let sl = ""; for (const dx of [-6.5, 0, 6.5]) { const p0 = [bp[0] + dx - 1.6, bp[1] - 2.6, th + 2.2 + 7.1], p1 = [bp[0] + dx + 1.6, bp[1] + 2.6, th + 2.2 + 7.1]; if (dp(p0) > NEAR) { const a = pr(p0), b = pr(p1); sl += `<path d="M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}" stroke="${M.breadS}" stroke-width="${n(1.5 * a.s)}" stroke-linecap="round"/><path d="M${n(a.x + 1)},${n(a.y - 1)}L${n(b.x + 1)},${n(b.y - 1)}" stroke="${mix(M.bread, M.runner, 0.5)}" stroke-width="${n(0.5 * a.s)}" stroke-linecap="round" opacity=".7"/>`; } }
+  const thingsFront = [...bowls.map((b) => ({ z: b.z, svg: b.svg })), { z: dp([jp[0], jp[1], th]), svg: jugSvg }, { z: dp([bp[0], bp[1], th]), svg: drawPart(bd) + drawPart(lf) + sl }].sort((a, b) => b.z - a.z).map((q) => q.svg).join("") + spoons.join("");
+  // the free chair (Klara's)
+  let chairSvg = "", cz = null, chairParts = [];
+  if (o.chair !== false) {
+    const ch = typeof o.chair === "object" ? o.chair : {}, at = ch.at ?? P0.CHAIR, yaw = (ch.yaw ?? -90) + 90, rot = rotZ(at, yaw), px = at[0] + (ch.pull ?? 0) * 0, cx0 = at[0], cy0 = at[1];
+    const L = (x0, x1, y0, y1, h0, h1, key, kk) => box(cx0 + x0, cx0 + x1, cy0 + y0, cy0 + y1, h0, h1, key, { rot, kind: "wood", max: 30, w: 1.2, ...kk });
+    chairParts = [L(-17, -13.5, -17, -13.5, 0, 45, "bench"), L(13.5, 17, -17, -13.5, 0, 45, "bench"), L(-17, -13.5, 13.5, 17, 0, 91, "bench"), L(13.5, 17, 13.5, 17, 0, 91, "bench"), L(-18, 18, -18, 18, 42, 46.5, "bench"), L(-13.5, 13.5, 14, 16.5, 56, 62, "benchS"), L(-13.5, 13.5, 13.6, 17, 72, 90, "bench")];
+    const bk = chairParts[6].fr.S ?? null; let hd = ""; const f = chairParts[6].fr; for (const nm of ["S", "N"]) hd += decal(f[nm], 13.5, 9, `<use href="#${SY.heartS}" fill="${mix(M.bench, INK, 0.62)}"/>`, 1.5);
+    chairSvg = render(chairParts) + hd; cz = dp([cx0, cy0, 40]);
+  }
+  const far = (z) => z > dc;
+  const legsB = legs.filter((l) => far(l.z)), legsF = legs.filter((l) => !far(l.z)), mkLegs = (L) => L.sort((a, b) => b.z - a.z).map((l) => render(l.parts, false) + l.hd).join("");
+  const chairBack = cz != null && far(cz);
+  const tableBack = mkLegs(legsB) + (chairBack ? chairSvg : ""), tableFront = mkLegs(legsF) + render([apron], false) + drawPart(top) + rn + st.join("") + thingsFront + (!chairBack ? chairSvg : "");
+  return { tableBack, tableFront, parts: [top, ...legs.flatMap((l) => l.parts), ...chairParts], zmin: zmin([top, ...chairParts]) };
+}
+
+// ---------------------------------------------------------------- the wall mirror's nail
+function nail(mode) {
+  const p = P0.WALLMIRROR; let s = ""; const P = [p[0], 1.6, p[2] + 14];
+  if (mode === "off") { const pts = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283; return [p[0] + Math.cos(a) * 28, 0.5, p[2] + Math.sin(a) * 41]; }), q = poly3(pts); if (q.length > 2) s += `<path d="${Dp(q)}" fill="${mix(M.wall, E.candle, 0.14)}" opacity=".5"/>`; }
+  if (dp(P) > NEAR && CC[1] > 2) { const q = pr(P); s += `<circle cx="${n(q.x)}" cy="${n(q.y + 0.6 * q.s)}" r="${n(0.9 * q.s + 0.4)}" fill="${E.vig}" opacity=".4"/><circle cx="${n(q.x)}" cy="${n(q.y)}" r="${n(0.8 * q.s + 0.3)}" fill="${M.gold}" stroke="${INK}" stroke-width=".5"/>`; }
+  return s;
+}
+
+// ---------------------------------------------------------------- the light layer (screen space)
+function lightLayer(DO) {
+  let s = "", dgn = (SC < 0.5 ? 0.46 : 0.34) + (1 - SC) * 0.14; const wq = pr(W3), id1 = LD.uid("rl"), id2 = LD.uid("rl"), id3 = LD.uid("rl");
+  const stp = (c, f) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => `<stop offset="${u}" stop-color="${c}" stop-opacity="${n2(f(u))}"/>`).join("");
+  s += `<radialGradient id="${id1}" gradientUnits="userSpaceOnUse" cx="${n(wq.x)}" cy="${n(wq.y + 120)}" r="1250">${stp(mix(M.floorSeam, E.vig, 0.5), (u) => dgn * clamp((u - 0.25) / 0.75) ** 1.4)}</radialGradient><rect width="1080" height="1920" fill="url(#${id1})" style="mix-blend-mode:multiply"/>`;
+  if (ES > 0 && dp(F3) > NEAR) { const q = pr(F3), r = 150 * q.s;
+    s += `<radialGradient id="${id2}" gradientUnits="userSpaceOnUse" cx="${n(q.x)}" cy="${n(q.y)}" r="${n(r)}">${stp(E.ember, (u) => 0.5 * ES * (1 - u) ** 1.5 * (0.93 + 0.07 * Math.sin(T * 6.1)))}</radialGradient><rect x="${n(q.x - r)}" y="${n(q.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}" fill="url(#${id2})" style="mix-blend-mode:screen"/>`;
+    for (const [rx, ry, a] of [[34, 52, 0.16], [22, 34, 0.18]]) { const fq = poly3(Array.from({ length: 16 }, (_, i) => [24 + Math.cos(i / 16 * 6.283) * rx, 40 + ry * 0.9 + Math.sin(i / 16 * 6.283) * ry * 0.8, 0])); if (fq.length > 2) s += `<path d="${Dp(fq)}" fill="${E.ember}" opacity="${n2(a * ES)}" style="mix-blend-mode:screen"/>`; } }
+  const dq = pr([0, 346, 98]); if (DO > 0 && dp([0, 346, 98]) > NEAR) { const r = 330 * dq.s; s += `<radialGradient id="${id3}" gradientUnits="userSpaceOnUse" cx="${n(dq.x)}" cy="${n(dq.y)}" r="${n(r)}">${stp(E.snowGlow, (u) => 0.3 * DO * (1 - u) ** 1.6)}</radialGradient><rect x="${n(dq.x - r)}" y="${n(dq.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}" fill="url(#${id3})" style="mix-blend-mode:screen"/>`; }
+  if (SC > 0.2) s += motes(T, { box: [clamp(wq.x - 330, 0, 780), clamp(wq.y - 520, 100, 1300), clamp(wq.x + 330, 300, 1080), clamp(wq.y + 160, 400, 1700)], n: 14, col: E.candle, a: 0.35 * SC, seed: 5, k: 1.2 });
+  return s;
+}
+
+// ---------------------------------------------------------------- the room
+export function room(view, t = 0, o = {}) {
+  const V = typeof view === "string" ? DW.view(view) : view;
+  CAM = DW.camera(V); CC = V.C; CUT = V.cut ?? []; NEAR = Math.max(14, o.near ?? 0); T = t; KM = {}; SY = {};
+  const lvl = LD.level(), S4 = { 4: 1, 3: 0.85, 2: 0.62, 1: 0.35, 0: 0, match: 0.3 }; SC = o.lit != null ? S4[o.lit] : lerp(S4[lvl[0]], S4[lvl[1]], lvl[2]); ES = clamp(o.ember ?? 1);
+  const DO = clamp(o.doorOpen ?? 0), SI = clamp(o.snowIn ?? 0), inside = CC[0] > 0;
+  const vn = (V.name ?? "").replace(/~mirror$/, ""), ppl = o.people ?? Object.keys(DW.SPOTS).filter((k) => { const m = k.match(/(\d+)$/); return m && DW.SHOT_VIEW[+m[1]] === vn; });
+  const pd = ppl.map((k) => dp([...DW.SPOTS[k].at, DW.SPOTS[k].h])).filter((d) => d > 0), minPD = pd.length ? Math.min(...pd) - 6 : o.split ?? 80;
+  // ---- floor layer
+  let fl = symbols() + floor();
+  fl += shadow(0, 44, 0, 46, 6, 0.4) + shadow(38, 241, 0, 42, 5, 0.34) + shadow(44, 118, 42, 166, 9, 0.3) + shadow(368, 400, 228, 272, 6, 0.3) + shadow(0, 36, 242, 294, 3, 0.3) + shadow(21, 59, 157, 195, 5, 0.26);
+  for (const [lx, ly] of [[50, 48], [112, 48], [50, 160], [112, 160]]) fl += shadow(lx - 3, lx + 3, ly - 3, ly + 3, 3, 0.4);
+  fl += floorLight(DO, SI);
+  // ---- back: ceiling, walls far to near, beams, furniture far to near
+  let back = ceiling(); const wl = Object.entries(WALLS).filter(([, w]) => !CUT.includes(w.cut) && dot3(w.nr, sub3(CC, w.P(0, 0))) > 0).map(([k, w], i) => ({ k, w, i: Object.keys(WALLS).indexOf(k), z: dp(w.P(w.len / 2, 110)) })).sort((a, b) => b.z - a.z);
+  for (const q of wl) back += paintWall(q.w, q.i);
+  back += render(beams()) + nail(o.mirror ?? "wall");
+  const items = [stove(), bench(), clock(o.clock ?? [11, 50]), shelf(), shoes(), post()]; if (!CUT.includes("front") && o.sill !== false) items.push(horse());
+  const tb = CUT.includes("table") ? { tableBack: "", tableFront: "", parts: [], zmin: 1e9 } : tableSet(o), backI = [], frontI = [];
+  items.sort((a, b) => b.z - a.z).forEach((it) => (it.zmin < minPD ? frontI : backI).push(it));
+  back += backI.map((i) => i.svg).join(""); const front = frontI.map((i) => i.svg).join("");
+  const mid = { tableBack: tb.tableBack, tableFront: tb.tableFront, toString() { return this.tableBack + this.tableFront; } };
+  // ---- marks (wood grain, weave) on the layers that hold surfaces
+  const dr = (svg) => (o.dress === false ? svg : dressSet(svg, M, { map: { ...KM, wall: "wood", wallT: "wood", wallS: "wood", wallST: "wood", tile: null, tileS: null, tileL: null, runner: "weave", bread: null, plate: null, jug: null, glass: null }, max: o.max ?? 1, k: 130, a: 1.1 }));
+  const fo = dr(fl), bo = dr(back), mo = { tableBack: dr(mid.tableBack), tableFront: dr(mid.tableFront), toString() { return this.tableBack + this.tableFront; } };
+  const S = P0.STOVE, at = { wreath: at3(P0.WREATH), nail: at3(P0.WALLMIRROR), fire: at3(F3), pot: at3([21, 22, S.h + 8]), clock: at3([392, P0.CLOCKCASE[1], 100]), clockFace: at3([378, P0.CLOCKCASE[1], 163]), gap: at3([P0.SHELF.gap, Y1 - 7, P0.SHELF.h]), horse: at3(P0.WINDOW.horse),
+    shoes: P0.SHOES.map(([, y]) => at3([14, y, 5])), jug: at3([...P0.JUG.slice(0, 2), 84]), bread: at3([...P0.BREAD.slice(0, 2), 78]), bowls: P0.BOWLS.map(([x, y]) => at3([x, y, 76])), chair: at3([...(typeof o.chair === "object" && o.chair.at ? o.chair.at : P0.CHAIR), 46]), tableTop: at3([81, 104, 74]),
+    stockings: at3([20, 50, 96]), notch: at3([9, 408, 132]), door: at3([0, 346, 98]), window: at3([0, 143, 135]), moonPath: at3([150, 300, 0]), benchSeat: at3([137, 18, 45]), stoveTop: at3([21, 22, S.h]) };
+  return { back: bo, floor: fo, mid: mo, front, light: lightLayer(DO), at, cam: CAM, k: (x, y, h = 0) => pr([x, y, h]).s, view: V, inside };
+}
