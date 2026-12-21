@@ -30,8 +30,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const a = process.argv.slice(2), oi = a.indexOf("--out"), out = oi >= 0 ? a.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/kuntilanak/sheets"; mkdirSync(out, { recursive: true });
   const cells = (L) => L.flatMap((n) => KT[n].map((t) => [`S${n} ${t}`, shotFrame(n, t)])), strip = (n, t0, N) => Array.from({ length: N }, (_, i) => [`S${n} ${(t0 + i / 12).toFixed(2)}`, shotFrame(n, t0 + i / 12)]);
   for (const c of a.length && a[0] !== "at" ? a : a[0] === "at" ? [] : ["1", "2", "keys", "motion"]) {
-    if (c === "1") await sheet(cells([1, 2, 3, 4, 5, 6, 7, 12]), 6, 196, `${out}/scene-mat-1.jpg`);
-    if (c === "2") await sheet(cells([13, 14, 15, 18, 29, 30, 31, 32, 33]), 6, 196, `${out}/scene-mat-2.jpg`);
+    if (c === "1") await sheet(cells([1, 2, 3, 4, 5, 6, 7, 12]), 6, 156, `${out}/scene-mat-1.jpg`);
+    if (c === "2") { await sheet(cells([13, 14, 15, 18]), 6, 196, `${out}/scene-mat-2.jpg`); await sheet(cells([29, 30, 31, 32, 33]), 6, 196, `${out}/scene-mat-3.jpg`); }
     if (c === "keys") { await sheet([["shot 1, t 0", shotFrame(1, 0)], ["key-I1", key("key-I1")]], 2, 590, `${out}/scene-key-I1.jpg`); await sheet([["shot 33, 87.9", shotFrame(33, 87.9)], ["key-I9", key("key-I9")]], 2, 590, `${out}/scene-key-I9.jpg`); }
     if (c === "motion") await sheet([...strip(2, 2.95, 10), ...strip(2, 3.79, 8), ...strip(12, 35.35, 10)], 10, 116, `${out}/scene-mat-motion.jpg`);
   }
