@@ -63,6 +63,7 @@ function shot27(t, x) { return x.fr === "B" ? shot27B(t, x) : shot27A(t, x); }
 // Papa gives with the arm, trunk 5 deg to him, looks at the boy, then over his shoulder at the hole (66.7).
 let PA28 = null;
 const papa28 = (c, u) => {
+  u = Math.max(0, u);
   const H = LP.PLACES.HOLD, [px, py] = c.feet(H), k = c.k([...H, 0]);
   const s = BM.giveArm(aP(-1), u, { k, x: px, y: py, yaw: -35, lean: 5, hand: () => [px - 1.21 * k, py - 2.86 * k] });
   const back = sm((u - 1.55) / 0.25);
@@ -72,12 +73,13 @@ const papa28 = (c, u) => {
 };
 const papaL28 = live(PAPA, (u) => papa28(CUR, u), { seed: 3, amount: 0.4, pin: ["L", "R"] });
 const boyL28 = live(BOY, (u) => {
+  u = Math.max(0, u);
   const c = CUR, H = LP.PLACES.HOLD, [px, py] = c.feet(H), k = c.k([...H, 0]); papa28(c, u);
   const pa = PA28, lean = 0.2 + 0.8 * sm(u / 0.8);
   const s = BM.pullArm(aB(1), u, { k: k * 1.02, x: px - 2.77 * k, y: py + 0.1 * k, yaw: 60, grab: () => pa.forearm.at(0.72), grab2: () => pa.forearm.at(0.98), lean, slipAt: 0.9, from: 0.25 });
   const up = sm((u - 1.0) / 0.2) * (1 - sm((u - 1.5) / 0.3));
   s.pose = { ...s.pose, expr: "tearful" };
-  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) - 10 * up };
+  s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) - 5 * up };
   return s;
 }, { seed: 7, amount: 0.4, pin: ["L", "R"] });
 function shot28(t, x) {
@@ -137,7 +139,7 @@ function shot33B(t, x) {
   const u = t - x.t0; KIT = x;
   const fly = sm((t - 79.1) / 0.25), dropY = 260 * (1 - fly);
   return scene(x, t, {
-    boy: { ...who(BOY, () => { const s = boy33B(u); return { ...s, at: { ...s.at, x: s.at.x + 260 * (1 - fly), y: s.at.y - 260 * Math.sin(Math.PI * fly) * 0.6 - 0 * dropY } }; }), drawn: (person, pose, at, st) => BM.drawClaw(person, st) + BM.fists(person, st), mode: "under", under: { still: true, tint: 0.14 } },
+    boy: { ...who(BOY, () => { const s = boy33B(u); return { ...s, at: { ...s.at, x: s.at.x + 130 * (1 - fly), y: s.at.y - 260 * Math.sin(Math.PI * fly) * 0.6 - 0 * dropY } }; }), drawn: (person, pose, at, st) => BM.drawClaw(person, st) + BM.fists(person, st), mode: "under", under: { still: true, tint: 0.14 } },
     extra: (c) => {
       const st = c.pic.boy.st, w = [st.wrist.L, st.wrist.R].sort((p, q) => p[0] - q[0]), [a, b] = w;
       const sp = t > 79.3 && t < 80.2 ? spray(a[0], a[1], 200, t - 79.35, { amt: 1, h: 220, n: 18, seed: 4 }) : "";
