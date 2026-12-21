@@ -13,6 +13,8 @@ const r1 = (v) => (Math.round(v * 10) / 10).toString().replace(/^(-?)0\./, "$1."
 const smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const L2 = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], P2 = (p) => [p[0], p[1]], sg = (v) => (v < 0 ? -1 : 1);
 const poly = (pts, closed = true) => "M" + pts.map(pt).join(" ") + (closed ? "z" : "");
+// every polygon of a union turns the same way (else a join would cut a hole)
+const area = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const p = q[i], n0 = q[(i + 1) % q.length]; a += p[0] * n0[1] - n0[0] * p[1]; } return a; }, ori = (q) => (area(q) < 0 ? q.slice().reverse() : q);
 const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 const jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const quiet = (fn) => { const g = globalThis, keep = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"].map((q) => [q, g[q]]); keep.forEach(([q]) => { g[q] = undefined; }); try { return fn(); } finally { keep.forEach(([q, v]) => { g[q] = v; }); } };
@@ -23,15 +25,15 @@ const SKIN = { skin: "#bab8d1", skinS: "#8f8cae", hollow: "#7f7aa2", cheek: "#a1
 const base = { hip: 2.35, knee: 1.3, ankle: 0.22, hunch: 0, ua: 0.96, fa: 0.94, creature: false };
 const mkFig = (owner, prop) => ({ owner, id: owner, fig: folkFigure({ owner, prop }) });
 export const BOY = { ...mkFig("boy", { ...base, H: 5, head: 4.5, neck: 3.94, shoulder: 3.63, sw: 0.45, hw: 0.24, hand: 0.52, foot: 0.72, armW: 0.27, legW: 0.34, neckW: 0.26 }),
-  hs: 0.98, face: { w: 0.8, chin: 1.04, jaw: 0.45 }, rz: 0.43, eye: { th: 27, w: 17.5, h: 0.066, y: 0.045, rise: 0.022 }, hem: 3.08,
+  hs: 0.98, face: { w: 0.8, chin: 1.04, jaw: 0.45 }, rz: 0.43, eye: { th: 27.5, w: 19.5, h: 0.056, y: 0.05, rise: 0.008 }, hem: 3.08,
   coat: [[0, 0.16, 0.15], [0.08, 0.3, 0.24], [0.2, 0.43, 0.32], [0.45, 0.48, 0.36], [0.9, 0.5, 0.38], [1.35, 0.53, 0.41], [1.75, 0.57, 0.45], [2.4, 0.64, 0.51], [3.08, 0.71, 0.57]],
-  sleeve: { w: [0.33, 0.34, 0.33], to: 0.72 },
+  sleeve: { w: [0.34, 0.35, 0.35], to: 0.8 },
   colours: { ...SKIN, hair: "#1b1828", hairS: "#121020", hairL: "#4c4867", coat: "#563630", coatS: "#36232a", coatL: "#2a1a22", coatH: "#8a5534", scarf: "#8a86a2", scarfS: "#605c7c", scarfL: "#3c385a", horn: "#dcb878", hornS: "#94703f", trouser: "#46333c", trouserS: "#2f222e", boot: "#46323c", bootS: "#2c1f2c", bootL: "#74565a", sole: "#221823" } };
 export const GIRL = { ...mkFig("girl", { ...base, H: 5, head: 4.52, neck: 3.94, shoulder: 3.6, sw: 0.44, hw: 0.22, hand: 0.5, foot: 0.66, armW: 0.27, legW: 0.3, neckW: 0.24 }),
-  hs: 1.1, face: { w: 0.82, chin: 1.0, jaw: 0.45 }, rz: 0.43, eye: { th: 27, w: 17, h: 0.074, y: 0.03, rise: 0.03 }, hem: 2.66,
+  hs: 1.1, face: { w: 0.82, chin: 1.0, jaw: 0.45 }, rz: 0.43, eye: { th: 27.5, w: 18.5, h: 0.062, y: 0.04, rise: 0.01 }, hem: 2.66,
   coat: [[0, 0.16, 0.15], [0.08, 0.3, 0.24], [0.2, 0.43, 0.32], [0.45, 0.5, 0.36], [0.9, 0.59, 0.42], [1.35, 0.69, 0.5], [1.75, 0.76, 0.56], [2.2, 0.85, 0.63], [2.66, 0.92, 0.69]],
   skirt: [[1.9, 0.62, 0.46], [2.5, 0.8, 0.6], [3.0, 0.88, 0.66], [3.4, 0.91, 0.69]],
-  sleeve: { w: [0.36, 0.42, 0.47], to: 0.8 },
+  sleeve: { w: [0.36, 0.42, 0.48], to: 0.88 },
   colours: { ...SKIN, hair: "#cfcddd", hairS: "#a19dba", hairL: "#7f7a9c", shine: "#f3f3fb", coat: "#6f6090", coatS: "#4d4270", coatL: "#3a3158", coatH: "#8b7bae", collar: "#6a5a8c", collarS: "#493e6a", petal: "#e6c3cf", pistil: "#d98a4a", button: "#8a7aac", buttonS: "#57497c", skirt: "#5c4e84", skirtS: "#41365f", skirtL: "#33294f", sprig: "#9a86c0", vein: "#8fbfd6" } };
 const SNOW = { snow: "#e3ebf8", snowS: "#a8bde2", snowL: "#5b6fa8" }, SHADOW = "#141440";
 
@@ -41,7 +43,7 @@ function form(ctx, d, fill, shade, inner = "", o = {}) {
   if (!d) return "";
   const { k, rim } = ctx, id = LB.uid("b"), w = o.w ?? inkOf(k), use = (x) => `<use href="#${id}" ${x}/>`, off = (o.off ?? 0.085) * k;
   let s = `<clipPath id="${id}c"><path id="${id}" d="${d}"/></clipPath>`;
-  if (w > 0) { s += use(`fill="none" stroke="${o.ink ?? INK}" stroke-width="${r1(2 * w)}" stroke-linejoin="round"`); if (k >= 110 && !o.thin) s += use(`fill="none" stroke="${o.ink ?? INK}" stroke-width="${r1(2.9 * w)}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${[31, 47, 18, 64, 25, 38].map((v, i) => r1(v * (0.6 + 0.8 * hash((o.seed ?? 1) * 7 + i)) * k / 200)).join(" ")}"`); }
+  if (w > 0) { s += use(`fill="none" stroke="${o.ink ?? INK}" stroke-width="${r1(2 * w)}" stroke-linejoin="round"`); if (k >= 60 && !o.thin) s += use(`fill="none" stroke="${o.ink ?? INK}" stroke-width="${r1(1.7 * w)}" stroke-linejoin="round" transform="translate(${r1(0.42 * w)},${r1(0.5 * w)})"`); }
   s += `<g clip-path="url(#${id}c)">` + use(`fill="${shade ?? fill}"`);
   if (shade) s += use(`fill="${fill}" transform="translate(${r1(-off)},${r1(-off * 0.25)})"`);
   s += inner;
@@ -57,14 +59,14 @@ function snowPile(ctx, line, t, seed, o = {}) {
   const c = ctx.c, seg = [0]; for (let i = 1; i < line.length; i++) seg.push(seg[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
   const T = seg[seg.length - 1]; if (T < 2 || t < 0.8) return "";
   const at = (u) => { const d = u * T; let i = 1; while (i < line.length - 1 && seg[i] < d) i++; const v = (d - seg[i - 1]) / ((seg[i] - seg[i - 1]) || 1), a = Math.atan2(line[i][1] - line[i - 1][1], line[i][0] - line[i - 1][0]); return [L2(line[i - 1], line[i], v), a]; };
-  const N = Math.max(4, Math.round(T / (t * 1.15))), up = [], dn = [], lit = [];
-  for (let i = 0; i <= N; i++) { const u = i / N, [p, a] = at(u), env = Math.min(1, Math.sin(PI * u) * 2.2 + 0.18), nx = Math.sin(a), ny = -Math.cos(a), h1 = t * env * (0.62 + 0.42 * hash(seed + i * 1.9)), h2 = t * env * (i % 2 ? 0.25 : 0.75 + 0.55 * hash(seed + i * 4.7)) * (o.drip ?? 1);
+  const N = Math.max(4, Math.round(T / (t * 1.4))), up = [], dn = [], lit = [];
+  for (let i = 0; i <= N; i++) { const u = i / N, [p, a] = at(u), env = Math.min(1, Math.sin(PI * u) * 2.2 + 0.18), nx = Math.sin(a), ny = -Math.cos(a), h1 = t * env * (0.5 + 0.62 * hash(seed + i * 1.9)), h2 = t * env * (0.3 + 0.95 * Math.pow(hash(seed + i * 4.7), 1.3)) * (o.drip ?? 1);
     up.push([p[0] + nx * h1, p[1] + ny * h1]); dn.push([p[0] - nx * h2, p[1] - ny * h2]); lit.push([p[0] - nx * h2 * 0.42 + nx * t * 0.1, p[1] - ny * h2 * 0.42 + ny * t * 0.1]); }
   const w = Math.max(0.8, inkOf(ctx.k) * 0.62), d = smoothD(up.concat(dn.slice().reverse()), true, 0.62);
   return `<path d="${d}" fill="${c.snowS}" stroke="${c.snowL}" stroke-width="${r1(w * 2)}" stroke-linejoin="round" paint-order="stroke"/>` + fillP(smoothD(up.concat(lit.slice().reverse()), true, 0.62), c.snow);
 }
 // a snowflake clump: four or five petals (the painted sheet's little star flakes)
-const flake = (p, r, seed) => { const N = 5, a0 = hash(seed) * 3; return "M" + Array.from({ length: N * 2 }, (_, i) => { const a = a0 + i / (N * 2) * 2 * PI, q = i % 2 ? r * 0.5 : r * (0.85 + 0.35 * hash(seed + i)); return pt([p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q]); }).join(" ") + "z"; };
+const flake = (p, r, seed) => { const N = 4 + (hash(seed * 1.7) > 0.5 ? 1 : 0), a0 = hash(seed) * 3, R = (i) => { const a = a0 + i / (N * 2) * 2 * PI, q = i % 2 ? r * 1.75 * (0.85 + 0.3 * hash(seed + i)) : r * 0.42; return [p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q]; }; return "M" + pt(R(0)) + Array.from({ length: N }, (_, i) => `Q${pt(R(2 * i + 1))} ${pt(R(2 * i + 2))}`).join("") + "z"; };
 // a leaf-sprig drawn on a surface: P(u, v) -> screen; u along the stem 0..1, v sideways (hh)
 const leafD = (a, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], m = L2(a, b, 0.5); return `M${pt(a)}Q${pt([m[0] - dy * w, m[1] + dx * w])} ${pt(b)}Q${pt([m[0] + dy * w, m[1] - dx * w])} ${pt(a)}z`; };
 
@@ -85,7 +87,7 @@ function ribbon(axis, widths, o = {}) {
   const cum = [0]; for (let i = 1; i < A.length; i++) cum.push(cum[i - 1] + Math.hypot(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1]));
   const T = cum[cum.length - 1] || 1;
   const at = (u, v) => { const d = u * T; let i = 1; while (i < A.length - 1 && cum[i] < d) i++; const f = clamp((d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1)), p = L2(A[i - 1], A[i], f), D = L2(dir[i - 1], dir[i], f), h = lerp(W[i - 1], W[i], f) / 2; return [p[0] - D[1] * h * v, p[1] + D[0] * h * v]; };
-  return { d: smoothD(out, true, 0.42), at, T, dir: (u) => { const a = at(Math.max(0, u - 0.04), 0), b = at(Math.min(1, u + 0.04), 0); return Math.atan2(b[1] - a[1], b[0] - a[0]) / D2R; }, end, e };
+  return { d: smoothD(ori(out), true, 0.42), at, T, dir: (u) => { const a = at(Math.max(0, u - 0.04), 0), b = at(Math.min(1, u + 0.04), 0); return Math.atan2(b[1] - a[1], b[0] - a[0]) / D2R; }, end, e };
 }
 
 // ================================================================ the hand: ONE silhouette (palm + four short lobes + thumb), every state continuous
@@ -106,7 +108,7 @@ export function drawHand(ctx, H, o = {}) {
   if (fg) s += cap(fd, c.skin, fw); if (pl) s += fillP(pd, c.skin) + cap(td, c.skin, H.tw);
   if (k < 34) return s;
   // blue fingertips, the shaded side, the finger seams and the thumb crease
-  if (fg) { s += H.F.map((f, i) => (f.fold < 0.75 ? `<circle cx="${r1(f.b[0])}" cy="${r1(f.b[1])}" r="${r1(fw * 0.4)}" fill="${c.vein}" opacity=".55"/>` : "")).join(""); s += stroke(H.F.slice(0, 3).map((f, i) => { const g = H.F[i + 1]; return `M${pt(L2(L2(f.a, g.a, 0.5), H.centre, 0.12))}L${pt(L2(L2(f.a, f.b, 0.62), L2(g.a, g.b, 0.62), 0.5))}`; }).join(""), c.skinS, lw * 1.25); }
+  if (fg) { s += H.F.map((f, i) => (f.fold < 0.75 ? `<circle cx="${r1(f.b[0])}" cy="${r1(f.b[1])}" r="${r1(fw * 0.4)}" fill="${c.vein}" opacity=".55"/>` : "")).join(""); s += stroke(H.F.slice(0, 3).map((f, i) => { const g = H.F[i + 1]; return `M${pt(L2(L2(f.a, f.b, 0.3), L2(g.a, g.b, 0.3), 0.5))}L${pt(L2(L2(f.a, f.b, 0.86), L2(g.a, g.b, 0.86), 0.5))}`; }).join(""), c.skinS, lw * 1.25); }
   if (pl) s += stroke(`M${pt(H.P(0.02, -0.12))}Q${pt(H.P(0.2, -0.17))} ${pt(H.P(0.38, -0.16))}`, c.skinS, lw * 2.2, 0.55) + stroke(`M${pt(H.P(0.16, 0.1))}Q${pt(H.P(0.28, 0.07))} ${pt(H.P(0.38, 0.09))}`, c.skinS, lw * 1.3);
   if (o.nails && fg && k > 150) s += H.F.map((f) => (f.fold < 0.5 ? `<circle cx="${r1(L2(f.m, f.b, 0.9)[0])}" cy="${r1(L2(f.m, f.b, 0.9)[1])}" r="${r1(fw * 0.26)}" fill="${c.nail}" stroke="${c.skinS}" stroke-width="${r1(lw * 0.7)}"/>` : "")).join("");
   if (ctx.frost > 0.02 && k > 70 && o.frost !== false && pl) s += frost([{ x: H.P(-0.02, 0.02)[0], y: H.P(-0.02, 0.02)[1], ang: Math.atan2(H.P(0.5, 0)[1] - H.P(0, 0)[1], H.P(0.5, 0)[0] - H.P(0, 0)[0]) / D2R, h: 0.5 * H.tw / 0.125 }], ctx.frost, { seed: 5, w: 0.8, full: 0.4, spread: 40, lod: k > 160 ? 1 : 0, col: c.frost, colS: c.frostS });
@@ -136,14 +138,14 @@ function armSvg(ctx, S) {
     if (flat > 0.05) { const arc = (a0, a1) => Array.from({ length: 6 }, (_, i) => { const a = lerp(a0, a1, i / 5) * D2R; return [sh[0] + Math.cos(a) * r, sh[1] + Math.sin(a) * r]; });
       const ln = out > 0 ? [[lerp(nk[0], sh[0], 0.52), sh[1] - 0.2 * k], ...arc(-96, -8)] : out < 0 ? [...arc(-172, -84), [lerp(nk[0], sh[0], 0.52), sh[1] - 0.2 * k]] : arc(-165, -15);
       s += snowPile(ctx, ln, 0.066 * k * flat, S === "L" ? 21 : 27, { drip: 1.15 }); }
-    const down = clamp((Math.cos(Math.atan2(end[0] - el[0], end[1] - el[1])) - 0.75) / 0.2) * clamp(((el[1] - sh[1]) / k - 0.6) / 0.25); if (down > 0.05 && k >= 60) { const v = out >= 0 ? -0.92 : 0.92, ln = [0.5, 0.56, 0.63, 0.7].map((u) => rb.at(u, v)); s += snowPile(ctx, v < 0 ? ln : ln.slice().reverse(), 0.05 * k * down, 33, { drip: 1.3 }); }
+    const down = clamp((Math.cos(Math.atan2(end[0] - el[0], end[1] - el[1])) - 0.75) / 0.2) * clamp(((el[1] - sh[1]) / k - 0.6) / 0.25); if (down > 0.05 && k >= 60) { const v = out >= 0 ? -0.92 : 0.92, ln = [0.5, 0.56, 0.63, 0.7].map((u) => rb.at(u, v)); s += snowPile(ctx, v < 0 ? ln : ln.slice().reverse(), 0.032 * k * down, 33, { drip: 1.7 }); }
   }
   return s;
 }
 // herringbone rows on a sleeve (V rows along the axis); damask leaves on the girl's
 function weave(ctx, rb, cols, step) {
   const { k, c } = ctx, N = Math.max(4, Math.round(rb.T / (Math.max(step * k, 8)))); let d = "", hi = "";
-  for (let j = 0; j < cols; j++) { const v0 = -1 + 2 * j / cols, v1 = v0 + 2 / cols, m = (v0 + v1) / 2; for (let i = 0; i < N; i++) { const u = (i + 0.3) / N, dv = 0.55 / N; d += `M${pt(rb.at(u, v0))}L${pt(rb.at(Math.min(1, u + dv), m))}L${pt(rb.at(u, v1))}`; if (hash(i * 3.3 + j * 7.7) > 0.82) hi += `M${pt(rb.at(u + dv * 0.5, v0 + 0.05))}L${pt(rb.at(Math.min(1, u + dv * 1.4), m))}`; } }
+  for (let i = 0; i < N; i++) { d += `M${pt(rb.at((i + 0.3) / N, -1))}`; for (let j = 0; j < cols; j++) { const v0 = -1 + 2 * j / cols, v1 = v0 + 2 / cols, m = (v0 + v1) / 2, u = (i + 0.3) / N, dv = 0.55 / N; d += `L${pt(rb.at(Math.min(1, u + dv), m))} ${pt(rb.at(u, v1))}`; if (hash(i * 3.3 + j * 7.7) > 0.82) hi += `M${pt(rb.at(u + dv * 0.5, v0 + 0.05))}L${pt(rb.at(Math.min(1, u + dv * 1.4), m))}`; } }
   return stroke(d, c.coatL, lineOf(k) * 1.05, 0.7) + stroke(hi, c.coatH, lineOf(k) * 1.2, 0.8);
 }
 function damask(ctx, rb) {
@@ -173,7 +175,7 @@ function bodyRings(ctx, table) {
   const pos = (ph, s, grow = 0) => { const g = get(s), a = ph * D2R; return pr(add(g.c, add(mul(g.X, (g.W + grow) * Math.sin(a)), mul(g.Z, (g.D + grow) * Math.cos(a))))); };
   const vis = (ph, s) => Math.cos((ph - face(s).f) * D2R);                                              // > 0 = toward the camera
   const cl = (ph, s, lim = 88) => { const f = face(s).f, d = wrap(ph - f); return f + clamp(d, -lim, lim); };
-  const skin = (list, grow = 0) => { let d = ""; const samp = (s) => Array.from({ length: 18 }, (_, i) => pos(i * 20, s, grow)); let prev = samp(list[0]); for (let i = 1; i < list.length; i++) { const cur = samp(list[i]); d += poly(hull(prev.concat(cur))); prev = cur; } return d; };
+  const skin = (list, grow = 0) => { let d = ""; const samp = (s) => Array.from({ length: 15 }, (_, i) => pos(i * 24, s, grow)); let prev = samp(list[0]); for (let i = 1; i < list.length; i++) { const cur = samp(list[i]); d += poly(ori(hull(prev.concat(cur)))); prev = cur; } return d; };
   return { pos, vis, cl, face, skin, get };
 }
 // a polygon on the surface, given as [phi, s] corners: clamped to the visible side; "" when it is all behind
@@ -190,10 +192,10 @@ function coatSvg(ctx) {
   if (k >= 45) {
     if (isBoy) {   // herringbone: V rows round the coat, columns every 15 deg
       const step = Math.max(0.105, 9 / k), dp = 15; let v = "", hi = "";
-      for (let ph = -180; ph < 180; ph += dp) for (let s = 0.34, i = 0; s < hem - 0.02; s += step, i++) { const m = ph + dp / 2; if (B.vis(m, s) < 0.1) continue; const p = B.pos(ph, s), q = B.pos(m, s + step * 0.62), r = B.pos(ph + dp, s); v += `M${pt(p)}L${pt(q)}L${pt(r)}`; if (hash(ph * 1.7 + i * 5.1) > 0.86) hi += `M${pt(L2(p, q, 0.15))}L${pt(q)}`; }
+      for (let s = 0.34, i = 0; s < hem - 0.02; s += step, i++) { const f0 = Math.ceil((B.face(s).f - 84) / dp) * dp; for (let ph = f0, n0 = 0; ph + dp < f0 + 172; ph += dp, n0++) { const p = B.pos(ph, s), q = B.pos(ph + dp / 2, s + step * 0.62), r = B.pos(ph + dp, s); v += `${n0 ? "" : "M" + pt(p)}L${pt(q)} ${pt(r)}`; if (hash(ph * 1.7 + i * 5.1) > 0.86) hi += `M${pt(L2(p, q, 0.15))}L${pt(q)}`; } }
       inn += stroke(v, c.coatL, lw * 1.05, 0.72) + stroke(hi, c.coatH, lw * 1.3, 0.85);
     } else {       // tone-on-tone leaves
-      let v = ""; for (let ph = -180; ph < 180; ph += 20) for (let s = 0.55 + ((ph / 20) % 2 ? 0.14 : 0), i = 0; s < hem - 0.1; s += 0.29, i++) { if (B.vis(ph, s) < 0.12) continue; const a = B.pos(ph, s + 0.12); v += leafD(a, B.pos(ph - 6, s - 0.02), 0.3) + leafD(a, B.pos(ph + 6, s - 0.02), 0.3) + leafD(a, B.pos(ph, s - 0.09), 0.24); }
+      let v = ""; for (let ph = -180; ph < 180; ph += 20) for (let s = 0.55 + ((ph / 20) % 2 ? 0.14 : 0), i = 0; s < hem - 0.1; s += 0.36, i++) { if (B.vis(ph, s) < 0.12) continue; const a = B.pos(ph, s + 0.12); v += leafD(a, B.pos(ph - 6, s - 0.02), 0.3) + leafD(a, B.pos(ph + 6, s - 0.02), 0.3) + leafD(a, B.pos(ph, s - 0.09), 0.24); }
       inn += fillP(v, c.coatH, 0.42);
     }
     inn += stroke((isBoy ? [-34, 48, 92, -92, 140, -140, 180] : [-46, 46, 88, -88, 135, -135]).map((p) => seam(p, 0.3, hem)).join(""), c.coatL, lw * 1.5, 0.8);
@@ -237,26 +239,26 @@ function legSvg(ctx, S) {
   const fw = unit(sub(toe, heel)), up0 = sub(ank, heel), upv = unit(sub(up0, mul(fw, up0[0] * fw[0] + up0[1] * fw[1] + up0[2] * fw[2]))), sd = unit([fw[1] * upv[2] - fw[2] * upv[1], fw[2] * upv[0] - fw[0] * upv[2], fw[0] * upv[1] - fw[1] * upv[0]]);
   const at3 = (b, a, u, w) => add(add(add(b, mul(fw, a)), mul(upv, u)), mul(sd, w)), lw = lineOf(k), cy = Math.cos(Y * D2R), front = 1;
   const iw = inkOf(k); let s = "";
-  const block = (rows) => poly(hull(rows.flatMap(([b, a, u, w]) => [pr(at3(b, a, u, w)), pr(at3(b, a, u, -w))])));
+  const block = (rows) => poly(ori(hull(rows.flatMap(([b, a, u, w]) => [pr(at3(b, a, u, w)), pr(at3(b, a, u, -w))]))));
   if (isBoy) {
     const g = 0.03, body = [[heel, -0.05, 0, 0.12], [heel, -0.06, 0.12, 0.12], [ank, -0.14, 0.05, 0.12], [ank, 0.16, 0.04, 0.12], [ball, -0.08, 0.17, 0.15], [ball, 0.08, 0.13, 0.16], [toe, 0.02, 0.09, 0.12], [toe, 0.05, 0.02, 0.12], [ball, 0.05, 0, 0.17]].map(([b, a, u, w]) => [b, a, u + g, w]);
     const shaft = ribbon([L2(kn, an, 0.52), L2(kn, an, 0.8), an], [0.37 * k, 0.35 * k, 0.32 * k], { cap: false, sag: 0.1 }), cuff = ribbon([L2(kn, an, 0.14), L2(kn, an, 0.36), L2(kn, an, 0.57)], [0.38 * k, 0.42 * k, 0.41 * k], { cap: false }), leg = ribbon([hp, kn, L2(kn, an, 0.4)], [0.42 * k, 0.38 * k, 0.38 * k]);
     s += form(ctx, leg.d, c.trouser, c.trouserS, "", { seed: 5 });
     let foot = "";
-    const sole = block([[heel, -0.07, 0, 0.13], [heel, -0.07, 0.055, 0.13], [ball, 0.02, 0, 0.175], [ball, 0.02, 0.055, 0.175], [toe, 0.06, 0, 0.125], [toe, 0.06, 0.055, 0.125]]);
+    const sole = block([[heel, -0.07, 0, 0.13], [heel, -0.07, 0.04, 0.13], [ball, 0.02, 0, 0.175], [ball, 0.02, 0.04, 0.175], [toe, 0.06, 0, 0.125], [toe, 0.06, 0.04, 0.125]]);
     // boot = shaft + foot as one form, then the sole under it
     let inn = "";
     if (k >= 40) { const cap = [-1, -0.5, 0, 0.5, 1].map((w) => pr(at3(ball, 0.0, 0.17 - 0.05 * Math.abs(w), 0.17 * w))); inn += stroke(smoothD(cap, false, 0.4), c.bootL, lw * 1.6, 0.8); const ins = [-1, -0.5, 0, 0.5, 1].map((w) => pr(at3(ank, 0.12 - 0.12 * Math.abs(w), 0.06, 0.14 * w))); inn += stroke(smoothD(ins, false, 0.4), INK, lw * 1.5, 0.8);
       inn += fillP(blob(shaft.at(0.4, -0.35), 0.07 * k, 0.2 * k, 9), c.bootL, 0.35) + stroke(`M${pt(shaft.at(0.08, -1))}L${pt(shaft.at(0.08, 1))}`, c.bootL, lw * 1.3, 0.8); }
     s += form(ctx, shaft.d + block(body), c.boot, c.bootS, inn, { seed: 7, off: 0.06 }) + form(ctx, sole, c.sole, null, "", { noRim: true, thin: true });
     // the buttons run down the front of the shaft; a tied lace at the ankle
-    const vb = Math.sin(((ctx.legTurn ?? 0) + Y) * D2R), see = cy + 0.25; if (see > 0 && k >= 40) for (const u of [0.24, 0.5, 0.76]) { const p = shaft.at(u, -vb * 0.72 * sg(1)), q = shaft.at(u, vb * 0.72), P0 = Math.abs(vb) < 1e-6 ? p : (q[0] - shaft.at(u, 0)[0]) * vb >= 0 ? q : p, r = 0.036 * k; s += `<ellipse cx="${r1(P0[0])}" cy="${r1(P0[1])}" rx="${r1(r * clamp(0.35 + 0.65 * cy, 0.35, 1))}" ry="${r1(r)}" fill="${c.horn}" stroke="${INK}" stroke-width="${r1(iw * 0.8)}"/>` + (k > 90 ? `<circle cx="${r1(P0[0])}" cy="${r1(P0[1])}" r="${r1(r * 0.3)}" fill="${c.hornS}"/>` : ""); }
+    const vb = Math.sin(((ctx.legTurn ?? 0) + Y) * D2R), see = cy + 0.25; if (see > 0 && k >= 40) for (const u of [0.32, 0.56, 0.8]) { const p = shaft.at(u, -vb * 0.72 * sg(1)), q = shaft.at(u, vb * 0.72), P0 = Math.abs(vb) < 1e-6 ? p : (q[0] - shaft.at(u, 0)[0]) * vb >= 0 ? q : p, r = 0.036 * k; s += `<ellipse cx="${r1(P0[0])}" cy="${r1(P0[1])}" rx="${r1(r * clamp(0.35 + 0.65 * cy, 0.35, 1))}" ry="${r1(r)}" fill="${c.horn}" stroke="${INK}" stroke-width="${r1(iw * 0.8)}"/>` + (k > 90 ? `<circle cx="${r1(P0[0])}" cy="${r1(P0[1])}" r="${r1(r * 0.3)}" fill="${c.hornS}"/>` : ""); }
     if (see > 0.2 && k >= 60) { const p = pr(at3(ank, 0.2, 0.05, 0)); s += stroke(`M${pt(p)}q${r1(-0.09 * k)},${r1(-0.05 * k)} ${r1(-0.1 * k)},${r1(0.012 * k)}t${r1(0.1 * k)},${r1(-0.012 * k)}q${r1(0.09 * k)},${r1(-0.05 * k)} ${r1(0.1 * k)},${r1(0.012 * k)}t${r1(-0.1 * k)},${r1(-0.012 * k)}`, c.horn, lw * 1.5); }
     let ribs = ""; if (k >= 45) for (let v = -0.8; v < 0.9; v += 0.27) ribs += `M${pt(cuff.at(0.12, v))}L${pt(cuff.at(0.94, v))}`;
     s += form(ctx, cuff.d, c.trouser, c.trouserS, stroke(ribs, c.trouserS, lw * 2) + stroke(`M${pt(cuff.at(0.9, -1))}L${pt(cuff.at(0.9, 1))}`, c.sole, lw * 1.4), { seed: 8 });
     if (ctx.snow && k >= 60) s += snowPile(ctx, [-0.8, 0, 0.8].map((w) => pr(at3(ball, 0.05, 0.17 - 0.03 * Math.abs(w), 0.13 * w))).sort((a, b) => a[0] - b[0]), 0.028 * k, 51, { drip: 1 });
   } else {
-    const leg = ribbon([hp, kn, L2(kn, an, 0.98)], [0.34 * k, 0.26 * k, 0.215 * k]), body = [[heel, 0, 0, 0.085], [heel, -0.03, 0.09, 0.08], [ank, -0.09, 0, 0.085], [ank, 0.1, 0, 0.09], [ball, -0.12, 0.1, 0.12], [ball, 0.02, 0.07, 0.15], [ball, 0.08, 0.01, 0.15], [ball, 0.02, 0, 0.14]];
+    const leg = ribbon([hp, kn, L2(kn, an, 0.98)], [0.34 * k, 0.26 * k, 0.215 * k]), body = [[heel, 0, 0, 0.085], [heel, -0.03, 0.09, 0.08], [ank, -0.09, 0, 0.085], [ank, 0.1, 0, 0.09], [ball, -0.12, 0.1, 0.12], [ball, 0.02, 0.07, 0.15], [ball, 0.13, 0.055, 0.135], [ball, 0.13, 0, 0.13], [ball, 0.02, 0, 0.14]];
     // five toes: real balls on the front of the foot (the big toe inside)
     const inside = S === "L" ? -1 : 1, toes = [[0.115, 0.05, 0.05], [0.045, 0.055, 0.04], [-0.02, 0.045, 0.037], [-0.08, 0.025, 0.034], [-0.133, -0.005, 0.031]].map(([w, a, r]) => { const X = J.hipL[0] - J.hipR[0] >= 0 ? 1 : -1, side = sg(sd[0] * X || 1), q = add(add(add(ball, mul(fw, 0.115 + a)), mul(upv, r * 0.9)), mul(sd, w * inside * side)); return { p: pr(q), r: r * k * 1.08, z: -q[0] * Math.sin(Y * D2R) + q[2] * cy }; }).sort((a, b) => a.z - b.z);
     const circ = (t) => `M${r1(t.p[0] - t.r)},${r1(t.p[1])}a${r1(t.r)},${r1(t.r)} 0 1,1 ${r1(2 * t.r)},0a${r1(t.r)},${r1(t.r)} 0 1,1 ${r1(-2 * t.r)},0z`;
@@ -273,16 +275,17 @@ function headKit(ctx) {
   const { R, k, who, st } = ctx, hk = k * who.hs, sc = clamp(st.face === "scream" ? (st.scream ?? 1) : (st.scream ?? 0)), nk = P2(R.torso.neck), tilt = (st.tilt ?? 0) + (ctx.at.rot ?? 0), ta = (st.tilt ?? 0) * D2R;
   const h0 = [R.head.x, R.head.y - (who === GIRL ? 0.02 * k : 0)], dx = h0[0] - nk[0], dy = h0[1] - nk[1], cen = [nk[0] + dx * Math.cos(ta) - dy * Math.sin(ta), nk[1] + dx * Math.sin(ta) + dy * Math.cos(ta)];
   const yaw = wrap(R.head.yaw), ys = Math.sin(yaw * D2R), yc = Math.cos(yaw * D2R), nod = (R.head.nod ?? 0) * D2R, cn = Math.cos(nod), sn = Math.sin(nod), tl = tilt * D2R, ct = Math.cos(tl), s_t = Math.sin(tl);
-  const rx = who.face.w / 2, ry = 1 / (1.05 + who.face.chin), rz = who.rz, chin = who.face.chin * ry + 0.33 * sc;
+  const rx = who.face.w / 2, ry = 1 / (1.05 + who.face.chin), rz = who.rz, chin = who.face.chin * ry + 0.25 * sc;
   const p = (x, y) => [cen[0] + (x * ct - y * s_t) * hk, cen[1] + (x * s_t + y * ct) * hk];
   const turn = (x, y, z) => { const y1 = y * cn + z * sn, z1 = -y * sn + z * cn; return [x * yc + z1 * ys, y1, -x * ys + z1 * yc]; };
   const cyl = (y, H, soft) => (y < 0 ? Math.sqrt(Math.max(0, 1 - (y / H) ** 2)) : soft);
   // a point on the face: th deg from the nose line (+ = the figure's left), y down in head units
   const face = (th, y, grow = 1) => { const q = cyl(y, 1.05 * ry, Math.sqrt(Math.max(0.05, 1 - 0.55 * Math.min(1, y / (chin || 1)) ** 2))) * grow, a = th * D2R, r = turn(rx * q * Math.sin(a), y, rz * q * Math.cos(a)); return { s: p(r[0], r[1]), z: r[2], x: r[0], y: r[1] }; };
   const HX = rx * 1.17 + (who === GIRL ? -0.005 : 0), HZ = rz * 1.15, HY = 1.05 * ry * 1.1;                   // the hair shell
-  const hair = (th, y, grow = 1) => { const q = cyl(y, HY, 1) * grow, a = th * D2R, r = turn(HX * q * Math.sin(a), y * (y < 0 ? grow : 1), HZ * q * Math.cos(a)); return { s: p(r[0], r[1]), z: r[2], x: r[0], y: r[1] }; };
+  const plumb = who === GIRL, hair = (th, y, grow = 1) => { if (plumb && y > 0) { const a = th * D2R, r = turn(HX * grow * Math.sin(a), 0, HZ * grow * Math.cos(a)); return { s: p(r[0], r[1] + y), z: r[2], x: r[0], y: r[1] + y }; } const q = cyl(y, HY, 1) * grow, a = th * D2R, r = turn(HX * q * Math.sin(a), y * (y < 0 ? grow : 1), HZ * q * Math.cos(a)); return { s: p(r[0], r[1]), z: r[2], x: r[0], y: r[1] }; };
   const RX = Math.hypot(HX * yc, HZ * ys), RY = lerp(HY, Math.hypot(HY * cn, HZ * sn), Math.abs(yc)) ;
-  return { p, face, hair, cen, hk, yaw, ys, yc, tilt, rx, ry, rz, chin, sc, HX, HY, HZ, RX, RY, nod: R.head.nod ?? 0, nk };
+  const open = 54 + 12 * smooth((Math.abs(ys) - 0.5) / 0.5);
+  return { open, p, face, hair, cen, hk, yaw, ys, yc, tilt, rx, ry, rz, chin, sc, HX, HY, HZ, RX, RY, nod: R.head.nod ?? 0, nk };
 }
 // the visible (or hidden) half of the hair shell down to its edge line y = edge(th): one polygon, the crown arc closes it
 function shellPoly(H, edge, far = false, step = 6) {
@@ -290,11 +293,11 @@ function shellPoly(H, edge, far = false, step = 6) {
   const N = pts.length, on = pts.map((q) => (far ? q.z < 0.03 : q.z > -0.03)); let st0 = 0; for (let i = 0; i < N; i++) if (on[i] && !on[(i + N - 1) % N]) { st0 = i; break; }
   const run = []; for (let i = 0; i < N && on[(st0 + i) % N]; i++) run.push(pts[(st0 + i) % N]); if (run.length < 2) return null;
   if (run[0].x > run[run.length - 1].x) run.reverse();                                                       // left to right on the head
-  const arc = [], a0 = 0, a1 = PI; for (let i = 0; i <= 18; i++) { const a = lerp(a0, a1, i / 18); arc.push(H.p(H.RX * Math.cos(a), -H.RY * Math.sin(a))); }
+  const an = (q) => (q.y >= 0 ? 0 : Math.asin(clamp(-q.y / H.RY))), arc = [], a0 = an(run[run.length - 1]), a1 = PI - an(run[0]); for (let i = 0; i <= 18; i++) { const a = lerp(a0, a1, i / 18); arc.push(H.p(H.RX * Math.cos(a), -H.RY * Math.sin(a))); }
   return { pts: run.map((q) => q.s).concat(arc), run };
 }
-const bowl = (th) => { const a = Math.abs(wrap(th)), n0 = 0.02 * Math.abs(Math.sin(th * D2R * 20)); if (a < 50) return -0.075 + 0.012 * Math.cos(th * 0.21) - n0; if (a < 60) return lerp(-0.075, 0.2, smooth((a - 50) / 10)) - n0; if (a < 78) return 0.2 + 0.02 * Math.sin(a) - n0; if (a < 100) return lerp(0.2, 0.06, smooth((a - 78) / 12)) + (a > 90 ? lerp(0, 0.16, (a - 90) / 10) : 0); return lerp(0.22, 0.4, smooth((a - 100) / 40)) - n0; };
-const curtain = (th) => { const a = Math.abs(wrap(th)); if (a < 4) return -0.415; if (a < 62) return lerp(-0.415, 0.16, Math.pow((a - 4) / 58, 1.25)); return lerp(0.16, 0.44, smooth((a - 62) / 14)); };
+const bowl = (th) => { const a = Math.abs(wrap(th)), n0 = 0.014 * Math.abs(Math.sin(th * D2R * 20)); if (a < 57) return -0.07 + 0.01 * Math.cos(th * 0.21) - n0; if (a < 64) return lerp(-0.07, 0.17, smooth((a - 57) / 7)) - n0; if (a < 76) return 0.17 - n0; if (a < 98) return lerp(0.17, 0.05, smooth((a - 76) / 7)) + 0.13 * smooth((a - 90) / 8); return lerp(0.18, 0.35, smooth((a - 98) / 20)) - n0; };
+const curtainOf = (O) => (th) => { const a = Math.abs(wrap(th)); if (a < O) return -0.44 + 0.47 * Math.pow(a / O, 2.2); return lerp(0.03, 0.47, smooth((a - O) / 2)); };
 
 function faceSvg(ctx, H) {
   const { k, c, who, st } = ctx, E = who.eye, hk = H.hk, sc = H.sc, f = st.face ?? "still", smile = clamp(st.smile ?? (f === "smile" ? 1 : 0)), plead = f === "plead" ? (st.plead ?? 1) : (st.plead ?? 0), talk = sc > 0.05 ? 0 : clamp(st.talk ?? (f === "talk" ? 0.5 : 0)), lids = clamp(st.lids ?? 0), lw = lineOf(k), prof = Math.abs(H.ys), near = sg(H.ys); let s = "", out = {};
@@ -307,14 +310,14 @@ function faceSvg(ctx, H) {
     const ok = up.map((q, i) => q.z > 0.02 && dn[i].z > 0.02), U = up.filter((_, i) => ok[i]).map((q) => q.s), D = dn.filter((_, i) => ok[i]).map((q) => q.s); if (U.length < 3) continue;
     const mid = H.face(th0, yc), cE = mid.s;
     // the grey-violet hollow: two hand-cut steps round the socket
-    if (k >= 26) { const ring = (g, dy) => { const q = []; for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI, z = H.face(th0 + e * Math.cos(a) * W * g * 1.02, yc + dy + Math.sin(a) * E.h * (g + 0.55) * (1 + jit(i * 3 + e, 0.08))); if (z.z > 0) q.push(z.s); } return q.length > 3 ? smoothD(q, true, 0.5) : ""; }; s += fillP(ring(1.42, 0.028), c.cheek, 0.75) + fillP(ring(1.14, 0.014), c.hollow, 0.62); }
+    if (k >= 26) { const ring = (g, dy) => { const q = []; for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI, z = H.face(th0 + e * Math.cos(a) * W * g * 1.02, yc + dy + Math.sin(a) * E.h * (g + 0.55) * (1 + jit(i * 3 + e, 0.08))); if (z.z > 0) q.push(z.s); } return q.length > 3 ? smoothD(q, true, 0.5) : ""; }; s += fillP(ring(1.4, 0.04), c.cheek, 0.5) + fillP(ring(1.12, 0.026), c.hollow, 0.34); }
     const shape = smoothD(U.concat(D.slice().reverse()), true, 0.42), open = Math.hypot(U[Math.floor(U.length / 2)][0] - D[Math.floor(D.length / 2)][0], U[Math.floor(U.length / 2)][1] - D[Math.floor(D.length / 2)][1]);
     s += lids > 0.02 ? `<path d="${shape}" fill="${LB.E.black}"/>` + stroke(smoothD(U, false, 0.4), INK, Math.max(1.4, inkOf(k) * 0.9)) : `<path d="${shape}" fill="${LB.E.black}" stroke="${LB.E.black}" stroke-width="${r1(Math.max(0.8, inkOf(k) * 0.6))}" stroke-linejoin="round"/>`;
     if (lids > 0.5 && k > 40) s += stroke(smoothD(dn.filter((_, i) => ok[i]).map((q, i) => [q.s[0], q.s[1] - (E.h * 1.1 * hk) * lids * Math.sin(PI * i / Math.max(1, D.length - 1)) * 0.8]), false, 0.4), c.skinS, lw * 1.2, 0.8);
     // ONE cold glint: placed on the screen, never turned with the head
     const g = clamp(st.glint ?? 0, -1, 1), w2 = Math.abs(U[U.length - 1][0] - U[0][0]) / 2, gr = Math.max(0.9, 0.0165 * hk), gx = (U[0][0] + U[U.length - 1][0]) / 2 + g * w2 * 0.5, gy = cE[1] - 0.026 * hk + 0.25 * hUp * hk * lids; if (lids < 0.55 && ctx.glint > 0.03) s += `<circle cx="${r1(gx)}" cy="${r1(gy)}" r="${r1(gr)}" fill="${LB.E.glint}"${ctx.glint < 1 ? ` opacity="${r1(ctx.glint)}"` : ""}/>`;
     // snow on the lashes: it never melts. She has a white fringe of them, he has crumbs
-    if (ctx.snow && k >= 45) { let l = ""; if (who === GIRL) for (let i = 0; i < U.length; i++) { const u = i / (U.length - 1), a = H.face(th0 + e * (-1 + 2 * u) * W * 1.05, yc - hUp * 1.15), q = U[i], n0 = 0.05 * hk * (0.7 + 0.6 * hash(i + e * 3)) * (0.55 + 0.45 * Math.sin(PI * u)), dx = (u - 0.45) * e * 0.9 * (H.yc >= 0 ? 1 : 1), dl = Math.hypot(dx, 1); if (a.z > 0) l += `M${pt([q[0], q[1] - 0.006 * hk])}l${r1(dx / dl * n0)},${r1(-n0 / dl)}`; } s += stroke(l, c.snow, Math.max(0.8, lw * 1.35)); let fl = ""; for (const i of who === GIRL ? [2, 4, 6] : [1, 3, 6]) { const j = Math.min(i, U.length - 1); fl += flake([U[j][0], U[j][1] - (who === GIRL ? 0.03 : 0.004) * hk], 0.016 * hk, i + e * 5); } s += fillP(fl, c.snow); }
+    if (ctx.snow && k >= 45) { let l = ""; if (who === GIRL) for (let i = 0; i < U.length; i++) { const u = i / (U.length - 1), a = H.face(th0 + e * (-1 + 2 * u) * W * 1.05, yc - hUp * 1.15), q = U[i], n0 = 0.036 * hk * (0.7 + 0.6 * hash(i + e * 3)) * (0.55 + 0.45 * Math.sin(PI * u)), dx = (u - 0.45) * e * 0.9 * (H.yc >= 0 ? 1 : 1), dl = Math.hypot(dx, 1); if (a.z > 0) l += `M${pt([q[0], q[1] - 0.006 * hk])}l${r1(dx / dl * n0)},${r1(-n0 / dl)}`; } s += stroke(l, c.snow, Math.max(0.7, lw * 1.0)); let fl = ""; for (const i of who === GIRL ? [2, 4, 6] : [1, 3, 6]) { const j = Math.min(i, U.length - 1); fl += flake([U[j][0], U[j][1] - (who === GIRL ? 0.03 : 0.004) * hk], 0.016 * hk, i + e * 5); } s += fillP(fl, c.snow); }
     // the thin upper fold / brow: hers is a white frost brow, his sits under the fringe and shows only in anger or pleading
     if (k >= 40 && (who === GIRL || plead > 0.05 || sc > 0.05)) { const by = who === GIRL ? 0.155 : 0.1, B = [-0.8, 0, 0.75].map((t) => H.face(th0 + e * t * W, yc - by - 0.05 * plead * (t < 0 ? 1 : -0.3) + 0.05 * sc * (t < 0 ? 1 : -0.4) - 0.012 * (1 - t * t))); if (B.every((q) => q.z > 0)) s += stroke(smoothD(B.map((q) => q.s), false, 0.5), who === GIRL ? c.snow : INK, lw * (who === GIRL ? 1.6 : 2), who === GIRL ? 0.85 : 0.9); }
     eyes[e] = cE; out.U = U;
@@ -326,27 +329,27 @@ function faceSvg(ctx, H) {
   // cheeks: a cold hatch-free patch each side
   if (k >= 40) for (const e of [-1, 1]) { const q = H.face(e * 40, 0.235); if (q.z > 0.12) s += fillP(blob(q.s, 0.085 * hk * clamp(q.z * 2.4), 0.042 * hk, 60 + e, H.tilt), c.cheek, 0.7); }
   // the mouth: closed line -> talk -> the smile that is too wide -> the pit
-  const my = lerp(0.315, 0.39, sc), mTh = (x) => Math.asin(clamp(x / H.rx, -0.96, 0.96)) / D2R, mP = (x, y) => H.face(mTh(x), y), hw = lerp(lerp(0.072, 0.2, smile), 0.135, sc) * (1 - 0.28 * talk * (1 - smile)), cu = lerp(lerp(0.006, -0.085, smile), -0.03, sc) + 0.02 * plead, sag = lerp(lerp(-0.012 - 0.012 * plead, 0.062, smile), 0, sc), op = talk * lerp(0.075, 0.055, smile) + 0.02 * plead * (1 - talk);
+  const my = lerp(0.315, 0.39, sc), mTh = (x) => Math.asin(clamp(x / H.rx, -0.96, 0.96)) / D2R, mP = (x, y) => H.face(mTh(x), y), hw = lerp(lerp(0.072, 0.2, smile), 0.15, sc) * (1 - 0.28 * talk * (1 - smile)), cu = lerp(lerp(0.004, -0.085, smile), -0.03, sc) + 0.02 * plead, sag = lerp(lerp(-0.004 - 0.012 * plead, 0.062, smile), 0, sc), op = talk * lerp(0.075, 0.055, smile) + 0.02 * plead * (1 - talk);
   if (mP(0, my).z > -0.05) {
-    if (sc > 0.05) { const q = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, y = my + 0.07 * sc + Math.sin(a) * (0.03 + 0.235 * sc), x = Math.cos(a) * hw * (1 - 0.12 * Math.sin(a)); q.push(mP(x, Math.min(y, H.chin - 0.045)).s); } s += `<path d="${smoothD(q, true, 0.5)}" fill="${LB.E.black}" stroke="${INK}" stroke-width="${r1(inkOf(k) * 0.9)}"/>`;
+    if (sc > 0.05) { const q = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * PI, y = my + 0.045 * sc + Math.sin(a) * (0.03 + 0.195 * sc), x = Math.cos(a) * hw * (1 - 0.12 * Math.sin(a)); q.push(mP(x, Math.min(y, H.chin - 0.045)).s); } s += `<path d="${smoothD(q, true, 0.5)}" fill="${LB.E.black}" stroke="${INK}" stroke-width="${r1(inkOf(k) * 0.9)}"/>`;
       if (k > 60) s += stroke([-1, 1].map((e) => { const a = mP(e * hw * 1.35, my - 0.06), b = mP(e * hw * 1.62, my + 0.13), d = mP(e * hw * 1.2, my + 0.33 * sc); return `M${pt(a.s)}Q${pt(b.s)} ${pt(d.s)}`; }).join(""), c.skinS, lw * 2, 0.8); }
-    else { const N = 8, up = [], dn = []; for (let i = 0; i <= N; i++) { const t = -1 + 2 * i / N, x = t * hw, q = mP(x, my + cu * t * t * (smile > 0.05 ? 1 : Math.abs(t)) + sag * (1 - t * t)); if (q.z < 0.03) continue; const e = mP(x, my + cu * t * t + sag * (1 - t * t) + op * (1 - t * t) * 2); up.push(q.s); dn.push(e.s); }
+    else { const N = 8, up = [], dn = []; for (let i = 0; i <= N; i++) { const t = -1 + 2 * i / N, x = t * hw, q = mP(x, my - 0.006 * t * (1 - smile) + cu * t * t * (smile > 0.05 ? 1 : Math.abs(t)) + sag * (1 - t * t)); if (q.z < 0.03) continue; const e = mP(x, my - 0.006 * t * (1 - smile) + cu * t * t + sag * (1 - t * t) + op * (1 - t * t) * 2); up.push(q.s); dn.push(e.s); }
       if (up.length > 2) { if (op > 0.006) s += `<path d="${smoothD(up.concat(dn.slice(1, -1).reverse()), true, 0.45)}" fill="${LB.E.black}" stroke="${INK}" stroke-width="${r1(lw * 1.7)}" stroke-linejoin="round"/>`; else s += stroke(smoothD(up, false, 0.45), INK, lw * (1.9 + 0.6 * smile));
         if (smile > 0.3 && k >= 40) for (const e of [-1, 1]) { const a = mP(e * (hw - 0.012), my + cu - 0.03 * smile), b = mP(e * (hw + 0.018), my + cu + 0.012 * smile); if (a.z > 0.04 && b.z > 0.04) s += stroke(`M${pt(a.s)}Q${pt(mP(e * (hw + 0.022), my + cu - 0.015).s)} ${pt(b.s)}`, INK, lw * 1.8); }
         else if (k >= 60) { const a = mP(-0.03, my + 0.06), b = mP(0.03, my + 0.06); s += stroke(`M${pt(a.s)}L${pt(b.s)}`, c.skinS, lw * 1.5, 0.8); } } }
   }
   // five ink lines run from the eyes
-  if (sc > 0.03) { let d = ""; for (const [e, t, L, w] of [[-1, -0.35, 0.34, 1], [-1, 0.45, 0.2, 0.7], [1, -0.55, 0.42, 1.05], [1, 0.05, 0.27, 0.8], [1, 0.6, 0.15, 0.62]]) { const th = e * E.th + e * t * E.w, y0 = E.y + E.h * 0.7, l = L * clamp(sc * 1.15 - 0.08), a = [], b = [], w0 = 0.0135 * w * hk; let ok = true; for (let i = 0; i <= 5; i++) { const u = i / 5, q = H.face(th + jit(i * 3.7 + e * 9 + t, 2.2) * u, y0 + l * u); if (q.z < 0.02) ok = false; const hw2 = w0 * (i === 5 ? 1.05 : lerp(1.25, 0.55, u)); a.push([q.s[0] - hw2, q.s[1]]); b.push([q.s[0] + hw2, q.s[1]]); } if (ok) { const e2 = L2(a[5], b[5], 0.5); d += smoothD(a.concat([[e2[0], e2[1] + w0 * 1.7]], b.reverse()), true, 0.45); } } s += fillP(d, LB.E.black); }
+  if (sc > 0.03) { let d = ""; for (const [e, t, L, w] of [[-1, 0.42, 0.4, 1], [-1, -0.42, 0.17, 0.75], [1, 0.72, 0.21, 0.7], [1, 0.22, 0.46, 1.05], [1, -0.5, 0.15, 0.7]]) { const th = e * E.th + e * t * E.w, y0 = E.y + E.h * 0.7, l = L * clamp(sc * 1.15 - 0.08), a = [], b = [], w0 = 0.0135 * w * hk; let ok = true; for (let i = 0; i <= 5; i++) { const u = i / 5, q = H.face(th + jit(i * 3.7 + e * 9 + t, 2.2) * u, y0 + l * u); if (q.z < 0.02) ok = false; const hw2 = w0 * (i === 5 ? 1.05 : lerp(1.25, 0.55, u)); a.push([q.s[0] - hw2, q.s[1]]); b.push([q.s[0] + hw2, q.s[1]]); } if (ok) { const e2 = L2(a[5], b[5], 0.5); d += smoothD(a.concat([[e2[0], e2[1] + w0 * 1.7]], b.reverse()), true, 0.45); } } s += fillP(d, LB.E.black); }
   return { svg: s, eyes, mouth: mP(0, my + 0.05 * sc).s };
 }
 
 function headSvg(ctx, H, part) {
-  const { k, c, who, st } = ctx, isBoy = who === BOY, hk = H.hk, lw = lineOf(k), edge = isBoy ? bowl : curtain, iw = inkOf(k);
-  if (part === "back") { const q = shellPoly(H, isBoy ? (th) => Math.max(bowl(th), 0.2) : () => 0.46, true); return q ? form(ctx, poly(q.pts), c.hairS, null, "", { seed: 12 }) : ""; }
+  const { k, c, who, st } = ctx, isBoy = who === BOY, hk = H.hk, lw = lineOf(k), curtain = curtainOf(H.open), edge = isBoy ? bowl : curtain, iw = inkOf(k);
+  if (part === "back") { const q = shellPoly(H, isBoy ? bowl : (th) => Math.min(0.36, curtain(th)), true, isBoy ? 6 : 4); const v = !isBoy && !st.noVeil ? veilSvg(ctx, H, "back") : null; return q ? form(ctx, poly(ori(q.pts)) + (v?.d ?? ""), isBoy ? c.hairS : mix(c.hair, c.hairS, 0.75), c.hairS, v?.inner ?? "", { seed: 12 }) : ""; }
   let s = "";
   // skin: skull + jaw (the jaw drops in the scream), a small nose on the contour in profile, ears
   const N = 46, con = [], nose = clamp((Math.abs(H.yaw) - 52) / 18) * clamp((118 - Math.abs(H.yaw)) / 12), nodY = Math.sin(H.nod * D2R) * 0.3, chin = lerp(H.chin, H.chin * Math.cos(H.nod * D2R) + 0.06, clamp(H.nod / 50)) ;
-  for (let i = 0; i < N; i++) { const a = i / N * 2 * PI, co = Math.cos(a), si = Math.sin(a); let x, y; if (si < 0) { y = 1.05 * H.ry * si; x = H.rx * co * (1 + 0.05 * Math.abs(H.ys) * (co * H.ys < 0 ? 1 : 0)); } else { y = chin * si; x = H.rx * sg(co) * Math.abs(co) * (1 - (0.1 + 0.14 * H.sc) * si * si) + 0.17 * H.ys * H.rx * si * si; } if (nose && co * H.ys > 0) { x += sg(H.ys) * nose * (0.055 * Math.exp(-(((y - 0.15 - nodY) / 0.045) ** 2)) + 0.028 * Math.exp(-(((y - 0.06 - nodY) / 0.07) ** 2)) + 0.018 * Math.exp(-(((y - 0.31 - nodY) / 0.05) ** 2)) - 0.022 * Math.exp(-(((y + 0.03 - nodY) / 0.05) ** 2))); } con.push(H.p(x, y)); }
+  for (let i = 0; i < N; i++) { const a = i / N * 2 * PI, co = Math.cos(a), si = Math.sin(a); const RX0 = Math.hypot(H.rx * H.yc, (H.rz + 0.012) * H.ys); let x, y; if (si < 0) { y = 1.05 * H.ry * si; x = RX0 * co * (1 + 0.05 * Math.abs(H.ys) * (co * H.ys < 0 ? 1 : 0)); } else { y = chin * si; x = RX0 * sg(co) * Math.abs(co) * (1 - (0.1 + 0.14 * H.sc) * si * si) + 0.13 * H.ys * H.rx * si * si; } if (nose && co * H.ys > 0) { x += sg(H.ys) * nose * (0.055 * Math.exp(-(((y - 0.15 - nodY) / 0.045) ** 2)) + 0.028 * Math.exp(-(((y - 0.06 - nodY) / 0.07) ** 2)) + 0.018 * Math.exp(-(((y - 0.31 - nodY) / 0.05) ** 2)) - 0.022 * Math.exp(-(((y + 0.03 - nodY) / 0.05) ** 2))); } con.push(H.p(x, y)); }
   const back = Math.abs(H.yaw) > 128, ear = (e) => { const q = H.hair(e * 86, 0.12, 0.94); if (q.z < -0.2) return ""; const r = 0.06 * hk, pts = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 2 * PI; return [q.s[0] + Math.cos(a + H.tilt * D2R) * r * (0.85 - 0.1 * Math.abs(H.yc)), q.s[1] + Math.sin(a) * r * 1.45]; }); return form(ctx, smoothD(pts, true, 0.5), c.skin, c.skinS, "", { w: iw * 0.8, thin: true, noRim: true }) + (k >= 50 ? stroke(`M${pt([q.s[0] - 0.02 * hk * e, q.s[1] - 0.045 * hk])}q${r1(0.045 * hk * e)},${r1(0.035 * hk)} 0,${r1(0.08 * hk)}`, c.skinS, lw * 1.6) : ""); };
   if (isBoy) for (const e of [-1, 1]) if (H.hair(e * 86, 0.12).z <= 0.08) s += ear(e);
   let inn = ""; if (k >= 30 && !back) { const j = Array.from({ length: 7 }, (_, i) => { const a = lerp(-0.1, 1.25, i / 6); return H.p(H.rx * Math.cos(a) * 1.05, chin * Math.sin(a) * 1.03); }), j2 = Array.from({ length: 7 }, (_, i) => { const a = lerp(1.25, 0.05, i / 6); return H.p(H.rx * Math.cos(a) * 0.86 - 0.02, chin * Math.sin(a) * 0.9); }); inn += fillP(smoothD(j.concat(j2), true, 0.4), c.skinS, 0.5); }
@@ -356,14 +359,14 @@ function headSvg(ctx, H, part) {
   s += form(ctx, smoothD(con, true, 0.45), c.skin, back ? c.skinS : null, inn + F.svg, { seed: 13 });
   if (isBoy) for (const e of [-1, 1]) if (H.hair(e * 86, 0.12).z > 0.08) s += ear(e);
   // the hair shell in front
-  const q = shellPoly(H, edge, false, isBoy ? 3 : 5);
+  const q = shellPoly(H, edge, false, isBoy ? 3 : 2);
   if (q) {
     let st1 = "", hi = "", nt = ""; const vis = (th) => H.hair(th, -0.1).z > 0.04;
-    if (k >= 34) for (let th = -180, i = 0; th < 180; th += isBoy ? 9 : 10, i++) { const t2 = th + (isBoy ? 0 : 3), y1 = edge(t2), y0 = -H.HY * (isBoy ? 0.985 : 0.93), P = []; for (let j = 0; j <= 6; j++) { const u = j / 6, y = lerp(y0, y1, u), b = H.hair(t2 * (isBoy ? 1 : lerp(0.72, 1, u)) , y, 1.0); if (b.z > 0.0) P.push(b.s); } if (P.length > 3) st1 += smoothD(P, false, 0.4); if (isBoy && P.length > 3 && hash(i * 3.9) > 0.3) { const a = H.hair(t2 + 4.5, lerp(-0.4, -0.3, hash(i))), b = H.hair(t2 + 4.5, lerp(-0.24, -0.12, hash(i + 7))); if (a.z > 0.1) hi += `M${pt(a.s)}L${pt(b.s)}`; } else if (!isBoy && i % 2 && P.length > 4) hi += `M${pt(L2(P[1], P[2], 0.4))}L${pt(P[Math.min(4, P.length - 1)])}`; }
-    if (isBoy && k >= 60) for (let th = -45; th <= 46; th += 18) { const a = H.hair(th, bowl(th) + 0.004), b = H.hair(th, bowl(th) - 0.1); if (a.z > 0.1) nt += `M${pt(a.s)}L${pt(b.s)}`; }   // cuts between the fringe locks: skin shows as one thin line
+    if (k >= 34) for (let th = -180, i = 0; th < 180; th += isBoy ? 9 : 10, i++) { const t2 = th + (isBoy ? 0 : 5), y1 = Math.min(edge(t2 + (isBoy ? 0 : 0.01 * sg(t2))), 0.455), y0 = -H.HY * (isBoy ? 0.985 : 0.93), P = []; for (let j = 0; j <= 6; j++) { const u = j / 6, y = lerp(y0, y1, u), b = H.hair(t2 * (isBoy || Math.abs(t2) > 90 ? 1 : lerp(0.72 + 0.28 * Math.max(0, Math.abs(t2) - 60) / 30, 1, u)), y, 1.0); if (b.z > 0.0) P.push(b.s); } if (P.length > 3) st1 += smoothD(P, false, 0.4); if (isBoy && P.length > 3 && hash(i * 3.9) > 0.3) { const a = H.hair(t2 + 4.5, lerp(-0.4, -0.3, hash(i))), b = H.hair(t2 + 4.5, lerp(-0.24, -0.12, hash(i + 7))); if (a.z > 0.1) hi += `M${pt(a.s)}L${pt(b.s)}`; } else if (!isBoy && i % 2 && P.length > 4) hi += `M${pt(L2(P[1], P[2], 0.4))}L${pt(P[Math.min(4, P.length - 1)])}`; }
+    if (isBoy && k >= 60) for (let th = -54; th <= 55; th += 18) { const a = H.hair(th, bowl(th) + 0.004), b = H.hair(th, bowl(th) - 0.1); if (a.z > 0.1) nt += `M${pt(a.s)}L${pt(b.s)}`; }   // cuts between the fringe locks: skin shows as one thin line
     const hin = stroke(st1, c.hairL, lw * (isBoy ? 0.95 : 1.15), isBoy ? 0.75 : 0.9) + stroke(hi, isBoy ? c.hairL : c.shine, lw * (isBoy ? 1.7 : 2.1), isBoy ? 0.95 : 0.9) + stroke(nt, c.skinS, lw * 1.5);
     const veil = !isBoy && !st.noVeil ? veilSvg(ctx, H, "front") : null;
-    s += form(ctx, poly(q.pts) + (veil?.d ?? ""), c.hair, c.hairS, hin + (veil?.inner ?? ""), { seed: 14, off: 0.05 });
+    s += form(ctx, poly(ori(q.pts)) + (veil?.d ?? ""), c.hair, c.hairS, hin + (veil?.inner ?? ""), { seed: 14, off: 0.05 });
   }
   if (ctx.snow && k >= 20) {
     // snow lies on the crown and stays: a thick wavy cap, a few star flakes stuck in the hair
@@ -382,10 +385,10 @@ function veilSvg(ctx, H, part) {
     const w = smooth(clamp(u / 0.3)), r = lerp(0.5, 0.6, u), sideTh = Math.sign(wrap(th)) * lerp(Math.abs(wrap(th)), Math.abs(wrap(th)) < 90 ? Math.abs(wrap(th)) * 0.72 + 8 : Math.abs(wrap(th)), w), q = sideTh * D2R, bx = r * Math.sin(q), bz = lerp(0.44, 0.5, u) * Math.cos(q), X = nk[0] + (bx * by + bz * bs) * k + (st.hairSway ?? 0) * k * u * u, z = -bx * bs + bz * by;
     return { p: [lerp(a.s[0], X, w), Math.max(y0, y0) + L * u], z: lerp(a.z, z, w) };
   };
-  const locks = []; for (let th = 48; th <= 311; th += 9) { const t0 = th, t1 = th + 9; const m = P(wrap(th + 4.5), 0.6), v = front ? m.z > 0 : m.z <= 0; if (!v) continue; locks.push([wrap(t0), wrap(t1)]); }
-  const US = [-0.05, 0.12, 0.3, 0.55, 0.8, 1]; let d = "", ln = "", hi = "", sn = "";
-  locks.forEach(([a, b], i) => { const tip = -0.03 * hash(a * 1.3), L = [], Rr = [], tb = b < a ? b + 360 : b; for (const u of US) { L.push(P(wrap(a - 0.6), Math.max(-0.02, u + (u === 1 ? tip : 0))).p); Rr.push(P(wrap(tb + 0.6), Math.max(-0.02, u + (u === 1 ? tip : 0))).p); } const q = L.concat(Rr.reverse()); let ar = 0; q.forEach((p, j) => { const n0 = q[(j + 1) % q.length]; ar += p[0] * n0[1] - n0[0] * p[1]; }); if (Math.abs(ar) > 0.5) d += poly(ar > 0 ? q : q.slice().reverse());
-    if (k >= 34) { const m = P(wrap(a), 0.03).p; ln += smoothD(US.slice(1).map((u) => P(wrap(a), u).p), false, 0.4); if (hash(a * 2.9) > 0.35) { const s0 = 0.1 + 0.5 * hash(a), q0 = [s0, s0 + 0.12, s0 + 0.24].map((u) => P(wrap(a + 4.5), u).p); hi += smoothD(q0, false, 0.4); } if (ctx.snow && k >= 60 && hash(a * 5.1) > 0.45) sn += flake(P(wrap(a + 3), 0.08 + 0.6 * hash(a * 7)).p, 0.02 * k, a); } });
+  const locks = []; for (let i = 0, w0 = (358 - 2 * H.open) / 25; i < 25; i++) { const th = H.open + 1 + i * w0, t0 = th, t1 = th + w0; const m = P(wrap(th + 5), 0.6), v = front ? m.z > 0 : m.z <= 0; if (!v) continue; locks.push([wrap(t0), wrap(t1)]); }
+  const US = [-0.06, 0.12, 0.3, 0.55, 0.8, 1]; let d = "", ln = "", hi = "", sn = "";
+  locks.forEach(([a, b], i) => { const tip = -0.03 * hash(a * 1.3), L = [], Rr = [], tb = b < a ? b + 360 : b; for (const u of US) { L.push(P(wrap(a - 0.6), Math.max(-0.02, u + (u === 1 ? tip : 0))).p); Rr.push(P(wrap(tb + 0.6), Math.max(-0.02, u + (u === 1 ? tip : 0))).p); } const q = L.concat(Rr.reverse()); let ar = 0; q.forEach((p, j) => { const n0 = q[(j + 1) % q.length]; ar += p[0] * n0[1] - n0[0] * p[1]; }); if (Math.abs(ar) > 0.5) d += poly(ori(q));
+    if (k >= 34) { const m = P(wrap(a), 0.03).p; ln += smoothD([0.03, ...US.slice(1)].map((u) => P(wrap(a), u).p), false, 0.4); if (hash(a * 2.9) > 0.35) { const s0 = 0.1 + 0.5 * hash(a), q0 = [s0, s0 + 0.12, s0 + 0.24].map((u) => P(wrap(a + 4.5), u).p); hi += smoothD(q0, false, 0.4); } if (ctx.snow && k >= 60 && hash(a * 5.1) > 0.45) sn += flake(P(wrap(a + 3), 0.08 + 0.6 * hash(a * 7)).p, 0.02 * k, a); } });
   return { d, inner: stroke(ln, c.hairL, lineOf(k) * 1.15, 0.85) + stroke(hi, c.shine, lineOf(k) * 2.1, 0.85) + fillP(sn, c.snow) };
 }
 
@@ -393,7 +396,7 @@ function veilSvg(ctx, H, part) {
 function scarfTail(ctx) {
   const { k, c, B } = ctx, lw = lineOf(k), a = -39, b = -13, s1 = 1.18; if (B.vis(-26, 0.8) < 0.08) return "";
   const P = (v, s) => B.pos(B.cl(lerp(a, b, v), s), s, 0.045), L = [], R = []; for (const s of [0.05, 0.35, 0.7, 1.0, s1]) { L.push(P(0, s)); R.push(P(1, s)); }
-  let fr = "", inn = ""; for (let i = 0; i < 6; i++) { const v0 = i / 6 + 0.012, v1 = (i + 1) / 6 - 0.03; fr += poly([P(v0, s1 - 0.03), P(v1, s1 - 0.03), P(v1, s1 + 0.25 + 0.03 * hash(i)), P(v0, s1 + 0.25 + 0.03 * hash(i + 4))]); }
+  let fr = "", inn = ""; for (let i = 0; i < 6; i++) { const v0 = i / 6 + 0.012, v1 = (i + 1) / 6 - 0.03; fr += poly(ori([P(v0, s1 - 0.03), P(v1, s1 - 0.03), P(v1, s1 + 0.25 + 0.03 * hash(i)), P(v0, s1 + 0.25 + 0.03 * hash(i + 4))])); }
   if (k >= 40) { let v = ""; const st = Math.max(0.095, 9 / k); for (const x of [0.16, 0.33, 0.67, 0.84]) v += `M${pt(P(x, 0.1))}L${pt(P(x, s1))}`; inn += stroke(v, c.scarfL, lw * 1.3, 0.85); v = ""; for (let s = 0.2; s < s1; s += st) { v += `M${pt(P(0.34, s))}L${pt(P(0.5, s + st * 0.5))}L${pt(P(0.66, s))}M${pt(P(0.34, s + st))}L${pt(P(0.5, s + st * 0.5))}L${pt(P(0.66, s + st))}`; for (const x of [0.02, 0.17, 0.68, 0.85]) v += `M${pt(P(x, s))}L${pt(P(x + 0.07, s + st * 0.45))}L${pt(P(x + 0.14, s))}`; } inn += stroke(v, c.scarfL, lw * 1.05, 0.8); }
   if (ctx.H.sc > 0.05) inn += blackFerns(ctx, [[P(0.2, s1), 0.55], [P(0.5, s1), 0.85], [P(0.82, s1), 0.6], [P(0.5, 0.75), 0.6]]);
   return form(ctx, fr, c.scarf, c.scarfS, "", { seed: 15, thin: true }) + form(ctx, poly(L.concat(R.reverse())), c.scarf, c.scarfS, inn, { seed: 16, off: 0.05 });
@@ -415,8 +418,8 @@ function collar(ctx) {
   for (const L of lobes) { if (Math.max(B.vis(L.a, 0.2), B.vis(L.b, 0.2), B.vis(L.m, 0.2)) < 0.02) continue; const up = [], dn = [], N = 9; for (let i = 0; i <= N; i++) { const ph = lerp(L.a, L.b, i / N); up.push([ph, 0.0]); dn.push([ph, i === 0 && Math.abs(L.a) < 10 ? 0.12 : i === N && Math.abs(L.b) < 10 ? 0.12 : dep(ph)]); }
     const q = (l) => l.map(([p, s0]) => B.pos(B.cl(p, s0, 92), s0, 0.05)), d = smoothD(q(up).concat(q(dn).reverse()), true, 0.35); let inn = "", pet = "", pis = "";
     if (k >= 40) { inn += stroke(smoothD(dn.map(([p, s0]) => B.pos(B.cl(p, s0 - 0.045), s0 - 0.045, 0.05)), false, 0.4), c.coatL, lw * 1.2, 0.7);
-      for (const [f, s0] of [[0.13, 0.15], [0.3, 0.29], [0.47, 0.16], [0.68, 0.2], [0.88, 0.14]]) { const ph = lerp(sg(L.m) > 0 ? L.a : L.b, sg(L.m) > 0 ? L.b : L.a, f), v = B.vis(ph, s0); if (v < 0.2) continue; const p = B.pos(ph, s0, 0.05), r = 0.036 * k; for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI - PI / 2 + ph; pet += blob([p[0] + Math.cos(a) * r * v, p[1] + Math.sin(a) * r], r * 0.56 * v, r * 0.56, 1, 0, 5); } pis += `M${pt(p)}h.1`; }
-      inn += fillP(pet, c.petal) + stroke(pis, c.pistil, 0.034 * k); }
+      for (const [f, s0] of [[0.13, 0.15], [0.3, 0.29], [0.47, 0.16], [0.68, 0.2], [0.88, 0.14]]) { const ph = lerp(sg(L.m) > 0 ? L.a : L.b, sg(L.m) > 0 ? L.b : L.a, f), v = B.vis(ph, s0); if (v < 0.2) continue; const p = B.pos(ph, s0, 0.05), r = 0.036 * k; for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI - PI / 2 + ph; pet += `M${pt([p[0] + Math.cos(a) * r * v, p[1] + Math.sin(a) * r])}h.1`; } pis += `M${pt(p)}h.1`; }
+      inn += stroke(pet, c.petal, 0.04 * k) + stroke(pis, c.pistil, 0.032 * k); }
     s += form(ctx, d, c.collar, c.collarS, inn, { seed: 19, off: 0.04, w: inkOf(k) * 0.9 }); }
   if (ctx.snow && k >= 45) for (const [a, b] of [[34, 78], [-78, -34], [150, 178]]) if (B.vis((a + b) / 2, 0.05) > 0.15) { const ln = [0, 0.33, 0.66, 1].map((u) => { const p = lerp(a, b, u); return B.pos(B.cl(p, 0.06), 0.06, 0.06); }).sort((p, q) => p[0] - q[0]); sn += snowPile(ctx, ln, 0.035 * k, 81 + a); }
   return s + sn;
@@ -432,11 +435,13 @@ const lastOf = (L, owner) => { if (!Array.isArray(L)) return null; for (let i = 
 function solveBek(who, st, at) {
   const P = who.fig.P, base0 = STAND(P), p0 = st.pose && typeof st.pose === "object" ? st.pose : {}, pose = { ...base0, ...p0, feet: p0.legs ? {} : { ...base0.feet, ...(p0.feet ?? {}) }, hands: {} };
   pose.head = { ...(p0.head ?? {}), yaw: (p0.head?.yaw ?? 0) + (st.headYaw ?? 0), nod: (p0.head?.nod ?? 0) + (st.nod ?? 0) };
-  const spec = {}; for (const S of ["L", "R"]) spec[S] = { curl: 0.16, ...(p0.hands?.[S] ?? {}) };
+  const spec = {}; for (const S of ["L", "R"]) spec[S] = { curl: 0.34, ...(p0.hands?.[S] ?? {}) };
   const sd = (S) => (S === "L" ? 1 : -1), kit = (S, h) => (h.wristPx ? { px: h.wristPx } : { at: h.at ?? HANG(P, sd(S)) });
-  const need = ["L", "R"].filter((S) => spec[S].grip);
+  const toward = ["L", "R"].filter((S) => spec[S].reachTo);
+  const need = ["L", "R"].filter((S) => spec[S].grip || spec[S].reachTo);
   for (const S of ["L", "R"]) pose.hands[S] = { ...kit(S, spec[S]), elbow: spec[S].elbow, pose: (spec[S].curl ?? 0) > 0.55 ? "grip" : "open", holds: spec[S].holds, touch: spec[S].touch, reach: spec[S].reach };
-  if (need.length) { const R0 = quiet(() => who.fig.solve(pose, at)); for (const S of need) { const k = at.k, sh = R0.P["shoulder" + S], g = spec[S].grip, ho = 0.44 * P.hand * k, turnD = (spec[S].turn ?? 0) * D2R;   // the forearm + half the hand act as one bone: the grip point lands on the target
+  if (need.length) { const R0 = quiet(() => who.fig.solve(pose, at)); for (const S of toward) { const e = R0.P["elbow" + S], w = R0.P["wrist" + S], l = Math.hypot(w[0] - e[0], w[1] - e[1]) || 1, g0 = [w[0] + (w[0] - e[0]) / l * 0.44 * P.hand * at.k, w[1] + (w[1] - e[1]) / l * 0.44 * P.hand * at.k]; spec[S].grip = L2(g0, spec[S].reachTo, spec[S].reachU ?? 1); }   // the hand goes from its rest to a screen point
+    for (const S of need) { const k = at.k, sh = R0.P["shoulder" + S], g = spec[S].grip, ho = 0.44 * P.hand * k, turnD = (spec[S].turn ?? 0) * D2R;   // the forearm + half the hand act as one bone: the grip point lands on the target
       const L1 = P.ua * k, L2b = Math.hypot(P.fa * k + ho * Math.cos(turnD), ho * Math.sin(turnD)), dx = g[0] - sh[0], dy = g[1] - sh[1], D0 = Math.hypot(dx, dy) || 1, D = clamp(D0, Math.abs(L1 - L2b) + 1, (L1 + L2b) * 0.995), a = (L1 * L1 - L2b * L2b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)), ux = dx / D0, uy = dy / D0, c1 = [sh[0] + ux * a - uy * h, sh[1] + uy * a + ux * h], c2 = [sh[0] + ux * a + uy * h, sh[1] + uy * a - ux * h];
       let el = spec[S].bow ? (((c1[0] - c2[0]) * spec[S].bow > 0) ? c1 : c2) : c1[1] >= c2[1] ? c1 : c2; const T = [sh[0] + ux * D, sh[1] + uy * D], off = Math.atan2(ho * Math.sin(turnD), P.fa * k + ho * Math.cos(turnD)), af = Math.atan2(T[1] - el[1], T[0] - el[0]) - off;
       spec[S].fix = { el, wr: [el[0] + Math.cos(af) * P.fa * k, el[1] + Math.sin(af) * P.fa * k] }; pose.hands[S] = { ...pose.hands[S], at: undefined, px: spec[S].fix.wr }; } }
@@ -455,6 +460,7 @@ function solveBek(who, st, at) {
 export function drawBek(who0, st = {}, at0 = {}) {
   const who = whoOf(who0), at = { x: 540, y: 1600, k: 100, yaw: 0, ...at0 }, k = at.k, dim = clamp(st.dim ?? 0), M = LB.M;
   if (at.dz == null) at.dz = 0.06;
+  if (st.rot != null) { at.rot = st.rot; at.y += (who.fig.P.hip - (st.lift ?? 0)) * k; }   // lying: `at` is the ground under her
   const c = Object.fromEntries(Object.entries({ ...who.colours, ...SNOW, vein: who.colours.vein ?? "#8fbfd6", veinS: "#5f93b8" }).map(([a, v]) => [a, mix(LB.tint(v), SHADOW, 0.8 * dim)])); c.frost = mix(LB.E.frost, SHADOW, 0.72 * dim); c.frostS = mix(LB.E.frostS, SHADOW, 0.72 * dim);
   const ctx0 = { who, st, k, at, c, rim: st.rim, snow: st.snow ?? 1, frost: clamp(st.frost ?? 0.8), glint: clamp(1 - 1.5 * dim) };
   if (st.only === "hand") return handOnly(ctx0, st, at);
@@ -465,8 +471,7 @@ export function drawBek(who0, st = {}, at0 = {}) {
   const arms = ["L", "R"].sort((a, b) => depth(a) - depth(b)), raised = (S) => !!pose.hands[S].over;
   let back = "", body = "", front = "";
   // behind everything: the hidden half of the hair, the far arm
-  const veilB = who === GIRL && !st.noVeil ? veilSvg(ctx, H, "back") : null, farHair = (veilB ? form(ctx, veilB.d, mix(c.hair, c.hairS, 0.75), c.hairS, veilB.inner, { seed: 20 }) : "") + headSvg(ctx, H, "back");
-  back += farHair; if (!headOnly) for (const S of arms.filter(isFar)) back += armSvg(ctx, S);
+  back += headSvg(ctx, H, "back"); if (!headOnly) for (const S of arms.filter(isFar)) back += armSvg(ctx, S);
   if (!headOnly) { if (!bust) for (const S of ["L", "R"].sort((a, b) => R.P["ankle" + a][2] - R.P["ankle" + b][2])) body += legSvg(ctx, S); if (who.skirt && !bust) body += skirtSvg(ctx); body += coatSvg(ctx); if (who === BOY) body += scarfTail(ctx); }
   const nk = P2(R.torso.neck), sb = H.p(0, 0.3), nw = 0.115 * k; body += form(ctx, poly([[nk[0] - nw * 1.2, nk[1] + 0.12 * k], [sb[0] - nw, sb[1]], [sb[0] + nw, sb[1]], [nk[0] + nw * 1.2, nk[1] + 0.12 * k]]), c.skinS, null, "", { thin: true, noRim: true });
   const lowArms = arms.filter((S) => !isFar(S) && !raised(S)), highArms = arms.filter((S) => !isFar(S) && raised(S)), layerOf = (S) => pose.hands[S].front;

@@ -2,12 +2,13 @@
 // ============================== USAGE ==============================
 //   import { frost, frostHem, frostWay, handprint } from "./folklore/cast/black-eyed.mjs";      (or straight from black-eyed-frost.mjs, same names)
 //   svg += frost(points, grow, { seed, scale, curl });
-// Everything in SCREEN px; angles in deg on screen: 0 = right, -90 = up, 90 = down. Deterministic (hash seeds). No clip ids, nothing to reset. Colours = LB.E.frost / LB.E.frostS.
+// Everything in SCREEN px; angles in deg on screen: 0 = right, -90 = up, 90 = down. Deterministic (hash seeds). Its only ids come from LB.uid (LB.resetIds() once per svg document, as everywhere in this film). Colours = LB.E.frost / LB.E.frostS.
 //
 // frost(points, grow 0..1, o) -> svg      one fern per root point. grow 0 = nothing, 1 = full; the stem runs ahead, each side branch opens as the stem passes it (use it both ways: 1 -> 0 = the frost melts).
 //   points  [x, y] | [x, y, ang, h] | { x, y, ang -90, h 60, delay 0..0.8 (this fern starts later, in units of grow), path: [[x, y], ...] (the stem follows this polyline from root to tip; ang and h are ignored) }
 //   o       seed 1 | scale 1 (multiplies every h) | curl 0 (deg the stem bends from root to tip, + = clockwise; each fern adds its own small bend) | ang -90, h 60 (defaults for [x, y] points)
 //           spread 46 (deg between stem and side branch) | full 0.42, hems 0.34 (longest side branch / stem) | w 1 (line weight) | lod (0 plain | 1 twigs | 2 twigs on twigs; default from h: < 26 px 0, < 150 px 1, else 2)
+//           copies true (4+ ferns: two or three are drawn, the others are placed copies; false = every fern its own drawing)
 //           col, colS (default E.frost / E.frostS) | op 1
 // frostHem(line, grow, o) -> svg          ferns climbing from an edge. line = [[x, y], ...] left to right; they stand square on it, on its left-hand side (up, when the line runs left to right).
 //   o       h 60 (tallest) | gap 0.62 (distance between ferns / h) | up (deg: a fixed direction instead of square on the edge) + every frost option. Heights vary 0.55..1, every third one is tall; a small one fills each gap.
@@ -15,10 +16,11 @@
 // handprint(x, y, k, grow, seed, side, o) -> svg      a small hand printed in frost on glass (10) or on the empty air (4).
 //   x, y = the middle of the PALM; k = px from the heel of the hand to the tip of the middle finger; side "L" | "R" (which hand; seen from the side of the glass we stand on, thumb right for "L");
 //   o { ang 0 (deg, + = clockwise), halo 1 (0..1: ferns that shoot out round the print; the last 40 % of grow) , op 1 }.  Grow: 0..0.35 the palm, 0.2..0.65 the fingers, 0.6..1 the halo.
-// Weight: a hem fern of 60 px is about 1.2 KB, a print of k 150 about 12 KB.
+// Weight: a hem fern of 60 px is about 1.2 KB, a whole hem 5 to 9 KB, a print of k 150 about 12 KB.
 import * as LB from "../../legend-bek-look.mjs";
 
 const { hash, clamp, lerp } = LB, D2R = Math.PI / 180, r1 = (v) => (Math.round(v * 10) / 10).toString().replace(/^(-?)0\./, "$1.");
+const r2 = (v) => (Math.round(v * 100) / 100).toString();
 // a pointed leaf from a to b: base width w, widest at 35 %, one closed path (relative coordinates: light)
 const leaf = (x, y, a, L, w) => { const c = Math.cos(a), s = Math.sin(a), m = 0.32 * L, q = (u, v) => [u * c - v * s, u * s + v * c], A = q(m, w / 2), B = q(L, 0), C = q(m, -w / 2);
   return `M${r1(x)},${r1(y)}l${r1(A[0])},${r1(A[1])} ${r1(B[0] - A[0])},${r1(B[1] - A[1])} ${r1(C[0] - B[0])},${r1(C[1] - B[1])}z`; };
@@ -31,11 +33,11 @@ function stemOf(p, o, seed) {
   return { L, at: (u) => { const f = clamp(u) * N, i = Math.min(N - 1, Math.floor(f)), v = f - i, A = pts[i], B = pts[i + 1]; return [lerp(A[0], B[0], v), lerp(A[1], B[1], v), lerp(A[2], B[2], v)]; } };
 }
 function fern(p, g, o, seed) {
-  if (g <= 0.01) return "";
+  if (g <= 0.01) return null;
   const S = stemOf(p, o, seed), L = S.L, ref = p.path ? (o.h ?? 40) / (o.full ?? 0.42) : L, lod = o.lod ?? (ref < 26 ? 0 : ref < 150 ? 1 : 2);
-  const w = Math.max(0.9, Math.pow(ref, 0.62) * 0.21) * (o.w ?? 1), sp = (o.spread ?? 46) * D2R, reach = clamp(g * 1.25), step = p.path ? ref * 0.16 : L * (o.dense ? 0.09 : lod ? 0.125 : 0.17), nB = Math.max(3, Math.floor(L * 0.9 / step));
+  const w = Math.max(0.9, Math.pow(ref, 0.62) * 0.21) * (o.w ?? 1), sp = (o.spread ?? 46) * D2R, reach = clamp(g * 1.25), step = p.path ? ref * 0.16 : L * (o.dense ? 0.09 : lod ? 0.13 : 0.17), nB = Math.max(3, Math.floor(L * 0.9 / step));
   // the stem: one tapered ribbon up to the growing tip
-  const l = [], r = [], NN = Math.max(4, Math.min(14, Math.round(L / 12)));
+  let tw = ""; const l = [], r = [], NN = Math.max(4, Math.min(14, Math.round(L / 12)));
   for (let i = 0; i <= NN; i++) { const u = i / NN * reach, q = S.at(u), hw = w * 0.62 * (1 - 0.86 * i / NN); l.push([q[0] - Math.sin(q[2]) * hw, q[1] + Math.cos(q[2]) * hw]); r.push([q[0] + Math.sin(q[2]) * hw, q[1] - Math.cos(q[2]) * hw]); }
   let d = "M" + l.concat(r.reverse()).map((q) => `${r1(q[0])},${r1(q[1])}`).join(" ") + "z";
   for (let i = 0; i < nB; i++) {
@@ -48,18 +50,28 @@ function fern(p, g, o, seed) {
       if (!lod || bl < 7) continue;
       const nt = bl > 60 && lod > 1 ? 4 : bl > 26 ? 3 : bl > 13 ? 2 : 1;
       for (let m = 1; m <= nt; m++) { const v = 0.2 + 0.6 * m / (nt + 0.4), tx = q[0] + Math.cos(a) * bl * v, ty = q[1] + Math.sin(a) * bl * v, tl = bl * 0.42 * (1 - 0.6 * v) * (0.8 + 0.4 * hash(j + m * 2.3));
-        for (const s2 of [-1, 1]) if (tl > 1.6) d += leaf(tx, ty, a + s2 * sp * 0.92, tl, bw * 0.72); }
+        for (const s2 of [-1, 1]) if (tl > 1.4) { const b = a + s2 * sp * 0.92; tw += `M${r1(tx)},${r1(ty)}l${r1(Math.cos(b) * tl)},${r1(Math.sin(b) * tl)}`; } }
     }
   }
-  return d;
+  return { d, tw, w: w * 0.5 };
 }
+// one fern -> its paths: the leaves (cold edge under a light fill), the twigs as fine strokes in the lighter colour
+const svgOf = (q, o, id = "") => `<g${id ? ` id="${id}"` : ""}><path d="${q.d}"/>${q.tw ? `<path d="${q.tw}" fill="none" stroke="${o.col ?? LB.E.frost}" stroke-width="${r1(Math.max(0.7, q.w))}" stroke-linecap="round"/>` : ""}</g>`;
 const norm = (p, o) => Array.isArray(p) ? { x: p[0], y: p[1], ang: p[2] ?? o.ang ?? -90, h: p[3] ?? o.h ?? 60 } : { ang: o.ang ?? -90, h: o.h ?? 60, ...p };
 export function frost(points, grow = 1, o = {}) {
   const seed = o.seed ?? 1; let d = "", big = 0;
-  points.forEach((p0, i) => { const p = norm(p0, o), dl = p.delay ?? 0, g = clamp((grow - dl) / (1 - dl)); d += fern(p, g, o, seed * 7.31 + i * 17.9); big = Math.max(big, p.path ? 60 : p.h * (o.scale ?? 1)); });
+  // many ferns in one call (a hem, a pane): three drawn once, the rest placed copies of them (<use>), so a whole coat hem stays light
+  if (o.copies !== false && points.length > 3 && !points.some((p) => p.path)) {
+    const V = points.length > 5 ? 3 : 2, P = points.map((p) => norm(p, o)), sc = o.scale ?? 1, top = Math.max(...P.map((p) => p.h)) * sc, ids = []; let out = "";
+    for (let v = 0; v < V; v++) { const dl = v * 0.1, g = clamp((grow - dl) / (1 - dl)), q = fern({ x: 0, y: 0, ang: -90, h: top }, g, { ...o, scale: 1 }, seed * 7.31 + v * 23.3); ids.push(q ? LB.uid("f") : null); if (q) out += svgOf(q, o, ids[v]); }
+    if (!out) return ""; out = `<defs>${out}</defs><g fill="${o.col ?? LB.E.frost}" stroke="${o.colS ?? LB.E.frostS}" stroke-width="${r1(Math.max(0.5, Math.min(2.4, top * 0.011)))}" stroke-linejoin="round"${o.op != null && o.op < 1 ? ` opacity="${r1(o.op)}"` : ""}>`;
+    P.forEach((p, i) => { const id = ids[(i + Math.floor(hash(seed + i * 3.3) * V)) % V]; if (!id) return; const z = Math.round(p.h * sc / top * 100) / 100, m = hash(seed + i * 9.1) > 0.5 ? -1 : 1; out += `<use href="#${id}" transform="translate(${r1(p.x)} ${r1(p.y)})rotate(${r1(p.ang + 90)})scale(${r2(z * m)} ${r2(z)})"/>`; });
+    return out + "</g>";
+  }
+  points.forEach((p0, i) => { const p = norm(p0, o), dl = p.delay ?? 0, g = clamp((grow - dl) / (1 - dl)); const q = fern(p, g, o, seed * 7.31 + i * 17.9); if (q) d += svgOf(q, o); big = Math.max(big, p.path ? 60 : p.h * (o.scale ?? 1)); });
   if (!d) return "";
   const sw = Math.max(0.5, Math.min(2.4, big * 0.011));   // a cold dark-blue edge under a light fern: it reads on cream wool and on night blue alike
-  return `<path d="${d}" fill="${o.col ?? LB.E.frost}" stroke="${o.colS ?? LB.E.frostS}" stroke-width="${r1(sw)}" stroke-linejoin="round" paint-order="stroke"${o.op != null && o.op < 1 ? ` opacity="${r1(o.op)}"` : ""}/>`;
+  return `<g fill="${o.col ?? LB.E.frost}" stroke="${o.colS ?? LB.E.frostS}" stroke-width="${r1(sw)}" stroke-linejoin="round"${o.op != null && o.op < 1 ? ` opacity="${r1(o.op)}"` : ""}>${d}</g>`;
 }
 export function frostHem(line, grow = 1, o = {}) {
   const seg = [0]; for (let i = 1; i < line.length; i++) seg.push(seg[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
