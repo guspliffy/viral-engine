@@ -111,10 +111,10 @@ export const FRAMES = [
   { id: "27B", t: 64.0, what: "27B ankle (hero): CLEAR, Papa's legs on the right, the held foot (770, 1598), K.ankleGrip two layers, the arm over the sand to the lip", draw: (x, t) => {
     const u = x.u, pap = who(PAPA, () => { const A = aP(-1), s = put(A, A.stand(), 1.3, 0, 1620, 287, { yaw: -35 }), lb = limbsOf(PAPA, s.pose, s.at); s.at.x = 770 - Math.min(lb.legL.ankle[0], lb.legR.ankle[0]); return s; });
     return scene(x, t, {
-      papa: { ...pap, mode: "under", under: { still: true, tint: 0.16 } }, rope: false,
+      papa: pap, rope: false,
       lusca: (c) => {
         const L1 = c.seg("papa", "shinL", { frac: [1.0, 0.25] }), R1 = c.seg("papa", "shinR", { frac: [1.0, 0.25] }), seg = Math.abs(L1.a[0] - 770) < Math.abs(R1.a[0] - 770) ? L1 : R1;
-        const g = K.ankleGrip(u, { seg, root: [527, 585], rootDir: 90, via: [[555, 890], [520, 1330]], k: 287, seed: 5, t0: 1.0, pull: sm((u - 1.25) / 0.4), owner: "lusca.ankle", trace: "none" });
+        const g = K.ankleGrip(u, { seg, root: [527, -260], rootDir: 90, via: [[540, 700], [555, 890], [520, 1330]], k: 287, seed: 5, t0: 1.0, pull: sm((u - 1.25) / 0.4), owner: "lusca.ankle", trace: "none" });
         return { back: c.under(g.back, { still: true }), over: c.under(g.front, { still: true }) };
       },
       extra: (c) => ({ mid: c.under(ropeSvg([[560, 0], [566, 400], [520, 520], [610, 560]], "slack", t, { k: 287, w: 18 }), { still: true }) }),

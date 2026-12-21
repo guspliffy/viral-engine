@@ -1,8 +1,29 @@
 // The Lusca: THE FLAT SCENE COMPOSER (S0b, 21 Dec 2026): shots 20B-21 (RIM), 24-37 (FLAT, FLAT-E, CLEAR, SPLIT with shelf) + the no-people frames 7, 13 (UNDER), 22, 23 (SHAFT).
-// One call gives a slice the finished frame body: sea at x.view (breath, lamp, mood of the kit), creature, rope, people, light, grade, vignette, grain, in the right order.
+// ONE call gives a slice the finished frame body (sea at x.view with the breath, lamp and mood of the kit; boat; creature; rope; people; light; grade; vignette; grain). Proof + copyable calls: CLIP/proof/scene-flat.mjs (FRAMES).
 // ============================== USAGE ==============================
-//   import { scene } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";           // DRAFT: the full header is written when the frames are proven
-//   draw: (t, x) => scene(x, t, { boy: {...}, papa: {...}, lusca: (c) => ({ back, mid, over, front }), rope: {...}, extra: { back, mid, front, light }, shake })
+//   import { scene } from "../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";       // draw: (t, x) => scene(x, t, o)      x = the board kit, t = board time. Do NOT call sea() / x.wrap / grade yourself.
+//   o = { boy, papa, lusca, rope, extra, boat, split, sea, shake, light, rim }
+//     boy, papa   { person, state: (c) -> stock state { pose, yaw, x, at: { x, y, k, yaw } } | null, mode?, p?, w?, cut?, under?, lod?, drawn?, light?, wet?, draw? }   person = preset(...) built ONCE per shot.
+//                 state = the move's return (boat-moves: s.at is placed already) or play(t, A.stand()) + at. x, y = FEET px. mode: default by view: FLAT / FLAT-E / CLEAR = "cut" (SEA.cut at the waterline of the plan point under the
+//                 feet, refracted part, dark wet band, rings, moon rim light on the lit side, cut to the feet); SPLIT = "split" (above + the same figure tinted below); RIM / UNDER / SHAFT = "dry"; "under" = whole figure through SEA.under (prone in
+//                 clear water). p = plan [x, y] for the waterline (default: unprojected from the feet), w = half width px of the cut (0.7 k), cut = more SEA.cut options. drawn(person, pose, at, st) = your own draw (BM.drawClaw for clawSand).
+//                 lod: a figure with k > 330 is drawn at k / lod and scaled up (31: 1231 -> 469 KB, 35: 518 -> 262 KB); lod: 2 also works at k 200 (-220 KB). Every figure gets whole-pixel outlines (-26 %; round: false to keep 0.1 px).
+//                 Faces are reported with x.face (scaled with the view's scale group); wet = x.wet; drips are the stock's wetLayer.
+//     lusca       (c) -> { back, mid, over, front }   back = before the boat's far side, mid = before the people, over = after the people (over the rope front), front = after the boat's near side.
+//     extra       { back, mid, front, light } or (c) -> the same; back = before the boat (SHAFT: walls + eye; far gunwale hands), light = screen layer.
+//     rope        undefined = HIS right wrist to PAPA'S left (between, both wrist loops, clear of both faces) until 71.40, then the 4 cm stub on his right loop + Papa's long end to the hole; false = none; (c, boyA, papaA) -> { back, front } = yours.
+//     boat        true | { pose, opts }: boat(cam, x.pose, ...) with back + inside, front + glow placed for you (RIM 20B, 21; UNDER 7, 13: c.b.at("keel", X)); SHAFT: pose from SEA.shaft().plan (see FRAMES "22").
+//     split       { above, below } svg (or (c) -> svg) added to the two halves of SPLIT (37: the rope above / under the waterline).     sea   extra options for SEA.sea (shelf is 1 in shot 37 by itself).     shake  px amplitude.
+//   c (the context every function gets) = { S (sea), cam, x, t, base, b (boat | null), k([x, y, h]) px per hh at a plan point, pt([x, y, h]) -> [px, py], feet([x, y]) on the sand, under(svg, o), cut(svg, o),
+//        pic { boy, papa } (the states), seg("papa", "shinL", { frac: [1, 0.25] }) -> { a, b, r } px of a limb of a person drawn in this call (for K.ankleGrip) }
+// ONE COMPLETE CALL PER VIEW (the frame numbers are in CLIP/proof/scene-flat.mjs FRAMES: copy from there)
+//   FLAT   (24, 26, 28-30, 32, 36): scene(x, t, { boy: who(BOY, (c) => { const [px, py] = c.feet(LP.PLACES.STAND); return { ...play(1.3, A.stand()), at: { x: px, y: py, k: c.k([...LP.PLACES.STAND, 0]), yaw: -20 } }; }), papa: ..., })
+//   FLAT-E (25, 34-36): same, people placed by px from the framing table (k 69 in 25), the scale group comes from x.wrap.      CLEAR (27B, 33B): legs through "cut", the creature through c.under(g.back) / c.under(g.front).
+//   SPLIT  (37): scene(x, t, { boy: { ...who, mode: "split" }, rope: false, split: { above: (c) => ropeAboveWaterline, below: (c) => ropeBelow } });
+//   RIM    (20B, 21): scene(x, t, { boat: true, extra: (c) => ({ back: farGunwaleHands }), lusca: (c) => ({ over: nearHands.back, front: nearHands.front }), papa, boy, rope: false })
+//   UNDER  (7, 13): scene(x, t, { boat: true, lusca: (c) => ({ back / mid / over / front }) }).      SHAFT (22, 23): scene(x, t, { boat: { pose }, extra: { back: walls.back + eye }, lusca: () => ({ front: walls.front }) }).
+// WHAT IT CANNOT DO (use the nearest thing, listed in the report): reachTo fists are the stock mitten; no wade / hug-hands / stand-up-in-water recipe in code (the proof uses stand / kneelTo / pullArm); no oars in 13;
+//   K.rim needs its root in the frame direction "below" the gunwale (20B: deep 11); the water run-off over the sand of 21 and the splash of 20B / 33B are the slice's.
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
@@ -33,7 +54,7 @@ function edgeLight(id, dx, dy, col, op, yMax) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 export function scene(x, t, o = {}) {
-  const V = x.view, base = V.base, S = SEA.sea(base, t, { shelf: x.shot === 37 ? 1 : 0, ...V.o, ...(o.sea ?? {}) }), cam = S.cam, sc = V.scale, kind = FLATS.has(base) && base !== "CLEAR" ? "cut" : base === "CLEAR" ? "under" : base === "SPLIT" ? "split" : "dry";
+  const V = x.view, base = V.base, S = SEA.sea(base, t, { shelf: x.shot === 37 ? 1 : 0, ...V.o, ...(o.sea ?? {}) }), cam = S.cam, sc = V.scale, kind = FLATS.has(base) ? "cut" : base === "SPLIT" ? "split" : "dry";
   const ctx = {
     S, cam, x, t, base, b: null,
     k: (p) => LP.HH * cam.project([p[0], p[1], p[2] ?? 0]).s,
