@@ -85,20 +85,20 @@ const one = (id, t, g = 0.8, len = 3, k = 0, extra = "", fo = 0.3, skip = 0) => 
 const mone = (...a) => { const T0 = TAG; TAG = "m"; one(...a); TAG = T0; };   // a one-shot that belongs to the score
 const bed = (id, a, b, g, extra = "", k = 0, fi = 0.5, fo = 0.5, skip = 0) => add(find(id, k), a, g, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, b - a - fo).toFixed(2)}:d=${fo},${extra}`);
 // the designed sounds, stretched to fit: atempo keeps the sound whole
-const fit = (file, t, g, len, sec, extra = "", fo = 0.05) => add(file, t, g, `atempo=${(sec / len).toFixed(4)},atrim=0:${len},afade=t=out:st=${Math.max(0, len - fo).toFixed(3)}:d=${fo},${extra}`);
+const fit = (file, t, g, tempo, cut, extra = "", fo = 0.05) => add(file, t, g, `atempo=${tempo.toFixed(4)},atrim=0:${cut},afade=t=out:st=${Math.max(0, cut - fo).toFixed(3)}:d=${fo},${extra}`);
 // ---- sfx cues (SX = timing.json cues.sfx; [t, dur, what])
 const R = {
   water_bed: (t, i, c) => bed("car-waves", t, t + c[1], [0.08, 0.12, 0.05, 0.07, 0.03][i], i === 4 ? "lowpass=f=1200," : "", i % 4, 0.6, 0.6),
   breath_out: (t, i, c) => {
-    if (i === 0) fit(BR, 0, 1.0, 6.9, 6.0, "volume='if(lt(t,3.2),1,if(lt(t,3.7),1-(t-3.2),if(lt(t,4.7),0.5,min(0.9,0.5+(t-4.7)/1.0))))':eval=frame,", 0.03);
-    else if (i === 2) fit(BR, t, 0.8, 8.7, 6.0, "volume='if(lt(t,6.8),1,max(0.05,1-(t-6.8)/1.9))':eval=frame,", 0.05);
-    else if (i === 3) fit(BR, t, 0.3, 6.0, 6.0, "lowpass=f=1500,", 0.8);
+    if (i === 0) fit(BR, 0, 1.0, 6 / 6.9, 6.9, "volume='if(lt(t,3.2),1,if(lt(t,3.7),1-(t-3.2),if(lt(t,4.7),0.5,min(0.9,0.5+(t-4.7)/1.0))))':eval=frame,", 0.03);
+    else if (i === 2) fit(BR, t, 0.8, 6 / 8.7, 8.7, "volume='if(lt(t,6.8),1,max(0.05,1-(t-6.8)/1.9))':eval=frame,", 0.05);
+    else if (i === 3) fit(BR, t, 0.3, 1, 6.0, "lowpass=f=1500,", 0.8);
   },
   breath_in: (t, i, c) => {
-    if (i === 0) fit(GU, t, 1.0, 4.9, 5.0, "", 0.05);
-    else if (i === 1) fit(GU, t, 1.0, 4.4, 5.0, "", 0.3);
-    else if (i === 2) fit(GU, t, 1.0, 4.15 + 0.5, 5.0 * 4.65 / 4.15 * 0.0 + 4.15 + 0.35, "", 0.05);   // glup lands on 75.05
-    else fit(GU, t, 0.8, 1.1, 5.0 * 1.0, "", 0.01);                            // first half of the suck, cut hard
+    if (i === 0) fit(GU, t, 1.0, 1, 4.95, "", 0.05);
+    else if (i === 1) fit(GU, t, 1.0, 4.65 / 4.4, 4.4, "", 0.3);
+    else if (i === 2) fit(GU, t, 1.0, 4.65 / 4.15, 4.46, "", 0.04);   // the glup lands on 75.05
+    else fit(GU, t, 0.8, 1, 1.1, "", 0.01);                            // first half of the suck, cut hard
   },
   bubbles: (t, i, c) => one("bubbles-burst", t, [0.4, 0.5, 0.4, 0.6][i], c[1], i, "", 0.3),
   fish_jump: (t, i, c) => one("swim-splash", t, i ? 0.3 : 0.5, c[1], i, "", 0.08),
@@ -136,9 +136,9 @@ const cueRows = [];
 for (const [id, cs_] of Object.entries(SX)) {
   if (id === "_about") continue;
   const u0 = ins.length;
-  cs_.forEach((c, i) => { if (!R[id]) throw new Error("no recipe for cue " + id); R[id](c[0], i, c); });
+  (cs_.at || []).forEach((c, i) => { if (!R[id]) throw new Error("no recipe for cue " + id); R[id](c[0], i, c); });
   const files = [...new Set(ins.slice(u0).filter((x, i, a) => a[i - 1] === "-i"))].map((p) => p.replace(/^assets\/(sfx|music)\/(ai\/)?/, ""));
-  cueRows.push([id, cs_.map((c) => c[0]).join(" "), files.join(" + ") || "(marker)"]);
+  cueRows.push([id, (cs_.at || []).map((c) => c[0]).join(" "), files.join(" + ") || "(marker)"]);
 }
 // room floor under everything (never digital silence): faint lap, lowpassed
 bed("car-waves", 0, BLACK + 0.2, 0.025, "lowpass=f=900,", 3, 0.1, 0.05);
