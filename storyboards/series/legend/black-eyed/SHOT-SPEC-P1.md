@@ -26,9 +26,9 @@ STORY: the two faces, big, side by side. They tilt their heads at the same momen
 CAMERA: { C: [68, 8, 122], yaw: 122, pitch: 0, F: 1800, cx: 540, cy: 960, cut: ["front", "north"] }, F 1800 -> 1960, cx 540 -> 500: past June's cheek, the chain, then the two.
 SET: CH.
 PEOPLE: june (31, 126) heading 180   head 63, 918 (left edge, a third of her face).   boy (-34, 142) yaw -10   head 749, 940 / 317 / 23 %.   girl (-24, 101) yaw -14   head 993, 1299 -> about 960 at the end / 331 / 28 %.
-BOTH: stillPair, hand in hand (grip = BE.pairGrip(bAt, gAt)); at 2.95 (the word "black-eyed" is said at ~3.1) BE.tiltPair(t, { t0: 2.95, deg: 14, dir: -1 }) for both with the SAME t0: 10 f, stop dead. They look past June into the lens.
+BOTH: stillPair, hand in hand (grip = BE.pairGrip(bAt, gAt)); on "black" (x.word("L02", 5) = 3.29) BE.tiltPair(t, { t0: x.word("L02", 5), deg: 14, dir: -1 }) for both with the SAME t0: 10 f, stop dead. They look past June into the lens.
 JUNE: holds her push, swallows; at 3.05 her head goes 4 deg back from them. Breath: one puff at 2.60, out of the left edge.
-CHECK [5]: strip f64 / 88 / 93 / 98 / 104: both heads start and stop on the same frame, nothing moves after it.   CHECK [2]: June's eye and cheek in frame to the end.   CHECK: the green post never crosses an eye.
+CHECK [5]: strip f66 / 98 / 103 / 108 / 114: both heads start and stop on the same frame, nothing moves after it.   CHECK [2]: June's eye and cheek in frame to the end.   CHECK: the green post never crosses an eye.
 
 SHOT 3  4.35-8.30, cuts 6.45, 7.50  [p1a]   L03 at 4.50 (N: "June could see her own breath. But not theirs.")   CAP A y 420, B y 300, C none
 STORY: June pants, a big white cloud. The other two mouths are open too. Nothing. Below, packed snow jams the door; she kicks at it.
@@ -96,7 +96,7 @@ CAMERA: { C: [215, 110, 124], yaw: 131, pitch: 0, F: 1500, cx: 540, cy: 960, cut
 SET: phone BP.phone(BP.phoneView(cam), t, { receiver: { hand: her grip, ang } }), cord to the housing. Lamp L1 above June.
 PEOPLE: june (112, 200) yaw -62   head 681, 950 / 310.   sam (128, 170) heading 350, cape   head 822, 1274 / 337 / 30 %, in front of her, her free arm round him (holdTight arms; the receiver hand is phoneCall's).
   JUNE: receiver at her ear at the cut, dials nothing; at "The line" (x.word("L07", 3)) she takes it off, looks at it, shakes it twice (8 f each, 20 deg), holds it to her ear again: expr hope -> wide. SAM: watches her face; at "dead" turns his face into her jumper.
-SOUND: dead line hum small, click of the hook.
+SOUND: the click of the hook, then a dead line: nothing at all.
 CHECK [12]: the phone reads as a phone at 360 px (housing 300 px + tall); the receiver never leaves her hand; cord joined at both ends.
 
 SHOT 9  21.70-24.70  [p1c]   L08 at 22.90 (girl's voice: "We can see you.")   CAP y 420
@@ -124,7 +124,8 @@ SHOT 11  26.90-28.30  [p1d]   no line   CAP none
 STORY: Sam's mouth opens to shout "OK". He presses both his own hands on it. June stares at him.
 CAMERA: { C: [2, 48, 112], yaw: 39, pitch: 0, F: 1350, cx: 540, cy: 960, cut: [] } (from the window back into the warm hall), F 1350 -> 1470.
 PEOPLE: sam (66, 86) heading 205, cape   head 482, 1134 / 422 / 37 %.   june (82, 124) heading 215   head 761, 803 / 344 / 27 %.
-  sib("selfClap", J, S, t - (cue.self_clap[0] - 1.0), { at: 1.0, yaw: 0, june: true }): breath in at 26.95, mouth wide 27.05, both hands land at 27.20; eyes over his fingers run to June. The cape hangs from his shoulders without a hand for this shot (hold: none; both hands are out).
+  sib("selfClap", J, S, t - (cue.self_clap[0] - 1.0), { at: 1.0, yaw: 0, june: true }): breath in at 26.95, mouth wide 27.05, both hands land at 27.20; eyes over his fingers run to June. The cape keeps its clasp at the chest without a hand here: cut no hand out of the cloth
+  (leave handL / handR out of the body `a`), draw his arms over the cloth.
   JUNE: looks at the window, then at him at 27.10, eyes wide; shakes her head twice, tiny (6 deg, 5 f each) from 27.55.
 CHECK: both hands ON the mouth, thumbs clear, eyes free; the red blanket does not swallow the hands.
 
