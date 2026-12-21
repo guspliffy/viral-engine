@@ -4,8 +4,10 @@ import * as SEA from "../../../../tools/svg2d/lib/legend-lusca-sea.mjs";
 import * as K from "../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
 import { scene, persons, leapFish } from "../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { torso } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
 import { live } from "../../../../tools/svg2d/lib/folklore/stock/life.mjs";
 import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
+import { between, rope as ropeSvg, wristLoop } from "../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 import { limbsOf } from "../../../../tools/svg2d/lib/legend-joro-thread.mjs";
 import { mitten, smoothD, INK, inkW } from "../../../../tools/svg2d/lib/folklore/stock/draw.mjs";
 import { leanOver, stiffSit } from "../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
@@ -22,7 +24,6 @@ const f1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180, TAU = 2 * Math.P
 
 // ---------------------------------------------------------------- the boy's open hand (the stock mitten has no fingers): thumb + four fingers on the stock wrist
 // openHand([x, y] wrist, dir deg (90 = fingers hang down), L px (wrist -> middle fingertip), k, o { side (+1: the thumb on the right when the fingers hang down), t (ripple), spread 1, curl 0..1 }) -> { svg, tips }
-const SKIN = P.boy.def?.colors ?? {};
 function openHand(w, dir, L, k, o = {}) {
   const c = Math.cos(dir * D2R), s = Math.sin(dir * D2R), sd = o.side ?? 1, sp = o.spread ?? 1, cu = o.curl ?? 0, tt = o.t ?? 0;
   const q = (u, v) => [w[0] + L * (c * u + s * v * sd), w[1] + L * (s * u - c * v * sd)];   // u along the hand, v toward the thumb
@@ -44,9 +45,61 @@ function openHand(w, dir, L, k, o = {}) {
   for (const f of [...fs, th]) svg += `<ellipse cx="${f1(f.nail[0][0])}" cy="${f1(f.nail[0][1])}" rx="${f1(0.036 * L)}" ry="${f1(0.028 * L)}" transform="rotate(${f1(dir - f.nail[1] * sd)} ${f1(f.nail[0][0])} ${f1(f.nail[0][1])})" fill="${o.nail}"/>`;
   return { svg, tips: fs.map((f) => f.tip), thumb: th.tip };
 }
-// the stock mitten of one hand taken out of the finished frame (exactly its own paths: the outline, the fill, the shade, the crease)
-function noMitten(svg, I, S) {
-  const k = I.at.k, lm = limbsOf(I.person, I.pose, I.at)["arm" + S];
-  return { lm, k, svg };
+// the boy's near (R) arm. Its paths are the last ones of the figure: forearm outline, mitten outline, fills, sleeve, hem.
+const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], nums = (d) => d.match(/-?\d+\.?\d*/g).map(Number);
+const nearArm = (I) => limbsOf(I.person, I.pose, I.at).armR;
+function mittenTest(I) {   // does a path's d belong to the stock mitten of that arm? (the log rounds the joints: within 0.6 px)
+  const { elbow: el, wrist: wr } = nearArm(I), m = mitten(el, wr, P.boy.fig.P.hand * I.at.k, "open", -1, null), q = m.pts;
+  const K0 = [smoothD(q, true, 0.4), smoothD([q[1], q[2], q[3], lerp2(q[3], q[2], 0.5), lerp2(q[2], q[4], 0.28), lerp2(q[1], q[5], 0.3)], true, 0.3), `M${m.crease[0].join()} L${m.crease[1].join()}`].map(nums);
+  return (d) => { const a = d.length < 700 ? nums(d) : []; return K0.some((b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 0.6)); };
 }
-export const shots = [];
+function noMitten(svg, I) { const is = mittenTest(I); let hit = 0; svg = svg.replace(/<path d="([^"]*)"[^>]*>/g, (e, d) => (is(d) ? (hit++, "") : e)); if (hit < 4) throw new Error("p1a: the stock mitten was not found (" + hit + ")"); return svg; }
+// the arm alone (no trousers, no feet), in front of the hull from `top` (the rail) down
+function armFront(I, top) {
+  const is = mittenTest(I), E = [...I.svg.matchAll(/<path d="([^"]*)"[^>]*>/g)], j = E.findIndex((m) => is(m[1])), id = LU.uid("pb");
+  return `<clipPath id="${id}"><rect x="-100" y="${f1(top)}" width="1300" height="2200"/></clipPath><g clip-path="url(#${id})">${noMitten(I.svg.slice(E[j - 1].index), I)}</g>`;
+}
+const C = { skin: P.boy.colours.skin, shade: P.boy.colours.skinS, nail: LU.mix(P.boy.colours.skin, "#f0d8c0", 0.4) };
+
+// ---------------------------------------------------------------- shot 1 (0.00-1.90): the hook
+// his hand trails slowly; the wrist just above the water, the fingertips 40-60 px under it
+const TRAIL = (t) => 546 + 11 * Math.sin(2.1 * t), HAND1 = 100;
+const boy1 = live(P.boy, (u) => {
+  const c = CUR, k = c.bp([95, 0, 10]).k, e = c.gun(103), hand = (tt) => [TRAIL(tt), c.wl(TRAIL(tt)) - 14], r = c.gun(124);
+  let st = leanOver(Ab, u, { k, yaw: 35, edge: [e.x, e.y], hand, lean: 40, sitUp: false, expr: "wonder", look: (tt) => -0.55 + 0.12 * Math.sin(2.1 * tt), blinks: [1.15] });
+  const at = st.at; st = { ...reachTo(Ab, { ...st, Y: st.Y ?? st.yaw }, "L", () => toHH(at, [r.x, r.y - 16]), { t: u, t0: -100, t1: 1e9, ramp: 0.3, step: false, lean: 0, pose: "open", reach: 0.97 }), at };   // the far forearm on the rail, clear of his face
+  st.pose.head = { ...st.pose.head, nod: 16, tilt: 10 }; st.pose.expr = { ...st.pose.expr, up: -0.9 }; return { ...st, seat: "bow", outside: false };
+}, { seed: 7, amount: 0.3 });
+// Papa on the thwart, his back to us: three pulls on the net in 1.9 s: the hands haul in fast and give back slowly, the trunk leads, the left hand lags a little
+const PULL = 1.9 / 3, haul = (t) => { const v = ((t / PULL) % 1 + 1) % 1; return v < 0.4 ? sm(v / 0.4) : 1 - sm((v - 0.4) / 0.6); };
+const GL = (tt) => [38 + 38 * haul(tt - 0.04), 680 - 20 * haul(tt - 0.04)], GR = (tt) => [104 + 40 * haul(tt), 608 - 18 * haul(tt)];   // his two grips on the net
+// the net gathered up into a fist: cords from the grip fan down into the heap, three swags across them
+function gather(g, xs, y, seed) {
+  const pts = xs.map((x, i) => [x, y + 7 * Math.sin(seed + i * 1.9)]), at = (i, v) => { const b = pts[i], m = [lerp(g[0], b[0], 0.42), lerp(g[1], b[1], 0.55) + 6]; return [(1 - v) ** 2 * g[0] + 2 * v * (1 - v) * m[0] + v * v * b[0], (1 - v) ** 2 * g[1] + 2 * v * (1 - v) * m[1] + v * v * b[1]]; };
+  let d = pts.map((_, i) => "M" + [0, 0.3, 0.65, 1].map((v) => at(i, v).map(f1).join()).join(" L")).join(""); for (const v of [0.4, 0.62, 0.84]) d += "M" + pts.map((_, i) => at(i, v)).map((q, i) => (i % 2 ? [q[0], q[1] + 7] : q).map(f1).join()).join(" L");
+  return `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="#4a3626" stroke-width="5.5"/><path d="${d}" stroke="#c9a878" stroke-width="3"/></g>`;
+}
+const papa1 = live(P.papa, (u) => {
+  const c = CUR, a = c.bp([45, 0, 24]), k = c.bp([45, 0, 10]).k, s = c.seatAt(P.papa, [45, 0, 24], { face: [334, 404], yaw: -152, k });
+  const st = stiffSit(Apl, u, { k: s.k, yaw: -152, seat: s.seat, shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 36 - 9 * haul(u + 0.05); st.pose.breath = 0.5 - 0.5 * Math.cos(TAU * u / PULL);
+  const s2 = hands(Apl, st, { L: GL, R: GR }, u);
+  for (const S of ["L", "R"]) { const h = s2.pose.hands[S], T = torso(s2.pose, P.papa.fig.P), sh = S === "L" ? T.sL : T.sR; s2.pose.hands[S] = { ...h, elbow: h.at.map((v, i) => (v + sh[i]) / 2 + (S === "L" ? [-0.35, -0.7, -0.5] : [0.1, -0.7, 0.1])[i]) }; }   // the elbows hang down and out
+  return { ...s2, seat: "mid" };
+}, { seed: 3, amount: 0.3, pin: ["L", "R"] });
+function shot1(t, x) {
+  const u = t - x.t0; let H = null, I = null;
+  const svg = scene(x, t, {
+    net: { at: [21, 0], up: 16 + 2.5 * haul(u) }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return boy1(u); }, papa: (c) => { CUR = c; return papa1(u); }, rope: false,
+    extra: { mid: gather(GR(u), [66, 92, 118, 146, 172, 196], 694, 2) + gather(GL(u), [-14, 12, 38, 66, 94, 120], 702, 0) },
+    lusca: (c) => {
+      I = c.info.boy; const { elbow, wrist } = nearArm(I), wy = c.wl(wrist[0]);
+      H = openHand(wrist, 90 + 7 * Math.cos(2.1 * t + 0.6), HAND1, I.at.k, { t, side: 1, ...C });
+      const tip = (tt) => [TRAIL(tt) + 4, H.tips[1][1]];
+      const ring = SEA.rings([{ x: wrist[0], y: wy, k: 26, t0: -0.9, n: 2, life: 1.6 }, { x: wrist[0], y: wy, k: 26, t0: 0.1, n: 2, life: 1.6 }, { x: wrist[0], y: wy, k: 26, t0: 1.1, n: 2, life: 1.6 }], t);
+      const arm = armFront(I, c.gun(103).y - 3), line = between(c.info.boy, "R", c.info.papa, "L", t, { sag: 90, avoid: c.faces.map((f) => ({ x: f.x, y: f.y, r: 1.1 * Math.max(f.rx, f.ry) })), k: I.at.k });
+      return { below: K.crowd(12, 41, null, u, { tip, heroK: 172, gap: (tt) => lerp(140, 60, sm(tt / 1.7)), rise: 1 }).svg + SEA.under(arm + H.svg, c.S, t, { y0: 900, y1: 1300, x0: 0, x1: 1080 }), front: line.back + arm + H.svg + line.front + ring };
+    },
+  });
+  return noMitten(svg, I);
+}
+export const shots = [{ shot: 1, draw: shot1 }];
