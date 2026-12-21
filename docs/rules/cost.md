@@ -49,7 +49,8 @@ Painted Skin and El Silbon spent $30-45 each on pieces built twice or fixed afte
   k sizes used; `limbgate.mjs` and `headcheck.mjs --fps 12` run on it once. Not a second round: this check used to
   happen in the fix pass.
 - **Key images in numbers:** a set or frame a Codex key shows gets its brief's TARGET from the key in numbers (what
-  sits where in the 1080x1920 frame, sizes); the builder looks at its frame beside the key once (Painted Skin's study
+  sits where in the 1080x1920 frame, sizes); the builder lays it out in grey boxes beside the key and details it only
+  when they match (Painted Skin's study
   was built twice: its first brief only named the key).
 - **A shared fix, once:** the helper changes and is proven on the proof board over every view and size, not only the
   frames Sol saw (Painted Skin's back of the head was fixed twice); slices that call it get no fixer.
