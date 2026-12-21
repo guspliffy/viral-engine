@@ -1002,7 +1002,7 @@ export function headInBed(t, st = {}) {
 //                 (also person.farArm, or preset(name, { farArm })). From |yaw| 14 deg on; a front view draws both arms in front, outside the trunk.
 //   seated        automatic from the solved pose (thigh pointing at the camera): two thighs coming forward, hem, knee, shins, toes to the camera, contact shadow (pose.shadow false = none)
 //   feet          bare, 5 toes from k 90; colour keys shoe / shoeS (skin), toeLine
-//   faces         calm look wonder fear held tearful smile shout(scream) talk tender; brows never make a V (only `stern` does)
+//   faces         calm look wonder fear held tearful smile shout(scream) talk tender; brows never make a V (`stern` = level and low: effort, not anger)
 //   pose.wet      flatter hair, darker clinging cloth, ONE drip from the hair behind the ear (pose.drip = s since release, falls 1.5 hh in 0.8 s; absent = it hangs)
 const smooth01 = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const tab = (T, v) => { for (let i = 1; i < T.length; i++) if (v <= T[i][0]) return lerp(T[i - 1][1], T[i][1], (v - T[i - 1][0]) / (T[i][0] - T[i - 1][0])); return T.at(-1)[1]; };
@@ -1039,7 +1039,7 @@ const FACES2 = {   // open = lids, iris = iris scale, idy = iris offset, lift / 
   calm: { open: 1, iris: 1, lift: 0, inn: 0.004, out: 0.008, m: "calm" }, wonder: { open: 1.2, iris: 1, lift: 0.032, inn: 0.012, out: 0.004, m: "part" }, look: { open: 1.04, iris: 1, lift: 0.008, inn: 0.006, out: 0.008, m: "calm" },
   fear: { open: 1.55, iris: 0.8, lift: 0.04, inn: 0.05, out: 0.004, m: "fear" }, held: { open: 1.55, iris: 0.86, idy: 0.012, lift: 0.036, inn: 0.04, out: 0.006, m: "held" }, tearful: { open: 0.96, iris: 1, lift: 0.012, inn: 0.058, out: 0.014, m: "sad" },
   smile: { open: 0.92, iris: 1, lift: 0.016, inn: 0, out: 0.01, m: "smile" }, scream: { open: 1.5, iris: 0.82, lift: 0.042, inn: 0.052, out: 0.004, m: "shout" }, talk: { open: 1, iris: 1, lift: 0.008, inn: 0.008, out: 0.008, m: "calm" },
-  tender: { open: 0.86, iris: 1, lift: 0.006, inn: 0.044, out: 0.018, m: "tender" }, stern: { open: 0.85, iris: 1, lift: -0.02, inn: -0.03, out: -0.01, m: "held" }, lookUp: { open: 1.12, iris: 1, lift: 0.02, inn: 0.01, out: 0.006, m: "calm" },
+  tender: { open: 0.86, iris: 1, lift: 0.006, inn: 0.044, out: 0.018, m: "tender" }, stern: { open: 0.86, iris: 1, lift: -0.016, inn: 0, out: 0.004, m: "held" }, lookUp: { open: 1.12, iris: 1, lift: 0.02, inn: 0.01, out: 0.006, m: "calm" },
 };
 function fisherFace(D, H, F, c, e, gs, nod, papa) {
   const k = F.k, X = FACES2[gs] ?? FACES2[e.state] ?? (e.scream ? FACES2.scream : e.fear ? FACES2.fear : FACES2.calm), P = (x, y) => F.p(x, y + nod), pr = (q) => `${n(q[0])},${n(q[1])}`, lineC = c.nose ?? c.skinS; let s = "";
