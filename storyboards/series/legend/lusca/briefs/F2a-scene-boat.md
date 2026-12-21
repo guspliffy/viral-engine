@@ -12,3 +12,4 @@ Every frame still at the spec's framing (timing.json `frames`), under 600 KB. li
 8. From F1c: `rim(..., { roots: [[x, y] | { root, rootDir, via, path }] })`, `closeOnRope({ wide: 450 })`, `rippedOff({ wide: 420, gap: 60 })`.
 9. From F1e: net: the draped part needs `part: "over"` after b.front (your netHeap call hides it now); `b.rim(who)` + `LAMP` for lightPeople; spare coil `o.coil`; one small mauve slab by the pale hand is left in 19.
 10. From F1b: `floor` (boards' y px) for rowSeat, stiffSit, ripRope = flat soles; draw `state.after` AFTER the oar or rope (8A, 10: oars.front hides the far fist).
+11. From F1a: draw people with `drawLayered` (the new `drawFisher`), not `drawStock` (old look); boy 48 KB, Papa 57 KB at k 143 now, so drop `slim` if it eats detail. stiffSit shows the open fear mouth: pass expr `held`. `pose.shadow: false` = no seat shadow.
