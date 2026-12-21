@@ -177,9 +177,9 @@ export function outside(view, t = 0, o = {}) {
   let light = ""; const Wd = PL.WINDOW, D = PL.DOOR, wx = WALL_X, g = (x, y) => [x, y, GY + 0.5];
   if (lit > 0.03) {
     const sp = (ya, yb, d0, d1, spread) => X.path([g(wx - d0, ya), g(wx - d0, yb), g(wx - d1, yb + spread), g(wx - d1, ya - spread)]);
-    const ym = (Wd.y0 + Wd.y1) / 2, pane = (ya, yb, d0, d1) => `<path d="${sp(ya, yb, d0, d1, 10)}" fill="${E.lampPool}" opacity="${f(0.3 * lit)}"/>`;
-    for (const [ya, yb] of [[Wd.y0 + 6, ym - 3], [ym + 3, Wd.y1 - 6]]) light += pane(ya, yb, 4, 62) + pane(ya, yb, 70, 118).replace(`${f(0.3 * lit)}`, `${f(0.2 * lit)}`);
-    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), L = 150 + 290 * u, sp2 = (k, a) => `<path d="${X.path([g(wx, D.y0 + 4), g(wx, D.y1 - 4), g(wx - L * k, D.y1 + 60 * k), g(wx - L * k, D.y0 - 60 * k)])}" fill="${E.lampPool}" opacity="${f(a * lit * u)}"/>`; light += sp2(1, 0.2) + sp2(0.66, 0.2) + sp2(0.34, 0.2); }
+    const ym = (Wd.y0 + Wd.y1) / 2, pane = (ya, yb, d0, d1) => `<path d="${sp(ya, yb, d0, d1, 10)}" fill="${E.flame}" opacity="${f(0.34 * lit)}"/>`;
+    for (const [ya, yb] of [[Wd.y0 + 6, ym - 3], [ym + 3, Wd.y1 - 6]]) light += pane(ya, yb, 4, 62) + pane(ya, yb, 70, 118).replace(`${f(0.34 * lit)}`, `${f(0.22 * lit)}`);
+    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), L = 150 + 290 * u, sp2 = (k, a) => `<path d="${X.path([g(wx, D.y0 + 4), g(wx, D.y1 - 4), g(wx - L * k, D.y1 + 60 * k), g(wx - L * k, D.y0 - 60 * k)])}" fill="${E.flame}" opacity="${f(a * lit * u)}"/>`; light += sp2(1, 0.22) + sp2(0.66, 0.22) + sp2(0.34, 0.22); }
     light = `<g>${light}</g>`;
   }
   return { back, front, light, at: { horizon: X.horizon, ground: (x, y, h = GY) => X.G(x, y, h), px: (x, y, h = GY) => X.S([x, y, h]), moon: moon.at, basket: bk ? { x: bk.x, y: bk.y, k: bk.s } : null, step: { top: st.top, front: st.front }, woodpile: wp.at } };
