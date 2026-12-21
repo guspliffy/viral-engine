@@ -43,5 +43,7 @@ Stock child and actions, embrace.mjs, talk.mjs, light.mjs, hold.mjs, `life.mjs` 
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #blackeyedchildren, ledger row, improvement loop, clip PR waits "merge it").
 
 ## Running
-- Voices complete (28 of 28, 21 Dec 22:31 Berlin). T2 build thread runs since 22:28 Berlin, branch `black-eyed-video` (pushed after every wave); clip dir storyboards/series/legend/black-eyed.
-- T2 state 22:50: world + look + timing.json (99.55 s at 1x = 92.2 s posted) done; design wave 1 running (M1 children, K1 June + Sam, S1 hall, S2 door, S3 closet, P1 props); then K2 + K3 moves + H1 shot spec (briefs/ written).
+- T2 build thread runs since 22:28 Berlin, branch `black-eyed-video` (pushed after every wave), clip dir storyboards/series/legend/black-eyed. Done: world + look + timing.json (92.7 s posted), main with the finer look (#523) merged in. Running: design wave 1 (M1, K1, S1, S2, S3, P1); then K2 + K3 moves + H1 shot spec (briefs/).
+- VOICES COMPLETE 21 Dec 22:52 Berlin: 28 lines in `vo/`, checked by transcript, length and pitch only (nobody has listened).
+  Re-read with small wording changes: L09 "Let us in! Let us in, June!", L15 "So, June. Can we come in now?", L20 "Thank you, June. We are so cold." (`lines.json` is current).
+  For the mix: L20 is much deeper (~140 Hz) than the boy's other lines (~225-355 Hz); through the receiver it can pass as "the mask is off", else pitch it up. L15 ends abruptly: 40 ms fade. L28: `alt-L28-breathy.wav` is a second, breathier read.
