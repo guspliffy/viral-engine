@@ -103,7 +103,7 @@ function shot32(t, x) {
   const u = t - x.t0; KIT = x;
   return scene(x, t, {
     boy: who(BOY, (c) => { CUR = c; return boy32(u); }),
-    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1085, 5]); return { mid: layRope([[1110, 1930], [px + 170, py + 330], [px + 60, py + 60], [px - 10, py - 160], [h.x + 90, h.y + 90], [h.x + 40, h.y + 20]], { k: 64, w: 6, t, run: 40 * (t - 75.7) }) }; },
+    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1085, 5]); return { mid: layRope([[1110, 1930], [px + 170, py + 330], [px + 60, py + 60], [px - 10, py - 160], [h.x + 90, h.y + 90], [h.x + 50, h.y + 10], [h.x + 30, h.y - 30]], { k: 64, w: 6, fray: false, t, run: 40 * (t - 75.7) }) }; },
   });
 }
 
@@ -112,7 +112,7 @@ function shot32(t, x) {
 const run33 = (t) => 260 * (t - 77.8) - 40 * (t - 77.8) ** 2;
 const boy33A = live(BOY, (u) => {
   const c = CUR, t = 77.8 + u, turn = sm((t - 78.1) / 0.4), bend = sm((t - 78.5) / 0.4);
-  const s = put(aB(1).stand(), 1.3, 413, 1660, 376, { yaw: 15 + 25 * turn, expr: "fear" });
+  const s = put(aB(1).stand(), 1.3, 413, 1660, 420, { yaw: 15 + 25 * turn, expr: "fear" });
   s.pose.pitch = (s.pose.pitch ?? 0) + 14 * bend;
   return s;
 }, { seed: 7, amount: 0.7, pin: [] });
