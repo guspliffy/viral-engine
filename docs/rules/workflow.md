@@ -7,7 +7,7 @@ report, the ledger row and the review. 3D potato clips: `docs/archive/workflow-3
 ## Delivery: the gate report
 
 The message to Jonny is the gate report, at most 200 words, plus the post pack. Everything longer (self-review,
-Fable's notes, `qa/risky.mjs` timestamps, check tails, warnings with reasons) goes into `DELIVERY.md` next to the
+the design check's notes, `qa/risky.mjs` timestamps, check tails, warnings with reasons) goes into `DELIVERY.md` next to the
 video in the project files (a fork without a shared project folder: `out/deliver/<clip>/`, see `START-HERE.md`), and
 is attached.
 

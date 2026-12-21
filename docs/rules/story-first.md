@@ -17,7 +17,7 @@ needs no story change, no redesign after it, and its cost per posted minute is b
 6. **Full story shot by shot** (picture, words, sound, tension, the open question per shot) at posted speed, as one file.
 7. **Music cue map** from Sol (high): ensemble with the country's instruments, two original motifs, cues for every
    second (build, hold, sting, cut to silence, release, calm), phone check, the list of pieces.
-8. **Creature reference**: Sol paints the monster sheets from the Fable spec (real danger, rich detail, the house look).
+8. **Creature reference**: Sol paints the monster sheets from the design spec (real danger, rich detail, the house look).
 9. **Jonny locks it** ("go"). Only then: voices, designs, music pieces, shot spec, board; the rough draft checks
    pictures and timing, not the story.
 

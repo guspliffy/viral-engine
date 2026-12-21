@@ -20,8 +20,8 @@ made with the cast or giving the repo to someone else.
   formats in `docs/series/README.md`, panel sheets in `docs/rules/images.md`.
 - Paths like `/mnt/project-files/...` are Jonny's shared project folder. If you work in a Claude project, its shared
   folder takes their place; otherwise deliver to `out/deliver/<clip>/` (not committed) and tell the producer the path.
-- Models: the director (the session itself) runs on Opus 5.5; Fable 5.2 only for new designs; Sonnet builders only
-  build (`docs/rules/cards/README.md`, Models).
+- Models: Opus runs the session, makes every design and codes the monster; Sonnet builders only build; Fable is out
+  for now (`docs/rules/cards/README.md`, Models).
 
 ## One video, start to finish
 

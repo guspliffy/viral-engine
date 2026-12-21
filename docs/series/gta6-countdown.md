@@ -87,7 +87,7 @@ Never more than four faces on screen.
 - **Conflict:** glares, eye rolls, synced head turns, overlapping gibberish. Nobody is cruel and nobody gets hurt: cartoon impacts only. Death can look ominous as a misdirect, but the reveal is always warm (character bible).
 - **Staging:** the subject of the moment owns the front of the frame. Characters a body-width apart unless the beat needs contact.
 - **Hands:** 3-finger gloves, grip library holds (phone, thin for the marker, controller held with thumbs on top and fingers under it, as in episode 1).
-- **Workflow:** start from `storyboards/templates/clip-template.mjs` (the episode 1 generator `storyboards/trend/not-yet/make-not-yet.mjs` is only a reference for the room). Fable reviews storyboard and cut. Preflight green before any full render. Merge only on Jonny's "merge it" with every check green. No render until Jonny says go.
+- **Workflow:** start from `storyboards/templates/clip-template.mjs` (the episode 1 generator `storyboards/trend/not-yet/make-not-yet.mjs` is only a reference for the room). The `creative-director` agent reviews storyboard and cut. Preflight green before any full render. Merge only on Jonny's "merge it" with every check green. No render until Jonny says go.
 
 ## Posting (reach rules v2, every episode)
 

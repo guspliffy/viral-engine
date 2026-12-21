@@ -12,7 +12,7 @@ money (zero paid AI). On a fork, "Jonny" means that fork's producer: read `START
 ## Rules for every task
 - One thread per task with one instruction, worked through to the end; no hand-off chains (Jonny, 9 Dec 2026).
 - ONE check pass, ONE fix pass: the computed checks run once over the finished work before the render, the fixes
-  go in one batch, then render. No repeated review, Fable or Sol loops; a left-over is hidden by staging, cut, or
+  go in one batch, then render. No repeated review or Sol loops; a left-over is hidden by staging, cut, or
   named on Jonny's card. A check FAIL blocks the render (`--force` only with a written reason).
 - Renders are deterministic: no `Math.random`, no wall clock (frame cache and farm shards depend on it).
 - Judge from contact sheets and strips, never by feeding a video to a model. Claude can't hear: Jonny judges sound.

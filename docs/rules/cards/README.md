@@ -9,7 +9,7 @@ paper (`docs/series/folklore-paper.md` or `docs/series/crime-paper.md`): read th
 | T2 build + delivery | `build.md` | delivered: final, covers, post pack, ledger row, clip PR |
 
 - **Targets:** story lock to delivery 3-4 h; at most 4 % of Jonny's weekly limit, aim 2 % (Jonny, 9 Dec 2026).
-- **One check pass, one fix pass** (`CLAUDE.md`): no repeated review, Fable or Sol loops.
+- **One check pass, one fix pass** (`CLAUDE.md`): no repeated review or Sol loops.
 - **Parallel by default:** Codex/Sol jobs run while the thread writes or builds; nothing waits on a PC job.
 - **Sol go per thread:** Remote Control (Codex/Sol on Jonny's PC) starts only from a message Jonny wrote in the SAME
   thread: ask for ONE go at the thread's start, covering all its runs; record the message id in `HANDOFF.md`.

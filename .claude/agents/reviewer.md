@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: "Fresh-eyes reviewer for viral-engine engine PRs (engine/, qa/, render.yml, storyboards/lib/, rigs, checks): systems that are expensive to change later. Read-only. Spawned by the thread (director); not for clip PRs."
-model: claude-opus-5-5
+model: claude-opus-5-6
 tools: Read, Glob, Grep, Bash
 ---
 

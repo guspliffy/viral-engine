@@ -61,7 +61,7 @@ The place (one layered painted env each), the problem, the tries, Reaper's calm 
 - **Hit-stops and faces:** two 3-frame hit-stops per episode (the worst failure and the calm fix). Strong faces with long holds (lab picks).
 - **Sound:** music under the whole clip with `music.lowCut` around 150 Hz; check `qa/sound.mjs <sb> --phone`. Only whitelisted sounds or Jonny's words (splort, dö-döm, bonk). Voices are gibberish (Kokoro: Phoenix A, Reaper A, Wizard B) with translation subtitles after 2 s: classic style, 62 px, y 470, lines take turns.
 - **Nobody gets hurt.** A bonk on the head is fine; nothing breaks on a body, no fire on anyone, no car crash.
-- **Workflow:** start from storyboards/templates/clip-template.mjs. Fable reviews the storyboard and the cut. Merge only on Jonny's "merge it".
+- **Workflow:** start from storyboards/templates/clip-template.mjs. The `creative-director` agent reviews the storyboard and the cut. Merge only on Jonny's "merge it".
 
 ## Build tip: make the ending once
 

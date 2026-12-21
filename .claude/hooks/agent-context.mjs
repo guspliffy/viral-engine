@@ -4,9 +4,9 @@
 //   agents: no context limit (Jonny 10 Dec 2026: a builder finishes its brief; caps made fresh builders redo work).
 //           A builder writes before its 13th read of files its brief does not name.
 //   reads:  no whole read of a code file over 300 lines or a text file over 12 KB (builders and the thread);
-//           images over 1200 px refused (Fable/reviewer 1600).
+//           images over 1200 px refused (creative-director/reviewer 1600).
 //   files:  HANDOFF.md max 8 KB; builders never write HANDOFF.md or NOTES.md.
-//   spawns: builders in foreground waves; one Fable check per video (jonny-ok lifts it). No thread context limit
+//   spawns: builders in foreground waves; one design check per video (jonny-ok lifts it). No thread context limit
 //           (Jonny 9 Dec 2026: one thread per task, worked through to the end; auto-compact handles size).
 // PreToolUse; never fails a tool call.
 import { openSync, readSync, closeSync, existsSync, readFileSync, statSync } from "node:fs";
@@ -17,13 +17,13 @@ const WHOLE_LINES = 300, WHOLE_BYTES = 12000;
 export const ESCAPE = "jonny-ok:";
 const IMG_MAX = Number(process.env.IMAGE_MAX_EDGE || 1200);
 // roles by agent_type: creative-director and reviewer read whole docs and many sheets by design
-const IMG_MAX_FABLE = Number(process.env.IMAGE_MAX_EDGE_FABLE || 1600);
+const IMG_MAX_SHEETS = Number(process.env.IMAGE_MAX_EDGE_SHEETS || 1600);
 export function roleOf(agentType = "", prompt = "") {
   if (agentType === "creative-director" || agentType === "reviewer") return agentType;
   return isBuilder(agentType, prompt) ? "builder" : "helper";
 }
-const isFable = (role) => role === "creative-director" || role === "reviewer";
-export const imageCap = (role) => (isFable(role) ? IMG_MAX_FABLE : IMG_MAX);
+const readsSheets = (role) => role === "creative-director" || role === "reviewer";
+export const imageCap = (role) => (readsSheets(role) ? IMG_MAX_SHEETS : IMG_MAX);
 
 const READ_CMD = /^\s*(cat|sed|head|tail|grep|rg|awk|node\s+\S*tools\/(svg2d\/apiindex|vocab)\.mjs)\b/;
 const IMAGE_EXT = /\.(png|jpe?g|webp|gif|pdf)$/i;
@@ -214,7 +214,8 @@ export function bgGuard(toolName = "", input = {}) {
   return "launch the part's builders in ONE message, run_in_background false: one wake for the batch (docs/rules/cards/board.md)";
 }
 
-// One Fable check per video: a creative-director "check" on a folder that already has FABLE-CHECK.md.
+// One design check per video: a creative-director "check" on a folder that already has DESIGN-CHECK.md (FABLE-CHECK.md
+// in videos before 21 Dec 2026).
 function gitRoot(dir) {
   for (let d = resolve(dir || "."), i = 0; i < 12; i++, d = dirname(d)) {
     if (existsSync(join(d, ".git"))) return d;
@@ -222,10 +223,11 @@ function gitRoot(dir) {
   }
   return "";
 }
-export function fableCheck(toolName = "", input = {}, cwd = "") {
+export function designCheck(toolName = "", input = {}, cwd = "") {
   const prompt = String(input.prompt || "");
   if (!/^(Agent|Task)$/.test(toolName) || input.subagent_type !== "creative-director") return "";
   if (!/\bcheck\b/i.test(prompt) || prompt.includes(ESCAPE)) return "";
+  if (/^\s*stage:\s*(design|fix)\b/im.test(prompt)) return ""; // it builds or fixes the monster, no check
   const bases = [resolve(cwd || ".")];
   const root = gitRoot(cwd);
   if (root && !bases.includes(root)) bases.push(root);
@@ -234,7 +236,7 @@ export function fableCheck(toolName = "", input = {}, cwd = "") {
     if (!tok.includes("storyboards/series/")) continue;
     for (const b of bases) {
       const p = resolve(b, tok.replace(/^\.\//, ""));
-      for (const d of [p, dirname(p)]) if (existsSync(join(d, "FABLE-CHECK.md"))) return `one Fable check per video; a second needs Jonny's words after ${ESCAPE}`;
+      for (const d of [p, dirname(p)]) if (["DESIGN-CHECK.md", "FABLE-CHECK.md"].some((f) => existsSync(join(d, f)))) return `one design check per video; a second needs Jonny's words after ${ESCAPE} (a monster build or fix: prompt line "stage: design" or "stage: fix")`;
     }
   }
   return "";
@@ -270,7 +272,7 @@ async function main() {
     if (pre) {
       let back = "";
       try { back = (await import("./spend.mjs")).callBack(input); } catch {} // folklore review 10 Dec 2026
-      const why = bgGuard(name, ti) || fableCheck(name, ti, input.cwd) || back;
+      const why = bgGuard(name, ti) || designCheck(name, ti, input.cwd) || back;
       if (why) return deny(why);
     }
     return;

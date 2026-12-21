@@ -100,7 +100,7 @@ The restaurant (one layered painted env each), the dish, the friends' own dishes
 - **Look:** castLook "sheet" (hatched), light 2 from the template. Preserve the approved designs in references/cast-sheets-v1/. Clean anime linework, cel shadows, crisp faces. Eyebrows never touch the lid line.
 - **No real brands** anywhere: no logos, chain names, ketchup labels or menu brands. Menus show a little potato doodle only.
 - **Sound:** music under the whole clip with `music.lowCut` around 150 Hz; check `qa/sound.mjs <sb> --phone`. Only whitelisted sounds or Jonny's words (splort, dö-döm, bonk). Sounds used across the series: `pop` (the blossom only), `ai/crunch`, `ai/sip`, `ai/drip`, `click` (Phoenix's shutter), `put-down-glass`, `sit`, `cloth`, `thud`. New sounds go on the whitelist before use (list at the bottom).
-- **Workflow:** start from storyboards/templates/clip-template.mjs (physics, hold 2, light 2, sound guard on). Fable reviews the storyboard and the cut. Merge only on Jonny's "merge it". Every delivery includes the posting card (title + caption + tags).
+- **Workflow:** start from storyboards/templates/clip-template.mjs (physics, hold 2, light 2, sound guard on). The `creative-director` agent reviews the storyboard and the cut. Merge only on Jonny's "merge it". Every delivery includes the posting card (title + caption + tags).
 
 ## Build tip: make the two signatures once
 

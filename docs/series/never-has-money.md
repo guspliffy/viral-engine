@@ -75,7 +75,7 @@ The place (one layered painted env each), the reason to pay, the dodge, how the 
 - **Money on screen:** generic notes and coins only (plain green-cream notes with a little potato emblem, no real currency). Card readers show a glowing number, no brand. No real logos, shop names or film titles anywhere.
 - **Sound:** music under the whole clip with `music.lowCut` around 150 Hz; check `qa/sound.mjs <sb> --phone`. Only whitelisted sounds or Jonny's words (splort, dö-döm, bonk). Voices are gibberish (Kokoro; Reaper A, Wizard B; pick one fixed Kokoro voice for Gunslinger in episode 1, warm and a bit drawly, and keep it for the series).
 - **Nobody gets hurt,** nothing is stolen, and nobody is drunk (drinks in the pub are fizzy lemonade).
-- **Workflow:** start from storyboards/templates/clip-template.mjs. Fable reviews the storyboard and the cut. Merge only on Jonny's "merge it". Every delivery includes the posting card (title + caption + tags).
+- **Workflow:** start from storyboards/templates/clip-template.mjs. The `creative-director` agent reviews the storyboard and the cut. Merge only on Jonny's "merge it". Every delivery includes the posting card (title + caption + tags).
 
 ## Build tip: make the two signatures once
 

@@ -29,7 +29,7 @@ One numbered item per problem. Each says what is wrong, where, and how to fix it
 not have to judge:
 
 ```
-FIX <n>  SHOT <id> at <time> s   (source: Sol r<k> item <m> / director strip / Fable check)
+FIX <n>  SHOT <id> at <time> s   (source: Sol r<k> item <m> / director strip / design check)
 WRONG: <what is visible, e.g. "left hand floats 20 px above the table edge">
 DO: <the fix, e.g. "move hand target to (412, 1180); keep the 0.3 s reach timing">
 DONE WHEN: <how it is checked, e.g. "12 fps strip 3.0-3.6 s: palm on the table edge in every frame">

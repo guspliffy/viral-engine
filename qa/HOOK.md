@@ -72,7 +72,7 @@ Reaper misses setup-by (its first beat runs 3.4 s), and the clip template misses
 
 ## 4. Cold read (one fresh reviewer per opening, about a minute)
 
-The reviewer must not know the premise, so spawn **one Agent per opening** (model `fable`, run them in parallel) and give
+The reviewer must not know the premise, so spawn **one Agent per opening** (model `opus`, run them in parallel) and give
 each only its `cold-read-<X>.png` path and this prompt. No storyboard, no brief, no other sheet.
 
 > These are six frames from the first three seconds of a short vertical comedy video, labelled with their time.

@@ -97,7 +97,7 @@ The first look we found: the dancing plague test and Hinterkaifeck (29 Nov). Ref
 - Characters act in every shot (head, breath, hands, cloth, blinks, weight); a body move between poses comes from a
   move already proven on the motion sheet.
 - Reuse sets, props, side people and light from earlier crime videos when they fit the case; the main figure and
-  what the case needs new are designed new (Fable designs people, Opus sets and light).
+  what the case needs new are designed new (Opus designs all of it).
 
 ## 6. Sound, voice, captions
 
@@ -130,7 +130,7 @@ The first look we found: the dancing plague test and Hinterkaifeck (29 Nov). Ref
   fixed or marked "intended: <why>"; preflight-clean is not glitch-free, and a known glitch is never shown silently.
   A builder's FIXED names its strip frame; a glitch Jonny reports is described back (time, what, why), fixed, and
   shown in a before/after strip.
-- Fable checks the combined design sheets once, side by side with the Hinterkaifeck v3 sheet; "below Hinterkaifeck" is a FIX.
+- A fresh `creative-director` checks the combined design sheets once, side by side with the Hinterkaifeck v3 sheet; "below Hinterkaifeck" is a FIX.
 
 ## 8. Delivery
 

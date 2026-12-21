@@ -45,7 +45,7 @@ The place (one layered painted env each), the threat, the guest friend, the musi
 - **Hands and contact:** 3-finger + thumb gloves. Every hand contact touches its object with no gaps and no passing through. Bodies close together never intersect. The contact and rig checks (#88, #94) and the env coverage check must pass before any full render.
 - **Sound:** music under the whole clip, with `music.lowCut` around 150 Hz so it carries on phone speakers; check `qa/sound.mjs <sb> --phone`. For a hover, use `sound.flaps: false` (the soft wings bed), because the automatic wing flaps are loud and bassy. Only whitelisted sounds or Jonny's words (splort, dö-döm, bonk). Voices are gibberish except Phoenix's "huh.".
 - **Nobody gets hurt.** It's cartoon peril: no blood, no bites that land, no crash, no fire on anyone, and every threat leaves or gives up. Real disasters and crashes are what the platforms hold back, so the threat stays goofy and the ending stays harmless.
-- **Workflow:** start from storyboards/templates/clip-template.mjs. Fable reviews the storyboard and the cut. Run qa/panels.mjs if Jonny sends panels. Merge only on Jonny's "merge it".
+- **Workflow:** start from storyboards/templates/clip-template.mjs. The `creative-director` agent reviews the storyboard and the cut. Run qa/panels.mjs if Jonny sends panels. Merge only on Jonny's "merge it".
 
 ## Build tip: make the ending once
 

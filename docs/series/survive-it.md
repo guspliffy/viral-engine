@@ -99,7 +99,7 @@ Never more than five faces on screen. Exactly one of each named friend. No human
 - **Food rule:** any potato that gets eaten is alive (fries, mash, crisps have faces).
 - **Staging:** the subject of each beat owns the front of frame; nobody covers the main action. Close contact (Reaper jumping into Viking's arms) stays close but never intersects. 3-finger + thumb gloves. No reaction signs or emoji over heads. No brand names or logos anywhere.
 - **Look:** the template (anime cel + anime timing, ink + satsuei, `"life": "auto"`, physics, hold 2, motion layer, sound guard, light 2). Whole frame sharp, no depth of field. castLook "sheet".
-- **Workflow:** clip writer Opus 5.5 or Fable 5.1 on xhigh; builders only build props, plates and benches. Staging proof before any builder. Fable review A (board + stills) and B (cut) from fresh spawns. New format? No: Part 1's shape is approved, so no animatic gate unless the brief says it is new (episodes that bring a new gauge or a new set should still show Jonny staging stills).
+- **Workflow:** clip writer Opus on xhigh; builders only build props, plates and benches. Staging proof before any builder. `creative-director` review A (board + stills) and B (cut) from fresh spawns. New format? No: Part 1's shape is approved, so no animatic gate unless the brief says it is new (episodes that bring a new gauge or a new set should still show Jonny staging stills).
 
 ## Lessons from building Part 1 (for the build threads)
 
