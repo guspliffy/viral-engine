@@ -18,7 +18,7 @@
 //    The hand follows `hand(t)` by reachTo, so the snatch is as fast as your function (give it a 5 f path); the trunk's recoil is the move's own. The far
 //    arm lies in front of the chest across the gunwale; the head nods onto it. Out of reach (hand farther than 0.97 of the arm from the shoulder)
 //    the hand falls short: the near arm is 1.92 hh (child), so keep the water about 1.7 hh under the shoulder.
-//    Returns { ..., chin [x, y], chest [x, y] (on the edge), hand [x, y] (the grip), near, far }.
+//    Returns { ..., head [x, y] (the head centre), chest [x, y] (on the edge), hand [x, y] (the grip), near, far }.
 // 2. rowSeat(A, t, o)  MAN, seated, both hands locked to the oar grips, trunk swinging from the hips, head level (nod = -0.9 x pitch).
 //    o = { k 100, yaw (A.dir x 90 profile | x 25..40 front 3/4), seat [x, y] (the seat's top under the pelvis), T 40 / 30 (s a stroke), effort 0..1 (0.7: swing 12..24 deg,
 //          hands' arc 65..100 %), row [t0, t1] (s: rowing from t0; stops at t1: the trunk settles over 0.8 s, the hands leave the grips over 0.5 s and go to
@@ -55,7 +55,7 @@
 import { stand, sitToStand, kneel as kitKneel } from "../../kit/moves.mjs";
 import { solve, torso, project, add, sub, mul, unit, len, lerp, clamp, smooth, mv, D2R } from "../../kit/skeleton.mjs";
 import { reachTo } from "./hold.mjs";
-import { bridge } from "./actions.mjs";
+import { bridge } from "./actions.mjs";   // (pullArm's bridge from the rest stand)
 import { dragFeetFirst, drawDrag } from "./lie.mjs";
 
 const ELB = [0.45, -0.4, -0.25];   // rowSeat: how far reachTo's elbow is moved (hh, figure frame)
@@ -102,7 +102,7 @@ export function leanOver(A, t, o = {}) {
   p.pitch = pitch; p.head = { ...p.head, nod: -0.3 * pitch * (1 - 0.5 * rec) + 14 * (1 - rec) * (1 - up) };   // chin down onto the arm while he leans
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4);
   exprWith(p, o.expr ?? "calm", val(o.look, t), blinkAt(t, o.blinks));
-  handsOnLegs(P, p, "lap");
+  handsOnLegs(P, p, "lap", LAPPOLE);
   // placement: the chest's front surface (0.75 up the torso) on the edge point, at the FULL lean: the pelvis then stays where the lean put it
   // through the recoil and the sit-up (the seat does not move; the trunk turns about the hips)
   const p0 = clone(p); p0.pitch = o.lean ?? 48; const T0 = torso(p0, P), Fp0 = add(add(T0.waist, mul(sub(T0.chest, T0.waist), 0.75)), mv(T0.Ru, [0, 0, 0.5 * P.torsoDepth])), q0 = project(Fp0, { x: 0, y: 0, k, yaw: Y }, Y);
@@ -111,7 +111,7 @@ export function leanOver(A, t, o = {}) {
   // the near side; fixed in the figure frame (the gunwale does not move); it lets go in 0.25 s with the recoil and goes back to the thigh
   const shF = far === "L" ? T0.sL : T0.sR, Eraw = add(Fp0, [sf * 0.95, 0.15, 0.1]), dE = sub(Eraw, shF), E = add(shF, mul(unit(dE), Math.min(len(dE), 0.97 * P.ua))), W = add(E, [-sf * 0.97 * P.fa, 0, 0]);
   const fold = (1 - ease((t - snT) / (5 / 30))) * (1 - up), thigh = p.hands[far];
-  p.hands[far] = { at: W.map((v, i) => thigh.at[i] + (v - thigh.at[i]) * fold), elbow: E.map((v, i) => thigh.elbow[i] + (v - thigh.elbow[i]) * fold), pose: "open", ...(fold > 0.5 ? { touch: { id: A.person.owner } } : {}) };   // the chin rests on it
+  p.hands[far] = { at: W.map((v, i) => thigh.at[i] + (v - thigh.at[i]) * fold), elbow: E.map((v, i) => thigh.elbow[i] + (v - thigh.elbow[i]) * fold), pose: "open", ...(fold > 0.001 ? { touch: { id: A.person.owner } } : {}) };   // the chin rests on it, and the arm leaves past the face
   const st = { pose: p, Y, x: 0 };
   // the near arm hangs to the water: reachTo on the near hand, weight 1 from the start; with the sit-up it goes back to the thigh (t1)
   const hand = (tt) => toHH(at0, o.hand(tt));
@@ -122,7 +122,7 @@ export function leanOver(A, t, o = {}) {
   { const sn = ease((t - snT) / (5 / 30)), TT = torso(pose, P), sh = near === "L" ? TT.sL : TT.sR, h = pose.hands[near], w = ease((t - snT - 0.5) / 0.4);
     if (h?.at && w < 1) pose.hands[near] = { ...h, elbow: add(mul(add(sh, h.at), 0.5), mul(add(mul([0, 0, -0.45], 1 - sn), mul([0, -0.5, -0.2], sn)), 1 - w)).map((v, i) => v * 1 + 0 * i) }; }
   const J = solve(pose, P).J;
-  return finish(A, pose, Y, at0, { near, far, hand: o.hand(t), chest: pxOf(at0, Y, Fp0), chin: pxOf(at0, Y, J.head), edge, upright: up });
+  return finish(A, pose, Y, at0, { near, far, hand: o.hand(t), chest: pxOf(at0, Y, Fp0), head: pxOf(at0, Y, J.head), edge, upright: up });
 }
 
 // ======================================================================================================================== 2. rowSeat
@@ -235,15 +235,17 @@ export function giveArm(A, t, o = {}) {
   return { ...out, forearm: forearm(A, out, side) };
 }
 export function kneelTo(A, t, o = {}) {
-  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? -35 * Math.abs(A.dir), side = o.side ?? nearOf(Y), at = placeFloor(o, k, Y), t0 = o.t0 ?? 0, dur = o.dur ?? 1.4, tt = Math.max(0, t - t0), b = 0.25, kd = dur - b;
+  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? -35 * Math.abs(A.dir), side = o.side ?? nearOf(Y), at = placeFloor(o, k, Y), t0 = o.t0 ?? 0, dur = o.dur ?? 1.4, tt = Math.max(0, t - t0);
   if (!o.hand) throw new Error("kneelTo: o.hand (t) -> [x, y] is required");
-  const kneelLeg = nearOf(Y), N = kneelLeg;   // the near leg kneels (the kit plants it), the far foot stays flat
-  const Kp = (u) => { const q = kitKneel(Math.min(u, kd), { t0: 0, dur: kd, dir: "down", knees: "one", near: N }, P), v = ease(Math.min(u, kd) / kd); return { pose: { ...q, expr: "calm", cloth: { run: 0, kneel: v, sit: 0 }, sway: 0, yaw: 0 }, Y, x: 0 }; };
-  const rest = (u) => { const r = A.rest(u); return { pose: r.pose, Y, x: 0 }; };
-  let st = tt < b ? bridge(rest(tt), Kp(0), tt / b) : Kp(tt - b);
-  st = { ...st, pose: clone(st.pose), Y };
+  // the stock A.kneel() down part (0.45 s bridge from the rest stand + 1.2 s kit kneel = 1.65 s: feet step, the knee goes down, hands to the thighs by flatPole: no elbow flip),
+  // played 1.65 / dur times as fast; after dur it holds the kneel
+  const clip = kneelClip(A), v = Math.min(tt * (DOWN / dur), DOWN), q = clip.at(v);
+  let st = { pose: clone(q.pose), Y: q.Y, x: q.x };
+  if (o.yaw != null) st.Y = Y;
   exprWith(st.pose, o.expr ?? "stern", null, blinkAt(t, o.blinks));
   const s1 = reachTo(A, st, side, (u) => toHH(at, o.hand(u)), { t, t0: -100, ramp: 0.4, step: false, lean: 0, pose: "hold", reach: 0.97 });
-  const out = { pose: s1.pose, yaw: Y, x: 0, at, side, hand: o.hand(t), kneel: ease(Math.max(0, tt - b) / kd) };
+  const out = { pose: s1.pose, yaw: Y, x: s1.x, at, side, hand: o.hand(t), kneel: ease(Math.max(0, v - 0.45) / 1.2) };
   return { ...out, forearm: forearm(A, out, side) };
 }
+const DOWN = 0.45 + 1.2, KC = new WeakMap();
+const kneelClip = (A) => { let c = KC.get(A); if (!c) { c = A.kneel(); KC.set(A, c); } return c; };

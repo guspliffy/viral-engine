@@ -51,7 +51,7 @@ function sceneLean(u, v) {
   let g = `<rect x="${hullX}" y="${E[1]}" width="${hw}" height="${2.3 * K}" fill="${WOOD}" stroke="${INK}" stroke-width="4"/><rect x="${0}" y="${E[1] + 2.3 * K}" width="${W}" height="${1.6 * K}" fill="${WATER}" opacity="0.9"/>${ripple(0, W, E[1] + 2.3 * K, u)}`;
   g += drawLayered(boy, s.pose, s.at);
   g += `<rect x="${hullX - 10}" y="${E[1] - 0.1 * K}" width="${hw + 20}" height="${0.2 * K}" rx="8" fill="${WOOD2}" stroke="${INK}" stroke-width="4"/>`;
-  g += dot(s.hand) + dot(E, CY) + dot(s.chin, "#ffd23b", 5) + label(`${v.id}  ${u.toFixed(1)}s`, 20, 520);
+  g += dot(s.hand) + dot(E, CY) + dot(s.head, "#ffd23b", 5) + label(`${v.id}  ${u.toFixed(1)}s`, 20, 520);
   return g;
 }
 for (const v of LV) shot(v.id, 4.4, (u) => sceneLean(u, v), [90, 660, 900, 600]);
@@ -99,7 +99,7 @@ shot("claw.boy", 3.2, (u) => sceneClaw(u, "boy", 1), [0, 640, 1080, 460]);
 shot("claw.papa", 3.2, (u) => sceneClaw(u, "papa", -1), [0, 640, 1080, 460]);
 
 // ================================================================== 5. pullArm + giveArm + kneelTo
-const FLOOR = 1500, XB = 330, XM = 720, KNEEL0 = 3.8;
+const FLOOR = 1500, XB = 380, XM = 640, KNEEL0 = 3.8;
 const handM = (t) => [XM - 1.15 * K + 0.35 * K * ease((t - 1.3) / 0.6), FLOOR - (3.5 - 0.9 * ease((t - KNEEL0) / 1.4)) * K];
 function scenePull(u) {
   const AMn = am(-1), ABy = ac(1), yawM = -35, yawB = 90 * 0 + 60;
@@ -119,19 +119,20 @@ shot("pull", 6.2, scenePull, [60, 700, 960, 800]);
 const rope = { id: "rope", grip: [0, 0], grip2: [-0.7 * 150, 0], k: 1, draw: (x, y) => `<line x1="${x}" y1="${y}" x2="${x - 105}" y2="${y}" stroke="#c9a05a" stroke-width="8" stroke-linecap="round"/>` };
 const knife = { id: "knife", grip: [0, 0], k: 1, turn: true, rot0: -90, draw: (x, y, rot) => `<g transform="translate(${x},${y}) rotate(${rot})"><rect x="-4" y="0" width="8" height="${0.7 * 130}" fill="#c9ced8" stroke="${INK}" stroke-width="2"/><rect x="-6" y="-14" width="12" height="16" fill="#5a3a22"/></g>` };
 const RK = 130, RY = 1100;
+const stool = (A, x0, k) => { const sx = x0 + A.seatW()[0] * k, y = RY - A.P.knee * k; return `<rect x="${sx - 0.9 * k}" y="${y}" width="${1.8 * k}" height="${0.15 * k}" fill="${WOOD2}" stroke="${INK}" stroke-width="3"/><rect x="${sx - 0.7 * k}" y="${y + 0.15 * k}" width="${0.14 * k}" height="${A.P.knee * k - 0.15 * k}" fill="${WOOD}"/><rect x="${sx + 0.56 * k}" y="${y + 0.15 * k}" width="${0.14 * k}" height="${A.P.knee * k - 0.15 * k}" fill="${WOOD}"/>`; };
 const bgRest = (extra = "") => `<rect x="0" y="${RY}" width="${W}" height="${H}" fill="#5a4a3a"/>${extra}`;
 const sitA = ac(1).sit(4.2), strikeA = am(1).strike({ seated: true }), walkA = ac(-1).walk(2), crawlA = ac(1).crawl({ cycles: 1 });
-shot("rest.sit-talk", 4.2, (u) => { const st = play(u, sitA); st.pose = { ...st.pose, expr: u > 1.6 && u < 3.4 ? { state: "talk", talk: 0.4 + 0.3 * Math.sin(u * 12), look: 0.2 } : "calm" }; return bgRest() + drawLayered(boy, st.pose, { x: 540 + st.x * RK, y: RY, k: RK, yaw: st.yaw, on: "floor" }) + label("A.sit(4.2) + pose.expr talk", 20, 520); }, [200, 500, 680, 620]);
+shot("rest.sit-talk", 4.2, (u) => { const st = play(u, sitA); st.pose = { ...st.pose, expr: u > 1.6 && u < 3.4 ? { state: "talk", talk: 0.4 + 0.3 * Math.sin(u * 12), look: 0.2 } : "calm" }; return bgRest(stool(ac(1), 540, RK)) + drawLayered(boy, st.pose, { x: 540 + st.x * RK, y: RY, k: RK, yaw: st.yaw, on: "floor" }) + label("A.sit(4.2) + pose.expr talk", 20, 1160); }, [180, 80, 720, 1080]);
 shot("rest.line", 3.0, (u) => {
   const A = am(1), st = A.rest(u), at = { x: 420 + st.x * 150, y: RY, k: 150, yaw: st.Y, on: "floor" };
   const r = holdBoth(A, st, at, rope, { target: (t) => [1.25 + 0.04 * Math.sin(t * 9), 3.3], t: u, t0: 0.2, ramp: 0.4, reach: { lean: 8 } });
   return bgRest() + drawLayered(papa, r.pose, { ...at, x: at.x + (r.state.x ?? 0) * 150 }) + r.svg + dot([r.x, r.y]) + label("holdBoth rope, near hand target (t)", 20, 520);
-}, [100, 440, 760, 680]);
-shot("rest.hack", sitStrikeDur(), (u) => { const st = play(u, strikeA), at = { x: 540 + st.x * RK, y: RY, k: RK, yaw: st.yaw, on: "floor" }, h = holdProp(papa, st.pose, at, "R", knife); return bgRest() + drawLayered(papa, st.pose, at) + h.svg + label("A.strike({ seated: true }) + knife (holdProp turn)", 20, 520); }, [160, 440, 760, 680]);
+}, [60, 80, 720, 1080]);
+shot("rest.hack", sitStrikeDur(), (u) => { const st = play(u, strikeA), at = { x: 540 + st.x * RK, y: RY, k: RK, yaw: st.yaw, on: "floor" }, h = holdProp(papa, st.pose, at, "R", knife); return bgRest(stool(am(1), 540, RK)) + drawLayered(papa, st.pose, at) + h.svg + label("A.strike({ seated: true }) + knife (holdProp turn)", 20, 1160); }, [180, 80, 720, 1080]);
 function sitStrikeDur() { return strikeA.dur; }
-shot("rest.wade", 3.2, (u) => { const st = play(u, walkA), at = { x: 540 + st.x * RK, y: RY, k: RK, yaw: st.yaw, on: "floor" }; return bgRest() + drawLayered(boy, st.pose, at) + `<rect x="0" y="${RY - 0.9 * RK}" width="${W}" height="${H}" fill="${WATER}" opacity="0.55"/>${ripple(0, W, RY - 0.9 * RK, u, 2)}` + label("A.walk(2) cut at the shin by the water sheet", 20, 520); }, [100, 460, 880, 640]);
-shot("rest.standup", crawlA.dur, (u) => { const st = play(u, crawlA), at = { x: 420 + st.x * 150, y: RY, k: 150, yaw: st.yaw, on: "floor" }; return bgRest() + drawLayered(boy, st.pose, at) + `<rect x="0" y="${RY - 0.5 * 150}" width="${W}" height="${H}" fill="${WATER}" opacity="0.5"/>` + label("A.crawl({ cycles: 1 }) down, crawl, UP (stand in water)", 20, 520); }, [60, 560, 960, 700]);
-shot("rest.hug", 1.2, (u) => { const F = am(1), Kc = ac(1), s = embrace(F, Kc, Math.min(u, 1.0), { phase: "clutch", yaw: 35 }); return bgRest() + drawEmbrace(papa, boy, s, { x: 540, y: RY, k: 130, on: "floor", center: true }) + label("embrace(F, K, t, { phase: clutch }) = hug, hands on his back", 20, 520); }, [160, 440, 760, 680]);
+shot("rest.wade", 3.2, (u) => { const st = play(u, walkA), at = { x: 540 + st.x * RK, y: RY, k: RK, yaw: st.yaw, on: "floor" }; return bgRest() + drawLayered(boy, st.pose, at) + `<rect x="0" y="${RY - 0.9 * RK}" width="${W}" height="${H}" fill="${WATER}" opacity="0.55"/>${ripple(0, W, RY - 0.9 * RK, u, 2)}` + label("A.walk(2) cut at the shin by the water sheet", 20, 1160); }, [180, 80, 720, 1080]);
+shot("rest.standup", crawlA.dur, (u) => { const st = play(u, crawlA), at = { x: 420 + st.x * 150, y: RY, k: 150, yaw: st.yaw, on: "floor" }; return bgRest() + drawLayered(boy, st.pose, at) + `<rect x="0" y="${RY - 0.5 * 150}" width="${W}" height="${H}" fill="${WATER}" opacity="0.5"/>` + label("A.crawl({ cycles: 1 }) down, crawl, UP (stand in water)", 20, 520); }, [60, 80, 720, 1080]);
+shot("rest.hug", 1.2, (u) => { const F = am(1), Kc = ac(1), s = embrace(F, Kc, Math.min(u, 1.0), { phase: "clutch", yaw: 35 }); return bgRest() + drawEmbrace(papa, boy, s, { x: 540, y: RY, k: 130, on: "floor", center: true }) + label("embrace(F, K, t, { phase: clutch }) = hug, hands on his back", 20, 1160); }, [180, 80, 720, 1080]);
 
 // ================================================================== timeline
 export const TIMELINE = []; let t0 = 0;
@@ -165,6 +166,8 @@ if (process.env.BM_SHEET) {
   const frames = async (id, n, u0 = 0, u1 = null) => { const sh = SHOTS.find((s) => s.id === id), a = u0, b = u1 ?? sh.dur, out = []; for (let i = 0; i < n; i++) out.push(await cell(sh, +(a + (b - a) * (i / (n - 1))).toFixed(2))); return out; };
   await tile([...(await frames("lean.profR", 8, 0, 4.2)), ...(await frames("row.prof", 8, 0.4, 7.6)), ...(await frames("row.34", 8, 0.4, 7.6))], 4, 300, 200, "movesA.jpg");
   await tile([...(await frames("stiff", 8, 0.3, 4.2)), ...(await frames("claw.boy", 4, 0, 3.1)), ...(await frames("claw.papa", 4, 0, 3.1)), ...(await frames("pull", 8, 0.2, 6.1))], 4, 300, 200, "movesB.jpg");
-  await tile([...(await frames("lean.34R", 4, 0, 4.2)), ...(await frames("lean.profL", 4, 0, 4.2)), ...(await frames("lean.34L", 4, 0, 4.2)), ...(await frames("rest.sit-talk", 2)), ...(await frames("rest.line", 2)), ...(await frames("rest.hack", 2)), ...(await frames("rest.wade", 2)), ...(await frames("rest.standup", 2)), ...(await frames("rest.hug", 2))], 4, 300, 200, "movesC.jpg");
+  const pick = async (id, ts) => { const sh = SHOTS.find((q) => q.id === id), out = []; for (const u of ts) out.push(await cell(sh, u)); return out; };
+  await tile([...(await frames("lean.34R", 4, 0, 4.2)), ...(await frames("lean.profL", 4, 0, 4.2)), ...(await frames("lean.34L", 4, 0, 4.2))], 4, 300, 200, "movesC.jpg");
+  await tile([...(await pick("rest.sit-talk", [1.0, 2.4])), ...(await pick("rest.line", [0.8, 2.4])), ...(await pick("rest.hack", [1.6, 3.2])), ...(await pick("rest.wade", [0.9, 2.2])), ...(await pick("rest.standup", [1.0, 4.0])), ...(await pick("rest.hug", [0.5, 1.0]))], 6, 200, 300, "movesRest.jpg");
   await br.close();
 }
