@@ -59,6 +59,7 @@ export function comb(o = {}) {
 function petal(a, r) { const c = Math.cos(a), s = Math.sin(a), g = (u, v) => `${r1(100 * r * (u * c - v * s)) / 100},${r1(100 * r * (u * s + v * c)) / 100}`; return `M${g(0, 0)}C${g(0.3, -0.75)} ${g(1.1, -1.25)} ${g(1.8, -0.95)}C${g(2.35, -0.68)} ${g(2.35, 0.1)} ${g(1.8, 0.42)}C${g(1.2, 0.68)} ${g(0.5, 0.5)} ${g(0, 0)}Z`; }
 export function flower(o = {}) {
   const L = loc(o), r = o.r ?? 1, wl = clamp(o.wilt ?? 0.25), W = inkW(L.k * r, 0.13); let s = "", first = "";
+  if (L.k * r < 14) { let d = ""; for (let i = 0; i < 5; i++) d += L.T(petal(i * 72 * D2R + j(i + (o.seed ?? 1), 0.07) - 0.3, r)); return { svg: line(d, KU.INK, W * 2) + fill(d, M.flower) + line(d, mix(M.flower, M.flowerD, 0.45), Math.max(0.8, W * 0.4)) + fill(L.el(0, 0, 0.75 * r, 0.75 * r), M.flowerC), at: { c: L.at(0, 0) } }; }   // small on screen: five petals and the yolk
   for (let i = 0; i < 6; i++) { const q = i % 5, a = q * 72 * D2R + j(q + (o.seed ?? 1), 0.07) - 0.3, d = L.T(petal(a, r * (1 - wl * 0.14 * hash(q + 3)))), g = (u, v) => `${r * (u * Math.cos(a) - v * Math.sin(a))},${r * (u * Math.sin(a) + v * Math.cos(a))}`;
     // the sixth pass redraws the first petal's lower half so that every petal tucks under the next one
     const p = line(d, KU.INK, W * 2) + fill(d, M.flower) + clip(d, fill(L.T(`M${g(-0.2, -0.9)}C${g(0.8, -0.75)} ${g(1.1, -0.45)} ${g(1.35, -0.1)}C${g(1, 0.2)} ${g(0.5, 0.45)} ${g(-0.2, 0.7)}Z`), M.flowerC, 0.45) + fill(L.T(`M${g(-0.2, -0.6)}C${g(0.5, -0.5)} ${g(0.7, -0.3)} ${g(0.85, -0.05)}C${g(0.6, 0.15)} ${g(0.3, 0.3)} ${g(-0.2, 0.5)}Z`), M.flowerC, 0.9) + (wl > 0.05 ? line(d, M.flowerD, 0.5 * wl * r * L.k, 0.85) : "") + line(L.T(`M${g(1.05, -0.2)}L${g(1.8, -0.42)}`), M.flowerD, 0.06 * L.k * r, 0.55));
@@ -75,8 +76,9 @@ export function tin(o = {}) {
   // flowers on the band, wrapped round the front half
   const bt = -H * 0.66, bb = -H * 0.2, band = body(bt, bb); let deco = "";
   for (let i = -3; i <= 3; i++) { const a = i * 25 * D2R, x = Math.sin(a) * R, sq = Math.cos(a), y = (bt + bb) / 2 + Math.cos(a) * e; if (sq < 0.15) continue;
+    if (k < 8) { deco += el(x, y, 1.35 * sq, 0.9 * H / 9); continue; }
     for (let p = 0; p < 5; p++) { const b = p * 72 * D2R - Math.PI / 2; deco += el(x + Math.cos(b) * 0.95 * sq, y + Math.sin(b) * 0.95 * H / 9, 0.62 * sq, 0.55 * H / 9); } }
-  let dots = ""; for (let i = -3; i <= 2; i++) { const a = (i * 25 + 12.5) * D2R; dots += el(Math.sin(a) * R, (bt + bb) / 2 + Math.cos(a) * e, 0.3 * Math.cos(a), 0.3); }
+  let dots = ""; if (k >= 8) for (let i = -3; i <= 2; i++) { const a = (i * 25 + 12.5) * D2R; dots += el(Math.sin(a) * R, (bt + bb) / 2 + Math.cos(a) * e, 0.3 * Math.cos(a), 0.3); }
   const wear = line(T(`M${-R * 0.55},${-H * 0.05 + e * 0.8}l0.01,0M${R * 0.3},${-H * 0.86 + e * 0.93}L${R * 0.42},${-H * 0.85 + e * 0.88}`), M.tinPat, 0.2 * k, 0.6);
   let s = (o.shadow === false ? "" : sh) + fill(B, M.tin) + tone(B) + clip(B, fill(band, M.tinPat) + fill(deco, M.tin) + fill(dots, M.tinD) + line(body(bt, bt) + body(bb, bb), M.tinD, 0.22 * k, 0.8) + clip(band, fill(T(`M${-R - 1},-30L${-R * 0.62},-30L${-R * 0.5},12L${-R - 1},12Z`), M.tinD, 0.45)) + wear) + ink(B, W, 11);
   // the open mouth: dark inside, the indigo cloth waiting
@@ -84,8 +86,8 @@ export function tin(o = {}) {
   if (u > 0.01) s += fill(rim, mix(M.tin, "#ffd08a", 0.3)) + fill(rin, E.nailD) + clip(rin, fill(el(0, -H + e * 0.42, R * 0.86, e * 0.86), M.clothD) + (o.empty ? fill(el(0, -H + e * 0.5, R * 0.86, e * 0.8), M.tinD) : fill(T(`M${-R * 0.7},${-H + e * 0.1}C${-R * 0.3},${-H - e * 0.35} ${R * 0.35},${-H - e * 0.3} ${R * 0.72},${-H + e * 0.12}C${R * 0.5},${-H + e * 0.7} ${R * 0.1},${-H + e * 0.85} ${-R * 0.1},${-H + e * 0.86}C${-R * 0.4},${-H + e * 0.8} ${-R * 0.65},${-H + e * 0.5} ${-R * 0.7},${-H + e * 0.1}Z`), M.cloth) + line(T(`M${-R * 0.55},${-H + e * 0.15}C${-R * 0.2},${-H + e * 0.3} ${R * 0.2},${-H + e * 0.25} ${R * 0.6},${-H + e * 0.12}`), M.stitch, 0.16 * k, 0.7))) + ink(rim, W * 0.8, 12);
   // the lid: lifts, tips back round its far edge, ends standing behind the tin
   const LH = lh; let lid = "", la;
-  if (u < 0.5) { const q = u / 0.5, up = -H - 5 * q, r = R * 1.05, dx = -3 * q, d = T(`M${-r + dx},${up - LH}C${-r + dx},${up - LH - r * tl * 1.1} ${r + dx},${up - LH - r * tl * 1.1 - 3 * q} ${r + dx},${up - LH - 2 * q}L${r + dx},${up - 2 * q}C${r * 0.98 + dx},${up + r * tl * 0.62} ${r * 0.55 + dx},${up + r * tl} ${dx},${up + r * tl}C${-r * 0.55 + dx},${up + r * tl} ${-r + dx},${up + r * tl * 0.6} ${-r + dx},${up}Z`);
-    const top = el(dx, up - LH - q, r, r * tl * (1 - 0.15 * q), -0.08 * q); lid = fill(d, M.tin) + tone(d) + clip(d, line(body(up - 0.4, up - 0.4, r).replace(/^/, ""), M.tinD, 0.2 * k, 0)) + fill(top, mix(M.tin, "#ffd08a", 0.18)) + lidArt(L, dx, up - LH - q, r, r * tl * (1 - 0.15 * q)) + ink(d + top, W, 13) + knob(L, dx, up - LH - q, tl, W); la = L.at(dx, up - LH);
+  if (u < 0.5) { const q = u / 0.5, up = -H - 5 * q, r = R * 1.05, dx = -3 * q, d = T(`M${-r + dx},${up - LH}L${r + dx},${up - LH - 2 * q}L${r + dx},${up - 2 * q}C${r * 0.98 + dx},${up + r * tl * 0.62} ${r * 0.55 + dx},${up + r * tl} ${dx},${up + r * tl}C${-r * 0.55 + dx},${up + r * tl} ${-r + dx},${up + r * tl * 0.6} ${-r + dx},${up}Z`);
+    const top = el(dx, up - LH - q, r, r * tl * (1 - 0.15 * q), -0.08 * q); lid = fill(d, M.tin) + tone(d) + clip(d, line(body(up - 0.4, up - 0.4, r).replace(/^/, ""), M.tinD, 0.2 * k, 0)) + fill(top, mix(M.tin, "#ffd08a", 0.18)) + lidArt(L, dx, up - LH - q, r, r * tl * (1 - 0.15 * q)) + ink(d.replace(/^M([^L]*)L([^L]*)L([^Z]*)Z$/, "M$2L$3L$1") + top, W, 13) + knob(L, dx, up - LH - q, tl, W); la = L.at(dx, up - LH);
     s += lid; } else { const q = (u - 0.5) / 0.5, r = R * 1.05, cy = -H - e * 0.9 - lerp(6, r * 0.8, q), ry = lerp(r * tl * 0.5, r * Math.max(0.55, 1 - tl * 0.55), q), dx = lerp(-3, 3.2, q), d = el(dx, cy, r, ry, 0.08), inn = el(dx + 0.25, cy + 0.3, r * 0.9, ry * 0.88, 0.08);
     s = fill(d, M.tinD) + fill(inn, mix(M.tin, M.tinPat, 0.45)) + clip(inn, fill(el(dx + 3, cy + ry * 0.4, r * 0.9, ry * 0.9), mix(M.tin, M.tinPat, 0.65)) + line(el(dx, cy, r * 0.62, ry * 0.6), M.tinD, 0.16 * k, 0.5)) + ink(d, W, 14) + ink(inn, W * 0.45, 15) + s; la = L.at(dx, cy); }
   return { svg: s, at: { rim: L.at(0, -H), lid: la, handL: L.at(-R, -H * 0.45), handR: L.at(R, -H * 0.45), base: L.at(0, 0) } };
@@ -160,12 +162,12 @@ export const smoke = (o = {}) => ({ svg: thread(o, 60, 0.9, 11), at: {} });
 export const curl = (o = {}) => ({ svg: thread(o, 14, 0.45, 8) + thread({ ...o, x: (o.x ?? 0) + 1.4 * (o.k ?? 1), t: (o.t ?? 0) + 1.7, u: clamp((o.u ?? 0.4) * 0.9) }, 9, 0.32, 7), at: {} });
 
 // ---------------------------------------------------------------- the things of this home
-export function cup(o = {}) {
-  const L = loc(o), W = inkW(L.k, 0.34), nF = o.n ?? 3, d = L.T("M-4,-7 C-4,-3.4 -3,-0.6 -2,0 L2,0 C3,-0.6 4,-3.4 4,-7Z"), rim = L.el(0, -7, 4, 0.95), c = mix(M.gown, M.frame, 0.12), cs = mix(M.gownD, M.frameD, 0.3);
-  let s = fill(L.el(0.5, 0.2, 3.6, 0.7), KU.INK, 0.4) + fill(d, cs) + clip(d, fill(L.T("M-2.6,-8 C-2.8,-4 -2,-1 -1,1 L5,1 L5,-8Z"), c) + line(L.T("M-4,-4.9 C-1.5,-4.3 1.5,-4.3 4,-4.9"), M.frame, 0.5 * L.k) + fill(L.el(-1.6, -2.7, 0.4, 0.4) + L.el(0.2, -2.5, 0.4, 0.4) + L.el(2, -2.8, 0.4, 0.4), M.frame)) + fill(rim, M.gap) + ink(d + rim, W, 51);
-  const F = [[-1.9, -8.6, 0.85, -14], [2.1, -8.9, 0.85, 24], [0.2, -10.6, 0.95, 0]];
-  for (let i = 0; i < Math.min(3, nF); i++) { const p = L.at(F[i][0], F[i][1]); s += flower({ x: p.x, y: p.y, k: L.k * 1.02, ang: (o.ang ?? 0) + F[i][3], r: F[i][2], wilt: o.wilt ?? 0.15, seed: i * 4 + 1 }).svg; }
-  return { svg: s, at: { top: L.at(0, -10) } };
+export function cup(o = {}) {     // a low china bowl, three frangipani floating high in it
+  const L = loc(o), W = inkW(L.k, 0.34), nF = o.n ?? 3, d = L.T("M-4.6,-5 C-4.4,-2.6 -3,-0.8 -1.9,-0.5 L-1.8,0 L1.8,0 L1.9,-0.5 C3,-0.8 4.4,-2.6 4.6,-5Z"), rim = L.el(0, -5, 4.6, 0.9), c = mix(M.gown, M.frame, 0.1), cs = mix(M.gownD, M.frameD, 0.3);
+  let s = fill(L.el(0.5, 0.2, 3.6, 0.7), KU.INK, 0.4) + fill(d, cs) + clip(d, fill(L.T("M-3,-6 C-3,-3 -2,-1 -1,1 L6,1 L6,-6Z"), c) + line(L.T("M-4.6,-3.7 C-1.5,-3 1.5,-3 4.6,-3.7"), M.frame, 0.5 * L.k) + fill(L.el(-1.6, -1.7, 0.34, 0.34) + L.el(0.2, -1.6, 0.34, 0.34) + L.el(2, -1.8, 0.34, 0.34), M.frame)) + fill(rim, nF ? mix(M.leaf, M.gownD, 0.4) : M.gownD) + ink(d + rim, W, 51);
+  const F = [[-2.3, -6.3, 1.05, -14], [2.4, -6.5, 1.05, 24], [0.1, -7.9, 1.15, 0]];
+  for (let i = 0; i < Math.min(3, nF); i++) { const p = L.at(F[i][0], F[i][1]); s += flower({ x: p.x, y: p.y, k: L.k, ang: (o.ang ?? 0) + F[i][3], r: F[i][2], wilt: o.wilt ?? 0.15, seed: i * 4 + 1 }).svg; }
+  return { svg: s, at: { top: L.at(0, -8) } };
 }
 export function hat(o = {}) {     // a round palm hat hung on a peg, seen from the front: brim oval, crown, plaited rings
   const L = loc(o), { T, el, k } = L, W = inkW(k, 0.5), brim = T("M-19,11 C-18.6,0 -10,-5 0.4,-4.8 C11,-5 19,0.6 19.2,11.4 C19,22.6 10.6,28 0,28 C-11,28 -19,22 -19,11Z"), crown = T("M-10.4,11 C-10.2,3.6 -5.4,-0.4 0.2,-0.4 C6,-0.4 10.4,4 10.5,11 C10.4,17.6 5.8,21 0,21 C-6,21 -10.3,17 -10.4,11Z");

@@ -51,7 +51,7 @@ export function grey(view) {
 export function frame(view, mood = "dread", t = 0.4, o = {}) {
   KU.resetIds(); const m = Array.isArray(mood) ? mood : [mood]; KU.mood(...m); const moon = m[0] === "moon";
   const R = KR.room(view, t, { lamp: moon ? 0 : 1, ...o });
-  return { R, svg: svgRoot(KU.defs() + R.back + (o.shadow ?? "") + R.floor + R.mid + (o.ovals === false ? "" : stand(view, o)) + R.front + R.light + KU.grade() + KU.vignette() + KU.grain(7)) };
+  return { R, svg: svgRoot(KU.defs() + R.back + (o.shadow ?? "") + R.floor + R.mid + (o.ovals === false ? "" : stand(view, o) + (o.light ? `<clipPath id="ppl">${stand(view, o)}</clipPath><g clip-path="url(#ppl)" style="mix-blend-mode:screen">${KR.stripeMask(view, t, o.light).svg}</g>` : "")) + R.front + R.light + KU.grade() + KU.vignette() + KU.grain(7)) };
 }
 const tile = (view, mood, label, o = {}, t = 0.4) => ({ label: label ?? `${view} ${mood}`, svg: frame(view, mood, t, o).svg });
 // ---------------------------------------------------------------- props at hero size
@@ -98,6 +98,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const SHOT = { LAMP: ["dread"], FACE: ["dread"], BACK: ["dread"], WALL: ["dread", { door: 0.28 }], LONG: ["dread"], SHELF: ["dread"], GAP: ["dread"], DARK: ["moon"] };
   if (cmd === "views") await sheet(Object.entries(SHOT).map(([v, [m, o]]) => tile(v, m, null, o)), OUT + "/room-views.jpg", { cols: 4, tw: 290 });
+  if (cmd === "I1") await sheet([tile("LAMP", "dread"), { img: REF + "key-I1.jpg", label: "key I1" }, tile("LAMP", "calm", "LAMP calm, room only", { ovals: false })], OUT + "/room-I1.jpg", { cols: 3, tw: 390 });
+  if (cmd === "moon") { const ln = (u, i) => tile("LONG", ["moon", "lantern", 0.8], `LONG lantern swing ${u}`, { lantern: 1, lanternSwing: u, stripes: 0.35, a: 1, light: { kind: "lantern", swing: u } }, i * 0.4);
+    await sheet([tile("DARK", "moon", null, { light: { kind: "moon" } }), { img: REF + "key-I8.jpg", label: "key I8" }, tile("LONG", "moon", null, { light: { kind: "moon" } }), tile("FACE", ["moon", "lantern", 1], "FACE lantern + lamp (32)", { lamp: 1, stripes: 0, lantern: 1, lanternSwing: 0.6, light: { kind: "lantern", swing: 0.6 } }), ...[0.1, 0.37, 0.63, 0.9].map(ln)], OUT + "/room-moon.jpg", { cols: 4, tw: 290 }); }
+  if (cmd === "some") await sheet(a.slice(1, oi > 0 ? oi : 99).map((q) => { const [v, m = "dread", x = "{}"] = q.split(/:(.*?)(?::|$)(.*)/s).filter((z) => z !== ""); return tile(v, m, q, { ...(SHOT[v][1] ?? {}), ...JSON.parse(x) }); }), OUT + "/some.jpg", { cols: 2, tw: 590 });
   if (cmd === "one") { const [v, m] = [a[1], a[2] ?? "dread"], o = a[3] && a[3][0] === "{" ? JSON.parse(a[3]) : SHOT[v][1] ?? {}; await sheet([tile(v, m, null, o)], `${OUT}/one-${v}-${m}.jpg`, { cols: 1, tw: 760 }); }
   if (cmd === "props") await sheet(propTiles(), OUT + "/props.jpg", { cols: 4, tw: 290, th: 290 });
 }

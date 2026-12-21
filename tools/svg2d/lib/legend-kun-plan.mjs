@@ -19,7 +19,7 @@ export const FLAME = [298, 124, 79];
 export const WIDEGAP = { y0: 98.6, y1: 101.3 };
 export const SLATS = Array.from({ length: 40 }, (_, i) => { const y0 = i === 10 ? WIDEGAP.y1 : i * 10.1, y1 = i === 9 ? WIDEGAP.y0 : i * 10.1 + 9; return { y0, y1, g: i === 9 ? 2.7 : 1.1 }; });
 export const PLACES = { MAMA0: [252, 208], GIRL0: [221, 205], GIRLOVER: [217, 181], WALLGIRL: [16, 138], SHELFGIRL: [306, 58], SHELFMAMA: [342, 46], WALK0: [142, 205], WALK1: [200, 200], FALL: [226, 100], GHOST: [190, 208], CORNER: [74, 74], HANG: [82, 82] };
-export const RIVER = { lantern: [-5200, 362, -180], disc: 26 };   // Papa's boat light, far outside the door; it drifts north-south
+export const RIVER = { lantern: [-5200, 446, -180], disc: 26 };   // Papa's boat light, far outside the door; it drifts north-south
 export const VIEWS = {
   LAMP: { C: [239.3, 332.9, 70], yaw: -90, pitch: 0, F: 1470, cx: 540, cy: 901, shots: "1, 12, 13, 30, 33", what: "the hero two-shot, straight north (the wall stays a flat rectangle): the bare lit wall and the living shadow above them, window left, shelf + lamp right. SAME camera in 1 and 33",
     people: { mama: [...PLACES.MAMA0, 76], girl: [...PLACES.GIRL0, 71] } },
