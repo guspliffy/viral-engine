@@ -66,7 +66,7 @@ except where a shot opens it.
 
 **Weight.** Frame under 700 KB: `BH.hall({ max: .5 })` when two people have k > 300, `max: .3` with a blanket in the frame; dressSet on the door only for `door` and `doorPanel`; girl or boy cut at the chest = `only: "bust"`.
 
-**The held hand** is the hand the move holds (kneelWrap: June's NEAR hand). It is white with frost from 47.15 on: skin mixed 60 % to `#d3dbe6`, `BE.frostWay(fingers -> wrist)`; grow 1 in 19-21, .5 in 22-27, 0 but still white in 28-36. Her other hand never whitens. See open point 2.
+**The held hand** is the hand the move holds (kneelWrap: June's NEAR hand). It is white with frost from 47.15 on: skin mixed 60 % to `#d3dbe6`, `BE.frostWay(fingers -> wrist)`; grow 1 in 19-21, .5 in 22-27, 0 but still white in 28-36. It is her LEFT hand everywhere; her right hand never whitens.
 
 ## Board core (B0: `C/board.mjs` + `C/kit.mjs`; start from storyboards/series/legend/jorogumo/board.mjs)
 - DIR `storyboards/series/legend/black-eyed`; VO `out/legend-black-eyed/vo`; farm name `legend-black-eyed`; ONE look (LB); env `BEK_PART=1|2|3`; a missing slice renders black with its shot number. `resetIds()` (stock) + `LB.resetIds()` + `BP.breathReset()` once per svg, then `LB.mood`.
@@ -96,11 +96,11 @@ export const put = (v, who, at, heading, h = at[0] < 0 ? -8 : 0, yaw = null) => 
 1 -> shot 1 · 2 -> 1-5 · 3 -> 4, 10, 15, 19, 20 · 4 -> 3, 34 · 5 -> 2, 5, 24, 36 · 6 -> 24 · 7 -> 28, 29, 31 · 8 -> 29-33 · 9 -> 35 · 10 -> 5, 15, 19, 36 · 11 -> 28, 35 · 12 -> 23 · 13 -> K.frame prints KB per shot, 36 ends the film · 14 -> 1, 10 (mix brief: low strings from 0.0, solo cello 13, music box 35, never hum)
 · 15 -> 36 (cover, title and caption: never whose hand it is) · 16 -> the posting plan, no shot.
 
-## Open points (default in brackets: builders use it until the director answers)
-1. Shot 28 needs three pictures (hall / hands / closet door) and shot 9 two; timing.json lists no cuts there. [28: the black hides the first change, one hard cut at 74.15; 9: an 8-frame whip pan, no cut.]
-2. June's held hand: kneelWrap gives her NEAR hand (her right, seen from the north side), the closet plan puts the girl on her LEFT. [Accept: no two shots show it side by side; better: K3 adds `hold: "far"` to kneelWrap and fallBackKick, then left everywhere.]
-3. Shot 20: at 100 deg the leaf stands behind June, so a kick alone cannot shut it. [Sam pushes it from behind, off to 45 deg, unseen until it moves; June's feet finish it.]
-4. The dim shape in 29-34: closetStand draws hair strands and eye holes at dim 1. [Turned away, yaw 165, two thirds behind the front coat, no stripes on it; better: M1 adds `st.flat` = one plain dark shape.]
-5. The sitting girl needs something under her (seat .95 hh). [The blanket covers it from the first frame: wrap u starts at .35.]
-6. BP.phoneClose draws no hand. [Shot 26 shows the dropped receiver swinging on its cord, so no hand is needed.]
+## Points decided by the director (21 Dec 23:20)
+1. Shot 28: hard cut at 74.15 is in timing.json (`x.cut`); the black hides the first change. Shot 9: an 8-frame whip pan, no cut.
+2. The held hand is June's LEFT hand in every shot (doorway.mjs `hold: "far"`, the default of kneelWrap and fallBackKick).
+3. Shot 20: Sam pushes the leaf from behind it (unseen until it moves), off to 45 deg; June's feet finish it.
+4. The dim shape in 29-34 is one plain dark shape (`st.flat` in black-eyed), turned away, two thirds behind the front coat, no stripes on it.
+5. The sitting girl: the blanket covers her seat from the first frame (wrap u starts at .35).
+6. Shot 26: the dropped receiver swings on its cord, no hand.
 7. New spots, not in BW.SPOTS: girl curled (-122, 150) (the heap lies a metre from her), window boy (-16, 43, h 8) (mouth clear of the bar at h 118), girl sitting (-44, 118), boy at the step (-31, 168).
