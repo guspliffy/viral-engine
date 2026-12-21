@@ -50,6 +50,12 @@
 //   girl-palenight    same head / nightshirt (palette palenight): pale lilac knee nightshirt, barefoot, layer toes (close shots).   (Jorogumo girl, night)
 //   man-woodcutter    man square/short/clean/tunic (palette woodcutter): indigo work shirt, dark sash, grey trousers, dark boots, layer tenugui (cream towel round the head, small knot, two tails,
 //                     indigo dots). Her father.                                                              (Jorogumo, key I6)
+//   boy-fisher        child round/curls/plain/fisherboy (palette fisherboy): scalloped black curls (11 lobes, 6 inner arcs, ears free), loose cream shirt open at the neck, elbow sleeves,
+//                     rust shorts to the knee, bare shins + feet (toes drawn from k 176), deep warm skin (SKIN.deepWarm). Faces: calm, wonder (pose.expr "wonder": looks up, mouth a little open),
+//                     fear, held (breath held: wide eyes, closed small mouth), tearful, smile, shout (expr "shout"), talk. pose.wet 0..1 (drawLayered). The Lusca boy, 8.
+//   papa-fisher       man long/tightCrop/beard/fisher (palette fisher): tight curls (15 small scallops, high forehead), short beard, teal shirt open at the neck with rolled sleeves, brown belt
+//                     + buckle, sand trousers rolled at mid shin, bare feet, deep skin (SKIN.deepMan); layers toes, beltKnife (his right hip; pose.knife 1 = sheathed, 0 = drawn; pose.knifeSide).
+//                     Faces: calm, look, fear, held, tearful, smile (gentle), shout (expr "scream"), talk, tender (soft brow, small sad smile). pose.wet 0..1. No hat. The Lusca Papa, ~35.
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
 import { makeStock, SLOTS } from "./stock.mjs";
 
@@ -128,6 +134,11 @@ const DEFS = {
     colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
   "man-woodcutter": () => ["man", { head: "square", hair: "short", face: "clean", garment: "tunic", palette: "woodcutter",
     colours: {} }, ["tenugui"]],
+  // ---- The Lusca (B4, 21 Dec 2026; DESIGN 4, key I1 / I8): the boy and Papa. Same k for both = true heights (boy 5.0 hh, Papa 6.8 hh).
+  "boy-fisher": () => ["child", { head: "round", hair: "curls", face: "plain", garment: "fisherboy", palette: "fisherboy",
+    colours: { ...bare(SKIN.deepWarm), blush: BLUSH, mouth: MOUTH, ...DARK_HAIR } }, []],
+  "papa-fisher": () => ["man", { head: "long", hair: "tightCrop", face: "beard", garment: "fisher", palette: "fisher",
+    colours: { ...bare(SKIN.deepMan), mouth: "#4a1a26", ...DARK_HAIR } }, ["toes", "beltKnife"]],
 };
 export const PRESETS = Object.keys(DEFS);
 
@@ -149,4 +160,6 @@ export const EXPR = {
   "boy-nightshirt": { calm: "calm", worried: { state: "talk", talk: 0.15, look: -0.5 }, fear: "fear", scream: "scream" },
   "granny-shawl": { warm: { state: "talk", talk: 0.35 }, serious: "stern", shouting: { state: "stern", talk: 1 }, horror: "fear" },
   "man-pano": { smile: "calm", cold: "cold" },
+  "boy-fisher": { calm: "calm", look: "wonder", fear: "fear", held: "held", tearful: "tearful", smile: "smile", shout: "scream", talk: "talk" },
+  "papa-fisher": { calm: "calm", look: "look", fear: "fear", held: "held", tearful: "tearful", smile: "smile", shout: "scream", talk: "talk", tender: "tender" },
 };

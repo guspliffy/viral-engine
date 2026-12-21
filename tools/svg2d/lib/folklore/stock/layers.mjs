@@ -784,23 +784,92 @@ function tenuguiUnder(person, G, c) {
   const geo = tenuguiGeo(person, G); return geo.sK > 0.0 ? "" : tenuguiKnot(person, G, c, geo);
 }
 
+
+// ------------------------------------------------------------------------------------------------ The Lusca people (21 Dec 2026, B4)
+// beltKnife (man palette fisher; any man): the belt knife on the wearer's RIGHT hip (pose.knifeSide -1, default; +1 = left): a dark sheath 0.85 hh long hangs from the belt
+// (d 2.05), a brass guard + the handle (0.30 hh, 3 rivets) rise above it. pose.knife 1 (default) = knife in the sheath; 0 = DRAWN (sheath only, an empty dark mouth; the
+// board puts the blade in the hand: beltKnifeLast().mouth = the sheath mouth in px); between = the handle + blade lifted (1 - knife) x 1.0 hh out of the sheath.
+// Hidden while the right hip is on the far side in profile. From k 12. Colour keys sheath sheathS hilt blade brass (defaults below).
+const KN = { sheath: "#3b2a26", sheathS: "#241915", hilt: "#6a4a34", blade: "#cfd6e6", brass: "#d9a441" };
+let KNIFE_LAST = null;
+export const beltKnifeLast = () => KNIFE_LAST;
+function beltKnife(person, G, c) {
+  KNIFE_LAST = null;
+  const b = bodyBits(person, G), { R, k, B, P, cY, sY, front } = b, side = G.pose?.knifeSide ?? -1;
+  if (k < 12 || -side * sY < -0.7) return "";
+  const kn = clamp(G.pose?.knife ?? 1), pull = (1 - kn) * 1.0 * k, col = (key) => c[key] ?? KN[key], lw = Math.max(1.2, 0.02 * k), ink = Math.max(1.5, 0.03 * k);
+  const T = ptX(b, 2.05, side * 0.52, 0.05), lean = side * 0.05 * Math.abs(cY);
+  const along = (a, w) => [T[0] + lean * a * k + w * k, T[1] + a * k];   // a hh down from the belt, w hh across
+  const sheath = [along(-0.01, -0.062), along(-0.01, 0.062), along(0.78, 0.036), along(0.9, 0), along(0.78, -0.036)];
+  let s = shape(smoothD(sheath, true, 0.12), sheath, col("sheath"), col("sheathS"), k, { w: lw, band: 0.35 });
+  s += line([along(0.04, -0.045), along(0.04, 0.045)], col("brass"), Math.max(1.5, 0.03 * k));   // the sheath's brass mouth ring
+  if (kn <= 0.001) s += ellipse(along(0.0, 0), 0.04 * k, 0.012 * k, "#120c0a");
+  const pl = pull / k;   // hh the knife is out
+  if (kn > 0.001) {
+    if (pl > 0.02) { const bl = [along(0.0 - pl, -0.032), along(0.0 - pl, 0.032), along(0.02, 0.026), along(0.02, -0.026)]; s += shape(pathD(bl), bl, col("blade"), null, k, { w: lw }); }
+    const hd = [along(-pl - 0.3, -0.038), along(-pl - 0.3, 0.038), along(-pl + 0.0, 0.044), along(-pl + 0.0, -0.044)];
+    s += line([along(-pl, -0.07), along(-pl, 0.07)], col("brass"), Math.max(2, 0.04 * k)) + shape(smoothD(hd, true, 0.15), hd, col("hilt"), shadeOf(col("hilt")), k, { w: lw, band: 0.35 });
+    for (const d of [-0.07, -0.15, -0.23]) s += ellipse(along(-pl + d, 0), Math.max(1, 0.013 * k), Math.max(1, 0.013 * k), col("brass"));
+    KNIFE_LAST = { mouth: along(0, 0), hilt: along(-pl - 0.15, 0), tip: along(0.0 + 0.9 - pl * 0, 0), out: pl };
+  } else KNIFE_LAST = { mouth: along(0, 0), hilt: null, tip: null, out: 1 };
+  const [mk, mid] = maskOf(armHoles(R, k, P, front, 0.18));
+  return mk + `<g mask="url(#${mid})">${s}</g>`;
+}
+
+// WET (pose.wet 0..1, drawLayered): wetPerson(person, w) = a copy of the person whose cloth colours are w x 12 % darker (toward #1a1040; skin, hair, mouth, nose, blush, shoe,
+// tear and brow keys are left alone), whose hair cap sits w x 0.04 hh flatter (the top points move down, all yaws), and whose colour key `wet` = String(w) lets a garment cling
+// at its hem (fisherboy shorts + shirt, fisher cuffs + shirt). wetLayer = over the figure: 3 drips (pose.drip = seconds since release, each falls 1.5 hh in 0.8 s, staggered 0.12 s;
+// absent = 3 beads hanging) from the hair ends / chin, and 2 skin highlights (a cheekbone dab, a stripe on the first near forearm). All seeded; nothing at pose.wet 0.
+const KEEP = /^(skin|skinS|nose|shoe|shoeS|sole|hair|hairS|sheen|mouth|blush|brow|browC|tear|ankle|toeLine|iris|wet)$/;
+export function wetPerson(person, w) {
+  const cols = {};
+  for (const [a, v] of Object.entries(person.colours)) cols[a] = !KEEP.test(a) && typeof v === "string" && v[0] === "#" ? mix(v, "#1a1040", 0.12 * w) : v;
+  cols.wet = String(w);
+  const hairF = person.def.hair, fl = 0.04 * w;
+  const def = { ...person.def, hair: (F, c, ctx) => { const h = hairF(F, c, ctx); return h.cap ? { ...h, cap: h.cap.map((q) => [q[0], q[1] - fl * clamp(-q[1] / 0.45) * -1]) } : h; } };
+  return { ...person, colours: cols, def, wetOf: person };
+}
+function wetLayer(person, G, c, w, pose) {
+  const { R, k } = G, F = headOf(person, G), P = person.fig.P; let s = "";
+  if (k < 40) return s;
+  const t0 = pose.drip, vis = (q) => ({ x: q[0], y: q[1] });
+  const origins = F.back ? [[-F.rx * 0.8, 0.08], [0, F.chin * F.ry * 0.55], [F.rx * 0.8, 0.08]] : [[-F.rx * 0.86 * F.cf - F.f * 0.0, 0.1], [F.fcx * 0.4, F.chin * F.ry * 0.98], [F.rx * 0.86 * F.cf, 0.1]];
+  origins.forEach((o2, i) => {
+    const tt = t0 == null ? 0 : (t0 - i * 0.12) / 0.8; if (tt < 0 || tt >= 1) return;
+    const fall = 1.5 * tt * tt, a = tt > 0.8 ? 1 - (tt - 0.8) / 0.2 : 1, ph = o2, p = F.p(ph[0], ph[1] + fall), r = (0.022 + 0.008 * (i % 2)) * k * (0.9 + 0.2 * hash(i, 5));
+    const d = `M${n(p[0])},${n(p[1] - r * 2.1)} Q${n(p[0] + r * 0.9)},${n(p[1] - r * 0.5)} ${n(p[0] + r)},${n(p[1] + r * 0.2)} Q${n(p[0])},${n(p[1] + r * 1.5)} ${n(p[0] - r)},${n(p[1] + r * 0.2)} Q${n(p[0] - r * 0.9)},${n(p[1] - r * 0.5)} ${n(p[0])},${n(p[1] - r * 2.1)} Z`;
+    s += `<path d="${d}" fill="#cfe0f5" stroke="#6f8fb0" stroke-width="${n(Math.max(0.8, 0.008 * k))}" opacity="${n(a * 0.9 * Math.min(1, w * 2))}"/>`;
+  });
+  const hi = mix(c.skin, "#fff1dc", 0.5);
+  if (!F.back && k >= 60) { const cp = F.p(F.fcx + F.f * 0.2 * F.cf, 0.1 - 0.0), rx = 0.055 * k * (1 - 0.3 * F.as); s += `<ellipse cx="${n(cp[0])}" cy="${n(cp[1])}" rx="${n(rx)}" ry="${n(0.022 * k)}" fill="${hi}" opacity="${n(0.75 * Math.min(1, w * 2))}" transform="rotate(${n(-18 + F.tilt)} ${n(cp[0])} ${n(cp[1])})"/>`; }
+  for (const S of ["L", "R"]) {
+    const arm = R.parts.find((q) => q.name === "arm" + S); if (!arm || R.far(arm)) continue;
+    const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, nv = [-(wr[1] - el[1]) / d, (wr[0] - el[0]) / d], off = 0.2 * P.armW * k * (nv[0] > 0 ? 1 : -1) * -1;
+    s += line([[el[0] + (wr[0] - el[0]) * 0.3 + nv[0] * off, el[1] + (wr[1] - el[1]) * 0.3 + nv[1] * off], [el[0] + (wr[0] - el[0]) * 0.6 + nv[0] * off, el[1] + (wr[1] - el[1]) * 0.6 + nv[1] * off]], hi, Math.max(1.5, 0.03 * k)).replace("<path", `<path opacity="${n(0.7 * Math.min(1, w * 2))}"`);
+    break;
+  }
+  return s;
+}
+
 function colours(person, map = {}) {
   const C = (v) => (v == null ? null : v[0] === "#" ? v : map[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
-export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross, tenugui };
-export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross", "tenugui"];
+export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross, tenugui, beltKnife };
+export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross", "tenugui", "beltKnife"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
-const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "tenugui"];   // Painted Skin layers have their own k gates
+const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "tenugui", "beltKnife"];   // Painted Skin layers have their own k gates
 export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder, tenugui: tenuguiUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
+  const wet = clamp(pose.wet ?? 0);   // The Lusca (21 Dec 2026): pose.wet 0..1 = the wet state (wetPerson + wetLayer below); 0 / absent = nothing changes
+  if (wet > 0) person = wetPerson(person, wet);
   const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn
-  if (!want.length) return drawStock(person, pose, at, o);
+  if (!want.length && !(wet > 0)) return drawStock(person, pose, at, o);
   const G = geometry(person, pose, at), c = colours(person, o.map);
-  const layer = want.map((name) => LAYERS[name](person, G, c)).join(""), back = want.map((name) => BACK_LAYERS[name]?.(person, G, c) ?? "").join("");
+  const layer = want.map((name) => LAYERS[name](person, G, c)).join("") + (wet > 0 ? wetLayer(person, G, c, wet, pose) : ""), back = want.map((name) => BACK_LAYERS[name]?.(person, G, c) ?? "").join("");
   const who = want.includes("plaitFront") ? withoutBackPlait(person) : person;
   return drawStock(who, pose, at, { ...o, over: (o.over ?? "") + layer, ...(back ? { under: (o.under ?? "") + back } : {}) });
 }

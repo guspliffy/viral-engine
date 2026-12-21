@@ -32,15 +32,16 @@
 //   the robe sleeve is now straight: 0.50 wide, hanging 0.35 below the wrist, no flare. pose.lag (hh, + = screen right) trails the beard and the robe sleeve hem (actions strike).
 // Colour keys (hex, or names mapped by drawStock o.map): skin, hair, top (shirt), bot (trousers), belt, shoe, hat, coat, vest, mouth;
 //   each X has XS = its shade (28 % toward #1a1040 when not given). Always: trousers, mid-shin boots, 1 fold tick per knee (k >= 70).
-import { INK, n, D2R, clamp, lerp, lerp2, P2, mix, uid, pathD, smoothD, shape, group, line, ellipse, quad, inkW, lineW, headLocal, toScreen, capLocal, skirtPts, hull, mitten, sgn } from "./draw.mjs";
+import { INK, n, D2R, clamp, lerp, lerp2, P2, mix, uid, pathD, smoothD, shape, group, line, ellipse, poly, quad, inkW, lineW, headLocal, toScreen, capLocal, skirtPts, hull, mitten, sgn } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
+import { scallopCap, exprFix, clothTubes } from "./child.mjs";
 
 const prop = { H: 6.8, head: 6.3, neck: 5.7, shoulder: 5.52, hip: 3.45, knee: 1.88, ankle: 0.28, sw: 0.66, hw: 0.36,
   ua: 1.3, fa: 1.16, hand: 0.7, foot: 0.95, armW: 0.3, legW: 0.4, neckW: 0.3, hunch: 0 };
 const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 },
   fine: { w: 0.78, chin: 1.04, jaw: 0.5 }, scholar: { w: 0.84, chin: 1.04, jaw: 0.58 } };   // scholar (FABLE-CHECK 15 item 11, Wang): 8 % wider, a squarer jaw
-const slots = { head: ["square", "long", "round", "fine", "scholar"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild", "short"], face: ["stubble", "moustache", "beard", "clean", "powder"],
-  garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt", "robe"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen", "woodcutter"] };
+const slots = { head: ["square", "long", "round", "fine", "scholar"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild", "short", "tightCrop"], face: ["stubble", "moustache", "beard", "clean", "powder"],
+  garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt", "robe", "fisher"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen", "woodcutter", "fisher"] };
 const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d1d36", shoe: "#3a2a2a", hat: "#7d1d36", mouth: "#6a2a38",
   coat: "#5a4636", vest: "#4b3a5e" };
 const palettes = {
@@ -61,6 +62,10 @@ const palettes = {
   // woodcutter (Jorogumo DESIGN 3, K1 11 Dec 2026): indigo work shirt (garment tunic), sash = belt, grey trousers, dark boots, own skin / hair. cuff is kept for a layer (the stock tunic cuff is the shade).
   woodcutter: { top: "#4a5f8c", topS: "#34466b", cuff: "#7f8fb5", belt: "#2a3350", beltS: "#1c2339", bot: "#7d7f86", botS: "#5c5e66", shoe: "#1f1d26", shoeS: "#14121a", sole: "#14121a",
     skin: "#f2d6bf", skinS: "#dcb49c", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" },
+  // fisher (The Lusca Papa, 21 Dec 2026): teal shirt, sand trousers rolled at the shin (cuff = lighter sand), brown belt + buckle, own deep skin / black hair, bare feet; knife keys for layer beltKnife
+  fisher: { top: "#3f8f8c", topS: "#2b6b6c", cuff: "#5aa6a2", bot: "#c8ad7f", botS: "#a0865c", cuffT: "#d8c196", belt: "#5a3d2e", beltS: "#3a2619", buckle: "#cfc7b0", button: "#2b6b6c",
+    skin: "#94603e", skinS: "#764a30", nose: "#6a4029", mouth: "#4a1a26", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350", shoe: "#94603e", shoeS: "#764a30", sole: "#764a30",
+    sheath: "#3b2a26", sheathS: "#241915", hilt: "#6a4a34", blade: "#cfd6e6", brass: "#d9a441" },
 };
 // colours a face slot brings with it whatever the palette (makeStock merges def.faceCol[id.face])
 const faceCol = { powder: { powder: "#e6cdb8", powderS: "#c9ab98", stubble: "#6e6a7c", brimShade: "#92818a", nose: "#b8917e", smile: "#8a4a52", irisG: "#6a7280", irisM: "#8f9aa8", whiteG: "#b9b0c4", whiteM: "#ece6de" } };
@@ -95,6 +100,7 @@ const line3 = (y, dip = 0) => (F, tA, tF) => [[lerp(tA[0], F.fcx, 0.55), lerp(tA
 // the hair slot plus, seen from behind (|yaw| > 120), the full beard as a back layer: drawn before the neck and the head, so only its
 // edge past the jaw (grown 1.1, toward the face side in a back 3/4) and under the chin (+0.1) shows, the neck covering its middle (round 4: beard in back views)
 function hair(F, c, ctx) {
+  if (ctx.id.palette === "fisher") { const ex = ctx.pose?.expr; F.pap = c.skin; F.gs = typeof ex === "object" && ex ? ex.gs : null; }   // Papa: lips + gs states in mouthSvg
   const out = hairOf(F, c, ctx);
   if (F.back && ctx.id.face === "beard") { const pts = toScreen(F, jaw(F, 0.05, 0.1, 1.1).map((q) => [q[0] + F.f * 0.15 * F.as, q[1]])); out.back = (out.back ?? "") + shape(smoothD(pts, true, 0.25), pts, c.hair, c.hairS, F.k, { band: 0.3 }); }
   return out;
@@ -128,6 +134,8 @@ function hairOf(F, c, ctx) {
   if (h === "receding") {
     return { cap: capLocal(F, { vol: 1.04, side: -0.2 + ny, nape: 0.16, fringe: line3(-0.37 + ny, 0.1), temple: -0.36 + ny, backY: -0.12 }), fill: "hair", shade: "hairS" };
   }
+  // tightCrop (The Lusca Papa, 21 Dec 2026): the crop with a high forehead (hairline -0.46, as key I8) and tight curls: the outer arc rebuilt as 15 small scallops (0.03 hh, seeded)
+  if (h === "tightCrop") { F.napeShade = 0.25; return { cap: scallopCap(F, capLocal(F, { vol: 1.08, side: -0.17 + ny, nape: 0.16, fringe: -0.46 + ny, temple: -0.38 + ny, backY: -0.12 }), { lobes: 15, amp: 0.032, seed: 7, per: 6 }), fill: "hair", shade: "hairS" }; }
   // short (Jorogumo K1, 11 Dec 2026): the crop, but from behind the hair runs down to the nape (backY +0.14) instead of ending above the ear
   if (h === "short") return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: 0.14 }), fill: "hair", shade: "hairS" };
   // crop: ends 0.1 above the ear (ear top at -0.07) -> side -0.17; temples -0.35 so the brows (0.23 above the eyes) stay clear on look up
@@ -194,6 +202,15 @@ function wildHair(F, c, ny) {
 // faceSvg's mouth (draw.mjs), copied so it can sit on the stubble / beard; rim = a skin-shade edge so it reads on the dark beard
 function mouthSvg(F, e, mc, col, rim) {
   const k = F.k, as = F.as, mw = 0.08 * (1 - 0.35 * as), st = rim ? { stroke: rim, sw: Math.max(1, 0.012 * k) } : {};
+  if (F.pap && !e.scream && !e.fear && !(e.talk > 0.05) || (F.pap && F.gs === "held")) {   // Papa (palette fisher): a lip patch in skin round the mouth, then the line in c.mouth: calm / smile / tearful / held / tender
+    const w = (F.gs === "held" ? 0.05 : F.gs === "tender" ? 0.058 : 0.075) * (1 - 0.35 * as) * k, lw = Math.max(1.5, 0.022 * k), gs = F.gs;
+    let o = ellipse([mc[0], mc[1] + 0.012 * k], 0.095 * k * (1 - 0.3 * as), 0.042 * k, F.pap);
+    if (gs === "held") return o + quad([mc[0] - w, mc[1]], [mc[0], mc[1] + 0.006 * k], [mc[0] + w, mc[1]], col, lw);
+    if (gs === "tender") return o + quad([mc[0] - w, mc[1] - 0.012 * k], [mc[0], mc[1] + 0.034 * k], [mc[0] + w, mc[1] - 0.012 * k], col, lw);
+    if (e.smile) return o + quad([mc[0] - w * 1.1, mc[1] - 0.022 * k], [mc[0], mc[1] + 0.06 * k], [mc[0] + w * 1.1, mc[1] - 0.022 * k], col, lw);
+    if (e.tearful) return o + quad([mc[0] - w * 0.7, mc[1] + 0.012 * k], [mc[0], mc[1] - 0.03 * k], [mc[0] + w * 0.7, mc[1] + 0.012 * k], col, lw);
+    return o + quad([mc[0] - w, mc[1] - 0.004 * k], [mc[0], mc[1] + 0.022 * k], [mc[0] + w, mc[1] - 0.008 * k], col, lw);
+  }
   if (e.scream) return ellipse(mc, 0.08 * k * (1 - 0.3 * as), 0.13 * k, "#5a1f30", st) + ellipse([mc[0], mc[1] + 0.07 * k], 0.045 * k, 0.03 * k, "#b8505e");
   if (e.fear) return ellipse(mc, 0.04 * k, 0.035 * k, "#5a1f30", st);
   if (e.talk > 0.05) {
@@ -224,7 +241,7 @@ function scholarFace(F, c, fb, ctx) {
   }
   return out;
 }
-function face(F, c, fb, ctx) { return (ctx.id.head === "scholar" ? scholarFace(F, c, fb, ctx) : "") + (face0(F, c, fb, ctx) ?? ""); }
+function face(F, c, fb, ctx) { return (ctx.id.head === "scholar" ? scholarFace(F, c, fb, ctx) : "") + (face0(F, c, fb, ctx) ?? "") + exprFix(F, c, fb, ctx); }
 function face0(F, c, fb, ctx) {
   const k = F.k, e = ctx.e, fx = fb.fx, y = fb.nodY, slot = ctx.id.face;
   if (slot === "powder") return powderFace(F, c, fb, ctx);
@@ -368,6 +385,40 @@ function outfit(ctx) {
       cuff[!ctx.fold[S] && sideView && part && R.far(part) ? "far" : "near"] += trimBand([[m[0] - nx * hw2, m[1] - ny * hw2], [m[0] + nx * hw2, m[1] + ny * hw2]], 0.1, trim, k, { seed: 5, dia: 0.08 });
     }
     return { legs: "trousers", boots: 0, ticks: true, sleeve, top, skirt: cuff.far, capsFar: "", capsMid: "", over: cuff.near };
+  }
+  if (g === "fisher") {   // The Lusca Papa (21 Dec 2026): teal shirt tucked at a brown belt + buckle, open collar, sleeves rolled to a thick cuff at the elbow, sand trousers rolled at mid shin, bare shins + feet
+    const wet = clamp(Number(c.wet ?? 0)), lw = P.legW * k, f0 = 1 - 0.035 * wet, cl = 1 - 0.07 * wet, aw = P.armW * k, sY = Math.sin((R.Y ?? 0) * D2R);
+    const rows = tunicRows.slice(0, 6).map((r, i) => (i > 2 ? [r[0], r[1] * f0, r[2]] : r)).concat([[2.05, 0.55 * f0, 0.31]]), iw = lineW(k);
+    let skirt = poly(B.rows([[1.9, hwF, 0.32], [L + 0.12, hwF + 0.02, 0.33]], 0.02), c.bot, c.botS, k, { tension: 0.2, band: 0.3 });
+    const legs = [], cuffs = [];
+    for (const S of R.parts.filter((q) => q.name.startsWith("leg")).map((q) => q.side)) {
+      const hp = P2(R.P["hip" + S]), kn = P2(R.P["knee" + S]), an = P2(R.P["ankle" + S]), e = lerp2(kn, an, 0.46), c0 = lerp2(kn, an, 0.3);
+      legs.push({ axis: [hp, kn, e], widths: [lw * 1.38, lw * 1.0, lw * 0.9 * cl], fill: c.bot, shade: c.botS });
+      cuffs.push({ axis: [c0, e], widths: [lw * 1.04 * cl, lw * 1.04 * cl], fill: c.cuffT, shade: c.botS });
+    }
+    skirt += clothTubes(legs, k) + clothTubes(cuffs, k);
+    if (k >= 70) for (const t of cuffs) skirt += line([[t.axis[1][0] - lw * 0.45, t.axis[1][1] - 0.025 * k], [t.axis[1][0] + lw * 0.45, t.axis[1][1] - 0.025 * k]], c.botS, iw);
+    top += group([body(rows, c.top, c.topS, 0.02)], k);
+    top += band(rows, 1.95, 2.05, c.belt) + ln([[1.95, -halfAt(rows, 1.95)], [1.95, halfAt(rows, 1.95)]], c.beltS, 1) + ln([[2.05, -halfAt(rows, 2.05)], [2.05, halfAt(rows, 2.05)]], c.beltS, 1);
+    if (fwdF > 0.3) {
+      const bx = 0.12 * sY, bk = [B.at(1.94, bx - 0.07), B.at(1.94, bx + 0.07), B.at(2.06, bx + 0.07), B.at(2.06, bx - 0.07)];
+      top += shape(pathD(bk), bk, c.buckle, null, k, { w: Math.max(1.2, 0.018 * k) });
+      const nw = B.wid(0.2, 0.18), a = B.at(0.0, sY * 0.1 - nw * fwdF), b2 = B.at(0.0, sY * 0.1 + nw * fwdF), m = B.at(0.42, sY * 0.3);
+      top += `<path d="${smoothD([a, b2, m], true, 0.12)}" fill="${c.skin}"/>` + line([a, m, b2], INK, Math.max(1.5, 0.026 * k)) + line([lerp2(a, m, 0.1), lerp2(a, m, 0.9)], c.topS, iw);
+      if (k >= 50) for (const sd of [-1, 1]) { const q0 = sd < 0 ? a : b2, q1 = B.at(0.1, sY * 0.2 + sd * nw * 1.25 * fwdF), q2 = lerp2(m, q0, 0.3); top += poly([q0, q1, q2], c.top, c.topS, k, { tension: 0.1, w: Math.max(1.2, 0.02 * k) }); }
+      top += ln([[0.42, 0], [1.9, 0]], c.topS, 1.2);
+      for (const d of [0.75, 1.15, 1.55]) top += ellipse(B.at(d, 0.045 * fwdF), Math.max(1.2, 0.022 * k), Math.max(1.2, 0.022 * k), c.button);
+      if (wet > 0.05 && k >= 70) top += ln([[0.9, -0.4], [1.3, -0.15]], c.topS, 1.2) + ln([[1.1, 0.4], [1.5, 0.2]], c.topS, 1.2);
+    } else top += ln([[0.02, -0.18], [0.12, 0], [0.02, 0.18]], c.topS, 1.3);
+    // rolled sleeves: a thick cuff 0.17 hh long, 1.28 x the arm, from the elbow up the upper arm; far arms under the torso (skirt), near arms on top (over)
+    const sideView = Math.abs(sY) >= 0.3, cuff = { far: "", near: "" };
+    for (const S of ["L", "R"]) {
+      if (ctx.fold[S]) continue;
+      const part = R.parts.find((q) => q.name === "arm" + S), sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), d = Math.hypot(sh[0] - el[0], sh[1] - el[1]) || 1, u = [(sh[0] - el[0]) / d, (sh[1] - el[1]) / d];
+      const t = { axis: [[el[0] + u[0] * 0.17 * k, el[1] + u[1] * 0.17 * k], [el[0] - u[0] * 0.015 * k, el[1] - u[1] * 0.015 * k]], widths: [aw * 1.26, aw * 1.3], fill: c.cuff, shade: c.topS };
+      cuff[sideView && part && R.far(part) ? "far" : "near"] += clothTubes([t], k) + (k >= 70 ? line([[el[0] + u[0] * 0.085 * k - u[1] * aw * 0.55, el[1] + u[1] * 0.085 * k + u[0] * aw * 0.55], [el[0] + u[0] * 0.085 * k + u[1] * aw * 0.55, el[1] + u[1] * 0.085 * k - u[0] * aw * 0.55]], c.topS, iw) : "");
+    }
+    return { legs: "skin", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", to: 0.02, soft: true }, top, skirt: skirt + cuff.far, capsFar: "", capsMid: "", over: cuff.near };
   }
   // tunic (and the shirt under the vest)
   top += group([body(tunicRows, c.top, c.topS)], k);
@@ -646,4 +697,10 @@ function bootMap(Pp, S, k) {
   const at = (s, h) => { const o = clamp((s - 0.24) / 0.12, -1, 1), fm = s <= sb ? f1 : f2, u = s <= sb ? (s / sb) * l1 : ((s - sb) / (0.95 - sb)) * l2, b = s <= sb ? he : ba; return [b[0] + fm.A[0] * (u + o * hw) + fm.N[0] * h * k, b[1] + fm.A[1] * (u + o * hw) + fm.N[1] * h * k]; };
   return { at, flat };
 }
-export default { prop, heads, slots, colours, palettes, faceCol, faceSpec, hair, face, outfit };
+// The Lusca (21 Dec 2026): pose.expr "held" (wide eyes, closed small mouth), "tender" (soft brow, small sad smile), "look" (calm eyes, e.look / e.up free) map to stock states + gs (read by exprFix / mouthSvg)
+const NEW_GS = { held: { state: "fear" }, tender: { state: "calm" }, look: { state: "calm" } };
+function pose(p0) {
+  const ex = p0.expr, st = typeof ex === "string" ? ex : ex?.state, nm = NEW_GS[st];
+  return nm ? { ...p0, expr: { ...nm, ...(typeof ex === "object" ? ex : {}), state: nm.state, gs: st } } : p0;
+}
+export default { prop, heads, slots, colours, palettes, faceCol, faceSpec, hair, face, outfit, pose };

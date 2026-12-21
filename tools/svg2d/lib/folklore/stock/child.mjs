@@ -568,7 +568,7 @@ export function mouthFix(F, c, fb, kind) {
 export function exprFix(F, c, fb, ctx) {
   const ex = ctx.pose.expr, gs = typeof ex === "object" && ex ? ex.gs : null;
   if (!gs || F.back) return "";
-  if (gs === "held") return browFix(F, c, fb, ctx, { lift: 0.03, inUp: 0.02 }) + mouthFix(F, c, fb, "held");
+  if (gs === "held") return browFix(F, c, fb, ctx, { lift: 0.03, inUp: 0.02 }) + (ctx.id.face === "beard" ? "" : mouthFix(F, c, fb, "held"));   // a beard draws its own mouth (man.mjs mouthSvg)
   if (gs === "wonder") return browFix(F, c, fb, ctx, { lift: 0.05, inUp: 0.015 });
   if (gs === "tender") return browFix(F, c, fb, ctx, { lift: -0.005, inUp: 0.06, out: 0.02 });
   return "";
