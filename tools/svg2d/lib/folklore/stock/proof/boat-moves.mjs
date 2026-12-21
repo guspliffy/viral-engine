@@ -17,7 +17,7 @@ import { drawLayered } from "../layers.mjs";
 import { actor, play } from "../actions.mjs";
 import { holdBoth, holdProp } from "../hold.mjs";
 import { embrace, drawEmbrace } from "../embrace.mjs";
-import { fists, leanOver, rowSeat, rowGeometry, stiffSit, clawSand, drawClaw, pullArm, giveArm, kneelTo } from "../boat-moves.mjs";
+import { ripRope, fists, digs, lyingPair, thrownPair, leanOver, rowSeat, rowGeometry, stiffSit, clawSand, drawClaw, pullArm, giveArm, kneelTo } from "../boat-moves.mjs";
 import { smooth, lerp } from "../../../kit/skeleton.mjs";
 
 export const W = 1080, H = 1920, FPS = 12, HEAD = "";
@@ -92,11 +92,28 @@ function sceneClaw(u, who, face) {
   let g = `<rect x="0" y="${SANDY}" width="${W}" height="${H}" fill="${SAND}"/><rect x="${wl}" y="${SANDY - 0.5 * k}" width="${wr - wl}" height="${H}" fill="${WATER}" opacity="0.4"/>`;
   g += drawClaw(person, s);
   g += `<rect x="${wl}" y="${SANDY - 0.45 * k}" width="${wr - wl}" height="${H}" fill="${WATER}" opacity="0.28"/>${ripple(wl, wr, SANDY - 0.45 * k, u, 2)}`;
-  g += dot(s.wrist.L) + dot(s.wrist.R) + label(`claw.${who} ${face > 0 ? "R" : "L"}  ${u.toFixed(1)}s  pos ${s.pos.toFixed(2)} hh`, 20, 600);
+  g += digs(s) + label(`claw.${who} ${face > 0 ? "R" : "L"}  ${u.toFixed(1)}s  pos ${s.pos.toFixed(2)} hh`, 20, 600);
   return g;
 }
 shot("claw.boy", 3.2, (u) => sceneClaw(u, "boy", 1), [0, 640, 1080, 460]);
 shot("claw.papa", 3.2, (u) => sceneClaw(u, "papa", -1), [0, 640, 1080, 460]);
+
+const PK = 150, seaIn = (x0, x1, y, u, op) => `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${H}" fill="${WATER}" opacity="${op}"/>`;
+function scenePair(u) {
+  const s = lyingPair(am(1), ac(1), u, { k: PK, x: 400, y: 1300, face: 1, slip: 25, slipAt: 1.5 });
+  let g = `<rect x="0" y="1300" width="${W}" height="${H}" fill="${SAND}"/>${seaIn(0, 400, s.papa.waterY, u, 0.45)}`;
+  g += drawClaw(papa, s.papa) + digs(s.papa) + seaIn(0, 370, s.papa.waterY + 6, u, 0.3) + drawClaw(boy, s.boy) + digs(s.boy) + seaIn(0, 340, s.boy.waterY + 6, u, 0.35) + ripple(0, 340, s.boy.waterY, u, 2);
+  return g + label(`lyingPair ${u.toFixed(1)}s heads ${Math.abs(s.papa.headAt[0] - s.boy.headAt[0]).toFixed(0)} px`, 20, 820);
+}
+shot("lying", 3.2, scenePair, [0, 860, 1080, 720]);
+function sceneThrown(u) {
+  const s = thrownPair(am(1), ac(1), u, { k: 110, from: [260, 760], to: [640, 1300], face: 1 });
+  let g = `<rect x="0" y="1300" width="${W}" height="${H}" fill="${SAND}"/><path d="M0,900 L250,860 L330,1300 L0,1300 Z" fill="${WOOD2}"/>`;
+  const dig = s.land > 0.95;
+  g += drawLayered(papa, s.papa.pose, s.papa.at) + drawLayered(boy, s.boy.pose, s.boy.at) + (s.boy.after ?? "");
+  return g + label(`thrownPair ${u.toFixed(2)}s tip ${s.tip.toFixed(0)} land ${s.land.toFixed(2)}`, 20, 420);
+}
+shot("thrown", 1.9, sceneThrown, [0, 440, 1080, 1080]);
 
 // ================================================================== 5. pullArm + giveArm + kneelTo
 const FLOOR = 1500, XB = 380, XM = 640, KNEEL0 = 3.8;
@@ -105,15 +122,23 @@ function scenePull(u) {
   const AMn = am(-1), ABy = ac(1), yawM = -35, yawB = 90 * 0 + 60;
   const mo = { k: K, x: XM, y: FLOOR, yaw: yawM, hand: handM, on: "floor" };
   const m = u < KNEEL0 ? giveArm(AMn, u, mo) : kneelTo(AMn, u, { ...mo, t0: KNEEL0 });
-  const fa = m.forearm, grab = () => fa.at(0.5), grab2 = () => fa.at(0.78);
-  const lean = (t) => 0.9 * ease((t - 0.7) / 0.6) * (1 - 0.55 * ease((t - KNEEL0) / 1.4));
+  const fa = m.forearm, grab = () => fa.at(0.72), grab2 = () => fa.at(0.98);
+  const lean = (t) => ease((t - 0.7) / 0.6) * (1 - 0.55 * ease((t - KNEEL0) / 1.4));
   const b = pullArm(ABy, u, { k: K, x: XB, y: FLOOR, yaw: yawB, on: "floor", grab, grab2, lean, slip: 10, slipAt: 1.5 });
   let g = `<rect x="0" y="${FLOOR}" width="${W}" height="${H}" fill="${SAND}"/><rect x="0" y="${FLOOR - 0.3 * K}" width="${W}" height="${0.3 * K}" fill="${WATER}" opacity="0.35"/>`;
   g += drawLayered(papa, m.pose, m.at) + drawLayered(boy, b.pose, b.at);
-  g += line(fa.elbow, fa.wrist, MAG, 4) + b.hands.map((p) => dot(p)).join("") + dot(m.hand, CY, 5) + label(`pull ${u.toFixed(1)}s  slip ${(b.slip * 25.5).toFixed(1)} cm  ${u < KNEEL0 ? "giveArm" : "kneelTo " + m.kneel.toFixed(2)}`, 20, 700);
+  g += b.after + label(`pull ${u.toFixed(1)}s  slip ${(b.slip * 25.5).toFixed(1)} cm  ${u < KNEEL0 ? "giveArm" : "kneelTo " + m.kneel.toFixed(2)}`, 20, 700);
   return g;
 }
 shot("pull", 6.2, scenePull, [60, 700, 960, 800]);
+
+function sceneRip(u) {
+  const s = ripRope(am(1), u, { k: 200, yaw: 35, seat: [470, 1200], floor: 1560 }), [a, b] = s.grips, r = s.rope;
+  let g = `<rect x="0" y="1560" width="${W}" height="${H}" fill="#5a4a3a"/><rect x="190" y="1200" width="560" height="44" fill="${WOOD2}" stroke="${INK}" stroke-width="4"/>`;
+  g += drawLayered(papa, s.pose, s.at) + line([a[0] - r.dir[0] * 90, a[1] - r.dir[1] * 90 + 30], a, "#a98942", 20) + line(a, b, "#d9b765", 20) + line(b, [b[0] + r.dir[0] * 600, b[1] + r.dir[1] * 600], "#d9b765", 20) + s.after;
+  return g + label(`ripRope ${u.toFixed(2)}s pull ${s.pull.toFixed(2)}  fists ${Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(0)} px`, 20, 240);
+}
+shot("rip", 2.2, sceneRip, [0, 260, 1080, 1360]);
 
 // ================================================================== the rest: stock moves, one call each, k 120-170
 const rope = { id: "rope", grip: [0, 0], grip2: [-0.7 * 150, 0], k: 1, draw: (x, y) => `<line x1="${x}" y1="${y}" x2="${x - 105}" y2="${y}" stroke="#c9a05a" stroke-width="8" stroke-linecap="round"/>` };

@@ -56,8 +56,9 @@ import { stand, sitToStand, kneel as kitKneel } from "../../kit/moves.mjs";
 import { solve, torso, project, unproject, add, sub, mul, unit, len, lerp, clamp, smooth, mv, D2R } from "../../kit/skeleton.mjs";
 import { reachTo } from "./hold.mjs";
 import { bridge } from "./actions.mjs";   // (pullArm's bridge from the rest stand)
-import { dragFeetFirst, drawDrag } from "./lie.mjs";
-import { INK, shape, smoothD, line } from "./draw.mjs";
+import { INK, shape, smoothD, line, uid } from "./draw.mjs";
+import { drawStock } from "./stock.mjs";
+import { drawLayered } from "./layers.mjs";
 
 const ELB = [0.6, -0.45, -0.3];   // rowSeat: the elbows' pole from the middle of the arm (hh, figure frame): out, down, back
 const LAPPOLE = [0.75, -0.5, -0.55];   // the idle elbows of leanOver
@@ -86,7 +87,7 @@ const GRIP = { hold: 0.37, open: 0.44 };   // the mitten's grip point past the w
 //         the arm's depth, so a far arm can come before the trunk), touch } -> how far the grip falls short (hh)
 function lockHand(P, pose, S, px, o) {
   const { at, Y, pivot = pose.root } = o, k = at.k, sd = sdOf(S), T = torso(pose, P), sh3 = S === "L" ? T.sL : T.sR, pj = (q) => project(q, at, Y, pivot), sh = pj(sh3), cz = sh[2] + (o.dz ?? 0);
-  const L1 = P.ua * k, L2 = P.fa * k, La = (o.cap ?? 0.97) * (L1 + L2), g = (GRIP[o.pose ?? "hold"] ?? 0.37) * P.hand * k, c = Math.cos(Y * D2R), si = Math.sin(Y * D2R), q = o.pole ?? [0.45, -0.4, -0.25];
+  const L1 = P.ua * k, L2 = P.fa * k, La = (o.cap ?? 0.97) * (L1 + L2), g = o.wrist ? 0 : (GRIP[o.pose ?? "hold"] ?? 0.37) * P.hand * k, c = Math.cos(Y * D2R), si = Math.sin(Y * D2R), q = o.pole ?? [0.45, -0.4, -0.25];
   const bd = typeof o.bend === "function" ? o.bend() : o.bend ?? [sd * q[0] * c + q[2] * si, -q[1]];
   let wp = [px[0], px[1]], el = null, wr = null, side = 0, short = 0;
   for (let i = 0; i < 14; i++) {
@@ -140,6 +141,18 @@ export function fists(person, s, sides = ["L", "R"]) {
     svg += shape(smoothD(thumb, true, 0.4), thumb, c.skin, c.skinS ?? c.skin, k, { w: lw, band: 0.3 });
   }
   return svg;
+}
+
+// one arm of a figure drawn AGAIN over what lies before it (his arm round the boy): a silent copy of him clipped to a capsule along the arm. from = where on the upper arm it starts (0 shoulder .. 1 elbow)
+export function armOver(person, s, S, from = 0.3) {
+  const k = s.at.k, R = quiet(() => person.fig.solve(person.def.pose ? person.def.pose(s.pose, s.at) : s.pose, s.at)).P, sh = R["shoulder" + S], el = R["elbow" + S], wr = R["wrist" + S], id = uid("ao"), f1 = (v) => v.toFixed(1);
+  const l = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, H = person.fig.P.hand * k, a0 = [lerp(sh[0], el[0], from), lerp(sh[1], el[1], from)], tip = [wr[0] + (wr[0] - el[0]) / l * H * 0.8, wr[1] + (wr[1] - el[1]) / l * H * 0.8], pts = [a0, el, wr, tip], r = [0.21 * k, 0.25 * k, 0.22 * k, 0.24 * k];
+  let d = "";
+  pts.forEach((q, i) => {
+    d += `<path d="M${f1(q[0] - r[i])},${f1(q[1])} a${f1(r[i])},${f1(r[i])} 0 1 0 ${f1(2 * r[i])},0 a${f1(r[i])},${f1(r[i])} 0 1 0 ${f1(-2 * r[i])},0 Z"/>`;
+    if (i) { const b = pts[i - 1], m = Math.hypot(q[0] - b[0], q[1] - b[1]) || 1, nx = -(q[1] - b[1]) / m, ny = (q[0] - b[0]) / m; d += `<path d="M${f1(b[0] - nx * r[i - 1])},${f1(b[1] - ny * r[i - 1])} L${f1(q[0] - nx * r[i])},${f1(q[1] - ny * r[i])} L${f1(q[0] + nx * r[i])},${f1(q[1] + ny * r[i])} L${f1(b[0] + nx * r[i - 1])},${f1(b[1] + ny * r[i - 1])} Z"/>`; }
+  });
+  return `<clipPath id="${id}">${d}</clipPath><g clip-path="url(#${id})">${quiet(() => (person.layers?.length ? drawLayered : drawStock)(person, s.pose, s.at))}</g>`;
 }
 
 // ---- a seated base pose: the stock sit's seat (A.sit: feet 0.15 hh nearer the seat), no sway, no breath, cloth.sit 1
@@ -247,17 +260,103 @@ export function stiffSit(A, t, o = {}) {
   return finish(A, p, Y, at, { shake: sh, seat: o.seat ?? [540, 1000] });
 }
 
-// ======================================================================================================================== 4. clawSand
-export function clawSand(A, t, o = {}) {
-  const k = o.k ?? 88, face = o.face ?? 1, slipAt = o.slipAt ?? 1.5, slipHH = (o.slip ?? 25) / HH_CM, reach = o.reach ?? 0.3, x0 = o.x ?? 540;
-  const posAt = (tt) => reach * ease(tt / 0.9) - slipHH * ease((tt - slipAt) / 0.35);   // hh toward his face: gains, holds, slides back, holds
-  const pos = posAt(t), sgn = face > 0 ? 1 : -1;
-  const s = dragFeetFirst(A, t, { k, x: x0 + sgn * pos * k, y: o.y ?? 1000, heading: face > 0 ? 180 : 0, speed: 0, view: "side", expr: o.expr ?? "fear", headTurn: o.headTurn ?? 55, cut: o.cut, on: o.on });
-  const v = (posAt(t + 1 / 60) - posAt(t - 1 / 60)) * 30;   // hh/s toward his face; the hair and hem lag it
-  s.vel = [sgn * v, 0];
-  return { ...s, yaw: s.at.yaw, x: 0, pos };
+// ======================================================================================================================== 4. clawSand, lyingPair, thrownPair
+// one body along the ground or through the air, seen from the side. All of it is numbers that mix (mixN), so the flight runs into the lying pose without a seam.
+//   q = { root [z, y] (hh: ahead of x, over the ground), pitch (the trunk forward of upright, 90 = level), bend, head { turn, nod, dy }, near / far { w [z, y] (the wrist from the shoulder, y over the ground when `ground`), up (-1 elbow low .. 1 elbow high) },
+//         legN / legF { an [z, y] (the ankle from the hip; y over the ground when `ground`), out (hh to the side), pole [out, up, fwd], toe (deg) } }
+const mixN = (a, b, u) => (typeof a === "number" ? lerp(a, b, u) : Array.isArray(a) ? a.map((v, i) => mixN(v, b[i], u)) : Object.fromEntries(Object.keys(a).map((key) => [key, mixN(a[key], b[key], u)])));
+function flatBody(A, q, o) {
+  const P = A.P, k = o.k, face = o.face, Y = 90 * face, near = nearOf(Y), at = { x: o.x, y: o.y, k, yaw: Y, ...(o.on ? { on: o.on } : {}) };
+  const p = { root: [0, q.root[1], q.root[0]], pitch: q.pitch, bend: q.bend, side: 0, twist: 0, roll: 0, yaw: 0, sway: 0, breath: o.breath ?? 0, feet: {}, legPoles: {}, hands: {}, cloth: { run: 0, kneel: 0, sit: 0 }, contacts: {},
+    head: { yaw: -q.head.turn * face, nod: q.head.nod, tilt: 0, dy: q.head.dy } };
+  exprWith(p, o.expr ?? "fear", o.look, o.blink ?? 0);
+  for (const [S, l] of [[near, q.legN], [other(near), q.legF]]) {
+    const sd = sdOf(S), F = P.foot, c = Math.cos(l.toe * D2R), si = Math.sin(l.toe * D2R), an = [sd * (P.hw + l.out), l.an[1], q.root[0] + l.an[0]];
+    p.feet[S] = { ball: [an[0], an[1] - (0.47 * F * si + P.ankle * c), an[2] - 0.47 * F * c + P.ankle * si], pitch: l.toe, planted: false, yaw: 180 };
+    p.legPoles[S] = [sd * l.pole[0], l.pole[1], l.pole[2]];
+  }
+  const T = torso(p, P);
+  for (const [S, a] of [[near, q.near], [other(near), q.far]]) {
+    const sh = project(S === "L" ? T.sL : T.sR, at, Y), px = [sh[0] + face * a.w[0] * k, at.y - a.w[1] * k];
+    const dx = px[0] - sh[0], dy = px[1] - sh[1], up = a.up >= 0 ? 1 : -1;
+    lockHand(P, p, S, px, { at, Y, wrist: true, pose: a.grip > 0.5 ? "hold" : "open", bend: [-dy * -up * Math.sign(dx || 1) * 0.001, -up], touch: { id: A.person.owner } });
+  }
+  const R = quiet(() => A.person.fig.solve(p, at)).P, pt = (nm) => [R[nm][0], R[nm][1]], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const far = other(near);
+  return { pose: p, yaw: Y, x: 0, at, near, far, face, headAt: pt("head"), wrist: { L: pt("wristL"), R: pt("wristR") }, ankle: { L: pt("ankleL"), R: pt("ankleR") }, ankleMid: mid(pt("ankleL"), pt("ankleR")), hip: pt("pelvis"), waist: pt("waist"), chest: pt("chest"), q };
 }
-export const drawClaw = (person, s) => drawDrag(person, s);
+// prone, clawing on the forearms: the numbers of clawSand at t (z = toward his face). The chest is as high as the upper arm needs with the elbow on the sand (22-27 deg), the elbows bent 60-90 deg
+const CLAW = { sink: 0.48 };
+function clawQ(A, t, o) {
+  const P = A.P, slipAt = o.slipAt ?? 1.5, slipHH = (o.slip ?? 25) / HH_CM, reach = o.reach ?? 0.3, sc = (P.ua + P.fa) / 2.46, lead = o.lead ?? "far";
+  const back = (tt) => { const u = (tt - slipAt) / 0.35; return u <= 0 ? 0 : ease(u) + (u > 1 ? 0.07 * Math.sin(Math.PI * clamp((u - 1) / 1.1)) : 0); };   // slides back, 7 % too far, creeps up again
+  const pos = reach * ease(t / 0.9) - slipHH * back(t);
+  // each hand in the world (hh from the start): planted while the body is hauled past it, lifted and set down ahead, then dragged back through the sand a beat after the body
+  const drag = slipHH * back(t - 0.07), swing = (a, b, t0, t1) => { const u = clamp((t - t0) / (t1 - t0)); return [lerp(a, b, ease(u)), 0.22 * Math.sin(Math.PI * u) ** 2]; };
+  const H1 = swing(2.1, 1.93, 0.98, 1.4), H2 = swing(1.63, 2.36, 0.08, 0.6), strain = t > slipAt + 0.4 ? 0.01 * Math.sin(TAU * 5.1 * t) : 0;
+  const haul = Math.sin(Math.PI * clamp(t / 0.95)), slid = Math.sin(Math.PI * clamp((t - slipAt) / 0.7)), rootY = CLAW.sink + 0.02 * haul;
+  const Hs = 0.15 + 0.92 * P.ua + 0.05 * haul - 0.07 * slid + 0.015 * Math.sin(TAU * t / 1.9), up = Math.asin(clamp((Hs - rootY) / (P.shoulder - P.hip), 0.2, 0.6)) / D2R;
+  const hand = (h, y) => ({ w: [clamp(h[0] * sc - pos - drag, 1.6 * sc, 2.13 * sc), y + h[1]], up: -1, grip: 0 }), Y1 = (lead === "far" ? 0.13 : 0.27) + strain, Y2 = (lead === "far" ? 0.27 : 0.13) - strain;   // the far hand lies a little higher in the picture
+  const A1 = hand(H1, Y1), A2 = hand(H2, Y2), th = P.thigh + P.shin, push = haul - 0.6 * slid;
+  return { pos, slid: back(t), q: { root: [pos, rootY], pitch: 90 - up, bend: 0, head: { turn: o.headTurn ?? 55, nod: -14 + 6 * slid, dy: 0.16 },
+    near: lead === "far" ? A1 : A2, far: lead === "far" ? A2 : A1,
+    legN: { an: [-0.62 - 0.35 * push, 0.24], out: 0.55, pole: [0.75, -0.25, 1], toe: 8 }, legF: { an: [-0.965 * th, 0.2], out: 0.05, pole: [0.1, 0.1, 0.6], toe: 14 } } };
+}
+export function clawSand(A, t, o = {}) {
+  const k = o.k ?? 88, face = (o.face ?? 1) > 0 ? 1 : -1, { q, pos, slid } = clawQ(A, t, o), s = flatBody(A, q, { k, face, x: o.x ?? 540, y: o.y ?? 1000, on: o.on, expr: o.expr, look: val(o.look, t), blink: blinkAt(t, o.blinks) });
+  const sand = o.y ?? 1000, dig = [s.far, s.near].map((S, i) => [s.wrist[S][0] + face * 0.66 * A.P.hand * k, sand - (i ? 0.0 : 0.13) * k]);   // under the fingertips
+  return { ...s, pos, slid, dig, sand, waterY: sand - q.root[1] * k, cut: o.cut ? { c: o.cut.c, n: o.cut.n } : null };
+}
+export function drawClaw(person, s) {
+  const svg = (person.layers?.length ? drawLayered : drawStock)(person, s.pose, s.at);
+  if (!s.cut) return svg;
+  const id = uid("bm"), { c, n: m } = s.cut, l = Math.hypot(m[0], m[1]) || 1, u = [m[0] / l, m[1] / l], g = [-u[1], u[0]], W = 5000, pt = (a, b) => `${(c[0] + g[0] * a + u[0] * b).toFixed(1)},${(c[1] + g[1] * a + u[1] * b).toFixed(1)}`;
+  return `<clipPath id="${id}"><path d="M${pt(W, 0)} L${pt(-W, 0)} L${pt(-W, -W)} L${pt(W, -W)} Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`;
+}
+// the sand the fingers are dug into: a pushed-up heap over the fingertips and three grooves on the side the hand came from. Drawn AFTER the body. o = { sand "#c8ad7f", shade "#a0865c", grooves 0..1 (default: they grow as he slides) }
+export function digs(s, o = {}) {
+  const k = s.at.k, f = s.face, sand = o.sand ?? "#c8ad7f", sh = o.shade ?? "#a0865c", g = clamp(o.grooves ?? 0.3 + 0.7 * s.slid), f1 = (v) => v.toFixed(1);
+  return s.dig.map(([x, y], i) => {
+    const X = (v) => f1(x + f * v * k), Yy = (v) => f1(y + v * k);
+    const gr = [0.1, 0.17, 0.24].map((d, j) => `<path d="M${X(0.12)},${Yy(d - 0.02)} Q${X(0.35 + 0.35 * g)},${Yy(d + 0.05)} ${X(0.35 + (0.95 - 0.12 * j) * g)},${Yy(d + 0.02)}" fill="none" stroke="${sh}" stroke-width="${f1(0.045 * k)}" stroke-linecap="round"/>`).join("");
+    return gr + `<path d="M${X(-0.42)},${Yy(0.12)} Q${X(-0.3)},${Yy(-0.05)} ${X(-0.12)},${Yy(-0.07 - 0.02 * i)} Q${X(0.08)},${Yy(-0.13)} ${X(0.22)},${Yy(-0.05)} Q${X(0.36)},${Yy(0.0)} ${X(0.44)},${Yy(0.12)} Q${X(0)},${Yy(0.24)} ${X(-0.42)},${Yy(0.12)} Z" fill="${sand}" stroke="${sh}" stroke-width="${f1(0.03 * k)}" stroke-linejoin="round"/>`;
+  }).join("");
+}
+// Papa and the boy side by side; x = Papa's pelvis; the boy's head `gap` px behind Papa's, his body nearer the camera
+export function lyingPair(AP, AB, t, o = {}) {
+  const k = o.k ?? 150, kB = o.kBoy ?? k, face = (o.face ?? 1) > 0 ? 1 : -1, y = o.y ?? 1000, gap = o.gap ?? 1.2 * k, yB = y + (o.near ?? 0.42 * k), x = o.x ?? 540;
+  const c = { face, slip: o.slip, slipAt: o.slipAt, reach: o.reach }, mk = (tt, xB) => ({ papa: clawSand(AP, tt, { ...c, k, x, y, lead: "far", expr: o.exprPapa ?? "fear", headTurn: o.turnPapa ?? 48, blinks: o.blinks, on: o.on }),
+    boy: clawSand(AB, tt + 0.12, { ...c, slipAt: (o.slipAt ?? 1.5) + 0.12, k: kB, x: xB, y: yB, lead: "near", expr: o.exprBoy ?? "fear", headTurn: o.turnBoy ?? 60, blinks: o.blinks, on: o.on }) });
+  const m0 = mk(-1, x), xB = x + (m0.papa.headAt[0] - face * gap - m0.boy.headAt[0]);
+  return { ...mk(t, xB), xB };
+}
+// Papa throws himself and the boy off the bow: up and over in `air` s, both bodies tipped, his near arm round the boy's waist, then flat on the sand; from t = air + 0.35 it IS lyingPair at its t 0
+export function thrownPair(AP, AB, t, o = {}) {
+  const k = o.k ?? 110, kB = o.kBoy ?? k, face = (o.face ?? 1) > 0 ? 1 : -1, air = o.air ?? 0.9, from = o.from ?? [300, 700], to = o.to ?? [760, 1000], hop = o.hop ?? 1.1, th = AP.P.thigh + AP.P.shin, tb = AB.P.thigh + AB.P.shin;
+  const LO = { ...o, k, kBoy: kB, face, x: to[0], y: to[1] }, L0 = lyingPair(AP, AB, Math.max(0, t - air - 0.35), LO), land = ease((t - air + 0.1) / 0.36);
+  const u = clamp(t / air), tip = lerp(40, 55, ease(u)) + 0, off = 1 - ease(t / 0.22);   // off: the push off the bow, legs still bent
+  const path = (P0, P1, v) => [lerp(P0[0], P1[0], v), lerp(P0[1], P1[1], v) - hop * k * 4 * v * (1 - v)];
+  const pel = path(from, [to[0] - face * 0.5 * k, to[1] - CLAW.sink * k], u), skid = 0.5 * k * ease((t - air) / 0.35);   // the pelvis (px): a thrown arc, then a short skid
+  const wob = Math.sin(TAU * 2.6 * t);
+  // in the air: the trunk tipped, the legs behind it
+  const yP = to[1], yB = to[1] + (o.near ?? 0.42 * k), hP = (yP - pel[1]) / k, bp = [pel[0] + face * 0.3 * k + (o.boyAt?.[0] ?? 0) * k, pel[1] + 0.75 * k + (o.boyAt?.[1] ?? 0) * k], hB = (yB - bp[1]) / kB;
+  const leg = (P, len0, out, h, lag, dy) => { const a = (90 - tip) * D2R * 0.72, L = len0 * (P.thigh + P.shin), v = [-Math.cos(a) * L, -Math.sin(a) * L]; return { an: [v[0] + lag, h + v[1] + dy], out, pole: [0.2, -0.2, 1], toe: 30 }; };
+  const qP = { root: [0, hP], pitch: tip, bend: 0, head: { turn: 30, nod: -10, dy: 0.05 }, near: { w: [0.35, hP + 0.15], up: -1, grip: 1 }, far: { w: [1.75, hP + 1.5 - 0.5 * u + 0.12 * wob], up: -1, grip: 0 },
+    legN: leg(AP.P, lerp(0.985, 0.8, off), 0.05, hP, 0.05 * wob, 0.12 * wob), legF: leg(AP.P, lerp(0.93, 0.7, off), 0.05, hP, 0, -0.35 - 0.12 * wob) };
+  const qB = { root: [0, hB], pitch: tip - 3, bend: 0, head: { turn: 40, nod: -6, dy: 0.05 }, near: { w: [1.25, hB + 0.55 + 0.14 * wob], up: -1, grip: 0 }, far: { w: [1.55, hB + 1.0 - 0.14 * wob], up: -1, grip: 0 },
+    legN: leg(AB.P, 0.985, 0.05, hB, 0, 0.2 * wob), legF: leg(AB.P, 0.95, 0.05, hB, 0, -0.32 - 0.2 * wob) };
+  const mk = (A, qa, px, y, kk, L, person) => {
+    const x0 = L.at.x, qa2 = { ...qa, root: [face * (px - x0) / kk, qa.root[1]] }, q = mixN(qa2, { ...L.q, near: { ...L.q.near }, far: { ...L.q.far } }, land);
+    q.near.up = q.far.up = -1;
+    return flatBody(A, q, { k: kk, face, x: x0, y, expr: person, look: 0, on: land > 0.99 ? o.on : undefined });
+  };
+  const papa = mk(AP, qP, pel[0] + face * skid, yP, k, L0.papa, o.exprPapa ?? "scream"), boy = mk(AB, qB, bp[0] + face * skid, yB, kB, L0.boy, o.exprBoy ?? "scream");
+  // his hand on the boy's waist: the arm runs behind the boy, the hand is drawn over him
+  const hold = 1 - ease((t - air + 0.02) / 0.16);
+  if (hold > 0.02) lockHand(AP.P, papa.pose, papa.near, [lerp(papa.wrist[papa.near][0], (boy.waist[0] + boy.hip[0]) / 2 + face * 0.1 * k, hold), lerp(papa.wrist[papa.near][1], (boy.waist[1] + boy.hip[1]) / 2 + 0.12 * k, hold)], { at: papa.at, Y: papa.yaw, pose: "hold", bend: [-face, 0.4], touch: { id: AB.person.owner } });
+  if (hold > 0.5) boy.after = armOver(AP.person, papa, papa.near);
+  return { papa, boy, tip, hold, land, down: t >= air };
+}
 
 // ======================================================================================================================== 5. pullArm / giveArm / kneelTo
 // the forearm in px of a state returned by giveArm / kneelTo: elbow, wrist and at(u)
@@ -266,57 +365,104 @@ export function forearm(A, s, side) {
   return { elbow: e, wrist: w, at: (u) => [lerp(e[0], w[0], u), lerp(e[1], w[1], u)], side };
 }
 const placeFloor = (o, k, Y) => ({ x: o.x ?? 540, y: o.y ?? 1500, k, yaw: Y, ...(o.on ? { on: o.on } : {}) });
+// where a posed hand's grip is on the screen
+function gripPx(A, pose, at, Y, S) {
+  const R = quiet(() => A.person.fig.solve(pose, { ...at, yaw: Y })).P, e = R["elbow" + S], w = R["wrist" + S], l = Math.hypot(w[0] - e[0], w[1] - e[1]) || 1, g = (GRIP[pose.hands?.[S]?.pose ?? "open"] ?? 0.44) * A.P.hand * at.k;
+  return [w[0] + (w[0] - e[0]) / l * g, w[1] + (w[1] - e[1]) / l * g];
+}
+// a hand on its way from where the pose has it (w 0) to the point px (w 1); w 0 leaves the pose alone
+function goHand(A, pose, S, px, w, o) {
+  if (w <= 0) return; const a = w < 1 ? gripPx(A, pose, o.at, o.Y, S) : px;
+  lockHand(A.P, pose, S, [lerp(a[0], px[0], w), lerp(a[1], px[1], w)], { ...o, pose: w > 0.6 ? "hold" : "open" });
+}
 export function pullArm(A, t, o = {}) {
-  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? 35 * A.dir, near = nearOf(Y), far = other(near), L = clamp(val(o.lean ?? 0.8, t)), dirx = Math.sign(Math.sin(Y * D2R)) || 1;
+  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? 35 * A.dir, near = nearOf(Y), far = other(near), L = clamp(val(o.lean ?? 1, t)), dirx = Math.sign(Math.sin(Y * D2R)) || 1;
   if (!o.grab) throw new Error("pullArm: o.grab (t) -> [x, y] is required");
-  const slipAt = o.slipAt ?? 1.2, slipX = ((o.slip ?? 10) / HH_CM) * ease((t - slipAt) / 0.35) * dirx;   // hh toward the man: the sand gives way
+  const slipAt = o.slipAt ?? 1.2, slipX = ((o.slip ?? 10) / HH_CM) * (ease((t - slipAt) / 0.35) + 0.1 * Math.sin(Math.PI * clamp((t - slipAt - 0.35) / 0.5)) * (t > slipAt + 0.35 ? 1 : 0)) * dirx;   // hh toward the man: the sand gives way, a little too far, he digs in again
   // braced stance, FIXED for the whole move (the feet are planted, they never change with `lean`): the front foot (toward the man) 0.45 hh ahead of the hips' rest, the
-  // back foot 0.5 behind; `lean` moves the hips back and the trunk, the legs follow by IK. The first 0.5 s is a bridge from the rest stand into it (the feet step).
+  // back foot 0.5 behind; `lean` moves the hips back and the trunk (20 deg at 1), the legs follow by IK. The first 0.6 s is a bridge from the rest stand into it (the feet step).
   const brace = (Lv) => {
     const p = clone(stand(t, { contra: A.dir, blinks: [] }, P));
     p.feet = { ...p.feet, L: { ball: [p.feet.L.ball[0], 0, 0.45], pitch: 0, planted: true, yaw: 0 }, R: { ball: [p.feet.R.ball[0], 0, -0.5], pitch: 0, planted: true, yaw: 0 } };
-    p.pitch = -24 * Lv; p.side = 0; p.roll = 0; p.head = { ...p.head, nod: 0.5 * 24 * Lv };
-    const th = P.thigh + P.shin, rz = -0.3 * Lv - 0.02;
+    p.pitch = -20 * Lv; p.side = 0; p.roll = 0; p.head = { ...p.head, nod: 7 * Lv };
+    const th = P.thigh + P.shin, rz = -0.34 * Lv - 0.02;
     let ry = Infinity;
     for (const S of ["L", "R"]) { const b = p.feet[S].ball, dx = sdOf(S) * P.hw - b[0], dz = b[2] - rz, q = (0.95 * th) ** 2 - dx * dx - dz * dz; if (q > 0) ry = Math.min(ry, P.ankle + Math.sqrt(q)); }
-    p.root = [0, Number.isFinite(ry) ? ry : p.root[1], rz];
+    p.root = [0, (Number.isFinite(ry) ? ry : p.root[1]) - 0.12 * Lv, rz];
     p.legPoles = { L: [0.2, -0.3, 1], R: [-0.2, -0.3, 1] };
     p.cloth = { run: 0, kneel: 0, sit: 0 }; p.sway = 0;
     return { pose: p, Y, x: 0 };
   };
-  const from = o.step === false ? 0 : 0.6;
-  const rest = A.rest(t), st0 = t < from ? bridge({ pose: rest.pose, Y, x: 0 }, brace(clamp(val(o.lean ?? 0.8, from))), t / from) : brace(L);
-  let st = { pose: clone(st0.pose), Y, x: slipX };
-  exprWith(st.pose, o.expr ?? "fear", val(o.look, t), blinkAt(t, o.blinks));
-  const at = placeFloor(o, k, Y), g2f = o.grab2 ?? ((tt) => add2(o.grab(tt), [0, 0.3 * k])), R = { t, t0: -100, ramp: o.from ?? 0.5, step: false, lean: 0, pose: "hold", reach: 0.97 };
-  st = reachTo(A, st, near, (tt) => toHH(at, o.grab(tt)), R);
-  st = reachTo(A, st, far, (tt) => toHH(at, g2f(tt)), R);
-  return { pose: st.pose, yaw: Y, x: slipX, at: { ...at, x: at.x + slipX * k }, near, far, hands: [o.grab(t), g2f(t)], slip: slipX };
+  const from = o.step === false ? 0 : 0.6, tug = 0.05 * Math.sin(TAU * 1.1 * t) * L;   // tug: he heaves, never a still
+  const rest = A.rest(t), st0 = t < from ? bridge({ pose: rest.pose, Y, x: 0 }, brace(clamp(val(o.lean ?? 1, from) + tug)), t / from) : brace(clamp(L + tug - 0.05));
+  const p = clone(st0.pose), at = { ...placeFloor(o, k, Y) }, g2f = o.grab2 ?? ((tt) => add2(o.grab(tt), [0, 0.3 * k])); at.x += slipX * k; at.yaw = st0.Y;
+  exprWith(p, o.expr ?? "fear", val(o.look, t), blinkAt(t, o.blinks));
+  const w = ease(t / (o.from ?? 0.5)), O = { at, Y: st0.Y, bend: [-dirx * 0.3, 1], touch: { id: "grab" } };
+  goHand(A, p, far, g2f(t), w, O); goHand(A, p, near, o.grab(t), w, O);
+  const s = { pose: p, yaw: st0.Y, x: slipX, at, near, far, hands: [o.grab(t), g2f(t)], slip: slipX };
+  return { ...s, after: w > 0.6 ? fists(A.person, s, [far, near]) : "" };
 }
 const add2 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+// his face goes to the child: `turn` deg off the trunk toward the side he faces, `down` deg
+const faceChild = (p, Y, w, turn = 35, down = 15) => { const h = p.head ?? {}, d = Math.sign(Math.sin(Y * D2R)) || 1; p.head = { ...h, yaw: lerp(h.yaw ?? 0, clamp(turn * d, -80, 80), w), nod: lerp(h.nod ?? 0, down, w), tilt: lerp(h.tilt ?? 0, 5 * d, w) }; };
 
 export function giveArm(A, t, o = {}) {
-  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? -35 * Math.abs(A.dir), side = o.side ?? nearOf(Y), at = placeFloor(o, k, Y);
+  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? -35 * Math.abs(A.dir), side = o.side ?? nearOf(Y), at = placeFloor(o, k, Y), d = Math.sign(Math.sin(Y * D2R)) || 1;
   if (!o.hand) throw new Error("giveArm: o.hand (t) -> [x, y] is required");
-  const st0 = A.rest(t), st = { pose: clone(st0.pose), Y, x: 0 };
-  if (o.lean) st.pose.pitch = (st.pose.pitch ?? 0) + o.lean;
-  exprWith(st.pose, o.expr ?? "stern", val(o.look, t), blinkAt(t, o.blinks ?? [1.1, 3.6]));
-  const s1 = reachTo(A, st, side, (tt) => toHH(at, o.hand(tt)), { t, t0: 0, ramp: o.from ?? 0.5, step: false, lean: 0, pose: "hold", reach: 0.97 });
-  const out = { pose: s1.pose, yaw: Y, x: 0, at, side, hand: o.hand(t) };
+  const p = clone(A.rest(t).pose), w = ease(t / (o.from ?? 0.5));
+  p.yaw = 0; p.pitch = (p.pitch ?? 0) + (o.lean ?? 0) + 4 * w;
+  exprWith(p, o.expr ?? "stern", val(o.look, t), blinkAt(t, o.blinks ?? [1.1, 3.6]));
+  faceChild(p, Y, o.head === false ? 0 : ease((t - 0.15) / 0.6), o.turn, o.down);
+  goHand(A, p, side, o.hand(t), w, { at, Y, bend: [-d * 0.5, 1], touch: { id: "give" } });
+  const out = { pose: p, yaw: Y, x: 0, at, side, hand: o.hand(t) };
   return { ...out, forearm: forearm(A, out, side) };
 }
 export function kneelTo(A, t, o = {}) {
-  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? -35 * Math.abs(A.dir), side = o.side ?? nearOf(Y), at = placeFloor(o, k, Y), t0 = o.t0 ?? 0, dur = o.dur ?? 1.4, tt = Math.max(0, t - t0);
+  const P = A.P, k = o.k ?? 100, Y = o.yaw ?? -35 * Math.abs(A.dir), near = nearOf(Y), far = other(near), side = o.side ?? near, at = placeFloor(o, k, Y), t0 = o.t0 ?? 0, dur = o.dur ?? 1.4, v = clamp((t - t0) / dur), d = Math.sign(Math.sin(Y * D2R)) || 1;
   if (!o.hand) throw new Error("kneelTo: o.hand (t) -> [x, y] is required");
-  // the stock A.kneel() down part (0.45 s bridge from the rest stand + 1.2 s kit kneel = 1.65 s: feet step, the knee goes down, hands to the thighs by flatPole: no elbow flip),
-  // played 1.65 / dur times as fast; after dur it holds the kneel
-  const clip = kneelClip(A), v = Math.min(tt * (DOWN / dur), DOWN), q = clip.at(v);
-  let st = { pose: clone(q.pose), Y: q.Y, x: q.x };
-  if (o.yaw != null) st.Y = Y;
-  exprWith(st.pose, o.expr ?? "stern", null, blinkAt(t, o.blinks));
-  const s1 = reachTo(A, st, side, (u) => toHH(at, o.hand(u)), { t, t0: -100, ramp: 0.4, step: false, lean: 0, pose: "hold", reach: 0.97 });
-  const out = { pose: s1.pose, yaw: Y, x: s1.x, at, side, hand: o.hand(t), kneel: ease(Math.max(0, v - 0.45) / 1.2) };
+  // one curve from the standing pose to the stock's one-knee kneel (the near knee ON the sand, the other thigh level): the near foot steps back first, the weight sinks after it, the knee lands, a small dip and up
+  const p0 = clone(A.rest(t).pose), p1 = clone(kneelEnd(A, d)), p = clone(p0), J1 = solve(p1, P).J;
+  const st = ease(v / 0.5), dn = ease((v - 0.12) / 0.8), dip = v > 0.86 ? 0.05 * Math.sin(Math.PI * clamp((v - 0.86) / 0.14 * 0.999)) : 0;
+  p.yaw = 0; p.root = [lerp(p0.root[0], p1.root[0], dn), lerp(p0.root[1], p1.root[1], dn) - dip, lerp(p0.root[2], p1.root[2], ease(v / 0.75))];
+  p.pitch = lerp(p0.pitch ?? 0, 4, dn) + 11 * Math.sin(Math.PI * clamp(v / 0.95)); p.side = lerp(p0.side ?? 0, 0, dn); p.roll = lerp(p0.roll ?? 0, 0, dn); p.twist = 0; p.bend = 0;
+  p.feet = {}; p.legPoles = {};
+  for (const S of ["L", "R"]) {
+    const a = p0.feet[S], b = p1.feet[S], u = S === near ? st : ease((v - 0.5) / 0.35), m = len(sub(a.ball, b.ball)) > 0.04, lift = m ? (S === near ? 0.3 : 0.1) * Math.sin(Math.PI * u) : 0;
+    p.feet[S] = { ball: [lerp(a.ball[0], b.ball[0], u), lift, lerp(a.ball[2], b.ball[2], u)], pitch: lerp(a.pitch ?? 0, b.pitch ?? 0, S === near ? ease(v / 0.8) : u), planted: !(m && u > 0.001 && u < 0.999), flat: true, yaw: lerp(a.yaw ?? 0, b.yaw ?? 0, u) };
+    const po = sub(J1["knee" + S], J1["hip" + S]), q = [sdOf(S) * 0.2, -0.4, 1]; p.legPoles[S] = S === near ? q.map((x, i) => lerp(x, i === 2 ? Math.max(po[2], 0.3) : po[i], dn)) : q;
+  }
+  p.contacts = v > 0.8 ? p1.contacts : {}; p.cloth = { run: 0, kneel: dn, sit: 0 }; p.sway = 0;
+  exprWith(p, o.expr ?? "tender", val(o.look, t), blinkAt(t, o.blinks));
+  faceChild(p, Y, o.head === false ? 0 : 1, o.turn, o.down);
+  // the free hand: from its hang to its own thigh, the elbow out at the side
+  const free = other(side), J = solve({ ...p, hands: {} }, P).J, th = project(add(add(J["hip" + free], mul(sub(J["knee" + free], J["hip" + free]), free === near ? 0.45 : 0.6)), [sdOf(free) * 0.1, 0.24, 0]), at, Y);
+  goHand(A, p, free, th, ease((v - 0.15) / 0.7), { at, Y, bend: [sdOf(free) * Math.sign(Math.cos(Y * D2R) || 1), 0.35], touch: { id: A.person.owner } });
+  if (p.hands[free]) p.hands[free].pose = "open";
+  goHand(A, p, side, o.hand(t), 1, { at, Y, bend: [-d * 0.5, 1], touch: { id: "give" } });
+  const out = { pose: p, yaw: Y, x: 0, at, side, near, hand: o.hand(t), kneel: dn, knee: pxOf(at, Y, J["knee" + near]), hip: pxOf(at, Y, p.root) };
   return { ...out, forearm: forearm(A, out, side) };
 }
-const DOWN = 0.45 + 1.2, KC = new WeakMap();
-const kneelClip = (A) => { let c = KC.get(A); if (!c) { c = A.kneel(); KC.set(A, c); } return c; };
+// the last frame of the stock kneel's down part, its near side = the side our camera sees
+const KC = new Map();
+function kneelEnd(A, d) {
+  const key = A.person.owner + d; if (KC.has(key)) return KC.get(key);
+  const p = kitKneel(9, { t0: 0, dur: 1.2, dir: "down", knees: "one", near: d > 0 ? "R" : "L" }, A.P); KC.set(key, p); return p;
+}
+
+// ======================================================================================================================== 6. ripRope
+export function ripRope(A, t, o = {}) {
+  const P = A.P, k = o.k ?? 200, Y = o.yaw ?? 35 * A.dir, near = nearOf(Y), far = other(near), d = Math.sign(Math.sin(Y * D2R)) || 1, seat = o.seat ?? [540, 1000], drop = dropOf(P, o, k, seat), js = o.jerks ?? [0.5, 1.15], gap = o.gap ?? k;
+  // one jerk: he gives 6 deg forward (0.17 s), snaps back in 4 f, 15 % too far, settles; between two jerks he hangs in the rope at 16 deg and trembles. Trunk back 25 deg from the last jerk on
+  const base = (tt) => { let v = 0.35 * ease((tt - js[0] + 0.55) / 0.35); js.forEach((j, i) => { const last = i === js.length - 1, u = tt - j; v += (0 - v) * 0; if (u > -0.17) v = lerp(v, -0.12, ease((u + 0.17) / 0.17)); if (u > 0) v = lerp(-0.12, 1.15, ease(u / (4 / 30))); if (u > 4 / 30) v = lerp(1.15, last ? 1 : 0.65, ease((u - 4 / 30) / 0.24)); }); return v; };
+  const b = base(t), hang = clamp(b * 2) * (1 - 0), tr = 0.012 * Math.sin(TAU * 8.3 * t) * hang, p = sitLegs(seatBase(A), P, drop, Y, 18, 0), at = seatAt(A, p, seat, k, Y, drop);
+  p.pitch = -25 * b; p.head = { ...p.head, nod: 14 * clamp(b), yaw: (o.turn ?? 0) * d }; p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 1.6);
+  exprWith(p, o.expr ?? "stern", val(o.look, t), blinkAt(t, o.blinks));
+  // the rope across his chest: its middle rides with the trunk and is torn in toward him; `tilt` deg = the rope's fall toward the side it comes from
+  const T = torso(p, P), m = pxOf(at, Y, T.chest), late = base(t - 0.05), tilt = (o.tilt ?? 12) * D2R * d, ab = Math.abs(Math.sin(Y * D2R));
+  const mid = [m[0] + d * k * (0.25 + 0.75 * ab + 0.4 * (1 - late)) + tr * k, m[1] + k * (1.0 - 0.22 * late)];
+  const g = [[mid[0] - d * gap / 2 * Math.cos(tilt), mid[1] - gap / 2 * Math.sin(tilt) * d], [mid[0] + d * gap / 2 * Math.cos(tilt), mid[1] + gap / 2 * Math.sin(tilt) * d]];   // [near, far]: the near fist by the body, the far one out along the rope
+  lockHand(P, p, near, g[0], { at, Y, pole: ELB, touch: { id: "rope" } });
+  lockHand(P, p, far, g[1], { at, Y, bend: [-d, 0.6], touch: { id: "rope" } });
+  const s = { pose: p, yaw: Y, x: 0, at, near, far, grips: g, rope: { at: mid, dir: [Math.cos(tilt) * d, Math.sin(tilt) * d] }, pull: b };
+  return { ...s, after: fists(A.person, s, [far, near]) };
+}
