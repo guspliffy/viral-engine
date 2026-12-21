@@ -1,0 +1,47 @@
+// The Kuntilanak: THE NAIL (K2, 21 Dec 2026). Square, dark iron, one lamp glint. DESIGN section 5, head 0.24 hh wide so that a phone shows it.
+// ============================== USAGE ==============================
+//   nail({ x, y (where it enters the skin), ang (deg, the way it points OUT of the neck: 0 = screen right, -90 = up, 180 = left), k, out 0..1 (0 = head on the skin, 1 = nearly all the shaft),
+//          bent 0..1 (1 = 25 deg), small (0.6 of it), glint 0..1 (default 1), s: extra scale, moon: true (cold glint) }) -> { svg, head: [x, y] (middle of the head: the fingers go HERE), ang (of the head), tip }
+//   loose: true = the whole nail with its point, x, y = its middle (in a fist, on the cloth, falling).
+//   nailFall(t, from [x, y], slats { floor y, gap [x0, x1], k, bent }) -> { svg, x, y, rot, on: 0..2 bounces done, gone }   shot 20: t = s since it slipped; lands, 14 f bounce, 9 f bounce, tips over, drops into the gap
+//   FALL = { land, b1, b2, tip, gone } seconds of the beats (tik on land + b1 .. see timing cues)
+// ===================================================================
+import * as KU from "../../legend-kun-look.mjs";
+import { path, ink, f1, taperLine, mixc } from "./kun-hands.mjs";
+const { E, clamp, lerp } = KU, D = Math.PI / 180;
+export const NAIL = { head: 0.24, thick: 0.085, shaft: 0.5, w: 0.086 };
+export function nail(o) {
+  const k = o.k * (o.small ? 0.6 : 1) * (o.s ?? 1), a = (o.ang ?? -90) * D, out = clamp(o.out ?? 0.2), bent = clamp(o.bent ?? 0) * 25 * (o.bend ?? 1), g = o.glint ?? 1, w = Math.max(2.6, 0.02 * k), sh = NAIL.shaft * k, hw = NAIL.w * k / 2;
+  const len = o.loose ? sh : sh * (0.1 + 0.9 * out);
+  // the shaft: straight up to 45 % of its length from the head, there it kinks
+  const org = o.loose ? [o.x - Math.cos(a) * sh / 2, o.y - Math.sin(a) * sh / 2] : [o.x, o.y], kink = Math.max(0, len - sh * 0.5), a2 = a + bent * D;
+  const K = [org[0] + Math.cos(a) * kink, org[1] + Math.sin(a) * kink], hd = [K[0] + Math.cos(a2) * (len - kink), K[1] + Math.sin(a2) * (len - kink)];
+  const q = (P, an, u, v) => [P[0] + Math.cos(an) * u - Math.sin(an) * v, P[1] + Math.sin(an) * u + Math.cos(an) * v];
+  const in0 = o.loose ? 0 : -0.03 * k, tip = q(org, a, o.loose ? -0.1 * k : in0, 0);
+  const sL = [...(o.loose ? [[...tip, 1], [...q(org, a, 0.05 * k, -hw * 0.8)]] : [[...q(org, a, in0, -hw), 1]]), q(K, (a + a2) / 2, 0, -hw), [...q(hd, a2, 0, -hw), 1]], sR = [[...q(hd, a2, 0, hw), 1], q(K, (a + a2) / 2, 0, hw), ...(o.loose ? [q(org, a, 0.05 * k, hw * 0.8)] : [[...q(org, a, in0, hw), 1]])];
+  const H = NAIL.head * k / 2, th = NAIL.thick * k, c = (u, v) => [...q(hd, a2, u, v), 1];
+  const sp = path([...sL, ...sR]), edge = mixc(E.nailD, E.nailL, 0.42);
+  // the head seen a little from above: a front edge and its square top face
+  const front = path([c(0, -H), c(th * 0.62, -H * 1.02), c(th * 0.62, H * 1.02), c(0, H)]), top = path([c(th * 0.58, -H * 1.02), c(th * 1.25, -H * 0.72), c(th * 1.25, H * 0.8), c(th * 0.58, H * 1.02)]);
+  const halo = (d) => `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${f1(w * 3.1)}" stroke-linejoin="round"/>`;   // a light edge so the iron stands off black hair
+  let s = halo(sp) + halo(front) + halo(top) + [sp, front, top].map((d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round"/>`).join("");
+  s += `<path d="${sp}" fill="${E.nail}"/>` + taperLine([q(org, a, Math.max(in0, 0.02 * k), hw * 0.45), q(K, a2, 0, hw * 0.45), q(hd, a2, -0.01 * k, hw * 0.45)], hw * 0.9, { col: E.nailD }) + taperLine([q(org, a, 0.03 * k, -hw * 0.45), q(K, a2, 0, -hw * 0.45), q(hd, a2, -0.03 * k, -hw * 0.45)], hw * 0.42, { col: E.nailL, op: 0.75 });
+  s += `<path d="${front}" fill="${E.nailD}"/><path d="${top}" fill="${E.nail}"/>` + taperLine([c(th * 0.6, -H * 0.94), c(th * 0.6, H * 0.94)].map((p) => p.slice(0, 2)), th * 0.16, { col: E.nailL, op: 0.8 });
+  s += `<path d="${path([c(th * 0.8, H * 0.1), c(th * 1.12, 0), c(th * 1.12, H * 0.45), c(th * 0.8, H * 0.66)])}" fill="${mixc(E.nail, E.nailL, 0.35)}"/>`;   // a hammer mark
+  if (g > 0.02) { const gp = q(hd, a2, th * 0.92, -H * 0.42), r = 0.034 * k * (0.7 + 0.3 * g); s += `<path d="${path([[gp[0], gp[1] - r * 2.4, 1], [gp[0] + r * 0.5, gp[1] - r * 0.5], [gp[0] + r * 2, gp[1], 1], [gp[0] + r * 0.5, gp[1] + r * 0.5], [gp[0], gp[1] + r * 2.4, 1], [gp[0] - r * 0.5, gp[1] + r * 0.5], [gp[0] - r * 2, gp[1], 1], [gp[0] - r * 0.5, gp[1] - r * 0.5]])}" fill="${o.moon ? E.moonRim : E.glint}" opacity="${f1(g)}"/>`; }
+  return { svg: s, head: q(hd, a2, th * 0.5, 0), top: q(hd, a2, th * 1.25, 0), ang: a2 / D, tip, k };
+}
+export const FALL = { land: 0.5, b1: 0.5 + 14 / 30, b2: 0.5 + 23 / 30, tip: 0.5 + 25 / 30, gone: 1.3 + 0.2 };
+export function nailFall(t, from, o = {}) {
+  const k = o.k ?? 300, floor = o.floor ?? 1200, gap = o.gap ?? [from[0] + 150, from[0] + 230], gx = (gap[0] + gap[1]) / 2, r = 0.05 * k;
+  const X = [from[0], lerp(from[0], gap[0], 0.25), lerp(from[0], gap[0], 0.75), gap[0] - 0.05 * k], T = [0, FALL.land, FALL.b1, FALL.b2, FALL.tip, FALL.gone], hop = (u, h) => 4 * h * u * (1 - u);
+  let x, y, rot, on = 0, clip = false;
+  if (t < T[1]) { const u = clamp(t / T[1]); x = lerp(X[0], X[1], u); y = lerp(from[1], floor - r, u * u); rot = -90 + 200 * u; }
+  else if (t < T[2]) { const u = (t - T[1]) / (T[2] - T[1]); x = lerp(X[1], X[2], u); y = floor - r - hop(u, 0.95 * k); rot = 110 + 330 * u; on = 1; }
+  else if (t < T[3]) { const u = (t - T[2]) / (T[3] - T[2]); x = lerp(X[2], X[3], u); y = floor - r - hop(u, 0.36 * k); rot = 440 + 100 * u; on = 2; }
+  else if (t < T[4]) { const u = (t - T[3]) / (T[4] - T[3]); x = lerp(X[3], gx - 0.04 * k, u); y = floor - r; rot = 540 + 22 * u; on = 3; }
+  else { const u = (t - T[4]) / (T[5] - T[4]); x = gx + 0.02 * k * u; y = floor - r + 1.7 * k * u * u; rot = 562 + 66 * Math.min(1, u * 1.6); on = 3; clip = true; }
+  const n = nail({ x, y, ang: rot, k, loose: true, bent: o.bent ?? 1, glint: 0.5 + 0.5 * Math.abs(Math.cos(rot * D * 1.5)), moon: o.moon });
+  let svg = n.svg; if (clip) { const id = KU.uid("f"); svg = `<clipPath id="${id}"><path d="M-4000,-4000H6000V${f1(floor)}H-4000Z M${f1(gap[0])},${f1(floor - 2)}H${f1(gap[1])}V${f1(o.depth ?? floor + 0.32 * k)}H${f1(gap[0])}Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; }
+  return { svg: t > T[5] ? "" : svg, x, y, rot, on, gone: t > T[5] };
+}

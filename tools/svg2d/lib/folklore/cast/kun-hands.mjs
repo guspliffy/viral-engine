@@ -113,6 +113,7 @@ const add = (name, o) => { A[name] = { order: ["P", "R", "M", "I", "T"], under: 
   add("fist", { arm: -45, palm: q([420, 1148], [433, 1128], [438, 1106], [456, 1094], [478, 1096], [490, 1120], [486, 1150], [468, 1168], [446, 1176]), grip: q([474, 1100])[0], order: ["P", "R", "M", "I", "T"],
     I: q([470, 1106], [488, 1105], [497, 1111], [496, 1120]), M: q([472, 1121], [491, 1119], [501, 1126], [499, 1135]), R: q([472, 1135], [489, 1134], [499, 1141], [496, 1149]), P: q([466, 1148], [482, 1149], [491, 1155], [486, 1163]), T: q([450, 1114], [464, 1104], [478, 1096], [492, 1097]), w: { T: [0.09, 0.075], I: [0.07, 0.062], M: [0.072, 0.064], R: [0.068, 0.06], P: [0.06, 0.052] } }); }
 export const HANDS = A;
+export const natural = (name, o = {}) => { const v = poseOf(name, o.to, clamp(o.u ?? 0)).arm; return (o.side ?? 1) > 0 ? v : 180 - v; };   // the forearm direction a pose wants at ang 0
 export const SIZE = { child: { len: 0.46, w: 1.14, claw: 0, fing: 1 }, woman: { len: 0.56, w: 1, claw: 0.36, fing: 1 }, ghost: { len: 0.66, w: 0.8, claw: 0.42, fing: 1.24 } };
 const FN = ["T", "I", "M", "R", "P"];
 const L2 = (a, b, u) => a.map((v, i) => lerp(v, b[i] ?? v, u));
@@ -175,11 +176,13 @@ export function hand(name, o = {}) {
   if (o.owner) logHand({ owner: o.owner, wrist: [X, Y], tip: at.tip, grip: at.grip, pose: name, headH: k * 0.9, holds: o.holds, touch: o.touch, reach: o.reach, big: o.big ?? (o.size === "ghost"), cover: o.cover, arm: o.arm });
   return { svg: under + over, under, over, at, arm: P.arm };
 }
-export function handAt(name, o) {
+// where the wrist must be so that the pose's grip point lands on o.grip
+export function wristFor(name, o) {
   const P = poseOf(name, o.to, clamp(o.u ?? 0)), Z = SIZE[o.size ?? "woman"], S = Z.len * (o.k ?? 200) * (o.scale ?? 1), side = o.side ?? 1, a = o.ang ?? 0;
   const key = { index: "I", thumb: "T", tip: "M" }[o.by], g = key ? P[key][3] : P.grip, base = key ? P[key][0] : null, q = key && Z.fing !== 1 ? [base[0] + (g[0] - base[0]) * Z.fing, base[1] + (g[1] - base[1]) * Z.fing] : g, r = rotP([q[0] * S * side, q[1] * S], a);
-  return hand(name, { ...o, x: o.grip[0] - r[0], y: o.grip[1] - r[1] });
+  return [o.grip[0] - r[0], o.grip[1] - r[1]];
 }
+export function handAt(name, o) { const [x, y] = wristFor(name, o); return hand(name, { ...o, x, y }); }
 
 // ---------- the comb (key-I1): handle at x, y; ang = direction of its back edge, teeth to the right of it
 export function comb(x, y, ang, k, o = {}) {
@@ -190,14 +193,14 @@ export function comb(x, y, ang, k, o = {}) {
 }
 
 // ---------- the arm: two soft tubes that share an elbow, joined under the ink
-const REACH = { child: [0.92, 0.84], woman: [1.16, 1.06], ghost: [1.5, 1.42] };
+const REACH = { child: [0.72, 0.64], woman: [0.92, 0.86], ghost: [1.3, 1.25] };
 export function arm(o) {
   const size = o.size ?? "woman", k = o.k, [l1, l2] = (o.l ?? REACH[size]).map((v) => v * k), S = o.from; let W = o.to.slice(0, 2);
   let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const max = (l1 + l2) * 0.995, soft = max * 0.94;
   if (d > soft) { const e = soft + (max - soft) * (1 - Math.exp(-(d - soft) / (max - soft))); W = [S[0] + dx / d * e, S[1] + dy / d * e]; dx = W[0] - S[0]; dy = W[1] - S[1]; d = e; }
   const near = Math.max(d, Math.abs(l1 - l2) + 0.12 * k), ca = clamp((l1 * l1 + near * near - l2 * l2) / (2 * l1 * near), -1, 1), a = Math.atan2(dy, dx) + (o.bend ?? 1) * Math.acos(ca);
   const El = o.elbow ?? [S[0] + Math.cos(a) * l1, S[1] + Math.sin(a) * l1];
-  const sk = o.skin ?? skinOf(size === "ghost" ? 1 : 0), w = o.lw ?? Math.max(3.5, 0.026 * k), q = o.w ?? 1, sleeve = o.sleeve;
+  const sk = o.skin ?? skinOf(size === "ghost" ? 1 : 0), w = o.lw ?? Math.max(3.5, 0.026 * k), q = o.w ?? 1, sleeve = o.sleeve, lt = o.light ?? 1;
   const line = `stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"`, slim = w * 0.4;
   const seg = (A0, B0, ws, op) => { const n = ws.length - 1, C = Array.from({ length: 7 }, (_, i) => [lerp(A0[0], B0[0], i / 6), lerp(A0[1], B0[1], i / 6)]); return tubePts(C, (s) => { const i = Math.min(n - 1, Math.floor(s * n)), v = s * n - i; return Math.max(1, lerp(ws[i], ws[i + 1], v * v * (3 - 2 * v)) * k * q - slim); }, op); };
   const fdir = Math.atan2(W[1] - El[1], W[0] - El[0]), udir = Math.atan2(El[1] - S[1], El[0] - S[0]), bendA = Math.abs(((fdir - udir) * 180 / Math.PI + 540) % 360 - 180), bs = Math.sign(Math.sin(fdir - udir)) || 1;
@@ -208,7 +211,7 @@ export function arm(o) {
   const both = (U, Fo, fill, shade, inU = "", inF = "") => {
     const du = path(U), df = path(Fo), i1 = KU.uid("a"), i2 = KU.uid("a"), sh = (P, dx2, dy2) => `<path fill-rule="evenodd" d="${path(P.map(([x, y]) => [x + dx2, y + dy2]))}M-4000,-4000H6000V6000H-4000Z" fill="${shade}" opacity="0.42"/>`;
     return `<path d="${du}" fill="${E.ink}" ${line}/><path d="${df}" fill="${E.ink}" ${line}/>` +
-      `<clipPath id="${i1}"><path d="${du}"/></clipPath><clipPath id="${i2}"><path d="${df}"/></clipPath><path d="${du}" fill="${fill}"/><g clip-path="url(#${i1})">${sh(U, -0.05 * k, -0.03 * k)}${inU}</g><path d="${df}" fill="${fill}"/><g clip-path="url(#${i2})">${sh(Fo, -0.03 * k, -0.045 * k)}${inF}</g>`;
+      `<clipPath id="${i1}"><path d="${du}"/></clipPath><clipPath id="${i2}"><path d="${df}"/></clipPath><path d="${du}" fill="${fill}"/><g clip-path="url(#${i1})">${sh(U, 0.05 * k * lt, -0.03 * k)}${inU}</g><path d="${df}" fill="${fill}"/><g clip-path="url(#${i2})">${sh(Fo, 0.035 * k * lt, -0.045 * k)}${inF}</g>`;
   };
   const sprig = (A0, B0, col, len, id) => { const a2 = Math.atan2(B0[1] - A0[1], B0[0] - A0[0]), c = [lerp(A0[0], B0[0], 0.52), lerp(A0[1], B0[1], 0.52)]; return motif(o.motif ?? "sprig", c[0], c[1], a2 / D - 90 + 180, len, col); };
   if (sleeve === "keb") {
