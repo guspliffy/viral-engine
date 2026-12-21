@@ -46,7 +46,7 @@ export function mood(lit = 4, b = lit, u = 0) {
 }
 mood(4);
 export const level = () => [A, B, U];
-const pIn = (hex, l) => mix(hex, LV[l][0], LV[l][1] * 0.72), pOut = (hex) => mix(hex, "#4a62b8", 0.2);                                     // people keep more of their own colour than walls
+const pIn = (hex, l) => mix(hex, LV[l][0], LV[l][1] * 0.72), pOut = (hex) => mix(hex, "#4a62b8", 0.12);                                     // people keep more of their own colour than walls
 export function tint(hex, where = "in", amt = 1) { if (typeof hex !== "string" || hex[0] !== "#") return hex; const w = where === "in" ? 0 : where === "out" ? 1 : clamp(where), i = mix(pIn(hex, A), pIn(hex, B), U); return mix(hex, mix(i, pOut(hex), w), amt); }
 export const person = (colours, where = "in", amt = 1) => Object.fromEntries(Object.entries(colours).map(([k, v]) => [k, tint(v, where, amt)]));
 export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = [...L.keys, ...Object.keys(COL)];
