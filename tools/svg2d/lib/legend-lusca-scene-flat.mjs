@@ -41,7 +41,7 @@ export function scene(x, t, o = {}) {
   let B = null;
   if (o.boat) { const bo = o.boat === true ? {} : o.boat; B = makeBoat(cam, bo.pose ?? x.pose, t, { light: x.lantern, ...(bo.opts ?? {}) }); ctx.b = B; }
   // ---- the creature (the slice's function gets ctx; it may use ctx.b, ctx.under, the people's states are not known yet)
-  const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) };
+  const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) }, ex = (typeof o.extra === "function" ? o.extra(ctx) : o.extra) ?? {};
   // ---- the people
   const ppl = [], heads = [], pic = {}; let aboveSvg = "", belowSvg = "";
   for (const who of ["boy", "papa"]) {
@@ -54,8 +54,8 @@ export function scene(x, t, o = {}) {
     const mode = spec.mode ?? kind, id = LU.uid("pp"), def = `<defs><g id="${id}">${svg0}</g></defs>`, use = `<use href="#${id}"/>`;
     let s;
     if (mode === "cut") {
-      const pp = spec.p ?? LP.PLACES.HOLD, w = spec.w ?? kk * 0.7;
-      s = def + ctx.cut(use, { p: pp, x0: at.x - w, x1: at.x + w, ...(spec.cut ?? {}) });
+      const pp = spec.p ?? SEA.unproject(S, at.x, at.y, LP.sandH(...(LP.PLACES.HOLD)) ).slice(0, 2), w = spec.w ?? kk * 0.7;
+      s = def + ctx.cut(use, { p: pp, x0: at.x - w, x1: at.x + w, h: Math.max(120, at.y - S.wlAt(pp)(at.x) + 40), ...(spec.cut ?? {}) });
       if (o.rim !== false) { const d = spec.light ?? o.light ?? { dir: [S.at.moon && S.at.moon.x < at.x ? -1 : 1, -0.3], col: E.moonRim, op: 0.5 }; s += edgeLight(id, d.dir[0] * kk * 0.03, d.dir[1] * kk * 0.03, d.col, d.op, S.wl(at.x) - 1); }
     } else if (mode === "under") s = def + ctx.under(use, { ...(spec.under ?? {}) });
     else if (mode === "split") { s = def + use; belowSvg += ctx.under(use, { still: true, tint: 0.3 }); }
@@ -77,10 +77,10 @@ export function scene(x, t, o = {}) {
   const people = ppl.map((p) => p.s).join(""), over = rp.front + L.over + (B ? B.front : "") + L.front;
   if (kind === "split") {
     const sp = o.split ?? {}, above = (typeof sp.above === "function" ? sp.above(ctx) : sp.above ?? "") + people + over, below = (typeof sp.below === "function" ? sp.below(ctx) : sp.below ?? "") + belowSvg;
-    svg = S.back + S.water + (o.extra?.back ?? "") + S.mid + SEA.split(above, below, t, { sea: S }) + (o.extra?.mid ?? "") + (o.extra?.front ?? "") + S.front;
-  } else svg = S.back + S.water + (o.extra?.back ?? "") + (B ? B.back + B.inside : "") + L.back + rp.back + L.mid + (o.extra?.mid ?? "") + people + over + S.mid + (o.extra?.front ?? "") + S.front;
+    svg = S.back + S.water + (ex.back ?? "") + S.mid + SEA.split(above, below, t, { sea: S }) + (ex.mid ?? "") + (ex.front ?? "") + S.front;
+  } else svg = S.back + S.water + (ex.back ?? "") + (B ? B.back + B.inside : "") + L.back + rp.back + L.mid + (ex.mid ?? "") + people + over + S.mid + (ex.front ?? "") + S.front;
   if (o.shake) { const a = o.shake; svg = `<g transform="translate(${n(a * Math.sin(41 * t))} ${n(a * Math.sin(53 * t + 1))})">${svg}</g>`; }
   svg = x.wrap(svg);
-  const light = S.light + (B?.glow ?? "") + (o.extra?.light ?? "");
+  const light = S.light + (B?.glow ?? "") + (ex.light ?? "");
   return svg + `<g style="mix-blend-mode:screen">${light}</g>` + LU.grade() + LU.vignette() + LU.grain(Math.round(t * 30));
 }
