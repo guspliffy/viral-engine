@@ -21,7 +21,7 @@ function frame(name, shot, extra = {}) {
   const W = DW.PLAN.WINDOW, D = DW.PLAN.DOOR, wallOut = () => { if (V.cut.includes("front")) return ""; const w = (y0, y1, h0, h1) => q([[0, y0, h0], [0, y1, h0], [0, y1, h1], [0, y0, h1]], M.wallOut); return w(0, W.y0, 0, 222) + w(W.y0, W.y1, 0, W.h0) + w(W.y0, W.y1, W.h1, 222) + w(W.y1, D.y0, 0, 222) + w(D.y0, D.y1, D.h, 222) + w(D.y1, 480, 0, 222); };
   const room = `${S.floor}${S.back}${S.mid}`;
   out += S.inside ? room + S.front : room + wallOut() + S.front;
-  out += S.light + LD.grade() + LD.vignette();
+  out += (process.env.NOLIGHT ? "" : S.light) + LD.grade() + LD.vignette();
   const inner = reflect ? `<g transform="${reflect.transform}">${out}</g>` : out;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920"><defs/>${LD.defs()}${inner}</svg>`, S, lit };
 }
