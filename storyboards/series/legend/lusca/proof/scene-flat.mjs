@@ -141,7 +141,7 @@ export const FRAMES = [
   }) },
   { id: "32", t: 76.5, what: "32 alone: the boy from behind, k 64 at (1085, 5), the whole hole before him, one rope line into the hole", draw: (x, t) => scene(x, t, {
     boy: who(BOY, (c) => { const [px, py] = c.feet([1085, 5]); return put(aB(1), aB(1).stand(), 1.3, px, py, c.k([1085, 5, LP.sandH(1085, 5)]), { yaw: 180, expr: "calm" }); }),
-    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1120, 60]); return { mid: ropeSvg([[1100, 1500], [px + 80, py + 60], [px + 10, py - 20], [h.x + 100, h.y + 80]], "trail", t, { k: 64, w: 6 }) }; },
+    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1085, 5]); return { mid: ropeSvg([[1110, 1900], [px + 150, py + 280], [px + 40, py + 20], [h.x + 160, h.y + 60]], "trail", t, { k: 64, w: 6 }) }; },
   }) },
   { id: "33B", t: 79.8, what: "33B dive: CLEAR from the side, the boy prone on the sand k 136 at (696, 1215), both fists on the last of the rope, water falling round him", draw: (x, t) => scene(x, t, {
     boy: { ...who(BOY, () => BM.clawSand(aB(-1), x.u - 1.3, { k: 136, x: 760, y: 1250, face: -1, reach: 0.1, slip: 25, slipAt: 0.1, expr: "fear" })), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "under", under: { still: true, tint: 0.14 } },
