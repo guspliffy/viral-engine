@@ -32,7 +32,7 @@ def run_on(words, dur):
     end = words[-1][2] if words else 0.0
     tail = dur - end
     return tail if tail > JUNK_S and tail > end else 0.0
-norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("1979", "nineteen seventy nine")).split()
+norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("1979", "nineteen seventy nine").replace("—", " ").replace("–", " ").replace("-", " ")).split()
 def hear(w):
     a = np.interp(np.arange(0, len(w) * 16000 // sr) * sr / 16000, np.arange(len(w)), w).astype(np.float32)
     segs, _ = asr.transcribe(a, word_timestamps=True, beam_size=5, condition_on_previous_text=False)

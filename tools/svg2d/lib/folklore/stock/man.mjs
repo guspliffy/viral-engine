@@ -39,8 +39,8 @@ const prop = { H: 6.8, head: 6.3, neck: 5.7, shoulder: 5.52, hip: 3.45, knee: 1.
   ua: 1.3, fa: 1.16, hand: 0.7, foot: 0.95, armW: 0.3, legW: 0.4, neckW: 0.3, hunch: 0 };
 const heads = { square: { w: 0.8, chin: 1.0, jaw: 0.55 }, long: { w: 0.76, chin: 1.08, jaw: 0.55 }, round: { w: 0.84, chin: 1.0, jaw: 0.45 },
   fine: { w: 0.78, chin: 1.04, jaw: 0.5 }, scholar: { w: 0.84, chin: 1.04, jaw: 0.58 } };   // scholar (FABLE-CHECK 15 item 11, Wang): 8 % wider, a squarer jaw
-const slots = { head: ["square", "long", "round", "fine", "scholar"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild"], face: ["stubble", "moustache", "beard", "clean", "powder"],
-  garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt", "robe"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen"] };
+const slots = { head: ["square", "long", "round", "fine", "scholar"], hair: ["crop", "receding", "cap", "locks", "bonnet", "nightcap", "topknot", "wild", "short"], face: ["stubble", "moustache", "beard", "clean", "powder"],
+  garment: ["tunic", "coat", "vest", "pano", "gown", "nightshirt", "robe"], palette: ["ochre", "teal", "brick", "wine", "soot", "linen", "woodcutter"] };
 const colours = { skin: "#dcae8a", skinS: "#c39674", hair: "#161220", belt: "#7d1d36", shoe: "#3a2a2a", hat: "#7d1d36", mouth: "#6a2a38",
   coat: "#5a4636", vest: "#4b3a5e" };
 const palettes = {
@@ -58,6 +58,9 @@ const palettes = {
     handle: "#5a3d2e", handleS: "#3e2a20", rivet: "#c9a24a", blade: "#cfd6e6", mouth: "#7a3a46" },
   // linen (Hand of Glory DESIGN 3.2): the father's cream nightshirt + nightcap, grey-brown beard and brows, bare feet (shoe = skin)
   linen: { top: "#e9e0cc", topS: "#c9bda6", hat: "#e9e0cc", hatS: "#c9bda6", hair: "#6a5a52", hairS: "#4a3e3a", shoe: "#dcae8a", shoeS: "#c39674", sole: "#c39674", bot: "#c9bda6", botS: "#b3a78e", button: "#a89c84" },
+  // woodcutter (Jorogumo DESIGN 3, K1 11 Dec 2026): indigo work shirt (garment tunic), sash = belt, grey trousers, dark boots, own skin / hair. cuff is kept for a layer (the stock tunic cuff is the shade).
+  woodcutter: { top: "#4a5f8c", topS: "#34466b", cuff: "#7f8fb5", belt: "#2a3350", beltS: "#1c2339", bot: "#7d7f86", botS: "#5c5e66", shoe: "#1f1d26", shoeS: "#14121a", sole: "#14121a",
+    skin: "#f2d6bf", skinS: "#dcb49c", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" },
 };
 // colours a face slot brings with it whatever the palette (makeStock merges def.faceCol[id.face])
 const faceCol = { powder: { powder: "#e6cdb8", powderS: "#c9ab98", stubble: "#6e6a7c", brimShade: "#92818a", nose: "#b8917e", smile: "#8a4a52", irisG: "#6a7280", irisM: "#8f9aa8", whiteG: "#b9b0c4", whiteM: "#ece6de" } };
@@ -125,6 +128,8 @@ function hairOf(F, c, ctx) {
   if (h === "receding") {
     return { cap: capLocal(F, { vol: 1.04, side: -0.2 + ny, nape: 0.16, fringe: line3(-0.37 + ny, 0.1), temple: -0.36 + ny, backY: -0.12 }), fill: "hair", shade: "hairS" };
   }
+  // short (Jorogumo K1, 11 Dec 2026): the crop, but from behind the hair runs down to the nape (backY +0.14) instead of ending above the ear
+  if (h === "short") return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: 0.14 }), fill: "hair", shade: "hairS" };
   // crop: ends 0.1 above the ear (ear top at -0.07) -> side -0.17; temples -0.35 so the brows (0.23 above the eyes) stay clear on look up
   return { cap: capLocal(F, { vol: 1.05, side: -0.17 + ny, nape: 0.16, fringe: -0.38 + ny, temple: -0.35 + ny, backY: -0.17 }), fill: "hair", shade: "hairS" };
 }
@@ -274,7 +279,7 @@ function outfit(ctx) {
   const ln = (pts, col, w = 1) => line(pts.map(([d, o]) => B.at(d, o)), col, lineW(k) * w);
   const body = (rows, fill, shade, sag = 0.04) => { const pts = B.rows(rows, sag); return { d: smoothD(pts, true, 0.2), pts, fill, shade, band: 0.3 }; };
   let top = "";
-  const sleeve = { fill: g === "coat" ? "coat" : "top", shade: g === "coat" ? "coatS" : "topS" };
+  const sleeve = { fill: g === "coat" ? "coat" : "top", shade: g === "coat" ? "coatS" : "topS", ...(id.palette === "woodcutter" ? { soft: true } : {}) };   // woodcutter (Jorogumo X5): soft sleeve, the cap follows the shoulder slope
   if (g === "gown") return gown(ctx);
   if (g === "nightshirt") {   // Hand of Glory DESIGN 3.2: the knee coat closed in front, placket + 3 buttons, open V collar, bare shins and feet
     const upper = tunicRows.slice(0, 6), sk = skirtPts(R, k, B, P, { from: 1.7, wTop: 0.52, wHip: hwF + 0.02, hemW: hwF + 0.1, hemU: 0.08, cloth: ctx.pose.cloth });

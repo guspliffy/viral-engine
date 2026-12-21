@@ -1,0 +1,2 @@
+# F2 leg tip board (shot 17): tibia + tarsus only
+intended * NO_ARMS * a single spider leg, no person

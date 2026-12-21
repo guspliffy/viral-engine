@@ -13,8 +13,9 @@ import { SETS as GLORY } from "./hand-of-glory.mjs";
 import { SETS as KUCHISAKE } from "./kuchisake.mjs";
 import { SETS as PSKIN } from "./painted-skin.mjs";
 import { SETS as SILBON } from "./silbon.mjs";
+import { SETS as JOROGUMO } from "./jorogumo.mjs";
 
-export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE, ...PSKIN, ...SILBON];
+export const BANK = [...KISHI, ...RAWHEAD, ...GLORY, ...KUCHISAKE, ...PSKIN, ...SILBON, ...JOROGUMO];
 export function byId(id) {
   const e = BANK.find((s) => s.id === id);
   if (!e) throw new Error(`set bank: no entry "${id}" (have: ${BANK.map((s) => s.id).join(", ")})`);

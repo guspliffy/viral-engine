@@ -7,6 +7,10 @@
 // limb finding is untriaged or matches a `real` line (that blocks the render); head findings print but exit 0, as headcheck.
 // The director's ONE check pass still runs the full gates over the whole board.
 import { readFileSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+// --slice p1a.mjs works from the repo root too: a name that is not a path is looked up next to the board (Jersey Devil fixers
+// passed the bare name, got ENOENT and skipped the check)
+const slicePath = (f, board) => existsSync(f) || !board ? f : join(dirname(board), f);
 import { pathToFileURL } from "node:url";
 import { gate, parseWarns, triage, warnsPath } from "./limbgate.mjs";
 import { headcheck } from "./headcheck.mjs";
@@ -38,7 +42,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (let i = 0; i < a.length; i++) {
     if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--fps") o.fps = +a[++i];
     else if (a[i] === "--shots") o.shots = a[++i].split(",").map(shotNum);
-    else if (a[i] === "--slice") o.shots = shotsOfSlice(readFileSync(a[++i], "utf8")); else pos.push(a[i]);
+    else if (a[i] === "--slice") o.shots = shotsOfSlice(readFileSync(slicePath(a[++i], pos[0] ?? a.find((x) => x.endsWith("board.mjs"))), "utf8")); else pos.push(a[i]);
   }
   if (!pos[0] || !o.shots?.length) { console.log("usage: slicecheck.mjs <board.mjs> --shots 3,4 | --slice <slice.mjs> [--lib <lib.mjs> ...] [--fps 12]"); process.exit(2); }
   const limb = await gate(pos[0], { libs: o.lib }), head = await headcheck(pos[0], { fps: o.fps, libs: o.lib });

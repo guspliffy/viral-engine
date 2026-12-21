@@ -37,6 +37,8 @@ ok("framecheck [shot S38] form is read", rows.some((r) => r.kind === "FACE_EDGE"
 ok("a cut line goes to the shot after the cut", rows.find((r) => r.kind === "CUT_REACH").shot === 2);
 const sol = parseSol(SOL);
 ok("Sol items parsed with level, span and shots", sol.length === 2 && sol[0].level === "BLOCKING" && sol[0].shots[0] === 7 && sol[0].spans[0][0] === 11.95);
+const cx = parseSol("1. S03–S04 | 7.03–8.08 s | girl face | VISIBLE\n11. S29 | 77.40–81.48 s and 81.5 s | the eye | BLOCKING");
+ok("Codex form 'n. S03–S04 | time | what | LEVEL' is read", cx.length === 2 && cx[0].shots.join() === "3,4" && cx[1].level === "BLOCKING" && cx[1].shots[0] === 29 && cx[0].spans[0][1] === 8.08);
 
 const { rules } = parseWarns("intended S17 ARM_POP demon.L the claw slap is the beat itself\n");
 const t = triageRows(rows, rules, sol);
