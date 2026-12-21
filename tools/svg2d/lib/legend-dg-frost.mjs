@@ -78,8 +78,10 @@ export function frostCorners(poly, grow = 1, o = {}) {
     const str = o.corners?.[i] ?? 1; if (str <= 0) continue;
     const C = poly[i], A = poly[(i + N - 1) % N], Z = poly[(i + 1) % N], lA = Math.hypot(A[0] - C[0], A[1] - C[1]) || 1, lZ = Math.hypot(Z[0] - C[0], Z[1] - C[1]) || 1, a = [(A[0] - C[0]) / lA, (A[1] - C[1]) / lA], z = [(Z[0] - C[0]) / lZ, (Z[1] - C[1]) / lZ];
     const j = seed * 5.7 + i * 23.1;
-    for (let m = 0; m < per; m++) { const t = per === 1 ? 0 : m / (per - 1) * 2 - 1, e = t < 0 ? a : z, f = t < 0 ? z : a, d = Math.abs(t) * H * 1.05, lean = lerp(0.95, 0.5, Math.abs(t)) + (hash(j + m) - 0.5) * 0.3;      // foot on the edge, leaning away from the corner
-      pts.push({ x: C[0] + e[0] * d, y: C[1] + e[1] * d, ang: Math.atan2(f[1] + e[1] * lean, f[0] + e[0] * lean) / R, h: H * str * (1.08 - 0.5 * Math.abs(t)) * (0.84 + 0.3 * hash(j + m * 3)), delay: 0.34 * Math.abs(t) * (0.6 + 0.6 * hash(j + m * 5)) }); }
+    // one long fern, one or two middle ones, the rest small, every angle and foot its own: thick in the corner, thin along the edges, the middle free
+    const aA = Math.atan2(a[1], a[0]), dA = Math.atan2(Math.sin(Math.atan2(z[1], z[0]) - aA), Math.cos(Math.atan2(z[1], z[0]) - aA));
+    for (let m = 0; m < per + 1; m++) { const r = (q) => hash(j + m * 7.7 + q * 3.1), big = m === 0, sm = m > per - 1, e = r(1) < 0.5 === (m % 2 === 0) ? a : z, d = big ? H * 0.06 * r(2) : H * (sm ? 0.75 + 0.6 * r(2) : 0.16 + 0.55 * r(2)), v = big ? 0.3 + 0.4 * r(3) : clamp((e === a ? 0.62 : 0.38) + (r(3) - 0.5) * 0.55, 0.12, 0.88);
+      pts.push({ x: C[0] + e[0] * d, y: C[1] + e[1] * d, ang: (aA + dA * v) / R, h: H * str * (big ? 1.02 + 0.3 * r(4) : sm ? 0.24 + 0.16 * r(4) : 0.42 + 0.42 * r(4)), curl: (r(5) - 0.5) * 34, delay: big ? 0 : 0.12 + 0.3 * r(6) }); }
     if (o.film ?? 1) { const q = H * 0.62 * str * ease(grow), F = [C]; for (let m = 0; m <= 7; m++) { const v = m / 7 * Math.PI / 2, w = q * (0.86 + 0.3 * hash(j + m * 1.9)); F.push([C[0] + a[0] * w * Math.cos(v) + z[0] * w * Math.sin(v), C[1] + a[1] * w * Math.cos(v) + z[1] * w * Math.sin(v)]); } film += LD.smoothPath(F, true, 0.8); }
   }
   const s = (film ? `<path d="${film}" fill="${colB(o)}" opacity=".45"/>` : "") + frost(pts, grow, { full: 0.4, ...o, seed });

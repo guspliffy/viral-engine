@@ -20,6 +20,7 @@
 //   chair    true | false | { at: [40, 176], yaw: -90 (heading it faces), pull: 0 cm }       mirror "wall" (nail only; M1 draws the mirror) | "off" (nail + the pale patch where it hung)
 //   near     cm (0)  draw nothing closer than this (the mirror's reflected view: pass DW.reflect(..).near)    people  spot names of this shot, for S.front (default: the spots of the shots that use this view name)
 //   split    cm (80) front threshold when no people are known                                   clock [11, 50] hands [hour, min] (no numerals)       t  seconds: pendulum, motes, ember flicker only
+//   lamp [x, y, h] plan cm: where the light of this shot stands (Papa's match, the new candle); default: the wreath, the stove at mood 0, the middle of the frame at "match". Off frame = the glow enters from that edge.
 //   dress false = no dressSet wood marks   max 1 = marks budget factor (set .5 in a heavy frame)   sill false = no sill / horse
 // Returns { back, floor, mid, front, light, at, cam, k, view, inside }.   k(x, y, h = 0) = px per cm at a plan point.   at.<name> = { x, y, s (px per cm), z (depth cm) } screen points:
 //   wreath [78,112,74] (the empty place on the runner), nail [172,2,146], fire (ember door), pot, clock, clockFace, gap (the missing cup), horse, shoes[0..2], jug, bread, bowls[0..3], chair (seat centre),
@@ -69,10 +70,17 @@ const col = (key, P, nr, kind, max) => colB(K(key), P, nr, kind, max);
 const HEART = "M0,-4.5C-3,-2.4 -5,-.8 -5,1.6C-5,3.4 -3.8,4.4 -2.5,4.4C-1.4,4.4 -.5,3.8 0,2.8C.5,3.8 1.4,4.4 2.5,4.4C3.8,4.4 5,3.4 5,1.6C5,-.8 3,-2.4 0,-4.5Z";
 const HEART_IN = "M0,-2.6C-1.7,-1.4 -2.8,-.5 -2.8,.8C-2.8,1.8 -2.1,2.4 -1.4,2.4C-.8,2.4 -.3,2 0,1.5C.3,2 .8,2.4 1.4,2.4C2.1,2.4 2.8,1.8 2.8,.8C2.8,-.5 1.7,-1.4 0,-2.6Z";
 function twigD() { let d = "M-.35,-9Q.55,0 -.35,9L.35,9Q1.2,0 .35,-9Z"; for (const [y, s] of [[-4, 1], [-4, -1], [0, -1], [0, 1], [4, 1], [4, -1]]) d += `M0,${y}Q${s * 2.5},${y - .4} ${s * 4.2},${y + 3}Q${s * 1.4},${y + 2.6} 0,${y + .6}Z`; return d + "M0,6.5Q2,8 0,11.5Q-2,8 0,6.5Z"; }
+// one glazed tile, 10 x 10: dark joint, raised panel with a lit and a shaded bevel, eight leaves in relief (key I1 / I7b)
+function tileD() {
+  const leaf = (r0, r1, w) => `M0,${-r0}Q${w},${-(r0 + r1) / 2} 0,${-r1}Q${-w},${-(r0 + r1) / 2} 0,${-r0}Z`, at = (n, ph, d, fill) => Array.from({ length: n }, (_, i) => `<path d="${d}" transform="rotate(${ph + i * 360 / n})" fill="${fill}"/>`).join("");
+  return `<path d="M-4.55,-4.2Q-4.55,-4.55 -4.2,-4.55H4.2Q4.55,-4.55 4.55,-4.2V4.2Q4.55,4.55 4.2,4.55H-4.2Q-4.55,4.55 -4.55,4.2Z" fill="${M.tileS}"/><path d="M-4.4,4.4V-4.4H4.4L3.7,-3.7H-3.7V3.7Z" fill="${mix(M.tile, M.tileL, 0.5)}" transform="scale(1 -1)"/><path d="M-3.7,-3.7H3.7V3.7H-3.7Z" fill="${M.tile}"/>`
+    + `<g transform="translate(.22 -.26)">${at(4, 0, leaf(0.7, 3.3, 1.7), M.tileS)}</g>${at(4, 0, leaf(0.7, 3.3, 1.7), M.tileL)}${at(4, 45, leaf(0.9, 3.4, 1.0), mix(M.tileL, M.tile, 0.35))}<circle r=".75" fill="${mix(M.tileL, E.candle, 0.35)}"/>`;
+}
 function symbols() {
   const mk = (k, body) => { const id = LD.uid("y" + k); SY[k] = id; return `<symbol id="${id}" overflow="visible">${body}</symbol>`; };
   return `<defs>${mk("heart", `<path d="${HEART}${HEART_IN}" fill-rule="evenodd"/>`)}${mk("heartS", `<path d="${HEART}"/>`)}${mk("twig", `<path d="${twigD()}"/>`)}`
-    + `${mk("leaf", `<path d="M0,-3.2C1.9,-1.8 2.4,.8 0,3.2C-2.4,.8 -1.9,-1.8 0,-3.2Z"/><path d="M-.12,-2.2L.12,-2.2L.12,2.2L-.12,2.2Z" fill="${M.tileS}"/>`)}${mk("star", `<path d="M0,-3.2L.9,-.9L3.2,0L.9,.9L0,3.2L-.9,.9L-3.2,0L-.9,-.9Z"/><circle r=".7" fill="${M.tileS}"/>`)}</defs>`;
+    + `${mk("leaf", `<path d="M0,-3.2C1.9,-1.8 2.4,.8 0,3.2C-2.4,.8 -1.9,-1.8 0,-3.2Z"/><path d="M-.12,-2.2L.12,-2.2L.12,2.2L-.12,2.2Z" fill="${M.tileS}"/>`)}${mk("star", `<path d="M0,-3.2L.9,-.9L3.2,0L.9,.9L0,3.2L-.9,.9L-3.2,0L-.9,-.9Z"/><circle r=".7" fill="${M.tileS}"/>`)}`
+    + `${mk("tile", tileD())}</defs>`;
 }
 const useAt = (k, P, u, v, sc, fill) => `<use href="#${SY[k]}" transform="${aff(P, u, v, sc)}" fill="${fill}"/>`;
 
@@ -82,7 +90,7 @@ function box(x0, x1, y0, y1, h0, h1, key, o = {}) {
   const rot = o.rot ?? ((p) => p), V = []; for (let iz = 0; iz < 2; iz++) for (let iy = 0; iy < 2; iy++) for (let ix = 0; ix < 2; ix++) V.push(rot([ix ? x1 : x0, iy ? y1 : y0, iz ? h1 : h0]));
   const I = (x, y, z) => x + 2 * y + 4 * z, FD = { S: [[0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 1, 1]], N: [[1, 0, 0], [0, 0, 0], [0, 0, 1], [1, 0, 1]], E: [[1, 1, 0], [1, 0, 0], [1, 0, 1], [1, 1, 1]], W: [[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]], T: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]], B: [[0, 1, 0], [1, 1, 0], [1, 0, 0], [0, 0, 0]] };
   const F = [], fr = {}; for (const [nm, q] of Object.entries(FD)) { const ii = q.map((p) => I(...p)); F.push({ i: ii, key: o.keys?.[nm] ?? key }); const a = V[ii[0]], b = V[ii[1]], d = V[ii[3]];
-    fr[nm] = { o: a, u: unit3(sub3(b, a)), v: unit3(sub3(d, a)), w: Math.hypot(...sub3(b, a)), h: Math.hypot(...sub3(d, a)) }; fr[nm].n = unit3(cross3(fr[nm].u, fr[nm].v)); }
+    fr[nm] = { o: a, u: unit3(sub3(b, a)), v: unit3(sub3(d, a)), w: Math.hypot(...sub3(b, a)), h: Math.hypot(...sub3(d, a)) }; fr[nm].n = unit3(cross3(fr[nm].u, fr[nm].v)); if (nm !== "T" && nm !== "B") fr[nm].n = fr[nm].n.map((q) => -q); }      // n = OUTWARD: u x v points into the box on the four sides
   return { V, F, c: V.reduce((s, p) => add3(s, p, 1 / 8), [0, 0, 0]), fr, kind: o.kind, max: o.max, w: o.w, bias: o.bias ?? 0 };
 }
 const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -122,8 +130,8 @@ function drawPart(pt) {
 const render = (parts, sort = true) => { const L = parts.filter((p) => p).map((p) => ({ p, z: dp(p.c) - (p.bias ?? 0) })); if (sort) L.sort((a, b) => b.z - a.z); return L.map(({ p }) => drawPart(p)).join(""); };
 const zmin = (parts) => Math.min(...parts.filter((p) => p).flatMap((p) => p.V.map((v) => dp(v))));
 // the face frame as a point / affine: a along u, b up, d out of the face
-const fp = (fr, a, b, d = 0.08) => add3(add3(add3(fr.o, fr.u, a), fr.v, b), unit3(cross3(fr.u, fr.v)), d);
-const faceOn = (fr) => dot3(unit3(cross3(fr.u, fr.v)), sub3(CC, fr.o)) > 0.5 && dp(fr.o) > NEAR;
+const fp = (fr, a, b, d = 0.08) => add3(add3(add3(fr.o, fr.u, a), fr.v, b), fr.n, d);
+const faceOn = (fr) => dot3(fr.n, sub3(CC, fr.o)) > 0.5 && dp(fr.o) > NEAR;
 const quad = (P3, fill, sw = 0.8, stroke) => { const q = poly3(P3); return q.length > 2 && seen(q) ? (sw ? `<path d="${Dr(q)}" fill="${fill}" stroke="${stroke ?? fill}" stroke-width="${sw}" stroke-linejoin="round"/>` : `<path d="${Dr(q)}" fill="${fill}"/>`) : ""; };
 // a decal block on a face: local cm coords, y up
 const decal = (fr, a, b, inner, sc = 1) => (faceOn(fr) ? `<g transform="${aff(fp(fr, a, b), fr.u, fr.v, sc)}">${inner}</g>` : "");
@@ -226,10 +234,10 @@ const corners = (x0, x1, y0, y1, h0, h1) => [x0, x1].flatMap((x) => [y0, y1].fla
 const tube = (pts, wcm, key, nrm = Z) => { const q = pts.map((p) => pr(p)), mid = pts[(pts.length / 2) | 0], s = q[1].s, d = "M" + q.map((p) => `${n(p.x)},${n(p.y)}`).join("L"), c = col(key, mid, nrm);
   return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(wcm * s + 2)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${n(wcm * s)}" stroke-linecap="round" stroke-linejoin="round"/>`; };
 const ringDots = (c, h, r, cnt, size, fill, ph = 0) => { let s = ""; for (let j = 0; j < cnt; j++) { const a = (j / cnt) * 6.283 + ph, rad = [Math.cos(a), Math.sin(a), 0], P = [c[0] + rad[0] * r, c[1] + rad[1] * r, h]; if (dot3(rad, sub3(CC, P)) < 0.25 * Math.hypot(...sub3(CC, P)) || dp(P) < NEAR) continue; const q = pr(P), k = Math.max(0.4, Math.abs(dot3(rad, unit3(sub3(CC, P))))); s += `<ellipse cx="${n(q.x)}" cy="${n(q.y)}" rx="${n(size * q.s * k)}" ry="${n(size * q.s)}" fill="${fill}"/>`; } return s; };
-const grid = (fr, tw0 = 8.5) => { const nc = Math.max(1, Math.round(fr.w / tw0)), nr = Math.max(1, Math.round(fr.h / tw0)), tw = fr.w / nc, th = fr.h / nr; let g = "", us = "";
-  for (let i = 1; i < nc; i++) g += `M${n2(i * tw)},0V${n2(fr.h)}`; for (let j = 1; j < nr; j++) g += `M0,${n2(j * th)}H${n2(fr.w)}`;
-  if (pr(fr.o).s * tw > 4.5) for (let i = 0; i < nc; i++) for (let j = 0; j < nr; j++) us += `<use href="#${SY[(i + j) & 1 ? "star" : "leaf"]}" transform="translate(${n2((i + 0.5) * tw)} ${n2((j + 0.5) * th)}) scale(1.15)"/>`;
-  return `<path d="${g}" fill="none" stroke="${mix(M.tile, INK, 0.5)}" stroke-width=".6" stroke-opacity="1"/><g fill="${M.tileL}" opacity=".95" transform="translate(0 0)">${us}</g>`; };
+const grid = (fr, tw0 = 11) => { const nc = Math.max(1, Math.round(fr.w / tw0)), nr = Math.max(1, Math.round(fr.h / tw0)), tw = fr.w / nc, th = fr.h / nr; let us = "";
+  if (pr(fr.o).s * tw < 16) { let g = ""; for (let i = 1; i < nc; i++) g += `M${n2(i * tw)},0V${n2(fr.h)}`; for (let j = 1; j < nr; j++) g += `M0,${n2(j * th)}H${n2(fr.w)}`; return `<path d="${g}" fill="none" stroke="${mix(M.tileS, INK, 0.5)}" stroke-width=".8"/>`; }
+  for (let i = 0; i < nc; i++) for (let j = 0; j < nr; j++) us += `<use href="#${SY.tile}" transform="translate(${n2((i + 0.5) * tw)} ${n2((j + 0.5) * th)}) scale(${n2(tw / 10)} ${n2(th / 10)})"/>`;
+  return `<path d="M0,0H${n2(fr.w)}V${n2(fr.h)}H0Z" fill="${mix(M.tileS, INK, 0.55)}"/>${us}`; };
 
 // ---------------------------------------------------------------- the stove
 function stove() {
@@ -405,11 +413,25 @@ function nail(mode) {
 }
 
 // ---------------------------------------------------------------- the light layer (screen space)
-function lightLayer(DO) {
-  let s = "", dgn = 0.2 + (1 - SC) * 0.1; const wq = pr(W3), id1 = LD.uid("rl"), id2 = LD.uid("rl"), id3 = LD.uid("rl");
+const LDK = { 4: 0.22, 3: 0.36, 2: 0.56, 1: 0.6, 0: 0.5, match: 0.72 }, LWM = { 4: 0.08, 3: 0.17, 2: 0.36, 1: 0.3, 0: 0.26, match: 0.4 };
+const lvMix = (T2) => { const [a, b, u] = LD.level(); return lerp(T2[a], T2[b], u); };
+// where the light of this picture comes from, in screen px: the wreath, its own direction when it is off frame (then the glow enters from that edge), the stove when no candle burns, the frame's own middle for the match
+function lightFrom(src) {
+  const [a, b, u] = LD.level(), one = (l) => { if (!src && l === "match") return [540, 1080]; const p = src ?? (l === 0 || l === "0" ? F3 : W3), z = dp(p); if (z > NEAR) { const q = pr(p); return [clamp(q.x, -170, 1250), clamp(q.y, 260, 1500)]; }
+    const th = CAM.v.yaw * D2R, d = sub3(p, CC); return [-Math.sin(th) * d[0] + Math.cos(th) * d[1] > 0 ? 1250 : -170, 860]; }; const A = one(a), B = one(b); return [lerp(A[0], B[0], u), lerp(A[1], B[1], u)];
+}
+function lightLayer(DO, src) {
+  let s = ""; const wq = pr(W3), id1 = LD.uid("rl"), id2 = LD.uid("rl"), id3 = LD.uid("rl"), id4 = LD.uid("rl"), [lx0, ly0] = lightFrom(src); let lx = lx0, ly = ly0;
   const stp = (c, f) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => `<stop offset="${u}" stop-color="${c}" stop-opacity="${n2(f(u))}"/>`).join("");
-  s += `<radialGradient id="${id1}" gradientUnits="userSpaceOnUse" cx="${n(wq.x)}" cy="${n(wq.y + 120)}" r="1250">${stp(mix(M.floorSeam, E.vig, 0.5), (u) => dgn * clamp((u - 0.25) / 0.75) ** 1.4)}</radialGradient><rect width="1080" height="1920" fill="url(#${id1})" style="mix-blend-mode:multiply"/>`;
-  if (ES > 0 && dp(F3) > NEAR) { const q = pr(F3), r = 120 * q.s;
+  // how much of the frame is the open door seen from inside: the night out there is not darkened by the room
+  let open = 0; if (CC[0] > 0 && !CUT.includes("front")) { const D = P0.DOOR, q = poly3([[0, D.y0, 0], [0, D.y1, 0], [0, D.y1, D.h], [0, D.y0, D.h]]); if (q.length > 2) { const X2 = q.map((p) => clamp(p[0], 0, 1080)), Y2 = q.map((p) => clamp(p[1], 0, 1920)); open = (Math.max(...X2) - Math.min(...X2)) * (Math.max(...Y2) - Math.min(...Y2)) / (1080 * 1920); } }
+  // from the yard the room is only seen through the door: the glow stands just inside its edge, on the side the light comes from
+  if (CC[0] < 0 && !CUT.includes("front")) { const D = P0.DOOR, q = poly3([[0, D.y0, 0], [0, D.y1, 0], [0, D.y1, D.h], [0, D.y0, D.h]]), a = Math.min(...q.map((p) => p[0])), b = Math.max(...q.map((p) => p[0])); if (q.length > 2 && b - a > 380) { lx = clamp(lx, a + 40, b - 40); ly = clamp(ly, 700, 1100); } }
+  const cx0 = CC[0] === 0 && CUT.includes("front") ? clamp(CAM.v.cx ?? 0, 0, 1080) : 0, cold = clamp(1 - lvMix({ 4: 1, 3: 1, 2: 1, 1: 1, 0: 0, match: 1 }));      // camera in the plane of the wall: the warm light stays in the room's half
+  const dk = lvMix(LDK) * (1 - 0.88 * clamp(open * 1.15)), wm = lvMix(LWM) * (1 - 0.8 * clamp(open * 1.15)), off = lx < 0 || lx > 1080, full = `<rect width="1080" height="1920"`;
+  s += `<radialGradient id="${id1}" gradientUnits="userSpaceOnUse" cx="${n(lx)}" cy="${n(ly + 60)}" r="${off ? 1560 : 1220}">${stp(E.night, (u) => dk * clamp((u - 0.16) / 0.84) ** 1.15)}</radialGradient>${full} fill="url(#${id1})" style="mix-blend-mode:multiply"/>`;
+  if (wm > 0.01) s += `<radialGradient id="${id4}" gradientUnits="userSpaceOnUse" cx="${n(lx)}" cy="${n(ly)}" r="${off ? 1050 : 760}">${stp(mix(E.lampPool, E.ember, 0.7 * cold), (u) => wm * (1 - u) ** 1.5)}</radialGradient><rect x="${n(cx0)}" width="${n(1080 - cx0)}" height="1920" fill="url(#${id4})" style="mix-blend-mode:screen"/>`;
+  if (ES > 0 && dp(F3) > NEAR) { const q = pr(F3), r = Math.min(120 * q.s, 560);
     s += `<radialGradient id="${id2}" gradientUnits="userSpaceOnUse" cx="${n(q.x)}" cy="${n(q.y)}" r="${n(r)}">${stp(E.ember, (u) => 0.5 * ES * (1 - u) ** 1.5 * (0.93 + 0.07 * Math.sin(T * 6.1)))}</radialGradient><rect x="${n(q.x - r)}" y="${n(q.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}" fill="url(#${id2})" style="mix-blend-mode:screen"/>`;
  }
   const dq = pr([0, 346, 98]); if (DO > 0 && dp([0, 346, 98]) > NEAR) { const r = 170 * dq.s; s += `<radialGradient id="${id3}" gradientUnits="userSpaceOnUse" cx="${n(dq.x)}" cy="${n(dq.y)}" r="${n(r)}">${stp(E.snowGlow, (u) => 0.14 * DO * (1 - u) ** 1.8)}</radialGradient><rect x="${n(dq.x - r)}" y="${n(dq.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}" fill="url(#${id3})" style="mix-blend-mode:screen"/>`; }
@@ -434,7 +456,7 @@ export function room(view, t = 0, o = {}) {
   let back = ceiling(); const wl = Object.entries(WALLS).filter(([, w]) => !CUT.includes(w.cut) && dot3(w.nr, sub3(CC, w.P(0, 0))) > 0).map(([k, w], i) => ({ k, w, i: Object.keys(WALLS).indexOf(k), z: dp(w.P(w.len / 2, 110)) })).sort((a, b) => b.z - a.z);
   for (const q of wl) back += paintWall(q.w, q.i);
   const bm = beams(); let furn = render(bm) + bm.map((b, i) => grainOn(b.fr.S, "u", 3, 7 + i) + grainOn(b.fr.N, "u", 3, 5 + i) + grainOn(b.fr.B, "u", 3, 2 + i)).join("") + nail(o.mirror ?? "wall");
-  const items = [[stove, corners(2, 40, 2, 42, 0, 222)], [bench, corners(38, 237, 0, 38, 0, 92)], [() => clock(o.clock ?? [11, 50]), corners(376, 400, 234, 266, 0, 208)], [shelf, corners(88, 192, 462, 480, 124, 150)], [shoes, corners(0, 36, 240, 294, 0, 16)], [post, corners(0, 10, 403, 414, 0, 222)], [() => pegs("east"), corners(386, 400, 292, 388, 90, 162)], [() => pegs("north"), corners(200, 242, 0, 12, 84, 156)], [cupboard, corners(380, 400, 90, 154, 116, 176)], [herbs, corners(190, 375, 60, 280, 170, 206)]];
+  const items = [[stove, corners(2, 40, 2, 42, 0, 222)], [bench, corners(38, 237, 0, 38, 0, 92)], [() => clock(o.clock ?? [11, 50]), corners(376, 400, 234, 266, 0, 208)], [shelf, corners(88, 192, 462, 480, 124, 150)], [shoes, corners(0, 36, 240, 294, 0, 16)], ...(Math.hypot(CC[0] - 5, CC[1] - 408) > 90 ? [[post, corners(0, 10, 403, 414, 0, 222)]] : []), [() => pegs("east"), corners(386, 400, 292, 388, 90, 162)], [() => pegs("north"), corners(200, 242, 0, 12, 84, 156)], [cupboard, corners(380, 400, 90, 154, 116, 176)], [herbs, corners(190, 375, 60, 280, 170, 206)]];
   if (!CUT.includes("front") && o.sill !== false) items.push([horse, corners(0, 12, 98, 188, 86, 102)]);
   for (let i = items.length - 1; i >= 0; i--) { if (onScr(items[i][1])) items[i] = items[i][0](); else items.splice(i, 1); }
   const tb = CUT.includes("table") || !onScr(corners(40, 122, 38, 180, 0, 100)) ? { tableBack: "", tableFront: "", parts: [], zmin: 1e9 } : tableSet(o), backI = [], frontI = [];
@@ -445,5 +467,5 @@ export function room(view, t = 0, o = {}) {
   const S = P0.STOVE, at = { wreath: at3(P0.WREATH), nail: at3(P0.WALLMIRROR), fire: at3(F3), pot: at3([21, 22, S.h + 8]), clock: at3([392, P0.CLOCKCASE[1], 100]), clockFace: at3([378, P0.CLOCKCASE[1], 163]), gap: at3([P0.SHELF.gap, Y1 - 7, P0.SHELF.h]), horse: at3(P0.WINDOW.horse),
     shoes: P0.SHOES.map(([, y]) => at3([14, y, 5])), jug: at3([...P0.JUG.slice(0, 2), 84]), bread: at3([...P0.BREAD.slice(0, 2), 78]), bowls: P0.BOWLS.map(([x, y]) => at3([x, y, 76])), chair: at3([...(typeof o.chair === "object" && o.chair.at ? o.chair.at : P0.CHAIR), 46]), tableTop: at3([81, 104, 74]),
     stockings: at3([20, 50, 96]), notch: at3([9, 408, 132]), door: at3([0, 346, 98]), window: at3([0, 143, 135]), moonPath: at3([150, 300, 0]), benchSeat: at3([137, 18, 45]), stoveTop: at3([21, 22, S.h]) };
-  return { back: bo, floor: fo, mid: mo, front, light: lightLayer(DO), at, cam: CAM, k: (x, y, h = 0) => pr([x, y, h]).s, view: V, inside };
+  return { back: bo, floor: fo, mid: mo, front, light: lightLayer(DO, o.lamp), at, cam: CAM, k: (x, y, h = 0) => pr([x, y, h]).s, view: V, inside };
 }
