@@ -42,5 +42,10 @@ Creature `folklore/cast/kuntilanak.mjs` (Mama <-> Kuntilanak on one number, hair
 2. Shot spec by an Opus helper from STORY.md + views + vo times; slice builders of 2-4 shots.
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #kuntilanak, ledger row, improvement loop, clip PR waits "merge it"). Suggest posting 11:00-15:00 Berlin.
 
+## Voices
+- All 25 lines are in `vo/`, every word heard right by Whisper, no cut ends. L25 ("I can't. She's my mama.", the door line) is the third take and still the hissiest line (82 % above 3 kHz; the kid voice also did this in Kuchisake L06). L19 is quiet and breathy on purpose.
+  Nobody has listened yet: put L25 and L19 on the list of sounds Jonny should judge in the draft.
+- L12 is read "Oh, darling. You're shaking." and lines.json says so.
+
 ## Running
-- the re-read of L19 and L25.
+- nothing. The throwaway branch `voices/kuntilanak` can be deleted by Jonny.
