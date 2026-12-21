@@ -70,7 +70,7 @@ const lobeShape = (cx, cy, r, seed) => {
 // one lobe's position after `a` frames: leaves along dir, slows, bends up (buoyancy), keeps rising a little
 function lobePos(mouth, dir, k, a, j, seed, strength) {
   let x = mouth[0], y = mouth[1];
-  const sp0 = (0.075 - j * 0.0105) * k * strength, per = (hash(seed + j * 5.1) - 0.5) * 0.5, steps = Math.floor(a);
+  const sp0 = (0.075 - j * 0.0135) * k * strength, per = (hash(seed + j * 5.1) - 0.5) * 0.5, steps = Math.floor(a);
   for (let i = 0; i <= steps; i++) {
     const dt = i === steps ? a - steps : 1; if (dt <= 0) continue;
     const bend = sm(i / 38), ang = lerp(dir + per * 20, -90, bend) * D2R, sp = sp0 * Math.exp(-i / 11) + 0.0042 * k * strength * (0.4 + bend);
@@ -329,12 +329,12 @@ export function blanket(state, a, t, o = {}) {
   } else if (state === "bundle" || state === "fall") {
     const hand = o.hand ?? "R", g = o.grip ?? (a["hand" + hand] ?? a.handR), sw = (o.swing ?? 0) * Math.sin(t * 4.2 + seed);
     if (state === "bundle") {
-      cfg.pitch = o.pitch ?? 6; S = hangSurface(g, { pp, gather: o.gather ?? 0.3, ang: sw, seed, sx: -sw * 0.8 }); at.grip = g; if (a["wr" + hand]) { const wr = a["wr" + hand]; holes.push({ pts: [wr, [g[0] + (g[0] - wr[0]) * 0.0, g[1]]], r: 0.0 }); holes.pop(); }
+      cfg.pitch = o.pitch ?? 6; S = hangSurface(g, { pp, sw: 0.58, sl: 0.62, gather: o.gather ?? 0.38, ang: sw, seed, sx: -sw * 0.8 }); at.grip = g; if (a["wr" + hand]) { const wr = a["wr" + hand]; holes.push({ pts: [wr, [g[0] + (g[0] - wr[0]) * 0.0, g[1]]], r: 0.0 }); holes.pop(); }
       const bt = S(0.5, 1); at.bottom = [bt[0], bt[1]];
     } else {
       const u = clamp(o.u ?? ((t - (o.t0 ?? 0)) * 3)), p0 = o.p0 ?? g, p1 = o.p1 ?? [p0[0], a.floor ?? p0[1] + 4 * k], w = u * u, gg = [lerp(p0[0], p1[0], w), lerp(p0[1], p1[1], w)];
       const e = sm(clamp((u - 0.3) / 0.7)), tumble = 28 * Math.sin(Math.PI * u) * (hash(seed) > 0.5 ? 1 : -1), pitch = lerp(6, o.pitch ?? 28, e);
-      const A = hangSurface(gg, { pp, gather: lerp(0.3, 0.6, u), ang: tumble, seed, sx: 0 }), B = heapSurface(p1, { pp, seed, size: o.size ?? 1 });
+      const A = hangSurface(gg, { pp, sw: lerp(0.58, 0.8, u), sl: lerp(0.62, 0.7, u), gather: lerp(0.38, 0.6, u), ang: tumble, seed, sx: 0 }), B = heapSurface(p1, { pp, seed, size: o.size ?? 1 });
       cfg.pitch = pitch; S = (uu, vv) => lerp3(A(uu, vv), B(uu, vv), e); at.centre = [lerp(p0[0], p1[0], w), lerp(p0[1], p1[1], w) + 20];
       if (u > 0.6) back += `<ellipse cx="${n(p1[0])}" cy="${n(p1[1])}" rx="${n(NU * pp * 0.34 * e)}" ry="${n(NU * pp * 0.12 * e)}" fill="${M.snowS}" opacity="0.4"/>`;
     }

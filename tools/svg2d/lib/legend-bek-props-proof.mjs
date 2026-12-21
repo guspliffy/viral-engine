@@ -163,6 +163,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1080, height: 1250 } });
   await pg.setContent(`<body style="margin:0;background:#222">${html}</body>`);
   const stamp = process.argv[3] ?? "v1";
-  await pg.screenshot({ path: `/tmp/bek-p1/props-${stamp}.png`, fullPage: true }); await b.close();
-  console.log(`/tmp/bek-p1/props-${stamp}.png`);
+  const tmp = `/tmp/bek-p1/props-${stamp}.png`; await pg.screenshot({ path: tmp, fullPage: true }); await b.close();
+  const { execFileSync } = await import("node:child_process"); execFileSync("ffmpeg", ["-v", "error", "-y", "-i", tmp, "-vf", "scale=1200:1200:force_original_aspect_ratio=decrease", "-q:v", "3", `${OUT}/props-${stamp}.jpg`]);
+  console.log(`${OUT}/props-${stamp}.jpg`);
 }

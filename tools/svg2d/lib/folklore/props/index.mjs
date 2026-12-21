@@ -75,3 +75,16 @@ export function find(tag) {
   const want = (Array.isArray(tag) ? tag : [tag]).map((t) => String(t).toLowerCase());
   return PROPS.filter((p) => want.every((t) => p.tags.some((x) => x.toLowerCase() === t)));
 }
+
+// The Black-Eyed Children (USA, about 1995): the red patchwork blanket and the wall telephone (tools/svg2d/lib/legend-bek-props.mjs, usage header there). The shelf draws the blanket as a heap on the snow (origin = centre of
+// the heap on the floor) and the phone hung on its wall, straight on (origin = centre of the housing); o.threat >= 0.55 = the dark mood, else the lamp mood. The video's own states (cape, bundle, fall, wrap, worn, breath) need a body: use BP.blanket / BP.breath.
+import * as BKL from "../../legend-bek-look.mjs";
+import * as BKP from "../../legend-bek-props.mjs";
+PROPS.push(
+  { id: "bek-blanket", kind: "blanket", video: "black-eyed", what: "red patchwork blanket, 7 x 9 patches (red / cream / ochre, stitched leaf and star motifs, bound edge), 84 x 108 cm; states cape | bundle | fall | heap | wrap | worn (BP.blanket); shelf = a heap on the snow, origin = its centre on the floor",
+    tags: ["blanket", "quilt", "patchwork", "red", "cloth", "usa", "1995", "snow", "gift"], keys: ["state", "o"], size: { len: 60, w: 75 }, look: BKL, anchor: "base",
+    draw: (st = {}, o = {}) => BKP.shelf.blanket(st, o) },
+  { id: "bek-phone", kind: "phone", video: "black-eyed", what: "cream wall telephone 15 x 34 cm: housing, rotary dial (dots) or blank push buttons, handset on its hook, coiled cord (a true spring); st.ring 0..1 shakes the handset; the handset alone is held by holdProp (grip = middle of the handle, k px per cm)",
+    tags: ["phone", "telephone", "wall", "dial", "cord", "usa", "1995", "hall"], keys: ["ring", "o"], size: { len: 60, w: 20 }, look: BKL, anchor: "centre",
+    draw: (st = {}, o = {}) => BKP.shelf.phone(st, o), hold: (k, st = {}) => BKP.holdSpec(k, st) },
+);
