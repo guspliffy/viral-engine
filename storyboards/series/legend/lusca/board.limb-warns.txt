@@ -47,3 +47,21 @@ intended S28 HAND_POP boy.L  the grab at 65.1
 intended S28 HAND_POP boy.R  the grab at 65.1
 intended S27 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
 intended S28 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
+intended S03 NECK_POP papa  the framing cut inside the shot at 5.07 (3A wide to 3B close)
+intended S03 NECK_POP boy  the framing cut inside the shot at 5.07
+intended S05 NECK_POP boy  the bow is dragged under and he tumbles down the boat: the fall is the shot
+intended S05 NECK_POP papa  the boat drops under him: he goes with it
+intended S05 FOOT_OFF papa  braced on a boat that stands at 25 deg, he hangs on the rope
+intended S06 ARM_POP papa.R  the knife chop
+intended S06 HAND_POP papa.R  the knife chop
+intended S06 PROP_POP knife  the knife goes with the chops and falls from his hand
+intended S09 NECK_POP boy  the framing cut at 17.60 (9A to 9B)
+intended S10 NECK_POP papa  the framing cut at 20.77 (10A to 10B)
+intended S10 ARM_POP papa.R  the framing cut at 20.77
+intended S15 NECK_POP papa  the framing cut at 35.43
+intended S15 NECK_POP boy  the framing cut at 35.43
+intended S24 NECK_POP boy  he comes up out of the water: the rise is the move
+intended S29 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
+intended S30 WRIST_BEND lusca.ankle  octopus arm, the hand turns round the leg
+intended S33 NECK_POP boy  he throws himself on the rope
+intended S33 HEAD_TILT boy  lying in the water, the head held up
