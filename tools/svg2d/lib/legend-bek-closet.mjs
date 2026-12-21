@@ -1,0 +1,288 @@
+// The Black-Eyed Children: THE INSIDE OF THE COAT CLOSET (design S3, 21 Dec 2026): coats, slatted door, moon stripes that fall on people, fingers through the slats.
+// ============================== USAGE ==============================
+//   import * as BC from "./legend-bek-closet.mjs";      LB.mood("dark") (or any mood) before the call; LB.resetIds() + stock resetIds() once per frame.
+//   view = a name of BW.VIEWS ("CLOSET-IN" | "CLOSET-FACE" | "CLOSET-HAND" | "CLOSET-SLIT") or a BW.view() object (lerpView ok).
+//   ORDER in a frame:  hall (others, cut "closet" / "closetSlit")  ->  K.back  ->  F.behind  ->  K.slats  ->  F.front  ->  K.coats  ->  BC.dark()  ->  people (drawStock, then BC.stripes(...) of each)  ->  K.coatsFront  ->  breath ...  ->  LB.grade() vignette grain
+//   closet(view, t = 0, o = {}) -> { back, slats, coats, coatsFront, at }          (coats is one more key than the brief: the coats must be drawn AFTER the slats, so they cannot live in back)
+//     back        ceiling, plank walls, plank floor, braided rug, boots, shelf (two hat boxes, knits, a hat), the rod, o.shadow. The door area is left open: the hall shows through it.
+//     slats       the door: 23 real slats (pitch PLAN.CLOSET.slatPitch = 9 cm; a board rises 4.4 cm toward the hall; dark face, moonlit top edge, grain), two stiles, rails, brass latch. The gap at eye height (107.5 cm) is clear.
+//     coats       9 coats on the south rod in two rows (fur collars, fair-isle borders, toggles, plaid, quilting, herringbone, scarves of border), BEHIND the people.
+//     coatsFront  2 near coats (a short quilted jacket right, a long toggle coat left); only sleeves and hems enter the frame. Draw AFTER the people.
+//     o.press 0..1 (0)   June pushed back into the coats: coatsFront slides in from outside the frame (0) to hang over June's left shoulder and the girl's right (1). Screen-anchored (FRONT), so every view gets the same picture.
+//     o.shake 0..1 (0)   rattles the slats: every board jitters up to .55 cm and twists; the gaps stay open (32).
+//     o.shadow { x, w, top? }   (30) the small dark shape that stops outside, seen through the gaps: x = centre px, w = shoulder width px, top = head top px (default the clear gap's top + 10 %). Lives in `back` (behind the slats).
+//     o.moon 0..1 (.5)   strength of the moon stripes on the set (walls, coats).   o.pitch px (default .6 head heights of June at her spot)   o.seed (3)
+//     at = { gap: [x0, y0, x1, y1] px of the clear band between two slats (SLIT: the frame's middle), door(y, h) -> {x, y, s} screen of a door-plane point (x = 700), pitchPx, k (head px of June at her spot), slatH: [23 centres, cm] }
+//   stripes(maskFn, view, t = 0, o = {}) -> svg    AFTER the drawn figure: moon stripes (E.moon toward E.snowGlow, soft hand-cut edges, 12 deg up to the right) clipped to the silhouette that maskFn() draws (a function () => svg:
+//     a stock person with ANY options incl. fine: true, the blanket ...). No log entry is added twice (head / arm / hand / leg / foot logs are cut back like bodyLight).
+//     o: at {x, y, k} (the drawStock `at`) or box [x0, y0, x1, y1] px (a blanket needs the box), a = .5, bend = .12 (stripes curve over the body), faces = {x, y, rx, ry} | [..] (faceBoxes() entries; the FIRST one gets a light stripe through its eyes),
+//        pitch = .6 (head heights k), width = .46 (light share of a pitch), tilt = 12, drift = .035 (pitches of slow sway over t), k, seed.
+//   fingers(view, t, o) -> { behind, front, at }   (32, 33) Sam's four small fingers through ONE gap right behind June's head, then covered and drawn out by a white hand.
+//     o.push 0..1 (0) the fingers come through (5.4 cm); o.cover 0..1 the white hand #d3dbe6 slides in from screen right over them; o.pull 0..1 the fingers go out ONE AFTER THE OTHER (index first), the hand leaves with the last: at pull 1 nothing is left.
+//     o.head [x, y, h] world point they hide behind (default June at spot june29, h 127); o.gap (index) overrides the gap row; o.shake as closet().  Mitten-simple: capsules with one nail; the hand is a mitten with a clear thumb and 3 lobes, seen through a window a little wider than the gap.
+//     Order: F.behind before K.slats, F.front after it. at = { anchor: [y, h] door point, px: {x, y, s}, tips: [[x, y] x 4] fingertips in px, hand: [x, y] | null }.
+//   dark(o) -> svg   the closet's base light (a flat cool wash, screen blend, o.a = .2, o.col default mix(M.sky2, E.snowGlow, .35)). After K.coats, before the people. proof: mean luminance of the 4 empty views printed by the proof.
+// Finish (PR #523): the whole frame goes through dressSet(svg, LB.M, { map: { closetWood: "wood", slat: "wood", ceil: "wood", floor: "wood", coat1: "weave", coat2: "weave", coat3: "weave", coat4: "weave", coat5: "weave" } }) by the board.
+// Colours: only LB.M / LB.E. New hex (reported): skin of Sam's fingers #f3cdb0, the white hand #d3dbe6 / #97a5bd (all three from the brief). Units: world cm (BW.PLAN), screen px 1080 x 1920. Deterministic (hash, no random, no clock).
+import * as BW from "./legend-bek-world.mjs";
+import * as LB from "./legend-bek-look.mjs";
+import { uid as suid } from "./folklore/stock/draw.mjs";
+const { M, E, n, hash, mix, lerp, clamp, INK } = LB;
+const PL = BW.PLAN, CL = PL.CLOSET, XD = CL.x, XB = CL.x + CL.depth, Y0 = CL.y0, Y1 = CL.y1, HT = CL.h, PITCH = CL.slatPitch, D2R = Math.PI / 180;
+const SKIN = "#f3cdb0", WHITE = "#d3dbe6", WHITES = "#97a5bd", STILE = 5, RISE = 2.2, GAPC = 107.5;        // slat centres 4 + 9 j: a clear gap centred at 107.5 (the CLOSET-SLIT eye height)
+const SLAT_H = Array.from({ length: 23 }, (_, j) => 4 + PITCH * j);
+const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const pd = (pts) => "M" + pts.map((p) => n(p[0]) + "," + n(p[1])).join("L") + "Z";
+const poly = (pts, fill, extra = "") => (pts.length > 2 ? `<path d="${pd(pts)}" fill="${fill}"${extra}/>` : "");
+const line = (pts, col, w, extra = "") => `<path d="M${pts.map((p) => n(p[0]) + "," + n(p[1])).join("L")}" fill="none" stroke="${col}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"${extra}/>`;
+const sm = (pts, closed = true, t = 0.5) => LB.smoothPath(pts, closed, t);
+const outl = (w, j = 1) => ` stroke="${INK}" stroke-width="${n(w)}" stroke-linejoin="round"`;
+
+// ---------------------------------------------------------------- camera context
+function ctx(view) {
+  const v = typeof view === "string" ? BW.view(view) : view, cam = BW.camera(v), th = v.yaw * D2R, pi = (v.pitch || 0) * D2R;
+  const f = [Math.cos(th) * Math.cos(pi), Math.sin(th) * Math.cos(pi), -Math.sin(pi)], r = [-Math.sin(th), Math.cos(th), 0];
+  let up = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]]; if (up[2] < 0) up = up.map((q) => -q);
+  const cl = (q) => Math.max(-9000, Math.min(9000, q)), pr = (p) => { const q = cam.project(p); return { x: cl(q.x), y: cl(q.y), s: q.s, z: q.z }; };
+  const unproj = (sx, sy, z) => { const a = (sx - v.cx) * z / v.F, b = -(sy - v.cy) * z / v.F; return [0, 1, 2].map((i) => v.C[i] + f[i] * z + r[i] * a + up[i] * b); };
+  return { v, cam, f, r, up, pr, xy: (p) => { const q = pr(p); return [q.x, q.y]; }, poly: (P3) => cam.poly(P3, 14), unproj, depth: cam.depth, slit: v.name === "CLOSET-SLIT" };
+}
+const seeOK = (C, ps, z = 22) => ps.every((p) => C.depth(p) > z);
+
+// ---------------------------------------------------------------- moon bands (screen space, shared by the set and the people)
+function bandsSvg(box, o) {
+  const [x0, y0, x1, y1] = box, P = o.P, tan = Math.tan((o.tilt ?? 12) * D2R), cx = o.cx ?? (x0 + x1) / 2, bend = o.bend ?? 0.12, hw = P * (o.width ?? 0.46) / 2, ph = o.ph ?? 0, seed = o.seed ?? 3;
+  const yl = (i, x) => ph + i * P - (x - cx) * tan + bend * (x - cx) ** 2 / P, col = o.col ?? mix(E.moon, E.snowGlow, 0.62);
+  const nx = Math.max(2, Math.min(9, Math.ceil((x1 - x0) / (P * 0.8)))), xs = Array.from({ length: nx + 1 }, (_, j) => lerp(x0, x1, j / nx));
+  const ext = (Math.abs(x0 - cx) + Math.abs(x1 - cx)) * tan + bend * Math.max((x0 - cx) ** 2, (x1 - cx) ** 2) / P, iMin = Math.floor((y0 - ph - ext) / P) - 1, iMax = Math.ceil((y1 - ph + ext) / P) + 1;
+  let s = "";
+  for (let i = iMin; i <= iMax; i++) {
+    const lo = Math.min(...xs.map((x) => yl(i, x))), hi = Math.max(...xs.map((x) => yl(i, x))); if (hi + hw < y0 || lo - hw > y1) continue;
+    for (const [g, al] of [[1.3, 0.34], [1, 0.62]]) {
+      const top = xs.map((x, j) => [x, yl(i, x) - hw * g + (hash(seed * 31 + i * 7 + j) - 0.5) * hw * 0.28]), bot = xs.map((x, j) => [x, yl(i, x) + hw * g + (hash(seed * 37 + i * 5 + j) - 0.5) * hw * 0.28]).reverse();
+      s += `<path d="${sm(top.concat(bot), true, 0.4)}" fill="${col}" fill-opacity="${n(al * (o.a ?? 0.5) * 100) / 100}"/>`;
+    }
+  }
+  return s;
+}
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
+export function stripes(maskFn, view, t = 0, o = {}) {
+  const at = o.at, k = o.k ?? at?.k ?? 140, P = (o.pitch ?? 0.6) * k, box = o.box ?? (at ? [at.x - 4 * k, at.y - 10 * k, at.x + 4 * k, at.y + 1.2 * k] : null);
+  if (!box) throw new Error("closet stripes: pass o.at {x,y,k} or o.box");
+  const faces = o.faces ? [].concat(o.faces) : [], F0 = faces[0], bend = o.bend ?? 0.12, cx = F0 ? F0.x : (box[0] + box[2]) / 2;
+  let ph = o.phase ?? 0; if (F0) ph = F0.y - 0.1 * F0.ry;
+  ph += P * (o.drift ?? 0.035) * Math.sin(t * 0.8);
+  const keep = LOGS.map((l) => (Array.isArray(globalThis[l]) ? globalThis[l].length : -1)), body = typeof maskFn === "function" ? maskFn() : maskFn;
+  LOGS.forEach((l, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[l])) globalThis[l].length = keep[i]; });
+  const [x0, y0, x1, y1] = box, fid = suid("sf"), mid = suid("sm");
+  return `<defs><filter id="${fid}" color-interpolation-filters="sRGB" x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}" filterUnits="userSpaceOnUse"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>`
+    + `<mask id="${mid}" maskUnits="userSpaceOnUse" x="${n(x0)}" y="${n(y0)}" width="${n(x1 - x0)}" height="${n(y1 - y0)}"><g filter="url(#${fid})">${body}</g></mask></defs>`
+    + `<g style="mix-blend-mode:screen" mask="url(#${mid})">${bandsSvg(box, { P, tilt: o.tilt ?? 12, width: o.width ?? 0.46, bend, cx, ph, a: o.a ?? 0.5, seed: o.seed ?? 3 })}</g>`;
+}
+
+// ---------------------------------------------------------------- planes (planks)
+function plane(C, P0, U, V, nu, base, seed, o = {}) {
+  const at = (u, v) => [0, 1, 2].map((i) => P0[i] + U[i] * u + V[i] * v); let s = "";
+  const lite = mix(base, E.moon, 0.1), dk = mix(base, INK, 0.3);
+  for (let i = 0; i < nu; i++) {
+    const u0 = i / nu, u1 = (i + 1) / nu, q = C.poly([at(u0, 0), at(u1, 0), at(u1, 1), at(u0, 1)]); if (q.length < 3) continue;
+    s += poly(q, [dk, base, mix(base, dk, 0.5), lite][Math.floor(hash(seed + i * 3) * 4)]);
+    if (seeOK(C, [at(u0, 0.5), at(u1, 0.5), at(u0, 0.05), at(u0, 0.95)], 30)) {
+      const w = u1 - u0;
+      for (const g of [0.28, 0.62]) { const uu = u0 + w * (g + (hash(seed + i * 5 + g) - 0.5) * 0.2); s += line([0, 0.3, 0.62, 1].map((v, j) => C.xy(at(uu + (hash(seed + i + j * 9) - 0.5) * w * 0.06, v))), M.closetWoodL, 1.6, ` opacity=".45"`); }
+      s += line([0, 0.25, 0.5, 0.75, 1].map((v) => C.xy(at(u1, v))), M.closetWoodL, o.lw ?? 2.4);
+    }
+  }
+  return s;
+}
+const rod = (C, x0, x1, y, h, w = 2.4) => poly(C.poly([[x0, y, h + w / 2], [x1, y, h + w / 2], [x1, y, h - w / 2], [x0, y, h - w / 2]]), M.brass, outl(1.6)) + poly(C.poly([[x0, y, h + w / 2], [x1, y, h + w / 2], [x1, y, h + w / 2 - 0.7], [x0, y, h + w / 2 - 0.7]]), mix(M.brass, E.moon, 0.25));
+
+// ---------------------------------------------------------------- billboards (coats, boots, boxes): origin (x, y) world, top at height h, front faces `face` deg; u = to the right of a viewer looking at the front, d = down
+function bb(C, x, y, h, face) {
+  const a = face * D2R, nx = Math.cos(a), ny = Math.sin(a), tx = ny, ty = -nx;
+  const W = (u, d, out = 0) => [x + tx * u + nx * out, y + ty * u + ny * out, h - d];
+  return { W, S: (u, d, out = 0) => C.xy(W(u, d, out)), s0: C.pr(W(0, 0)), ok: C.depth(W(0, 30)) > 20 && C.depth(W(0, 0)) > 20 };
+}
+const motifRow = (B, u0, u1, d0, d1, step, c1, c2, c3) => {   // a fair-isle row: ribbon, diamonds with centres, border lines
+  let s = poly([B.S(u0, d0), B.S(u1, d0), B.S(u1, d1), B.S(u0, d1)], c1);
+  const dm = (d1 - d0) * 0.4, cy = (d0 + d1) / 2, e = (d1 - d0) * 0.12;
+  for (let u = u0 + step / 2; u < u1; u += step) s += poly([B.S(u, cy - dm), B.S(u + step * 0.42, cy), B.S(u, cy + dm), B.S(u - step * 0.42, cy)], c2) + poly([B.S(u, cy - dm * 0.38), B.S(u + step * 0.16, cy), B.S(u, cy + dm * 0.38), B.S(u - step * 0.16, cy)], c3);
+  return s + poly([B.S(u0, d0), B.S(u1, d0), B.S(u1, d0 + e), B.S(u0, d0 + e)], c3) + poly([B.S(u0, d1 - e), B.S(u1, d1 - e), B.S(u1, d1), B.S(u0, d1)], c3);
+};
+const furCollar = (B, w, seed, col, shade, iw) => {
+  const N = 15, pts = [], inner = [];
+  for (let i = 0; i <= N; i++) { const u = lerp(-0.33 * w, 0.33 * w, i / N), dd = 6 + 8 * (1 - (2 * i / N - 1) ** 2) * 0.5; pts.push(B.S(u, -3 + (i % 2 ? dd + 2.5 : dd)));
+    inner.push(B.S(lerp(0.2 * w, -0.2 * w, i / N), -1.5)); }
+  const strip = (sg) => { const q = []; for (let i = 0; i <= 6; i++) q.push(B.S(sg * (0.2 * w + 1.5 * hash(seed + i)), 6 + i * 7 + (i % 2) * 1.5)); for (let i = 6; i >= 0; i--) q.push(B.S(sg * (0.2 * w - 4.5 - (i % 2) * 1.2), 8 + i * 7)); return q; };
+  const d = sm(pts.concat(inner), true, 0.55);
+  return `<path d="${d}" fill="${shade}"/>` + [-1, 1].map((sg) => `<path d="${sm(strip(sg), true, 0.5)}" fill="${col}"${outl(iw)}/>`).join("") + `<path d="${sm(pts.map((p) => [p[0], p[1] - 3]).concat(inner), true, 0.55)}" fill="${col}"/>` + LB.ink(d, iw, seed, 0.4);
+};
+const dot = (B, u, d, r, fill, iw) => { const p = B.S(u, d); return `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(r)}" fill="${fill}"${outl(iw)}/>`; };
+
+function coatSvg(C, c, t) {
+  const w = c.w, L = c.len, h0 = c.h ?? CL.rodH - 9, face = c.face + (c.sway ?? 0.8) * Math.sin(t * 0.8 + c.seed * 1.7);
+  const B = bb(C, c.x, c.y, h0, face); if (!B.ok) return "";
+  const sp = B.s0.s, iw = clamp(sp * 0.3, 2.2, 5), col = M[c.col], colT = M[c.col + "T"], colL = M[c.col + "L"], seed = c.seed, sg = (k, a = 1) => (hash(seed * 13 + k) - 0.5) * a;
+  const fur = M.bootFur, furT = M.bootFurT, cr = M.bCream, ro = M.bRed, oc = M.bOchre, st = M.bStitch, lw = clamp(sp * 0.4, 1.3, 3);
+  const body = [[-0.17 * w, -2], [-0.3 * w, 0], [-0.44 * w, 6], [-0.49 * w, 24], [-0.51 * w, L * 0.6], [-0.55 * w, L - 5], [-0.5 * w, L + 1], [-0.2 * w, L + 2 + sg(1, 2)], [0.2 * w, L + sg(2, 2)], [0.5 * w, L + 1], [0.55 * w, L - 5], [0.51 * w, L * 0.6], [0.49 * w, 24], [0.44 * w, 6], [0.3 * w, 0], [0.17 * w, -2]];
+  const bodyS = body.map(([u, d]) => B.S(u, d, 3 * Math.cos(u / w * 2.6)));
+  let s = line([B.S(-0.42 * w, 6), B.S(-0.2 * w, -3), B.S(0, -6), B.S(0.2 * w, -3), B.S(0.42 * w, 6)], M.sledRunner, clamp(sp * 1.6, 3, 9)) + line([B.S(0, -6), B.S(0, -8), B.S(0.9, -11), B.S(0.2, -14), B.S(-0.8, -12.5)], M.brass, clamp(sp * 0.7, 2, 4));
+  const centre = line([B.S(0, 2), B.S(0, L)], colL, iw * 0.9, ` opacity=".8"`);
+  const pat = {
+    toggle: () => { let q = ""; for (let r = 0; r < 4; r++) { const d = 20 + r * 12; q += poly([B.S(-0.07 * w, d - 2.2), B.S(0.07 * w, d - 2.2), B.S(0.07 * w, d + 2.2), B.S(-0.07 * w, d + 2.2)], M.closetWood, outl(iw * 0.7)) + line([B.S(-0.07 * w, d), B.S(-0.14 * w, d + 1), B.S(-0.2 * w, d)], M.sledRunner, iw * 0.8); }
+      for (const sd of [-1, 1]) q += poly([B.S(sd * 0.2 * w, 46), B.S(sd * 0.4 * w, 46), B.S(sd * 0.4 * w, 58), B.S(sd * 0.2 * w, 56)], colT, ` stroke="${colL}" stroke-width="${n(iw * 0.7)}"`);
+      return q + centre + motifRow(B, -0.56 * w, 0.56 * w, L - 15, L - 2, w * 0.16, colT, cr, ro); },
+    plaid: () => { let q = ""; for (let u = -0.55 * w; u < 0.55 * w; u += w * 0.21) q += poly([B.S(u, -2), B.S(u + w * 0.07, -2), B.S(u + w * 0.07, L + 2), B.S(u, L + 2)], mix(col, cr, 0.3), ` opacity=".7"`) + poly([B.S(u + w * 0.1, -2), B.S(u + w * 0.12, -2), B.S(u + w * 0.12, L + 2), B.S(u + w * 0.1, L + 2)], ro, ` opacity=".6"`);
+      for (let d = 8; d < L; d += 14) q += poly([B.S(-0.6 * w, d), B.S(0.6 * w, d), B.S(0.6 * w, d + 4), B.S(-0.6 * w, d + 4)], mix(col, oc, 0.38), ` opacity=".55"`) + poly([B.S(-0.6 * w, d + 7), B.S(0.6 * w, d + 7), B.S(0.6 * w, d + 8), B.S(-0.6 * w, d + 8)], cr, ` opacity=".5"`);
+      for (let r = 0; r < 3; r++) q += dot(B, 0.04 * w, 16 + r * 20, sp * 2.2, M.closetWood, iw * 0.6); return q + centre; },
+    quilt: () => { let q = "", d = ""; for (let k = -12; k <= 12; k++) { const u = k * w * 0.16; d += `M${B.S(u, -2).map(n)}L${B.S(u + (L + 4) * 0.6, L + 2).map(n)}M${B.S(u, -2).map(n)}L${B.S(u - (L + 4) * 0.6, L + 2).map(n)}`; }
+      q += `<path d="${d}" fill="none" stroke="${st}" stroke-width="${n(lw * 1.1)}" opacity=".6"/>`;
+      for (let r = 0; r < 5; r++) for (let k = -3; k <= 3; k++) { const p = B.S(k * w * 0.16 + (r % 2) * w * 0.08, 10 + r * 20); q += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(sp * 2.2)}" fill="${mix(col, cr, 0.18)}" opacity=".5"/>`; }
+      return q + centre; },
+    fair: () => motifRow(B, -0.56 * w, 0.56 * w, L - 22, L - 2, w * 0.14, colT, cr, ro) + motifRow(B, -0.5 * w, 0.5 * w, 10, 20, w * 0.11, colT, oc, cr) + centre + [0, 1, 2].map((r) => dot(B, 0, 30 + r * 14, sp * 1.5, oc, iw * 0.5)).join(""),
+    wool: () => { let d = ""; for (let r = 0; r < 9; r++) for (let u = -0.5 * w; u < 0.5 * w; u += w * 0.1) { const dd = 8 + r * (L - 14) / 9 + (r % 2) * 2; d += `M${B.S(u, dd).map(n)}L${B.S(u + w * 0.03, dd + 3).map(n)}L${B.S(u + w * 0.06, dd).map(n)}`; }
+      return `<path d="${d}" fill="none" stroke="${colT}" stroke-width="${n(lw)}" opacity=".8"/>` + centre + poly([B.S(-0.3 * w, 0), B.S(-0.02 * w, 18), B.S(-0.14 * w, 24), B.S(-0.34 * w, 4)], colT) + poly([B.S(0.3 * w, 0), B.S(0.02 * w, 18), B.S(0.14 * w, 24), B.S(0.34 * w, 4)], colT) + [0, 1].map((r) => dot(B, 0.06 * w, 30 + r * 26, sp * 2.4, M.closetWood, iw * 0.6)).join(""); },
+  };
+  let extra = pat[c.kind]();
+  if (C.moonA > 0) { const bx = bodyS.map((p) => p[0]), by = bodyS.map((p) => p[1]); extra += `<g style="mix-blend-mode:screen">${bandsSvg([Math.min(...bx), Math.min(...by), Math.max(...bx), Math.max(...by)], { P: C.bandP, tilt: 12, ph: C.bandPh, cx: 540, a: C.moonA, bend: 0.03, seed })}</g>`; }
+  s += LB.paint(bodyS, { id: LB.uid("cb"), fill: col, shade: colT, off: sp * 2.4, cols: [colT, mix(col, E.moon, 0.14)], np: 3, pa: 0.28, seed, ink: iw, extra });
+  for (const sd of [-1, 1]) {                                               // sleeves hang in front, slightly out
+    const bs = (u, d) => B.S(u, d, 5 + (d / L) * 2), sl = [[0.42, 2], [0.53, 6], [0.62, L * 0.4], [0.64, L * 0.74], [0.48, L * 0.78], [0.43, L * 0.44]].map(([u, d]) => bs(sd * u * w, d));
+    const cuff = c.kind === "quilt" || c.kind === "plaid" ? poly([bs(sd * 0.64 * w, L * 0.64), bs(sd * 0.48 * w, L * 0.66), bs(sd * 0.48 * w, L * 0.78), bs(sd * 0.64 * w, L * 0.76)], colT) : motifRow({ S: bs }, Math.min(sd * 0.64 * w, sd * 0.48 * w), Math.max(sd * 0.64 * w, sd * 0.48 * w), L * 0.64, L * 0.77, w * 0.07, colT, cr, ro);
+    s += LB.paint(sl, { id: LB.uid("cs"), fill: mix(col, colT, 0.12), shade: colT, off: sp * 1.5, side: sd, seed: seed + sd, ink: iw, extra: cuff + line([bs(sd * 0.52 * w, 8), bs(sd * 0.56 * w, L * 0.4)], colL, iw * 0.7, ` opacity=".6"`) });
+  }
+  if (c.kind === "toggle" || c.kind === "quilt") s += furCollar(B, w, seed, fur, furT, iw);
+  else if (c.kind === "fair") s += poly([B.S(-0.2 * w, -4), B.S(0.2 * w, -4), B.S(0.22 * w, 5), B.S(-0.22 * w, 5)], oc, outl(iw)) + line([B.S(-0.2 * w, 0), B.S(0.2 * w, 0)], ro, iw * 1.2) + line([B.S(-0.2 * w, 2.8), B.S(0.2 * w, 2.8)], cr, iw * 0.8);
+  return s;
+}
+const SROW = [
+  { kind: "fair", col: "coat3", x: 706, y: 130, w: 54, len: 104, face: -50, seed: 1 }, { kind: "wool", col: "coat4", x: 713, y: 131, w: 52, len: 110, face: -62, seed: 2 }, { kind: "toggle", col: "coat2", x: 718, y: 124, w: 56, len: 100, face: -42, seed: 3 },
+  { kind: "plaid", col: "coat1", x: 730, y: 126, w: 52, len: 94, face: -36, seed: 4 }, { kind: "quilt", col: "coat3", x: 732, y: 132, w: 54, len: 108, face: -56, seed: 5 }, { kind: "fair", col: "coat1", x: 743, y: 124, w: 52, len: 100, face: -30, seed: 6 },
+  { kind: "wool", col: "coat5", x: 753, y: 127, w: 54, len: 96, face: -24, seed: 7 }, { kind: "toggle", col: "coat4", x: 764, y: 124, w: 54, len: 102, face: -20, seed: 8 }, { kind: "quilt", col: "coat2", x: 776, y: 126, w: 52, len: 98, face: -16, seed: 9 },
+];
+// the near coats, screen-anchored (designed at CLOSET-IN): centre screen x at press 0 / 1, shoulder-line screen y, depth cm at F 930 (scaled with F so every view shows the same picture)
+const FRONT = [{ kind: "quilt", col: "coat1", w: 52, len: 72, sx: [1980, 1640], sy: -330, z: 36, seed: 21 }, { kind: "toggle", col: "coat2", w: 54, len: 96, sx: [-980, -740], sy: -420, z: 34, seed: 22 }];
+
+// ---------------------------------------------------------------- the door
+function slatGeom(t, o, j) {
+  const sh = clamp(o.shake ?? 0), h = SLAT_H[j];
+  return { hc: h + sh * 0.55 * Math.sin(t * 41 + j * 2.3) * (0.6 + 0.4 * hash(j + 3)), tw: sh * 0.5 * Math.sin(t * 53 + j * 1.7 + 1), dx: sh * 0.25 * Math.sin(t * 37 + j * 3.1) };
+}
+function door(C, t, o) {
+  let s = ""; const y0 = Y0 + STILE, y1 = Y1 - STILE, ink = clamp(C.pr([XD, 80, 100]).s * 0.22, 1.6, 4.5), moonEdge = mix(E.moon, E.snowGlow, 0.5);
+  SLAT_H.forEach((_, j) => {
+    const g = slatGeom(t, o, j), hi = (y) => g.hc + RISE + g.tw * (y - 80) / 56, lo = (y) => g.hc - RISE + g.tw * (y - 80) / 56, ys = [y0, (y0 + y1) / 2, y1];
+    const face = C.poly([...ys.map((y) => [XD + 3 + g.dx, y, lo(y)]), ...[...ys].reverse().map((y) => [XD - 2 + g.dx, y, hi(y)])]); if (face.length < 3) return;
+    const E1 = (x, f, y) => [x + g.dx, y, f(y)];
+    s += poly(face, M.slat) + poly(C.poly([E1(XD - 2, hi, y0), E1(XD - 2, hi, y1), [XD - 2 + g.dx, y1, hi(y1) - 1.1], [XD - 2 + g.dx, y0, hi(y0) - 1.1]]), moonEdge, ` opacity=".85"`)
+      + poly(C.poly([E1(XD + 3, lo, y0), E1(XD + 3, lo, y1), [XD + 3 + g.dx, y1, lo(y1) + 1.3], [XD + 3 + g.dx, y0, lo(y0) + 1.3]]), M.slatL, ` opacity=".75"`);
+    if (seeOK(C, [[XD, 80, g.hc]], 25)) for (const hf of [0.3, 0.6]) s += line([y0 + 4, y0 + 20 + hash(j) * 20, (y0 + y1) / 2 + hash(j + 1) * 15, y1 - 22 - hash(j + 2) * 15, y1 - 4].map((yy) => C.xy([XD + 0.5 + g.dx, yy, lo(yy) + (hi(yy) - lo(yy)) * (hf + (hash(j + yy) - 0.5) * 0.12)])), M.slatT, 1.5, ` opacity=".7"`);
+    s += line([C.xy(E1(XD - 2, hi, y0)), C.xy(E1(XD - 2, hi, y1))], M.slatL, ink * 0.5, ` opacity=".5"`) + line([C.xy(E1(XD + 3, lo, y0)), C.xy(E1(XD + 3, lo, y1))], INK, ink);
+  });
+  const box = (x0, x1, ya, yb, ha, hb, col) => poly(C.poly([[x1, ya, ha], [x1, yb, ha], [x1, yb, hb], [x1, ya, hb]]), col, outl(ink)) + poly(C.poly([[x0, ya, ha], [x1, ya, ha], [x1, ya, hb], [x0, ya, hb]]), mix(col, M.closetWoodT, 0.5), outl(ink)) + poly(C.poly([[x0, yb, ha], [x1, yb, ha], [x1, yb, hb], [x0, yb, hb]]), mix(col, E.moon, 0.1), outl(ink));
+  const wd = mix(M.closetWood, E.moon, 0.09);
+  s += box(XD - 3, XD + 4, Y1 - STILE, Y1, 0, HT, wd) + box(XD - 3, XD + 4, Y0, Y0 + STILE, 0, HT, wd) + box(XD - 3, XD + 4, Y0, Y1, HT - 8, HT, wd) + box(XD - 3, XD + 4, Y0, Y1, 0, 9, wd);
+  s += poly(C.poly([[XD + 4.2, Y1 - STILE - 5, 96], [XD + 4.2, Y1 - STILE + 0.5, 96], [XD + 4.2, Y1 - STILE + 0.5, 100], [XD + 4.2, Y1 - STILE - 5, 100]]), M.brassT, outl(ink * 0.7)) + poly(C.poly([[XD + 4.2, Y1 - STILE + 0.5, 96.5], [XD + 4.2, Y1 - STILE + 6, 96.5], [XD + 4.2, Y1 - STILE + 6, 99.5], [XD + 4.2, Y1 - STILE + 0.5, 99.5]]), M.brass, outl(ink * 0.7));
+  for (const hh of [30, 170]) { const q = C.pr([XD + 4.2, Y1 - STILE / 2, hh]); s += `<circle cx="${n(q.x)}" cy="${n(q.y)}" r="${n(clamp(q.s * 0.45, 1.5, 6))}" fill="${M.brass}" stroke="${INK}" stroke-width="1.4"/>`; }
+  return s;
+}
+function gapOf(C) {
+  const hl = SLAT_H.findIndex((h) => h > GAPC), lo = SLAT_H[hl - 1] + RISE, hi = SLAT_H[hl] - RISE;
+  const q = [[Y0 + STILE, lo], [Y1 - STILE, lo], [Y1 - STILE, hi], [Y0 + STILE, hi]].map(([y, h]) => C.xy([XD, y, h]));
+  return [clamp(Math.min(...q.map((p) => p[0])), 0, 1080), Math.min(...q.map((p) => p[1])), clamp(Math.max(...q.map((p) => p[0])), 0, 1080), Math.max(...q.map((p) => p[1]))];
+}
+
+// ---------------------------------------------------------------- shelf things, boots, rug
+function shelf(C) {
+  let s = ""; const hs = 192, ink = clamp(C.pr([740, 130, hs]).s * 0.2, 1.6, 4);
+  s += poly(C.poly([[XD, 116, hs], [XB, 116, hs], [XB, Y1, hs], [XD, Y1, hs]]), mix(M.closetWood, E.moon, 0.12), outl(ink)) + poly(C.poly([[XD, 116, hs], [XB, 116, hs], [XB, 116, hs - 3], [XD, 116, hs - 3]]), M.closetWoodT, outl(ink));
+  const item = (x, kind, w, h) => {
+    const B = bb(C, x, 125, hs + h, -45); if (!B.ok) return ""; const sp = B.s0.s, iw = clamp(sp * 0.3, 1.8, 4); let q = "";
+    if (kind === "box") q += `<ellipse cx="${n(B.S(0, 0)[0])}" cy="${n(B.S(0, 0)[1])}" rx="${n(w / 2 * sp)}" ry="${n(w * 0.12 * sp)}" fill="${mix(M.rug1, E.moon, 0.06)}"${outl(iw)}/>`
+      + poly([[-w / 2, 0], [w / 2, 0], [w / 2, h * 0.32], [-w / 2, h * 0.32]].map(([u, d]) => B.S(u, d)), M.rug1, outl(iw)) + poly([[-w / 2 + 0.6, h * 0.32], [w / 2 - 0.6, h * 0.32], [w / 2 - 0.6, h], [-w / 2 + 0.6, h]].map(([u, d]) => B.S(u, d)), M.rug2, outl(iw)) + motifRow(B, -w / 2 + 1, w / 2 - 1, h * 0.5, h * 0.85, w * 0.2, M.rug3, M.rug1, M.rug2);
+    else if (kind === "knits") [[M.coat3, M.bCream], [M.rug1, M.bOchre], [M.coat4, M.bCream]].forEach(([c1, c2], i) => { const d0 = h - (i + 1) * h / 3; q += poly([B.S(-w / 2, d0), B.S(w / 2, d0), B.S(w / 2 + 0.5, d0 + h / 3), B.S(-w / 2 - 0.5, d0 + h / 3)], c1, outl(iw)) + [0.2, 0.5, 0.8].map((f2) => line([B.S(-w / 2 + 1, d0 + h / 3 * f2), B.S(w / 2 - 1, d0 + h / 3 * f2)], c2, clamp(sp * 0.7, 1.5, 3.5))).join(""); });
+    else q += poly([[-w / 2, h], [-w / 2 + 0.5, h * 0.4], [-w * 0.25, 0.5], [0, -1], [w * 0.25, 0.5], [w / 2 - 0.5, h * 0.4], [w / 2, h]].map(([u, d]) => B.S(u, d)), M.rug1, outl(iw)) + motifRow(B, -w / 2 + 0.3, w / 2 - 0.3, h * 0.55, h * 0.9, w * 0.2, M.rug1T, M.bCream, M.bOchre) + dot(B, 0, -2.5, sp * 2.6, M.bCream, iw);
+    return q;
+  };
+  return s + item(708, "box", 24, 15) + item(724, "knits", 24, 12) + item(740, "hat", 16, 12) + item(754, "box", 30, 13) + item(772, "knits", 22, 11) + item(786, "hat", 15, 11);
+}
+function boots(C) {
+  let s = ""; [[715, 128, -55, 22, M.boot], [724, 128, -50, 20, M.bootFur], [738, 128, -42, 24, M.boot], [754, 127, -36, 18, M.boot], [770, 128, -30, 21, M.bootFur]].forEach(([x, y, face, h, col]) => {
+    const B = bb(C, x, y, h, face); if (!B.ok) return; const iw = clamp(B.s0.s * 0.3, 1.8, 4);
+    s += poly([[-5.4, 0], [5.4, 0], [6, h * 0.55], [5.4, h], [-5.4, h], [-6, h * 0.55]].map(([u, d]) => B.S(u, d)), col, outl(iw)) + poly([[-6, h - 7], [6, h - 7], [7.5, h - 1], [-7.5, h - 1]].map(([u, d]) => B.S(u, d)), M.bootT, outl(iw)) + [4, 8].map((d) => line([B.S(-4.2, d), B.S(4.2, d)], M.bStitch, iw * 0.5, ` opacity=".7"`)).join("");
+  });
+  return s;
+}
+function rug(C) {
+  let s = ""; const cx = 740, cy = 74;
+  for (const [f, col] of [[1, M.rug1], [0.82, M.rug2], [0.66, M.rug3], [0.5, M.rug4], [0.34, M.rug1], [0.18, M.rug2]]) s += poly(C.poly(Array.from({ length: 28 }, (_, i) => [cx + Math.cos(i / 28 * 6.2832) * 52 * f, cy + Math.sin(i / 28 * 6.2832) * 42 * f, 0.2])), col, f === 1 ? outl(3) : "");
+  return s;
+}
+
+// ---------------------------------------------------------------- the closet
+export function closet(view, t = 0, o = {}) {
+  const C = ctx(view), seed = o.seed ?? 3, press = clamp(o.press ?? 0), k = BW.place(C.v, "june29").k, bandP = o.pitch ?? 0.6 * k, moonA = (o.moon ?? 0.5) * 0.5;
+  C.moonA = moonA; C.bandP = bandP; C.bandPh = C.v.cy - bandP * 2.4;
+  let back = "";
+  back += plane(C, [XD, Y0, HT], [0, Y1 - Y0, 0], [XB - XD, 0, 0], 10, M.ceil, seed + 1);
+  back += plane(C, [XB, Y0, 0], [0, Y1 - Y0, 0], [0, 0, HT], 10, M.closetWood, seed + 2) + plane(C, [XD, Y0, 0], [XB - XD, 0, 0], [0, 0, HT], 9, M.closetWood, seed + 3) + plane(C, [XD, Y1, 0], [XB - XD, 0, 0], [0, 0, HT], 9, M.closetWood, seed + 4);
+  back += plane(C, [XD, Y0, 0], [0, Y1 - Y0, 0], [XB - XD, 0, 0], 10, M.floor, seed + 5, { lw: 1.6 }) + rug(C) + boots(C) + shelf(C) + rod(C, XD + 2, XB - 2, 124, CL.rodH);
+  if (moonA > 0) {                                                          // moon stripes on the south wall and the floor
+    for (const [P0, U, V] of [[[XD, Y1, 0], [XB - XD, 0, 0], [0, 0, HT]], [[XD, Y0, 0], [0, Y1 - Y0, 0], [XB - XD, 0, 0]]]) {
+      const q = C.poly([P0, [0, 1, 2].map((i) => P0[i] + U[i]), [0, 1, 2].map((i) => P0[i] + U[i] + V[i]), [0, 1, 2].map((i) => P0[i] + V[i])]);
+      if (q.length > 2) { const id = LB.uid("cq"); back += `<clipPath id="${id}"><path d="${pd(q)}"/></clipPath><g clip-path="url(#${id})" style="mix-blend-mode:screen">${bandsSvg([0, 0, 1080, 1920], { P: bandP, tilt: 12, ph: C.bandPh, cx: 540, a: moonA, bend: 0.03, seed })}</g>`; }
+    }
+  }
+  const gap = gapOf(C);
+  if (o.shadow) {
+    const sw = o.shadow, w = sw.w, top = sw.top ?? gap[1] + (gap[3] - gap[1]) * 0.1, cxs = sw.x, c0 = mix(M.tree, E.black, 0.55);
+    const body = [[cxs - w * 0.3, top + w * 0.62], [cxs - w * 0.5, top + w * 0.82], [cxs - w * 0.55, top + w * 3], [cxs + w * 0.55, top + w * 3], [cxs + w * 0.5, top + w * 0.82], [cxs + w * 0.3, top + w * 0.62]], hd = Array.from({ length: 12 }, (_, i) => [cxs + Math.cos(i / 12 * 6.2832) * w * 0.27, top + w * 0.3 + Math.sin(i / 12 * 6.2832) * w * 0.32]);
+    back += `<path d="${sm(body, true, 0.45)}" fill="${c0}"/><path d="${sm(hd, true, 0.5)}" fill="${c0}"/>`;
+  }
+  let coats = "", coatsFront = "";
+  for (const c of SROW.map((c) => ({ c, z: C.depth([c.x, c.y, 100]) })).sort((a, b) => b.z - a.z)) coats += coatSvg(C, { ...c.c, sway: 0.6 }, t);
+  for (const f of FRONT) {
+    const sx = lerp(f.sx[0], f.sx[1], ease(press)), half = 0.66 * f.w * 930 / f.z; if (sx - half > 1090 || sx + half < -10) continue;
+    const P = C.unproj(sx, f.sy, f.z * C.v.F / 930), face = Math.atan2(-C.f[1], -C.f[0]) / D2R;
+    coatsFront += coatSvg(C, { ...f, x: P[0], y: P[1], h: P[2], face, sway: 1.2 }, t);
+  }
+  return { back, slats: door(C, t, o), coats, coatsFront, at: { gap, door: (y, h) => C.pr([XD, y, h]), pitchPx: bandP, k, slatH: SLAT_H } };
+}
+
+// ---------------------------------------------------------------- Sam's fingers + the white hand
+export function fingers(view, t = 0, o = {}) {
+  const C = ctx(view), push = ease(o.push ?? 0), cover = ease(o.cover ?? 0), pullR = clamp(o.pull ?? 0), Cc = C.v.C;
+  const hd = o.head ?? [BW.SPOTS.june29.at[0], BW.SPOTS.june29.at[1], 127], u = (XD - Cc[0]) / (hd[0] - Cc[0]);
+  const ay = clamp(Cc[1] + (hd[1] - Cc[1]) * u, Y0 + 16, Y1 - 16), ah = Cc[2] + (hd[2] - Cc[2]) * u;
+  const gi = o.gap ?? SLAT_H.findIndex((h) => h > ah), hg = (SLAT_H[gi - 1] + SLAT_H[gi]) / 2, sh = o.shake ? slatGeom(t, o, gi).hc - SLAT_H[gi] : 0;
+  const skin = LB.tint(SKIN, 0.5), skinS = LB.tint(mix(SKIN, "#8a5a7a", 0.4), 0.5), nail = mix(skin, E.glint, 0.35), iw = clamp(C.pr([XD, ay, hg]).s * 0.1, 1.6, 4);
+  let behind = "", front = "", hand = null; const tips = [], Lmax = [5.4, 5.9, 5.2, 4.3], Rr = 0.88;
+  const arc = (P, r, a0, a1) => Array.from({ length: 7 }, (_, j) => { const a = a0 + (a1 - a0) * j / 6; return [P.x + Math.cos(a) * r, P.y + Math.sin(a) * r]; });
+  const cap = (xa, xb, yy, hh) => { const A = C.pr([xa, yy, hh]), B = C.pr([xb, yy, hh]), ang = Math.atan2(B.y - A.y, B.x - A.x) || 0, r0 = Rr * A.s, r1 = Rr * B.s; return { pts: arc(B, r1, ang - 1.5708, ang + 1.5708).concat(arc(A, r0, ang + 1.5708, ang + 4.7124)), B, r1, ang }; };
+  for (let i = 0; i < 4; i++) {
+    const rt = clamp((pullR * 1.5 - i * 0.28) / 0.55), ext = Lmax[i] * push * (1 - ease(rt)); if (ext < 0.15) continue;
+    const yy = ay + (i - 1.5) * 1.95, hh = hg + sh + [0.5, -0.1, 0.3, -0.5][i] + 0.35 * Math.sin(t * 2.3 + i * 1.6) * push * (1 - pullR);
+    const cb = cap(XD - 3.5, XD + 0.3, yy, hh), cf = cap(XD + 0.3, XD + ext, yy, hh), T = cf.B, ang = cf.ang, k1 = C.pr([XD + ext * 0.55, yy, hh]);
+    behind += poly(cb.pts, skinS, outl(iw));
+    front += poly(cf.pts, skin, outl(iw)) + `<ellipse cx="${n(T.x - Math.cos(ang) * cf.r1 * 0.3)}" cy="${n(T.y - Math.sin(ang) * cf.r1 * 0.3 - cf.r1 * 0.2)}" rx="${n(cf.r1 * 0.5)}" ry="${n(cf.r1 * 0.38)}" fill="${nail}" opacity=".8"/>`
+      + line([[k1.x - cf.r1 * 0.5 * Math.sin(ang), k1.y + cf.r1 * 0.5 * Math.cos(ang)], [k1.x + cf.r1 * 0.5 * Math.sin(ang), k1.y - cf.r1 * 0.5 * Math.cos(ang)]], skinS, iw * 0.8);
+    tips.push([T.x, T.y]);
+  }
+  const hAlpha = 1 - ease((pullR - 0.78) / 0.22);          // the white hand: a mitten from screen right, over the fingers, away with the last finger; seen through a window a little wider than the gap
+  if (cover > 0 && hAlpha > 0.01) {
+    const hx = XD + 2.2 - 6 * ease(pullR * 1.1), hy = ay + 0.5 - (1 - cover) * 16 + 3 * ease(pullR), hz = hg + sh + 0.2, Ph = (a, b) => C.xy([hx, hy + a, hz + b]), wid = LB.uid("hw");
+    const mit = [[-4, -3.1], [-0.5, -3.3], [2.6, -3.1], [4.6, -2.1], [5.6, -0.4], [5.2, 1.4], [3.8, 2.7], [1.6, 3.4], [-0.4, 3.6], [-2.4, 3.6], [-4, 3.3]], arm = [[-4, -2.6], [-30, -3], [-30, 3], [-4, 2.8]];
+    const win = [C.xy([XD, Y0 + STILE, hg - 3.4]), C.xy([XD, Y1 - STILE, hg - 3.4]), C.xy([XD, Y1 - STILE, hg + 3.4]), C.xy([XD, Y0 + STILE, hg + 3.4])];
+    front += `<clipPath id="${wid}"><path d="${pd(win)}"/></clipPath><g clip-path="url(#${wid})" opacity="${n(hAlpha * 100) / 100}"><path d="${pd(arm.map(([a, b]) => Ph(a, b)))}" fill="${WHITES}"${outl(iw)}/>`
+      + `<path d="${sm([[0.5, 3.2], [1.2, 5.6], [-0.4, 6.6], [-1.8, 5.2], [-1.6, 3.2]].map(([a, b]) => Ph(a, b)), true, 0.5)}" fill="${WHITE}"${outl(iw)}/><path d="${sm(mit.map(([a, b]) => Ph(a, b)), true, 0.5)}" fill="${WHITE}"${outl(iw)}/>`
+      + line([Ph(0.2, 1.6), Ph(3.8, 1.2)], WHITES, iw * 0.7) + line([Ph(0.4, -0.5), Ph(4.6, -0.6)], WHITES, iw * 0.7) + `</g>`;
+    hand = Ph(1, 0);
+  }
+  const P0 = C.pr([XD, ay, hg]);
+  return { behind, front, at: { anchor: [ay, hg], px: { x: P0.x, y: P0.y, s: P0.s }, tips, hand } };
+}
+
+// ---------------------------------------------------------------- base light
+export function dark(o = {}) {
+  return `<rect width="1080" height="1920" fill="${o.col ?? mix(M.sky2, E.snowGlow, 0.35)}" opacity="${n((o.a ?? 0.2) * 100) / 100}" style="mix-blend-mode:screen"/>`;
+}
