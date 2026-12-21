@@ -1,6 +1,8 @@
 // The Lusca: THE BOAT (B3, 21 Dec 2026). Placeholder header, the full usage header is written at the end of the build.
 import * as LU from "./legend-lusca-look.mjs";
 import { BOAT, boatPoint, HH, MOON } from "./legend-lusca-plan.mjs";
+import { follow } from "./folklore/stock/life.mjs";
+import { rope } from "./legend-lusca-rope.mjs";
 const { M, E, mix, hash, lerp, INK } = LU, cl = LU.clamp;
 
 // ---------------------------------------------------------------- tiny maths
@@ -145,6 +147,7 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
     box(186, 198, -3.5, 3.5, 57.4, 60.4, [mix(M.plankD, INK, 0.2), M.plank], { L: "b" });
     for (const side of [1, -1]) { const ly = side * 70; box(26, 34, ly - 3, ly + 3, 46, 47.5, [mix(M.plankD, INK, 0.4), mix(M.hullD, INK, 0.2)]); box(26.2, 27.8, ly - 0.8, ly + 0.8, 47.5, 52, [INK, M.hullD]); box(32.2, 33.8, ly - 0.8, ly + 0.8, 47.5, 52, [INK, M.hullD]); }
   }
+  const sw = swing(pose, t, o), cW = add(bp(HOOK), mul([Math.sin(sw[0]), Math.sin(sw[1]), -Math.cos(sw[0]) * Math.cos(sw[1])], 22));
   const sort = (L) => L.sort((a, b) => b.d - a.d).map((q) => q.s).join("");
   const sp = (p) => { const q = P(p); return { x: q.x, y: q.y, k: q.k }; };
   const at = (name, a = 0, b = 0) => {
@@ -153,9 +156,141 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
       case "gunNear": case "gunFar": { const c = colAt(a); return sp([a, (name === "gunNear" ? near : -near) * (c.hb - 1.8), c.gz + 1.5]); }
       case "cleat": return sp(BOAT.cleat); case "lockN": return sp([BOAT.lock[0], -BOAT.lock[1], BOAT.lock[2]]); case "lockS": return sp(BOAT.lock);
       case "bowTop": return sp([200, 0, 60]); case "transom": return sp([-206, 0, c0.gz + 1.5]); case "floor": return sp([a, b, -4]);
+      case "hook": return sp(HOOK); case "lantern": { const q = cam.project(cW); return { x: q.x, y: q.y, k: q.s * HH }; }
       case "keel": return sp([a, 0, colAt(a).kz]); case "wl": return sp([a, (b || 1) * (colAt(a).hb * 0.78), 0]);
       default: throw new Error(`boat.at: no point "${name}"`);
     }
   };
-  return { back: sort(Lb), inside: "", front: sort(Lf), glow: "", at, Q, near };
+  const hp = at("hook"), lt = lantern(at("lantern"), t, { hook: hp, light: lamp, seed: o.seed });
+  const inside = (o.cargo === false ? "" : cargo(Q, o, t)) + (o.pole === false ? "" : pole(Q)) + (o.lantern === false ? "" : lt.body);
+  return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, Q, near };
+}
+const HOOK = [178, 0, 157];
+export function swing(pose, t, o = {}) {
+  const A = o.swing ?? 1.2 + 0.18 * Math.abs(pose.roll ?? 0) + 0.1 * Math.abs(pose.pitch ?? 0), g = (tt) => [A * Math.sin(tt * 2.2) + 0.4 * A * Math.sin(tt * 3.7 + 1), 0.6 * A * Math.sin(tt * 1.9 + 2)];
+  return follow(g, t, { hz: 1.4, damp: 0.35 }).map((v) => v * Math.PI / 180);
+}
+
+// ---------------------------------------------------------------- helpers for the props
+const hull2 = (pts) => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr2 = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cr2(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (up.length > 1 && cr2(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1)); };
+const line2 = (P, col, w, op = 1) => (P.length > 1 ? `<path d="M${P.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${col}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>` : "");
+// the visible runs of a polyline of [screen point, visible] pairs
+const runs = (A) => { const R = []; let c = []; for (const [p, v] of A) { if (v) c.push(p); else { if (c.length > 1) R.push(c); c = []; } } if (c.length > 1) R.push(c); return R; };
+// an ellipsoid in the boat frame: c centre, r radii -> { sil (screen hull), at(th, ph) -> [pt, visible] }
+function ellipsoid(Q, c, r) {
+  const at = (th, ph) => { const l = [c[0] + r[0] * Math.cos(ph) * Math.cos(th), c[1] + r[1] * Math.cos(ph) * Math.sin(th), c[2] + r[2] * Math.sin(ph)], nl = [(l[0] - c[0]) / r[0] ** 2, (l[1] - c[1]) / r[1] ** 2, (l[2] - c[2]) / r[2] ** 2], w = Q.bp(l), nw = sub(Q.bp(add(l, unit(nl))), w), q = Q.P(l);
+    return [[q.x, q.y], dot(nw, sub(Q.C, w)) > 0, q.s]; };
+  const pts = []; for (let i = 0; i < 16; i++) for (let j = -3; j <= 3; j++) pts.push(at(i / 16 * Math.PI * 2, j / 3 * 1.45)[0]);
+  return { sil: hull2(pts), at };
+}
+// ---- the net heap (cork floats on the head rope): o.at [X, Y] (default 126, 0), the tilt makes it slump a little to the low end
+export function netHeap(Q, o = {}) {
+  const [cx, cy] = o.at ?? [126, 0], sx = cl(((Q.pose.pitch ?? 0) / 40), -1, 1) * 5, c = [cx + sx, cy, 22], e = ellipsoid(Q, c, [24, 30, 20]), id = LU.uid("n"), s0 = Q.P(c).s;
+  let s = `<clipPath id="${id}"><path d="${pd(e.sil)}"/></clipPath><path d="${pd(e.sil)}" fill="${mix(M.net, INK, 0.5)}" stroke="${INK}" stroke-width="${f1(Math.max(1, s0 * 0.7))}" stroke-linejoin="round"/>`;
+  const bb = [Math.min(...e.sil.map((p) => p[0])), Math.min(...e.sil.map((p) => p[1])), Math.max(...e.sil.map((p) => p[0])), Math.max(...e.sil.map((p) => p[1]))];
+  s += `<g clip-path="url(#${id})">${LU.patches(bb, [mix(M.net, INK, 0.25), M.net, mix(M.net, M.hull, 0.3)], 41, 4, 0.55)}`;
+  for (const fam of [1, -1]) for (let i = 0; i < 9; i++) s += line2(runs(Array.from({ length: 11 }, (_, q) => { const ph = -0.2 + q / 10 * 1.6; return e.at(i / 9 * Math.PI * 2 + fam * ph * 2.4, ph).slice(0, 2); })), mix(M.net, INK, 0.55), Math.max(0.9, s0 * 0.5));
+  s += "</g>";
+  for (let i = 0; i < 7; i++) { const th = 0.3 + i * 0.85 + hash(i) * 0.3, [p, v] = e.at(th, 0.35 + hash(i + 3) * 0.7); if (v) s += `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(s0 * 3.2)}" ry="${f1(s0 * 2.5)}" fill="${M.cork}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}"/><ellipse cx="${f1(p[0] - s0)}" cy="${f1(p[1] - s0 * 0.8)}" rx="${f1(s0 * 1.2)}" ry="${f1(s0 * 0.8)}" fill="${mix(M.cork, E.glint, 0.4)}" opacity=".7"/>`; }
+  return s;
+}
+// ---- the bucket: o.at [X, Y] (default 68, -24), o.tip deg (tips toward +X), o.slide cm, o.fish n pushes out of the mouth
+export function bucket(Q, o = {}) {
+  const [bx, by] = o.at ?? [68, -24], tip = (o.tip ?? 0) * Math.PI / 180, ax = [Math.sin(tip), 0, Math.cos(tip)], ux = [Math.cos(tip), 0, -Math.sin(tip)], b0 = [bx + (o.slide ?? 0), by, -4 + 11 * Math.sin(Math.abs(tip))];
+  const ring = (h, r, n = 18) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * r), [0, Math.sin(a) * r, 0])); });
+  const top = ring(26, 15), bot = ring(0, 11), T = top.map(Q.P), B = bot.map(Q.P), sil = hull2(T.map((q) => [q.x, q.y]).concat(B.map((q) => [q.x, q.y]))), s0 = Q.P(b0).s, id = LU.uid("b");
+  let s = `<clipPath id="${id}"><path d="${pd(sil)}"/></clipPath><path d="${pd(sil)}" fill="${M.bucket}" stroke="${INK}" stroke-width="${f1(Math.max(1, s0 * 0.7))}" stroke-linejoin="round"/>`;
+  const wc = Q.bp(add(b0, mul(ax, 13))), up = sub(Q.bp(add(add(b0, mul(ax, 13)), ax)), wc), seeTop = dot(up, sub(Q.C, wc)) > 0;
+  s += `<g clip-path="url(#${id})">${LU.patches([Math.min(...sil.map((p) => p[0])), Math.min(...sil.map((p) => p[1])), Math.max(...sil.map((p) => p[0])), Math.max(...sil.map((p) => p[1]))], [M.plankD, M.bucket, M.plank], 17, 3, 0.4)}`;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, f = (h, r) => add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * r), [0, Math.sin(a) * r, 0])), p0 = Q.P(f(0, 11)), p1 = Q.P(f(26, 15)), w0 = Q.bp(f(13, 13)), nw = sub(w0, Q.bp(add(b0, mul(ax, 13))));
+    if (dot(nw, sub(Q.C, w0)) > 0) s += line2([[p0.x, p0.y], [p1.x, p1.y]], mix(M.bucket, INK, 0.5), Math.max(0.8, s0 * 0.45), 0.8); }
+  for (const h of [6, 20]) s += line2(runs(Array.from({ length: 19 }, (_, i) => { const a = i / 18 * Math.PI * 2, l = add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * lerp(11, 15, h / 26)), [0, Math.sin(a) * lerp(11, 15, h / 26), 0])), q = Q.P(l), w = Q.bp(l); return [[q.x, q.y], dot(sub(w, Q.bp(add(b0, mul(ax, h)))), sub(Q.C, w)) > 0]; })), mix(M.hullD, INK, 0.45), Math.max(1.2, s0 * 1.1));
+  s += "</g>";
+  if (seeTop) { s += `<path d="${pd(T.map((q) => [q.x, q.y]))}" fill="${mix(M.bucket, INK, 0.7)}" stroke="${mix(M.plankLit, M.bucket, 0.3)}" stroke-width="${f1(Math.max(1.2, s0 * 1.2))}"/>`;
+    for (let i = 0; i < (o.fish ?? 2); i++) { const q = Q.P(add(add(b0, mul(ax, 25)), [i * 6 - 5, i % 2 * 4 - 2, 0])); s += `<path d="M${f1(q.x - s0 * 6)},${f1(q.y)}q${f1(s0 * 3)},${f1(-s0 * 4)} ${f1(s0 * 8)},${f1(-s0)}l${f1(s0 * 3)},${f1(-s0 * 2)}v${f1(s0 * 4)}l${f1(-s0 * 3)},${f1(-s0 * 0.5)}z" fill="${E.silver}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}"/>`; } }
+  const hA = Q.P(add(add(b0, mul(ax, 25)), [0, -15, 0])), hB = Q.P(add(add(b0, mul(ax, 25)), [0, 15, 0])), hC = Q.P(add(add(b0, mul(ax, 41)), [0, 0, 0]));
+  return s + line2([[hA.x, hA.y], [hC.x, hC.y - s0 * 2], [hB.x, hB.y]].length ? Array.from({ length: 13 }, (_, i) => { const u = i / 12, a = Math.PI * u; return [lerp(hA.x, hB.x, u), lerp(hA.y, hB.y, u) - Math.sin(a) * Math.hypot(hC.x - (hA.x + hB.x) / 2, hC.y - (hA.y + hB.y) / 2)]; }) : [], mix(M.hullD, INK, 0.35), Math.max(1.3, s0 * 0.9));
+}
+// ---- six silver fish: fish(list, tilt, t) -> the list slid toward the low end and flapping. tilt = pitch deg | [pitch, roll]; list = [[X, Y, ang]] (default six on the floor)
+const FISH0 = [[40, -10, 0.3], [52, 12, -0.5], [66, -18, 0.9], [78, 6, 0.1], [58, -2, 2.2], [88, -14, -0.3]];
+export function fish(list = FISH0, tilt = 0, t = 0) {
+  const [pi, ro] = Array.isArray(tilt) ? tilt : [tilt, 0];
+  return list.map(([X, Y, a], i) => { const x = cl(X + cl(pi / 22, -1, 1) * 38 * (0.6 + 0.8 * hash(i + 9)), -170, 132), y = cl(Y + cl(ro / 18, -1, 1) * 16, -22, 22), amp = 0.3 * (0.25 + 0.75 * cl(Math.abs(pi) / 20 + (i % 3 === 0 ? 0.6 : 0)));
+    return { X: x, Y: y, ang: a + amp * Math.sin(t * 17 + i * 1.7), flap: amp * Math.sin(t * 17 + i * 1.7 + 1), i }; });
+}
+export function drawFish(Q, F, o = {}) {
+  const SH = [[12, 0], [8, 2.6], [2, 3.6], [-5, 2.6], [-10, 1.2], [-16, 3.4], [-13, 0], [-16, -3.4], [-10, -1.2], [-5, -2.6], [2, -3.6], [8, -2.6]];
+  return F.slice().sort((a, b) => a.X - b.X).map((q) => {
+    const ca = Math.cos(q.ang), sa = Math.sin(q.ang), loc = (u, v) => { const bend = Math.max(0, (2 - u) / 18) ** 2 * q.flap * 10, vv = v + bend; return Q.P([q.X + u * ca - vv * sa, q.Y + u * sa + vv * ca, -3.3 + (q.i % 2) * 1.2]); }, P2 = (A) => A.map(([u, v]) => { const p = loc(u, v); return [p.x, p.y]; }), s0 = loc(0, 0).s;
+    return `<path d="${pd(P2(SH))}" fill="${E.silver}" stroke="${INK}" stroke-width="${f1(Math.max(0.9, s0 * 0.55))}" stroke-linejoin="round"/><path d="${pd(P2([[11, 0], [6, -2.2], [-2, -3], [-9, -1], [-9, 0], [-1, 1.2], [6, 1.6]]))}" fill="${E.silverD}" opacity=".85"/><circle cx="${f1(loc(8.5, 1).x)}" cy="${f1(loc(8.5, 1).y)}" r="${f1(Math.max(0.9, s0 * 0.7))}" fill="${INK}"/>`;
+  }).join("");
+}
+export const cargo = (Q, o = {}, t = 0) => (o.net === false ? "" : netHeap(Q, o)) + (o.bucket === false ? "" : bucket(Q, { ...(typeof o.bucket === "object" ? o.bucket : {}) })) + (o.fish === false ? "" : drawFish(Q, fish(o.fishList, [Q.pose.pitch ?? 0, Q.pose.roll ?? 0], t)));
+// ---- the lantern pole (foot (178, 0, 58), leans to the bow, hooks back)
+export function pole(Q) {
+  const P3 = [[178, 0, 57], [183, 0, 105], [190, 0, 158], [187, 0, 166.5], [181, 0, 166], [178, 0, 160], [178, 0, 157.5]].map((p) => Q.P(p)), s0 = P3[0].s, S = [];
+  for (let i = 0; i < P3.length - 1; i++) for (let u = 0; u < 1; u += 0.34) S.push([lerp(P3[i].x, P3[i + 1].x, u), lerp(P3[i].y, P3[i + 1].y, u)]); S.push([P3[6].x, P3[6].y]);
+  return line2(S, INK, Math.max(3, s0 * 4.4)) + line2(S, M.plank, Math.max(1.8, s0 * 3)) + line2(S.slice(0, 18).map((p) => [p[0] - s0 * 0.7, p[1]]), M.plankLit, Math.max(0.8, s0 * 0.9), 0.8);
+}
+// ---- the lantern: lantern(at = boat.at("lantern"), t, o = { hook (boat.at("hook")), light 0..1 (.6), glow, seed }) -> { body, glow, toString() }
+export function lantern(at, t = 0, o = {}) {
+  const L = o.light ?? 0.6, sc = at.k / HH, h = o.hook ?? { x: at.x, y: at.y - 22 * sc }, dx = at.x - h.x, dy = at.y - h.y, th = Math.atan2(dx, dy || 1e-3), len = Math.hypot(dx, dy) || 22 * sc, u = len / 22;   // px per cm along the hang
+  const brass = mix(E.lantern, INK, 0.62), dark = mix(E.lantern, INK, 0.82), glass = mix(brass, E.lantern, 0.3 + 0.7 * L), fl = 1 + 0.07 * Math.sin(t * 23 + 1) + 0.05 * Math.sin(t * 37), fx = 0.5 * Math.sin(t * 13);
+  const c = (v) => v * u, ink = Math.max(1, sc * 0.55);
+  let b = `<g transform="translate(${f1(h.x)},${f1(h.y)}) rotate(${f1(-th * 57.3)})">`;
+  b += `<path d="M0,0V${f1(c(8))}" stroke="${INK}" stroke-width="${f1(Math.max(1.2, sc * 0.8))}"/><circle cx="0" cy="${f1(c(9.2))}" r="${f1(c(1.7))}" fill="none" stroke="${brass}" stroke-width="${f1(Math.max(1.2, sc * 0.9))}"/>`;
+  b += `<path d="M${f1(c(-1.8))},${f1(c(10.8))}L${f1(c(1.8))},${f1(c(10.8))}L${f1(c(6))},${f1(c(14.2))}L${f1(c(-6))},${f1(c(14.2))}Z" fill="${brass}" stroke="${INK}" stroke-width="${f1(ink)}"/>`;   // hat
+  b += `<path d="M${f1(c(-5))},${f1(c(14.2))}L${f1(c(5))},${f1(c(14.2))}L${f1(c(6.6))},${f1(c(31))}L${f1(c(-6.6))},${f1(c(31))}Z" fill="${glass}" stroke="${INK}" stroke-width="${f1(ink)}"/>`;
+  b += `<path d="M${f1(c(-3.3))},${f1(c(15.5))}L${f1(c(3.3))},${f1(c(15.5))}L${f1(c(4.6))},${f1(c(29.6))}L${f1(c(-4.6))},${f1(c(29.6))}Z" fill="${mix(E.lantern, E.lanternCore, 0.5)}" opacity="${f1(0.3 + 0.7 * L)}"/>`;
+  b += `<path d="M${f1(c(fx))},${f1(c(29))}c${f1(c(-2.6))},${f1(c(-2))} ${f1(c(-2.4))},${f1(c(-6.4 * fl))} ${f1(c(fx * 0.4))},${f1(c(-10.5 * fl))}c${f1(c(2.6))},${f1(c(4.2))} ${f1(c(3))},${f1(c(8 * fl))} ${f1(c(-fx * 0.4))},${f1(c(10.5 * fl))}z" fill="${E.lanternCore}" opacity="${f1(0.4 + 0.6 * L)}"/><path d="M${f1(c(fx * 0.5))},${f1(c(28))}q${f1(c(-1))},${f1(c(-4))} 0,${f1(c(-7 * fl))}q${f1(c(1))},${f1(c(3))} 0,${f1(c(7 * fl))}z" fill="${E.glint}" opacity="${f1(L)}"/>`;
+  b += `<path d="M${f1(c(-1.8))},${f1(c(14.4))}V${f1(c(30.8))}M${f1(c(1.8))},${f1(c(14.4))}V${f1(c(30.8))}" stroke="${INK}" stroke-width="${f1(ink * 0.8)}" opacity=".7"/>`;
+  b += `<path d="M${f1(c(-7))},${f1(c(31))}L${f1(c(7))},${f1(c(31))}L${f1(c(5.5))},${f1(c(34))}L${f1(c(-5.5))},${f1(c(34))}Z" fill="${dark}" stroke="${INK}" stroke-width="${f1(ink)}"/></g>`;
+  const k = at.k, gl = o.glow === false ? "" : LU.lightBlobs(at.x, at.y, [0.5 * k, 0.95 * k, 1.6 * k], E.lantern, [0.5 * L, 0.26 * L, 0.13 * L], o.seed ?? 5, 0.92);
+  return { body: b, glow: gl, toString() { return b + gl; } };
+}
+// ---- the oars: oars(cam, pose, u, o = { idle, side: "both" | "R" | "L" }) -> { back, front, grips: { R, L }, tips: { R, L } }
+//   u 0..1 over 40 f: catch (0-.08, the blade drops in), pull (.08-.5), lift (.5-.6), return (.6-.92 feathered), drop (.92-1). R = starboard oar (the rower's right hand: he faces the stern).
+export function oars(cam, pose = {}, u = 0, o = {}) {
+  const Q = frame(cam, pose), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, lk = BOAT.lock, back = [], front = [], grips = {}, tips = {};
+  const ph = u - Math.floor(u), pull = sm((ph - 0.08) / 0.42), ret = sm((ph - 0.6) / 0.32);
+  const phi = (ph < 0.6 ? lerp(38, -30, pull) + (ph > 0.5 ? -6 * sm((ph - 0.5) / 0.1) : 0) : lerp(-36, 38, ret)) * Math.PI / 180;
+  const tipZ = ph < 0.08 ? lerp(10, -9, sm(ph / 0.08)) : ph < 0.5 ? -9 : ph < 0.6 ? lerp(-9, 12, sm((ph - 0.5) / 0.1)) : ph < 0.92 ? 12 : lerp(12, 10, sm((ph - 0.92) / 0.08)) - 0.0, feather = ph < 0.5 ? 0 : sm((ph - 0.52) / 0.1) * (1 - sm((ph - 0.9) / 0.1));
+  for (const side of o.side === "R" ? [1] : o.side === "L" ? [-1] : [1, -1]) {
+    let hd, dir, wv;
+    if (o.idle) { hd = [-106, side * 30, 28.4]; dir = [1, 0, 0]; wv = [0, 0, 1]; }
+    else { const oth = unit([Math.sin(phi), side * Math.cos(phi), (tipZ - lk[2]) / 170]); dir = oth; hd = sub([lk[0], side * lk[1], lk[2]], mul(oth, 60)); const hz = unit([-oth[1], oth[0], 0]); wv = unit(add(mul([0, 0, 1], Math.cos(feather * Math.PI / 2)), mul(hz, Math.sin(feather * Math.PI / 2)))); }
+    const pt = (s, w = 0) => Q.P(add(add(hd, mul(dir, s)), mul(wv, w))), s0 = pt(100).s, sh = [0, 18, 40, 80, 130, 160].map((s) => pt(s)).map((q) => [q.x, q.y]);
+    let g = line2(sh, INK, Math.max(2.6, s0 * 5.8)) + line2(sh, M.oar, Math.max(1.4, s0 * 4)) + line2(sh.slice(0, 3), mix(M.plankD, INK, 0.2), Math.max(1.8, s0 * 5.2)) + line2(sh.slice(2).map((p) => [p[0], p[1] - s0 * 0.8]), mix(M.oar, E.glint, 0.3), Math.max(0.8, s0 * 1), 0.7);
+    const W = [[160, 4.2], [185, 7.5], [208, 9.6], [226, 8.6]], blade = W.map(([s, w]) => pt(s, w)).concat(W.slice().reverse().map(([s, w]) => pt(s, -w))), bp2 = blade.map((q) => [q.x, q.y]);
+    g += `<path d="${pd(bp2)}" fill="${M.oar}" stroke="${INK}" stroke-width="${f1(Math.max(1, s0 * 0.8))}" stroke-linejoin="round"/>`;
+    const tipP = [[205, 9.4], [226, 8.6]].map(([s, w]) => pt(s, w)).concat([[226, -8.6], [205, -9.4]].map(([s, w]) => pt(s, w)));
+    g += `<path d="${pd(tipP.map((q) => [q.x, q.y]))}" fill="${M.stripe}" opacity=".95"/><path d="M${f1(bp2[1][0])},${f1(bp2[1][1])}L${f1(bp2[6][0])},${f1(bp2[6][1])}" stroke="${mix(M.oar, INK, 0.4)}" stroke-width="${f1(Math.max(0.8, s0 * 0.7))}" opacity=".5"/>`;
+    const gp = pt(18), key = side > 0 ? "R" : "L"; grips[key] = { x: gp.x, y: gp.y, k: gp.k }; const tp = pt(222); tips[key] = { x: tp.x, y: tp.y, k: tp.k };
+    (Q.near === side ? front : back).push(g);
+  }
+  return { back: back.join(""), front: front.join(""), grips, tips };
+}
+// ---- the knife: knife(k = px per cm, o = { sheath }) -> the holdProp spec for stock/hold.mjs (grip = the middle of the handle, blade up (-y) at rot 0, turn: true)
+export function knife(k = 1, o = {}) {
+  const draw = (x, y, rot = 0) => { const u = k, p = (a, b) => `${f1(a * u)},${f1(b * u)}`, w = Math.max(1, u * 0.35);
+    let s = `<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(rot)})">`;
+    if (!o.sheath) s += `<path d="M${p(-1.9, -4)}L${p(-1.4, -17)}Q${p(0.4, -20.5)} ${p(2, -17.5)}L${p(1.9, -4)}Z" fill="${E.silver}" stroke="${INK}" stroke-width="${f1(w)}" stroke-linejoin="round"/><path d="M${p(0.5, -4.5)}L${p(0.8, -17.5)}Q${p(1.4, -18.5)} ${p(1.9, -17.5)}L${p(1.9, -4.5)}Z" fill="${E.silverD}"/>`;
+    else s += `<path d="M${p(-2.6, -2)}L${p(-2.2, -14)}Q${p(0, -17.5)} ${p(2.2, -14)}L${p(2.6, -2)}Z" fill="${mix(M.plankD, INK, 0.3)}" stroke="${INK}" stroke-width="${f1(w)}"/><path d="M${p(-2.4, -3)}h${p(4.8, 0)}" stroke="${M.plank}" stroke-width="${f1(u * 0.9)}"/>`;
+    s += `<path d="M${p(-3, -4.4)}h${p(6, 0)}v${p(1.5, 0)}h${p(-6, 0)}z" fill="${mix(E.lantern, INK, 0.45)}" stroke="${INK}" stroke-width="${f1(w)}"/><path d="M${p(-1.9, -3)}L${p(-2.2, 5.5)}Q${p(0, 7)} ${p(2.2, 5.5)}L${p(1.9, -3)}Z" fill="${M.plank}" stroke="${INK}" stroke-width="${f1(w)}" stroke-linejoin="round"/><path d="M${p(0.4, -2.6)}L${p(0.7, 5.4)}Q${p(1.5, 5.6)} ${p(2, 5)}L${p(1.9, -3)}Z" fill="${M.plankD}"/><circle cx="${f1(0)}" cy="${f1(-0.4 * u)}" r="${f1(u * 0.35)}" fill="${INK}"/><circle cx="0" cy="${f1(2.8 * u)}" r="${f1(u * 0.35)}" fill="${INK}"/></g>`;
+    return s; };
+  return { id: "knife", grip: [0, 0], len: 28 * k, k: 1, turn: true, rot0: 0, draw };
+}
+// ---- the anchor line: cleat -> over the stem -> down. o.mode "slack" | "taut" | "cut", o.to world [x, y, h] (default 120 cm ahead of the cleat, 600 down), o.cutU 0..1 seconds*? since the cut (0 = just cut)
+export function anchorLine(cam, pose = {}, t = 0, o = {}) {
+  const bp = (p) => boatPoint(p, pose), w0 = bp(BOAT.cleat), w1 = bp([203, 0, 57]), w2 = bp([209, 0, 38]), A = o.to ?? [w2[0] + 40, w2[1] + 20, w2[2] - 600], pr = (p) => { const q = cam.project(p); return [q.x, q.y]; }, k = o.k ?? cam.project(w0).s * HH;
+  const mid = (u, d) => add(add(w2, mul(sub(A, w2), u)), d), mode = o.mode ?? "slack";
+  if (mode === "cut") {
+    const u = o.cutU ?? 0, fall = 420 * u * u, S = [w2, ...[0.2, 0.4, 0.6, 0.8, 1].map((q) => { const wave = 90 * Math.exp(-3 * u) * Math.sin(9 * u + q * 4) * (1 - q * 0.3); return add(mid(q, [wave * 0.6, wave, -fall * (1 - q * 0.5)]), [0, 0, 0]); })].map(pr);
+    return rope([w0, w1, w2].map(pr), "cutEnd", t, { k, seed: 5 }) + rope(S.slice().reverse(), "cutEnd", t, { k, seed: 9 });
+  }
+  const pts = mode === "taut" ? [w0, w1, w2, A] : [w0, w1, w2, mid(0.3, [14, 8, 0]), mid(0.65, [-12, -6, 0]), A];
+  return rope(pts.map(pr), mode === "taut" ? "taut" : "slack", t, { k, sag: 0 });
 }
