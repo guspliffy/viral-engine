@@ -27,6 +27,20 @@ export function pairSit({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", hol
   const b2 = B.girlBody("kneel", { x: x - 1.4 * k, y: y - 0.4 * k, k, t, seed: 1, lean: 1, far: N.arm, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "wonder", look: [0.9, 0.3], t, seed: 1, ...gh });
   return { svg: H2.back + b2.back + b2.front + H2.front + b2.handsUnder + H1.back + b1.back + b1.front + H1.front + N.svg + b2.hands + b1.hands, miss: b2.at.miss.far, N, H1, H2, b1, b2 };
 }
+// shot 33: the same two places, the roles swapped (key-I9)
+export function pairSwap({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
+  const b1 = B.girlBody("sitFront", { x, y, k, t, seed: 1, ...girl }), H1 = girlHead({ ...b1.at.headAt, expr: "sweetSmile", look: [-0.9, 0], t, seed: 1, hair: { mode: "loose" }, ...gh });
+  const N = B.neckHold(mode, { nape: H1.at.nape, k, t, small: true, ...hold });
+  const b2 = B.mamaBody("kneelBehind", { x: x - 1.42 * k, y: y - 0.3 * k, k, t, seed: 2, lean: 6, far: { ...N.arm, l: [0.8, 0.78] }, ...mama }), H2 = kunHead({ ...b2.at.headAt, expr: "shocked", look: [0.8, 0.8], turn: 0, t, seed: 2, hair: { mode: "back" }, ...mh });
+  return { svg: H2.back + b2.back + b2.front + H2.front + b2.handsUnder + H1.back + b1.back + b1.front + H1.front + N.svg + b2.hands + b1.hands, miss: b2.at.miss.far, N };
+}
+// shot 16: one clock for both; x = where Mama stood at phase 0
+export function pairWalk({ x = 520, y = 1590, k = 190, t = 0, phase = 0, turn = 0.6, grow = 0, girl = {}, mama = {}, stride }) {
+  const b1 = B.mamaBody("bent", { x, y, k, t, seed: 2, phase, stride, skinGrey: 0.9, nails: 0.6, ...mama }), H1 = kunHead({ ...b1.at.headAt, expr: "frightened", look: [0.8, 0], turn, t, seed: 2, hair: { mode: "back", grow } });
+  const N = B.neckHold("press", { nape: H1.at.nape, k, t, bent: 1, out: 0.16, roll: 30 });
+  const b2 = B.girlBody("tiptoe", { x: x - 1.62 * k, y: y - 0.02 * k, k, t, seed: 1, phase, stride, far: { ...N.arm, l: [0.72, 0.64] }, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "strain", look: [0.9, -0.3], t, seed: 1 });
+  return { svg: H2.back + b2.back + b2.front + H2.front + b2.handsUnder + H1.back + b1.back + b1.front + H1.front + N.svg + b2.hands + b1.hands, miss: b2.at.miss.far, N };
+}
 export const SHEETS = {
   hands() {
     KU.mood("calm"); const names = Object.keys(H.HANDS), cw = 235, cols = 8; let s = ""; const sizes = ["child", "woman", "ghost"], rows = Math.ceil(names.length / cols);
@@ -61,6 +75,8 @@ export const SHEETS = {
     const m = pairSit({ k, t: 0.5 }); s += m.svg; console.log("pair", Math.round(m.svg.length / 1024) + " KB", "miss", m.miss.toFixed(1));
     return [2160, 1920, s + `<image href="${key("key-I1")}" x="1080" width="1080" height="1920"/>`];
   },
+  swap() { KU.mood("dread"); const m = pairSwap({ k: 300, x: 670, y: 1740 }); console.log("miss", m.miss.toFixed(1)); return [2160, 1920, `<rect width="1080" height="1920" fill="#c77a35"/><rect y="1400" width="1080" height="560" fill="#7c2f3a"/>` + m.svg + `<image href="${key("key-I9")}" x="1080" width="1080" height="1920"/>`]; },
+  walk() { KU.mood("dread"); const m = pairWalk({ phase: 1, x: 400 }); console.log("miss", m.miss.toFixed(1)); return [2160, 1920, `<rect width="1080" height="1920" fill="#c77a35"/><rect y="1500" width="1080" height="560" fill="#8e4e3a"/>` + m.svg + `<image href="${key("key-I5")}" x="1080" width="1080" height="1920"/>`]; },
   ghost() {
     KU.mood("moon"); const w = 640, h = 1000, k = 105, y = 930, t = 0.6, L = [];
     const add = (lab, pose, st = {}, hd = {}) => L.push([lab, person("ghost", pose, { x: 320, y, k, t, ...st }, { hair: { mode: "back" }, ...hd }).svg]);
