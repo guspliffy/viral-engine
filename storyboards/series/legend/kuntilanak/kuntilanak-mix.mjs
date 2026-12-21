@@ -48,7 +48,8 @@ const add = (file, t0, gain, extra = "") => { if (!file) return; ins.push("-i", 
 const VOX = {
   L24: [0.56, "highpass=f=300,lowpass=f=3200,aecho=0.8:0.6:120:0.35,"],
   L22: [0.79, "lowpass=f=3800,"],
-  L18: [1.5, "equalizer=f=220:t=q:w=1:g=2.5,equalizer=f=3500:t=q:w=1:g=-1.5,aecho=0.85:0.5:38:0.18,"],
+  L02: [1.15, ""], L07: [1.2, ""], L13: [1.35, ""],
+  L18: [1.95, "equalizer=f=220:t=q:w=1:g=2.5,equalizer=f=2200:t=q:w=1.2:g=2,aecho=0.85:0.5:38:0.18,"],
 };
 for (const id of ORDER) { const [g, ex] = VOX[id] ?? [1.0, ""]; add(`${OUT}/vo/${id}.wav`, LINE[id].at, g, ex); }
 const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.05).toFixed(2)},${(l.end - a + 0.05).toFixed(2)})`);
@@ -132,7 +133,7 @@ row("score", "0 gong+strings; 3.0 climb; 6.9 gong; out 14.6-17.9; 19.2; river 22
 const k = ins.length / 2;
 const pre = `${OUT}/premaster.wav`;
 const cut = BLACK + 0.15;
-const graph = f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,highpass=f=60,atrim=0:${cut},afade=t=out:st=${cut - 0.01}:d=0.01,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out]`;
+const graph = f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,highpass=f=60,acompressor=threshold=-15dB:ratio=2.2:attack=6:release=140:knee=4,atrim=0:${cut},afade=t=out:st=${cut - 0.01}:d=0.01,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out]`;
 ff(...ins, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre);
 const m1 = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", pre, "-af", "loudnorm=I=-14:TP=-1.5:print_format=json", "-f", "null", "-"], { encoding: "utf8" }).stderr;
 const mj = JSON.parse(m1.slice(m1.lastIndexOf("{"), m1.lastIndexOf("}") + 1));
