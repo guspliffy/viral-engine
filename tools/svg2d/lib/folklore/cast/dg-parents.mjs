@@ -25,7 +25,7 @@
 //   holdHands({ p: [x, y], k, mama: { dir deg from her elbow to her hand 156, colours }, girl: { dir -80, colours: K1 / K2 names: dress dressS skin skinS }, squeeze 0..1, open 0..1 (4 fingers, 6 f apart when 0..1 lasts 26 f), away 0..1 (her hand leaves; the child's stays in the air), t }) -> { back (Mama's thumb), svg, at: { girl: [x, y], mama: [x, y] } }.  A picture on its own: k 600..1000, about 2 k wide with sleeves.
 //   handOnShoulder(p, { k, from: [x, y] Mama's shoulder, view: "back" | "front", flip, colours, t }) -> { arm, hand, svg }: her arm with the hand closed over a shoulder at p.
 //   hug28({ x, y, k, t, turn, rock, rise 0..1 the girl's smile, girl: {}, mama: {}, colours: { girl, mama } }) -> { svg, at: { girlHead, mamaHead, parts } }: Mama + the double + the shawl with heads, as key-I7b (its shawl goes round the GIRL only, DESIGN 8.6). kneelEmpty at the same spot = the mirror's half.
-// Budget: a standing parent ~35 KB, hug28 with heads ~170 KB, holdHands 45 KB. Pure functions, no state, no random.
+// Budget (without head): Mama 65 KB at k 300, 46 KB at k 90; Papa 31 / 28 KB; hug28 with heads ~170 KB, holdHands 45 KB. Pure functions, no state, no random.
 // ===================================================================
 import * as LD from "../../legend-dg-look.mjs";
 import { logLeg, logArm, logHand } from "../../limbs.mjs";
