@@ -23,7 +23,7 @@ const KNIFE_OUT = 70.2, KNIFE_DROP = 72.2;
 
 // ---- the pieces both shots share
 // geometry of the frame: feet, k, and where Papa and the boy stand (x offsets in k, from the HOLD point); the boy stands braced, Papa kneels on the near knee
-const GEO = { A: { pa: -0.85, boy: -3.15, hy: 2.35 }, B: { pa: -0.85, boy: -3.15, hy: 2.55 }, C: { pa: -0.6, boy: -2.95, hy: 1.8 } };
+const GEO = { A: { pa: -0.4, boy: -1.9, hy: 2.35 }, B: { pa: -0.5, boy: -2.55, hy: 2.55 }, C: { pa: -0.6, boy: -2.95, hy: 1.8 } };
 const geo = (c, key) => { const [px, py] = c.feet(H), k = c.k([...H, 0]), g = GEO[key]; return { px, py, k, x: px + g.pa * k, bx: px + g.boy * k, hand: (tt) => [px + (g.pa - 1.0) * k, py - g.hy * k] }; };
 const rawKnee = (c, u, key, tPapa, o = {}) => {   // Papa's raw state at shot-local u (kneelTo; the left hand is held by the boy)
   const g = geo(c, key), s = BM.kneelTo(aP(-1), Math.max(0, u), { k: g.k, x: g.x, y: g.py, yaw: -35, hand: () => g.hand(u), expr: "calm", dur: 1.4, t0: o.t0 ?? 0 });
@@ -36,14 +36,15 @@ function ankleArm(c, t, pull) {
   const L = c.ankleLayers(g, seg.a, 1.3 * k); return { mid: L.mid, over: L.over };
 }
 // the knife drawn from Papa's right hand's own grip (pose.knife 0 = the sheath is empty); after the drop it falls straight down, turning
-function knifeSvg(c, t, pa, boyHand) {
+function knifeSvg(c, t, pa) {
   if (t < KNIFE_OUT || !pa) return "";
-  const k = pa.at.k, hp = holdProp(PAPA, { ...pa.pose, wet: 0 }, pa.at, "R", { ...knife(k / 25.5), rot0: KROT });
-  if (t < KNIFE_DROP) return hp.svg;
-  const d = t - KNIFE_DROP, fall = 2400 * d * d, spin = 70 * d, g = (x, y, r) => knife(k / 25.5).draw(x, y, r);
-  return d > 0.9 ? "" : g(hp.x + 30 * d, hp.y + fall, hp.rot + spin);
+  const k = pa.at.k, hp = holdProp(PAPA, { ...pa.pose, wet: 0 }, pa.at, "R", { ...knife(k / 25.5), rot0: KROT }), g = (x, y, r) => knife(k / 25.5).draw(x, y, r);
+  const rot = 155 + 14 * sm((t - 71.30) / 0.12) * (t < 71.6 ? 1 : 0.5);   // world angle: the blade points down and away to the right, never toward the boy
+  if (t < KNIFE_DROP) return g(hp.x, hp.y, rot);
+  const d = t - KNIFE_DROP, fall = 2400 * d * d, spin = 70 * d;
+  return d > 0.9 ? "" : g(hp.x + 30 * d, hp.y + fall, rot + spin);
 }
-const KROT = 180;   // blade down (knife(k) has the blade up at rot 0; turn: true, the grip turns with the hand)
+const KROT = 240;   // blade down and away to the right (knife(k) has the blade up at rot 0; turn: true, the grip turns with the hand)
 
 // ================================================================================================ shot 29 (67.10-70.80)
 // kneel 67.10-68.50 (arm held all the way); 68.50 eyes on the small hands; 68.70 "Then it's holding you, too." ("you" 69.6 to his eyes); 69.75 the boy shakes his head once; 70.15 eyes to the rope;
@@ -58,7 +59,7 @@ const papa29raw = (c, u, key) => {
   s.pose.head = { ...(s.pose.head ?? {}), nod: (s.pose.head?.nod ?? 0) + nod };
   s.pose.breath = clamp(0.4 + 0.4 * Math.sin(TAU * t / 2.1));
   const tgt = (tt) => toHH(at, [lerp(1010, 690, sm((T29 + tt - 70.2) / 0.4)), lerp(1500, 1330, sm((T29 + tt - 70.2) / 0.4))]);
-  return kn > 0 ? reachTo(aP(-1), { ...s, Y: s.Y ?? s.yaw }, "R", tgt, { t: u, t0: KNIFE_OUT - T29 - 0.05, ramp: 0.4, step: false, lean: 0, pose: "hold", reach: 0.97 }) : s;
+  return kn > 0 ? { ...s, ...reachTo(aP(-1), { ...s, Y: s.Y ?? s.yaw }, "R", tgt, { t: u, t0: KNIFE_OUT - T29 - 0.05, ramp: 0.4, step: false, lean: 0, pose: "hold", reach: 0.97 }) } : s;
 };
 let KEY29 = "A";
 const papa29 = live(PAPA, (u) => papa29raw(CUR, u, KEY29), { seed: 3, amount: 0.5, pin: ["L", "R"] });
@@ -97,7 +98,7 @@ const papa30raw = (c, u) => {
   const lay = sm((t - 70.95) / 0.3), pull = sm((t - 71.30) / 0.12), away = sm((t - 71.5) / 0.4);
   const px = lerp(lerp(690, 500, lay), 560, pull), py = lerp(lerp(1330, 1190, lay), 1200, pull);
   const tgt = () => toHH(at, [lerp(px, 760, away), lerp(py, 1300, away)]);
-  return reachTo(aP(-1), { ...s, Y: s.Y ?? s.yaw }, "R", tgt, { t: u, t0: -5, t1: 1e9, ramp: 0.05, step: false, lean: 0, pose: t < KNIFE_DROP ? "hold" : "open", reach: 0.97 });
+  return { ...s, ...reachTo(aP(-1), { ...s, Y: s.Y ?? s.yaw }, "R", tgt, { t: u, t0: -5, t1: 1e9, ramp: 0.05, step: false, lean: 0, pose: t < KNIFE_DROP ? "hold" : "open", reach: 0.97 }) };
 };
 const papa30 = live(PAPA, (u) => papa30raw(CUR, u), { seed: 3, amount: 0.4, pin: ["L", "R"] });
 const boy30 = live(BOY, (u) => {
