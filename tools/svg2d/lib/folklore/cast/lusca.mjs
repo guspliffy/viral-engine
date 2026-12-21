@@ -14,8 +14,9 @@
 //   root [x, y] (where the arm comes from: inside the hole, or outside the frame), rootDir (deg it leaves the root), via [[x, y], ...] (bends it must pass), bow (-0.12..0.12 S-curve),
 //   k, seed (fixes phases, side of the suckers, handedness: keep it per arm for the whole shot), owner (log name, "lusca.<x>"), side 1 | -1 (handedness; the grips choose it: thumb up),
 //   trace "none" | "ring" | "cuff" | "rope" | "barnacles" (the leftover: fixed per arm for the whole film), strip (deg: +-62 = suckers on one side, 0 = facing us), sway (hh, 0.3),
-//   detail "full" (k >= 60) | "simple" (k 25-60) | "flat" (k < 25: silhouette): set "simple" on arms behind others to save weight, dark 0..1 + darkTo (colour; depth), lit 0..1 (lantern), rootDark 0..1 (the root is lost in the black), silent (no log).
-//   WEIGHT full arm + hand 25 KB, simple 11, flat 3; crowd 235 KB, forest 215, walls 350, eye 90, holeShadow 12.
+//   detail "full" (k >= 60) | "simple" (k 25-60) | "flat" (k < 25: silhouette): set "simple" on arms behind others to save weight, dark 0..1 + darkTo (colour; depth, or water: dark 0.25, darkTo M.waterMid), lit 0..1 (lantern), rootDark 0..1 + rootLen px (120: one smooth gradient, the root is lost in the black), silent (no log).
+//   path [[x, y, width px], ...] = the arm's whole way, hole -> wrist, each point with its width (instead of root / via / bow; the last point is the wrist: it follows the grip); it lies on the ground: shadow true | false
+//   WEIGHT full arm + hand 22 KB, simple 11, flat 3; crowd 260 KB, forest 223, walls 186, eye 91 (walls + eye under 300), holeShadow 12.
 //
 // ONE ARM   K.lusca({ root, target, state, dir, ...common })   the PALM lands on target, from any side; dir = the way the fingers point (default: from the root toward the target).
 //   target as a function of t: the arm's body leads, the hand comes last, the body swings past and settles. life 0..1 = drift of the hand (1; 0 = locked).
@@ -24,28 +25,29 @@
 //   curl 0..1 (or 4 numbers) closes the fingers a little more; tips [[x, y] x 4] = the fingertips stand on these points (use with "feel").
 //   K.arm(points, { k, ... }) = the arm alone (string); K.hand(state, wrist, dir, { k, side }) = the hand alone (a cut-off hand: only with the wrist hidden).
 //
-// MANY   K.crowd(13, seed, null, t, o)   frame 0 (shots 1): hands rise out of the hole, back to front; draw it over the water + sand, before the surface. o: tip (the boy's fingertips, [560, 1040]; may be a function),
+// MANY   K.crowd(13, seed, null, t, o)   13 = all 17 arms (fewer drops the far ones); frame 0 (shots 1): hands rise out of the hole, back to front; draw it over the water + sand, before the surface. o: tip (the boy's fingertips, [560, 1040]; may be a function),
 //     heroK 172 (the nearest hand; right behind it k 138 + 130), gap (px between his fingertips and the hero's: default 96 -> 26 over 1.8 s; a number or t => px), hole { cx, cy, rx, ry } (default 540, 1660, 440, 105: the arms are
 //     clipped at its front lip), hero false, rise 0..1. targets = your own list, far -> near: { p: palm [x, y], k, r: root -1..1 across the hole, dir, state, dark, trace, side, bow }. pts[i].hero marks the nearest.
 //   K.forest(line, t, { k 112, n 8, times, from 2050 })   shot 13: palms flat on the hull; line = the hull's lower edge as points; draw AFTER the hull. times[i] = when hand i lands.
 //   K.rim(line, times, t, { k, view, at, ks, leave, traces, seed })   shots 16-19: one hand per entry of times, landing at that second; line = the top of the gunwale; at[i] = 0..1 along it.
+//     roots[i] = [x, y] or { root, rootDir, via } or { path: [[x, y, w], ...] }: where hand i's arm starts, INSIDE the dark hole (it fades into M.hole); null = straight down and out of the frame. Beside the hole always give it.
 //     view "in" = we see the inside of that edge (the far gunwale: arms behind the wood); "out" = the near gunwale (arms in front of the hull). leave[i] = lets go and sinks.
-//   K.walls(t, { light, lit, reach, n 20, far 44, keep 235, deep })   shots 22-23: back = 44 far silhouettes, front = 20 near arms from the frame's sides; the hands point at light ([x, y] or t => ...) and stay `keep` px off it;
+//   K.walls(t, { light, lit, reach, n 12, far 6, keep 235, clear })   shots 22-23: back = 6 far purple arms round the eye, front = 12 near arms from the frame's sides (12 and 6 are also the most); clear { at, w } = the eye no hand covers (default = K.eye's; null = none); the hands point at light ([x, y] or t => ...) and stay `keep` px off it;
 //     lit 0..1 (0 = the light is out). Order: shaft + back + eye + boat + front.
 //
 // MOVES   (t, { targets, ...common })
 //   K.snapAt(t, { target, dir, t0 })              closes on nothing at t0 (4 f), opens again (20 f)                                         shot 2
 //   K.ropeGrip(t, { line, u, view, t0 })          closed round a line of points at u 0..1; view "palm" (fingers + thumb in front) | "back"; t0 = closes in 10 f, none = closed. Draw back + rope + front     shot 7
 //   K.edgeGrip(t, { point, normal, view, t0, leave })   one hand of rim(): up from below, on the wood at t0, 2 f squash, then the fingers work; root default straight below    16-20
-//   K.feelPath(t, { points, t0, speed, up, touch })     the fingertips WALK along points (hair, brow, nose, sleeve, rope): index, middle, ring, little in turn, 10 f each, 0.75 hh/s; up = [x, y] the open side the hand
-//                                                 hovers on; it comes down in the 0.35 s before t0; stop = s when it halts; touch: { id: "papa" } for the gates. Hidden by nothing: draw it over the face       17, 18
-//   K.closeOnRope(t, { ...the same options, points = the rope, close })            from walking to closed in 12 f at `close`. back + rope + front                             19
-//   K.rippedOff(t, { ...the same, close, rip, away })   at `rip` the line tears out toward away [x, y]: the hand is dragged, springs open, grabs nothing, draws back. .held = false once the rope is free: move the rope yourself   20
+//   K.feelPath(t, { points, t0, speed, up, touch })     the fingertips WALK along points (hair, brow, nose, sleeve, rope): index, middle, ring, little in turn, 10 f each, 0.75 hh/s; up = the open side the hand
+//                                                 hovers on; (a direction, or a point there); it comes down in the 0.35 s before t0; stop = s when it halts; touch: { id: "papa" } for the gates. Hidden by nothing: draw it over the face       17, 18
+//   K.closeOnRope(t, { ...the same options, points = the rope, close })            from walking to closed in 12 f at `close`: four finger pads on the rope, the thumb under it. wide 450 = px across the closed hand (instead of k). back + rope + front                             19
+//   K.rippedOff(t, { ...the same, close, rip, away })   at `rip` the line tears out toward away [x, y]: the hand is dragged, springs open, fingers wide for 0.4 s, `gap` 60 px off the old line, grabs nothing, draws back; wide 400 = px across the open hand (instead of k). .held = false once the rope is free: move the rope yourself   20
 //     feelPath -> closeOnRope -> rippedOff with the SAME options is one unbroken move: call rippedOff for the whole shot.
-//   K.ankleGrip(t, { seg: { a, b, r }, t0, pull })       round a leg: a = ankle end, b = up the shin, r = its half width in px (0.2-0.3 k); pull 0..1 = it tugs; t0 = closes in 8 f. back (thumb) + leg + front     27-31
+//   K.ankleGrip(t, { seg: { a, b, r }, t0, pull })       round a leg: a = ankle end, b = up the shin, r = its half width in px (0.2-0.3 k); pull 0..1 = it tugs; t0 = closes in 8 f. Fingers + thumb go behind the far edge. No root, no path = K.ANKLE_PATH (27-30: hole -> sand -> ankle, k 168). back (shadow, thumb, finger ends) + leg + front     27-31
 //   K.dragOff(t, { target, root, dir, t0, dur, state, path })   draws back to the root with what it holds, gathering speed: .at + .pts.dir = where the held thing is                     7, 23, 31
 //
-// K.eye(open, t, { at, w, light, look })          shot 22: open 0..1 (drive it 0 -> 1 in 14 f), w = the opening in px (up to 1000; whole eye 1.8 w x 1.2 w), light 0..1 (0 = sunk in black), look [-1..1, -1..1]
+// K.eye(open, t, { at, w, light, look })          shot 22: open 0..1 (drive it 0 -> 1 in 14 f), w = the opening in px (650; whole eye 2 w x 1.4 w: its folds run out of the frame at 650), light 0..1 (0 = sunk in black), look [-1..1, -1..1]
 // K.holeShadow(t, { cx, cy, rx, ry, follow, amt })   shot 8: something with three arms turns in the black once in 6 s; follow [x, y] = leans toward the boat; amt 0.62 = how far it stands out
 import * as LU from "../../legend-lusca-look.mjs";
 import { follow } from "../stock/life.mjs";
@@ -90,8 +92,8 @@ function tones(o = {}) {
 }
 
 // ================================================= the arm: centre line
-const ARM_W = [[0, 1.6], [0.12, 1.42], [0.35, 0.98], [0.7, 0.45], [1, 0.3]];   // width in hh by u = 0 root .. 1 wrist
-export function armWidth(u) { u = clamp(u); for (let i = 1; i < ARM_W.length; i++) if (u <= ARM_W[i][0]) { const [a, x] = ARM_W[i - 1], [b, y] = ARM_W[i]; return lerp(x, y, (u - a) / (b - a)); } return 0.3; }
+const ARM_W = [[0, 1.6], [0.12, 1.42], [0.35, 0.98], [0.7, 0.45], [1, 0.27]];   // width in hh by u = 0 root .. 1 wrist
+export function armWidth(u) { u = clamp(u); for (let i = 1; i < ARM_W.length; i++) if (u <= ARM_W[i][0]) { const [a, x] = ARM_W[i - 1], [b, y] = ARM_W[i]; return lerp(x, y, (u - a) / (b - a)); } return 0.27; }
 const bez = (a, b, c, d, u) => { const v = 1 - u, p = v * v * v, q = 3 * v * v * u, r = 3 * v * u * u, s = u * u * u; return [a[0] * p + b[0] * q + c[0] * r + d[0] * s, a[1] * p + b[1] * q + c[1] * r + d[1] * s]; };
 function resample(p, n) {
   const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
@@ -177,14 +179,14 @@ function skin(C, W, o) {
     g += F(band(pa, pb), T.under);
     const da = sg > 0 ? b : a; g += F(band(inS.map((s, i) => R.at(s, lerp(da(s), 0, 0.10 + 0.10 * hash(seed + i * 5.1)))), inS.map((s) => R.at(s, da(s)))), T.underD);
     if (det === "full") g += S(curve(sg > 0 ? pa : pb), T.underD, Math.max(1, iw * 0.55));
-    g += rows(det === "full" ? [[-21, 0.3, 0.2, 0], [21, 0.3, 0.2, 0.15]] : [[-21, 0.4, 0.22, 0], [21, 0.4, 0.22, 0.2]], 0.12 * R.w(0), end - 0.06 * k, T.sucker, T.suckerC, 0.46);
+    g += rows(det === "full" ? [[-21, 0.3, 0.2, 0], [21, 0.3, 0.2, 0.15]] : [[-21, 0.4, 0.22, 0], [21, 0.4, 0.22, 0.2]], 0.12 * R.w(0), end - 0.10 * k, T.sucker, T.suckerC, 0.46);
   }
   if (o.fade) {   // ragged purple skin: it starts 0.15 hand lengths below the palm, two torn layers, no plain band
     [[L - 0.35 * k, T.fade1, 0.075], [L - 0.265 * k, T.fade2, 0.055], [L - 0.17 * k, T.hand, 0.05]].forEach(([s, c, h], i) => { const m = [0, 0.5, 1].map((u) => lerp(s, L + (i === 2 ? 0.04 * k : 0), u)); g += F(`M${P2(R.at(s, -1))}` + across(R, s, -1, 1, h * k, det === "full" ? 5 - i : 3, seed + i * 7, -1, 1.5) + curve(m.map((x) => R.at(x, 1)), true) + curve(m.map((x) => R.at(x, -1)).reverse(), true) + "Z", c); });
   }
   if (o.rootDark) {   // one smooth gradient into the dark, from where the arm comes into sight (rootS) over rootLen px
     let s0 = 0; if (o.rootLip) { while (s0 < L * 0.6 && !o.rootLip(R.at(s0, 0))) s0 += 6; } const len = Math.min(o.rootLen ?? 120, (L - s0) * 0.45), col = o.rootLip ? ROOT_DARK : M.hole, id = uid("r"), a = R.at(s0, 0), z = R.at(s0 + len, 0), m = [0, 0.25, 0.5, 0.75, 1].map((x) => lerp(-0.03 * k, s0 + len, x));
-    g += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(z[0])}" y2="${f1(z[1])}">` + [[0, 1], [0.3, 0.74], [0.6, 0.32], [0.9, 0]].map(([q, v]) => `<stop offset="${q}" stop-color="${col}" stop-opacity="${f1(v * o.rootDark * 10) / 10}"/>`).join("") + `</linearGradient>` + F(band(m.map((x) => R.at(x, -1.07)), m.map((x) => R.at(x, 1.07))), `url(#${id})`);
+    g += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(z[0])}" y2="${f1(z[1])}">` + (o.rootLip ? [[0, 1], [0.3, 0.74], [0.6, 0.32], [0.9, 0]] : [[0, 1], [0.22, 0.96], [0.5, 0.5], [0.9, 0]]).map(([q, v]) => `<stop offset="${q}" stop-color="${col}" stop-opacity="${f1(v * o.rootDark * 10) / 10}"/>`).join("") + `</linearGradient>` + F(band(m.map((x) => R.at(x, -1.07)), m.map((x) => R.at(x, 1.07))), `url(#${id})`);
   }
   return { svg: g, R };
 }
@@ -192,7 +194,7 @@ function skin(C, W, o) {
 // ================================================= the hand: a small 3D skeleton (hh; u to the fingers, v across, thumb at -v, z out of the palm)
 export const HAND = { len: 1.13, palm: 0.52, wrist: 0.3 };
 const ROOT = [[0.45, -0.146], [0.485, -0.044], [0.47, 0.06], [0.41, 0.153]], FLEN = [0.635, 0.715, 0.655, 0.525], FR = [0.058, 0.06, 0.057, 0.049];
-const PALM = { th: [[-0.09, -0.12], [0.05, -0.15], [0.17, -0.19], [0.3, -0.218], [0.42, -0.214]], kn: [[0.485, -0.2], [0.515, -0.1], [0.53, 0.01], [0.505, 0.11], [0.465, 0.19]], li: [[0.4, 0.208], [0.3, 0.212], [0.17, 0.187], [0.05, 0.15], [-0.09, 0.12]] };
+const PALM = { th: [[-0.05, -0.132], [0.05, -0.15], [0.17, -0.19], [0.3, -0.218], [0.42, -0.214]], kn: [[0.485, -0.2], [0.515, -0.1], [0.53, 0.01], [0.505, 0.11], [0.465, 0.19]], li: [[0.4, 0.208], [0.3, 0.212], [0.17, 0.187], [0.05, 0.15], [-0.05, 0.132]] };
 // every state is ONE list of angles (deg) + layers; any two blend. spread / arc in the plane of the palm, flex = the three joints toward the palm side, thumb az (away from the fingers) el (toward the palm side)
 //   roll 0 = the palm faces the lens, 180 = the back; tilt + = the hand leans so that what sticks out toward the lens moves back to the wrist;  layer: b = behind the held thing, f = in front of it
 const st = (o) => ({ roll: 0, tilt: 0, spread: [-16, -5, 7, 20], arc: [6, 6, 6, 6], flex: [[10, 14, 10], [8, 12, 10], [10, 14, 10], [14, 18, 12]], az: 50, el: 8, tb: [-22, -16], te: [0, 0], tl: 1, web: 1, wrist: 0, tap: 1, thick: 1, lay: "fff f", ...o });
@@ -339,7 +341,7 @@ function pathArm(path, wrist, dir, k, t, seed, sway) {
   const q = path.map((p) => [p[0], p[1]]), wd = path.map((p) => p[2] ?? 0.6 * k), n = q.length - 1, ph = hash(seed * 3.1) * TAU; q[n] = wrist;
   const into = nrm(add(nrm(sub(wrist, q[n - 1])), dirV(dir), 1.6)), l = Math.min(0.6 * k, 0.35 * len2(sub(wrist, q[n - 1]))); q.splice(n, 0, add(wrist, into, -l)); wd.splice(n, 0, lerp(wd[n], wd[n - 1], 0.18));
   const D = smooth(q), at = [0]; let s = 0; for (let i = 1; i < D.length; i++) { s += len2(sub(D[i], D[i - 1])); if (i % 10 === 0) at.push(s); }
-  const W = (u) => { const x = clamp(u) * s; let j = 1; while (j < at.length - 1 && at[j] < x) j++; const w = lerp(wd[j - 1], wd[j], sm((x - at[j - 1]) / (at[j] - at[j - 1] || 1))); return lerp(w, Math.min(w, 0.31 * k), sm((x - s + 0.32 * k) / (0.3 * k))); };
+  const W = (u) => { const x = clamp(u) * s; let j = 1; while (j < at.length - 1 && at[j] < x) j++; const w = lerp(wd[j - 1], wd[j], sm((x - at[j - 1]) / (at[j] - at[j - 1] || 1))); return lerp(w, Math.min(w, 0.28 * k), sm((x - s + 0.32 * k) / (0.3 * k))); };
   let C = resample(D, 44); C = C.map((p, i) => { const u = i / 44, d = nrm(sub(C[Math.min(44, i + 1)], C[Math.max(0, i - 1)])), m = Math.sin(Math.PI * u) * sway * 0.2 * W(u) * Math.sin(TAU * (t / 3.4 - 1.3 * u) + ph); return [p[0] - d[1] * m, p[1] + d[0] * m]; });
   return { C: relax(C, W), W };
 }
@@ -381,9 +383,9 @@ export function crowd(n = 12, seed = 1, targets = null, t = 0, o = {}) {
   if (o.hero !== false) { const v = dirV(hdir), r = 0.80 * heroK; list.push({ p: [tip[0] - v[0] * (r + gap), tip[1] - v[1] * (r + gap)], k: heroK, r: 0.12, dir: hdir - 5, dark: 0, hero: true, trace: o.heroTrace ?? "none", rootDir: -34, bow: 0 }); }
   const id = uid("lip"), pts = []; let g = "";
   list.forEach((q, i) => {
-    const sd = seed * 10 + i, a = i / Math.max(1, list.length - 1), up = q.hero ? 0 : rise * q.k * (0.9 + 0.5 * hash(sd)) * (1 - sm((t + 0.35) / (2.2 + hash(sd + 3)))), root = [h.cx + clamp(q.r * h.rx, -h.rx + 1.15 * q.k * (q.fat ?? 1), h.rx - 1.15 * q.k * (q.fat ?? 1)), h.cy + h.ry * 1.25 + 0.35 * q.k];
+    const sd = seed * 10 + i, a = i / Math.max(1, list.length - 1), up = q.hero ? 0 : rise * q.k * (0.9 + 0.5 * hash(sd)) * (1 - sm((t + 0.35) / (2.2 + hash(sd + 3)))), root = [h.cx + clamp(q.r * h.rx, -h.rx + 1.5 * q.k * (q.fat ?? 1), h.rx - 1.5 * q.k * (q.fat ?? 1)), h.cy + h.ry * 1.25 + 0.35 * q.k];
     const tgt = [q.p[0] + (q.hero ? 0 : 0.16 * q.k * Math.sin(TAU * t / (3.2 + hash(sd)) + hash(sd * 3) * TAU)), q.p[1] + up + 0.10 * q.k * Math.sin(TAU * t / (2.7 + hash(sd + 1)) + i)];
-    const r = lusca({ root, target: tgt, via: q.via, rootDir: q.rootDir ?? -90 + q.r * 16, dir: q.dir ?? -90, state: q.state ?? (q.hero ? "open" : "reach"), k: q.k, t, seed: sd, side: q.side ?? (q.p[0] > tip[0] ? -1 : 1), bow: q.bow ?? (hash(sd * 5) - 0.5) * 0.12, trace: q.trace ?? "none", dark: q.dark ?? 0, darkTo: q.darkTo ?? mix(M.underDeep, M.hole, 0.4), rootDark: 1, rootLip: o.clip === false ? undefined : (p) => { const e = (p[0] - h.cx) / h.rx; return Math.abs(e) < 1 && p[1] < h.cy + h.ry * Math.sqrt(1 - e * e); }, strip: q.strip ?? (q.p[0] > tip[0] ? 1 : -1) * (q.hero ? 66 : 62), fat: q.fat ?? (q.hero ? 0.95 : 1), detail: q.detail ?? (q.k >= 98 ? "full" : undefined), sway: q.hero ? 0.16 : 0.3, silent: o.silent || q.k < 60, owner: `lusca.c${i}`, curl: q.hero ? [0, 1, 2, 3].map((j) => 0.10 + 0.20 * Math.sin(TAU * t / 2.4 - j * 0.5)) : undefined });
+    const r = lusca({ root, target: tgt, via: q.via, rootDir: q.rootDir ?? -90 + q.r * 16, dir: q.dir ?? -90, state: q.state ?? (q.hero ? "open" : "reach"), k: q.k, t, seed: sd, side: q.side ?? (q.p[0] > tip[0] ? -1 : 1), bow: q.bow ?? (hash(sd * 5) - 0.5) * 0.12, trace: q.trace ?? "none", dark: q.dark ?? 0, darkTo: q.darkTo ?? mix(M.underDeep, M.hole, 0.4), rootDark: 1, rootLip: o.clip === false ? undefined : (p) => { const e = (p[0] - h.cx) / h.rx; return Math.abs(e) < 1 && p[1] < h.cy + h.ry * Math.sqrt(1 - e * e); }, strip: q.strip ?? (q.p[0] > tip[0] ? 1 : -1) * (q.hero ? 66 : 62), fat: q.fat ?? (q.hero ? 0.95 : 1), detail: q.detail ?? (q.k < 125 && q.k >= 60 && !q.trace ? "simple" : undefined) ?? (q.k >= 104 ? "full" : undefined), sway: q.hero ? 0.16 : 0.3, silent: o.silent || q.k < 60, owner: `lusca.c${i}`, curl: q.hero ? [0, 1, 2, 3].map((j) => 0.10 + 0.20 * Math.sin(TAU * t / 2.4 - j * 0.5)) : undefined });
     g += r.svg; pts.push({ ...r.pts, k: q.k, hero: !!q.hero });
   });
   const body = o.clip === false ? g : `${lipClip(h, id)}<g clip-path="url(#${id})">${g}</g>`;
@@ -407,7 +409,7 @@ export function forest(line, t = 0, o = {}) {
 }
 
 // roots[i] = [x, y] or { root, rootDir, via, path, rootDark, ... }; without it the arm runs on until it is outside the frame
-const rootOf = (r, def) => (!r ? { root: def() } : Array.isArray(r) || typeof r === "function" ? { root: r, rootDir: null, rootDark: 1 } : { rootDir: null, rootDark: 1, ...r, root: r.root ?? r.path?.[0] });
+const rootOf = (r, def) => (!r ? { root: def() } : Array.isArray(r) || typeof r === "function" ? { root: r, rootDir: null, rootDark: 1, rootLen: 150 } : { rootDir: null, rootDark: 1, rootLen: 150, ...r, root: r.root ?? r.path?.[0] });
 // shots 16-19: hands come over the boat's edge one after the other. view "in" = we see the inside of that edge (the arms are behind the wood), "out" = we see the outside (the arms are in front of it)
 export function rim(line, times, t = 0, o = {}) {
   const n = times.length, k = o.k ?? 120, seed = o.seed ?? 1, L = val(line, t), outside = (p, v, kk) => { let q = p, i = 0; while (o.deep == null && i++ < 60 && q[0] > -kk && q[0] < 1080 + kk && q[1] > -kk && q[1] < 1920 + kk) q = add(q, v, 0.5 * kk); return q; }, us = o.at ?? times.map((_, i) => (i + 0.5) / n), pts = []; let back = "", front = "";
@@ -417,16 +419,16 @@ export function rim(line, times, t = 0, o = {}) {
 
 // shots 22-23: the walls of the shaft. near arms from the frame's edges, far ones as flat shapes on smaller and smaller rings; every hand follows the light
 export function walls(t = 0, o = {}) {
-  const n = Math.min(o.n ?? 14, 14), far = Math.min(o.far ?? 6, 6), clear = o.clear === undefined ? { at: [540, 1500], w: 650 } : o.clear, seed = o.seed ?? 1, c = o.centre ?? [540, 900], deep = o.deep ?? [540, 1330], light = val(o.light ?? c, t), lit = clamp(val(o.lit ?? 1, t)), reach = clamp(val(o.reach ?? 0.5, t)), keep = o.keep ?? 235, pts = []; let back = "", front = "";
+  const n = Math.min(o.n ?? 12, 12), far = Math.min(o.far ?? 6, 6), clear = o.clear === undefined ? { at: [540, 1500], w: 650 } : o.clear, seed = o.seed ?? 1, c = o.centre ?? [540, 900], deep = o.deep ?? [540, 1330], light = val(o.light ?? c, t), lit = clamp(val(o.lit ?? 1, t)), reach = clamp(val(o.reach ?? 0.5, t)), keep = o.keep ?? 235, pts = []; let back = "", front = "";
   for (let i = 0; i < far; i++) {   // the far arms: purple, ringed, out of the dark on both sides of the eye, bent up toward the light
-    const L = i % 2 ? 1 : -1, j = i >> 1, ec = clear ? clear.at : [540, 1500], k = [62, 50, 40][j] * (0.92 + 0.16 * hash(seed + i * 3)), end = [ec[0] + L * [352, 236, 128][j] + 30 * (hash(seed + i) - 0.5), ec[1] - [330, 420, 492][j] + 40 * (hash(seed + i * 4) - 0.5)], tw = nrm(sub(light, end)), tg = add(end, tw, k * (0.6 * reach + 0.25 * Math.sin(TAU * t / 3 + i)));
+    const L = i % 2 ? 1 : -1, j = i >> 1, ec = clear ? clear.at : [540, 1500], k = [62, 50, 40][j] * (0.92 + 0.16 * hash(seed + i * 3)), end = [ec[0] + L * [410, 290, 160][j] + 30 * (hash(seed + i) - 0.5), ec[1] - [390, 500, 590][j] + 40 * (hash(seed + i * 4) - 0.5)], tw = nrm(sub(light, end)), tg = add(end, tw, k * (0.6 * reach + 0.25 * Math.sin(TAU * t / 3 + i)));
     back = lusca({ root: [ec[0] + L * [640, 610, 560][j], ec[1] + [60, -90, -200][j]], rootDir: L > 0 ? 200 : -20, target: tg, k, t, seed: seed * 7 + i, state: "reach", dir: angOf(tw) + L * 16, side: -L, detail: "simple", strip: L * 62, T: farTone([0.12, 0.26, 0.38][j], lit), silent: true, bow: 0.13 * L, fat: 1 }).svg + back;
   }
   const list = Array.from({ length: n }, (_, i) => { const L = i % 2, j = Math.floor(i / 2), m = Math.ceil(n / 2), y = lerp(-60, 1960, (j + 0.5) / m) + 70 * (hash(seed + i) - 0.5), k = [138, 80, 112, 66, 150][(j + 2 * L) % 5]; return { y, L, k, i }; }).sort((a, b) => a.k - b.k);
   for (const { y, L, k, i } of list) {
     const root = [L ? 1080 + 0.9 * k : -0.9 * k, y], v = sub(light, root), d = len2(v), inn = (3.2 + 1.2 * hash(seed + i * 5)) * k * (0.75 + 0.5 * reach), l = Math.min(inn, d - keep), tw = nrm(v), tg = [root[0] + tw[0] * l, root[1] + tw[1] * l * 0.5 + 40 * (hash(seed + i * 8) - 0.5)], near = clamp(1 - (len2(sub(tg, light)) - 200) / 900);
     if (clear) { const dy = Math.abs(tg[1] - clear.at[1]) / (0.30 * clear.w + 0.8 * k), hx = 0.5 * clear.w * Math.sqrt(Math.max(0, 1 - dy * dy)) + 0.85 * k; if (dy < 1 && Math.abs(tg[0] - clear.at[0]) < hx) tg[0] = clear.at[0] + (L ? 1 : -1) * hx; }   // no hand over the iris
-    const r = lusca({ root, rootDir: (L ? 180 : 0) + 40 * (hash(seed + i * 2) - 0.5), target: tg, dir: angOf(sub(light, tg)) + 18 * (hash(seed + i * 6) - 0.5), state: "reach", k, t, seed: seed * 11 + i, side: L ? 1 : -1, trace: TRACES[i % 8], strip: (L ? 1 : -1) * (hash(seed + i) > 0.3 ? 62 : -62), dark: clamp(clamp(0.26 - 0.3 * near) + 0.6 * (1 - lit)), lit: 0.8 * lit * near, bow: 0.09 * (i % 4 < 2 ? 1 : -1), sway: 0.4, silent: o.silent || k < 60, owner: `lusca.w${i}`, detail: o.detail ?? (k > 145 ? "full" : "simple"), fat: 1 });
+    const r = lusca({ root, rootDir: (L ? 180 : 0) + 40 * (hash(seed + i * 2) - 0.5), target: tg, dir: angOf(sub(light, tg)) + 18 * (hash(seed + i * 6) - 0.5), state: "reach", k, t, seed: seed * 11 + i, side: L ? 1 : -1, trace: TRACES[i % 8], strip: (L ? 1 : -1) * (hash(seed + i) > 0.3 ? 62 : -62), dark: clamp(clamp(0.26 - 0.3 * near) + 0.6 * (1 - lit)), lit: 0.8 * lit * near, bow: 0.09 * (i % 4 < 2 ? 1 : -1), sway: 0.4, silent: o.silent || k < 60, owner: `lusca.w${i}`, detail: o.detail ?? (k > 145 && i % 3 === 0 ? "full" : "simple"), fat: 1 });
     front += r.svg; pts.push({ ...r.pts, k });
   }
   return { back, front, svg: back + front, pts };
@@ -459,9 +461,9 @@ export function edgeGrip(t, o) {
 }
 // ---- the blind hand: fingertips walk along any list of points (hair, brow, nose, sleeve, then the rope), close on it, or lose it
 //   o: points [[x, y]...] or t => points; t0 start; walk { step .25 hh, f 10 }; up = the free side of the surface (default: the root's side); close = s when it shuts on the line (12 f); rip = s when the line is torn out of it
-const WIDE = 1;   // hh across the closed hand, thumb to wrist skin
+const WIDE = [0.62, 1.08];   // hh across the hand: closed on the rope, sprung open
 function feeler(t, o) {
-  const k = o.wide ? o.wide / WIDE : o.k ?? 120, P = val(o.points, t), t0 = o.t0 ?? 0, sp = (o.speed ?? 0.75) * k, R = resample(P, 100), len = R.len, root = val(o.root, t), at = (s) => { const i = clamp(s / len) * 100, a = Math.min(99, Math.floor(i)), q = mixP(R[a], R[a + 1], i - a), ex = s < 0 ? s : s > len ? s - len : 0; return ex ? add(q, nrm(sub(R[Math.min(100, a + 1)], R[Math.max(0, a - (s > len ? 3 : 0))])), ex) : q; };
+  const k = o.wide ? o.wide / WIDE[o.rip == null ? 0 : 1] : o.k ?? 120, P = val(o.points, t), t0 = o.t0 ?? 0, sp = (o.speed ?? 0.75) * k, R = resample(P, 100), len = R.len, root = val(o.root, t), at = (s) => { const i = clamp(s / len) * 100, a = Math.min(99, Math.floor(i)), q = mixP(R[a], R[a + 1], i - a), ex = s < 0 ? s : s > len ? s - len : 0; return ex ? add(q, nrm(sub(R[Math.min(100, a + 1)], R[Math.max(0, a - (s > len ? 3 : 0))])), ex) : q; };
   const OFF = [0.31, 0.10, -0.11, -0.30], stop = o.close ?? o.stop ?? 1e9, tw = Math.max(0, Math.min(t, stop) - t0), S0 = (o.start ?? 0.34) * k, Smax = len - (o.endGap ?? 0.33) * k, C = 20 / 30, stride = sp * C;
   const body = Math.min(S0 + sp * tw, Smax), land = sm((t - t0 + 0.35) / 0.35), here = [-2, -1, 0, 1, 2].map((i) => at(body + i * 0.17 * k)), mid = here.reduce((a, b) => add(a, b), [0, 0]).map((v) => v / 5), tan = nrm(sub(at(body + 0.45 * k), at(body - 0.45 * k)));
   let n = [tan[1], -tan[0]]; const u0 = o.up ?? sub(root, mid), up = o.up && len2(u0) > 3 ? sub(u0, mid) : u0;   // a direction, or a point on the free side
@@ -473,11 +475,11 @@ function feeler(t, o) {
   const H = 0.6 * k + bob * 0.5 + (1 - land) * 0.75 * k; let wFeel = add(add(mid, n, H), f, -0.455 * k);   // the wrist that stands over the four tips
   { const rr = [-f[1], f[0]]; for (let q = 0; q < 6; q++) tips.forEach((p, i) => { const kn = add(add(wFeel, f, ROOT[i][0] * k), rr, -ROOT[i][1] * side * k), d = sub(p, kn), l = len2(d), ex = l - 0.93 * FLEN[i] * k; if (ex > 0) wFeel = add(wFeel, d, ex / l * 0.5); }); }   // the hand follows so that every foot can stand
   const c = o.close == null ? 0 : sm((t - o.close) / (12 / 30)), q = at(Math.min(S0 + sp * Math.max(0, stop - t0), Smax)), wGrip = add(q, f, -0.8 * k);
-  if (c > 0) { const hold = [0.205, 0.068, -0.068, -0.2].map((d) => add(add(q, tan, d * k), n, -0.035 * k)); for (let i = 0; i < 4; i++) tips[i] = mixP(tips[i], hold[i], c); tips.push(add(add(q, tan, 0.11 * k), n, -0.17 * k)); }   // the pads on the line, the thumb under it
+  if (c > 0) { const hold = [0.205, 0.068, -0.068, -0.2].map((d) => add(add(q, tan, d * k), n, -0.035 * k)); for (let i = 0; i < 4; i++) tips[i] = mixP(tips[i], hold[i], c); tips.push(add(add(q, tan, 0.40 * k), n, -0.14 * k)); }   // the pads on the line, the thumb under it
   let op = 0, wrist = mixP(wFeel, wGrip, c), dirN = dir, state = c > 0 ? ["feel", "pads", c] : "feel", layer, anchor = PALM_AT.feel; const held = c > 0.6 && !(o.rip != null && t >= o.rip + 2 / 30);
   if (o.rip != null && t >= o.rip) {   // the rope is torn out: the hand is dragged along, springs open, grabs nothing, draws back
     const d = t - o.rip, a0 = nrm(o.away ?? tan), an = Math.min(0, a0[0] * n[0] + a0[1] * n[1]), aw = add(a0, n, -an), pull = 0.45 * k * Math.sin(clamp(d / 0.16) * Math.PI / 2) * Math.exp(-Math.max(0, d - 0.16) * 6), back = sm((d - 0.8) / 0.8);
-    op = sm(d / 0.1); wrist = add(add(wrist, aw, pull), n, (0.36 * k + (o.gap ?? 60)) * op + back * 1.5 * k); dirN = dir + (sideFor(dir, aw, true) * side) * 14 * Math.sin(clamp(d / 0.2) * Math.PI) * Math.exp(-d * 2);
+    op = sm(d / 0.1); wrist = add(add(wrist, aw, pull), n, (0.40 * k + (o.gap ?? 60)) * op + back * 1.5 * k); dirN = dir + (sideFor(dir, aw, true) * side) * 14 * Math.sin(clamp(d / 0.2) * Math.PI) * Math.exp(-d * 2);
     const sn = sm((d - 0.5) / 0.13) * (1 - sm((d - 0.82) / 0.5)); state = sn > 0 ? [stateOf("spring"), { ...stateOf("fist"), roll: 178, lay: "fff f" }, sn * 0.85] : ["pads", "spring", op]; layer = op > 0.5 ? "f" : undefined;
   }
   return { ...lusca({ ...o, k, target: add(wrist, dirV(dirN), anchor[0] * k), wrist, dir: dirN, side, state, layer, tips: op < 1 ? tips : null, tipsW: land * (1 - op), thumbW: c * (1 - op), tipsBow: 1 - 0.55 * c, curl: null, life: 0, lag: [0, 0], t, wristBend: o.wristBend ?? 12, silent: o.silent }), held, at: q };
@@ -514,7 +516,7 @@ export function eye(open = 1, t = 0, o = {}) {
   const LID = (s) => fold(s, 5, s < 0 ? [[-0.98, 0.13], [-0.50, -0.005], [0, -0.062], [0.46, -0.022], [0.98, 0.12]] : [[-1.0, -0.07], [-0.52, 0.020], [0, 0.058], [0.46, 0.022], [1.0, -0.10]], s < 0 ? 0.125 : 0.112, s < 0 ? -118 : 116, s < 0 ? 0 : 0.08, 0.36, s < 0 ? "full" : "simple");
   let g = ""; const rim = (s, m) => Array.from({ length: 17 }, (_, i) => { const u = i / 16; return [cx + (u - 0.5) * 1.9 * w, cy + s * (H * sh((u - 0.5) * 1.5 + 0.5) + m * w * Math.pow(Math.sin(Math.PI * u), 0.6) * (0.93 + 0.14 * hash(seed + i * 3 + s)))]; });
   g += F(band(rim(-1, 0.40), rim(1, 0.38)), mix(ROOT_DARK, M.hole, 0.25 + 0.6 * dk));
-  UP.slice(0, 2).forEach((q, j) => { g += fold(-1, j, ...q); }); DN.forEach((q, j) => { g += fold(1, j, ...q); }); g += fold(-1, 2, ...UP[2]);
+  UP.slice(0, 2).forEach((q, j) => { g += fold(-1, j, ...q, 0.42, j ? "full" : "simple"); }); DN.forEach((q, j) => { g += fold(1, j, ...q); }); g += fold(-1, 2, ...UP[2]);
   g += F(band(edge(-1, 0.22, -0.012 * w), edge(1, 0.22, 0.012 * w)), ink);   // the dark corners
   if (op > 0.02) {
     const id = uid("e"), alm = band(edge(-1, 0.02), edge(1, 0.02)), ci = (x) => mix(x, M.hole, Math.pow(dk, 2.4)), ir = ci(IRIS), id2 = ci(IRIS_RIM), px = cx + look[0] * 0.07 * w, py = cy + look[1] * 0.05 * w, gl = 0.03 * w; let wv = "", sl = "";

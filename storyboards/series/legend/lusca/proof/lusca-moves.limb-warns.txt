@@ -8,4 +8,3 @@ intended 7-drag HAND_POP * the arm is pulled back into the hole at speed
 intended 9-forest ARM_POP * the palms slap onto the hull one after the other
 intended 9-forest HAND_POP * the palms slap onto the hull one after the other
 intended 9-forest HAND_SNAP * open hand to flat hand while it lands: the slap itself
-intended 10-shaft ELBOW_UP * a boneless arm waves up and down, there is no elbow
