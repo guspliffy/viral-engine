@@ -6,8 +6,10 @@
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
+import * as SEA from "./legend-lusca-sea.mjs";
 import { makeStock, drawStock } from "./folklore/stock/stock.mjs";
 import { actor, play } from "./folklore/stock/actions.mjs";
 const ROOT = new URL("../../../", import.meta.url).pathname, REF = `${ROOT}storyboards/series/legend/lusca/design/ref/`;
@@ -77,4 +79,25 @@ if (cmd === "grey") {
   const cells = []; for (const v of NAMES) { LU.resetIds(); LU.mood("lantern"); cells.push({ label: `${v} (${LP.VIEWS[v].shots})`, body: LU.defs() + grey(v) + standins(v, LP.camera(v)) + `<rect y="200" width="1080" height="440" fill="none" stroke="#f55" stroke-width="3" stroke-dasharray="12 12"/>` }); if (KEYS[v]) cells.push({ label: `key ${KEYS[v]}`, jpg: REF + KEYS[v] }); }
   await sheet(arg("--sheet", "seaA-grey.jpg"), cells, 5, 236, 420);
 }
+// ---- full finish
+LP.setBreath([{ out: [0.2, 6.1], in: [7.1, 11.7] }, { out: [32.9, 40.1], in: [41.3, 47.5] }, { out: [51.5, 59.5], in: [62.3, 66.9] }, { in: [78, 82] }]);   // STORY.md, posted s
+const MOOD = { SPLIT: "lantern", UNDER: "threat", LINE: "lantern", "BOAT-A": "lantern", "BOAT-B": "lantern", "BOAT-S": "threat", HIGH: "threat", RIM: "threat", SHAFT: "deep", FLAT: "milk", "FLAT-E": "milk", CLEAR: "milk" };
+const T0 = { SPLIT: 0, UNDER: 26, LINE: 1.9, "BOAT-A": 16, "BOAT-B": 22, "BOAT-S": 30, HIGH: 13.5, RIM: 43.4, SHAFT: 46, FLAT: 50, "FLAT-E": 50.5, CLEAR: 56 };
+const kb = (S) => Math.round((S.back + S.water + S.mid + S.front + S.light).length / 1024);
+export function full(name, t = T0[name], o = {}) {
+  LU.resetIds(); const S = SEA.sea(name, t, { mood: MOOD[name], ...o.sea }), L = S.breath.level; let people = "";
+  if (o.people) {
+    const st = standins(name, S.cam, L), A = S.at;
+    if (name === "SPLIT") people = SEA.split(st, "", t, { sea: S });
+    else if (name === "FLAT") people = SEA.cut(S, man("papa", A.HOLD, { dir: -1 }), { x0: A.HOLD.x - 60, x1: A.HOLD.x + 60, p: LP.PLACES.HOLD, t }) + SEA.cut(S, man("boy", A.BOY, { act: "reach" }), { x0: A.BOY.x - 50, x1: A.BOY.x + 50, p: [1080, 20], t });
+    else if (/^BOAT|LINE/.test(name)) people = SEA.cut(S, st, { x0: 0, x1: 1080, kind: "hull", h: 50, t }); else people = st;
+  }
+  return { S, kb: kb(S), body: LU.defs() + S.back + S.water + S.mid + people + S.front + `<g style="mix-blend-mode:screen">${S.light}</g>` + LU.grade() + LU.vignette() + LU.grain(1) };
+}
+const lum = (png) => { const f = `${tmpdir()}/lu-sea-${process.pid}.png`; writeFileSync(f, png); return execFileSync("python3", ["-c", "import sys;from PIL import Image as I;g=I.open(sys.argv[1]).convert('L');h=g.histogram();n=sum(h);print('mean %.0f%% dark %.0f%%'%(sum(i*c for i,c in enumerate(h))/n/2.55,sum(h[:40])/n*100))", f]).toString().trim(); };
+const P1 = has("--people");
+if (cmd === "views") {
+  const cells = []; for (const v of (arg("--only", "") || NAMES.join()).split(",")) { const f = full(v, +arg("--t", T0[v]), { people: P1 }), l = lum(await still(f.body, 270, 480)); console.log(v.padEnd(8), `${f.kb} KB`, l); cells.push({ label: `${v} ${MOOD[v]} ${f.kb} KB ${l}`, body: f.body }); if (KEYS[v]) cells.push({ label: `key ${KEYS[v]}`, jpg: REF + KEYS[v] }); }
+  await sheet(arg("--sheet", "seaB.jpg"), cells, +arg("--cols", 5), +arg("--tw", 236), Math.round(+arg("--tw", 236) * 16 / 9));
+} else if (cmd === "one") { const f = full(process.argv[3], +(process.argv[4] ?? 0), { people: P1 }); writeFileSync(process.argv[5], await still(f.body, 1080, 1920)); console.log(f.kb, "KB"); }
 if (browser) await browser.close();
