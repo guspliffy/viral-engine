@@ -52,6 +52,10 @@ for (const id of ORDER) {
   else if (who === "C") ff("-i", src, "-af", `${lv},volume=-1dB,aecho=0.9:0.8:70|140:0.16|0.08,${lim},apad=pad_dur=0.4`, "-ar", "44100", "-ac", "1", out);
   else if (who === "F") ff("-i", src, "-af", `${lv},acompressor=threshold=-18dB:ratio=3:attack=5:release=80,${lim}`, "-ar", "44100", "-ac", "1", out);
   else ff("-i", src, "-af", `${lv},${lim}`, "-ar", "44100", "-ac", "1", out);
+  for (let pass = 0; pass < 4; pass++) {   // roles lower the level (echo, compressor): bring each back to the target, limited
+    const cur = lufs(out).i; if (Math.abs(cur - TARGET) < 0.3) break;
+    const tmp = `${FXD}/tmp.wav`; ff("-i", out, "-af", `volume=${(TARGET - cur).toFixed(2)}dB,${lim}`, "-ar", "44100", "-ac", "1", tmp); copyFileSync(tmp, out);
+  }
   const a = TJ.lines[id].at, d = dur(out); LINE[id] = { id, spk: who, at: a, end: a + d, file: out };
   const o = lufs(out); voRows.push([id, who, m.i.toFixed(1), o.i.toFixed(1), o.tp.toFixed(1)]);
 }
@@ -62,9 +66,9 @@ const ins = [], f = [];
 const add = (file, t0, gain, extra = "") => { if (!file) return; ins.push("-i", file); const k = ins.length / 2 - 1; f.push(`[${k}:a]${extra}volume=${gain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k}]`); };
 for (const id of ORDER) add(LINE[id].file, LINE[id].at, 1.0);
 const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.05).toFixed(2)},${(l.end - a + 0.05).toFixed(2)})`);
-// M = looped score stem, ducked to 26 % under speech; one = a single sound; bed = looped sfx bed
+// M = looped score stem, ducked to 20 % under speech; one = a single sound; bed = looped sfx bed
 const M = (id, a0, b, gap = 0.7, fi = 0.3, fo = 0.4, take = 0, extra = "", skip = 0) => {
-  const a = a0, sp = speech(a, b), g = sp.length ? `volume='if(gt(${sp.join("+")},0),${(gap * 0.3).toFixed(3)},${gap})':eval=frame,` : `volume=${gap},`;
+  const a = a0, sp = speech(a, b), g = sp.length ? `volume='if(gt(${sp.join("+")},0),${(gap * 0.2).toFixed(3)},${gap})':eval=frame,` : `volume=${gap},`;
   add(find(id, take), a, 1, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}aloop=loop=-1:size=2e9,atrim=0:${(b - a).toFixed(2)},afade=t=in:d=${fi},afade=t=out:st=${Math.max(0, b - a - fo).toFixed(2)}:d=${fo},${extra}${g}`);
 };
 const one = (id, t, g = 0.8, len = 3, k = 0, extra = "", fo = 0.3, skip = 0) => { add(typeof id === "string" && id.startsWith(OUT) ? id : find(id, k), t, g, `${skip ? `atrim=start=${skip},asetpts=PTS-STARTPTS,` : ""}atrim=0:${len},afade=t=out:st=${Math.max(0, len - fo).toFixed(2)}:d=${fo},${extra}`); };
