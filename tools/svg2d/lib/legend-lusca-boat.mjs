@@ -207,7 +207,8 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
   const hp2 = []; COL.forEach((c, j) => { for (const sd of [1, -1]) for (const v of [0, 0.33, 0.66, 1]) { const q = P(SF(c, sd, v, 0, rake(j, v))); hp2.push([q.x, q.y]); } });
   const x0 = Math.min(...hp2.map((p) => p[0])), x1 = Math.max(...hp2.map((p) => p[0])), NB = 28, env = Array.from({ length: NB }, () => -1e9);
   hp2.forEach(([x, y]) => { const i = Math.min(NB - 1, Math.floor((x - x0) / (x1 - x0 + 1e-6) * NB)); env[i] = Math.max(env[i], y); });
-  const ep = env.map((y, i) => [lerp(x0, x1, (i + 0.5) / NB), y]).filter((p) => p[1] > -1e8), cid = LU.uid("sit");
+  const fill = env.map((y, i) => Math.max(y, Math.min(Math.max(...env.slice(0, i + 1)), Math.max(...env.slice(i)))));   // seen from the stern a bin may hold only high points: such a notch cut a wedge out of the boy's shirt (21 Dec)
+  const ep = fill.map((y, i) => [lerp(x0, x1, (i + 0.5) / NB), y]).filter((p) => p[1] > -1e8), cid = LU.uid("sit");
   const clipD = ep.length ? pd([[-9000, -9000], [-9000, ep[0][1]], ...ep, [9000, ep[ep.length - 1][1]], [9000, -9000]]) : "";
   const sit = (svg) => `<clipPath id="${cid}"><path d="${clipD}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>`;
   // lean(name, f = 0.6) -> deg (+ = clockwise on the screen): the sitters lean WITH the boat (shots 5, 20): f x the screen angle between the boat's up and the world's up at the seat
@@ -330,10 +331,13 @@ const liftQ = (Q, up) => ({ ...Q, bp: (p) => Q.bp([p[0], p[1], p[2] + up]), P: (
 // cargo defaults (F1e): the net on the middle thwart, lifted 16 and draped over the starboard gunwale; the bucket on the bow thwart, lifted 22, 3 fish standing out of it above the rail. net / bucket may be { at, up, ... }.
 export const cargo = (Q, o = {}, t = 0) => { const nt = typeof o.net === "object" ? o.net : {}, bk = typeof o.bucket === "object" ? o.bucket : {};
   return (o.net === false ? "" : netHeap(liftQ(Q, nt.up ?? 16), { at: nt.at ?? [21, 0], part: o.netPart, ...nt })) + (o.bucket === false ? "" : bucket(liftQ(Q, bk.up ?? 22), { at: [137, -24], fish: 3, ...bk })) + (o.fish === false ? "" : drawFish(Q, fish(o.fishList, [Q.pose.pitch ?? 0, Q.pose.roll ?? 0], t))) + (o.coil === false ? "" : spareCoil(Q, o.coil, t)); };
-// the spare rope coil on the boards (F1e): o.coil { at [X, Y] (-48, -22), r cm 14, turns 3 }; 3 turns + a tail that lies on the floor
+// the spare rope coil on the boards (F1e): o.coil { at [X, Y] (-48, -22), r cm 14, turns 3, end cm 40 }; the turns lie ON the floor (each ring is a circle on the boards), the free end runs off the outer turn
+// `end` cm along the boards in a slight curve. to [x, y] (screen px, a wrist): the end goes along the boards first, then up to it in a soft slack curve.
 export function spareCoil(Q, c = {}, t = 0) {
-  const [X, Y] = c.at ?? [-48, -22], r = c.r ?? 14, z = -3.8, p = Q.P([X, Y, z]), a = Q.P([X + r, Y, z]), b = Q.P([X, Y + r, z]), da = Math.hypot(a.x - p.x, a.y - p.y), db = Math.hypot(b.x - p.x, b.y - p.y), rx = Math.max(da, db), ry = Math.max(rx * 0.3, Math.min(da, db)), tl = Q.P([X + r * 1.9, Y + r * 0.5, z]);
-  return coil([p.x, p.y], [tl.x, tl.y], t, { w: Math.max(2.5, p.s * 2.2), rx, ry, turns: c.turns ?? 3 });
+  const [X, Y] = c.at ?? [-48, -22], r = c.r ?? 14, z = -3.8, p = Q.P([X, Y, z]), a = Q.P([X + r, Y, z]), b = Q.P([X, Y + r, z]), da = Math.hypot(a.x - p.x, a.y - p.y), db = Math.hypot(b.x - p.x, b.y - p.y), rx = Math.max(da, db), ry = Math.max(rx * 0.3, Math.min(da, db));
+  const L = c.end ?? 40, g = (x, y) => { const q = Q.P([X + x, Y + y, z]); return [q.x, q.y]; }, sd = Y <= 0 ? 1 : -1;   // off the outer turn's stern side, across the open boards (toward the keel): never up the picture
+  const lie = [[-0.25 * r, 0.95 * r], [-0.75 * r, r + 0.3 * L], [-1.3 * r, r + 0.65 * L], [-1.15 * r, r + L]].map(([x, y]) => g(x, sd * y));
+  return coil([p.x, p.y], null, t, { w: Math.max(2.5, p.s * 2.2), rx, ry, turns: c.turns ?? 3, lie, to: c.to });
 }
 // ---- the lantern pole (foot (178, 0, 58), leans to the bow, hooks back)
 export function pole(Q) {
@@ -359,13 +363,13 @@ export function lantern(at, t = 0, o = {}) {
   const gl = o.glow === false || L <= 0 ? "" : `<defs><radialGradient id="${hid}" cx="${f1(at.x)}" cy="${f1(at.y)}" r="${f1(R)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${E.lantern}" stop-opacity="${f1(A * 100) / 100}"/><stop offset=".22" stop-color="${E.lantern}" stop-opacity="${f1(A * 71) / 100}"/><stop offset=".5" stop-color="${E.lantern}" stop-opacity="${f1(A * 34) / 100}"/><stop offset=".78" stop-color="${E.lantern}" stop-opacity="${f1(A * 10) / 100}"/><stop offset="1" stop-color="${E.lantern}" stop-opacity="0"/></radialGradient></defs><circle cx="${f1(at.x)}" cy="${f1(at.y)}" r="${f1(R)}" fill="url(#${hid})"/>`;
   return { body: b, glow: gl, toString() { return b + gl; } };
 }
-// ---- the oars: oars(cam, pose, u, o = { idle, side: "both" | "R" | "L" }) -> { back, front, grips: { R, L }, tips: { R, L } }
-//   u 0..1 over 40 f: catch (0-.08, the blade drops in), pull (.08-.5), lift (.5-.6), return (.6-.92 feathered), drop (.92-1). R = starboard oar (the rower's right hand: he faces the stern).
+// ---- the oars: oars(cam, pose, u, o = { idle, side: "both" | "R" | "L" }) -> { back, front, handle: { back, front } (the grip ends alone), grips: { R, L }, tips: { R, L } }
+//   u 0..1 over 40 f: catch (0-.08, the blade drops in), pull (.08-.5, from .2 the hands go down), lift (.44-.62), return (.6-.92 feathered), drop (.92-1). R = starboard oar (the rower's right hand: he faces the stern).
 export function oars(cam, pose = {}, u = 0, o = {}) {
-  const Q = frame(cam, pose), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, lk = BOAT.lock, back = [], front = [], grips = {}, tips = {};
+  const Q = frame(cam, pose), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); }, lk = BOAT.lock, back = [], front = [], grips = {}, tips = {}, handle = { back: "", front: "" };   // the pull ends LOW: the hands press the handles down to the lower chest as the blade leaves the water (tipZ .2-.44)
   const ph = u - Math.floor(u), pull = sm((ph - 0.08) / 0.42), ret = sm((ph - 0.6) / 0.32);
   const phi = (ph < 0.6 ? lerp(38, -30, pull) + (ph > 0.5 ? -6 * sm((ph - 0.5) / 0.1) : 0) : lerp(-36, 38, ret)) * Math.PI / 180;
-  const tipZ = ph < 0.08 ? lerp(10, -9, sm(ph / 0.08)) : ph < 0.5 ? -9 : ph < 0.6 ? lerp(-9, 12, sm((ph - 0.5) / 0.1)) : ph < 0.92 ? 12 : lerp(12, 10, sm((ph - 0.92) / 0.08)) - 0.0, feather = ph < 0.5 ? 0 : sm((ph - 0.52) / 0.1) * (1 - sm((ph - 0.9) / 0.1));
+  const tipZ = ph < 0.08 ? lerp(10, -9, sm(ph / 0.08)) : ph < 0.44 ? lerp(-9, 26, sm((ph - 0.2) / 0.24)) : ph < 0.62 ? 26 : ph < 0.92 ? lerp(26, 12, sm((ph - 0.62) / 0.3)) : lerp(12, 10, sm((ph - 0.92) / 0.08)), feather = ph < 0.5 ? 0 : sm((ph - 0.52) / 0.1) * (1 - sm((ph - 0.9) / 0.1));
   for (const side of o.side === "R" ? [1] : o.side === "L" ? [-1] : [1, -1]) {
     let hd, dir, wv;
     if (o.idle) { hd = [-106, side * 30, 28.4]; dir = [1, 0, 0]; wv = [0, 0, 1]; }
@@ -377,9 +381,10 @@ export function oars(cam, pose = {}, u = 0, o = {}) {
     const tipP = [[205, 9.4], [226, 8.6]].map(([s, w]) => pt(s, w)).concat([[226, -8.6], [205, -9.4]].map(([s, w]) => pt(s, w)));
     g += `<path d="${pd(tipP.map((q) => [q.x, q.y]))}" fill="${M.stripe}" opacity=".95"/><path d="M${f1(bp2[1][0])},${f1(bp2[1][1])}L${f1(bp2[6][0])},${f1(bp2[6][1])}" stroke="${mix(M.oar, INK, 0.4)}" stroke-width="${f1(Math.max(0.8, s0 * 0.7))}" opacity=".5"/>`;
     const gp = pt(18), key = side > 0 ? "R" : "L"; grips[key] = { x: gp.x, y: gp.y, k: gp.k }; const tp = pt(222); tips[key] = { x: tp.x, y: tp.y, k: tp.k };
+    handle[Q.near === side ? "front" : "back"] += line2(sh.slice(0, 3), INK, Math.max(2.6, s0 * 5.8)) + line2(sh.slice(0, 3), mix(M.plankD, INK, 0.2), Math.max(1.8, s0 * 5.2));   // the grip end alone: the far oar's lies before the rower's trunk
     (Q.near === side ? front : back).push(g);
   }
-  return { back: back.join(""), front: front.join(""), grips, tips };
+  return { back: back.join(""), front: front.join(""), handle, grips, tips };
 }
 // ---- the knife: knife(k = px per cm, o = { sheath }) -> the holdProp spec for stock/hold.mjs (grip = the middle of the handle, blade up (-y) at rot 0, turn: true)
 export function knife(k = 1, o = {}) {

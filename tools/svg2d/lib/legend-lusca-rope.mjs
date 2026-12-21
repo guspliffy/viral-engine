@@ -57,8 +57,11 @@ export function rope(pts, mode = "slack", t = 0, o = {}) {
   }
   return s;
 }
-export function coil(c, tail, t, o = {}) {   // the spare coil; o.over [x, y] = hung over an arm
+// the spare coil; o.over [x, y] = hung over an arm; o.lie = screen points ON the floor the free end runs through (start inside the outer turn), o.to [x, y] = it goes on to a wrist: along the boards, then up in a slack curve
+export function coil(c, tail, t, o = {}) {
   const w = o.w ?? 9, rx = o.rx ?? w * 4, ry = o.ry ?? rx * 0.42; let s = "";
+  if (o.lie) { const e = o.lie.at(-1), P = o.to ? [...o.lie, [(e[0] * 2 + o.to[0]) / 3, Math.max(e[1], o.to[1]) + 1.2 * w], [e[0] * 0.25 + o.to[0] * 0.75, e[1] * 0.55 + o.to[1] * 0.45], o.to] : o.lie, Q = spline(P);
+    s += sk(D(Q.map((q) => [q[0] + w * 0.2, q[1] + w * 0.45])), INK, w * 1.05, 'stroke-linecap="round" opacity=".25"') + cord(Q, w); }
   for (let i = 0; i < (o.turns ?? 3); i++) {
     const r = 1 - i * 0.2, P = o.over ? spline([[c[0] - rx * r, c[1]], [c[0] - rx * r * 0.9, c[1] + ry * 1.5 * r], [c[0], c[1] + ry * 2.4 * r - i * w * 0.4], [c[0] + rx * r * 0.9, c[1] + ry * 1.5 * r], [c[0] + rx * r, c[1]]])
       : Array.from({ length: 25 }, (_, q) => { const a = q / 24 * Math.PI * 2 + 0.4 + i; return [c[0] + Math.cos(a) * rx * r, c[1] - i * w * 0.55 + Math.sin(a) * ry * r]; });

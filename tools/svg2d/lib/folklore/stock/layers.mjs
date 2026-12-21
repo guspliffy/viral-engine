@@ -1200,7 +1200,7 @@ function fisherArm(ctx, S, papa) {
     cuff = inkOf(d, k, 0.85) + fillOf(d, c.cuff) + tubeStrip(cu, c.topS, 0.26) + (k >= 70 ? line([lerp2(cu.A[1], cu.B[1], 0.06), lerp2(cu.A[1], cu.B[1], 0.62)], c.topS, lineW(k)) : "");
   }
   const outer = inkOf(sdD, k);
-  return { ink: outer, all: fI + outer + fF + sF + hem + cuff, top: fI + fF + rim(sleeve.A) + rim(Bf) + sF + hem + cuff, fore: fI + fF + (papa ? cuff : ""), wr, el, sh };
+  return { ink: outer, all: fI + outer + fF + sF + hem + cuff, top: fI + fF + rim(sleeve.A) + rim(Bf) + sF + hem + cuff, fore: fI + fF + (papa ? cuff : ""), up: rim(sleeve.A) + rim(Bf) + sF, edges: [sleeve.A, Bf], wr, el, sh };
 }
 // one bare foot: heel, arch, ball, 5 toes; in the figure's own 3D frame, seen a little from above
 function fisherFoot(ctx, S) {
@@ -1221,6 +1221,9 @@ function fisherFoot(ctx, S) {
   if (toes && !away) { fill += fillOf(smoothD(hull(tp.map((t) => lerp2(t.b, t.c, 0.42)).concat(tp.map((t) => lerp2(t.b, t.c, 0.05)))), true, 0.3), c.shoe); if (k >= 120) for (const t of tp) fill += ellipse([t.c[0], t.c[1] - t.r * 0.12], t.r * 0.5, t.r * 0.34, mix(c.skin, "#f0d8c0", 0.35)); }
   return { ink, fill, c: [(x0 + x1) / 2, Math.max(...hb.map((q) => q[1]), ...TO.map((t) => t.c[1] + t.r))], w: x1 - x0 };
 }
+// a SEATED fisher from behind (|yaw| > 120): is the wrist of S in front of his chest (toward the lap)? Then that forearm + hand lie BEHIND trunk and shorts; only upper arm + elbow show beside the body.
+const lapArm = (R, P, S) => { const J = R.J; return Math.cos((R.Y ?? 0) * D2R) < -0.5 && ["L", "R"].some((Q) => J["hip" + Q][1] - J["knee" + Q][1] < 0.6 * (P.thigh ?? P.hip - P.knee)) && J["wrist" + S][2] > J.chest[2] + 0.15; };
+export function lapBehind(person, pose = {}, at = {}) { const { R } = geometry(person, pose, at); return { L: lapArm(R, person.fig.P, "L"), R: lapArm(R, person.fig.P, "R") }; }   // for whoever draws a rope on that wrist: it goes under the figure too
 export function drawFisher(person, pose0 = {}, at0 = {}, o = {}) {
   const papa = person.kind === "man", D = papa ? FISH.papa : FISH.boy, def = person.def, k = at0.k ?? 100, at = { ...at0, k }, pose = def.pose ? def.pose(pose0, at) : pose0, R = person.fig.solve(pose, at), P = person.fig.P, c = colours(person, o.map), wet = clamp(Number(c.wet ?? 0));
   const e = exprOf(pose), gs = typeof pose.expr === "object" && pose.expr ? pose.expr.gs ?? null : null, F0 = headFrame(R, k, def.heads[person.id.head]), B = bodyFrame(R, k, P), fold = pose.fold ?? {}, ctx = { R, k, P, F: F0, B, c, id: person.id, pose, e, fold, owner: person.owner, at };
@@ -1258,7 +1261,7 @@ export function drawFisher(person, pose0 = {}, at0 = {}, o = {}) {
       lap += inkOf(d, k) + fillOf(d, c.bot) + tubeStrip(t, c.botS, 0.26) + fillOf(smoothD(band.pts, true, 0.15), c.botS) + g.foot.ink + inkOf(kneeD, k) + g.foot.fill + fillOf(kneeD, c.skin) + tubeStrip(calf(g.kn, g.an, 0.94), c.skinS, 0.28) + (k >= 60 ? line([[g.kn[0] - 0.08 * k, g.kn[1] + 0.045 * k], [g.kn[0], g.kn[1] + 0.085 * k], [g.kn[0] + 0.08 * k, g.kn[1] + 0.045 * k]], c.skinS, lineW(k) * 1.2, { smooth: true }) : "");
     } else {
       const e1 = lerp2(g.kn, g.an, 0.06), t = lightTube([g.h, lerp2(g.h, g.kn, 0.4), lerp2(g.h, g.kn, 0.75), e1], [1.42, 1.42, 1.42, 1.42 * cl].map((v) => v * lw), { flatEnd: true }), b = lightTube([lerp2(g.h, g.kn, 0.9), e1], [1.42, 1.42 * cl].map((v) => v * lw), { flatEnd: true, flatStart: true });
-      bot.push({ g, pre: shin, t, band: b });
+      bot.push({ g, pre: shin, t, band: lapArm(R, P, "L") || lapArm(R, P, "R") ? null : b });   // a sitter from behind: his thighs point away, the hem band would be a spike at each side
     }
   }
   // standing legs: skin below, then the far trouser leg, then the near one with the hip block
@@ -1276,7 +1279,9 @@ export function drawFisher(person, pose0 = {}, at0 = {}, o = {}) {
   const knife = person.layers?.includes("beltKnife") && k >= 12 ? beltKnife(person, { R, k, pose }, c).replace(/<mask[\s\S]*?<\/mask>/, "").replace(/ mask="[^"]*"/, "") : "";
   let svg = under;
   if (farS && isFar(farS)) svg += arms[farS].all;
-  const nearA = ["L", "R"].filter((S) => !(farS && isFar(farS) && S === farS)).sort((a, b) => armP(a).depth - armP(b).depth);
+  const lapS = ["L", "R"].filter((S) => !fold[S] && lapArm(R, P, S));   // (header of lapArm) the whole arm goes under the body here; the shoulder's sleeve comes back on top down to the armpit
+  for (const S of lapS) { if (!(farS && isFar(farS) && S === farS)) svg += arms[S].all; else split = null; const a = globalThis.__ARMLOG?.findLast?.((q) => q.owner === `${person.owner}.${S}`); if (a) a.under = true; }
+  const nearA = ["L", "R"].filter((S) => !lapS.includes(S) && !(farS && isFar(farS) && S === farS)).sort((a, b) => armP(a).depth - armP(b).depth);
   svg += low + (o.under ?? "") + (seated ? (cY > 0.3 ? knife : "") + lap : ""); for (const S of nearA) svg += arms[S].ink;
   svg += back ? hd.base + neck + top + hd.hair : neck + top + hd.base + hd.hair;
   if (!(seated && cY > 0.3)) svg += knife;
@@ -1286,6 +1291,12 @@ export function drawFisher(person, pose0 = {}, at0 = {}, o = {}) {
     else svg += eIn ? A.top : A.fore;
   }
   for (const S of nearA) svg += arms[S].top;
+  for (const S of lapS) if (!(farS && isFar(farS) && S === farS)) {   // the armpit = where the sleeve's inner edge leaves the trunk
+    const A = arms[S], E = A.edges.slice().sort((a, b) => Math.abs(a[2][0] - nk[0]) - Math.abs(b[2][0] - nk[0]))[0]; let y = null, was = false;
+    for (let i = 0; i <= 60; i++) { const q = alongAx(E, i / 60), ins = inPoly(q, trunk); if (was && !ins) { y = q[1]; break; } was ||= ins; }
+    y ??= lerp(A.sh[1], A.el[1], 0.5); const id = uid("la");
+    svg += `<mask id="${id}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="20000" height="20000"><rect x="-5000" y="-5000" width="20000" height="${n(5000 + y)}" fill="#fff"/></mask><g mask="url(#${id})">${A.up}</g>`;   // a mask, not a clip: a clip left a hairline across the sleeve
+  }
   if (wet > 0) svg += fisherWet(hd.H, D, F, c, wet, pose, k, arms, nearA);
   const jaw = F.p(0, D.front.at(-1)[1]);
   logHead({ owner: person.owner, head: hc, rot: F.tilt, headH: kh, headW: 2 * D.front[4][0] * kh, jaw, neckTop: F.p(0, 0.32), neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });

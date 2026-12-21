@@ -59,7 +59,7 @@ import { limbsOf } from "./legend-joro-thread.mjs";
 import { preset } from "./folklore/stock/presets.mjs";
 import { actor } from "./folklore/stock/actions.mjs";
 import { stiffSit } from "./folklore/stock/boat-moves.mjs";
-import { drawLayered } from "./folklore/stock/layers.mjs";
+import { drawLayered, lapBehind } from "./folklore/stock/layers.mjs";
 import { faceBoxes } from "./folklore/light.mjs";
 const { M, E, n, clamp, lerp, mix } = LU, HH = LP.HH;
 const f1 = (v) => Math.round(v * 10) / 10;
@@ -146,6 +146,7 @@ export function slim(svg, tol = 0.3, ten = 0.25) {
 
 const SLIM_ON = false;   // F1a: the new fisher bodies are light tubes (10 nodes an edge): slim() would only eat detail; o.slim = tolerance px still works
 const SPLASH = (x) => (x.TIM.sets.wet.find((k) => k[1] >= 0.5) ?? [0])[0];   // the first splash (the jump, 48.9): before it every face is dry (DN B5)
+const ROPE_HERE = "<!--rope-->";
 export function scene(x, t, o = {}) {
   const view = x.view, base = view.base, cam0 = null, flat = base === "SPLIT";
   const S = SEA.sea(base, t, { ...view.o, mood: false, lamp: o.lamp ?? clamp(x.lantern) * 0.9, ...(o.bubbles === false ? { bubbles: false } : {}), ...(o.sea ?? {}), mood: false }), cam = S.cam, pose = x.pose, P = persons();
@@ -191,6 +192,7 @@ export function scene(x, t, o = {}) {
   // far -> near: by the seat's X (BOAT-A looks from the stern: the larger X is farther; BOAT-B looks aft: the smaller X is farther); ties and side views: Papa first
   const sx = (w) => seatX[want[w]?.seat] ?? 0, order = o.order ?? (base === "BOAT-A" ? ["papa", "boy"].sort((a, c) => sx(c) - sx(a) || (a === "papa" ? -1 : 1)) : base === "BOAT-B" ? ["papa", "boy"].sort((a, c) => sx(a) - sx(c) || (a === "papa" ? -1 : 1)) : ["papa", "boy"]), lamp = b.at("lantern");
   const moon = S.at?.moon ?? { x: 160, y: 120 }, rim = o.bodyLight !== false;
+  const ropeW = want.boy ? { who: "boy", side: "R" } : { who: "papa", side: "L" }; let ropeUnder = false;   // the wrist nearest to us that the rope hangs on: held in the lap of a sitter seen from behind it lies BEFORE his figure in the stack (it runs out round his side)
   let figs = "", info = {}, outsideSvg = "", afters = "";
   if (base === "HIGH") { figs = tiny(want, cam, pose, b, ctx); }
   else for (const who of order) {
@@ -208,6 +210,8 @@ export function scene(x, t, o = {}) {
     let body = g, railY = null;   // a person leaning on the rail (st.edge) sits BEHIND the near side: everything under the rail top is cut; only the near arm is drawn again in front (below)
     if (st.edge && o.hide !== false) { const pts = []; for (let X = -230; X <= 230; X += 20) { const q = b.at("gunNear", X); pts.push([q.x, q.y + 2]); }
       const cid = LU.uid("rh"); pts.sort((a, c) => a[0] - c[0]); railY = (xx) => { for (let i = 1; i < pts.length; i++) if (xx <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (xx - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0] || 1)); return pts.at(-1)[1]; }; body = `<clipPath id="${cid}"><polygon points="${[[-3000, -3000], [pts[0][0] - 3000, pts[0][1]], ...pts, [pts.at(-1)[0] + 3000, pts.at(-1)[1]], [4000, -3000]].map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
+    if (who === "papa" && rowing && oar && st.grips) body += oar.handle.back;   // the far oar's grip end lies before his trunk, under his closed fist (st.after)
+    if (o.rope !== false && ropeW.who === who && lapBehind(person, pose2, at)[ropeW.side]) { ropeUnder = true; figs += ROPE_HERE; }
     figs += `<g data-p="${who}">${body}</g>`; info[who] = { person, pose: pose2, at, id, svg, st, grips: st.grips };
     if (ou && railY && st.hand && st.hand[1] < railY(st.hand[0]) && st.outside == null) ou = null;   // the hand is back over the rail (the snatch): nothing hangs outside
     if (ou) {
@@ -233,6 +237,7 @@ export function scene(x, t, o = {}) {
       ropePts = [a, to]; ropeBack = w.back; ropeFront = w.front + ropeSvg([a, to], m, t, { k: I.at.k, sag: r.sag, u: r.u, sway: r.sway, w: r.w, seed: r.seed });
     }
   }
+  if (ropeUnder) { figs = figs.split(ROPE_HERE).join(ropeBack + ropeFront); ropeBack = ropeFront = ""; }
   const L0 = o.lusca ? o.lusca({ ...ctx, faces: faceBoxes(), ropePts, info }) ?? {} : {}, L = {};
   for (const k of ["back", "mid", "over", "front", "below"]) { const v = L0[k]; L[k] = typeof v === "string" ? v : v?.svg ?? (v?.back != null ? v.back + (v.front ?? "") : ""); }   // a K.* result is accepted as it is   // after the people and the rope: the creature can walk on their faces and the line
   // ---- stack
