@@ -6,8 +6,9 @@
    "style": "intrigued, mysterious storyteller, close, read 15 % faster"
   },
   "K": {
-   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
-   "style": "a girl of nine, clear and small"
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, natural child actor in a film, full warm voice, talking normally, clean studio recording",
+   "steps": 30
   },
   "M": {
    "ref": "engine/voice/targets/legend-woman-ref.wav",
