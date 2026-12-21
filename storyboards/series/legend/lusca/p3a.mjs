@@ -8,6 +8,9 @@ import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { live } from "../../../../tools/svg2d/lib/folklore/stock/life.mjs";
 import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { walk } from "../../../../tools/svg2d/lib/kit/moves.mjs";
+import { bridge } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
+import { Ry, mv } from "../../../../tools/svg2d/lib/kit/skeleton.mjs";
+import { between } from "../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 import * as BM from "../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
 const { clamp, lerp } = LU, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, TAU = 2 * Math.PI;
 const BOY = preset("boy-fisher", { owner: "boy" }), PAPA = preset("papa-fisher", { owner: "papa" });
@@ -88,6 +91,44 @@ const boy25 = live(BOY, (u) => {
 function shot25(t, x) {
   const u = t - x.t0; KIT = x;
   const ring = sm((t - 59.6) / 0.8), ringSvg = (c) => (t > 59.5 && t < 60.5 ? `<ellipse cx="560" cy="1400" rx="${Math.round(60 + 520 * ring)}" ry="${Math.round(14 + 120 * ring)}" fill="none" stroke="#dff3f6" stroke-width="5" opacity="${(0.5 * Math.sin(Math.PI * clamp(ring))).toFixed(2)}"/>` : "");
-  return scene(x, t, { boy: who(BOY, (c) => { CUR = c; return boy25(u); }), papa: who(PAPA, (c) => { CUR = c; return papa25(u); }), extra: (c) => ({ mid: ringSvg(c) }) });
+  return scene(x, t, { boy: who(BOY, (c) => { CUR = c; return boy25(u); }), papa: { ...who(PAPA, (c) => { CUR = c; return papa25(u); }), w: 100 }, extra: (c) => ({ mid: ringSvg(c) }) });
 }
-export const shots = [{ shot: 24, draw: shot24 }, { shot: 25, draw: shot25 }];
+
+// ================================================================================================ shot 26 (60.40-61.90)
+// F-HELD: wading to the LEFT, the boy ahead (feet 256, 1513 k 159), Papa two steps behind on HOLD (783, 1426 k 145). 60.60 Papa's front leg stops (trunk 8 deg), 60.75 the rope snaps straight, the boy is turned round by it (yaw -40 -> +30 by 61.15)
+const SNAP = 0.35, BOY26 = { x: 256, y: 1513, k: 159 }, PAPA26 = { x: 783, y: 1426, k: 145 };
+const pelvisX = (s) => mv(Ry(s.Y), [s.pose.root[0], 0, s.pose.root[2]])[0] + s.x;
+const papa26 = live(PAPA, (u) => {
+  const A = aP(-1), { x, y, k } = PAPA26, st = wadeState(A, u + 0.8, -70, { x, y, k });
+  const g = walk(u + 0.8, { gait: "quiet", view: -70, tune: WADE, steps: 2 }, A.P); st.pose = { ...g, cloth: { run: 0, kneel: 0, sit: 0 }, expr: "calm" };
+  const sw = u > 0.2 && u < 0.62 ? 8 * Math.sin(Math.PI * (u - 0.2) / 0.42) : 0;   // he is held: the trunk swings forward and back
+  st.pose.pitch = (st.pose.pitch ?? 0) + sw;
+  const down = sm((u - 0.8) / 0.3) * (1 - sm((u - 1.15) / 0.3));   // he looks down at the water, then up at the boy (61.6)
+  st.pose.head = { ...(st.pose.head ?? {}), nod: 20 * down - 3, yaw: 0 };
+  st.pose.expr = { state: u > 0.9 ? "fear" : "calm", up: 0.7 * sm((u - 0.7) / 0.3) };
+  return hands(A, st, { L: () => [x - 1.0 * k, y - 2.6 * k + 0.05 * k * sm((u - SNAP) / 0.2)] }, u, { pose: "hold", ramp: 0.01 });
+}, { seed: 3, amount: 0.5, pin: ["L", "R"] });
+const boy26 = live(BOY, (u) => {
+  const A = aB(-1), { x, y, k } = BOY26, at = { x, y, k, yaw: -40 };
+  const pre = (uu) => wadeState(A, uu + 0.3, -40, at);
+  let s;
+  if (u <= SNAP) s = pre(u);
+  else {
+    const a = pre(SNAP), b = { pose: A.rest(0).pose, Y: 30, x: 0 }; b.x = pelvisX({ ...a, pose: a.pose, Y: a.Y }) - mv(Ry(30), [b.pose.root[0], 0, b.pose.root[2]])[0];
+    const br = bridge({ pose: a.pose, Y: a.Y, x: a.x }, b, clamp((u - SNAP) / 0.45), { first: "R" });
+    s = { pose: br.pose, yaw: br.Y, Y: br.Y, x: br.x, at: { ...at, yaw: br.Y } };
+  }
+  const turn = sm((u - SNAP) / 0.45);
+  s.pose.expr = u < SNAP + 0.1 ? "smile" : u < 0.9 ? "calm" : "fear";
+  s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + (u > 0.65 ? 18 * sm((u - 0.65) / 0.35) : 0) };
+  const pull = sm((u - SNAP) / 0.12), reach = (tt) => [x + (0.6 + 0.8 * pull) * k + 0.05 * k * Math.sin(TAU * 1.4 * tt), y - (2.35 + 0.1 * pull) * k];
+  return hands(A, s, { R: reach }, u, { pose: "open", ramp: 0.08 });
+}, { seed: 7, amount: 0.5, pin: ["R"] });
+function shot26(t, x) {
+  const u = t - x.t0; KIT = x;
+  return scene(x, t, {
+    boy: { ...who(BOY, (c) => { CUR = c; return boy26(u); }), w: 1.4 * BOY26.k }, papa: { ...who(PAPA, (c) => { CUR = c; return papa26(u); }), w: 1.4 * PAPA26.k },
+    rope: (c, B, Pp) => { const r = between(B, "R", Pp, "L", t, { sag: 150 * (1 - sm((u - SNAP) / 0.08)) + 4, k: BOY26.k, avoid: [] }); return { back: r.back, front: r.front }; },
+  });
+}
+export const shots = [{ shot: 24, draw: shot24 }, { shot: 25, draw: shot25 }, { shot: 26, draw: shot26 }];
