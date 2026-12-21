@@ -27,13 +27,14 @@
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
-import { boat as makeBoat } from "./legend-lusca-boat.mjs";
-import { between, rope as ropeSvg, wristLoop } from "./legend-lusca-rope.mjs";
+import { boat as makeBoat, LAMP } from "./legend-lusca-boat.mjs";
+import { between, rope as ropeSvg, wristLoop, lineToHole, layRope } from "./legend-lusca-rope.mjs";
 import { limbsOf, segmentOf } from "./legend-joro-thread.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
 
 const { M, E } = LU, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), n = (v) => +v.toFixed(2);
 const FLATS = new Set(["FLAT", "FLAT-E", "CLEAR"]);
+const keyed = (ks, t) => { for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) return ks[i - 1][1] + (ks[i][1] - ks[i - 1][1]) * clamp((t - ks[i - 1][0]) / (ks[i][0] - ks[i - 1][0])); return ks[ks.length - 1][1]; };
 
 // the stock figure's outlines are sampled to 0.1 px (a kneeling Papa at k 200 weighs 295 KB, 281 of it path data): whole pixels cost nothing the eye can see and take a quarter off
 const lighten = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/-?\d+\.\d+/g, (v) => { const r = Math.round(+v); return r === 0 ? "0" : String(r); })}"`);
@@ -54,7 +55,9 @@ function edgeLight(id, dx, dy, col, op, yMax) {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 export function scene(x, t, o = {}) {
-  const V = x.view, base = V.base, S = SEA.sea(base, t, { shelf: x.shot === 37 ? 1 : 0, ...V.o, ...(o.sea ?? {}) }), cam = S.cam, sc = V.scale, kind = FLATS.has(base) ? "cut" : base === "SPLIT" ? "split" : "dry";
+  const V = x.view, base = V.base, isShaft = base === "SHAFT", shD = isShaft ? (o.shaft?.d ?? keyed(x.TIM.sets.shaft_d, t)) : 0, shLight = o.shaft?.light ?? { on: x.lantern };
+  // mood: false = the board's mood (set from sets.mood before the draw) stays; FLAT views take pool [x, y, r]; the shaft takes d (default: sets.shaft_d at t) and light { x, y, r, on } (default: the lantern's level)
+  const S = SEA.sea(base, t, { mood: false, shelf: x.shot === 37 ? 1 : 0, ...(o.pool !== undefined ? { pool: o.pool } : {}), ...(isShaft ? { d: shD, light: shLight } : {}), ...V.o, ...(o.sea ?? {}) }), cam = S.cam, sc = V.scale, kind = FLATS.has(base) ? "cut" : base === "SPLIT" ? "split" : "dry";
   const ctx = {
     S, cam, x, t, base, b: null,
     k: (p) => LP.HH * cam.project([p[0], p[1], p[2] ?? 0]).s,
@@ -64,7 +67,14 @@ export function scene(x, t, o = {}) {
   };
   // ---- the boat (RIM 20B-21; UNDER 7, 13; SHAFT 22: tiny and empty)
   let B = null;
-  if (o.boat) { const bo = o.boat === true ? {} : o.boat; B = makeBoat(cam, bo.pose ?? x.pose, t, { light: x.lantern, ...(bo.opts ?? {}) }); ctx.b = B; }
+  let SH = null;
+  if (isShaft) { SH = SEA.shaft(shD, t, { light: shLight }); ctx.shaft = SH; }
+  if (o.boat) {
+    const bo = o.boat === true ? {} : o.boat;
+    // SHAFT: the empty boat falls on its end with the lamp ON the flame (SEA.shaft().plan), turning slowly; its size is the camera's: 330 px at the start of 22A (d 0.06), ~90 at its end
+    const pitch = bo.pitch ?? -70, off = LP.boatPoint(LAMP.body, { pitch }), pose = bo.pose ?? (isShaft ? { x: SH.plan[0] - off[0], y: SH.plan[1] - off[1], h: SH.plan[2] - off[2], yaw: bo.yaw ?? 40 * x.u / 3.2, pitch, roll: 0 } : x.pose);
+    B = makeBoat(cam, pose, t, { light: x.lantern, ...(isShaft ? { cargo: false } : {}), ...(bo.opts ?? {}) }); ctx.b = B;
+  }
   // ---- the people's states first (the creature may need their limbs: ctx.seg), then the creature, then the drawing
   const pic = {};
   for (const who of ["boy", "papa"]) {
@@ -90,7 +100,7 @@ export function scene(x, t, o = {}) {
     } else if (mode === "under") s = def + ctx.under(use, { ...(spec.under ?? {}) });
     else if (mode === "split") { s = def + use; belowSvg += ctx.under(use, { still: true, tint: 0.3 }); }
     else s = def + use;
-    ppl.push({ who, s });
+    ppl.push({ who, s, after: st.after ?? "" });
   }
   for (const h of heads) { const px = h.head?.[0] ?? 0, py = h.head?.[1] ?? 0, r = (h.headH ?? 100) * 0.5; if (sc) x.face(sc[1] + (px - sc[1]) * sc[0], sc[2] + (py - sc[2]) * sc[0], r * sc[0]); else x.face(px, py, r); }
   // ---- the rope: both people until 71.40 (his RIGHT wrist to Papa's LEFT); after: the 4 cm stub on his right loop (+ Papa's loose end), unless the slice's own function / false
@@ -100,11 +110,16 @@ export function scene(x, t, o = {}) {
   else if (A && P && t < 71.4) rp = between(A, "R", P, "L", t, { avoid: heads.map((h) => ({ x: h.head[0], y: h.head[1], r: (h.headH ?? 100) * 0.5 })), ...ro });
   else if (t >= 71.4 && (A || P)) {
     if (A) { const lp = wristLoop(A.person, A.pose, A.at, "R"), k = A.at.k ?? 100, len = 0.157 * k, d = ro.stubDir ?? [-0.5, 0.86]; rp.back += lp.back; rp.front += lp.front + ropeSvg([lp.start, [lp.start[0] + d[0] * len, lp.start[1] + d[1] * len]], "cutEnd", t, { k, seed: 5 }); }
-    if (P && ro.end !== false) { const lp = wristLoop(P.person, P.pose, P.at, "L"), k = P.at.k ?? 100, to = ro.end ?? S.at.hole ? [S.at.hole.x, S.at.hole.y] : [lp.start[0], lp.start[1] + 200]; rp.back += lp.back; rp.front += lp.front + ropeSvg([lp.start, to], "slack", t, { k, sag: 40 }); }
+    if (P && ro.end !== false) {   // Papa's long end: ONE taut path from his wrist loop, a ring where it enters the water, into the hole (lineToHole; the end is never in the air)
+      const lp = wristLoop(P.person, P.pose, P.at, "L"), k = P.at.k ?? 100, hole = ro.hole ?? (S.at.hole ? [S.at.hole.x, S.at.hole.y] : [lp.start[0], lp.start[1] - 300]);
+      const via = ro.via ?? [lp.start[0] + (hole[0] - lp.start[0]) * 0.08, Math.max(lp.start[1] + 0.3 * k, S.wl(lp.start[0]) + 0.2 * k)];
+      rp.back += lp.back; rp.front += lp.front + lineToHole(lp.start, via, hole, { k, t, ...(ro.line ?? {}) });
+    }
   }
   // ---- the frame, back to front
   let svg;
-  const people = ppl.map((p) => p.s).join(""), over = rp.front + L.over + (B ? B.front : "") + L.front;
+  // draw order (F1b): figure, the oar / rope it holds, then state.after (closed fists, his arm round the boy) of every figure
+  const people = ppl.map((p) => p.s).join(""), over = rp.front + ppl.map((p) => p.after).join("") + L.over + (B ? B.front : "") + L.front;
   if (kind === "split") {
     const sp = o.split ?? {}, above = (typeof sp.above === "function" ? sp.above(ctx) : sp.above ?? "") + rp.back + people + over, below = (typeof sp.below === "function" ? sp.below(ctx) : sp.below ?? "") + belowSvg;
     svg = S.back + S.water + (ex.back ?? "") + S.mid + SEA.split(above, below, t, { sea: S }) + (ex.mid ?? "") + (ex.front ?? "") + S.front;
