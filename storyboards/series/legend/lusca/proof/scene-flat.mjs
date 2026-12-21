@@ -141,25 +141,26 @@ export const FRAMES = [
     boy: who(BOY, () => { const A = aB(1), s = reachTo(A, A.rest(1), "R", () => [(520 + 380) / 430, (2900 - 860) / 430], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "tearful" }, yaw: s.Y ?? 35, x: 0, at: { x: -380, y: 2900, k: 430, yaw: s.Y ?? 35 } }; }),
     rope: false, shake: 4,
   }) },
-  { id: "32", t: 76.5, what: "32 alone: the boy from behind, k 64 at (1085, 5), the whole hole before him, one rope line into the hole", draw: (x, t) => scene(x, t, {
+  { id: "32", t: 76.5, what: "32 alone: the boy from behind, k 64 at (1085, 5), the whole hole before him, one rope LYING over the sand into the hole's lip (its end lies, never hovers)", draw: (x, t) => scene(x, t, {
     boy: who(BOY, (c) => { const [px, py] = c.feet([1085, 5]); return put(aB(1), aB(1).stand(), 1.3, px, py, c.k([1085, 5, LP.sandH(1085, 5)]), { yaw: 180, expr: "calm" }); }),
-    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1085, 5]); return { mid: ropeSvg([[1110, 1900], [px + 150, py + 280], [px + 40, py + 20], [h.x + 160, h.y + 60]], "trail", t, { k: 64, w: 6 }) }; },
+    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1085, 5]); return { mid: layRope([[1110, 1930], [px + 170, py + 330], [px + 60, py + 60], [px - 10, py - 160], [h.x + 150, h.y + 120]], { k: 64, w: 6, t }) }; },
   }) },
-  { id: "33B", t: 79.8, what: "33B dive: CLEAR from the side, the boy prone on the sand k 136 at (696, 1215), both fists on the last of the rope, water falling round him", draw: (x, t) => scene(x, t, {
-    boy: { ...who(BOY, () => BM.clawSand(aB(-1), x.u - 1.3, { k: 136, x: 760, y: 1250, face: -1, reach: 0.1, slip: 25, slipAt: 0.1, expr: "fear" })), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "under", under: { still: true, tint: 0.14 } },
-    extra: (c) => ({ mid: c.under(ropeSvg([[900, 1232], [700, 1236], [520, 1234]], "taut", t, { k: 136 }), { still: true }) }),
+  { id: "33B", t: 79.8, what: "33B dive: CLEAR from the side, the boy prone on the sand k 136 at (696, 1215), both fists on the last of the rope under his chin, water falling round him", draw: (x, t) => scene(x, t, {
+    boy: { ...who(BOY, () => BM.clawSand(aB(-1), x.u - 1.3, { k: 136, x: 760, y: 1250, face: -1, reach: 0.1, slip: 25, slipAt: 0.1, expr: "fear" })), drawn: (person, pose, at, st) => BM.drawClaw(person, st) + BM.fists(person, st), mode: "under", under: { still: true, tint: 0.14 } },
+    extra: (c) => { const st = c.pic.boy.st, w = [st.wrist.L, st.wrist.R].sort((p, q) => p[0] - q[0]), [a, b] = w; return { mid: c.under(ropeSvg([[-60, a[1] + 14], [a[0] - 140, a[1] + 10], [a[0], a[1] + 6], [b[0] + 64, b[1] + 8]], "cutEnd", t, { k: 136, seed: 5 }), { still: true }) }; },   // the rope runs LEFT into the hole; the frayed end sticks out behind his fists
   }) },
-  { id: "35", t: 83.0, what: "35 fists: FLAT-E insert k 430, two small fists one behind the other on the rope, rope taut down left into the water, the stub on his wrist loop", draw: (x, t) => scene(x, t, {
-    boy: who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [500, 1090]], ["R", [640, 1010]]]) s = reachTo(A, s, S, () => [(h[0] - 1420) / 430, (2640 - h[1]) / 430], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "fear" }, yaw: s.Y ?? -35, x: 0, at: { x: 1420, y: 2640, k: 430, yaw: s.Y ?? -35 } }; }),
-    rope: (c, A) => { const lp = wristLoop(A.person, A.pose, A.at, "R"); return { back: lp.back + ropeSvg([[500, 1090], [330, 1210], [170, 1330]], "tug", t, { k: 430, w: 34, u: 0.5 }), front: lp.front + ropeSvg([lp.start, [lp.start[0] - 30, lp.start[1] + 150]], "cutEnd", t, { k: 430, seed: 5 }) }; },
+  { id: "35", t: 83.0, what: "35 fists: FLAT-E insert k 430, both fists shut round the rope one behind the other, rope taut down left into the water, the stub on his wrist loop, no face in the frame", draw: (x, t) => scene(x, t, {
+    boy: who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [540, 1070]], ["R", [640, 1010]]]) s = reachTo(A, s, S, () => [(h[0] - 1480) / 430, (2640 - h[1]) / 430], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); const st = { pose: { ...s.pose, expr: "fear" }, yaw: s.Y ?? -35, x: 0, at: { x: 1480, y: 2640, k: 430, yaw: s.Y ?? -35 } }; st.after = BM.fists(BOY, st, ["L", "R"]); return st; }),
+    rope: (c, A) => { const lp = wristLoop(A.person, A.pose, A.at, "R"); return { back: lp.back + ropeSvg([[570, 1055], [330, 1210], [170, 1330]], "tug", t, { k: 430, w: 34, u: 0.5 }) + ropeSvg([[640, 1010], [748, 950]], "cutEnd", t, { k: 430, w: 34, seed: 7 }), front: lp.front + ropeSvg([lp.start, [lp.start[0] - 30, lp.start[1] + 150]], "cutEnd", t, { k: 430, seed: 5 }) }; },
   }) },
-  { id: "36", t: 86.0, what: "36 smile: FLAT-E, the boy k 264 facing left toward us, f (589, 909), gentle smile, window small over his head, fists at the lower edge", draw: (x, t) => scene(x, t, {
-    boy: who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [520, 1560]], ["R", [600, 1580]]]) s = reachTo(A, s, S, () => [(h[0] - 589) / 264, (2097 - h[1]) / 264], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "smile" }, yaw: s.Y ?? -35, x: 0, at: { x: 589, y: 2097, k: 264, yaw: s.Y ?? -35 } }; }),
+  { id: "36", t: 86.0, what: "36 smile: FLAT-E, the boy k 264 facing left toward us, f (589, 909), gentle smile, both fists shut on the line at chest height, the line leaves the lower edge", draw: (x, t) => scene(x, t, {
+    boy: who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [545, 1270]], ["R", [600, 1285]]]) s = reachTo(A, s, S, () => [(h[0] - 589) / 264, (2097 - h[1]) / 264], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); const st = { pose: { ...s.pose, expr: "smile" }, yaw: s.Y ?? -35, x: 0, at: { x: 589, y: 2097, k: 264, yaw: s.Y ?? -35 } }; st.after = BM.fists(BOY, st, ["L", "R"]); return st; }),
+    rope: (c) => ({ back: "", front: lineToHole([572, 1278], [575, 1580], [560, 2150], { k: 150, w: 24, t, fade: 1 }) }),
   }) },
-  { id: "37", t: 89.8, what: "37 split: the boy on the sand shelf, waist-deep, fists at (590, 880), the rope taut down through the waterline into the hole's mouth; the water has dropped", draw: (x, t) => scene(x, t, {
-    boy: { ...who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [590, 880]], ["R", [600, 890]]]) s = reachTo(A, s, S, () => [(h[0] - 735) / 143, (1290 - h[1]) / 143], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "smile", pitch: -8 }, yaw: -50, x: 0, at: { x: 735, y: 1290, k: 143, yaw: -50 } }; }), mode: "split" },
+  { id: "37", t: 89.8, what: "37 split: the boy on the sand shelf, waist-deep, both fists at (549, 860), ONE taut line through a ring at (540, 1126) to the hole (494, 1650), the last 250 px into the black", draw: (x, t) => scene(x, t, {
+    boy: { ...who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [549, 860]], ["R", [556, 866]]]) s = reachTo(A, s, S, () => [(h[0] - 735) / 143, (1290 - h[1]) / 143], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); const st = { pose: { ...s.pose, expr: "tender", pitch: -8 }, yaw: -50, x: 0, at: { x: 735, y: 1290, k: 143, yaw: -50 } }; st.after = BM.fists(BOY, st, ["L", "R"]); return st; }), mode: "split" },
     rope: false,
-    split: { above: (c) => ropeSvg([[590, 880], [545, 980]], "taut", t, { k: 143 }), below: (c) => ropeSvg([[545, 980], [505, 1660]], "taut", t, { k: 143 }) },
+    split: { above: (c) => lineToHole([549, 860], [540, 1126], [494, 1650], { k: 143, w: 18, t, fade: 250 }), below: (c) => lineToHole([549, 860], [540, 1126], [494, 1650], { k: 143, w: 18, t, fade: 250 }) },
   }) },
 ];
 
