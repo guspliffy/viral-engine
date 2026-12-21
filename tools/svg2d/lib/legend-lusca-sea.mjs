@@ -43,7 +43,7 @@
 //   split(above, below, t, { sea: S })  the two halves joined at the pale wavy line.
 //   shaft(d, t, o { light 1, over }) -> { x, y (px of the lantern), s, k (boat scale there: 400 cm x s = 300 px at d 0, 75 px at d 1), z (cm down), r (px light radius, shrinks with d, flickers), R, on, plan [x, y, h] (for boatPoint poses), lit(x, y) 0..1 = how much light a px gets: the arms }
 //   unproject(view, px, py, h = 0, o) -> [x, y, h]   the plan point under a px on the plane h.
-// Weight (KB): SPLIT 70-110, boat views 40-110, HIGH 130, RIM 125, SHAFT 90, FLAT 145 (225 in the in-breath), CLEAR 135. LU.grain() adds ~85 of its own. Deterministic: hash seeds only.   Proof: legend-lusca-sea-proof.mjs.
+// Weight (KB): SPLIT 70-110, boat views 40-110, HIGH 130, RIM 125, SHAFT 90, FLAT 145 (228 in the in-breath), CLEAR 135 (190), HIGH up to 215. LU.grain() adds ~85 of its own. Deterministic: hash seeds only.   Proof: legend-lusca-sea-proof.mjs.
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 const { M, E, n, lerp, clamp, hash, mix } = LU;
@@ -233,13 +233,13 @@ function swellSvg() {
 function sinkSvg() {
   const { b, t, dr } = C; if (b.ring < 0.02 && b.sink < 0.02) return ""; let s = ""; const g = b.ring;
   [640, 500, 360, 220].forEach((r, i) => { s += P(ring3(r, (x, y) => surfH(x, y) - 14 * i * b.sink, 0.03, i * 3 + 9, 0, 0, 3), i % 2 ? M.hole : M.holeRim, (isLow() ? 0.25 : 0.5) * b.sink); });
-  const T = new Tones(), low = isLow(), N = low ? 260 : C.name === "FLAT" ? 150 : 150;
+  const T = new Tones(), low = isLow(), N = low ? 260 : C.name === "FLAT" ? 105 : 130;
   for (let i = 0; i < N; i++) {
     const sd = 700 + i * 5.7, u = fr(t * (0.3 + 0.14 * hash(sd)) + hash(sd + 1)), r = lerp(low ? 1250 : 1650, 110, Math.pow(u, low ? 0.8 : 1.35)), sw = (0.07 + 0.2 * u) * (0.6 + 0.8 * hash(sd + 2)), an = hash(sd + 3) * TAU + t * 0.35 + 2.6 * Math.pow(u, 2.2), e = Math.sin(Math.PI * clamp(u * 0.96 + 0.02)) * g, roll = hash(sd + 4);
     arcMark(T, r < 690 ? (roll < (low ? 0.4 : 0.5) ? "id" : roll < 0.86 ? "ip" : "fo") : roll < 0.5 ? "dk" : roll < 0.88 ? "fo" : "gl", r, an, sw, (4 + 12 * hash(sd + 5)) * e, r * 0.13 + 30);
   }
   // the run: long strokes along the flow, everywhere in the frame (so the pull is seen at our feet too)
-  if (C.name !== "HIGH") marks(low ? 110 : 90, 2600, { life: 0.9, drift: [0, 0], pow: 1.1 }, (p, q, i, e, sd) => {
+  if (C.name !== "HIGH") marks(low ? 110 : 70, 2600, { life: 0.9, drift: [0, 0], pow: 1.1 }, (p, q, i, e, sd) => {
     const a = Math.atan2(p[1], p[0]), rr = rOf(p), ti = low ? 1 : 0.55, ra = low ? 0.4 : 0.85, dir = [-Math.sin(a) * ti - Math.cos(a) * ra, Math.cos(a) * ti - Math.sin(a) * ra], u = fr(t / 0.9 + hash(2600 + i * 1.37)), go = (u - 0.5) * 210, len = clamp((low ? 200 : 120) / q.s, 14, 70) * (0.5 + 0.7 * hash(sd + 3)), at = [-0.5, -0.17, 0.17, 0.5].map((k) => { const m = go + k * len * 2, x = p[0] + dir[0] * m - Math.cos(a) * k * k * len * 0.5, y = p[1] + dir[1] * m - Math.sin(a) * k * k * len * 0.5; return [x, y, surfH(x, y)]; });
     if (at.some((z) => C.cam.depth(z) < 40)) return; const roll = hash(sd + 4), pts = at.map((z) => { const w = C.cam.project(z); return [w.x, w.y]; }); T.add(rr < 690 ? (roll < 0.35 ? "id" : roll < 0.8 ? "ip" : "fo") : roll < 0.42 ? "dk" : "fo", short(LU.taper(pts, 1, 1, clamp(q.s * (low ? 2.2 : 2.6), 3, 15) * e * g, i)));
   });
@@ -476,7 +476,7 @@ function anchors(c) {
   if (c.name === "FLAT") at.BOY = { ...pr([1080, 20, LP.sandH(1080, 20)]), wl: pr([1080, 20, surfH(1080, 20, c.b, c.name)]).y }; return at;
 }
 function eyeGlint() { const { t } = C; let d = ""; for (let i = 0; i < 9; i++) d += wav(758 + 5 * Math.sin(t * 1.6 + i), 742 + i * 11, 74 * Math.sin((Math.PI * (i + 0.7)) / 9.4) * (0.8 + 0.25 * Math.sin(t * 2.1 + i * 1.9)), 8, 2); return P(d, M.glint, 0.95); }
-const DENSE = { LINE: 1.15, "BOAT-A": 1.05, "BOAT-B": 1.05, "BOAT-S": 1.05, HIGH: 0.9, RIM: 0.6, FLAT: 1, "FLAT-E": 1, CLEAR: 0.45 }, WOPT = { CLEAR: { op: 0.7, pow: 1.2 }, HIGH: { L: 1.5, op: 0.8, pow: 1 }, RIM: { op: 0.75 } };
+const DENSE = { LINE: 1.15, "BOAT-A": 1.05, "BOAT-B": 1.05, "BOAT-S": 1.05, HIGH: 0.9, RIM: 0.6, FLAT: 0.92, "FLAT-E": 1, CLEAR: 0.45 }, WOPT = { CLEAR: { op: 0.7, pow: 1.2 }, HIGH: { L: 1.5, op: 0.8, pow: 1 }, RIM: { op: 0.75 } };
 export function sea(view, t = 0, o = {}) {
   if (o.mood !== false) { const m = o.mood ?? VC[view]?.mood ?? "lantern"; Array.isArray(m) ? LU.mood(...m) : LU.mood(m); }
   C = ctx(view, t, o); const c = C, out = { view, ctx: c, cam: c.cam, breath: c.b, back: "", water: "", mid: "", front: "", light: "" };
