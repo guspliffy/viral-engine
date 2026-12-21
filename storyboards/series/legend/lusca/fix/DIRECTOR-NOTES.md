@@ -1,0 +1,2 @@
+# Director's notes on the design sheets (merged with DESIGN-CHECK.md into the one fix batch)
+People (B4, peopleA.jpg): P1 boy: remove the outer lash flicks (reads as a made-up girl); calm brows slope inward (stern): make them level, soft. P2 back views (boy + Papa): the hair cap ends far too high, a big bare skin area at the nape: hair to the ear-lobe line, short nape only. P3 Papa's beard: as key-I8, short boxed beard (lower half of the jaw, 0.12 hh deep, cheeks free), not a full mask. P4 bare feet: skin tone + toes from k 90 up (they read as shoes).
