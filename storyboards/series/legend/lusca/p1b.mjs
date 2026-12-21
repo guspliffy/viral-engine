@@ -25,7 +25,7 @@ const L = (person, f, seed, amount = 0.4, o = {}) => live(person, f, { seed, amo
 
 // ============================================================ shot 3
 // A: the boy chin over the gunwale, right hand on its edge, looks down, says "Papa..." (L02) without turning; his eyes follow a bubble up. B: head left to Papa 5.10-5.40, "the sea is breathing", free hand rises + sinks with the water.
-const boy3 = L(P.boy, (u) => { const c = CUR, k = c.bp([95, 0, 10]).k, e = c.gun(95), t = c.t, lvl = c.fr === "B" ? c.x.breath.level / 15 : 0;
+const boy3 = L(P.boy, (u) => { const c = CUR, k = c.bp([95, 0, 10]).k, e = c.gun(95), t = c.t, lvl = c.x.fr === "B" ? c.x.breath.level / 15 : 0;
   const look = t < 4.3 ? -0.7 : t < 4.6 ? -0.7 + 1.2 * sm((t - 4.3) / 0.3) : t < 4.9 ? 0.5 : -0.5;   // eyes down, follow a bubble up (4.3-4.6), burst (4.6), back
   const st = leanOver(Ab, u, { k, yaw: 35, edge: [e.x, e.y], hand: () => [e.x + 0.2 * k, e.y - 0.02 * k - 0.3 * k * lvl], snatch: -3, sitUp: false, expr: "wonder", look: () => look, blinks: [1.15, 2.1] });
   const yaw = -55 * sm((t - 5.10) / 0.30);   // head left to Papa, 5.10-5.40
@@ -48,17 +48,19 @@ const papa4 = L(P.papa, (u) => { const c = CUR, a = c.bp([45, 0, -4]), t = c.t, 
   st.pose.head = { ...st.pose.head, yaw: hy }; if (t >= 7.0) st.pose.expr = { ...st.pose.expr, amount: fear };
   return { ...hands(Ap, st, { R: [410, 1330 - pull] }, u), seat: "mid" }; }, 3, 0.12);
 const boy4 = L(P.boy, (u) => { const c = CUR, a = c.bp([95, 38, -4]); return { ...stiffSit(Ab, u, { k: a.k, yaw: 35, seat: [a.x, a.y], floor: c.floor(95, 38), shake: 0, hands: "lap", expr: "wonder", look: 0.2 }), seat: "bow" }; }, 7, 0.15);
-function shot4(t, x) { const u = t - x.t0; return scene(x, t, { net: { at: [30, 0], up: 0 }, extra: { mid: "" }, boy: (c) => { CUR = c; return boy4(u); }, papa: (c) => { CUR = c; return papa4(u); } }); }
+function shot4(t, x) { const u = t - x.t0; return scene(x, t, { bubbles: false, net: { at: [21, 0], up: 0 }, lusca: (c) => ({ front: anchorLine(c.cam, x.pose, t, { mode: "slack" }) }), boy: (c) => { CUR = c; return boy4(u); }, papa: (c) => { CUR = c; return papa4(u); } }); }
 
 // ============================================================ shot 5
-const papa5 = L(P.papa, (u) => { const c = CUR, a = c.bp([45, 0, -4]), th = c.bp([10, 40, 24]), t = c.t; const st = stiffSit(Ap, u, { k: a.k, yaw: 40, seat: [a.x, a.y], floor: c.floor(45), shake: 0, expr: t < 8.6 ? "scream" : "fear", look: 0.4 }); st.pose.pitch = -14;
+const papa5 = L(P.papa, (u) => { const c = CUR, a = c.bp([45, 0, -4]), th = c.bp([10, 40, 24]), t = c.t; const st = stiffSit(Ap, u, { k: a.k, yaw: 40, seat: c.x.fr === "B" ? [-110, 1188] : [a.x, a.y], floor: c.floor(45), shake: 0, expr: t < 8.6 ? "scream" : "fear", look: 0.4 }); st.pose.pitch = -14;
   if (t >= 8.6) expr(st, { state: "fear" }); else expr(st, { state: "talk", talk: c.x.talk("L03", t) });
-  return { ...hands(Ap, st, { R: [th.x, th.y], L: c.fr === "B" ? [60 + 120 * sm((t - 9.2) / 0.3), 1050] : [a.x - 1.5 * a.k, a.y - 3.2 * a.k] }, u, "open"), seat: "mid" }; }, 3, 0.1);
-const boy5 = L(P.boy, (u) => { const c = CUR, t = c.t, X = t < 8.7 ? 95 + 35 * sm((t - 8.05) / 0.65) : 130 + 20 * sm((t - 8.7) / 0.5), a = c.bp([X, 10, -2]), g = c.gun(X);
-  const st = stiffSit(Ab, u, { k: a.k, yaw: 35, seat: [a.x, a.y], floor: c.floor(X, 10), shake: 0, hands: "lap", expr: "fear", look: t > 9 ? -0.7 : -0.5 }); st.pose.pitch = -25;
-  const up = c.fr === "B" ? [g.x - 0.3 * a.k, g.y - 2.6 * a.k] : [a.x + 1.3 * a.k, a.y - 2.6 * a.k];   // B: the right arm up the rope
-  return { ...hands(Ab, st, { R: c.fr === "B" ? [150, 1010] : [g.x + 0.1 * a.k, g.y + 0.05 * a.k], L: up }, u), seat: "bow" }; }, 7, 0.1);   // A: right hand grips the rail, left arm out
-function shot5(t, x) { const u = t - x.t0, a = anchorLine; void a;
-  return scene(x, t, { lean: 1, shake: t < 8.15 ? 8 * clamp((t - 7.75) / 0.05) : 8 * (1 - sm((t - 8.15) / 0.2)), net: { at: [21, 0], up: 0 }, bucket: { at: [137, -24], tip: 20, slide: 6, up: 0, fish: 3 }, rope: { mode: "between", sag: x.fr === "B" ? 12 : 60 }, boy: (c) => { CUR = c; return boy5(u); }, papa: (c) => { CUR = c; return papa5(u); } }); }
+  const B = c.x.fr === "B", fist = [40 + 150 * sm((t - 9.2) / 0.3), 1050], r = hands(Ap, st, { R: [th.x, th.y], L: B ? fist : [a.x - 1.5 * a.k, a.y - 3.2 * a.k] }, u, "open");
+  return { ...r, seat: "mid", ...(B ? { outside: { limb: "L", below: 0, w: 0.16 }, hand: fist } : {}) }; }, 3, 0.1);
+const boy5 = L(P.boy, (u) => { const c = CUR, t = c.t, X = t < 8.7 ? 95 + 35 * sm((t - 8.05) / 0.65) : 130 + 20 * sm((t - 8.7) / 0.5), a = c.bp([X, 10, -2 + (c.x.fr === "B" ? 14 * sm((t - 8.7) / 0.4) : 0)]), g = c.gun(X);
+  const st = stiffSit(Ab, u, { k: a.k, yaw: 35, seat: [a.x, a.y], floor: c.floor(X, 10), shake: 0, hands: "lap", expr: "fear", look: t > 9 ? -0.7 : -0.5 }); st.pose.pitch = c.x.fr === "B" ? 8 : -25 * sm((t - 7.9) / 0.15);
+  const up = c.x.fr === "B" ? [g.x + 0.3 * a.k, g.y + 0.05 * a.k] : [a.x + 1.3 * a.k, a.y - 2.6 * a.k];   // B: left hand on the rail, the right arm up the rope
+  return { ...hands(Ab, st, { R: c.x.fr === "B" ? [150, 1010] : [g.x + 0.1 * a.k, g.y + 0.05 * a.k], L: up }, u), seat: "bow" }; }, 7, 0.1);   // A: right hand grips the rail, left arm out
+const anchorTaut = (c, x, t) => { const sh = t >= 7.75 ? 4 * Math.sin(60 * t) : 0; return `<g transform="translate(${sh.toFixed(1)} ${(0.5 * sh).toFixed(1)})">${anchorLine(c.cam, x.pose, t, { mode: t >= 7.75 ? "taut" : "slack" })}</g>`; };
+function shot5(t, x) { const u = t - x.t0;
+  return scene(x, t, { lean: 1, shake: t < 8.15 ? 8 * clamp((t - 7.75) / 0.05) : 8 * (1 - sm((t - 8.15) / 0.2)), net: { at: [21, 0], up: 0 }, bucket: { at: [137, -24], tip: 20, slide: 6, up: 0, fish: 3 }, rope: { mode: "between", sag: x.fr === "B" ? 12 : 60 }, lusca: (c) => ({ front: anchorTaut(c, x, t) }), boy: (c) => { CUR = c; return boy5(u); }, papa: (c) => { CUR = c; return papa5(u); } }); }
 
 export const shots = [{ shot: 3, draw: shot3 }, { shot: 4, draw: shot4 }, { shot: 5, draw: shot5 }];
