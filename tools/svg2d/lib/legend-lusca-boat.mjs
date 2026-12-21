@@ -1,4 +1,27 @@
-// The Lusca: THE BOAT (B3, 21 Dec 2026). Placeholder header, the full usage header is written at the end of the build.
+// The Lusca: THE BOAT (B3, 21 Dec 2026): a small 3D boat that tilts, what lies in it, the lantern, the oars, the knife, the anchor line. Slice builders use ONLY this header.
+// ============================== USAGE ==============================
+//   import { boat, oars, lantern, knife, anchorLine, settle, netHeap, bucket, fish, drawFish, cargo, pole, swing, frame } from "./legend-lusca-boat.mjs";
+//   const cam = camera("BOAT-A", { dx: pose.x, dy: pose.y });          // legend-lusca-plan.mjs (an onBoat view follows the boat's x, y, not its tilt)
+//   const b = boat(cam, pose, t, o);    pose = { x, y, h, yaw, pitch, roll } as plan.boatPoint (pitch + = bow DOWN, roll + = south side down; settle(pose) raises h until the lowest
+//                                       point is a keel deep: for the stood-on-end poses). Works at pitch -80..+80, roll -25..25, from the side, stern, bow, above (HIGH: tiny, k < 25), below (UNDER).
+//   draw ORDER:   b.back (far side, floor, thwarts) + b.inside (net heap, bucket, 6 fish, lantern pole + lantern) + oars.back + PEOPLE + oars.front + b.front (near side + near rail over them) ... + b.glow (the lantern's
+//                 light: put it in the screen-blend light layer) . People are drawn between: wrap them in b.sit(svg): it cuts them at the hull's bottom line (a stock figure seated on a 24 cm thwart has its feet ~20 cm below
+//                 the floor: seat y = at("seatMid").y + person.fig.P.knee * at.k puts the pelvis ON the thwart; the feet stay hidden by the near side except in SPLIT / UNDER).
+//   o { light 0..1 (.6: the lantern's level, also warms the wood near it), cargo false (no net / bucket / fish), net, bucket (true | { tip, slide, fish, at }), fish false, fishList [[X, Y, ang]..], lantern false, pole false, mend false,
+//       scratch false (the child's fish scratched inside the stern), swing (deg of lantern sway), t (clock for flame, flap) }.  The boat is 4 m: planks, coral stripe, rail, 6 ribs, floor, 3 thwarts, breasthook, cleat,
+//   2 oarlocks, lantern pole (all in the boat frame, plan.BOAT numbers); worn paint patches, a mended plank (south side), a wet dark band at the waterline (local Z -3..5), a child's scratched fish inside the stern.
+//   b.at(name, a, b) -> { x, y, k } screen px of: seatStern, seatMid, seatBow (seat tops) | gunNear(X), gunFar(X) (rail middle) | cleat | lockN, lockS | lantern (body centre, hangs plumb, swinging) | hook | bowTop |
+//        transom (top centre) | floor(X, Y) | keel(X) | wl(X, side) (the waterline at the hull side). k = px per head height at that point. b.near = +1 | -1 (the camera's side of the boat: +1 = south / starboard).
+//   SPLIT (cam.flat): draws side-on from the south (the near side only, y ignored). Clipped at the near plane: a close camera is safe.
+//   oars(cam, pose, u, o = { idle, side "R" | "L" }) -> { back, front, grips: { R, L }, tips: { R, L } } (each { x, y, k }); u 0..1 over 40 f: catch .0-.08 (blade drops in), pull .08-.5, lift .5-.6, return .6-.92 (feathered).
+//        R = the starboard oar = the ROWER'S RIGHT hand (he faces the stern); the grips are 18 cm from the handle end. idle: shipped (lying along the thwarts). back = the far oar, front = the near one.
+//   lantern(at, t, o = { hook (at("hook")), light, glow false, seed }) -> { body, glow, toString() }; at = b.at("lantern"). boat() already draws it (b.inside + b.glow).
+//   knife(k, { sheath }) -> the stock/hold.mjs holdProp spec (k = px per cm; grip = the middle of the handle, blade up at rot 0, turns with the hand). Also on the prop shelf: prop("lusca-knife").
+//   anchorLine(cam, pose, t, o = { mode "slack" | "taut" | "cut", to [x, y, h] (world), cutU 0..1 seconds since the cut }) -> svg: cleat -> over the stem -> down; cut: the stub frays, the lower part whips away.
+//   fish(list, tilt, t) -> [{ X, Y, ang, flap }] six fish slid to the low end (tilt = pitch deg | [pitch, roll]) and flapping; drawFish(Q, list); netHeap(Q, o), bucket(Q, o) take Q = b.Q (frame(cam, pose)).
+// ============================== NUMBERS (plan.BOAT, boat frame X bow, Y starboard, Z up) ==============================
+//   7 stations X -200 / -140 / -70 / 0 / 70 / 140 / 200 (half beam 36 / 56 / 68 / 70 / 66 / 46 / 0, 13 columns between), rail top 45.5 mid and 60 at the bow, keel -15, floor -4, thwarts X -110 / 10 / 120 (top 24),
+//   locks (30, +-70, 48), cleat (192, 0, 58), pole foot (178, 0, 58) leaning to the bow, lantern hook (178, 0, 157), lantern body centre 22 cm under the hook. Deterministic (hash, no random, no clock).
 import * as LU from "./legend-lusca-look.mjs";
 import { BOAT, boatPoint, HH, MOON } from "./legend-lusca-plan.mjs";
 import { follow } from "./folklore/stock/life.mjs";
@@ -82,6 +105,7 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
       }
     });
   }
+  for (let j = 0; j < NC - 1; j++) { const a = COL[j], b = COL[j + 1]; F([SF(a, -1, 0, 0, rake(j, 0)), SF(b, -1, 0, 0, rake(j + 1, 0)), SF(b, 1, 0, 0, rake(j + 1, 0)), SF(a, 1, 0, 0, rake(j, 0))], { nv: [0, 0, -1], tone: T(M.hullD, M.hull), j: -0.2 }); }   // the flat keel strip
   // transom, outside (a flat plane; the bands cross the whole beam)
   const c0 = COL[0];
   OUT.forEach(([v0, v1, kind], bi) => {
@@ -173,6 +197,12 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
   return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, sit, Q, near };
 }
 const HOOK = [178, 0, 157];
+// sit the boat on the water: raise pose.h until the lowest point of the hull is a keel (15 cm) deep (for the stood-on-end poses)
+export function settle(pose) {
+  const q = frame({ project: () => ({ x: 0, y: 0, s: 1 }), depth: () => 1 }, { ...pose, h: 0 }); let lo = 1e9;
+  for (const p of [[-209, 0, -3], [-209, 36, 42], [-209, -36, 42], [176, 0, 8], [200, 0, 58], [0, 0, -15], [0, 70, 43], [0, -70, 43]]) lo = Math.min(lo, q.bp(p)[2]);
+  return { ...pose, h: (pose.h ?? 0) - 15 - lo + (Math.abs(pose.pitch ?? 0) < 20 ? 15 : 0) };
+}
 export function swing(pose, t, o = {}) {
   const A = o.swing ?? 1.2 + 0.18 * Math.abs(pose.roll ?? 0) + 0.1 * Math.abs(pose.pitch ?? 0), g = (tt) => [A * Math.sin(tt * 2.2) + 0.4 * A * Math.sin(tt * 3.7 + 1), 0.6 * A * Math.sin(tt * 1.9 + 2)];
   return follow(g, t, { hz: 1.4, damp: 0.35 }).map((v) => v * Math.PI / 180);

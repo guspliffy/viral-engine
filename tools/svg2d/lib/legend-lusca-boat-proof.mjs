@@ -2,11 +2,12 @@
 //   A = the boat in every view with two grey stock sitters between back and front; B = every prop at hero size, the oar stroke in 8 phases (grips ringed), the rope in every mode at k 60 / 120 / 220, wrist loops, between(), anchor line.
 import * as LU from "./legend-lusca-look.mjs";
 import { camera } from "./legend-lusca-plan.mjs";
-import { boat, oars, lantern, knife, anchorLine, netHeap, bucket, fish, drawFish, frame, swing } from "./legend-lusca-boat.mjs";
+import { boat, oars, lantern, knife, anchorLine, netHeap, bucket, fish, drawFish, frame, settle } from "./legend-lusca-boat.mjs";
 import { limbsOf } from "./legend-joro-thread.mjs";
 import { rope, wristLoop, between } from "./legend-lusca-rope.mjs";
 import { makeStock, drawStock, resetIds } from "./folklore/stock/stock.mjs";
 import { actor, play } from "./folklore/stock/actions.mjs";
+import { reachTo, holdProp } from "./folklore/stock/hold.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -24,14 +25,7 @@ function sitters(b, t = 2) {
     let yaw = Math.atan2(dx / (q0.s * 50 || 1), -dd) * 57.3; if (Math.abs(yaw) < 35) yaw = yaw < 0 ? -35 : 35;
     s += drawStock(person, st.pose, { x: a.x + st.x * a.k, y: a.y + person.fig.P.knee * a.k, k: a.k, yaw, on: "floor" });
   }
-  return `<filter id="gry" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#gry)">${s}</g>`;
-}
-const place = (pose) => { const r = Math.PI / 180, L = [[-200, 0, -15], [200, 0, 8], [0, 70, 40], [0, -70, 40]]; return pose; };
-// sit the boat on the water: raise it until its lowest point is the keel depth (for the stood-on-end poses)
-export function settle(pose) {
-  const q = frame({ project: () => ({ x: 0, y: 0, s: 1 }), depth: () => 1 }, { ...pose, h: 0 });
-  let lo = 1e9; for (const p of [[-209, 0, -3], [-209, 36, 42], [-209, -36, 42], [176, 0, 8], [200, 0, 58], [0, 0, -15], [0, 70, 43], [0, -70, 43]]) lo = Math.min(lo, q.bp(p)[2]);
-  return { ...pose, h: (pose.h ?? 0) - 15 - lo + 15 * (Math.abs(pose.pitch ?? 0) < 20 ? 1 : 0) };
+  return s.replace(/#([0-9a-fA-F]{6})/g, (m, h) => { const v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)), g = Math.round(0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]).toString(16).padStart(2, "0"); return "#" + g + g + g; });
 }
 const cell = (id, w, h, sc, inner) => `<clipPath id="cc${id}"><rect width="1080" height="1920"/></clipPath><g transform="scale(${sc})"><g clip-path="url(#cc${id})"><rect width="1080" height="1920" fill="${BG()}"/>${inner}</g></g>`;
 function boatCell(view, pose, o = {}) {
@@ -89,6 +83,19 @@ export function sheetB() {
   [["slack", {}], ["cut", { cutU: 0.3 }]].forEach(([m, o], i) => { LU.resetIds(); const cam = aim([260, 330, 110], [205, 0, 20], 700, 100, 60), pose = { x: 0, y: 0, h: 0, pitch: 10, roll: 0 }, b = boat(cam, pose, 0, { cargo: false }); s += clip(960 + i * 120, 1040, 120, 160, `<g transform="translate(${960 + i * 120 - 30},1040)">${b.back}${b.inside}${b.front}${anchorLine(cam, pose, 0.2, { mode: m, to: [330, 30, -300], ...o })}</g>`, "anchor " + m); });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HT}">${LU.defs()}${s}</svg>`;
 }
+// ---------------------------------------------------------------- sheet C: the in-hand proof (knife bare / sheathed, lantern, fish) in Papa's R hand, front-ish (yaw 35) and side (yaw 90)
+export function sheetC() {
+  LU.resetIds(); resetIds(); LU.mood("lantern");
+  const papa = makeStock("man", { owner: "papa" }), A = actor(papa), W = 1200, k = 130; let s = `<rect width="${W}" height="800" fill="${LU.M.waterMid}"/>`;
+  const props = [["knife", (kk) => knife(kk)], ["knife sheath", (kk) => knife(kk, { sheath: true })], ["lantern", (kk) => ({ id: "lantern", grip: [0, 0], len: 36 * kk, k: 1, turn: false, rot0: 0, draw: (x, y) => lantern({ x, y: y + 22 * kk, k: kk * 25.5 }, 0.3, { hook: { x, y }, light: 0.6, glow: false }).body })]];
+  let i = 0;
+  for (const [lab, mk] of props) for (const yaw of [35, 90]) {
+    const x0 = i * 200 + 100, st = reachTo(A, A.rest(0), "R", () => [yaw === 90 ? 0.1 : 0.55, 2.0, 0], { t: 1, t0: 0, t1: Infinity, ramp: 0.3, pose: "hold" }), kk = k / 25.5;
+    const at = { x: x0 - 20, y: 790, k, yaw, on: "floor" }, hp = holdProp(papa, st.pose, at, "R", mk(kk));
+    s += `<clipPath id="q${i}"><rect x="${i * 200}" y="0" width="200" height="800"/></clipPath><g clip-path="url(#q${i})" >${drawStock(papa, st.pose, at)}${hp.svg}</g><text x="${i * 200 + 4}" y="794" font-size="12" font-family="sans-serif" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${lab} yaw ${yaw}</text>`; i++;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="800">${LU.defs()}${s}</svg>`;
+}
 async function shot(svg, out) {
   const m = svg.match(/width="(\d+)" height="(\d+)"/), w = +m[1], h = +m[2], png = `${TMP}/lusca-boat-${Date.now()}.png`, { chromium } = createRequire(import.meta.url)("playwright");
   const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: w, height: h } });
@@ -98,7 +105,8 @@ async function shot(svg, out) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const a = process.argv.slice(2), arg = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
   if (a.includes("--one")) { const [v, p = 0, r = 0, x = 0] = arg("--one").split(":"); LU.resetIds(); resetIds(); LU.mood(arg("--mood", "lantern")); const sv = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960">${LU.defs()}${cell("z", 540, 960, 0.5, boatCell(v, settle({ x: +x, y: 0, pitch: +p, roll: +r }), { oars: a.includes("--oars") }))}</svg>`; await shot(sv, arg("--out", TMP + "/one.jpg")); process.exit(0); }
-  const dir = arg("--out", "/mnt/project-files/videos/folklore-legend/lusca/sheets"), only = arg("--only", "AB");
+  const dir = arg("--out", "/mnt/project-files/videos/folklore-legend/lusca/sheets"), only = arg("--only", "ABC");
   if (only.includes("A")) { const img = readFileSync(new URL("../../../storyboards/series/legend/lusca/design/ref/key-I1.jpg", import.meta.url)).toString("base64"); await shot(sheetA(img), `${dir}/boatA.jpg`); }
   if (only.includes("B")) await shot(sheetB(), `${dir}/boatB.jpg`);
+  if (only.includes("C")) await shot(sheetC(), `${dir}/boatC.jpg`);
 }
