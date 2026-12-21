@@ -138,14 +138,14 @@ function coatSvg(C, c, t) {
       for (let r = 0; r < 3; r++) q += dot(B, 0.04 * w, 16 + r * 20, sp * 2.2, M.closetWood, iw * 0.6); return q + centre; },
     quilt: () => { let q = "", d = ""; for (let k = -12; k <= 12; k++) { const u = k * w * 0.16; d += `M${B.S(u, -2).map(n)}L${B.S(u + (L + 4) * 0.6, L + 2).map(n)}M${B.S(u, -2).map(n)}L${B.S(u - (L + 4) * 0.6, L + 2).map(n)}`; }
       q += `<path d="${d}" fill="none" stroke="${st}" stroke-width="${n(lw * 1.1)}" opacity=".6"/>`;
-      for (let r = 0; r < 5; r++) for (let k = -3; k <= 3; k++) { const p = B.S(k * w * 0.16 + (r % 2) * w * 0.08, 10 + r * 20); q += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(sp * 2.2)}" fill="${mix(col, cr, 0.18)}" opacity=".5"/>`; }
+      for (let r = 0; r < 3; r++) for (let k = -2; k <= 2; k++) { const p = B.S(k * w * 0.2 + (r % 2) * w * 0.1, 18 + r * 34); q += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(sp * 3)}" fill="${mix(col, cr, 0.18)}" opacity=".45"/>`; }
       return q + centre; },
     fair: () => motifRow(B, -0.56 * w, 0.56 * w, L - 22, L - 2, w * 0.14, colT, cr, ro) + motifRow(B, -0.5 * w, 0.5 * w, 10, 20, w * 0.11, colT, oc, cr) + centre + [0, 1, 2].map((r) => dot(B, 0, 30 + r * 14, sp * 1.5, oc, iw * 0.5)).join(""),
     wool: () => { let d = ""; for (let r = 0; r < 9; r++) for (let u = -0.5 * w; u < 0.5 * w; u += w * 0.1) { const dd = 8 + r * (L - 14) / 9 + (r % 2) * 2; d += `M${B.S(u, dd).map(n)}L${B.S(u + w * 0.03, dd + 3).map(n)}L${B.S(u + w * 0.06, dd).map(n)}`; }
       return `<path d="${d}" fill="none" stroke="${colT}" stroke-width="${n(lw)}" opacity=".8"/>` + centre + poly([B.S(-0.3 * w, 0), B.S(-0.02 * w, 18), B.S(-0.14 * w, 24), B.S(-0.34 * w, 4)], colT) + poly([B.S(0.3 * w, 0), B.S(0.02 * w, 18), B.S(0.14 * w, 24), B.S(0.34 * w, 4)], colT) + [0, 1].map((r) => dot(B, 0.06 * w, 30 + r * 26, sp * 2.4, M.closetWood, iw * 0.6)).join(""); },
   };
   const extra = pat[c.kind](); let clip = sm(bodyS, true, 0.5);
-  s += LB.paint(bodyS, { id: LB.uid("cb"), fill: col, shade: colT, off: sp * 2.4, cols: [colT, mix(col, E.moon, 0.14)], np: 3, pa: 0.28, seed, ink: iw, extra });
+  s += LB.paint(bodyS, { id: LB.uid("cb"), fill: col, shade: colT, off: sp * 2.4, cols: [colT, mix(col, E.moon, 0.14)], np: 2, pa: 0.28, seed, ink: iw, extra });
   for (const sd of [-1, 1]) {                                               // sleeves hang in front, slightly out
     const bs = (u, d) => B.S(u, d, 5 + (d / L) * 2), sl = [[0.32, 1], [0.4, -1.5], [0.5, 0], [0.55, 8], [0.56, L * 0.4], [0.56, L * 0.76], [0.36, L * 0.8], [0.32, L * 0.44]].map(([u, d]) => bs(sd * u * w, d));
     const cuff = c.kind === "quilt" || c.kind === "plaid" ? poly([bs(sd * 0.56 * w, L * 0.66), bs(sd * 0.36 * w, L * 0.68), bs(sd * 0.36 * w, L * 0.8), bs(sd * 0.56 * w, L * 0.78)], colT) : motifRow({ S: bs }, Math.min(sd * 0.56 * w, sd * 0.36 * w), Math.max(sd * 0.56 * w, sd * 0.36 * w), L * 0.66, L * 0.79, w * 0.06, colT, cr, ro);
@@ -249,7 +249,8 @@ export function closet(view, t = 0, o = {}) {
     const r = coatSvg(C, { ...f, x: P[0], y: P[1], h: P[2], face, sway: 1.2 }, t); coatsFront += r.svg; if (r.clip) clF.push(r.clip);
   }
   coatsFront += bandsOver(C, clF, seed + 5);
-  return { back, slats: door(C, t, o), coats, coatsFront, at: { gap, door: (y, h) => C.pr([XD, y, h]), pitchPx: bandP, k, slatH: SLAT_H } };
+  const cp = (x, id) => LB.compact(x, { id: "cl" + id });
+  return { back: cp(back, "b"), slats: cp(door(C, t, o), "s"), coats: cp(coats, "c"), coatsFront: cp(coatsFront, "f"), at: { gap, door: (y, h) => C.pr([XD, y, h]), pitchPx: bandP, k, slatH: SLAT_H } };
 }
 
 // ---------------------------------------------------------------- Sam's fingers + the white hand
