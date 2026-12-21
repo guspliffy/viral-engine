@@ -45,7 +45,7 @@ function shaft(t, x, o = {}) {
     lusca: (c) => { const sh = c.shaft, w = K.walls(u, { light: [sh.x, sh.y], lit: x.lantern, n: 20, far: 6, seed: 3, clear: { at: AT, w: 480 } }); c.__w = w; return { front: w.front + warmPalms(w.pts, [sh.x, sh.y]) }; },
     extra: (c) => {
       const sh = c.shaft, light = o.light ? o.light(t) : 1;
-      return { back: c.__w.back, above: (open > 0 ? K.eye(open, u, { at: AT, w: 480, light, look: eyeLook(sh, AT) }).svg : "") + (o.over ? o.over(t, u) : "") };
+      return { back: c.__w.back, above: (open > 0 ? K.eye(open, u, { at: AT, w: 640, light, look: eyeLook(sh, AT) }).svg : "") + (o.over ? o.over(t, u) : "") };
     },
   });
 }
