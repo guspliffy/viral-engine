@@ -1,0 +1,90 @@
+{
+ "voices": {
+  "S": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real little boy of six talking to his big sister, normal speaking voice at full volume, lively, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "T": {
+   "ref": "engine/voice/targets/zoe-girl-E.wav",
+   "style": "a real little boy of six talking to his big sister, normal speaking voice at full volume, lively, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
+   "ref": "engine/voice/targets/zoe-girl-B.wav",
+   "style": "a real girl of six talking to someone in front of her, normal speaking voice at full volume, friendly, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L06b",
+   "S",
+   "They look so cold. Can they come...",
+   "feeling sorry for them, stops suddenly"
+  ],
+  [
+   "L13b",
+   "S",
+   "June, don't! You saw her eyes!",
+   "desperate, afraid"
+  ],
+  [
+   "L17b",
+   "S",
+   "I thought the phone was broken.",
+   "puzzled, afraid"
+  ],
+  [
+   "L23b",
+   "S",
+   "June? Where are you? It's me!",
+   "calling, frightened"
+  ],
+  [
+   "L25b",
+   "S",
+   "June, please! Open the door!",
+   "crying, calling loudly"
+  ],
+  [
+   "L06e",
+   "T",
+   "They look so cold. Can they come...",
+   "feeling sorry for them, stops suddenly"
+  ],
+  [
+   "L13e",
+   "T",
+   "June, don't! You saw her eyes!",
+   "desperate, afraid"
+  ],
+  [
+   "L23e",
+   "T",
+   "June? Where are you? It's me!",
+   "calling, frightened"
+  ],
+  [
+   "L08b",
+   "G",
+   "We can see you.",
+   "sweet, singing a little, cheerful"
+  ],
+  [
+   "L10b",
+   "G",
+   "He left me here. I can't feel my feet.",
+   "crying, sad"
+  ],
+  [
+   "L28b",
+   "G",
+   "It's so cold.",
+   "slow, sweet, friendly"
+  ]
+ ]
+}

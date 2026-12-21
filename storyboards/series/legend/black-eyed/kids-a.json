@@ -1,0 +1,78 @@
+{
+ "voices": {
+  "J": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of eleven, normal speaking voice at full volume, brave, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real girl of six talking to someone in front of her, normal speaking voice at full volume, friendly, natural pauses",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L12",
+   "J",
+   "I won't say yes. I'll just give her the blanket.",
+   "talking herself into it, determined"
+  ],
+  [
+   "L16",
+   "J",
+   "I can't feel my hand.",
+   "frightened, voice shaking"
+  ],
+  [
+   "L19",
+   "J",
+   "Yes! Mom, please, yes!",
+   "bursting with relief, crying"
+  ],
+  [
+   "L21",
+   "J",
+   "Sam! Take my hand!",
+   "shouting, frightened"
+  ],
+  [
+   "L22",
+   "J",
+   "Sam? Squeeze my hand if it's you.",
+   "frightened, careful, voice shaking"
+  ],
+  [
+   "L24",
+   "J",
+   "Don't listen, Sam. It even sounds like you.",
+   "urgent, frightened"
+  ],
+  [
+   "L26",
+   "J",
+   "They're gone, Sam. They're gone.",
+   "letting out a long breath, relieved"
+  ],
+  [
+   "L08a",
+   "G",
+   "We can see you.",
+   "sweet, singing a little, cheerful"
+  ],
+  [
+   "L10a",
+   "G",
+   "He left me here. I can't feel my feet.",
+   "crying, sad"
+  ],
+  [
+   "L28a",
+   "G",
+   "It's so cold.",
+   "slow, sweet, friendly"
+  ]
+ ]
+}
