@@ -20,6 +20,8 @@ import {
   drawYuleCatWindow,
   drawYuleCatStalk,
   drawYuleCatShadow,
+  drawYuleCatPaw,
+  drawYuleCatHead,
   drawBreathMist,
   lastYule,
 } from "../../../../tools/svg2d/lib/legend-yule-creature.mjs";
@@ -88,7 +90,7 @@ function drawTableSplinters(u, seed = 190) {
     const op = clamp(1.15 - u * 0.85);
     out +=
       `<g transform="translate(${q(px)},${q(py)}) rotate(${q(rot)})" opacity="${q(op)}">` +
-      `<path d="M${q(-len / 2)},${q(-th / 2)} L${q(len / 2)},${q(-th * 0.25)} L${q(len * 0.42)},${q(th / 2)} L${q(-len * 0.48)},${q(th * 0.35)} Z" fill="${i % 3 ? E.frameOak : E.tableWood}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<path d="M${q(-len / 2)},${q(-th / 2)} L${q(len / 2)},${q(-th * 0.25)} L${q(len * 0.42)},${q(th / 2)} L${q(-len * 0.48)},${q(th * 0.35)} Z" fill="${i % 3 ? LK.M.wood : LK.M.woodHi}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
       `</g>`;
   }
   return out;
@@ -129,7 +131,7 @@ function drawBreachExplosion(u, seed = 210) {
       const rot = (hash(seed + i * 29) - 0.5) * 160 + u * (i % 2 ? 270 : -240);
       out +=
         `<g transform="translate(${q(px)},${q(py)}) rotate(${q(rot)})" opacity="${q(op)}">` +
-        `<path d="M${q(-len / 2)},${q(-th / 2)} L${q(len / 2)},${q(-th * 0.2)} L${q(len * 0.36)},${q(th / 2)} L${q(-len * 0.44)},${q(th * 0.42)} Z" fill="${i % 2 ? E.frameOak : E.frameOakHi}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>` +
+        `<path d="M${q(-len / 2)},${q(-th / 2)} L${q(len / 2)},${q(-th * 0.2)} L${q(len * 0.36)},${q(th / 2)} L${q(-len * 0.44)},${q(th * 0.42)} Z" fill="${i % 2 ? LK.M.wood : LK.M.woodHi}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>` +
         `</g>`;
     }
   }
@@ -173,24 +175,34 @@ export const shots = [
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
-      const sc = lerp(1.01, 1.07, ease(p));
-      const chimePulse = Math.max(pulseAt(p, 0.18), pulseAt(p, 0.68));
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
+      const sc = lerp(1.06, 1.15, ease(p));
+      const chimePulse = Math.max(pulseAt(p, 0.03, 0.12), pulseAt(p, 0.91, 0.10));
       const dx = chimePulse * Math.sin(t * 95) * 2.5;
-      const cam = { sc, dx, dy: 0 };
+      const dy = -34;
+      const cam = { sc, dx, dy };
 
       logSurface({ id: "floor", a: [-200, 1685], b: [1280, 1685] });
 
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.stand(3.0));
-      s0.pose.expr = { state: "fear", look: 0.8 };
-      const solAt = { x: 355, y: 1685, k: 138, yaw: 44, on: "floor" };
+      s0.pose.expr = {
+        state: p < 0.45 ? "sad" : "fear",
+        look: lerp(0.85, 0.55, Math.sin(p * Math.PI)),
+      };
+      s0.pose.head = {
+        ...s0.pose.head,
+        nod: 4 + Math.sin(x.u * 2.4) * 5,
+        yaw: 6 + Math.cos(x.u * 1.9) * 4,
+      };
+      const solAt = { x: 350, y: 1685, k: 148, yaw: 44, on: "floor" };
 
       const Aa = actor(AMMA, { dir: -1 });
       const a0 = play(2.4 + x.u * 0.25, Aa.sit(8.0));
       a0.pose.expr = { state: "stern", talk: x.talk("L16", t), look: -0.4 };
       a0.pose.head = { ...a0.pose.head, nod: 14 };
-      const ammaAt = { x: 645, y: 1685, k: 148, yaw: a0.yaw, on: "floor" };
+      const ammaAt = { x: 650, y: 1685, k: 160, yaw: a0.yaw, on: "floor" };
 
       const faces = [faceBox(SOL, s0.pose, solAt), faceBox(AMMA, a0.pose, ammaAt)];
       const set = drawBadstofa("hearthClose", t, { fire: 0.95, seed: 118, faces });
@@ -228,7 +240,7 @@ export const shots = [
         }) +
         set.front;
 
-      return camWrap(world, sc, dx, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
+      return camWrap(world, sc, dx, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
     },
   },
 
@@ -238,16 +250,19 @@ export const shots = [
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
-      const tipStart = 0.22;
-      const tipEnd = 0.62;
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
+      const tipStart = 0.20;
+      const tipEnd = 0.60;
       const ts = p < tipEnd ? "wedged" : "ripped";
       const shake =
         p >= tipStart && p <= 0.72
-          ? Math.sin((p - tipStart) * 145) * 15 * (1 - (p - tipStart) / 0.50)
+          ? Math.sin((p - tipStart) * 145) * 15 * (1 - (p - tipStart) / 0.52)
           : Math.sin(t * 18) * 1.4;
-      const sc = lerp(1.03, 1.06, ease(p));
-      const cam = { sc, dx: shake, dy: 0 };
+      const sc = lerp(1.13, 1.20, ease(p));
+      const dx = -35 + shake;
+      const dy = -32;
+      const cam = { sc, dx, dy };
 
       logSurface({ id: "floor", a: [-200, 1620], b: [1280, 1620] });
 
@@ -258,13 +273,13 @@ export const shots = [
       s0.pose.lean = -5 * flinchU + Math.sin(t * 18) * 0.6;
       s0.pose.expr = { state: "fear", look: 0.9 };
       s0.pose.head = { ...s0.pose.head, nod: -4 * flinchU, roll: Math.sin(t * 20) * 1.6 };
-      const solAt = { x: 185, y: 1620, k: 108, yaw: 42, on: "floor" };
+      const solAt = { x: 148, y: 1620, k: 108, yaw: 42, on: "floor" };
 
       const Aa = actor(AMMA, { dir: -1 });
       const a0 = play(2.4 + x.u * 0.2, Aa.sit(8.0));
       a0.pose.expr = { state: "fear", look: 0.8 };
       a0.pose.head = { ...a0.pose.head, nod: 8 + Math.sin(t * 11) * 2.2 };
-      const ammaAt = { x: 372, y: 1620, k: 114, yaw: a0.yaw, on: "floor" };
+      const ammaAt = { x: 318, y: 1620, k: 114, yaw: a0.yaw, on: "floor" };
 
       const faces = [faceBox(SOL, s0.pose, solAt), faceBox(AMMA, a0.pose, ammaAt)];
       const set = drawBadstofa("wideWindow", t, {
@@ -304,6 +319,27 @@ export const shots = [
 
       const splinters = p >= tipStart && p <= 0.78 ? drawTableSplinters((p - tipStart) / (0.78 - tipStart), 191) : "";
 
+      // Giant 5-clawed forepaw reaching in from upper-right jamb, hooking down-left over the wedged table to wrench it down
+      const pawClipSvg =
+        p < 0.56
+          ? `<defs><clipPath id="s19-paw-clip"><rect x="476" y="406" width="595" height="920"/></clipPath></defs>` +
+            `<g clip-path="url(#s19-paw-clip)">` +
+            drawYuleCatPaw({
+              x: lerp(855, 935, clamp(p / tipEnd)),
+              y: lerp(515, 785, clamp(p / tipEnd)),
+              scale: 0.96,
+              rot: lerp(58, 38, clamp(p / tipEnd)),
+              spread: 0.92,
+              slash: 0.45,
+              side: -1,
+              wrist: true,
+              armLen: 1.85,
+              rim: 1.02,
+              seed: 195,
+            }) +
+            `</g>`
+          : "";
+
       // Attached Yule Cat reaching cleanly THROUGH the shattered window behind interiorWall + windowFrame (ZERO detached paw!)
       const catSvg = drawYuleCatWindow({
         mode: "reach",
@@ -312,6 +348,7 @@ export const shots = [
         y: 848 + Math.sin(t * 6.4) * 6,
         scale: 1.24,
         reach: lerp(0.55, 1.06, ease(p)) + Math.sin(t * 7.2) * 0.05,
+        rim: 1.0,
         expr: "roar",
         jawOpen: 0.86 + Math.sin(t * 8.6) * 0.09,
         breathPhase: t * 1.15,
@@ -342,6 +379,7 @@ export const shots = [
           rot: Math.sin(t * 14) * 3,
         }) +
         tableSvg +
+        pawClipSvg +
         splinters +
         drawOilLamp(540, 310, 0.95, {
           anchor: "top",
@@ -351,7 +389,7 @@ export const shots = [
         }) +
         set.front;
 
-      return camWrap(world, sc, shake, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
+      return camWrap(world, sc, dx, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
     },
   },
 
@@ -361,9 +399,12 @@ export const shots = [
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
-      const sc = lerp(1.01, 1.07, ease(p));
-      const dy = lerp(-12, 16, ease(p));
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
+      const tailFocus = ease(clamp((p - 0.45) / 0.55));
+      const sc = lerp(1.03, 1.15, ease(p));
+      const dx = lerp(0, -45, tailFocus);
+      const dy = lerp(-8, -55, tailFocus);
       const faces = [];
 
       // Preserve shattered-window & ripped-table continuity + lurking Yule Cat silhouette outside panes!
@@ -371,29 +412,35 @@ export const shots = [
         windowState: "shattered",
         tableState: "ripped",
         showMoon: false,
+        lampGlow: false,
+        showLampChain: false,
         fire: 0.85,
         blizzard: 1.3,
         seed: 120,
         faces,
       });
 
-      const loops = p < 0.48 ? 9 : 6;
+      const loops = p < 0.26 ? 9 : 6;
       const kx = 540;
       const ky = 1095;
       // Continuous frayed cut red yarn tail seamlessly extending from knitting's right yarn drop across dark floorboards
-      const feedX = p < 0.48 ? 644 : 652;
-      const feedY = p < 0.48 ? 1192 : 1228;
+      const feedX = p < 0.26 ? 644 : 652;
+      const feedY = p < 0.26 ? 1192 : 1228;
       const tipX = lerp(755, 678, ease(p));
       const tipY = lerp(1755, 1410, ease(p));
 
       const world =
         set.behindWindow +
-        drawYuleCatShadow({
-          x: 790 + Math.sin(t * 1.9) * 14,
-          y: 805 + Math.cos(t * 1.5) * 6,
-          scale: 0.92,
+        drawYuleCatHead({
+          x: 785 + Math.sin(t * 1.8) * 12,
+          y: 790,
+          scale: 1.38,
           facing: -1,
-          opacity: 0.86,
+          expr: "darkEyes",
+          eyeSlit: 0.14,
+          neck: true,
+          bust: true,
+          rim: 0.98,
           seed: 201,
         }) +
         set.interiorWall +
@@ -408,16 +455,16 @@ export const shots = [
         set.foregroundTable +
         drawAmmaLapMacro() +
         drawCreepingYarnTail(feedX, feedY, tipX, tipY, p) +
-        drawKnitting(kx, ky, 2.28, {
+        drawKnitting(kx, ky, 2.38, {
           hands: true,
           loops,
           tailLen: 0,
           phase: x.u * 36,
-          rot: Math.sin(t * 18) * 3.0,
+          rot: -5 + Math.sin(t * 18) * 3.0,
         }) +
         set.front;
 
-      return camWrap(world, sc, 0, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
+      return camWrap(world, sc, dx, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
     },
   },
 
@@ -427,16 +474,20 @@ export const shots = [
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
 
-      if (p < 0.34) {
+      if (p < 0.28) {
+        LK.mood(0.54);
         // Cut A: Macro 3 open loops gripped by weathered hands over apron/floorboards, shattered window + cat behind!
-        const aU = ease(p / 0.34);
+        const aU = ease(p / 0.28);
         const sc = lerp(1.04, 1.10, aU);
         const set = drawBadstofa("interiorClimax", t, {
           windowState: "shattered",
           tableState: "ripped",
           showMoon: false,
+          lampGlow: false,
+          showLampChain: false,
           fire: 0.85,
           blizzard: 1.4,
           seed: 120,
@@ -449,13 +500,18 @@ export const shots = [
 
         const world =
           set.behindWindow +
-          drawYuleCatShadow({
-            x: 775 + Math.sin(t * 2.4) * 10,
-            y: 800,
-            scale: 0.96,
+          drawYuleCatHead({
+            owner: "yulecatCutA",
+            x: 785 + Math.sin(t * 1.8) * 12,
+            y: 790,
+            scale: 1.38,
             facing: -1,
-            opacity: 0.88,
-            seed: 202,
+            expr: "darkEyes",
+            eyeSlit: 0.14,
+            neck: true,
+            bust: true,
+            rim: 0.98,
+            seed: 201,
           }) +
           set.interiorWall +
           set.windowFrame +
@@ -468,7 +524,7 @@ export const shots = [
           set.foregroundTable +
           drawAmmaLapMacro() +
           drawCreepingYarnTail(feedX, feedY, tipX, tipY, p + 1.0) +
-          drawKnitting(540, 1105, 2.32, {
+          drawKnitting(540, 1105, 2.42, {
             hands: true,
             loops: 3,
             tailLen: 0,
@@ -480,9 +536,13 @@ export const shots = [
       }
 
       // Cut B: Oak window frame explodes in snow! (`windowState: "demolished"`, knitting stays on Amma's lap!)
-      const bU = ease((p - 0.34) / 0.66);
-      const shake = p <= 0.62 ? Math.sin((p - 0.34) * 155) * 18 * (1 - (p - 0.34) / 0.28) : Math.sin(t * 20) * 1.5;
-      const cam = { sc: 1.0, dx: shake, dy: 0 };
+      LK.mood(0.92);
+      const bU = ease((p - 0.28) / 0.72);
+      const shake = p <= 0.56 ? Math.sin((p - 0.28) * 155) * 18 * (1 - (p - 0.28) / 0.28) : Math.sin(t * 20) * 1.5;
+      const sc = 1.11;
+      const dx = -28 + shake;
+      const dy = -26;
+      const cam = { sc, dx, dy };
 
       logSurface({ id: "floor", a: [-200, 1620], b: [1280, 1620] });
 
@@ -528,6 +588,7 @@ export const shots = [
           y: 855 + Math.sin(t * 7) * 5,
           scale: 1.32,
           reach: lerp(0.85, 1.15, bU),
+          rim: 1.02,
           expr: "roar",
           jawOpen: 0.96,
           breathPhase: t * 1.1,
@@ -563,7 +624,7 @@ export const shots = [
         }) +
         set.front;
 
-      return camWrap(world, 1.0, shake, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
+      return camWrap(world, sc, dx, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
     },
   },
 
@@ -573,8 +634,9 @@ export const shots = [
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
-      const sc = lerp(1.01, 1.08, ease(p));
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
+      const sc = lerp(1.04, 1.15, ease(p));
       const dy = lerp(0, -32, ease(clamp((p - 0.35) / 0.65)));
 
       // Strict continuity: demolished window + ripped table + swirling blizzard snow (NEVER reset to intact window!)
@@ -582,13 +644,15 @@ export const shots = [
         windowState: "demolished",
         tableState: "ripped",
         showMoon: false,
+        lampGlow: false,
+        showLampChain: false,
         fire: 0.72,
         blizzard: 1.55,
         seed: 122,
       });
 
-      const slipU = ease(clamp((p - 0.28) / 0.70));
-      const loops = p < 0.28 ? 2 : p < 0.46 ? 1 : 0;
+      const slipU = ease(clamp((p - 0.18) / 0.72));
+      const loops = p < 0.18 ? 2 : p < 0.36 ? 1 : 0;
       const ky = lerp(1095, 1215, ease(clamp((p - 0.44) / 0.56)));
 
       const world =
@@ -600,7 +664,7 @@ export const shots = [
           hour: 12,
           minute: 0,
           pendulumDeg: Math.sin(t * 3.1) * 8,
-          chimePulse: pulseAt(p, 0.25),
+          chimePulse: 0,
         }) +
         set.foregroundTable +
         drawAmmaLapMacro() +
@@ -625,10 +689,12 @@ export const shots = [
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
-      const sc = lerp(1.01, 1.06, ease(p));
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
+      const sc = lerp(1.05, 1.12, ease(p));
       const thump = (pulseAt(p, 0.42, 0.08) + pulseAt(p, 0.78, 0.08)) * 4;
-      const cam = { sc, dx: 0, dy: thump };
+      const dy = -18 + thump;
+      const cam = { sc, dx: 0, dy };
 
       logSurface({ id: "floor", a: [-200, 1650], b: [1280, 1650] });
       logSurface({ id: "floor2", a: [-200, 1675], b: [1280, 1675] });
@@ -663,7 +729,7 @@ export const shots = [
         mode: "enter",
         x: lerp(955, 845, stepU),
         y: lerp(1135, 1265, ease(p)),
-        scale: 1.24,
+        scale: 1.26,
         facing: -1,
         expr: "snarl",
         jawOpen: lerp(0.36, 0.56, ease(p)),
@@ -672,6 +738,7 @@ export const shots = [
         strideAmp: lerp(0.50, 0.92, clamp(p / 0.45)),
         stepReach: 44,
         stepLift: 38,
+        rim: 1.05,
         tailWag: Math.sin(t * 2.1) * 0.42,
         breathPhase: t * 0.55,
         t,
@@ -705,42 +772,42 @@ export const shots = [
         }) +
         set.front;
 
-      return camWrap(world, sc, 0, thump) + LK.grade() + LK.vignette() + LK.grain(x.shot);
+      return camWrap(world, sc, 0, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
     },
   },
 
-  // ------------------------------------------------------------------ S24: VALLEY 3 — Hitchcock Silent Stalk + CHIME 10
+  // ------------------------------------------------------------------ S24: VALLEY 3 — Hitchcock Silent Stalk (Low-Angle floorStalk + Giant Shadow) + CHIME 10
   {
     shot: 24,
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
-      const sc = lerp(1.02, 1.06, ease(p));
-      const dx = lerp(-10, 12, ease(p));
-      const cam = { sc, dx, dy: 0 };
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
+      const sc = lerp(1.04, 1.11, ease(p));
+      const dx = lerp(-12, 16, ease(p));
+      const dy = -16;
+      const cam = { sc, dx, dy };
 
-      logSurface({ id: "floor", a: [-200, 1660], b: [1280, 1660] });
-      logSurface({ id: "floor2", a: [-200, 1560], b: [1280, 1560] });
+      logSurface({ id: "floor", a: [-200, 1435], b: [1350, 1435] });
+      logSurface({ id: "floor2", a: [-200, 1355], b: [1350, 1355] });
 
-      // Staggered cleanly: kneeling Amma far-left, standing Sól mid-background-left (100% unobstructed crimson capelet!)
+      // Staggered cleanly: standing Sól mid-background-left, kneeling Amma huddled near left hearth
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.stand(2.4));
       s0.pose.expr = { state: "fear", look: 0.85 };
-      const solAt = { x: 350, y: 1555, k: 94, yaw: 38, on: "floor2" };
+      const solAt = { x: 355, y: 1355, k: 92, yaw: 38, on: "floor2" };
 
       const Aa = actor(AMMA, { dir: 1 });
       const a0 = play(2.6 + x.u * 0.15, Aa.kneel(9.0));
       a0.pose.expr = { state: "fear", look: 0.9 };
-      const ammaAt = { x: 185, y: 1660, k: 112, yaw: a0.yaw, on: "floor" };
+      const ammaAt = { x: 205, y: 1435, k: 110, yaw: a0.yaw, on: "floor" };
 
       const faces = [faceBox(SOL, s0.pose, solAt), faceBox(AMMA, a0.pose, ammaAt)];
-      const set = drawBadstofa("interiorClimax", t, {
+      const set = drawBadstofa("floorStalk", t, {
         windowState: "demolished",
-        tableState: "ripped",
-        showMoon: false,
-        fire: 0.78,
-        blizzard: 1.15,
+        fire: 0.65,
+        blizzard: 1.25,
         seed: 124,
         faces,
       });
@@ -748,20 +815,33 @@ export const shots = [
       regFace(x, SOL, s0.pose, solAt, cam);
       regFace(x, AMMA, a0.pose, ammaAt, cam);
 
-      // True zero-slip 4-beat diagonal panther prowl walk across floorboards (x & stridePhase coupled on walkU!)
       const walkU = lerp(p, ease(p), 0.30);
+      const shadowSvg = drawYuleCatShadow({
+        x: lerp(695, 480, walkU),
+        y: 1520,
+        scale: 1.46,
+        facing: -1,
+        opacity: 0.78,
+        skewX: -30,
+        scaleY: 0.52,
+        ribSlits: true,
+        seed: 240,
+      });
+
+      // True zero-slip 4-beat panther prowl walk across lower-right foreground planks (x & stridePhase coupled on walkU!)
       const catSvg = drawYuleCatStalk({
         mode: "stalk",
-        x: lerp(915, 775, walkU),
-        y: 1368,
-        scale: 1.16,
+        x: lerp(965, 805, walkU),
+        y: 1495,
+        scale: 1.24,
         facing: -1,
         expr: "stalk",
         jawOpen: lerp(0.18, 0.28, ease(p)),
-        stridePhase: 0.12 + walkU * 0.86,
+        stridePhase: 0.12 + walkU * 0.88,
         strideAmp: 1.0,
         stepReach: 48,
         stepLift: 48,
+        rim: 1.05,
         tailWag: Math.sin(t * 1.6) * 0.48,
         breathPhase: t * 0.4,
         t,
@@ -776,25 +856,18 @@ export const shots = [
 
       const world =
         set.back +
-        drawWallClock(200, 745, 1.0, {
+        shadowSvg +
+        drawWallClock(265, 465, 0.82, {
           hour: 12,
           minute: 0,
           pendulumDeg: Math.sin(t * 3.1) * 7,
-          chimePulse: pulseAt(p, 0.62),
-        }) +
-        drawKnitting(325, 1652, 0.5, {
-          loops: 0,
-          tailLen: 0.04,
-          unravel: 1,
-          flat: true,
-          rot: 20,
+          chimePulse: pulseAt(p, 0.44, 0.18),
         }) +
         drawSol(SOL, s0.pose, solAt, { capelet: "clasped" }) +
         drawAmma(AMMA, a0.pose, ammaAt) +
         catSvg +
         breathSvg +
-        set.foregroundTable +
-        drawOilLamp(535, 350, 0.96, {
+        drawOilLamp(540, 140, 0.82, {
           anchor: "top",
           swayDeg: Math.sin(t * 1.8) * 7,
           flicker: t,
@@ -802,7 +875,7 @@ export const shots = [
         }) +
         set.front;
 
-      return camWrap(world, sc, dx, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
+      return camWrap(world, sc, dx, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
     },
   },
 
@@ -812,12 +885,21 @@ export const shots = [
     draw(t, x) {
       LK.resetIds();
       resetIds();
-      const p = clamp(x.u / x.dur);
-      const sc = lerp(1.03, 1.09, ease(p));
-      const dx = lerp(-6, 12, ease(p));
-      const cam = { sc, dx, dy: 0 };
+      const p = clamp(x.u / Math.max(0.001, x.dur));
+      LK.shotMood(x.shot, p);
+      const sc = lerp(1.08, 1.15, ease(p));
+      const dx = lerp(18, -8, ease(p));
+      const dy = -68;
+      const cam = { sc, dx, dy };
 
       logSurface({ id: "floor", a: [-200, 1655], b: [1280, 1655] });
+      logSurface({ id: "floor2", a: [-200, 1630], b: [1350, 1630] });
+
+      // Terrified Sól huddled behind kneeling Grandma on far left (strict continuity between S24 and S27)
+      const As = actor(SOL, { dir: 1 });
+      const s0 = play(x.u, As.stand(3.2));
+      s0.pose.expr = { state: "fear", look: 0.95 };
+      const solAt = { x: 144, y: 1630, k: 104, yaw: 42, on: "floor2" };
 
       // Animated kneeling Amma shrinking back slightly in wide-eyed terror
       const Aa = actor(AMMA, { dir: 1 });
@@ -826,9 +908,9 @@ export const shots = [
       a0.pose.lean = lerp(-1, -9, shrink);
       a0.pose.expr = { state: "fear", look: 0.95 };
       a0.pose.head = { ...a0.pose.head, nod: lerp(-3, -11, shrink), roll: Math.sin(t * 18) * 1.5 };
-      const ammaAt = { x: 240, y: 1655, k: 124, yaw: a0.yaw, on: "floor" };
+      const ammaAt = { x: 278, y: 1655, k: 122, yaw: a0.yaw, on: "floor" };
 
-      const faces = [faceBox(AMMA, a0.pose, ammaAt)];
+      const faces = [faceBox(SOL, s0.pose, solAt), faceBox(AMMA, a0.pose, ammaAt)];
       const set = drawBadstofa("interiorClimax", t, {
         windowState: "demolished",
         tableState: "ripped",
@@ -839,19 +921,23 @@ export const shots = [
         faces,
       });
 
+      regFace(x, SOL, s0.pose, solAt, cam);
       regFace(x, AMMA, a0.pose, ammaAt, cam);
 
-      // Full connected crouching predator deliberately lifting near foreleg & pressing 5 scythe-claws slowly into pine planks!
+      // Full connected crouching predator stalking genuinely leftward past the window jamb & pressing 5 scythe-claws in on Grandma!
       const pressU = ease(p);
       const catSvg = drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(796, 776, pressU),
+        x: lerp(885, 725, pressU),
         y: 1435,
         scale: 1.15,
         facing: -1,
         expr: "stalk",
         jawOpen: lerp(0.22, 0.40, pressU),
-        clawPress: pressU,
+        stridePhase: 0.15 + pressU * 0.45,
+        strideAmp: lerp(0.65, 0.0, clamp(pressU / 0.55)),
+        clawPress: clamp((pressU - 0.35) / 0.65),
+        rim: 1.05,
         tailWag: Math.sin(t * 1.8) * 0.44,
         breathPhase: t * 0.45,
         t,
@@ -879,6 +965,7 @@ export const shots = [
           flat: true,
           rot: 18,
         }) +
+        drawSol(SOL, s0.pose, solAt, { capelet: "clasped" }) +
         drawAmma(AMMA, a0.pose, ammaAt) +
         catSvg +
         breathSvg +
@@ -891,7 +978,7 @@ export const shots = [
         }) +
         set.front;
 
-      return camWrap(world, sc, dx, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
+      return camWrap(world, sc, dx, dy) + LK.grade() + LK.vignette() + LK.grain(x.shot);
     },
   },
 ];

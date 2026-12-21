@@ -164,10 +164,11 @@ function nearArmMask(G, cutFrac = 0.45, includeFolded = true, onlyRaisedForearms
     const sh = P2(R.P["shoulder" + S]);
     const el = P2(R.P["elbow" + S]);
     const wr = P2(R.P["wrist" + S]);
-    // For worn capelets, hanging arms emerge naturally UNDER the capelet hem; only mask raised/folded forearms & hands!
+    // For worn capelets, hanging & outward-reaching arms emerge naturally UNDER the capelet hem;
+    // only mask forearms when the hand reaches UP onto the wearer's own upper chest/collar clasp (e.g. S26)!
     if (onlyRaisedForearms && !folded) {
-      const raised = wr[1] < el[1] + 0.18 * k;
-      if (!raised) continue;
+      const raisedToCollar = wr[1] < sh[1] + 0.30 * k && Math.abs(wr[0] - sh[0]) < 0.48 * k;
+      if (!raisedToCollar) continue;
     }
     const start = folded ? sh : onlyRaisedForearms ? lerp2(el, wr, 0.1) : lerp2(sh, el, cutFrac);
     const pts = onlyRaisedForearms && !folded
@@ -329,9 +330,9 @@ function solFaceOverlaySvg(G, pose0, opts = {}) {
 
   let inner = "";
 
-  // 1. Open up Sól's forehead brow zone cleanly (strictly inside temples so side bangs stay 100% crisp!)
+  // 1. Open up Sól's forehead brow zone cleanly (strictly inside temples so side bangs stay 100% crisp, and deep enough to erase underlying stock brow!)
   const fTopY = fm.ey - 0.31;
-  const fBotY = fm.ey - 0.135;
+  const fBotY = fm.ey - 0.102;
   const fhL = F.p(fm.fx(-0.31), fBotY);
   const fhTL = F.p(fm.fx(-0.24), fTopY + 0.02);
   const fhTM = F.p(fm.fx(0), fTopY - 0.012);

@@ -157,15 +157,15 @@ function shotAt(t) {
 }
 
 // ---------------------------------------------------------------- captions (upper third, band y 200-640)
-const KEY = /never|yule|cat|eats|slashed|shattered|clasp|jaws|fresh|wool|recoiled|worked|pale|midnight|twelve|nine|six|three|two|slipped|inside|throat|whipped|bare|no/i;
+const KEY = /old|yule|cat|eats|iceland|gift|claws|yarn|snow|one|cape|shattered|locked|throat|fresh|wool|hissing|worked|pale|twelve|nine|six|three|two|slipped|inside|alone|no/i;
 const OPT = { key: KEY, keyColor: "#ffb840", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 365 };
 const CAP_Y = {
-  2: 295, 3: 245, 4: 295, 5: 295,
-  9: 295, 10: 290, 11: 290, 12: 290,
-  15: 295, 16: 295,
-  21: 295, 23: 285,
+  2: 245, 3: 245, 4: 255, 5: 255, 6: 245, 7: 255,
+  9: 245, 10: 265, 11: 245, 12: 265, 13: 265, 14: 255,
+  15: 275, 16: 265, 17: 250,
+  18: 255, 19: 265, 20: 265, 21: 260, 22: 265, 23: 265, 25: 265,
   27: 235, 28: 235, 29: 235,
-  30: 290, 32: 240, 33: 260,
+  30: 265, 32: 235, 33: 250,
 };
 const optFor = (shotNum) => (CAP_Y[shotNum] != null ? { ...OPT, y: CAP_Y[shotNum] } : OPT);
 

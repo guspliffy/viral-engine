@@ -16,25 +16,30 @@ const C = {
   peltMid: E.catPeltMid,
   peltHi: E.catPeltHi,
   peltRim: "#5b6c8c",
+  iceRim: E.catIceRim || "#a4d4ff",
+  iceRimHi: E.catIceRimHi || "#e4f4ff",
+  darkRim: "#6ea8e8",
   ruff: E.catRuff,
   ruffS: E.catRuffS,
   ruffMid: "#9cb4ca",
   ruffHi: "#e8f3fc",
   mask: E.catFrostMask,
   maskS: E.catFrostMaskS,
-  maskDeep: "#637b94",
-  maskHi: "#f0f7fd",
+  maskDeep: "#7c9ab8",
+  maskHi: "#eef6fd",
   glacier: E.catGlacier,
   glacierHi: E.catGlacierHi,
   glacierGlow: "#72ace0",
-  rib: E.catRib,
-  ribHi: "#b4cbe0",
-  ribShade: "#090b12",
+  rib: "#aac8e4",
+  ribHi: "#eaf6ff",
+  ribShade: "#070910",
   socket: E.catEyeSocket,
   eyeOuter: E.catEyeOuter,
   eyeMid: "#ffa41c",
   eyeCore: E.catEyeCore,
   eyeHot: "#fff8c4",
+  eyeGlowOuter: "#ff8210",
+  eyeGlowMid: "#ffd248",
   slit: E.catSlit,
   nose: E.catNose,
   noseHi: "#564b5e",
@@ -80,6 +85,37 @@ function toScreen(lx, ly, ox, oy, sc, fx = 1, rotDeg = 0) {
 
 function furInk(d, w = 3.2, seed = 1, col = C.ink) {
   return ink(d, w, seed, 0.62, col);
+}
+
+// Soft feathered molten-amber screen eye glow aura (radialGradient — zero hard oval rings!)
+function eyeScreenGlow(cx, cy, rxOuter, ryOuter, rxMid, ryMid, { opOuter = 0.24, opMid = 0.28 } = {}) {
+  const gid1 = uid("yeg1");
+  const gid2 = uid("yeg2");
+  return `<defs>` +
+    `<radialGradient id="${gid1}" cx="50%" cy="50%" r="50%">` +
+    `<stop offset="0%" stop-color="${C.eyeGlowOuter}" stop-opacity="1"/>` +
+    `<stop offset="55%" stop-color="${C.eyeGlowOuter}" stop-opacity="0.58"/>` +
+    `<stop offset="100%" stop-color="${C.eyeGlowOuter}" stop-opacity="0"/>` +
+    `</radialGradient>` +
+    `<radialGradient id="${gid2}" cx="50%" cy="50%" r="50%">` +
+    `<stop offset="0%" stop-color="${C.eyeGlowMid}" stop-opacity="1"/>` +
+    `<stop offset="58%" stop-color="${C.eyeGlowMid}" stop-opacity="0.52"/>` +
+    `<stop offset="100%" stop-color="${C.eyeGlowMid}" stop-opacity="0"/>` +
+    `</radialGradient>` +
+    `</defs>` +
+    `<g style="mix-blend-mode:screen">` +
+    `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rxOuter)}" ry="${f1(ryOuter)}" fill="url(#${gid1})" opacity="${f1(opOuter)}"/>` +
+    `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rxMid)}" ry="${f1(ryMid)}" fill="url(#${gid2})" opacity="${f1(opMid)}"/>` +
+    `</g>`;
+}
+
+// Crisp directional polar ice-blue rim-light stroke (always drawn clipped or cleanly inset along windward/upper edges)
+function iceRimStroke(d, rim = 0.85, { w = 7.6, hiW = 2.6, op = 0.86, hiOp = 0.94, col = C.iceRim, hiCol = C.iceRimHi } = {}) {
+  const r = clamp(rim, 0, 1.2);
+  if (r <= 0.01) return "";
+  const wMul = 0.72 + 0.28 * r;
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${f1(w * wMul)}" stroke-linecap="round" stroke-linejoin="round" opacity="${f1(clamp(op * r, 0, 1))}"/>` +
+    `<path d="${d}" fill="none" stroke="${hiCol}" stroke-width="${f1(hiW * wMul)}" stroke-linecap="round" stroke-linejoin="round" opacity="${f1(clamp(hiOp * r, 0, 1))}"/>`;
 }
 
 // Organic flame-curved fur locks along a clockwise polygon (zero mechanical sawteeth)
@@ -181,8 +217,8 @@ function drawGlacierVeins(branches, { w = 3.2, opacity = 0.92, glow = true, seed
 }
 
 // Organic frost-tipped jet-black dorsal fur spikes along a spine curve (matching yule-cat-sheet.jpg!)
-// Spikes are dark pelt rooted into the spine, frosted silver-white along their upper swept wind-edges!
-function drawDorsalSpikes(spinePts, { height = 38, count = 13, sweep = -0.68, seed = 1, side = -1 } = {}) {
+// Spikes are dark pelt rooted into the spine, frosted polar ice-blue/white along their upper swept wind-edges!
+function drawDorsalSpikes(spinePts, { height = 38, count = 13, sweep = -0.68, seed = 1, side = -1, rim = 0.85 } = {}) {
   if (spinePts.length < 2) return "";
   const segLens = [];
   let total = 0;
@@ -242,9 +278,16 @@ function drawDorsalSpikes(spinePts, { height = 38, count = 13, sweep = -0.68, se
     const frostD = `M${P(p0.x + p0.nx * 2, p0.y + p0.ny * 2)} Q${P(c1x, c1y)} ${P(tipX, tipY)} ` +
       `Q${P(lerp(tipX, fmX, 0.52) - pm.nx * spH * 0.06, lerp(tipY, fmY, 0.52) - pm.ny * spH * 0.06)} ${P(fmX, fmY)} Z`;
 
+    const rAmt = clamp(rim, 0, 1.2);
     s += `<path d="${fullD}" fill="${C.pelt}"/>`;
     s += `<path d="${frostD}" fill="${C.ruff}" opacity="${f1(0.84 + 0.14 * env)}"/>`;
-    s += `<path d="M${P(lerp(p0.x, tipX, 0.35), lerp(p0.y, tipY, 0.35))} Q${P(lerp(c1x, tipX, 0.55), lerp(c1y, tipY, 0.55))} ${P(tipX, tipY)}" fill="none" stroke="${C.ruffHi}" stroke-width="${f1(1.6 + env * 1.1)}" stroke-linecap="round" opacity="0.86"/>`;
+    const tipRimD = `M${P(lerp(p0.x, tipX, 0.26), lerp(p0.y, tipY, 0.26))} Q${P(lerp(c1x, tipX, 0.54), lerp(c1y, tipY, 0.54))} ${P(tipX, tipY)}`;
+    if (rAmt > 0.01) {
+      s += `<path d="${tipRimD}" fill="none" stroke="${C.iceRim}" stroke-width="${f1((2.8 + env * 1.4) * (0.75 + 0.25 * rAmt))}" stroke-linecap="round" opacity="${f1(clamp(0.84 * rAmt, 0, 0.96))}"/>`;
+      s += `<path d="${tipRimD}" fill="none" stroke="${C.iceRimHi}" stroke-width="${f1((1.4 + env * 0.8) * (0.75 + 0.25 * rAmt))}" stroke-linecap="round" opacity="${f1(clamp(0.92 * rAmt, 0, 1))}"/>`;
+    } else {
+      s += `<path d="${tipRimD}" fill="none" stroke="${C.ruffHi}" stroke-width="${f1(1.6 + env * 1.1)}" stroke-linecap="round" opacity="0.86"/>`;
+    }
     s += `<path d="M${P(p0.x, p0.y)} Q${P(c1x, c1y)} ${P(tipX, tipY)} Q${P(c2x, c2y)} ${P(p1.x, p1.y)}" fill="none" stroke="${C.ink}" stroke-width="${f1(2.2 + env * 0.6)}" stroke-linejoin="round"/>`;
   }
   return s;
@@ -303,13 +346,13 @@ function drawRibcage(cx, cy, count = 6, spanX = 112, ribH = 88, tiltDeg = 0, dir
     const w = 6.8 - u * 1.4;
     // Deep dark sunken groove behind each rib
     const hollow = `M${P(rx - slant * 0.4 + 5 * dir, -h * 0.46)} Q${P(rx + bow + 6 * dir, -h * 0.04)} ${P(rx + slant * 0.5 + 3 * dir, h * 0.46)}`;
-    s += `<path d="${hollow}" fill="none" stroke="${C.ribShade}" stroke-width="${f1(w * 1.75)}" stroke-linecap="round" opacity="0.86"/>`;
+    s += `<path d="${hollow}" fill="none" stroke="${C.ribShade}" stroke-width="${f1(w * 1.95)}" stroke-linecap="round" opacity="0.94"/>`;
     // Curved skeletal crescent rib (thickest mid-belly, tapering sharply at spine & sternum)
     const ribD = `M${P(rx - slant * 0.45, -h * 0.48)} ` +
       `Q${P(rx + bow, -h * 0.04)} ${P(rx + slant * 0.45, h * 0.46)} ` +
-      `Q${P(rx + bow * 0.56, -h * 0.02)} ${P(rx - slant * 0.45 - w * 0.72 * dir, -h * 0.44)} Z`;
-    s += `<path d="${ribD}" fill="${C.rib}" opacity="0.90"/>`;
-    s += `<path d="M${P(rx - slant * 0.3, -h * 0.38)} Q${P(rx + bow * 0.86, -h * 0.04)} ${P(rx + slant * 0.35, h * 0.36)}" fill="none" stroke="${C.ribHi}" stroke-width="${f1(Math.max(1.3, w * 0.30))}" stroke-linecap="round" opacity="0.82"/>`;
+      `Q${P(rx + bow * 0.52, -h * 0.02)} ${P(rx - slant * 0.45 - w * 0.84 * dir, -h * 0.44)} Z`;
+    s += `<path d="${ribD}" fill="${C.rib}" opacity="0.96"/>`;
+    s += `<path d="M${P(rx - slant * 0.3, -h * 0.40)} Q${P(rx + bow * 0.88, -h * 0.04)} ${P(rx + slant * 0.35, h * 0.38)}" fill="none" stroke="${C.ribHi}" stroke-width="${f1(Math.max(1.8, w * 0.38))}" stroke-linecap="round" opacity="0.94"/>`;
   }
   s += `</g>`;
   return s;
@@ -358,8 +401,14 @@ function drawScytheClaw(x0, y0, x1, y1, bend = 24, baseW = 18, opts = {}) {
     const r1x = x0 + dx * 0.94 + nx * bend * 0.06;
     const r1y = y0 + dy * 0.94 + ny * bend * 0.06;
     const rimD = `M${P(r0x, r0y)} Q${P(rcx, rcy)} ${P(r1x, r1y)}`;
-    s += `<path d="${rimD}" fill="none" stroke="${C.clawEdge}" stroke-width="${f1(Math.max(2.4, baseW * 0.24))}" stroke-linecap="round" opacity="0.95"/>`;
-    s += `<path d="${rimD}" fill="none" stroke="${C.clawEdgeHi}" stroke-width="${f1(Math.max(1.1, baseW * 0.10))}" stroke-linecap="round" opacity="0.90"/>`;
+    const rAmt = clamp(opts.rim ?? 0.85, 0, 1.2);
+    if (rAmt > 0.01) {
+      s += `<path d="${rimD}" fill="none" stroke="${C.iceRim}" stroke-width="${f1(Math.max(3.2, baseW * 0.30) * (0.76 + 0.24 * rAmt))}" stroke-linecap="round" opacity="${f1(clamp(0.94 * rAmt, 0, 0.98))}"/>`;
+      s += `<path d="${rimD}" fill="none" stroke="${C.iceRimHi}" stroke-width="${f1(Math.max(1.4, baseW * 0.13) * (0.76 + 0.24 * rAmt))}" stroke-linecap="round" opacity="${f1(clamp(0.96 * rAmt, 0, 1))}"/>`;
+    } else {
+      s += `<path d="${rimD}" fill="none" stroke="${C.clawEdge}" stroke-width="${f1(Math.max(2.4, baseW * 0.24))}" stroke-linecap="round" opacity="0.95"/>`;
+      s += `<path d="${rimD}" fill="none" stroke="${C.clawEdgeHi}" stroke-width="${f1(Math.max(1.1, baseW * 0.10))}" stroke-linecap="round" opacity="0.90"/>`;
+    }
     s += `</g>`;
   }
   s += `<path d="${d}" fill="none" stroke="${C.ink}" stroke-width="${f1(opts.lw ?? 2.4)}" stroke-linejoin="round"/>`;
@@ -420,10 +469,11 @@ export function drawBreathMist(x, y, opts = {}) {
 // INTERNAL: Muscular 5-Clawed Arched Feline Forepaw (matching yule-cat-sheet bottom-left!)
 // Local space: wrist at (0, -78), arched feline knuckles around (0, 0), 5 curved muscular toes & hooked scythe claws
 // =========================================================================
-function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, armLen = 1, armBend = 0, clawScratches = false, seed = 1, detailed = true, ox = 0, oy = 0, sc = 1, fx = 1, rotDeg = 0 } = {}) {
+function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, armLen = 1, armBend = 0, clawScratches = false, rim = 0.85, seed = 1, detailed = true, ox = 0, oy = 0, sc = 1, fx = 1, rotDeg = 0 } = {}) {
   const sp = clamp(spread, 0, 1.2);
   const sl = clamp(slash, -1, 1);
   const sDir = side >= 0 ? 1 : -1;
+  const rAmt = clamp(rim, 0, 1.2);
   let s = "";
   const localClawTips = [];
 
@@ -533,6 +583,10 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, armLe
     s += `<path d="M${P(topX - hwTop - 16, topY - 22)} L${P(topX - 6, topY - 22)} Q${P(x3 - 14, y3)} ${P(-26, -12)} L-62,-12 Z" fill="${C.peltDeep}" opacity="0.72"/>`;
     s += `<path d="M${P(topX + 2, topY - 22)} L${P(topX + hwTop + 18, topY - 22)} L56,-12 L16,-12 Q${P(x3 + 18, y3)} ${P(topX + 2, topY - 22)} Z" fill="${C.peltMid}" opacity="0.88"/>`;
     s += `<path d="M${P(topX + hwTop * 0.48, topY + 4)} Q${P(x3 + hwMid * 0.52, y3)} ${P(34, -20)}" fill="none" stroke="${C.peltHi}" stroke-width="8" stroke-linecap="round" opacity="0.54"/>`;
+    if (rAmt > 0.01) {
+      const wRimD = `M${P(topX + hwTop * 0.92, topY + 8)} Q${P(x3 + hwMid * 0.96, y3)} ${P(x2 + 42, y2)} Q${P(50, -24)} ${P(52, -10)}`;
+      s += iceRimStroke(wRimD, rAmt, { w: 9.2, hiW: 3.2, op: 0.86, hiOp: 0.94 });
+    }
     const veinBranches = [
       { pts: [[topX + 10, topY + 16], [lerp(topX, x3, 0.5) + 4, lerp(topY, y3, 0.5)], [x3 - 10, y3 + 12], [x2 + 6, y2], [-4, -32]] },
       { pts: [[x3 - 10, y3 + 12], [x3 - 26, y3 + 34], [x2 - 28, y2 + 12]], sub: true },
@@ -558,6 +612,9 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, armLe
   s += `<path d="M-48,-50 Q-34,-6 -16,36 L-72,26 Z" fill="${C.peltDeep}" opacity="0.74"/>`;
   // Sculpted muscular tendon ridges curving into the knuckles
   s += `<path d="M-28,-38 Q-38,-4 -44,28 M-6,-42 Q-8,-2 -14,34 M16,-40 Q22,-2 24,34 M34,-32 Q46,-2 52,24" fill="none" stroke="${C.peltHi}" stroke-width="4.4" stroke-linecap="round" opacity="0.58"/>`;
+  if (rAmt > 0.01) {
+    s += iceRimStroke(`M-44,-48 Q0,-60 44,-48 Q60,-18 64,14`, rAmt, { w: 8.6, hiW: 2.8, op: 0.84, hiOp: 0.92 });
+  }
   s += drawGlacierVeins([
     { pts: [[-4, -48], [4, -18], [-12, 12]], sub: true },
     { pts: [[4, -18], [22, 8]], sub: true },
@@ -571,7 +628,7 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, armLe
     const rdx = dg.tx - dg.kx, rdy = dg.ty - dg.ky, rL = Math.hypot(rdx, rdy) || 1;
     const rx = dg.tx - (rdx / rL) * 10;
     const ry = dg.ty - (rdy / rL) * 10;
-    s += drawScytheClaw(rx, ry, dg.cx, dg.cy, dg.bend, dg.clawW, { lw: detailed ? 2.5 : 2.1 });
+    s += drawScytheClaw(rx, ry, dg.cx, dg.cy, dg.bend, dg.clawW, { lw: detailed ? 2.5 : 2.1, rim: rAmt });
     localClawTips.push([dg.cx, dg.cy]);
 
     // Muscular arched feline toe (curved fleshy pad + distinct knuckle swell + hooded claw sheath)
@@ -593,6 +650,10 @@ function drawPawLocal({ spread = 0.68, slash = 0, side = -1, wrist = true, armLe
     // Sculpted top highlight & shadow flank on each muscular toe
     s += `<path d="M${P(dg.bx + nx1 * w0, dg.by + ny1 * w0)} Q${P(dg.kx + nx1 * wk, dg.ky + ny1 * wk)} ${P(dg.tx + nx2 * wt, dg.ty + ny2 * wt)} L${P(dg.tx, dg.ty)} L${P(dg.kx, dg.ky)} L${P(dg.bx, dg.by)} Z" fill="${C.peltMid}" opacity="0.90"/>`;
     s += `<path d="M${P(dg.bx + nx1 * w0 * 0.35, dg.by + ny1 * w0 * 0.35)} Q${P(dg.kx + nx1 * wk * 0.45, dg.ky + ny1 * wk * 0.45)} ${P(dg.tx + nx2 * wt * 0.3, dg.ty + ny2 * wt * 0.3)}" fill="none" stroke="${C.peltHi}" stroke-width="${f1(dg.w * 0.22)}" stroke-linecap="round" opacity="0.62"/>`;
+    if (rAmt > 0.01) {
+      const toeRimD = `M${P(dg.bx + nx1 * w0 * 0.86, dg.by + ny1 * w0 * 0.86)} Q${P(dg.kx + nx1 * wk * 0.96, dg.ky + ny1 * wk * 0.96)} ${P(dg.tx + nx2 * wt * 0.86, dg.ty + ny2 * wt * 0.86)}`;
+      s += iceRimStroke(toeRimD, rAmt * (detailed ? 1 : 0.72), { w: Math.max(4.4, dg.w * 0.24), hiW: Math.max(1.6, dg.w * 0.09), op: 0.82, hiOp: 0.92 });
+    }
     s += `</g>`;
     s += `<path d="${toeD}" fill="none" stroke="${C.ink}" stroke-width="${f1(detailed ? 2.8 : 2.2)}" stroke-linejoin="round"/>`;
     // Knuckle fold & claw sheath lip
@@ -628,11 +689,12 @@ export function drawYuleCatPaw(opts = {}) {
     armLen = 1,
     armBend = 0,
     clawScratches = false,
+    rim = 0.85,
     seed = 1,
   } = opts;
 
   const paw = drawPawLocal({
-    spread, slash, side, wrist, armLen, armBend, clawScratches, seed, detailed: true,
+    spread, slash, side, wrist, armLen, armBend, clawScratches, rim, seed, detailed: true,
     ox: x, oy: y, sc: scale, rotDeg: rot,
   });
 
@@ -656,10 +718,433 @@ export function drawYuleCatPaw(opts = {}) {
 }
 
 // =========================================================================
+// INTERNAL: Dedicated Side-Profile Predatory Snout Macro (drawYuleCatHead({ profile: true }))
+// Built for S11 Kuchisake-style 1-inch nose-to-wool split (facing: +1 right / -1 left)
+// Local +x space: skull center (0, 0), flared wet black nostril at (+132, +18)
+// =========================================================================
+function drawYuleCatHeadProfile(opts = {}) {
+  const {
+    x = 540,
+    y = 960,
+    scale = 1,
+    tilt = 0,
+    expr = "sniff",
+    eyeSlit = 0.20,
+    jawOpen = null,
+    breathPhase = 0,
+    facing = 1,
+    neck = true,
+    bust = true,
+    mist = false,
+    rim = 0.85,
+    seed = 1,
+  } = opts;
+
+  const isDark = expr === "darkEyes";
+  const exprDefaults = {
+    snarl: { jaw: 0.48, brow: 0.82, earPin: 0.24, squint: 0.16, grin: 0.15, snoutPush: 2 },
+    grin: { jaw: 0.24, brow: 0.44, earPin: 0.08, squint: 0.44, grin: 0.90, snoutPush: -2 },
+    sniff: { jaw: 0.00, brow: 0.96, earPin: 0.18, squint: 0.48, grin: 0.00, snoutPush: 6 },
+    hiss: { jaw: 0.84, brow: 0.92, earPin: 0.78, squint: 0.08, grin: 0.08, snoutPush: 2 },
+    recoil: { jaw: 0.72, brow: 0.70, earPin: 0.88, squint: 0.04, grin: 0.00, snoutPush: -2 },
+    stalk: { jaw: 0.12, brow: 0.74, earPin: 0.28, squint: 0.34, grin: 0.18, snoutPush: 4 },
+    roar: { jaw: 0.96, brow: 0.95, earPin: 0.66, squint: 0.06, grin: 0.00, snoutPush: 2 },
+    darkEyes: { jaw: 0.68, brow: 0.86, earPin: 0.24, squint: 0.12, grin: 0.10, snoutPush: 2 },
+  };
+  const cfg = exprDefaults[expr] || exprDefaults.sniff;
+  const jaw = clamp(jawOpen !== null ? jawOpen : cfg.jaw, 0, 1);
+  const brow = cfg.brow;
+  const earPin = cfg.earPin;
+  const squint = cfg.squint;
+  const snoutPush = cfg.snoutPush || 0;
+  const slitW = clamp(eyeSlit, 0.08, 0.72);
+  const fx = facing >= 0 ? 1 : -1;
+  const rAmt = clamp(rim, 0, 1.2);
+  const darkRimOp = clamp(0.72 * (rAmt / 0.85), 0, 0.94);
+
+  const jawRot = jaw * 42;
+  const jRad = (jawRot * Math.PI) / 180;
+  const rotJaw = (lx, ly) => {
+    const dx = lx - 12, dy = ly - 46;
+    return [12 + dx * Math.cos(jRad) - dy * Math.sin(jRad), 46 + dx * Math.sin(jRad) + dy * Math.cos(jRad)];
+  };
+
+  let s = "";
+
+  // ---- 0. Shaggy frost-ruffed profile neck & sloping predator shoulder ----
+  if (neck && !isDark) {
+    const neckPts = bust
+      ? [
+          [-92, -62], [-164, -36], [-238, 18], [-294, 112], [-308, 258], [-290, 408],
+          [-188, 434], [-86, 412], [14, 424], [52, 314], [46, 178], [22, 88], [-34, 48],
+        ]
+      : [
+          [-88, -56], [-150, -18], [-192, 76], [-186, 212], [-102, 232], [-18, 214], [32, 162], [22, 84], [-34, 48],
+        ];
+    const neckD = shaggyPath(neckPts, {
+      amp: 13, step: 26, seed: seed + 5, sweepX: -0.52, sweepY: 0.34,
+      skipFn: (mx, my) => mx > 12 && my < 96,
+    });
+    const ncid = uid("ypnk");
+    s += `<clipPath id="${ncid}"><path d="${neckD}"/></clipPath>`;
+    s += `<path d="${neckD}" fill="${C.pelt}"/>`;
+    s += `<g clip-path="url(#${ncid})">`;
+    // Moonlit slate upper neck/shoulder muscle plane & dark hollow throat shadow
+    s += `<path d="M-312,180 Q-264,12 -148,-52 L-62,-44 Q-122,42 -156,220 L-220,420 L-312,410 Z" fill="${C.peltMid}" opacity="0.82"/>`;
+    s += `<path d="M-92,72 L56,88 L56,432 L-138,432 Z" fill="${C.peltDeep}" opacity="0.82"/>`;
+    if (rAmt > 0.01) {
+      const nRimD = bust
+        ? `M-292,126 Q-242,18 -164,-36 Q-124,-54 -84,-64`
+        : `M-188,82 Q-152,-16 -88,-56`;
+      s += iceRimStroke(nRimD, rAmt, { w: 10.5, hiW: 3.4, op: 0.88, hiOp: 0.96 });
+    }
+    s += drawGlacierVeins([
+      { pts: [[-238, 128], [-178, 66], [-124, 96], [-94, 178]] },
+      { pts: [[-178, 66], [-138, 12]], sub: true },
+      { pts: [[-124, 96], [-164, 152], [-194, 212]], sub: true },
+    ], { w: 3.2, opacity: 0.88, seed: seed + 13 });
+    s += furTicks([
+      [-212, 92, 0.56, 26], [-176, 44, 0.48, 24], [-238, 174, 0.72, 24], [-146, 134, 0.68, 22],
+    ], C.peltHi, 2.2, 0.50);
+    s += `</g>`;
+    s += furInk(neckD, 4.0, seed + 9);
+    // Frost-tipped dorsal mane spikes cresting along nape & arched back
+    s += drawDorsalSpikes(
+      bust ? [[-266, 56], [-198, -14], [-136, -50], [-82, -72]] : [[-176, 36], [-132, -26], [-82, -68]],
+      { height: 32, count: bust ? 8 : 5, sweep: -0.68, seed: seed + 17, side: -1, rim: rAmt },
+    );
+    // Single lush painterly wind-swept frost-silver throat & collar ruff (matches yule-cat-sheet.jpg!)
+    s += drawFrostRuff(-24, bust ? 168 : 148, { width: bust ? 172 : 142, length: bust ? 92 : 76, count: 7, tiltDeg: -18, dir: 1, seed: seed + 21 });
+  } else if (neck && isDark) {
+    const darkNkD = shaggyPath([[-92, -60], [-186, -12], [-256, 112], [-244, 276], [-128, 304], [-26, 264], [32, 168], [16, 78]], {
+      amp: 13, step: 26, seed: seed + 19, sweepX: -0.45, sweepY: 0.35,
+    });
+    s += `<path d="${darkNkD}" fill="#0d0f1a" opacity="0.94"/>`;
+    if (rAmt > 0.01) {
+      s += `<path d="M-246,112 Q-188,-12 -92,-60" fill="none" stroke="${C.darkRim}" stroke-width="3.6" stroke-linecap="round" opacity="${f1(darkRimOp * 0.82)}"/>`;
+    }
+  }
+
+  // ---- 1. Far & Near Tall Swept-Back Frost-Tufted Lynx Ears ----
+  const drawProfileEar = (isFar) => {
+    const pinDeg = -earPin * (isFar ? 32 : 40) - (isFar ? 8 : 0);
+    const ex = isFar ? -38 : -68;
+    const ey = isFar ? -82 + earPin * 10 : -68 + earPin * 14;
+    const outerD = isFar
+      ? `M0,14 C-16,-32 -42,-82 -68,-120 C-30,-94 8,-44 26,18 Z`
+      : `M0,22 C-22,-26 -54,-82 -86,-132 C-42,-104 6,-48 34,26 Z`;
+    const innerD = `M-4,12 C-18,-26 -42,-68 -66,-102 C-34,-78 -2,-36 16,16 Z`;
+    const frostTuft = `M-6,14 L-26,-6 L-12,-14 L-36,-32 L-20,-42 L-42,-58 L-8,-12 Z`;
+    const ecid = uid("ype");
+    let es = `<g transform="translate(${P(ex, ey)}) rotate(${f1(pinDeg)})">`;
+    if (!isDark) {
+      es += `<clipPath id="${ecid}"><path d="${outerD}"/></clipPath>`;
+      es += `<path d="${outerD}" fill="${isFar ? C.peltDeep : C.pelt}"/>`;
+      es += `<g clip-path="url(#${ecid})">`;
+      if (!isFar) {
+        es += `<path d="${innerD}" fill="${C.earIn}"/>`;
+        es += `<path d="M-6,10 Q-34,-36 -62,-92 Q-26,-32 -10,16 Z" fill="${C.earInDeep}" opacity="0.72"/>`;
+        es += `<path d="${frostTuft}" fill="${C.ruff}" opacity="0.92"/>`;
+      }
+      if (rAmt > 0.01) {
+        const erD = isFar
+          ? `M24,14 C6,-42 -30,-92 -68,-120`
+          : `M30,20 C4,-48 -42,-102 -86,-132`;
+        es += iceRimStroke(erD, rAmt * (isFar ? 0.72 : 1.0), { w: isFar ? 6.2 : 8.4, hiW: isFar ? 2.0 : 2.8, op: 0.88, hiOp: 0.96 });
+      }
+      es += `</g>`;
+      // Sharp black lynx ear-tip pencil tuft
+      const tx = isFar ? -68 : -86, ty = isFar ? -120 : -132;
+      es += `<path d="M${P(tx + 8, ty + 10)} L${P(tx - 18, ty - 24)} L${P(tx + 14, ty + 2)} Z" fill="${C.pelt}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      es += furInk(outerD, isFar ? 2.8 : 3.4, seed + (isFar ? 31 : 37));
+    } else {
+      es += `<path d="${outerD}" fill="#0d0f1a" stroke="#06070d" stroke-width="2.6" stroke-linejoin="round"/>`;
+      const erD = isFar
+        ? `M24,14 C6,-42 -30,-92 -68,-120`
+        : `M30,20 C4,-48 -42,-102 -86,-132`;
+      if (rAmt > 0.01) {
+        es += `<path d="${erD}" fill="none" stroke="${C.darkRim}" stroke-width="3.4" stroke-linecap="round" opacity="${f1(darkRimOp)}"/>`;
+      }
+    }
+    es += `</g>`;
+    return es;
+  };
+  s += drawProfileEar(true);
+
+  // ---- 2. Gaunt Jet-Black Profile Cranium & Jagged Backward-Swept Lynx Cheek Ruffs ----
+  const skullPts = [
+    [56, -66], [8, -94], [-58, -88], [-108, -56], [-134, -14],
+    [-162, 18], [-128, 36], [-146, 66], [-94, 78], [-44, 96],
+    [8, 76], [36, 48], [64, 14], [76, -32],
+  ];
+  const skullD = shaggyPath(skullPts, {
+    amp: 12, step: 24, seed: seed + 41, sweepX: -0.58, sweepY: 0.16,
+    skipFn: (mx, my) => mx > 24 && my > -70,
+  });
+
+  if (!isDark) {
+    const hcid = uid("yph");
+    s += `<clipPath id="${hcid}"><path d="${skullD}"/></clipPath>`;
+    s += `<path d="${skullD}" fill="${C.pelt}"/>`;
+    s += `<g clip-path="url(#${hcid})">`;
+    s += `<path d="M58,-72 Q-12,-98 -108,-60 L-156,16 L-86,62 L24,38 Z" fill="${C.peltMid}" opacity="0.62"/>`;
+    // Frost-frosted lower lynx cheek spikes
+    s += `<path d="M-164,18 L-108,8 L-122,42 L-82,66 L-138,76 Z" fill="${C.ruffS}" opacity="0.58"/>`;
+    if (rAmt > 0.01) {
+      s += iceRimStroke(`M56,-66 Q8,-94 -58,-88 Q-108,-56 -134,-14 L-160,18`, rAmt, { w: 9.2, hiW: 3.0, op: 0.88, hiOp: 0.96 });
+    }
+    s += `</g>`;
+    s += furInk(skullD, 3.8, seed + 43);
+    s += drawGlacierVeins([
+      { pts: [[18, -74], [-22, -84], [-64, -70], [-92, -82]] },
+      { pts: [[-22, -84], [-42, -56], [-78, -42]], sub: true },
+      { pts: [[-64, -70], [-84, -46]], sub: true },
+    ], { w: 2.6, glow: false, seed: seed + 47 });
+  } else {
+    s += `<path d="${skullD}" fill="#0d0f1a" stroke="#06070d" stroke-width="2.8" stroke-linejoin="round"/>`;
+    if (rAmt > 0.01) {
+      s += `<path d="M56,-66 Q8,-94 -58,-88 Q-108,-56 -134,-14 L-160,18" fill="none" stroke="${C.darkRim}" stroke-width="3.6" stroke-linecap="round" opacity="${f1(darkRimOp)}"/>`;
+    }
+  }
+  s += drawProfileEar(false);
+
+  // ---- 3. Articulated Predatory Side-Profile Jaws, Gaping Maw, Fangs & Frost Chin Beard ----
+  const snX = snoutPush;
+  const jawOpenFlag = jaw > 0.08;
+  const fScale = isDark ? 1.18 : 1.0;
+
+  if (jawOpenFlag) {
+    const lowLipFront = rotJaw(114 + snX * 0.4, 52);
+    const lowLipMid = rotJaw(64, 56);
+    const cavD = `M12,46 Q64,38 ${P(114 + snX * 0.6, 40)} ` +
+      `Q${P(lerp(114, lowLipFront[0], 0.5) - 6, lerp(40, lowLipFront[1], 0.5))} ${P(lowLipFront[0], lowLipFront[1])} ` +
+      `Q${P(lowLipMid[0], lowLipMid[1])} 12,46 Z`;
+
+    if (!isDark) {
+      const mcid = uid("ypm");
+      s += `<clipPath id="${mcid}"><path d="${cavD}"/></clipPath>`;
+      s += `<path d="${cavD}" fill="${C.mouth}"/>`;
+      s += `<g clip-path="url(#${mcid})">`;
+      s += `<ellipse cx="36" cy="${f1(54 + jaw * 14)}" rx="34" ry="${f1(18 + jaw * 16)}" fill="${C.throat}"/>`;
+      // Curled muscular tongue rolling over lower mandible
+      const tTip = rotJaw(100, 44);
+      const tMid = rotJaw(62, 34 - jaw * 8);
+      const tBase = rotJaw(20, 52);
+      const tgD = `M${P(tBase[0], tBase[1])} Q${P(tMid[0], tMid[1])} ${P(tTip[0], tTip[1])} Q${P(tTip[0] - 12, tTip[1] + 18)} ${P(tBase[0], tBase[1] + 16)} Z`;
+      s += `<path d="${tgD}" fill="${C.tongue}" stroke="${C.ink}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      s += `<path d="M${P(tBase[0] + 10, tBase[1] + 2)} Q${P(tMid[0], tMid[1] + 6)} ${P(tTip[0] - 8, tTip[1] + 4)}" fill="none" stroke="${C.tongueS}" stroke-width="2.0" stroke-linecap="round"/>`;
+      s += `</g>`;
+      s += `<path d="${cavD}" fill="none" stroke="${C.ink}" stroke-width="3.0" stroke-linejoin="round"/>`;
+    }
+
+    // Articulated Lower Mandible + Lower Sabre-Canines + Premolars + Frost Chin Beard
+    s += `<g transform="translate(12, 46) rotate(${f1(jawRot)}) translate(-12, -46)">`;
+    // Far-side lower canine (3D depth)
+    s += `<path d="M114,52 Q122,38 124,26 Q116,38 108,52 Z" fill="${C.fangS}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    // Lower incisors
+    s += `<path d="M118,52 L123,41 L126,52 Z" fill="${C.fang}" stroke="${C.ink}" stroke-width="1.3"/>`;
+    // Jagged lower premolars
+    for (const [px, ph] of [[80, 12], [62, 13], [46, 10]]) {
+      s += `<path d="M${P(px - 6, 54)} L${P(px + 1, 54 - ph * fScale)} L${P(px + 7, 54)} Z" fill="${C.fang}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    }
+    // Hero near lower sabre-canine
+    const lCanH = (20 + jaw * 11) * fScale;
+    s += `<path d="M96,54 Q102,${f1(54 - lCanH * 0.56)} 109,${f1(54 - lCanH)} Q108,${f1(54 - lCanH * 0.44)} 108,54 Z" fill="${C.fang}" stroke="${C.ink}" stroke-width="1.9" stroke-linejoin="round"/>`;
+    s += `<path d="M101,51 L107,${f1(54 - lCanH * 0.82)}" stroke="${C.fangS}" stroke-width="1.3" opacity="0.65"/>`;
+
+    if (!isDark) {
+      // Lower mandible bone-frost chin & sleek dark lower lip + swept-back frost-silver chin beard
+      const mandD = `M8,46 Q56,52 118,50 Q124,62 112,72 Q76,78 24,78 Q-8,76 -26,64 Z`;
+      s += `<path d="${mandD}" fill="${C.mask}" stroke="${C.ink}" stroke-width="2.8" stroke-linejoin="round"/>`;
+      s += `<path d="M18,62 Q68,66 116,58 L112,72 Q68,78 18,76 Z" fill="${C.maskDeep}" opacity="0.72"/>`;
+      // Black lower lip rim
+      s += `<path d="M14,48 Q64,56 118,51" fill="none" stroke="${C.ink}" stroke-width="4.4" stroke-linecap="round"/>`;
+      // Pointed swept-back frost-silver chin beard tuft
+      const beardD = `M110,70 Q94,88 76,104 L80,84 Q56,104 34,114 L46,88 Q20,98 2,98 L16,74 Z`;
+      s += `<path d="${beardD}" fill="${C.mask}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      s += `<path d="M104,72 Q72,88 38,108 L46,86 L16,74 Z" fill="${C.maskS}" opacity="0.58"/>`;
+    }
+    s += `</g>`;
+
+    // Upper Palate Teeth (Hero Upper Sabre-Canine + Far Canine + Incisors + Carnassial Premolars)
+    const uCanH = (26 + jaw * 14) * fScale;
+    // Far upper canine
+    s += `<path d="M${P(116 + snX * 0.5, 40)} Q${P(121 + snX * 0.5, 40 + uCanH * 0.55)} ${P(119 + snX * 0.5, 40 + uCanH * 0.82)} Q${P(125 + snX * 0.5, 40 + uCanH * 0.45)} ${P(124 + snX * 0.5, 40)} Z" fill="${C.fangS}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    // Upper incisors
+    s += `<path d="M${P(122 + snX * 0.5, 40)} L${P(127 + snX * 0.5, 51)} L${P(131 + snX * 0.5, 40)} Z" fill="${C.fang}" stroke="${C.ink}" stroke-width="1.3"/>`;
+    // Jagged upper premolars / carnassials
+    for (const [px, ph] of [[84, 13], [66, 15], [48, 12]]) {
+      s += `<path d="M${P(px - 7, 43)} L${P(px, 43 + ph * fScale)} L${P(px + 7, 43)} Z" fill="${C.fang}" stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    }
+    // Massive gleaming curved near upper sabre-canine
+    const ux = 104 + snX * 0.5;
+    s += `<path d="M${P(ux - 7 * fScale, 41)} Q${P(ux - 3, 41 + uCanH * 0.58)} ${P(ux + 2, 41 + uCanH)} Q${P(ux + 9 * fScale, 41 + uCanH * 0.44)} ${P(ux + 7 * fScale, 41)} Z" fill="${C.fang}" stroke="${C.ink}" stroke-width="2.0" stroke-linejoin="round"/>`;
+    s += `<path d="M${P(ux + 2, 44)} L${P(ux + 1, 41 + uCanH * 0.84)}" stroke="${C.fangS}" stroke-width="1.4" opacity="0.68"/>`;
+  } else if (!isDark) {
+    // Closed-mouth SNIFF / STALK lower jaw & pointed swept-back frost chin beard
+    const closedJawD = `M10,50 Q66,54 120,52 Q118,68 102,74 Q62,80 12,78 Q-20,76 -36,62 Z`;
+    s += `<path d="${closedJawD}" fill="${C.mask}" stroke="${C.ink}" stroke-width="2.8" stroke-linejoin="round"/>`;
+    s += `<path d="M12,62 Q64,66 116,58 L104,74 Q58,80 12,76 Z" fill="${C.maskDeep}" opacity="0.74"/>`;
+    const beardD = `M104,72 Q88,90 70,104 L76,84 Q52,102 30,112 L42,88 Q16,96 -2,96 L12,74 Z`;
+    s += `<path d="${beardD}" fill="${C.mask}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += `<path d="M98,74 Q66,88 34,106 L42,86 L12,74 Z" fill="${C.maskS}" opacity="0.60"/>`;
+  }
+
+  // ---- 4. Long Chiseled Bone-White Frost Skull-Mask Profile (fierce lynx/panther feline silhouette!) ----
+  if (!isDark) {
+    const lipCurl = jaw > 0.25 ? -7 : (expr === "sniff" ? -3 : 0);
+    const maskD = `M14,-78 Q42,-78 66,-64 Q76,-34 98,-18 Q116,-6 ${P(134 + snX, 6)} ` +
+      `Q${P(140 + snX, 24)} ${P(132 + snX, 42)} Q${P(114 + snX * 0.7, 52 + lipCurl)} ${P(82, 48 + lipCurl * 0.6)} ` +
+      `Q50,54 20,46 L-12,56 L-56,42 L-38,18 L-74,0 Q-50,-32 -22,-64 Z`;
+    const mcid = uid("ypmk");
+    s += `<clipPath id="${mcid}"><path d="${maskD}"/></clipPath>`;
+    s += `<path d="${maskD}" fill="${C.mask}"/>`;
+    s += `<g clip-path="url(#${mcid})">`;
+    // Deep chiseled sunken cheekbone underside & sub-orbital hollow (#7c9ab8)
+    s += `<path d="M-76,4 Q-24,18 28,22 Q74,26 126,34 L132,56 L-76,56 Z" fill="${C.maskDeep}" opacity="0.88"/>`;
+    s += `<path d="M-46,-26 Q-12,-4 34,8 Q66,14 96,12 L84,32 Q24,34 -56,16 Z" fill="${C.maskS}" opacity="0.72"/>`;
+    // Razor bone-white highlight crest (#eef6fd) along overhanging brow, aquiline nasal bridge & upper zygomatic ridge
+    s += `<path d="M10,-76 Q42,-76 66,-62 Q78,-34 102,-14 Q118,-4 ${P(132 + snX, 6)} L${P(122 + snX, 12)} Q94,-6 66,-26 Q52,-52 14,-62 Z" fill="${C.maskHi}" opacity="0.94"/>`;
+    s += `<path d="M-44,12 Q-6,2 34,4 Q72,14 114,26 L108,34 Q68,24 28,16 Q-8,16 -46,24 Z" fill="${C.maskHi}" opacity="0.82"/>`;
+    // Fierce snarl / sniff nasal & brow furrow wrinkles
+    s += `<path d="M68,-28 Q80,-24 86,-14 M82,-18 Q94,-14 100,-4 M96,-8 Q108,-4 114,4 ` +
+      (snoutPush > 3 ? `M108,0 Q116,4 122,12 ` : "") +
+      `M22,-62 Q40,-54 58,-54" fill="none" stroke="${C.maskDeep}" stroke-width="2.6" stroke-linecap="round" opacity="0.92"/>`;
+    // Crisp polar ice rim catching top edge of feline nasal bridge
+    if (rAmt > 0.01) {
+      s += iceRimStroke(`M14,-78 Q42,-76 66,-62 Q78,-34 102,-14 Q118,-4 ${P(132 + snX, 8)}`, rAmt, { w: 5.2, hiW: 2.0, op: 0.78, hiOp: 0.92 });
+    }
+    s += `</g>`;
+    s += furInk(maskD, 3.2, seed + 53);
+
+    // Tense curled upper feline lip line + peeking sabre-canine in closed sniff/stalk mode!
+    const lipD = `M12,48 Q46,56 82,48 Q112,50 ${P(132 + snX, 38)}`;
+    s += `<path d="${lipD}" fill="none" stroke="${C.ink}" stroke-width="3.6" stroke-linecap="round"/>`;
+    if (!jawOpenFlag) {
+      // Gleaming curved upper sabre-canine tip peeking wickedly over the closed lower lip!
+      const fx0 = 104 + snX * 0.5;
+      s += `<path d="M${P(fx0 - 5.5, 46)} Q${P(fx0 - 2, 59)} ${P(fx0 + 2, 70)} Q${P(fx0 + 7, 58)} ${P(fx0 + 6.5, 46)} Z" fill="${C.fang}" stroke="${C.ink}" stroke-width="1.9" stroke-linejoin="round"/>`;
+      s += `<path d="M${P(fx0 + 1.5, 49)} L${P(fx0 + 1.5, 65)}" stroke="${C.fangS}" stroke-width="1.2" opacity="0.65"/>`;
+    }
+
+    // ---- 5. Flared Wet Black Nostril at [+132, +18] & Sweeping Ice Whiskers ----
+    const nx = 132 + snX;
+    const ny = 18;
+    const noseD = `M${P(nx - 14, ny - 12)} Q${P(nx + 4, ny - 10)} ${P(nx + 6, ny + 2)} Q${P(nx + 4, ny + 14)} ${P(nx - 10, ny + 12)} Q${P(nx - 18, ny + 4)} ${P(nx - 14, ny - 12)} Z`;
+    s += `<path d="${noseD}" fill="${C.nose}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    // Wet glossy nose-bridge sheen
+    s += `<path d="M${P(nx - 10, ny - 8)} Q${P(nx - 1, ny - 7)} ${P(nx + 2, ny - 1)}" fill="none" stroke="${C.noseHi}" stroke-width="2.6" stroke-linecap="round" opacity="0.90"/>`;
+    // Flared black nostril right at (+132, +18) (flares wider when sniffing!)
+    const nRx = snoutPush > 3 ? 5.6 : 4.4;
+    const nRy = snoutPush > 3 ? 3.8 : 2.8;
+    s += `<ellipse cx="${f1(nx - 2)}" cy="${f1(ny + 2)}" rx="${f1(nRx)}" ry="${f1(nRy)}" transform="rotate(-18 ${P(nx - 2, ny + 2)})" fill="${C.ink}"/>`;
+    s += `<path d="M${P(nx - 6, ny - 1)} Q${P(nx - 1, ny - 2)} ${P(nx + 2, ny + 1)}" fill="none" stroke="${C.noseHi}" stroke-width="1.3" stroke-linecap="round" opacity="0.82"/>`;
+
+    // Whisker follicle dots on muzzle pad
+    for (const [dx, dy] of [[96, 30], [108, 32], [100, 38], [112, 39], [90, 36]]) {
+      s += `<circle cx="${f1(dx + snX * 0.6)}" cy="${f1(dy)}" r="1.9" fill="${C.ink}" opacity="0.74"/>`;
+    }
+    // Sweeping ice whiskers fanning backward & slightly forward
+    const whiskers = [
+      [[108, 31], [156, 20], [198, 28]],
+      [[110, 37], [160, 38], [202, 54]],
+      [[98, 34], [48, 36], [-18, 52]],
+      [[94, 40], [42, 48], [-22, 74]],
+    ];
+    for (const pts of whiskers) {
+      const wd = `M${P(pts[0][0] + snX * 0.5, pts[0][1])} Q${P(pts[1][0] + snX * 0.4, pts[1][1])} ${P(pts[2][0] + snX * 0.3, pts[2][1])}`;
+      s += `<path d="${wd}" fill="none" stroke="${C.ink}" stroke-width="3.2" stroke-linecap="round" opacity="0.50"/>`;
+      s += `<path d="${wd}" fill="none" stroke="${C.glacierHi}" stroke-width="1.6" stroke-linecap="round" opacity="0.92"/>`;
+    }
+  }
+
+  // ---- 6. Deep Sunken Black Socket & Blazing Slanted Golden-Amber Side-Profile Eye ----
+  const topDrop = brow * 8 + squint * 7;
+  const botLift = squint * 6;
+  if (!isDark) {
+    const sockD = `M4,-32 Q28,-54 66,-44 Q78,-26 70,-4 Q46,6 16,-2 Q0,-12 4,-32 Z`;
+    s += `<path d="${sockD}" fill="${C.socket}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  }
+  // Soft feathered molten-amber screen eye glow aura (zero hard oval rings!)
+  s += eyeScreenGlow(46, -22, isDark ? 56 : 44, isDark ? 32 : 25, isDark ? 34 : 27, isDark ? 20 : 16, { opOuter: 0.24, opMid: 0.28 });
+  // Fierce sharp-slanted predatory side-profile almond eye (slashing down-forward toward nasal bridge!)
+  const eyeD = `M12,-34 Q40,${f1(-42 + topDrop * 0.78)} 68,${f1(-16 + topDrop * 0.22)} ` +
+    `Q44,${f1(0 - botLift)} 12,-34 Z`;
+  const ecid = uid("ypey");
+  s += `<clipPath id="${ecid}"><path d="${eyeD}"/></clipPath>`;
+  s += `<path d="${eyeD}" fill="${C.eyeOuter}"/>`;
+  s += `<g clip-path="url(#${ecid})">`;
+  s += `<ellipse cx="48" cy="-21" rx="25" ry="16" fill="${C.eyeMid}"/>`;
+  s += `<ellipse cx="52" cy="-21" rx="16" ry="11" fill="${C.eyeCore}"/>`;
+  s += `<ellipse cx="55" cy="-21" rx="9" ry="7" fill="${C.eyeHot}" opacity="0.94"/>`;
+  // Razor vertical black slit positioned forward near the corneal bulge
+  const sw = 2.4 + slitW * 8.5;
+  const sh = 17 - squint * 3.0;
+  const px = 57;
+  s += `<path d="M${P(px + 2, -21 - sh)} Q${P(px + sw, -21)} ${P(px - 1.5, -21 + sh)} Q${P(px - sw, -21)} ${P(px + 2, -21 - sh)} Z" fill="${C.slit}"/>`;
+  // Bright corneal specular glint
+  s += `<circle cx="60.5" cy="-25" r="3.0" fill="#ffffff" opacity="0.98"/>`;
+  if (!isDark) {
+    s += `<path d="M4,-50 L76,-34 L72,${f1(-24 + topDrop * 0.45)} L4,-38 Z" fill="${C.socket}" opacity="0.56"/>`;
+  }
+  s += `</g>`;
+  s += `<path d="${eyeD}" fill="none" stroke="${C.ink}" stroke-width="2.8" stroke-linejoin="round"/>`;
+  // Fierce furrowed overhanging skull brow ridge slashing forward-down
+  if (!isDark) {
+    s += `<path d="M10,-46 Q38,-54 70,-34" fill="none" stroke="${C.ink}" stroke-width="3.6" stroke-linecap="round"/>`;
+  }
+
+  // ---- 7. Anchors, Optional Breath Mist (from Nostril when Sniffing or Mouth when Snarling) & logHead ----
+  const noseScreen = toScreen(134, 18, x, y, scale, fx, tilt);
+  const mouthScreen = toScreen(112, 48 + jaw * 24, x, y, scale, fx, tilt);
+  const eyesScreen = toScreen(48, -24, x, y, scale, fx, tilt);
+  const chinLocal = rotJaw(104, 72);
+  const jawScreen = toScreen(chinLocal[0], chinLocal[1], x, y, scale, fx, tilt);
+
+  let mistSvg = "";
+  if (mist && !isDark) {
+    const fromNostril = jaw <= 0.10;
+    const mOrigin = fromNostril ? noseScreen : mouthScreen;
+    const mScale = fromNostril ? scale * 0.56 : scale * lerp(0.60, 0.92, clamp((jaw - 0.10) / 0.42, 0, 1));
+    mistSvg = drawBreathMist(mOrigin[0], mOrigin[1], {
+      dir: fx,
+      scale: mScale,
+      phase: breathPhase,
+      opacity: fromNostril ? 0.78 : 0.88,
+      rot: tilt,
+      seed: seed + 71,
+    });
+  }
+
+  lastYule.head = [x, y];
+  lastYule.nose = noseScreen;
+  lastYule.mouth = mouthScreen;
+  lastYule.eyes = eyesScreen;
+
+  logHead({
+    owner: opts.owner || "yulecat",
+    head: [x, y],
+    rot: tilt,
+    headH: 204 * scale,
+    headW: 256 * scale,
+    jaw: toScreen(-18, 62, x, y, scale, fx, tilt),
+    neckTop: toScreen(-18, 44, x, y, scale, fx, tilt),
+    neckBase: toScreen(-36, 162, x, y, scale, fx, tilt),
+    k: 1,
+    view: "side",
+    hidden: !neck || isDark,
+  });
+
+  return `<g transform="translate(${P(x, y)}) rotate(${f1(tilt)}) scale(${f1(fx * scale)}, ${f1(scale)})">${s}</g>${mistSvg}`;
+}
+
+// =========================================================================
 // EXPORT 3: drawYuleCatHead — Hero Sculpted Frost-Mask Feline Head
 // Expressions: 'snarl' | 'grin' | 'sniff' | 'hiss' | 'recoil' | 'stalk' | 'roar' | 'darkEyes'
+// Set opts.profile = true for dedicated predatory side-profile snout macro (S11)
 // =========================================================================
 export function drawYuleCatHead(opts = {}) {
+  if (opts.profile) return drawYuleCatHeadProfile(opts);
   const {
     x = 540,
     y = 960,
@@ -674,6 +1159,7 @@ export function drawYuleCatHead(opts = {}) {
     neck = true,
     bust = true,      // full shaggy neck + sweeping feline shoulders when neck !== false
     mist = false,
+    rim = 0.85,
     seed = 1,
   } = opts;
 
@@ -698,6 +1184,8 @@ export function drawYuleCatHead(opts = {}) {
   const slitW = clamp(eyeSlit, 0.08, 0.72);
   const yShift = clamp(yaw, -1, 1) * 20;
   const fx = facing >= 0 ? 1 : -1;
+  const rAmt = clamp(rim, 0, 1.2);
+  const darkRimOp = clamp(0.72 * (rAmt / 0.85), 0, 0.94);
 
   let s = "";
 
@@ -723,8 +1211,12 @@ export function drawYuleCatHead(opts = {}) {
       s += `<path d="M304,390 Q276,222 140,118 L74,158 Q154,264 176,472 L304,492 Z" fill="${C.peltMid}" opacity="0.78"/>`;
       // Deep hollow sternal shadow beneath ruff
       s += `<path d="M-112,138 Q0,174 112,138 L142,526 L-142,526 Z" fill="${C.peltDeep}" opacity="0.82"/>`;
-      // Sculpted moonlit shoulder ridge highlights
+      // Sculpted moonlit shoulder ridge highlights & crisp directional polar ice rim
       s += `<path d="M-266,258 Q-204,174 -126,118 M266,258 Q204,174 126,118" fill="none" stroke="${C.peltHi}" stroke-width="5.6" stroke-linecap="round" opacity="0.46"/>`;
+      if (rAmt > 0.01) {
+        s += iceRimStroke(`M-282,272 Q-214,170 -126,102`, rAmt, { w: 10.2, hiW: 3.4, op: 0.88, hiOp: 0.96 });
+        s += iceRimStroke(`M282,272 Q214,170 126,102`, rAmt, { w: 10.2, hiW: 3.4, op: 0.88, hiOp: 0.96 });
+      }
       // Subtle diagonal gaunt rib/pectoral shadows on lower chest
       s += `<path d="M-86,274 Q-42,294 -12,324 M-96,326 Q-46,348 -14,380 M86,274 Q42,294 12,324 M96,326 Q46,348 14,380" fill="none" stroke="${C.rib}" stroke-width="4.2" stroke-linecap="round" opacity="0.34"/>`;
       // Branching fractured-ice glacier veins across both sloping shoulders
@@ -743,8 +1235,8 @@ export function drawYuleCatHead(opts = {}) {
       s += `</g>`;
       s += furInk(bustD, 4.0, seed + 7);
       // Frost-tipped dorsal/shoulder fur spikes cresting upward & outward along sloping shoulders
-      s += drawDorsalSpikes([[-262, 240], [-198, 162], [-118, 102]], { height: 28, count: 6, sweep: -0.58, seed: seed + 11, side: 1 });
-      s += drawDorsalSpikes([[118, 102], [198, 162], [262, 240]], { height: 28, count: 6, sweep: 0.58, seed: seed + 13, side: 1 });
+      s += drawDorsalSpikes([[-262, 240], [-198, 162], [-118, 102]], { height: 28, count: 6, sweep: -0.58, seed: seed + 11, side: 1, rim: rAmt });
+      s += drawDorsalSpikes([[118, 102], [198, 162], [262, 240]], { height: 28, count: 6, sweep: 0.58, seed: seed + 13, side: 1, rim: rAmt });
       // Lush layered frost-silver chest ruff cascading across dark feline shoulders
       s += drawFrostRuff(0, 146, { width: 152, length: 76, count: 7, seed: seed + 15 });
       s += drawFrostRuff(0, 102, { width: 218, length: 94, count: 11, seed: seed + 3 });
@@ -767,11 +1259,17 @@ export function drawYuleCatHead(opts = {}) {
       const innerD = `M${P(side * 10, 14)} C${P(side * 22, -20)} ${P(side * 38, -58)} ${P(side * 48, -92)} ` +
         `C${P(side * 50, -52)} ${P(side * 44, -8)} ${P(side * 28, 26)} Z`;
       const frostTuft = `M${P(side * 14, 12)} L${P(side * 30, -4)} L${P(side * 20, -16)} L${P(side * 36, -28)} L${P(side * 26, -40)} L${P(side * 40, -48)} L${P(side * 22, -8)} Z`;
+      const ecid = uid("yer");
+      const earRimD = `M${P(side * 4, 14)} C${P(side * 18, -26)} ${P(side * 40, -78)} ${P(side * 58, -122)} C${P(side * 66, -74)} ${P(side * 60, -22)} ${P(side * 46, 22)}`;
       return `<g transform="translate(${P(ex, ey)}) rotate(${f1(pinRot)})">` +
+        `<clipPath id="${ecid}"><path d="${outerD}"/></clipPath>` +
         `<path d="${outerD}" fill="${C.pelt}"/>` +
+        `<g clip-path="url(#${ecid})">` +
         `<path d="${innerD}" fill="${C.earIn}"/>` +
         `<path d="M${P(side * 14, 10)} Q${P(side * 34, -34)} ${P(side * 46, -84)} Q${P(side * 32, -24)} ${P(side * 26, 22)} Z" fill="${C.earInDeep}" opacity="0.72"/>` +
         `<path d="${frostTuft}" fill="${C.ruff}" opacity="0.92"/>` +
+        (rAmt > 0.01 ? iceRimStroke(earRimD, rAmt, { w: 8.2, hiW: 2.8, op: 0.88, hiOp: 0.96 }) : "") +
+        `</g>` +
         `<path d="M${P(side * 54, -114)} L${P(side * 70, -138)} L${P(side * 61, -106)} Z" fill="${C.pelt}" stroke="${C.ink}" stroke-width="2.2" stroke-linejoin="round"/>` +
         furInk(outerD, 3.4, seed + (side < 0 ? 11 : 17)) +
         `</g>`;
@@ -802,6 +1300,10 @@ export function drawYuleCatHead(opts = {}) {
     // Subtle frost-frosted tips along lower lynx cheek locks
     s += `<path d="M-148,18 L-104,-4 L-114,24 L-82,48 L-128,58 Z" fill="${C.ruffS}" opacity="0.54"/>`;
     s += `<path d="M148,18 L104,-4 L114,24 L82,48 L128,58 Z" fill="${C.ruffS}" opacity="0.54"/>`;
+    if (rAmt > 0.01) {
+      // Crisp polar ice crown & flared lynx cheek-ruff rim clipped cleanly inside skull silhouette
+      s += iceRimStroke(`M${P(-140 - cheekFlare, 12)} Q${P(-114 - cheekFlare, -32)} -76,-86 Q-32,-106 0,-100 Q32,-106 76,-86 Q${P(114 + cheekFlare, -32)} ${P(140 + cheekFlare, 12)}`, rAmt, { w: 9.2, hiW: 3.0, op: 0.88, hiOp: 0.96 });
+    }
     s += `</g>`;
     s += furInk(skullD, 3.8, seed + 29);
 
@@ -820,11 +1322,14 @@ export function drawYuleCatHead(opts = {}) {
       const ey = -78 + earPin * 16;
       const outerD = `M${P(0, 18)} C${P(side * 16, -24)} ${P(side * 40, -78)} ${P(side * 58, -122)} ` +
         `C${P(side * 68, -72)} ${P(side * 60, -14)} ${P(side * 40, 36)} Z`;
-      const rimD = `M${P(side * 10, -8)} C${P(side * 28, -48)} ${P(side * 44, -88)} ${P(side * 58, -122)}`;
+      const rimD = `M${P(side * 8, -4)} C${P(side * 24, -46)} ${P(side * 42, -88)} ${P(side * 58, -122)} C${P(side * 64, -84)} ${P(side * 60, -34)} ${P(side * 46, 16)}`;
       return `<g transform="translate(${P(ex, ey)}) rotate(${f1(pinRot)})">` +
         `<path d="${outerD}" fill="#0d0f1a" stroke="#06070d" stroke-width="2.6" stroke-linejoin="round"/>` +
         `<path d="M${P(side * 54, -114)} L${P(side * 70, -138)} L${P(side * 61, -106)} Z" fill="#0d0f1a" stroke="#06070d" stroke-width="2.0" stroke-linejoin="round"/>` +
-        `<path d="${rimD}" fill="none" stroke="#252e46" stroke-width="2.2" stroke-linecap="round" opacity="0.56"/>` +
+        (rAmt > 0.01
+          ? `<path d="${rimD}" fill="none" stroke="${C.darkRim}" stroke-width="3.6" stroke-linecap="round" opacity="${f1(darkRimOp)}"/>` +
+            `<path d="M${P(side * 34, -68)} Q${P(side * 48, -96)} ${P(side * 58, -122)}" fill="none" stroke="${C.iceRim}" stroke-width="1.6" stroke-linecap="round" opacity="${f1(clamp(darkRimOp * 0.72, 0, 0.8))}"/>`
+          : "") +
         `</g>`;
     };
     // Ragged shadowy shoulder & lower frost-ruff silhouette melting organically down behind sills/darkness (zero circle or flat edge!)
@@ -837,15 +1342,29 @@ export function drawYuleCatHead(opts = {}) {
       skipFn: (_mx, my) => my < 54,
     });
     s += `<path d="${darkRuffD}" fill="#0d0f1a" opacity="0.94"/>`;
+    if (rAmt > 0.01) {
+      // Clipped moonlit indigo-cyan rim (#6ea8e8 @ 0.72) hugging exact organic shaggy shoulders!
+      const drcid = uid("ydrf");
+      s += `<clipPath id="${drcid}"><path d="${darkRuffD}"/></clipPath>`;
+      s += `<g clip-path="url(#${drcid})">` +
+        `<path d="${darkRuffD}" fill="none" stroke="${C.darkRim}" stroke-width="5.6" stroke-linejoin="round" opacity="${f1(clamp(darkRimOp * 0.85, 0, 0.85))}"/>` +
+        `<rect x="-240" y="180" width="480" height="200" fill="#0d0f1a" opacity="0.88"/>` +
+        `</g>`;
+    }
     s += drawDarkEar(-1);
     s += drawDarkEar(1);
     // Shaggy jagged cranium & flared lynx cheek spikes in dark charcoal-indigo with pitch-black inner core
+    const dscid = uid("ydsk");
+    s += `<clipPath id="${dscid}"><path d="${skullD}"/></clipPath>`;
     s += `<path d="${skullD}" fill="#0d0f1a" stroke="#06070d" stroke-width="2.8" stroke-linejoin="round"/>`;
+    s += `<g clip-path="url(#${dscid})">`;
     s += `<path d="M-84,-76 Q0,-92 84,-76 L108,16 L58,76 L-58,76 L-108,16 Z" fill="#06070d" opacity="0.88"/>`;
-    // Subtle moonlit indigo frost edge catching upper crown & cheek spikes against bright sky/moon
-    s += `<path d="M-136,12 Q-112,-34 -76,-84 Q-32,-104 0,-98 Q32,-104 76,-84 Q112,-34 136,12" fill="none" stroke="#28324c" stroke-width="2.4" stroke-linecap="round" opacity="0.52"/>`;
-    // Faint jagged frost-ruff needle glints along shadow collar
-    s += `<path d="M-98,86 L-80,124 L-58,92 L-34,132 L-8,98 L16,136 L40,94 L66,128 L86,88" fill="none" stroke="#2c3854" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.46"/>`;
+    // Boosted moonlit indigo-cyan rim edge (#6ea8e8 @ 0.72) following EVERY shaggy fur spike around upper crown & lynx cheeks!
+    if (rAmt > 0.01) {
+      s += `<path d="${skullD}" fill="none" stroke="${C.darkRim}" stroke-width="6.4" stroke-linejoin="round" opacity="${f1(darkRimOp)}"/>`;
+      s += `<rect x="-180" y="34" width="360" height="140" fill="#0d0f1a" opacity="0.84"/>`;
+    }
+    s += `</g>`;
     // Delicate eerie glacier brow & nose-bridge fissure hints
     s += drawGlacierVeins([
       { pts: [[-24 + yShift, -48], [-44 + yShift, -72], [-64 + yShift, -86]], sub: true },
@@ -872,14 +1391,18 @@ export function drawYuleCatHead(opts = {}) {
     s += `<clipPath id="${mcid}"><path d="${maskD}"/></clipPath>`;
     s += `<path d="${maskD}" fill="${C.mask}"/>`;
     s += `<g clip-path="url(#${mcid})">`;
-    // Sculpted chiseled cheekbone underside shadows
-    s += `<path d="M${P(mx - 104, 6 - chLift)} Q${P(mx - 66, 26 - chLift * 0.5)} ${P(mx - 38, 34)} L${P(mx - 44, 58)} L${P(mx - 104, 46)} Z" fill="${C.maskS}" opacity="0.90"/>`;
-    s += `<path d="M${P(mx + 104, 6 - chLift)} Q${P(mx + 66, 26 - chLift * 0.5)} ${P(mx + 38, 34)} L${P(mx + 44, 58)} L${P(mx + 104, 46)} Z" fill="${C.maskS}" opacity="0.90"/>`;
-    // Nose bridge contour walls
-    s += `<path d="M${P(mx - 15, -46)} L${P(mx - 20, 24)} L${P(mx - 8, 28)} L${P(mx - 6, -34)} Z" fill="${C.maskS}" opacity="0.74"/>`;
-    s += `<path d="M${P(mx + 15, -46)} L${P(mx + 20, 24)} L${P(mx + 8, 28)} L${P(mx + 6, -34)} Z" fill="${C.maskS}" opacity="0.74"/>`;
-    // Bone-white highlight crest along brow & nose bridge
-    s += `<path d="M${P(mx - 24, -76)} L${P(mx, -62)} L${P(mx + 24, -76)} L${P(mx + 8, -42)} L${P(mx + 6, 20 + snoutPush * 0.4)} L${P(mx - 6, 20 + snoutPush * 0.4)} L${P(mx - 8, -42)} Z" fill="${C.maskHi}" opacity="0.80"/>`;
+    // Sculpted chiseled cheekbone underside & deep sunken hollows (#7c9ab8) for instant skull-mask read at thumbnail scale
+    s += `<path d="M${P(mx - 104, 6 - chLift)} Q${P(mx - 66, 24 - chLift * 0.5)} ${P(mx - 38, 32)} L${P(mx - 44, 60)} L${P(mx - 104, 48)} Z" fill="${C.maskDeep}" opacity="0.92"/>`;
+    s += `<path d="M${P(mx + 104, 6 - chLift)} Q${P(mx + 66, 24 - chLift * 0.5)} ${P(mx + 38, 32)} L${P(mx + 44, 60)} L${P(mx + 104, 48)} Z" fill="${C.maskDeep}" opacity="0.92"/>`;
+    // Deep sunken nasal bridge contour walls (#7c9ab8)
+    s += `<path d="M${P(mx - 17, -46)} L${P(mx - 22, 24)} L${P(mx - 8, 28)} L${P(mx - 6, -34)} Z" fill="${C.maskDeep}" opacity="0.86"/>`;
+    s += `<path d="M${P(mx + 17, -46)} L${P(mx + 22, 24)} L${P(mx + 8, 28)} L${P(mx + 6, -34)} Z" fill="${C.maskDeep}" opacity="0.86"/>`;
+    // Razor bone-white highlight crest (#eef6fd) along brow arch, nasal bridge & prominent sculpted cheek ridges!
+    s += `<path d="M${P(mx - 28, -80)} L${P(mx, -64)} L${P(mx + 28, -80)} L${P(mx + 12, -44)} L${P(mx + 7, 22 + snoutPush * 0.4)} L${P(mx - 7, 22 + snoutPush * 0.4)} L${P(mx - 12, -44)} Z" fill="${C.maskHi}" opacity="0.94"/>`;
+    s += `<path d="M${P(mx - 88, -42)} Q${P(mx - 60, -70)} ${P(mx - 24, -78)} L${P(mx - 28, -68)} Q${P(mx - 58, -60)} ${P(mx - 80, -34)} Z" fill="${C.maskHi}" opacity="0.86"/>`;
+    s += `<path d="M${P(mx + 88, -42)} Q${P(mx + 60, -70)} ${P(mx + 24, -78)} L${P(mx + 28, -68)} Q${P(mx + 58, -60)} ${P(mx + 80, -34)} Z" fill="${C.maskHi}" opacity="0.86"/>`;
+    s += `<path d="M${P(mx - 92 - cheekFlare * 0.3, 6 - chLift)} Q${P(mx - 68, 18 - chLift * 0.6)} ${P(mx - 36, 26)} L${P(mx - 42, 34)} Q${P(mx - 72, 26 - chLift * 0.6)} ${P(mx - 94 - cheekFlare * 0.3, 14 - chLift)} Z" fill="${C.maskHi}" opacity="0.88"/>`;
+    s += `<path d="M${P(mx + 92 + cheekFlare * 0.3, 6 - chLift)} Q${P(mx + 68, 18 - chLift * 0.6)} ${P(mx + 36, 26)} L${P(mx + 42, 34)} Q${P(mx + 72, 26 - chLift * 0.6)} ${P(mx + 94 + cheekFlare * 0.3, 14 - chLift)} Z" fill="${C.maskHi}" opacity="0.88"/>`;
     // Snarl / sniff nasal & brow furrow wrinkles
     s += `<path d="M${P(mx - 16, -54 + browDrop * 0.4)} Q${P(mx - 6, -42 + browDrop * 0.5)} ${P(mx - 4, -20)} ` +
       `M${P(mx + 16, -54 + browDrop * 0.4)} Q${P(mx + 6, -42 + browDrop * 0.5)} ${P(mx + 4, -20)} ` +
@@ -910,14 +1433,8 @@ export function drawYuleCatHead(opts = {}) {
       es += `<path d="${sockD}" fill="${C.socket}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
     }
 
-    // Soft multi-layered molten-amber glow halo (subtle diffused ember aura in darkEyes, zero hard brown ovals!)
-    if (isDark) {
-      es += `<ellipse cx="${f1(ex + side * 4)}" cy="${f1(ey + 2)}" rx="46" ry="26" fill="${C.eyeOuter}" opacity="0.09"/>`;
-      es += `<ellipse cx="${f1(ex + side * 4)}" cy="${f1(ey + 2)}" rx="36" ry="20" fill="${C.eyeOuter}" opacity="0.14"/>`;
-      es += `<ellipse cx="${f1(ex + side * 4)}" cy="${f1(ey + 2)}" rx="28" ry="15" fill="${C.eyeMid}" opacity="0.22"/>`;
-    } else {
-      es += `<ellipse cx="${f1(ex + side * 3)}" cy="${f1(ey + 2)}" rx="28" ry="18" fill="${C.eyeOuter}" opacity="0.22"/>`;
-    }
+    // Soft feathered molten-amber screen eye glow aura burning unmistakably through blizzard snow & frosted panes!
+    es += eyeScreenGlow(ex + side * 4, ey + 2, isDark ? 62 : 46, isDark ? 36 : 28, isDark ? 38 : 28, isDark ? 22 : 17, { opOuter: 0.24, opMid: 0.28 });
 
     // Sharp slanted predatory almond eye
     const eyeD = `M${P(ex + inX + side * 4, ey + 6 + topDrop * 0.25)} ` +
@@ -1091,7 +1608,7 @@ export function drawYuleCatHead(opts = {}) {
   lastYule.mouth = mouthScreen;
   lastYule.eyes = toScreen(mx, -20, x, y, scale, 1, tilt);
   logHead({
-    owner: "yulecat",
+    owner: opts.owner || "yulecat",
     head: [x, y],
     rot: tilt,
     headH: 210 * scale,
@@ -1170,6 +1687,7 @@ function drawSpiderLimb(p0, p1, p2, {
   veins = true,
   back = false,
   pawOpts = null,
+  rim = 0.85,
   seed = 1,
   owner = null,
   isLeg = false,
@@ -1205,6 +1723,14 @@ function drawSpiderLimb(p0, p1, p2, {
   const eR = [p2[0] - s2.nx * w2, p2[1] - s2.ny * w2];
 
   const limbD = smoothPath([aL, u1L, mL, l1L, eL, eR, l1R, mR, u1R, aR], true, 0.42);
+  const rAmt = clamp(rim, 0, 1.2);
+  const rimD = smoothPath([
+    [aL[0] - s1.nx * 3.5, aL[1] - s1.ny * 3.5],
+    [u1L[0] - s1.nx * 3.0, u1L[1] - s1.ny * 3.0],
+    [mL[0] - bnx * 3.0, mL[1] - bny * 3.0],
+    [l1L[0] - s2.nx * 2.5, l1L[1] - s2.ny * 2.5],
+    [eL[0] - s2.nx * 2.5, eL[1] - s2.ny * 2.5],
+  ], false, 0.45);
   const cid = uid("ylb");
   let s = `<clipPath id="${cid}"><path d="${limbD}"/></clipPath>`;
   s += `<path d="${limbD}" fill="${back ? C.peltDeep : C.pelt}"/>`;
@@ -1213,17 +1739,17 @@ function drawSpiderLimb(p0, p1, p2, {
     // Muscular front/top moonlit slate plane
     const midD = smoothPath([aL, u1L, mL, l1L, eL, p2, p1, p0], true, 0.42);
     s += `<path d="${midD}" fill="${C.peltMid}" opacity="0.86"/>`;
-    // Crisp sculpted moonlit rim highlight along outer muscle edge
-    const rimD = smoothPath([
-      [aL[0] - s1.nx * 5, aL[1] - s1.ny * 5],
-      [u1L[0] - s1.nx * 4, u1L[1] - s1.ny * 4],
-      [mL[0] - bnx * 4, mL[1] - bny * 4],
-      [l1L[0] - s2.nx * 3, l1L[1] - s2.ny * 3],
-      [eL[0] - s2.nx * 3, eL[1] - s2.ny * 3],
-    ], false, 0.45);
-    s += `<path d="${rimD}" fill="none" stroke="${C.peltHi}" stroke-width="5.6" stroke-linecap="round" opacity="0.56"/>`;
+    // Crisp sculpted polar ice-blue rim highlight along outer bicep/thigh & forearm/shin edge (clipped strictly inside limb!)
+    if (rAmt > 0.01) {
+      s += iceRimStroke(rimD, rAmt, { w: 8.6, hiW: 2.8, op: 0.86, hiOp: 0.94 });
+    } else {
+      s += `<path d="${rimD}" fill="none" stroke="${C.peltHi}" stroke-width="5.6" stroke-linecap="round" opacity="0.56"/>`;
+    }
   } else {
     s += `<path d="${smoothPath([aL, u1L, mL, l1L, eL, p2, p1, p0], true, 0.42)}" fill="${C.pelt}" opacity="0.72"/>`;
+    if (rAmt > 0.01) {
+      s += iceRimStroke(rimD, rAmt * 0.48, { w: 5.6, hiW: 1.8, op: 0.72, hiOp: 0.78 });
+    }
   }
 
   // Organic tapered branching glacier-crack veins tracing muscle fibers
@@ -1263,6 +1789,7 @@ function drawSpiderLimb(p0, p1, p2, {
       side: pawOpts.side ?? -1,
       wrist: false,
       clawScratches: !!pawOpts.clawScratches,
+      rim: pawOpts.rim ?? (back ? rAmt * 0.55 : rAmt),
       seed: seed + 13,
       detailed: !back,
       ox: 0,
@@ -1327,19 +1854,21 @@ export function drawYuleCatWindow(opts = {}) {
     jawOpen = null,
     expr = null,
     breathPhase = 0,
+    rim = 0.85,
     t = 0,
     seed = 1,
   } = opts;
 
   const fx = facing >= 0 ? 1 : -1;
   const rch = clamp(reach, 0, 1.15);
+  const rAmt = clamp(rim, 0, 1.2);
   const breathe = Math.sin(t * 2.8) * 5;
 
   if (mode === "crackPeek") {
     let s = `<g transform="translate(${P(x, y)}) scale(${f1(scale)})">`;
     s += `<path d="M-190,-180 Q0,-230 190,-180 L210,180 L-210,180 Z" fill="${C.peltDeep}" opacity="0.94"/>`;
-    const pL = drawPawLocal({ spread: 0.75, side: -1, wrist: false, seed: seed + 1 });
-    const pR = drawPawLocal({ spread: 0.75, side: 1, wrist: false, seed: seed + 2 });
+    const pL = drawPawLocal({ spread: 0.75, side: -1, wrist: false, rim: rAmt, seed: seed + 1 });
+    const pR = drawPawLocal({ spread: 0.75, side: 1, wrist: false, rim: rAmt, seed: seed + 2 });
     s += `<g transform="translate(-148, 38) rotate(-32) scale(0.58)">${pL.svg}</g>`;
     s += `<g transform="translate(148, 38) rotate(32) scale(0.58)">${pR.svg}</g>`;
     s += `</g>`;
@@ -1347,7 +1876,7 @@ export function drawYuleCatWindow(opts = {}) {
       x, y: y - 10 + breathe * 0.5, scale: scale * 0.94,
       yaw: fx * 0.25, tilt: fx * -5, expr: expr || "stalk",
       jawOpen: jawOpen ?? 0.28, eyeSlit: 0.16, neck: false, mist: true,
-      breathPhase, facing: fx, seed: seed + 5,
+      breathPhase, facing: fx, rim: rAmt, seed: seed + 5,
     });
     lastYule.leftPaw = [x - 148 * scale, y + 60 * scale];
     lastYule.rightPaw = [x + 148 * scale, y + 60 * scale];
@@ -1370,7 +1899,7 @@ export function drawYuleCatWindow(opts = {}) {
   const farEl = isTable ? [22 + rch * 16, 92] : isRecoil ? [-14, 84] : [-22, 102];
   const farWr = isTable ? [104 + rch * 32, 202] : isRecoil ? [68, 186] : [46, 232];
   const farLimb = drawSpiderLimb(farSh, farEl, farWr, {
-    w0: 38, w1: 23, w2: 16, back: true, veins: true,
+    w0: 38, w1: 23, w2: 16, back: true, veins: true, rim: rAmt,
     pawOpts: { scale: 0.56, spread: isRecoil ? 0.82 : 0.72, side: 1, rot: isTable ? -18 : isRecoil ? -28 : -10 },
     seed: seed + 101, owner: "yulecat.R", ox: x, oy: y, sc: scale, fx,
   });
@@ -1395,6 +1924,12 @@ export function drawYuleCatWindow(opts = {}) {
   bodySvg += `<path d="${torsoD}" fill="${C.pelt}"/>`;
   bodySvg += `<g clip-path="url(#${tcid})">`;
   bodySvg += `<path d="M-290,-196 Q-120,-212 68,-146 Q20,-84 -78,-62 Q-190,-52 -290,-86 Z" fill="${C.peltMid}" opacity="0.82"/>`;
+  if (rAmt > 0.01) {
+    const winRimD = isTable || isRecoil
+      ? `M-306,-142 Q-210,-182 -96,-188 Q16,-156 94,-100`
+      : `M-316,-148 Q-218,-206 -104,-214 Q14,-170 86,-104`;
+    bodySvg += iceRimStroke(winRimD, rAmt, { w: 11.5, hiW: 3.6, op: 0.88, hiOp: 0.96 });
+  }
   bodySvg += `<path d="M-290,14 Q-160,34 -30,20 L-20,94 L-290,112 Z" fill="${C.peltDeep}" opacity="0.88"/>`;
   bodySvg += drawRibcage(-178, -46, 6, 134, 118, -12, 1);
   bodySvg += drawGlacierVeins([
@@ -1414,7 +1949,7 @@ export function drawYuleCatWindow(opts = {}) {
   const spinePts = isTable || isRecoil
     ? [[-300, -144], [-210, -182], [-108, -188], [-12, -166], [62, -124]]
     : [[-310, -150], [-218, -206], [-112, -214], [-8, -180], [66, -126]];
-  bodySvg += drawDorsalSpikes(spinePts, { height: 46, count: 14, sweep: -0.72, seed: seed + 33, side: -1 });
+  bodySvg += drawDorsalSpikes(spinePts, { height: 46, count: 14, sweep: -0.72, seed: seed + 33, side: -1, rim: rAmt });
 
   // 4. Organic feathered frost-silver chest ruff beneath throat!
   bodySvg += drawFrostRuff(10, 48, { width: 158, length: 78, count: 8, tiltDeg: -10, dir: 1, seed: seed + 41 });
@@ -1424,7 +1959,7 @@ export function drawYuleCatWindow(opts = {}) {
   const nearEl = isRecoil ? [-88, 72] : isTable ? [-92, 98] : [-96, 108];
   const nearWr = isRecoil ? [-12, 178] : isTable ? [8 + rch * 20, 236] : [20 + rch * 24, 234];
   const nearLimb = drawSpiderLimb(nearSh, nearEl, nearWr, {
-    w0: 46, w1: 28, w2: 20, back: false, veins: true,
+    w0: 46, w1: 28, w2: 20, back: false, veins: true, rim: rAmt,
     pawOpts: {
       scale: 0.72,
       spread: isRecoil ? 0.88 : 0.78,
@@ -1454,6 +1989,7 @@ export function drawYuleCatWindow(opts = {}) {
     facing: fx,
     neck: false,
     mist: !isOutside,
+    rim: rAmt,
     seed: seed + 211,
   });
 
@@ -1464,13 +2000,13 @@ export function drawYuleCatWindow(opts = {}) {
 }
 
 // =========================================================================
-// EXPORT 5: drawYuleCatStalk — Full-Body Interior Predator
-// Modes: 'enter' | 'stalk' | 'crouch' | 'lunge' | 'rear' | 'snuff'
+// EXPORT 5: drawYuleCatStalk — Full-Body Interior & Roof Predator
+// Modes: 'enter' | 'stalk' | 'crouch' | 'lunge' | 'rear' | 'snuff' | 'roofEaves'
 // Matches yule-cat-sheet.jpg (roof/floor stalk) & key-I3-climax.jpg (rearing climax)
 // =========================================================================
 export function drawYuleCatStalk(opts = {}) {
   const {
-    mode = "stalk",   // 'enter' | 'stalk' | 'crouch' | 'lunge' | 'rear' | 'snuff'
+    mode = "stalk",   // 'enter' | 'stalk' | 'crouch' | 'lunge' | 'rear' | 'snuff' | 'roofEaves'
     x = 540,
     y = 1120,
     scale = 1,
@@ -1481,6 +2017,8 @@ export function drawYuleCatStalk(opts = {}) {
     snuffProgress = null, // 0..1 forward/downward climax slash in 'snuff' mode (auto-derived from pawRaise if null)
     tailWag = 0,
     breathPhase = 0,
+    rim = 0.85,       // 0..1.2 directional polar ice-blue rim-light intensity
+    slopeDeg = 0,     // roof pitch angle in screen degrees (adds cleanly to rotDeg in quadruped & roofEaves modes)
     // Living feline biomechanical controls (all deterministic, backwards-compatible defaults)
     stridePhase = 0,  // walk cycle count (1.0 = full 4-beat diagonal feline stride)
     strideAmp = 0,    // 0..1 walk amplitude
@@ -1499,6 +2037,7 @@ export function drawYuleCatStalk(opts = {}) {
   } = opts;
 
   const fx = facing >= 0 ? 1 : -1;
+  const rAmt = clamp(rim, 0, 1.2);
   const wag = tailWag * 26 + Math.sin(t * 2.4) * 10;
   const breathe = Math.sin(t * 2.6) * 4;
   const pRaise = clamp(pawRaise, 0, 1.15);
@@ -1547,12 +2086,19 @@ export function drawYuleCatStalk(opts = {}) {
       tR.unshift([tailPts[i][0] + (dy / l) * w, tailPts[i][1] - (dx / l) * w]);
     }
     const tD = smoothPath(tL.concat(tR), true, 0.42);
+    const rtCid = uid("yrtl");
+    bodySvg += `<clipPath id="${rtCid}"><path d="${tD}"/></clipPath>`;
     bodySvg += `<path d="${tD}" fill="${C.pelt}"/>`;
+    bodySvg += `<g clip-path="url(#${rtCid})">`;
     bodySvg += `<path d="${smoothPath(tailPts, false, 0.45)}" fill="none" stroke="${C.peltHi}" stroke-width="5.2" stroke-linecap="round" opacity="0.50"/>`;
+    if (rAmt > 0.01) {
+      bodySvg += iceRimStroke(smoothPath(tL, false, 0.44), rAmt, { w: 7.2, hiW: 2.4, op: 0.86, hiOp: 0.94 });
+    }
     bodySvg += drawGlacierVeins([
       { pts: [tailPts[0], tailPts[1], tailPts[2]], sub: true },
       { pts: [tailPts[3], tailPts[4]], sub: true },
     ], { w: 2.4, glow: false, seed: seed + 7 });
+    bodySvg += `</g>`;
     bodySvg += furInk(tD, 3.6, seed + 5);
 
     // 2. Far Digitigrade Hind Leg braced forward-down — ankle stays PLANTED while pelvis rises & uncoils!
@@ -1560,7 +2106,7 @@ export function drawYuleCatStalk(opts = {}) {
     const fAnkR = [22, 294];
     const fHindIK = solveIK2(fHipR, fAnkR, 122, 124, -1); // forward-angled brace knee
     const farHind = drawSpiderLimb(fHipR, fHindIK.mid, fHindIK.end, {
-      w0: 44, w1: 26, w2: 18, back: true, veins: true,
+      w0: 44, w1: 26, w2: 18, back: true, veins: true, rim: rAmt,
       pawOpts: { scale: 0.54, spread: lerp(0.64, 0.55, rRise), side: 1, rot: -10 },
       seed: seed + 11, owner: "yulecat.legR", isLeg: true, planted: true, ox: x, oy: y, sc: scale, fx,
     });
@@ -1575,7 +2121,7 @@ export function drawYuleCatStalk(opts = {}) {
     ];
     const lowIK = solveIK2(lowSh, lowWrTarget, 104, 102, -1);
     const lowArm = drawSpiderLimb(lowSh, lowIK.mid, lowIK.end, {
-      w0: 44, w1: 28, w2: 20, back: true, veins: true,
+      w0: 44, w1: 28, w2: 20, back: true, veins: true, rim: rAmt,
       pawOpts: {
         scale: 0.68,
         spread: lerp(0.74, 0.88, rRise),
@@ -1613,6 +2159,10 @@ export function drawYuleCatStalk(opts = {}) {
     bodySvg += `<path d="${torsoD}" fill="${C.pelt}"/>`;
     bodySvg += `<g clip-path="url(#${rcid})">`;
     bodySvg += `<path d="M${P(-126 + uShiftX * 0.6, -178 + uShiftY * 0.9)} Q${P(-48 + uShiftX * 0.8, -228 + uShiftY)} ${P(66 + uShiftX, -184 + uShiftY * 0.92)} L${P(32 + uShiftX * 0.5, -62 + uShiftY * 0.74)} Q${P(-64, -52 + uShiftY * 0.7)} ${P(-118, -18 + riseDrop * 0.65)} Z" fill="${C.peltMid}" opacity="0.76"/>`;
+    if (rAmt > 0.01) {
+      const rearRimD = `M${P(-108, 42 + riseDrop * 0.65)} Q${P(-112 - torsoArch * 0.6 + uShiftX * 0.4, -86 + uShiftY * 0.82)} ${P(-84 - torsoArch * 0.5 + uShiftX * 0.78, -176 + uShiftY * 0.94)} Q${P(-22 + uShiftX * 0.92, -224 + uShiftY)} ${P(60 + uShiftX, -196 + uShiftY * 0.96)}`;
+      bodySvg += iceRimStroke(rearRimD, rAmt, { w: 11.5, hiW: 3.6, op: 0.88, hiOp: 0.96 });
+    }
     bodySvg += `<path d="M${P(-24 + uShiftX * 0.4, -108 + uShiftY * 0.8)} L${P(92 + uShiftX * 0.9, -124 + uShiftY * 0.85)} L${P(42, 84 + riseDrop * 0.55)} L${P(-44, 126 + riseDrop * 0.54)} Z" fill="${C.peltDeep}" opacity="0.78"/>`;
     bodySvg += drawRibcage(-12 + uShiftX * 0.55, -52 + uShiftY * 0.78, 6, 114 * ribExpand, 102 * ribExpand, -70 + snfU * 8, 1);
     bodySvg += drawGlacierVeins([
@@ -1631,7 +2181,7 @@ export function drawYuleCatStalk(opts = {}) {
       [-84 - torsoArch * 0.5 + uShiftX * 0.75, -174 + uShiftY * 0.94],
       [-26 + uShiftX * 0.9, -218 + uShiftY],
       [44 + uShiftX, -198 + uShiftY * 0.96],
-    ], { height: lerp(38, 46, rRise), count: 13, sweep: -0.68, seed: seed + 43, side: 1 });
+    ], { height: lerp(38, 46, rRise), count: 13, sweep: -0.68, seed: seed + 43, side: 1, rim: rAmt });
 
     // Feathered frost-silver chest ruff cascading below neck
     bodySvg += drawFrostRuff(56 + uShiftX * 0.95, -112 + uShiftY * 0.88, {
@@ -1643,7 +2193,7 @@ export function drawYuleCatStalk(opts = {}) {
     const nAnkR = [-156, 304];
     const nHindIK = solveIK2(nHipR, nAnkR, 124, 126, 1); // rear-angled digitigrade hock
     const nearHind = drawSpiderLimb(nHipR, nHindIK.mid, nHindIK.end, {
-      w0: 52, w1: 30, w2: 21, back: false, veins: true,
+      w0: 52, w1: 30, w2: 21, back: false, veins: true, rim: rAmt,
       pawOpts: { scale: 0.58, spread: lerp(0.68, 0.60, rRise), side: -1, rot: 12 },
       seed: seed + 53, owner: "yulecat.legL", isLeg: true, planted: true, ox: x, oy: y, sc: scale, fx,
     });
@@ -1669,6 +2219,7 @@ export function drawYuleCatStalk(opts = {}) {
       w2: snfU > 0 ? lerp(24, 34, snfU) : 24,
       back: false,
       veins: true,
+      rim: rAmt,
       pawOpts: {
         scale: snfU > 0 ? lerp(0.84, 1.42, snfU) : lerp(0.76, 0.84, rRise),
         spread: snfU > 0 ? lerp(0.90, 1.02, snfU) : lerp(0.80, 0.90, rRise),
@@ -1696,6 +2247,7 @@ export function drawYuleCatStalk(opts = {}) {
       facing: fx,
       neck: false,
       mist: true,
+      rim: rAmt,
       seed: seed + 79,
     });
 
@@ -1705,7 +2257,183 @@ export function drawYuleCatStalk(opts = {}) {
     return out;
   }
 
-  // ---- B. QUADRUPED PREDATOR MODES: 'enter' | 'stalk' | 'crouch' | 'lunge' ----
+  // ---- B. EXTERIOR ROOF & EAVES STALKING ('roofEaves' — S01 & S08a!) ----
+  // Local y = 0 is the snowy cottage roof eaves lip line:
+  // hindquarters & whipping S-wave tail braced high on the pitched roof slope, far forepaw gripping the eaves lip,
+  // head craned menacingly low & forward-down toward the glowing window, and hero near 5-clawed forelimb reaching DOWN below the eaves!
+  if (mode === "roofEaves") {
+    const reachDown = clamp(opts.pawRaise ?? 0.75, 0, 1.15);
+    const rd = clamp(reachDown, 0, 1);
+    const rotDeg = slopeDeg;
+    let bodySvg = "";
+
+    // 1. Whipping S-wave black feline tail braced high above roof ridge
+    const tBase = [-200, -162];
+    const tailBase = [
+      tBase,
+      [-264, -196],
+      [-312, -248],
+      [-308, -308],
+      [-262, -342],
+    ];
+    const tailPts = tailBase.map((pt, i) => {
+      if (i === 0) return pt;
+      const u = i / (tailBase.length - 1);
+      const env = u * u * 0.85 + u * 0.30;
+      const ph = t * 4.4 - i * 0.82;
+      const dyW = Math.sin(ph) * (18 + Math.abs(tailWag) * 16) * env + wag * 0.35 * u;
+      const dxW = Math.cos(ph * 0.78) * 12 * env;
+      return [pt[0] + dxW, pt[1] + dyW];
+    });
+    const tL = [], tR = [];
+    for (let i = 0; i < tailPts.length; i++) {
+      const u = i / (tailPts.length - 1);
+      const w = lerp(18, 7.0, u);
+      const pr = tailPts[Math.max(0, i - 1)], nxPt = tailPts[Math.min(tailPts.length - 1, i + 1)];
+      const dx = nxPt[0] - pr[0], dy = nxPt[1] - pr[1], l = Math.hypot(dx, dy) || 1;
+      tL.push([tailPts[i][0] - (dy / l) * w, tailPts[i][1] + (dx / l) * w]);
+      tR.unshift([tailPts[i][0] + (dy / l) * w, tailPts[i][1] - (dx / l) * w]);
+    }
+    const tailD = smoothPath(tL.concat(tR), true, 0.42);
+    const retCid = uid("yretl");
+    bodySvg += `<clipPath id="${retCid}"><path d="${tailD}"/></clipPath>`;
+    bodySvg += `<path d="${tailD}" fill="${C.pelt}"/>`;
+    bodySvg += `<g clip-path="url(#${retCid})">`;
+    if (rAmt > 0.01) {
+      bodySvg += iceRimStroke(smoothPath(tR.slice().reverse(), false, 0.44), rAmt, { w: 6.8, hiW: 2.2, op: 0.86, hiOp: 0.94 });
+    }
+    bodySvg += drawGlacierVeins([{ pts: [tailPts[0], tailPts[1], tailPts[2]], sub: true }], { w: 2.2, glow: false, seed: seed + 11 });
+    bodySvg += `</g>`;
+    bodySvg += furInk(tailD, 3.2, seed + 13);
+
+    // 2. Far Hind Leg braced high on snowy roof slope (solveIK2, L1/L2 = 98/102 = 0.961)
+    const fHip = [-146, -138];
+    const fAnk = [-156, -30];
+    const fHindIK = solveIK2(fHip, fAnk, 98, 102, 1);
+    bodySvg += drawSpiderLimb(fHip, fHindIK.mid, fHindIK.end, {
+      w0: 38, w1: 22, w2: 15, back: true, veins: true, rim: rAmt,
+      pawOpts: { scale: 0.46, spread: 0.72, side: 1, rot: -10 },
+      seed: seed + 17, owner: "yulecat.legR", isLeg: true, planted: true, ox: x, oy: y, sc: scale, fx, rotDeg,
+    }).svg;
+
+    // 3. Far Foreleg gripping the snowy eaves lip right at y = 0 (solveIK2, L1/L2 = 108/112 = 0.964)
+    const fSh = [92, -112 + rd * 8];
+    const fWrTarget = [174, -6];
+    const fForeIK = solveIK2(fSh, fWrTarget, 108, 112, 1);
+    const farFore = drawSpiderLimb(fSh, fForeIK.mid, fForeIK.end, {
+      w0: 40, w1: 25, w2: 17, back: true, veins: true, rim: rAmt,
+      pawOpts: { scale: 0.58, spread: 0.86, slash: 0.16, side: 1, rot: -16 },
+      seed: seed + 29, owner: "yulecat.R", ox: x, oy: y, sc: scale, fx, rotDeg,
+    });
+    bodySvg += farFore.svg;
+
+    // 4. Colossal Crouched Predator Torso pitched menacingly down toward the eaves lip
+    const torsoPts = [
+      [-212, -150],
+      [-172, -214],
+      [-66, -216],
+      [58, -172 + rd * 8],
+      [138, -118 + rd * 12],
+      [142, -52 + rd * 14],
+      [66, -28 + rd * 10],
+      [-26, -68],
+      [-120, -82],
+      [-196, -90],
+    ];
+    const torsoD = shaggyPath(torsoPts, { amp: 11, step: 25, seed: seed + 37, sweepX: -0.6, sweepY: -0.25 });
+    const reCid = uid("yret");
+    bodySvg += `<clipPath id="${reCid}"><path d="${torsoD}"/></clipPath>`;
+    bodySvg += `<path d="${torsoD}" fill="${C.pelt}"/>`;
+    bodySvg += `<g clip-path="url(#${reCid})">`;
+    bodySvg += `<path d="M-204,-176 Q-58,-236 142,-124 L128,-66 Q-24,-108 -192,-124 Z" fill="${C.peltMid}" opacity="0.84"/>`;
+    if (rAmt > 0.01) {
+      // Razor polar ice-blue rim light sweeping across haunch crest, arched spine & crouching shoulder ridge!
+      bodySvg += iceRimStroke(`M-208,-154 Q-172,-214 -66,-216 Q58,-172 ${P(136, -118 + rd * 12)}`, rAmt, { w: 12.0, hiW: 3.8, op: 0.90, hiOp: 0.98 });
+    }
+    // Sculpted rolling shoulder blade highlight
+    bodySvg += `<path d="M36,-122 Q68,-168 104,-146 Q108,-112 78,-98 Z" fill="${C.peltMid}" opacity="0.72"/>`;
+    bodySvg += `<path d="M44,-130 Q72,-162 102,-142" fill="none" stroke="${rAmt > 0.01 ? C.iceRim : C.peltHi}" stroke-width="4.4" stroke-linecap="round" opacity="${f1(rAmt > 0.01 ? clamp(0.76 * rAmt, 0, 0.92) : 0.56)}"/>`;
+    bodySvg += `<path d="M-156,-116 Q-28,-112 84,-78 L72,-24 L-150,-66 Z" fill="${C.peltDeep}" opacity="0.86"/>`;
+    bodySvg += drawRibcage(-20, -138 + breathe * 0.4, 6, 132, 92, 16, 1);
+    bodySvg += drawGlacierVeins([
+      { pts: [[48, -158], [80, -126], [108, -86]] },
+      { pts: [[80, -126], [42, -104]], sub: true },
+      { pts: [[-152, -186], [-172, -142], [-144, -108]] },
+      { pts: [[-172, -142], [-196, -124]], sub: true },
+    ], { w: 3.4, seed: seed + 43 });
+    bodySvg += `</g>`;
+    bodySvg += furInk(torsoD, 3.8, seed + 41);
+
+    // 5. Bristling Frost-Tipped Dorsal Spikes cresting down the steep crouching spine
+    bodySvg += drawDorsalSpikes([
+      [-176, -208],
+      [-74, -214],
+      [44, -174 + rd * 6],
+      [122, -124 + rd * 10],
+    ], { height: 48 + rd * 8, count: 14, sweep: -0.68, seed: seed + 47, side: -1, rim: rAmt });
+
+    // Feathered frost-silver chest ruff overhanging the eaves edge
+    bodySvg += drawFrostRuff(108, -50 + rd * 12, { width: 112, length: 58, count: 7, tiltDeg: 14, dir: 1, seed: seed + 51 });
+
+    // 6. Near Hind Leg braced powerfully on roof slope (solveIK2, L1/L2 = 100/104 = 0.962)
+    const nHip = [-162, -134];
+    const nAnk = [-192, -24];
+    const nHindIK = solveIK2(nHip, nAnk, 100, 104, 1);
+    bodySvg += drawSpiderLimb(nHip, nHindIK.mid, nHindIK.end, {
+      w0: 46, w1: 25, w2: 17, back: false, veins: true, rim: rAmt,
+      pawOpts: { scale: 0.50, spread: 0.78, side: -1, rot: -12 },
+      seed: seed + 59, owner: "yulecat.legL", isLeg: true, planted: true, ox: x, oy: y, sc: scale, fx, rotDeg,
+    }).svg;
+
+    // 7. Hero Near 5-Clawed Forelimb reaching/sweeping DOWN below the eaves (solveIK2, L1/L2 = 114/118 = 0.966)
+    const nSh = [68, -104 + rd * 8];
+    const nWrTarget = [lerp(108, 126, rd), lerp(6, 114, rd) + (reachDown > 1 ? (reachDown - 1) * 28 : 0)];
+    const nForeIK = solveIK2(nSh, nWrTarget, 114, 118, 1);
+    const nearFore = drawSpiderLimb(nSh, nForeIK.mid, nForeIK.end, {
+      w0: 48, w1: 30, w2: 21, back: false, veins: true, rim: rAmt,
+      pawOpts: {
+        scale: 0.72,
+        spread: lerp(0.76, 0.96, rd),
+        slash: lerp(0.14, 0.42, rd),
+        clawScratches: !!opts.clawScratches,
+        side: -1,
+        rot: lerp(-16, -6, rd),
+      },
+      seed: seed + 67, owner: "yulecat.L", ox: x, oy: y, sc: scale, fx, rotDeg,
+    });
+    bodySvg += nearFore.svg;
+
+    let out = `<g transform="translate(${P(x, y)}) rotate(${f1(rotDeg)}) scale(${f1(fx * scale)}, ${f1(scale)})">${bodySvg}</g>`;
+
+    // 8. Menacing Head craned low & forward-down peering over eaves toward glowing window below
+    const hLocalX = 178 + rd * 14;
+    const hLocalY = -74 + rd * 24 + breathe;
+    const hPos = toScreen(hLocalX, hLocalY, x, y, scale, fx, rotDeg);
+    const autoHeadTilt = 26 + rd * 10;
+    out += drawYuleCatHead({
+      owner: opts.owner || "yulecat",
+      x: hPos[0], y: hPos[1],
+      scale: scale * 0.72,
+      yaw: headYaw !== null ? headYaw : fx * 0.24,
+      tilt: (headTilt !== null ? headTilt * fx : autoHeadTilt * fx + rotDeg * 0.45),
+      expr: expr || "stalk",
+      eyeSlit: lerp(0.18, 0.12, rd),
+      jawOpen,
+      breathPhase,
+      facing: fx,
+      neck: false,
+      mist: true,
+      rim: rAmt,
+      seed: seed + 83,
+    });
+
+    lastYule.leftPaw = nearFore.pawScreen;
+    lastYule.rightPaw = farFore.pawScreen;
+    lastYule.claws = nearFore.clawsScreen;
+    return out;
+  }
+
+  // ---- C. QUADRUPED PREDATOR MODES: 'enter' | 'stalk' | 'crouch' | 'lunge' ----
   const isCrouch = mode === "crouch";
   const isLunge = mode === "lunge";
   const isEnter = mode === "enter";
@@ -1773,7 +2501,7 @@ export function drawYuleCatStalk(opts = {}) {
   const haunchShiftX = isCrouch ? (-cCoil * 36 - rBack * 14) : isLunge ? lerp(-28, 10, lExt) : 0;
   const coilHaunchLift = isCrouch ? cCoil * 34 : 0;
   const chestShiftX = isLunge ? lerp(-10, 22, lExt) : isCrouch ? (pressWeightS * 10 - rBack * 26) : 0;
-  const rotDeg = bodyPitch * fx;
+  const rotDeg = bodyPitch * fx + slopeDeg;
 
   let bodySvg = "";
 
@@ -1815,8 +2543,15 @@ export function drawYuleCatStalk(opts = {}) {
     tR.unshift([tailPts[i][0] + (dy / l) * w, tailPts[i][1] - (dx / l) * w]);
   }
   const tailD = smoothPath(tL.concat(tR), true, 0.42);
+  const qtCid = uid("yqtl");
+  bodySvg += `<clipPath id="${qtCid}"><path d="${tailD}"/></clipPath>`;
   bodySvg += `<path d="${tailD}" fill="${C.pelt}"/>`;
+  bodySvg += `<g clip-path="url(#${qtCid})">`;
+  if (rAmt > 0.01) {
+    bodySvg += iceRimStroke(smoothPath(tR.slice().reverse(), false, 0.44), rAmt, { w: 6.4, hiW: 2.1, op: 0.86, hiOp: 0.94 });
+  }
   bodySvg += drawGlacierVeins([{ pts: [tailPts[0], tailPts[1], tailPts[2]], sub: true }], { w: 2.0, glow: false, seed: seed + 11 });
+  bodySvg += `</g>`;
   bodySvg += furInk(tailD, 3.2, seed + 13);
 
   // 2. Far Hind Leg (2-bone IK solved — digitigrade rear-pointing hock!)
@@ -1835,7 +2570,7 @@ export function drawYuleCatStalk(opts = {}) {
   const fhL2 = isLunge ? lerp(92, 118, lExt) : isCrouch ? lerp(98, 92, cCoil) : 100;
   const fHindIK = solveIK2(fHip, [fAnkBaseX, fAnkBaseY], fhL1, fhL2, 1);
   bodySvg += drawSpiderLimb(fHip, fHindIK.mid, fHindIK.end, {
-    w0: 36, w1: 21, w2: 14, back: true, veins: true,
+    w0: 36, w1: 21, w2: 14, back: true, veins: true, rim: rAmt,
     pawOpts: {
       scale: 0.44,
       spread: isLunge ? lerp(0.55, 0.70, lExt) : stFH.spread * 0.82,
@@ -1867,7 +2602,7 @@ export function drawYuleCatStalk(opts = {}) {
   const ffL2 = isLunge ? lerp(102, 118, lExt) : isCrouch ? lerp(108, 100, cCoil) : 112;
   const fForeIK = solveIK2(fSh, fWrTarget, ffL1, ffL2, 1);
   const farFore = drawSpiderLimb(fSh, fForeIK.mid, fForeIK.end, {
-    w0: 38, w1: 24, w2: 16, back: true, veins: true,
+    w0: 38, w1: 24, w2: 16, back: true, veins: true, rim: rAmt,
     pawOpts: {
       scale: 0.54,
       spread: isLunge ? lerp(0.70, 0.92, lExt) : isCrouch ? lerp(0.72, 0.92, Math.max(cCoil, rBrake)) : stFF.spread,
@@ -1905,11 +2640,16 @@ export function drawYuleCatStalk(opts = {}) {
   bodySvg += `<path d="${torsoD}" fill="${C.pelt}"/>`;
   bodySvg += `<g clip-path="url(#${scid})">`;
   bodySvg += `<path d="M${P(-196 + haunchShiftX, -48 + bodyDrop * 0.65 - enterRearLift * 0.5)} Q${P(-44, archY - 24)} ${P(152 + chestShiftX, -72 + bodyDrop * 0.6)} L${P(138 + chestShiftX, -14 + bodyDrop * 0.7)} Q${P(-16, -36 + bodyDrop * 0.6)} ${P(-184 + haunchShiftX, 8 + bodyDrop * 0.7)} Z" fill="${C.peltMid}" opacity="0.82"/>`;
+  if (rAmt > 0.01) {
+    // Crisp polar ice-blue rim sweeping across haunch crest, arched spine & sloping scapula!
+    const spRimD = `M${P(-202 + haunchShiftX, -24 + bodyDrop - coilHaunchLift * 0.9 - enterRearLift * 0.72)} Q${P(-162 + haunchShiftX, rumpY)} ${P(-58 + haunchShiftX * 0.45, archY)} Q${P(68 + chestShiftX * 0.75, scapY)} ${P(146 + chestShiftX, -64 + bodyDrop * 0.65 + cCoil * 16 - rBack * 24 + pressWeightS * 10)}`;
+    bodySvg += iceRimStroke(spRimD, rAmt, { w: 11.5, hiW: 3.6, op: 0.88, hiOp: 0.96 });
+  }
   // Sculpted creeping big-cat shoulder blade (scapula) contour ridge rolling visibly upward during stance!
   const scX = 76 + chestShiftX * 0.8;
   const scY = scapY + 26;
   bodySvg += `<path d="M${P(scX - 36, scY + 34)} Q${P(scX - 10, scY - 12)} ${P(scX + 26, scY + 4)} Q${P(scX + 34, scY + 36)} ${P(scX + 8, scY + 52)} Z" fill="${C.peltMid}" opacity="${f1(0.55 + (scapRoll / 22) * 0.35)}"/>`;
-  bodySvg += `<path d="M${P(scX - 28, scY + 22)} Q${P(scX - 4, scY - 10)} ${P(scX + 24, scY + 8)}" fill="none" stroke="${C.peltHi}" stroke-width="${f1(3.8 + scapRoll * 0.14)}" stroke-linecap="round" opacity="${f1(0.42 + (scapRoll / 22) * 0.40)}"/>`;
+  bodySvg += `<path d="M${P(scX - 28, scY + 22)} Q${P(scX - 4, scY - 10)} ${P(scX + 24, scY + 8)}" fill="none" stroke="${rAmt > 0.01 ? C.iceRim : C.peltHi}" stroke-width="${f1(3.8 + scapRoll * 0.14)}" stroke-linecap="round" opacity="${f1(rAmt > 0.01 ? clamp((0.58 + (scapRoll / 22) * 0.32) * rAmt, 0, 0.92) : (0.42 + (scapRoll / 22) * 0.40))}"/>`;
   bodySvg += `<path d="M${P(-148 + haunchShiftX * 0.6, -4 + bodyDrop * 0.75)} Q${P(-26, -18 + bodyDrop * 0.75)} ${P(86 + chestShiftX * 0.5, 2 + bodyDrop * 0.78)} L${P(74 + chestShiftX * 0.4, 48 + bodyDrop * 0.8)} L${P(-142 + haunchShiftX * 0.6, 46 + bodyDrop * 0.8)} Z" fill="${C.peltDeep}" opacity="0.86"/>`;
   bodySvg += drawRibcage(-14 + (haunchShiftX + chestShiftX) * 0.3, -34 + bodyDrop * 0.65 - enterRearLift * 0.25 + breathe * 0.45, 6, 128 + (isLunge ? lExt * 14 : 0), 86 + Math.sin(t * 2.6) * 2.5, -12 + bodyPitch * 0.35, 1);
   bodySvg += drawGlacierVeins([
@@ -1927,7 +2667,7 @@ export function drawYuleCatStalk(opts = {}) {
     [-68 + haunchShiftX * 0.45, archY + 2],
     [44 + chestShiftX * 0.65, scapY + 2],
     [128 + chestShiftX, -74 + bodyDrop * 0.65 + cCoil * 14 - rBack * 22],
-  ], { height: 40 + cCoil * 19 + rBack * 16, count: 14, sweep: -0.70 + cCoil * 0.16 + rBack * 0.20, seed: seed + 47, side: -1 });
+  ], { height: 40 + cCoil * 19 + rBack * 16, count: 14, sweep: -0.70 + cCoil * 0.16 + rBack * 0.20, seed: seed + 47, side: -1, rim: rAmt });
 
   // Feathered frost-silver chest ruff under neck
   bodySvg += drawFrostRuff(116 + chestShiftX, 14 + bodyDrop * 0.78 + cCoil * 14 - rBack * 20 + pressWeightS * 10, {
@@ -1950,7 +2690,7 @@ export function drawYuleCatStalk(opts = {}) {
   const nhL2 = isLunge ? lerp(94, 122, lExt) : isCrouch ? lerp(100, 94, cCoil) : 102;
   const nHindIK = solveIK2(nHip, [nAnkBaseX, nAnkBaseY], nhL1, nhL2, 1);
   bodySvg += drawSpiderLimb(nHip, nHindIK.mid, nHindIK.end, {
-    w0: 44, w1: 24, w2: 16, back: false, veins: true,
+    w0: 44, w1: 24, w2: 16, back: false, veins: true, rim: rAmt,
     pawOpts: {
       scale: 0.48,
       spread: isLunge ? lerp(0.56, 0.74, lExt) : stNH.spread * 0.84,
@@ -2016,7 +2756,7 @@ export function drawYuleCatStalk(opts = {}) {
   const nfL2 = isLunge ? lerp(100, 118, lExt) : isCrouch ? lerp(106, 96, cCoil) : 108;
   const nForeIK = solveIK2(nSh, nWrTarget, nfL1, nfL2, 1);
   const nearFore = drawSpiderLimb(nSh, nForeIK.mid, nForeIK.end, {
-    w0: 46, w1: 28, w2: 19, back: false, veins: true,
+    w0: 46, w1: 28, w2: 19, back: false, veins: true, rim: rAmt,
     pawOpts: {
       scale: 0.60,
       spread: nPawSpread,
@@ -2056,7 +2796,7 @@ export function drawYuleCatStalk(opts = {}) {
     x: hPos[0], y: hPos[1],
     scale: scale * 0.68,
     yaw: headYaw !== null ? headYaw : autoHeadYaw,
-    tilt: (headTilt !== null ? headTilt : autoHeadTilt) * fx,
+    tilt: (headTilt !== null ? headTilt * fx : autoHeadTilt * fx + slopeDeg * 0.45),
     expr: hExpr,
     eyeSlit: isLunge ? 0.14 : (cCoil > 0.3 ? lerp(0.20, 0.11, cCoil) : 0.20),
     jawOpen,
@@ -2064,6 +2804,7 @@ export function drawYuleCatStalk(opts = {}) {
     facing: fx,
     neck: false,
     mist: isLunge || mode === "stalk" || (isCrouch && (jawOpen ?? 0.12) > 0.35),
+    rim: rAmt,
     seed: seed + 83,
   });
 
