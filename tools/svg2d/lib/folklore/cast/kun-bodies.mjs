@@ -356,7 +356,7 @@ export function ghostBody(pose, st) {
   const g = [0, 1];
   let cfg = { ...C, near: { S: [357, 166], W: [360, 246], l: [98, 60], bend: 1, pose: "relax", ang: 40, hang: g }, far: { S: [396, 152], W: [470, 158], l: [78, 78], bend: -1, pose: "relax", ang: 0, hang: g } };
   if (pose === "rise") cfg = { ...C, near: { S: [354, 154], W: [246, 326], l: [112, 108], bend: 1, pose: "relax", to: "open", u: 0.45, ang: 98, hang: g }, far: { S: [402, 154], W: [510, 326], l: [112, 108], bend: -1, pose: "relax", to: "open", u: 0.45, side: -1, ang: -98, hang: g } };
-  if (pose === "drop") cfg = { ...C, near: { S: [354, 154], W: [206, 318 - 120 * (1 - u)], l: [118, 116], bend: 1, pose: "spread", ang: 120, side: 1, hang: g }, far: { S: [402, 154], W: [550, 318 - 120 * (1 - u)], l: [118, 116], bend: -1, pose: "spread", ang: -110, side: -1, hang: g } };
+  if (pose === "drop") cfg = { ...C, near: { S: [354, 154], W: [206 - 64 * (1 - u), 318 - 96 * (1 - u)], l: [118, 116], bend: 1, pose: "spread", ang: 120, side: 1, hang: g }, far: { S: [402, 154], W: [550 + 64 * (1 - u), 318 - 96 * (1 - u)], l: [118, 116], bend: -1, pose: "spread", ang: -110, side: -1, hang: g } };
   let near = st.near, far = st.far;
   if (pose === "bend" || pose === "embrace") { const s1 = R.T([350, 152]), s2 = R.T([396, 152]); near = { wrist: [s1[0] + 0.75 * K * R.f, s1[1] + 2.05 * K], pose: "open", bend: R.f, l: [1.3, 1.25], ...(st.near ?? {}) }; far = { wrist: [s2[0] + 1.0 * K * R.f, s2[1] + 1.75 * K], pose: "open", bend: R.f, l: [1.3, 1.25], ...(st.far ?? {}) }; }
   if (pose === "embrace") {   // starts from drop's open arms, sweeps them round and closes on the back
