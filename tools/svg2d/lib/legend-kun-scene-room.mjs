@@ -103,12 +103,12 @@ FR.walk = (st = {}) => {
 // ================================================================ SHELF: tin, cloth, three loops, her hands (17)
 const shelfTin = (R) => { const p = R.at("tin"); return { x: p.x, y: p.y, k: p.s }; };
 // a sleeve-less child's arm that comes in from the bottom of the picture, the finger exactly on g
-const childArm = (from, g, pose, ang, k, o = {}) => { const H0 = handAt(pose, { grip: g, by: o.by, x: 0, y: 0, ang, k, size: "child", side: o.side ?? 1, to: o.to, u: o.u }), W = H0.at.wrist, A = arm({ from, to: W, bend: o.bend ?? 1, k, size: "child", l: [0.02 + Math.hypot(from[0] - W[0], from[1] - W[1]) / k * 0.505, 0.02 + Math.hypot(from[0] - W[0], from[1] - W[1]) / k * 0.505], sleeve: null, owner: o.owner ?? "girl.near", w: 1.35 }), h = handAt(pose, { grip: g, by: o.by, ang, k, size: "child", side: o.side ?? 1, to: o.to, u: o.u, fdir: A.dir, stub: A.stub, holds: o.holds, touch: o.touch }); return { svg: h.under + A.svg + (o.held ?? "") + h.over, at: h.at }; };
+const childArm = (from, g, pose, ang, k, o = {}) => { const H0 = handAt(pose, { grip: g, by: o.by, x: 0, y: 0, ang, k, size: "child", side: o.side ?? 1, to: o.to, u: o.u }), W = H0.at.wrist, A = arm({ from, to: W, bend: o.bend ?? 1, k, size: "child", l: [0.02 + Math.hypot(from[0] - W[0], from[1] - W[1]) / k * 0.505, 0.02 + Math.hypot(from[0] - W[0], from[1] - W[1]) / k * 0.505], sleeve: "blo", owner: o.owner ?? "girl.near", w: 1.12 }), h = handAt(pose, { grip: g, by: o.by, ang, k, size: "child", side: o.side ?? 1, to: o.to, u: o.u, fdir: A.dir, stub: A.stub, holds: o.holds, touch: o.touch }); return { svg: h.under + A.svg + (o.held ?? "") + h.over, at: h.at }; };
 FR.shelf = (st = {}) => {
   const { t = 0, z = 1, cx = 0, cy = 0, tinOpen = 1, unfold = 1, hand: hd = {}, nail = true, nailU = 0, dip = 0, side = true, clothU = 1 } = st;
   const o = zoomOver("SHELF", z, cx, cy, [540, 960]), R = KR.room("SHELF", t, { lamp: 1, dip, over: o, tin: "hand" }), T = shelfTin(R), c = [T.x + 0.4 * T.k, lerp(T.y - 1.5 * T.k, T.y + 14.4 * T.k, ease(clothU))], ck = T.k * lerp(0.55, 1.06, ease(clothU));
   const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: tinOpen }), cl = clothU > 0.02 ? KX.cloth({ x: c[0], y: c[1], k: ck, unfold, ang: -2, nailU, ...(nail ? {} : { nail: null }) }) : null;
-  const kH = 330 * z, L = cl?.at.loops, g = typeof hd.at === "function" ? hd.at({ T, c, ck, tin, cl, L }) : [hd.x ?? 700, hd.y ?? 1200], from = hd.from ?? [820, 2100];
+  const kH = 385 * z, L = cl?.at.loops, g = typeof hd.at === "function" ? hd.at({ T, c, ck, tin, cl, L }) : [hd.x ?? 700, hd.y ?? 1200], from = hd.from ?? [830, 1900];
   const h = hd.hide ? { svg: "" } : childArm(from, g, hd.pose ?? "point", hd.ang ?? -70, kH, { by: hd.by ?? "tip", to: hd.to, u: hd.u, bend: 1, side: hd.side ?? 1 });
   return compose(R, { ground: contact(T.x, T.y + 6 * T.k, 12 * T.k, 4 * T.k, 0.35) , people: tin.svg + (cl ? `<g opacity=".3">${contact(c[0], c[1] + 1.5 * T.k, 17 * T.k, 7.6 * T.k, 1, 6)}</g>` + cl.svg : "") + h.svg + (side ? holdCorner({ t, k: 430, x: -330, y: 1790, clip: false, out: st.out ?? 0.2, slip: 0 }).svg : "") });
 };
@@ -116,19 +116,19 @@ FR.shelf = (st = {}) => {
 export function holdCorner({ t = 0, k = 330, x = 60, y = 520, out = 0.2, slip = 0, tremble = 0.6, mh = {}, show = true, drop = 0 }) {
   const b1 = mamaBody("bent", { x: x - 0.2 * k, y: y + 3.6 * k, k, t, seed: 2, phase: 0, skinGrey: 1, nails: 0.8, near: { hide: true }, far: { hide: true }, ...WARM() });
   const H1 = kunHead({ ...b1.at.headAt, yaw: 118, pitch: 14, roll: 34, bodyYaw: 60, grey: 1, turn: 0.6, expr: "frightened", t, seed: 2, rim: E.rim, hair: { mode: "back", len: 0.95, lean: -6 }, ...mh });
-  const N = neckHold(slip > 0 ? "slip" : "press", { nape: H1.at.nape, k, t, out, bent: 1, u: slip, roll: 40, tremble, dx: -0.06, dy: 0.02 }), A = N.arm;
+  const N = neckHold(slip > 0 ? "slip" : "press", { nape: H1.at.nape, k, t, out, bent: 1, u: slip, roll: 40, tremble, dx: 0.07, dy: 0.14, grey: 1 }), A = N.arm;
   const W0 = handAt(A.pose, { grip: A.grip, ang: A.ang, k, size: "child", side: 1, x: 0, y: 0 }).at.wrist, from = [-260, W0[1] + 0.9 * k], a = arm({ from, to: W0, bend: 1, k, size: "child", l: [0.9, 0.9], sleeve: null, owner: "girl.far", w: 1.05 }), h = handAt(A.pose, { grip: A.grip, ang: A.ang, k, size: "child", side: 1, fdir: a.dir, stub: a.stub });
   const body = b1.back + b1.front, nl = drop <= 0 ? N.svg : drop >= 1 ? "" : ironNail({ x: N.at.head[0] - 0.1 * k * drop, y: N.at.head[1] + 0.2 * k + 2200 * drop * drop, ang: -100 - 120 * drop, k, loose: true, bent: 1 }).svg;
   return { svg: H1.back + body + H1.front + nl + (show ? h.under + a.svg + h.over : ""), N, H1, b1 };
 }
 // ================================================================ SHELF, closer: the thumb slips, the other hand takes the last nail (19)
 FR.slip = (st = {}) => {
-  const { t = 0, slip = 0, reach = 0, take = 0, z = 1.12, cx = -70, cy = 40 } = st;
-  const o = zoomOver("SHELF", z, cx, cy, [540, 960]), R = KR.room("SHELF", t, { lamp: 1, over: o, tin: "hand" }), T = shelfTin(R), c = [T.x + 0.4 * T.k, T.y + 14.4 * T.k], ck = T.k * 1.06, kH = 360;
-  const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: 1 }), cl = KX.cloth({ x: c[0], y: c[1], k: ck, unfold: 1, ang: -2, ...(take > 0.35 ? { nail: null } : {}) }), n = cl.at.nail, g0 = [900, 1960], g = [lerp(g0[0], n.x ?? n[0], ease(reach)), lerp(g0[1], (n.y ?? n[1]), ease(reach)) - 0.12 * kH * ease(take)];
+  const { t = 0, slip = 0, reach = 0, take = 0, z = 1.3, cx = -110, cy = -190 } = st;
+  const o = zoomOver("SHELF", z, cx, cy, [540, 960]), R = KR.room("SHELF", t, { lamp: 1, over: o, tin: "hand" }), T = shelfTin(R), c = [T.x + 0.4 * T.k, T.y + 14.4 * T.k], ck = T.k * 1.06, kH = 450;
+  const tin = KX.tin({ x: T.x, y: T.y + 3 * T.k, k: T.k * 1.02, tilt: 0.72, open: 1 }), cl = KX.cloth({ x: c[0], y: c[1], k: ck, unfold: 1, ang: -2, ...(take > 0.35 ? { nail: null } : {}) }), n = cl.at.nail, g0 = [900, 2240], g = [lerp(g0[0], n.x ?? n[0], ease(reach)), lerp(g0[1], (n.y ?? n[1]), ease(reach)) - 0.12 * kH * ease(take)];
   const held = take > 0.35 ? ironNail({ x: g[0], y: g[1], ang: -84, k: 13 * ck / 0.5, loose: true, bent: 0 }).svg : "";
-  const h = childArm([980, 2200], g, "spread", -70, kH, { by: "grip", to: "fist", u: ease(take), held, holds: "nail" });
-  return compose(R, { ground: contact(T.x, T.y + 6 * T.k, 12 * T.k, 4 * T.k, 0.35), people: tin.svg + `<g opacity=".3">${contact(c[0], c[1] + 1.5 * T.k, 17 * T.k, 7.6 * T.k, 1, 6)}</g>` + cl.svg + h.svg + holdCorner({ t, k: 440, x: 40, y: 470, out: 0.3 + 0.5 * slip, slip, tremble: 1, drop: st.nailDrop ?? 0 }).svg });
+  const h = childArm([985, lerp(2360, 1930, ease(reach * 1.4))], g, "spread", -70, kH, { by: "grip", to: "fist", u: ease(take), held, holds: "nail" });
+  return compose(R, { ground: contact(T.x, T.y + 6 * T.k, 12 * T.k, 4 * T.k, 0.35), people: tin.svg + `<g opacity=".3">${contact(c[0], c[1] + 1.5 * T.k, 17 * T.k, 7.6 * T.k, 1, 6)}</g>` + cl.svg + h.svg + holdCorner({ t, k: 520, x: -40, y: 1400, clip: false, out: 0.3 + 0.5 * slip, slip, tremble: 1, drop: st.nailDrop ?? 0 }).svg });
 };
 // ================================================================ GAP: the bent nail falls, jumps twice and is gone (20)
 FR.gap = (st = {}) => {
