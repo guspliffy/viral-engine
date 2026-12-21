@@ -61,7 +61,7 @@ export const MOVES = [
 ];
 const OUT = process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1] : "/tmp/dg-k3";
 if (process.argv[1]?.endsWith("dg-parents-proof.mjs")) {
-  mkdirSync(OUT, { recursive: true }); const { chromium } = createRequire("/opt/node-tools/")("playwright"), list = process.argv[2] === "all" ? Object.keys(SHEETS) : process.argv.slice(2).filter((a) => SHEETS[a]), b = await chromium.launch(), max = process.argv.includes("--big") ? 2000 : 1200;
+  mkdirSync(OUT, { recursive: true }); const { chromium } = createRequire("/opt/node-tools/")("playwright"), list = process.argv[2] === "all" ? Object.keys(SHEETS) : process.argv.slice(2).filter((a) => SHEETS[a]), b = await chromium.launch(), max = process.argv.includes("--big") ? 1600 : 1200;
   for (const n of list) { LD.resetIds(); LD.mood(4); const [w, h, s] = SHEETS[n](), svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${s}</svg>`, sc = Math.min(1.6, max / Math.max(w, h)), W = Math.round(w * sc), Hh = Math.round(h * sc), p = await b.newPage({ viewport: { width: W, height: Hh } });
     if (/NaN|undefined/.test(svg)) console.log(n, "BAD NUMBERS", svg.match(/.{60}(NaN|undefined).{20}/)?.[0]);
     writeFileSync(`${OUT}/${n}.svg`, svg); await p.setContent(`<body style="margin:0;background:#333"><style>body>svg{width:${W}px;height:auto;display:block}</style>${svg}</body>`); await p.screenshot({ path: `${OUT}/${n}.jpg`, type: "jpeg", quality: 90 }); await p.close(); console.log(n, W, Hh, Math.round(svg.length / 1024) + " KB"); }

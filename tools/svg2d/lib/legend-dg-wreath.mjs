@@ -20,7 +20,7 @@
 // candle(x, y, k, t, o) -> svg         a single candle (25-28): x, y = middle of its foot, k = px height of the wax.   o { die Infinity, w 0.42 (width / height), elev 12, dish true (brass dish), lean, seed, from (second it is lit: the flame grows in 8 f) }
 // matchFlame(x, y, k, u, t, o) -> svg  a match: x, y = the match HEAD, k = px length of the stick, u 0..1 life: 0-.12 strikes (flares, sparks), burns, .9-1 dies.   o { ang 60 (deg of the stick from the head to the fingers, 90 = straight down), seed }
 // smoke(x, y, h, f, o) -> svg          the thread alone, f = frames since it started (0..40), h px high
-// Weight: wreath 18-21 KB at any size. Never draw a flame as a glint in the double's eyes.
+// Weight: wreath 20-24 KB at any size. Never draw a flame as a glint in the double's eyes.
 import * as LD from "./legend-dg-look.mjs"; import * as DW from "./legend-dg-world.mjs";
 const { hash, clamp, lerp, mix, E, M } = LD, smoothPath = (P, c, t) => LD.smoothPath(P, c, t).replace(/\d+\.\d+/g, (q) => String(Math.round(q * 10) / 10)), R = Math.PI / 180;
 const f1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? "0" : q.toString().replace(/^(-?)0\./, "$1."); }, pr = (x, y) => f1(x) + "," + f1(y), ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };

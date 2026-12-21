@@ -17,7 +17,7 @@
 // melt(frostSvg, p) -> svg                the frost with the print cut out of it, rim and drips on top:  FR.melt(FR.frostSheet(poly), FR.print({ x, y, k: 300, side: "L" }, u)). The scene behind the glass shows through the hole.
 // frostClose(p, outline, u, o) -> { back, front }    ferns racing round a palm (24 f: u = f / 24). back = behind the hand, front = tips and a rime line that creep over its edge.
 //    p { x, y, k } (as handOutline). outline = [[x, y], ...] (a flat palm on glass, 28) | null = handOutline(p) | "edge" = palms seen from the side as key-I6b (24): p.x, p.y = the line between the palms at finger height; a tall fern up, one down, fans to both sides
-//    o  size 1 | sides [1, 1] (edge: left, right strength) | tips 1 (share of the small ferns on the skin) | seed + frost options
+//    o  size 1 | sides [1, 1] (edge: left, right strength) | tips 1 (share of the small ferns on the skin) | wrist false (true = ferns also over the wrist, for a print without an arm) | seed + frost options
 // iceCrack(p, u, o) -> svg                a crack runs through the ice in 6-8 f. p { x, y, ang -90 (deg, main way), len 500 }  o  seed 1 | w 5 | both true (runs both ways from p)
 // Weight: a 120 px fern 1.6 KB, frostCorners on one pane 320 x 440 26 KB at full growth (small panes less: lod 0 or lay 0 halves it), frostEdge over 1920 px 26 KB, frostSheet 500 x 600 about 30 KB, frostClose 32 KB. Limit 40 KB a frame.
 import * as LD from "./legend-dg-look.mjs";
@@ -143,7 +143,7 @@ export function frostClose(p, outline = null, u = 1, o = {}) {
   const P = outline ?? handOutline(p), N = P.length, B = box(P), c = [p.x ?? (B[0] + B[2]) / 2, p.y ?? (B[1] + B[3]) / 2], seg = [0]; for (let i = 1; i <= N; i++) seg.push(seg[i - 1] + Math.hypot(P[i % N][0] - P[i - 1][0], P[i % N][1] - P[i - 1][1]));
   const T = seg[N], sg = P.reduce((s, q, i) => { const z = P[(i + 1) % N]; return s + q[0] * z[1] - z[0] * q[1]; }, 0) > 0 ? 1 : -1, at = (d) => { let i = 1; while (i < N && seg[i] < d) i++; const v = (d - seg[i - 1]) / ((seg[i] - seg[i - 1]) || 1), A = P[i - 1], Q = P[i % N]; return [lerp(A[0], Q[0], v), lerp(A[1], Q[1], v), Math.atan2(Q[1] - A[1], Q[0] - A[0]) - sg * Math.PI / 2]; };
   const S = [], F = [], n = Math.round(T / (k * 0.125));
-  for (let i = 0; i < n; i++) { const j = seed * 2.3 + i * 7.9, d = (i + 0.5) / n * T, q = at(d), rx = q[0] - c[0], ry = q[1] - c[1], l = Math.hypot(rx, ry) || 1, ou = Math.cos(q[2]) * rx / l + Math.sin(q[2]) * ry / l; if (ou < 0.25) continue;      // no fern into the gaps between the fingers
+  for (let i = 0; i < n; i++) { const j = seed * 2.3 + i * 7.9, d = (i + 0.5) / n * T, q = at(d), rx = q[0] - c[0], ry = q[1] - c[1], l = Math.hypot(rx, ry) || 1, ou = Math.cos(q[2]) * rx / l + Math.sin(q[2]) * ry / l; if (ou < 0.25 || (!o.wrist && !outline && Math.cos(Math.atan2(ry, rx) - (90 + (p.ang ?? 0)) * R) > 0.72)) continue;      // no fern into the gaps between the fingers
     const a = Math.atan2(Math.sin(q[2]) * 0.45 + ry / l, Math.cos(q[2]) * 0.45 + rx / l) / R, dl = 0.5 * Math.min(d, T - d) / (T / 2);
     S.push({ x: q[0] - rx / l * k * 0.03, y: q[1] - ry / l * k * 0.03, ang: a + (hash(j) - 0.5) * 24, h: k * (0.26 + 0.26 * hash(j + 1)) * Z, delay: dl, curl: (hash(j + 2) - 0.5) * 30 });
     if (i % 3 === 0 && hash(j + 6) < (o.tips ?? 1)) F.push({ x: q[0] + rx / l * k * 0.02, y: q[1] + ry / l * k * 0.02, ang: a + 180 + (hash(j + 5) - 0.5) * 60, h: k * 0.085 * Z, delay: 0.55 + dl * 0.6 }); }

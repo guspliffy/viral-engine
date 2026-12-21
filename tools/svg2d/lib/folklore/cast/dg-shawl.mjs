@@ -119,9 +119,9 @@ export function cloth(o) {
 // one half of the worn shawl as a list of 12 points. o = -1 (screen left) | 1; the cloth lies on the upper arm and follows the elbow
 function half(o, N, S, E, V, C, k) {
   const dx = E[0] - S[0], dy = E[1] - S[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], n = [u[1] * o, -u[0] * o], hang = clamp(u[1]), at = (s, a) => [S[0] + dx * s + n[0] * a * k, S[1] + dy * s + n[1] * a * k];
-  const q = [lerp(S[0], E[0], 0.8), lerp(S[1], E[1], 0.8)], tip = [lerp(q[0] + o * 0.12 * k, E[0] + o * 0.38 * k, hang), lerp(q[1] + 0.66 * k, E[1] + 0.27 * k, hang)];
+  const q = [lerp(S[0], E[0], 0.8), lerp(S[1], E[1], 0.8)], tip = [lerp(q[0] + o * 0.12 * k, E[0] + o * 0.38 * k, hang), lerp(q[1] + 0.66 * k, E[1] + 0.36 * k, hang)];
   const up = (v, h) => { const p = mid(tip, C, v); return [p[0], p[1] - h * k]; };
-  return [N, mid(N, at(0, 0.2), 0.55).map((v, i) => i ? v - 0.02 * k : v), at(0.02, 0.2), at(0.34, 0.24 + 0.05 * hang), at(0.72, 0.22 + 0.12 * hang), [...tip, 1], up(0.22, 0.07), up(0.45, 0.12), up(0.72, 0.1), [...C, 1], mid(C, V, 0.55), [...V, 1]];
+  return [N, mid(N, at(0, 0.2), 0.55).map((v, i) => i ? v - 0.02 * k : v), at(0.02, 0.2), at(0.34, 0.23 + 0.04 * hang), at(0.72, 0.22 + 0.11 * hang), [...tip, 1], up(0.22, 0.07), up(0.45, 0.12), up(0.72, 0.1), [...C, 1], mid(C, V, 0.55), [...V, 1]];
 }
 export function shawl(state, o) {
   const k = o.k, base = { k, t: o.t, seed: o.seed ?? 1, sway: o.sway, colours: o.colours };
