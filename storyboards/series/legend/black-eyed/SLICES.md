@@ -2,7 +2,7 @@
 
 Specs: SHOT-SPEC-P1.md (shots 1-12), P2 (13-26), P3 (27-36). Times: timing.json (1x board clock, END 100.05 = 92.64 s posted at 1.08x).
 Each slice exports `shots = [{ shot: n, draw: (t, x) => svg }]` (draw returns the whole frame body without root, defs and captions: the board adds them).
-**Every camera below was rendered once with the real hall, door, closet, June, Sam and the two children:** `/mnt/project-files/videos/folklore-legend/black-eyed/sheets/h1-staging.jpg` (55 tiles, left to right in film
+**Every camera below was rendered once with the real hall, door, closet, June, Sam and the two children:** `/mnt/project-files/videos/folklore-legend/black-eyed/sheets/h1-staging2.jpg` (55 tiles, left to right in film
 order; stand-in poses, one light pass: it shows framing and sizes, not acting). The head numbers in the shots (`head x, y / k / % of width`) come from that run: your frame lands within 40 px of them, or you report it.
 
 ## Slices (13; build p1a first: it proves frame 0, the light cut, the pair, breath and captions)
