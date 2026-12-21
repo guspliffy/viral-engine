@@ -128,6 +128,8 @@ export function slim(svg, tol = 0.3, ten = 0.25) {
   });
 }
 
+const SLIM_ON = false;   // F1a: the new fisher bodies are light tubes (10 nodes an edge): slim() would only eat detail; o.slim = tolerance px still works
+const SPLASH = (x) => (x.TIM.sets.wet.find((k) => k[1] >= 0.5) ?? [0])[0];   // the first splash (the jump, 48.9): before it every face is dry (DN B5)
 export function scene(x, t, o = {}) {
   const view = x.view, base = view.base, cam0 = null, flat = base === "SPLIT";
   const S = SEA.sea(base, t, { ...view.o, mood: false, lamp: o.lamp ?? clamp(x.lantern) * 0.9, ...(o.bubbles === false ? { bubbles: false } : {}), ...(o.sea ?? {}), mood: false }), cam = S.cam, pose = x.pose, P = persons();
@@ -177,8 +179,8 @@ export function scene(x, t, o = {}) {
   if (base === "HIGH") { figs = tiny(want, cam, pose, b, ctx); }
   else for (const who of order) {
     const st = want[who]; if (!st) continue;
-    const person = pl[who], pose2 = { ...st.pose, wet: x.wet }, at = st.at, id = LU.uid("pp");
-    let svg = slim(drawLayered(person, pose2, at), o.slim ?? clamp(0.0038 * at.k, 0.5, 0.9));
+    const person = pl[who], pose2 = { ...st.pose, wet: o.wet ?? (t >= SPLASH(x) ? x.wet : 0) }, at = st.at, id = LU.uid("pp");
+    let svg = drawLayered(person, pose2, at); if (o.slim !== false && (o.slim != null || SLIM_ON)) svg = slim(svg, o.slim ?? clamp(0.0038 * at.k, 0.5, 0.9));
     const lean = o.lean && st.seat ? leanOf(st.seat, 0.6 * o.lean) : 0, pv = st.seat ? b.at("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)) : { x: at.x, y: at.y };
     const rot = (v) => (Math.abs(lean) > 0.01 ? `<g transform="rotate(${f1(lean)} ${f1(pv.x)} ${f1(pv.y)})">${v}</g>` : v);
     svg = rot(svg); if (st.after) afters += rot(st.after);   // state.after (the closed fists) is drawn AFTER the oar / rope in front of it (F1b)
@@ -190,7 +192,7 @@ export function scene(x, t, o = {}) {
     let body = g, railY = null;   // a person leaning on the rail (st.edge) sits BEHIND the near side: everything under the rail top is cut; only the near arm is drawn again in front (below)
     if (st.edge && o.hide !== false) { const pts = []; for (let X = -230; X <= 230; X += 20) { const q = b.at("gunNear", X); pts.push([q.x, q.y + 2]); }
       const cid = LU.uid("rh"); pts.sort((a, c) => a[0] - c[0]); railY = (xx) => { for (let i = 1; i < pts.length; i++) if (xx <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (xx - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0] || 1)); return pts.at(-1)[1]; }; body = `<clipPath id="${cid}"><polygon points="${[[-3000, -3000], [pts[0][0] - 3000, pts[0][1]], ...pts, [pts.at(-1)[0] + 3000, pts.at(-1)[1]], [4000, -3000]].map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
-    figs += `<g data-p="${who}">${body}</g>`; info[who] = { person, pose: pose2, at, id, svg };
+    figs += `<g data-p="${who}">${body}</g>`; info[who] = { person, pose: pose2, at, id, svg, st, grips: st.grips };
     if (ou) {
       if (railY && st.edge) ou = { ...ou, below: Math.min(ou.below, railY(st.edge[0]) - 3) };   // the arm is in front from the rail top down (the body above it is behind the rail)
       const lm2 = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.17) * at.k, pts = [lm2.shoulder, lm2.elbow, lm2.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];

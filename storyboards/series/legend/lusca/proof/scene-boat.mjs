@@ -15,6 +15,7 @@ import { scene, persons, leapFish } from "../../../../../tools/svg2d/lib/legend-
 import { resetIds as stockReset } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { live } from "../../../../../tools/svg2d/lib/folklore/stock/life.mjs";
+import { rope as ropeSvg } from "../../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 import { reachTo } from "../../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { leanOver, rowSeat, stiffSit, ripRope } from "../../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
 const { E, M, clamp, lerp } = LU, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -90,7 +91,7 @@ function shot1(x, t, st) {
   const u = t - x.t0, hand = (tt) => [548 + 10 * Math.sin(2.1 * (x.t0 + tt)), 1000];
   return scene(x, t, {
     stats: st, net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return boy1(u); }, papa: (c) => { CUR = c; return papa1(u); }, rope: { mode: "between", sag: 90 },
-    lusca: () => ({ below: K.crowd(13, 41, null, u, { tip: (tt) => { const h = hand(tt); return [h[0] + 4, h[1] + 10]; }, heroK: 172, gap: (tt) => lerp(140, 60, sm(tt / 1.6)), rise: 1 }).svg }),
+    lusca: () => ({ below: K.crowd(12, 41, null, u, { tip: (tt) => { const h = hand(tt); return [h[0] + 4, h[1] + 10]; }, heroK: 172, gap: (tt) => lerp(140, 60, sm(tt / 1.6)), rise: 1 }).svg }),
   });
 }
 // shot 2 (F2a, DC 15): LINE, close: the scene zooms 1.8x (the slice keeps its unzoomed px) so the water line lands on y 1050; his hand 260 px wide, the pale one 340; three fingertips break the surface (60 px zoomed)
@@ -174,14 +175,18 @@ function shot19(x, t, st) {
     lusca: (c) => { const A = c.ropePts, at = (f) => [lerp(A[0][0], A[1][0], f), lerp(A[0][1], A[1][1], f)], h = K.closeOnRope(u, { points: [at(0.75), at(0.9), at(1.0)], root: [-300, A[1][1] + 250], rootDir: -20, wide: 450, t0: 0.3, close: 0.6, speed: 0.75, up: [at(0.8)[0], at(0.8)[1] - 300], seed: 6, owner: "lusca.close" });
       return { over: h.svg ?? h.back + h.front }; } });
 }
-// shot 20A: F-RIP: stern pulled down, Papa shouts "Jump!" with his arm round the boy; rim hands pull; the ripped-off hand springs open
-const papa20 = L(P.papa, sit2("papa", 25, { talk: (c) => c.x.talk("L12", c.t), expr: "scream", shake: 0.4, pitch: 14 }), 3, 0.4), boy20 = L(P.boy, sit2("boy", -35, { hands: "lap", shake: 0.4 }), 7, 0.4);
+// shot 20A (F2a, DC 14): stern pulled down; Papa shouts "Jump!" with his two fists on the rope 200 px apart (ripRope, trunk back 25 deg after the jerks); the pale hand rips the line out (rippedOff, 420 px wide, 60 px gap)
+// and springs open; the rope: taut from the fists to the pale hand until the rip, then it lies / hangs from the fists. Rim hands pull the stern down.
+const papa20 = L(P.papa, (u) => { const c = cc(), s = seat2(c, "papa", {}), st = ripRope(Ap, u, { k: s.k, yaw: 25, seat: s.seat, floor: s.floor, jerks: [0.45, 0.95], gap: 200 * s.k / 200, expr: "scream", look: 0 }); expr(st, { state: "talk", talk: c.x.talk("L12", c.t) }); return { ...st, seat: "mid" }; }, 3, 0.4);
+const boy20 = L(P.boy, sit2("boy", -35, { hands: "lap", expr: "held", shake: 0.4 }), 7, 0.4);
 function shot20(x, t, st) {
   const u = t - x.t0;
-  return scene(x, t, { stats: st, lean: 1, shake: 12, boy: (c) => { CUR = c; return boy20(u); }, papa: (c) => { CUR = c; return papa20(u); },
+  return scene(x, t, { stats: st, lean: 1, shake: 12, rope: false, boy: (c) => { CUR = c; return boy20(u); }, papa: (c) => { CUR = c; return papa20(u); },
     lusca: (c) => { const R = c.rim([{ side: "L", X: 40, t0: -9 }, { side: "R", X: 70, t0: -9 }, { side: "L", X: 150, t0: -9 }, { side: "R", X: 175, t0: -9 }, { side: "L", X: 100, t0: -9 }, { side: "R", X: 20, t0: -9 }]);
-      const r = K.rippedOff(u, { points: [[760, 1300], [650, 1340], [560, 1380]], root: [-60, 1500], rootDir: 0, k: 260, t0: -0.5, close: -0.2, rip: 0.15, away: [1, -0.4], up: [560, 1000], seed: 6, owner: "lusca.rip" });
-      return { mid: R.mid, front: R.front, over: r.svg ?? r.back + r.front }; } });
+      const g = c.info.papa.grips ?? c.info.papa.st?.grips, gs = (g ?? [[560, 1380], [760, 1300]]).slice().sort((a, b) => a[0] - b[0]), g1 = gs[1], g2 = gs[0], d = [g2[0] - g1[0], g2[1] - g1[1]], l = Math.hypot(...d) || 1, e = (m) => [g2[0] + d[0] / l * m, g2[1] + d[1] / l * m];
+      const pts = [e(60), e(140), e(230)], rip = 0.15, r = K.rippedOff(u, { points: pts, root: [-60, 1500], rootDir: 0, wide: 420, gap: 60, t0: -0.5, close: -0.2, rip, away: [1, -0.4], up: [g2[0] - 60, g2[1] + 380], seed: 6, owner: "lusca.rip" });
+      const line = u < rip ? ropeSvg([e(300), g2, g1], "taut", t, { k: 200 }) : ropeSvg([g2, [g2[0] + 30, g2[1] + 150], [g2[0] - 40, g2[1] + 260]], "slack", t, { k: 200, sag: 20, sway: 0 });
+      return { mid: R.mid, front: R.front, over: line + (r.svg ?? r.back + r.front) }; } });
 }
 
 // ------------------------------------------------------------------------------------------------------------------ board + stills
