@@ -12,17 +12,18 @@ const f2 = (v) => +v.toFixed(1);
 function shot7(t, x) {
   const u = t - x.t0;
   return scene(x, t, { boat: { place: { local: LP.BOAT.cleat, px: [542, 590] } }, lusca: (c) => {
-    const r = K.dragOff(u, { target: [540, 912], root: [540, 2150], dir: -90, k: 124, t0: 0.25, dur: 1.1, state: "rope", seed: 6, owner: "lusca.drag", via: [[600, 1500]] });
+    const r = K.dragOff(u, { target: [540, 912], root: [540, 2900], dir: -90, k: 124, t0: 0.25, dur: 1.1, state: "rope", seed: 6, owner: "lusca.drag", via: [[600, 1500]] });
     const a = (r.pts.dir ?? -90) * Math.PI / 180, p = r.at, d = [Math.cos(a), Math.sin(a)];
     // the rope above the hand hangs from the cut stub; once the hand moves it is pulled after it and the free end leaves the frame at u 1.5
-    const gone = sm((u - 1.05) / 0.45), lag = 520 * (0.4 + 0.6 * sm(1 - (u - 0.25) / 1.2));
+    const gone = sm((u - 1.2) / 0.3), lag = 520 * (0.4 + 0.6 * sm(1 - (u - 0.25) / 1.2));
     const tail = [p[0] - d[0] * lag, clamp(p[1] - 520, 640, 2000) + gone * 1500];
     const mid = [lerp(p[0], tail[0], 0.5) + 36 * Math.sin(u * 6) * clamp((u - 0.25) / 0.2), lerp(p[1], tail[1], 0.5)];
     const loops = ropeSvg([p, mid, tail], "cutEnd", t, { k: 124, seed: 3 });
     // below the hand: along the arm to the little anchor, 1.2 hh of rope
     const an = [p[0] + 6, p[1] + 150];
     const low = ropeSvg([p, an], "slack", t, { k: 124 }) + `<path d="M${f2(an[0] - 24)},${f2(an[1])}h48l-8,40h-32z" fill="${M.ink}" stroke="${E.ink}" stroke-width="3"/>`;
-    return { back: r.back, mid: loops + low, over: r.front };
+    const off = p[1] - 700 > 1920;   // the hand (about 640 px long above its wrist) has left the frame: nothing of the arm stays behind
+    return { back: off ? "" : r.back, mid: loops + low, over: off ? "" : r.front };
   } });
 }
 
@@ -56,7 +57,7 @@ function bubbles23(t) {
   const s = clamp((t - 55.0) / 0.25), big = s > 0 ? `<circle cx="540" cy="${f2(2100 - 700 * s)}" r="${f2(150 + 1300 * s * s)}" fill="#a9c4cf" fill-opacity="${f2(0.5 * sm(s))}" stroke="#cfe3ea" stroke-opacity="${f2(0.4 * s)}" stroke-width="6"/>` : "";
   return out.join("") + big + (s > 0.6 ? `<rect width="${W}" height="1920" fill="#9fb9c4" fill-opacity="${f2(0.45 * sm((s - 0.6) / 0.4))}"/>` : "");
 }
-const light23 = (t) => (t < 54.75 ? clamp(0.25 + 0.75 * (t > 54.5 ? 1 - 0 : 1)) * (t >= 54.62 && t < 54.71 ? 0.55 : 1) : t < 54.95 ? 0.18 : 0);
+const light23 = (t) => (t < 54.5 ? 1 : t < 54.75 ? (t >= 54.62 && t < 54.71 ? 0.45 : 0.7) : t < 54.95 ? 0.15 : 0);
 
 export const shots = [
   { shot: 7, draw: shot7 },
