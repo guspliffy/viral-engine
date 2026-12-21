@@ -35,7 +35,7 @@
 // Local copies (actions.mjs does not export them): TUNE = KIND.walk + turn, norm / toW, seq, straight. Keep in step with actions.mjs.
 import { walk } from "../../kit/moves.mjs";
 import { Ry, mv, torso, solve, add, sub, mul, len, lerp, clamp, smooth, D2R } from "../../kit/skeleton.mjs";
-import { bridge } from "./actions.mjs";
+import { bridge, gaitOf, leadIn } from "./actions.mjs";
 import { logSurface, surface, logFoot, gripTarget } from "../../contacts.mjs";
 
 const ease = smooth, clone = (o) => JSON.parse(JSON.stringify(o));
@@ -94,13 +94,14 @@ function lifted(pose, dy, on) {
 
 // ---------------------------------------------------------------- walkTo
 export function walkTo(A, from, x1, o = {}) {
-  const { P, dir: d, person } = A, kind = person.kind, K = TUNE[kind], near = d > 0 ? "R" : "L", far = d > 0 ? "L" : "R";
-  const D = x1 - from.x, sd = Math.sign(D) || d, Yw = 90 * sd, ad = Math.abs(D), flip = sd !== d, WA = 0.4, k1 = kind === "elder" ? 1.4 : 1;
+  const { P, dir: d, person } = A, kind = person.kind, K = person.fine ? { ...TUNE[kind], walk: { ...TUNE[kind].walk, ...gaitOf(person).walk } } : TUNE[kind], near = d > 0 ? "R" : "L", far = d > 0 ? "L" : "R";
+  const D = x1 - from.x, sd = Math.sign(D) || d, Yw = 90 * sd, flip = sd !== d, WA = 0.4, k1 = kind === "elder" ? 1.4 : 1;
   const tIn = (flip ? K.turn * 2.2 : 0.7) * k1, tOut = (flip ? K.turn * 2.2 : K.turn * 1.5) * k1, T0 = o.T ?? K.walk.T;
   const tw = (t) => (t < WA ? (t * t) / (2 * WA) : t - WA / 2), sway = (T) => (t) => (kind === "elder" ? { sway: 0.06 * Math.sin((2 * Math.PI * t) / T) * d } : {});
   const tuneOf = (n, T, step) => ({ ...K.walk, lean: 3, T, stance: K.walk.stance * T / K.walk.T, step });
   const G = (n, T, step) => { const tune = tuneOf(n, T, step), tn = n * T / 2, hold = (t) => (t <= tn ? t : Math.max(tn, t - 0.15)), sw = sway(T);
     return { tn, tEnd: tn + 0.9, g: (t) => ({ ...walk(hold(t), { gait: "quiet", steps: n, tune, view: 90 }, P), cloth: { run: 0, kneel: 0, sit: 0 }, ...sw(hold(t)) }) }; };
+  const ad0 = Math.abs(D), go = !flip && ad0 > 0.8 ? Math.min(0.45 * ad0, leadIn(person, from, G(2, T0, K.walk.step).g(0), sd)) : 0, ad = ad0 - go;   // fine: the first step goes forward (actions.mjs leadIn)
   const travel = (n, T, step) => { const w = G(n, T, step); return w.g(w.tEnd).root[2] - w.g(0).root[2]; };
   // steps from the stride, then the tune's step fitted so the root travel is exactly the distance
   const fit = (n, T) => { let lo = 0.02, hi = 1.2; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (travel(n, T, m) < ad) lo = m; else hi = m; } return (lo + hi) / 2; };
@@ -111,13 +112,13 @@ export function walkTo(A, from, x1, o = {}) {
   const restAt = (t) => ({ ...A.rest(t + 3), x: x1 });
   if (ad < 1e-3) return seq("walkTo", [{ dur: 0.3, f: (t) => ({ ...A.rest(t), x: x1 }) }]);
   const w = G(n, T, step), s = (t, x) => ({ pose: { ...w.g(t), expr: "calm" }, Y: Yw, x });
-  const bi = (t) => { const r = bridgeH(from, s(0, from.x), t / tIn, P, { first: far }); return flip ? straight(r, t / tIn, P) : r; };
+  const bi = (t) => { const r = bridgeH(from, s(0, from.x + sd * go), t / tIn, P, { first: far }); return flip ? straight(r, t / tIn, P) : r; };
   const clip = seq("walkTo", [
     { dur: tIn, f: bi },
-    { dur: w.tEnd + WA / 2, f: (t) => s(tw(t), from.x) },
-    { dur: tOut, f: (t) => straight(bridgeH(s(w.tEnd, from.x), restAt(t), t / tOut, P, { first: near }), t / tOut, P) },
+    { dur: w.tEnd + WA / 2, f: (t) => s(tw(t), from.x + sd * go) },
+    { dur: tOut, f: (t) => straight(bridgeH(s(w.tEnd, from.x + sd * go), restAt(t), t / tOut, P, { first: near }), t / tOut, P) },
   ]);
-  clip.info = { n, step, T, stride, steps: n, distance: ad };
+  clip.info = { n, step, T, stride, steps: n, distance: ad0 };
   return clip;
 }
 

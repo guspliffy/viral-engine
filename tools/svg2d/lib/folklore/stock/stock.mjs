@@ -15,8 +15,9 @@
 import { folkFigure } from "../../folklimbs.mjs";
 import { logHead } from "../../limbs.mjs";
 import { INK, n, D2R, lerp2, P2, sgn, mix, shadeOf, uid, resetIds, smoothD, pathD, shape, poly, tubeShade, mitten, line, ellipse,
-  inkW, lineW, headFrame, headLocal, toScreen, faceSvg, earSvg, exprOf, bodyFrame } from "./draw.mjs";
+  inkW, lineW, FINE, headFrame, headLocal, toScreen, faceSvg, earSvg, exprOf, bodyFrame } from "./draw.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
+import { fineOf, armFine, legFine, headFine, hairFine, faceFine } from "./fine.mjs";
 import CHILD from "./child.mjs";
 import WOMAN from "./woman.mjs";
 import MAN from "./man.mjs";
@@ -92,6 +93,7 @@ function armSvg(ctx, S, fit) {
   const folded = !!ctx.fold[S], hp = folded ? "open" : pose.hands?.[S]?.pose ?? "open";
   const ts = (S === "L" ? 1 : -1) * (Math.cos(R.Y * D2R) >= 0 ? 1 : -1);
   const m = mitten(el, wr, P.hand * k, hp === "hold" || hp === "pinch" ? "grip" : hp, folded ? (sgn(wr[0] - R.torso.neck[0])) : ts, folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : null);
+  if (FINE.on) return armFine(ctx, S, fit, ctx.farArm === S, { m, pose: hp, thumb: folded ? sgn(wr[0] - R.torso.neck[0]) || 1 : ts, dir: folded ? foldHand(el, wr, ctx.fold[S]?.w ?? 1) : null });
   const sl = fit.sleeve, to = sl?.to ?? 0.85, se = lerp2(el, wr, to);
   const sleeve = sl ? { axis: [sh, el, se], widths: [aw * 1.15, aw * 1.12, aw * 1.1], fill: c[sl.fill], shade: c[sl.shade] } : null;
   // soft sleeve (Hand of Glory Fable check 8; ONLY the light nightshirt palettes linen (man) and cream (child), or fit.sleeve.soft): the top is capped
@@ -155,7 +157,8 @@ function tick(a, b, c2, w, col, k) {
 function legSvg(ctx, S, fit, foot) {
   const { R, k, P, c } = ctx, hp = P2(R.P["hip" + S]), kn = P2(R.P["knee" + S]), an = P2(R.P["ankle" + S]), lw = P.legW * k;
   let s = "";
-  if (fit.legs !== "none") {
+  if (fit.legs !== "none" && FINE.on) s += legFine(ctx, S, fit, ctx.farLeg === S);
+  else if (fit.legs !== "none") {
     const up = [kn[0] - an[0], kn[1] - an[1]], ul = Math.hypot(up[0], up[1]) || 1, te = [an[0] + up[0] / ul * 0.1 * k, an[1] + up[1] / ul * 0.1 * k];
     const tr = fit.legs === "trousers";
     const list = [{ axis: [lerp2(kn, an, 0.5), an], widths: [lw * 0.55, lw * 0.48], fill: c.skin, shade: c.skinS }];
@@ -178,17 +181,24 @@ function legSvg(ctx, S, fit, foot) {
 // Several people on one svg: call resetIds() ONCE per sheet / frame before the first drawStock (clip ids are counted per sheet; a reset
 // between figures makes ids collide and irises / hair crescents vanish). drawStock itself never resets.
 export function drawStock(person, pose0 = {}, at = {}, o = {}) {
-  const def = person.def, k = at.k ?? 100, at2 = { ...at, k }, pose = def.pose ? def.pose(pose0, at2) : pose0, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
+  const keep = FINE.on;
+  if (person.fine != null) FINE.on = fineOf(person.fine);   // the fine finish (fine.mjs) for this figure; false switches it off inside fineArt
+  if (FINE.on) FINE.on = { ...FINE.on, cloth: person.cloth ?? null };
+  try { return drawStock0(person, pose0, at, o); } finally { FINE.on = keep; }
+}
+function drawStock0(person, pose0, at, o) {
+  const def = person.def, k = at.k ?? 100, at2 = FINE.on ? { ...at, k, soft: true } : { ...at, k }, pose = def.pose ? def.pose(pose0, at2) : pose0, R = person.fig.solve(pose, at2), P = person.fig.P, id = person.id;
   const C = (v) => (v == null ? null : v[0] === "#" ? v : o.map?.[v] ?? v), c = Object.fromEntries(Object.entries(person.colours).map(([a, v]) => [a, C(v)]));
   for (const [a, v] of Object.entries(c)) if (/^[a-z]+$/i.test(a) && !a.endsWith("S") && c[a + "S"] == null && v?.[0] === "#") c[a + "S"] = shadeOf(v);
   const sp = def.faceSpec(id), F = headFrame(R, k, def.heads[id.head]), B = bodyFrame(R, k, P), e = exprOf(pose), fold = pose.fold ?? {};
-  const ctx = { R, k, P, F, B, c, id, pose, e, fold, owner: person.owner, at: at2, sp };
+  const ctx = { R, k, P, F, B, c, id, pose, e, fold, owner: person.owner, at: at2, sp, fineKind: FINE.on ? person.kind : null };
   for (const S of ["L", "R"]) if (fold[S]) foldArm(ctx, S, fold[S]);
   const fit = def.outfit(ctx), hair = def.hair(F, c, ctx);
   const front = Math.abs(Math.sin(R.Y * D2R)) < 0.3;
   const arm = (S) => R.parts.find((p) => p.name === "arm" + S), isFar = (S) => !fold[S] && !front && R.far(arm(S));
   const legs = R.parts.filter((p) => p.name.startsWith("leg")).map((p) => p.side);
   const footOf = (S) => R.parts.find((p) => p.name === "foot" + S);
+  if (FINE.on) { ctx.farArm = ["L", "R"].find(isFar) ?? null; ctx.farLeg = front ? null : legs[0] ?? null; }
   let svg = "";
   for (const S of ["L", "R"].filter(isFar).sort((a, b) => arm(a).depth - arm(b).depth)) svg += armSvg(ctx, S, fit);
   for (const S of legs) svg += legSvg(ctx, S, fit, footOf(S));
@@ -200,10 +210,11 @@ export function drawStock(person, pose0 = {}, at = {}, o = {}) {
   // head
   const hl = headLocal(F), hs = toScreen(F, hl), hd = smoothD(hs, true, 0.35);
   logHead({ owner: person.owner, head: [F.x, F.y], rot: F.tilt, headH: k, headW: def.heads[id.head].w * k, jaw: F.p(0, F.chin * F.ry), neckTop: sb, neckBase: nk, k: 1, view: F.back ? "back" : F.as > 0.7 ? "side" : "front" });
-  svg += shape(hd, hs, c.skin, null, k) + earSvg(F, c, sp.earFrom ?? 0.3);
+  svg += shape(hd, hs, c.skin, null, k) + (FINE.on ? headFine(F, hd, hs, c) : "") + earSvg(F, c, sp.earFrom ?? 0.3);
   if (hair.cap && !F.back) { const cid = uid("h"); svg += `<clipPath id="${cid}"><path d="${hd}"/></clipPath><path d="${smoothD(toScreen(F, hair.cap), true, 0.3)}" transform="translate(0,${n(0.06 * k)})" fill="${c.skinS}" clip-path="url(#${cid})"/>`; }
-  if (!F.back) { const fb = faceSvg(F, sp, { brow: c.brow ?? c.hair, mouth: c.mouth, nose: c.nose, blush: c.blush }, e); svg += fb.svg + (def.face(F, c, fb, ctx) ?? ""); }
-  if (hair.cap) { const sc = toScreen(F, hair.cap); svg += shape(smoothD(sc, true, 0.3), sc, c[hair.fill ?? "hair"], c[hair.shade ?? "hairS"], k, { band: 0.3 }); }
+  if (!F.back) { const fb = (FINE.on ? faceFine : faceSvg)(F, sp, { brow: c.brow ?? c.hair, mouth: c.mouth, nose: c.nose, blush: c.blush }, e, ctx); svg += fb.svg + (def.face(F, c, fb, ctx) ?? ""); }
+  if (hair.cap && FINE.on) svg += hairFine(F, hair.cap, c[hair.fill ?? "hair"], c[hair.shade ?? "hairS"], hair.fill && hair.fill !== "hair" ? null : c.sheen, k);
+  else if (hair.cap) { const sc = toScreen(F, hair.cap); svg += shape(smoothD(sc, true, 0.3), sc, c[hair.fill ?? "hair"], c[hair.shade ?? "hairS"], k, { band: 0.3 }); }
   svg += hair.front ?? "";
   svg += fit.capsMid ?? "";
   for (const S of ["L", "R"].filter((S) => !isFar(S))) svg += armSvg(ctx, S, fit);

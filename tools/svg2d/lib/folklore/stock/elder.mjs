@@ -18,7 +18,8 @@
 //   "warm"; longbeard: brows 0.07 white, stern (inner ends 15 deg down; fear lifts them), both ears in a front view; hair topknot: 3 combed strands + short wrap ends;
 //   new hair crownbun (bun r 0.26 seated 0.08 into the crown, no stalk). colour key trim (hex): trim band 0.10 on both cuffs + the robe hem band 0.10. pose.lag trails the beard tip.
 // pose extras read here: pose.sway (hh, hem sway + trunk / head lean, + = screen right; DESIGN walk: +-0.06; see poseHook). Prop staff: not drawn here (a prop file).
-import { INK, n, D2R, clamp, lerp, lerp2, P2, uid, smoothD, pathD, shape, line, quad, ellipse, lineW, inkW, capLocal, toScreen, hull, skirtPts, headLocal, lidArc } from "./draw.mjs";
+import { INK, n, D2R, clamp, lerp, lerp2, P2, uid, smoothD, pathD, shape, line, quad, ellipse, lineW, inkW, capLocal, toScreen, hull, skirtPts, headLocal, lidArc, FINE } from "./draw.mjs";
+import { robeFolds } from "./fine.mjs";
 import { topKnot } from "./man.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
 
@@ -141,7 +142,7 @@ function face(F, c, fb, ctx) {
   }
   if (ctx.pose.expr?.warm) for (const e of fb.eyes) {   // expr "warm": the closed arcs (the eyes are blinked shut by the pose hook): the closed curve is painted out, the lid arc drawn
     const a = e.w * k / 2, o0 = [e.c[0] - e.side * a, e.c[1]], o1 = [e.c[0] + e.side * a, e.c[1] - 0.03 * k], lw = Math.max(1.5, 0.04 * k);
-    s += `<path d="M${n(o0[0])},${n(o0[1])} Q${n(e.c[0])},${n(e.c[1] + 0.25 * e.w * 0.09 / 0.19 * k)} ${n(o1[0])},${n(o1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(lw + 4)}" stroke-linecap="round"/>` + lidArc(e.c, e.w * k, k, e.side);
+    s += (ctx.fineKind ? "" : `<path d="M${n(o0[0])},${n(o0[1])} Q${n(e.c[0])},${n(e.c[1] + 0.25 * e.w * 0.09 / 0.19 * k)} ${n(o1[0])},${n(o1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(lw + 4)}" stroke-linecap="round"/>`) + lidArc(e.c, e.w * k, k, e.side);
   }
   if (fine) {
     for (const e of fb.eyes) {   // crow's feet: 2 ticks past the outer corner (in profile on the back side of the eye)
@@ -183,11 +184,11 @@ function robePts(ctx, g) {
 }
 function robeSvg(ctx, g) {
   const { k, c } = ctx, { sk, pts } = robePts(ctx, g), d = smoothD(pts, true, 0.3), box = bboxX(pts);
-  let s = shape(d, pts, c.top, c.topS, k, { band: 0.3 });
+  let s = shape(d, pts, c.top, c.topS, k, { band: 0.3 }) + (FINE.on ? robeFolds(d, sk, c.top, c.topS, k) : "");
   const hem = sk.slice(3, 8), low = hem.map((p) => [p[0], p[1] + 0.2 * k]), up = hem.map((p) => [p[0], p[1] - g.band * k]).reverse(), bd = pathD(low.concat(up));
   const [a, b] = clipOpen(d), bandCol = g === ROBE ? [c.lining, c.liningS] : [c.topS, c.topS];
   s += `${a}<path d="${bd}" fill="${bandCol[0]}"/>${shadeIn(bd, box, bandCol[1])}${b}`;
-  if (g.folds && k >= 70) for (const u of [0.2, 0.4, 0.6, 0.8]) {
+  if (!FINE.on && g.folds && k >= 70) for (const u of [0.2, 0.4, 0.6, 0.8]) {
     const t = lerp2(sk[1], sk[9], u), h = lerp2(sk[3], sk[7], u), hb = [h[0], h[1] + 0.04 * k * Math.sin(Math.PI * u) - (g.band + 0.05) * k];
     const tt = [lerp(t[0], hb[0], 0.12), lerp(t[1], hb[1], 0.12)];
     s += line([tt, lerp2(tt, hb, 0.5), hb], c.topS, lineW(k), { smooth: true });
