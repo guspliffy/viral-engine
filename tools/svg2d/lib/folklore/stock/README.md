@@ -18,6 +18,7 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
   crescents), half lid / slit = one clean opening with no pale specks, fear capped at 0.75 eye width; `toothgap` teeth only in calm and talk.
   Sheet: `node tools/svg2d/lib/folklore/proof/faces.mjs <tag>` (all kinds + presets x 8 states x yaw 0 / 35).
 - Moves: `turn.mjs` (turnTo, yawSnap), `hold.mjs` (reachTo, holdProp, carry), `feet.mjs` (walkTo, onSurface, stairs, shadowX); rows in ACTIONS.md.
+- Poses: `poses.mjs` (47 poses), `run.mjs` (running from every side), `pairs.mjs` (hug, hand in hand, carry): table in ACTIONS.md "Pose library" (21 Dec 2026).
 - Life: `life.mjs` live() round every person's play() (order, settle, cloth lag, listeners); chain() for a monster's spine or tentacle.
 - Finish: `fine: true` in preset() / on any person (`fine.mjs`, 21 Dec 2026): form shading, folds, hair strands, lips and a real profile (the eyes stay the plain ones), hands with a thumb and finger lines, the frame's light as `{ light: { from, col, a } }`, cloth patterns in `person.cloth`, a walk with arm swing and straight legs, a first step that goes forward, elbows that never jump sides. Every new video sets it; without it a person draws byte for byte as before. Monsters, sets, shadows, air: `../finish.mjs`. Proof: `../proof/fine-board.mjs` (FINE=before | after).
 - Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,

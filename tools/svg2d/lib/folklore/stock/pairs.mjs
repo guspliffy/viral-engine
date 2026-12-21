@@ -63,22 +63,21 @@ export const PAIRS = {
     even(m.a); even(m.b); m.a.s.pose.pitch = 5; m.a.s.pose.bend = 7; m.a.s.pose.head = { nod: 10, tilt: 0, yaw: sg * 12 }; m.b.s.pose.pitch = 5; m.b.s.pose.bend = 3; m.b.s.pose.head = { nod: 2, tilt: 0, yaw: sg * 14 }; besides(m, o.yaw);
     wrap(m.a, m.b, "L", -0.5, 0.12, [1.3, -0.7, 0.4], 1); wrap(m.a, m.b, "R", -0.95, 0.12, [-1.3, -0.9, 0.4], 2);
     for (const S of ["L", "R"]) reach(m.b, S, chestOf(m.a, [-sdOf(S) * 0.2, -0.2, -depth(m.A)]), [sdOf(S) * 1.1, -0.9, 0.5], { off: 0.45, over: 1, aim: across(m.a, sdOf(S), 0.15) }); } },
-  hugWaist: { use: "a child holds on to a standing grown-up, whose hands lie on its back and head", yaw: 40, f(m, o) {
+  hugWaist: { use: "a child holds on to a standing grown-up, whose hands lie on its back and head", yaw: 100, f(m, o) {
     stand(m.a, m.A, "rest", { yaw: o.yaw }); stand(m.b, m.B, "rest", { yaw: o.yaw + 180 }); const sg = Math.sin(o.yaw * Math.PI / 180) >= 0 ? 1 : -1, [x, z] = front(o.yaw, depth(m.A) + depth(m.B) * m.kr + 0.2 + (o.gap ?? 0), sg * 0.1); m.b.X = x; m.b.Z = z;
     m.a.s.pose.bend = 8; m.a.s.pose.pitch = 4; m.a.s.pose.head = { nod: 22, tilt: 0, yaw: 0 }; m.b.s.pose.pitch = 4; m.b.s.pose.head = { nod: 0, tilt: 0, yaw: sg * 40 };
     const hi = sg > 0 ? "L" : "R"; reach(m.a, hi, headOf(m.b, [0, 0.05, -0.5]), [sdOf(hi) * 1.3, -0.7, 0.4], { off: 0.45, over: 1, aim: across(m.b, sdOf(hi), -0.4) }); reach(m.a, OTHER[hi], chestOf(m.b, [sdOf(hi) * -0.05, -0.45, -depth(m.B)]), [sdOf(OTHER[hi]) * 1.3, -0.9, 0.4], { off: 0.45, over: 2, aim: across(m.b, sdOf(OTHER[hi]), -0.3) });
     for (const S of ["L", "R"]) reach(m.b, S, pelvisOf(m.a, [-sdOf(S) * 0.24, 0.42, -depth(m.A) - 0.02]), [sdOf(S) * 1, -0.9, 0.4], { off: 0.45, over: 1, aim: across(m.a, sdOf(S), 0.1) }); } },
   hideBehind: { use: "a child behind a grown-up, holding on to their clothes, looking past them", yaw: 25, expr: [null, "fear"], f(m, o) {
-    const S = o.side ?? (Math.sin(o.yaw * Math.PI / 90) > 0.05 ? "R" : "L"), sd = sdOf(S); stand(m.a, m.A, o.poseA ?? "rest", { yaw: o.yaw }); stand(m.b, m.B, "rest", { yaw: o.yaw }); const [x, z] = front(o.yaw, -(depth(m.A) + depth(m.B) * m.kr + 0.12 + (o.gap ?? 0)), sd * (m.A.P.sw * 0.9 + 0.12)); m.b.X = x; m.b.Z = z;
+    const S = o.side ?? (Math.sin(o.yaw * Math.PI / 90) > 0.05 ? "R" : "L"), sd = sdOf(S); stand(m.a, m.A, o.poseA ?? "rest", { yaw: o.yaw }); stand(m.b, m.B, "rest", { yaw: o.yaw }); const [x, z] = front(o.yaw, -(depth(m.A) + depth(m.B) * m.kr + 0.12 + (o.gap ?? 0)), sd * (m.A.P.sw * 0.9 + 0.42)); m.b.X = x; m.b.Z = z;
     m.b.s.pose.side = sd * 4; m.b.s.pose.bend = 6; m.b.s.pose.head = { nod: 2, tilt: -sd * 4, yaw: 0 };
     const h = Math.min(pelvisOf(m.a, [0, 0.55, 0])[1], T(m.b).chest[1] * m.kr - 0.35), py = (h - pelvisOf(m.a, [0, 0, 0])[1]);
-    reach(m.b, S, pelvisOf(m.a, [sd * (m.A.P.hw + 0.26), py - 0.1, 0.02]), [sd * 1.4, -1, -0.2], { off: 0.4, pose: "grip", over: 1 }); reach(m.b, OTHER[S], pelvisOf(m.a, [sd * 0.1, py + 0.1, -depth(m.A)]), [-sd * 1.2, -1, -0.2], { off: 0.4, pose: "grip" });
-    reach(m.a, S, chestOf(m.b, [-sd * m.B.P.sw * 0.6, 0.02, 0.24]), [sd * 0.7, -1, -0.9], { off: 0.3, over: 0 }); } },
+    reach(m.b, S, pelvisOf(m.a, [sd * (m.A.P.hw + 0.26), py - 0.1, 0.02]), [sd * 1.4, -1, -0.2], { off: 0.4, pose: "grip", over: 1 }); reach(m.b, OTHER[S], pelvisOf(m.a, [sd * 0.1, py + 0.1, -depth(m.A)]), [-sd * 1.2, -1, -0.2], { off: 0.4, pose: "grip" }); } },   // the grown-up's own arm hangs, so the child's face stays free
   comfort: { use: "a hand on the other one's shoulder, side by side", yaw: 25, f(m, o) {
     const S = o.side ?? "L", sd = sdOf(S); stand(m.a, m.A, "rest", { yaw: o.yaw }); stand(m.b, m.B, o.poseB ?? "tired", { yaw: o.yaw }); const [x, z] = front(o.yaw, 0.05, sd * (m.A.P.sw + m.B.P.sw * m.kr + 0.5 + (o.gap ?? 0))); m.b.X = x; m.b.Z = z;
     m.a.s.pose.head = { nod: 6, tilt: sd * 3, yaw: sd * -32 }; m.a.s.pose.twist = sd * 8; m.a.s.pose.side = sd * 2;
     reach(m.a, S, chestOf(m.b, [-sd * m.B.P.sw * 0.8, 0.12, 0.05]), [sd * 0.6, -1.3, -0.6], { off: 0.4, over: 1 }); } },
-  carry: { use: "a child sits on a grown-up's arm, its arms round their neck", min: 1.3, inB: { via: [], win: { L: [0, 1], R: [0, 1] } }, yaw: 35, f(m, o) {
+  carry: { use: "a child sits on a grown-up's arm, its arms round their neck", min: 1.3, inB: { via: [], win: { L: [0, 1], R: [0, 1] } }, yaw: 100, f(m, o) {
     stand(m.a, m.A, "rest", { yaw: o.yaw }); const S = o.side ?? "L", sd = sdOf(S), Yb = o.yaw + 180 - sd * 28; stand(m.b, m.B, "rest", { yaw: Yb }); m.a.s.pose.pitch = -4; m.a.s.pose.head = { nod: 2, tilt: 0, yaw: sd * -10 };
     const B = m.b.s.pose, leg = m.B.P.thigh + m.B.P.shin, up = (T(m.a).sL[1] + 0.12) / m.kr - (T(m.b).sL[1] - B.root[1]);
     B.root = [0, up, 0]; B.cloth = { run: 0, kneel: 0, sit: 0.75, tent: 0 }; B.pitch = 3; B.head = { nod: 4, tilt: 0, yaw: sd * 22 };
