@@ -25,9 +25,9 @@
 //   outsideLast         SHOT 5A ONLY: the two outside children drawn LAST (after front, breath), before the grade
 //   Then grade, vignette, grain (K.frame adds LB.grade() + LB.vignette() + LB.grain(grain seed t-based); slots.plain true = none).
 //   K.frame also pushes slots.heads to nothing else; it sets K.last = { S, O, D, W }.
-// K.closet(v, t, slots) -> svg body.  Hall first (cut closet / closetSlit as the view says): O is NOT drawn (no outdoors).
-//   slots: hall {BH.hall opts}, closet {BC.closet opts: press, shadow {x,w,top}, moon, pitch, shake, seed}, fingers {BC.fingers opts} | null, la (K.light strength, default 1; light drawn if slots.light !== false),
-//   afterHall, afterBack (after C.back), afterSlats (after F.front, before C.coats), inside [{ svg, stripes?: { at, a, faces } , shadow }] far to near (stripes via BC.stripes of the same svg;
+// K.closet(v, t, slots) -> svg body.  Same set as K.frame (slots.set | hall / out / door / win / heads; far / porch outside people: the slit view of 35 sees the yard), then the closet.
+//   slots: closet {BC.closet opts: press, shadow {x,w,top}, moon, pitch, shake, seed}, fingers {BC.fingers opts} | null, la (K.light strength, default 1; light drawn if slots.light !== false),
+//   afterHall (after the hall's D.front, before the light), afterBack (after C.back), afterSlats (after F.front, before C.coats), inside [{ svg, stripes?: { at, a, faces } , shadow }] far to near (stripes via BC.stripes of the same svg;
 //   stripes: false = none; default a .5 at `at` if the entry gives `at`), shape (the dim girl / shape, drawn after inside: give it as { svg, stripes? }), coatsFront is drawn after the people,
 //   breath, front, plain. Order: hall slots 1-3, C.back, F.behind, C.slats, F.front, C.coats, BC.dark(), inside (+stripes), shape, C.coatsFront, breath, front, grade, vignette, grain.
 // K.breathCheck() -> throws unless BP.breathLog() holds only "june" and "sam" (call it at the end of a slice's draw or in your check).
@@ -81,17 +81,18 @@ export function frame(v, t, o = {}) {
 }
 
 export function closet(v, t, o = {}) {
-  const S = BH.hall(v, t, { max: 0.5, ...(o.hall ?? {}) }), C = BC.closet(v, t, o.closet ?? {});
+  const X = o.set ?? set(v, t, o), { S, O, D, W } = X, C = BC.closet(v, t, o.closet ?? {});
   const F = o.fingers ? BC.fingers(v, t, o.fingers) : { behind: "", front: "" };
   const ins = o.inside ?? [];
-  let s = S.floor + cast(ins) + S.back + J(o.afterHall);
+  let s = O.far + J(o.far) + O.porch + J(o.porch) + O.near;
+  s += S.floor + cast(ins) + S.back + O.heap + J(o.afterBack0) + D.behind + W.glass + W.frame + S.chart + D.leaf + S.mid + D.front + J(o.afterHall);
   if (o.light !== false) s += light(v, S.light, o.la ?? 1);
   s += C.back + J(o.afterBack) + F.behind + C.slats + F.front + J(o.afterSlats) + C.coats + BC.dark();
   const st = (p) => (p.stripes === false || !(p.stripes || p.at) ? "" : BC.stripes(() => p.svg, v, t, { at: p.at, ...(p.stripes || {}) }));
   s += ins.map((p) => (p.pre ?? "") + p.svg + (p.post ?? "") + st(p)).join("");
   if (o.shape) s += o.shape.svg + st(o.shape);
   s += C.coatsFront + J(o.breath) + J(o.front);
-  last = { S, C, F };
+  last = { S, O, D, W, C, F };
   return s + finish(t, o);
 }
 export function breathCheck() { const bad = BP.breathLog().filter((e) => { const w = typeof e === "string" ? e : e.owner ?? e.who; return w !== "june" && w !== "sam"; }); if (bad.length) throw new Error("breath for " + JSON.stringify(bad)); return true; }
