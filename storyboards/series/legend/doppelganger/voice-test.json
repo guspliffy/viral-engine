@@ -1,51 +1,102 @@
 {
- "_about": "voice test: which girl voice is clean",
+ "_about": "voice test 2: normally voiced",
  "voices": {
-  "P": {
-   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
-   "style": "a girl of nine telling a secret, full warm natural voice, close to the microphone, clean studio recording, calm, clear",
+  "A": {
+   "ref": "engine/voice/targets/zoe-girl-D3.wav",
+   "style": "a real girl of ten talking to a friend across the table, normal speaking voice at full volume, lively, natural pauses, a little worried",
    "steps": 30,
-   "cfg": 2.4
+   "cfg": 2.0
   },
-  "Q": {
-   "ref": "engine/voice/targets/zoe-girl-A.wav",
-   "style": "a girl of nine telling a secret, full warm natural voice, close to the microphone, clean studio recording, calm, clear",
-   "steps": 30
-  },
-  "R": {
+  "B": {
    "ref": "engine/voice/targets/zoe-girl-C.wav",
-   "style": "a girl of nine telling a secret, full warm natural voice, close to the microphone, clean studio recording, calm, clear",
-   "steps": 30
+   "style": "a real girl of ten talking to a friend across the table, normal speaking voice at full volume, lively, natural pauses, a little worried",
+   "steps": 30,
+   "cfg": 2.0
   },
-  "S": {
+  "C": {
+   "ref": "engine/voice/targets/tmp-kid2.wav",
+   "style": "a real girl of ten talking to a friend across the table, normal speaking voice at full volume, lively, natural pauses, a little worried",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "D": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a grown woman telling friends what happened to her as a child, normal speaking voice at full volume, natural pauses, serious",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "E": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real girl of ten talking to a friend across the table, normal speaking voice at full volume, lively, natural pauses, a little worried",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "F": {
+   "ref": "engine/voice/targets/tmp-kid3.wav",
+   "style": "a real girl of ten talking to a friend across the table, normal speaking voice at full volume, lively, natural pauses, a little worried",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
    "ref": null,
-   "style": "A girl of nine, warm full natural voice, close, clean studio recording, calm, serious, telling a secret",
-   "steps": 30
+   "style": "a real girl of ten talking to a friend across the table, normal speaking voice at full volume, lively, natural pauses, a little worried",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "H": {
+   "ref": "engine/voice/targets/zoe-girl-D3.wav",
+   "style": "a real girl of ten talking to a friend across the table, normal speaking voice at full volume, lively, natural pauses, a little worried",
+   "steps": 30,
+   "cfg": 2.6
   }
  },
  "lines": [
   [
    "L01",
-   "P",
-   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   "A",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
    ""
   ],
   [
    "L02",
-   "Q",
-   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   "B",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
    ""
   ],
   [
    "L03",
-   "R",
-   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   "C",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
    ""
   ],
   [
    "L04",
-   "S",
-   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama.",
+   "D",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
+   ""
+  ],
+  [
+   "L05",
+   "E",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
+   ""
+  ],
+  [
+   "L06",
+   "F",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
+   ""
+  ],
+  [
+   "L07",
+   "G",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
+   ""
+  ],
+  [
+   "L08",
+   "H",
+   "I'm not home yet. But I'm already inside. She has my face. My chair. My mama. Mama! It's me! Open the door!",
    ""
   ]
  ]
