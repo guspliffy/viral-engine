@@ -68,39 +68,39 @@ for (const [id, who, text] of ROWS) {
 
 // 33-shot blueprint matching STORY.md v3 (every shot <= 3.78s 1x = <= 3.5s posted at 1.08x!)
 const PLAN = [
-  { shot: 1,  dur: 0.85 },                                                  // [PEAK 1] Stop-scroll shock (key-I1 cape shrug -> claws on glass)
-  { shot: 2,  lines: [{ id: "L01", pre: 0.08, post: 0.16 }] },              // Frost-masked grin + shadow spill
-  { shot: 3,  lines: [{ id: "L02", pre: 0.08, post: 0.22 }] },              // Sól stunned face -> tilt to dropped cape & knitting
-  { shot: 4,  lines: [{ id: "L03", pre: 0.10, post: 0.26 }] },              // Latch pops, sash flings wide, Amma yanks Sól back
-  { shot: 5,  lines: [{ id: "L04", pre: 0.08, post: 0.22 }] },              // Hooked claw slashes red yarn skein & yanks ball into snow -> crossbar slams
-  { shot: 6,  lines: [{ id: "L05", pre: 0.14, post: 0.24 }] },              // [VALLEY 1] Overhead roof paws + swaying lamp + one small cape vs needles
-  { shot: 7,  lines: [{ id: "L06", pre: 0.10, post: 0.20 }] },              // [COMMENT MAGNET #1] Amma drapes capelet, Sól's guilty confession
+  { shot: 1,  dur: 0.78 },                                                  // [PEAK 1] Stop-scroll shock (key-I1 cape shrug -> claws on glass)
+  { shot: 2,  lines: [{ id: "L01", pre: 0.06, post: 0.12 }] },              // Frost-masked grin + shadow spill
+  { shot: 3,  lines: [{ id: "L02", pre: 0.06, post: 0.14 }] },              // Sól stunned face -> tilt to dropped cape & knitting (rule stated by ~4.9s posted!)
+  { shot: 4,  lines: [{ id: "L03", pre: 0.08, post: 0.20 }] },              // Latch pops, sash flings wide, Amma yanks Sól back
+  { shot: 5,  lines: [{ id: "L04", pre: 0.08, post: 0.22 }] },              // Hooked claw slashes red yarn skein & yanks ball into snow -> crossbar slams (~8.8s posted!)
+  { shot: 6,  lines: [{ id: "L05", pre: 0.18, post: 0.28 }] },              // [VALLEY 1] Overhead roof paws + swaying lamp + one small cape vs needles
+  { shot: 7,  lines: [{ id: "L06", pre: 0.12, post: 0.24 }] },              // [COMMENT MAGNET #1] Amma drapes capelet, Sól's guilty confession
   { shot: 8,  dur: 1.55 },                                                  // 0.5s roof-stop hush -> frost spider-web crack across glass!
-  { shot: 9,  lines: [{ id: "L07", pre: 0.12, post: 0.18 }] },              // [PEAK 2] Glass explodes inward as Amma snaps front brass clasp shut
-  { shot: 10, lines: [{ id: "L08", pre: 0.08, post: 0.18 }] },              // [key-I2] Narrow mullions funnel jaws straight at Sól's clasped cape
-  { shot: 11, lines: [{ id: "L09", pre: 0.10, post: 0.34 }] },              // Extreme CU: black nose presses fresh Nordic-star wool -> deep SNIFF
-  { shot: 12, lines: [{ id: "L10", pre: 0.08, post: 0.22 }] },              // Amber slits narrow -> disgusted HISS & violent recoil
-  { shot: 13, lines: [{ id: "L11", pre: 0.08, post: 0.20 }] },              // Amma & Sól jam heavy timber table upright across shattered sill
-  { shot: 14, lines: [{ id: "L12", pre: 0.18, post: 1.05 }] },              // [VALLEY 2] Warm golden-lamp hug (~2.2s true T1 relief)
-  { shot: 15, lines: [{ id: "L13", pre: 0.12, post: 0.24 }] },              // Ice-cold creep: pale frost eye & nose slide to sill crack, clock 11:59
-  { shot: 16, lines: [{ id: "L14", pre: 0.10, post: 0.26 }] },              // Close-up through crack: long inhale past Sól at Grandma's old sleeve
-  { shot: 17, lines: [{ id: "L15", pre: 0.10, post: 0.62 }] },              // Sól follows stare -> 0.5s breath -> clock 12:00 CHIME 1
-  { shot: 18, lines: [{ id: "L16", pre: 0.10, post: 0.22 }] },              // [PEAK 3] Amma snatches needles off stool (12 loops), Chimes 2 & 3
-  { shot: 19, lines: [{ id: "L17", pre: 0.08, post: 0.20 }] },              // Claws rip wedged table sideways (BOOM!), Chimes 4 & 5
-  { shot: 20, lines: [{ id: "L18", pre: 0.08, post: 0.20 }] },              // 9 -> 6 stitches; short frayed cut tail creeps across floorboards, Chimes 6 & 7
-  { shot: 21, lines: [{ id: "L19", pre: 0.08, post: 0.20 }] },              // 3 left -> entire oak window frame explodes in blizzard snow, Chime 8
-  { shot: 22, lines: [{ id: "L20", pre: 0.08, post: 0.26 }] },              // [SCARCITY PAYOFF] 2 left -> cut end slips clean through fingers & unravels, Chime 9
-  { shot: 23, lines: [{ id: "L21", pre: 0.10, post: 0.24 }] },              // [key-I3 entry] Colossal Yule Cat steps FULLY INSIDE beneath herb rafters
-  { shot: 24, dur: 2.15 },                                                  // [VALLEY 3 TOTAL MUSIC OUT] Silent soft-padded stalk + hollow Chime 10
-  { shot: 25, lines: [{ id: "L22", pre: 0.10, post: 0.26 }] },              // Scythe-claws sink into pine boards measuring Grandma's throat (still 0 music)
-  { shot: 26, dur: 2.40 },                                                  // Silent Clasp-Pop Beat: Sól's trembling fingers pop open front brass clasp (*clink*)
-  { shot: 27, lines: [{ id: "L23", pre: 0.10, post: 0.22 }] },              // [PEAK 4] Kneeling Amma pleads as beast bunches hind legs to pounce
-  { shot: 28, lines: [{ id: "L24", pre: 0.08, post: 0.18 }] },              // [COMMENT MAGNET #2 CUT A] Sól whips off her only new cape
-  { shot: 29, lines: [{ id: "L25", pre: 0.08, post: 0.20 }] },              // [COMMENT MAGNET #2 CUT B] Wraps Amma & snaps front brass clasp shut (Chime 11)
-  { shot: 30, lines: [{ id: "L26", pre: 0.08, post: 0.22 }] },              // Beast lunges, smells fresh wool, skids & jerks violently back
+  { shot: 9,  lines: [{ id: "L07", pre: 0.12, post: 0.22 }] },              // [PEAK 2] Glass explodes inward as Amma snaps front brass clasp shut
+  { shot: 10, lines: [{ id: "L08", pre: 0.10, post: 0.22 }] },              // [key-I2] Narrow mullions funnel jaws straight at Sól's clasped cape
+  { shot: 11, lines: [{ id: "L09", pre: 0.12, post: 0.36 }] },              // Extreme CU: black nose presses fresh Nordic-star wool -> deep SNIFF
+  { shot: 12, lines: [{ id: "L10", pre: 0.10, post: 0.24 }] },              // Amber slits narrow -> disgusted HISS & violent recoil
+  { shot: 13, lines: [{ id: "L11", pre: 0.10, post: 0.24 }] },              // Amma & Sól jam heavy timber table upright across shattered sill
+  { shot: 14, lines: [{ id: "L12", pre: 0.18, post: 1.02 }] },              // [VALLEY 2] Warm golden-lamp hug (~2.2s true T1 relief)
+  { shot: 15, lines: [{ id: "L13", pre: 0.14, post: 0.26 }] },              // Ice-cold creep: pale frost eye & nose slide to sill crack, clock 11:59
+  { shot: 16, lines: [{ id: "L14", pre: 0.12, post: 0.28 }] },              // Close-up through crack: long inhale past Sól at Grandma's old sleeve
+  { shot: 17, lines: [{ id: "L15", pre: 0.12, post: 0.62 }] },              // Sól follows stare -> 0.5s breath -> clock 12:00 CHIME 1
+  { shot: 18, lines: [{ id: "L16", pre: 0.12, post: 0.26 }] },              // [PEAK 3] Amma snatches needles off stool (12 loops), Chimes 2 & 3
+  { shot: 19, lines: [{ id: "L17", pre: 0.10, post: 0.24 }] },              // Claws rip wedged table sideways (BOOM!), Chimes 4 & 5
+  { shot: 20, lines: [{ id: "L18", pre: 0.10, post: 0.22 }] },              // 9 -> 6 stitches; short frayed cut tail creeps across floorboards, Chimes 6 & 7
+  { shot: 21, lines: [{ id: "L19", pre: 0.10, post: 0.24 }] },              // 3 left -> entire oak window frame explodes in blizzard snow, Chime 8
+  { shot: 22, lines: [{ id: "L20", pre: 0.10, post: 0.30 }] },              // [SCARCITY PAYOFF] 2 left -> cut end slips clean through fingers & unravels, Chime 9
+  { shot: 23, lines: [{ id: "L21", pre: 0.14, post: 0.36 }] },              // [key-I3 entry] Colossal Yule Cat steps FULLY INSIDE beneath herb rafters
+  { shot: 24, dur: 2.25 },                                                  // [VALLEY 3 TOTAL MUSIC OUT] Silent 4-beat panther prowl + hollow Chime 10
+  { shot: 25, lines: [{ id: "L22", pre: 0.14, post: 0.32 }] },              // Scythe-claws sink into pine boards measuring Grandma's throat (still 0 music)
+  { shot: 26, dur: 2.30 },                                                  // Silent Clasp-Pop Beat: Sól's trembling fingers pop open front brass clasp (*clink*)
+  { shot: 27, lines: [{ id: "L23", pre: 0.12, post: 0.26 }] },              // [PEAK 4] Kneeling Amma pleads as beast coils haunches to pounce
+  { shot: 28, lines: [{ id: "L24", pre: 0.10, post: 0.22 }] },              // [COMMENT MAGNET #2 CUT A] Sól whips off her only new cape
+  { shot: 29, lines: [{ id: "L25", pre: 0.10, post: 0.26 }] },              // [COMMENT MAGNET #2 CUT B] Wraps Amma & snaps front brass clasp shut (Chime 11)
+  { shot: 30, lines: [{ id: "L26", pre: 0.10, post: 0.28 }] },              // Beast lunges, smells fresh wool, skids & arches violently back
   { shot: 31, dur: 1.15 },                                                  // 0.7s TOTAL DEAD SILENCE -> monumental CHIME 12 (12:00)!
-  { shot: 32, lines: [{ id: "L27", pre: 0.08, post: 0.20 }] },              // Lethal snap-turn onto bare-shouldered Sól in old slate-blue dress
-  { shot: 33, lines: [{ id: "L28", pre: 0.08, post: 1.42 }] },              // [key-I3 climax] "Sól—NO!" -> rearing beneath lamp, 5 claws snuff flame -> HARD CUT (0.0s tail)
+  { shot: 32, lines: [{ id: "L27", pre: 0.10, post: 0.26 }] },              // Lethal snap-turn onto bare-shouldered Sól in old slate-blue dress
+  { shot: 33, lines: [{ id: "L28", pre: 0.08, post: 1.38 }] },              // [key-I3 climax] "Sól—NO!" -> rising rear beneath lamp, 5 claws snuff flame -> HARD CUT (0.0s tail)
 ];
 
 const toSec = (f) => Math.round((f / FPS) * 10000) / 10000;

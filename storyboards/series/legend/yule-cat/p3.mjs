@@ -657,6 +657,27 @@ export const shots = [
       regFace(x, AMMA, a0.pose, ammaAt, cam);
       regFace(x, SOL, s0.pose, solAt, cam);
 
+      // Colossal Frost-Stalker stepping down from demolished window sill onto pine planks (4-beat step-down + shoulder shock-settle!)
+      const stepU = lerp(p, ease(p), 0.35);
+      const catS23 = drawYuleCatStalk({
+        mode: "enter",
+        x: lerp(955, 845, stepU),
+        y: lerp(1135, 1265, ease(p)),
+        scale: 1.24,
+        facing: -1,
+        expr: "snarl",
+        jawOpen: lerp(0.36, 0.56, ease(p)),
+        stepDown: ease(p),
+        stridePhase: 0.08 + stepU * 0.62,
+        strideAmp: lerp(0.50, 0.92, clamp(p / 0.45)),
+        stepReach: 44,
+        stepLift: 38,
+        tailWag: Math.sin(t * 2.1) * 0.42,
+        breathPhase: t * 0.55,
+        t,
+        seed: 33,
+      });
+
       const world =
         set.back +
         drawWallClock(200, 745, 1.02, {
@@ -674,19 +695,7 @@ export const shots = [
         }) +
         drawAmma(AMMA, a0.pose, ammaAt) +
         drawSol(SOL, s0.pose, solAt, { capelet: "clasped" }) +
-        // Colossal Frost-Stalker stepping inside right-center, towering high beneath rafters with ZERO overlap on Sól!
-        drawYuleCatStalk({
-          mode: "enter",
-          x: lerp(945, 855, ease(p)),
-          y: lerp(1115, 1235, ease(p)),
-          scale: 1.26,
-          facing: -1,
-          expr: "snarl",
-          jawOpen: 0.48,
-          breathPhase: t * 0.55,
-          t,
-          seed: 33,
-        }) +
+        catS23 +
         set.foregroundTable +
         drawOilLamp(535, 350, 0.96, {
           anchor: "top",
@@ -739,15 +748,21 @@ export const shots = [
       regFace(x, SOL, s0.pose, solAt, cam);
       regFace(x, AMMA, a0.pose, ammaAt, cam);
 
+      // True zero-slip 4-beat diagonal panther prowl walk across floorboards (x & stridePhase coupled on walkU!)
+      const walkU = lerp(p, ease(p), 0.30);
       const catSvg = drawYuleCatStalk({
         mode: "stalk",
-        x: lerp(865, 785, ease(p)),
-        y: 1365 + Math.sin(p * Math.PI * 2) * 5,
+        x: lerp(915, 775, walkU),
+        y: 1368,
         scale: 1.16,
         facing: -1,
         expr: "stalk",
-        jawOpen: 0.24,
-        tailWag: Math.sin(t * 1.4) * 0.35,
+        jawOpen: lerp(0.18, 0.28, ease(p)),
+        stridePhase: 0.12 + walkU * 0.86,
+        strideAmp: 1.0,
+        stepReach: 48,
+        stepLift: 48,
+        tailWag: Math.sin(t * 1.6) * 0.48,
         breathPhase: t * 0.4,
         t,
         seed: 34,
@@ -826,16 +841,18 @@ export const shots = [
 
       regFace(x, AMMA, a0.pose, ammaAt, cam);
 
-      // Full connected crouching predator with all 5 scythe-claws planted onto pine floorboards clearly right of Amma!
+      // Full connected crouching predator deliberately lifting near foreleg & pressing 5 scythe-claws slowly into pine planks!
+      const pressU = ease(p);
       const catSvg = drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(810, 765, ease(p)),
+        x: lerp(796, 776, pressU),
         y: 1435,
         scale: 1.15,
         facing: -1,
         expr: "stalk",
-        jawOpen: lerp(0.28, 0.38, ease(p)),
-        tailWag: Math.sin(t * 1.6) * 0.3,
+        jawOpen: lerp(0.22, 0.40, pressU),
+        clawPress: pressU,
+        tailWag: Math.sin(t * 1.8) * 0.44,
         breathPhase: t * 0.45,
         t,
         seed: 35,

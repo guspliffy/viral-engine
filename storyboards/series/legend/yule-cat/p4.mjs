@@ -157,15 +157,18 @@ export const shots = [
       inner += drawSol(SOL, s0.pose, solAt, { capelet: "unclasped", capeletWind: 0.55, tear: 0.85 });
       regFace(x, SOL, s0.pose, solAt, cam);
 
+      // Real feline pre-pounce coil: front paws stay anchored while chest drops & haunches bunch tightly back!
       const crouchU = ease(p);
       inner += drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(885, 845, crouchU),
-        y: lerp(1410, 1435, crouchU),
+        x: lerp(866, 860, crouchU),
+        y: 1392,
         scale: lerp(1.16, 1.20, crouchU),
         facing: -1,
         expr: "snarl",
         jawOpen: lerp(0.42, 0.84, crouchU),
+        coil: lerp(0.08, 0.88, crouchU),
+        tailWag: Math.sin(t * 3.4) * 0.55,
         breathPhase: t * 0.85,
         t,
         seed: 37,
@@ -214,8 +217,8 @@ export const shots = [
         asState(sBase),
         "R",
         (tt) => {
-          const wu = ease(clamp(tt / 1.55));
-          return [lerp(-0.22, -1.45, wu), lerp(2.58, 2.38, wu)];
+          const wu = ease(clamp(tt / Math.max(1.25, x.dur * 0.85)));
+          return [lerp(-0.22, -1.12, wu), lerp(2.58, 2.40, wu)];
         },
         { t: x.u, t0: -1.0, t1: 10, ramp: 0.50, step: false, lean: 6, pose: "open" }
       );
@@ -261,14 +264,18 @@ export const shots = [
         inner += held.svg;
       }
 
+      // Peak coiled spring tension -> ready to explode forward as Sól whips off her crimson capelet!
+      const coil2U = ease(p);
       inner += drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(885, 845, ease(p)),
-        y: 1420,
-        scale: 1.18,
+        x: lerp(862, 850, coil2U),
+        y: 1396,
+        scale: lerp(1.18, 1.21, coil2U),
         facing: -1,
         expr: "roar",
-        jawOpen: 0.92,
+        jawOpen: lerp(0.76, 0.96, coil2U),
+        coil: lerp(0.72, 1.0, coil2U),
+        tailWag: Math.sin(t * 4.4) * 0.68,
         breathPhase: t,
         t,
         seed: 38,
@@ -344,17 +351,19 @@ export const shots = [
         inner += starGlint(ammaClasp[0], ammaClasp[1], gr * 0.52, "#ffffff");
       }
 
-      // Full-bodied lunging Yule Cat stopping cleanly short of both girls (zero face overlap, zero mode-switch pop!)
+      // Explosive uncoiling lunge: hind legs extend powerfully backward off the planks as spine stretches & foreclaws splay wide (cleanly short of both faces!)
       const lU = ease(p);
       inner += drawYuleCatStalk({
         mode: "lunge",
-        x: lerp(960, 865, lU),
-        y: lerp(1425, 1405, lU),
-        scale: 1.08,
+        x: lerp(945, 872, lU),
+        y: lerp(1432, 1405, lU),
+        scale: lerp(1.06, 1.09, lU),
         facing: -1,
         expr: "roar",
-        jawOpen: 0.96,
-        pawRaise: 0.94,
+        jawOpen: lerp(0.78, 0.98, lU),
+        pawRaise: lerp(0.28, 0.96, lU),
+        lungeExt: lU,
+        tailWag: Math.sin(t * 4.6) * 0.55,
         breathPhase: t * 1.1,
         t,
         seed: 39,
@@ -422,17 +431,23 @@ export const shots = [
       inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 0.92 });
       regFace(x, SOL, s0.pose, solAt, cam);
 
-      // Dramatic 160 px backward recoil skid; breath mist strictly anchored to lastYule.mouth!
+      // Phase 1 (0..0.28): stiff-legged braking skid & forward sniff of Amma's red wool;
+      // Phase 2 (0.28..1.0): violent disgusted spine arch-back & recoiling hiss-step backward (ZERO rigid ice-sliding!)
+      const brakeU = ease(clamp(p / 0.20));
       const jU = ease(clamp((p - 0.28) / 0.58));
+      const jawRamp = ease(clamp((p - 0.26) / 0.14));
+      const catX = p < 0.28 ? lerp(832, 795, brakeU) : lerp(795, 948, jU);
+      const catY = p < 0.28 ? lerp(1396, 1404, brakeU) : lerp(1404, 1420, jU);
       inner += drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(795, 955, jU),
-        y: lerp(1415, 1445, jU),
+        x: catX,
+        y: catY,
         scale: 1.12,
         facing: -1,
         expr: p < 0.28 ? "sniff" : "recoil",
-        jawOpen: p < 0.28 ? 0.04 : 0.86,
-        pawRaise: lerp(0.82, 0.16, jU),
+        jawOpen: lerp(0.04, 0.88, jawRamp),
+        recoilSkid: p,
+        tailWag: Math.sin(t * 4.5) * 0.58,
         breathPhase: t * 1.1,
         t,
         seed: 40,
@@ -499,13 +514,13 @@ export const shots = [
         inner += set.back;
         inner += drawYuleCatHead({
           x: 560,
-          y: 980,
+          y: 980 + Math.sin(t * 2.8) * 4,
           scale: 1.82,
           facing: -1,
           yaw: lerp(0.95, -0.35, wU),
           tilt: lerp(16, -6, wU),
           expr: "snarl",
-          eyeSlit: 0.09,
+          eyeSlit: lerp(0.16, 0.09, wU),
           jawOpen: lerp(0.24, 0.72, wU),
           neck: true,
           bust: true,
@@ -609,17 +624,21 @@ export const shots = [
         faces,
       });
 
-      // Colossal Frost-Stalker rearing behind right, attached paw sweeping smoothly to snuff the flame (ZERO detached corner paw!)
+      // Colossal Frost-Stalker actively rising & uncoiling onto braced digitigrade hind legs (0..0.60),
+      // then seamlessly twisting upper torso & shoulder into the 5-claw lamp-snuff downward sweep (0.62..0.92)!
+      const riseU = ease(clamp(p / 0.60));
       inner += drawYuleCatStalk({
-        mode: p < 0.65 ? "rear" : "snuff",
-        x: lerp(855, 835, ease(p)),
+        mode: snf > 0 ? "snuff" : "rear",
+        x: lerp(858, 835, ease(p)),
         y: 1295,
         scale: lerp(1.06, 1.14, ease(p)),
         facing: -1,
         expr: "roar",
-        jawOpen: 0.98,
-        pawRaise: lerp(0.55, 1.05, ease(clamp(p / 0.65))),
+        jawOpen: lerp(0.76, 0.98, riseU),
+        pawRaise: lerp(0.45, 1.04, riseU),
+        rearRise: riseU,
         snuffProgress: snf,
+        tailWag: Math.sin(t * 3.8) * 0.55,
         breathPhase: t * 1.1,
         t,
         seed: 43,

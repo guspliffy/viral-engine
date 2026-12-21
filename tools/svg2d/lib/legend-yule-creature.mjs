@@ -1108,6 +1108,61 @@ export function drawYuleCatHead(opts = {}) {
 }
 
 // =========================================================================
+// INTERNAL: Analytical 2-Bone IK + 4-Beat Feline Gait Helpers
+// Guarantees natural feline joint articulation & ARM_RATIO strictly inside 0.75..1.33!
+// =========================================================================
+function solveIK2(root, target, L1, L2, bendSign = 1) {
+  const dx = target[0] - root[0];
+  const dy = target[1] - root[1];
+  const rawD = Math.hypot(dx, dy) || 1e-4;
+  const minD = Math.abs(L1 - L2) + 14;
+  const maxD = (L1 + L2) * 0.985;
+  const d = clamp(rawD, minD, maxD);
+  const ux = dx / rawD;
+  const uy = dy / rawD;
+  const end = (rawD > maxD || rawD < minD) ? [root[0] + ux * d, root[1] + uy * d] : [target[0], target[1]];
+  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const nx = -uy * bendSign;
+  const ny = ux * bendSign;
+  const mid = [root[0] + ux * a + nx * h, root[1] + uy * a + ny * h];
+  return { mid, end };
+}
+
+// 4-beat feline diagonal prowl walk step:
+// 68% stance (linear backward sweep in local X = ZERO ground slip!), 32% swing (curled paw lift arc + forward reach)
+function felineStep(phaseCycles, offset, amp, stepReach, stepLift) {
+  if (amp <= 1e-4) {
+    return { dx: 0, dy: 0, load: 0.5, inSwing: false, spread: 0.74, rotOff: 0 };
+  }
+  const STANCE = 0.68;
+  const u = ((phaseCycles + offset) % 1 + 1) % 1;
+  if (u < STANCE) {
+    const s = u / STANCE;
+    return {
+      dx: lerp(stepReach, -stepReach, s) * amp,
+      dy: 0,
+      load: Math.sin(s * Math.PI) * amp,
+      inSwing: false,
+      spread: lerp(0.84, 0.72, s),
+      rotOff: lerp(-10, 15, s) * amp,
+    };
+  }
+  const w = (u - STANCE) / (1 - STANCE);
+  const ws = w * w * (3 - 2 * w);
+  const liftEnv = Math.sin(Math.pow(w, 0.86) * Math.PI);
+  const curlEnv = Math.sin(w * Math.PI);
+  return {
+    dx: lerp(-stepReach, stepReach, ws) * amp,
+    dy: -stepLift * liftEnv * amp,
+    load: 0,
+    inSwing: true,
+    spread: lerp(0.84, 0.46, curlEnv * 0.92 * amp),
+    rotOff: (24 * curlEnv - 10 * w) * amp,
+  };
+}
+
+// =========================================================================
 // INTERNAL: Smooth Organic Muscular Feline Limb (curved organic bicep/calf + elbow fur tuft + glacier fissures)
 // =========================================================================
 function drawSpiderLimb(p0, p1, p2, {
@@ -1118,7 +1173,8 @@ function drawSpiderLimb(p0, p1, p2, {
   seed = 1,
   owner = null,
   isLeg = false,
-  ox = 0, oy = 0, sc = 1, fx = 1,
+  planted = true,
+  ox = 0, oy = 0, sc = 1, fx = 1, rotDeg = 0,
 } = {}) {
   const seg = (a, b) => {
     const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
@@ -1209,26 +1265,26 @@ function drawSpiderLimb(p0, p1, p2, {
       clawScratches: !!pawOpts.clawScratches,
       seed: seed + 13,
       detailed: !back,
-      ox: ox + p2[0] * fx * sc,
-      oy: oy + p2[1] * sc,
-      sc: sc * pSc,
-      fx,
+      ox: 0,
+      oy: 0,
+      sc: pSc,
+      fx: 1,
       rotDeg: pRot,
     });
     s += `<g transform="translate(${P(p2[0], p2[1])}) rotate(${f1(pRot)}) scale(${f1(pSc)})">${paw.svg}</g>`;
-    clawsScreen = paw.clawsScreen;
+    clawsScreen = paw.clawsScreen.map(([lx, ly]) => toScreen(p2[0] + lx, p2[1] + ly, ox, oy, sc, fx, rotDeg));
   }
 
-  const sP0 = toScreen(p0[0], p0[1], ox, oy, sc, fx);
-  const sP1 = toScreen(p1[0], p1[1], ox, oy, sc, fx);
-  const sP2 = toScreen(p2[0], p2[1], ox, oy, sc, fx);
+  const sP0 = toScreen(p0[0], p0[1], ox, oy, sc, fx, rotDeg);
+  const sP1 = toScreen(p1[0], p1[1], ox, oy, sc, fx, rotDeg);
+  const sP2 = toScreen(p2[0], p2[1], ox, oy, sc, fx, rotDeg);
   if (owner) {
     if (isLeg) {
       logLeg({
         owner, fig: "yulecat",
         hip: sP0, knee: sP1, ankle: sP2, heel: sP2,
         toe: clawsScreen[2] || [sP2[0] + fx * 30 * sc, sP2[1] + 20 * sc],
-        creature: true, planted: true,
+        creature: true, planted,
       });
     } else {
       logArm({
@@ -1425,6 +1481,19 @@ export function drawYuleCatStalk(opts = {}) {
     snuffProgress = null, // 0..1 forward/downward climax slash in 'snuff' mode (auto-derived from pawRaise if null)
     tailWag = 0,
     breathPhase = 0,
+    // Living feline biomechanical controls (all deterministic, backwards-compatible defaults)
+    stridePhase = 0,  // walk cycle count (1.0 = full 4-beat diagonal feline stride)
+    strideAmp = 0,    // 0..1 walk amplitude
+    stepReach = 52,   // half-stride horizontal paw travel in local px
+    stepLift = 42,    // paw swing arc lift height in local px
+    stepDown = 0,     // 0..1 'enter' window-sill step-down progress
+    clawPress = 0,    // 0..1 deliberate near-foreleg reach & slow claw-press into floorboards (S25)
+    coil = 0,         // 0..1 feline pre-pounce haunch bunch & chest drop (S27/S28)
+    lungeExt = 1,     // 0..1 explosive hind-leg uncoil & spine stretch in 'lunge' (S29)
+    recoilSkid = 0,   // 0..1 braking skid -> sniff (0..0.28) -> violent arch-back hiss-step recoil (0.28..1.0) (S30)
+    rearRise = 1,     // 0..1 active rearing uncoil onto digitigrade hind legs in 'rear'/'snuff' (S33)
+    headYaw = null,   // optional head yaw override
+    headTilt = null,  // optional head tilt override
     t = 0,
     seed = 1,
   } = opts;
@@ -1437,13 +1506,36 @@ export function drawYuleCatStalk(opts = {}) {
   // ---- A. TOWERING REARING CLIMAX / LAMP SNUFF ('rear' | 'snuff' — matches key-I3-climax.jpg!) ----
   if (mode === "rear" || mode === "snuff") {
     const isSnuff = mode === "snuff";
+    const rRise = clamp(rearRise, 0, 1);
     const snfU = isSnuff ? clamp(snuffProgress !== null ? snuffProgress : (pRaise - 0.82) / 0.33, 0, 1) : 0;
+    // Smooth torso rise & uncoil: starts crouched lower & pitched forward at rRise=0, towers high at rRise=1,
+    // then twists powerfully forward-down into the 5-claw lamp-snuff sweep at snfU=0..1!
+    const riseDrop = (1 - rRise) * 94;
+    const torsoArch = (rRise - 0.5) * 20;
+    const snfLeanX = snfU * 26;
+    const snfDropY = snfU * 14;
+    const ribExpand = 1 + Math.sin(rRise * Math.PI * 0.85) * 0.11 + Math.sin(t * 4.8) * 0.028;
     let bodySvg = "";
 
-    // 1. Sweeping S-curve black feline tail rising high behind rump & curling inside frame (matches key-I3-climax.jpg!)
-    const tailPts = [
-      [-88, 92], [-152, 66], [-188, -6], [-192, -104], [-156, -206], [-128, -284], [-174 - wag * 0.35, -310 + wag * 0.45],
+    // 1. Living multi-segment traveling S-wave black feline tail whipping behind rearing rump
+    const tailBase = [
+      [-88, 92 + riseDrop * 0.65],
+      [-152, 66 + riseDrop * 0.5],
+      [-188, -6 + riseDrop * 0.35],
+      [-192, -104 + riseDrop * 0.2],
+      [-156, -206 + riseDrop * 0.15],
+      [-128, -284 + riseDrop * 0.12],
+      [-174, -310 + riseDrop * 0.12],
     ];
+    const tailPts = tailBase.map((pt, i) => {
+      if (i === 0) return pt;
+      const u = i / (tailBase.length - 1);
+      const env = u * u * 0.85 + u * 0.25;
+      const ph = t * 4.1 - i * 0.72 + snfU * 2.2;
+      const wx = Math.sin(ph) * (20 + snfU * 12) * env - wag * 0.22 * u;
+      const wy = Math.cos(ph * 0.85) * (16 + snfU * 10) * env + wag * 0.28 * u;
+      return [pt[0] + wx, pt[1] + wy];
+    });
     const tL = [], tR = [];
     for (let i = 0; i < tailPts.length; i++) {
       const u = i / (tailPts.length - 1);
@@ -1458,94 +1550,131 @@ export function drawYuleCatStalk(opts = {}) {
     bodySvg += `<path d="${tD}" fill="${C.pelt}"/>`;
     bodySvg += `<path d="${smoothPath(tailPts, false, 0.45)}" fill="none" stroke="${C.peltHi}" stroke-width="5.2" stroke-linecap="round" opacity="0.50"/>`;
     bodySvg += drawGlacierVeins([
-      { pts: [[-116, 78], [-164, 34], [-188, -32]], sub: true },
-      { pts: [[-184, -108], [-158, -184]], sub: true },
+      { pts: [tailPts[0], tailPts[1], tailPts[2]], sub: true },
+      { pts: [tailPts[3], tailPts[4]], sub: true },
     ], { w: 2.4, glow: false, seed: seed + 7 });
     bodySvg += furInk(tD, 3.6, seed + 5);
 
-    // 2. Far Digitigrade Hind Leg braced forward-down
-    const farHind = drawSpiderLimb([-36, 94], [52, 178], [22, 294], {
+    // 2. Far Digitigrade Hind Leg braced forward-down — ankle stays PLANTED while pelvis rises & uncoils!
+    const fHipR = [-36 + snfLeanX * 0.25, 94 + riseDrop * 0.62];
+    const fAnkR = [22, 294];
+    const fHindIK = solveIK2(fHipR, fAnkR, 122, 124, -1); // forward-angled brace knee
+    const farHind = drawSpiderLimb(fHipR, fHindIK.mid, fHindIK.end, {
       w0: 44, w1: 26, w2: 18, back: true, veins: true,
-      pawOpts: { scale: 0.54, spread: 0.55, side: 1, rot: -10 },
-      seed: seed + 11, owner: "yulecat.legR", isLeg: true, ox: x, oy: y, sc: scale, fx,
+      pawOpts: { scale: 0.54, spread: lerp(0.64, 0.55, rRise), side: 1, rot: -10 },
+      seed: seed + 11, owner: "yulecat.legR", isLeg: true, planted: true, ox: x, oy: y, sc: scale, fx,
     });
     bodySvg += farHind.svg;
 
-    // 3. Lower Forearm slashing forward-down menacingly
-    const lowSh = [44, -108];
-    const lowEl = [136, -64];
-    const lowWr = [178, 22];
-    const lowArm = drawSpiderLimb(lowSh, lowEl, lowWr, {
+    // 3. Lower Forearm raking menacingly forward-down as beast rises, then bracing to counterbalance lamp-snuff
+    const rakeWave = Math.sin(rRise * Math.PI * 1.15);
+    const lowSh = [44 + snfLeanX * 0.72, -108 + riseDrop * 0.82 + snfDropY * 0.5];
+    const lowWrTarget = [
+      lerp(136, 174, rRise) + rakeWave * 16 - snfU * 12,
+      lerp(56, 18, rRise) - rakeWave * 30 + snfU * 22,
+    ];
+    const lowIK = solveIK2(lowSh, lowWrTarget, 104, 102, -1);
+    const lowArm = drawSpiderLimb(lowSh, lowIK.mid, lowIK.end, {
       w0: 44, w1: 28, w2: 20, back: true, veins: true,
-      pawOpts: { scale: 0.68, spread: 0.84, slash: 0.25, side: 1, rot: -20 },
+      pawOpts: {
+        scale: 0.68,
+        spread: lerp(0.74, 0.88, rRise),
+        slash: lerp(0.18, 0.36, rakeWave),
+        side: 1,
+        rot: lerp(-12, -26, rRise) + snfU * 14,
+      },
       seed: seed + 23, owner: "yulecat.R", ox: x, oy: y, sc: scale, fx,
     });
     bodySvg += lowArm.svg;
 
-    // 4. Sinuous Feline Arched Rearing Torso (pinched gaunt waist, broad flared ribcage, hunched beastly shoulders!)
+    // 4. Sinuous Feline Arched Rearing Torso (actively rising, expanding ribcage, twisting into snuff sweep!)
+    const uShiftX = snfLeanX - (1 - rRise) * 14;
+    const uShiftY = riseDrop + snfDropY;
     const torsoPts = [
-      [-104, 114], [-118, 42], [-88, -14], [-112, -96], [-86, -178], [-22, -224],
-      [62, -196], [96, -124], [64, -48], [26, 20], [18, 92], [-42, 132],
+      [-104, 114 + riseDrop * 0.55],
+      [-118 - torsoArch * 0.4, 42 + riseDrop * 0.65],
+      [-88 - torsoArch * 0.5, -14 + riseDrop * 0.72],
+      [-112 - torsoArch * 0.7 + uShiftX * 0.45, -96 + uShiftY * 0.84],
+      [-86 - torsoArch * 0.5 + uShiftX * 0.78, -178 + uShiftY * 0.94],
+      [-22 + uShiftX * 0.92, -224 + uShiftY],
+      [62 + uShiftX, -196 + uShiftY * 0.96],
+      [96 + uShiftX * 0.92 + (ribExpand - 1) * 55, -124 + uShiftY * 0.86],
+      [64 + uShiftX * 0.68 + (ribExpand - 1) * 45, -48 + uShiftY * 0.72],
+      [26 + uShiftX * 0.35, 20 + riseDrop * 0.62],
+      [18, 92 + riseDrop * 0.56],
+      [-42, 132 + riseDrop * 0.54],
     ];
     const torsoD = shaggyPath(torsoPts, {
       amp: 11, step: 25, seed: seed + 31, sweepX: -0.5, sweepY: -0.4,
-      skipFn: (_mx, my) => my > 84,
+      skipFn: (_mx, my) => my > 84 + riseDrop * 0.5,
     });
     const rcid = uid("yrt");
     bodySvg += `<clipPath id="${rcid}"><path d="${torsoD}"/></clipPath>`;
     bodySvg += `<path d="${torsoD}" fill="${C.pelt}"/>`;
     bodySvg += `<g clip-path="url(#${rcid})">`;
-    bodySvg += `<path d="M-126,-178 Q-48,-228 66,-184 L32,-62 Q-64,-52 -118,-18 Z" fill="${C.peltMid}" opacity="0.76"/>`;
-    bodySvg += `<path d="M-24,-108 L92,-124 L42,84 L-44,126 Z" fill="${C.peltDeep}" opacity="0.78"/>`;
-    bodySvg += drawRibcage(-12, -52, 6, 114, 102, -70, 1);
+    bodySvg += `<path d="M${P(-126 + uShiftX * 0.6, -178 + uShiftY * 0.9)} Q${P(-48 + uShiftX * 0.8, -228 + uShiftY)} ${P(66 + uShiftX, -184 + uShiftY * 0.92)} L${P(32 + uShiftX * 0.5, -62 + uShiftY * 0.74)} Q${P(-64, -52 + uShiftY * 0.7)} ${P(-118, -18 + riseDrop * 0.65)} Z" fill="${C.peltMid}" opacity="0.76"/>`;
+    bodySvg += `<path d="M${P(-24 + uShiftX * 0.4, -108 + uShiftY * 0.8)} L${P(92 + uShiftX * 0.9, -124 + uShiftY * 0.85)} L${P(42, 84 + riseDrop * 0.55)} L${P(-44, 126 + riseDrop * 0.54)} Z" fill="${C.peltDeep}" opacity="0.78"/>`;
+    bodySvg += drawRibcage(-12 + uShiftX * 0.55, -52 + uShiftY * 0.78, 6, 114 * ribExpand, 102 * ribExpand, -70 + snfU * 8, 1);
     bodySvg += drawGlacierVeins([
-      { pts: [[-84, -158], [-44, -124], [-68, -72], [-34, -22]] },
-      { pts: [[-44, -124], [-10, -142]], sub: true },
-      { pts: [[-68, -72], [-100, -48]], sub: true },
-      { pts: [[-82, 54], [-58, 96], [-86, 128]], sub: true },
+      { pts: [[-84 + uShiftX * 0.7, -158 + uShiftY * 0.9], [-44 + uShiftX * 0.5, -124 + uShiftY * 0.84], [-68 + uShiftX * 0.3, -72 + uShiftY * 0.74], [-34, -22 + riseDrop * 0.65]] },
+      { pts: [[-44 + uShiftX * 0.5, -124 + uShiftY * 0.84], [-10 + uShiftX * 0.6, -142 + uShiftY * 0.88]], sub: true },
+      { pts: [[-68 + uShiftX * 0.3, -72 + uShiftY * 0.74], [-100, -48 + riseDrop * 0.68]], sub: true },
+      { pts: [[-82, 54 + riseDrop * 0.58], [-58, 96 + riseDrop * 0.55], [-86, 128 + riseDrop * 0.52]], sub: true },
     ], { w: 3.4, seed: seed + 39 });
     bodySvg += `</g>`;
     bodySvg += furInk(torsoD, 3.8, seed + 37);
 
-    // Organic frost-tipped dorsal spikes cresting down the curved beastly spine
+    // Organic frost-tipped dorsal spikes cresting down the rising curved spine
     bodySvg += drawDorsalSpikes([
-      [-104, 14], [-106, -86], [-84, -174], [-26, -218], [44, -198],
-    ], { height: 42, count: 13, sweep: -0.68, seed: seed + 43, side: 1 });
+      [-104, 14 + riseDrop * 0.62],
+      [-106 - torsoArch * 0.6 + uShiftX * 0.4, -86 + uShiftY * 0.82],
+      [-84 - torsoArch * 0.5 + uShiftX * 0.75, -174 + uShiftY * 0.94],
+      [-26 + uShiftX * 0.9, -218 + uShiftY],
+      [44 + uShiftX, -198 + uShiftY * 0.96],
+    ], { height: lerp(38, 46, rRise), count: 13, sweep: -0.68, seed: seed + 43, side: 1 });
 
     // Feathered frost-silver chest ruff cascading below neck
-    bodySvg += drawFrostRuff(56, -112, { width: 118, length: 68, count: 7, tiltDeg: -16, dir: 1, seed: seed + 47 });
+    bodySvg += drawFrostRuff(56 + uShiftX * 0.95, -112 + uShiftY * 0.88, {
+      width: 118, length: 68, count: 7, tiltDeg: -16 + snfU * 10, dir: 1, seed: seed + 47,
+    });
 
-    // 5. Hero Near Digitigrade Hind Leg planted wide & powerfully
-    const nearHind = drawSpiderLimb([-72, 98], [-142, 198], [-156, 304], {
+    // 5. Hero Near Digitigrade Hind Leg planted wide & powerfully (ankle LOCKED to floor while haunch uncoils!)
+    const nHipR = [-72, 98 + riseDrop * 0.58];
+    const nAnkR = [-156, 304];
+    const nHindIK = solveIK2(nHipR, nAnkR, 124, 126, 1); // rear-angled digitigrade hock
+    const nearHind = drawSpiderLimb(nHipR, nHindIK.mid, nHindIK.end, {
       w0: 52, w1: 30, w2: 21, back: false, veins: true,
-      pawOpts: { scale: 0.58, spread: 0.60, side: -1, rot: 12 },
-      seed: seed + 53, owner: "yulecat.legL", isLeg: true, ox: x, oy: y, sc: scale, fx,
+      pawOpts: { scale: 0.58, spread: lerp(0.68, 0.60, rRise), side: -1, rot: 12 },
+      seed: seed + 53, owner: "yulecat.legL", isLeg: true, planted: true, ox: x, oy: y, sc: scale, fx,
     });
     bodySvg += nearHind.svg;
 
-    // 6. Hero Towering Raised Slashing Forelimb — thick, muscled, smooth predatory arc (ZERO geometric 90-deg kink!)
-    // In 'snuff' mode, sweeps smoothly forward & downward across the hanging lamp/camera while scaling up ATTACHED!
-    const hiSh = [-16, -166];
-    const rearEl = [-58, -276 - pRaise * 32];
-    const rearWr = [68 + pRaise * 30, -334 - pRaise * 32];
-    const hiEl = isSnuff
-      ? [lerp(-58, 56, snfU), lerp(-306, -304, snfU) - Math.sin(snfU * Math.PI) * 28]
-      : rearEl;
-    const hiWr = isSnuff
-      ? [lerp(94, 224, snfU), lerp(-364, -206, snfU)]
-      : rearWr;
+    // 6. Hero Towering Raised Slashing Forelimb — rises seamlessly with rearRise (0..1), then twists & sweeps
+    // forward-downward across the brass oil lamp at snfU (0..1), ZERO pop at rear->snuff transition!
+    const hiSh = [-16 + uShiftX * 0.85, -166 + uShiftY * 0.92];
+    const raiseEff = clamp(pRaise, 0, 1.05);
+    const rearElX = lerp(-66, -58, rRise);
+    const rearElY = lerp(-232, -276 - raiseEff * 30, rRise) + uShiftY * 0.55;
+    const rearWrX = lerp(42, 68 + raiseEff * 28, rRise);
+    const rearWrY = lerp(-298, -334 - raiseEff * 30, rRise) + uShiftY * 0.45;
+    const hiEl = snfU > 0
+      ? [lerp(rearElX, 56 + uShiftX * 0.5, snfU), lerp(rearElY, -304 + uShiftY * 0.5, snfU) - Math.sin(snfU * Math.PI) * 28]
+      : [rearElX, rearElY];
+    const hiWr = snfU > 0
+      ? [lerp(rearWrX, 224, snfU), lerp(rearWrY, -206, snfU)]
+      : [rearWrX, rearWrY];
     const hiArm = drawSpiderLimb(hiSh, hiEl, hiWr, {
       w0: 54,
-      w1: isSnuff ? lerp(35, 44, snfU) : 35,
-      w2: isSnuff ? lerp(24, 34, snfU) : 24,
+      w1: snfU > 0 ? lerp(35, 44, snfU) : 35,
+      w2: snfU > 0 ? lerp(24, 34, snfU) : 24,
       back: false,
       veins: true,
       pawOpts: {
-        scale: isSnuff ? lerp(0.84, 1.42, snfU) : 0.84,
-        spread: isSnuff ? lerp(0.90, 1.02, snfU) : 0.90,
-        slash: isSnuff ? lerp(0.42, 0.72, snfU) : 0.42,
+        scale: snfU > 0 ? lerp(0.84, 1.42, snfU) : lerp(0.76, 0.84, rRise),
+        spread: snfU > 0 ? lerp(0.90, 1.02, snfU) : lerp(0.80, 0.90, rRise),
+        slash: snfU > 0 ? lerp(0.42, 0.72, snfU) : lerp(0.24, 0.42, rRise),
         side: -1,
-        rot: isSnuff ? lerp(-102, -56, snfU) : -102,
+        rot: snfU > 0 ? lerp(-102, -56, snfU) : lerp(-78, -102, rRise),
       },
       seed: seed + 61, owner: "yulecat.L", ox: x, oy: y, sc: scale, fx,
     });
@@ -1553,15 +1682,16 @@ export function drawYuleCatStalk(opts = {}) {
 
     let out = `<g transform="translate(${P(x, y)}) scale(${f1(fx * scale)}, ${f1(scale)})">${bodySvg}</g>`;
 
-    const hPos = toScreen(64, -164 + breathe, x, y, scale, fx);
+    const hPos = toScreen(64 + uShiftX, -164 + uShiftY * 0.96 + breathe, x, y, scale, fx);
+    const roarTilt = lerp(12, 4, rRise) - snfU * 14;
     out += drawYuleCatHead({
       x: hPos[0], y: hPos[1],
       scale: scale * 0.78,
-      yaw: fx * 0.25,
-      tilt: (isSnuff ? -8 : 6) * fx,
+      yaw: (headYaw !== null ? headYaw : fx * lerp(0.18, 0.28, rRise)),
+      tilt: (headTilt !== null ? headTilt : roarTilt) * fx,
       expr: expr || "roar",
-      eyeSlit: 0.16,
-      jawOpen: jawOpen ?? 0.88,
+      eyeSlit: lerp(0.18, 0.12, rRise),
+      jawOpen: jawOpen ?? lerp(0.76, 0.98, rRise),
       breathPhase,
       facing: fx,
       neck: false,
@@ -1580,16 +1710,101 @@ export function drawYuleCatStalk(opts = {}) {
   const isLunge = mode === "lunge";
   const isEnter = mode === "enter";
 
-  const bodyDrop = isCrouch ? 58 : isLunge ? -24 : isEnter ? 14 : 0;
-  const bodyPitch = isLunge ? -18 : isCrouch ? 8 : isEnter ? 4 : 0;
+  const sAmp = clamp(strideAmp, 0, 1);
+  const cPress = clamp(clawPress, 0, 1);
+  const cCoil = clamp(coil, 0, 1);
+  const lExt = clamp(lungeExt, 0, 1);
+  const rSkid = clamp(recoilSkid, 0, 1);
+  const sDown = clamp(stepDown, 0, 1);
+
+  // Compute 4-beat diagonal feline walk steps (phase offsets: nearFore 0, farHind 0.28, farFore 0.50, nearHind 0.78)
+  const stNF = felineStep(stridePhase, 0.00, sAmp, stepReach, stepLift);
+  const stFH = felineStep(stridePhase, 0.28, sAmp, stepReach * 0.94, stepLift * 0.88);
+  const stFF = felineStep(stridePhase, 0.50, sAmp, stepReach, stepLift);
+  const stNH = felineStep(stridePhase, 0.78, sAmp, stepReach * 0.94, stepLift * 0.88);
+
+  // Recoil skid two-phase kinematics (S30):
+  // Phase 1 (0..0.28): stiff-legged braking skid & forward sniff
+  // Phase 2 (0.28..1.0): violent disgusted spine arch-back & near forepaw recoiling hiss-step backward
+  const hasRecoil = rSkid > 0.001;
+  const rBrake = hasRecoil ? clamp(rSkid / 0.22, 0, 1) * (1 - clamp((rSkid - 0.26) / 0.16, 0, 1)) : 0;
+  const rBackRaw = hasRecoil ? clamp((rSkid - 0.28) / 0.62, 0, 1) : 0;
+  const rBack = rBackRaw * rBackRaw * (3 - 2 * rBackRaw);
+  const rStepLift = hasRecoil ? Math.sin(clamp((rSkid - 0.28) / 0.56, 0, 1) * Math.PI) : 0;
+
+  // Enter window-sill step-down kinematics (S23): haunches start perched higher on sill, forepaws reach down & settle
+  const enterRearLift = isEnter ? (1 - clamp(sDown / 0.82, 0, 1)) * 64 : 0;
+  const enterSettle = isEnter
+    ? (Math.sin(clamp((sDown - 0.30) / 0.28, 0, 1) * Math.PI) * 14 +
+       Math.sin(clamp((sDown - 0.66) / 0.26, 0, 1) * Math.PI) * 10)
+    : 0;
+
+  // S25 claw-press weight transfer onto forward-reaching near foreleg
+  const pressReach = clamp(cPress / 0.44, 0, 1);
+  const pressReachS = pressReach * pressReach * (3 - 2 * pressReach);
+  const pressLift = Math.sin(pressReach * Math.PI);
+  const pressWeight = clamp((cPress - 0.40) / 0.55, 0, 1);
+  const pressWeightS = pressWeight * pressWeight * (3 - 2 * pressWeight);
+
+  // Dynamic body drop, pitch, scapula roll, spine flexion, & coiled tremor
+  const coilTremor = cCoil > 0.25 ? Math.sin(t * 24 + seed) * 1.8 * cCoil : 0;
+  const scapRoll = (stNF.load * 18 + stFF.load * 10) * sAmp;
+  const hipRoll = (stNH.load * 12 + stFH.load * 7) * sAmp;
+  const spineWave = Math.sin(stridePhase * Math.PI * 2) * 7.5 * sAmp;
+
+  const baseDrop = isCrouch
+    ? (50 + cCoil * 38 + pressWeightS * 12 - rBack * 32)
+    : isLunge
+      ? lerp(44, -24, lExt)
+      : isEnter
+        ? (12 + enterSettle)
+        : (Math.sin(stridePhase * Math.PI * 4) * 5 * sAmp);
+  const bodyDrop = baseDrop + coilTremor;
+
+  const bodyPitch = isLunge
+    ? lerp(8, -18, lExt)
+    : isCrouch
+      ? (8 + cCoil * 10 + pressWeightS * 5 - rBrake * 5 - rBack * 24)
+      : isEnter
+        ? lerp(16, 2, sDown)
+        : (Math.sin(stridePhase * Math.PI * 2 - 0.4) * 2.6 * sAmp);
+
+  // Haunch backward bunch + upward spring wedge during pre-pounce coil (S27/S28) & spine stretch during lunge (S29)
+  const haunchShiftX = isCrouch ? (-cCoil * 36 - rBack * 14) : isLunge ? lerp(-28, 10, lExt) : 0;
+  const coilHaunchLift = isCrouch ? cCoil * 34 : 0;
+  const chestShiftX = isLunge ? lerp(-10, 22, lExt) : isCrouch ? (pressWeightS * 10 - rBack * 26) : 0;
+  const rotDeg = bodyPitch * fx;
 
   let bodySvg = "";
 
-  // 1. Long whip-like curling tail behind haunches
-  const tBase = [-188, -32 + bodyDrop];
-  const tailPts = isLunge
-    ? [tBase, [-258, -16], [-322, 18], [-374, 44 + wag * 0.6]]
-    : [tBase, [-252, -2 + bodyDrop], [-298, 48 + bodyDrop * 0.5], [-344, 34 + wag * 0.5], [-368, -22 + wag]];
+  // 1. Multi-segment traveling S-wave tail behind haunches (snakes sinuously like a stalking panther!)
+  const tBase = [-188 + haunchShiftX, -32 + bodyDrop - coilHaunchLift - enterRearLift * 0.6 - hipRoll * 0.5 - rBack * 18];
+  const tailFreq = isLunge ? 5.2 : (cCoil > 0.1 ? 5.2 : (hasRecoil ? 5.8 : 2.6));
+  const tailAmp = 10 + Math.abs(tailWag) * 18 + cCoil * 26 + sAmp * 12 + rBack * 22;
+  const tailBase = isLunge
+    ? [
+        tBase,
+        [tBase[0] - 66, lerp(-8 + bodyDrop * 0.5, -18, lExt)],
+        [tBase[0] - 132, lerp(28 + bodyDrop * 0.4, 14, lExt)],
+        [tBase[0] - 186, lerp(16 + bodyDrop * 0.3, 40, lExt)],
+        [tBase[0] - 224, lerp(-18, 24, lExt)],
+      ]
+    : [
+        tBase,
+        [tBase[0] - 58, tBase[1] + 24 - rBack * 32 - cCoil * 18],
+        [tBase[0] - 108, tBase[1] + 64 - rBack * 76 - cCoil * 28],
+        [tBase[0] - 152, tBase[1] + 46 - rBack * 108 + cCoil * 14],
+        [tBase[0] - 184, tBase[1] - 8 - rBack * 112 + cCoil * 24],
+      ];
+  const tailPts = tailBase.map((pt, i) => {
+    if (i === 0) return pt;
+    const u = i / (tailBase.length - 1);
+    const env = u * u * 0.85 + u * 0.30;
+    const ph = t * tailFreq - i * 0.86 + stridePhase * Math.PI * 2;
+    const dyW = Math.sin(ph) * tailAmp * env + wag * 0.35 * u;
+    const dxW = Math.cos(ph * 0.72) * tailAmp * 0.28 * env;
+    return [pt[0] + dxW, pt[1] + dyW];
+  });
   const tL = [], tR = [];
   for (let i = 0; i < tailPts.length; i++) {
     const u = i / (tailPts.length - 1);
@@ -1604,95 +1819,246 @@ export function drawYuleCatStalk(opts = {}) {
   bodySvg += drawGlacierVeins([{ pts: [tailPts[0], tailPts[1], tailPts[2]], sub: true }], { w: 2.0, glow: false, seed: seed + 11 });
   bodySvg += furInk(tailD, 3.2, seed + 13);
 
-  // 2. Far Hind Leg
-  const fHip = [-146, -12 + bodyDrop];
-  const fKnee = isLunge ? [-216, 48] : isCrouch ? [-198, 66] : [-176, 56 + bodyDrop * 0.4];
-  const fAnk = isLunge ? [-282, 118] : isCrouch ? [-162, 134] : [-138, 136];
-  bodySvg += drawSpiderLimb(fHip, fKnee, fAnk, {
+  // 2. Far Hind Leg (2-bone IK solved — digitigrade rear-pointing hock!)
+  const fHip = [-146 + haunchShiftX, -12 + bodyDrop * 0.76 - coilHaunchLift * 0.85 - enterRearLift * 0.72 - stFH.load * 7 * sAmp];
+  const fAnkBaseX = isLunge
+    ? lerp(-162, -278, lExt)
+    : isCrouch
+      ? (-160 - rBack * 26)
+      : (-138 + stFH.dx);
+  const fAnkBaseY = isLunge
+    ? lerp(136, 118, lExt)
+    : isCrouch
+      ? (136 - Math.sin(clamp((rSkid - 0.44) / 0.36, 0, 1) * Math.PI) * 30)
+      : (136 - enterRearLift * 0.85 + stFH.dy);
+  const fhL1 = isLunge ? lerp(88, 114, lExt) : isCrouch ? lerp(94, 88, cCoil) : 96;
+  const fhL2 = isLunge ? lerp(92, 118, lExt) : isCrouch ? lerp(98, 92, cCoil) : 100;
+  const fHindIK = solveIK2(fHip, [fAnkBaseX, fAnkBaseY], fhL1, fhL2, 1);
+  bodySvg += drawSpiderLimb(fHip, fHindIK.mid, fHindIK.end, {
     w0: 36, w1: 21, w2: 14, back: true, veins: true,
-    pawOpts: { scale: 0.44, spread: 0.5, side: 1, rot: isLunge ? 42 : -8 },
-    seed: seed + 17, owner: "yulecat.legR", isLeg: true, ox: x, oy: y, sc: scale, fx,
+    pawOpts: {
+      scale: 0.44,
+      spread: isLunge ? lerp(0.55, 0.70, lExt) : stFH.spread * 0.82,
+      side: 1,
+      rot: isLunge ? lerp(-8, 42, lExt) : (-8 + stFH.rotOff),
+    },
+    seed: seed + 17, owner: "yulecat.legR", isLeg: true, planted: !stFH.inSwing && !isLunge, ox: x, oy: y, sc: scale, fx, rotDeg,
   }).svg;
 
-  // 3. Far Foreleg
-  const fSh = [92, -36 + bodyDrop];
-  const fEl = isLunge ? [188, -28] : isCrouch ? [182, 54] : isEnter ? [168, 42] : [148, 34 + bodyDrop * 0.4];
-  const fWr = isLunge ? [276, 8] : isCrouch ? [256, 128] : isEnter ? [238, 124] : [206, 134];
-  const farFore = drawSpiderLimb(fSh, fEl, fWr, {
+  // 3. Far Foreleg (2-bone IK solved — creeping feline shoulder roll, zero ground slip!)
+  const fSh = [92 + chestShiftX + stFF.dx * 0.12 * sAmp, -36 + bodyDrop * 0.56 - stFF.load * 11 * sAmp - cCoil * 10];
+  let fWrTarget;
+  if (isLunge) {
+    fWrTarget = [lerp(186, 254, lExt), lerp(124, 16, lExt)];
+  } else if (isCrouch) {
+    // Braking skid plants far foreleg forward; recoil lifts & steps it back cleanly
+    const fRecLift = hasRecoil ? Math.sin(clamp((rSkid - 0.52) / 0.38, 0, 1) * Math.PI) * 38 : 0;
+    const fRecStep = hasRecoil ? lerp(0, -38, clamp((rSkid - 0.50) / 0.42, 0, 1)) : 0;
+    fWrTarget = [232 + rBrake * 26 + fRecStep - pressWeightS * 8, 130 - fRecLift];
+  } else if (isEnter) {
+    // Steps down onto kitchen planks first (sDown 0..0.46) with distinct alternating paw lift
+    const eDown = clamp(sDown / 0.44, 0, 1);
+    const eLift = Math.sin(eDown * Math.PI) * 44;
+    fWrTarget = [lerp(188, 224, eDown) + stFF.dx * 0.65, lerp(96, 134, eDown) - eLift + stFF.dy * 0.75];
+  } else {
+    fWrTarget = [174 + stFF.dx, 134 + stFF.dy];
+  }
+  const ffL1 = isLunge ? lerp(98, 114, lExt) : isCrouch ? lerp(104, 96, cCoil) : 108;
+  const ffL2 = isLunge ? lerp(102, 118, lExt) : isCrouch ? lerp(108, 100, cCoil) : 112;
+  const fForeIK = solveIK2(fSh, fWrTarget, ffL1, ffL2, 1);
+  const farFore = drawSpiderLimb(fSh, fForeIK.mid, fForeIK.end, {
     w0: 38, w1: 24, w2: 16, back: true, veins: true,
-    pawOpts: { scale: 0.54, spread: isLunge ? 0.90 : 0.68, side: 1, rot: isLunge ? -64 : -28 },
-    seed: seed + 29, owner: "yulecat.R", ox: x, oy: y, sc: scale, fx,
+    pawOpts: {
+      scale: 0.54,
+      spread: isLunge ? lerp(0.70, 0.92, lExt) : isCrouch ? lerp(0.72, 0.92, Math.max(cCoil, rBrake)) : stFF.spread,
+      clawScratches: (isCrouch && (cCoil > 0.55 || rBrake > 0.35)),
+      side: 1,
+      rot: isLunge ? lerp(-26, -62, lExt) : (-26 + stFF.rotOff - rBrake * 10),
+    },
+    seed: seed + 29, owner: "yulecat.R", ox: x, oy: y, sc: scale, fx, rotDeg,
   });
   bodySvg += farFore.svg;
 
-  // 4. Gaunt Arched Emaciated Feline Torso + Diagonal Ribcage + Glacier Veins
-  const archY = isCrouch ? -78 : isLunge ? -118 : -118 + bodyDrop * 0.5;
+  // 4. Gaunt Arched Emaciated Feline Torso + Rolling Scapula + Diagonal Ribcage + Glacier Veins
+  const archY = isCrouch
+    ? (-76 - cCoil * 34 - rBack * 44 + pressWeightS * 8)
+    : isLunge
+      ? lerp(-88, -120, lExt)
+      : (-114 + bodyDrop * 0.45 - spineWave);
+  const scapY = archY - 12 - scapRoll - cCoil * 8 - rBack * 14;
+  const rumpY = -88 + bodyDrop * 0.7 - coilHaunchLift * 1.15 - enterRearLift * 0.72 - hipRoll + rBack * 6;
   const torsoPts = [
-    [-204, -22 + bodyDrop], [-162, -88 + bodyDrop * 0.7], [-58, archY],
-    [68, archY - 12], [148, -64 + bodyDrop * 0.7], [156, 4 + bodyDrop * 0.8],
-    [76, 36 + bodyDrop * 0.8], [-22, 16 + bodyDrop * 0.8], [-118, 24 + bodyDrop * 0.8],
-    [-196, 34 + bodyDrop * 0.8],
+    [-204 + haunchShiftX, -22 + bodyDrop - coilHaunchLift * 0.9 - enterRearLift * 0.72],
+    [-162 + haunchShiftX, rumpY],
+    [-58 + haunchShiftX * 0.45, archY],
+    [68 + chestShiftX * 0.75, scapY],
+    [148 + chestShiftX, -64 + bodyDrop * 0.65 + cCoil * 16 - rBack * 24 + pressWeightS * 10],
+    [156 + chestShiftX, 4 + bodyDrop * 0.78 + cCoil * 16 - rBack * 20 + pressWeightS * 12],
+    [76 + chestShiftX * 0.6, 36 + bodyDrop * 0.8 + cCoil * 16 - rBack * 16],
+    [-22 + haunchShiftX * 0.25, 16 + bodyDrop * 0.78 - coilHaunchLift * 0.35 - rBack * 28 + spineWave * 0.6],
+    [-118 + haunchShiftX * 0.7, 24 + bodyDrop * 0.78 - coilHaunchLift * 0.65 - enterRearLift * 0.4],
+    [-196 + haunchShiftX, 34 + bodyDrop * 0.78 - coilHaunchLift * 0.8 - enterRearLift * 0.55],
   ];
   const torsoD = shaggyPath(torsoPts, { amp: 10, step: 25, seed: seed + 37, sweepX: -0.6, sweepY: -0.2 });
   const scid = uid("yst");
   bodySvg += `<clipPath id="${scid}"><path d="${torsoD}"/></clipPath>`;
   bodySvg += `<path d="${torsoD}" fill="${C.pelt}"/>`;
   bodySvg += `<g clip-path="url(#${scid})">`;
-  bodySvg += `<path d="M-196,-48 Q-44,${f1(archY - 24)} 152,-72 L138,-14 Q-16,-36 -184,8 Z" fill="${C.peltMid}" opacity="0.82"/>`;
-  bodySvg += `<path d="M-148,-4 Q-26,-18 86,2 L74,48 L-142,46 Z" fill="${C.peltDeep}" opacity="0.86"/>`;
-  bodySvg += drawRibcage(-14, -34 + bodyDrop * 0.65, 6, 128, 86, -12, 1);
+  bodySvg += `<path d="M${P(-196 + haunchShiftX, -48 + bodyDrop * 0.65 - enterRearLift * 0.5)} Q${P(-44, archY - 24)} ${P(152 + chestShiftX, -72 + bodyDrop * 0.6)} L${P(138 + chestShiftX, -14 + bodyDrop * 0.7)} Q${P(-16, -36 + bodyDrop * 0.6)} ${P(-184 + haunchShiftX, 8 + bodyDrop * 0.7)} Z" fill="${C.peltMid}" opacity="0.82"/>`;
+  // Sculpted creeping big-cat shoulder blade (scapula) contour ridge rolling visibly upward during stance!
+  const scX = 76 + chestShiftX * 0.8;
+  const scY = scapY + 26;
+  bodySvg += `<path d="M${P(scX - 36, scY + 34)} Q${P(scX - 10, scY - 12)} ${P(scX + 26, scY + 4)} Q${P(scX + 34, scY + 36)} ${P(scX + 8, scY + 52)} Z" fill="${C.peltMid}" opacity="${f1(0.55 + (scapRoll / 22) * 0.35)}"/>`;
+  bodySvg += `<path d="M${P(scX - 28, scY + 22)} Q${P(scX - 4, scY - 10)} ${P(scX + 24, scY + 8)}" fill="none" stroke="${C.peltHi}" stroke-width="${f1(3.8 + scapRoll * 0.14)}" stroke-linecap="round" opacity="${f1(0.42 + (scapRoll / 22) * 0.40)}"/>`;
+  bodySvg += `<path d="M${P(-148 + haunchShiftX * 0.6, -4 + bodyDrop * 0.75)} Q${P(-26, -18 + bodyDrop * 0.75)} ${P(86 + chestShiftX * 0.5, 2 + bodyDrop * 0.78)} L${P(74 + chestShiftX * 0.4, 48 + bodyDrop * 0.8)} L${P(-142 + haunchShiftX * 0.6, 46 + bodyDrop * 0.8)} Z" fill="${C.peltDeep}" opacity="0.86"/>`;
+  bodySvg += drawRibcage(-14 + (haunchShiftX + chestShiftX) * 0.3, -34 + bodyDrop * 0.65 - enterRearLift * 0.25 + breathe * 0.45, 6, 128 + (isLunge ? lExt * 14 : 0), 86 + Math.sin(t * 2.6) * 2.5, -12 + bodyPitch * 0.35, 1);
   bodySvg += drawGlacierVeins([
-    { pts: [[56, archY + 8], [84, -64 + bodyDrop * 0.6], [112, -24 + bodyDrop * 0.7]] },
-    { pts: [[84, -64 + bodyDrop * 0.6], [44, -44 + bodyDrop * 0.6]], sub: true },
-    { pts: [[-144, -62 + bodyDrop * 0.7], [-164, -18 + bodyDrop * 0.8], [-134, 14 + bodyDrop * 0.8]] },
-    { pts: [[-164, -18 + bodyDrop * 0.8], [-190, 2 + bodyDrop * 0.8]], sub: true },
+    { pts: [[56 + chestShiftX * 0.6, scapY + 18], [84 + chestShiftX * 0.7, -64 + bodyDrop * 0.6], [112 + chestShiftX * 0.8, -24 + bodyDrop * 0.7]] },
+    { pts: [[84 + chestShiftX * 0.7, -64 + bodyDrop * 0.6], [44 + chestShiftX * 0.5, -44 + bodyDrop * 0.6]], sub: true },
+    { pts: [[-144 + haunchShiftX, rumpY + 26], [-164 + haunchShiftX, -18 + bodyDrop * 0.78 - enterRearLift * 0.45], [-134 + haunchShiftX, 14 + bodyDrop * 0.8 - enterRearLift * 0.35]] },
+    { pts: [[-164 + haunchShiftX, -18 + bodyDrop * 0.78 - enterRearLift * 0.45], [-190 + haunchShiftX, 2 + bodyDrop * 0.8 - enterRearLift * 0.45]], sub: true },
   ], { w: 3.2, seed: seed + 43 });
   bodySvg += `</g>`;
   bodySvg += furInk(torsoD, 3.8, seed + 41);
 
-  // 5. Organic frost-tipped dorsal spikes along arched spine
+  // 5. Organic frost-tipped dorsal spikes bristling along arched/flexing spine
   bodySvg += drawDorsalSpikes([
-    [-168, -82 + bodyDrop * 0.7], [-68, archY + 2], [44, archY - 12], [128, -74 + bodyDrop * 0.7],
-  ], { height: 40, count: 14, sweep: -0.70, seed: seed + 47, side: -1 });
+    [-168 + haunchShiftX, rumpY + 6],
+    [-68 + haunchShiftX * 0.45, archY + 2],
+    [44 + chestShiftX * 0.65, scapY + 2],
+    [128 + chestShiftX, -74 + bodyDrop * 0.65 + cCoil * 14 - rBack * 22],
+  ], { height: 40 + cCoil * 19 + rBack * 16, count: 14, sweep: -0.70 + cCoil * 0.16 + rBack * 0.20, seed: seed + 47, side: -1 });
 
   // Feathered frost-silver chest ruff under neck
-  bodySvg += drawFrostRuff(116, 14 + bodyDrop * 0.8, { width: 108, length: 54, count: 7, tiltDeg: -10, dir: 1, seed: seed + 51 });
+  bodySvg += drawFrostRuff(116 + chestShiftX, 14 + bodyDrop * 0.78 + cCoil * 14 - rBack * 20 + pressWeightS * 10, {
+    width: 108, length: 54, count: 7, tiltDeg: -10 - rBack * 14, dir: 1, seed: seed + 51,
+  });
 
-  // 6. Near Hind Leg
-  const nHip = [-156, -8 + bodyDrop];
-  const nKnee = isLunge ? [-238, 64] : isCrouch ? [-216, 78] : [-204, 62 + bodyDrop * 0.35];
-  const nAnk = isLunge ? [-314, 134] : isCrouch ? [-184, 142] : [-174, 144];
-  bodySvg += drawSpiderLimb(nHip, nKnee, nAnk, {
+  // 6. Near Hind Leg (2-bone IK solved — real 4-beat step, deep coil bunch, or explosive lunge extension!)
+  const nHip = [-156 + haunchShiftX, -8 + bodyDrop * 0.76 - coilHaunchLift * 0.85 - enterRearLift * 0.74 - stNH.load * 8 * sAmp];
+  const nAnkBaseX = isLunge
+    ? lerp(-184, -308, lExt)
+    : isCrouch
+      ? (-182 - rBack * 22)
+      : (-168 + stNH.dx);
+  const nAnkBaseY = isLunge
+    ? lerp(142, 130, lExt)
+    : isCrouch
+      ? (142 - Math.sin(clamp((rSkid - 0.36) / 0.34, 0, 1) * Math.PI) * 28)
+      : (144 - enterRearLift * 0.88 + stNH.dy);
+  const nhL1 = isLunge ? lerp(90, 118, lExt) : isCrouch ? lerp(96, 90, cCoil) : 98;
+  const nhL2 = isLunge ? lerp(94, 122, lExt) : isCrouch ? lerp(100, 94, cCoil) : 102;
+  const nHindIK = solveIK2(nHip, [nAnkBaseX, nAnkBaseY], nhL1, nhL2, 1);
+  bodySvg += drawSpiderLimb(nHip, nHindIK.mid, nHindIK.end, {
     w0: 44, w1: 24, w2: 16, back: false, veins: true,
-    pawOpts: { scale: 0.48, spread: 0.54, side: -1, rot: isLunge ? 48 : -10 },
-    seed: seed + 59, owner: "yulecat.legL", isLeg: true, ox: x, oy: y, sc: scale, fx,
+    pawOpts: {
+      scale: 0.48,
+      spread: isLunge ? lerp(0.56, 0.74, lExt) : stNH.spread * 0.84,
+      side: -1,
+      rot: isLunge ? lerp(-10, 46, lExt) : (-10 + stNH.rotOff),
+    },
+    seed: seed + 59, owner: "yulecat.legL", isLeg: true, planted: !stNH.inSwing && !isLunge, ox: x, oy: y, sc: scale, fx, rotDeg,
   }).svg;
 
-  // 7. Near Foreleg (balanced feline shoulder->elbow->wrist proportions; lunge claws frame cleanly below roaring snout!)
-  const nSh = [72, -32 + bodyDrop];
-  const nEl = isLunge ? [174, 14 - pRaise * 18] : isCrouch ? [24, 96] : isEnter ? [24, 68] : [36, 56 + bodyDrop * 0.35];
-  const nWr = isLunge ? [272, 48 - pRaise * 24] : isCrouch ? [126, 142] : isEnter ? [124, 138] : [114, 144];
-  const nearFore = drawSpiderLimb(nSh, nEl, nWr, {
+  // 7. Near Foreleg (2-bone IK solved — diagonal prowl step, S25 deliberate claw-press, S27/S28 anchored coil,
+  // S29 wide lunge slash, or S30 braking skid -> recoiling hiss-step!)
+  const nSh = [
+    72 + chestShiftX + stNF.dx * 0.14 * sAmp + pressReachS * 12,
+    -32 + bodyDrop * 0.54 - stNF.load * 13 * sAmp - cCoil * 10 + pressWeightS * 14 - rBack * 14,
+  ];
+  let nWrTarget;
+  let nPawSpread = stNF.spread;
+  let nPawSlash = 0.08;
+  let nPawRot = -22 + stNF.rotOff;
+  let nPawScratch = false;
+
+  if (isLunge) {
+    nWrTarget = [lerp(136, 244, lExt), lerp(128, 46 - pRaise * 22, lExt)];
+    nPawSpread = lerp(0.72, 0.94, lExt);
+    nPawSlash = lerp(0.10, 0.38, lExt);
+    nPawRot = lerp(-24, -54, lExt);
+  } else if (isCrouch && hasRecoil) {
+    // S30: brake forward -> whip up high into defensive recoiling hiss-step backward -> re-plant
+    const brakeX = 128 + rBrake * 44;
+    const stepBackX = lerp(brakeX, 66, clamp((rSkid - 0.28) / 0.56, 0, 1));
+    nWrTarget = [stepBackX, 142 - rStepLift * 68];
+    nPawSpread = lerp(0.78, 0.96, Math.max(rBrake, rStepLift));
+    nPawSlash = rStepLift * 0.38;
+    nPawRot = -20 - rBrake * 12 + rStepLift * 30;
+    nPawScratch = rBrake > 0.35;
+  } else if (isCrouch && cPress > 0.001) {
+    // S25: deliberately lift near forepaw, reach toward kneeling Amma, and press 5 scythe-claws slowly into planks!
+    nWrTarget = [lerp(116, 192, pressReachS), 142 - pressLift * 44 + pressWeightS * 3];
+    nPawSpread = pressReach < 1 ? lerp(0.70, 0.50, pressLift) : lerp(0.64, 0.96, pressWeightS);
+    nPawSlash = lerp(0.08, 0.28, pressWeightS);
+    nPawRot = lerp(-22, -16, pressReachS) + pressLift * 22 - pressWeightS * 12;
+    nPawScratch = pressWeightS > 0.52;
+  } else if (isCrouch) {
+    // S27/S28: front paws firmly anchored as haunches bunch high & chest drops low!
+    nWrTarget = [128, 142];
+    nPawSpread = lerp(0.72, 0.94, cCoil);
+    nPawSlash = lerp(0.08, 0.24, cCoil);
+    nPawRot = lerp(-22, -32, cCoil);
+    nPawScratch = cCoil > 0.52;
+  } else if (isEnter) {
+    // S23: reaches down second (sDown 0.16..0.72) with bold paw lift & weight settle onto kitchen planks
+    const eDown = clamp((sDown - 0.16) / 0.54, 0, 1);
+    const eLift = Math.sin(eDown * Math.PI) * 48;
+    nWrTarget = [lerp(100, 134, eDown) + stNF.dx * 0.65, lerp(108, 142, eDown) - eLift + stNF.dy * 0.75];
+    nPawSpread = lerp(0.54, 0.86, eDown);
+    nPawRot = -18 + eLift * 0.45 + stNF.rotOff * 0.5;
+  } else {
+    // S24: full 4-beat diagonal prowl walk!
+    nWrTarget = [114 + stNF.dx, 142 + stNF.dy];
+  }
+
+  const nfL1 = isLunge ? lerp(96, 114, lExt) : isCrouch ? lerp(102, 92, cCoil) : 104;
+  const nfL2 = isLunge ? lerp(100, 118, lExt) : isCrouch ? lerp(106, 96, cCoil) : 108;
+  const nForeIK = solveIK2(nSh, nWrTarget, nfL1, nfL2, 1);
+  const nearFore = drawSpiderLimb(nSh, nForeIK.mid, nForeIK.end, {
     w0: 46, w1: 28, w2: 19, back: false, veins: true,
-    pawOpts: { scale: 0.60, spread: isLunge ? 0.90 : 0.72, slash: isLunge ? 0.35 : 0.08, side: -1, rot: isLunge ? -54 : -22 },
-    seed: seed + 67, owner: "yulecat.L", ox: x, oy: y, sc: scale, fx,
+    pawOpts: {
+      scale: 0.60,
+      spread: nPawSpread,
+      slash: nPawSlash,
+      clawScratches: nPawScratch,
+      side: -1,
+      rot: nPawRot,
+    },
+    seed: seed + 67, owner: "yulecat.L", ox: x, oy: y, sc: scale, fx, rotDeg,
   });
   bodySvg += nearFore.svg;
 
-  let out = `<g transform="translate(${P(x, y)}) rotate(${f1(bodyPitch * fx)}) scale(${f1(fx * scale)}, ${f1(scale)})">${bodySvg}</g>`;
+  let out = `<g transform="translate(${P(x, y)}) rotate(${f1(rotDeg)}) scale(${f1(fx * scale)}, ${f1(scale)})">${bodySvg}</g>`;
 
-  // 8. Hero Frost-Mask Head attached forward of shoulders
-  const hLocalX = isCrouch ? 196 : isLunge ? 204 : 186;
-  const hLocalY = isCrouch ? 12 + breathe : isLunge ? -78 + breathe : -44 + bodyDrop * 0.65 + breathe;
-  const hPos = toScreen(hLocalX, hLocalY, x, y, scale, fx, bodyPitch * fx);
+  // 8. Hero Frost-Mask Head attached forward of shoulders (predator-stabilized low prowl, coil drop, lunge thrust, or violent recoil whip!)
+  const hLocalX = isCrouch
+    ? (196 + pressWeightS * 12 + rBrake * 24 - rBack * 38)
+    : isLunge
+      ? lerp(194, 210, lExt)
+      : (186 + Math.sin(stridePhase * Math.PI * 2) * 5 * sAmp);
+  const hLocalY = isCrouch
+    ? (10 + cCoil * 34 + pressWeightS * 16 + rBrake * 8 - rBack * 50 + breathe)
+    : isLunge
+      ? lerp(6, -78, lExt) + breathe
+      : (-44 + bodyDrop * 0.58 + Math.cos(stridePhase * Math.PI * 2) * 3.5 * sAmp + breathe);
+  const hPos = toScreen(hLocalX, hLocalY, x, y, scale, fx, rotDeg);
   const hExpr = expr || (isLunge ? "roar" : isCrouch ? "stalk" : isEnter ? "sniff" : "snarl");
+  const autoHeadTilt = isCrouch
+    ? (12 + pressWeightS * 8 + cCoil * 7 + rBrake * 4 - rBack * 30)
+    : isLunge
+      ? lerp(12, -8, lExt)
+      : isEnter
+        ? lerp(16, 6, sDown)
+        : (6 + Math.sin(stridePhase * Math.PI * 2 + 0.5) * 3.5 * sAmp);
+  const autoHeadYaw = fx * (0.28 + Math.sin(stridePhase * Math.PI * 2) * 0.08 * sAmp - rBack * 0.14);
   out += drawYuleCatHead({
     x: hPos[0], y: hPos[1],
     scale: scale * 0.68,
-    yaw: fx * 0.28,
-    tilt: (isCrouch ? 12 : isLunge ? -8 : 6) * fx,
+    yaw: headYaw !== null ? headYaw : autoHeadYaw,
+    tilt: (headTilt !== null ? headTilt : autoHeadTilt) * fx,
     expr: hExpr,
-    eyeSlit: isLunge ? 0.14 : 0.20,
+    eyeSlit: isLunge ? 0.14 : (cCoil > 0.3 ? lerp(0.20, 0.11, cCoil) : 0.20),
     jawOpen,
     breathPhase,
     facing: fx,
