@@ -1,0 +1,23 @@
+# K3 Leeds moves proof: every finding was looked at in a 12 fps strip; one line per (shot, kind), owner *.
+intended holdBoth ARM_POP * the 12 frame fall by design (director: trunk 70 deg back in 12 f): both hands fly from the bundle to the bed behind her in about 0.3 s
+intended holdBoth HAND_POP * the same 12 frame fall: the mittens travel about 3 head heights back in 0.3 s
+intended holdBoth HAND_SNAP * stock reachTo swaps the mitten pose hold to open at weight 0.55 while the hand travels (hold-board has the same)
+intended holdBoth HAND_SIZE * the stock child hold mitten is 0.44 head heights (P.hand 0.56 x the fist shape), same as hold-board.limb-warns.txt
+intended holdBoth FOOT_UP * the stock one-knee child kneel: rear foot on its toes, shin along the bed (A.kneel, unchanged); the fall keeps the planted foot
+intended holdBoth FOOT_BACK * the stock one-knee child kneel: the rear foot points back along the bed (A.kneel, unchanged)
+intended holdBoth KNEE_BACK * reclined on her elbows the front leg lies forward and its knee rises; the check judges an upright leg
+intended holdBoth LEG_POP * the stock kneel bridge from the rest stand (A.kneel, unchanged) turning to profile at 0.45 s
+intended holdBoth FOOT_OFF * she sits back over her rear heel on the bed in the fall: the pelvis is behind the planted feet by design
+intended openArms FOOT_UP * the stock kneel feet (woman both knees on her heels, child rear foot on its toes); A.kneel unchanged
+intended openArms LEG_POP * the stock kneel bridge from the rest stand turning to profile at 0.45 s (A.kneel unchanged)
+intended openArms FOOT_OFF * the stock one-knee child kneel puts the pelvis behind the planted feet while kneeling
+intended rockBundle ARM_POP * profile only: the near arm goes from the thigh to the cradle, and from the cradle to the mouth, across the body line in 0.5 s
+intended rockBundle ARM_RATIO * profile: the near forearm points along the view axis to the mouth, as earCup and hideFace do
+intended rockBundle HAND_POP * profile: the near mitten turns with the forearm on its way to the mouth
+intended handToMouth CROSS * front view: the hand has to cross the midline to reach the mouth (hideFace does the same)
+intended handToMouth ARM_RATIO * front view foreshortened forearm to the mouth, as earCup and hideFace do
+intended handToMouth ARM_POP * one sample of the hand going up the chest at 62.8 px against the limit 60
+intended handToMouth HAND_POP * one sample of the hand coming up the chest, 70-74 px against the limit 70
+intended headInBed ELBOW_UP * the arm is raised toward the window on purpose: the elbow rises above the shoulder
+intended headInBed HAND_POP * the mitten turns with the forearm as the elbow swings up (1.2 s lift)
+intended holdBoth FOOT_SLIDE * the stock bridge from the rest stand to profile (A.kneel / turn step, unchanged): 5.5 px against 3 at the end of the 0.45 s step

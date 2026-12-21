@@ -1,0 +1,43 @@
+# Jersey Devil: the director's intended lines (limbgate / slicecheck / headcheck). Cut pops at framing cuts are added
+# per shot after the one check pass, from the triage list (never a blanket "*_POP *" line).
+intended * HEAD_TILT devil  horse-skull head hangs across the neck by design (Fable creature, FABLE-CHECK.md)
+intended * HAND_SIZE girl.L  stock child hand by design, 0.44 head heights against the 0.45 gate
+intended * HAND_SIZE girl.R  stock child hand by design, 0.44 head heights against the 0.45 gate
+intended S24 *_POP devil*  dropIn: he falls out of the chimney mouth in one frame, then stepOut on one clock
+intended S24 HAND_EDGE devil.R  first frame of the dropIn, the hand is cut by the hearth mouth clip
+intended S04 *_POP devil*  JD.burst: he uncurls out of the blanket in 60 frames, the fast unfold is the scare (spec 4)
+intended S05 *_POP devil*  JD.wheel + chimneyUp: yaw steps and the leap up the flue are fast by design (spec 5)
+intended S25 *_POP *  framing cut at 69.47 inside the shot, the two framings are not continuous
+intended S25 HEAD_POP devil  framing cut at 69.47 inside the shot, the two framings are not continuous
+intended S27 NECK_POP *  framing cut at 73.90 (F-CLX to F-27) inside the shot, not continuous
+intended S28 NECK_POP *  framing cut at 75.95 (F-CLX to F-LAPW) inside the shot, not continuous
+intended S07 NECK_POP *  framing cut F-MSIT to F-TWO at 17.25, same pose, new camera
+intended S09 *_POP *  framing cut F-TWO to F-MSIT at 28.2 inside the shot, not continuous
+intended S13 NECK_POP *  framing cut 13A to 13B at 40.27 inside the shot, not continuous
+intended S14 ARM_POP *  framing cut at 41.2 inside the shot, the arm starts from the new framing
+intended S14 HAND_POP *  framing cut at 41.2 inside the shot, the hand starts from the new framing
+intended S04 NECK_POP girl  the girl's recoil inside the burst moment, designed with the burst
+intended S02 NECK_POP mother  framing cut A to B at 4.23 inside the shot, not continuous
+intended S24 FOOT_UP mother*  stock kneel on her heels, feet a few px in the dark wide, not readable
+intended S25 FOOT_UP mother*  stock kneel on her heels, feet under the skirt hem behind the girl
+intended S25 FOOT_SLIDE *  framing cut at 69.47 inside the shot, feet re-placed by the new camera
+intended S01 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S02 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S03 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S04 FOOT_UP girl*  kneeling on the bed, the feet are under the nightshirt hem (checked on the stills)
+intended S26 HAND_IN_FACE *  the shoe held up between them overlaps heads on screen by design (girl stands between)
+intended S27 HAND_IN_FACE *  the shoe held up between them overlaps heads on screen by design (girl stands between)
+intended S28 HEAD_POP devil  curlInLap head drop onto her lap, lib move timing
+intended S20 ARM_POP girl*  first frames of shot 20 at 54.90, the cut from 19, she starts from the new framing
+intended S20 HAND_POP girl*  first frames of shot 20 at 54.90, the cut from 19, she starts from the new framing
+intended S10 CUT_TILT mother  framing cut seated to lying head, a new camera on the same moment
+intended S15 CUT_TILT mother  framing cut seated to lying head, a new camera on the same moment
+intended S18 ARM_POP girl*  first frame of shot 18 at 50.00, the cut from 17, she starts from the new framing
+intended S18 HAND_SNAP girl*  first frame of shot 18 at 50.00, the cut from 17, the grip starts in the new shot
+intended S13 CUFF_GAP mother.L  5.2 px against the 4 px gate, named on Jonny's card as a leftover
+intended S14 CUFF_GAP mother.L  5.2 px against the 4 px gate, named on Jonny's card as a leftover
+intended S28 HAND_IN_FACE girl*  first frame of shot 28 at 75.02 only, the cut from 27 (shoe held up between them)
+intended S04 FOOT_BACK girl.R  stock fallBack recline on the bed, the leg reads on the still at 9.0 (looked at)
+intended S04 KNEE_BACK girl.R  stock fallBack recline on the bed, the leg reads on the still at 9.0 (looked at)
+intended S03 FOOT_SLIDE girl.R  4 px against the 3 px gate in one sample, feet under the hem on the bed
+intended S04 FOOT_SLIDE girl.R  4 px against the 3 px gate at the cut 7.77, feet under the hem on the bed

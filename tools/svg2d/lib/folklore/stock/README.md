@@ -85,6 +85,14 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
   the held skin gets loose hair falling past the shoulders.
 - Prop shelf (give-back 11 Dec 2026): Painted Skin (brush, whisk, sword, gourd, lamp, candle, silk, stick) and El Silbón (chili string, tin plate, candle, door bar, bone, water jar, gourd cup, saint print, hat, cuatro, gourds, cowhide stool) hand props are picked by name from `../props/index.mjs` (`prop("pskin-gourd").hold(k)` -> holdProp); their sets are in the set bank (`pskin-*`, `silbon-porch`, `silbon-room` with `.hammock()`, `silbon-backwall`).
 
+### Jersey Devil (11 Dec 2026): pick by name
+- Presets (`presets.mjs`): `girl-linen` (child round/plait/freckles/nightshirt, palette cream: ankle-length linen nightgown via colour key `hemLong`, the brave twelfth child, ~9) and `mother-mobcap` (woman oval/mobCap/worn/blouse, palette madder: linen mob cap, worn-out face, cream shift + madder bodice, Mother Leeds).
+- Slots: woman hair `mobCap` (pouch, 9-scallop frill, band), face `worn` (lids 22 % down + outer-corner droop `sp.droop`, inner brow up 0.05, under-eye wedges, 2 fine lines, no lip colour: tired and sad, not old; fix pass 11 Dec), palette `madder`; child colour key `hemLong`.
+- draw.mjs: pose.expr `smile` (any person, soft closed smile), `blushOp`, eyeSvg option `droop` (default 0: no other face changes).
+- layers.mjs: `shawlCross` (triangular shawl crossed over the chest, woman); `headInBed` takes `arm` (one arm out of the quilt reaching a target) and works with plait hair.
+- hold.mjs `holdBoth` (both hands on one prop, `grip2` in prop cm) + actions rockBundle, handToMouth, fallBack (child kneel), openArms, lapHold (ACTIONS.md "Jersey Devil / Leeds moves"). Proofs: proof/leeds-look.mjs, proof/leeds-moves.mjs.
+- creature (not a slot): the Jersey Devil is ../cast/jersey-devil.mjs (Fable: moves, wall shadow, blanket, door hooves, eye/mouth states; proof cast/jersey-devil-proof.mjs). Sets: bank `rawhead-room` + JD_VIEWS, parts hearth/door/storm/jd-room; props jd-horseshoe, jd-hammer, jd-logs, jd-bucket on the prop shelf.
+
 ### Jorōgumo people (K1, 11 Dec 2026)
 - child palettes `redskirt` (blusa: white top, 7 grey-white neck dots, red skirt #d23a34 / #a3262a with its darker hem band, shoe = skin) and `palenight` (nightshirt #e6e2ee / #c4c0d6, shoe = skin); both carry skin #f2d6bf / #dcb49c. Child face value `plain` (no freckles, no teeth, no plaster).
 - man palette `woodcutter` (indigo shirt #4a5f8c / #34466b, sash = belt #2a3350, grey trousers, dark boots #1f1d26, own skin / hair; `cuff` key kept, the stock tunic cuff is the shade) and hair value `short` (the crop, but from behind the hair runs down to the nape).
