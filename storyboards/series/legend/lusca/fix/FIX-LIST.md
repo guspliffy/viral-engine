@@ -32,3 +32,6 @@
 - 34: standing is fine (no kneel), but he leans back against the pull, both fists, rope tight and trembling; mouth open (breath), looks along the rope.
 - 35 the two hands: second fist closes behind the first (both visible).
 - 36 to 37: fine.
+## p3c
+- 30: a rope stands upright in the air behind Papa's wrist: it must leave his wrist, lie on the water in one shallow curve and run away from us into the hole (thinner with distance), never end in the air.
+- 30: the knife is in Papa's right fist, the fist visible in front of the boy's hands. 31: Papa's hand reads as a mitt: four fingers + thumb with the same drawing as the boy's.

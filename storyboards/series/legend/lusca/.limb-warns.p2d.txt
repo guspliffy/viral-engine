@@ -1,6 +1,0 @@
-intended S07 ARM_POP lusca.drag#0 the dragOff snatches the rope down at 12.04 (the story: it takes the rope): fast by design
-intended S07 ARM_RATIO lusca.drag#0 the dragOff snatches the rope down at 12.04: arm stretches by design
-intended S07 ELBOW_UP lusca.drag#0 the arm is pulled straight down into the black at 12.04: the elbow flips by design
-intended S07 HAND_POP lusca.drag#0 the hand leaves the frame in one step at 12.04: by design
-intended S07 WRIST_BEND lusca.drag#0 the hand turns with the pull at 12.04 as it leaves: by design
-intended S23 ELBOW_UP lusca.w7#0 a far wall arm goes dark while the light dies, 19 px only, not visible
