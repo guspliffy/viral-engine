@@ -1,5 +1,7 @@
 # limb triage, slice p1a (shots 1, 2)
 intended S01 HEAD_TILT boy  he hangs over the rail (trunk 40 deg forward): the neck lies almost level, the head is held up to watch his own fingers (key-I1); looked at in the sheet
 intended S02 HEAD_TILT boy  same leaning pose; head and neck are above the frame in the close-up
-intended S02 ARM_POP boy  the snatch: 5 frames, as the spec asks (2.72 s)
-intended S02 HAND_POP boy  the snatch: 5 frames, as the spec asks (2.72 s)
+intended S02 ARM_POP boy.R  the snatch: 5 frames, as the spec asks (2.72 s)
+intended S02 HAND_POP boy.R  the snatch: 5 frames, as the spec asks (2.72 s)
+intended S02 ARM_POP boy.L  the snatch: the folded far arm lets go with the recoil (leanOver's own move), above the frame
+intended S02 HAND_POP boy.L  the snatch: the folded far arm lets go with the recoil (leanOver's own move), above the frame
