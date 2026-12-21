@@ -168,7 +168,9 @@ function head(o, C, who) {
   });
   if (girl) { const c = keyed([[[-.34, -.2], [-.36, -.08], [-.42, .05], [-.42, .05], [-.42, .05]], [[-.23, -.1], [-.3, -.02], [-.38, .08], [-.44, .13], [-.47, .16]], [[-.1, -.12], [-.2, -.02], [-.3, .08], [-.38, .14], [-.42, .17]], [[0, -.12], [-.06, 0], [-.14, .1], [-.2, .16], [-.24, .2]], [[-.2, -.12], [-.22, 0], [-.25, .1], [-.28, .16], [-.3, .2]]], a).map((p) => P(p, 0)); hairCap += brush(c, [.0, .035, .05, .035, 0].map((v) => v * k), M.sheen, .9); }
   const peak = sk[0], crown = K("cap")[0];
-  hairCap += line(curve([P(crown, .02), P([lerp(crown[0], peak[0], .55) + .012, lerp(crown[1], peak[1], .5)], .2), P(peak, .34)], [], false), li * 1.2, M.hairS) + `</g>` + line(capD, lw);
+  hairCap += line(curve([P(crown, .02), P([lerp(crown[0], peak[0], .55) + .012, lerp(crown[1], peak[1], .5)], .2), P(peak, .34)], [], false), li * 1.2, M.hairS) + `</g>`;
+  const hm = o.hair?.mode ?? (girl ? "plaits" : "side"), open = hm !== "plaits" && hm !== "none" && !(hm === "side" || hm === "loose"), up = [5, 4, 3, 2, 1, 0, 11, 10, 9, 8, 7].map((i) => cap[i]);
+  hairCap += open ? line(curve(up.slice(1, -1), [], false), lw) : line(capD, lw);
   // ---- ears ----
   const ear = (key, far) => {
     const [ex, ey, es] = K(key); if (far && a > 22 && a < 150) return "";
