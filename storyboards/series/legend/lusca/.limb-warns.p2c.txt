@@ -1,0 +1,19 @@
+# limb triage for slice p2c (shots 20-21), 21 Dec 2026
+intended S20 ARM_RATIO lusca.r0#0  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
+intended S20 ARM_RATIO lusca.r0#1  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
+intended S20 ARM_RATIO lusca.r1#0  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
+intended S20 ARM_RATIO lusca.r1#1  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
+intended S20 WRIST_BEND lusca.r0#0  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
+intended S20 WRIST_BEND lusca.r0#1  the Lusca's arm is an octopus arm (no elbow): upper/forearm and wrist angle do not apply
+intended S20 HAND_EDGE lusca.rip#0  the pale arm is dragged in from the frame edge by the rip at 46.9: the edge entry is the move
+intended S20 FOOT_BACK papa.L#0  frozen run pose in the air (thrownPair at its start): legs trail behind, the feet follow the fall
+intended S20 FOOT_BACK papa.R#0  frozen run pose in the air (thrownPair at its start): legs trail behind, the feet follow the fall
+intended S20 FOOT_BACK boy.L#0  frozen run pose in the air (thrownPair at its start): legs trail behind, the feet follow the fall
+intended S20 FOOT_BACK boy.R#0  frozen run pose in the air (thrownPair at its start): legs trail behind, the feet follow the fall
+intended S20 NECK_POP papa#0  the cut from the seated rip (20A) to the thrown body in the air (20B) at 47.80: a new pose on a hard cut
+intended S20 HEAD_TILT papa#0  thrown body tipped 40-55 deg in the air: head and neck follow the fall
+intended S21 HEAD_TILT papa#0  prone in profile, face to the sand: the head lies level while the neck is flat
+intended S20 NECK_POP boy#0  the cut from the seated rip (20A) to the thrown body in the air (20B) at 47.80: a new pose on a hard cut
+intended S20 HEAD_TILT boy#0  thrown body tipped 40-55 deg in the air: head and neck follow the fall
+intended S21 HEAD_TILT boy#0  prone in profile, face to the sand: the head lies level while the neck is flat
+intended S21 ARM_POP papa.R#0  the ring takes them at 49.9 and they slip 30 cm back (slip): the arm jerks with the slide
