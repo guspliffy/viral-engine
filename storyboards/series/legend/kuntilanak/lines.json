@@ -83,7 +83,7 @@
    "L25",
    "K",
    "I can't. She's my mama.",
-   "clear, full voice, crying a little, firm"
+   "loud, shouting back, crying, full strong voice"
   ],
   [
    "L10",
@@ -149,7 +149,7 @@
    "L20",
    "K",
    "Come back, Mama.",
-   "crying, tender"
+   "clear, full voice, crying, pleading"
   ],
   [
    "L21",
@@ -167,11 +167,12 @@
    "L23",
    "K",
    "Pull it out, Mama. It hurts.",
-   "sweet, calm, a small smile"
+   "bright, clear, full voice, sweet, smiling"
   ]
  ],
  "say": {
   "L04": "It's all that keeps a Koontee-lahnuck human.",
-  "L19": "Quiet, is close."
+  "L19": "Quiet, is close.",
+  "L25": "I can't! She's my mama!"
  }
 }
