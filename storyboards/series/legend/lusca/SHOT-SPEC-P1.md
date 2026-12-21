@@ -121,7 +121,7 @@ SHOT 5  7.60-9.50  [p1b]  A F-TILT 7.60-8.70, B F-SLIDE 8.70-9.50  (L03 at 8.00,
 STORY: the water DROPS, the anchor rope snaps tight, the bow is dragged under right beside the boy; everything slides; he tumbles toward the water.
 BEFORE THE CUT: (B) his feet and hips in the black foam at the bow, his right arm stretched up the rope.
 A WHERE: side view, bow right. Papa X 45, k 138: at 7.70 thrown back, his right hand grabs the middle thwart, the left arm flies out with the rope; now facing RIGHT (yaw 40), f (241, 885). The boy at X 95 -> 130.
-A ACTING: 7.70-8.03 the surface drops (x.breath), pitch 0 -> 27 -> 24 (x.pose); anchorLine from slack to `taut` at 7.75 (from the cleat steep down to the right, shaking 4 px); foam over the bow from 7.90; bucket tips and slides (7.85), 4 fish slide with `pull`/tilt to the bow, one over the side; the boy is torn off the gunwale
+A ACTING: 7.70-8.03 the surface drops (x.breath), pitch 0 -> 27 -> 24 (x.pose); anchorLine from slack to `taut` at 7.75 (from the cleat steep down to the right, shaking 4 px); foam over the bow from 7.90; bucket tips and slides (7.85), the 6 fish slide with the tilt to the bow, two go over; the boy is torn off the gunwale
   backwards: sits down hard on the boards (8.05) and slides feet first from X 95 to X 130 by 8.70 (stock sit pose, trunk 25 deg back, arms up and out, expr fear, seat point follows boatPoint([X(t), 10, -2])). Papa "The anchor!" (expr shout).
   Shake 8 px 7.75-8.15. The near gunwale hides both below the hips.
 B ACTING: closer: the boy slides X 130 -> 150, water up to his waist at 9.10 (foam front over him, spray), looks up left to Papa; his RIGHT arm goes up the rope (reachTo toward (150, 1010)); Papa's left forearm + fist with the rope loop come in from the left edge at y ~1050, reaching (at 9.2-9.5). The rope between: nearly straight.
@@ -157,7 +157,7 @@ NOT: short (1.7 s): no detail that needs reading but eye + boat + shadow. CHECK:
 
 SHOT 9  15.80-18.50  [p1d]  A F-HUNGRY 15.80-17.60, B F-ROWRIM 17.60-18.50  (L05: "But they were hungry." 16.62-17.52)
 STORY: why they were there: a handful of fish. And the edge of the hole is close.
-A WHERE: the boy on the stern thwart, facing us (yaw 30 to the right), k 209, bare feet on the boards, arms round his belly (lap hands), shirt wet; behind him the transom, black water, the moon road. On the floor round his feet: the SIX fish are now FOUR (one went over, one lies still), small and thin; bucket on its side at (300, 1560).
+A WHERE: the boy on the stern thwart, facing us (yaw 30 to the right), k 209, bare feet on the boards, arms round his belly (lap hands), shirt wet; behind him the transom, black water, the moon road. On the floor round his feet: FOUR small fish are left of the six (two went over the bow in 5), thin ones; bucket on its side at (300, 1560).
 A ACTING: with every stroke of x.row the fish slide 60 px toward us and back past his toes; he pulls one foot up (16.4), looks at the fish (16.6), swallows; then his eyes go up to Papa (17.2, toward the right, over the camera). Rope from his right wrist (screen left) out of the frame at the bottom right.
 B WHERE: over his shoulder: Papa rowing hard, k 153; behind the bow the black ends in a pale line, close: sand glowing under clear water left and right of the bow. ACTING: rowSeat goes on in phase; the rim line comes 14 px nearer with each pull.
 LIGHT: lantern + moon half and half. SOUND: oars, wet slide of fish. CHECK: phase of the stroke runs on over the cut (x.row).
@@ -171,7 +171,7 @@ SOUND: strokes on the beat. NOT: no gesture (his hands are on the oars). CHECK: 
 
 SHOT 11  22.90-26.30  [p1d]  A F-BOY 22.90-24.20, B F-LOOKAWAY 24.20-26.30  (L07 at 23.05, the boy: "And the third?" 23.05-24.05; L08 at 24.40, Papa: "Nobody ever came home to tell us." 24.40-26.13)
 STORY: what does the third breath take? Nobody ever came home to tell. Papa cannot look at him.
-A: the boy close, k 247, facing us (yaw 25 right), eyes up to Papa over the camera's right; asks it small, chin down after "third?" (24.05), eyes stay up. Wet curls, the lantern warm on his left cheek (screen right).
+A: the boy close, k 247, facing us (yaw 25 right), eyes up to Papa over the camera's right; asks it small, chin down after "third?" (24.05), eyes stay up. Wet curls, the lantern warm on his whole face from the front (it hangs behind the camera), the moon cold on his hair from behind.
 B: Papa k 177 rowing slower (effort .5), the boy's dark head at the left edge. At 24.30 Papa turns his face AWAY from the boy (head yaw 25 -> 48, to the right, down at the oar blade) and says the line to the water; 26.13 jaw shut, one swallow; he never looks at him. The boy's head sinks 0.1 hh at 25.9.
 SOUND: music thins out, gone at 26.10. NOT: no comfort in his face, no tears. CHECK: B: his eyes are on the oar, not on the boy, in every frame.
 
