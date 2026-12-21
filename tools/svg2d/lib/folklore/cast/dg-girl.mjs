@@ -120,7 +120,7 @@ const P = {
     return { R, p, yaw: 90, kind: "side", legs: sideLegs(R, c, st), near: { S: [-12, -318], G: [79, -322], elbow: [8, -238], l: [0.68, 0.76], pose: "palmSide", ang: -66, fix: true, bend: 1 }, far: st.far && { S: [12, -300], W: [60, -260], bend: 1, l: [0.68, 0.74], layer: "back" } }; },
   paneSit(st, c) { const R = rig(st, [0, 0], bow(-6, -232, 110, 9 + (st.lean ?? 0), st)), p = sitParts(R, c, st), a = (st.stir ?? 0) * TAU, e = [Math.cos(a) * 3.2 * (st.stir ? 1 : 0), Math.sin(a) * 1.4 * (st.stir ? 1 : 0)];
     return { R, p, yaw: 90, kind: "side", legs: leg(R, c, st, [24, -120], [22, -100], "side", { id: 0, far: true, planted: true }) + leg(R, c, st, [48, -120], [46, -100], "side", { id: 1, planted: true }),
-      near: { S: [-14, -318], W: [0, -247], elbow: [-50, -242], l: [0.72, 0.6], pose: "rest", ang: -10, bend: 1, patch: 1.3 }, far: { S: [14, -296], G: [42 + e[0], -296 + e[1]], elbow: [58 + e[0] * 0.4, -240], l: [0.7, 0.6], pose: "hold", ang: -34, side: -1, fix: true, bend: 1, layer: "split", patch: 1.3, holds: "spoon", held: st.spoon === false ? null : spoonAt(R, c, { ang: 16 + e[0] }) } }; },
+      near: { S: [-14, -318], W: [0, -247], elbow: [-50, -242], l: [0.72, 0.6], pose: "rest", ang: -10, bend: 1, patch: 1.3 }, far: { S: [14, -296], G: [42 + e[0], -296 + e[1]], elbow: [58 + e[0] * 0.4, -240], l: [0.7, 0.6], pose: "hold", ang: -34, side: -1, fix: true, bend: 1, layer: "split", patch: "fore", holds: "spoon", held: st.spoon === false ? null : spoonAt(R, c, { ang: 16 + e[0] }) } }; },
   palmProfile(st, c) { const R = rig(st, NECK.side, [...bow(-6, -212, 130, 3 + (st.lean ?? 0), st), swayW(-250, 185, st, 0.4)]), p = sideParts(R, c, st, { band: !!st.full }), u = clamp(st.up ?? 1), e = ease(u), G = st.p ?? R.T([98, -354]);
     // the palm comes up on an arc and lands fingers first, the heel of the hand last
     const g0 = R.T([52, -240]), arc = Math.sin(Math.PI * e) * 0.1 * R.k, g = [lerp(g0[0], G[0], e) - arc * R.f, lerp(g0[1], G[1], ease(clamp(u * 1.08)))], hw = R.w * 0.5 * R.f;
@@ -134,8 +134,8 @@ const P = {
   glassFront(st, c) { const R = fr(st, true), b = 1 - clamp(st.beat ?? 1), H = (m) => ({ S: [m * 29, -328], G: [m * (64 - 9 * b), -356 + 15 * b], elbow: [m * 63, -262 + 6 * b], l: [0.66, 0.66], pose: "palmGlass", ang: m < 0 ? -93 : 93, side: m < 0 ? 1 : -1, fix: true, bend: m, layer: "front" });
     return { R, p: frontParts(R, c, st, { band: !!st.full }), yaw: 0, kind: "front", bust: true, near: H(-1), far: H(1) }; },
   mirrorBeat(st, c) { return P.glassFront(st, c); },
-  bustFront(st, c) { const R = fr(st, true), H = hang(st); return { R, p: frontParts(R, c, st, { band: !!st.full }), yaw: 35 * (st.turn ?? 0), kind: "front", bust: true, near: H(-1), far: H(1) }; },
-  stand(st, c) { const s2 = { turn: 0.7, ...st }, R = fr(s2), H = hang(s2); return { R, p: frontParts(R, c, st), yaw: 35 * s2.turn, kind: "front", legs: legsFB(R, c, st, false), near: H(-1), far: H(1) }; },
+  bustFront(st, c) { const R = fr(st, true), H = acts(st); return { R, p: frontParts(R, c, st, { band: !!st.full }), yaw: 35 * (st.turn ?? 0), kind: "front", bust: true, near: H(-1), far: H(1) }; },
+  stand(st, c) { const s2 = { turn: 0.7, ...st }, R = fr(s2), H = acts(s2); return { R, p: frontParts(R, c, st), yaw: 35 * s2.turn, kind: "front", legs: legsFB(R, c, st, false), near: H(-1), far: H(1) }; },
   tug(st, c) { const s2 = { turn: 0.75, ...st }, u = clamp(st.pull ?? 0), R = fr({ ...s2, lean: (st.lean ?? 0) - 4 - 3 * u });
     return { R, p: frontParts(R, c, st), yaw: 35, kind: "front", legs: legsFB(R, c, st, false), near: { S: [-29, -328], G: [-86, -322 + 9 * u], l: [0.62, 0.6], pose: "pinch", side: -1, bend: -1, holds: "sleeve" }, far: { S: [29, -328], G: [150, -346], l: [0.72, 0.64], pose: "point", bend: 1, layer: "front" } }; },
   plead(st, c) { const s2 = { turn: 0.6, ...st }, R = fr(s2), b = 3 * Math.sin(T0(st) * 5); return { R, p: frontParts(R, c, st), yaw: 30, kind: "front", legs: legsFB(R, c, st, false), near: { S: [-29, -328], W: [-6, -286], elbow: [-54, -262], l: [0.62, 0.6], pose: "rest", bend: 1, ang: -20 }, far: { S: [29, -328], G: [142, -196 + b], l: [0.76, 0.63], pose: "point", bend: 1 } }; },
@@ -154,7 +154,16 @@ const P = {
 };
 const R1 = (st) => st.k / 100;
 const fr = (st, bust) => rig(st, bust ? NECK.front : [0, 0], [turnW(st.turn ?? 0), ...bow(0, -215, 130, st.lean ?? 0, st), swayW(-250, 185, st)]);
-const hang = (st, back) => (m) => { const b = 1.2 * Math.sin(TAU * T0(st) / 3.7 + m); return { S: [m * 29, -328], W: [m * (53 + (st.sway ?? 0) * 0.4 * m) + b, -193], l: [0.75, 0.63], pose: "relax", side: m < 0 ? -1 : 1, bend: m < 0 ? 1 : -1 }; };
+const hang = (st, back) => (m) => { const b = 1.2 * Math.sin(TAU * T0(st) / 3.7 + m); return { S: [m * 29, -328], W: [m * (53 + (st.sway ?? 0) * 0.4 * m) + b, -193], l: [0.75, 0.63], pose: "relax", side: m < 0 ? 1 : -1, bend: m < 0 ? 1 : -1 }; };
+// a hand on its way from the side up to a target: the forearm swings round the elbow, inward (m = -1 screen left arm, 1 screen right)
+const raise = (st, m, u, o) => { const h = hang(st)(m); if (u <= 0) return h; const e = ease(u), E0 = [m * 57, -257], E1 = o.E, W1 = o.W, a0 = Math.atan2(h.W[1] - E0[1], h.W[0] - E0[0]); let a1 = Math.atan2(W1[1] - E1[1], W1[0] - E1[0]); if (m > 0 && a1 < 0) a1 += TAU;
+  const E = mid(E0, E1, e), a = lerp(a0, a1, e), l = lerp(Math.hypot(h.W[0] - E0[0], h.W[1] - E0[1]), Math.hypot(W1[0] - E1[0], W1[1] - E1[1]), e), ah = m < 0 ? 90 : -90;
+  return { ...h, elbow: E, W: [E[0] + Math.cos(a) * l + (o.dx ?? 0) * e, E[1] + Math.sin(a) * l + (o.dy ?? 0) * e], to: o.pose, u: clamp((e - 0.1) / 0.7), ang: lerp(ah, o.ang, e), fix: true }; };
+// wipe 0..1 (about 1.2 s linear): up to the cheek, across it, down again; ownPalm 0..1: she lifts her palm before her chest and looks at it
+const acts = (st) => (m) => { const w = clamp(st.wipe ?? 0), p = clamp(st.ownPalm ?? 0);
+  if (m < 0 && w > 0 && w < 1) { const s = ss(0.36, 0.68, w); return raise(st, m, Math.min(w / 0.34, (1 - w) / 0.3, 1), { E: [-68, -276], W: [-52, -368], ang: -32 - 14 * s, pose: "wipe", dx: -11 * s, dy: 5 * Math.sin(Math.PI * s) }); }
+  if (m > 0 && p > 0) return raise(st, m, p, { E: [58, -254], W: [36, -302], ang: 62, pose: "open" });
+  return hang(st)(m); };
 function sideLegs(R, c, st) { return leg(R, c, st, [14, -92], [16, -30], "side", { id: 0, far: true }) + leg(R, c, st, [-10, -92], [-8, -30], "side", { id: 1 }); }
 
 export const POSES = [...Object.keys(P), "hover"];

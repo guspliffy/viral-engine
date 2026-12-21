@@ -9,7 +9,7 @@ export function person(pose, st, h = {}) { st = { colours: LD.person(G.girlCol(s
 const cell = (x, y, w, h, inner, lab, bg) => `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="0 0 ${w - 4} ${h - 4}"><rect width="${w}" height="${h}" fill="${bg}"/>${inner}<text x="6" y="17" font-family="Georgia" font-size="15" fill="#fff">${lab}</text></svg>`;
 const KEY = (n) => "data:image/jpeg;base64," + readFileSync(new URL(`../../../../../storyboards/series/legend/doppelganger/design/ref/${n}.full.jpg`, import.meta.url)).toString("base64");
 const IN = "#a85c30", OUTC = "#24367c";
-const LIST = [
+export const LIST = [
   ["paneStand dg", "paneStand", { double: 1 }, 0, 0, { expr: "wonder" }], ["paneSit klara", "paneSit", { flip: true }, 1, 0, { expr: "softSmile" }], ["palmProfile", "palmProfile", {}, 1, 1, {}], ["run dg", "run", { double: 1, phase: 0.3 }, 0, 0, { expr: "hope" }], ["run 0.8", "run", { double: 1, phase: 0.8 }, 0, 0, { expr: "hope" }],
   ["stand klara", "stand", {}, 1, 0, {}], ["stand dg", "stand", { double: 1, turn: -0.7 }, 0, 0, {}], ["tug", "tug", {}, 1, 0, { expr: "puzzled" }], ["plead dg", "plead", { double: 1 }, 0, 0, { expr: "cry" }], ["handUp .6", "handUp", { up: 0.6 }, 1, 0, { expr: "wonder" }], ["handUp 1", "handUp", { up: 1 }, 1, 0, { expr: "wonder" }], ["cold dg", "cold", { double: 1 }, 0, 0, { expr: "cry" }],
   ["peek", "peek", {}, 1, 0, { expr: "fear" }], ["back dg", "back", { double: 1 }, 0, 0, {}], ["turnBack", "turnBack", { double: 1, u: 1 }, 0, 0, { expr: "stunned" }], ["knockBack 1", "knockBack", { double: 1, hit: 1 }, 0, 0, {}], ["knockBack 0", "knockBack", { double: 1, hit: 0 }, 0, 0, {}], ["hideIn", "hideIn", {}, 1, 0, { expr: "hide" }],
@@ -17,7 +17,21 @@ const LIST = [
 ];
 const beside = (key, svg, y0, h) => [1880, h, `<svg width="940" height="${h}" viewBox="0 ${y0} 940 ${h}"><rect y="${y0}" width="466" height="${h}" fill="${OUTC}"/><rect x="466" y="${y0}" width="480" height="${h}" fill="${IN}"/>${svg}</svg><svg x="944" width="940" height="${h}" viewBox="0 ${y0} 940 ${h}"><image href="${KEY(key)}" width="941" height="1672"/></svg>`];
 const zoom = (ix, k = 150) => { const w = 400, h = 640; let s = ""; ix.forEach((j, i) => { const [lab, pose, st, inn, bust, hd] = LIST[j]; s += cell(i % 4 * w, Math.floor(i / 4) * h, w, h, person(pose, { x: 190, y: bust ? 330 : 600, k: bust ? 210 : 122, t: 0.6, ...st }, hd).svg, lab, inn ? IN : OUTC); }); return [1600, 640 * Math.ceil(ix.length / 4), s]; };
+const col = (d, w) => LD.person(G.girlCol(d), w);
+// every move, t in s: used by the strips and by the gate board (scenes/dg-girl-proof.mjs)
+export const MOVES = [
+  { id: "palm", dur: 1.2, bg: OUTC, draw: (t, k = 300) => G.palmMeet({ p: [540, 900], k, t, press: LD.clamp((t - 0.85) / 0.25), left: { double: 1, colours: col(1, "out"), head: { expr: "calm" } }, right: { colours: col(0, "in"), up: LD.clamp((t - 0.08) / 0.85), head: { expr: "wonder" } } }).svg },
+  { id: "knock", dur: 1.2, bg: OUTC, draw: (t) => { const f = G.fistOnPane(t - 0.12, 3); return person("knockBack", { x: 540, y: 1720, k: 260, t, double: 1, hit: f.hit }).svg; } },
+  { id: "run", dur: 1.0, bg: OUTC, draw: (t) => person("run", { x: 260 + t * 560, y: 1500, k: 200, t, double: 1, phase: t * 2.6 }, { expr: "hope" }).svg },
+  { id: "tug", dur: 1.2, bg: IN, draw: (t) => person("tug", { x: 540, y: 1600, k: 260, t, pull: Math.max(0, Math.sin(t * 11)) }, { expr: "puzzled" }).svg },
+  { id: "wipe", dur: 1.4, bg: OUTC, draw: (t) => person("bustFront", { x: 540, y: 1000, k: 380, t, double: 1, wipe: LD.clamp((t - 0.05) / 1.25) }, { expr: "wipe" }).svg },
+  { id: "ownPalm", dur: 1.0, bg: OUTC, draw: (t) => person("bustFront", { x: 540, y: 1000, k: 380, t, double: 1, ownPalm: LD.clamp((t - 0.05) / 0.8) }, { expr: "cold", look: [0.5, 1] }).svg },
+  { id: "handUp", dur: 1.2, bg: IN, draw: (t) => person("handUp", { x: 540, y: 1600, k: 260, t, up: LD.clamp((t - 0.05) / 1) }, { expr: "wonder" }).svg },
+  { id: "open", dur: 1.1, bg: IN, draw: (t) => H.limb({ from: [160, 1150], to: [470, 960], k: 620, size: "woman", skin: H.SKIN.mama, sleeve: null, l: [0.35, 0.5], hand: { pose: "closeOn", ang: 0, openFinger: LD.clamp((t - 0.1) / 0.87) } }).arm + H.limb({ from: [160, 1150], to: [470, 960], k: 620, size: "woman", skin: H.SKIN.mama, sleeve: null, l: [0.35, 0.5], hand: { pose: "closeOn", ang: 0, openFinger: LD.clamp((t - 0.1) / 0.87) } }).hand },
+  { id: "beat", dur: 1.1, bg: IN, draw: (t) => { const f = G.fistOnPane(t - 0.1, 3); return person("mirrorBeat", { x: 540, y: 1000, k: 360, t, beat: f.hit, lean: 0 }, { expr: "shout" }).svg; } },
+];
 const SHEETS = {
+  "girl-motion"() { const N = 12, w = 160, h = 230; let s = ""; const VB = { palm: "60 520 960 1380", run: "-60 480 1100 1240", open: "150 500 960 1000" }; MOVES.forEach((m, r) => { for (let i = 0; i < N; i++) { const t = i / 12 * Math.max(1, m.dur * 12 / 12); s += `<svg x="${i * w}" y="${r * h}" width="${w - 3}" height="${h - 3}" viewBox="${VB[m.id] ?? "120 380 840 1300"}" preserveAspectRatio="xMidYMid slice"><rect x="-500" width="2400" height="2200" fill="${m.bg}"/>${m.draw(t)}</svg>`; } s += `<text x="5" y="${r * h + 16}" font-size="14" fill="#fff" font-family="Georgia">${m.id}</text>`; }); return [N * w, MOVES.length * h, s]; },
   z1: () => zoom([5, 7, 8, 10]), z2: () => zoom([11, 12, 13, 15]), z3: () => zoom([17, 18, 22, 0]), z4: () => zoom([9, 3, 1, 21]),
   "girl-poses"() {
     const w = 200, h = 320, cols = 8; let s = ""; LIST.forEach(([lab, pose, st, inn, bust, hd], i) => { const k = bust === 2 ? 190 : bust ? 110 : 62, x = bust ? 100 : pose === "run" ? 70 : 90, y = bust === 2 ? 290 : bust ? 165 : 300; s += cell((i % cols) * w, Math.floor(i / cols) * h, w, h, person(pose, { x, y, k, t: 0.6, ...st }, hd).svg, lab, inn ? IN : OUTC); }); return [cols * w, Math.ceil(LIST.length / cols) * h, s];
