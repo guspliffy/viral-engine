@@ -19,3 +19,11 @@ Boat (B3, boatA/B.jpg; hull, oars, bucket, lantern, rope good): T1 net heap read
 - B8 shot 7: cleat position (513, 347) against the spec's (542, 590): lower the boat in that frame.
 - B9 weight: use `lod` + `lighten` (scene-flat) for people in every scene; 22 at 667 KB is near the 700 cap: fewer wall arms behind the eye.
 - Fine as it is: 13, 22A, 25, 32, 33B, 21.
+
+## From S0a (boat scenes), sheets sceneA-1/2/frame0
+- A1 BLOCKING, frame 0 and shots 1-3: the boy is drawn THROUGH the hull: shorts, thigh and a foot show in front of the planks and under water. Behind the near side: everything below the armpit; in front: only the near arm (sleeve + hand) over the gunwale, chest pressed on the rail.
+- A2 BLOCKING, every sceneA frame: a grey-brown veil lies over all faces and hair (light pass covers the head as a flat patch; hair reads brown, eyes grey). sceneB heads are clean with the same cast. Head = full cast colours, then ONE rim light / one shadow side; hair stays near black.
+- A3 BLOCKING, shots 1-3: faces inside or under the caption band: face centre y 640-760 in SPLIT/LINE; camera follows the swell half way.
+- A4 shot 8A/11B boy over-shoulder: long white tube arm; shorter reach, hand on the rope, elbow bent.
+- A5 5A luminance 20 %: lift to 27+.
+- A6 stock tubes 150-190 cubics an edge: `slim` / `lod` in the composer is enough, no change in draw.mjs in this video.
