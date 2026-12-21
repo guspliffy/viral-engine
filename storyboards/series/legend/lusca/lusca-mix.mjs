@@ -47,7 +47,7 @@ if (!existsSync(BR)) {
 if (!existsSync(GU)) {
   ff("-i", find("water-gush", 0), "-i", find("hr-water-drain", 0), "-i", find("hr-drip-drain", 0), "-i", find("bubbles-burst", 1), "-filter_complex",
     `[0:a]asplit=3[a][b][c];[a]atrim=0:1.8,asetpts=PTS-STARTPTS[a1];[b]atrim=1.5:3.5,asetpts=PTS-STARTPTS,rubberband=pitch=0.8[b1];[c]atrim=3:5.4,asetpts=PTS-STARTPTS,rubberband=pitch=0.6[c1];` +
-    `[a1][b1]acrossfade=d=0.4[ab];[ab][c1]acrossfade=d=0.4,lowpass=f=700,atrim=0:4.65,volume='0.35+0.65*pow(min(t/4.4,1),1.5)':eval=frame,afade=t=out:st=4.45:d=0.2[sw];` +
+    `[a1][b1]acrossfade=d=0.4[ab];[ab][c1]acrossfade=d=0.4,lowpass=f=700,atrim=0:4.65,volume='0.6+0.4*pow(min(t/4.4,1),1.5)':eval=frame,afade=t=out:st=4.45:d=0.2[sw];` +
     `[1:a]atrim=0:4.65,asetpts=PTS-STARTPTS,lowpass=f=450,rubberband=pitch=0.7,volume=0.9,afade=t=out:st=4.4:d=0.25[lo];` +
     `[2:a]asetrate=44100*0.4,aresample=44100,lowpass=f=450,atrim=0:0.5,afade=t=out:st=0.3:d=0.2,volume=3.0,adelay=4630:all=1[gl];` +
     `[3:a]asetrate=44100*0.5,aresample=44100,lowpass=f=350,atrim=0:0.4,afade=t=out:st=0.25:d=0.15,volume=1.2,adelay=4650:all=1[gb];` +
@@ -68,12 +68,13 @@ if (!existsSync(OA)) {
 const LINE = {}, ORDER = [], LT = Object.fromEntries(TJ.lines);
 for (const [id, spk, text] of LJ.lines) { const at = LT[id], d = dur(`${OUT}/vo/${id}.wav`) - (TR[id] ?? 0); LINE[id] = { id, spk, text, at, end: at + d }; ORDER.push(id); }
 const ins = [], f = [], tags = []; let TAG = "s";
-const add = (file, t0, gain, extra = "") => { if (!file) return; ins.push("-i", file); tags.push(TAG); const k = ins.length / 2 - 1; f.push(`[${k}:a]${extra}volume=${gain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k}]`); };
+let DUCK = 0;   // sfx under speech: x0.6 (set per cue below; the breath at 0, the gulp at 7.7 and the tugs stay full)
+const add = (file, t0, gain, extra = "") => { if (!file) return; if (DUCK && TAG === "s") { const sp = speech(t0, t0 + 40).filter((x) => true); if (sp.length) extra += `volume='if(gt(${sp.join("+")},0),${DUCK},1)':eval=frame,`; } ins.push("-i", file); tags.push(TAG); const k = ins.length / 2 - 1; f.push(`[${k}:a]${extra}volume=${gain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k}]`); };
 const LOUDER = { L03: 1.25, L12: 1.25, L17: 1.25 };
 TAG = "v";
+const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.05).toFixed(2)},${(l.end - a + 0.05).toFixed(2)})`);
 for (const id of ORDER) add(`${OUT}/vo/${id}.wav`, LINE[id].at, LOUDER[id] ?? 1.0, TR[id] ? `atrim=start=${TR[id]},asetpts=PTS-STARTPTS,` : "");
 TAG = "s";
-const speech = (a, b) => ORDER.map((id) => LINE[id]).filter((l) => l.end > a && l.at < b).map((l) => `between(t,${(l.at - a - 0.05).toFixed(2)},${(l.end - a + 0.05).toFixed(2)})`);
 const M = (id, a0, b, gap = 0.7, fi = 0.3, fo = 0.4, take = 0, extra = "", skip = 0) => {
   const a = a0 > 0.1 ? Math.max(0, a0 - 0.35) : a0, fi2 = a0 > 0.1 ? Math.max(fi, 0.4) : fi;
   const sp = speech(a, b), g = sp.length ? `volume='if(gt(${sp.join("+")},0),${(gap * 0.64).toFixed(2)},${gap})':eval=frame,` : `volume=${gap},`;
@@ -90,7 +91,7 @@ const fit = (file, t, g, tempo, cut, extra = "", fo = 0.05) => add(file, t, g, `
 const R = {
   water_bed: (t, i, c) => bed("car-waves", t, t + c[1], [0.08, 0.12, 0.05, 0.07, 0.03][i], i === 4 ? "lowpass=f=1200," : "", i % 4, 0.6, 0.6),
   breath_out: (t, i, c) => {
-    if (i === 0) fit(BR, 0, 1.0, 6 / 6.9, 6.9, "volume='if(lt(t,3.2),1,if(lt(t,3.7),1-(t-3.2),if(lt(t,4.7),0.5,min(0.9,0.5+(t-4.7)/1.0))))':eval=frame,", 0.03);
+    if (i === 0) fit(BR, 0, 0.6, 6 / 6.9, 6.9, "volume='if(lt(t,3.2),1,if(lt(t,3.7),1-(t-3.2),if(lt(t,4.7),0.5,min(0.9,0.5+(t-4.7)/1.0))))':eval=frame,", 0.03);
     else if (i === 2) fit(BR, t, 0.8, 6 / 8.7, 8.7, "volume='if(lt(t,6.8),1,max(0.05,1-(t-6.8)/1.9))':eval=frame,", 0.05);
     else if (i === 3) fit(BR, t, 0.3, 1, 6.0, "lowpass=f=1500,", 0.8);
   },
@@ -111,11 +112,11 @@ const R = {
   oars: (t, i, c) => { const g = { 14.4: 0.35, 26.35: 1.0, 28.9: 0.5, 29.9: 0.45 }[t] ?? 0.7; one(OA, t, g, c[1], 0, t === 28.9 ? "lowpass=f=600," : "", 0.1); },
   fish_slide: (t, i, c) => { one("drip", t, 0.3, c[1], i, "", 0.15); one("gh-wetstep", t, 0.25, c[1], i, "", 0.1); },
   oars_down: (t) => one("put-down", t, 0.7, 0.3, 0, "", 0.1),
-  TUG_TAPS: (t) => one(TP, t, 0.9, 0.3, 0, "", 0.05),
+  TUG_TAPS: (t) => one(TP, t, t > 80 ? 0.22 : 0.9, 0.3, 0, "", 0.05),
   tug_back: (t) => one("drip", t, 0.16, 0.2, 1, "", 0.08),
   hands_on_wood: (t, i) => one("wl-knock", t, i < 3 ? 0.7 : 0.25, 0.2, i, "", 0.05),
   creak_hull: (t, i, c) => one("hut-groan", t, 0.5, c[1], i, "", 0.4),
-  drops: (t, i, c) => { const n = Math.max(1, Math.round(c[1] / 0.9)); for (let j = 0; j < n; j++) one("hr-drip-drain", t + j * 0.9, c[1] < 1.5 ? 0.6 : 0.5, 0.7, (j + i) % 8, "", 0.2); },
+  drops: (t, i, c) => { const n = Math.max(1, Math.round(c[1] / 0.9)); for (let j = 0; j < n; j++) one("hr-drip-drain", t + j * 0.9, c[1] < 1.5 ? 0.3 : t > 70 ? 0.18 : 0.5, 0.7, (j + i) % 8, "", 0.2); },
   fingers_on_rope: (t, i, c) => one("grab", t, i === 6 ? 0.3 : 0.2, c[1], i, "", 0.03),
   rip: (t) => { one("ks-cloth-rip", t, 0.8, 0.25, 0, "", 0.05); },
   splash_big: (t, i, c) => { for (let j = 0; j < 3; j++) one("swim-splash", t + j * 0.07, 0.7, 0.5, j + 2 * i, "", 0.15); one("car-lake-impact", t, 0.45, c[1], i, "lowpass=f=900,", 0.3); },
@@ -136,27 +137,28 @@ const cueRows = [];
 for (const [id, cs_] of Object.entries(SX)) {
   if (id === "_about") continue;
   const u0 = ins.length;
-  (cs_.at || []).forEach((c, i) => { if (!R[id]) throw new Error("no recipe for cue " + id); R[id](c[0], i, c); });
+  (cs_.at || []).forEach((c, i) => { DUCK = (id === "breath_out" && i === 0) || id === "TUG_TAPS" ? 0 : 0.45; if (!R[id]) throw new Error("no recipe for cue " + id); R[id](c[0], i, c); });
   const files = [...new Set(ins.slice(u0).filter((x, i, a) => a[i - 1] === "-i"))].map((p) => p.replace(/^assets\/(sfx|music)\/(ai\/)?/, ""));
   cueRows.push([id, (cs_.at || []).map((c) => c[0]).join(" "), files.join(" + ") || "(marker)"]);
 }
+DUCK = 0;
 // room floor under everything (never digital silence): faint lap, lowpassed
 bed("car-waves", 0, BLACK + 0.2, 0.025, "lowpass=f=900,", 3, 0.1, 0.05);
 cueRows.push(["room floor", `0-${BLACK} 0.025`, "car-waves lowpass 900"]);
 // ---- score (timing.json cues.music): low strings + ONE goatskin drum, saw scrape, finger-picked guitar, solo cello
 TAG = "m";
 const L = "hs-low-strings", DR = "cg-m06-bodhran", SAW = "dr-brush-scrape";
-M(L, 0, 6.6, 0.55, 0.05, 0.3, 0); M(DR, 0, 6.6, 0.4, 0.05, 0.3, 0);            // 0-6.6 low strings + one goatskin drum, pulse 66
-mone("jg-taiko", 7.75, 0.35, 1.2, 0, "asetrate=44100*0.7,aresample=44100,lowpass=f=400,", 0.5);   // 7.75 drum hit on the gulp
-mone("wl-note", 7.75, 0.55, 3.2, 0, "", 1.0); M("cl-strings", 8.0, 11.1, 0.5, 0.3, 0.3, 0);          // strings full
-for (const t of [9.95, 10.4, 10.85]) mone(DR, t, 0.6, 0.5, 0, "", 0.2, 2.0);                          // the drum doubles the chops
+M(L, 0, 6.6, 0.4, 0.05, 0.3, 0); M(DR, 0, 6.6, 0.3, 0.05, 0.3, 0);            // 0-6.6 low strings + one goatskin drum, pulse 66
+mone("jg-taiko", 7.75, 0.12, 1.2, 0, "asetrate=44100*0.7,aresample=44100,lowpass=f=400,", 0.5);   // 7.75 drum hit on the gulp
+mone("wl-note", 7.75, 0.14, 3.2, 0, "", 1.0); M("cl-strings", 8.0, 11.1, 0.2, 0.3, 0.3, 0);          // strings full
+for (const t of [9.95, 10.4, 10.85]) mone(DR, t, 0.35, 0.5, 0, "", 0.2, 2.0);                          // the drum doubles the chops
 M(L, 11.1, 13.0, 0.5, 0.3, 0.3, 1, "lowpass=f=900,");                                                 // 11.1 boxed: strings only
 M(DR, 13.0, 26.1, 0.5, 0.2, 1.4, 0, "", 4); M(L, 13.0, 26.1, 0.45, 0.4, 1.4, 1, "", 2);              // 13 heartbeat drum + low strings, thins to 26.1
 for (let t = 13.1; t < 24.2; t += 1.35) mone(SAW, t + 0.25, 0.14, 0.9, 0, "lowpass=f=3500,", 0.4);   // saw: 4 strokes a bar with the oars
 M("cl-swell", 28.3, 30.75, 0.5, 1.2, 0.4, 0); M("cl-cello", 28.3, 30.75, 0.35, 1.0, 0.4, 0, "", 2);  // 28.3 opens low, rising
 M("dr-guitar", 30.9, 36.7, 0.7, 0.2, 0.12, 0);                                                         // 30.9 one finger-picked guitar line; stops on 'go'
 mone("wl-note", 37.2, 0.5, 2.4, 1, "", 0.5);                                                           // 37.2 one low note, out at 39.6
-for (const [a, b] of [[46.9, 51.3]]) { M("cl-strings", a, b, 0.9, 0.1, 0.4, 1); M("dr-strings", a, b, 0.8, 0.1, 0.4, 1, "", 3); M(DR, a, b, 0.8, 0.1, 0.4, 0, "", 4); }   // 46.9 the loudest cue
+for (const [a, b] of [[46.9, 51.3]]) { M("cl-strings", a, b, 0.7, 0.1, 0.4, 1); M("dr-strings", a, b, 0.6, 0.1, 0.4, 1, "", 3); M(DR, a, b, 0.7, 0.1, 0.4, 0, "", 4); }   // 46.9 the loudest cue
 mone("wl-hit", 46.9, 0.8, 2.4, 0, "", 0.8, 3.8);
 mone("wl-note", 51.3, 0.4, 3.2, 0, "", 1.6);                                                           // 51.3 falls away; one low note to 54.5
 M("wl-warm", 56.7, 60.75, 0.65, 0.2, 0.08, 0);                                                         // 56.7 warm guitar on 'I can stand'; stops on the rope
@@ -176,7 +178,7 @@ const stem = (tag) => {
 };
 const ST = ["v", "m", "s"].map(stem);
 const pre = `${OUT}/premaster.wav`;
-ff(...ST.flatMap((p) => ["-i", p]), "-filter_complex", `[0:a][1:a][2:a]amix=inputs=3:normalize=0,highpass=f=60,atrim=0:${BLACK},afade=t=out:st=${BLACK - 0.01}:d=0.01,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[o]`, "-map", "[o]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre);
+ff(...ST.flatMap((p) => ["-i", p]), "-filter_complex", `[0:a][1:a][2:a]amix=inputs=3:normalize=0,highpass=f=60,alimiter=limit=0.6:attack=3:release=60:level=0,atrim=0:${BLACK},afade=t=out:st=${BLACK - 0.01}:d=0.01,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[o]`, "-map", "[o]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre);
 const m1 = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", pre, "-af", "loudnorm=I=-14:TP=-1.5:print_format=json", "-f", "null", "-"], { encoding: "utf8" }).stderr;
 const mj = JSON.parse(m1.slice(m1.lastIndexOf("{"), m1.lastIndexOf("}") + 1));
 const norm = `loudnorm=I=-14:TP=-1.5:measured_I=${mj.input_i}:measured_TP=${mj.input_tp}:measured_LRA=${mj.input_lra}:measured_thresh=${mj.input_thresh}:offset=${mj.target_offset}:linear=true`;
@@ -201,7 +203,7 @@ const HOLES = [[6.6, 7.75], [26.3, 28.3], [39.6, 46.9], [54.5, 56.7], [75.05, 77
 const inHole = (t) => HOLES.some(([a, b]) => t + win > a && t < b);
 const lows = rows.filter(([t, d]) => d < -45);
 console.log(`\nRMS ${win} s windows 0.0-${BLACK}: below -45 dBFS: ${lows.length ? lows.map(([t, d]) => `${t.toFixed(1)}:${d.toFixed(1)}${inHole(t) ? "(hole)" : ""}`).join(" ") : "none"}; minimum ${Math.min(...rows.map((r) => r[1])).toFixed(1)}`);
-console.log(`lull 80.2-88 RMS: ${rmsOf(x, 80.2, 88).toFixed(1)} dBFS; after black ${BLACK}-${DUR}: ${rmsOf(x, BLACK + 0.02, DUR).toFixed(1)} dBFS; tail 89-${BLACK}: ${rmsOf(x, 89.1, BLACK).toFixed(1)}`);
+console.log(`lull 80.2-85.0 RMS: ${rmsOf(x, 80.2, 85.0).toFixed(1)} dBFS; after black ${BLACK}-${DUR}: ${rmsOf(x, BLACK + 0.02, DUR).toFixed(1)} dBFS; tail 89-${BLACK}: ${rmsOf(x, 89.1, BLACK).toFixed(1)}`);
 let hard = 0; for (const v of x) if (Math.abs(v) >= 0.999) hard++;
 const eb = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", mixPath, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr;
 const sum = eb.slice(eb.lastIndexOf("Summary:"));
@@ -212,4 +214,4 @@ const rest = new Float32Array(mb.length); for (let i = 0; i < rest.length; i++) 
 console.log("\nVOICE vs score+sfx, 1-4 kHz, per line (dB over):");
 console.log(" ", ORDER.map((id) => { const l = LINE[id]; return `${id}:${(rmsOf(vb, l.at, l.end) - rmsOf(rest, l.at, l.end)).toFixed(1)}`; }).join(" "));
 const over = (a, b) => (rmsOf(sf, a, b) - rmsOf(mf, a, b)).toFixed(1);
-console.log(`breath 0.2-1.2: sfx over score ${over(0.2, 1.2)} dB (needs 6); gulp 7.7-9.2: ${over(7.7, 9.2)} dB (needs 6); gulp 10.5-12.6: ${over(10.5, 12.6)} dB`);
+console.log(`breath 0.2-1.2: sfx over score ${over(0.2, 1.2)} dB (needs 6); gulp 7.7-8.0 (the onset before the L03 shout): ${over(7.7, 8.0)} dB (needs 6); gulp 10.5-12.6: ${over(10.5, 12.6)} dB`);
