@@ -139,8 +139,8 @@ function gait(phase, s = STRIDE) {
   return [0, 1].map((foot) => { const swing = i % 2 === foot && u > 0, a = stand(foot, i), b = swing ? a + 2 * s * ease(clamp(u * 1.08)) : a; return { x: b - R0, lift: swing ? 0.13 * Math.sin(Math.PI * clamp(u * 1.08)) : 0, swing, u: swing ? u : 0, back: b - R0 < 0 }; });
 }
 function walkSkirt(R, waistL, waistR, hip, knee, feet, hemY, floorY, col, o) {   // screen-side skirt over two feet; all in key px of the rig, feet[i].x in hh
-  const U = o.U, xs = feet.map((f) => o.cx + f.x * U * 1), lo = Math.min(...xs), hi = Math.max(...xs), mg = 0.2 * U;
-  const hemL = [lo - mg * 1.15, hemY - 0.02 * U - (feet.find((f) => f.back)?.lift ?? 0) * U * 0.3, 1], hemR = [hi + mg * 0.95, hemY + 0.05 * U, 1], kn = knee + (feet[0].swing || feet[1].swing ? 0.05 * U : 0);
+  const U = o.U, xs = feet.map((f) => o.cx + f.x * U * 1), lo = Math.min(...xs), hi = Math.max(...xs), mg = 0.2 * U, sw = feet.find((f) => f.swing), drag = sw ? Math.sin(Math.PI * sw.u) : 0;   // drag: the cloth hangs behind the moving hips
+  const hemL = [lo - mg * (o.mL ?? 1.15) - (o.trail ?? 0) * U * drag, hemY - 0.02 * U - (feet.find((f) => f.back)?.lift ?? 0) * U * 0.3 - (o.trail ?? 0) * U * drag * 0.12, 1], hemR = [hi + mg * (o.mR ?? 0.95), hemY + 0.05 * U, 1], kn = knee + (feet[0].swing || feet[1].swing ? 0.05 * U : 0);
   return [waistL, [lerp(waistL[0], hemL[0], 0.28) + hip[0], lerp(waistL[1], hemY, 0.3)], [lerp(waistL[0], hemL[0], 0.66) + hip[0] * 0.4, lerp(waistL[1], hemY, 0.7)], hemL, [lerp(hemL[0], hemR[0], 0.3), hemY + 0.09 * U], [lerp(hemL[0], hemR[0], 0.68), hemY + 0.11 * U], hemR, [Math.max(hemR[0] + 0.02 * U, kn), lerp(waistR[1], hemY, 0.62)], [kn, lerp(waistR[1], hemY, 0.36)], waistR];
 }
 const fig = (R, U, cfg, st, sk, lw = {}) => ({ near: limb(R, U, cfg.who + ".near", cfg.size, cfg.sleeve, cfg.near, st.near, { skin: sk, nails: st.nails, full: cfg.full, scale: cfg.hand }), far: limb(R, U, cfg.who + ".far", cfg.size, cfg.sleeve, cfg.far, st.far, { skin: sk, nails: st.nails, far: true, full: cfg.full, scale: cfg.hand }) });
@@ -150,7 +150,7 @@ export function girlBody(pose, st) {
   const K = 0.88 * st.k, LH = 0.75 * K;   // LH: a life-size head for the leg log (this look's heads are a third larger)
   if (pose === "kneel" || pose === "bust" || pose === "step" || pose === "tiptoe" || pose === "hug") {
     const U = 262, walk = pose === "step" || pose === "tiptoe" || pose === "hug", tip = pose !== "step", phase = st.phase ?? 0, g = walk ? gait(phase, st.stride ?? STRIDE) : null, bob = walk ? 0.03 * U * Math.sin(Math.PI * (phase % 1)) + (tip ? 0.1 * U : 0) : 0;
-    const wy = 1192, floor = walk ? wy + 2.12 * U : 1492, lean = (st.lean ?? 0) + (pose === "tiptoe" ? 12 : pose === "step" ? 3 : pose === "hug" ? 8 : 0) + (st.breath ?? 1) * 0.5 * Math.sin(TAU * (st.t ?? 0) / 3.4 + (st.seed ?? 1));
+    const wy = 1192, floor = walk ? wy + 2.12 * U : 1492, lean = (st.lean ?? 0) + (pose === "tiptoe" ? 20 : pose === "step" ? 3 : pose === "hug" ? 8 : 0) + (st.breath ?? 1) * 0.5 * Math.sin(TAU * (st.t ?? 0) / 3.4 + (st.seed ?? 1));
     const warps = [chestW(270, 985, 95, st), leanW(215, wy + 10, 170, lean), ([x, y]) => [x, y - bob * ss(floor, wy, y) * 0 - (walk ? bob : 0) * (y < wy + 60 ? 1 : 0)]];
     const org = pose === "bust" ? [292, 950] : [walk ? 228 : 222, floor], s2 = walk ? { ...st, x: st.x + walkRoot(phase, st.stride ?? STRIDE) * st.k * (st.flip ? -1 : 1) } : st, R = rig(U, org, s2, warps), R0 = rig(U, org, s2, [swayW(wy, 2 * U, st, 1.2)]);
     const cfg = { ...C, near: { ...GS34.near }, far: { ...GS34.far } };
@@ -159,7 +159,7 @@ export function girlBody(pose, st) {
     const L = fig(R, U, cfg, st, sk), B = girlTorso34(R, sk); let low = "";
     if (pose === "kneel") low = kneelSkirt(R0);
     if (walk) {
-      const Sk = walkSkirt(R0, [138, 1186 - bob], [306, 1180 - bob], [-16, 0], 338, g, floor - 0.42 * U, floor, null, { U, cx: 228 });
+      const Sk = walkSkirt(R0, [138, 1186 - bob], [306, 1180 - bob], [-16, 0], 338, g, floor - 0.42 * U, floor, null, { U, cx: 228, ...(pose === "tiptoe" ? { mL: 1.35, mR: 0.05, trail: 0.3 } : {}) });
       const ft = g.map((f, i) => { const p = R0.T([228 + f.x * U - 0.12 * U, floor - 0.145 * U - f.lift * U]), pitch = tip ? 32 : f.swing ? 26 * Math.sin(Math.PI * Math.min(1, f.u * 1.2)) : f.back && phase > 0 ? 10 : 0; const a = [p[0], p[1]]; logLeg({ owner: `girl.${i ? "R" : "L"}`, fig: "girl", hip: R0.T([222, 1250]), knee: R0.T([222 + f.x * U * 0.5 + 30, 1470]), ankle: a, heel: [a[0] - 0.1 * st.k * R.f, a[1] + 0.1 * st.k], toe: [a[0] + 0.36 * st.k * R.f, R0.T([0, floor - f.lift * U])[1]], k: 1, headH: LH, fwd: [R.f, 0], planted: !f.swing, pelvis: R0.T([222, 1250]) }); return { i, s: footSide(R0, a, R.f, pitch, sk, 0.78 * st.k) }; });
       const Fl = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) { const v = (r + 0.6) / 6, a = lerp(lerp(138, Sk[3][0], v), lerp(306, Sk[6][0], v), (c + (r % 2 ? 0.2 : 0.7)) / 4.7); Fl.push([a, lerp(1215, floor - 0.42 * U, v), lerp(6, -8, c / 4), 34]); }
       low = ft[0].s + ft[1].s + form(R0, Sk, M.gsar, M.gsarD, diamonds(R0, Fl) + R0.line([[258, 1200], [mid(Sk[3], Sk[6], 0.62)[0], 1420], [mid(Sk[3], Sk[6], 0.6)[0], floor - 0.34 * U]], R.w * 0.7) + R0.line([[285, 1200], [mid(Sk[3], Sk[6], 0.8)[0], 1400], [mid(Sk[3], Sk[6], 0.74)[0], floor - 0.5 * U]], R.w * 0.45) + `<path d="${path(R0.P([[130, 1180], [310, 1176], [316, 1212], [262, 1236], [190, 1238], [130, 1216]]))}" fill="${M.gsarD}" opacity="0.5"/>`);
@@ -303,12 +303,12 @@ export function mamaBody(pose, st) {
   }
   if (pose === "bent") {   // key-I5: she walks bent forward, one long hand ahead
     const U = 158, phase = st.phase ?? 0, s0 = st.stride ?? STRIDE, gt = gait(phase, s0), bob = 0.035 * U * Math.sin(Math.PI * (phase % 1)), floor = 1385, s2 = { ...st, x: st.x + walkRoot(phase, s0) * st.k * (st.flip ? -1 : 1) }, sn = Math.sin(Math.PI * (phase % 1));
-    const R = rig(U, [425, floor], s2, [chestW(520, 850, 80, st, 2), leanW(400, 1040, 220, (st.lean ?? 0) + 15 + 2 * sn), ([x, y]) => [x, y - bob]]), R0 = rig(U, [425, floor], s2, [swayW(1050, 300, st, 0.8)]), leaf = M.kebPat;
+    const R = rig(U, [425, floor], s2, [chestW(520, 850, 80, st, 2), leanW(400, 1040, 220, (st.lean ?? 0) + 8 + 2.5 * sn), ([x, y]) => [x, y - bob]]), R0 = rig(U, [425, floor], s2, [swayW(1050, 300, st, 0.8)]), leaf = M.kebPat;
     const hem = lobes([[322, 1006], [362, 1022], [406, 1036], [450, 1042], [492, 1036]], 9, -1), tor = [[546, 794], [518, 782], [494, 786], [470, 802], [446, 842], [420, 886], [384, 922], [350, 962], ...hem, [494, 1000], [492, 950], [512, 912], [536, 882], [552, 852], [554, 816]];
     const edge = lobes([[552, 800], [556, 830], [548, 858], [530, 888], [510, 916], [494, 950], [492, 990]], 6, -1);
     const neck = neckForm(R, sk, [[580, 750], [566, 780], [540, 790], [552, 822], [558, 832], [576, 806], [600, 790], [606, 760]], { shadow: [[575, 750], [612, 750], [600, 786], [584, 800], [572, 784]], lines: [[[572, 776], [556, 788], [544, 793]], [[598, 792], [576, 806], [559, 830]]] });
-    const cfg = { ...C, near: { S: [496, 846], W: [518, 1004], l: [122, 118], bend: 1, pose: "rest", ang: 18 }, far: { S: [560, 858], W: [716, 838], l: [104, 116], bend: 1, pose: "rest", ang: -34 } }, L = fig(R, U, cfg, st, sk);
-    const Sk = walkSkirt(R0, [330, 1006], [500, 1022], [4, 0], 528, gt, floor - 0.3 * U, floor, null, { U, cx: 425 });
+    const cfg = { ...C, near: { S: [496, 846], W: [518, 1004], l: [122, 118], bend: 1, pose: "rest", ang: 18 }, far: { S: [560, 854], W: [742, 770], l: [112, 128], bend: 1, pose: "rest", ang: -46 } }, L = fig(R, U, cfg, st, sk);
+    const Sk = walkSkirt(R0, [336, 1006], [500, 1022], [2, 0], 536, gt, floor - 0.3 * U, floor, null, { U, cx: 425, mL: 2.2, mR: 0.12, trail: 0.42 });
     const ft = gt.map((f, i) => { const p = R0.T([425 + f.x * U - 0.12 * U, floor - 0.165 * U - f.lift * U]), pitch = f.swing ? 28 * Math.sin(Math.PI * Math.min(1, f.u * 1.2)) : f.back && phase > 0 ? 8 : 0; logLeg({ owner: `mama.${i ? "R" : "L"}`, fig: "mama", hip: R0.T([410, 1050]), knee: R0.T([410 + f.x * U * 0.5 + 40, 1210]), ankle: p, heel: [p[0] - 0.1 * K * R.f, p[1] + 0.14 * K], toe: [p[0] + 0.42 * K * R.f, R0.T([0, floor - f.lift * U])[1]], k: 1, headH: 0.8 * K, fwd: [R.f, 0], planted: !f.swing, pelvis: R0.T([410, 1050]) }); return footSide(R0, p, R.f, pitch, sk, 0.92 * st.k); }).join("");
     const m = (u, v) => mid(mid(Sk[0], Sk[3], v), mid(Sk[9], Sk[6], v), u), Fn = [[0.3, 0.2, 28, 92], [0.72, 0.3, 20, 100], [0.28, 0.55, 40, 110], [0.64, 0.66, 38, 110], [0.9, 0.62, 14, 86], [0.3, 0.88, 60, 100], [0.74, 0.93, 48, 86]].map(([u, v, a, z]) => [...m(u, v), a, z]);
     const low = ft + form(R0, Sk, M.sar, M.sarD, beadBand(rig(U, [425, floor], s2, []), [m(0.05, 0.42), m(0.35, 0.34), m(0.6, 0.12)]).replace(/stroke-width="[\d.]+"/g, (q) => q) + beadBand(R0, [m(0.08, 0.8), m(0.5, 0.62), m(0.95, 0.3)]) + ferns(R0, Fn) + R0.line([m(0.66, 0.04), m(0.72, 0.5), m(0.62, 1.02)], R.w * 0.65));
@@ -485,12 +485,24 @@ export function duoSwap({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", hol
   const b2 = mamaBody(pose, { x: x - 1.42 * k, y: y - 0.3 * k, k, t, seed: 2, lean: 9, ...(pose === "kneelBehind" ? { far: { ...N.arm, l: [0.8, 0.78] } } : {}), ...mama }), H2 = kunHead({ ...b2.at.headAt, expr: "shocked", look: [0.8, 0.8], turn: 0, t, seed: 2, hair: { mode: "back" }, ...mh });
   return { svg: stack(b1, H1, b2, H2, pose === "combing" && !hold.show ? { svg: "" } : N), miss: b2.at.miss.far, N, H1, H2, b1, b2 };
 }
-// shot 16: one clock for both; x, y = the floor under Mama at phase 0 (key-I5)
-export function duoWalk({ x = 520, y = 1590, k = 190, t = 0, phase = 0, turn = 0.6, grow = 0, stride, hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
-  const b1 = mamaBody("bent", { x, y, k, t, seed: 2, phase, stride, skinGrey: 0.9, nails: 0.6, ...mama }), H1 = kunHead({ ...b1.at.headAt, expr: "frightened", look: [0.8, 0], turn, t, seed: 2, hair: { mode: "back", grow }, ...mh });
+// shot 16: one clock for both; x, y = the floor under Mama at phase 0 (key-I5). gap = hh between the two pairs of feet; hair: { ... } for kunHead, trail: false = without the long locks down her back
+export function duoWalk({ x = 520, y = 1590, k = 190, t = 0, phase = 0, turn = 0.6, grow = 0, stride = 1.15, gap = 1.9, trail = true, hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
+  const b1 = mamaBody("bent", { x, y, k, t, seed: 2, phase, stride, skinGrey: 1, nails: 0.7, ...mama }), H1 = kunHead({ ...b1.at.headAt, expr: "frightened", look: [0.8, 0], turn, grey: 1, t, seed: 2, ...mh, hair: { mode: "back", grow, lean: -16, ...(trail ? { len: 1.5 } : {}), ...(mh.hair ?? {}) } });
   const N = neckHold("press", { nape: H1.at.nape, k, t, bent: 1, out: 0.16, roll: 30, tremble: 0.5, ...hold });
-  const b2 = girlBody("tiptoe", { x: x - 1.14 * k, y: y - 0.02 * k, k, t, seed: 1, phase, stride, far: { ...N.arm, l: [0.78, 0.7] }, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "strain", look: [0.9, -0.3], t, seed: 1, ...gh });
-  return { svg: stack(b1, H1, b2, H2, N), miss: b2.at.miss.far, N, H1, H2, b1, b2 };
+  const b2 = girlBody("tiptoe", { x: x - gap * k, y: y - 0.02 * k, k, t, seed: 1, phase, stride, far: { ...N.arm, l: [0.78, 0.72] }, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "strain", look: [0.9, -0.3], t, seed: 1, ...gh });
+  const L = trail ? walkLocks(b1, H1, { y, k, t, phase, grow, stride }) : { under: "", over: "" };
+  return { svg: H2.back + b2.back + b2.front + H2.front + b2.handsUnder + H1.back + L.under + b1.back + b1.front + L.over + H1.front + N.svg + b2.hands + b1.hands, miss: b2.at.miss.far, N, H1, H2, b1, b2 };
+}
+// her long hair streams back over her shoulder and hangs behind the skirt, longer with every step (grow 0 hip, .5 knee, 1 on the floor and dragging); the tips come after the hips
+function walkLocks(b1, H1, { y, k, t, phase, grow, stride }) {
+  const fr = (a) => { const p = Math.max(0, phase - a), i = Math.floor(p); return (i + ease(p - i)) * stride; }, lag = (a) => clamp((fr(0) - fr(a)) * 1.0, 0, 0.8), [cx, cy] = [b1.at.headAt.x, b1.at.headAt.y], bk = b1.at.back, out = { under: "", over: "" };
+  //  [seed, root from the head centre x, y; where it leaves her back (0 shoulder .. 1 hip); length; width; 1 = over the blouse]
+  [[4, -0.34, 0.06, 1.0, 1.06, 0.2, 0], [0, -0.2, 0.02, 0.45, 1, 0.21, 0], [2, 0.02, 0.2, 0.2, 0.86, 0.19, 0], [1, -0.32, 0.18, 0.72, 0.92, 0.2, 0], [5, -0.24, 0.24, 0.88, 0.76, 0.17, 0], [3, -0.24, 0.3, 0.6, 0.98, 0.2, 1]].forEach(([i, ox, oy, off, ln, w, top]) => {
+    const h = hash(i * 3.7 + 2), fall = y - 0.1 * k, len = lerp(1.75, 3.6, clamp(grow)) * ln * k, r0 = [cx + ox * k, cy + oy * k], sd = i % 2 ? 1 : -1, hip = [bk[0] - lerp(0.05, 1.02, off) * k, bk[1] + lerp(-0.1, 0.42, off) * k], P = [r0, [lerp(r0[0], hip[0], 0.34), lerp(r0[1], hip[1], 0.26) - 0.06 * k], [lerp(r0[0], hip[0], 0.72), lerp(r0[1], hip[1], 0.6) - 0.1 * k], hip];
+    const n = 9; for (let j = 1; j <= n; j++) { const u = j / n, sw = Math.sin(TAU * t / 3 - u * 2.2 + i * 0.9) * 0.05 + sd * Math.sin(u * 7.4 + h * 3) * (0.1 + 0.05 * u), X = hip[0] - (0.16 * u * off + lag(0.1 + 0.32 * u) * 0.62 * u) * k + sw * k * Math.min(1, u * 2.2), Y = hip[1] + len * u, o = Math.max(0, Y - fall); P.push([X - o * 0.8 - (j === n ? 0.1 * k * -sd : 0), Math.min(Y, fall + 0.12 * k * h + 0.03 * k * Math.sin(j * 2 + i)) - (j === n ? 0.12 * k : 0)]); }
+    out[top ? "over" : "under"] += lock(P, w * k, { k, side: sd, prof: [0.5, 0.8, 1, 1, 1, 1, 0.98, 0.92, 0.82, 0.66, 0.42, 0.05] });
+  });
+  return out;
 }
 // shot 28: she bends over the girl (who faces her) and closes both hands round her back; the girl throws her arms round the bent neck. x, y = the ghost's floor
 export function duoHug({ x = 380, y = 1700, k = 190, t = 0, u = 1, hug = 1, girl = {}, ghost = {}, gh = {}, kh = {} }) {
