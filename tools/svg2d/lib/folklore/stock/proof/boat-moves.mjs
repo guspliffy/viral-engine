@@ -1,15 +1,8 @@
-// Folklore stock proof (B5, 21 Dec 2026, Lusca): the five boat / shallows moves of stock/boat-moves.mjs, each start to end AND into the move that follows it,
-// plus the stock moves that do the rest (sit talk, hold a line tight, hack seated, wade, stand up, hug), each called once at k 120-170.
-// One 12 fps TIMELINE; stand-ins drawn from the same numbers: gunwale + hull + water (leanOver), thwart + oars + oarlocks (rowSeat), thwart (stiffSit), sand +
-// shallows (clawSand), the man's forearm + the floor (pullArm / giveArm / kneelTo). Contact points are marked: magenta = a hand's grip, cyan = oarlock / edge.
-//   leanOver     boy leans on the gunwale (4 views: profile / 3/4, both sides), the near hand trails in the water, is snatched back in 5 f, he sits up
-//   rowSeat      Papa: sits idle 1 s, rows 3.4 strokes (T 40 f), stops (hands to the knees), idles. profile + front 3/4
-//   stiffSit     boy + Papa side by side, held breath, shared shake, eyes only (look sweeps)
-//   clawSand     boy and Papa prone in profile, claw ahead, slide back 25 cm, hold
-//   pull         boy pulls Papa's forearm with both hands, feet slip 10 cm; Papa gives the arm, then kneels (kneelTo) with the arm held all the way
-//   rest.*       sit + talk, hold a line tight (holdBoth), hack with a knife (strike seated), wade (walk cut at the shin), stand up from the crawl (water at the shin), hug (embrace clutch)
-//   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/boat-moves.mjs     (also armcheck / legcheck / facecheck.mjs --every 0.1)
-//   BM_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/boat-moves.mjs [outdir]     -> movesA.jpg (leanOver, rowSeat x2) movesB.jpg (stiffSit, clawSand x2, pull) movesC.jpg (leanOver other views, rest)
+// Folklore stock proof (B5 + F1b, 21 Dec 2026, Lusca): the boat / shallows moves of stock/boat-moves.mjs on the REAL presets boy-fisher and papa-fisher, each start to end, plus the stock moves that do the rest (rest.*).
+// One 12 fps TIMELINE; the things they touch are stand-ins drawn from the same numbers (gunwale, oars, sand, rope).
+//   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/boat-moves.mjs     (also headcheck / facecheck.mjs --every 0.2)
+//   BM_SHEET=1 BM_CELLS="row.34@1.4,lying@0" [BM_COLS 4 BM_CW 300 BM_CH 200] node .../proof/boat-moves.mjs <outdir>   -> cells.jpg, single frames
+//   BM_SHEET=fixB node .../proof/boat-moves.mjs [outdir]  -> fixB-moves.jpg (strips of 8: rowSeat, clawSand, lyingPair, kneelTo, ripRope, thrownPair)      BM_SHEET=1 -> movesA / B / C / Rest.jpg
 import { logSurface } from "../../../contacts.mjs";
 import { resetIds } from "../stock.mjs";
 import { preset } from "../presets.mjs";
@@ -189,6 +182,12 @@ if (process.env.BM_SHEET) {
     await p2.goto(`file://${dir}/s.html`, { waitUntil: "load" }); await p2.screenshot({ path: `${outDir}/${name}`, type: "jpeg", quality: 88 }); await p2.close(); console.log(`${outDir}/${name}`);
   };
   const frames = async (id, n, u0 = 0, u1 = null) => { const sh = SHOTS.find((s) => s.id === id), a = u0, b = u1 ?? sh.dur, out = []; for (let i = 0; i < n; i++) out.push(await cell(sh, +(a + (b - a) * (i / (n - 1))).toFixed(2))); return out; };
+  if (process.env.BM_SHEET === "fixB") {
+    const ROWS = [["row.34", 1.0, 2 / 12, [150, 570, 760, 740], 146], ["claw.papa", 0.25, 3 / 12, [90, 690, 900, 440], 73], ["lying", 0, 3 / 12, [0, 900, 1080, 640], 89], ["pull", 3.75, 2.4 / 12, [160, 720, 840, 840], 150], ["rip", 0.83, 1 / 12, [60, 460, 900, 1140], 190], ["thrown", 0, 2 / 12, [0, 440, 1080, 1000], 139]], CWs = 150;
+    let y0 = 0, inner = "";
+    for (const [id, a, st, crop, ch] of ROWS) { const sh = { ...SHOTS.find((s) => s.id === id), crop }; for (let i = 0; i < 8; i++) { const c = await cell(sh, a + i * st); inner += `<img src="data:image/jpeg;base64,${c.b64}" style="position:absolute;left:${i * CWs}px;top:${y0}px;width:${CWs - 2}px;height:${ch - 2}px"><span style="position:absolute;left:${i * CWs + 4}px;top:${y0 + 2}px;color:#fff;font:10px sans-serif;text-shadow:0 0 3px #000">${id} ${(a + i * st).toFixed(2)}</span>`; } y0 += ch; }
+    const p2 = await br.newPage({ viewport: { width: 1200, height: y0 } }); writeFileSync(`${dir}/s.html`, `<body style="margin:0;background:#222">${inner}</body>`); await p2.goto(`file://${dir}/s.html`, { waitUntil: "load" }); await p2.screenshot({ path: `${outDir}/fixB-moves.jpg`, type: "jpeg", quality: 90 }); console.log(`${outDir}/fixB-moves.jpg`); await br.close(); process.exit(0);
+  }
   // BM_SHEET=cells BM_CELLS="id@t,id@t" BM_COLS=4 BM_CW=300 BM_CH=200: a quick look at single frames -> cells.jpg
   if (process.env.BM_CELLS) {
     const cs = []; for (const q of process.env.BM_CELLS.split(",")) { const [id, u] = q.split("@"), sh = SHOTS.find((s) => s.id === id); cs.push(await cell(sh, +u)); }

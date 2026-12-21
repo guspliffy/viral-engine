@@ -1,5 +1,5 @@
 // Folklore stock: the boat and shallows moves of the Lusca (B5, 21 Dec 2026). Child and man (any preset, drawStock / drawLayered).
-//   import { leanOver, rowSeat, stiffSit, clawSand, drawClaw, pullArm, giveArm, kneelTo, forearm, rowGeometry } from "./boat-moves.mjs";
+//   import { leanOver, rowSeat, stiffSit, clawSand, drawClaw, digs, lyingPair, thrownPair, pullArm, giveArm, kneelTo, ripRope, fists, armOver, forearm, rowGeometry } from "./boat-moves.mjs";
 //   const A = actor(person, { dir: +1 | -1 });        // dir = the way the figure FACES on screen (sign of yaw): reachTo and the near-arm rule read it
 //   const s = leanOver(A, t, { k, edge: [x, y], hand: (t) => [x, y], yaw });   // -> { pose, yaw, x, at, ... }
 //   svg += drawStock(person, s.pose, s.at)            // or drawLayered; s.at = { x, y, k, yaw } is already placed: never add x * k
@@ -19,38 +19,41 @@
 //    arm lies in front of the chest across the gunwale; the head nods onto it. Out of reach (hand farther than 0.97 of the arm from the shoulder)
 //    the hand falls short: the near arm is 1.92 hh (child), so keep the water about 1.7 hh under the shoulder.
 //    Returns { ..., head [x, y] (the head centre), chest [x, y] (on the edge), hand [x, y] (the grip), near, far }.
-// 2. rowSeat(A, t, o)  MAN, seated, both hands locked to the oar grips, trunk swinging from the hips, head level (nod = -0.9 x pitch).
-//    o = { k 100, yaw (A.dir x 90 profile | x 25..40 front 3/4), seat [x, y] (the seat's top under the pelvis), T 40 / 30 (s a stroke), effort 0..1 (0.7: swing 12..24 deg,
-//          hands' arc 65..100 %), row [t0, t1] (s: rowing from t0; stops at t1: the trunk settles over 0.8 s, the hands leave the grips over 0.5 s and go to
-//          the knees; default [0, Infinity]; before t0 he sits idle, after t1 he sits idle = the pose stiffSit and sit take),
-//          grips (t) -> [[xNear, yNear], [xFar, yFar]] (px; default = rowGeometry(): the handles on their arc round the oarlocks) }
-//    The stroke starts at the catch (trunk forward 14 deg, arms out); drive 42 %, recovery 58 % (the trunk 24 deg x (0.5 + 0.5 effort) back at the finish).
-//    Returns { ..., grips [[x, y], [x, y]] (the real grip points of the near / far hand), oarlocks [[x, y] x2] (near, far), phase 0..1 (0 = catch), row 0..1 }
-//    rowGeometry(A, o) -> (t) -> { grips, oarlocks, psi } is exported for the board that draws the oar: oar = the line grip -> oarlock, carried on 2.4 x.
-//    live(): NOT wrapped over a rower (the arms are locked to the oar); wrap only before t0 / after t1, amount 0.5, idle 1.
-// 3. stiffSit(A, t, o)  child or man, SEATED, held breath, eyes only.
-//    o = { k 100, yaw, seat [x, y], shake 0..1 | (t) -> 0..1 (a fine tremor of the whole body: 0.02 hh x shake at 7.3 + 11.1 Hz; two sitters given the same
-//          shake function and the same t SHARE it), look (t) -> -1..1 (the eyes: THIS is the only thing that moves, 0.33 s to cross), blinks [] (none by default),
-//          expr "fear" (state of the face), hands "knees" (fists on the knees) | "lap" }
-//    No idle sway: the body is built with breath 0 and no weight shift. Wrap with live(person, (t) => stiffSit(...), { seed, amount: 0.15, idle: 0 }): amount 0.15 keeps
-//    the cloth settle, idle 0 turns off the head drift, eye darts and the weight shift (the `look` option already stops the darts); never amount 0 AND shake 0 for more than 2 s.
-// 4. clawSand(A, t, o)  child or man, PRONE in profile (lie.mjs dragFeetFirst, speed 0), arms ahead in turn, legs trailing, slides back then holds. NOT for live().
-//    o = { k 88, x (pelvis x at t 0), y (the sand line), face +1 | -1 (screen direction he faces: +1 right), reach 0.3 (hh he gains over 0.9 s, hands scraping),
-//          slip 25 (cm slid back, 0.35 s, from slipAt 1.5 s; 25.5 cm = 1 hh), slipAt 1.5, cut { c: [x, y], n: [nx, ny] } (drawDrag's half plane: the legs' water),
-//          expr "fear", headTurn 55, on }
-//    Returns the lie.mjs state { pose, at, ..., headAt, wrist, ankleMid } + yaw, x 0, pos (hh from the start, + = toward his face), and the draw call is drawClaw(person, s).
-//    Water: draw the shallows' front sheet over the legs yourself (they trail in it), or give `cut`.
-// 5. pullArm(A, t, o)  child standing facing the man, BOTH hands on the man's forearm, leaning back, feet braced, slipping toward him by 10 cm.
-//    o = { k 100, x, y (the floor point under his pelvis at rest), yaw (A.dir x 35..90, toward the man), grab (t) -> [x, y] (the first (near) hand), grab2 (t) -> [x, y]
-//          (the second hand; default grab + 0.3 hh along the forearm from `forearm()` or straight down), lean 0..1 (0..1 -> trunk 0..24 deg back, hips 0.35 hh back,
-//          feet 0.9 hh apart), slip 10 (cm), slipAt s (default 1.2; 0.35 s), from 0.5 (s the hands take to arrive, from t 0), expr "fear", look }
-//    Feet: planted, they SKID with the body by `slip` cm: legcheck reads that as a foot slide (intended: the sand gives way). Returns { ..., hands [[x, y], [x, y]], grips }.
-//    giveArm(A, t, o)  the MAN's half, standing: o = { k, x, y, yaw, hand (t) -> [x, y] (his near hand's grip: the wrist end of the held arm), side (default near),
-//          lean deg 0 (trunk lean toward the child, + = toward), from 0.5, expr "stern" } -> { ..., forearm } where forearm = { elbow [x, y], wrist [x, y], at(u) -> [x, y] }
-//          (u 0 = elbow .. 1 = wrist): the child's `grab` = forearm.at(0.55) and grab2 = forearm.at(0.8). forearm(state) is exported.
-//    kneelTo(A, t, o)  the MAN from standing to ONE knee facing the child in 1.4 s (0.25 bridge + 1.15 stock kneel), the arm at hand(t) all the way (weight 1 from t 0),
-//          the other hand on its thigh. o = { k, x, y, yaw, hand, side, dur 1.4, t0 0 } -> { ..., forearm, kneel 0..1 }; before t0 he stands, after t0 + dur he stays kneeling.
-//    All three start and end where the next takes over: giveArm ends standing (A.rest + the arm), kneelTo starts there.
+// F1b (21 Dec 2026): a state may carry `after` = svg to draw AFTER the figure AND after the oar / rope / arm it holds (closed fists, thumb under; thrownPair: his arm round the boy).
+//    fists(person, state, sides ["L", "R"]) and armOver(person, state, side, from 0.3) make the same svg for any state. Draw order: figure, handle, state.after.
+// 2. rowSeat(A, t, o)  MAN, seated, both hands ON the oar grips in EVERY frame (before, in and after the row), trunk swinging from the hips, head level (nod = -0.9 x pitch).
+//    o = { k 100, yaw (A.dir x 90 profile | x 20..48 front 3/4: there the arms are drawn shorter, as they come toward the camera), seat [x, y] (the seat's top under the pelvis), floor (px y of the boards: the soles stand on it;
+//          default a knee's height under the seat), T 40 / 30 (s a stroke), effort 0..1 (0.7: swing 12..24 deg, hands' arc 65..100 %), row [t0, t1] (s; default [0, Infinity]; before t0 he waits at the catch, after t1 the last
+//          stroke runs out to the catch and he sits with his hands on the handles), grips (t) -> [[xNear, yNear], [xFar, yFar]] (px; default = rowGeometry()) }
+//    The stroke starts at the catch (trunk forward 14 deg, arms out); drive 42 %, recovery 58 %. A handle out of reach: the trunk follows it, up to 16 deg.
+//    Returns { ..., after (the fists), grips, oarlocks [[x, y] x2] (near, far), phase 0..1 (0 = catch), row 0..1 }
+//    rowGeometry(A, o) -> (t) -> { grips, oarlocks, psi } for the board that draws the oar: oar = the line grip -> oarlock, carried on 2.4 x. live(): NOT over a rower.
+// 3. stiffSit(A, t, o)  child or man, SEATED, held breath, eyes only; knees apart, soles flat, toes to the camera, elbows clear of the ribs.
+//    o = { k 100, yaw, seat [x, y], floor (px y of the boards, as rowSeat), shake 0..1 | (t) -> 0..1 (a fine tremor: 0.02 hh x shake at 7.3 + 11.1 Hz; two sitters given the same function and t SHARE it),
+//          look (t) -> -1..1 (the eyes: the only thing that moves, 0.33 s to cross), blinks [] (none), expr "fear", hands "knees" (fists on the knees) | "lap" }
+//    No idle sway: breath 0. Wrap with live(person, (t) => stiffSit(...), { seed, amount: 0.15, idle: 0 }); never amount 0 AND shake 0 for more than 2 s.
+// 4. clawSand(A, t, o)  child or man, PRONE in profile on his forearms: chest up 22-27 deg, elbows on the sand bent 60-90, one knee drawn up, hips half in the water. Hauls himself `reach` ahead, slides back `slip` (hands dragged a
+//    beat later, 7 % too far, creeps up), then strains. NOT for live().
+//    o = { k 88, x (pelvis x at t 0), y (the sand line), face +1 | -1 (screen direction he faces), reach 0.3 (hh, over 0.9 s), slip 25 (cm, 0.35 s, from slipAt 1.5 s), lead "far" | "near" (the hand that reaches first),
+//          cut { c, n } (keep (p - c) . n < 0), expr "fear", headTurn 55 (deg from profile to the camera), look, blinks, on }
+//    Returns { ..., headAt, wrist, ankleMid, hip, waterY (px: put the water's top edge here = half the hip), dig [[x, y] x2] (far, near fingertips), slid 0..1, pos (hh from the start) }.
+//    Draw: drawClaw(person, s), then digs(s, { sand "#c8ad7f", shade "#a0865c", grooves }) = the sand heaped over the fingertips + 3 grooves a hand, then the water's front sheet from s.waterY down over hips and legs.
+//    lyingPair(APapa, ABoy, t, o) -> { papa, boy } (two clawSand states): o = { k 150, kBoy k, x (Papa's pelvis; he reaches 4.7 hh ahead of it, 3.4 behind), y, face, gap 1.2 k (px between the heads: 180 at k 150), near 0.42 k (px the boy lies
+//          lower in the picture), slip, slipAt, reach, exprPapa, exprBoy, turnPapa 48, turnBoy 60 }. Draw Papa, his digs, the boy, his digs.
+//    thrownPair(APapa, ABoy, t, o) -> { papa, boy, tip, hold, land, down, lying }: off the bow in an arc, both tipped 40..55 deg, his near arm round the boy's waist, legs trailing, flat on the sand at t = air, short skid; from t = lying
+//          (air + 0.66 s) it IS lyingPair at (t - lying): same x, y. o = { k 110, kBoy, from [x, y] (Papa's pelvis at the push off), to [x, y] (his pelvis x on the sand, the sand line), air 0.9 s, hop 1.1 (hh over the straight line), face,
+//          boyAt [0, 0] (hh, moves the boy against him), + lyingPair's }. Draw Papa, the boy, boy.after.
+// 5. pullArm(A, t, o)  child standing facing the man, BOTH hands on the man's wrist, leaning back 20 deg (lean 1), heaving, feet braced, slipping toward him by 10 cm.
+//    o = { k 100, x, y (the floor point under his pelvis at rest), yaw (A.dir x 35..90, toward the man), grab (t) -> [x, y] (the near hand: forearm.at(0.72)), grab2 (t) -> [x, y] (the far hand: forearm.at(0.98) = the wrist),
+//          lean 1 (0..1 | (t) ->), slip 10 (cm), slipAt s (default 1.2; 0.35 s), from 0.5 (s the hands take to arrive, from t 0), expr "fear", look }
+//    Feet: planted, they SKID with the body by `slip` cm (legcheck reads a foot slide: intended). Returns { ..., after (his fists: draw after Papa AND the boy), hands [[x, y], [x, y]], slip }.
+//    giveArm(A, t, o)  the MAN's half, standing: o = { k, x, y, yaw, hand (t) -> [x, y] (the held hand's grip), side (default near = "L" when he faces screen left; the far one = no arm before his body), turn 35, down 15 (deg: his head to the
+//          child and down; head: false = straight on), lean deg 0, from 0.5, expr "stern" } -> { ..., forearm } where forearm = { elbow, wrist, at(u) -> [x, y] } (u 0 = elbow .. 1 = wrist). forearm(A, state, side) is exported.
+//    kneelTo(A, t, o)  the MAN from standing to ONE knee ON the ground, the other thigh level, in `dur` 1.4 s, one curve (no pop), the arm at hand(t) all the way, the other hand on his thigh, head turned and tilted down to the child.
+//          o = { k, x, y, yaw, hand, side, dur, t0 0, turn, down, expr "tender" } -> { ..., forearm, kneel 0..1, knee [x, y] (the knee on the ground), hip [x, y] }.
+//    giveArm ends standing, kneelTo starts there.
+// 6. ripRope(A, t, o)  MAN seated, two fists on the rope `gap` px apart (200 at k 200), short hard jerks: 5 f of give, 6 f snap back, 12 % too far, settle; trunk back 25 deg after the last one.
+//    o = { k 200, yaw A.dir x 35, seat, floor, jerks [0.5, 1.15] (s), gap k, tilt 12 (deg the rope falls toward the side it comes from), turn 0, expr "stern", look } -> { ..., after (fists), grips [near, far], rope { at, dir } , pull 0..1 }
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 import { stand, sitToStand, kneel as kitKneel } from "../../kit/moves.mjs";
 import { solve, torso, project, unproject, add, sub, mul, unit, len, lerp, clamp, smooth, mv, D2R } from "../../kit/skeleton.mjs";
