@@ -27,6 +27,7 @@ async function shot(cells, cols, cw, ch, out, gray = false) {
   execFileSync("ffmpeg", ["-v", "error", "-y", "-i", png, "-vf", "scale='min(1200,iw)':-1", "-q:v", "3", out]); fs.unlinkSync(png);
 }
 const luma = (svg, w = 270) => { const png = `${dir}/_l.png`; return (async () => { const p = await page(w, Math.round(w * 16 / 9)); await p.setContent(`<body style="margin:0">${svg.replace(/width="\d+" height="\d+"/, `width="${w}" height="${Math.round(w * 16 / 9)}"`)}</body>`); await p.screenshot({ path: png }); await p.close(); const raw = execFileSync("ffmpeg", ["-v", "error", "-i", png, "-vf", "scale=1:1", "-pix_fmt", "gray", "-f", "rawvideo", "-"]); return raw[0] / 255; })(); };
+import * as HD from "./folklore/cast/dg-hands.mjs";
 const L = only ? only.split(",") : NAMES;
 if (what === "props" || what === "all") {
   LD.resetIds(); LD.mood(3); const c = [], K = (len) => 340 / len, cell = (inner, bg = M.wall) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">${LD.defs()}<rect width="400" height="400" fill="${bg}"/>${inner}</svg>`;
@@ -44,8 +45,16 @@ if (what === "grey" || what === "views" || what === "all") {
   if (what !== "grey") { await shot(fr, 5, 240, 427, `${dir}/outside-views.jpg`); for (const n of L) await shot([frame(n, 0.4, { w: 540, h: 960 }).svg], 1, 540, 960, `${dir}/v-${n}.jpg`); }
 }
 if (what === "snow" || what === "all") {
-  const cells = Array.from({ length: 8 }, (_, i) => frame("DOOR-OUT", i / 12 + 2, { w: 300, h: 533, vb: "270 500 540 540".replace("270 500 540 540", "270 500 540 540") }).svg.replace('height="533"', 'height="300"').replace('width="300" ', 'width="300" '));
+  const cells = Array.from({ length: 8 }, (_, i) => frame("YARD-RUN", i / 12 + 2, { w: 300, h: 300, vb: "300 80 540 540" }).night.replace(/height="\d+"/, 'height="300"'));
   await shot(cells, 4, 300, 300, `${dir}/snow-strip.jpg`);
+}
+if (what === "hand") {   // in-hand proof: dg-hands "hold" / "pinch" closed on each prop's hold point (front, then the side = flip)
+  const c = [], cell = (inner, bg = M.wall) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">${LD.defs()}<rect width="300" height="300" fill="${bg}"/>${inner}</svg>`;
+  const J = (name, k, P, pose, ang, at, side = 1) => { LD.resetIds(); LD.mood(3); const pr = P({ x: 150, y: 170, k }), g = pr.at[at]; const h = HD.handAt(pose, { grip: [g.x, g.y], k: k * 28.5, size: "child", ang, side }); return cell(h.under + pr.svg + h.over + `<circle cx="${g.x}" cy="${g.y}" r="3" fill="#0f0"/>`); };
+  c.push(J("spoon", 14, (o) => DP.spoon(o), "hold", 90, "grip")); c.push(J("knife", 11, (o) => DP.knife({ ...o, y: 110 }), "hold", 90, "grip")); c.push(J("jug", 9, (o) => DP.jug({ ...o, x: 215 }), "hold", 90, "grip"));
+  c.push(J("candle", 12, (o) => DP.candle({ ...o, x: 100 }), "hold", 90, "grip")); c.push(J("match", 40, (o) => DP.match(o), "pinch", 90, "grip")); c.push(J("basket", 5, (o) => DP.basket({ ...o, y: 250 }), "hold", 90, "handR"));
+  c.push(J("bowl", 12, (o) => DP.bowl({ ...o, y: 240 }), "pinch", 90, "handR")); c.push(J("shoe", 10, (o) => DP.shoe({ ...o, y: 250 }), "hold", 90, "pull"));
+  await shot(c, 4, 300, 300, `${dir}/props-hand.jpg`);
 }
 if (what === "kb" || what === "all") {
   console.log("view\tKB(outside)\tluma night\tluma frame");

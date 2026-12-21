@@ -178,8 +178,8 @@ export function outside(view, t = 0, o = {}) {
   if (lit > 0.03) {
     const sp = (ya, yb, d0, d1, spread) => X.path([g(wx - d0, ya), g(wx - d0, yb), g(wx - d1, yb + spread), g(wx - d1, ya - spread)]);
     const ym = (Wd.y0 + Wd.y1) / 2, pane = (ya, yb, d0, d1) => `<path d="${sp(ya, yb, d0, d1, 10)}" fill="${E.lampPool}" opacity="${f(0.3 * lit)}"/>`;
-    for (const [ya, yb] of [[Wd.y0 + 6, ym - 3], [ym + 3, Wd.y1 - 6]]) light += pane(ya, yb, 4, 62) + pane(ya, yb, 70, 118).replace(`${f(0.5 * lit)}`, `${f(0.32 * lit)}`);
-    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), L = 150 + 290 * u, sp2 = (k, a) => `<path d="${X.path([g(wx, D.y0 + 4), g(wx, D.y1 - 4), g(wx - L * k, D.y1 + 60 * k), g(wx - L * k, D.y0 - 60 * k)])}" fill="${E.candle}" opacity="${f(a * lit * u)}"/>`; light += sp2(1, 0.3) + sp2(0.66, 0.3) + sp2(0.34, 0.3); }
+    for (const [ya, yb] of [[Wd.y0 + 6, ym - 3], [ym + 3, Wd.y1 - 6]]) light += pane(ya, yb, 4, 62) + pane(ya, yb, 70, 118).replace(`${f(0.3 * lit)}`, `${f(0.2 * lit)}`);
+    if (o.doorOpen > 0.01) { const u = ease(o.doorOpen), L = 150 + 290 * u, sp2 = (k, a) => `<path d="${X.path([g(wx, D.y0 + 4), g(wx, D.y1 - 4), g(wx - L * k, D.y1 + 60 * k), g(wx - L * k, D.y0 - 60 * k)])}" fill="${E.lampPool}" opacity="${f(a * lit * u)}"/>`; light += sp2(1, 0.2) + sp2(0.66, 0.2) + sp2(0.34, 0.2); }
     light = `<g>${light}</g>`;
   }
   return { back, front, light, at: { horizon: X.horizon, ground: (x, y, h = GY) => X.G(x, y, h), px: (x, y, h = GY) => X.S([x, y, h]), moon: moon.at, basket: bk ? { x: bk.x, y: bk.y, k: bk.s } : null, step: { top: st.top, front: st.front }, woodpile: wp.at } };
@@ -349,10 +349,10 @@ export function door(view, t = 0, o = {}) {
   return { back, leaf, front: "", at: { ring: at(0.84, D.ringH, sOut * 1.6), latch: at(0.86, D.ringH, sIn * 1.6), edge: at(1, D.ringH, 0), edgeTop: at(1, D.h - 4, 0), hinge: at(0, D.ringH, 0), centre: at(0.5, 100, 0), free: at(1, 2, 0), holeOut: X.poly(Q(wx, D.y0, D.y1, 0, D.h)), holeIn: X.poly(Q(0, D.y0, D.y1, 0, D.h)), thresh: X.S([-4, 346, 2.5]), step: X.S([PL.STEP.x0 + 10, 346, PL.STEP.h]), faceIn } };
 }
 // ---------------------------------------------------------------- falling snow
-const FL = { s: { r: [1.1, 2.0], v: [30, 55], n: 1 }, m: { r: [2.3, 3.8], v: [48, 90], n: 1 }, l: { r: [5, 9], v: [90, 175], n: 1 } };
+const FL = { s: { r: [1.5, 2.5], v: [30, 55], n: 1 }, m: { r: [2.8, 4.4], v: [48, 90], n: 1 }, l: { r: [5.5, 10], v: [90, 175], n: 1 } };
 export function snowfall(view, t = 0, o = {}) {
   const layer = o.layer ?? "far", wind = o.wind ?? 0.35, box = o.box ?? [0, 0, 1080, 1920], inside = !!o.inside, dens = o.dens ?? o.n ?? 1, [x0, y0, x1, y1] = box, Wd = x1 - x0, Hd = y1 - y0, bid = LD.uid("sf");
-  const sets = layer === "far" ? [["s", 54], ["m", 20]] : [["m", 10], ["l", 6]], col = inside ? mix(E.glint, E.candle, 0.35) : "#f2f6ff";
+  const sets = layer === "far" ? [["s", 120], ["m", 40]] : [["m", 20], ["l", 10]], col = inside ? mix(E.glint, E.candle, 0.35) : "#f2f6ff";
   let s = `<clipPath id="${bid}"><rect x="${x0}" y="${y0}" width="${Wd}" height="${Hd}"/></clipPath><g clip-path="url(#${bid})">`, d1 = "", d2 = "", d3 = "";
   for (const [kind, cnt] of sets) { const Fk = FL[kind], N = Math.max(1, Math.round(cnt * dens * (inside ? 0.35 : 1) * (Wd * Hd) / (1080 * 1920) * (Wd * Hd < 1080 * 1920 * 0.6 ? 1.6 : 1)));
     for (let i = 0; i < N; i++) { const sd = i * 3 + (kind === "s" ? 0 : kind === "m" ? 400 : 800) + (layer === "far" ? 0 : 5000), r = lerp(Fk.r[0], Fk.r[1], hs(sd, 1)), v = lerp(Fk.v[0], Fk.v[1], hs(sd, 2)) * (inside ? 0.6 : 1), mg = r * 3 + 12, cyc = Hd + 2 * mg, vx = wind * (14 + 40 * hs(sd, 3)), px = hs(sd, 4) * (Wd + 2 * mg), ph = hs(sd, 5) * 6.28, am = (6 + 22 * hs(sd, 6)) * (kind === "s" ? 0.5 : 1);

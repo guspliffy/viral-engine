@@ -63,7 +63,6 @@ export function bowl(o = {}) {
   const L = loc(o), k = L.k, tl = clamp(o.tilt ?? 0.3, 0.08, 0.7), fl = clamp(o.fill ?? 0), R = 7, H = 5.8, e = R * tl, c = M.bowl, red = M.bowlP;
   const body = `M${-R},${-H}C${-R},-2.2 ${-5.6},-0.5 -3.7,0C-1.5,${e * 0.5 + 0.1} 1.5,${e * 0.5 + 0.1} 3.7,0C5.6,-0.5 ${R},-2.2 ${R},${-H}C${R},${-H + e * 0.8} ${R * 0.55},${-H + e} 0,${-H + e}C${-R * 0.55},${-H + e} ${-R},${-H + e * 0.8} ${-R},${-H}Z`;
   let ex = fill(L.T(`M${R * 0.34},${-H - 1}L${R + 1},${-H - 1}L${R + 1},2L${R * 0.3},2Z`), mix(c, M.bowlP, 0.16));
-  let z = "M" + [-6.9, -6.9].map(() => "").join(""); z = ""; const zy = -2.1, N = 13; for (let i = 0; i < N; i++) { const x0 = -6.6 + i * (13.2 / N), x1 = x0 + 13.2 / N, w = Math.cos((x0 + x1) / 2 / R * 1.25); z += `${i ? "L" : "M"}${r1(x0 * 100) / 100},${zy + 0.45 * (i % 2 ? 1 : -1)}`; } z += "L6.6," + (zy + 0.45);
   ex += line(L.T(`M-6.4,-3.6C-3,-3.1 3,-3.1 6.4,-3.6`), red, 0.34 * k) + line(L.T(`M-5.6,-0.9C-3,-0.4 3,-0.4 5.6,-0.9`), red, 0.3 * k);
   if (k >= 4) { for (let i = -2; i <= 2; i++) { const x = i * 2.35, w = Math.cos(x / R * 1.2); ex += fill(L.T(heart(x, -4.9 + (1 - w) * 0.35, 0.78 * w)), red); }
     for (let i = 0; i < 7; i++) { const x = -5.7 + i * 1.9, w = Math.cos(x / R * 1.2); ex += fill(L.T(`M${x - 0.55 * w},-1.4L${x},-2.5L${x + 0.55 * w},-1.4Z`), red); } }
@@ -88,16 +87,16 @@ export function bread(o = {}) {
   for (let i = 0; i < 16; i++) ex += fill(L.el(-9 + i * 1.15 + j(i, 0.3), -3 - 4 * Math.sin((i + 1) / 17 * Math.PI) - j(i + 9, 1.2), 0.28, 0.18), M.runner, 0.75);
   const whole = solid(L, loaf, c, { sh: M.breadS, extra: ex, w: inkW(k, 0.36) });
   let svg = board, at = {};
-  if (u <= 0.78 || !hasK && u <= 0.78) {
+  if (u <= 0.78) {
     svg += whole;
-    if (u > 0.02) { const ty = -9.4 + (1 - cu) * 0 + 0; svg += line(L.T(`M${X0},-8.2L${X0},${r1(-8.6 + 8.6 * cu)}`), M.breadS, 0.22 * k) + line(L.T(`M${X0 - 0.15},-8.2L${X0 - 0.15},${r1(-8.6 + 8.6 * cu)}`), mix(M.runner, c, 0.35), 0.12 * k); }
+    if (u > 0.02) { svg += line(L.T(`M${X0},-8.2L${X0},${r1(-8.6 + 8.6 * cu)}`), M.breadS, 0.22 * k) + line(L.T(`M${X0 - 0.15},-8.2L${X0 - 0.15},${r1(-8.6 + 8.6 * cu)}`), mix(M.runner, c, 0.35), 0.12 * k); }
   } else {
-    const a = sl * 15, rot = (d) => d;                                                                                                  // slice: tips away about its bottom right corner
+    const a = sl * 15;                                                                                                  // slice: tips away about its bottom right corner
     svg += solid(L, `M-10.5,0C-11.3,-4 -8,-9 0,-9.4C4,-9.3 6.6,-8.4 ${X0},-7.6L${X0},0.2C5,0.9 -5,1.1 -10.5,0Z`, c, { sh: M.breadS, extra: ex, w: inkW(k, 0.36) }) + fill(L.T(`M${X0},-7.6L${X0},0.2L${X0 - 0.35},0.2L${X0 - 0.4},-7.5Z`), mix(M.runner, c, 0.3));
-    const S = loc({ x: o.x, y: o.y, k, ang: (o.ang ?? 0) + a, flip: o.flip }), pv = L.P(10.5, 0);
+    const pv = L.P(10.5, 0);
     const Ls = loc({ x: pv[0], y: pv[1], k, ang: (o.ang ?? 0) + a * 0.7, flip: o.flip });
-    const sd = `M-2.9,-7.6C-1.6,-6.4 -0.4,-4 0,0L-2.9,0.1Z`, face = `M-2.9,-7.6L-2.9,0.1L-3.3,0.1L-3.3,-7.5Z`;
-    svg += solid(Ls, `M-2.9,-7.6C-1.4,-7.2 0.2,-6 0.7,-3.2L0.8,0.1L-2.9,0.1Z`.replace(/.*/, `M-2.9,-7.6C-1.4,-7.2 0.2,-6 0.7,-3.2C0.9,-1.5 0.9,-0.5 0.4,0.2L-2.9,0.2Z`), c, { sh: M.breadS, w: inkW(k, 0.3), extra: line(Ls.T("M-0.8,-6.4C-0.2,-5.4 0.2,-4 0.3,-2.6"), mix(c, M.runner, 0.5), 0.3 * k, 0.9) }) + fill(Ls.T(face), mix(M.runner, c, 0.3));
+    const face = `M-2.9,-7.6L-2.9,0.1L-3.3,0.1L-3.3,-7.5Z`;
+    svg += solid(Ls, `M-2.9,-7.6C-1.4,-7.2 0.2,-6 0.7,-3.2C0.9,-1.5 0.9,-0.5 0.4,0.2L-2.9,0.2Z`, c, { sh: M.breadS, w: inkW(k, 0.3), extra: line(Ls.T("M-0.8,-6.4C-0.2,-5.4 0.2,-4 0.3,-2.6"), mix(c, M.runner, 0.5), 0.3 * k, 0.9) }) + fill(Ls.T(face), mix(M.runner, c, 0.3));
   }
   const gx = X0 + 1.2 + 0.35 * Math.sin(u * 22) * (1 - sl) * (u > 0.05 ? 1 : 0), gy = u > 0.78 ? lerp(-16.2, -22, sl * 0.8) : lerp(-26, -16.2, cu), kr = 8 - 5 * cu, KN = hasK ? knife({ x: L.P(gx, gy)[0], y: L.P(gx, gy)[1], k, ang: (o.ang ?? 0) + (o.flip ? -kr : kr), flip: o.flip }) : null;
   if (hasK) svg += KN.svg;
@@ -112,7 +111,7 @@ export function jug(o = {}) {
   let ex = fill(L.T("M-5.2,-12L-1,-12L-1,12L-4,12Z"), mix(c, "#1a1040", 0.25), 0.7);
   ex += line(L.T("M-13.6,-3.2C-9,-2.2 -4,-2.2 -2.6,-3.2"), cream, 0.38 * k) + line(L.T("M-14.9,6.6C-10,7.6 -5,7.6 -2.1,6.6"), cream, 0.34 * k) + line(L.T("M-11.2,-8.1C-9,-7.6 -7.4,-7.6 -5.9,-8.1"), cream, 0.28 * k);
   if (k >= 4) { for (let i = 0; i < 3; i++) { const x = -12.3 + i * 3.8, w = 1 - Math.abs(i - 1) * 0.12; ex += fill(L.T(heart(x, 0.6 + Math.abs(i - 1) * 0.5, 1.15 * w)), cream); ex += fill(flowerD(L, x, 4.4 + Math.abs(i - 1) * 0.4, 1.0), cream) + fill(L.el(x, 4.4 + Math.abs(i - 1) * 0.4, 0.22, 0.22), c); }
-    for (let i = 0; i < 6; i++) ex += fill(L.T(`M${-12.8 + i * 1.6},-4.9L${-12 + i * 1.6},-4.1L${-11.2 + i * 1.6},-4.9Z`), cream); ex += fill(L.T(tree(-8.5, 9, 0.9).replace(/.*/, tree(-8.5, 9.2, 0.75))), cream, 0.9); }
+    for (let i = 0; i < 6; i++) ex += fill(L.T(`M${-12.8 + i * 1.6},-4.9L${-12 + i * 1.6},-4.1L${-11.2 + i * 1.6},-4.9Z`), cream); ex += fill(L.T(tree(-8.5, 9.2, 0.75)), cream, 0.9); }
   ex += line(L.T("M-13.4,0C-13.5,-3 -12.5,-5.2 -11.2,-6.6"), mix(c, "#ffffff", 0.35), 0.4 * k, 0.8);
   const hd = solid(L, handle, c, { w: inkW(k, 0.3), extra: line(L.T("M-1,-7.2C0.6,-5.8 1,-3 0.9,1"), cream, 0.18 * k, 0.8), seed: 5 }), sp = L.at(-14.2, -11.4);
   let svg = hd + solid(L, body, c, { extra: ex, w: inkW(k, 0.36), seed: 6 });
