@@ -64,7 +64,8 @@ const exprObj = (e) => (typeof e === "object" && e ? e : { state: e ?? "calm" })
 export function live(person, f, o = {}) {
   const amt = o.amount ?? 1, idle = o.idle ?? 1, seed = o.seed ?? 1, pin = new Set(o.pin ?? []), memo = new Map();
   const degLag = person.id?.hair === "bonnet" || person.id?.hair === "nightcap" || person.id?.garment === "gown";   // their pose.lag is in degrees
-  // what the springs need from f at a time, kept per time (the next frame reuses 35 of its 36)
+  // what the springs need from f at a time, kept only while ONE frame is worked out: f may read the frame's camera or seat, so a state kept from the frame before a cut put the old
+  // framing's pose into the first frames after it (The Lusca, 22 Dec 2026: a one-frame flash at 5.13, 8.73 and 68.53 s, and frames that depended on the drawing order)
   const at = (t) => {
     const key = Math.round(t * 1e4);
     let q = memo.get(key);
@@ -78,7 +79,6 @@ export function live(person, f, o = {}) {
       }
       const still = SIDES.every((S) => p.feet?.[S]?.planted !== false) ? 1 - clamp(low * 3) : 0;
       q = { s, Y, head: Y + (h.yaw ?? 0), nod: h.nod ?? 0, tilt: h.tilt ?? 0, trunk: SPINE.map((n) => p[n] ?? 0), hand, free, still, X: s.x + root[0] * cos + root[2] * sin };
-      if (memo.size > 400) memo.clear();
       memo.set(key, q);
     }
     return q;
@@ -87,6 +87,7 @@ export function live(person, f, o = {}) {
   const listenAt = (t) => (o.listen ?? []).find((a) => t >= a.at && t < a.to + 0.5);
 
   return (t) => {
+    memo.clear();
     const now = at(t), s = now.s, p = { ...s.pose, yaw: 0 }, past = [];
     for (let i = BACK; i >= 0; i--) past.push(at(t - i * STEP));
     // yaw over the window without the jump at +-180
