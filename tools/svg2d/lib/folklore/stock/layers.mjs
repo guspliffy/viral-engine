@@ -34,6 +34,8 @@
 //     Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
+import { FINE } from "./draw.mjs";
+import { fineOf } from "./fine.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
   faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten, drawMitten } from "./draw.mjs";
 import { logHead, logArm, logHand } from "../../limbs.mjs";
@@ -50,7 +52,7 @@ const lowEdge = (q, x) => { let y = null; for (let i = 0; i < q.length; i++) { c
 // run the figure's solve again for geometry only; its log entries are cut off
 function geometry(person, pose0, at) {
   const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1));
-  const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined }, pose = def.pose ? def.pose(pose0, at2) : pose0;
+  const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined, ...(FINE.on ? { soft: true } : {}) }, pose = def.pose ? def.pose(pose0, at2) : pose0;
   const R = person.fig.solve(pose, at2);
   names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
   return { R, k: at2.k, pose, hipRest: (at2.y ?? 0) - (person.fig.P.hip - person.fig.P.ankle) * at2.k };
@@ -797,6 +799,11 @@ const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin
 export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder, tenugui: tenuguiUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
+  if (person.fine == null) return drawLayered0(person, pose, at, o);
+  const keep = FINE.on; FINE.on = fineOf(person.fine);   // the layers take the figure's finish too (fine.mjs)
+  try { return drawLayered0(person, pose, at, o); } finally { FINE.on = keep; }
+}
+function drawLayered0(person, pose, at, o) {
   const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn
   if (!want.length) return drawStock(person, pose, at, o);
   const G = geometry(person, pose, at), c = colours(person, o.map);

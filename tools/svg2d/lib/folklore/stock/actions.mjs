@@ -23,6 +23,11 @@ const KIND = {
   man:   { walk: { T: 28 / 30, step: 0.42, bob: 0.012, stance: 14 / 30 + 0.12 }, run: { T: 26 / 30, step: 0.39, stance: 0.17, arm: [0, 0], pump: [-13, 32], elbow: 95, lean: 12, clear: 0.24, hand: "open" }, turn: 0.5 },
   elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01, stance: 18 / 30 + 0.15 }, run: null, hobble: { T: 24 / 30, step: 0.25, lean: 2, bob: 0.015, stance: 12 / 30 + 0.12 }, turn: 0.6 },
 };
+// a fine person (fine.mjs) walks with the whole body: the arms swing against the legs with a soft elbow, the shoulders counter the hips, the front leg
+// lands nearly straight (cap) and the pelvis rises over it. Plain people keep the gait the delivered videos have.
+const FINE_WALK = { child: { arm: [21, -23], elbow: 26, bob: 0.006, yaw: 5, cap: 0.994, step: 0.4, heelUp: 0.16, push: 30 }, woman: { arm: [17, -20], elbow: 22, bob: 0.006, yaw: 5, cap: 0.994, step: 0.39, heelUp: 0.18, push: 30 },
+  man: { arm: [17, -21], elbow: 22, bob: 0.006, yaw: 4, cap: 0.994, step: 0.38, heelUp: 0.18, push: 30 }, elder: { arm: [8, -10], elbow: 34, bob: 0.008, yaw: 3, cap: 0.985 } };
+export const gaitOf = (person) => { const K = KIND[person.kind]; return person.fine ? { ...K, walk: { ...K.walk, ...FINE_WALK[person.kind] } } : K; };
 export const REST_YAW = 35;   // sit and kneel need |yaw| >= 35 (DESIGN 3.7); every action starts and ends here
 
 // ---- frames: a state { pose, Y (total yaw), x (hh) }; world = Ry(Y) * p + [x, 0, 0]
@@ -58,6 +63,14 @@ export function bridge(A, B, u, o = {}) {
   pose.legPoles = undefined;   // the default pole (knees forward) while the feet move
   return { pose, Y, x };
 }
+
+// how far (hh) a fine person's walk starts ahead of the rest spot: the far foot stays where it stands and the near one steps FORWARD into the gait.
+// Without it the bridge put the rear foot 0.4-0.6 hh back first: everybody took a step backwards before walking off (21 Dec 2026).
+export const leadIn = (person, from, g0, dir) => {
+  if (!person.fine) return 0;
+  const f = norm(from), far = dir > 0 ? "L" : "R";
+  return clamp((toW({ Y: f.Y, x: 0 }, f.pose.feet[far].ball)[0]) * dir - Math.min(g0.feet.L.ball[2], g0.feet.R.ball[2]), 0, 0.9);
+};
 
 // holds(fn, span): every time a foot lands, the move pauses `gap` s, so both feet are down before the other one lifts
 const holds = (fn, span, gap = 0.12) => {
@@ -115,7 +128,7 @@ function upright(p, P) {
 }
 
 export function actor(person, o = {}) {
-  const P = person.fig.P, kind = person.kind, K = KIND[kind], d = o.dir ?? 1, Yr = REST_YAW * d, contra = d, blinks = o.blinks ?? [1.1, 3.6];
+  const P = person.fig.P, kind = person.kind, K = gaitOf(person), d = o.dir ?? 1, Yr = REST_YAW * d, contra = d, blinks = o.blinks ?? [1.1, 3.6];
   const near = d > 0 ? "R" : "L", far = d > 0 ? "L" : "R", sdOf = (S) => (S === "L" ? 1 : -1);
   const restPose = (t, extra = {}) => ({ ...upright(stand(t, { contra, blinks }, P), P), expr: "calm", cloth: { run: 0, kneel: 0, sit: 0 }, sway: 0, ...extra });
   const rest = (t, extra) => ({ pose: restPose(t, extra), Y: Yr, x: 0 });
@@ -163,12 +176,12 @@ export function actor(person, o = {}) {
   // the gait eases in over WA s (a run never starts at full speed: arms + body would pop); tw(t) has speed 0 -> 1, tw(tEnd + WA/2) = tEnd
   const WA = 0.4, tw = (t) => (t < WA ? (t * t) / (2 * WA) : t - WA / 2);
   const goAndBack = (name, gait, tune, steps, extra, expr) => {
-    const { G, tEnd, Yw, x1 } = travel(gait, tune, steps, extra);
+    const { G, tEnd, Yw, x1 } = travel(gait, tune, steps, extra), go = d * leadIn(person, rest(0), G(0), d);
     const s = (t, Y, x) => { const g = G(t); return { pose: { ...g, expr }, Y, x }; };
     return seq(name, [
-      brSeg(0.7, (t) => rest(t), s(0, Yw, 0)),
-      { dur: tEnd + WA / 2, f: (t) => s(tw(t), Yw, 0) },
-      { dur: K.turn * 3, f: (t) => straight(bridge(s(tEnd, Yw, 0), s(0, -Yw, x1), t / (K.turn * 3), { first: far }), t / (K.turn * 3)) },
+      brSeg(0.7, (t) => rest(t), s(0, Yw, go)),
+      { dur: tEnd + WA / 2, f: (t) => s(tw(t), Yw, go) },
+      { dur: K.turn * 3, f: (t) => straight(bridge(s(tEnd, Yw, go), s(0, -Yw, x1), t / (K.turn * 3), { first: far }), t / (K.turn * 3)) },
       { dur: tEnd + WA / 2, f: (t) => s(tw(t), -Yw, x1) },
       { dur: K.turn * (kind === "elder" ? 2.5 : 1.5), f: (t) => { const D = K.turn * (kind === "elder" ? 2.5 : 1.5); return straight(bridge(s(tEnd, -Yw, x1), rest(t + 3), t / D, { first: near }), t / D); } },
     ]);

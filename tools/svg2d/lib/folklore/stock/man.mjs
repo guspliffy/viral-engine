@@ -224,7 +224,7 @@ function scholarFace(F, c, fb, ctx) {
   }
   return out;
 }
-function face(F, c, fb, ctx) { return (ctx.id.head === "scholar" ? scholarFace(F, c, fb, ctx) : "") + (face0(F, c, fb, ctx) ?? ""); }
+function face(F, c, fb, ctx) { return (ctx.id.head === "scholar" && !ctx.fineKind ? scholarFace(F, c, fb, ctx) : "") + (face0(F, c, fb, ctx) ?? ""); }
 function face0(F, c, fb, ctx) {
   const k = F.k, e = ctx.e, fx = fb.fx, y = fb.nodY, slot = ctx.id.face;
   if (slot === "powder") return powderFace(F, c, fb, ctx);
@@ -232,6 +232,7 @@ function face0(F, c, fb, ctx) {
     const mo = [[-0.18, 0.285], [-0.13, 0.215], [0, 0.2], [0.13, 0.215], [0.18, 0.285], [0.09, 0.255], [0, 0.265], [-0.09, 0.255]].map((q) => F.p(fx(q[0]), q[1] + y));
     return shape(smoothD(mo, true, 0.3), mo, c.hair, null, k, { ink: false });
   }
+  if (slot === "clean" && ctx.fineKind) return "";
   if (slot === "clean") {   // Kishi DESIGN 1: no stubble; the stock nose and mouth are drawn over (they are lighter / redder than this skin)
     const as = F.as, f = F.f, s = F.s, cold = e.state === "cold";
     let out = "";
@@ -262,7 +263,7 @@ function face0(F, c, fb, ctx) {
   const body = beard ? shape(d, pts, c.hair, c.hairS, k, { band: 0.3 }) : shape(d, pts, mix(c.skin, c.hair, 0.07), null, k, { ink: false });
   if (!lin) return body + mouthSvg(F, e, fb.mouth, c.mouth, beard ? c.skinS : null);
   let eyes = "", tk = "";
-  for (const ey of fb.eyes) eyes += ellipse([ey.c[0], ey.c[1] - (e.fear ? 0.045 : 0.03) * k], (ey.w / 2 + 0.055) * k, (e.fear ? 0.175 : 0.15) * k, c.skin) + plainEye(ey.c, ey.w * k, 0.11 * k, ey.side, { k, open: 1 - e.blink, look: e.look, up: e.up, fear: e.fear, iris: "#3a2418" });
+  if (!ctx.fineKind) for (const ey of fb.eyes) eyes += ellipse([ey.c[0], ey.c[1] - (e.fear ? 0.045 : 0.03) * k], (ey.w / 2 + 0.055) * k, (e.fear ? 0.175 : 0.15) * k, c.skin) + plainEye(ey.c, ey.w * k, 0.11 * k, ey.side, { k, open: 1 - e.blink, look: e.look, up: e.up, fear: e.fear, iris: "#3a2418" });
   if (k >= 70) for (const [tx, ty] of [[0.27, 0.2], [0.2, 0.36], [0.075, 0.455], [-0.075, 0.455], [-0.2, 0.36], [-0.27, 0.2]]) tk += line([F.p(fx(tx), ty + y), F.p(fx(tx * 0.9), ty + 0.055 + y)], c.hairS, lineW(k) * 1.2);
   const mc = fb.mouth;
   return eyes + body + clipG(d, tk, "bd") + ellipse([mc[0], mc[1] + 0.05 * k], 0.05 * k * (1 - 0.35 * F.as), 0.015 * k, c.skin) + mouthSvg(F, e, mc, c.mouth, c.skinS);

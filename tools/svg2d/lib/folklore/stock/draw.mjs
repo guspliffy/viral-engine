@@ -2,6 +2,8 @@
 // Ink = legend.mjs INK; flat fill + one hard shade band (screen-right); inner lines in the SHADE tone of their fill, never ink.
 import { INK } from "../../legend.mjs";
 import { tubeOutline } from "../../folklimbs.mjs";
+import { shapeFine, robeFolds, skirtFine, topFine, slopeRows, profAt } from "./fine.mjs";
+export const FINE = { on: null };   // the fine finish (fine.mjs), set by drawStock / fineArt while a fine figure is drawn; null = everything draws as before
 export { INK };
 export const n = (v) => Math.round(v * 10) / 10;
 export const D2R = Math.PI / 180;
@@ -36,10 +38,11 @@ export function hull(pts) {
 }
 const bbox = (pts) => { let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (const p of pts) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); c = Math.min(c, p[1]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
 // ink width rules: outer contour 0.035 hh (min 2 px), inner lines 0.018
-export const inkW = (k) => Math.max(2, 0.035 * k);
+export const inkW = (k) => (FINE.on && k > 90 ? 3.15 + (k - 90) * 0.016 : Math.max(2, 0.035 * k));   // fine: close-ups get a finer line
 export const lineW = (k) => Math.max(1, 0.018 * k);
 // a filled shape: ink stroke first (twice the contour, half shows), then the fill, then the hard shade band on the screen-right `band` share
 export function shape(d, pts, fill, shade, k, o = {}) {
+  if (FINE.on) return shapeFine(d, pts, fill, shade, k, o);
   let s = o.ink === false ? "" : `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(2 * (o.w ?? inkW(k)))}" stroke-linejoin="round"/>`;
   s += `<path d="${d}" fill="${fill}"/>`;
   if (shade && (o.band ?? 0.3) > 0 && pts) {
@@ -48,7 +51,7 @@ export function shape(d, pts, fill, shade, k, o = {}) {
   }
   return s;
 }
-export const poly = (pts, fill, shade, k, o = {}) => shape(o.smooth === false ? pathD(pts) : smoothD(pts, true, o.tension ?? 0.35), pts, fill, shade, k, o);
+export const poly = (pts, fill, shade, k, o = {}) => (FINE.on && pts.fine ? (pts.fine.kind === "skirt" ? skirtFine : topFine)(pts, fill, shade, k, o) : shape(o.smooth === false ? pathD(pts) : smoothD(pts, true, o.tension ?? 0.35), pts, fill, shade, k, o));
 // a tube (limb, sleeve, trouser) along a screen axis with widths per axis point; shade = a narrower tube on the screen-right 40 %
 export function tube(axis, widths, fill, shade, k, o = {}) {
   const out = tubeOutline(axis, widths), d = smoothD(out, true, 0.2);
@@ -69,7 +72,7 @@ export function tubeShade(axis, widths, shade) {
   const N = axis.length, ax = [];
   for (let i = 0; i < N; i++) {
     const a = axis[Math.max(0, i - 1)], b = axis[Math.min(N - 1, i + 1)], tx = b[0] - a[0], ty = b[1] - a[1], m = Math.hypot(tx, ty) || 1;
-    let nx = -ty / m, ny = tx / m; if (nx < 0 || (nx === 0 && ny < 0)) { nx = -nx; ny = -ny; }   // the normal toward screen right
+    let nx = -ty / m, ny = tx / m; if (FINE.on) { if (nx * FINE.on.L[0] + ny * FINE.on.L[1] > 0) { nx = -nx; ny = -ny; } } else if (nx < 0 || (nx === 0 && ny < 0)) { nx = -nx; ny = -ny; }   // the normal toward screen right
     const w = widths[Math.min(i, widths.length - 1)];
     ax.push([axis[i][0] + nx * 0.3 * w, axis[i][1] + ny * 0.3 * w]);
   }
@@ -103,7 +106,7 @@ export const sgn = (v) => (v < 0 ? -1 : 1);
 export function group(list, k) {
   let s = "";
   for (const g of list) if (g.ink !== false) s += `<path d="${g.d}" fill="none" stroke="${INK}" stroke-width="${n(2 * (g.w ?? inkW(k)))}" stroke-linejoin="round"/>`;
-  for (const g of list) s += shape(g.d, g.pts, g.fill, g.shade, k, { ink: false, band: g.band });
+  for (const g of list) s += shape(g.d, g.pts, g.fill, g.shade, k, { ink: false, band: g.band }) + (FINE.on && g.pts?.fine?.kind === "skirt" ? robeFolds(g.d, g.pts, g.fill, g.shade, k) : "");
   return s;
 }
 // the head frame: local head units (hh) round the head centre, x to screen right, y down; tilt turns them; nod moves the face block
@@ -117,13 +120,14 @@ export function headFrame(R, k, shape) {
 // the head contour (local hh): upper egg 1.05 ry, lower half to the chin; jaw 0.45 (round) .. 0.55 (square); jaw point 0.38 s rx;
 // profile: skull bulge 0.06 behind, nose breaks the contour by 0.06 past 60 deg
 export function headLocal(F, o = {}) {
-  const N = 48, pts = [], e = Math.max(0.45, 1 - (F.jaw - 0.45) * 3), nose = clamp((Math.abs(F.yaw) - 55) / 15) * (Math.abs(F.yaw) <= 120 ? 1 : 0), sc = o.grow ?? 1;
+  const fineP = FINE.on && !F.back ? clamp((Math.abs(F.yaw) - 48) / 24) : 0, N = FINE.on ? 132 : 48, pts = [], e = Math.max(0.45, 1 - (F.jaw - 0.45) * 3), nose = clamp((Math.abs(F.yaw) - 55) / 15) * (Math.abs(F.yaw) <= 120 ? 1 : 0), sc = o.grow ?? 1;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * 2 * Math.PI, c = Math.cos(a), sn = Math.sin(a);
     let x, y;
     if (sn < 0) { y = 1.05 * F.ry * sn - 0.15 * F.ry * (1 + sn) * 0; x = F.rx * c; if (c * F.s < 0) x += c * 0.06 * F.as * (-sn); }
     else { const u = sn; y = F.chin * F.ry * u; x = F.rx * sgn(c) * Math.pow(Math.abs(c), e) * (1 - 0.18 * u * u) + 0.38 * F.s * F.rx * u * u * 0.5; }
-    if (nose && c * F.f > 0) x += F.f * 0.06 * nose * Math.exp(-(((y - 0.12) / 0.05) ** 2));
+    if (FINE.on) { if (fineP && c * F.f > 0 && Math.abs(F.yaw) <= 120) x += F.f * profAt(y - clamp(F.nod / 18, -1.4, 1.2) * 0.06) * fineP; }
+    else if (nose && c * F.f > 0) x += F.f * 0.06 * nose * Math.exp(-(((y - 0.12) / 0.05) ** 2));
     pts.push([x * sc, y * sc]);
   }
   return pts;
@@ -299,17 +303,26 @@ export function bodyFrame(R, k, P) {
   const at = (d, off = 0) => [nk[0] + ax[0] * d + nrm[0] * off * k, nk[1] + ax[1] * d * (ax[1] > 0 ? 1 : 1) + nrm[1] * off * k];
   const wid = (W, D) => Math.sqrt((W * c) ** 2 + (D * s) ** 2);
   const rows = (list, sag = 0.04) => {
+    if (FINE.on) list = slopeRows(list);
     const Lp = [], Rp = [];
     for (const [d, W, D, sh = 0] of list) { const w = wid(W, D), cx = sh * fw; Lp.push(at(d, cx - w)); Rp.push(at(d, cx + w)); }
     const last = list[list.length - 1], mid = at(last[0] + sag, (last[3] ?? 0) * fw);
-    return Rp.concat([lerp2(Rp[Rp.length - 1], mid, 0.6), mid, lerp2(Lp[Lp.length - 1], mid, 0.6)], Lp.reverse());
+    const res = Rp.concat([lerp2(Rp[Rp.length - 1], mid, 0.6), mid, lerp2(Lp[Lp.length - 1], mid, 0.6)], Lp.reverse());
+    if (FINE.on) res.fine = { kind: "top", B: frame, list };
+    return res;
   };
-  return { at, wid, rows, L, c, s, fw, nrm, nk, pv };
+  const frame = { at, wid, rows, L, c, s, fw, nrm, nk, pv };
+  return frame;
 }
 // a skirt / dress / robe, rebuilt each frame (DESIGN 3.4): waist, hips, outer knees + 0.12, hem points on the shins (hemU of the way
 // knee -> ankle) or o.floor (hem o.floor hh above the floor under the ankles), sag 0.05, always >= 0.08 wider than the legs.
 // o: { from (d of the waist), wTop, wHip, hemW (half), hemU | floor, sway (hh, + = screen right), cloth (pose.cloth; its swing = hem trail, hh) } -> screen points
 export function skirtPts(R, k, B, P, o) {
+  const res = skirtPts0(R, k, B, P, o);
+  if (FINE.on) res.fine = { kind: "skirt", B, from: o.from, wTop: o.wTop, cloth: o.cloth ?? {} };
+  return res;
+}
+function skirtPts0(R, k, B, P, o) {
   const Pp = R.P, lh = 0.5 * P.legW * k, wt = B.wid(o.wTop, o.wTop * 0.8), hipHalf = Math.abs(Pp.hipL[0] - Pp.hipR[0]) / 2 / k;
   const wL = B.at(o.from, -wt), wR = B.at(o.from, wt), wh = Math.max(B.wid(o.wHip ?? o.wTop + 0.06, (o.wHip ?? o.wTop) * 0.85), hipHalf + 0.6 * P.legW);
   const hL = B.at(B.L + 0.15, -wh), hR = B.at(B.L + 0.15, wh);

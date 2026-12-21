@@ -146,7 +146,7 @@ function hair(F, c, ctx) {
 function face(F, c, fb, ctx) {
   const k = F.k, v = ctx.id.face, f = F.f, ny = fb.nodY, e = ctx.e;
   let s = "";
-  if (c.browC && !F.back) s += girlFace(F, c, fb, ctx);
+  if (c.browC && !F.back && !ctx.fineKind) s += girlFace(F, c, fb, ctx);
   if (v === "freckles" && k >= 50) {
     for (const side of [-1, 1]) {
       if (side !== f && F.as > 0.6) continue;

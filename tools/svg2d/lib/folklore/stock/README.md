@@ -19,6 +19,7 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
   Sheet: `node tools/svg2d/lib/folklore/proof/faces.mjs <tag>` (all kinds + presets x 8 states x yaw 0 / 35).
 - Moves: `turn.mjs` (turnTo, yawSnap), `hold.mjs` (reachTo, holdProp, carry), `feet.mjs` (walkTo, onSurface, stairs, shadowX); rows in ACTIONS.md.
 - Life: `life.mjs` live() round every person's play() (order, settle, cloth lag, listeners); chain() for a monster's spine or tentacle.
+- Finish: `fine: true` in preset() / on any person (`fine.mjs`, 21 Dec 2026): form shading, folds, hair strands, real eyes / lips / profile, hands with a thumb and finger lines, the frame's light as `{ light: { from, col, a } }`, cloth patterns in `person.cloth`, a walk with arm swing and straight legs, a first step that goes forward, elbows that never jump sides. Every new video sets it; without it a person draws byte for byte as before. Monsters, sets, shadows, air: `../finish.mjs`. Proof: `../proof/fine-board.mjs` (FINE=before | after).
 - Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,
   bodyLight inside the outline, air glow that skips faces). Sets: `../sets/` (bank of 19 places, contact sheet). Parity: `../proof/parity.mjs`.
 

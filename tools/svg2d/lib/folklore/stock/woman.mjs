@@ -176,7 +176,7 @@ function shutFace(F, c, fb, ctx) {
 function face(F, c, fb, ctx) {
   const k = F.k, slot = ctx.id.face;
   let s = "";
-  if (ctx.pose.expr?.gs === "shut") s += shutFace(F, c, fb, ctx);
+  if (ctx.pose.expr?.gs === "shut" && !ctx.fineKind) s += shutFace(F, c, fb, ctx);
   if (c.blush12 && k >= 40) for (const e of fb.eyes) s += ellipse(F.p(fb.fx(e.side * 0.3), fb.ey + 0.17), 0.06 * k * (0.5 + 0.5 * F.cf), 0.06 * k, c.blush12, { op: 0.6 });   // Painted Skin: blush discs 0.12 at 60 %
   if (slot === "worn" && k >= 40) {   // Mother Leeds (K2): a shadow wedge under each eye (key under, default #d9a888) + 2 fine lines from the nostril wings to the mouth corners (not old)
     const sh = c.under ?? "#d9a888", ny = fb.nodY;
