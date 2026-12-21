@@ -133,8 +133,11 @@ row("score", "0 gong+strings; 3.0 climb; 6.9 gong; out 14.6-17.9; 19.2; river 22
 const k = ins.length / 2;
 const pre = `${OUT}/premaster.wav`;
 const cut = BLACK + 0.15;
-const graph = f.join(";") + ";" + Array.from({ length: k }, (_, i) => `[a${i}]`).join("") + `amix=inputs=${k}:normalize=0,highpass=f=60,acompressor=threshold=-15dB:ratio=2.2:attack=6:release=140:knee=4,atrim=0:${cut},afade=t=out:st=${cut - 0.01}:d=0.01,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out]`;
-ff(...ins, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre);
+// two buses: voices (gently compressed) and the rest, which ducks under them
+const NV = ORDER.length, bus = (a, b, o) => Array.from({ length: b - a }, (_, i) => `[a${i + a}]`).join("") + `amix=inputs=${b - a}:normalize=0,apad=whole_dur=${DUR.toFixed(2)}${o}`;
+const DUCK = "sidechaincompress=threshold=0.02:ratio=2.6:attack=25:release=260:makeup=1";
+const graph = f.join(";") + ";" + bus(0, NV, ",acompressor=threshold=-18dB:ratio=2.5:attack=5:release=120:makeup=1.25,asplit=2[v][sc]") + ";" + bus(NV, k, "[r0]") + `;[r0][sc]${DUCK},asplit=2[r][ronly];[v][r]amix=inputs=2:normalize=0,highpass=f=60,atrim=0:${cut},afade=t=out:st=${cut - 0.01}:d=0.01,apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out];[ronly]highpass=f=60,atrim=0:${DUR.toFixed(2)}[rest]`;
+ff(...ins, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre, "-map", "[rest]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", `${OUT}/premaster-novoice.wav`);
 const m1 = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", pre, "-af", "loudnorm=I=-14:TP=-1.5:print_format=json", "-f", "null", "-"], { encoding: "utf8" }).stderr;
 const mj = JSON.parse(m1.slice(m1.lastIndexOf("{"), m1.lastIndexOf("}") + 1));
 const norm = `loudnorm=I=-14:TP=-1.5:measured_I=${mj.input_i}:measured_TP=${mj.input_tp}:measured_LRA=${mj.input_lra}:measured_thresh=${mj.input_thresh}:offset=${mj.target_offset}:linear=true`;
@@ -160,9 +163,7 @@ console.log(`\nRMS ${win} s windows 0-${BLACK}: min ${Math.min(...rows.map((r) =
 console.log(`after cut ${cut.toFixed(2)}-${DUR}: RMS ${rms(cut + 0.02, DUR).toFixed(1)} dBFS; peak sample ${x.reduce((m, v) => Math.max(m, Math.abs(v)), 0).toFixed(3)}`);
 // lines vs the rest in the 1-4 kHz band: voice stems alone vs mix minus voices (rebuilt: score+sfx = graph without the first voices)
 {
-  const nv = ORDER.length, others = f.slice(nv).join(";") + ";" + Array.from({ length: k - nv }, (_, i) => `[a${i + nv}]`).join("") + `amix=inputs=${k - nv}:normalize=0,highpass=f=60,atrim=0:${cut},apad=whole_dur=${DUR.toFixed(2)},atrim=0:${DUR.toFixed(2)}[out]`;
-  const o2 = `${OUT}/premaster-novoice.wav`;
-  ff(...ins.slice(nv * 2), "-filter_complex", others.replace(/\[(\d+):a\]/g, (m, n) => `[${+n - nv}:a]`).replace(/\[a(\d+)\]/g, (m, n) => `[a${+n - nv}]`).replace(/\[a(\d+)\]/g, "[a$1]"), "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", o2);
+  const o2 = `${OUT}/premaster-novoice.wav`;   // the ducked rest bus, written with the premaster
   const bandRms = (arr, a, b) => rmsOf(arr, a, b);
   const bp = (p) => pcm(p, ["-af", "highpass=f=1000,lowpass=f=4000"]);
   const xv = bp(mixPath), xo = bp(o2);
