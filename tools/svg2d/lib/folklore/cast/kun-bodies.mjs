@@ -173,7 +173,8 @@ export function girlBody(pose, st) {
     const R = rig(U, [468, floor], st, [chestW(468, 1080, 140, st), leanW(468, 1390, 300, (st.lean ?? 0) + 0.6 * Math.sin(TAU * (st.t ?? 0) / 5.3 + (st.seed ?? 1)))]), R0 = rig(U, [468, floor], st, [swayW(1400, 600, st, 0.8)]);
     let rubArm = null; const cfg = { ...C, near: { ...GSF.near }, far: { ...GSF.far } };
     if (pose === "stand") cfg.near = { ...cfg.near, S: [352, 1086], W: [430, 1158], l: [195, 172], bend: 1, pose: "fist", ang: 0, hold: "nail" };
-    if (pose === "wall") { cfg.near = { ...cfg.near, W: [322, 1396], l: [195, 160], bend: 1, pose: "fist", side: 1, ang: 128 }; if (rub > 0) { const v = ease(rub), S = R.T([576, 1088]), f = R.f, k = st.k, E0 = [S[0] + Math.cos(lerp(86, -26, v) * D) * 0.65 * k * f, S[1] + Math.sin(lerp(86, -26, v) * D) * 0.65 * k], a2 = lerp(88, -170, v) * D, W0 = [E0[0] + Math.cos(a2) * 0.57 * k * f, E0[1] + Math.sin(a2) * 0.57 * k], W9 = R.T([546, 1000 + 9 * rs]), w8 = ss(0.55, 1, v); rubArm = { pose: "relax", to: "close", u: v, elbow: E0, wrist: mid(W0, W9, w8), bendMax: 60 }; }
+    if (pose === "wall") { cfg.near = { ...cfg.near, W: [322, 1396], l: [195, 160], bend: 1, pose: "fist", side: 1, ang: 128 }; if (rub > 0) {   // she rubs the back of her own neck: the hand climbs beside the body, the elbow swings out and stays BELOW the hand, the fingers slide in behind the neck
+        const v = ease(rub), sw = rs * ss(0.9, 1, v), S = R.T([576, 1088]), k = st.k, f = R.f, a1 = lerp(80, -4, v) * D, a2 = (lerp(88, 206, ease(v)) + 2 * sw) * D, l2 = (0.56 - 0.05 * sw) * k, E0 = [S[0] + Math.cos(a1) * 0.6 * k * f, S[1] + Math.sin(a1) * 0.6 * k]; rubArm = { pose: "relax", to: "close", u: v, elbow: E0, wrist: [E0[0] + Math.cos(a2) * l2 * f, E0[1] + Math.sin(a2) * l2], l: [0.62, 0.6], bend: -1, follow: 1, bendMax: 60 }; }
       cfg.far = rub > 0 ? { ...cfg.far, side: -1 } : { ...cfg.far, W: [512, 1188], l: [178, 150], bend: -1, pose: "holdComb", side: -1, ang: 0, hold: "comb" }; }
     if (back) { cfg.near = { ...cfg.near, W: [lerp(330, 372, u), lerp(1400, 880, u)], bend: -1, pose: "close", side: 1, ang: -62 }; cfg.far = { ...cfg.far, W: [lerp(606, 564, u), lerp(1400, 880, u)], bend: 1, pose: "close", side: -1, ang: 62 }; }
     const L = fig(R, U, cfg, rubArm ? { ...st, far: { ...rubArm, ...(st.far ?? {}) } } : st, sk), B = girlFront(R, sk, back);
@@ -181,9 +182,12 @@ export function girlBody(pose, st) {
     const Sk = [[338, 1370], [326, 1480], [318, 1620], [312, 1800], [308, 1960, 1], [390, 1976], [470, 1980], [548, 1976], [632, 1960, 1], [624, 1800], [614, 1620], [600, 1480], [582, 1370]], Fl = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 5; c++) Fl.push([330 + (c + (r % 2 ? 0 : 0.5)) * 64, 1428 + r * 64, 0]);
     const low = feet + form(R0, Sk, M.gsar, M.gsarD, Fl.map(([x, y]) => R0.mot("diamond", x, y, 0, 52, M.gsarPat)).join("") + (back ? "" : `<path d="${path(R0.P([[522, 1380], [526, 1700], [528, 1980], [560, 1980], [556, 1600], [548, 1380]]))}" fill="${M.gsarD}" opacity="0.45"/>` + R0.line([[521, 1385], [525, 1600], [527, 1972]], R.w * 0.8, { a: 0.02, b: 0.02 }) + R0.line([[550, 1385], [556, 1500], [562, 1660]], R.w * 0.55)) + `<path d="${path(R0.P([[330, 1370], [590, 1370], [590, 1402], [470, 1408], [330, 1404]]))}" fill="${M.gsarD}" opacity="0.7"/>`);
     const hd = R.T([468, 844]), at = { neck: R.T([468, 1015]), headAt: { x: hd[0], y: hd[1], k: K, yaw: back ? 180 : 0, roll: R.rot([468, 844]) * 0.6, pitch: 0 }, nape: R.T([468, 985]), chest: R.T([468, 1120]), lap: R.T([468, 1420]), back: R.T([468, 1200]) };
-    const behindHead = pose === "wall" && rub > 0.25;
+    const behindHead = pose === "wall" && rub > 0;
     if (back) return both(L.near.arm + L.far.arm + L.near.under + L.near.over + L.far.under + L.far.over, low + B.neck + B.blouse, { at: L.near.at, miss: L.near.miss }, { at: L.far.at, miss: L.far.miss }, at);   // her hands are beyond her own head
-    if (behindHead) return { ...both(L.far.over, low + B.neck + B.blouse + L.far.arm + (L.near?.arm ?? ""), L.near, { ...L.far, over: "", under: "" }, at) };
+    if (behindHead) {   // under her plait and jaw, and cut off at the edge of the neck: the fingers go behind it
+      const id = KU.uid("n"), cut = `<clipPath id="${id}"><path d="${path(R.P([[200, 1016, 1], [506, 1012, 1], [499, 985], [498, 760, 1], [1200, 760, 1], [1200, 1700, 1], [200, 1700, 1]]))}"/></clipPath>`;
+      return both("", low + B.neck + B.blouse + L.far.arm + `${cut}<g clip-path="url(#${id})">${L.far.under}${L.far.over}</g>` + (L.near?.arm ?? ""), L.near, { ...L.far, over: "", under: "" }, at);
+    }
     return both(pose === "wall" ? L.near?.arm ?? "" : "", low + B.neck + B.blouse + (pose === "wall" ? "" : L.near?.arm ?? "") + (L.far?.arm ?? ""), L.near, { ...(L.far ?? {}), inHands: !!L.far, over: L.far?.over ?? "" }, at);
   }
   if (pose === "corner") {   // crouched on the floor, knees drawn up, the fist with the nail at her chest
