@@ -6,7 +6,7 @@ import * as LB from "./legend-bek-look.mjs";
 import * as BD from "./legend-bek-door.mjs";
 import { pathToFileURL } from "node:url";
 import { dressSet } from "./folklore/finish.mjs";
-export const DRESS = { door: "wood", doorPanel: "wood", post: "wood", porch: "wood", trim: "wood", fence: "wood", floor: "wood", wall: "plaster" };
+export const DRESS = { door: "wood", doorPanel: "wood", post: "wood", porch: "wood", trim: "wood", fence: "wood", wall: null, wallLeaf: null, wallStripe: null, dado: null, floor: null, ceil: null };
 
 const { M, E } = LB, P = BW.PLAN;
 function standIn(view) {
@@ -20,7 +20,7 @@ function standIn(view) {
   for (let h = 0; h < 255; h += 28) q([[0, 240, h], [700, 240, h], [700, 240, h + 4], [0, 240, h + 4]], M.wallStripe);
   return out.join("");
 }
-const body = (out, dr, wn, v, o) => { const raw = out.far + out.porch + out.near + standIn(v) + out.heap + dr.behind + wn.glass + wn.frame + dr.leaf + dr.front; return o.dress === false ? raw : dressSet(raw, M, { map: DRESS, k: 120, still: true, max: 140 }); };
+const body = (out, dr, wn, v, o) => { const raw = out.far + out.porch + out.near + standIn(v) + out.heap + dr.behind + wn.glass + wn.frame + dr.leaf + dr.front; return o.dress === false || process.env.BEK_NODRESS ? raw : dressSet(raw, M, { map: DRESS, k: 120, still: true, max: 60 }); };
 export function frame(viewName, t = 0, o = {}) {
   LB.resetIds(); LB.mood(o.mood ?? "lamp"); const v = typeof viewName === "string" ? BW.view(viewName, o.view ?? {}) : viewName;
   const out = BD.outside(v, t, o.out ?? {}), dr = BD.door(v, t, o.door ?? {}), wn = BD.win(v, t, o.win ?? {});
@@ -40,8 +40,8 @@ async function sheet(outPath) {
   let big = 0; const sizes = [];
   const imgs = CELLS.map(([view, o, t = 0.4]) => { const s = frame(view, t, o); sizes.push(Math.round(s.length / 1024)); return `<img width=270 height=480 src="data:image/svg+xml;base64,${Buffer.from(s).toString("base64")}">`; });
   console.log("frame KB:", sizes.join(" "));
-  const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 8 * 270, height: 480 * 3 } });
-  await pg.setContent(`<body style="margin:0;display:flex;flex-wrap:wrap;width:${8 * 270}px;background:#222">${refs.join("")}${imgs.join("")}</body>`); await pg.waitForTimeout(500);
+  const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: 7 * 270, height: 480 * 3 } });
+  await pg.setContent(`<body style="margin:0;display:flex;flex-wrap:wrap;width:${7 * 270}px;background:#222">${refs.join("")}${imgs.join("")}</body>`); await pg.waitForTimeout(500);
   const png = outPath.replace(/jpg$/, "png"); await pg.screenshot({ path: png, fullPage: true }); await br.close(); execFileSync("ffmpeg", ["-v", "error", "-y", "-i", png, "-vf", "scale=1200:-1", outPath]); fs.unlinkSync(png);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await sheet(process.argv[2] ?? "/tmp/bek-door/door-views.jpg");

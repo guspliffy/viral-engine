@@ -34,11 +34,12 @@
 //   returns empty when the view's cut has "front" (DOOR-SIDE, DOOR-FACES, SIDE-WIDE: the front wall and the window are left out).
 //   o.shake 0..1 (0)       the sash rattles (+- .5 cm, 11 Hz).   o.frost 0..1 (1) frost ferns in the pane corners.   o.fog { x, h, r, a }: breath patch on the glass, x = plan y cm, h cm, r cm, a 0..1 (shot 7).
 //   o.prints { grow 0..1, n 1..6 (6) }  frost handprints on the OUTSIDE of the glass, under the bars (shot 10); they use cast/black-eyed.mjs handprint (affine-fitted to the pane, so they follow an oblique view).
-//   glass = veil, reflections, snow lumps on the bars, frost, handprints, fog  (draw after hall.back, BEFORE outside people are NOT needed: people outside are drawn before hall.back);  frame = reveals, sash, muntins, casing, sill shelf.
-//   at { glassPt(y, h) -> px, panes [{ x, y, s }] (6, row-major from top-left on screen is NOT guaranteed: index = col (0 north) + 2 x row (0 bottom)), sill { a, b }, open: the four corners of the opening in px }
+//   glass = cold veil, reflections, snow lumps on the bars, corner frost, handprints, breath fog (draw after hall.back; people OUTSIDE are drawn before hall.back and show through);  frame = reveals, sash, muntins, casing, sill shelf, snow on the head casing.
+//   at { glassPt(y, h) -> px, panes [6: index = col (0 = north) + 2 x row (0 = bottom)], sill { a, b }, open: the 4 corners of the opening in px }
 // SURFACE DETAIL: pass the finished frame string through finish.mjs dressSet(svg, LB.M, { map: { door: "wood", doorPanel: "wood", post: "wood", porch: "wood", trim: "wood", fence: "wood" } }); this file only draws a little grain itself.
 // SIZES: leaf 92 x 205; free edge at 8.8 deg = x 14.1, y 105.1; knob h 98 (u 86.5); bolt h 158; chain h 126; porch deck h -8, x -150..-14; sill x -14..0 h 0 (-8 riser); yard h -34; fence x -620 (85 cm); moon az 192 el 13.
-// DEPTH: set piece alone is about 120-200 KB a frame (the numbers are in the proof header).
+// BYTES (raw, before dressSet / grain): outside 40-110 KB, door 5-17, window 15-110 (prints grow 1 = +45, frost +30); worst view of the 18 about 235 KB. dressSet on the door + trim adds ~150 KB (wood marks ignore `max`): pass only door / post keys if the frame is tight.
+// PROOF: node tools/svg2d/lib/legend-bek-door-proof.mjs [out.jpg] (the sheet, stand-in hall); board storyboards/series/legend/black-eyed/proof/shared-door.mjs (22 s at 12 fps, every option in its range).
 // Deterministic: hash seeds + t only; no Math.random, no clock.
 import * as BW from "./legend-bek-world.mjs";
 import * as LB from "./legend-bek-look.mjs";
