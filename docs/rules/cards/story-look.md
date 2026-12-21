@@ -13,7 +13,8 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
    moves), style-ref sheet attached (paper 4). Runs in the background; the thread writes on.
 3. Hook, anchor and ending options (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
 4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
-   3-5 strongest images of the ladder, each with its build prompt. Voices read.
+   3-5 strongest images of the ladder, each with its build prompt. Voices: the
+   `voices.yml` workflow on GitHub (~5 min; its header has the call).
 5. One fresh `reviewer` runs the swipe-risk pass once; the thread fixes what it found.
 6. Fetch the Codex results yourself (README, "PC results"); Jonny drags nothing.
 7. ONE card to Jonny: the story to lock + the art for the look OK. A changed story line re-runs only the image it
