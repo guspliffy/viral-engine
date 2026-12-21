@@ -62,7 +62,7 @@ function lv(P, nr) {
   return Math.round(clamp(AMB + (1 - AMB) * clamp(a * 1.25 + m)) * 24) / 24;
 }
 // base colour shaded at a point: dark side = the base pulled toward the night blue; hex registered for dressSet under `kind`
-function sh(base, P, nr, kind, max) { const l = lv(P, nr), col = mix(mix(base, M.tree, 0.5), base, l); if (kind) reg(col, kind, max); return col; }
+function sh(base, P, nr, kind, max) { const l = lv(P, nr), col = mix(mix(mix(base, M.dado, 0.3), M.tree, 0.3), base, l); if (kind) reg(col, kind, max); return col; }
 const quad = (P3, fill, sw = 0.8, stroke) => { const q = polyS(P3); return q.length > 2 && seen(q) ? `<path d="${D(q)}" fill="${fill}" stroke="${stroke ?? fill}" stroke-width="${sw}" stroke-linejoin="round"/>` : ""; };
 
 // ---------------------------------------------------------------- the four walls (+ the stair-end wall): P(u, h) -> plan point
@@ -111,11 +111,11 @@ function paintWall(wl, R, id) {
       const sa = Math.max(a, k * 16), sb = Math.min(b, (k + 1) * 16); if (sb - sa < 0.2) continue;
       const lo0 = Math.max(pb(sa), h0), lo1 = Math.max(pb(sb), h0); if (ceil <= Math.max(lo0, lo1) + 0.5) continue;
       const s0 = wS(wl, (sa + sb) / 2, 150), nb = s0 > 0.9 ? 4 : s0 > 0.45 ? 2 : 1, edges = nb === 4 ? [0, 130, 170, 210, 999] : nb === 2 ? [0, 160, 999] : [0, 999], odd = k & 1;
-      const base = odd ? M.wallStripe : M.wall;
+      const base = odd ? mix(M.wallStripe, M.bCream, 0.3) : mix(M.wall, M.wallLeaf, 0.12);
       for (let j = 0; j < nb; j++) {
         const bLo = edges[j], bHi = Math.min(edges[j + 1], ceil), l0 = Math.max(lo0, bLo), l1 = Math.max(lo1, bLo); if (bHi <= Math.max(l0, l1) + 0.4) continue;
         const col = sh(base, wl.P((sa + sb) / 2, (Math.max(l0, l1) + bHi) / 2), wl.nr, "plaster", 40);
-        s += quad([wl.P(sa, l0), wl.P(sb, l1), wl.P(sb, bHi), wl.P(sa, bHi)], col, 0.8);
+        s += quad([wl.P(sa, l0 - (j ? 0.6 : 0)), wl.P(sb + 0.25, l1 - (j ? 0.6 : 0)), wl.P(sb + 0.25, bHi), wl.P(sa, bHi)], col, 0.8);
       }
       if (odd && s0 > 0.3) {
         const uc = (sa + sb) / 2; if (sb - sa < 14) continue;
@@ -504,24 +504,26 @@ export function hall(view, t = 0, o = {}) {
   if (o.mood != null) LB.mood(o.mood);
   const vo = typeof view === "string" ? BW.view(view) : view; CAM = BW.camera(vo); CC = CAM.C; CUT = vo.cut ?? []; VNAME = vo.name ?? (typeof view === "string" ? view : "");
   T = t; LAMP = (o.lamps ?? [1, 1, 1]).map((q) => clamp(q)); MOON = clamp(o.moon ?? 0); WIND = clamp(o.wind ?? 0); SNOWIN = clamp(o.snowIn ?? 0); KNOB = clamp(o.knob ?? 0); CLOSET = clamp(o.closet ?? 0);
-  const Wt = LB.weights(); AMB = 0.62 * (Wt[0] + Wt[1] + Wt[2]) + 0.86 * Wt[3];
+  const Wt = LB.weights(); AMB = 0.58 * (Wt[0] + Wt[1] + Wt[2]) + 0.86 * Wt[3];
   OUT = []; SEQ = 0; KM = {}; SPR = ""; const cut = (k) => CUT.includes(k), id = sprigDef(), faces = faceBoxes();
   const A = (p) => { const q = pr(p); return { x: q.x, y: q.y, s: q.s, z: q.z }; };
+  const mk = o.max ?? 1, KMAP = { ...KEYMAP }, dr = (svg, budget) => (o.dress === false || !svg ? svg : dressSet(svg, M, { map: { ...KMAP, ...KM }, budget: Math.round(budget * mk), min: 20, a: 0.7 }));
   // shell
-  add(0, 0, ceilingLayer());
+  add(0, 0, dr(ceilingLayer(), 50));
   const full = { u0: 0, h0: 0, h1: 255 };
-  if (!cut("north") && wallSeen(WL.north)) add(0, 0, paintWall(WL.north, { ...full, u1: X1 }, id));
-  if (wallSeen(WL.south)) add(0, 0, paintWall(WL.south, { ...full, u1: X1 }, id));
-  if (wallSeen(WL.east)) for (const [u0, u1, h0, h1] of [[0, 24, 0, 255], [P0.CLOSET.y1, Y1, 0, 255], [24, 136, P0.CLOSET.h, 255]]) add(0, 0, paintWall(WL.east, { u0, u1, h0, h1 }, id));
-  if (wallSeen(WL.front)) { const fp = frontPieces(); for (const [u0, u1, h0, h1] of [...(cut("front") ? [] : fp.north), ...fp.south]) add(0, 0, paintWall(WL.front, { u0, u1, h0, h1 }, id)); }
+  if (!cut("north") && wallSeen(WL.north)) add(0, 0, dr(paintWall(WL.north, { ...full, u1: X1 }, id), 110));
+  if (wallSeen(WL.south)) add(0, 0, dr(paintWall(WL.south, { ...full, u1: X1 }, id), 110));
+  if (wallSeen(WL.east)) for (const [u0, u1, h0, h1] of [[0, 24, 0, 255], [P0.CLOSET.y1, Y1, 0, 255], [24, 136, P0.CLOSET.h, 255]]) add(0, 0, dr(paintWall(WL.east, { u0, u1, h0, h1 }, id), 25));
+  if (wallSeen(WL.front)) { const fp = frontPieces(); for (const [u0, u1, h0, h1] of [...(cut("front") ? [] : fp.north), ...fp.south]) add(0, 0, dr(paintWall(WL.front, { u0, u1, h0, h1 }, id), 30)); }
   // things on the walls (rank 1) and standing things (rank 2)
   const addP = (rank, c, svg, r = 30, noFront = false) => { const z = dp(c); if (z < 20) return; const q = pr(c); add(rank, noFront ? 1e5 : z, svg, { x: q.x, y: q.y, r: r * q.s }); };
-  if (wallSeen(WL.south)) { addP(1, [140, 238, 100], shelfItem(), 60); addP(1, [108, 238, 150], leafFrame(), 14); addP(1, P0.DRAWING, drawingItem(), 20); addP(1, [290, 236, 120], hooksItem(), 60); addP(1, LAMPS3[0], lampItem(0), 14); }
-  if (!cut("north") && wallSeen(WL.north)) { addP(1, LAMPS3[1], lampItem(1), 14); addP(1, LAMPS3[2], lampItem(2), 14); addP(1, [190, 2, 188], clockItem(), 14); addP(1, [635, 2, 100], backDoor(), 60); }
-  if (!/closet/.test(CUT.join())) { const th = CLOSET * 100 * D2R; addP(2, [700 - 56 * Math.sin(th), 136 - 56 * Math.cos(th), 100], closetDoor(), 60); }
+  if (wallSeen(WL.south)) { addP(1, [140, 238, 100], dr(shelfItem(), 18), 60); addP(1, [108, 238, 150], leafFrame(), 14); addP(1, P0.DRAWING, drawingItem(), 20); addP(1, [290, 236, 120], dr(hooksItem(), 40), 60); addP(1, LAMPS3[0], lampItem(0), 14); }
+  if (!cut("north") && wallSeen(WL.north)) { addP(1, LAMPS3[1], lampItem(1), 14); addP(1, LAMPS3[2], lampItem(2), 14); addP(1, [190, 2, 188], clockItem(), 14); addP(1, [635, 2, 100], dr(backDoor(), 30), 60); }
+  if (!/closet/.test(CUT.join())) { const th = CLOSET * 100 * D2R; addP(2, [700 - 56 * Math.sin(th), 136 - 56 * Math.cos(th), 100], dr(closetDoor(), 30), 60); }
   P0.BOOTS.forEach(([x, y], i) => addP(2, [x, y, 12], bootItem(i), 20));
-  addP(2, [P0.SLED[0], P0.SLED[1], 50], sledItem(), 36);
-  add(2, dp([393, 199, 100]), stairsGroup(id), { x: 540, y: 960, r: 0 }); OUT[OUT.length - 1].noFront = true;
+  addP(2, [P0.SLED[0], P0.SLED[1], 50], dr(sledItem(), 18), 36);
+  add(2, dp([393, 199, 100]), dr(stairsGroup(id), 90), { x: 540, y: 960, r: 0 }); OUT[OUT.length - 1].noFront = true;
+  if (o.debug) console.log(OUT.map((i) => `${i.rank}:${(i.svg.length / 1024).toFixed(1)}`).join(" "));
   // assemble
   let back = "", mid = "", front = ""; const rest = OUT.filter((i) => i.rank > 0).sort((a, b) => a.rank - b.rank || b.z - a.z);
   for (const it of OUT.filter((i) => i.rank === 0)) back += it.svg;
@@ -540,8 +542,7 @@ export function hall(view, t = 0, o = {}) {
     const mean = LAMP.reduce((a, b) => a + b, 0) / 3;
     room = `<clipPath id="${cid}"><path d="${regs.join("")}"/></clipPath><g clip-path="url(#${cid})">${lightRoom({ x: best.p.x, y: best.p.y + 200, r: 1000, col: E.lamp, a: 0.16 * mean, dark: 0.3 * (1 - 0.4 * MOON), cool: M.tree, squash: 1.35 })}</g>`;
   }
-  const mk = o.max ?? 1, KMAP = { ...KEYMAP, ...KM }, dr = (svg, budget) => (o.dress === false ? svg : dressSet(svg, M, { map: KMAP, budget: Math.round(budget * mk), min: 20 }));
-  back = dr(SPR + back, 1500) + front.length * 0 + room; const floorS = dr(floor, 700);
+  back = SPR + back + room; const floorS = dr(floor, 260);
   const at = {
     boots: P0.BOOTS.map(([x, y]) => A([x, y, 0])), sled: A([P0.SLED[0], P0.SLED[1], 40]), chart: A([2, 99, 100]), drawing: A(P0.DRAWING), gloves: A([166, 234.5, 104]), hook: A(P0.HOOK), hookA: A([290, 238, 168]), hookB: A([318, 238, 168]), clock: A([190, 0, 188]), leaf: A([108, 240, 150]),
     phone: A(P0.PHONE.at), L1: A(LAMPS3[0]), L2: A(LAMPS3[1]), L3: A(LAMPS3[2]), knob: A([P0.BACKDOOR.knobX, 0, P0.BACKDOOR.knobH]), closetDoor: A([700, 80, 100]), newel: A([245, 162.5, 116]), stairTop: A([STAIR_END, 199, 209]), rug: A([P0.RUG.c[0], P0.RUG.c[1], 0]),
