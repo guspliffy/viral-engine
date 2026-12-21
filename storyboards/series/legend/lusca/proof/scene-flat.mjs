@@ -11,7 +11,7 @@ import * as LP from "../../../../../tools/svg2d/lib/legend-lusca-plan.mjs";
 import * as SEA from "../../../../../tools/svg2d/lib/legend-lusca-sea.mjs";
 import * as K from "../../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
 import { rope as ropeSvg, layRope, lineToHole } from "../../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
-import { scene } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
+import { scene, peel } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
 import { preset } from "../../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds as stockReset } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
@@ -136,11 +136,10 @@ export const FRAMES = [
       lusca: (c) => { const [px, py] = c.feet(H), k = c.k([...H, 0]), seg = c.ankle("papa", [px, py]), g = K.ankleGrip(u, { seg, path: c.armPath(seg.a, { k: 1.12 * k }), k: 1.12 * k, shadow: true, seed: 5, pull: 0.6, owner: "lusca.ankle", trace: "none" }); return c.ankleLayers(g, seg.a, 1.3 * k); },
     });
   } },
-  { id: "31", t: 74.2, what: "31 hands: Papa's left hand from the right (loop at its wrist), the boy's right hand from the left (loop + frayed stub) shut round it, running water behind", draw: (x, t) => scene(x, t, {
-    papa: who(PAPA, () => { const A = aP(-1), s = reachTo(A, A.rest(1), "L", () => [(430 - 1250) / 560, (3100 - 850) / 560], { t: 1, t0: 0, ramp: 0.01, pose: "open", step: false }); return { pose: { ...s.pose, expr: "calm" }, yaw: s.Y ?? -35, x: 0, at: { x: 1250, y: 3100, k: 560, yaw: s.Y ?? -35 } }; }),
-    boy: who(BOY, () => { const A = aB(1), s = reachTo(A, A.rest(1), "R", () => [(520 + 380) / 430, (2900 - 860) / 430], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "tearful" }, yaw: s.Y ?? 35, x: 0, at: { x: -380, y: 2900, k: 430, yaw: s.Y ?? 35 } }; }),
-    rope: false, shake: 4,
-  }) },
+  { id: "31", t: 74.2, what: "31 hands (F-FINGERS3): the boy's fist 360 px wide holds two of Papa's fingers; Papa's other hand lifts ONE finger at a time (peel u1 u2 u3 = 3 states); no faces, no crossed forearms; the loops at both wrists", draw: (x, t) => {
+    const u = x.u, st = (a, b) => clamp((u - a) / (b - a)), U = [st(0.6, 1.05), st(1.05, 1.5), st(1.5, 1.95)];
+    return scene(x, t, { rope: false, shake: 4, extra: { front: peel(t, { boy: BOY, papa: PAPA, u: U }) } });
+  } },
   { id: "32", t: 76.5, what: "32 alone: the boy from behind, k 64 at (1085, 5), the whole hole before him, one rope LYING over the sand into the hole's lip (its end lies, never hovers)", draw: (x, t) => scene(x, t, {
     boy: who(BOY, (c) => { const [px, py] = c.feet([1085, 5]); return put(aB(1), aB(1).stand(), 1.3, px, py, c.k([1085, 5, LP.sandH(1085, 5)]), { yaw: 180, expr: "calm" }); }),
     extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1085, 5]); return { mid: layRope([[1110, 1930], [px + 170, py + 330], [px + 60, py + 60], [px - 10, py - 160], [h.x + 150, h.y + 120]], { k: 64, w: 6, t }) }; },

@@ -142,3 +142,47 @@ export function scene(x, t, o = {}) {
   const light = S.light + (B?.glow ?? "") + (ex.light ?? "");
   return svg + `<g style="mix-blend-mode:screen">${light}</g>` + LU.grade() + LU.vignette() + LU.grain(Math.round(t * 30));
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+// shot 31 (F-FINGERS3, DC 6 + DN B6): the boy's fist, 360 px wide, holds two of Papa's fingers; Papa's OTHER hand lifts the boy's fingers one at a time: three clear states. Own art, no figures (no faces, no crossed forearms).
+//   extra: { front: peel(t, { boy: BOY, papa: PAPA, u: [u1, u2, u3] }) }   (call it inside extra / lusca, over the sea; rope: false, no people)
+//   o { u [u1, u2, u3]  0..1 how far lobe 1 / 2 / 3 of his fist is lifted (0 shut, 1 laid open; Papa's right hand pinches the first lobe that is not open yet),
+//       at [x, y] (the hands, default [0, 0] = his fist at (520, 860)), slide px (both of his hands slide out to the RIGHT by this much, the loops after them: 75.0), tremble px (4), boy / papa = the presets (skin colours),
+//       open 0..1 (the lifted fingers tremble open), drop 0..1 (the open hand hangs: lobes fan out and fall) }
+const rect = (x, y, w, h, r, rot, px, py, fill, ink, sw, extra = "") => `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(r)}" ry="${n(r)}" fill="${fill}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"${rot ? ` transform="rotate(${n(rot)} ${n(px)} ${n(py)})"` : ""}${extra}/>`;
+const fing = (x0, y0, len, w, rot, skin, shade, ink, o = {}) => {   // a finger from its root (x0, y0) along `rot` deg (0 = right): ink, skin, a shade strip on the lower side, two knuckle lines
+  const g = (s) => `<g transform="rotate(${n(rot)} ${n(x0)} ${n(y0)})">${s}</g>`;
+  return g(rect(x0, y0 - w / 2, len, w, w / 2, 0, 0, 0, o.fill ?? skin, ink, 5) + `<rect x="${n(x0 + w * 0.2)}" y="${n(y0 + w * 0.12)}" width="${n(len - w * 0.5)}" height="${n(w * 0.26)}" rx="${n(w * 0.13)}" fill="${shade}" opacity=".55"/>` + [0.38, 0.66].map((u) => `<path d="M${n(x0 + len * u)},${n(y0 - w * 0.3)}v${n(w * 0.38)}" stroke="${shade}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>`).join(""));
+};
+export function peel(t, o = {}) {
+  const u = o.u ?? [0, 0, 0], [ox, oy] = o.at ?? [0, 0], sl = o.slide ?? 0, tr = (o.tremble ?? 4) * Math.sin(41 * t), ink = LU.INK, skB0 = o.boy?.colours?.skin ?? M.skin, shB0 = o.boy?.colours?.skinS ?? M.skinS, skP0 = o.papa?.colours?.skin ?? M.skin, shP0 = o.papa?.colours?.skinS ?? M.skinS;
+  const skB = LU.mix(skB0, "#f0b890", 0.3), shB = LU.mix(shB0, "#c98a60", 0.3), skP = LU.mix(skP0, "#241410", 0.2), shP = LU.mix(shP0, "#241410", 0.2), palmB = LU.mix(skB, "#ffffff", 0.22), rowY = [790, 866, 942, 1018], lobeY = [772, 848, 924], FIN = [-128, -92, -58], D = (a, b, v) => a + (b - a) * v;
+  const shiftP = sl * 1, shiftB = sl * 0.85, loopSag = 6 * Math.sin(9 * t);
+  // ---- Papa's LEFT hand from the right: sleeve + cuff, wrist, back of the hand, thumb, four fingers pointing left; the loop (2 turns, a long end) at his wrist
+  let P = `<g transform="translate(${n(ox + shiftP + tr)} ${n(oy)})">`;
+  P += `<path d="M1140,690L985,724L985,1052L1140,1092Z" fill="${M.papaShirt}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M984,722L1000,720L1000,1054L984,1054Z" fill="${M.papaShirtD}" stroke="${ink}" stroke-width="4"/>`;
+  P += rect(860, 786, 130, 210, 40, 0, 0, 0, skP, ink, 5) + rect(690, 762, 230, 292, 74, 0, 0, 0, skP, ink, 5);
+  for (let i = 3; i >= 0; i--) P += fing(i === 3 ? 520 : 430, rowY[i], i === 3 ? 270 : 320, 66, 0, skP, shP, ink);
+  P += `<g transform="rotate(-18 800 770)">${rect(600, 726, 230, 70, 35, 0, 0, 0, skP, ink, 5)}</g>`;
+  P += [0, 1, 2].map((i) => `<path d="M${n(728 + i * 6)},${n(806 + i * 72)}q40,-10 90,2" stroke="${shP}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`).join("") + "</g>";
+  const loopP = `<g transform="translate(${n(ox + shiftP + tr)} ${n(oy)})">` + [0, 1].map((i) => `<path d="M${930 + i * 30},${770 + loopSag * 0.2}q-26,${120},0,${240}" stroke="${ink}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M${930 + i * 30},${770 + loopSag * 0.2}q-26,${120},0,${240}" stroke="${E.rope}" stroke-width="15" fill="none" stroke-linecap="round"/>`).join("")
+    + `<path d="M958,1000q40,110 70,${220 + loopSag}q20,120 90,${260}" stroke="${ink}" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M958,1000q40,110 70,${220 + loopSag}q20,120 90,${260}" stroke="${E.rope}" stroke-width="16" fill="none" stroke-linecap="round"/></g>`;
+  // ---- the boy's RIGHT hand from the left: sleeve, cuff, wrist, the back of the fist, the thumb across the front; the three lobes (his fingers) lie over Papa's fingers and are lifted one at a time
+  let B = `<g transform="translate(${n(ox + shiftB - tr)} ${n(oy)})">`;
+  B += `<path d="M-60,796L255,846L255,1078L-60,1130Z" fill="${M.boyShirt}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M254,844L276,848L276,1078L254,1078Z" fill="${M.boyShirtD}" stroke="${ink}" stroke-width="4"/>`;
+  B += rect(270, 868, 110, 170, 36, 0, 0, 0, skB, ink, 5) + rect(320, 742, 250, 262, 84, 0, 0, 0, skB, ink, 5);
+  const lobes = [0, 1, 2].map((j) => ({ j, a: D(0, FIN[j], u[j]), L: 116 + 70 * u[j], y: lobeY[j] })), open = lobes.filter((l) => l.a < -2), shut = lobes.filter((l) => l.a >= -2);
+  for (const l of shut) B += fing(540, l.y, l.L, 72, l.a, skB, shB, ink);   // shut: curled over Papa's fingers (a 120 x 66 lobe)
+  B += `<g transform="rotate(8 360 960)">${rect(330, 922, 250, 74, 37, 0, 0, 0, skB, ink, 5)}</g>` + `<path d="M350,950q100,10 200,0" stroke="${shB}" stroke-width="3" fill="none" opacity=".7"/>`;   // the thumb in front, under the lobes
+  for (const l of open.sort((p, q) => q.j - p.j)) B += fing(540, l.y, l.L, 68, l.a, palmB, shB, ink, {});   // laid open: the palm side shows lighter, the finger straight
+  B += "</g>";
+  const loopB = `<g transform="translate(${n(ox + shiftB - tr)} ${n(oy)})">` + [0, 1].map((i) => `<path d="M${262 + i * 26},${852 + loopSag * 0.2}q-24,${100},0,${210}" stroke="${ink}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M${262 + i * 26},${852 + loopSag * 0.2}q-24,${100},0,${210}" stroke="${E.rope}" stroke-width="15" fill="none" stroke-linecap="round"/>`).join("") + `<path d="M276,1060q-30,60 -66,${100 + loopSag}" stroke="${ink}" stroke-width="22" fill="none" stroke-linecap="butt"/><path d="M276,1060q-30,60 -66,${100 + loopSag}" stroke="${E.rope}" stroke-width="15" fill="none" stroke-linecap="butt"/>` + [0, 1, 2, 3].map((i) => `<path d="M${210 + i * 4},${1166 + loopSag}l${-14 + i * 9},30" stroke="${i % 2 ? E.rope : E.ropeD}" stroke-width="4" stroke-linecap="round"/>`).join("") + "</g>";
+  // ---- Papa's other (right) hand from the upper right: thumb + first finger on the lobe being lifted
+  const cur = [0, 1, 2].find((j) => u[j] < 0.999) ?? 2, lb = lobes[cur], rad = lb.a * Math.PI / 180, tip = [ox + shiftB - tr + 540 + Math.cos(rad) * lb.L * 0.88, oy + lb.y + Math.sin(rad) * lb.L * 0.88], hov = u[cur] <= 0.02 ? 22 * (1 - Math.min(1, u[0] + u[1] + u[2] > 0 ? 1 : 0)) : 0;
+  const Pn = [tip[0] + hov, tip[1] - hov * 0.6], wr = [Pn[0] + 250, Pn[1] - 170], ang = Math.atan2(Pn[1] - wr[1], Pn[0] - wr[0]) * 180 / Math.PI;
+  let R = `<g transform="translate(${n(shiftP + tr)} 0)"><path d="M${n(wr[0] + 40)},${n(wr[1] - 100)}L1180,${n(wr[1] - 330)}L1180,${n(wr[1] + 20)}L${n(wr[0] + 40)},${n(wr[1] + 104)}Z" fill="${M.papaShirt}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/><path d="M${n(wr[0] + 28)},${n(wr[1] - 100)}L${n(wr[0] + 52)},${n(wr[1] - 100)}L${n(wr[0] + 52)},${n(wr[1] + 104)}L${n(wr[0] + 28)},${n(wr[1] + 104)}Z" fill="${M.papaShirtD}" stroke="${ink}" stroke-width="4"/>`;
+  R += `<g transform="rotate(${n(ang - 180)} ${n(wr[0])} ${n(wr[1])})">` + rect(wr[0] - 70, wr[1] - 56, 170, 112, 44, 0, 0, 0, skP, ink, 5);
+  const L2 = Math.hypot(Pn[0] - wr[0], Pn[1] - wr[1]);
+  R += `<g transform="rotate(${n(-9 + 9 * Math.min(1, u[cur] * 3))} ${n(wr[0] - 70)} ${n(wr[1] - 20)})">${rect(wr[0] - 70 - (L2 - 70), wr[1] - 44, L2 - 20, 46, 23, 0, 0, 0, skP, ink, 5)}</g><g transform="rotate(${n(10 - 9 * Math.min(1, u[cur] * 3))} ${n(wr[0] - 60)} ${n(wr[1] + 20)})">${rect(wr[0] - 60 - (L2 - 120), wr[1] + 8, L2 - 90, 44, 22, 0, 0, 0, skP, ink, 5)}</g></g></g>`;
+  return P + loopP + B + loopB + R;
+}
