@@ -65,9 +65,13 @@ export function frame(cam, pose) {
   return { cam, pose, bp, P, pj, dep, C, near, dCav: dep(bp([0, 0, 24])), flat: !!cam.flat };
 }
 export function boat(cam, pose = {}, t = 0, o = {}) {
-  const Q = frame(cam, pose), { bp, P, pj, dep, C, near } = Q, lamp = o.light ?? 0.6, LPw = bp(BOAT.lantern), Lb = [], Lf = [];
+  const Q = frame(cam, pose), { bp, P, pj, dep, C, near } = Q, lamp = o.light ?? 0.6, LPw = bp(LAMP.body), Lb = [], Lf = [];
   const tone = (wn, wc, dark, lit, warm, j = 0) => {
     const lam = cl(dot(wn, LD) * 0.45 + 0.74 + j); let c = mix(dark, lit, lam);
+    if (lit === M.plank || lit === M.plankLit) {   // wood: #a8683a inside the lamp's pool, #5a3a4e outside, the same in every mood and view (the moon only shades it a little)
+      const pool = lamp > 0 ? cl(1 - len3(sub(LPw, wc)) / POOL_R) ** 0.8 * cl(lamp / 0.6) : 0, w0 = mix(WOOD_OUT, WOOD_POOL, pool);
+      return mix(mix(w0, INK, 0.34), mix(w0, E.lanternCore, 0.12 + 0.12 * pool), cl((lam - 0.2) * 1.3));
+    }
     if (lamp > 0) { const dv = sub(LPw, wc), dl = len3(dv) || 1, g = cl(1 - dl / 300) * lamp * cl(dot(wn, dv) / dl * 0.6 + 0.4); c = mix(c, warm, g * 0.55); }
     return c;
   };
@@ -201,9 +205,18 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
     if (cam.flat) return 0; const X = BOAT.thwarts[{ stern: 0, mid: 1, bow: 2 }[name]], p0 = bp([X, 0, BOAT.seat]), a = cam.project(p0), c = cam.project(bp([X, 0, BOAT.seat + 40])), w = cam.project([p0[0], p0[1], p0[2] + 40]);
     const ang = (u, v) => Math.atan2(v.x - u.x, -(v.y - u.y)) * 180 / Math.PI; let d = ang(a, c) - ang(a, w); if (d > 180) d -= 360; if (d < -180) d += 360; return f * d;
   };
-  return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, sit, lean, Q, near };
+  // rim(who = "seatMid" | "seatStern" | "seatBow" | [X, Y, Z] boat-local) -> { x, y: the lamp on the screen, from: the person's point, dir: unit screen vector person -> lamp, side: +1 lamp right of him / -1 left,
+  //   strength 0..1 (fades with the distance, 0 when the lantern is off), w: 4, color "#e8a050" }: the composer draws ONE 4 px rim of that colour on the lamp side of a person (F1e, DC 12).
+  const rim = (who = "seatMid") => { const lp = at("lantern"), pp = typeof who === "string" ? at(who) : sp(who), wp = typeof who === "string" ? bp([BOAT.thwarts[{ seatStern: 0, seatMid: 1, seatBow: 2 }[who]], 0, BOAT.seat + 30]) : bp(who);
+    const dx = lp.x - pp.x, dy = lp.y - pp.y, L2 = Math.hypot(dx, dy) || 1, d = len3(sub(LPw, wp));
+    return { x: lp.x, y: lp.y, from: { x: pp.x, y: pp.y }, dir: [dx / L2, dy / L2], side: dx >= 0 ? 1 : -1, strength: o.lantern === false ? 0 : cl(1 - d / 330) * cl(lamp / 0.6), w: 4, color: "#e8a050" }; };
+  return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, sit, lean, rim, Q, near };
 }
-const HOOK = [178, 0, 157];
+// the lamp (F1e, 21 Dec 2026): the pole stands 0.9 x the hull's height above the rail (0.9 x 60 = 54 cm above its foot at Z 58) and its arm reaches 35 cm to the STARBOARD side (+Y, the camera's
+// side in every boat view), so no head covers it; the body hangs 22 cm under the hook. plan.BOAT.lantern [178, 0, 135] is the OLD place: use b.at("lantern") or LAMP.
+export const LAMP = { hook: [180, 35, 106], body: [180, 35, 84] };
+const HOOK = LAMP.hook;
+const WOOD_POOL = "#a8683a", WOOD_OUT = "#5a3a4e", POOL_R = 260;   // wood in the lamp's pool / outside it: ONE rule, any mood, any view
 // sit the boat on the water: raise pose.h until the lowest point of the hull is a keel (15 cm) deep (for the stood-on-end poses)
 export function settle(pose) {
   const q = frame({ project: () => ({ x: 0, y: 0, s: 1 }), depth: () => 1 }, { ...pose, h: 0 }); let lo = 1e9;
@@ -232,30 +245,59 @@ function ellipsoid(Q, c, r) {
   return { sil: hull2(pts), at };
 }
 // ---- the net heap (cork floats on the head rope): o.at [X, Y] (default 126, 0), the tilt makes it slump a little to the low end
-export function netHeap(Q, o = {}) {
-  const [cx, cy] = o.at ?? [126, 0], sx = cl(((Q.pose.pitch ?? 0) / 40), -1, 1) * 5, c = [cx + sx, cy, 22], e = ellipsoid(Q, c, [24, 30, 20]), id = LU.uid("n"), s0 = Q.P(c).s;
-  let s = `<clipPath id="${id}"><path d="${pd(e.sil)}"/></clipPath><path d="${pd(e.sil)}" fill="${mix(M.net, INK, 0.5)}" stroke="${INK}" stroke-width="${f1(Math.max(1, s0 * 0.7))}" stroke-linejoin="round"/>`;
-  const bb = [Math.min(...e.sil.map((p) => p[0])), Math.min(...e.sil.map((p) => p[1])), Math.max(...e.sil.map((p) => p[0])), Math.max(...e.sil.map((p) => p[1]))];
-  s += `<g clip-path="url(#${id})">${LU.patches(bb, [mix(M.net, INK, 0.3), mix(M.net, INK, 0.7), mix(M.net, M.hull, 0.2)], 41, 5, 0.5)}`;
-  for (const fam of [1, -1]) for (let i = 0; i < 9; i++) s += rl(Array.from({ length: 11 }, (_, q) => { const ph = -0.2 + q / 10 * 1.6; return e.at(i / 9 * Math.PI * 2 + fam * ph * 2.4, ph).slice(0, 2); }), mix(M.net, E.glint, 0.15), Math.max(1, s0 * 0.55), 0.85);
-  s += "</g>";
-  for (let i = 0; i < 7; i++) { const th = 0.3 + i * 0.85 + hash(i) * 0.3, [p, v] = e.at(th, 0.35 + hash(i + 3) * 0.7); if (v) s += `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(s0 * 3.2)}" ry="${f1(s0 * 2.5)}" fill="${M.cork}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}"/><ellipse cx="${f1(p[0] - s0)}" cy="${f1(p[1] - s0 * 0.8)}" rx="${f1(s0 * 1.2)}" ry="${f1(s0 * 0.8)}" fill="${mix(M.cork, E.glint, 0.4)}" opacity=".7"/>`; }
-  return s;
+export function netHeap(Q, o = {}) {   // F1e: a loose net, one open diamond mesh heaped on the thwart and draped over the starboard gunwale (key-I1): folds, 3 fish seen through it, corks on the head rope
+  const [cx, cy] = o.at ?? [126, 0], sd = o.side ?? 1, sx = cl(((Q.pose.pitch ?? 0) / 40), -1, 1) * 5, hl = o.len ?? 27, NU = 12, NV = 15, up = len3(sub(Q.bp([0, 0, 0]), frame(Q.cam, Q.pose).bp([0, 0, 0])));   // up = the cm the composer lifted Q (lift())
+  const G = []; let fishS = "";
+  for (let i = 0; i <= NU; i++) {
+    const du = i / NU * 2 - 1, X = cx + sx + du * hl, c = colAt(cl(X, -150, 195)), rail = c.gz, hb = c.hb, slump = 9 * du * du, col = [];
+    const key = [[-cy - 18, 30], [-cy - 8, rail + 3], [cy + 6, rail + 9 - slump * 0.3], [hb * 0.55, rail + 6.5 - slump * 0.5], [hb - 3.5, rail + 2.2], [hb + 1.2, rail - 0.8], [hb + 4.5, rail - 9], [hb + 7, rail - 22]];
+    for (let j = 0; j <= NV; j++) {
+      const v = j / NV * (key.length - 1), q = Math.min(key.length - 2, Math.floor(v)), u = v - q, g = (m, z) => key[Math.max(0, Math.min(key.length - 1, z))][m];
+      let Y = cr(g(0, q - 1), g(0, q), g(0, q + 1), g(0, q + 2), u), Z = cr(g(1, q - 1), g(1, q), g(1, q + 1), g(1, q + 2), u);
+      const fo = Math.sin(X * 0.33 + j * 0.62 + hash(i + 5) * 2) * (j < NV * 0.7 ? 2.6 : 1.1);   // the folds
+      Z += fo - slump * (j < NV * 0.5 ? 0.6 : 0.15); Y += Math.cos(X * 0.27 + j * 0.45) * 1.6;
+      col.push(Q.P([X, sd * Y, Z - up]));
+    }
+    G.push(col);
+  }
+  const s0 = G[NU >> 1][NV >> 1].s, W = Math.max(0.9, s0 * 0.5);
+  const at3 = (i, j) => [G[i][j].x, G[i][j].y], per = [];
+  for (let i = 0; i <= NU; i++) per.push(at3(i, 0)); for (let j = 1; j <= NV; j++) per.push(at3(NU, j)); for (let i = NU - 1; i >= 0; i--) per.push(at3(i, NV)); for (let j = NV - 1; j > 0; j--) per.push(at3(0, j));
+  // fish seen through the mesh (lying on the heap)
+  const FZ = (X, Y, Z, an, i) => drawFish(Q, [{ X, Y, ang: an, flap: 0.12 * Math.sin(i), i }], { z: Z - up });
+  const rail0 = colAt(cl(cx, -150, 195)).gz;
+  fishS = FZ(cx - 10 + sx, -sd * 6, rail0 + 2.6, 0.5, 1) + FZ(cx + 7 + sx, sd * 4, rail0 + 4.4, -0.35, 2) + FZ(cx + 1 + sx, -sd * 14, rail0 + 0.6, 2.6, 3);
+  let m = `<path d="${pd(per)}" fill="${mix(M.net, INK, 0.7)}" opacity=".3" stroke="none"/>`;
+  const diag = (fam) => { let t1 = "", t2 = ""; for (let c = -NV; c <= NU; c++) { const pts = []; for (let i = 0; i <= NU; i++) { const j = fam > 0 ? i + c : NV - (i + c); if (j >= 0 && j <= NV) pts.push(at3(i, j)); } if (pts.length > 1) { const d = "M" + pts.map((p) => f1(p[0]) + "," + f1(p[1])).join("L"); t1 += d; t2 += d; } } return t1; };
+  const lines = diag(1) + diag(-1);
+  m += `<path d="${lines}" fill="none" stroke="${mix(M.net, INK, 0.62)}" stroke-width="${f1(W * 2.3)}" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/><path d="${lines}" fill="none" stroke="${mix(M.net, E.glint, 0.12)}" stroke-width="${f1(W)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // the head rope (the row on the rail) + corks on it, the floats hang a little lower on the outside
+  const jr = Math.round(NV * 0.72), hr = G.map((c) => [c[jr].x, c[jr].y]);
+  m += `<path d="M${hr.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${INK}" stroke-width="${f1(W * 2.6)}" stroke-linecap="round"/><path d="M${hr.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${mix(M.net, M.hullD, 0.25)}" stroke-width="${f1(W * 1.4)}" stroke-linecap="round"/>`;
+  for (const i of [1, 3, 5, 7, 9, 11]) { const p = G[i][jr]; m += `<ellipse cx="${f1(p.x)}" cy="${f1(p.y + s0 * 0.8)}" rx="${f1(s0 * 3)}" ry="${f1(s0 * 2.3)}" fill="${M.cork}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}" transform="rotate(${f1((hash(i) - 0.5) * 24)} ${f1(p.x)} ${f1(p.y)})"/><ellipse cx="${f1(p.x - s0)}" cy="${f1(p.y)}" rx="${f1(s0 * 1.1)}" ry="${f1(s0 * 0.7)}" fill="${mix(M.cork, E.glint, 0.4)}" opacity=".7"/>`; }
+  return fishS + m;
 }
 // ---- the bucket: o.at [X, Y] (default 68, -24), o.tip deg (tips toward +X), o.slide cm, o.fish n pushes out of the mouth
 export function bucket(Q, o = {}) {
   const [bx, by] = o.at ?? [68, -24], tip = (o.tip ?? 0) * Math.PI / 180, ax = [Math.sin(tip), 0, Math.cos(tip)], ux = [Math.cos(tip), 0, -Math.sin(tip)], b0 = [bx + (o.slide ?? 0), by, -4 + 11 * Math.sin(Math.abs(tip))];
   const ring = (h, r, n = 18) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * r), [0, Math.sin(a) * r, 0])); });
   const top = ring(26, 15), bot = ring(0, 11), T = top.map(Q.P), B = bot.map(Q.P), sil = hull2(T.map((q) => [q.x, q.y]).concat(B.map((q) => [q.x, q.y]))), s0 = Q.P(b0).s, id = LU.uid("b");
-  let s = `<clipPath id="${id}"><path d="${pd(sil)}"/></clipPath><path d="${pd(sil)}" fill="${M.bucket}" stroke="${INK}" stroke-width="${f1(Math.max(1, s0 * 0.7))}" stroke-linejoin="round"/>`;
   const wc = Q.bp(add(b0, mul(ax, 13))), up = sub(Q.bp(add(add(b0, mul(ax, 13)), ax)), wc), seeTop = dot(up, sub(Q.C, wc)) > 0;
+  // F1e: the fish stand out of the mouth, head up (o.fish 3 = three show over the rim), drawn in the screen frame of the bucket axis
+  const nF = o.fish ?? 3, tcF = add(b0, mul(ax, 26)), pF = Q.P(tcF), uF = Q.P(add(tcF, mul(ax, 10))), ey = [(uF.x - pF.x) / 10, (uF.y - pF.y) / 10], el = Math.hypot(...ey) || 1, e1 = [ey[0] / el, ey[1] / el], SHF = [[12, 0], [8, 2.6], [2, 3.6], [-5, 2.6], [-10, 1.2], [-16, 3.4], [-13, 0], [-16, -3.4], [-10, -1.2], [-5, -2.6], [2, -3.6], [8, -2.6]];
+  let fishUp = ""; for (let i = 0; i < nF; i++) {
+    const lat = Q.P(add(tcF, [0, (i - (nF - 1) / 2) * 7, 0])), an = [-0.42, 0.3, 0.62, -0.1][i % 4], h = [5, 8, 2.5, 6][i % 4], c1 = [Math.cos(an) * e1[0] - Math.sin(an) * e1[1], Math.sin(an) * e1[0] + Math.cos(an) * e1[1]], c2 = [-c1[1], c1[0]], sc = lat.s, base = [lat.x + e1[0] * h * sc, lat.y + e1[1] * h * sc];
+    const T2 = (A) => pd(A.map(([u, v]) => [base[0] + c1[0] * u * sc + c2[0] * v * sc, base[1] + c1[1] * u * sc + c2[1] * v * sc])), ew = [base[0] + c1[0] * 8.5 * sc + c2[0] * sc, base[1] + c1[1] * 8.5 * sc + c2[1] * sc];
+    fishUp += `<path d="${T2(SHF)}" fill="${E.silver}" stroke="${INK}" stroke-width="${f1(Math.max(0.9, sc * 0.55))}" stroke-linejoin="round"/><path d="${T2([[11, 0], [6, -2.2], [-2, -3], [-9, -1], [-9, 0], [-1, 1.2], [6, 1.6]])}" fill="${E.silverD}" opacity=".85"/><circle cx="${f1(ew[0])}" cy="${f1(ew[1])}" r="${f1(Math.max(0.9, sc * 0.7))}" fill="${INK}"/>`;
+  }
+  let s = (seeTop ? "" : fishUp) + `<clipPath id="${id}"><path d="${pd(sil)}"/></clipPath><path d="${pd(sil)}" fill="${M.bucket}" stroke="${INK}" stroke-width="${f1(Math.max(1, s0 * 0.7))}" stroke-linejoin="round"/>`;
   s += `<g clip-path="url(#${id})">${LU.patches([Math.min(...sil.map((p) => p[0])), Math.min(...sil.map((p) => p[1])), Math.max(...sil.map((p) => p[0])), Math.max(...sil.map((p) => p[1]))], [M.plankD, M.bucket, M.plank], 17, 3, 0.4)}`;
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, f = (h, r) => add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * r), [0, Math.sin(a) * r, 0])), p0 = Q.P(f(0, 11)), p1 = Q.P(f(26, 15)), w0 = Q.bp(f(13, 13)), nw = sub(w0, Q.bp(add(b0, mul(ax, 13))));
     if (dot(nw, sub(Q.C, w0)) > 0) s += line2([[p0.x, p0.y], [p1.x, p1.y]], mix(M.bucket, INK, 0.5), Math.max(0.8, s0 * 0.45), 0.8); }
   for (const h of [6, 20]) s += rl(Array.from({ length: 19 }, (_, i) => { const a = i / 18 * Math.PI * 2, l = add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * lerp(11, 15, h / 26)), [0, Math.sin(a) * lerp(11, 15, h / 26), 0])), q = Q.P(l), w = Q.bp(l); return [[q.x, q.y], dot(sub(w, Q.bp(add(b0, mul(ax, h)))), sub(Q.C, w)) > 0]; }), mix(M.hullD, INK, 0.45), Math.max(1.2, s0 * 1.1));
   s += "</g>";
   if (seeTop) { s += `<path d="${pd(T.map((q) => [q.x, q.y]))}" fill="${mix(M.bucket, INK, 0.7)}" stroke="${mix(M.plankLit, M.bucket, 0.3)}" stroke-width="${f1(Math.max(1.2, s0 * 1.2))}"/>`;
-    for (let i = 0; i < (o.fish ?? 2); i++) { const q = Q.P(add(add(b0, mul(ax, 25)), [i * 6 - 5, i % 2 * 4 - 2, 0])); s += `<path d="M${f1(q.x - s0 * 6)},${f1(q.y)}q${f1(s0 * 3)},${f1(-s0 * 4)} ${f1(s0 * 8)},${f1(-s0)}l${f1(s0 * 3)},${f1(-s0 * 2)}v${f1(s0 * 4)}l${f1(-s0 * 3)},${f1(-s0 * 0.5)}z" fill="${E.silver}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}"/>`; } }
+    s += fishUp; }
   const tc = add(b0, mul(ax, 26)), bail = Array.from({ length: 15 }, (_, i) => { const a = Math.PI * i / 14, q = Q.P(add(tc, add(mul(ax, 13 * Math.sin(a)), mul(ux, -15 * Math.cos(a))))); return [q.x, q.y]; });
   return s + line2(bail, INK, Math.max(2, s0 * 1.5)) + line2(bail, mix(M.hullD, M.hull, 0.3), Math.max(1, s0 * 0.8));
 }
@@ -269,14 +311,17 @@ export function fish(list = FISH0, tilt = 0, t = 0) {
 export function drawFish(Q, F, o = {}) {
   const SH = [[12, 0], [8, 2.6], [2, 3.6], [-5, 2.6], [-10, 1.2], [-16, 3.4], [-13, 0], [-16, -3.4], [-10, -1.2], [-5, -2.6], [2, -3.6], [8, -2.6]];
   return F.slice().sort((a, b) => a.X - b.X).map((q) => {
-    const ca = Math.cos(q.ang), sa = Math.sin(q.ang), loc = (u, v) => { const bend = Math.max(0, (2 - u) / 18) ** 2 * q.flap * 10, vv = v + bend; return Q.P([q.X + u * ca - vv * sa, q.Y + u * sa + vv * ca, -3.3 + (q.i % 2) * 1.2]); }, P2 = (A) => A.map(([u, v]) => { const p = loc(u, v); return [p.x, p.y]; }), s0 = loc(0, 0).s;
+    const ca = Math.cos(q.ang), sa = Math.sin(q.ang), loc = (u, v) => { const bend = Math.max(0, (2 - u) / 18) ** 2 * q.flap * 10, vv = v + bend; return Q.P([q.X + u * ca - vv * sa, q.Y + u * sa + vv * ca, (o.z ?? -3.3) + (q.i % 2) * 1.2]); }, P2 = (A) => A.map(([u, v]) => { const p = loc(u, v); return [p.x, p.y]; }), s0 = loc(0, 0).s;
     return `<path d="${pd(P2(SH))}" fill="${E.silver}" stroke="${INK}" stroke-width="${f1(Math.max(0.9, s0 * 0.55))}" stroke-linejoin="round"/><path d="${pd(P2([[11, 0], [6, -2.2], [-2, -3], [-9, -1], [-9, 0], [-1, 1.2], [6, 1.6]]))}" fill="${E.silverD}" opacity=".85"/><circle cx="${f1(loc(8.5, 1).x)}" cy="${f1(loc(8.5, 1).y)}" r="${f1(Math.max(0.9, s0 * 0.7))}" fill="${INK}"/>`;
   }).join("");
 }
-export const cargo = (Q, o = {}, t = 0) => (o.net === false ? "" : netHeap(Q, o)) + (o.bucket === false ? "" : bucket(Q, { ...(typeof o.bucket === "object" ? o.bucket : {}) })) + (o.fish === false ? "" : drawFish(Q, fish(o.fishList, [Q.pose.pitch ?? 0, Q.pose.roll ?? 0], t)));
+const liftQ = (Q, up) => ({ ...Q, bp: (p) => Q.bp([p[0], p[1], p[2] + up]), P: (p) => Q.P([p[0], p[1], p[2] + up]) });   // the composer's lift(): everything `up` cm higher
+// cargo defaults (F1e): the net on the middle thwart, lifted 16 and draped over the starboard gunwale; the bucket on the bow thwart, lifted 22, 3 fish standing out of it above the rail. net / bucket may be { at, up, ... }.
+export const cargo = (Q, o = {}, t = 0) => { const nt = typeof o.net === "object" ? o.net : {}, bk = typeof o.bucket === "object" ? o.bucket : {};
+  return (o.net === false ? "" : netHeap(liftQ(Q, nt.up ?? 16), { at: nt.at ?? [21, 0], ...nt })) + (o.bucket === false ? "" : bucket(liftQ(Q, bk.up ?? 22), { at: [137, -24], fish: 3, ...bk })) + (o.fish === false ? "" : drawFish(Q, fish(o.fishList, [Q.pose.pitch ?? 0, Q.pose.roll ?? 0], t))); };
 // ---- the lantern pole (foot (178, 0, 58), leans to the bow, hooks back)
 export function pole(Q) {
-  const P3 = [[178, 0, 57], [183, 0, 105], [190, 0, 158], [187, 0, 166.5], [181, 0, 166], [178, 0, 160], [178, 0, 157.5]].map((p) => Q.P(p)), s0 = P3[0].s, S = [];
+  const P3 = [[178, 0, 57], [179.5, 0, 80], [182, 3, 102], [184, 17, 111.5], [182.5, 31, 111.5], [180, 35, 109.5], [180, 35, 106.5]].map((p) => Q.P(p)), s0 = P3[0].s, S = [];
   for (let i = 0; i < P3.length - 1; i++) for (let u = 0; u < 1; u += 0.34) S.push([lerp(P3[i].x, P3[i + 1].x, u), lerp(P3[i].y, P3[i + 1].y, u)]); S.push([P3[6].x, P3[6].y]);
   return line2(S, INK, Math.max(3, s0 * 4.4)) + line2(S, M.plank, Math.max(1.8, s0 * 3)) + line2(S.slice(0, 18).map((p) => [p[0] - s0 * 0.7, p[1]]), M.plankLit, Math.max(0.8, s0 * 0.9), 0.8);
 }
@@ -293,7 +338,9 @@ export function lantern(at, t = 0, o = {}) {
   b += `<path d="M${f1(c(fx))},${f1(c(29))}c${f1(c(-2.6))},${f1(c(-2))} ${f1(c(-2.4))},${f1(c(-6.4 * fl))} ${f1(c(fx * 0.4))},${f1(c(-10.5 * fl))}c${f1(c(2.6))},${f1(c(4.2))} ${f1(c(3))},${f1(c(8 * fl))} ${f1(c(-fx * 0.4))},${f1(c(10.5 * fl))}z" fill="${E.lanternCore}" opacity="${f1(0.4 + 0.6 * L)}"/><path d="M${f1(c(fx * 0.5))},${f1(c(28))}q${f1(c(-1))},${f1(c(-4))} 0,${f1(c(-7 * fl))}q${f1(c(1))},${f1(c(3))} 0,${f1(c(7 * fl))}z" fill="${E.glint}" opacity="${f1(L)}"/>`;
   b += `<path d="M${f1(c(-1.8))},${f1(c(14.4))}V${f1(c(30.8))}M${f1(c(1.8))},${f1(c(14.4))}V${f1(c(30.8))}" stroke="${INK}" stroke-width="${f1(ink * 0.8)}" opacity=".7"/>`;
   b += `<path d="M${f1(c(-7))},${f1(c(31))}L${f1(c(7))},${f1(c(31))}L${f1(c(5.5))},${f1(c(34))}L${f1(c(-5.5))},${f1(c(34))}Z" fill="${dark}" stroke="${INK}" stroke-width="${f1(ink)}"/></g>`;
-  const k = at.k, gl = o.glow === false ? "" : LU.lightBlobs(at.x, at.y, [0.5 * k, 0.95 * k, 1.6 * k], E.lantern, [0.5 * L, 0.26 * L, 0.13 * L], o.seed ?? 5, 0.92);
+  // the halo: ONE smooth round radial gradient, 5 stops, #ffc45e 40 % at the middle to 0 at the edge, 250 px radius at k 150 (r = 1.667 k); strength scales with `light` (0.6 = the full 40 %)
+  const k = at.k, hid = LU.uid("lh"), A = 0.4 * cl(L / 0.6, 0, 1.25) * (1 + 0.03 * Math.sin(t * 23 + 1)), R = 250 * k / 150;
+  const gl = o.glow === false || L <= 0 ? "" : `<defs><radialGradient id="${hid}" cx="${f1(at.x)}" cy="${f1(at.y)}" r="${f1(R)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${E.lantern}" stop-opacity="${f1(A * 100) / 100}"/><stop offset=".22" stop-color="${E.lantern}" stop-opacity="${f1(A * 71) / 100}"/><stop offset=".5" stop-color="${E.lantern}" stop-opacity="${f1(A * 34) / 100}"/><stop offset=".78" stop-color="${E.lantern}" stop-opacity="${f1(A * 10) / 100}"/><stop offset="1" stop-color="${E.lantern}" stop-opacity="0"/></radialGradient></defs><circle cx="${f1(at.x)}" cy="${f1(at.y)}" r="${f1(R)}" fill="url(#${hid})"/>`;
   return { body: b, glow: gl, toString() { return b + gl; } };
 }
 // ---- the oars: oars(cam, pose, u, o = { idle, side: "both" | "R" | "L" }) -> { back, front, grips: { R, L }, tips: { R, L } }

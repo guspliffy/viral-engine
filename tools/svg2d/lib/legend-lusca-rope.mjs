@@ -106,7 +106,7 @@ export function lineToHole(from, via, hole, o = {}) {
 }
 export function layRope(pts, o = {}) {   // a rope on the floor: every end lies; the free end frays flat
   const k = o.k ?? 120, w = o.w ?? Math.max(3, 0.075 * k), t = o.t ?? 0; let s = "";
-  if (o.shadow !== false) s += rope(pts.map((p) => [p[0] + w * 0.25, p[1] + w * 0.45]), "trail", t, { k, w: w * 1.05, run: o.run ?? 0 }).replace(/stroke="#[0-9a-fA-F]{6}"/g, `stroke="${INK}"`).replace(/<path /g, '<path opacity=".28" ');
+  if (o.shadow !== false) s += `<g opacity=".28">${rope(pts.map((p) => [p[0] + w * 0.25, p[1] + w * 0.45]), "trail", t, { k, w: w * 1.05, run: o.run ?? 0 }).replace(/stroke="#[0-9a-fA-F]{6}"/g, `stroke="${INK}"`)}</g>`;
   s += rope(pts, "trail", t, { k, w, run: o.run ?? 0 });
   if (o.fray !== false) { const a = pts[pts.length - 1], b = pts[pts.length - 2] ?? pts[0], an0 = Math.atan2(a[1] - b[1], a[0] - b[0]);
     for (let i = 0; i < 4; i++) { const an = an0 + (i - 1.5) * 0.3 + (hash((o.seed ?? 3) + i) - 0.5) * 0.3, Ln = w * (0.9 + hash((o.seed ?? 3) + i * 3) * 0.8); s += sk(`M${f(a[0])},${f(a[1])}l${f(Math.cos(an) * Ln)},${f(Math.sin(an) * Ln)}`, i % 2 ? E.rope : E.ropeD, Math.max(1, w * 0.13), 'stroke-linecap="round"'); } }
