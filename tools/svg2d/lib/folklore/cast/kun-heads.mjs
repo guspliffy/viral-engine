@@ -126,7 +126,7 @@ export const GIRL_EXPR = {
 };
 export const MAMA_EXPR = {
   warm: { open: .82, low: .1, ms: .72, mw: 1.1, bl: .7 }, eager: { open: 1.08, low: .06, bi: .012, bo: .006, ms: .95, mw: 1.08, bl: .6 }, listening: { open: .8, low: .14, bi: .006, ms: .62, mw: .95 },
-  pain: { open: .3, low: .4, bi: -.022, bo: -.004, ms: -.5, mw: .85, press: .6 }, tender: { open: .7, low: .16, bi: .02, bo: -.004, ms: .6, mw: .9, bl: .8 },
+  pain: { open: .42, low: .35, bi: .042, bo: -.034, ba: -.014, kn: .04, mo: .035, mr: .2, ms: -.5, mw: .8 }, tender: { open: .7, low: .16, bi: .02, bo: -.004, ms: .6, mw: .9, bl: .8 },
   frightened: { open: 1.28, low: -.1, bi: .045, bo: .0, mo: .03, ms: -.4, mw: .7, mr: .3, iris: .8, bl: .15 }, blank: { open: .86, ms: 0, mw: .8, bl: .1 },
   pity: { open: .95, low: .08, bi: .05, bo: -.014, ms: 1, mw: 1 }, knowing: { open: .62, low: .2, bi: -.004, bo: .008, ms: .9, mw: 1.05, bl: .4 },
   shocked: { open: 1.3, low: -.12, bi: .03, bo: .012, ba: .012, mo: .1, mw: .5, mr: 1, ms: 0, iris: .85, bl: .6 }, cry: { open: .78, low: .12, bi: .034, bo: -.01, ms: .3, mw: .86, press: .5 },
@@ -270,7 +270,7 @@ function hollows(e, side, Pf, v, k, seed) {
 }
 function eye(e, side, C, X, q) {
   const [cx, cy, w, h0, tl, pr] = e, { Pf, k, girl } = q, blk = q.black, h = h0 * (1 + blk * .3), B = q.blink;
-  const op = X.open * (1 - blk * .12), up = h * .56 * op + h * .06, lo = h * .44 * (1 - X.low);   // lid heights above / below the corner line
+  const even = q.turn <= .3 ? blk * sm(.4, .8, X.open) : 0, op = lerp(X.open, 1, even) * (1 - blk * .12), up = h * .56 * op + h * .06, lo = h * .44 * (1 - lerp(X.low, .08, even));   // lid heights above / below the corner line
   const c = (u, v) => [cx + side * u * w, cy + v];   // u -.5 inner .. +.5 outer
   const base = (u) => -tl * u + (Math.abs(u) > .45 ? 0 : 0);
   const U = [[-.5 + .06 * pr, .0], [-.36, -.62 - pr * .25], [-.1, -.98], [.16, -.95], [.36, -.55], [.5, 0]], L = [[.5, 0], [.3, .62], [.02, .98], [-.28, .82 + pr * .1], [-.5 + .06 * pr, .0]];
@@ -285,14 +285,14 @@ function eye(e, side, C, X, q) {
   if (B < .97) {
     s += `<clipPath id="${id}"><path d="${D}"/></clipPath>` + fillP(D, mix(mix("#fbe9c6", M.skinL, .12), M.ghost, q.turn > .9 ? .3 : 0)) + `<g clip-path="url(#${id})">`;
     s += fillP(curve(Up.concat(U.slice().reverse().map(([u, v]) => c(u, base(u) + v * up * .62))).map(Pf), [0, 5, 6, 11]), mix("#d9b48e", M.hollow, q.turn), .55);   // the lid's shade on the white
-    const ir = C.irisR * X.iris, ix = cx + q.look[0] * (w * .5 - ir * .5) * .86 + side * -.004, iy = cy - h * .045 + q.look[1] * h * .24, sq = lerp(1, .55, pr), gr = 1 + blk * 5;
+    const ir = C.irisR * X.iris, ix = cx + q.look[0] * (w * .5 - ir * .5) * .86 + side * -.004, iy = cy - h * .045 + q.look[1] * h * .24, sq = lerp(1, .55, pr), gr = 1 + blk * 1.1 + blk ** 3 * 3.9;
     if (blk < 1) s += fillP(curve(blob(...Pf([ix, iy]), ir * k * sq, ir * k * 1.04, 3, .02, 12)), mix(E.ink, "#000000", .15)) + fillP(curve(blob(...Pf([ix, iy + ir * .2]), ir * .74 * k * sq, ir * .7 * k, 5, .03, 10)), mix(E.iris, E.ink, .12)) + fillP(curve(blob(...Pf([ix, iy - ir * .04]), ir * .66 * k * sq, ir * .68 * k, 7, .03, 10)), "#150c14");
     if (blk > 0) s += blk >= 1 ? fillP(D, E.black) : fillP(curve(blob(...Pf([ix, iy]), ir * gr * k * lerp(sq, 1, blk), ir * gr * k * .8, 11, .08, 12)), E.black);
-    const gx = blk > .5 ? cx + side * w * -.02 + q.look[0] * w * .12 : ix - ir * .34 * q.s, gy = blk > .5 ? cy - h * .1 : iy - ir * .36, g = (blk > .5 ? .0135 : .012) * k * (girl ? 1.05 : 1);
+    const gv = sm(.3, .9, blk), gx = lerp(ix - ir * .34 * q.s, cx + side * w * -.02 + q.look[0] * w * .12, gv), gy = lerp(iy - ir * .36, cy - h * .1, gv), g = lerp(.012, .0135, gv) * k * (girl ? 1.05 : 1);
     s += fillP(curve(blob(...Pf([gx, gy]), g, g * 1.1, 2, .08, 8)), E.glint) + `</g>`;
   }
   // lower lid, lash line, wing
-  s += brush(Lo.map(Pf), [.006, .008, .009, .007, .004].map((v) => v * k * (blk > .5 ? 1.8 : 1)), E.ink);
+  s += brush(Lo.map(Pf), [.006, .008, .009, .007, .004].map((v) => v * k * (1 + .8 * sm(.3, .9, blk))), E.ink);
   const W = C.lash * k * (1 + blk * .15), wg = girl ? .5 : 1, e5 = Up[5], lash = [...Up.slice(0, 5), [e5[0] - side * w * .015, e5[1] - .006], c(.5 + .1 * wg, e5[1] - cy - .012 * wg), c(.5 + .24 * wg, e5[1] - cy - .021 * wg)].map(Pf);
   s += brush(lash, [.12, .6, .92, 1.05, 1.1, .95, .5, .06].map((v) => v * W), E.ink);
   if (X.tear > 0 && B < .9) { const p = Pf(c(.1, base(.1) + lo * 1.0)), r = .02 * k * X.tear; s += `<path d="M${R1(p[0] - r * 2.4)},${R1(p[1] - r * .7)}Q${R1(p[0])},${R1(p[1] + r * 1.5)} ${R1(p[0] + r * 2.4)},${R1(p[1] - r * .7)}Q${R1(p[0])},${R1(p[1] + r * .2)} ${R1(p[0] - r * 2.4)},${R1(p[1] - r * .7)}Z" fill="#fff6e6" opacity=".85"/>`; }
@@ -302,7 +302,7 @@ function brows(e, side, C, X, Pf, k, turn, B = 0) {
   const bd = B * .01;
   const [cx, cy, w, h] = e, f = w / (C === GIRL ? .215 : .2), b = C.brow, pity = turn * .03, up = X.open > 1 ? (X.open - 1) * .05 : 0;
   const sk2 = (X.skew ?? 0) * (side < 0 ? .024 : -.012), p = ([x, y], l0) => { const l = l0 + sk2; return Pf([cx - side * x * f, cy + y - l - up + bd]); };
-  const o = p(b.o, X.bo - pity * .3), m = p(b.m, (X.bi + X.bo) / 2 + X.ba + pity * .4), i = p(b.i, X.bi + pity), om = p([(b.o[0] + b.m[0]) / 2 - .004, (b.o[1] + b.m[1]) / 2 - .018], X.bo * .8 + X.ba * .6), mi = p([(b.m[0] + b.i[0]) / 2, (b.m[1] + b.i[1]) / 2 - .008], X.bi * .7 + X.bo * .1 + X.ba * .6 + pity * .8);
+  const o = p(b.o, X.bo - pity * .3), m = p(b.m, (X.bi + X.bo) / 2 + X.ba + pity * .4), i = p([b.i[0] + (X.kn ?? 0), b.i[1]], X.bi + pity), om = p([(b.o[0] + b.m[0]) / 2 - .004, (b.o[1] + b.m[1]) / 2 - .018], X.bo * .8 + X.ba * .6), mi = p([(b.m[0] + b.i[0]) / 2, (b.m[1] + b.i[1]) / 2 - .008], X.bi * .7 + X.bo * .1 + X.ba * .6 + pity * .8);
   return brush([o, om, m, mi, i], [.12, .75, 1, .98, .5].map((v) => v * b.w * k), E.ink);
 }
 function nose(p0, Pf, k, a, yaw, C, grey) {
