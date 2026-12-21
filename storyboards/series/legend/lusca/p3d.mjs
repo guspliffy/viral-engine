@@ -25,13 +25,14 @@ const withFists = (s) => ({ ...s, after: BM.fists(BOY, s, ["L", "R"]) });
 const bump = (t, a, b) => Math.exp(-(((t - a) / b) ** 2));
 
 // ================================================================================================ shot 34 (80.20-82.10)
-// F-FISTS: kneeling in waist-deep water facing left, fists at (400, 1170), the rope down left out of the frame (0, 1420).
+// F-FISTS: (the stock boy kneel loses both hands to reachTo: NaN; he stands lower, feet y 1814, the water cuts him at the waist: reads as kneeling in waist-deep water)
+//  facing left, fists at (400, 1170), the rope down left out of the frame (0, 1420).
 // 80.2-80.6 one pull, nothing gives; panting slower and slower; 81.2 the rope sags 14 px; 81.5 he stops breathing, listens (fear -> look).
 const boy34 = live(BOY, (u) => {
   const t = 80.2 + u, pull = bump(t, 80.38, 0.14), lean = 4 * pull;
   const H = { L: [412 - 16 * pull, 1176 + 5 * pull], R: [388 - 16 * pull, 1166 + 5 * pull] };
   const listen = sm((t - 81.5) / 0.25);
-  const s = fistState(u, { x: 560, y: 1814, k: 222, H, pitch: 6 + 5 * pull, expr: "fear" });
+  const s = fistState(u, { x: 540, y: 1814, k: 222, H, pitch: 6 + 5 * pull, expr: "fear" });
   // panting: chest rises with each breath, the breaths get slower (period 0.35 -> 0.7 s) and stop at 81.5
   const ph = 0.5 * (t - 80.6) * (1 + 0.5 * (t - 80.6) / 0.9), br = t < 80.6 ? 0.7 * pull : (1 - listen) * (0.5 + 0.5 * Math.sin(2 * Math.PI * ph / 0.35 - 1.6)) ** 2;
   s.pose.breath = clamp(br);
@@ -78,7 +79,8 @@ function shot35(t, x) {
       const main = ropeSvg([[front[0] + 70, front[1] - 35], [330 + sh * 0.4, 1210 + sv * 0.3], water], kinkU > 0 ? "tug" : "taut", t, { k: 430, w: 34, u: kinkU, seed: 3 });
       const stub = ropeSvg([[640 + sh, 1010 + sv], [748 + sh, 950 + sv]], "cutEnd", t, { k: 430, w: 34, seed: 7 });
       const drip = t < 82.65 ? (() => { const r = clamp((t - 82.1) / 0.55); return `<ellipse cx="${(560 - 360 * r).toFixed(1)}" cy="${(1055 + 240 * r).toFixed(1)}" rx="5" ry="8" fill="${E.glint}" opacity=".7"/>`; })() : "";
-      return { back: lp.back + main + stub, front: lp.front + ropeSvg([lp.start, [lp.start[0] - 30, lp.start[1] + 150]], "cutEnd", t, { k: 430, seed: 5 }) + drip + TUGS.map(ring).join("") + (glint > 0.02 ? `<path d="M${front[0] - 60},${front[1] + 30}L${water[0] + 60},${water[1] - 20}" stroke="${E.glint}" stroke-width="5" opacity="${(0.55 * glint).toFixed(2)}" fill="none" stroke-linecap="round"/>` : "") };
+      const sub = c.under(ropeSvg([water, [-60, 1470]], "taut", t, { k: 430, w: 30 }), { still: true });
+      return { back: lp.back + main + sub + stub, front: lp.front + ropeSvg([lp.start, [lp.start[0] - 30, lp.start[1] + 150]], "cutEnd", t, { k: 430, seed: 5 }) + drip + TUGS.map(ring).join("") + (glint > 0.02 ? `<path d="M${front[0] - 60},${front[1] + 30}L${water[0] + 60},${water[1] - 20}" stroke="${E.glint}" stroke-width="5" opacity="${(0.55 * glint).toFixed(2)}" fill="none" stroke-linecap="round"/>` : "") };
     },
   });
 }
