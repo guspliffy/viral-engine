@@ -36,9 +36,10 @@ THE ROOM: a small low farmhouse room at night: honey-brown wood panels with carv
 wooden table with bread, a blue milk jug, bowls, and a fir wreath with FOUR thick red candles, the only light; a window with four panes, frost ferns creeping in from the corners;
 on the wall a mirror as tall as a child's upper body in a dark carved wooden frame. Outside: deep blue night, smooth snow, black fir trees, big soft flakes.
 
-KEY I7 (the last frame). Four candles burn again, warm gold. FRONT, big, lower left: MAMA kneels with her back to us and holds a girl in her arms in relief; over Mama's shoulder we see the
-girl's face, THE DOUBLE, looking straight at us with her true smile, too wide and calm. RIGHT BEHIND THEM, large, leaning on the bench: the MIRROR. In the mirror Mama kneels too, but the girl in front of her,
-KLARA, is not hugging her: she stands close behind the glass, both palms pressed flat against it from the inside, mouth wide open, calling, terrified, frost round her hands. Nobody notices her. The
+KEY I7 (the last frame). One candle burns again, warm gold. FRONT, big, lower left: MAMA kneels with her back to us and holds a girl wrapped in her plum shawl in her arms, in relief; over Mama's shoulder we see the
+girl's face, THE DOUBLE, looking straight at us with her true smile, too wide and calm. RIGHT BEHIND THEM, large, leaning on the bench: the MIRROR. In the mirror Mama kneels further back and her arms hold only
+her EMPTY plum shawl, nobody in it. In front of her, alone, big, right behind the glass, stands KLARA, both palms pressed flat against it from the inside, mouth wide open, calling, terrified, frost round her
+hands. Nobody notices her. The
 mirror and the smiling face must both read at once on a phone.
 
 Tall portrait format, 9:16 (1080x1920). One single scene, no panels.

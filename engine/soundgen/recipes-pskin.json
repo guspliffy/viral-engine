@@ -1,0 +1,204 @@
+{
+ "_note": "Painted Skin (M2, 11 Dec 2026): own Chinese score (music[] -> score-pskin.json, section ids pskin-*; pskin-erhu-warm is a short cue used by pskin-mix.mjs at 34.65 and 90.95) + brush-swish, pig-grunt, gourd-howl. Negative: no vocals, humming, synth pad, gong, taiko. Music takes: bars*4+6 s at 60 BPM.",
+ "sfx": [
+  {
+   "id": "brush-swish",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    0.6
+   ],
+   "duration": 8,
+   "tags": [
+    "brush",
+    "paint",
+    "paper",
+    "calligraphy",
+    "swish"
+   ],
+   "prompts": [
+    "a single soft stroke of a calligraphy brush across rice paper, close, dry, quiet, one gentle swish, no music",
+    "one dry whispering pass of a soft ink brush on paper, very close recording, a brush stroke with a quiet bristle sound, no music, no voice"
+   ],
+   "seeds": [
+    941,
+    942
+   ],
+   "gain": 0.5,
+   "label": "a soft calligraphy brush stroke on paper"
+  },
+  {
+   "id": "pig-grunt",
+   "kind": "split",
+   "len": [
+    0.2,
+    1.0
+   ],
+   "duration": 8,
+   "tags": [
+    "pig",
+    "grunt",
+    "animal",
+    "hog"
+   ],
+   "prompts": [
+    "a pig grunting, two or three rough low snorting grunts, close recording, farm animal, no music, no voice",
+    "rough low hog grunts and snorts, a big pig grunting with gaps between, close up, real animal, no music"
+   ],
+   "seeds": [
+    943,
+    944
+   ],
+   "gain": 0.5,
+   "label": "a pig's rough low grunt"
+  },
+  {
+   "id": "gourd-howl",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "howl",
+    "gourd",
+    "bottle",
+    "cork",
+    "suction"
+   ],
+   "prompts": [
+    "a howling wind rushing and being sucked into a narrow glass bottle, rising whistling howl, ending with a sharp cork pop, close, no music",
+    "a ghostly howl pulled into a small narrow bottle and cut off by a cork popping into the neck, close recording, no music, no voice"
+   ],
+   "seeds": [
+    945,
+    946
+   ],
+   "gain": 0.5,
+   "label": "a howl sucked into a bottle and a cork pop"
+  }
+ ],
+ "music": [
+  {
+   "id": "pskin-open",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "dread",
+   "prompts": [
+    "Close recorded solo erhu, low register, slow sliding bowed notes with portamento, uneasy, over soft low bowed cello and double bass drone-free long tones, ghost story, acoustic Chinese folk film score, 60 BPM, D minor, no vocals.",
+    "Chinese erhu plays a low slow wavering melody, sliding between notes, uneasy and intimate, under quiet low strings, candlelit night, close microphone, acoustic film score, no synth, no vocals."
+   ],
+   "seeds": [
+    921,
+    922
+   ],
+   "free": true
+  },
+  {
+   "id": "pskin-chase",
+   "bpm": 60,
+   "bars": 5,
+   "mood": "dread",
+   "prompts": [
+    "Chinese acoustic film score, fast nervous pipa tremolo over low bowed strings, a slow low dagu drum pulse, running in fear at night, solo erhu sliding above, 60 BPM, D minor, close recording, no vocals, no gong, no synth.",
+    "Pipa tremolo rolls tense and fast, low cello and bass pulse, soft deep Chinese war drum heartbeat pulse, erhu cries once in the distance, panic in a dark lane, acoustic folk horror score, no vocals, no taiko."
+   ],
+   "seeds": [
+    923,
+    924
+   ],
+   "free": true
+  },
+  {
+   "id": "pskin-clock",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "dread",
+   "prompts": [
+    "Chinese acoustic film score, a dry wooden block ticking slowly like a clock, held low bowed strings, sparse guzheng plucks, waiting in a dark bedroom, tense stillness, close recording, no vocals, no synth.",
+    "A woodblock clock ticks steadily over one held low string and a quiet erhu note, sparse guzheng pluck, suspense, close dry recording, Chinese acoustic film score, no vocals, no gong."
+   ],
+   "seeds": [
+    925,
+    926
+   ],
+   "free": true
+  },
+  {
+   "id": "pskin-dark",
+   "bpm": 60,
+   "bars": 5,
+   "mood": "dread",
+   "prompts": [
+    "Dark Chinese acoustic film score, low bowed cello and bass tremolo growing heavy, pipa tremolo, solo erhu low and sliding, a single deep dagu drum far away, dread and grief, close recording, D minor, no vocals, no gong, no synth.",
+    "Heavy low strings tremble, pipa tremolo for fear, a mournful erhu glides low over them, dark and tense folk horror, acoustic Chinese score, close microphone, slow, no vocals, no taiko, no synth pad."
+   ],
+   "seeds": [
+    927,
+    928
+   ],
+   "free": true
+  },
+  {
+   "id": "pskin-roar",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "dread",
+   "prompts": [
+    "Chinese acoustic film score at full force, swirling bowed strings, fast pipa tremolo and guzheng glissandi, erhu shrieking high then sliding down, deep dagu drum rolls, a demon chased into a gourd, no vocals, no gong, no taiko, no synth.",
+    "Fierce pipa tremolo, guzheng sweeps, sawing low strings and a wild erhu, deep drum hits, acoustic Chinese folk horror climax, close recording, no vocals, no synth pad, no gong."
+   ],
+   "seeds": [
+    929,
+    930
+   ],
+   "free": true
+  },
+  {
+   "id": "pskin-dawn",
+   "bpm": 60,
+   "bars": 3.5,
+   "mood": "dread",
+   "prompts": [
+    "Thin grey dawn, a single quiet erhu line, slow and bare, with two sparse guzheng plucks and one very soft low string, lonely, acoustic Chinese film score, close recording, 60 BPM, no vocals, no synth, no gong.",
+    "Solo erhu plays a hesitant sad phrase with long rests, soft low cello underneath, a lone pipa pluck, early morning grief, intimate close recording, acoustic Chinese folk score, no vocals, no pad."
+   ],
+   "seeds": [
+    931,
+    932
+   ],
+   "free": true
+  },
+  {
+   "id": "pskin-end",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "dread",
+   "prompts": [
+    "Low sad solo erhu, slow sliding notes, low strings rising slowly with tension, then one warm major chord, then one high string held, lingering unease, Chinese acoustic film score, close recording, no vocals, no synth, no gong.",
+    "Erhu weeps a low slow melody, strings swell softly and settle on one warm chord, a single high note hangs, quiet and uneasy ending, acoustic Chinese score, close microphone, no vocals, no synth pad, no taiko."
+   ],
+   "seeds": [
+    933,
+    934
+   ],
+   "free": true
+  },
+  {
+   "id": "pskin-erhu-warm",
+   "bpm": 60,
+   "bars": 1,
+   "mood": "dread",
+   "prompts": [
+    "Close recorded solo erhu, warm tender short melody in D major, gentle slide, relief after fear, over a soft sustained low string, acoustic Chinese film score, 60 BPM, no vocals, no synth.",
+    "A single warm erhu phrase, gentle and sweet, small slides, soft cello underneath, a moment of relief, close microphone, acoustic Chinese folk score, no vocals, no pad."
+   ],
+   "seeds": [
+    935,
+    936
+   ],
+   "free": true
+  }
+ ]
+}

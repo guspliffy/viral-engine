@@ -1,0 +1,361 @@
+{
+ "_note": "The Sodder children (SomeOnesCrime, WV Christmas 1945): real orchestra in scary scenes, NO drones/hum (Jonny 30 Nov); a warm celesta carol for Christmas Eve that returns in minor. Music map: storyboards/series/crime/sodder/SHOTS.md.",
+ "sfx": [
+  {
+   "id": "sd-ring",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "phone",
+    "ring"
+   ],
+   "prompts": [
+    "an old 1940s wall telephone bell ringing loudly in a quiet wooden house at night, mechanical double bell, realistic, no music",
+    "a vintage hand-crank telephone ringer, metal bells clanging, quiet hallway, realistic, no music"
+   ],
+   "seeds": [
+    9601,
+    9602
+   ],
+   "gain": 0.5,
+   "label": "old wall phone ringing"
+  },
+  {
+   "id": "sd-party",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "party",
+    "phone"
+   ],
+   "prompts": [
+    "distant muffled party heard through an old telephone receiver, a woman laughing, glasses clinking, thin and tinny, realistic, no music",
+    "tinny telephone line sound of people laughing and clinking glasses far away, crackly, realistic, no music"
+   ],
+   "seeds": [
+    9611,
+    9612
+   ],
+   "gain": 0.5,
+   "label": "party laughter + glasses through a phone"
+  },
+  {
+   "id": "sd-clock",
+   "kind": "split",
+   "len": [
+    0.2,
+    1
+   ],
+   "duration": 8,
+   "tags": [
+    "clock",
+    "tick"
+   ],
+   "prompts": [
+    "a wind-up alarm clock ticking slowly on a nightstand in a silent bedroom, close, realistic, no music",
+    "mechanical clock ticks, steady, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    9621,
+    9622
+   ],
+   "gain": 0.5,
+   "label": "a clock tick"
+  },
+  {
+   "id": "sd-roof",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "roof",
+    "thud"
+   ],
+   "prompts": [
+    "a heavy object hits a snowy wooden roof with a sharp loud bang then rolls down the shingles, heard from inside a house at night, realistic, no music",
+    "a loud thump on a roof above, then a rolling sound across the roof, muffled, realistic, no music"
+   ],
+   "seeds": [
+    9631,
+    9632
+   ],
+   "gain": 0.5,
+   "label": "bang on the roof + rolling"
+  },
+  {
+   "id": "sd-crackle",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "fire"
+   ],
+   "prompts": [
+    "a large house fire roaring and crackling, wood popping, flames, realistic, no music",
+    "burning wooden house, crackling fire, beams snapping, realistic, no music"
+   ],
+   "seeds": [
+    9641,
+    9642
+   ],
+   "gain": 0.5,
+   "label": "house fire crackle"
+  },
+  {
+   "id": "sd-grind",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "engine",
+    "fail"
+   ],
+   "prompts": [
+    "an old 1940s truck engine starter grinding and failing to start in the cold, it dies, realistic, no music",
+    "a cold vintage truck engine cranking slowly, sputtering, not starting, realistic, no music"
+   ],
+   "seeds": [
+    9651,
+    9652
+   ],
+   "gain": 0.5,
+   "label": "truck starter grinds and dies"
+  },
+  {
+   "id": "sd-glass",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "glass"
+   ],
+   "prompts": [
+    "a window pane smashed by a fist, glass shattering and falling, realistic, no music",
+    "old window glass breaking, shards tinkling down, realistic, no music"
+   ],
+   "seeds": [
+    9661,
+    9662
+   ],
+   "gain": 0.5,
+   "label": "window smashed"
+  },
+  {
+   "id": "sd-ice",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "ice"
+   ],
+   "prompts": [
+    "hands slapping a frozen block of ice in a wooden barrel, a dull hard knock, realistic, no music",
+    "a dull thud on solid ice, wooden barrel, realistic, no music"
+   ],
+   "seeds": [
+    9671,
+    9672
+   ],
+   "gain": 0.5,
+   "label": "hands hit frozen water"
+  },
+  {
+   "id": "sd-wind",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "wind",
+    "winter"
+   ],
+   "prompts": [
+    "cold winter wind at dawn over snowy hills, a loose wire swinging and tapping a wooden pole, realistic, no music",
+    "quiet winter morning wind, soft gusts, snow, realistic, no music"
+   ],
+   "seeds": [
+    9681,
+    9682
+   ],
+   "gain": 0.5,
+   "label": "cold dawn wind"
+  },
+  {
+   "id": "sd-paper",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "paper"
+   ],
+   "prompts": [
+    "an envelope torn open slowly at a kitchen table, paper rustle, a photo slides out, realistic, no music",
+    "paper envelope opened, quiet room, paper sliding, realistic, no music"
+   ],
+   "seeds": [
+    9691,
+    9692
+   ],
+   "gain": 0.5,
+   "label": "envelope opened"
+  }
+ ],
+ "music": [
+  {
+   "id": "sd-fire",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, C minor. Urgent tremolo strings rising in pitch over a slow timpani roll, low brass swells underneath, a sense of fire and panic. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, C minor. Fast bowed tremolo violins and violas climbing, timpani rolling, horns rising, dread and urgency. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9701
+   ],
+   "label": "rising tremolo strings + timpani"
+  },
+  {
+   "id": "sd-carol",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "warm",
+   "prompts": [
+    "60 BPM, F major. A gentle music-box celesta lullaby, a soft Christmas carol feeling like Silent Night, warm strings underneath, cozy and tender. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, F major. Soft celesta and glockenspiel play a slow tender Christmas lullaby, quiet warm strings, old-fashioned and peaceful. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9711
+   ],
+   "label": "warm celesta Christmas lullaby"
+  },
+  {
+   "id": "sd-pizz",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "tense",
+   "prompts": [
+    "60 BPM, D minor. Soft careful pizzicato strings creeping step by step, sparse, quiet suspense, a muted bass pluck. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Quiet plucked strings, slow sneaking pizzicato pattern, tense and curious. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9721
+   ],
+   "label": "creeping pizzicato"
+  },
+  {
+   "id": "sd-hit",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "A sudden dark orchestral hit: horns and timpani strike together, then shuddering tremolo strings decaying. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "A loud ominous orchestra stab with low brass and timpani, one shock, strings fading. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9731
+   ],
+   "label": "horns + timpani hit",
+   "free": true
+  },
+  {
+   "id": "sd-rescue",
+   "bpm": 60,
+   "bars": 8,
+   "mood": "action",
+   "prompts": [
+    "90 BPM, C minor. Desperate fast orchestral music: driving low strings ostinato, horns climbing in alarm, timpani hits, urgent and frantic. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "90 BPM, C minor. Frantic orchestral chase, rushing strings, rising brass, pounding timpani, desperation. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9741
+   ],
+   "label": "frantic orchestral rescue"
+  },
+  {
+   "id": "sd-dawn",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "sad",
+   "prompts": [
+    "60 BPM, A minor. A lone slow cello melody, grieving and quiet, very sparse, a cold winter morning. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, A minor. Solo cello plays a slow sad melody, soft and empty, grief. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9751
+   ],
+   "label": "lone slow cello"
+  },
+  {
+   "id": "sd-brass",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor. Low menacing brass, trombones and tuba playing a slow sinister minor phrase, a soft bass drum underneath, threat. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. Ominous low horns and trombones, slow threatening melody, dark. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9761
+   ],
+   "label": "low menacing brass"
+  },
+  {
+   "id": "sd-carol-minor",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, D minor. A slow eerie music-box celesta lullaby in a minor key, a broken Christmas carol, thin high strings, unsettling. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "60 BPM, D minor. A Christmas lullaby turned sad and haunted, slow celesta in minor, ghostly violins. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9771
+   ],
+   "label": "the carol in minor"
+  },
+  {
+   "id": "sd-violin",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "tense",
+   "prompts": [
+    "A single high violin note held softly, then slowly fading, thin and fragile, very quiet. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score.",
+    "One quiet sustained violin harmonic, fragile and eerie, fading out. Recorded live orchestra, real instruments. No synth, no electronic hum, no held drone. No vocals. Cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9781
+   ],
+   "label": "one held violin note",
+   "free": true
+  }
+ ]
+}

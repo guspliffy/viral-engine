@@ -1,0 +1,152 @@
+{
+ "spec": "score-pskin.json",
+ "sections": [
+  {
+   "section": "pskin-open",
+   "take": "p1-s922.wav",
+   "clap": 0.332,
+   "others": [
+    [
+     "p1-s921.wav",
+     0.317
+    ],
+    [
+     "p0-s921.wav",
+     -0.075
+    ],
+    [
+     "p0-s922.wav",
+     -0.123
+    ]
+   ],
+   "from": 0.0,
+   "lufs": -21
+  },
+  {
+   "section": "pskin-chase",
+   "take": "p1-s924.wav",
+   "clap": -0.197,
+   "others": [
+    [
+     "p1-s923.wav",
+     -0.2
+    ],
+    [
+     "p0-s924.wav",
+     -0.226
+    ],
+    [
+     "p0-s923.wav",
+     -0.241
+    ]
+   ],
+   "from": 9.75,
+   "lufs": -19
+  },
+  {
+   "section": "pskin-clock",
+   "take": "p1-s926.wav",
+   "clap": 0.024,
+   "others": [
+    [
+     "p0-s925.wav",
+     -0.01
+    ],
+    [
+     "p0-s926.wav",
+     -0.016
+    ],
+    [
+     "p1-s925.wav",
+     -0.027
+    ]
+   ],
+   "from": 29.05,
+   "lufs": -22
+  },
+  {
+   "section": "pskin-dark",
+   "take": "p0-s927.wav",
+   "clap": -0.063,
+   "others": [
+    [
+     "p1-s928.wav",
+     -0.119
+    ],
+    [
+     "p0-s928.wav",
+     -0.21
+    ],
+    [
+     "p1-s927.wav",
+     -0.231
+    ]
+   ],
+   "from": 36.3,
+   "lufs": -20
+  },
+  {
+   "section": "pskin-roar",
+   "take": "p0-s930.wav",
+   "clap": 0.139,
+   "others": [
+    [
+     "p0-s929.wav",
+     0.128
+    ],
+    [
+     "p1-s929.wav",
+     0.034
+    ],
+    [
+     "p1-s930.wav",
+     -0.086
+    ]
+   ],
+   "from": 58.0,
+   "lufs": -18
+  },
+  {
+   "section": "pskin-dawn",
+   "take": "p1-s932.wav",
+   "clap": 0.061,
+   "others": [
+    [
+     "p0-s932.wav",
+     0.01
+    ],
+    [
+     "p0-s931.wav",
+     -0.009
+    ],
+    [
+     "p1-s931.wav",
+     -0.01
+    ]
+   ],
+   "from": 69.15,
+   "lufs": -23
+  },
+  {
+   "section": "pskin-end",
+   "take": "p1-s934.wav",
+   "clap": 0.099,
+   "others": [
+    [
+     "p1-s933.wav",
+     0.026
+    ],
+    [
+     "p0-s933.wav",
+     0.025
+    ],
+    [
+     "p0-s934.wav",
+     -0.105
+    ]
+   ],
+   "from": 85.45,
+   "lufs": -21
+  }
+ ]
+}

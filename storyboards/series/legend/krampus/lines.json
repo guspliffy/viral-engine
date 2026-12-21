@@ -1,0 +1,258 @@
+{
+ "_about": "Legend: Krampus (Alps, night of 5 Dec). Chains = St Nicholas keeps the devil bound; basket carries bad children off; golden book. Starred K1 loose chain + O1 + E1 (options-v1.md), Jonny 3 Dec 01:32 Berlin 'i like your picks'. Speakers: N narrator, K Nikolaus (old, warm, theatrical), L Resi (9), P Papa, M Mama-voice (the Krampus mimics her). Story v1 = STORY.md. v2 3 Dec ~02:00 Berlin: swipe pass per Jonny (third Krampus planted in the visit, no hook re-run, voice-trick test in the long night).",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, low and close, steady pace"
+  },
+  "K": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "an old Alpine village man playing Saint Nicholas, warm, deep, theatrical"
+  },
+  "L": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a nine-year-old girl, scared, shaking but brave"
+  },
+  "P": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a tired father, calm, a bit annoyed"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a warm mother calling softly from the door, too sweet, slightly wrong"
+  }
+ },
+ "say": {
+  "L08": "And the other end is always in Saint Nicholas's hand."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If a Krampus walks into your house tonight...",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "look who's holding his chain.",
+   "slow, ominous"
+  ],
+  [
+   "L03",
+   "N",
+   "Because the one nobody holds...",
+   "quiet, building"
+  ],
+  [
+   "L04",
+   "N",
+   "is real.",
+   "a cold whisper, final"
+  ],
+  [
+   "L05",
+   "N",
+   "And tonight, it wasn't coming for Resi.",
+   "low, ominous"
+  ],
+  [
+   "L06",
+   "N",
+   "Earlier that night, the village Nikolaus came to visit.",
+   "storyteller, a little lighter"
+  ],
+  [
+   "L07",
+   "N",
+   "Every Krampus wears a chain.",
+   "matter-of-fact, low"
+  ],
+  [
+   "L08",
+   "N",
+   "And the other end is always in Saint Nicholas's hand.",
+   "low, meaningful"
+  ],
+  [
+   "L09",
+   "K",
+   "Whoever holds the chain... the devil obeys.",
+   "warm, theatrical, a wink"
+  ],
+  [
+   "L10",
+   "K",
+   "Someone broke Grandma's vase... and lied about it.",
+   "grave, theatrical"
+  ],
+  [
+   "L11",
+   "N",
+   "Everyone looked at Fini.",
+   "quiet"
+  ],
+  [
+   "L12",
+   "N",
+   "But Resi had broken it. And she said nothing.",
+   "low, heavy"
+  ],
+  [
+   "L13",
+   "N",
+   "Two chains. Two Krampuses.",
+   "quiet, counting"
+  ],
+  [
+   "L14",
+   "N",
+   "And a third one behind them.",
+   "cold, slow"
+  ],
+  [
+   "L15",
+   "N",
+   "Nobody was holding its chain.",
+   "a cold whisper"
+  ],
+  [
+   "L16",
+   "L",
+   "Papa! There's a third one!",
+   "scared, urgent"
+  ],
+  [
+   "L17",
+   "P",
+   "There's nobody there. Bed.",
+   "tired, calm"
+  ],
+  [
+   "L18",
+   "N",
+   "But the line in the snow led to their door.",
+   "low, ominous"
+  ],
+  [
+   "L19",
+   "N",
+   "Now it was in the hall.",
+   "low, tense"
+  ],
+  [
+   "L20",
+   "N",
+   "It wasn't a mask. Masks don't breathe.",
+   "tense, quiet"
+  ],
+  [
+   "L21",
+   "N",
+   "It stopped at Fini's door.",
+   "tense whisper"
+  ],
+  [
+   "L22",
+   "N",
+   "That basket is for bad children. They never come back.",
+   "dark, slow"
+  ],
+  [
+   "L23",
+   "N",
+   "And the book had said... Fini.",
+   "slow, heavy"
+  ],
+  [
+   "L24",
+   "N",
+   "Resi could have closed her door.",
+   "quiet, tense"
+  ],
+  [
+   "L25",
+   "L",
+   "It was me! I broke the vase!",
+   "shaking, shouting, brave"
+  ],
+  [
+   "L26",
+   "N",
+   "It turned.",
+   "a cold whisper"
+  ],
+  [
+   "L27",
+   "N",
+   "Resi grabbed the end of its chain...",
+   "fast, tense"
+  ],
+  [
+   "L28",
+   "N",
+   "and pulled. Like Nikolaus did.",
+   "tense, then a breath"
+  ],
+  [
+   "L29",
+   "N",
+   "It obeyed.",
+   "quiet, awed"
+  ],
+  [
+   "L30",
+   "N",
+   "She led it out into the snow. And she held on.",
+   "low, determined"
+  ],
+  [
+   "L31",
+   "M",
+   "Resi? Come inside, sweetheart. You'll freeze.",
+   "warm, soft, too sweet, calling from a door"
+  ],
+  [
+   "L32",
+   "N",
+   "But Mama was asleep.",
+   "cold, quiet"
+  ],
+  [
+   "L33",
+   "N",
+   "It was waiting for one thing. For her to let go.",
+   "slow, tense"
+  ],
+  [
+   "L34",
+   "N",
+   "In the morning, the chain was still in her fist.",
+   "soft, quiet"
+  ],
+  [
+   "L35",
+   "N",
+   "On the other end... an empty collar.",
+   "slow, cold"
+  ],
+  [
+   "L36",
+   "N",
+   "So if a Krampus comes to your door tonight...",
+   "low, close"
+  ],
+  [
+   "L37",
+   "N",
+   "look who's holding his chain.",
+   "slow, ominous"
+  ],
+  [
+   "L38",
+   "N",
+   "If nobody is... grab it. And never let go.",
+   "a cold whisper, final"
+  ]
+ ]
+}

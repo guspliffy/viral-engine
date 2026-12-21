@@ -1,0 +1,518 @@
+{
+ "_note": "Baba Yaga and Vasilisa (29 Nov 2026): beds follow Sol's cue sheet (storyboards/series/legend/baba-yaga/SOL-MUSIC.md): gusli, bass domra, wooden pipe, frame drum, basso hum, orchestral strings, D Phrygian / D major. Library reused for the rest: wood-door-creak, snuff, ignite, winter-wind, step-grass, step-wood, heartbeat, sack-bulge, wooden-gate, iron-slam, rooster-crow.",
+ "sfx": [
+  {
+   "id": "hooves-gallop",
+   "kind": "split",
+   "len": [
+    0.2,
+    0.8
+   ],
+   "duration": 6,
+   "tags": [
+    "horse",
+    "hooves"
+   ],
+   "prompts": [
+    "a single horse gallop passing on a dirt forest path, hooves pounding, close, realistic, no music",
+    "galloping horse hooves on hard earth, rhythmic thudding, outdoors at night, realistic, no music"
+   ],
+   "seeds": [
+    7100
+   ],
+   "gain": 0.5,
+   "label": "one hoof strike of a galloping horse"
+  },
+  {
+   "id": "teeth-snap",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    1.5
+   ],
+   "duration": 6,
+   "tags": [
+    "teeth",
+    "bite"
+   ],
+   "prompts": [
+    "a wet click of big teeth snapping shut on wood, single bite, close, realistic, no music",
+    "jaws of wooden gate clacking shut, hard teeth clack, close, realistic, no music"
+   ],
+   "seeds": [
+    7110
+   ],
+   "gain": 0.5,
+   "label": "teeth snapping shut with a wet click"
+  },
+  {
+   "id": "knuckle-crack",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "bones",
+    "crack"
+   ],
+   "prompts": [
+    "old bony fingers cracking knuckles slowly, dry bone pops, very close, realistic, no music",
+    "several dry knuckle cracks of skeleton hands, close, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7120
+   ],
+   "gain": 0.5,
+   "label": "bony knuckles cracking"
+  },
+  {
+   "id": "hut-groan",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 6,
+   "tags": [
+    "wood",
+    "groan",
+    "hut"
+   ],
+   "prompts": [
+    "a huge old wooden hut creaking and groaning as it turns on stilts, timber strain, low, outdoors night, realistic, no music",
+    "heavy timber groan and wooden creak, slow, large old building shifting, realistic, no music"
+   ],
+   "seeds": [
+    7130
+   ],
+   "gain": 0.5,
+   "label": "big timber groaning and creaking"
+  },
+  {
+   "id": "low-breath",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 6,
+   "tags": [
+    "breath"
+   ],
+   "prompts": [
+    "a slow low breath out of something large in the dark, soft, close, eerie, realistic, no music",
+    "a long slow exhale, hollow and cold, close microphone, quiet, no music"
+   ],
+   "seeds": [
+    7140
+   ],
+   "gain": 0.5,
+   "label": "a slow low breath"
+  },
+  {
+   "id": "mortar-thud",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "thud",
+    "wood"
+   ],
+   "prompts": [
+    "a heavy wooden mortar landing hard on packed earth, dull thud and a creak, realistic, no music",
+    "heavy wooden barrel dropped onto dirt with a thud and rustle of straw, realistic, no music"
+   ],
+   "seeds": [
+    7150
+   ],
+   "gain": 0.5,
+   "label": "a wooden mortar landing with a thud"
+  },
+  {
+   "id": "sieve-shush",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "sieve",
+    "oats"
+   ],
+   "prompts": [
+    "grain being sifted through a wooden sieve, soft shush and rattle of oats, close, quiet room, realistic, no music",
+    "oats sifting and trickling through a hand sieve, gentle rhythmic shushing, close, realistic, no music"
+   ],
+   "seeds": [
+    7160
+   ],
+   "gain": 0.5,
+   "label": "oats shushing through a sieve"
+  },
+  {
+   "id": "bony-clap",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 6,
+   "tags": [
+    "clap"
+   ],
+   "prompts": [
+    "two dry bony hands clapping sharply twice in a quiet wooden room, echo, close, realistic, no music",
+    "a sharp dry hand clap in a stone-floored old room, single clap with short echo, realistic, no music"
+   ],
+   "seeds": [
+    7170
+   ],
+   "gain": 0.5,
+   "label": "a sharp dry clap"
+  },
+  {
+   "id": "dry-rustle",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 6,
+   "tags": [
+    "rustle",
+    "sack"
+   ],
+   "prompts": [
+    "many dry cloth and burlap rustles, fabric sliding on a wooden floor, a heavy sack being dragged slowly, close, eerie, realistic, no music",
+    "dry whispering rustle of linen and grain, something sliding across floorboards, quiet, realistic, no music"
+   ],
+   "seeds": [
+    7180
+   ],
+   "gain": 0.5,
+   "label": "dry rustle of cloth and a sack sliding"
+  },
+  {
+   "id": "witch-shriek",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 6,
+   "tags": [
+    "scream",
+    "witch"
+   ],
+   "prompts": [
+    "an old woman's furious shriek of disgust, short sharp scream, hoarse, close, realistic, no music",
+    "a hoarse crone screeching in rage, one raw shriek, realistic, no music"
+   ],
+   "seeds": [
+    7190
+   ],
+   "gain": 0.5,
+   "label": "an old crone's short furious shriek"
+  },
+  {
+   "id": "door-slam",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "door",
+    "slam"
+   ],
+   "prompts": [
+    "a heavy wooden door slamming shut in a log hut, loud bang with rattle, realistic, no music",
+    "big old wooden door banged hard, thunderous bang, realistic, no music"
+   ],
+   "seeds": [
+    7200
+   ],
+   "gain": 0.5,
+   "label": "a heavy wooden door banging shut"
+  },
+  {
+   "id": "skull-hum",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "hum",
+    "fire"
+   ],
+   "prompts": [
+    "a low steady unnatural hum like humming embers and a cold drone, eerie sustained, no melody, no music",
+    "low burning hum and soft crackle of green fire, eerie, sustained, realistic, no music"
+   ],
+   "seeds": [
+    7210
+   ],
+   "gain": 0.4,
+   "label": "a low burning hum"
+  },
+  {
+   "id": "birds-dawn",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "birds",
+    "dawn"
+   ],
+   "prompts": [
+    "a few distant birds singing at dawn in a quiet forest, far away, soft, realistic, no music",
+    "faint early morning birdsong, calm, far away, light wind, realistic, no music"
+   ],
+   "seeds": [
+    7220
+   ],
+   "gain": 0.5,
+   "label": "distant dawn birdsong"
+  },
+  {
+   "id": "fridge-hum",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "fridge",
+    "hum"
+   ],
+   "prompts": [
+    "a refrigerator humming steadily in a quiet kitchen at night, then the motor winds down and stops with a click, realistic, no music",
+    "kitchen fridge compressor hum fading out to silence, small click, realistic, no music"
+   ],
+   "seeds": [
+    7230
+   ],
+   "gain": 0.5,
+   "label": "a fridge hum that dies"
+  },
+  {
+   "id": "window-rain",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "rain"
+   ],
+   "prompts": [
+    "steady rain on a window pane at night, soft, indoors, realistic, no music",
+    "gentle rain against glass and distant drips, quiet apartment, realistic, no music"
+   ],
+   "seeds": [
+    7240
+   ],
+   "gain": 0.5,
+   "label": "rain on a window"
+  },
+  {
+   "id": "broom-sweep",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "broom",
+    "sweep"
+   ],
+   "prompts": [
+    "a straw broom sweeping a wooden or tile floor, steady strokes, close, quiet, realistic, no music",
+    "sweeping a floor with a stiff broom, rhythmic brush strokes, realistic, no music"
+   ],
+   "seeds": [
+    7250
+   ],
+   "gain": 0.5,
+   "label": "a broom sweeping a floor"
+  },
+  {
+   "id": "plates-clink",
+   "kind": "oneshot",
+   "len": [
+    1,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "plates",
+    "kitchen"
+   ],
+   "prompts": [
+    "ceramic plates being stacked one by one and set down quietly in a kitchen, soft clinks, close, realistic, no music",
+    "a dish stack clinking quietly, water running into a sink in the background, realistic, no music"
+   ],
+   "seeds": [
+    7260
+   ],
+   "gain": 0.5,
+   "label": "plates clinking softly"
+  }
+ ],
+ "music": [
+  {
+   "id": "by-open",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D Phrygian. A dry plucked bass domra low D, a viola sustained D that slides up to E flat, bow noise audible, and a very low Russian male choir drone far behind, two layers only, sparse, ominous Slavic folk horror. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Close-miked gusli single plucked low notes with long gaps, a sustained viola on D, a quiet basso drone hum, sparse Russian folklore dread. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7301
+   ],
+   "free": true
+  },
+  {
+   "id": "by-lull",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "72 BPM, D major. A solo close-miked gusli playing a slow lullaby, D4 F sharp 4 E4 D4, over an open D and A fifth, warm, simple, lonely, Russian folk. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    " 72 BPM, D major. Solo Russian gusli, a gentle tender lullaby motif of three quarter notes and a half note, warm wooden resonance, very sparse, no other instruments. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7311
+   ],
+   "free": true
+  },
+  {
+   "id": "by-ride",
+   "bpm": 120,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "120 BPM felt as 60, D pedal. A low cello pedal on D, a wooden pipe, a frame drum with a steady muffled pulse, spare gusli accents, a night ride, Slavic folk horror. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "120 BPM felt as 60, D pedal. Muffled frame drum riding a slow pulse, wooden pipe, deep cello D pedal, tense, sparse, acoustic. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7321
+   ]
+  },
+  {
+   "id": "by-hut",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D Phrygian. Low D hum from a basso choir, one string instrument cello dissonant D to E flat, a single muffled frame drum stroke, dread, two layers, sparse. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Very low cello and bass hum, long held tension, bow noise, quiet gusli D, sparse horror. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7331
+   ],
+   "free": true
+  },
+  {
+   "id": "by-work",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D Phrygian with a brief D major turn. Sparse gusli D and F sharp, quiet and patient, a dry domra, slow, intimate, Russian folk fairy tale, very few notes. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Single plucked gusli notes D F sharp with long silences, warm and uneasy, close, acoustic. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7341
+   ],
+   "free": true
+  },
+  {
+   "id": "by-hands",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D Phrygian. Three muted bass domra plucks D3 F3 E flat 3, evenly spaced, dry, creepy, repeated, nothing else. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM. Muted plucked bass domra figure low D then F then E flat, close, dry, ominous, minimal. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7351
+   ],
+   "free": true
+  },
+  {
+   "id": "by-ask",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D Phrygian. A bass domra E flat note into a long held viola E flat, thin and tense, one instrument at a time, sparse horror, Russian folk. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Single sustained viola on E flat with a bass domra pluck, bow noise, quiet, suspenseful, sparse. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7361
+   ],
+   "free": true
+  },
+  {
+   "id": "by-bless",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "72 BPM, D major to D Phrygian. A soft gusli D and F sharp, warm, tender, then a low cello D sliding to E flat, one or two instruments only, sparse. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "72 BPM, D major. Tender solo gusli notes D and F sharp, a low sustained cello D, quiet and gentle, Russian folk. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7371
+   ],
+   "free": true
+  },
+  {
+   "id": "by-skull",
+   "bpm": 48,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "48 BPM, D Phrygian. A viola playing a broken, hesitant D F E flat motif, a cello holding a low D against an E flat, three string layers, slow friction between neighbouring notes, dread, Penderecki-like, acoustic. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "48 BPM, D Phrygian. Slow dissonant string cluster of viola cello and double bass, neighbouring pitches rubbing, E flat against D, very quiet, building tension. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7381
+   ],
+   "free": true
+  },
+  {
+   "id": "by-kitchen",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "myth",
+   "prompts": [
+    "60 BPM, D Phrygian. A muted bass domra figure played alone, a few low plucked notes, very dry, quiet, modern kitchen at night, eerie. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread.",
+    "60 BPM, D Phrygian. Solo muted plucked bass domra, sparse low D F E flat, dry, close, haunting. No synth, no vocals except as stated. Close-recorded, dry small room, acoustic dread."
+   ],
+   "seeds": [
+    7391
+   ],
+   "free": true
+  }
+ ]
+}

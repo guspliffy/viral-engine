@@ -1,0 +1,503 @@
+{
+ "_note": "The closet woman (SomeOnesCrime ep 3, Kasuya 2008): quiet domestic dread, no gore. Recorded instruments only: low strings, solo cello, koto, soft taiko, high violin harmonics; sparse. Beds + stings for the music map in storyboards/series/crime/closet/SHOTS.md; sfx = phone buzz, fusuma, lock, office, birds, kettle, crickets + train, torch, tatami creak, police car, dry tick, room tone, one breath. 30 Nov: Jonny on other drafts 'the scary humming is a bit annoying. id rather have ochestra like music in scary scenes' -> drones (cl-drone, cl-turn, cl-swell) re-prompted as moving orchestral phrases; fridge hum + room hum layers dropped from scary moments in cl-mix.mjs.",
+ "sfx": [
+  {
+   "id": "cl-buzz",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "phone",
+    "buzz"
+   ],
+   "prompts": [
+    "a mobile phone vibrating and buzzing on a wooden desk, strong vibration, close, realistic, no music",
+    "a flip phone buzzing loudly on a table, vibration rattle, realistic, no music"
+   ],
+   "seeds": [
+    9901,
+    9902
+   ],
+   "gain": 0.5,
+   "label": "a phone vibrating on a desk"
+  },
+  {
+   "id": "cl-fusuma",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "door",
+    "wood",
+    "slide"
+   ],
+   "prompts": [
+    "a wooden sliding door slowly sliding open on its track, Japanese fusuma, close to the microphone, soft wood rumble, realistic, no music",
+    "a heavy wooden sliding door gliding along a wooden rail, quiet house, realistic, no music"
+   ],
+   "seeds": [
+    9911,
+    9912
+   ],
+   "gain": 0.5,
+   "label": "a wooden sliding door"
+  },
+  {
+   "id": "cl-lock",
+   "kind": "split",
+   "len": [
+    0.2,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "lock",
+    "rattle"
+   ],
+   "prompts": [
+    "a metal door lock clicking shut and a sliding glass door rattling in its frame, realistic, no music",
+    "a key turning in a lock and a door handle rattled twice, front door, realistic, no music"
+   ],
+   "seeds": [
+    9921,
+    9922
+   ],
+   "gain": 0.5,
+   "label": "a door lock click and a rattle"
+  },
+  {
+   "id": "cl-office",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "office",
+    "ambience"
+   ],
+   "prompts": [
+    "quiet office ambience, soft keyboard typing, a far telephone ringing, air conditioning hum, realistic, no music",
+    "a big quiet open-plan office room tone, faint keyboards and a far phone, realistic, no music"
+   ],
+   "seeds": [
+    9931
+   ],
+   "gain": 0.4,
+   "label": "quiet office ambience"
+  },
+  {
+   "id": "cl-morning",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "birds",
+    "morning"
+   ],
+   "prompts": [
+    "early morning birdsong in a quiet suburban Japanese neighbourhood, sparrows chirping, gentle, realistic, no music",
+    "gentle morning birds singing outside a house, a calm quiet street, realistic, no music"
+   ],
+   "seeds": [
+    9941
+   ],
+   "gain": 0.4,
+   "label": "morning birdsong"
+  },
+  {
+   "id": "cl-kettle",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "kettle",
+    "kitchen"
+   ],
+   "prompts": [
+    "a kettle heating on a gas hob, soft bubbling and a gentle steam whistle, quiet kitchen, realistic, no music",
+    "an iron kettle simmering and starting to whistle softly, kitchen, realistic, no music"
+   ],
+   "seeds": [
+    9951
+   ],
+   "gain": 0.4,
+   "label": "a kettle simmering"
+  },
+  {
+   "id": "cl-evening",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "crickets",
+    "train",
+    "evening"
+   ],
+   "prompts": [
+    "evening crickets chirping, a far away train passing on rails, quiet suburban dusk, realistic, no music",
+    "dusk in a quiet neighbourhood, crickets and a distant train rumbling by, realistic, no music"
+   ],
+   "seeds": [
+    9961
+   ],
+   "gain": 0.35,
+   "label": "evening crickets and a far train"
+  },
+  {
+   "id": "cl-torch",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "torch",
+    "click"
+   ],
+   "prompts": [
+    "a flashlight clicking on, plastic switch click, close to the microphone, realistic, no music",
+    "a police torch switch clicking on and off several times, realistic, no music"
+   ],
+   "seeds": [
+    9971
+   ],
+   "gain": 0.5,
+   "label": "a torch switch click"
+  },
+  {
+   "id": "cl-tatami",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "creak",
+    "tatami"
+   ],
+   "prompts": [
+    "a floor creaking softly under slow footsteps on tatami mats and wooden boards, a house at night, realistic, no music",
+    "slow careful footsteps and a wooden floor creak in a quiet old house, realistic, no music"
+   ],
+   "seeds": [
+    9981
+   ],
+   "gain": 0.5,
+   "label": "a soft floor creak"
+  },
+  {
+   "id": "cl-police",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "car",
+    "street"
+   ],
+   "prompts": [
+    "a small car pulling up and stopping on a quiet street, engine idling then switching off, a car door shutting, realistic, no music",
+    "a car arriving on a quiet residential street and stopping, the door opening and closing, realistic, no music"
+   ],
+   "seeds": [
+    9991
+   ],
+   "gain": 0.5,
+   "label": "a car pulling up and a door"
+  },
+  {
+   "id": "cl-tick",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.6
+   ],
+   "duration": 8,
+   "tags": [
+    "tick",
+    "dry"
+   ],
+   "prompts": [
+    "a single dry wooden tick, a small clock click, quiet room, close, realistic, no music",
+    "one small dry click of a clock in a silent room, realistic, no music"
+   ],
+   "seeds": [
+    10001
+   ],
+   "gain": 0.5,
+   "label": "a dry tick"
+  },
+  {
+   "id": "cl-room",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "room",
+    "tone"
+   ],
+   "prompts": [
+    "quiet empty house room tone at night, almost silence, realistic, no music",
+    "the near silence of an empty dark room, faint air, far distant hum, realistic, no music"
+   ],
+   "seeds": [
+    10011
+   ],
+   "gain": 0.3,
+   "label": "quiet room tone"
+  },
+  {
+   "id": "cl-breath",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "breath"
+   ],
+   "prompts": [
+    "one slow held breath drawn in and let out, very close to the microphone, a person trying not to be heard, realistic, no music",
+    "a single quiet nervous breath in the dark, close, human, realistic, no music"
+   ],
+   "seeds": [
+    10021
+   ],
+   "gain": 0.5,
+   "label": "one quiet held breath"
+  }
+ ],
+ "music": [
+  {
+   "id": "cl-hit",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "Low dissonant string cluster, double basses and cellos swelling in with a deep dark hit and a slow decay, ominous. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A heavy sustained dissonant chord on low bowed strings, a sudden dark impact that fades slowly, quiet domestic dread. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9701
+   ],
+   "label": "a deep dark low string cluster hit",
+   "free": true
+  },
+  {
+   "id": "cl-high",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "horror",
+   "prompts": [
+    "A thin high violin harmonic and a very quiet icy string tremolo creeping in, unsettling, glassy. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "Solo violin high harmonics trembling, thin and cold, slowly creeping louder, uneasy. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9711
+   ],
+   "label": "icy high violin harmonics creeping",
+   "free": true
+  },
+  {
+   "id": "cl-drone",
+   "bpm": 50,
+   "bars": 3,
+   "mood": "horror",
+   "prompts": [
+    "Slow dark orchestral phrase: low strings and a muted french horn move through a short minor melody, a soft timpani roll underneath, uneasy, very quiet. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score.",
+    "A quiet ominous orchestral line, cellos and basses walking slowly down a minor scale, a bassoon answering, suspense. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9721
+   ],
+   "label": "a low dark cello drone with a falling note",
+   "free": true
+  },
+  {
+   "id": "cl-koto",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "66 BPM, D minor pentatonic. A few warm plucked koto notes, Japanese, sparse and gentle with long silences between them, calm morning. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "66 BPM. A solo koto playing a quiet simple slow phrase, warm, peaceful, Japanese home, very sparse. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9731
+   ],
+   "label": "a few warm sparse koto notes"
+  },
+  {
+   "id": "cl-bend",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "A single koto string plucked and bent down in pitch slowly, a sad droop, then silence. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "One plucked Japanese koto note that sags downward in pitch, dry, quiet, alone. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9741
+   ],
+   "label": "a single koto string bending down in pitch",
+   "free": true
+  },
+  {
+   "id": "cl-pulse",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "66 BPM. A soft low taiko drum heartbeat, dull muffled regular thumps, no melody, tension building. No vocals. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "66 BPM. A single large Japanese drum struck softly and regularly like a heartbeat, deep and muffled, suspense. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9751
+   ],
+   "label": "a soft taiko heartbeat pulse"
+  },
+  {
+   "id": "cl-strings",
+   "bpm": 96,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "96 BPM, D minor. A tense string ostinato, repeated low staccato cello and viola eighth notes, urgent, an investigation, rising. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "96 BPM, D minor. Driving short bowed cello notes repeating, taut and nervous, a siren-less chase of dread. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9761
+   ],
+   "label": "a tense string ostinato"
+  },
+  {
+   "id": "cl-turn",
+   "bpm": 50,
+   "bars": 3,
+   "mood": "horror",
+   "prompts": [
+    "A sudden orchestral hit: timpani and low brass stab, then low strings play a slow descending minor figure, dark, the turn of the story. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score.",
+    "Orchestra drops into darkness: one deep timpani hit, then pizzicato basses creeping, a low clarinet line, suspense. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9771
+   ],
+   "label": "a deep sub boom then a low drone",
+   "free": true
+  },
+  {
+   "id": "cl-ticks",
+   "bpm": 84,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "84 BPM. A ticking pulse, dry muted pizzicato strings and light wooden clicks, searching, suspense. No percussion kit. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "84 BPM. Quiet ticking wood block and plucked bass notes, a careful search, tense and sparse. No vocals. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9781
+   ],
+   "label": "a ticking pulse of muted pizzicato"
+  },
+  {
+   "id": "cl-relief",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "A soft warm major chord on strings and felt piano, a brief gentle relief that fades away, hopeful for a moment. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A short tender major chord from warm strings, a breath of relief, then slow fade. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9791
+   ],
+   "label": "a soft major chord of relief",
+   "free": true
+  },
+  {
+   "id": "cl-rise",
+   "bpm": 60,
+   "bars": 3,
+   "mood": "horror",
+   "prompts": [
+    "A barely audible rising string harmonic, one glassy note climbing very slowly, extremely quiet, held breath. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A faint thin violin harmonic gliding slowly upward in the dark, almost silent, tension. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9801
+   ],
+   "label": "a barely audible rising string harmonic",
+   "free": true
+  },
+  {
+   "id": "cl-hard",
+   "bpm": 60,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "A sudden hard string cluster stab with a deep low timpani hit, shock, then a short decay. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A violent loud orchestral shock stab, screeching strings and a low drum hit, one single moment, then decay. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9811
+   ],
+   "label": "a hard string cluster stab with a low hit",
+   "free": true
+  },
+  {
+   "id": "cl-cello",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "A low sad solo cello, slow and mournful, tender, pity, with one soft koto note far behind. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A slow gentle solo cello melody in D minor, quiet, sorrowful and kind, a single plucked koto note now and then. No percussion. No vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9821
+   ],
+   "label": "a low sad solo cello with one koto note",
+   "free": true
+  },
+  {
+   "id": "cl-swell",
+   "bpm": 50,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "A full orchestra crescendo: strings and horns climb a rising minor melody with a timpani roll growing louder, dread building to a peak. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score.",
+    "Cinematic horror orchestra building: tremolo violins rising, brass swelling, timpani roll, no release. No synth, no electronic hum, no held drone. Recorded orchestra, close-recorded, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9831
+   ],
+   "label": "a low string drone swelling slowly louder",
+   "free": true
+  }
+ ]
+}

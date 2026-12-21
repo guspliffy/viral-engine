@@ -1,0 +1,10 @@
+[
+"Fable items (SETS), v2.  DONE: 16 frame-0 set (pools, stove out, lit window, log ends, balcony rail, wood stack, 60 px cap, pines)",
+"DONE: 17 set 8 wide / reverse / close / collar | 18 set 7 pane / through / down | 24 shot-9 plant | 25 hall (beam 210, lintels 195, runner, posts, pegs)",
+"DONE: 26 gap strip 90 px, hoof, shadows, frost | 27 parents' room | 28 stoop shadow + quilt bend | 29 your door colours, gap at Y 46 %",
+"DONE: 9 (sets part) placement + banister layer order (cutaway.layers) | 10 SETS copies removed, hooks useProps() with grey placeholders",
+"OPEN: chain, collar, hoof, stoop, cuff, Mama head, Nikolaus chains, creature and people are grey placeholders until CREATURE / PEOPLE are wired in",
+"OPEN: 9 the pose itself (CREATURE) | 17 / 24 faces and silhouettes (CREATURE) | 27 closed mouth line (PEOPLE)",
+"OPEN (luminance): night cells over 40 % where the spec colours force pale snow: 7 through 44 %, 7 down 60 %, 8 reverse 48 %, 8 close 43 %",
+"all other night cells inside 22-40 %, near-black max 27 % (cutaway threat); the director decides whether to dim the snow"
+]

@@ -1,0 +1,147 @@
+{
+  "about": "Golden stills: approved moments of finished clips that must not change by accident. node qa/golden.mjs draws each with the working tree and with main (same machine) and compares pixels. Add a still when a clip is approved.",
+  "stills": [
+    {
+      "name": "trick-or-treat-cover",
+      "sb": "storyboards/halloween/trick-or-treat-v2.json",
+      "t": 13.61,
+      "why": "Samurai on the porch, look C cover, night light"
+    },
+    {
+      "name": "trick-or-treat-cut",
+      "sb": "storyboards/halloween/trick-or-treat-v2.json",
+      "t": 17.12,
+      "why": "katana slash with its trail"
+    },
+    {
+      "name": "nothing-scares-cover",
+      "sb": "storyboards/halloween/nothing-scares-reaper.json",
+      "t": 8.6,
+      "why": "Phoenix, Reaper and Wizard together, orange wings"
+    },
+    {
+      "name": "nothing-scares-late",
+      "sb": "storyboards/halloween/nothing-scares-reaper.json",
+      "t": 14.35,
+      "why": "the leads mid-scene, scythe hold"
+    },
+    {
+      "name": "elevator-cover",
+      "sb": "storyboards/elevator/fart-elevator.json",
+      "t": 8.5,
+      "why": "four fighters in the lift: Viking, Astronaut, Wizard, Odin"
+    },
+    {
+      "name": "elevator-open",
+      "sb": "storyboards/elevator/fart-elevator.json",
+      "t": 1.5,
+      "why": "the opening frame layout and captions"
+    },
+    {
+      "name": "still-scrolling-cover",
+      "sb": "storyboards/home/still-scrolling.json",
+      "t": 6.6,
+      "why": "phone-absorbed Phoenix, wing colours in look C"
+    },
+    {
+      "name": "look-busy-cover",
+      "sb": "storyboards/test-17-look-busy-sword.json",
+      "t": 4.6,
+      "why": "office set, MANAGER nameplate, sword"
+    },
+    {
+      "name": "space-cover",
+      "sb": "storyboards/test-16-space-lookc.json",
+      "t": 6.2,
+      "why": "Astronaut helmet glass"
+    },
+    {
+      "name": "hide-me-cover",
+      "sb": "storyboards/test-11-hide-me-lookc.json",
+      "t": 4.0,
+      "why": "hide me remake in look C"
+    },
+    {
+      "name": "wizard-jar-grip",
+      "sb": "storyboards/lookdev/motion-test-wizard-jar.json",
+      "t": 4.1,
+      "look": "anime-pro",
+      "why": "Jonny's jar grip: grabbed from behind the glass"
+    },
+    {
+      "name": "wizard-teacup",
+      "sb": "storyboards/lookdev/perf-test-wizard-teacup.json",
+      "t": 4.92,
+      "look": "anime-pro",
+      "why": "teacup held rigid and level, kitchen set"
+    }
+  ],
+  "about_motion": "Motion goldens (quality plan item 15 (b)): 12 frames in a row of a regress fixture's key move, cropped to box (1080x1920 px), drawn with main and now and compared frame by frame by SSIM. A change in timing, an arc or a pop shows even when every single still looks fine.",
+  "motion": [
+    {
+      "name": "motion-walk-planted",
+      "sb": "storyboards/regress/regress-walk-planted.json",
+      "from": 1.2,
+      "frames": 12,
+      "box": [
+        270,
+        526,
+        654,
+        714
+      ],
+      "why": "Phoenix mid-walk on the planted gait: feet stay put, body and arms swing"
+    },
+    {
+      "name": "motion-turn",
+      "sb": "storyboards/regress/regress-turn.json",
+      "from": 0.3,
+      "frames": 12,
+      "box": [
+        140,
+        422,
+        810,
+        900
+      ],
+      "why": "Reaper turning on the spot: body, feet and hands follow the turn"
+    },
+    {
+      "name": "motion-pickup",
+      "sb": "storyboards/regress/regress-pickup.json",
+      "from": 0.3,
+      "frames": 12,
+      "box": [
+        0,
+        240,
+        1080,
+        1440
+      ],
+      "why": "the Wizard picks up the mug: reach, grab, lift (grip library mug hold)"
+    },
+    {
+      "name": "motion-hug",
+      "sb": "storyboards/regress/regress-hug.json",
+      "from": 0.35,
+      "frames": 12,
+      "box": [
+        0,
+        240,
+        1080,
+        1440
+      ],
+      "why": "Reaper and Phoenix walk into the hug: arms round each side, no merging"
+    },
+    {
+      "name": "motion-blink",
+      "sb": "storyboards/regress/regress-blink.json",
+      "from": 1.45,
+      "frames": 12,
+      "box": [
+        253,
+        474,
+        600,
+        600
+      ],
+      "why": "a placed blink after a line: lids close and open with no broken eye"
+    }
+  ]
+}

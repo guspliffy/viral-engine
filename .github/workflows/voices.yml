@@ -1,0 +1,155 @@
+# Synthesize all episode voice lines with VoxCPM2 + faster-whisper on free 16 GB GitHub runners (0% load on Jonny's PC).
+# Runs up to 4 parallel shards (~7 lines each) so a 28-line episode finishes in ~3-5 min instead of ~30 min locally.
+#
+# Trigger from Actions tab ("Cloud Voices (VoxCPM2)") or CLI:
+#   gh workflow run voices.yml --ref main -f lines=storyboards/series/legend/<ep>/lines.json -f branch=<branch>
+# Or push a throwaway branch named voices/<episode> with a voice-job.json:
+#   { "lines": "storyboards/series/legend/<ep>/lines.json", "shards": 4, "ids": [] }
+# Download result artifact "voices" -> L01..L28.wav + L01..L28.words.json.
+name: Cloud Voices (VoxCPM2)
+run-name: "Voices ${{ inputs.lines || github.ref_name }}"
+on:
+  workflow_dispatch:
+    inputs:
+      lines:
+        description: "Path to lines.json (e.g. storyboards/series/legend/drop-bear/lines.json)"
+        required: true
+      branch:
+        description: "Branch to checkout (leave empty for current ref)"
+        default: ""
+      shards:
+        description: "Parallel 16 GB runners (1-4)"
+        default: "4"
+      ids:
+        description: "Optional space-separated line IDs (e.g. 'L04 L08'); empty = all lines"
+        default: ""
+  push:
+    branches: ["voices/**"]
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.split.outputs.shards }}
+      lines_path: ${{ steps.split.outputs.lines_path }}
+      ref_name: ${{ steps.split.outputs.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+      - id: split
+        shell: bash
+        env:
+          IN_LINES: ${{ inputs.lines }}
+          IN_SHARDS: ${{ inputs.shards }}
+          IN_IDS: ${{ inputs.ids }}
+          IN_BRANCH: ${{ inputs.branch }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const job = fs.existsSync("voice-job.json") ? JSON.parse(fs.readFileSync("voice-job.json", "utf8")) : {};
+            const linesPath = process.env.IN_LINES || job.lines;
+            if (!linesPath || !fs.existsSync(linesPath)) {
+              console.error("Missing lines.json:", linesPath);
+              process.exit(1);
+            }
+            const spec = JSON.parse(fs.readFileSync(linesPath, "utf8"));
+            const allIds = (spec.lines || spec).filter(Array.isArray).map((r) => r[0]);
+            const allSet = new Set(allIds);
+            const wanted = (process.env.IN_IDS || "").trim()
+              ? process.env.IN_IDS.trim().split(/\s+/)
+              : (Array.isArray(job.ids) && job.ids.length ? job.ids : allIds);
+            if (!wanted.length) {
+              console.error("No line IDs selected");
+              process.exit(1);
+            }
+            for (const id of wanted) {
+              if (!/^[A-Za-z0-9_-]+$/.test(id) || !allSet.has(id)) {
+                console.error("Invalid or unknown line ID:", id);
+                process.exit(1);
+              }
+            }
+            const n = Math.max(1, Math.min(4, Number(process.env.IN_SHARDS || job.shards || 4), wanted.length));
+            const buckets = Array.from({ length: n }, () => []);
+            wanted.forEach((id, i) => buckets[i % n].push(id));
+            const shards = buckets.map((ids, i) => ({ i: String(i).padStart(2, "0"), ids: ids.join(" ") }));
+            const out = process.env.GITHUB_OUTPUT;
+            fs.appendFileSync(out, `lines_path=${linesPath}\n`);
+            fs.appendFileSync(out, `ref_name=${process.env.IN_BRANCH || ""}\n`);
+            fs.appendFileSync(out, `shards=${JSON.stringify(shards)}\n`);
+          '
+
+  synth:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.ref_name || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: |
+            engine/voice/.venv-vox
+            ~/.cache/huggingface
+          key: voxcpm2-${{ runner.os }}-py312-${{ hashFiles('engine/voice/setup.mjs') }}
+          restore-keys: voxcpm2-${{ runner.os }}-py312-
+      - name: Ensure VoxCPM2 venv ready
+        run: |
+          if [ ! -x engine/voice/.venv-vox/bin/python ]; then
+            node engine/voice/setup.mjs --vox
+          fi
+      - name: Synthesize shard ${{ matrix.s.i }}
+        env:
+          PYTHONUTF8: "1"
+          LINES_PATH: ${{ needs.plan.outputs.lines_path }}
+          SHARD_IDS: ${{ matrix.s.ids }}
+        run: |
+          read -r -a IDS <<< "$SHARD_IDS"
+          engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py "$LINES_PATH" out/voices "${IDS[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-shard-${{ matrix.s.i }}
+          path: |
+            out/voices/*.wav
+            out/voices/*.words.json
+          retention-days: 3
+
+  bundle:
+    needs: [plan, synth]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.ref_name || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: voice-shard-*
+          merge-multiple: true
+          path: out/voices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          path: |
+            out/voices/*.wav
+            out/voices/*.words.json
+          retention-days: 7
+      - name: Verify all WAVs with voicebright & voicecut
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg python3-numpy > /dev/null
+          ls -la out/voices
+          python3 qa/voicebright.py out/voices/*.wav
+          python3 qa/voicecut.py out/voices/*.wav

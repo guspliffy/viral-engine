@@ -1,0 +1,152 @@
+{
+ "_about": "Jorōgumo, the spider bride (Jōren Falls legend), folklore recipe A, all code, v2 11 Dec 2026 (v1 + swipe review 1). Hook H1 starred (HOOKS.md). Speakers: N narrator, W the Jorōgumo (sweet, never shouts; L20 comes out of the false girl's mouth), K the girl (8), G her grandmother, F her father (woodcutter, ~35). VoxCPM2; narrator read 15 % faster. Read 'Clever... clever.' as one clearly spoken phrase, never whispered (whispered single words came back empty in Kuchisake).",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a young woman, soft, sweet and slow, very close, pleased with herself; never shouts"
+  },
+  "K": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of eight, clear and small, bright, then scared, not cute"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old grandmother, warm and low, then frightened"
+  },
+  "F": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a tired father of about 35, quiet, firm, then tender and broken",
+   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If you ever see her... never tell anyone.",
+   "low, close, slow on 'never'"
+  ],
+  [
+   "L02",
+   "N",
+   "They call her Jorōgumo. The spider bride.",
+   "slow, dark; say Jo-ro-gu-mo"
+  ],
+  [
+   "L03",
+   "N",
+   "He gave her something else to hold.",
+   "fast, urgent"
+  ],
+  [
+   "L04",
+   "W",
+   "Clever... clever.",
+   "soft, sweet, amused, clearly spoken, from far behind water"
+  ],
+  [
+   "L05",
+   "N",
+   "He went back for his axe. He should have bought a new one.",
+   "plain, quiet, a little grim on the second sentence"
+  ],
+  [
+   "L06",
+   "W",
+   "Is this yours?",
+   "sweet, gentle, slow"
+  ],
+  [
+   "L07",
+   "W",
+   "Never tell anyone you saw me.",
+   "sweet, slow, very close"
+  ],
+  [
+   "L08",
+   "W",
+   "Or I'll come for her.",
+   "sweet, almost loving, quieter"
+  ],
+  [
+   "L09",
+   "N",
+   "The first night, something listened.",
+   "quiet, dark"
+  ],
+  [
+   "L10",
+   "G",
+   "Where's her other sandal?",
+   "warm, curious, kind"
+  ],
+  [
+   "L11",
+   "K",
+   "The pretty lady took-",
+   "bright, eager, cut off on 'took'"
+  ],
+  [
+   "L12",
+   "F",
+   "The river took it.",
+   "quick, firm, over her"
+  ],
+  [
+   "L13",
+   "N",
+   "The second night, it spoke.",
+   "quiet, dark"
+  ],
+  [
+   "L14",
+   "W",
+   "Tell them you saw me... and I'll let her sleep.",
+   "sweet, coaxing, through a door gap, clearly spoken"
+  ],
+  [
+   "L15",
+   "G",
+   "Something followed you home. You can tell me.",
+   "low, gentle, worried"
+  ],
+  [
+   "L16",
+   "K",
+   "Papa... there's a lady on the ceiling.",
+   "small, scared, clearly spoken, soft"
+  ],
+  [
+   "L17",
+   "G",
+   "Tell me what you saw! Or it takes her!",
+   "frightened, crying, begging"
+  ],
+  [
+   "L18",
+   "K",
+   "Papa... who is the lady?",
+   "small, scared, close"
+  ],
+  [
+   "L19",
+   "F",
+   "Just a woman... I saw in the waterfall.",
+   "tender, soft, breaking"
+  ],
+  [
+   "L20",
+   "W",
+   "Clever... clever.",
+   "sweet, slow, pleased, close, both words clearly spoken"
+  ]
+ ],
+ "say": {
+  "L02": "They call her Joh-roh-goo-moh. The spider bride.",
+  "L20": "Clever. Clever."
+ }
+}

@@ -1,0 +1,91 @@
+intended S08 FACE_CROSS gran.R p1c  grandma's R arm shields the girl behind her (design: she hides behind grandma)
+intended S09 FACE_CROSS gran.R p1c  same shielding arm in the door shot before she reaches up to the nail
+intended S10 HAND_SIZE girl.L p1c  stock child hand, design (0.44 head heights)
+intended S09 ARM_POP girl.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS), the two shots are not continuous
+intended S09 ARM_POP girl.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 ARM_POP gran.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 ARM_POP gran.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP girl.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP girl.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP gran.L p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S09 LEG_POP gran.R p1c  in-shot cut 20.02 (H-DOOR -> H-HAMS)
+intended S10 ARM_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 ARM_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 HAND_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 HAND_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 LEG_POP gran.L p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S10 LEG_POP gran.R p1c  in-shot cut 24.72 (H-HAMS -> H-GRAN)
+intended S03 ARM_POP silbon.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 ARM_POP silbon.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 ARM_POP girl.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 ARM_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP silbon.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP silbon.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP girl.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 HAND_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP silbon.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP silbon.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP girl.L the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S03 LEG_POP girl.R the planned in-shot cut at 5.55 (A -> B push-in, one view change, both poses held the same side of it): the 1/12 s sample straddles it
+intended S21 HAND_SIZE girl.L stock child hand 0.44 head heights, the design (FIX-PASS p1c: HAND_SIZE girl 0.44)
+intended S22 FOOT_OFF girl hands and knees carry her crawl, legcheck counts feet only (FIX-PASS p3a)
+intended S23 FOOT_OFF girl hands and knees carry her crawl, legcheck counts feet only (FIX-PASS p3a)
+intended S26 FOOT_OFF girl p3b the crawl: hands and knees carry her (legcheck counts feet only)
+intended S27 FOOT_OFF girl p3b the crawl held: hands and knees carry her (legcheck counts feet only)
+intended S26->S27 CUT_POSE silbon.N p3b the same open hand across the cut (S27 eases in from setGently's last pose); the lib names it "pinch" in setGently and "hover" in gapRest
+intended S30 HAND_IN_FACE silbon.N p3b gapBend f 18-24: the near hand leaves his shoulder beside the chin under the brim (1 sample at 82.62)
+intended S30 SNAP silbon p3b 84.23 the cut to black on the last note
+intended S16 ARM_POP silbon.N p2b  in-shot cut 42.27 (H-ROW -> H-HAMS): two views, the elbow lands on its new screen spot
+intended S16 HAND_POP silbon.N p2b  same in-shot cut 42.27
+intended S16 HAND_SNAP silbon.N p2b  same in-shot cut 42.27 (rest hand of shot A -> rest hand of B, no motion across it)
+intended S19 ARM_POP silbon.N p2b  H-TABLE -> H-WIDE pull (scale 239 -> 49 px/hh in 1.4 s) carries the 0.8 s return from the flame to the sack: 180 px/elbow, 124 px/fingertip per 1/12 s over the cap
+intended S19 HAND_POP silbon.N p2b  same: the layBone return under the camera pull (lead 0.8 s instead of 0.6, sweep kept to 0.38 s)
+intended S19 ARM_POP girl.L p2b  stock still kneeling pose: its px move with the camera zoom (52.42-52.52), not the body
+intended S19 ARM_POP girl.R p2b  same camera zoom
+intended S19 HAND_POP girl.L p2b  same camera zoom
+intended S19 HAND_POP girl.R p2b  same camera zoom
+intended S19 LEG_POP girl.L p2b  same camera zoom
+intended S19 LEG_POP girl.R p2b  same camera zoom
+intended S19 FOOT_SLIDE girl.L p2b  planted knee/foot moves on screen only with the camera pull (floor point under the zoom)
+intended S19 FOOT_SLIDE girl.R p2b  same camera pull
+intended S19 ARM_POP gran.L p2b  gran slides in from the frame edge (faded, face fully in) as the camera pulls back: 76 px per 1/12 s
+intended S19 ARM_POP gran.R p2b  same camera pull, gran in frame
+intended S19 LEG_POP gran.L p2b  same camera pull, gran in frame
+intended S19 LEG_POP gran.R p2b  same camera pull, gran in frame
+intended S11 HAND_SIZE girl.L p2a  stock child hand, design (0.44 head heights)
+intended S12 FACE_CROSS gran.R p2a  the earCup: her own hand cupped at her own ear (the story beat); upper arm and forearm stay inside the head ellipse + 0.1 hh by design
+intended S14 ARM_POP gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 ARM_POP gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 ARM_POP girl.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP girl.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 ARM_POP girl.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 LEG_POP girl.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_POP gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_EDGE gran.L p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_POP gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_EDGE gran.R p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 HAND_POP silbon.N p2a  the push straddles the arm hold: 100 px of screen sweep in 1/12 s at the bay push (his hand is on the sack, still in the room)
+intended S14 HAND_SNAP silbon.N p2a  gapArm -> hover label change while the bay push moves the screen 66 px (the F1 blend eases the arm itself, fromPose 8 f)
+intended S14 NECK_POP gran p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 NECK_POP girl p2a  the planned bay push-in 37.43-38.10 (spec FABLE 14, F 900 -> 1500 centred on the bay): the sitters at the frame sides sweep outward, no pose change of their own
+intended S14 FACE_EDGE gran p2a  both faces leave the frame sideways on the planned bay push 37.60-37.80 (they are out of shot at its end)
+intended S14 FACE_EDGE girl p2a  both faces leave the frame sideways on the planned bay push 37.60-37.80 (they are out of shot at its end)
+intended S14 HEAD_TILT girl p2a  reclined in the hammock: the lib sit leans her neck 70 deg, the head stays upright (stock hammockSit, R1)
+intended S11 HEAD_TILT girl p2a  reclined in the hammock: the lib sit leans her neck 59 deg, the head stays upright (stock hammockSit, R1)
+intended S13 HEAD_TILT girl p2a  reclined in the hammock before she looks up at 33.70 (neck -47 deg, head upright until the nod -18)
+intended S14 HEAD_TILT silbon p2a  his head hangs upside down through the gap looking down (design, gapFace)
+intended S15 HEAD_TILT silbon p2a  his head hangs upside down above the frame (design, gapFace)
+intended S14 CUT_POSE silbon.N p2a  cut S14 -> S15: the hand rests hovering over the sack neck, S15 untie closes the pinch over 12 f after the cut (spec: pinch at f13); the lib untie hover sits 100 px from gapRest hover, so a hand-over inside the move would pop
+intended S05 ARM_POP silbon.R p1b the swipe lunge: the arm is thrown out in 8 f (spec FABLE 10); one 1/12 s sample at 95 px of the lib move, the girl is out of reach below it
+intended S05 HAND_SNAP silbon.L p1b the swipe lunge: hang -> swipe fingers during the throw (lib move, fromPose blend 8 f)
+intended S05 HAND_POP silbon.L p1b the swipe lunge: fingertip 75 px (limit 70) in one sample, the closing fist (lib move)
+intended S05 CUT_POSE silbon.L p1b cut S04 -> S05 from p1a: the yaw flips 150 -> -35 so near/far arm swap (the sack hand changes side); p1a's end pose
+intended S05 CUT_REACH silbon.L p1b cut S04 -> S05 from p1a: same yaw flip, the strap hand is the far arm in S05
+intended S05 CUT_REACH gran.R p1b cut S05 -> S06: free hand at her side in S05, already holding the upright bar in S06 (new angle, 0.4 s of story between); hand pose matches (open) at the cut
+intended S07 HAND_POP silbon.crack p1b the three fingers slide 0.9 hh in through the crack in 10 f (spec), the crack kit's tip speed
+intended S05 SURFACE_MISSING * p1b stock actors stand on the plan floor; the porch/room floor is not a logged surface (feet judged by legcheck: no finding)
+intended S06 SURFACE_MISSING * p1b same: stock actors on the room floor, no logSurface
+intended S06 ARM_POP gran.R p1b the bar drop: her hand falls with the bar (67 px in 1/12 s, cap 60), one sample
+intended S21 HAND_SNAP girl.L p3a reachTo closes the grip on the way to the plate rim (56 px, under the pop cap); reads as a reach

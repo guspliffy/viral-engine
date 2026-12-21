@@ -1,0 +1,15 @@
+{
+ "_note": "The Adze (Ghana, Ewe percussion): NEW sounds only, as SHOT-SPEC-P1 SHARED BLOCK Sound. Not generated yet (needs the sa3 servers: engine/soundgen/setup.sh + serve.sh).",
+ "sfx": [
+  { "id": "ad-bell", "kind": "split", "len": [0.2, 0.8], "duration": 10, "tags": ["bell", "gankogui", "tick"],
+    "prompts": ["a single Ewe gankogui double iron bell tick struck with a wooden stick, dry, close microphone, no reverb, no music", "one hit of a West African double bell, dry and close, realistic, no music"], "seeds": [7101, 7102, 7103], "gain": 0.5, "label": "one gankogui double-bell tick, dry, close" },
+  { "id": "ad-axatse", "kind": "oneshot", "len": [0.8, 1.2], "duration": 10, "tags": ["rattle", "gourd", "shake"],
+    "prompts": ["one shake of an Ewe axatse gourd rattle with beads on a net, close microphone, dry, realistic, no music", "a West African gourd rattle shaken once, dry, close, no music"], "seeds": [7111, 7112, 7113], "gain": 0.5, "label": "a gourd rattle shake, one second" },
+  { "id": "ad-drum", "kind": "split", "len": [1.0, 1.4], "duration": 10, "tags": ["drum", "low", "hit"],
+    "prompts": ["one low hit of a large Ewe drum with a long decay, close microphone, deep, realistic, no music", "a single deep West African bass drum stroke, resonant, 1.2 second decay, no music"], "seeds": [7121, 7122, 7123], "gain": 0.6, "label": "one low Ewe drum hit, 1.2 s decay" },
+  { "id": "ad-slurp", "kind": "oneshot", "len": [2.0, 3.0], "duration": 10, "tags": ["slurp", "wet", "greedy"],
+    "prompts": ["a wet greedy slurp of thick oil being drunk, close microphone, realistic, no music", "something drinking oil noisily, long wet slurp, close, no music"], "seeds": [7131, 7132, 7133], "gain": 0.5, "label": "a wet greedy slurp, 2.5 s" },
+  { "id": "ad-clay-smash", "kind": "oneshot", "len": [0.6, 1.0], "duration": 10, "tags": ["clay", "smash", "lamp"],
+    "prompts": ["a clay oil lamp smashing on a packed earth floor, one sharp crash, close, realistic, no music", "a clay pot dropped and shattering on hard dirt, dry, no music"], "seeds": [7141, 7142, 7143], "gain": 0.6, "label": "a clay lamp smashing on an earth floor" }
+ ]
+}

@@ -1,0 +1,1 @@
+intended handset.child HAND_SIZE kid.R the stock child hand at its normal size (P.hand 0.56 hh): the "hold" fist shape is 0.437 of the head at the ear; the open hand is 0.49. Not scaled.

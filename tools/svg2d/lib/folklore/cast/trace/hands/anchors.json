@@ -1,0 +1,66 @@
+{
+ "index": {
+  "anchor": [
+   0,
+   0.8492
+  ],
+  "parts": [
+   "sleeve",
+   "cuff",
+   "hand"
+  ]
+ },
+ "pocket": {
+  "anchor": [
+   0,
+   0.8707
+  ],
+  "parts": [
+   "coat",
+   "buttons",
+   "knife",
+   "pocket",
+   "sleeve",
+   "cuff",
+   "hand"
+  ]
+ },
+ "knife": {
+  "anchor": [
+   0,
+   0.7221
+  ],
+  "parts": [
+   "blade",
+   "knife",
+   "sleeve",
+   "cuff",
+   "hand"
+  ]
+ },
+ "stump": {
+  "anchor": [
+   0,
+   0.6727
+  ],
+  "parts": [
+   "sleeve",
+   "cuff",
+   "hand",
+   "stump"
+  ]
+ },
+ "cuff": {
+  "anchor": [
+   0,
+   0.7341
+  ],
+  "parts": [
+   "calumArm",
+   "sleeve",
+   "cuff",
+   "hand",
+   "mamaSleeve"
+  ]
+ }
+}

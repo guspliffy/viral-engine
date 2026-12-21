@@ -1,0 +1,107 @@
+# Folklore stock cast (coded people, Fable DESIGN 9 Dec 2026)
+Four bodies (child, woman, man, elder) drawn in code on folkFigure; a video makes new people by changing identity slots, never by redrawing.
+```js
+import { makeStock, drawStock, SLOTS, resetIds } from "./folklore/stock/stock.mjs";
+import { actor, play } from "./folklore/stock/actions.mjs";
+const ana = makeStock("woman", { owner: "ana", hair: "scarf", palette: "plum" });   // slots: SLOTS.woman (first = default)
+const A = actor(ana, { dir: -1 }), clips = [A.walk(), A.lookUp(), A.scream()];       // only actions in ACTIONS.md
+resetIds();                                                                         // once per frame, not per figure
+const s = play(t, ...clips);                                                         // { pose, yaw, x (hh) }
+svg += drawStock(ana, s.pose, { x: 300 + s.x * 88, y: 1580, k: 88, yaw: s.yaw, on: "floor" });   // + logSurface floor
+```
+Slots per person: head, hair, face, garment, palette; colours are hex or keys the video maps (o.map).
+Proof: proof/board.mjs (two pairs do every action), proof/lineup.mjs; gates: limbgate, armcheck/legcheck --every 0.1,
+proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
+
+## Base v2 (11 Dec 2026): use these before writing anything per video
+- Faces (Fable F1 spec + F2 check): iris size and height shared by both eyes, lookUp lifts the lid and pupil, not the whole iris (no white
+  crescents), half lid / slit = one clean opening with no pale specks, fear capped at 0.75 eye width; `toothgap` teeth only in calm and talk.
+  Sheet: `node tools/svg2d/lib/folklore/proof/faces.mjs <tag>` (all kinds + presets x 8 states x yaw 0 / 35).
+- Moves: `turn.mjs` (turnTo, yawSnap), `hold.mjs` (reachTo, holdProp, carry), `feet.mjs` (walkTo, onSurface, stairs, shadowX); rows in ACTIONS.md.
+- Life: `life.mjs` live() round every person's play() (order, settle, cloth lag, listeners); chain() for a monster's spine or tentacle.
+- Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,
+  bodyLight inside the outline, air glow that skips faces). Sets: `../sets/` (bank of 19 places, contact sheet). Parity: `../proof/parity.mjs`.
+
+## Grown from videos (10 Dec 2026): pick by name, never copy video code
+- Slot values added by Kishi (#501): man head `fine`, hair `locks`, face `clean`, garment `pano`, palette `wine` (+ `trimBand()` export);
+  woman keys `wrap` / `beads` / `skirtBand` / `bandMark` / `noTails`; child key `hemBand`; face keys `nose`, `blush` for deep skins.
+- `presets.mjs`: `preset(name, { owner, colours })` = a whole person. Kishi: `girl-headwrap`, `girl-gold-dress`, `sister-nightshirt`,
+  `grandma-blanket`, `man-pano` (the Kishi's human look). Rawhead: `boy-nightshirt` (Tom), `granny-shawl` (Granny). `SKIN` sets for props.
+- `layers.mjs`: `drawLayered()` = drawStock + `person.layers` (`freckles6`, `spikes`, `nightshirtClosed`, `toes`, `wool`);
+  `headInBed(t, { person })` = a head on the pillow under a quilt, the quilt rising in fear.
+- `animals/cat.mjs`: `cat(st)` the farm tabby, `catScare(t, st)` arch + hiss + step back (Fable's Rawhead cat, moved as built).
+- Proof: `proof/presets.mjs` (sheet, arm/leg findings 0). All 178 sampled frames match the videos' own files byte for byte.
+- Kuchisake (K2, 10 Dec 2026): presets `girl-school` (child round/bowl/toothgap/nightshirt in navy, white shoes; `preset("girl-school", { owner, cheek: "left" | "right" | "off" })`)
+  and `granny-kappogi` (elder round/bun/lines/dress, moss, grey bun + dark comb via `ribbon`, cream apron). No new garment slot: the navy nightshirt + sailor collar reads as a school dress.
+- `layers.mjs` new layers: `schoolHat` (yellow dome 0.5 hh, brim 1.25 x head, 0.10 over the brows; adds the bowl hair to the jaw in back views), `randoseru` (red pack 0.95 x 0.8 x 0.5 hh,
+  chest straps; BEHIND the body in front / 3/4 / profile via the new `BACK_LAYERS` -> drawStock `o.under`, over the back in back views; bobs 0.04 hh against the trunk in a run),
+  `sailorCollar` (white, navy stripe, 0.3 hh, V front / square back, head + arms masked out), `candyCheek` (0.12 hh bump, k >= 120, `person.cheek`). Colour keys hat, hatS, pack, packS, brass, collar, collarS, stripe.
+- Proof: `proof/school.mjs` (board: both presets 4 views + girl stand / run / turn / lookUp / hideFace / reach + close-up cheek + gran walk / reach / turn / stand; `SCHOOL_SHEET=1 node ...` = the sheet). Gates 0.
+- `tall.mjs`: kind `tall` = the woman stretched to H 7.8 (x1.22 limbs, same head, slots and palettes); `makeStock("tall", {...})`, actions via
+  `actor({ ...p, kind: "woman" })`. Kuchisake-onna (`legend-kuchi-creature.mjs`) sits on it. (Kuchisake, 10 Dec 2026)
+- K2 fix (10 Dec 2026): child slots appended `hair: "bob"` (blunt fringe 0.05 over the brows, bob to the jaw, both ears covered) and `garment: "school"` (navy A-line, hem 1.35 x hip, 5 pleat lines);
+  girl-school now uses both. schoolHat = cloth hat (dome 0.34, 6 gore seams, brim 0.16 sloping 25 deg with 2 dips, chin strap); sailorCollar = two flat flaps with V to 0.38 below the neck + white cuff bands; randoseru 0.5 deep in profile; candyCheek sits on the bob's face edge.
+- K2 fix 2 (10 Dec 2026): `preset("girl-school", { cheek })` is now ANATOMICAL: "right" / "left" = the girl's own cheek (her right is screen-left facing us); a yaw flip hides it, never mirrors it. `schoolHat` + `randoseru` draw from k 12 (plain shapes below k 40), `sailorCollar` from k 25 (`drawLayered` runs only these three below k 70). Back views (|yaw| > 120) get a continuous neck behind head and collar.
+
+
+### El Silbón (11 Dec 2026)
+- layer `strawHat` (layers.mjs, K2): wide straw hat, crown 0.38, brim 0.22 deep, 1.35 x head wide; `pose.hat` / `person.hat` "on" (brim edge 0.10 above the brows, chin string along the head outline) | "back" (flat disc between the shoulder blades, crown out: behind the body in front / 3/4, over it from behind, a trapezoid in profile; the string a V on the chest) | "off". Keys straw #d8b565, strawS #b08c45, string #7c5e2f. Draws from k 12.
+- child garment `blusa` + palette `llano` (child.mjs, K2): loose white blouse to the hip (top #f1ebdc), round neck with a row of 7 ochre dots (key dots), soft elbow sleeves, plain faded teal skirt to mid shin (keys skirt #6fa39b / skirtS #4f807a) with a 0.08 hem band, bare feet (palette shoe keys = warm tan skin). Proofs: stand, run, turn, lookUp, kneel, hideFace, reach.
+- `SKIN.warmTan` (presets.mjs, K2): skin #c98f62 / #a9734c, nose #96623f (blush #c2553f is the preset's). SKIN lives in presets.mjs, not stock.mjs.
+- exprs `whistle` + `tearful` (draw.mjs exprOf + faceSvg, K2; any person): `whistle` = lip ring (outer 0.07 hh at talk 0, +0.03 at talk 1) with a dark hole, so the talk driver opens it; `tearful` = inner brows +0.05, lower-lid shine #dfe9f5 on both eyes, small down mouth (a talk value > 0.05 takes the normal talking mouth); the elder shows open eyes in `tearful`. `pose.expr: { state: "whistle", talk }`. Not mapped for the cream child's girlFace brows, and a toothgap face still draws teeth in `whistle`.
+- presets `girl-llano` (child round/plait/freckles/blusa, palette llano, layers strawHat + toes, warm tan skin, `preset("girl-llano", { owner, hat })`, hat "on" default) and `abuela-shawl` (elder round/bun/lines/robe, layer wool: dark blue shawl, long plum skirt-dress, cream lining, grey bun + ochre ribbon, warm tan skin). Both listed in the presets.mjs header.
+- Proof: `proof/llano.mjs` (TIMELINE board; `LLANO_SHEET=1 node ... [out.jpg]` writes sheet A + `-b`): both presets front / 3/4 / profile / back, hat on and on her back, girl stand / run / turn / lookUp / kneel / hideFace / reach, whistle + tearful close-ups (k 330), grandmother walk / reach / turn / stand + close-up. Gates 0; the 3240 sampled frames of the old presets are byte-identical.
+- action `A.earCup(dur 3.6, { yaw, side, behind, wristY, roll })` (actions.mjs, K3; any person): one hand cupped behind the ear on hideFace's path (hand up, fold layout rises to the ear: wrist 0.35 hh behind it, mitten palm forward), head roll 8, lean 4, in 1.3 s / out 1.3 s; `yaw` 0 / rest 35 / 90 (capped at 82: the fold picks its side from shoulder vs neck on screen), `side` "near" | "far". Proof `proof/hammock.mjs` shot `earCup` (child + elder, front / 3/4 / profile).
+- action `A.crawl({ cycles 2, rim, from })` (actions.mjs, K3; CHILD, profile only): down to hands and knees (1.7 s), the kit crawl (20 f a cycle, 0.5 hh a cycle, trunk level at 1.5 hh, planted hands and knees never slide, feet trail BACK: yaw 180 pitch 20), up (2.0 s); skirt pools over hips and knees (cloth.kneel 1); `rim: true` = the near hand stays straight on a point 0.12 hh over the floor (`clip.rim(t)` gives it for the plate), or `rim(t, state) -> [x, y]`; the clip ends at `x = from + clip.D`. Proof `proof/crawl.mjs`. Not clean: the foot turn in the two transitions (FOOT_BACK / FOOT_UP, 0.2-0.3 s); the fallback is cropping above her waist.
+- `hammock.mjs` (K3): prop `hammock(a, b, load, { k, floor, seat, seatX, sway, colour, legs })` (sag solved so the pelvis sits at `seat` hh; dent 0.25 x 1.4 x load; near rim over the hips, far rim behind the back; woven diamond band + fringe + ropes; `back` / `front` svg so a sitter goes between), poses `hammockSit(A, H, t, { yaw, dangle, soleY, footZ, legSwing })` (girl seat 1.9 hh feet 0.5 off the floor | adult seat 1.5 feet flat) and `hammockLie(A, H, t, { head, incline 35, cover })` returning `{ pose, at }` for drawStock, `drawHammock(person, H, s)` (shins / robe redrawn over the near band, near hand over the blanket), `hammockSwing(t, { amp 3, T 2, die })` (leaving: dent out in 8 f = load 1 -> 0, empty swing 6 deg dying over 45 f). Usage header in the file; proof `proof/hammock.mjs` (`HAMMOCK_SHEET=1 node ... [out.jpg]`).
+
+## Slot values added by videos (reuse them; one line each: value, what it is, which video added it)
+- man hair `bonnet`: poke bonnet (crown pouch, stiff horseshoe brim, white scalloped frill, chin bow; back = caul + nape curtain, no hair or skin shows). Hand of Glory, 10 Dec 2026.
+- man face `powder`: powdered face over stubble with its own eyes / brows / mouth in two states, `pose.man` 0 granny (brim shadow over the eyes, low lids, smile) .. 1 man (stare, straight mouth, stubble); default follows the head nod (>= +4 granny, <= -4 man). Brings its colours (faceCol). Hand of Glory.
+- man garment `gown`: long dress (hem 0.34 above the floor, mud band), crossed plaid shawl with a hip end, knit mitts, belt knife (`pose.knife` 0..1 uncovers it, `pose.knifeSide`), muddy hobnail boots; walk, kneel (one knee) and reach proven, no sit. Hand of Glory.
+- man palette `soot`: near-black indigo dress, mauve plaid shawl, wine ribbon, cream frill, mud; the darkest tall shape of a film. Hand of Glory.
+- man hair `nightcap`: cap volume with a rolled cuff, floppy cone tail + tassel (`pose.tailSide` -1 away / +1 forward, `pose.tail` deg swing). Hand of Glory.
+- man garment `nightshirt`: knee coat closed in front, placket + 3 buttons, open V collar, bare shins and bare feet (needs a palette whose `shoe` is skin, e.g. linen). Hand of Glory.
+- man palette `linen`: cream shirt + cap, grey-brown beard and brows, skin-coloured feet. Hand of Glory.
+- creature (not a slot): the Hand of Glory itself is `../cast/hand-of-glory.mjs` (usage header there; `gloryRim` / `gloryFace` put its light on any stock person).
+- soft sleeve (stock.mjs `armSvg`, Hand of Glory Fable check 8): on the palettes `linen` (man) and `cream` (child), or with `fit.sleeve.soft: true`, the sleeve top follows the shoulder slope with corners rounded 0.08 hh and the sleeve ends in a straight cuff band 0.06 hh in the garment shade. Every other outfit draws as before (stock proof board svg identical).
+- man palette `linen` + face `beard`: shaped beard (top edge from the sideburn to the mouth corner, moustache M, bare patch under the lip, 6 ticks) and thin eye lids; other palettes keep the stock beard.
+- man face `powder` + `pose.cloth.kneel`: eyes look down (iris low, lid over the top 30 %), mouth closed straight, even when the kneel action plays expr fear.
+- child hair `plait`: one long side plait with a ribbon tie, hair parted in the middle. Hand of Glory, 10 Dec 2026.
+- child garment `nightshawl`: ankle-length cream nightshirt with a knitted shawl over the shoulders, bare feet (needs a palette whose `shoe` is skin, e.g. cream). Hand of Glory.
+- child palette `cream`: cream nightshirt, rust knitted shawl, brown hair, hazel iris, skin-coloured feet. Hand of Glory.
+- child expr states `fakeSleep` / `slit` / `tremble` / `wide` / `shout` (child.mjs): pretending to sleep, one eye slit open, held breath, eyes wide, shouting. Any child slot set can use them. Hand of Glory.
+- creature (not a slot): El Silbón is ../cast/silbon.mjs (usage header there: moves, gap rig with o.at, face states, finger poses, bone() / sack() painters; proof: cast/silbon-proof.mjs). Silbón, 11 Dec 2026.
+
+## Painted Skin (K2, 11 Dec 2026): pick by name
+- Presets (`presets.mjs`, pick with `preset(name, { owner })`, draw with `drawLayered`): `girl-loops` (woman heart/loops/lips/blouse, peach + lilac + jade sash), `servant-brown` (elder dress, brown + cream apron), `scholar-blue` (man fine/topknot/clean/robe), `wife-pine` (woman oval/bun/lips/blouse), `taoist-grey` (elder topknot/longbeard/robe; reads as a man; draw at k x 1.06), `beggar-rags` (man wild/beard/nightshirt, linen, bare feet).
+- `layers.mjs` new layers (all draw from k 25-60, internal gates): `crossCollar` (band 0.09, a "y" from the viewer, masked by arms, head and the longbeard), `hairPin` (across the topknot / loops knot; through the low bun in side and back views; keys pin, pinBead), `beltGourd` (two bulbs 0.24 + 0.34, red cord, hangs plumb from the wearer's left hip), `backSword` (hilt 0.35 over the right shoulder, sheath across the back; behind the body via BACK_LAYERS, over the back in back views),
+  `rags` (7 hem teeth, 3 stitched patches, rope belt + knot, ONE sleeve torn to the elbow `person.ragArm` "R" | "L", 3 smudges), `splitCorner` (`pose.split` 0..1: at her LEFT mouth corner a tear 0.10 long, 25 deg up-out, 0.05 open, 3 teeth 0.035, green edge 0.012; front + 3/4 only), `greenWrist` (`pose.sleeveBack` 0..1, `pose.sleeveArm` "L" | "R" for one arm even the far one: cuff 0.3 up the forearm, green wrist 0.17 wide, wavy cream glove edge, 2 nail-tips).
+- `actions.mjs`: `A.strike({ seated })` (man + elder): the far-side hand swings back and up to overhead (up 1.2 s), waits 0.2 s, comes down to forward in 6 f, holds 2 f, back in 0.6 s; draw the stick or sword with `holdProp(person, pose, at, "L", prop)` (`turn: true`). Proof: `proof/presets-pskin.mjs` (`PSKIN_SHEET=1` writes the sheets), gates 0 except the blow itself (ARM_POP / PROP_POP at 6 f) and 3 FACE_CROSS samples where the arm passes over the head.
+- K1 slots (Painted Skin, 11 Dec 2026): man hair `topknot` (knot 0.3, wrap key `wrap`), `wild` (9 tufts), garment `robe`; `topKnot()` exported from man.mjs; elder hair `topknot`, face `longbeard` (white brows, no blush); woman hair `loops`; pose.expr `shut` (key `tie` optional); colours `sash`, `lining`, `wrap`, `brow`.
+- `skin.mjs`: `skinCloth(person, state, u, { at, dir, lining, shake })` = any stock person as an empty cloth skin (flat on a table with lips painted in 2 strokes / held + shake / slide / pile / roll; eyes are real holes, cream silk lining, `lining` = a second person's face inside); `skinLast()` gives grips, mouth and brush-tip points. Painted Skin, 11 Dec 2026.
+- man.mjs (fix pass): head `scholar` + topknot from behind: hair to the nape (0.38 sides / 0.44 middle), thin nape strip, ears;
+  at yaw 90-120 the far-side hair reaches lower.
+- skin.mjs (fix pass): o.eyes "holes" (default) = dark almond eye holes with a soft rim, no iris; "painted" = the worn face;
+  the held skin gets loose hair falling past the shoulders.
+- Prop shelf (give-back 11 Dec 2026): Painted Skin (brush, whisk, sword, gourd, lamp, candle, silk, stick) and El Silbón (chili string, tin plate, candle, door bar, bone, water jar, gourd cup, saint print, hat, cuatro, gourds, cowhide stool) hand props are picked by name from `../props/index.mjs` (`prop("pskin-gourd").hold(k)` -> holdProp); their sets are in the set bank (`pskin-*`, `silbon-porch`, `silbon-room` with `.hammock()`, `silbon-backwall`).
+
+### Jersey Devil (11 Dec 2026): pick by name
+- Presets (`presets.mjs`): `girl-linen` (child round/plait/freckles/nightshirt, palette cream: ankle-length linen nightgown via colour key `hemLong`, the brave twelfth child, ~9) and `mother-mobcap` (woman oval/mobCap/worn/blouse, palette madder: linen mob cap, worn-out face, cream shift + madder bodice, Mother Leeds).
+- Slots: woman hair `mobCap` (pouch, 9-scallop frill, band), face `worn` (lids 22 % down + outer-corner droop `sp.droop`, inner brow up 0.05, under-eye wedges, 2 fine lines, no lip colour: tired and sad, not old; fix pass 11 Dec), palette `madder`; child colour key `hemLong`.
+- draw.mjs: pose.expr `smile` (any person, soft closed smile), `blushOp`, eyeSvg option `droop` (default 0: no other face changes).
+- layers.mjs: `shawlCross` (triangular shawl crossed over the chest, woman); `headInBed` takes `arm` (one arm out of the quilt reaching a target) and works with plait hair.
+- hold.mjs `holdBoth` (both hands on one prop, `grip2` in prop cm) + actions rockBundle, handToMouth, fallBack (child kneel), openArms, lapHold (ACTIONS.md "Jersey Devil / Leeds moves"). Proofs: proof/leeds-look.mjs, proof/leeds-moves.mjs.
+- creature (not a slot): the Jersey Devil is ../cast/jersey-devil.mjs (Fable: moves, wall shadow, blanket, door hooves, eye/mouth states; proof cast/jersey-devil-proof.mjs). Sets: bank `rawhead-room` + JD_VIEWS, parts hearth/door/storm/jd-room; props jd-horseshoe, jd-hammer, jd-logs, jd-bucket on the prop shelf.
+
+### Jorōgumo people (K1, 11 Dec 2026)
+- child palettes `redskirt` (blusa: white top, 7 grey-white neck dots, red skirt #d23a34 / #a3262a with its darker hem band, shoe = skin) and `palenight` (nightshirt #e6e2ee / #c4c0d6, shoe = skin); both carry skin #f2d6bf / #dcb49c. Child face value `plain` (no freckles, no teeth, no plaster).
+- man palette `woodcutter` (indigo shirt #4a5f8c / #34466b, sash = belt #2a3350, grey trousers, dark boots #1f1d26, own skin / hair; `cuff` key kept, the stock tunic cuff is the shade) and hair value `short` (the crop, but from behind the hair runs down to the nape).
+- layer `tenugui` (layers.mjs): towel round the head, band 0.16 hh just over the brows, indigo dots in 2 rows every 0.11, small knot + two tails (0.28 / 0.22) at the back, no bow; every yaw (front half of the band over the head; knot + tails behind the head until it turns, over the nape from behind); tails lag via `pose.lag` (hh) or -face side x 0.12 x pose.cloth.run. Keys tenu, tenuS, tenuDot.
+- presets `girl-redskirt` (child round/bob/plain/blusa, layer toes), `girl-palenight` (same head, nightshirt, layer toes), `man-woodcutter` (man square/short/clean/tunic + tenugui); `preset("granny-kappogi")` is the grandmother as is. Proof `proof/joro-people.mjs` (`JORO_SHEET=1`).
+- `embrace.mjs`: `embrace(F, K, t, { phase: "kneel" | "clutch" | "headUp" | "stroke" | "walk", yaw })` = a kneeling father holds his daughter (hands on her back, her head on his shoulder, he strokes her hair, he stands and carries her away); `drawEmbrace(father, girl, s, at)` draws both in the right order. Usage header in the file; proof `proof/embrace.mjs` (`EMB_SHEET=1`).
+
+### Jorōgumo lying moves (K2, 11 Dec 2026)
+- `lie.mjs` (usage header in the file): `lieSide(A, t, o)` = girl asleep on her side on a rock by the pool (lids fakeSleep / slit with a 4 f pulse list, foot in the water, slide 0.3 hh, sink to the knees with a water-cut hint, wake = sits up, shout, wrist to `grabAt`; returns the ankle points); `futonLie(A, t, o)` = on the back, head on `o.pillow`, quilt drawn (eyes shut / open / look, sitUp in 14 f with the quilt sliding to the lap, wallSit with an axe across the knees, doze = head drops onto the axe over 1 s; man, child, elder; views side, above34, feet, above); `dragFeetFirst(A, t, o)` = prone, arms forward, clawing 8 f a hand, pulled feet first at `o.speed`, `reverse` = pulled back by the arms (returns ankle points + a clip hint for the dark corner). Draw with `drawLie` / `drawFuton` / `drawDrag`. Lying is `at.rot` (roll about the pelvis); contacts are computed (pelvis on the mat, head on the pillow, hand on the floor). Proof `proof/lie.mjs` (`LIE_SHEET=1` writes `lie-moves*.jpg`), triage `proof/lie.limb-warns.txt`.
+- Limits: wallSit / axe / doze only in side and above34 (feet and above views: shut / open / look / out / sitUp); prone legs are straight (kit knees bend forward only); the girl presets in the proof are stand-ins (use `girl-redskirt` / `girl-palenight`); the caller picks the sink / slide x (edge minus 1.3 to 1.6 k); no hair / hem lag in the drag.
+- embrace X5 (11 Dec 2026): arms rebuilt flat with fixed elbow sides; 10 f wrap behind his neck; yaw 180/155 show only his hanging upper arms, she stands 0.8 hh out with her face 33 deg to camera; child hair `bobFull`; soft sleeves on redskirt/palenight/woodcutter. Yaw 90 is not fixed (unused).

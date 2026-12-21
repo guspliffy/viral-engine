@@ -36,7 +36,8 @@ THE ROOM: a small low farmhouse room at night: honey-brown wood panels with carv
 wooden table with bread, a blue milk jug, bowls, and a fir wreath with FOUR thick red candles, the only light; a window with four panes, frost ferns creeping in from the corners;
 on the wall a mirror as tall as a child's upper body in a dark carved wooden frame. Outside: deep blue night, smooth snow, black fir trees, big soft flakes.
 
-KEY I6 (the swap). The candles have just gone out, four thin threads of smoke; the room is deep blue, moonlight and snow come in through the open door behind. In the middle, in profile, close, KLARA
+KEY I6 (the swap). The last candle has just gone out, thin smoke. The left half of the picture is cold blue: the open door, moonlight, blowing snow. The right half still glows warm
+from the embers in the tile stove. In the middle, in profile, close, KLARA
 on the right and THE DOUBLE on the left stand face to face, an arm's length apart, both with one arm raised, their palms flat against each other exactly in the middle of the picture. Round the
 two hands frost ferns grow in the empty air, as if there were a pane of glass between them. Klara is afraid, her mouth open; the double wears her true smile, too wide and calm. Only their palms touch.
 

@@ -1,0 +1,24 @@
+{
+ "_about": "Legend: the Hidebehind (US lumberjack lore; Tryon 1939, Brown 1935). Options v1 stars O1 + F1 + E1 (mirror). Speakers: N narrator, G Grandpa (old Wisconsin logger, one line). Story + bored check: project files videos/folklore-legend/hidebehind/options-v1.md.",
+ "voices": {
+  "N": {"ref": "engine/voice/targets/reaper-ref.wav", "style": "intrigued, mysterious storyteller, low and close, steady pace"},
+  "G": {"ref": "engine/voice/targets/wizard-ref.wav", "style": "an old American logger, gravelly, calm, half asleep by the fire", "steps": 30, "cfg": 2.6,
+        "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"}
+ },
+ "say": {},
+ "lines": [
+  ["L00", "N", "Don't turn around on the stairs.", "low, close, a warning, no pause"],
+  ["L01", "N", "It's already behind you.", "quiet, certain"],
+  ["L02", "N", "Old loggers called it the Hidebehind.", "low, steady"],
+  ["L03", "N", "Turn as fast as you want. It's always behind you again.", "slow on the second half"],
+  ["L04", "N", "It came out of the Wisconsin woods. Loggers who walked back to camp alone were never seen again.", "storyteller"],
+  ["L05", "G", "Jug stays on the bottom step. It can't stand the smell.", "gravelly, matter of fact"],
+  ["L06", "N", "Tonight, Grandpa took it up to bed.", "flat, dread"],
+  ["L08", "N", "Then something breathed on his neck.", "whisper-close"],
+  ["L09", "N", "His shadow had two heads.", "slow"],
+  ["L10", "N", "He ran for the jug.", "quick"],
+  ["L11", "N", "Something hissed... and let go.", "tense, then release"],
+  ["L12", "N", "Safe.", "soft relief"],
+  ["L14", "N", "A Hidebehind never leaves. It just hides... behind you.", "slow, cold, last words close"]
+ ]
+}

@@ -1,0 +1,155 @@
+{
+ "_about": "SomeOnesCrime: The Axeman of New Orleans (1918-1919), ROUGH DRAFT 1 (1 Dec 2026). Story v1 = project files videos/old-cartoon/crime-axeman/options-v1.md (fact guard: Wikipedia 'Axeman of New Orleans', Historic New Orleans Collection 'Mysterious Axman'). Starred picks C1/H1/F1/E1. Voices read at tempo 1.15; the video is posted at 1.05x. A = the letter's voice (low, close, amused). Opening reworked 1 Dec to hook trial C1 'worst minute to 10 s' (no cut away from the break-in night before 10 s posted; name said over the threat).",
+ "tempo": 1.15,
+ "say": {},
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  },
+  "A": {
+   "ref": "engine/voice/targets/gunslinger-ref.wav",
+   "style": "a cold, low man, amused and polite, close to the ear, slow, menacing"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "He chiseled through their back door.",
+   "low, tense, fast, a secret"
+  ],
+  [
+   "L02",
+   "N",
+   "Reached in. And slid the bolt.",
+   "low, close"
+  ],
+  [
+   "L03",
+   "N",
+   "He never brought an axe. He used theirs.",
+   "low, the last word cold"
+  ],
+  [
+   "L04",
+   "N",
+   "New Orleans called him the Axeman.",
+   "low, chilling"
+  ],
+  [
+   "L05",
+   "N",
+   "And one night, he told the whole city how to survive him.",
+   "quiet, intrigued"
+  ],
+  [
+   "L06",
+   "N",
+   "This grocer woke up in the dark. Someone was standing over his bed.",
+   "hushed, tense"
+  ],
+  [
+   "L07",
+   "N",
+   "He lived. But he couldn't remember a face.",
+   "low, sad"
+  ],
+  [
+   "L08",
+   "N",
+   "He killed at least six people. And never took a thing.",
+   "low, flat, chilling"
+  ],
+  [
+   "L09",
+   "N",
+   "So families locked every door. Fathers sat up all night with a gun.",
+   "low, tired, uneasy"
+  ],
+  [
+   "L10",
+   "N",
+   "Then a newspaper got a letter.",
+   "low, a hint of dread"
+  ],
+  [
+   "L11",
+   "N",
+   "It came from Hell.",
+   "very low, chilling"
+  ],
+  [
+   "L12",
+   "A",
+   "I am very fond of jazz music.",
+   "amused, polite, cold"
+  ],
+  [
+   "L13",
+   "A",
+   "Next Tuesday, at twelve fifteen, I will pass through your city.",
+   "slow, calm, menacing"
+  ],
+  [
+   "L14",
+   "A",
+   "I will spare every house where a jazz band is in full swing.",
+   "slow, a cold smile"
+  ],
+  [
+   "L15",
+   "N",
+   "So that night, the city didn't sleep.",
+   "rising, urgent"
+  ],
+  [
+   "L16",
+   "N",
+   "Hundreds of homes threw jazz parties. Bands played in living rooms.",
+   "fast, nervous energy"
+  ],
+  [
+   "L17",
+   "N",
+   "At twelve fourteen, a mother watched the back door.",
+   "quiet, slow, tense"
+  ],
+  [
+   "L18",
+   "N",
+   "Twelve fifteen.",
+   "a whisper, held breath"
+  ],
+  [
+   "L19",
+   "N",
+   "Nobody died that night.",
+   "soft, relief"
+  ],
+  [
+   "L20",
+   "N",
+   "Seven months later, a woman woke up to a noise.",
+   "low, dread returns"
+  ],
+  [
+   "L21",
+   "N",
+   "She ran to her husband's room. A large man was running out.",
+   "urgent, fast"
+  ],
+  [
+   "L22",
+   "N",
+   "She was too late. And then the Axeman was gone.",
+   "low, heavy"
+  ],
+  [
+   "L23",
+   "N",
+   "Never caught. Never named. So tonight... maybe leave some music on.",
+   "low, close, the last words a quiet warning"
+  ]
+ ]
+}

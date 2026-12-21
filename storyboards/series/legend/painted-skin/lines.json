@@ -1,0 +1,151 @@
+{
+ "_about": "Huapi, The Painted Skin (Pu Songling, Liaozhai), folklore recipe A, all code, v2 11 Dec 2026 (v1 + swipe review 1). Speakers: N narrator, W the demon in her girl/old-woman skins (sweet) and her own rough voice, M Wang the scholar, C Chen his wife, T the old Taoist, B the madman. VoxCPM2, narrator read 15 % faster. Hook H1 starred (HOOKS.md).",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a young woman, soft and sweet; when the demon shows through, low, rough and hungry; never shouts"
+  },
+  "M": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a young scholar, out of breath, scared"
+  },
+  "C": {
+   "ref": "engine/voice/targets/drude-woman-3-clean.wav",
+   "style": "a wife of about 30, firm and clear, then broken, then tender"
+  },
+  "T": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "an old priest, dry, calm, stern; angry only on the whisk"
+  },
+  "B": {
+   "ref": "engine/voice/targets/gunslinger-ref.wav",
+   "style": "a filthy madman in the street, cackling, sing-song, mocking"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "She paints her face every night.",
+   "low, close, intrigued"
+  ],
+  [
+   "L02",
+   "N",
+   "Then she puts it on.",
+   "slow, a small pause after 'Then'"
+  ],
+  [
+   "L03",
+   "N",
+   "They call her Huapi. The Painted Skin.",
+   "slow, dark"
+  ],
+  [
+   "L04",
+   "N",
+   "Never let her see you watching.",
+   "low, urgent, quiet"
+  ],
+  [
+   "L05",
+   "N",
+   "He'd found her crying on the road. So beautiful... he hid her in his study.",
+   "quick, over the run, regret on 'hid'"
+  ],
+  [
+   "L06",
+   "M",
+   "Master! There's a demon in my house!",
+   "panting, begging"
+  ],
+  [
+   "L07",
+   "T",
+   "She doesn't want you. She wants your heart.",
+   "dry, calm, certain"
+  ],
+  [
+   "L08",
+   "T",
+   "Hang this on your door. She cannot pass it.",
+   "calm, certain"
+  ],
+  [
+   "L09",
+   "C",
+   "Who is the girl in your study?",
+   "sitting up in bed, cold, hard"
+  ],
+  [
+   "L10",
+   "W",
+   "Give up a meal... already in my mouth?",
+   "outside the door: starts sweet, ends low, rough and hungry"
+  ],
+  [
+   "L11",
+   "C",
+   "She took his heart!",
+   "running, crying, shouting"
+  ],
+  [
+   "L12",
+   "T",
+   "And my whisk.",
+   "cold anger, looking at the torn whisk"
+  ],
+  [
+   "L13",
+   "W",
+   "I've come to wash him, dear.",
+   "an old woman's sweet voice, slow, kind on the surface"
+  ],
+  [
+   "L14",
+   "T",
+   "Show your face!",
+   "a roar"
+  ],
+  [
+   "L15",
+   "C",
+   "Bring him back.",
+   "kneeling, broken, quiet"
+  ],
+  [
+   "L16",
+   "T",
+   "I can't. Only the madman in the market can. Whatever he does... bear it.",
+   "gentle, heavy"
+  ],
+  [
+   "L17",
+   "B",
+   "A pretty lady! You want your husband back?",
+   "cackling, sing-song"
+  ],
+  [
+   "L18",
+   "B",
+   "Eat it.",
+   "suddenly flat and serious"
+  ],
+  [
+   "L19",
+   "M",
+   "Chen...?",
+   "weak, just waking, clearly spoken"
+  ],
+  [
+   "L20",
+   "C",
+   "Sleep, my love.",
+   "soft, warm, close"
+  ]
+ ]
+}

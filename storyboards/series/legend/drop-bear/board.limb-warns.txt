@@ -1,0 +1,6 @@
+# Director-triaged intended rig geometry for The Drop Bear (limbgate.mjs / triage.mjs)
+intended * ARM_RATIO dropbear.*  stocky arched marsupial forelimb ratio on Drop Bear rig
+intended * ARM_SHORT dropbear.*  compact muscular marsupial forelimbs on Drop Bear rig
+intended S18 FOOT_OFF grandpa    seated back in wooden veranda watch chair
+intended S20 FOOT_OFF grandpa    seated back in wooden veranda watch chair
+intended S21 FOOT_OFF grandpa    seated back in wooden veranda watch chair

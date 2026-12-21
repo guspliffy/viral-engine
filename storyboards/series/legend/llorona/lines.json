@@ -1,0 +1,187 @@
+{
+ "_about": "Legend: La Llorona, 'the baby monitor' (story-v2.md, 29 Nov). Goal 1M+ views; built to the million-view recipe (playbook). Speakers: N narrator = me (19, first person, deep storyteller; the 1M folklore hits use one low male voice, ~2.4 words/s, never silent > 0.7 s), M Mom (40s, Mexican-American, warm, worried), L La Llorona (only a faint sobbing 'Ay... mis hijos' heard through the baby monitor). Refs cleaned per the 29 Nov clean-voices rule (highpass + afftdn + agate). Read at the house tempo x1.15. Ids L32 (=story L10b, Mom's 'She isn't evil') and L33 (=story L14b, the sobbing) are numbered last because read-lines.py needs numeric ids; the list order is the story order. v3 (29 Nov 16:48 Berlin, Jonny: 'gets a bit boring after second 10'): setup cut (L04, L06, L07, L11, L13 dropped), window opened by ~20 s, crying by ~27 s, María's story told WHILE the crying plays (after L16), then Mom's rule L17. v4 (29 Nov 16:49 Berlin, Jonny: 'no rehooks and further curiosity gaps... I don't feel the tension'): rehooks L34 foreshadow (~22 s), L35 'It wasn't.' (honest aside after false relief), L36 she turns toward the camera (pairs with the NV head-turn close-up), L37 'Then it stopped.' + L22 'Silence meant she was right there.' (the rule's last step). v5 (29 Nov 17:32 Berlin, my viral review): the climax gets real contact + the rosary escape: L38-L42 after L23 (she is in the room, reaches, touches the rosary, screams 'miles away' = the rule paid in person, leaves through the window into the wash); L24 dropped. v6 (29 Nov ~17:50 Berlin): Sol xhigh viral review adopted (sol-viral/answer.md): flashback L08-L10/L16/L17 cut, L32 moved to Mom's warning, rule spoken first (L01 gradient), discoveries chain, brother pulls the beads between her fingers and the baby, scream 'miles away' while she is still over the crib, present-tense locked window ending; dropped L08 L09 L10 L16 L17 L19 L22 L23 L24 L30 L34 L35. Short cut = same takes minus L15 L27 L28 L32 L39.",
+ "say": {
+  "L02": "In Mexico, they call her La Yoh-roh-nah.",
+  "L08": "Long ago, a woman named Mah-ree-ah loved a man who left her for someone younger.",
+  "L32": "She's still looking for her boys, mee-ho.",
+  "L33": "Ay... mees ee-hos..."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "a young man telling a true scary story about his own family, low, close and steady, intrigued, not slow"
+  },
+  "M": {
+   "ref": "engine/voice/targets/llorona-mom-1-clean.wav",
+   "style": "warm, worried mother",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  },
+  "L": {
+   "ref": "engine/voice/targets/llorona-cry-1-clean.wav",
+   "style": "sobbing, grieving, breathy, drawn out",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=300,lowpass=f=3400,afftdn=nr=12:nf=-40:tn=1,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4",
+   "post_note": "mixed as heard through a baby monitor speaker: band-limited, a little static, quiet"
+  },
+  "N8": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "a young man telling a true scary story about his own family, low, close and steady, intrigued, not slow",
+   "af": "highpass=f=70,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "The quieter the crying... the closer she is.",
+   "low, close, a warning, slow on 'closer'"
+  ],
+  [
+   "L02",
+   "N",
+   "In Mexico, they call her La Llorona.",
+   "hushed, the name slow"
+  ],
+  [
+   "L03",
+   "N",
+   "Last Christmas, Mom left me alone with my baby brother.",
+   "quick, a little proud"
+  ],
+  [
+   "L05",
+   "M",
+   "Lock his window. Keep Grandma's rosary on his crib.",
+   "firm, worried, loving"
+  ],
+  [
+   "L32",
+   "M",
+   "She's still looking for her boys, mijo.",
+   "soft, tender, a bedtime warning"
+  ],
+  [
+   "L12",
+   "N",
+   "His room was roasting. So I cracked his window. The wash behind our house was already flooding.",
+   "casual, then uneasy on the last sentence"
+  ],
+  [
+   "L14",
+   "N",
+   "At midnight, a woman cried through the monitor.",
+   "slow, quiet"
+  ],
+  [
+   "L33",
+   "L",
+   "Ay... mis hijos...",
+   "faint weeping, drawn out, far away"
+  ],
+  [
+   "L15",
+   "N",
+   "I turned the volume up. The crying got quieter.",
+   "confused, then scared on 'quieter'"
+  ],
+  [
+   "L18",
+   "N",
+   "Wet footprints. From the window to his crib. One was still filling with water.",
+   "tense, the last sentence slow"
+  ],
+  [
+   "L36",
+   "N",
+   "She was bent over him. Then she looked straight into the camera.",
+   "slow, terrified, the last words a whisper"
+  ],
+  [
+   "L20",
+   "N",
+   "I ran.",
+   "sharp"
+  ],
+  [
+   "L21",
+   "N",
+   "The closer I got, the fainter she sounded.",
+   "fast, scared, breathless"
+  ],
+  [
+   "L37",
+   "N",
+   "At his door, the crying stopped.",
+   "sudden, hushed"
+  ],
+  [
+   "L38",
+   "N",
+   "She was in the room. Water dripped onto his blanket.",
+   "a terrified whisper"
+  ],
+  [
+   "L39",
+   "N",
+   "Her fingers were inches from his face.",
+   "barely breathing"
+  ],
+  [
+   "L40",
+   "N",
+   "I pulled Grandma's beads between them.",
+   "fast, desperate"
+  ],
+  [
+   "L41",
+   "N",
+   "Her scream sounded miles away.",
+   "shaken, slow on 'miles away'"
+  ],
+  [
+   "L42",
+   "N",
+   "She went out the window and into the flood.",
+   "fast, breathless"
+  ],
+  [
+   "L25",
+   "N",
+   "He was still asleep.",
+   "relief, almost crying"
+  ],
+  [
+   "L26",
+   "N",
+   "Her handprint was still on the rail. Right up to the beads.",
+   "slow, chilled"
+  ],
+  [
+   "L27",
+   "N",
+   "Mom put the rosary around my neck.",
+   "quiet, heavy"
+  ],
+  [
+   "L28",
+   "M",
+   "Now she knows who opened it.",
+   "very quiet, grave, not angry"
+  ],
+  [
+   "L29",
+   "N",
+   "Tonight, I'm babysitting again. I locked the window.",
+   "present tense, quiet, uneasy"
+  ],
+  [
+   "L31",
+   "N",
+   "And the monitor just went quiet.",
+   "a whisper, final"
+  ]
+ ]
+}

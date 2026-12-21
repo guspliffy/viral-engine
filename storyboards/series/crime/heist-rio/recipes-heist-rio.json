@@ -1,0 +1,955 @@
+{
+ "_note": "Banco Rio heist 2 (SomeOnesCrime), 3 Dec 2026. Music pieces P01-P14 from SOL-MUSIC.md section 5 (id hr-pNN); all free-time cues (whole takes kept, trimmed to targetSec by trim-hr.py after pick.py). SFX = STORY.md sound column; library sounds are reused where one exists (see SOUNDS.md). Same pipeline: generate.py -> pick.py.",
+ "sfx": [
+  {
+   "id": "hr-siren-police",
+   "kind": "oneshot",
+   "len": [
+    1.2,
+    12
+   ],
+   "duration": 10,
+   "tags": [
+    "siren",
+    "police"
+   ],
+   "prompts": [
+    "Argentine police car sirens wailing outside, several sirens arriving and stacking up, loud wailing rising and falling, outdoors, realistic",
+    "police cars screaming past with sirens, then more sirens joining from different directions, city street, realistic recording"
+   ],
+   "seeds": [
+    15010,
+    15011
+   ],
+   "gain": 0.6,
+   "label": "police car sirens wailing outside"
+  },
+  {
+   "id": "hr-siren-muffled",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "siren",
+    "muffled",
+    "underground"
+   ],
+   "prompts": [
+    "muffled police sirens heard from far above through an iron grate in an underground tunnel, distant wailing, echoing, realistic",
+    "distant police sirens above a storm drain, muffled and reverberant, water dripping, realistic"
+   ],
+   "seeds": [
+    15020,
+    15021
+   ],
+   "gain": 0.4,
+   "label": "muffled police sirens heard from underground"
+  },
+  {
+   "id": "hr-car-doors",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.8
+   ],
+   "duration": 10,
+   "tags": [
+    "car",
+    "door",
+    "police"
+   ],
+   "prompts": [
+    "police car doors slamming one after another, heavy metal car door thuds, street, realistic",
+    "several car doors slammed shut outside, tyres screeching to a stop, realistic"
+   ],
+   "seeds": [
+    15030,
+    15031
+   ],
+   "gain": 0.55,
+   "label": "a car door slamming shut"
+  },
+  {
+   "id": "hr-heels-marble",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.6
+   ],
+   "duration": 10,
+   "tags": [
+    "steps",
+    "marble",
+    "shoes"
+   ],
+   "prompts": [
+    "slow footsteps of polished leather shoes on a marble floor in a big quiet bank hall, echoing clicks, one step at a time, realistic close up",
+    "a man in leather dress shoes walking slowly on hard polished stone floor, clear heel clicks with room echo"
+   ],
+   "seeds": [
+    15040,
+    15041,
+    15141,
+    15142
+   ],
+   "gain": 0.4,
+   "label": "a polished leather shoe step on a marble floor"
+  },
+  {
+   "id": "hr-sob",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "sob",
+    "cry",
+    "voice"
+   ],
+   "prompts": [
+    "a woman quietly sobbing and sniffling in a big quiet room, muffled crying, close recording, realistic",
+    "someone crying softly, shaky breaths and quiet sobs, indoors"
+   ],
+   "seeds": [
+    15050,
+    15051
+   ],
+   "gain": 0.45,
+   "label": "a woman quietly sobbing"
+  },
+  {
+   "id": "hr-screams",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "scream",
+    "voice",
+    "crowd"
+   ],
+   "prompts": [
+    "several people screaming in panic inside a bank hall, short startled screams and gasps, echoing room, realistic",
+    "a group of frightened hostages screaming and crying out, indoors, brief, realistic"
+   ],
+   "seeds": [
+    15060,
+    15061
+   ],
+   "gain": 0.5,
+   "label": "people screaming in panic"
+  },
+  {
+   "id": "hr-street-noon",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "street",
+    "ambience",
+    "city"
+   ],
+   "prompts": [
+    "busy suburban street at noon in Buenos Aires, traffic passing, distant voices, birds, hot summer day, outdoors ambience, realistic",
+    "city street traffic and passers-by on a sunny day, steady ambience, realistic recording"
+   ],
+   "seeds": [
+    15070,
+    15071
+   ],
+   "gain": 0.3,
+   "label": "a busy city street at noon"
+  },
+  {
+   "id": "hr-pigeons",
+   "kind": "oneshot",
+   "len": [
+    1.2,
+    12
+   ],
+   "duration": 10,
+   "tags": [
+    "pigeons",
+    "birds",
+    "wings"
+   ],
+   "prompts": [
+    "pigeons cooing and flapping wings on a rooftop, wing claps, soft coos, outdoors, realistic",
+    "a flock of pigeons taking off with loud wing flaps and cooing, city"
+   ],
+   "seeds": [
+    15080,
+    15081
+   ],
+   "gain": 0.4,
+   "label": "pigeons cooing and flapping their wings"
+  },
+  {
+   "id": "hr-drill",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "drill",
+    "tool"
+   ],
+   "prompts": [
+    "an electric hammer drill boring through a concrete wall, muffled behind a wall, rhythmic grinding and pounding, realistic",
+    "a heavy power drill drilling into a steel vault wall, loud grinding whine, realistic close recording"
+   ],
+   "seeds": [
+    15090,
+    15091
+   ],
+   "gain": 0.45,
+   "label": "an electric drill boring through a wall"
+  },
+  {
+   "id": "hr-drill-faint",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "drill",
+    "muffled",
+    "faint"
+   ],
+   "prompts": [
+    "a faint muffled drill whirring through a thick wall in the next room, quiet distant vibration, realistic",
+    "distant power drill heard through a wall, dull and faint, indoors"
+   ],
+   "seeds": [
+    15100,
+    15101,
+    15201,
+    15202
+   ],
+   "gain": 0.3,
+   "label": "a faint drill heard through a wall"
+  },
+  {
+   "id": "hr-box-pop",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 10,
+   "tags": [
+    "metal",
+    "pop",
+    "crowbar"
+   ],
+   "prompts": [
+    "a crowbar forcing open a steel safe deposit box, sharp metal pop and snap, then the drawer sliding out, one at a time, realistic close up",
+    "metal safe deposit boxes being pried open, loud sharp metallic pops and clangs, vault, close up"
+   ],
+   "seeds": [
+    15110,
+    15111
+   ],
+   "gain": 0.55,
+   "label": "a crowbar popping open a steel box"
+  },
+  {
+   "id": "hr-vault-hinge",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "vault",
+    "hinge",
+    "door"
+   ],
+   "prompts": [
+    "a massive steel vault door swinging open on heavy hinges, deep metallic groan and clunk, echoing room, realistic",
+    "heavy bank vault door opening slowly, metal squeal of the hinge and a deep thud"
+   ],
+   "seeds": [
+    15120,
+    15121
+   ],
+   "gain": 0.55,
+   "label": "a heavy steel vault door swinging open"
+  },
+  {
+   "id": "hr-boots",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.6
+   ],
+   "duration": 10,
+   "tags": [
+    "boots",
+    "steps",
+    "marble"
+   ],
+   "prompts": [
+    "many heavy tactical boots running on a marble floor, fast stomping, rifle straps rattling, echoing hall, realistic",
+    "heavy combat boots stamping on hard stone floor, special forces, close recording"
+   ],
+   "seeds": [
+    15130,
+    15131
+   ],
+   "gain": 0.55,
+   "label": "a heavy combat boot step on a hard floor"
+  },
+  {
+   "id": "hr-glass-windows",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "glass",
+    "smash",
+    "windows"
+   ],
+   "prompts": [
+    "large shop front windows smashed inward all at once, huge crash of glass bursting and falling on a marble floor, realistic",
+    "big plate glass windows shattering, loud crash and long tinkling fall of glass shards"
+   ],
+   "seeds": [
+    15140,
+    15141,
+    15241,
+    15242
+   ],
+   "gain": 0.7,
+   "label": "big windows smashing in"
+  },
+  {
+   "id": "hr-plastic-click",
+   "kind": "split",
+   "len": [
+    0.05,
+    0.5
+   ],
+   "duration": 8,
+   "tags": [
+    "click",
+    "plastic",
+    "toy"
+   ],
+   "prompts": [
+    "a hollow plastic click of a toy pistol trigger pulled, dry, hollow, single click, close up foley, realistic",
+    "single hollow plastic snap click, a cheap plastic toy trigger, quiet room, close up"
+   ],
+   "seeds": [
+    15150,
+    15151
+   ],
+   "gain": 0.5,
+   "label": "a hollow plastic click"
+  },
+  {
+   "id": "hr-cupboard-creak",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "cupboard",
+    "creak",
+    "wood"
+   ],
+   "prompts": [
+    "a heavy old wooden cupboard door pulled open, long slow creak of hinges, echoing room, realistic close up",
+    "a tall wooden wardrobe swinging open with a long groaning creak"
+   ],
+   "seeds": [
+    15160,
+    15161
+   ],
+   "gain": 0.5,
+   "label": "a heavy wooden cupboard creaking open"
+  },
+  {
+   "id": "hr-tunnel-scrape",
+   "kind": "oneshot",
+   "len": [
+    2.0,
+    6.0
+   ],
+   "duration": 10,
+   "tags": [
+    "tunnel",
+    "scrape",
+    "crawl"
+   ],
+   "prompts": [
+    "someone crawling through a narrow earth tunnel, scraping of clothes and a bag on dirt and clay walls, heavy breathing, close, realistic",
+    "dragging a heavy bag through a tight underground tunnel, scraping on rough earth, muffled, echo"
+   ],
+   "seeds": [
+    15170,
+    15171
+   ],
+   "gain": 0.45,
+   "label": "scraping and crawling in a narrow earth tunnel"
+  },
+  {
+   "id": "hr-drip-drain",
+   "kind": "split",
+   "len": [
+    0.15,
+    1.0
+   ],
+   "duration": 10,
+   "tags": [
+    "drip",
+    "water",
+    "drain"
+   ],
+   "prompts": [
+    "single water drops dripping into dark water in a large brick storm drain, slow echoing plink, long reverb, realistic",
+    "slow water drips echoing in a big underground tunnel, one drop at a time, realistic"
+   ],
+   "seeds": [
+    15180,
+    15181
+   ],
+   "gain": 0.4,
+   "label": "a water drop dripping in a big drain"
+  },
+  {
+   "id": "hr-water-drain",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "water",
+    "drain",
+    "ambience"
+   ],
+   "prompts": [
+    "slow dark water flowing and lapping in a huge round brick storm drain, hollow echoing ambience, realistic",
+    "water gently lapping inside a large underground sewer tunnel, echo, quiet, realistic"
+   ],
+   "seeds": [
+    15190,
+    15191
+   ],
+   "gain": 0.35,
+   "label": "dark water lapping in a huge underground drain"
+  },
+  {
+   "id": "hr-outboard",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "motor",
+    "boat",
+    "outboard"
+   ],
+   "prompts": [
+    "a small outboard boat motor purring quietly at low idle on water, steady soft putter, inside an echoing tunnel, realistic",
+    "small rubber boat with a quiet outboard engine running slowly, low purr, water lapping, realistic"
+   ],
+   "seeds": [
+    15200,
+    15201
+   ],
+   "gain": 0.4,
+   "label": "a small outboard motor purring"
+  },
+  {
+   "id": "hr-outboard-start",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "motor",
+    "boat",
+    "pull cord"
+   ],
+   "prompts": [
+    "pulling the starter cord of a small outboard motor, rip of the cord then the engine catches and purrs, realistic",
+    "a small boat engine starting on a pull cord and settling to a quiet idle, close up"
+   ],
+   "seeds": [
+    15210,
+    15211
+   ],
+   "gain": 0.5,
+   "label": "a pull cord starting a small outboard motor"
+  },
+  {
+   "id": "hr-manhole",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "manhole",
+    "scrape",
+    "iron"
+   ],
+   "prompts": [
+    "a heavy cast iron manhole cover lifted and scraped aside on asphalt, grinding metal scrape and clunk, street, realistic",
+    "an iron manhole lid sliding across a road with a harsh metal scrape"
+   ],
+   "seeds": [
+    15220,
+    15221
+   ],
+   "gain": 0.55,
+   "label": "an iron manhole cover scraping on asphalt"
+  },
+  {
+   "id": "hr-van-door",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "van",
+    "door",
+    "slide"
+   ],
+   "prompts": [
+    "a van side sliding door rolling open on its rail and clunking, metal rumble then a thud, street, realistic",
+    "a sliding van door opened fast, roller track rumble and a latch clack"
+   ],
+   "seeds": [
+    15230,
+    15231
+   ],
+   "gain": 0.55,
+   "label": "a van sliding door opening"
+  },
+  {
+   "id": "hr-dial",
+   "kind": "split",
+   "len": [
+    0.05,
+    0.6
+   ],
+   "duration": 8,
+   "tags": [
+    "phone",
+    "dial",
+    "click"
+   ],
+   "prompts": [
+    "a rotary telephone dial turning and clicking back, ratchet clicks, quiet kitchen at night, close up, realistic",
+    "pressing the buttons of an old landline telephone, soft mechanical clicks, one at a time, close up"
+   ],
+   "seeds": [
+    15240,
+    15241
+   ],
+   "gain": 0.45,
+   "label": "telephone dial clicks"
+  },
+  {
+   "id": "hr-bag-rip",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "bag",
+    "rip",
+    "money"
+   ],
+   "prompts": [
+    "a heavy canvas sports bag ripping open at the seam, loud tear, then bundles of paper money thudding onto pavement, realistic",
+    "a full bag splitting with a tearing rip and heavy bundles spilling out on a street"
+   ],
+   "seeds": [
+    15250,
+    15251
+   ],
+   "gain": 0.55,
+   "label": "a bag ripping open and bundles spilling"
+  },
+  {
+   "id": "hr-phone-ring",
+   "kind": "split",
+   "len": [
+    0.5,
+    3.0
+   ],
+   "duration": 10,
+   "tags": [
+    "phone",
+    "ring",
+    "office"
+   ],
+   "prompts": [
+    "an office desk telephone ringing, classic double ring, repeated, in a quiet empty bank office, realistic",
+    "a landline telephone ringing and ringing unanswered in an empty room, realistic recording"
+   ],
+   "seeds": [
+    15260,
+    15261
+   ],
+   "gain": 0.45,
+   "label": "an office telephone ringing"
+  },
+  {
+   "id": "hr-scope-click",
+   "kind": "split",
+   "len": [
+    0.05,
+    0.5
+   ],
+   "duration": 8,
+   "tags": [
+    "scope",
+    "click",
+    "rifle"
+   ],
+   "prompts": [
+    "a sniper rifle scope adjustment click and a slow calm breath, quiet, close up, realistic",
+    "a rifle bolt and scope dial turning with small precise metal clicks, close up foley"
+   ],
+   "seeds": [
+    15270,
+    15271
+   ],
+   "gain": 0.45,
+   "label": "a sniper scope metal click"
+  },
+  {
+   "id": "hr-suit-breath",
+   "kind": "oneshot",
+   "len": [
+    2.0,
+    6.0
+   ],
+   "duration": 8,
+   "tags": [
+    "breath",
+    "suit",
+    "muffled"
+   ],
+   "prompts": [
+    "slow heavy breathing inside a thick bomb disposal suit helmet, muffled, claustrophobic, realistic close up",
+    "a man breathing loudly inside a sealed protective helmet, slow in and out"
+   ],
+   "seeds": [
+    15280,
+    15281
+   ],
+   "gain": 0.45,
+   "label": "heavy breathing inside a bomb suit helmet"
+  },
+  {
+   "id": "hr-paper-bags",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "bags",
+    "food"
+   ],
+   "prompts": [
+    "brown paper grocery bags set down and dragged across a floor, crinkling paper rustle, realistic close up",
+    "paper food bags handed through a door and rustling"
+   ],
+   "seeds": [
+    15290,
+    15291
+   ],
+   "gain": 0.4,
+   "label": "paper food bags rustling"
+  },
+  {
+   "id": "hr-splash-echo",
+   "kind": "oneshot",
+   "len": [
+    1.0,
+    4.0
+   ],
+   "duration": 8,
+   "tags": [
+    "splash",
+    "echo",
+    "water"
+   ],
+   "prompts": [
+    "a heavy bag dropped into water far below in a deep dark shaft, one splash with a long echo, realistic",
+    "a thud and splash echoing up a deep well, long reverb"
+   ],
+   "seeds": [
+    15300,
+    15301
+   ],
+   "gain": 0.5,
+   "label": "a bag splashing in water far below"
+  }
+ ],
+ "music": [
+  {
+   "id": "hr-p01",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 6.5,
+   "prompts": [
+    "Dry upright piano E3 tick then a bowed cello and double bass swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start on a close, dry upright-piano E3 tick, with space to hard-cut its tail. Bring back the sparse E3 and B-flat3 clock. Then grow one bowed cello and double-bass siege swell and end with a clean bow release. Severe and compressed.",
+    "Dry upright piano E3 tick then a bowed cello and double bass swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. A single close dry upright piano note E3, silence, sparse clock-like piano notes E and B flat, then one low bowed cello and double bass crescendo that releases cleanly. Tense, severe."
+   ],
+   "seeds": [
+    14001
+   ],
+   "label": "Dry upright piano E3 tick then a bowed cello and double bass swell"
+  },
+  {
+   "id": "hr-p02",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 7.2,
+   "prompts": [
+    "A clipped bandoneon D4 then a soft upright piano clock. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Open cold with one clipped bandoneon D4. Leave space behind it, then resume the soft upright-piano clock. Add one muted viola pizzicato. Increase the pressure through articulation and end in a hard mute.",
+    "A clipped bandoneon D4 then a soft upright piano clock. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One short clipped bandoneon note, silence, quiet ticking upright piano notes, a muted viola pizzicato, growing pressure with short articulated strings, then a sudden hard stop."
+   ],
+   "seeds": [
+    14011
+   ],
+   "label": "A clipped bandoneon D4 then a soft upright piano clock"
+  },
+  {
+   "id": "hr-p03",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 5.6,
+   "prompts": [
+    "Two spaced low cello and viola pizzicati like a heartbeat then a bowed swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start low with two spaced cello and viola pizzicati, close enough to feel like a heartbeat. Leave an opening, then let cello and double bass make one measured bowed swell. Pull the bows away cleanly.",
+    "Two spaced low cello and viola pizzicati like a heartbeat then a bowed swell. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Two low plucked cello and viola notes like a heartbeat, a gap, then one measured bowed cello and double bass swell that ends with a clean release."
+   ],
+   "seeds": [
+    14021
+   ],
+   "label": "Two spaced low cello and viola pizzicati like a heartbeat then a bowed swell"
+  },
+  {
+   "id": "hr-p04",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 6.4,
+   "prompts": [
+    "One quiet upright piano E3 then a restrained piano and cello pizzicato figure. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Open with one quiet upright-piano E3 and let its short decay fall into a silent beat. Then begin a restrained piano and cello-pizzicato figure with holes in it. Tighten the attacks and stop clean.",
+    "One quiet upright piano E3 then a restrained piano and cello pizzicato figure. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One quiet piano note, a pause, then a sparse restrained figure of upright piano and plucked cello with gaps between notes, attacks getting tighter, then a clean stop."
+   ],
+   "seeds": [
+    14031
+   ],
+   "label": "One quiet upright piano E3 then a restrained piano and cello pizzicato figure"
+  },
+  {
+   "id": "hr-p05",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 6.7,
+   "prompts": [
+    "Soft cool bandoneon A3 then dry piano clock and one low double bass pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Leave space at the head. Answer with a soft, cool bandoneon A3 and a quick release. Then bring in the dry E3 and B-flat3 upright-piano clock and one low double-bass pluck. End on an unfinished pulse.",
+    "Soft cool bandoneon A3 then dry piano clock and one low double bass pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Silence, then one soft cool bandoneon note A and a quick release, then dry ticking upright piano notes E and B flat, one low plucked double bass note, an unfinished pulse that stops."
+   ],
+   "seeds": [
+    14041
+   ],
+   "label": "Soft cool bandoneon A3 then dry piano clock and one low double bass pluck"
+  },
+  {
+   "id": "hr-p06",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 7.5,
+   "prompts": [
+    "Close piano and irregular string pizzicato thinning to one cello pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Begin with close piano and irregular string pizzicato, with space for gaps. Thin to one cello pluck, then let the rhythm ease. Play a very short, cool D and A in cello and viola. Finish by gathering a little bow pressure into a swell.",
+    "Close piano and irregular string pizzicato thinning to one cello pluck. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Irregular plucked strings and close upright piano with gaps, thinning to a single cello pluck, a very short cool cello and viola D and A, then a little rising bow pressure."
+   ],
+   "seeds": [
+    14051
+   ],
+   "label": "Close piano and irregular string pizzicato thinning to one cello pluck"
+  },
+  {
+   "id": "hr-p07",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 8.0,
+   "prompts": [
+    "Bowed cello and bass gesture then a lone deadpan bandoneon A3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with one bowed cello and bass gesture, growing from pianissimo and releasing promptly. Strip back to a lone, deadpan bandoneon A3. Add a soft upright-piano pickup, then cut the instruments and room tail together.",
+    "Bowed cello and bass gesture then a lone deadpan bandoneon A3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. One very quiet bowed cello and double bass swell that releases quickly, then a lone dry deadpan bandoneon note A, a soft upright piano pickup, and a sudden hard cut of everything."
+   ],
+   "seeds": [
+    14061
+   ],
+   "label": "Bowed cello and bass gesture then a lone deadpan bandoneon A3"
+  },
+  {
+   "id": "hr-p08",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 6.3,
+   "prompts": [
+    "Exposed silence then a short cello and viola D and E-flat accent and one soft piano E3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, clock at 120 BPM. Begin exposed, with a rest. Give one short cello-and-viola D and E-flat accent with a choked release. Leave a single soft upright-piano E3. End with two seconds of silence.",
+    "Exposed silence then a short cello and viola D and E-flat accent and one soft piano E3. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor. A silent gap, one short cello and viola accent on D and E flat with a choked release, one soft upright piano note E, then two seconds of silence at the end."
+   ],
+   "seeds": [
+    14071
+   ],
+   "label": "Exposed silence then a short cello and viola D and E-flat accent and one soft piano E3"
+  },
+  {
+   "id": "hr-p09",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "hit",
+   "free": true,
+   "targetSec": 3.0,
+   "prompts": [
+    "One dry forceful full tango orchestra accent D A E-flat with a tight choke. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free-time attack. Begin with a short silent lead. Play one dry, forceful D, A, E-flat accent with both bandoneones, piano, violins, viola, cello and double bass together. End in silence after a tight choke.",
+    "One dry forceful full tango orchestra accent D A E-flat with a tight choke. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time. A short silence, then one single dry forceful chord hit of the whole tango orchestra, bandoneones piano violins viola cello and double bass together, then a tight choke into silence."
+   ],
+   "seeds": [
+    14081
+   ],
+   "label": "One dry forceful full tango orchestra accent D A E-flat with a tight choke"
+  },
+  {
+   "id": "hr-p10",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tango",
+   "free": true,
+   "targetSec": 6.2,
+   "prompts": [
+    "A low bandoneon D4 then the two-bar robber tango motif with dry bellows. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with silence, then one low-level bandoneon D4. After two seconds play a two-bar solo bandoneon tango motif D F E-flat, A, B-flat A F E-flat D with dry bellows, restrained dynamics and rests. End with a closed bellows and a clean edge.",
+    "A low bandoneon D4 then the two-bar robber tango motif with dry bellows. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. A single quiet bandoneon note D, then a short solo bandoneon tango phrase, dry and close, clipped accents with rests between them, ending with closing bellows."
+   ],
+   "seeds": [
+    14091
+   ],
+   "label": "A low bandoneon D4 then the two-bar robber tango motif with dry bellows"
+  },
+  {
+   "id": "hr-p11",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tense",
+   "free": true,
+   "targetSec": 6.6,
+   "prompts": [
+    "One quiet bowed cello gesture then a short dry viola pizzicato. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free time. Open with one finite, pianissimo cello bow gesture. Leave space with almost nothing. End with one short, dry viola pizzicato and a clean edge.",
+    "One quiet bowed cello gesture then a short dry viola pizzicato. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time D minor. One very quiet short bowed cello gesture, then near silence with only room tone, then one short dry plucked viola note."
+   ],
+   "seeds": [
+    14101
+   ],
+   "label": "One quiet bowed cello gesture then a short dry viola pizzicato"
+  },
+  {
+   "id": "hr-p12",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "tango",
+   "free": true,
+   "targetSec": 8.4,
+   "prompts": [
+    "Restrained cello and bass pizzicato building into a low tango pulse with piano and bandoneon. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor, 4/4, 120 BPM. Start with restrained cello and double-bass pizzicato. Bring in upright piano and clipped bandoneon, then build a low tango pulse. Thin the ensemble, use one short violin chicharra scratch in a clear gap, then bring the rhythm back. End mid-motion on a hard stop.",
+    "Restrained cello and bass pizzicato building into a low tango pulse with piano and bandoneon. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. 120 BPM D minor. Plucked cello and double bass, then upright piano and clipped bandoneon join, a low driving tango rhythm, thinning out, one short scratchy violin bow chicharra, the rhythm returns and stops hard mid-phrase."
+   ],
+   "seeds": [
+    14111
+   ],
+   "label": "Restrained cello and bass pizzicato building into a low tango pulse with piano and bandoneon"
+  },
+  {
+   "id": "hr-p13",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "calm",
+   "free": true,
+   "targetSec": 7.2,
+   "prompts": [
+    "One soft sul tasto viola D4 in an almost silent room. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D-minor center, free time. Open with space, then one soft, finite sul-tasto viola D4 and let it release. Leave the rest of the piece silent.",
+    "One soft sul tasto viola D4 in an almost silent room. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time D minor. Quiet room, one soft gentle bowed viola note D, played over the fingerboard, that fades away, then silence."
+   ],
+   "seeds": [
+    14121
+   ],
+   "label": "One soft sul tasto viola D4 in an almost silent room"
+  },
+  {
+   "id": "hr-p14",
+   "bpm": 120,
+   "bars": 2,
+   "mood": "warm",
+   "free": true,
+   "targetSec": 4.8,
+   "prompts": [
+    "A brief piano viola and cello jab then one warm bandoneon D major chord. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. D minor into a single D-major chord, free time. Start with a brief piano, viola and cello jab, then release fully. Play one warm, gently opened bandoneon chord D3, A3, F-sharp4. Close the bellows and end dry.",
+    "A brief piano viola and cello jab then one warm bandoneon D major chord. Small Buenos Aires orquesta tipica recorded live in one dry room, two bandoneones, violins, viola, cello, upright piano, double bass. Bellows, bow changes and pluck attacks audible. Real acoustic instruments only. No synth, no electronic pads, no drone, no hum, no beeps, no vocals. Free time. One short sharp piano viola and cello jab in D minor, silence, then one single warm gently opened D major chord on bandoneon, then the bellows close and it ends dry."
+   ],
+   "seeds": [
+    14131
+   ],
+   "label": "A brief piano viola and cello jab then one warm bandoneon D major chord"
+  }
+ ]
+}

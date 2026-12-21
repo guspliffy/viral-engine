@@ -1,0 +1,28 @@
+# T1 story + look (card)
+
+**Read at start:** the clip's `HANDOFF.md` (if any) + this card. At the step that needs it, from the channel's paper:
+1-3 story and opening, 4 look, 6 voices; `docs/templates/SWIPE-REVIEW.md`. Effort high.
+
+**Story and art run in parallel** (Jonny, 9 Dec 2026): Codex paints while the story is written, so T2 starts with
+the art in hand. Ask Jonny for this thread's Sol go together with the topic options.
+
+**Steps**
+1. Topic: 3-4 options, one starred (crime: the Weird Crimes list first). Jonny picks, and with his pick gives the Sol go.
+2. **Same turn: Codex job 1, the monster** (crime: the criminal or central threat): one sheet (full figure, face
+   states, hands) + its build prompt in svg2d terms (shapes, proportions, hex palette, line weight, layer order, what
+   moves), style-ref sheet attached (paper 4). Runs in the background; the thread writes on.
+3. Hook, anchor and ending options (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
+4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
+   3-5 strongest images of the ladder, each with its build prompt. Voices: the
+   `voices.yml` workflow on GitHub (~5 min; its header has the call).
+5. One fresh `reviewer` runs the swipe-risk pass once; the thread fixes what it found.
+6. Fetch the Codex results yourself (README, "PC results"); Jonny drags nothing.
+7. ONE card to Jonny: the story to lock + the art for the look OK. A changed story line re-runs only the image it
+   touches.
+8. Write `HANDOFF.md` (his words, Berlin time, message id) and in the same turn ask the coordinator for T2.
+
+**Who:** the thread writes; one `reviewer` pass; Codex/Sol (free, PC) paints; the `clerk` for file chores. No
+builders in T1.
+
+**Done when:** `STORY.md` locked; refs + build prompts in the clip's project-files design folder; look OK recorded;
+nothing running; T2 asked for. A new look idea waits for the next video (paper 4).

@@ -38,6 +38,7 @@ on the wall a mirror as tall as a child's upper body in a dark carved wooden fra
 
 KEY I4 (the mirror test). In the middle, big, PAPA'S two hands hold up the MIRROR in its dark carved frame toward us; it takes up more than half of the picture. IN THE MIRROR, warm and clear: Mama, frightened, one arm
 round KLARA who presses against her apron; and right beside them, where a second girl should be, only the open door with blue night and falling snow. In front of the mirror, seen from
-behind over the shoulder at the lower left, large: THE DOUBLE, two plaits, red dress, looking into the mirror that does not show her. Two candles burn at the lower right edge.
+behind over the shoulder at the lower left, large: THE DOUBLE, two plaits, red dress, looking into the mirror that does not show her. At the right edge, smaller, from behind: the real Mama with her hand on the real Klara's shoulder,
+exactly as the mirror shows them. Two candles burn low.
 
 Tall portrait format, 9:16 (1080x1920). One single scene, no panels.

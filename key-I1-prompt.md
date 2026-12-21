@@ -37,7 +37,7 @@ wooden table with bread, a blue milk jug, bowls, and a fir wreath with FOUR thic
 on the wall a mirror as tall as a child's upper body in a dark carved wooden frame. Outside: deep blue night, smooth snow, black fir trees, big soft flakes.
 
 KEY I1 (the first frame), close, the two girls fill most of the picture. The glass of the window runs from top to bottom down the MIDDLE of the picture, seen almost edge on, with frost ferns and a wooden
-bar. LEFT of it, outside in deep blue night and falling snow: THE DOUBLE in profile to the right, big, her nose almost at the glass, one palm flat on it, mouth a little open, shocked. No snow on her.
+bar. LEFT of it, outside in deep blue night and falling snow: THE DOUBLE in profile to the right, big, her nose almost at the glass, one palm flat on it, mouth a little open, shocked. No snow on her. A basket of firewood stands beside her in the snow.
 RIGHT of it, inside in warm candle gold: KLARA sits at the table right behind the glass, just as big, a wooden spoon in her hand, her head turned to the other girl, face to face with
 her, nose to nose, with a small calm smile. Behind Klara, smaller: Mama and Papa eating by the light of the wreath with four burning candles, noticing nothing. It must read at once on a phone: the same girl, outside and inside.
 

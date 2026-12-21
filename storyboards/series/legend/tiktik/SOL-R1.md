@@ -1,0 +1,31 @@
+# Sol round 1 (Tiktik draft 1c, 2 Dec 2026, gpt-6.2-sol xhigh on Jonny's PC; pack branch tmp-sol-tiktik-r1)
+Times on the 1x timeline. Paths relative to the pack (out/legend-tiktik/sol1/).
+
+1. 2.49-4.73 s MINOR: Lia's eyes, face and protective hand stay fixed through the close-up; fear reads as a freeze. [strips/shot-2.jpg]
+2. 14.69-16.63 s VISIBLE: neighbour's lower foot slides vertically up the ladder; the cut puts her on the porch before she plants a foot on the deck. [strips/shot-7.jpg, cuts/cuts-1.jpg]
+3. 17.30-18.30 s VISIBLE: the soup pot stays suspended at Lia's lap height after release, no surface under it. [strips/shot-8.jpg]
+4. 18.72-20.38 s VISIBLE: neighbour's reaching arm swings as one rigid piece; fingertips meet the belly outline, hiding the gap. [strips/shot-9.jpg]
+5. 29.71-29.88 s VISIBLE: neighbour's head snaps from rear view to front view while shoulders and feet stay fixed. [strips/shot-13.jpg]
+6. 33.40 s MINOR: Lia sets the salt bowl beside her, then a matching bowl appears on the far windowsill in the next framing. [strips/shot-15.jpg, shot-15b.jpg]
+7. 37.04-38.78 s and 65.14-67.86 s VISIBLE: the seated husband's closed fist sits apart from the bolo; grip reads empty. [strips/shot-16b.jpg, shot-30.jpg]
+8. 38.78-42.43 s VISIBLE: the Tiktik silhouette reads as perched beside the house at eave height, not far away. [phone-sheet-1.jpg]
+9. 49.96-52.24 s VISIBLE: claws slide straight through the thatch and hang rigid while the hole expands around them; tearing never reads. [strips/shot-23.jpg]
+10. 52.24 s VISIBLE: the whole clawed hand disappears between frames in the same roof view. [cuts/cuts-3.jpg]
+11. 52.41-54.40 s VISIBLE: the tongue's upper end is exposed against open sky; reads as a loose cord in the hole. [strips/shot-24.jpg]
+12. 55.59 s VISIBLE: Lia's arm jumps from across her belly to hanging over the bed edge, and the salt bowl appears by her elbow at the cut. [cuts/cuts-3.jpg]
+13. 55.59-57.06 s MINOR: tongue tip meets the belly outline in the held close-up; the near miss reads as contact. [strips/shot-25.jpg]
+14. 57.48-58.71 s BLOCKING: the bolo leaves the husband's fist and hangs at the roof while his empty arm stays up; floating blade. [strips/shot-26.jpg]
+15. 58.96-60.42 s MINOR: Lia holds the same expression after the tongue retracts; the gasp has no visible reaction. [strips/shot-27.jpg]
+16. 65.14-67.86 s VISIBLE: the second-night wide shows an empty pillow, then the next bed view shows her lying there. [strips/shot-30.jpg, cuts/cuts-3.jpg]
+17. 76.87 s MINOR: bed view jumps from bright amber to cold blue in one cut; the lamp burning down reads as a sudden change. [cuts/cuts-4.jpg]
+18. 76.87-78.57 s VISIBLE: the falling speck is clear but Lia's gaze barely moves; her look up does not register. [strips/shot-33.jpg]
+19. 79.07-80.82 s MINOR: the upside-down face holds the same toothy mouth through the whisper; not speaking. [strips/shot-34.jpg]
+20. 81.22-81.30 s BLOCKING: Lia's elbow flips from below the bed edge to above her torso; the hand jumps across the bowl. [strips/shot-35.jpg]
+21. 82.08-82.50 s BLOCKING: grip resets at the cut, fist rises while the bowl still holds salt, then particles appear along the whole path at once. [cuts/cuts-4.jpg, strips/shot-36.jpg]
+22. 84.97-86.86 s MINOR: the exterior shows the same already-lit house, no visible wake-up in the village. [cuts/cuts-4.jpg, phone-sheet-2.jpg]
+23. 92.65-94.70 s VISIBLE: the lamp flare sits over Lola's face in the family shot. [strips/shot-40.jpg]
+24. 96.20-97.79 s VISIBLE: the neighbour glides sideways past the window in a fixed pose, then stops with a sliver of shoulder at the jamb. [strips/shot-40b.jpg]
+25. 102.72 s VISIBLE: the ceiling snaps back to a wider scale after the slow push; fixture and crack jump. [cuts/cuts-4.jpg]
+26. 106.89-107.12 s MINOR: the enlarged drop freezes mid-fall for the last fraction before the cut. [strips/shot-42.jpg]
+
+VERDICT: FIX 26
