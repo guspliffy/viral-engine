@@ -17,11 +17,11 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const OUT = arg("--out", "/mnt/project-files/videos/folklore-legend/lusca/sheets"), cmd = process.argv[2], { n, M, E } = LU;
 const { chromium } = createRequire(`${ROOT}x.js`)("playwright");
 let browser; const open = async () => (browser ??= await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}));
-const doc = (body, w, h) => `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 1080 1920">${body}</svg></body>`;
-export async function still(body, w, h) { const p = await (await open()).newPage({ viewport: { width: w, height: h } }); await p.setContent(doc(body, w, h)); const b = await p.screenshot({ type: "png" }); await p.close(); return b; }
+const doc = (body, w, h, vb = "0 0 1080 1920") => `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" viewBox="${vb}">${body}</svg></body>`;
+export async function still(body, w, h, vb) { const p = await (await open()).newPage({ viewport: { width: w, height: h } }); await p.setContent(doc(body, w, h, vb)); const b = await p.screenshot({ type: "png" }); await p.close(); return b; }
 async function sheet(name, cells, cols, tw, th, q = 84) {
   const lab = 16, rows = Math.ceil(cells.length / cols), imgs = [];
-  for (const c of cells) imgs.push(c.jpg ? `data:image/jpeg;base64,${readFileSync(c.jpg).toString("base64")}` : `data:image/png;base64,${(await still(c.body, tw, th)).toString("base64")}`);
+  for (const c of cells) imgs.push(c.jpg ? `data:image/jpeg;base64,${readFileSync(c.jpg).toString("base64")}` : `data:image/png;base64,${(await still(c.body, tw, th, c.vb)).toString("base64")}`);
   const p = await (await open()).newPage({ viewport: { width: cols * tw, height: rows * (th + lab) } });
   await p.setContent(`<body style="margin:0;background:#111;font:11px sans-serif;color:#eee">` + cells.map((c, i) => `<div style="position:absolute;left:${(i % cols) * tw}px;top:${Math.floor(i / cols) * (th + lab)}px"><img src="${imgs[i]}" width="${tw}" height="${th}" style="display:block;object-fit:cover"><div style="height:${lab}px;line-height:${lab}px;padding-left:3px;white-space:nowrap;overflow:hidden;width:${tw - 4}px">${c.label}</div></div>`).join("") + `</body>`);
   const b = await p.screenshot({ type: "jpeg", quality: q }); await p.close(); mkdirSync(OUT, { recursive: true }); writeFileSync(`${OUT}/${name}`, b); console.log("wrote", `${OUT}/${name}`, Math.round(b.length / 1024) + " KB");
@@ -99,5 +99,8 @@ const P1 = has("--people");
 if (cmd === "views") {
   const cells = []; for (const v of (arg("--only", "") || NAMES.join()).split(",")) { const f = full(v, +arg("--t", T0[v]), { people: P1 }), l = lum(await still(f.body, 270, 480)); console.log(v.padEnd(8), `${f.kb} KB`, l); cells.push({ label: `${v} ${MOOD[v]} ${f.kb} KB ${l}`, body: f.body }); if (KEYS[v]) cells.push({ label: `key ${KEYS[v]}`, jpg: REF + KEYS[v] }); }
   await sheet(arg("--sheet", "seaB.jpg"), cells, +arg("--cols", 5), +arg("--tw", 236), Math.round(+arg("--tw", 236) * 16 / 9));
+} else if (cmd === "breath") {   // 8 fps: the end of the out, the hold, the in
+  const cells = []; for (const [v, o1, i0, y] of [["SPLIT", 6.1, 7.1, 700], ["BOAT-S", 6.1, 7.1, 640], ["FLAT", 59.5, 62.3, 420]]) { const ts = [o1 - 5.7, o1 - 5.45, o1 - 4.6, o1 - 1, o1 - 0.875, i0 - 0.25, i0 + 0.125, i0 + 0.25, i0 + 0.375, i0 + 0.75, i0 + 1.5, i0 + 1.625]; for (const t of ts) { const b = LP.breath(t); cells.push({ label: `${v} t ${t.toFixed(2)} ${b.phase} swell ${b.swell.toFixed(1)} ring ${b.ring.toFixed(1)}`, body: full(v, t, { people: v !== "FLAT" }).body, vb: `0 ${y} 1080 1080` }); } }
+  await sheet(arg("--sheet", "seaC.jpg"), cells, 6, 196, 184);
 } else if (cmd === "one") { const f = full(process.argv[3], +(process.argv[4] ?? 0), { people: P1 }); writeFileSync(process.argv[5], await still(f.body, 1080, 1920)); console.log(f.kb, "KB"); }
 if (browser) await browser.close();

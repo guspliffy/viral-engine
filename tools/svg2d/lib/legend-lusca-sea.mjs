@@ -6,7 +6,7 @@ const TAU = Math.PI * 2, RAD = Math.PI / 180, fr = (x) => x - Math.floor(x), sm 
 const r0 = (v) => Math.round(v), r1 = (v) => (Math.abs(v) >= 30 ? Math.round(v) : Math.round(v * 10) / 10), c2 = (x, y) => `${r1(x)},${r1(y)}`, short = (d) => d.replace(/(\.\d)\d+/g, "$1");
 const P = (d, f, op = 1, ex = "") => (d ? `<path d="${d}" fill="${f}"${op < 1 ? ` opacity="${n(op)}"` : ""}${ex}/>` : "");
 const S = (d, c, w, op = 1, ex = "") => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${n(w)}" stroke-linecap="round" stroke-linejoin="round"${op < 1 ? ` opacity="${n(op)}"` : ""}${ex}/>` : "");
-const polyD = (a) => (a.length < 3 ? "" : "M" + a.map((p) => c2(p[0], p[1])).join("L") + "Z"), curve = (a, closed = true, ten = 0.9) => (a.length < 3 ? "" : short(LU.smoothPath(a.map((p) => [Math.round(p[0]), Math.round(p[1])]), closed, ten)));
+const polyD = (a) => (a.length < 3 ? "" : "M" + a.map((p) => c2(p[0], p[1])).join("L") + "Z"), curve = (a, closed = true, ten = 0.5) => (a.length < 3 ? "" : short(LU.smoothPath(a.map((p) => [Math.round(p[0]), Math.round(p[1])]), closed, ten)));
 const line = (a) => "M" + a.map((p) => c2(p[0], p[1])).join("L");
 // a wavelet: a sinuous sliver L long, w thick, a = its bend (px); all of one tone go into ONE path
 const wav = (x, y, L, w, a = 0) => { const x0 = x - L / 2; return `M${c2(x0, y)}c${c2(L * 0.33, -a - w * 0.5)} ${c2(L * 0.66, a - w * 0.5)} ${c2(L, 0)}c${c2(-L * 0.34, a + w)} ${c2(-L * 0.67, -a + w)} ${c2(-L, 0)}z`; };
@@ -50,7 +50,7 @@ function unproj(cam, px, py, h = 0) {
 }
 export const unproject = (view, px, py, h = 0, o = {}) => unproj(ctx(view, o.t ?? 0, o).cam, px, py, h);
 const ringPts = (r, h, amp, seed, cx, cy, sp, k = 56) => Array.from({ length: k }, (_, i) => { const a = (i / k) * TAU, q = r * (1 + amp * (Math.sin(a * 5 + seed) * 0.4 + Math.sin(a * 11 + seed * 2.3 + C.t * sp) * 0.35 + jit(seed * 31 + i, 0.35))), x = cx + Math.cos(a) * q, y = cy + Math.sin(a) * q; return [x, y, typeof h === "function" ? h(x, y) : h]; });
-const ring3 = (r, h, amp = 0, seed = 1, cx = 0, cy = 0, sp = 0) => { const pts = ringPts(r, h, amp, seed, cx, cy, sp); return pts.every((p) => C.cam.depth(p) > 20) ? curve(pts.map((p) => { const q = C.cam.project(p); return [q.x, q.y]; }), true, 1) : polyD(C.cam.poly(pts, 20)); };
+const ring3 = (r, h, amp = 0, seed = 1, cx = 0, cy = 0, sp = 0) => { const pts = ringPts(r, h, amp, seed, cx, cy, sp); return pts.every((p) => C.cam.depth(p) > 20) ? curve(pts.map((p) => { const q = C.cam.project(p); return [q.x, q.y]; }), true, 0.5) : polyD(C.cam.poly(pts, 20)); };
 
 // ---------------------------------------------------------------- moving marks: each mark is born, slides, thins out, and comes back somewhere else (no pop, no loop seam)
 // fn(P plan point, q screen point, i, e 0..1 its size now, sd seed of this life) paints it
@@ -58,7 +58,7 @@ function marks(cnt, seed, o, fn) {
   const { cam, base, t } = C, life = o.life ?? 3, V = C.o.vel ?? [0, 0], dr = o.drift ?? [9, 5], y0 = Math.max(0, (C.hor0 ?? 0) + 4), y1 = 1960;
   for (let i = 0; i < cnt; i++) {
     const c = t / life + hash(seed + i * 1.37), cy = Math.floor(c), u = c - cy, sd = seed + i * 7.13 + cy * 101.7, px = lerp(-90, 1170, hash(sd)), py = lerp(y0, y1, Math.pow(hash(sd + 1), o.pow ?? 1.35)), h = o.h ?? 0;
-    const p = unproj(base, px, py, h); if (!p) continue; const k = (u - 0.5) * life; let x = p[0] + (dr[0] - V[0]) * k, y = p[1] + (dr[1] - V[1]) * k;
+    let p = unproj(base, px, py, h); if (!p) continue; if (o.h == null) p = unproj(base, px, py, surfH(p[0], p[1])) ?? p; const k = (u - 0.5) * life; let x = p[0] + (dr[0] - V[0]) * k, y = p[1] + (dr[1] - V[1]) * k;
     if (C.b.ring > 0.01 && h === 0) { const rr = Math.hypot(x, y) || 1, g = C.b.ring * 60 * k * Math.pow(700 / Math.max(300, rr), 1.2), a = Math.atan2(y, x) + (g / rr) * 0.8, q2 = Math.max(80, rr - g); x = Math.cos(a) * q2; y = Math.sin(a) * q2; }
     const z = o.h == null ? surfH(x, y) : o.h; if (cam.depth([x, y, z]) < 26) continue; const q = cam.project([x, y, z]); if (q.x < -160 || q.x > 1240 || q.y > 2000 || q.y < -40) continue;
     fn([x, y], q, i, Math.pow(Math.sin(Math.PI * u), 0.6), sd);
@@ -69,11 +69,11 @@ const rOf = (p) => Math.hypot(p[0], p[1]), panX = (x) => C.v.cx + (x - LP.VIEWS[
 // the wavelets of every surface: dark troughs, pale crests, moon glints, warm glints near the lantern
 function wavelets(dense = 1, o = {}) {
   const T = new Tones(), lamp = C.o.lamp ?? (C.name.startsWith("BOAT") || C.name === "LINE" ? 1 - LU.threat() * 0.7 : 0), L0 = [178 + (C.o.dx ?? 0), C.o.dy ?? 0], road = C.vc.road;
-  marks(Math.round(270 * dense), 40 + C.seed, { pow: o.pow, life: 3.4 }, (p, q, i, e, sd) => {
-    const g = graze(q), inH = rOf(p) < 690, L = clamp(q.s * (26 + 46 * hash(sd + 3)), 16, 330) * (0.55 + 0.45 * e) * (o.L ?? 1), w = Math.max(1.6, L * lerp(0.05, 0.12, g) * (0.6 + 0.7 * hash(sd + 4))) * e, a = L * 0.07 * (hash(sd + 5) - 0.2);
-    const roll = hash(sd + 6), warm = lamp > 0.15 && Math.hypot(p[0] - L0[0], p[1] - L0[1]) < 330 && hash(sd + 7) < 0.42 * lamp;
+  marks(Math.round(400 * dense), 40 + C.seed, { pow: o.pow, life: 3.4 }, (p, q, i, e, sd) => {
+    const g = graze(q), inH = rOf(p) < 690, L = clamp(q.s * (14 + 44 * Math.pow(hash(sd + 3), 1.8)), 16, 270) * (0.55 + 0.45 * e) * (o.L ?? 1), w = Math.max(1.6, L * lerp(0.05, 0.12, g) * (0.6 + 0.7 * hash(sd + 4))) * e, a = L * 0.11 * (hash(sd + 5) - 0.15);
+    const roll = hash(sd + 6), warm = lamp > 0.15 && Math.hypot(p[0] - L0[0], p[1] - L0[1]) < 330 && hash(sd + 7) < 0.3 * lamp;
     T.add(warm ? "warm" : inH ? (roll < 0.34 ? "hd" : roll < 0.78 ? "hm" : roll < 0.93 ? "hp" : "gl") : roll < 0.36 ? "dk" : roll < 0.62 ? "md" : roll < 0.93 ? "pl" : "gl", wav(q.x, q.y, L, w, a));
-    if (road && Math.abs(q.x - panX(road)) < 60 + 200 * g && roll > 0.55) T.add("gl", wav(q.x + 6, q.y + w, L * 0.55, w * 0.8, a));
+    if (road && Math.abs(q.x - panX(road)) < 60 + 200 * g && roll > 0.68) T.add("gl", wav(q.x + 6, q.y + w, L * 0.55, w * 0.8, a));
   });
   const k = o.op ?? 1;
   return T.svg([["dk", mix(M.waterMid, M.waterFar, 0.45), 0.5 * k], ["hd", M.hole, 0.65 * k], ["md", M.waterMid, 0.55 * k], ["hm", mix(M.waterMid, M.waterFar, 0.4), 0.62 * k], ["hp", M.waterPale, 0.6 * k], ["pl", M.milk, 0.62 * k], ["gl", M.glint, 0.85 * k], ["warm", mix(E.lantern, M.waterMid, 0.18), 0.8 * k]]);
@@ -85,7 +85,7 @@ function moonRoad(mx, rows = 46) {
     const y = hor + 6 + (y1 - hor) * Math.pow((i + 0.5) / rows, 1.75), g = (y - hor) / (1920 - hor), wd = 26 + 210 * g, pl = unproj(C.cam, clamp(x0, 0, 1080), y, 0), d = pl ? rOf(pl) : 9e3, inH = d < 700, edge = Math.abs(d - 730) < 60;
     for (let j = 0; j < 3; j++) {
       const sd = 900 + i * 13 + j * 5, tw = 0.5 + 0.5 * Math.sin(t * (1.5 + 1.8 * hash(sd)) + hash(sd + 1) * TAU); if (inH ? hash(sd + 2) < 0.72 : j === 2 && hash(sd + 2) < 0.4) continue;
-      const bend = C.b.ring * 60 * Math.sin(y * 0.02 + t * 3) + C.b.swell * 26 * Math.sin(y * 0.03 - t * 2), x = x0 + jit(sd + 3, wd * 0.5) + bend + 9 * Math.sin(t * 1.3 + i), L = (18 + 120 * g) * (0.5 + hash(sd + 4)) * (0.5 + 0.7 * tw) * (edge ? 1.5 : 1), w = Math.max(1.8, 3 + 13 * g) * (0.35 + 0.75 * tw);
+      const bend = C.b.ring * 60 * Math.sin(y * 0.02 + t * 3) + C.b.swell * 26 * Math.sin(y * 0.03 - t * 2), x = x0 + jit(sd + 3, wd * 0.5) + bend + 9 * Math.sin(t * 1.3 + i), L = (30 + 130 * g) * (0.5 + hash(sd + 4)) * (0.5 + 0.7 * tw) * (edge ? 1.5 : 1), w = Math.max(2.4, 5 + 13 * g) * (0.35 + 0.75 * tw);
       T.add(inH ? "in" : j ? "b" : "a", wav(x, y, L, w, L * 0.05));
     }
   }
@@ -93,11 +93,12 @@ function moonRoad(mx, rows = 46) {
 }
 // the net of light on the sand (stroke curves on the plane h, cells c cm); keep(x, y) says where; win = [x0, x1, y0, y1] plan
 function net(c, h, win, keep, w = 3, sd = 7) {
-  const { cam, t } = C, node = (i, j) => { const s = i * 57.3 + j * 131.9 + sd; return [(i + (j % 2 ? 0.5 : 0)) * c + jit(s, c * 0.34) + c * 0.16 * Math.sin(t * 1.25 + hash(s + 1) * TAU), j * c * 0.86 + jit(s + 2, c * 0.3) + c * 0.16 * Math.cos(t * 1.05 + hash(s + 3) * TAU)]; };
-  let a = "", b = ""; const pr = (p) => cam.project([p[0], p[1], h]), bad = (p) => !keep(p[0], p[1]) || cam.depth([p[0], p[1], h]) < 30;
-  for (let j = Math.floor(win[2] / (c * 0.86)); j <= win[3] / (c * 0.86); j++) for (let i = Math.floor(win[0] / c); i <= win[1] / c; i++) {
-    const p = node(i, j); if (bad(p)) continue; const q = pr(p); if (q.x < -120 || q.x > 1200 || q.y < -60 || q.y > 1980) continue; const o = j % 2 ? 1 : 0;
-    [[i + 1, j], [i + o, j + 1], [i + o - 1, j + 1]].forEach(([k, l], m) => { const hs = hash(i * 3.1 + j * 7.7 + m * 19 + sd); if (hs < 0.3) return; const e = node(k, l); if (bad(e)) return; const r = pr(e), mx = (q.x + r.x) / 2 + (r.y - q.y) * 0.22 * (m - 1 || 0.6), my = (q.y + r.y) / 2 - (r.x - q.x) * 0.1, d = `M${r0(q.x)},${r0(q.y)}Q${r0(mx)},${r0(my)} ${r0(r.x)},${r0(r.y)}`; if (hs < 0.62) a += d; else b += d; });
+  const { cam, t } = C, R = c * 0.577, vx = (x, y) => { const k = Math.round((x / c) * 2) * 31.7 + Math.round(y / R * 2) * 113.3 + sd; return [x + jit(k, c * 0.15) + c * 0.1 * Math.sin(t * 1.25 + hash(k + 1) * TAU), y + jit(k + 2, c * 0.15) + c * 0.1 * Math.cos(t * 1.05 + hash(k + 3) * TAU)]; };
+  let a = "", b = ""; const bad = (p) => !keep(p[0], p[1]) || cam.depth([p[0], p[1], h]) < 30;
+  for (let j = Math.floor(win[2] / (R * 1.5)); j <= win[3] / (R * 1.5); j++) for (let i = Math.floor(win[0] / c); i <= win[1] / c; i++) {
+    const x = (i + (j % 2 ? 0.5 : 0)) * c, y = j * R * 1.5; if (bad([x, y])) continue; const hs = hash(i * 3.1 + j * 7.7 + sd), g = cam.project([x, y, h]); if (g.x < -100 || g.x > 1180 || g.y < -40 || g.y > 1980 || hs < 0.06) continue;
+    const v = Array.from({ length: 6 }, (_, m) => { const an = (m + 0.5) * TAU / 6, q = vx(x + Math.cos(an) * R, y + Math.sin(an) * R); return bad(q) ? null : cam.project([q[0], q[1], h]); }); if (v.some((q) => !q)) continue;
+    const md = v.map((q, m) => { const e = v[(m + 1) % 6]; return [(q.x + e.x) / 2, (q.y + e.y) / 2]; }), d = `M${r0(md[5][0])},${r0(md[5][1])}` + v.map((q, m) => `Q${r0(q.x)},${r0(q.y)} ${r0(md[m][0])},${r0(md[m][1])}`).join(""); if (hs < 0.55) a += d; else b += d;
   }
   return [a, b, w];
 }
@@ -105,19 +106,19 @@ const netSvg = ([a, b, w], col, op) => S(a, col, w * 0.6, op * 0.8) + S(b, col, 
 
 // ---------------------------------------------------------------- sky, moon, clouds, shore (painted in px of the untouched view; a pushed camera carries them along)
 function moonDisc(x, y, r) {
-  const c = (rr, sd, a = 0.018, cx = x, cy = y) => curve(Array.from({ length: 16 }, (_, i) => { const an = (i / 16) * TAU, q = rr * (1 + jit(sd + i, a)); return [cx + Math.cos(an) * q, cy + Math.sin(an) * q]; }), true, 1), cr = mix(M.moonDisc, M.moonHalo, 0.28);
-  let s = P(c(r * 1.98, 5, 0.03), M.moonHalo, 0.16) + P(c(r * 1.48, 25, 0.03), M.moonHalo, 0.26) + P(c(r, 45), M.moonDisc) + P(c(r * 0.9, 65, 0.03, x + r * 0.05, y + r * 0.05), mix(M.moonDisc, M.moonHalo, 0.09));
+  const c = (rr, sd, a = 0.01, cx = x, cy = y) => curve(Array.from({ length: 16 }, (_, i) => { const an = (i / 16) * TAU, q = rr * (1 + jit(sd + i, a)); return [cx + Math.cos(an) * q, cy + Math.sin(an) * q]; }), true, 0.5), cr = mix(M.moonDisc, M.moonHalo, 0.28);
+  let s = P(c(r * 1.98, 5, 0.012), M.moonHalo, 0.16) + P(c(r * 1.48, 25, 0.012), M.moonHalo, 0.26) + P(c(r, 45), M.moonDisc) + P(c(r * 0.9, 65, 0.015, x + r * 0.05, y + r * 0.05), mix(M.moonDisc, M.moonHalo, 0.09));
   for (const [a, b, q] of [[-0.42, -0.5, 0.13], [0.3, -0.62, 0.09], [0.62, -0.2, 0.16], [-0.62, 0.05, 0.1], [0.1, 0.16, 0.12], [-0.18, 0.62, 0.17], [0.52, 0.42, 0.1], [-0.1, -0.14, 0.06], [0.24, 0.72, 0.07]]) s += P(c(r * q, 80 + a * 10, 0.1, x + a * r, y + b * r), cr, 0.75);
   return s;
 }
 function clouds(y0, y1, cnt = 5) {
   const { t } = C; let a = "", b = "", curl = "";
   for (let i = 0; i < cnt; i++) {
-    const w = 240 + 220 * hash(i + 610), x = -300 + ((hash(i + 600) * 1700 + t * (5 + 5 * hash(i + 620))) % 1700), y = lerp(y0, y1, (i + 0.5) / cnt) + jit(i + 630, 26);
-    a += wav(x, y, w, 15 + 8 * hash(i + 640), 5); b += wav(x + w * 0.2, y - 13, w * 0.52, 11, 3) + wav(x - w * 0.34, y + 15, w * 0.44, 8, 3);
-    if (i % 2 === 0) { const r = 15 + 8 * hash(i + 650), cx = x + w * 0.24, cy = y - 14; curl += `M${c2(cx + r * 1.3, cy + 4)}q${c2(4, -r * 1.7)} ${c2(-r, -r * 1.55)}q${c2(-r * 1.2, r * 0.3)} ${c2(-r * 0.4, r * 1.05)}q${c2(r * 0.7, 2)} ${c2(r * 0.5, -r * 0.5)}`; }
+    const w = 300 + 300 * hash(i + 610), x = -300 + ((hash(i + 600) * 1700 + t * (5 + 5 * hash(i + 620))) % 1700), y = lerp(y0, y1, (i + 0.5) / cnt) + jit(i + 630, 26);
+    a += wav(x, y, w, 26 + 12 * hash(i + 640), 6); b += wav(x + w * 0.16, y - 15, w * 0.6, 15, 3) + wav(x - w * 0.34, y + 17, w * 0.5, 11, 3);
+    if (i % 2 === 0) { const r = 24 + 10 * hash(i + 650), cx = x + w * 0.3, cy = y - 12; curl += `M${c2(cx - r * 4.4, cy + 9)}C${c2(cx - r * 2, cy + 6)} ${c2(cx + r * 1.5, cy + r * 0.5)} ${c2(cx + r * 1.15, cy - r * 0.7)}C${c2(cx + r * 0.9, cy - r * 1.8)} ${c2(cx - r * 0.8, cy - r * 1.7)} ${c2(cx - r * 0.7, cy - r * 0.6)}C${c2(cx - r * 0.6, cy + r * 0.1)} ${c2(cx + r * 0.4, cy)} ${c2(cx + r * 0.35, cy - r * 0.65)}`; }
   }
-  return P(a, M.cloud, 0.85) + P(b, mix(M.cloud, M.sky2, 0.35), 0.8) + S(curl, mix(M.cloud, M.sky2, 0.55), 5, 0.8);
+  return P(a, M.cloud, 0.85) + P(b, mix(M.cloud, M.sky2, 0.5), 0.8) + S(curl, mix(M.cloud, M.sky2, 0.6), 6.5, 0.85);
 }
 function stars(y1, cnt = 26) { let s = ""; for (let i = 0; i < cnt; i++) { const r = (1.7 + 2.6 * hash(i + 520)) * (0.75 + 0.35 * Math.sin(C.t * (1 + 2 * hash(i + 530)) + i)), x = hash(i + 500) * 1080, y = 20 + hash(i + 510) * (y1 - 40); s += `M${c2(x - r, y)}l${c2(r, -r * 1.25)} ${c2(r, r * 1.25)} ${c2(-r, r * 1.25)}z`; } return P(s, M.star, 0.9); }
 function skyBands(y1, y2 = y1 + 6) {
@@ -132,7 +133,7 @@ function palm(x, y, h, sd) {
 }
 function shore(y) {
   const { vc } = C, big = C.name.startsWith("FLAT"); let s = "";
-  for (const [a, b, h] of vc.hills ?? []) { const N = 12, pts = Array.from({ length: N + 1 }, (_, i) => { const u = i / N; return [lerp(a, b, u), y - h * Math.pow(Math.sin(Math.PI * clamp(u * 0.94 + 0.03)), 0.5) * (0.72 + 0.4 * hash(a + i * 3.3))]; }); s += P(curve([[a, y + 5], ...pts, [b, y + 5]], true, 0.8), M.shore) + P(curve([[a + 40, y + 5], ...pts.slice(2, -2).map(([x, q]) => [x, q + (y - q) * 0.45]), [b - 40, y + 5]], true, 0.8), M.palm, 0.8); }
+  for (const [a, b, h] of vc.hills ?? []) { const N = 12, pts = Array.from({ length: N + 1 }, (_, i) => { const u = i / N; return [lerp(a, b, u), y - h * Math.pow(Math.sin(Math.PI * clamp(u * 0.94 + 0.03)), 0.5) * (0.72 + 0.4 * hash(a + i * 3.3))]; }); s += P(curve([[a, y + 5], ...pts, [b, y + 5]], true, 0.5), M.shore) + P(curve([[a + 40, y + 5], ...pts.slice(2, -2).map(([x, q]) => [x, q + (y - q) * 0.45]), [b - 40, y + 5]], true, 0.5), M.palm, 0.8); }
   (vc.palms ?? []).forEach((x, i) => { s += palm(x, y - 8, (big ? 72 : 60) * (0.8 + 0.5 * hash(i + 70)), i * 13 + 71); });
   if (vc.house != null) {
     const x = vc.house, f = big ? 1.25 : 1, box = (hx, w, h) => P(`M${r0(hx - w / 2)},${r0(y)}v${r0(-h)}h${r0(w)}v${r0(h)}z`, M.roof) + P(`M${r0(hx - w * 0.66)},${r0(y - h)}l${r0(w * 0.22)},${r0(-h * 0.7)}h${r0(w * 0.88)}l${r0(w * 0.22)},${r0(h * 0.7)}z`, M.palm);
@@ -160,7 +161,7 @@ function weed(x, y, h, sd, col, k = 4) {   // tall wavy leaves, always swaying
   let a = "", b = ""; for (let i = 0; i < k; i++) { const xx = x + (i - (k - 1) / 2) * h * 0.13, hh = h * (0.6 + 0.45 * hash(sd + i)), w = h * 0.05, pts = Array.from({ length: 6 }, (_, j) => { const u = j / 5; return [xx + Math.sin(u * 5 + sd + i * 1.4 + C.t * 1.1) * h * 0.055 * (0.3 + u) + jit(sd + i, h * 0.1) * u, y - hh * u]; }), d = short(LU.taper(pts, w, w * 0.3, w * 1.1, sd + i)); if (i % 2) a += d; else b += d; }
   return P(a, mix(col, M.underDeep, 0.42)) + P(b, col);
 }
-const stones = (list) => { let a = "", b = ""; for (const [x, y, r, sd] of list) { a += curve(Array.from({ length: 8 }, (_, i) => { const an = (i / 8) * TAU, q = r * (1 + jit(sd + i, 0.16)); return [x + Math.cos(an) * q, y + Math.sin(an) * q * 0.5]; }), true, 1); b += wav(x - r * 0.1, y - r * 0.24, r * 1.1, r * 0.28, 0); } return P(a, M.reef, 0.9) + P(b, M.reefLit, 0.95); };
+const stones = (list) => { let a = "", b = ""; for (const [x, y, r, sd] of list) { a += curve(Array.from({ length: 8 }, (_, i) => { const an = (i / 8) * TAU, q = r * (1 + jit(sd + i, 0.16)); return [x + Math.cos(an) * q, y + Math.sin(an) * q * 0.5]; }), true, 0.5); b += wav(x - r * 0.1, y - r * 0.24, r * 1.1, r * 0.28, 0); } return P(a, M.reef, 0.9) + P(b, M.reefLit, 0.95); };
 
 // ---------------------------------------------------------------- the breath on the surface
 // an arc of foam lying on the surface: radius r, middle angle an, half width sw (rad), thickness th cm; fall = how much the radius drops along it
@@ -170,12 +171,13 @@ function arcMark(T, tone, r, an, sw, th, fall = 0, hf = surfH) {
     const u = i / K, a = an + (u - 0.5) * 2 * sw, q = r - fall * (u - 0.5), w = th * Math.sin(Math.PI * clamp(u * 0.94 + 0.03)), p1 = [Math.cos(a) * (q + w), Math.sin(a) * (q + w)], p2 = [Math.cos(a) * (q - w), Math.sin(a) * (q - w)], z = hf(...p1);
     if (C.cam.depth([...p1, z]) < 40 || C.cam.depth([...p2, z]) < 40) return; const a1 = C.cam.project([...p1, z]), a2 = C.cam.project([...p2, z]); if (Math.hypot(a1.x - a2.x, a1.y - a2.y) < 2.2 && i % K) { a1.y -= 1.1; a2.y += 1.1; } L.push([a1.x, a1.y]); R.push([a2.x, a2.y]);
   }
-  const all = L.concat(R.reverse()); if (all.every(([x]) => x < -30) || all.every(([x]) => x > 1110) || all.every(([, y]) => y < -30) || all.every(([, y]) => y > 1950)) return; T.add(tone, curve(all, true, 0.9));
+  const wp = Math.hypot(L[2][0] - R[2][0], L[2][1] - R[2][1]), len = Math.hypot(L[4][0] - L[0][0], L[4][1] - L[0][1]); if (wp > 26 || len > 420) { if (len > 420 * 1.6 && sw > 0.012) return arcMark(T, tone, r, an, sw * 0.5, th * 0.6, fall * 0.5, hf); const q = Math.min(1, 26 / wp); for (let i = 0; i <= K; i++) { const mx = (L[i][0] + R[i][0]) / 2, my = (L[i][1] + R[i][1]) / 2; L[i] = [mx + (L[i][0] - mx) * q, my + (L[i][1] - my) * q]; R[i] = [mx + (R[i][0] - mx) * q, my + (R[i][1] - my) * q]; } }
+  const all = L.concat(R.reverse()); if (all.every(([x]) => x < -30) || all.every(([x]) => x > 1110) || all.every(([, y]) => y < -30) || all.every(([, y]) => y > 1950)) return; T.add(tone, curve(all, true, 0.5));
 }
 // the swell: glassy steps climb over the hole, long highlights slide off the dome
 function swellSvg() {
   const { b, t } = C; if (b.swell < 0.02) return ""; let s = ""; const a = b.swell, rs = C.name === "HIGH" ? [640, 500, 360, 210] : [660, 540, 420, 300, 180];
-  rs.forEach((r, i) => { s += P(ring3(r * (1 + 0.012 * Math.sin(t * 2 + i)), surfH, 0.012, i + 3, 0, 0, 1.4), mix(M.waterMid, M.milk, 0.1 + 0.12 * i), 0.24 * a); });
+  rs.forEach((r, i) => { s += P(ring3(r * (1 + 0.012 * Math.sin(t * 2 + i)), surfH, 0.012, i + 3, 0, 0, 1.4), mix(M.waterMid, M.waterPale, 0.2 + 0.16 * i), (isLow() ? 0.13 : 0.26) * a); });
   const T = new Tones(); for (let k = 0; k < 7; k++) { const u = fr(t * 0.24 + k / 7), r = 90 + 1050 * u, e = Math.sin(Math.PI * u) * a; for (let j = 0; j < 9; j++) { const sd = k * 31 + j * 7 + 300; arcMark(T, j % 3 ? "p" : "g", r * (1 + jit(sd + 2, 0.04)), (j / 9) * TAU + hash(sd) * 0.9 + k, 0.1 + 0.16 * hash(sd + 1), (5 + 9 * hash(sd + 3)) * e); } }
   return s + T.svg([["p", M.milk, 0.6], ["g", M.glint, 0.9]]);
 }
@@ -224,22 +226,22 @@ function burst(x, y, r, u, sq) { const a = r * (0.9 + 1.7 * u), b = a * (0.2 + s
 export function rings(list, t = 0, sq = 0.3) {
   let a = "", b = ""; list.forEach((it, j) => { const k = it.k ?? 60, life = it.life ?? 2.2, age0 = t - (it.t0 ?? 0); if (age0 < 0) return; const age = it.every ? age0 % it.every : age0;
     for (let i = 0; i < (it.n ?? 3); i++) { const u = (age - i * 0.3) / life; if (u <= 0 || u >= 1) continue; const r = k * (0.25 + 1.3 * (1 - Math.exp(-2.6 * u))); for (let m = 0; m < 5; m++) { const a0 = (m / 5) * TAU + j + i * 0.8 + 0.25 * t, a1 = a0 + (0.4 + 0.7 * hash(j * 7 + i * 3 + m)) * (1 - u * 0.6), d = `M${c2(it.x + Math.cos(a0) * r, it.y + Math.sin(a0) * r * sq)}A${c2(r, r * sq)} 0 0 1 ${c2(it.x + Math.cos(a1) * r, it.y + Math.sin(a1) * r * sq)}`; if (u < 0.45) a += d; else b += d; } } });
-  return S(a, M.foam, 4.4, 0.85) + S(b, M.foamD, 3, 0.6);
+  return S(a, M.foam, 3.6, 0.85) + S(b, M.foamD, 3, 0.75);
 }
 
 // ---------------------------------------------------------------- the 3D water views (LINE, BOAT-*, HIGH, RIM, FLAT*, CLEAR)
 const isLow = () => C.name.startsWith("BOAT") || C.name === "LINE";
 function waterBase() {
   const { hor, v, name } = C; let s = "";
-  const tones = [M.waterFar, mix(M.waterFar, M.waterMid, 0.55), M.waterMid, mix(M.waterMid, M.waterPale, 0.55), M.waterPale, mix(M.waterPale, M.milkD, 0.5), mix(M.waterPale, M.milk, 0.55)], cut = [0, 0.03, 0.085, 0.17, 0.32, 0.55, 0.85];
+  const tones = [M.waterFar, mix(M.waterFar, M.waterMid, 0.55), M.waterMid, mix(M.waterMid, M.waterPale, 0.55), M.waterPale, mix(M.waterPale, M.milkD, 0.45), mix(M.waterPale, M.milkD, 0.8)], cut = [0, 0.03, 0.085, 0.17, 0.32, 0.55, 0.85];
   if (hor == null) s += `<rect width="1080" height="1920" fill="${mix(M.waterPale, M.waterMid, 0.35)}"/>`;
   else tones.forEach((c, i) => { const y = hor + cut[i] * v.F; if (y > 1920) return; const amp = i ? 3 + i * 5 : 0; s += P(y < 0 ? "M0,0H1080V1920H0Z" : `M-10,1930V${r0(y)}` + Array.from({ length: 8 }, (_, j) => `Q${r0(-10 + j * 140 + 70)},${r0(y + (j % 2 ? amp : -amp) + amp * 0.5 * Math.sin(C.t * 0.7 + j + i))} ${r0(-10 + (j + 1) * 140)},${r0(y)}`).join("") + "V1930Z", c); });
-  if (!isLow()) s += P(ring3(1330, -30, 0.05, 11), mix(M.waterPale, M.milk, 0.22), 0.7) + P(ring3(1060, -30, 0.04, 12), mix(M.waterPale, M.milk, 0.45), 0.8);
+  if (!isLow()) s += P(ring3(1330, -30, 0.05, 11), mix(M.waterPale, M.milkD, 0.3), 0.7) + P(ring3(1060, -30, 0.04, 12), mix(M.waterPale, M.milkD, 0.75), 0.8);
   return s;
 }
 function holeSvg() {   // the shallows' bright lip, the rock edge, the black
-  const { b, name } = C, h = -20; let s = P(ring3(852, h - 6, 0.022, 21), mix(M.milkD, M.sandD, 0.3), 0.9) + P(ring3(826, h, 0.02, 22), mix(M.milk, M.sand, 0.5), 0.95) + P(ring3(800, h, 0.016, 23), mix(M.milk, M.sandLit, 0.45 + 0.5 * b.sink)) + P(ring3(716, h, 0.014, 24), mix(M.sandD, M.holeRim, 0.35)) + P(ring3(700, h, 0.012, 24), M.holeRim);
-  if (isLow()) return s + P(ring3(684, 0, 0.02, 25), mix(M.holeRim, M.waterFar, 0.42)) + P(ring3(560, 0, 0.03, 26), mix(M.hole, M.waterFar, 0.4)) + P(ring3(330, 0, 0.05, 27), mix(M.hole, M.waterFar, 0.28));
+  const { b, name } = C, low = isLow(), h = low ? surfH(730, 0) : -20; let s = P(ring3(low ? 980 : 852, h - (low ? 0 : 6), 0.022, 21), mix(M.milkD, M.sandD, 0.3), 0.9) + P(ring3(low ? 900 : 826, h, 0.02, 22), mix(M.milk, M.sand, 0.5), 0.95) + P(ring3(low ? 860 : 800, h, 0.016, 23), mix(M.milk, M.sandLit, 0.45 + 0.5 * b.sink)) + P(ring3(716, h, 0.014, 24), mix(M.sandD, M.holeRim, 0.35)) + P(ring3(700, h, 0.012, 24), M.holeRim);
+  if (low) return s + P(ring3(684, surfH, 0.02, 25), mix(M.holeRim, M.waterFar, 0.5)) + P(ring3(560, surfH, 0.03, 26), mix(M.hole, M.waterFar, 0.55)) + P(ring3(330, surfH, 0.05, 27), mix(M.hole, M.waterFar, 0.42));
   const id = LU.uid("hw"); s += `<clipPath id="${id}"><path d="${ring3(700, h, 0.012, 24)}"/></clipPath><g clip-path="url(#${id})">` + P(ring3(692, -46, 0.02, 25), M.holeWall, 0.8) + P(ring3(686, -86, 0.02, 26), mix(M.holeWall, M.hole, 0.5)) + P(ring3(680, -135, 0.02, 27), M.hole);
   if (name === "HIGH") return s + P(ring3(560, -60, 0.03, 28), mix(M.hole, "#000000", 0.25), 0.7) + "</g>";
   let d = ""; for (let i = 0; i < 64; i++) { const a = (i / 64) * TAU + jit(i + 80, 0.03), p = [Math.cos(a) * 696, Math.sin(a) * 696, -24], q = [Math.cos(a + 0.01) * 690, Math.sin(a + 0.01) * 690, -30 - 70 * hash(i + 81)]; if (C.cam.depth(p) < 40) continue; const u = C.cam.project(p), w = C.cam.project(q); d += `M${c2(u.x, u.y)}L${c2(w.x, w.y)}`; }
@@ -255,7 +257,7 @@ const BOT = {   // per view: moonlit pool [x, y, R, r], ripple window + step, ne
 };
 function bottom() {   // what we see on the sand: the moonlit pool, ripples, stones, the net of light
   const { name, cam } = C, Q = BOT[name]; if (!Q) return ""; let s = ""; const F = name === "FLAT", HI = name === "HIGH", NEAR = F || name === "CLEAR", { win, st } = Q;
-  if (Q.pool) { const [x, y, R, r] = Q.pool; s += P(ring3(R, -48, 0.08, 31, x, y), mix(M.milk, M.sandLit, 0.35), 0.5) + P(ring3(r, -48, 0.1, 32, x, y), M.sandLit, 0.62); }
+  if (Q.pool) { const [x, y, R, r] = Q.pool; s += P(ring3(R, -48, 0.08, 31, x, y), mix(M.milkD, M.sandLit, 0.35), 0.55) + P(ring3(r, -48, 0.1, 32, x, y), mix(M.milk, M.sandLit, 0.45), 0.6); }
   let d1 = "", d2 = "";
   for (let x = win[0], i = 0; x < win[1]; x += st * (0.75 + 0.5 * hash(i + 41)), i++) for (let y = win[2] + jit(i, st * 4); y < win[3]; y += st * 7) {
     const pts = []; for (let k = 0; k <= 4; k++) { const yy = y + k * st * 1.35, xx = x + Math.sin(yy / (st * 3.1) + i * 1.7) * st * 0.42 + (NEAR ? (yy * yy) / 2600 : 0), p = [xx, yy, LP.sandH(xx, yy)]; if (!outside(xx, yy) || cam.depth(p) < 40) break; const q = cam.project(p); pts.push([q.x, q.y]); }
@@ -283,13 +285,13 @@ function cornerReef(l = 1, r = 1, low = 0) {   // near coral in the lower corner
 const wlBase = () => WL - (C?.b.level ?? 0) * SS;
 const wlSplit = (x, t = C.t) => { const a = Math.abs(Math.sin(x * 0.0131 + t * 0.9)), b = Math.abs(Math.sin(x * 0.0093 - t * 0.62 + 1.1)); return wlBase() + 11 - 13 * Math.pow(a, 0.7) - 9 * Math.pow(b, 0.8) + 4 * Math.sin(x * 0.041 + t * 2.4) - 26 * C.b.swell * Math.exp(-(((x - 540) / 330) ** 2)) + 20 * C.b.sink * Math.exp(-(((x - 540) / 260) ** 2)); };
 const wlPts = (f, x0 = -20, x1 = 1100, st = 28) => { const a = []; for (let x = x0; x <= x1; x += st) a.push([x, f(x)]); return a; };
-const mouth = (rx, ry, sd, amp = 0.02, cy = 1660) => curve(Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * TAU, q = 1 + jit(sd + i, amp); return [540 + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q]; }), true, 1);
+const mouth = (rx, ry, sd, amp = 0.02, cy = 1660) => curve(Array.from({ length: 30 }, (_, i) => { const a = (i / 30) * TAU, q = 1 + jit(sd + i, amp); return [540 + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q]; }), true, 0.5);
 function rays(list, y0, l0, ax, dxf, op) {   // hard-edged fans of moonlight
   const { t } = C; let s = ""; list.forEach(([x, w], i) => { const sw = 26 * Math.sin(t * 0.45 + i * 1.9), l = l0 + 0.35 * l0 * hash(i + 40), x1 = x + (x - ax) * dxf + sw, yt = typeof y0 === "function" ? y0(x) + 6 : y0, x0 = x + sw * 0.4; s += P(polyD([[x0 - w * 0.32, yt], [x0 + w * 0.32, yt], [x1 + w * 0.95, yt + l], [x1 - w * 0.75, yt + l + 20]]), M.ray, op + 0.06 * Math.sin(t * 0.9 + i * 2.1)) + P(polyD([[x0 - w * 0.12, yt], [x0 + w * 0.2, yt], [x1 + w * 0.5, yt + l * 0.8], [x1 - w * 0.1, yt + l * 0.82]]), M.ray, op + 0.02); }); return s;
 }
 function splitBack() {
   const { t } = C, w0 = wlBase(); let s = skyBands(960, 1140) + stars(720, 34) + clouds(60, 700, 7) + moonDisc(...C.vc.moon);
-  s += P(curve([[-20, 1140], [-20, 868], [60, 858], [150, 872], [260, 880], [330, 905], [340, 1140]], true, 0.7), M.shore, 0.9) + P(curve([[760, 1140], [790, 890], [880, 872], [960, 846], [1040, 838], [1100, 850], [1100, 1140]], true, 0.7), M.shore, 0.9) + palm(70, 866, 74, 71) + palm(118, 872, 58, 72) + palm(1040, 846, 66, 95);
+  const sh = w0 - 14; s += P(curve([[-20, 1140], [-20, sh - 46], [60, sh - 58], [150, sh - 44], [260, sh - 30], [380, sh - 8], [400, 1140]], true, 0.5) + curve([[700, 1140], [720, sh - 6], [850, sh - 34], [960, sh - 52], [1040, sh - 60], [1100, sh - 48], [1100, 1140]], true, 0.5), M.shore) + palm(64, sh - 46, 84, 71) + palm(116, sh - 40, 66, 72) + palm(1034, sh - 50, 78, 95);
   const cols = [M.underTop, mix(M.underTop, M.underMid, 0.4), mix(M.underTop, M.underMid, 0.75), M.underMid, mix(M.underMid, M.underDeep, 0.4), mix(M.underMid, M.underDeep, 0.75)]; s += P(line(wlPts(wlSplit)) + "V1930H-20Z", cols[0]);
   [70, 180, 310, 440, 560].forEach((dy, i) => { s += P(`M-20,1930V${r0(w0 + dy)}` + Array.from({ length: 6 }, (_, j) => `Q${r0(-20 + j * 187 + 93)},${r0(w0 + dy + (j % 2 ? 34 : -30) + jit(i * 7 + j, 14) + 6 * Math.sin(t * 0.5 + j + i))} ${r0(-20 + (j + 1) * 187)},${r0(w0 + dy + jit(i * 5 + j, 12))}`).join("") + "V1930Z", cols[i + 1]); });
   // rock walls far back, both sides, so the deep has an edge
@@ -299,7 +301,7 @@ function splitBack() {
   let d1 = "", d2 = ""; for (let i = 0; i < 40; i++) { const k = 1.16 + 0.12 * Math.floor(i / 5), a = 0.12 + ((i % 5) / 5) * 2.95 + jit(i + 3, 0.12), sw = 0.16 + 0.12 * hash(i + 4), d = short(LU.taper(Array.from({ length: 6 }, (_, j) => { const an = a + (j / 5) * sw * 2.2, q = k * (1 + 0.012 * Math.sin(j * 2.4 + i)); return [540 + Math.cos(an) * 440 * q, 1660 + Math.sin(an) * 118 * q * (1 + (k - 1) * 0.9)]; }), 1, 1, 11, i)); if (i % 2) d1 += d; else d2 += d; } s += P(d1, M.sandD, 0.55) + P(d2, M.sandLit, 0.8);
   s += stones([[205, 1765, 26, 3], [330, 1822, 15, 14], [760, 1800, 20, 25], [872, 1758, 25, 36], [470, 1800, 9, 47], [560, 1862, 22, 58], [660, 1838, 9, 69], [150, 1700, 12, 70], [930, 1690, 14, 81], [400, 1880, 11, 92], [820, 1868, 12, 93], [250, 1870, 10, 94]]);
   const id = LU.uid("mo"), rim = mouth(440, 105, 72, 0.014); s += P(mouth(462, 116, 71, 0.018), M.sandD) + P(rim, M.holeRim) + `<clipPath id="${id}"><path d="${rim}"/></clipPath><g clip-path="url(#${id})">` + P(mouth(436, 104, 73, 0.03, 1686), M.holeWall, 0.8) + P(mouth(424, 100, 74, 0.03, 1708), mix(M.holeRim, M.hole, 0.6)) + P(mouth(410, 96, 75, 0.04, 1728), M.hole) + S(Array.from({ length: 26 }, (_, i) => { const a = Math.PI * (1.03 + 0.94 * (i / 25)), x = 540 + Math.cos(a) * 438; return `M${r0(x)},${r0(1660 + Math.sin(a) * 104)}l${r0((540 - x) * 0.03)},${r0(16 + 26 * hash(i + 6))}`; }).join(""), M.hole, 4, 0.6) + "</g>";
-  return s + rays([[90, 60], [235, 96], [395, 70], [600, 120], [800, 84], [985, 70]], wlSplit, 470, 700, 0.52, 0.15);
+  return s + rays([[90, 60], [235, 96], [395, 70], [600, 120], [800, 84], [985, 70]], wlSplit, 520, 700, 0.52, 0.2);
 }
 function streaksDown(f, cnt) { const { t, b } = C; if (b.ring < 0.02) return ""; let d = "", d2 = ""; for (let i = 0; i < cnt; i++) { const c = t * (0.8 + 0.6 * hash(i + 470)) + hash(i + 471), u = Math.pow(fr(c), 1.6), sd = i * 5.3 + Math.floor(c) * 13, p = [0, 0.05, 0.1].map((k) => f(clamp(u + k), sd)), q = `M${c2(...p[0])}Q${c2(...p[1])} ${c2(...p[2])}`; if (i % 3) d += q; else d2 += q; } return S(d, M.ray, 4, 0.6 * b.ring) + S(d2, M.foam, 6, 0.55 * b.ring); }
 function smallBubbles(cnt, y0, y1) { const { t } = C, B = new Tones(); for (let i = 0; i < cnt; i++) { const c = t * (0.07 + 0.05 * hash(i + 460)) + hash(i + 461), u = fr(c), sd = i * 3.1 + Math.floor(c) * 17; lump(B, 40 + 1000 * hash(sd) + 9 * Math.sin(t * 2 + i), lerp(y0, y1, u), 4 + 8 * hash(sd + 1)); } return B.svg([["skin", M.bubble, 0.3], ["hi", M.foam, 0.9]]) + S(B.m.get("rim") ?? "", M.bubble, 2.2, 0.8); }
@@ -311,7 +313,7 @@ function splitWater() {   // strokes just under the surface, small bubbles alway
 function shelf() {   // shot 37: the sand shelf on the right where the boy stands (top y 1290)
   if (!C.o.shelf) return ""; const top = [[1100, 1296], [1000, 1288], [880, 1292], [770, 1290], [690, 1302], [640, 1330]], e = [[628, 1380], [652, 1450], [636, 1530], [676, 1600], [700, 1680], [1100, 1700]];
   return P(polyD([...top, ...e]), M.reef) + P(polyD([[640, 1330], [628, 1380], [652, 1450], [636, 1530], [676, 1600], [744, 1600], [730, 1480], [752, 1400], [720, 1340]]), mix(M.reef, M.holeRim, 0.5)) + P(polyD([[770, 1440], [960, 1420], [1100, 1436], [1100, 1470], [930, 1462], [780, 1478]]), M.reefLit, 0.45) + P(polyD([[800, 1560], [990, 1540], [1100, 1552], [1100, 1580], [900, 1590]]), M.reefLit, 0.35)
-    + P(curve([...top, [636, 1352], [700, 1356], [800, 1344], [930, 1352], [1100, 1346]], true, 0.6), M.sand) + P(curve([[1100, 1296], [1000, 1288], [880, 1292], [770, 1290], [690, 1302], [720, 1316], [850, 1312], [1100, 1322]], true, 0.6), M.sandLit) + S(line([...top, ...e.slice(0, 5)]), E.ink, 3, 0.6) + weed(1050, 1300, 90, 41, M.coral, 3);
+    + P(curve([...top, [636, 1352], [700, 1356], [800, 1344], [930, 1352], [1100, 1346]], true, 0.5), M.sand) + P(curve([[1100, 1296], [1000, 1288], [880, 1292], [770, 1290], [690, 1302], [720, 1316], [850, 1312], [1100, 1322]], true, 0.5), M.sandLit) + S(line([...top, ...e.slice(0, 5)]), E.ink, 3, 0.6) + weed(1050, 1300, 90, 41, M.coral, 3);
 }
 function splitFront() {
   const v = violet(); return weed(52, 1560, 215, 11, M.coral, 4) + antler(140, 1580, 130, 14, v) + rock(40, 1660, 210, 130, 3) + weed(36, 1800, 180, 15, M.coral, 4) + rock(70, 1940, 240, 180, 21) + rock(178, 1945, 90, 90, 25)
@@ -329,16 +331,16 @@ export function split(above, below, t = 0, o = {}) {
 // ---------------------------------------------------------------- UNDER: the skin of the water from below, the rock ring, the black
 function underSvg() {
   const { cam, t, b } = C; let s = "";
-  const cols = [M.underTop, mix(M.underTop, M.underMid, 0.5), M.underMid, mix(M.underMid, M.underDeep, 0.5), M.underDeep], ys = [-20, 470, 700, 900, 1080]; cols.forEach((c, i) => { s += P(`M-20,1930V${r0(ys[i])}` + Array.from({ length: 6 }, (_, j) => `Q${r0(j * 187 + 73)},${r0(ys[i] + (j % 2 ? 26 : -26) + 7 * Math.sin(t * 0.6 + i + j))} ${r0(j * 187 + 167)},${r0(ys[i] + jit(i + j, 14))}`).join("") + "V1930Z", c); });
+  const cols = [M.underTop, mix(M.underTop, M.underMid, 0.5), M.underMid, mix(M.underMid, M.underDeep, 0.5), M.underDeep], ys = [-20, 640, 860, 1020, 1180]; cols.forEach((c, i) => { s += P(`M-20,1930V${r0(ys[i])}` + Array.from({ length: 6 }, (_, j) => `Q${r0(j * 187 + 73)},${r0(ys[i] + (j % 2 ? 26 : -26) + 7 * Math.sin(t * 0.6 + i + j))} ${r0(j * 187 + 167)},${r0(ys[i] + jit(i + j, 14))}`).join("") + "V1930Z", c); });
   // the far wall of the hole: stacked rock rings, pale sand on top
   const back = (r, h, sd = 0, amp = 0) => line(Array.from({ length: 31 }, (_, i) => { const a = Math.PI * lerp(1.05, 1.95, i / 30), q = r * (1 + jit(sd + i, amp)), p = cam.project([Math.cos(a) * q, Math.sin(a) * q, h]); return [p.x, p.y]; })) + "L1100,1930L-20,1930Z";
-  s += P(back(1500, -40), mix(M.sandD, M.underMid, 0.45), 0.9) + P(back(780, -20, 5, 0.01), mix(M.sandLit, M.underTop, 0.25));
-  [-20, -62, -110, -170, -245, -335, -440, -570, -730].forEach((h, i) => { const u = i / 8, col = mix(mix(M.reefLit, M.underTop, 0.3), M.hole, Math.min(1, 0.1 + u * 1.05)), r = 700 - 10 * (i % 2); s += P(back(r, h, i * 9, 0.018), mix(col, M.hole, 0.35)) + P(back(r + 4, h - 4, i * 9, 0.018), col); });
+  s += P(back(1500, -40), mix(M.sandD, M.underMid, 0.45), 0.9) + P(back(712, 6, 5, 0.012), M.sand) + P(back(706, -4, 6, 0.01), mix(M.sandD, M.reef, 0.4));
+  [-20, -62, -110, -170, -245, -335, -440, -570, -730].forEach((h, i) => { const u = i / 8, col = mix(mix(M.reefLit, M.underTop, 0.45), M.hole, Math.min(1, u * 1.05)), r = 700 - 10 * (i % 2); s += P(back(r, h, i * 9, 0.018), mix(col, M.hole, 0.35)) + P(back(r + 4, h - 4, i * 9, 0.018), col); });
   let cr = ""; for (let i = 0; i < 70; i++) { const a = Math.PI * lerp(1.06, 1.94, hash(i + 31)), z = -40 - 460 * Math.pow(hash(i + 32), 1.4), p = cam.project([Math.cos(a) * 700, Math.sin(a) * 700, z]), q = cam.project([Math.cos(a + jit(i, 0.01)) * 700, Math.sin(a) * 700, z - 26 - 40 * hash(i + 33)]); cr += `M${c2(p.x, p.y)}L${c2(q.x, q.y)}`; } s += S(cr, M.hole, 3.4, 0.5);
   s += P("M-20,1540Q270,1490 540,1500T1100,1530V1930H-20Z", M.hole, 0.55) + P("M-20,1690Q270,1640 540,1652T1100,1684V1930H-20Z", M.hole, 0.8);
   // the surface from below: a bright moving ceiling
   const T = new Tones(); for (let i = 0; i < 210; i++) { const c = t / 3 + hash(i + 540), u = fr(c), sd = i * 7.9 + Math.floor(c) * 53, y = 760 * Math.pow(hash(sd), 1.5), k = 1 - y / 900, e = Math.pow(Math.sin(Math.PI * u), 0.6), L = (50 + 220 * k * hash(sd + 2)) * (0.6 + 0.4 * e), roll = hash(sd + 3); T.add(roll < 0.4 ? "d" : roll < 0.8 ? "p" : "g", wav(-80 + 1240 * hash(sd + 1) + 50 * (u - 0.5), y - b.level * 1.6 * k, L, (4 + 20 * k * hash(sd + 4)) * e, L * 0.08)); }
-  const water = T.svg([["d", M.underMid, 0.5], ["p", M.ray, 0.42], ["g", M.foam, 0.6]]) + rays([[70, 70], [250, 110], [430, 74], [640, 130], [860, 100], [1010, 60]], -10, 900, 700, 0.42, 0.13) + smallBubbles(22, 1800, 240) + streaksDown((v, sd) => [540 + (hash(sd) * 2 - 1) * lerp(680, 140, v) * (0.6 + 0.4 * Math.cos(v * 5 + sd)), lerp(200 + 700 * hash(sd + 1), 1850, v)], 90);
+  const water = T.svg([["d", M.underMid, 0.5], ["p", M.ray, 0.6], ["g", M.foam, 0.8]]) + rays([[70, 70], [250, 110], [430, 74], [640, 130], [860, 100], [1010, 60]], -10, 900, 700, 0.42, 0.17) + smallBubbles(22, 1800, 240) + streaksDown((v, sd) => [540 + (hash(sd) * 2 - 1) * lerp(680, 140, v) * (0.6 + 0.4 * Math.cos(v * 5 + sd)), lerp(200 + 700 * hash(sd + 1), 1850, v)], 90);
   const v = violet(), front = weed(26, 1700, 250, 31, M.coral, 4) + antler(120, 1760, 150, 33, v) + rock(20, 1940, 260, 230, 35) + weed(1050, 1690, 260, 32, M.coral, 4) + rock(1070, 1940, 250, 250, 36) + antler(960, 1850, 130, 38, v) + rock(930, 1950, 130, 90, 39);
   return { back: s, water, front };
 }
@@ -350,25 +352,25 @@ export function shaft(d = 0, t = 0, o = {}) {   // where the lantern is at depth
 }
 function shaftSvg() {
   const { cam, t, o } = C, L = shaft(o.d ?? 0, t, { light: o.light, over: o.over }); let s = `<rect width="1080" height="1920" fill="${mix(M.holeWall, M.reefLit, 0.35)}"/>`;
-  const zs = [60]; while (zs.at(-1) < 9000) zs.push(zs.at(-1) * 1.3 + 40); const N = 20, lit = (z) => L.on * Math.exp(-Math.pow((z - L.z) / (L.z * 0.55 + 200), 2)) * (1 - 0.35 * L.d);
+  const zs = [60]; while (zs.at(-1) < 9000) zs.push(zs.at(-1) * 1.2 + 50); const N = 14, lit = (z) => L.on * Math.exp(-Math.pow((z - L.z * 1.05) / (L.z * 0.26 + 60), 2)) * (1 - 0.3 * L.d), wobR = (a, i) => 700 * (1 + 0.055 * Math.sin(a * 3 + i * 1.7) + 0.04 * Math.sin(a * 5 - i * 2.9) + 0.02 * Math.sin(a * 9 + i * 4.1));
   zs.forEach((z, i) => {
-    const deep = clamp(i / (zs.length - 4)), wall = mix(mix(M.holeWall, M.reefLit, 0.42 * (1 - deep)), M.hole, Math.pow(deep, 1.25) * 0.92), z2 = zs[i + 1] ?? z * 1.4, k = lit((z + z2) / 2), base = mix(wall, M.holeWallLit, 0.55 * k), r = 700 * (1 - 0.02 * (i % 3));
-    s += P(ring3(r, -z, 0.03, i * 7 + 3), mix(base, M.hole, 0.35)); if (i > 13) return;
+    const deep = clamp(i / (zs.length - 4)), wall = mix(mix(M.holeWall, M.reefLit, 0.85 * (1 - deep)), M.hole, Math.pow(deep, 1.6) * 0.92), z2 = zs[i + 1] ?? z * 1.4, k = lit((z + z2) / 2), base = mix(wall, M.holeWallLit, 0.3 * k);
+    { const pts = Array.from({ length: 60 }, (_, m) => { const a = (m / 60) * TAU, q = wobR(a, i); return [Math.cos(a) * q, Math.sin(a) * q, -z]; }); s += P(polyD(cam.poly(pts, 20)), mix(base, M.hole, 0.3)); } if (i > 18) return;
     const F = new Map(), add = (c, d) => F.set(c, (F.get(c) ?? "") + d); let ink = "";
     for (let j = 0; j < N; j++) {
-      const sd = i * 97 + j * 7, a0 = ((j + (i % 2) * 0.5 + jit(sd, 0.18)) / N) * TAU, a1 = ((j + 1 + (i % 2) * 0.5 + jit(sd + 7, 0.18)) / N) * TAU, am = (a0 + a1) / 2, out = 1 - 0.05 * hash(sd + 1), zt = z + (z2 - z) * 0.1 * hash(sd + 2), zb = z + (z2 - z) * (0.62 + 0.36 * hash(sd + 3)), pt = (a, rr, zz) => [Math.cos(a) * rr, Math.sin(a) * rr, -zz], roll = Math.floor(hash(sd + 4) * 3);
-      const face = cam.poly([pt(a0, r * out, zt), pt(am, r * out * 0.995, zt), pt(a1, r * out, zt), pt(a1, r, zb), pt(am, r, zb), pt(a0, r, zb)], 20), ledge = cam.poly([pt(a0, r * 1.02, zt), pt(am, r * 1.02, zt), pt(a1, r * 1.02, zt), pt(a1, r * out, zt), pt(am, r * out * 0.995, zt), pt(a0, r * out, zt)], 20); if (face.length < 3 || face.every(([x]) => x < 0) || face.every(([x]) => x > 1080) || face.every(([, y]) => y < 0) || face.every(([, y]) => y > 1920)) continue;
-      add(mix(base, [M.hole, M.holeWallLit, M.reefLit][roll], [0.22, 0.12, 0.1][roll]), polyD(face)); if (ledge.length > 2) add(mix(base, k > 0.15 ? M.holeWallLit : M.reefLit, 0.4 + 0.3 * k), polyD(ledge)); if (i < 6) ink += line(face.slice(0, 3)); if (i < 7 && hash(sd + 5) < 0.4) { const p = pt(am, r, lerp(zt, zb, 0.2)), q = pt(am + 0.02, r, lerp(zt, zb, 0.75)); if (cam.depth(p) > 20 && cam.depth(q) > 20) { const x = cam.project(p), y = cam.project(q); ink += `M${c2(x.x, x.y)}L${c2(y.x, y.y)}`; } }
+      const sd = i * 97 + j * 7, a0 = ((j + (i % 2) * 0.5 + jit(sd, 0.33)) / N) * TAU, a1 = ((j + 1 + (i % 2) * 0.5 + jit(sd + 7, 0.33)) / N) * TAU, am = (a0 + a1) / 2, out = 1 - 0.03 - 0.07 * hash(sd + 1), zt = z + (z2 - z) * 0.1 * hash(sd + 2), zb = z + (z2 - z) * (0.62 + 0.36 * hash(sd + 3)), pt = (a, f, zz) => { const rr = wobR(a, i) * f; return [Math.cos(a) * rr, Math.sin(a) * rr, -zz]; }, arc = (f, zz, rev) => { const q = [0, 0.25, 0.5, 0.75, 1].map((e) => pt(lerp(a0, a1, e), f * (1 - 0.012 * hash(sd + e * 8)), zz)); return rev ? q.reverse() : q; }, roll = Math.floor(hash(sd + 4) * 3);
+      const face = cam.poly([...arc(out, zt), ...arc(1, zb, true)], 20), ledge = cam.poly([...arc(1.04, zt), ...arc(out, zt, true)], 20); if (face.length < 3 || face.every(([x]) => x < 0) || face.every(([x]) => x > 1080) || face.every(([, y]) => y < 0) || face.every(([, y]) => y > 1920)) continue;
+      add(mix(base, [M.hole, M.fade1, M.reefLit][roll], [0.25, 0.45 * (1 - deep), 0.22 * (1 - deep)][roll]), polyD(face)); if (hash(sd + 6) < 0.55 && face.length === 10) add(mix(base, M.hole, 0.32), polyD([face[2], face[3], face[4], face[5], face[6 + Math.floor(hash(sd + 8) * 2)]])); if (ledge.length > 2) add(mix(mix(base, M.reefLit, 0.6 * (1 - deep * 0.7)), M.holeWallLit, 0.55 * k), polyD(ledge)); if (i < 9) ink += line(face.slice(0, 5)); if (i < 10 && hash(sd + 5) < 0.4) { const p = pt(am, 1, lerp(zt, zb, 0.2)), q = pt(am + 0.02, 1, lerp(zt, zb, 0.75)); if (cam.depth(p) > 20 && cam.depth(q) > 20) { const x = cam.project(p), y = cam.project(q); ink += `M${c2(x.x, x.y)}L${c2(y.x, y.y)}`; } }
     }
     for (const [c, d] of F) s += P(d, c); s += S(ink, mix(M.hole, E.ink, 0.4), 2.6, 0.5);
   });
-  s += P(curve(Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * TAU, q = 1 + jit(i + 4, 0.06); return [540 + Math.cos(a) * 250 * q, 1490 + Math.sin(a) * 150 * q]; }), true, 1), M.hole, 0.55);
-  const v = violet(0.3), front = weed(66, 330, 170, 51, M.coral, 4) + antler(996, 250, 150, 53, v) + weed(1004, 1700, 180, 54, M.coral, 4) + antler(74, 1720, 160, 56, v) + weed(420, 120, 110, 57, M.coral, 3) + weed(150, 1860, 130, 58, M.coral, 3);
+  s += P(curve(Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * TAU, q = 1 + jit(i + 4, 0.06); return [540 + Math.cos(a) * 250 * q, 1490 + Math.sin(a) * 150 * q]; }), true, 0.5), M.hole, 0.55);
+  const v = violet(0.3), front = rock(20, 1960, 330, 250, 61) + rock(240, 1975, 260, 130, 62) + rock(1070, 1960, 360, 300, 63) + rock(840, 1980, 250, 110, 64) + weed(66, 330, 170, 51, M.coral, 4) + antler(996, 250, 150, 53, v) + weed(1010, 1720, 200, 54, M.coral, 4) + antler(64, 1740, 190, 56, v) + weed(420, 120, 110, 57, M.coral, 3) + weed(214, 1862, 130, 58, M.coral, 3);
   // bubble strings always going up, motes drifting
   const B = new Tones(); for (let k = 0; k < 9; k++) { const a = hash(k + 71) * TAU, rr = 330 + 300 * hash(k + 72); for (let j = 0; j < 9; j++) { const z = 6000 * Math.pow(0.028, fr(t * 0.09 + j / 9 + hash(k + 73))), w = 0.012 * Math.sin(t * 2 + j * 2), p = [Math.cos(a + w) * rr, Math.sin(a + w) * rr, -z]; if (cam.depth(p) < 60) continue; const q = cam.project(p); if (q.x < -20 || q.x > 1100 || q.y < -20 || q.y > 1940) continue; lump(B, q.x, q.y, clamp(q.s * 11, 2, 13)); } }
   let mo = ""; for (let i = 0; i < 60; i++) mo += wav(1080 * hash(i + 91) + 24 * Math.sin(t * 0.6 + i), 1920 * fr(hash(i + 92) + fr(t * 0.05 + hash(i + 90))), 7 + 5 * hash(i + 93), 5, 0);
   const water = B.svg([["skin", M.bubble, 0.3], ["hi", M.foam, 0.8]]) + S(B.m.get("rim") ?? "", M.bubble, 2, 0.7) + P(mo, M.ray, 0.5);
-  return { back: s, water, front, lamp: L, light: L.on > 0.02 ? LU.lightBlobs(L.x, L.y, [L.r, L.r * 0.62, L.r * 0.3], E.lantern, [0.1 * L.on, 0.15 * L.on, 0.24 * L.on], 5, 0.92) : "" };
+  return { back: s, water, front, lamp: L, light: L.on > 0.02 ? LU.lightBlobs(L.x, L.y, [L.r, L.r * 0.62, L.r * 0.3], E.lantern, [0.05 * L.on, 0.07 * L.on, 0.14 * L.on], 5, 0.92) : "" };
 }
 
 // ---------------------------------------------------------------- things in the water
@@ -380,21 +382,21 @@ export function waterline(view, t = 0, o = {}) {   // the moving waterline at a 
 }
 export function cut(view, svg, o = {}) {
   const t = o.t ?? view.ctx?.t ?? 0, keep = C; C = { ...ctx(view, t, o), t }; const wl = waterline(view, t, o), x0 = o.x0 ?? 0, x1 = o.x1 ?? 1080, hull = o.kind === "hull", h = o.h ?? (hull ? 60 : 300), X0 = x0 - 40, X1 = x1 + 40, l = line(wlPts(wl, X0, X1 + 16, 16)), y0 = wl((x0 + x1) / 2);
-  const id = LU.uid("cb"), a = LU.uid("ca"), use = (x, op) => `<use href="#${id}"${x ? ` x="${n(x)}"` : ""}${op < 1 ? ` opacity="${n(op)}"` : ""}/>`; let s = `<defs><g id="${id}">${svg}</g></defs><clipPath id="${a}"><path d="${l}V-600H${r0(X0)}Z"/></clipPath>`;
+  const id = LU.uid("cb"), a = LU.uid("ca"), use = (x, op) => `<use href="#${id}"${x ? ` x="${n(x)}"` : ""}${op < 1 ? ` opacity="${n(op)}"` : ""}/>`; let s = `<defs><g id="${id}">${svg}</g></defs><clipPath id="${a}"><path d="${l}H2200V-900H-1200V${r1(wl(X0))}Z"/></clipPath>`;
   // the reflection, then the refracted part in slices that waver against each other, tinted by the water they stand in
   const mir = o.mirror ?? (hull ? 0.26 : 0.13); if (mir > 0) { const c = LU.uid("cm"); s += `<clipPath id="${c}"><path d="${l}V${r0(y0 + h * (hull ? 2.4 : 0.55))}H${r0(X0)}Z"/></clipPath><g clip-path="url(#${c})"><g transform="translate(${n(3 * Math.sin(t * 2.1))},${n(2 * y0)}) scale(1,-1)" opacity="${n(mir)}">${use(0, 1)}</g></g>`; }
   const sl = o.slice ?? 34, k = Math.ceil(h / sl), rop = o.refract ?? (hull ? 0.35 : 0.62);
-  if (rop > 0) for (let i = 0; i < k; i++) { const c = LU.uid("cs"), ya = y0 + i * sl; s += `<clipPath id="${c}">${i ? `<rect x="${r0(X0)}" y="${n(ya)}" width="${r0(X1 - X0)}" height="${sl}"/>` : `<path d="${l}V${n(ya + sl)}H${r0(X0)}Z"/>`}</clipPath><g clip-path="url(#${c})">${use((1.2 + 2.6 * Math.min(1, i / 3)) * Math.sin(i * 0.8 + t * 2.6), rop * (1 - 0.35 * (i / k)))}</g>`; }
+  if (rop > 0) { let g = ""; for (let i = 0; i < k; i++) { const c = LU.uid("cs"), ya = y0 + i * sl; s += `<clipPath id="${c}">${i ? `<rect x="${r0(X0)}" y="${n(ya - 1)}" width="${r0(X1 - X0)}" height="${sl + 1}"/>` : `<path d="${l}V${n(ya + sl)}H${r0(X0)}Z"/>`}</clipPath>`; g += `<g clip-path="url(#${c})">${use((1.2 + 2.6 * Math.min(1, i / 3)) * Math.sin(i * 0.8 + t * 2.6), 1)}</g>`; } s += `<g opacity="${n(rop)}">${g}</g>`; }
   // the dry part, then the dark wet band, the bright line, near wavelets, contact rings
   s += `<g clip-path="url(#${a})">${use(0, 1)}</g>`; const th = clamp((wl.s ?? 4) * 1.1, 3, 8), T = new Tones(), w = x1 - x0, ln = wlPts(wl, x0 - 6, x1 + 6, 12);
   for (let i = 0; i < Math.max(3, Math.round(w / 90)) * 2; i++) { const u = fr(t * 0.45 + hash(i + 811)), x = lerp(x0, x1, hash(i + 812)) + jit(i, 12); T.add(i % 2 ? "f" : "d", wav(x, wl(x) + 6 + u * 26 * (hull ? 1.3 : 1), (34 + 60 * hash(i + 813)) * (1 - u * 0.4), th * 0.9 * Math.sin(Math.PI * u), 3)); }
   s += S(line(ln.map(([x, y]) => [x, y + th * 0.8])), mix(M.waterFar, M.hole, 0.3), th * 1.5, 0.45) + S(line(ln), M.foam, th * 0.75, 0.9) + T.svg([["d", M.waterMid, 0.6], ["f", M.foam, 0.8]]);
-  if (!hull && o.rings !== false) s += rings([-1, -2.3].map((q) => ({ x: (x0 + x1) / 2, y: y0 + 4, k: w * 0.62 + 24, t0: q - 5.2, every: 2.6, n: 2, life: 2.4 })), t, 0.24); C = keep; return s;
+  if (!hull && o.rings !== false) s += rings([-1, -2.3].map((q) => ({ x: (x0 + x1) / 2, y: y0 + 4, k: w * 0.85 + 40, t0: q - 5.2, every: 2.6, n: 2, life: 2.4 })), t, 0.24); C = keep; return s;
 }
 export const waver = ([x, y], t, a = 3) => [x + a * Math.sin(y * 0.017 + t * 2.1) + a * 0.4 * Math.sin(y * 0.041 - t * 3), y + a * 0.5 * Math.sin(x * 0.015 + t * 1.7)];
 export function under(svg, view, t = 0, o = {}) {
   const c = ctx(view, t, o), keep = C; C = { ...c, t }; const y0 = o.y0 ?? 0, y1 = o.y1 ?? 1920, id = LU.uid("un"), op = 1 - (o.tint ?? 0.2); let s = `<defs><g id="${id}">${svg}</g></defs>`;
-  if (o.still) s += `<use href="#${id}" opacity="${n(op)}"/>`; else { const sl = o.slice ?? 40, k = Math.ceil((y1 - y0) / sl); for (let i = 0; i < k; i++) { const cl = LU.uid("us"), y = y0 + i * sl; s += `<clipPath id="${cl}"><rect y="${r0(y)}" width="1080" height="${sl}"/></clipPath><g clip-path="url(#${cl})"><use href="#${id}" x="${n(3 * Math.sin(y * 0.011 + t * 2.1))}" opacity="${n(op)}"/></g>`; } }
+  if (o.still) s += `<use href="#${id}" opacity="${n(op)}"/>`; else { s += `<g opacity="${n(op)}">`; const sl = o.slice ?? 40, k = Math.ceil((y1 - y0) / sl); for (let i = 0; i < k; i++) { const cl = LU.uid("us"), y = y0 + i * sl; s += `<clipPath id="${cl}"><rect y="${r0(y)}" width="1080" height="${sl + 1}"/></clipPath><g clip-path="url(#${cl})"><use href="#${id}" x="${n(3 * Math.sin(y * 0.011 + t * 2.1))}"/></g>`; } s += "</g>"; }
   if (o.light !== 0 && BOT[c.name]) { const cl = LU.uid("ul"), x0 = o.x0 ?? 0; s += `<clipPath id="${cl}"><rect x="${r0(x0)}" y="${r0(y0)}" width="${r0((o.x1 ?? 1080) - x0)}" height="${r0(y1 - y0)}"/></clipPath><g clip-path="url(#${cl})">${netSvg(c.net ?? makeNet(), M.sandLit, o.light ?? 0.34)}</g>`; }
   C = keep; return s;
 }
