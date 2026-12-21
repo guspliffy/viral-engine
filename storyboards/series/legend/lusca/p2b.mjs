@@ -39,17 +39,17 @@ const boy17 = (face) => live(P.boy, sit("boy", -35, { face, shake: 0.25, look: (
 } }), 7, { amount: 0.15, idle: 0, listen: [{ at: 0.25, to: 0.9, toward: -90, tilt: 2, beats: [] }] });
 const papa17A = papa17(null), boy17A = boy17(null), papa17B = papa17([350, 830]), boy17B = boy17(null);
 function shot17(t, x) {
-  const u = t - x.t0, B = x.fr === "B";
-  return scene(x, t, {
+  const u = Math.max(0, t - x.t0), B = x.fr === "B";
+  return scene(x, t, { bubbles: B ? false : undefined,
     boy: (c) => { CUR = c; return (B ? boy17B : boy17A)(u); }, papa: (c) => { CUR = c; return (B ? papa17B : papa17A)(u); },
     lusca: (c) => {
       if (!B) {   // A: S1 lets go of the edge (u 0.10) and feels the bucket's rim, N2 the net's corks, N1 the fish; two more hands rest on the wood
         const R = c.rim([{ side: "R", X: 70, t0: -9, leave: 0.1 }, { side: "L", X: 40, t0: -9 }, { side: "L", X: 150, t0: -9 }, { side: "R", X: 175, t0: -9 }]);
         const bk = [[640, 1690], [700, 1672], [770, 1676], [830, 1700]], nt = [[400, 1500], [470, 1486], [550, 1484], [630, 1500]], fs = [[600, 1560], [660, 1580], [720, 1585]];
-        const h1 = K.feelPath(u, { points: bk, root: [1250, 1900], rootDir: 200, k: 200, t0: 0.15, speed: 0.75, up: [760, 1300], seed: 5, touch: { id: "bucket" }, owner: "lusca.bucket" });
-        const h2 = K.feelPath(u, { points: nt, root: [-200, 1750], rootDir: -20, k: 190, t0: 0.5, speed: 0.75, up: [520, 1150], seed: 8, touch: { id: "net" }, owner: "lusca.net" });
-        const h3 = K.feelPath(u, { points: fs, root: [-250, 1900], rootDir: -30, k: 180, t0: 0.95, speed: 0.75, up: [650, 1300], seed: 12, touch: { id: "fish" }, owner: "lusca.fish" });
-        return { mid: R.mid, front: R.front, over: (h1.svg ?? h1.back + h1.front) + (h2.svg ?? h2.back + h2.front) + (u > 0.9 ? (h3.svg ?? h3.back + h3.front) : "") };
+        const h1 = K.feelPath(u, { points: bk, root: [1130, 1850], rootDir: 200, k: 200, t0: -0.6, speed: 0.75, up: [760, 1300], seed: 5, touch: { id: "bucket" }, owner: "lusca.bucket" });
+        const h2 = K.feelPath(u, { points: nt, root: [-100, 1780], rootDir: -20, k: 190, t0: 0.2, speed: 0.75, up: [520, 1150], seed: 8, touch: { id: "net" }, owner: "lusca.net" });
+        const h3 = K.feelPath(u, { points: fs, root: [-100, 1850], rootDir: -30, k: 180, t0: 0.7, speed: 0.75, up: [650, 1300], seed: 12, touch: { id: "fish" }, owner: "lusca.fish" });
+        return { mid: R.mid, front: R.front, over: (h1.svg ?? h1.back + h1.front) + (h2.svg ?? h2.back + h2.front) + (u > 0.75 ? (h3.svg ?? h3.back + h3.front) : "") };
       }
       // B: hair -> hairline -> forehead -> brow, all ABOVE the eyes; the last point is the brow's end, the hand never covers an eye
       const f = c.faces.find((q) => q.owner === "papa") ?? { x: 349, y: 859, rx: 90, ry: 120 };
@@ -62,21 +62,21 @@ function shot17(t, x) {
 
 // ---------------------------------------------------------------- shot 18: the hand slides down Papa's sleeve (u 0.0-0.7), then walks on the rope toward the boy, 6 steps at 0.7 / 1.03 / 1.37 / 1.70 / 2.03 / 2.37
 // Papa's eyes find the hand at 44.0 (u 1.1), his right fist closes at 44.6 (u 1.7: stiffSit fists are fixed, see report); the boy's eyes go down the rope, then to his own wrist (44.9, u 2.0).
-const papa18 = live(P.papa, sit("papa", 35, { face: [284, 754], shake: 0.25, hands: "knees", look: (u) => lerp(0, 0.45, sm((u - 1.1) / 0.3)), fx: (st, u) => eyes(st, -0.6 * sm((u - 1.1) / 0.3)) }), 3, { amount: 0.15, idle: 0 });
-const boy18 = live(P.boy, sit("boy", -35, { face: [759, 914], shake: 0.25, hands: "knees", look: (u) => (u < 0.8 ? 0 : lerp(-0.2, -0.5, sm((u - 0.8) / 1.2))), fx: (st, u) => eyes(st, -0.9 * sm((u - 0.7) / 0.4)) }), 7, { amount: 0.15, idle: 0 });
+const papa18 = live(P.papa, sit("papa", 35, { face: [284, 754], shake: 0.25, hands: "lap", look: (u) => lerp(0, 0.45, sm((u - 1.1) / 0.3)), fx: (st, u) => eyes(st, -0.6 * sm((u - 1.1) / 0.3)) }), 3, { amount: 0.15, idle: 0 });
+const boy18 = live(P.boy, sit("boy", -35, { face: [759, 914], shake: 0.25, hands: "lap", look: (u) => (u < 0.8 ? 0 : lerp(-0.2, -0.5, sm((u - 0.8) / 1.2))), fx: (st, u) => eyes(st, -0.9 * sm((u - 0.7) / 0.4)) }), 7, { amount: 0.15, idle: 0 });
 function shot18(t, x) {
-  const u = t - x.t0;
-  return scene(x, t, {
+  const u = Math.max(0, t - x.t0);
+  return scene(x, t, { bubbles: false,
     boy: (c) => { CUR = c; return boy18(u); }, papa: (c) => { CUR = c; return papa18(u); }, rope: { mode: "between", sag: 45 },
     lusca: (c) => {
-      const rp = c.ropePts ?? [[413, 1335], [545, 1470], [666, 1363]], k = 255;
+      let rp = c.ropePts ?? [[413, 1335], [545, 1470], [666, 1363]]; if (rp[0][0] > rp[rp.length - 1][0]) rp = rp.slice().reverse(); const k = 255;
       // the walk stops left of x 600 so the whole hand stays left of x 640 and never nears the boy
-      const rope = []; for (const p of rp) { if (p[0] > 600) { const q = rope[rope.length - 1]; if (q && p[0] > q[0]) rope.push([600, lerp(q[1], p[1], (600 - q[0]) / (p[0] - q[0]))]); break; } rope.push(p); }
+      const rope = []; for (const p of rp) { if (p[0] > 620) { const q = rope[rope.length - 1]; if (q && p[0] > q[0]) rope.push([620, lerp(q[1], p[1], (620 - q[0]) / (p[0] - q[0]))]); break; } rope.push(p); }
       const pf = c.faces.find((q) => q.owner === "papa") ?? { x: 284, y: 754 };
-      const slide = [[pf.x - 100, pf.y + 1.35 * k], [pf.x - 60, pf.y + 1.75 * k], [rope[0][0] - 20, rope[0][1] - 90]];
+      const slide = [[pf.x - 100, pf.y + 1.6 * k], [pf.x - 70, pf.y + 1.9 * k], [rope[0][0] - 20, rope[0][1] - 90]];
       const pts = slide.concat(rope), L1 = plen(slide.concat([rope[0]])), S0 = 0.34 * k, sp = 0.75 * k;
       // time warp: the slide takes 0.7 s (sleeve to rope), then the pads walk at 0.75 hh/s
-      const tw1 = Math.max(0, L1 - S0) / sp, tp = u < 0.7 ? tw1 * sm(u / 0.7) : tw1 + (u - 0.7);
+      const tw1 = Math.max(0, L1 - S0) / sp, tp = u < 0.7 ? tw1 * (u / 0.7) : tw1 + (u - 0.7);
       const h = K.feelPath(tp, { points: pts, root: [-120, 1050], rootDir: 20, k, t0: 0, speed: 0.75, endGap: 0.1, up: [rope[0][0] - 80, rope[0][1] + 330], seed: 4, touch: { id: "rope" }, owner: "lusca.walk" });
       return { over: h.svg ?? h.back + h.front };
     },
@@ -84,17 +84,17 @@ function shot18(t, x) {
 }
 
 // ---------------------------------------------------------------- shot 19: the boy close; the breath stops 45.95 (u .35), his eyes come up to Papa 46.05-46.20, the hand shuts on the rope 46.20-46.60 (u 0.60), nothing moves after
-const boy19 = live(P.boy, sit("boy", -35, { face: [645, 846], shake: 0.4, hands: "knees", look: (u) => lerp(0.2, -0.7, sm((u - 0.45) / 0.15)), fx: (st, u) => eyes(st, 0.8 * sm((u - 0.45) / 0.15)) }), 7, { amount: 0.1, idle: 0 });
+const boy19 = live(P.boy, sit("boy", -35, { face: [645, 846], shake: 0.4, hands: "lap", look: (u) => lerp(0.2, -0.7, sm((u - 0.45) / 0.15)), fx: (st, u) => eyes(st, 0.8 * sm((u - 0.45) / 0.15)) }), 7, { amount: 0.1, idle: 0 });
 function shot19(t, x) {
-  const u = t - x.t0, tight = sm((u - 0.6) / 0.4);
-  return scene(x, t, {
+  const u = Math.max(0, t - x.t0), tight = sm((u - 0.6) / 0.4);
+  return scene(x, t, { bubbles: false,
     boy: (c) => { CUR = c; return boy19(u); }, papa: null, rope: { mode: "taut", to: [-100 - 10 * tight, 1470] },
     lusca: (c) => {
-      const A = c.ropePts, a = A[0], b = A[A.length - 1], k = 330, n = 1 / Math.max(1, A.length - 1);
-      // the rope leaves his loop to the left: walk from the far left along it and stop 0.35 hh (115 px) before the loop, one finger width off his wrist
-      const dir = [(a[0] - b[0]) / (len(a, b) || 1), (a[1] - b[1]) / (len(a, b) || 1)], tip = [b[0] + dir[0] * 120, b[1] + dir[1] * 120], start = [b[0] + dir[0] * 520, b[1] + dir[1] * 520];
+      let A = c.ropePts; if (A[0][0] < A[A.length - 1][0]) A = A.slice().reverse(); const a = A[A.length - 1], b = A[0], k = 330;   // b = his loop (right end), a = the far end to the left
+      // the rope leaves his loop to the left: walk from the far left along it and stop 370 px before the loop: his knee is under the rope there and the pads + thumb (0.4 k) must stay clear of his skin
+      const dir = [(a[0] - b[0]) / (len(a, b) || 1), (a[1] - b[1]) / (len(a, b) || 1)], tip = [b[0] + dir[0] * 370, b[1] + dir[1] * 370], start = [b[0] + dir[0] * 570, b[1] + dir[1] * 570];
       const pts = [start, [lerp(start[0], tip[0], 0.5), lerp(start[1], tip[1], 0.5)], tip], S0 = 0.34 * k, L = plen(pts), t0 = 0.0, close = 0.6, speed = Math.max(0.2, (L - S0) / (k * (close - t0)));
-      const h = K.closeOnRope(u, { points: pts, root: [-300, tip[1] + 250], rootDir: -20, k, t0, close, speed, endGap: 0, up: [pts[1][0], pts[1][1] - 300], seed: 6, owner: "lusca.close" });
+      const h = K.closeOnRope(u, { points: pts, root: [-160, tip[1] + 120], rootDir: -10, k, t0, close, speed, endGap: 0, up: [pts[1][0], pts[1][1] - 300], seed: 6, owner: "lusca.close" });
       return { over: h.svg ?? h.back + h.front };
     },
   });
