@@ -83,7 +83,7 @@ function gather(g, xs, y, seed) {
 }
 const papa1 = live(P.papa, (u) => {
   const c = CUR, a = c.bp([45, 0, 24]), k = c.bp([45, 0, 10]).k, s = c.seatAt(P.papa, [45, 0, 24], { face: [334, GY(c) - 332], yaw: -152, k });
-  const st = stiffSit(Apl, u, { k: s.k, yaw: -152, seat: s.seat, shake: 0, expr: "calm", look: -0.3 }); st.pose.head = { ...st.pose.head, tilt: -4 }; st.pose.pitch = 36 - 9 * haul(u + 0.05); st.pose.breath = 0.5 - 0.5 * Math.cos(TAU * u / PULL);
+  const st = stiffSit(Apl, u, { k: s.k, yaw: -152, seat: s.seat, shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 32 - 9 * haul(u + 0.05); st.pose.breath = 0.5 - 0.5 * Math.cos(TAU * u / PULL);
   const s2 = hands(Apl, st, { L: GL, R: GR }, u);
   for (const S of ["L", "R"]) { const h = s2.pose.hands[S], T = torso(s2.pose, P.papa.fig.P), sh = S === "L" ? T.sL : T.sR; s2.pose.hands[S] = { ...h, elbow: h.at.map((v, i) => (v + sh[i]) / 2 + (S === "L" ? [-0.35, -0.7, -0.5] : [0.1, -0.7, 0.1])[i]) }; }   // the elbows hang down and out
   return { ...s2, seat: "mid" };
