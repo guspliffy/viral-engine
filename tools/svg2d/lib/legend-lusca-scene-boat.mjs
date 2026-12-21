@@ -22,7 +22,7 @@
 //
 //   c (ctx) = { S, cam, b (boat), x, t, u (shot s), view, flat, base, bp([X, Y, Z]) boat point -> px { x, y, k }, pt([x, y, h]) plan point -> px { x, y, k, s }, k(p), gun(X) near gunwale top, wl(x) waterline, oar (oars result or null),
 //     grips(yaw) -> (t) => [near, far] for rowSeat o.grips (screen-left grip first when he faces right of the camera), rail("L" | "R", X) the rail top, feet([x, y]) on the sand,
-//     seat(name, person) -> { seat [x, y], at { x, y, k }, k, lean }, seatAt(person, [X, Y, Z], { face: [x, y], yaw, k }) = any boat point as a seat; with `face` the seat is moved so the stock head lands on that px (the spec's px for seated shots
+//     seat(name, person) -> { seat [x, y], at { x, y, k }, k, lean, floor (the boards' y px under it: pass it to rowSeat / stiffSit / ripRope: flat soles) }; floor(X, Y = 0) -> that y, seatAt(person, [X, Y, Z], { face: [x, y], yaw, k }) = any boat point as a seat; with `face` the seat is moved so the stock head lands on that px (the spec's px for seated shots
 //     are 3D calcs: at pitch 22-30 the stock sits 100-190 px higher without it), rim(list, { k }) list [{ side "L" | "R", X, t0 (shot s), leave, k, seed, trace }] -> { mid, front, pts }: hands over the rails seen from inside, the arm coming
 //     from OUTSIDE the hull (K.rim's root runs through the floor in BOAT-A / B); hands on rails farther than the people go to mid, nearer ones to front. Return it as the lusca result.     faces, ropePts, info (after the people). }
 //   One complete call per view (every one runs in proof/scene-boat.mjs):
@@ -151,9 +151,9 @@ export function scene(x, t, o = {}) {
     seatAt(person, [X, Y = 0, Z = LP.BOAT.seat], so = {}) {
       const a = bp([X, Y, Z]); let sx = a.x, sy = a.y;
       if (so.face) { const h = headOff(person, so.yaw ?? 35), k = so.k ?? a.k; sx = so.face[0] - h[0] * k; sy = so.face[1] - h[1] * k; }   // face [x, y] px: put the head there
-      return { seat: [sx, sy], at: { x: sx, y: sy + person.fig.P.knee * a.k, k: so.k ?? a.k }, k: so.k ?? a.k };
+      return { seat: [sx, sy], at: { x: sx, y: sy + person.fig.P.knee * a.k, k: so.k ?? a.k }, k: so.k ?? a.k, floor: bp([X, Y, -4]).y + (sy - a.y) };
     },   // any boat point as a seat: the thwart top under the pelvis
-    seat(name, person) { const a = b.at("seat" + name[0].toUpperCase() + name.slice(1)); return { seat: [a.x, a.y], at: { x: a.x, y: a.y + person.fig.P.knee * a.k, k: a.k }, k: a.k, lean: leanOf(name) }; },
+    seat(name, person) { const a = b.at("seat" + name[0].toUpperCase() + name.slice(1)); return { seat: [a.x, a.y], at: { x: a.x, y: a.y + person.fig.P.knee * a.k, k: a.k }, k: a.k, lean: leanOf(name), floor: bp([seatX[name], 0, -4]).y }; },
     rail(side, X) { const a = b.at("gunNear", X), c = b.at("gunFar", X); return (side === "L") === (a.x <= c.x) ? a : c; },   // the top of the left / right rail on the screen at boat X (BOAT-A, BOAT-B)
     // hands over the rails seen from inside (K.edgeGrip with the arm coming from OUTSIDE the hull; K.rim's root is straight below, i.e. through the boat's floor in BOAT-A / B):
     // list [{ side "L" | "R", X, t0 (shot s), leave, k, seed }]; a hand on a rail farther than the people is drawn BEFORE them (mid), a nearer one after (front). -> { mid, front, pts }
@@ -163,6 +163,7 @@ export function scene(x, t, o = {}) {
         const farther = base === "BOAT-A" ? h.X > px : h.X < px; if (farther) mid += g.back + g.front; else { mid += g.back; front += g.front; } pts.push({ ...g.pts, k, X: h.X, side: h.side }); });
       return { mid, front, pts };
     },
+    floor: (X, Y = 0) => bp([X, Y, -4]).y,   // the boards' y px under boat point (X, Y): rowSeat / stiffSit / ripRope `floor` (flat soles)
     feet(p) { const q = pt([p[0], p[1], LP.sandH(p[0], p[1])]); return { x: q.x, y: q.y, k: q.k }; },
   };
   const X = o.extra ?? {};
