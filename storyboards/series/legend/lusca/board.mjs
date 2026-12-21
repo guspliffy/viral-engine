@@ -100,7 +100,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const KEY = /never|bite|go|breathing|breathes|anchor|down|hungry|night|first|second|third|boat|home|moving|tugs|here|me|jump|stand|foot|hold|holding|you/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 420 };
 const RUN_OVER = new Set(["L10", "L01", "L04", "L05"]);   // L10 (14 -> 15), L01 (1 -> 2), L04 (6 -> 7), L05 (8 -> 9) run over a cut and stay
-const holdEnd = (i) => { const id = ORDER[i]; return Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[id].end + 0.3, ...(RUN_OVER.has(id) ? [] : TIM.shots.filter((q) => q.t0 >= LINE[id].end - 0.06).map((q) => q.t0))); };
+const holdEnd = (i) => { const id = ORDER[i]; return Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[id].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[id].end - (RUN_OVER.has(id) ? 0.02 : 0.25)).map((q) => q.t0)); };
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 const BLACK_AT = [].concat(TIM.cues.black)[0];
 function phraseAt(t) { if (t >= BLACK_AT) return null; const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
