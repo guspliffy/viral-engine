@@ -5,6 +5,8 @@ import * as BW from "./legend-bek-world.mjs";
 import * as LB from "./legend-bek-look.mjs";
 import * as BD from "./legend-bek-door.mjs";
 import { pathToFileURL } from "node:url";
+import { dressSet } from "./folklore/finish.mjs";
+export const DRESS = { door: "wood", doorPanel: "wood", post: "wood", porch: "wood", trim: "wood", fence: "wood", floor: "wood", wall: "plaster" };
 
 const { M, E } = LB, P = BW.PLAN;
 function standIn(view) {
@@ -18,10 +20,11 @@ function standIn(view) {
   for (let h = 0; h < 255; h += 28) q([[0, 240, h], [700, 240, h], [700, 240, h + 4], [0, 240, h + 4]], M.wallStripe);
   return out.join("");
 }
+const body = (out, dr, wn, v, o) => { const raw = out.far + out.porch + out.near + standIn(v) + out.heap + dr.behind + wn.glass + wn.frame + dr.leaf + dr.front; return o.dress === false ? raw : dressSet(raw, M, { map: DRESS, k: 120, still: true, max: 140 }); };
 export function frame(viewName, t = 0, o = {}) {
   LB.resetIds(); LB.mood(o.mood ?? "lamp"); const v = typeof viewName === "string" ? BW.view(viewName, o.view ?? {}) : viewName;
   const out = BD.outside(v, t, o.out ?? {}), dr = BD.door(v, t, o.door ?? {}), wn = BD.win(v, t, o.win ?? {});
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${LB.defs()}${out.far}${out.porch}${out.near}${standIn(v)}${out.heap}${dr.behind}${wn.glass}${wn.frame}${dr.leaf}${dr.front}${LB.grade()}${LB.vignette()}${LB.grain(3)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${LB.defs()}${o.dress === false ? "" : ""}${body(out, dr, wn, v, o)}${LB.grade()}${LB.vignette()}${LB.grain(3)}</svg>`;
 }
 export const CELLS = [
   ["DOOR-SIDE", { door: { open: 8.8, chain: "on" }, out: { prints: 0 } }], ["DOOR-SIDE", { door: { open: 4 } }], ["DOOR-SIDE", { door: { open: 0, bolt: 1 } }],
