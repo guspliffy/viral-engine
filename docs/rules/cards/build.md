@@ -8,7 +8,7 @@ builder); the findings file `storyboards/series/<series>/FINDINGS-<series>.md`. 
 10 % of the weekly limit left: ask him first. **Push the branch after every wave.**
 
 **1. Design: the base first.** People = the stock cast (new head + clothes; a new body only if the story needs it, as
-a stock body), drawn with `fine: true`; sets, props, light from the set bank through `dressSet` / `lightRoom` (`folklore/finish.mjs`). New only what the base lacks, always the monster: Opus
+a stock body); sets, props, light from the set bank. New only what the base lacks, always the monster: Opus
 (`creative-director`, pass `model: "opus"`) designs people and creatures from T1's Codex sheet (`stage: design`) and
 codes the monster and other detailed parts itself, once and properly, never a Sonnet builder; an Opus `helper` writes
 any new set, prop or light. Builders, one per subject, ONE wave. **Rough before detail:** a set in a key image starts
