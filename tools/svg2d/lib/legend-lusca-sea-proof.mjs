@@ -44,7 +44,7 @@ export function standins(name, cam, L = 0) {
   const g = (x, y, h) => cam.project([x, y, h]), pose = POSE(name, L), W = ([x, y]) => g(x, y, LP.sandH(x, y)), at = (X, Y, Z) => cam.project(LP.boatPoint([X, Y, Z], pose));
   const seated = (who, X, o) => man(who, at(X, 0, who === "boy" ? -24 : -34), o);
   switch (name) {
-    case "SPLIT": return boatBox(cam, pose, { half: "back" }) + man("papa", at(52, 0, -30), { dir: -1 }) + man("boy", at(100, 0, -45), {}) + boatBox(cam, pose, { half: "front" }) + lamp(cam, pose);
+    case "SPLIT": return boatBox(cam, pose, { half: "back" }) + man("papa", at(45, 0, -30), { dir: -1 }) + man("boy", at(95, 0, -45), {}) + boatBox(cam, pose, { half: "front" }) + lamp(cam, pose);
     case "UNDER": return boatBox(cam, pose);
     case "LINE": case "BOAT-S": return boatBox(cam, pose, { half: "back" }) + seated("papa", 10, { dir: -1 }) + seated("boy", -110, {}) + boatBox(cam, pose, { half: "front" }) + lamp(cam, pose);
     case "BOAT-A": return boatBox(cam, pose, { half: "back" }) + lamp(cam, pose) + seated("papa", 10, { dir: -1 }) + seated("boy", -110, {}) + boatBox(cam, pose, { half: "front" });
@@ -62,7 +62,7 @@ export function standins(name, cam, L = 0) {
 function grey(name) {
   const cam = LP.camera(name), v = LP.VIEWS[name]; let s = `<rect width="1080" height="1920" fill="#8a8a96"/>`;
   const ring = (r, h, k = 48) => Array.from({ length: k }, (_, i) => [Math.cos(i / k * Math.PI * 2) * r, Math.sin(i / k * Math.PI * 2) * r, h]);
-  if (cam.flat) { s += `<circle cx="760" cy="130" r="105" fill="#eee"/><rect y="960" width="1080" height="960" fill="#5c6470"/>` + poly([[0, 1590], [1080, 1590], [1080, 1920], [0, 1920]], "#c9c9c0") + `<ellipse cx="540" cy="1660" rx="440" ry="105" fill="#111"/>` + poly([[0, 1500], [120, 1540], [170, 1700], [150, 1920], [0, 1920]], "#555") + poly([[1080, 1500], [960, 1540], [910, 1700], [930, 1920], [1080, 1920]], "#555"); return s; }
+  if (cam.flat) { s += `<circle cx="760" cy="130" r="105" fill="#eee"/><rect y="980" width="1080" height="940" fill="#5c6470"/>` + poly([[0, 1590], [1080, 1590], [1080, 1920], [0, 1920]], "#c9c9c0") + `<ellipse cx="540" cy="1660" rx="440" ry="105" fill="#111"/>` + poly([[0, 1500], [120, 1540], [170, 1700], [150, 1920], [0, 1920]], "#555") + poly([[1080, 1500], [960, 1540], [910, 1700], [930, 1920], [1080, 1920]], "#555"); return s; }
   const down = v.pitch > 0, hor = v.cy - v.F * Math.tan(v.pitch * Math.PI / 180), h0 = name === "UNDER" ? -57 : 0;
   if (name === "SHAFT") { s = `<rect width="1080" height="1920" fill="#111"/>`; for (let i = 0; i < 12; i++) { const z = -200 * Math.pow(1.45, i); s += poly(cam.poly(ring(700, z)), `rgb(${130 - i * 10},${130 - i * 10},${140 - i * 10})`); } return s; }
   if (v.pitch < 89) { s += `<rect y="${n(Math.min(1920, hor))}" width="1080" height="${n(Math.max(0, 1920 - hor))}" fill="${name === "UNDER" ? "#444" : "#9fb0b0"}"/>`; const w = cam.project([LP.WINDOW[0], LP.WINDOW[1], 0]); if (cam.depth(LP.WINDOW) > 0) s += `<rect x="${n(w.x - 60)}" y="${n(hor - 40)}" width="120" height="40" fill="#333"/><rect x="${n(w.x - 8)}" y="${n(hor - 25)}" width="16" height="16" fill="#fc6"/>`; }
