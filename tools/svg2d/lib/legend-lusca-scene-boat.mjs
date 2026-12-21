@@ -17,7 +17,7 @@
 //   o.rope          default { mode: "between" }: between(boy R, papa L) + both wrist loops, sag, avoid = both faces. { mode: "slack" | "taut" | "tug" | "cutEnd", to: [x, y], sag, u, k, w } = the loop on whoever is in frame +
 //                   a line to `to` (default: off the left edge). over true (default in SPLIT, BOAT-S, LINE) = after the hull front.  false = none.
 //   o.net { at [X, Y], up cm }  the net heap LIFTED above the rail (netHeap itself sits at Z 22, below the rail).   o.bucket { at, up, tip, slide, fish } the same.   o.boat  other boat() options (fishList, swing, light ...).
-//   o.extra { back, mid, front, light } strings at the same places.   o.shake px (sin 41 t / sin 53 t + 1 on the picture, scaled 1 + a / 540).   o.bubbles false.   o.oars false.   o.sea  sea() options.   o.hull false.   o.bodyLight false.
+//   o.extra { back, mid, front, light } strings at the same places.   o.follow 0..1 (SPLIT 0.5, else 0: the picture follows the water line's rise / fall by that share).   o.hide false (a leaning person is NOT cut at the rail).   o.shake px (sin 41 t / sin 53 t + 1 on the picture, scaled 1 + a / 540).   o.bubbles false.   o.oars false.   o.sea  sea() options.   o.hull false.   o.bodyLight false.
 //   Oars: while x.row != null (13.1-30.35) oars(cam, pose, x.row), shipped (idle, drawn before the people) to 47.8, then gone; two rings per stroke at the blades.
 //
 //   c (ctx) = { S, cam, b (boat), x, t, u (shot s), view, flat, base, bp([X, Y, Z]) boat point -> px { x, y, k }, pt([x, y, h]) plan point -> px { x, y, k, s }, k(p), gun(X) near gunwale top, wl(x) waterline, oar (oars result or null),
@@ -110,13 +110,13 @@ export function slim(svg, tol = 0.3, ten = 0.25) {
 
 export function scene(x, t, o = {}) {
   const view = x.view, base = view.base, cam0 = null, flat = base === "SPLIT";
-  const S = SEA.sea(base, t, { ...view.o, mood: false, lamp: o.lamp ?? clamp(x.lantern) * 0.9, ...(o.bubbles === false ? { bubbles: false } : {}), ...(o.sea ?? {}) }), cam = S.cam, pose = x.pose, P = persons();
+  const S = SEA.sea(base, t, { ...view.o, mood: false, lamp: o.lamp ?? clamp(x.lantern) * 0.9, ...(o.bubbles === false ? { bubbles: false } : {}), ...(o.sea ?? {}), mood: false }), cam = S.cam, pose = x.pose, P = persons();
   const lit = x.lantern > 0.01, pl = o.person ?? P;
   const nt = o.net && typeof o.net === "object" ? o.net : null;   // o.net { at: [X, Y], up: cm }: the heap lifted up (netHeap itself sits at Z 22, below the rail: the key shows it heaped above it)
   const bk = o.bucket && typeof o.bucket === "object" ? o.bucket : null, lift = (Q, up) => ({ ...Q, bp: (p) => Q.bp([p[0], p[1], p[2] + up]), P: (p) => Q.P([p[0], p[1], p[2] + up]) });   // o.bucket { at, up, tip, slide, fish }
   const b = boat(cam, pose, t, { light: 0.6 * clamp(x.lantern), lantern: lit, ...(nt ? { net: false } : {}), ...(bk ? { bucket: false } : {}), ...(o.boat ?? {}) });
   const bucketOut = bk ? bucketSvg(lift(b.Q, bk.up ?? 0), bk) : "";
-  const netSvg = bucketOut + (nt ? netHeap(lift(b.Q, nt.up ?? 0), { at: nt.at ?? [21, 0] }) : "");
+  const netSvg = bucketOut + (nt ? netHeap(lift(b.Q, nt.up ?? 0), { at: nt.at ?? [21, 0], part: "in" }) : ""), netOver = nt ? netHeap(lift(b.Q, nt.up ?? 0), { at: nt.at ?? [21, 0], part: "over" }) : "";   // the draped part lies over the rail: after b.front
   const OARS = x.TIM.sets.oars, rowing = x.row != null, shipped = !rowing && t >= OARS.rowing[1] && t < OARS.gone_from;   // oars: x.row (phase 0..1) 13.1-30.35, shipped (idle) to 47.8, then gone
   const oar = o.oars === false || !(rowing || shipped) ? null : oarsOf(cam, pose, rowing ? x.row : 0, shipped ? { idle: true } : {});
   const bp = (p) => { const q = b.Q.P(p); return { x: q.x, y: q.y, k: q.k }; };
@@ -152,25 +152,30 @@ export function scene(x, t, o = {}) {
   // far -> near: by the seat's X (BOAT-A looks from the stern: the larger X is farther; BOAT-B looks aft: the smaller X is farther); ties and side views: Papa first
   const sx = (w) => seatX[want[w]?.seat] ?? 0, order = o.order ?? (base === "BOAT-A" ? ["papa", "boy"].sort((a, c) => sx(c) - sx(a) || (a === "papa" ? -1 : 1)) : base === "BOAT-B" ? ["papa", "boy"].sort((a, c) => sx(a) - sx(c) || (a === "papa" ? -1 : 1)) : ["papa", "boy"]), lamp = b.at("lantern");
   const moon = S.at?.moon ?? { x: 160, y: 120 }, rim = o.bodyLight !== false;
-  let figs = "", info = {}, outsideSvg = "";
+  let figs = "", info = {}, outsideSvg = "", afters = "";
   if (base === "HIGH") { figs = tiny(want, cam, pose, b, ctx); }
   else for (const who of order) {
     const st = want[who]; if (!st) continue;
     const person = pl[who], pose2 = { ...st.pose, wet: x.wet }, at = st.at, id = LU.uid("pp");
-    let svg = slim(drawLayered(person, pose2, at), o.slim ?? clamp(0.0038 * at.k, 0.5, 0.9)) + (st.after ?? "");
+    let svg = slim(drawLayered(person, pose2, at), o.slim ?? clamp(0.0038 * at.k, 0.5, 0.9));
     const lean = o.lean && st.seat ? leanOf(st.seat, 0.6 * o.lean) : 0, pv = st.seat ? b.at("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)) : { x: at.x, y: at.y };
-    if (Math.abs(lean) > 0.01) svg = `<g transform="rotate(${f1(lean)} ${f1(pv.x)} ${f1(pv.y)})">${svg}</g>`;
+    const rot = (v) => (Math.abs(lean) > 0.01 ? `<g transform="rotate(${f1(lean)} ${f1(pv.x)} ${f1(pv.y)})">${v}</g>` : v);
+    svg = rot(svg); if (st.after) afters += rot(st.after);   // state.after (the closed fists) is drawn AFTER the oar / rope in front of it (F1b)
     const heads = who === "papa" ? 6.8 : 5.0, k = at.k, aw = { x: at.x, y: at.y, k };
     let lm = null; if (rim && st.seat && x.lantern > 0.05) { try { lm = b.rim("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)); } catch { lm = null; } }
     if (rim && !lm && x.lantern > 0.05) lm = { x: lamp.x, y: lamp.y, strength: clamp(x.lantern) * clamp(1 - Math.hypot(lamp.x - at.x, lamp.y - at.y) / (13 * k)) };
     const g = `<defs><g id="${id}">${svg}</g></defs>` + (rim ? lightPeople(id, aw, { heads, lamp: lm, moon: [moon.x, moon.y] }) : `<use href="#${id}"/>`);
-    figs += `<g data-p="${who}">${g}</g>`; info[who] = { person, pose: pose2, at, id, svg };
     const ou = st.outside ?? (st.edge && st.hand && st.near ? { limb: st.near, below: st.edge[1] - 4 } : null);   // the arm hanging outside the gunwale is drawn again over the hull
+    let body = g;   // a person leaning on the rail (st.edge) sits BEHIND the near side: everything under the rail top is cut; only the near arm is drawn again in front (below)
+    if (st.edge && o.hide !== false) { const pts = []; for (let X = -230; X <= 230; X += 20) { const q = b.at("gunNear", X); pts.push([q.x, q.y + 2]); }
+      const cid = LU.uid("rh"); pts.sort((a, c) => a[0] - c[0]); body = `<clipPath id="${cid}"><polygon points="${[[-3000, -3000], [pts[0][0] - 3000, pts[0][1]], ...pts, [pts.at(-1)[0] + 3000, pts.at(-1)[1]], [4000, -3000]].map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
+    figs += `<g data-p="${who}">${body}</g>`; info[who] = { person, pose: pose2, at, id, svg };
     if (ou) {
-      const lm = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.34) * at.k, pts = [lm.shoulder, lm.elbow, lm.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
+      const lm2 = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.34) * at.k, pts = [lm2.shoulder, lm2.elbow, lm2.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
       pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; Pl.push([q[0] - dy / l * hw, q[1] + dx / l * hw]); Pr.push([q[0] + dy / l * hw, q[1] - dx / l * hw]); });
       const c1 = LU.uid("oc"), c2 = LU.uid("od"), poly = Pl.concat(Pr.reverse()).map((q) => f1(q[0]) + "," + f1(q[1])).join(" ");
-      outsideSvg += `<clipPath id="${c1}"><rect x="-100" y="${f1(ou.below)}" width="1300" height="2000"/></clipPath><clipPath id="${c2}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${c1})"><g clip-path="url(#${c2})"><use href="#${id}"/></g></g>`;
+      const arm = `<clipPath id="${c1}"><rect x="-100" y="${f1(ou.below)}" width="1300" height="2000"/></clipPath><clipPath id="${c2}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${c1})"><g clip-path="url(#${c2})"><use href="#${id}"/></g></g>`;
+      outsideSvg += arm; info[who].arm = arm;
     }
   }
   for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry));
@@ -191,11 +196,11 @@ export function scene(x, t, o = {}) {
   // ---- stack
   const skin = b.back + b.inside + netSvg + (oar?.back ?? "") + (shipped ? oar?.front ?? "" : "") + (X.mid ?? "") + (L.mid ?? "");
   const side = flat || base === "BOAT-S" || base === "LINE", ropeOver = o.rope?.over ?? side;   // in a side view the line lies on / over the gunwale: it is drawn after the hull front
-  const above = skin + b.sit((ropeOver ? "" : ropeBack) + figs + (ropeOver ? "" : ropeFront) + (L.over ?? "")) + (shipped ? "" : oar?.front ?? "") + b.front + outsideSvg + (ropeOver ? ropeBack + ropeFront : "") + (L.front ?? "") + (X.front ?? "");
+  const above = skin + b.sit((ropeOver ? "" : ropeBack) + figs + (ropeOver ? "" : ropeFront) + (L.over ?? "")) + (shipped ? "" : oar?.front ?? "") + (ropeOver ? "" : afters) + b.front + netOver + outsideSvg + (ropeOver ? ropeBack + ropeFront + afters : "") + (L.front ?? "") + (X.front ?? "");
   const lightL = `<g style="mix-blend-mode:screen">${S.light}${X.light ?? ""}${b.glow}</g>`;
   let mid;
   if (flat) {
-    let below = L.below ?? ""; const boy = info.boy; if (boy) below += SEA.under(`<use href="#${boy.id}"/>`, S, t, { y0: 940, y1: 1300, x0: 0, x1: 1080 });
+    let below = L.below ?? ""; const boy = info.boy; if (boy?.arm) below += SEA.under(boy.arm, S, t, { y0: 940, y1: 1300, x0: 0, x1: 1080 });   // under the line only his hanging arm
     mid = S.mid + SEA.split(above, below, t, { sea: S }) + S.front;
   } else if (base === "BOAT-S" || base === "LINE") {
     mid = (L.back ?? "") + (X.back ?? "") + (o.hull === false ? above : SEA.cut(S, above, { x0: 0, x1: 1080, kind: "hull", h: 50, t })) + S.mid + S.front;
@@ -204,6 +209,8 @@ export function scene(x, t, o = {}) {
   let blade = "";
   if (rowing && oar) { const tc = t - x.row * 1.333; blade = SEA.rings(["R", "L"].map((sd) => ({ x: oar.tips[sd].x, y: oar.tips[sd].y, k: Math.max(14, 0.7 * oar.tips[sd].k), t0: tc, n: 2, life: 1.5 })), t); }   // two rings a stroke at the blades
   let pic = S.back + S.water + blade + mid + lightL;
+  const fol = o.follow ?? (flat ? 0.5 : 0), dFol = fol && S.wl?.y0 != null && LP.VIEWS[base]?.wl != null ? -fol * (S.wl.y0 - LP.VIEWS[base].wl) : 0;   // the camera follows the swell: the picture moves by `follow` x the water line's rise / fall (SPLIT: half way)
+  if (Math.abs(dFol) > 0.05) pic = `<g transform="translate(0 ${f1(dFol)})">${pic}</g>`;
   if (o.shake) { const a = o.shake, s = 1 + a / 540; pic = `<g transform="translate(540 960) scale(${s.toFixed(4)}) translate(${f1(a * Math.sin(41 * t) - 540)} ${f1(a * Math.sin(53 * t + 1) - 960)})">${pic}</g>`; }
   pic = x.wrap(pic);
   return pic + LU.grade() + LU.vignette() + (o.grain === false ? "" : LU.grain(Math.round(t * 30)));
