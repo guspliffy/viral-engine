@@ -11,7 +11,7 @@ import { kitAt } from "../board.mjs";
 import * as LU from "../../../../../tools/svg2d/lib/legend-lusca-look.mjs";
 import * as SEA from "../../../../../tools/svg2d/lib/legend-lusca-sea.mjs";
 import * as K from "../../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
-import { scene, persons } from "../../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
+import { scene, persons, leapFish } from "../../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
 import { resetIds as stockReset } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { live } from "../../../../../tools/svg2d/lib/folklore/stock/life.mjs";
@@ -93,17 +93,21 @@ function shot1(x, t, st) {
     lusca: () => ({ below: K.crowd(13, 41, null, u, { tip: (tt) => { const h = hand(tt); return [h[0] + 4, h[1] + 10]; }, heroK: 172, gap: (tt) => lerp(140, 60, sm(tt / 1.6)), rise: 1 }).svg }),
   });
 }
-// shot 2: LINE, F-FINGERS: his hand on the water (577, 1411) k 264, gunwale (517, 869); the pale hand k 270 from below left, tips at (690, 1500) -> (690, 1430) at 2.25-2.45; snaps shut on (577, 1405) at 3.00-3.12
-const boy2 = L(P.boy, (u) => { const c = cc(), sn = 0.82; return { ...leanOver(Ab, u, { k: 264, yaw: 35, edge: [517, 869], hand: (tt) => [577 + 14 * sm(tt / 0.55) - (tt > sn ? 30 * sm((tt - sn) / 0.1) : 0), 1411 - (tt > sn ? 190 * sm((tt - sn) / 0.1) : 0)], snatch: sn, sitUp: false, expr: "wonder", look: () => -0.4, blinks: [] }), seat: "bow" }; }, 7, 0.3);
+// shot 2 (F2a, DC 15): LINE, close: the scene zooms 1.8x (the slice keeps its unzoomed px) so the water line lands on y 1050; his hand 260 px wide, the pale one 340; three fingertips break the surface (60 px zoomed)
+// ~40 px from his, a ring each; a fish leaps over them (two jumps so both stills show one); his arm under water is tinted. Old spec numbers: hand (577, y), gunwale (517, 869), pale tips 2.25-2.45, snaps shut 3.00-3.12
+const WL2 = (c) => c.wl(600), ZOOM2 = { s: 1.8, x: 600, wl: 1050 };
+const boy2 = L(P.boy, (u) => { const c = cc(), sn = 0.82, y0 = WL2(c) - 55; return { ...leanOver(Ab, u, { k: 264, yaw: 35, edge: [517, 905], hand: (tt) => [577 + 14 * sm(tt / 0.55) - (tt > sn ? 30 * sm((tt - sn) / 0.1) : 0), y0 - (tt > sn ? 190 * sm((tt - sn) / 0.1) : 0)], snatch: sn, sitUp: false, expr: "wonder", look: () => -0.4, blinks: [] }), seat: "bow" }; }, 7, 0.3);
 function shot2(x, t, st) {
-  const u = t - x.t0, SURF = 1430;
+  const u = t - x.t0;
   return scene(x, t, {
-    stats: st, boy: (c) => { CUR = c; return boy2(u); }, papa: null, rope: { mode: "slack", to: [-200, 420] },
+    stats: st, boy: (c) => { CUR = c; return boy2(u); }, papa: null, rope: { mode: "slack", to: [-200, 420] }, zoom: ZOOM2,
     lusca: (c) => {
-      const tipY = lerp(1500, 1430, sm((u - 0.2) / 0.1)) - 0, k = 270, closed = u >= 1.1;
-      const arm = closed ? K.snapAt(u, { target: [577, 1405], dir: -90, t0: 1.1, root: [640, 2300], k, seed: 11, owner: "lusca.snap" }) : K.lusca({ root: [660, 2300], rootDir: -92, target: [690, tipY + 0.78 * k], dir: -90, state: "reach", k, seed: 11, owner: "lusca.reach" });
-      const sink = lerp(0, 90, sm((u - 1.4) / 0.4)), svg = arm.svg;
-      return { back: SEA.under(svg, c.S, t, { y0: u < 0.6 ? 1400 : 1440, y1: 1920, x0: 200, x1: 1080 }) + (u > 0.3 ? `<clipPath id="c2s"><rect x="0" y="0" width="1080" height="${SURF + 12}"/></clipPath><g clip-path="url(#c2s)">${svg}</g>` : "") };
+      const SURF = WL2(c), tipY = lerp(SURF + 110, SURF - 33, sm((u - 0.2) / 0.1)), k = 270, tx = 668, closed = u >= 1.1;
+      const arm = closed ? K.snapAt(u, { target: [577, SURF - 8], dir: -90, t0: 1.1, root: [640, SURF + 900], k, seed: 11, owner: "lusca.snap" }) : K.lusca({ root: [tx + 20, SURF + 900], rootDir: -92, target: [tx, tipY + 0.78 * k], dir: -90, state: "reach", k, seed: 11, owner: "lusca.reach" });
+      const svg = arm.svg;
+      const rings = u >= 0.25 && u < 1.1 ? SEA.rings([-30, 5, 38].map((dx, i) => ({ x: tx + dx, y: SURF, k: 16, t0: x.t0 + 0.28 + 0.05 * i, n: 2, life: 1.4 })), t) : "";   // one ring a fingertip
+      const fish = leapFish(t, { from: [760, SURF + 6], to: [900, SURF + 6], apex: 170, len: 167, t0: x.t0 + 0.25, dur: 0.6 }) + leapFish(t, { from: [830, SURF + 4], to: [690, SURF + 4], apex: 150, len: 167, t0: x.t0 + 0.95, dur: 0.55 });
+      return { back: SEA.under(svg, c.S, t, { y0: SURF - 10, y1: 2400, x0: 200, x1: 1080 }) + (u > 0.3 ? `<clipPath id="c2s"><rect x="0" y="0" width="1080" height="${SURF + 12}"/></clipPath><g clip-path="url(#c2s)">${svg}</g>` : ""), front: rings + fish };
     },
   });
 }

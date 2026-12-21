@@ -17,7 +17,7 @@
 //   o.rope          default { mode: "between" }: between(boy R, papa L) + both wrist loops, sag, avoid = both faces. { mode: "slack" | "taut" | "tug" | "cutEnd", to: [x, y], sag, u, k, w } = the loop on whoever is in frame +
 //                   a line to `to` (default: off the left edge). over true (default in SPLIT, BOAT-S, LINE) = after the hull front.  false = none.
 //   o.net { at [X, Y], up cm }  the net heap LIFTED above the rail (netHeap itself sits at Z 22, below the rail).   o.bucket { at, up, tip, slide, fish } the same.   o.boat  other boat() options (fishList, swing, light ...).
-//   o.extra { back, mid, front, light } strings at the same places.   o.follow 0..1 (SPLIT 0.5, else 0: the picture follows the water line's rise / fall by that share).   o.hide false (a leaning person is NOT cut at the rail).   o.shake px (sin 41 t / sin 53 t + 1 on the picture, scaled 1 + a / 540).   o.bubbles false.   o.oars false.   o.sea  sea() options.   o.hull false.   o.bodyLight false.
+//   o.extra { back, mid, front, light } strings at the same places.   o.follow 0..1 (SPLIT 0.5, else 0: the picture follows the water line's rise / fall by that share).   o.zoom { s: 1.8, x: 577 (pivot px, unzoomed), wl: 1050 (where the water line there ends up; or to [x, y]) } a closer camera in the picture (shot 2; the slice keeps its unzoomed px).   o.hide false (a leaning person is NOT cut at the rail).   o.shake px (sin 41 t / sin 53 t + 1 on the picture, scaled 1 + a / 540).   o.bubbles false.   o.oars false.   o.sea  sea() options.   o.hull false.   o.bodyLight false.
 //   Oars: while x.row != null (13.1-30.35) oars(cam, pose, x.row), shipped (idle, drawn before the people) to 47.8, then gone; two rings per stroke at the blades.
 //
 //   c (ctx) = { S, cam, b (boat), x, t, u (shot s), view, flat, base, bp([X, Y, Z]) boat point -> px { x, y, k }, pt([x, y, h]) plan point -> px { x, y, k, s }, k(p), gun(X) near gunwale top, wl(x) waterline, oar (oars result or null),
@@ -80,6 +80,26 @@ export function lightPeople(id, at, o = {}) {
     + `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${n(cx + dx * R)}" y1="${n(cy + dy * R)}" x2="${n(cx - dx * R)}" y2="${n(cy - dy * R)}"><stop offset="0" stop-color="${sh}" stop-opacity="0"/><stop offset="0.55" stop-color="${sh}" stop-opacity="0"/><stop offset="1" stop-color="${sh}" stop-opacity="${shade}"/></linearGradient>`
     + `<filter id="${rid}" color-interpolation-filters="sRGB" ${reg} filterUnits="userSpaceOnUse"><feOffset in="SourceAlpha" dx="${f1(-dx * w)}" dy="${f1(-dy * w)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="r"/><feFlood flood-color="${col}" flood-opacity="${f1(ra)}"/><feComposite in2="r" operator="in"/></filter></defs>`
     + `<g mask="url(#${mid})"><rect ${reg} fill="url(#${gid})"/></g><g filter="url(#${rid})"><use href="#${id}"/></g>`;
+}
+
+// leapFish (F2a, DC 15): one silver fish leaping out of the water and back in, flat in the picture. leapFish(t, { from [x, y], to [x, y] (both on the surface), apex px above the higher end (150), len px (nose to tail, 170),
+// t0, dur (0.55 s), flip (+1 faces the way it travels), rings true (a ring at each end) }) -> svg ("" before t0 and after t0 + dur): the body bends along the arc, tail flicks. Put it in extra.front or lusca.over.
+export function leapFish(t, o = {}) {
+  const t0 = o.t0 ?? 0, dur = o.dur ?? 0.55, u = (t - t0) / dur, rings = o.rings !== false && t >= t0 - 0.02 && t < t0 + dur + 1.6 ? SEA.rings([{ x: o.from[0], y: o.from[1], k: (o.len ?? 170) * 0.22, t0, n: 2, life: 1.4 }, { x: o.to[0], y: o.to[1], k: (o.len ?? 170) * 0.22, t0: t0 + dur, n: 2, life: 1.4 }], t) : "";
+  if (u < 0 || u > 1) return rings;
+  const [fx, fy] = o.from, [tx, ty] = o.to, ap = o.apex ?? 150, len = o.len ?? 170, pos = (v) => [lerp(fx, tx, v), lerp(fy, ty, v) - 4 * ap * v * (1 - v)], p = pos(u), q = pos(Math.min(1, u + 0.02)), q0 = pos(Math.max(0, u - 0.02));
+  const ang = Math.atan2(q[1] - q0[1], q[0] - q0[0]) * 180 / Math.PI, sc = len / 28, fl = (o.flip ?? (tx >= fx ? 1 : -1)), wag = Math.sin(u * 40) * 2.2;
+  const SH = [[12, 0], [8, 2.6], [2, 3.6], [-5, 2.6], [-10, 1.2], [-16, 3.4 + wag * 0.4], [-13, wag], [-16, -3.4 + wag * 0.4], [-10, -1.2], [-5, -2.6], [2, -3.6], [8, -2.6]].map(([a2, b2]) => [a2 * sc, b2 * sc]);
+  const d = LU.pd ? LU.pd(SH) : "M" + SH.map((v) => f1(v[0]) + "," + f1(v[1])).join("L") + "Z", belly = "M" + [[11, 0], [6, -2.2], [-2, -3], [-9, -1], [-9, 0], [-1, 1.2], [6, 1.6]].map(([a2, b2]) => f1(a2 * sc) + "," + f1(b2 * sc)).join("L") + "Z";
+  return rings + `<g transform="translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(ang + (fl < 0 ? 180 : 0))}) scale(${fl < 0 ? "1 -1" : "1 1"})"><path d="${d.includes("Z") ? d : d + "Z"}" fill="${E.silver}" stroke="${LU.INK}" stroke-width="${f1(Math.max(2, sc * 0.55))}" stroke-linejoin="round"/><path d="${belly}" fill="${E.silverD}" opacity=".85"/><circle cx="${f1(8.5 * sc)}" cy="${f1(sc)}" r="${f1(Math.max(2, sc * 0.7))}" fill="${LU.INK}"/></g>`;
+}
+
+// tintUnder (F2a, DC 15): the part of a figure under the water line, seen through water: a 35 % #2a5f86 tint on the figure's own alpha + two pale highlights across it. tintUnder(id, { y (the water line), x0, x1 (the span of the limb), col, a 0.35, hi 2 }) -> svg
+export function tintUnder(use, o = {}) {
+  const y = o.y, x0 = o.x0 ?? 0, x1 = o.x1 ?? 1080, fid = LU.uid("tf"), mid = LU.uid("tm"), cid = LU.uid("tc"), reg = `x="${n(x0 - 40)}" y="${n(y)}" width="${n(x1 - x0 + 80)}" height="${n(o.h ?? 700)}"`, a = o.a ?? 0.35;
+  let hl = ""; for (let i = 0; i < (o.hi ?? 2); i++) { const yy = y + (o.hy ?? 16) * (i + 1) + i * (o.hgap ?? 10), w = (x1 - x0) * (i ? 0.7 : 1), xa = x0 + (x1 - x0) * (i ? 0.15 : 0); hl += `<path d="M${f1(xa)},${f1(yy)} q${f1(w * 0.25)},-5 ${f1(w * 0.5)},0 t${f1(w * 0.5)},0" fill="none" stroke="#d8f3ee" stroke-width="${o.hw ?? 3}" stroke-linecap="round" opacity=".55"/>`; }
+  return `<defs><filter id="${fid}" color-interpolation-filters="sRGB" ${reg} filterUnits="userSpaceOnUse"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter><mask id="${mid}" maskUnits="userSpaceOnUse" ${reg}><g filter="url(#${fid})">${use}</g></mask><clipPath id="${cid}"><rect ${reg}/></clipPath></defs>`
+    + `<g clip-path="url(#${cid})"><g mask="url(#${mid})"><rect ${reg} fill="${o.col ?? "#2a5f86"}" opacity="${a}"/></g><g mask="url(#${mid})">${hl}</g></g>`;
 }
 
 // WEIGHT: the stock tubes (legs, arms, sleeves) come out as 150-190 short cubics per edge (one node every 3-6 px, 5-7 KB a path). slim() keeps the nodes a 0.3 px Ramer-Douglas-Peucker pass needs and
@@ -165,17 +185,19 @@ export function scene(x, t, o = {}) {
     let lm = null; if (rim && st.seat && x.lantern > 0.05) { try { lm = b.rim("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)); } catch { lm = null; } }
     if (rim && !lm && x.lantern > 0.05) lm = { x: lamp.x, y: lamp.y, strength: clamp(x.lantern) * clamp(1 - Math.hypot(lamp.x - at.x, lamp.y - at.y) / (13 * k)) };
     const g = `<defs><g id="${id}">${svg}</g></defs>` + (rim ? lightPeople(id, aw, { heads, lamp: lm, moon: [moon.x, moon.y] }) : `<use href="#${id}"/>`);
-    const ou = st.outside ?? (st.edge && st.hand && st.near ? { limb: st.near, below: st.edge[1] - 4 } : null);   // the arm hanging outside the gunwale is drawn again over the hull
-    let body = g;   // a person leaning on the rail (st.edge) sits BEHIND the near side: everything under the rail top is cut; only the near arm is drawn again in front (below)
+    let ou = st.outside ?? (st.edge && st.hand && st.near ? { limb: st.near, below: st.edge[1] - 4 } : null);   // the arm hanging outside the gunwale is drawn again over the hull
+    let body = g, railY = null;   // a person leaning on the rail (st.edge) sits BEHIND the near side: everything under the rail top is cut; only the near arm is drawn again in front (below)
     if (st.edge && o.hide !== false) { const pts = []; for (let X = -230; X <= 230; X += 20) { const q = b.at("gunNear", X); pts.push([q.x, q.y + 2]); }
-      const cid = LU.uid("rh"); pts.sort((a, c) => a[0] - c[0]); body = `<clipPath id="${cid}"><polygon points="${[[-3000, -3000], [pts[0][0] - 3000, pts[0][1]], ...pts, [pts.at(-1)[0] + 3000, pts.at(-1)[1]], [4000, -3000]].map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
+      const cid = LU.uid("rh"); pts.sort((a, c) => a[0] - c[0]); railY = (xx) => { for (let i = 1; i < pts.length; i++) if (xx <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (xx - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0] || 1)); return pts.at(-1)[1]; }; body = `<clipPath id="${cid}"><polygon points="${[[-3000, -3000], [pts[0][0] - 3000, pts[0][1]], ...pts, [pts.at(-1)[0] + 3000, pts.at(-1)[1]], [4000, -3000]].map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
     figs += `<g data-p="${who}">${body}</g>`; info[who] = { person, pose: pose2, at, id, svg };
     if (ou) {
+      if (railY && st.edge) ou = { ...ou, below: Math.min(ou.below, railY(st.edge[0]) - 3) };   // the arm is in front from the rail top down (the body above it is behind the rail)
       const lm2 = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.17) * at.k, pts = [lm2.shoulder, lm2.elbow, lm2.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
-      pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; Pl.push([q[0] - dy / l * hw, q[1] + dx / l * hw]); Pr.push([q[0] + dy / l * hw, q[1] - dx / l * hw]); });
+      if (st.hand && lm2.wrist) { const dx = st.hand[0] - lm2.wrist[0], dy = st.hand[1] - lm2.wrist[1], l = Math.hypot(dx, dy) || 1; pts.push([st.hand[0] + dx / l * 0.95 * at.k, st.hand[1] + dy / l * 0.95 * at.k]); }   // the fingers run on past the grip point
+      pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; const hq = i >= pts.length - 2 ? 2.7 : 1; Pl.push([q[0] - dy / l * hw * hq, q[1] + dx / l * hw * hq]); Pr.push([q[0] + dy / l * hw * hq, q[1] - dx / l * hw * hq]); });
       const c1 = LU.uid("oc"), c2 = LU.uid("od"), poly = Pl.concat(Pr.reverse()).map((q) => f1(q[0]) + "," + f1(q[1])).join(" ");
       const arm = `<clipPath id="${c1}"><rect x="-100" y="${f1(ou.below)}" width="1300" height="2000"/></clipPath><clipPath id="${c2}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${c1})"><g clip-path="url(#${c2})"><use href="#${id}"/></g></g>`;
-      outsideSvg += arm; info[who].arm = arm;
+      const aid = LU.uid("ar"), use = `<use href="#${aid}"/>`; outsideSvg += `<defs><g id="${aid}">${arm}</g></defs>` + use; info[who].arm = use;
     }
   }
   for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry));
@@ -203,14 +225,17 @@ export function scene(x, t, o = {}) {
     let below = L.below ?? ""; const boy = info.boy; if (boy?.arm) below += SEA.under(boy.arm, S, t, { y0: 940, y1: 1300, x0: 0, x1: 1080 });   // under the line only his hanging arm
     mid = S.mid + SEA.split(above, below, t, { sea: S }) + S.front;
   } else if (base === "BOAT-S" || base === "LINE") {
-    mid = (L.back ?? "") + (X.back ?? "") + (o.hull === false ? above : SEA.cut(S, above, { x0: 0, x1: 1080, kind: "hull", h: 50, t })) + S.mid + S.front;
+    let arm = ""; const B0 = info.boy;   // LINE: his hanging hand under the water line, seen through water (tintUnder: 35 % #2a5f86 + two highlights)
+    if (B0?.arm && o.tintArm !== false) { const hx = want.boy.hand?.[0] ?? B0.at.x, wy = S.wl(hx), cw = LU.uid("wc"), kk = B0.at.k; arm = `<clipPath id="${cw}"><rect x="-100" y="${f1(wy)}" width="1300" height="2000"/></clipPath><g clip-path="url(#${cw})">${B0.arm}</g>` + tintUnder(B0.arm, { y: wy, x0: hx - 0.55 * kk, x1: hx + 0.55 * kk, h: 500 }); }
+    mid = (L.back ?? "") + (X.back ?? "") + (o.hull === false ? above : SEA.cut(S, above, { x0: 0, x1: 1080, kind: "hull", h: 50, t })) + arm + S.mid + S.front;
   } else mid = (L.back ?? "") + (X.back ?? "") + above + S.mid + S.front;
-  if (o.stats) Object.assign(o.stats, { ropePts, info, faces: faceBoxes().map((f) => [Math.round(f.x), Math.round(f.y), Math.round(Math.max(f.rx, f.ry))]), sea: S.back.length + S.water.length + S.mid.length + S.front.length + S.light.length, boat: b.back.length + b.inside.length + b.front.length + b.glow.length, boy: info.boy ? info.boy.svg.length : 0, papa: info.papa ? info.papa.svg.length : 0, rope: ropeBack.length + ropeFront.length, lusca: Object.values(L).reduce((a, v) => a + String(v).length, 0), figs: figs.length, extra: Object.values(X).reduce((a, v) => a + String(v).length, 0) });
+  if (o.stats) Object.assign(o.stats, { sea: S.back.length + S.water.length + S.mid.length + S.front.length + S.light.length, boat: b.back.length + b.inside.length + b.front.length + b.glow.length, boy: info.boy ? info.boy.svg.length : 0, papa: info.papa ? info.papa.svg.length : 0, rope: ropeBack.length + ropeFront.length, lusca: Object.values(L).reduce((a, v) => a + String(v).length, 0), figs: figs.length, extra: Object.values(X).reduce((a, v) => a + String(v).length, 0) });
   let blade = "";
   if (rowing && oar) { const tc = t - x.row * 1.333; blade = SEA.rings(["R", "L"].map((sd) => ({ x: oar.tips[sd].x, y: oar.tips[sd].y, k: Math.max(14, 0.7 * oar.tips[sd].k), t0: tc, n: 2, life: 1.5 })), t); }   // two rings a stroke at the blades
   let pic = S.back + S.water + blade + mid + lightL;
   const fol = o.follow ?? (flat ? 0.5 : 0), dFol = fol && S.wl?.y0 != null && LP.VIEWS[base]?.wl != null ? -fol * (S.wl.y0 - LP.VIEWS[base].wl) : 0;   // the camera follows the swell: the picture moves by `follow` x the water line's rise / fall (SPLIT: half way)
   if (Math.abs(dFol) > 0.05) pic = `<g transform="translate(0 ${f1(dFol)})">${pic}</g>`;
+  if (o.zoom) { const z = o.zoom, ax = z.x ?? 540, ay = z.y ?? S.wl(ax), to = z.to ?? [ax, z.wl ?? ay]; pic = `<g transform="translate(${f1(to[0])} ${f1(to[1])}) scale(${z.s}) translate(${f1(-ax)} ${f1(-ay)})">${pic}</g>`; }   // a closer camera: scale z.s about (x, the water line) which lands on `to`
   if (o.shake) { const a = o.shake, s = 1 + a / 540; pic = `<g transform="translate(540 960) scale(${s.toFixed(4)}) translate(${f1(a * Math.sin(41 * t) - 540)} ${f1(a * Math.sin(53 * t + 1) - 960)})">${pic}</g>`; }
   pic = x.wrap(pic);
   return pic + LU.grade() + LU.vignette() + (o.grain === false ? "" : LU.grain(Math.round(t * 30)));
