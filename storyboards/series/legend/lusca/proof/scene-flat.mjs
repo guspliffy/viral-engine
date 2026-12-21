@@ -15,6 +15,8 @@ import { scene } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mj
 import { preset } from "../../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds as stockReset } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
+import { limbsOf } from "../../../../../tools/svg2d/lib/legend-joro-thread.mjs";
+import { wristLoop } from "../../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
 import { drawLayered } from "../../../../../tools/svg2d/lib/folklore/stock/layers.mjs";
 import { reachTo } from "../../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import * as BM from "../../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
@@ -85,11 +87,11 @@ export const FRAMES = [
     });
   } },
   { id: "21", t: 50.0, what: "21 claw: both prone on the bared lip clawing right, boat sunk to its lantern a hand behind their heels, run-off water", draw: (x, t) => {
-    const u = x.u, claw = (A, P, feet, k, o) => who(P, (c) => { const [fx, fy] = c.pt(feet); const s = BM.clawSand(A, u, { k, x: fx + 2.6 * k, y: fy, face: 1, reach: 0.3, slip: 30, slipAt: 1.0, expr: o.expr }); return s; });
+    const u = x.u, claw = (A, P, feet, k, o) => who(P, (c) => { const [fx, fy] = feet; const s = BM.clawSand(A, u, { k, x: fx + 2.4 * k, y: fy, face: 1, reach: 0.3, slip: 30, slipAt: 1.0, expr: o.expr }); return s; });
     return scene(x, t, {
       boat: true, shake: lerp(9, 3, clamp(u / 2.4)),
-      papa: { ...claw(aP(1), PAPA, [712, 40, -20], 100, { expr: "fear" }), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "dry" },
-      boy: { ...claw(aB(1), BOY, [730, 85, -20], 111, { expr: "fear" }), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "dry" },
+      papa: { ...claw(aP(1), PAPA, [377, 1153], 100, { expr: "fear" }), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "dry" },
+      boy: { ...claw(aB(1), BOY, [416, 1198], 111, { expr: "fear" }), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "dry" },
       rope: false,
     });
   } },
@@ -100,6 +102,63 @@ export const FRAMES = [
     const w = K.walls(u, { light: [sh.x, sh.y], lit: x.lantern, n: 20, far: 44, seed: 3 }), open = sm((u - 2.0) / 0.47);
     return scene(x, t, { boat: { pose, opts: { cargo: false } }, extra: { back: w.back + (open > 0 ? K.eye(open, u, { at: [540, 1500], w: 480, light: 0.95 * x.lantern }).svg : "") }, lusca: () => ({ front: w.front }) });
   } })),
+
+  // ---- FLAT / FLAT-E / CLEAR / SPLIT: the shallows
+  { id: "25", t: 58.5, what: "25 wade away: seen from behind, k 69, Papa right, the boy at his left, the window far off, moon road", draw: (x, t) => scene(x, t, {
+    papa: who(PAPA, () => put(aP(1), aP(1).stand(), 1.3, 494, 1400, 69, { yaw: 165 })),
+    boy: who(BOY, () => put(aB(1), aB(1).stand(), 1.3, 376, 1392, 69, { yaw: 195 })),
+  }) },
+  { id: "27B", t: 64.0, what: "27B ankle (hero): CLEAR, Papa's legs on the right, the held foot (770, 1598), K.ankleGrip two layers, the arm over the sand to the lip", draw: (x, t) => {
+    const u = x.u, pap = who(PAPA, () => { const A = aP(-1), s = put(A, A.stand(), 1.3, 0, 1620, 287, { yaw: -35 }), lb = limbsOf(PAPA, s.pose, s.at); s.at.x = 770 - Math.min(lb.legL.ankle[0], lb.legR.ankle[0]); return s; });
+    return scene(x, t, {
+      papa: { ...pap, mode: "under", under: { still: true, tint: 0.16 } }, rope: false,
+      lusca: (c) => {
+        const L1 = c.seg("papa", "shinL", { frac: [1.0, 0.25] }), R1 = c.seg("papa", "shinR", { frac: [1.0, 0.25] }), seg = Math.abs(L1.a[0] - 770) < Math.abs(R1.a[0] - 770) ? L1 : R1;
+        const g = K.ankleGrip(u, { seg, root: [527, 585], rootDir: 90, via: [[555, 890], [520, 1330]], k: 287, seed: 5, t0: 1.0, pull: sm((u - 1.25) / 0.4), owner: "lusca.ankle", trace: "none" });
+        return { back: c.under(g.back, { still: true }), over: c.under(g.front, { still: true }) };
+      },
+      extra: (c) => ({ mid: c.under(ropeSvg([[560, 0], [566, 400], [520, 520], [610, 560]], "slack", t, { k: 287, w: 18 }), { still: true }) }),
+    });
+  } },
+  { id: "29B", t: 69.5, what: "29B kneel: Papa on one knee k 183, the boy braced holding his arm, faces at one height, rope loop between the wrists", draw: (x, t) => {
+    const u = x.u, pa = () => BM.kneelTo(aP(-1), u, { k: 183, x: 800, y: 1560, yaw: -35, hand: () => [560, 1130] });
+    return scene(x, t, {
+      papa: who(PAPA, () => { const s = pa(); s.pose = { ...s.pose, expr: "tender" }; return s; }),
+      boy: who(BOY, () => { const fa = pa().forearm, s = BM.pullArm(aB(1), u, { k: 186, x: 292, y: 1571, yaw: 60, grab: () => fa.at(0.55), grab2: () => fa.at(0.8), lean: 0.3 }); s.pose = { ...s.pose, expr: "fear" }; return s; }),
+    });
+  } },
+  { id: "30", t: 72.0, what: "30 cut: as 29, the rope is cut: the stub on the boy's loop, the long end from Papa's left wrist streaming to the hole; the boy clings to Papa's hand", draw: (x, t) => {
+    const pa = () => BM.kneelTo(aP(-1), 9, { k: 200, x: 800, y: 1640, yaw: -35, hand: () => [590, 1200] });
+    return scene(x, t, { shake: 5,
+      papa: who(PAPA, () => { const s = pa(); s.pose = { ...s.pose, expr: "tender" }; return s; }),
+      boy: who(BOY, () => { const fa = pa().forearm, s = BM.pullArm(aB(1), 9, { k: 204, x: 330, y: 1650, yaw: 60, grab: () => fa.at(0.6), grab2: () => fa.at(0.9), lean: 0.8 }); s.pose = { ...s.pose, expr: "scream" }; return s; }),
+    });
+  } },
+  { id: "31", t: 74.2, what: "31 hands: Papa's left hand from the right (loop at its wrist), the boy's right hand from the left (loop + frayed stub) shut round it, running water behind", draw: (x, t) => scene(x, t, {
+    papa: who(PAPA, () => { const A = aP(-1), s = reachTo(A, A.rest(1), "L", () => [(430 - 1250) / 560, (3100 - 850) / 560], { t: 1, t0: 0, ramp: 0.01, pose: "open", step: false }); return { pose: { ...s.pose, expr: "calm" }, yaw: s.Y ?? -35, x: 0, at: { x: 1250, y: 3100, k: 560, yaw: s.Y ?? -35 } }; }),
+    boy: who(BOY, () => { const A = aB(1), s = reachTo(A, A.rest(1), "R", () => [(520 + 380) / 430, (2900 - 860) / 430], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "tearful" }, yaw: s.Y ?? 35, x: 0, at: { x: -380, y: 2900, k: 430, yaw: s.Y ?? 35 } }; }),
+    rope: false, shake: 4,
+  }) },
+  { id: "32", t: 76.5, what: "32 alone: the boy from behind, k 64 at (1085, 5), the whole hole before him, one rope line into the hole", draw: (x, t) => scene(x, t, {
+    boy: who(BOY, (c) => { const [px, py] = c.feet([1085, 5]); return put(aB(1), aB(1).stand(), 1.3, px, py, c.k([1085, 5, LP.sandH(1085, 5)]), { yaw: 180, expr: "calm" }); }),
+    extra: (c) => { const h = c.S.at.hole, [px, py] = c.feet([1120, 60]); return { mid: ropeSvg([[1100, 1500], [px + 80, py + 60], [px + 10, py - 20], [h.x + 100, h.y + 80]], "trail", t, { k: 64, w: 6 }) }; },
+  }) },
+  { id: "33B", t: 79.8, what: "33B dive: CLEAR from the side, the boy prone on the sand k 136 at (696, 1215), both fists on the last of the rope, water falling round him", draw: (x, t) => scene(x, t, {
+    boy: { ...who(BOY, () => BM.clawSand(aB(-1), x.u - 1.3, { k: 136, x: 760, y: 1250, face: -1, reach: 0.1, slip: 25, slipAt: 0.1, expr: "fear" })), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "under", under: { still: true, tint: 0.14 } },
+    extra: (c) => ({ mid: c.under(ropeSvg([[900, 1232], [700, 1236], [520, 1234]], "taut", t, { k: 136 }), { still: true }) }),
+  }) },
+  { id: "35", t: 83.0, what: "35 fists: FLAT-E insert k 430, two small fists one behind the other on the rope, rope taut down left into the water, the stub on his wrist loop", draw: (x, t) => scene(x, t, {
+    boy: who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [500, 1090]], ["R", [640, 1010]]]) s = reachTo(A, s, S, () => [(h[0] - 1420) / 430, (2640 - h[1]) / 430], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "fear" }, yaw: s.Y ?? -35, x: 0, at: { x: 1420, y: 2640, k: 430, yaw: s.Y ?? -35 } }; }),
+    rope: (c, A) => { const lp = wristLoop(A.person, A.pose, A.at, "R"); return { back: lp.back + ropeSvg([[500, 1090], [330, 1210], [170, 1330]], "tug", t, { k: 430, w: 34, u: 0.5 }), front: lp.front + ropeSvg([lp.start, [lp.start[0] - 30, lp.start[1] + 150]], "cutEnd", t, { k: 430, seed: 5 }) }; },
+  }) },
+  { id: "36", t: 86.0, what: "36 smile: FLAT-E, the boy k 264 facing left toward us, f (589, 909), gentle smile, window small over his head, fists at the lower edge", draw: (x, t) => scene(x, t, {
+    boy: who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [520, 1560]], ["R", [600, 1580]]]) s = reachTo(A, s, S, () => [(h[0] - 589) / 264, (2097 - h[1]) / 264], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "smile" }, yaw: s.Y ?? -35, x: 0, at: { x: 589, y: 2097, k: 264, yaw: s.Y ?? -35 } }; }),
+  }) },
+  { id: "37", t: 89.8, what: "37 split: the boy on the sand shelf, waist-deep, fists at (590, 880), the rope taut down through the waterline into the hole's mouth; the water has dropped", draw: (x, t) => scene(x, t, {
+    boy: { ...who(BOY, () => { const A = aB(-1); let s = A.rest(1); for (const [S, h] of [["L", [590, 880]], ["R", [600, 890]]]) s = reachTo(A, s, S, () => [(h[0] - 735) / 143, (1290 - h[1]) / 143], { t: 1, t0: 0, ramp: 0.01, pose: "hold", step: false }); return { pose: { ...s.pose, expr: "smile", pitch: -8 }, yaw: -50, x: 0, at: { x: 735, y: 1290, k: 143, yaw: -50 } }; }), mode: "split" },
+    rope: false,
+    split: { above: (c) => ropeSvg([[590, 880], [545, 980]], "taut", t, { k: 143 }), below: (c) => ropeSvg([[545, 980], [505, 1660]], "taut", t, { k: 143 }) },
+  }) },
 ];
 
 // ------------------------------------------------------------------------------------------------ the board

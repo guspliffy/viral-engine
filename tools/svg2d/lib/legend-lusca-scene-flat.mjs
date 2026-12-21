@@ -8,10 +8,14 @@ import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
 import { boat as makeBoat } from "./legend-lusca-boat.mjs";
 import { between, rope as ropeSvg, wristLoop } from "./legend-lusca-rope.mjs";
+import { limbsOf, segmentOf } from "./legend-joro-thread.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
 
 const { M, E } = LU, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), n = (v) => +v.toFixed(2);
 const FLATS = new Set(["FLAT", "FLAT-E", "CLEAR"]);
+
+// the stock figure's outlines are sampled to 0.1 px (a kneeling Papa at k 200 weighs 295 KB, 281 of it path data): whole pixels cost nothing the eye can see and take a quarter off
+const lighten = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/-?\d+\.\d+/g, (v) => { const r = Math.round(+v); return r === 0 ? "0" : String(r); })}"`);
 
 // runs fn and returns [result, the heads drawn meanwhile] (stock drawStock logs each head to globalThis.__HEADLOG when a gate set it; we borrow it when it is not set)
 function withHeads(fn) {
@@ -40,21 +44,26 @@ export function scene(x, t, o = {}) {
   // ---- the boat (RIM 20B-21; UNDER 7, 13; SHAFT 22: tiny and empty)
   let B = null;
   if (o.boat) { const bo = o.boat === true ? {} : o.boat; B = makeBoat(cam, bo.pose ?? x.pose, t, { light: x.lantern, ...(bo.opts ?? {}) }); ctx.b = B; }
-  // ---- the creature (the slice's function gets ctx; it may use ctx.b, ctx.under, the people's states are not known yet)
-  const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) }, ex = (typeof o.extra === "function" ? o.extra(ctx) : o.extra) ?? {};
-  // ---- the people
-  const ppl = [], heads = [], pic = {}; let aboveSvg = "", belowSvg = "";
+  // ---- the people's states first (the creature may need their limbs: ctx.seg), then the creature, then the drawing
+  const pic = {};
   for (const who of ["boy", "papa"]) {
     const spec = o[who]; if (!spec) continue;
     const st = spec.state(ctx); if (!st) continue;
-    const person = spec.person, pose = { ...st.pose, wet: spec.wet ?? x.wet }, at = st.at, kk = at.k ?? 100;
-    const [svg0, hs] = withHeads(() => spec.drawn ? spec.drawn(person, pose, at, st) : drawLayered(person, pose, at, spec.draw ?? {}));
-    pic[who] = { person, pose, at, st };
-    for (const h of hs) if (!h.owner || h.owner === person.owner) heads.push(h);
-    const mode = spec.mode ?? kind, id = LU.uid("pp"), def = `<defs><g id="${id}">${svg0}</g></defs>`, use = `<use href="#${id}"/>`;
+    pic[who] = { spec, st, person: spec.person, pose: { ...st.pose, wet: spec.wet ?? x.wet }, at: st.at };
+  }
+  ctx.pic = pic;
+  ctx.seg = (w, name, oo) => segmentOf(limbsOf(pic[w].person, pic[w].pose, pic[w].at), name, oo);   // a shin / forearm segment { a, b, r } in px: ctx.seg("papa", "shinL", { frac: [1, 0.4] })
+  const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) }, ex = (typeof o.extra === "function" ? o.extra(ctx) : o.extra) ?? {};
+  const ppl = [], heads = []; let belowSvg = "";
+  for (const who of Object.keys(pic)) {
+    const { spec, st, person, pose, at } = pic[who], kk = at.k ?? 100;
+    const lod = spec.lod ?? (kk > 330 ? Math.round(kk / 110) : 1);   // a figure drawn big (an insert, k > 330) is drawn at k / lod and scaled up: the stock's k-gated ticks and curls fall away, the frame stays light
+    const [svg0, hs] = withHeads(() => spec.drawn ? spec.drawn(person, pose, at, st) : lod > 1 ? `<g transform="scale(${lod})">${drawLayered(person, pose, { ...at, x: at.x / lod, y: at.y / lod, k: kk / lod }, spec.draw ?? {})}</g>` : drawLayered(person, pose, at, spec.draw ?? {}));
+    for (const h of hs) if (!h.owner || h.owner === person.owner) heads.push(lod > 1 && !spec.drawn ? { ...h, head: h.head.map((v) => v * lod), headH: h.headH * lod, headW: h.headW * lod } : h);
+    const mode = spec.mode ?? kind, id = LU.uid("pp"), def = `<defs><g id="${id}">${spec.round === false || lod > 1 ? svg0 : lighten(svg0)}</g></defs>`, use = `<use href="#${id}"/>`;
     let s;
     if (mode === "cut") {
-      const pp = spec.p ?? SEA.unproject(S, at.x, at.y, LP.sandH(...(LP.PLACES.HOLD)) ).slice(0, 2), w = spec.w ?? kk * 0.7;
+      const pp = spec.p ?? SEA.unproject(S, at.x, at.y, LP.sandH(...LP.PLACES.HOLD)).slice(0, 2), w = spec.w ?? kk * 0.7;
       s = def + ctx.cut(use, { p: pp, x0: at.x - w, x1: at.x + w, h: Math.max(120, at.y - S.wlAt(pp)(at.x) + 40), ...(spec.cut ?? {}) });
       if (o.rim !== false) { const d = spec.light ?? o.light ?? { dir: [S.at.moon && S.at.moon.x < at.x ? -1 : 1, -0.3], col: E.moonRim, op: 0.5 }; s += edgeLight(id, d.dir[0] * kk * 0.03, d.dir[1] * kk * 0.03, d.col, d.op, S.wl(at.x) - 1); }
     } else if (mode === "under") s = def + ctx.under(use, { ...(spec.under ?? {}) });
@@ -76,7 +85,7 @@ export function scene(x, t, o = {}) {
   let svg;
   const people = ppl.map((p) => p.s).join(""), over = rp.front + L.over + (B ? B.front : "") + L.front;
   if (kind === "split") {
-    const sp = o.split ?? {}, above = (typeof sp.above === "function" ? sp.above(ctx) : sp.above ?? "") + people + over, below = (typeof sp.below === "function" ? sp.below(ctx) : sp.below ?? "") + belowSvg;
+    const sp = o.split ?? {}, above = (typeof sp.above === "function" ? sp.above(ctx) : sp.above ?? "") + rp.back + people + over, below = (typeof sp.below === "function" ? sp.below(ctx) : sp.below ?? "") + belowSvg;
     svg = S.back + S.water + (ex.back ?? "") + S.mid + SEA.split(above, below, t, { sea: S }) + (ex.mid ?? "") + (ex.front ?? "") + S.front;
   } else svg = S.back + S.water + (ex.back ?? "") + (B ? B.back + B.inside : "") + L.back + rp.back + L.mid + (ex.mid ?? "") + people + over + S.mid + (ex.front ?? "") + S.front;
   if (o.shake) { const a = o.shake; svg = `<g transform="translate(${n(a * Math.sin(41 * t))} ${n(a * Math.sin(53 * t + 1))})">${svg}</g>`; }
