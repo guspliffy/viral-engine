@@ -1,0 +1,140 @@
+{
+ "_about": "The Doppelgänger (Germany), 'not home yet', folklore recipe A, v2 21 Dec 2026 (v1 + swipe review 1). Speakers: V the girl telling the story (first person), C the girl at the door, K the girl inside, B both girls at once (one read, doubled in the mix), all one voice; M Mama, F Papa. VoxCPM2. Say DOP-pel-gheng-er. Never write 'whisper', 'quiet' or 'close' in a tone. Girl's ref changed 21 Dec: drude-kid-2-clean is itself a recorded whisper.",
+ "voices": {
+  "V": {
+   "ref": "engine/voice/targets/girl-klara.wav",
+   "style": "a real girl of ten telling a friend what happened to her, normal speaking voice at full volume, natural pauses, serious",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "C": {
+   "ref": "engine/voice/targets/girl-klara.wav",
+   "style": "a real girl of ten calling to her mother, full voice, upset",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "K": {
+   "ref": "engine/voice/targets/girl-klara.wav",
+   "style": "a real girl of ten talking to her mother, normal speaking voice at full volume, puzzled and worried",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "B": {
+   "ref": "engine/voice/targets/girl-klara.wav",
+   "style": "a real girl of ten answering her mother, normal speaking voice at full volume, plain",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of about 32, warm, frightened"
+  },
+  "F": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a father of about 38, serious",
+   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "V",
+   "I'm not home yet. But I'm already inside.",
+   "serious, a stop between the sentences"
+  ],
+  [
+   "L02",
+   "V",
+   "She has my face. My chair. My mama.",
+   "uneasy, each one said on its own"
+  ],
+  [
+   "L03",
+   "V",
+   "A Doppelgänger. When you meet yours, one of you is gone before the last candle goes out.",
+   "serious, like a rule learned by heart"
+  ],
+  [
+   "L04",
+   "V",
+   "I knock. They can't hear me.",
+   "puzzled"
+  ],
+  [
+   "L05",
+   "K",
+   "Mama... my reflection isn't doing what I do.",
+   "puzzled, getting afraid"
+  ],
+  [
+   "L06",
+   "C",
+   "Mama! It's me!",
+   "shouted with relief"
+  ],
+  [
+   "L08",
+   "C",
+   "I only went out for wood!",
+   "desperate, close to tears"
+  ],
+  [
+   "L11",
+   "B",
+   "Your blue cup.",
+   "a little guilty"
+  ],
+  [
+   "L13",
+   "V",
+   "Good. Now they'll see.",
+   "relieved, sure"
+  ],
+  [
+   "L14",
+   "V",
+   "Only one of us is in it.",
+   "slow, confused"
+  ],
+  [
+   "L15",
+   "V",
+   "It isn't me.",
+   "stunned, firm"
+  ],
+  [
+   "L16",
+   "V",
+   "There are no footprints behind me.",
+   "slow, stunned"
+  ],
+  [
+   "L18",
+   "V",
+   "One candle left. And I'm the one who'll be gone.",
+   "thinking it through, growing afraid"
+  ],
+  [
+   "L19",
+   "C",
+   "But I remember you, Mama. And I'm so cold.",
+   "close to tears, tender"
+  ],
+  [
+   "L22",
+   "V",
+   "A moment is enough.",
+   "calm, certain"
+  ],
+  [
+   "L26",
+   "V",
+   "Now I have a reflection, too.",
+   "calm, content, a small smile"
+  ]
+ ],
+ "say": {
+  "L03": "A Doppelgänger. When you meet yours, one of you is gone, before the last candle goes out."
+ },
+ "tempo": 1.0
+}
