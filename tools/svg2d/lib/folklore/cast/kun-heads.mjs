@@ -143,7 +143,7 @@ const keyed = (T, a) => { let i = 0; while (i < YAWS.length - 2 && a > YAWS[i + 
 function head(o, C, who) {
   const k = o.k ?? 200, t = o.t ?? 0, seed = o.seed ?? 1, girl = who === "girl", turn = girl ? 0 : clamp(o.turn ?? 0);
   const X = expression(girl ? GIRL_EXPR : MAMA_EXPR, o.expr, girl ? "calm" : "warm");
-  let yaw = (((o.yaw ?? 35) + 540) % 360) - 180; const s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), pitch = o.pitch ?? 0, roll = o.roll ?? 0;
+  let yaw = (((o.yaw ?? 35) + 540) % 360) - 180; if (yaw === -180) yaw = 180; const s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), pitch = o.pitch ?? 0, roll = o.roll ?? 0;
   const cr = Math.cos(roll * D2R), sr = Math.sin(roll * D2R), sp = Math.sin(pitch * D2R), front = Math.cos(a * D2R);
   // local hh -> screen px; z = how far the point sits in front of the head's axis (pitch moves it up or down)
   const P = ([x, y], z = 0) => { const yy = y + sp * z * .85, xx = x * s; return [o.x + (xx * cr - yy * sr) * k, o.y + (xx * sr + yy * cr) * k]; };
@@ -155,7 +155,7 @@ function head(o, C, who) {
   const grey = o.grey ?? (girl ? 0 : turn <= .4 ? 0 : turn <= .6 ? lerp(0, .3, (turn - .4) / .2) : lerp(.3, 1, (turn - .6) / .4)), hollow = o.hollow ?? (girl ? 0 : sm(.6, 1, turn));
   const smile = o.smile ?? (girl ? 0 : turn < .25 ? 0 : turn <= .4 ? (turn - .25) / .15 : turn < .6 ? 1 - (turn - .4) / .2 : 2 * sm(.7, 1, turn));
   const skin = mix(M.skin, M.ghost, grey >= .999 ? 1 : 0), talk = o.talk ?? 0, blink = clamp(o.blink ?? 0);
-  const sk = K("skin").map((p) => [...p]); if (a > 126) { const v = sm(126, 154, a); for (const [i, j] of [[12, 9], [13, 8], [14, 6], [15, 4], [16, 2], [17, 1], [18, 0], [11, 9], [10, 9]]) sk[i] = sk[i].map((q, m) => lerp(q, sk[j][m], v)); } { const jd = talk * .018 + X.mo * .16; for (const [i, w] of [[9, .4], [10, .9], [11, 1], [12, .8], [13, .3]]) sk[i][1] += jd * w; }
+  const sk = K("skin").map((p) => [...p]); if (a > 35 && a < 85) { const w = (a - 35) / 50, v = w ** 2.2; for (let i = 3; i < 11; i++) sk[i] = C.skin[1][i].map((q, m) => lerp(q, C.skin[2][i][m], m ? w : i === 5 || i === 7 || i === 9 ? v : lerp(v, w, .35))); } if (a > 126) { const v = sm(126, 154, a); for (const [i, j] of [[12, 9], [13, 8], [14, 6], [15, 4], [16, 2], [17, 1], [18, 0], [11, 9], [10, 9]]) sk[i] = sk[i].map((q, m) => lerp(q, sk[j][m], v)); } { const jd = talk * .018 + X.mo * .16; for (const [i, w] of [[9, .4], [10, .9], [11, 1], [12, .8], [13, .3]]) sk[i][1] += jd * w; }
   const skz = [.36, .3, .16, .14, .13, .13, .13, .14, .15, .17, .22, .26, .2, .1, .0, 0, .08, .18, .27], skP = sk.map((p, i) => P(p, skz[i] * (a > 100 ? .4 : 1)));
   const skD = curve(skP, [0, 2, 16]), id = uid("h"), showSkin = a < 153, at = {};
   // ---- cap ----
@@ -177,7 +177,7 @@ function head(o, C, who) {
     const r = C.earR * es, d = far ? 1 : -1, q = a > 100 ? -d : d, e = [[.35, -.75], [-.1, -1.02], [-.7, -.85], [-1, -.2], [-.85, .5], [-.35, 1], [.2, .95], [.5, .4]].map(([x, y]) => P([ex - q * x * r * .92, ey + y * r], -.06));
     if (!far) at.ear = P([ex, ey], -.06);
     const D = curve(e), sc = mix(M.skin, M.ghost, grey > .55 ? 1 : 0);
-    return fillP(D, sc) + fillP(curve([[-.05, -.45], [-.55, -.3], [-.5, .3], [-.1, .35], [-.25, 0]].map(([x, y]) => P([ex - q * x * r * .92, ey + y * r], -.06))), mix(sc, M.blush, .6), .8) + line(D, lw * .9);
+    return fillP(D, sc) + fillP(curve([[-.05, -.45], [-.55, -.3], [-.5, .3], [-.1, .35], [-.25, 0]].map(([x, y]) => P([ex - q * x * r * .92, ey + y * r], -.06))), grey > .55 ? M.ghostS : mix(sc, M.blush, .6), .8) + line(D, lw * .9);
   };
   const ears = (girl || a < 100) ? ear("ear", false) + (girl ? ear("earF", true) : "") : (at.ear = P(K("ear").slice(0, 2)), "");
   // ---- face ----
@@ -191,24 +191,24 @@ function head(o, C, who) {
     const bl = X.bl * (1 - grey) * (1 - hollow * .8); if (a < 112) for (const [b, f0] of [["blush", 1], ["blushF", .9]]) { const p = K(b); for (const [z, op] of [[1.32, .2], [1.08, .2], [.8, .26]]) f += fillP(curve(blob(...Pf(p), (girl ? .088 : .08) * z * k * f0 * (b === "blushF" ? .35 + .65 * Math.max(0, front) : 1), (girl ? .076 : .07) * z * k, seed + 3 + z * 7, .05)), M.blush, bl * op * 1.25); }
     for (let i = 0; i < 12; i++) { const q = Pf([(hash(seed + i * 3.1) - .5) * .6 + .06 * front, hash(seed + i * 4.7) * .7 - .22]); f += `<circle cx="${R1(q[0])}" cy="${R1(q[1])}" r="${R1(.0035 * k * (1 + hash(i)))}" fill="${i % 3 ? M.skinS : M.skinL}" opacity=".3"/>`; }
     if (grey > 0 && grey < .999) f += greyOver(sk, P, grey, seed, k, skz);
-    for (const [key, side] of eyes) if (key === "eyeN" ? a < 120 : a < 66) f += hollows(K(key), side, Pf, Math.max(hollow, .55 * own(side)), k, seed);
+    for (const [key, side] of eyes) if (key === "eyeN" ? a < 120 : a < 58) f += hollows(K(key), side, Pf, Math.max(hollow, .55 * own(side)), k, seed);
     f += `</g>`;
   }
   const eyeAt = {};
   let fe = "", un = "";
   if (showSkin) {
     for (const [key, side] of eyes) {
-      const e = K(key), vis = key === "eyeN" ? 1 - sm(108, 122, a) : 1 - sm(56, 68, a); eyeAt[key] = Pf(e);
+      const e = K(key), vis = key === "eyeN" ? 1 - sm(108, 122, a) : 1 - sm(50, 61, a); eyeAt[key] = Pf(e);
       if (vis > .02) { const z = eye(e, side, C, X, { Pf, k, blink, look: [((o.look?.[0] ?? 0) * s) + X.lx, (o.look?.[1] ?? 0) + X.ly], black: own(side), hollow, girl, s, lw, turn, grey, skin }); if (key === "eyeN" && a < 95 || a < 16) un += z; else fe += z; }
     }
     fe += nose(K("nose"), Pf, k, a, yaw, C, grey) + mouth(K("mouth"), X, talk, smile, Pf, k, girl, grey, lw, a);
     fe = `<g clip-path="url(#${id})">${fe}</g>` + un;
-    for (const [key, side] of eyes) { const vis = key === "eyeN" ? a < 100 : a < 58; if (vis) fe += brows(K(key), side, C, X, Pf, k, turn); }
+    for (const [key, side] of eyes) { const vis = key === "eyeN" ? a < 100 : a < 52; if (vis) fe += brows(K(key), side, C, X, Pf, k, turn, blink); }
   }
   if (showSkin && a < 150) {
     const hl = (i, j, u, dx, dy, z = .2) => P([lerp(sk[i][0], sk[j][0], u) + dx, lerp(sk[i][1], sk[j][1], u) + dy], z);
     if (!girl && a < 100) fe += brush([hl(17, 16, .5, -.02, -.02), hl(16, 16, 0, -.008, .02, .1), hl(16, 15, .5, -.012, 0, .05), hl(15, 15, 0, -.008, .02, 0), hl(15, 14, .75, .002, 0, 0)], [.02, .05, .042, .03, .004].map((v) => v * k), M.hairS);
-    if (girl) fe += brush([hl(18, 0, .55, -.03, -.03), hl(18, 17, .15, .028, .02), hl(18, 17, .75, .035, .035), hl(17, 16, .1, .01, .05)], [.03, .034, .02, .002].map((v) => v * k * (1 - sm(60, 90, a))), M.hair);
+    if (girl) { const z = 1 - sm(45, 62, a); if (z > .05) fe += brush([hl(18, 0, .6, -.02, -.02), hl(18, 17, .1, .012, .012), hl(18, 17, .6, .026, .022), hl(18, 17, .98, .036, .034)], [.03, .036, .024, .002].map((v) => v * k * z), M.hair); }
     fe += brush([hl(0, 18, .35, -.012, -.05), hl(18, 17, .3, -.02, -.045), hl(17, 16, .3, -.035, -.04), hl(16, 16, 0, -.035, .0, .1)], [.002, .009, .009, .002].map((v) => v * k), M.sheen, .7) + brush([hl(0, 1, .4, .01, -.045), hl(1, 2, .2, .02, -.03), hl(1, 2, .8, .015, -.02)], [.002, .008, .002].map((v) => v * k), M.sheen, .6);
   }
   const N1 = K("nape"), NT = K("neck"), m = K("mouth");
@@ -216,7 +216,7 @@ function head(o, C, who) {
   at.eyeL = s > 0 ? eyeAt.eyeN ?? P([0, 0]) : eyeAt.eyeF ?? P([0, 0]); at.eyeR = s > 0 ? eyeAt.eyeF ?? P([0, 0]) : eyeAt.eyeN ?? P([0, 0]);
   const bodyA = Math.abs(o.bodyYaw ?? yaw), tw = o.bodyYaw === undefined ? 0 : sm(60, 150, Math.abs((((yaw - o.bodyYaw) % 360) + 540) % 360 - 180)); let twist = "";
   if (tw > .02) {   // shot 9: the head has gone too far round; three creases wind up the neck's skin
-    const B = [o.x, o.y], Q = ([x, y]) => [B[0] + x * k, B[1] + y * k], nk = [[-.15, .25], [-.142, .5], [-.15 + .02 * tw, .64], [-.2, .8], [-.34, .94], [.34, .94], [.2, .8], [.142 - .02 * tw, .64], [.14, .5], [.15, .25]].map(Q), nd = curve(nk, [0, 4, 5, 9]), ni = uid("n"), gc = grey > .2 ? M.ghost : M.skin, gs = grey > .2 ? M.ghostS : M.skinS;
+    const B = [o.x, o.y], Q = ([x, y]) => [B[0] + x * k, B[1] + y * k], nk = [[-.15, .25], [-.142, .5], [-.15 + .02 * tw, .64], [-.17, .76], [-.2, .86], [.2, .86], [.17, .76], [.142 - .02 * tw, .64], [.14, .5], [.15, .25]].map(Q), nd = curve(nk, [0, 4, 5, 9]), ni = uid("n"), gc = grey > .2 ? M.ghost : M.skin, gs = grey > .2 ? M.ghostS : M.skinS;
     twist = `<clipPath id="${ni}"><path d="${nd}"/></clipPath>` + fillP(nd, gc) + `<g clip-path="url(#${ni})">` + fillP(curve([[-.3, .4], [.3, .4], [.16, .57], [0, .63], [-.17, .58]].map(Q)), gs, .7);
     [[.50, .6], [.585, .69], [.675, .785]].forEach(([y0, y1], i) => { const lean = .11 * tw * s, c = [[-.17, y0 + lean * .5 + .02], [-.07, (y0 + y1) / 2 + lean * .1], [.06, (y0 + y1) / 2 - lean * .2 + .012], [.17, y0 - lean * .9 + .03]]; twist += brush(c.map(([x, y]) => Q([x, y + .022])), [.01, .035, .03, .006].map((v) => v * k * tw), gs, .75) + brush(c.map(Q), [.004, .013, .015, .003].map((v, j) => v * k * tw * (i === 1 ? 1.15 : 1)), mix(M.skinS, E.ink, .65)); });
     twist += `</g>` + line(curve(nk.slice(0, 5), [], false), lw) + line(curve(nk.slice(5), [], false), lw); at.nape = [lerp(at.nape[0], o.x, tw), lerp(at.nape[1], o.y + .66 * k, tw)];
@@ -243,11 +243,11 @@ function tone(sk, z, P, col, k, seed) {
 }
 // the grey creeping up from the neck: everything below a hand-cut edge
 function greyOver(sk, P, g, seed, k, skz) {
-  const y0 = lerp(.56, -.5, g), N = 11, e = [];
-  for (let i = 0; i <= N; i++) { const x = lerp(-.6, .6, i / N); e.push(P([x, y0 + x * .35 + (hash(seed + i * 5.3) - .5) * .09 + (i % 2 ? .025 : -.025)], .1)); }
-  const D = (dy) => curve([...e.map((p) => [p[0], p[1] - dy]), P([.7, .9]), P([-.7, .9])], [0, ...e.map((_, i) => i).filter((i) => i % 2 && i), N, N + 1, N + 2]);
+  const y0 = lerp(.62, -.62, g), N = 11, e = [], slope = lerp(1.15, .5, g), col = mix(mix(M.ghost, M.skinS, .27), M.ghost, sm(.35, 1, g));   // ashen first, moon-grey at the end; it climbs from the neck's side
+  for (let i = 0; i <= N; i++) { const x = lerp(-.6, .6, i / N); e.push(P([x, y0 + x * slope + (hash(seed + i * 5.3) - .5) * .07 + (i % 2 ? .05 : -.035)], .1)); }
+  const D = (dy) => curve([...e.map((p) => [p[0], p[1] - dy]), P([.9, 1.6]), P([-.9, 1.6])], [0, ...e.map((_, i) => i).filter((i) => i % 2 === 0 && i), N, N + 1, N + 2]);
   const id = uid("g");
-  return fillP(D(5), M.ghostS, .6) + fillP(D(0), M.ghost) + `<clipPath id="${id}"><path d="${D(0)}"/></clipPath><g clip-path="url(#${id})">${tone(sk, skz, P, M.ghostS, k, seed)}</g>`;
+  return fillP(D(.03 * k), mix(M.skinS, M.ghostS, .5), .55) + fillP(D(0), col) + `<clipPath id="${id}"><path d="${D(0)}"/></clipPath><g clip-path="url(#${id})">${tone(sk, skz, P, M.ghostS, k, seed)}</g>`;
 }
 function hollows(e, side, Pf, v, k, seed) {
   if (v < .02) return ""; const [cx, cy, w, h] = e;
@@ -265,7 +265,7 @@ function eye(e, side, C, X, q) {
   let s = "";
   // lid and crease
   const cre = U.map(([u, v]) => c(u * 1.02, base(u) - (up * lerp(1, .7, B) * -v) - .02 - .012 * (1 - Math.abs(u) * 1.2)));
-  if (!girl) s += fillP(curve([...cre.slice(0, 6), ...Up.slice().reverse()].map(Pf), [0, 5, 6, 11]), mix(q.grey > .55 ? M.ghostS : M.skinS, M.lip, .25), .5) + brush(cre.slice(1).map(Pf), [.004, .007, .007, .005, .002].map((v) => v * k), mix(M.lip, E.ink, .45));
+  if (!girl) s += fillP(curve([...cre.slice(0, 6), ...Up.slice().reverse()].map(Pf), [0, 5, 6, 11]), q.grey > .55 ? M.hollow : mix(M.skinS, M.lip, .25), .5) + brush(cre.slice(1).map(Pf), [.004, .007, .007, .005, .002].map((v) => v * k), mix(q.grey > .55 ? M.hollow : M.lip, E.ink, .45));
   else if (B > .05) s += "";
   if (B < .97) {
     s += `<clipPath id="${id}"><path d="${D}"/></clipPath>` + fillP(D, mix(mix("#fbe9c6", M.skinL, .12), M.ghost, q.turn > .9 ? .3 : 0)) + `<g clip-path="url(#${id})">`;
@@ -283,9 +283,10 @@ function eye(e, side, C, X, q) {
   if (X.tear > 0 && B < .9) { const p = Pf(c(.1, base(.1) + lo * 1.0)), r = .02 * k * X.tear; s += `<path d="M${R1(p[0] - r * 2.4)},${R1(p[1] - r * .7)}Q${R1(p[0])},${R1(p[1] + r * 1.5)} ${R1(p[0] + r * 2.4)},${R1(p[1] - r * .7)}Q${R1(p[0])},${R1(p[1] + r * .2)} ${R1(p[0] - r * 2.4)},${R1(p[1] - r * .7)}Z" fill="#fff6e6" opacity=".85"/>`; }
   return s;
 }
-function brows(e, side, C, X, Pf, k, turn) {
+function brows(e, side, C, X, Pf, k, turn, B = 0) {
+  const bd = B * .01;
   const [cx, cy, w, h] = e, f = w / (C === GIRL ? .215 : .2), b = C.brow, pity = turn * .03, up = X.open > 1 ? (X.open - 1) * .05 : 0;
-  const sk2 = (X.skew ?? 0) * (side < 0 ? .024 : -.012), p = ([x, y], l0) => { const l = l0 + sk2; return Pf([cx - side * x * f, cy + y - l - up]); };
+  const sk2 = (X.skew ?? 0) * (side < 0 ? .024 : -.012), p = ([x, y], l0) => { const l = l0 + sk2; return Pf([cx - side * x * f, cy + y - l - up + bd]); };
   const o = p(b.o, X.bo - pity * .3), m = p(b.m, (X.bi + X.bo) / 2 + X.ba + pity * .4), i = p(b.i, X.bi + pity), om = p([(b.o[0] + b.m[0]) / 2 - .004, (b.o[1] + b.m[1]) / 2 - .018], X.bo * .8 + X.ba * .6), mi = p([(b.m[0] + b.i[0]) / 2, (b.m[1] + b.i[1]) / 2 - .008], X.bi * .7 + X.bo * .1 + X.ba * .6 + pity * .8);
   return brush([o, om, m, mi, i], [.12, .75, 1, .98, .5].map((v) => v * b.w * k), E.ink);
 }
@@ -300,7 +301,7 @@ function mouth(m, X, talk, smile, Pf, k, girl, grey, lw, a) {
   const [cx, cy, wn, wf] = m, wide = X.mw * (1 + Math.min(1, smile) * .25 + (smile > 1 ? (smile - 1) * .9 : 0)) * (1 - talk * .16 * (1 - X.mr)), mo = X.mo + talk * (girl ? .05 : .046), big = clamp(smile - 1), bow = lerp(X.ms * .034 + Math.min(1, smile) * .02, .112, big), dn = lerp(-Math.min(1, smile) * .006, -.05, big);
   const N = 9, up = [], lo = [], r = .5 + X.mr * .5;
   for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1, x = cx + (u < 0 ? u * wn : u * wf) * wide, arc = 1 - u * u, y = cy + X.my + dn + bow * (arc * 2 - 1) * (bow > 0 ? 1 : .8) ; const o = Math.sqrt(Math.max(0, arc)) * mo; up.push([x, y - o * (.42 + .2 * X.mr)]); lo.push([x, y + o * (.75 - .1 * X.mr)]); }
-  const lip = mix(M.lip, M.hollow, grey > .9 ? .75 : grey * .4), dark = mix(E.ink, M.lip, girl ? .18 : .22); let s = "";
+  const lip = mix(M.lip, M.hollow, grey > .9 ? .75 : grey * .4), dark = mix(E.ink, M.lip, (girl ? .18 : .26) * (1 - grey)); let s = "";
   const th = (girl ? .0155 : .0165) * k * (1 + (smile > 1 ? .35 * (smile - 1) : 0)) * (X.press ? 1 - .12 * X.press : 1);
   // soft lower lip
   if (!girl || mo > .02) s += fillP(curve([...lo.slice(1, -1), ...lo.slice(1, -1).reverse().map(([x, y], i) => [x, y + (.028 - .001 * i) * (1 - ((i - 3) / 4) ** 2) * (smile > 1 ? .5 : 1)])].map(Pf), [0, 6, 7, 13]), lip, girl ? .35 : .5);

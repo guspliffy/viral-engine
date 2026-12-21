@@ -14,25 +14,27 @@
 //   The hair always sways slowly; the edge breathes with the flame. Weight: 6-9 KB.
 // ===================================================================
 import * as KU from "../../legend-kun-look.mjs";
-import { curve } from "./kun-heads.mjs";
+import { curve as cv } from "./kun-heads.mjs";
 const { E, lerp, clamp, hash, uid } = KU;
+// every outline turns the same way, so overlaps never cancel to holes
+const curve = (P, c = []) => { let A = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; }); return A > 0 ? cv(P, c) : cv(P.slice().reverse(), c.map((i) => P.length - 1 - i)); };
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, D2R = Math.PI / 180, mixP = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 // spine nodes foot -> neck [x, y, width], head [x, y, rx, ry], shoulder; all in h, y up is minus, facing + x
 const POSE = {
-  bent: { s: [[-.05, .0, .27], [-.075, -.2, .21], [-.09, -.4, .165], [-.06, -.57, .175], [.02, -.71, .185], [.12, -.8, .165], [.215, -.855, .13]], head: [.285, -.868, .088, .1], sh: [.07, -.665] },
-  sit: { s: [[-.02, .0, .5], [-.02, -.07, .44], [-.03, -.17, .25], [-.03, -.27, .17], [-.02, -.36, .19], [0, -.41, .1], [.012, -.44, .08]], head: [.02, -.505, .068, .078], sh: [.03, -.35] },
-  walk: { s: [[-.05, .0, .25], [-.05, -.2, .2], [-.045, -.4, .15], [-.03, -.57, .15], [.0, -.7, .175], [.03, -.79, .1], [.05, -.84, .09]], head: [.075, -.895, .068, .085], sh: [.03, -.69] },
-  small: { s: [[-.02, .0, .3], [-.025, -.2, .25], [-.03, -.36, .2], [-.02, -.48, .19], [.0, -.58, .22], [.02, -.67, .11], [.03, -.71, .1]], head: [.045, -.84, .125, .135], sh: [.05, -.56] },
+  bent: { s: [[-.05, .0, .27], [-.075, -.2, .21], [-.09, -.4, .165], [-.06, -.57, .175], [.02, -.71, .185], [.125, -.808, .175], [.215, -.868, .185], [.3, -.872, .185]], head: [.295, -.866, .092, .1], sh: [.07, -.665] },
+  sit: { s: [[.05, .0, .5], [.05, -.08, .46], [.0, -.165, .27], [-.03, -.24, .175], [-.025, -.335, .2], [.0, -.385, .13], [.012, -.42, .085], [.018, -.5, .1]], head: [.022, -.5, .068, .08], sh: [.03, -.33] },
+  walk: { s: [[-.05, .0, .25], [-.05, -.2, .2], [-.045, -.4, .15], [-.03, -.57, .15], [.0, -.7, .175], [.03, -.775, .12], [.05, -.83, .1], [.07, -.89, .12]], head: [.075, -.895, .068, .085], sh: [.03, -.69] },
+  small: { s: [[-.02, .0, .3], [-.025, -.2, .25], [-.03, -.36, .2], [-.02, -.48, .19], [.0, -.57, .235], [.02, -.645, .16], [.03, -.7, .13], [.04, -.82, .2]], head: [.045, -.84, .125, .135], sh: [.05, -.56] },
 };
 const blend = (A, B, u) => ({ s: A.s.map((p, i) => mixP(p, B.s[i], u)), head: mixP(A.head, B.head, u), sh: mixP(A.sh, B.sh, u) });
 function cat(P, sub = 3) { const o = [], g = (i) => P[clamp(i, 0, P.length - 1)]; for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < sub; j++) { const u = j / sub, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; o.push(b.map((_, m) => .5 * (2 * b[m] + (c[m] - a[m]) * u + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * u * u + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * u * u * u))); } o.push(P[P.length - 1]); return o; }
 // a ribbon along [x, y, width] px points with a trembling edge
-function rib(P, seed, amp, t = 0) {
-  const N = P.length, A = [], B = []; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = Math.max(.8, P[i][2] / 2), j = (q) => (hash(seed + i * 3.1 + q) * 2 - 1) * amp * Math.min(1, w / 8) + Math.sin(t * 1.7 + i * 1.3 + q) * amp * .3 * Math.min(1, w / 8);
+function rib(P, seed, amp, t = 0, flat = 0) {   // flat: the first nodes lie flat on the floor
+  const N = P.length, A = [], B = []; for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], dx0 = b[0] - a[0], dy0 = b[1] - a[1], l0 = Math.hypot(dx0, dy0) || 1, fl = flat ? 1 - sm(flat * .5, flat, i) : 0, dx = lerp(dx0 / l0, 0, fl), dy = lerp(dy0 / l0, -1, fl), l = Math.hypot(dx, dy) || 1, w = Math.max(.8, P[i][2] / 2), j = (q) => (hash(seed + i * 3.1 + q) * 2 - 1) * amp * Math.min(1, w / 8) + Math.sin(t * 1.7 + i * 1.3 + q) * amp * .3 * Math.min(1, w / 8);
     A.push([P[i][0] - dy / l * (w + j(0)), P[i][1] + dx / l * (w + j(0))]); B.push([P[i][0] + dy / l * (w + j(9)), P[i][1] - dx / l * (w + j(9))]); }
   return curve(A.concat(B.reverse()), [0, N - 1, N, 2 * N - 1]);
 }
-const string = (x, y, len, w, ph, t, S, lean = 0, seed = 1) => { const P = []; for (let i = 0; i <= 5; i++) { const u = i / 5; P.push([x + (Math.sin(t * 2.09 - u * 1.9 + ph) * .022 * u + lean * u * u + Math.sin(u * 5 + ph * 3) * .006 * u) * S, y + len * u * S, Math.max(.8, w * S * [.8, 1, .92, .66, .36, .03][i])]); } return rib(P, seed, 1.5); };
+const string = (x, y, len, w, ph, t, S, lean = 0, seed = 1) => { const P = []; for (let i = 0; i <= 5; i++) { const u = i / 5; P.push([x + (Math.sin(t * 2.09 - u * 1.9 + ph) * .022 * u + lean * u * u + Math.sin(u * 5 + ph * 3) * .006 * u) * S, y + len * u * S, Math.max(.8, w * S * [.45, 1, .85, .55, .28, .03][i])]); } return rib(P, seed, 1.5); };
 // the hand in px round a wrist at 0,0: palm + four long jointed fingers + thumb; a = where the hand points (deg), s = its length px. Returns { d, tip }
 function hand(a, s, spread, curl, t, seed, dir, walk = 0) {
   const d = [], R = (an, l) => [Math.cos(an * D2R) * l * s, Math.sin(an * D2R) * l * s], add = (p, q) => [p[0] + q[0], p[1] + q[1]];
@@ -49,7 +51,7 @@ function hand(a, s, spread, curl, t, seed, dir, walk = 0) {
   return { d, tip };
 }
 const shift = (d, x, y) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, a, b) => `${Math.round((+a + x) * 10) / 10},${Math.round((+b + y) * 10) / 10}`);
-const wrap = (ds, inner, alpha) => { const D = ds.join(""); return `<g opacity="${alpha}"><path d="${D}" fill="${E.shadow}" stroke="${E.shadow}" stroke-width="3" stroke-linejoin="round"/>${inner}</g><path d="${D}" fill="none" stroke="${E.shadow}" stroke-width="9" stroke-linejoin="round" opacity=".16"/>`; };
+const wrap = (ds, inner, alpha) => { const D = ds.join(""); return `<g opacity="${alpha}"><path d="${D}" fill="none" stroke="${E.shadow}" stroke-width="10" stroke-linejoin="round" opacity=".26"/><path d="${D}" fill="${E.shadow}" stroke="${E.shadow}" stroke-width="3" stroke-linejoin="round"/>${inner}</g>`; };
 function kidShape({ x, y, k, t = 0, dir = 1, seed = 5 }) {
   const w = Math.sin(t * 1.9) * .012, P = (a, b) => [x + a * dir * k, y + b * k], hd = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return P(.03 + Math.cos(a) * .49, -.52 + Math.sin(a) * .5); }), pl = (sx) => rib([.05, .2, .32, .45, .56, .72].map((v, i) => [...P(sx + w * i, -.18 + v), [.14, .17, .15, .16, .09, .02][i] * k]), seed + sx, 2);
   return [curve(hd), rib([[...P(0, -.15), .26 * k], [...P(0, .06), .28 * k], [...P(-.02, .2), .75 * k], [...P(-.03, .42), 1.0 * k], [...P(-.04, .95), 1.05 * k]], seed, 3), pl(-.4), pl(.42)];
@@ -68,27 +70,27 @@ export function kunShadow(pose, o = {}) {
   const sit = pose === "sit" ? u : 0, dn = sm(0, 1, sit), ph = (o.phase ?? 0) * Math.PI * 2, br = Math.sin(t * 1.7) * .004, small = pose === "small";
   const Q = pose === "walk" ? { ...POSE.walk, s: POSE.walk.s.map((p, i) => [p[0] + Math.sin(ph - i * .5) * .012 * (i / 3), p[1] - Math.abs(Math.sin(ph / 2)) * .012 * Math.min(1, i / 2), p[2]]), head: POSE.walk.head.map((v, i) => v + (i === 0 ? Math.sin(ph - 3) * .024 : i === 1 ? -Math.abs(Math.sin(ph / 2)) * .012 : 0)) } : small ? POSE.small : blend(POSE.bent, POSE.sit, dn);
   const S = Q.s.map(([a, b, w], i) => [a + Math.sin(t * .9) * .004 * i, b - br * i, w]), hx = Q.head[0] + Math.sin(t * .9) * .03 * .9, hy = Q.head[1] - br * 7, [, , rx, ry] = Q.head;
-  ds.push(rib(cat(S).map(([a, b, w]) => [...X([a, b]), w * h]), seed, 3, t));
-  const HB = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283; return X([hx + Math.cos(a) * rx * (1 + (hash(seed + i) - .5) * .05), hy + Math.sin(a) * ry]); }); ds.push(curve(HB));
+  ds.push(rib(cat(S, 4).map(([a, b, w]) => [...X([a, b]), w * h]), seed, 2, t, 14));
+  const HB = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * 6.283; return X([hx + Math.cos(a) * rx * (1 - .1 * Math.sin(a) + (hash(seed + i) - .5) * .05), hy + Math.sin(a) * ry]); }); ds.push(curve(HB));
   // the hair: strings from the face side of the hanging head, thin ones off the back and the shoulder
   const hang = o.hang ?? 1;
   if (small) for (const [sx, ph2] of [[-.92, .4], [.9, 1.7]]) ds.push(string(...X([hx + sx * rx, hy + ry * .15]), .4 * hang, .05, ph2, t, h, sx * .03 * dir, 11 + sx));
   else {
     const w0 = pose === "walk" ? .5 : 1, n = 8;
-    for (let i = 0; i < n; i++) { const v = i / (n - 1), a = hx + lerp(-1.15, .97, v) * rx, b = hy + ry * (.25 + .5 * Math.sin(v * 3)), L = lerp((.2 + .2 * hash(seed + i * 2.3) + (i % 3 === 1 ? .09 : 0)) * hang * w0, i < 3 ? .2 : .03, dn); ds.push(string(...X([a, b]), L, (.034 - .008 * hash(seed + i)) * (1 - .4 * dn), i * .8, t, h, (.02 * v - .01) * dir, seed + i)); }
-    const bk = cat(S); for (let i = 0; i < 5; i++) { const p = bk[6 + i * 2], L = (.16 + .16 * hash(seed + i * 5.1)) * (1 - dn) * hang; if (L > .02) ds.push(string(...X([p[0] - p[2] * .47, p[1]]), L, .016, i * 1.3 + 2, t, h, -.05 * dir, seed + 30 + i)); }
-    if (pose !== "walk" && dn < 1) for (let i = 0; i < 4; i++) ds.push(string(...X([Q.sh[0] + .02 + i * .032, Q.sh[1] + .0]), (.16 + .14 * hash(seed + i * 1.9)) * (1 - dn) * hang, .017, i * 1.1, t, h, 0, seed + 50 + i));
+    for (let i = 0; i < n; i++) { const v = i / (n - 1), a = hx + lerp(-1.15, .97, v) * rx, b = hy + ry * (.25 + .5 * Math.sin(v * 3)), L = lerp((.12 + .1 * hash(seed + i * 2.3) + [.12, .15, .04, 0, .02, 0, .03, .12][i]) * hang * w0, i < 2 ? .2 : 0, dn); if (L > .02) ds.push(string(...X([a, b]), L, (.05 - .012 * hash(seed + i)) * (1 - .4 * dn), i * .8, t, h, (.02 * v - .01) * dir, seed + i)); }
+    const bk = cat(S); for (let i = 0; i < 5; i++) { const p = bk[6 + i * 2], L = (.16 + .16 * hash(seed + i * 5.1)) * (1 - dn) * hang; if (L > .02) ds.push(string(...X([p[0] - p[2] * (i > 2 ? .3 : .45), p[1]]), L, .016, i * 1.3 + 2, t, h, -.05 * dir, seed + 30 + i)); }
+    if (pose !== "walk" && dn < 1) for (let i = 0; i < 3; i++) ds.push(string(...X([Q.sh[0] - .035 + i * .024, Q.sh[1] - .01]), (.24 + .16 * hash(seed + i * 1.9)) * (1 - dn) * hang, .017, i * 1.1, t, h, 0, seed + 50 + i));
     if (dn > 0) ds.push(string(...X([hx - rx * .75, hy]), .3 * dn, .07 * dn, .3, t, h, -.02 * dir, 77));   // the calm fall of a seated woman's hair
   }
   // the arm: shoulder -> elbow -> wrist, the hand ends exactly on `reach`
   const has = !o.noHand && (o.reach || !(pose === "walk" || small));
   if (has && dn < .98) {
-    const tgt0 = o.reach ?? X([.37, -.53]), rest = X([.12, -.09]), tgt = [lerp(tgt0[0], rest[0], dn), lerp(tgt0[1], rest[1], dn)], sh = X(Q.sh), s = (small ? .2 : .185) * h * (1 - .55 * dn), aim = Math.atan2(tgt[1] - sh[1], tgt[0] - sh[0]) / D2R, spread = o.spread ?? (pose === "fingers" ? u : pose === "close" ? 1 - .75 * u : .45), curl = pose === "close" ? u * 1.5 : .3;
+    const tgt0 = o.reach ?? X([.39, -.54]), rest = X([.12, -.09]), tgt = [lerp(tgt0[0], rest[0], dn), lerp(tgt0[1], rest[1], dn)], sh = X(Q.sh), s = (small ? .2 : .185) * h * (1 - .55 * dn), aim = Math.atan2(tgt[1] - sh[1], tgt[0] - sh[0]) / D2R, spread = o.spread ?? (pose === "fingers" ? u : pose === "close" ? 1 - .75 * u : .6), curl = pose === "close" ? u * 1.5 : .3;
     const hd = hand(aim + dir * lerp(-2, 26, dn), s, spread * (1 - dn), curl, t, seed, dir), W = [tgt[0] - hd.tip[0], tgt[1] - hd.tip[1]], L = Math.hypot(W[0] - sh[0], W[1] - sh[1]), nx = -(W[1] - sh[1]) / (L || 1) * dir, ny = (W[0] - sh[0]) / (L || 1) * dir, sg = Math.min(.05 * h, L * .16);
-    ds.push(rib(cat([[sh[0] - dir * .03 * h, sh[1], .085 * h], [lerp(sh[0], W[0], .35) + nx * sg * .3, lerp(sh[1], W[1], .35) + ny * sg * .3, .05 * h], [lerp(sh[0], W[0], .62) - nx * sg * .35, lerp(sh[1], W[1], .62) - ny * sg * .35, .036 * h], [...W, .024 * h]]), seed + 3, 2, t), ...hd.d.map((d) => shift(d, ...W)));
+    ds.push(rib(cat([[sh[0] - dir * .03 * h, sh[1], .085 * h], [lerp(sh[0], W[0], .35) + nx * sg * .3, lerp(sh[1], W[1], .35) + ny * sg * .3, .05 * h], [lerp(sh[0], W[0], .62) - nx * sg * .35, lerp(sh[1], W[1], .62) - ny * sg * .35, .036 * h], [...W, .028 * h]]), seed + 3, 1.5, t), ...hd.d.map((d) => shift(d, ...W)));
   }
-  if (pose === "close" && o.kid) ds.push(...kidShape({ t, dir, ...o.kid }));
+  const kid = pose === "close" && o.kid ? kidShadow({ t, dir, ...o.kid }) : "";   // hers is lighter, so the fingers show on it
   // two or three darker strands inside the flat shape
   const c = cat(S), dark = [[-.28, 5], [.05, 7], [.26, 4]].map(([q, i0], j) => rib(c.slice(i0, i0 + 9).map(([a, b, w], i) => [...X([a + q * w, b]), Math.sin(Math.PI * (i + .5) / 9) * .02 * h]), seed + 70 + j, 1.5));
-  return wrap(ds, `<path d="${dark.join("")}" fill="${E.ink}" opacity=".4"/>`, alpha);
+  return kid + wrap(ds, `<path d="${dark.join("")}" fill="${E.ink}" opacity=".4"/>`, alpha);
 }

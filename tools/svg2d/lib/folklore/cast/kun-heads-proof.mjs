@@ -49,13 +49,44 @@ const SHEETS = {
   async shadow() {
     KU.mood("dread"); let s = ""; const W = KU.M.wallLit, C = (i, r, n2, f, w = 400, h = 600) => { s += `<svg x="${i * w}" y="${r * h}" width="${w - 6}" height="${h - 6}" viewBox="0 0 ${w - 6} ${h - 6}">${wall(0, 0, w, h, W)}${f}${lab(n2, 8, 24)}</svg>`; };
     s += `<svg x="0" y="0" width="394" height="594" viewBox="190 80 400 600">${img("key-I1.jpg", 0, 0, 676)}</svg>`;
-    s += `<svg x="400" y="0" width="394" height="594" viewBox="190 80 400 600">${wall(190, 80, 400, 600, W)}${kunShadow("stand", { x: 305, y: 870, h: 770, reach: [551, 446], t: .5 })}</svg>`;
+    s += `<svg x="400" y="0" width="394" height="594" viewBox="190 80 400 600">${wall(190, 80, 400, 600, W)}${kunShadow("stand", { x: 262, y: 870, h: 780, reach: [551, 446], t: .5 })}</svg>`;
     C(2, 0, "fingers u 0", kunShadow("fingers", { x: 120, y: 580, h: 540, u: 0, reach: [330, 330], t: .3 })); C(3, 0, "fingers u 1", kunShadow("fingers", { x: 120, y: 580, h: 540, u: 1, reach: [330, 330], t: .9 }));
-    C(0, 1, "close u .2 round her shadow", kunShadow("close", { x: 95, y: 580, h: 560, u: .2, reach: [330, 330], t: .3, kid: { x: 290, y: 480, k: 150 } })); C(1, 1, "close u 1", kunShadow("close", { x: 95, y: 580, h: 560, u: 1, reach: [370, 400], t: 1, kid: { x: 290, y: 480, k: 150 } }));
+    C(0, 1, "close u .2 round her shadow", kunShadow("close", { x: 95, y: 580, h: 560, u: .2, reach: [330, 330], t: .3, kid: { x: 290, y: 480, k: 150 } })); C(1, 1, "close u 1", kunShadow("close", { x: 95, y: 580, h: 560, u: 1, reach: [340, 420], t: 1, kid: { x: 290, y: 480, k: 150 } }));
     C(2, 1, "slide", kunShadow("slide", { x: 400, y: 200, h: 800, dir: -1, reach: [90, 320], t: .6 })); C(3, 1, "walk", kunShadow("walk", { x: 130, y: 580, h: 540, phase: .3, reach: [350, 300], t: .4 }));
     [.3, .65, 1].forEach((u, i) => C(i, 2, `sit u ${u}`, kunShadow("sit", { x: 160, y: 560, h: 620, u, reach: [350, 300], t: u }))); C(3, 2, "small", kunShadow("small", { x: 190, y: 580, h: 420, t: .8 }));
     await sheet("shadow", 1600, 1800, s, 1400);
   },
+  async motion() {   // 12 fps strips
+    let s = ""; const n = 12, w = 150, h = 190, row = (r, lb, f, H = h) => { for (let i = 0; i < n; i++) s += `<svg x="${i * w}" y="${r}" width="${w - 3}" height="${H - 3}" viewBox="0 0 ${w - 3} ${H - 3}">${wall(0, 0, w, H, KU.M.wall)}${f(i / 12, i)}${i ? "" : lab(lb, 6, 16, 14)}</svg>`; }, eio = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }; let y = 0;
+    KU.mood("calm");
+    row(y, "girl: 60 deg turn in 8 f, eyes first, plaits last", (t) => { const Y = (q) => 35 - 60 * eio((q - .25) / .267); return person(girlHead({ x: 73, y: 80, k: 120, yaw: Y(t), bodyYaw: 30, look: [-eio((t - .15) / .1) * (1 - eio((t - .35) / .2)), 0], t, past: (q) => ({ x: 73 + Y(q) * .5, y: 80, roll: 0 }) }), 120); }); y += h;
+    row(y, "blink, 7 f", (t, i) => person(kunHead({ x: 73, y: 80, k: 120, yaw: 14, expr: "warm", blink: [0, 0, .7, 1, .8, .2, 0, 0, 0, 0, 0, 0][i], t }), 120)); y += h;
+    row(y, "her eye goes black in 4 f (30 fps frames)", (t, i) => person(kunHead({ x: 73, y: 80, k: 120, yaw: 0, eyeBlack: { L: Math.max(0, i - 2) / 4, R: 0 }, hair: { mode: "back" }, t }), 120)); y += h;
+    row(y, "talk", (t, i) => person(girlHead({ x: 73, y: 80, k: 120, yaw: 35, talk: [0, .5, .9, .4, .1, .7, 1, .3, 0, .6, .2, 0][i], t }), 120)); y += h;
+    row(y, "over-turned head, body still", (t, i) => kunHead({ x: 73, y: 80, k: 105, yaw: 180 - 170 * eio(i / 11), bodyYaw: 180, turn: .4, t }).back + kunHead({ x: 73, y: 80, k: 105, yaw: 180 - 170 * eio(i / 11), bodyYaw: 180, turn: .4, t }).front); y += h;
+    KU.mood("dread"); row(y, "hair forward", (t, i) => person(kunHead({ x: 73, y: 70, k: 95, yaw: 0, turn: 1, hair: { mode: "forward", u: i / 11, grow: 0 }, t }), 95, KU.M.ghost), 290); y += 290;
+    row(y, "shadow fingers spread", (t, i) => kunShadow("fingers", { x: 20, y: 300, h: 290, u: eio(i / 11), reach: [135, 150], t }), 250); y += 250;
+    row(y, "head shifts and stops: the hair follows", (t) => { const Xp = (q) => 45 + 45 * eio((q - .1) / .3); return person(kunHead({ x: Xp(t), y: 60, k: 80, yaw: 35, hair: { mode: "back" }, t, past: (q) => ({ x: Xp(q), y: 60, roll: 0 }) }), 80); }, 270); y += 270;
+    await sheet("motion", 1800, y, s);
+  },
+  async hair() {   // every hair mode, then the shadow poses
+    let s = ""; const cell = (x, y, w, h, n2, f, m = "calm", c) => { KU.mood(m); s += `<svg x="${x}" y="${y}" width="${w - 5}" height="${h - 5}" viewBox="0 0 ${w - 5} ${h - 5}">${wall(0, 0, w, h, c?.() ?? KU.M.wall)}${f()}${lab(n2, 8, 22, 18)}</svg>`; };
+    const H = (o, y = 95, nk = 150) => () => person(kunHead({ x: 135, y, k: 150, t: 1.3, ...o }), nk || .01, (o.turn ?? 0) >= 1 ? KU.M.ghost : KU.M.skin);
+    [["side", { yaw: 14, roll: -11 }], ["back", { yaw: 35, hair: { mode: "back" } }], ["back, from behind", { yaw: 180, hair: { mode: "back", flowers: 2 } }], ["back, split 1", { yaw: 180, hair: { mode: "back", split: 1 } }], ["forward .45", { yaw: 0, turn: 1, hair: { mode: "forward", u: .45, grow: 0, flowers: 5 } }], ["forward 1", { yaw: 0, turn: 1, hair: { mode: "forward", u: 1, grow: 0 } }]].forEach(([n2, o], i) => cell(i * 280, 0, 280, 480, n2, H(o), i > 3 ? "moon" : "calm"));
+    cell(0, 480, 560, 700, "trail, grow 1 (body cut away)", () => { const h = kunHead({ x: 330, y: 80, k: 100, yaw: 35, turn: 1, t: 1, hair: { mode: "back", grow: .35, flowers: 2 } }); return kunHair("trail", { x: 310, y: 330, floorY: 640, dir: -1, k: 100, grow: .75, t: 1 }).front + person(h, 100, KU.M.ghost); }, "moon");
+    cell(560, 480, 560, 700, "curtain u 1 + upside-down head", () => { const h = kunHead({ x: 280, y: 190, k: 170, yaw: 0, roll: 180, turn: 1, expr: "pity", t: 1, hair: { mode: "back", len: .7 } }); return kunHair("curtain", { x0: 170, x1: 390, y0: -40, y1: 680, k: 150, u: 1, t: 1 }).front + h.back + h.front + person(girlHead({ x: 280, y: 440, k: 150, yaw: 0, expr: "held", look: [0, -.5], t: 1 }), 150); }, "moon");
+    cell(1120, 480, 280, 700, "curtain u .45", () => kunHair("curtain", { x0: 90, x1: 190, y0: -40, y1: 680, k: 90, u: .45, t: 1 }).front, "moon");
+    cell(1400, 480, 280, 350, "sweep u .25", () => kunHair("sweep", { x: 60, y: 40, to: [240, 260], u: .25, k: 80, len: 3.2, t: 1 }).front + `<circle cx="240" cy="260" r="6" fill="#fff"/>`, "dread"); cell(1400, 830, 280, 350, "sweep u .5 (dot = lamp)", () => kunHair("sweep", { x: 60, y: 40, to: [240, 260], u: .5, k: 80, len: 3.2, t: 1 }).front + `<circle cx="240" cy="260" r="6" fill="#fff"/>`, "dread");
+    const W = () => KU.M.wallLit, y1 = 1180, S = (i, r, n2, f) => cell(i * 280, y1 + r * 420, 280, 420, n2, f, "dread", W);
+    s += `<svg x="0" y="${y1}" width="555" height="835" viewBox="190 80 400 600" preserveAspectRatio="xMidYMid slice">${img("key-I1.jpg", 0, 0, 676)}</svg>`; KU.mood("dread");
+    s += `<svg x="560" y="${y1}" width="555" height="835" viewBox="190 80 400 600" preserveAspectRatio="xMidYMid slice">${wall(150, 50, 500, 700, KU.M.wallLit)}${kunShadow("stand", { x: 262, y: 870, h: 780, reach: [551, 446], t: .5 })}</svg>`;
+    S(4, 0, "fingers u 1", () => kunShadow("fingers", { x: 90, y: 410, h: 370, u: 1, reach: [235, 235], t: .9 })); S(5, 0, "close u 1, her shadow", () => kunShadow("close", { x: 65, y: 410, h: 390, u: 1, reach: [232, 285], t: 1, kid: { x: 200, y: 345, k: 95 } }));
+    S(4, 1, "slide", () => kunShadow("slide", { x: 285, y: 120, h: 560, dir: -1, reach: [55, 230], t: .6 })); S(5, 1, "walk", () => kunShadow("walk", { x: 95, y: 410, h: 370, phase: .3, reach: [245, 215], t: .4 }));
+    [0, .35, .7, 1].forEach((u, i) => S(i, 2, `sit u ${u}`, () => kunShadow("sit", { x: 105, y: 400, h: 370, u, reach: [240, 220], t: u }))); S(4, 2, "small", () => kunShadow("small", { x: 130, y: 410, h: 300, t: .8 })); S(5, 2, "small + reach", () => kunShadow("small", { x: 100, y: 410, h: 300, t: 1.6, reach: [235, 260] }));
+    await sheet("hair-shadow", 1680, y1 + 1260, s);
+  },
+  async big() { KU.mood("calm"); let s = ""; [[girlHead, { yaw: 88, expr: "calm" }], [kunHead, { yaw: 88, expr: "warm" }], [girlHead, { yaw: 62, expr: "uneasy" }], [kunHead, { yaw: 35, expr: "warm", look: [-.4, 0] }], [kunHead, { yaw: 0, turn: .6, expr: "frightened", hair: { mode: "back" } }], [kunHead, { yaw: 35, turn: 1, expr: "pity" }]].forEach(([f, o], i) => { s += `<svg x="${i % 3 * 500}" y="${Math.floor(i / 3) * 520}" width="495" height="515" viewBox="0 0 495 515">${wall(0, 0, 500, 520, KU.M.wall)}${person(f({ x: 230, y: 235, k: 360, t: 1, ...o }), 360)}</svg>`; }); await sheet("big", 1500, 1040, s, 1500); },
+  async side() { KU.mood("calm"); const box = (X, inner) => `<svg x="${X}" y="0" width="600" height="1000" viewBox="330 430 330 550">${inner}</svg>`; await sheet("side", 1200, 1000, box(0, img("key-I1.jpg", 0, 0, 676)) + box(600, wall(0, 0, 676, 1200, KU.M.wall) + person(kunHead({ x: 459, y: 548, k: 199, yaw: 12, roll: -11, look: [-.8, .1], t: 1 }), 199)), 1200); },
   // the painted keys beside ours at the same size and pose
   async keys() {
     KU.mood("calm"); let s = ""; const box = (f, w, h, x, y, X, Y, inner, W = 600, H = 560) => `<svg x="${X}" y="${Y}" width="${W}" height="${H}" viewBox="${x} ${y} ${W} ${H}">${f ? img(f, 0, 0, w) : wall(x, y, W, H, KU.M.wall)}${inner}</svg>`;

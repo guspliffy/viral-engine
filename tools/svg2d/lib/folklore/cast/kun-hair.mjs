@@ -72,9 +72,9 @@ function headHair(mode, o) {
     const sw = o.swap ? -1 : 1, X = keyed([[.04, .3], [-.03, .27], [.02, .2], [.22, .34], [.26, .38]], a), Y = keyed([[.36, .3], [.36, .24], [.34, .26], [.3, .3], [.3, .3]], a);
     out.back += mass(keyedPts([[[-.4, .1], [.4, .1], [.42, .4], [.26, .66], [-.1, .56], [-.38, .4]], [[-.46, .1], [.3, .1], [.31, .36], [.2, .62], [-.04, .6], [-.36, .36]], [[-.45, .1], [.1, .1], [.18, .36], [.12, .6], [-.06, .56], [-.32, .38]], [[-.4, .1], [.3, .1], [.38, .3], [.36, .6], [.24, .6], [-.1, .4]], [[-.38, .1], [.4, .1], [.42, .36], [.4, .62], [.28, .6], [-.1, .42]]], a).map(([x, y]) => [x * sw, y]));
     //  [root along the jaw, how far it swings out (hh at mid length, + = away from the neck), width, length]: the outer ones first, two cross
-    const L = [[.0, -.17, .22, .8], [1, .16, .2, .86], [.25, -.07, .25, .97], [.85, .02, .23, .9], [.55, -.06, .25, 1]].map(([u, off, w, ln], i) => {
-      const p = spine(t, P([lerp(X[0], X[1], u) * sw, lerp(Y[0], Y[1], u)], -.05), len * ln, seed + i * 3, { n, mv, dir: down, wave: 6, sway: 2.2, curl: .8, curlSide: [-1, 1, -1, 1, -1][i], phase: i * .15 });
-      p.forEach((q, j) => { const v = j / (p.length - 1), b = Math.sin(Math.PI * Math.min(1, v * 1.18) ** .75); q[0] += (off * b + [.2, -.1, .1, -.22, .02][i] * sm(.45, 1, v)) * k * s * sw; });
+    const L = [[.12, -.16, .22, .82], [1, .15, .21, .84], [.7, .04, .25, 1], [.36, -.05, .26, .94], [.0, -.13, .235, .97]].map(([u, off, w, ln], i) => {
+      const p = spine(t, P([lerp(X[0], X[1], u) * sw, lerp(Y[0], Y[1], u)], -.05), len * ln, seed + i * 3, { n, mv, dir: down, wave: 6, sway: 2.2, curl: .8, curlSide: [1, -1, 1, -1, -1][i], phase: i * .15 });
+      p.forEach((q, j) => { const v = j / (p.length - 1), b = Math.sin(Math.PI * Math.min(1, v * 1.18) ** .75); q[0] += (off * b + [-.06, .03, -.3, .04, .5][i] * sm(.12, .95, v)) * k * s * sw; });
       return { p, w: w * k * (plain ? .92 : 1), o: { plain, far, side: i % 2 ? 1 : -1, prof: [.55, .85, 1, 1, 1, .95, .85, .68, .46, .22, .05] } };
     });
     out[by > 110 ? "back" : "under"] += ropes(L, k); fl.push([L[4].p, .42, by > 110 ? "back" : "under"], [L[3].p, .74, by > 110 ? "back" : "under"]);
@@ -101,7 +101,7 @@ function headHair(mode, o) {
       const F = [[-1, .0], [1, .06], [-.72, .16], [.72, .22], [-.42, .34], [.42, .4], [-.1, .5], [.16, .58]].map(([q, d], i) => {
         const v = sm(d * .9, d * .9 + .42, fw), S = q < 0 ? (T1[0] < T0[0] ? T1 : T0) : (T1[0] < T0[0] ? T0 : T1), xEdge = S[0] + Math.sign(q) * .05 * k, x1 = c.head.x + (peak[0] - c.head.x) * .6 + q * .3 * k, r = [lerp(peak[0], S[0], .35 + .3 * Math.abs(q)), lerp(peak[1], S[1], .3 * Math.abs(q)) - .1 * k];
         const mids = [r, [lerp(xEdge, lerp(r[0], x1, .6), v), c.head.y - .05 * k], [lerp(xEdge + Math.sign(q) * .05 * k, x1, v), c.head.y + .3 * k]], tail = spine(t, mids[2], reach * (.55 + .4 * hash(seed + i * 4.1)) * lerp(.35, 1, v), seed + 40 + i * 3, { n: 7, mv, dir: down, wave: 10, curlSide: -Math.sign(q), curl: .8, phase: i * .25 });
-        return { v, p: [mids[0], [(mids[0][0] * .45 + mids[1][0] * .55), (mids[0][1] + mids[1][1]) / 2], mids[1], ...tail], w: .185 * k * lerp(.35, 1, v), o: { plain, far, prof: [.35, .7, .95, 1, 1, .95, .85, .7, .5, .25, .05] } };
+        return { v, p: [mids[0], [(mids[0][0] * .45 + mids[1][0] * .55), (mids[0][1] + mids[1][1]) / 2], mids[1], ...tail], w: .185 * k * lerp(.35, 1, v), o: { plain, far, prof: [Math.abs(q) < .2 ? .9 : .35, .8, .95, 1, 1, .95, .85, .7, .5, .25, .05] } };
       });
       out.front += F.filter((l) => l.v > .02).map((l) => lock(l.p, l.w, { k, ...l.o })).join(""); fl.push([F[1].p, .55, "front"]);
     }
@@ -116,31 +116,31 @@ export function kunHair(mode, o = {}) {
   if (mode === "trail") {
     const dir = o.dir ?? -1, N = o.far ? 6 : 9, H = o.floorY - o.y, run = lerp(.7, 2.6, o.grow ?? 1) * k; let s = "";
     for (let j = 0; j < N; j++) {
-      const i = [4, 3, 5, 2, 6, 1, 7, 0, 8][j] % N, q = i / (N - 1), x0 = o.x + (q - .5) * (o.w ?? .7) * k, fy = o.floorY + (hash(seed + i * 2.1) - .35) * .22 * k, L = run * (.55 + .6 * hash(seed + i * 3.7)), bow = dir * (.12 + .3 * q) * k, p = [], sw = (u) => Math.sin(t * 2.09 - u * 3 + i * .5) * .025 * k * u, d2 = i % 4 === 3 ? -dir * .7 : dir;
+      const i = [4, 3, 5, 2, 6, 1, 7, 0, 8][j] % N, q = i / (N - 1), x0 = o.x + (q - .5) * (o.w ?? .7) * k, fy = o.floorY + (hash(seed + i * 2.1) - .35) * .22 * k, L = run * (.55 + .6 * hash(seed + i * 3.7)), bow = dir * (.15 + .75 * (dir < 0 ? 1 - q : q)) * k, p = [], sw = (u) => Math.sin(t * 2.09 - u * 3 + i * .5) * .025 * k * u, d2 = i % 4 === 3 ? -dir * .7 : dir;
       for (let m = 0; m <= 5; m++) { const u = m / 5; p.push([x0 + bow * u * u + sw(u), o.y + (H - .13 * k) * Math.sin(u * 1.45) / Math.sin(1.45) + (fy - o.floorY) * u]); }
-      const [px, py] = p[5]; for (let m = 1; m <= 6; m++) { const u = m / 6; p.push([px + d2 * L * (u - .1 * Math.sin(u * 3.1)), py + .1 * k * Math.sin(Math.min(1, u * 2) * 1.57) + Math.sin(u * 7 + i * 1.7 + Math.sin(t * .7 + i) * .15) * .06 * k * Math.sin(Math.PI * Math.min(1, u * 1.1)) - (m === 6 ? .1 * k : 0)]); }
-      const e = p[11]; p.push([e[0] - d2 * .09 * k, e[1] - .07 * k], [e[0] - d2 * .14 * k, e[1] + .0 * k]);
+      const [px, py] = p[5]; for (let m = 1; m <= 6; m++) { const u = m / 6; p.push([px + d2 * L * (u - .1 * Math.sin(u * 3.1)), py + .1 * k * Math.sin(Math.min(1, u * 2) * 1.57) + Math.sin(u * 7 + i * 1.7 + Math.sin(t * .7 + i) * .15) * .13 * k * Math.sin(Math.PI * Math.min(1, u * 1.1)) - (m === 6 ? .16 * k : 0)]); }
+      const e = p[11]; p.push([e[0] - d2 * .1 * k, e[1] - .1 * k], [e[0] - d2 * .2 * k, e[1] - .03 * k]);
       s += lock(p, .2 * k, { k, far: o.far, prof: [.8, 1, 1, 1, 1, 1, .95, .85, .7, .55, .38, .22, .05] });
       if ((o.flowers ?? 2) > j && j < 3) s += flower(p[8][0], p[8][1] - .03 * k, .1 * k, i * 31, seed + i, .8);
     }
     return S(s);
   }
   if (mode === "curtain") {
-    const n = o.n ?? 5, y0 = o.y0 ?? -60, y1 = o.y1 ?? 1500, u = clamp(o.u ?? 1), x0 = o.x0 ?? 330, x1 = o.x1 ?? 750, w = .27 * k; let s = "";
+    const n = o.n ?? 5, y0 = o.y0 ?? -60, y1 = o.y1 ?? 1500, u = clamp(o.u ?? 1), x0 = o.x0 ?? 330, x1 = o.x1 ?? 750, w = .27 * k; let s = "", fl = "";
     for (const sd of o.side === "L" ? [-1] : o.side === "R" ? [1] : [-1, 1]) for (let j = 0; j < n; j++) {
       const i = [n - 1, ...Array(n - 1).keys()][j], id = i * 2 + (sd > 0 ? 1 : 0), start = (o.order ? o.order[id] : hash(id * 3.7 + seed) * .7) * (u < 1 ? 1 : 0), g = sm(start * .72, start * .72 + .32, u); if (g < .01) continue;
       const x = (sd < 0 ? x0 : x1) + sd * (.1 + i * .225) * k, L = (y1 - y0) * (.72 + .28 * hash(seed + id * 1.7)) * g;
-      s += lock(spine(t, [x, y0], L, seed + id * 5, { n: 12, wave: 11 * g + 3, sway: 2.2, out: 0, curl: 1, curlSide: sd * (i % 2 ? 1 : -1), phase: i * .3 + (sd > 0 ? 1.4 : 0), mv: o.mv }), w * lerp(.55, 1, g), { k, far: o.far, prof: [.8, .9, 1, 1, .98, .92, .85, .74, .6, .42, .22, .05], step: .125 });
-      if ((o.flowers ?? 3) > 0 && [1, 4, 7].includes(id) && g > .8) { const p = spine(t, [x, y0], L, seed + id * 5, { n: 12, wave: 11 * g + 3, sway: 2.2, curl: 1, curlSide: sd * (i % 2 ? 1 : -1), phase: i * .3 + (sd > 0 ? 1.4 : 0), mv: o.mv }), q = p[id === 4 ? 5 : id === 7 ? 8 : 4]; s += flower(q[0], q[1], .15 * k, id * 23, seed + id, .5); }
+      s += lock(spine(t, [x, y0], L, seed + id * 5, { n: 12, wave: 11 * g + 3, sway: 2.2, out: 0, curl: 1, curlSide: sd * (i % 2 ? 1 : -1), phase: i * .3 + (sd > 0 ? 1.4 : 0), mv: o.mv }), w * (.82 + .3 * hash(seed + id * 2.3)) * lerp(.55, 1, g), { k, far: o.far, prof: [.8, .9, 1, 1, .98, .92, .85, .74, .6, .42, .22, .05], step: .125 });
+      if ((o.flowers ?? 3) > 0 && [1, 4, 7].includes(id) && g > .8) { const p = spine(t, [x, y0], L, seed + id * 5, { n: 12, wave: 11 * g + 3, sway: 2.2, curl: 1, curlSide: sd * (i % 2 ? 1 : -1), phase: i * .3 + (sd > 0 ? 1.4 : 0), mv: o.mv }), q = p[id === 4 ? 5 : id === 7 ? 8 : 4]; fl += flower(q[0], q[1], .15 * k, id * 23, seed + id, .5); }
     }
-    return S(s);
+    return S(s + fl);
   }
   if (mode === "sweep") {
     const u = clamp(o.u ?? 0), go = u < .5 ? sm(0, .5, u) : 1 - sm(.5, 1, u), dx = o.to[0] - o.x, dy = o.to[1] - o.y, D = Math.hypot(dx, dy), aTo = Math.atan2(dy, dx), len = (o.len ?? 3) * k; let s = "";
     const sideA = dx < 0 ? 1 : -1, lagSign = u < .5 ? 1 : -1, bend = Math.sin(Math.PI * clamp(u * 2 % 1)) * .9;
     for (const i of [0, 6, 1, 5, 2, 4, 3]) {
       const q = (i - 3) / 3, N = 9, hang = Math.PI / 2 + q * .1, L = lerp(len * (.85 + .12 * hash(seed + i)), D * (1 - Math.abs(q) * .13), go), a0 = lerp(hang, aTo - 0, go), p = []; let x = o.x + q * .2 * k, y = o.y; p.push([x, y]);
-      for (let m = 0; m < N; m++) { const v = m / (N - 1), a = a0 + sideA * lagSign * bend * (v - .35) * .9 + q * .16 * Math.sin(v * 3.1) * go + Math.sin(t * 2.1 + i + v * 3) * .05 + (1 - go) * Math.sin(i * 2.2 + v * 5) * .16; x += Math.cos(a) * L / N; y += Math.sin(a) * L / N; p.push([x, y]); }
+      for (let m = 0; m < N; m++) { const v = m / (N - 1), a = a0 + sideA * lagSign * bend * (v - .35) * .9 + q * .5 * (.5 - v) * go + Math.sin(t * 2.1 + i + v * 3) * .05 + (1 - go) * Math.sin(i * 2.2 + v * 5) * .16; x += Math.cos(a) * L / N; y += Math.sin(a) * L / N; p.push([x, y]); }
       const ex = o.to[0] - x, ey = o.to[1] + q * .1 * k - y, near = go > .8 ? (go - .8) / .2 : 0; p.forEach((r, m) => { const v = (m / N) ** 1.5 * near; r[0] += ex * v; r[1] += ey * v; });   // at u .5 the tips are on the point
       s += lock(p, .24 * k, { k, far: o.far });
     }
