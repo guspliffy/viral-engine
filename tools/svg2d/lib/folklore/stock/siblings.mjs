@@ -204,7 +204,7 @@ const A_chin = (F) => { const h = F.person.def.heads?.[F.person.id.head] ?? { ch
 
 // ---- hangOnArm (17): June's far hand on the door, Sam hangs on her near forearm with both hands and leans back
 MOVES.hangOnArm = {
-  place: () => ({ dx: -0.6, dz: -0.45, dY: 0 }),
+  place: () => ({ dx: -0.3, dz: -0.9, dY: 0 }),
   dur: (o) => (o.at ?? 0.8) + 0.6 + (o.hold ?? 2.4) + 0.7,
   body(t, o, { J, S, Y }) {
     const at = o.at ?? 0.8, hold = o.hold ?? 2.4, tOut = at + 0.6 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.7), tug = ramp(t, at, 0.6) * keep, rch = ramp(t, 0, 0.5) * keep;
@@ -223,7 +223,7 @@ MOVES.hangOnArm = {
     else { const base = frame(J.A, shape(J.A, 0, Y, {}).pose, Y, J.ox, 1), sh = base.sh(fa); D = [sh[0] + fx * 1.55, sh[1] + 0.1]; }
     const hFar = reachPath(J, fa, [{ at: D, r: rch }], { pref: [0, -1], pose: "open" });
     // her near arm hangs; the pull swings the wrist back and the arm straight (a hanging forearm for Sam to hold)
-    const w0 = wristOf(J, n, J.pose.hands[n]), w = [w0[0] - fx * 0.3 * tug, w0[1]], side = sideFor(J.P.ua, J.P.fa, w, [-fx * 0.3, -1]);
+    const w0 = wristOf(J, n, J.pose.hands[n]), wA = ramp(t, at - 0.5, 0.5) * keep, w = [lerp(w0[0], fx * (0.85 - 0.12 * tug), wA), lerp(w0[1], -1.6, wA)], side = sideFor(J.P.ua, J.P.fa, w, [-fx * 0.5, -1]);
     const hNear = armSpec(J, n, w, side, { pose: "open", touch: { id: oS } }), [el, wr] = forearmOf(J, n, hNear), pf = (q) => [el[0] + (wr[0] - el[0]) * q, el[1] + (wr[1] - el[1]) * q];
     const p1 = pf(0.42), p2 = pf(0.78), g = ramp(t, at - 0.35, 0.35) * keep;
     const sS = { [n]: reachPath(S, n, [{ at: p1, r: g }], { pref: [-fx * 0.2, -1], pose: "hold", touch: { id: oJ } }), [fa]: reachPath(S, fa, [{ at: p2, r: g }], { pref: [-fx * 0.2, -1], pose: "hold", touch: { id: oJ } }) };
