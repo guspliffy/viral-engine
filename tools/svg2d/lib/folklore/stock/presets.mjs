@@ -151,6 +151,8 @@ export function preset(name, o = {}) {
   const p = makeStock(kind, { ...id, owner: o.owner ?? name, colours: { ...id.colours, ...(o.colours ?? {}) } });
   p.preset = name;
   p.layers = o.layers ?? layers;
+  if (o.fine) p.fine = o.fine;                  // the fine finish (fine.mjs)
+  if (o.cloth) p.cloth = o.cloth;
   Object.assign(p, extra);                      // girl-llano: p.hat
   if (p.look === "fisher" && kind === "child") p.fig.P.hand = 0.58;   // the boy's closed fist = 0.45 hh (the hand gate's floor)
   if (o.look != null) p.look = o.look; if (o.farArm != null) p.farArm = o.farArm;   // The Lusca people: look "fisher" (default) | "stock"; farArm "back" | "front"

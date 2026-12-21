@@ -79,7 +79,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   gradients, perfect symmetry or generic glow.
 - Colour by the beat: one MOODS table (relief / calm / threat values), `mood(threat)` along the tension curve,
   `grade()` and vignette over the whole picture. Warm relief drains to cold threat.
-- Painted light: nested hand-cut shapes in screen blend (`lightBlobs`), warm windows and lamp pools, a big moon with
+- Painted light: warm windows and lamp pools with a soft falloff (`dressSet` melts the hard-edged `lightBlobs` discs of older sets), a big moon with
   halo. Night: mean luminance 22 %+ (25-40 % in the first 8 s), near-black at most 30 %; a dark threat on a pale
   patch with a 3-4 px rim; light follows its cause.
 - Love in every frame: hand-placed pattern and story detail, at least 3 story props per set, every mark seeded; no
@@ -119,6 +119,10 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   only with the stock actions plus turnTo / reachTo / holdProp / carry / walkTo / onSurface / stairs: a slice never sets a yaw jump, a
   hand spot or a body slide by hand. Every person is drawn through `live()` (`stock/life.mjs`, 21 Dec 2026: head leads, moves
   settle, cloth trails, listeners react); a monster's back, neck or tentacle bends through its `chain()`.
+- Finish (21 Dec 2026, Jonny: more detail in characters, monsters and scenes): every new video makes its people with `fine: true`
+  and gives them the shot's light (`fine: { light: { from, col, a } }`, `stock/fine.mjs`); every set goes through `dressSet(svg, look.M)`
+  and `lightRoom()`, every person throws a `castShadow()`, air moves (`motes` / `embers` / `mist`), and the monster's hide comes from
+  `dress()` (fur, scales, skin, wet, bark), all in `folklore/finish.mjs`. Order in a frame: the header of `finish.mjs`.
 
 ## 6. Sound, voice, captions
 

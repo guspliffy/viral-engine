@@ -34,6 +34,8 @@
 //     Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock, _internal as stockInternal } from "./stock.mjs";
+import { FINE } from "./draw.mjs";
+import { fineOf } from "./fine.mjs";
 import { project as kitProject } from "../../kit/skeleton.mjs";
 import { INK, n, D2R, clamp, lerp, sgn, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
   faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten, drawMitten } from "./draw.mjs";
@@ -51,7 +53,7 @@ const lowEdge = (q, x) => { let y = null; for (let i = 0; i < q.length; i++) { c
 // run the figure's solve again for geometry only; its log entries are cut off
 function geometry(person, pose0, at) {
   const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1));
-  const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined }, pose = def.pose ? def.pose(pose0, at2) : pose0;
+  const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined, ...(FINE.on ? { soft: true } : {}) }, pose = def.pose ? def.pose(pose0, at2) : pose0;
   const R = person.fig.solve(pose, at2);
   names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
   return { R, k: at2.k, pose, hipRest: (at2.y ?? 0) - (person.fig.P.hip - person.fig.P.ankle) * at2.k };
@@ -253,7 +255,7 @@ function schoolHat(person, G, c) {
   }
   if (!F.back && k >= 40) {   // white elastic chin strap 0.012 along the head outline (ear height to under the chin)
     const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), ord = [...lo.filter((q) => q[0] * F.f >= 0 || q[1] > 0.3)];
-    const sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.012 * k);
+    const sp = lo.slice().sort((p, q) => under(p) - under(q)), pts = toScreen(F, sp), w = Math.max(1.5, 0.012 * k);
     s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, sc(c, "collar"), w, { smooth: true });
   }
   s += shape(smoothD(es, true, 0.4), es, hat, null, k, { band: 0 });
@@ -639,7 +641,7 @@ function strawOn(person, G, c) {
   const es = toScreen(F, edge), ds = toScreen(F, dome), bs = toScreen(F, band);
   let s = "";
   if (!F.back && k >= 40) {   // chin string 0.012 along the head outline (ear height to under the chin), outside the face
-    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
+    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => under(p) - under(q)), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
     s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, stw(c, "string"), w, { smooth: true });
   }
   s += shape(smoothD(es, true, 0.4), es, col, null, k, { band: 0 });
@@ -858,6 +860,7 @@ function colours(person, map = {}) {
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
+const under = (p) => { const a = Math.atan2(p[1], p[0]); return a < -Math.PI / 2 ? a + 2 * Math.PI : a; };   // angle round the head from the right ear under the chin to the left ear, no jump at the left ear
 export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross, tenugui, beltKnife };
 export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross", "tenugui", "beltKnife"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
@@ -865,6 +868,11 @@ const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin
 export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder, tenugui: tenuguiUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
+  if (person.fine == null) return drawLayered0(person, pose, at, o);
+  const keep = FINE.on; FINE.on = fineOf(person.fine);   // the layers take the figure's finish too (fine.mjs)
+  try { return drawLayered0(person, pose, at, o); } finally { FINE.on = keep; }
+}
+function drawLayered0(person, pose, at, o) {
   const wet = clamp(pose.wet ?? 0);   // The Lusca (21 Dec 2026): pose.wet 0..1 = the wet state (wetPerson + wetLayer below); 0 / absent = nothing changes
   if (wet > 0) person = wetPerson(person, wet);
   if (person.look === "fisher") return drawFisher(person, pose, at, o);   // boy-fisher / papa-fisher: their own drawing (end of this file)
@@ -1021,12 +1029,12 @@ const FISH = {
 const polar = (pts) => pts.map((p) => [Math.atan2(p[1], p[0]), Math.hypot(p[0], p[1])]).sort((a, b) => a[0] - b[0]);
 const radAt = (Q, a) => { const T = 2 * Math.PI; let i = Q.findIndex((q) => q[0] >= a); let q1, q0; if (i <= 0) { q0 = Q.at(-1); q1 = Q[0]; const lo = i === 0 ? q0[0] - T : q0[0], hi = i === 0 ? q1[0] : q1[0] + T; return lerp(q0[1], q1[1], (a - lo) / (hi - lo)); } q0 = Q[i - 1]; q1 = Q[i]; return lerp(q0[1], q1[1], (a - q0[0]) / (q1[0] - q0[0])); };
 for (const D of Object.values(FISH)) { D.fp = polar([...D.front, ...D.front.slice(1, -1).map((q) => [-q[0], q[1]])]); D.sp = polar(D.side); D.spL = polar(D.side.map((q) => [-q[0], q[1]])); }
-const FISH_ANG = (() => { const o = []; for (let a = -180; a < 180;) { o.push(a); a += 9; } return o; })(), FINE = [-26, -14, -6, 0, 5, 10, 14, 18, 22, 26, 30, 33, 36, 40, 44, 48, 54, 62, 72, 84, 96, 110, 126, 142, 158, 172, -170, -155, -140, -125, -110, -95, -80, -65, -52, -39].sort((a, b) => a - b);
+const FISH_ANG = (() => { const o = []; for (let a = -180; a < 180;) { o.push(a); a += 9; } return o; })(), FISH_FINE = [-26, -14, -6, 0, 5, 10, 14, 18, 22, 26, 30, 33, 36, 40, 44, 48, 54, 62, 72, 84, 96, 110, 126, 142, 158, 172, -170, -155, -140, -125, -110, -95, -80, -65, -52, -39].sort((a, b) => a - b);
 
 // the head model at a yaw: contour points (local hh), width at a height, the place of a longitude on the skull
 function fisherHeadModel(D, F, o = {}) {
   const yaw = F.yaw, ay = Math.abs(yaw), f = yaw < 0 ? -1 : 1, yf = f * (ay - 8 * Math.sin(2 * ay * D2R)), as = Math.abs(Math.sin(yaw * D2R)), cy = Math.cos(yaw * D2R);
-  const w = smooth01((as - 0.45) / 0.5) * smooth01((cy + 0.45) / 0.4), bk = smooth01((-cy - 0.25) / 0.45), S = f > 0 ? D.sp : D.spL, dirs = w > 0.12 ? (f > 0 ? FINE : FINE.map((a) => (a > 0 ? 180 - a : -180 - a)).sort((a, b) => a - b)) : FISH_ANG;
+  const w = smooth01((as - 0.45) / 0.5) * smooth01((cy + 0.45) / 0.4), bk = smooth01((-cy - 0.25) / 0.45), S = f > 0 ? D.sp : D.spL, dirs = w > 0.12 ? (f > 0 ? FISH_FINE : FISH_FINE.map((a) => (a > 0 ? 180 - a : -180 - a)).sort((a, b) => a - b)) : FISH_ANG;
   const rad = (a) => { let r = radAt(D.fp, a); if (w > 0) r = lerp(r, radAt(S, a), w); if (o.puff) { const y = Math.sin(a) * r; r *= 1 + o.puff * Math.exp(-(((y - 0.24) / 0.13) ** 2)) * Math.min(1, 1.6 * Math.abs(Math.cos(a))); } return r; };
   const chinX = f * 0.045 * Math.max(0, Math.sin(2 * ay * D2R)) * (1 - w);
   const pt = (a, g = 0) => { const r = rad(a) + g, y = Math.sin(a) * r; return [Math.cos(a) * r + chinX * smooth01((y - 0.05) / 0.4), y > 0 ? y * (1 - D.backLift * bk) : y]; };
