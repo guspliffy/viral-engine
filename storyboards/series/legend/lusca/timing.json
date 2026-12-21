@@ -148,7 +148,6 @@
   ],
   "black": [90.2]
  },
- "sets": {
  "frames": {
   "_about": "every framing: base = VIEWS name in legend-lusca-plan.mjs, over = its camera (measured 21 Dec), to = what the over becomes at the end of the framing (linear with its progress p; missing keys stay). scale [s0, s1, cx, cy] = a whole-picture group scale for the views used by name. The board gives it as x.view (SLICES Board core): never copy a number.",
   "F-FINGERS": {"base": "LINE", "over": {"C": [60, 250, 78], "yaw": -78.1, "pitch": 15.8, "F": 1830, "cx": 560, "cy": 1090}, "to": {"F": 1920}},
@@ -200,6 +199,7 @@
   "SHAFT": {"base": "SHAFT", "over": {}, "scale": [1.0, 1.05, 540, 1300]},
   "FLAT-E": {"base": "FLAT-E", "over": {}, "scale": [1.0, 1.05, 540, 1150]}
  },
+ "sets": {
   "_about": "state per shared piece at 1x board time; the board kit reads them (x.pose, x.mood, x.wet, SLICES 'Board core'); a slice never types a time that stands here.",
   "mood": {"_about": "per shot [a, b, u0, u1]: LU.mood(a, b, lerp(u0, u1, smooth(shot progress)))", "1": ["lantern", "lantern", 0, 0], "2": ["lantern", "threat", 0, 0.1], "3": ["lantern", "threat", 0, 0.15], "4": ["lantern", "threat", 0.15, 0.4], "5": ["lantern", "threat", 0.6, 1], "6": ["threat", "threat", 0, 0], "7": ["threat", "deep", 0.2, 0.6], "8": ["threat", "lantern", 0.2, 0.35], "9": ["threat", "lantern", 0.45, 0.45], "10": ["threat", "lantern", 0.4, 0.4], "11": ["threat", "lantern", 0.45, 0.25], "12": ["threat", "lantern", 0.25, 0.1], "13": ["threat", "deep", 0.1, 0.3], "14": ["threat", "lantern", 0.75, 0.85], "15": ["threat", "lantern", 0.8, 0.5], "16": ["threat", "lantern", 0.4, 0.1], "17": ["threat", "threat", 0, 0], "18": ["threat", "threat", 0, 0], "19": ["threat", "deep", 0, 0.15], "20": ["threat", "threat", 0, 0], "21": ["threat", "milk", 0, 0.12], "22": ["deep", "deep", 0, 0], "23": ["deep", "deep", 0, 0], "24": ["milk", "milk", 0, 0], "25": ["milk", "milk", 0, 0], "26": ["milk", "empty", 0, 0.2], "27": ["milk", "empty", 0.2, 0.35], "28": ["milk", "empty", 0.35, 0.45], "29": ["milk", "empty", 0.45, 0.5], "30": ["milk", "threat", 0.35, 0.6], "31": ["milk", "threat", 0.6, 0.75], "32": ["empty", "empty", 0, 0], "33": ["empty", "empty", 0, 0], "34": ["empty", "empty", 0, 0], "35": ["empty", "empty", 0, 0], "36": ["empty", "milk", 0, 0.3], "37": ["empty", "threat", 0, 0.35]},
   "oars": {"_about": "B3 oars phase u = ((t - 13.1) / 1.333) mod 1 (T 40 f, 0 = catch)", "rowing": [13.1, 30.35], "shipped": [30.45, 46.9], "gone_from": 47.8},

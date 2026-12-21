@@ -30,7 +30,7 @@ p1b and p3c carry the most acting: give them to the strongest builder. Parts for
 
 | # | helper (owner) | what a slice calls | range it must pass |
 |---|---|---|---|
-| S1 | the breath + the board kit (B0) | `x.breath` = breath(t) of the plan lib with `timing.breath`; `x.pose`, `x.mood()`, `x.wet`, `x.view` (Board core) | t = every t0 and t1 of all 50 framings; no jump of level inside a framing (max 4 cm a frame, 7.70-8.05 and 46.9-47.25 excepted) |
+| S1 | the breath + the board kit (B0) | `x.breath` = breath(t) of the plan lib with `timing.breath`; `x.pose`, `x.mood()`, `x.wet`, `x.view` (Board core) | t = every t0 and t1 of all 51 framings; no jump of level inside a framing (max 4 cm a frame, 7.70-8.05 and 46.9-47.25 excepted) |
 | S2 | `sea(view, t, o)`, `bubbles`, `pull`, `cut`, `under`, `split`, `shaft` (W2) | all 12 base views with the `over` of `timing.frames` | every row of timing.frames at p 0 and p 1; breath out, hold, in, rest; svg <= 230 KB; BOAT-A overs with C inside the hull (camera 95-150 cm over the water, no water drawn over the boat's floor) |
 | S3 | `boat(cam, pose, t, o)` + lantern, oars, netHeap, bucket, fish, knife, anchorLine (B3) | `{ back, inside, front, at }` | pitch 27, 15, -36, -62, -74 (h -240); C inside the hull (F-PAPA, F-BOY, F-TWO, F-WRIST: near faces clipped, no spike lines); HIGH k 17; UNDER k 100-125; SPLIT; from the shaft (k 15-50) |
 | S4 | `rope`, `wristLoop`, `between`, `coil` (B3) | modes slack, taut, trail, tug, cutEnd | k 90-530; loops on his RIGHT and Papa's LEFT wrist at yaw 35, -35, 90, 180; `between` clear of both faces in F-SWELL, F-TWO, F-FACES, F-HELD, F-KNEEL |
@@ -64,8 +64,7 @@ can start as soon as S1, S2, S4, S5, S6 pass.
 - Captions: Jersey's OPT (band y 200-640, y 420, reveal, keyColor "#ffc04a"), text from lines.json; KEY = /never|bite|go|breathing|breathes|anchor|down|hungry|night|first|second|third|boat|home|moving|tugs|here|me|jump|stand|foot|hold|holding|you/i;
   a caption never carries over a cut after its line ends (holdEnd as in Jersey); L10 (14 -> 15) and L01 (1 -> 2), L04 (6 -> 7), L05 (8 -> 9) run over a cut and stay.
 - `cues.black` 90.20: full black, no captions, to END 90.60 (2718 f, farm END = 90.60). No sound after 90.20.
-- Set-state guard: the board throws if a slice draws a `hand` with an owner "boy" as its target (rule: no Lusca hand touches the boy): K1 logs its targets if
-  it can; else the check is by eye on the strips of 17-19.
+- Never on the board: a Lusca hand on the boy (checked by eye on the strips of 17-19 and 27).
 
 ## Danger beats (posted = 1x / 1.08; rule: one every ~10 s; the longest gap is 7.7 s at 16.0-23.7, filled by the flight)
 0.0 I1 the crowd under his fingers (1) · 1.8 I2 fingertips beside his (2) · 4.7 the sea swells (3B) · 6.1 Papa stops dead (4) · 7.1 I3 the bow goes under (5) · 8.8 the
