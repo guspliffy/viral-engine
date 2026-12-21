@@ -41,12 +41,13 @@ import { logSurface, surface, logFoot, gripTarget } from "../../contacts.mjs";
 const ease = smooth, clone = (o) => JSON.parse(JSON.stringify(o));
 const lerp3 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 // actions.mjs KIND walk tunes (child, woman, man, elder) and turn times
-const TUNE = {
+const TUNE0 = {
   child: { walk: { T: 22 / 30, step: 0.45, bob: 0.012, stance: 11 / 30 + 0.12 }, turn: 0.4 },
   woman: { walk: { T: 28 / 30, step: 0.45, bob: 0.012, stance: 14 / 30 + 0.12 }, turn: 0.45 },
   man: { walk: { T: 28 / 30, step: 0.42, bob: 0.012, stance: 14 / 30 + 0.12 }, turn: 0.5 },
   elder: { walk: { T: 36 / 30, step: 0.25, bob: 0.01, stance: 18 / 30 + 0.15 }, turn: 0.6 },
 };
+const TUNE = new Proxy(TUNE0, { get: (o, k) => o[k] ?? o.woman });   // tall walks like the woman
 const norm = (s) => { const py = s.pose.yaw ?? 0; return py ? { ...s, Y: s.Y + py, pose: { ...s.pose, yaw: 0 } } : s; };
 const toW = (s, p) => { const q = mv(Ry(s.Y), p); return [q[0] + s.x, q[1], q[2]]; };
 const seq = (name, segs) => {
