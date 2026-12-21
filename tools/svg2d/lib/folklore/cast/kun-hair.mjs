@@ -30,7 +30,7 @@ export function lock(pts, w, o = {}) {
   const k = o.k ?? 200, N = pts.length, ws = pts.map((_, i) => at1(o.prof ?? LOCKW, i / (N - 1)) * w), lw = Math.max(3, .022 * k);
   let s = poly(ribbon(pts, w, o.prof ?? LOCKW), M.hair, lw);
   const m = Math.max(3, Math.round(N * .93)), cut = pts.slice(0, m), sw = ws.slice(0, m).map((v, i) => Math.max(0, v - lw * 1.1) * (i === 0 ? .6 : i === m - 1 ? .2 : o.plain ? .3 : .8));
-  if (o.plain) { const off = cut.map((p, i) => { const q = cut[Math.min(m - 1, i + 1)], r = cut[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, z = ws[i] * .16 * (o.side ?? 1); return [p[0] - dy / l * z, p[1] + dx / l * z]; }); s += brush(off.slice(1), sw.slice(1).map((v, i) => v * Math.sin(Math.PI * (i + .4) / (m - .3))), M.sheen, .85); }
+  if (o.plain) { const off = cut.map((p, i) => { const q = cut[Math.min(m - 1, i + 1)], r = cut[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, z = ws[i] * .16 * (o.side ?? 1); return [p[0] - dy / l * z, p[1] + dx / l * z]; }); s += brush(off.slice(1), sw.slice(1).map((v, i) => v * Math.sin(Math.PI * (i + .4) / (m - .3))), M.sheen, .9); if (w > .1 * k) s += brush(cut.slice(2).map((p, i) => { const q = cut[Math.min(m - 1, i + 3)], r = cut[i + 1], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, z = -ws[i + 2] * .24 * (o.side ?? 1); return [p[0] - dy / l * z, p[1] + dx / l * z]; }), sw.slice(2).map((v, i) => v * .42 * Math.sin(Math.PI * (i + .4) / (m - 1.6))), M.sheen, .8); }
   else { s += brush(cut, sw, M.sheen); if (!o.far) s += ticks(cut, sw, k, Math.max(1.8, .0115 * k), o.step ?? .13); }
   return s;
 }
@@ -70,12 +70,16 @@ function headHair(mode, o) {
   const mass = (pts, z = -.1) => poly(curve(pts.map((p) => P(p, z))), M.hair, c.lw);
   if (mode === "side") {
     const sw = c.turned || (plain && ((o.bodyYaw ?? c.yaw) < 0) !== (s < 0)) !== !!(plain && o.swap) ? -1 : 1, X = keyed([[.04, .3], [.01, .27], [.02, .2], [.22, .34], [.26, .38]], a), Y = keyed([[.36, .3], [.36, .24], [.34, .26], [.3, .3], [.3, .3]], a);
-    out.back += mass(keyedPts([[[-.3, .1], [.28, .12], [.29, .36], [.24, .66], [-.1, .56], [-.3, .36]], [[-.36, .1], [.27, .12], [.27, .36], [.2, .62], [-.04, .6], [-.32, .34]], [[-.45, .1], [.1, .1], [.18, .36], [.12, .6], [-.06, .56], [-.32, .38]], [[-.4, .1], [.3, .1], [.38, .3], [.36, .6], [.24, .6], [-.1, .4]], [[-.38, .1], [.4, .1], [.42, .36], [.4, .62], [.28, .6], [-.1, .42]]], a).map(([x, y]) => [x * sw, y]));
-    //  [root along the jaw, how far it swings out (hh at mid length, + = away from the neck), width, length]: the outer ones first, two cross
-    const L = [[.12, -.16, .22, .82], [1, .15, .21, .84], [.7, .04, .25, 1], [.36, -.05, .26, .94], [.0, -.13, .235, .97]].map(([u, off, w, ln], i) => {
-      const p = spine(t, P([lerp(X[0], X[1], u) * sw, lerp(Y[0], Y[1], u)], -.05), len * ln, seed + i * 3, { n, mv, dir: down, wave: 6, sway: 2.2, curl: .8, curlSide: [1, -1, 1, -1, -1][i], phase: i * .15 });
-      p.forEach((q, j) => { const v = j / (p.length - 1), b = Math.sin(Math.PI * Math.min(1, v * 1.18) ** .75); q[0] += (off * b + [-.06, .03, -.3, .04, .5][i] * sm(.12, .95, v)) * k * s * sw; });
-      return { p, w: w * k * (plain ? .92 : 1), o: { plain, far, side: i % 2 ? 1 : -1, prof: [.55, .85, 1, 1, 1, .95, .85, .68, .46, .22, .05] } };
+    out.back += mass(keyedPts([[[-.3, .1], [.28, .12], [.29, .36], [.24, .66], [-.1, .56], [-.3, .3]], [[-.36, .1], [.27, .12], [.27, .36], [.2, .62], [-.04, .56], [-.34, .3]], [[-.45, .1], [.1, .1], [.18, .36], [.12, .6], [-.06, .56], [-.32, .38]], [[-.4, .1], [.3, .1], [.38, .3], [.36, .6], [.24, .6], [-.1, .4]], [[-.38, .1], [.4, .1], [.42, .36], [.4, .62], [.28, .6], [-.1, .42]]], a).map(([x, y]) => [x * sw, y]));
+    // drawn from behind the ear round the back of the neck to the front shoulder: soft locks that lie BEHIND neck and collar
+    const tuck = (c.turned ? 0 : 1) * sm(0, 16, a) * (1 - sm(75, 108, a)); if (tuck > .02) { const sg = Math.sin(t * 2.09) * .006;
+      for (const [q, w0] of [[[[-.16, -.02], [-.22, .16], [-.2, .32], [-.08, .46], [.12, .56], [.3, .62]], .24], [[[-.38, -.14], [-.5, .07], [-.515, .26], [-.4, .43], [-.17, .55], [.1, .63]], .23], [[[-.26, -.05], [-.35, .12], [-.36, .29], [-.24, .44], [-.02, .55], [.2, .62]], .21]]) out.back += lock(q.map(([x, y], i) => P([x * sw * lerp(plain ? .93 : 1, .9, sm(35, 85, a)), y + sg * i], -.1)), w0 * k, { k, plain, far, prof: [.5, .85, 1, .95, .7, .3], step: .11 }); }
+    //  [root along the jaw, how far it swings out (hh at mid length, + = away from the neck), drift at the tip, width, length, curl side, late curl]: broad and thin ones, two cross, the tips gather
+    const T5 = [[.16, -.2, .16, .19, .76, 1, .9], [.94, .24, -.2, .24, .84, -1, .8], [.74, .11, -.24, .15, .97, 1, .7], [.5, .0, .0, .3, .95, -1, .9], [.0, -.13, .34, .24, .9, 1, .8], [.3, -.05, .24, .13, 1, -1, 1]];
+    const L = T5.map(([u, off, end, w, ln, cs, cu], i) => {
+      const p = spine(t, P([(lerp(X[0], X[1], u) + (plain ? .07 * tuck : 0)) * sw, lerp(Y[0], Y[1], u)], -.05), len * ln, seed + i * 3, { n, mv, dir: down, wave: 6, sway: 2.2, curl: cu * .8, curlSide: cs, phase: i * .15 });
+      p.forEach((q, j) => { const v = j / (p.length - 1), b = Math.sin(Math.PI * Math.min(1, v * 1.12) ** .9) ** (i === 1 ? 1.5 : 1.1); q[0] += (off * b + end * sm(.12, .95, v) + (plain ? .085 : .035) * Math.sin(v * (plain ? 7.5 : 9) + i * (plain ? .5 : 2.3) + 2.2) * sm(.1, .5, v)) * k * s * sw; });
+      return { p, w: w * k * (plain ? .95 : 1), o: { plain, far, step: [.13, .145, .1, .155, .13, .09][i], side: i % 2 ? 1 : -1, prof: [.55, .85, 1, 1, 1, .95, .85, .68, .46, .22, .05] } };
     });
     out[by > 110 ? "back" : "under"] += ropes(L, k); fl.push([L[4].p, .42, by > 110 ? "back" : "under"], [L[3].p, .74, by > 110 ? "back" : "under"]);
   } else {
