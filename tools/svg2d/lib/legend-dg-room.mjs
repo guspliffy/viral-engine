@@ -28,7 +28,7 @@
 // Budget: each frame <= 150 KB of svg (printed by the proof sheet).  Gaps named in the report: shoes are lofted solids (flat tones), no rug.
 import * as DW from "./legend-dg-world.mjs";
 import * as LD from "./legend-dg-look.mjs";
-import { dressSet, motes } from "./folklore/finish.mjs";
+import { motes } from "./folklore/finish.mjs";
 const { M, E, n, lerp, clamp, hash, mix, INK } = LD;
 const P0 = DW.PLAN, X1 = P0.X1, Y1 = P0.Y1, CE = P0.CEIL, WAIN = 88, BW = 24, D2R = Math.PI / 180;
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
@@ -37,12 +37,13 @@ const add3 = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k
 const unit3 = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 // ---------------------------------------------------------------- per-call state
-let CAM, CC, NEAR = 14, T = 0, SC = 1, ES = 1, AMB = 0.56, KM = {}, SY = {}, CUT = [];
+let O_DRESS = true, CAM, CC, NEAR = 14, T = 0, SC = 1, ES = 1, AMB = 0.56, KM = {}, SY = {}, CUT = [];
 const pr = (p) => CAM.project(p), dp = (p) => CAM.depth(p), poly3 = (P3) => CAM.poly(P3, NEAR);
 const Dp = (q) => (q.length < 3 ? "" : "M" + q.map((p) => `${n(p[0])},${n(p[1])}`).join("L") + "Z");
+const Dr = (q) => { if (q.length < 3) return ""; let px = Math.round(q[0][0]), py = Math.round(q[0][1]), s = `M${px},${py}`; for (let i = 1; i < q.length; i++) { const x = Math.round(q[i][0]), y = Math.round(q[i][1]); if (x !== px || y !== py) s += `l${x - px},${y - py}`; px = x; py = y; } return s + "z"; };
 const seen = (q) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const p of q) { a = Math.min(a, p[0]); c = Math.max(c, p[0]); b = Math.min(b, p[1]); d = Math.max(d, p[1]); } return c > -80 && a < 1160 && d > -80 && b < 2000; };
 const lnw = (s) => clamp(s * 0.3, 0.8, 2.8);
-const reg = (hex, kind, max) => { if (kind) KM[hex.toLowerCase()] = max ? { kind, max } : kind; return hex; };
+const reg = (hex) => hex;
 const aff = (P, u, v, sc = 1) => { const q0 = pr(P), qu = pr(add3(P, u, sc)), qv = pr(add3(P, v, sc)); return `matrix(${n2(qu.x - q0.x)} ${n2(qu.y - q0.y)} ${n2(qv.x - q0.x)} ${n2(qv.y - q0.y)} ${n(q0.x)} ${n(q0.y)})`; };
 const at3 = (P) => { const q = pr(P); return { x: n(q.x), y: n(q.y), s: n2(q.s), z: n(q.z) }; };
 function clipSeg(a, b) { const za = dp(a) - NEAR, zb = dp(b) - NEAR; if (za < 0 && zb < 0) return null; if (za < 0) a = add3(a, sub3(b, a), -za / (zb - za)); else if (zb < 0) b = add3(b, sub3(a, b), -zb / (za - zb)); const p = pr(a), q = pr(b); return `M${n(p.x)},${n(p.y)}L${n(q.x)},${n(q.y)}`; }
@@ -58,8 +59,8 @@ function lv(P, nr) {
   return Math.round(clamp(AMB + (1 - AMB) * clamp(a * 1.2)) * 12) / 12;
 }
 const K = (key) => (Array.isArray(key) ? key : key[0] === "#" ? [key, mix(key, M.floorSeam, 0.4)] : [M[key], M[key + "T"] ?? mix(M[key], M.floorSeam, 0.4)]);
-function colB(bs, P, nr, kind, max) {
-  const [b, s] = bs, l = lv(P, nr); let c = mix(s, b, clamp((l - 0.28) / 0.6)); if (l > 0.82) c = mix(c, E.candle, 0.14 * clamp((l - 0.82) / 0.18));
+function colB(bs, P, nr, kind, max, q3) {
+  const [b, s] = bs, l = lv(P, nr); let t = clamp((l - 0.28) / 0.6); if (q3) t = t < 0.3 ? 0.05 : t < 0.62 ? 0.5 : 1; let c = mix(s, b, t); if (l > 0.82 && (!q3 || t === 1)) c = mix(c, E.candle, 0.14 * clamp((l - 0.82) / 0.18));
   return reg(c, kind, max);
 }
 const col = (key, P, nr, kind, max) => colB(K(key), P, nr, kind, max);
@@ -88,8 +89,8 @@ const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], 
 // lathe: prof [[r, h, key?, in?]] (segment i uses the key of prof[i+1]); sx, sy scale the ring (a loaf)
 function lathe(cx, cy, h0, prof, N, o = {}) {
   const V = [], F = [], sx = o.sx ?? 1, sy = o.sy ?? 1, rot = o.rot ?? ((p) => p);
-  prof.forEach(([r, h]) => { for (let j = 0; j < N; j++) { const a = (j / N) * 2 * Math.PI + (o.ph ?? 0.3); V.push(rot([cx + sx * r * Math.cos(a), cy + sy * r * Math.sin(a), h0 + h])); } });
-  for (let i = 0; i + 1 < prof.length; i++) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N, c = (i + 1) * N + (j + 1) % N, d = (i + 1) * N + j, seg = prof[i + 1];
+  prof.forEach(([r, h]) => { for (let j = 0; j < N; j++) { if (r < 1e-6 && j) { V.push(V[V.length - j]); continue; } const a = (j / N) * 2 * Math.PI + (o.ph ?? 0.3); V.push(rot([cx + sx * r * Math.cos(a), cy + sy * r * Math.sin(a), h0 + h])); } });
+  for (let i = 0; i + 1 < prof.length; i++) for (let j = 0; j < N; j++) { const z0 = prof[i][0] < 1e-6, z1 = prof[i + 1][0] < 1e-6, a = i * N + (z0 ? 0 : j), b = i * N + (z0 ? 0 : (j + 1) % N), c = (i + 1) * N + (z1 ? 0 : (j + 1) % N), d = (i + 1) * N + (z1 ? 0 : j), seg = prof[i + 1];
     const ii = prof[i][0] < 1e-6 ? [a, c, d] : prof[i + 1][0] < 1e-6 ? [a, b, d] : [a, b, c, d]; F.push({ i: ii, key: seg[2] ?? o.key, side: seg[3] ? -1 : 1 }); }
   const hs = prof.map((p) => p[1]); return { V, F, c: [cx, cy, h0 + (Math.min(...hs) + Math.max(...hs)) / 2], kind: o.kind, max: o.max, w: o.w, bias: o.bias ?? 0 };
 }
@@ -103,18 +104,18 @@ function normalOf(V, ii) { let x = 0, y = 0, z = 0; for (let k = 0; k < ii.lengt
 function drawPart(pt) {
   const Dpt = pt.V.map((p) => dp(p)), vis = [], mean = pt.F.map((f) => f.i.reduce((s, i) => add3(s, pt.V[i], 1 / f.i.length), [0, 0, 0]));
   pt.F.forEach((f, fi) => {
-    if (f.i.some((i) => Dpt[i] < NEAR)) return; let nm = normalOf(pt.V, f.i); const mid = mean[fi]; if (dot3(nm, sub3(mid, pt.c)) * (f.side ?? 1) < 0) nm = nm.map((q) => -q); if (dot3(nm, sub3(CC, mid)) <= 0.001) return;
-    vis.push({ f, mid, nm, z: dp(mid) });
+    if (f.i.every((i) => Dpt[i] < NEAR)) return; let nm = normalOf(pt.V, f.i); const mid = mean[fi]; if (dot3(nm, sub3(mid, pt.c)) * (f.side ?? 1) < 0) nm = nm.map((q) => -q); if (dot3(nm, sub3(CC, mid)) <= 0.001) return;
+    vis.push({ f, mid, nm, z: dp(mid), cut: f.i.some((i) => Dpt[i] < NEAR) });
   });
-  if (!vis.length) return ""; vis.sort((a, b) => b.z - a.z);
-  const S = pt.V.map((p) => pr(p)); let s = "", run = null; const flush = () => { if (run) s += `<path d="${run.d}" fill="${run.c}" stroke="${run.c}" stroke-width=".6" stroke-linejoin="round"/>`; run = null; };
-  const edges = new Map();
-  for (const { f, mid, nm } of vis) {
-    const c = colB(K(f.key ?? "bench"), mid, nm, pt.kind, pt.max), d = Dp(f.i.map((i) => [S[i].x, S[i].y]));
-    if (run && run.c === c) run.d += d; else { flush(); run = { c, d }; }
-    for (let k = 0; k < f.i.length; k++) { const a = f.i[k], b = f.i[(k + 1) % f.i.length]; if (a === b) continue; const key = a < b ? a + "_" + b : b + "_" + a; edges.set(key, (edges.get(key) ?? 0) + 1); }
+  if (!vis.length) return ""; const S = pt.V.map((p) => pr(p)), groups = new Map(), edges = new Map();
+  for (const { f, mid, nm, z, cut } of vis) {
+    const c = colB(K(f.key ?? "bench"), mid, nm, pt.kind, pt.max, true), d = cut ? Dr(poly3(f.i.map((i) => pt.V[i]))) : Dr(f.i.map((i) => [S[i].x, S[i].y]));
+    const g = groups.get(c) ?? { d: "", z: 0, k: 0 }; g.d += d; g.z += z; g.k++; groups.set(c, g);
+    if (!cut) for (let k = 0; k < f.i.length; k++) { const a = f.i[k], b = f.i[(k + 1) % f.i.length]; if (a === b) continue; const key = a < b ? a + "_" + b : b + "_" + a; edges.set(key, (edges.get(key) ?? 0) + 1); }
   }
-  flush(); let ed = ""; for (const [key, c] of edges) if (c === 1) { const [a, b] = key.split("_").map(Number); if (Math.hypot(S[a].x - S[b].x, S[a].y - S[b].y) > 0.3) ed += `M${n(S[a].x)},${n(S[a].y)}L${n(S[b].x)},${n(S[b].y)}`; }
+  let s = ""; for (const [c, g] of [...groups].sort((a, b) => b[1].z / b[1].k - a[1].z / a[1].k)) s += `<path d="${g.d}" fill="${c}" stroke="${c}"/>`;
+  s = `<g stroke-width=".6" stroke-linejoin="round">${s}</g>`;
+  let ed = ""; for (const [key, c] of edges) if (c === 1) { const [a, b] = key.split("_").map(Number); if (Math.hypot(S[a].x - S[b].x, S[a].y - S[b].y) > 0.3) { const ax = Math.round(S[a].x), ay = Math.round(S[a].y); ed += `M${ax},${ay}l${Math.round(S[b].x) - ax},${Math.round(S[b].y) - ay}`; } }
   const sc = pr(pt.c).s, w = pt.w ?? lnw(sc);
   return s + (ed ? `<path d="${ed}" fill="none" stroke="${INK}" stroke-width="${n(w)}" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round"/>` : "");
 }
@@ -123,7 +124,7 @@ const zmin = (parts) => Math.min(...parts.filter((p) => p).flatMap((p) => p.V.ma
 // the face frame as a point / affine: a along u, b up, d out of the face
 const fp = (fr, a, b, d = 0.08) => add3(add3(add3(fr.o, fr.u, a), fr.v, b), unit3(cross3(fr.u, fr.v)), d);
 const faceOn = (fr) => dot3(unit3(cross3(fr.u, fr.v)), sub3(CC, fr.o)) > 0.5 && dp(fr.o) > NEAR;
-const quad = (P3, fill, sw = 0.8, stroke) => { const q = poly3(P3); return q.length > 2 && seen(q) ? `<path d="${Dp(q)}" fill="${fill}" stroke="${stroke ?? fill}" stroke-width="${sw}" stroke-linejoin="round"/>` : ""; };
+const quad = (P3, fill, sw = 0.8, stroke) => { const q = poly3(P3); return q.length > 2 && seen(q) ? `<path d="${Dr(q)}" fill="${fill}" stroke="${stroke ?? fill}" stroke-width="${sw}" stroke-linejoin="round"/>` : ""; };
 // a decal block on a face: local cm coords, y up
 const decal = (fr, a, b, inner, sc = 1) => (faceOn(fr) ? `<g transform="${aff(fp(fr, a, b), fr.u, fr.v, sc)}">${inner}</g>` : "");
 
@@ -136,7 +137,7 @@ const WALLS = {
 };
 const inPcs = (wl, u, h, m = 0) => wl.pcs.some(([a, b, c, d]) => u > a + m && u < b - m && h > c + m && h < d - m);
 function paintWall(wl, wi) {
-  let s = "", seams = "", lines = "";
+  let s = "", seams = "", lines = "", grain = "";
   const poffs = (u, h) => add3(wl.P(u, h), wl.nr, 0.06);
   for (const [u0, u1, h0, h1] of wl.pcs) {
     // wainscot: raised panels 48 cm, a cap rail, a skirting
@@ -162,11 +163,13 @@ function paintWall(wl, wi) {
         const a = Math.max(u0, k * BW), b = Math.min(u1, (k + 1) * BW); if (b - a < 0.3) continue; const tone = hash(k * 7.3 + wi * 13.1);
         const base = mix(M.wall, M.wallS, tone * 0.42), sh = mix(M.wallT, M.wallS, tone * 0.3);
         for (let j = 0; j + 1 < edges.length; j++) s += quad([wl.P(a, edges[j]), wl.P(b, edges[j]), wl.P(b, edges[j + 1]), wl.P(a, edges[j + 1])], colB([base, sh], wl.P((a + b) / 2, (edges[j] + edges[j + 1]) / 2), wl.nr, "wood", 70), 0.8);
+        if (b - a > 6) for (const f of [0.3, 0.7]) { const pts = []; for (let q = 0; q <= 4; q++) pts.push(wl.P(clamp(lerp(a, b, f) + Math.sin(q * 1.7 + k * 2.1 + f * 9) * 1.3 * (b - a) / 24, a + 0.5, b - 0.5), lerp(hb, h1, q / 4))); if (pts.every((p) => dp(p) > NEAR)) grain += "M" + pts.map((p) => { const q = pr(p); return n(q.x) + "," + n(q.y); }).join("L"); }
         if (a > u0 + 0.3 && Math.abs(a - k * BW) < 0.01) seams += clipSeg(wl.P(a, hb), wl.P(a, h1)) ?? "";
       }
     }
   }
   s += `<path d="${seams}" fill="none" stroke="${mix(M.wall, INK, 0.6)}" stroke-width="1.1" stroke-opacity=".7"/>`;
+  if (grain) s += `<path d="${grain}" fill="none" stroke="${mix(M.wall, INK, 0.5)}" stroke-width=".9" stroke-opacity=".3" stroke-linecap="round"/>`;
   if (lines) s += `<path d="${lines}" fill="none" stroke="${mix(M.wall, E.candle, 0.3)}" stroke-width="1" stroke-opacity=".55"/>`;
   // carved decor: a row of hearts under the ceiling, twigs and single hearts between (key I6b's top band)
   const put = (k, u, h, sc, key) => { if (!inPcs(wl, u, h, 4)) return ""; const P = poffs(u, h); if (dp(P) < NEAR + 6) return ""; return useAt(k, P, wl.ua, Z, sc, col(key, P, wl.nr)); };
@@ -183,13 +186,14 @@ function ceiling() {
 }
 const beams = () => P0.BEAMS.map((y) => box(0, X1, y - 7, y + 7, CE - 18, CE, "beam", { kind: "wood", max: 80, w: 1.8, keys: { B: "beamT" } }));
 function floor() {
-  let s = ""; const NP = 6; let seam = "";
+  let s = ""; const NP = 6; let seam = "", grn = "";
   for (let k = 0; k * 22 < X1; k++) {
     const x0 = k * 22, x1 = Math.min(X1, x0 + 22), tone = hash(k * 3.7 + 2);
     for (let j = 0; j < NP; j++) { const y0 = (Y1 / NP) * j, y1 = (Y1 / NP) * (j + 1), c = colB([mix(M.floor, M.floorSeam, tone * 0.3), mix(M.floorSeam, M.floor, 0.25)], [(x0 + x1) / 2, (y0 + y1) / 2, 0], Z, "wood", 60); s += quad([[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], c, 0.8); }
+    for (const f of [0.3, 0.72]) { const pts = []; for (let q = 0; q <= 6; q++) pts.push([x0 + 22 * f + Math.sin(q * 1.3 + k * 1.9 + f * 7) * 1.6, q * Y1 / 6, 0]); if (pts.every((p) => dp(p) > NEAR)) grn += "M" + pts.map((p) => { const w = pr(p); return n(w.x) + "," + n(w.y); }).join("L"); }
     if (k) seam += clipSeg([x0, 0, 0], [x0, Y1, 0]) ?? ""; const by = 60 + hash(k * 9.1) * 330; seam += clipSeg([x0, by, 0], [x1, by, 0]) ?? ""; seam += clipSeg([x0, (by + 190) % Y1, 0], [x1, (by + 190) % Y1, 0]) ?? "";
   }
-  return s + `<path d="${seam}" fill="none" stroke="${M.floorSeam}" stroke-width="1.2" stroke-opacity=".85"/>`;
+  return s + `<path d="${grn}" fill="none" stroke="${M.floorSeam}" stroke-width="1" stroke-opacity=".3"/><path d="${seam}" fill="none" stroke="${M.floorSeam}" stroke-width="1.2" stroke-opacity=".85"/>`;
 }
 function shadow(x0, x1, y0, y1, g = 5, a = 0.34) { const dx = clamp((x0 + x1) / 2 - 78, -1, 1) * 3, dy = clamp((y0 + y1) / 2 - 112, -1, 1) * 3; let s = ""; for (const [gg, aa] of [[g, a * 0.5], [g * 0.4, a * 0.7]]) { const q = poly3([[x0 - gg + dx, y0 - gg + dy, 0], [x1 + gg + dx, y0 - gg + dy, 0], [x1 + gg + dx, y1 + gg + dy, 0], [x0 - gg + dx, y1 + gg + dy, 0]]); if (q.length > 2 && seen(q)) s += `<path d="${Dp(q)}" fill="${E.vig}" opacity="${n2(aa)}"/>`; } return s; }
 function floorLight(DO, SI) {
@@ -206,6 +210,16 @@ function floorLight(DO, SI) {
   return s;
 }
 
+// ---------------------------------------------------------------- grain (own hand-cut lines, seeded) + visibility
+const GR = () => mix(M.wall, INK, 0.5);
+function grainOn(fr, along, count, seed, op = 0.3, col = GR()) {   // lines along the face's u ("u") or v ("v") axis, a little wobble; local cm
+  if (!faceOn(fr) || O_DRESS === false) return ""; const L = along === "u" ? fr.w : fr.h, Wd = along === "u" ? fr.h : fr.w, st = Math.max(4, Math.round(L / 14)); let d = "";
+  for (let i = 0; i < count; i++) { const c = ((i + 0.5 + (hash(i, seed) - 0.5) * 0.7) / count) * Wd; let a = hash(i + 4, seed) * 0.2, first = true; const e0 = 0.55 + 0.45 * hash(i + 9, seed);
+    for (let q = 0; q <= st; q++) { const u = (a + (e0 - a) * q / st) * L, w = c + Math.sin(q * 1.1 + i * 1.7 + seed) * Wd * 0.012 * 3; d += (first ? "M" : "L") + (along === "u" ? `${n2(u)},${n2(w)}` : `${n2(w)},${n2(u)}`); first = false; } }
+  return `<g transform="${aff(fp(fr, 0, 0, 0.05), fr.u, fr.v)}"><path d="${d}" fill="none" stroke="${col}" stroke-width=".22" stroke-opacity="${op}" stroke-linecap="round"/></g>`;
+}
+function onScr(P3s) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const P of P3s) { if (dp(P) < NEAR + 2) return true; const q = pr(P); a = Math.min(a, q.x); c = Math.max(c, q.x); b = Math.min(b, q.y); d = Math.max(d, q.y); } return c > -60 && a < 1140 && d > -60 && b < 1980; }
+const corners = (x0, x1, y0, y1, h0, h1) => [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [h0, h1].map((h) => [x, y, h])));
 // ---------------------------------------------------------------- decal helpers + tubes
 const tube = (pts, wcm, key, nrm = Z) => { const q = pts.map((p) => pr(p)), mid = pts[(pts.length / 2) | 0], s = q[1].s, d = "M" + q.map((p) => `${n(p.x)},${n(p.y)}`).join("L"), c = col(key, mid, nrm);
   return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${n(wcm * s + 2)}" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${n(wcm * s)}" stroke-linecap="round" stroke-linejoin="round"/>`; };
@@ -248,6 +262,7 @@ function bench() {
   for (let u = 28; u < ap.w - 10; u += 44) dec += decal(ap, u, 4.5, `<use href="#${SY.heartS}" fill="${mix(M.bench, INK, 0.45)}"/>`, 0.55);
   dec += decal(g1, 17, 22, `<use href="#${SY.heartS}" fill="${mix(M.bench, INK, 0.5)}"/>`, 2.1) + decal(g2, 17, 22, `<use href="#${SY.heartS}" fill="${mix(M.bench, INK, 0.5)}"/>`, 2.1);
   const bk = parts[6].fr.S; dec += decal(bk, 0, 0, [30, 70, 110, 150].map((u) => `<use href="#${SY.heart}" x="${u}" y="9" transform="translate(${u} 9) scale(.9) translate(${-u} -9)" fill="${mix(M.bench, INK, 0.5)}"/>`).join(""), 1);
+  dec += grainOn(parts[0].fr.T, "u", 6, 2, 0.32, mix(M.bench, INK, 0.5)) + grainOn(parts[6].fr.S, "u", 3, 4, 0.3, mix(M.bench, INK, 0.5));
   return { svg: render(parts, false) + dec, z: dp([137, 18, 45]), zmin: zmin(parts) };
 }
 function clock(hm) {
@@ -274,12 +289,13 @@ function shelf() {
     const hd = tube([[cxp + 3.6, y1 - 7, S.h + 5.6], [cxp + 6.2, y1 - 7, S.h + 5], [cxp + 6.4, y1 - 7, S.h + 2.8], [cxp + 3.4, y1 - 7, S.h + 1.8]], 0.9, "bowl"); s += hd + drawPart(cup); }
   return { svg: s, z: dp([140, y1 - 8, S.h]), zmin: zmin(parts), gap: [gapX, y1 - 7, S.h] };
 }
+const SHIN = () => [mix(M.shoeS, INK, 0.5), INK];
 function shoes() {
   const out = [], mk = (xt, yc, yaw, L, w, H, key, sole) => {
     const f = [Math.cos(yaw * D2R), Math.sin(yaw * D2R)], r = [-f[1], f[0]], ST = [[0, 0.5, 0.3], [0.07, 0.84, 0.5], [0.2, 1, 0.52], [0.42, 0.88, 0.62], [0.6, 0.78, 0.85], [0.8, 0.82, 1], [1, 0.68, 0.95]], RG = [[-0.8, 0], [-1, 1.5], [-1.02, 0.5], [-0.66, 1], [0.66, 1], [1.02, 0.5], [1, 1.5], [0.8, 0]], V = [], F = [];
     const T0 = [xt, yc]; ST.forEach(([s, wf, hf]) => RG.forEach(([a, b]) => { const hh = b === 1.5 ? 1.5 : b === 0.5 ? 0.55 * H * hf : b === 1 ? H * hf : 0; V.push([T0[0] - f[0] * s * L + r[0] * a * w * wf, T0[1] - f[1] * s * L + r[1] * a * w * wf, hh]); }));
-    const keyOf = [sole, key, key, "shoeIn", key, key, sole, sole], NR = RG.length;
-    for (let i = 0; i + 1 < ST.length; i++) for (let j = 0; j < NR; j++) F.push({ i: [i * NR + j, i * NR + (j + 1) % NR, (i + 1) * NR + (j + 1) % NR, (i + 1) * NR + j], key: j === 3 && ST[i][0] >= 0.55 ? "shoeIn" : keyOf[j] });
+    const keyOf = [sole, key, key, SHIN(), key, key, sole, sole], NR = RG.length;
+    for (let i = 0; i + 1 < ST.length; i++) for (let j = 0; j < NR; j++) F.push({ i: [i * NR + j, i * NR + (j + 1) % NR, (i + 1) * NR + (j + 1) % NR, (i + 1) * NR + j], key: j === 3 && ST[i][0] >= 0.55 ? SHIN() : keyOf[j] });
     F.push({ i: RG.map((_, j) => j), key }); F.push({ i: RG.map((_, j) => (ST.length - 1) * NR + j), key });
     return { V, F, c: [xt - f[0] * L * 0.5, yc - f[1] * L * 0.5, H * 0.4], w: 0.9, bias: 0 };
   };
@@ -321,16 +337,16 @@ function tableSet(o) {
     for (const [ey, sg] of [[ry1, 1], [ry0, -1]]) { let z = ""; for (let a = 3; a < 20; a += 5) z += `<use href="#${SY.heartS}" transform="translate(${a} 7) scale(.4)" fill="${M.red}"/>`; if (dot3([0, sg, 0], sub3(CC, [cxm, ey, rz - 5])) > 0) st.push(`<g transform="${aff([sg > 0 ? rx0 : rx1, ey + sg * 0.1, rz - 13], sg > 0 ? X : [-1, 0, 0], Z)}">${z}<path d="M0,1.3H22" stroke="${M.red}" stroke-width=".4"/></g>`); }
   }
   // things: four bowls (the bowl at [106, 96] has no spoon), jug, bread on its board
-  const bowlP = (bx, by) => lathe(bx, by, th, [[0, 0], [3.4, 0, "bowl"], [5.6, 0.7, "bowl"], [7, 3, "bowlP"], [7.5, 4.4, "bowlP"], [7.7, 5.6, "bowl"], [7, 5.6, "bowl"], [5.4, 1.6, "bowlT", true], [0, 1.6, "bowlT", true]], 14, { w: 1.1 });
+  const bowlP = (bx, by) => lathe(bx, by, th, [[0, 0], [3.4, 0, "bowl"], [5.6, 0.7, "bowl"], [7, 3, "bowlP"], [7.5, 4.4, "bowlP"], [7.7, 5.6, "bowl"], [7, 5.6, "bowl"], [5.4, 1.6, "bowlT", true], [0, 1.6, "bowlT", true]], 12, { w: 1.1 });
   const bowls = P0.BOWLS.map(([bx, by]) => { const b = bowlP(bx, by), porr = poly3(Array.from({ length: 14 }, (_, i) => [bx + Math.cos(i / 14 * 6.283) * 6.1, by + Math.sin(i / 14 * 6.283) * 6.1, th + 4.3])); return { z: dp([bx, by, th]), svg: drawPart(b).replace(/$/, "") + (porr.length > 2 ? `<path d="${Dp(porr)}" fill="${mix(M.bowl, M.bread, 0.5)}" stroke="${mix(M.bowl, INK, 0.5)}" stroke-width=".5"/>` : "") }; });
   // porridge must sit inside the rim, so it is drawn right after the body (the near rim edge is part of the body: re-ink it)
   const spoons = P0.BOWLS.map(([bx, by], i) => { if (i === 3) return ""; const a = (hash(i * 3.3) * 40 - 20) * D2R, c = [bx + 9.5, by + 2, th + 0.25]; if (dp(c) < NEAR) return ""; const mt = aff(c, [Math.cos(a), Math.sin(a), 0], [-Math.sin(a), Math.cos(a), 0]);
     return `<g transform="${mt}"><ellipse cx="0" cy="-5.6" rx="1.9" ry="2.6" fill="${mix(M.bench, E.candle, 0.25)}" stroke="${INK}" stroke-width=".3"/><path d="M0,-3.2V6.5" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/><path d="M0,-3.2V6.5" stroke="${mix(M.bench, E.candle, 0.25)}" stroke-width=".9" stroke-linecap="round"/></g>`; });
-  const jp = P0.JUG, jug = lathe(jp[0], jp[1], th, [[0, 0], [4.3, 0, "jug"], [6, 2.2, "jug"], [6.9, 5.4, "jug"], [7.2, 8.2, "jugP"], [7, 10.6, "jugP"], [6.2, 13.6, "jug"], [4.2, 16.4, "jug"], [3.4, 18.2, "jugP"], [3.3, 20.6, "jugP"], [4.4, 22.6, "jug"], [3.9, 22.8, "jug"], [3, 22.4, "jugT", true], [0, 22.4, "jugT", true]], 14, { w: 1.4 });
+  const jp = P0.JUG, jug = lathe(jp[0], jp[1], th, [[0, 0], [4.3, 0, "jug"], [6, 2.2, "jug"], [6.9, 5.4, "jug"], [7.2, 8.2, "jugP"], [7, 10.6, "jugP"], [6.2, 13.6, "jug"], [4.2, 16.4, "jug"], [3.4, 18.2, "jugP"], [3.3, 20.6, "jugP"], [4.4, 22.6, "jug"], [3.9, 22.8, "jug"], [3, 22.4, "jugT", true], [0, 22.4, "jugT", true]], 12, { w: 1.4 });
   const hdl = [[0, 0, 0], [0.8, 0, 3.4], [1.3, 0, 6.2], [0.4, 0, 9]].map(([dx, , dz], i) => [jp[0] + 6.4 + [0, 3.6, 4.6, 6.5][i] * 0.62, jp[1], th + [17.4, 20, 12.4, 6][i]]);
   const jugOn = dot3(X, sub3(CC, jp)) > 0, jugSvg = (jugOn ? drawPart(jug) + tube([[jp[0] + 5.8, jp[1], th + 17], [jp[0] + 10, jp[1], th + 16], [jp[0] + 11, jp[1], th + 10], [jp[0] + 6.7, jp[1], th + 5.4]], 1.5, "jug") : tube([[jp[0] + 5.8, jp[1], th + 17], [jp[0] + 10, jp[1], th + 16], [jp[0] + 11, jp[1], th + 10], [jp[0] + 6.7, jp[1], th + 5.4]], 1.5, "jug") + drawPart(jug)) + ringDots([jp[0], jp[1]], th + 9.4, 7.15, 12, 0.55, M.jug) + ringDots([jp[0], jp[1]], th + 19.4, 3.4, 8, 0.4, M.jug);
-  const bp = P0.BREAD, bd = lathe(bp[0], bp[1], th, [[0, 0], [12, 0, [mix(M.table, E.candle, 0.2), M.tableS]], [13, 1.2, [mix(M.table, E.candle, 0.2), M.tableS]], [13, 2.2, [mix(M.table, E.candle, 0.2), M.tableS]], [0, 2.2, [mix(M.table, E.candle, 0.3), M.tableS]]], 16, { w: 1 });
-  const lf = lathe(bp[0], bp[1], th + 2.2, [[0, 0], [6.5, 0, "bread"], [7.6, 1.4, "bread"], [7.8, 3.6, "bread"], [6.8, 5.6, "bread"], [4.6, 7, "bread"], [2, 7.6, "bread"], [0, 7.8, "bread"]], 14, { sx: 1.5, sy: 1, w: 1.2, ph: 0.1 });
+  const bp = P0.BREAD, bd = lathe(bp[0], bp[1], th, [[0, 0], [12, 0, [mix(M.table, E.candle, 0.2), M.tableS]], [13, 1.2, [mix(M.table, E.candle, 0.2), M.tableS]], [13, 2.2, [mix(M.table, E.candle, 0.2), M.tableS]], [0, 2.2, [mix(M.table, E.candle, 0.3), M.tableS]]], 12, { w: 1 });
+  const lf = lathe(bp[0], bp[1], th + 2.2, [[0, 0], [6.5, 0, "bread"], [7.6, 1.4, "bread"], [7.8, 3.6, "bread"], [6.8, 5.6, "bread"], [4.6, 7, "bread"], [2, 7.6, "bread"], [0, 7.8, "bread"]], 12, { sx: 1.5, sy: 1, w: 1.2, ph: 0.1 });
   let sl = ""; for (const dx of [-6.5, 0, 6.5]) { const p0 = [bp[0] + dx - 1.6, bp[1] - 2.6, th + 2.2 + 7.1], p1 = [bp[0] + dx + 1.6, bp[1] + 2.6, th + 2.2 + 7.1]; if (dp(p0) > NEAR) { const a = pr(p0), b = pr(p1); sl += `<path d="M${n(a.x)},${n(a.y)}L${n(b.x)},${n(b.y)}" stroke="${M.breadS}" stroke-width="${n(1.5 * a.s)}" stroke-linecap="round"/><path d="M${n(a.x + 1)},${n(a.y - 1)}L${n(b.x + 1)},${n(b.y - 1)}" stroke="${mix(M.bread, M.runner, 0.5)}" stroke-width="${n(0.5 * a.s)}" stroke-linecap="round" opacity=".7"/>`; } }
   const thingsFront = [...bowls.map((b) => ({ z: b.z, svg: b.svg })), { z: dp([jp[0], jp[1], th]), svg: jugSvg }, { z: dp([bp[0], bp[1], th]), svg: drawPart(bd) + drawPart(lf) + sl }].sort((a, b) => b.z - a.z).map((q) => q.svg).join("") + spoons.join("");
   // the free chair (Klara's)
@@ -340,12 +356,12 @@ function tableSet(o) {
     const L = (x0, x1, y0, y1, h0, h1, key, kk) => box(cx0 + x0, cx0 + x1, cy0 + y0, cy0 + y1, h0, h1, key, { rot, kind: "wood", max: 30, w: 1.2, ...kk });
     chairParts = [L(-17, -13.5, -17, -13.5, 0, 45, "bench"), L(13.5, 17, -17, -13.5, 0, 45, "bench"), L(-17, -13.5, 13.5, 17, 0, 91, "bench"), L(13.5, 17, 13.5, 17, 0, 91, "bench"), L(-18, 18, -18, 18, 42, 46.5, "bench"), L(-13.5, 13.5, 14, 16.5, 56, 62, "benchS"), L(-13.5, 13.5, 13.6, 17, 72, 90, "bench")];
     const bk = chairParts[6].fr.S ?? null; let hd = ""; const f = chairParts[6].fr; for (const nm of ["S", "N"]) hd += decal(f[nm], 13.5, 9, `<use href="#${SY.heartS}" fill="${mix(M.bench, INK, 0.62)}"/>`, 1.5);
-    chairSvg = render(chairParts) + hd; cz = dp([cx0, cy0, 40]);
+    chairSvg = render(chairParts) + hd + grainOn(chairParts[4].fr.T, "u", 5, 8, 0.3, mix(M.bench, INK, 0.5)); cz = dp([cx0, cy0, 40]);
   }
   const far = (z) => z > dc;
   const legsB = legs.filter((l) => far(l.z)), legsF = legs.filter((l) => !far(l.z)), mkLegs = (L) => L.sort((a, b) => b.z - a.z).map((l) => render(l.parts, false) + l.hd).join("");
   const chairBack = cz != null && far(cz);
-  const tableBack = mkLegs(legsB) + (chairBack ? chairSvg : ""), tableFront = mkLegs(legsF) + render([apron], false) + drawPart(top) + rn + st.join("") + thingsFront + (!chairBack ? chairSvg : "");
+  const tableBack = mkLegs(legsB) + (chairBack ? chairSvg : ""), tableFront = mkLegs(legsF) + render([apron], false) + drawPart(top) + grainOn(top.fr.T, "v", 14, 3, 0.32, mix(M.table, INK, 0.5)) + rn + st.join("") + thingsFront + (!chairBack ? chairSvg : "");
   return { tableBack, tableFront, parts: [top, ...legs.flatMap((l) => l.parts), ...chairParts], zmin: zmin([top, ...chairParts]) };
 }
 
@@ -373,7 +389,7 @@ function lightLayer(DO) {
 // ---------------------------------------------------------------- the room
 export function room(view, t = 0, o = {}) {
   const V = typeof view === "string" ? DW.view(view) : view;
-  CAM = DW.camera(V); CC = V.C; CUT = V.cut ?? []; NEAR = Math.max(14, o.near ?? 0); T = t; KM = {}; SY = {};
+  CAM = DW.camera(V); CC = V.C; CUT = V.cut ?? []; NEAR = Math.max(14, o.near ?? 0); T = t; KM = {}; SY = {}; O_DRESS = o.dress !== false;
   const lvl = LD.level(), S4 = { 4: 1, 3: 0.85, 2: 0.62, 1: 0.35, 0: 0, match: 0.3 }; SC = o.lit != null ? S4[o.lit] : lerp(S4[lvl[0]], S4[lvl[1]], lvl[2]); ES = clamp(o.ember ?? 1);
   const DO = clamp(o.doorOpen ?? 0), SI = clamp(o.snowIn ?? 0), inside = CC[0] > 0;
   const vn = (V.name ?? "").replace(/~mirror$/, ""), ppl = o.people ?? Object.keys(DW.SPOTS).filter((k) => { const m = k.match(/(\d+)$/); return m && DW.SHOT_VIEW[+m[1]] === vn; });
@@ -386,15 +402,15 @@ export function room(view, t = 0, o = {}) {
   // ---- back: ceiling, walls far to near, beams, furniture far to near
   let back = ceiling(); const wl = Object.entries(WALLS).filter(([, w]) => !CUT.includes(w.cut) && dot3(w.nr, sub3(CC, w.P(0, 0))) > 0).map(([k, w], i) => ({ k, w, i: Object.keys(WALLS).indexOf(k), z: dp(w.P(w.len / 2, 110)) })).sort((a, b) => b.z - a.z);
   for (const q of wl) back += paintWall(q.w, q.i);
-  back += render(beams()) + nail(o.mirror ?? "wall");
-  const items = [stove(), bench(), clock(o.clock ?? [11, 50]), shelf(), shoes(), post()]; if (!CUT.includes("front") && o.sill !== false) items.push(horse());
-  const tb = CUT.includes("table") ? { tableBack: "", tableFront: "", parts: [], zmin: 1e9 } : tableSet(o), backI = [], frontI = [];
+  const bm = beams(); let furn = render(bm) + bm.map((b, i) => grainOn(b.fr.S, "u", 3, 7 + i) + grainOn(b.fr.N, "u", 3, 5 + i) + grainOn(b.fr.B, "u", 3, 2 + i)).join("") + nail(o.mirror ?? "wall");
+  const items = [[stove, corners(2, 40, 2, 42, 0, 222)], [bench, corners(38, 237, 0, 38, 0, 92)], [() => clock(o.clock ?? [11, 50]), corners(376, 400, 234, 266, 0, 208)], [shelf, corners(88, 192, 462, 480, 124, 150)], [shoes, corners(0, 36, 240, 294, 0, 16)], [post, corners(0, 10, 403, 414, 0, 222)]];
+  if (!CUT.includes("front") && o.sill !== false) items.push([horse, corners(0, 12, 98, 188, 86, 102)]);
+  for (let i = items.length - 1; i >= 0; i--) { if (onScr(items[i][1])) items[i] = items[i][0](); else items.splice(i, 1); }
+  const tb = CUT.includes("table") || !onScr(corners(40, 122, 38, 180, 0, 100)) ? { tableBack: "", tableFront: "", parts: [], zmin: 1e9 } : tableSet(o), backI = [], frontI = [];
   items.sort((a, b) => b.z - a.z).forEach((it) => (it.zmin < minPD ? frontI : backI).push(it));
-  back += backI.map((i) => i.svg).join(""); const front = frontI.map((i) => i.svg).join("");
-  const mid = { tableBack: tb.tableBack, tableFront: tb.tableFront, toString() { return this.tableBack + this.tableFront; } };
-  // ---- marks (wood grain, weave) on the layers that hold surfaces
-  const dr = (svg) => (o.dress === false ? svg : dressSet(svg, M, { map: { ...KM, wall: "wood", wallT: "wood", wallS: "wood", wallST: "wood", tile: null, tileS: null, tileL: null, runner: "weave", bread: null, plate: null, jug: null, glass: null }, max: o.max ?? 1, k: 130, a: 1.1 }));
-  const fo = dr(fl), bo = dr(back), mo = { tableBack: dr(mid.tableBack), tableFront: dr(mid.tableFront), toString() { return this.tableBack + this.tableFront; } };
+  furn += backI.map((i) => i.svg).join(""); const front = frontI.map((i) => i.svg).join("");
+  const mid = { tableBack: tb.tableBack, tableFront: tb.tableFront };
+  const fo = fl, bo = back + furn, mo = { tableBack: mid.tableBack, tableFront: mid.tableFront, toString() { return this.tableBack + this.tableFront; } };
   const S = P0.STOVE, at = { wreath: at3(P0.WREATH), nail: at3(P0.WALLMIRROR), fire: at3(F3), pot: at3([21, 22, S.h + 8]), clock: at3([392, P0.CLOCKCASE[1], 100]), clockFace: at3([378, P0.CLOCKCASE[1], 163]), gap: at3([P0.SHELF.gap, Y1 - 7, P0.SHELF.h]), horse: at3(P0.WINDOW.horse),
     shoes: P0.SHOES.map(([, y]) => at3([14, y, 5])), jug: at3([...P0.JUG.slice(0, 2), 84]), bread: at3([...P0.BREAD.slice(0, 2), 78]), bowls: P0.BOWLS.map(([x, y]) => at3([x, y, 76])), chair: at3([...(typeof o.chair === "object" && o.chair.at ? o.chair.at : P0.CHAIR), 46]), tableTop: at3([81, 104, 74]),
     stockings: at3([20, 50, 96]), notch: at3([9, 408, 132]), door: at3([0, 346, 98]), window: at3([0, 143, 135]), moonPath: at3([150, 300, 0]), benchSeat: at3([137, 18, 45]), stoveTop: at3([21, 22, S.h]) };
