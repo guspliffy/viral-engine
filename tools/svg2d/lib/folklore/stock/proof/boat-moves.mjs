@@ -69,8 +69,8 @@ const shake = (t) => ease((t - 0.8) / 0.8) * (1 - ease((t - 3.2) / 1.0));
 const lookB = (t) => (t < 1.6 ? 0 : t < 2.6 ? -0.8 * ease((t - 1.6) / 0.33) : 0.8 * ease((t - 2.6) / 0.33) - 0.8 * (1 - ease((t - 2.6) / 0.33)));
 const lookM = (t) => (t < 1.0 ? 0 : 0.7 * ease((t - 1.0) / 0.33) * (1 - ease((t - 3.0) / 0.33)));
 function sceneStiff(u) {
-  const sb = stiffSit(ac(1), u, { k: K, yaw: 35, seat: [380, 1000], shake, look: lookB }), sm = stiffSit(am(-1), u, { k: K, yaw: -35, seat: [700, 1000], shake, look: lookM });
-  const floor = 1000 + ac(1).P.knee * K;
+  const sb = stiffSit(ac(1), u, { k: K, yaw: 35, seat: [380, 1000], floor: 1165, shake, look: lookB }), sm = stiffSit(am(-1), u, { k: K, yaw: -35, seat: [700, 1000], floor: 1165, shake, look: lookM });
+  const floor = 1165;   // one floor for both: o.floor
   let g = `<rect x="0" y="${floor}" width="${W}" height="${H}" fill="#5a4a3a"/><rect x="150" y="1000" width="760" height="${0.22 * K}" fill="${WOOD2}" stroke="${INK}" stroke-width="4"/>`;
   g += drawLayered(papa, sm.pose, sm.at) + drawLayered(boy, sb.pose, sb.at);
   return g + label(`stiffSit  shake ${shake(u).toFixed(2)}  look boy ${lookB(u).toFixed(2)} papa ${lookM(u).toFixed(2)}  ${u.toFixed(1)}s`, 20, 520);
