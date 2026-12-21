@@ -18,6 +18,7 @@ proof/facecheck.mjs (FACE_CROSS), all 0 before a render.
   crescents), half lid / slit = one clean opening with no pale specks, fear capped at 0.75 eye width; `toothgap` teeth only in calm and talk.
   Sheet: `node tools/svg2d/lib/folklore/proof/faces.mjs <tag>` (all kinds + presets x 8 states x yaw 0 / 35).
 - Moves: `turn.mjs` (turnTo, yawSnap), `hold.mjs` (reachTo, holdProp, carry), `feet.mjs` (walkTo, onSurface, stairs, shadowX); rows in ACTIONS.md.
+- Life: `life.mjs` live() round every person's play() (order, settle, cloth lag, listeners); chain() for a monster's spine or tentacle.
 - Mouths: `../talk.mjs` makeTalk (word times from vo/*.words.json, wav envelope fallback). Light: `../light.mjs` (floorPool under people,
   bodyLight inside the outline, air glow that skips faces). Sets: `../sets/` (bank of 19 places, contact sheet). Parity: `../proof/parity.mjs`.
 

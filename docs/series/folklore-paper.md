@@ -117,7 +117,8 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   `tools/svg2d/lib/folklore/sets/README.md`); a video builds a set only when the bank has none. Every board takes mouths from
   `folklore/talk.mjs`, light from `folklore/light.mjs` (pools on the floor under people, never a shape over a face), and moves people
   only with the stock actions plus turnTo / reachTo / holdProp / carry / walkTo / onSurface / stairs: a slice never sets a yaw jump, a
-  hand spot or a body slide by hand.
+  hand spot or a body slide by hand. Every person is drawn through `live()` (`stock/life.mjs`, 21 Dec 2026: head leads, moves
+  settle, cloth trails, listeners react); a monster's back, neck or tentacle bends through its `chain()`.
 
 ## 6. Sound, voice, captions
 
