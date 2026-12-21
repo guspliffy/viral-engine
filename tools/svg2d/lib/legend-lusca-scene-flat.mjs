@@ -11,8 +11,10 @@
 //                 Faces are reported with x.face (scaled with the view's scale group); wet = x.wet; drips are the stock's wetLayer.
 //     lusca       (c) -> { back, mid, over, front }   back = before the boat's far side, mid = before the people, over = after the people (over the rope front), front = after the boat's near side.
 //     extra       { back, mid, front, light } or (c) -> the same; back = before the boat (SHAFT: walls + eye; far gunwale hands), light = screen layer.
+//                 extra.above = after the grade (22: K.eye with light 1, else the iris turns brown); extra.light = screen layer.
 //     rope        undefined = HIS right wrist to PAPA'S left (between, both wrist loops, clear of both faces) until 71.40, then the 4 cm stub on his right loop + Papa's long end to the hole; false = none; (c, boyA, papaA) -> { back, front } = yours.
-//     boat        true | { pose, opts }: boat(cam, x.pose, ...) with back + inside, front + glow placed for you (RIM 20B, 21; UNDER 7, 13: c.b.at("keel", X)); SHAFT: pose from SEA.shaft().plan (see FRAMES "22").
+//     oars        true | { u, idle }  UNDER (13): two oar blades beating through the surface with bubble trails (u = x.row by default).
+//     boat        true | { pose, opts, place: { local [X, Y, Z], px [x, y] } (slide the boat so that boat point stands on the px: 7 = { local: LP.BOAT.cleat, px: [542, 590] }), scale }: boat(cam, x.pose, ...) with back + inside, front + glow placed for you (RIM 20B, 21; UNDER 7, 13: c.b.at("keel", X)); SHAFT: pose from SEA.shaft().plan (see FRAMES "22").
 //     split       { above, below } svg (or (c) -> svg) added to the two halves of SPLIT (37: the rope above / under the waterline).     sea   extra options for SEA.sea (shelf is 1 in shot 37 by itself).     shake  px amplitude.
 //   c (the context every function gets) = { S (sea), cam, x, t, base, b (boat | null), k([x, y, h]) px per hh at a plan point, pt([x, y, h]) -> [px, py], feet([x, y]) on the sand, under(svg, o), cut(svg, o),
 //        pic { boy, papa } (the states), seg("papa", "shinL", { frac: [1, 0.25] }) -> { a, b, r } px of a limb of a person drawn in this call (for K.ankleGrip) }
@@ -27,7 +29,7 @@
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
-import { boat as makeBoat, LAMP } from "./legend-lusca-boat.mjs";
+import { boat as makeBoat, frame as boatFrame, LAMP } from "./legend-lusca-boat.mjs";
 import { between, rope as ropeSvg, wristLoop, lineToHole, layRope } from "./legend-lusca-rope.mjs";
 import { limbsOf, segmentOf } from "./legend-joro-thread.mjs";
 import { drawLayered } from "./folklore/stock/layers.mjs";
@@ -74,9 +76,19 @@ export function scene(x, t, o = {}) {
   if (o.boat) {
     const bo = o.boat === true ? {} : o.boat;
     // SHAFT: the empty boat falls on its end with the lamp ON the flame (SEA.shaft().plan), turning slowly; its size is the camera's: 330 px at the start of 22A (d 0.06), ~90 at its end
-    const pitch = bo.pitch ?? -70, off = LP.boatPoint(LAMP.body, { pitch }), pose = bo.pose ?? (isShaft ? { x: SH.plan[0] - off[0], y: SH.plan[1] - off[1], h: SH.plan[2] - off[2], yaw: bo.yaw ?? 40 * x.u / 3.2, pitch, roll: 0 } : x.pose);
-    B = makeBoat(cam, pose, t, { light: x.lantern, ...(isShaft ? { cargo: false } : {}), ...(bo.opts ?? {}) }); ctx.b = B;
+    const pitch = bo.pitch ?? (isShaft ? 0 : x.pose?.pitch ?? 0), yaw = bo.yaw ?? 40 * x.u / 3.2, off = LP.boatPoint(LAMP.body, { pitch, yaw }), pose = bo.pose ?? (isShaft ? { x: SH.plan[0] - off[0], y: SH.plan[1] - off[1], h: SH.plan[2] - off[2], yaw, pitch, roll: 0 } : x.pose);
+    // bo.place { local [X, Y, Z] (a boat point, e.g. LP.BOAT.cleat), px [x, y] }: the boat is slid (plan x, height) until that point stands on the px (7: the cleat at (542, 590))
+    let pose2 = pose;
+    if (bo.place) { pose2 = { ...pose }; const at = (q) => { const r = boatFrame(cam, q).P(bo.place.local); return [r.x, r.y]; };
+      for (let it = 0; it < 6; it++) { const c0 = at(pose2), e = [bo.place.px[0] - c0[0], bo.place.px[1] - c0[1]]; if (Math.hypot(...e) < 0.5) break; const a = at({ ...pose2, x: pose2.x + 10 }), b2 = at({ ...pose2, h: (pose2.h ?? 0) + 10 }), J = [[(a[0] - c0[0]) / 10, (b2[0] - c0[0]) / 10], [(a[1] - c0[1]) / 10, (b2[1] - c0[1]) / 10]], det = J[0][0] * J[1][1] - J[0][1] * J[1][0] || 1e-9;
+        pose2 = { ...pose2, x: pose2.x + (J[1][1] * e[0] - J[0][1] * e[1]) / det, h: (pose2.h ?? 0) + (-J[1][0] * e[0] + J[0][0] * e[1]) / det }; } }
+    B = makeBoat(cam, pose2, t, { light: x.lantern, ...(isShaft ? { cargo: false } : {}), ...(bo.opts ?? {}) }); ctx.b = B;
+    const bs = bo.scale ?? (isShaft ? 1.36 : 1);   // SHAFT: the boat is 330 px long at d 0.06 (start of 22A) and 90 px at d 1: the camera's scale x 1.36 about the flame
+    if (bs !== 1) { const W = (v) => `<g transform="translate(${n(SH.x)} ${n(SH.y)}) scale(${bs}) translate(${n(-SH.x)} ${n(-SH.y)})">${v}</g>`; B = { ...B, back: W(B.back), inside: W(B.inside), front: W(B.front), glow: W(B.glow ?? "") }; ctx.b = B; }
   }
+  // ---- UNDER (13): the two oar blades beating through the surface (o.oars true | { u 0..1 (default x.row), idle }): blades + a bubble trail behind each; oars.back goes behind the hull, oars.front over it
+  let OR = null;
+  if (o.oars) { const oo = o.oars === true ? {} : o.oars; OR = { back: "", front: oarBlades(t, { u: x.row ?? 0.3, ...oo }), trail: "" }; }
   // ---- the people's states first (the creature may need their limbs: ctx.seg), then the creature, then the drawing
   const pic = {};
   for (const who of o.order ?? ["boy", "papa"]) {   // o.order ["papa", "boy"]: Papa first (thrownPair, lyingPair: his arm runs behind the boy)
@@ -132,15 +144,15 @@ export function scene(x, t, o = {}) {
   // ---- the frame, back to front
   let svg;
   // draw order (F1b): figure, the oar / rope it holds, then state.after (closed fists, his arm round the boy) of every figure
-  const people = ppl.map((p) => p.s).join(""), over = rp.front + ppl.map((p) => p.after).join("") + L.over + (B ? B.front : "") + L.front;
+  const people = ppl.map((p) => p.s).join(""), over = (OR ? OR.front : "") + rp.front + ppl.map((p) => p.after).join("") + L.over + (B ? B.front : "") + L.front;
   if (kind === "split") {
     const sp = o.split ?? {}, above = (typeof sp.above === "function" ? sp.above(ctx) : sp.above ?? "") + rp.back + people + over, below = (typeof sp.below === "function" ? sp.below(ctx) : sp.below ?? "") + belowSvg;
     svg = S.back + S.water + (ex.back ?? "") + S.mid + SEA.split(above, below, t, { sea: S }) + (ex.mid ?? "") + (ex.front ?? "") + S.front;
-  } else svg = S.back + S.water + (ex.back ?? "") + (B ? B.back + B.inside : "") + L.back + rp.back + L.mid + (ex.mid ?? "") + people + over + S.mid + (ex.front ?? "") + S.front;
+  } else svg = S.back + S.water + (ex.back ?? "") + (B ? B.back + B.inside : "") + (OR ? OR.back + OR.trail : "") + L.back + rp.back + L.mid + (ex.mid ?? "") + people + over + S.mid + (ex.front ?? "") + S.front;
   if (o.shake) { const a = o.shake; svg = `<g transform="translate(${n(a * Math.sin(41 * t))} ${n(a * Math.sin(53 * t + 1))})">${svg}</g>`; }
   svg = x.wrap(svg);
   const light = S.light + (B?.glow ?? "") + (ex.light ?? "");
-  return svg + `<g style="mix-blend-mode:screen">${light}</g>` + LU.grade() + LU.vignette() + LU.grain(Math.round(t * 30));
+  return svg + `<g style="mix-blend-mode:screen">${light}</g>` + LU.grade() + (ex.above ?? "") + LU.vignette() + LU.grain(Math.round(t * 30));   // ex.above: drawn ABOVE the grade (22: the iris keeps its own gold)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -197,4 +209,29 @@ export function spray(x, y, w, t, o = {}) {
   s += `<path d="${crown}" fill="${col2}" stroke="${LU.INK}" stroke-width="${f(Math.max(1.5, w * 0.008))}" stroke-opacity=".45" opacity="${f(0.85 * amt)}"/><path d="${crown}" fill="${col}" opacity="${f(0.55 * amt)}" transform="translate(${f(-w * 0.012)} ${f(-w * 0.02)}) scale(.97)" transform-origin="${f(x)} ${f(y)}"/>`;
   for (let i = 0; i < N; i++) { const u = LU.hash(sd + 40 + i), v = LU.hash(sd + 80 + i), a = (u - 0.5) * 2, up = h * (0.7 + 0.9 * v) * amt, ph = ((t * 1.3 + v) % 1), py = y - up * 4 * ph * (1 - ph) - h * 0.2 * v, px = x + a * w * (0.4 + 0.5 * ph), r = Math.max(2, w * (0.012 + 0.018 * LU.hash(sd + 120 + i))); s += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(r)}" ry="${f(r * 1.3)}" fill="${col}" opacity="${f((0.5 + 0.4 * v) * amt)}"/>`; }
   return s;
+}
+
+// warmPalms(pts, light, o) -> svg: a 4 px E.warmRim on the lamp side of the palms the falling light passes (shots 22-23): pts = K.walls().pts (hands), light = [x, y] px of the flame; the n nearest palms get an arc round the palm.
+//   o { n 4, w 4, reach 900 (px: only hands this near the flame) }. Draw it over the walls' front (lusca: { front: w.front + warmPalms(w.pts, [sh.x, sh.y]) }).
+export function warmPalms(pts, light, o = {}) {
+  const w = o.w ?? 4, list = pts.filter((p) => p.palm && p.palm[0] !== undefined).map((p) => ({ p, d: Math.hypot(p.palm[0] - light[0], p.palm[1] - light[1]) })).filter((q) => q.d < (o.reach ?? 900)).sort((a, b) => a.d - b.d).slice(0, o.n ?? 4);
+  return list.map(({ p, d }) => { const k = p.k ?? 100, a = Math.atan2(light[1] - p.palm[1], light[0] - p.palm[0]), r = 0.34 * k, A = (u) => `${n(p.palm[0] + Math.cos(a + u) * r)},${n(p.palm[1] + Math.sin(a + u) * r)}`;
+    return `<path d="M${A(-1.15)}A${n(r)},${n(r)} 0 0 1 ${A(1.15)}" fill="none" stroke="${E.warmRim}" stroke-width="${w}" stroke-linecap="round" opacity="${n(clamp(1.1 - d / 900) * 0.95)}"/>`; }).join("");
+}
+
+// oarBlades(t, o) -> svg: UNDER (13): two oar blades beating through the surface seen from below, 260 px long, a bubble trail behind each, a ring where the shaft cuts the surface. Draw it over the hull (composer: o.oars).
+//   o { u 0..1 (the stroke: x.row), at [[x, y, deg], ...] where the shaft meets the surface and the way it leans (90 = straight down; default [[170, 60, 66], [915, 60, 114]]), len 260, w 74 (blade width), swing 56 (px the blade sweeps over a stroke) }
+export function oarBlades(t, o = {}) {
+  const u = o.u ?? 0.3, L = o.len ?? 260, W = o.w ?? 74, A = o.swing ?? 56, ink = LU.INK, at = o.at ?? [[170, 60, 66], [915, 60, 114]]; let svg = "";
+  at.forEach(([x0, y0, ang], i) => {
+    const ph = (u + i * 0.04) * Math.PI * 2, sw = A * Math.cos(ph), a = (ang + 9 * Math.sin(ph)) * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, ex = x0 + sw, ey = y0;
+    const P = (s2, w2) => `${n(ex + ux * s2 + px * w2)},${n(ey + uy * s2 + py * w2)}`, tipP = [ex + ux * L, ey + uy * L];
+    // the bubbles rise from the blade back toward the surface, drifting with the swing
+    let tr = ""; for (let j = 0; j < 10; j++) { const h = LU.hash(61 + i * 11 + j), q = (t * 0.8 + h) % 1, r = Math.max(3, 7 + 9 * h) * (1 - 0.4 * q); tr += `<circle cx="${n(tipP[0] + (h - 0.5) * 70 - 30 * Math.sin(ph) + 8 * Math.sin(5 * t + j))}" cy="${n(tipP[1] - (L * 0.9) * q * 0.9)}" r="${n(r)}" fill="${M.bubble}" fill-opacity=".3" stroke="${M.foam}" stroke-width="2" opacity="${n(1 - q * 0.7)}"/>`; }
+    svg += tr + `<path d="M${P(-40, -10)}L${P(0.38 * L, -11)}L${P(0.38 * L, 11)}L${P(-40, 10)}Z" fill="${M.oar}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<path d="M${P(0.36 * L, -13)}Q${P(0.5 * L, -W * 0.5)} ${P(0.82 * L, -W * 0.5)}Q${P(L, -W * 0.3)} ${P(L, 0)}Q${P(L, W * 0.3)} ${P(0.82 * L, W * 0.5)}Q${P(0.5 * L, W * 0.5)} ${P(0.36 * L, 13)}Z" fill="${M.oar}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<path d="M${P(0.86 * L, -W * 0.46)}Q${P(L, -W * 0.28)} ${P(L, 0)}Q${P(L, W * 0.28)} ${P(0.86 * L, W * 0.46)}Z" fill="${M.stripe}" opacity=".95"/><path d="M${P(0.4 * L, 0)}L${P(0.95 * L, 0)}" stroke="${LU.mix(M.oar, ink, 0.4)}" stroke-width="3" opacity=".5"/>`
+      + `<ellipse cx="${n(ex)}" cy="${n(ey + 6)}" rx="${n(70 + 10 * Math.sin(ph))}" ry="14" fill="none" stroke="${M.foam}" stroke-width="3.5" opacity=".75"/>`;
+  });
+  return svg;
 }

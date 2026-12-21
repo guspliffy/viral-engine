@@ -11,7 +11,7 @@ import * as LP from "../../../../../tools/svg2d/lib/legend-lusca-plan.mjs";
 import * as SEA from "../../../../../tools/svg2d/lib/legend-lusca-sea.mjs";
 import * as K from "../../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
 import { rope as ropeSvg, layRope, lineToHole } from "../../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
-import { scene, peel, spray } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
+import { scene, peel, spray, warmPalms } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
 import { preset } from "../../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds as stockReset } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
@@ -54,7 +54,7 @@ export const FRAMES = [
   // ---- UNDER: shot 7, the hand drags the rope down (K.dragOff), the boat's underside at the top; shot 13, the forest (K.forest) laid on the keel line
   { id: "7", t: 11.8, what: "7 drag: hull top, hand k 124 round the rope going down, rope whipping after it, anchor below", draw: (x, t) => {
     const u = x.u;
-    return scene(x, t, { boat: true, lusca: (c) => {
+    return scene(x, t, { boat: { place: { local: LP.BOAT.cleat, px: [542, 590] } }, lusca: (c) => {
       const r = K.dragOff(u, { target: [540, 912], root: [540, 2150], dir: -90, k: 124, t0: 0.25, dur: 1.1, state: "rope", seed: 6, owner: "lusca.drag", via: [[600, 1500]] }), a = (r.pts.dir ?? -90) * Math.PI / 180, p = r.at, d = [Math.cos(a), Math.sin(a)];
       const tail = [p[0] - d[0] * 520 * (0.4 + 0.6 * sm(1 - (u - 0.25) / 1.2)), clamp(p[1] - 520, 640, 2000)];
       const rope = ropeSvg([p, [lerp(p[0], tail[0], 0.5) + 36 * Math.sin(u * 6), lerp(p[1], tail[1], 0.5)], tail], "cutEnd", t, { k: 124, seed: 3 }) + ropeSvg([p, [p[0] + 6, p[1] + 150]], "slack", t, { k: 124 })
@@ -64,7 +64,7 @@ export const FRAMES = [
   } },
   { id: "13", t: 29.5, what: "13 forest: hull from below, 8 arms with palms on the keel band, two new hands arriving", draw: (x, t) => {
     const u = x.u;
-    return scene(x, t, { boat: true, lusca: (c) => {
+    return scene(x, t, { boat: true, oars: true, lusca: (c) => {
       const line = [-120, -80, -40, 0, 40, 80, 120].map((X) => { const q = c.b.at("keel", X); return [q.x, q.y + 6]; });
       return { front: K.forest(line, u, { k: 112, n: 8, times: [-2, -2, -2, -2, -2, -2, 1.0, 1.4] }).svg };
     } });
@@ -94,11 +94,13 @@ export const FRAMES = [
     });
   } },
   // ---- SHAFT: shot 22 (the light falls, walls, the eye), 23 is the same call with x.lantern -> 0
-  ...[["22A", 52.0], ["22", 53.9]].map(([id, tt]) => ({ id, t: tt, what: id === "22A" ? "22A shaft: the lantern falls past the rings, empty boat a third size, walls' hands turn after it" : "22 the eye open under the light, boat's splinter above its lid", draw: (x, t) => {
-    const u = x.u, d = (() => { const ks = x.TIM.sets.shaft_d; for (let i = 1; i < ks.length; i++) if (t <= ks[i][0]) return lerp(ks[i - 1][1], ks[i][1], (t - ks[i - 1][0]) / (ks[i][0] - ks[i - 1][0])); return ks[ks.length - 1][1]; })();
-    const sh = SEA.shaft(d, t, { light: x.lantern }), off = LP.boatPoint([178, 0, 135], { pitch: -70 }), pose = { x: sh.plan[0] - off[0], y: sh.plan[1] - off[1], h: sh.plan[2] - off[2], yaw: 40 * u / 3.2, pitch: -70, roll: 0 };
-    const w = K.walls(u, { light: [sh.x, sh.y], lit: x.lantern, n: 20, far: 44, seed: 3 }), open = sm((u - 2.0) / 0.47);
-    return scene(x, t, { boat: { pose, opts: { cargo: false } }, extra: { back: w.back + (open > 0 ? K.eye(open, u, { at: [540, 1500], w: 480, light: 0.95 * x.lantern }).svg : "") }, lusca: () => ({ front: w.front }) });
+  ...[["22A", 52.0], ["22", 53.9], ["22S", 51.4], ["22E", 54.4]].map(([id, tt]) => ({ id, t: tt, what: id !== "22" ? "22A shaft: the lantern falls past the rings, the empty boat (330 px at the start, 90 at the end), walls' hands turn after it, warm rims on the palms it passes" : "22 the eye open under the light (no w, light 1, above the grade), no hand over it", draw: (x, t) => {
+    const u = x.u, sm2 = (v) => sm(v), open = sm2((u - 2.0) / 0.47);
+    return scene(x, t, {
+      boat: true,
+      lusca: (c) => { const sh = c.shaft, w = K.walls(u, { light: [sh.x, sh.y], lit: x.lantern, n: 8, far: 4, seed: 3, clear: { at: [540, 1500], w: 650 } }); c.__w = w; return { front: w.front + warmPalms(w.pts, [sh.x, sh.y]) }; },   // lusca() runs before extra()
+      extra: (c) => ({ back: c.__w.back, above: open > 0 ? K.eye(open, u, { at: [540, 1500], light: 1 }).svg : "" }),
+    });
   } })),
 
   // ---- FLAT / FLAT-E / CLEAR / SPLIT: the shallows
