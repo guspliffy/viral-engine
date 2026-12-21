@@ -1,6 +1,6 @@
 // The Lusca: THE PLAN every part shares: the place in cm, the breath, the boat's frame, the views. Director, 21 Dec 2026. VIEWS camera numbers are tuned by the sea builder (W2) only.
 // UNITS plan cm: x east, y south, h up. h 0 = the still water surface. ORIGIN = the middle of the blue hole. hh (stock head height) = 25.5 cm; k = px per hh = 25.5 * s, s = px per cm (cam.project().s).
-//   HOLE r 700 (14 m). SAND top h: -62 at the rim, -55 from 2 m outside it, -45 from 8 m (the boy, 127 cm, stands waist-deep at the rim; Papa, 163 cm, mid-thigh). In SPLIT the sand funnels down to a mouth far below (a painted cheat).
+//   HOLE r 700 (14 m). SAND top h: a pale raised LIP 1 m wide round the hole at -20 (the full sink level -20 lays it bare: they claw it at LAND, shot 21), then -57 from 1.4 m outside the rim, -45 from 8 m (the boy, 127 cm, stands waist-deep at STAND; Papa, 163 cm, mid-thigh). In SPLIT the sand funnels down to a mouth far below (a painted cheat).
 //   SHORE: a low dark line far N and E (r 9000): 5 palms, 2 low roofs, ONE lit window at WINDOW. MOON to the NW, el 26. The boat rows EAST (bow = +x) from the middle to the E rim; they land on the E rim and wade E / NE toward the window.
 // STORY PLACES (plan cm): BOAT0 anchored at the middle (shots 1-7); BOAT1 held 70 cm short of the E rim (shots 12-20); LAND the E rim where they claw (21); STAND where the boy stands up (24); WADE walking (25-26); HOLD where Papa's foot is held (26-31);
 //   the arm of 27 leaves the hole at EDGE and runs over the sand to HOLD.
@@ -13,7 +13,7 @@ import { camera as cam3 } from "./legend-kuchi-world.mjs";
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const HH = 25.5;
 export const HOLE = { x: 0, y: 0, r: 700 };
-export const sandH = (x, y) => { const d = Math.hypot(x, y) - HOLE.r; return d < 0 ? -62 - Math.min(4000, -d * 6) : d < 200 ? lerp(-62, -55, d / 200) : lerp(-55, -45, clamp((d - 200) / 600)); };
+export const sandH = (x, y) => { const d = Math.hypot(x, y) - HOLE.r; return d < 0 ? -20 - Math.min(4000, -d * 6) : d < 100 ? -20 : d < 140 ? lerp(-20, -57, sm((d - 100) / 40)) : lerp(-57, -45, clamp((d - 140) / 660)); };
 export const SHORE_R = 9000, WINDOW = [8100, -3900, 210], MOON = { az: -122, el: 26 };   // az as the camera's yaw (deg, -90 = north)
 export const BOAT = { L: 400, beam: 140, free: 45, bowFree: 60, draught: 15, floor: -4, seat: 24, thwarts: [-110, 10, 120], lock: [30, 70, 48], pole: [178, 0, 58], lantern: [178, 0, 135], cleat: [192, 0, 58] };
 export const PLACES = { BOAT0: { x: 0, y: 0, yaw: 0 }, BOAT1: { x: 430, y: 0, yaw: 0 }, EDGE: [700, 0], LAND: [790, 0], STAND: [840, 0], WADE: [980, -60], HOLD: [1080, -60] };
@@ -41,18 +41,18 @@ export function breath(t, keys = KEYS) {
 // ---- the views (first numbers from the director; W2 tunes them against the keys, names stay; a shot may push / drift with over: { F, C, cx, cy })
 const look = (C, at, F, px, ex = {}) => { const dx = at[0] - C[0], dy = at[1] - C[1], hz = Math.hypot(dx, dy); return { C, yaw: Math.atan2(dy, dx) * 180 / Math.PI, pitch: Math.atan2(C[2] - at[2], hz) * 180 / Math.PI, F, cx: px[0], cy: px[1], ...ex }; };
 export const VIEWS = {
-  SPLIT: { flat: true, s: 5, wl: 960, x0: 640, shots: "1, 37", what: "half above, half under, looking north. NOT a 3D view: screen x = x0 + (x - boat x) * 5, y = 960 - h * 5 above the water; below it the painted deep: the hole's mouth = ellipse centre (540, 1660) rx 440 ry 105. o.shelf 1 (shot 37) = a sand shelf on the right, top y 1290, where the boy stands" },
-  UNDER: look([60, 620, -150], [40, 0, -40], 1300, [540, 760], { shots: "7, 13", what: "under water from the south, the hull from the side and a little from below, the hole's black under it" }),
-  LINE: look([-40, 210, 120], [-60, 60, 0], 1500, [540, 1000], { shots: "2", what: "close on the surface beside the boat, 25-30 deg down" }),
+  SPLIT: { flat: true, s: 5, wl: 960, x0: 50, shots: "1, 37", what: "half above, half under, looking north. NOT a 3D view: screen x = x0 + (x - boat x) * 5, y = 960 - h * 5 above the water; below it the painted deep: the hole's mouth = ellipse centre (540, 1660) rx 440 ry 105. The bow is at the right (pole x 940, stem x 1050); Papa at X ~55, the boy at X ~105. o.shelf 1 (shot 37) = a sand shelf on the right, top y 1290, where the boy stands" },
+  UNDER: look([0, 440, -250], [0, 0, -60], 1010, [540, 800], { shots: "7, 13", what: "under water from the south, looking up 23 deg: the hull from the side and a little from below, the surface above it, the hole's rock wall and black under it" }),
+  LINE: look([-50, 270, 125], [-60, 80, 10], 1500, [540, 1060], { shots: "2", what: "close on the surface beside the boat, 25-30 deg down" }),
   "BOAT-A": look([-330, 60, 120], [30, 0, 60], 1700, [540, 1000], { onBoat: true, shots: "4, 9, 10, 12", what: "over the stern toward the bow: Papa's FACE as he rows, lantern + bow behind him, the pale rim ahead" }),
   "BOAT-B": look([60, 150, 110], [-110, 0, 65], 1500, [540, 1000], { onBoat: true, shots: "3, 11", what: "from beside Papa toward the stern: the boy's face, the black hole and the moon road behind him" }),
   "BOAT-S": look([-20, 420, 110], [-40, 0, 45], 1900, [540, 1050], { onBoat: true, shots: "5, 6, 14-20", what: "from the south side, both people side on / three-quarter, the near gunwale low in the frame, the hands come over it" }),
-  HIGH: { C: [60, 0, 3000], yaw: -90, pitch: 90, F: 2000, cx: 540, cy: 1000, shots: "8", what: "straight down: the black disc ~930 px wide, the tiny boat (~270 px) with its warm dot, an eye" },
-  RIM: look([860, 430, 40], [780, 0, -20], 1700, [560, 1050], { shots: "20 end, 21", what: "low on the E rim from the south: they claw to the right in profile, the boat stands on end behind their feet at the left" }),
-  SHAFT: { C: [0, 0, 60], yaw: -90, pitch: 90, F: 760, cx: 540, cy: 900, shots: "22, 23", what: "straight down the hole: rock rings, the lantern's light at depth d 0..1" },
-  FLAT: look([1420, 560, 150], [1090, -50, 40], 2400, [540, 1000], { shots: "24-26, 28-32, 36", what: "in the shallows from the SE: people, behind them the black hole lying flat, the shore line; `turn` variants allowed" }),
-  "FLAT-E": look([700, 380, 170], [1300, -300, 40], 1400, [540, 980], { shots: "25", what: "behind them, looking NE: they wade away toward the shore and the one lit window" }),
-  CLEAR: look([1180, 170, 190], [1040, -60, -45], 1300, [540, 1000], { shots: "27, 33-35", what: "down through clear water: feet, sand, rope, the arm" }),
+  HIGH: { C: [0, 0, 3000], yaw: -90, pitch: 90, F: 1890, cx: 540, cy: 1000, shots: "8", what: "straight down: the black disc ~880 px wide, the tiny boat (~250 px) with its warm dot, an eye" },
+  RIM: look([800, 440, 95], [752, 0, -20], 1400, [540, 1080], { shots: "20 end, 21", what: "low on the E rim from the south: they claw to the right in profile on the bared lip (h -20), the boat stands on end behind their feet at the left" }),
+  SHAFT: { C: [0, 600, 60], yaw: -90, pitch: 62, F: 1000, cx: 540, cy: 960, shots: "22, 23", what: "steeply down the hole from its S side: rock rings closing on (540, 1490), the lantern's light at depth d 0..1 (use SEA.shaft)" },
+  FLAT: look([1208, -32, 165], [0, 0, 0], 650, [540, 529], { shots: "24-26, 28-32, 36", what: "in the shallows from the E, looking W over the hole: people at k ~130 on the HOLD line (thigh-deep, waterline y ~1280), the whole black hole lying flat behind them (y 520-690); shore, palms, window and moon are painted in (a cheat: `turn` variants allowed)" }),
+  "FLAT-E": look([630, 330, 185], [1300, -370, 40], 1500, [540, 980], { shots: "25", what: "behind them, looking NE: they wade away toward the shore and the one lit window" }),
+  CLEAR: look([1250, 10, 200], [960, -50, -45], 1250, [540, 1080], { shots: "27, 33-35", what: "down through clear water, looking W: feet, sand, rope, the arm, the hole's black edge at the top" }),
 };
 // a view on the boat (onBoat) moves with the boat's x, y (not its tilt): camera(name, { dx, dy, over })
 export function camera(name, { dx = 0, dy = 0, over = {} } = {}) {
