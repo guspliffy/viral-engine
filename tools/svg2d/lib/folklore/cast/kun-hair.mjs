@@ -24,14 +24,14 @@ const poly = (d, fill, w = 0, op = 1) => `<path d="${d}" fill="${fill}"${w ? ` s
 const at1 = (a, u) => { const i = clamp(u) * (a.length - 1), j = Math.min(a.length - 2, Math.floor(i)); return lerp(a[j], a[j + 1], i - j); };
 const LOCKW = [.5, .8, .97, 1, .97, .92, .82, .66, .45, .22, .05];
 
+function ribbon(pts, w, prof) { const N = pts.length, A = [], B = []; for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, h = Math.max(.6, at1(prof, i / (N - 1)) * w / 2); A.push([pts[i][0] - dy / l * h, pts[i][1] + dx / l * h]); B.push([pts[i][0] + dy / l * h, pts[i][1] - dx / l * h]); } return curve(A.concat(B.reverse()), [0, 2 * N - 1]); }
 // one lock along px points: dark body with the ink line, the light band inside, its chevrons
 export function lock(pts, w, o = {}) {
-  const k = o.k ?? 200, N = pts.length, ws = pts.map((_, i) => at1(o.prof ?? LOCKW, i / (N - 1)) * w), lw = Math.max(3, .022 * k), A = [], B = [];
-  for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, h = Math.max(.6, ws[i] / 2); A.push([pts[i][0] - dy / l * h, pts[i][1] + dx / l * h]); B.push([pts[i][0] + dy / l * h, pts[i][1] - dx / l * h]); }
-  let s = poly(curve(A.concat(B.reverse()), [0, 2 * N - 1]), M.hair, lw);
+  const k = o.k ?? 200, N = pts.length, ws = pts.map((_, i) => at1(o.prof ?? LOCKW, i / (N - 1)) * w), lw = Math.max(3, .022 * k);
+  let s = poly(ribbon(pts, w, o.prof ?? LOCKW), M.hair, lw);
   const m = Math.max(3, Math.round(N * .93)), cut = pts.slice(0, m), sw = ws.slice(0, m).map((v, i) => Math.max(0, v - lw * 1.1) * (i === 0 ? .6 : i === m - 1 ? .2 : o.plain ? .3 : .8));
   if (o.plain) { const off = cut.map((p, i) => { const q = cut[Math.min(m - 1, i + 1)], r = cut[Math.max(0, i - 1)], dx = q[0] - r[0], dy = q[1] - r[1], l = Math.hypot(dx, dy) || 1, z = ws[i] * .16 * (o.side ?? 1); return [p[0] - dy / l * z, p[1] + dx / l * z]; }); s += brush(off.slice(1), sw.slice(1).map((v, i) => v * Math.sin(Math.PI * (i + .4) / (m - .3))), M.sheen, .85); }
-  else { s += brush(cut, sw, M.sheen); if (!o.far) s += ticks(cut, sw, k, Math.max(2, .0135 * k), o.step ?? .115); }
+  else { s += brush(cut, sw, M.sheen); if (!o.far) s += ticks(cut, sw, k, Math.max(1.8, .0115 * k), o.step ?? .13); }
   return s;
 }
 export function flower(x, y, r, rot = 0, seed = 1, wilt = .6) {
@@ -66,27 +66,32 @@ const ropes = (list, k) => list.map((l) => lock(l.p, l.w, { k, ...l.o })).join("
 // ---- the locks on a head ----
 function headHair(mode, o) {
   const { ctx: c, k, t } = o, seed = o.seed ?? 1, P = c.P, a = c.a, s = c.s, by = Math.abs(o.bodyYaw ?? c.yaw), len = (o.len ?? growLen(o.grow ?? 0)) * k, mv = motion(c), lean = o.lean ?? 0, plain = !!o.plain, far = !!o.far, down = 90 - lean;
-  const n = Math.round(clamp(6 + len / k * 1.1, 7, 12)), out = { back: "", under: "", front: "" }, up = Math.cos(c.roll * D2R) < -.3, fl = [];
+  const n = Math.round(clamp(6 + len / k * 1.1, 7, 12)), out = { back: "", under: "", mid: "", front: "" }, up = Math.cos(c.roll * D2R) < -.3, fl = [];
   const mass = (pts, z = -.1) => poly(curve(pts.map((p) => P(p, z))), M.hair, c.lw);
   if (mode === "side") {
     const sw = o.swap ? -1 : 1, X = keyed([[.04, .3], [-.03, .27], [.02, .2], [.22, .34], [.26, .38]], a), Y = keyed([[.36, .3], [.36, .24], [.34, .26], [.3, .3], [.3, .3]], a);
     out.back += mass(keyedPts([[[-.4, .1], [.4, .1], [.42, .4], [.26, .66], [-.1, .56], [-.38, .4]], [[-.46, .1], [.3, .1], [.31, .36], [.2, .62], [-.04, .6], [-.36, .36]], [[-.45, .1], [.1, .1], [.18, .36], [.12, .6], [-.06, .56], [-.32, .38]], [[-.4, .1], [.3, .1], [.38, .3], [.36, .6], [.24, .6], [-.1, .4]], [[-.38, .1], [.4, .1], [.42, .36], [.4, .62], [.28, .6], [-.1, .42]]], a).map(([x, y]) => [x * sw, y]));
-    const L = [[.1, -2, .15], [.86, 13, .15], [.32, 3, .2], [.7, 7, .2], [.5, -3, .215]].map(([u, ou, w], i) => ({ p: spine(t, P([lerp(X[0], X[1], u) * sw, lerp(Y[0], Y[1], u)], -.05), len * [.8, .78, .94, .9, 1][i], seed + i * 3, { n, mv, dir: down, out: -ou * s * sw * 1.6, wave: 9, sway: 2.4, curl: .8, curlSide: [1, -1, 1, -1, 1][i], phase: i * .15 }), w: w * k * (plain ? .92 : 1), o: { plain, far, side: i % 2 ? 1 : -1 } }));
+    //  [root along the jaw, how far it swings out (hh at mid length, + = away from the neck), width, length]: the outer ones first, two cross
+    const L = [[.0, -.17, .22, .8], [1, .16, .2, .86], [.25, -.07, .25, .97], [.85, .02, .23, .9], [.55, -.06, .25, 1]].map(([u, off, w, ln], i) => {
+      const p = spine(t, P([lerp(X[0], X[1], u) * sw, lerp(Y[0], Y[1], u)], -.05), len * ln, seed + i * 3, { n, mv, dir: down, wave: 6, sway: 2.2, curl: .8, curlSide: [-1, 1, -1, 1, -1][i], phase: i * .15 });
+      p.forEach((q, j) => { const v = j / (p.length - 1), b = Math.sin(Math.PI * Math.min(1, v * 1.18) ** .75); q[0] += (off * b + [.2, -.1, .1, -.22, .02][i] * sm(.45, 1, v)) * k * s * sw; });
+      return { p, w: w * k * (plain ? .92 : 1), o: { plain, far, side: i % 2 ? 1 : -1, prof: [.55, .85, 1, 1, 1, .95, .85, .68, .46, .22, .05] } };
+    });
     out[by > 110 ? "back" : "under"] += ropes(L, k); fl.push([L[4].p, .42, by > 110 ? "back" : "under"], [L[3].p, .74, by > 110 ? "back" : "under"]);
   } else {
     // roots along the cap's low edge, far side (0) round behind to near side (1)
     const cap = c.cap, rootAt = (u) => { const q = [4, 5, 6, 7, 8].map((i) => cap[i]), i = Math.min(3, Math.floor(u * 4)), v = u * 4 - i; return [lerp(q[i][0], q[i + 1][0], v), lerp(q[i][1], q[i + 1][1], v)]; };
-    const mid = rootAt(.5), over = by > 100, split = o.split ?? 0, air = mode === "fall" ? clamp(o.u ?? 0) : 0, U = [.5, .36, .64, .24, .76, .12, .88, .02, .98];
+    const mid = rootAt(.5), over = by > 100, split = o.split ?? (over && o.bodyYaw !== undefined && a < 100 ? .5 : 0), air = mode === "fall" ? clamp(o.u ?? 0) : 0, U = [.5, .36, .64, .24, .76, .12, .88, .02, .98];
     const list = U.map((u, i) => {
       const r = rootAt(u), wide = clamp((r[0] - mid[0]) / (.45 * k), -1, 1), hid = [lerp(r[0], c.head.x, .14), lerp(r[1], c.head.y, up ? .05 : .2)];
       if (split) hid[0] += Math.sign(wide || (i % 2 ? 1 : -1)) * split * .22 * k * (1 - Math.abs(wide));
-      const outA = -wide * (up ? 14 : 9 + 6 * Math.min(1, len / k / 5)) * (1 + split * .6), dir = down + (a > 20 && a < 110 ? s * 7 * (1 - 0) : 0);
+      const outA = -wide * (up ? 3 : 9 + 6 * Math.min(1, len / k / 5)) * (1 + split * .6), dir = down + (a > 20 && a < 110 ? s * 7 * (1 - 0) : 0);
       return { u, wide, p: spine(t, hid, len * (.84 + .2 * hash(seed + i * 2.9)), seed + i * 5, { n, mv, dir: air ? lerp(dir, -90 - wide * -46, sm(0, 1, air)) : dir, out: outA * 1.7, wave: 12 + 5 * (o.grow ?? 0), curl: 1, curlSide: wide < 0 ? 1 : -1, phase: i * .2, sway: 3 + air * 5 }), w: (plain ? .19 : .215) * k * (i < 1 ? 1.15 : 1), o: { plain, far, side: i % 2 ? 1 : -1 } };
     });
-    // a dark mass behind the locks so no light shows between them near the head
-    const e = list.filter((l) => Math.abs(l.u - .5) > .37).sort((p, q) => p.u - q.u), m = Math.round(n * .5); const A = e[0].p.slice(0, m), B = e[e.length - 1].p.slice(0, m);
-    const dark = poly(curve(A.concat([[(A[m - 1][0] + B[m - 1][0]) / 2, (A[m - 1][1] + B[m - 1][1]) / 2]], B.reverse()), [0, m - 1, m + 1, 2 * m]), M.hairS);
-    const lay = over ? "under" : "back"; if (split < .4) out[lay] += dark;
+    // dark locks behind, so no light shows between the others near the head
+    const lay = over ? "mid" : "back", dome = over && a > 100 && !up, crown = c.at.crown;
+    if (split < .4 && !far) for (const j of [3, 4, 0]) { const l = list[j]; out[over ? "under" : "back"] += poly(ribbon(l.p.slice(0, -1).map((p, m) => [p[0] + (l.wide <= 0 ? 1 : -1) * .1 * k * Math.min(1, m / 2), p[1]]), .3 * k, [.6, 1, 1, .95, .85, .7, .45, .1]), M.hairS); }
+    if (dome) for (const l of list) { const q = l.p[0], x = lerp(crown[0], q[0], .72) + l.wide * .05 * k, w2 = Math.abs(l.wide); l.p = [[lerp(crown[0], q[0], .12), lerp(crown[1], q[1], .06 + .03 * w2)], [x, lerp(crown[1], q[1], .34 + .1 * w2)], [lerp(x, q[0], .7) + l.wide * .035 * k, lerp(crown[1], q[1], .72)], ...l.p.slice(1)]; l.o.prof = [.28, .7, .95, 1, 1, .98, .95, .9, .78, .6, .38, .18, .05]; }
     const drape = o.drape ?? (by < 20 && !up ? 1 : 0), fw = mode === "forward" ? clamp(o.u ?? 0) : 0;
     list.forEach((l, i) => { const L = !over && drape && Math.abs(l.wide) > .6 ? "under" : lay; out[L] += lock(l.p, l.w, { k, ...l.o }); });
     fl.push([list[7].p, .3, drape && !over ? "under" : lay], [list[8].p, .55, drape && !over ? "under" : lay], [list[4].p, .72, lay], [list[3].p, .42, lay]);
@@ -94,7 +99,7 @@ function headHair(mode, o) {
       // locks slide from the temples over the face, the outer ones first; they hang from the parting and cover chin and chest
       const peak = c.sk[0], T0 = c.sk[2], T1 = c.sk[16], reach = (o.reach ?? 1) * Math.min(len, 3.2 * k);
       const F = [[-1, .0], [1, .06], [-.72, .16], [.72, .22], [-.42, .34], [.42, .4], [-.1, .5], [.16, .58]].map(([q, d], i) => {
-        const v = sm(d * .9, d * .9 + .42, fw), S = q < 0 ? (T1[0] < T0[0] ? T1 : T0) : (T1[0] < T0[0] ? T0 : T1), xEdge = S[0] + Math.sign(q) * .05 * k, x1 = c.head.x + (peak[0] - c.head.x) * .6 + q * .3 * k, r = [lerp(peak[0], S[0], .35 + .3 * Math.abs(q)), lerp(peak[1], S[1], .3 + .2 * Math.abs(q)) - .06 * k];
+        const v = sm(d * .9, d * .9 + .42, fw), S = q < 0 ? (T1[0] < T0[0] ? T1 : T0) : (T1[0] < T0[0] ? T0 : T1), xEdge = S[0] + Math.sign(q) * .05 * k, x1 = c.head.x + (peak[0] - c.head.x) * .6 + q * .3 * k, r = [lerp(peak[0], S[0], .35 + .3 * Math.abs(q)), lerp(peak[1], S[1], .3 * Math.abs(q)) - .1 * k];
         const mids = [r, [lerp(xEdge, lerp(r[0], x1, .6), v), c.head.y - .05 * k], [lerp(xEdge + Math.sign(q) * .05 * k, x1, v), c.head.y + .3 * k]], tail = spine(t, mids[2], reach * (.55 + .4 * hash(seed + i * 4.1)) * lerp(.35, 1, v), seed + 40 + i * 3, { n: 7, mv, dir: down, wave: 10, curlSide: -Math.sign(q), curl: .8, phase: i * .25 });
         return { v, p: [mids[0], [(mids[0][0] * .45 + mids[1][0] * .55), (mids[0][1] + mids[1][1]) / 2], mids[1], ...tail], w: .185 * k * lerp(.35, 1, v), o: { plain, far, prof: [.35, .7, .95, 1, 1, .95, .85, .7, .5, .25, .05] } };
       });
