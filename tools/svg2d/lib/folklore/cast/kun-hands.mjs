@@ -242,7 +242,7 @@ export function arm(o) {
     cuff = Cp;
   } else if (sleeve === "gown") {   // the sheet's wide sleeve: tight to the elbow, then a long opening that hangs in torn strips; the bare forearm comes out of its dark lining
     const f = [Math.cos(fdir), Math.sin(fdir)], g = o.hang ?? [0, 1], cr = f[0] * g[1] - f[1] * g[0], sg = Math.abs(cr) < 0.12 ? (o.bend ?? 1) * -1 : Math.sign(cr), n = [-f[1] * sg, f[0] * sg], H = (o.drape ?? 1) * k, Cw = lerp2(El, W, 0.7), sw = (o.sway ?? 0) * k;
-    let h2 = [g[0] + n[0] * 0.45, g[1] + n[1] * 0.45]; const hl = Math.hypot(h2[0], h2[1]) || 1; h2 = [h2[0] / hl, h2[1] / hl];
+    const par = Math.abs(f[0] * g[0] + f[1] * g[1]) ** 2, sp = 0.45 + 0.3 * par; let h2 = [g[0] + n[0] * sp, g[1] + n[1] * sp];   // par: an arm that hangs opens its sleeve sideways const hl = Math.hypot(h2[0], h2[1]) || 1; h2 = [h2[0] / hl, h2[1] / hl];
     const at = (P, a2, b2, c2 = 0) => [P[0] + f[0] * a2 * k + n[0] * b2 * k + h2[0] * c2 * H + sw * c2, P[1] + f[1] * a2 * k + n[1] * b2 * k + h2[1] * c2 * H];   // along the arm, across it, hanging
     // the bell of the sheet: it widens from the elbow, the mouth hangs open to the hip in torn strips
     const lip = at(Cw, 0.08, -0.165), tears = [[0.1, 0.02, 1.38], [0.04, 0.05, 1.02], [-0.03, 0.04, 1.62], [-0.13, 0.06, 1.12], [-0.22, 0.05, 1.36], [-0.32, 0.07, 0.92], [-0.42, 0.06, 1.04], [-0.5, 0.08, 0.66]];

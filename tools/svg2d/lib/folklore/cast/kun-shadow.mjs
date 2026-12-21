@@ -9,13 +9,13 @@
 //          sit      u 0..1 (give it 30 f) = folds down into a normal seated woman's shadow (shot 13)
 //          walk     phase 0..1 per step = upright, gliding, one hand ahead when reach is given (shot 16)
 //          small    the girl's size (h = her height), standing, two loose strands where her plaits were (shot 33); a hand only when reach is given
-//   optional: spread 0..1 (any pose with a hand), alpha (.78), hang 0..1 (hair length), noHand: true
+//   optional: spread 0..1 (any pose with a hand), alpha (.9), hang 0..1 (hair length), noHand: true
 //   kidShadow({ x, y, k, t, dir }) = the girl's own soft shadow alone (head, two plaits, shoulders); x, y = her neck
 //   The hair always sways slowly; the edge breathes with the flame. Weight: 6-9 KB.
 // ===================================================================
 import * as KU from "../../legend-kun-look.mjs";
 import { curve as cv } from "./kun-heads.mjs";
-const { E, lerp, clamp, hash, uid } = KU;
+const { E, lerp, clamp, hash, uid } = KU, INK = KU.mix(E.shadow, "#2a1c78", .38);   // more violet than the wall's gold can turn brown
 // every outline turns the same way, so overlaps never cancel to holes
 const curve = (P, c = []) => { let A = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; A += p[0] * q[1] - q[0] * p[1]; }); return A > 0 ? cv(P, c) : cv(P.slice().reverse(), c.map((i) => P.length - 1 - i)); };
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, D2R = Math.PI / 180, mixP = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
@@ -51,7 +51,7 @@ function hand(a, s, spread, curl, t, seed, dir, walk = 0) {
   return { d, tip };
 }
 const shift = (d, x, y) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, a, b) => `${Math.round((+a + x) * 10) / 10},${Math.round((+b + y) * 10) / 10}`);
-const wrap = (ds, inner, alpha) => { const D = ds.join(""); return `<g opacity="${alpha}"><path d="${D}" fill="none" stroke="${E.shadow}" stroke-width="10" stroke-linejoin="round" opacity=".26"/><path d="${D}" fill="${E.shadow}" stroke="${E.shadow}" stroke-width="3" stroke-linejoin="round"/>${inner}</g>`; };
+const wrap = (ds, inner, alpha) => { const D = ds.join(""); return `<g opacity="${alpha}"><path d="${D}" fill="none" stroke="${INK}" stroke-width="10" stroke-linejoin="round" opacity=".26"/><path d="${D}" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${inner}</g>`; };
 function kidShape({ x, y, k, t = 0, dir = 1, seed = 5 }) {
   const w = Math.sin(t * 1.9) * .012, P = (a, b) => [x + a * dir * k, y + b * k], hd = Array.from({ length: 12 }, (_, i) => { const a = i / 12 * 6.283; return P(.03 + Math.cos(a) * .49, -.52 + Math.sin(a) * .5); }), pl = (sx) => rib([.05, .2, .32, .45, .56, .72].map((v, i) => [...P(sx + w * i, -.18 + v), [.14, .17, .15, .16, .09, .02][i] * k]), seed + sx, 2);
   return [curve(hd), rib([[...P(0, -.15), .26 * k], [...P(0, .06), .28 * k], [...P(-.02, .2), .75 * k], [...P(-.03, .42), 1.0 * k], [...P(-.04, .95), 1.05 * k]], seed, 3), pl(-.4), pl(.42)];
@@ -59,7 +59,7 @@ function kidShape({ x, y, k, t = 0, dir = 1, seed = 5 }) {
 export const kidShadow = (o) => wrap(kidShape(o), "", o.alpha ?? .55);
 
 export function kunShadow(pose, o = {}) {
-  const { x, y, h = 900 } = o, t = o.t ?? 0, dir = o.dir ?? 1, seed = o.seed ?? 3, u = clamp(o.u ?? 1), alpha = o.alpha ?? .78, ds = [], X = (p) => [x + p[0] * dir * h, y + p[1] * h];
+  const { x, y, h = 900 } = o, t = o.t ?? 0, dir = o.dir ?? 1, seed = o.seed ?? 3, u = clamp(o.u ?? 1), alpha = o.alpha ?? .9, ds = [], X = (p) => [x + p[0] * dir * h, y + p[1] * h];
   if (pose === "slide") {
     const s = .2 * h, a = Math.atan2(o.reach[1] - y, o.reach[0] - x) / D2R, hd = hand(a, s, o.spread ?? .55, .3, t, seed, dir, 1), W = [o.reach[0] - hd.tip[0], o.reach[1] - hd.tip[1]], L = Math.hypot(W[0] - x, W[1] - y), sag = .07 * L * dir, nx = -Math.sin(a * D2R), ny = Math.cos(a * D2R);
     ds.push(rib(cat([[x, y, .11 * h], [lerp(x, W[0], .3) + nx * sag * .6, lerp(y, W[1], .3) + ny * sag * .6, .085 * h], [lerp(x, W[0], .58) + nx * sag, lerp(y, W[1], .58) + ny * sag, .062 * h], [lerp(x, W[0], .82) + nx * sag * .4, lerp(y, W[1], .82) + ny * sag * .4, .042 * h], [...W, .026 * h]]), seed, 3, t), ...hd.d.map((d) => shift(d, ...W)));
