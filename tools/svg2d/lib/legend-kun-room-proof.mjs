@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync, mkdirSync } from "node:fs";
 import * as KU from "./legend-kun-look.mjs";
 import * as KP from "./legend-kun-plan.mjs";
+import * as KX from "./legend-kun-props.mjs";
 const f = (v) => Math.round(v * 10) / 10;
 const REF = "/home/user/viral-engine/storyboards/series/legend/kuntilanak/design/ref/";
 export const svgRoot = (body, w = 1080, h = 1920) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`;
@@ -45,6 +46,23 @@ export function grey(view) {
   for (let i = 1; i < 6; i++) s += `<path d="M${i * 180},0V1920M0,${i * 320}H1080" stroke="#fff" stroke-width="1" opacity=".35" fill="none"/>`;
   return svgRoot(s);
 }
+// ---------------------------------------------------------------- props at hero size
+export function propTiles() {
+  const bg = () => `<rect width="1080" height="1080" fill="${KU.M.wall}"/><path d="M0,760L1080,740V1080H0Z" fill="${KU.M.table}"/>`, T = (label, mood, fn) => { KU.resetIds(); KU.mood(mood); return { label, sq: 1, svg: svgRoot(KU.defs() + bg() + fn(), 1080, 1080) }; };
+  return [
+    T("comb 15.5 cm", "calm", () => KX.comb({ x: 400, y: 800, k: 48, ang: 12 }).svg + KX.comb({ x: 850, y: 800, k: 11.8, ang: 30 }).svg),
+    T("tin shut", "dread", () => KX.tin({ x: 440, y: 760, k: 34, tilt: 0.35 }).svg + KX.tin({ x: 940, y: 760, k: 4.6, tilt: 0.12 }).svg),
+    T("tin open .25 .75 1", "dread", () => KX.tin({ x: 280, y: 500, k: 18, tilt: 0.6, open: 0.25 }).svg + KX.tin({ x: 780, y: 500, k: 18, tilt: 0.6, open: 0.7 }).svg + KX.tin({ x: 530, y: 960, k: 21, tilt: 0.6, open: 1 }).svg),
+    T("cloth 0 .3 .7", "dread", () => [0, 0.3, 0.7].map((u, i) => KX.cloth({ x: 540, y: 220 + i * 330, k: 18, unfold: u }).svg).join("")),
+    T("cloth open", "dread", () => KX.cloth({ x: 540, y: 540, k: 29, unfold: 1 }).svg),
+    T("lamp lit / dip", "dread", () => KX.lamp({ x: 360, y: 940, k: 19, t: 0.4 }).svg + KX.lamp({ x: 860, y: 940, k: 11, t: 0.9, dip: 1 }).svg),
+    T("lamp out + smoke", "moon", () => KX.lamp({ x: 420, y: 960, k: 12, lit: 0 }).svg + KX.smoke({ x: 420, y: 432, k: 12, t: 1, u: 0.45 }).svg + KX.curl({ x: 860, y: 700, k: 26, t: 0.6, u: 0.45 }).svg),
+    T("cup, frangipani", "calm", () => KX.cup({ x: 300, y: 860, k: 38 }).svg + KX.flower({ x: 780, y: 420, k: 70, wilt: 0.9 }).svg),
+    T("hat, peg", "calm", () => KX.hat({ x: 440, y: 260, k: 19 }).svg + KX.peg({ x: 440, y: 260, k: 19 }).svg + KX.peg({ x: 940, y: 260, k: 19 }).svg),
+    T("stove + kettle, jar", "calm", () => KX.stove({ x: 300, y: 900, k: 15 }).svg + KX.jar({ x: 790, y: 900, k: 15 }).svg),
+    T("doll, batik, basket", "calm", () => KX.doll({ x: 230, y: 900, k: 34 }).svg + KX.batik({ x: 720, y: 900, k: 24 }).svg + KX.basket({ x: 720, y: 600, k: 18 }).svg),
+  ];
+}
 // ---------------------------------------------------------------- sheets
 const uri = (p) => `data:image/jpeg;base64,${readFileSync(p).toString("base64")}`;
 async function sheet(tiles, file, { cols = 4, tw = 290, th = null, lab = 20 } = {}) {   // tiles [{ svg | img, label, w, h }]: each svg in its own page (ids never mix)
@@ -70,4 +88,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const v of Object.keys(KP.VIEWS)) console.log(v, Object.keys(KP.VIEWS[v].people).map((w) => { const q = KP.headAt(v, w); return `${w} (${q.x.toFixed(0)}, ${q.y.toFixed(0)}) k ${q.k.toFixed(0)}`; }).join("  "));
     await sheet([...Object.keys(KP.VIEWS).map((v) => ({ svg: grey(v), label: v })), { img: REF + "key-I1.jpg", label: "key I1" }, { img: REF + "key-I5.jpg", label: "key I5" }, { img: REF + "key-I8.jpg", label: "key I8" }], OUT + "/room-grey.jpg", { cols: 6, tw: 190 });
   }
+  if (cmd === "props") await sheet(propTiles(), OUT + "/props.jpg", { cols: 4, tw: 290, th: 290 });
 }
