@@ -21,11 +21,11 @@ const { E, M, clamp, lerp } = LU, sm = (u) => { u = clamp(u); return u * u * (3 
 export const W = 1080, H = 1920, FPS = 30, HEAD = "", SUBS = { on: false };
 const P = persons(), Ab = actor(P.boy, { dir: 1 }), Ap = actor(P.papa, { dir: 1 }), Apl = actor(P.papa, { dir: -1 }), Abl = actor(P.boy, { dir: -1 });
 let CUR = null;   // the ctx of the frame being drawn (a slice computes k and edges from numbers instead; a proof reads them from ctx)
-const toHH = (at, p) => [(p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
+const toHH = (at, p, d = 1) => [d * (p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
 // both hands of a seated figure to px points (functions of u allowed), pose "open" or "hold"
 function hands(A, st, pts, u, pose = "open") {
   const at = st.at;
-  for (const [S, p] of Object.entries(pts)) { if (!p) continue; st = reachTo(A, st, S, (tt) => toHH(at, typeof p === "function" ? p(tt) : p), { t: u, t0: -100, t1: 1e9, ramp: 0.3, step: false, lean: 0, pose, reach: 0.97 }); }
+  for (const [S, p] of Object.entries(pts)) { if (!p) continue; st = reachTo(A, { ...st, Y: st.Y ?? st.yaw }, S, (tt) => toHH(at, typeof p === "function" ? p(tt) : p), { t: u, t0: -100, t1: 1e9, ramp: 0.3, step: false, lean: 0, pose, reach: 0.97 }); }
   return { ...st, at };
 }
 const withAt = (st, at) => ({ ...st, at: st.at ?? at });
@@ -78,11 +78,19 @@ function shot8B(x, t, st) {
   return scene(x, t, { stats: st, boy: () => ({}), papa: () => ({}), lusca: (c) => { const b = c.bp([-60, 0, 0]); return { back: K.holeShadow(u, { cx: 540, cy: 1000, rx: 380, ry: 380, follow: [b.x, b.y], amt: 0.62 }) }; } });
 }
 
+// frame 0 (F2a, DC 3 + DN A1 / A3): the boy BEHIND the near side except his near arm (the composer cuts him at the rail), head pitched down ~27 deg, eyes on his own hand, mouth closed, far forearm on the
+// gunwale; Papa 3/4 back at the net, both hands on it, the rope between their wrists (one 90 px sag); faces at y 640-760; his fingertips y 1010, the pale ones y 1150 (gap 140 -> 60 px by 1.6 s)
+const boy1 = L(P.boy, (u) => { const c = cc(), k = c.bp([95, 0, 10]).k, e = c.gun(95), hand = (tt) => [548 + 10 * Math.sin(2.1 * (c.x.t0 + tt)), 1000];
+  const st = leanOver(Ab, u, { k, yaw: 35, edge: [e.x, e.y + 0], hand, snatch: undefined, sitUp: false, lean: 40, expr: "calm", look: () => 0, blinks: [1.15] });
+  st.pose.head = { ...st.pose.head, nod: 27 }; st.pose.expr = { ...st.pose.expr, up: -1.2 }; return { ...st, seat: "bow" }; }, 7, 0.3);
+const papa1 = L(P.papa, (u) => { const c = cc(), k = c.bp([45, 0, 10]).k, s = c.seatAt(P.papa, [45, 0, 24], { face: [250, 700], yaw: 160, k }), pull = 15 * (1 - Math.cos(2 * Math.PI * c.t / 1.2));
+  const st = stiffSit(Apl, u, { k: s.k, yaw: 160, seat: s.seat, shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 20;
+  return { ...hands(Apl, st, { L: [110 + pull, 690], R: [170 + pull, 730] }, u), seat: "mid" }; }, 3, 0.3);
 function shot1(x, t, st) {
   const u = t - x.t0, hand = (tt) => [548 + 10 * Math.sin(2.1 * (x.t0 + tt)), 1000];
   return scene(x, t, {
-    stats: st, net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return proofBoy(u); }, papa: (c) => { CUR = c; return papaNet(u); },
-    lusca: () => ({ below: K.crowd(13, 41, null, u, { tip: (tt) => { const h = hand(tt); return [h[0] + 4, h[1] + 10]; }, heroK: 172, gap: (tt) => lerp(96, 60, sm(tt / 1.6)), rise: 1 }).svg }),
+    stats: st, net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return boy1(u); }, papa: (c) => { CUR = c; return papa1(u); }, rope: { mode: "between", sag: 90 },
+    lusca: () => ({ below: K.crowd(13, 41, null, u, { tip: (tt) => { const h = hand(tt); return [h[0] + 4, h[1] + 10]; }, heroK: 172, gap: (tt) => lerp(140, 60, sm(tt / 1.6)), rise: 1 }).svg }),
   });
 }
 // shot 2: LINE, F-FINGERS: his hand on the water (577, 1411) k 264, gunwale (517, 869); the pale hand k 270 from below left, tips at (690, 1500) -> (690, 1430) at 2.25-2.45; snaps shut on (577, 1405) at 3.00-3.12

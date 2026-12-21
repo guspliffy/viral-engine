@@ -171,7 +171,7 @@ export function scene(x, t, o = {}) {
       const cid = LU.uid("rh"); pts.sort((a, c) => a[0] - c[0]); body = `<clipPath id="${cid}"><polygon points="${[[-3000, -3000], [pts[0][0] - 3000, pts[0][1]], ...pts, [pts.at(-1)[0] + 3000, pts.at(-1)[1]], [4000, -3000]].map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
     figs += `<g data-p="${who}">${body}</g>`; info[who] = { person, pose: pose2, at, id, svg };
     if (ou) {
-      const lm2 = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.34) * at.k, pts = [lm2.shoulder, lm2.elbow, lm2.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
+      const lm2 = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.17) * at.k, pts = [lm2.shoulder, lm2.elbow, lm2.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
       pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; Pl.push([q[0] - dy / l * hw, q[1] + dx / l * hw]); Pr.push([q[0] + dy / l * hw, q[1] - dx / l * hw]); });
       const c1 = LU.uid("oc"), c2 = LU.uid("od"), poly = Pl.concat(Pr.reverse()).map((q) => f1(q[0]) + "," + f1(q[1])).join(" ");
       const arm = `<clipPath id="${c1}"><rect x="-100" y="${f1(ou.below)}" width="1300" height="2000"/></clipPath><clipPath id="${c2}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${c1})"><g clip-path="url(#${c2})"><use href="#${id}"/></g></g>`;
@@ -205,7 +205,7 @@ export function scene(x, t, o = {}) {
   } else if (base === "BOAT-S" || base === "LINE") {
     mid = (L.back ?? "") + (X.back ?? "") + (o.hull === false ? above : SEA.cut(S, above, { x0: 0, x1: 1080, kind: "hull", h: 50, t })) + S.mid + S.front;
   } else mid = (L.back ?? "") + (X.back ?? "") + above + S.mid + S.front;
-  if (o.stats) Object.assign(o.stats, { sea: S.back.length + S.water.length + S.mid.length + S.front.length + S.light.length, boat: b.back.length + b.inside.length + b.front.length + b.glow.length, boy: info.boy ? info.boy.svg.length : 0, papa: info.papa ? info.papa.svg.length : 0, rope: ropeBack.length + ropeFront.length, lusca: Object.values(L).reduce((a, v) => a + String(v).length, 0), figs: figs.length, extra: Object.values(X).reduce((a, v) => a + String(v).length, 0) });
+  if (o.stats) Object.assign(o.stats, { ropePts, info, faces: faceBoxes().map((f) => [Math.round(f.x), Math.round(f.y), Math.round(Math.max(f.rx, f.ry))]), sea: S.back.length + S.water.length + S.mid.length + S.front.length + S.light.length, boat: b.back.length + b.inside.length + b.front.length + b.glow.length, boy: info.boy ? info.boy.svg.length : 0, papa: info.papa ? info.papa.svg.length : 0, rope: ropeBack.length + ropeFront.length, lusca: Object.values(L).reduce((a, v) => a + String(v).length, 0), figs: figs.length, extra: Object.values(X).reduce((a, v) => a + String(v).length, 0) });
   let blade = "";
   if (rowing && oar) { const tc = t - x.row * 1.333; blade = SEA.rings(["R", "L"].map((sd) => ({ x: oar.tips[sd].x, y: oar.tips[sd].y, k: Math.max(14, 0.7 * oar.tips[sd].k), t0: tc, n: 2, life: 1.5 })), t); }   // two rings a stroke at the blades
   let pic = S.back + S.water + blade + mid + lightL;
