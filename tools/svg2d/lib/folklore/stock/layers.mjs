@@ -1003,7 +1003,7 @@ export function headInBed(t, st = {}) {
 //   seated        automatic from the solved pose (thigh pointing at the camera): two thighs coming forward, hem, knee, shins, toes to the camera, contact shadow (pose.shadow false = none)
 //   feet          bare, 5 toes from k 90; colour keys shoe / shoeS (skin), toeLine
 //   faces         calm look wonder fear held tearful smile shout(scream) talk tender; brows never make a V (`stern` = level and low: effort, not anger)
-//   pose.wet      flatter hair, darker clinging cloth, ONE drip from the hair behind the ear (pose.drip = s since release, falls 1.5 hh in 0.8 s; absent = it hangs)
+//   pose.wet      flatter hair, darker clinging cloth, ONE drip from the chin (from behind: the hair at the nape) (pose.drip = s since release, falls 1.5 hh in 0.8 s; absent = it hangs)
 const smooth01 = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const tab = (T, v) => { for (let i = 1; i < T.length; i++) if (v <= T[i][0]) return lerp(T[i - 1][1], T[i][1], (v - T[i - 1][0]) / (T[i][0] - T[i - 1][0])); return T.at(-1)[1]; };
 const FISH = {
@@ -1305,10 +1305,10 @@ function fisherShirt(ctx, papa, cY, sY, wet, seated) {
   } else if (cY < -0.12) s += ln([[0.0, -0.17], [0.09, 0], [0.0, 0.17]], 1.4) + (papa ? ln([[0.32, -0.45], [0.36, 0], [0.32, 0.45]], 1.2) : "");
   return [s, pts];
 }
-// wet: one drip from the hair behind the ear (or the jaw from the side), never near an eye; one light stripe on the hair and one on a forearm
+// wet: one drip from the chin (from behind: from the hair at the nape), never near an eye; one light stripe on the hair and one on a forearm
 function fisherWet(H, D, F, c, w, pose, k, arms, near) {
   if (k < 40) return ""; let s = "";
-  const lon = H.back ? 0 : H.w > 0.5 ? -118 * H.f : 0, q = H.w > 0.5 && !H.back ? H.on(lon, 0.14) : [(H.as < 0.05 ? -1 : -H.f) * (H.back ? 0.3 : Math.abs(H.span(0.12)[H.f > 0 ? 0 : 1]) + 0.045), H.back ? 0.22 : 0.12], tt = pose.drip == null ? 0 : pose.drip / 0.8;
+  const q = H.back ? [0.28 * -H.f, 0.2] : [H.pt((H.w > 0.5 ? (H.f > 0 ? 58 : 122) : 90 - H.f * 6 * H.as) * D2R)[0], H.pt((H.w > 0.5 ? (H.f > 0 ? 58 : 122) : 90) * D2R)[1] + 0.03], tt = pose.drip == null ? 0 : pose.drip / 0.8;
   if (tt >= 0 && tt < 1) { const p0 = F.p(q[0], q[1]), y = p0[1] + 1.5 * tt * tt * k + 0.03 * k, r = 0.03 * k, a = tt > 0.8 ? 1 - (tt - 0.8) / 0.2 : 1; s += `<path d="M${n(p0[0])},${n(y - r * 1.9)} C${n(p0[0] + r * 0.5)},${n(y - r * 0.7)} ${n(p0[0] + r)},${n(y - r * 0.3)} ${n(p0[0] + r)},${n(y + r * 0.2)} A${n(r)},${n(r)} 0 1 1 ${n(p0[0] - r)},${n(y + r * 0.2)} C${n(p0[0] - r)},${n(y - r * 0.3)} ${n(p0[0] - r * 0.5)},${n(y - r * 0.7)} ${n(p0[0])},${n(y - r * 1.9)}Z" fill="#cfe0f5" opacity="${n(0.9 * a * Math.min(1, w * 2))}"/>`; }
   const hi = mix(c.hair, "#9fb4e0", 0.5), f = H.as < 0.05 ? -1 : -H.f; s += line([[f * 0.3, -0.36], [f * 0.2, -0.46], [f * 0.05, -0.5]].map((v) => F.p(...v)), hi, Math.max(1.2, 0.022 * k), { smooth: true, op: 0.8 });
   const A = arms[near.at(-1)]; if (A) { const d = Math.hypot(A.wr[0] - A.el[0], A.wr[1] - A.el[1]) || 1; let nx = -(A.wr[1] - A.el[1]) / d, ny = (A.wr[0] - A.el[0]) / d; if (nx > 0) { nx = -nx; ny = -ny; } const off = 0.07 * k; s += line([lerp2(A.el, A.wr, 0.38), lerp2(A.el, A.wr, 0.66)].map((v) => [v[0] + nx * off, v[1] + ny * off]), mix(c.skin, "#fff1dc", 0.45), Math.max(1.2, 0.024 * k), { op: 0.8 }); }

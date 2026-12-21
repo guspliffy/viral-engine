@@ -50,6 +50,7 @@
 //   girl-palenight    same head / nightshirt (palette palenight): pale lilac knee nightshirt, barefoot, layer toes (close shots).   (Jorogumo girl, night)
 //   man-woodcutter    man square/short/clean/tunic (palette woodcutter): indigo work shirt, dark sash, grey trousers, dark boots, layer tenugui (cream towel round the head, small knot, two tails,
 //                     indigo dots). Her father.                                                              (Jorogumo, key I6)
+//   boy-fisher + papa-fisher (F1a, 21 Dec 2026): drawn by drawFisher (layers.mjs, header there) through drawLayered: ALWAYS drawLayered, never drawStock. Options: { look: "fisher" (default) | "stock" (the B4 drawing), farArm: "back" (default) | "front" }
 //   boy-fisher        child round/curls/plain/fisherboy (palette fisherboy): scalloped black curls (11 lobes, 6 inner arcs, ears free), loose cream shirt open at the neck, elbow sleeves,
 //                     rust shorts to the knee, bare shins + feet (toes drawn from k 176), deep warm skin (SKIN.deepWarm). Faces: calm, wonder (pose.expr "wonder": looks up, mouth a little open),
 //                     fear, held (breath held: wide eyes, closed small mouth), tearful, smile, shout (expr "shout"), talk. pose.wet 0..1 (drawLayered). The Lusca boy, 8.
