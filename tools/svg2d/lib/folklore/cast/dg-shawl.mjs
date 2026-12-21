@@ -60,7 +60,7 @@ export function taperLine(P, w, { col = INK, a = 0.12, b = 0.12, op = 1 } = {}) 
 export function lens(P, w, col, op = 1) { const C = sample(P, 3); return `<path d="${path(tubePts(C, (s) => Math.max(0.3, w / 2 * Math.sin(Math.PI * clamp(0.04 + s * 0.93))), { tip: false }))}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>`; }   // a hand-cut fold
 // rig: key px (typed off the art, U px per hh, org = the pose's own point) -> warps -> screen
 export function rig(U, org, st, warps = []) {
-  const k = st.k, f = st.flip ? -1 : 1, s = k / U, w = Math.max(2.4, 0.026 * k);
+  const k = st.k, f = st.flip ? -1 : 1, s = k / U, w = (0.0125 * k + 2);
   const W = (p) => { let q = [p[0], p[1]]; for (const g of warps) q = g(q); return q; };
   const T = (p) => { const q = W(p); return [st.x + (q[0] - org[0]) * s * f, st.y + (q[1] - org[1]) * s, ...(p[2] ? [1] : [])]; };
   const P = (L) => L.map(T), rot = (p) => { const a = W(p), b = W([p[0], p[1] - 4]); return Math.atan2(b[0] - a[0], a[1] - b[1]) / D; };
@@ -90,7 +90,7 @@ export function arclen(P, n, st = 6) {
 
 // ---------- the cloth: one drawing for every state
 export function cloth(o) {
-  const k = o.k, C = { ...SHAWL_COL, ...(o.colours ?? {}) }, w = Math.max(2.4, 0.026 * k), n = o.n ?? 16, t = o.t ?? 0, sd = o.seed ?? 1, small = k < 120, R = { k, w };
+  const k = o.k, C = { ...SHAWL_COL, ...(o.colours ?? {}) }, w = (0.0125 * k + 2), n = o.n ?? 16, t = o.t ?? 0, sd = o.seed ?? 1, small = k < 120, R = { k, w };
   const H = o.hem ? arclen(o.hem, n * 2) : [], c = o.out.reduce((a, p) => [a[0] + p[0] / o.out.length, a[1] + p[1] / o.out.length], [0, 0]);
   let sg = 0; for (const h of H) sg += h.n[0] * (c[0] - h.p[0]) + h.n[1] * (c[1] - h.p[1]); sg = sg >= 0 ? 1 : -1; if (o.inward) sg = o.inward;
   const off = (d, a = 0, b = H.length) => H.slice(a, b).map((h) => [h.p[0] + h.n[0] * sg * d * k, h.p[1] + h.n[1] * sg * d * k]);
@@ -164,7 +164,7 @@ export function shawl(state, o) {
     const p = o.p, g = ease(o.sink ?? 0.5), W = (o.w ?? 1) * k, br = 0.02 * k * Math.sin(TAU * (o.t ?? 0) / 3.5 + 1), X = (x, y) => [p[0] + x * W, p[1] + y * k + br * (y < 0 ? 1 : 0.3)];
     const yT = lerp(-1.0, -0.72, g), hem = [X(-0.66, 1.14), X(-0.4, 1.24), X(0, 1.28), X(0.38, 1.24), X(0.64, 1.12)];
     const rimB = [X(-0.33, yT + 0.03), X(-0.2, yT - 0.12 + g * 0.05), X(0.02, yT - 0.15 + g * 0.09), X(0.22, yT - 0.11 + g * 0.03), X(0.34, yT + 0.05)], rimF = [X(0.24, yT + 0.17 + g * 0.1), X(0.04, yT + 0.26 + g * 0.16), X(-0.18, yT + 0.18 + g * 0.1)];
-    const C = { ...SHAWL_COL, ...(o.colours ?? {}) }, R = { k, w: Math.max(2.4, 0.026 * k) };
+    const C = { ...SHAWL_COL, ...(o.colours ?? {}) }, R = { k, w: (0.0125 * k + 2) };
     const back = form(R, [...rimB, ...rimF], mix(C.shawlS, INK, 0.38), null, lens([rimF[2], add(rimF[1], 0, -0.05 * k), rimF[0]], 0.12 * k, INK, 0.5));
     const out = [[...rimB[0], 1], ...rimF.slice().reverse(), [...rimB[4], 1], X(0.47, yT + 0.22), X(0.44, -0.28), X(0.36, 0.02), X(0.46, 0.42), X(0.58, 0.82), [...hem[4], 1], hem[3], hem[2], hem[1], [...hem[0], 1], X(-0.58, 0.8), X(-0.45, 0.42), X(-0.36, 0.02), X(-0.45, -0.3), X(-0.46, yT + 0.2)];
     const front = cloth({ ...base, out, hem, n: 13, folds: [[[X(-0.3, yT + 0.2), X(-0.26, -0.3), X(-0.1, -0.02)], 0.07], [[X(0.3, yT + 0.24), X(0.24, -0.3), X(0.06, -0.02)], 0.08], [[X(-0.08, 0.12), X(-0.16, 0.5), X(-0.3, 0.92)], 0.08], [[X(0.1, 0.12), X(0.12, 0.5), X(0.26, 0.9)], 0.09], [[X(0, 0.14), X(0.02, 0.5), X(0, 0.8)], 0.05]], lines: [[[X(-0.2, yT + 0.3), X(-0.06, -0.16), X(0.03, -0.06)], 0.022], [[X(0.22, yT + 0.32), X(0.14, -0.16), X(0.04, -0.06)], 0.02]] });
