@@ -9,6 +9,7 @@
 //   poses (HANDS): rest (on a lap) relax (hangs, ang 90 = down) open spread openFear flatWall point touch pinch pull thumbPress fist holdComb gripWrist close (on a back) flick
 //   Each pose has a natural forearm direction (HANDS[p].arm, deg); arm() + a hand up to 60 deg off it still reads as a bent wrist.
 //   arm({ from: [x, y] shoulder, to: [x, y] wrist, bend: 1 | -1 (which side the elbow goes; fixed per shot), k, size, sleeve: "keb" | "blo" | "gown" | null, skin, w: scale, l: [upper, fore] hh, owner, far })
+//      elbow: [x, y] = place the elbow yourself (an arm that swings up).
 //      -> { svg, wrist: [x, y] (clamped softly to the reach: put the hand HERE), elbow, dir (forearm direction, deg), cuff }. Shoulder end is open: it flows out of the torso line.
 //   comb(x, y, ang, k, { catch }) -> svg of the dark wood comb, held at its handle; teeth point to the right of its axis
 //   Tools for kun-bodies: path, tube, ink, shape, taperLine, motif, tr
@@ -199,7 +200,7 @@ export function arm(o) {
   let dx = W[0] - S[0], dy = W[1] - S[1], d = Math.hypot(dx, dy) || 1; const max = (l1 + l2) * 0.995, soft = max * 0.94;
   if (d > soft) { const e = soft + (max - soft) * (1 - Math.exp(-(d - soft) / (max - soft))); W = [S[0] + dx / d * e, S[1] + dy / d * e]; dx = W[0] - S[0]; dy = W[1] - S[1]; d = e; }
   const near = Math.max(d, Math.abs(l1 - l2) + 0.12 * k), ca = clamp((l1 * l1 + near * near - l2 * l2) / (2 * l1 * near), -1, 1), a = Math.atan2(dy, dx) + (o.bend ?? 1) * Math.acos(ca);
-  const El = o.elbow ?? [S[0] + Math.cos(a) * l1, S[1] + Math.sin(a) * l1];
+  const El = o.elbow ? o.elbow : [S[0] + Math.cos(a) * l1, S[1] + Math.sin(a) * l1];
   const sk = o.skin ?? skinOf(size === "ghost" ? 1 : 0), w = o.lw ?? Math.max(3.5, 0.026 * k), q = o.w ?? 1, sleeve = o.sleeve, lt = o.light ?? 1;
   const line = `stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"`, slim = w * 0.4;
   const seg = (A0, B0, ws, op) => { const n = ws.length - 1, C = Array.from({ length: 7 }, (_, i) => [lerp(A0[0], B0[0], i / 6), lerp(A0[1], B0[1], i / 6)]); return tubePts(C, (s) => { const i = Math.min(n - 1, Math.floor(s * n)), v = s * n - i; return Math.max(1, lerp(ws[i], ws[i + 1], v * v * (3 - 2 * v)) * k * q - slim); }, op); };
@@ -234,17 +235,19 @@ export function arm(o) {
     s += shape(sl, M.blo, `<path d="${path([[Cp[0] + n[0] * h * -0.2 * bs, Cp[1] + n[1] * h * -0.2 * bs], [lerp(S[0], Cp[0], 0.3) - n[0] * h * 0.55, lerp(S[1], Cp[1], 0.3) - n[1] * h * 0.55], [S[0] - n[0] * h * 1.2, S[1] - n[1] * h * 1.2], [Cp[0] - n[0] * h * 1.3 + u[0] * 0.1 * k, Cp[1] - n[1] * h * 1.3 + u[1] * 0.1 * k]])}" fill="${M.bloD}" opacity="0.5"/>` + motif("spray", Cp[0] - u[0] * 0.13 * k, Cp[1] - u[1] * 0.13 * k, udir / D - 90, 0.3 * k, M.bloPat), 0);
     s += ink(path(sl.slice(o.root === "open" ? 1 : 0, sl.length - (o.root === "open" ? 4 : 0)), o.root !== "open"), w);
     cuff = Cp;
-  } else if (sleeve === "gown") {
-    s += both(seg(El, W, wp[1], { root: true }), seg(El, W, wp[1], { root: true, tip: true }), sk.f, sk.s);
-    const n = [-Math.sin(fdir), Math.cos(fdir)], f = [Math.cos(fdir), Math.sin(fdir)], g = o.hang ?? [0, 1], Cw = [lerp(El[0], W[0], 0.62), lerp(El[1], W[1], 0.62)], H = (o.drape ?? 1) * k, sg = Math.sign(n[0] * g[0] + n[1] * g[1]) || 1;
-    // the wide sleeve: a tight top edge along the arm, the bottom hangs in torn strips
-    const top = (P, r) => [P[0] - n[0] * sg * r * k, P[1] - n[1] * sg * r * k], fall = (P, a2, b) => [P[0] + g[0] * a2 * H + f[0] * b * H, P[1] + g[1] * a2 * H + f[1] * b * H];
-    const sw = o.sway ?? 0, tears = [[0.98, 0.06], [0.62, 0.0], [1.12, -0.1], [0.74, -0.17], [0.96, -0.3], [0.52, -0.33]];
-    const U = seg(S, El, [0.17, 0.17, 0.165], { root: true });
-    const pts = [top(El, 0.15), top(Cw, 0.15), [...top(Cw, 0.17).map((v, i) => v + f[i] * 0.05 * k), 1], ...tears.map(([a2, b], i) => { const p = fall(Cw, a2, b); return [p[0] + sw * a2 * k * 0.4, p[1], 1]; }), fall(El, 0.3, 0.05), [El[0] + g[0] * 0.14 * k - f[0] * 0.12 * k, El[1] + g[1] * 0.14 * k - f[1] * 0.12 * k]];
-    const inner = [top(Cw, 0.12), [Cw[0] + f[0] * 0.06 * k, Cw[1] + f[1] * 0.06 * k], ...[[0.9, 0.05], [0.55, -0.02], [0.3, -0.12]].map(([a2, b]) => fall(Cw, a2, b))];
-    const arm0 = s; s = both(U, pts, M.gown, M.gownD, sprig(S, El, M.gownPat, 0.7 * k), motif("sprig", ...fall(lerp2(El, Cw, 0.55), 0.3, 0), Math.atan2(g[1], g[0]) / D - 90, 0.62 * k, M.gownPat) + motif("sprig", ...fall(Cw, 0.55, -0.14), Math.atan2(g[1], g[0]) / D - 82, 0.42 * k, M.gownPat));
-    s += `<path d="${path(inner)}" fill="${M.gownS}" opacity="0.9"/>` + arm0; cuff = Cw;
+  } else if (sleeve === "gown") {   // the sheet's wide sleeve: tight to the elbow, then a long opening that hangs in torn strips; the bare forearm comes out of its dark lining
+    const f = [Math.cos(fdir), Math.sin(fdir)], g = o.hang ?? [0, 1], cr = f[0] * g[1] - f[1] * g[0], sg = Math.abs(cr) < 0.12 ? (o.bend ?? 1) * -1 : Math.sign(cr), n = [-f[1] * sg, f[0] * sg], H = (o.drape ?? 1) * k, Cw = lerp2(El, W, 0.6), sw = (o.sway ?? 0) * k;
+    let h2 = [g[0] + n[0] * 0.45, g[1] + n[1] * 0.45]; const hl = Math.hypot(h2[0], h2[1]) || 1; h2 = [h2[0] / hl, h2[1] / hl];
+    const at = (P, a2, b2, c2 = 0) => [P[0] + f[0] * a2 * k + n[0] * b2 * k + h2[0] * c2 * H + sw * c2, P[1] + f[1] * a2 * k + n[1] * b2 * k + h2[1] * c2 * H];   // along the arm, across it, hanging
+    const lip = at(Cw, 0.06, -0.135), tears = [[0.02, 0.0, 1.06], [-0.06, 0.04, 0.72], [-0.12, 0.03, 1.22], [-0.2, 0.05, 0.8], [-0.28, 0.04, 1.02], [-0.36, 0.06, 0.6]];
+    const outer = [at(El, -0.1, -0.15), at(El, 0.12, -0.15), at(lerp2(El, Cw, 0.6), 0, -0.14), [...lip, 1], at(Cw, 0.05, 0.02, 0.1), at(Cw, 0.04, 0.02, 0.5), ...tears.map((q, i) => [...at(Cw, ...q), 1]), at(lerp2(El, Cw, 0.35), 0, 0.12, 0.3), at(El, 0.02, 0.16), at(El, -0.12, 0.1)];
+    const lining = [[...lip, 1], at(Cw, 0.15, 0.04, 0.12), at(Cw, 0.2, 0.05, 0.5), [...at(Cw, 0.17, 0.05, 0.92), 1], at(Cw, 0.09, 0.05, 0.66), [...at(Cw, 0.03, 0.05, 0.98), 1], at(Cw, -0.1, 0.04, 0.5), at(Cw, -0.1, 0, 0)];
+    s += shape(lining, M.gownS, `<path d="${path([at(Cw, 0.02, 0, 0), at(Cw, 0.12, 0.05, 0.2), at(Cw, 0.1, 0.05, 0.6), at(Cw, -0.1, 0.05, 0.6)])}" fill="${E.ink}" opacity="0.25"/>`, w);
+    const Fa = seg(lerp2(El, W, 0.3), W, [0.085, 0.08, 0.055], { root: true, tip: true }), dF = path(Fa); s += `<path d="${dF}" fill="${E.ink}" ${line}/><path d="${dF}" fill="${sk.f}"/>` + taperLine([lerp2(El, W, 0.62), lerp2(El, W, 0.8), lerp2(El, W, 0.96)].map((q) => [q[0] + n[0] * 0.03 * k, q[1] + n[1] * 0.03 * k]), 0.03 * k, { col: sk.s, op: 0.6 });
+    const ha = Math.atan2(h2[1], h2[0]) / D - 90;
+    s += both(seg(S, El, [0.15, 0.158, 0.155], { root: true }), outer, M.gown, M.gownD, sprig(S, El, M.gownPat, 0.7 * k), motif("sprig", ...at(Cw, -0.16, 0, 0.42), ha + 4, 0.62 * k, M.gownPat, 0.9) + motif("sprig", ...at(El, 0.12, 0, 0.08), ha + 20, 0.36 * k, M.gownPat, 0.9) + taperLine([at(Cw, -0.02, 0, 0.05), at(Cw, -0.05, 0, 0.4), at(Cw, -0.1, 0.03, 0.8)], w * 0.6, { col: M.gownD }));
+    if (bendA > 40) s += crease(1);
+    cuff = Cw;
   } else s += both(seg(S, El, wp[0], { root: true }), seg(El, W, wp[1], { root: true, tip: true }), sk.f, sk.s) + crease();
   if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[size].len * k, sleeveW: 0.36 * k * q, cuff: W, glove: W, side: o.side ?? true, creature: size === "ghost", holding: !!o.holding, edge: o.edge, fore: o.fore ?? 1 });
   return { svg: s, wrist: W, elbow: El, dir: fdir / D, udir: udir / D, cuff };

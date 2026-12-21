@@ -4,7 +4,19 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import * as KU from "../../legend-kun-look.mjs";
 import * as H from "./kun-hands.mjs";
+import * as B from "./kun-bodies.mjs";
+import { girlHead, kunHead } from "./kun-heads.mjs";
+import { nail, nailFall, FALL } from "./kun-nail.mjs";
 const { M } = KU;
+// one person: body + K1's head in the contract's order
+export function person(who, pose, st, h = {}) {
+  const b = { girl: B.girlBody, mama: B.mamaBody, ghost: B.ghostBody }[who](pose, st), a = b.at.headAt, o = { t: st.t ?? 0, seed: st.seed ?? 1, ...a, ...h };
+  const H1 = who === "girl" ? girlHead({ expr: "calm", ...o }) : kunHead({ expr: who === "ghost" ? "pity" : "warm", turn: who === "ghost" ? 1 : 0, ...o });
+  return { b, h: H1, svg: H1.back + b.back + b.front + H1.front + b.hands };
+}
+const cell = (x, y, w, h, inner, lab, bg = "#b56a35") => `<svg x="${x}" y="${y}" width="${w - 6}" height="${h - 6}" viewBox="0 0 ${w - 6} ${h - 6}"><rect width="${w}" height="${h}" fill="${bg}"/>${inner}<text x="8" y="22" font-family="Georgia" font-size="19" fill="#fff">${lab}</text></svg>`;
+const floor = (y, w = 1200) => `<rect y="${y}" width="${w}" height="900" fill="#7c4836"/>`;
+const grid = (L, cols, w, h, bg) => { let s = ""; L.forEach(([lab, inner], i) => { s += cell((i % cols) * w, Math.floor(i / cols) * h, w, h, inner, lab, bg); }); return [cols * w, Math.ceil(L.length / cols) * h, s]; };
 export const page = (w, h, body, bg = "#c9843f") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${H.motifDefs()}${body}</svg>`;
 const txt = (s, x, y, z = 20, c = "#1c1424") => `<text x="${x}" y="${y}" font-family="Georgia" font-size="${z}" fill="${c}">${s}</text>`;
 export const SHEETS = {
@@ -15,6 +27,26 @@ export const SHEETS = {
       const am = H.arm({ from: [wx - Math.cos(a) * 400, wy - Math.sin(a) * 400], to: [wx, wy], k, size: z, sleeve: null, lw: 6 });
       s += `<svg x="${x}" y="${y}" width="${cw - 4}" height="${cw - 4}" viewBox="${x} ${y} ${cw - 4} ${cw - 4}"><rect x="${x}" y="${y}" width="${cw}" height="${cw}" fill="${zi === 2 ? "#4a4470" : "#b56a35"}"/>${h.under}${am.svg}${h.over}<circle cx="${h.at.grip[0]}" cy="${h.at.grip[1]}" r="4" fill="#0af"/></svg>` + txt(nm, x + 6, y + 18, 16, "#fff"); }));
     return [cols * cw, sizes.length * rows * cw, s];
+  },
+  girl() {
+    KU.mood("calm"); const w = 470, h = 760, k = 170, y = 700, t = 0.6, L = [];
+    const add = (lab, pose, st = {}, hd = {}) => L.push([lab, floor(y - 60) + person("girl", pose, { x: 235, y, k, t, ...st }, hd).svg]);
+    add("kneel", "kneel", { k: 200 }, { expr: "wonder" }); add("bust", "bust", { k: 300, y: 480 }); add("wall", "wall", { k: 140 }, { expr: "fear" }); add("wall rub 1", "wall", { rub: 1, k: 140 }, { expr: "uneasy" }); add("stand", "stand", { k: 140 }, { expr: "fear" });
+    add("step 0.5", "step", { phase: 0.5, x: 180, k: 140 }); add("step 1", "step", { phase: 1, x: 140, k: 140 }); add("tiptoe 0.4", "tiptoe", { phase: 0.4, x: 180, k: 140 }); add("corner", "corner", { k: 190, turn: 0.4 }, { expr: "fear" }); add("hug", "hug", { k: 140 }); add("hugBehind", "hugBehind", { k: 140 }); add("sitFront", "sitFront", { k: 200 }, { expr: "sweetSmile", hair: { mode: "loose" } });
+    return grid(L, 4, w, h);
+  },
+  mama() {
+    KU.mood("calm"); const w = 560, h = 860, k = 200, y = 800, t = 0.6, L = [];
+    const add = (lab, pose, st = {}, hd = {}) => L.push([lab, floor(y - 80) + person("mama", pose, { x: 280, y, k, t, ...st }, hd).svg]);
+    add("sit", "sit"); add("bust", "bust", { k: 300, y: 430, x: 260 }); add("back", "back", {}, { hair: { mode: "back" } }); add("reachBack 1", "reachBack", { k: 260, y: 430, u: 1 }); add("reachBack .5", "reachBack", { k: 260, y: 430, u: 0.5 });
+    add("bent 0.4", "bent", { phase: 0.4, k: 150, x: 200, skinGrey: 0.8 }, { turn: 0.6, expr: "frightened" }); add("standBack", "standBack", { k: 112 }, { hair: { mode: "back" } }); add("kneelBehind", "kneelBehind", {}, { expr: "shocked", hair: { mode: "back" } }); add("combing", "combing", { stroke: 0.3 }, { hair: { mode: "back" } });
+    return grid(L, 5, w, h);
+  },
+  ghost() {
+    KU.mood("moon"); const w = 640, h = 1000, k = 105, y = 930, t = 0.6, L = [];
+    const add = (lab, pose, st = {}, hd = {}) => L.push([lab, person("ghost", pose, { x: 320, y, k, t, ...st }, { hair: { mode: "back" }, ...hd }).svg]);
+    add("stand (rise 0)", "rise", { u: 0 }); add("rise .5", "rise", { u: 0.5, dist: 6, y: 1200 }); add("hang", "hang", { y: 330, k: 250 }); add("drop .7", "drop", { u: 0.7, dist: 4 }); add("bend", "bend", { u: 1 }); add("embrace", "embrace", { u: 1 });
+    return grid(L, 3, w, h, "#3d3570");
   },
 };
 export async function shoot(jobs) {   // [[svg, w, h, file, scale]]
