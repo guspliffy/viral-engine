@@ -23,7 +23,8 @@
   },
   "F": {
    "ref": "engine/voice/targets/dad-ref.wav",
-   "style": "a father of about 38, serious"
+   "style": "a father of about 38, serious",
+   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
   }
  },
  "lines": [
@@ -115,7 +116,7 @@
    "L15",
    "V",
    "It isn't me.",
-   "very quiet, empty, clearly spoken"
+   "slow and stunned, clearly spoken in a normal voice"
   ],
   [
    "L16",
@@ -133,7 +134,7 @@
    "L18",
    "V",
    "One candle left. And I'm the one who'll be gone.",
-   "quiet, thinking, growing cold"
+   "thinking, growing cold, clearly spoken in a normal voice"
   ],
   [
    "L19",
@@ -181,7 +182,7 @@
    "L26",
    "V",
    "Now I have a reflection, too.",
-   "calm, content, a small smile"
+   "calm, content, clearly spoken in a normal voice, a small smile"
   ]
  ],
  "say": {
