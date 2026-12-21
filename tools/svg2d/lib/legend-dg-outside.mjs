@@ -247,3 +247,132 @@ export function houseFront(view, t = 0, o = {}) {
   const ridge = []; for (let y = ry0; y <= ry1; y += 30) ridge.push(X.P([rid, y, rih + 6 + 7 * hs(y, 9)])); if (ridge.length > 2) s += `<path d="${smoothPath(ridge, false, 0.5)}" fill="none" stroke="${M.snow}" stroke-width="${f(clamp(sc * 5, 2, 18))}" stroke-linecap="round"/>`;
   return { back: s, at: { holeWin: X.poly(op(W.y0, W.y1, W.h0, W.h1)), holeDoor: X.poly(op(D.y0, D.y1, 0, D.h)), eave: X.P([wx, 240, hE])[1], shutters: { n: SN.free, s: SS.free } } };
 }
+// ---------------------------------------------------------------- the window
+const wd = (hex, warm, w) => mix(hex, E.candle, 0.2 * warm * w);
+export function win(view, t = 0, o = {}) {
+  const X = ctx(view), W = PL.WINDOW, wx = WALL_X, C = X.v.C, side = o.side ?? (C[0] < -1 ? "out" : "in"), warm = warmOf(o), fr = clamp(o.frost ?? 0);
+  const yM = (W.y0 + W.y1) / 2 - 0.5 + 0.0, mu0 = 141.5, mu1 = 144.5, tr0 = 133, tr1 = 137, sash = 5;
+  // ---- EDGE: the camera stands in the glass plane (PANE views): a line of ice and ONE thin carved bar
+  const edge = o.edge ?? (Math.abs(C[0]) < 2.5 && (X.v.cut || []).includes("front"));
+  if (edge) {
+    const cx = X.v.cx, bw = clamp(X.v.F * 3.4 / Math.max(20, Math.abs(C[1] - mu1)), 14, 120), lw = 10, col = mix(E.frost, M.snow, 0.35);
+    const bar = `<path d="M${f(cx + lw / 2 - 1)},-10L${f(cx + lw / 2 + bw)},-10L${f(cx + lw / 2 + bw + 3)},1930L${f(cx + lw / 2 - 1)},1930Z" fill="${wd(M.frame, warm, 1)}"/><path d="M${f(cx + lw / 2 + bw * 0.62)},-10L${f(cx + lw / 2 + bw * 0.66)},1930" stroke="${M.frameS}" stroke-width="3" opacity="0.7"/><path d="M${f(cx + lw / 2 + 2)},-10L${f(cx + lw / 2 + 2)},1930" stroke="${mix(M.frame, E.candle, 0.4)}" stroke-width="3" opacity="0.7"/>`;
+    let tk = ""; for (let y = 40; y < 1920; y += 130 + 20 * hs(y)) tk += `M${f(cx + lw / 2 + bw * 0.3)},${f(y)}L${f(cx + lw / 2 + bw * 0.8)},${f(y + 7)}`;
+    const glass = `<rect x="${f(cx - lw / 2)}" y="-10" width="${lw}" height="1940" fill="${col}"/><rect x="${f(cx - 1.6)}" y="-10" width="3.2" height="1940" fill="#ffffff" opacity="0.9"/><path d="M${f(cx - lw / 2)},-10L${f(cx - lw / 2)},1930" stroke="${M.snowD}" stroke-width="2" opacity="0.6"/>`;
+    const front = bar + `<path d="${tk}" stroke="${M.frameS}" stroke-width="2.4" fill="none" opacity="0.8"/><path d="M${f(cx + lw / 2 + bw)},-10L${f(cx + lw / 2 + bw + 3)},1930" stroke="${INK}" stroke-width="3"/>`;
+    return { back: "", glass, front, frost: "", all: glass + front, at: { line: { x: cx, y0: 0, y1: 1920 }, bar: { x0: cx + lw / 2, x1: cx + lw / 2 + bw }, edge: true, panes: [], centre: { x: cx, y: X.v.cy, s: 1 }, sill: null, glass: null } };
+  }
+  const out = side === "out", g3 = (x, y, h) => [x, y, h], Q = (x, a, b, c, d) => [g3(x, a, c), g3(x, b, c), g3(x, b, d), g3(x, a, d)], sc = X.S([0, yM, 135]).s;
+  const w = swt(X, [0, yM, 135], 1.5, 5), fcol = (hex, lit = 1) => out ? mix(hex, E.snowGlow, 0.1) : wd(hex, warm, lit), fs = fcol(M.frameS), ff = fcol(M.frame);
+  let back = "";
+  if (out) {   // reveals, outer casing, outer sill with its snow
+    for (const q of [{ ok: C[1] > W.y0, pts: [g3(wx, W.y0, W.h0), g3(0, W.y0, W.h0), g3(0, W.y0, W.h1), g3(wx, W.y0, W.h1)], c: fs }, { ok: C[1] < W.y1, pts: [g3(wx, W.y1, W.h0), g3(0, W.y1, W.h0), g3(0, W.y1, W.h1), g3(wx, W.y1, W.h1)], c: mix(ff, fs, 0.4) }, { ok: C[2] > W.h0, pts: [g3(wx, W.y0, W.h0), g3(wx, W.y1, W.h0), g3(0, W.y1, W.h0), g3(0, W.y0, W.h0)], c: mix(ff, E.snowGlow, 0.12) }, { ok: C[2] < W.h1, pts: [g3(wx, W.y0, W.h1), g3(wx, W.y1, W.h1), g3(0, W.y1, W.h1), g3(0, W.y0, W.h1)], c: mix(fs, INK, 0.25) }]) if (q.ok) back += board(X, q.pts, q.c, { w: w * 0.8 });
+    const cx = wx - 3;   // casing boards on the wall: lintel (carved), two jambs, apron
+    back += board(X, Q(cx, W.y0 - 9, W.y0, W.h0 - 4, W.h1 + 12), ff, { w }) + board(X, Q(cx, W.y1, W.y1 + 9, W.h0 - 4, W.h1 + 12), ff, { w }) + board(X, Q(cx, W.y0 - 14, W.y1 + 14, W.h1, W.h1 + 14), mix(ff, fs, 0.15), { w }) + board(X, Q(cx, W.y0 - 6, W.y1 + 6, W.h0 - 16, W.h0 - 6), ff, { w });
+    let cv = ""; for (let i = 0; i < 5; i++) { const y = lerp(W.y0 - 8, W.y1 + 8, (i + 0.5) / 5), p = X.S([cx, y, W.h1 + 7]), r = p.s * 2.8; cv += i % 2 ? `M${f(p.x - r)},${f(p.y - r * 0.6)}L${f(p.x)},${f(p.y + r)}L${f(p.x + r)},${f(p.y - r * 0.6)}Z` : heartPx(p.x, p.y, r); }
+    const lo = X.S([cx, (W.y0 + W.y1) / 2, W.h0 - 11]); cv += heartPx(lo.x, lo.y, lo.s * 3.6); back += `<path d="${cv}" fill="${fs}"/>`;
+    for (const [a, b, c, d] of [[W.y0 - 6, W.y0, W.h0 - 4, W.h1 + 12], [W.y1, W.y1 + 6, W.h0 - 4, W.h1 + 12]]) { let t2 = ""; for (let hh = W.h0 + 4; hh < W.h1 + 10; hh += 11) { const p = X.P([cx, (a + b) / 2, hh]); t2 += `M${f(p[0] - sc * 1.8)},${f(p[1])}l${f(sc * 3.6)},0`; } back += `<path d="${t2}" stroke="${fs}" stroke-width="${f(clamp(sc * 0.5, 1, 3))}" fill="none"/>`; }
+    const sl = [[wx - 12, W.y0 - 4, W.h0 - 5], [wx - 12, W.y1 + 4, W.h0 - 5], [wx, W.y1 + 4, W.h0 - 5], [wx, W.y0 - 4, W.h0 - 5]]; back += board(X, [[wx - 12, W.y0 - 4, W.h0 - 5], [wx - 12, W.y1 + 4, W.h0 - 5], [wx - 12, W.y1 + 4, W.h0], [wx - 12, W.y0 - 4, W.h0]], fs, { w: w * 0.8 });
+    const sn = X.smooth([[wx - 13, W.y0 - 6, W.h0 + 1], [wx - 12, (W.y0 + W.y1) / 2, W.h0 + 9], [wx - 13, W.y1 + 6, W.h0 + 1], [wx + 1, W.y1 + 3, W.h0 + 1], [wx + 1, (W.y0 + W.y1) / 2, W.h0 + 14], [wx + 1, W.y0 - 3, W.h0 + 1]]);
+    if (sn) back += `<path d="${sn}" fill="${M.stepSnow}" stroke="${mix(M.snowD, INK, 0.5)}" stroke-width="${f(w)}" stroke-linejoin="round"/>`; void sl;
+  } else {      // room side: thick carved casing on the wall (x 0..2.5), lintel with carved hearts, the sill shelf
+    const cx = 2.5, tw = 11;
+    back += board(X, Q(cx, W.y0 - tw, W.y0, W.h0 - 6, W.h1 + tw), ff, { w }) + board(X, Q(cx, W.y1, W.y1 + tw, W.h0 - 6, W.h1 + tw), ff, { w }) + board(X, Q(cx, W.y0 - tw - 3, W.y1 + tw + 3, W.h1, W.h1 + tw + 2), mix(ff, M.frameS, 0.12), { w });
+    let cv = ""; for (let i = 0; i < 5; i++) { const y = lerp(W.y0 - 4, W.y1 + 4, (i + 0.5) / 5), p = X.S([cx, y, W.h1 + 6]), r = p.s * 2.9; cv += i % 2 ? `M${f(p.x - r)},${f(p.y - r * 0.6)}L${f(p.x)},${f(p.y + r)}L${f(p.x + r)},${f(p.y - r * 0.6)}Z` : heartPx(p.x, p.y, r); } back += `<path d="${cv}" fill="${fs}"/>`;
+    const shelf = [[0, W.y0 - 10, W.h0 - 5], [13, W.y0 - 10, W.h0 - 5], [13, W.y1 + 10, W.h0 - 5], [0, W.y1 + 10, W.h0 - 5]];
+    back += board(X, Q(0.5, W.y0 - 6, W.y1 + 6, W.h0 - 16, W.h0 - 5), ff, { w }) + board(X, [[13, W.y0 - 10, W.h0 - 5], [13, W.y1 + 10, W.h0 - 5], [13, W.y1 + 10, W.h0 - 0.5], [13, W.y0 - 10, W.h0 - 0.5]], fs, { w }) + board(X, [[0, W.y0 - 10, W.h0 - 0.5], [13, W.y0 - 10, W.h0 - 0.5], [13, W.y1 + 10, W.h0 - 0.5], [0, W.y1 + 10, W.h0 - 0.5]], mix(ff, E.candle, 0.1 * warm), { w }); void shelf;
+    const ap = X.S([0.5, (W.y0 + W.y1) / 2, W.h0 - 11]); back += `<path d="${heartPx(ap.x, ap.y, ap.s * 3.4)}" fill="${fs}"/>`;
+  }
+  // ---- sash + bars at x 0 (the glass plane)
+  const A = (a, b, c, d) => Q(0, a, b, c, d), y0 = W.y0 + sash, y1 = W.y1 - sash, h0 = W.h0 + sash, h1 = W.h1 - sash;
+  const panesY = [[y0, mu0], [mu1, y1]], panesH = [[tr1, h1], [h0, tr0]], panes = [];
+  for (const [ha, hb] of panesH) for (const [ya, yb] of panesY) panes.push(X.poly(A(ya, yb, ha, hb)));
+  let frame = board(X, A(W.y0, W.y0 + sash, W.h0, W.h1), ff, { w: w * 0.8 }) + board(X, A(W.y1 - sash, W.y1, W.h0, W.h1), ff, { w: w * 0.8 }) + board(X, A(W.y0, W.y1, W.h1 - sash, W.h1), ff, { w: w * 0.8 }) + board(X, A(W.y0, W.y1, W.h0, W.h0 + sash), ff, { w: w * 0.8 });
+  frame += board(X, A(mu0, mu1, h0, h1), mix(ff, fs, 0.15), { w: w * 0.8 }) + board(X, A(y0, y1, tr0, tr1), mix(ff, fs, 0.15), { w: w * 0.8 });
+  // a highlight on each bar's lit edge, a seeded grain
+  let gr = ""; for (let i = 0; i < 7; i++) { const y = lerp(mu0 + 0.5, mu1 - 0.5, hs(i, 3)), a = X.P([0, y, h0 + 4]), b = X.P([0, y + 0.4, h1 - 4]); gr += `M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}`; }
+  frame += `<path d="${gr}" stroke="${fs}" stroke-width="1.2" fill="none" opacity="0.6"/>`;
+  // glass: faint tint + two reflection streaks, a rim light
+  const paneD = panes.filter((p) => p.length > 2).map((p) => "M" + pf(p) + "Z").join(""), gid = LD.uid("g");
+  let glass = ""; if (paneD) { const bx = panes.flat(), x0 = Math.min(...bx.map((p) => p[0])), x1 = Math.max(...bx.map((p) => p[0])), yy0 = Math.min(...bx.map((p) => p[1])), yy1 = Math.max(...bx.map((p) => p[1])), wd2 = x1 - x0, hh = yy1 - yy0, rc = out ? E.snowGlow : E.candle, sk = (u, ww, a) => `<path d="M${f(x0 + wd2 * u)},${f(yy0)}L${f(x0 + wd2 * (u + ww))},${f(yy0)}L${f(x0 + wd2 * (u + ww) - hh * 0.35)},${f(yy1)}L${f(x0 + wd2 * u - hh * 0.35)},${f(yy1)}Z" fill="${rc}" opacity="${a}"/>`;
+    glass = `<clipPath id="${gid}"><path d="${paneD}"/></clipPath><path d="${paneD}" fill="${M.glass}" opacity="${out ? 0.1 : 0.14}"/><g clip-path="url(#${gid})">${sk(0.42, 0.1, 0.13)}${sk(0.58, 0.035, 0.1)}${sk(0.9, 0.05, 0.07)}</g>`;
+    for (const p of panes) if (p.length > 3) glass += `<path d="M${pf([p[0], p[3], p[2]])}" fill="none" stroke="${E.frost}" stroke-width="${f(clamp(sc * 0.35, 1, 3))}" opacity="0.5" stroke-linecap="round"/>`; }
+  let frost = ""; if (fr > 0.01) { panes.forEach((p, i) => { if (p.length < 3) return; const ys = p.map((q) => q[1]), xs = p.map((q) => q[0]), sh = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); frost += FR.frostCorners(p, fr, { seed: (o.seed ?? 1) * 7 + i, warm: out ? 0 : warm, lod: sh > 380 ? 1 : 0, lay: sh > 380 && fr > 0.5 ? 1 : 0, reach: o.reach ?? 0.4 }); });
+    if (o.print) frost = FR.melt(frost, FR.print(o.print, o.print.u ?? 1)); }
+  const sillPt = X.S(out ? [wx - 6, yM, W.h0 + 4] : [6, yM, W.h0]);
+  return { back, glass, front: frame, frost, all: back + glass + frame + frost, at: { panes, names: ["N-high", "S-high", "N-low", "S-low"], glass: X.poly(A(y0, y1, h0, h1)), centre: X.S([0, (W.y0 + W.y1) / 2, 135]), sill: sillPt, edge: false, side } };
+}
+// ---------------------------------------------------------------- the door
+export function door(view, t = 0, o = {}) {
+  const X = ctx(view), D = PL.DOOR, wx = WALL_X, C = X.v.C, open = clamp(o.open ?? 0, 0, 120), Lf = DW.leaf(open), Wd = D.y1 - D.y0, warm = warmOf(o), sc = X.S([0, 346, 100]).s, w = swt(X, [0, 346, 100], 1.5, 5.2);
+  const Q = (x, a, b, c, d) => [[x, a, c], [x, b, c], [x, b, d], [x, a, d]], g3 = (x, y, h) => [x, y, h], out = C[0] < wx + 1, fc = (hex, lit = 1) => out ? mix(hex, E.snowGlow, 0.1) : mix(hex, E.candle, 0.2 * warm * lit), ff = fc(M.frame), fs = fc(M.frameS);
+  let back = "";
+  // reveals
+  for (const q of [{ ok: C[1] > D.y0, pts: [g3(wx, D.y0, 0), g3(0, D.y0, 0), g3(0, D.y0, D.h), g3(wx, D.y0, D.h)], c: fs }, { ok: C[1] < D.y1, pts: [g3(wx, D.y1, 0), g3(0, D.y1, 0), g3(0, D.y1, D.h), g3(wx, D.y1, D.h)], c: mix(ff, fs, 0.4) }, { ok: C[2] < D.h, pts: [g3(wx, D.y0, D.h), g3(wx, D.y1, D.h), g3(0, D.y1, D.h), g3(0, D.y0, D.h)], c: mix(fs, INK, 0.25) }]) if (q.ok) back += board(X, q.pts, q.c, { w: w * 0.8 });
+  // oak threshold + the snow line
+  back += board(X, [g3(wx - 2, D.y0 - 2, 0), g3(wx - 2, D.y1 + 2, 0), g3(wx - 2, D.y1 + 2, 2.5), g3(wx - 2, D.y0 - 2, 2.5)], fs, { w: w * 0.8 });
+  back += board(X, [g3(wx - 2, D.y0 - 2, 2.5), g3(wx - 2, D.y1 + 2, 2.5), g3(4, D.y1 + 2, 2.5), g3(4, D.y0 - 2, 2.5)], mix(ff, M.beam, 0.3), { w: w * 0.8 });
+  const sn = clamp(o.snow ?? 0.5); if (sn > 0.02) { const pts = []; for (let i = 0; i <= 8; i++) pts.push(g3(wx - 1 + 9 * sn * (0.4 + 0.6 * hs(i, 1)), D.y0 + 3 + i * (Wd - 6) / 8, 3 + 3 * sn * hs(i, 2))); for (let i = 8; i >= 0; i--) pts.push(g3(wx - 1, D.y0 + 3 + i * (Wd - 6) / 8, 2.6));
+    const d = X.smooth(pts); if (d) back += `<path d="${d}" fill="${M.stepSnow}" stroke="${mix(M.snowD, INK, 0.5)}" stroke-width="${f(w * 0.8)}" stroke-linejoin="round"/>`; }
+  // casing: a plane at x -17 (out) or +2.5 (in), 10 cm boards, carved lintel
+  const cx = out ? wx - 3 : 2.5, tw = D.trim; let cs = board(X, Q(cx, D.y0 - tw, D.y0, 0, D.h + 12), ff, { w }) + board(X, Q(cx, D.y1, D.y1 + tw, 0, D.h + 12), ff, { w }) + board(X, Q(cx, D.y0 - tw - 4, D.y1 + tw + 4, D.h, D.h + 16), mix(ff, fs, 0.15), { w });
+  let cv = ""; for (let i = 0; i < 6; i++) { const y = lerp(D.y0 - tw, D.y1 + tw, (i + 0.5) / 6), p = X.S([cx, y, D.h + 8]), r = p.s * 3.2; cv += i % 2 ? `M${f(p.x - r)},${f(p.y - r * 0.6)}L${f(p.x)},${f(p.y + r)}L${f(p.x + r)},${f(p.y - r * 0.6)}Z` : heartPx(p.x, p.y, r); } cs += `<path d="${cv}" fill="${fs}"/>`;
+  back += cs;
+  // ---- the leaf: both faces
+  const nr = Lf.nrm, dir = Lf.dir, LP = (u, h, sd = 0) => [...Lf.at(u, sd), h], cen = [...Lf.at(0.5, 0), 100], toC = [C[0] - cen[0], C[1] - cen[1]], sOut = -2.5, sIn = 2.5;
+  const faceIn = nr[0] * toC[0] + nr[1] * toC[1] > 0, sd = faceIn ? sIn : sOut, lh0 = 2, lh1 = D.h - 0.5, NP = 6;
+  let leaf = "", lc = faceIn ? M.door : mix(M.door, M.doorS, 0.1);
+  const F = (u, h) => LP(u, h, sd), quad = (ua, ub, ha, hb) => [F(ua, ha), F(ub, ha), F(ub, hb), F(ua, hb)];
+  // the free edge strip + top edge, seen when the camera is on that side
+  const free = [LP(1, lh0, sOut), LP(1, lh0, sIn), LP(1, lh1, sIn), LP(1, lh1, sOut)], fv = dir[0] * (C[0] - Lf.free[0]) + dir[1] * (C[1] - Lf.free[1]) > 0; if (fv) leaf += board(X, free, M.doorS, { w: w * 0.8 });
+  if (C[2] > lh1) leaf += board(X, [LP(0, lh1, sOut), LP(1, lh1, sOut), LP(1, lh1, sIn), LP(0, lh1, sIn)], M.doorS, { w: w * 0.8 });
+  leaf += `<path d="${X.path(quad(0, 1, lh0, lh1))}" fill="${lc}"/>`;
+  let gr = "", gv = ""; for (let p = 0; p < NP; p++) { const ua = p / NP, ub = (p + 1) / NP, tone = mix(lc, M.doorS, 0.22 * hs(p, 11)); leaf += `<path d="${X.path(quad(ua, ub, lh0, lh1))}" fill="${tone}"/>`; if (p) { const a = X.P(F(ua, lh0)), b = X.P(F(ua, lh1)); gv += `M${f(a[0])},${f(a[1])}L${f(b[0])},${f(b[1])}`; }
+    for (let g = 0; g < 2; g++) { const uu = lerp(ua, ub, 0.3 + 0.4 * g + 0.1 * hs(p, g)), a = X.P(F(uu, lh0 + 4)), b = X.P(F(uu + 0.01 * (hs(p, g + 5) - 0.5), lh0 + 62 + 50 * hs(p, g + 3))), c = X.P(F(uu, lh1 - 6)); gr += `M${f(a[0])},${f(a[1])}Q${f(b[0] + 3)},${f(b[1])} ${f(c[0])},${f(c[1])}`; } }
+  leaf += `<path d="${gr}" stroke="${M.doorS}" stroke-width="${f(clamp(sc * 0.2, 0.8, 2))}" fill="none" opacity="0.5"/><path d="${gv}" stroke="${mix(M.doorS, INK, 0.5)}" stroke-width="${f(clamp(sc * 0.5, 1.2, 3.4))}" fill="none"/>`;
+  const iron = fc(M.doorIron, 0.5), ironL = mix(M.doorIron, M.doorS, 0.45);
+  if (!faceIn) {   // OUT face: two hinge straps with fleur ends and rivets, the clover, the ring on its plate
+    for (const hc of [42, 152]) { const q = [F(0, hc - 4.5), F(0.8, hc - 3), F(0.9, hc), F(0.8, hc + 3), F(0, hc + 4.5)]; leaf += board(X, q, iron, { w: w * 0.8 });
+      const e = [F(0.86, hc), F(0.97, hc + 5), F(0.93, hc), F(0.97, hc - 5)]; leaf += `<path d="${X.path(e)}" fill="${iron}"/>`;
+      let rv = ""; for (let i = 0; i < 6; i++) { const p = X.P(F(0.1 + i * 0.12, hc)); rv += `M${f(p[0] - 0.8)},${f(p[1])}a${f(clamp(sc * 0.7, 1, 3))},${f(clamp(sc * 0.7, 1, 3))} 0 1,0 ${f(1.6)},0`; } leaf += `<path d="${rv}" stroke="${ironL}" stroke-width="${f(clamp(sc * 0.7, 1.2, 3))}" fill="none" stroke-linecap="round"/>`;
+      const p0 = X.P(F(0.02, hc)); leaf += `<ellipse cx="${f(p0[0])}" cy="${f(p0[1])}" rx="${f(clamp(sc * 2.5, 2, 12))}" ry="${f(clamp(sc * 3, 2, 14))}" fill="${iron}" stroke="${ironL}" stroke-width="${f(clamp(sc * 0.5, 1, 3))}"/>`; }
+    const cu = 0.5, ch = 160, au = [dir[0], dir[1], 0], ah = [0, 0, 1], cp = [...Lf.at(cu, sd), ch]; let cl = ""; for (const [du, dh] of [[-4.2, 1.6], [4.2, 1.6], [0, 6.6]]) cl += circle3(X, [cp[0] + au[0] * du, cp[1] + au[1] * du, cp[2] + dh], au, ah, 4.1);
+    leaf += `<path d="${cl}" fill="${mix(M.doorS, INK, 0.6)}"/><path d="${X.path([[cp[0], cp[1], cp[2] - 8], [cp[0] + au[0] * 1.3, cp[1] + au[1] * 1.3, cp[2] + 1], [cp[0] - au[0] * 1.3, cp[1] - au[1] * 1.3, cp[2] + 1]])}" fill="${mix(M.doorS, INK, 0.6)}"/><path d="${cl}" fill="none" stroke="${mix(M.door, "#ffffff", 0.35)}" stroke-width="${f(clamp(sc * 0.5, 1, 3))}" opacity="0.7" transform="translate(${f(clamp(sc * 0.5, 1, 2.5))},${f(clamp(sc * 0.5, 1, 2.5))})"/>`;
+    const rp = [...Lf.at(0.84, sd * 1.25), D.ringH]; leaf += `<path d="${circle3(X, rp, au, ah, 5.2)}" fill="${iron}" stroke="${ironL}" stroke-width="${f(clamp(sc * 0.4, 1, 2.6))}"/><path d="${circle3(X, [rp[0], rp[1], rp[2] - 3.4], au, ah, 5.4)}" fill="none" stroke="${INK}" stroke-width="${f(clamp(sc * 2.4, 3, 10))}"/><path d="${circle3(X, [rp[0], rp[1], rp[2] - 3.4], au, ah, 5.4)}" fill="none" stroke="${iron}" stroke-width="${f(clamp(sc * 1.5, 2, 6.5))}"/>`;
+  } else {          // IN face: two lighter battens with nails, a thumb latch
+    for (const [ha, hb] of [[14, 28], [166, 180]]) { leaf += board(X, quad(0.02, 0.98, ha, hb), mix(lc, "#ffffff", 0.08), { w: w * 0.8 }); let nl = ""; for (let i = 0; i < 7; i++) { const p = X.P(F(0.1 + i * 0.13, (ha + hb) / 2)); nl += `M${f(p[0])},${f(p[1])}l0.1,0`; } leaf += `<path d="${nl}" stroke="${ironL}" stroke-width="${f(clamp(sc * 1.4, 2, 6))}" stroke-linecap="round"/>`; }
+    leaf += board(X, quad(0.78, 0.97, D.ringH - 1.2, D.ringH + 1.2), iron, { w: w * 0.8 }) + board(X, quad(0.8, 0.86, D.ringH + 1.2, D.ringH + 5), iron, { w: w * 0.7 }) + board(X, quad(0.82, 0.88, D.ringH - 5, D.ringH - 1.2), iron, { w: w * 0.7 });
+  }
+  leaf += `<path d="${X.path(quad(0, 1, lh0, lh1))}" fill="none" stroke="${INK}" stroke-width="${f(w)}" stroke-linejoin="round"/>`;
+  const at = (u, h, s2) => X.S([...Lf.at(u, s2), h]);
+  return { back, leaf, front: "", at: { ring: at(0.84, D.ringH, sOut * 1.6), latch: at(0.86, D.ringH, sIn * 1.6), edge: at(1, D.ringH, 0), edgeTop: at(1, D.h - 4, 0), hinge: at(0, D.ringH, 0), centre: at(0.5, 100, 0), free: at(1, 2, 0), holeOut: X.poly(Q(wx, D.y0, D.y1, 0, D.h)), holeIn: X.poly(Q(0, D.y0, D.y1, 0, D.h)), thresh: X.S([-4, 346, 2.5]), step: X.S([PL.STEP.x0 + 10, 346, PL.STEP.h]), faceIn } };
+}
+// ---------------------------------------------------------------- falling snow
+const FL = { s: { r: [1.1, 2.0], v: [30, 55], n: 1 }, m: { r: [2.3, 3.8], v: [48, 90], n: 1 }, l: { r: [5, 9], v: [90, 175], n: 1 } };
+export function snowfall(view, t = 0, o = {}) {
+  const layer = o.layer ?? "far", wind = o.wind ?? 0.35, box = o.box ?? [0, 0, 1080, 1920], inside = !!o.inside, dens = o.dens ?? o.n ?? 1, [x0, y0, x1, y1] = box, Wd = x1 - x0, Hd = y1 - y0, bid = LD.uid("sf");
+  const sets = layer === "far" ? [["s", 54], ["m", 20]] : [["m", 10], ["l", 6]], col = inside ? mix(E.glint, E.candle, 0.35) : "#f2f6ff";
+  let s = `<clipPath id="${bid}"><rect x="${x0}" y="${y0}" width="${Wd}" height="${Hd}"/></clipPath><g clip-path="url(#${bid})">`, d1 = "", d2 = "", d3 = "";
+  for (const [kind, cnt] of sets) { const Fk = FL[kind], N = Math.max(1, Math.round(cnt * dens * (inside ? 0.35 : 1) * (Wd * Hd) / (1080 * 1920) * (Wd * Hd < 1080 * 1920 * 0.6 ? 1.6 : 1)));
+    for (let i = 0; i < N; i++) { const sd = i * 3 + (kind === "s" ? 0 : kind === "m" ? 400 : 800) + (layer === "far" ? 0 : 5000), r = lerp(Fk.r[0], Fk.r[1], hs(sd, 1)), v = lerp(Fk.v[0], Fk.v[1], hs(sd, 2)) * (inside ? 0.6 : 1), mg = r * 3 + 12, cyc = Hd + 2 * mg, vx = wind * (14 + 40 * hs(sd, 3)), px = hs(sd, 4) * (Wd + 2 * mg), ph = hs(sd, 5) * 6.28, am = (6 + 22 * hs(sd, 6)) * (kind === "s" ? 0.5 : 1);
+      const yy = ((hs(sd, 7) * cyc + v * t) % cyc + cyc) % cyc - mg, xx = (((px + vx * t) % (Wd + 2 * mg)) + Wd + 2 * mg) % (Wd + 2 * mg) - mg + Math.sin(t * (0.7 + hs(sd, 8)) + ph) * am, X = x0 + xx, Y = y0 + yy;
+      let a = 0.55 + 0.4 * hs(sd, 9); if (inside) a *= clamp(1 - ((yy / Hd) * 1.0), 0, 1) * 0.9;
+      if (kind === "s") d1 += `<circle cx="${f(X)}" cy="${f(Y)}" r="${f(r)}" opacity="${f(a)}"/>`; else { d2 += `<circle cx="${f(X)}" cy="${f(Y)}" r="${f(r)}" opacity="${f(a * 0.5)}"/>`; d3 += `<circle cx="${f(X)}" cy="${f(Y)}" r="${f(r * 0.55)}" opacity="${f(Math.min(1, a + 0.2))}"/>`; } } }
+  return s + `<g fill="${col}">${d1}${d2}${d3}</g></g>`;
+}
+export function gust(view, t = 0, o = {}) {
+  const u = clamp(o.u ?? 1); if (u < 0.01) return ""; const X = ctx(view), from = o.from ?? [-8, 346], dir = o.dir ?? [1, 0], reach = o.reach ?? 240, wid = o.w ?? 90, N = Math.round((o.n ?? 60) * u), seed = o.seed ?? 1, nl = Math.hypot(dir[0], dir[1]), dx = dir[0] / nl, dy = dir[1] / nl; let s = "", sm = "";
+  const FLR = 0.4;
+  for (let i = 0; i < N; i++) { const sd = seed * 100 + i, sp = 160 + 140 * hs(sd, 1), life = reach / sp, ph = hs(sd, 2), tt = (((t / life + ph) % 1) + 1) % 1, dist = tt * reach, lat = (hs(sd, 3) - 0.5) * wid * (0.3 + dist / reach) + Math.sin(t * 3 + sd) * 4, hh = FLR + 3 + 10 * hs(sd, 4) * (1 - tt * 0.5) + 6 * Math.sin(tt * 3.1 + sd) * tt;
+    const wx = from[0] + dx * dist - dy * lat, wy = from[1] + dy * dist + dx * lat, q = X.S([wx, wy, hh]); if (q.z < 20 || q.x < -20 || q.x > 1100) continue; const r = clamp(q.s * (0.8 + 1.4 * hs(sd, 5)), 1.2, 9), a = clamp(1 - tt * tt, 0, 1) * (0.5 + 0.4 * hs(sd, 6)) * u, tl = clamp(q.s * 9, 3, 40), tx = X.S([wx - dx * 5, wy - dy * 5, hh]);
+    s += `<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${f(r)}" opacity="${f(a)}"/><path d="M${f(q.x)},${f(q.y)}L${f(tx.x)},${f(tx.y)}" stroke="#f2f6ff" stroke-width="${f(r * 1.3)}" stroke-linecap="round" opacity="${f(a * 0.35)}"/>`; if (i % 5 === 0) sm += `<ellipse cx="${f(q.x)}" cy="${f(q.y + r)}" rx="${f(r * 5 + tl)}" ry="${f(r * 1.6)}" opacity="${f(a * 0.18)}"/>`; void tl; }
+  return `<g fill="#eef3ff">${sm}${s}</g>`;
+}
+export function flake(path, u, o = {}) {
+  const e = o.settle ? clamp(u) : clamp(u), pts = typeof path === "function" ? null : path; let p;
+  const uu = o.settle ? 1 - (1 - ease2(e)) * (1 - ease2(e)) : e; function ease2(q) { return q; }
+  if (pts) { const L = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); tot += l; L.push(tot); } let d = uu * tot, i = 0; while (i < L.length - 1 && L[i] < d) i++; const a = pts[i], b = pts[i + 1] ?? pts[i], l0 = i ? L[i - 1] : 0, v = (d - l0) / ((L[i] - l0) || 1); p = [lerp(a[0], b[0], clamp(v)), lerp(a[1], b[1], clamp(v))]; } else p = path(uu);
+  const sway = o.settle && u > 0.97 ? 0 : Math.sin(u * 9 + (o.seed ?? 1)) * (o.sway ?? 5) * (1 - clamp((u - 0.8) / 0.2)), r = o.r ?? 9, rot = (u * 80 + (o.seed ?? 1) * 40) * (o.settle && u > 0.97 ? 0 : 1), x = p[0] + sway, y = p[1];
+  let arms = ""; for (let i = 0; i < 6; i++) { const a = (rot + i * 60) * D2R, ex = Math.cos(a) * r, ey = Math.sin(a) * r, mx = Math.cos(a) * r * 0.55, my = Math.sin(a) * r * 0.55, nx = -Math.sin(a) * r * 0.22, ny = Math.cos(a) * r * 0.22; arms += `M${f(x)},${f(y)}L${f(x + ex)},${f(y + ey)}M${f(x + mx - nx)},${f(y + my - ny)}L${f(x + mx * 1.35)},${f(y + my * 1.35)}L${f(x + mx + nx)},${f(y + my + ny)}`; }
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.85)}" fill="#f2f6ff" opacity="0.45"/><path d="${arms}" stroke="#ffffff" stroke-width="${f(Math.max(1.3, r * 0.17))}" stroke-linecap="round" fill="none"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.26)}" fill="#ffffff"/>`;
+}
