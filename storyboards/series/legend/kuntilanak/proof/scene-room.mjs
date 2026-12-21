@@ -11,7 +11,7 @@ const REAL = SR.SHOTS.map((n) => { const s = Bd.TIMELINE.find((q) => q.id === "S
 let t0 = 0; export const TIMELINE = REAL.map((r) => { const d = r.b - r.a, s = { id: "S" + String(r.n).padStart(2, "0"), at: t0, start: t0, end: t0 + d, t0, t1: t0 + d, dur: d, off: r.a - t0 }; t0 += d; return s; }); export const DUR = t0;
 // one frame at REAL board time
 export const frameAt = (T) => { const x = Bd.kitAt(T); KU.resetIds(); KU.mood(x.mood, x.moodB, x.moodU); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${KU.defs()}${SR.shot(x.shot, T, x)}${KU.grade()}${KU.vignette()}${KU.grain(typeof x.shot === "number" ? x.shot : 11.5)}</svg>`; };
-export const draw = (t) => { const s = TIMELINE.find((q) => t < q.t1 - 1e-6) ?? TIMELINE[TIMELINE.length - 1]; return frameAt(Math.min(t, DUR - 1e-3) + s.off); };
+export const draw = (t) => { const s = TIMELINE.find((q) => t < q.t1 - 1e-6) ?? TIMELINE[TIMELINE.length - 1]; return frameAt(Math.min(Math.max(t + s.off, s.at + s.off + 1e-4), s.end + s.off - 2e-3)); };
 export async function sheet(cells, file, { cols = 6, cw = 196, vb = [0, 0, 1080, 1920] } = {}) {   // cells: board times or key names
   const { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch(), ch = Math.round(cw * vb[3] / vb[2]), p = await b.newPage({ viewport: { width: cw, height: ch } }), out = [];
   for (const c of cells) { if (typeof c === "string") { out.push(["data:image/jpeg;base64," + readFileSync(`/home/user/viral-engine/storyboards/series/legend/kuntilanak/design/ref/${c}.jpg`).toString("base64"), c]); continue; }

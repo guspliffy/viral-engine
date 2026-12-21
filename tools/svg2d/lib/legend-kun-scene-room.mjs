@@ -82,7 +82,7 @@ FR.back = (st = {}) => {
   const { t = 0, z = 1, cx = 0, cy = 0, yaw = 180, nail = 0.3, turn = 0.4, smile = 1.25, mama = {}, mh = {}, look = [0, 0], flicker } = st;
   const o = zoomOver("BACK", z, cx, cy, [560, 900]), R = KR.room("BACK", t, { lamp: 1, over: o, ...(flicker === undefined ? {} : { flicker }) }), h0 = KP.headAt("BACK", "mama", o), k = h0.k;
   const b = mamaBody("back", { x: h0.x, y: h0.floor.y, k, t, seed: 2, ...WARM(), ...mama }), H = kunHead({ ...b.at.headAt, bodyYaw: 180, yaw, turn, smile, expr: "warm", look, t, seed: 2, rim: E.rim, blink: yaw < 90 ? 0 : 0, ...mh, hair: { mode: "side", ...(mh.hair ?? {}) } });
-  const np = [b.at.nape[0] - 0.02 * k, b.at.nape[1] + 0.16 * k], N = ironNail({ x: np[0], y: np[1], ang: -118, k, out: nail, bent: 1, bend: -1 });
+  const np = [b.at.nape[0] - 0.02 * k, b.at.nape[1] + 0.16 * k], N = ironNail({ x: np[0] - 0.04 * k, y: np[1] + 0.03 * k, ang: -178, k, out: nail, bent: 1, bend: -1 });
   const sh = kunShadow("stand", { x: 250, y: 1500, h: 1350, dir: 1, reach: [760, 640], t, seed: 3, ...(st.shadow ?? {}) });
   return compose(R, { shadow: st.shadow === null ? "" : sh, ground: contact(h0.x, h0.floor.y + 0.02 * k, 1.05 * k, 0.14 * k), people: who(H, b, (yaw < 100 ? clipTo(path([[h0.x - 1.2 * k, b.at.neck[1] - 0.02 * k, 1], [h0.x - 0.42 * k, b.at.neck[1] + 0.02 * k], [h0.x, b.at.neck[1] + 0.1 * k], [h0.x + 0.42 * k, b.at.neck[1] + 0.02 * k], [h0.x + 1.2 * k, b.at.neck[1] - 0.02 * k, 1], [h0.x + 1.4 * k, h0.floor.y + 99, 1], [h0.x - 1.4 * k, h0.floor.y + 99, 1]]), b.front) : "") + N.svg) });
 };
@@ -115,7 +115,7 @@ export function holdCorner({ t = 0, k = 330, x = 60, y = 520, out = 0.2, slip = 
   const H1 = kunHead({ ...b1.at.headAt, yaw: 118, pitch: 14, roll: 34, bodyYaw: 60, grey: 1, turn: 0.6, expr: "frightened", t, seed: 2, rim: E.rim, hair: { mode: "back", len: 0.95, lean: -6 }, ...mh });
   const N = neckHold(slip > 0 ? "slip" : "press", { nape: H1.at.nape, k, t, out, bent: 1, u: slip, roll: 40, tremble, dx: -0.06, dy: 0.02 }), A = N.arm;
   const W0 = handAt(A.pose, { grip: A.grip, ang: A.ang, k, size: "child", side: 1, x: 0, y: 0 }).at.wrist, from = [-260, W0[1] + 0.9 * k], a = arm({ from, to: W0, bend: 1, k, size: "child", l: [0.9, 0.9], sleeve: null, owner: "girl.far", w: 1.05 }), h = handAt(A.pose, { grip: A.grip, ang: A.ang, k, size: "child", side: 1, fdir: a.dir, stub: a.stub });
-  const body = clipTo(`M-900 -900H2000V${r1(y + 1.12 * k)}H-900Z`, b1.back + b1.front), nl = drop <= 0 ? N.svg : drop >= 1 ? "" : G(N.svg, `translate(${r1(-0.1 * k * drop)} ${r1(2200 * drop * drop)}) rotate(${r1(-70 * drop)} ${r1(N.at.head[0])} ${r1(N.at.head[1])})`);
+  const body = clipTo(`M-900 -900H2000V${r1(y + 1.12 * k)}H-900Z`, b1.back + b1.front), nl = drop <= 0 ? N.svg : drop >= 1 ? "" : ironNail({ x: N.at.head[0] - 0.1 * k * drop, y: N.at.head[1] + 0.2 * k + 2200 * drop * drop, ang: -100 - 120 * drop, k, loose: true, bent: 1 }).svg;
   return { svg: H1.back + body + H1.front + nl + (show ? h.under + a.svg + h.over : ""), N, H1, b1 };
 }
 // ================================================================ SHELF, closer: the thumb slips, the other hand takes the last nail (19)
