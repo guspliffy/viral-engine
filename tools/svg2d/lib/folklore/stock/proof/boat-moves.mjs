@@ -17,7 +17,7 @@ import { drawLayered } from "../layers.mjs";
 import { actor, play } from "../actions.mjs";
 import { holdBoth, holdProp } from "../hold.mjs";
 import { embrace, drawEmbrace } from "../embrace.mjs";
-import { leanOver, rowSeat, rowGeometry, stiffSit, clawSand, drawClaw, pullArm, giveArm, kneelTo } from "../boat-moves.mjs";
+import { fists, leanOver, rowSeat, rowGeometry, stiffSit, clawSand, drawClaw, pullArm, giveArm, kneelTo } from "../boat-moves.mjs";
 import { smooth, lerp } from "../../../kit/skeleton.mjs";
 
 export const W = 1080, H = 1920, FPS = 12, HEAD = "";
@@ -65,7 +65,8 @@ function sceneRow(u, v) {
   g += oar(s.grips[1], s.oarlocks[1], "#6b4f2e");
   g += drawLayered(papa, s.pose, s.at);
   g += oar(s.grips[0], s.oarlocks[0], WOOD2);
-  g += s.grips.map((p) => dot(p)).join("") + s.oarlocks.map((p) => dot(p, CY, 5)).join("") + label(`${v.id}  ${u.toFixed(1)}s  phase ${s.phase.toFixed(2)} row ${s.row.toFixed(2)}`, 20, 520);
+  g += s.after;
+  g += s.oarlocks.map((p) => dot(p, CY, 5)).join("") + label(`${v.id}  ${u.toFixed(1)}s  phase ${s.phase.toFixed(2)} row ${s.row.toFixed(2)}`, 20, 520);
   return g;
 }
 for (const v of RV) shot(v.id, 8.0, (u) => sceneRow(u, v), [90, 600, 900, 600]);

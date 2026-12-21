@@ -53,13 +53,14 @@
 //    All three start and end where the next takes over: giveArm ends standing (A.rest + the arm), kneelTo starts there.
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 import { stand, sitToStand, kneel as kitKneel } from "../../kit/moves.mjs";
-import { solve, torso, project, add, sub, mul, unit, len, lerp, clamp, smooth, mv, D2R } from "../../kit/skeleton.mjs";
+import { solve, torso, project, unproject, add, sub, mul, unit, len, lerp, clamp, smooth, mv, D2R } from "../../kit/skeleton.mjs";
 import { reachTo } from "./hold.mjs";
 import { bridge } from "./actions.mjs";   // (pullArm's bridge from the rest stand)
 import { dragFeetFirst, drawDrag } from "./lie.mjs";
+import { INK, shape, smoothD, line } from "./draw.mjs";
 
-const ELB = [0.45, -0.4, -0.25];   // rowSeat: how far reachTo's elbow is moved (hh, figure frame)
-const LAPPOLE = [0.9, -0.6, -0.3];   // rowSeat idle elbows: out on the same side as the rowing ones (ELB), so the hands go to the grips without an elbow flip (armcheck ARM_POP)
+const ELB = [0.6, -0.45, -0.3];   // rowSeat: the elbows' pole from the middle of the arm (hh, figure frame): out, down, back
+const LAPPOLE = [0.75, -0.5, -0.55];   // the idle elbows of leanOver
 const ease = smooth, sdOf = (S) => (S === "L" ? 1 : -1), TAU = Math.PI * 2;
 const HH_CM = 25.5;
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -71,6 +72,76 @@ const sc = (P) => (P.ua + P.fa) / 2.55;   // arm length against the adult's: the
 const toHH = (at, p) => [(p[0] - at.x) / at.k, (at.y - p[1]) / at.k];
 const pxOf = (at, Y, q, pivot) => { const r = project(q, at, Y, pivot); return [r[0], r[1]]; };
 
+// ---- hands and legs by points (F1b, 21 Dec 2026)
+// a screen px -> the figure point at depth cz, undoing the whole-body roll at.rot about `pivot`
+function toFig(sp, at, Y, pivot, cz = 0) {
+  let u = sp;
+  if (at.rot) { const o = project(pivot, { ...at, rot: 0 }, Y), a = -at.rot * D2R, ca = Math.cos(a), sa = Math.sin(a), dx = sp[0] - o[0], dy = sp[1] - o[1]; u = [o[0] + dx * ca - dy * sa, o[1] + dx * sa + dy * ca]; }
+  return unproject(u, { ...at, dz: 0 }, Y, cz);
+}
+const GRIP = { hold: 0.37, open: 0.44 };   // the mitten's grip point past the wrist, x P.hand, along the drawn forearm (draw.mjs mitten)
+// the hand's grip point ON the screen point `px`, every frame, whatever the elbow does (reachTo solves for its own elbow: a pole set afterwards moved the grip 55 px off the oar). The stock draws an arm FLAT at
+// full length (folklimbs flatArm): so it is solved here in the picture plane, through the shoulder's depth.
+//   o = { at, Y, pivot, pole [out, up, fwd] (figure frame; out = away from the body's middle) or bend [x, y] (a screen direction): the side the elbow goes to, pose "hold", cap 0.97, dz (hh, + = toward the camera:
+//         the arm's depth, so a far arm can come before the trunk), touch } -> how far the grip falls short (hh)
+function lockHand(P, pose, S, px, o) {
+  const { at, Y, pivot = pose.root } = o, k = at.k, sd = sdOf(S), T = torso(pose, P), sh3 = S === "L" ? T.sL : T.sR, pj = (q) => project(q, at, Y, pivot), sh = pj(sh3), cz = sh[2] + (o.dz ?? 0);
+  const L1 = P.ua * k, L2 = P.fa * k, La = (o.cap ?? 0.97) * (L1 + L2), g = (GRIP[o.pose ?? "hold"] ?? 0.37) * P.hand * k, c = Math.cos(Y * D2R), si = Math.sin(Y * D2R), q = o.pole ?? [0.45, -0.4, -0.25];
+  const bd = typeof o.bend === "function" ? o.bend() : o.bend ?? [sd * q[0] * c + q[2] * si, -q[1]];
+  let wp = [px[0], px[1]], el = null, wr = null, side = 0, short = 0;
+  for (let i = 0; i < 14; i++) {
+    const dx = wp[0] - sh[0], dy = wp[1] - sh[1], D0 = Math.hypot(dx, dy) || 1, D = clamp(D0, Math.abs(L1 - L2) + 0.12 * k, La), u = [dx / D0, dy / D0], nn = [-u[1], u[0]];
+    if (!side) side = nn[0] * bd[0] + nn[1] * bd[1] >= 0 ? 1 : -1;
+    const A1 = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - A1 * A1));
+    el = [sh[0] + u[0] * A1 + nn[0] * h * side, sh[1] + u[1] * A1 + nn[1] * h * side]; wr = [sh[0] + u[0] * D, sh[1] + u[1] * D];
+    const l = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, ex = px[0] - wr[0] - (wr[0] - el[0]) / l * g, ey = px[1] - wr[1] - (wr[1] - el[1]) / l * g;
+    short = Math.hypot(ex, ey) / k; if (short < 0.002) break;
+    const nx = [wp[0] + 0.8 * ex, wp[1] + 0.8 * ey], dn = Math.hypot(nx[0] - sh[0], nx[1] - sh[1]);
+    wp = dn > La * 1.02 ? [sh[0] + (nx[0] - sh[0]) / dn * La * 1.02, sh[1] + (nx[1] - sh[1]) / dn * La * 1.02] : nx;
+  }
+  const w3 = toFig(wr, at, Y, pivot, cz); let e3 = toFig(el, at, Y, pivot, cz);
+  if (w3[1] < sh3[1] && e3[1] > sh3[1] - 0.2) {   // folklimbs lowers a pole that stands higher than that: give it one on the same side of the arm that is low enough
+    const f = toFig([el[0] * 2 - sh[0], el[1] * 2 - sh[1]], at, Y, pivot, cz), ax = sub(w3, sh3), t1 = -1 / (ax[1] || -1e-3), on = add(sh3, mul(ax, t1)), nrm = sub(f, add(sh3, mul(ax, ((f[0] - sh3[0]) * ax[0] + (f[1] - sh3[1]) * ax[1] + (f[2] - sh3[2]) * ax[2]) / (len(ax) ** 2 || 1))));
+    const flat = [nrm[0], 0, nrm[2]]; e3 = add(on, mul(unit(flat), 3));
+  }
+  pose.hands = { ...pose.hands, [S]: { at: w3, elbow: e3, pose: o.pose ?? "hold", ...(o.touch ? { touch: o.touch } : {}) } };
+  return short;
+}
+// the legs of a sitter: soles flat on the boards `drop` hh under the seat, shins `lean` deg off upright, knees apart (`splay` deg: two separate thighs), toes turned to the camera in a front view
+function sitLegs(p, P, drop, Y, splay = 16, lean = 6) {
+  p.root = [p.root[0], p.root[1] + drop - P.knee, p.root[2]]; p.feet = {}; p.legPoles = {};
+  const toCam = Math.cos(Y * D2R) > 0.4 ? -0.6 * (((Y + 540) % 360) - 180) : 0;
+  for (const S of ["L", "R"]) {
+    const sd = sdOf(S), hip = add(p.root, [sd * P.hw, 0, 0]), b = lean * D2R, kY = P.ankle + P.shin * Math.cos(b), r = clamp((kY - hip[1]) / P.thigh, -0.95, 0.95), h = P.thigh * Math.sqrt(1 - r * r), a = splay * D2R;
+    const kn = [hip[0] + sd * h * Math.sin(a), hip[1] + r * P.thigh, hip[2] + h * Math.cos(a)], an = [kn[0] - sd * 0.04, P.ankle, kn[2] + P.shin * Math.sin(b)], fy = clamp(toCam + sd * 8, -45, 45) * D2R;
+    p.feet[S] = { ball: [an[0] + Math.sin(fy) * 0.47 * P.foot, 0, an[2] + Math.cos(fy) * 0.47 * P.foot], pitch: 0, planted: true, yaw: fy / D2R };
+    p.legPoles[S] = sub(kn, hip);
+  }
+  return p;
+}
+// how far (hh) the boards lie under the seat: o.floor = the boards' y in px (default: the stock seat, a knee's height)
+const dropOf = (P, o, k, seat) => (o.floor == null ? P.knee : clamp((o.floor - seat[1]) / k, 0.7, P.knee + 0.35));
+
+const LOGS = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"];
+function quiet(fn) { const keep = LOGS.map((l) => globalThis[l]); LOGS.forEach((l) => { globalThis[l] = []; }); try { return fn(); } finally { LOGS.forEach((l, i) => { globalThis[l] = keep[i]; }); } }   // a layout solve writes no limb logs
+// ---- closed fists over what they hold: four curled fingers over the handle, the thumb UNDER it. Draw order: figure, handle / rope, then fists(person, state).
+//   fists(person, s, sides ["L", "R"]) -> svg (s = any state of this file)
+export function fists(person, s, sides = ["L", "R"]) {
+  const P = person.fig.P, k = s.at.k, Y = s.at.yaw, R = quiet(() => person.fig.solve(person.def.pose ? person.def.pose(s.pose, s.at) : s.pose, s.at)).P, c = person.colours, H = P.hand * k, lw = Math.max(1.5, 0.02 * k);
+  let svg = "";
+  for (const S of sides) {
+    const e = R["elbow" + S], w = R["wrist" + S], a = Math.atan2(w[1] - e[1], w[0] - e[0]), ca = Math.cos(a), sa = Math.sin(a);
+    const mx = -sdOf(S) * 0.6 * Math.cos(Y * D2R), v = -sa * mx + ca * 0.8 >= 0 ? 1 : -1;   // the thumb's side: under, and toward the body's middle
+    const L = (x, y) => [w[0] + (ca * x - sa * y * v) * H, w[1] + (sa * x + ca * y * v) * H];
+    const palm = [L(-0.04, -0.17), L(0.14, -0.27), L(0.4, -0.33), L(0.6, -0.3), L(0.68, -0.22), L(0.7, -0.1), L(0.71, 0.02), L(0.69, 0.13), L(0.62, 0.22), L(0.4, 0.27), L(0.14, 0.25), L(-0.04, 0.17)];
+    const thumb = [L(0.1, 0.16), L(0.22, 0.1), L(0.42, 0.17), L(0.55, 0.23), L(0.58, 0.32), L(0.5, 0.38), L(0.34, 0.36), L(0.16, 0.3)];
+    svg += shape(smoothD(palm, true, 0.35), palm, c.skin, c.skinS ?? c.skin, k, { w: lw, band: 0.3 });
+    for (const y of [-0.17, -0.03, 0.1]) svg += line([L(0.36, y - 0.02), L(0.52, y), L(0.68, y + 0.01)], c.skinS ?? INK, Math.max(1.2, 0.022 * k));
+    svg += shape(smoothD(thumb, true, 0.4), thumb, c.skin, c.skinS ?? c.skin, k, { w: lw, band: 0.3 });
+  }
+  return svg;
+}
+
 // ---- a seated base pose: the stock sit's seat (A.sit: feet 0.15 hh nearer the seat), no sway, no breath, cloth.sit 1
 function seatBase(A) {
   const P = A.P, p = sitToStand(5, { seat: P.knee, t0: 0, dur: 1, dir: "down" }, P);   // v = 0: seated
@@ -79,14 +150,14 @@ function seatBase(A) {
   return p;
 }
 // where the figure stands so that its pelvis is over seat.x and its seat surface (knee height) is on seat.y
-function seatAt(A, p, seat, k, Y) { const q = project(p.root, { x: 0, y: 0, k, yaw: Y }, Y); return { x: seat[0] - q[0], y: seat[1] + A.P.knee * k, k, yaw: Y }; }
+function seatAt(A, p, seat, k, Y, drop = A.P.knee) { const q = project(p.root, { x: 0, y: 0, k, yaw: Y }, Y); return { x: seat[0] - q[0], y: seat[1] + drop * k, k, yaw: Y }; }
 // the hands resting on the thighs (A.sit's rest) and fists on the knees (stiffSit)
-function handsOnLegs(P, p, kind, pole = [0.4, -0.6, -0.8]) {
+function handsOnLegs(P, p, kind, pole = [0.75, -0.5, -0.55]) {   // the elbows stand OUT at the sides (0.25 of the trunk's width clear of the ribs), the hands on their own thigh: nothing crosses the chest
   const J = solve(p, P).J;
   for (const S of ["L", "R"]) {
-    const sd = sdOf(S), sh = J["shoulder" + S];
-    if (kind === "knees") p.hands[S] = { at: add(add(J["hip" + S], mul(sub(J["knee" + S], J["hip" + S]), 0.8)), [sd * 0.02, 0.2, 0]), elbow: add(sh, [sd * 0.5, -0.6, -0.5]), pose: "hold" };
-    else p.hands[S] = { at: add(mul(add(J["hip" + S], J["knee" + S]), 0.5), [sd * 0.05, 0.16, 0.05]), elbow: add(sh, [sd * pole[0], pole[1], pole[2]]), pose: "open" };
+    const sd = sdOf(S), sh = J["shoulder" + S], u = kind === "knees" ? 0.8 : 0.55, up = kind === "knees" ? 0.2 : 0.17;
+    const w = add(add(J["hip" + S], mul(sub(J["knee" + S], J["hip" + S]), u)), [sd * 0.06, up, 0]);
+    p.hands[S] = { at: w, elbow: add(mul(add(sh, w), 0.5), [sd * pole[0], pole[1], pole[2]]), pose: kind === "knees" ? "hold" : "open" };
   }
 }
 const finish = (A, p, Y, at, extra = {}) => ({ pose: p, yaw: Y, x: 0, at, ...extra });
@@ -131,41 +202,41 @@ const ROW = { zO: 1.4, xO: 2.0, r: 1.7, psiC: 32, psiF: -30, yC: 0.75, yF: 1.15,
 const strokeS = (u) => (u < ROW.drive ? ease(u / ROW.drive) : 1 - ease((u - ROW.drive) / (1 - ROW.drive)));   // 0 = catch .. 1 = finish
 export function rowGeometry(A, o = {}) {
   const P = A.P, k = o.k ?? 100, Y = o.yaw ?? 90 * A.dir, T = o.T ?? 40 / 30, effort = o.effort ?? 0.7, row = o.row ?? [0, Infinity], c = sc(P), near = nearOf(Y);
-  const p = seatBase(A), at = seatAt(A, p, o.seat ?? [540, 1000], k, Y), R0 = p.root, ks = 0.65 + 0.35 * effort;
+  const seat = o.seat ?? [540, 1000], drop = dropOf(P, o, k, seat), p = sitLegs(seatBase(A), P, drop, Y), at = seatAt(A, p, seat, k, Y, drop), R0 = p.root, ks = 0.65 + 0.35 * effort;
   const fig = (sd, s, ph) => {   // figure-space points at stroke state s (0 catch .. 1 finish)
     const psi = lerp(ROW.psiC, ROW.psiF, s) * ks, a = psi * D2R, dip = ph > ROW.drive ? 0.2 * Math.sin(Math.PI * (ph - ROW.drive) / (1 - ROW.drive)) : 0;
     return { psi, hand: [sd * (ROW.xO - ROW.r * Math.cos(a)) * c, R0[1] + (lerp(ROW.yC, ROW.yF, s) - dip) * c, R0[2] + (ROW.zO + ROW.r * Math.sin(a)) * c], lock: [sd * ROW.xO * c, R0[1] + 0.45 * c, R0[2] + ROW.zO * c] };
   };
+  // strokes done at t: 0 before the row (the oars wait at the catch), after it the last stroke runs out to the next catch and stays there
+  const n1 = (row[1] - row[0]) / T, left = Math.ceil(n1 + 0.35) - n1, nOf = (t) => (t <= row[0] ? 0 : t < row[1] ? (t - row[0]) / T : n1 + left * (1 - Math.exp(-(t - row[1]) / (T * left))));
   return (t) => {
-    const ph = ((((t - row[0]) / T) % 1) + 1) % 1, s = strokeS(ph), a = fig(sdOf(near), s, ph), b = fig(sdOf(other(near)), s, ph);
-    return { grips: [pxOf(at, Y, a.hand), pxOf(at, Y, b.hand)], oarlocks: [pxOf(at, Y, a.lock), pxOf(at, Y, b.lock)], psi: a.psi, phase: ph, at };
+    const nn = nOf(t), ph = nn - Math.floor(nn + 1e-9) > 0 ? nn - Math.floor(nn) : 0, s = strokeS(ph), a = fig(sdOf(near), s, ph), b = fig(sdOf(other(near)), s, ph);
+    return { grips: [pxOf(at, Y, a.hand), pxOf(at, Y, b.hand)], oarlocks: [pxOf(at, Y, a.lock), pxOf(at, Y, b.lock)], psi: a.psi, phase: ph, s, at };
   };
 }
 export function rowSeat(A, t, o = {}) {
   const P = A.P, k = o.k ?? 100, Y = o.yaw ?? 90 * A.dir, T = o.T ?? 40 / 30, effort = o.effort ?? 0.7, row = o.row ?? [0, Infinity], near = nearOf(Y), far = other(near);
-  const geo = rowGeometry(A, { ...o, k, yaw: Y, T, effort, row }), g = geo(t), at = g.at;
-  const r = ease((t - row[0]) / 0.6) * (1 - ease((t - row[1]) / 0.8));   // the trunk's weight
-  const swing = 24 * (0.5 + 0.5 * effort), pitchRow = ROW.pitchC - swing * strokeS(g.phase);
-  const p = seatBase(A);
-  p.pitch = r * pitchRow; p.head = { ...p.head, nod: clamp(-0.9 * p.pitch, -40, 50) };
+  const g = rowGeometry(A, { ...o, k, yaw: Y, T, effort, row })(t), at = g.at, drop = at.y / k - (o.seat ?? [540, 1000])[1] / k;
+  const r = ease((t - row[0] + 0.5) / 0.5) * (1 - ease((t - row[1] - 0.3) / 1.1));   // the trunk's weight: it leans in to the catch before the first stroke, sinks back after the last
+  const swing = 24 * (0.5 + 0.5 * effort), pitchRow = ROW.pitchC - swing * strokeS(g.phase), idle = 7;   // idle: a little forward over the handles
+  const grips = o.grips ? o.grips(t) : g.grips, p = sitLegs(seatBase(A), P, drop, Y);
   p.breath = r * (0.5 + 0.5 * Math.cos(TAU * g.phase)) + (1 - r) * (0.5 - 0.5 * Math.cos(TAU * t / 3.4));
   exprWith(p, o.expr ?? (effort > 0.6 ? "stern" : "calm"), val(o.look, t), blinkAt(t, o.blinks ?? [1.2, 4.7]));
-  handsOnLegs(P, p, "lap", LAPPOLE);   // the idle elbows on the same (outer) side as the rowing ones: no flip when the hands go to the grips
-  let st = { pose: p, Y, x: 0 };
-  const gp = (tt) => (o.grips ? o.grips(tt) : geo(tt).grips), R = { t, t0: row[0] - 0.4, t1: row[1] + 0.5, ramp: 0.5, step: false, lean: 0, pose: "hold", reach: 0.97 };
-  st = reachTo(A, st, near, (tt) => toHH(at, gp(tt)[0]), R);
-  st = reachTo(A, st, far, (tt) => toHH(at, gp(tt)[1]), R);
-  // the elbows: my own, on the OUTER side of the shoulder-wrist line all through the stroke (reachTo's picture-plane rule flips side as the hands cross the belly
-  // in a front 3/4 view: ARM_POP 210 px): the middle of the arm, out ELB[0], down ELB[1] and back ELB[2] (hh, figure frame)
-  const TT = torso(st.pose, P), wE = 1;   // idle too: the same elbow rule before and after the grips, so the side never changes
-  for (const S of [near, far]) { const h = st.pose.hands[S], sh = S === "L" ? TT.sL : TT.sR; if (h?.at) st.pose.hands[S] = { ...h, elbow: add(mul(add(sh, h.at), 0.5), [sdOf(S) * ELB[0], ELB[1], ELB[2]]).map((v, i) => h.elbow[i] + (v - h.elbow[i]) * wE) }; }
-  return finish(A, st.pose, Y, at, { near, far, grips: gp(t), oarlocks: g.oarlocks, phase: g.phase, row: r });
+  // both hands ON the handles in every frame: before, in and after the row. A handle past the arm's reach: the trunk goes after it (up to 16 deg)
+  let lean = 0;
+  for (let i = 0; i < 2; i++) {
+    p.pitch = idle + r * (pitchRow - idle) + lean; p.head = { ...p.head, nod: clamp(-0.9 * p.pitch, -40, 50) };
+    const sh = [near, far].map((S, j) => lockHand(P, p, S, grips[j], { at, Y, ...(j && Math.abs(Math.sin(Y * D2R)) < 0.94 ? { bend: [-Math.sign(Math.sin(Y * D2R)) || 1, 0.15] } : { pole: ELB }), touch: { id: "oar" } }));
+    if (i === 0) { lean = Math.min(16, 26 * Math.max(...sh)); if (lean < 0.05) break; }
+  }
+  const s = finish(A, p, Y, at, { near, far, grips, oarlocks: g.oarlocks, phase: g.phase, row: r });
+  return { ...s, after: fists(A.person, s) };
 }
 
 // ======================================================================================================================== 3. stiffSit
 export function stiffSit(A, t, o = {}) {
   const P = A.P, k = o.k ?? 100, Y = o.yaw ?? 35 * A.dir, sh = clamp(val(o.shake ?? 0, t));
-  const p = seatBase(A), at = seatAt(A, p, o.seat ?? [540, 1000], k, Y);
+  const seat = o.seat ?? [540, 1000], drop = dropOf(P, o, k, seat), p = sitLegs(seatBase(A), P, drop, Y), at = seatAt(A, p, seat, k, Y, drop);
   p.breath = 0;   // held: the chest does not move
   const tr = (0.6 * Math.sin(TAU * 7.3 * t) + 0.4 * Math.sin(TAU * 11.1 * t + 1.3)), tr2 = 0.6 * Math.sin(TAU * 8.9 * t + 0.7) + 0.4 * Math.sin(TAU * 5.3 * t + 2.1);
   p.root = [p.root[0] + 0.02 * sh * tr, p.root[1] + 0.012 * sh * tr2, p.root[2]];
