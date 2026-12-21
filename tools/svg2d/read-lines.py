@@ -27,22 +27,16 @@ CAST = {
 def judge(q, who, miss):
     lo, hi = CAST[who]["f0"]; f = q["f0"]; off = 0 if lo <= f <= hi else min(abs(f - lo), abs(f - hi)) / 40
     return 3 * q["voiced"] + 2 * q["peri"] - off - .6 * miss - .08 * max(0, q["pres"] + 9) - .08 * max(0, q["air"] + 15) - .05 * max(0, -24 - q["pres"])
-who_of = {l[0]: l[1] for l in spec["lines"]}; need = sorted({who_of[i] for i in only}); REF = {}
-rep = []
-for who in need:
-    c = CAST[who]; best = []
-    for d, desc in enumerate(c["base"]):
-        for s in range(3):
-            w = gen(c["text"], desc, None, 4100 + 37 * s + d * 500, 20); words = hear(w); miss = len(set(norm(c["text"])) ^ set(norm(" ".join(x[0] for x in words)))); q = meas(w); sc = round(judge(q, who, miss), 2)
-            f = f"{out}/ref-{who}-{d}{s}.wav"; sf.write(f, w, sr, subtype="PCM_16"); best.append((sc, f)); print("REF", who, d, s, sc, miss, json.dumps(q), flush=True); rep.append(["ref", who, f"{d}{s}", sc, miss, q])
-    best.sort(reverse=True); REF[who] = best[0][1]; print("REF PICK", who, REF[who], flush=True)
+who_of = {l[0]: l[1] for l in spec["lines"]}; rep = []
+T = "engine/voice/targets/"; REFS = {"K": [("a", T + "lusca/K.wav"), ("z", T + "zoe-girl-C.wav")], "F": [("f", T + "lusca/F.wav")]}
 STY = {"K": "a boy of eight, natural clear voice", "F": "a fisherman, warm natural voice"}
-TONE = {"L02": "quiet and amazed", "L07": "small, a little afraid", "L09": "worried", "L13": "surprised, laughing with relief, calling out", "L15": "brave, crying, loud", "L17": "screaming, crying, desperate", "L18": "hopeful, holding back tears", "L03": "shouting, alarmed", "L06": "out of breath, frightened, fast", "L08": "slow, serious, low", "L10": "warm and calm, then very serious", "L11": "quiet, tense, low", "L12": "shouting", "L14": "calm, low", "L16": "tender, slow, sad"}
+TONE = {"L02": "amazed, clear voice", "L07": "asking, a little afraid, clear voice", "L09": "worried", "L13": "surprised, laughing with relief, calling out", "L15": "brave, crying, loud", "L17": "screaming, crying, desperate", "L18": "hopeful, asking, clear voice, holding back tears", "L03": "calling out loud, alarmed, full voice", "L06": "out of breath, frightened, fast", "L08": "slow, serious, low", "L10": "warm and calm, then very serious", "L11": "quiet, tense, low", "L12": "calling out loud, urgent, full voice", "L14": "calm, full voice", "L16": "tender, slow, sad"}
 for lid, who, text, _ in spec["lines"]:
     if lid not in only: continue
     said = spec.get("say", {}).get(lid, text)
-    for k in range(5):
-        w = gen(said, f"{STY[who]}, {TONE[lid]}", REF[who], 1000 + int(lid[1:]) * 7 + k * 101); words = hear(w); miss = len(set(norm(said)) ^ set(norm(" ".join(x[0] for x in words)))); q = meas(w)
-        sf.write(f"{out}/{lid}-{k}.wav", w, sr, subtype="PCM_16"); json.dump(words, open(f"{out}/{lid}-{k}.words.json", "w")); sc = round(judge(q, who, miss), 2)
-        print(lid, k, sc, miss, json.dumps(q), "|", " ".join(x[0] for x in words), flush=True); rep.append([lid, who, k, sc, miss, q])
+    for tag, ref in REFS[who]:
+        for k in range(4 if who == "K" else 6):
+            w = gen(said, f"{STY[who]}, {TONE[lid]}", ref, 2000 + int(lid[1:]) * 7 + k * 101); words = hear(w); miss = len(set(norm(said)) ^ set(norm(" ".join(x[0] for x in words)))); q = meas(w); n = f"{lid}-{tag}{k}"
+            sf.write(f"{out}/{n}.wav", w, sr, subtype="PCM_16"); json.dump(words, open(f"{out}/{n}.words.json", "w")); sc = round(judge(q, who, miss), 2)
+            print(n, sc, miss, json.dumps(q), "|", " ".join(x[0] for x in words), flush=True); rep.append([n, who, k, sc, miss, q])
 json.dump(rep, open(f"{out}/report-{only[0]}.words.json", "w"))
