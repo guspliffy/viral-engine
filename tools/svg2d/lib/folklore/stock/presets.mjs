@@ -136,9 +136,9 @@ const DEFS = {
     colours: {} }, ["tenugui"]],
   // ---- The Lusca (B4, 21 Dec 2026; DESIGN 4, key I1 / I8): the boy and Papa. Same k for both = true heights (boy 5.0 hh, Papa 6.8 hh).
   "boy-fisher": () => ["child", { head: "round", hair: "curls", face: "plain", garment: "fisherboy", palette: "fisherboy",
-    colours: { ...bare(SKIN.deepWarm), blush: BLUSH, mouth: MOUTH, ...DARK_HAIR } }, []],
+    colours: { ...bare(SKIN.deepWarm), blush: BLUSH, mouth: "#8a4a44", ...DARK_HAIR } }, ["toes"], { look: "fisher", farArm: "back" }],
   "papa-fisher": () => ["man", { head: "long", hair: "tightCrop", face: "beard", garment: "fisher", palette: "fisher",
-    colours: { ...bare(SKIN.deepMan), mouth: "#4a1a26", ...DARK_HAIR } }, ["toes", "beltKnife"]],
+    colours: { ...bare(SKIN.deepMan), mouth: "#6b3531", ...DARK_HAIR } }, ["toes", "beltKnife"], { look: "fisher", farArm: "back" }],
 };
 export const PRESETS = Object.keys(DEFS);
 
@@ -151,6 +151,7 @@ export function preset(name, o = {}) {
   p.preset = name;
   p.layers = o.layers ?? layers;
   Object.assign(p, extra);                      // girl-llano: p.hat
+  if (o.look != null) p.look = o.look; if (o.farArm != null) p.farArm = o.farArm;   // The Lusca people: look "fisher" (default) | "stock"; farArm "back" | "front"
   if (o.cheek != null) p.cheek = o.cheek;   // girl-school: candyCheek side
   return p;
 }
