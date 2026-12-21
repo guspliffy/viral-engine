@@ -1,6 +1,6 @@
 // K2 proof sheets: node kun-bodies-proof.mjs <sheet ...> [--out dir]   (hands | girl | mama | ghost | neck | motion | pair)
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import * as KU from "../../legend-kun-look.mjs";
 import * as H from "./kun-hands.mjs";
@@ -19,6 +19,14 @@ const floor = (y, w = 1200) => `<rect y="${y}" width="${w}" height="900" fill="#
 const grid = (L, cols, w, h, bg) => { let s = ""; L.forEach(([lab, inner], i) => { s += cell((i % cols) * w, Math.floor(i / cols) * h, w, h, inner, lab, bg); }); return [cols * w, Math.ceil(L.length / cols) * h, s]; };
 export const page = (w, h, body, bg = "#c9843f") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${H.motifDefs()}${body}</svg>`;
 const txt = (s, x, y, z = 20, c = "#1c1424") => `<text x="${x}" y="${y}" font-family="Georgia" font-size="${z}" fill="${c}">${s}</text>`;
+const key = (n) => "data:image/jpeg;base64," + readFileSync(`/home/user/viral-engine/storyboards/series/legend/kuntilanak/design/ref/${n}.jpg`).toString("base64");
+// frame 0: Mama sits, the girl kneels behind her, two fingers on the nail
+export function pairSit({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
+  const b1 = B.mamaBody("sit", { x, y, k, t, seed: 2, ...mama }), H1 = kunHead({ ...b1.at.headAt, expr: "warm", look: [-0.9, 0.1], turn: 0, t, seed: 2, hair: { mode: "side" }, ...mh });
+  const N = B.neckHold(mode, { nape: H1.at.nape, k, t, ...hold });
+  const b2 = B.girlBody("kneel", { x: x - 1.4 * k, y: y - 0.4 * k, k, t, seed: 1, lean: 1, far: N.arm, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "wonder", look: [0.9, 0.3], t, seed: 1, ...gh });
+  return { svg: H2.back + b2.back + b2.front + H2.front + b2.handsUnder + H1.back + b1.back + b1.front + H1.front + N.svg + b2.hands + b1.hands, miss: b2.at.miss.far, N, H1, H2, b1, b2 };
+}
 export const SHEETS = {
   hands() {
     KU.mood("calm"); const names = Object.keys(H.HANDS), cw = 235, cols = 8; let s = ""; const sizes = ["child", "woman", "ghost"], rows = Math.ceil(names.length / cols);
@@ -41,6 +49,17 @@ export const SHEETS = {
     add("sit", "sit"); add("bust", "bust", { k: 300, y: 430, x: 260 }); add("back", "back", {}, { hair: { mode: "back" } }); add("reachBack 1", "reachBack", { k: 260, y: 430, u: 1 }); add("reachBack .5", "reachBack", { k: 260, y: 430, u: 0.5 });
     add("bent 0.4", "bent", { phase: 0.4, k: 150, x: 200, skinGrey: 0.8 }, { turn: 0.6, expr: "frightened" }); add("standBack", "standBack", { k: 112 }, { hair: { mode: "back" } }); add("kneelBehind", "kneelBehind", {}, { expr: "shocked", hair: { mode: "back" } }); add("combing", "combing", { stroke: 0.3 }, { hair: { mode: "back" } });
     return grid(L, 5, w, h);
+  },
+  neckclose() {
+    const L = [], add = (lab, m, o) => { KU.mood(m); L.push([lab, `<svg width="600" height="1066" viewBox="0 0 1080 1920">${B.neckClose({ t: 0.7, ...o }).svg}</svg>`]); };
+    add("2 pinch", "dread", { mode: "pinch", u: 1, grey: 0 }); add("2 pull", "dread", { mode: "pull", u: 1, grey: 0.85, lift: 1 }); add("14 press", "dread", { mode: "press", out: 0.34, bent: 1, grey: 0.7 }); add("14 slip", "dread", { mode: "slip", u: 0.8, bent: 1, grey: 0.9 });
+    add("29 set", "moon", { mode: "set", u: 0.6, who: "kun", hairOver: 1, moon: true }); add("31 comb", "dread", { mode: "comb", u: 0.75, who: "girl", grey: 0.5 });
+    return grid(L, 3, 606, 1072);
+  },
+  pair() {
+    KU.mood("dread"); const W = 1080, H = 1200, y0 = 760, k = 313; let s = `<rect width="1080" height="1920" fill="#c77a35"/>` + `<rect y="1460" width="1080" height="460" fill="#7c2f3a"/>`;
+    const m = pairSit({ k, t: 0.5 }); s += m.svg; console.log("pair", Math.round(m.svg.length / 1024) + " KB", "miss", m.miss.toFixed(1));
+    return [2160, 1920, s + `<image href="${key("key-I1")}" x="1080" width="1080" height="1920"/>`];
   },
   ghost() {
     KU.mood("moon"); const w = 640, h = 1000, k = 105, y = 930, t = 0.6, L = [];

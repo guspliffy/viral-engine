@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import { hand, handAt, arm, skinOf, HANDS } from "./kun-hands.mjs";   colours come from KU.M, so call KU.mood() first
 //   hand(pose, { x, y (WRIST, screen px), ang (deg added to the pose as typed; 0 = the hand works toward screen right), k (px per hh), side 1 | -1 (-1 mirrors: the
-//        hand works toward screen left), size "child" | "woman" | "ghost", fdir (deg, the forearm's direction = arm().dir: the wrist then has no line across it), skin (skinOf(grey 0..1); default by size), nails 0..1 (black claws), u, to, detail 0..1 })
+//        hand works toward screen left), size "child" | "woman" | "ghost", fdir + stub (= arm().dir and arm().stub: wrist and forearm become one outline), skin (skinOf(grey 0..1); default by size), nails 0..1 (black claws), u, to, detail 0..1 })
 //      -> { svg, under, over, at: { wrist, tip (longest finger), index, thumb, grip } }   under = fingers that go BEHIND what is held, over = palm + thumb; svg = both
 //      Blend: { to: "pinch", u: 0.4 } = the pose on its way to another one: every joint moves, nothing pops. Any pair works, neighbours look best.
 //   handAt(pose, { grip: [x, y], ... }) = the same, but the pose's GRIP point (pinch point, thumb pad, fist hole) lands exactly on [x, y]; o.by = "index" | "thumb" | "tip" picks another point
@@ -156,7 +156,7 @@ export function hand(name, o = {}) {
   function curlSide(q) { const a = q.C[0], b = q.C[Math.floor(q.C.length / 2)], c = q.tip; const v = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); return Math.tanh(v / (S * S * 0.01)); }
   const finger = (f) => {   // ink that thins out toward the root (the cut between two fingers), fill, light tube, creases
     const q = F[f], iw = w * 0.86;
-    let s = `<path d="${tube(q.C, (u) => q.hw(u) - 1.2 + (iw + 1.2) * clamp((u - 0.04) * 3.2))}" fill="${E.ink}"/><path d="${tube(q.C, q.hw)}" fill="${sk.f}"/>`;
+    let s = `<path d="${tube(q.C.slice(1), (v) => { const u = lerp(1 / 12, 1, v); return q.hw(u) - 1.5 + (iw + 1.5) * clamp((u - 0.1) * 3.4); })}" fill="${E.ink}"/><path d="${tube(q.C, q.hw)}" fill="${sk.f}"/>`;
     s += `<path d="${path(tubePts(q.C.slice(3), (u) => q.hw(0.25 + u * 0.75) * 0.52 * Math.sin(Math.PI * clamp(0.12 + u * 0.8))).map(([x, y]) => [x + q.hw(0.6) * 0.28, y + q.hw(0.6) * 0.42]))}" fill="${sk.s}" opacity="0.32"/>`;
     if (det > 0.2) for (const u of [4, 8]) { const i = Math.min(q.C.length - 2, u), a = Math.atan2(q.C[i + 1][1] - q.C[i - 1][1], q.C[i + 1][0] - q.C[i - 1][0]), h = q.hw(i / (q.C.length - 1)); for (const e of [-0.12, 0.16]) { const c = [q.C[i][0] + Math.cos(a) * e * h * 2, q.C[i][1] + Math.sin(a) * e * h * 2]; s += taperLine([[c[0] + Math.sin(a) * h * 0.5, c[1] - Math.cos(a) * h * 0.5], [c[0] + Math.cos(a) * h * 0.12, c[1] + Math.sin(a) * h * 0.12], [c[0] - Math.sin(a) * h * 0.45, c[1] + Math.cos(a) * h * 0.45]], w * 0.34, { col: mixc(sk.s, E.ink, 0.3), a: 0.4, b: 0.4, op: 0.75 }); } }
     return s + claw(f);
@@ -168,8 +168,11 @@ export function hand(name, o = {}) {
   const wr = [(palm[0][0] + palm[8][0]) / 2, (palm[0][1] + palm[8][1]) / 2];
   // the palm's open wrist: the outline stroke is cut off behind the wrist, where the arm's own lines take over
   let over = `<path d="${pd}" fill="${E.ink}" ${line}/>` + O.map((f) => `<path d="${fd(f)}" fill="${E.ink}" ${line}/>`).join("");
-  { const fa = ((o.fdir ?? (side > 0 ? P.arm + ang : 180 - P.arm + ang)) * D), h = { child: 0.066, woman: 0.066, ghost: 0.055 }[o.size ?? "woman"] * k * (o.scale ?? 1) - w * 0.45, q = (a) => [X + Math.cos(fa) * a * S, Y + Math.sin(fa) * a * S];
-    over += o.fdir === null ? "" : `<path d="${tube([q(-0.13), q(-0.04), q(0.05), q(0.12)], () => h, { tip: false })}" fill="${sk.f}"/>`; }
+  if (o.fdir !== null) {   // the last bit of the forearm, drawn again between the hand's ink and its skin: wrist and arm are one outline in every layer order
+    const fa = (o.fdir ?? (side > 0 ? P.arm + ang : 180 - P.arm + ang)) * D, hw = o.stub?.hw ?? (() => 0.066 * k * (o.scale ?? 1) - w * 0.4), L = o.stub?.len ?? 0.1 * k, q = (a2) => [X + Math.cos(fa) * a2, Y + Math.sin(fa) * a2];
+    const C = [-L, -L * 0.75, -L * 0.5, -L * 0.25, 0, 0.045 * k].map(q), T2 = tubePts(C, (v) => hw(Math.max(0, L - v * (L + 0.045 * k))), { tip: false }), n2 = C.length;
+    over += `<path d="${path(T2)}" fill="${sk.f}"/>` + ink(path(T2.slice(0, n2 - 1), false), w, { swell: 0 }) + ink(path(T2.slice(n2 + 1), false), w, { swell: 0 });
+  }
   over += `<clipPath id="${id}"><path d="${pd}"/></clipPath><path d="${pd}" fill="${sk.f}"/><g clip-path="url(#${id})"><path d="${path(palm.map((p) => [p[0] + (p[0] - c[0]) * 0.05 + S * 0.1, p[1] + S * 0.17]))}" fill="${sk.s}" opacity="0.26"/>${o.blush === 0 ? "" : `<ellipse cx="${f1(lerp(c[0], F.I.C[0][0], 0.8))}" cy="${f1(lerp(c[1], F.I.C[0][1], 0.8))}" rx="${f1(S * 0.1)}" ry="${f1(S * 0.07)}" fill="${sk.b}" opacity="0.16"/>`}</g>`;
   if ((o.size === "ghost" || nails > 0.5) && O.includes("M")) for (const f of ["I", "M", "R"]) over += taperLine([[lerp(wr[0], F[f].C[0][0], 0.45), lerp(wr[1], F[f].C[0][1], 0.45)], [lerp(wr[0], F[f].C[0][0], 0.95), lerp(wr[1], F[f].C[0][1], 0.95)]], w * 0.5, { col: sk.s, a: 0.5, b: 0.3 });
   over += O.map(finger).join("");
@@ -204,6 +207,7 @@ export function arm(o) {
   const sk = o.skin ?? skinOf(size === "ghost" ? 1 : 0), w = o.lw ?? Math.max(3.5, 0.026 * k), q = o.w ?? 1, sleeve = o.sleeve, lt = o.light ?? 1;
   const line = `stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"`, slim = w * 0.4;
   const seg = (A0, B0, ws, op) => { const n = ws.length - 1, C = Array.from({ length: 7 }, (_, i) => [lerp(A0[0], B0[0], i / 6), lerp(A0[1], B0[1], i / 6)]); return tubePts(C, (s) => { const i = Math.min(n - 1, Math.floor(s * n)), v = s * n - i; return Math.max(1, lerp(ws[i], ws[i + 1], v * v * (3 - 2 * v)) * k * q - slim); }, op); };
+  const wsF = { child: [0.106, 0.105, 0.066], woman: [0.112, 0.105, 0.066], ghost: [0.1, 0.088, 0.055] }[size], stub = { len: (sleeve === "keb" ? 0.13 : sleeve === "gown" ? 0.2 : 0.24) * k, hw: (d2) => { const fl = Math.hypot(W[0] - El[0], W[1] - El[1]) || 1, A3 = sleeve === "keb" ? [0.1, 0.1, 0.072, 0.064] : sleeve === "gown" ? [0.085, 0.08, 0.055] : wsF, sp = sleeve === "gown" ? 1 - d2 / (fl * 0.7) : 1 - d2 / fl, nn = A3.length - 1, ii = clamp(Math.floor(sp * nn), 0, nn - 1), v = clamp(sp * nn - ii); return Math.max(1, lerp(A3[ii], A3[ii + 1], v * v * (3 - 2 * v)) * k * q - slim) - w * 0.0; } };
   const fdir = Math.atan2(W[1] - El[1], W[0] - El[0]), udir = Math.atan2(El[1] - S[1], El[0] - S[0]), bendA = Math.abs(((fdir - udir) * 180 / Math.PI + 540) % 360 - 180), bs = Math.sign(Math.sin(fdir - udir)) || 1;
   const crease = (sc = 1) => { if (bendA < 28) return ""; const m = [(-Math.cos(udir) + Math.cos(fdir)), (-Math.sin(udir) + Math.sin(fdir))], ml = Math.hypot(m[0], m[1]) || 1, r = (size === "child" ? 0.105 : 0.15) * k * q * sc; const p = [El[0] + m[0] / ml * r * 0.95, El[1] + m[1] / ml * r * 0.95]; return taperLine([p, [lerp(p[0], El[0], 0.45), lerp(p[1], El[1], 0.45)], [El[0] - Math.cos(fdir) * r * 0.35, El[1] - Math.sin(fdir) * r * 0.35]], w * 0.72, { a: 0, b: 0.7 }); };
   const out = (x) => x; let s = "", cuff = null;
@@ -250,7 +254,7 @@ export function arm(o) {
     cuff = Cw;
   } else s += both(seg(S, El, wp[0], { root: true }), seg(El, W, wp[1], { root: true, tip: true }), sk.f, sk.s) + crease();
   if (o.owner) logArm({ owner: o.owner, shoulder: S, elbow: El, wrist: W, k: 1, headH: k * 0.9, headW: 0.7 * k, handLen: SIZE[size].len * k, sleeveW: 0.36 * k * q, cuff: W, glove: W, side: o.side ?? true, creature: size === "ghost", holding: !!o.holding, edge: o.edge, fore: o.fore ?? 1 });
-  return { svg: s, wrist: W, elbow: El, dir: fdir / D, udir: udir / D, cuff };
+  return { svg: s, wrist: W, elbow: El, dir: fdir / D, udir: udir / D, cuff, stub };
 }
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 

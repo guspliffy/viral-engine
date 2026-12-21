@@ -10,7 +10,7 @@
 //     flip       true = mirrored (faces screen left)
 //     lean deg (+ = forward), twist -1..1 (shoulders turn), sh 0..1 (shoulders up), breath (0 = off, default 1), t, seed (breath + cloth), sway deg (cloth hems, from your own lag)
 //     light 1 | -1 (lamp on screen right / left), rim colour | null (4 px lamp edge), skinGrey 0..1 (hands and neck, Mama)
-//     near, far  what each arm does ("near" = the arm closer to the camera): { pose, grip: [x, y] | wrist: [x, y], ang, follow 0..1 (hand turns with the forearm), u, to, bend 1 | -1, l: [upper, fore], nails 0..1, hold: "comb" | "nail", hide: true }
+//     near, far  what each arm does ("near" = the arm closer to the camera): { pose, grip: [x, y] | wrist: [x, y], ang, follow 0..1 (hand turns with the forearm), u, to, bend 1 | -1, l: [upper, fore], nails 0..1, hold: "comb" | "nail", hide: true, top: true (this near hand goes over the head: it is in b.hands; else the near hand of kneel / bust / walk / kneelBehind is already in b.front) }
 //                left out = the pose's own rest position from the key; `grip` puts the pinch point / thumb pad exactly there.
 //   GIRL poses   kneel (key-I1) | bust | wall { rub 0..1 } | stand (fist + nail) | step { phase } | tiptoe { phase } | corner { turn -1..1 } | hug { u } | hugBehind { u } | sitFront (last frame)
 //   MAMA poses   sit (key-I1) | bust | back | reachBack { u 0 lap .. 1 at the nail, snatch 0..1, wrist: [x, y] } | bent { phase } | standBack | kneelBehind (key-I9) | combing { stroke 0..1 }
@@ -22,8 +22,7 @@ import * as KU from "../../legend-kun-look.mjs";
 import { logLeg } from "../../limbs.mjs";
 import { hand, wristFor, natural, arm, comb, skinOf, path, sample, tubePts, ink, taperLine, motif, motifDefs, mixc, f1, SIZE } from "./kun-hands.mjs";
 import { nail } from "./kun-nail.mjs";
-import { kunHair } from "./kun-hair.mjs";
-import { napePatch } from "./kun-heads.mjs";
+import { lock } from "./kun-hair.mjs";
 const { M, E, clamp, lerp, hash } = KU, D = Math.PI / 180, TAU = Math.PI * 2;
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const ss = (a, b, v) => ease((v - a) / (b - a));
@@ -71,13 +70,13 @@ function limb(R, U, who, size, sleeve, d, o = {}, opt = {}) {
     let e = dir - natural(pose, { side, to: c.to, u: c.u }) - ang; e = ((e + 540) % 360 + 360) % 360 - 180;
     const lim = c.bendMax ?? 50, tgt = Math.abs(e) > lim ? e - Math.sign(e) * lim : 0; ang += follow === 1 && o.ang === undefined ? (o.grip ? tgt : e) : tgt;   // a hand on a target keeps its pose; the wrist bends up to lim
   }
-  const h = hand(pose, { ...base, x: W[0], y: W[1], ang, skin: sk, nails: c.nails ?? opt.nails, fdir: dir, owner: who, holds: c.hold, touch: c.touch, w: R.w * 0.92, detail: c.detail });
+  const h = hand(pose, { ...base, x: W[0], y: W[1], ang, skin: sk, nails: c.nails ?? opt.nails, fdir: dir, stub: A.stub, owner: who, holds: c.hold, touch: c.touch, w: R.w * 0.92, detail: c.detail });
   let held = "", heldB = "";
   if (c.hold === "comb") { const a = c.combAng ?? (R.f > 0 ? -50 : -130) + (ang - (d.ang ?? 0) * R.f) * 1; held = comb(h.at.grip[0], h.at.grip[1], a, k * (size === "child" ? 0.98 : 1)); if (R.f < 0) { const g = h.at.grip; held = `<g transform="translate(${f1(2 * g[0])} 0) scale(-1 1)">${comb(g[0], g[1], c.combAng ?? -50, k)}</g>`; } }
   if (c.hold === "nail") heldB = nail({ x: h.at.grip[0], y: h.at.grip[1], ang: c.nailAng ?? -90, k: k * 0.78, loose: true, small: false, bent: 0, moon: c.moon, glint: c.glint }).svg;
   return { arm: A.svg, under: h.under, over: heldB + held + h.over, at: h.at, dir, miss: Math.hypot(W[0] - want[0], W[1] - want[1]), elbow: A.elbow };
 }
-const both = (Bk, F, near, far, at, extra = {}) => ({ back: motifDefs() + Bk, front: F, hands: (extra.handsPre ?? "") + (far?.inHands ? far.over : "") + (near?.over ?? ""), handsUnder: (far?.under ?? "") + (near?.under ?? ""), at: { ...at, handNear: near?.at, handFar: far?.at, miss: { near: near?.miss ?? 0, far: far?.miss ?? 0 } } });
+const both = (Bk, F, near, far, at, extra = {}) => ({ back: motifDefs() + Bk, front: F + (extra.low ? (near?.under ?? "") + (near?.over ?? "") : ""), hands: (extra.handsPre ?? "") + (far?.inHands ? far.over : "") + (extra.low ? "" : near?.over ?? ""), handsUnder: (far?.under ?? "") + (extra.low ? "" : near?.under ?? ""), at: { ...at, handNear: near?.at, handFar: far?.at, miss: { near: near?.miss ?? 0, far: far?.miss ?? 0 } } });
 
 // ---------- cloths (key px lists)
 const GIRLW = (R) => ({ f: M.blo, d: M.bloD, p: M.bloPat });
@@ -162,7 +161,7 @@ export function girlBody(pose, st) {
     }
     const hd = R.T([316, 800]), nk = R.T([300, 935]), at = { neck: nk, headAt: { x: hd[0], y: hd[1], k: K, yaw: 35 * R.f, roll: R.rot([316, 800]) * R.f * 0.55, pitch: 0 }, nape: R.T([272, 905]), chest: R.T([300, 1050]), lap: R.T([330, 1230]), back: R.T([190, 1060]) };
     if (L.far) L.far.inHands = true;
-    return both((L.far?.arm ?? ""), low + B.neck + B.blouse + (L.near?.arm ?? ""), L.near, L.far, at);
+    return both((L.far?.arm ?? ""), low + B.neck + B.blouse + (L.near?.arm ?? ""), L.near, L.far, at, { low: !st.near?.top && pose !== "hug" });
   }
   if (pose === "stand" || pose === "wall" || pose === "hugBehind" || pose === "front") {
     const U = 298, back = pose === "hugBehind", floor = 2072, u = ease(st.u ?? 1), rub = st.rub ?? 0, rs = Math.sin(TAU * (st.t ?? 0) * 1.3);
@@ -177,7 +176,7 @@ export function girlBody(pose, st) {
     const low = feet + form(R0, Sk, M.gsar, M.gsarD, Fl.map(([x, y]) => R0.mot("diamond", x, y, 0, 52, M.gsarPat)).join("") + (back ? "" : `<path d="${path(R0.P([[522, 1380], [526, 1700], [528, 1980], [560, 1980], [556, 1600], [548, 1380]]))}" fill="${M.gsarD}" opacity="0.45"/>` + R0.line([[521, 1385], [525, 1600], [527, 1972]], R.w * 0.8, { a: 0.02, b: 0.02 }) + R0.line([[550, 1385], [556, 1500], [562, 1660]], R.w * 0.55)) + `<path d="${path(R0.P([[330, 1370], [590, 1370], [590, 1402], [470, 1408], [330, 1404]]))}" fill="${M.gsarD}" opacity="0.7"/>`);
     const hd = R.T([468, 844]), at = { neck: R.T([468, 1015]), headAt: { x: hd[0], y: hd[1], k: K, yaw: back ? 180 : 0, roll: R.rot([468, 844]) * 0.6, pitch: 0 }, nape: R.T([468, 985]), chest: R.T([468, 1120]), lap: R.T([468, 1420]), back: R.T([468, 1200]) };
     const behindHead = pose === "wall" && rub > 0.25;
-    if (back) return both(L.near.arm + L.far.arm, low + B.neck + B.blouse, L.near, { ...L.far, inHands: true }, at);
+    if (back) return both(L.near.arm + L.far.arm + L.near.under + L.near.over + L.far.under + L.far.over, low + B.neck + B.blouse, { at: L.near.at, miss: L.near.miss }, { at: L.far.at, miss: L.far.miss }, at);   // her hands are beyond her own head
     if (behindHead) return { ...both(L.far.over, low + B.neck + B.blouse + L.far.arm + (L.near?.arm ?? ""), L.near, { ...L.far, over: "", under: "" }, at) };
     return both(pose === "wall" ? L.near?.arm ?? "" : "", low + B.neck + B.blouse + (pose === "wall" ? "" : L.near?.arm ?? "") + (L.far?.arm ?? ""), L.near, { ...(L.far ?? {}), inHands: !!L.far, over: L.far?.over ?? "" }, at);
   }
@@ -293,7 +292,7 @@ export function mamaBody(pose, st) {
     const L = fig(R, U, cfg, { ...st, near, far }, sk);
     const hd = R.T([354, 622]), at = { neck: R.T([318, 735]), headAt: { x: hd[0], y: hd[1], k: K, yaw: 30 * R.f, roll: R.rot([354, 622]) * R.f * 0.55, pitch: bust ? 0 : 8 }, nape: R.T([276, 705]), chest: R.T([310, 880]), lap: R0.T([330, 1230]), back: R.T([150, 950]), shoulder: R.T([200, 790]), shoulderFar: R.T([376, 790]) };
     const farFront = bust && (st.far || true), body = (bust ? "" : kneelSarong(R0)) + B.neck + B.right + (farFront ? "" : "") + B.left;
-    return both((farFront ? "" : L.far?.arm ?? "") + (behind ? "" : ""), body + (farFront ? L.far?.arm ?? "" : "") + (L.near?.arm ?? ""), L.near, L.far && { ...L.far, inHands: true }, at);
+    return both((farFront ? "" : L.far?.arm ?? "") + (behind ? "" : ""), body + (farFront ? L.far?.arm ?? "" : "") + (L.near?.arm ?? ""), L.near, L.far && { ...L.far, inHands: true }, at, { low: !st.near?.top && (pose === "kneelBehind" || pose === "bust") });
   }
   if (pose === "bent") {   // key-I5: she walks bent forward, one long hand ahead
     const U = 158, phase = st.phase ?? 0, s0 = st.stride ?? STRIDE, gt = gait(phase, s0), bob = 0.035 * U * Math.sin(Math.PI * (phase % 1)), floor = 1385, s2 = { ...st, x: st.x + walkRoot(phase, s0) * st.k * (st.flip ? -1 : 1) }, sn = Math.sin(Math.PI * (phase % 1));
@@ -343,12 +342,12 @@ export function ghostBody(pose, st) {
   const gown = LG([[364, 128], [348, 138], [340, 156], [348, 190], [346, 236], [330, 300], [308, 360], [286, 420], [262, 478], [218, 536], ...hem, [474, 545], [448, 488], [430, 420], [416, 340], [408, 270], [404, 210], [414, 186], [416, 156], [410, 138], [396, 128], [388, 146], [381, 154, 1], [372, 144]]);
   const tb = [[232, 588], [262, 602], [292, 596], [322, 606], [352, 600], [384, 606], [416, 600], [446, 594]], inner = LG([[290, 440], [262, 530], ...tb.flatMap((p, i) => [[p[0] - 12, 530 + 10 * hash(i + 4)], [p[0] + 3 * Math.sin(t * 2 + i), p[1] - 6, 1]]), [452, 530], [430, 440]]);
   const stain = tips.map(([x, y], i) => { const v = 26 + 16 * hash(i * 2.3 + 1); return `<path d="${path(R.P(LG([[x - 14 + (380 - x) * 0.05, y - v], [x - 4 + (380 - x) * 0.05, y - v * 1.35], [x + 8 + (380 - x) * 0.05, y - v * 0.9], [x + 13, y], [x, y + 8], [x - 13, y]])))}" fill="${M.gownStain}" opacity="0.72"/>` + [0, 1, 2].map((j) => R.mot("dot", x + (hash(i * 7 + j) - 0.5) * 18 + (380 - x) * 0.09, long(y - v - 10 - 14 * j * hash(i + j)), 0, 5 - j, M.gownStain, 0.6)).join(""); }).join("");
-  const leaves = [[380, 196, 16, 56], [372, 262, 14, 52], [366, 330, 14, 64], [366, 400, 15, 66], [366, 468, 14, 60], [312, 386, 24, 48], [288, 450, 28, 54], [330, 470, 2, 44], [404, 330, 2, 40], [414, 420, -8, 50], [430, 500, -14, 40], [258, 512, 36, 44], [340, 300, 14, 34]].map(([x, y, a, z]) => R.mot("sprig", x, long(y), a, z, M.gownPat, 0.9)).join("") + [[346, 244], [392, 240], [346, 360], [392, 372], [350, 430], [392, 450], [398, 280]].map(([x, y]) => R.mot("dot", x, long(y), 0, 6, M.gownPat, 0.8)).join("");
+  const leaves = [[380, 196, 16, 56], [372, 262, 14, 52], [366, 330, 14, 64], [366, 400, 15, 66], [366, 468, 14, 60], [312, 386, 24, 48], [288, 450, 28, 54], [330, 470, 2, 44], [404, 330, 2, 40], [414, 420, -8, 50], [430, 500, -14, 40], [258, 512, 36, 44], [340, 300, 14, 34], [346, 196, 6, 34], [398, 196, 0, 34], [342, 420, 10, 46], [396, 400, 6, 50], [398, 476, 0, 46], [300, 500, 22, 40], [408, 268, -4, 30], [340, 350, 10, 36]].map(([x, y, a, z]) => R.mot("sprig", x, long(y), a, z, M.gownPat, 0.9)).join("") + [[346, 244], [392, 240], [346, 360], [392, 372], [350, 430], [392, 450], [398, 280]].map(([x, y]) => R.mot("dot", x, long(y), 0, 6, M.gownPat, 0.8)).join("");
   const folds = [[[352, 250], [334, 340], [312, 430], [292, 510]], [[384, 240], [390, 340], [394, 430], [398, 486]], [[398, 250], [410, 340], [424, 430], [436, 508]], [[346, 330], [344, 420], [342, 490]]].map((l, i) => R.line(LG(l), R.w * (i % 2 ? 0.75 : 1), { col: i % 2 ? M.gownD : M.gownS, op: 0.8 })).join("");
   const body = form(R, inner, M.gownS, null, stain.length ? "" : "") + form(R, gown, M.gown, M.gownD, leaves + folds + stain, { so: 0.8, sh: 0.1 }) + R.line([[362, 134], [372, 152], [381, 163], [390, 152], [398, 134]], R.w * 0.45, { col: M.gownS }) + R.line([[381, 162], [381, 200], [380, 236]], R.w * 0.35, { col: M.gownS });
   const neck = neckForm(R, sk, [[368, 88], [367, 118], [360, 134], [381, 160], [400, 134], [393, 118], [393, 88]], { shadow: [[362, 84], [398, 84], [394, 112], [380, 122], [368, 110]], lines: [[[368, 96], [367, 118], [361, 132]], [[393, 96], [393, 118], [399, 132]]] });
   const g = [0, 1];
-  let cfg = { ...C, near: { S: [350, 152], W: [360, 246], l: [98, 60], bend: 1, pose: "relax", ang: 40, hang: g }, far: { S: [396, 152], W: [470, 158], l: [78, 78], bend: -1, pose: "relax", ang: 0, hang: g } };
+  let cfg = { ...C, near: { S: [357, 166], W: [360, 246], l: [98, 60], bend: 1, pose: "relax", ang: 40, hang: g }, far: { S: [396, 152], W: [470, 158], l: [78, 78], bend: -1, pose: "relax", ang: 0, hang: g } };
   if (pose === "rise") cfg = { ...C, near: { S: [354, 154], W: [262, 306], l: [104, 96], bend: 1, pose: "open", ang: 62, hang: g }, far: { S: [402, 154], W: [494, 306], l: [104, 96], bend: -1, pose: "open", side: -1, ang: -62, hang: g } };
   if (pose === "drop") cfg = { ...C, near: { S: [354, 154], W: [256, 262 - 90 * (1 - u)], l: [118, 116], bend: 1, pose: "spread", ang: 120, side: 1, hang: g }, far: { S: [402, 154], W: [500, 262 - 90 * (1 - u)], l: [118, 116], bend: -1, pose: "spread", ang: -110, side: -1, hang: g } };
   let near = st.near, far = st.far;
@@ -385,10 +384,74 @@ function ghostHang(st, sk) {
 //   -> { svg, arm (hand it on), nail (kun-nail's result), at: { entry, head } }      check: b2.at.miss.far must stay under 3 px (else bring the holder closer)
 export function neckHold(mode, o) {
   const f = o.flip ? -1 : 1, k = o.k, u = clamp(o.u ?? 0), t = o.t ?? 0, tr = (o.tremble ?? 0) * 0.006 * k, jit = [tr * Math.sin(t * 57), tr * Math.sin(t * 43 + 1)], jerk = mode === "pull" ? 0.45 * ease(u / 0.42) + 0.55 * ease((u - 0.55) / 0.45) : u;
-  const out = o.out ?? { pinch: 0.42, pull: lerp(0.42, 0.95, jerk), press: 0.12 + 0.02 * Math.sin(t * 9), slip: 0.3 + 0.4 * u, set: lerp(0.9, 0.08, ease(u)) }[mode] ?? 0.4, bent = o.bent ?? (mode === "pull" ? jerk : 0), roll = (o.roll ?? 0);
-  const entry = [o.nape[0] + (o.dx ?? 0) * k * f, o.nape[1] + (o.dy ?? 0) * k], ang0 = -142 + (mode === "press" || mode === "slip" ? -12 : 0) + roll * f, N = nail({ x: entry[0], y: entry[1], ang: f > 0 ? ang0 : -180 - ang0, bend: -f, k, out, bent, small: o.small, glint: o.glint, moon: o.moon });
-  const press = mode === "press" || mode === "slip" || (mode === "set" && u > 0.6), off = mode === "slip" ? ease(u) : 0, gp = press ? N.top : N.head;
-  const arm = { grip: [gp[0] + jit[0] + off * 0.2 * k * f * -0.4, gp[1] + jit[1] + off * 0.3 * k], pose: mode === "pull" || mode === "set" ? "pull" : press ? "thumbPress" : "pinch", ang: (press ? 14 : 4) * f + (mode === "pull" ? -8 * jerk * f : 0), side: 1 };
-  if (mode === "pull") { arm.pose = "pinch"; arm.to = "pull"; arm.u = ease(u * 4); } if (mode === "set") { arm.pose = "pull"; arm.to = "thumbPress"; arm.u = ease((u - 0.45) / 0.25); arm.grip = N.head; }
+  const out = o.out ?? { pinch: 0.24, pull: lerp(0.24, 0.95, jerk), press: 0.12 + 0.02 * Math.sin(t * 9), slip: 0.3 + 0.4 * u, set: lerp(0.9, 0.08, ease(u)) }[mode] ?? 0.4, bent = o.bent ?? (mode === "pull" ? jerk : 0), roll = (o.roll ?? 0);
+  const entry = [o.nape[0] + (o.dx ?? 0) * k * f, o.nape[1] + (o.dy ?? 0.05) * k], ang0 = -124 + roll * f, N = nail({ x: entry[0], y: entry[1], ang: f > 0 ? ang0 : -180 - ang0, bend: -f, k, out, bent, small: o.small, glint: o.glint, moon: o.moon });
+  const press = mode === "press" || mode === "slip" || (mode === "set" && u > 0.6), off = mode === "slip" ? ease(u) : 0, gp = press ? N.top : N.rim(-0.72);
+  const arm = { grip: [gp[0] + jit[0] + off * 0.2 * k * f * -0.4, gp[1] + jit[1] + off * 0.3 * k], pose: mode === "pull" || mode === "set" ? "pull" : press ? "thumbPress" : "pinch", ang: (press ? 2 : -20) * f + (mode === "pull" ? -8 * jerk * f : 0), side: 1 };
+  if (mode === "pull") { arm.pose = "pinch"; arm.to = "pull"; arm.u = ease(u * 4); } if (mode === "set") { arm.pose = "pull"; arm.to = "thumbPress"; arm.u = ease((u - 0.45) / 0.25); arm.grip = u > 0.6 ? N.top : N.rim(-0.72); }
   return { svg: N.svg, arm: { ...arm, ...(o.arm ?? {}) }, nail: N, at: { entry, head: N.head } };
+}
+
+// neckClose(o) = the full-frame close-up (shots 2, 14, 29, 31): the nape, the hairline, the nail, the fingers. Put a room (or nothing) behind it; it fills 1080 x 1920 by itself.
+//   o = { mode, u 0..1, who: "mama" | "girl" | "kun", t, out, bent, grey 0..1 (frost round the nail), tremble 0..1, lift 0..1 (small hairs stand up), hairOver 0..1 (black hair lies over the nape), moon, bg: false (no wall), x, y (where the nail enters, default 640, 1010), glint, push 0..1 (skin gives) }
+//   modes  pinch (2: fingers close, u 0 = just open .. 1 = tight) | pull (2: u draws it out in two jerks and bends it) | press (14: the thumb pad on it; out moves it) | slip (14: u slides the thumb off) |
+//          set (29: feel for the place u 0 .. .45, set it, the thumb pushes it home u .8 .. 1) | comb (31: the comb comes down, catches at u .6, tugs) | none
+//   -> { svg, at: { nail: [x, y] (its head), entry, tip } }
+export function neckClose(o) {
+  const mode = o.mode ?? "pinch", u = clamp(o.u ?? 1), t = o.t ?? 0, who = o.who ?? "mama", kid = who === "girl", grey = o.grey ?? 0, X = o.x ?? 640, Y = o.y ?? 1010, w = 12, sk = skinOf(who === "kun" ? 1 : 0), gk = skinOf(1), br = 5 * Math.sin(TAU * t / 3.5), lt = o.light ?? 1;
+  const jerk = 0.45 * ease(u / 0.4) + 0.55 * ease((u - 0.55) / 0.42), tr = (o.tremble ?? (mode === "press" ? 0.6 : 0)) * 3, jx = tr * Math.sin(t * 57), jy = tr * Math.sin(t * 43 + 1);
+  const out = o.out ?? { pinch: 0.42, pull: lerp(0.42, 1, jerk), press: 0.3, slip: 0.3 + 0.45 * u, set: u < 0.45 ? 1 : lerp(1, 0.06, ease((u - 0.72) / 0.25)), comb: 0.32 + 0.16 * ease((u - 0.6) / 0.3) }[mode] ?? 0.42, bent = o.bent ?? (mode === "pull" ? jerk : 0);
+  const Q = (L) => L.map((p) => [p[0] + (kid ? (p[0] < X ? 1 : -1) * 46 * ss(1500, 900, p[1]) : 0), p[1] + br * ss(700, 1500, p[1]), ...p.slice(2)]);
+  const F = (d, c, a = 1) => `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${a}"` : ""}/>`;
+  let s = motifDefs();
+  if (o.bg !== false) { s += `<rect width="1080" height="1920" fill="${M.wallD}"/>` + F(path([[1080, 200], [760, 420], [700, 900], [820, 1300], [1080, 1500], [1300, 900]]), M.wall, 0.75) + F(path([[1100, 420], [900, 560], [860, 900], [930, 1180], [1100, 1300], [1200, 860]]), M.wallLit, 0.75); s += F(path([[-80, 300], [160, 340], [330, 640], [360, 1000], [250, 1260], [-80, 1420]]), M.wall, 0.8) + F(path([[-80, 520], [90, 560], [200, 760], [210, 1000], [110, 1180], [-80, 1240]]), M.wallLit, 0.5); for (let i = 0; i < 11; i++) for (let j = 0; j < 4; j++) { const x = 10 + j * 110, y = 120 + i * 130 + (j % 2) * 60; s += taperLine([[x - 50, y + 46], [x, y], [x + 50, y + 46]], 8, { col: M.weave, op: 0.5 }) + taperLine([[x - 50, y + 84], [x, y + 38], [x + 50, y + 84]], 5, { col: M.weave, op: 0.35 }); } for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) { const x = 860 + j * 110, y = 320 + i * 130 + (j % 2) * 60; s += taperLine([[x - 50, y + 46], [x, y], [x + 50, y + 46]], 7, { col: M.weave, op: 0.45 }); } }
+  // hair that hangs behind the neck
+  const L0 = (pts, wd, seed, k2 = 560) => lock(pts.map((p, i) => [p[0] + 9 * Math.sin(TAU * t / 3 + seed + i * 0.5) * i / pts.length, p[1]]), wd, { k: k2, prof: [0.7, 0.9, 1, 1, 0.96, 0.9, 0.85, 0.8], step: 0.12 });
+  s += F(path([[250, -60], [190, 300], [215, 700], [300, 1000], [420, 1200], [820, 1200], [930, 1000], [1010, 700], [1010, 300], [960, -60]]), M.hairS);
+  // the nape
+  const neck = Q([[420, 560], [404, 760], [388, 960], [352, 1130], [262, 1270], [90, 1392], [-60, 1450], [-60, 1990], [1140, 1990], [1140, 1430], [1010, 1370], [896, 1262], [842, 1120], [826, 960], [826, 760], [820, 560]]), nd = path(neck), id = KU.uid("n");
+  const R0 = 235 * ease(grey), frost = (r, sd, sp) => path(Array.from({ length: 46 }, (_, i) => { const a = i / 46 * TAU, sp2 = i % 2 ? 0.06 + sp * 1.25 * hash(sd + i * 1.9) ** 2 : -0.02 - 0.06 * hash(sd + i), q = r * (0.74 + sp2 + 0.07 * Math.sin(a * 3 + sd)); return [X + Math.cos(a) * q, Y + 6 + Math.sin(a) * q * 1.05, i % 2]; }));
+  let inn = F(path(Q([[300, 480], [420, 640], [452, 900], [436, 1130], [360, 1290], [180, 1420], [-80, 1480], [-80, 480]])), sk.s, 0.55) + F(path(Q([[700, 760], [790, 860], [796, 1050], [850, 1220], [960, 1350], [1140, 1440], [1140, 700]])), sk.l, 0.5) + F(path(Q([[380, 560], [860, 560], [850, 800], [742, 800], [640, 852], [560, 816], [450, 836], [370, 800]])), sk.s, 0.6);
+  if (R0 > 4) { inn += F(frost(R0 * 1.16, 5, 0.6), gk.s, 0.55) + F(frost(R0, 11, 0.5), gk.f) + F(frost(R0 * 0.5, 17, 0.5), gk.s, 0.4); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3, r1 = R0 * (1.05 + 0.4 * hash(i * 3.7)), b = a + 0.24 * (hash(i * 5.1) - 0.5) * 2; inn += taperLine([[X + Math.cos(a) * R0 * 0.35, Y + 20 + Math.sin(a) * R0 * 0.4], [X + Math.cos(b) * R0 * 0.8, Y + 20 + Math.sin(b) * R0 * 0.86], [X + Math.cos(a) * r1, Y + 20 + Math.sin(a) * r1 * 1.08]], 7, { col: gk.s, a: 0, b: 0.8, op: 0.8 }); } }
+  // the spine's soft furrow, two sinews, one crease at the base
+  inn += [[[520, 930], [512, 1080], [470, 1240]], [[716, 930], [728, 1080], [776, 1240]]].map((l) => taperLine(Q(l), 13, { col: sk.s, a: 0.5, b: 0.6, op: 0.7 })).join("") + F(path(Q([[628, 1090], [646, 1180], [650, 1320], [636, 1440], [612, 1440], [606, 1320], [612, 1180]])), sk.s, 0.22);
+  s += `<clipPath id="${id}"><path d="${nd}"/></clipPath><path d="${nd}" fill="${sk.f}"/><g clip-path="url(#${id})">${inn}</g>` + ink(path(neck.slice(0, 8), false), w) + ink(path(neck.slice(9), false), w);
+  // the collar
+  const cl = Q([[-60, 1500], [80, 1486], [230, 1500], [400, 1552], [560, 1590], [700, 1592], [860, 1552], [1000, 1500], [1140, 1478], [1140, 1990], [-60, 1990]]), cf = kid ? M.blo : who === "kun" ? M.gown : M.keb, cd = kid ? M.bloD : who === "kun" ? M.gownD : M.kebD, cp = kid ? M.bloPat : who === "kun" ? M.gownPat : M.kebPat;
+  const edge = lobes(Q([[-60, 1500], [70, 1488], [210, 1498], [350, 1536], [490, 1576], [630, 1592], [770, 1576], [910, 1532], [1040, 1490], [1140, 1478]]), 34, 1).map((p) => [p[0], p[1], p[2]]), top = kid ? cl.slice(0, 9) : edge, cd2 = path([...top, [1140, 1990, 1], [-60, 1990, 1]]), ci = KU.uid("n");
+  s += F(path([...top.map((p) => [p[0] + 6, p[1] - 26]), [1140, 1700], [-60, 1700]]), sk.s, 0.55) + `<clipPath id="${ci}"><path d="${cd2}"/></clipPath><path d="${cd2}" fill="${cf}"/><g clip-path="url(#${ci})">` + F(path([[-60, 1500], [200, 1560], [330, 1700], [300, 1990], [-60, 1990]]), cd, 0.6) + `<path d="${path(top.map((p) => [p[0], p[1] + (kid ? 34 : 26)]), false)}" fill="none" stroke="${cp}" stroke-width="${kid ? 10 : 34}" opacity="0.7"/>` + (kid ? [180, 330, 480, 630, 780, 930].map((x, i) => motif("flower", x, 1690 + 24 * Math.sin(i * 2), 0, 96, cp)).join("") : [[150, 1760, 34], [390, 1810, 16], [630, 1830, 0], [870, 1806, -16], [1040, 1750, -34]].map(([x, y, a]) => motif("sprig", x, y, a, 230, cp)).join("") + [270, 510, 750, 960].map((x, i) => motif("dot", x, 1700 + 30 * (i % 2), 0, 26, cp)).join("")) + `</g>` + ink(path(top, false), w);
+  // the hairline: a dark mass combed up and away, its lower edge in small points, with a few fine hairs on the skin
+  const edgeH = [[330, 560], [352, 690], [384, 772], [406, 836, 1], [424, 824], [470, 842], [500, 872, 1], [516, 852], [566, 864], [604, 896, 1], [620, 864], [664, 858], [700, 878, 1], [712, 850], [756, 836], [792, 850, 1], [816, 790], [850, 690], [880, 560]].map((p) => (kid ? Q([p])[0] : p));
+  s += F(path([[210, -80], [230, 300], ...edgeH, [990, 300], [1000, -80]]), M.hair);
+  for (let i = 0; i < 13; i++) { const v = i / 12, x0 = lerp(400, 822, v), y0 = 800 - 30 * Math.sin(v * 9) - 60 * Math.abs(v - 0.5), x1 = lerp(300, 900, v); s += taperLine([[x0, y0], [lerp(x0, x1, 0.5) + 20 * Math.sin(i), 560], [x1 + 30 * Math.sin(i * 2.1), 280], [lerp(260, 950, v), -40]], 15 + 8 * hash(i), { col: M.sheen, a: 0.5, b: 0.05, op: 0.75 }); }
+  for (let i = 0; i < 11; i++) { const x0 = 420 + i * 36 + 12 * hash(i), y0 = 862 + 22 * Math.sin(i / 10 * Math.PI) + 10 * hash(i * 2), up = (o.lift ?? 0) * (0.6 + 0.6 * hash(i * 7)), ln = 60 + 70 * hash(i * 3.1), a = lerp(90 + (hash(i * 9) - 0.5) * 60, 90 + (hash(i * 9) - 0.5) * 150 + (x0 < X ? 70 : -70), up) + 3 * Math.sin(t * 2.1 + i), dx = Math.cos(a * D), dy = Math.sin(a * D); s += taperLine([[x0, y0 - 16], [x0 + dx * ln * 0.5 + 8 * Math.sin(i * 3), y0 + dy * ln * 0.5], [x0 + dx * ln, y0 + dy * ln]], 6, { col: M.hair, a: 0, b: 0.9 }); }
+  // the locks at both sides
+  const sideR = [[[930, -60], [980, 240], [950, 560], [900, 820], [930, 1090], [990, 1340], [980, 1700], [1010, 2300]], [[1040, -60], [1080, 260], [1040, 600], [1010, 880], [1050, 1160], [1090, 1420], [1060, 1800], [1090, 2300]], [[850, -80], [900, 160], [880, 420], [850, 640], [842, 860], [880, 1080], [900, 1400], [890, 2300]]];
+  const sideL = [[[150, -60], [120, 260], [180, 560], [230, 760], [190, 960], [120, 1180], [110, 1600], [60, 2300]], [[260, -80], [250, 200], [290, 460], [330, 640], [316, 800], [250, 960], [200, 1250], [150, 2300]]];
+  const ov = o.hairOver ?? 0; let front = L0(sideR[1], 190, 1) + L0(sideR[0], 180, 2) + (kid || ov ? L0(sideL[0], 190, 3) : "");
+  if (kid) front += L0(sideL[1], 130, 4) + L0(sideR[2], 120, 5);
+  s += front;
+  if (ov > 0) for (const [i, x, sd, wd] of [[0, 300, -1, 170], [1, 960, 1, 160], [2, 420, -1, 170], [3, 850, 1, 165], [4, 545, -1, 165], [5, 735, 1, 165]]) {   // fingers part the hair: the locks bow away from the nail
+    const near2 = i > 3 ? 1 : i > 1 ? 0.7 : 0.3, gapW = (lerp(20, 118, ease((u - 0.05) / 0.35)) + (1 - ov) * 300) * near2 * sd, wv = (j) => 14 * Math.sin(i * 2.1 + j);
+    s += L0([[x - sd * 20, -60], [x + wv(1), 240], [x + gapW * 0.35 + wv(2), 540], [x + gapW * 0.95, 820], [x + gapW * 1.1, 1040], [x + gapW * 0.8 + wv(4), 1290], [x + gapW * 0.3 + wv(5), 1620], [x + wv(6), 2300]], wd, 7 + i); }
+  // the nail and its shadow on the skin
+  const nk = 470 * (kid ? 1.15 : 1), pushIn = o.push ?? 0, moving = mode === "set" && u < 0.72, feel = mode === "set" ? ease(u / 0.42) : 1, ang = kid ? -100 : -111;
+  const ex = X + (moving ? (1 - feel) * 90 * Math.cos(u * 26) - (1 - ease((u - 0.45) / 0.2)) * 70 : 0), ey = Y + (moving ? (1 - feel) * 60 * Math.sin(u * 21) + (1 - ease((u - 0.45) / 0.2)) * 60 : 0);
+  const N = nail({ x: ex, y: ey, ang, k: nk, out, bent, bend: 1, small: kid, point: moving, glint: o.glint ?? 1, moon: o.moon });
+  if (!moving) s += F(path([[X - 30, Y - 8], [X + 6, Y - 26], [X + 40, Y - 4], [X + 34, Y + 30], [X - 4, Y + 38], [X - 34, Y + 20]]), mixc(sk.s, grey > 0.3 ? gk.s : sk.s, 1), 0.75) + taperLine([[X + 4, Y + 16], [lerp(X, N.head[0], 0.5) + 26, lerp(Y, N.head[1], 0.5) + 66], [N.head[0] + 40, N.head[1] + 96]], 40, { col: sk.s, op: 0.5, a: 0.2, b: 0.5 }) + taperLine([[X - 26, Y + 24], [X + 6, Y + 40], [X + 36, Y + 20]], 9, { a: 0.5, b: 0.5, op: 0.8 });
+  // the skin closes over the foot of the shaft like cloth round a pin: a soft lip, no wound
+  const fs = grey > 0.25 ? gk : sk, lip = moving ? "" : F(path([[X - 34, Y - 2], [X - 14, Y + 3], [X + 14, Y + 4], [X + 38, Y - 4], [X + 34, Y + 26], [X, Y + 34], [X - 32, Y + 24]]), fs.f) + taperLine([[X - 30, Y - 3], [X - 4, Y + 7], [X + 34, Y - 4]], 8, { a: 0.4, b: 0.4 });
+  const nailS = N.svg + lip; let hold = "", tip = null;
+  const handOn = (pose, extra, size = "child", hk = 1060) => {
+    const g = extra.grip, an = extra.ang ?? 0, base = { ...extra, k: hk, size, w, ang: an, skin: skinOf(extra.grey ?? 0), detail: 1 }, W = wristFor(pose, base), nd2 = (natural(pose, { to: extra.to, u: extra.u }) + an) * D * 0.72, S = [W[0] - Math.cos(nd2) * 1200, W[1] - Math.sin(nd2) * 1200 + 60];
+    const A = arm({ from: S, to: W, k: hk, size, sleeve: null, l: [0.6, 0.6], elbow: [lerp(S[0], W[0], 0.5), lerp(S[1], W[1], 0.5) + 20], lw: w, skin: base.skin, light: lt, w: 1, owner: "neck.hand", fore: 0.9, holding: true }), h = hand(pose, { ...base, x: W[0], y: W[1], fdir: A.dir, stub: A.stub, big: true, owner: "neck.hand" }); tip = h.at; return { arm: A.svg, under: h.under, over: h.over };
+  };
+  if (mode === "pinch" || mode === "pull") { const c = mode === "pinch" ? 1 - ease(u) : 0, h = handOn(mode === "pinch" ? "touch" : "pinch", { to: mode === "pinch" ? "pinch" : "pull", u: mode === "pinch" ? ease(u) : ease(u * 3), grip: [N.rim(-0.8)[0] + jx - 80 * c, N.rim(-0.8)[1] + jy + 34 * c], ang: 4 - 7 * (mode === "pull" ? jerk : 0) }); s += h.arm + h.under + nailS + h.over; }
+  else if (mode === "press" || mode === "slip" || mode === "set") { const e = mode === "slip" ? ease(u) : 0, q = mode === "set" ? ease((u - 0.5) / 0.18) : 1, h = handOn(mode === "set" ? "pull" : "thumbPress", { to: "thumbPress", u: q, grip: [lerp(N.rim(-0.8)[0], N.top[0], q) + jx + 74 * e, lerp(N.rim(-0.8)[1], N.top[1], q) + jy + 60 * e], ang: 20 + 14 * e, under: [] }); s += (q > 0.5 ? nailS + h.arm + h.over : h.arm + nailS + h.over); }
+  else if (mode === "comb") {   // the comb comes down through the hair; a tooth takes the small nail and tugs
+    const dn = ease(u / 0.6), tug = ease((u - 0.62) / 0.12) * (1 - 0.35 * ease((u - 0.8) / 0.2)), ck = 1180, U = ck / 262, a = -28 * D, px = 84.4, py = 58, tx = (px * Math.cos(a) - py * Math.sin(a)) * U, ty = (px * Math.sin(a) + py * Math.cos(a)) * U, gx = N.head[0] + 6 - tx + 10 * tug, gy = N.head[1] - ty - (1 - dn) * 420 + 20 * tug;
+    s += nailS + comb(gx, gy, -28, ck); const h = handOn("holdComb", { grip: [gx, gy], ang: 14 }, "woman", 900); s += h.arm + h.under + h.over;
+    for (let i = 0; i < 4; i++) s += taperLine([[X - 90 + i * 54, 700], [N.head[0] - 30 + i * 22, N.head[1] - 40 + 10 * i], [X - 130 + i * 80, Y + 150 + 30 * i]], 10, { col: M.hair, b: 0.6 });
+  } else s += nailS;
+  return { svg: s, at: { nail: N.head, entry: [ex, ey], hand: tip } };
 }
