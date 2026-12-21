@@ -3,7 +3,8 @@ import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import * as LD from "../../legend-dg-look.mjs";
 import * as B from "./dg-parents.mjs";
-import { mamaHead, papaHead, blinkAt } from "./dg-heads.mjs";
+import { mamaHead, papaHead, girlHead } from "./dg-heads.mjs";
+import { girlBody } from "./dg-girl.mjs";
 const REF = "/home/user/viral-engine/storyboards/series/legend/doppelganger/design/ref/";
 const box = (Q, f = "#4a3024", g = "#5a6ea8") => { const c = Q.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), d = (z) => "M" + Q.map((p) => p.map((v, i) => (c[i] + (v - c[i]) * z).toFixed(1)).join(",")).join("L") + "Z"; return `<path d="${d(1)}" fill="${f}" stroke="#1c1424" stroke-width="6" stroke-linejoin="round"/><path d="${d(0.78)}" fill="${g}" stroke="#1c1424" stroke-width="4"/>`; };
 export function person(who, pose, st, h = {}) {
@@ -33,6 +34,13 @@ const SHEETS = {
   "hands-letgo"() {
     const V = [["hold", { squeeze: 0 }], ["squeeze", { squeeze: 1 }], ["6 f", { open: 0.23 }], ["12 f", { open: 0.46 }], ["18 f", { open: 0.7 }], ["26 f", { open: 1 }], ["gone", { open: 1, away: 0.75 }]], L = V.map(([l, o]) => [l, B.holdHands({ p: [250, 285], k: 360, t: 0.4, ...o }).svg, "#6c3a34"]);
     return grid(L, 4, 540, 540);
+  },
+  contacts() {   // Mama with K2's girl: which hand holds what
+    const w = 500, h = 900, k = 150, L = [], girl = (pose, x, o = {}, hd = {}) => { const kg = k * 28.5 / 27.5, b = girlBody(pose, { x, y: 1010, k: kg, t: 0.6, ...o }), H = girlHead({ expr: "fear", t: 0.6, ...b.at.headAt, ...hd }); return { pre: H.back + b.back + b.front + H.front + (b.handsUnder ?? ""), hands: b.hands, all: H.back + b.back + b.front + H.front + (b.handsUnder ?? "") + b.hands, b }; };
+    const M = (pose, st, hd) => { const b = B.mamaBody(pose, { x: 330, y: 1010, k, t: 0.6, ...st }), H = mamaHead({ expr: "guard", t: 0.6, seed: 3, ...b.at.headAt, ...hd }); return { b, pre: H.back + b.back + b.front + H.front, hands: b.handsUnder + b.hands }; };
+    { const g = girl("stand", 195), m = M("frontHand", { point: [195 - 0.5 * k, 1010 - 3.5 * k] }); L.push(["frontHand", m.pre + g.all + m.hands]); } { const g = girl("back", 195), m = M("back", { point: [195 - 0.5 * k, 1010 - 3.5 * k] }); L.push(["back", g.all + m.pre + m.hands]); }
+    { const g = girl("stand", 215), m = M("guard", { step: 1 }); L.push(["guard", g.all + m.pre + m.hands]); } { const m = M("letGo", { pull: 0.4 }), g = girl("handUp", 130, { u: 0 }); L.push(["letGo .4", m.pre + g.all + m.hands]); }
+    return grid(L, 4, w, h);
   },
   hug() {
     const s = B.hug28({ x: 398, y: 1622, k: 192, t: 0.4 }), W = 700, H = 1000; console.log("hug28 KB", Math.round(s.svg.length / 1024));
