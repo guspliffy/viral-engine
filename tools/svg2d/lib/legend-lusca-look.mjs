@@ -5,6 +5,7 @@
 //   mood(a, b = a, u = 0)   a, b = names in MOODS ("lantern" | "threat" | "deep" | "milk" | "empty"), u 0..1 = the way from a to b. Returns M.
 //   M     colours after the last mood(), always the same object. Every set / prop / creature / person colour comes from M or E; no hex elsewhere.
 //   E     constant colours: lantern, lanternCore, glint, iris, irisD, pupil, rope, ropeD, lantRim, warmRim (4 px edge on what the falling light passes), halo (its round glow), moonRim, silver, silverD, ink
+//   spare(x, y, r)   a burning light keeps its own colour: the next grade() leaves a round soft hole there (SEA.sea does it for SHAFT; resetIds() clears it; one light a frame)
 //   threat()  0..1 of the last mood (lantern .25, threat .8, deep 1, milk .2, empty .6)
 //   KEYS  sky0 sky1 sky2 cloud star moonDisc moonHalo | sand sandD sandLit reef reefLit coral | waterPale waterMid waterFar milk milkD foam foamD glint |
 //         underTop underMid underDeep ray bubble | hole holeRim holeWall holeWallLit ledge1 ledge2 ledge3 (the shaft's rock, near .. deep) | palm shore roof |
@@ -17,7 +18,7 @@ const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 
 export const MOODS = { lantern: 0, threat: 1, deep: 2, milk: 3, empty: 4 };
 const TH = [0.25, 0.8, 1, 0.2, 0.6];
-const GRADE = ["#ffffff", "#d3d2f4", "#b4b6ea", "#eef2fa", "#e6eaf6"];
+const GRADE = ["#ffffff", "#d3d2f4", "#b4b6ea", "#e4ebf6", "#dde4f2"];
 //  [key, lantern, threat, deep, milk, empty]: the only place for hex colours
 const TABLE = [
   ["sky0", "#241c5c", "#16143e", "#0c0c26", "#1d1f5e", "#1a1d54"], ["sky1", "#3f3488", "#28276a", "#12133a", "#2b3479", "#272f6c"], ["sky2", "#6f5aa8", "#3f4790", "#1a1c4c", "#3b4f96", "#374888"],
@@ -30,7 +31,7 @@ const TABLE = [
   ["underTop", "#2f8f9a", "#23708c", "#122c5c", "#34889a", "#33788e"], ["underMid", "#1f5a86", "#183f70", "#0c1a44", "#235f88", "#225278"], ["underDeep", "#161f5a", "#101546", "#070a26", "#182c62", "#162654"],
   ["ray", "#8fd8cc", "#6ab0c8", "#2c4c88", "#a2d4cc", "#92b8c4"], ["bubble", "#dff6f0", "#bfe0ee", "#6a8ccc", "#dcf0ee", "#d2e2ea"],
   ["hole", "#0a0f2a", "#070a20", "#05060f", "#0d1238", "#0b1030"], ["holeRim", "#241f58", "#1a1846", "#0c0e2c", "#1f2a66", "#1c2558"], ["holeWall", "#2a2a68", "#1f2056", "#262a6e", "#25306e", "#212a60"], ["holeWallLit", "#5a4a8c", "#3f3f84", "#8a6a3a", "#3f5690", "#3a4e80"],
-  ["ledge1", "#3a3c9c", "#363a9a", "#34389a", "#34408e", "#303a80"], ["ledge2", "#282a74", "#252872", "#23266f", "#242e6c", "#212960"], ["ledge3", "#181c52", "#161b50", "#151a4e", "#161e4c", "#141b44"],
+  ["ledge1", "#3a3c9c", "#363a9a", "#4a4ea8", "#34408e", "#303a80"], ["ledge2", "#282a74", "#252872", "#323579", "#242e6c", "#212960"], ["ledge3", "#181c52", "#161b50", "#1e2455", "#161e4c", "#141b44"],
   ["palm", "#1c1a48", "#141438", "#0a0a20", "#151844", "#13163c"], ["shore", "#2a2560", "#1c1c4c", "#0c0c28", "#20255e", "#1d2154"], ["roof", "#33286a", "#221f54", "#0e0e2c", "#292c64", "#26295a"],
   ["hull", "#ece6da", "#c2c8d8", "#6a6a94", "#f4f4e8", "#d6dce2"], ["hullD", "#bdb0bf", "#8088ae", "#3a3a6a", "#b4ccc8", "#98a8b8"], ["stripe", "#d9604a", "#a84a62", "#5a3050", "#e0705a", "#a86a76"], ["stripeD", "#a8424c", "#73345a", "#3a2044", "#b45058", "#7c4e66"],
   ["plank", "#a8713f", "#6f5264", "#4a3040", "#a4845e", "#7c6c70"], ["plankD", "#6e4636", "#463656", "#281c34", "#74604e", "#564e60"], ["plankLit", "#e2a45a", "#94748a", "#a87840", "#d0b080", "#a0908e"], ["oar", "#c8935a", "#8a7088", "#4c3a54", "#c8a87c", "#948488"],
@@ -62,9 +63,11 @@ export function mood(a = "lantern", b = a, u = 0) {
 }
 mood();
 export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
-export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : `<rect width="${W}" height="${H}" fill="${c}" style="mix-blend-mode:multiply"/>`; };
+let SPARE = null;
+export const spare = (x, y, r) => { SPARE = x == null ? null : { x, y, r }; };
+export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : (SPARE ? `<radialGradient id="lugr" gradientUnits="userSpaceOnUse" cx="${n(SPARE.x)}" cy="${n(SPARE.y)}" r="${n(SPARE.r)}"><stop stop-color="#fff"/><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="${c}"/></radialGradient>` : "") + `<rect width="${W}" height="${H}" fill="${SPARE ? "url(#lugr)" : c}" style="mix-blend-mode:multiply"/>`; };
 export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
 export { INK, W, H, n, lerp, clamp, hash, mix };
 let UID = 0;
-export const resetIds = () => { UID = 0; };
+export const resetIds = () => { UID = 0; SPARE = null; };
 export const uid = (p = "") => `lu${p}${UID++}`;

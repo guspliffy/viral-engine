@@ -119,12 +119,12 @@ function wavelets(dense = 1, o = {}) {
   const T = new Tones(), lamp = C.o.lamp ?? (C.name.startsWith("BOAT") || C.name === "LINE" ? 1 - LU.threat() * 0.7 : 0), L0 = [178 + (C.o.dx ?? 0), C.o.dy ?? 0], road = C.vc.road;
   marks(Math.round(400 * dense), 40 + C.seed, { pow: o.pow, life: 3.4 }, (p, q, i, e, sd) => {
     const g = graze(q), inH = rOf(p) < 690, L = clamp(q.s * (14 + 44 * Math.pow(hash(sd + 3), 1.8)), 16, 270) * (0.55 + 0.45 * e) * (o.L ?? 1), w = Math.max(1.6, L * lerp(0.05, 0.12, g) * (0.6 + 0.7 * hash(sd + 4))) * e, a = L * 0.11 * (hash(sd + 5) - 0.15);
-    const roll = hash(sd + 6), warm = lamp > 0.15 && Math.hypot(p[0] - L0[0], p[1] - L0[1]) < 330 && hash(sd + 7) < 0.3 * lamp;
+    const sh = SHOAL(C.name), roll = hash(sd + 6) * (sh ? 0.92 : 1), warm = lamp > 0.15 && Math.hypot(p[0] - L0[0], p[1] - L0[1]) < 330 && hash(sd + 7) < 0.3 * lamp;
     T.add(warm ? "warm" : inH ? (roll < 0.34 ? "hd" : roll < 0.78 ? "hm" : roll < 0.93 ? "hp" : "gl") : roll < 0.36 ? "dk" : roll < 0.62 ? "md" : roll < 0.93 ? "pl" : "gl", wav(q.x, q.y, L, w, a));
-    if (road && Math.abs(q.x - panX(road)) < 60 + 200 * g && roll > 0.68) T.add("gl", wav(q.x + 6, q.y + w, L * 0.55, w * 0.8, a));
+    if (road && !sh && Math.abs(q.x - panX(road)) < 60 + 200 * g && roll > 0.68) T.add("gl", wav(q.x + 6, q.y + w, L * 0.55, w * 0.8, a));
   });
   const k = o.op ?? 1;
-  return T.svg([["dk", mix(M.waterMid, M.waterFar, 0.45), 0.5 * k], ["hd", M.hole, 0.65 * k], ["md", M.waterMid, 0.55 * k], ["hm", mix(M.waterMid, M.waterFar, 0.4), 0.62 * k], ["hp", M.waterPale, 0.6 * k], ["pl", M.milk, 0.62 * k], ["gl", M.glint, 0.85 * k], ["warm", mix(E.lantern, M.waterMid, 0.18), 0.8 * k]]);
+  return T.svg([["dk", mix(M.waterMid, M.waterFar, SHOAL(C.name) ? 0.8 : 0.45), (SHOAL(C.name) ? 0.6 : 0.5) * k], ["hd", M.hole, 0.65 * k], ["md", M.waterMid, 0.55 * k], ["hm", mix(M.waterMid, M.waterFar, 0.4), 0.62 * k], ["hp", M.waterPale, 0.6 * k], ["pl", SHOAL(C.name) ? M.milkD : M.milk, 0.62 * k], ["gl", M.glint, 0.85 * k], ["warm", mix(E.lantern, M.waterMid, 0.18), 0.8 * k]]);
 }
 // the moon's road: rows of short glints under the moon, wider toward us, broken over the hole, bent while the ring turns
 function moonRoad(mx, rows = 46) {
@@ -139,6 +139,15 @@ function moonRoad(mx, rows = 46) {
   }
   return T.svg([["b", M.milk, 0.75], ["a", M.glint, 0.95], ["in", mix(M.glint, M.waterMid, 0.35), 0.75]]);
 }
+// FLAT: the moon's glitter = ONE column of flat slivers under the moon, dense at the horizon, breaking up and gone before it reaches the figures
+function glitter(mx) {
+  const { t, hor, zoom: z } = C, T = new Tones(), x0 = panX(mx);
+  for (let i = 0, y = 7; y < 740; i++, y += 9 + y * 0.034) {
+    const u = y / 740, p = unproj(C.cam, clamp(x0, 0, 1080), hor + y * z, 0), d = p ? rOf(p) : 9e3, inH = d < 700; if (hash(i + 1301) < u * 0.45 || (inH && i % 3 === 0)) continue;
+    for (let j = 0; j < 2; j++) { const sd = 1310 + i * 7 + j * 3, tw = 0.5 + 0.5 * Math.sin(t * (1.6 + 1.7 * hash(sd)) + hash(sd + 1) * TAU); if (j && hash(sd + 2) < 0.35 + 0.4 * u) continue; const L = (62 + 92 * hash(sd + 3)) * (1 - 0.45 * u) * (0.7 + 0.4 * tw) * z, w = (4 + 6 * u) * (0.5 + 0.6 * tw) * z, bend = C.b.ring * 40 * Math.sin(y * 0.03 + t * 3) + C.b.swell * 14 * Math.sin(y * 0.04 - t * 2); T.add(inH ? "in" : hash(sd + 5) < 0.7 ? "a" : "b", wav(x0 + jit(sd + 4, 58 * z) + bend + 6 * Math.sin(t * 1.2 + i), hor + y * z + jit(sd + 6, 3), L, w, L * 0.02)); }
+  }
+  return T.svg([["b", M.milk, 0.8], ["a", M.glint, 0.95], ["in", mix(M.glint, M.waterMid, 0.45), 0.8]]);
+}
 // the net of light on the sand (stroke curves on the plane h, cells c cm); keep(x, y) says where; win = [x0, x1, y0, y1] plan
 function net(c, h, win, keep, w = 3, sd = 7) {
   const { cam, t } = C, R = c * 0.577, vx = (x, y) => { const k = Math.round((x / c) * 2) * 31.7 + Math.round(y / R * 2) * 113.3 + sd; return [x + jit(k, c * 0.15) + c * 0.1 * Math.sin(t * 1.25 + hash(k + 1) * TAU), y + jit(k + 2, c * 0.15) + c * 0.1 * Math.cos(t * 1.05 + hash(k + 3) * TAU)]; };
@@ -152,6 +161,29 @@ function net(c, h, win, keep, w = 3, sd = 7) {
 }
 const netSvg = ([a, b, w], col, op) => S(a, col, w * 0.6, op * 0.8) + S(b, col, w * 1.25, op);
 
+// the shallows by night (FLAT, FLAT-E, CLEAR): flat wavy bands of light instead of closed cells. Rows across the view, closer together toward the horizon; they swell, part and glide, never pop
+const SHOAL = (name) => name.startsWith("FLAT") || name === "CLEAR";
+function bandsD() {
+  const { cam, base, t, hor0, o } = C, turned = o.over && (o.over.C || o.over.yaw != null || o.over.pitch != null), xa = turned ? -500 : -90, xb = turned ? 1580 : 1170, yb = turned ? 2500 : 1960; let a = "", b = "";
+  for (let y = hor0 + 26, i = 0; y < yb; i++) {
+    const dy = y - hor0, gap = 10 + dy * 0.036, wl = 150 + dy * 0.44, st = Math.max(34, wl / 5), W0 = clamp(gap * 0.27, 2.6, 14), p1 = hash(i + 1201) * TAU, p2 = hash(i + 1202) * TAU, p3 = hash(i + 1203) * TAU; let up = [], dn = [];
+    const flush = () => { if (up.length > 2) { const all = up.concat(dn.reverse()), m = all.map((p, k) => { const q = all[(k + 1) % all.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }), d = `M${r0(m.at(-1)[0])},${r0(m.at(-1)[1])}` + all.map((p, k) => `Q${r0(p[0])},${r1(p[1])} ${r0(m[k][0])},${r0(m[k][1])}`).join("") + "z"; if (i % 2) a += d; else b += d; } up = []; dn = []; };
+    for (let x = xa; x <= xb; x += st) {
+      const w = clamp(0.42 + 0.75 * Math.sin((x / wl) * 2.3 + p3 + t * 0.42) + 0.25 * Math.sin((x / wl) * 5.1 - p1 - t * 0.6)), yy = y + gap * (0.36 * Math.sin((x / wl) * 6.1 + p1 + t * 0.7) + 0.2 * Math.sin((x / wl) * 10.7 + p2 - t * 0.95));
+      const g = unproj(base, x, yy, -46); if (!g || !outside(g[0], g[1]) || cam.depth(g) < 26) { flush(); continue; } const q = cam.project(g); if (q.x < -260 || q.x > 1340 || q.y > 2040 || q.y < -60) { flush(); continue; }
+      const h = 0.5 * W0 * C.zoom * w; up.push([q.x, q.y - h - 0.2]); dn.push([q.x, q.y + h + 0.2]); if (w === 0) { flush(); up.push([q.x, q.y - 0.2]); dn.push([q.x, q.y + 0.2]); }
+    }
+    flush(); y += gap;
+  }
+  return [a, b];
+}
+const caustics = (net, op) => (SHOAL(C.name) ? P(net[0], M.sandLit, op) + P(net[1], M.sandLit, op * 0.8) : netSvg(net, M.sandLit, op));
+// the soft pool of pale sand round the figures: stepped wavy patches, no edge you can point at. [x, y, r] plan cm, default the view's place; false = none
+function sandPool() {
+  const v = C.o.pool ?? BOT[C.name].pool; if (!v) return ""; const [x, y, r] = v, p = [x, y, -48]; if (C.cam.depth(p) < 40) return ""; const q = C.cam.project(p), R = r * q.s; let s = "";
+  for (const [k, op] of [[1.28, 0.16], [1.08, 0.2], [0.88, 0.24], [0.66, 0.3]]) s += P(curve(Array.from({ length: 26 }, (_, i) => { const an = (i / 26) * TAU, f = R * k * (1 + 0.07 * Math.sin(an * 3 + k * 9 + C.t * 0.5) + 0.05 * Math.sin(an * 7 - k * 5 - C.t * 0.8)); return [q.x + Math.cos(an) * f, q.y + Math.sin(an) * f * 0.62]; }), true, 0.5), M.sand, op);
+  return s;
+}
 // ---------------------------------------------------------------- sky, moon, clouds, shore (painted in px of the untouched view; a pushed camera carries them along)
 function moonDisc(x, y, r) {
   const c = (rr, sd, a = 0.01, cx = x, cy = y) => curve(Array.from({ length: 16 }, (_, i) => { const an = (i / 16) * TAU, q = rr * (1 + jit(sd + i, a)); return [cx + Math.cos(an) * q, cy + Math.sin(an) * q]; }), true, 0.5), cr = mix(M.moonDisc, M.moonHalo, 0.28);
@@ -192,7 +224,7 @@ function shore(y) {
 const windowGlint = () => { const { vc, t } = C; if (vc.house == null || C.hor == null) return ""; const x = panX(vc.house); let d = ""; for (let i = 0; i < 6; i++) d += wav(x + 5 * Math.sin(t * 1.7 + i * 2), C.hor + 14 + i * i * 2.6 + i * 9, (18 + 5 * i) * (0.7 + 0.4 * Math.sin(t * 2.3 + i * 1.7)), 4.4, 1); return P(d, E.lantern, 0.75); };
 function sky() {
   if (C.hor == null || C.hor < -30) return ""; const y = C.hor0, z = C.zoom, moved = Math.abs(C.hor - y) > 0.5 || z !== 1 || C.v.cx !== LP.VIEWS[C.name].cx;
-  const body = skyBands(y) + stars(y * 0.9) + clouds(Math.min(70, y * 0.2), y * 0.86, y > 420 ? 6 : 3) + (C.vc.moon ? moonDisc(...C.vc.moon) : "") + shore(y);
+  const body = skyBands(y) + stars(y * 0.9, SHOAL(C.name) ? 19 : 26) + clouds(Math.min(70, y * 0.2), y * 0.86, y > 420 ? 6 : 3) + (C.vc.moon ? moonDisc(...C.vc.moon) : "") + shore(y);
   return moved ? `<g transform="translate(${n(C.v.cx - LP.VIEWS[C.name].cx * z)},${n(C.hor - y * z)}) scale(${z.toFixed(4)})">${body}</g>` : body;
 }
 
@@ -225,7 +257,7 @@ function arcMark(T, tone, r, an, sw, th, fall = 0, hf = surfH) {
 // the swell: glassy steps climb over the hole, long highlights slide off the dome
 function swellSvg() {
   const { b, t } = C; if (b.swell < 0.02) return ""; let s = ""; const a = b.swell, rs = C.name === "HIGH" ? [640, 500, 360, 210] : [697, 610, 500, 380, 250];
-  rs.forEach((r, i) => { s += P(ring3(r * (1 + 0.012 * Math.sin(t * 2 + i)), surfH, 0.012, i + 3, 0, 0, 1.4), isLow() ? mix(M.waterMid, M.waterPale, 0.2 + 0.16 * i) : mix(M.waterMid, M.milk, 0.05 + 0.15 * i), (isLow() ? 0.13 : 0.62) * a); });
+  rs.forEach((r, i) => { s += P(ring3(r * (1 + 0.012 * Math.sin(t * 2 + i)), surfH, 0.012, i + 3, 0, 0, 1.4), isLow() ? mix(M.waterMid, M.waterPale, 0.2 + 0.16 * i) : mix(M.waterMid, M.milk, SHOAL(C.name) ? 0.02 + 0.055 * i : 0.05 + 0.15 * i), (isLow() ? 0.13 : 0.62) * a); });
   const T = new Tones(); for (let k = 0; k < 7; k++) { const u = fr(t * 0.24 + k / 7), r = 90 + 1050 * u, e = Math.sin(Math.PI * u) * a; for (let j = 0; j < 9; j++) { const sd = k * 31 + j * 7 + 300; arcMark(T, j % 3 ? "p" : "g", r * (1 + jit(sd + 2, 0.04)), (j / 9) * TAU + hash(sd) * 0.9 + k, 0.1 + 0.16 * hash(sd + 1), (5 + 9 * hash(sd + 3)) * e); } }
   return s + T.svg([["p", M.milk, 0.6], ["g", M.glint, 0.9]]);
 }
@@ -286,10 +318,11 @@ export function rings(list, t = 0, sq = 0.3) {
 const isLow = () => C.name.startsWith("BOAT") || C.name === "LINE";
 function waterBase() {
   const { hor, v, name } = C; let s = "";
-  const tones = [M.waterFar, mix(M.waterFar, M.waterMid, 0.55), M.waterMid, mix(M.waterMid, M.waterPale, 0.55), M.waterPale, mix(M.waterPale, M.milkD, 0.3), mix(M.waterPale, M.milkD, 0.55)], cut = [0, 0.03, 0.085, 0.17, 0.32, 0.55, 0.85];
+  const sh = SHOAL(name), tones = sh ? [M.waterFar, mix(M.waterFar, M.waterMid, 0.35), mix(M.waterFar, M.waterMid, 0.7), M.waterMid, mix(M.waterMid, M.waterPale, 0.35), mix(M.waterMid, M.waterPale, 0.7), M.waterPale] : [M.waterFar, mix(M.waterFar, M.waterMid, 0.55), M.waterMid, mix(M.waterMid, M.waterPale, 0.55), M.waterPale, mix(M.waterPale, M.milkD, 0.3), mix(M.waterPale, M.milkD, 0.55)], cut = [0, 0.03, 0.085, 0.17, 0.32, 0.55, 0.85];
   if (hor == null) s += `<rect width="1080" height="1920" fill="${mix(M.waterPale, M.waterMid, 0.45)}"/>` + P(ring3(1420, -50, 0.09, 14), mix(M.waterPale, M.milkD, 0.12)) + reefPatches();
-  else tones.forEach((c, i) => { const y = hor + cut[i] * v.F; if (y > 1920) return; const amp = i ? 3 + i * 5 : 0; s += P(y < 0 ? "M0,0H1080V1920H0Z" : `M-10,1930V${r0(y)}` + Array.from({ length: 8 }, (_, j) => `Q${r0(-10 + j * 140 + 70)},${r0(y + (j % 2 ? amp : -amp) + amp * 0.5 * Math.sin(C.t * 0.7 + j + i))} ${r0(-10 + (j + 1) * 140)},${r0(y)}`).join("") + "V1930Z", c); });
-  if (!isLow()) s += P(ring3(1330, -30, 0.05, 11), mix(M.waterPale, M.milkD, 0.3), 0.7) + P(ring3(1060, -30, 0.04, 12), mix(M.waterPale, M.milkD, 0.55), 0.8);
+  else tones.forEach((c, i) => { const y = hor + cut[i] * v.F * (name === "CLEAR" ? 2.2 : 1); if (y > 1920) return; const amp = i ? 3 + i * 5 : 0; s += P(y < 0 ? "M0,0H1080V1920H0Z" : `M-10,1930V${r0(y)}` + Array.from({ length: 8 }, (_, j) => `Q${r0(-10 + j * 140 + 70)},${r0(y + (j % 2 ? amp : -amp) + amp * 0.5 * Math.sin(C.t * 0.7 + j + i))} ${r0(-10 + (j + 1) * 140)},${r0(y)}`).join("") + "V1930Z", c); });
+  if (sh) s += P(ring3(1060, -30, 0.04, 12), M.waterPale, 0.28);
+  else if (!isLow()) s += P(ring3(1330, -30, 0.05, 11), mix(M.waterPale, M.milkD, 0.3), 0.7) + P(ring3(1060, -30, 0.04, 12), mix(M.waterPale, M.milkD, 0.55), 0.8);
   return s;
 }
 function reefPatches() {   // HIGH: dark coral gardens in the pale flats
@@ -297,7 +330,7 @@ function reefPatches() {   // HIGH: dark coral gardens in the pale flats
   return P(a, mix(M.waterMid, M.reef, 0.3), 0.75) + P(b, mix(M.waterMid, M.reef, 0.65), 0.8);
 }
 function holeSvg() {   // the shallows' bright lip, the rock edge, the black
-  const { b, name } = C, low = isLow(), h = low ? surfH(730, 0) : -20; let s = P(ring3(low ? 980 : 852, h - (low ? 0 : 6), 0.022, 21), mix(M.milkD, M.sandD, 0.3), 0.9) + P(ring3(low ? 900 : 826, h, 0.02, 22), mix(M.milk, M.sand, 0.5), 0.95) + P(ring3(low ? 860 : 800, h, 0.016, 23), mix(M.milk, M.sandLit, 0.45 + 0.5 * b.sink)) + P(ring3(716, h, 0.014, 24), mix(M.sandD, M.holeRim, 0.35)) + P(ring3(700, h, 0.012, 24), M.holeRim);
+  const { b, name } = C, low = isLow(), h = low ? surfH(730, 0) : -20; let s = P(ring3(low ? 980 : 852, h - (low ? 0 : 6), 0.022, 21), mix(M.milkD, M.sandD, SHOAL(name) ? 0.7 : 0.3), SHOAL(name) ? 0.7 : 0.9) + P(ring3(low ? 900 : 826, h, 0.02, 22), mix(M.milk, M.sand, 0.5), 0.95) + P(ring3(low ? 860 : 800, h, 0.016, 23), mix(M.milk, M.sandLit, 0.45 + 0.5 * b.sink)) + P(ring3(716, h, 0.014, 24), mix(M.sandD, M.holeRim, 0.35)) + P(ring3(700, h, 0.012, 24), M.holeRim);
   if (low) return s + P(ring3(684, surfH, 0.02, 25), mix(M.holeRim, M.waterFar, 0.5)) + P(ring3(560, surfH, 0.03, 26), mix(M.hole, M.waterFar, 0.55)) + P(ring3(330, surfH, 0.05, 27), mix(M.hole, M.waterFar, 0.42));
   const id = LU.uid("hw"); s += `<clipPath id="${id}"><path d="${ring3(700, h, 0.012, 24)}"/></clipPath><g clip-path="url(#${id})">` + P(ring3(692, -46, 0.02, 25), M.holeWall, 0.8) + P(ring3(686, -86, 0.02, 26), mix(M.holeWall, M.hole, 0.5)) + P(ring3(680, -135, 0.02, 27), M.hole);
   if (name === "HIGH") return s + P(ring3(560, -60, 0.03, 28), mix(M.hole, E.pupil, 0.6), 0.7) + S(Array.from({ length: 84 }, (_, i) => { const a = (i / 84) * TAU + jit(i + 60, 0.02), q = 690 - 60 * hash(i + 61), p = C.cam.project([Math.cos(a) * 704, Math.sin(a) * 704, -24]), w = C.cam.project([Math.cos(a + 0.015) * (q - 45), Math.sin(a + 0.015) * (q - 45), -60]); return `M${c2(p.x, p.y)}L${c2(w.x, w.y)}`; }).join(""), M.holeWallLit, 4.5, 0.5) + "</g>";
@@ -305,26 +338,27 @@ function holeSvg() {   // the shallows' bright lip, the rock edge, the black
   return s + S(d, M.hole, 4, 0.55) + "</g>";
 }
 const outside = (x, y) => Math.hypot(x, y) > 812;
-const BOT = {   // per view: moonlit pool [x, y, R, r], ripple window + step, net window + cell, stones [x, y, r cm]
-  FLAT: { pool: [1088, -28, 118, 84], win: [820, 1190, -260, 260], st: 17, cell: 22, rk: [[965, 130, 9], [1130, -125, 5], [1105, 96, 4], [1150, 42, 5], [940, -210, 10], [1010, 190, 9], [1000, -160, 6], [1160, -70, 3]] },
-  CLEAR: { pool: [1060, -45, 215, 150], win: [810, 1200, -330, 330], st: 23, cell: 30, rk: [[900, 90, 8], [985, 120, 6], [1130, -190, 8], [1150, 60, 5], [1000, -200, 9], [1100, 90, 4], [905, -160, 7], [1165, -90, 4]] },
+const BOT = {   // per view: pool of pale sand [x, y, r], ripple window + step, net window + cell, stones [x, y, r cm]
+  FLAT: { pool: [1080, -22, 74], win: [820, 1190, -260, 260], st: 17, cell: 22, rk: [[965, 130, 9], [1130, -125, 5], [1105, 96, 4], [1150, 42, 5], [940, -210, 10], [1010, 190, 9], [1000, -160, 6], [1160, -70, 3]] },
+  CLEAR: { pool: [1070, -50, 62], win: [810, 1200, -330, 330], st: 23, cell: 30, rk: [[900, 90, 8], [985, 120, 6], [1130, -190, 8], [1150, 60, 5], [1000, -200, 9], [1100, 90, 4], [905, -160, 7], [1165, -90, 4]] },
   RIM: { win: [820, 1300, -500, 380], st: 32, cell: 42, rk: [[900, 60, 8], [960, -120, 10], [860, 190, 7], [1010, 120, 9], [905, -60, 5]] },
-  "FLAT-E": { pool: [980, -60, 215, 150], win: [700, 1500, -560, 200], st: 32, cell: 42, rk: [[830, 120, 7], [900, -180, 10], [1010, 60, 9], [840, 20, 5], [1200, -300, 14], [860, 190, 4]] },
+  "FLAT-E": { pool: [982, -60, 82], win: [700, 1500, -560, 200], st: 32, cell: 42, rk: [[830, 120, 7], [900, -180, 10], [1010, 60, 9], [840, 20, 5], [1200, -300, 14], [860, 190, 4]] },
   HIGH: { win: [-1000, 1000, -1500, 1500], st: 85, cell: 105, rk: Array.from({ length: 34 }, (_, i) => { const a = hash(i + 91) * TAU, r = 900 + 900 * hash(i + 92); return [Math.cos(a) * r * 0.62, Math.sin(a) * r, 10 + 26 * hash(i + 93)]; }) },
 };
 function bottom() {   // what we see on the sand: the moonlit pool, ripples, stones, the net of light
   const { name, cam } = C, Q = BOT[name]; if (!Q) return ""; let s = ""; const F = name === "FLAT", HI = name === "HIGH", NEAR = F || name === "CLEAR", { win, st } = Q;
-  if (Q.pool) { const [x, y, R, r] = Q.pool; s += P(ring3(R, -48, 0.08, 31, x, y), mix(M.milkD, M.sandLit, 0.3), 0.5) + P(ring3(r, -48, 0.1, 32, x, y), mix(M.milk, M.sandLit, 0.45), 0.5); }
+  if (SHOAL(name)) s += sandPool();
   let d1 = "", d2 = "";
   for (let x = win[0], i = 0; x < win[1]; x += st * (0.75 + 0.5 * hash(i + 41)), i++) for (let y = win[2] + jit(i, st * 4); y < win[3]; y += st * 7) {
     const pts = []; for (let k = 0; k <= 4; k++) { const yy = y + k * st * 1.35, xx = x + Math.sin(yy / (st * 3.1) + i * 1.7) * st * 0.42 + (NEAR ? (yy * yy) / 2600 : 0), p = [xx, yy, LP.sandH(xx, yy)]; if (!outside(xx, yy) || cam.depth(p) < 40) break; const q = cam.project(p); pts.push([q.x, q.y]); }
     if (pts.length < 4 || pts.every((p) => p[0] < -40) || pts.every((p) => p[0] > 1120) || pts.every((p) => p[1] > 1960)) continue; const d = short(LU.taper(pts, 1.2, 1.2, (F ? 9 : HI ? 6 : 8) * clamp(pts[1][1] / 1400, 0.35, 1.2), i)); if (i % 2) d1 += d; else d2 += d;
   }
-  s += P(d1, M.sandD, HI ? 0.35 : 0.4) + P(d2, M.sandLit, HI ? 0.4 : 0.55);
+  s += SHOAL(name) ? P(d1 + d2, M.sandD, 0.32) : P(d1, M.sandD, HI ? 0.35 : 0.4) + P(d2, M.sandLit, HI ? 0.4 : 0.55);
   const rk = []; Q.rk.forEach(([x, y, r], i) => { const p = [x, y, LP.sandH(x, y)]; if (cam.depth(p) < 40) return; const q = cam.project(p); rk.push([q.x, q.y, r * q.s, i * 11 + 5]); }); s += stones(rk);
-  C.net = makeNet(); return s + netSvg(C.net, M.sandLit, HI ? 0.24 : NEAR ? 0.6 : name === "RIM" ? 0.3 : 0.5);
+  C.net = makeNet(); if (SHOAL(name)) { const id = LU.uid("bd"), dy = r1(clamp(10 * C.zoom, 8, 18)); return s + `<defs><path id="${id}a" d="${C.net[0]}"/><path id="${id}b" d="${C.net[1]}"/></defs>` + [[dy, mix(M.waterMid, M.waterFar, 0.4), 0.42, 0.34], [0, M.sandLit, 0.35, 0.28]].map(([q, col, oa, ob]) => `<g fill="${col}"${q ? ` transform="translate(0,${q})"` : ""}><use href="#${id}a" opacity="${oa}"/><use href="#${id}b" opacity="${ob}"/></g>`).join(""); }
+  return s + caustics(C.net, HI ? 0.24 : 0.3);
 }
-const makeNet = () => { const Q = BOT[C.name], HI = C.name === "HIGH"; return net(Q.cell, HI ? -50 : -46, Q.win, outside, C.name === "FLAT" || HI ? 4 : 5); };
+const makeNet = () => { if (SHOAL(C.name)) return bandsD(); const Q = BOT[C.name], HI = C.name === "HIGH"; return net(Q.cell, HI ? -50 : -46, Q.win, outside, C.name === "FLAT" || HI ? 4 : 5); };
 function lipDetail() {   // the bared lip: wet shine, runnels toward the hole, a foam edge that comes and goes
   if (!["RIM", "CLEAR", "FLAT-E"].includes(C.name)) return ""; const { t, cam, b } = C, T = new Tones();
   for (let i = 0; i < 70; i++) arcMark(T, i % 3 ? "d" : "l", 712 + 96 * hash(i + 201), (i / 70) * TAU + jit(i + 200, 0.04), 0.03 + 0.05 * hash(i + 202), 1.6 + 2 * hash(i + 203), 0, () => -20);
@@ -412,30 +446,39 @@ function underSvg() {
 }
 
 // ---------------------------------------------------------------- SHAFT
-export function shaft(d = 0, t = 0, o = {}) {   // where the lantern is at depth d 0..1
-  const cam = LP.camera("SHAFT", { over: o.over ?? {} }), z = 1250 * Math.pow(4.4, clamp(d)), sway = 46 * Math.sin(t * 1.1) * (1 - 0.6 * d), p = cam.project([sway, 26 * Math.cos(t * 0.9), -z]), fl = 1 + 0.05 * Math.sin(t * 13) + 0.03 * Math.sin(t * 23 + 1), on = o.light ?? 1;
-  return { x: p.x, y: p.y, s: p.s, k: p.s * LP.HH, z, d, on, r: lerp(430, 150, Math.pow(clamp(d), 0.8)) * fl * on, R: lerp(1500, 1050, d) * on, plan: [sway, 0, -z], lit: (x, y) => on * clamp(1 - Math.hypot(x - p.x, y - p.y) / (lerp(620, 260, d) * fl)) };
+const lightOf = (l) => (l == null ? { on: 1 } : typeof l === "number" ? { on: l } : { ...l, on: l.on ?? 1 });
+export function shaft(d = 0, t = 0, o = {}) {   // where the lantern is at depth d 0..1; light = brightness or { x, y, r, on }
+  const cam = LP.camera("SHAFT", { over: o.over ?? {} }), z = 1250 * Math.pow(4.4, clamp(d)), sway = 46 * Math.sin(t * 1.1) * (1 - 0.6 * d), p = cam.project([sway, 26 * Math.cos(t * 0.9), -z]), fl = 1 + 0.05 * Math.sin(t * 13) + 0.03 * Math.sin(t * 23 + 1), l = lightOf(o.light), on = l.on, x = l.x ?? p.x, y = l.y ?? p.y;
+  const plan = l.x == null && l.y == null ? [sway, 0, -z] : unproj(cam, x, y, -z) ?? [sway, 0, -z];
+  return { x, y, s: p.s, k: p.s * LP.HH, z, d, on, r: (l.r ?? lerp(260, 200, clamp(d))) * fl * Math.sqrt(on), R: lerp(1500, 1050, d) * on, plan, lit: (qx, qy) => on * clamp(1 - Math.hypot(qx - x, qy - y) / (lerp(620, 260, d) * fl)) };
 }
-function shaftSvg() {
-  const { cam, t, o } = C, L = shaft(o.d ?? 0, t, { light: o.light, over: o.over }); let s = `<rect width="1080" height="1920" fill="${mix(M.holeWall, M.reefLit, 0.35)}"/>`;
-  const zs = [60]; while (zs.at(-1) < 9000) zs.push(zs.at(-1) * 1.2 + 50); const N = 14, lit = (z) => L.on * Math.exp(-Math.pow((z - L.z * 1.05) / (L.z * 0.26 + 60), 2)) * (1 - 0.3 * L.d), wobR = (a, i) => 700 * (1 + 0.055 * Math.sin(a * 3 + i * 1.7) + 0.04 * Math.sin(a * 5 - i * 2.9) + 0.02 * Math.sin(a * 9 + i * 4.1));
+// the lantern's glow: smooth, round, five stops (the one exception to "no gradients"). halo = the warm air (plain blend, behind the boat), core = the flame (screen layer)
+function glow(L) {
+  if (L.on < 0.02) return ["", ""]; const g = LU.uid("gh"), h = LU.uid("gc"), core = Math.max(20, L.r * 0.14) * 1.35, grad = (id, col, st) => `<radialGradient id="${id}">` + st.map(([q, a]) => `<stop offset="${q}" stop-color="${col}" stop-opacity="${n(a * L.on)}"/>`).join("") + "</radialGradient>", disc = (id, r) => `<circle cx="${r1(L.x)}" cy="${r1(L.y)}" r="${r1(r)}" fill="url(#${id})"/>`;
+  return [grad(g, E.halo, [[0, 0.62], [0.2, 0.45], [0.45, 0.24], [0.72, 0.08], [1, 0]]) + disc(g, L.r), grad(h, E.lanternCore, [[0, 1], [0.6, 1], [0.76, 0.6], [0.9, 0.2], [1, 0]]) + disc(h, core)];
+}
+function shaftSvg() {   // solid stepped ledges like key-I7: every shelf = a pale lit edge, a flat top, a dark face; three flat blues going down into the black, more violet where the lantern passes
+  const { cam, t, o } = C, L = shaft(o.d ?? 0, t, { light: o.light, over: o.over }), RAMP = [M.ledge1, M.ledge1, mix(M.ledge1, M.ledge2, 0.5), M.ledge2, M.ledge2, mix(M.ledge2, M.ledge3, 0.5), M.ledge3, M.ledge3, mix(M.ledge3, M.hole, 0.35), mix(M.ledge3, M.hole, 0.6), mix(M.ledge3, M.hole, 0.8), M.hole], tone = (i) => RAMP[Math.max(0, Math.min(RAMP.length - 1, i))]; let s = `<rect width="1080" height="1920" fill="${M.ledge1}"/>`;
+  const zs = [40]; while (zs.at(-1) < 9000) zs.push(zs.at(-1) * 1.24 + 70); const lit = (z) => L.on * Math.exp(-Math.pow((z - L.z * 1.05) / (L.z * 0.3 + 60), 2)), wobR = (a, i) => 700 * (1 + 0.06 * Math.sin(a * 3 + i * 1.7) + 0.045 * Math.sin(a * 5 - i * 2.9) + 0.02 * Math.sin(a * 9 + i * 4.1));
   zs.forEach((z, i) => {
-    const deep = clamp(i / (zs.length - 4)), wall = mix(mix(M.holeWall, M.reefLit, 0.85 * (1 - deep)), M.hole, Math.pow(deep, 1.6) * 0.92), z2 = zs[i + 1] ?? z * 1.4, k = lit((z + z2) / 2), base = mix(wall, M.holeWallLit, 0.3 * k);
-    { const pts = Array.from({ length: 60 }, (_, m) => { const a = (m / 60) * TAU, q = wobR(a, i); return [Math.cos(a) * q, Math.sin(a) * q, -z]; }); s += P(polyD(cam.poly(pts, 20)), mix(base, M.hole, 0.3)); } if (i > 18) return;
-    const F = new Map(), add = (c, d) => F.set(c, (F.get(c) ?? "") + d); let ink = "";
+    if (i >= RAMP.length + 2) return; const z2 = zs[i + 1], k = lit((z + z2) / 2), warm = (c, a) => mix(c, M.fade1, a * k), pr = (pts) => polyD(cam.poly(pts, 20)), N = 9 + (i % 3);
+    const face = warm(tone(i), 0.4), dark = mix(face, M.hole, 0.34), top = warm(mix(tone(i - 1), M.reefLit, 0.5 * (1 - i / 14)), 0.55), edge = warm(mix(top, M.fade2, 0.42 * (1 - i / 14)), 0.5);
+    s += P(pr(Array.from({ length: 60 }, (_, m) => { const a = (m / 60) * TAU, q = wobR(a, i); return [Math.cos(a) * q, Math.sin(a) * q, -z]; })), dark);
+    let F = "", G = "", T = "", D = "", X = "", ink = "";
     for (let j = 0; j < N; j++) {
-      const sd = i * 97 + j * 7, a0 = ((j + (i % 2) * 0.5 + jit(sd, 0.33)) / N) * TAU, a1 = ((j + 1 + (i % 2) * 0.5 + jit(sd + 7, 0.33)) / N) * TAU, am = (a0 + a1) / 2, out = 1 - 0.03 - 0.07 * hash(sd + 1), zt = z + (z2 - z) * 0.1 * hash(sd + 2), zb = z + (z2 - z) * (0.62 + 0.36 * hash(sd + 3)), pt = (a, f, zz) => { const rr = wobR(a, i) * f; return [Math.cos(a) * rr, Math.sin(a) * rr, -zz]; }, arc = (f, zz, rev) => { const q = [0, 0.25, 0.5, 0.75, 1].map((e) => pt(lerp(a0, a1, e), f * (1 - 0.012 * hash(sd + e * 8)), zz)); return rev ? q.reverse() : q; }, roll = Math.floor(hash(sd + 4) * 3);
-      const face = cam.poly([...arc(out, zt), ...arc(1, zb, true)], 20), ledge = cam.poly([...arc(1.04, zt), ...arc(out, zt, true)], 20); if (face.length < 3 || face.every(([x]) => x < 0) || face.every(([x]) => x > 1080) || face.every(([, y]) => y < 0) || face.every(([, y]) => y > 1920)) continue;
-      add(mix(base, [M.hole, M.fade1, M.reefLit][roll], [0.25, 0.45 * (1 - deep), 0.22 * (1 - deep)][roll]), polyD(face)); if (hash(sd + 6) < 0.55 && face.length === 10) add(mix(base, M.hole, 0.32), polyD([face[2], face[3], face[4], face[5], face[6 + Math.floor(hash(sd + 8) * 2)]])); if (ledge.length > 2) add(mix(mix(base, M.reefLit, 0.6 * (1 - deep * 0.7)), M.holeWallLit, 0.55 * k), polyD(ledge)); if (i < 9) ink += line(face.slice(0, 5)); if (i < 10 && hash(sd + 5) < 0.4) { const p = pt(am, 1, lerp(zt, zb, 0.2)), q = pt(am + 0.02, 1, lerp(zt, zb, 0.75)); if (cam.depth(p) > 20 && cam.depth(q) > 20) { const x = cam.project(p), y = cam.project(q); ink += `M${c2(x.x, x.y)}L${c2(y.x, y.y)}`; } }
+      const sd = i * 97 + j * 7, a0 = ((j + (i % 2) * 0.5 + jit(sd, 0.3)) / N) * TAU, a1 = ((j + 1.04 + (i % 2) * 0.5 + jit(sd + 7, 0.3)) / N) * TAU, out = 1 - 0.05 - 0.12 * hash(sd + 1), zt = z + (z2 - z) * 0.16 * hash(sd + 2), zb = z + (z2 - z) * (0.6 + 0.3 * hash(sd + 3)), pt = (a, f, zz) => { const rr = wobR(a, i) * f; return [Math.cos(a) * rr, Math.sin(a) * rr, -zz]; };
+      const es = [0, 0.22, 0.24, 0.56, 0.58, 0.82, 1], step = es.map((e, m) => (m === 0 || m === 6 ? 0.99 : 1) * (1 - [0, 0, 0.03, 0.03, 0.006, 0.006, 0][m] * (hash(sd + 9) < 0.5 ? 1 : -1))), arc = (f, zz, rev) => { const q = es.map((e, m) => pt(lerp(a0, a1, e), f * step[m], zz)); return rev ? q.reverse() : q; };
+      const fc = cam.poly([...arc(out, zt), ...arc(out + 0.035, zb, true)], 20); if (fc.length < 3 || fc.every(([x]) => x < 0) || fc.every(([x]) => x > 1080) || fc.every(([, y]) => y < 0) || fc.every(([, y]) => y > 1920)) continue;
+      if (hash(sd + 4) < 0.62) F += polyD(fc); else G += polyD(fc); T += pr([...arc(1.07, zt), ...arc(out, zt, true)]);
+      if (fc.length === 14) { const m = 2 + 2 * Math.floor(hash(sd + 8) * 2); D += polyD([fc[m], fc[m + 1], fc[12 - m], fc[13 - m]]); X += line(fc.slice(0, 7)); if (i < 9) { ink += line([fc[0], fc[13]]) + line([fc[m], fc[13 - m]]) + line(fc.slice(7, 14)); } }
     }
-    for (const [c, d] of F) s += P(d, c); s += S(ink, mix(M.hole, E.ink, 0.4), 2.6, 0.5);
+    s += P(T, top) + P(F, face) + P(G, mix(face, tone(i + 1), 0.55)) + P(D, mix(face, M.hole, 0.2)) + S(ink, mix(M.hole, E.ink, 0.4), clamp(3.4 - i * 0.2, 1.4, 3), 0.7) + S(X, edge, clamp(4.6 - i * 0.25, 1.6, 4));
   });
-  s += P(curve(Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * TAU, q = 1 + jit(i + 4, 0.06); return [540 + Math.cos(a) * 250 * q, 1490 + Math.sin(a) * 150 * q]; }), true, 0.5), M.hole, 0.55);
   const v = violet(0.3), front = rock(20, 1960, 330, 250, 61) + rock(240, 1975, 260, 130, 62) + rock(1070, 1960, 360, 300, 63) + rock(840, 1980, 250, 110, 64) + weed(66, 330, 170, 51, M.coral, 4) + antler(996, 250, 150, 53, v) + weed(1010, 1720, 200, 54, M.coral, 4) + antler(64, 1740, 190, 56, v) + weed(420, 120, 110, 57, M.coral, 3) + weed(214, 1862, 130, 58, M.coral, 3);
   // bubble strings always going up, motes drifting
   const B = new Tones(); for (let k = 0; k < 9; k++) { const a = hash(k + 71) * TAU, rr = 330 + 300 * hash(k + 72); for (let j = 0; j < 9; j++) { const z = 6000 * Math.pow(0.028, fr(t * 0.09 + j / 9 + hash(k + 73))), w = 0.012 * Math.sin(t * 2 + j * 2), p = [Math.cos(a + w) * rr, Math.sin(a + w) * rr, -z]; if (cam.depth(p) < 60) continue; const q = cam.project(p); if (q.x < -20 || q.x > 1100 || q.y < -20 || q.y > 1940) continue; lump(B, q.x, q.y, clamp(q.s * 11, 2, 13)); } }
   const water = B.svg([["skin", M.bubble, 0.3], ["hi", M.foam, 0.8]]) + S(B.m.get("rim") ?? "", M.bubble, 2, 0.7) + motes(170, 0, 1920) + rays([[60, 90], [250, 130], [470, 80], [690, 140], [930, 100]], -10, 760, 540, -0.35, 0.09);
-  return { back: s, water, front, lamp: L, light: L.on > 0.02 ? LU.lightBlobs(L.x, L.y, [L.r, L.r * 0.62, L.r * 0.3], E.lantern, [0.05 * L.on, 0.07 * L.on, 0.14 * L.on], 5, 0.92) : "" };
+  const [halo, core] = glow(L); if (core) LU.spare(L.x, L.y, L.r); return { back: s, water, mid: halo, front, lamp: L, light: core };
 }
 
 // ---------------------------------------------------------------- things in the water
@@ -449,7 +492,7 @@ export function cut(view, svg, o = {}) {
   const t = o.t ?? view.ctx?.t ?? 0, keep = C; C = { ...ctx(view, t, o), t }; const wl = waterline(view, t, o), x0 = o.x0 ?? 0, x1 = o.x1 ?? 1080, hull = o.kind === "hull", h = o.h ?? (hull ? 60 : 300), X0 = x0 - 40, X1 = x1 + 40, l = line(wlPts(wl, X0, X1 + 16, 16)), y0 = wl((x0 + x1) / 2);
   const id = LU.uid("cb"), a = LU.uid("ca"), use = (x, op) => `<use href="#${id}"${x ? ` x="${n(x)}"` : ""}${op < 1 ? ` opacity="${n(op)}"` : ""}/>`; let s = `<defs><g id="${id}">${svg}</g></defs><clipPath id="${a}"><path d="${l}H2200V-900H-1200V${r1(wl(X0))}Z"/></clipPath>`;
   // the reflection, then the refracted part in slices that waver against each other, tinted by the water they stand in
-  const mir = o.mirror ?? (hull ? 0.26 : 0.13); if (mir > 0) { const c = LU.uid("cm"); s += `<clipPath id="${c}"><path d="${l}V${r0(y0 + h * (hull ? 2.4 : 0.55))}H${r0(X0)}Z"/></clipPath><g clip-path="url(#${c})"><g transform="translate(${n(3 * Math.sin(t * 2.1))},${n(2 * y0)}) scale(1,-1)" opacity="${n(mir)}">${use(0, 1)}</g></g>`; }
+  const mir = o.mirror ?? (hull ? 0.26 : 0.13); if (mir > 0) { const c = LU.uid("cm"), L = Math.max(h * (hull ? 2.4 : 0.55), hull ? 250 : 120), F = hull ? 200 : 100; s += `<linearGradient id="${c}g" gradientUnits="userSpaceOnUse" x1="0" y1="${r0(y0 + L - F)}" x2="0" y2="${r0(y0 + L)}"><stop stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${c}" maskUnits="userSpaceOnUse" x="${r0(X0)}" y="${r0(y0 - 40)}" width="${r0(X1 - X0 + 16)}" height="${r0(L + 40)}"><path d="${l}V${r0(y0 + L)}H${r0(X0)}Z" fill="url(#${c}g)"/></mask><g mask="url(#${c})"><g transform="translate(${n(3 * Math.sin(t * 2.1))},${n(2 * y0)}) scale(1,-1)" opacity="${n(mir)}">${use(0, 1)}</g></g>`; }
   const sl = o.slice ?? 34, k = Math.ceil(h / sl), rop = o.refract ?? (hull ? 0.35 : 0.62);
   if (rop > 0) { let g = ""; for (let i = 0; i < k; i++) { const c = LU.uid("cs"), ya = y0 + i * sl; s += `<clipPath id="${c}">${i ? `<rect x="${r0(X0)}" y="${n(ya - 1)}" width="${r0(X1 - X0)}" height="${sl + 1}"/>` : `<path d="${l}V${n(ya + sl)}H${r0(X0)}Z"/>`}</clipPath>`; g += `<g clip-path="url(#${c})">${use((1.2 + 2.6 * Math.min(1, i / 3)) * Math.sin(i * 0.8 + t * 2.6), 1)}</g>`; } s += `<g opacity="${n(rop)}">${g}</g>`; }
   // the dry part, then the dark wet band, the bright line, near wavelets, contact rings
@@ -462,7 +505,7 @@ export const waver = ([x, y], t, a = 3) => [x + a * Math.sin(y * 0.017 + t * 2.1
 export function under(svg, view, t = 0, o = {}) {
   const c = ctx(view, t, o), keep = C; C = { ...c, t }; const y0 = o.y0 ?? 0, y1 = o.y1 ?? 1920, id = LU.uid("un"), op = 1 - (o.tint ?? 0.2); let s = `<defs><g id="${id}">${svg}</g></defs>`;
   if (o.still) s += `<use href="#${id}" opacity="${n(op)}"/>`; else { s += `<g opacity="${n(op)}">`; const sl = o.slice ?? 40, k = Math.ceil((y1 - y0) / sl); for (let i = 0; i < k; i++) { const cl = LU.uid("us"), y = y0 + i * sl; s += `<clipPath id="${cl}"><rect y="${r0(y)}" width="1080" height="${sl + 1}"/></clipPath><g clip-path="url(#${cl})"><use href="#${id}" x="${n(3 * Math.sin(y * 0.011 + t * 2.1))}"/></g>`; } s += "</g>"; }
-  if (o.light !== 0 && BOT[c.name]) { const cl = LU.uid("ul"), x0 = o.x0 ?? 0; s += `<clipPath id="${cl}"><rect x="${r0(x0)}" y="${r0(y0)}" width="${r0((o.x1 ?? 1080) - x0)}" height="${r0(y1 - y0)}"/></clipPath><g clip-path="url(#${cl})">${netSvg(c.net ?? makeNet(), M.sandLit, o.light ?? 0.34)}</g>`; }
+  if (o.light !== 0 && BOT[c.name]) { const cl = LU.uid("ul"), x0 = o.x0 ?? 0; s += `<clipPath id="${cl}"><rect x="${r0(x0)}" y="${r0(y0)}" width="${r0((o.x1 ?? 1080) - x0)}" height="${r0(y1 - y0)}"/></clipPath><g clip-path="url(#${cl})">${caustics(c.net ?? makeNet(), o.light ?? 0.34)}</g>`; }
   C = keep; return s;
 }
 
@@ -476,20 +519,26 @@ function anchors(c) {
   if (c.name === "FLAT") at.BOY = { ...pr([1080, 20, LP.sandH(1080, 20)]), wl: pr([1080, 20, surfH(1080, 20, c.b, c.name)]).y }; return at;
 }
 function eyeGlint() { const { t } = C; let d = ""; for (let i = 0; i < 9; i++) d += wav(758 + 5 * Math.sin(t * 1.6 + i), 742 + i * 11, 74 * Math.sin((Math.PI * (i + 0.7)) / 9.4) * (0.8 + 0.25 * Math.sin(t * 2.1 + i * 1.9)), 8, 2); return P(d, M.glint, 0.95); }
+// BOAT-S by threat is mostly sky and hole water: both one step lighter there, so the frame keeps 27 % light (M is put back afterwards: people, boat and creature keep the mood's own colours)
+function lift(k) {
+  const was = { ...M }, up = (key, to, a) => { M[key] = mix(was[key], was[to], a * k); };
+  up("sky0", "sky1", 0.6); up("sky1", "sky2", 0.55); up("sky2", "moonHalo", 0.4); up("cloud", "sky2", 0.6); up("hole", "waterFar", 0.75); up("holeRim", "waterFar", 0.6); up("waterFar", "waterMid", 0.65); up("waterMid", "waterPale", 0.45); up("waterPale", "milkD", 0.3); return was;
+}
 const DENSE = { LINE: 1.15, "BOAT-A": 1.05, "BOAT-B": 1.05, "BOAT-S": 1.05, HIGH: 0.9, RIM: 0.6, FLAT: 0.92, "FLAT-E": 1, CLEAR: 0.45 }, WOPT = { CLEAR: { op: 0.7, pow: 1.2 }, HIGH: { L: 1.5, op: 0.8, pow: 1 }, RIM: { op: 0.75 } };
 export function sea(view, t = 0, o = {}) {
   if (o.mood !== false) { const m = o.mood ?? VC[view]?.mood ?? "lantern"; Array.isArray(m) ? LU.mood(...m) : LU.mood(m); }
+  const was = view === "BOAT-S" ? lift(clamp((LU.threat() - 0.25) / 0.5)) : null;
   C = ctx(view, t, o); const c = C, out = { view, ctx: c, cam: c.cam, breath: c.b, back: "", water: "", mid: "", front: "", light: "" };
   if (c.cam.flat) { out.back = splitBack(); out.water = splitWater(); out.mid = shelf(); out.front = splitFront(); }
   else if (view === "UNDER") Object.assign(out, underSvg());
   else if (view === "SHAFT") Object.assign(out, shaftSvg());
   else {
     out.back = sky() + waterBase() + holeSvg() + bottom() + lipDetail();
-    out.water = windowGlint() + swellSvg() + sandDrag() + wavelets(DENSE[view], WOPT[view]) + (view === "HIGH" ? eyeGlint() : moonRoad(c.vc.road, view === "LINE" ? 40 : 46)) + sinkSvg();
+    out.water = windowGlint() + swellSvg() + sandDrag() + wavelets(DENSE[view], WOPT[view]) + (view === "HIGH" ? eyeGlint() : view === "FLAT" ? glitter(c.vc.road) : moonRoad(c.vc.road, view === "LINE" ? 40 : 46)) + sinkSvg();
     if (view === "FLAT") out.front = cornerReef(1, 1, 26); if (view === "CLEAR") out.front = cornerReef(0, 1, 40);
   }
   if (o.bubbles !== false && view !== "SHAFT") out.mid += bubbles(out, t, c.b);
-  out.wl = waterline(out, t); out.wlAt = (p) => waterline(out, t, { p }); out.at = anchors(c); C = c; return out;
+  out.wl = waterline(out, t); out.wlAt = (p) => waterline(out, t, { p }); out.at = anchors(c); C = c; if (was) Object.assign(M, was); return out;
 }
 export function draw(view, t = 0, o = {}) {
   LU.resetIds(); const S = sea(view, t, o);
