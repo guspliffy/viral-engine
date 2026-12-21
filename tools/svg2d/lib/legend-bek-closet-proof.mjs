@@ -16,23 +16,27 @@ export const W = 1080, H = 1920, FPS = 12;
 const COLS = { june: "#d9a032", girl: "#6f6a8c" };
 export const DRESS = { map: { closetWood: "wood", slat: "wood", ceil: "wood", floor: "wood", coat1: "weave", coat2: "weave", coat3: "weave", coat4: "weave", coat5: "weave" } };
 
+let OWN = false;
 export function frame(o = {}) {
   const view = o.view ?? "CLOSET-IN", t = o.t ?? 0, v = BW.view(view);
   resetIds(); LB.resetIds(); LB.mood("dark");
+  if (!Array.isArray(globalThis.__HEADLOG)) { globalThis.__HEADLOG = []; OWN = true; } else if (OWN) globalThis.__HEADLOG.length = 0;     // faceBoxes() reads the head log: a board's harness sets it, the sheet makes its own
   const K = BC.closet(v, t, { press: o.press ?? 0, shake: o.shake ?? 0, shadow: o.shadow, moon: o.moon });
-  const F = (o.push || o.cover || o.pull) ? BC.fingers(v, t, { push: o.push ?? 0, cover: o.cover ?? 0, pull: o.pull ?? 0, shake: o.shake ?? 0 }) : { behind: "", front: "" };
-  let s = `<rect width="${W}" height="${H}" fill="${LB.M.wallLeaf}"/>` + `<rect x="0" y="${v.cy - 140}" width="${W}" height="280" fill="${LB.M.wall}" opacity=".5"/>`;     // stand-in hall: dark, a lighter band at eye height
-  s += K.back + F.behind + K.slats + F.front + K.coats;
-  let ppl = "";
+  let list = [], fbJune = null;
   if (o.ghosts) {
-    const list = ["june29", "girl29"].map((id) => {
+    list = ["june29", "girl29"].map((id) => {
       const sp = BW.SPOTS[id], at = BW.place(v, id), p = makeStock("child", { owner: sp.who, colours: LB.person({ top: COLS[sp.who] }), ...(o.fine ? { fine: true } : {}) }), pose = actor(p, { dir: 1 }).idle(3, [9]).at(0.5 + t * 0.2).pose;
       return { id, at, draw: () => drawStock(p, pose, { ...at }) };
     }).sort((a, b) => b.at.z - a.at.z);
-    for (const g of list) { ppl += g.draw(); const fb = faceBoxes().filter((f) => f.owner === (g.id === "june29" ? "june" : "girl")).pop(); ppl += BC.stripes(g.draw, v, t, { at: g.at, faces: fb, a: 0.55 }); }
+    for (const g of list) { g.draw(); g.fb = faceBoxes().filter((f) => f.owner === (g.id === "june29" ? "june" : "girl")).pop(); if (g.id === "june29") fbJune = g.fb; }
   }
-  s += BC.dark() + ppl + K.coatsFront;
+  const F = (o.push || o.cover || o.pull) ? BC.fingers(v, t, { push: o.push ?? 0, cover: o.cover ?? 0, pull: o.pull ?? 0, shake: o.shake ?? 0, face: fbJune }) : { behind: "", front: "" };
+  let s = `<rect width="${W}" height="${H}" fill="${LB.M.wallLeaf}"/>` + `<rect x="0" y="${v.cy - 140}" width="${W}" height="280" fill="${LB.M.wall}" opacity=".5"/>`;     // stand-in hall: dark, a lighter band at eye height
+  s += K.back + F.behind + K.slats + F.front + K.coats + BC.dark();
   s = dressSet(s, LB.M, DRESS);
+  let ppl = "";
+  for (const g of list) { ppl += g.draw(); ppl += BC.stripes(g.draw, v, t, { at: g.at, faces: g.fb, a: 0.55 }); }
+  s += ppl + dressSet(K.coatsFront, LB.M, DRESS);
   s += LB.grade() + LB.vignette();
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LB.defs()}${s}</svg>`;
 }
