@@ -7,6 +7,7 @@ import { preset } from "../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { live } from "../../../../tools/svg2d/lib/folklore/stock/life.mjs";
 import { reachTo } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
+import { walk } from "../../../../tools/svg2d/lib/kit/moves.mjs";
 import * as BM from "../../../../tools/svg2d/lib/folklore/stock/boat-moves.mjs";
 const { clamp, lerp } = LU, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, TAU = 2 * Math.PI;
 const BOY = preset("boy-fisher", { owner: "boy" }), PAPA = preset("papa-fisher", { owner: "papa" });
@@ -61,4 +62,32 @@ function shot24(t, x) {
   const u = t - x.t0; KIT = x;
   return scene(x, t, { pool: [...LP.PLACES.STAND, 90], boy: who(BOY, (c) => { CUR = c; return boy24(u); }), papa: { ...who(PAPA, (c) => { CUR = c; return papa24(u); }), p: PK.plan } });
 }
-export const shots = [{ shot: 24, draw: shot24 }];
+
+// ================================================================================================ shot 25 (57.80-60.40)
+// FLAT-E, seen from behind at k 69: Papa right, the boy at his left, hand in hand, a slow wade (T 32 f), the boy skips a step (58.6), Papa's head bends to him (59.0)
+const T25 = 57.8, WADE = { T: 32 / 30, step: 0.4, bob: 0.014, stance: 16 / 30 + 0.12, lean: 3 };
+const wadeState = (A, t, yaw, at) => {
+  const g = walk(t, { gait: "quiet", view: yaw, tune: WADE }, A.P);
+  return { pose: { ...g, cloth: { run: 0, kneel: 0, sit: 0 }, expr: "calm" }, yaw, Y: yaw, x: 0, at: { ...at, yaw } };
+};
+const feet25 = (c, u, who) => c.feet(who === "papa" ? [960 + 50 * (u / 2.6), -58] : [945 + 50 * (u / 2.6), -150]);
+const grip25 = (c, u) => { const a = feet25(c, u, "boy"), b = feet25(c, u, "papa"), k = c.k([970, -100, 0]); return [(a[0] + b[0]) / 2 + 0.12 * k, (a[1] + b[1]) / 2 - 2.35 * k + 0.07 * k * Math.sin(TAU * u / 1.07)]; };
+const papa25 = live(PAPA, (u) => {
+  const c = CUR, A = aP(1), [px, py] = feet25(c, u, "papa"), k = c.k([985, -58, 0]);
+  const s = wadeState(A, u + 0.35, 166, { x: px, y: py, k }), bend = sm((u - 1.05) / 0.35) * (1 - sm((u - 2.1) / 0.4));
+  s.pose.head = { ...(s.pose.head ?? {}), yaw: -22 * bend, nod: 14 * bend, tilt: 6 * bend };
+  return hands(A, s, { L: () => grip25(c, u) }, u, { pose: "hold", ramp: 0.01 });
+}, { seed: 3, amount: 0.5, pin: ["L", "R"] });
+const boy25 = live(BOY, (u) => {
+  const c = CUR, A = aB(1), [px, py] = feet25(c, u, "boy"), k = c.k([985, -150, 0]);
+  const skip = sm((u - 0.65) / 0.3), hop = 0.2 * k * Math.sin(Math.PI * clamp((u - 0.7) / 0.35));
+  const s = wadeState(A, u * 1.12 + 0.2 + 0.5 * skip, 168, { x: px, y: py - hop, k });
+  s.pose.head = { ...(s.pose.head ?? {}), yaw: 8 * Math.sin(Math.PI * clamp((u - 1.25) / 0.8)), nod: -4 };
+  return hands(A, s, { R: () => grip25(c, u) }, u, { pose: "hold", ramp: 0.01 });
+}, { seed: 7, amount: 0.5, pin: ["L", "R"] });
+function shot25(t, x) {
+  const u = t - x.t0; KIT = x;
+  const ring = sm((t - 59.6) / 0.8), ringSvg = (c) => (t > 59.5 && t < 60.5 ? `<ellipse cx="560" cy="1400" rx="${Math.round(60 + 520 * ring)}" ry="${Math.round(14 + 120 * ring)}" fill="none" stroke="#dff3f6" stroke-width="5" opacity="${(0.5 * Math.sin(Math.PI * clamp(ring))).toFixed(2)}"/>` : "");
+  return scene(x, t, { boy: who(BOY, (c) => { CUR = c; return boy25(u); }), papa: who(PAPA, (c) => { CUR = c; return papa25(u); }), extra: (c) => ({ mid: ringSvg(c) }) });
+}
+export const shots = [{ shot: 24, draw: shot24 }, { shot: 25, draw: shot25 }];
