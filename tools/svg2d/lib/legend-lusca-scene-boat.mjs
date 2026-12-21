@@ -1,7 +1,7 @@
 // The Lusca: THE BOAT SCENE COMPOSER (S0a, 21 Dec 2026). ONE call returns the whole frame body of a shot on the water: sea, boat, creature, rope, people, light, grade.
 // Views: SPLIT, LINE, BOAT-A, BOAT-B, BOAT-S, HIGH (the flat / shallows / under views are scene-flat.mjs). A slice never stacks layers or projects by hand.
 // ============================== USAGE ==============================
-//   import { scene, persons, slim } from "../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
+//   import { scene, persons, slim, lightPeople } from "../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
 //   draw: (t, x) => scene(x, t, { boy: (c) => ..., papa: (c) => ..., lusca: (c) => ..., rope, net, bucket, extra, shake, lean })        // the board adds the root, LU.defs, captions
 //   x = the board kit (kitAt(t) in a proof). The board has already run LU.resetIds(), the stock resetIds() and x.mood(). Breath, lamp, wet, pose, oars, view: all from x; sea() is called with mood:false.
 //
@@ -61,16 +61,25 @@ function headOff(person, yaw) {
 let PERSONS = null;
 export const persons = () => (PERSONS ??= { boy: preset("boy-fisher", { owner: "boy" }), papa: preset("papa-fisher", { owner: "papa" }) });
 
-// a point of a screen-px wash on one person: the lantern side warm, the moon side cold. The figure is defined ONCE (<g id>) and used three times (bodyLight would redraw it).
-function wash(id, at, heads, from, col, a) {
-  const k = at.k, X0 = at.x - 4 * k, Y0 = at.y - 10 * k, WW = 8 * k, H2 = 11 * k, hh = heads * k, cx = at.x, cy = at.y - hh / 2;
-  let dx = cx - from[0], dy = cy - from[1]; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-  const R = Math.abs(dx) * 1.5 * k + Math.abs(dy) * hh / 2, gid = LU.uid("lg"), mid = LU.uid("lm"), fid = LU.uid("lf");
-  const sm = (u) => u * u * (3 - 2 * u), stops = Array.from({ length: 7 }, (_, i) => { const t = i / 6; return `<stop offset="${n(t * 100) / 100}" stop-color="${col}" stop-opacity="${(a * (1 - sm(t))).toFixed(4)}"/>`; }).join("");
-  return `<defs><filter id="${fid}" color-interpolation-filters="sRGB" x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(H2)}" filterUnits="userSpaceOnUse"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>`
-    + `<mask id="${mid}" maskUnits="userSpaceOnUse" x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(H2)}"><g filter="url(#${fid})"><use href="#${id}"/></g></mask>`
-    + `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${n(cx - dx * R)}" y1="${n(cy - dy * R)}" x2="${n(cx + dx * R)}" y2="${n(cy + dy * R)}">${stops}</linearGradient></defs>`
-    + `<g style="mix-blend-mode:screen" mask="url(#${mid})"><rect x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(H2)}" fill="url(#${gid})"/></g>`;
+// lightPeople (F2a, DN A2): the ONE light pass for a person in every scene (boat and flat composers). The figure keeps its full cast colours (no veil on face or hair); on top of it ONE soft shadow
+// side (a dark gradient over the far third of the body, masked by the figure's own alpha) and ONE 4 px rim on the silhouette edge that faces the light (the figure's alpha minus the same alpha moved 4 px away
+// from the light). The figure is defined ONCE by the caller in <defs><g id="..">; this returns the <use> + shadow + rim, in place.
+//   lightPeople(id, at { x, y, k }, { heads: 5 (figure height in heads: boy 5.0, Papa 6.8), lamp: { x, y, strength 0..1 } | null (b.rim(seat) works as it is: it has x, y, strength, color), moon: [x, y] | null,
+//                                     w: 4 (rim px), shade: 0.34 (shadow opacity), rimCol, rimA } )  -> svg string (lantern when lamp.strength > 0.05, else the moon: never both)
+export function lightPeople(id, at, o = {}) {
+  const k = at.k, lamp = o.lamp && o.lamp.strength > 0.05 ? o.lamp : null, moon = o.moon ? (Array.isArray(o.moon) ? { x: o.moon[0], y: o.moon[1] } : o.moon) : null, use = `<use href="#${id}"/>`;
+  const src = lamp ?? moon; if (!src) return use;
+  const hh = (o.heads ?? 5) * k, cx = at.x, cy = at.y - hh / 2, w = o.w ?? 4, shade = o.shade ?? 0.34;
+  let dx = src.x - cx, dy = src.y - cy; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+  const col = o.rimCol ?? (lamp ? lamp.color ?? "#e8a050" : E.moonRim), ra = o.rimA ?? (lamp ? 0.55 + 0.45 * lamp.strength : 0.7);
+  const X0 = Math.max(-40, at.x - 6.5 * k), X1 = Math.min(1120, at.x + 6.5 * k), Y0 = Math.max(-40, at.y - hh - 1.5 * k), Y1 = Math.min(1960, at.y + 3 * k), WW = X1 - X0, H2 = Y1 - Y0;
+  const R = Math.abs(dx) * 3 * k + Math.abs(dy) * hh / 2, fid = LU.uid("lf"), mid = LU.uid("lm"), cid = LU.uid("lc"), gid = LU.uid("lg"), rid = LU.uid("lr"), sh = "#120c24";
+  const reg = `x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(H2)}"`;
+  return use + `<defs><filter id="${fid}" color-interpolation-filters="sRGB" ${reg} filterUnits="userSpaceOnUse"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>`
+    + `<mask id="${mid}" maskUnits="userSpaceOnUse" ${reg}><g filter="url(#${fid})"><use href="#${id}"/></g></mask>`
+    + `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${n(cx + dx * R)}" y1="${n(cy + dy * R)}" x2="${n(cx - dx * R)}" y2="${n(cy - dy * R)}"><stop offset="0" stop-color="${sh}" stop-opacity="0"/><stop offset="0.55" stop-color="${sh}" stop-opacity="0"/><stop offset="1" stop-color="${sh}" stop-opacity="${shade}"/></linearGradient>`
+    + `<filter id="${rid}" color-interpolation-filters="sRGB" ${reg} filterUnits="userSpaceOnUse"><feOffset in="SourceAlpha" dx="${f1(-dx * w)}" dy="${f1(-dy * w)}" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="r"/><feFlood flood-color="${col}" flood-opacity="${f1(ra)}"/><feComposite in2="r" operator="in"/></filter></defs>`
+    + `<g mask="url(#${mid})"><rect ${reg} fill="url(#${gid})"/></g><g filter="url(#${rid})"><use href="#${id}"/></g>`;
 }
 
 // WEIGHT: the stock tubes (legs, arms, sleeves) come out as 150-190 short cubics per edge (one node every 3-6 px, 5-7 KB a path). slim() keeps the nodes a 0.3 px Ramer-Douglas-Peucker pass needs and
@@ -152,9 +161,9 @@ export function scene(x, t, o = {}) {
     const lean = o.lean && st.seat ? leanOf(st.seat, 0.6 * o.lean) : 0, pv = st.seat ? b.at("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)) : { x: at.x, y: at.y };
     if (Math.abs(lean) > 0.01) svg = `<g transform="rotate(${f1(lean)} ${f1(pv.x)} ${f1(pv.y)})">${svg}</g>`;
     const heads = who === "papa" ? 6.8 : 5.0, k = at.k, aw = { x: at.x, y: at.y, k };
-    let g = `<defs><g id="${id}">${svg}</g></defs><use href="#${id}"/>`;
-    if (rim && x.lantern > 0.05) g += wash(id, aw, heads, [lamp.x, lamp.y], E.lantRim, 0.3 * x.lantern);
-    if (rim) g += wash(id, aw, heads, [moon.x, moon.y], E.moonRim, 0.2);
+    let lm = null; if (rim && st.seat && x.lantern > 0.05) { try { lm = b.rim("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)); } catch { lm = null; } }
+    if (rim && !lm && x.lantern > 0.05) lm = { x: lamp.x, y: lamp.y, strength: clamp(x.lantern) * clamp(1 - Math.hypot(lamp.x - at.x, lamp.y - at.y) / (13 * k)) };
+    const g = `<defs><g id="${id}">${svg}</g></defs>` + (rim ? lightPeople(id, aw, { heads, lamp: lm, moon: [moon.x, moon.y] }) : `<use href="#${id}"/>`);
     figs += `<g data-p="${who}">${g}</g>`; info[who] = { person, pose: pose2, at, id, svg };
     const ou = st.outside ?? (st.edge && st.hand && st.near ? { limb: st.near, below: st.edge[1] - 4 } : null);   // the arm hanging outside the gunwale is drawn again over the hull
     if (ou) {
