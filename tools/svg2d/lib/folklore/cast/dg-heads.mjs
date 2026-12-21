@@ -11,7 +11,7 @@
 //               girl  calm softSmile wonder puzzled fear hide cry wipe hope stunned cold trueSmile shout happy
 //               mama  loving peer dread guard testing torn relief sense          papa  calm doubt idea urgent shout shock reliefCry stern
 //               the true smile grows: { from: "cold", to: "trueSmile", u } over 24 f: ONLY the mouth differs between those two, nothing above it moves
-//   look      [lx, ly] -1..1 in SCREEN directions (x right, y down), default [0, 0] = straight ahead of the face
+//   look      [lx, ly] -1..1 in SCREEN directions (x right, y down), default [0, 0] = straight ahead of the face. Mama's "sense" slides them away by itself from the 3/4; closer to the front than yaw 14 give look: [-.75, 0] yourself
 //   talk 0..1 mouth opening while speaking, blink 0..1 (1 = shut), t seconds, seed
 //   bodyYaw   the body's yaw (default = yaw): the plaits hang over THAT chest, only their roots go with the head
 //   past      (t) => ({ x, y, roll, yaw }) = this head at an earlier time: plaits, bows and Mama's loose hairs then follow late and settle (leave out = a slow sway)
@@ -219,6 +219,9 @@ const PAPA = {
   shade: [[[-.38, -.12], [-.32, .04], [-.27, .16], [-.12, .4], [0, .5], [-.2, .56], [-.43, .4]], [[-.25, -.12], [-.17, .04], [-.09, .2], [.05, .43], [.2, .52], [-.02, .58], [-.3, .4]], GIRL.shade[2], GIRL.shade[3], GIRL.shade[4]],
 };
 PAPA.grin = GIRL.grin;
+// his parting stays on HIS side: turned the other way (yaw < 0) the front key is this one, so nothing jumps when he looks from one to the other
+PAPA.hairFM = [[-.03, -.495], [.17, -.468], [.34, -.37], [.425, -.21], [.435, .0], [.385, .08], [.36, -.03], [.345, -.12], [.24, -.215], [.12, -.275], [.14, -.228], [.06, -.262], [-.03, -.29], [.0, -.245], [-.1, -.265], [-.17, -.325], [-.23, -.285], [-.29, -.24], [-.35, -.12], [-.36, -.02], [-.385, .08], [-.41, .04], [-.428, -.02], [-.43, -.08], [-.425, -.15], [-.415, -.23], [-.33, -.375], [-.19, -.465]];
+PAPA.strandsM = PAPA.strands.map((S, i) => { const k0 = PAPA.strands[[0, 1, 2, 4, 3][i]]; return { w: i === 3 ? [0, ...S.w.slice(1)] : i === 4 ? [.6, ...S.w.slice(1)] : S.w, k: [(i === 4 ? PAPA.strands[3] : k0).k[0].map(([x, y]) => [-x, y]), ...S.k.slice(1)] }; });
 
 // ---------- expressions ----------
 // open upper lid 1 = normal, low = lower lid pushed up, bi / bo / ba = brow inner / outer / middle lift (hh, + up), bk = brows knit (inner ends together), mo = mouth open (hh), sq = the open mouth is wide below (a scream), mr = round,
@@ -270,7 +273,7 @@ function head(o, G, who) {
   const sk = K("skin").map((p) => [...p]); if (a > 32 && a < 85) { const w = (a - 32) / 53, v = w ** 2.4; for (const i of [3, 4, 5, 6, 7, 8]) { const A = G.skin[1][i], B = G.skin[2][i]; sk[i] = [lerp(A[0], B[0], i === 4 ? v : lerp(v, w, .5)), lerp(A[1], B[1], w)]; } }
   const jaw = (talk * .022 + X.mo * .3) * (who === "papa" ? .6 : 1); for (const [i, w] of [[7, .15], [8, .5], [9, .95], [10, 1], [11, .8], [12, .3]]) sk[i][1] += jaw * w;
   const skz = [.36, .3, .16, .14, .13, .13, .13, .14, .15, .17, .22, .26, .2, .1, .02, .3], skP = sk.map((p, i) => P(p, skz[i] * (a > 100 ? .4 : 1))), skD = curve(skP, [0, 15]), showSkin = a < 150;
-  const cap = K("cap").map((p, i) => P(p, i > 3 && i < 9 ? -.1 : .02)), capD = curve(cap), hf = K("hairF"), hP = hf.map((p, i) => P(p, hz(i, p))), hD = curve(hP, girl && a > 60 && a < 124 ? [4, ...G.hairFC] : G.hairFC);
+  const cap = K("cap").map((p, i) => P(p, i > 3 && i < 9 ? -.1 : .02)), capD = curve(cap), hf = G.hairFM && s < 0 ? keyed([G.hairFM, ...G.hairF.slice(1)], a) : K("hairF"), hP = hf.map((p, i) => P(p, hz(i, p))), hD = curve(hP, girl && a > 60 && a < 124 ? [4, ...G.hairFC] : G.hairFC);
   const strand = (S) => S.map(({ w, k: q, crease }) => { const ww = keyed(w, a) * 1.1; return ww < .08 || (small && ww < .6) ? "" : brush(keyed(q, a).map((p) => P(p, hz(0, p))), (crease ? [.1, .5, .8, 1.1, 1.3] : [.12, .75, 1, .8, .1]).map((v) => v * ww * li), ink); }).join("");
   const rim = (pts, col, w, inset = .036) => brush(pts.map(([p, z]) => { const l = Math.hypot(p[0], p[1]) || 1, m = 1 - inset / l; return P([p[0] * m, p[1] * m], z); }), pts.map((_, i) => w * k * [.1, .8, 1, .9, .6, .1][i]), col);
   // ---- ears ----
@@ -291,7 +294,7 @@ function head(o, G, who) {
     for (const [b, w] of [["blush", 1], ["blushF", 1 - sm(20, 60, a) * .6]]) if (a < 115 && !(b === "blushF" && a > 62)) { const p = Pf(K(b)), rx = G.blushR * k * (b === "blushF" ? w * Math.max(.5, front) : lerp(1, .95, sm(60, 90, a))), ry = G.blushR * k; f += (small ? [[1, .5]] : [[1.12, .16], [.96, .4]]).map(([z, op]) => fillP(curve(blob(...p, rx * z, ry * z, seed + z, .025, 9)), C.blush, Math.min(1, X.bl * op * 1.35))).join(""); }
     for (const [key, side] of [["eyeN", -1], ["eyeF", 1]]) {
       const e = K(key), vis = key === "eyeN" ? a < 112 : a < 58; eyeAt[key] = Pf(e); if (!vis) continue;
-      const q = { Pf, k, blink, look: [clamp((o.look?.[0] ?? 0) * s * cr + (o.look?.[1] ?? 0) * sr * s + X.lx, -1.2, 1.2), clamp((o.look?.[1] ?? 0) * cr - (o.look?.[0] ?? 0) * sr + X.ly, -1.2, 1.2)], s, C, ink, li, small, glint: !o.double, who, a, t, seed };
+      const q = { Pf, k, blink, look: [clamp((o.look?.[0] ?? 0) * s * cr + (o.look?.[1] ?? 0) * sr * s + X.lx * sm(0, 14, a), -1.2, 1.2), clamp((o.look?.[1] ?? 0) * cr - (o.look?.[0] ?? 0) * sr + X.ly, -1.2, 1.2)], s, C, ink, li, small, glint: !o.double, who, a, t, seed };
       fe += eye(e, side, G, X, q); br += brow(e, side, G, X, q, keyed(G.browY, a));
     }
     fe += nose(K("nose"), Pf, k, a, yaw, G, C, who); at.mouthLog = K("mouth");
@@ -505,6 +508,6 @@ export function mamaHead(o) {
 export function papaHead(o) {
   const h = head(o, PAPA, "papa"), { C, P, k, ink, lw, li, small, a, hf } = h, tf = h.side0 * (1 - sm(140, 170, a)); let tufts = "";
   if (tf > .05) for (const [i, j, f, L] of [[26, 25, .55, .06], [24, 25, .5, .06]]) { const p = [lerp(hf[i][0], hf[j][0], f), lerp(hf[i][1], hf[j][1], f)], D = curve([[p[0] + .07, p[1] - .09], [p[0] - .012, p[1] - .035], [p[0] - L * .62 * tf, p[1] + L * .95 * tf], [p[0] + .02, p[1] + .045], [p[0] + .09, p[1] + .05]].map((q) => P(q)), [0, 2, 4]); tufts += fillP(D, C.hair) + line(D, lw * .9, ink); }
-  const hair = fillP(h.hD, C.hair) + clip(h.hD, fillP(curve([[24, 0], [25, 0], [26, 0], [27, 0]].map(([i]) => P(hf[i])).concat([27, 26, 25, 24].map((i) => P([hf[i][0] + .07, hf[i][1] + .07]))), [0, 3, 4, 7]), C.hairS, .5) + h.rim([[hf[26], 0], [hf[27], 0], [hf[0], 0], [hf[1], 0], [hf[2], 0], [hf[3], 0]], C.hairL, .018)) + h.strand(PAPA.strands) + line(h.hD, lw, ink);
+  const hair = fillP(h.hD, C.hair) + clip(h.hD, fillP(curve([[24, 0], [25, 0], [26, 0], [27, 0]].map(([i]) => P(hf[i])).concat([27, 26, 25, 24].map((i) => P([hf[i][0] + .07, hf[i][1] + .07]))), [0, 3, 4, 7]), C.hairS, .5) + h.rim([[hf[26], 0], [hf[27], 0], [hf[0], 0], [hf[1], 0], [hf[2], 0], [hf[3], 0]], C.hairL, .018) + h.strand(h.s < 0 ? PAPA.strandsM : PAPA.strands)) + line(h.hD, lw, ink);
   return { back: "", front: fillP(h.capD, C.hairS) + line(h.capD, lw, ink) + tufts + h.ear("earF", true) + h.face + hair + h.ear("ear", false), at: h.at };
 }
