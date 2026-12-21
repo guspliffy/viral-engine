@@ -214,12 +214,12 @@ function scholarFace(F, c, fb, ctx) {
   const lw = Math.max(1.5, 0.04 * k), nodY = fb.nodY, f = F.f, as = F.as;
   for (const ev of fb.eyes) {
     const sd = ev.side, a = ev.w * k / 2, o = [ev.c[0] + sd * a, ev.c[1] - 0.03 * k];
-    if (1 - e.blink >= 0.6) { const ux = sd * 0.03, uy = -0.02, ul = Math.hypot(ux, uy), q = [o[0] + (ux / ul) * lw * 0.55, o[1] + (uy / ul) * lw * 0.55], z = [o[0] + ux * k * 1.15, o[1] + uy * k * 1.15]; out += line([q, z], c.skin, lw + 2.5, {}); }
+    if (1 - e.blink >= 0.6 && !ctx.fineKind) { const ux = sd * 0.03, uy = -0.02, ul = Math.hypot(ux, uy), q = [o[0] + (ux / ul) * lw * 0.55, o[1] + (uy / ul) * lw * 0.55], z = [o[0] + ux * k * 1.15, o[1] + uy * k * 1.15]; out += line([q, z], c.skin, lw + 2.5, {}); }
     const by = fb.ey - 0.23 + (e.blink > 0.5 ? 0.02 : 0), inUp = e.fear ? 0.05 : 0, B = clamp((0.90 - as) / 0.30), cfT = 1 - as * (0.55 - 0.20 * B), fxx = (x) => F.fcx + x * (x * f > 0 ? cfT : F.cf);
     let bx0 = fxx(sd * 0.18) - sd * 0.1 * (ev.w / sp.eye[0]), bx1 = fxx(sd * 0.18) + sd * 0.1 * (ev.w / sp.eye[0]);
     if (sd === f && as >= 0.02) { const xLim = F.rx * Math.sqrt(Math.max(0, 1 - (by / (1.05 * F.ry)) ** 2)) - 0.02; bx1 = f * Math.min(f * bx1, xLim); if (Math.abs(bx1 - bx0) < 0.04) continue; }
     const b0 = F.p(bx0, by - inUp), b1 = F.p(bx1, by), bm = F.p((bx0 + bx1) / 2, by - 0.025 - inUp / 2), bw = Math.max(1.5, sp.browW * k);
-    out += `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(bw + 3)}" stroke-linecap="round"/>`
+    out += (ctx.fineKind ? "" : `<path d="M${n(b0[0])},${n(b0[1])} Q${n(bm[0])},${n(bm[1])} ${n(b1[0])},${n(b1[1])}" fill="none" stroke="${c.skin}" stroke-width="${n(bw + 3)}" stroke-linecap="round"/>`)
       + line([b0, b1], c.brow ?? c.hair, bw, {});
   }
   return out;
@@ -232,6 +232,7 @@ function face0(F, c, fb, ctx) {
     const mo = [[-0.18, 0.285], [-0.13, 0.215], [0, 0.2], [0.13, 0.215], [0.18, 0.285], [0.09, 0.255], [0, 0.265], [-0.09, 0.255]].map((q) => F.p(fx(q[0]), q[1] + y));
     return shape(smoothD(mo, true, 0.3), mo, c.hair, null, k, { ink: false });
   }
+  if (slot === "clean" && ctx.fineKind) return "";
   if (slot === "clean") {   // Kishi DESIGN 1: no stubble; the stock nose and mouth are drawn over (they are lighter / redder than this skin)
     const as = F.as, f = F.f, s = F.s, cold = e.state === "cold";
     let out = "";
@@ -262,7 +263,7 @@ function face0(F, c, fb, ctx) {
   const body = beard ? shape(d, pts, c.hair, c.hairS, k, { band: 0.3 }) : shape(d, pts, mix(c.skin, c.hair, 0.07), null, k, { ink: false });
   if (!lin) return body + mouthSvg(F, e, fb.mouth, c.mouth, beard ? c.skinS : null);
   let eyes = "", tk = "";
-  for (const ey of fb.eyes) eyes += ellipse([ey.c[0], ey.c[1] - (e.fear ? 0.045 : 0.03) * k], (ey.w / 2 + 0.055) * k, (e.fear ? 0.175 : 0.15) * k, c.skin) + plainEye(ey.c, ey.w * k, 0.11 * k, ey.side, { k, open: 1 - e.blink, look: e.look, up: e.up, fear: e.fear, iris: "#3a2418" });
+  for (const ey of fb.eyes) eyes += (ctx.fineKind ? "" : ellipse([ey.c[0], ey.c[1] - (e.fear ? 0.045 : 0.03) * k], (ey.w / 2 + 0.055) * k, (e.fear ? 0.175 : 0.15) * k, c.skin)) + plainEye(ey.c, ey.w * k, 0.11 * k, ey.side, { k, open: 1 - e.blink, look: e.look, up: e.up, fear: e.fear, iris: "#3a2418" });
   if (k >= 70) for (const [tx, ty] of [[0.27, 0.2], [0.2, 0.36], [0.075, 0.455], [-0.075, 0.455], [-0.2, 0.36], [-0.27, 0.2]]) tk += line([F.p(fx(tx), ty + y), F.p(fx(tx * 0.9), ty + 0.055 + y)], c.hairS, lineW(k) * 1.2);
   const mc = fb.mouth;
   return eyes + body + clipG(d, tk, "bd") + ellipse([mc[0], mc[1] + 0.05 * k], 0.05 * k * (1 - 0.35 * F.as), 0.015 * k, c.skin) + mouthSvg(F, e, mc, c.mouth, c.skinS);

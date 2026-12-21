@@ -188,7 +188,7 @@ const hash = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return
 function girlFace(F, c, fb, ctx) {
   const k = F.k, ex = typeof ctx.pose.expr === "object" && ctx.pose.expr ? ctx.pose.expr : {}, gs = ex.gs ?? null, e = ctx.e, sp = ctx.sp, f = F.f, as = F.as, s = F.s, ny = fb.nodY, ey = fb.ey;
   const tl = F.tilt * D2R, rot = (dx, dy) => [dx * Math.cos(tl) - dy * Math.sin(tl), dx * Math.sin(tl) + dy * Math.cos(tl)], at = (p, dx, dy) => { const r = rot(dx, dy); return [p[0] + r[0], p[1] + r[1]]; };
-  const rect = (x0, x1, y0, y1) => `<path d="${pathD([F.p(x0, y0), F.p(x1, y0), F.p(x1, y1), F.p(x0, y1)])}" fill="${c.skin}"/>`;
+  const fine = !!ctx.fineKind, rect = (x0, x1, y0, y1) => fine ? "" : `<path d="${pathD([F.p(x0, y0), F.p(x1, y0), F.p(x1, y1), F.p(x0, y1)])}" fill="${c.skin}"/>`;
   const frame = Math.floor((ex.t ?? 0) * 30 + 1e-6), burst = gs === "tremble" && frame % 16 < 8, jit = burst ? (hash(Math.floor(frame / 3)) < 0.5 ? -1 : 1) * 0.008 : 0;
   let out = "";
   const hd = smoothD(toScreen(F, headLocal(F)), true, 0.35), hid = uid("gh");   // masks and brows stay inside the head contour (profile: no square notch)
@@ -260,7 +260,7 @@ function girlFace(F, c, fb, ctx) {
       out += `</g><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cu[0])},${n(Cu[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/><path d="M${n(E0[0])},${n(E0[1])} Q${n(Cs[0])},${n(Cs[1])} ${n(E1[0])},${n(E1[1])}" fill="none" stroke="${INK}" stroke-width="${n(lw)}" stroke-linecap="round"/>`;
     }
   }
-  if (blushAgain && sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; out += ellipse(F.p(F.fcx + side * 0.25 * F.cf, 0.14 + ny), 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
+  if (blushAgain && !fine && sp.blush && k >= 70) for (const side of [-1, 1]) { if (side !== f && as > 0.6) continue; out += ellipse(F.p(F.fcx + side * 0.25 * F.cf, 0.14 + ny), 0.08 * k * (side === f ? 1 : 1 - 0.5 * as), 0.045 * k, "#f08a96", { op: 0.45 }); }
   // tear (tremble): a drop (pointed top, no ring) at the outer corner of the camera-side eye with a 0.006 wet trail from the lash line; grows, rolls, fades
   if (gs === "tremble" && ex.tear != null && ex.tear >= 0) {
     const q = fb.eyes.find((z) => z.side === (ex.tearSide ?? f)) ?? fb.eyes[0];
@@ -273,7 +273,7 @@ function girlFace(F, c, fb, ctx) {
   }
   // mouth: stock mouth covered, ours drawn: fakeSleep / slit a straight line, tremble pressed with a chin tick, wide pressed 0.09 wide corners down 0.01 + chin tick
   // (breath held), shout the stock oval redrawn; profile (|yaw| >= 70): the mouth centre 0.06 inboard (clipped to the head path with everything else here)
-  if (gs) {
+  if (gs && !fine) {   // the fine finish draws its own mouth (fine.mjs)
     const mw = 0.08 * (1 - 0.35 * as), ox = fb.fx(0) + s * 0.03, mx = ox + (prof ? -f * 0.06 : 0), my = fb.my, hw = mw + 0.035;
     const col = c.mouth ?? "#6a2a38", W = Math.max(1.5, (sp.mouthW ?? 0.022) * k), mk = (x, dy) => F.p(mx + x * (1 - 0.35 * as), my + dy);
     const mx0 = Math.min(ox, mx) - hw, mx1 = Math.max(ox, mx) + hw;

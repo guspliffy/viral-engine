@@ -170,12 +170,12 @@ export function walk(t, o = {}, prop = "adult") {
     return { ball: [x, f.lift, z0 + f.x], pitch: f.pitch, planted: f.planted, yaw: 0 };
   };
   p.feet = { R: foot(g.feet[0], 0), L: foot(g.feet[1], 1) };
-  const top = P.ankle + 0.975 * (P.hip - P.ankle);   // the highest the pelvis can be with the legs at 0.975 (fitRoot's cap)
+  const cap = G.cap ?? 0.975, top = P.ankle + cap * (P.hip - P.ankle);   // the highest the pelvis can be with the legs at 0.975 (fitRoot's cap)
   p.root = [g.lat, lerp(standY(P), top, g.sp) - g.bob, z0 + g.x];
   p.pitch = g.lean; p.side = g.lat / L * 30; p.twist = g.yaw; p.head.nod = g.chin;
   const swingW = (f) => (f.planted ? 0 : Math.sin(Math.PI * clamp(f.u))), rollA = 2 * g.sp * (swingW(g.feet[1]) - swingW(g.feet[0]));   // the pelvis drops 2 deg on the swing side
   p.roll = rollA;
-  fitRoot(P, p, 0.975);
+  fitRoot(P, p, cap);
   p.breath = 0.5 - 0.5 * Math.cos(TAU * t / 3.4); p.blink = blinkAt(t, o.blinks);
   armsHang(p, P, [g.arm[1], g.arm[0]], [G.elbow, G.elbow], G.hand ?? "open");   // the arm opposite the leading foot swings forward
   if (!fin || t <= tn) return p;
