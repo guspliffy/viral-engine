@@ -9,3 +9,7 @@
 - 9A/11A: more acting: 9A looks at fish (head down 12 deg), then up at Papa; 11A leans forward on the question.
 ## p2d
 - eye set to 640 (done).
+- X3 the spare coil on the boards: its free end stands up like a post (14, 16, 10B): lay it flat on the boards (legend-lusca-boat coil).
+## p2a
+- 14A: camera 1.25x closer (heads y 700-860). 14B: no coil in the air between the wrists: one loose rope, sag 0.25; feet: only one leg each reads, hide the boy's far foot behind the near one.
+- 16: people small, half the picture empty boards: camera 1.5x in (heads k ~150), hands on the rails 200-280 px, two of them on the near rails left and right in the foreground; the boat shakes on each landing.
