@@ -33,7 +33,7 @@ function openHand(w, dir, L, k, o = {}) {
     pts.forEach(([x, y, r], i) => { const h = wd / 2 * [1, 1.02, 1.0, 1.04, 0.98, 0.9, 0.6][i], ex = i === n ? 0 : 0; A.push(q(x - Math.sin(r * D2R) * h + ex, y + Math.cos(r * D2R) * h)); B.push(q(x + Math.sin(r * D2R) * h, y - Math.cos(r * D2R) * h)); });
     const e = pts[n], tip = q(e[0] + 0.03 * Math.cos(e[2] * D2R), e[1] + 0.03 * Math.sin(e[2] * D2R)); return { pts: [...A, tip, ...B.reverse()], tip, nail: [q(pts[5][0] + 0.004, pts[5][1]), e[2]], mid: q(pts[3][0], pts[3][1]), ang: e[2], kn: pts[2] }; };
   const fs = F.map(([u, v, l, a, wd], i) => limb(u, v, l * (1 - 0.42 * cu), a * sp + 2.2 * Math.sin(TAU * 0.55 * tt - 0.7 * i), wd, -3 * (i - 1.2) * (1 - cu) + 5 * Math.sin(TAU * 0.55 * tt - 0.9 - 0.7 * i)));
-  const th = limb(0.17, 0.13, 0.4 * (1 - 0.2 * cu), 40 * sp + 3 * Math.sin(TAU * 0.55 * tt + 1), 0.135, -22);
+  const th = limb(0.17, 0.13, 0.4 * (1 - 0.2 * cu), 50 * sp + 3 * Math.sin(TAU * 0.55 * tt + 1), 0.135, -26);
   const palm = [q(-0.03, -0.125), q(0.12, -0.15), q(0.3, -0.2), q(0.47, -0.215), q(0.555, -0.155), q(0.565, 0), q(0.56, 0.13), q(0.5, 0.228), q(0.36, 0.225), q(0.2, 0.2), q(0.08, 0.145), q(-0.03, 0.125)];
   const iw = 2 * inkW(k) * 0.8, dP = smoothD(palm, true, 0.35), all = [th, ...fs].map((f) => smoothD(f.pts, true, 0.35)), skin = o.skin, shade = o.shade;
   let svg = `<g stroke="${INK}" stroke-width="${f1(iw)}" stroke-linejoin="round">` + [...all, dP].map((d) => `<path d="${d}" fill="${INK}"/>`).join("") + "</g>" + [...all, dP].map((d) => `<path d="${d}" fill="${skin}"/>`).join("");
@@ -57,7 +57,8 @@ function noMitten(svg, I) { const is = mittenTest(I); let hit = 0; svg = svg.rep
 // the arm alone (no trousers, no feet), in front of the hull from `top` (the rail) down
 function armFront(I, top) {
   const is = mittenTest(I), E = [...I.svg.matchAll(/<path d="([^"]*)"[^>]*>/g)], j = E.findIndex((m) => is(m[1])), id = LU.uid("pb");
-  return `<clipPath id="${id}"><rect x="-100" y="${f1(top)}" width="1300" height="2200"/></clipPath><g clip-path="url(#${id})">${noMitten(I.svg.slice(E[j - 1].index), I)}</g>`;
+  const arm = noMitten(I.svg.slice(E[j - 1].index), I), top0 = P.boy.colours.top, sl = arm.match(new RegExp(`<path d="([^"]*)" fill="${top0}"/>`))?.[1];   // the sleeve gets its whole outline here (the figure leaves the shoulder open, where the shirt hides it)
+  return `<clipPath id="${id}">${Array.isArray(top) ? `<polygon points="${[[-300, top[0][1] + 4], ...top, [1400, top.at(-1)[1]], [1400, 2600], [-300, 2600]].map((q) => q.map(f1).join()).join(" ")}"/>` : `<rect x="-100" y="${f1(top)}" width="1300" height="2200"/>`}</clipPath><g clip-path="url(#${id})">${sl ? `<path d="${sl}" fill="none" stroke="${INK}" stroke-width="${f1(2 * inkW(I.at.k))}" stroke-linejoin="round"/>` : ""}${arm}</g>`;
 }
 const C = { skin: P.boy.colours.skin, shade: P.boy.colours.skinS, nail: LU.mix(P.boy.colours.skin, "#f0d8c0", 0.4) };
 
@@ -108,37 +109,39 @@ function shot1(t, x) {
 // 0.00-0.80 the pale fingertips rise beside his, 3 of them through the skin of the water, 40 px (zoomed) apart at the closest; 0.55 a fish leaps; 0.82 he snatches his hand up (5 f); 1.10 "go": they close on the empty spot; 1.40-1.80 the shut hand sinks
 const Z2 = 1.8, WL2 = (c) => c.wl(600), SN = 0.82, SHUT = 1.1, HX = 522, HAND2 = 186;
 const up2 = (u) => { const v = clamp((u - SN) / 0.167); return v * v * (3 - 2 * v); };
-const boyHand2 = (c, u) => { const v = up2(u), rest = sm((u - SN - 0.2) / 0.5); return [HX + 9 * Math.sin(2.1 * u - 0.6) + 8 * sm(u / 0.55) + 34 * v, WL2(c) - 78 + 3 * Math.sin(2.6 * u) - 440 * v + 26 * rest]; };
+const boyHand2 = (c, u) => { const v = up2(u), rest = sm((u - SN - 0.2) / 0.5); return [HX + 9 * Math.sin(2.1 * u - 0.6) + 8 * sm(u / 0.55) + 34 * v, WL2(c) - 112 + 3 * Math.sin(2.6 * u) - 580 * v + 20 * rest]; };
 const boy2 = live(P.boy, (u) => {
-  const c = CUR, st = leanOver(Ab, u, { k: 264, yaw: 35, edge: [500, 905], hand: (tt) => boyHand2(c, tt), snatch: SN, sitUp: false, expr: u < SN ? "calm" : "wonder", look: (tt) => (tt < 0.6 ? -0.4 : 0.7), blinks: [] });
+  const c = CUR, st = leanOver(Ab, u, { k: 264, yaw: 35, edge: [500, 832], hand: (tt) => boyHand2(c, tt), snatch: SN, sitUp: false, expr: u < SN ? "calm" : "wonder", look: (tt) => (tt < 0.6 ? -0.4 : 0.7), blinks: [] });
   return { ...st, seat: "bow", outside: false };
 }, { seed: 7, amount: 0.3, pin: ["L", "R"] });
 // the pale hand: palm point and closing, one path from the first frame to the last
-const PX = 716, pale = (c, u) => { const go = sm((u - 0.9) / 0.2), rise = sm((u + 0.1) / 0.55); return [lerp(lerp(PX + 26, PX, sm(u / 0.7)), 560, go), WL2(c) + lerp(330, 172, rise) - 26 * go + 5 * Math.sin(5 * u) * (1 - go) + 62 * sm((u - 1.4) / 0.4)]; };
+const PX = 640, pale = (c, u) => { const go = sm((u - 0.9) / 0.2), rise = sm((u + 0.1) / 0.55); return [lerp(lerp(PX + 26, PX, sm(u / 0.7)), 548, go), WL2(c) + lerp(320, 142, rise) - 172 * go + 5 * Math.sin(5 * u) * (1 - go) + 150 * sm((u - 1.4) / 0.42)]; };
 // drops that run off a hand: n drops from points round [x, y], each falls and is gone at the water
 function drip(u, t0, pts, wy, n) { let o = ""; for (let i = 0; i < n; i++) { const q = pts[i % pts.length], a = u - t0 - 0.07 * i, y = q[1] + 14 + 900 * a * a; if (a < 0 || y > wy) continue; o += `<path d="M${f1(q[0])},${f1(y - 11)} q6,9 0,15 q-6,-6 0,-15Z" fill="#cfe8f0" stroke="${INK}" stroke-width="1.2"/>`; } return o; }
 function shot2(t, x) {
   const u = t - x.t0; let I = null;
   const svg = scene(x, t, {
-    boy: (c) => { CUR = c; return boy2(u); }, papa: null, rope: false, zoom: { s: Z2, x: 600, wl: 1050 },
+    boy: (c) => { CUR = c; return boy2(u); }, papa: null, rope: false, bubbles: false, zoom: { s: Z2, x: 600, wl: 1050 },
     lusca: (c) => {
       I = c.info.boy; const S = WL2(c), { elbow, wrist } = nearArm(I), v = up2(u), dirArm = Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) / D2R;
-      const H = openHand(wrist, lerp(88 + 6 * Math.cos(2.1 * u), dirArm, v), HAND2, I.at.k, { t, side: 1, curl: 0.55 * v, ...C });
+      const H = openHand(wrist, lerp(88 + 6 * Math.cos(2.1 * u), dirArm, v), HAND2, I.at.k, { t, side: 1, spread: 1.3, curl: 0.55 * v, ...C });
       const w = wristLoop(I.person, I.pose, I.at, "R", {}), line = ropeSvg([w.start, [-200, lerp(420, 330, v) + 60]], "slack", t, { k: I.at.k, sag: lerp(120, 60, v) });
-      const arm = armFront(I, 895 - 3) + H.svg, shut = sm((u - SHUT + 0.03) / 0.13), k = 262;
+      const arm = armFront(I, [40, 60, 80, 95, 110, 130].map((X) => c.gun(X)).map((q) => [q.x, q.y - 3])) + H.svg, shut = sm((u - SHUT + 0.03) / 0.13), k = 262;
       const g = K.lusca({ root: (tt) => [700, S + 900], rootDir: -92, target: (tt) => pale(c, tt), dir: lerp(-90, -98, sm((u - 0.9) / 0.2)), state: shut > 0 ? ["reach", "fist", shut] : "reach", k, seed: 11, owner: "lusca.reach", t: u });
       const tips = g.pts.tips, clip = (id, y, h) => `<clipPath id="${id}"><rect x="0" y="${f1(y)}" width="1080" height="${h}"/></clipPath>`, a = LU.uid("p2"), b = LU.uid("p2");
       const R = [];   // rings: his fingers, each pale tip that breaks the surface, the fish by itself, the last one as the shut hand goes under
       for (const q of [0, 0.6]) if (u < SN + 0.6) R.push({ x: HX + 10, y: S, k: 34, t0: x.t0 - 0.5 + q, n: 2, life: 1.3 });
       [0, 1, 2].forEach((i) => u >= 0.3 && u < 1.5 && R.push({ x: tips[i][0], y: S, k: 15, t0: x.t0 + 0.3 + 0.06 * i, n: 2, life: 1.1 }));
       R.push({ x: 560, y: S, k: 44, t0: x.t0 + SHUT + 0.05, n: 2, life: 0.8 }, { x: 560, y: S, k: 60, t0: x.t0 + 1.45, n: 2, life: 1.4 });
+      let bub = ""; for (let i = 0; i < 8; i++) { const a = ((u * 0.55 + i * 0.37) % 1 + 1) % 1, y = S + 330 * (1 - a) + 14, r = 4 + 3.2 * ((i * 5) % 4); bub += `<circle cx="${f1(g.pts.palm[0] + 34 * ((i * 3) % 7) - 105 + 6 * Math.sin(5 * u + i))}" cy="${f1(y)}" r="${f1(r)}" fill="#bfe6ea" fill-opacity=".18" stroke="#d8f3ee" stroke-width="1.8" opacity="${f1(Math.min(1, 5 * a, 6 * (1 - a)))}"/>`; }
       const fish = leapFish(t, { from: [690, S + 6], to: [838, S + 6], apex: 185, len: 150, t0: x.t0 + 0.55, dur: 0.5 });
       return {
-        back: SEA.under(g.svg, c.S, t, { y0: S - 10, y1: 2400, x0: 200, x1: 1080 }) + clip(a, S, 500) + `<g clip-path="url(#${a})">${H.svg}</g>` + (v < 0.3 ? tintUnder(H.svg, { y: S, x0: H.tips[3][0] - 20, x1: H.tips[0][0] + 20, h: 300 }) : ""),
-        front: fish + clip(b, 0, f1(S + 8)) + `<g clip-path="url(#${b})">${g.svg}</g>` + w.back + arm + w.front + line + SEA.rings(R, t) + drip(u, SN + 0.08, H.tips, S, 9) + drip(u, SHUT + 0.1, [g.pts.knuckles?.[0] ?? tips[0], tips[1], g.pts.palm], S, 5),
+        back: fish + SEA.under(g.svg, c.S, t, { still: true, light: 0 }) + clip(a, S, 500) + `<g clip-path="url(#${a})">${H.svg}</g>` + (v < 0.3 ? tintUnder(H.svg, { y: S, x0: H.tips[3][0] - 20, x1: H.tips[0][0] + 20, h: 300 }) : "") + bub + clip(b, 0, f1(S + 8)) + `<g clip-path="url(#${b})">${g.svg}</g>`,
+        front: w.back + arm + w.front + line + SEA.rings(R, t) + drip(u, SN + 0.08, H.tips, S, 9) + drip(u, SHUT + 0.1, [g.pts.knuckles?.[0] ?? tips[0], tips[1], g.pts.palm], S, 5),
       };
     },
   });
-  return noMitten(svg, I);
+  // close up, the sea's far foam ring shows as one steep streak beside his arm: the steep pieces of the glint path are left out (the flat glints stay)
+  return noMitten(svg, I).replace(/(<path d=")([^"]*)(" fill="#[0-9a-f]{6}" opacity="0.6"\/>)/g, (m, a, d, b) => a + d.split(/(?=M)/).filter((q) => { const y = nums(q).filter((_, j) => j % 2); return Math.max(...y) - Math.min(...y) < 34; }).join("") + b);
 }
 export const shots = [{ shot: 1, draw: shot1 }, { shot: 2, draw: shot2 }];
