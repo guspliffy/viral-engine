@@ -79,6 +79,7 @@ const boy14 = (fr) => live(P.boy, sitter("boy", { yaw: -35, expr: "wonder", shak
     const g = restGrip("boy", st, "R");
     st = reach(Ab, st, "R", () => [g[0] + boyJerk(u), g[1]], u, 1.55, 3.05, { ramp: 0.15 });
     st = reach(Ab, st, "R", () => [g[0] + boyPull(u), g[1]], u, PULL - 0.15, 3.5, { ramp: 0.1, pose: "hold" });
+    const gl = restGrip("boy", st, "L"); st = reach(Ab, st, "L", [gl[0] + 0.5 * st.at.k, gl[1]], u, 0, 9, { ramp: 0.01 });   // the left hand rests clear out of the frame (no loose hand at the edge)
   }
   return aim(st, "boy");
 } }), { seed: 7, amount: 0.5, idle: 1, listen: [{ at: 0.35, to: 2.8, toward: -80, tilt: 3, beats: [1.0, 1.8] }] });
@@ -135,7 +136,7 @@ function shot15(t, x) {
 
 // ============================================================================================================ SHOT 16  37.20-39.60  F-RING (zoom 1.5 as the composer's proof)
 // hands (board t): N1 37.90, S1 38.35, N2 38.80, S3 39.10, N4 39.10, S4 39.20, S2 39.30, N3 39.45. Heads: to N1 (left) 37.90, to S1 (right) 38.35, still 38.80; then shoulder to shoulder.
-const HANDS16 = [["L", 40, 37.9], ["R", 70, 38.35], ["L", 150, 38.8], ["R", 175, 39.1], ["L", 195, 39.1], ["R", 205, 39.2], ["R", 20, 39.3], ["L", 100, 39.45]];
+const HANDS16 = [["L", 40, 37.9], ["R", 70, 38.35], ["L", 150, 38.8], ["R", 215, 39.1], ["L", 195, 39.1], ["R", 205, 39.2], ["R", 20, 39.3], ["L", 100, 39.45]];
 const knock = (t) => HANDS16.reduce((s, h) => s + (t > h[2] ? 3 * Math.exp(-(t - h[2]) / 0.12) * ramp(t, h[2], h[2] + 0.02) : 0), 0);
 const gaze = (who, u) => { const Y = who === "papa" ? 35 : -35, L = -50, R = 50, a = 0.7, b = 1.15, d = 1.6;   // u of 37.90 / 38.35 / 38.80 are 0.70 / 1.15 / 1.60; 6 f turns
   const v = u < a ? Y : u < b ? lerp(Y, L, ramp(u, a, a + 0.2)) : u < d ? lerp(L, R, ramp(u, b, b + 0.2)) : lerp(R, Y, ramp(u, d, d + 0.25)); return v - Y; };
