@@ -836,12 +836,12 @@ function wetLayer(person, G, c, w, pose) {
   const origins = F.back ? [[-F.rx * 0.8, 0.08], [0, F.chin * F.ry * 0.55], [F.rx * 0.8, 0.08]] : [[-F.rx * 0.86 * F.cf - F.f * 0.0, 0.1], [F.fcx * 0.4, F.chin * F.ry * 0.98], [F.rx * 0.86 * F.cf, 0.1]];
   origins.forEach((o2, i) => {
     const tt = t0 == null ? 0 : (t0 - i * 0.12) / 0.8; if (tt < 0 || tt >= 1) return;
-    const fall = 1.5 * tt * tt, a = tt > 0.8 ? 1 - (tt - 0.8) / 0.2 : 1, ph = o2, p = F.p(ph[0], ph[1] + fall), r = (0.022 + 0.008 * (i % 2)) * k * (0.9 + 0.2 * hash(i, 5));
+    const fall = 1.5 * tt * tt, a = tt > 0.8 ? 1 - (tt - 0.8) / 0.2 : 1, ph = o2, p = F.p(ph[0], ph[1] + fall), r = (0.03 + 0.01 * (i % 2)) * k * (0.9 + 0.2 * hash(i, 5));
     const d = `M${n(p[0])},${n(p[1] - r * 2.1)} Q${n(p[0] + r * 0.9)},${n(p[1] - r * 0.5)} ${n(p[0] + r)},${n(p[1] + r * 0.2)} Q${n(p[0])},${n(p[1] + r * 1.5)} ${n(p[0] - r)},${n(p[1] + r * 0.2)} Q${n(p[0] - r * 0.9)},${n(p[1] - r * 0.5)} ${n(p[0])},${n(p[1] - r * 2.1)} Z`;
     s += `<path d="${d}" fill="#cfe0f5" stroke="#6f8fb0" stroke-width="${n(Math.max(0.8, 0.008 * k))}" opacity="${n(a * 0.9 * Math.min(1, w * 2))}"/>`;
   });
   const hi = mix(c.skin, "#fff1dc", 0.5);
-  if (!F.back && k >= 60) { const cp = F.p(F.fcx + F.f * 0.2 * F.cf, 0.1 - 0.0), rx = 0.055 * k * (1 - 0.3 * F.as); s += `<ellipse cx="${n(cp[0])}" cy="${n(cp[1])}" rx="${n(rx)}" ry="${n(0.022 * k)}" fill="${hi}" opacity="${n(0.75 * Math.min(1, w * 2))}" transform="rotate(${n(-18 + F.tilt)} ${n(cp[0])} ${n(cp[1])})"/>`; }
+  if (!F.back && k >= 60) { const cp = F.p(F.fcx - F.f * (F.as > 0.2 ? 0.24 : -0.2) * F.cf, 0.11), rx = 0.055 * k * (1 - 0.3 * F.as); s += `<ellipse cx="${n(cp[0])}" cy="${n(cp[1])}" rx="${n(rx)}" ry="${n(0.022 * k)}" fill="${hi}" opacity="${n(0.75 * Math.min(1, w * 2))}" transform="rotate(${n(-18 + F.tilt)} ${n(cp[0])} ${n(cp[1])})"/>`; }
   for (const S of ["L", "R"]) {
     const arm = R.parts.find((q) => q.name === "arm" + S); if (!arm || R.far(arm)) continue;
     const el = P2(R.P["elbow" + S]), wr = P2(R.P["wrist" + S]), d = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, nv = [-(wr[1] - el[1]) / d, (wr[0] - el[0]) / d], off = 0.2 * P.armW * k * (nv[0] > 0 ? 1 : -1) * -1;
