@@ -26,6 +26,14 @@ export const SHOT_LIST = [
   ["tight35", "holdTight", { yaw: 35 }],
   ["tight145", "holdTight", { yaw: 145 }],
   ["tight180", "holdTight", { yaw: 180 }],
+  ["self35", "selfClap", { yaw: 35 }],
+  ["self0", "selfClap", { yaw: 0, june: true }],
+  ["hang", "hangOnArm", { yaw: 35 }],
+  ["warm", "warmHand", { yaw: 90 }],
+  ["phone", "phoneCall", { yaw: -90 }],
+  ["take", "takeRun", { yaw: 90 }],
+  ["run", "runHand", { yaw: 90 }, 100],
+  ["runGirl", "runHand", { yaw: 90, partner: "girl" }, 100],
 ];
 const SHOTS = SHOT_LIST.map(([id, name, o, k = K]) => ({ id, name, o, k, dur: sib(name, jA, sA, 0, o).dur + 0.3 }));
 export const TIMELINE = []; let t0 = 0;

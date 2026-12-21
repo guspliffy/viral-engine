@@ -89,7 +89,9 @@ function armSpec(f, S, w, side, o = {}) {
 const wristOf = (f, S, spec) => { const sh = S === "L" ? f.T.sL : f.T.sR, d = sub(spec.at, sh); return [d[0] * f.c + d[2] * f.s, d[1]]; };
 // a hand whose centre is on the stage point tgt; r in 0..1 blends from the hand it has now (hang); the reach is capped at the arm (the hand falls short, never a locked arm)
 function reach(f, S, tgt, side, o = {}) {
-  const shS = f.sh(S), r = [(tgt[0] - shS[0]) / f.sc, (tgt[1] - shS[1]) / f.sc], w1 = wristFor(f.P, r, side, o.palm ?? palmOf(f.P)), cur = f.pose.hands?.[S], w0 = cur?.at ? wristOf(f, S, cur) : [0, -1.9], u = o.r ?? 1;
+  const shS = f.sh(S), r = [(tgt[0] - shS[0]) / f.sc, (tgt[1] - shS[1]) / f.sc];
+  if (o.pref) side = sideFor(f.P.ua, f.P.fa, r, o.pref);              // the elbow goes along pref (a stage direction), decided from the target so it never flips on the way
+  const w1 = wristFor(f.P, r, side, o.palm ?? palmOf(f.P)), cur = f.pose.hands?.[S], w0 = cur?.at ? wristOf(f, S, cur) : [0, -1.9], u = o.r ?? 1;
   const w = [lerp(w0[0], w1[0], u), lerp(w0[1], w1[1], u)];
   return armSpec(f, S, w, side, o);
 }
@@ -120,6 +122,20 @@ export const SIB = { heads: headWhips, KS };
 // ------------------------------------------------------------------------------------------------ the moves
 const DEF_YAW = { clapMouth: 90, holdTight: 35, selfClap: 35, hangOnArm: 35, warmHand: 90, phoneCall: -90, takeRun: 90, runHand: 90 };
 const MOVES = {};
+const fxOf = (Y) => (Math.sin(Y * D2R) >= 0 ? 1 : -1);          // the screen direction a figure at yaw Y faces (profile-ish views)
+// a hand path through stops (stage targets), each reached at its own weight r (0 = the hand it has now, 1 = at the stop); the elbow side is fixed per arm
+function reachPath(f, S, stops, o = {}) {
+  const shS = f.sh(S), P = f.P, palm = o.palm ?? palmOf(P), cur = f.pose.hands?.[S];
+  let w = cur?.at ? wristOf(f, S, cur) : [0, -1.9], side = o.side ?? 1;
+  for (const st of stops) {
+    const r = [(st.at[0] - shS[0]) / f.sc, (st.at[1] - shS[1]) / f.sc];
+    if (st.pref || o.pref) side = sideFor(P.ua, P.fa, r, st.pref ?? o.pref);
+    const w1 = wristFor(P, r, side, palm); w = [lerp(w[0], w1[0], st.r), lerp(w[1], w1[1], st.r)];
+  }
+  return armSpec(f, S, w, side, { pose: o.pose, touch: o.touch });
+}
+// the forearm of a hand spec in the stage: [elbow, wrist] stage points
+const forearmOf = (f, S, spec) => { const sh = f.sh(S), d = (v) => [sh[0] + ((v[0] - (S === "L" ? f.T.sL : f.T.sR)[0]) * f.c + (v[2] - (S === "L" ? f.T.sL : f.T.sR)[2]) * f.s) * f.sc, sh[1] + (v[1] - (S === "L" ? f.T.sL : f.T.sR)[1]) * f.sc]; return [d(spec.elbow), d(spec.at)]; };
 
 // ---- clapMouth (7)
 MOVES.clapMouth = {
@@ -143,29 +159,171 @@ MOVES.clapMouth = {
   },
 };
 
-// ---- holdTight (8, 9, 10): June holds Sam to her side
+// ---- holdTight (8, 9, 10): June holds Sam, in front of her on her right, face at her ribs
+const outPref = (f, S) => { const sx = f.sh(S)[0] - f.scr(f.T.neck)[0]; return [Math.sign(sx) || 1, -0.6]; };   // an elbow likes to go out and down: one fixed side per arm
 MOVES.holdTight = {
-  place: (o) => ({ dx: -0.8, dz: 0.15, dY: 90 }),            // Sam on her right (her -x), facing her
+  place: () => ({ dx: -0.5, dz: 0.55, dY: 140 }),            // Sam in front of her right shoulder, turned in to her
   dur: (o) => 0.7 + (o.hold ?? 2.0) + 0.7,
-  body(t, o, { J, S, Y }) {
-    const hold = o.hold ?? 2.0, inn = ramp(t, 0, 0.7), keep = o.exit === false ? 1 : 1 - ramp(t, 0.7 + hold, 0.7), u = inn * keep;
-    const hd = typeof o.heads === "function" ? o.heads(t) : null, yJ = hd?.j ?? null, yS = hd?.s ?? null;
-    // a screen-direction head turn: head yaw relative to the body (so the head's SCREEN yaw = the given deg)
-    const hJ = yJ == null ? { yaw: -10 * u, nod: 10 * u } : { yaw: wrap(yJ - Y), nod: 4 }, hS = yS == null ? { yaw: 0, nod: 12 * u } : { yaw: wrap(yS - (Y + 90)), nod: 4 };
+  body(t, o, { J, S, Y, pl }) {
+    const hold = o.hold ?? 2.0, inn = ramp(t, 0, 0.7), keep = o.exit === false ? 1 : 1 - ramp(t, 0.7 + hold, 0.7), u = inn * keep, YS = Y + pl.dY, dir = Math.sign(pl.dY) || 1;
+    const hd = typeof o.heads === "function" ? o.heads(t) : null;
+    // a screen-direction head turn: the head yaw relative to the body, so the head's SCREEN yaw = the given deg
+    const hJ = hd?.j == null ? { yaw: -12 * u * dir, nod: 8 * u } : { yaw: wrap(hd.j - Y), nod: 3 }, hS = hd?.s == null ? { yaw: 0, nod: 14 * u } : { yaw: wrap(hd.s - YS), nod: 2 };
     return {
       J: shape(J, t, Y, { pitch: 8 * u, drop: 0.3 * u, head: hJ, expr: "fear" }),
-      S: shape(S, t, Y + 90, { pitch: 14 * u, drop: 0.25 * u, head: hS, expr: "fear" }),
+      S: shape(S, t, YS, { pitch: 12 * u, drop: 0.22 * u, head: hS, expr: "fear" }),
+    };
+  },
+  hands(t, o, { J, S, Y, pl }) {
+    const hold = o.hold ?? 2.0, keep = o.exit === false ? 1 : 1 - ramp(t, 0.7 + hold, 0.55), u = ramp(t, 0.15, 0.55) * keep, oJ = J.A.person.owner, oS = S.A.person.owner;
+    const near = pl.dx < 0 ? "R" : "L", rib = (x, y, z) => J.scr(add(add(J.T.waist, mul(sub(J.T.chest, J.T.waist), y)), [x, 0, z]));
+    const back = S.scr(add(add(S.T.waist, mul(sub(S.T.chest, S.T.waist), 0.6)), [0, 0, -0.1])), fl = rib(0.2, 0.3, 0.3), fr = rib(-0.2, 0.55, 0.3);
+    const hJ = reach(J, near, back, 1, { r: u, touch: { id: oS }, pref: [0, -1] });
+    const sS = { L: reach(S, "L", fl, 1, { r: u, pose: "hold", touch: { id: oJ }, pref: outPref(S, "L") }), R: reach(S, "R", fr, 1, { r: u, pose: "hold", touch: { id: oJ }, pref: outPref(S, "R") }) };
+    return { J: { [near]: hJ }, S: sS, over: u > 0.02 ? [{ who: "J", side: near, from: "elbow" }] : [], pts: { rib: fl, fist: fl, back }, order: ["J", "S"] };
+  },
+};
+
+// ---- selfClap (11): Sam alone (o.june true: June beside him stares at him): "OK" opens his mouth, then BOTH his hands land on it
+MOVES.selfClap = {
+  who: (o) => (o.june ? "JS" : "S"),
+  place: () => ({ dx: 1.15, dz: 0.1, dY: 0 }),
+  dur: (o) => (o.at ?? 1.0) + 5 * FR + (o.hold ?? 1.2) + 0.7,
+  body(t, o, { J, S, Y, pl }) {
+    const at = o.at ?? 1.0, hold = o.hold ?? 1.2, tOut = at + 5 * FR + hold, out = o.exit === false ? 0 : ramp(t, tOut, 0.7), r = ramp(t, at, 5 * FR) * (1 - out);
+    const open = ramp(t, o.open ?? 0.35, 0.12) * (1 - ramp(t, at, 3 * FR)), lean = ramp(t, 0.15, 0.4) * (1 - out), hd = A_chin(S);
+    const dxFold = -0.14 * (1 - 0.55 * Math.abs(Math.sin(Y * D2R))), dyEnd = 0.72 - hd, mk = () => ({ dx: dxFold, dy: dyEnd + 0.7 * (1 - r), w: r });
+    return {
+      S: shape(S, t, Y, { pitch: 5 * lean, head: { yaw: 0, nod: 6 * lean }, expr: r > 0.25 ? "wide" : open > 0.02 ? { state: "talk", talk: 0.55 + 0.4 * open } : "calm", ...(r > 0.001 ? { fold: { L: mk(), R: mk() } } : {}) }),
+      J: J ? shape(J, t, Y, { pitch: 2 * lean, head: { yaw: clamp(wrap(fxOf(Y) * 90 - Y), -70, 70) * ramp(t, 0.2, 0.4) * (1 - out), nod: 4 }, expr: ramp(t, at, 0.3) > 0.3 && !out ? "wide" : "calm" }) : null,
+    };
+  },
+  hands: (t, o, F) => ({ J: {}, S: {}, over: [], pts: { mouth: F.S.mouth }, order: ["J", "S"] }),
+};
+const A_chin = (F) => { const h = F.person.def.heads?.[F.person.id.head] ?? { chin: 0.8 }; return h.chin / (1.05 + h.chin); };
+
+// ---- hangOnArm (17): June's far hand on the door, Sam hangs on her near forearm with both hands and leans back
+MOVES.hangOnArm = {
+  place: () => ({ dx: -0.6, dz: -0.45, dY: 0 }),
+  dur: (o) => (o.at ?? 0.8) + 0.6 + (o.hold ?? 2.4) + 0.7,
+  body(t, o, { J, S, Y }) {
+    const at = o.at ?? 0.8, hold = o.hold ?? 2.4, tOut = at + 0.6 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.7), tug = ramp(t, at, 0.6) * keep, rch = ramp(t, 0, 0.5) * keep;
+    const strain = 1 + 0.12 * Math.sin(2 * Math.PI * 1.6 * Math.max(0, t - at - 0.6)) * tug;
+    return {
+      J: shape(J, t, Y, { pitch: 4 * rch - 4.5 * tug, drop: 0.05 * tug, dz: -0.06 * tug, head: { yaw: 0, nod: 4 }, expr: "fear" }),
+      S: shape(S, t, Y, { pitch: -22 * tug * strain, drop: 0.28 * tug, dz: -0.3 * tug, feet: { L: [0, 0.1 * tug / KS], R: [0, 0.1 * tug / KS] }, head: { yaw: 0, nod: 4 - 12 * tug }, expr: tug > 0.3 ? "press" : "fear" }),
     };
   },
   hands(t, o, { J, S, Y }) {
-    const hold = o.hold ?? 2.0, keep = o.exit === false ? 1 : 1 - ramp(t, 0.7 + hold, 0.55), u = ramp(t, 0.15, 0.55) * keep, owner = { J: J.A.person.owner, S: S.A.person.owner };
-    // June's near arm (the one on his side: her right = nearOf for the 3/4 views) round his back; Sam's two fists in her jumper at the ribs
-    const sJ = "R", sd = Math.sin(Y * D2R) >= 0 ? -1 : 1;
-    const back = [lerp(S.scr(S.T.neck)[0], S.sh("L")[0], 0.5), S.scr(S.T.neck)[1] - 0.15];
-    const hJ = reach(J, sJ, [S.sh(Y + 90 > 0 && false ? "L" : "L")[0] * 0 + back[0], back[1]], sd, { r: u, touch: { id: owner.S } });
-    return { J: { [sJ]: hJ }, S: {}, over: u > 0.02 ? [{ who: "J", side: sJ, from: "elbow" }] : [], pts: { rib: back, fist: back }, order: ["J", "S"] };
+    const at = o.at ?? 0.8, hold = o.hold ?? 2.4, tOut = at + 0.6 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.55), tug = ramp(t, at + 0.05, 0.5) * keep, rch = ramp(t, 0, 0.5) * keep;
+    const n = nearOf(Y), fa = farOf(Y), fx = fxOf(Y), oJ = J.A.person.owner, oS = S.A.person.owner, cam = o.cam;
+    // the door point: o.hand (px with o.cam, or stage hh), else 1.55 hh ahead of her far shoulder at her base height
+    let D;
+    if (o.hand && cam) D = [(o.hand[0] - cam.x) / cam.k, (cam.y - o.hand[1]) / cam.k]; else if (o.hand) D = o.hand;
+    else { const base = frame(J.A, shape(J.A, 0, Y, {}).pose, Y, J.ox, 1), sh = base.sh(fa); D = [sh[0] + fx * 1.55, sh[1] + 0.1]; }
+    const hFar = reachPath(J, fa, [{ at: D, r: rch }], { pref: [0, -1], pose: "open" });
+    // her near arm hangs; the pull swings the wrist back and the arm straight (a hanging forearm for Sam to hold)
+    const w0 = wristOf(J, n, J.pose.hands[n]), w = [w0[0] - fx * 0.3 * tug, w0[1]], side = sideFor(J.P.ua, J.P.fa, w, [-fx * 0.3, -1]);
+    const hNear = armSpec(J, n, w, side, { pose: "open", touch: { id: oS } }), [el, wr] = forearmOf(J, n, hNear), pf = (q) => [el[0] + (wr[0] - el[0]) * q, el[1] + (wr[1] - el[1]) * q];
+    const p1 = pf(0.42), p2 = pf(0.78), g = ramp(t, at - 0.35, 0.35) * keep;
+    const sS = { [n]: reachPath(S, n, [{ at: p1, r: g }], { pref: [-fx * 0.2, -1], pose: "hold", touch: { id: oJ } }), [fa]: reachPath(S, fa, [{ at: p2, r: g }], { pref: [-fx * 0.2, -1], pose: "hold", touch: { id: oJ } }) };
+    return { J: { [fa]: hFar, [n]: hNear }, S: sS, over: [], pts: { hand: D, fore: [el, wr] }, order: ["J", "S"] };
   },
 };
+
+// ---- warmHand (21): facing each other, he holds her white hand in both of his at his mouth and breathes on it
+MOVES.warmHand = {
+  place: () => ({ dx: 0, dz: 1.9, dY: 180 }),
+  dur: (o) => (o.at ?? 0.8) + 0.7 + (o.hold ?? 3.0) + 0.8,
+  body(t, o, { J, S, Y, pl }) {
+    const at = o.at ?? 0.8, hold = o.hold ?? 3.0, tOut = at + 0.7 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.8), up = ramp(t, at, 0.7) * keep, per = o.breath ?? 1.2;
+    const u = Math.max(0, t - at - 0.5) / per, ph = u - Math.floor(u), puff = up > 0.99 ? (ph > 0.5 && ph < 0.85 ? Math.sin(Math.PI * (ph - 0.5) / 0.35) : 0) : 0;
+    return {
+      J: shape(J, t, Y, { pitch: 5 * up, head: { yaw: 0, nod: 14 * up }, expr: "calm" }),
+      S: shape(S, t, Y + pl.dY, { pitch: 4 * up, head: { yaw: 0, nod: 8 * up - 4 * puff }, expr: puff > 0.05 ? { state: "talk", talk: 0.15 + 0.4 * puff } : "calm" }),
+    };
+  },
+  hands(t, o, { J, S, Y }) {
+    const at = o.at ?? 0.8, hold = o.hold ?? 3.0, tOut = at + 0.7 + hold, keep = o.exit === false ? 1 : 1 - ramp(t, tOut, 0.8), up = ramp(t, at, 0.7) * keep, YS = S.Y, fs = fxOf(YS);
+    const m = S.mouth, H = [m[0] + fs * 0.42, m[1] - 0.12], nJ = nearOf(Y), nS = nearOf(YS), fS = farOf(YS), oJ = J.A.person.owner, oS = S.A.person.owner;
+    const hJ = reachPath(J, nJ, [{ at: H, r: up }], { pref: [0, -1], pose: "open", touch: { id: oS } });
+    const hS = { [nS]: reachPath(S, nS, [{ at: [H[0] + fs * 0.03, H[1] + 0.02], r: up }], { pref: [0, -1], pose: "open", touch: { id: oS } }), [fS]: reachPath(S, fS, [{ at: [H[0] - fs * 0.02, H[1] - 0.03], r: up }], { pref: [0, -1], pose: "open", touch: { id: oS } }) };
+    const deg = Math.atan2(-(H[1] - m[1]), H[0] - m[0]) / D2R;
+    return { J: { [nJ]: hJ }, S: hS, over: up > 0.02 ? [{ who: "S", side: nS, from: "elbow" }] : [], pts: { hand: H, mouth: m, breathDeg: deg }, order: ["S", "J"] };
+  },
+};
+
+// ---- phoneCall (22-25): June takes the receiver, at her ear in 12 f; Sam tugs her jumper, then reaches up for it, 0.4 hh short
+MOVES.phoneCall = {
+  place: () => ({ dx: 0.45, dz: -0.8, dY: 0 }),
+  dur: (o) => (o.reach ?? 3.8) + 1.3 + 1.1,
+  body(t, o, { J, S, Y }) {
+    const take = o.take ?? 0.6, tOut = (o.reach ?? 3.8) + 1.3, down = ramp(t, tOut, 0.4), ear = ramp(t, take + 0.55, 12 * FR) * (1 - down), lit = ramp(t, take + 0.55 + 12 * FR, 0.4) * (1 - ramp(t, tOut + 0.1, 0.5));
+    const tg = o.tug ?? 2.2, rc = o.reach ?? 3.8, tugE = ramp(t, tg - 0.2, 0.3) * (1 - ramp(t, tg + 1.3, 0.3)), rE = ramp(t, rc, 0.5) * (1 - ramp(t, tOut + 0.3, 0.5));
+    return {
+      J: shape(J, t, Y, { pitch: 3 * ear, head: { yaw: 0, tilt: -6 * ear * fxOf(Y), nod: 6 * ear }, expr: lit > 0.1 ? { state: "joy", tear: o.tear ?? 0 } : ear > 0.1 ? "calm" : "fear" }),
+      S: shape(S, t, Y, { pitch: -3 * tugE + 5 * rE, drop: 0.05 * tugE, head: { yaw: 0, nod: 4 - 10 * rE }, expr: rE > 0.2 ? "fear" : "calm" }),
+    };
+  },
+  hands(t, o, { J, S, Y }) {
+    const take = o.take ?? 0.6, tOut = (o.reach ?? 3.8) + 1.3, tg = o.tug ?? 2.2, rc = o.reach ?? 3.8, fx = fxOf(Y), n = nearOf(Y), oJ = J.A.person.owner, oS = S.A.person.owner, cam = o.cam;
+    const down = ramp(t, tOut, 0.4), r1 = ramp(t, take, 0.4) * (1 - ramp(t, tOut + 0.45, 0.5)), r2 = ramp(t, take + 0.55, 12 * FR) * (1 - down);
+    let hook; if (o.hook && cam) hook = [(o.hook[0] - cam.x) / cam.k, (cam.y - o.hook[1]) / cam.k]; else if (o.hook) hook = o.hook; else { const sh = J.sh(n); hook = [sh[0] + fx * 1.5, sh[1] + 0.05]; }
+    const earP = J.head(-0.1 * fx * 0 - 0.08 * fx, 0.04);
+    const grasp = ramp(t, take + 0.3, 0.1) * (1 - 0);
+    const hJ = reachPath(J, n, [{ at: hook, r: r1 }, { at: earP, r: r2 }], { pref: [0, -1], pose: grasp > 0.5 ? "hold" : "open", touch: { id: oJ } });
+    // Sam: the near arm to her jumper hem and tugs (3 pulls), lets go, then reaches up for the receiver and stays 0.4 hh short
+    const nS = nearOf(S.Y), hem = J.scr(add(J.T.root, [0, 0.55, -0.3])), pull = Math.sin(2 * Math.PI * 2.4 * Math.max(0, t - tg)) * ramp(t, tg, 0.15) * (1 - ramp(t, tg + 1.2, 0.2)), grab = ramp(t, tg - 0.45, 0.4) * (1 - ramp(t, tg + 1.3, 0.3));
+    const shS = S.sh(nS), up = [earP[0], earP[1]], dv = [up[0] - shS[0], up[1] - shS[1]], dl = Math.hypot(dv[0], dv[1]) || 1, tipT = [up[0] - dv[0] / dl * 0.4, up[1] - dv[1] / dl * 0.4];
+    const rE = ramp(t, rc, 0.5) * (1 - ramp(t, tOut + 0.3, 0.5));
+    const hS = reachPath(S, nS, [{ at: [hem[0] - fx * 0.12 * pull, hem[1] - 0.04], r: grab }, { at: tipT, r: rE }], { pref: [0, -1], pose: rE > 0.3 ? "open" : "hold", touch: { id: oJ } });
+    return { J: { [n]: hJ }, S: { [nS]: hS }, over: [], pts: { grip: earP, hook, ear: earP, side: n, sam: tipT }, order: ["J", "S"] };
+  },
+};
+
+// ---- takeRun (28): June stretches one hand back, Sam reaches for it: 0.3 hh apart at o.dark
+MOVES.takeRun = {
+  place: () => ({ dx: 0, dz: -3.3, dY: 0 }),
+  dur: (o) => (o.dark ?? 2.0) + 1.0 + 0.7,
+  body(t, o, { J, S, Y }) {
+    const dark = o.dark ?? 2.0, out = o.exit === false ? 0 : ramp(t, dark + 1.0, 0.7), a = ramp(t, 0.2, 0.7) * (1 - out), b = ramp(t, 0.5, 0.9) * (1 - out);
+    return {
+      J: shape(J, t, Y, { pitch: 8 * a, head: { yaw: -fxOf(Y) * 40 * a, nod: 4 }, expr: a > 0.5 ? "fear" : "calm" }),
+      S: shape(S, t, Y, { pitch: 14 * b, head: { yaw: 0, nod: 8 * b }, expr: b > 0.5 ? "fear" : "calm" }),
+    };
+  },
+  hands(t, o, { J, S, Y }) {
+    const dark = o.dark ?? 2.0, out = o.exit === false ? 0 : ramp(t, dark + 1.0, 0.55), a = ramp(t, 0.2, 0.7) * (1 - out), b = ramp(t, 0.5, 0.9) * (1 - out), fx = fxOf(Y), n = nearOf(Y);
+    const gap = lerp(1.1, o.gap ?? 0.3, ramp(t, 0.9, Math.max(0.2, dark - 0.9))), sh = J.sh(n), Hj = [sh[0] - fx * 1.75, sh[1] - 0.45];
+    const hJ = reachPath(J, n, [{ at: Hj, r: a }], { pref: [0, -1], pose: "open" });
+    const nS = nearOf(S.Y), tgt = [Hj[0] - fx * gap, Hj[1] - 0.02], hS = reachPath(S, nS, [{ at: tgt, r: b }], { pref: [0, -1], pose: "open" });
+    return { J: { [n]: hJ }, S: { [nS]: hS }, over: [], pts: { hand: Hj, reach: tgt, gap: [Hj, tgt], join: [(Hj[0] + tgt[0]) / 2, Hj[1]] }, order: ["S", "J"] };
+  },
+};
+
+// ---- runHand: June runs pulling a small partner by the hand (profile, the stock run's out phase; o.partner "sam" [default] | "girl" = the coded girl: only June is returned and pts.hand is where her hand holds the girl's)
+const RUN = new WeakMap();
+const runOf = (A, dir) => { if (A.dir === dir) return A; if (!RUN.has(A)) RUN.set(A, {}); const m = RUN.get(A); return m[dir] ?? (m[dir] = actor(A.person, { dir })); };
+const runOut = (c) => { let t = 0.2; const Y0 = c.at(1.0).Y; while (t < c.dur && Math.abs(wrap((c.at(t).Y ?? Y0) - Y0)) < 12) t += 0.05; return t - 0.1; };
+MOVES.runHand = {
+  who: (o) => (o.partner === "girl" ? "J" : "JS"),
+  place: () => ({ dx: 0, dz: -2.2, dY: 0 }),
+  dur: (o, { J, dir }) => runOut(runOf(J, dir).run(o.steps ?? 5)),
+  body(t, o, { J, S, Y, dir }) {
+    const n = o.steps ?? 5, AJ = runOf(J, dir), cJ = AJ.run(n), tJ = Math.min(t, runOut(cJ)), fj = cJ.at(tJ);
+    const out = { J: { pose: fj.pose, Y: wrap(fj.Y ?? fj.yaw), x: fj.x } };
+    if (S) { const AS = runOf(S, dir), cS = AS.run(Math.round(n / KS)), lam = 1 / KS, fs = cS.at(Math.min(t * lam, runOut(cS))); out.S = { pose: fs.pose, Y: wrap(fs.Y ?? fs.yaw), x: fj.x / KS }; }
+    return out;
+  },
+  hands(t, o, { J, S, Y }) {
+    const n = nearOf(J.Y);
+    if (!S) { const sh = J.sh(n), H = [sh[0] - fxOf(J.Y) * 1.15, sh[1] - 0.75], h = reachPath(J, n, [{ at: H, r: 1 }], { pref: [0, -1], pose: "hold" }); return { J: { [n]: h }, S: {}, over: [], pts: { hand: H, side: n }, order: ["J"] }; }
+    const nS = nearOf(S.Y), shJ = J.sh(n), shS = S.sh(nS), H = [shJ[0] + (shS[0] - shJ[0]) * 0.52, shJ[1] + (shS[1] - shJ[1]) * 0.52 - 0.28];
+    const hJ = reachPath(J, n, [{ at: H, r: 1 }], { pref: [0, -1], pose: "hold", touch: { id: S.A.person.owner } }), hS = reachPath(S, nS, [{ at: H, r: 1 }], { pref: [0, -1], pose: "hold", touch: { id: J.A.person.owner } });
+    return { J: { [n]: hJ }, S: { [nS]: hS }, over: [], pts: { hand: H, side: n }, order: ["S", "J"] };
+  },
+};
+
 
 // ------------------------------------------------------------------------------------------------ the public functions
 const FN = new WeakMap(); let FN_N = 0;
@@ -173,23 +331,24 @@ const keyOf = (name, J, S, o) => `${name}|${J.person.owner}|${S.person.owner}|` 
 const LIVE = new Map();
 export function sib(name, J, S, t, o = {}) {
   const M = MOVES[name]; if (!M) throw new Error(`siblings: unknown move ${name}; have ${Object.keys(MOVES).join(" | ")}`);
-  const dir = o.dir ?? 1, Y = dir * (o.yaw ?? DEF_YAW[name]), dur = M.dur(o), tt = clamp(t, 0, dur), pl = M.place(o), c = Math.cos(Y * D2R), s = Math.sin(Y * D2R);
+  const dir = o.dir ?? 1, Y = dir * (o.yaw ?? DEF_YAW[name]), who = M.who?.(o) ?? "JS", hasJ = who.includes("J"), hasS = who.includes("S");
+  const dur = M.dur(o, { J, S, dir }), tt = clamp(t, 0, dur), pl0 = M.place(o), pl = { dx: pl0.dx * dir, dz: pl0.dz, dY: pl0.dY * dir }, c = Math.cos(Y * D2R), s = Math.sin(Y * D2R);
   const key = keyOf(name, J, S, o);
   let L = LIVE.get(key);
   if (!L) {
     if (LIVE.size > 24) LIVE.clear();
-    const ctx = { J, S, Y }, sd = o.seed ?? 0;
-    L = { J: live(J.person, (q) => M.body(q, o, ctx).J, { seed: 3 + sd, amount: o.amount ?? 1 }), S: live(S.person, (q) => M.body(q, o, ctx).S, { seed: 11 + sd, amount: o.amount ?? 1 }) };
+    const ctx = { J, S, Y, pl, dir }, sd = o.seed ?? 0, am = o.amount ?? 1;
+    L = { J: hasJ ? live(J.person, (q) => M.body(q, o, { ...ctx, S: hasS ? S : null }).J, { seed: 3 + sd, amount: am }) : null, S: hasS ? live(S.person, (q) => M.body(q, o, { ...ctx, J: hasJ ? J : null }).S, { seed: 11 + sd, amount: am }) : null };
     LIVE.set(key, L);
   }
-  const stJ = L.J(tt), stS = L.S(tt);
+  const stJ = L.J ? L.J(tt) : null, stS = L.S ? L.S(tt) : null;
   // Sam's place from June's (her frame: dx her left, dz forward) -> stage x; the pair is centred
-  const sx = pl.dx * c + pl.dz * s, oxJ = -sx / 2, oxS = oxJ + sx, sdepth = -pl.dx * s + pl.dz * c;
-  const fJ = frame(J, stJ.pose, stJ.yaw, oxJ, 1), fS = frame(S, stS.pose, stS.yaw, oxS, KS);
-  const h = M.hands(tt, o, { J: fJ, S: fS, Y, dir, depth: sdepth });
-  const outJ = { ...stJ, pose: { ...stJ.pose, hands: { ...stJ.pose.hands, ...h.J } }, x: oxJ }, outS = { ...stS, pose: { ...stS.pose, hands: { ...stS.pose.hands, ...h.S } }, x: oxS / KS };
+  const sx = hasJ && hasS ? pl.dx * c + pl.dz * s : 0, oxJ = -sx / 2, oxS = hasJ ? oxJ + sx : 0, sdepth = -pl.dx * s + pl.dz * c;
+  const fJ = hasJ ? frame(J, stJ.pose, stJ.yaw, oxJ + (stJ.x ?? 0), 1) : null, fS = hasS ? frame(S, stS.pose, stS.yaw, oxS + (stS.x ?? 0) * KS, KS) : null;
+  const h = M.hands(tt, o, { J: fJ, S: fS, Y, dir, depth: sdepth, pl });
+  const outJ = hasJ ? { ...stJ, pose: { ...stJ.pose, hands: { ...stJ.pose.hands, ...h.J } }, x: oxJ + (stJ.x ?? 0) } : null, outS = hasS ? { ...stS, pose: { ...stS.pose, hands: { ...stS.pose.hands, ...h.S } }, x: oxS / KS + (stS.x ?? 0) } : null;
   const px = (p, at) => [at.x + p[0] * at.k, at.y - p[1] * at.k];
-  return { J: outJ, S: outS, order: h.order ?? (sdepth >= 0 ? ["J", "S"] : ["S", "J"]), over: h.over ?? [], dur, name, t: tt, Y, pts: { ...h.pts, screen: px, oxJ, oxS }, frames: { J: fJ, S: fS } };
+  return { J: outJ, S: outS, order: (h.order ?? (sdepth >= 0 ? ["J", "S"] : ["S", "J"])).filter((q) => (q === "J" ? hasJ : hasS)), over: h.over ?? [], dur, name, t: tt, Y, pts: { ...h.pts, screen: px, oxJ, oxS }, frames: { J: fJ, S: fS } };
 }
 
 // the figure drawn with its logs muted (for the repainted limb)
@@ -215,7 +374,7 @@ function overLimb(person, st, at, side, from = "elbow") {
 
 export function drawSib(june, sam, s, at) {
   const kJ = at.k, kS = at.k * KS, on = at.on ?? "floor";
-  const atJ = { x: at.x + s.J.x * kJ, y: at.y, k: kJ, yaw: s.J.yaw, on }, atS = { x: at.x + s.S.x * kS, y: at.y, k: kS, yaw: s.S.yaw, on };
+  const atJ = s.J && { x: at.x + s.J.x * kJ, y: at.y, k: kJ, yaw: s.J.yaw, on }, atS = s.S && { x: at.x + s.S.x * kS, y: at.y, k: kS, yaw: s.S.yaw, on };
   const prop = (who, p) => { const person = who === "J" ? june : sam, st = who === "J" ? s.J : s.S, a = who === "J" ? atJ : atS; return holdProp(person, st.pose, a, p.side, p.prop).svg; };
   let cape = null;
   if (at.cape) { const a = BP.ptsOf(sam, s.S.pose, atS); cape = BP.blanket("cape", a, at.cape.t ?? s.t, { hold: at.cape.hold ?? "L", v: at.cape.v ?? [0, 0], cover: at.cape.cover }); }
