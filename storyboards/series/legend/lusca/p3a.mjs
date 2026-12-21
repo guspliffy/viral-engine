@@ -31,28 +31,28 @@ let CUR = null, KIT = null;   // the ctx + kit of the frame being drawn (the liv
 const T24 = 55.3, RISE = 1.1;
 const boy24 = live(BOY, (u) => {
   const c = CUR, A = aB(-1), P0 = LP.PLACES.STAND, [px, py] = c.feet(P0), k = c.k([...P0, 0]), wl = c.pt([...P0, 0])[1];
-  const up = sm((u - 1.15) / 0.3), under = 1 - sm((u - 0.08) / 0.3), kick = (1 - up) * 7 * Math.sin(TAU * 3.1 * u);
-  const dy = RISE * k * (1 - up) + 2.2 * k * under + kick;   // the feet hang below until they find the sand
+  const up = sm((u - 1.12) / 0.5), under = 1 - sm(u / 0.5), kick = (1 - up) * 7 * Math.sin(TAU * 3.1 * u);
+  const dy = RISE * k * (1 - up) + 1.2 * k * under + kick;   // the feet hang below until they find the sand
   const at = { x: px, y: py + dy, k, yaw: -20 };
   const s = { ...rest(A, u), at, yaw: -20, Y: -20 }, t = T24 + u;
   const cough = Math.exp(-((u - 0.5) ** 2) / 0.01);
   s.pose = { ...s.pose, pitch: (s.pose.pitch ?? 0) + 11 * cough };
   s.pose.expr = u < 0.62 ? { state: "scream" } : { state: u < 1.1 ? "fear" : "smile", talk: KIT.talk("L13", t) };
   const look = u < 0.62 ? 0 : u < 1.1 ? -40 : u < 1.5 ? -8 : u < 2.2 ? -4 : -30;
-  const nod = u > 1.15 && u < 1.6 ? 22 * Math.sin(Math.PI * clamp((u - 1.15) / 0.45)) : 0;
+  const nod = u > 1.1 && u < 1.75 ? 13 * Math.sin(Math.PI * clamp((u - 1.1) / 0.65)) : 0;
   s.pose.head = { ...(s.pose.head ?? {}), yaw: (s.pose.head?.yaw ?? 0) + look, nod: (s.pose.head?.nod ?? 0) + nod };
   const wy = wl - 6, lift = (tt) => (tt > 0.22 && tt < 0.52 ? 0.5 * (1 - Math.cos(TAU * (tt - 0.22) / 0.15)) : 0);
   const arm = (side) => (tt) => {
     const out = sm((tt - 1.55) / 0.35) * (1 - sm((tt - 2.4) / 0.3)), a = lift(tt - 0.02 * side);
     return [px + side * (0.85 * k + 0.55 * k * out), wy + (1 - out) * 0.35 * k * (tt > 0.6 ? 1 : 0.2) - 0.55 * k * a + 0.03 * k * Math.sin(TAU * 1.3 * tt + side)];
   };
-  return hands(A, s, { L: arm(-1), R: arm(1) }, u, { pose: "open" });
+  return hands(A, s, { L: arm(1), R: arm(-1) }, u, { pose: "open" });
 }, { seed: 7, amount: 0.8, pin: ["L", "R"] });
 // Papa: up on his knees at 55.60 (water to the chest), wipes his face with the near hand 56.0-56.5, sees him, a breath out, a smile at 57.2
 const PK = { k: 170, x: 275, y: 1525, plan: [822, 55] };   // y 75 px below the plan point's feet: he kneels in the hollow, the waterline (1140) stands 0.8 hh over his thigh
 const papa24 = live(PAPA, (u) => {
-  const c = CUR, A = aP(1), { k, x: px, y: py } = PK, up = sm((u - 0.3) / 0.7), dy = 2.2 * k * (1 - up);
-  const wipe = sm((u - 0.62) / 0.3) * (1 - sm((u - 1.3) / 0.3)), face = [px - 0.5 * k, py - 4.05 * k], rest0 = [px + 0.5 * k, py - 1.75 * k];
+  const c = CUR, A = aP(1), { k, x: px, y: py } = PK, up = sm((u - 0.3) / 0.95), dy = 2.2 * k * (1 - up);
+  const wipe = sm((u - 0.62) / 0.3) * (1 - sm((u - 1.3) / 0.3)), face = [px - 0.15 * k, py - 3.6 * k], rest0 = [px + 0.5 * k, py - 1.75 * k];
   const hand = () => { const tt = u, w = sm((tt - 0.62) / 0.3) * (1 - sm((tt - 1.3) / 0.3)); return [lerp(rest0[0], face[0], w) + 0.12 * k * w * Math.sin(TAU * 2.2 * tt), lerp(rest0[1], face[1], w) + 0.1 * k * w * Math.sin(TAU * 2.2 * tt + 1)]; };
   const s = BM.kneelTo(aP(1), 9, { k, x: px, y: py + dy, yaw: 35, expr: "calm", hand });
   const sm2 = sm((u - 1.9) / 0.3);
@@ -78,7 +78,7 @@ const grip25 = (c, u) => { const a = feet25(c, u, "boy"), b = feet25(c, u, "papa
 const papa25 = live(PAPA, (u) => {
   const c = CUR, A = aP(1), [px, py] = feet25(c, u, "papa"), k = c.k([985, -58, 0]);
   const s = wadeState(A, u + 0.35, 166, { x: px, y: py, k }), bend = sm((u - 1.05) / 0.35) * (1 - sm((u - 2.1) / 0.4));
-  s.pose.head = { ...(s.pose.head ?? {}), yaw: -22 * bend, nod: 14 * bend, tilt: 6 * bend };
+  s.pose.head = { ...(s.pose.head ?? {}), yaw: -18 * bend, nod: 7 * bend, tilt: 3 * bend };
   return hands(A, s, { L: () => grip25(c, u) }, u, { pose: "hold", ramp: 0.01 });
 }, { seed: 3, amount: 0.5, pin: ["L", "R"] });
 const boy25 = live(BOY, (u) => {
@@ -101,7 +101,7 @@ const pelvisX = (s) => mv(Ry(s.Y), [s.pose.root[0], 0, s.pose.root[2]])[0] + s.x
 const papa26 = live(PAPA, (u) => {
   const A = aP(-1), { x, y, k } = PAPA26, st = wadeState(A, u + 0.8, -70, { x, y, k });
   const g = walk(u + 0.8, { gait: "quiet", view: -70, tune: WADE, steps: 2 }, A.P); st.pose = { ...g, cloth: { run: 0, kneel: 0, sit: 0 }, expr: "calm" };
-  const sw = u > 0.2 && u < 0.62 ? 8 * Math.sin(Math.PI * (u - 0.2) / 0.42) : 0;   // he is held: the trunk swings forward and back
+  const sw = u > 0.2 && u < 0.95 ? 6 * Math.sin(Math.PI * (u - 0.2) / 0.75) : 0;   // he is held: the trunk swings forward and back
   st.pose.pitch = (st.pose.pitch ?? 0) + sw;
   const down = sm((u - 0.8) / 0.3) * (1 - sm((u - 1.15) / 0.3));   // he looks down at the water, then up at the boy (61.6)
   st.pose.head = { ...(st.pose.head ?? {}), nod: 20 * down - 3, yaw: 0 };
