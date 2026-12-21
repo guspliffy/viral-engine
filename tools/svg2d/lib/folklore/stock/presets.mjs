@@ -151,6 +151,7 @@ export function preset(name, o = {}) {
   p.preset = name;
   p.layers = o.layers ?? layers;
   Object.assign(p, extra);                      // girl-llano: p.hat
+  if (p.look === "fisher" && kind === "child") p.fig.P.hand = 0.58;   // the boy's closed fist = 0.45 hh (the hand gate's floor)
   if (o.look != null) p.look = o.look; if (o.farArm != null) p.farArm = o.farArm;   // The Lusca people: look "fisher" (default) | "stock"; farArm "back" | "front"
   if (o.cheek != null) p.cheek = o.cheek;   // girl-school: candyCheek side
   return p;
