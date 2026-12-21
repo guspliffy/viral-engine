@@ -35,7 +35,7 @@ L13 (24), L15 (28), L17 (30), L18 (36). Narrator L01, L04, L05 moves no mouth. T
 over people (feel), rim `back`, boat.front, rim `front`, S.mid / bubbles / S.front as the sea header says, spray, S.light, bodyLight, LU.grade(), LU.vignette(), LU.grain(Math.round(t * 30)). A body or hull in water always goes through
 `S`-side `cut(...)` (dark wet band, reflection, refracted part); things under clear water through `under(...)`.
 
-**The Lusca.** Only K1's exports. Every hand: one thumb, four fingers. Grips in two layers (`back`, `front`). **No Lusca hand ever touches the boy**: at least 0.35 hh of clear picture between any of its fingers and his skin or clothes, in
+**The Lusca.** Only K1's exports (`import * as K from "folklore/cast/lusca.mjs"`; its times are SHOT seconds: pass u, not t). Every hand: one thumb, four fingers. Grips in two layers (`back`, `front`). **No Lusca hand ever touches the boy**: at least 0.35 hh of clear picture between any of its fingers and his skin or clothes, in
 every frame, also in passing. It may touch wood, net, bucket, fish, Papa, the rope. Arms always come from below or outside the frame, their roots are never seen (black hole, frame edge, water, hull).
 
 **Light.** Lantern E.lantern: `lantern(at, t, { level: x.lantern })`, a warm `bodyLight` on the side facing it (a .3 x level, col E.lantRim), moon rim E.moonRim on the other side, `floorPool` never over a face. Mean luminance 25-40 % to 8.6 s, >= 22 % later (22-23 and 7
@@ -73,30 +73,30 @@ is used the moment its gate fails (no second try), and reported.
 ```
 SHOT 1  0.00-1.90  [p1a]  SPLIT  (L01 at 0.20, N: "The Lusca doesn't bite." 0.20-1.57; "It just never" from 1.93)
 STORY: frame 0 = I1: a boy trails his fingers in the night sea; a crowd of far too long arms with pale hands rises to them out of a black hole. He does not know.
-THREAT SIGN: the whole crowd from f 0. BEFORE THE CUT: the nearest palm open, 50-60 px under his fingers, 0.4 s.
+THREAT SIGN: the whole crowd from f 0. BEFORE THE CUT: the nearest palm open, 60 px under his fingers, 0.3 s.
 WHERE: boat drawn side-on (S3 SPLIT), bow right. THE BOY at X 95: leanOver yaw +35 (faces right, near hand = his RIGHT = screen left), edge = boat.at gunNear(95) (525, 722), chin on the folded left arm, f ~(550, 700); `hand(t)` = (548 + 10 sin(2.1 t), 1000):
   wrist at the waterline, fingertips under it. PAPA at X 45: his BACK to us (yaw 160), low on the boards (seat px (245, 1002), legs behind the hull), f ~(245, 600) turned away, bent 20 deg over the net; both hands (reachTo) on its edge at (110, 690) and (170, 730), pulling 30 px
   toward him and back, T 1.2 s. netHeap over the left end x 0-190, y 640-740; bucket between boy and bow at x ~760. Lantern (990, ~230-300).
   Rope: from Papa's left wrist (screen left hand) down in front of his hip, along the gunwale, to the boy's right wrist: `between`, 25 cm sag, resting on the gunwale edge at y ~725.
-THE LUSCA: crowd(11, 41, targets, t): the HERO arm rises from the hole mouth to a hand k 170, palm up, state reach, fingertips at (560, 1062); the others k 60-115, targets (palm px): (120, 1290) (262, 1190) (395, 1300) (440, 1140) (700, 1160) (770, 1330) (850, 1120)
-  (965, 1235) (1000, 1430) (210, 1450). Roots lost in the black of (540, 1660). Traces as K1 fixed them. NO eye.
-ACTING: f 0-9 the hero's fingers open from .5 to 1 (blendState), the whole crowd rises 40 px over the shot, arms sway; the boy's eyes follow his own fingers (look down), expr wonder .3, blink 1.15; a small smile. He never looks at the hands.
+THE LUSCA: K.crowd(13, 41, null, t, { tip: the boy's real fingertip point (function of t, at ~(552, 1010)), heroK 172, gap: t => 96 easing to 60 px by 1.6 s, rise 1 }): the hero palm up under his fingers, the rest is K1's tuned layout against key-I1. Roots lost in the black of
+  (540, 1660). NO eye.
+ACTING: f 0-9 the hero is already moving up toward him (gap closes 36 px), its fingers ripple open, all arms sway; the boy's eyes follow his own fingers (look down), expr wonder .3, blink 1.15; a small smile. He never looks at the hands.
 BREATH: out; bubbles from f 0 (12-15 lumps between the arms, up to the surface); the surface rises (boat, people, rope with it).
 CAMERA: x.wrap scale 1 -> 1.05 about (540, 980). SOUND: the sigh from 0.0, low strings + one goatskin drum.
 REF: key-I1.jpg as corrected (DESIGN 6): waterline y 980, no eye, only his fingertips under water, no ring under the surface.
-NOT: no second boat length shown (the stern runs out at the left edge); nothing over the boy's face; the hero hand never closer than 45 px to his skin.
+NOT: no second boat length shown (the stern runs out at the left edge); nothing over the boy's face; the hero hand never closer than 60 px to his skin.
 CHECK: f 0 / 6 / 12 / 30 / 56: motion visible f 0 -> f 9 at phone size; mean luminance 25-40 %; readable in 1 s at 360 px wide.
 
 SHOT 2  1.90-3.70  [p1a]  F-FINGERS (LINE)  (L01: "It just never" 1.93-2.75, "lets go." 2.76-3.40)
 STORY: pale fingertips come up beside his small ones; a fish jumps, he snatches his hand back; they close on nothing.
 THREAT SIGN: the palm under the clear water from f 0. BEFORE THE CUT: the closed pale hand, dripping, 0.35 s, then sinking.
 WHERE: the boy leanOver yaw +35 at X 95 (f ~(520, 700) calc: keep >= 660), near hand on the water at (577, 1411). The Lusca hand k 270 from below left, arm down out of the frame, palm up (state reach); at 1.90 its fingertips under the surface at (690, 1500), via under(); at 2.25-2.45
-  the tips break the surface at (668, 1424), 60 px from his fingers (surface rings there).
+  the tips break the surface at (690, 1430), >= 95 px (0.35 hh) from his fingers (surface rings there).
 ACTING: 1.90-2.45 his fingers drift 14 px toward the pale ones, eyes on the lantern's reflection, not on them. 2.45 a silver fish jumps out at (880, 1330), arc 260 px high to (985, 1400), back in at 2.95; 2.50 his eyes and head go to the fish; 2.72 `snatch` (5 f): the hand up over the
   gunwale, small gasp (expr look -> wonder), then a grin at the fish. 3.00-3.12 `snapAt` closes the pale hand on the empty spot (577, 1405) with the word "go"; 3.30-3.70 it sinks 90 px, fingers still shut, a ring runs out.
 ROPE: from his wrist loop up-left out of the frame (Papa is off screen left); it jerks up with the snatch and drips.
 BREATH: high water, bubbles 6-8 small near the hands. SOUND: fish 2.45, hand 3.12. LIGHT: lantern from the right, warm glints on the water, the hands pale-cold.
-NOT: he never sees the hand (his head is turned to the fish before it closes). CHECK: 8 fps strip 2.4-3.3: gap >= 50 px in every frame.
+NOT: he never sees the hand (his head is turned to the fish before it closes). CHECK: 8 fps strip 2.4-3.3: gap >= 90 px until his hand is out; they close on empty air / water.
 FALLBACK: if the snatch arm fails its gate, cut the hand's way short: it leaves the water straight up behind the gunwale line in 5 f.
 
 SHOT 3  3.70-6.60  [p1b]  A F-BOYSIDE 3.70-5.10, B F-SWELL 5.10-6.60  (L02 at 3.75, the boy: "Papa..." 3.75-4.15, "the sea is breathing." 5.15-6.55)
@@ -141,7 +141,7 @@ CHECK: which rope is which is clear on a still: the anchor rope goes down right,
 SHOT 7  11.10-13.00  [p2d]  F-DRAG (UNDER)  (L04: "whatever it's holding goes down." 11.18-12.65)
 STORY: under water: the rope shoots down into the black, a pale hand wrapped round it.
 BEFORE THE CUT: the hand gone into the black, the loose rope end following it, 0.2 s of empty rays.
-WHERE: the bow's underside at the top (y 400-620), the cut stub at the cleat. The Lusca's hand k 124 round the rope (ropeGrip: thumb up, four fingers, `back` / `front`) at (540, 912); its arm comes straight up from below, S-curved, k 124 at the wrist and wider down; the rope above the hand hangs up to (560, 640), cut end frayed (cutEnd); below the hand
+WHERE: the bow's underside at the top (y 400-620), the cut stub at the cleat. The Lusca's hand k 124 round the rope (K.ropeGrip, view "palm", then K.dragOff from 11.35: thumb up, four fingers, `back` + rope + `front`) at (540, 912); its arm comes straight up from below, S-curved, k 124 at the wrist and wider down; the rope above the hand hangs up to (560, 640), cut end frayed (cutEnd); below the hand
   it runs along the arm to a small iron anchor (dark, 150 px) hanging from the fist by 1.2 hh of rope.
 ACTING: 11.10-11.35 the hand holds still, one squeeze of the fingers (this is the read); 11.35 it goes: dragOff: straight down, y 912 -> 2050, eased in, k 124 -> 60, gone at 12.45; the rope whips after it in three soft loops, last end gone 12.60 on the gulp. Bubble trails, silt streaks all pointed down; the hull rocks (x.pose).
 CAMERA: F-DRAG drifts down after it (`to`). LIGHT: threat -> deep; 4 rays from the surface; the lantern's warm wobble at the top right. SOUND: water boxed; the glup on "down" 12.35-12.60.
@@ -184,7 +184,7 @@ SOUND: only the oars, loud. CHECK: A: the rim must not move relative to the bow;
 SHOT 13  28.30-30.40  [p2d]  F-FOREST (UNDER)  (no line)
 STORY: I4: below the boat stands a whole forest of arms, hands flat on the hull, holding it still.
 BEFORE THE CUT: the whole forest in the light, two more hands arriving, 0.5 s.
-WHERE: the hull from below across the frame (y 460-690), both oar blades dipping at x ~150 and x ~930. forest(hull line = 8 points along the keel band y 640-690, x 30-1060): 8 arms, k 95-110 at the hands, `flat` (wrist bent back 60 deg), palms on the planks, fingers spread; arms straight down like trunks, slightly leaning, roots lost in the black below y 1500;
+WHERE: the hull from below across the frame (y 460-690), both oar blades dipping at x ~150 and x ~930. K.forest(line = 8 points along the keel band y 640-690, x 30-1060; k 112, n 8, times: six already on, two at 29.3 and 29.7 as shot seconds; drawn AFTER the hull): 8 arms, `flat` (wrist bent back 60 deg), palms on the planks, fingers spread; arms straight down like trunks, slightly leaning, roots lost in the black below y 1500;
   behind them 5-6 flat dark arms.
 ACTING: 28.30-28.60 the oars beat (two blade strokes, dull foam) and the boat does not move; fingers press one after the other (index to little, 8 f); 29.3 and 29.7 two new hands come up from the dark and lay themselves on the hull at x 330 and x 760 (12 f, soft 2 f squash, silt puffs). Slow sway of all arms together (T 4 s).
 CAMERA: push + tilt down (`to`): at the end the trunks fill the frame. LIGHT: moon rays between the trunks, lantern gold on the edge of the hull; bubbles few, small.

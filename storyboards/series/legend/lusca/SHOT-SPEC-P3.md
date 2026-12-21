@@ -14,7 +14,7 @@ Water weight: every step pushes a small bow wave; rings run out from every leg. 
 | FLAT-E (by name) | Papa feet (494, 1400) k 69 head (493, 1012); the boy to his LEFT at (953, -96): feet (376, 1392); the window (996, 751) |
 | F-HELD (FLAT, turned south) | the boy k 159 feet (256, 1513) f (209, 798); Papa k 145 feet (783, 1426) f (735, 514); the hole's edge at the top right from (1121, 701) |
 | F-FOOT (FLAT) | Papa k 228 f (485, 735); the hole's near rim (276, 1114) behind him |
-| F-ANKLE (CLEAR) | the held foot (770, 1598) k 287; the legs go up out of the frame at x 640-920; the arm on the sand by (450, 1330) (250, 1015) (480, 790) to the hole's lip (300, 595) |
+| F-ANKLE (CLEAR) | the held foot (770, 1598) k 287; the legs go up out of the frame at x 640-920; the arm on the sand by plan (1045, -28) (980, 30) (850, 20) (699, 50) = px (510, 1400) (193, 1150) (~555, 890) to the hole's lip (527, 585) |
 | F-PULL (FLAT) | the boy k 153 feet (326, 1669) f (373, 985); Papa k 150 feet (741, 1659) f (692, 717); near rim (447, 1000) |
 | F-KNEEL (FLAT) | the boy k 186 feet (292, 1571) f (350, 737); Papa on one knee k 183 (698, 1560) f (860, 729): bring his spot so that f lands at x 800; rim (465, 798) |
 | F-EYES (FLAT) | the boy k 239 f (295, 848); Papa k 235 f (933, 841), lean him in to x 860 |
@@ -57,8 +57,8 @@ WATER: the lifted surface (high water) stands still. SOUND: guitar stops dead at
 SHOT 27  61.90-65.10  [p3b]  A F-FOOT 61.90-63.10, B F-ANKLE 63.10-65.10  (L14 at 62.05, Papa: "It's got my foot." 62.12-62.82)
 STORY: I8: "It's got my foot." A pale hand closed round his ankle; its arm runs back over the sand, on and on, into the hole.
 A: Papa close, k 228, looking down left at the boy (off frame), says it very quietly and calmly, lips hardly moving; 62.85 his eyes go down to the water, 63.0 the head follows. Behind him the flat black hole, near.
-B WHERE: low, looking along the sand through clear water. Right: Papa's two legs, trousers rolled, bare feet; the held foot (770, 1598). ankleGrip({ a, b, r } of his front shin): back fingers behind the leg, thumb + front in front, k 287. The arm: from the wrist over the sand by the px of the table, S-curve, growing thicker from .3 to 1.6 hh local, suckers down,
-  into the black lip at (300, 595). All under(...): tinted, wavering 2-4 px, caustics over it.
+B WHERE: low, looking along the sand through clear water. Right: Papa's two legs, trousers rolled, bare feet; the held foot (770, 1598). K.ankleGrip(u, { seg: { a, b, r } of his held shin, pull }), root at the lip: back fingers behind the leg, thumb + front in front, k 287. The arm: from the wrist over the sand by the px of the table, S-curve, growing thicker from .3 to 1.6 hh local, suckers down,
+  into the black lip at (527, 585). All under(...): tinted, wavering 2-4 px, caustics over it.
 B ACTING: 63.10 the hand is already closed (one drum); 63.35 the grip tightens: fingers one after the other, 6 f each; sand puffs; a slow wave runs down the arm from the hole to the wrist (63.7-64.9, chain): the eye follows it back. Papa's toes dig in. At 64.4 the ripple of high water passes.
 CAMERA: B `to` .9: draws back and shows more arm. ROPE: hangs from the top into the frame at x ~560, its loop on the sand. NOT: no eye, no second hand; the boy's feet not in the frame.
 CHECK: hand on ankle, two layers, 360 px still. FALLBACK: arm drawn flat (simple detail) beyond the first 3 hh.
@@ -141,4 +141,4 @@ NOT: no hand on the rope at its lower end, no hint who pulls. CHECK: side by sid
 (director, 21 Dec evening). 6. In 15 no hand touches the face; in 24 Papa is seen coming up too, so nobody asks where he is.
 
 ## Risks (most dangerous first; the fallback is in the shot)
-17B + 18 (fingers walking on a face and along a rope, contact in every frame) · 1 (frame 0: 11 arms, two people, split water under 700 KB) · 31 (three fingers opened, countable) · 27B (two-layer ankle grip at k 287 with an arm in perspective) · then 5 (slide), 20B (the leap), 28-29 (held arm through the kneel).
+17B + 18 (fingers walking on a face and along a rope, contact in every frame) · 1 (frame 0: 13 arms, two people, split water under 700 KB) · 31 (three fingers opened, countable) · 27B (two-layer ankle grip at k 287 with an arm in perspective) · then 5 (slide), 20B (the leap), 28-29 (held arm through the kneel).
