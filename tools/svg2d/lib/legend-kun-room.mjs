@@ -262,7 +262,7 @@ function post(X) {
   const bud = lf(0, 11, 2.5) + lf(-42, 8.2, 1.8) + lf(42, 8.2, 1.8) + lf(-80, 5.6, 1.4) + lf(80, 5.6, 1.4) + [[0, 14.4, 1.3], [-4.6, 10.4, 0.8], [4.6, 10.4, 0.8]].map(([u, v, r]) => `M${pt(u - r, v)}C${pt(u - r, v + r * 1.3)} ${pt(u + r, v + r * 1.3)} ${pt(u + r, v)}C${pt(u + r, v - r * 1.3)} ${pt(u - r, v - r * 1.3)} ${pt(u - r, v)}Z`).join("");
   s += line(bud, M.postD, W * 1.1) + fill(bud, mix(gold, M.post, 0.25));
   // her height, year by year: six knife cuts and the newest one, still pale
-  let nt = ""; [74, 81, 87.5, 94, 100.5, 107, 113].forEach((h, i) => { nt += X.pd([F(P.w + 0.2, h), F(P.w - 5.6 - (i % 2), h + 0.5), F(P.w + 0.2, h + 1.7)], true); }); s += fill(nt, KU.INK) + line(X.ld(F(P.w - 0.2, 114.9), F(P.w - 5, 113.9)), gold, W * 0.7);
+  let nt = ""; [74, 81, 87.5, 94, 100.5, 107, 113].forEach((h, i) => { nt += X.ld(F(P.w - 1.6, h), F(P.w - 5.8 - (i % 2), h + 0.5)); }); s += line(nt, mix(M.postD, KU.INK, 0.35), W * 0.75) + line(X.ld(F(P.w - 0.2, 114.9), F(P.w - 5, 113.9)), gold, W * 0.7);
   return s;
 }
 function table(X) {

@@ -10,7 +10,7 @@
 import * as KU from "../../legend-kun-look.mjs";
 import { path, ink, f1, taperLine, mixc } from "./kun-hands.mjs";
 const { E, clamp, lerp } = KU, D = Math.PI / 180;
-export const NAIL = { head: 0.094, thick: 0.034, shaft: 0.5, w: 0.044 };   // hand-forged: the head only 1.8x the shank, the shank thins toward the point
+export const NAIL = { head: 0.1, thick: 0.038, shaft: 0.5, w: 0.044 };   // hand-forged: the head only 1.8x the shank, the shank thins toward the point
 export function nail(o) {
   const k = o.k * (o.small ? 0.6 : 1) * (o.s ?? 1), a = (o.ang ?? -90) * D, out = clamp(o.out ?? 0.2), bent = clamp(o.bent ?? 0) * 25 * (o.bend ?? 1), g = o.glint ?? 1, w = Math.max(2.2, 0.0125 * k), sh = NAIL.shaft * k, hw0 = NAIL.w * k / 2, hw = hw0;
   const len = o.loose ? sh : sh * (0.1 + 0.9 * out), W = (d) => hw0 * lerp(1, 0.44, clamp(d / sh));   // half width at d px below the head
@@ -22,15 +22,15 @@ export function nail(o) {
   const C = [...(pt ? [] : [[q(org, a, in0, 0), W(len)]]), [q(org, a, 0, 0), W(len)], ...(kink > 0.06 * k ? [[q(org, a, kink * 0.55, 0), W(len - kink * 0.55) * 1.05]] : []), [q(K, am, 0, 0), W(up)], [q(K, a2, up * 0.55, 0), W(up * 0.45) * 0.96], [q(hd, a2, -0.012 * k, 0), W(0) * 1.02], [hd, W(0) * 1.16]];
   const an = (i) => { const p = C[Math.max(0, i - 1)][0], r = C[Math.min(C.length - 1, i + 1)][0]; return Math.atan2(r[1] - p[1], r[0] - p[0]); }, side = (v0, v1 = v0) => C.map(([p, h], i) => q(p, an(i), 0, h * lerp(v0, v1, i / (C.length - 1))));
   const cut = (L) => L.map((p, i) => (i === 0 || i === L.length - 1 ? [p[0], p[1], 1] : p)), sp = path([...(pt ? [[...tip, 1]] : []), ...cut(side(-1)), ...cut(side(1).reverse())]);
-  const H = NAIL.head * k / 2, th = NAIL.thick * k, c = (u, v, m = 1) => [...q(hd, a2, u * th, v * H), m], edge = mixc(E.nailD, E.nailL, 0.5);
+  const H = NAIL.head * k / 2, th = NAIL.thick * k, c = (u, v, m = 1) => [...q(hd, a2, u * th, v * H), m], edge = mixc(E.nailD, E.nailL, 0.62);
   // the head: a small hammered block, its edge toward us and a slanting top face with four facets
   const front = path([c(-0.12, -0.8), c(0.0, -1.0), c(0.95, -1.04), c(1.0, 0.96), c(0.05, 1.02), c(-0.12, 0.8)]), top = path([c(0.92, -1.04), c(1.5, -0.62), c(1.62, 0.1), c(1.46, 0.74), c(0.96, 0.98)]);
   const inkP = (d) => `<path d="${d}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 1.9)}" stroke-linejoin="round"/>`, rimP = (d) => `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${f1(w * 1.9 + Math.max(2, w * 0.7))}" stroke-linejoin="round" opacity="0.8"/>`;   // a thin light edge: the iron stands off black hair
   let s = rimP(sp) + rimP(front) + rimP(top) + inkP(sp) + inkP(front) + inkP(top);
-  const id = KU.uid("n"), lit = mixc(E.nail, E.nailL, 0.34), far = side(2.4).reverse(), md = side(0.06, 0.1);
+  const id = KU.uid("n"), lit = mixc(E.nail, E.nailL, 0.46), far = side(2.4).reverse(), md = side(0.06, 0.1);
   s += `<clipPath id="${id}"><path d="${sp}"/></clipPath><path d="${sp}" fill="${lit}"/><g clip-path="url(#${id})"><path d="${path([...(pt ? [[...tip, 1]] : []), ...md.map((p, i) => (i ? p : [...p, 1])), ...far.map((p, i) => (i ? p : [...p, 1]))])}" fill="${E.nailD}"/>` +
     taperLine(side(-0.12, -0.04), Math.max(1.2, hw * 0.2), { col: E.nailL, op: 0.75, a: 0.3, b: 0.15 }) + [0.24, 0.46, 0.7].map((v, i) => { const m = [lerp(hd[0], org[0], v), lerp(hd[1], org[1], v)], h = W(len * v); return taperLine([q(m, a, 0.004 * k, -h * 1.1), q(m, a, -0.004 * k, -h * 0.5), q(m, a, 0.004 * k * (i - 1), -h * 0.05)], Math.max(1, h * 0.22), { col: E.nail, op: 0.85 }); }).join("") + `</g>`;
-  s += `<path d="${front}" fill="${E.nail}"/><path d="${path([c(-0.12, 0.15), c(0.95, 0.05), c(1.0, 0.96), c(0.05, 1.02), c(-0.12, 0.8)])}" fill="${E.nailD}"/><path d="${top}" fill="${mixc(E.nail, E.nailL, 0.5)}"/><path d="${path([c(1.18, 0.02), c(1.62, 0.1), c(1.46, 0.74), c(0.96, 0.98)])}" fill="${mixc(E.nail, E.nailL, 0.18)}"/>` + taperLine([c(0.94, -0.98), c(1.0, 0.0), c(0.97, 0.92)].map((p) => p.slice(0, 2)), Math.max(1, th * 0.13), { col: E.nailL, op: 0.9 });
+  s += `<path d="${front}" fill="${mixc(E.nail, E.nailL, 0.3)}"/><path d="${path([c(-0.12, 0.15), c(0.95, 0.05), c(1.0, 0.96), c(0.05, 1.02), c(-0.12, 0.8)])}" fill="${E.nailD}"/><path d="${top}" fill="${mixc(E.nail, E.nailL, 0.72)}"/><path d="${path([c(1.18, 0.02), c(1.62, 0.1), c(1.46, 0.74), c(0.96, 0.98)])}" fill="${mixc(E.nail, E.nailL, 0.18)}"/>` + taperLine([c(0.94, -0.98), c(1.0, 0.0), c(0.97, 0.92)].map((p) => p.slice(0, 2)), Math.max(1, th * 0.13), { col: E.nailL, op: 0.9 });
   if (g > 0.02) { const gp = q(hd, a2, th * 1.15, -H * 0.25), r = 0.026 * k * (0.7 + 0.3 * g); s += `<path d="${path([[gp[0], gp[1] - r * 2.2, 1], [gp[0] + r * 0.36, gp[1] - r * 0.36], [gp[0] + r * 1.8, gp[1], 1], [gp[0] + r * 0.36, gp[1] + r * 0.36], [gp[0], gp[1] + r * 2.2, 1], [gp[0] - r * 0.36, gp[1] + r * 0.36], [gp[0] - r * 1.8, gp[1], 1], [gp[0] - r * 0.36, gp[1] - r * 0.36]])}" fill="${o.moon ? E.moonRim : E.glint}" opacity="${f1(g)}"/>`; }
   const ext = [tip, q(K, am, 0, -W(up)), q(K, am, 0, W(up)), c(0, -1), c(0, 1), c(1.5, -0.7), c(1.6, 0.7)], box = [0, 1].map((i) => [Math.min(...ext.map((p) => p[i])), Math.max(...ext.map((p) => p[i]))]);   // its true outline, for the fall
   return { svg: s, box, head: q(hd, a2, th * 0.6, 0), top: q(hd, a2, th * 1.55, 0), rim: (v) => q(hd, a2, th * 0.6, H * v), ang: a2 / D, tip, k };
