@@ -43,7 +43,7 @@ export function frame(cam, pose) {
 export function boat(cam, pose = {}, t = 0, o = {}) {
   const Q = frame(cam, pose), { bp, P, pj, dep, C, near } = Q, lamp = o.light ?? 0.6, LPw = bp(BOAT.lantern), Lb = [], Lf = [];
   const tone = (wn, wc, dark, lit, warm, j = 0) => {
-    const lam = cl(dot(wn, LD) * 0.55 + 0.5 + j); let c = mix(dark, lit, lam);
+    const lam = cl(dot(wn, LD) * 0.45 + 0.74 + j); let c = mix(dark, lit, lam);
     if (lamp > 0) { const dv = sub(LPw, wc), dl = len3(dv) || 1, g = cl(1 - dl / 300) * lamp * cl(dot(wn, dv) / dl * 0.6 + 0.4); c = mix(c, warm, g * 0.55); }
     return c;
   };
@@ -163,7 +163,14 @@ export function boat(cam, pose = {}, t = 0, o = {}) {
   };
   const hp = at("hook"), lt = lantern(at("lantern"), t, { hook: hp, light: lamp, seed: o.seed });
   const inside = (o.cargo === false ? "" : cargo(Q, o, t)) + (o.pole === false ? "" : pole(Q)) + (o.lantern === false ? "" : lt.body);
-  return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, Q, near };
+  // sit(svg): people drawn between back and front, cut at the hull's bottom line (a seated stock figure's feet are ~20 cm lower than the boat's floor: they never show under the keel)
+  const hp2 = []; COL.forEach((c, j) => { for (const sd of [1, -1]) for (const v of [0, 0.33, 0.66, 1]) { const q = P(SF(c, sd, v, 0, rake(j, v))); hp2.push([q.x, q.y]); } });
+  const x0 = Math.min(...hp2.map((p) => p[0])), x1 = Math.max(...hp2.map((p) => p[0])), NB = 28, env = Array.from({ length: NB }, () => -1e9);
+  hp2.forEach(([x, y]) => { const i = Math.min(NB - 1, Math.floor((x - x0) / (x1 - x0 + 1e-6) * NB)); env[i] = Math.max(env[i], y); });
+  const ep = env.map((y, i) => [lerp(x0, x1, (i + 0.5) / NB), y]).filter((p) => p[1] > -1e8), cid = LU.uid("sit");
+  const clipD = ep.length ? pd([[-9000, -9000], [-9000, ep[0][1]], ...ep, [9000, ep[ep.length - 1][1]], [9000, -9000]]) : "";
+  const sit = (svg) => `<clipPath id="${cid}"><path d="${clipD}"/></clipPath><g clip-path="url(#${cid})">${svg}</g>`;
+  return { back: sort(Lb), inside, front: sort(Lf), glow: o.lantern === false ? "" : lt.glow, at, sit, Q, near };
 }
 const HOOK = [178, 0, 157];
 export function swing(pose, t, o = {}) {
@@ -178,6 +185,7 @@ const hull2 = (pts) => { const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1
   return lo.slice(0, -1).concat(up.slice(0, -1)); };
 const line2 = (P, col, w, op = 1) => (P.length > 1 ? `<path d="M${P.map((p) => f1(p[0]) + "," + f1(p[1])).join("L")}" fill="none" stroke="${col}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>` : "");
 // the visible runs of a polyline of [screen point, visible] pairs
+const rl = (A, col, w, op = 1) => runs(A).map((r) => line2(r, col, w, op)).join("");
 const runs = (A) => { const R = []; let c = []; for (const [p, v] of A) { if (v) c.push(p); else { if (c.length > 1) R.push(c); c = []; } } if (c.length > 1) R.push(c); return R; };
 // an ellipsoid in the boat frame: c centre, r radii -> { sil (screen hull), at(th, ph) -> [pt, visible] }
 function ellipsoid(Q, c, r) {
@@ -191,8 +199,8 @@ export function netHeap(Q, o = {}) {
   const [cx, cy] = o.at ?? [126, 0], sx = cl(((Q.pose.pitch ?? 0) / 40), -1, 1) * 5, c = [cx + sx, cy, 22], e = ellipsoid(Q, c, [24, 30, 20]), id = LU.uid("n"), s0 = Q.P(c).s;
   let s = `<clipPath id="${id}"><path d="${pd(e.sil)}"/></clipPath><path d="${pd(e.sil)}" fill="${mix(M.net, INK, 0.5)}" stroke="${INK}" stroke-width="${f1(Math.max(1, s0 * 0.7))}" stroke-linejoin="round"/>`;
   const bb = [Math.min(...e.sil.map((p) => p[0])), Math.min(...e.sil.map((p) => p[1])), Math.max(...e.sil.map((p) => p[0])), Math.max(...e.sil.map((p) => p[1]))];
-  s += `<g clip-path="url(#${id})">${LU.patches(bb, [mix(M.net, INK, 0.25), M.net, mix(M.net, M.hull, 0.3)], 41, 4, 0.55)}`;
-  for (const fam of [1, -1]) for (let i = 0; i < 9; i++) s += line2(runs(Array.from({ length: 11 }, (_, q) => { const ph = -0.2 + q / 10 * 1.6; return e.at(i / 9 * Math.PI * 2 + fam * ph * 2.4, ph).slice(0, 2); })), mix(M.net, INK, 0.55), Math.max(0.9, s0 * 0.5));
+  s += `<g clip-path="url(#${id})">${LU.patches(bb, [mix(M.net, INK, 0.3), mix(M.net, INK, 0.7), mix(M.net, M.hull, 0.2)], 41, 5, 0.5)}`;
+  for (const fam of [1, -1]) for (let i = 0; i < 9; i++) s += rl(Array.from({ length: 11 }, (_, q) => { const ph = -0.2 + q / 10 * 1.6; return e.at(i / 9 * Math.PI * 2 + fam * ph * 2.4, ph).slice(0, 2); }), mix(M.net, E.glint, 0.15), Math.max(1, s0 * 0.55), 0.85);
   s += "</g>";
   for (let i = 0; i < 7; i++) { const th = 0.3 + i * 0.85 + hash(i) * 0.3, [p, v] = e.at(th, 0.35 + hash(i + 3) * 0.7); if (v) s += `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(s0 * 3.2)}" ry="${f1(s0 * 2.5)}" fill="${M.cork}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}"/><ellipse cx="${f1(p[0] - s0)}" cy="${f1(p[1] - s0 * 0.8)}" rx="${f1(s0 * 1.2)}" ry="${f1(s0 * 0.8)}" fill="${mix(M.cork, E.glint, 0.4)}" opacity=".7"/>`; }
   return s;
@@ -207,12 +215,12 @@ export function bucket(Q, o = {}) {
   s += `<g clip-path="url(#${id})">${LU.patches([Math.min(...sil.map((p) => p[0])), Math.min(...sil.map((p) => p[1])), Math.max(...sil.map((p) => p[0])), Math.max(...sil.map((p) => p[1]))], [M.plankD, M.bucket, M.plank], 17, 3, 0.4)}`;
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, f = (h, r) => add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * r), [0, Math.sin(a) * r, 0])), p0 = Q.P(f(0, 11)), p1 = Q.P(f(26, 15)), w0 = Q.bp(f(13, 13)), nw = sub(w0, Q.bp(add(b0, mul(ax, 13))));
     if (dot(nw, sub(Q.C, w0)) > 0) s += line2([[p0.x, p0.y], [p1.x, p1.y]], mix(M.bucket, INK, 0.5), Math.max(0.8, s0 * 0.45), 0.8); }
-  for (const h of [6, 20]) s += line2(runs(Array.from({ length: 19 }, (_, i) => { const a = i / 18 * Math.PI * 2, l = add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * lerp(11, 15, h / 26)), [0, Math.sin(a) * lerp(11, 15, h / 26), 0])), q = Q.P(l), w = Q.bp(l); return [[q.x, q.y], dot(sub(w, Q.bp(add(b0, mul(ax, h)))), sub(Q.C, w)) > 0]; })), mix(M.hullD, INK, 0.45), Math.max(1.2, s0 * 1.1));
+  for (const h of [6, 20]) s += rl(Array.from({ length: 19 }, (_, i) => { const a = i / 18 * Math.PI * 2, l = add(add(b0, mul(ax, h)), add(mul(ux, Math.cos(a) * lerp(11, 15, h / 26)), [0, Math.sin(a) * lerp(11, 15, h / 26), 0])), q = Q.P(l), w = Q.bp(l); return [[q.x, q.y], dot(sub(w, Q.bp(add(b0, mul(ax, h)))), sub(Q.C, w)) > 0]; }), mix(M.hullD, INK, 0.45), Math.max(1.2, s0 * 1.1));
   s += "</g>";
   if (seeTop) { s += `<path d="${pd(T.map((q) => [q.x, q.y]))}" fill="${mix(M.bucket, INK, 0.7)}" stroke="${mix(M.plankLit, M.bucket, 0.3)}" stroke-width="${f1(Math.max(1.2, s0 * 1.2))}"/>`;
     for (let i = 0; i < (o.fish ?? 2); i++) { const q = Q.P(add(add(b0, mul(ax, 25)), [i * 6 - 5, i % 2 * 4 - 2, 0])); s += `<path d="M${f1(q.x - s0 * 6)},${f1(q.y)}q${f1(s0 * 3)},${f1(-s0 * 4)} ${f1(s0 * 8)},${f1(-s0)}l${f1(s0 * 3)},${f1(-s0 * 2)}v${f1(s0 * 4)}l${f1(-s0 * 3)},${f1(-s0 * 0.5)}z" fill="${E.silver}" stroke="${INK}" stroke-width="${f1(Math.max(0.8, s0 * 0.5))}"/>`; } }
-  const hA = Q.P(add(add(b0, mul(ax, 25)), [0, -15, 0])), hB = Q.P(add(add(b0, mul(ax, 25)), [0, 15, 0])), hC = Q.P(add(add(b0, mul(ax, 41)), [0, 0, 0]));
-  return s + line2([[hA.x, hA.y], [hC.x, hC.y - s0 * 2], [hB.x, hB.y]].length ? Array.from({ length: 13 }, (_, i) => { const u = i / 12, a = Math.PI * u; return [lerp(hA.x, hB.x, u), lerp(hA.y, hB.y, u) - Math.sin(a) * Math.hypot(hC.x - (hA.x + hB.x) / 2, hC.y - (hA.y + hB.y) / 2)]; }) : [], mix(M.hullD, INK, 0.35), Math.max(1.3, s0 * 0.9));
+  const tc = add(b0, mul(ax, 26)), bail = Array.from({ length: 15 }, (_, i) => { const a = Math.PI * i / 14, q = Q.P(add(tc, add(mul(ax, 13 * Math.sin(a)), mul(ux, -15 * Math.cos(a))))); return [q.x, q.y]; });
+  return s + line2(bail, INK, Math.max(2, s0 * 1.5)) + line2(bail, mix(M.hullD, M.hull, 0.3), Math.max(1, s0 * 0.8));
 }
 // ---- six silver fish: fish(list, tilt, t) -> the list slid toward the low end and flapping. tilt = pitch deg | [pitch, roll]; list = [[X, Y, ang]] (default six on the floor)
 const FISH0 = [[40, -10, 0.3], [52, 12, -0.5], [66, -18, 0.9], [78, 6, 0.1], [58, -2, 2.2], [88, -14, -0.3]];

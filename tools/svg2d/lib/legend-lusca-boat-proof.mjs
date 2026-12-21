@@ -1,0 +1,104 @@
+// The Lusca: BOAT PROOF (B3). node tools/svg2d/lib/legend-lusca-boat-proof.mjs [--only A|B] [--out <dir>]  -> boatA.jpg, boatB.jpg (long edge <= 1200; default dir /mnt/project-files/videos/folklore-legend/lusca/sheets).
+//   A = the boat in every view with two grey stock sitters between back and front; B = every prop at hero size, the oar stroke in 8 phases (grips ringed), the rope in every mode at k 60 / 120 / 220, wrist loops, between(), anchor line.
+import * as LU from "./legend-lusca-look.mjs";
+import { camera } from "./legend-lusca-plan.mjs";
+import { boat, oars, lantern, knife, anchorLine, netHeap, bucket, fish, drawFish, frame, swing } from "./legend-lusca-boat.mjs";
+import { limbsOf } from "./legend-joro-thread.mjs";
+import { rope, wristLoop, between } from "./legend-lusca-rope.mjs";
+import { makeStock, drawStock, resetIds } from "./folklore/stock/stock.mjs";
+import { actor, play } from "./folklore/stock/actions.mjs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const f1 = (v) => Math.round(v * 10) / 10, TMP = process.env.TMPDIR || "/tmp";
+const BG = () => LU.M.waterMid;
+
+// grey sitters: the boy on the stern seat (faces the bow, leaning on nothing), Papa on the middle seat facing the STERN
+function sitters(b, t = 2) {
+  const Q = b.Q; let s = "";
+  for (const [kind, seat, face] of [["child", "seatStern", [1, 0, 0]], ["man", "seatMid", [-1, 0, 0]]]) {
+    const person = makeStock(kind, { owner: "g" + kind }), A = actor(person, { dir: 1 }), st = play(t, A.sit()), a = b.at(seat), sc = Q.P([seat === "seatStern" ? -110 : 10, 0, 24]);
+    const c = Q.bp([seat === "seatStern" ? -110 : 10, 0, 24]), c2 = Q.bp([(seat === "seatStern" ? -110 : 10) + face[0] * 50, 0, 24]);
+    const q0 = Q.cam.project(c), q1 = Q.cam.project(c2), dx = q1.x - q0.x, dd = (Q.dep(c2) - Q.dep(c)) / 50;
+    let yaw = Math.atan2(dx / (q0.s * 50 || 1), -dd) * 57.3; if (Math.abs(yaw) < 35) yaw = yaw < 0 ? -35 : 35;
+    s += drawStock(person, st.pose, { x: a.x + st.x * a.k, y: a.y + person.fig.P.knee * a.k, k: a.k, yaw, on: "floor" });
+  }
+  return `<filter id="gry" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#gry)">${s}</g>`;
+}
+const place = (pose) => { const r = Math.PI / 180, L = [[-200, 0, -15], [200, 0, 8], [0, 70, 40], [0, -70, 40]]; return pose; };
+// sit the boat on the water: raise it until its lowest point is the keel depth (for the stood-on-end poses)
+export function settle(pose) {
+  const q = frame({ project: () => ({ x: 0, y: 0, s: 1 }), depth: () => 1 }, { ...pose, h: 0 });
+  let lo = 1e9; for (const p of [[-209, 0, -3], [-209, 36, 42], [-209, -36, 42], [176, 0, 8], [200, 0, 58], [0, 0, -15], [0, 70, 43], [0, -70, 43]]) lo = Math.min(lo, q.bp(p)[2]);
+  return { ...pose, h: (pose.h ?? 0) - 15 - lo + 15 * (Math.abs(pose.pitch ?? 0) < 20 ? 1 : 0) };
+}
+const cell = (id, w, h, sc, inner) => `<clipPath id="cc${id}"><rect width="1080" height="1920"/></clipPath><g transform="scale(${sc})"><g clip-path="url(#cc${id})"><rect width="1080" height="1920" fill="${BG()}"/>${inner}</g></g>`;
+function boatCell(view, pose, o = {}) {
+  const dx = o.dx ?? pose.x ?? 0, dy = o.dy ?? pose.y ?? 0, cam = camera(view, { dx, dy }), b = boat(cam, pose, 0.4, o);
+  return b.back + b.inside + (o.people === false ? "" : b.sit(sitters(b))) + b.front + (o.oars ? (() => { const r = oars(cam, pose, 0.3); return r.back + r.front; })() : "") + b.glow;
+}
+export function sheetA(img) {
+  const W = 192, H = 341, sc = W / 1080, cells = [];
+  const P = (pitch, roll = 0, x = 0) => settle({ x, y: 0, h: 0, pitch, roll });
+  for (const p of [-80, -35, 0, 35, 80]) cells.push(["BOAT-S p" + p, () => boatCell("BOAT-S", P(p))]);
+  cells.push(["BOAT-S roll 22", () => boatCell("BOAT-S", P(0, 22))]);
+  cells.push(["BOAT-A p0", () => boatCell("BOAT-A", P(0))], ["BOAT-A p35", () => boatCell("BOAT-A", P(35))], ["BOAT-B p0", () => boatCell("BOAT-B", P(0))], ["BOAT-B p-35", () => boatCell("BOAT-B", P(-35))], ["UNDER p0", () => boatCell("UNDER", P(0), { people: false })], ["HIGH p0", () => boatCell("HIGH", P(0))]);
+  cells.push(["RIM p-80", () => boatCell("RIM", settle({ x: 745, y: 0, pitch: -80 }), { dx: 0 })], ["SHAFT sinking p60", () => boatCell("SHAFT", settle({ x: 0, y: 0, pitch: 60, h: -260 }), { people: false })], ["SPLIT p0", () => boatCell("SPLIT", P(0), { dx: -30 })]);
+  let s = "", i = 0;
+  for (const [lab, fn] of cells) { LU.resetIds(); resetIds(); LU.mood("lantern"); const x = (i % 6) * W, y = Math.floor(i / 6) * H; let g = ""; try { g = fn(); } catch (e) { g = `<text x="20" y="200" font-size="40" fill="#f00">${e.message.slice(0, 40)}</text>`; console.error(lab, e.stack.split("\n").slice(0, 3).join(" | ")); }
+    s += `<g transform="translate(${x},${y})">${cell("a" + i, W, H, sc, g)}<text x="3" y="${H - 4}" font-size="11" font-family="sans-serif" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${lab}</text></g>`; i++; }
+  const x = 3 * W, y = 2 * H;
+  s += `<g transform="translate(${x},${y})"><image href="data:image/jpeg;base64,${img}" width="${W}" height="${H}"/><text x="3" y="${H - 4}" font-size="11" font-family="sans-serif" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">key-I1</text></g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${6 * W}" height="${3 * H}">${LU.defs()}${s}</svg>`;
+}
+// ---------------------------------------------------------------- sheet B
+const hero = (C, yaw, pitch, F, cx, cy) => ({ C, yaw, pitch, F, cx, cy });
+export function sheetB() {
+  LU.resetIds(); resetIds(); LU.mood("lantern");
+  const W = 1200, HT = 1200; let s = `<rect width="${W}" height="${HT}" fill="${LU.M.waterMid}"/>`, n = 0;
+  const tag = (x, y, t) => `<text x="${x}" y="${y}" font-size="12" font-family="sans-serif" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${t}</text>`;
+  const clip = (x, y, w, h, inner, lab) => `<clipPath id="k${n}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0002"/><g clip-path="url(#k${n++})">${inner}</g>` + (lab ? tag(x + 4, y + h - 5, lab) : "");
+  const aim = (C, at, F, cx, cy) => { const dx = at[0] - C[0], dy = at[1] - C[1], hz = Math.hypot(dx, dy); return camera({ C, yaw: Math.atan2(dy, dx) * 180 / Math.PI, pitch: Math.atan2(C[2] - at[2], hz) * 180 / Math.PI, F, cx, cy }); };
+  const cam1 = (X, F, cx, cy) => aim([X, 300, 150], [X, 0, 22], F, cx, cy);
+  const row1 = [["net heap", (Q) => netHeap(Q), 126, 900], ["bucket", (Q) => bucket(Q, { fish: 3 }), 68, 1700], ["bucket tip 35 slid 8", (Q) => bucket(Q, { tip: 35, slide: 8, fish: 3 }), 68, 1700]];
+  row1.forEach(([lab, fn, X, F], i) => { LU.resetIds(); const cam = cam1(X, F, 100 + i * 200, 125), Q = frame(cam, { x: 0, y: 0, h: 0 }); s += clip(i * 200, 0, 200, 250, fn(Q), lab); });
+  [0, 35, -35].forEach((tl, i) => { const cam = cam1(70, 800, 700 + i * 200, 125), Q = frame(cam, { x: 0, y: 0, h: 0 }); s += clip(600 + i * 200, 0, 200, 250, drawFish(Q, fish(undefined, tl, 0.2 + i * 0.13)), `6 fish tilt ${tl}`); });
+  [0.15, 0.6, 1].forEach((L, i) => { const at = { x: 100 + i * 200, y: 330, k: 170 }, lt = lantern(at, 0.2 * i, { hook: { x: at.x, y: at.y - 22 * 170 / 25.5 }, light: L, seed: 3 + i }); s += clip(i * 200, 250, 200, 230, lt.glow + lt.body, `lantern light ${L}`); });
+  s += clip(600, 250, 200, 230, knife(9).draw(700, 400, 20), "knife bare, k 9") + clip(800, 250, 200, 230, knife(9, { sheath: true }).draw(900, 400, 0), "knife in sheath");
+  { const cam = aim([260, 330, 110], [205, 0, 40], 800, 100, 110), pose = { x: 0, y: 0, h: 0, pitch: 0 }; LU.resetIds(); const b = boat(cam, pose, 0, { cargo: false }); s += clip(1000, 250, 200, 230, `<g transform="translate(1000,250)">${b.back}${b.inside}${b.front}${anchorLine(cam, pose, 0.2, { mode: "taut", to: [320, 40, -300] })}</g>`, "anchor taut"); }
+  for (let i = 0; i < 8; i++) {
+    const cam = aim([30, 450, 330], [30, 0, 40], 380, 150, 100), pose = { x: 0, y: 0, h: 0, pitch: 0, roll: 0 }, u = i / 8, x0 = (i % 4) * 300, y0 = 480 + Math.floor(i / 4) * 200;
+    LU.resetIds(); const b = boat(cam, pose, 0.3, { cargo: false, lantern: false }), ors = oars(cam, pose, u, {});
+    let g = b.back + b.inside + ors.back + b.front + ors.front; for (const k of ["R", "L"]) g += `<circle cx="${f1(ors.grips[k].x)}" cy="${f1(ors.grips[k].y)}" r="6" fill="none" stroke="#00e0ff" stroke-width="2"/>`;
+    s += clip(x0, y0, 300, 200, `<g transform="translate(${x0},${y0})">${g}</g>`, `oars u ${u}`);
+  }
+  [60, 120, 220].forEach((k, r) => { const yy = 880 + r * 54;
+    [["slack", {}], ["taut", {}], ["trail", { run: 8 }], ["coil", { rx: k * 0.3 }], ["tug", { u: 0.35 }], ["cutEnd", {}]].forEach(([m, o], i) => { const x0 = i * 200 + 10, pts = m === "coil" ? [[x0 + 90, yy + 30], [x0 + 170, yy + 36]] : [[x0, yy + 12], [x0 + 170, yy + 30]]; s += rope(pts, m, 0.4, { k, ...o }); });
+    s += tag(1150, yy + 30, "k " + k); });
+  s += ["slack", "taut", "trail", "coil", "tug .35", "cutEnd"].map((m, i) => tag(i * 200 + 10, 878, m)).join("");
+  // row 6: wrist loops (boy R, L; papa R, L) at k 220, between(), the anchor line slack and cut
+  const boy = makeStock("child", { owner: "boy" }), papa = makeStock("man", { owner: "papa" }), Ab = actor(boy), Ap = actor(papa), sb = Ab.rest(0), sp = Ap.rest(0), kk = 200;
+  const person = (p, st, x) => ({ person: p, pose: st.pose, at: { x, y: 0, k: kk, yaw: st.Y, on: "floor" } });
+  const wr = (P, side) => limbsOf(P.person, P.pose, P.at)["arm" + side].wrist;
+  const cellOf = (P, sd, lab, cx0) => { const w = wr(P, sd), l = wristLoop(P.person, P.pose, P.at, sd, {});
+    return clip(cx0, 1040, 150, 160, `<g transform="translate(${f1(cx0 + 75 - w[0])},${f1(1110 - w[1])})">${l.back}${drawStock(P.person, P.pose, P.at)}${l.front}</g>`, lab); };
+  s += cellOf(person(boy, sb, 0), "R", "boy R wrist", 0) + cellOf(person(boy, sb, 0), "L", "boy L wrist", 150) + cellOf(person(papa, sp, 0), "R", "papa R wrist", 300) + cellOf(person(papa, sp, 0), "L", "papa L wrist", 450);
+  { const k2 = 100, mk = (p, st, x) => ({ person: p, pose: st.pose, at: { x, y: 0, k: k2, yaw: st.Y, on: "floor" } }), A2 = mk(boy, sb, 90), B2 = mk(papa, sp, 250), bw = between(A2, "R", B2, "L", 0.3, { avoid: [] }), w0 = limbsOf(A2.person, A2.pose, A2.at).armR.wrist;
+    s += clip(600, 1040, 360, 160, `<g transform="translate(600,${f1(1100 - w0[1])})">${drawStock(boy, sb.pose, A2.at)}${bw.back}${drawStock(papa, sp.pose, B2.at)}${bw.front}</g>`, "between(boy R, papa L) k 100"); }
+  [["slack", {}], ["cut", { cutU: 0.3 }]].forEach(([m, o], i) => { LU.resetIds(); const cam = aim([260, 330, 110], [205, 0, 20], 700, 100, 60), pose = { x: 0, y: 0, h: 0, pitch: 10, roll: 0 }, b = boat(cam, pose, 0, { cargo: false }); s += clip(960 + i * 120, 1040, 120, 160, `<g transform="translate(${960 + i * 120 - 30},1040)">${b.back}${b.inside}${b.front}${anchorLine(cam, pose, 0.2, { mode: m, to: [330, 30, -300], ...o })}</g>`, "anchor " + m); });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${HT}">${LU.defs()}${s}</svg>`;
+}
+async function shot(svg, out) {
+  const m = svg.match(/width="(\d+)" height="(\d+)"/), w = +m[1], h = +m[2], png = `${TMP}/lusca-boat-${Date.now()}.png`, { chromium } = createRequire(import.meta.url)("playwright");
+  const br = await chromium.launch(), pg = await br.newPage({ viewport: { width: w, height: h } });
+  await pg.setContent(`<html><body style="margin:0">${svg}</body></html>`); await pg.screenshot({ path: png, clip: { x: 0, y: 0, width: w, height: h } }); await br.close();
+  mkdirSync(out.replace(/\/[^/]*$/, ""), { recursive: true }); execFileSync("convert", [png, "-quality", "88", out]); console.log(`sheet ${w}x${h} -> ${out}`);
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const a = process.argv.slice(2), arg = (k, d) => (a.includes(k) ? a[a.indexOf(k) + 1] : d);
+  if (a.includes("--one")) { const [v, p = 0, r = 0, x = 0] = arg("--one").split(":"); LU.resetIds(); resetIds(); LU.mood(arg("--mood", "lantern")); const sv = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960">${LU.defs()}${cell("z", 540, 960, 0.5, boatCell(v, settle({ x: +x, y: 0, pitch: +p, roll: +r }), { oars: a.includes("--oars") }))}</svg>`; await shot(sv, arg("--out", TMP + "/one.jpg")); process.exit(0); }
+  const dir = arg("--out", "/mnt/project-files/videos/folklore-legend/lusca/sheets"), only = arg("--only", "AB");
+  if (only.includes("A")) { const img = readFileSync(new URL("../../../storyboards/series/legend/lusca/design/ref/key-I1.jpg", import.meta.url)).toString("base64"); await shot(sheetA(img), `${dir}/boatA.jpg`); }
+  if (only.includes("B")) await shot(sheetB(), `${dir}/boatB.jpg`);
+}
