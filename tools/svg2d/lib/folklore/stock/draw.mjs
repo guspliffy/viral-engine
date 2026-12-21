@@ -308,7 +308,7 @@ export function bodyFrame(R, k, P) {
 }
 // a skirt / dress / robe, rebuilt each frame (DESIGN 3.4): waist, hips, outer knees + 0.12, hem points on the shins (hemU of the way
 // knee -> ankle) or o.floor (hem o.floor hh above the floor under the ankles), sag 0.05, always >= 0.08 wider than the legs.
-// o: { from (d of the waist), wTop, wHip, hemW (half), hemU | floor, sway (hh, + = screen right), cloth (pose.cloth) } -> screen points
+// o: { from (d of the waist), wTop, wHip, hemW (half), hemU | floor, sway (hh, + = screen right), cloth (pose.cloth; its swing = hem trail, hh) } -> screen points
 export function skirtPts(R, k, B, P, o) {
   const Pp = R.P, lh = 0.5 * P.legW * k, wt = B.wid(o.wTop, o.wTop * 0.8), hipHalf = Math.abs(Pp.hipL[0] - Pp.hipR[0]) / 2 / k;
   const wL = B.at(o.from, -wt), wR = B.at(o.from, wt), wh = Math.max(B.wid(o.wHip ?? o.wTop + 0.06, (o.wHip ?? o.wTop) * 0.85), hipHalf + 0.6 * P.legW);
@@ -337,5 +337,13 @@ export function skirtPts(R, k, B, P, o) {
   const sag = 1 - 0.8 * wKn;
   const kl = Math.min(Math.min(lo.kn[0], hi.kn[0]) - lh - 0.12 * k, lerp(hL[0], xl, 0.6)), kr = Math.max(Math.max(lo.kn[0], hi.kn[0]) + lh + 0.12 * k, lerp(hR[0], xr, 0.6));
   const kyy = Math.min(ky, lerp(hL[1], Math.min(yl, yr), 0.55));
+  // cloth.swing (hh, + = screen right; life.mjs): the hem trails the hips and swings out, the knees keep their cloth on the leading side
+  const sw = (cw.swing ?? 0) * k * (1 - 0.8 * wKn);
+  if (sw) {
+    const hx = (x, d, legX, dir) => (dir < 0 ? Math.min(x + sw * d, legX) : Math.max(x + sw * d, legX)), lx0 = lo.hem[0] - lh - 0.03 * k, lx1 = hi.hem[0] + lh + 0.03 * k;
+    const X0 = hx(xl, 1, lx0, -1), X1 = hx(xr, 1, lx1, 1), K0 = hx(kl, 0.45, Math.min(lo.kn[0], hi.kn[0]) - lh - 0.04 * k, -1), K1 = hx(kr, 0.45, Math.max(lo.kn[0], hi.kn[0]) + lh + 0.04 * k, 1), up = 0.25 * Math.abs(sw);
+    const yA = yl - (sw < 0 ? up : 0), yB = yr - (sw > 0 ? up : 0);   // the side it swings to lifts a little
+    return [wL, hL, [K0, kyy], [X0, yA], [lerp(X0, X1, 0.3), lerp(yA, yB, 0.3) + 0.04 * k * sag], [(X0 + X1) / 2, (yA + yB) / 2 + 0.05 * k * sag], [lerp(X0, X1, 0.7), lerp(yA, yB, 0.7) + 0.04 * k * sag], [X1, yB], [K1, kyy], hR, wR];
+  }
   return [wL, hL, [kl, kyy], [xl, yl], [lerp(xl, xr, 0.3), lerp(yl, yr, 0.3) + 0.04 * k * sag], [(xl + xr) / 2, (yl + yr) / 2 + 0.05 * k * sag], [lerp(xl, xr, 0.7), lerp(yl, yr, 0.7) + 0.04 * k * sag], [xr, yr], [kr, kyy], hR, wR];
 }

@@ -36,6 +36,13 @@ front-on sit / kneel. A new action is added here only after it passes limbgate +
 | onSurface(src, offset(t), o) | stock/feet.mjs | a body carried by a moving surface (cart, deck, floorboard) moves with it, feet locked | proof/feet-board.mjs |
 | stairs(A, { rise, run, n, dir }, o) | stock/feet.mjs | one step per tread, feet flat on treads, pelvis follows, optional rail hand (Rawhead 22a) | proof/feet-board.mjs |
 
+## Life in the movement (21 Dec 2026; proof/life-board.mjs, `node tools/svg2d/life-selftest.mjs`)
+
+| call | what it fixes | limits |
+|---|---|---|
+| `live(person, f, { seed, listen, pin, amount, idle })(t)` (life.mjs), f = `(t) => play(t, ...clips)` or any state function | stiff motion: eyes and head lead, trunk and free arms swing past and settle, skirt / plait / beard trail, a listener turns, nods and shifts weight | wrap every person of a shot once, outside draw(t), each with its own `seed`; feet, spot and holding / touching / resting hands never move; not for strike, lie, hammock, embrace |
+| `chain(t, { root, aim, len, bend, wave })`, `follow(g, t)` (life.mjs) | a monster's back, neck, tail or tentacle that turns as one stiff bar | returns points + angles; the creature file draws on them |
+
 ## El Silbón moves (11 Dec 2026, K3; each passed limbgate on its proof board; armcheck / legcheck --every 0.1 and facecheck as noted)
 
 | call | params (default) | persons | limits |
