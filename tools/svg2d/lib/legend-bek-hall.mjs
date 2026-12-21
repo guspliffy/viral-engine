@@ -480,7 +480,7 @@ function lightLayer(t) {
     if (i === 0 ? CC[1] < Y1 : CC[1] > 0) {
       for (const [ru, rh, a, dh] of [[66, 82, 0.05, -8], [46, 58, 0.07, -8], [30, 40, 0.09, -8], [30, 11, 0.08, 14]]) { const q = planeBlob(wl, Lp[0], Lp[2] + dh, ru, rh, i * 41 + Math.round(ru)); if (seen(q)) s += `<path d="${smoothD(q)}" fill="${E.lamp}" opacity="${n(a * k * 100) / 100}" style="mix-blend-mode:screen"/>`; }
     }
-    const od = i === 0 ? -1 : 1, fe = floorEllipse(Lp[0], (i === 0 ? Y1 : 0) + od * 58, 135); if (fe) s += floorPool({ x: fe.x, y: fe.y, rx: fe.rx, ry: fe.ry, col: E.lampPool, a: 0.34, k });
+    const od = i === 0 ? -1 : 1, fe = floorEllipse(Lp[0], (i === 0 ? Y1 : 0) + od * 58, 135); if (fe && fe.rx < 900) s += floorPool({ x: fe.x, y: fe.y, rx: fe.rx, ry: fe.ry, col: E.lampPool, a: 0.34, k });
     const bp = pr([Lp[0], (i === 0 ? Y1 : 0) + od * 10, 170.5]); if (dp(Lp) > 20) { bulbs.push([bp.x, bp.y]); for (const [r, a] of [[11, 0.2], [6, 0.34]]) { const q = Array.from({ length: 18 }, (_, j) => { const an = j / 18 * Math.PI * 2, rr = 1 + (hash(i * 9 + j + r) - 0.5) * 0.1; return [bp.x + Math.cos(an) * r * bp.s * rr, bp.y + Math.sin(an) * r * bp.s * rr * 0.9]; }); s += `<path d="${smoothD(q)}" fill="${E.bulb}" opacity="${n(a * k * 100) / 100}" style="mix-blend-mode:screen"/>`; } }
   }
   if (MOON > 0.02) {
@@ -504,7 +504,7 @@ export function hall(view, t = 0, o = {}) {
   if (o.mood != null) LB.mood(o.mood);
   const vo = typeof view === "string" ? BW.view(view) : view; CAM = BW.camera(vo); CC = CAM.C; CUT = vo.cut ?? []; VNAME = vo.name ?? (typeof view === "string" ? view : "");
   T = t; LAMP = (o.lamps ?? [1, 1, 1]).map((q) => clamp(q)); MOON = clamp(o.moon ?? 0); WIND = clamp(o.wind ?? 0); SNOWIN = clamp(o.snowIn ?? 0); KNOB = clamp(o.knob ?? 0); CLOSET = clamp(o.closet ?? 0);
-  const Wt = LB.weights(); AMB = 0.34 * (Wt[0] + Wt[1] + Wt[2]) + 0.97 * Wt[3];
+  const Wt = LB.weights(); AMB = 0.76 * (Wt[0] + Wt[1] + Wt[2]) + 0.97 * Wt[3];
   OUT = []; SEQ = 0; KM = {}; SPR = ""; const cut = (k) => CUT.includes(k), id = sprigDef(), faces = faceBoxes();
   const A = (p) => { const q = pr(p); return { x: q.x, y: q.y, s: q.s, z: q.z }; };
   const mk = o.max ?? 1, KMAP = { ...KEYMAP }, dr = (svg, budget) => (o.dress === false || !svg ? svg : dressSet(svg, M, { map: { ...KMAP, ...KM }, budget: Math.round(budget * mk), min: 20, a: 0.7 }));

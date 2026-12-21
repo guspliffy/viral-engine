@@ -18,7 +18,7 @@
 //   afterWin            after the window glass + frame, before S.chart
 //   afterChart          after S.chart, before D.leaf
 //   afterLeaf           after D.leaf (before S.mid)     afterMid after S.mid (before D.front)     afterDoor after D.front, before the light
-//   (the light K.light(v, S.light, la) follows: la = slots.la, default 1; slots.light = false to skip)
+//   (the light K.light(v, S.light, la) is drawn right after S.back, before the heap, door and window: la = slots.la, default 1; slots.light = false to skip)
 //   inside   [{ svg, foot: [x, y], pre?, post?, shadow? = .34, lamp?, behind?, nocast? }]  inside people FAR TO NEAR as you list them: castShadow(svg, foot) is drawn for each
 //            under the whole row (kit does it, `pre` = blanket back / prop under the body, `svg` = the body, `post` = blanket front, props, hands). shadow 0 or nocast: none.
 //   breath              breath svg (BP.breath ...)      front  S.front-type overlay (never over a face)      
@@ -74,8 +74,7 @@ export function frame(v, t, o = {}) {
   const X = o.set ?? set(v, t, o), { S, O, D, W } = X; last = X;
   const ins = o.inside ?? [];
   let s = O.far + J(o.far) + O.porch + J(o.porch) + O.near;
-  s += S.floor + cast(ins) + S.back + O.heap + J(o.afterBack) + D.behind + W.glass + W.frame + J(o.afterWin) + S.chart + J(o.afterChart) + D.leaf + J(o.afterLeaf) + S.mid + J(o.afterMid) + D.front + J(o.afterDoor);
-  if (o.light !== false) s += light(v, S.light, o.la ?? 1);
+  s += S.floor + cast(ins) + S.back + (o.light !== false ? light(v, S.light, o.la ?? 1) : "") + O.heap + J(o.afterBack) + D.behind + W.glass + W.frame + J(o.afterWin) + S.chart + J(o.afterChart) + D.leaf + J(o.afterLeaf) + S.mid + J(o.afterMid) + D.front + J(o.afterDoor);
   s += ins.map((p) => (p.pre ?? "") + p.svg + (p.post ?? "")).join("") + J(o.breath) + J(o.front) + J(o.outsideLast);
   return s + finish(t, o);
 }
@@ -85,8 +84,7 @@ export function closet(v, t, o = {}) {
   const F = o.fingers ? BC.fingers(v, t, o.fingers) : { behind: "", front: "" };
   const ins = o.inside ?? [];
   let s = O.far + J(o.far) + O.porch + J(o.porch) + O.near;
-  s += S.floor + cast(ins) + S.back + O.heap + J(o.afterBack0) + D.behind + W.glass + W.frame + S.chart + D.leaf + S.mid + D.front + J(o.afterHall);
-  if (o.light !== false) s += light(v, S.light, o.la ?? 1);
+  s += S.floor + cast(ins) + S.back + (o.light !== false ? light(v, S.light, o.la ?? 1) : "") + O.heap + J(o.afterBack0) + D.behind + W.glass + W.frame + S.chart + D.leaf + S.mid + D.front + J(o.afterHall);
   s += C.back + J(o.afterBack) + F.behind + C.slats + F.front + J(o.afterSlats) + C.coats + BC.dark();
   const st = (p) => (p.stripes === false || !(p.stripes || p.at) ? "" : BC.stripes(() => p.svg, v, t, { at: p.at, ...(p.stripes || {}) }));
   s += ins.map((p) => (p.pre ?? "") + p.svg + (p.post ?? "") + st(p)).join("");
