@@ -2,6 +2,7 @@
 //   node tools/svg2d/lib/legend-lusca-sea-proof.mjs grey            -> seaA-grey.jpg: the twelve views as grey boxes (people = black stock figures at PLACES, boat = box), SPLIT / SHAFT / FLAT beside their keys
 //   node tools/svg2d/lib/legend-lusca-sea-proof.mjs views           -> seaB.jpg: twelve views at full finish in their shots' moods + the three keys;  prints weight (KB) + mean luminance
 //   node tools/svg2d/lib/legend-lusca-sea-proof.mjs breath          -> seaC.jpg: 8 fps strips of SPLIT, BOAT-S, FLAT through out -> hold -> in
+//   node tools/svg2d/lib/legend-lusca-sea-proof.mjs fixD [--before <dir with FLAT, FLAT-E, CLEAR, SHAFT, BOAT-S, empty .png>]  -> fixD-sea.jpg: the night shallows beside key-I8, the shaft beside key-I7, LINE, empty
 //   node tools/svg2d/lib/legend-lusca-sea-proof.mjs one <view> <t> <out.png> [--bare] [--people]  one 1080 still;  --out <dir> --sheet <name> for the sheets
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -105,5 +106,11 @@ if (cmd === "views") {
 } else if (cmd === "breath") {   // 8 fps: the end of the out, the hold, the in
   const cells = []; for (const [v, o1, i0, y] of [["SPLIT", 6.1, 7.1, 700], ["BOAT-S", 6.1, 7.1, 640], ["FLAT", 59.5, 62.3, 420]]) { const ts = [o1 - 5.7, o1 - 5.45, o1 - 4.6, o1 - 1, o1 - 0.875, i0 - 0.25, i0 + 0.125, i0 + 0.25, i0 + 0.375, i0 + 0.75, i0 + 1.5, i0 + 1.625]; for (const t of ts) { const b = LP.breath(t); cells.push({ label: `${v} t ${t.toFixed(2)} ${b.phase} swell ${b.swell.toFixed(1)} ring ${b.ring.toFixed(1)}`, body: full(v, t, { people: v !== "FLAT" }).body, vb: `0 ${y} 1080 1080` }); } }
   await sheet(arg("--sheet", "seaC.jpg"), cells, 6, 196, 184);
+} else if (cmd === "fixD") {
+  const cells = [], add = async (label, v, t, sea, people = true) => { const f = full(v, t, { people, sea }); cells.push({ label: `${label} ${f.kb} KB ${lum(await still(f.body, 270, 480))}`, body: f.body }); }, key = (k) => cells.push({ label: k, jpg: REF + k }), D = arg("--before", "");
+  await add("FLAT milk", "FLAT", 50); await add("FLAT-E milk", "FLAT-E", 50.5); await add("CLEAR milk", "CLEAR", 56); key("key-I8.jpg"); await add("FLAT empty (36)", "FLAT", 86, { mood: ["empty", "milk", 0.3] }); await add("SPLIT empty (37)", "SPLIT", 89, { mood: ["empty", "threat", 0.2], shelf: 1 }, false);
+  for (const d of [0.1, 0.5, 0.9]) await add(`SHAFT d ${d}`, "SHAFT", 53, { d }, false); key("key-I7.jpg"); await add("LINE", "LINE", 6.2); await add("BOAT-S threat", "BOAT-S", 30);
+  if (D) for (const v of ["FLAT", "FLAT-E", "CLEAR", "SHAFT", "empty", "BOAT-S"]) cells.push({ label: `BEFORE ${v}`, jpg: `${D}/${v}.png` });
+  await sheet(arg("--sheet", "fixD-sea.jpg"), cells, 6, 198, 352);
 } else if (cmd === "one") { const f = full(process.argv[3], +(process.argv[4] ?? 0), { people: P1, sea: JSON.parse(arg("--o", "{}")) }); writeFileSync(process.argv[5], await still(f.body, 1080, 1920)); console.log(f.kb, "KB"); }
 if (browser) await browser.close();

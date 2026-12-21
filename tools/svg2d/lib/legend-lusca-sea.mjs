@@ -10,7 +10,7 @@
 //
 // sea(view, t, o) -> { back, water, mid, front, light, cam, breath, wl(x), wlAt([x, y])(x), at, view, lamp (SHAFT only) }
 //   back   sky (bands, stars, drifting clouds, moon), shore + palms + the one lit window, far water, the pale shallows, the lip, the hole, the sand (ripples, stones, net of light).   water  the moving surface: window glints, swell dome, wavelets, moon road, sink.
-//   mid    the bubbles of the out-breath (o.bubbles false = off, then call bubbles() yourself) + the shelf (SPLIT).   front  what lies over legs / hull: corner reef + coral, the meniscus (SPLIT).   light  screen layer (SHAFT: the lantern's pool).
+//   mid    the bubbles of the out-breath (o.bubbles false = off, then call bubbles() yourself) + the shelf (SPLIT).   front  what lies over legs / hull: corner reef + coral, the meniscus (SPLIT).   light  screen layer (SHAFT: the flame; its halo lies in mid, behind the boat; LU.grade() spares it).
 //   wl(x)  the moving waterline (screen y at px x) at the view's usual place (FLAT + CLEAR: HOLD, FLAT-E: WADE, BOAT-* + LINE: the hull's near side, SPLIT: the whole line).  wlAt([x, y]) = the same for a plan point.  wl.y0 = the calm height, wl.s = px per cm there.
 //   at     px anchors { x, y, s, k }: LAND STAND WADE HOLD EDGE (feet on the sand; .wl = the water surface above them), boat, hole, moon { x, y, r }; FLAT also BOY (the boy's feet beside Papa on HOLD); SPLIT { moon, hole { x, y, rx, ry }, boat, shelf (the boy's feet in 37) }; SHAFT { eye { x 540, y 1500, w 480 } }.
 //   o      breath   a breath() result, default LP.breath(t).
@@ -18,13 +18,15 @@
 //          dx, dy   the boat's plan place (cm) for BOAT-A, BOAT-B, BOAT-S (e.g. BOAT1: dx 430): the camera rides with the boat, the hole stays put.    vel [vx, vy] cm/s = the boat's speed, so the wavelets run past it (rowing: [40, 0]; held: leave out).
 //          over     camera pushes { F, cx, cy, C, yaw, pitch }: sky, shore, water and anchors follow. Close shots = a bigger F + cx / cy (24, 28, 31, 36: FLAT F 900-1300; 33-35: CLEAR F 1800-2600; 2: LINE F 2200).
 //          lamp     0..1 warm lantern glints on the water (BOAT-*, LINE; default from the mood; 0 when the lantern is gone).      shelf 1  SPLIT, shot 37: the sand shelf at the right, top y ~1290 (x 640-1080).
-//          d, light SHAFT: the lantern's depth 0..1 and brightness 1..0 (23: light -> 0 in 6 f).      bubbles false.   seed.
+//          d, light SHAFT: the lantern's depth 0..1 and light = brightness 1..0 (23: light -> 0 in 6 f) or { x, y, r, on }: px of the flame, px radius of its round halo (default 260 at d 0 .. 200 at d 1), brightness; what you leave out comes from d.      bubbles false.   seed.
+//          pool     [x, y, r] FLAT, FLAT-E, CLEAR: the soft pool of pale sand, plan cm (default the figures' place: HOLD, WADE; FLAT r 74 = ~310 px), e.g. pool: [...LP.PLACES.STAND, 80]; false = none.
 // VIEWS (LP.VIEWS holds the cameras; default mood; what to know)
 //   SPLIT lantern   flat cheat: LP.camera("SPLIT", { dx }) px. Wavy pale line at y 980 (moves with breath.level x 5.6 px), mouth centre (540, 1660) rx 440 ry 105. In the in-breath a turning funnel runs from the surface to the mouth.
 //   UNDER threat    hull centre (540, ~600), ~850 px long; the rock rim y ~1000, black below y 1500: arms come up from there.         LINE lantern  near hull side at y ~1000-1030, open water below it.
 //   BOAT-A lantern / BOAT-B lantern / BOAT-S threat   horizon y ~720 / 703 / 756, the pale rim just under it, dark hole water all round. Draw the boat whole; only BOAT-S and LINE get cut(kind "hull") (in A and B the near hull edge is not level).
 //   HIGH threat     straight down: black disc r 440 at (540, 1000), pale ring, coral gardens; the moon's glint at (758, 786) is the "catchlight" of the eye: keep it free.      RIM threat  sky y < 667, the lip from the lower left to the middle; bare from breath.sink > .5.
 //   SHAFT deep      rock rings closing on (540, 1490); use shaft().      FLAT milk  horizon y 440, the whole hole y 520-690, people on the HOLD line k ~107 at F 650 (a push to F 850 gives 140), waterline ~1280.     FLAT-E milk  window at the right.     CLEAR milk  the hole's edge at the top, HOLD at (683, 1404).
+//   FLAT, FLAT-E, CLEAR = a moonlit night (mean 34-40 %): flat wavy bands of light on the sand (no cells), FLAT with one glitter column under the moon. "empty" = the same night, colder. BOAT-S by threat is lifted to ~27 % inside sea().
 //   Later FLAT / CLEAR shots darken by mood: 24-25 "milk", 26-31 ["milk", "threat", .1 -> .45], 32-37 "empty".
 //
 // THE BREATH ON SCREEN (all automatic inside sea()): out = the surface rises and domes, long highlights slide off it, bubbles roll and burst; hold = flat, high, no bubbles; in = the surface drops, foam streaks turn and run to the hole (faster near it), the foam ring tightens on the edge, sand lines are dragged.
@@ -35,15 +37,15 @@
 //   rings(list, t, sq = .3) -> svg      contact rings: [{ x, y, k = 60 (px radius), t0, n = 3, life = 2.2, every }] px; every = repeat each e s. The tug on the rope, a drip, a hand breaking the surface.
 //
 // THINGS IN THE WATER
-//   cut(view | S, svg, o) -> svg   a body or hull drawn WHOLE (feet on the sand: S.at.HOLD, y = the sand) and cut at the moving waterline: reflection + refracted, wavering, water-tinted part below, the dry part, dark wet band, bright line, contact rings.
+//   cut(view | S, svg, o) -> svg   a body or hull drawn WHOLE (feet on the sand: S.at.HOLD, y = the sand) and cut at the moving waterline: reflection (fades out over 200 px under a hull) + refracted, wavering, water-tinted part below, the dry part, dark wet band, bright line, contact rings.
 //        o { x0, x1 px (the width AT the waterline; arms may reach outside it), p [x, y] = the plan point it stands on (sets the waterline) or y px, kind "legs" (default) | "hull", h px = how far down it shows (legs 300, hull 60), refract, mirror, rings false, t }.
 //        FLAT: SEA.cut(S, papaSvg, { p: LP.PLACES.HOLD, x0: S.at.HOLD.x - 60, x1: S.at.HOLD.x + 60 }).   HULL: SEA.cut(S, boatSvg, { kind: "hull", x0: 0, x1: 1080, h: 50 }).  The svg is used through <use>: it weighs once. One cut() per person.
 //   under(svg, view | S, t, o)     things seen THROUGH clear water (the arm on the sand, feet and rope in CLEAR): water tint, 3 px waver, the net of light over them. o { y0, y1, x0, x1 px = its box (give it: cheaper), tint .2, light .34, still true = no waver, slice 40 }.
 //   waver([x, y], t, a = 3)        the same waver on a point: for a spline (arm, rope) move its points with this and pass still: true.
 //   split(above, below, t, { sea: S })  the two halves joined at the pale wavy line.
-//   shaft(d, t, o { light 1, over }) -> { x, y (px of the lantern), s, k (boat scale there: 400 cm x s = 300 px at d 0, 75 px at d 1), z (cm down), r (px light radius, shrinks with d, flickers), R, on, plan [x, y, h] (for boatPoint poses), lit(x, y) 0..1 = how much light a px gets: the arms }
+//   shaft(d, t, o { light 1 | { x, y, r, on }, over }) -> { x, y (px of the lantern), s, k (boat scale there: 400 cm x s = 300 px at d 0, 75 px at d 1), z (cm down), r (px halo radius, flickers), R, on, plan [x, y, h] (for boatPoint poses), lit(x, y) 0..1 = how much light a px gets: the arms }
 //   unproject(view, px, py, h = 0, o) -> [x, y, h]   the plan point under a px on the plane h.
-// Weight (KB): SPLIT 70-110, boat views 40-110, HIGH 130, RIM 125, SHAFT 90, FLAT 145 (228 in the in-breath), CLEAR 135 (190), HIGH up to 215. LU.grain() adds ~85 of its own. Deterministic: hash seeds only.   Proof: legend-lusca-sea-proof.mjs.
+// Weight (KB): SPLIT 70-110, boat views 40-110, HIGH 130, RIM 125, SHAFT 87, FLAT 120 (205 in the in-breath), CLEAR 130 (185), HIGH up to 215. LU.grain() adds ~85 of its own. Deterministic: hash seeds only.   Proof: legend-lusca-sea-proof.mjs.
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 const { M, E, n, lerp, clamp, hash, mix } = LU;
@@ -166,7 +168,7 @@ const SHOAL = (name) => name.startsWith("FLAT") || name === "CLEAR";
 function bandsD() {
   const { cam, base, t, hor0, o } = C, turned = o.over && (o.over.C || o.over.yaw != null || o.over.pitch != null), xa = turned ? -500 : -90, xb = turned ? 1580 : 1170, yb = turned ? 2500 : 1960; let a = "", b = "";
   for (let y = hor0 + 26, i = 0; y < yb; i++) {
-    const dy = y - hor0, gap = 10 + dy * 0.036, wl = 150 + dy * 0.44, st = Math.max(34, wl / 5), W0 = clamp(gap * 0.27, 2.6, 14), p1 = hash(i + 1201) * TAU, p2 = hash(i + 1202) * TAU, p3 = hash(i + 1203) * TAU; let up = [], dn = [];
+    const dy = y - hor0, gap = Math.min(48, 10 + dy * 0.036), wl = 150 + dy * 0.44, st = Math.max(34, wl / 5), W0 = clamp(gap * 0.27, 2.6, 14), p1 = hash(i + 1201) * TAU, p2 = hash(i + 1202) * TAU, p3 = hash(i + 1203) * TAU; let up = [], dn = [];
     const flush = () => { if (up.length > 2) { const all = up.concat(dn.reverse()), m = all.map((p, k) => { const q = all[(k + 1) % all.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }), d = `M${r0(m.at(-1)[0])},${r0(m.at(-1)[1])}` + all.map((p, k) => `Q${r0(p[0])},${r1(p[1])} ${r0(m[k][0])},${r0(m[k][1])}`).join("") + "z"; if (i % 2) a += d; else b += d; } up = []; dn = []; };
     for (let x = xa; x <= xb; x += st) {
       const w = clamp(0.42 + 0.75 * Math.sin((x / wl) * 2.3 + p3 + t * 0.42) + 0.25 * Math.sin((x / wl) * 5.1 - p1 - t * 0.6)), yy = y + gap * (0.36 * Math.sin((x / wl) * 6.1 + p1 + t * 0.7) + 0.2 * Math.sin((x / wl) * 10.7 + p2 - t * 0.95));
@@ -320,7 +322,7 @@ function waterBase() {
   const { hor, v, name } = C; let s = "";
   const sh = SHOAL(name), tones = sh ? [M.waterFar, mix(M.waterFar, M.waterMid, 0.35), mix(M.waterFar, M.waterMid, 0.7), M.waterMid, mix(M.waterMid, M.waterPale, 0.35), mix(M.waterMid, M.waterPale, 0.7), M.waterPale] : [M.waterFar, mix(M.waterFar, M.waterMid, 0.55), M.waterMid, mix(M.waterMid, M.waterPale, 0.55), M.waterPale, mix(M.waterPale, M.milkD, 0.3), mix(M.waterPale, M.milkD, 0.55)], cut = [0, 0.03, 0.085, 0.17, 0.32, 0.55, 0.85];
   if (hor == null) s += `<rect width="1080" height="1920" fill="${mix(M.waterPale, M.waterMid, 0.45)}"/>` + P(ring3(1420, -50, 0.09, 14), mix(M.waterPale, M.milkD, 0.12)) + reefPatches();
-  else tones.forEach((c, i) => { const y = hor + cut[i] * v.F * (name === "CLEAR" ? 2.2 : 1); if (y > 1920) return; const amp = i ? 3 + i * 5 : 0; s += P(y < 0 ? "M0,0H1080V1920H0Z" : `M-10,1930V${r0(y)}` + Array.from({ length: 8 }, (_, j) => `Q${r0(-10 + j * 140 + 70)},${r0(y + (j % 2 ? amp : -amp) + amp * 0.5 * Math.sin(C.t * 0.7 + j + i))} ${r0(-10 + (j + 1) * 140)},${r0(y)}`).join("") + "V1930Z", c); });
+  else tones.forEach((c, i) => { const y = hor + cut[i] * v.F * (name === "CLEAR" ? 3 : 1); if (y > 1920) return; const amp = i ? 3 + i * 5 : 0; s += P(y < 0 ? "M0,0H1080V1920H0Z" : `M-10,1930V${r0(y)}` + Array.from({ length: 8 }, (_, j) => `Q${r0(-10 + j * 140 + 70)},${r0(y + (j % 2 ? amp : -amp) + amp * 0.5 * Math.sin(C.t * 0.7 + j + i))} ${r0(-10 + (j + 1) * 140)},${r0(y)}`).join("") + "V1930Z", c); });
   if (sh) s += P(ring3(1060, -30, 0.04, 12), M.waterPale, 0.28);
   else if (!isLow()) s += P(ring3(1330, -30, 0.05, 11), mix(M.waterPale, M.milkD, 0.3), 0.7) + P(ring3(1060, -30, 0.04, 12), mix(M.waterPale, M.milkD, 0.55), 0.8);
   return s;
@@ -522,12 +524,12 @@ function eyeGlint() { const { t } = C; let d = ""; for (let i = 0; i < 9; i++) d
 // BOAT-S by threat is mostly sky and hole water: both one step lighter there, so the frame keeps 27 % light (M is put back afterwards: people, boat and creature keep the mood's own colours)
 function lift(k) {
   const was = { ...M }, up = (key, to, a) => { M[key] = mix(was[key], was[to], a * k); };
-  up("sky0", "sky1", 0.6); up("sky1", "sky2", 0.55); up("sky2", "moonHalo", 0.4); up("cloud", "sky2", 0.6); up("hole", "waterFar", 0.75); up("holeRim", "waterFar", 0.6); up("waterFar", "waterMid", 0.65); up("waterMid", "waterPale", 0.45); up("waterPale", "milkD", 0.3); return was;
+  up("sky0", "sky1", 0.85); up("sky1", "sky2", 0.75); up("sky2", "moonHalo", 0.5); up("cloud", "sky2", 0.6); up("hole", "waterFar", 0.95); up("holeRim", "waterFar", 0.8); up("waterFar", "waterMid", 0.65); up("waterMid", "waterPale", 0.45); up("waterPale", "milkD", 0.3); return was;
 }
 const DENSE = { LINE: 1.15, "BOAT-A": 1.05, "BOAT-B": 1.05, "BOAT-S": 1.05, HIGH: 0.9, RIM: 0.6, FLAT: 0.92, "FLAT-E": 1, CLEAR: 0.45 }, WOPT = { CLEAR: { op: 0.7, pow: 1.2 }, HIGH: { L: 1.5, op: 0.8, pow: 1 }, RIM: { op: 0.75 } };
 export function sea(view, t = 0, o = {}) {
   if (o.mood !== false) { const m = o.mood ?? VC[view]?.mood ?? "lantern"; Array.isArray(m) ? LU.mood(...m) : LU.mood(m); }
-  const was = view === "BOAT-S" ? lift(clamp((LU.threat() - 0.25) / 0.5)) : null;
+  const was = view === "BOAT-S" ? lift(clamp((LU.threat() - 0.25) / 0.4)) : null;
   C = ctx(view, t, o); const c = C, out = { view, ctx: c, cam: c.cam, breath: c.b, back: "", water: "", mid: "", front: "", light: "" };
   if (c.cam.flat) { out.back = splitBack(); out.water = splitWater(); out.mid = shelf(); out.front = splitFront(); }
   else if (view === "UNDER") Object.assign(out, underSvg());

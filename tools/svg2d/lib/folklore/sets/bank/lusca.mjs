@@ -3,7 +3,7 @@
 // ============================== USAGE ==============================
 //   import { SETS } from "./lusca.mjs";   SETS[0].draw("FLAT", t = 0, o)   -> svg body, no <svg> root, includes LU.defs()
 //   o.breath  a breath() result (default rest: { swell, sink, ring, bubbles, level }) | o.keys = [{ out: [t0, t1], in: [t0, t1] }] | o.mood "lantern" | "threat" | "deep" | "milk" | "empty" | [a, b, u] | o.threat 0..1 (= from the view's mood to "threat")
-//   o.shelf (SPLIT), o.d, o.light (SHAFT), o.dx, o.dy, o.vel (boat views), o.over (camera push), o.people (S) => svg.   sea(view, t, o) = the layers for shots with people.
+//   o.shelf (SPLIT), o.d, o.light 0..1 or { x, y, r, on } px (SHAFT), o.pool [x, y, r] plan cm or false = the pale sand round the figures (FLAT, FLAT-E, CLEAR), o.dx, o.dy, o.vel (boat views), o.over (camera push), o.people (S) => svg.   sea(view, t, o) = the layers for shots with people.
 import * as SEA from "../../../legend-lusca-sea.mjs";
 import * as LU from "../../../legend-lusca-look.mjs";
 import * as LP from "../../../legend-lusca-plan.mjs";
@@ -14,7 +14,7 @@ const opt = (o) => ({ ...o, breath: o.breath ?? (o.keys ? undefined : REST), moo
 const run = (fn) => (view, t = 0, o = {}) => { if (!SEA.VIEW_NAMES.includes(view)) throw new Error(`lusca-hole: no view "${view}" (have: ${SEA.VIEW_NAMES.join(", ")})`); const q = opt(o ?? {}); if (o?.keys) q.breath = LP.breath(t, o.keys); return fn(view, t, q); };
 export const SETS = [{
   id: "lusca-hole", video: "lusca",
-  what: "a perfectly round black blue hole (14 m, stacked rock rings going down) with a pale raised lip in knee-deep moonlit shallows: ripples in the sand, a moving net of light, coral and reef, a low shore with palms and ONE lit window, moon and drifting clouds; the water breathes (swells with bubbles, holds, drops into a turning ring of foam that runs to the hole)",
+  what: "a perfectly round black blue hole (14 m, stacked rock rings going down) with a pale raised lip in knee-deep moonlit shallows: ripples in the sand, moving bands of moonlight, coral and reef, a low shore with palms and ONE lit window, moon and drifting clouds; the water breathes (swells with bubbles, holds, drops into a turning ring of foam that runs to the hole)",
   country: "Bahamas", tags: ["exterior", "night", "sea", "water", "underwater", "blue hole", "shallows", "beach", "sand", "reef", "coral", "moon", "palms", "boat", "caribbean", "bahamas", "folklore", "horror"], look: LU,
   views: Object.fromEntries(SEA.VIEW_NAMES.map((v) => [v, { what: `${v}; shots ${LP.VIEWS[v].shots}; ${LP.VIEWS[v].what}`, people: PEOPLE[v] ?? [] }])),
   draw: run(SEA.draw), sea: run(SEA.sea),
