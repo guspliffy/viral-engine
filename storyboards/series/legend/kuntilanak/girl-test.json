@@ -1,0 +1,202 @@
+{
+ "_about": "Kuntilanak girl, three cleaner references (the old one is a whisper clip)",
+ "voices": {
+  "A": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real girl of nine, natural child actor in a film, full warm voice, talking normally, clean studio recording",
+   "steps": 30
+  },
+  "C": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of nine, natural child actor in a film, full warm voice, talking normally, clean studio recording",
+   "steps": 30
+  },
+  "D": {
+   "ref": "engine/voice/targets/zoe-girl-D3.wav",
+   "style": "a real girl of nine, natural child actor in a film, full warm voice, talking normally, clean studio recording",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L03A",
+   "A",
+   "Mama... who put this in you?",
+   "puzzled, a little worried, full clear voice"
+  ],
+  [
+   "L03C",
+   "C",
+   "Mama... who put this in you?",
+   "puzzled, a little worried, full clear voice"
+  ],
+  [
+   "L03D",
+   "D",
+   "Mama... who put this in you?",
+   "puzzled, a little worried, full clear voice"
+  ],
+  [
+   "L06A",
+   "A",
+   "A baby's crying. Far away.",
+   "worried, talking normally, clear"
+  ],
+  [
+   "L06C",
+   "C",
+   "A baby's crying. Far away.",
+   "worried, talking normally, clear"
+  ],
+  [
+   "L06D",
+   "D",
+   "A baby's crying. Far away.",
+   "worried, talking normally, clear"
+  ],
+  [
+   "L25A",
+   "A",
+   "I can't. She's my mama.",
+   "crying a little, firm and loud, full voice"
+  ],
+  [
+   "L25C",
+   "C",
+   "I can't. She's my mama.",
+   "crying a little, firm and loud, full voice"
+  ],
+  [
+   "L25D",
+   "D",
+   "I can't. She's my mama.",
+   "crying a little, firm and loud, full voice"
+  ],
+  [
+   "L11A",
+   "A",
+   "I'm... not done with your hair.",
+   "brave, voice trembling a little, clear"
+  ],
+  [
+   "L11C",
+   "C",
+   "I'm... not done with your hair.",
+   "brave, voice trembling a little, clear"
+  ],
+  [
+   "L11D",
+   "D",
+   "I'm... not done with your hair.",
+   "brave, voice trembling a little, clear"
+  ],
+  [
+   "L13A",
+   "A",
+   "It's bent! It won't stay in!",
+   "scared, urgent, loud"
+  ],
+  [
+   "L13C",
+   "C",
+   "It's bent! It won't stay in!",
+   "scared, urgent, loud"
+  ],
+  [
+   "L13D",
+   "D",
+   "It's bent! It won't stay in!",
+   "scared, urgent, loud"
+  ],
+  [
+   "L16A",
+   "A",
+   "Mama... who was the little one for?",
+   "confused, out of breath, clear full voice"
+  ],
+  [
+   "L16C",
+   "C",
+   "Mama... who was the little one for?",
+   "confused, out of breath, clear full voice"
+  ],
+  [
+   "L16D",
+   "D",
+   "Mama... who was the little one for?",
+   "confused, out of breath, clear full voice"
+  ],
+  [
+   "L17A",
+   "A",
+   "Mama? Mama, are you there?",
+   "afraid, calling out"
+  ],
+  [
+   "L17C",
+   "C",
+   "Mama? Mama, are you there?",
+   "afraid, calling out"
+  ],
+  [
+   "L17D",
+   "D",
+   "Mama? Mama, are you there?",
+   "afraid, calling out"
+  ],
+  [
+   "L19A",
+   "A",
+   "Quiet... is close.",
+   "slow, frightened, full clear voice, not quiet"
+  ],
+  [
+   "L19C",
+   "C",
+   "Quiet... is close.",
+   "slow, frightened, full clear voice, not quiet"
+  ],
+  [
+   "L19D",
+   "D",
+   "Quiet... is close.",
+   "slow, frightened, full clear voice, not quiet"
+  ],
+  [
+   "L20A",
+   "A",
+   "Come back, Mama.",
+   "crying, tender, full voice"
+  ],
+  [
+   "L20C",
+   "C",
+   "Come back, Mama.",
+   "crying, tender, full voice"
+  ],
+  [
+   "L20D",
+   "D",
+   "Come back, Mama.",
+   "crying, tender, full voice"
+  ],
+  [
+   "L23A",
+   "A",
+   "Pull it out, Mama. It hurts.",
+   "sweet, calm, a small smile, warm"
+  ],
+  [
+   "L23C",
+   "C",
+   "Pull it out, Mama. It hurts.",
+   "sweet, calm, a small smile, warm"
+  ],
+  [
+   "L23D",
+   "D",
+   "Pull it out, Mama. It hurts.",
+   "sweet, calm, a small smile, warm"
+  ]
+ ]
+}
