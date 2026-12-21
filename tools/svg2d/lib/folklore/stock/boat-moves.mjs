@@ -58,6 +58,8 @@ import { reachTo } from "./hold.mjs";
 import { bridge } from "./actions.mjs";
 import { dragFeetFirst, drawDrag } from "./lie.mjs";
 
+const ELB = [0.45, -0.4, -0.25];   // rowSeat: how far reachTo's elbow is moved (hh, figure frame)
+const LAPPOLE = [0.9, -0.6, -0.3];   // rowSeat idle elbows: out on the same side as the rowing ones (ELB), so the hands go to the grips without an elbow flip (armcheck ARM_POP)
 const ease = smooth, sdOf = (S) => (S === "L" ? 1 : -1), TAU = Math.PI * 2;
 const HH_CM = 25.5;
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -79,12 +81,12 @@ function seatBase(A) {
 // where the figure stands so that its pelvis is over seat.x and its seat surface (knee height) is on seat.y
 function seatAt(A, p, seat, k, Y) { const q = project(p.root, { x: 0, y: 0, k, yaw: Y }, Y); return { x: seat[0] - q[0], y: seat[1] + A.P.knee * k, k, yaw: Y }; }
 // the hands resting on the thighs (A.sit's rest) and fists on the knees (stiffSit)
-function handsOnLegs(P, p, kind) {
+function handsOnLegs(P, p, kind, pole = [0.4, -0.6, -0.8]) {
   const J = solve(p, P).J;
   for (const S of ["L", "R"]) {
     const sd = sdOf(S), sh = J["shoulder" + S];
     if (kind === "knees") p.hands[S] = { at: add(add(J["hip" + S], mul(sub(J["knee" + S], J["hip" + S]), 0.8)), [sd * 0.02, 0.2, 0]), elbow: add(sh, [sd * 0.5, -0.6, -0.5]), pose: "hold" };
-    else p.hands[S] = { at: add(mul(add(J["hip" + S], J["knee" + S]), 0.5), [sd * 0.05, 0.16, 0.05]), elbow: add(sh, [sd * 0.4, -0.6, -0.8]), pose: "open" };
+    else p.hands[S] = { at: add(mul(add(J["hip" + S], J["knee" + S]), 0.5), [sd * 0.05, 0.16, 0.05]), elbow: add(sh, [sd * pole[0], pole[1], pole[2]]), pose: "open" };
   }
 }
 const finish = (A, p, Y, at, extra = {}) => ({ pose: p, yaw: Y, x: 0, at, ...extra });
@@ -108,14 +110,18 @@ export function leanOver(A, t, o = {}) {
   // the far arm folded ON the gunwale in front of the chest, along it: elbow on the far side (within the upper arm of the far shoulder), the wrist crossing toward
   // the near side; fixed in the figure frame (the gunwale does not move); it lets go in 0.25 s with the recoil and goes back to the thigh
   const shF = far === "L" ? T0.sL : T0.sR, Eraw = add(Fp0, [sf * 0.95, 0.15, 0.1]), dE = sub(Eraw, shF), E = add(shF, mul(unit(dE), Math.min(len(dE), 0.97 * P.ua))), W = add(E, [-sf * 0.97 * P.fa, 0, 0]);
-  const fold = (1 - ease((t - snT) / 0.25)) * (1 - up), thigh = p.hands[far];
-  p.hands[far] = { at: W.map((v, i) => thigh.at[i] + (v - thigh.at[i]) * fold), elbow: E.map((v, i) => thigh.elbow[i] + (v - thigh.elbow[i]) * fold), pose: "open" };
+  const fold = (1 - ease((t - snT) / (5 / 30))) * (1 - up), thigh = p.hands[far];
+  p.hands[far] = { at: W.map((v, i) => thigh.at[i] + (v - thigh.at[i]) * fold), elbow: E.map((v, i) => thigh.elbow[i] + (v - thigh.elbow[i]) * fold), pose: "open", ...(fold > 0.5 ? { touch: { id: A.person.owner } } : {}) };   // the chin rests on it
   const st = { pose: p, Y, x: 0 };
   // the near arm hangs to the water: reachTo on the near hand, weight 1 from the start; with the sit-up it goes back to the thigh (t1)
   const hand = (tt) => toHH(at0, o.hand(tt));
   const tUp = Number.isFinite(snT) && o.sitUp !== false ? snT + 0.25 + 0.9 : Infinity;
   const s1 = reachTo(A, st, near, hand, { t, t0: -100, t1: tUp + 0.3, ramp: 0.4, step: false, lean: 0, pose: "open", reach: 0.97 });
-  const pose = s1.pose, J = solve(pose, P).J;
+  const pose = s1.pose;
+  // the near elbow: a nearly straight hanging arm flips its elbow side (ARM_POP), so it is fixed: behind the arm while it hangs, under it as the hand is snatched up
+  { const sn = ease((t - snT) / (5 / 30)), TT = torso(pose, P), sh = near === "L" ? TT.sL : TT.sR, h = pose.hands[near], w = ease((t - snT - 0.5) / 0.4);
+    if (h?.at && w < 1) pose.hands[near] = { ...h, elbow: add(mul(add(sh, h.at), 0.5), mul(add(mul([0, 0, -0.45], 1 - sn), mul([0, -0.5, -0.2], sn)), 1 - w)).map((v, i) => v * 1 + 0 * i) }; }
+  const J = solve(pose, P).J;
   return finish(A, pose, Y, at0, { near, far, hand: o.hand(t), chest: pxOf(at0, Y, Fp0), chin: pxOf(at0, Y, J.head), edge, upright: up });
 }
 
@@ -144,14 +150,15 @@ export function rowSeat(A, t, o = {}) {
   p.pitch = r * pitchRow; p.head = { ...p.head, nod: clamp(-0.9 * p.pitch, -40, 50) };
   p.breath = r * (0.5 + 0.5 * Math.cos(TAU * g.phase)) + (1 - r) * (0.5 - 0.5 * Math.cos(TAU * t / 3.4));
   exprWith(p, o.expr ?? (effort > 0.6 ? "stern" : "calm"), val(o.look, t), blinkAt(t, o.blinks ?? [1.2, 4.7]));
-  handsOnLegs(P, p, "lap");
+  handsOnLegs(P, p, "lap", LAPPOLE);   // the idle elbows on the same (outer) side as the rowing ones: no flip when the hands go to the grips
   let st = { pose: p, Y, x: 0 };
   const gp = (tt) => (o.grips ? o.grips(tt) : geo(tt).grips), R = { t, t0: row[0] - 0.4, t1: row[1] + 0.5, ramp: 0.5, step: false, lean: 0, pose: "hold", reach: 0.97 };
   st = reachTo(A, st, near, (tt) => toHH(at, gp(tt)[0]), R);
   st = reachTo(A, st, far, (tt) => toHH(at, gp(tt)[1]), R);
-  // the elbows: out a little, down and BACK of the shoulders (reachTo's picture-plane pole sends a front 3/4 rower's elbow up and out like a wing)
-  const TT = torso(st.pose, P), wE = clamp(3 * r);
-  for (const S of [near, far]) { const h = st.pose.hands[S], sh = S === "L" ? TT.sL : TT.sR; if (h?.elbow) st.pose.hands[S] = { ...h, elbow: h.elbow.map((v, i) => v + (add(sh, [sdOf(S) * 0.45, -0.7, -0.8])[i] - v) * wE) }; }
+  // the elbows: my own, on the OUTER side of the shoulder-wrist line all through the stroke (reachTo's picture-plane rule flips side as the hands cross the belly
+  // in a front 3/4 view: ARM_POP 210 px): the middle of the arm, out ELB[0], down ELB[1] and back ELB[2] (hh, figure frame)
+  const TT = torso(st.pose, P), wE = 1;   // idle too: the same elbow rule before and after the grips, so the side never changes
+  for (const S of [near, far]) { const h = st.pose.hands[S], sh = S === "L" ? TT.sL : TT.sR; if (h?.at) st.pose.hands[S] = { ...h, elbow: add(mul(add(sh, h.at), 0.5), [sdOf(S) * ELB[0], ELB[1], ELB[2]]).map((v, i) => h.elbow[i] + (v - h.elbow[i]) * wE) }; }
   return finish(A, st.pose, Y, at, { near, far, grips: gp(t), oarlocks: g.oarlocks, phase: g.phase, row: r });
 }
 

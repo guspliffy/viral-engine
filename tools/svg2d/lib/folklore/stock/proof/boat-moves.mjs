@@ -32,7 +32,7 @@ const line = (a, b, c, w) => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1
 const label = (t, x, y) => `<text x="${x}" y="${y}" font-family="Georgia, serif" font-size="22" fill="#cfc6d8">${t}</text>`;
 const ripple = (x0, x1, y, u, rows = 3) => Array.from({ length: rows }, (_, r) => { const pts = []; for (let x = x0; x <= x1; x += 14) pts.push(`${x},${(y + 14 * (r + 1) + Math.sin(x / 70 + u * 3.1 + r * 1.7) * 5).toFixed(1)}`); return `<polyline points="${pts.join(" ")}" fill="none" stroke="#7fc4b3" stroke-width="3" opacity="0.7"/>`; }).join("");
 const SHOTS = [];
-const shot = (id, dur, f, crop) => SHOTS.push({ id, dur, f, crop });
+const shot = (id, dur, f, crop, floor) => SHOTS.push({ id, dur, f, crop, floor });
 
 // ================================================================== 1. leanOver (4 views)
 const E = [540, 880];
@@ -140,7 +140,7 @@ export const DUR = +t0.toFixed(3);
 export function draw(t) {
   const sh = SHOTS.find((s) => t < s.at + s.dur) ?? SHOTS.at(-1);
   resetIds();
-  logSurface({ id: "floor", a: [0, FLOOR], b: [W, FLOOR] });
+  logSurface({ id: "floor", a: [0, sh.id.startsWith("rest.") ? RY : FLOOR], b: [W, sh.id.startsWith("rest.") ? RY : FLOOR] });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${BG}"/>${sh.f(Math.min(t - sh.at, sh.dur))}</svg>`;
 }
 
