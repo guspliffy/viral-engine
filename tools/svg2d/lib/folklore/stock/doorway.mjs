@@ -234,6 +234,167 @@ MOVES.pushBlanket = {
   pts: (J, o, t, s, at) => ({ fist: gripPx(J.person, s.pose, at, (o.dir ?? J.dir) > 0 ? "R" : "L") }),
 };
 
+// ---- foreheadDoor / reachChain -------------------------------------------------------------------------------------------------------
+// the hand that is nearer a screen target (px): by the screen x of the two shoulders of the finished stance
+function sideFor(J, F, tgt, at, X) {
+  const T = torso(F.p, J.P), sc = (q) => at.x + (X + scrX(q, F.Y)) * at.k, dL = Math.abs(sc(T.sL) - tgt[0]), dR = Math.abs(sc(T.sR) - tgt[0]);
+  return Math.abs(dL - dR) < 1 ? F.nearS : dL < dR ? "L" : "R";
+}
+const creep = (u) => { u = clamp(u); return clamp(ease(u) + 0.045 * Math.sin(TAU * 3 * u) * (1 - u) * Math.sin(Math.PI * u)); };   // up the wood in three small pushes
+function faceRaw(J, o, t, chain) {
+  const at = o.at, inn = o.in ?? 0.8, c0 = o.c0 ?? 0.5, arrive = c0 + 1.5, F0 = facing(J, o, 12, 22), sgn = F0.sgn;
+  const hd = go(t, 0, 0, inn) * (chain ? 1 - go(t, arrive, 0, 0.55) : 1), F = facing(J, o, lerp(3, 12, hd), lerp(5, 22, hd), { headYaw: 0, tilt: 0 }), p = F.p;
+  const X = o.forehead ? hhOf(at, o.forehead)[0] - scrX(torso(F0.p, J.P).head, F0.Y) : 0, pH = o.palm ? sideFor(J, F0, o.palm, at, X) : F.nearS, oH = pH === "L" ? "R" : "L";
+  pantOf(p, t, o); p.expr = exprOf(o, chain && t > arrive ? "fear" : "tearful", t, o.pant ?? 0);
+  let s = { pose: p, Y: F.Y, x: X };
+  if (o.palm) s = hand(J, s, pH, o.palm, { at, pose: "open", w: go(t, 0.1, 0, inn) });
+  if (chain) {
+    const p2 = o.palm2 ?? [o.chain[0], o.chain[1] + 0.55 * at.k], w1 = go(t, c0, 0, 0.7), up = creep((t - (c0 + 0.7)) / 0.8), lift = go(t, arrive + 0.4, 10), tg = t < c0 + 0.7 ? p2 : [lerp(p2[0], o.chain[0], up) + (o.lift ?? [0, -0.25 * at.k])[0] * lift, lerp(p2[1], o.chain[1], up) + (o.lift ?? [0, -0.25 * at.k])[1] * lift];
+    s = hand(J, s, oH, tg, { at, pose: t > arrive + 0.05 ? "hold" : "open", w: w1, reach: 0.97 });
+  }
+  s.hands = { palm: pH, free: oH };
+  return s;
+}
+MOVES.foreheadDoor = { dur: (o) => o.dur ?? 2.5, pin: ["L", "R"], raw: (J, o, t) => entrance(J, o, t, faceRaw(J, o, t, false)) };
+MOVES.reachChain = {
+  dur: (o) => o.dur ?? (o.c0 ?? 0.5) + 1.5 + 0.4 + 0.5 + 0.6, pin: ["L", "R"], marks: (o) => ({ arrive: (o.c0 ?? 0.5) + 1.5, lift: (o.c0 ?? 0.5) + 1.9 + 10 / 30 }),
+  raw: (J, o, t) => entrance(J, o, t, faceRaw(J, o, t, true)),
+  pts: (J, o, t, s, at) => { const q = faceRaw(J, o, t, true).hands; return { chainHand: gripPx(J.person, s.pose, at, q.free) }; },
+};
+
+// ---- kneelWrap -------------------------------------------------------------------------------------------------------------------------
+// the stock one-knee kneel (kit moves, legPoles and cloth included) with both arms replaced: the blanket, then the hand that waits
+const KNEEL = new WeakMap();
+const kneelClip = (J) => { let c = KNEEL.get(J); if (!c) KNEEL.set(J, (c = J.kneel(6))); return c; };
+function kneelBase(J, o, t) {
+  const s = clone(kneelClip(J).at(clamp(t, 0, 1.8))), Y = o.yaw ?? 90 * (o.dir ?? J.dir);
+  s.Y = Y; s.pose.cloth = { run: 0, kneel: s.pose.cloth?.kneel ?? 0, sit: 0 }; s.pose.sway = 0;
+  return s;
+}
+// pull the whole body (x) back so no foot, toe or knee crosses the screen line o.limit (px) toward o.limitSide
+function limitFix(J, o, p, Y, at, X) {
+  if (o.limit == null) return 0;
+  const sg = o.limitSide ?? (Math.sin(Y * D2R) >= 0 ? 1 : -1), Jn = solve(p, J.P).J; let worst = 0;
+  for (const n of ["toeL", "toeR", "ballL", "ballR", "kneeL", "kneeR"]) { const sx = at.x + (X + scrX(Jn[n], Y)) * at.k, over = sg * (sx - o.limit); if (over > worst) worst = over; }
+  return -sg * worst / at.k;
+}
+function kneelRaw(J, o, t) {
+  const P = J.P, at = o.at, k0 = o.kneel0 ?? 0, tc = t - k0, wrap0 = o.wrap0 ?? 1.9, wrap1 = wrap0 + 1.0, touch = o.touch ?? wrap1 + 1.1, pull = o.pull ?? touch + 0.5;
+  const base = kneelBase(J, o, tc), p = base.pose, Y = base.Y, sgn = Math.sin(Y * D2R) >= 0 ? 1 : -1, d = o.dir ?? J.dir, nearS = d > 0 ? "R" : "L", farS = nearS === "R" ? "L" : "R";
+  const X0 = o.x ?? 0, fix = limitFix(J, o, kneelBase(J, o, 3).pose, Y, at, X0), X = X0 + fix;
+  // the carry: both hands hold the blanket corners in front of her chest until the wrap
+  const sh = (S) => shoulderOf(p, P, S), carry = (S) => ({ at: add(sh(S), [sdOf(S) * 0.2, -0.95, 0.95]), elbow: add(sh(S), [sdOf(S) * 0.5, -0.8, -0.35]), pose: "hold" });
+  const h0 = clamp(tc / 1.2);
+  const wl = go(t, wrap0 - 0.55, 0, 0.55), rel = go(t, wrap0 + 0.55, 0, 0.3), grip = go(t, wrap1, 0, 0.5);
+  // lean toward the girl while the arms go out, back a little when the hand is held
+  p.pitch = (p.pitch ?? 0) + 14 * ease(wl) * (1 - 0.5 * grip) + (go(t, touch, 0, 0.3) * -4) - 14 * go(t, pull, 5);
+  p.head = { ...(p.head ?? {}), nod: 10 + 6 * wl, yaw: 0, tilt: 0 };
+  p.hands = { L: p.hands.L, R: p.hands.R };
+  p.hands[nearS] = carry(nearS); p.hands[farS] = carry(farS);
+  p.expr = exprOf(o, t >= touch ? "wide" : "fear", t, o.pant ?? 0);
+  let s = { pose: p, Y, x: X };
+  // the wrap: both hands to the shoulders (the blanket's top corners), then open
+  const sg = o.shoulders, u = clamp((t - wrap0) / 1.0);
+  if (sg) {
+    s = hand(J, s, nearS, sg[0], { at, pose: rel > 0.5 ? "open" : "hold", w: wl * (1 - rel) });
+    s = hand(J, s, farS, sg[1], { at, pose: rel > 0.5 ? "open" : "hold", w: wl * (1 - rel) });
+  }
+  // after the wrap: the near hand to the girl's hand and WAITS (open, then closing on hers at o.touch), the far hand goes to the thigh
+  if (o.grip) {
+    const close = go(t, touch, 0, 0.2), pulled = go(t, pull, 5);
+    s = hand(J, s, nearS, o.grip, { at, pose: close > 0.4 ? "hold" : "open", w: grip, reach: 0.97 });
+    if (pulled > 0) { const tg = [o.grip[0], o.grip[1]]; s = hand(J, s, nearS, tg, { at, pose: "hold", w: 1, reach: 0.97 }); }
+  }
+  if (rel > 0) {
+    const f = clone(s.pose.hands[farS]), th = { at: add(shoulderOf(p, P, farS), [sdOf(farS) * 0.05, -1.55, 0.15]), elbow: add(shoulderOf(p, P, farS), [sdOf(farS) * 0.45, -0.7, -0.6]) };
+    s.pose.hands[farS] = { ...f, at: lerp3(f.at, th.at, go(t, wrap1, 0, 0.6)), elbow: lerp3(f.elbow, th.elbow, go(t, wrap1, 0, 0.6)), pose: "open" };
+  }
+  s.wrap = { u, fix, sg };
+  return s;
+}
+MOVES.kneelWrap = {
+  dur: (o) => o.dur ?? (o.pull ?? ((o.touch ?? (o.wrap0 ?? 1.9) + 2.1) + 0.5)) + 1.2,
+  pin: ["L", "R"],
+  marks: (o) => { const w0 = o.wrap0 ?? 1.9, tc = o.touch ?? w0 + 2.1; return { wrap0: w0, wrap1: w0 + 1, let: w0 + 0.55, touch: tc, pull: o.pull ?? tc + 0.5 }; },
+  raw: (J, o, t) => { const k = o.kneel0 ?? 0; return k <= 0 && (o.in ?? 0) <= 0 ? kneelRaw(J, o, t) : kneelRaw(J, o, t); },
+  pts: (J, o, t, s, at) => { const w0 = o.wrap0 ?? 1.9, u = clamp((t - w0) / 1.0), d = o.dir ?? J.dir, nS = d > 0 ? "R" : "L", fS = nS === "R" ? "L" : "R"; return { wrapU: u, wrapHands: [gripPx(J.person, s.pose, at, nS), gripPx(J.person, s.pose, at, fS)] }; },
+};
+
+// ---- fallBackKick ----------------------------------------------------------------------------------------------------------------------
+const PL = (a, b, u) => ({ root: lerp3(a.root, b.root, u), pitch: lerp(a.pitch, b.pitch, u) });
+function fallRaw(J, o, t) {
+  const P = J.P, at = o.at, d = o.dir ?? J.dir, free = o.free ?? 0.4, fall = free + 0.2, kick = o.kick ?? fall + 10 / 30 + 0.55, kickF = kick - 6 / 30, sit = kick + 0.5;
+  const k = kneelRaw(J, o.from ?? { ...o, hands: undefined }, 1e3), Y = k.Y, p = clone(k.pose), sgn = Math.sin(Y * D2R) >= 0 ? 1 : -1, nearS = d > 0 ? "R" : "L", farS = nearS === "R" ? "L" : "R";
+  const K = clone(k.pose), X = k.x, f = go(t, fall, 10), frontS = K.feet.L.ball[2] > K.feet.R.ball[2] ? "L" : "R", rearS = frontS === "L" ? "R" : "L";
+  // the seat: hips back and down, the torso leaning back on straight arms (hands on the floor behind her)
+  const zS = K.feet[frontS].ball[2] - 1.5, S0 = { root: [0, 0.4, zS], pitch: -34 };
+  const root = lerp3(K.root, S0.root, f), pitch = lerp(K.pitch ?? 0, S0.pitch, f);
+  // the feet: the front foot stays (planted) until both go up; the rear (knee-down) foot comes up with them
+  const upW = go(t, fall + 5 / 30, 0, 0.2), kW = go(t, kickF, 0, 6 / 30), back = go(t, kick + 0.2, 0, 0.4);
+  const tgt = o.leaf ? [sgn * (hhOf(at, o.leaf)[0] - X), (at.y - o.leaf[1]) / at.k] : [zS + 1.6, 1.2];
+  const reach = 0.985 * (P.thigh + P.shin), hipZ = zS, tz = Math.min(tgt[0], hipZ + Math.sqrt(Math.max(0.2, reach * reach - (tgt[1] - 0.4) ** 2 - 0.2)));
+  const tuck = { ball: [0, 1.15, zS + 1.0], pitch: -60 }, kk = { ball: [0, clamp(tgt[1], 0.5, 1.9), tz - 0.05], pitch: -80 }, rest = { ball: [0, 0.0, zS + 1.45], pitch: 0 };
+  const foot = (S) => {
+    const sd = sdOf(S), b0 = K.feet[S], x = sd * 0.3;
+    let b = { ball: [b0.ball[0], b0.ball[1], b0.ball[2]], pitch: b0.pitch ?? 0, planted: true, flat: S === rearS, yaw: 0 };
+    if (S === rearS) { const w = go(t, fall, 0, 0.3); b = { ball: lerp3(b0.ball, [x, 0.9, zS + 0.9], w), pitch: lerp(b0.pitch ?? 0, -45, w), planted: false, yaw: 0 }; }
+    if (upW > 0) b = { ball: lerp3(b.ball, [x, tuck.ball[1], tuck.ball[2]], upW), pitch: lerp(b.pitch, tuck.pitch, upW), planted: false, yaw: 0 };
+    if (kW > 0) b = { ball: lerp3(b.ball, [x, kk.ball[1], kk.ball[2]], kW), pitch: lerp(b.pitch, kk.pitch, kW), planted: false, yaw: 0 };
+    if (back > 0) { const dst = [x, 0, zS + 1.5]; b = { ball: lerp3(b.ball, dst, back), pitch: lerp(b.pitch, 8, back), planted: back >= 1, yaw: 0 }; }
+    return b;
+  };
+  p.root = root; p.pitch = pitch; p.bend = 0; p.feet = { L: foot("L"), R: foot("R") };
+  p.legPoles = K.legPoles ? { L: lerp3(K.legPoles.L, [0.1, 0.7, 1], f), R: lerp3(K.legPoles.R, [-0.1, 0.7, 1], f) } : { L: [0.1, 0.7, 1], R: [-0.1, 0.7, 1] };
+  p.cloth = { run: 0, kneel: 1 - f, sit: f };
+  // hands: the near one opens (free) and both go behind her on the floor
+  p.head = { ...(p.head ?? {}), nod: lerp(16, -8, f), yaw: 0, tilt: 0 };
+  const pa = o.pant ?? 0.8, pw = go(t, sit, 0, 0.3); pantOf(p, t, { pant: pa * pw }); p.expr = exprOf(o, f > 0.1 ? "scream" : "wide", t, pa * pw);
+  if (f > 0.5 && kW < 0.3) p.expr = exprOf(o, "scream", t, 0);
+  const st = { pose: p, Y, x: X };
+  const T = torso(p, P);
+  for (const S of ["L", "R"]) {
+    const sd = sdOf(S), shS = S === "L" ? T.sL : T.sR, wr = [sd * 0.62, 0.14, zS - 1.22], from = k.pose.hands[S];
+    const w = S === nearS ? go(t, free + 0.05, 0, 0.35) : go(t, fall - 0.05, 0, 0.3);
+    p.hands = { ...p.hands, [S]: { at: lerp3(from.at, wr, w), elbow: lerp3(from.elbow, add(shS, [sd * 0.55, -0.5, -0.5]), w), pose: "open" } };
+  }
+  return st;
+}
+MOVES.fallBackKick = {
+  dur: (o) => o.dur ?? (o.kick ?? (o.free ?? 0.4) + 0.2 + 10 / 30 + 0.55) + 0.5 + 1.6, pin: ["L", "R"],
+  marks: (o) => { const fr = o.free ?? 0.4, kk = o.kick ?? fr + 0.2 + 10 / 30 + 0.55; return { free: fr, seat: fr + 0.2 + 10 / 30, kick: kk }; },
+  raw: (J, o, t) => fallRaw(J, o, t),
+};
+
+// ---- closetPress -----------------------------------------------------------------------------------------------------------------------
+function closetRaw(J, o, t) {
+  const P = J.P, at = o.at, Y = o.yaw ?? 18, sgn = Math.sin(Y * D2R) >= 0 ? 1 : -1, bend = o.bend ?? null, te = o.ease ?? Infinity, tl = o.look ?? Infinity, open = o.open ?? te;
+  const H = 3, clip = J.handToMouth(H, { side: "far", yaw: Y }), tau = t < te ? 2.05 : Math.min(H + 0.9, 2.2 + (t - te) * 1.4);   // the clip: 0.45 s in from the rest stand, H on the mouth, 0.45 s out
+  const s = clone(clip.at(tau)), p = s.pose, near = Math.sin(Y * D2R) >= 0 ? "R" : "L", far = near === "R" ? "L" : "R", free = far === "L" ? "R" : "L";   // handToMouth "far" = the hand on the far side of the picture
+  // eyes shut until `open`; pressed into the coats: feet together, the shoulders in
+  p.cloth = { run: 0, kneel: 0, sit: 0 };
+  const bw = bend ? go(t, bend.t, bend.f ?? 12) : 0, toward = o.toward ?? sgn;
+  p.side = toward * (bend?.deg ?? 14) * 0.45 * bw; p.twist = -toward * 8 * bw;
+  p.head = { ...(p.head ?? {}), nod: 6 + 3 * bw, yaw: toward * 10 * bw, tilt: toward * (bend?.deg ?? 14) * 0.55 * bw };
+  // 36: eyes first, then the head
+  const lk = go(t, tl, 0, 0.6), hv = go(t, tl + 0.6, 0, 1.6);
+  p.head.nod = lerp(p.head.nod, 24, hv); p.head.yaw = lerp(p.head.yaw, toward * 22, hv); p.head.tilt = lerp(p.head.tilt, toward * 6, hv);
+  p.pitch = (p.pitch ?? 0) + 4 * hv;
+  // the breath: in, then one long breath out
+  const bi = go(t, te + 0.2, 0, 0.6), bo = go(t, te + 0.9, 0, 1.9);
+  p.breath = t < te ? 0.15 * Math.sin(TAU * 0.4 * t) : bi * (1 - bo * 1.25); p.breathAmp = 0.05; p.breathSh = 0.08;
+  const shut = t < open;
+  p.expr = shut ? { state: "fakeSleep" } : t < tl ? { state: "calm", talk: 0.14 * (1 - bo), look: 0 } : { state: "calm", look: toward * lk * 0.9, ...(hv > 0.5 ? {} : { talk: 0.1 * (1 - hv) }) };
+  if (shut) p.head.tilt = 0 + (p.head.tilt ?? 0);
+  let st = { pose: p, Y, x: 0 };
+  if (o.grip) st = hand(J, st, free, o.grip, { at, pose: "hold", w: 1, reach: 0.97 });
+  return st;
+}
+MOVES.closetPress = {
+  dur: (o) => o.dur ?? Math.max(o.look != null ? o.look + 2.6 : 0, o.ease != null ? o.ease + 2.8 : 0, 3), pin: ["L", "R"],
+  marks: (o) => ({ breath: (o.ease ?? 0) + 0.9, open: o.open ?? o.ease }),
+  raw: (J, o, t) => closetRaw(J, o, t),
+};
+
 // ================================================================== the driver
 const CACHE = new WeakMap();
 function setup(name, J, o) {
