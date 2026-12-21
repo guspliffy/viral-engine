@@ -6,3 +6,4 @@
 | (S0 scene composers + proof frames) | | $31.17 at 21:37 | W2 done 21:31 |
 | design check (fresh creative-director) | | $41.79 at ~22:05 | all design parts, scene composers, board core, mix, cover prompt in |
 | design fix batch (F1a-e: people looks, bodies, creature, sea, rope) | | $43.03 at 22:02 | check: 15 items, 12 blocking |
+| scene composers fixed on the new libs (F2a, F2b) | | $59.95 at 22:19 | fix batch 1 = $16.9 |
