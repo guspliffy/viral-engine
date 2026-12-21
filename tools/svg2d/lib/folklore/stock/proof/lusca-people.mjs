@@ -1,6 +1,6 @@
 // The Lusca people proof (B4, 21 Dec 2026): the boy (preset boy-fisher) and Papa (papa-fisher), one canvas W x H = 2400 x 2340 px, drawn 1:1 in k:
-//   shot "views"  y 0..820      boy then Papa: front (0), 3/4 (35), profile (90), back (180) at k 110, floor y 790
-//   shot "faces"  y 820..1540   two rows of cells 266 x 360 at k 220, yaw 15: boy 8 faces (calm, look = wonder, fear, held, tearful, smile, shout, talk), Papa 9 (+ tender)
+//   shots "views.boy" + "views.papa" (one shot each, y 0..820)      boy then Papa: front (0), 3/4 (35), profile (90), back (180) at k 110, floor y 790
+//   shots "faces.boy" + "faces.papa" (y 820..1540)   two rows of cells 266 x 360 at k 220, yaw 15: boy 8 faces (calm, look = wonder, fear, held, tearful, smile, shout, talk), Papa 9 (+ tender)
 //   shot "wet"    y 1540..2340  boy dry / wet, Papa dry / wet (3/4, k 110, wet 0.8, drip 0.3 s), then both standing side by side at true heights (same k 64) beside key-I8
 // The gates read this file as a board (exports W H FPS DUR TIMELINE draw):
 //   node tools/svg2d/lib/folklore/stock/proof/facecheck.mjs tools/svg2d/lib/folklore/stock/proof/lusca-people.mjs
@@ -23,22 +23,28 @@ const rest = (w, extra = {}) => ({ ...w.A.rest(0).pose, ...(w.wet ? { wet: w.wet
 const fig = (w, at, extra) => drawLayered(w.p, rest(w, extra), { ...at, on: "floor" });
 
 const VIEWS = [[0, "front"], [35, "3/4"], [90, "profile"], [180, "back"]];
-function views() {
+function views(only) {   // only 0 = the boy, 1 = Papa (own shot each: the gates compare the figures of one frame); undefined = both (the sheet)
   let s = `<rect width="${W}" height="820" fill="${BG}"/><line x1="0" x2="${W}" y1="790" y2="790" stroke="${FLOORC}" stroke-width="3"/>`;
   [["boy-fisher", "boy"], ["papa-fisher", "papa"]].forEach(([name, o], r) => VIEWS.forEach(([yaw, lab], c) => {
+    if (only != null && only !== r) return;
     const w = who(name, o + "v" + yaw), x = (r * 4 + c) * 300 + 150;
     s += fig(w, { x, y: 790, k: 110, yaw }) + label(`${name.split("-")[0]} ${lab}`, x, 812);
   }));
   return s;
 }
 const FACES = [["calm", "calm"], ["look", null], ["fear", "fear"], ["held", "held"], ["tearful", "tearful"], ["smile", "smile"], ["shout", "scream"], ["talk", "talk"], ["tender", "tender"]];
-function faces() {
-  let s = "";
+function faces(only) {
+  let s = ""; for (const a of ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG"]) globalThis[a] ??= [];   // the head log tells where the head lands (probe below)
   [["boy-fisher", "boy", { look: "wonder" }], ["papa-fisher", "papa", { look: { state: "look", look: -0.8, up: 0.15 } }]].forEach(([name, o, extra], r) => FACES.forEach(([lab, st], c) => {
     if (lab === "tender" && o === "boy") return;
+    if (only != null && only !== r) return;
     const w = who(name, o + "f" + c), CW = 266, x0 = c * CW, y0 = 820 + r * 360, hc = y0 + 170, P = w.p.fig.P, k = 220;
     const expr = lab === "look" ? extra.look : lab === "talk" ? { state: "talk", talk: 0.55 } : st;
-    s += cell(x0, y0, CW, 360, fig(w, { x: x0 + CW / 2, y: hc + P.head * k, k, yaw: 15 }, { expr }) + label(lab, x0 + CW / 2, y0 + 350, 18));
+    const at = { x: x0 + CW / 2, y: hc + P.head * k, k, yaw: 15 }, keep = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"].map((a) => [a, globalThis[a]?.length ?? -1]);
+    fig(w, at, { expr }); const hx = globalThis.__HEADLOG?.at(-1)?.head?.[0] ?? at.x;   // probe: where the head lands, then centre it in the cell
+    for (const [a, l] of keep) if (l >= 0 && globalThis[a]) globalThis[a].length = l;
+    at.x += x0 + CW / 2 - hx;
+    s += cell(x0, y0, CW, 360, fig(w, at, { expr }) + label(lab, x0 + CW / 2, y0 + 350, 18));
   }));
   return s;
 }
@@ -56,7 +62,7 @@ function wetRow() {
   s += label("boy 5.0 hh, Papa 6.8 hh, same k", 2090, fy + 30, 18);
   return s;
 }
-const SHOTS = [{ id: "views", f: views }, { id: "faces", f: faces }, { id: "wet", f: wetRow }];
+const SHOTS = [{ id: "views.boy", f: () => views(0) }, { id: "views.papa", f: () => views(1) }, { id: "faces.boy", f: () => faces(0) }, { id: "faces.papa", f: () => faces(1) }, { id: "wet", f: wetRow }];
 export const TIMELINE = SHOTS.map((s, i) => ({ id: s.id, at: i * 2, end: i * 2 + 2 }));
 export const DUR = SHOTS.length * 2;
 export function draw(t) {
@@ -64,7 +70,7 @@ export function draw(t) {
   const sh = SHOTS[Math.min(SHOTS.length - 1, Math.floor(t / 2))];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${BG}"/>${sh.f()}</svg>`;
 }
-function all() { resetIds(); return SHOTS.map((s) => s.f()).join(""); }
+function all() { resetIds(); return views() + faces() + wetRow(); }
 
 if (process.env.LUSCA_PEOPLE_SHEET) {
   const { createRequire } = await import("node:module"), { writeFileSync, mkdtempSync, mkdirSync } = await import("node:fs"), { tmpdir } = await import("node:os");

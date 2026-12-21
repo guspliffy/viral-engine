@@ -415,9 +415,9 @@ function fisherboy(ctx) {
   const hem = [];
   for (const S of legsOrder) {
     const hp = P2(R.P["hip" + S]), kn = P2(R.P["knee" + S]), an = P2(R.P["ankle" + S]), e = lerp2(kn, an, 0.1), m = lerp2(hp, kn, 0.55), cl = 1 - 0.08 * wet;
-    list.push({ axis: [hp, m, e], widths: [lw * 1.5, lw * 1.36, lw * 1.28 * cl], fill: c.bot, shade: c.botS });
+    list.push({ axis: [hp, m, e], widths: [lw * 1.5, lw * 1.36, lw * 1.28 * cl], fill: c.bot, shade: c.botS, to: e });
     const u = [e[0] - m[0], e[1] - m[1]], ul = Math.hypot(u[0], u[1]) || 1, bs = [e[0] - u[0] / ul * (0.07 + 0.03 * wet) * k, e[1] - u[1] / ul * (0.07 + 0.03 * wet) * k];
-    hem.push({ axis: [bs, e], widths: [lw * 1.29 * cl, lw * 1.28 * cl], fill: c.botS, shade: null });
+    hem.push({ axis: [bs, e], widths: [lw * 1.29 * cl, lw * 1.28 * cl], fill: c.botS, shade: null, from: bs, to: e });
   }
   skirt += clothTubes(list, k) + clothTubes(hem, k);
   // the shirt: loose, hem 0.25 below the hip joints, a little wider than the blusa
@@ -573,12 +573,24 @@ export function exprFix(F, c, fb, ctx) {
   if (gs === "tender") return browFix(F, c, fb, ctx, { lift: -0.005, inUp: 0.06, out: 0.02 });
   return "";
 }
-// shorts / trousers worn over bare legs (The Lusca): ink first, then fills with the stock tube shade. list = [{ axis, widths, fill, shade }] (screen px)
+// shorts / trousers worn over bare legs (The Lusca): ink first, then fills with the stock tube shade. list = [{ axis, widths, fill, shade, from, to }] (screen px).
+// from / to (points on the axis, optional): the tube is cut flat across its axis there (a hem, a cuff edge) instead of the round tube end; the cut gets an ink line.
 export function clothTubes(list, k) {
-  let s = "";
-  for (const t of list) s += `<path d="${smoothD(tubeOutline(t.axis, t.widths), true, 0.2)}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`;
-  for (const t of list) s += `<path d="${smoothD(tubeOutline(t.axis, t.widths), true, 0.2)}" fill="${t.fill}"/>` + (t.shade ? tubeShade(t.axis, t.widths, t.shade) : "");
-  return s;
+  let s = "", ink = "", fill = "";
+  const cut = (t) => {
+    if (!t.from && !t.to) return [(x) => x, (x) => x, ""];
+    const a = t.axis, u0 = a.at(-1)[0] - a[0][0], u1 = a.at(-1)[1] - a[0][1], ul = Math.hypot(u0, u1) || 1, u = [u0 / ul, u1 / ul], v = [-u[1], u[0]], B = 4 * Math.max(...t.widths) + 4 * k, id = uid("ct");
+    const p0 = t.from ?? [a[0][0] - u[0] * 20 * k, a[0][1] - u[1] * 20 * k], p1 = t.to ?? [a.at(-1)[0] + u[0] * 20 * k, a.at(-1)[1] + u[1] * 20 * k];
+    const q = [[p0[0] + v[0] * B, p0[1] + v[1] * B], [p1[0] + v[0] * B, p1[1] + v[1] * B], [p1[0] - v[0] * B, p1[1] - v[1] * B], [p0[0] - v[0] * B, p0[1] - v[1] * B]];
+    const wE = t.widths.at(-1), edge = (p) => `<path d="M${n(p[0] + v[0] * wE * 0.5)},${n(p[1] + v[1] * wE * 0.5)} L${n(p[0] - v[0] * wE * 0.5)},${n(p[1] - v[1] * wE * 0.5)}" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linecap="butt"/>`;
+    return [(x) => `<g clip-path="url(#${id})">${x}</g>`, (x) => x, `<clipPath id="${id}"><path d="${pathD(q)}"/></clipPath>`, (t.to ? edge(t.to) : "") + (t.from ? edge(t.from) : "")];
+  };
+  for (const t of list) {
+    const [wrap, , defs, edges] = cut(t), od = smoothD(tubeOutline(t.axis, t.widths), true, 0.2);
+    ink += defs + wrap(`<path d="${od}" fill="none" stroke="${INK}" stroke-width="${n(2 * inkW(k))}" stroke-linejoin="round"/>`) + (edges ?? "");
+    fill += wrap(`<path d="${od}" fill="${t.fill}"/>` + (t.shade ? tubeShade(t.axis, t.widths, t.shade) : ""));
+  }
+  return ink + fill;
 }
 
 const face2 = (F, c, fb, ctx) => face(F, c, fb, ctx) + exprFix(F, c, fb, ctx);

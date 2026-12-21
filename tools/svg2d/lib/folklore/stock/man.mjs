@@ -63,7 +63,7 @@ const palettes = {
   woodcutter: { top: "#4a5f8c", topS: "#34466b", cuff: "#7f8fb5", belt: "#2a3350", beltS: "#1c2339", bot: "#7d7f86", botS: "#5c5e66", shoe: "#1f1d26", shoeS: "#14121a", sole: "#14121a",
     skin: "#f2d6bf", skinS: "#dcb49c", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" },
   // fisher (The Lusca Papa, 21 Dec 2026): teal shirt, sand trousers rolled at the shin (cuff = lighter sand), brown belt + buckle, own deep skin / black hair, bare feet; knife keys for layer beltKnife
-  fisher: { top: "#3f8f8c", topS: "#2b6b6c", cuff: "#5aa6a2", bot: "#c8ad7f", botS: "#a0865c", cuffT: "#d8c196", belt: "#5a3d2e", beltS: "#3a2619", buckle: "#cfc7b0", button: "#2b6b6c",
+  fisher: { top: "#3f8f8c", topS: "#2b6b6c", cuff: "#4c9c98", bot: "#c8ad7f", botS: "#a0865c", cuffT: "#d8c196", belt: "#5a3d2e", beltS: "#3a2619", buckle: "#cfc7b0", button: "#2b6b6c",
     skin: "#94603e", skinS: "#764a30", nose: "#6a4029", mouth: "#4a1a26", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350", shoe: "#94603e", shoeS: "#764a30", sole: "#764a30",
     sheath: "#3b2a26", sheathS: "#241915", hilt: "#6a4a34", blade: "#cfd6e6", brass: "#d9a441" },
 };
@@ -268,15 +268,21 @@ function face0(F, c, fb, ctx) {
   // linen = the father of Hand of Glory (Fable check 5): the beard's top edge dips from the sideburn (y +0.02) to the mouth corner (y +0.24) with a
   // moustache M under the nose, a bare skin patch 0.10 x 0.03 under the lip, 6 hair ticks; his eyes are redrawn with the thin lid (plainEye).
   // Every other beard draws as before.
-  const beard = slot === "beard", lin = beard && ctx.id.palette === "linen";
-  const up = lin ? [[0.37, 0.05], [0.28, 0.14], [0.19, 0.215], [0.105, 0.245], [0.05, 0.205], [0, 0.228], [-0.05, 0.205], [-0.105, 0.245], [-0.19, 0.215], [-0.28, 0.14], [-0.37, 0.05]]
+  const beard = slot === "beard", lin = beard && ctx.id.palette === "linen", fish = beard && ctx.id.palette === "fisher";   // fish (The Lusca Papa): the short beard: the linen edge (cheeks bare above it), a thin chin
+  const up = fish ? [[0.37, 0.1], [0.28, 0.19], [0.19, 0.255], [0.105, 0.278], [0.05, 0.248], [0, 0.262], [-0.05, 0.248], [-0.105, 0.278], [-0.19, 0.255], [-0.28, 0.19], [-0.37, 0.1]]
+    : lin ? [[0.37, 0.05], [0.28, 0.14], [0.19, 0.215], [0.105, 0.245], [0.05, 0.205], [0, 0.228], [-0.05, 0.205], [-0.105, 0.245], [-0.19, 0.215], [-0.28, 0.14], [-0.37, 0.05]]
     : beard ? [[0.25, 0.13], [0.13, 0.2], [0, 0.185], [-0.13, 0.2], [-0.25, 0.13]] : [[0.23, 0.27], [0.1, 0.33], [0, 0.34], [-0.1, 0.33], [-0.23, 0.27]];
-  let lo = jaw(F, lin ? 0.02 : beard ? 0.1 : 0.14, beard ? 0.08 : 0, beard ? 1.04 : 1);
+  let lo = jaw(F, lin ? 0.02 : fish ? 0.05 : beard ? 0.1 : 0.14, fish ? 0.035 : beard ? 0.08 : 0, fish ? 1.02 : beard ? 1.04 : 1);
   if (beard && ctx.pose.lag) { const yc = F.chin * F.ry + 0.08; lo = lo.map((q) => [q[0] + ctx.pose.lag * clamp((q[1] - 0.15) / (yc - 0.15)) ** 2, q[1]]); }   // pose.lag (hh, + = screen right; actions strike): the beard trails the trunk
   // contour runs screen right -> left; close over the upper edge back from left to right
   const edge = up.slice().reverse().map((q) => [fx(q[0]), q[1] + y]);
   const pts = toScreen(F, lo.concat(edge)), d = smoothD(pts, true, 0.25);
   const body = beard ? shape(d, pts, c.hair, c.hairS, k, { band: 0.3 }) : shape(d, pts, mix(c.skin, c.hair, 0.07), null, k, { ink: false });
+  if (fish) {   // the beard edge ticks (as the linen beard), then the mouth with its lip patch (mouthSvg, F.pap)
+    let tk2 = "";
+    if (k >= 70) for (const [tx, ty] of [[0.27, 0.2], [0.2, 0.36], [0.075, 0.455], [-0.075, 0.455], [-0.2, 0.36], [-0.27, 0.2]]) tk2 += line([F.p(fx(tx), ty + y), F.p(fx(tx * 0.9), ty + 0.055 + y)], c.sheen ?? c.hairS, lineW(k) * 1.1);
+    return body + clipG(d, tk2, "bd") + mouthSvg(F, e, fb.mouth, c.mouth, c.skinS);
+  }
   if (!lin) return body + mouthSvg(F, e, fb.mouth, c.mouth, beard ? c.skinS : null);
   let eyes = "", tk = "";
   for (const ey of fb.eyes) eyes += ellipse([ey.c[0], ey.c[1] - (e.fear ? 0.045 : 0.03) * k], (ey.w / 2 + 0.055) * k, (e.fear ? 0.175 : 0.15) * k, c.skin) + plainEye(ey.c, ey.w * k, 0.11 * k, ey.side, { k, open: 1 - e.blink, look: e.look, up: e.up, fear: e.fear, iris: "#3a2418" });
@@ -393,8 +399,8 @@ function outfit(ctx) {
     const legs = [], cuffs = [];
     for (const S of R.parts.filter((q) => q.name.startsWith("leg")).map((q) => q.side)) {
       const hp = P2(R.P["hip" + S]), kn = P2(R.P["knee" + S]), an = P2(R.P["ankle" + S]), e = lerp2(kn, an, 0.46), c0 = lerp2(kn, an, 0.3);
-      legs.push({ axis: [hp, kn, e], widths: [lw * 1.38, lw * 1.0, lw * 0.9 * cl], fill: c.bot, shade: c.botS });
-      cuffs.push({ axis: [c0, e], widths: [lw * 1.04 * cl, lw * 1.04 * cl], fill: c.cuffT, shade: c.botS });
+      legs.push({ axis: [hp, kn, e], widths: [lw * 1.38, lw * 1.0, lw * 0.9 * cl], fill: c.bot, shade: c.botS, to: c0 });
+      cuffs.push({ axis: [c0, e], widths: [lw * 1.1 * cl, lw * 1.1 * cl], fill: c.cuffT, shade: c.botS, from: c0, to: e });
     }
     skirt += clothTubes(legs, k) + clothTubes(cuffs, k);
     if (k >= 70) for (const t of cuffs) skirt += line([[t.axis[1][0] - lw * 0.45, t.axis[1][1] - 0.025 * k], [t.axis[1][0] + lw * 0.45, t.axis[1][1] - 0.025 * k]], c.botS, iw);
@@ -415,7 +421,7 @@ function outfit(ctx) {
     for (const S of ["L", "R"]) {
       if (ctx.fold[S]) continue;
       const part = R.parts.find((q) => q.name === "arm" + S), sh = P2(R.P["shoulder" + S]), el = P2(R.P["elbow" + S]), d = Math.hypot(sh[0] - el[0], sh[1] - el[1]) || 1, u = [(sh[0] - el[0]) / d, (sh[1] - el[1]) / d];
-      const t = { axis: [[el[0] + u[0] * 0.17 * k, el[1] + u[1] * 0.17 * k], [el[0] - u[0] * 0.015 * k, el[1] - u[1] * 0.015 * k]], widths: [aw * 1.26, aw * 1.3], fill: c.cuff, shade: c.topS };
+      const t = { axis: [[el[0] + u[0] * 0.15 * k, el[1] + u[1] * 0.15 * k], [el[0] - u[0] * 0.015 * k, el[1] - u[1] * 0.015 * k]], widths: [aw * 1.18, aw * 1.2], fill: c.cuff, shade: c.topS, from: [el[0] + u[0] * 0.15 * k, el[1] + u[1] * 0.15 * k], to: [el[0] - u[0] * 0.015 * k, el[1] - u[1] * 0.015 * k] };
       cuff[sideView && part && R.far(part) ? "far" : "near"] += clothTubes([t], k) + (k >= 70 ? line([[el[0] + u[0] * 0.085 * k - u[1] * aw * 0.55, el[1] + u[1] * 0.085 * k + u[0] * aw * 0.55], [el[0] + u[0] * 0.085 * k + u[1] * aw * 0.55, el[1] + u[1] * 0.085 * k - u[0] * aw * 0.55]], c.topS, iw) : "");
     }
     return { legs: "skin", boots: 0, ticks: false, sleeve: { fill: "top", shade: "topS", to: 0.02, soft: true }, top, skirt: skirt + cuff.far, capsFar: "", capsMid: "", over: cuff.near };
