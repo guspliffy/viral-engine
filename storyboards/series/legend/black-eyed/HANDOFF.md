@@ -43,4 +43,5 @@ Stock child and actions, embrace.mjs, talk.mjs, light.mjs, hold.mjs, `life.mjs` 
 3. One check pass + one Sol frame round -> one fix pass -> mix -> farm -> 1.08x -> delivery (cover, post pack #folklore #animation #blackeyedchildren, ledger row, improvement loop, clip PR waits "merge it").
 
 ## Running
-- the T1 thread finishes the voices: the last 14 lines (run 50899916537) + a slower read of L15. The design wave doesn't need them; the shot spec does. T1 writes "voices complete" here when `vo/` is full.
+- Voices complete (28 of 28, 21 Dec 22:31 Berlin). T2 build thread runs since 22:28 Berlin, branch `black-eyed-video` (pushed after every wave); clip dir storyboards/series/legend/black-eyed.
+- T2 state 22:50: world + look + timing.json (99.55 s at 1x = 92.2 s posted) done; design wave 1 running (M1 children, K1 June + Sam, S1 hall, S2 door, S3 closet, P1 props); then K2 + K3 moves + H1 shot spec (briefs/ written).
