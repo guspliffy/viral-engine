@@ -11,7 +11,7 @@ import * as LP from "../../../../../tools/svg2d/lib/legend-lusca-plan.mjs";
 import * as SEA from "../../../../../tools/svg2d/lib/legend-lusca-sea.mjs";
 import * as K from "../../../../../tools/svg2d/lib/folklore/cast/lusca.mjs";
 import { rope as ropeSvg, layRope, lineToHole } from "../../../../../tools/svg2d/lib/legend-lusca-rope.mjs";
-import { scene, peel } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
+import { scene, peel, spray } from "../../../../../tools/svg2d/lib/legend-lusca-scene-flat.mjs";
 import { preset } from "../../../../../tools/svg2d/lib/folklore/stock/presets.mjs";
 import { actor, play } from "../../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { resetIds as stockReset } from "../../../../../tools/svg2d/lib/folklore/stock/stock.mjs";
@@ -70,27 +70,26 @@ export const FRAMES = [
     } });
   } },
   // ---- RIM: shot 20B (the leap), 21 (the claw). The boat stands on its end (x.pose), hands on both gunwales (K.rim), people in the air / prone on the bared lip
-  { id: "20B", t: 48.3, what: "20B leap: bow up over the lip (pitch -62), pale hands on both gunwales, Papa + boy in the air between bow and sand", draw: (x, t) => {
-    const u = x.u, s = clamp((t - 47.8) / 0.9), fly = (x0, y0, x1, y1, lift) => ({ x: lerp(x0, x1, s), y: lerp(y0, y1, s) - lift * Math.sin(Math.PI * Math.pow(s, 0.7)) });
-    const papa = fly(550, 700, 720, 1240, 190), boy = fly(640, 740, 830, 1255, 150), A = aP(1), Ab = aB(1);
-    const run = (AA, P, o) => who(P, () => put(AA, AA.run(), 0.2, o.x, o.y + 3.1 * o.k, o.k, { expr: o.expr, yaw: 60 }));
-    const lean = (person, pose, at2) => `<g transform="rotate(12 ${n(at2.x)} ${n(at2.y - 3 * at2.k)})">${drawLayered(person, pose, at2)}</g>`;
+  { id: "20B", t: 48.3, what: "20B leap: bow up over the lip (pitch -62), the pale hands on both gunwales on arms that come from the hole at the left, Papa + boy thrown in an arc (tipped 40-55 deg, his arm round the boy's waist), the wrists joined by a whipping rope, spray where they land", draw: (x, t) => {
+    const u = x.u, s = clamp((t - 47.8) / 0.9), TP = BM.thrownPair(aP(1), aB(1), t - 47.8, { k: 96, from: [560, 700], to: [770, 1250], air: 0.9, hop: 1.1, face: 1, exprPapa: "scream", exprBoy: "fear" });
     const line = (c, side) => [-180, -120, -60, 0, 60, 120, 180].map((X) => { const q = c.b.at(side, X); return [q.x, q.y]; });
+    const draw = (P) => (person, pose, at, st) => BM.drawClaw(person, st);
     return scene(x, t, {
-      boat: true, shake: 4,
-      extra: (c) => ({ back: K.rim(line(c, "gunFar"), [-3, -3], u, { k: 88, view: "in", at: [0.3, 0.6], seed: 9, deep: 11 }).svg }),
-      lusca: (c) => { const r = K.rim(line(c, "gunNear"), [-3, -3], u, { k: 88, view: "out", at: [0.3, 0.6], seed: 4, deep: 11 }); return { over: r.back, front: r.front }; },
-      papa: { ...run(A, PAPA, { ...papa, k: 90, expr: "scream" }), drawn: lean },
-      boy: { ...run(Ab, BOY, { ...boy, k: 90, expr: "fear" }), drawn: lean },
-      rope: false,
+      boat: true, shake: 4, order: ["papa", "boy"],
+      extra: (c) => ({ back: K.rim(line(c, "gunFar"), [-3, -3], u, { k: 88, view: "in", at: [0.3, 0.6], seed: 9, roots: [{ root: [-240, 1180], rootDir: 8 }, { root: [-260, 1230], rootDir: 4 }] }).svg }),
+      lusca: (c) => { const r = K.rim(line(c, "gunNear"), [-3, -3], u, { k: 88, view: "out", at: [0.3, 0.6], seed: 4, roots: [{ root: [-240, 1300], rootDir: 6 }, { root: [-260, 1350], rootDir: 2 }] }); return { over: r.back, front: r.front }; },
+      papa: { ...who(PAPA, () => TP.papa), drawn: draw(), mode: "dry" },
+      boy: { ...who(BOY, () => TP.boy), drawn: draw(), mode: "dry" },
+      rope: (c, A, P) => { const a = wristLoop(A.person, A.pose, A.at, "R"), b = wristLoop(P.person, P.pose, P.at, "L"), m = [(a.start[0] + b.start[0]) / 2 - 70, (a.start[1] + b.start[1]) / 2 + 60 + 30 * Math.sin(14 * t)]; return { back: a.back + b.back, front: ropeSvg([a.start, m, b.start], "slack", t, { k: 96, sway: 2.4, sag: 0 }) + a.front + b.front + spray(770, 1262, 300, t, { amt: sm(s) }) }; },
     });
   } },
-  { id: "21", t: 50.0, what: "21 claw: both prone on the bared lip clawing right, boat sunk to its lantern a hand behind their heels, run-off water", draw: (x, t) => {
-    const u = x.u, claw = (A, P, feet, k, o) => who(P, (c) => { const [fx, fy] = feet; const s = BM.clawSand(A, u, { k, x: fx + 2.4 * k, y: fy, face: 1, reach: 0.3, slip: 30, slipAt: 1.0, expr: o.expr }); return s; });
+  { id: "21", t: 50.0, what: "21 claw: both prone on the bared lip clawing right, two heads 180 px apart, four hands dug into the sand with grooves behind each, boat sunk to its lantern a hand behind their heels", draw: (x, t) => {
+    const u = x.u, LY = BM.lyingPair(aP(1), aB(1), u, { k: 138, kBoy: 138, x: 378, y: 1230, face: 1, gap: 166, exprPapa: "fear", exprBoy: "fear", slip: 30, slipAt: 1.0 });
+    const drawDig = (person, pose, at, st) => BM.drawClaw(person, st) + BM.digs(st);
     return scene(x, t, {
-      boat: true, shake: lerp(9, 3, clamp(u / 2.4)),
-      papa: { ...claw(aP(1), PAPA, [377, 1153], 100, { expr: "fear" }), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "dry" },
-      boy: { ...claw(aB(1), BOY, [416, 1198], 111, { expr: "fear" }), drawn: (person, pose, at, st) => BM.drawClaw(person, st), mode: "dry" },
+      boat: true, shake: lerp(9, 3, clamp(u / 2.4)), order: ["papa", "boy"],
+      papa: { ...who(PAPA, () => LY.papa), drawn: drawDig, mode: "dry" },
+      boy: { ...who(BOY, () => LY.boy), drawn: drawDig, mode: "dry" },
       rope: false,
     });
   } },

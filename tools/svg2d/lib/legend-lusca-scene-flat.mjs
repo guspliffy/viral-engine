@@ -79,7 +79,7 @@ export function scene(x, t, o = {}) {
   }
   // ---- the people's states first (the creature may need their limbs: ctx.seg), then the creature, then the drawing
   const pic = {};
-  for (const who of ["boy", "papa"]) {
+  for (const who of o.order ?? ["boy", "papa"]) {   // o.order ["papa", "boy"]: Papa first (thrownPair, lyingPair: his arm runs behind the boy)
     const spec = o[who]; if (!spec) continue;
     const st = spec.state(ctx); if (!st) continue;
     pic[who] = { spec, st, person: spec.person, pose: { ...st.pose, wet: spec.wet ?? x.wet }, at: st.at };
@@ -98,7 +98,7 @@ export function scene(x, t, o = {}) {
   ctx.seg = (w, name, oo) => segmentOf(limbsOf(pic[w].person, pic[w].pose, pic[w].at), name, oo);   // a shin / forearm segment { a, b, r } in px: ctx.seg("papa", "shinL", { frac: [1, 0.4] })
   const L = { back: "", mid: "", over: "", front: "", ...(o.lusca?.(ctx) ?? {}) }, ex = (typeof o.extra === "function" ? o.extra(ctx) : o.extra) ?? {};
   const ppl = [], heads = []; let belowSvg = "";
-  for (const who of Object.keys(pic)) {
+  for (const who of Object.keys(pic)) {   // = the order above
     const { spec, st, person, pose, at } = pic[who], kk = at.k ?? 100;
     const lod = spec.lod ?? (kk > 330 ? Math.round(kk / 110) : 1);   // a figure drawn big (an insert, k > 330) is drawn at k / lod and scaled up: the stock's k-gated ticks and curls fall away, the frame stays light
     const [svg0, hs] = withHeads(() => spec.drawn ? spec.drawn(person, pose, at, st) : lod > 1 ? `<g transform="scale(${lod})">${drawLayered(person, pose, { ...at, x: at.x / lod, y: at.y / lod, k: kk / lod }, spec.draw ?? {})}</g>` : drawLayered(person, pose, at, spec.draw ?? {}));
@@ -185,4 +185,16 @@ export function peel(t, o = {}) {
   const L2 = Math.hypot(Pn[0] - wr[0], Pn[1] - wr[1]);
   R += `<g transform="rotate(${n(-9 + 9 * Math.min(1, u[cur] * 3))} ${n(wr[0] - 70)} ${n(wr[1] - 20)})">${rect(wr[0] - 70 - (L2 - 70), wr[1] - 44, L2 - 20, 46, 23, 0, 0, 0, skP, ink, 5)}</g><g transform="rotate(${n(10 - 9 * Math.min(1, u[cur] * 3))} ${n(wr[0] - 60)} ${n(wr[1] + 20)})">${rect(wr[0] - 60 - (L2 - 120), wr[1] + 8, L2 - 90, 44, 22, 0, 0, 0, skP, ink, 5)}</g></g></g>`;
   return P + loopP + B + loopB + R;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+// spray(x, y, w, t, o) -> svg: a crown of water + drops leaping up where something lands or is about to land (20B: the sand where they will come down; 33B: the dive). x, y = the point on the water / sand, w = px across,
+//   o { amt 0..1 (how high it stands: 1 = full), h px (height of the crown, 0.55 w), n 22 (drops), seed 3, col (M.foam) }. Foam crown (3 tones) + drops that arc (the highest ones first) + a ring on the surface. Deterministic: hash + t.
+export function spray(x, y, w, t, o = {}) {
+  const amt = o.amt ?? 1, h = (o.h ?? 0.55 * w) * amt, N = o.n ?? 22, sd = o.seed ?? 3, col = o.col ?? M.foam, col2 = M.foamD ?? M.foam, f = (v) => n(v);
+  let s = `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w * 0.55)}" ry="${f(w * 0.12)}" fill="none" stroke="${col}" stroke-width="${f(Math.max(2, w * 0.018))}" opacity="${f(0.8 * amt)}"/>`;
+  let crown = ""; for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2, hh = h * (0.45 + 0.55 * LU.hash(sd + i)) * (1 - 0.55 * Math.abs(a)), cx = x + a * w * 0.42 + 4 * Math.sin(5 * t + i), bw = w * 0.07; crown += `M${f(cx - bw)},${f(y)}Q${f(cx - bw * 0.4)},${f(y - hh * 0.7)} ${f(cx + a * w * 0.04)},${f(y - hh)}Q${f(cx + bw * 0.5)},${f(y - hh * 0.6)} ${f(cx + bw)},${f(y)}Z`; }
+  s += `<path d="${crown}" fill="${col2}" stroke="${LU.INK}" stroke-width="${f(Math.max(1.5, w * 0.008))}" stroke-opacity=".45" opacity="${f(0.85 * amt)}"/><path d="${crown}" fill="${col}" opacity="${f(0.55 * amt)}" transform="translate(${f(-w * 0.012)} ${f(-w * 0.02)}) scale(.97)" transform-origin="${f(x)} ${f(y)}"/>`;
+  for (let i = 0; i < N; i++) { const u = LU.hash(sd + 40 + i), v = LU.hash(sd + 80 + i), a = (u - 0.5) * 2, up = h * (0.7 + 0.9 * v) * amt, ph = ((t * 1.3 + v) % 1), py = y - up * 4 * ph * (1 - ph) - h * 0.2 * v, px = x + a * w * (0.4 + 0.5 * ph), r = Math.max(2, w * (0.012 + 0.018 * LU.hash(sd + 120 + i))); s += `<ellipse cx="${f(px)}" cy="${f(py)}" rx="${f(r)}" ry="${f(r * 1.3)}" fill="${col}" opacity="${f((0.5 + 0.4 * v) * amt)}"/>`; }
+  return s;
 }
