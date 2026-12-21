@@ -1,0 +1,61 @@
+// Folklore stock cast: the SIBLINGS proof (Black-Eyed K2, 21 Dec 2026): stock/siblings.mjs, every move of June + Sam TOGETHER over its whole range at 12 fps, each into the next
+// (the move ends in the rest stand, the next one starts there), in the views the film uses. Plain wall + floor, the fine finish ON (SIB_FINE=0 = plain).
+//   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/stock/proof/siblings.mjs     (also armcheck / legcheck --every 0.1, headcheck --fps 12, facecheck.mjs --every 0.1, contactcheck)
+//   SIB_SHEET=1 node tools/svg2d/lib/folklore/stock/proof/siblings.mjs [dir]            -> siblings-moves-<tag>.jpg (each move 6 frames, in the cape and without)
+//   SIB_STILL="<shot id>:<t s>[:<k>]" node ... [out.jpg]                                  -> one frame, cropped to the pair
+import { logSurface } from "../../../contacts.mjs";
+import { resetIds } from "../stock.mjs";
+import { actor } from "../actions.mjs";
+import { preset } from "../presets.mjs";
+import { sib, drawSib, SIB } from "../siblings.mjs";
+
+export const W = 1080, H = 1920, FPS = 12, HEAD = "";
+export const FLOOR = 1580;
+const WALL = "#d9cfc0", FLOORC = "#b9a88f", GREY = "#6e655c";
+const LIGHT = process.env.SIB_FINE === "0" ? undefined : { light: { from: [-0.86, -0.5], col: "#ffb45e", a: 0.4 } };
+const june = preset("girl-june", { owner: "june", fine: LIGHT }), sam = preset("boy-sam", { owner: "sam", fine: LIGHT });
+const jA = actor(june, { dir: 1 }), sA = actor(sam, { dir: 1 });
+const K = 220;   // June's px per head height (the pair fills the frame)
+const label = (t, x, y, sz = 26) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Georgia, serif" font-size="${sz}" fill="${GREY}">${t}</text>`;
+const shadow = (x, k, w = 1.3) => `<ellipse cx="${x.toFixed(1)}" cy="${FLOOR}" rx="${(w * k).toFixed(1)}" ry="${(0.1 * k).toFixed(1)}" fill="#000" opacity="0.18"/>`;
+
+// shots: [id, move, options, k]
+export const SHOT_LIST = [
+  ["clap90", "clapMouth", { yaw: 90 }],
+  ["clap35", "clapMouth", { yaw: 35 }],
+  ["tight35", "holdTight", { yaw: 35 }],
+  ["tight145", "holdTight", { yaw: 145 }],
+  ["tight180", "holdTight", { yaw: 180 }],
+];
+const SHOTS = SHOT_LIST.map(([id, name, o, k = K]) => ({ id, name, o, k, dur: sib(name, jA, sA, 0, o).dur + 0.3 }));
+export const TIMELINE = []; let t0 = 0;
+for (const s of SHOTS) { s.at = t0; s.end = t0 + s.dur; TIMELINE.push({ id: s.id, at: +t0.toFixed(3), end: +s.end.toFixed(3) }); t0 += s.dur; }
+export const DUR = +t0.toFixed(3);
+export const shotAt = (t) => SHOTS.find((s) => t < s.end) ?? SHOTS.at(-1);
+export const frameOf = (sh, u, cape) => {
+  const s = sib(sh.name, jA, sA, u, sh.o), at = { x: 540, y: FLOOR, k: sh.k, ...(cape ? { cape: { t: u } } : {}) };
+  return shadow(540, sh.k) + drawSib(june, sam, s, at);
+};
+
+export function draw(t) {
+  resetIds();
+  logSurface({ id: "floor", a: [0, FLOOR], b: [W, FLOOR] });
+  const sh = shotAt(t), u = Math.min(sh.dur - 1e-6, t - sh.at);
+  const bg = `<rect width="${W}" height="${H}" fill="${WALL}"/><rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="${FLOORC}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bg}${frameOf(sh, u, false)}${label(sh.id, 540, 90, 34)}</svg>`;
+}
+
+// ------------------------------------------------------------------------------------------------ stills and the sheet (only when asked: the gates import this file without them)
+if (process.env.SIB_STILL || process.env.SIB_SHEET) {
+  const { createRequire } = await import("node:module"), { writeFileSync, mkdirSync } = await import("node:fs"), { dirname } = await import("node:path");
+  const { chromium } = createRequire("/opt/node-tools/")("playwright"), b = await chromium.launch(), pg = await b.newPage({ viewport: { width: W, height: H } });
+  const shot = async (sh, u, cape, clip) => { resetIds(); logSurface({ id: "floor", a: [0, FLOOR], b: [W, FLOOR] }); const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${WALL}"/><rect y="${FLOOR}" width="${W}" height="${H - FLOOR}" fill="${FLOORC}"/>${frameOf(sh, u, cape)}</svg>`;
+    await pg.setContent(`<body style="margin:0">${svg}</body>`); return (await pg.screenshot({ type: "jpeg", quality: 88, clip })).toString("base64"); };
+  if (process.env.SIB_STILL) {
+    const [id, ts, kk] = process.env.SIB_STILL.split(":"), sh = { ...SHOTS.find((q) => q.id === id), ...(kk ? { k: +kk } : {}) }, out = process.argv[2] ?? "/tmp/bek-K2/still.jpg";
+    const cl = { x: 90, y: FLOOR - 5.4 * sh.k - 20, width: 900, height: 5.4 * sh.k + 60 };
+    const img = await shot(sh, +ts, !!process.env.SIB_CAPE, { x: 0, y: Math.max(0, cl.y), width: W, height: Math.min(H - Math.max(0, cl.y), cl.height) });
+    mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, Buffer.from(img, "base64")); console.log(out);
+  }
+  await b.close();
+}
