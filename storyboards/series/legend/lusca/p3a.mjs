@@ -45,11 +45,11 @@ const boy24 = live(BOY, (u) => {
   return hands(A, s, { L: arm(-1), R: arm(1) }, u, { pose: "open" });
 }, { seed: 7, amount: 0.8, pin: ["L", "R"] });
 // Papa: up on his knees at 55.60 (water to the chest), wipes his face with the near hand 56.0-56.5, sees him, a breath out, a smile at 57.2
-const PK = { k: 170, x: 275, y: 1450 };
+const PK = { k: 170, x: 275, y: 1525, plan: [822, 55] };   // y 75 px below the plan point's feet: he kneels in the hollow, the waterline (1140) stands 0.8 hh over his thigh
 const papa24 = live(PAPA, (u) => {
   const c = CUR, A = aP(1), { k, x: px, y: py } = PK, up = sm((u - 0.3) / 0.7), dy = 2.2 * k * (1 - up);
-  const wipe = sm((u - 0.62) / 0.3) * (1 - sm((u - 1.3) / 0.3)), face = [px + 0.65 * k, py - 4.2 * k], rest0 = [px + 0.75 * k, py - 1.6 * k];
-  const hand = (tt) => { const w = sm((tt - 0.62) / 0.3) * (1 - sm((tt - 1.3) / 0.3)); return [lerp(rest0[0], face[0], w) + 0.12 * k * w * Math.sin(TAU * 2.2 * tt), lerp(rest0[1], face[1], w) + 0.1 * k * w * Math.sin(TAU * 2.2 * tt + 1)]; };
+  const wipe = sm((u - 0.62) / 0.3) * (1 - sm((u - 1.3) / 0.3)), face = [px - 0.5 * k, py - 4.05 * k], rest0 = [px + 0.5 * k, py - 1.75 * k];
+  const hand = () => { const tt = u, w = sm((tt - 0.62) / 0.3) * (1 - sm((tt - 1.3) / 0.3)); return [lerp(rest0[0], face[0], w) + 0.12 * k * w * Math.sin(TAU * 2.2 * tt), lerp(rest0[1], face[1], w) + 0.1 * k * w * Math.sin(TAU * 2.2 * tt + 1)]; };
   const s = BM.kneelTo(aP(1), 9, { k, x: px, y: py + dy, yaw: 35, expr: "calm", hand });
   const sm2 = sm((u - 1.9) / 0.3);
   s.pose.expr = u < 1.1 ? "calm" : u < 1.9 ? "tender" : "smile";
@@ -59,6 +59,6 @@ const papa24 = live(PAPA, (u) => {
 }, { seed: 3, amount: 0.6, pin: ["L", "R"] });
 function shot24(t, x) {
   const u = t - x.t0; KIT = x;
-  return scene(x, t, { pool: [...LP.PLACES.STAND, 90], boy: who(BOY, (c) => { CUR = c; return boy24(u); }), papa: who(PAPA, (c) => { CUR = c; return papa24(u); }) });
+  return scene(x, t, { pool: [...LP.PLACES.STAND, 90], boy: who(BOY, (c) => { CUR = c; return boy24(u); }), papa: { ...who(PAPA, (c) => { CUR = c; return papa24(u); }), p: PK.plan } });
 }
 export const shots = [{ shot: 24, draw: shot24 }];
