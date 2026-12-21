@@ -17,7 +17,7 @@
 // melt(frostSvg, p) -> svg                the frost with the print cut out of it, rim and drips on top:  FR.melt(FR.frostSheet(poly), FR.print({ x, y, k: 300, side: "L" }, u)). The scene behind the glass shows through the hole.
 // frostClose(p, outline, u, o) -> { back, front }    ferns racing round a palm (24 f: u = f / 24). back = behind the hand, front = tips and a rime line that creep over its edge.
 //    p { x, y, k } (as handOutline). outline = [[x, y], ...] (a flat palm on glass, 28) | null = handOutline(p) | "edge" = palms seen from the side as key-I6b (24): p.x, p.y = the line between the palms at finger height; a tall fern up, one down, fans to both sides
-//    o  size 1 | sides [1, 1] (edge: left, right strength) | seed + frost options
+//    o  size 1 | sides [1, 1] (edge: left, right strength) | tips 1 (share of the small ferns on the skin) | seed + frost options
 // iceCrack(p, u, o) -> svg                a crack runs through the ice in 6-8 f. p { x, y, ang -90 (deg, main way), len 500 }  o  seed 1 | w 5 | both true (runs both ways from p)
 // Weight: a 120 px fern 1.6 KB, frostCorners on one pane 320 x 440 26 KB at full growth (small panes less: lod 0 or lay 0 halves it), frostEdge over 1920 px 26 KB, frostSheet 500 x 600 about 30 KB, frostClose 32 KB. Limit 40 KB a frame.
 import * as LD from "./legend-dg-look.mjs";
@@ -146,7 +146,7 @@ export function frostClose(p, outline = null, u = 1, o = {}) {
   for (let i = 0; i < n; i++) { const j = seed * 2.3 + i * 7.9, d = (i + 0.5) / n * T, q = at(d), rx = q[0] - c[0], ry = q[1] - c[1], l = Math.hypot(rx, ry) || 1, ou = Math.cos(q[2]) * rx / l + Math.sin(q[2]) * ry / l; if (ou < 0.25) continue;      // no fern into the gaps between the fingers
     const a = Math.atan2(Math.sin(q[2]) * 0.45 + ry / l, Math.cos(q[2]) * 0.45 + rx / l) / R, dl = 0.5 * Math.min(d, T - d) / (T / 2);
     S.push({ x: q[0] - rx / l * k * 0.03, y: q[1] - ry / l * k * 0.03, ang: a + (hash(j) - 0.5) * 24, h: k * (0.26 + 0.26 * hash(j + 1)) * Z, delay: dl, curl: (hash(j + 2) - 0.5) * 30 });
-    if (i % 3 === 0) F.push({ x: q[0] + rx / l * k * 0.02, y: q[1] + ry / l * k * 0.02, ang: a + 180 + (hash(j + 5) - 0.5) * 60, h: k * 0.085 * Z, delay: 0.55 + dl * 0.6 }); }
+    if (i % 3 === 0 && hash(j + 6) < (o.tips ?? 1)) F.push({ x: q[0] + rx / l * k * 0.02, y: q[1] + ry / l * k * 0.02, ang: a + 180 + (hash(j + 5) - 0.5) * 60, h: k * 0.085 * Z, delay: 0.55 + dl * 0.6 }); }
   const d = LD.smoothPath(P, true, 0.95), rime = ease(u * 1.4);
   return { back: `<path d="${d}" fill="${colB(o)}" stroke="${colB(o)}" stroke-width="${f1(k * 0.085 * rime * Z)}" stroke-linejoin="round" opacity=".55"/>` + frost(S, u, { full: 0.4, lay: 0, lod: 1, ...o, seed }), front: frost(F, u, { full: 0.45, lay: 0, lod: 0, ...o, seed: seed + 4 }) };
 }
