@@ -170,3 +170,20 @@ export function frameSvg(i, dt = 0) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${LU.defs()}` + F.draw(x, t);
 }
 export function draw(time) { const i = Math.min(FRAMES.length - 1, Math.floor(time / DUR_EACH)); return frameSvg(i, time - i * DUR_EACH) + "</svg>"; }
+
+// ------------------------------------------------------------------------------------------------ stills (node proof/scene-flat.mjs list | table | one <id> <out.png> [w] | sheet <ids,comma> <out.jpg> [cols] [w])
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const a = process.argv.slice(2), req = createRequire(import.meta.url), { chromium } = req("playwright"), tmp = process.env.TMPDIR || "/tmp";
+  const idx = (id) => FRAMES.findIndex((f) => f.id === id), svgOf = (id) => { const i = idx(id); if (i < 0) throw new Error("no frame " + id); return frameSvg(i) + "</svg>"; };
+  const png = async (svg, w) => { const h = Math.round(w * 16 / 9), br = await chromium.launch(), pg = await br.newPage({ viewport: { width: w, height: h } }); await pg.setContent(`<body style="margin:0">${svg.replace(`width="${W}" height="${H}"`, `width="${w}" height="${h}"`)}</body>`); const b = await pg.screenshot({ type: "png" }); await br.close(); return b; };
+  if (a[0] === "list") FRAMES.forEach((f, i) => console.log(i, f.id, "t", f.t));
+  else if (a[0] === "table") for (const f of FRAMES) { const s = svgOf(f.id); console.log(f.id.padEnd(5), String(Math.round(s.length / 1024)).padStart(5), "KB"); }
+  else if (a[0] === "one") { const s = svgOf(a[1]); writeFileSync(a[2], a[2].endsWith(".svg") ? s : await png(s, +(a[3] ?? 540))); console.log("frame", a[1], Math.round(s.length / 1024), "KB ->", a[2]); }
+  else if (a[0] === "sheet") {
+    const ids = a[1] === "all" ? FRAMES.map((f) => f.id) : a[1].split(","), cols = +(a[3] ?? 5), w = +(a[4] ?? 236), h = Math.round(w * 16 / 9), files = [];
+    for (const id of ids) { const s = svgOf(id), f = `${tmp}/sf-${id}.png`; writeFileSync(f, await png(s, w)); files.push(f); console.log(id, Math.round(s.length / 1024), "KB"); }
+    execFileSync("montage", [...files.flatMap((f, j) => ["-label", ids[j], f]), "-tile", `${cols}x`, "-geometry", `${w}x${h}+2+2`, "-pointsize", "14", "-fill", "white", "-background", "#111", "-quality", "86", a[2]]); console.log("sheet ->", a[2]);
+  }
+}
