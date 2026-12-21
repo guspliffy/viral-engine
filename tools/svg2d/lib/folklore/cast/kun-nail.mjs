@@ -33,19 +33,25 @@ export function nail(o) {
   s += `<path d="${front}" fill="${E.nailD}"/><path d="${top}" fill="${E.nail}"/>` + taperLine([c(th * 0.6, -H * 0.94), c(th * 0.6, H * 0.94)].map((p) => p.slice(0, 2)), th * 0.16, { col: E.nailL, op: 0.8 });
   s += `<path d="${path([c(th * 0.8, H * 0.1), c(th * 1.12, 0), c(th * 1.12, H * 0.45), c(th * 0.8, H * 0.66)])}" fill="${mixc(E.nail, E.nailL, 0.35)}"/>`;   // a hammer mark
   if (g > 0.02) { const gp = q(hd, a2, th * 0.92, H * 0.3), r = 0.026 * k * (0.7 + 0.3 * g); s += `<path d="${path([[gp[0], gp[1] - r * 2.4, 1], [gp[0] + r * 0.5, gp[1] - r * 0.5], [gp[0] + r * 2, gp[1], 1], [gp[0] + r * 0.5, gp[1] + r * 0.5], [gp[0], gp[1] + r * 2.4, 1], [gp[0] - r * 0.5, gp[1] + r * 0.5], [gp[0] - r * 2, gp[1], 1], [gp[0] - r * 0.5, gp[1] - r * 0.5]])}" fill="${o.moon ? E.moonRim : E.glint}" opacity="${f1(g)}"/>`; }
-  return { svg: s, head: q(hd, a2, th * 0.5, 0), top: q(hd, a2, th * 1.25, 0), rim: (v) => q(hd, a2, th * 0.6, H * v), ang: a2 / D, tip, k };
+  const ext = [tip, q(K, (a + a2) / 2, 0, -hw), q(K, (a + a2) / 2, 0, hw), c(0, -H), c(0, H), c(th * 1.25, -H), c(th * 1.25, H)], box = [0, 1].map((i) => [Math.min(...ext.map((p) => p[i])), Math.max(...ext.map((p) => p[i]))]);   // its true outline, for the fall
+  return { svg: s, box, head: q(hd, a2, th * 0.5, 0), top: q(hd, a2, th * 1.25, 0), rim: (v) => q(hd, a2, th * 0.6, H * v), ang: a2 / D, tip, k };
 }
 export const FALL = { land: 0.5, b1: 0.5 + 14 / 30, b2: 0.5 + 23 / 30, tip: 0.5 + 25 / 30, gone: 1.3 + 0.2 };
 export function nailFall(t, from, o = {}) {
-  const k = o.k ?? 300, floor = o.floor ?? 1200, gap = o.gap ?? [from[0] + 150, from[0] + 230], gx = (gap[0] + gap[1]) / 2, r = 0.05 * k;
+  const k = o.k ?? 300, floor = o.floor ?? 1200, gap = o.gap ?? [from[0] + 150, from[0] + 230], gx = (gap[0] + gap[1]) / 2;
   const X = [from[0], lerp(from[0], gap[0], 0.25), lerp(from[0], gap[0], 0.75), gap[0] - 0.05 * k], T = [0, FALL.land, FALL.b1, FALL.b2, FALL.tip, FALL.gone], hop = (u, h) => 4 * h * u * (1 - u);
-  let x, y, rot, on = 0, clip = false;
-  if (t < T[1]) { const u = clamp(t / T[1]); x = lerp(X[0], X[1], u); y = lerp(from[1], floor - r, u * u); rot = -90 + 200 * u; }
-  else if (t < T[2]) { const u = (t - T[1]) / (T[2] - T[1]); x = lerp(X[1], X[2], u); y = floor - r - hop(u, 0.95 * k); rot = 110 + 330 * u; on = 1; }
-  else if (t < T[3]) { const u = (t - T[2]) / (T[3] - T[2]); x = lerp(X[2], X[3], u); y = floor - r - hop(u, 0.36 * k); rot = 440 + 100 * u; on = 2; }
-  else if (t < T[4]) { const u = (t - T[3]) / (T[4] - T[3]); x = lerp(X[3], gx - 0.04 * k, u); y = floor - r; rot = 540 + 22 * u; on = 3; }
-  else { const u = (t - T[4]) / (T[5] - T[4]); x = gx + 0.02 * k * u; y = floor - r - 0.1 * k * Math.sin(Math.PI * Math.min(1, u * 2)) + 1.7 * k * Math.max(0, (u - 0.25) / 0.75) ** 2; rot = 562 + 66 * Math.min(1, u * 2.6);   // it stands up on the edge first, then drops on = 3; clip = true; }
-  const n = nail({ x, y, ang: rot, k, loose: true, bent: o.bent ?? 1, glint: 0.5 + 0.5 * Math.abs(Math.cos(rot * D * 1.5)), moon: o.moon });
+  const at = (x, y, rot, g = {}) => nail({ x, y, ang: rot, k, loose: true, bent: o.bent ?? 1, moon: o.moon, ...g }), lie = 540, down = 617;   // lie: flat on the slats, tip to the gap; down: tip straight down
+  // y is set from the nail's own lowest point, so head and tip rest ON the slat at every turn
+  let x, rot, up = 0, on = 0, clip = false, u;
+  if (t < T[1]) { u = clamp(t / T[1]); x = lerp(X[0], X[1], u); rot = -90 + 200 * u; }
+  else if (t < T[2]) { u = (t - T[1]) / (T[2] - T[1]); x = lerp(X[1], X[2], u); up = hop(u, 0.95 * k); rot = 110 + 330 * u; on = 1; }
+  else if (t < T[3]) { u = (t - T[2]) / (T[3] - T[2]); x = lerp(X[2], X[3], u); up = hop(u, 0.36 * k); rot = 440 + 82 * u; on = 2; }
+  else if (t < T[4]) { u = (t - T[3]) / (T[4] - T[3]); x = X[3]; rot = lerp(522, lie, u); on = 3; }
+  else { u = clamp((t - T[4]) / (T[5] - T[4])); rot = lerp(lie, down, clamp(u / 0.45) ** 2); up = -1.7 * k * clamp((u - 0.4) / 0.6) ** 2; on = 3; clip = true; }
+  const m = at(0, 0, rot), low = m.box[1][1];
+  if (t >= T[4]) x = lerp(X[3], gx - (m.box[0][0] + m.box[0][1]) / 2, clamp(u / 0.42));   // it slides over the gap as it stands up
+  const y = t < T[1] ? lerp(from[1], floor - low, u * u) : floor - low - up;
+  const n = at(x, y, rot, { glint: clip ? 0 : 0.5 + 0.5 * Math.abs(Math.cos(rot * D * 1.5)) });
   let svg = n.svg; if (clip) { const id = KU.uid("f"); svg = `<clipPath id="${id}"><path d="M-4000,-4000H6000V${f1(floor)}H-4000Z M${f1(gap[0])},${f1(floor - 2)}H${f1(gap[1])}V${f1(o.depth ?? floor + 0.32 * k)}H${f1(gap[0])}Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; }
   return { svg: t > T[5] ? "" : svg, x, y, rot, on, gone: t > T[5] };
 }

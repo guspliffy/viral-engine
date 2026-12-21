@@ -1,6 +1,6 @@
 // The Kuntilanak: THE BODIES of the girl, Mama and the ghost, and how they hold each other (K2, 21 Dec 2026). Every part is a curve typed off key-I1 / I5 / I8.try1 / I9 / the sheet.
 // ============================== USAGE ==============================
-//   import { girlBody, mamaBody, ghostBody, neckHold, neckClose, headOf, walkRoot, ease } from "./kun-bodies.mjs";
+//   import { girlBody, mamaBody, ghostBody, neckHold, neckClose, walkRoot, ease } from "./kun-bodies.mjs";
 //   KU.mood() and KU.resetIds() first in every frame. k = px per hh (MAMA's head). All positions screen px.
 //   const b = girlBody(pose, st) | mamaBody(pose, st) | ghostBody(pose, st)  -> { back, front, hands, handsUnder, at, parts: { nearHand, farHand, nearArm, farArm } (for layer orders of your own) }
 //     at = { headAt: { x, y, k, yaw, roll, pitch } (spread it into girlHead / kunHead: k is already the right one for her), neck, nape, chest, lap, handL, handR (grip points; L / R = screen left / right arm... see near / far), hands: { near, far }, miss: { near, far } px }
