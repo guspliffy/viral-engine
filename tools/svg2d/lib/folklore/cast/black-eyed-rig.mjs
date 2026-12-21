@@ -47,7 +47,7 @@ export const GIRL = { ...mkFig("girl", { ...base, H: 5, head: 4.52, neck: 3.94, 
   coat: [[0, 0.16, 0.15], [0.08, 0.3, 0.24], [0.2, 0.43, 0.32], [0.45, 0.5, 0.36], [0.9, 0.59, 0.42], [1.35, 0.69, 0.5], [1.75, 0.76, 0.56], [2.2, 0.85, 0.63], [2.66, 0.92, 0.69]],
   skirt: [[1.9, 0.62, 0.46], [2.5, 0.8, 0.6], [3.0, 0.88, 0.66], [3.4, 0.91, 0.69]],
   sleeve: { w: [0.36, 0.42, 0.48], to: 0.88 },
-  colours: { ...SKIN, hair: "#cfcddd", hairS: "#a19dba", hairL: "#7f7a9c", shine: "#f3f3fb", coat: "#6f6090", coatS: "#4d4270", coatL: "#3a3158", coatH: "#8b7bae", collar: "#6a5a8c", collarS: "#493e6a", petal: "#e6c3cf", pistil: "#d98a4a", button: "#8a7aac", buttonS: "#57497c", skirt: "#5c4e84", skirtS: "#41365f", skirtL: "#33294f", sprig: "#9a86c0", vein: "#8fbfd6" } };
+  colours: { ...SKIN, hair: "#cfcddd", hairS: "#a19dba", hairL: "#7f7a9c", shine: "#f3f3fb", coat: "#6f6090", coatS: "#4d4270", coatL: "#3a3158", coatH: "#8b7bae", collar: "#6a5a8c", collarS: "#493e6a", petal: "#e6c3cf", pistil: "#d98a4a", button: "#8a7aac", buttonS: "#57497c", hornB: "#dcb878", hornBS: "#94703f", skirt: "#5c4e84", skirtS: "#41365f", skirtL: "#33294f", sprig: "#9a86c0", vein: "#8fbfd6" } };
 const SNOW = { snow: "#e3ebf8", snowS: "#a8bde2", snowL: "#5b6fa8" }, SHADOW = "#141440";
 
 // ================================================================ marks
@@ -79,7 +79,7 @@ function snowPile(ctx, line, t, seed, o = {}) {
   return `<path d="${d}" fill="${c.snowS}" stroke="${c.snowL}" stroke-width="${r1(w * 2)}" stroke-linejoin="round" paint-order="stroke"/>` + fillP(smoothD(up.concat(lit.slice().reverse()), true, 0.62), c.snow);
 }
 // a snowflake clump: four or five petals (the painted sheet's little star flakes)
-const flake = (p, r, seed) => { const N = 4 + (hash(seed * 1.7) > 0.5 ? 1 : 0), a0 = hash(seed) * 3, R = (i) => { const a = a0 + i / (N * 2) * 2 * PI, q = i % 2 ? r * 1.75 * (0.85 + 0.3 * hash(seed + i)) : r * 0.42; return [p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q]; }; return "M" + pt(R(0)) + Array.from({ length: N }, (_, i) => `Q${pt(R(2 * i + 1))} ${pt(R(2 * i + 2))}`).join("") + "z"; };
+const flake = (p, r, seed) => { const N = 4 + (hash(seed * 1.7) > 0.5 ? 1 : 0), a0 = hash(seed) * 3, R = (i) => { const a = a0 + i / (N * 2) * 2 * PI, q = i % 2 ? r * 1.5 * (0.85 + 0.3 * hash(seed + i)) : r * 0.6; return [p[0] + Math.cos(a) * q, p[1] + Math.sin(a) * q]; }; return "M" + pt(R(0)) + Array.from({ length: N }, (_, i) => `Q${pt(R(2 * i + 1))} ${pt(R(2 * i + 2))}`).join("") + "z"; };
 // a leaf-sprig drawn on a surface: P(u, v) -> screen; u along the stem 0..1, v sideways (hh)
 const leafD = (a, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], m = L2(a, b, 0.5); return `M${pt(a)}Q${pt([m[0] - dy * w, m[1] + dx * w])} ${pt(b)}Q${pt([m[0] + dy * w, m[1] - dx * w])} ${pt(a)}z`; };
 
@@ -228,7 +228,7 @@ function coatSvg(ctx) {
   if (ctx.snow && k >= 60) { let f = ""; for (let i = 0; i < 16; i++) { const ph = -180 + 360 * hash(i * 1.37 + 3), s = 0.4 + 1.7 * hash(i * 2.9 + 1); if (B.vis(ph, s) > 0.2) f += flake(B.pos(ph, s), (0.016 + 0.018 * hash(i)) * k, i); } inn += fillP(f, c.snow); }
   let out = form(ctx, d, c.coat, c.coatS, inn, { off: 0.1, seed: isBoy ? 1 : 2 });
   // fastenings stand on the cloth
-  if (isBoy) for (const s of [0.5, 0.95, 1.4, 1.86]) toggle(s); else for (const s of [0.78, 1.22, 1.68]) { const v = B.vis(0, s); if (v > 0.08) { const p = B.pos(0, s, 0.02), r = 0.075 * k; out += `<ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="${r1(r * v)}" ry="${r1(r)}" fill="${c.button}" stroke="${INK}" stroke-width="${r1(inkOf(k) * 0.9)}"/>`; if (k >= 60) out += `<path d="M${pt([p[0] - r * 0.6 * v, p[1] + r * 0.15])}Q${pt([p[0], p[1] + r * 0.95])} ${pt([p[0] + r * 0.62 * v, p[1] + r * 0.1])}" fill="none" stroke="${c.buttonS}" stroke-width="${r1(lw * 2)}" stroke-linecap="round"/><path d="M${pt([p[0] - r * 0.4 * v, p[1] - r * 0.45])}L${pt([p[0] + r * 0.05 * v, p[1] - r * 0.55])}" stroke="${c.petal}" stroke-width="${r1(lw * 1.4)}" stroke-linecap="round" opacity=".7"/>`; } }
+  if (isBoy) for (const s of [0.5, 0.95, 1.4, 1.86]) toggle(s); else for (const s of [0.78, 1.22, 1.68]) { const v = B.vis(0, s); if (v > 0.08) { const p = B.pos(0, s, 0.02), r = 0.075 * k; out += `<ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="${r1(r * v)}" ry="${r1(r)}" fill="${s > 1.6 ? c.hornB : c.button}" stroke="${INK}" stroke-width="${r1(inkOf(k) * 0.9)}"/>`; if (k >= 60) out += `<path d="M${pt([p[0] - r * 0.6 * v, p[1] + r * 0.15])}Q${pt([p[0], p[1] + r * 0.95])} ${pt([p[0] + r * 0.62 * v, p[1] + r * 0.1])}" fill="none" stroke="${s > 1.6 ? c.hornBS : c.buttonS}" stroke-width="${r1(lw * 2)}" stroke-linecap="round"/><path d="M${pt([p[0] - r * 0.4 * v, p[1] - r * 0.45])}L${pt([p[0] + r * 0.05 * v, p[1] - r * 0.55])}" stroke="${c.petal}" stroke-width="${r1(lw * 1.4)}" stroke-linecap="round" opacity=".7"/>`; } }
   function toggle(s) {
     const v = B.vis(op, s); if (v < 0.1) return; const q = (u, y) => { const a = B.pos(op, s, 0.02), b = B.pos(B.cl(op + u * 100, s), s, 0.02); return [b[0], (a[1] + b[1]) / 2 + y * k]; }, iw = inkOf(k);
     const loop = poly([q(-0.21, -0.022), q(0.02, -0.03), q(0.07, 0), q(0.02, 0.03), q(-0.21, 0.022)]);
@@ -304,7 +304,7 @@ function headKit(ctx) {
 }
 // the visible (or hidden) half of the hair shell down to its edge line y = edge(th): one polygon, the crown arc closes it
 function shellPoly(H, edge, far = false, step = 6) {
-  const pts = []; for (let i = 0; i <= 360 / step; i++) { const th = -180 + i * step; pts.push({ th, ...H.hair(th, edge(th)) }); } pts.pop();
+  const pts = [], ths = Array.from({ length: Math.round(360 / step) }, (_, i) => -180 + i * step); if (edge !== bowl) ths.push(-H.open - 0.01, -H.open + 0.01, H.open - 0.01, H.open + 0.01); ths.sort((a, b) => a - b).forEach((th) => pts.push({ th, ...H.hair(th, edge(th)) }));
   const N = pts.length, on = pts.map((q) => (far ? q.z < 0.03 : q.z > -0.03)); let st0 = 0; for (let i = 0; i < N; i++) if (on[i] && !on[(i + N - 1) % N]) { st0 = i; break; }
   const run = []; for (let i = 0; i < N && on[(st0 + i) % N]; i++) run.push(pts[(st0 + i) % N]); if (run.length < 2) return null;
   if (run[0].x > run[run.length - 1].x) run.reverse();                                                       // left to right on the head
@@ -312,7 +312,7 @@ function shellPoly(H, edge, far = false, step = 6) {
   return { pts: run.map((q) => q.s).concat(arc), run };
 }
 const bowl = (th) => { const a = Math.abs(wrap(th)), n0 = 0.014 * Math.abs(Math.sin(th * D2R * 20)); if (a < 57) return -0.07 + 0.01 * Math.cos(th * 0.21) - n0; if (a < 64) return lerp(-0.07, 0.17, smooth((a - 57) / 7)) - n0; if (a < 76) return 0.17 - n0; if (a < 98) return lerp(0.17, 0.05, smooth((a - 76) / 7)) + 0.13 * smooth((a - 90) / 8); return lerp(0.18, 0.35, smooth((a - 98) / 20)) - n0; };
-const curtainOf = (O) => (th) => { const a = Math.abs(wrap(th)); if (a < O) return -0.44 + 0.47 * Math.pow(a / O, 2.2); return lerp(0.03, 0.47, smooth((a - O) / 2)); };
+const curtainOf = (O) => (th) => { const a = Math.abs(wrap(th)); if (a < O) return -0.44 + 0.47 * Math.pow(a / O, 2); return 0.47; };
 
 function faceSvg(ctx, H) {
   const { k, c, who, st } = ctx, E = who.eye, hk = H.hk, sc = H.sc, f = st.face ?? "still", smile = clamp(st.smile ?? (f === "smile" ? 1 : 0)), plead = f === "plead" ? (st.plead ?? 1) : (st.plead ?? 0), talk = sc > 0.05 ? 0 : clamp(st.talk ?? (f === "talk" ? 0.5 : 0)), lids = clamp(st.lids ?? 0), lw = lineOf(k), prof = Math.abs(H.ys), near = sg(H.ys); let s = "", out = {};
@@ -353,6 +353,8 @@ function faceSvg(ctx, H) {
         if (smile > 0.3 && k >= 40) for (const e of [-1, 1]) { const a = mP(e * (hw - 0.012), my + cu - 0.03 * smile), b = mP(e * (hw + 0.018), my + cu + 0.012 * smile); if (a.z > 0.04 && b.z > 0.04) s += stroke(`M${pt(a.s)}Q${pt(mP(e * (hw + 0.022), my + cu - 0.015).s)} ${pt(b.s)}`, INK, lw * 1.8); }
         else if (k >= 60 && op < 0.006) { const a = mP(-0.03, my + 0.06), b = mP(0.03, my + 0.06); s += stroke(`M${pt(a.s)}L${pt(b.s)}`, c.skinS, lw * 1.5, 0.8); } } }
   }
+  // close by, frost grows out of the hairline over the temple and along the jaw
+  if (k >= 110 && ctx.frost > 0.3 && sc < 0.05) { const e = H.ys > 0.1 ? -1 : 1, A = [[66, 0.13, 0.2, 14], [62, 0.25, 0.13, 4], [62, -0.2, 0.15, 30]].map(([th, y, h, a]) => ({ q: H.face(e * th, y), h, a })).filter(({ q }) => q.z > 0.01); if (A.length) s += frost(A.map(({ q, h, a }) => ({ x: q.s[0], y: q.s[1], ang: (e > 0 ? 180 - a : a) + H.tilt, h: h * hk })), (ctx.frost - 0.3) / 0.7, { seed: 7, w: 0.7, lod: k > 300 ? 1 : 0, copies: false, col: c.frost, colS: c.veinS, op: 0.8 }); }
   // five ink lines run from the eyes
   if (sc > 0.03) { let d = ""; for (const [e, t, L, w] of [[-1, 0.42, 0.4, 1], [-1, -0.42, 0.17, 0.75], [1, 0.72, 0.21, 0.7], [1, 0.22, 0.46, 1.05], [1, -0.5, 0.15, 0.7]]) { const th = e * E.th + e * t * E.w, y0 = E.y + E.h * 0.7, l = L * clamp(sc * 1.15 - 0.08), a = [], b = [], w0 = 0.0135 * w * hk; let ok = true; for (let i = 0; i <= 5; i++) { const u = i / 5, q = H.face(th + jit(i * 3.7 + e * 9 + t, 2.2) * u, y0 + l * u); if (q.z < 0.02) ok = false; const hw2 = w0 * (i === 5 ? 1.05 : lerp(1.25, 0.55, u)); a.push([q.s[0] - hw2, q.s[1]]); b.push([q.s[0] + hw2, q.s[1]]); } if (ok) { const e2 = L2(a[5], b[5], 0.5); d += smoothD(a.concat([[e2[0], e2[1] + w0 * 1.7]], b.reverse()), true, 0.45); } } s += fillP(d, LB.E.black); }
   return { svg: s, eyes, mouth: mP(0, my + 0.05 * sc).s };
@@ -377,7 +379,8 @@ function headSvg(ctx, H, part) {
   const q = shellPoly(H, edge, false, isBoy ? 3 : 2);
   if (q) {
     let st1 = "", hi = "", nt = ""; const vis = (th) => H.hair(th, -0.1).z > 0.04;
-    if (k >= 34) for (let th = -180, i = 0; th < 180; th += isBoy ? 9 : 10, i++) { const t2 = th + (isBoy ? 0 : 5), y1 = Math.min(edge(t2 + (isBoy ? 0 : 0.01 * sg(t2))), 0.455), y0 = -H.HY * (isBoy ? 0.985 : 0.975), P = []; for (let j = 0; j <= 4; j++) { const u = j / 4, y = lerp(y0, y1, Math.pow(u, 1.2)), b = H.hair(t2 * (isBoy || Math.abs(t2) > 90 ? 1 : lerp(0.72 + 0.28 * Math.max(0, Math.abs(t2) - 60) / 30, 1, u)), y, 1.0); if (b.z > 0.0) P.push(b.s); } if (P.length > 2) st1 += smoothD(P, false, 0.4); if (isBoy && P.length > 2 && hash(i * 3.9) > 0.3) { const a = H.hair(t2 + 4.5, lerp(-0.4, -0.3, hash(i))), b = H.hair(t2 + 4.5, lerp(-0.24, -0.12, hash(i + 7))); if (a.z > 0.1) hi += `M${pt(a.s)}L${pt(b.s)}`; } else if (!isBoy && i % 2 && P.length > 3) hi += `M${pt(L2(P[0], P[1], 0.7))}L${pt(L2(P[1], P[2], 0.8))}`; }
+    const w0 = (358 - 2 * H.open) / 25, strands = isBoy ? Array.from({ length: 40 }, (_, i) => -180 + i * 9) : [-40, -30, -20, -10, 10, 20, 30, 40].map((v) => v * H.open / 54).concat(Array.from({ length: 25 }, (_, i) => wrap(H.open + 1 + i * w0)));
+    if (k >= 34) strands.forEach((t2, i) => { const y1 = Math.min(edge(t2), 0.365), y0 = -H.HY * (isBoy ? 0.985 : 0.975), P = []; for (let j = 0; j <= 4; j++) { const u = j / 4, y = lerp(y0, y1, Math.pow(u, 1.2)), b = H.hair(t2 * (isBoy || Math.abs(t2) > 90 ? 1 : lerp(0.72 + 0.28 * Math.max(0, Math.abs(t2) - 60) / 30, 1, u)), y, 1.0); if (b.z > 0.0) P.push(b.s); } if (P.length > 2) st1 += smoothD(P, false, 0.4); if (isBoy && P.length > 2 && hash(i * 3.9) > 0.3) { const a = H.hair(t2 + 4.5, lerp(-0.4, -0.3, hash(i))), b = H.hair(t2 + 4.5, lerp(-0.24, -0.12, hash(i + 7))); if (a.z > 0.1) hi += `M${pt(a.s)}L${pt(b.s)}`; } else if (!isBoy && i % 2 && P.length > 3) hi += `M${pt(L2(P[0], P[1], 0.7))}L${pt(L2(P[1], P[2], 0.8))}`; });
     if (isBoy && k >= 60) for (let th = -54; th <= 55; th += 18) { const a = H.hair(th, bowl(th) + 0.004), b = H.hair(th, bowl(th) - 0.1); if (a.z > 0.1) nt += `M${pt(a.s)}L${pt(b.s)}`; }   // cuts between the fringe locks: skin shows as one thin line
     const hin = stroke(st1, c.hairL, lw * (isBoy ? 0.95 : 1.15), isBoy ? 0.75 : 0.9) + stroke(hi, isBoy ? c.hairL : c.shine, lw * (isBoy ? 1.7 : 2.1), isBoy ? 0.95 : 0.9) + stroke(nt, c.skinS, lw * 1.5);
     const veil = !isBoy && !st.noVeil ? veilSvg(ctx, H, "front") : null;
@@ -401,9 +404,9 @@ function poolSvg(ctx, H) {
 }
 // her long straight hair below the head: a sheet of blunt locks. It starts on the shell and hangs plumb; lower down it lies on the coat.
 function veilSvg(ctx, H, part) {
-  const { k, c, B, st, at } = ctx, bodyYaw = ctx.Y, len0 = 2.02 * (st.hairLen ?? 1), front = part === "front", flow = st.hairFlow, by = Math.cos(bodyYaw * D2R), bs = Math.sin(bodyYaw * D2R), nk = H.nk;
+  const { k, c, B, st, at } = ctx, bodyYaw = ctx.Y + 0.55 * wrap(H.yaw - ctx.Y), len0 = 2.02 * (st.hairLen ?? 1), front = part === "front", flow = st.hairFlow, by = Math.cos(bodyYaw * D2R), bs = Math.sin(bodyYaw * D2R), nk = H.nk;
   const P = (th, u) => {   // u 0 (jaw) .. 1 (tips)
-    const a = H.hair(th, 0.34, 0.99), y0 = a.s[1], L = len0 * (1 - 0.035 * hash(Math.floor(th / 9) * 3.7)) * k;
+    const a = H.hair(th, 0.34, 1), y0 = a.s[1], L = len0 * (1 - 0.035 * hash(Math.floor(th / 9) * 3.7)) * k;
     if (flow) { const e = clamp(u * 1.05), sp = wrap(th - 0) / 180; return { p: [a.s[0] + flow[0] * L * u * 0.82 + (flow[1] * -sp * 0.35) * k * e, a.s[1] + flow[1] * L * u * 0.82 + (0.2 * Math.sin(e * 2.6 + th * 0.05) * 0.35 + flow[0] * sp * 0.4) * k * e], z: a.z }; }
     const w = smooth(clamp(u / 0.3)), r = lerp(0.5, 0.6, u), sideTh = Math.sign(wrap(th)) * lerp(Math.abs(wrap(th)), Math.abs(wrap(th)) < 90 ? Math.abs(wrap(th)) * 0.72 + 8 : Math.abs(wrap(th)), w), q = sideTh * D2R, bx = r * Math.sin(q), bz = lerp(0.44, 0.5, u) * Math.cos(q), X = nk[0] + (bx * by + bz * bs) * k + (st.hairSway ?? 0) * k * u * u, z = -bx * bs + bz * by;
     return { p: [lerp(a.s[0], X, w), Math.max(y0, y0) + L * u], z: lerp(a.z, z, w) };
@@ -411,7 +414,7 @@ function veilSvg(ctx, H, part) {
   const locks = []; for (let i = 0, w0 = (358 - 2 * H.open) / 25; i < 25; i++) { const th = H.open + 1 + i * w0, t0 = th, t1 = th + w0; const m = P(wrap(th + 5), 0.6), v = front ? m.z > 0 : m.z <= 0; if (!v) continue; locks.push([wrap(t0), wrap(t1)]); }
   const US = [-0.06, 0.12, 0.3, 0.55, 0.8, 1]; let d = "", ln = "", hi = "", sn = "";
   locks.forEach(([a, b], i) => { const tip = -0.03 * hash(a * 1.3), L = [], Rr = [], tb = b < a ? b + 360 : b; for (const u of US) { L.push(P(wrap(a - 0.6), Math.max(-0.02, u + (u === 1 ? tip : 0))).p); Rr.push(P(wrap(tb + 0.6), Math.max(-0.02, u + (u === 1 ? tip : 0))).p); } const q = L.concat(Rr.reverse()); let ar = 0; q.forEach((p, j) => { const n0 = q[(j + 1) % q.length]; ar += p[0] * n0[1] - n0[0] * p[1]; }); if (Math.abs(ar) > 0.5) d += poly(ori(q));
-    if (k >= 34) { const m = P(wrap(a), 0.03).p; ln += smoothD([0.03, ...US.slice(1)].map((u) => P(wrap(a), u).p), false, 0.4); if (hash(a * 2.9) > 0.35) { const s0 = 0.1 + 0.5 * hash(a), q0 = [s0, s0 + 0.12, s0 + 0.24].map((u) => P(wrap(a + 4.5), u).p); hi += smoothD(q0, false, 0.4); } if (ctx.snow && k >= 60 && hash(a * 5.1) > 0.45) sn += flake(P(wrap(a + 3), 0.08 + 0.6 * hash(a * 7)).p, 0.02 * k, a); } });
+    if (k >= 34) { const m = P(wrap(a), 0.03).p; ln += smoothD([0.005, ...US.slice(1)].map((u) => P(wrap(a), u).p), false, 0.4); if (hash(a * 2.9) > 0.35) { const s0 = 0.1 + 0.5 * hash(a), q0 = [s0, s0 + 0.12, s0 + 0.24].map((u) => P(wrap(a + 4.5), u).p); hi += smoothD(q0, false, 0.4); } if (ctx.snow && k >= 60 && hash(a * 5.1) > 0.45) sn += flake(P(wrap(a + 3), 0.08 + 0.6 * hash(a * 7)).p, 0.02 * k, a); } });
   return { d, inner: stroke(ln, c.hairL, lineOf(k) * 1.15, 0.85) + stroke(hi, c.shine, lineOf(k) * 2.1, 0.85) + fillP(sn, c.snow) };
 }
 
