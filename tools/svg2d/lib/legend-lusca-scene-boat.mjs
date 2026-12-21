@@ -35,7 +35,7 @@
 import * as LU from "./legend-lusca-look.mjs";
 import * as LP from "./legend-lusca-plan.mjs";
 import * as SEA from "./legend-lusca-sea.mjs";
-import { boat } from "./legend-lusca-boat.mjs";
+import { boat, netHeap, bucket as bucketSvg } from "./legend-lusca-boat.mjs";
 import { wristLoop, between, rope as ropeSvg } from "./legend-lusca-rope.mjs";
 import { limbsOf } from "./legend-joro-thread.mjs";
 import { preset } from "./folklore/stock/presets.mjs";
@@ -58,11 +58,41 @@ function wash(id, at, heads, from, col, a) {
     + `<g style="mix-blend-mode:screen" mask="url(#${mid})"><rect x="${n(X0)}" y="${n(Y0)}" width="${n(WW)}" height="${n(H2)}" fill="url(#${gid})"/></g>`;
 }
 
+// WEIGHT: the stock tubes (legs, arms, sleeves) come out as 150-190 short cubics per edge (one node every 3-6 px, 5-7 KB a path). slim() keeps the nodes a 0.3 px Ramer-Douglas-Peucker pass needs and
+// re-emits them as the same Catmull-Rom cubics (stock draw.mjs smoothD): same picture to the eye, the two people drop from 300 KB to ~110 KB at k 143-220. Paths under 24 cubics are left alone.
+const rdp = (P, tol) => {
+  const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1; const st = [[0, P.length - 1]];
+  while (st.length) { const [a, b] = st.pop(); let m = -1, dm = 0; const [ax, ay] = P[a], dx = P[b][0] - ax, dy = P[b][1] - ay, L = Math.hypot(dx, dy) || 1e-9;
+    for (let i = a + 1; i < b; i++) { const d = Math.abs((P[i][0] - ax) * dy - (P[i][1] - ay) * dx) / L; if (d > dm) { dm = d; m = i; } }
+    if (dm > tol) { keep[m] = 1; st.push([a, m], [m, b]); } }
+  return P.filter((_, i) => keep[i]);
+};
+const r1 = (v) => { const r = Math.round(v * 10) / 10; return Object.is(r, -0) ? 0 : r; };
+export function slim(svg, tol = 0.3, ten = 0.25) {
+  return svg.replace(/ d="(M[^"]*)"/g, (m, d) => {
+    const segs = d.match(/C/g)?.length ?? 0; if (segs < 24 || /[LQAHV]/.test(d.replace(/ Z$/, ""))) return m;
+    const closed = /Z\s*$/.test(d), nums = d.match(/-?\d*\.?\d+/g).map(Number); if (nums.length !== 2 + 6 * segs) return m;
+    let P = [[nums[0], nums[1]]]; for (let i = 0; i < segs; i++) P.push([nums[2 + 6 * i + 4], nums[2 + 6 * i + 5]]);
+    if (closed && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 0.2) P.pop();
+    let Q;
+    if (closed) { let f = 1, df = 0; P.forEach((q, i) => { const dd = Math.hypot(q[0] - P[0][0], q[1] - P[0][1]); if (dd > df) { df = dd; f = i; } }); Q = rdp(P.slice(0, f + 1), tol).concat(rdp(P.slice(f).concat([P[0]]), tol).slice(1, -1)); }
+    else Q = rdp(P, tol);
+    if (Q.length < 3) return m;
+    const N = Q.length, g = (i) => Q[closed ? (i + N) % N : Math.max(0, Math.min(N - 1, i))], q = ten / 3; let o = `M${r1(Q[0][0])},${r1(Q[0][1])}`;
+    for (let i = 0; i < (closed ? N : N - 1); i++) { const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2); o += ` C${r1(p1[0] + (p2[0] - p0[0]) * q)},${r1(p1[1] + (p2[1] - p0[1]) * q)} ${r1(p2[0] - (p3[0] - p1[0]) * q)},${r1(p2[1] - (p3[1] - p1[1]) * q)} ${r1(p2[0])},${r1(p2[1])}`; }
+    return ` d="${o}${closed ? " Z" : ""}"`;
+  });
+}
+
 export function scene(x, t, o = {}) {
   const view = x.view, base = view.base, cam0 = null, flat = base === "SPLIT";
   const S = SEA.sea(base, t, { ...view.o, mood: false, lamp: o.lamp ?? clamp(x.lantern) * 0.9, ...(o.bubbles === false ? { bubbles: false } : {}), ...(o.sea ?? {}) }), cam = S.cam, pose = x.pose, P = persons();
   const lit = x.lantern > 0.01, pl = o.person ?? P;
-  const b = boat(cam, pose, t, { light: 0.6 * clamp(x.lantern), lantern: lit, ...(o.boat ?? {}) });
+  const nt = o.net && typeof o.net === "object" ? o.net : null;   // o.net { at: [X, Y], up: cm }: the heap lifted up (netHeap itself sits at Z 22, below the rail: the key shows it heaped above it)
+  const bk = o.bucket && typeof o.bucket === "object" ? o.bucket : null, lift = (Q, up) => ({ ...Q, bp: (p) => Q.bp([p[0], p[1], p[2] + up]), P: (p) => Q.P([p[0], p[1], p[2] + up]) });   // o.bucket { at, up, tip, slide, fish }
+  const b = boat(cam, pose, t, { light: 0.6 * clamp(x.lantern), lantern: lit, ...(nt ? { net: false } : {}), ...(bk ? { bucket: false } : {}), ...(o.boat ?? {}) });
+  const bucketOut = bk ? bucketSvg(lift(b.Q, bk.up ?? 0), bk) : "";
+  const netSvg = bucketOut + (nt ? netHeap(lift(b.Q, nt.up ?? 0), { at: nt.at ?? [21, 0] }) : "");
   const bp = (p) => { const q = b.Q.P(p); return { x: q.x, y: q.y, k: q.k }; };
   const pt = (p) => { const q = cam.project(p); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
   const seatX = { stern: LP.BOAT.thwarts[0], mid: LP.BOAT.thwarts[1], bow: LP.BOAT.thwarts[2] };
@@ -81,19 +111,26 @@ export function scene(x, t, o = {}) {
   const want = { boy: o.boy ? o.boy(ctx) : null, papa: o.papa ? o.papa(ctx) : null };
   const order = o.order ?? (base === "BOAT-B" ? ["boy", "papa"] : ["papa", "boy"]), lamp = b.at("lantern");
   const moon = S.at?.moon ?? { x: 160, y: 120 }, rim = o.bodyLight !== false;
-  let figs = "", info = {};
+  let figs = "", info = {}, outsideSvg = "";
   if (base === "HIGH") { figs = tiny(want, cam, pose, b, ctx); }
   else for (const who of order) {
     const st = want[who]; if (!st) continue;
     const person = pl[who], pose2 = { ...st.pose, wet: x.wet }, at = st.at, id = LU.uid("pp");
-    let svg = drawLayered(person, pose2, at) + (st.after ?? "");
+    let svg = slim(drawLayered(person, pose2, at), o.slim ?? 0.55) + (st.after ?? "");
     const lean = o.lean && st.seat ? leanOf(st.seat, 0.6 * o.lean) : 0, pv = st.seat ? b.at("seat" + st.seat[0].toUpperCase() + st.seat.slice(1)) : { x: at.x, y: at.y };
     if (Math.abs(lean) > 0.01) svg = `<g transform="rotate(${f1(lean)} ${f1(pv.x)} ${f1(pv.y)})">${svg}</g>`;
     const heads = who === "papa" ? 6.8 : 5.0, k = at.k, aw = { x: at.x, y: at.y, k };
     let g = `<defs><g id="${id}">${svg}</g></defs><use href="#${id}"/>`;
     if (rim && x.lantern > 0.05) g += wash(id, aw, heads, [lamp.x, lamp.y], E.lantRim, 0.3 * x.lantern);
     if (rim) g += wash(id, aw, heads, [moon.x, moon.y], E.moonRim, 0.2);
-    figs += `<g data-p="${who}">${g}</g>`; info[who] = { person, pose: pose2, at, id };
+    figs += `<g data-p="${who}">${g}</g>`; info[who] = { person, pose: pose2, at, id, svg };
+    const ou = st.outside ?? (st.edge && st.hand && st.near ? { limb: st.near, below: st.edge[1] - 4 } : null);   // the arm hanging outside the gunwale is drawn again over the hull
+    if (ou) {
+      const lm = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.34) * at.k, pts = [lm.shoulder, lm.elbow, lm.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
+      pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; Pl.push([q[0] - dy / l * hw, q[1] + dx / l * hw]); Pr.push([q[0] + dy / l * hw, q[1] - dx / l * hw]); });
+      const c1 = LU.uid("oc"), c2 = LU.uid("od"), poly = Pl.concat(Pr.reverse()).map((q) => f1(q[0]) + "," + f1(q[1])).join(" ");
+      outsideSvg += `<clipPath id="${c1}"><rect x="-100" y="${f1(ou.below)}" width="1300" height="2000"/></clipPath><clipPath id="${c2}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${c1})"><g clip-path="url(#${c2})"><use href="#${id}"/></g></g>`;
+    }
   }
   for (const f of faceBoxes()) x.face(f.x, f.y, Math.max(f.rx, f.ry));
 
@@ -110,8 +147,9 @@ export function scene(x, t, o = {}) {
   }
   const order2 = order.filter((w) => info[w]);
   // ---- stack
-  const skin = b.back + b.inside + (X.mid ?? "") + (L.mid ?? "");
-  const above = skin + b.sit(ropeBack + figs + ropeFront + (L.over ?? "")) + b.front + (L.front ?? "") + (X.front ?? "");
+  const skin = b.back + b.inside + netSvg + (X.mid ?? "") + (L.mid ?? "");
+  const side = flat || base === "BOAT-S" || base === "LINE", ropeOver = o.rope?.over ?? side;   // in a side view the line lies on / over the gunwale: it is drawn after the hull front
+  const above = skin + b.sit((ropeOver ? "" : ropeBack) + figs + (ropeOver ? "" : ropeFront) + (L.over ?? "")) + b.front + outsideSvg + (ropeOver ? ropeBack + ropeFront : "") + (L.front ?? "") + (X.front ?? "");
   const lightL = `<g style="mix-blend-mode:screen">${S.light}${X.light ?? ""}${b.glow}</g>`;
   let mid;
   if (flat) {
@@ -120,6 +158,7 @@ export function scene(x, t, o = {}) {
   } else if (base === "BOAT-S" || base === "LINE") {
     mid = (L.back ?? "") + (X.back ?? "") + (o.hull === false ? above : SEA.cut(S, above, { x0: 0, x1: 1080, kind: "hull", h: 50, t })) + S.mid + S.front;
   } else mid = (L.back ?? "") + (X.back ?? "") + above + S.mid + S.front;
+  if (o.stats) Object.assign(o.stats, { sea: S.back.length + S.water.length + S.mid.length + S.front.length + S.light.length, boat: b.back.length + b.inside.length + b.front.length + b.glow.length, boy: info.boy ? info.boy.svg.length : 0, papa: info.papa ? info.papa.svg.length : 0, rope: ropeBack.length + ropeFront.length, lusca: Object.values(L).reduce((a, v) => a + String(v).length, 0), figs: figs.length, extra: Object.values(X).reduce((a, v) => a + String(v).length, 0) });
   let pic = S.back + S.water + mid + lightL;
   if (o.shake) { const a = o.shake, s = 1 + a / 540; pic = `<g transform="translate(540 960) scale(${s.toFixed(4)}) translate(${f1(a * Math.sin(41 * t) - 540)} ${f1(a * Math.sin(53 * t + 1) - 960)})">${pic}</g>`; }
   pic = x.wrap(pic);
