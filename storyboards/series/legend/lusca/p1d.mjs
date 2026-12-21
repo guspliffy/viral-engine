@@ -46,7 +46,7 @@ const papa9B = papaRow({ yaw: (t) => 25, effort: 1, look: () => 0.2 }), boy9B = 
 const shot9 = (x, t) => {
   if (x.fr === "B") return scene(x, t, { boy: (c) => { CUR = c; return boy9B(t - x.t0); }, papa: (c) => { CUR = c; return papa9B(t - x.t0); } });
   const o = { boat: { fishList: null }, bucket: { at: [-125, -20], tip: 90, slide: 0, fish: 0 }, rope: { mode: "slack", to: [1300, 1900] }, papa: null };
-  return scene(x, t, { boat: { fishList: fish9({ x }) }, bucket: o.bucket, rope: o.rope, papa: null, boy: (c) => { CUR = c; return boy9A(t - x.t0); } });
+  return scene(x, t, { boat: { fishList: fish9({ x }) }, rope: o.rope, papa: null, boy: (c) => { CUR = c; return boy9A(t - x.t0); } });
 };
 
 // ------------------------------------------------------------------------------------------------ shot 11
