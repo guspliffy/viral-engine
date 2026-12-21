@@ -105,13 +105,16 @@ function fkFoot(T, P, S, g, roll) {
 // the arm in SCREEN space (flat folklore drawing): the 3D solve says where the wrist goes and which side the elbow bends to; the arm
 // is then laid out at full bone length in the picture plane, so it never foreshortens into a stub (ARM_SHORT / ARM_RATIO on
 // Tokoloshe were 3D arms pointing at the camera, drawn flat). The elbow never rises over the shoulder while the wrist is below it.
-export function flatArm(S, E3, W, L1, L2, headH) {
+// soft (at.soft, set by the stock's fine finish, 21 Dec 2026): a nearly straight arm whose elbow crosses from one side to the other passes through straight
+// instead of jumping (the hard rule moved a hanging elbow 0.4 hh in one frame of every turn, at yaw ~22); a clearly bent arm keeps the hard rule.
+export function flatArm(S, E3, W, L1, L2, headH, soft = false) {
   const dx = W[0] - S[0], dy = W[1] - S[1], D = Math.max(Math.abs(L1 - L2) + 1e-3, Math.min(Math.hypot(dx, dy), 0.999 * (L1 + L2))), ux = dx / (Math.hypot(dx, dy) || 1), uy = dy / (Math.hypot(dx, dy) || 1);
   const a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - a * a)), nx = -uy, ny = ux;
   const p = (E3[0] - S[0]) * nx + (E3[1] - S[1]) * ny, at = (sd) => [S[0] + ux * a + nx * h * sd, S[1] + uy * a + ny * h * sd];
   const lower = at(1)[1] >= at(-1)[1] ? 1 : -1;
   let sd = Math.abs(p) > 0.25 * h ? Math.sign(p) : lower;
   if (W[1] > S[1] && at(sd)[1] < S[1] - 0.1 * headH) sd = -sd;
+  if (soft && h > 1e-6) { const q = clamp(p / (0.6 * h), -1, 1), b = clamp((h / L1 - 0.5) / 0.25, 0, 1), up = W[1] > S[1] && at(Math.sign(q) || 1)[1] < S[1] - 0.1 * headH; if (!up) sd = q * (1.5 - 0.5 * q * q) * (1 - b) + sd * b; }
   const e = at(sd), w = [S[0] + ux * D, S[1] + uy * D];
   return { elbow: [e[0], e[1], E3[2]], wrist: [w[0], w[1], W[2]] };
 }
@@ -156,7 +159,7 @@ export function folkFigure({ owner = "fig", prop = "slim", creature = null } = {
       }
       const proj = (p) => project(p, at, Y, J.pelvis), Pp = {};
       for (const key of Object.keys(J)) Pp[key] = proj(J[key]);
-      for (const S of ["L", "R"]) { const f = flatArm(Pp["shoulder" + S], Pp["elbow" + S], Pp["wrist" + S], P.ua * at.k, P.fa * at.k, at.k); Pp["elbow" + S] = f.elbow; Pp["wrist" + S] = f.wrist; }
+      for (const S of ["L", "R"]) { const f = flatArm(Pp["shoulder" + S], Pp["elbow" + S], Pp["wrist" + S], P.ua * at.k, P.fa * at.k, at.k, at.soft); Pp["elbow" + S] = f.elbow; Pp["wrist" + S] = f.wrist; }
       const k = at.k, parts = [], cy = Math.cos(Y * D2R), sy = Math.sin(Y * D2R), rot = (at.rot ?? 0) * D2R;
       // fwd for legcheck: the screen direction the figure faces, as long as the legs' bend plane faces the camera (its normal, the
       // figure's x axis, along the view): 1 side-on, 0 front-on, whatever the body's pitch (lying, curled)

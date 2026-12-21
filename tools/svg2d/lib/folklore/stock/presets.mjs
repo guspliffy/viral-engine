@@ -139,6 +139,8 @@ export function preset(name, o = {}) {
   const p = makeStock(kind, { ...id, owner: o.owner ?? name, colours: { ...id.colours, ...(o.colours ?? {}) } });
   p.preset = name;
   p.layers = o.layers ?? layers;
+  if (o.fine) p.fine = o.fine;                  // the fine finish (fine.mjs)
+  if (o.cloth) p.cloth = o.cloth;
   Object.assign(p, extra);                      // girl-llano: p.hat
   if (o.cheek != null) p.cheek = o.cheek;   // girl-school: candyCheek side
   return p;

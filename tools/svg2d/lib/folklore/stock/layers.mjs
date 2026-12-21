@@ -34,6 +34,8 @@
 //     Default colours = the Painted Skin bedroom quilt (#6a4a7a, cream #f4ead8, gold #c9a24a).
 // Deterministic: seeded, no Math.random, no wall clock.
 import { drawStock } from "./stock.mjs";
+import { FINE } from "./draw.mjs";
+import { fineOf } from "./fine.mjs";
 import { INK, n, D2R, clamp, lerp, mix, shadeOf, uid, smoothD, pathD, shape, line, ellipse, lineW, inkW, hull, P2, headFrame, headLocal, toScreen,
   faceSvg, earSvg, exprOf, bodyFrame, skirtPts, poly, tube, mitten, drawMitten } from "./draw.mjs";
 import { logHead, logArm, logHand } from "../../limbs.mjs";
@@ -50,7 +52,7 @@ const lowEdge = (q, x) => { let y = null; for (let i = 0; i < q.length; i++) { c
 // run the figure's solve again for geometry only; its log entries are cut off
 function geometry(person, pose0, at) {
   const names = ["__ARMLOG", "__HANDLOG", "__LEGLOG", "__HEADLOG", "__FOOTLOG"], keep = names.map((a) => (Array.isArray(globalThis[a]) ? globalThis[a].length : -1));
-  const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined }, pose = def.pose ? def.pose(pose0, at2) : pose0;
+  const def = person.def, at2 = { ...at, k: at.k ?? 100, on: undefined, ...(FINE.on ? { soft: true } : {}) }, pose = def.pose ? def.pose(pose0, at2) : pose0;
   const R = person.fig.solve(pose, at2);
   names.forEach((a, i) => { if (keep[i] >= 0 && Array.isArray(globalThis[a])) globalThis[a].length = keep[i]; });
   return { R, k: at2.k, pose, hipRest: (at2.y ?? 0) - (person.fig.P.hip - person.fig.P.ankle) * at2.k };
@@ -252,7 +254,7 @@ function schoolHat(person, G, c) {
   }
   if (!F.back && k >= 40) {   // white elastic chin strap 0.012 along the head outline (ear height to under the chin)
     const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), ord = [...lo.filter((q) => q[0] * F.f >= 0 || q[1] > 0.3)];
-    const sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.012 * k);
+    const sp = lo.slice().sort((p, q) => under(p) - under(q)), pts = toScreen(F, sp), w = Math.max(1.5, 0.012 * k);
     s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, sc(c, "collar"), w, { smooth: true });
   }
   s += shape(smoothD(es, true, 0.4), es, hat, null, k, { band: 0 });
@@ -638,7 +640,7 @@ function strawOn(person, G, c) {
   const es = toScreen(F, edge), ds = toScreen(F, dome), bs = toScreen(F, band);
   let s = "";
   if (!F.back && k >= 40) {   // chin string 0.012 along the head outline (ear height to under the chin), outside the face
-    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
+    const hl = headLocal(F, { grow: 1.07 }), lo = hl.filter((q) => q[1] >= -0.05), sp = lo.slice().sort((p, q) => under(p) - under(q)), pts = toScreen(F, sp), w = Math.max(1.5, 0.014 * k);
     s += line(pts, INK, w + 1.6, { smooth: true }) + line(pts, stw(c, "string"), w, { smooth: true });
   }
   s += shape(smoothD(es, true, 0.4), es, col, null, k, { band: 0 });
@@ -790,6 +792,7 @@ function colours(person, map = {}) {
   return c;
 }
 // the layers in draw order (= the Rawhead order: freckles, spikes, the closed nightshirt, toes; wool; then the Kuchisake school look)
+const under = (p) => { const a = Math.atan2(p[1], p[0]); return a < -Math.PI / 2 ? a + 2 * Math.PI : a; };   // angle round the head from the right ear under the chin to the left ear, no jump at the left ear
 export const LAYERS = { freckles6: frecklesLayer, spikes: spikesLayer, nightshirtClosed, toes: toeTicks, wool, randoseru, sailorCollar, candyCheek, schoolHat, crossCollar, hairPin, beltGourd, backSword, rags, splitCorner, greenWrist, strawHat, plaitFront, shawlCross, tenugui };
 export const LAYER_ORDER = ["freckles6", "spikes", "nightshirtClosed", "toes", "wool", "randoseru", "sailorCollar", "candyCheek", "schoolHat", "crossCollar", "hairPin", "beltGourd", "backSword", "rags", "splitCorner", "greenWrist", "strawHat", "plaitFront", "shawlCross", "tenugui"];
 // layers that are BEHIND the body (drawn into drawStock's o.under, between the far limbs and the body) in front / 3/4 / profile views
@@ -797,6 +800,11 @@ const LOW_K = ["randoseru", "sailorCollar", "schoolHat", "crossCollar", "hairPin
 export const BACK_LAYERS = { randoseru: randoseruUnder, sailorCollar: napeUnder, backSword: backSwordUnder, hairPin: hairPinUnder, strawHat: strawUnder, tenugui: tenuguiUnder };
 // person.layers = names from LAYERS (set by presets.mjs, or by hand: p.layers = ["toes"]); drawStock signature, logs one per figure per call
 export function drawLayered(person, pose = {}, at = {}, o = {}) {
+  if (person.fine == null) return drawLayered0(person, pose, at, o);
+  const keep = FINE.on; FINE.on = fineOf(person.fine);   // the layers take the figure's finish too (fine.mjs)
+  try { return drawLayered0(person, pose, at, o); } finally { FINE.on = keep; }
+}
+function drawLayered0(person, pose, at, o) {
   const kk = at.k ?? 100, want = LAYER_ORDER.filter((name) => person.layers?.includes(name) && (kk >= 70 || LOW_K.includes(name)));   // below k 70 only the school look (hat, pack, collar) is drawn
   if (!want.length) return drawStock(person, pose, at, o);
   const G = geometry(person, pose, at), c = colours(person, o.map);
