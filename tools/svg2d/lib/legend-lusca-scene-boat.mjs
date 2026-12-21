@@ -1,5 +1,21 @@
 // The Lusca: THE BOAT SCENE COMPOSER (S0a, 21 Dec 2026). ONE call returns the whole frame body of a shot on the water: sea, boat, creature, rope, people, light, grade.
 // Views: SPLIT, LINE, BOAT-A, BOAT-B, BOAT-S, HIGH (the flat / shallows / under views are scene-flat.mjs). A slice never stacks layers or projects by hand.
+// ============================== F2a: THE FINAL LIST (21 Dec 2026, the one fix batch; names unchanged, options added) ==============================
+//   import { scene, persons, slim, lightPeople, leapFish, tintUnder } from "../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
+//   scene(x, t, o)                  the whole frame body (see USAGE). Options added: follow, hide, zoom, tintArm, wet, slim, coil / net / bucket through o.boat / o.net / o.bucket.
+//     o.follow 0..1    the picture follows the water line's rise / fall by that share (SPLIT default 0.5, else 0).
+//     o.hide false     a person with `edge` (leanOver) is cut at the near rail (he sits BEHIND the near side: nothing under the rail top shows); only his near arm is drawn again in front. Default on.
+//     o.zoom { s, x, wl | y, to }  a closer camera inside the picture: scale s about (x, the water line there) which lands on `to` / (x, wl). Shot 2: { s: 1.8, x: 600, wl: 1050 }; shot 10: { s: 1.45, x: 540, y: 860, to: [540, 880] }; 16: 1.5.
+//                                   The slice keeps its unzoomed px (hands, k); the hand widths and face px of the spec are the ZOOMED ones.
+//     o.tintArm false  LINE: the hanging arm under the water line is tinted (35 % #2a5f86 + two highlights, tintUnder). Default on.
+//     o.wet            pose.wet override; default x.wet from the first splash on (sets.wet >= .5, 48.9), 0 before: dry faces in every boat scene.   o.slim tolerance px (default: no slim; the fisher bodies are light).
+//   lightPeople(id, at, { heads, lamp: b.rim(seat) | { x, y, strength }, moon: [x, y] })  the ONE light pass for a person (full colours, one shadow side, one 4 px rim on the lamp side, else the moon side). scene() uses it; scene-flat imports it.
+//   leapFish(t, { from [x, y], to [x, y], apex 150, len 170, t0, dur 0.55, flip, rings true })  a silver fish leaps out and back in (flat), a ring at each end. Put the string in o.lusca(c).front or o.extra.front.
+//   tintUnder(useSvg, { y (water line), x0, x1, a 0.35, col "#2a5f86", hi 2, h })            the tint + highlights on a shape's own alpha under the line (scene() calls it for the boy's arm in LINE).
+//   ctx: floor(X, Y = 0) = the boards' y px; seat(name, person) and seatAt(...) also return `floor`: pass it to rowSeat / stiffSit / ripRope (flat soles). state.after (closed fists) is drawn AFTER the oar / the rope.
+//   Net: the draped part (part "over") is drawn after b.front, the rest with the cargo; the spare rope coil lies on the boards (boat o.coil). `mood: false` is always the last word in the SEA.sea call (set x.mood() first).
+//   State fields kept for the slice: c.info[who] = { person, pose, at, id, svg, st, grips, arm (the hanging arm as <use>) }.
+//   Proof stills: frame 0 (SPLIT) 582 KB, 1.6 s 597 KB, worst after that 20A 496 KB. K.crowd is called with 12 arms in the proof (13 = 607 KB, over the 600 cap).
 // ============================== USAGE ==============================
 //   import { scene, persons, slim, lightPeople } from "../../../../tools/svg2d/lib/legend-lusca-scene-boat.mjs";
 //   draw: (t, x) => scene(x, t, { boy: (c) => ..., papa: (c) => ..., lusca: (c) => ..., rope, net, bucket, extra, shake, lean })        // the board adds the root, LU.defs, captions
@@ -193,9 +209,10 @@ export function scene(x, t, o = {}) {
     if (st.edge && o.hide !== false) { const pts = []; for (let X = -230; X <= 230; X += 20) { const q = b.at("gunNear", X); pts.push([q.x, q.y + 2]); }
       const cid = LU.uid("rh"); pts.sort((a, c) => a[0] - c[0]); railY = (xx) => { for (let i = 1; i < pts.length; i++) if (xx <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (xx - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0] || 1)); return pts.at(-1)[1]; }; body = `<clipPath id="${cid}"><polygon points="${[[-3000, -3000], [pts[0][0] - 3000, pts[0][1]], ...pts, [pts.at(-1)[0] + 3000, pts.at(-1)[1]], [4000, -3000]].map((q) => f1(q[0]) + "," + f1(q[1])).join(" ")}"/></clipPath><g clip-path="url(#${cid})">${g}</g>`; }
     figs += `<g data-p="${who}">${body}</g>`; info[who] = { person, pose: pose2, at, id, svg, st, grips: st.grips };
+    if (ou && railY && st.hand && st.hand[1] < railY(st.hand[0]) && st.outside == null) ou = null;   // the hand is back over the rail (the snatch): nothing hangs outside
     if (ou) {
       if (railY && st.edge) ou = { ...ou, below: Math.min(ou.below, railY(st.edge[0]) - 3) };   // the arm is in front from the rail top down (the body above it is behind the rail)
-      const lm2 = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.17) * at.k, pts = [lm2.shoulder, lm2.elbow, lm2.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
+      const lm2 = limbsOf(person, pose2, at)["arm" + ou.limb], hw = (ou.w ?? 0.13) * at.k, pts = [lm2.shoulder, lm2.elbow, lm2.wrist, st.hand].filter(Boolean), Pl = [], Pr = [];
       if (st.hand && lm2.wrist) { const dx = st.hand[0] - lm2.wrist[0], dy = st.hand[1] - lm2.wrist[1], l = Math.hypot(dx, dy) || 1; pts.push([st.hand[0] + dx / l * 0.95 * at.k, st.hand[1] + dy / l * 0.95 * at.k]); }   // the fingers run on past the grip point
       pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], c = pts[Math.min(pts.length - 1, i + 1)], dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1; const hq = i >= pts.length - 2 ? 2.7 : 1; Pl.push([q[0] - dy / l * hw * hq, q[1] + dx / l * hw * hq]); Pr.push([q[0] + dy / l * hw * hq, q[1] - dx / l * hw * hq]); });
       const c1 = LU.uid("oc"), c2 = LU.uid("od"), poly = Pl.concat(Pr.reverse()).map((q) => f1(q[0]) + "," + f1(q[1])).join(" ");

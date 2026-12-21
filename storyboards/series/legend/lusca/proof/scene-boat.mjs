@@ -44,7 +44,7 @@ const proofBoy = boyLean({});
 const papaNet = L(P.papa, (u) => {
   const c = cc(), a = c.bp([45, 0, -4]), pull = 15 * (1 - Math.cos(2 * Math.PI * (c.t) / 1.2)), n = c.bp([21, 0, 36]);
   const st = stiffSit(Apl, u, { k: a.k, yaw: 160, seat: [a.x, a.y], floor: c.floor(45), shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 20;
-  return { ...hands(Apl, st, { L: [n.x - 0.3 * a.k + pull, n.y], R: [n.x + 0.2 * a.k + pull, n.y + 0.2 * a.k] }, u), seat: "mid" };
+  return { ...hands(Apl, st, { L: [n.x - 0.3 * a.k + pull, n.y], R: [Math.max(n.x + 0.2 * a.k, a.x + 0.05 * a.k) + pull, n.y + 0.2 * a.k] }, u), seat: "mid" };   // his right hand stays on his own side of the body (no sling across the chest)
 }, 3, 0.3);
 const Rt = (ts) => ts;
 // the rowers: Papa faces the stern (the camera), the boy sits behind us on the stern thwart (back to the camera) or in front of Papa
@@ -83,7 +83,7 @@ function shot8B(x, t, st) {
 // gunwale; Papa 3/4 back at the net, both hands on it, the rope between their wrists (one 90 px sag); faces at y 640-760; his fingertips y 1010, the pale ones y 1150 (gap 140 -> 60 px by 1.6 s)
 const boy1 = L(P.boy, (u) => { const c = cc(), k = c.bp([95, 0, 10]).k, e = c.gun(95), hand = (tt) => [548 + 10 * Math.sin(2.1 * (c.x.t0 + tt)), 1000];
   const st = leanOver(Ab, u, { k, yaw: 35, edge: [e.x, e.y + 0], hand, snatch: undefined, sitUp: false, lean: 40, expr: "calm", look: () => 0, blinks: [1.15] });
-  st.pose.head = { ...st.pose.head, nod: 27 }; st.pose.expr = { ...st.pose.expr, up: -1.2 }; return { ...st, seat: "bow" }; }, 7, 0.3);
+  st.pose.head = { ...st.pose.head, nod: 27, tilt: 50 }; st.pose.expr = { ...st.pose.expr, up: -1.2 }; return { ...st, seat: "bow" }; }, 7, 0.3);
 const papa1 = L(P.papa, (u) => { const c = cc(), k = c.bp([45, 0, 10]).k, s = c.seatAt(P.papa, [45, 0, 24], { face: [250, 700], yaw: 160, k }), pull = 15 * (1 - Math.cos(2 * Math.PI * c.t / 1.2));
   const st = stiffSit(Apl, u, { k: s.k, yaw: 160, seat: s.seat, shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 20;
   return { ...hands(Apl, st, { L: [110 + pull, 690], R: [170 + pull, 730] }, u), seat: "mid" }; }, 3, 0.3);
@@ -97,7 +97,7 @@ function shot1(x, t, st) {
 // shot 2 (F2a, DC 15): LINE, close: the scene zooms 1.8x (the slice keeps its unzoomed px) so the water line lands on y 1050; his hand 260 px wide, the pale one 340; three fingertips break the surface (60 px zoomed)
 // ~40 px from his, a ring each; a fish leaps over them (two jumps so both stills show one); his arm under water is tinted. Old spec numbers: hand (577, y), gunwale (517, 869), pale tips 2.25-2.45, snaps shut 3.00-3.12
 const WL2 = (c) => c.wl(600), ZOOM2 = { s: 1.8, x: 600, wl: 1050 };
-const boy2 = L(P.boy, (u) => { const c = cc(), sn = 0.82, y0 = WL2(c) - 55; return { ...leanOver(Ab, u, { k: 264, yaw: 35, edge: [517, 905], hand: (tt) => [577 + 14 * sm(tt / 0.55) - (tt > sn ? 30 * sm((tt - sn) / 0.1) : 0), y0 - (tt > sn ? 190 * sm((tt - sn) / 0.1) : 0)], snatch: sn, sitUp: false, expr: "wonder", look: () => -0.4, blinks: [] }), seat: "bow" }; }, 7, 0.3);
+const boy2 = L(P.boy, (u) => { const c = cc(), sn = 0.82, y0 = WL2(c) - 55; const st2 = leanOver(Ab, u, { k: 264, yaw: 35, edge: [517, 905], hand: (tt) => [577 + 14 * sm(tt / 0.55) - (tt > sn ? 30 * sm((tt - sn) / 0.1) : 0), y0 - (tt > sn ? 190 * sm((tt - sn) / 0.1) : 0)], snatch: sn, sitUp: false, expr: "wonder", look: () => -0.4, blinks: [] }); st2.pose.head = { ...st2.pose.head, tilt: 50 * (1 - sm((u - sn) / 0.3)) }; return { ...st2, seat: "bow" }; }, 7, 0.3);
 function shot2(x, t, st) {
   const u = t - x.t0;
   return scene(x, t, {
@@ -118,7 +118,7 @@ const boy3 = L(P.boy, (u) => { const c = cc(), k = c.bp([95, 0, 10]).k, e = c.gu
 function shot3(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, net: { at: [21, 0], up: 16 }, bucket: { at: [137, -24], up: 22, fish: 3 }, boy: (c) => { CUR = c; return boy3(u); }, papa: (c) => { CUR = c; return papaNet(u); } }); }
 // shot 4: F-PAPANET: Papa k 224 facing us (yaw 30), low at X 45, both hands on the net (470, 1330), (610, 1350), eyes wide, to the bow; the boy small behind right, still looking at the water
 const papa4 = L(P.papa, (u) => { const c = cc(), a = c.bp([45, 0, -4]); const st = stiffSit(Ap, u, { k: a.k, yaw: 30, seat: [a.x, a.y], floor: c.floor(45), shake: 0, expr: "fear", look: -0.8 }); st.pose.pitch = 12; st.pose.head = { ...st.pose.head, yaw: -12 };
-  return { ...hands(Ap, st, { R: [610, 1350], L: [470, 1330] }, u), seat: "mid" }; }, 3, 0.15);
+  return { ...hands(Ap, st, { R: [470, 1330], L: [610, 1350] }, u), seat: "mid" }; }, 3, 0.15);
 const boy4 = L(P.boy, (u) => { const c = cc(), a = c.bp([95, 38, -4]); return { ...stiffSit(Ab, u, { k: a.k, yaw: 35, seat: [a.x, a.y], floor: c.floor(95, 38), shake: 0, hands: "lap", expr: "wonder", look: 0.2 }), seat: "bow" }; }, 7, 0.15);
 function shot4(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, net: { at: [30, 0], up: 0 }, boy: (c) => { CUR = c; return boy4(u); }, papa: (c) => { CUR = c; return papa4(u); } }); }
 // shot 5A: F-TILT: Papa thrown back (right hand on the thwart, left arm out with the rope), facing right (yaw 40); the boy slides X 95 -> 130, torn off the gunwale: sits hard, trunk back, arms up and out, fear. Shake 8
@@ -132,7 +132,7 @@ function shot8(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, b
 const papaR8 = papaRow(25, 1, null), boyB8 = L(P.boy, boyBack("stern", "lap", 0), 7, 0.5);
 // shot 10A: F-PAPA: Papa close k 232, yaw 20, rowSeat, talking (L06); the boy is below the frame
 const papaR10 = papaRow(20, 1, "L06");
-function shot10(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, zoom: { s: 1.7, x: 540, y: 860, to: [540, 900] }, boy: null, papa: (c) => { CUR = c; return papaR10(u); }, rope: { mode: "slack", to: [1300, 1900] } }); }
+function shot10(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, zoom: { s: 1.45, x: 540, y: 860, to: [540, 880] }, boy: null, papa: (c) => { CUR = c; return papaR10(u); }, rope: { mode: "slack", to: [1300, 1900] } }); }
 // shot 11B: F-LOOKAWAY: Papa k 177 rowing slower (effort .5), face turned away (yaw 48, down at the oar blade) saying L08; the boy's dark head at the left edge (back view)
 const papaR11 = (u) => { const st = papaRow(48, 0.5, "L08")(u); st.pose.expr = { ...st.pose.expr, look: -0.6 }; return st; };
 function shot11(x, t, st) { const u = t - x.t0; return scene(x, t, { stats: st, boy: (c) => { CUR = c; return boyB11(u); }, papa: (c) => { CUR = c; return papaR11(u); } }); }
