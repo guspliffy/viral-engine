@@ -1,0 +1,8 @@
+TASK B0: the Lusca board core, CLIP/board.mjs (timing, voices, talk driver, captions, the kit, TIMELINE, slice loading, the black end).
+WHY: every slice renders through this file and every mouth, the breath, the boat's pose and the cameras come from its kit.
+READ: CLIP/briefs/COMMON.md; CLIP/SLICES.md section "Board core" (all of it; decisions D1-D7 accepted) + CLIP/SHOT-SPEC-P1.md lines 1-65; storyboards/series/legend/jersey-devil/board.mjs (copy it, change only what SLICES.md says); CLIP/timing.json by python/jq slices (`_about`, `frames`, `sets`, `breath`, `words`); LIB/folklore/talk.mjs first 30 lines; LIB/legend-lusca-plan.mjs, legend-lusca-look.mjs headers.
+OWN: CLIP/board.mjs, CLIP/proof/board-smoke.mjs.
+CONTRACT: exports as Jersey's (W, H, FPS, DUR, T, LINE, TIMELINE, draw, parts, probe, SUBS) + the kit x exactly as SLICES.md lists it. Also export `kitAt(t)` = the same x for a board time, so proof/shared.mjs and slices' own proofs use the real poses, views and breath. A missing slice renders its shots black with the shot number.
+  Word times of L03, L04, L09, L17, L18: refine TIM.words by a measured envelope of the wav (10 ms RMS: put each word start on the nearest onset within 120 ms); write the result back in your report, not in timing.json.
+DONE WHEN: import works; TIMELINE has 37 shots matching timing.json; x.talk > 0 inside every on-screen line and 0 after voEnd; x.view, x.pose, x.breath, x.wet, x.row checked at every framing's t0 and t1 (no NaN, no level jump over 4 cm a frame except the two gulps); stills at 0.8, 8.2, 14.5, 33, 45, 62, 80, 90.4 render; captions in the upper band; one sheet boardcore.jpg.
+Report as COMMON.md says.
