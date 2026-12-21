@@ -79,6 +79,7 @@ export const shots = [
         expr: "roar",
         jawOpen: lerp(0.35, 0.88, ease(p)),
         breathPhase: t * 0.8,
+        clawScratches: false,
         t,
         seed: 11,
       });
@@ -92,10 +93,21 @@ export const shots = [
 
       const As = actor(SOL, { dir: 1 });
       const s0 = play(2.4 + x.u * 0.25, As.sit(8.0));
+      const shrugWave = Math.sin(p * Math.PI);
       s0.pose.expr = { state: p < 0.3 ? "calm" : "fear", look: 0.85 };
-      s0.pose.head = { ...s0.pose.head, yaw: lerp(8, 22, ease(p)), nod: -6 };
+      s0.pose.pitch = (s0.pose.pitch ?? 0) + lerp(-2, 7, ease(p));
+      s0.pose.head = { ...s0.pose.head, yaw: lerp(8, 22, ease(p)), nod: lerp(-3, -9, ease(p)) };
+      // Subtle shoulder/hand shrug motion as she slips the itchy capelet off beside the stool
+      for (const side of ["L", "R"]) {
+        const h = s0.pose.hands?.[side];
+        if (h?.at) {
+          const lift = (side === "R" ? 0.20 : 0.14) * shrugWave;
+          const back = (side === "R" ? -0.10 : -0.06) * ease(p);
+          s0.pose.hands[side] = { ...h, at: [h.at[0], h.at[1] + lift, h.at[2] + back] };
+        }
+      }
       const solAt = { x: 358, y: fy, k: 114, yaw: s0.yaw, on: "floor" };
-      s += drawSol(SOL, s0.pose, solAt, { capelet: "shrug", capeletShrug: lerp(0.35, 0.98, ease(p)) });
+      s += drawSol(SOL, s0.pose, solAt, { capelet: "shrug", capeletShrug: lerp(0.10, 1.0, ease(p)) });
       regFace(x, SOL, s0.pose, solAt, cam, faces);
 
       s += set.foregroundTable;
@@ -133,6 +145,7 @@ export const shots = [
         expr: "grin",
         jawOpen: lerp(0.18, 0.64, ease(p)),
         breathPhase: t * 0.55,
+        clawScratches: false,
         t,
         seed: 12,
       });
@@ -152,16 +165,20 @@ export const shots = [
         seed: 22,
       });
 
-      const st = drawHearthStool(420, fy, 1.02);
+      const st = drawHearthStool(425, fy, 1.02);
       s += st.svg;
-      s += drawKnitting(438, 1498, 0.56, { loops: 12, tailLen: 0.9, flat: true, rot: -12 });
-      s += drawYarnSkein(458, 1484, 0.52, { state: "intact" });
-      s += drawCapelet(365, 1612, 0.78, { state: "dropped", claspOpen: true });
+      s += drawKnitting(408, st.topY - 6, 0.56, { loops: 12, tailLen: 0.9, flat: true, rot: -12 });
+      s += drawYarnSkein(450, st.topY - 22, 0.52, { state: "intact" });
+      // Dropped crimson capelet ~170 px clear of Sól's boots, resting beside the stool legs
+      s += drawCapelet(446, fy + 26, 0.78, { state: "dropped", claspOpen: true });
 
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.stand(3.2));
+      const br = Math.sin(x.u * 4.2);
       s0.pose.expr = { state: "fear", look: 0.85 };
-      const solAt = { x: 315, y: fy, k: 110, yaw: s0.yaw, on: "floor" };
+      s0.pose.pitch = (s0.pose.pitch ?? 0) + lerp(-2, -6.5, ease(p)) + br * 1.1;
+      s0.pose.head = { ...s0.pose.head, yaw: lerp(6, 16, ease(p)), nod: lerp(-3, -9, ease(p)) + br * 1.4 };
+      const solAt = { x: 272, y: fy, k: 110, yaw: s0.yaw, on: "floor" };
       s += drawSol(SOL, s0.pose, solAt, { capelet: "none" });
       regFace(x, SOL, s0.pose, solAt, cam, faces);
 
@@ -181,43 +198,62 @@ export const shots = [
     draw(t, x) {
       LK.resetIds(); resetIds();
       const p = clamp(x.u / x.dur);
-      const tiltU = ease((p - 0.50) / 0.46);
-      const panY = lerp(0, -680, tiltU);
-      const cam = { sc: 1.01, dx: 0, dy: panY };
+      const tiltU = ease((p - 0.46) / 0.50);
+      const cam = {
+        sc: lerp(2.00, 1.48, tiltU),
+        dx: lerp(162, 138, tiltU),
+        dy: lerp(-36, -148, tiltU),
+      };
       const faces = [];
 
-      const set = drawBadstofa("darkClose", t, { fire: 0.85, seed: 103, faces });
-      logSurface({ id: "floor", a: [-200, 2900], b: [1280, 2900] });
-
-      const winRect = { x: 640, y: 490 - panY * 0.85, w: 420, h: 520 };
-      const clipId = `s03-win-clip`;
+      const set = drawBadstofa("wideWindow", t, {
+        windowState: "intact",
+        tableState: "normal",
+        fire: 0.92,
+        blizzard: 0.85,
+        seed: 103,
+        faces,
+      });
+      const fy = ANCHORS.wideWindow.floorY; // 1620
+      logSurface({ id: "floor", a: [-200, fy], b: [1280, fy] });
 
       let s = "";
-      s += set.back;
-      s += `<defs><clipPath id="${clipId}"><rect x="${winRect.x}" y="${winRect.y}" width="${winRect.w}" height="${winRect.h}"/></clipPath></defs>`;
-      s += `<g clip-path="url(#${clipId})">`;
-      s += `<rect x="${winRect.x}" y="${winRect.y}" width="${winRect.w}" height="${winRect.h}" fill="#0c1528"/>`;
-      s += drawYuleCatHead({ x: 850, y: 745 - panY * 0.85, scale: 0.92, facing: -1, expr: "darkEyes", eyeSlit: 0.14, seed: 13 });
-      s += drawSnowBlizzard(winRect, t, { intensity: 0.75, dir: -1, seed: 33 });
-      s += `</g>`;
-      s += drawCasementFrame(winRect, { windowState: "intact", seed: 63 });
+      s += set.behindWindow;
+      // Blazing amber eyes in organic Frost-Stalker silhouette outside the frosted pane behind Sól
+      s += drawYuleCatHead({
+        x: 568,
+        y: 922,
+        scale: 0.78,
+        facing: -1,
+        expr: "darkEyes",
+        eyeSlit: lerp(0.18, 0.12, p),
+        neck: true,
+        bust: true,
+        seed: 13,
+      });
+      s += set.interiorWall + set.windowFrame + set.floorLights;
+      s += drawWallClock(205, 740, 1.05, { hour: 11, minute: 58, pendulumDeg: Math.sin(t * 3.1) * 8 });
+
+      // Grounded hearth stool at true world scale matching S01/S02 + knitting & yarn skein resting ON stool
+      const st = drawHearthStool(425, fy, 1.08);
+      s += st.svg;
+      s += drawKnitting(406, st.topY - 6, 0.62, { loops: 12, tailLen: 0.92, flat: true, rot: -10 });
+      s += drawYarnSkein(450, st.topY - 22, 0.56, { state: "intact" });
+      // Dropped crimson capelet resting solidly on the floorboards beside the stool, clear of Sól's boots
+      s += drawCapelet(438, fy + 28, 0.86, { state: "dropped", claspOpen: true });
 
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.stand(3.0));
-      s0.pose.expr = { state: "fear", look: 0.45 };
-      const solAt = { x: 465, y: 2900, k: 435, yaw: s0.yaw, on: "floor" };
+      const br = Math.sin(x.u * 3.6);
+      s0.pose.expr = { state: "fear", look: 0.55 };
+      s0.pose.pitch = (s0.pose.pitch ?? 0) + br * 0.9;
+      s0.pose.head = { ...s0.pose.head, yaw: lerp(10, 4, tiltU), nod: lerp(-2, 12, tiltU) + br * 1.1 };
+      const solAt = { x: 274, y: fy, k: 126, yaw: s0.yaw, on: "floor" };
       s += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 0.35 });
-      if (tiltU < 0.7) {
-        regFace(x, SOL, s0.pose, solAt, cam, faces);
-      }
+      regFace(x, SOL, s0.pose, solAt, cam, faces);
 
-      // Lower view revealed by downward tilt
-      const st = drawHearthStool(715, 2260, 1.55);
-      s += st.svg;
-      s += drawKnitting(675, 2065, 1.32, { loops: 12, tailLen: 0.92, flat: true, rot: -10 });
-      s += drawYarnSkein(795, 2048, 1.15, { state: "intact" });
-      s += drawCapelet(340, 2190, 1.55, { state: "dropped", claspOpen: true });
-
+      s += set.foregroundTable;
+      s += drawOilLamp(540, 310, 0.95, { anchor: "top", swayDeg: Math.sin(t * 2.2) * 3.5, flicker: t, faces });
       s += set.front;
 
       return camWrap(s, cam.sc, cam.dx, cam.dy) + post(x.shot);
@@ -241,43 +277,68 @@ export const shots = [
       const cam = { sc: lerp(1.06, 1.02, ease(p)), dx: shakeX, dy: 0 };
 
       let s = "";
-      s += set.behindWindow + set.interiorWall + set.windowFrame + set.floorLights;
-      s += drawWallClock(205, 740, 1.05, { hour: 11, minute: 58, pendulumDeg: Math.sin(t * 3.1) * 8 });
-
-      const st = drawHearthStool(445, fy, 1.02);
-      s += st.svg;
-      s += drawKnitting(425, 1498, 0.58, { loops: 12, tailLen: 0.9, flat: true });
-      s += drawYarnSkein(472, 1484, 0.54, { state: "intact" });
-      s += drawCapelet(330, 1612, 0.78, { state: "dropped", claspOpen: true });
-
-      const Aa = actor(AMMA, { dir: 1 });
-      const a0 = play(x.u * 1.1, Aa.reach(1.6));
-      a0.pose.expr = { state: "scream", talk: x.talk("L03", t), look: 0.9 };
-      const ammaAt = { x: 265 + a0.x * 116, y: fy, k: 116, yaw: a0.yaw, on: "floor" };
-      s += drawAmma(AMMA, a0.pose, ammaAt);
-      regFace(x, AMMA, a0.pose, ammaAt, cam, faces);
-
-      const As = actor(SOL, { dir: -1 });
-      const s0 = play(x.u * 1.0, As.run(1));
-      s0.pose.expr = { state: "scream", look: -0.95 };
-      const solAt = { x: 395 + s0.x * 108, y: fy, k: 108, yaw: s0.yaw, on: "floor" };
-      s += drawSol(SOL, s0.pose, solAt, { capelet: "none" });
-      regFace(x, SOL, s0.pose, solAt, cam, faces);
-
-      s += set.foregroundTable;
+      s += set.behindWindow;
+      // Beast's black torso/shoulders stay strictly BEHIND right window frame & wall plank; head/forepaw fill open left casement
       s += drawYuleCatWindow({
         mode: "reach",
         facing: -1,
-        x: lerp(845, 675, ease(p)),
-        y: 860,
-        scale: 1.24,
-        reach: lerp(0.45, 1.08, ease(p)),
+        x: lerp(835, 735, ease(p)),
+        y: 855,
+        scale: 1.22,
+        reach: lerp(0.38, 0.98, ease(p)),
         expr: "roar",
         jawOpen: 0.94,
         breathPhase: t * 0.9,
+        clawScratches: false,
         t,
         seed: 14,
       });
+      s += set.interiorWall + set.windowFrame + set.floorLights;
+      // Swirling polar breath mist pouring inward through the flung-open left casement
+      s += drawBreathMist(595, 845, { dir: -1, scale: 1.02, phase: t * 0.85, opacity: 0.56 });
+      s += drawWallClock(205, 740, 1.05, { hour: 11, minute: 58, pendulumDeg: Math.sin(t * 3.1) * 8 });
+
+      const st = drawHearthStool(450, fy, 1.02);
+      s += st.svg;
+      s += drawKnitting(430, st.topY - 6, 0.58, { loops: 12, tailLen: 0.9, flat: true });
+      s += drawYarnSkein(476, st.topY - 22, 0.54, { state: "intact" });
+      // Dropped crimson capelet beside stool, cleanly clear of Amma & Sól's boots
+      s += drawCapelet(448, fy + 28, 0.78, { state: "dropped", claspOpen: true });
+
+      // Sól planted ~186 px right of Amma (100% clear silhouettes), recoiling away from the roaring beast
+      const As = actor(SOL, { dir: -1 });
+      const s0 = play(x.u, As.stand(2.0));
+      s0.pose.expr = { state: "scream", look: -0.95 };
+      s0.pose.pitch = (s0.pose.pitch ?? 0) + lerp(2, 8, ease(p));
+      s0.pose.head = { ...s0.pose.head, yaw: lerp(-18, -28, ease(p)), nod: -8 };
+      const solAt = { x: 348, y: fy, k: 108, yaw: s0.yaw, on: "floor" };
+      const Gs = sampleBody(SOL, s0.pose, solAt);
+      const solSh = Gs.R.P.shoulderL[0] <= Gs.R.P.shoulderR[0] ? Gs.R.P.shoulderL : Gs.R.P.shoulderR;
+
+      // Amma planted at x = 162, cleanly reaching angled down onto Sól's near shoulder to pull her back
+      const Aa = actor(AMMA, { dir: 1 });
+      const ammaBaseX = 162;
+      const ammaK = 114;
+      const tgtX = (solSh[0] - ammaBaseX) / ammaK;
+      const tgtY = (fy - (solSh[1] + 6)) / ammaK;
+      const aState = reachTo(Aa, Aa.rest(x.u), "R", () => [tgtX, tgtY], {
+        t: x.u,
+        t0: 0,
+        t1: x.dur + 0.8,
+        ramp: 0.50,
+        pose: "hold",
+        step: false,
+        lean: 5,
+      });
+      aState.pose.expr = { state: "scream", talk: x.talk("L03", t), look: 0.9 };
+      const ammaAt = { x: ammaBaseX + aState.x * ammaK, y: fy, k: ammaK, yaw: aState.Y, on: "floor" };
+
+      s += drawSol(SOL, s0.pose, solAt, { capelet: "none" });
+      regFace(x, SOL, s0.pose, solAt, cam, faces);
+      s += drawAmma(AMMA, aState.pose, ammaAt);
+      regFace(x, AMMA, aState.pose, ammaAt, cam, faces);
+
+      s += set.foregroundTable;
       s += drawOilLamp(540, 310, 0.95, { anchor: "top", swayDeg: lerp(4, -18, ease(p)), flicker: t, faces });
       s += set.front;
       s += drawSnowBlizzard({ x: 350, y: 400, w: 720, h: 1020 }, t, { intensity: 1.1, dir: -1, seed: 44 });
@@ -305,55 +366,89 @@ export const shots = [
 
       let s = "";
       s += set.behindWindow;
-      if (ws === "barred") {
-        s += drawYuleCatWindow({ mode: "outside", facing: -1, x: 840, y: 870, scale: 1.15, expr: "snarl", t, seed: 15 });
-      }
+      // Cat visibly crouched outside the right glazed pane both while reaching in and after window is barred
+      s += drawYuleCatWindow({
+        mode: "outside",
+        facing: -1,
+        x: ws === "barred" ? 840 : 882,
+        y: ws === "barred" ? 870 : 855,
+        scale: 1.16,
+        expr: "snarl",
+        clawScratches: false,
+        t,
+        seed: 15,
+      });
       s += set.interiorWall + set.windowFrame + set.floorLights;
       s += drawWallClock(205, 740, 1.05, { hour: 11, minute: 58, pendulumDeg: Math.sin(t * 3.1) * 8 });
 
-      const st = drawHearthStool(445, fy, 1.02);
+      const st = drawHearthStool(465, fy, 1.02);
+      const knitX = 442, knitY = st.topY - 6;
+      const skeinX = 488, skeinY = st.topY - 22;
       s += st.svg;
-      s += drawKnitting(425, 1498, 0.60, { loops: 12, tailLen: p < 0.28 ? 0.92 : 0.60, flat: true });
-      s += drawCapelet(315, 1612, 0.78, { state: "dropped", claspOpen: true });
+      s += drawKnitting(knitX, knitY, 0.60, { loops: 12, tailLen: p < 0.28 ? 0.92 : 0.60, flat: true });
+      // Dropped crimson capelet resting beside stool legs, clear of Sól & Amma's boots
+      s += drawCapelet(438, fy + 28, 0.78, { state: "dropped", claspOpen: true });
 
-      // Single red yarn skein: intact -> slashed -> yanked into blizzard snow -> gone after slam
+      // Single red yarn skein: intact -> slashed on stool -> whipped smoothly out open casement on taut crimson line -> gone after slam
+      let ballX = skeinX, ballY = skeinY;
       if (p < 0.22) {
-        s += drawYarnSkein(472, 1484, 0.56, { state: "intact" });
-      } else if (p < 0.36) {
-        s += drawYarnSkein(472, 1484, 0.58, { state: "slashed" });
+        s += drawYarnSkein(skeinX, skeinY, 0.56, { state: "intact" });
+      } else if (p < 0.34) {
+        s += drawYarnSkein(skeinX, skeinY, 0.58, { state: "slashed" });
       } else if (p < 0.65) {
-        const yU = ease((p - 0.36) / 0.29);
-        s += drawYarnSkein(lerp(475, 985, yU), lerp(1480, 860, yU), lerp(0.58, 0.42, yU), { state: "yanked", pullProgress: yU, pullAngle: -32 });
+        const yU = ease((p - 0.34) / 0.31);
+        ballX = lerp(skeinX, 745, yU);
+        ballY = lerp(skeinY, 855, yU) - Math.sin(yU * Math.PI) * 55;
+        // Bold taut crimson yarn strand snapping from knitting needles on stool straight to the whipped red ball
+        const midX = lerp(knitX + 26, ballX, 0.52) + 18 * (1 - yU);
+        const midY = lerp(knitY - 6, ballY, 0.48) - 24 * Math.sin(yU * Math.PI);
+        const strandD = `M${(knitX + 24).toFixed(1)},${(knitY - 6).toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${ballX.toFixed(1)},${ballY.toFixed(1)}`;
+        s += `<path d="${strandD}" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round" opacity="0.92"/>`;
+        s += `<path d="${strandD}" fill="none" stroke="${E.woolRed}" stroke-width="3.4" stroke-linecap="round"/>`;
+        s += drawYarnSkein(ballX, ballY, lerp(0.58, 0.48, yU), { state: "yanked", pullProgress: yU, pullAngle: -44 });
       }
 
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.hideFace(3.2));
-      const solAt = { x: 215, y: fy, k: 108, yaw: s0.yaw, on: "floor" };
+      const solAt = { x: 178, y: fy, k: 108, yaw: s0.yaw, on: "floor" };
       s += drawSol(SOL, s0.pose, solAt, { capelet: "none" });
       regFace(x, SOL, s0.pose, solAt, cam, faces);
 
       const Aa = actor(AMMA, { dir: 1 });
-      const a0 = play(x.u, Aa.run(1), Aa.reach(1.8));
+      const a0 = play(x.u, Aa.stand(1.1), Aa.reach(2.1));
       a0.pose.expr = { state: "stern", look: 0.9 };
-      const ammaAt = { x: 355 + a0.x * 116, y: fy, k: 116, yaw: a0.yaw, on: "floor" };
+      const ammaAt = { x: 302 + a0.x * 116, y: fy, k: 116, yaw: a0.yaw, on: "floor" };
       s += drawAmma(AMMA, a0.pose, ammaAt);
       regFace(x, AMMA, a0.pose, ammaAt, cam, faces);
 
       s += set.foregroundTable;
-      if (p < 0.62) {
-        const swU = p < 0.28 ? clamp(p / 0.28) : clamp(1 - (p - 0.28) / 0.34);
+
+      // Reaching shaggy forearm & hooked claws cleanly anchored behind central casement mullion & top frame (ZERO floating stump!)
+      if (p < 0.65) {
+        const swU = p < 0.28 ? ease(p / 0.28) : 1 - ease((p - 0.28) / 0.37);
+        const pawX = lerp(745, 582, swU);
+        const pawY = lerp(920, 1322, swU);
+        const pawRot = lerp(31, 37, swU);
+        const pawClip = "s05-paw-open";
+        s += `<defs><clipPath id="${pawClip}"><path d="M0,426 L758,426 L758,1215 L1080,1215 L1080,1920 L0,1920 Z"/></clipPath></defs>`;
+        s += `<g clip-path="url(#${pawClip})">`;
         s += drawYuleCatPaw({
-          x: lerp(905, 495, swU),
-          y: lerp(960, 1445, swU),
-          scale: 1.22,
-          rot: lerp(-48, 34, swU),
+          x: pawX,
+          y: pawY,
+          scale: 1.12,
+          rot: pawRot,
           spread: 0.88,
-          slash: 0.55,
+          slash: 0.58,
           side: -1,
           wrist: true,
+          armLen: 3.0,
+          armBend: 18,
+          clawScratches: false,
           seed: 55,
         });
+        s += `</g>`;
       }
+
       s += drawOilLamp(540, 310, 0.95, { anchor: "top", swayDeg: Math.sin(t * 3.8) * 11, flicker: t, faces });
       s += set.front;
 
@@ -375,8 +470,8 @@ export const shots = [
         tableState: "normal",
         fire: 0.9,
         blizzard: 0.45,
-        dustT: x.u * 1.15,
-        dustAmt: 0.95,
+        dustT: x.u,
+        dustAmt: 0.75,
         seed: 106,
         faces,
       });
@@ -390,29 +485,46 @@ export const shots = [
       s += set.back;
       s += drawWallClock(205, 740, 1.05, { hour: 11, minute: 58, pendulumDeg: Math.sin(t * 3.1) * 7 });
 
-      const st = drawHearthStool(468, fy, 1.04);
+      const st = drawHearthStool(478, fy, 1.04);
       s += st.svg;
-      s += drawKnitting(468, 1495, 0.68, { loops: 12, tailLen: 0.58, flat: true, rot: -8 });
+      s += drawKnitting(478, st.topY - 6, 0.68, { loops: 12, tailLen: 0.58, flat: true, rot: -8 });
 
+      const br = Math.sin(x.u * 2.8);
+      // Offset Sól ~75 px further left of Amma so silhouettes read cleanly apart
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.lookUp(3.4));
       s0.pose.expr = { state: "fear", up: 0.9 };
-      const solAt = { x: 225, y: fy, k: 110, yaw: s0.yaw, on: "floor" };
+      s0.pose.pitch = (s0.pose.pitch ?? 0) + br * 1.4;
+      s0.pose.head = { ...s0.pose.head, nod: lerp(-10, -18, ease(p)) + br * 2.0, yaw: lerp(8, 18, ease(p)) };
+      const solAt = { x: 175, y: fy, k: 110, yaw: s0.yaw, on: "floor" };
       s += drawSol(SOL, s0.pose, solAt, { capelet: "none" });
       regFace(x, SOL, s0.pose, solAt, cam, faces);
 
       const Aa = actor(AMMA, { dir: 1 });
       const a0 = play(x.u, Aa.lookUp(3.4));
       a0.pose.expr = { state: "fear", up: 0.85 };
-      const ammaAt = { x: 350, y: fy, k: 118, yaw: a0.yaw, on: "floor" };
+      a0.pose.pitch = (a0.pose.pitch ?? 0) + br * 1.1;
+      a0.pose.head = { ...a0.pose.head, nod: lerp(-8, -16, ease(p)) + br * 1.6, yaw: lerp(6, 15, ease(p)) };
+      const ammaAt = { x: 372, y: fy, k: 118, yaw: a0.yaw, on: "floor" };
       const wrist = nearWrist(AMMA, a0.pose, ammaAt);
-      const cScale = 0.82;
+      const cScale = 0.95;
       const gOff = capeletGrips(0, 0, cScale, { state: "held" }).topGrip;
       s += drawAmma(AMMA, a0.pose, ammaAt);
       s += drawCapelet(wrist[0] - gOff[0], wrist[1] - gOff[1], cScale, { state: "held", claspOpen: true });
       regFace(x, AMMA, a0.pose, ammaAt, cam, faces);
 
       s += set.foregroundTable;
+      // Lamp-lit sifting roof dust motes clearly visible drifting downward under the swaying brass lamp
+      for (let i = 0; i < 24; i++) {
+        const u0 = LK.hash(601 + i * 17.3);
+        const v0 = LK.hash(709 + i * 11.7);
+        const spd = 0.22 + LK.hash(811 + i * 7.1) * 0.28;
+        const dx = 310 + u0 * 440 + Math.sin(x.u * 2.1 + i * 1.4) * 14;
+        const dy = 290 + (((v0 + x.u * spd) % 1) + 1) % 1 * 760;
+        const r = 1.9 + LK.hash(913 + i * 5.3) * 2.6;
+        const op = 0.34 + LK.hash(977 + i * 3.9) * 0.38;
+        s += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${r.toFixed(1)}" fill="#dfd0b0" opacity="${op.toFixed(2)}"/>`;
+      }
       s += drawOilLamp(540, 310, 0.98, { anchor: "top", swayDeg: Math.sin(t * 1.9) * 7.5, flicker: t, faces });
       s += set.front;
 
@@ -439,23 +551,52 @@ export const shots = [
       let s = "";
       s += set.back;
       s += drawWallClock(685, 540, 0.92, { hour: 11, minute: 58, pendulumDeg: Math.sin(t * 3.1) * 7 });
-      const st = drawHearthStool(880, fy, 1.12);
+      const st = drawHearthStool(925, fy, 1.08);
       s += st.svg;
-      s += drawKnitting(880, 1552, 0.78, { loops: 12, tailLen: 0.58, flat: true, rot: -10 });
+      s += drawKnitting(925, st.topY - 6, 0.74, { loops: 12, tailLen: 0.58, flat: true, rot: -10 });
 
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.stand(3.5));
       s0.pose.expr = { state: "fear", talk: x.talk("L06", t), look: 0.65, up: 0.2 };
-      const solAt = { x: 525, y: fy, k: 146, yaw: s0.yaw, on: "floor" };
-      s += drawSol(SOL, s0.pose, solAt, { capelet: "draped", tear: 0.55 });
+      const solAt = { x: 465, y: fy, k: 146, yaw: s0.yaw, on: "floor" };
+      const Gs = sampleBody(SOL, s0.pose, solAt);
+      const solSh = Gs.R.P.shoulderR[0] >= Gs.R.P.shoulderL[0] ? Gs.R.P.shoulderR : Gs.R.P.shoulderL;
+
+      // Separate Amma ~85 px right of Sól; gently lower capelet onto Sól's shoulders (0..0.45), then draped (0.45..1.0)
+      const Aa = actor(AMMA, { dir: -1 });
+      const ammaBaseX = 785;
+      const ammaK = 152;
+      const dropU = ease(clamp(p / 0.45));
+      const holdX = lerp(ammaBaseX - 155, solSh[0] + 16, dropU);
+      const holdY = lerp(solSh[1] - 88, solSh[1] + 10, dropU);
+      const tgtX = (holdX - ammaBaseX) / ammaK;
+      const tgtY = (fy - holdY) / ammaK;
+      const aState = reachTo(Aa, Aa.rest(x.u), "L", () => [tgtX, tgtY], {
+        t: x.u,
+        t0: 0,
+        t1: x.dur - 0.15,
+        ramp: 0.45,
+        pose: "hold",
+        step: false,
+        lean: 5,
+      });
+      aState.pose.expr = { state: "stern", look: -0.75 };
+      const ammaAt = { x: ammaBaseX + aState.x * ammaK, y: fy, k: ammaK, yaw: aState.Y, on: "floor" };
+
+      const capeState = p < 0.45 ? "none" : "draped";
+      s += drawSol(SOL, s0.pose, solAt, { capelet: capeState, tear: 0.55 });
       regFace(x, SOL, s0.pose, solAt, cam, faces);
 
-      const Aa = actor(AMMA, { dir: -1 });
-      const a0 = play(x.u, Aa.reach(3.4));
-      a0.pose.expr = { state: "stern", look: -0.75 };
-      const ammaAt = { x: 755, y: fy, k: 152, yaw: a0.yaw, on: "floor" };
-      s += drawAmma(AMMA, a0.pose, ammaAt);
-      regFace(x, AMMA, a0.pose, ammaAt, cam, faces);
+      s += drawAmma(AMMA, aState.pose, ammaAt);
+      regFace(x, AMMA, aState.pose, ammaAt, cam, faces);
+
+      if (p < 0.45) {
+        const Ga = sampleBody(AMMA, aState.pose, ammaAt);
+        const wL = Ga.R.P.wristL;
+        const cScale = lerp(1.06, 1.18, dropU);
+        const gOff = capeletGrips(0, 0, cScale, { state: "held" }).topGrip;
+        s += drawCapelet(wL[0] - gOff[0], wL[1] - gOff[1], cScale, { state: "held", claspOpen: true });
+      }
 
       s += drawOilLamp(760, 190, 0.92, { anchor: "top", swayDeg: Math.sin(t * 2.1) * 6, flicker: t, faces });
       s += set.front;
@@ -475,13 +616,19 @@ export const shots = [
       const faces = [];
 
       if (p < 0.34) {
-        const bU = p / 0.34;
-        const set = drawBadstofa("raftersOverhead", t, { dustT: 0.1, dustAmt: lerp(0.45, 0, bU), seed: 108, faces });
-        const sc = lerp(1.01, 1.04, bU);
+        const bU = clamp(p / 0.34);
+        const halt = ease(bU);
+        const set = drawBadstofa("raftersOverhead", t, {
+          dustT: lerp(0.18, 0.34, halt),
+          dustAmt: lerp(0.75, 0.06, halt),
+          seed: 108,
+          faces,
+        });
+        const sc = lerp(1.16, 1.24, halt);
         let s = set.back;
-        s += drawOilLamp(540, 775, 1.35, { anchor: "top", swayDeg: 0, flicker: t * 0.2, faces });
+        s += drawOilLamp(540, 775, 1.38, { anchor: "top", swayDeg: lerp(3.4, 0, halt), flicker: t * 0.15, faces });
         s += set.front;
-        return camWrap(s, sc, 0, 0) + post(x.shot);
+        return camWrap(s, sc, 0, 125) + post(x.shot);
       }
 
       const cU = ease((p - 0.34) / 0.66);
@@ -494,10 +641,29 @@ export const shots = [
         seed: 108,
         faces,
       });
+      const wr = ANCHORS.wideWindow.windowRect;
       const sc = lerp(1.52, 1.66, cU);
       let s = set.behindWindow;
-      s += drawYuleCatHead({ x: 765, y: 785, scale: 1.18, facing: -1, expr: "darkEyes", eyeSlit: lerp(0.28, 0.10, cU), seed: 18 });
-      s += set.interiorWall + set.windowFrame + set.foregroundTable + set.front;
+      // Organic pointed-ear Frost-Stalker Yule Cat head & shoulders strictly behind windowFrame (eyes cleanly above muntin!)
+      s += drawYuleCatHead({
+        x: 765,
+        y: 762,
+        scale: 1.16,
+        facing: -1,
+        expr: "darkEyes",
+        eyeSlit: lerp(0.26, 0.10, cU),
+        neck: true,
+        bust: true,
+        seed: 18,
+      });
+      s += set.interiorWall + set.windowFrame;
+      // Preserve the heavy timber crossbar from S05–S07 barred casement over the frost-cracking glass
+      const barY = wr.y + wr.h * 0.56;
+      s += `<rect x="${(wr.x - 16).toFixed(1)}" y="${(barY - 14).toFixed(1)}" width="${(wr.w + 32).toFixed(1)}" height="28" rx="4" fill="${E.rafter}" stroke="${INK}" stroke-width="3.4"/>`;
+      s += `<path d="M${(wr.x - 10).toFixed(1)},${(barY - 8).toFixed(1)} L${(wr.x + wr.w + 10).toFixed(1)},${(barY - 8).toFixed(1)}" stroke="${E.rafterHi}" stroke-width="2.4" opacity="0.52"/>`;
+      s += `<rect x="${(wr.x + 14).toFixed(1)}" y="${(barY - 22).toFixed(1)}" width="16" height="44" rx="2" fill="${E.ironLatch}" stroke="${INK}" stroke-width="2.6"/>`;
+      s += `<rect x="${(wr.x + wr.w - 30).toFixed(1)}" y="${(barY - 22).toFixed(1)}" width="16" height="44" rx="2" fill="${E.ironLatch}" stroke="${INK}" stroke-width="2.6"/>`;
+      s += set.foregroundTable + set.front;
       return camWrap(s, sc, -225, 155) + post(x.shot);
     },
   },

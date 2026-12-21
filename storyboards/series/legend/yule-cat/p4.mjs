@@ -6,15 +6,23 @@ import {
   makeSol, makeAmma, drawSol, drawAmma, sampleBody, actor,
   drawCapelet, drawKnitting, drawWallClock, drawOilLamp, drawHearthStool, resetIds,
 } from "../../../../tools/svg2d/lib/legend-yule-cast.mjs";
-import { drawYuleCatHead, drawYuleCatPaw, drawYuleCatStalk, drawBreathMist } from "../../../../tools/svg2d/lib/legend-yule-creature.mjs";
+import { drawYuleCatHead, drawYuleCatStalk, drawBreathMist, lastYule } from "../../../../tools/svg2d/lib/legend-yule-creature.mjs";
 import { play } from "../../../../tools/svg2d/lib/folklore/stock/actions.mjs";
 import { turnTo } from "../../../../tools/svg2d/lib/folklore/stock/turn.mjs";
+import { reachTo, holdProp } from "../../../../tools/svg2d/lib/folklore/stock/hold.mjs";
 import { logSurface } from "../../../../tools/svg2d/lib/contacts.mjs";
 
 const { lerp, clamp } = LK;
 const ease = (v) => { const c = clamp(v); return c * c * (3 - 2 * c); };
 const SOL = makeSol("sol");
 const AMMA = makeAmma("amma");
+
+const asState = (s) => ({ pose: s.pose, Y: s.yaw ?? s.Y ?? 0, x: s.x ?? 0 });
+
+const claspPtOf = (person, pose, at) => {
+  const G = sampleBody(person, pose, at);
+  return G.B.at(0.16, G.sY * 0.22);
+};
 
 const regFace = (x, person, pose, at, cam = null) => {
   const G = sampleBody(person, pose, at);
@@ -53,31 +61,45 @@ export const shots = [
       LK.resetIds();
       resetIds();
       const p = clamp(x.u / x.dur);
-      const glideU = ease(clamp((p - 0.36) / 0.44));
-      const panY = lerp(0, -340, glideU);
-      const sc = lerp(1.01, 1.07, ease(p));
+      const glideU = ease(clamp((p - 0.34) / 0.44));
+      const panY = lerp(-40, -250, glideU);
+      const sc = lerp(1.18, 1.28, ease(p));
       const cam = { sc, dx: 0, dy: panY };
 
-      logSurface({ id: "floor", a: [-200, 2720], b: [1280, 2720] });
+      logSurface({ id: "floor", a: [-200, 2080], b: [1280, 2080] });
 
       const As = actor(SOL, { dir: 1 });
-      const s0 = play(lerp(0.08, 0.34, ease(clamp((p - 0.08) / 0.78))), As.hideFace(3.8));
-      s0.pose.expr = { state: "stern", look: 0.35 };
-      s0.pose.head = { ...s0.pose.head, nod: lerp(0, 8, glideU) };
-      const solAt = { x: 535, y: 2720, k: 390, yaw: s0.yaw, on: "floor" };
-      const faces = [facePos(SOL, s0.pose, solAt)];
+      const sBase = play(x.u, As.stand(3.0));
+      // Clean gentle upward reach beside her front collar (elbow down/out, zero Z-crossed arms, below chin!)
+      const sReach = reachTo(
+        As,
+        asState(sBase),
+        "L",
+        (tt) => {
+          const ru = ease(clamp((tt - 0.30) / 0.90));
+          return [lerp(0.68, 0.44, ru), lerp(3.26, 3.54, ru)];
+        },
+        { t: x.u, t0: 0.20, t1: 10, ramp: 0.65, step: false, lean: 2, pose: "open" }
+      );
+      sReach.pose.blink = 0;
+      sReach.pose.expr = { state: p < 0.48 ? "sad" : "resolve", look: 0.32 };
+      sReach.pose.head = { ...sReach.pose.head, nod: lerp(2, 10, glideU) };
+
+      const solAt = { x: 525, y: 2080, k: 305, yaw: sReach.Y, on: "floor" };
+      const faces = [facePos(SOL, sReach.pose, solAt)];
+      const claspPt = claspPtOf(SOL, sReach.pose, solAt);
 
       const set = drawBadstofa("darkClose", t, { fire: 0.72, seed: 126, faces });
-      const capeMode = p < 0.72 ? "clasped" : "unclasped";
+      const capeMode = p < 0.60 ? "clasped" : "unclasped";
 
       let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
       inner += set.back;
-      inner += drawSol(SOL, s0.pose, solAt, { capelet: capeMode, tear: 0.92 });
-      if (glideU < 0.85) regFace(x, SOL, s0.pose, solAt, cam);
+      inner += drawSol(SOL, sReach.pose, solAt, { capelet: capeMode, tear: 0.95 });
+      if (glideU < 0.90) regFace(x, SOL, sReach.pose, solAt, cam);
 
-      if (p >= 0.72 && p <= 0.92) {
-        const gr = 24 * Math.sin(((p - 0.72) / 0.20) * Math.PI);
-        inner += starGlint(562, 1255, gr);
+      if (p >= 0.60 && p <= 0.84) {
+        const gr = 26 * Math.sin(((p - 0.60) / 0.24) * Math.PI);
+        inner += starGlint(claspPt[0], claspPt[1], gr);
       }
       inner += set.front;
 
@@ -86,61 +108,71 @@ export const shots = [
   },
 
   // ================================================================ S27
-  // PEAK 4: Kneeling Amma Pleads as Beast Bunches to Spring (68.5–70.4 s, L23 G, CAP_Y: 365)
+  // PEAK 4: Kneeling Amma Pleads as Beast Bunches to Spring (68.5–70.4 s, L23 G, CAP_Y: 235)
   {
     shot: 27,
     draw(t, x) {
       LK.resetIds();
       resetIds();
       const p = clamp(x.u / x.dur);
-      const sc = lerp(1.02, 1.08, ease(p));
+      const sc = lerp(1.01, 1.07, ease(p));
       const cam = { sc, dx: 0, dy: 0 };
 
-      logSurface({ id: "floor", a: [-200, 1645], b: [1280, 1645] });
-      logSurface({ id: "floor2", a: [-200, 1675], b: [1280, 1675] });
+      logSurface({ id: "floor", a: [-200, 1650], b: [1280, 1650] });
+      logSurface({ id: "floor2", a: [-200, 1680], b: [1280, 1680] });
 
       const Aa = actor(AMMA, { dir: 1 });
-      const a0 = play(2.8 + x.u * 0.2, Aa.kneel(9.0));
-      a0.pose.expr = { state: "scream", talk: x.talk("L23", t), look: 0.9 };
-      const ammaAt = { x: 285, y: 1645, k: 124, yaw: a0.yaw, on: "floor" };
+      const aBase = play(2.8 + x.u * 0.22, Aa.kneel(9.0));
+      const a0 = reachTo(
+        Aa,
+        asState(aBase),
+        "R",
+        (tt) => [1.62 + Math.sin(tt * 4.2) * 0.08, 2.55 + Math.sin(tt * 3.1) * 0.06],
+        { t: x.u, t0: -1.0, t1: 10, ramp: 0.45, step: false, lean: 7, pose: "open" }
+      );
+      a0.pose.expr = { state: "scream", talk: x.talk("L23", t), look: 0.95 };
+      a0.pose.head = { ...a0.pose.head, nod: -6 };
+      const ammaAt = { x: 215, y: 1650, k: 122, yaw: a0.Y, on: "floor" };
 
       const As = actor(SOL, { dir: -1 });
-      const s0 = play(x.u, As.stand(2.2));
-      s0.pose.expr = { state: "stern", look: -0.85 };
-      const solAt = { x: 485, y: 1675, k: 114, yaw: -42, on: "floor2" };
+      const s0 = play(x.u, As.stand(2.4));
+      s0.pose.expr = { state: "resolve", look: -0.85 };
+      const solAt = { x: 475, y: 1680, k: 114, yaw: -42, on: "floor2" };
 
       const faces = [facePos(AMMA, a0.pose, ammaAt), facePos(SOL, s0.pose, solAt)];
       const set = drawBadstofa("interiorClimax", t, {
-        windowState: "demolished", tableState: "ripped", fire: 0.92, blizzard: 1.25, seed: 127, faces,
+        windowState: "demolished", tableState: "ripped", showMoon: false,
+        fire: 0.92, blizzard: 1.25, seed: 127, faces,
       });
 
       let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
       inner += set.back;
-      inner += drawWallClock(200, 745, 1.02, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 9 });
-      inner += drawHearthStool(355, 1615, 0.96).svg;
-      inner += drawKnitting(392, 1638, 0.55, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
+      inner += drawWallClock(195, 745, 1.0, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 9 });
+      inner += drawHearthStool(350, 1620, 0.94).svg;
+      inner += drawKnitting(388, 1644, 0.54, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
 
-      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "none" });
+      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "none", tear: 0.85 });
       regFace(x, AMMA, a0.pose, ammaAt, cam);
 
-      inner += drawSol(SOL, s0.pose, solAt, { capelet: "unclasped", capeletWind: 0.45, tear: 0.8 });
+      inner += drawSol(SOL, s0.pose, solAt, { capelet: "unclasped", capeletWind: 0.55, tear: 0.85 });
       regFace(x, SOL, s0.pose, solAt, cam);
 
+      const crouchU = ease(p);
       inner += drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(865, 840, ease(p)),
-        y: 1385,
-        scale: 1.32,
+        x: lerp(885, 845, crouchU),
+        y: lerp(1410, 1435, crouchU),
+        scale: lerp(1.16, 1.20, crouchU),
         facing: -1,
         expr: "snarl",
-        jawOpen: lerp(0.42, 0.78, ease(p)),
-        breathPhase: t * 0.8,
+        jawOpen: lerp(0.42, 0.84, crouchU),
+        breathPhase: t * 0.85,
         t,
         seed: 37,
       });
 
       inner += set.foregroundTable;
-      inner += drawOilLamp(535, 350, 0.96, { anchor: "top", swayDeg: Math.sin(t * 3.2) * 11, flicker: t, faces });
+      inner += drawOilLamp(540, 385, 0.90, { anchor: "top", swayDeg: Math.sin(t * 3.2) * 11, flicker: t, faces });
       inner += set.front;
 
       return camWrap(inner, sc, 0, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
@@ -148,61 +180,92 @@ export const shots = [
   },
 
   // ================================================================ S28
-  // COMMENT MAGNET #2 (CUT A): Sól Whips Off Her Only New Cape (70.4–72.2 s, L24 N, CAP_Y: 365)
+  // COMMENT MAGNET #2 (CUT A): Sól Whips Off Her Only New Cape (70.4–72.2 s, L24 N, CAP_Y: 235)
   {
     shot: 28,
     draw(t, x) {
       LK.resetIds();
       resetIds();
       const p = clamp(x.u / x.dur);
-      const sc = 1.06;
-      const dx = lerp(-24, 24, ease(p));
+      const sc = 1.04;
+      const dx = lerp(-16, 16, ease(p));
       const cam = { sc, dx, dy: 0 };
 
-      logSurface({ id: "floor", a: [-200, 1645], b: [1280, 1645] });
-      logSurface({ id: "floor2", a: [-200, 1675], b: [1280, 1675] });
+      logSurface({ id: "floor", a: [-200, 1650], b: [1280, 1650] });
+      logSurface({ id: "floor2", a: [-200, 1680], b: [1280, 1680] });
 
       const Aa = actor(AMMA, { dir: 1 });
-      const a0 = play(3.0 + x.u * 0.15, Aa.kneel(9.0));
-      a0.pose.expr = { state: "scream", look: 0.9 };
-      const ammaAt = { x: 275, y: 1645, k: 122, yaw: a0.yaw, on: "floor" };
+      const aBase = play(3.0 + x.u * 0.18, Aa.kneel(9.0));
+      const a0 = reachTo(
+        Aa,
+        asState(aBase),
+        "R",
+        (tt) => [1.55 + Math.sin(tt * 3.8) * 0.06, 2.52],
+        { t: x.u, t0: -1.0, t1: 10, ramp: 0.45, step: false, lean: 7, pose: "open" }
+      );
+      a0.pose.expr = { state: "plea", look: 0.92 };
+      const ammaAt = { x: 215, y: 1650, k: 120, yaw: a0.Y, on: "floor" };
 
       const As = actor(SOL, { dir: -1 });
-      const s0 = play(x.u * 0.72, As.run(1));
-      s0.pose.expr = { state: "stern", look: -0.9 };
-      const sx = 520 + s0.x * 116;
-      const solAt = { x: sx, y: 1675, k: 116, yaw: s0.yaw, on: "floor2" };
+      const sBase = play(x.u, As.stand(2.4));
+      // Sweep Sól's front/right hand cleanly across mid-torso height toward kneeling Amma
+      const s0 = reachTo(
+        As,
+        asState(sBase),
+        "R",
+        (tt) => {
+          const wu = ease(clamp(tt / 1.55));
+          return [lerp(-0.22, -1.45, wu), lerp(2.58, 2.38, wu)];
+        },
+        { t: x.u, t0: -1.0, t1: 10, ramp: 0.50, step: false, lean: 6, pose: "open" }
+      );
+      s0.pose.expr = { state: "resolve", look: -0.9 };
+      const solAt = { x: 480, y: 1680, k: 114, yaw: -46, on: "floor2" };
 
       const faces = [facePos(AMMA, a0.pose, ammaAt), facePos(SOL, s0.pose, solAt)];
       const set = drawBadstofa("interiorClimax", t, {
-        windowState: "demolished", tableState: "ripped", fire: 0.95, blizzard: 1.3, seed: 128, faces,
+        windowState: "demolished", tableState: "ripped", showMoon: false,
+        fire: 0.95, blizzard: 1.3, seed: 128, faces,
       });
 
       let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
       inner += set.back;
-      inner += drawWallClock(200, 745, 1.02, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 9 });
-      inner += drawHearthStool(355, 1615, 0.96).svg;
-      inner += drawKnitting(392, 1638, 0.55, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
+      inner += drawWallClock(195, 745, 1.0, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 9 });
+      inner += drawHearthStool(350, 1620, 0.94).svg;
+      inner += drawKnitting(388, 1644, 0.54, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
 
-      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "none" });
+      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "none", tear: 0.9 });
       regFace(x, AMMA, a0.pose, ammaAt, cam);
 
-      inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 0.75 });
+      const offCape = p >= 0.22;
+      inner += drawSol(SOL, s0.pose, solAt, { capelet: offCape ? "none" : "unclasped", capeletWind: 0.7, tear: 0.8 });
       regFace(x, SOL, s0.pose, solAt, cam);
 
-      const wU = ease(p);
-      inner += drawCapelet(
-        lerp(565, 365, wU),
-        lerp(1310, 1245, Math.sin(wU * Math.PI)),
-        1.48,
-        { state: "whip", rot: lerp(24, -18, wU), flip: true, claspOpen: true }
-      );
+      // Anchor flowing asymmetric capelet directly to Sól's sweeping hand (mid-torso height, faces 100% clear!)
+      if (offCape) {
+        const wU = ease(clamp((p - 0.22) / 0.78));
+        const capeScale = lerp(0.95, 1.08, wU);
+        const held = holdProp(SOL, s0.pose, solAt, "R", {
+          id: "capelet",
+          grip: [-92, -48],
+          k: capeScale,
+          turn: false,
+          rot0: lerp(18, -14, wU),
+          draw: (cx, cy, rot) => drawCapelet(cx, cy, capeScale, {
+            state: "whip",
+            rot,
+            flip: false,
+            claspOpen: true,
+          }),
+        });
+        inner += held.svg;
+      }
 
       inner += drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(885, 840, ease(p)),
-        y: 1385,
-        scale: 1.34,
+        x: lerp(885, 845, ease(p)),
+        y: 1420,
+        scale: 1.18,
         facing: -1,
         expr: "roar",
         jawOpen: 0.92,
@@ -212,7 +275,7 @@ export const shots = [
       });
 
       inner += set.foregroundTable;
-      inner += drawOilLamp(535, 350, 0.96, { anchor: "top", swayDeg: Math.sin(t * 3.8) * 14, flicker: t, faces });
+      inner += drawOilLamp(540, 385, 0.90, { anchor: "top", swayDeg: Math.sin(t * 3.8) * 14, flicker: t, faces });
       inner += set.front;
 
       return camWrap(inner, sc, dx, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
@@ -220,71 +283,85 @@ export const shots = [
   },
 
   // ================================================================ S29
-  // COMMENT MAGNET #2 (CUT B): Wraps Grandma & Snaps Clasp Shut — CHIME 11 (72.2–74.4 s, L25 N, CAP_Y: 365)
+  // COMMENT MAGNET #2 (CUT B): Wraps Grandma & Snaps Clasp Shut — CHIME 11 (72.2–74.4 s, L25 N, CAP_Y: 235)
   {
     shot: 29,
     draw(t, x) {
       LK.resetIds();
       resetIds();
       const p = clamp(x.u / x.dur);
-      const sc = lerp(1.03, 1.09, ease(p));
-      const dx = lerp(18, -10, ease(p));
+      const sc = lerp(1.02, 1.07, ease(p));
+      const dx = lerp(14, -8, ease(p));
       const cam = { sc, dx, dy: 0 };
 
-      logSurface({ id: "floor", a: [-200, 1645], b: [1280, 1645] });
+      logSurface({ id: "floor", a: [-200, 1650], b: [1280, 1650] });
       logSurface({ id: "floor2", a: [-200, 1680], b: [1280, 1680] });
 
       const Aa = actor(AMMA, { dir: 1 });
-      const a0 = play(3.0 + x.u * 0.15, Aa.kneel(9.0));
-      a0.pose.expr = { state: "fear", look: 0.95 };
-      const ammaAt = { x: 288, y: 1645, k: 122, yaw: a0.yaw, on: "floor" };
+      const aBase = play(3.0 + x.u * 0.16, Aa.kneel(9.0));
+      aBase.pose.expr = { state: "fear", look: 0.95 };
+      const ammaAt = { x: 252, y: 1650, k: 120, yaw: aBase.yaw, on: "floor" };
+      const ammaClasp = claspPtOf(AMMA, aBase.pose, ammaAt);
 
       const As = actor(SOL, { dir: -1 });
-      const tClip = turnTo(As, As.rest(0), 35, { via: "front", dur: 0.75 });
-      const s0 = play(Math.max(0, x.u - 0.85), tClip);
-      s0.pose.expr = { state: "stern", look: 0.85 };
-      const solAt = { x: 465 + s0.x * 114, y: 1680, k: 114, yaw: s0.yaw, on: "floor2" };
+      const tClip = turnTo(As, As.rest(0), 35, { via: "front", dur: 0.72 });
+      const sTurn = play(Math.max(0, x.u - 1.35), tClip);
+      // Reach in to snap Amma's throat clasp during u = 0..0.52, then withdraw smoothly
+      const s0 = reachTo(
+        As,
+        asState(sTurn),
+        "R",
+        () => [(ammaClasp[0] - 446) / 114, (1680 - ammaClasp[1]) / 114],
+        { t: x.u, t0: -1.0, t1: 1.30, ramp: 0.45, step: false, lean: 7, pose: "open" }
+      );
+      s0.pose.expr = { state: "resolve", look: p < 0.56 ? -0.85 : 0.85 };
+      const solAt = { x: 446, y: 1680, k: 114, yaw: s0.Y, on: "floor2" };
 
-      const faces = [facePos(AMMA, a0.pose, ammaAt), facePos(SOL, s0.pose, solAt)];
+      const faces = [facePos(AMMA, aBase.pose, ammaAt), facePos(SOL, s0.pose, solAt)];
       const set = drawBadstofa("interiorClimax", t, {
-        windowState: "demolished", tableState: "ripped", fire: 0.95, blizzard: 1.35, seed: 129, faces,
+        windowState: "demolished", tableState: "ripped", showMoon: false,
+        fire: 0.95, blizzard: 1.35, seed: 129, faces,
       });
 
       let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
       inner += set.back;
-      inner += drawWallClock(200, 745, 1.02, {
-        hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 9, chimePulse: pulseAt(p, 0.50),
+      inner += drawWallClock(195, 745, 1.0, {
+        hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 9, chimePulse: pulseAt(p, 0.46),
       });
-      inner += drawHearthStool(355, 1615, 0.96).svg;
-      inner += drawKnitting(392, 1638, 0.55, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
+      inner += drawHearthStool(350, 1620, 0.94).svg;
+      inner += drawKnitting(388, 1644, 0.54, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
 
-      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: p < 0.44 ? "draped" : "clasped" });
-      regFace(x, AMMA, a0.pose, ammaAt, cam);
-
-      if (p >= 0.44 && p <= 0.66) {
-        const gr = 28 * Math.sin(((p - 0.44) / 0.22) * Math.PI);
-        inner += starGlint(308, 1280, gr);
-      }
+      inner += drawAmma(AMMA, aBase.pose, ammaAt, { capelet: p < 0.45 ? "draped" : "clasped", tear: 0.9 });
+      regFace(x, AMMA, aBase.pose, ammaAt, cam);
 
       inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 0.85 });
       regFace(x, SOL, s0.pose, solAt, cam);
 
+      // Bright golden metallic CLICK sparkle right at Amma's front throat clasp (synced to Chime 11)
+      if (p >= 0.42 && p <= 0.72) {
+        const gr = 38 * Math.sin(((p - 0.42) / 0.30) * Math.PI);
+        inner += starGlint(ammaClasp[0], ammaClasp[1], gr, "#ffd868");
+        inner += starGlint(ammaClasp[0], ammaClasp[1], gr * 0.52, "#ffffff");
+      }
+
+      // Full-bodied lunging Yule Cat stopping cleanly short of both girls (zero face overlap, zero mode-switch pop!)
+      const lU = ease(p);
       inner += drawYuleCatStalk({
         mode: "lunge",
-        x: lerp(905, 785, ease(p)),
-        y: lerp(1345, 1300, ease(p)),
-        scale: 1.32,
+        x: lerp(960, 865, lU),
+        y: lerp(1425, 1405, lU),
+        scale: 1.08,
         facing: -1,
         expr: "roar",
         jawOpen: 0.96,
-        pawRaise: 0.98,
+        pawRaise: 0.94,
         breathPhase: t * 1.1,
         t,
         seed: 39,
       });
 
       inner += set.foregroundTable;
-      inner += drawOilLamp(535, 350, 0.96, { anchor: "top", swayDeg: Math.sin(t * 4.4) * 16, flicker: t, faces });
+      inner += drawOilLamp(540, 385, 0.90, { anchor: "top", swayDeg: Math.sin(t * 4.4) * 16, flicker: t, faces });
       inner += set.front;
 
       return camWrap(inner, sc, dx, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
@@ -299,62 +376,78 @@ export const shots = [
       LK.resetIds();
       resetIds();
       const p = clamp(x.u / x.dur);
-      const dx = (p >= 0.15 && p <= 0.38)
-        ? Math.sin((p - 0.15) * 120) * 10 * (1 - (p - 0.15) / 0.23)
+      const dx = (p >= 0.20 && p <= 0.44)
+        ? Math.sin((p - 0.20) * 120) * 10 * (1 - (p - 0.20) / 0.24)
         : 0;
-      const sc = lerp(1.07, 1.02, ease(p));
+      const sc = lerp(1.05, 1.01, ease(p));
       const cam = { sc, dx, dy: 0 };
 
-      logSurface({ id: "floor", a: [-200, 1645], b: [1280, 1645] });
+      logSurface({ id: "floor", a: [-200, 1650], b: [1280, 1650] });
       logSurface({ id: "floor2", a: [-200, 1685], b: [1280, 1685] });
 
       const Aa = actor(AMMA, { dir: 1 });
-      const a0 = play(3.0 + x.u * 0.15, Aa.kneel(9.0));
+      const aBase = play(3.0 + x.u * 0.16, Aa.kneel(9.0));
+      const flinchU = ease(clamp((p - 0.22) / 0.45));
+      const a0 = reachTo(
+        Aa,
+        asState(aBase),
+        "R",
+        () => [lerp(1.15, 1.55, flinchU), lerp(2.35, 2.65, flinchU)],
+        { t: x.u, t0: -1.0, t1: 10, ramp: 0.45, step: false, lean: 4, pose: "open" }
+      );
       a0.pose.expr = { state: "fear", look: 0.95 };
-      const ammaAt = { x: 285, y: 1645, k: 122, yaw: a0.yaw, on: "floor" };
+      a0.pose.head = { ...a0.pose.head, nod: lerp(-3, -12, flinchU) };
+      const ammaAt = { x: 225, y: 1650, k: 120, yaw: a0.Y, on: "floor" };
 
       const As = actor(SOL, { dir: 1 });
       const s0 = play(x.u, As.stand(2.4));
-      s0.pose.expr = { state: "fear", look: 0.9 };
-      const solAt = { x: 525, y: 1685, k: 112, yaw: 42, on: "floor2" };
+      s0.pose.expr = { state: "fear", look: 0.92 };
+      const solAt = { x: 442, y: 1685, k: 112, yaw: 40, on: "floor2" };
 
       const faces = [facePos(AMMA, a0.pose, ammaAt), facePos(SOL, s0.pose, solAt)];
       const set = drawBadstofa("interiorClimax", t, {
-        windowState: "demolished", tableState: "ripped", fire: 0.92, blizzard: 1.2, seed: 130, faces,
+        windowState: "demolished", tableState: "ripped", showMoon: false,
+        fire: 0.92, blizzard: 1.2, seed: 130, faces,
       });
 
       let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
       inner += set.back;
-      inner += drawWallClock(200, 745, 1.02, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 8 });
-      inner += drawHearthStool(355, 1615, 0.96).svg;
-      inner += drawKnitting(392, 1638, 0.55, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
+      inner += drawWallClock(195, 745, 1.0, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 8 });
+      inner += drawHearthStool(350, 1620, 0.94).svg;
+      inner += drawKnitting(388, 1644, 0.54, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
 
-      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "clasped" });
+      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "clasped", tear: 0.9 });
       regFace(x, AMMA, a0.pose, ammaAt, cam);
 
-      inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 0.9 });
+      inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 0.92 });
       regFace(x, SOL, s0.pose, solAt, cam);
 
-      const jU = ease(clamp((p - 0.36) / 0.55));
+      // Dramatic 160 px backward recoil skid; breath mist strictly anchored to lastYule.mouth!
+      const jU = ease(clamp((p - 0.28) / 0.58));
       inner += drawYuleCatStalk({
         mode: "crouch",
-        x: lerp(720, 845, jU),
-        y: lerp(1325, 1370, jU),
-        scale: 1.30,
+        x: lerp(795, 955, jU),
+        y: lerp(1415, 1445, jU),
+        scale: 1.12,
         facing: -1,
-        expr: p < 0.36 ? "sniff" : "recoil",
-        jawOpen: p < 0.36 ? 0.04 : 0.84,
-        pawRaise: lerp(0.8, 0.2, jU),
+        expr: p < 0.28 ? "sniff" : "recoil",
+        jawOpen: p < 0.28 ? 0.04 : 0.86,
+        pawRaise: lerp(0.82, 0.16, jU),
         breathPhase: t * 1.1,
         t,
         seed: 40,
       });
-      if (p >= 0.36) {
-        inner += drawBreathMist(645, 1295, { dir: -1, scale: 0.95, phase: t * 1.0, opacity: 0.65 });
+      if (p >= 0.28 && p <= 0.88) {
+        inner += drawBreathMist(lastYule.mouth[0], lastYule.mouth[1], {
+          dir: -1,
+          scale: 0.82,
+          phase: t * 1.0,
+          opacity: 0.52 * Math.sin(((p - 0.28) / 0.60) * Math.PI),
+        });
       }
 
       inner += set.foregroundTable;
-      inner += drawOilLamp(535, 350, 0.96, { anchor: "top", swayDeg: Math.sin(t * 3.0) * 10, flicker: t, faces });
+      inner += drawOilLamp(540, 390, 0.90, { anchor: "top", swayDeg: Math.sin(t * 3.0) * 10, flicker: t, faces });
       inner += set.front;
 
       return camWrap(inner, sc, dx, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
@@ -390,7 +483,7 @@ export const shots = [
   },
 
   // ================================================================ S32
-  // Lethal Snap-Turn: Amber Eyes Lock Onto Sól's Bare Shoulders (77.2–79.6 s, L27 N, CAP_Y: 295)
+  // Lethal Snap-Turn: Amber Eyes Lock Onto Sól's Bare Shoulders (77.2–79.6 s, L27 N, CAP_Y: 240)
   {
     shot: 32,
     draw(t, x) {
@@ -398,23 +491,24 @@ export const shots = [
       resetIds();
       const p = clamp(x.u / x.dur);
 
-      if (p < 0.42) {
-        const sc = lerp(1.02, 1.12, ease(p / 0.42));
-        const wU = ease(clamp(p / 0.30));
+      if (p < 0.48) {
+        const sc = lerp(1.02, 1.10, ease(p / 0.48));
+        const wU = ease(clamp(p / 0.34));
         const set = drawBadstofa("darkClose", t, { fire: 0.58, seed: 132 });
-        let inner = "";
+        let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
         inner += set.back;
         inner += drawYuleCatHead({
-          x: 540,
-          y: 1020,
-          scale: 2.02,
+          x: 560,
+          y: 980,
+          scale: 1.82,
           facing: -1,
-          yaw: lerp(-0.68, 0.32, wU),
-          tilt: lerp(14, -5, wU),
+          yaw: lerp(0.95, -0.35, wU),
+          tilt: lerp(16, -6, wU),
           expr: "snarl",
           eyeSlit: 0.09,
-          jawOpen: lerp(0.28, 0.72, wU),
+          jawOpen: lerp(0.24, 0.72, wU),
           neck: true,
+          bust: true,
           mist: true,
           breathPhase: t * 0.9,
           seed: 42,
@@ -423,25 +517,27 @@ export const shots = [
         return camWrap(inner, sc, 0, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
       }
 
-      const bU = ease((p - 0.42) / 0.58);
-      const sc = lerp(1.01, 1.09, bU);
+      const bU = ease((p - 0.48) / 0.52);
+      const sc = lerp(1.12, 1.20, bU);
       const cam = { sc, dx: 0, dy: 0 };
 
-      logSurface({ id: "floor", a: [-200, 1980], b: [1280, 1980] });
+      logSurface({ id: "floor", a: [-200, 1990], b: [1280, 1990] });
 
       const As = actor(SOL, { dir: 1 });
-      const s0 = play(x.u, As.stand(2.0));
-      s0.pose.expr = { state: "fear", look: 0.85 };
-      const solAt = { x: 540, y: 1980, k: 205, yaw: s0.yaw, on: "floor" };
+      const s0 = play(x.u, As.stand(2.4));
+      s0.pose.blink = 0;
+      s0.pose.expr = { state: "sad", look: 0.82 };
+      s0.pose.head = { ...s0.pose.head, nod: -6 };
+      const solAt = { x: 525, y: 1990, k: 285, yaw: s0.yaw, on: "floor" };
       const faces = [facePos(SOL, s0.pose, solAt)];
 
       const set = drawBadstofa("hearthClose", t, { fire: 0.82, seed: 132, faces });
 
       let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
       inner += set.back;
-      inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 0.98 });
+      inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 1.0 });
       regFace(x, SOL, s0.pose, solAt, cam);
-      inner += drawOilLamp(760, 190, 0.95, { anchor: "top", swayDeg: Math.sin(t * 2.5) * 6, flicker: t, faces });
+      inner += drawOilLamp(860, 395, 0.84, { anchor: "top", swayDeg: Math.sin(t * 2.5) * 6, flicker: t, faces });
       inner += set.front;
 
       return camWrap(inner, sc, 0, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
@@ -449,38 +545,50 @@ export const shots = [
   },
 
   // ================================================================ S33
-  // CLIMAX PEAK (key-I3-climax.jpg): Rearing Beneath Brass Lamp -> HARD CUT (79.6–82.0 s, L28 G, CAP_Y: 270)
+  // CLIMAX PEAK (key-I3-climax.jpg): Rearing Beneath Brass Lamp -> HARD CUT (79.6–82.0 s, L28 G, CAP_Y: 260)
   {
     shot: 33,
     draw(t, x) {
       LK.resetIds();
       resetIds();
       const p = clamp(x.u / x.dur);
-      const snf = ease(clamp((p - 0.64) / 0.28));
-      const sc = lerp(1.02, 1.13, ease(p));
-      const dx = p >= 0.50 ? Math.sin(p * 170) * 9 * (p - 0.50) * 2 : 0;
+      const snf = ease(clamp((p - 0.62) / 0.30));
+      const sc = lerp(1.01, 1.11, ease(p));
+      const dx = p >= 0.56 ? Math.sin(p * 170) * 8 * (p - 0.56) * 2 : 0;
       const cam = { sc, dx, dy: 0 };
 
-      logSurface({ id: "floor", a: [-200, 1645], b: [1280, 1645] });
-      logSurface({ id: "floor2", a: [-200, 1695], b: [1280, 1695] });
+      logSurface({ id: "floor", a: [-200, 1660], b: [1280, 1660] });
+      logSurface({ id: "floorSol", a: [-200, 1685], b: [1280, 1685] });
 
+      // Bottom-left: kneeling Amma in clasped crimson capelet, reaching desperately right toward Sól
       const Aa = actor(AMMA, { dir: 1 });
-      const a0 = play(3.0 + x.u * 0.15, Aa.kneel(9.0));
+      const aBase = play(3.0 + x.u * 0.16, Aa.kneel(9.0));
+      const a0 = reachTo(
+        Aa,
+        asState(aBase),
+        "R",
+        (tt) => [1.80 + Math.sin(tt * 4.5) * 0.08, 2.58 + Math.sin(tt * 3.2) * 0.05],
+        { t: x.u, t0: -1.0, t1: 10, ramp: 0.45, step: false, lean: 6, pose: "open" }
+      );
       a0.pose.expr = { state: "scream", talk: x.talk("L28", t), look: 0.95 };
       a0.pose.head = { ...a0.pose.head, nod: -10 };
-      const ammaAt = { x: 272, y: 1645, k: 118, yaw: a0.yaw, on: "floor" };
+      const ammaAt = { x: 215, y: 1660, k: 118, yaw: a0.Y, on: "floor" };
 
-      const As = actor(SOL, { dir: 1 });
-      const s0 = play(x.u * 1.1, As.scream(2.6));
-      s0.pose.expr = { state: "scream", look: 0.9, up: 0.8 };
-      const solAt = { x: 518, y: 1695, k: 112, yaw: 40, on: "floor2" };
+      // Lower-center: bare-shouldered Sól looking up in frozen terror (100% unobstructed face & shoulders!)
+      const As = actor(SOL, { dir: -1 });
+      const s0 = play(x.u, As.stand(2.8));
+      s0.pose.blink = 0;
+      s0.pose.expr = { state: "fear", look: 0.85, up: 0.85 };
+      s0.pose.head = { ...s0.pose.head, nod: -16 };
+      const solAt = { x: 510, y: 1685, k: 115, yaw: -22, on: "floorSol" };
 
       const faces = [facePos(AMMA, a0.pose, ammaAt), facePos(SOL, s0.pose, solAt)];
       const set = drawBadstofa("interiorClimax", t, {
         windowState: "demolished",
         tableState: "ripped",
-        fire: lerp(0.95, 0.25, snf),
-        lampGlow: snf < 0.75,
+        showMoon: false,
+        fire: lerp(0.95, 0.22, snf),
+        lampGlow: snf < 0.72,
         blizzard: 1.5,
         seed: 133,
         faces,
@@ -488,55 +596,48 @@ export const shots = [
 
       let inner = `<rect x="-240" y="-240" width="1560" height="2600" fill="#17141f"/>`;
       inner += set.back;
-      inner += drawWallClock(200, 745, 1.02, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 10 });
-      inner += drawHearthStool(355, 1615, 0.96).svg;
-      inner += drawKnitting(392, 1638, 0.55, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 22 });
+      inner += drawWallClock(195, 745, 1.0, { hour: 12, minute: 0, pendulumDeg: Math.sin(t * 3.1) * 10 });
+      inner += drawHearthStool(350, 1625, 0.94).svg;
+      inner += drawKnitting(365, 1690, 0.56, { loops: 0, tailLen: 0.05, unravel: 1, flat: true, rot: 18 });
 
-      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "clasped" });
-      regFace(x, AMMA, a0.pose, ammaAt, cam);
-
-      inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 1.0 });
-      regFace(x, SOL, s0.pose, solAt, cam);
-
-      inner += drawOilLamp(535, 350, 1.12, {
+      // Hanging brass oil lamp right above Sól & rearing beast (cleanly below CAP_Y = 260)
+      inner += drawOilLamp(540, 365, 1.04, {
         anchor: "top",
-        swayDeg: lerp(8, -36, ease(clamp((p - 0.48) / 0.46))),
+        swayDeg: lerp(6, -34, snf),
         snuffed: snf,
         flicker: t * 1.4,
         faces,
       });
 
+      // Colossal Frost-Stalker rearing behind right, attached paw sweeping smoothly to snuff the flame (ZERO detached corner paw!)
       inner += drawYuleCatStalk({
-        mode: p < 0.48 ? "rear" : "snuff",
-        x: lerp(855, 795, ease(p)),
-        y: lerp(1335, 1280, ease(p)),
-        scale: lerp(1.32, 1.48, ease(p)),
+        mode: p < 0.65 ? "rear" : "snuff",
+        x: lerp(855, 835, ease(p)),
+        y: 1295,
+        scale: lerp(1.06, 1.14, ease(p)),
         facing: -1,
         expr: "roar",
         jawOpen: 0.98,
-        pawRaise: lerp(0.55, 1.15, ease(p)),
+        pawRaise: lerp(0.55, 1.05, ease(clamp(p / 0.65))),
+        snuffProgress: snf,
         breathPhase: t * 1.1,
         t,
         seed: 43,
       });
 
+      inner += drawAmma(AMMA, a0.pose, ammaAt, { capelet: "clasped", tear: 0.95 });
+      regFace(x, AMMA, a0.pose, ammaAt, cam);
+
+      inner += drawSol(SOL, s0.pose, solAt, { capelet: "none", tear: 1.0 });
+      regFace(x, SOL, s0.pose, solAt, cam);
+
       inner += set.foregroundTable;
       inner += set.front;
 
-      if (p >= 0.84) {
-        const sw = ease((p - 0.84) / 0.16);
-        inner += drawYuleCatPaw({
-          x: lerp(680, 490, sw),
-          y: lerp(620, 960, sw),
-          scale: lerp(2.1, 2.75, sw),
-          rot: 48,
-          spread: 0.96,
-          slash: 0.65,
-          side: -1,
-          wrist: true,
-          seed: 73,
-        });
-        inner += `<rect width="1080" height="1920" fill="#000" opacity="${(sw * 0.72).toFixed(2)}"/>`;
+      // Final lamp-snuff darkness swallow right into the razor hard cut (final 0.25 s)
+      if (p >= 0.90) {
+        const sw = ease((p - 0.90) / 0.10);
+        inner += `<rect x="-240" y="-240" width="1560" height="2600" fill="#000" opacity="${(sw * 0.78).toFixed(2)}"/>`;
       }
 
       return camWrap(inner, sc, dx, 0) + LK.grade() + LK.vignette() + LK.grain(x.shot);
