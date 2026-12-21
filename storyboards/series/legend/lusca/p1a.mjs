@@ -66,7 +66,7 @@ const C = { skin: P.boy.colours.skin, shade: P.boy.colours.skinS, nail: LU.mix(P
 // his hand trails slowly; the wrist just above the water, the fingertips 40-60 px under it
 const TRAIL = (t) => 546 + 11 * Math.sin(2.1 * t), HAND1 = 110;
 const boy1 = live(P.boy, (u) => {
-  const c = CUR, k = c.bp([95, 0, 10]).k, e = c.gun(103), hand = (tt) => [TRAIL(tt), c.wl(TRAIL(tt)) - 6], r = c.gun(124);
+  const c = CUR, k = c.bp([95, 0, 10]).k, e = c.gun(103), hand = (tt) => [TRAIL(tt), c.wl(TRAIL(tt)) - 14], r = c.gun(124);
   let st = leanOver(Ab, u, { k, yaw: 35, edge: [e.x, e.y], hand, lean: 40, sitUp: false, expr: "wonder", look: (tt) => -0.55 + 0.12 * Math.sin(2.1 * tt), blinks: [1.15] });
   const at = st.at; st = { ...reachTo(Ab, { ...st, Y: st.Y ?? st.yaw }, "L", () => toHH(at, [r.x, r.y - 16]), { t: u, t0: -100, t1: 1e9, ramp: 0.3, step: false, lean: 0, pose: "open", reach: 0.97 }), at };   // the far forearm on the rail, clear of his face
   st.pose.head = { ...st.pose.head, nod: 16, tilt: 10 }; st.pose.expr = { ...st.pose.expr, up: -0.9 }; return { ...st, seat: "bow", outside: false };
@@ -82,12 +82,13 @@ function gather(g, xs, y, seed) {
   return `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="#4a3626" stroke-width="5.5"/><path d="${d}" stroke="#c9a878" stroke-width="3"/></g>`;
 }
 const papa1 = live(P.papa, (u) => {
-  const c = CUR, a = c.bp([45, 0, 24]), k = c.bp([45, 0, 10]).k, s = c.seatAt(P.papa, [45, 0, 24], { face: [334, GY(c) - 318], yaw: -152, k });
-  const st = stiffSit(Apl, u, { k: s.k, yaw: -152, seat: s.seat, shake: 0, expr: "calm", look: -0.3 }); st.pose.pitch = 36 - 9 * haul(u + 0.05); st.pose.breath = 0.5 - 0.5 * Math.cos(TAU * u / PULL);
+  const c = CUR, a = c.bp([45, 0, 24]), k = c.bp([45, 0, 10]).k, s = c.seatAt(P.papa, [45, 0, 24], { face: [334, GY(c) - 332], yaw: -152, k });
+  const st = stiffSit(Apl, u, { k: s.k, yaw: -152, seat: s.seat, shake: 0, expr: "calm", look: -0.3 }); st.pose.head = { ...st.pose.head, tilt: -7 }; st.pose.pitch = 36 - 9 * haul(u + 0.05); st.pose.breath = 0.5 - 0.5 * Math.cos(TAU * u / PULL);
   const s2 = hands(Apl, st, { L: GL, R: GR }, u);
   for (const S of ["L", "R"]) { const h = s2.pose.hands[S], T = torso(s2.pose, P.papa.fig.P), sh = S === "L" ? T.sL : T.sR; s2.pose.hands[S] = { ...h, elbow: h.at.map((v, i) => (v + sh[i]) / 2 + (S === "L" ? [-0.35, -0.7, -0.5] : [0.1, -0.7, 0.1])[i]) }; }   // the elbows hang down and out
   return { ...s2, seat: "mid" };
 }, { seed: 3, amount: 0.3, pin: ["L", "R"] });
+const GAP1 = 78;   // the crowd's own drift takes ~20 px: 60 px between the fingertips on the screen from 1.7 s
 function shot1(t, x) {
   const u = t - x.t0; let H = null, I = null;
   const svg = scene(x, t, {
@@ -95,11 +96,12 @@ function shot1(t, x) {
     extra: { get mid() { return gather(GR(u), [66, 92, 118, 146, 172, 196], GY(CUR) - 48, 2) + gather(GL(u), [-14, 12, 38, 66, 94, 120], GY(CUR) - 40, 0); } },
     lusca: (c) => {
       I = c.info.boy; const { elbow, wrist } = nearArm(I), wy = c.wl(wrist[0]);
-      H = openHand(wrist, 90 + 7 * Math.cos(2.1 * t + 0.6), HAND1, I.at.k, { t, side: 1, ...C });
+      H = openHand(wrist, 90 + 7 * Math.cos(2.1 * t + 0.6), HAND1, I.at.k, { t, side: 1, spread: 1.25, ...C });
       const tip = (tt) => [TRAIL(tt) + 4, H.tips[1][1]];
       const ring = SEA.rings([{ x: wrist[0], y: wy, k: 26, t0: -0.9, n: 2, life: 1.6 }, { x: wrist[0], y: wy, k: 26, t0: 0.1, n: 2, life: 1.6 }, { x: wrist[0], y: wy, k: 26, t0: 1.1, n: 2, life: 1.6 }], t);
       const arm = armFront(I, c.gun(103).y - 3), line = between(c.info.boy, "R", c.info.papa, "L", t, { sag: 90, avoid: c.faces.map((f) => ({ x: f.x, y: f.y, r: 1.1 * Math.max(f.rx, f.ry) })), k: I.at.k });
-      return { below: K.crowd(12, 41, null, u, { tip, heroK: 172, gap: (tt) => lerp(140, 60, sm(tt / 1.7)), rise: 1 }).svg + SEA.under(arm + H.svg, c.S, t, { y0: 900, y1: 1300, x0: 0, x1: 1080 }), front: line.back + arm + H.svg + line.front + ring };
+      const crowd = K.crowd(12, 41, null, u, { tip, heroK: 172, gap: (tt) => lerp(140, GAP1, sm(tt / 1.7)), rise: 1 });
+      return { below: crowd.svg + SEA.under(arm + H.svg, c.S, t, { y0: 900, y1: 1300, x0: 0, x1: 1080 }), front: line.back + arm + H.svg + line.front + ring };
     },
   });
   return noMitten(svg, I);
@@ -142,6 +144,6 @@ function shot2(t, x) {
     },
   });
   // close up, the sea's far foam ring shows as one steep streak beside his arm: the steep pieces of the glint path are left out (the flat glints stay)
-  return noMitten(svg, I).replace(/(<path d=")([^"]*)(" fill="#[0-9a-f]{6}" opacity="0.6"\/>)/g, (m, a, d, b) => a + d.split(/(?=M)/).filter((q) => { const y = nums(q).filter((_, j) => j % 2); return Math.max(...y) - Math.min(...y) < 34; }).join("") + b);
+  return noMitten(svg, I).replace(/(<path d=")([^"]*)(" fill="#[0-9a-f]{6}" opacity="0.[69]"\/>)/g, (m, a, d, b) => /[a-zHVQL]/.test(d) ? m : a + d.split(/(?=M)/).filter((q) => { const y = nums(q).filter((_, j) => j % 2); return Math.max(...y) - Math.min(...y) < 34; }).join("") + b);
 }
 export const shots = [{ shot: 1, draw: shot1 }, { shot: 2, draw: shot2 }];
