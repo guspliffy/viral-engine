@@ -3,7 +3,7 @@ stage: design
 WHY: June is in 34 of 36 shots. The moves that decide the film: she pushes a jammed door against them (1-6), pushes the blanket out at arm's length (15), kneels and wraps the girl (19), her hand is held, let go, she falls back and kicks the door
 shut (20), and 23 seconds pressed into the coats, eyes shut, somebody's hand in hers (29-36).
 DESIGN: C/design/DESIGN.md sections 2, 5, 7; C/STORY.md rows 1-6, 15, 16, 18-20, 26, 29-36; times C/timing.json. TARGET (look once): C/design/ref/key-I1.small.jpg (pushing), key-I5.small.jpg (kneeling, hand on hand), key-I9.try2.small.jpg (closet).
-READ: C/briefs/COMMON.md; stock/ACTIONS.md; stock/README.md via grep; the headers (lines 1-60) of stock/hold.mjs, life.mjs, feet.mjs, turn.mjs; the usage headers of cast/black-eyed.mjs (pts, sitStep, letGo, takeHand, closetStand), legend-bek-door.mjs (hand anchors), legend-bek-props.mjs
+READ: C/briefs/COMMON.md (its last section: the finer finish); stock/ACTIONS.md; stock/README.md via grep; the headers (lines 1-60) of stock/hold.mjs, life.mjs, feet.mjs, turn.mjs; the usage headers of cast/black-eyed.mjs (pts, sitStep, letGo, takeHand, closetStand), legend-bek-door.mjs (hand anchors), legend-bek-props.mjs
 (blanket states), legend-bek-world.mjs (views, spots). More as slices.
 OWN: tools/svg2d/lib/folklore/stock/doorway.mjs, stock/proof/doorway.mjs, C/proof/bek-contact.mjs, append-only rows in stock/ACTIONS.md + README.md.
 BUILD `dw(name, J, t, o)` -> { pose, yaw, x, dur, pts }; screen targets (o.hands etc.) come from the door / closet anchors; live() idle on top (hands that touch are pinned); June pants (o.pant 0..1: chest and shoulders):

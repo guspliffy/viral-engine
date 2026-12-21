@@ -34,3 +34,12 @@
 - COMMIT after the first write and each item: git add <own>; git commit -m "wip <task> black-eyed" -- <own paths>. Never push,
   never git add -A. On .git/index.lock wait 2 s, retry once. Never edit HANDOFF.md, NOTES.md or another agent's file.
 - REPORT: STATUS / FILES / CHECKS / ASSUMPTIONS / NOTES / COMMITS / LEARNED, at most 200 words.
+
+## The finer finish (PR #523, merged into this branch 22:47 Berlin): use it
+- People: `preset(name, { owner, fine: { light: { from: [x, y], col, a } } })` (stock/fine.mjs header; eyes stay the plain ones, Jonny's pick).
+  New hair / garments must draw well WITH fine: true (folds, strands, shoulders); proof both states only if a slot needs it.
+- Sets: the finished string goes through `dressSet(svg, LB.M, { map })` (grain, stone, weave by palette key: LB keys are ours, so pass the
+  map for wall, door, floor, coats ...) + `lightRoom()`; people throw `castShadow()`; `motes()` for dust, `mist()` outside. The two children's clothes: `dress()`
+  (weave on the coats) or fineArt(). Header: tools/svg2d/lib/folklore/finish.mjs; worked example: folklore/proof/fine-board.mjs.
+- Do not use A.run seen from the front or back (arms cross over the body; a fix is coming). Lying and hugging poses are unproven with fine: look at them.
+- Watch the budgets (700 KB a frame): the finish adds marks; use `max` / `min` options.

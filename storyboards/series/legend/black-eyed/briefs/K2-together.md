@@ -3,7 +3,7 @@ stage: design
 WHY: the film's warmth and its two "NO!" moments: June claps her hand over Sam's mouth, he hangs on her arm, he warms her frozen hand, and in the dark a hand is taken. Two bodies touching
 is where stock figures glitch: hands must rest ON the other body, nothing passes through, faces stay visible.
 DESIGN: C/design/DESIGN.md sections 2, 5; C/STORY.md rows 7, 8, 11, 17, 21-25, 28; times C/timing.json (shots, cues). TARGET (look once): C/design/ref/key-I4.small.jpg (held tight, from behind), key-I5.small.jpg (Sam at her shoulder).
-READ: C/briefs/COMMON.md; stock/ACTIONS.md; stock/README.md via grep; the headers (lines 1-60) of stock/embrace.mjs, hold.mjs, life.mjs, feet.mjs; stock/presets.mjs entries girl-june, boy-sam; the headers of legend-bek-world.mjs and
+READ: C/briefs/COMMON.md (its last section: the finer finish); stock/ACTIONS.md; stock/README.md via grep; the headers (lines 1-60) of stock/embrace.mjs, hold.mjs, life.mjs, feet.mjs; stock/presets.mjs entries girl-june, boy-sam; the headers of legend-bek-world.mjs and
 legend-bek-props.mjs (blanket cape on Sam, phone). More as grep -n + slices (embrace.mjs is the working example of two people in one move).
 OWN: tools/svg2d/lib/folklore/stock/siblings.mjs, stock/proof/siblings.mjs, append-only rows in stock/ACTIONS.md + README.md.
 BUILD `sib(name, J, S, t, o)` -> { J: { pose, yaw, x }, S: {...}, order, dur, pts } + `drawSib(june, sam, s, at)` (draws both in the right order, hand layers between, cape via o.cape). k of Sam = 23 / 28 of June's at the same depth. Every move: from the rest stand, its action, a hold
