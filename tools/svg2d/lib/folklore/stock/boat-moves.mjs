@@ -60,7 +60,7 @@ import { INK, shape, smoothD, line, uid } from "./draw.mjs";
 import { drawStock } from "./stock.mjs";
 import { drawLayered } from "./layers.mjs";
 
-const ELB = [0.6, -0.45, -0.3];   // rowSeat: the elbows' pole from the middle of the arm (hh, figure frame): out, down, back
+const ELB = [0.6, -0.45, -0.3];   // ripRope: the near elbow goes out, down and back (figure frame)
 const LAPPOLE = [0.75, -0.5, -0.55];   // the idle elbows of leanOver
 const ease = smooth, sdOf = (S) => (S === "L" ? 1 : -1), TAU = Math.PI * 2;
 const HH_CM = 25.5;
@@ -81,31 +81,45 @@ function toFig(sp, at, Y, pivot, cz = 0) {
   return unproject(u, { ...at, dz: 0 }, Y, cz);
 }
 const GRIP = { hold: 0.37, open: 0.44 };   // the mitten's grip point past the wrist, x P.hand, along the drawn forearm (draw.mjs mitten)
+// An arm that comes TOWARD the camera (a rower from the front) is short on the screen; the stock's flat arm is always full length, so its elbow swung across the chest like a sling. pose.hands[S].fore 0.5..1 = the
+// arm's drawn length (elbow side `elbowSide`), read by a wrapper round THIS person's fig.solve (put on once, only by lockHand): poses without `fore` are untouched, whoever draws them.
+function foreArms(person) {
+  if (person.fig.foreArms) return; const orig = person.fig.solve, P = person.fig.P; person.fig.foreArms = true;
+  person.fig.solve = (pose, at) => {
+    const R = orig(pose, at), k = at?.k ?? 100;
+    for (const S of ["L", "R"]) {
+      const h = pose?.hands?.[S], f = h?.fore ?? 1; if (f > 0.999) continue;
+      const sh = R.P["shoulder" + S], wr = R.P["wrist" + S], L1 = P.ua * k * f, L2 = P.fa * k * f, dx = wr[0] - sh[0], dy = wr[1] - sh[1], D0 = Math.hypot(dx, dy) || 1, D = clamp(D0, Math.abs(L1 - L2) + 0.01 * k, 0.999 * (L1 + L2)), u = [dx / D0, dy / D0], a = (L1 * L1 - L2 * L2 + D * D) / (2 * D), q = h.elbowSide * Math.sqrt(Math.max(0, L1 * L1 - a * a));
+      const el = [sh[0] + u[0] * a - u[1] * q, sh[1] + u[1] * a + u[0] * q], w = [sh[0] + u[0] * D, sh[1] + u[1] * D], l = Math.hypot(w[0] - el[0], w[1] - el[1]) || 1, H = P.hand * k, past = (v) => [w[0] + (w[0] - el[0]) / l * v * H, w[1] + (w[1] - el[1]) / l * v * H], own = `${person.fig.owner ?? person.owner}.${S}`;
+      R.P["elbow" + S] = [el[0], el[1], R.P["elbow" + S][2]]; R.P["wrist" + S] = [w[0], w[1], wr[2]];
+      const A = globalThis.__ARMLOG?.findLast?.((e) => e.owner === own), G = globalThis.__HANDLOG?.findLast?.((e) => e.owner === own);
+      if (A) Object.assign(A, { elbow: el, wrist: w, cuff: w, glove: w, fore: +f.toFixed(3) }); if (G) Object.assign(G, { wrist: w, tip: past(0.74), grip: past(GRIP[h.pose] ?? 0.37) });
+    }
+    return R;
+  };
+}
 // the hand's grip point ON the screen point `px`, every frame, whatever the elbow does (reachTo solves for its own elbow: a pole set afterwards moved the grip 55 px off the oar). The stock draws an arm FLAT at
 // full length (folklimbs flatArm): so it is solved here in the picture plane, through the shoulder's depth.
 //   o = { at, Y, pivot, pole [out, up, fwd] (figure frame; out = away from the body's middle) or bend [x, y] (a screen direction): the side the elbow goes to, pose "hold", cap 0.97, dz (hh, + = toward the camera:
-//         the arm's depth, so a far arm can come before the trunk), touch } -> how far the grip falls short (hh)
+//         the arm's depth, so a far arm can come before the trunk), touch, person + elbowDeg (the arm may come toward the camera: drawn as short as keeps the elbow no tighter than elbowDeg, at least 0.52) } -> how far the grip falls short (hh)
 function lockHand(P, pose, S, px, o) {
   const { at, Y, pivot = pose.root } = o, k = at.k, sd = sdOf(S), T = torso(pose, P), sh3 = S === "L" ? T.sL : T.sR, pj = (q) => project(q, at, Y, pivot), sh = pj(sh3), cz = sh[2] + (o.dz ?? 0);
-  const L1 = P.ua * k, L2 = P.fa * k, La = (o.cap ?? 0.97) * (L1 + L2), g = o.wrist ? 0 : (GRIP[o.pose ?? "hold"] ?? 0.37) * P.hand * k, c = Math.cos(Y * D2R), si = Math.sin(Y * D2R), q = o.pole ?? [0.45, -0.4, -0.25];
+  const D1 = Math.hypot(px[0] - sh[0], px[1] - sh[1]), g = o.wrist ? 0 : (GRIP[o.pose ?? "hold"] ?? 0.37) * P.hand * k, c = Math.cos(Y * D2R), si = Math.sin(Y * D2R), q = o.pole ?? [0.45, -0.4, -0.25];
   const bd = typeof o.bend === "function" ? o.bend() : o.bend ?? [sd * q[0] * c + q[2] * si, -q[1]];
-  let wp = [px[0], px[1]], el = null, wr = null, side = 0, short = 0;
-  for (let i = 0; i < 14; i++) {
-    const dx = wp[0] - sh[0], dy = wp[1] - sh[1], D0 = Math.hypot(dx, dy) || 1, D = clamp(D0, Math.abs(L1 - L2) + 0.12 * k, La), u = [dx / D0, dy / D0], nn = [-u[1], u[0]];
-    if (!side) side = nn[0] * bd[0] + nn[1] * bd[1] >= 0 ? 1 : -1;
-    const A1 = (L1 * L1 - L2 * L2 + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - A1 * A1));
-    el = [sh[0] + u[0] * A1 + nn[0] * h * side, sh[1] + u[1] * A1 + nn[1] * h * side]; wr = [sh[0] + u[0] * D, sh[1] + u[1] * D];
-    const l = Math.hypot(wr[0] - el[0], wr[1] - el[1]) || 1, ex = px[0] - wr[0] - (wr[0] - el[0]) / l * g, ey = px[1] - wr[1] - (wr[1] - el[1]) / l * g;
-    short = Math.hypot(ex, ey) / k; if (short < 0.002) break;
-    const nx = [wp[0] + 0.8 * ex, wp[1] + 0.8 * ey], dn = Math.hypot(nx[0] - sh[0], nx[1] - sh[1]);
-    wp = dn > La * 1.02 ? [sh[0] + (nx[0] - sh[0]) / dn * La * 1.02, sh[1] + (nx[1] - sh[1]) / dn * La * 1.02] : nx;
-  }
+  let f = 1;
+  if (o.person && o.elbowDeg) { const c1 = Math.cos(o.elbowDeg * D2R), far = (v) => { const a = P.ua * k * v, b = P.fa * k * v + g; return Math.sqrt(a * a + b * b - 2 * a * b * c1); }; let a = 0.52, b = 1; if (far(a) >= D1) f = a; else if (far(1) > D1) { for (let i = 0; i < 20; i++) { const m = (a + b) / 2; if (far(m) > D1) b = m; else a = m; } f = a; } foreArms(o.person); }
+  const L1 = P.ua * k * f, L2 = P.fa * k * f, La = (o.cap ?? 0.97) * (L1 + L2);
+  // the grip lies on the forearm's own line, g past the wrist: two bones, the second one fa + g long
+  const B = L2 + g, dx = px[0] - sh[0], dy = px[1] - sh[1], D0 = Math.hypot(dx, dy) || 1, D = clamp(D0, Math.abs(L1 - B) + 0.05 * k, La + g), u = [dx / D0, dy / D0], nn = [-u[1], u[0]]; let side = nn[0] * bd[0] + nn[1] * bd[1] >= 0 ? 1 : -1;
+  const A1 = (L1 * L1 - B * B + D * D) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - A1 * A1)); if (px[1] > sh[1] && u[1] * A1 + nn[1] * h * side < -0.1 * k) side = -side;   // never an elbow over the shoulder of a low hand (folklimbs would flip it)
+  const el = [sh[0] + u[0] * A1 + nn[0] * h * side, sh[1] + u[1] * A1 + nn[1] * h * side];
+  const gr = [sh[0] + u[0] * D, sh[1] + u[1] * D], wr = [el[0] + (gr[0] - el[0]) * L2 / B, el[1] + (gr[1] - el[1]) * L2 / B], short = Math.max(0, D0 - D) / k;
   const w3 = toFig(wr, at, Y, pivot, cz); let e3 = toFig(el, at, Y, pivot, cz);
   if (w3[1] < sh3[1] && e3[1] > sh3[1] - 0.2) {   // folklimbs lowers a pole that stands higher than that: give it one on the same side of the arm that is low enough
     const f = toFig([el[0] * 2 - sh[0], el[1] * 2 - sh[1]], at, Y, pivot, cz), ax = sub(w3, sh3), t1 = -1 / (ax[1] || -1e-3), on = add(sh3, mul(ax, t1)), nrm = sub(f, add(sh3, mul(ax, ((f[0] - sh3[0]) * ax[0] + (f[1] - sh3[1]) * ax[1] + (f[2] - sh3[2]) * ax[2]) / (len(ax) ** 2 || 1))));
     const flat = [nrm[0], 0, nrm[2]]; e3 = add(on, mul(unit(flat), 3));
   }
-  pose.hands = { ...pose.hands, [S]: { at: w3, elbow: e3, pose: o.pose ?? "hold", ...(o.touch ? { touch: o.touch } : {}) } };
+  pose.hands = { ...pose.hands, [S]: { at: w3, elbow: e3, pose: o.pose ?? "hold", ...(f < 0.999 ? { fore: f, elbowSide: side } : {}), ...(o.touch ? { touch: o.touch } : {}) } };
   return short;
 }
 // the legs of a sitter: soles flat on the boards `drop` hh under the seat, shins `lean` deg off upright, knees apart (`splay` deg: two separate thighs), toes turned to the camera in a front view
@@ -239,7 +253,7 @@ export function rowSeat(A, t, o = {}) {
   let lean = 0;
   for (let i = 0; i < 2; i++) {
     p.pitch = idle + r * (pitchRow - idle) + lean; p.head = { ...p.head, nod: clamp(-0.9 * p.pitch, -40, 50) };
-    const sh = [near, far].map((S, j) => lockHand(P, p, S, grips[j], { at, Y, ...(j && Math.abs(Math.sin(Y * D2R)) < 0.94 ? { bend: [-Math.sign(Math.sin(Y * D2R)) || 1, 0.15] } : { pole: ELB }), touch: { id: "oar" } }));
+    const sh = [near, far].map((S, j) => lockHand(P, p, S, grips[j], { at, Y, ...(j && Math.abs(Math.sin(Y * D2R)) < 0.94 ? { bend: [-Math.sign(Math.sin(Y * D2R)) || 1, 0.15] } : { bend: [j ? 0 : -0.35 * Math.sign(Math.sin(Y * D2R)), 1] }), ...(Math.abs(Math.sin(Y * D2R)) < 0.8 ? { person: A.person, elbowDeg: j ? 125 : 100 } : {}), touch: { id: "oar" } }));
     if (i === 0) { lean = Math.min(16, 26 * Math.max(...sh)); if (lean < 0.05) break; }
   }
   const s = finish(A, p, Y, at, { near, far, grips, oarlocks: g.oarlocks, phase: g.phase, row: r });
@@ -425,7 +439,7 @@ export function kneelTo(A, t, o = {}) {
   const p0 = clone(A.rest(t).pose), p1 = clone(kneelEnd(A, d)), p = clone(p0), J1 = solve(p1, P).J;
   const st = ease(v / 0.5), dn = ease((v - 0.12) / 0.8), dip = v > 0.86 ? 0.05 * Math.sin(Math.PI * clamp((v - 0.86) / 0.14 * 0.999)) : 0;
   p.yaw = 0; p.root = [lerp(p0.root[0], p1.root[0], dn), lerp(p0.root[1], p1.root[1], dn) - dip, lerp(p0.root[2], p1.root[2], ease(v / 0.75))];
-  p.pitch = lerp(p0.pitch ?? 0, 4, dn) + 11 * Math.sin(Math.PI * clamp(v / 0.95)); p.side = lerp(p0.side ?? 0, 0, dn); p.roll = lerp(p0.roll ?? 0, 0, dn); p.twist = 0; p.bend = 0;
+  p.pitch = lerp(p0.pitch ?? 0, 4, dn) + 7 * Math.sin(Math.PI * clamp(v / 0.95)); p.side = lerp(p0.side ?? 0, 0, dn); p.roll = lerp(p0.roll ?? 0, 0, dn); p.twist = 0; p.bend = 0;
   p.feet = {}; p.legPoles = {};
   for (const S of ["L", "R"]) {
     const a = p0.feet[S], b = p1.feet[S], u = S === near ? st : ease((v - 0.5) / 0.35), m = len(sub(a.ball, b.ball)) > 0.04, lift = m ? (S === near ? 0.3 : 0.1) * Math.sin(Math.PI * u) : 0;
