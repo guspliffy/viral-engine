@@ -1,0 +1,2 @@
+# T4 thread proof: the only leg finding is the STOCK child's kneel seen at yaw 90 (the harness overrides the yaw to test the loops at 90); the thread draws no limbs.
+intended ankle-kneel FOOT_UP kid.R#1  stock kneel, rear foot at the lowering moment seen in profile (yaw 90 override); not the thread's, the loops stay on the shin

@@ -1,0 +1,5 @@
+# Jorōgumo proof board "woman" (X3 design fix, 11 Dec 2026): looked at on sheets/joro-woman-fix.jpg and joro-hold-fix.jpg.
+intended poses ARM_RATIO joro*   hands "palms" (FABLE-CHECK 10): the forearm comes FORWARD at the lens and is drawn at 0.22-0.3 of its length; the upper arm hangs at her side
+intended poses HAND_SIZE joro*   the same palms: the open mitten points at the lens too (handF 0.62), palm up under the axe handle
+intended hold ARM_RATIO joro*    the same palms, close (k 170)
+intended hold HAND_SIZE joro*    the same palms, close (k 170)

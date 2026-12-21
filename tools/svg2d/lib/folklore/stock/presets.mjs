@@ -39,6 +39,11 @@
 //                     layers crossCollar, hairPin, beltGourd, backSword. Open stern eyes, trim band 0.10 on cuffs + hem. Use k = 1.06 x the man's. (Painted Skin, key I10)
 //   beggar-rags       man square/wild/beard/nightshirt (palette linen): the madman: filthy linen nightshirt with 7 hem teeth, 3 patches, rope belt, one sleeve torn to
 //                     the elbow, 3 soot smudges, bare feet; layer rags (person.ragArm "R" | "L"). (Painted Skin)
+//   girl-redskirt     child round/bob/plain/blusa (palette redskirt): white blouse, 7 grey-white neck dots, red skirt to mid shin with a darker hem band, barefoot (layer toes: k >= 150), skin
+//                     #f2d6bf, black bob. Day clothes, girl of 8.                                           (Jorogumo girl, DESIGN 3)
+//   girl-palenight    same head / nightshirt (palette palenight): pale lilac knee nightshirt, barefoot, layer toes (close shots).   (Jorogumo girl, night)
+//   man-woodcutter    man square/short/clean/tunic (palette woodcutter): indigo work shirt, dark sash, grey trousers, dark boots, layer tenugui (cream towel round the head, small knot, two tails,
+//                     indigo dots). Her father.                                                              (Jorogumo, key I6)
 // Expressions are the stock ones (pose.expr); EXPR keeps the story mappings the videos used, as a starting point.
 import { makeStock, SLOTS } from "./stock.mjs";
 
@@ -104,6 +109,13 @@ const DEFS = {
   "beggar-rags": () => ["man", { head: "square", hair: "wild", face: "beard", garment: "nightshirt", palette: "linen",
     colours: { ...bare({ skin: "#c99872", skinS: "#a97a58" }), hair: "#2a2228", hairS: "#1a1418", top: "#8a7a5c", topS: "#665a42", patch: "#5c6a6e", smudge: "#7a5c44", rope: "#a08a5c", ropeS: "#7c6a44", button: "#665a42" } },
     ["rags"]],
+  // ---- Jorogumo (K1, 11 Dec 2026; DESIGN 3): the girl by day / night (same head), her father the woodcutter. Grandma = granny-kappogi as is.
+  "girl-redskirt": () => ["child", { head: "round", hair: "bobFull", face: "plain", garment: "blusa", palette: "redskirt",
+    colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
+  "girl-palenight": () => ["child", { head: "round", hair: "bobFull", face: "plain", garment: "nightshirt", palette: "palenight",
+    colours: { blush: "#e7a39a", mouth: "#8a3a46", hair: "#15111c", hairS: "#0d0a14", sheen: "#3d3350" } }, ["toes"]],
+  "man-woodcutter": () => ["man", { head: "square", hair: "short", face: "clean", garment: "tunic", palette: "woodcutter",
+    colours: {} }, ["tenugui"]],
 };
 export const PRESETS = Object.keys(DEFS);
 
