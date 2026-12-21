@@ -25,7 +25,7 @@ function reach(A, st, S, to, u, t0, t1, o = {}) {
 function placeWrist(c, who, yaw, k, side, target) {
   const s0 = c.seatAt(P[who], [...twoK[who], 24], { k }), A = who === "papa" ? Ap : Ab; let seat = s0.seat.slice();
   for (let i = 0; i < 3; i++) {
-    const st = stiffSit(A, 0, { k, yaw, seat, floor: s0.floor + (seat[1] - s0.seat[1]), shake: 0, hands: "knees" }), w = lim(who, st, side).wrist;
+    const st = stiffSit(A, 0, { k, yaw, seat, floor: s0.floor + (seat[1] - s0.seat[1]), shake: 0, hands: "knees" }), w = wristLoop(P[who], st.pose, st.at, side, { k }).start;   // the spec's px are the wrist LOOPS (on the forearm band), not the joint
     seat = [seat[0] + target[0] - w[0], seat[1] + target[1] - w[1]];
   }
   return { seat, k, floor: s0.floor + (seat[1] - s0.seat[1]) };
@@ -55,7 +55,7 @@ const kpt = (c, p) => { const s = knotS(c); return [KC[0] + (p[0] - KC[0]) * s, 
 function place14(c) {
   if (c.x.fr === "A") return { papa: c.seatAt(P.papa, [...twoK.papa, 24], {}), boy: c.seatAt(P.boy, [...twoK.boy, 24], {}) };
   const k = 527 * knotS(c);
-  return { papa: placeWrist(c, "papa", 35, k, "L", kpt(c, [352, 820])), boy: placeWrist(c, "boy", -35, k, "R", kpt(c, [766, 825])) };
+  return { papa: placeWrist(c, "papa", 35, k, "L", kpt(c, [352, 750])), boy: placeWrist(c, "boy", -35, k, "R", kpt(c, [766, 825])) };
 }
 const restGrip = (who, st, S) => { const l = lim(who, st, S), d = [l.wrist[0] - l.elbow[0], l.wrist[1] - l.elbow[1]], n = Math.hypot(...d) || 1, g = 0.4 * P[who].fig.P.hand * st.at.k; return [l.wrist[0] + d[0] / n * g, l.wrist[1] + d[1] / n * g]; };
 const papa14 = (fr) => live(P.papa, sitter("papa", { yaw: 35, expr: "tender", shake: 0, tweak: (st, u) => {
@@ -82,10 +82,10 @@ const boy14 = (fr) => live(P.boy, sitter("boy", { yaw: -35, expr: "wonder", shak
   }
   return aim(st, "boy");
 } }), { seed: 7, amount: 0.5, idle: 1, listen: [{ at: 0.35, to: 2.8, toward: -80, tilt: 3, beats: [1.0, 1.8] }] });
-const HOLD = (c, st) => { const w = lim("papa", st, "L").wrist, d = ROPE14(c, st).dirH; return [w[0] + d[0] * 60 * knotS(c), w[1] + d[1] * 60 * knotS(c)]; };
+const HOLD = (c, st) => { const R = ROPE14(c, st), s0 = R.start; return [s0[0] + R.dirH[0] * 60 * R.s, s0[1] + R.dirH[1] * 60 * R.s]; };   // 60 px along his line from his loop
 const ROPE14 = (c, st) => {   // the coil and the two lines in px of the insert
-  const s = knotS(c), C = kpt(c, [536, 1161]), w = lim("papa", st, "L").wrist, cl = [C[0] - 120 * s, C[1] - 15 * s], dx = cl[0] - w[0], dy = cl[1] - w[1], n = Math.hypot(dx, dy) || 1;
-  return { C, s, cl, cr: [C[0] + 120 * s, C[1] - 15 * s], dirH: [dx / n, dy / n] };
+  const s = knotS(c), C = kpt(c, [536, 1161]), w = wristLoop(P.papa, st.pose, st.at, "L", { k: st.at.k }).start, cl = [C[0] - 120 * s, C[1] - 15 * s], dx = cl[0] - w[0], dy = cl[1] - w[1], n = Math.hypot(dx, dy) || 1;
+  return { C, s, start: w, cl, cr: [C[0] + 120 * s, C[1] - 15 * s], dirH: [dx / n, dy / n] };
 };
 const L14 = { A: { papa: papa14("A"), boy: boy14("A") }, B: { papa: papa14("B"), boy: boy14("B") } };
 function shot14(t, x) {
@@ -94,7 +94,7 @@ function shot14(t, x) {
     boy: (c) => { CUR = c; PL = place14(c); return (BOY = Ls.boy(u)); }, papa: (c) => { CUR = c; return Ls.papa(u); },
     lusca: !B ? undefined : (c) => {
       const pi = c.info.papa, bi = c.info.boy, a = wristLoop(P.papa, pi.pose, pi.at, "L", { k: pi.at.k }), b = wristLoop(P.boy, bi.pose, bi.at, "R", { k: bi.at.k }), R = ROPE14(c, pi.st), s = R.s, kk = pi.at.k;
-      const hp = [R.cl[0] - (R.cl[0] - a.start[0]) * 0.55 + papaDx(u), a.start[1] + (R.cl[1] - a.start[1]) * 0.55 + 10 * s];   // the rope under his right hand
+      const h0 = HOLD(c, pi.st), hp = [h0[0] + papaDx(u), h0[1]];   // the rope under his right hand
       const j = boyJerk(u), start = a.start, s2 = [b.start[0] + j, b.start[1]];
       const ku = TUG.map((tt) => (u - tt) / (8 / 30)).find((q) => q > 0 && q < 1.05), tug = ku != null;
       const q1 = [start, [lerp(start[0], hp[0], 0.5), lerp(start[1], hp[1], 0.5) + 6 * s], hp, [lerp(hp[0], R.cl[0], 0.5), lerp(hp[1], R.cl[1], 0.5) + 28 * s], R.cl];
@@ -153,7 +153,7 @@ const papa16 = live(P.papa, sitter("papa", { yaw: 35, expr: "held", shake: 0.15,
 const boy16 = live(P.boy, sitter("boy", { yaw: -35, expr: "held", shake: 0.15, tweak: (st, u) => { head(st, { yaw: gaze("boy", u), nod: 0 }); return aim(st, "boy"); } }), { seed: 7, amount: 0.15, idle: 0 });
 function shot16(t, x) {
   const u = t - x.t0;
-  return scene(x, t, { zoom: { s: 1.5, x: 540, y: 1150, to: [540, 1100] }, shake: knock(t),
+  return scene(x, t, { zoom: { s: 1.5, x: 540, y: 1150, to: [540, 1100] }, shake: knock(t), bubbles: false,
     boy: (c) => { CUR = c; PL = place16(c, u); return (BOY = boy16(u)); }, papa: (c) => { CUR = c; return papa16(u); },
     lusca: (c) => c.rim(HANDS16.map(([side, X, tb], i) => ({ side, X, t0: tb - x.t0, seed: 3 + i }))) });
 }
