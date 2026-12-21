@@ -11,3 +11,4 @@ Every frame still at the spec's framing (timing.json `frames`), under 600 KB. li
 7. Every `SEA.sea` call passes `mood: false` (the board or the proof frame sets the mood first, from timing.json `sets.mood`).
 8. From F1c: `rim(..., { roots: [[x, y] | { root, rootDir, via, path }] })`, `closeOnRope({ wide: 450 })`, `rippedOff({ wide: 420, gap: 60 })`.
 9. From F1e: net: the draped part needs `part: "over"` after b.front (your netHeap call hides it now); `b.rim(who)` + `LAMP` for lightPeople; spare coil `o.coil`; one small mauve slab by the pale hand is left in 19.
+10. From F1b: `floor` (boards' y px) for rowSeat, stiffSit, ripRope = flat soles; draw `state.after` AFTER the oar or rope (8A, 10: oars.front hides the far fist).
