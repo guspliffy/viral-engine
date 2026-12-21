@@ -22,8 +22,7 @@ import { smooth, lerp } from "../../../kit/skeleton.mjs";
 
 export const W = 1080, H = 1920, FPS = 12, HEAD = "";
 const ease = smooth, INK = "#1a1020", BG = "#2d2644", WOOD = "#8a6a40", WOOD2 = "#a98558", WATER = "#2a7a86", SAND = "#c8ad7f", MAG = "#ff2bd6", CY = "#2bd4ff";
-// stand-ins (B4 owns boy-fisher / papa-fisher): child round + tunic, man-woodcutter
-const boy = preset("sister-nightshirt", { owner: "boy" }), papa = preset("man-woodcutter", { owner: "papa" });
+const boy = preset("boy-fisher", { owner: "boy" }), papa = preset("papa-fisher", { owner: "papa" });
 const AC = { 1: actor(boy, { dir: 1 }), "-1": actor(boy, { dir: -1 }) }, AM = { 1: actor(papa, { dir: 1 }), "-1": actor(papa, { dir: -1 }) };
 const ac = (d) => AC[d], am = (d) => AM[d];
 const K = 110;
@@ -164,6 +163,11 @@ if (process.env.BM_SHEET) {
     await p2.goto(`file://${dir}/s.html`, { waitUntil: "load" }); await p2.screenshot({ path: `${outDir}/${name}`, type: "jpeg", quality: 88 }); await p2.close(); console.log(`${outDir}/${name}`);
   };
   const frames = async (id, n, u0 = 0, u1 = null) => { const sh = SHOTS.find((s) => s.id === id), a = u0, b = u1 ?? sh.dur, out = []; for (let i = 0; i < n; i++) out.push(await cell(sh, +(a + (b - a) * (i / (n - 1))).toFixed(2))); return out; };
+  // BM_SHEET=cells BM_CELLS="id@t,id@t" BM_COLS=4 BM_CW=300 BM_CH=200: a quick look at single frames -> cells.jpg
+  if (process.env.BM_CELLS) {
+    const cs = []; for (const q of process.env.BM_CELLS.split(",")) { const [id, u] = q.split("@"), sh = SHOTS.find((s) => s.id === id); cs.push(await cell(sh, +u)); }
+    await tile(cs, +(process.env.BM_COLS ?? 4), +(process.env.BM_CW ?? 300), +(process.env.BM_CH ?? 200), "cells.jpg"); await br.close(); process.exit(0);
+  }
   await tile([...(await frames("lean.profR", 8, 0, 4.2)), ...(await frames("row.prof", 8, 0.4, 7.6)), ...(await frames("row.34", 8, 0.4, 7.6))], 4, 300, 200, "movesA.jpg");
   await tile([...(await frames("stiff", 8, 0.3, 4.2)), ...(await frames("claw.boy", 4, 0, 3.1)), ...(await frames("claw.papa", 4, 0, 3.1)), ...(await frames("pull", 8, 0.2, 6.1))], 4, 300, 200, "movesB.jpg");
   const pick = async (id, ts) => { const sh = SHOTS.find((q) => q.id === id), out = []; for (const u of ts) out.push(await cell(sh, u)); return out; };
