@@ -1,0 +1,191 @@
+{
+ "_about": "The Doppelgänger (Germany), 'not home yet', folklore recipe A, v2 21 Dec 2026 (v1 + swipe review 1). Speakers: V the girl telling the story (first person), C the girl at the door, K the girl inside, B both girls at once (one read, doubled in the mix), all one voice; M Mama, F Papa. VoxCPM2. Say DOP-pel-gheng-er. Never write the word 'whisper' in a tone.",
+ "voices": {
+  "V": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of nine telling a secret, close, calm, clear, not cute"
+  },
+  "C": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of nine, cold and scared"
+  },
+  "K": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of nine, puzzled, a little afraid"
+  },
+  "B": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of nine, clear and plain"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of about 32, warm, frightened"
+  },
+  "F": {
+   "ref": "engine/voice/targets/dad-ref.wav",
+   "style": "a father of about 38, serious",
+   "af": "highpass=f=90,treble=g=7:f=2400,equalizer=f=4500:t=q:w=1:g=3"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "V",
+   "I'm not home yet. But I'm already inside.",
+   "quiet, close, a small stop between the sentences"
+  ],
+  [
+   "L02",
+   "V",
+   "She has my face. My chair. My mama.",
+   "slow, uneasy, each one a little colder"
+  ],
+  [
+   "L03",
+   "V",
+   "A Doppelgänger. When you meet yours, one of you is gone before the last candle goes out.",
+   "low, serious, like a rule learned by heart"
+  ],
+  [
+   "L04",
+   "V",
+   "I knock. They can't hear me.",
+   "small, puzzled"
+  ],
+  [
+   "L05",
+   "K",
+   "Mama... my reflection isn't doing what I do.",
+   "quiet, puzzled, afraid"
+  ],
+  [
+   "L06",
+   "C",
+   "Mama! It's me!",
+   "shouted with relief"
+  ],
+  [
+   "L07",
+   "M",
+   "My Klara has been here all evening.",
+   "cold, frightened, firm"
+  ],
+  [
+   "L08",
+   "C",
+   "I only went out for wood!",
+   "crying, desperate"
+  ],
+  [
+   "L09",
+   "F",
+   "And what if she's telling the truth?",
+   "quiet, shaken"
+  ],
+  [
+   "L10",
+   "M",
+   "What did you break, and never tell me?",
+   "slow, testing, afraid of the answer"
+  ],
+  [
+   "L11",
+   "B",
+   "Your blue cup.",
+   "plain, a little guilty"
+  ],
+  [
+   "L12",
+   "F",
+   "The mirror! Doppelgängers have no reflection.",
+   "sudden idea, urgent"
+  ],
+  [
+   "L13",
+   "V",
+   "Good. Now they'll see.",
+   "relieved, sure"
+  ],
+  [
+   "L14",
+   "V",
+   "Only one of us is in it.",
+   "slow, confused"
+  ],
+  [
+   "L15",
+   "V",
+   "It isn't me.",
+   "slow and stunned, clearly spoken in a normal voice"
+  ],
+  [
+   "L16",
+   "V",
+   "There are no footprints behind me.",
+   "very quiet, slow, stunned"
+  ],
+  [
+   "L17",
+   "F",
+   "If it touches her, it takes her place. Hold her hand!",
+   "urgent, low, then shouted"
+  ],
+  [
+   "L18",
+   "V",
+   "One candle left. And I'm the one who'll be gone.",
+   "thinking, growing cold, clearly spoken in a normal voice"
+  ],
+  [
+   "L19",
+   "C",
+   "But I remember you, Mama. And I'm so cold.",
+   "crying, tender"
+  ],
+  [
+   "L20",
+   "F",
+   "Don't let go of her!",
+   "shouted, frightened"
+  ],
+  [
+   "L21",
+   "M",
+   "Just for a moment.",
+   "crying, tender"
+  ],
+  [
+   "L22",
+   "V",
+   "A moment is enough.",
+   "calm, close, cold"
+  ],
+  [
+   "L23",
+   "F",
+   "Which one are you?",
+   "shouted, afraid"
+  ],
+  [
+   "L24",
+   "F",
+   "She's in it! It's our Klara!",
+   "laughing and crying with relief"
+  ],
+  [
+   "L25",
+   "M",
+   "You're home. You're home.",
+   "crying with relief, tender"
+  ],
+  [
+   "L26",
+   "V",
+   "Now I have a reflection, too.",
+   "calm, content, clearly spoken in a normal voice, a small smile"
+  ]
+ ],
+ "say": {
+  "L03": "A Doppelgänger. When you meet yours, one of you is gone, before the last candle goes out."
+ }
+}
