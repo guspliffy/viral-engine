@@ -152,11 +152,11 @@ export function scene(x, t, o = {}) {
   const lit = x.lantern > 0.01, pl = o.person ?? P;
   const nt = o.net && typeof o.net === "object" ? o.net : null;   // o.net { at: [X, Y], up: cm }: the heap lifted up (netHeap itself sits at Z 22, below the rail: the key shows it heaped above it)
   const bk = o.bucket && typeof o.bucket === "object" ? o.bucket : null, lift = (Q, up) => ({ ...Q, bp: (p) => Q.bp([p[0], p[1], p[2] + up]), P: (p) => Q.P([p[0], p[1], p[2] + up]) });   // o.bucket { at, up, tip, slide, fish }
-  const b = boat(cam, pose, t, { light: 0.6 * clamp(x.lantern), lantern: lit, ...(nt ? { net: false } : {}), ...(bk ? { bucket: false } : {}), ...(o.boat ?? {}) });
+  const b = boat(cam, pose, t, { light: 0.6 * clamp(x.lantern), lantern: lit, ...(nt ? { net: false } : {}), ...(bk ? { bucket: false } : {}), ...(base === "BOAT-B" ? { lantern: false, pole: false, net: false, bucket: false } : {}), ...(o.boat ?? {}) });   // BOAT-B looks aft: pole, lamp, net and bucket stand behind the camera (they projected as a brown wall)
   const bucketOut = bk ? bucketSvg(lift(b.Q, bk.up ?? 0), bk) : "";
   const netSvg = bucketOut + (nt ? netHeap(lift(b.Q, nt.up ?? 0), { at: nt.at ?? [21, 0], part: "in" }) : ""), netOver = nt ? netHeap(lift(b.Q, nt.up ?? 0), { at: nt.at ?? [21, 0], part: "over" }) : "";   // the draped part lies over the rail: after b.front
   const OARS = x.TIM.sets.oars, rowing = x.row != null, shipped = !rowing && t >= OARS.rowing[1] && t < OARS.gone_from;   // oars: x.row (phase 0..1) 13.1-30.35, shipped (idle) to 47.8, then gone
-  const oar = o.oars === false || !(rowing || shipped) ? null : oarsOf(cam, pose, rowing ? x.row : 0, shipped ? { idle: true } : {});
+  const oar = (o.oars ?? (base !== "BOAT-B")) === false || !(rowing || shipped) ? null : oarsOf(cam, pose, rowing ? x.row : 0, shipped ? { idle: true } : {});
   const bp = (p) => { const q = b.Q.P(p); return { x: q.x, y: q.y, k: q.k }; };
   const pt = (p) => { const q = cam.project(p); return { x: q.x, y: q.y, k: HH * q.s, s: q.s }; };
   const seatX = { stern: LP.BOAT.thwarts[0], mid: LP.BOAT.thwarts[1], bow: LP.BOAT.thwarts[2] };
