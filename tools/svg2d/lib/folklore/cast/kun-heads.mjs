@@ -120,7 +120,7 @@ export const GIRL_EXPR = {
   calm: {}, wonder: { open: 1.04, bi: .01, bo: .005, mo: .062, mw: .46, mr: 1, ms: 0, bl: .8 }, puzzled: { open: 1.02, bi: .03, bo: -.016, ba: -.004, ms: -.04, mw: .46, skew: .5, bl: .7 },
   uneasy: { open: 1.04, bi: .048, bo: -.028, ba: -.008, ms: -.16, mw: .5, iris: .95 }, fear: { open: 1.22, low: -.12, bi: .06, bo: -.022, ba: -.004, mo: .05, mw: .56, mr: .85, ms: -.2, iris: .78, bl: .25 },
   held: { open: 1.18, low: -.08, bi: .048, bo: -.018, ba: -.004, ms: -.08, mw: .46, press: 1, iris: .88 }, swallowSmile: { open: 1.05, bi: .05, bo: -.024, ba: -.006, ms: .75, mw: .92, press: .5, iris: .92 },
-  strain: { open: .58, low: .36, bi: .05, bo: -.026, ba: -.012, ms: -.14, mw: .56, press: 1, bl: 1.15 }, determined: { open: .9, low: .1, bi: .012, bo: -.012, ba: -.014, ms: -.04, mw: .56, press: .6 },
+  strain: { open: .84, low: .3, bi: .064, bo: -.036, ba: -.008, ms: -.14, mw: .56, press: 1, bl: 1.15 }, determined: { open: .9, low: .1, bi: .012, bo: -.012, ba: -.014, ms: -.04, mw: .56, press: .6 },
   tearful: { open: .96, low: .1, bi: .062, bo: -.032, ba: -.008, ms: -.22, mw: .46, tear: 1, bl: .9 }, tender: { open: .78, low: .16, bi: .02, bo: -.004, ms: .55, mw: .8, bl: .8 },
   sweetSmile: { open: .98, low: .05, bi: .004, bo: .0, ms: .62, mw: 1.15, bl: .7, iris: .94 },
 };
@@ -261,8 +261,9 @@ function greyOver(sk, P, g, seed, k, skz, dir = 1, w0 = 1) {
   const y0 = lerp(.62, -.62, g), N = 11, e = [], slope = lerp(1.15, .5, g), col = mix(mix(M.ghost, M.skinS, .27), M.ghost, sm(.35, 1, g));   // ashen first, moon-grey at the end; it climbs from the neck's side
   for (let i = 0; i <= N; i++) { const x = lerp(-.6, .6, i / N); e.push(P([x, y0 + x * dir * slope + (hash(seed + i * 5.3) - .5) * .07 + (i % 2 ? .05 : -.035)], .1)); }
   const D = (dy) => curve([...e.map((p) => [p[0], p[1] - dy]), P([.9, 1.6]), P([-.9, 1.6])], [0, ...e.map((_, i) => i).filter((i) => i % 2 === 0 && i), N, N + 1, N + 2]);
-  const id = uid("g");
-  return fillP(D(.03 * k), mix(M.skinS, M.ghostS, .5), .55) + fillP(D(0), col) + `<clipPath id="${id}"><path d="${D(0)}"/></clipPath><g clip-path="url(#${id})">${tone(sk, skz, P, M.ghostS, k, seed, w0)}</g>`;
+  const id = uid("g"), base = M.skin; let w = "";   // it drains upward in quiet steps, like a stain in cloth: no hard edge, so it never reads as a beard
+  for (let i = 0; i < 6; i++) w += fillP(D((.2 - .04 * i) * k * (1 - g * .4)), mix(base, mix(col, M.hollow, .22 - .03 * i), (i + 1) / 7));
+  return w + fillP(D(-.03 * k), col) + `<clipPath id="${id}"><path d="${D(0)}"/></clipPath><g clip-path="url(#${id})">${tone(sk, skz, P, M.ghostS, k, seed, w0)}</g>`;
 }
 function hollows(e, side, Pf, v, k, seed) {
   if (v < .02) return ""; const [cx, cy, w, h] = e;

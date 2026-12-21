@@ -146,7 +146,7 @@ export function hand(name, o = {}) {
     if (nails > 0.02 && Z.claw) {
       const L = Z.claw * k * nails * (f === "T" ? 0.7 : f === "P" ? 0.75 : 1) * 0.55, n = [Math.cos(q.dir), Math.sin(q.dir)], c = curlSide(q), at = (a, b) => [q.tip[0] + n[0] * a - n[1] * b, q.tip[1] + n[1] * a + n[0] * b];
       const pts = [[...at(-h * 1.5, -h * 0.55), 0], at(-h * 0.2, -h * 1.02), [...at(h * 0.6 + L * 0.5, -h * 0.55 + c * L * 0.1)], [...at(h + L, c * L * 0.3), 1], at(h * 0.6 + L * 0.5, h * 0.62 + c * L * 0.1), at(-h * 0.2, h * 1.02), at(-h * 1.5, h * 0.55)];
-      return `<path d="${path(pts)}" fill="${E.claw}" stroke="${E.ink}" stroke-width="${f1(w * 0.35)}"/>` + taperLine([at(-h * 0.4, -h * 0.35), at(h * 0.5 + L * 0.4, -h * 0.2 + c * L * 0.08)], Math.max(1, h * 0.3), { col: M.ghostS, op: 0.55 });
+      return `<path d="${path(pts)}" fill="${E.claw}" stroke="${mixc(M.ghostS, E.ink, 0.55)}" stroke-width="${f1(w * 0.42)}"/>` + taperLine([at(-h * 0.4, -h * 0.35), at(h * 0.5 + L * 0.4, -h * 0.2 + c * L * 0.08)], Math.max(1, h * 0.3), { col: M.ghostL, op: 0.7 });
     }
     if (det > 0.15 && !(P.hideNails)) {   // a small human nail, close-ups only
       const n = [Math.cos(q.dir), Math.sin(q.dir)], c = -Math.sign(curlSide(q) || 1) * h * 0.28, at = (a, b) => [q.tip[0] + n[0] * a - n[1] * (b + c), q.tip[1] + n[1] * a + n[0] * (b + c)];

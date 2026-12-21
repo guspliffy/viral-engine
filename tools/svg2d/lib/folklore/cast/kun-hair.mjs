@@ -81,6 +81,7 @@ function headHair(mode, o) {
       p.forEach((q, j) => { const v = j / (p.length - 1), b = Math.sin(Math.PI * Math.min(1, v * 1.12) ** .9) ** (i === 1 ? 1.5 : 1.1); q[0] += (off * b + end * sm(.12, .95, v) + (plain ? .085 : .035) * Math.sin(v * (plain ? 7.5 : 9) + i * (plain ? .5 : 2.3) + 2.2) * sm(.1, .5, v)) * k * s * sw; });
       return { p, w: w * k * (plain ? .95 : 1), o: { plain, far, step: [.13, .145, .1, .155, .13, .09][i], side: i % 2 ? 1 : -1, prof: [.55, .85, 1, 1, 1, .95, .85, .68, .46, .22, .05] } };
     });
+    { const A = L[0].p, B = L[1].p, web = (v, w) => poly(ribbon(A.slice(0, Math.round(A.length * .8)).map((q, j) => [lerp(q[0], B[j][0], v), lerp(q[1], B[j][1], v)]), w * k, [.7, 1, 1, 1, .9, .75, .4]), M.hairS); out[by > 110 ? "back" : "under"] += web(.38, .3) + web(.7, .26); }   // dark hair between the locks: the wall never shows through
     out[by > 110 ? "back" : "under"] += ropes(L, k); fl.push([L[4].p, .42, by > 110 ? "back" : "under"], [L[3].p, .74, by > 110 ? "back" : "under"]);
   } else {
     // roots along the cap's low edge, far side (0) round behind to near side (1)

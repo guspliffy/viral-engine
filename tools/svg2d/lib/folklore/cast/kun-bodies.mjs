@@ -391,22 +391,22 @@ function ghostHang(st, sk) {
 //   3. the holder: b2 = girlBody(pose, { ..., far: N.arm })  (N.arm goes to the arm on the neck: girl kneel / tiptoe / bust = far, Mama kneelBehind = far)
 //   4. draw: holder (head.back, back, front, head.front), N.under? = b2.handsUnder, held one (all of it), N.svg (the nail, over the hair), b2.hands
 //   mode  pinch (index on the head, thumb under it: 1, 12) | pull (u 0..1 draws it out by one finger) | land (12: u: the fingers let go, the thumb comes over, lands and pushes it in) | press (thumb pad flat on it: 13-16) | slip (u: the thumb slides off, 19) | set (the new nail goes in, u) ; swapped = small: true
-//   o = { nape: [x, y], k, flip (the holder comes from screen right), out 0..1, bent 0..1, small, u, t, tremble 0..1 (effort), roll (the held head's roll), glint, moon, dx, dy: hh offsets of the nail from the nape }
+//   o = { nape: [x, y], k, flip (the holder comes from screen right), out 0..1, bent 0..1, small, u, t, tremble 0..1 (effort), roll (the held head's roll), glint, moon, dx, dy: hh offsets of the nail from the nape, rimV: where the fingers hold the plate (-1.75; -1 = right on it, for a small far hand) }
 //   -> { svg, arm (hand it on), nail (kun-nail's result), at: { entry, head } }      check: b2.at.miss.far must stay under 3 px (else bring the holder closer)
 export function neckHold(mode, o) {
   const f = o.flip ? -1 : 1, k = o.k, u = clamp(o.u ?? 0), t = o.t ?? 0, tr = (o.tremble ?? 0) * 0.006 * k, jit = [tr * Math.sin(t * 57), tr * Math.sin(t * 43 + 1)], jerk = mode === "pull" ? 0.45 * ease(u / 0.42) + 0.55 * ease((u - 0.55) / 0.45) : u;
   const out = o.out ?? { pinch: 0.3, pull: lerp(0.3, 0.95, jerk), press: 0.12 + 0.02 * Math.sin(t * 9), slip: 0.3 + 0.4 * u, land: lerp(0.3, 0.1, ease((u - 0.6) / 0.4)), set: lerp(0.9, 0.08, ease(u)) }[mode] ?? 0.4, bent = o.bent ?? (mode === "pull" ? jerk : 0), roll = (o.roll ?? 0);
   const entry = [o.nape[0] + (o.dx ?? 0) * k * f, o.nape[1] + (o.dy ?? 0.05) * k], ang0 = -124 + roll * f, N = nail({ x: entry[0], y: entry[1], ang: f > 0 ? ang0 : -180 - ang0, bend: -f, k, out, bent, small: o.small, s: o.s ?? (o.small ? 1.35 : 1), glint: o.glint, moon: o.moon });
-  const press = mode === "press" || mode === "slip" || (mode === "set" && u > 0.6), off = mode === "slip" ? ease(u) : 0, gp = press ? N.top : N.rim(-1.75);
+  const press = mode === "press" || mode === "slip" || (mode === "set" && u > 0.6), off = mode === "slip" ? ease(u) : 0, gp = press ? N.top : N.rim(o.rimV ?? -1.75);
   const arm = { grip: [gp[0] + jit[0] + off * 0.2 * k * f * -0.4, gp[1] + jit[1] + off * 0.3 * k], pose: mode === "pull" || mode === "set" ? "pull" : press ? "thumbPress" : "pinch", ang: (press ? 2 : 6) * f + (mode === "pull" ? -8 * jerk * f : 0), side: 1 };
-  if (mode === "pull") { arm.pose = "pinch"; arm.to = "pull"; arm.u = ease(u * 4); } if (mode === "set") { arm.pose = "pull"; arm.to = "thumbPress"; arm.u = ease((u - 0.45) / 0.25); arm.grip = mid(N.rim(-1.75), N.top, ease((u - 0.45) / 0.25)); }
-  if (mode === "land") { const v = ease(u / 0.6), g = mid(N.rim(-1.75), N.top, v); arm.pose = "pinch"; arm.to = "thumbPress"; arm.u = v; arm.grip = [g[0] - 0.05 * k * f * Math.sin(Math.PI * v), g[1] - 0.07 * k * Math.sin(Math.PI * v)]; arm.ang = lerp(6, 2, v) * f; }
+  if (mode === "pull") { arm.pose = "pinch"; arm.to = "pull"; arm.u = ease(u * 4); } if (mode === "set") { arm.pose = "pull"; arm.to = "thumbPress"; arm.u = ease((u - 0.45) / 0.25); arm.grip = mid(N.rim(o.rimV ?? -1.75), N.top, ease((u - 0.45) / 0.25)); }
+  if (mode === "land") { const v = ease(u / 0.6), g = mid(N.rim(o.rimV ?? -1.75), N.top, v); arm.pose = "pinch"; arm.to = "thumbPress"; arm.u = v; arm.grip = [g[0] - 0.05 * k * f * Math.sin(Math.PI * v), g[1] - 0.07 * k * Math.sin(Math.PI * v)]; arm.ang = lerp(6, 2, v) * f; }
   const nk = (o.small ? 0.8 : 1) * k, fs = skinOf(o.grey ?? 0), lp = (u1, v1) => [entry[0] + (u1 * f) * nk, entry[1] + v1 * nk], lip = o.lip === false ? "" : `<path d="${path([[...lp(-0.036, -0.012), 1], lp(-0.012, 0.004), lp(0.014, 0.012), [...lp(0.04, 0.012), 1], lp(0.034, 0.05), lp(0.006, 0.052), lp(-0.02, 0.03)])}" fill="${fs.f}"/>` + taperLine([lp(-0.034, -0.008), lp(-0.008, 0.008), lp(0.036, 0.014)], 0.016 * nk, { a: 0.4, b: 0.5 });
   return { svg: N.svg + lip, arm: { ...arm, ...(o.arm ?? {}) }, nail: N, at: { entry, head: N.head } };
 }
 
 // neckClose(o) = the full-frame close-up (shots 2, 14, 29, 31): the nape, the hairline, the nail, the fingers. Put a room (or nothing) behind it; it fills 1080 x 1920 by itself.
-//   o = { mode, u 0..1, who: "mama" | "girl" | "kun", t, out, bent, grey 0..1 (frost round the nail), tremble 0..1, lift 0..1 (small hairs stand up), hairOver 0..1 (black hair lies over the nape), moon, bg: false (no wall), x, y (where the nail enters, default 640, 1010), glint, push 0..1 (skin gives) }
+//   o = { mode, u 0..1, who: "mama" | "girl" | "kun", t, out, bent, grey 0..1 (frost round the nail), tremble 0..1, lift 0..1 (small hairs stand up), hairOver 0..1 (black hair lies over the nape), moon, heal 0..1 (kun: the living colour runs back), bg: false (no wall), x, y (where the nail enters, default 640, 1010), glint, push 0..1 (skin gives) }
 //   modes  pinch (2: fingers close, u 0 = just open .. 1 = tight) | pull (2: u draws it out in two jerks and bends it) | press (14: the thumb pad on it; out moves it) | slip (14: u slides the thumb off) |
 //          set (29: feel for the place u 0 .. .45, set it, the thumb pushes it home u .8 .. 1) | comb (31: the comb comes down, catches at u .6, tugs) | none
 //   -> { svg, at: { nail: [x, y] (its head), entry, tip } }
@@ -432,6 +432,7 @@ export function neckClose(o) {
     [1.12, 1, 0.88, 0.76, 0.63, 0.5, 0.36].forEach((q, i) => { inn += F(wash(q), mixc(sk.f, mixc(gk.f, M.hollow, 0.34 - 0.03 * i), (i + 1) / 7 * 0.94)); });
     for (const [a, b, ln, sd] of [[0.5, 0.3, 1.12, 1], [1.25, -0.35, 1.3, 2], [2.05, 0.3, 1.22, 3], [2.8, -0.25, 1.05, 4], [3.7, 0.3, 0.9, 5], [5.9, -0.3, 0.95, 6]]) { const at2 = (u2) => { const an = a + b * u2 + 0.05 * Math.sin(u2 * 9 + sd * 2), r2 = R0 * lerp(0.2, ln, u2); return [X + Math.cos(an) * r2, Y + 14 + Math.sin(an) * r2 * 1.1]; }, vc = mixc(M.hollow, sk.s, 0.25); inn += taperLine([0, 0.25, 0.5, 0.75, 1].map(at2), 5, { col: vc, a: 0.05, b: 0.9, op: 0.6 }); const p1 = at2(0.55), an = a + b * 0.55 + (sd % 2 ? 0.5 : -0.5); inn += taperLine([p1, [p1[0] + Math.cos(an) * R0 * 0.16, p1[1] + Math.sin(an) * R0 * 0.16], [p1[0] + Math.cos(an + 0.2) * R0 * 0.32, p1[1] + Math.sin(an + 0.2) * R0 * 0.32]], 3.6, { col: vc, a: 0.05, b: 0.9, op: 0.55 }); }
   }
+  if (o.heal > 0) { const h0 = skinOf(0), rr = 1500 * o.heal, ring = (q) => path(Array.from({ length: 36 }, (_, i) => { const a = i / 36 * TAU, r = rr * q * (1 + 0.07 * Math.sin(3 * a + 1) + 0.06 * Math.sin(7 * a + 2) + 0.05 * Math.sin(5 * a)); return [X + Math.cos(a) * r, Y + 14 + Math.sin(a) * r]; })); [1, 0.88, 0.76, 0.64].forEach((q, i) => { inn += F(ring(q), mixc(sk.f, h0.f, (i + 1) / 4)); }); }   // shot 29: brown runs back from the nail outward
   s += `<clipPath id="${id}"><path d="${nd}"/></clipPath><path d="${nd}" fill="${sk.f}"/><g clip-path="url(#${id})">${inn}</g>` + ink(path(neck.slice(0, 8), false), w) + ink(path(neck.slice(9), false), w);
   // the collar
   const cl = Q([[-60, 1500], [80, 1486], [230, 1500], [400, 1552], [560, 1590], [700, 1592], [860, 1552], [1000, 1500], [1140, 1478], [1140, 1990], [-60, 1990]]), cf = kid ? M.blo : who === "kun" ? M.gown : M.keb, cd = kid ? M.bloD : who === "kun" ? M.gownD : M.kebD, cp = kid ? M.bloPat : who === "kun" ? M.gownPat : M.kebPat;
@@ -469,9 +470,9 @@ export function neckClose(o) {
   const nk = kid ? 860 : 760, pushIn = o.push ?? 0, moving = mode === "set" && u < 0.72, feel = mode === "set" ? ease(u / 0.42) : 1, ang = kid ? -100 : -111;
   const ex = X + (moving ? (1 - feel) * 90 * Math.cos(u * 26) - (1 - ease((u - 0.45) / 0.2)) * 70 : 0), ey = Y + (moving ? (1 - feel) * 60 * Math.sin(u * 21) + (1 - ease((u - 0.45) / 0.2)) * 60 : 0);
   const N = nail({ x: ex, y: ey, ang, k: nk, out, bent, bend: 1, small: kid, point: moving, glint: o.glint ?? 1, moon: o.moon });
-  let shd = ""; if (!moving) shd = F(path([[X - 30, Y - 8], [X + 6, Y - 26], [X + 40, Y - 4], [X + 34, Y + 30], [X - 4, Y + 38], [X - 34, Y + 20]]), mixc(sk.s, grey > 0.3 ? gk.s : sk.s, 1), 0.75) + taperLine([[X + 6, Y + 12], [X + 70, Y + 42], [X + 150, Y + 62]], 34, { col: sk.s, op: 0.5, a: 0.2, b: 0.5 }) + taperLine([[X - 26, Y + 24], [X + 6, Y + 40], [X + 36, Y + 20]], 9, { a: 0.5, b: 0.5, op: 0.8 });
+  let shd = ""; if (!moving) shd = F(path([[X - 30, Y - 8], [X + 6, Y - 26], [X + 40, Y - 4], [X + 34, Y + 30], [X - 4, Y + 38], [X - 34, Y + 20]]), mixc(sk.s, grey > 0.3 ? gk.s : sk.s, 1), 0.75) + taperLine([[X + 6, Y + 12], [X + 60, Y + 38], [X + 120, Y + 58]], 30, { col: sk.s, op: 0.38, a: 0.2, b: 0.5 }) + taperLine([[X - 26, Y + 24], [X + 6, Y + 40], [X + 36, Y + 20]], 9, { a: 0.5, b: 0.5, op: 0.8 });
   // the skin closes over the foot of the shaft like cloth round a pin: a soft lip, no wound
-  const fs = grey > 0.25 ? gk : sk, lip = moving ? "" : F(path([[X - 34, Y - 2], [X - 14, Y + 3], [X + 14, Y + 4], [X + 38, Y - 4], [X + 34, Y + 26], [X, Y + 34], [X - 32, Y + 24]]), fs.f) + taperLine([[X - 30, Y - 3], [X - 4, Y + 7], [X + 34, Y - 4]], 8, { a: 0.4, b: 0.4 });
+  const fs = o.heal > 0.1 ? skinOf(0) : grey > 0.25 ? gk : sk, lip = moving ? "" : F(path([[X - 34, Y - 2], [X - 14, Y + 3], [X + 14, Y + 4], [X + 38, Y - 4], [X + 34, Y + 26], [X, Y + 34], [X - 32, Y + 24]]), fs.f) + taperLine([[X - 30, Y - 3], [X - 4, Y + 7], [X + 34, Y - 4]], 8, { a: 0.4, b: 0.4 });
   if (mode !== "comb") s += shd; const nailS = (mode === "comb" ? shd : "") + N.svg + lip; let hold = "", tip = null;
   const handOn = (pose, extra, size = "child", hk = 1060) => {
     const g = extra.grip, an = extra.ang ?? 0, base = { ...extra, k: hk, size, w, ang: an, skin: skinOf(extra.grey ?? 0), detail: 1 }, W = wristFor(pose, base), nd2 = (natural(pose, { to: extra.to, u: extra.u }) + an) * D * 0.72, S = [W[0] - Math.cos(nd2) * 1200, W[1] - Math.sin(nd2) * 1200 + 60];
@@ -492,10 +493,10 @@ export function neckClose(o) {
 // =====================================================================================================================================
 const stack = (b1, H1, b2, H2, N) => H2.back + b2.back + b2.front + H2.front + b2.handsUnder + H1.back + b1.back + b1.front + H1.front + N.svg + b2.hands + b1.hands;
 // shots 1, 12, 13: Mama sits, the girl kneels behind her, her fingers on the nail (key-I1)
-export function duoSit({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
+export function duoSit({ x = 671, y = 1862, k = 295, t = 0, mode = "pinch", girlFar = (a) => a, hold = {}, girl = {}, mama = {}, gh = {}, mh = {} }) {
   const b1 = mamaBody("sit", { x, y, k, t, seed: 2, ...mama }), H1 = kunHead({ ...b1.at.headAt, expr: "warm", look: [-0.9, 0.1], turn: 0, t, seed: 2, hair: { mode: "side" }, ...mh });
   const N = neckHold(mode, { nape: b1.at.nape, dy: 0, k, t, ...hold });
-  const b2 = girlBody("kneel", { x: x - 1.5 * k, y: y - 0.42 * k, k, t, seed: 1, lean: 1, far: N.arm, ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "wonder", look: [0.9, 0.3], t, seed: 1, ...gh });
+  const b2 = girlBody("kneel", { x: x - 1.5 * k, y: y - 0.42 * k, k, t, seed: 1, lean: 1, far: girlFar(N.arm), ...girl }), H2 = girlHead({ ...b2.at.headAt, expr: "wonder", look: [0.9, 0.3], t, seed: 1, ...gh });
   return { svg: stack(b1, H1, b2, H2, N), miss: b2.at.miss.far, N, H1, H2, b1, b2 };
 }
 // shots 30, 33: the same two places, the roles swapped (key-I9)
