@@ -44,7 +44,7 @@ export function nailFall(t, from, o = {}) {
   else if (t < T[2]) { const u = (t - T[1]) / (T[2] - T[1]); x = lerp(X[1], X[2], u); y = floor - r - hop(u, 0.95 * k); rot = 110 + 330 * u; on = 1; }
   else if (t < T[3]) { const u = (t - T[2]) / (T[3] - T[2]); x = lerp(X[2], X[3], u); y = floor - r - hop(u, 0.36 * k); rot = 440 + 100 * u; on = 2; }
   else if (t < T[4]) { const u = (t - T[3]) / (T[4] - T[3]); x = lerp(X[3], gx - 0.04 * k, u); y = floor - r; rot = 540 + 22 * u; on = 3; }
-  else { const u = (t - T[4]) / (T[5] - T[4]); x = gx + 0.02 * k * u; y = floor - r + 1.7 * k * u * u; rot = 562 + 66 * Math.min(1, u * 1.6); on = 3; clip = true; }
+  else { const u = (t - T[4]) / (T[5] - T[4]); x = gx + 0.02 * k * u; y = floor - r - 0.1 * k * Math.sin(Math.PI * Math.min(1, u * 2)) + 1.7 * k * Math.max(0, (u - 0.25) / 0.75) ** 2; rot = 562 + 66 * Math.min(1, u * 2.6);   // it stands up on the edge first, then drops on = 3; clip = true; }
   const n = nail({ x, y, ang: rot, k, loose: true, bent: o.bent ?? 1, glint: 0.5 + 0.5 * Math.abs(Math.cos(rot * D * 1.5)), moon: o.moon });
   let svg = n.svg; if (clip) { const id = KU.uid("f"); svg = `<clipPath id="${id}"><path d="M-4000,-4000H6000V${f1(floor)}H-4000Z M${f1(gap[0])},${f1(floor - 2)}H${f1(gap[1])}V${f1(o.depth ?? floor + 0.32 * k)}H${f1(gap[0])}Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; }
   return { svg: t > T[5] ? "" : svg, x, y, rot, on, gone: t > T[5] };

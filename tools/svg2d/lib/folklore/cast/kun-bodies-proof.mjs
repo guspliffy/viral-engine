@@ -1,4 +1,4 @@
-// K2 proof sheets: node kun-bodies-proof.mjs <sheet ...> [--out dir]   (hands | girl | mama | ghost | neck | motion | pair)
+// K2 proof sheets: node kun-bodies-proof.mjs <sheet ...> [--out dir]   (hands | bodies-girl | bodies-mama | pair-I1 | pair-I9 | pair-I5 | ghost | neckclose | motion; moves = every move in 8 frames)
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -24,7 +24,7 @@ const e01 = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));   // linea
 const one = (who, pose, st, h) => person(who, pose, st, h).svg;
 export const MOVES = [
   { id: "sit", dur: 2.4, mood: "dread", draw: (t) => B.duoSit({ t, girl: { lean: 1 + 3 * e01(t, 0, 1.2) } }).svg },
-  { id: "combSit", dur: 2, mood: "dread", draw: (t) => B.duoSit({ t, mode: t < 1.3 ? "pinch" : "press" }).svg },
+  { id: "combSit", dur: 2, mood: "dread", draw: (t) => B.duoSit({ t, mode: "land", hold: { u: e01(t, 1.0, 1.4) } }).svg },
   { id: "walk", dur: 3.2, mood: "dread", draw: (t) => B.duoWalk({ x: 330, y: 1590, k: 180, t, phase: B.stepPhase(t, [0.2, 1.1, 2.0]), grow: t / 5 }).svg },
   { id: "reach", dur: 2.6, mood: "dread", draw: (t) => { const k = 380, b = { x: 480, y: 1250, k, t, seed: 2 }, H0 = B.mamaBody("bust", b), hd = kunHead({ ...H0.at.headAt, expr: "eager", turn: 0.25, t, hair: { mode: "side" } }), m = B.mamaBody("reachBack", { ...b, u: e01(t, 0.1, 1), nape: [hd.at.nape[0] - 20, hd.at.nape[1] - 30], wrist: [hd.at.nape[0] - 0.5 * k, hd.at.nape[1] + 0.12 * k], snatch: e01(t, 1.7, 1.95) }); return hd.back + m.back + m.front + hd.front + m.hands; } },
   { id: "swap", dur: 2.4, mood: "dread", draw: (t) => B.duoSwap({ t }).svg },
@@ -41,23 +41,23 @@ export const MOVES = [
   { id: "hug", dur: 2.2, mood: "moon", draw: (t) => B.duoHug({ x: 400, y: 1700, k: 185, t, u: e01(t, 0.1, 1.1), hug: e01(t, 0.7, 1.4) }).svg },
 ];
 export const moveFrame = (m, t) => { if (!globalThis.KEEPIDS) KU.resetIds(); KU.mood(m.mood); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">` + (globalThis.KEEPIDS ? "" : KU.defs()) + H.motifDefs() + `<rect width="1080" height="1920" fill="${KU.M.wall}"/><rect y="1500" width="1080" height="420" fill="${KU.M.floorD}"/>` + m.draw(t) + `</svg>`; };
+const beside = (m, k2, y0, fy, c = "#7c2f3a") => { console.log("miss px", m.miss.toFixed(2), "pair", Math.round(m.svg.length / 1024) + " KB"); return [2160, 1240, `<svg width="1076" height="1240" viewBox="0 ${y0} 1076 1240"><rect width="1080" height="1920" fill="#c77a35"/><rect y="${fy}" width="1080" height="${1920 - fy}" fill="${c}"/>${m.svg}</svg><svg x="1080" width="1080" height="1240" viewBox="0 ${y0} 1080 1240"><image href="${key(k2)}" width="1080" height="1920"/></svg>`]; };
 export const SHEETS = {
   hands() {
     KU.mood("calm"); const names = Object.keys(H.HANDS), cw = 235, cols = 8; let s = ""; const sizes = ["child", "woman", "ghost"], rows = Math.ceil(names.length / cols);
     sizes.forEach((z, zi) => names.forEach((nm, i) => { const x = (i % cols) * cw, y = (zi * rows + Math.floor(i / cols)) * cw, P = H.HANDS[nm], k = { child: 370, woman: 300, ghost: 215 }[z];
-      const wx = x + 40, wy = y + (P.arm < -20 ? 165 : 115), a = P.arm * Math.PI / 180, h = H.hand(nm, { x: wx, y: wy, k, size: z, w: 6 }), L = 130;
-      const am = H.arm({ from: [wx - Math.cos(a) * 400, wy - Math.sin(a) * 400], to: [wx, wy], k, size: z, sleeve: null, lw: 6 });
+      const wx = x + 40, wy = y + (P.arm < -20 ? 165 : 115), a = P.arm * Math.PI / 180, L = 0.9 * k, am = H.arm({ from: [wx - Math.cos(a) * L, wy - Math.sin(a) * L], to: [wx, wy], k, size: z, sleeve: null, lw: 6, l: [0.5, 0.6] }), h = H.hand(nm, { x: am.wrist[0], y: am.wrist[1], k, size: z, w: 6, fdir: am.dir, stub: am.stub });
       s += `<svg x="${x}" y="${y}" width="${cw - 4}" height="${cw - 4}" viewBox="${x} ${y} ${cw - 4} ${cw - 4}"><rect x="${x}" y="${y}" width="${cw}" height="${cw}" fill="${zi === 2 ? "#4a4470" : "#b56a35"}"/>${h.under}${am.svg}${h.over}<circle cx="${h.at.grip[0]}" cy="${h.at.grip[1]}" r="4" fill="#0af"/></svg>` + txt(nm, x + 6, y + 18, 16, "#fff"); }));
     return [cols * cw, sizes.length * rows * cw, s];
   },
-  girl() {
+  "bodies-girl"() {
     KU.mood("calm"); const w = 470, h = 760, k = 170, y = 700, t = 0.6, L = [];
     const add = (lab, pose, st = {}, hd = {}) => L.push([lab, floor(y - 60) + person("girl", pose, { x: 235, y, k, t, ...st }, hd).svg]);
     add("kneel", "kneel", { k: 200 }, { expr: "wonder" }); add("bust", "bust", { k: 300, y: 480 }); add("wall", "wall", { k: 140 }, { expr: "fear" }); add("wall rub 1", "wall", { rub: 1, k: 140 }, { expr: "uneasy" }); add("stand", "stand", { k: 140 }, { expr: "fear" });
     add("step 0.5", "step", { phase: 0.5, x: 180, k: 140 }); add("step 1", "step", { phase: 1, x: 140, k: 140 }); add("tiptoe 0.4", "tiptoe", { phase: 0.4, x: 180, k: 140 }); add("corner", "corner", { k: 190, turn: 0.4 }, { expr: "fear" }); add("hug", "hug", { k: 140 }); add("hugBehind", "hugBehind", { k: 140 }); add("sitFront", "sitFront", { k: 200 }, { expr: "sweetSmile", hair: { mode: "loose" } });
     return grid(L, 4, w, h);
   },
-  mama() {
+  "bodies-mama"() {
     KU.mood("calm"); const w = 560, h = 860, k = 200, y = 800, t = 0.6, L = [];
     const add = (lab, pose, st = {}, hd = {}) => L.push([lab, floor(y - 80) + person("mama", pose, { x: 280, y, k, t, ...st }, hd).svg]);
     add("sit", "sit"); add("bust", "bust", { k: 300, y: 430, x: 260 }); add("back", "back", {}, { hair: { mode: "back" } }); add("reachBack 1", "reachBack", { k: 260, y: 430, u: 1 }); add("reachBack .5", "reachBack", { k: 260, y: 430, u: 0.5 });
@@ -70,12 +70,10 @@ export const SHEETS = {
     add("29 set", "moon", { mode: "set", u: 0.6, who: "kun", hairOver: 1, moon: true }); add("31 comb", "dread", { mode: "comb", u: 0.75, who: "girl", grey: 0.5 });
     return grid(L, 3, 606, 1072);
   },
-  pair() {
-    KU.mood("dread"); const W = 1080, H = 1200, y0 = 760, k = 313; let s = `<rect width="1080" height="1920" fill="#c77a35"/>` + `<rect y="1460" width="1080" height="460" fill="#7c2f3a"/>`;
-    const m = B.duoSit({ k, t: 0.5 }); s += m.svg; console.log("pair", Math.round(m.svg.length / 1024) + " KB", "miss", m.miss.toFixed(1));
-    return [2160, 1920, s + `<image href="${key("key-I1")}" x="1080" width="1080" height="1920"/>`];
-  },
-  swap() { KU.mood("dread"); const m = B.duoSwap({ k: 300, x: 670, y: 1740 }); console.log("miss", m.miss.toFixed(1)); return [2160, 1920, `<rect width="1080" height="1920" fill="#c77a35"/><rect y="1400" width="1080" height="560" fill="#7c2f3a"/>` + m.svg + `<image href="${key("key-I9")}" x="1080" width="1080" height="1920"/>`]; },
+  // our pairs beside the keys, same size
+  "pair-I1"() { KU.mood("dread"); return beside(B.duoSit({ x: 671, y: 1862, k: 313 }), "key-I1", 620, 1460); },
+  "pair-I9"() { KU.mood("dread"); return beside(B.duoSwap({ k: 300, x: 700, y: 1740 }), "key-I9", 520, 1380); },
+  "pair-I5"() { KU.mood("dread"); return beside(B.duoWalk({ phase: 1, x: 340, y: 1590, k: 185 }), "key-I5", 700, 1470, "#8e4e3a"); },
   // 12 fps strips; every row = one move
   motion() {
     const rows = [], N = 12, cw = 300, F = (i) => i * 2.5 / 30, box = (vb, inner, bg) => `<svg width="${cw - 4}" height="396" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><rect x="-3000" y="-3000" width="8000" height="8000" fill="${bg}"/>${inner}</svg>`;
@@ -96,8 +94,8 @@ export const SHEETS = {
   ghost() {
     KU.mood("moon"); const w = 640, h = 1000, k = 105, y = 930, t = 0.6, L = [];
     const add = (lab, pose, st = {}, hd = {}) => L.push([lab, person("ghost", pose, { x: 320, y, k, t, ...st }, { hair: { mode: "back" }, ...hd }).svg]);
-    add("stand (rise 0)", "rise", { u: 0 }); add("rise .5", "rise", { u: 0.5, dist: 6, y: 1200 }); add("hang", "hang", { y: 330, k: 250 }); add("drop .7", "drop", { u: 0.7, dist: 4 }); add("bend", "bend", { u: 1 }); add("embrace", "embrace", { u: 1 });
-    return grid(L, 3, w, h, "#3d3570");
+    add("stand (rise 0)", "rise", { u: 0 }); add("rise .5", "rise", { u: 0.5, dist: 6, y: 1200 }); add("hang", "hang", { y: 330, k: 250 }); add("drop .7", "drop", { u: 0.7, dist: 4 }); add("bend", "bend", { u: 1 }); L.push(["hug .45", B.duoHug({ x: 190, y: 920, k: 135, u: 0.45, hug: 0.4, t: 0.4 }).svg]); L.push(["hug 1", B.duoHug({ x: 190, y: 920, k: 150, t: 0.4 }).svg]);
+    const [gw, gh, gs] = grid(L, 4, w, h, "#3d3570"); return [gw + 640, gh, gs + `<image href="${key("kuntilanak-sheet")}" x="${gw}" width="634" height="1000" preserveAspectRatio="xMidYMin meet"/><image href="${key("key-I8.try1")}" x="${gw}" y="760" width="634" height="1240" preserveAspectRatio="xMidYMid slice"/>`];
   },
 };
 export async function shoot(jobs) {   // [[svg, w, h, file, scale]]
