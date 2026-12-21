@@ -3,3 +3,4 @@
 |---|---|---|---|
 | design (K1 Lusca + W2 sea on Opus, B3 boat, B4 people, B5 moves on Sonnet high) + H1 shot spec (board phase) | $25 | $2.95 (21 Dec ~21:20 Berlin) | T1 story ~$5 comes on top |
 | (H1 done + B0/M1 spawned) | | $27.81 at 21:35 Berlin | K1, B3, B4, H1 finished; W2 + B5 still running |
+| (S0 scene composers + proof frames) | | see meter | W2 done 21:31 |
