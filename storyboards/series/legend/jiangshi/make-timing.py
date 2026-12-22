@@ -10,8 +10,8 @@ GAP = {}
 S = [
  (1, "POST", "night", 2.7, .35, [("L01", .15)]), (2, "DADFRONT", "night", 2.8, .3, [("L02", .1)]), (3, "GIRLCLOSE", "night", 1.9, 0, []), (4, "POST", "night", 3.6, .3, [("L03", .45)], [("A", 0), ("B", ("word", "L03", 4, -.15))]),
  (5, "TWO", "night", 3.4, .6, [("L04", .2)]), (6, "TALK", "night", 3.4, .5, [("L05", .2)]), (7, "DADFRONT", "night", 4.6, .5, [("L06", .1)], [("A", 0), ("B", ("word", "L06", 7, -.05))]), (8, "LEAVE", "night", 3.0, 1.3, [("L07", .1)]),
- (9, "MOMFRONT", "hush", 2.6, .3, [("L08", .15)]), (10, "STOOL", "hush", 3.4, 1.4, [("L09", .2)], [("A", 0), ("B", ("after", "L09", -.15))]),
- (11, "DADFACE", "awake", 2.0, .45, [("L10", .75)]), (12, "NEAR", "awake", 3.8, .4, [("L11", .35)]), (13, "NEAR", "awake", 2.6, .1, [("L12", .6)]), (14, "MOUTH", "awake", 1.7, .55, [("L13", .3)]), (15, "NEAR", "awake", 3.0, .4, [("L14", .15)]),
+ (9, "MOMFRONT", "hush", 2.6, .3, [("L08", .15)]), (10, "STOOL", "hush", 3.4, 1.4, [("L09", .06)], [("A", 0), ("B", ("after", "L09", -.15))]),
+ (11, "DADFACE", "awake", 2.0, .45, [("L10", .75)]), (12, "NEAR", "awake", 3.8, .4, [("L11", .7)]), (13, "NEAR", "awake", 2.6, .1, [("L12", .6)]), (14, "MOUTH", "awake", 1.7, .55, [("L13", .3)]), (15, "NEAR", "awake", 3.0, .4, [("L14", .15)]),
  (16, "CANDLE", "awake", 3.0, .7, [("L15", .2)]), (17, "CANDLE", "awake", 4.6, .8, [("L16", .25)]), (18, "CANDLE", "awake", 3.8, .5, [("L17", .4)]), (19, "DADFACE", "awake", 3.0, .25, [("L18", .3)]), (20, "HUG", "awake", 1.9, 0, []),
  (21, "HAND", "dead", 1.8, 0, []), (22, "SHOULDER", "dead", 2.1, 0, []), (23, "OVER", "dead", 1.5, 0, []), (24, "OVER", "dead", 2.4, 1.3, [("L19", .15)]), (25, "BED", "dead", 3.4, .35, [("L20", .2)]),
  (26, "JUMP", "dead", 1.9, 0, []), (27, "DRINK", "dead", 1.7, 0, []), (28, "SHOUT", "dead", 2.2, 1.0, [("L21", .1)]), (29, "JUMP", "dead", 2.1, 0, []), (30, "BACK", "dead", 3.2, .4, [("L22", .25)]), (31, "POST", "dead", 2.2, .75, [("L23", .7)]),
@@ -46,6 +46,8 @@ def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
     json.dump(W, open(f"{OUT}/{i}.words.json", "w"))
     return round(len(y)/r, 3), [[round(n, 3), round(n + p1 - p0, 3)] for p0, p1, n in mp], W, False
 L, sh, t0, draft = {}, [], 0.0, []
+# LOCK=<timing.json>: a new voice for some lines, the cut stays (version 2, the narrator): shot times and framings come from that file, a line that no longer fits is an error
+LOCK = {q["shot"]: q for q in json.load(open(os.environ["LOCK"]))["shots"]} if os.environ.get("LOCK") else {}
 for s in S:
     n, view, mood, mn, tail, ls = s[:6]; t = t0
     for i, off in ls:
@@ -59,6 +61,10 @@ for s in S:
             if f[0] == "after": return L[f[1]]["voEnd"] + f[2]
             return L[f[1]]["words"][min(f[2], len(L[f[1]]["words"]) - 1)][1] + f[3]
         st = [F(at_(f)) for _, f in s[6]]; q["framings"] = [[k, st[z], st[z+1] if z + 1 < len(st) else t1] for z, (k, _) in enumerate(s[6])]
+    if LOCK:
+        o = LOCK[n]; room = o["t1"] - t
+        if ls and room < min(tail, .2) - .001: sys.exit(f"shot {n}: {ls[-1][0]} ends {t:.2f}, the shot ends {o['t1']:.2f}: read it shorter")
+        q = dict(o); t1 = o["t1"]
     sh.append(q); t0 = t1
 END = t0
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-jiangshi/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)

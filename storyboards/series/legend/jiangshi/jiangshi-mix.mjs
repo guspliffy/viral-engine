@@ -38,12 +38,12 @@ const ins = [], f = [], rows = [], bus = { v: [], m: [], s: [] };
 const add = (b, file, t0, chain) => { if (!file) return; ins.push("-i", file); const k = ins.length / 2 - 1; bus[b].push(k); f.push(`[${k}:a]aformat=channel_layouts=mono,${chain},adelay=${Math.round(Math.max(0, t0) * 1000)}:all=1[a${k}]`); };
 // ---- voices: every line at the same loudness (mean of its voiced part). dB offset, extra filter.
 //   L05 (Walker) has some noise: FFT denoise 9 dB. L21 (the shout) is de-essed gently (i 0.25) and the top is eased 1.5 dB at 7 kHz.
-//   L25 (Mom) is a little airy: 5 kHz+ shelf -3 dB and a light low-pass at 11 kHz. L19 (the whisper) and L21 get a little more.
+//   L25 (Mom) is a little airy: 5 kHz+ shelf -3 dB and a light low-pass at 11 kHz. L21 gets a little more.
 const VOX = {
   L05: [0, "afftdn=nr=9:nf=-48:tn=1,"],
   L21: [1.8, "deesser=i=0.25:m=0.5:f=0.5,equalizer=f=7000:t=h:w=1:g=-1.5,"],
   L25: [0.3, "treble=g=-3:f=5000,lowpass=f=11000,"],
-  L19: [0.8, ""], L23: [0.6, ""],
+  L23: [0.6, ""],
 };
 for (const id of ORDER) {
   const p = `${OUT}/vo/${id}.wav`, [db, ex] = VOX[id] ?? [0, ""];
@@ -254,7 +254,7 @@ const rms = (a, t0, t1) => { let s = 0, n = 0; for (let i = Math.round(t0 * SR);
 const bp = ["-af", "highpass=f=1000,lowpass=f=4000"], xm = pcm(mixPath, bp), xr = pcm(rest, bp), xu = pcm(mus, bp), full = pcm(mixPath), fr = pcm(rest), out = [], mg = [];
 for (const id of ORDER) { const l = LINE[id]; out.push([id, l.spk, (rms(xm, l.at, l.end) - rms(xr, l.at, l.end) - gain).toFixed(1), rms(full, l.at, l.end).toFixed(1)]); mg.push([id, (rms(xm, l.at, l.end) - rms(xu, l.at, l.end) - gain).toFixed(1)]); }
 console.log("line: dB over music+sounds (1-4 kHz) / level:", out.map((o) => `${o[0]}${o[1]} ${o[2]}/${o[3]}`).join("  "));
-console.log("under 6 dB (G/S/narrator 7):", out.filter((o) => +o[2] < (o[1] === "G" || o[1] === "S" ? 7 : 6)).map((o) => `${o[0]}=${o[2]}`).join(" ") || "none");
+console.log("under 6 dB (G/S/narrator 7):", out.filter((o) => +o[2] < (o[1] === "N" || o[1] === "S" ? 7 : 6)).map((o) => `${o[0]}=${o[2]}`).join(" ") || "none");
 console.log("music vs voice (1-4 kHz), under 8 dB:", mg.filter((o) => +o[1] < 8).map((o) => `${o[0]}=${o[1]}`).join(" ") || "none", "| min", Math.min(...mg.map((o) => +o[1])).toFixed(1));
 const sil = [["11 start", S(11, 0.22), S(11, 0.68), S(11, -1.0)], ["14 +0.1", S(14, 0.16), W("L13", "Don't", -0.02), S(14, -1.0)], ["22 +0.5", S(22, 0.56), S(22, 0.88), S(22, -0.5)], ["32-33 hole", S(32, 0.95), S(33, -0.53), S(32, -0.3)]];
 console.log("named silences (music+sounds bus, dB under the second before; >= 20):", sil.map(([n, a, b, c]) => `${n} ${(rms(fr, c, c + 1) - rms(fr, a, b)).toFixed(1)} (with voices ${(rms(full, c, c + 1) - rms(full, a, b)).toFixed(1)})`).join(" | "));
