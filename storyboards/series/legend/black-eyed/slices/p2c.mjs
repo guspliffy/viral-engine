@@ -96,7 +96,7 @@ function scene19a(v, t, x) {
   const o = moveO(v, Aj, D, meetPx(v), { shoulders: [lift(sh.L, -0.5), lift(sh.R, -1.35)] });
   const s = dw("kneelWrap", J, T19A(t), o), at = { x: Aj.x + s.x * Aj.k, y: Aj.y, k: Aj.k, yaw: s.yaw, on: "floor" };
   const jSvg = drawLayered(K.june("snow", { side: 1 }), s.pose, at);
-  const u = lerp(0.02, 0.8, sm((t - 45.75) / 1.1)), bl = BP.blanket("wrap", K.bekBody(D, A, true), t, { u, hands: s.pts.wrapHands, fine: false });
+  const u = lerp(0.02, 0.8, sm((t - 45.75) / 1.1)), bl = BP.blanket("wrap", K.bekBody(D, A, true), t, { u, hands: [...s.pts.wrapHands].sort((a, b) => a[0] - b[0]), fine: false });
   if (DBG) console.error("s19A", t.toFixed(2), "june head", s.pts.head.map(Math.round), "girl", D.pts.head.map(Math.round), "hands", JSON.stringify(s.pts.wrapHands), "u", u.toFixed(2));
   x.face(s.pts.head[0], s.pts.head[1], at.k * 0.5); x.face(D.pts.head[0], D.pts.head[1], A.k * 0.5);
   const set = K.set(v, t, { hall, out: { prints: "one", heap: 0.3 }, door: { open: 100, chain: "off" }, heads: [boxOf(s.pts.head, 0.7 * at.k), boxOf(D.pts.head, 0.7 * A.k)] });
@@ -141,7 +141,7 @@ function draw19(t, x) {
 }
 
 // ================================================================ SHOT 20
-const V20a = { C: [150, 188, 30], yaw: 186, pitch: -6, F: 1700, cx: 440, cy: 760, cut: [] };
+const V20a = { C: [150, 188, 30], yaw: 186, pitch: -6, F: 1700, cx: 418, cy: 760, cut: [] };
 const V20b = { ...V20a, pitch: -22, cy: 1040 };
 const V20Ba = { C: [-4, -34, 78], yaw: 91, pitch: 0, F: 1900, cx: 512, cy: 965, cut: ["north", "front"] };
 const V20Bb = { C: [22, -70, 78], yaw: 91, pitch: 0, F: 1100, cx: 678, cy: 1020, cut: ["north", "front"] };
@@ -150,18 +150,18 @@ const FREE = 51.62, SEAT = 51.88, SOLE = 52.04, OPEN20 = 42;      // her hand is
 // A: from behind June: her left arm goes out to the left, the girl sits between her and the boy, the clasp clear of both outlines
 function scene20a(v, t, x) {
   LB.mood("snow");
-  const Aj = K.put(v, "june", [36, 131], 195, 0, null), q = BW.camera(v).project([1, 130, 36]), m = [q.x, q.y], kj = Aj.k, gap = 0.15 * kj, gJ = [m[0] + gap, m[1] + 0.03 * kj], gG = [m[0] - gap, m[1] - 0.03 * kj];
+  const Aj = K.put(v, "june", [36, 134], 195, 0, null), q = BW.camera(v).project([1, 130, 36]), m = [q.x, q.y], kj = Aj.k, gap = 0.23 * kj, gJ = [m[0] + gap, m[1] + 0.03 * kj], gG = [m[0] - gap, m[1] - 0.03 * kj];
   const G = girl(v, t, (A) => BE.sitStep(99, { yaw: A.yaw, grip: gG, hand: "L" }), {}, [-40, 150]);
   const bTo = K.put(v, "boy", [-31, 175], 0, -8, null), bFrom = K.put(v, "boy", [-112, 175], 0, -8, null);
   const bs = BE.bootsStep(t - 48.65, { from: bFrom, to: bTo, steps: 3, stepF: 11, yaw: bTo.yaw });
   bs.st.tilt = 10; bs.st.face = "talk"; bs.st.talk = x.talk("L15", t);
   const bD = BE.drawBek("boy", bs.st, { ...bTo, ...(bs.at ?? {}), yaw: bs.yaw ?? bTo.yaw });
-  const J = actorOf("june", "snow", 1, 1, Aj.yaw >= 0 ? 1 : -1), s = dw("kneelWrap", J, mvOf(t), moveO(v, Aj, G.D, gJ, { pullDeg: 2 })), lift = sm((t - (49.8 + 6 / 30)) / (16 / 30));
+  const J = actorOf("june", "snow", 1, 1, Aj.yaw >= 0 ? 1 : -1), s = dw("kneelWrap", J, mvOf(t), moveO(v, Aj, G.D, gJ, { pullDeg: 2 })), lift = sm((t - 49.9) / 0.45);
   const pose = JSON.parse(JSON.stringify(s.pose)); pose.head = { ...(pose.head ?? {}), nod: lerp(pose.head?.nod ?? 10, -14, lift) };
   // the elbow low: under the line from her shoulder to the clasp
   const st = { pose, Y: s.yaw, x: s.x }, at = { x: Aj.x + s.x * kj, y: Aj.y, k: kj, yaw: s.yaw, on: "floor" }, person = K.june("snow", { white: 1, side: 1 });
   const h = pose.hands.L, P = J.P, sL = torsoOf(pose, P).sL, mid = [0, 1, 2].map((i) => (sL[i] + h.at[i]) / 2); h.elbow = [mid[0] + 0.12, mid[1] - 0.6, mid[2]];
-  const pts = BP.ptsOf(person, pose, at), jSvg = drawLayered(person, pose, at), H = 0.62 * kj;
+  const pts = BP.ptsOf(person, pose, at), jSvg = drawLayered(person, pose, at), H = 0.5 * kj;
   const along = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) / l * d, a[1] + (b[1] - a[1]) / l * d]; };
   const p0 = pts.wrL, p1 = along(G.D.pts.wrist.L, G.D.pts.elbow.L, 0.02 * kj), cl = clasp(p0, p1, H, { flip: true });
   const ferns = BE.frostWay([along(p0, p1, 0.36 * H), along(p0, p1, 0.02 * H), along(p0, pts.elbL, 0.5 * H)], 1, { h: 0.2 * H, seed: 3 });
@@ -224,7 +224,7 @@ function scene20b(v, t, x) {
 function draw20(t, x) {
   const cut = x.cut?.[0] ?? 51.1;
   x.cap(t < x.TIM.lines.find((l) => l[0] === "L15")[1] + x.TIM.voEnd.L15 + 0.02 ? 300 : "none");
-  if (t < cut) { const tl = sm((t - 49.8) / (16 / 30)), v = BW.lerpView(V20a, V20b, tl); return scene20a({ ...v, F: 1700 + 80 * clamp((t - 49.8 - 16 / 30) / (cut - 49.8 - 16 / 30)) }, t, x); }
+  if (t < cut) { const tl = sm((t - 49.74) / 0.3), v = BW.lerpView(V20a, V20b, tl); return scene20a({ ...v, F: 1700 + 80 * clamp((t - 50.04) / (cut - 50.04)) }, t, x); }
   let v = BW.lerpView(V20Ba, V20Bb, sm((t - FREE) / (8 / 30)));
   if (t >= 52.25 && t < 52.25 + 6 / 30) { const q = (t - 52.25) / (6 / 30), a = 12 * (1 - q); v = { ...v, cx: v.cx + a * Math.sin(q * 20), cy: v.cy + a * Math.cos(q * 17) }; }
   return scene20b(v, t, x);
