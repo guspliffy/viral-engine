@@ -97,7 +97,9 @@ class Piece:
         if s.stop: y *= .5 + .5 * np.cos(np.pi * np.clip((t - s.stop + s.fade) / s.fade, 0, 1))
         k = np.abs(y).max(0) > 3e-6; n = len(k) - np.argmax(k[::-1]); s.t0, s.y = a / SR, y[:, :n]; s.b = None; return s
 NN = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
-def near(m, pre): return min((k for k in IDX if k.startswith(pre)), key=lambda k: (abs(IDX[k]["midi"] - m), k))
+def near(m, pre):
+    k = min((k for k in IDX if k.startswith(pre)), key=lambda k: (abs(IDX[k]["midi"] - m), k))
+    return k if abs(IDX[k]["midi"] - m) <= 2.1 or not pre.startswith("vc-pp") else near(m, "vc-mf-")
 def solo(m, vc): return near(m, vc)
 def gliss(p, chain, t0, dur, curve, lev, env, pan=0., tone=None, seed="", stop=.02):
     """the section slides up: each recorded pitch is only bent by ~2 semitones, then hands over to the next recording"""
@@ -124,7 +126,7 @@ def fiddle(p, notes, lev, dyn="mf", pan=.08, last="ring", acc=None, dark=None, s
         m = m + up; first, end = k == 0 or t - (notes[k-1][0] + notes[k-1][2]) > .06, k == len(notes) - 1 or notes[k+1][0] - (t + d) > .06; nm = near(m, pre); a = IDX[nm]["attack"]; lv = lev + r.uniform(-.5, .5) + (acc[k] if acc else 0); tj = t + (r.uniform(-.012, .012) if k else 0)
         sl = (-2., .16) if orn == "slide" else None if first else (np.sign(notes[k-1][1] + up - m) * .35, .06)
         if orn == "grace":
-            g = note(near(m + 3, "fd-mfa-"), m + 3, .07, lv - 3, start=.05, fin=.006, rel=.03, seed="g"); p.add(eq(g, dark) if dark else g, tj - .07 if tj > .07 else tj, pan)
+            g_ = 2 if up else 3; g = note(near(m + g_, "fd-mfa-"), m + g_, .07, lv - 3, start=.05, fin=.006, rel=.03, seed="g"); p.add(eq(g, dark) if dark else g, tj - .07 if tj > .07 else tj, pan)
         e = [(0, -1.5), (.12, 1), (.45 * d, 0), (d, -2.5), (d + 1, -5)]
         y = note(nm, m, d, lv, start=first_cut if first else min(.14, a * .6), fin=.012 if first else .05, rel=last if end else "slur", slide=sl, vib=(vib[0] * r.uniform(.8, 1.2), vib[1] * r.uniform(.96, 1.04), min(vib[2], .5 * d)) if vib and d > .4 else None, env=e, seed=seed + str(k), tail=tail if end else 1.)
         y = eq(y, WOOD if not dark else dark); p.add(y, tj, pan)
@@ -166,7 +168,7 @@ def climb7():
     gliss(p, ["fd-mfa-D5", "fd-mfa-E5", "fd-mfa-Gb5", "fd-mfa-A5", "fd-mfa-B5"], a + .02, L - .02, lambda t: 73.5 + 11 * (t / L) ** 1.5, -21, up, 0, tone=PONT, seed="f"); y = note("cb-sus-E1", 27, 1.15, -19, fin=.5, rel=.012, env=[(0, -14), (1.15, 0)]); p.add(y, b - 1.15)
 def lull8():
     """the tune whole, slow, on one fiddle = her closed lips; a few harp notes; under it one low bow, C natural, that swells when the holes pass over Inga"""
-    s = t0(8) + .04; b = (t1(8) - .06 - s) / 10; p = Piece("lull", wet=.3); fiddle(p, tune(s, b), -20, dyn="pp", acc=[0, .3, 1, -.5, 0, .8, .6, -1.5], vib=(13, 5.1, .25), tail=.5); B = lambda n: s + n * b
+    s = t0(8) + .04; b = (t1(8) - .06 - s) / 10; p = Piece("lull", wet=.3, stop=t0("9a") + 1.5, fade=.9); fiddle(p, tune(s, b), -20, dyn="pp", acc=[0, .3, 1, -.5, 0, .8, .6, -1.5], vib=(13, 5.1, .25), tail=.5); B = lambda n: s + n * b
     harp(p, [(B(0), 43), (B(1), 50, -3), (B(2), 59, -5), (B(3), 38, 1), (B(4), 57, -3), (B(5), 54, -5), (B(6), 45), (B(7), 52, -3), (B(8), 61, -5), (B(9), 38, 1), (B(10), 50, -2), (B(11), 57, -4)], -22)
     w = Piece("lull-turn", wet=.14); m = (t0(8) + t1(8)) / 2; w.add(note("cb-sus-C2", 36, 2.5, -22, fin=.6, env=[(0, -16), (1.25, 0), (2.5, -16), (3.4, -24)], slide=(1., 1.2)), m - 1.25); w.add(note("vc-pp-D2", 36.05, 2.3, -25, fin=.6, env=[(0, -14), (1.15, 0), (2.3, -14), (3.2, -24)]), m - 1.15, .2)
 def cello10():
@@ -175,7 +177,7 @@ def cello10():
     line(q, [(a, 38, 1.1), (a + 1.1, 41, w[5][1] - a - 1.1), (w[5][1], 40, w[6][1] - w[5][1]), (w[6][1], 39, .75)], -21, seed="b", acc=[0, .5, 1, 1.5])
 def crack11():
     """the tune only in pieces; between them nothing but salt. At the crack the bow slips off the string"""
-    p = Piece("pieces", wet=.3); s = t0(11) + .08; w = LN["L10"]["words"]; fiddle(p, [(s, B4, .55, "grace"), (s + .55, A4, .7, "")], -22, dyn="pp", seed="1", tail=.25); harp(p, [(s, 43), (w[4][1] - .3, 54, -2), (w[7][2] + .05, 50, -2)], -23); fiddle(p, [(w[4][1] - .25, FS, 1.0, "slide")], -23, dyn="pp", seed="2", tail=.2)
+    p = Piece("pieces", wet=.3, stop=t1(11), fade=.05); s = t0(11) + .08; w = LN["L10"]["words"]; fiddle(p, [(s, B4, .55, "grace"), (s + .55, A4, .7, "")], -22, dyn="pp", seed="1", tail=.25); harp(p, [(s, 43), (w[4][1] - .3, 54, -2), (w[7][2] + .05, 50, -2)], -23); fiddle(p, [(w[4][1] - .25, FS, 1.0, "slide")], -23, dyn="pp", seed="2", tail=.2)
     line(p, [(w[8][1] - .25, 38, w[11][1] - w[8][1] + .2)], -25, vc="vc-pp-", last=.05); x = w[11][1] + .02; y = note("fd-ff-Ab3", 57, .5, -20, slide=(1.5, .3), tail=.12); p.add(press(eq(y, PONT), 0, .5, "slipbow", rate=38), x, .15)
 def under12():
     """12-13a, under water: the call's tune slowed. three = F#, four = D; three hundred = B, A; the hand on her head = F# that stays too long. Low, soft, no edge"""
@@ -185,7 +187,7 @@ def under12():
     p.post = lambda y, a: lpm(y, 0, 999, a, 560)
 def answer13():
     """everything bright again; under "You'll learn, my love." the answer half of the tune, warm: harp, two violas. It comes back in 29 without its last note"""
-    s = at("L14") - .1; b = .4; p = Piece("answer13", wet=.24); ns = [(s, E4), (s + b, A4), (s + 2 * b, FS), (s + 3 * b, D4)]; harp(p, [(t, m) for t, m in ns] + [(s, 45, -1), (s + 3 * b, 38, 0), (s + 3 * b + .02, 57, -4)], -20, pan=0); pads(p, s, 3 * b, (52, 57), -29); pads(p, s + 3 * b, .7, (54, 57), -29)
+    s = at("L14") - .1; b = .4; p = Piece("answer13", wet=.24, stop=t0("14a") + .25, fade=.35); ns = [(s, E4), (s + b, A4), (s + 2 * b, FS), (s + 3 * b, D4)]; harp(p, [(t, m) for t, m in ns] + [(s, 45, -1), (s + 3 * b, 38, 0), (s + 3 * b + .02, 57, -4)], -20, pan=0); pads(p, s, 3 * b, (52, 57), -29); pads(p, s + 3 * b, .7, (54, 57), -29)
 def glass14():
     """low strings creep up behind her and are gone when the seal cries"""
     a = t0("14a") + .02; b = C["cry"] - .02; L = b - a; p = Piece("glass", wet=.22, stop=b + .02, fade=.03)
@@ -371,9 +373,9 @@ def sounds():
     r = C["breath"]; fx("the jaw closes, soft", "hide-peel-1", r, -23, "dry", skip=1.7, len_=.42, sp=.65, lp=4000, fo=.1); fx("her DEEP BREATH in", "breath-in", r + .3, -13, "dry", sp=1.35, len_=o - r - .3, fi=.05, fo=.03); fx("the sea closes", "tub-dump", o, -13, "under", sp=.7, len_=1.1, hit=True, fo=.6); bed("under the sea", "under-water", o, END, -27, bus="under", lp=600, fi=.02, fo=.004, skip=6)
 
 # ================= write
-LOUD = {"skin-a": -15.5, "skin-eye": -13.5, "skin-b": -23, "home": -17.5, "home-wrong": -20, "climb7": -15.5, "lull": -17.5, "lull-turn": -23, "cello-a": -19.5, "cello-b": -19.5, "pieces": -20, "under-a": -21, "answer13": -20, "glass": -17.5, "last15": -18, "pull": -10.5, "eyes19": -29, "break21": -10,
-        "nail": -18.5, "hit24": -7.5, "whole": -13.5, "ring": -21, "deep": -20, "deep-fiddle": -19, "answer29": -22, "pulse": -20}
-LCALL = {"call9": -17, "call12": -23, "call14": -23, "cry14": -13, "mouth14": -7.5, "call25": -26, "call27": -16.5, "call28": -25, "call30": -16}
+LOUD = {"skin-a": -15.5, "skin-eye": -13.5, "skin-b": -23, "home": -17.5, "home-wrong": -20, "climb7": -15.5, "lull": -17.5, "lull-turn": -23, "cello-a": -19.5, "cello-b": -19.5, "pieces": -20, "under-a": -21, "answer13": -20, "glass": -17.5, "last15": -18, "pull": -12, "eyes19": -29, "break21": -10.5,
+        "nail": -18.5, "hit24": -8.5, "whole": -13.5, "ring": -21, "deep": -20, "deep-fiddle": -19, "answer29": -22, "pulse": -20}
+LCALL = {"call9": -17, "call12": -23, "call14": -23, "cry14": -13, "mouth14": -8.5, "call25": -26, "call27": -16.5, "call28": -25, "call30": -16}
 def loud(y): k = int(.4 * SR); z = (y ** 2).mean(0); return 10 * np.log10((np.convolve(z, np.ones(k) / k, "valid").max() if len(z) > k else z.mean()) + 1e-12)
 def wav(path, y): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", path], input=y.T.astype(np.float32).tobytes(), check=True)
 if __name__ == "__main__":
